@@ -6799,7 +6799,89 @@ void func_0022C318(void) {
 void func_0022C320(void) {
 }
 
+// NON_MATCHING: 38/81 differ, 22 edits
+#ifdef NON_MATCHING
+extern void (*D_002DB360[90])(void *);
+int func_0022C328(I3rItemData *theData, const void *theBase)
+{
+    register I3rItemData *list PS2_REG("$18") = theData;
+    register const void *base PS2_REG("$19") = theBase;
+    register unsigned int header PS2_REG("$15") = list->m_unk4;
+    register I3rItemEntry *entries PS2_REG("$22") = list->m_entries;
+    unsigned int type = header >> 24;
+    register int data PS2_REG("$20") = list->m_unk0;
+    register int extra PS2_REG("$21") = list->m_unkC;
+    int skipFixup = 0;
+    unsigned int count;
+    register I3rItemEntry *originalEntries PS2_REG("$23");
+    struct {
+        int data;
+        int extra;
+    } original;
+    register int result PS2_REG("$14");
+    int status;
+    int childResult;
+    register unsigned int index PS2_REG("$17");
+    register int dataOffset PS2_REG("$14");
+    register I3rItemEntry *entryOffset PS2_REG("$13");
+    register int extraOffset PS2_REG("$15");
+
+    type &= 0x7F;
+    if ((int)header < 0) {
+        skipFixup = 1;
+    }
+    count = I3D_U24(header);
+    status = func_0022C2A0(type);
+    originalEntries = entries;
+    original.data = data;
+    result = 4;
+    original.extra = extra;
+    if (status == 0) {
+        goto done;
+    }
+
+    if (data && !skipFixup) {
+        result = 3;
+        if (type >= 90) {
+            goto done;
+        }
+        D_002DB360[type]((void *)(__SIZE_TYPE__)data);
+    }
+
+    index = 0;
+    if (count != 0) {
+        I3rItemData *entry = (I3rItemData *)originalEntries;
+        do {
+            register const void *childBase PS2_REG("$5") = base;
+            I3rItemData *child = entry++;
+
+            childResult = func_0022C328(child, childBase);
+            if (childResult != 0) {
+                goto childFailed;
+            }
+        } while (++index < count);
+    }
+
+    dataOffset = original.data - (__SIZE_TYPE__)base;
+    entryOffset = (I3rItemEntry *)((__SIZE_TYPE__)originalEntries - (__SIZE_TYPE__)base);
+    extraOffset = original.extra - (__SIZE_TYPE__)base;
+    entries = originalEntries ? entryOffset : entries;
+    data = original.data ? dataOffset : data;
+    extra = original.extra ? extraOffset : extra;
+    list->m_unk0 = data;
+    list->m_unkC = extra;
+    list->m_entries = entries;
+    result = 0;
+done:
+    return result;
+
+childFailed:
+    result = childResult;
+    goto done;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/mw/i3d", func_0022C328);
+#endif
 
 int func_0022C478(I3rItemData *theData, const void *theBase)
 {
