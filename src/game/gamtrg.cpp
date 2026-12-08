@@ -94,6 +94,8 @@ extern "C" void func_0017EB3C(void *, void *, int, int);
 extern "C" void func_0017EBAC(void *, void *, int, int);
 extern "C" GamUnq200 *func_001DBFA0(GamUnqMan *, unsigned short);
 extern "C" int X_func_001D966C_v(...) asm("func_001D966C");
+extern "C" void func_001D9044(ObjStat *, int, void *);
+extern "C" void func_001D932C(ObjStat *, int, void *);
 
 extern int D_006E9800;
 extern int D_00298EE0;
@@ -786,7 +788,67 @@ extern "C" void func_001DB1F0(FCHRstat *arg0, int arg1)
 
 INCLUDE_ASM("asm/nonmatchings/game/gamtrg", func_001DB31C);
 
-INCLUDE_ASM("asm/nonmatchings/game/gamtrg", func_001DB520);
+extern "C" void func_001DB520(FCHRstat *arg0, int arg1, void *arg2)
+{
+    switch (arg1) {
+    case 2:
+    case 3:
+    case 4:
+    case 5:
+    case 6:
+    case 7:
+    case 8:
+    case 0xA:
+    case 0x13:
+    case 0x14:
+    case 0x18:
+    case 0x1000:
+    case 0x1001:
+    case 0x1002:
+    case 0x1003:
+    case 0x1004:
+        func_001D932C(arg0, arg1, arg2);
+        break;
+    case 0x1F:
+        arg0->m_lp = *(unsigned short *)arg2;
+        break;
+    case 0x21:
+        arg0->m_unk290 = *(unsigned short *)arg2;
+        break;
+    case 0x40:
+        arg0->m_unk134 = *(int *)arg2;
+        break;
+    case 0x43:
+        memcpy(&arg0->m_unk294, arg2, 0x10);
+        break;
+    case 0x32:
+        *(unsigned short *)&arg0->m_unk28C = *(unsigned short *)arg2;
+        break;
+    case 0x33:
+        *(float *)&arg0->m_unk290 = *(float *)arg2;
+        break;
+    case 0x20:
+    case 0x36:
+    case 0x41:
+        arg0->m_unk28C = *(int *)arg2;
+        break;
+    case 0x35:
+    case 0x3A:
+        arg0->m_unk298 = *(int *)arg2;
+        break;
+    case 0x37:
+    case 0x3C:
+        *(int *)&arg0->m_unk290 = *(int *)arg2;
+        break;
+    case 0x34:
+    case 0x38:
+    case 0x3F:
+        arg0->m_unk294 = *(int *)arg2;
+        break;
+    default:
+        break;
+    }
+}
 
 extern "C" void func_001DB71C(ObjStat *arg0, float *arg1)
 {
