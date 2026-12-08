@@ -3,11 +3,11 @@ What has worked here so far (55 matches on 2026-11-30): start from the twin or f
 Never add inline assembly or alignment directives (__asm__, .balign, .align) to the C: when only padding or alignment differs (the function matches but the object does not), commit the function as NON_MATCHING with a "Blocker: align:" line and the coordinator fixes it in the build (configure.py already pads the end of .text to 8 for this file).
 
 <!-- techniques:begin (tools/techniques.py --refresh-docs) -->
-Recent mw/i3d (413 matches, mw/; regenerated nightly):
-- first draft / twin (122): e.g. "first draft with aligned matrix and two row scales"
-- width / type (90): e.g. "used an aligned midpoint vector and the floating-point square-root builtin"
-- statement order (56): e.g. "computed the scale and translation before the matrix stores and kept the source Z maximum in f12"
-- other (52): e.g. "kept the last key time address in t6 and let the allocator place the key count and search step"
-- loop shape (28): e.g. "stored the homogeneous component first and advanced the corner index in the loop condition"
-Still blocking: sched 35, regs 17, other 16, align 4.
+Recent mw/i3d (436 matches, mw/; regenerated nightly):
+- first draft / twin (123): e.g. "Adapted the matching packet twin and wrote UV before color so GCC allocated the expected registers"
+- width / type (92): e.g. "Preserved the segment endpoint tests and emitted the sphere overlap routine at its separate entry point."
+- statement order (63): e.g. "Used the matching line-packet layout and stored the second vertex and color before the GIF tag"
+- other (53): e.g. "expressed the discriminant as a difference of products and used the square-root builtin"
+- loop shape (31): e.g. "Followed the previous cache link in both passes and put the sentinel first in the loop comparisons."
+Still blocking: sched 49, regs 18, other 17, align 5.
 <!-- techniques:end -->

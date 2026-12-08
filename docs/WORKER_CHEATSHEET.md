@@ -105,12 +105,12 @@ not), `align` (the function matches, only the `.rodata` alignment differs),
 Never push. Never commit `asm/`, `build/`, `disc/` or `.s` files.
 
 <!-- techniques:begin (tools/techniques.py --refresh-docs) -->
-### Last 14 days, all files (760 matches; regenerated nightly):
-- first draft / twin (149): e.g. "first draft with aligned matrix and two row scales"
-- width / type (105): e.g. "used an aligned midpoint vector and the floating-point square-root builtin"
-- statement order (98): e.g. "computed the scale and translation before the matrix stores and kept the source Z maximum in f12"
-- loop shape (74): e.g. "stored the homogeneous component first and advanced the corner index in the loop condition"
-- inline helper (73): e.g. "called the link helper in each anchor branch so GCC shared the call and reproduced the loop delay slots"
-- other (71): e.g. "kept the last key time address in t6 and let the allocator place the key count and search step"
-Still blocking: sched 90, regs 50, other 27, bnel 22.
+### Last 14 days, all files (781 matches; regenerated nightly):
+- first draft / twin (150): e.g. "Adapted the matching packet twin and wrote UV before color so GCC allocated the expected registers"
+- width / type (107): e.g. "Preserved the segment endpoint tests and emitted the sphere overlap routine at its separate entry point."
+- statement order (104): e.g. "Used the matching line-packet layout and stored the second vertex and color before the GIF tag"
+- loop shape (77): e.g. "Followed the previous cache link in both passes and put the sentinel first in the loop comparisons."
+- inline helper (76): e.g. "typed Arg223558 packet + i3d render helpers with <= 0.0f fade clamp and m_unkB4 < m_unkBC load order."
+- other (72): e.g. "expressed the discriminant as a difference of products and used the square-root builtin"
+Still blocking: sched 108, regs 51, other 28, bnel 23.
 <!-- techniques:end -->
