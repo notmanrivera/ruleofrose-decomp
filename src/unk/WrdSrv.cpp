@@ -25,8 +25,8 @@ extern "C" SctCell *func_0017CB50(SctLayer *self, int groupId, const float *pos,
 extern "C" int func_0017CC68(SctLayer *self, SctCell *cell, const float *pos, float tolY, float margin);
 extern "C" int func_0017CCE8(SctLayer *self, int cellId, const float *pos, float margin);
 extern "C" int func_0017CE74(SctLayer *self, const float *pos, int startGroup, float margin);
-extern "C" int X_func_0017CF0C(SctLayer *self, int startGroup, int endGroup, SctGroupPath *outPath) asm("func_0017CF0C");
-extern "C" void X_func_0017D35C(SctLayer *self, SctCellSearchArg *arg) asm("func_0017D35C");
+extern "C" int func_0017CF0C(SctLayer *self, int startGroup, int endGroup, SctGroupPath *outPath);
+extern "C" void func_0017D35C(SctLayer *self, SctCellSearchArg *arg);
 extern "C" float func_0017DD5C(SctLayer *self, int cellId, const float *pos, float margin);
 extern "C" SctArea *func_0017E3D8(SctLayer *self, const char *name);
 extern "C" void func_0017E540(WrdSrv *self);
@@ -326,7 +326,7 @@ extern "C" int func_0017CE74(SctLayer *self, const float *pos, int startGroup, f
 #ifdef NON_MATCHING
 extern "C" void *CF0C_zero(void *, int, unsigned int) asm("memset");
 extern "C" void CF0C_clear(int) asm("func_0017DFA8");
-extern "C" int func_0017CF0C(int arg0, int arg1, int arg2, int arg3)
+extern "C" int func_0017CF0C(SctLayer *arg0, int arg1, int arg2, SctGroupPath *arg3)
 {
     int lists[128];
     int counts[2];
@@ -341,7 +341,7 @@ extern "C" int func_0017CF0C(int arg0, int arg1, int arg2, int arg3)
     CF0C_zero(countPtr, 0, 8);
     int current = 0;
     int limit = M2C_FIELD(M2C_FIELD(arg0, int *, 4), int *, 4) + 1;
-    CF0C_clear(arg0);
+    CF0C_clear((int)arg0);
     int start = M2C_FIELD(arg0, int *, 8) + startOffset;
     M2C_FIELD(start, int *, 0x64) = 0;
     M2C_FIELD(start, int *, 0x5C) = M2C_FIELD(start, int *, 0x5C) | 0x80000000;
@@ -405,13 +405,13 @@ extern "C" int func_0017CF0C(int arg0, int arg1, int arg2, int arg3)
             int node = M2C_FIELD(arg0, int *, 8) + offset;
             if (M2C_FIELD(node, int *, 0) == arg2) {
                 int count = M2C_FIELD(arg3, int *, 0xFC);
-                M2C_FIELD(arg3 + count * 4, int *, 0) = node;
+                M2C_FIELD((char *)arg3 + count * 4, int *, 0) = node;
                 M2C_FIELD(arg3, int *, 0xFC) = count + 1;
                 result = 1;
                 break;
             }
             int count = M2C_FIELD(arg3, int *, 0xFC);
-            M2C_FIELD(arg3 + count * 4, int *, 0) = node;
+            M2C_FIELD((char *)arg3 + count * 4, int *, 0) = node;
             M2C_FIELD(arg3, int *, 0xFC) = count + 1;
             offset = M2C_FIELD(node, int *, 0x68) << 7;
         }
@@ -437,14 +437,14 @@ extern "C" int func_0017D298(SctLayer *self, SctPathReq *req)
     if (startCell == 0 || endCell == 0) {
         return 0;
     }
-    if (X_func_0017CF0C(self, startCell->m_groupId, endCell->m_groupId, &groupPath) == 0) {
+    if (func_0017CF0C(self, startCell->m_groupId, endCell->m_groupId, &groupPath) == 0) {
         return 0;
     }
     arg.m_startCellId = startCell->m_id;
     arg.m_endCellId = endCell->m_id;
     arg.m_groupPath = &groupPath;
     arg.m_outPath = req->m_outPath;
-    X_func_0017D35C(self, &arg);
+    func_0017D35C(self, &arg);
     return 1;
 }
 
@@ -457,7 +457,7 @@ struct InitD35C { int data[9]; };
 struct PartD35C { int data[8]; };
 struct StateD35C { PartD35C first; PartD35C second; int last; };
 extern const InitD35C D_002F30A0;
-extern "C" void func_0017D35C(int arg0, int arg1)
+extern "C" void func_0017D35C(SctLayer *arg0, SctCellSearchArg *arg1)
 {
     struct { InitD35C initial; char pad24[12]; int sp30; int sp34; StateD35C current; StateD35C next; } stack;
     int temp_a1, temp_v1_3, var_s3, var_s4, var_v1;
@@ -469,7 +469,7 @@ extern "C" void func_0017D35C(int arg0, int arg1)
     }
     var_s4 = 1;
     var_s3 = 1;
-    Xiii_func_0017DFF0(arg0, M2C_FIELD(arg1, int *, 8));
+    Xiii_func_0017DFF0((int)arg0, M2C_FIELD(arg1, int *, 8));
     temp_v1 = (M2C_FIELD(arg1, int *, 0) * 0x90) + M2C_FIELD(arg0, int *, 0xC);
     M2C_FIELD(temp_v1, int *, 0x7C) = (int) (M2C_FIELD(temp_v1, int *, 0x7C) | 0x80000000);
     M2C_FIELD(((M2C_FIELD(arg1, int *, 0) * 0x90) + M2C_FIELD(arg0, int *, 0xC)), int *, 0x80) = 0;
@@ -484,7 +484,7 @@ extern "C" void func_0017D35C(int arg0, int arg1)
         temp_v0 = (*(int *)(var_s1));
         var_s1 += 4;
         stack.sp30 = (*(int *)(temp_v0));
-        if (Xiii_func_0017D62C(arg0, (int)&stack.sp30) == 0) {
+        if (Xiii_func_0017D62C((int)arg0, (int)&stack.sp30) == 0) {
             var_s4 = 0;
             break;
         } else {
@@ -496,7 +496,7 @@ extern "C" void func_0017D35C(int arg0, int arg1)
     }
     if (var_s4 != 0) {
         stack.sp34 = M2C_FIELD(arg1, int *, 4);
-        Xiii_func_0017D9AC(arg0, (int)&stack.sp30);
+        Xiii_func_0017D9AC((int)arg0, (int)&stack.sp30);
     }
     M2C_FIELD(M2C_FIELD(arg1, int *, 0xC), int *, 0x1FC) = 1;
     var_v1 = stack.sp34;
