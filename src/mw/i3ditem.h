@@ -182,7 +182,7 @@ typedef struct I3rRootInfo {
     I3dMatrix *m_unk14;
     const char **m_unk18;
     const unsigned short *m_unk1C;
-    const char *const *m_unk20;
+    const char **m_unk20;
     int m_unk24;
     unsigned char m_pad28[4];
     unsigned short m_unk2C; /* Texture count. */

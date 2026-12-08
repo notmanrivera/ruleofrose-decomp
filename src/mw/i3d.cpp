@@ -6929,7 +6929,115 @@ I3rItemEntry *func_0022AD00(I3rItem *theItem)
     return &list->m_entries[I3D_U24(list->m_unk4)];
 }
 
-INCLUDE_ASM("asm/nonmatchings/mw/i3d", func_0022AD20);
+void func_0022AD20(I3rRootInfo *theInfo)
+{
+    register unsigned int count PS2_REG("$9");
+    register unsigned int i PS2_REG("$10");
+    register const char **names PS2_REG("$11");
+    register const char **namesOffset PS2_REG("$15");
+
+    if (theInfo->m_unk10 != 0) {
+        theInfo->m_unk10 = (I3dMatrix *)((__SIZE_TYPE__)theInfo->m_unk10 - (__SIZE_TYPE__)theInfo);
+    }
+    if (theInfo->m_unk14 != 0) {
+        theInfo->m_unk14 = (I3dMatrix *)((__SIZE_TYPE__)theInfo->m_unk14 - (__SIZE_TYPE__)theInfo);
+    }
+
+    count = theInfo->m_unk2C;
+    i = 0;
+    if (count != 0) {
+        names = theInfo->m_unk18;
+        do {
+            register const char **name PS2_REG("$13") = &names[i];
+
+            ++i;
+            if (*name != 0) {
+                const char *offset = (const char *)((__SIZE_TYPE__)*name - (__SIZE_TYPE__)theInfo);
+                __builtin_memcpy(name, &offset, sizeof(offset));
+                names = theInfo->m_unk18;
+            }
+        } while (i < count);
+    } else {
+        const char **emptyNames;
+        __builtin_memcpy(&emptyNames, &theInfo->m_unk18, sizeof(emptyNames));
+        names = emptyNames;
+    }
+    namesOffset = (const char **)((__SIZE_TYPE__)names - (__SIZE_TYPE__)theInfo);
+    if (names != 0) {
+        theInfo->m_unk18 = namesOffset;
+    }
+
+    {
+        register unsigned int i PS2_REG("$11") = 0;
+        register const char **names PS2_REG("$10");
+
+        count = theInfo->m_unk2E;
+        if (count != 0) {
+            names = theInfo->m_unk20;
+            do {
+                register const char **name PS2_REG("$13") = &names[i];
+
+                ++i;
+                if (*name != 0) {
+                    const char *offset = (const char *)((__SIZE_TYPE__)*name - (__SIZE_TYPE__)theInfo);
+                    __builtin_memcpy(name, &offset, sizeof(offset));
+                    names = theInfo->m_unk20;
+                }
+            } while (i < count);
+        } else {
+            const char **emptyNames;
+            __builtin_memcpy(&emptyNames, &theInfo->m_unk20, sizeof(emptyNames));
+            names = emptyNames;
+        }
+
+        if (theInfo->m_unk1C != 0) {
+            theInfo->m_unk1C = (const unsigned short *)((__SIZE_TYPE__)theInfo->m_unk1C - (__SIZE_TYPE__)theInfo);
+        }
+        namesOffset = (const char **)((__SIZE_TYPE__)names - (__SIZE_TYPE__)theInfo);
+        if (names != 0) {
+            theInfo->m_unk20 = namesOffset;
+        }
+    }
+}
+
+void func_0022ADF8(I3rRootInfo *theInfo)
+{
+    register unsigned int count PS2_REG("$10");
+    register unsigned int i PS2_REG("$11");
+
+    if (theInfo->m_unk10 != 0) {
+        theInfo->m_unk10 = (I3dMatrix *)((__SIZE_TYPE__)theInfo->m_unk10 + (__SIZE_TYPE__)theInfo);
+    }
+    if (theInfo->m_unk14 != 0) {
+        theInfo->m_unk14 = (I3dMatrix *)((__SIZE_TYPE__)theInfo->m_unk14 + (__SIZE_TYPE__)theInfo);
+    }
+    if (theInfo->m_unk18 != 0) {
+        theInfo->m_unk18 = (const char **)((__SIZE_TYPE__)theInfo->m_unk18 + (__SIZE_TYPE__)theInfo);
+    }
+    count = theInfo->m_unk2C;
+    for (i = 0; i < count; ++i) {
+        register const char **name PS2_REG("$14") = theInfo->m_unk18;
+        name += i;
+        if (*name != 0) {
+            *name = (const char *)((__SIZE_TYPE__)*name + (__SIZE_TYPE__)theInfo);
+        }
+    }
+
+    if (theInfo->m_unk1C != 0) {
+        theInfo->m_unk1C = (const unsigned short *)((__SIZE_TYPE__)theInfo->m_unk1C + (__SIZE_TYPE__)theInfo);
+    }
+    if (theInfo->m_unk20 != 0) {
+        theInfo->m_unk20 = (const char **)((__SIZE_TYPE__)theInfo->m_unk20 + (__SIZE_TYPE__)theInfo);
+    }
+    count = theInfo->m_unk2E;
+    for (i = 0; i < count; ++i) {
+        register const char **name PS2_REG("$14") = theInfo->m_unk20;
+        name += i;
+        if (*name != 0) {
+            *name = (const char *)((__SIZE_TYPE__)*name + (__SIZE_TYPE__)theInfo);
+        }
+    }
+}
 
 unsigned int func_0022AEC0(I3rItem *theItem) { return I3D_U24(theItem->m_data->m_unk4); }
 
