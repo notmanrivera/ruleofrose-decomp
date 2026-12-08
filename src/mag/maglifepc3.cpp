@@ -33,10 +33,6 @@ struct PcWeaponInfo {
     int m_unk04[5];
 }; // size 0x18
 
-extern "C" int Xiii_func_0010AA9C__8DogActorPCc(DogActor *, const char *) asm("func_0010AA9C__8DogActorPCc");
-extern "C" int X_func_0010AB40__8DogActorPCc(DogActor *, const char *) asm("func_0010AB40__8DogActorPCc");
-extern "C" int Xiiifii_func_0010B1B0__8DogActoriifii(DogActor *, int, int, float, int, int) asm("func_0010B1B0__8DogActoriifii");
-extern "C" int X_func_0010C17C__8DogActorPCcii(DogActor *, const char *, int, int) asm("func_0010C17C__8DogActorPCcii");
 extern "C" int X_func_0010C568__8DogActorP6BedPfhi(DogActor *, BedPfh *, int) asm("func_0010C568__8DogActorP6BedPfhi");
 extern "C" float Xfi_func_0010DAD8__8DogActor(DogActor *) asm("func_0010DAD8__8DogActor");
 extern "C" int X_getMainMotionNo__C14DogMotionBlend(const DogMotionBlend *) asm("getMainMotionNo__C14DogMotionBlend");
@@ -134,9 +130,9 @@ extern "C" int func_0011D7C0(MagLifePC *arg0, const char *arg1, int arg2, const 
             char *temp_s3 = D_002971D5;
             char *temp_s6 = temp_s3 - 5;
             strcpy(temp_s3, arg1 + 3);
-            var_s0 = X_func_0010AB40__8DogActorPCc(arg0->m_actor, temp_s6);
+            var_s0 = arg0->m_actor->func_0010AB40(temp_s6);
             if (var_s0 < 0) {
-                var_s0 = X_func_0010AB40__8DogActorPCc(arg0->m_actor, arg1);
+                var_s0 = arg0->m_actor->func_0010AB40(arg1);
                 if (var_s0 < 0) {
                     var_v0 = var_s0;
                     goto end;
@@ -144,9 +140,9 @@ extern "C" int func_0011D7C0(MagLifePC *arg0, const char *arg1, int arg2, const 
             }
             if (arg3 != 0) {
                 strcpy(temp_s3, arg3 + 3);
-                var_s5 = X_func_0010AB40__8DogActorPCc(arg0->m_actor, temp_s6);
+                var_s5 = arg0->m_actor->func_0010AB40(temp_s6);
                 if (var_s5 < 0) {
-                    var_s5 = X_func_0010AB40__8DogActorPCc(arg0->m_actor, arg3);
+                    var_s5 = arg0->m_actor->func_0010AB40(arg3);
                 }
             }
         } else {
@@ -159,7 +155,7 @@ extern "C" int func_0011D7C0(MagLifePC *arg0, const char *arg1, int arg2, const 
                 var_s5 = arg0->m_actor->func_0010AA5C(arg3);
             }
         }
-        return Xiiifii_func_0010B1B0__8DogActoriifii(arg0->m_actor, var_s0, arg2, fparg0, var_s5, arg4);
+        return arg0->m_actor->func_0010B1B0(var_s0, arg2, fparg0, var_s5, arg4);
     }
 end:
     return var_v0;
@@ -246,7 +242,7 @@ extern "C" void func_0011DC64(MagLifePC *arg0, int arg1, int arg2)
     } else {
         var_s2 = arg1;
     }
-    X_func_0010C17C__8DogActorPCcii(arg0->m_actor, "data/ch/pc/pc/MOTIONPK.RPK", var_s2, temp_s3);
+    arg0->m_actor->func_0010C17C("data/ch/pc/pc/MOTIONPK.RPK", var_s2, temp_s3);
 }
 
 #ifdef NON_MATCHING
@@ -288,7 +284,7 @@ extern "C" int func_0011DE78(MagLifePC *arg0, const char *arg1, float fparg0)
     if (arg1 == 0) {
         ror_assert(D_002EA758, 0x1F6, "theMotion != __null");
     }
-    temp_s2 = Xiii_func_0010AA9C__8DogActorPCc(arg0->m_actor, arg1);
+    temp_s2 = arg0->m_actor->func_0010AA9C(arg1);
     if (arg0->m_unkF4 < 0) {
         func_0011D7C0(arg0, arg1, 0, 0, -1, fparg0);
         arg0->m_unkF4 = temp_s2;
