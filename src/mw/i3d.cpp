@@ -6,6 +6,11 @@
 #include "utl/utltm2.h"
 #include "sdk/stdio.h"
 #include "sdk/libdma.h"
+extern int func_0022ABC8(I3rItem *);
+extern I3rItemData *func_0022ABC0(I3rItem *);
+extern int func_0022ABE8(I3rItem *);
+extern I3rItemData *func_0022ABD8(I3rItem *);
+extern u_long128 *func_0021FB50(const I3rItemEntry *, u_long128 *);
 extern const unsigned char D_00302038[32][2];
 extern float func_002375A8(const I3dVector);
 extern void func_002239B8(I3dPacketState *);
@@ -53,6 +58,7 @@ extern const unsigned long long D_00302888;
 extern void func_002375D8(I3dVector, const I3dVector);
 extern int I3rRoot__CheckIdString(I3rRoot *);
 extern int func_0021A3E8(I3rRoot *);
+extern I3rItemData *func_0022B170(I3rItem *);
 extern int func_0021A558(I3rRoot *);
 extern int func_0022C328(I3rItemData *, const void *);
 extern int func_0022C478(I3rItemData *, const void *);
@@ -686,11 +692,59 @@ INCLUDE_ASM("asm/nonmatchings/mw/i3d", func_0021A158);
 
 INCLUDE_ASM("asm/nonmatchings/mw/i3d", func_0021A270);
 
-INCLUDE_ASM("asm/nonmatchings/mw/i3d", func_0021A3E8);
+int func_0021A3E8(I3rRoot *theRoot)
+{
+    I3rItem *rootItem = (I3rItem *)&theRoot->m_unk10;
+    I3rItemData *packetData = func_0022B170(rootItem);
+    I3rItemData *list = &rootItem->m_data[2];
+    I3rQuadwordList *packetList = (I3rQuadwordList *)(__SIZE_TYPE__)packetData->m_unk0;
+    u_long128 *packet = packetList->m_entries;
+    unsigned int count = I3D_U24(list->m_unk4);
+
+    if (count != 0) {
+        I3rItemEntry *item = list->m_entries;
+        I3rItemEntry *end = item + count;
+
+        do {
+            if (func_0022ABC8((I3rItem *)item)) {
+                I3rItemData *groups = (I3rItemData *)func_0022ABC0((I3rItem *)item)->m_entries;
+                I3rItemEntry *group = groups->m_entries;
+                I3rItemEntry *groupEnd = group + I3D_U24(groups->m_unk4);
+
+                do {
+                    I3rItemData *entries = (I3rItemData *)(__SIZE_TYPE__)group->m_unk8;
+                    I3rItemEntry *entry = entries->m_entries;
+                    I3rItemEntry *entryEnd = entry + I3D_U24(entries->m_unk4);
+
+                    do {
+                        packet = func_0021FB50(entry, packet);
+                    } while (++entry != entryEnd);
+                } while (++group != groupEnd);
+            }
+
+            if (func_0022ABE8((I3rItem *)item)) {
+                I3rItemData *groups = (I3rItemData *)func_0022ABD8((I3rItem *)item)->m_entries;
+                ++groups;
+                I3rItemEntry *group = groups->m_entries;
+                I3rItemEntry *groupEnd = group + I3D_U24(groups->m_unk4);
+
+                do {
+                    I3rItemData *entries = (I3rItemData *)(__SIZE_TYPE__)group->m_unk8;
+                    I3rItemEntry *entry = entries->m_entries;
+                    I3rItemEntry *entryEnd = entry + I3D_U24(entries->m_unk4);
+
+                    do {
+                        packet = func_0021FB50(entry, packet);
+                    } while (++entry != entryEnd);
+                } while (++group != groupEnd);
+            }
+        } while (++item != end);
+    }
+    return 0;
+}
 
 // NON_MATCHING: 2/21 differ, 2 edits
 #ifdef NON_MATCHING
-extern I3rItemData *func_0022B170(I3rItem *);
 int func_0021A558(I3rRoot *theRoot)
 {
     I3rItemData *itemData = func_0022B170((I3rItem *)&theRoot->m_unk10);
