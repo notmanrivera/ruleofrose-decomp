@@ -436,7 +436,74 @@ extern "C" void func_001D8FEC(ObjStat *arg0, int arg1)
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/gamtrg", func_001D9044);
+extern "C" void func_001D9044(ObjStat *arg0, int arg1, void *arg2)
+{
+    switch (arg1) {
+    case 1:
+        *(int *)arg2 = arg0->m_oid;
+        break;
+    case 2:
+        *(unsigned short *)arg2 = arg0->m_uid;
+        break;
+    case 3:
+        *(int *)arg2 = arg0->m_chrID;
+        break;
+    case 4:
+        *(int *)arg2 = arg0->getSectaID();
+        break;
+    case 5:
+        func_001D890C(arg0, (float *)arg2);
+        break;
+    case 6:
+        func_001D8964(arg0, (float *)arg2);
+        break;
+    case 7:
+        *(int *)arg2 = arg0->m_curStat;
+        break;
+    case 8:
+        *(int *)arg2 = arg0->m_areaNo;
+        break;
+    case 0xA:
+        *(int *)arg2 = arg0->m_inuFunc;
+        break;
+    case 0x10:
+        *(unsigned short *)arg2 = arg0->m_smellUid[0];
+        break;
+    case 0x11:
+        *(unsigned short *)arg2 = arg0->m_smellUid[1];
+        break;
+    case 0x12:
+        *(unsigned short *)arg2 = arg0->m_smellUid[2];
+        break;
+    case 0x13:
+        *(float *)arg2 = arg0->m_smellRange;
+        break;
+    case 0x14:
+        *(float *)arg2 = arg0->m_scale;
+        break;
+    case 0x18:
+        arg0->getColPrm(arg2);
+        break;
+    case 0x1004:
+        strncpy((char *)arg2, (const char *)&arg0->m_unk200[0x10], 0x10);
+        break;
+    case 0x1000:
+        *(int *)arg2 = arg0->m_unk148;
+        break;
+    case 0x1001:
+        memcpy(arg2, arg0->m_unk180, 0x10);
+        break;
+    case 0x1002:
+        *(unsigned short *)arg2 = arg0->m_unk124;
+        break;
+    case 0x1003:
+        memcpy(arg2, arg0->m_keepPos, 0x20);
+        break;
+    case 0x1005:
+        arg0->getColPrmKeep(arg2);
+        break;
+    }
+}
 
 extern "C" void func_001D932C(ObjStat *arg0, int arg1, void *arg2)
 {
