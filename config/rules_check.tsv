@@ -60,7 +60,7 @@ unk/SctLayer	0	8
 unk/TskAttack	0	1
 unk/TskCamera	0	2
 unk/TskDamage	0	1
-unk/TskEnemyTurn	0	4
+unk/TskEnemyTurn	0	1
 unk/TskMsgMan	0	23
 unk/VoiceManager	3	9
 unk/WrdSrv	2	1
