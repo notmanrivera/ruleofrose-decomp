@@ -62,7 +62,7 @@ extern "C" void func_00133144(void *, int, int, int, int, unsigned int, float);
 extern "C" EmyMain *func_001636A4(void *, unsigned int);
 extern "C" int func_001CBEDC(void *, unsigned int);
 extern "C" int *func_001D7F48(void *, float *, int);
-extern "C" int X_func_001D81C4_16976C(void *, int, int, int, int, int, int) asm("func_001D81C4");
+extern "C" int func_001D81C4(void *, int, int, int, int, int, int);
 extern "C" void __builtin_delete(void *);
 extern "C" void func_001D859C(void *, int);
 struct S_16957C {
@@ -229,7 +229,7 @@ extern "C" int func_0016976C(int arg0, int arg1)
         if (a == b) {
             return 1;
         }
-        if (X_func_001D81C4_16976C(&D_007812C0, a, b, 0, 0, 0, 0) != 0) {
+        if (func_001D81C4(&D_007812C0, a, b, 0, 0, 0, 0) != 0) {
             return 1;
         }
     }
