@@ -18,6 +18,7 @@ extern int D_0021F4D8(I3dRenderStage *, int);
 extern void func_00224AD8(I3dPacketState *, unsigned int, int (*)(I3dRenderStage *, int), I3dRenderStage *, int);
 extern void (*D_002DB4C8[90])(void *);
 extern float func_00230610(const I3dVector, const I3dVector);
+extern void func_00230660(I3dVector, const I3dVector);
 extern void func_00237408(I3dVector, const I3dVector, const I3dVector);
 extern const unsigned char D_00301E78[32][2];
 extern const unsigned char D_00301EB8[128];
@@ -9263,7 +9264,65 @@ void func_0022F240(I3dVector (*theTransforms)[3], int theCount,
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/mw/i3d", func_0022F358);
+void func_0022F358(I3dVector (*theTransforms)[3], int theCount,
+                  const I3dVector (*thePoses)[3], const float *theWeights)
+{
+    I3dVector scaled ALIGNED(16);
+    int index = theCount - 1;
+
+    if (index >= 0) {
+        register __SIZE_TYPE__ offset PS2_REG("$14") = index * sizeof(*thePoses);
+        __SIZE_TYPE__ weights = index * sizeof(*theWeights) + (__SIZE_TYPE__)theWeights;
+        register __SIZE_TYPE__ pose PS2_REG("$20") = offset + (__SIZE_TYPE__)thePoses;
+        __SIZE_TYPE__ transform = offset + (__SIZE_TYPE__)theTransforms;
+        __SIZE_TYPE__ rotation = transform + sizeof(I3dVector);
+        register __SIZE_TYPE__ poseRotation PS2_REG("$21") = pose + sizeof(I3dVector);
+
+        do {
+            func_00237360(scaled, (const float *)poseRotation, *(const float *)weights);
+            if (func_00230610((const float *)rotation, scaled) < 0.0f) {
+                func_00237408((float *)rotation, (const float *)rotation, scaled);
+            } else {
+                func_002373D8((float *)rotation, (const float *)rotation, scaled);
+            }
+
+            --index;
+            rotation -= sizeof(*theTransforms);
+            func_00237360(scaled, (*(const I3dVector (*)[3])pose)[0], *(const float *)weights);
+            poseRotation -= sizeof(*thePoses);
+            func_002373D8((*(I3dVector (*)[3])transform)[0], (*(I3dVector (*)[3])transform)[0], scaled);
+
+            {
+                const I3dVector *poseTail = &(*(const I3dVector (*)[3])pose)[2];
+                I3dVector *transformTail;
+
+                func_00237360(scaled, *poseTail, *(const float *)weights);
+                pose -= sizeof(*thePoses);
+                weights -= sizeof(*theWeights);
+                transformTail = &(*(I3dVector (*)[3])transform)[2];
+                transform -= sizeof(*theTransforms);
+                func_002373D8(*transformTail, *transformTail, scaled);
+            }
+        } while (index >= 0);
+    }
+}
+
+void func_0022F478(I3dVector (*theTransforms)[3], int theCount)
+{
+    int index = theCount - 1;
+
+    if (index >= 0) {
+        __SIZE_TYPE__ offset = index * sizeof(*theTransforms);
+        __SIZE_TYPE__ transform = offset + (__SIZE_TYPE__)theTransforms;
+        __SIZE_TYPE__ rotation = transform + sizeof(I3dVector);
+
+        do {
+            func_00230660((float *)rotation, (const float *)rotation);
+            --index;
+            rotation -= sizeof(*theTransforms);
+        } while (index >= 0);
+    }
+}
 
 void func_0022F4D0(I3dVector (*theTransforms)[3], int theTransformCount, int thePoseCount,
                    const I3dVector (*const thePoses[])[3], const float *theWeights)
@@ -9482,7 +9541,6 @@ INCLUDE_ASM("asm/nonmatchings/mw/i3d", func_00230660);
 
 INCLUDE_ASM("asm/nonmatchings/mw/i3d", func_00230688);
 
-extern void func_00230660(I3dVector, const I3dVector);
 extern void func_00237480(I3dVector, const I3dVector, const I3dVector, float);
 extern float func_0026CAD0(float);
 
