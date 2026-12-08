@@ -4716,7 +4716,128 @@ INCLUDE_RODATA("asm/nonmatchings/mw/i3d", D_00303420);
 
 INCLUDE_ASM("asm/nonmatchings/mw/i3d", func_00225FD8);
 
+// NON_MATCHING: 60/84 differ, 1 reloc differs, 29 edits
+#ifdef NON_MATCHING
+typedef union I3dVifCode {
+    unsigned int m_word;
+    struct {
+        unsigned short m_immediate;
+        unsigned char m_count;
+        unsigned char m_command;
+    } m_fields;
+} I3dVifCode;
+
+int func_00226060(const I3dDmaBuffer *theBuffer, unsigned int theDestination, unsigned char theFlag)
+{
+    register I3dVifCode *start PS2_REG("$13") = (I3dVifCode *)(__SIZE_TYPE__)theBuffer->m_unk00;
+    register I3dVifCode *cursor PS2_REG("$11");
+    register I3dVifCode *end PS2_REG("$4");
+    register unsigned int writePayload PS2_REG("$9");
+    register unsigned int firstUnpack PS2_REG("$8");
+    register int more PS2_REG("$10");
+    register unsigned int word PS2_REG("$12");
+    register unsigned int command PS2_REG("$13");
+    register unsigned int patched PS2_REG("$15");
+    register unsigned int payloadBytes PS2_REG("$15");
+    register unsigned int mask PS2_REG("$15");
+
+    if (start == 0 || theBuffer->m_unk0C == 0 || theBuffer->m_unk0C != 1) {
+        goto done;
+    }
+    cursor = start;
+    writePayload = 1;
+    end = start + theBuffer->m_unk04 * 4;
+    more = start < end;
+    firstUnpack = 1;
+    if (more == 0) {
+        goto done;
+    }
+    do {
+        word = cursor->m_word;
+        command = word >> 24;
+        if (__builtin_expect((command & 0x60) != 0x60, 0)) {
+            goto otherCommand;
+        }
+
+        if (firstUnpack == 0) {
+            goto laterUnpack;
+        }
+        firstUnpack = 0;
+        mask = 0xFFFF4000U;
+        patched = (word & mask) | theDestination;
+
+    writeUnpack:
+        cursor->m_word = patched;
+        if (theFlag != 0) {
+            patched = cursor->m_word;
+            patched |= 0x8000;
+            cursor->m_word = patched;
+        }
+
+        if (writePayload != 0) {
+            goto unpackPayload;
+        }
+        ++cursor;
+
+    advance:
+        more = cursor < end;
+    next:
+        ;
+    } while (more);
+
+done:
+    return 0;
+
+unpackPayload:
+    {
+        register unsigned int format PS2_REG("$14") = cursor->m_fields.m_command;
+        register unsigned int count PS2_REG("$12") = cursor->m_fields.m_count;
+
+        format &= 0xF;
+
+        switch (format) {
+        case 12:
+            payloadBytes = count * 16;
+            break;
+        case 4:
+            payloadBytes = count * 8;
+            break;
+        case 0:
+        case 5:
+            payloadBytes = count * 4;
+            break;
+        case 8:
+            payloadBytes = count * 12;
+            break;
+        default:
+            goto next;
+        }
+        cursor = (I3dVifCode *)((unsigned char *)cursor + payloadBytes);
+        ++cursor;
+        goto advance;
+    }
+
+laterUnpack:
+    mask = 0xFFFF7FFFU;
+    patched = (word & mask) + theDestination;
+    goto writeUnpack;
+
+otherCommand:
+    if (command == 1) {
+        writePayload = word & 0xFF;
+        ++cursor;
+    } else if (word == 0x20000000) {
+        cursor += 2;
+    } else if (word == 0x30000000) {
+        cursor += 5;
+    } else {
+        cursor = word == 0 ? cursor + 1 : cursor;
+    }
+    goto advance;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/mw/i3d", func_00226060);
+#endif
 
 // NON_MATCHING: 45/47 differ, 38 edits
 #ifdef NON_MATCHING
