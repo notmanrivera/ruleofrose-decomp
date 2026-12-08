@@ -692,7 +692,69 @@ INCLUDE_RODATA("asm/nonmatchings/mw/i3d", D_00302380);
 
 INCLUDE_ASM("asm/nonmatchings/mw/i3d", func_0021A158);
 
+// NON_MATCHING: 83/85 differ, 83 edits
+#ifdef NON_MATCHING
+unsigned int *func_0021A270(unsigned int *thePacket, const u_long128 *theFog)
+{
+    register unsigned int *cursor PS2_REG("$2") = thePacket + 2;
+    register unsigned int *base PS2_REG("$7") = thePacket;
+    register unsigned int *direct PS2_REG("$8");
+    register unsigned long long *dma PS2_REG("$10");
+    register unsigned long long *gif PS2_REG("$11");
+    unsigned long long color;
+    register unsigned int registers PS2_REG("$12") = 1;
+    unsigned long long count;
+    unsigned int loops;
+
+    *cursor = 0x01000101;
+    ++cursor;
+    direct = cursor;
+    ++cursor;
+    dma = (unsigned long long *)cursor;
+    cursor += 4;
+    gif = (unsigned long long *)cursor;
+    cursor += 4;
+    __builtin_memcpy(&color, theFog + 1, sizeof(color));
+    ((unsigned long long *)cursor)[0] = color;
+    ((unsigned long long *)cursor)[1] = 0x3D;
+    cursor += 4;
+
+    loops = ((unsigned int)((unsigned char *)cursor - (unsigned char *)gif) - 16) >> 4;
+    count = (unsigned int)((unsigned char *)cursor - (unsigned char *)dma) >> 4;
+    gif[1] = 0xE;
+    gif[0] = (long long)(int)(loops / registers) | (1ULL << 60) | 0x8000;
+    dma[0] = ((count - 1) << 32) | 0x11;
+    dma[1] = 0;
+
+    if (theFog != 0) {
+        register unsigned long long *unpack PS2_REG("$9") = (unsigned long long *)cursor;
+
+        cursor += 4;
+        *(u_long128 *)cursor = theFog[0];
+        cursor += 4;
+        unpack[1] = 0x3F8;
+        count = (unsigned int)((unsigned char *)cursor - (unsigned char *)unpack) >> 4;
+        unpack[0] = ((count + 0x3F7) << 32) | 0x190;
+    }
+
+    *cursor = 0xA;
+    cursor += 4;
+    *cursor = 0;
+    cursor += 4;
+    *direct = (((unsigned int)((unsigned char *)cursor - (unsigned char *)direct) - 4) >> 4 << 16) |
+              0x60000000 | 0x0C008000;
+    cursor[0] = 0x14000001;
+    cursor[1] = 0;
+    cursor[2] = 0;
+    cursor[3] = 0;
+    cursor += 4;
+    count = ((unsigned int)((unsigned char *)cursor - (unsigned char *)base) - 16) >> 4;
+    *(unsigned long long *)base = count | 0x60000000;
+    return cursor;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/mw/i3d", func_0021A270);
+#endif
 
 int func_0021A3E8(I3rRoot *theRoot)
 {
