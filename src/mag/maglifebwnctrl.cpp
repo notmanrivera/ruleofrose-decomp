@@ -2,6 +2,7 @@
 #include "mag/maglifebwn.h"
 #include "utl/utlfind.h"
 #include "mag/magscene.h"
+#include "dog/dogactor.h"
 extern "C" void func_00125A3C(MagLifeBwn *, MagBwnVec4 *);
 extern const int D_002EBE10[];
 void vecNormalize(float *);
@@ -63,7 +64,6 @@ struct MagLifeBwnCtrlModeV {
 extern "C" int Xii_getMainMotionNo__C14DogMotionBlend(const DogMotionBlend *) asm("getMainMotionNo__C14DogMotionBlend");
 extern "C" int Xiii_func_0010AA5C__8DogActorPCc(DogActor *, const char *) asm("func_0010AA5C__8DogActorPCc");
 extern "C" void ror_assert(const char *, int, const char *);
-extern "C" float Xfi_func_0010A650__8DogActor(DogActor *) asm("func_0010A650__8DogActor");
 extern "C" int func_00103428(int);
 extern "C" int func_0010344C(int);
 extern "C" void func_00104150(int);
@@ -1001,7 +1001,7 @@ extern "C" void func_0012A9EC(MagLifeBwnCtrl *arg0, MagBwnVec4 *arg1)
         if (arg0->m_bwn->getActor() != 0) {
             DogActor *actor = arg0->m_bwn->getActor();
             *(u_long128 *)arg1 = *(u_long128 *)&actor->m_unk50;
-            arg1->y = Xfi_func_0010A650__8DogActor(actor);
+            arg1->y = actor->func_0010A650();
         }
     }
 }
