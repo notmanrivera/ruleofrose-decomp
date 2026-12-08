@@ -3,6 +3,7 @@ class DogActor;
 struct EffMan;
 #include "include_asm.h"
 #include "unk/EffLight2.h"
+#include "bed/bedmemory.h"
 
 struct EffRetSub {
     unsigned char m_pad0[8];
@@ -38,7 +39,6 @@ extern "C" int X_Eff0__vfunc_02(void *, void *) asm("Eff0__vfunc_02");
 extern "C" void func_0016A914(Eff0 *);
 extern "C" void X__$_4Eff0(void *, int) asm("_$_4Eff0");
 extern "C" void X___builtin_delete(void *) asm("__builtin_delete");
-extern "C" void X_free__9BedMemoryPv(void *, void *) asm("free__9BedMemoryPv");
 extern "C" void X_freeID__12DogLightPoolii(void *, int, int) asm("freeID__12DogLightPoolii");
 extern "C" int X_I3rRoot__CheckIdString(int) asm("I3rRoot__CheckIdString");
 extern "C" float func_0016FC20(EffVec4A8 *);
@@ -91,7 +91,7 @@ extern const EffVec4A8 D_002F2A60;
 extern const EffVec4A8 D_002F2A70;
 
 extern int D_00298E08;
-extern int D_006E9800;
+extern BedMemory D_006E9800;
 extern EffFoot2State D_00828618;
 extern EffFoot2State D_00828648;
 extern int _vt$11EffGeneric1;
@@ -549,25 +549,25 @@ extern "C" void EffGeneric1_dtor(EffGeneric1 *self, int flags)
 {
     self->m_vtbl = &_vt$11EffGeneric1;
     if (self->m_buf24 != 0) {
-        X_free__9BedMemoryPv(&D_006E9800, self->m_buf24);
+        D_006E9800.free(self->m_buf24);
         self->m_buf24 = 0;
     }
     if (self->m_buf2C != 0) {
-        X_free__9BedMemoryPv(&D_006E9800, self->m_buf2C);
+        D_006E9800.free(self->m_buf2C);
         self->m_buf2C = 0;
         self->m_unk30 = 0;
         self->m_unk34 = 0;
     }
     if (self->m_buf38 != 0) {
-        X_free__9BedMemoryPv(&D_006E9800, self->m_buf38);
+        D_006E9800.free(self->m_buf38);
         self->m_buf38 = 0;
     }
     if (self->m_uvList != 0) {
-        X_free__9BedMemoryPv(&D_006E9800, self->m_uvList);
+        D_006E9800.free(self->m_uvList);
         self->m_uvList = 0;
     }
     if (self->m_data != 0) {
-        X_free__9BedMemoryPv(&D_006E9800, self->m_data);
+        D_006E9800.free(self->m_data);
         self->m_data = 0;
     }
     X__$_4Eff0(self, 0);
