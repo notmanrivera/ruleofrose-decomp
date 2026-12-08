@@ -273,9 +273,10 @@ elif [ -z "$(git -C "$WT" status --porcelain --untracked-files=no)" ]; then
   echo "wt/$NAME reset to $BRANCH"
   # New file boundaries or alignment (config/) need the worktree's asm/ and
   # build.ninja made again, or its next match.py compares the wrong ranges.
+  # tools/dock mounts the repo it sits in: run the worktree's own copy, not $MAIN's.
   if ! git diff --quiet "$OLDWT" "$BRANCH" -- config/splits.tsv config/splits_manual.tsv \
        config/rodata_align_manual.tsv config/symbol_addrs_manual.txt tools/configure.py tools/split_files.py; then
-    (cd "$WT" && "$MAIN/tools/dock" python3 tools/configure.py >/dev/null 2>&1) &&
+    (cd "$WT" && sh tools/dock python3 tools/configure.py >/dev/null 2>&1) &&
       echo "wt/$NAME reconfigured (config/ changed)" || echo "wt/$NAME: configure failed"
   fi
 else
