@@ -61,26 +61,21 @@ extern "C" void func_001D10D0(void *, unsigned int, int);
 extern "C" void func_00133144(void *, int, int, int, int, unsigned int, float);
 extern "C" EmyMain *func_001636A4(void *, unsigned int);
 extern "C" int func_001CBEDC(void *, unsigned int);
-extern "C" int *X_func_001D7F48_16976C(void *, int, int) asm("func_001D7F48");
+extern "C" int *func_001D7F48(void *, float *, int);
 extern "C" int X_func_001D81C4_16976C(void *, int, int, int, int, int, int) asm("func_001D81C4");
 extern "C" void __builtin_delete(void *);
-extern "C" void Xvi_func_001D859C(void *, int) asm("func_001D859C");
+extern "C" void func_001D859C(void *, int);
 struct S_16957C {
     int m_count;
     void *m_arr[0x28];
     int m_max;
 }; // S_16957C
 extern "C" int X_func_0025B890(...) asm("sceVu0SubVector");
-extern "C" int Xii_func_00169A14(int) asm("func_00169A14");
 // Translated mechanically from m2c drafts: only what matches byte for byte.
 extern "C" int func_0010423C(...);
-extern "C" int X_func_001694CC(...) asm("func_001694CC");
-extern "C" int X_func_00169604(...) asm("func_00169604");
+extern "C" int func_001694CC(EmyOut *, int);
 extern "C" int func_00180CA8(...);
 extern "C" int func_00180EA8(...);
-extern "C" int X_func_001D7F48(...) asm("func_001D7F48");
-extern "C" int X_func_001D81C4(...) asm("func_001D81C4");
-extern "C" int X_func_001D859C(...) asm("func_001D859C");
 extern "C" void func_00166B74(int, int);
 extern "C" int func_001665B8(int, int);
 extern "C" int func_001E4EBC(int, int, int, int, int);
@@ -112,7 +107,7 @@ extern "C" int func_001693EC(int arg0, int arg1, int arg2, int arg3)
         (*(int *)(int *)((char *)(arg0) + 0x30)) = temp_v0_2;
         if (temp_v0_2 < 0) {
             (*(int *)(int *)((char *)(arg0) + 0x30)) = func_0010423C(arg1, arg2);
-            (*(int *)(int *)((char *)(arg0) + 0x2C)) = X_func_001694CC(arg0, arg3);
+            (*(int *)(int *)((char *)(arg0) + 0x2C)) = func_001694CC((EmyOut *)arg0, arg3);
             return 1;
         }
         goto block_5;
@@ -141,11 +136,11 @@ extern "C" void func_001694C4(int arg0, int arg1)
 
 
 static inline char *getSnd(void *g) { return (char *)g + 0x18E00; }
-extern "C" int func_001694CC(int arg0, int arg1)
+extern "C" int func_001694CC(EmyOut *arg0, int arg1)
 {
     struct { int w[4]; } stack;
-    func_00166B74(arg0, (int)&stack);
-    int v = *(int *)(arg0 + 0xC);
+    func_00166B74((int)arg0, (int)&stack);
+    int v = (int)arg0->m_owner;
     stack.w[3] = 0;
     int oid = func_001665B8(v, arg1);
     return func_001E4EBC((int)getSnd(&D_007812C0), oid, 0, (int)&stack, 0);
@@ -163,7 +158,7 @@ extern "C" void func_0016957C(S_16957C *arg0, int arg1)
 {
     for (int i = 0; i < 0x28; i++) {
         if (arg0->m_arr[i] != 0) {
-            Xvi_func_001D859C(arg0->m_arr[i], 3);
+            func_001D859C(arg0->m_arr[i], 3);
         }
     }
     if (arg1 & 1) {
@@ -188,7 +183,7 @@ extern "C" void func_00169630(int arg0, int arg1)
 {
     int *p = (int *)(arg0 + 4) + arg1;
     if (*p != 0)
-        X_func_001D859C(*p, 3);
+        func_001D859C((void *)*p, 3);
     *p = 0;
     (*(int *)(arg0)) -= 1;
 }
@@ -226,8 +221,8 @@ extern "C" int func_001696FC(int arg0, int arg1)
 
 extern "C" int func_0016976C(int arg0, int arg1)
 {
-    int *p0 = X_func_001D7F48_16976C(&D_007812C0, arg0, 0);
-    int *p1 = X_func_001D7F48_16976C(&D_007812C0, arg1, 0);
+    int *p0 = func_001D7F48(&D_007812C0, (float *)arg0, 0);
+    int *p1 = func_001D7F48(&D_007812C0, (float *)arg1, 0);
     if (p1 != 0 && p0 != 0) {
         int a = *p0;
         int b = *p1;
@@ -281,8 +276,7 @@ extern "C" int func_00169810(unsigned int arg0, unsigned int arg1)
 INCLUDE_ASM("asm/nonmatchings/unk/001693A4", func_00169810);
 #endif
 
-extern "C" float vecLength_00169A14(const float *v) asm("func_00169A14");
-extern "C" float vecLength_00169A14(const float *v)
+extern "C" float func_00169A14(float *v)
 {
     return sqrtf(v[0] * v[0] + v[1] * v[1] + v[2] * v[2]);
 }
@@ -291,7 +285,7 @@ extern "C" void func_00169A68(int arg0, int arg1)
 {
     struct { char pad0[16]; } stack;
     X_func_0025B890((int)&stack, arg0, arg1);
-    Xii_func_00169A14((int)&stack);
+    func_00169A14((float *)&stack);
 }
 
 INCLUDE_ASM("asm/nonmatchings/unk/001693A4", func_00169A98);
