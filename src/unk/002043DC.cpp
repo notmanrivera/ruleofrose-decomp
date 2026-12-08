@@ -46,7 +46,6 @@ extern "C" int X_sceMcEnd(...) asm("sceMcEnd");
 extern "C" int X_sceMcInit(...) asm("sceMcInit");
 extern "C" int X_scePad2End(...) asm("scePad2End");
 extern "C" int X_scePad2Init(...) asm("scePad2Init");
-extern "C" int X_term__9MagSystem(...) asm("term__9MagSystem");
 extern MagSystem D_006E9840;
 extern GamTaskMan D_007A3D80;
 extern int D_007A4440;
@@ -199,7 +198,7 @@ extern "C" void func_002046D4(int arg0)
 
 extern "C" void func_0020483C()
 {
-    X_term__9MagSystem((int)&D_006E9840);
+    D_006E9840.term();
     func_002049D4();
 }
 
