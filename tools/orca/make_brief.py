@@ -83,6 +83,18 @@ def near(a):
         m = re.search(r"(\d+) edits", status)
         edits = int(m.group(1)) if m else 999
         rows.append((file, func, kind, edits, status))
+    if a.oracle_same:
+        # tools/oracle.py found these behave like the game's code: only the
+        # codegen is left (a strong model's short quota, 2026-12-07)
+        same = set()
+        try:
+            for ln in open(os.path.join(ROOT, "build", "oracle.tsv"), encoding="utf-8"):
+                q = ln.rstrip("\n").split("\t")
+                if len(q) > 2 and q[2] == "same":
+                    same.add((q[0], q[1]))
+        except OSError:
+            pass
+        rows = [r for r in rows if (r[0], r[1]) in same]
     kinds = a.kinds.split(",")
     held = held_files(a.worker) | set(x for x in a.avoid.split(",") if x)
     pick = []
@@ -133,6 +145,8 @@ def main():
     ap.add_argument("--checks", type=int, default=8)
     ap.add_argument("--kinds", default="regs,order,likely,fn_match")
     ap.add_argument("--max-edits", type=int, default=10)
+    ap.add_argument("--oracle-same", action="store_true",
+                    help="near: only attempts tools/oracle.py says behave like the game (build/oracle.tsv)")
     ap.add_argument("--avoid", default="")
     ap.add_argument("--reset", action="store_true")
     ap.add_argument("--id")
