@@ -6,6 +6,7 @@
 #include "utl/utltm2.h"
 #include "sdk/stdio.h"
 #include "sdk/libdma.h"
+extern int func_00228650(I3dTextureCache *, I3dTextureResource **, unsigned int);
 extern int func_0022ABC8(I3rItem *);
 extern I3rItemData *func_0022ABC0(I3rItem *);
 extern int func_0022ABE8(I3rItem *);
@@ -3183,7 +3184,97 @@ int func_0021F900(I3dDraw *theDraw, void *theBuffer, int theSize, int theCount)
 INCLUDE_ASM("asm/nonmatchings/mw/i3d", func_0021F900);
 #endif
 
-INCLUDE_ASM("asm/nonmatchings/mw/i3d", func_0021F9C8);
+int func_0021F9C8(I3dDraw *theDraw, I3dRenderNode *theNode)
+{
+    struct {
+        I3dTextureResource *pictures[0x200];
+        I3dTextureResource *cluts[0x200];
+    } pending;
+    unsigned int pictureCount = 0;
+    unsigned int index = 0;
+    register int hasTextures PS2_REG("$18") = 0;
+    register unsigned int clutCount PS2_REG("$19") = 0;
+    unsigned int count = theNode->m_unk28;
+    const unsigned int *textureIndices = theNode->m_unk24;
+    register int result PS2_REG("$14");
+
+    if (count != 0) {
+        const unsigned int *uses = theNode->m_unk14;
+        I3dTextureResource **cluts = pending.cluts;
+        I3dTextureResource **pictures = pending.pictures;
+
+        do {
+            if (uses[index] != 0) {
+                unsigned int textureIndex = textureIndices[index];
+
+                if (textureIndex < theDraw->m_unk100) {
+                    I3dDrawTexture *texture = &theDraw->m_unkFC[textureIndex];
+                    struct I3dPicture *picture = texture->m_picture;
+                    I3dClut *clut = texture->m_clut;
+
+                    if (picture != 0) {
+                        hasTextures = 1;
+                        if (picture->m_unk14 == 0) {
+                            if (pictureCount >= 0x200) {
+                                result = 0xF;
+                                goto done;
+                            }
+                            *pictures++ = &picture->m_resource;
+                            ++pictureCount;
+                        }
+                    }
+                    if (clut != 0) {
+                        if (clut->m_unk14 == 0) {
+                            if (clutCount++ >= 0x200) {
+                                goto full;
+                            }
+                            *cluts++ = &clut->m_resource;
+                        }
+                        hasTextures = 1;
+                    }
+                }
+            }
+        } while (++index < count);
+    }
+
+    if (pictureCount != 0) {
+        int status = func_00228650(&theDraw->m_unk00, pending.pictures, pictureCount);
+
+        result = 0xF;
+        if (status == 0xF) {
+            goto done;
+        }
+    }
+    if (clutCount != 0) {
+        int status = func_00228650(&theDraw->m_unk70, pending.cluts, clutCount);
+
+        result = 0xF;
+        if (status == 0xF) {
+            goto done;
+        }
+    }
+    if (hasTextures) {
+        theNode->m_unk1C = theDraw->m_unk1211C;
+        theDraw->m_unk1211C = theNode;
+    }
+    result = 0;
+done:
+    return result;
+
+full:
+    result = 0xF;
+    goto done;
+}
+
+void func_0021FB30(I3dRenderNodeParams *theParams)
+{
+    theParams->m_unk00 = 0.0f;
+    theParams->m_unk04 = 0;
+    theParams->m_unk08 = 0;
+    theParams->m_unk0C = 0;
+    theParams->m_unk10 = 0;
+    theParams->m_unk14 = 0;
+}
 
 INCLUDE_ASM("asm/nonmatchings/mw/i3d", func_0021FB50);
 

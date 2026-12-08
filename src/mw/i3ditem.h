@@ -388,7 +388,7 @@ typedef struct I3dRenderNode {
     unsigned long long **m_unk10;
     unsigned int *m_unk14;
     struct tag_I3dRenderStage_s *m_unk18;
-    unsigned int m_unk1C;
+    struct I3dRenderNode *m_unk1C;
     float m_unk20;
     unsigned int *m_unk24;
     unsigned int m_unk28;
