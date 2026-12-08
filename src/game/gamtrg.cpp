@@ -31,6 +31,10 @@ struct GamTrgCopy64 {
     long m_data[0xB0 / 8];
 };
 
+struct GamTrgCopy16 {
+    long m_data[2];
+} __attribute__((packed));
+
 struct GamTrgVec2 {
     float x, y;
 } __attribute__((aligned(16)));
@@ -786,7 +790,78 @@ extern "C" void func_001DB1F0(FCHRstat *arg0, int arg1)
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/gamtrg", func_001DB31C);
+extern "C" void func_001DB31C(ObjStat *arg0, int arg1, void *arg2)
+{
+    FCHRstat *fchr = (FCHRstat *)arg0;
+
+    switch (arg1) {
+    case 1:
+    case 2:
+    case 3:
+    case 4:
+    case 5:
+    case 6:
+    case 7:
+    case 8:
+    case 0xA:
+    case 0xE:
+    case 0xF:
+    case 0x10:
+    case 0x11:
+    case 0x12:
+    case 0x13:
+    case 0x14:
+    case 0x18:
+    case 0x1000:
+    case 0x1001:
+    case 0x1002:
+    case 0x1003:
+    case 0x1004:
+    case 0x1005:
+        func_001D9044(arg0, arg1, arg2);
+        break;
+    case 0x1F:
+        *(unsigned short *)arg2 = fchr->m_lp;
+        break;
+    case 0x20:
+        *(int *)arg2 = fchr->m_unk28C;
+        break;
+    case 0x21:
+        *(unsigned short *)arg2 = fchr->m_unk290;
+        break;
+    case 0x40:
+        *(int *)arg2 = fchr->m_unk134;
+        break;
+    case 0x43:
+        *(GamTrgCopy16 *)arg2 = *(GamTrgCopy16 *)&fchr->m_unk294;
+        break;
+    case 0x32:
+        *(unsigned short *)arg2 = *(unsigned short *)&fchr->m_unk28C;
+        break;
+    case 0x33:
+        *(float *)arg2 = *(float *)&fchr->m_unk290;
+        break;
+    case 0x35:
+    case 0x3A:
+        *(int *)arg2 = fchr->m_unk298;
+        break;
+    case 0x36:
+    case 0x41:
+        *(int *)arg2 = fchr->m_unk28C;
+        break;
+    case 0x37:
+    case 0x3C:
+        *(int *)arg2 = *(int *)&fchr->m_unk290;
+        break;
+    case 0x34:
+    case 0x38:
+    case 0x3F:
+        *(int *)arg2 = fchr->m_unk294;
+        break;
+    default:
+        break;
+    }
+}
 
 extern "C" void func_001DB520(FCHRstat *arg0, int arg1, void *arg2)
 {
