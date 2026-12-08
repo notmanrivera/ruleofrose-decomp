@@ -25,10 +25,11 @@ extern "C" int func_0012A974(int, int);
 extern "C" int func_0012A9EC(int, int);
 extern int D_007A3350;
 extern int _vt$7HfmMain;
-extern "C" void Xv_func_0012B7CC(int, int) asm("func_0012B7CC");
+struct MagLifeBwnCtrl;
+extern "C" void func_0012B7CC(MagLifeBwnCtrl *, int);
+extern "C" void func_00143D7C(HfmObj3 *, HfmRect3 *, int);
 struct HfmSub { unsigned long a; unsigned long b; };
 struct HfmLocal { HfmSub sub; float f[4]; };
-extern "C" int Xii_func_00143D7C(int, int, int) asm("func_00143D7C");
 struct m2c_v200_10_i { char pad[512]; virtual void v1(); virtual int call(); };
 struct m2c_v34_18_i { char pad[52]; virtual void v1(); virtual void v2(); virtual int call(); };
 struct m2c_v34_20_i { char pad[52]; virtual void v1(); virtual void v2(); virtual void v3(); virtual int call(); };
@@ -44,7 +45,6 @@ extern "C" int func_0012A758(...);
 extern "C" int func_0012A808(...);
 extern "C" int func_0012A89C(...);
 extern "C" int func_0012AB18(...);
-extern "C" int X_func_0012B7CC(...) asm("func_0012B7CC");
 extern "C" int func_0012BA54(...);
 extern "C" int func_00215BB4(...);
 extern int D_006E9840;
@@ -64,7 +64,7 @@ extern "C" void func_00143D3C(int arg0, HfmSub *arg1, int arg2, float f0, float 
     local.f[1] = f1;
     local.f[2] = f2;
     local.f[3] = f3;
-    Xii_func_00143D7C(arg0, (int)&local, arg2);
+    func_00143D7C((HfmObj3 *)arg0, (HfmRect3 *)&local, arg2);
 }
 
 extern "C" void func_00143D7C(HfmObj3 *arg0, HfmRect3 *arg1, int arg2)
@@ -95,7 +95,7 @@ extern "C" void func_00143EEC(HfmObj *arg0, float *arg1, int arg2)
     local.f[5] += arg1[5];
     local.f[6] += arg1[6];
     local.f[7] += arg1[7];
-    Xii_func_00143D7C((int)arg0, (int)&local, arg2);
+    func_00143D7C((HfmObj3 *)arg0, (HfmRect3 *)&local, arg2);
 }
 
 INCLUDE_ASM("asm/nonmatchings/unk/MagLifeWindowDebug", func_00143FD0);
@@ -155,9 +155,9 @@ extern "C" void func_00144334(int arg0)
     int off = 0x2BD20;
 
     if (arg0 != 0) {
-        return Xv_func_0012B7CC((int)&D_006FBD80 + off, 0);
+        return func_0012B7CC((MagLifeBwnCtrl *)((int)&D_006FBD80 + off), 0);
     }
-    X_func_0012B7CC((int)&D_006FBD80 + off, 2);
+    func_0012B7CC((MagLifeBwnCtrl *)((int)&D_006FBD80 + off), 2);
 }
 
 extern "C" int func_00144388()
@@ -256,9 +256,9 @@ extern "C" void func_0014457C(int arg0)
     int addr = (int)&D_006FBD80 + off;
 
     if (arg0 != 0) {
-        return Xv_func_0012B7CC(addr, 1);
+        return func_0012B7CC((MagLifeBwnCtrl *)addr, 1);
     }
-    X_func_0012B7CC(addr, 0);
+    func_0012B7CC((MagLifeBwnCtrl *)addr, 0);
 }
 
 extern "C" int func_001445C8()
