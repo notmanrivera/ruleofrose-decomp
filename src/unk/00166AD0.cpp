@@ -7,17 +7,16 @@ extern "C" int func_001CBEDC(GamMan *, unsigned int);
 extern "C" void func_00133144(int, int, int, int, int, unsigned int, float);
 static inline int bigOffset844(char *p) { return (int)(p + 0x12540); }
 extern "C" int *func_001D7F48(GamMan *, float *, int);
-extern "C" void Xv_func_001F603C(int, int, int, int, float, float, int) asm("func_001F603C");
+extern "C" int func_001F603C(int, int, int, int, float, float, int);
 extern "C" float sinf(float);
 extern "C" float cosf(float);
-extern "C" void Xv_func_00202F10(void *) asm("func_00202F10");
+extern "C" void func_00202F10(void *);
 extern "C" int Xiffii_func_00169BAC(int, float, float, int, ACHRstat *) asm("func_00169BAC");
 extern "C" void func_0016A6B4(float *);
 extern "C" void func_0016A7AC(float *);
 extern "C" void func_00166DA4(EmyOutView *, int);
 extern "C" void func_001685C0(EmyOutView *, int, int);
 extern "C" int Xiiu_func_001D19A8(GamMan *, unsigned int) asm("func_001D19A8");
-extern "C" int Xiiii_ffi_func_001F603C(int, int, int, int, float, float, int) asm("func_001F603C");
 extern "C" float *func_001D2B8C(GamMan *, unsigned int);
 extern "C" void func_001D890C(float *, float *);
 extern char D_006FE6A0 [];
@@ -57,7 +56,6 @@ extern "C" int func_00180EA8(...);
 extern "C" int func_001D1410(...);
 extern "C" int X_func_001D19A8(...) asm("func_001D19A8");
 extern "C" int X_func_001DA07C(...) asm("func_001DA07C");
-extern "C" int X_func_00202F10(...) asm("func_00202F10");
 extern int D_007B2140;
 extern int D_007B2580;
 
@@ -67,7 +65,7 @@ extern "C" void func_00166AD0(EmyOutView *arg0)
 
     func_0016649C(arg0->m_owner, 1);
     func_001D1410((int)&D_007812C0, arg0->m_oid, 0x400);
-    X_func_00202F10(arg0->m_owner->m_unk1F0);
+    func_00202F10(arg0->m_owner->m_unk1F0);
     arg0->m_owner->m_unk1F8[1] = 0;
     X_func_001DA07C(arg0->m_achr);
     func_0016649C(arg0->m_owner, 1);
@@ -409,11 +407,11 @@ extern "C" int func_001677D0(EmyOutView *arg0, int *arg1, int *arg2) {
 extern "C" int func_001679B4(EmyOutView *arg0, unsigned int arg1, int arg2, float fparg0, float fparg1)
 {
     if (!func_001D046C(&D_007812C0, arg1) || arg0->m_unk24 == 2) {
-        Xv_func_00202F10(arg0->m_owner->m_unk1F0);
+        func_00202F10(arg0->m_owner->m_unk1F0);
         return 2;
     }
     if (Xiffii_func_00169BAC(arg2, fparg0, fparg1, arg1, arg0->m_achr) != 0) {
-        Xv_func_00202F10(arg0->m_owner->m_unk1F0);
+        func_00202F10(arg0->m_owner->m_unk1F0);
         return 1;
     }
     return 0;
@@ -516,10 +514,10 @@ extern "C" void func_001680A0(EmyOutView *arg0, int arg1, int arg2)
     }
     if (cHas((int)&D_007A3D80, arg0->m_achr->m_mtnTaskID) == 0) {
         float angle = cYaw((int)(D_006FE6A0 + cIndex(&D_007812C0, arg0->m_oid) * 0x4D0));
-        Xv_func_001F603C(arg0->m_oid, arg1, -1, arg2, rate, angle, 1);
+        func_001F603C(arg0->m_oid, arg1, -1, arg2, rate, angle, 1);
         return;
     }
-    Xv_func_001F603C(arg0->m_oid, arg1, -1, arg2, rate, 32769.0f, 1);
+    func_001F603C(arg0->m_oid, arg1, -1, arg2, rate, 32769.0f, 1);
 }
 
 extern "C" void func_001681C8(EmyOutView *arg0, int arg1, int arg2, float fparg0)
@@ -532,9 +530,9 @@ extern "C" void func_001681C8(EmyOutView *arg0, int arg1, int arg2, float fparg0
         float angle = cYaw((int)(D_006FE6A0 + cIndex(&D_007812C0, arg0->m_oid) * 0x4D0));
         int handle = arg0->m_oid;
         yaw[1] = angle;
-        Xiiii_ffi_func_001F603C(handle, arg1, -1, arg2, fparg0, angle, 1);
+        func_001F603C(handle, arg1, -1, arg2, fparg0, angle, 1);
     } else {
-        Xiiii_ffi_func_001F603C(arg0->m_oid, arg1, -1, arg2, fparg0, 32769.0f, 1);
+        func_001F603C(arg0->m_oid, arg1, -1, arg2, fparg0, 32769.0f, 1);
     }
 }
 
@@ -558,7 +556,7 @@ extern "C" void func_001682B0(EmyOutView *arg0)
     } else {
         var_f12 = 0.016666666f;
     }
-    Xiiii_ffi_func_001F603C(arg0->m_oid, var_a1, -1, 0x100, var_f12, 32769.0f, 1);
+    func_001F603C(arg0->m_oid, var_a1, -1, 0x100, var_f12, 32769.0f, 1);
 }
 
 extern "C" void func_0016834C(EmyOutView *arg0)
@@ -581,7 +579,7 @@ extern "C" void func_0016834C(EmyOutView *arg0)
     } else {
         var_f12 = 0.016666666f;
     }
-    Xiiii_ffi_func_001F603C(arg0->m_oid, var_a1, -1, 0x100, var_f12, 32769.0f, 1);
+    func_001F603C(arg0->m_oid, var_a1, -1, 0x100, var_f12, 32769.0f, 1);
 }
 
 extern "C" void func_001683E8(EmyOutView *arg0)
@@ -603,7 +601,7 @@ call:
     } else {
         var_f12 = 0.016666666f;
     }
-    Xiiii_ffi_func_001F603C(arg0->m_oid, var_a1, -1, 0, var_f12, 32769.0f, 1);
+    func_001F603C(arg0->m_oid, var_a1, -1, 0, var_f12, 32769.0f, 1);
 }
 
 extern "C" void func_00168478(EmyOutView *arg0)
@@ -714,7 +712,6 @@ extern char bGlobal[] asm("D_006E9840");
 extern "C" int bE7D7C(int,int) asm("func_001E7D7C");
 extern "C" int bCBE38(GamMan *,unsigned int) asm("func_001CBE38");
 extern "C" float bYaw(int) asm("func_0010A650__8DogActor");
-extern "C" void bF603C(int,int,int,int,float,float,int) asm("func_001F603C");
 inline int bOffset(char *p) { return (int)(p+0x12540); }
 inline void bSetYaw(void *out,float v) { ((float *)out)[1] = v; }
 extern "C" void func_001685C0(EmyOutView *arg0,int arg1,int arg2) {
@@ -733,8 +730,8 @@ extern "C" void func_001685C0(EmyOutView *arg0,int arg1,int arg2) {
         float angle=bYaw((int)D_006FE6A0+bCBE38(&D_007812C0,self->m_oid)*0x4d0);
         int handle=self->m_oid;
         bSetYaw(yaw,angle);
-        bF603C(handle,motion,-1,flags,rate,angle,1);
-    } else bF603C(self->m_oid,motion,-1,flags,rate,32769.0f,1);
+        func_001F603C(handle,motion,-1,flags,rate,angle,1);
+    } else func_001F603C(self->m_oid,motion,-1,flags,rate,32769.0f,1);
     func_001DA228(self->m_achr,0x67,&sp10);
     if ((func_001CBEDC(&D_007812C0,sp10)^0xa2e)==0) {
         switch(motion) {
@@ -801,7 +798,7 @@ play:
     } else {
         var_f12 = 0.016666666f;
     }
-    Xiiii_ffi_func_001F603C(arg0->m_oid, var_s1, -1, 0x100, var_f12, 32769.0f, 1);
+    func_001F603C(arg0->m_oid, var_s1, -1, 0x100, var_f12, 32769.0f, 1);
 }
 
 extern "C" void func_0016898C()
