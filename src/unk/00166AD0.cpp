@@ -16,17 +16,17 @@ extern "C" void func_0016A6B4(float *);
 extern "C" void func_0016A7AC(float *);
 extern "C" void func_00166DA4(EmyOutView *, int);
 extern "C" void func_001685C0(EmyOutView *, int, int);
-extern "C" int Xiiu_func_001D19A8(GamMan *, unsigned int) asm("func_001D19A8");
+extern "C" int func_001D19A8(GamMan *, unsigned int);
 extern "C" float *func_001D2B8C(GamMan *, unsigned int);
 extern "C" void func_001D890C(float *, float *);
 extern char D_006FE6A0 [];
 extern int D_007A3D80;
 extern char D_006FBD80[];
 extern char D_002F19E0[],D_002F19F0[],D_002F1A00[],D_002F1A10[];
-extern "C" int cHas(int,int) asm("func_001E7D7C");
+extern "C" int func_001E7D7C(void *, int);
 extern "C" int func_001D046C(GamMan *,unsigned int);
 extern "C" int cIndex(GamMan *,unsigned int) asm("func_001CBE38");
-extern "C" void cStop(ACHRstat *) asm("func_001DA07C");
+extern "C" void func_001DA07C(ACHRstat *);
 extern "C" void func_00166B74(EmyOutView *,float*);
 extern "C" void cSub(float*,float*,float*) asm("sceVu0SubVector");
 extern "C" float func_0026CB00(float,float);
@@ -54,8 +54,6 @@ extern "C" int func_0016649C(...);
 extern "C" int X_func_001680A0(...) asm("func_001680A0");
 extern "C" int func_00180EA8(...);
 extern "C" int func_001D1410(...);
-extern "C" int X_func_001D19A8(...) asm("func_001D19A8");
-extern "C" int X_func_001DA07C(...) asm("func_001DA07C");
 extern int D_007B2140;
 extern int D_007B2580;
 
@@ -67,7 +65,7 @@ extern "C" void func_00166AD0(EmyOutView *arg0)
     func_001D1410((int)&D_007812C0, arg0->m_oid, 0x400);
     func_00202F10(arg0->m_owner->m_unk1F0);
     arg0->m_owner->m_unk1F8[1] = 0;
-    X_func_001DA07C(arg0->m_achr);
+    func_001DA07C(arg0->m_achr);
     func_0016649C(arg0->m_owner, 1);
     arg0->m_owner->m_unk2C = 1;
     arg0->m_owner->m_unk10 = 0;
@@ -216,7 +214,7 @@ extern "C" void func_00166F50(EmyOutView *arg0, int arg1, float fparg0)
     sp.unk50 = ret->a[3];
     sp.unk58 = ret->f;
     sp.unk54 = mode;
-    cStop(stop);
+    func_001DA07C(stop);
     X6F50_func_00200700(arg0->m_owner->m_unk1F0, &sp);
 }
 #else
@@ -291,7 +289,7 @@ extern "C" void func_001670DC(EmyOutView *arg0, float *arg1, float fparg0)
     sp.unk50 = ret->a[3];
     sp.unk54 = mode;
     sp.unk58 = ret->f;
-    cStop(stop);
+    func_001DA07C(stop);
     Xvp_func_00200700(arg0->m_owner->m_unk1F0, &sp);
 }
 #else
@@ -332,7 +330,7 @@ extern "C" void func_00167230(EmyOutView *arg0, int arg1, float fparg0)
     sp.unk4 = id2;
     sp.unk14 = fparg0;
     sp.unkC = obj->getType();
-    cStop(arg0->m_achr);
+    func_001DA07C(arg0->m_achr);
     Xvp_func_0020350C(arg0->m_owner->m_unk1F8, &sp);
 }
 #else
@@ -432,9 +430,9 @@ INCLUDE_RODATA("asm/nonmatchings/unk/00166AD0", D_002F1A50);
 
 extern "C" int func_00167A64(EmyOutView *arg0,float *arg1,float *arg2) {
     float origin[4], pos[4], mat[16];
-    if (!cHas((int)&D_007A3D80,arg0->m_achr->m_moveTaskID) ||
+    if (!func_001E7D7C((void *)&D_007A3D80,arg0->m_achr->m_moveTaskID) ||
         !func_001D046C(&D_007812C0,arg0->m_targetOid)) {
-        cStop(arg0->m_achr);
+        func_001DA07C(arg0->m_achr);
         return 2;
     }
     cCopy(pos,cGetBone(D_002F19E0,mat,(cModel *)cActor(cIndex(&D_007812C0,arg0->m_targetOid))));
@@ -512,7 +510,7 @@ extern "C" void func_001680A0(EmyOutView *arg0, int arg1, int arg2)
     } else {
         rate = 0.016666666f;
     }
-    if (cHas((int)&D_007A3D80, arg0->m_achr->m_mtnTaskID) == 0) {
+    if (func_001E7D7C((void *)&D_007A3D80, arg0->m_achr->m_mtnTaskID) == 0) {
         float angle = cYaw((int)(D_006FE6A0 + cIndex(&D_007812C0, arg0->m_oid) * 0x4D0));
         func_001F603C(arg0->m_oid, arg1, -1, arg2, rate, angle, 1);
         return;
@@ -526,7 +524,7 @@ extern "C" void func_001681C8(EmyOutView *arg0, int arg1, int arg2, float fparg0
     if (arg2 == 0) {
         arg0->m_owner->m_unk2C = 0;
     }
-    if (cHas((int)&D_007A3D80, arg0->m_achr->m_mtnTaskID) == 0) {
+    if (func_001E7D7C((void *)&D_007A3D80, arg0->m_achr->m_mtnTaskID) == 0) {
         float angle = cYaw((int)(D_006FE6A0 + cIndex(&D_007812C0, arg0->m_oid) * 0x4D0));
         int handle = arg0->m_oid;
         yaw[1] = angle;
@@ -709,7 +707,6 @@ extern "C" void func_00168520(EmyOutView *arg0)
 extern int D_007A3D80;
 extern char D_006FE6A0[];
 extern char bGlobal[] asm("D_006E9840");
-extern "C" int bE7D7C(int,int) asm("func_001E7D7C");
 extern "C" int bCBE38(GamMan *,unsigned int) asm("func_001CBE38");
 extern "C" float bYaw(int) asm("func_0010A650__8DogActor");
 inline int bOffset(char *p) { return (int)(p+0x12540); }
@@ -726,7 +723,7 @@ extern "C" void func_001685C0(EmyOutView *arg0,int arg1,int arg2) {
     float v = self->m_owner->m_motSpeed;
     if (v != 0.0f) rate=v*0.016666666f;
     else rate=0.016666666f;
-    if (bE7D7C((int)&D_007A3D80,self->m_achr->m_mtnTaskID) == 0) {
+    if (func_001E7D7C((void *)&D_007A3D80,self->m_achr->m_mtnTaskID) == 0) {
         float angle=bYaw((int)D_006FE6A0+bCBE38(&D_007812C0,self->m_oid)*0x4d0);
         int handle=self->m_oid;
         bSetYaw(yaw,angle);
@@ -809,7 +806,7 @@ extern "C" void func_0016898C()
 
 extern "C" int func_001689A8(EmyOutView *arg0)
 {
-    int r = Xiiu_func_001D19A8(&D_007812C0, arg0->m_oid);
+    int r = func_001D19A8(&D_007812C0, arg0->m_oid);
     if (r) {
         arg0->m_owner->m_unk2C = 1;
     }
