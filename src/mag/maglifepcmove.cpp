@@ -197,8 +197,6 @@ INCLUDE_RODATA("asm/nonmatchings/mag/maglifepcmove", D_002EACC0);
 
 INCLUDE_ASM("asm/nonmatchings/mag/maglifepcmove", func_001203A0);
 
-// NON_MATCHING: 13/37 differ, 3 relocs differ (size 0x94, game 0x8C), 16 edits
-#ifdef NON_MATCHING
 extern "C" int func_0011F9F8(MagLifePC *, BedPad *);
 extern "C" int func_0011FF10(MagLifePC *, BedPad *);
 extern "C" int func_001203A0(MagLifePC *, BedPad *);
@@ -206,27 +204,27 @@ extern "C" int func_001205DC(MagLifePC *arg0, BedPad *arg1)
 {
     int ret;
     if (arg0->m_unkF4 >= 0) {
-        if (arg0->m_unkDC != 0) {
+        if (arg0->m_unkDC) {
             ret = func_0011FF10(arg0, arg1);
         } else {
             ret = func_0011F9F8(arg0, arg1);
         }
-    } else {
-        if (arg0->m_unkE0 == 0) {
-            ret = 0;
-        } else if ((unsigned int)(arg0->m_unkE4 - 3) < 2U) {
-            ret = func_001203A0(arg0, arg1);
-        } else if (arg0->m_unkDC != 0) {
-            ret = func_0011FF10(arg0, arg1);
-        } else {
-            ret = func_0011F9F8(arg0, arg1);
-        }
+        return ret;
+    } if (arg0->m_unkE0 == 0) {
+        ret = 0;
+        return ret;
+    } else if ((unsigned int)(arg0->m_unkE4 - 3) < 2U) {
+        ret = func_001203A0(arg0, arg1);
+    } else if (arg0->m_unkDC == 0)
+    {
+        ret = func_0011F9F8(arg0, arg1);
+    }
+    else
+    {
+        ret = func_0011FF10(arg0, arg1);
     }
     return ret;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/mag/maglifepcmove", func_001205DC);
-#endif
 
 extern "C" void func_00120668(MagLifePC *arg0)
 {
