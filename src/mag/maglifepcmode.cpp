@@ -99,11 +99,12 @@ extern "C" void live__13MagLifePCModeR9MagLifePC(MagLifePCMode *arg0, MagLifePC 
     }
 }
 
-// NON_MATCHING: 3/44 differ, 1 reloc differs, 3 edits
-#ifdef NON_MATCHING
 extern "C" void init__17MagLifePCModeNullR9MagLifePC(MagLifePCModeNull *arg0, MagLifePC *arg1)
 {
-    if (arg1->m_actor != 0) {
+    if (arg1->m_actor == 0) {
+        return;
+    }
+    {
         int var_a1 = arg1->m_unkDC;
         unsigned int var_a2;
         if (arg1->m_unk54 == 1 || arg1->m_unk54 == 3) {
@@ -136,9 +137,6 @@ extern "C" void init__17MagLifePCModeNullR9MagLifePC(MagLifePCModeNull *arg0, Ma
         }
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/mag/maglifepcmode", init__17MagLifePCModeNullR9MagLifePC);
-#endif
 
 extern "C" void live__17MagLifePCModeNullR9MagLifePC(MagLifePCModeNull *arg0, MagLifePC *arg1)
 {
