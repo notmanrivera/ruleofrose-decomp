@@ -2529,7 +2529,73 @@ void *func_0021DB40(void *thePacket, const I3dMatrix *theMatrix, int theCount,
 
 INCLUDE_ASM("asm/nonmatchings/mw/i3d", func_0021DB60);
 
+// NON_MATCHING: 15/95 differ, 1 reloc differs, 17 edits
+#ifdef NON_MATCHING
+extern unsigned int func_0021DB60(const I3dVector, const I3dVector);
+extern void func_00236A98(I3dVector, const I3dVector, const I3dVector, float);
+int func_0021DB90(I3dVector *theFirst, I3dVector *theSecond, int theInterpolateFirst,
+                  int theInterpolateSecond)
+{
+    register I3dVector *first PS2_REG("$19") = theFirst;
+    register I3dVector *second PS2_REG("$18") = theSecond;
+    register int interpolateFirst PS2_REG("$23") = theInterpolateFirst;
+    register int interpolateSecond PS2_REG("$22") = theInterpolateSecond;
+    register int plane PS2_REG("$20") = 5;
+    register unsigned int firstBit PS2_REG("$30") = 0x40U;
+
+    do {
+        float scale = 1.0f;
+        register int axis PS2_REG("$21");
+        unsigned int mask;
+        unsigned int flags;
+        register unsigned int secondOutside PS2_REG("$14");
+        register I3dVector *out PS2_REG("$17");
+        unsigned int firstMask;
+        register unsigned int firstOutside PS2_REG("$15");
+
+        if (!(plane & 1)) {
+            scale = -1.0f;
+        }
+        axis = plane / 2;
+        out = second;
+        mask = 1U << plane;
+        flags = func_0021DB60(first[0], second[0]);
+        firstMask = firstBit << plane;
+        secondOutside = flags & mask;
+        firstOutside = flags & firstMask;
+        if (!secondOutside) {
+            out = 0;
+        }
+        if (firstOutside) {
+            if (secondOutside) {
+                return 0;
+            }
+            out = first;
+        }
+        if (out != 0) {
+            register float firstW PS2_REG("$f3") = first[0][3] * scale;
+            register float secondW PS2_REG("$f2") = second[0][3] * scale;
+            register __SIZE_TYPE__ offset PS2_REG("$15") = axis * sizeof(float);
+            const float *firstAxis = (const float *)(offset + (__SIZE_TYPE__)first[0]);
+            const float *secondAxis = (const float *)(offset + (__SIZE_TYPE__)second[0]);
+            register float firstDistance PS2_REG("$f1") = *firstAxis + firstW;
+            register float secondDistance PS2_REG("$f0") = *secondAxis + secondW;
+            float weight = __builtin_fabsf(firstDistance / (secondDistance - firstDistance));
+
+            func_00236A98(out[0], second[0], first[0], weight);
+            if (interpolateFirst) {
+                func_00236A98(out[1], second[1], first[1], weight);
+            }
+            if (interpolateSecond) {
+                func_00236A98(out[2], second[2], first[2], weight);
+            }
+        }
+    } while (--plane >= 0);
+    return 1;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/mw/i3d", func_0021DB90);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/mw/i3d", func_0021DD10);
 
