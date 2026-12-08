@@ -2,6 +2,7 @@
 #include "mag/maglifepc.h"
 #include "mag/magscene.h"
 #include "mag/magsystem.h"
+#include "dog/dogactor.h"
 extern MagSystem D_006E9840;
 float vecYaw(const float *);
 extern "C" void func_0012BA2C(void *, DogVector *);
@@ -45,7 +46,6 @@ extern "C" int func_0011AF04(MagLifePC *);
 extern "C" int func_0011B204(MagLifePC *, float, float);
 
 extern "C" void func_001026B0(int, int, int);
-extern "C" float X_func_0010DA18__8DogActor(DogActor *) asm("func_0010DA18__8DogActor");
 extern "C" int func_0011A054(MagLifePC *);
 extern "C" void func_0011A320(MagLifePC *, int, short);
 extern "C" void func_0011AF30(MagLifePC *, int, int);
@@ -589,7 +589,7 @@ extern "C" int MagLifePCModeAttacking__vfunc_03(MagLifePCModeAttacking *arg0, Ma
 {
     if (attackingCross_121C64(arg2->m_trigger)) {
         if ((unsigned short)((arg2->m_press >> BEDPAD_BIT_R1) & 1)) {
-            if (X_func_0010DA18__8DogActor(arg1->m_actor) >= 0.7f) {
+            if (arg1->m_actor->func_0010DA18() >= 0.7f) {
                 arg0->m_unk08 = 1;
             }
         }
