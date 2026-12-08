@@ -42,13 +42,9 @@ inline float *cGetBone(const char *name,float *mat,cModel *model) {
     return mat+12;
 }
 inline void cCopy(void *d,const float *s) { ((float *)d)[0]=s[0]; ((float *)d)[1]=s[1]; ((float *)d)[2]=s[2]; }
-extern "C" int Xii_func_001682B0(EmyOutView *) asm("func_001682B0");
-extern "C" int Xii_func_0016834C(EmyOutView *) asm("func_0016834C");
-extern "C" int Xii_func_00168844(EmyOutView *) asm("func_00168844");
-extern "C" int Xii_func_001442DC(int) asm("func_001442DC");
-extern "C" int Xiiii_func_001680A0(EmyOutView *, int, int) asm("func_001680A0");
+extern "C" void func_00168844(EmyOutView *);
+extern "C" int func_001442DC(int);
 // Translated mechanically from m2c drafts: only what matches byte for byte.
-extern "C" int X_func_001442DC(...) asm("func_001442DC");
 extern "C" int func_00162B14(...);
 extern "C" int func_0016649C(...);
 extern "C" int X_func_001680A0(...) asm("func_001680A0");
@@ -609,12 +605,12 @@ extern "C" void func_00168478(EmyOutView *arg0)
 
     if (arg0->m_unk18 == 0) {
         if (!(arg0->m_achr->m_flg & 0x400)) {
-            temp_v0 = Xii_func_001442DC(arg0->m_oid);
+            temp_v0 = func_001442DC(arg0->m_oid);
             var_a1 = 9;
             if ((temp_v0 != 1) && ((temp_v0 >= 2) || (var_a1 = 8, (temp_v0 != 0)))) {
                 var_a1 = 0xA;
             }
-            Xiiii_func_001680A0(arg0, arg0->m_owner->m_mot[var_a1], 0x100);
+            func_001680A0(arg0, arg0->m_owner->m_mot[var_a1], 0x100);
             temp_v1 = arg0->m_achr;
             temp_v1->m_flg |= 0x400;
         }
@@ -684,10 +680,10 @@ extern "C" void func_00168520(EmyOutView *arg0)
         case 0:
         case 1:
         case 3:
-            Xii_func_0016834C(arg0);
+            func_0016834C(arg0);
             break;
         case 2:
-            Xii_func_00168844(arg0);
+            func_00168844(arg0);
             break;
         case 4:
         case 5:
@@ -696,7 +692,7 @@ extern "C" void func_00168520(EmyOutView *arg0)
         case 8:
         case 9:
         case 10:
-            Xii_func_001682B0(arg0);
+            func_001682B0(arg0);
             break;
         }
     }
@@ -760,7 +756,7 @@ extern "C" void func_001687BC(EmyOutView *arg0, int arg1, int arg2)
         func_001685C0(arg0, arg1, arg2);
         return;
     }
-    Xiiii_func_001680A0(arg0, arg1, arg2);
+    func_001680A0(arg0, arg1, arg2);
 }
 
 extern "C" void func_00168844(EmyOutView *arg0)
