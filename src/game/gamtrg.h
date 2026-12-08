@@ -195,8 +195,8 @@ public:
     void getColPrmKeep(void *theOut) { *(tagColParam *)theOut = m_colPrmKeep; }
     void setColPrm(tagColParam thePrm)
     {
-        m_colPrmKeep = thePrm;
         m_colPrm = thePrm;
+        m_colPrmKeep = thePrm;
     }
     void setColPrmImdy(tagColParam thePrm) { m_colPrm = thePrm; }
     void restoreColPrm() { m_colPrm = m_colPrmKeep; }
