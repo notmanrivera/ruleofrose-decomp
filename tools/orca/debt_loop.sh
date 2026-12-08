@@ -31,8 +31,10 @@ pick() {
   held=$( { sed -n "s/^FILE='\(.*\)'$/\1/p" "$ST"/*.env; sed -n "s/^AVOID='\(.*\)'$/\1/p" "$ST"/*.env | tr ',' '\n'; } 2>/dev/null | sort -u)
   recent=$(awk -F'\t' -v t="$(date -d '7 days ago' '+%F' 2>/dev/null || echo 0000)" 'NR>1 && $1 >= t {print $3}' "$LOG")
   grep -v '^#' config/rules_check.tsv | sort -t"$(printf '\t')" -k3 -n -r | while IFS="$(printf '\t')" read -r f _ a; do
-    [ "${a:-0}" -ge 15 ] || continue
+    [ "${a:-0}" -ge 5 ] || continue   # 15 until 2026-12-07: none left
     case $f in mw/*) continue ;; esac
+    # ee-gcc 2.96 crashes on these with some aliases replaced (docs/DECOMPILING.md)
+    case $f in game/gamtrg|unk/EffFire1|unk/MnuDiary|unk/MnuPBook|task/tsk_scene) continue ;; esac
     printf '%s\n' "$held" | grep -qxF "$f" && continue
     printf '%s\n' "$recent" | grep -qxF "$f" && continue
     echo "$f $a"; break
