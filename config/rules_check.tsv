@@ -24,7 +24,7 @@ mag/magscenetenkyu	3	0
 mnu/mnudlg	4	2
 mnu/mnusvld	2	3
 sequence/sequence	0	3
-task/tsk_bg_load	9	3
+task/tsk_bg_load	9	0
 task/tsk_scene	8	5
 unk/0010F3A4	2	0
 unk/00166AD0	2	38

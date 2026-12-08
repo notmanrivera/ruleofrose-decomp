@@ -2,10 +2,9 @@
 #include "include_asm.h"
 #include "task/cmnitask.h"
 #define M2C_FIELD(expr, type, offset) (*(type)((char *)(expr) + (offset)))
-extern "C" int Xii___11FileReadReq(int) asm("__11FileReadReq");
-extern "C" int Xiiii_func_001BE524__10FileReaderP11FileReadReqi(int, int, int) asm("func_001BE524__10FileReaderP11FileReadReqi");
 #include "sdk/string.h"
 #include "utl/filereader.h"
+extern "C" void __11FileReadReq(FileReadReq *);
 extern int D_002D8FF4;
 struct BgReadReq {
     int m_unk00;
@@ -53,7 +52,6 @@ public:
     virtual void term() {}
     virtual void vfunc_07(const char *theName, int arg2, int arg3) asm("TskBGLoadArea__vfunc_07");
 };
-extern "C" int Xiii_func_001FCC68(int, int) asm("func_001FCC68");
 struct BgIter {
     char *m_top;                    // +0x00
     int m_unk04;
@@ -182,11 +180,11 @@ extern "C" int TskBGLoad__vfunc_04(char *self)
 
 extern "C" int func_001FCE40(int arg0, int arg1, int arg2, int arg3, int arg4, int arg5)
 {
-    int temp_s0;
+    FileReadReq *temp_s0;
 
-    temp_s0 = arg0 + 0xC;
+    temp_s0 = (FileReadReq *)(arg0 + 0xC);
     M2C_FIELD(arg0, int *, 0x30) = 0;
-    Xii___11FileReadReq(temp_s0);
+    __11FileReadReq(temp_s0);
     if (arg5 != 0) {
         M2C_FIELD(arg0, int *, 0x18) = arg1;
         M2C_FIELD(arg0, int *, 0x14) = 1;
@@ -198,7 +196,7 @@ extern "C" int func_001FCE40(int arg0, int arg1, int arg2, int arg3, int arg4, i
     M2C_FIELD(arg0, int *, 0x24) = arg2;
     M2C_FIELD(arg0, int *, 0x2C) = 1;
     M2C_FIELD(arg0, int *, 0x20) = 0;
-    Xiiii_func_001BE524__10FileReaderP11FileReadReqi((int) (arg0 + 4), (int) temp_s0, 1);
+    ((FileReader *)(arg0 + 4))->func_001BE524(temp_s0, 1);
     return 0;
 }
 
