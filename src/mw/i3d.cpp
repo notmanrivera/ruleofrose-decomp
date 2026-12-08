@@ -1778,7 +1778,45 @@ unsigned long long *func_0021C428(unsigned long long *thePacket, unsigned long l
 INCLUDE_ASM("asm/nonmatchings/mw/i3d", func_0021C428);
 #endif
 
+// NON_MATCHING: 20/33 differ, 1 reloc differs, 15 edits
+#ifdef NON_MATCHING
+extern const unsigned long long D_003028A0;
+unsigned long long *func_0021C4B0(unsigned long long *thePacket, unsigned long long theVertex0,
+                                  unsigned long long theVertex1, unsigned long long theVertex2,
+                                  unsigned long long theSt0, unsigned long long theSt1,
+                                  unsigned long long theSt2, unsigned long long theColor0,
+                                  unsigned long long theColor1, unsigned long long theColor2)
+{
+    register unsigned long long *packet PS2_REG("$4") = thePacket;
+    register unsigned long long tag PS2_REG("$15") = 0xA400000000008001ULL;
+    register unsigned long long registers PS2_REG("$14");
+    register unsigned long long primitive PS2_REG("$15");
+    register unsigned long long vertex0 PS2_REG("$13") = theVertex0;
+    register unsigned long long vertex1 PS2_REG("$12") = theVertex1;
+    register unsigned long long color1 PS2_REG("$15");
+    register unsigned long long color2 PS2_REG("$15");
+
+    packet[13] = theVertex2;
+    packet[5] = theSt0;
+    packet[6] = theColor0;
+    packet[2] = tag;
+    packet[7] = vertex0;
+    registers = D_003028A0;
+    packet[8] = theSt1;
+    packet[3] = registers;
+    primitive = 0x5B;
+    packet[4] = primitive;
+    color1 = theColor1;
+    packet[9] = color1;
+    packet[10] = vertex1;
+    packet[11] = theSt2;
+    color2 = theColor2;
+    packet[12] = color2;
+    return func_0021B4D0(packet, 6, 0x10, 0) + 12;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/mw/i3d", func_0021C4B0);
+#endif
 
 unsigned long long *func_0021C538(unsigned long long *thePacket, unsigned long long theVertex0,
                                   unsigned long long theVertex1, unsigned long long theColor)
