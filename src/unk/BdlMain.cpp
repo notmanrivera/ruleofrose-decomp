@@ -79,12 +79,12 @@ extern BdlMagSystem *g_magSystem asm("_9MagSystem$m_current_system");
 extern "C" void __builtin_delete(void *);
 extern "C" int X_EmyMain__vfunc_01(EmyMain *, int) asm("EmyMain__vfunc_01");
 extern "C" int func_0010423C(int, int);
-extern "C" float X_func_0010A650(void *) asm("func_0010A650__8DogActor");
-extern "C" int X_func_00118FEC(void *) asm("func_00118FEC__9MagSystem");
+extern "C" float func_0010A650__8DogActor(void *);
+extern "C" int func_00118FEC__9MagSystem(void *);
 extern "C" int func_00144244(void);
-extern "C" int X_func_0014B8C0(BdlMain *) asm("func_0014B8C0");
-extern "C" int X_func_0014B8D4(BdlMain *) asm("func_0014B8D4");
-extern "C" int X_func_0014B8E8(BdlMain *) asm("func_0014B8E8");
+extern "C" int func_0014B8C0(BdlMain *);
+extern "C" int func_0014B8D4(BdlMain *);
+extern "C" int func_0014B8E8(BdlMain *);
 extern "C" int func_0014B910(BdlMain *);
 extern "C" void func_0014BE48(BdlOutWalk *, int);
 extern "C" void func_0014BED0(BdlOutWalk *, int);
@@ -105,7 +105,6 @@ extern "C" int func_0016A7AC(void *);
 extern "C" int func_001DA228(void *, int, void *);
 extern "C" int func_001F13A8(int, int, int, int, float, float, float);
 extern "C" int func_001F603C(int, int, int, int, float, float, int);
-extern "C" int X_func_00202F10(void *) asm("func_00202F10");
 extern "C" float func_0026CB00(float, float);
 
 extern int D_006E9840;
@@ -180,7 +179,7 @@ extern "C" void BdlMain__vfunc_04(BdlMain *self)
 {
     if (self->m_unk28 && self->m_unk2C && self->m_nextState == -1) {
         if (self->m_unk208) {
-            if (!X_func_0014B8C0(self)) {
+            if (!func_0014B8C0(self)) {
                 if (self->m_unk205) {
                     self->m_nextState = 0;
                     self->m_unk205 = 0;
@@ -189,7 +188,7 @@ extern "C" void BdlMain__vfunc_04(BdlMain *self)
             }
             self->m_unk205 = 1;
         }
-        if (self->m_unk20C && X_func_0014B8D4(self)) {
+        if (self->m_unk20C && func_0014B8D4(self)) {
             self->m_nextState = 1;
         } else if (self->m_unk210 && (self->m_flags30 & 1)) {
             self->m_nextState = 2;
@@ -212,7 +211,7 @@ extern "C" void BdlMain__vfunc_04(BdlMain *self)
                 goto fallback;
             }
 fallback:
-            if (self->m_unk21C && X_func_0014B8E8(self)) {
+            if (self->m_unk21C && func_0014B8E8(self)) {
                 self->m_nextState = 5;
             } else {
                 return;
@@ -299,19 +298,19 @@ extern "C" int BdlMain__vfunc_02(BdlMain *self)
     return 0;
 }
 
-extern "C" int func_0014B8C0(void)
+extern "C" int func_0014B8C0(BdlMain *)
 {
     return func_00165734();
 }
 
-extern "C" int func_0014B8D4(void)
+extern "C" int func_0014B8D4(BdlMain *)
 {
     return func_00165794();
 }
 
-extern "C" int func_0014B8E8(void)
+extern "C" int func_0014B8E8(BdlMain *)
 {
-    return X_func_00118FEC(&D_006E9840) == 4;
+    return func_00118FEC__9MagSystem(&D_006E9840) == 4;
 }
 
 extern "C" int func_0014B910(BdlMain *self)
@@ -493,7 +492,7 @@ extern "C" int func_0014C0A4(BdlOutStared *self, float *outAngle, float limit)
 
     func_00166B74(self, posA);
     func_0016A7AC(posB);
-    yaw = X_func_0010A650(&g_magSystem->m_actors[((EmyObjStatView *)self->m_unk08)->m_actorId]);
+    yaw = func_0010A650__8DogActor(&g_magSystem->m_actors[((EmyObjStatView *)self->m_unk08)->m_actorId]);
     ang = func_0026CB00(posB[0] - posA[0], posB[2] - posA[2]) - yaw;
     if (ang < -3.14159265358979323846) {
         ang += 6.28318530717958647692;
@@ -530,15 +529,15 @@ extern "C" int BdlOutSearch__vfunc_03(BdlOutSearch *self)
             break;
         case 1:
             next = 6;
-            X_func_00202F10(self->m_owner->m_unk1F0);
+            func_00202F10(self->m_owner->m_unk1F0);
             break;
         case 2:
             next = 4;
-            X_func_00202F10(self->m_owner->m_unk1F0);
+            func_00202F10(self->m_owner->m_unk1F0);
             break;
         default:
             next = 7;
-            X_func_00202F10(self->m_owner->m_unk1F0);
+            func_00202F10(self->m_owner->m_unk1F0);
             break;
     }
     return next;
