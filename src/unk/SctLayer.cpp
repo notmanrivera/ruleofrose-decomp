@@ -1,19 +1,18 @@
 #include "include_asm.h"
 #include "unk/WrdSrv.h"
 #include "sdk/string.h"
-extern "C" int X_func_0016AD94_17B7CC() asm("func_0016AD94");
+extern "C" int func_0016AD94();
 extern "C" void func_00237340(float (*)[4]);
 extern "C" void func_00237A40(float (*)[4], float (*)[4], float *);
 extern "C" int func_002268B0(int, float (*)[4]);
 struct Vec4_17BA54 { float v[4]; } ALIGNED(8);
 extern "C" SctCell *func_0017C994(SctLayer *, void *, SctCell *, float, float);
 extern "C" void func_0017E4D0(SctLayer *, int, int);
-extern "C" void X_func_0017C2C0_17C14C(void *) throw() asm("func_0017C2C0");
+extern "C" void func_0017C2C0(SctMap *);
 struct SctLayerDtorStub_17C14C {
     char pad[20];
     virtual void dtor(int) throw();
 }; // SctLayerDtorStub_17C14C
-extern "C" void X_func_0017C754_17C2C0(SctLayer *) throw() asm("func_0017C754");
 extern "C" void X_free__9BedMemoryPv_17C2C0(void *, void *) asm("free__9BedMemoryPv");
 extern "C" int func_0017C7B0(void *);
 extern "C" void func_0017C58C(SctLayer *) throw();
@@ -26,14 +25,14 @@ extern "C" void *X_alloc__9BedMemoryii(void *, int, int) asm("alloc__9BedMemoryi
 extern "C" void __builtin_delete(void *);
 extern "C" int func_0017C3F0(SctMapHeader *);
 extern "C" void func_0017C60C(SctLayer *, void *, int);
-extern "C" void X_func_0017C754(SctLayer *) asm("func_0017C754");
+extern "C" void func_0017C754(SctLayer *);
 
 extern "C" void func_0017B7CC(const float *arg0, float *arg1, const float *arg2)
 {
-    arg1[0] = arg0[0x34 / 4] * ((float)X_func_0016AD94_17B7CC() / 255.0f);
+    arg1[0] = arg0[0x34 / 4] * ((float)func_0016AD94() / 255.0f);
     arg1[1] = arg0[0x2C / 4] - arg0[0x40 / 4];
-    arg1[2] = arg0[0x34 / 4] * ((float)X_func_0016AD94_17B7CC() / 255.0f);
-    arg1[3] = arg0[0x34 / 4] + arg0[0x34 / 4] * 0.5f * ((float)X_func_0016AD94_17B7CC() / 255.0f);
+    arg1[2] = arg0[0x34 / 4] * ((float)func_0016AD94() / 255.0f);
+    arg1[3] = arg0[0x34 / 4] + arg0[0x34 / 4] * 0.5f * ((float)func_0016AD94() / 255.0f);
     float x = arg1[0];
     register float w PS2_REG("$f0") = arg2[2] - arg2[0];
     if (w <= x) {
@@ -56,16 +55,15 @@ extern "C" void func_0017B7CC(const float *arg0, float *arg1, const float *arg2)
     }
 }
 
-extern "C" int X_func_0016AD94_17B918() asm("func_0016AD94");
 extern "C" void func_0017B918(const char *arg0, float *arg1, const float *arg2)
 {
     register float c PS2_REG("$f20") = 255.0f;
     float s = *(const float *)(arg0 + 0x34) * *(const float *)(arg0 + 0x54);
-    float r0 = (float)X_func_0016AD94_17B918();
+    float r0 = (float)func_0016AD94();
     *(int *)(arg1 + 1) = 0;
     arg1[0] = s * (r0 / c);
-    arg1[2] = s * ((float)X_func_0016AD94_17B918() / c);
-    arg1[3] = s + s * 0.5f * ((float)X_func_0016AD94_17B918() / c);
+    arg1[2] = s * ((float)func_0016AD94() / c);
+    arg1[3] = s + s * 0.5f * ((float)func_0016AD94() / c);
     float x = arg1[0];
     s = arg2[2] - arg2[0];
     if (s <= x) {
@@ -119,7 +117,7 @@ extern "C" void func_0017C0F0(SctMap *self)
 
 extern "C" void func_0017C14C(SctMap *self, int arg1)
 {
-    X_func_0017C2C0_17C14C(self);
+    func_0017C2C0(self);
     if (self->m_layers != 0) {
         SctLayerDtorStub_17C14C *p = (SctLayerDtorStub_17C14C *)self->m_layers + 4;
         SctLayerDtorStub_17C14C *begin = (SctLayerDtorStub_17C14C *)self->m_layers;
@@ -157,7 +155,7 @@ extern "C" int func_0017C1F4(SctMap *self, SctMapHeader *hdr, int copy)
 extern "C" void func_0017C2C0(SctMap *self)
 {
     for (int i = 0; i < 4; i++) {
-        X_func_0017C754_17C2C0(&self->m_layers[i]);
+        func_0017C754(&self->m_layers[i]);
     }
     if ((self->m_flags & 2) && self->m_data != 0) {
         X_free__9BedMemoryPv_17C2C0(&D_006E9800, self->m_data);
@@ -227,7 +225,7 @@ extern "C" void SctLayer_dtor(SctLayer *self, int flags) asm("SctLayer__vfunc_01
 extern "C" void SctLayer_dtor(SctLayer *self, int flags)
 {
     self->m_vtbl = &_vt$8SctLayer;
-    X_func_0017C754(self);
+    func_0017C754(self);
     if (flags & 1) {
         return __builtin_delete(self);
     }
