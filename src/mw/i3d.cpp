@@ -666,7 +666,84 @@ int func_0021A558(I3rRoot *theRoot)
 INCLUDE_ASM("asm/nonmatchings/mw/i3d", func_0021A558);
 #endif
 
+// NON_MATCHING: 19/83 differ, 8 edits
+#ifdef NON_MATCHING
+int func_0021A5B0(I3rRoot *theRoot, const struct tag_I3dTexInfo_s *theTex, int theNum)
+{
+    const I3rItemData *rootData = &theRoot->m_itemData;
+    const I3rItemData *groups = (const I3rItemData *)rootData->m_entries;
+    unsigned int groupCount;
+    unsigned int textureCount = theNum;
+    unsigned int groupIndex = 0;
+    const I3rItemEntry *group;
+    register const I3rItemEntry *entry PS2_REG("$15");
+    const I3rItemData *list;
+    unsigned int entryCount;
+    unsigned int entryIndex;
+    I3rRenderItemEntryData *data;
+    const char *name;
+    register unsigned int assigned PS2_REG("$21");
+    unsigned int textureIndex;
+
+    groupCount = I3D_U24(groups->m_unk4);
+    if (groupCount == 0) {
+        goto done;
+    }
+nextGroup:
+    group = &groups->m_entries[groupIndex];
+    list = (const I3rItemData *)(__SIZE_TYPE__)group->m_unk8;
+    entryCount = I3D_U24(list->m_unk4);
+    entryIndex = 0;
+    if (entryCount == 0) {
+        goto nextGroupIndex;
+    }
+nextEntry:
+    entry = list->m_entries;
+    entry += entryIndex;
+    data = entry->m_renderData;
+    name = data->m_textureName;
+    assigned = -1;
+    if (*(const unsigned char *)name != 0) {
+        textureIndex = 0;
+        if (textureCount != 0) {
+            const struct tag_I3dTexInfo_s *texture = theTex;
+
+            do {
+                const char *textureName = texture++->pszTexName;
+                if (textureName != 0 && __builtin_strcmp(name, textureName) == 0) {
+                    goto found;
+                }
+            } while (++textureIndex < textureCount);
+        }
+    }
+storeIndex:
+    ++entryIndex;
+    data->m_unk1C = assigned;
+    if (__builtin_expect(entryIndex < entryCount, 0)) {
+        goto reloadList;
+    }
+nextGroupIndex:
+    if (__builtin_expect(++groupIndex < groupCount, 0)) {
+        goto reloadGroups;
+    }
+done:
+    return 0;
+
+reloadGroups:
+    groups = (const I3rItemData *)rootData->m_entries;
+    goto nextGroup;
+
+reloadList:
+    list = (const I3rItemData *)(__SIZE_TYPE__)group->m_unk8;
+    goto nextEntry;
+
+found:
+    assigned = textureIndex;
+    goto storeIndex;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/mw/i3d", func_0021A5B0);
+#endif
 
 int func_0021A700(const I3rRoot *theRoot, I3dMatrix *theOut)
 {

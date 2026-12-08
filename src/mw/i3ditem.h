@@ -5,6 +5,7 @@
 
 #include "mw/i3ddraw.h"
 #include "mw/i3dpicture.h"
+#include "mw/i3dtexinfo.h"
 #include "target.h"
 
 /* An i3r item and its data, as the per-type accessors after the fixup
@@ -14,7 +15,7 @@ struct I3rRenderItemEntryData;
 typedef struct I3rItemEntry {       /* 0x10 */
     union {
         int m_unk0;
-        const struct I3rRenderItemEntryData *m_renderData;
+        struct I3rRenderItemEntryData *m_renderData;
     };
     int m_unk4;
     int m_unk8;
@@ -93,7 +94,8 @@ typedef struct I3rRenderItemInfo {
 } I3rRenderItemInfo;
 
 typedef struct I3rRenderItemEntryData {
-    unsigned char m_pad00[0x1C];
+    unsigned char m_pad00[0x18];
+    const char *m_textureName;
     unsigned int m_unk1C;
 } I3rRenderItemEntryData;
 
