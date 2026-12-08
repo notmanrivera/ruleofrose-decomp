@@ -7,8 +7,8 @@ extern "C" void func_0018C4D8(MnuRpk *, int, int);
 extern "C" void func_001A1C08(MnuMcd *, const char *, int, void *, int, void *);
 extern "C" void func_001A7498(MnuSvld *, int, unsigned int);
 extern "C" int func_001A1658(MnuMcd *, int);
-extern "C" int Xiiii_func_0018C6C4(int, int, int) asm("func_0018C6C4");
-extern "C" int Xii_func_0018741C(int) asm("func_0018741C");
+extern "C" int func_0018C6C4(MnuRpk *, int, int);
+extern "C" int func_0018741C(void *);
 #define M2C_FIELD(expr, type, offset) (*(type)((char *)(expr) + (offset)))
 extern "C" void func_001A5BF4(MnuSvld *);
 extern "C" void func_001A5C80(MnuSvld *);
@@ -16,16 +16,13 @@ extern "C" int func_001A5D04(MnuSvld *);
 extern "C" int func_001A5D74(MnuSvld *);
 extern "C" int func_001A65F0(MnuSvld *);
 extern "C" void func_001A6BF8(MnuSvld *);
-extern "C" int Xii_func_001A6BF8(int) asm("func_001A6BF8");
-extern "C" void X_func_001A6C90_6FE8(MnuSvld *, int, int) asm("func_001A6C90");
+extern "C" void func_001A6C90(MnuSvld *, int, int);
 extern "C" void func_001A6FE8(MnuSvld *);
 extern "C" void func_0018C190(void *, void *);
-extern "C" int Xiiii_func_0018C4D8(int, int, int) asm("func_0018C4D8");
-extern "C" void X_func_0018C6C4_7418(void *, int, int) asm("func_0018C6C4");
 extern "C" void func_001A4E34(void *, void *, int);
 extern "C" int func_001A4DB8(void *, void *, int, int);
 extern "C" int func_001A5584(void *, int);
-extern "C" void Xvii_func_001A557C(void *, int) asm("func_001A557C");
+extern "C" int func_001A557C(void *, int);
 extern "C" void *X_alloc__9BedMemoryiPCciii(void *, int, const char *, int, int, int) asm("alloc__9BedMemoryiPCciii");
 extern "C" int func_00131550(void *);
 extern "C" void func_001348B0(void *, int);
@@ -34,7 +31,6 @@ extern "C" void func_0013511C(void *, int, int, int, int);
 extern "C" void func_001351B0(void *, int, int);
 extern "C" void func_00135594(void *, int);
 extern "C" void func_0017F8FC(void *, int);
-extern "C" unsigned int X_func_0018741C(void *) asm("func_0018741C");
 extern "C" void func_00187464(void *);
 extern "C" void func_001874AC(void *);
 extern "C" void func_0018BCC0(void *, int);
@@ -99,7 +95,7 @@ extern "C" int func_001A4E88(MnuDlg *arg0, int arg1)
                 arg0->m_step = 4;
             }
         }
-        Xvii_func_001A557C(arg0, arg1);
+        func_001A557C(arg0, arg1);
         break;
     case 4:
         arg0->m_step = 5;
@@ -320,7 +316,7 @@ extern "C" void func_001A5558(MnuDlg *arg0)
     }
 }
 
-extern "C" int func_001A557C()
+extern "C" int func_001A557C(void *, int)
 {
     return 0;
 }
@@ -457,7 +453,7 @@ extern "C" int func_001A5D04(MnuSvld *arg0)
   arg0->m_cursor[2] = 0;
   arg0->m_unk1470 = 6;
   arg0->m_unk24E4 = 3;
-  X_func_0018741C(arg0->m_msgWin);
+  func_0018741C(arg0->m_msgWin);
   return 0;
 }
 
@@ -532,10 +528,10 @@ extern "C" void func_001A665C(MnuSvld *arg0)
     int v = arg0->m_isLoad;
     if (v != 0) {
         if (v == 1) {
-            Xiiii_func_0018C4D8((int)rpk, 0x3E, 1);
+            func_0018C4D8(rpk, 0x3E, 1);
         }
     } else {
-        Xiiii_func_0018C4D8((int)rpk, 0x3E, 3);
+        func_0018C4D8(rpk, 0x3E, 3);
     }
     rpk->setUnk04(1);
 }
@@ -762,9 +758,9 @@ extern int D_002A7460;
 extern char D_006E9450[];
 struct Text6_6C90 { char text[6]; } __attribute__((packed));
 extern "C" int C6C90_sprite(int, int, int) asm("func_0018C4D8");
-extern "C" void func_001A6C90(int object, int arg1, int arg2)
+extern "C" void func_001A6C90(MnuSvld *object, int arg1, int arg2)
 {
-    register int arg0 PS2_REG("$21") = object;
+    register int arg0 PS2_REG("$21") = (int)object;
     register int number PS2_REG("$22") = arg1 + 0x29;
     int sub = arg0 + 0x1474;
     M2C_FIELD(number * 0x154 + M2C_FIELD(sub, int *, 0x4AC), int *, 0x150) = (int)&D_002A7460;
@@ -829,7 +825,7 @@ extern "C" void func_001A6FE8(MnuSvld *arg0)
     int i;
 
     for (i = 0; i < arg0->m_slotMax; i++) {
-        X_func_001A6C90_6FE8(arg0, i, i);
+        func_001A6C90(arg0, i, i);
     }
 }
 
@@ -966,7 +962,7 @@ extern "C" void func_001A7418(MnuSvld *arg0, int type)
     case 0:
     {
       MnuRpk *rpk = &arg0->m_rpk;
-      X_func_0018C6C4_7418(rpk, new_var2, row);
+      func_0018C6C4(rpk, new_var2, row);
       new_var = rpk;
       ((MnuRpk *)((MnuRpk *) new_var))->setSpr08(1, 5);
       break;
@@ -975,7 +971,7 @@ extern "C" void func_001A7418(MnuSvld *arg0, int type)
     case 1:
     {
       MnuRpk *rpk = &arg0->m_rpk;
-      X_func_0018C6C4_7418(rpk, type, row);
+      func_0018C6C4(rpk, type, row);
       ((MnuRpk *)((MnuRpk *) rpk))->setSpr08(new_var2, 5);
       break;
     }
@@ -1202,7 +1198,7 @@ block_25:
         M2C_FIELD(arg0, int *, 0x24E0) = var_s1;
         switch (var_s1) {                           
         case 0:                                     
-            Xii_func_001A6BF8(arg0);
+            func_001A6BF8((MnuSvld *)arg0);
             Xii_func_001A6FE8(arg0);
             break;
         case 1:                                     
@@ -1232,7 +1228,7 @@ block_25:
     var_s1 = M2C_FIELD(arg0, int *, 0x13BC);
     temp_s0 = arg0 + 0x1474;
     if (var_s1 == 1) {
-        Xiiii_func_0018C4D8(temp_s0, 0x45, 0);
+        func_0018C4D8((MnuRpk *)temp_s0, 0x45, 0);
         M2C_FIELD(M2C_FIELD(temp_s0, int *, 0x4AC), int *, 0x5BB0) = var_s1;
         M2C_FIELD(M2C_FIELD(temp_s0, int *, 0x4AC), int *, 0x5BB4) = var_s1;
     } else {
@@ -1278,7 +1274,7 @@ block_21:
         break;
     case 1:
         temp_s0 = arg0 + 0x1474;
-        Xiiii_func_0018C4D8(temp_s0, 0x45, 0);
+        func_0018C4D8((MnuRpk *)temp_s0, 0x45, 0);
         M2C_FIELD(M2C_FIELD(temp_s0, int *, 0x4AC), int *, 0x5BB0) = 1;
         M2C_FIELD(M2C_FIELD(temp_s0, int *, 0x4AC), int *, 0x5BB4) = 1;
         Xiiii_func_001A6AB8(arg0, (*index), (int)&stack);
@@ -1341,7 +1337,7 @@ block_15:
         break;
     case 17:
         temp_s0_2 = arg0 + 0x1474;
-        Xiiii_func_0018C4D8(temp_s0_2, 0x45, 0);
+        func_0018C4D8((MnuRpk *)temp_s0_2, 0x45, 0);
         var_s3 = 1;
         M2C_FIELD(M2C_FIELD(temp_s0_2, int *, 0x4AC), int *, 0x5BB0) = 0;
         M2C_FIELD(M2C_FIELD(temp_s0_2, int *, 0x4AC), int *, 0x5BB4) = 0;
@@ -1430,7 +1426,7 @@ extern "C" int func_001A8D44(MnuSvld *obj, int arg1)
         MnuRpk *rpk = &arg0->m_rpk;
         arg0->m_cursor[5] = 0;
         arg0->m_subStep = 0xD;
-        Xiiii_func_0018C4D8((int)rpk, 0x45, 0);
+        func_0018C4D8(rpk, 0x45, 0);
         register int one PS2_REG("$17") = 1;
         rpk->setSprVis0C(0x45, one);
         rpk->setSprVis10(0x45, one);
