@@ -505,7 +505,92 @@ extern "C" int func_001D9830(ObjStat *arg0, const ObjStatSave *arg1)
     return 0xB0;
 }
 
+// NON_MATCHING: 9/137 differ, 4 edits
+#ifdef NON_MATCHING
+static inline GamUnqMan *gamSub22220_d9908()
+{
+    void *p = (void *)&D_007812C0;
+    return (GamUnqMan *)((char *)p + 0x22220);
+}
+
+extern "C" void func_001D9908(ACHRstat *arg0, int arg1)
+{
+    unsigned short id = arg1;
+    arg0->m_colPrm.m_unk00 = 2;
+    arg0->m_colPrm.m_unk04 = 2;
+    arg0->m_colPrmKeep = arg0->m_colPrm;
+    arg0->m_unk418 = 1.0f;
+    arg0->m_unk41C = 1.0f;
+    arg0->m_unk420 = 3.1415926f;
+    arg0->m_attachID = -1;
+    arg0->m_secta = 0;
+    arg0->m_unk110 = 0;
+    arg0->m_unk13C = -1;
+    arg0->m_inuFunc = -1;
+    arg0->m_unk40C = 2;
+    arg0->m_unk410 = -1;
+    arg0->m_unk414 = -1;
+    arg0->m_unqInfo = 0;
+    arg0->m_unqStat = 0;
+
+    switch (id >> 9) {
+    case 0: {
+        GamUnqA0 *p = (GamUnqA0 *)func_001DBFA0(gamSub22220_d9908(), id);
+        arg0->m_unk424 = &p->m_common;
+        if (p != 0) {
+            arg0->m_unqInfo = &p->m_common;
+            arg0->m_unqStat = &p->m_stat;
+        }
+        GamUnqA0 *q = (GamUnqA0 *)arg0->m_unk424;
+        arg0->m_unk430 = 0x80;
+        arg0->m_unk42E = 0x80;
+        unsigned short lp = q->m_stat.m_maxLp;
+        arg0->m_unk42A = lp;
+        arg0->m_lp = lp;
+        arg0->m_flg = q->m_flg;
+        arg0->m_unk428 = 0;
+        break;
+    }
+    case 2: {
+        GamUnqA0 *p = (GamUnqA0 *)func_001DBFA0(gamSub22220_d9908(), id);
+        arg0->m_unk424 = &p->m_common;
+        if (p != 0) {
+            arg0->m_unqInfo = &p->m_common;
+            arg0->m_unqStat = &p->m_stat;
+        }
+        GamUnqA0 *q = (GamUnqA0 *)arg0->m_unk424;
+        arg0->m_lp = q->m_stat.m_maxLp;
+        arg0->m_flg = q->m_flg;
+        arg0->m_unk464 = 0xA00;
+        arg0->m_curStat = 0;
+        break;
+    }
+    case 1:
+    case 3: {
+        GamUnqA0 *p = (GamUnqA0 *)func_001DBFA0(gamSub22220_d9908(), id);
+        arg0->m_unk424 = &p->m_common;
+        if (p != 0) {
+            arg0->m_unqInfo = &p->m_common;
+            arg0->m_unqStat = &p->m_stat;
+        }
+        GamUnqA0 *q = (GamUnqA0 *)arg0->m_unk424;
+        arg0->m_lp = q->m_stat.m_maxLp;
+        arg0->m_flg = q->m_flg;
+        break;
+    }
+    }
+
+    if (arg0->m_unqInfo != 0) {
+        arg0->m_smellUid[0] = arg0->m_unqInfo->m_smellUid1;
+        arg0->m_smellUid[1] = arg0->m_unqInfo->m_smellUid2;
+        arg0->m_smellUid[2] = arg0->m_unqInfo->m_smellUid3;
+        arg0->m_smellRange = arg0->m_unqInfo->m_smellRange;
+    }
+    arg0->m_flg |= 0x200040;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/gamtrg", func_001D9908);
+#endif
 
 extern "C" void func_001D9B2C(ACHRstat *arg0)
 {
