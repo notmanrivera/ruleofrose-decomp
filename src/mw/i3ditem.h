@@ -387,8 +387,14 @@ typedef struct I3dRenderNode {
     I3dPacketState *m_unk0C;
     unsigned long long **m_unk10;
     unsigned int *m_unk14;
-    unsigned char m_pad18[0x10];
+    struct tag_I3dRenderStage_s *m_unk18;
+    unsigned int m_unk1C;
+    float m_unk20;
+    unsigned int *m_unk24;
     unsigned int m_unk28;
+    unsigned int m_unk2C;
+    unsigned int m_unk30;
+    unsigned int m_unk34;
 } I3dRenderNode;
 
 typedef struct I3dRenderNodeParams {

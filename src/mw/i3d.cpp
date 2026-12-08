@@ -88,6 +88,7 @@ int func_00228940(I3dTextureCache *theCache, int value);
 int func_00228958(I3dTextureCache *theCache, int value);
 extern void func_00237360(I3dVector, const I3dVector, float);
 extern void *func_0021F280(I3dDraw *, unsigned int);
+extern I3dPacketState *func_0021F850(I3dDraw *, int, int, int);
 extern int func_002243A0(I3dPacketState *, I3dDraw *, int, int, int);
 extern void func_00224D88(unsigned long long [12]);
 extern int func_00223878(I3dRenderStage *, I3dDraw *);
@@ -1337,7 +1338,74 @@ void func_0021B300(I3dRenderNodeParams *theParams)
     theParams->m_unk14 = 0;
 }
 
+// NON_MATCHING: 7/92 differ, 5 edits
+#ifdef NON_MATCHING
+int func_0021B320(I3dRenderNode *theNode, I3dRenderStage *theStage,
+                  const I3dRenderNodeParams *theParams, unsigned int theKey)
+{
+    I3dDraw *draw = theStage->m_draw;
+    I3dRenderNode *node = theNode;
+    I3dPacketState *state;
+    unsigned long long **slots = 0;
+    unsigned int *keys = 0;
+    unsigned int zero = 0;
+    unsigned int count;
+    float depth;
+    unsigned int mode;
+    unsigned int arg2;
+    unsigned int arg3;
+
+    do {
+        __builtin_memcpy(&theNode->m_unk0, &theKey, sizeof(theKey));
+        __builtin_memcpy(&node->m_next, &node, sizeof(node));
+        __builtin_memcpy(&node->m_prev, &node, sizeof(node));
+    } while (0);
+    mode = theParams->m_unk0C;
+    arg3 = theParams->m_unk14;
+    arg2 = theParams->m_unk10;
+    state = func_0021F850(draw, mode, arg2, arg3);
+    __builtin_memcpy(&node->m_unk0C, &state, sizeof(state));
+    __builtin_memcpy(&node->m_unk18, &theStage, sizeof(theStage));
+    __builtin_memcpy(&node->m_unk10, &slots, sizeof(slots));
+    __builtin_memcpy(&node->m_unk1C, &zero, sizeof(zero));
+    __builtin_memcpy(&node->m_unk24, &keys, sizeof(keys));
+    count = theParams->m_unk08;
+    depth = theParams->m_unk00;
+    __builtin_memcpy(&node->m_unk28, &count, sizeof(count));
+    __builtin_memcpy(&mode, &theParams->m_unk0C, sizeof(mode));
+    __builtin_memcpy(&arg2, &theParams->m_unk10, sizeof(arg2));
+    __builtin_memcpy(&arg3, &theParams->m_unk14, sizeof(arg3));
+    node->m_unk20 = depth;
+    node->m_unk2C = mode;
+    node->m_unk30 = arg2;
+    node->m_unk34 = arg3;
+
+    if (theParams->m_unk08 != 0) {
+        unsigned int index = 0;
+
+        keys = (unsigned int *)func_0021F280(draw, (theParams->m_unk08 * sizeof(*keys) + 15) >> 4);
+        slots = (unsigned long long **)func_0021F280(draw, (theParams->m_unk08 * sizeof(*slots) + 15) >> 4);
+        __builtin_memcpy(&node->m_unk10, &slots, sizeof(slots));
+        node->m_unk14 = (unsigned int *)func_0021F280(draw, (theParams->m_unk08 * sizeof(*node->m_unk14) + 15) >> 4);
+        node->m_unk24 = keys;
+
+        if (theParams->m_unk08 != 0) {
+            do {
+                unsigned int current = index++;
+                unsigned long long *packet;
+
+                keys[current] = theParams->m_unk04[current];
+                packet = (unsigned long long *)func_0021F280(draw, 6);
+                __builtin_memcpy(&node->m_unk10[current], &packet, sizeof(packet));
+                node->m_unk14[current] = 0;
+            } while (index < theParams->m_unk08);
+        }
+    }
+    return 0;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/mw/i3d", func_0021B320);
+#endif
 
 unsigned long long *func_0021B490(unsigned long long *thePacket, unsigned long long theCount,
                                   unsigned int theTag, unsigned int theAddress,
@@ -2871,7 +2939,6 @@ INCLUDE_ASM("asm/nonmatchings/mw/i3d", func_0021F370);
 
 // NON_MATCHING: 11/47 differ, 5 edits
 #ifdef NON_MATCHING
-extern I3dPacketState *func_0021F850(I3dDraw *, int, int, int);
 int func_0021F6A0(I3dDraw *theDraw)
 {
     register unsigned int index PS2_REG("$13") = theDraw->m_unkE8;
