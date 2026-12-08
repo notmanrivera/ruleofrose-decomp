@@ -6,6 +6,7 @@
 #include "utl/utltm2.h"
 #include "sdk/stdio.h"
 #include "sdk/libdma.h"
+extern float func_002375A8(const I3dVector);
 extern void func_002239B8(I3dPacketState *);
 extern int D_0021F4D8(I3dRenderStage *, int);
 extern void func_00224AD8(I3dPacketState *, unsigned int, int (*)(I3dRenderStage *, int), I3dRenderStage *, int);
@@ -9460,7 +9461,30 @@ unsigned char func_00233248(void)
     return D_002DB634;
 }
 
-INCLUDE_ASM("asm/nonmatchings/mw/i3d", func_00233258);
+void func_00233258(I3dVector theWeights, const I3dVector *theVertices,
+                  const unsigned short *theTriangle, const I3dVector thePoint)
+{
+    I3dVector a ALIGNED(16);
+    I3dVector b ALIGNED(16);
+    I3dVector c ALIGNED(16);
+    I3dVector crossA ALIGNED(16);
+    I3dVector crossB ALIGNED(16);
+    I3dVector crossC ALIGNED(16);
+    I3dVector areas ALIGNED(16);
+    float areaC;
+
+    func_00237408(a, theVertices[theTriangle[0]], thePoint);
+    func_00237408(b, theVertices[theTriangle[1]], thePoint);
+    func_00237408(c, theVertices[theTriangle[2]], thePoint);
+    func_00237560(crossA, b, c);
+    func_00237560(crossB, c, a);
+    func_00237560(crossC, a, b);
+    areas[0] = func_002375A8(crossA);
+    areas[1] = func_002375A8(crossB);
+    areaC = func_002375A8(crossC);
+    areas[2] = areaC;
+    func_00237360(theWeights, areas, 1.0f / (areas[0] + areas[1] + areaC));
+}
 
 INCLUDE_ASM("asm/nonmatchings/mw/i3d", func_002333B0);
 
