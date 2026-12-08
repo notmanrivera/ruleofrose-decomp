@@ -116,13 +116,12 @@ extern int _vt$10GrgOutTest;
 extern "C" void Xv___builtin_delete(void *) asm("__builtin_delete");
 extern "C" int X_EmyMain__vfunc_01(EmyMain *, int) asm("EmyMain__vfunc_01");
 extern "C" int func_0010423C(int, int);
-extern "C" int X_func_00118FEC(void *) asm("func_00118FEC__9MagSystem");
+extern "C" int func_00118FEC__9MagSystem(void *);
 extern "C" int func_001679B4(EmyOut *, int, int, float, float);
 extern "C" int func_0016976C(const float *, const float *);
 extern "C" int *func_001D7F48(void *, float *, int);
 extern "C" void func_001E9A3C(void *, int, int, float *, int, float, float);
 extern "C" int func_00154408(GrgMain *);
-extern "C" int X_func_00154668(...) asm("func_00154668");
 extern "C" int func_00154E20(GrgOutDisappear *);
 extern "C" short func_0015558C(GrgOutWalk *);
 extern "C" int func_00166AD0(...);
@@ -407,7 +406,7 @@ extern "C" int func_001544D0(GrgMain *self)
     if (self->m_unk237 >= 0x10) {
         func_001DA228(self->m_objStat, 8, &b);
         if (b != a) {
-            if (X_func_00118FEC(&D_006E9840) != 10) {
+            if (func_00118FEC__9MagSystem(&D_006E9840) != 10) {
                 self->m_unk234 = 1;
                 return 1;
             }
@@ -466,9 +465,9 @@ extern "C" int func_00154668(GrgMain *self)
     return (r0 != 0) | (r1 != 0);
 }
 
-extern "C" int func_00154734(void)
+extern "C" int func_00154734(EmyMain *self)
 {
-    return X_func_00154668();
+    return func_00154668((GrgMain *)self);
 }
 
 extern "C" void func_00154748(GrgMain *self)
