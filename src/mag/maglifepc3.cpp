@@ -33,10 +33,6 @@ struct PcWeaponInfo {
     int m_unk04[5];
 }; // size 0x18
 
-extern "C" void X_func_00109B88__8DogActori(DogActor *, int) asm("func_00109B88__8DogActori");
-extern "C" int X_func_0010A834__8DogActor(DogActor *) asm("func_0010A834__8DogActor");
-extern "C" int X_func_0010A8B8__8DogActorPCc(DogActor *, const char *) asm("func_0010A8B8__8DogActorPCc");
-extern "C" int X_func_0010AA5C__8DogActorPCc(DogActor *, const char *) asm("func_0010AA5C__8DogActorPCc");
 extern "C" int Xiii_func_0010AA9C__8DogActorPCc(DogActor *, const char *) asm("func_0010AA9C__8DogActorPCc");
 extern "C" int X_func_0010AB40__8DogActorPCc(DogActor *, const char *) asm("func_0010AB40__8DogActorPCc");
 extern "C" int Xiiifii_func_0010B1B0__8DogActoriifii(DogActor *, int, int, float, int, int) asm("func_0010B1B0__8DogActoriifii");
@@ -154,13 +150,13 @@ extern "C" int func_0011D7C0(MagLifePC *arg0, const char *arg1, int arg2, const 
                 }
             }
         } else {
-            var_s0 = X_func_0010AA5C__8DogActorPCc(arg0->m_actor, arg1);
+            var_s0 = arg0->m_actor->func_0010AA5C(arg1);
             if (var_s0 < 0) {
                 var_v0 = var_s0;
                 goto end;
             }
             if (arg3 != 0) {
-                var_s5 = X_func_0010AA5C__8DogActorPCc(arg0->m_actor, arg3);
+                var_s5 = arg0->m_actor->func_0010AA5C(arg3);
             }
         }
         return Xiiifii_func_0010B1B0__8DogActoriifii(arg0->m_actor, var_s0, arg2, fparg0, var_s5, arg4);
@@ -177,7 +173,7 @@ extern "C" int func_0011D990(MagLifePC *arg0, int arg1, const char *theFileName,
     if (!theFileName) {
         ror_assert(D_002EA758, 0xFC, "theFileName");
     }
-    X_func_00109B88__8DogActori(arg0->m_actor, arg1);
+    arg0->m_actor->func_00109B88(arg1);
     FileReader reader;
     FileReadReq req;
     req.m_unk08 = 1;
@@ -225,7 +221,7 @@ extern "C" void func_0011DC64(MagLifePC *arg0, int arg1, int arg2)
     if (arg2 >= 0) {
         temp_s3 = arg2;
     }
-    X_func_00109B88__8DogActori(arg0->m_actor, temp_s3);
+    arg0->m_actor->func_00109B88(temp_s3);
     int var_s2 = 0;
     if (arg1 < 0) {
         switch (arg0->m_unkDC) {
@@ -260,7 +256,7 @@ extern "C" void func_0011DD40(MagLifePC *arg0)
     if (arg0->m_actor != 0) {
         int wep = func_0011CB70(arg0, func_0011C520());
         arg0->m_unk21C = wep;
-        if (X_func_0010A8B8__8DogActorPCc(arg0->m_actor, D_00298178[wep].m_motion) < 0) {
+        if (arg0->m_actor->func_0010A8B8(D_00298178[wep].m_motion) < 0) {
             func_0011DC64(arg0, D_00297210[arg0->m_unk21C], -1);
             func_0011DF7C(arg0);
             if (X_getMainMotionNo__C14DogMotionBlend(&arg0->m_actor->m_motion_now) <= 0) {
@@ -308,7 +304,7 @@ extern "C" int func_0011DF14(MagLifePC *arg0)
     if (arg0->m_actor == 0) {
         ror_assert(D_002EA758, 0x20E, D_002EA7C0);
     }
-    if (X_func_0010A834__8DogActor(arg0->m_actor) == 0) {
+    if (arg0->m_actor->func_0010A834() == 0) {
         arg0->m_unkF4 = -1;
         return 1;
     }
