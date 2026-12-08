@@ -9921,7 +9921,46 @@ int func_00236228(const I3dVector theLinePoint, const I3dVector theLineDir,
     return hit;
 }
 
-INCLUDE_ASM("asm/nonmatchings/mw/i3d", func_002362A8);
+int func_002362A8(const I3dVector theLinePoint, const I3dVector theLineDir,
+                  const I3dVector theCapsule, const I3dVector theAxis,
+                  float *theNear, float *theFar)
+{
+    float near;
+    float far;
+    int hit = func_00236168(theLinePoint, theLineDir, theCapsule, theAxis, &near, &far);
+
+    if (!hit || near > 1.0f || far < 0.0f) {
+        return 0;
+    }
+    if (near < 0.0f) {
+        hit ^= 1;
+    }
+    if (far > 1.0f) {
+        hit ^= 0x10;
+    }
+    if (theNear) {
+        *theNear = near;
+    }
+    if (theFar) {
+        *theFar = far;
+    }
+    return hit;
+}
+
+int func_00236348(const I3dVector theCapsule, const I3dVector theAxis,
+                  const I3dVector theSphere, const I3dVector theRay)
+{
+    I3dVector center ALIGNED(16);
+    float length;
+    float radius;
+
+    func_002369D8(center, theAxis, 0.5f);
+    func_00236A38(center, center, theCapsule);
+    length = __builtin_sqrtf(func_00236B10(theAxis, theAxis));
+    radius = theSphere[3];
+    return func_00235768(theSphere, theRay, center, theAxis, 0, 0,
+                         length + 2.0f * radius, theCapsule[3] + radius) != 0;
+}
 
 // NON_MATCHING: 3/59 differ, 3 edits
 #ifdef NON_MATCHING
