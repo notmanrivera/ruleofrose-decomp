@@ -44,8 +44,6 @@ struct Vec2_4730 {
     float x;
     float y;
 };
-extern "C" void Xviii_func_001DB19C(int, int, int) asm("func_001DB19C");
-extern "C" void Xviii_func_001DB18C(int, int, int) asm("func_001DB18C");
 struct Obj2D7C {
     struct Node {
         Node *m_prev;
@@ -76,9 +74,7 @@ struct Vec2A14 {
     float y;
     float z;
 };
-extern "C" int X_func_001D890C(...) asm("func_001D890C");
 extern "C" int func_001D89C4(...);
-extern "C" void Xvpi_func_00130DE0(void *, int) asm("func_00130DE0");
 struct Obj2D00 {
     struct Node {
         Node *m_prev;
@@ -131,16 +127,8 @@ struct Obj2B10 {
 };
 extern "C" int func_001D1C80(GamMan *, unsigned int, int, void *) ASM_NOTHROW;
 extern "C" int func_001D1D5C(GamMan *, unsigned int, int, void *) ASM_NOTHROW;
-extern "C" void Xv_func_001DAC8C(int, int, int) asm("func_001DAC8C");
 extern "C" float func_001D8C50(int);
-extern "C" void Xvp_func_001D10D0(int, int, int) asm("func_001D10D0");
-extern "C" void Xvp_func_001D1410(int, int, int) asm("func_001D1410");
 #define M2C_FIELD(expr, type, offset) (*(type)((char *)(expr) + (offset)))
-extern "C" int Xiii_func_001D3A38(int, int) asm("func_001D3A38");
-extern "C" int Xiiiii_attachActor__9MagSystemiii(int, int, int, int) asm("attachActor__9MagSystemiii");
-extern "C" int Xiiu_func_001CBE38(int, unsigned int) asm("func_001CBE38");
-extern "C" int Xiiu_func_001D046C(int, unsigned int) asm("func_001D046C");
-extern "C" int Xiiu_func_001D2B8C(int, unsigned int) asm("func_001D2B8C");
 extern "C" int Xiiu_func_001D2D00(int, unsigned int) asm("func_001D2D00");
 // Translated mechanically from m2c drafts: only what matches byte for byte.
 extern "C" int X_attachActor__9MagSystemiii(...) asm("attachActor__9MagSystemiii");
