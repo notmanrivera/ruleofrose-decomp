@@ -11122,7 +11122,75 @@ INCLUDE_ASM("asm/nonmatchings/mw/i3d", func_00236F60);
 
 INCLUDE_ASM("asm/nonmatchings/mw/i3d", func_00236F98);
 
+// NON_MATCHING: 10/56 differ, 10 edits
+#ifdef NON_MATCHING
+extern void func_00236A08(I3dVector, const I3dMatrix, const I3dVector);
+extern void func_00236BA0(I3dMatrix, const I3dMatrix, const I3dVector);
+extern void func_00236BD8(I3dMatrix, const I3dMatrix);
+void func_00236FD0(int theOut[4], const I3dMatrix theMatrix, const I3dVector theVertex, int theMode)
+{
+    I3dVector projected ALIGNED(16);
+    register float w PS2_REG("$f6");
+    float reciprocal;
+    float scale;
+    float x;
+    float y;
+    float z;
+
+    func_00236A08(projected, theMatrix, theVertex);
+    w = projected[3];
+    reciprocal = 1.0f / w;
+    scale = 16.0f;
+    x = projected[0] * reciprocal;
+    y = projected[1] * reciprocal;
+    projected[0] = x;
+    z = projected[2] * reciprocal;
+    projected[1] = y;
+    projected[2] = z;
+    theOut[0] = (int)(x * scale);
+    theOut[1] = (int)(y * scale);
+
+    switch (theMode) {
+    case 0: {
+        float fixedW = w * scale;
+        float fixedZ = z * scale;
+        int wWord = (int)fixedW;
+        int zWord = (int)fixedZ;
+
+        theOut[3] = wWord;
+        theOut[2] = zWord;
+        break;
+    }
+    case 1: {
+        int wWord = (int)w;
+        int zWord = (int)z;
+
+        theOut[3] = wWord;
+        theOut[2] = zWord;
+        break;
+    }
+    default:
+        break;
+    }
+}
+
+void func_002370B0(I3dMatrix theOut, const I3dVector theTranslation,
+                  const I3dVector theForward, const I3dVector theUp)
+{
+    I3dMatrix view ALIGNED(16);
+    I3dVector right ALIGNED(16);
+
+    func_002369B8(view);
+    func_00236AF0(right, theUp, theForward);
+    func_00236B38(view[0], right);
+    func_00236B38(view[2], theForward);
+    func_00236AF0(view[1], view[2], view[0]);
+    func_00236BA0(view, view, theTranslation);
+    func_00236BD8(theOut, view);
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/mw/i3d", func_00236FD0);
+#endif
 
 const I3dMatrix *func_00237168(void)
 {
