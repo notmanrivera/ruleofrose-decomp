@@ -1654,7 +1654,153 @@ extern "C" void func_001DD5E8(GamTrgMan *arg0, GamTrgElem *arg1, int arg2)
     }
 }
 
+// NON_MATCHING: 165/166 differ (size 0x298, game 0x2EC), 266 edits
+#ifdef NON_MATCHING
+extern "C" void func_001DD7BC(int arg0, int arg1)
+{
+    struct { int sp0; char pad4[12]; int sp10; char pad14[12]; int sp20; char pad24[12]; int sp30; char pad34[12]; int sp40; char pad44[12]; int sp50; char pad54[12]; int sp60; char pad64[12]; int sp70; char pad74[12]; int sp80; } stack;
+    int temp_a0;
+    int temp_a0_2;
+    int temp_a2;
+    int temp_a3;
+    int temp_v0;
+    int temp_v0_2;
+    int temp_v0_3;
+    int temp_v0_4;
+    int temp_v1;
+    int temp_v1_2;
+    int temp_v1_3;
+    int temp_v1_4;
+    int temp_v1_5;
+    int var_v0;
+
+    temp_v0 = M2C_FIELD(arg0, int *, 0xD4);
+    temp_a2 = arg0 + 0xD0;
+    stack.sp0 = 0;
+    stack.sp10 = 0;
+    stack.sp20 = temp_v0;
+    stack.sp0 = temp_v0;
+    stack.sp20 = temp_a2;
+    stack.sp10 = temp_a2;
+    if (stack.sp0 != temp_a2) {
+        do {
+            switch (arg1) {                         
+            case 2:                                 
+                if (((unsigned int) M2C_FIELD(stack.sp0, unsigned int *, 0x3C) >> 0x1E) != 1) {
+                default:                            
+block_14:
+                    stack.sp30 = stack.sp0;
+                    stack.sp40 = stack.sp0;
+                    stack.sp40 = M2C_FIELD(stack.sp0, int *, 4);
+                    if (stack.sp30 != M2C_FIELD(temp_a2, int *, 4)) {
+                        temp_v1 = M2C_FIELD(stack.sp30, int *, 0);
+                        if (stack.sp30 == M2C_FIELD(arg0, int *, 0xD0)) {
+                            M2C_FIELD(arg0, int *, 0xD0) = temp_v1;
+                            M2C_FIELD(temp_v1, int *, 4) = temp_a2;
+                        } else {
+                            M2C_FIELD(temp_v1, int *, 4) = (int) M2C_FIELD(stack.sp30, int *, 4);
+                            (*(int *)M2C_FIELD(stack.sp30, int *, 4)) = (int) M2C_FIELD(stack.sp30, int *, 0);
+                        }
+                    } else {
+                        temp_v0_2 = M2C_FIELD(stack.sp30, int *, 4);
+                        M2C_FIELD(temp_a2, int *, 4) = temp_v0_2;
+                        (*(int *)(temp_v0_2)) = temp_a2;
+                    }
+                    M2C_FIELD(temp_a2, int *, 0xC0) = (int) (M2C_FIELD(temp_a2, int *, 0xC0) - 1);
+                    if (M2C_FIELD(arg0, int *, 0xC0) != 0) {
+                        M2C_FIELD(M2C_FIELD(arg0, int *, 0), int *, 4) = stack.sp30;
+                        M2C_FIELD(stack.sp30, int *, 0) = (int) M2C_FIELD(arg0, int *, 0);
+                    } else {
+                        M2C_FIELD(arg0, int *, 4) = stack.sp30;
+                        M2C_FIELD(stack.sp30, int *, 0) = arg0;
+                    }
+                    M2C_FIELD(stack.sp30, int *, 4) = arg0;
+                    M2C_FIELD(arg0, int *, 0) = stack.sp30;
+                    stack.sp20 = stack.sp40;
+                    var_v0 = stack.sp20;
+                    M2C_FIELD(arg0, int *, 0xC0) = (int) (M2C_FIELD(arg0, int *, 0xC0) + 1);
+                } else {
+                    var_v0 = M2C_FIELD(stack.sp0, int *, 4);
+                }
+                break;
+            case 3:                                 
+                if (((unsigned int) M2C_FIELD(stack.sp0, unsigned int *, 0x3C) >> 0x1E) == arg1) {
+                    goto block_14;
+                }
+                var_v0 = M2C_FIELD(stack.sp0, int *, 4);
+                break;
+            }
+            stack.sp0 = var_v0;
+        } while (stack.sp0 != stack.sp10);
+    }
+    stack.sp20 = 0;
+    stack.sp50 = 0;
+    temp_v1_2 = M2C_FIELD(arg0, int *, 0x18B40);
+    temp_v0_3 = M2C_FIELD(temp_v1_2, int *, 0x54);
+    temp_v1_3 = temp_v1_2 + 0x50;
+    stack.sp60 = temp_v0_3;
+    stack.sp20 = temp_v0_3;
+    stack.sp60 = temp_v1_3;
+    stack.sp50 = temp_v1_3;
+    if (stack.sp20 != temp_v1_3) {
+        do {
+            switch (arg1) {                         
+            case 2:                                 
+                temp_a0 = stack.sp20;
+                if (((unsigned int) M2C_FIELD(temp_a0, unsigned int *, 0x10) >> 0x1E) == 1) {
+                    stack.sp20 = M2C_FIELD(temp_a0, int *, 4);
+                } else {
+                default:                            
+block_38:
+                    temp_a3 = M2C_FIELD(arg0, int *, 0x18B40);
+                    stack.sp70 = stack.sp20;
+                    stack.sp80 = stack.sp20;
+                    temp_a0_2 = temp_a3 + 0x50;
+                    stack.sp80 = M2C_FIELD(stack.sp20, int *, 4);
+                    if (stack.sp70 != M2C_FIELD(temp_a0_2, int *, 4)) {
+                        temp_v1_4 = M2C_FIELD(stack.sp70, int *, 0);
+                        if (stack.sp70 == M2C_FIELD(temp_a3, int *, 0x50)) {
+                            M2C_FIELD(temp_a3, int *, 0x50) = temp_v1_4;
+                            M2C_FIELD(temp_v1_4, int *, 4) = temp_a0_2;
+                        } else {
+                            M2C_FIELD(temp_v1_4, int *, 4) = (int) M2C_FIELD(stack.sp70, int *, 4);
+                            (*(int *)M2C_FIELD(stack.sp70, int *, 4)) = (int) M2C_FIELD(stack.sp70, int *, 0);
+                        }
+                    } else {
+                        temp_v0_4 = M2C_FIELD(stack.sp70, int *, 4);
+                        M2C_FIELD(temp_a0_2, int *, 4) = temp_v0_4;
+                        (*(int *)(temp_v0_4)) = temp_a0_2;
+                    }
+                    M2C_FIELD(temp_a0_2, int *, 0x40) = (int) (M2C_FIELD(temp_a0_2, int *, 0x40) - 1);
+                    if (M2C_FIELD(temp_a3, int *, 0x40) != 0) {
+                        M2C_FIELD(M2C_FIELD(temp_a3, int *, 0), int *, 4) = stack.sp70;
+                        M2C_FIELD(stack.sp70, int *, 0) = (int) M2C_FIELD(temp_a3, int *, 0);
+                    } else {
+                        M2C_FIELD(temp_a3, int *, 4) = stack.sp70;
+                        M2C_FIELD(stack.sp70, int *, 0) = temp_a3;
+                    }
+                    M2C_FIELD(stack.sp70, int *, 4) = temp_a3;
+                    M2C_FIELD(temp_a3, int *, 0) = stack.sp70;
+                    M2C_FIELD(temp_a3, int *, 0x40) = (int) (M2C_FIELD(temp_a3, int *, 0x40) + 1);
+                    stack.sp60 = stack.sp80;
+                    stack.sp20 = stack.sp60;
+                }
+                break;
+            case 3:                                 
+                temp_v1_5 = stack.sp20;
+                if (((unsigned int) M2C_FIELD(temp_v1_5, unsigned int *, 0x10) >> 0x1E) != arg1) {
+                    stack.sp20 = M2C_FIELD(temp_v1_5, int *, 4);
+                } else {
+                    goto block_38;
+                }
+                break;
+            }
+        } while (stack.sp20 != stack.sp50);
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/gamtrg", func_001DD7BC);
+#endif
 
 // NON_MATCHING: 74/117 differ (size 0x1D4, game 0x1D8), 41 edits
 #ifdef NON_MATCHING
