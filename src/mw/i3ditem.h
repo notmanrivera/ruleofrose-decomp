@@ -117,8 +117,13 @@ typedef struct I3rRenderItemAdjustment {
     float m_unk20;
 } I3rRenderItemAdjustment;
 
+struct I3dDmaBufferDesc;
+
 typedef struct I3rItem {
-    const I3rRenderItemInfo *m_info; /* +0x00 */
+    union {
+        const I3rRenderItemInfo *m_info;
+        const struct I3dDmaBufferDesc *m_dmaBuffer;
+    };
     int m_unk4;                     /* +0x04 */
     I3rItemData *m_data;            /* +0x08 */
 } I3rItem;
@@ -285,6 +290,16 @@ typedef struct I3dDmaBufferRef {
     const I3dDmaBufferDesc *m_unk00;
     int m_unk04;
 } I3dDmaBufferRef;
+
+typedef struct I3rDmaBufferItem {
+    I3rItem m_item;
+    int m_unk0C;
+} I3rDmaBufferItem;
+
+typedef struct I3dAnimationWeight {
+    unsigned int m_index;
+    float m_weight;
+} I3dAnimationWeight;
 
 typedef struct I3dPacketCursor {
     unsigned int m_unk00;

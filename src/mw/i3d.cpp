@@ -5264,7 +5264,90 @@ void func_00225460(I3dDmaBuffer *theBuffer, const I3dDmaBufferRef *theRef)
     theBuffer->m_unk10 = 0;
 }
 
+// NON_MATCHING: 83/103 differ, 3 relocs differ, 40 edits
+#ifdef NON_MATCHING
+extern void func_00225378(u_long128 *, unsigned int);
+I3dVector *func_00225498(I3dDmaBuffer *theBuffer, I3dVector *theOut,
+                        const I3rDmaBufferItem *theItems, unsigned int theItemCount,
+                        const I3dAnimationWeight *theWeights, unsigned int theWeightCount,
+                        unsigned int theFlags, float theTime)
+{
+    register I3dDmaBuffer *buffer PS2_REG("$18") = theBuffer;
+    register const I3rDmaBufferItem *items PS2_REG("$19") = theItems;
+    register I3dVector *next PS2_REG("$21") = theOut;
+    register unsigned int weightCount PS2_REG("$23") = theWeightCount;
+    register const I3dDmaBufferDesc *desc PS2_REG("$13");
+
+    if (theFlags & 2) {
+        goto blend;
+    }
+
+    desc = theItems->m_item.m_dmaBuffer;
+    if ((theFlags & 1) && I3D_U24(theItems->m_item.m_data->m_unk4) != 0) {
+        goto sample;
+    }
+
+    {
+        unsigned int address = desc->m_unk00;
+        __builtin_memcpy(&buffer->m_unk00, &address, sizeof(address));
+        buffer->m_unk04 = desc->m_unk04;
+        buffer->m_unk08 = desc->m_unk06;
+        buffer->m_unk0C = desc->m_unk08;
+        buffer->m_unk10 = 0;
+    }
+
+done:
+    func_00237CC8();
+    return next;
+
+sample:
+    {
+        register unsigned int count PS2_REG("$16") = desc->m_unk06;
+        register I3dVector *out PS2_REG("$17") = theOut;
+        next = theOut + count;
+        func_00225230(&theItems->m_item, out, theTime);
+        buffer->m_unk00 = (unsigned int)(__SIZE_TYPE__)out;
+        buffer->m_unk10 = 1;
+        buffer->m_unk04 = count;
+        buffer->m_unk08 = count;
+        buffer->m_unk0C = 0;
+        goto done;
+    }
+
+blend:
+    {
+        I3dVector *out = theOut;
+        register const I3dAnimationWeight *weight PS2_REG("$17") = theWeights;
+        const I3dAnimationWeight *end;
+        register unsigned int count PS2_REG("$16") = theItems->m_item.m_dmaBuffer->m_unk06;
+        register unsigned int animated PS2_REG("$22") = theFlags & 1;
+
+        buffer->m_unk0C = 0;
+        buffer->m_unk00 = (unsigned int)(__SIZE_TYPE__)out;
+        next = theOut + count;
+        buffer->m_unk10 = 1;
+        buffer->m_unk04 = count;
+        buffer->m_unk08 = count;
+        func_00225378((u_long128 *)out, count);
+
+        end = weight + weightCount;
+        do {
+            float amount = weight->m_weight;
+            const I3rItem *item = &items[weight->m_index].m_item;
+            if (!animated) {
+                const I3dVector *vectors = (const I3dVector *)(__SIZE_TYPE__)item->m_dmaBuffer->m_unk00;
+                func_002253E0(out, vectors, count, amount);
+            } else {
+                func_002252A8(item, out, theTime, amount);
+            }
+            ++weight;
+        } while (weight < end);
+        goto done;
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/mw/i3d", func_00225498);
+#endif
 
 // NON_MATCHING: 2/13 differ, 4 edits
 #ifdef NON_MATCHING
