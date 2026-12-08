@@ -6,6 +6,7 @@
 #include "utl/utltm2.h"
 #include "sdk/stdio.h"
 #include "sdk/libdma.h"
+extern const unsigned char D_00302038[32][2];
 extern float func_002375A8(const I3dVector);
 extern void func_002239B8(I3dPacketState *);
 extern int D_0021F4D8(I3dRenderStage *, int);
@@ -13,6 +14,7 @@ extern void func_00224AD8(I3dPacketState *, unsigned int, int (*)(I3dRenderStage
 extern void (*D_002DB4C8[90])(void *);
 extern float func_00230610(const I3dVector, const I3dVector);
 extern void func_00237408(I3dVector, const I3dVector, const I3dVector);
+extern const unsigned char D_00301E78[32][2];
 extern const unsigned char D_00301EB8[128];
 extern const unsigned char D_00301F38[128];
 extern void func_002184C0(unsigned char *, unsigned int, unsigned int);
@@ -245,7 +247,6 @@ void func_00218528(const unsigned char (*theSource)[64], unsigned char (*theDest
 // NON_MATCHING: 2/80 differ, 4 edits
 #ifdef NON_MATCHING
 extern const unsigned char D_00302078[32][2];
-extern const unsigned char D_00301E78[32][2];
 extern void func_00219F18(const unsigned char [4][64], unsigned char [4][64]);
 void func_00218638(const unsigned char *theSource, unsigned int *theDestination)
 {
@@ -617,7 +618,56 @@ void func_00219F18(const unsigned char theSource[4][64], unsigned char theDestin
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/mw/i3d", func_00219FB8);
+void func_00219FB8(const unsigned char *theSource, unsigned int *theDestination)
+{
+    unsigned int scratch[128];
+    unsigned int block = 0;
+
+    do {
+        register unsigned int row PS2_REG("$20") = 0;
+        register unsigned int x PS2_REG("$21") = D_00302038[block][0];
+        register unsigned int y PS2_REG("$22") = D_00302038[block][1];
+
+        do {
+            unsigned int column = 0;
+            unsigned int rowIndex = row << 5;
+            unsigned int sourceIndex = ((y + row) << 7) + x;
+
+            do {
+                unsigned int pixel = func_00218500(theSource, sourceIndex++);
+
+                func_002184C0((unsigned char *)scratch, rowIndex + column++, pixel);
+            } while (column < 32);
+            ++row;
+        } while (row < 16);
+
+        func_00218528((const unsigned char (*)[64])scratch, (unsigned char (*)[64])(scratch + 64));
+
+        {
+            register unsigned int row PS2_REG("$8") = 0;
+            register const unsigned int *source PS2_REG("$9") = scratch;
+            unsigned int y = D_00301E78[block][1];
+            unsigned int x = D_00301E78[block][0];
+            unsigned int start = (y << 6) + x;
+
+            do {
+                unsigned int column = 0;
+                unsigned int *out =
+                    (unsigned int *)((__SIZE_TYPE__)(start * sizeof(*out)) + (__SIZE_TYPE__)theDestination);
+                const unsigned int *pixels = source + 64;
+
+                do {
+                    *out = *pixels;
+                    ++pixels;
+                    ++out;
+                } while (++column < 8);
+                ++row;
+                source += 8;
+                start += 64;
+            } while (row < 8);
+        }
+    } while (++block < 32);
+}
 
 void func_0021A120(I3dFogState *theFog)
 {
