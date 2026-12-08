@@ -410,7 +410,143 @@ INCLUDE_RODATA("asm/nonmatchings/mw/i3d", D_00302280);
 
 INCLUDE_RODATA("asm/nonmatchings/mw/i3d", D_003022A0);
 
+// NON_MATCHING: 2/102 differ, 4 edits
+#ifdef NON_MATCHING
+extern const unsigned char D_00302220[4][8];
+extern const unsigned char D_00302240[8][4];
+extern const unsigned char D_00302260[8][4];
+extern const unsigned char D_00302280[4][8];
+extern const unsigned char D_003022A0[8][4];
+unsigned int func_00218E10(unsigned int theBase, int theWidth, int theHeight, unsigned int theFormat)
+{
+    unsigned int blocks = 0;
+    __SIZE_TYPE__ table;
+    register __SIZE_TYPE__ row PS2_REG("$14");
+    register int column PS2_REG("$13");
+    register int width PS2_REG("$15");
+    register int height PS2_REG("$14");
+    register int fits PS2_REG("$15");
+    register const unsigned char *rowAddress PS2_REG("$14");
+    register unsigned int blockIndex PS2_REG("$15");
+
+    switch (theFormat) {
+    case 0:
+    case 1:
+    case 27:
+    case 36:
+    case 44:
+        fits = theWidth <= 64;
+        if (!fits) {
+            width = theWidth + 63;
+            goto pages64x32;
+        }
+        fits = theHeight <= 32;
+        if (!fits) {
+            width = theWidth + 63;
+            goto pages64x32;
+        }
+        row = (theHeight - 1) >> 3;
+        table = (__SIZE_TYPE__)D_00302220;
+        column = theWidth - 1;
+        row *= sizeof(D_00302220[0]);
+        rowAddress = (const unsigned char *)(row + table);
+        column >>= 3;
+    lookup:
+        blockIndex = rowAddress[column];
+        blocks = blockIndex + 1;
+    done:
+        return theBase + blocks;
+
+    pages64x32:
+        height = (theHeight + 31) >> 5;
+        width >>= 6;
+    countPages:
+        width *= height;
+        blocks = (unsigned int)width << 5;
+        goto done;
+    case 2:
+        fits = theWidth <= 64;
+        if (!fits) {
+            width = theWidth + 63;
+            goto pages64x64;
+        }
+        fits = theHeight <= 64;
+        if (!fits) {
+            width = theWidth + 63;
+            goto pages64x64;
+        }
+        row = (theHeight - 1) >> 3;
+        column = theWidth - 1;
+        row *= sizeof(D_00302240[0]);
+        table = (__SIZE_TYPE__)D_00302240;
+    lookup16:
+        rowAddress = (const unsigned char *)(row + table);
+        column >>= 4;
+        goto lookup;
+
+    pages64x64:
+        height = theHeight + 63;
+        width >>= 6;
+    countPagesHigh64:
+        height >>= 6;
+        goto countPages;
+    case 10:
+        fits = theWidth <= 64;
+        if (!fits) {
+            width = theWidth + 63;
+            goto pages64x64;
+        }
+        fits = theHeight <= 64;
+        if (!fits) {
+            width = theWidth + 63;
+            goto pages64x64;
+        }
+        row = (theHeight - 1) >> 3;
+        column = theWidth - 1;
+        row *= sizeof(D_00302260[0]);
+        table = (__SIZE_TYPE__)D_00302260;
+        goto lookup16;
+    case 19:
+        fits = theWidth <= 128;
+        if (fits) {
+            fits = theHeight <= 64;
+            if (fits) {
+                row = (theHeight - 1) >> 4;
+                column = theWidth - 1;
+                row *= sizeof(D_00302280[0]);
+                table = (__SIZE_TYPE__)D_00302280;
+                goto lookup16;
+            }
+        }
+        width = theWidth + 127;
+        height = theHeight + 63;
+        width >>= 7;
+        goto countPagesHigh64;
+    case 20:
+        fits = theWidth <= 128;
+        if (fits) {
+            fits = theHeight <= 128;
+            if (fits) {
+                row = (theHeight - 1) >> 4;
+                column = theWidth - 1;
+                row *= sizeof(D_003022A0[0]);
+                table = (__SIZE_TYPE__)D_003022A0;
+                rowAddress = (const unsigned char *)(row + table);
+                column >>= 5;
+                goto lookup;
+            }
+        }
+        width = theWidth + 127;
+        height = (theHeight + 127) >> 7;
+        width >>= 7;
+        goto countPages;
+    default:
+        goto done;
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/mw/i3d", func_00218E10);
+#endif
 
 // NON_MATCHING: 7/72 differ, 7 edits
 #ifdef NON_MATCHING
