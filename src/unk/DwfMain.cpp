@@ -118,7 +118,7 @@ extern "C" void *__builtin_new(unsigned int);
 extern "C" void __builtin_delete(void *);
 extern "C" void X_EmyMain__vfunc_01(void *, int) asm("EmyMain__vfunc_01");
 extern "C" int func_0010423C(int, int);
-extern "C" unsigned int X_func_00118FEC(void *) asm("func_00118FEC__9MagSystem");
+extern "C" int func_00118FEC__9MagSystem(void *);
 extern "C" int func_0015DAA8(void *);
 extern "C" int func_0015DD74(void *);
 extern "C" int func_0015F37C(DwfOutAtkNear *);
@@ -138,8 +138,7 @@ extern "C" int func_00166178(DwfMain *);
 extern "C" int func_00166198(DwfMain *);
 extern "C" void func_0016649C(EmyMain *, int);
 extern "C" void func_00166A1C(EmyOut *, int, void *, EmyMain *);
-extern "C" void X_func_00166AD0_v(void) asm("func_00166AD0");
-extern "C" void X_func_00166AD0_p(EmyOut *) asm("func_00166AD0");
+extern "C" void func_00166AD0(EmyOut *);
 extern "C" void func_00166DA4(EmyOut *, int);
 extern "C" void func_00166F50(EmyOut *, int, float);
 extern "C" int func_001679B4(EmyOut *, int, int, float, float);
@@ -680,7 +679,7 @@ extern "C" int func_0015CF30(DwfMain *self)
 
     func_001DA228(self->m_objStat, 0x5F, &sp0);
     if (DwfHasBit0((DwfObjStatView *)self->m_objStat) || (self->m_curState == 1)) {
-        switch (X_func_00118FEC(D_006E9840)) {
+        switch (func_00118FEC__9MagSystem(D_006E9840)) {
         case 2:
         case 3:
         case 7:
@@ -1224,7 +1223,7 @@ extern "C" void DwfOutDisappear__vfunc_04(EmyOut *self)
     func_001D10D0(&D_007812C0, self->m_unk00, 0x40);
     func_001D1410(&D_007812C0, self->m_unk00, 0x10000000);
     func_001D1410(&D_007812C0, self->m_unk00, 0x400);
-    X_func_00166AD0_p(self);
+    func_00166AD0(self);
 }
 
 extern "C" void DwfOutAppear__vfunc_02(EmyOut *self)
@@ -1315,9 +1314,9 @@ INCLUDE_RODATA("asm/nonmatchings/unk/DwfMain", D_002F0E90);
 
 INCLUDE_ASM("asm/nonmatchings/unk/DwfMain", DwfOutWalk__vfunc_03);
 
-extern "C" void DwfOutWalk__vfunc_04(void)
+extern "C" void DwfOutWalk__vfunc_04(EmyOut *self)
 {
-    X_func_00166AD0_v();
+    func_00166AD0(self);
 }
 
 extern "C" void func_0015EAA8(DwfOutWalk *self, int state)
@@ -1359,9 +1358,9 @@ extern "C" int DwfOutSerch__vfunc_03(EmyOut *self)
     return var_s1;
 }
 
-extern "C" void DwfOutSerch__vfunc_04(void)
+extern "C" void DwfOutSerch__vfunc_04(EmyOut *self)
 {
-    X_func_00166AD0_v();
+    func_00166AD0(self);
 }
 
 extern "C" void DwfOutPickup__vfunc_02(DwfOutPickup *self)
@@ -1389,14 +1388,14 @@ INCLUDE_RODATA("asm/nonmatchings/unk/DwfMain", D_002F0ED0);
 
 INCLUDE_ASM("asm/nonmatchings/unk/DwfMain", DwfOutPickup__vfunc_03);
 
-extern "C" void DwfOutPickup__vfunc_04(void)
+extern "C" void DwfOutPickup__vfunc_04(EmyOut *self)
 {
-    X_func_00166AD0_v();
+    func_00166AD0(self);
 }
 
-extern "C" void DwfOutAtkNear__vfunc_04(void)
+extern "C" void DwfOutAtkNear__vfunc_04(EmyOut *self)
 {
-    X_func_00166AD0_v();
+    func_00166AD0(self);
 }
 
 INCLUDE_ASM("asm/nonmatchings/unk/DwfMain", DwfOutAtkNear__vfunc_02);
