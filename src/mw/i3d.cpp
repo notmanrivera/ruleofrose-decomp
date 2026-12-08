@@ -1423,7 +1423,78 @@ INCLUDE_RODATA("asm/nonmatchings/mw/i3d", D_0030241C);
 
 INCLUDE_RODATA("asm/nonmatchings/mw/i3d", D_003024B0);
 
+// NON_MATCHING: 5/108 differ, 8 edits
+#ifdef NON_MATCHING
+int func_0021AF50(I3dRenderData *theData, unsigned int theCount, const void *theSource)
+{
+    register const I3dSpotLight *source PS2_REG("$20") = (const I3dSpotLight *)theSource;
+    register I3dSpotLight *lights PS2_REG("$21");
+    register unsigned int i PS2_REG("$18");
+
+    theData->m_unk20 = theCount;
+    if (theCount != 0) {
+        i = 0;
+        lights = (I3dSpotLight *)func_0021F280(theData->m_unk38, theCount * 4);
+        if (i < theCount) {
+            const float maxAngle = 1.569796324f;
+            const float coneScale = 0.95f;
+            const float unit = 1.0f;
+            do {
+                register const I3dSpotLight *in PS2_REG("$16") = &source[i];
+                register I3dSpotLight *out PS2_REG("$17") = &lights[i];
+                register float outerAngle PS2_REG("$f21");
+                register float innerAngle PS2_REG("$f12");
+                float minAngle;
+                float innerCos;
+                float outerCos;
+                float cutoff;
+
+                register u_long128 first PS2_REG("$14") = in->m_unk00;
+
+                out->m_unk00 = first;
+                func_002375D8(out->m_direction, in->m_direction);
+                {
+                    register u_long128 color PS2_REG("$15") = in->m_unk20;
+                    out->m_unk20 = color;
+                }
+                outerAngle = in->m_unk34;
+                innerAngle = in->m_unk30;
+                if (maxAngle < outerAngle) {
+                    outerAngle = maxAngle;
+                }
+                minAngle = 0.001f;
+                if (outerAngle < minAngle) {
+                    outerAngle = minAngle;
+                }
+                if (innerAngle > maxAngle) {
+                    innerAngle = maxAngle;
+                }
+                if (innerAngle < minAngle) {
+                    innerAngle = minAngle;
+                }
+                cutoff = outerAngle * coneScale;
+                if (cutoff < innerAngle) {
+                    innerAngle = cutoff;
+                }
+
+                ++i;
+                innerCos = __builtin_cosf(innerAngle);
+                outerCos = __builtin_cosf(outerAngle);
+                out->m_unk30 = outerCos;
+                out->m_unk38 = outerCos * outerCos;
+                out->m_unk34 = unit / (innerCos - outerCos);
+                out->m_unk3C = unit / __builtin_sinf(outerAngle);
+            } while (i < theCount);
+        }
+        theData->m_unk24 = lights;
+    } else {
+        theData->m_unk24 = 0;
+    }
+    return 0;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/mw/i3d", func_0021AF50);
+#endif
 
 int func_0021B100(void *theOut, const void *theIn)
 {

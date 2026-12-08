@@ -385,6 +385,16 @@ typedef struct I3dPacketState {
     unsigned int m_unk28;
 } I3dPacketState;
 
+typedef struct I3dSpotLight {
+    u_long128 m_unk00;
+    I3dVector m_direction;
+    u_long128 m_unk20;
+    float m_unk30;
+    float m_unk34;
+    float m_unk38;
+    float m_unk3C;
+} I3dSpotLight;
+
 typedef struct I3dRenderData {
     u_long128 m_unk00;
     unsigned int m_unk10;
