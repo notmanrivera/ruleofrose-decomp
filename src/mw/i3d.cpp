@@ -9138,7 +9138,30 @@ INCLUDE_ASM("asm/nonmatchings/mw/i3d", func_00230660);
 
 INCLUDE_ASM("asm/nonmatchings/mw/i3d", func_00230688);
 
-INCLUDE_ASM("asm/nonmatchings/mw/i3d", func_00230998);
+extern void func_00230660(I3dVector, const I3dVector);
+extern void func_00237480(I3dVector, const I3dVector, const I3dVector, float);
+extern float func_0026CAD0(float);
+
+void func_00230998(I3dVector theOut, const I3dVector theFirst, const I3dVector theSecond,
+                    float theWeight)
+{
+    float dot = func_00230610(theFirst, theSecond);
+
+    if (dot < -0.9f || 0.9f < dot) {
+        func_00237480(theOut, theFirst, theSecond, theWeight);
+    } else {
+        I3dVector weighted[2] ALIGNED(16);
+        float angle = func_0026CAD0(dot);
+        float scale = 1.0f / __builtin_sinf(angle);
+        float firstWeight = __builtin_sinf(angle * theWeight) * scale;
+        float secondWeight = __builtin_sinf(angle * (1.0f - theWeight)) * scale;
+
+        func_00237360(weighted[0], theFirst, firstWeight);
+        func_00237360(weighted[1], theSecond, secondWeight);
+        func_002373D8(theOut, weighted[0], weighted[1]);
+    }
+    func_00230660(theOut, theOut);
+}
 
 INCLUDE_ASM("asm/nonmatchings/mw/i3d", func_00230AE8);
 
