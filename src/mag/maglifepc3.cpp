@@ -33,9 +33,6 @@ struct PcWeaponInfo {
     int m_unk04[5];
 }; // size 0x18
 
-extern "C" int X_func_0010C568__8DogActorP6BedPfhi(DogActor *, BedPfh *, int) asm("func_0010C568__8DogActorP6BedPfhi");
-extern "C" float Xfi_func_0010DAD8__8DogActor(DogActor *) asm("func_0010DAD8__8DogActor");
-extern "C" int X_getMainMotionNo__C14DogMotionBlend(const DogMotionBlend *) asm("getMainMotionNo__C14DogMotionBlend");
 extern "C" void func_0011C2AC(MagLifePC *, int);
 extern "C" int func_0011C520(void);
 extern "C" int func_0011CB70(MagLifePC *, int);
@@ -103,7 +100,7 @@ extern "C" float func_0011D720(MagLifePC *arg0)
         ror_assert(D_002EA758, 0x69, "0 <= m_health_stat && m_health_stat < HEALTH_END");
     }
     temp_f20 = D_002EA740[(unsigned int) arg0->m_unkE4];
-    return temp_f20 * Xfi_func_0010DAD8__8DogActor(arg0->m_actor);
+    return temp_f20 * arg0->m_actor->func_0010DAD8();
 }
 
 extern "C" int func_0011D790(MagLifePC *arg0, int arg1, int arg2, int arg3, int arg4, float fparg0)
@@ -204,7 +201,7 @@ extern "C" int func_0011D990(MagLifePC *arg0, int arg1, const char *theFileName,
     req.m_unk20 = 1;
     reader.func_001BE524(&req, 0);
     BedPfh pfh2(p);
-    if (X_func_0010C568__8DogActorP6BedPfhi(arg0->m_actor, &pfh2, arg1) <= 0) {
+    if (arg0->m_actor->func_0010C568(&pfh2, arg1) <= 0) {
         D_006E9800.free(p);
         return 0;
     }
@@ -255,7 +252,7 @@ extern "C" void func_0011DD40(MagLifePC *arg0)
         if (arg0->m_actor->func_0010A8B8(D_00298178[wep].m_motion) < 0) {
             func_0011DC64(arg0, D_00297210[arg0->m_unk21C], -1);
             func_0011DF7C(arg0);
-            if (X_getMainMotionNo__C14DogMotionBlend(&arg0->m_actor->m_motion_now) <= 0) {
+            if (arg0->m_actor->m_motion_now.getMainMotionNo() <= 0) {
                 func_0011C2AC(arg0, 1);
             }
         }
