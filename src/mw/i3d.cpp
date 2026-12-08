@@ -5390,7 +5390,58 @@ I3dTextureCacheNode *func_00228138(I3dTextureCache *theCache, I3dTextureCacheNod
     return func_00227CC8(theCache, size, theNode);
 }
 
-INCLUDE_ASM("asm/nonmatchings/mw/i3d", func_002281C0);
+I3dTextureCacheNode *func_002281C0(I3dTextureCache *theCache, unsigned int theSize,
+                                  I3dTextureCacheNode *theAnchor)
+{
+    I3dTextureCacheNode *sentinel = &theCache->m_sentinel;
+    I3dTextureCacheNode *node;
+    unsigned int size = 0;
+    int enough = 0;
+
+    func_00227E40(theCache);
+    node = sentinel->m_links[1].m_prev;
+    if (sentinel != node) {
+        do {
+            int flags = node->m_unk30;
+            I3dTextureCacheNode *previous = node->m_links[1].m_prev;
+            unsigned char locked = (flags >> 8) & 1;
+
+            if (!locked && (flags & 1)) {
+                func_00227DB8(theCache, node);
+                size += node->m_unk38;
+                if (size >= theSize) {
+                    enough = 1;
+                    break;
+                }
+            }
+            node = previous;
+        } while (sentinel != node);
+    }
+    if (!enough) {
+        node = sentinel->m_links[1].m_prev;
+        if (sentinel != node) {
+            do {
+                int flags = node->m_unk30;
+                I3dTextureCacheNode *previous = node->m_links[1].m_prev;
+                unsigned char locked = (flags >> 8) & 1;
+
+                if (!locked && !(flags & 1)) {
+                    func_00227DB8(theCache, node);
+                    size += node->m_unk38;
+                    if (size >= theSize) {
+                        enough = 1;
+                        break;
+                    }
+                }
+                node = previous;
+            } while (sentinel != node);
+        }
+    }
+    if (enough) {
+        return func_00228138(theCache, theAnchor);
+    }
+    return 0;
+}
 
 int func_00228320(I3dTextureCache *theCache, I3dTextureCacheNode *theNode, unsigned int theSize)
 {
