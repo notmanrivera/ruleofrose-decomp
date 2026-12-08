@@ -94,9 +94,9 @@ extern NorGlobalB *D_007B205C;
 extern "C" int func_0010423C(int, int);
 extern "C" int func_00104394(int, int, int);
 extern "C" float func_001044B8(float, float);
-extern "C" float X_func_0010A650(int) asm("func_0010A650__8DogActor");
-extern "C" int X_func_00118FEC(void *) asm("func_00118FEC__9MagSystem");
-extern "C" int X_func_00119090(void *) asm("func_00119090__9MagSystem");
+extern "C" float func_0010A650__8DogActor(void *);
+extern "C" int func_00118FEC__9MagSystem(void *);
+extern "C" int func_00119090__9MagSystem(void *);
 extern "C" int func_0013166C(int, int, int);
 extern "C" int func_001442DC(int);
 extern "C" int func_00144308(int);
@@ -360,7 +360,7 @@ extern "C" int func_001519B8(NorOutAttack *self)
             }
             inRange2 = (float)NorInRange(self->m_unk48, 20, 50);
             if (inRange2 != 0.0f) {
-                if ((self->m_unk60 == 0) && (X_func_00118FEC(&D_006E9840) != 9)) {
+                if ((self->m_unk60 == 0) && (func_00118FEC__9MagSystem(&D_006E9840) != 9)) {
                     targetPc = 0;
                     if (D_007A3350 != 0) {
                         targetPc = D_007A3350->m_objStat100;
@@ -368,7 +368,7 @@ extern "C" int func_001519B8(NorOutAttack *self)
                     NorHitSlash(self, targetPc);
                 }
                 if (self->m_unk64 == 0) {
-                    if ((X_func_00119090(&D_006E9840) != 0xA) && (X_func_00119090(&D_006E9840) != 0xD)) {
+                    if ((func_00119090__9MagSystem(&D_006E9840) != 0xA) && (func_00119090__9MagSystem(&D_006E9840) != 0xD)) {
                         targetDog = 0;
                         if (D_007A3354 != 0) {
                             targetDog = D_007A3354->m_objStat100;
@@ -518,7 +518,7 @@ extern "C" int func_001520CC(NorOutAttack *self)
             }
             inRange = (float)NorInRange(self->m_unk48, 19, 25);
             if (inRange != 0.0f) {
-                if ((self->m_unk60 == 0) && (X_func_00118FEC(&D_006E9840) != 9)) {
+                if ((self->m_unk60 == 0) && (func_00118FEC__9MagSystem(&D_006E9840) != 9)) {
                     targetPc = 0;
                     if (D_007A3350 != 0) {
                         targetPc = D_007A3350->m_objStat100;
@@ -526,7 +526,7 @@ extern "C" int func_001520CC(NorOutAttack *self)
                     NorHitBite(self, targetPc);
                 }
                 norOwner = (NorMain *)self->m_owner;
-                if (((norOwner->m_unk218 == 0) || (norOwner->m_unk230 != 0)) && (self->m_unk64 == 0) && (X_func_00119090(&D_006E9840) != 0xA) && (X_func_00119090(&D_006E9840) != 0xD)) {
+                if (((norOwner->m_unk218 == 0) || (norOwner->m_unk230 != 0)) && (self->m_unk64 == 0) && (func_00119090__9MagSystem(&D_006E9840) != 0xA) && (func_00119090__9MagSystem(&D_006E9840) != 0xD)) {
                     targetDog = 0;
                     if (D_007A3354 != 0) {
                         targetDog = D_007A3354->m_objStat100;
@@ -691,7 +691,7 @@ extern "C" void func_00152748(NorOutAttack *incoming)
                 func_001D1410(&D_007812C0, (unsigned int)self->m_unk00, 0x40);
                 func_001D10D0(&D_007812C0, (unsigned int)self->m_unk00, 0x10000000);
                 func_001D10D0(&D_007812C0, (unsigned int)self->m_unk00, 0x04000000);
-                self->m_unk74 = X_func_0010A650(func_001CBE38(&D_007812C0, (unsigned int)self->m_unk00) * 0x4D0 + motion + 0x2920);
+                self->m_unk74 = func_0010A650__8DogActor((void *)(func_001CBE38(&D_007812C0, (unsigned int)self->m_unk00) * 0x4D0 + motion + 0x2920));
                 func_001CBE38(&D_007812C0, (unsigned int)self->m_unk14);
                 int side = (double)func_00167E38(self) >= 1.57079632679489661923;
                 self->m_unk50 = side;
@@ -749,7 +749,7 @@ extern "C" void func_00152BB4(NorOutAttack *self)
         self->m_unk5C = func_0010423C(1, 3);
         func_001680A0(self, 0x1D, 0);
         self->m_unk04 = 4;
-    } else if (X_func_00118FEC(&D_006E9840) == 3) {
+    } else if (func_00118FEC__9MagSystem(&D_006E9840) == 3) {
         func_001680A0(self, (self->m_unk50 == 0) ? 0x26 : 0x27, 0x100);
         self->m_unk04 = 8;
     }
@@ -774,7 +774,7 @@ extern "C" void func_00152CFC(NorOutAttack *self)
 {
     func_001693EC(self, 0xC, 0x1E, 0x58);
     if (NorAnimDone(&D_007812C0, self)) {
-        if (X_func_00118FEC(&D_006E9840) == 3) {
+        if (func_00118FEC__9MagSystem(&D_006E9840) == 3) {
             func_001680A0(self, (self->m_unk50 == 0) ? 0x26 : 0x27, 0x100);
             self->m_unk04 = 8;
         } else {
@@ -805,7 +805,7 @@ extern "C" void func_00152E40(NorOutAttack *self)
 extern "C" void func_00152E90(NorOutAttack *self)
 {
     func_001693EC(self, 0xC, 0x1E, 0x58);
-    if (X_func_00118FEC(&D_006E9840) == 3) {
+    if (func_00118FEC__9MagSystem(&D_006E9840) == 3) {
         if (++self->m_unk54 >= 0x51) {
             return func_0015246C(self);
         }
@@ -897,7 +897,7 @@ extern "C" int NorOutBitten__vfunc_03(NorOutBitten *self)
                 func_001D1410(&D_007812C0, (unsigned int)self->m_unk00, 0x400);
             }
             inRange = (float)NorInRange(self->m_unk3C, 0x1D, 0x2B);
-            if ((inRange != 0.0f) && (self->m_unk40 == 0) && (X_func_00118FEC(&D_006E9840) != 9)) {
+            if ((inRange != 0.0f) && (self->m_unk40 == 0) && (func_00118FEC__9MagSystem(&D_006E9840) != 9)) {
                 targetPc = (D_007A3350 != 0) ? D_007A3350->m_objStat100 : 0;
                 if (func_00169F94((unsigned int)self->m_unk00, 3, targetPc, 40.0f) != 0) {
                     self->m_unk40 = 1;
@@ -1159,7 +1159,7 @@ extern "C" int NorOutCounter__vfunc_03(NorOutCounter *self)
             func_0016649C(self->m_owner, 0);
             func_001D10D0(&D_007812C0, (unsigned int)self->m_unk00, 0x400);
             if ((float)NorInRange(self->m_unk38, 17, 38) != 0.0f) {
-                if ((self->m_unk3C == 0) && (X_func_00118FEC(&D_006E9840) != 9)) {
+                if ((self->m_unk3C == 0) && (func_00118FEC__9MagSystem(&D_006E9840) != 9)) {
                     targetPc = (D_007A3350 != 0) ? D_007A3350->m_objStat100 : 0;
                     if (func_00169F94((unsigned int)self->m_unk00, 4, targetPc, 65.0f) != 0) {
                         NorInc(&((NorMain *)self->m_owner)->m_unk23C);
@@ -1169,7 +1169,7 @@ extern "C" int NorOutCounter__vfunc_03(NorOutCounter *self)
                     }
                 }
                 NorMain *norOwner = (NorMain *)self->m_owner;
-                if (((norOwner->m_unk218 == 0) || (norOwner->m_unk230 != 0)) && (self->m_unk40 == 0) && (X_func_00119090(&D_006E9840) != 0xA) && (X_func_00119090(&D_006E9840) != 0xD)) {
+                if (((norOwner->m_unk218 == 0) || (norOwner->m_unk230 != 0)) && (self->m_unk40 == 0) && (func_00119090__9MagSystem(&D_006E9840) != 0xA) && (func_00119090__9MagSystem(&D_006E9840) != 0xD)) {
                     targetDog = (D_007A3354 != 0) ? D_007A3354->m_objStat100 : 0;
                     if (func_00169F94((unsigned int)self->m_unk00, 4, targetDog, 65.0f) != 0) {
                         func_001694CC(self, 0x50);
