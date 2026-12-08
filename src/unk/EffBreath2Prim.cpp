@@ -2,6 +2,7 @@
 #include "unk/EffBreath2Prim.h"
 #include "sdk/math.h"
 #include "sdk/string.h"
+#include "bed/bedmemory.h"
 
 struct Param_f55c { float *sp10; float sp14; float sp18; float sp1C; int sp20; int sp24; int sp28; };
 extern const EffVec4A8 D_002F2230;
@@ -60,8 +61,7 @@ extern "C" void func_00237390(float *, float *, float);
 extern "C" int func_0022B3D8(void *, int);
 extern "C" int func_0022B6F8(void *);
 extern "C" int func_0022B730(void *, int);
-extern "C" short *X_alloc(void *, int, int) asm("alloc__9BedMemoryii");
-extern int D_006E9800;
+extern BedMemory D_006E9800;
 extern "C" int Xii_strlen(int) asm("strlen");
 extern "C" int func_0022AEC0(void *);
 extern "C" void *func_0022AED8(void *, int);
@@ -460,7 +460,7 @@ extern "C" short *func_0016FFEC(void *arg0, void *arg1)
 
     var_s3 = 0;
     temp_v0_2 = func_0022B6F8(arg1);
-    temp_v0 = X_alloc(&D_006E9800, (temp_v0_2 * 2) + 2, -1);
+    temp_v0 = (short *)D_006E9800.alloc((temp_v0_2 * 2) + 2, -1);
     *temp_v0 = temp_v0_2;
     if (temp_v0_2 > 0) {
         var_s0 = temp_v0 + 1;
