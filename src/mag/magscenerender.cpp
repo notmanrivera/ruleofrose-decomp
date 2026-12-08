@@ -68,18 +68,15 @@ extern "C" int func_0021B490(...);
 extern "C" int X_func_00223378(...) asm("func_00223378");
 extern "C" int X_func_00223398(...) asm("func_00223398");
 // Translated mechanically from m2c drafts: only what matches byte for byte.
-extern "C" int X_func_001173D4__10DogTexInfoPCcT1(...) asm("func_001173D4__10DogTexInfoPCcT1");
-extern "C" int X_releaseTex__10DogTexInfoi(...) asm("releaseTex__10DogTexInfoi");
-
-extern "C" void func_00139540(int arg0)
+extern "C" void func_00139540(MagScene *scene, int theN)
 {
-    X_releaseTex__10DogTexInfoi(arg0 + 0x29520);
+    scene->m_tex_info.releaseTex(theN);
 }
 
 
-extern "C" void func_00139568(int arg0)
+extern "C" void func_00139568(MagScene *scene, const char *theTo, const char *theFrom)
 {
-    X_func_001173D4__10DogTexInfoPCcT1(arg0 + 0x29520);
+    scene->m_tex_info.func_001173D4(theTo, theFrom);
 }
 
 
