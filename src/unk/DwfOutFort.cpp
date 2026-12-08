@@ -46,9 +46,8 @@ extern int D_006FE6A0;
 extern void *D_007A3350;
 extern unsigned short D_007A34CC;
 
-extern "C" float X_func_0010A650__8DogActor(void *) asm("func_0010A650__8DogActor");
-extern "C" void X_func_00166AD0(EmyOut *) asm("func_00166AD0");
-extern "C" void X_func_00166AD0_v(...) asm("func_00166AD0");
+extern "C" float func_0010A650__8DogActor(void *);
+extern "C" void func_00166AD0(EmyOut *);
 extern "C" void func_00167230(EmyOut *, int, float);
 extern "C" float func_00167E38(EmyOut *);
 extern "C" void func_001687BC(EmyOut *, int, int);
@@ -84,9 +83,9 @@ INCLUDE_RODATA("asm/nonmatchings/unk/DwfOutFort", D_002F10C0);
 
 INCLUDE_ASM("asm/nonmatchings/unk/DwfOutFort", DwfOutFort__vfunc_03);
 
-extern "C" void DwfOutFort__vfunc_04()
+extern "C" void DwfOutFort__vfunc_04(EmyOut *self)
 {
-    X_func_00166AD0_v();
+    func_00166AD0(self);
 }
 
 extern "C" int func_00161AAC(DwfOutFort *self)
@@ -179,9 +178,9 @@ extern "C" int DwfOutIrritate__vfunc_03(DwfOutIrritate *self)
     return -1;
 }
 
-extern "C" void DwfOutIrritate__vfunc_04()
+extern "C" void DwfOutIrritate__vfunc_04(EmyOut *self)
 {
-    X_func_00166AD0_v();
+    func_00166AD0(self);
 }
 
 extern "C" float func_00161DA8(void)
@@ -221,7 +220,7 @@ extern "C" float func_00161DA8(void)
 extern "C" void func_00161E74(EmyOut *self, float *pos, float f1, float f2)
 {
     int actorIdx = func_001CBE38(&D_007812C0, self->m_unk00);
-    float ang = X_func_0010A650__8DogActor((char *)&D_006FE6A0 + actorIdx * 0x4D0);
+    float ang = func_0010A650__8DogActor((char *)&D_006FE6A0 + actorIdx * 0x4D0);
     float s = X_sinf(ang);
     float c = X_cosf(ang);
     pos[0] += f1 * s + f2 * c;
@@ -527,7 +526,7 @@ INCLUDE_ASM("asm/nonmatchings/unk/DwfOutFort", DwfOutDead__vfunc_03);
 extern "C" void DwfOutDead__vfunc_04(EmyOut *self)
 {
     ((EmyObjStatView *)self->m_unk08)->m_flags &= ~0x400;
-    X_func_00166AD0(self);
+    func_00166AD0(self);
 }
 
 INCLUDE_RODATA("asm/nonmatchings/unk/DwfOutFort", D_002F11E8);
