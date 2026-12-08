@@ -3424,7 +3424,63 @@ INCLUDE_ASM("asm/nonmatchings/mw/i3d", func_00220670);
 
 INCLUDE_ASM("asm/nonmatchings/mw/i3d", func_00220838);
 
+// NON_MATCHING: 6/103 differ, 8 edits
+#ifdef NON_MATCHING
+extern I3dRenderCacheEntry *func_00228F50(I3dRenderStage *, const I3rItemEntry *, const I3rRenderItemAdjustment *);
+extern void func_002221E8(const I3rItemEntry *, I3dPacketState *, const I3rItemEntry *, unsigned int, unsigned int *, unsigned int, unsigned int, unsigned char, I3dDraw *, I3dRenderItemContext *);
+extern void func_00222560(const I3rItemEntry *, I3dPacketState *, const I3rItemEntry *, unsigned int, unsigned int *, unsigned int, unsigned int, unsigned char, I3dRenderStage *, I3dRenderItemContext *);
+extern void func_002210F0(const I3rItemEntry *, I3dPacketState *, const I3rItemEntry *, unsigned int, unsigned int *, unsigned int, unsigned int, unsigned int, int, int, unsigned char, I3dRenderStage *, I3dRenderItemContext *);
+void func_00220B58(I3dRenderStage *theStage, const I3rItemEntry *theItem,
+                   const I3rItemEntry *theEnd, int theMode, int theFlags,
+                   I3dRenderItemContext *theContext)
+{
+    register unsigned char useContext PS2_REG("$14") = 0;
+    register unsigned char contextEnabled PS2_REG("$21");
+    register I3dRenderStage *stage PS2_REG("$20") = theStage;
+    register const I3rItemEntry *first PS2_REG("$4") = theItem;
+    register const I3rItemEntry *limit PS2_REG("$22") = theEnd;
+    register I3dRenderItemContext *context PS2_REG("$19") = theContext;
+    register const I3rItemEntry *item PS2_REG("$18");
+
+    if (theFlags & 3) {
+        if (context->m_unkAC != 0) {
+            useContext = 1;
+        }
+    }
+
+    contextEnabled = useContext;
+    item = first;
+    do {
+        register const I3rRenderItemLink *link PS2_REG("$17") = item->m_renderLink;
+        register const I3rItemEntry *entry PS2_REG("$16") = &context->m_unk9C->m_data->m_entries[link->m_unk0C];
+        I3dRenderCacheEntry *cached = func_00228F50(stage, entry, context->m_unkA8);
+        register unsigned int listCount PS2_REG("$15") = entry->m_itemData->m_unk4;
+        register unsigned int linkValue PS2_REG("$17") = link->m_unk08;
+        register const I3rItemEntry *end PS2_REG("$12") = cached->m_unk20;
+        register I3dPacketState *packet PS2_REG("$14") = cached->m_unk10;
+        register unsigned int count PS2_REG("$16") = I3D_U24(listCount);
+        register unsigned int *indices PS2_REG("$3") = cached->m_unk1C;
+        register unsigned int address PS2_REG("$13") = context->m_unk90;
+
+        if (!contextEnabled) {
+            if (cached->m_unk14 == 0) {
+                unsigned char modeTwo = theMode == 2;
+                func_002221E8(item, packet, end, address, indices, linkValue, count,
+                              modeTwo, stage->m_draw, context);
+            } else {
+                func_00222560(item, packet, end, address, indices, linkValue, count,
+                              theMode == 2, stage, context);
+            }
+        } else {
+            func_002210F0(item, packet, end, address, indices, linkValue, count, 0,
+                          theMode, theFlags, cached->m_unk14 != 0, stage, context);
+        }
+        ++item;
+    } while (item != limit);
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/mw/i3d", func_00220B58);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/mw/i3d", func_00220CF8);
 

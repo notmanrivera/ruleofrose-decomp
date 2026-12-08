@@ -11,14 +11,27 @@
 /* An i3r item and its data, as the per-type accessors after the fixup
    pairs see them (0x22C5A0..0x22E840). */
 struct I3rRenderItemEntryData;
+struct I3rItemData;
+
+typedef struct I3rRenderItemLink {
+    unsigned int m_unk00;
+    unsigned int m_unk04;
+    unsigned int m_unk08;
+    short m_unk0C;
+    unsigned short m_unk0E;
+} I3rRenderItemLink;
 
 typedef struct I3rItemEntry {       /* 0x10 */
     union {
         int m_unk0;
         struct I3rRenderItemEntryData *m_renderData;
+        I3rRenderItemLink *m_renderLink;
     };
     int m_unk4;
-    int m_unk8;
+    union {
+        int m_unk8;
+        struct I3rItemData *m_itemData;
+    };
     union {
         int m_unkC;
         const char *m_name;
@@ -434,6 +447,26 @@ typedef struct I3dViewBounds {
     float m_unk18;
     float m_unk1C;
 } I3dViewBounds;
+
+typedef struct I3dRenderItemContext {
+    unsigned char m_pad00[0x90];
+    unsigned int m_unk90;
+    unsigned char m_pad94[8];
+    const I3rItem *m_unk9C;
+    unsigned int m_unkA0;
+    unsigned int m_unkA4;
+    const I3rRenderItemAdjustment *m_unkA8;
+    const void *m_unkAC;
+} I3dRenderItemContext;
+
+typedef struct I3dRenderCacheEntry {
+    unsigned char m_pad00[0x10];
+    I3dPacketState *m_unk10;
+    unsigned int m_unk14;
+    unsigned int m_unk18;
+    unsigned int *m_unk1C;
+    const I3rItemEntry *m_unk20;
+} I3dRenderCacheEntry;
 
 typedef struct I3dLightState I3dLightState;
 typedef struct I3dFogState {
