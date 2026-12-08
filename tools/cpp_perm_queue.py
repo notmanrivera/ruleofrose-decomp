@@ -86,8 +86,20 @@ def candidates(a):
             continue
         if not a.retry and (ROOT / "build" / "cpp_perm" / fn / "permuter_out").exists():
             continue
+        if a.oracle_same and (name, fn) not in oracle_same():
+            continue
         out.append((int(e.group(1)), name, fn))
     return sorted(out)
+
+
+def oracle_same():
+    """(file, function) pairs tools/oracle.py found to behave like the game's
+    code (build/oracle.tsv 'same'): logic right, only codegen left."""
+    try:
+        rows = (ROOT / "build" / "oracle.tsv").read_text(encoding="utf8").splitlines()
+    except OSError:
+        return set()
+    return {tuple(r.split("\t")[:2]) for r in rows if r.split("\t")[2:3] == ["same"]}
 
 
 def git(*args):
@@ -199,6 +211,8 @@ def main():
                     help="also attempts of another size or with wrong relocations, register-only ones, "
                          "'other' ones under 5 or over 30 edits, and raw-offset code (default: R28's filter)")
     ap.add_argument("--limit", type=int, default=0)
+    ap.add_argument("--oracle-same", action="store_true",
+                    help="only attempts tools/oracle.py says behave like the game (build/oracle.tsv)")
     a = ap.parse_args()
     if not match.server_up():
         match.server("start")
