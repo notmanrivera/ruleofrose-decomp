@@ -1951,15 +1951,17 @@ extern "C" int func_001862E4(MsgWin *self, const char *theStr, int *theLen)
 }
 
 
-// NON_MATCHING: 21/38 differ, 5 relocs differ (size 0x98, game 0xA0), 11 edits
-#ifdef NON_MATCHING
 extern "C" int func_0018631C(MsgWin *self)
 {
     int result = 0;
     int v;
     int n = func_00184578(self, self->m_str + self->m_pos, &v);
     self->m_pos += n;
-    if (n > 0) {
+    if (n <= 0) {
+        return result;
+    }
+    else
+    {
         self->m_unk50 = v;
         self->m_unk5C = v;
         func_00134A00(&self->m_system->m_scene, self->m_no, v, self->m_unk60, self->m_unk64);
@@ -1967,12 +1969,9 @@ extern "C" int func_0018631C(MsgWin *self)
         func_001854AC(self);
         func_00185348(self);
         func_00185670(self);
+        return result;
     }
-    return result;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/msg/msgman", func_0018631C);
-#endif
 
 extern "C" int func_001863BC(MsgWin *self, const char *theStr, int *theLen)
 {
