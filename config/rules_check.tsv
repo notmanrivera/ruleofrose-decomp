@@ -21,7 +21,7 @@ mag/magscenelight	3	0
 mag/magsceneoption	1	0
 mag/magscenerender	2	4
 mag/magscenetenkyu	3	0
-mnu/mnudlg	4	5
+mnu/mnudlg	4	2
 mnu/mnusvld	2	11
 sequence/sequence	0	3
 task/tsk_bg_load	9	3

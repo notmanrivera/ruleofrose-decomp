@@ -9,9 +9,6 @@ extern "C" void func_001348B0(void *, int);
 extern "C" void func_001351B0(void *, int, int);
 extern "C" void func_0018741C(void *);
 extern "C" void func_00187464(void *);
-extern "C" void X_func_001879C4(void *) asm("func_001879C4");
-extern "C" void X_func_00187C30(void *) asm("func_00187C30");
-extern "C" void X_func_00187C4C(void *) asm("func_00187C4C");
 extern "C" int func_001A17FC(...);
 extern "C" int func_001A1CE4(...);
 extern "C" int func_001A47F0(void *);
@@ -271,8 +268,8 @@ extern "C" int func_001A1468(MnuMcd *arg0)
         func_001348B0((char *)arg0->m_sys + 0x12540, arg0->m_winId1);
         arg0->m_winId1 = -1;
     }
-    X_func_00187C30(&arg0->m_card);
-    X_func_001879C4(&arg0->m_card);
+    func_00187C30(&arg0->m_card);
+    func_001879C4(&arg0->m_card);
     func_00187464(arg0->m_msgWin);
     arg0->m_open = 0;
     arg0->m_active = 0;
@@ -435,7 +432,7 @@ extern "C" int func_001A1B2C(MnuMcd *arg0)
 extern "C" int func_001A1B54(MnuMcd *arg0)
 {
     func_001A1CE4(arg0);
-    X_func_00187C4C(&arg0->m_card);
+    func_00187C4C(&arg0->m_card);
     func_001A47F0(arg0);
     return 0;
 }
