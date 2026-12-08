@@ -1,6 +1,7 @@
 #include "include_asm.h"
 #include "unk/WrdSrv.h"
 #include "sdk/string.h"
+#include "bed/bedmemory.h"
 extern "C" int func_0016AD94();
 extern "C" void func_00237340(float (*)[4]);
 extern "C" void func_00237A40(float (*)[4], float (*)[4], float *);
@@ -13,15 +14,13 @@ struct SctLayerDtorStub_17C14C {
     char pad[20];
     virtual void dtor(int) throw();
 }; // SctLayerDtorStub_17C14C
-extern "C" void X_free__9BedMemoryPv_17C2C0(void *, void *) asm("free__9BedMemoryPv");
 extern "C" int func_0017C7B0(void *);
 extern "C" void func_0017C58C(SctLayer *) throw();
 extern "C" void func_0017E464(SctLayer *, int, int);
 
 extern int _vt$8SctLayer;
-extern int D_006E9800;
+extern BedMemory D_006E9800;
 
-extern "C" void *X_alloc__9BedMemoryii(void *, int, int) asm("alloc__9BedMemoryii");
 extern "C" void __builtin_delete(void *);
 extern "C" int func_0017C3F0(SctMapHeader *);
 extern "C" void func_0017C60C(SctLayer *, void *, int);
@@ -135,7 +134,7 @@ extern "C" int func_0017C1F4(SctMap *self, SctMapHeader *hdr, int copy)
 {
     if (copy != 0) {
         int size = func_0017C3F0(hdr);
-        SctMapHeader *buf = (SctMapHeader *)X_alloc__9BedMemoryii(&D_006E9800, size, -1);
+        SctMapHeader *buf = (SctMapHeader *)D_006E9800.alloc(size, -1);
         memcpy(buf, hdr, size);
         self->m_data = buf;
         self->m_flags |= 2;
@@ -158,7 +157,7 @@ extern "C" void func_0017C2C0(SctMap *self)
         func_0017C754(&self->m_layers[i]);
     }
     if ((self->m_flags & 2) && self->m_data != 0) {
-        X_free__9BedMemoryPv_17C2C0(&D_006E9800, self->m_data);
+        D_006E9800.free(self->m_data);
     }
     self->m_data = 0;
     self->m_flags = 0;
