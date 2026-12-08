@@ -1868,15 +1868,13 @@ extern "C" int func_00186088(MsgWin *self, const char *theStr, int *theLen)
 }
 
 
-// NON_MATCHING: 53/65 differ, 6 relocs differ (size 0x104, game 0x10C), 10 edits
-#ifdef NON_MATCHING
 extern "C" int func_001860C0(MsgWin *arg0)
 {
+    int temp_v0_2;
     int value;
     int temp_a2;
     int temp_a3;
     int temp_v0;
-    int temp_v0_2;
     int temp_v0_3;
 
     temp_v0 = func_00184578(arg0, arg0->m_str + arg0->m_pos, &value);
@@ -1890,8 +1888,8 @@ extern "C" int func_001860C0(MsgWin *arg0)
             arg0->m_unk60 = temp_v0_2;
             func_00134A00(&arg0->m_system->m_scene, arg0->m_no, arg0->m_unk5C, temp_v0_2, arg0->m_unk64);
         } else {
-            arg0->m_unk84 = 1;
             arg0->m_unk44 = 0x26;
+            arg0->m_unk84 = 1;
             temp_v0_3 = func_001850FC(arg0, arg0->m_str + temp_a2);
             arg0->m_unk80 = temp_v0_3;
             temp_a3 = arg0->m_unk54 + func_001857C8(arg0, arg0->m_unk44, temp_v0_3, arg0->m_unk6C);
@@ -1900,12 +1898,10 @@ extern "C" int func_001860C0(MsgWin *arg0)
         }
         func_001856F4(arg0, arg0->m_unk24);
         func_001856FC(arg0);
+        return 0;
     }
     return 0;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/msg/msgman", func_001860C0);
-#endif
 
 extern "C" int func_001861CC(MsgWin *self, const char *theStr, int *theLen)
 {
