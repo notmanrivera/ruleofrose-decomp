@@ -3,9 +3,11 @@
 #include "game/gamman.h"
 #include "game/gamtrg.h"
 #include "mag/magsystem.h"
+#include "sdk/stddef.h"
 #include "unk/001D1BEC.h"
 
 extern EmyManager D_007B2140;
+extern int D_007A3208;
 extern "C" int func_001637CC(EmyManager *, int);
 extern "C" int func_0016976C(const float *, const float *);
 extern "C" int func_001D1720(GamMan *, unsigned int, int);
@@ -33,10 +35,11 @@ struct PigObjStatView {
 };
 
 struct PigMain : EmyMain {
-    unsigned char m_pad204[0x60];       // +0x204..+0x263
+    int m_condFlags[22];                // +0x204..+0x25B
+    unsigned char m_pad25C[8];          // +0x25C..+0x263
     signed char m_unk264;               // +0x264
     signed char m_unk265;               // +0x265
-    signed char m_unk266;               // +0x266
+    unsigned char m_unk266;             // +0x266
     unsigned char m_pad267;             // +0x267
     int m_unk268;                       // +0x268
     int m_unk26C;                       // +0x26C
@@ -77,6 +80,25 @@ extern "C" int func_00166F50(void *, int, float);
 extern "C" int func_0016968C(void *, int);
 extern "C" int func_001696FC(void *, int);
 extern "C" void func_001680A0(EmyOut *, int, int);
+extern "C" int func_0015ACA0(PigMain *);
+extern "C" int func_0015AD18(PigMain *);
+extern "C" int func_0015AE78(PigMain *);
+extern "C" int func_0015AEF0(PigMain *);
+extern "C" int func_0015AF68(PigMain *);
+extern "C" int func_0015AFE0(PigMain *);
+extern "C" int func_0015B058(PigMain *);
+extern "C" int func_0015B0DC(PigMain *);
+extern "C" int func_0015B154(PigMain *);
+extern "C" int func_0015B1CC(PigMain *);
+extern "C" int func_0015B244(PigMain *);
+extern "C" int func_0015B2BC(PigMain *);
+extern "C" int func_0015B34C(PigMain *);
+extern "C" int func_0015B3DC(PigMain *);
+extern "C" int func_0015B454(PigMain *);
+extern "C" int func_0015B4E4(PigMain *);
+extern "C" int func_0015B574(PigMain *);
+extern "C" int func_0015B5EC(ObjStat *);
+extern "C" int func_0015B8B8(ObjStat *);
 
 static inline int PigCheckBlocked(PigMain *self, int idx)
 {
@@ -93,8 +115,6 @@ static inline int PigCheckBlocked(PigMain *self, int idx)
 // NON_MATCHING: 2/257 differ, 2 edits
 #ifdef NON_MATCHING
 extern "C" void func_00166A1C(EmyOut *, int, void *, EmyMain *);
-extern "C" int func_0015B5EC(ObjStat *);
-extern "C" int func_0015B8B8(ObjStat *);
 extern int _vt$15DwfOutDisappear;
 extern int _vt$12DwfOutAppear;
 extern int _vt$13DwfOutAtkNear;
@@ -259,7 +279,152 @@ extern "C" void PigMain__vfunc_01(PigMain *self, int flags)
     }
 }
 
+// NON_MATCHING: 3/299 differ, 3 edits
+#ifdef NON_MATCHING
+extern "C" void PigMain__vfunc_04(PigMain *self)
+{
+    if (D_007A3208 & 0x40000) {
+        self->m_unk268 = func_0015B5EC(static_cast<ObjStat *>(self->m_objStat));
+        self->m_unk26C = func_0015B8B8(static_cast<ObjStat *>(self->m_objStat));
+    }
+    if ((self->m_unk28 != 0) && (self->m_unk2C != 0) && (self->m_nextState == -1)) {
+        if ((self->m_condFlags[21] != 0) && (func_0015B574(self) != 0)) {
+            self->m_nextState = 0x15;
+        }
+        if ((self->m_condFlags[20] != 0) && (func_0015B4E4(self) != 0)) {
+            self->m_nextState = 0x14;
+        }
+        if ((self->m_condFlags[19] != 0) && (func_0015B454(self) != 0)) {
+            self->m_nextState = 0x13;
+        }
+        if ((self->m_condFlags[18] != 0) && (func_0015B3DC(self) != 0)) {
+            self->m_nextState = 0x12;
+        }
+        if ((self->m_condFlags[17] != 0) && (func_0015B34C(self) != 0)) {
+            self->m_nextState = 0x11;
+        }
+        if ((self->m_condFlags[16] != 0) && (func_0015B2BC(self) != 0)) {
+            self->m_nextState = 0x10;
+        }
+        if ((self->m_condFlags[15] != 0) && (func_0015B244(self) != 0)) {
+            self->m_nextState = 0xF;
+        }
+        if ((self->m_condFlags[14] != 0) && (func_0015B1CC(self) != 0)) {
+            self->m_nextState = 0xE;
+        }
+        if ((self->m_condFlags[13] != 0) && (func_0015B154(self) != 0)) {
+            self->m_nextState = 0xD;
+        }
+        register int alert PS2_REG("$3") = func_0015AD18(self);
+        unsigned char alertByte = alert;
+        if (self->m_unk266 != 0) {
+            self->m_unk266 = alertByte;
+            if (alertByte == 0) {
+                if (self->m_condFlags[6] != 0) {
+                    int targetState = func_001696FC(self->m_brain, 6);
+                    int blocked;
+                    if ((targetState == 0xB) && (self->m_unk268 == 0)) {
+                        blocked = 1;
+                    } else if ((targetState == 0xC) && (self->m_unk26C == 0)) {
+                        blocked = 1;
+                    } else {
+                        blocked = 0;
+                    }
+                    if (blocked == 0) {
+                        self->m_nextState = 6;
+                    }
+                }
+            } else {
+                if ((self->m_condFlags[12] != 0) && (func_0015B0DC(self) != 0)) {
+                    self->m_nextState = 0xC;
+                }
+                if ((self->m_condFlags[11] != 0) && (func_0015B058(self) != 0)) {
+                    self->m_nextState = 0xB;
+                }
+                if ((self->m_condFlags[10] != 0) && (func_0015AFE0(self) != 0)) {
+                    self->m_nextState = 0xA;
+                }
+                if ((self->m_condFlags[9] != 0) && (func_0015AF68(self) != 0)) {
+                    self->m_nextState = 9;
+                }
+                if ((self->m_condFlags[8] != 0) && (func_0015AEF0(self) != 0)) {
+                    self->m_nextState = 8;
+                }
+                if (self->m_condFlags[7] != 0) {
+                    if (func_0015AE78(self) != 0) {
+                        self->m_nextState = 7;
+                    }
+                }
+            }
+        } else {
+            self->m_unk266 = alertByte;
+            if ((alertByte != 0) && (self->m_condFlags[5] != 0)) {
+                int targetState = func_001696FC(self->m_brain, 5);
+                int blocked;
+                if ((targetState == 0xB) && (self->m_unk268 == 0)) {
+                    blocked = 1;
+                } else if ((targetState == 0xC) && (self->m_unk26C == 0)) {
+                    blocked = 1;
+                } else {
+                    blocked = 0;
+                }
+                if (blocked == 0) {
+                    self->m_nextState = 5;
+                }
+            }
+        }
+        if ((self->m_condFlags[4] != 0) && (self->m_flags30 & 1)) {
+            int targetState = func_001696FC(self->m_brain, 4);
+            int blocked;
+            if ((targetState == 0xB) && (self->m_unk268 == 0)) {
+                blocked = 1;
+            } else if ((targetState == 0xC) && (self->m_unk26C == 0)) {
+                blocked = 1;
+            } else {
+                blocked = 0;
+            }
+            if (blocked == 0) {
+                self->m_nextState = 4;
+            }
+        }
+        if ((self->m_condFlags[3] != 0) && (self->m_flags30 & 8)) {
+            int targetState = func_001696FC(self->m_brain, 3);
+            int blocked;
+            if ((targetState == 0xB) && (self->m_unk268 == 0)) {
+                blocked = 1;
+            } else {
+                if ((targetState == 0xC) && (self->m_unk26C == 0)) {
+                    blocked = 1;
+                } else {
+                    blocked = 0;
+                }
+            }
+            if (blocked == 0) {
+                self->m_nextState = 3;
+            }
+        }
+        if ((self->m_condFlags[2] != 0) && (self->m_flags30 & 4)) {
+            int targetState = func_001696FC(self->m_brain, 2);
+            int blocked;
+            if ((targetState == 0xB) && (self->m_unk268 == 0)) {
+                blocked = 1;
+            } else if ((targetState == 0xC) && (self->m_unk26C == 0)) {
+                blocked = 1;
+            } else {
+                blocked = 0;
+            }
+            if (blocked == 0) {
+                self->m_nextState = 2;
+            }
+        }
+        if ((self->m_condFlags[1] != 0) && (func_0015ACA0(self) != 0)) {
+            self->m_nextState = 1;
+        }
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/unk/PigMain", PigMain__vfunc_04);
+#endif
 
 extern "C" void PigMain__vfunc_05(PigMain *self)
 {
@@ -614,7 +779,6 @@ extern "C" int func_0015B5EC(ObjStat *obj)
 
 // NON_MATCHING: 221/291 differ, 19 relocs differ (size 0x48C, game 0x4A0), 33 edits
 #ifdef NON_MATCHING
-#include "sdk/stddef.h"
 extern "C" int func_001DC48C(void *, unsigned short, int, void *);
 static inline int PigHasPartZero(ACHRstat *stat)
 {
