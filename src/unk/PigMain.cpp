@@ -3,9 +3,15 @@
 #include "game/gamman.h"
 #include "game/gamtrg.h"
 #include "mag/magsystem.h"
+#include "unk/001D1BEC.h"
+
+extern EmyManager D_007B2140;
+extern "C" int func_001637CC(EmyManager *, int);
+extern "C" int func_0016976C(const float *, const float *);
+extern "C" int func_001D1720(GamMan *, unsigned int, int);
+extern "C" void func_001D890C(ObjStat *, float *);
 extern "C" int func_0010423C(int, int);
 extern "C" int func_001D19A8(GamMan *, unsigned int);
-extern MagSystem D_006E9840;
 
 struct PigVtblEntry {
     short m_delta;
@@ -556,7 +562,55 @@ extern "C" int func_0015B574(PigMain *self)
     return 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/unk/PigMain", func_0015B5EC);
+extern "C" int func_0015B5EC(ObjStat *obj)
+{
+    GamVec3 origin __attribute__((aligned(16)));
+    GamVec3 bestDelta __attribute__((aligned(16)));
+    GamVec3 delta __attribute__((aligned(16)));
+    GamDynPool<ObjStat *> list(0x40);
+    int result = 0;
+    GamDynPool<ObjStat *>::iterator it;
+    GamDynPool<ObjStat *>::iterator end;
+
+    register float range PS2_REG("$f20") = 700.0f;
+    func_001D890C(obj, &origin.x);
+    register GamList<ObjStat *> *candidates PS2_REG("$6") = &list;
+    register GamVec3 *center PS2_REG("$5") = &origin;
+    register GamMan *game PS2_REG("$4") = &D_007812C0;
+    register float queryRange PS2_REG("$f12") = range;
+    func_001D35AC(game, center, candidates, 5, 0x800000U, 0x04000000U, queryRange);
+    bestDelta.z = range;
+    bestDelta.x = range;
+
+    it = list.begin();
+    end = list.end();
+    for (; it != end; it++) {
+        int oid = (*it)->m_oid;
+        if (oid == 0 || func_001D1720(&D_007812C0, oid, 1)) {
+            continue;
+        }
+        if (func_001637CC(&D_007B2140, oid) != 0) {
+            continue;
+        }
+
+        func_001DB71C(*it, &delta.x);
+        delta.x -= origin.x;
+        delta.z -= origin.z;
+        float bx = bestDelta.x < 0.0f ? -bestDelta.x : bestDelta.x;
+        float dx = delta.x < 0.0f ? -delta.x : delta.x;
+        float dz = delta.z;
+        float distance = dz < 0.0f ? dx - dz : dx + dz;
+        float bz = bestDelta.z;
+        if (distance < (bz < 0.0f ? bx - bz : bx + bz)) {
+            if (func_0016976C(&origin.x, &delta.x) != 0) {
+                result = oid;
+                bestDelta.x = delta.x;
+                bestDelta.z = delta.z;
+            }
+        }
+    }
+    return result;
+}
 
 INCLUDE_ASM("asm/nonmatchings/unk/PigMain", func_0015B8B8);
 
