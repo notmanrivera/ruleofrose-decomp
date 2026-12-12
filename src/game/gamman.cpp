@@ -83,7 +83,7 @@ struct GamColliQuad {
 extern "C" void func_001C3D38(GamMan *);
 extern "C" void func_001E15D0(void *, void *);
 extern "C" void func_001D10D0(GamMan *, unsigned int, int);
-extern "C" void func_001D1410(GamMan *, unsigned int, int);
+extern "C" int func_001D1410(GamMan *, unsigned int, int);
 inline void *operator new(unsigned int, void *p) throw() { return p; }
 extern "C" void func_001DB520(void *, int, void *);
 extern int *D_007B2060;
@@ -419,6 +419,7 @@ extern "C" int sceGsSyncPath(int, unsigned short);
 // allocator entry point keeps its asm alias.
 extern "C" int __builtin_new(int);
 extern "C" int func_001D8DC4(int);
+extern "C" void func_001D8EA8(ObjStat *);
 extern "C" int func_001D9F40(int);
 extern "C" int func_001C94D8(GamMan *, unsigned short, int);
 extern "C" void func_001CB970(void *, void *, int, float *);
@@ -4454,7 +4455,90 @@ INCLUDE_ASM("asm/nonmatchings/game/gamman", func_001D0EFC);
 
 INCLUDE_ASM("asm/nonmatchings/game/gamman", func_001D10D0);
 
+// NON_MATCHING: 131/194 differ, 15 relocs differ (size 0x308, game 0x310), 21 edits
+#ifdef NON_MATCHING
+extern "C" int func_001D1410(GamMan *self, unsigned int oid, int flags)
+{
+    int found = func_001D046C((int)self, oid);
+    if (found == 0) {
+        return found;
+    }
+
+    switch ((oid >> 28) & 3) {
+    case 1: {
+        ACHRstat *actor = (ACHRstat *)func_001D2B8C(self, oid);
+        if (flags & 0x40) {
+            func_001D5DA0(self, oid);
+            actor->setFlg(0x10000080);
+            func_001E7724(&D_007A3D80, actor->m_unk3E8);
+        }
+        if (flags & 0x10000000) {
+            func_001D8DC4((int)actor);
+        }
+        if (flags & 1) {
+            func_001D95C4(actor, 0);
+            if (oid == (unsigned int)self->m_unk21FCC) {
+                register int equipChrID PS2_REG("$5") = self->m_pcEquipItemChrID;
+                if (equipChrID != -1 && !self->chkSysFlg2(0x04000000)) {
+                    register DogActor *equipped PS2_REG("$4") = &D_006FE6A0[equipChrID];
+                    equipped->setHide(false);
+                }
+            }
+            int attachID = actor->get_attach_id();
+            if (attachID != -1 && func_001D046C((int)self, attachID) != 0) {
+                int chrID = func_001CBE38((int)self, attachID);
+                register DogActor *attached PS2_REG("$4") = &D_006FE6A0[chrID];
+                attached->setHide(false);
+            }
+        }
+        if (flags & 0x10) {
+            func_001CBB80(self, oid);
+        }
+        actor->unsetFlg(flags);
+        return 1;
+    }
+    case 0:
+    case 2: {
+        ObjStat *obj = (ObjStat *)func_001D2D00((int)self, oid);
+        if (obj != 0) {
+            obj->unsetFlg(flags);
+        }
+        obj = (ObjStat *)func_001D2BA8(self, oid);
+        if (obj != 0) {
+            obj->unsetFlg(flags);
+            if (flags & 0x40) {
+                func_001D8EA8(obj);
+                obj->setFlg(0x10000080);
+                func_001D5DA0(self, oid);
+                func_001D5DA0(self, oid);
+            }
+            if (flags & 0x10000000) {
+                func_001D8DC4((int)obj);
+            }
+            if (flags & 1) {
+                unsigned int objFlags = obj->getFlg();
+                if (!(objFlags & 0x200000)) {
+                    func_001D95C4(obj, 0);
+                    if (func_001C96C8(self, oid) != 0 && ((oid >> 23) & 0x1F) == 5) {
+                        func_001CB8E4((int)self, oid, 0x32, 0);
+                    }
+                } else {
+                    obj->updateFlg(objFlags | 1);
+                }
+            }
+            if (flags & 0x10) {
+                func_001CBB80(self, oid);
+            }
+        }
+        return 1;
+    }
+    default:
+        return 0;
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/gamman", func_001D1410);
+#endif
 
 extern "C" int func_001D1720(int arg0, unsigned int arg1, int arg2)
 {
