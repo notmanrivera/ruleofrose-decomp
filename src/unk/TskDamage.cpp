@@ -5,10 +5,11 @@
 #include "game/gamsnd.h"
 #include "mag/magscene.h"
 #include "emy/emy.h"
+#include "unk/001D1BEC.h"
 extern "C" int func_001CBEDC(GamMan *, unsigned int);
 extern "C" int func_001DC48C(void *, int, int, int *);
 extern "C" int func_001D05F4(GamMan *, unsigned int, float *);
-extern "C" void func_001FAE14(void *, int);
+extern "C" void func_001FAE14(unsigned int, int);
 extern "C" void func_001FB084(void *, int);
 
 struct TskDamageEffParam {
@@ -55,6 +56,7 @@ public:
 extern "C" char vtbl_9TskDamage[] asm("_vt$9TskDamage");
 extern "C" void func_001F9E58(TskDamage *);
 extern "C" int func_001CB460(int, int, int);
+extern "C" int func_001CBE38(GamMan *, unsigned int);
 extern "C" int func_001FB624(int, int, int);
 extern "C" int func_00163E10(void *, int, int);
 extern "C" void func_00163C24(EmyManager *, int);
@@ -66,9 +68,9 @@ extern "C" void func_001DA07C(void *);
 extern GamMan D_007812C0;
 extern EmyManager D_007B2140;
 extern GamTaskMan D_007A3D80;
-extern MagScene D_006FBD80;
-extern "C" ACHRstat *func_001D2B8C(GamMan *, unsigned int);
 extern "C" void func_001D890C(ACHRstat *, float *);
+extern "C" void func_0014426C(int, int);
+extern "C" float func_00217F10(float, float);
 extern "C" void func_00176CC8(void *, TskDamageEffParam *);
 
 extern "C" void func_001F9E38(TskDamage *self)
@@ -250,7 +252,6 @@ done:
 extern "C" void func_001D9F10(void *, int);
 extern "C" void func_00212FBC(void *, int);
 extern "C" void func_00163624(void *, int, int);
-extern "C" void func_001D1D5C(void *, unsigned int, int, void *);
 extern int D_007A4440;
 extern "C" void func_001FA9C4(TskDamage *self)
 {
@@ -395,7 +396,7 @@ extern "C" void func_001FAC60(unsigned int arg0, void *arg1, int arg2, int arg3,
         func_001FA5BC((int)arg5, arg1, sp20, arg6);
         return;
     case 3:
-        func_001FAE14(arg1, arg4);
+        func_001FAE14(reinterpret_cast<unsigned int>(arg1), arg4);
         return;
     case 4:
         func_001FB084(arg1, arg4);
@@ -403,7 +404,94 @@ extern "C" void func_001FAC60(unsigned int arg0, void *arg1, int arg2, int arg3,
     }
 }
 
+// NON_MATCHING: 3/156 differ, 3 edits
+#ifdef NON_MATCHING
+extern "C" void func_001FAE14(unsigned int attacker, int hit)
+{
+    struct {
+        unsigned short maxHp;
+        unsigned short hp;
+        float attackerPosition[4] __attribute__((aligned(16)));
+        float dogPosition[4];
+        float attackerRotation[4];
+        int mode;
+        ACHRstat *dog;
+    } frame;
+
+    register int activeMode PS2_REG("$2") = 1;
+    register GamMan *game PS2_REG("$17") = &D_007812C0;
+    register int mode PS2_REG("$3") = game->m_inuMode;
+    frame.mode = mode;
+    if (mode != activeMode || D_006E9840.func_00119090() == 0xA) {
+        return;
+    }
+
+    register ACHRstat *dog PS2_REG("$4") = game->m_dog;
+    register int effect PS2_REG("$21") = 0;
+    frame.dog = dog;
+    register unsigned int source PS2_REG("$4") = attacker;
+    unsigned int dogOid = frame.dog->getOID();
+    int damage = func_001FB624(source, dogOid, hit);
+    func_001D1C80(game, dogOid, 0x1C, &frame.maxHp);
+    func_001D1C80(game, dogOid, 0x1B, &frame.hp);
+    int actorIndex = func_001CBE38(game, attacker);
+    DogActor *actor = D_006E9840.m_scene.getActor(actorIndex);
+    frame.attackerRotation[0] = actor->m_unk50.m_x;
+    frame.attackerRotation[1] = actor->m_unk50.m_y;
+    frame.attackerRotation[2] = actor->m_unk50.m_z;
+    frame.attackerPosition[0] = actor->m_unk40.m_x;
+    frame.attackerPosition[1] = actor->m_unk40.m_y;
+    frame.attackerPosition[2] = actor->m_unk40.m_z;
+    func_001D05F4(game, dogOid, frame.dogPosition);
+    func_00217F10(frame.dogPosition[0] - frame.attackerPosition[0],
+                  frame.dogPosition[2] - frame.attackerPosition[2]);
+
+    int percent = damage * 100 / frame.maxHp;
+    if (percent < 51) {
+        effect = frame.mode;
+        if (percent < 26) {
+            effect = 2;
+        }
+    }
+    if (hit == 0x25) {
+        goto suppressEffect;
+    }
+    if (hit != 0x2D) {
+        goto applyDamage;
+    }
+
+suppressEffect:
+    effect = -1;
+applyDamage:
+    register int hp PS2_REG("$4") = frame.hp;
+    unsigned int flags = frame.dog->getFlg();
+    register int test PS2_REG("$2") = damage < hp;
+    if (test) {
+        test = flags & 0x400;
+        if (test == 0) {
+            frame.hp = hp - damage;
+            func_001D1D5C(&D_007812C0, dogOid, 0x1B, &frame.hp);
+        }
+        switch (effect) {
+        case 0:
+        case 1:
+            func_0014426C(1, damage);
+            break;
+        case 2:
+            func_0014426C(0, damage);
+            break;
+        }
+    } else {
+        test = flags & 0x400;
+        if (test == 0) {
+            frame.hp = 0;
+            func_001D1D5C(&D_007812C0, dogOid, 0x1B, &frame.hp);
+        }
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/unk/TskDamage", func_001FAE14);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/unk/TskDamage", func_001FB084);
 
