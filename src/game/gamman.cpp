@@ -7,6 +7,7 @@
 #include "game/gamdoor.h"
 #include "spr/sprtexture.h"
 #include "unk/Eff0.h"
+#include "unk/0020ED9C.h"
 #include "dog/dogcamera.h"
 #include "dog/dogactor.h"
 #include "bed/bedmemory.h"
@@ -17,6 +18,7 @@
 #include "sdk/stddef.h"
 #include "sdk/stdio.h"
 extern "C" void func_001C6A40(GamMan *, unsigned int flags);
+extern "C" void func_001C65E8(GamMan *, int) ASM_NOTHROW;
 extern "C" int func_001C58B8(GamMan *, int);
 extern "C" void func_001CD404(GamMan *);
 extern "C" void func_001CBB80(GamMan *, int);
@@ -40,17 +42,7 @@ struct GamSysWork4440 {
     int m_unk144;
     int m_unk148;
 };
-struct GamFlags4440 {
-    int m_unk00;
-    int m_unk04;
-    unsigned int m_unk08;
-};
-struct GamGlobals4440 {
-    unsigned char m_pad00[0xDC1C];
-    GamSysWork4440 *m_sysWork;
-    GamFlags4440 *m_flags;
-};
-extern GamGlobals4440 D_007A4440;
+extern ScrMan D_007A4440;
 extern "C" void func_001C541C(GamMan *, int);
 extern "C" int func_001D9830(ObjStat *, const ObjStatSave *);
 extern "C" int func_001C9920(GamMan *, int, int, void *, void *);
@@ -748,11 +740,11 @@ extern "C" void func_001C4168(GamMan *arg0)
             func_001C9784(arg0, arg0->m_findTargetItem);
         }
     }
-    if (D_007A4440.m_flags->m_unk08 & 0x8000) {
+    if (reinterpret_cast<unsigned int *>(D_007A4440.m_varBufB)[2] & 0x8000) {
         if (arg0->m_pc != 0) {
             func_001D9830(arg0->m_pc, (const ObjStatSave *)arg0->m_unk220A0);
             func_001D9830(arg0->m_dog, (const ObjStatSave *)arg0->m_unk22150);
-            unsigned int *p = &D_007A4440.m_flags->m_unk08;
+            unsigned int *p = &reinterpret_cast<unsigned int *>(D_007A4440.m_varBufB)[2];
             *p &= ~0x8000;
         }
     }
@@ -964,7 +956,84 @@ extern "C" void func_001C53E0(GamMan *arg0, int arg1)
     setPlayer__9MagSystemii(&D_006E9840, arg0->m_pcChrNo, arg1);
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/gamman", func_001C541C);
+extern "C" void func_001C541C(GamMan *self, int mode)
+{
+    self->m_inuMode = mode;
+    switch (mode) {
+    case 1: {
+        func_001C6A40(self, 0x200000);
+        if (self->m_dog != 0) {
+            func_001D95C4(self->m_dog, 0);
+            self->m_dog->unsetFlg(0x10000000);
+        }
+        register ScrMan *script PS2_REG("$6") = &D_007A4440;
+        register unsigned int wordOffset PS2_REG("$7") = sizeof(unsigned int);
+        register unsigned int secondFlag PS2_REG("$7") = 4;
+        register unsigned int *word PS2_REG("$3") =
+            reinterpret_cast<unsigned int *>(script->m_varBufB + wordOffset);
+        *word |= 2;
+        word = reinterpret_cast<unsigned int *>(script->m_varBufB + wordOffset);
+        *word |= secondFlag;
+        func_001C65E8(self, 0x100);
+        func_00144334(1);
+        return;
+    }
+    case 2: {
+        func_001C65E8(self, 0x200000);
+        func_001C6A40(self, 0x100);
+        if (self->m_dog != 0) {
+            func_001D95C4(self->m_dog, 1);
+            self->m_dog->setFlg(0x10000000);
+        }
+        register ScrMan *script PS2_REG("$5") = &D_007A4440;
+        register unsigned int wordOffset PS2_REG("$7") = sizeof(unsigned int);
+        register unsigned int *word PS2_REG("$3") =
+            reinterpret_cast<unsigned int *>(script->m_varBufB + wordOffset);
+        *word &= ~2;
+        word = reinterpret_cast<unsigned int *>(script->m_varBufB + wordOffset);
+        *word &= ~4;
+        self->m_findTargetItem = 0xA00;
+        func_00144334(0);
+        return;
+    }
+    case 3: {
+        func_001C6A40(self, 0x200000);
+        func_001C6A40(self, 0x100);
+        if (self->m_dog != 0) {
+            func_001D95C4(self->m_dog, 1);
+            self->m_dog->setFlg(0x10000000);
+        }
+        register ScrMan *script PS2_REG("$5") = &D_007A4440;
+        register unsigned int wordOffset PS2_REG("$6") = sizeof(unsigned int);
+        register unsigned int secondFlag PS2_REG("$6") = 4;
+        register unsigned int *word PS2_REG("$3") =
+            reinterpret_cast<unsigned int *>(script->m_varBufB + wordOffset);
+        *word |= 2;
+        word = reinterpret_cast<unsigned int *>(script->m_varBufB + wordOffset);
+        *word |= secondFlag;
+        func_00144334(0);
+        return;
+    }
+    case 4: {
+        func_001C6A40(self, 0x200000);
+        func_001C6A40(self, 0x100);
+        if (self->m_dog != 0) {
+            func_001D95C4(self->m_dog, 0);
+            self->m_dog->unsetFlg(0x10000000);
+        }
+        register ScrMan *script PS2_REG("$5") = &D_007A4440;
+        register unsigned int *word PS2_REG("$3") =
+            reinterpret_cast<unsigned int *>(script->m_varBufB + mode);
+        *word |= 2;
+        word = reinterpret_cast<unsigned int *>(script->m_varBufB + mode);
+        *word |= mode;
+        func_00144334(0);
+        return;
+    }
+    default:
+        return;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/gamman", func_001C574C);
 
@@ -3650,7 +3719,6 @@ extern "C" void func_001CC970(GamMan *self, int theOID)
 INCLUDE_ASM("asm/nonmatchings/game/gamman", func_001CCC30);
 
 static inline int *sysWork_CD044() { char *p = (char *)&D_007A4440; return *(int **)(p + 0xDC1C); }
-extern "C" void func_001C65E8(GamMan *, int) ASM_NOTHROW;
 extern "C" void func_001CD044(GamMan *arg0, int arg1, int arg2, int arg3, int arg4, int arg5) {
     arg0->m_unk1A684 = arg5;
     arg0->setSysFlg2(0x80000000);
@@ -3826,12 +3894,11 @@ extern "C" void func_001CD7C0(void) {
 
 // NON_MATCHING: 22/99 differ, 1 reloc differs, 25 edits
 #ifdef NON_MATCHING
-static inline int *sysWork_CD7C8() { return D_007A4440.m_sysWork->m_unk00; }
+static inline int *sysWork_CD7C8() { return reinterpret_cast<GamSysWork4440 *>(D_007A4440.m_varBufA)->m_unk00; }
 extern "C" void func_001C47C4(GamMan *);
 extern "C" void func_001CD60C(GamMan *);
 extern "C" void func_001FBBD0();
 extern "C" void func_001C204C(GamMan *, int);
-extern "C" void func_001C65E8(GamMan *, int);
 extern "C" void func_001CD7C8(GamMan *self)
 {
     if (self->m_curStat == 2) {
@@ -3883,7 +3950,7 @@ extern "C" void func_001CD954(GamMan *arg0)
     func_001CB24C((GamMan *)arg0, 0x50000001);
     func_001CB384((GamMan *)arg0, 0x50800002);
     func_001D1410((GamMan *)arg0, 0x50000001U, 1);
-    if (D_007A4440.m_flags->m_unk04 & 4) {
+    if (reinterpret_cast<int *>(D_007A4440.m_varBufB)[1] & 4) {
         func_001D1410((GamMan *)arg0, 0x50800002U, 1);
     } else {
         func_001D10D0((GamMan *)arg0, 0x50800002U, 1);
@@ -3925,9 +3992,9 @@ extern "C" void func_001CD954(GamMan *arg0)
     default:
         break;
     }
-    D_007A4440.m_sysWork->m_unk144 = arg0->m_pcCostume;
+    reinterpret_cast<GamSysWork4440 *>(D_007A4440.m_varBufA)->m_unk144 = arg0->m_pcCostume;
     register int c2 PS2_REG("$3") = arg0->m_pcCostume2;
-    D_007A4440.m_sysWork->m_unk148 = c2;
+    reinterpret_cast<GamSysWork4440 *>(D_007A4440.m_varBufA)->m_unk148 = c2;
 }
 
 INCLUDE_ASM("asm/nonmatchings/game/gamman", func_001CDBF0);
