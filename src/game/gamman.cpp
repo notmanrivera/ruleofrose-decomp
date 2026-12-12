@@ -4382,24 +4382,80 @@ extern "C" int func_001CFE1C(int arg0, unsigned int arg1)
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/gamman", func_001CFE78);
-
 INCLUDE_RODATA("asm/nonmatchings/game/gamman", D_002FBFD0);
-INCLUDE_RODATA("asm/nonmatchings/game/gamman", D_002FBFE0);
-INCLUDE_RODATA("asm/nonmatchings/game/gamman", D_002FBFE8);
-INCLUDE_RODATA("asm/nonmatchings/game/gamman", D_002FBFF0);
-INCLUDE_RODATA("asm/nonmatchings/game/gamman", D_002FBFF8);
-INCLUDE_RODATA("asm/nonmatchings/game/gamman", D_002FC000);
-INCLUDE_RODATA("asm/nonmatchings/game/gamman", D_002FC008);
-INCLUDE_RODATA("asm/nonmatchings/game/gamman", D_002FC010);
-INCLUDE_RODATA("asm/nonmatchings/game/gamman", D_002FC018);
-INCLUDE_RODATA("asm/nonmatchings/game/gamman", D_002FC020);
-INCLUDE_RODATA("asm/nonmatchings/game/gamman", D_002FC028);
-INCLUDE_RODATA("asm/nonmatchings/game/gamman", D_002FC030);
-INCLUDE_RODATA("asm/nonmatchings/game/gamman", D_002FC038);
-INCLUDE_RODATA("asm/nonmatchings/game/gamman", D_002FC040);
-INCLUDE_RODATA("asm/nonmatchings/game/gamman", D_002FC048);
-INCLUDE_RODATA("asm/nonmatchings/game/gamman", D_002FC050);
+
+extern "C" void func_001CFE78(GamMan *self, unsigned int oid, float *rotation)
+{
+    const double pi = 3.1415926535897932384626433832795;
+    const double fullTurn = 6.283185307179586476925286766559;
+    register double lowerX PS2_REG("$18") = -pi;
+    if (rotation[0] < lowerX || rotation[0] > pi) {
+        float x = rotation[0];
+        if (x < lowerX) {
+            x += fullTurn;
+        }
+        register double upper PS2_REG("$19") = pi;
+        if (x > upper) {
+            x -= fullTurn;
+        }
+        rotation[0] = x;
+        if (x < lowerX || x > upper) {
+            return;
+        }
+    }
+
+    register double lowerY PS2_REG("$18") = -pi;
+    if (rotation[1] < lowerY || rotation[1] > pi) {
+        float y = rotation[1];
+        if (y < lowerY) {
+            y += fullTurn;
+        }
+        register double upper PS2_REG("$19") = pi;
+        if (y > upper) {
+            y -= fullTurn;
+        }
+        rotation[1] = y;
+        if (y < lowerY || y > upper) {
+            return;
+        }
+    }
+
+    register double lowerZ PS2_REG("$18") = -pi;
+    if (rotation[2] < lowerZ || rotation[2] > pi) {
+        float z = rotation[2];
+        if (z < lowerZ) {
+            z += fullTurn;
+        }
+        register double upper PS2_REG("$19") = pi;
+        if (z > upper) {
+            z -= fullTurn;
+        }
+        rotation[2] = z;
+        if (z < lowerZ || z > upper) {
+            return;
+        }
+    }
+
+    switch ((oid >> 28) & 3) {
+    case 1:
+        func_001D8A8C(reinterpret_cast<ObjStat *>(func_001D2B8C(self, oid)), rotation);
+        break;
+    case 0: {
+        ObjStat *object = reinterpret_cast<ObjStat *>(func_001D2D00((int)self, oid));
+        if (object != 0) {
+            func_001DB898(object, rotation);
+        }
+        break;
+    }
+    case 2: {
+        ObjStat *object = reinterpret_cast<ObjStat *>(func_001D2BA8(self, oid));
+        if (object != 0) {
+            func_001DB898(object, rotation);
+        }
+        break;
+    }
+    }
+}
 
 extern "C" void func_001D024C(int self, unsigned int oid, float angle)
 {
