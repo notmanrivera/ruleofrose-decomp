@@ -44,7 +44,18 @@ roadmap: `notes/PROJECT_STATE.md` (Spanish). Setup: `README.md` (English).
   `ee-cc <compiler-id> <gcc args>`. On macOS the docker CLI may live in
   `~/.docker/bin`.
 - Python tools run from `tools/.venv` (splat64, spimdisasm, rabbitizer,
-  pyelftools).
+  pyelftools, ninja_syntax, unicorn).
+- GitHub Actions (`.github/workflows/checks.yml`) runs what needs no game
+  data on every push: no tracked game data, `tools/selftest.sh` (with
+  `tests/test_tools.py`), `tools/rules_check.py` and `tools/host_check.py`.
+  Keep it green; it is the only check of commits that bypass
+  `tools/merge_worker.sh`. A change to a checker comes with a case in
+  `tests/test_tools.py`.
+- One include graph for every checker: `tools/includers_check.py --list`
+  (`"..."` and `<...>`, relative includes too). A change under `include/`
+  is a header change like any other.
+- host_check: a fatal error (the compile stopped early) is WORSE at any
+  count and never a baseline.
 - Ghidra 12.1.4 + ghidra-emotionengine-reloaded (built from source, see
   README); rebuild the project with `tools/ghidra_setup.sh`.
 
@@ -89,6 +100,23 @@ roadmap: `notes/PROJECT_STATE.md` (Spanish). Setup: `README.md` (English).
   more raw offsets or alias declarations in matched code than
   `config/rules_check.tsv` (run `--update <file>` after paying some down).
 - Ghidra scripts must not overwrite `USER_DEFINED` names or signatures.
+
+## Progress, effort and disclosure
+
+- The headline figure is matched **game-code bytes** (`tools/progress.py`,
+  README). objdiff's `matched_functions_percent` in `report.json` counts
+  functions of all code and reads higher (small functions match first): name
+  the figure whenever one is quoted. `tools/named_progress.py` gives the
+  share of matched game code with a real name (not `func_`/`vfunc_`).
+- Paid model time goes to game code and its readability debt first.
+  `mw/i3d` gets model-free routes (twin sweep, permuters, shape batches)
+  and quota that would expire unused; the port may replace it (see
+  `notes/PROJECT_STATE.md`). Judge allocation by bytes gained, not commits.
+- Disclosure: every merge records the worker and its model in
+  `refs/notes/worker` (`tools/merge_worker.sh`); push the notes with main
+  (`git push origin main refs/notes/worker`). Commits made in a Claude Code
+  session keep their `Co-Authored-By` line. The README says how agents are
+  used and what a person checks.
 
 ## Communication
 

@@ -1,0 +1,46 @@
+# Checks that need no game data: the ELF never reaches GitHub, so the
+# matching build, match.py, progress and objdiff stay on the owner's PC
+# (tools/merge_worker.sh). What runs here guards what is published, including
+# commits made by hand that never went through a merge.
+name: Checks without the game
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  tools:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Python tools (tools/.venv, as README)
+        run: |
+          python -m venv tools/.venv
+          tools/.venv/bin/pip install -q 'splat64[mips]==0.50.0' pyelftools ninja_syntax unicorn
+      - name: No game data in the tree (CLAUDE.md)
+        run: |
+          bad=$(git ls-files | grep -E '^(disc|asm|assets|build|ghidra)/|^matching/.*\.s$|(^|/)SLUS_214\.48$|\.(elf|ELF|iso|ISO)$' | grep -vxF disc/.gitkeep || true)
+          [ -z "$bad" ] || { echo "game data tracked:"; echo "$bad"; exit 1; }
+      - name: Tool self-test (scripts parse, tests/test_tools.py)
+        run: sh tools/selftest.sh
+      - name: Readability rules (no file above config/rules_check.tsv)
+        run: tools/.venv/bin/python tools/rules_check.py
+
+  host:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Python tools
+        run: |
+          python -m venv tools/.venv
+          tools/.venv/bin/pip install -q 'splat64[mips]==0.50.0' pyelftools ninja_syntax
+      - name: ror-host image (modern g++ and clang++, docker/host/)
+        run: docker build --platform linux/amd64 -t ror-host docker/host/
+      - name: Host check (every file against config/host_check.tsv)
+        run: tools/.venv/bin/python tools/host_check.py

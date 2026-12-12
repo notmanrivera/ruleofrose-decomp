@@ -18,16 +18,35 @@ findings and the roadmap.
 | | |
 |---|---|
 | Matching build | ✅ SHA-1 `fa157dc8…1997` of the load image, with C++ linked in |
-| Decompiled | 620,164 of 1,147,560 bytes of game code (54.04%), byte for byte, in 128 of 135 game files (the rest of their functions still asm); 115 of them also pass a modern 32-bit g++ and clang++ (`tools/host_check.py`) for the ports; `tools/progress.py` |
+| Which figure | The headline is **bytes of game code** below. `report.json` (objdiff) also gives 67 % of *functions* of all code: small functions match first, so counts read higher than bytes |
+| Decompiled | 623,584 of 1,147,560 bytes of game code (54.34%), byte for byte, in 128 of 135 game files (the rest of their functions still asm); 124 of the 129 C++ files also pass a modern 32-bit g++ and clang++ (`tools/host_check.py`) for the ports; `tools/progress.py` |
 | File split | 341 files ([config/splits.tsv](config/splits.tsv)): 135 game files, the engine middleware (`mw/i3d`, SCE Japan's i3d graphics package; Sony's RX library as its 25 original files in `rx/`, names from a debug build hidden on Arc the Lad's disc) and the SDK split into 180 of its original objects from Suikoden Tactics' linker map (`sdk/<lib>/<object>`); `.text`, `.rodata`, `.data` and `.bss` each split per file |
-| Compiler | **ee-gcc 2.96 (SCE), `-Os -G0 -fno-exceptions -fno-strict-aliasing`** for the game ([details](matching/compiler_id/README.md)); the `mw/i3d` library is C built with **ee-gcc 3.2 `-O2`** and that toolchain's own assembler, its asm pieces as raw words (`FILE_TOOLCHAIN` in `tools/configure.py`, `tools/asm_words.py`): 19.23 % of the middleware matched so far (23.51 % without the VU0/COP0 code no C produces, `notes/IMPOSSIBLE.md`) |
+| Compiler | **ee-gcc 2.96 (SCE), `-Os -G0 -fno-exceptions -fno-strict-aliasing`** for the game ([details](matching/compiler_id/README.md)); the `mw/i3d` library is C built with **ee-gcc 3.2 `-O2`** and that toolchain's own assembler, its asm pieces as raw words (`FILE_TOOLCHAIN` in `tools/configure.py`, `tools/asm_words.py`): 21.03 % of the middleware matched so far (25.71 % without the VU0/COP0 code no C produces, `notes/IMPOSSIBLE.md`) |
 | Functions found by Ghidra | 7,230 |
 | Functions with their original name | 1,733 exact (`.gnu.linkonce`) + 111 inferred from vtable overrides + 648 SDK/libc/libgcc functions by signature + 512 from other games' symbol tables, matched byte for byte (`tools/donor_symbols.py`): PoPoLoCrois, Arc the Lad's 2002 debug build (Sony's RX library), Suikoden Tactics, Uo, Ka 2, Driver: Parallel Lines, Chicken Little, Fatal Frame II, Full Spectrum Warrior and TOCA 3 (SN `.sndata`, `tools/sndata.py`), Arc the Lad: End of Darkness; `tools/disc_scan.py` checks a disc |
-| Readability debt | matched code still has 172 raw-offset field accesses and 358 alias declarations (a free model pays aliases down file by file: `tools/orca/debt_loop.sh`); `tools/rules_check.py` lets them only go down, `tools/retype.py` pays offsets down where the header has the member |
+| Readable by name | 18.5 % of the matched game bytes are in functions with a real name; the rest are still `func_XXXXXXXX` (68.6 %) or `Class::vfunc_NN` (12.9 %) (`tools/named_progress.py`) |
+| Readability debt | matched code still has 288 raw-offset field accesses and 195 alias declarations; `tools/rules_check.py` lets them only go down, `tools/retype.py` pays offsets down where the header has the member |
 | Virtual methods tied to a class only | 651 (`Class::vfunc_NN`) |
 | Parameter types applied | 1,267 functions (demangler validated against Ghidra's GCC2 one: 1,160/1,160 equivalent) |
 | C++ classes / vtables | 289 / 284, hierarchy in [notes/class_hierarchy.txt](notes/class_hierarchy.txt) |
 | Functions tied to an original source file | 529, over 72 files ([notes/object_layout.txt](notes/object_layout.txt)) |
+
+## How this is made
+
+Most of the code is written by AI agents (Claude Code as coordinator; Codex,
+Gemini through Antigravity and OpenCode as workers, `AGENTS.md`), each in
+its own git worktree. Nothing an agent says counts: a function is matched
+only when `tools/match.py` finds identical bytes and relocations, and
+`tools/merge_worker.sh` re-checks every merged commit (the file and every
+file including a touched header, the readability rules, a modern g++ and
+clang++, then the full build's SHA-1) before it reaches `main`. Which
+worker and model made each merged commit is in `refs/notes/worker`
+(`git fetch origin refs/notes/worker:refs/notes/worker`, then
+`git log --notes=worker`). The owner decides what is worked on and runs the
+matching build with the ELF from the owner's own disc; GitHub runs only the
+checks that need no game data
+(`.github/workflows/checks.yml`). The scripts that drive the agents' terminals
+are kept out of this repository.
 
 ## Setup
 
@@ -70,7 +89,7 @@ regions and the symbols they fall in.
 
 ```bash
 python3 -m venv tools/.venv
-tools/.venv/bin/pip install 'splat64[mips]==0.50.0' pyelftools ninja_syntax
+tools/.venv/bin/pip install 'splat64[mips]==0.50.0' pyelftools ninja_syntax unicorn
 tools/.venv/bin/pip install git+https://github.com/matt-kempster/m2c.git@708d2d2cb2698f091a92492b328f73b24209f72d
 ```
 
@@ -121,8 +140,6 @@ tags functions with their source files (about a minute). Open the project with
 | `tools/neighbors.py` | Matched functions alike (not identical) to a pending one: their C++ goes into the scratch file as a hint |
 | `tools/router.py` | Difficulty of each pending function from our own outcomes (held-out AUC 0.77); `backlog.py --tier` |
 | `tools/oracle.py` | Does a near miss behave like the game? Both run in an emulated MIPS64 on the same random inputs |
-| `tools/orca/header_loop.sh` | Header tasks on autopilot: merge, next task, brief, wait (Neon) |
-| `tools/orca/status.py` | The progress panel at `http://127.0.0.1:8765` (restarted by `tools/orca/tick.py`) |
 | `src/`, `include/ror.h` | Decompiled C++ (compiled from `src/` so `__FILE__` matches) and shared definitions |
 | `tools/split_files.py` | Infers where each original file starts in `.text`/`.rodata` → `config/splits.tsv` |
 | `tools/sce_symbols.py` | Names SDK functions with PS2Recomp's signature database (downloaded to `build/cache`, GPL, not committed) |
