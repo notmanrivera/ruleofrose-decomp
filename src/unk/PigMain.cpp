@@ -12,6 +12,7 @@ extern "C" int func_001D1720(GamMan *, unsigned int, int);
 extern "C" void func_001D890C(ObjStat *, float *);
 extern "C" int func_0010423C(int, int);
 extern "C" int func_001D19A8(GamMan *, unsigned int);
+extern "C" void func_001DA228(ACHRstat *, int, void *);
 
 struct PigVtblEntry {
     short m_delta;
@@ -370,7 +371,6 @@ extern "C" int func_0015ACA0(PigMain *self)
 #ifdef NON_MATCHING
 #define M2C_FIELD(expr, type, offset) (*(type)((char *)(expr) + (offset)))
 extern "C" int Xiiii_func_001680A0(int, int, int) asm("func_001680A0");
-extern "C" void func_001DA228(void *, int, float *);
 extern "C" int func_00169BAC(int, int, void *, float, float);
 static inline int PigHasBit0(PigObjStatView *s)
 {
@@ -388,7 +388,7 @@ extern "C" int func_0015AD18(PigMain *self)
     if (!PigHasBit0((PigObjStatView *)self->m_objStat)) {
         int state = self->m_curState;
         if (state != 1) {
-            func_001DA228(self->m_objStat, 0x5F, &dist);
+            func_001DA228(static_cast<ACHRstat *>(self->m_objStat), 0x5F, &dist);
             mode = 1;
             goto call_trg;
         }
@@ -612,7 +612,115 @@ extern "C" int func_0015B5EC(ObjStat *obj)
     return result;
 }
 
+// NON_MATCHING: 221/291 differ, 19 relocs differ (size 0x48C, game 0x4A0), 33 edits
+#ifdef NON_MATCHING
+#include "sdk/stddef.h"
+extern "C" int func_001DC48C(void *, unsigned short, int, void *);
+static inline int PigHasPartZero(ACHRstat *stat)
+{
+    return (stat->m_unk3EC[0] & 1) != 0;
+}
+
+extern "C" int func_0015B8B8(ObjStat *obj)
+{
+    register ACHRstat *stat PS2_REG("$17") = static_cast<ACHRstat *>(obj);
+    struct {
+        int oid;
+        unsigned short firstUid;
+        unsigned short secondUid;
+    } lookup;
+    GamVec3 origin __attribute__((aligned(16)));
+    GamVec3 position __attribute__((aligned(16)));
+    GamDynPool<ObjStat *> list(0x40);
+    GamDynPool<ObjStat *>::iterator it;
+    GamDynPool<ObjStat *>::iterator end;
+
+    func_001DA228(stat, 0x67, &lookup.oid);
+    if (lookup.oid != 0) {
+        goto unavailable;
+    }
+    {
+        int *flags = stat->m_unk3EC;
+        if (*flags & 2) {
+            if (*flags & 4) {
+                goto unavailable;
+            }
+        }
+        if (*flags & 8) {
+            if (*flags & 0x10) {
+                goto unavailable;
+            }
+        }
+    }
+    goto search;
+unavailable:
+    return 0;
+
+search:
+
+    float bestZ = 490000.0f;
+    func_001D890C(stat, &origin.x);
+    int result = 0;
+    func_001D35AC(&D_007812C0, &origin, &list, 5, 0, 0, 700.0f);
+    float bestX = bestZ;
+
+    it = list.begin();
+    end = list.end();
+    for (; it != end; it++) {
+        lookup.oid = (*it)->m_oid;
+        if (lookup.oid == 0 || func_001637CC(&D_007B2140, lookup.oid) != 0) {
+            continue;
+        }
+
+        unsigned short uid = (*it)->m_uid;
+        if (uid == 0xBD3 && __builtin_expect(PigHasPartZero(stat), 0)) {
+            char *base = reinterpret_cast<char *>(&D_007812C0);
+            void *unq = base + offsetof(GamMan, m_unq);
+            func_001DC48C(unq, stat->m_uid, 0x4F, &lookup.firstUid);
+            func_001DC48C(unq, stat->m_uid, 0x50, &lookup.secondUid);
+        } else if (uid == 0xBD7 && __builtin_expect(stat->m_unk3EC[0] & 2, 0)) {
+            char *base = reinterpret_cast<char *>(&D_007812C0);
+            void *unq = base + offsetof(GamMan, m_unq);
+            func_001DC48C(unq, stat->m_uid, 0x51, &lookup.firstUid);
+            func_001DC48C(unq, stat->m_uid, 0x52, &lookup.secondUid);
+        } else if (uid == 0xBD5 && __builtin_expect(stat->m_unk3EC[0] & 4, 0)) {
+            char *base = reinterpret_cast<char *>(&D_007812C0);
+            void *unq = base + offsetof(GamMan, m_unq);
+            func_001DC48C(unq, stat->m_uid, 0x53, &lookup.firstUid);
+            func_001DC48C(unq, stat->m_uid, 0x54, &lookup.secondUid);
+        } else if (uid == 0xBD6 && __builtin_expect(stat->m_unk3EC[0] & 8, 0)) {
+            char *base = reinterpret_cast<char *>(&D_007812C0);
+            void *unq = base + offsetof(GamMan, m_unq);
+            func_001DC48C(unq, stat->m_uid, 0x55, &lookup.firstUid);
+            func_001DC48C(unq, stat->m_uid, 0x56, &lookup.secondUid);
+        } else if (uid == 0xBD4 && __builtin_expect(stat->m_unk3EC[0] & 0x10, 0)) {
+            char *base = reinterpret_cast<char *>(&D_007812C0);
+            void *unq = base + offsetof(GamMan, m_unq);
+            func_001DC48C(unq, stat->m_uid, 0x57, &lookup.firstUid);
+            func_001DC48C(unq, stat->m_uid, 0x58, &lookup.secondUid);
+        } else {
+            continue;
+        }
+        if (lookup.firstUid == uid || lookup.secondUid == uid) {
+            func_001DB71C(*it, &position.x);
+            if (func_0016976C(&origin.x, &position.x) != 0) {
+                float dx = position.x - origin.x;
+                float dz = position.z - origin.z;
+                float dxSquared = dx * dx;
+                float dzSquared = dz * dz;
+                if (dxSquared + dzSquared < bestX + bestZ) {
+                    result = lookup.oid;
+                    bestX = dxSquared;
+                    bestZ = dzSquared;
+                }
+            }
+        }
+    }
+    return result;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/unk/PigMain", func_0015B8B8);
+#endif
 
 extern "C" void PigOutParts__vfunc_02(PigOutParts *self)
 {
