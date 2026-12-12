@@ -6,12 +6,7 @@
 typedef unsigned long long I3dDmaEndTag[2];
 typedef I3dDmaEndTag *(*I3dDrawEndCallback)(I3dDmaEndTag *, void *);
 
-typedef struct I3dDrawTexture {
-    unsigned int m_unk00;
-    struct I3dPicture *m_picture;
-    struct I3dClut *m_clut;
-    unsigned int m_unk0C;
-} I3dDrawTexture;
+struct tag_I3dTexInfo_s;
 
 typedef struct I3dTextureCacheLink {
     I3dTextureCacheNode *m_prev;
@@ -53,7 +48,7 @@ struct I3dDraw {
     int m_unkF0;
     unsigned int m_unkF4;
     unsigned char *m_unkF8;
-    I3dDrawTexture *m_unkFC;
+    struct tag_I3dTexInfo_s *m_unkFC;
     unsigned int m_unk100;
     int m_unk104;
     int m_unk108;

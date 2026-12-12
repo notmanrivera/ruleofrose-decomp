@@ -3160,7 +3160,12 @@ int func_0021F1D0(I3dDraw *theDraw, I3dDrawEndCallback callback, void *context)
     return 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/mw/i3d", func_0021F1E8);
+int func_0021F1E8(I3dDraw *theDraw, struct tag_I3dTexInfo_s *theInfo, int theNum)
+{
+    theDraw->m_unkFC = theInfo;
+    theDraw->m_unk100 = theNum;
+    return 0;
+}
 
 void *func_0021F1F8(I3dDraw *theDraw)
 {
@@ -3415,9 +3420,9 @@ int func_0021F9C8(I3dDraw *theDraw, I3dRenderNode *theNode)
                 unsigned int textureIndex = textureIndices[index];
 
                 if (textureIndex < theDraw->m_unk100) {
-                    I3dDrawTexture *texture = &theDraw->m_unkFC[textureIndex];
-                    struct I3dPicture *picture = texture->m_picture;
-                    I3dClut *clut = texture->m_clut;
+                    struct tag_I3dTexInfo_s *texture = &theDraw->m_unkFC[textureIndex];
+                    struct I3dPicture *picture = (struct I3dPicture *)texture->pPicture;
+                    I3dClut *clut = (I3dClut *)texture->pUnk08;
 
                     if (picture != 0) {
                         hasTextures = 1;

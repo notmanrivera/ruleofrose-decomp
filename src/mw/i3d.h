@@ -74,7 +74,7 @@ int func_00219E58(void *thePicture);                     // I3D_OK: cleared
 void func_00219E98(void *thePicture);                    // releases it
 int func_00219EB8(void *theClut);                        // I3D_OK: cleared
 void func_00219EF8(void *theClut);                       // releases it
-void func_0021F1E8(void *theTarget, tag_I3dTexInfo_s *theInfo, int theNum);
+int func_0021F1E8(I3dDraw *theDraw, tag_I3dTexInfo_s *theInfo, int theNum);
 int func_0022BBA0(void *theColli);                       // 0 if theColli is a collision root
 int func_0022BFD8(void *theColli);                       // number of nodes
 const char *func_0022BFE0(void *theColli, unsigned short theNode);  // node name
@@ -158,5 +158,10 @@ void func_0022EAB0(void *theA, tag_I3mPosture_s *theOut, void *theB, int theFlag
 void func_0022F610(tag_I3mPosture_s *theOut, tag_I3mPosture_s *a, tag_I3mPosture_s *b, float theRatio);
 
 }
+
+// Preserve void-expression calls from C++. An inline overload crashes
+// ee-gcc 2.96 when compiling task/tsk_scene.
+#define func_0021F1E8(theTarget, theInfo, theNum) \
+    static_cast<void>((func_0021F1E8)(static_cast<I3dDraw *>(theTarget), (theInfo), (theNum)))
 
 #endif
