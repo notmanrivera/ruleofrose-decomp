@@ -19,7 +19,7 @@ findings and the roadmap.
 |---|---|
 | Matching build | ✅ SHA-1 `fa157dc8…1997` of the load image, with C++ linked in |
 | Which figure | The headline is **bytes of game code** below. `report.json` (objdiff) also gives 67 % of *functions* of all code: small functions match first, so counts read higher than bytes |
-| Decompiled | 623,584 of 1,147,560 bytes of game code (54.34%), byte for byte, in 128 of 135 game files (the rest of their functions still asm); 124 of the 129 C++ files also pass a modern 32-bit g++ and clang++ (`tools/host_check.py`) for the ports; `tools/progress.py` |
+| Decompiled | 623,544 of 1,147,560 bytes of game code (54.34%), byte for byte, in 128 of 135 game files (the rest of their functions still asm); 124 of the 129 C++ files also pass a modern 32-bit g++ and clang++ (`tools/host_check.py`) for the ports; `tools/progress.py` |
 | File split | 341 files ([config/splits.tsv](config/splits.tsv)): 135 game files, the engine middleware (`mw/i3d`, SCE Japan's i3d graphics package; Sony's RX library as its 25 original files in `rx/`, names from a debug build hidden on Arc the Lad's disc) and the SDK split into 180 of its original objects from Suikoden Tactics' linker map (`sdk/<lib>/<object>`); `.text`, `.rodata`, `.data` and `.bss` each split per file |
 | Compiler | **ee-gcc 2.96 (SCE), `-Os -G0 -fno-exceptions -fno-strict-aliasing`** for the game ([details](matching/compiler_id/README.md)); the `mw/i3d` library is C built with **ee-gcc 3.2 `-O2`** and that toolchain's own assembler, its asm pieces as raw words (`FILE_TOOLCHAIN` in `tools/configure.py`, `tools/asm_words.py`): 21.03 % of the middleware matched so far (25.71 % without the VU0/COP0 code no C produces, `notes/IMPOSSIBLE.md`) |
 | Functions found by Ghidra | 7,230 |
