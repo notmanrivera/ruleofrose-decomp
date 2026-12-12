@@ -2,6 +2,7 @@
 #include "include_asm.h"
 #include "game/gamtrg.h"
 #include "game/gamman.h"
+#include "game/gamflags.h"
 #include "game/gamsnd.h"
 #include "game/gamscriptblock.h"
 #include "game/gamdoor.h"
@@ -92,7 +93,6 @@ extern "C" void func_001D0EFC(GamMan *, ACHRstat *, int, float);
 extern "C" float func_001D4A3C(GamMan *, unsigned int, int);
 inline void *operator new(unsigned int, void *p) throw() { return p; }
 extern "C" void func_001DB520(void *, int, void *);
-extern int *D_007B2060;
 extern "C" int func_001D83D0(GamMan *, int, int, int);
 extern "C" void func_001DCD38(void *, int, int);
 extern "C" int func_001C8C50(GamMan *);
@@ -414,7 +414,6 @@ extern "C" int func_0013F280(int, int, int, int);
 extern DogActor D_006FE6A0[128];
 extern "C" void func_00144500(...);
 extern "C" int func_001C0298(int arg0, int arg1);
-extern char *D_007B205C;
 extern char D_006FBD80[];
 #define M2C_FIELD(expr, type, offset) (*(type)((char *)(expr) + (offset)))
 extern "C" void FlushCache(int);
@@ -1346,9 +1345,9 @@ INCLUDE_ASM("asm/nonmatchings/game/gamman", func_001C5BF4);
 extern "C" void func_001C5D08(GamMan *arg0, int arg1)
 {
     if (arg1 != 0) {
-        *(int *)(D_007B205C + 0x54) = 0;
+        D_007B205C->m_unk54 = 0;
     }
-    *(int *)(D_007B205C + 0xA0) = -1;
+    *(int *)(reinterpret_cast<char *>(D_007B205C) + 0xA0) = -1;
     func_001C6A40((GamMan *)&D_007812C0, 0x2000);
     D_007812C0.unsetSysFlg2(0x80);
     if ((arg0->chkSysFlg2(0x80000)) && (func_001E7D7C((GamTaskMan *)&D_007A3D80, arg0->m_itemUseTaskID) == 0)) {
@@ -4185,7 +4184,7 @@ extern "C" void func_001CD60C(GamMan *self)
 {
     if (self->chkSysFlg(0x20)) {
         self->m_sysFlg |= 0x4000;
-        char *d = D_007B205C;
+        char *d = reinterpret_cast<char *>(D_007B205C);
         float vec0[4];
         vec0[0] = (float)*(int *)(d + 0x14);
         vec0[2] = (float)*(int *)(d + 0x1C);
@@ -4469,7 +4468,109 @@ extern "C" void func_001CEBF8(GamMan *self)
     }
 }
 
+// NON_MATCHING: 126/370 differ, 5 relocs differ (size 0x5C8, game 0x5D0), 57 edits
+#ifdef NON_MATCHING
+extern "C" void func_001CED18(GamMan *self)
+{
+    GamList<ACHRstat *>::iterator actor;
+    GamList<ACHRstat *>::iterator actorEnd;
+    GamList<ObjStat *>::iterator object;
+    GamList<ObjStat *>::iterator objectEnd;
+
+    func_001D3588(self);
+    actor = self->m_achrList.begin();
+    actorEnd = self->m_achrList.end();
+    while (actor != actorEnd) {
+        register int oid PS2_REG("$21") = (*actor)->getOID();
+        ACHRstat *player = self->m_pc;
+        if (D_007B2060->m_words[2] & 0x8000) {
+            int playerOid = 0;
+            if (player) {
+                playerOid = player->getOID();
+            }
+            if (oid == playerOid) {
+                ++actor;
+                continue;
+            }
+            ACHRstat *dog = self->m_dog;
+            int dogOid = 0;
+            if (dog) {
+                dogOid = dog->getOID();
+            }
+            if (oid == dogOid) {
+                ++actor;
+                continue;
+            }
+        } else {
+            int playerOid = 0;
+            if (player) {
+                playerOid = player->getOID();
+            }
+            if (oid == playerOid) {
+                MagSystem *system = reinterpret_cast<MagSystem *>(&D_006E9840);
+                setPlayer__9MagSystemii(system, self->m_pcChrNo, self->m_unk21FF0);
+                MagScene *scene = &system->m_scene;
+                scene->getActor(self->m_pcChrNo)->func_00109B88(1);
+                scene->getActor(self->m_pcChrNo)->func_00109B88(3);
+                setPlayer__9MagSystemii(system, -1, 0);
+                self->m_pc = 0;
+                self->m_unk21FE0 = 0;
+                self->m_pcChrNo = -1;
+                self->m_pcLastMot = -1;
+            }
+            ACHRstat *dog = self->m_dog;
+            int dogOid = 0;
+            if (dog) {
+                dogOid = dog->getOID();
+            }
+            if (oid == dogOid) {
+                self->m_dog = 0;
+                self->m_dogChrNo = -1;
+            }
+        }
+        func_001D9F10(*actor, 1);
+        ACHRstat *stat = *actor;
+        unsigned int statOid = stat->getOID();
+        if (((statOid >> 23) & 0x1F) == 2) {
+            func_001634D4(&D_007B2140, statOid);
+        }
+        func_001D966C((int)stat);
+        self->m_achrTbl[statOid & 0x1FF] = 0;
+        delete *actor;
+        actor = self->m_achrList.erase(actor);
+    }
+
+    typedef GamList<ObjStat *> ObjectList;
+    object = reinterpret_cast<ObjectList &>(self->m_fchrList).begin();
+    objectEnd = reinterpret_cast<ObjectList &>(self->m_fchrList).end();
+    while (object != objectEnd) {
+        self->delete_fchr_core(static_cast<FCHRstat *>(*object));
+        delete *object;
+        ObjectList::iterator pos = object;
+        ObjectList::iterator next = pos;
+        ++next;
+        ObjectList &fixed = reinterpret_cast<ObjectList &>(self->m_fchrList);
+        fixed.m_used.unlink(pos.m_node);
+        fixed.m_free.push_back(pos.m_node);
+        object = next;
+    }
+
+    object = self->m_avfchrList.begin();
+    objectEnd = self->m_avfchrList.end();
+    while (object != objectEnd) {
+        func_001D966C((int)*object);
+        ++object;
+    }
+    if (self->m_avfchrList.size() != 0) {
+        self->m_avfchrList.clear();
+    }
+    if (static_cast<int>(D_007B2060->m_words[7]) >= 0) {
+        return func_001CEA44(self, 0);
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/gamman", func_001CED18);
+#endif
 
 extern "C" void func_001CF2E8(GamMan *self)
 {
