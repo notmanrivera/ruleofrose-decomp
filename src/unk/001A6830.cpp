@@ -8,6 +8,19 @@
 #include "sdk/string.h"
 #include "spr/sprtexture.h"
 #include "unk/0020ED9C.h"
+extern "C" int func_00134730(MagScene *, int, int, int, int);
+extern "C" void func_00135088(MagScene *, int, int, int, int);
+extern "C" void func_0013511C(MagScene *, int, int, int, int);
+extern "C" void func_001351B0(MagScene *, int, int);
+extern "C" const char *func_001832E8(unsigned int);
+extern "C" void func_001874F4(MsgWin *, int, const char *, int);
+extern "C" void func_001ABA98(MnuOpt *);
+extern "C" int func_001ABB24(MnuOpt *, const BedPad *);
+extern "C" int func_001AC5B0(MnuOpt *, const BedPad *);
+extern "C" void func_001C5094(GamMan *, int, int, int);
+extern "C" void func_001C5168(GamMan *, int, int, int);
+extern "C" void func_001C51E0(GamMan *, int, int);
+extern "C" void func_001C5240(GamMan *, int, int);
 struct S2dMan;
 extern "C" void func_00192834(S2dMan *, const char *);
 extern "C" int func_001928D4(S2dMan *);
@@ -206,7 +219,7 @@ extern const char D_002F9248[];
 extern const char D_002F9268[];
 extern const char D_002F9278[];
 extern int D_002A7798;
-extern int D_002A87E8;
+extern MnuRpkEntry D_002A87E8[];
 extern MnuRpkEntry D_002ABAD8[];
 extern char D_002AC4E0[0x80];
 extern int D_002AC788;
@@ -783,7 +796,90 @@ INCLUDE_RODATA("asm/nonmatchings/unk/001A6830", D_002FA2D8);
 
 INCLUDE_RODATA("asm/nonmatchings/unk/001A6830", D_002FA2E8);
 
-INCLUDE_ASM("asm/nonmatchings/unk/001A6830", func_001AB720);
+extern "C" int func_001AB720(MnuOpt *self, const BedPad *pad)
+{
+    int result = 0;
+    if (!self->m_open) {
+        return -1;
+    }
+
+    switch (self->m_step0) {
+    case 0: {
+        register MagSystem *system PS2_REG("$16") = &D_006E9840;
+        MagScene *scene = &system->m_scene;
+        int window = func_00134730(scene, 0x200, 0xE0, 0, -1);
+        self->m_winId = window;
+        func_00135594(scene, window);
+        system->func_00118980(self->m_winId, 0xC0, 0x1A0, 0x8001, 0x200, 0xE0);
+        func_001351B0(scene, self->m_winId, 0);
+        const char *text = func_001832E8(0x1C);
+        func_001874F4(&self->m_msgWin[0], self->m_winId, text, 0);
+        self->m_step0 = 1;
+        // fall through
+    }
+    case 1:
+        func_0018F744(&self->m_rpk.m_loader, D_002A87E8, "data/mnurpk/mnuopt.rpk");
+        self->m_step0 = 2;
+        break;
+    case 2:
+        if (func_0018FEBC(&self->m_rpk.m_loader)) {
+            self->m_step0 = 3;
+        }
+        break;
+    case 3: {
+        MnuRpk *rpk = &self->m_rpk;
+        self->m_step0 = 4;
+        func_001ABA98(self);
+        func_00131184(&((MagSystem *)self->m_sys)->m_scene, 0xF, 7, 0);
+        register MagSystem *system PS2_REG("$4") = &D_006E9840;
+        register MagScene *scene PS2_REG("$4") = &system->m_scene;
+        func_00135088(scene, self->m_winId, 0xF, 0, 0x80);
+        func_001C5094(&D_007812C0, 4, 1, 0);
+        func_001C5168(&D_007812C0, 4, 0x1A8, 0x19A);
+        func_001C51E0(&D_007812C0, 4, 0xF);
+        func_0018F09C(rpk);
+        func_0018F060(rpk);
+        // fall through
+    }
+    case 4:
+        if (self->m_mode == 0 && func_001AC5B0(self, pad) == 1) {
+            self->m_step0 = 6;
+        }
+        func_001ABB24(self, pad);
+        break;
+    case 6: {
+        register int next PS2_REG("$16") = 7;
+        func_001311BC(&((MagSystem *)self->m_sys)->m_scene, 0xF, 7, 0);
+        register MagSystem *system PS2_REG("$4") = &D_006E9840;
+        func_0013511C(&system->m_scene, self->m_winId, 0xF, 0, 0x80);
+        func_001C5240(&D_007812C0, 4, 0xF);
+        self->m_step0 = next;
+        // fall through
+    }
+    case 7: {
+        int ready = func_00131550(&((MagSystem *)self->m_sys)->m_scene) >= 5;
+        if (ready == 1) {
+            register MagSystem *system PS2_REG("$16") = &D_006E9840;
+            MagScene *scene = &system->m_scene;
+            self->m_rpk.m_unk04 = 0;
+            func_00135594(scene, self->m_winId);
+            func_001348B0(scene, self->m_winId);
+            func_001C5094(&D_007812C0, 4, 0, 0);
+            self->m_step0 = 8;
+        }
+        break;
+    }
+    case 5:
+    case 8:
+    default:
+        self->m_step0 = 0;
+        self->m_subStep = 0;
+        result = 1;
+        func_0018F0B4(&self->m_rpk);
+        break;
+    }
+    return result;
+}
 
 extern "C" int func_001ABA44(MnuOpt *arg0)
 {
@@ -818,7 +914,7 @@ extern "C" void func_001ABA98(MnuOpt *arg0)
     rpk->m_unk04 = one;
 }
 
-extern "C" int func_001ABB24(MnuOpt *arg0)
+extern "C" int func_001ABB24(MnuOpt *arg0, const BedPad *)
 {
     func_0018C068((MnuRpk *)&arg0->m_rpk);
     func_001874AC((MsgWin *)&arg0->m_msgWin[0]);
