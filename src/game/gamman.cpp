@@ -17,6 +17,7 @@
 #include "sdk/math.h"
 #include "sdk/stddef.h"
 #include "sdk/stdio.h"
+#include "mag/magsystem.h"
 extern "C" void func_001C6A40(GamMan *, unsigned int flags);
 extern "C" void func_001C65E8(GamMan *, int) ASM_NOTHROW;
 extern "C" int func_001C58B8(GamMan *, int);
@@ -4493,7 +4494,124 @@ extern "C" void func_001D080C(int arg0, unsigned int arg1, int arg2)
     }
 }
 
+// NON_MATCHING: 39/210 differ, 39 edits
+#ifdef NON_MATCHING
+extern "C" void func_001D091C(GamMan *self, unsigned int oid, float *box)
+{
+    ObjStat *object = 0;
+    if (func_001D046C((int)self, oid) != 0) {
+        switch ((oid >> 28) & 3) {
+        case 1:
+            object = (ObjStat *)func_001D2B8C(self, oid);
+            break;
+        case 2:
+            object = (ObjStat *)func_001D2BA8(self, oid);
+            break;
+        }
+
+        float p1[4];
+        float p2[4];
+        float corners[4][2];
+        tagColParam::Quad col;
+        MagSystem *system = reinterpret_cast<MagSystem *>(&D_006E9840);
+        MagScene *scene = &system->m_scene;
+        MagPrivateColli *colli = scene->m_private_colli;
+
+        float boxHeight = box[4];
+        float size = (box[3] - boxHeight) + box[5];
+        col.m_top = box[1];
+        col.m_bottom = -boxHeight;
+        int count = 4;
+        int type = 6;
+        col.m_type = type;
+        col.m_count = count;
+        col.m_size = size / 3.0f;
+
+        register float half PS2_REG("$f22") = 0.5f;
+        register float margin PS2_REG("$f23") = 1.0f;
+        register float widthX PS2_REG("$f20") = cosf(box[6]);
+        register float halfWidth PS2_REG("$f21") = box[3];
+        register float depthX PS2_REG("$f0") = sinf(box[6]);
+        register float depthOppositeX PS2_REG("$f1") = box[5];
+        halfWidth *= half;
+        register float height PS2_REG("$f12") = box[4];
+        depthOppositeX *= half;
+        register float edgeBottom PS2_REG("$f8") = box[1];
+        register float widthOppositeZ PS2_REG("$f5") = -depthX;
+        register float centerX PS2_REG("$f9") = box[0];
+        register float centerZ PS2_REG("$f10") = box[2];
+        register float widthOppositeX PS2_REG("$f3") = -halfWidth;
+        register float farX PS2_REG("$f2") = -depthOppositeX;
+        register float lastZ PS2_REG("$f7") = widthX * depthOppositeX;
+        register float widthZ PS2_REG("$f4") = depthX * halfWidth;
+        widthOppositeX = widthX * widthOppositeX;
+        register float nearZ PS2_REG("$f11") = widthX * farX;
+        depthOppositeX = depthX * depthOppositeX;
+        widthX *= halfWidth;
+        depthX *= farX;
+        widthOppositeZ *= halfWidth;
+
+        register float nextZ PS2_REG("$f6") = widthOppositeZ + lastZ;
+        widthOppositeZ += nearZ;
+        farX = widthX + depthOppositeX;
+        lastZ = widthZ + lastZ;
+        widthX += depthX;
+        widthZ += nearZ;
+        depthOppositeX = widthOppositeX + depthOppositeX;
+        widthOppositeX += depthX;
+        p1[1] = edgeBottom;
+        edgeBottom -= height;
+        p2[2] = widthOppositeZ += centerZ;
+        p1[2] = widthZ += centerZ;
+        corners[2][0] = farX += centerX;
+        p1[0] = widthOppositeX += centerX;
+        corners[0][0] = widthOppositeX;
+        corners[3][0] = depthOppositeX += centerX;
+        corners[0][1] = widthZ;
+        corners[1][1] = widthOppositeZ;
+        corners[2][1] = nextZ += centerZ;
+        p2[0] = widthX += centerX;
+        corners[3][1] = lastZ += centerZ;
+        p2[1] = edgeBottom -= margin;
+        corners[1][0] = widthX;
+        col.m_edge[0] = func_00135E20(colli, p1, p2);
+
+        register float edgeY PS2_REG("$f5") = box[1];
+        p1[0] = corners[1][0];
+        p1[2] = corners[1][1];
+        p2[0] = corners[2][0];
+        p2[2] = corners[2][1];
+        p1[1] = edgeY;
+        p2[1] = (edgeY - box[4]) - margin;
+        col.m_edge[1] = func_00135E20(colli, p1, p2);
+
+        edgeY = box[1];
+        p1[0] = corners[2][0];
+        p1[2] = corners[2][1];
+        p2[0] = corners[3][0];
+        p2[2] = corners[3][1];
+        p1[1] = edgeY;
+        p2[1] = (edgeY - box[4]) - margin;
+        col.m_edge[2] = func_00135E20(colli, p1, p2);
+
+        edgeY = box[1];
+        p1[0] = corners[3][0];
+        p1[2] = corners[3][1];
+        p2[0] = corners[0][0];
+        p2[2] = corners[0][1];
+        p2[1] = (edgeY - box[4]) - margin;
+        p1[1] = edgeY;
+        col.m_edge[3] = func_00135E20(colli, p1, p2);
+
+        func_001D932C(object, 0x1003, corners);
+        func_001D89C4((int)object, (int)box);
+        func_001D932C(object, 0x18, &col);
+        func_001D5BC8(self, 0, oid);
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/gamman", func_001D091C);
+#endif
 
 extern "C" void func_001D0C64(GamMan *arg0, unsigned int arg1, GamColliQuad *arg2)
 {

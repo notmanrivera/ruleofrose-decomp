@@ -20,6 +20,17 @@
 // setColPrm takes one by value and copies it as six doublewords: 0x30 bytes
 // aligned to 8. func_001D9908 and func_001DB1F0 write 2 to +0x00 and +0x04.
 struct tagColParam {
+    struct Quad {
+        int m_type;
+        int m_count;
+        float m_bottom;
+        float m_top;
+        float m_size;
+        int m_unk14;
+        int m_edge[4];
+        int m_unk28[2];
+    } __attribute__((aligned(8)));
+
     int m_unk00;
     int m_unk04;
     long m_unk08[5];
