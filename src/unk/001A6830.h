@@ -54,7 +54,7 @@ struct MnuTitle {
     int m_unk4DB4;                      // +0x4DB4
     int m_unk4DB8;                      // +0x4DB8
     int m_unk4DBC;                      // +0x4DBC
-    unsigned char m_pad4DC0[0x04];      // +0x4DC0
+    int m_idleFrames;                   // +0x4DC0
     int m_step0;                        // +0x4DC4
     int m_mode;                         // +0x4DC8
     int m_subStep;                      // +0x4DCC

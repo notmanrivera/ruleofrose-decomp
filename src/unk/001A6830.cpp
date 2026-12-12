@@ -36,8 +36,13 @@ extern "C" int func_001A1658(MnuMcd *, int);
 
 struct SndMan;
 extern SndMan D_007B2580;
+extern int D_00299990[];
+extern int D_002999B0[];
+extern "C" void func_0017F5E8(SndMan *, int);
 extern "C" int func_0017F8FC(SndMan *, int);
 extern "C" int func_0018C4D8(MnuRpk *, int, int);
+extern "C" void func_0018F1F4(MnuRpk *, int, int, int, int, int, int *, int *);
+extern "C" void func_0018F41C(MnuRpk *, int, int);
 extern "C" void func_0018F060(MnuRpk *);
 extern "C" void func_0018F09C(MnuRpk *);
 extern "C" void func_0018F0B4(MnuRpk *);
@@ -363,7 +368,6 @@ INCLUDE_RODATA("asm/nonmatchings/unk/001A6830", D_002F9900);
 #ifdef NON_MATCHING
 extern int D_002A8400;
 extern const char D_002F9900[];
-extern "C" void func_0017F5E8(SndMan *, int);
 extern "C" int func_0017FD1C(SndMan *, const char *);
 extern "C" int func_00180078(SndMan *, int, int);
 extern "C" void func_001A97B0(MnuTitle *);
@@ -646,14 +650,204 @@ extern "C" int func_001A98DC(MnuTitle *arg0, const BedPad *)
 
 INCLUDE_ASM("asm/nonmatchings/unk/001A6830", func_001A98FC);
 
+// NON_MATCHING: 18/354 differ, 1 reloc differs, 20 edits
+#ifdef NON_MATCHING
+extern "C" void func_0017F264(SndMan *, int);
+extern "C" void func_0017F308(SndMan *, int) ASM_NOTHROW;
+extern "C" int func_001AA248(MnuTitle *menu, const BedPad *input)
+{
+    register const BedPad *pad PS2_REG("$16") = input;
+    register int changed PS2_REG("$19") = 0;
+    register MnuTitle *self PS2_REG("$20") = menu;
+    int previous = 0;
+    register int result PS2_REG("$22") = 0;
+
+    switch (self->m_subStep) {
+    case 0:
+        func_00131184(&((MagSystem *)self->m_sys)->m_scene, 7, 7, 0);
+        self->m_subStep = 1;
+        // fall through
+    case 1:
+        func_0018F1F4(&self->m_rpk, 7, 1, 0xF, 0, -1, D_002999B0, D_00299990);
+        self->m_subStep = 2;
+        // fall through
+    case 2: {
+        int *from = D_002999B0;
+        int *to = D_00299990;
+        MnuRpk *rpk = &self->m_rpk;
+        changed = 1;
+        func_0018F1F4(rpk, 9, 1, 0xF, 0, -1, from, to);
+        func_0018F1F4(rpk, 0xA, 1, 0xF, 0, -1, from, to);
+        func_0018F1F4(rpk, 0xB, 1, 0xF, 0, -1, from, to);
+        self->m_idleFrames = 0;
+        self->m_subStep = 15;
+        break;
+    }
+    case 15: {
+        int *idleFrames = &self->m_idleFrames;
+        if ((*idleFrames)++ >= 0x708) {
+            self->m_unk4DB8 = 0;
+            func_0017F308(&D_007B2580, 7);
+            func_001311BC(&((MagSystem *)self->m_sys)->m_scene, 7, 7, 0);
+            self->m_subStep = 18;
+            break;
+        }
+        {
+            int *cursor = &self->m_cursor[0];
+            previous = *cursor;
+            if ((pad->m_dpadRepeat & 0x10) && previous > 0) {
+                *cursor = previous - 1;
+                changed = 1;
+                func_0017F8FC(&D_007B2580, 1);
+            }
+        }
+        if (pad->m_dpadRepeat & 0x40) {
+            register int *cursor PS2_REG("$5") = &self->m_cursor[0];
+            int last = self->m_max[0] - 1;
+            int index = *cursor;
+            if (index < last) {
+                *cursor = index + 1;
+                changed |= 1;
+                func_0017F8FC(&D_007B2580, 1);
+            }
+        }
+        register int close PS2_REG("$4") = 1;
+        if (!(D_007B2060->m_flags & 0x80)) {
+            self->m_unk56EC = close;
+            self->m_subStep = 28;
+        }
+        unsigned int buttons = pad->m_trigger;
+        if ((buttons >> 14) & 1) {
+            register int index PS2_REG("$3") = self->m_cursor[0];
+            changed |= 2;
+            register int choice PS2_REG("$2");
+            switch (index) {
+            case 0:
+                self->m_unk56EC = 2;
+                goto confirmed;
+            case 1:
+                choice = 3;
+                break;
+            case 2:
+                choice = 4;
+                break;
+            default:
+                choice = close;
+                break;
+            }
+            self->m_unk56EC = choice;
+confirmed:
+            int selected = self->m_cursor[0];
+            int step;
+            if (selected == 0) {
+                step = 31;
+            } else if (selected == 1) {
+                func_0017F308(&D_007B2580, 7);
+                step = 28;
+            } else {
+                step = 28;
+            }
+            self->m_subStep = step;
+            register int cue PS2_REG("$5") = 4;
+            SndMan *sound = &D_007B2580;
+            func_0017F8FC(sound, cue);
+        }
+        break;
+    }
+    case 18: {
+        if (++self->m_unk4DB8 < 8) {
+            break;
+        }
+        self->m_subStep = 15;
+        self->m_mode = 0;
+        if (self->m_streamId >= 0) {
+            SndMan *sound = &D_007B2580;
+            func_0017F5E8(sound, 1);
+            self->m_streamId = -1;
+            func_0017F264(sound, 2);
+        }
+        self->m_cursor[0] = 0;
+        MnuRpk *rpk = &self->m_rpk;
+        self->m_unk4DB8 = 0;
+        rpk->m_sprTbl[6].m_vis10 = 0;
+        rpk->m_sprTbl[7].m_vis10 = 0;
+        rpk->m_sprTbl[8].m_vis10 = 0;
+        rpk->m_sprTbl[9].m_vis10 = 0;
+        rpk->m_sprTbl[10].m_vis10 = 0;
+        rpk->m_sprTbl[11].m_vis10 = 0;
+        changed = 1;
+        func_00131184(&((MagSystem *)self->m_sys)->m_scene, 7, 7, 0);
+        break;
+    }
+    case 28:
+        self->m_subStep = 29;
+        func_001311BC(&((MagSystem *)self->m_sys)->m_scene, 7, 7, 0);
+        break;
+    case 29: {
+        int ready = func_00131550(&((MagSystem *)self->m_sys)->m_scene) >= 5;
+        if (ready == 1) {
+            if (self->m_cursor[0] == ready) {
+                if (self->m_streamId >= 0) {
+                    func_0017F5E8(&D_007B2580, 1);
+                    self->m_streamId = -1;
+                }
+                func_0017F264(&D_007B2580, 2);
+            }
+            MnuRpk *rpk = &self->m_rpk;
+            result = 1;
+            rpk->m_sprTbl[7].m_vis10 = 0;
+            rpk->m_sprTbl[9].m_vis10 = 0;
+            rpk->m_sprTbl[10].m_vis10 = 0;
+            rpk->m_sprTbl[11].m_vis10 = 0;
+            self->m_subStep = 0;
+        }
+        break;
+    }
+    case 31: {
+        MnuRpk *rpk = &self->m_rpk;
+        func_0018F41C(rpk, 9, 0x1E);
+        func_0018F41C(rpk, 0xA, 5);
+        func_0018F41C(rpk, 0xB, 5);
+        self->m_unk4DB8 = 0;
+        self->m_subStep = 32;
+        break;
+    }
+    case 32:
+        if (++self->m_unk4DB8 >= 31) {
+            self->m_subStep = 33;
+        }
+        break;
+    case 33:
+        self->m_subStep = 0;
+        result = 1;
+        break;
+    default:
+        break;
+    }
+
+    if (changed && (changed & 7)) {
+        bool update = (changed & 1) != 0;
+        if (update) {
+            MnuRpk *rpk = &self->m_rpk;
+            int sprite = previous + 9;
+            register int visible PS2_REG("$19") = 1;
+            func_0018C4D8(rpk, sprite, 0);
+            rpk->m_sprTbl[sprite].m_vis0C = visible;
+            register int *cursor PS2_REG("$18") = &self->m_cursor[0];
+            func_0018C4D8(rpk, *cursor + 9, 1);
+            int currentSprite = *cursor + 9;
+            MnuSprElem *sprites = rpk->m_sprTbl;
+            sprites[currentSprite].m_vis0C = visible;
+        }
+    }
+    return result;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/unk/001A6830", func_001AA248);
+#endif
 
 // NON_MATCHING: 8/249 differ, 8 edits
 #ifdef NON_MATCHING
-extern int D_00299990[];
-extern int D_002999B0[];
-extern "C" void func_0018F1F4(MnuRpk *, int, int, int, int, int, int *, int *);
-extern "C" void func_0018F41C(MnuRpk *, int, int);
 extern "C" void func_001C6F08(char *, int, void *);
 extern "C" int func_001AA7D0(MnuTitle *menu, const BedPad *input)
 {
