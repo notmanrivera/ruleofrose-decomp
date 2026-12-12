@@ -3,6 +3,8 @@
 #include "game/gamman.h"
 #include "game/gamtrg.h"
 #include "mag/magsystem.h"
+#include "sdk/stddef.h"
+#include "unk/001D1BEC.h"
 
 struct GotVtblEntry {
     short m_delta;
@@ -79,9 +81,9 @@ extern "C" int func_0016976C(const float *, const float *);
 extern "C" int func_00169BAC(float, float, int, int, void *);
 extern "C" int func_001CBEDC(void *, int);
 extern "C" int func_001D19A8(void *, unsigned int);
-extern "C" int func_001D35AC(void *, const float *, void *, int, unsigned int, unsigned int, float);
-extern "C" int func_001D890C(void *, float *);
+extern "C" void func_001D890C(ObjStat *, float *);
 extern "C" int func_001DA228(void *, int, void *);
+extern "C" int func_001DC48C(void *, unsigned short, int, void *);
 extern "C" int func_0010423C(int, int);
 extern "C" void func_00166A1C(EmyOut *, int, void *, EmyMain *);
 extern "C" int func_00158EB4(GotMain *);
@@ -104,7 +106,6 @@ extern "C" int func_00159788(GotMain *);
 extern "C" int func_00159800(GotObjStatView *);
 extern "C" int func_00159AF8(ACHRstat *);
 
-extern MagSystem D_006E9840;
 extern int D_007A3208;
 extern int D_007B2140;
 
@@ -509,14 +510,14 @@ extern "C" int func_00158EB4(GotMain *self)
 
 // D_002F0D08..D_002F0D18: the end of unk/FshMain's .rodata now (config/splits_manual.tsv)
 
-// NON_MATCHING: 76/89 differ, 9 relocs differ (size 0x164, game 0x160), 6 edits
-#ifdef NON_MATCHING
-static inline int GotHasBit0(GotObjStatView *s)
+static inline int GotHasBit0(ACHRstat *s)
 {
-    int v = s->m_partsFlags & 1;
+    int v = s->m_unk3EC[0] & 1;
     return v != 0;
 }
 
+// NON_MATCHING: 76/89 differ, 9 relocs differ (size 0x164, game 0x160), 6 edits
+#ifdef NON_MATCHING
 extern "C" int func_00158F2C(GotMain *self)
 {
     if (func_00158EA0() == 0) {
@@ -527,7 +528,7 @@ extern "C" int func_00158F2C(GotMain *self)
     int oid;
     int r1;
     int r2;
-    if (GotHasBit0((GotObjStatView *)self->m_objStat)) {
+    if (GotHasBit0(static_cast<ACHRstat *>(self->m_objStat))) {
         goto do_switch;
     }
     if (self->m_curState == 1) {
@@ -728,8 +729,8 @@ extern "C" int func_00159800(GotObjStatView *arg0)
     GamDynPool<ObjStat *>::iterator it;
     GamDynPool<ObjStat *>::iterator end;
 
-    func_001D890C(arg0, selfPos);
-    func_001D35AC(&D_007812C0, selfPos, &list, 5, 0x800000U, 0x04000000U, 700.0f);
+    func_001D890C(reinterpret_cast<ObjStat *>(arg0), selfPos);
+    func_001D35AC(&D_007812C0, reinterpret_cast<GamVec3 *>(selfPos), &list, 5, 0x800000U, 0x04000000U, 700.0f);
     bestDelta[2] = 700.0f;
     bestDelta[0] = 700.0f;
 
@@ -773,7 +774,113 @@ extern "C" int func_00159800(GotObjStatView *arg0)
 INCLUDE_ASM("asm/nonmatchings/unk/GotMain", func_00159800);
 #endif
 
+// NON_MATCHING: 225/294 differ, 21 relocs differ (size 0x498, game 0x4A0), 8 edits
+#ifdef NON_MATCHING
+extern "C" int func_00159AF8(ACHRstat *stat)
+{
+    struct {
+        int oid;
+        unsigned short firstUid;
+        unsigned short secondUid;
+    } lookup;
+    GamVec3 origin __attribute__((aligned(16)));
+    GamVec3 position __attribute__((aligned(16)));
+    GamDynPool<ObjStat *> list(0x40);
+    GamDynPool<ObjStat *>::iterator it;
+    GamDynPool<ObjStat *>::iterator end;
+
+    func_001DA228(stat, 0x67, &lookup.oid);
+    if (lookup.oid != 0) {
+        goto unavailable;
+    }
+    {
+        register const int *flags PS2_REG("$4") = stat->m_unk3EC;
+        register int state PS2_REG("$3") = *flags;
+        register int partEight PS2_REG("$2");
+        if (state & 2) {
+            if (state & 4) {
+                goto unavailable;
+            }
+            partEight = *flags & 8;
+        } else {
+            partEight = state & 8;
+        }
+        if (partEight == 0) {
+            goto search;
+        }
+        if ((*flags & 0x10) == 0) {
+            goto search;
+        }
+    }
+unavailable:
+    return 0;
+
+search:
+    float bestZ = 490000.0f;
+    func_001D890C(stat, &origin.x);
+    int result = 0;
+    func_001D35AC(&D_007812C0, &origin, &list, 5, 0, 0, 700.0f);
+    float bestX = bestZ;
+
+    it = list.begin();
+    end = list.end();
+    for (; it != end; it++) {
+        lookup.oid = (*it)->getOID();
+        if (lookup.oid == 0 || func_001637CC(&D_007B2140, lookup.oid) != 0) {
+            continue;
+        }
+        register int uid PS2_REG("$18") = (*it)->getUID();
+        if (uid == 0xBCE && GotHasBit0(stat)) {
+            char *base = reinterpret_cast<char *>(&D_007812C0);
+            void *unq = base + offsetof(GamMan, m_unq);
+            func_001DC48C(unq, stat->getUID(), 0x4F, &lookup.firstUid);
+            func_001DC48C(unq, stat->getUID(), 0x50, &lookup.secondUid);
+        } else if (uid == 0xBD2 && __builtin_expect(stat->m_unk3EC[0] & 2, 0)) {
+            char *base = reinterpret_cast<char *>(&D_007812C0);
+            void *unq = base + offsetof(GamMan, m_unq);
+            func_001DC48C(unq, stat->getUID(), 0x51, &lookup.firstUid);
+            func_001DC48C(unq, stat->getUID(), 0x52, &lookup.secondUid);
+        } else if (uid == 0xBD0 && __builtin_expect(stat->m_unk3EC[0] & 4, 0)) {
+            char *base = reinterpret_cast<char *>(&D_007812C0);
+            void *unq = base + offsetof(GamMan, m_unq);
+            func_001DC48C(unq, stat->getUID(), 0x53, &lookup.firstUid);
+            func_001DC48C(unq, stat->getUID(), 0x54, &lookup.secondUid);
+        } else if (uid == 0xBD1 && __builtin_expect(stat->m_unk3EC[0] & 8, 0)) {
+            char *base = reinterpret_cast<char *>(&D_007812C0);
+            void *unq = base + offsetof(GamMan, m_unq);
+            func_001DC48C(unq, stat->getUID(), 0x55, &lookup.firstUid);
+            func_001DC48C(unq, stat->getUID(), 0x56, &lookup.secondUid);
+        } else if (uid == 0xBCF && __builtin_expect(stat->m_unk3EC[0] & 0x10, 0)) {
+            char *base = reinterpret_cast<char *>(&D_007812C0);
+            void *unq = base + offsetof(GamMan, m_unq);
+            func_001DC48C(unq, stat->getUID(), 0x57, &lookup.firstUid);
+            func_001DC48C(unq, stat->getUID(), 0x58, &lookup.secondUid);
+        } else {
+            continue;
+        }
+        if (lookup.firstUid == uid || lookup.secondUid == uid) {
+            func_001DB71C(*it, &position.x);
+            if (func_0016976C(&origin.x, &position.x) != 0) {
+                register float originZ PS2_REG("$f0") = origin.z;
+                register float dx PS2_REG("$f3") = position.x;
+                register float originX PS2_REG("$f1") = origin.x;
+                register float dz PS2_REG("$f2") = position.z - originZ;
+                dx -= originX;
+                dx *= dx;
+                dz *= dz;
+                if (dx + dz < bestX + bestZ) {
+                    result = lookup.oid;
+                    bestX = dx;
+                    bestZ = dz;
+                }
+            }
+        }
+    }
+    return result;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/unk/GotMain", func_00159AF8);
+#endif
 
 #ifdef NON_MATCHING
 extern "C" void GotOutParts__vfunc_02(GotOutParts *self)
