@@ -7,8 +7,10 @@
 #include "mag/magsystem.h"
 #include "sdk/stdio.h"
 #include "sdk/string.h"
+#include "snd/rxmpeg.h"
 #include "spr/sprtexture.h"
 #include "unk/0020ED9C.h"
+
 extern "C" int func_00134730(MagScene *, int, int, int, int);
 extern "C" void func_00135088(MagScene *, int, int, int, int);
 extern "C" void func_0013511C(MagScene *, int, int, int, int);
@@ -127,12 +129,12 @@ extern "C" void *func_0021C8C8(int, float, int, int, int);
 extern "C" void *func_0021C940(int, int, int);
 extern "C" void *func_002233E8(int);
 extern "C" void func_00223408(int, void *);
-extern "C" void func_001812A8(int *);
-extern "C" void func_00181150(int);
-extern "C" int func_001816B0(int);
-extern "C" int func_0018173C(int);
-extern "C" int func_001814AC(int, int, int, int);
-extern int D_007B40C0;
+extern "C" void func_001812A8(RxMpegPlayer *);
+extern "C" void func_00181150(RxMpegPlayer *);
+extern "C" int func_001816B0(RxMpegPlayer *);
+extern "C" int func_0018173C(RxMpegPlayer *);
+extern "C" int func_001814AC(RxMpegPlayer *, const char *, int, int);
+extern RxMpegPlayer D_007B40C0;
 static inline unsigned int padTriggerU(const BedPad *p) { return p->m_trigger; }
 extern "C" int func_001B1CD4(MnuItem *);
 extern "C" void func_001B2F64(MnuItem *);
@@ -805,7 +807,161 @@ INCLUDE_RODATA("asm/nonmatchings/unk/001A6830", D_002FA1D8);
 
 INCLUDE_RODATA("asm/nonmatchings/unk/001A6830", D_002FA1F0);
 
+// NON_MATCHING: 224/259 differ, 28 relocs differ (size 0x40C, game 0x428), 50 edits
+#ifdef NON_MATCHING
+struct MnuMovieSize {
+    int m_width;
+    int m_height;
+};
+
+struct MnuMoviePage {
+    int m_count;
+    const char *m_menuText;
+    const char *m_files[7];
+    int m_actions[7];
+    MnuMovieSize m_sizes[7];
+};
+
+extern MnuMoviePage D_002A8428[];
+extern "C" int func_001A06D4(MnuSub104 *, const BedPad *);
+extern "C" int func_001A06E8(MnuSub104 *);
+extern "C" int func_001A074C(MnuSub104 *);
+extern "C" void func_001A09B8(MnuSub104 *, const char *, int);
+extern "C" int func_001A0BA0(MnuSub104 *);
+extern "C" void func_001A0BB8(MnuSub104 *);
+extern "C" int func_001AB04C(MnuTitle *menu, const BedPad *input)
+{
+    register const BedPad *pad PS2_REG("$18") = input;
+    register MnuTitle *self PS2_REG("$19") = menu;
+    int result = 0;
+    switch (self->m_subStep) {
+    case 0:
+        self->m_cursor[5] = 0;
+        self->m_cursor[6] = 0;
+        self->m_unk4DB8 = 0;
+        func_00131184(&((MagSystem *)self->m_sys)->m_scene, 7, 7, 0);
+        self->m_subStep = 1;
+        // fall through
+    case 1: {
+        MnuSub104 *list = &self->m_sub4C68;
+        func_001A06E8(list);
+        int i = 0;
+        int buttons = 0;
+        const MnuMoviePage *pages = D_002A8428;
+        int *page = &self->m_cursor[5];
+        while (i < pages[*page].m_count) {
+            buttons |= 1 << i;
+            i++;
+        }
+        const MnuMoviePage *entry = &pages[*page];
+        int spacing = 0x7D0;
+        int width = 0x40;
+        const char *text = entry->m_menuText;
+        list->m_unk58 = width;
+        list->m_unk5C = spacing;
+        list->m_unk54 = width;
+        func_001A09B8(list, text, buttons);
+        list->m_cursor[0] = self->m_cursor[6];
+        self->m_subStep = 15;
+        break;
+    }
+    case 15: {
+        MnuSub104 *list = &self->m_sub4C68;
+        int *cursor = &self->m_cursor[6];
+        func_001A06D4(list, pad);
+        int index = func_001A0BA0(list);
+        *cursor = index;
+        if (index >= 0) {
+            func_001A0BB8(list);
+            func_001A06D4(list, pad);
+            func_001A074C(list);
+            int *page = &self->m_cursor[5];
+            int pageIndex = *page;
+            register int nextPage PS2_REG("$2");
+            int reset = 1;
+            switch (D_002A8428[pageIndex].m_actions[*cursor]) {
+            case 0: {
+                register RxMpegPlayer *player PS2_REG("$4") = &D_007B40C0;
+                strcpy((char *)player->m_unk44, D_002A8428[pageIndex].m_files[*cursor]);
+                self->m_subStep = 18;
+                goto checkCancel;
+            }
+            case 2:
+                nextPage = pageIndex + 1;
+                goto changePage;
+            case 1:
+                nextPage = pageIndex - 1;
+                if (pageIndex >= 0) {
+changePage:
+                    *page = nextPage;
+                    *cursor = 0;
+                    self->m_subStep = reset;
+                }
+                break;
+            }
+        }
+checkCancel:
+        unsigned int buttons = pad->m_trigger;
+        if ((buttons >> 13) & 1) {
+            func_001A0BB8(list);
+            func_001A06D4(list, pad);
+            func_001A074C(list);
+            self->m_subStep = 28;
+        }
+        break;
+    }
+    case 18: {
+        int *page = &self->m_cursor[5];
+        int *cursor = &self->m_cursor[6];
+        func_00181150(&D_007B40C0);
+        func_00192834((S2dMan *)((MagSystem *)self->m_sys)->m_scene.m_unk84AA8,
+                      D_002A8428[*page].m_files[*cursor]);
+        if (D_002A8428[*page].m_sizes[*cursor].m_width >= 0x280) {
+            ((MagSystem *)self->m_sys)->setDisplay384();
+        }
+        int rate = 1;
+        int *vsyncRate = &MagSystem::m_v_rate;
+        *vsyncRate = rate;
+        func_001928D4((S2dMan *)((MagSystem *)self->m_sys)->m_scene.m_unk84AA8);
+        self->m_subStep = 22;
+        break;
+    }
+    case 22: {
+        int done = func_00192904((S2dMan *)((MagSystem *)self->m_sys)->m_scene.m_unk84AA8);
+        if (done == 1) {
+            func_00192920((S2dMan *)((MagSystem *)self->m_sys)->m_scene.m_unk84AA8);
+            if (D_002A8428[self->m_cursor[5]].m_sizes[self->m_cursor[6]].m_width >= 0x280) {
+                ((MagSystem *)self->m_sys)->setDisplay448();
+            }
+            int rate = 2;
+            int *vsyncRate = &MagSystem::m_v_rate;
+            *vsyncRate = rate;
+            self->m_subStep = done;
+        }
+        unsigned int buttons = pad->m_trigger;
+        if ((buttons >> 13) & 1) {
+            func_00192920((S2dMan *)((MagSystem *)self->m_sys)->m_scene.m_unk84AA8);
+            if (D_002A8428[self->m_cursor[5]].m_sizes[self->m_cursor[6]].m_width >= 0x280) {
+                ((MagSystem *)self->m_sys)->setDisplay448();
+            }
+            int rate = 2;
+            int *vsyncRate = &MagSystem::m_v_rate;
+            *vsyncRate = rate;
+            self->m_subStep = 1;
+        }
+        break;
+    }
+    case 28:
+        result = 1;
+        break;
+    default:
+        break;
+    }
+    return result;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/unk/001A6830", func_001AB04C);
+#endif
 
 extern "C" void func_001AB474(MnuOpt *arg0)
 {
@@ -1908,8 +2064,8 @@ extern "C" void func_001AE040(MnuMovie *arg0, int arg1)
 
     arg0->m_renderCtx = arg1;
     if (arg1 != 0) {
-        int *p = &D_007B40C0;
-        if (p[1] == 1) {
+        RxMpegPlayer *p = &D_007B40C0;
+        if (p->m_unk04 == 1) {
             func_001812A8(p);
         }
         t0 = func_0021B550(func_002233E8(arg1), 0x42, 0x44);
@@ -1995,8 +2151,8 @@ extern "C" int func_001AE330(MnuMovie *arg0, const BedPad *arg1)
     case 0:
         arg0->m_unk96C = 0;
         arg0->m_subStep = 3;
-        func_00181150((int)&D_007B40C0);
-        func_001814AC((int)&D_007B40C0, (int)&D_007B40C0 + 0x44, 0x200, 0x180);
+        func_00181150(&D_007B40C0);
+        func_001814AC(&D_007B40C0, (const char *)D_007B40C0.m_unk44, 0x200, 0x180);
         arg0->m_subStep = 3;
         {
             int v = 1;
@@ -2004,7 +2160,7 @@ extern "C" int func_001AE330(MnuMovie *arg0, const BedPad *arg1)
         }
         break;
     case 3:
-        if (func_0018173C((int)&D_007B40C0) == 1) {
+        if (func_0018173C(&D_007B40C0) == 1) {
             arg0->m_unk96C = 1;
             arg0->m_subStep = 9;
         }
@@ -2020,7 +2176,7 @@ extern "C" int func_001AE330(MnuMovie *arg0, const BedPad *arg1)
     case 9:
         arg0->m_subStep = 10;
     case 10:
-        func_001816B0((int)&D_007B40C0);
+        func_001816B0(&D_007B40C0);
         {
             int v = 2;
             MagSystem::m_v_rate = v;
