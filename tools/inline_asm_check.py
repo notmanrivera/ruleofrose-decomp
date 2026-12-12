@@ -103,8 +103,7 @@ def main():
     if a.update:
         base = {**base, **res} if a.files else res
         BASELINE.write_text("# file\tinline asm statements (#APP blocks; tools/inline_asm_check.py --update)\n"
-                            + "".join(f"{f}\t{n}\n" for f, n in sorted(base.items()) if n), encoding="utf8", newline="
-")
+                            + "".join(f"{f}\t{n}\n" for f, n in sorted(base.items()) if n), encoding="utf8", newline="\n")
         print(f"baseline: {sum(1 for n in base.values() if n)} files with inline asm")
         return
     worse = [f for f, n in res.items() if n > base.get(f, 0)]
