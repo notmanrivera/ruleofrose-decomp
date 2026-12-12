@@ -5510,6 +5510,8 @@ int func_00226060(const I3dDmaBuffer *theBuffer, unsigned int theDestination, un
     register int more PS2_REG("$10");
     register unsigned int word PS2_REG("$12");
     register unsigned int command PS2_REG("$13");
+    register unsigned int maskedCommand PS2_REG("$14");
+    register unsigned int quadwords PS2_REG("$15");
     register unsigned int patched PS2_REG("$15");
     register unsigned int payloadBytes PS2_REG("$15");
     register unsigned int mask PS2_REG("$15");
@@ -5517,9 +5519,10 @@ int func_00226060(const I3dDmaBuffer *theBuffer, unsigned int theDestination, un
     if (start == 0 || theBuffer->m_unk0C == 0 || theBuffer->m_unk0C != 1) {
         goto done;
     }
+    quadwords = theBuffer->m_unk04;
     cursor = start;
     writePayload = 1;
-    end = start + theBuffer->m_unk04 * 4;
+    end = start + quadwords * 4;
     more = start < end;
     firstUnpack = 1;
     if (more == 0) {
@@ -5528,7 +5531,8 @@ int func_00226060(const I3dDmaBuffer *theBuffer, unsigned int theDestination, un
     do {
         word = cursor->m_word;
         command = word >> 24;
-        if (__builtin_expect((command & 0x60) != 0x60, 0)) {
+        maskedCommand = command & 0x60;
+        if (__builtin_expect(maskedCommand != 0x60, 0)) {
             goto otherCommand;
         }
 
@@ -5564,9 +5568,10 @@ done:
 unpackPayload:
     {
         register unsigned int format PS2_REG("$14") = cursor->m_fields.m_command;
-        register unsigned int count PS2_REG("$12") = cursor->m_fields.m_count;
+        register unsigned int count PS2_REG("$12");
 
         format &= 0xF;
+        count = cursor->m_fields.m_count;
 
         switch (format) {
         case 12:
@@ -5597,15 +5602,19 @@ laterUnpack:
 
 otherCommand:
     if (command == 1) {
-        writePayload = word & 0xFF;
         ++cursor;
-    } else if (word == 0x20000000) {
-        cursor += 2;
-    } else if (word == 0x30000000) {
-        cursor += 5;
-    } else {
-        cursor = word == 0 ? cursor + 1 : cursor;
+        writePayload = word & 0xFF;
+        goto advance;
     }
+    if (word == 0x20000000) {
+        cursor += 2;
+        goto advance;
+    }
+    if (word == 0x30000000) {
+        cursor += 5;
+        goto advance;
+    }
+    cursor = word == 0 ? cursor + 1 : cursor;
     goto advance;
 }
 #else
