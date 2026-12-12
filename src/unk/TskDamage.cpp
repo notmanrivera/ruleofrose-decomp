@@ -6,8 +6,9 @@
 #include "mag/magscene.h"
 #include "emy/emy.h"
 #include "unk/001D1BEC.h"
+#include "sdk/stddef.h"
 extern "C" int func_001CBEDC(GamMan *, unsigned int);
-extern "C" int func_001DC48C(void *, int, int, int *);
+extern "C" int func_001DC48C(void *, int, int, void *);
 extern "C" int func_001D05F4(GamMan *, unsigned int, float *);
 extern "C" void func_001FAE14(unsigned int, int);
 extern "C" void func_001FB084(void *, int);
@@ -55,7 +56,7 @@ public:
 
 extern "C" char vtbl_9TskDamage[] asm("_vt$9TskDamage");
 extern "C" void func_001F9E58(TskDamage *);
-extern "C" int func_001CB460(int, int, int);
+extern "C" void func_001CB460(GamMan *, int, void *);
 extern "C" int func_001CBE38(GamMan *, unsigned int);
 extern "C" int func_001FB624(int, int, int);
 extern "C" int func_00163E10(void *, int, int);
@@ -71,6 +72,9 @@ extern GamTaskMan D_007A3D80;
 extern "C" void func_001D890C(ACHRstat *, float *);
 extern "C" void func_0014426C(int, int);
 extern "C" float func_00217F10(float, float);
+extern "C" int func_0010423C(int, int);
+extern "C" int func_0010426C(int, int, int);
+extern "C" int func_00104438(int, int, int, int);
 extern "C" void func_00176CC8(void *, TskDamageEffParam *);
 
 extern "C" void func_001F9E38(TskDamage *self)
@@ -499,7 +503,7 @@ extern "C" void func_001FB5D4(int arg0, int arg1)
 {
     int info[4];
 
-    func_001CB460((int)&D_007812C0, 1, (int)info);
+    func_001CB460(&D_007812C0, 1, info);
     func_001FB624(info[0], arg0, arg1);
 }
 
@@ -522,7 +526,196 @@ INCLUDE_RODATA("asm/nonmatchings/unk/TskDamage", D_002FEDA8);
 
 INCLUDE_RODATA("asm/nonmatchings/unk/TskDamage", D_002FEDB0);
 
-INCLUDE_ASM("asm/nonmatchings/unk/TskDamage", func_001FB624);
+extern "C" int func_001FB624(int attacker, int target, int hit)
+{
+    struct {
+        unsigned short targetUid;
+        unsigned short attackerUid;
+        unsigned short power;
+        unsigned short defense;
+        int bonus;
+        float multiplier;
+        unsigned short weaponUid;
+    } values;
+    GamMan *game = &D_007812C0;
+    func_001D1C80(game, target, 2, &values.targetUid);
+    func_001D1C80(game, attacker, 2, &values.attackerUid);
+
+    unsigned int kind = (static_cast<unsigned int>(attacker) >> 23) & 0x1F;
+    if (kind == 0) {
+        func_001CB460(game, 0x1D, &values.power);
+        values.weaponUid = game->getPcEquipItem();
+        if (values.weaponUid != 0xA00 && hit != 7) {
+            goto weaponStats;
+        }
+        goto unarmed;
+    } else if (kind == 2) {
+        func_001D1C80(game, attacker, 0x1D, &values.power);
+        func_001D1C80(game, attacker, 0x66, &values.weaponUid);
+        if (values.weaponUid == 0xA00 || values.weaponUid == 0) {
+            goto unarmed;
+        }
+weaponStats:
+        {
+            void *unq = game->m_unq;
+            func_001DC48C(unq, values.weaponUid, 0x2A, &values.bonus);
+            func_001DC48C(unq, values.weaponUid, 0x2B, &values.multiplier);
+        }
+        goto calculate;
+    } else if (kind == 5) {
+        func_001D1C80(game, attacker, 2, &values.weaponUid);
+        void *unq = game->m_unq;
+        func_001DC48C(unq, values.weaponUid, 0x2A, &values.bonus);
+        func_001DC48C(unq, values.weaponUid, 0x2B, &values.multiplier);
+        int factor = func_0010423C(70, 100);
+        return static_cast<int>(values.multiplier * factor / 100.0f) * values.bonus;
+    } else {
+        func_001D1C80(game, attacker, 0x1D, &values.power);
+    }
+unarmed:
+    values.bonus = 0;
+    values.multiplier = 1.0f;
+
+calculate:
+    char *base = reinterpret_cast<char *>(&D_007812C0);
+    func_001DC48C(base + offsetof(GamMan, m_unq), values.targetUid, 0x1E, &values.defense);
+    float defense = values.defense * static_cast<float>(func_0010423C(90, 110)) / 100.0f;
+    float factor;
+    switch (hit) {
+    case 1:
+        factor = func_0010423C(5, 20);
+        break;
+    case 2:
+        factor = func_0010423C(5, 20);
+        break;
+    case 7:
+        factor = func_0010423C(200, 250);
+        break;
+    case 3:
+        factor = func_0010423C(130, 170);
+        break;
+    case 4:
+        factor = func_0010426C(90, 110, 3);
+        break;
+    case 5:
+        factor = func_00104438(70, 160, 100, 8);
+        break;
+    case 8:
+        factor = func_0010423C(60, 140);
+        break;
+    case 9:
+        factor = func_0010423C(80, 160);
+        break;
+    case 11:
+        factor = func_00104438(100, 400, 300, 8);
+        break;
+    case 13:
+        factor = func_0010423C(80, 90);
+        break;
+    case 17:
+        factor = func_0010423C(75, 85);
+        break;
+    case 6:
+    case 12:
+    case 21:
+    case 22:
+        factor = 0.0f;
+        break;
+    case 23:
+        factor = func_0010423C(80, 150);
+        break;
+    case 24:
+        factor = func_0010423C(200, 260);
+        break;
+    case 19:
+        factor = func_0010423C(90, 110);
+        break;
+    case 20:
+        factor = func_0010423C(140, 160);
+        break;
+    case 38:
+        factor = func_0010423C(90, 110);
+        break;
+    case 39:
+        factor = func_0010423C(90, 120);
+        break;
+    case 40:
+        factor = func_0010423C(150, 180);
+        break;
+    case 41:
+        factor = func_0010423C(60, 70);
+        break;
+    case 42:
+        factor = func_0010423C(60, 70);
+        break;
+    case 43:
+        factor = func_0010423C(90, 100);
+        break;
+    case 44:
+        factor = func_0010423C(70, 80);
+        break;
+    case 34:
+        factor = func_0010423C(90, 100);
+        break;
+    case 35:
+        factor = func_0010423C(180, 220);
+        break;
+    case 36:
+        factor = func_0010423C(70, 80);
+        break;
+    case 37:
+    case 45:
+        factor = 200.0f;
+        break;
+    case 29:
+        factor = func_0010423C(100, 120);
+        break;
+    case 30:
+        factor = func_0010423C(80, 90);
+        break;
+    case 31:
+        factor = func_0010423C(100, 120);
+        break;
+    case 32:
+        factor = func_0010423C(80, 90);
+        break;
+    case 47:
+        factor = func_0010423C(40, 100);
+        break;
+    case 48:
+        factor = func_0010423C(40, 100);
+        break;
+    case 49:
+        factor = func_0010423C(60, 80);
+        break;
+    case 50:
+        factor = func_0010423C(30, 40);
+        break;
+    case 15:
+    case 16:
+    case 33:
+    case 46:
+    case 51:
+        factor = func_0010423C(80, 120);
+        break;
+    case 26:
+        factor = 150.0f;
+        break;
+    case 27:
+        factor = 400.0f;
+        break;
+    case 28:
+        factor = 75.0f;
+        break;
+    default:
+        factor = 100.0f;
+        break;
+    }
+    int damage = static_cast<int>(values.power * factor / 100.0f * values.multiplier);
+    damage += values.bonus;
+    damage -= static_cast<int>(defense);
+    return damage < 0 ? 0 : damage;
+}
 
 extern "C" int func_001FBB04(TskDamage *self)
 {
