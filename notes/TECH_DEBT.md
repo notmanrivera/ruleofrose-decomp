@@ -64,3 +64,16 @@ Kept local to their `.cpp` until someone checks them against every caller:
 
 - `src/game/gamman.h`: `extern "C" void func_001D05F4(GamMan *theGamMan, DogVector *theOut, int theA);`
 - utl/utlgame: `extern "C" void func_00102AB8(DogVector *theOut, int theA);`
+
+## Inline asm in matched code (`tools/inline_asm_check.py`)
+
+`config/inline_asm.tsv` lists the files whose compiled code still has asm
+statements; merges refuse more. Allowed, as the original source had them:
+`mag/magsystem` (the SDK's `ExitHandler()`, `sync.l; ei`), the assert
+handlers' `nop` loops in `debug/naga_debug` and `unk/0020ED9C`. Not allowed,
+to fix: `dog/dogactor` `DogActor::func_0010DF54` matches only through
+`asm volatile("daddu $5, %0, $0")` setting `$a1` by hand. Turning it into
+`INCLUDE_ASM` needs the file made partial (its asm reads `.rodata` the C
+emits: `__FILE__`, float constants), so it stays counted until C sets `$a1`
+(2026-12-12). `unk/001056E8`'s two VU0 functions went back to `INCLUDE_ASM`
+(R34), with a portable version for the ports.

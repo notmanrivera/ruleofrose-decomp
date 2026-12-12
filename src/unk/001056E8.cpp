@@ -4,6 +4,7 @@
 // of the global heap. Every name here is ours.
 
 #include "ror.h"
+#include "include_asm.h"
 #include "bed/bedmemory.h"
 #include "sdk/ctype.h"
 #include "sdk/stdlib.h"
@@ -40,30 +41,26 @@ void *heapAlloc(int size, const char *file, int line, int id);
 void heapFree(void *p);
 
 // 0x001056E8: theOut = theIn in fixed point with 15 fraction bits (VU0
-// vftoi15), in the style of the SDK's sceVu0FTOI4Vector.
+// vftoi15), in the style of the SDK's sceVu0FTOI4Vector. 0x001056F8: the
+// same for one float (DogActor). VU0 macro mode no C produces: handwritten
+// (R34, notes/IMPOSSIBLE.md), so asm in the matching build; the portable
+// version below is for the ports (vftoi15 truncates toward zero).
+#ifdef TARGET_PS2
+INCLUDE_ASM("asm/nonmatchings/unk/001056E8", vu0FTOI15Vector__FPiPCf);
+INCLUDE_ASM("asm/nonmatchings/unk/001056E8", vu0FTOI15__Ff);
+#else
 void vu0FTOI15Vector(int *theOut, const float *theIn)
 {
-    __asm__ __volatile__(
-        "lqc2 $vf4, 0x0(%1)\n"
-        "vftoi15.xyzw $vf5, $vf4\n"
-        "sqc2 $vf5, 0x0(%0)\n"
-        : : "r"(theOut), "r"(theIn));
+    for (int i = 0; i < 4; i++) {
+        theOut[i] = (int)(theIn[i] * 32768.0f);
+    }
 }
 
-// 0x001056F8: the same for one float (DogActor). The asm reads the argument
-// from $f12 itself and clobbers $f12, so g++ also copies the input operand
-// to $f0 (the game has that dead mov.s too).
 int vu0FTOI15(float theValue)
 {
-    int ret;
-    __asm__ __volatile__(
-        "mfc1 %0, $f12\n"
-        "qmtc2.ni %0, $vf4\n"
-        "vftoi15.x $vf4, $vf4\n"
-        "qmfc2.ni %0, $vf4\n"
-        : "=r"(ret) : "f"(theValue) : "$f12");
-    return ret;
+    return (int)(theValue * 32768.0f);
 }
+#endif
 
 // 0x00105710
 char *txtSkipSpace(char *p)
@@ -181,7 +178,7 @@ int txtParse(TxtToken *theToken, int theMax, char *theText)
 
 // 0x00295F00 (.data: g++ 2.96 puts zero-initialised globals there; the
 // zero word after it is padding or an unused global)
-int gFrameCount = 0;
+extern int gFrameCount;   // .data, still in asm (partial file)
 
 // 0x00105B3C: once per frame (MagSystem).
 void countFrame()

@@ -156,5 +156,17 @@ def includers_see_angle_and_local_includes():
     assert ic.INCLUDE.findall('#include <sdk/string.h>\n# include "sndman.h"\n') == ["sdk/string.h", "sndman.h"]
 
 
+@case
+def inline_asm_counts_statements_not_include_asm():
+    # 2026-12-11 review: the diff's text filter missed __asm__ __volatile__ and
+    # friends; the -S output marks each asm statement with #APP. INCLUDE_ASM is
+    # file-scope asm, #APP too but outside any function: not counted.
+    import inline_asm_check as ia
+    s = ("@@@ a/x\n #APP\n\t.include \"asm/nonmatchings/a/x/f.s\"\n #NO_APP\n"
+         "\t.ent\tg\ng:\n #APP\n\tnop\n #NO_APP\n\tjr\t$31\n\t.end\tg\n"
+         "@@@ a/y\n\t.ent\th\nh:\n\tjr\t$31\n\t.end\th\n@@@FAIL a/z\n")
+    assert ia.parse(s, ["a/x", "a/y"]) == ({"a/x": 1, "a/y": 0}, ["a/z"])
+
+
 if __name__ == "__main__":
     sys.exit(1 if FAILS else 0)
