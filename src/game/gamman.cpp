@@ -719,7 +719,136 @@ extern "C" void func_001C3A48(GamMan *arg0, void *arg1)
 INCLUDE_ASM("asm/nonmatchings/game/gamman", func_001C3A48);
 #endif
 
-INCLUDE_ASM("asm/nonmatchings/game/gamman", func_001C3D38);
+extern "C" void func_001CB520(GamMan *, float *);
+extern "C" void func_001CB57C(GamMan *, float *);
+extern "C" void func_001CFE78(GamMan *, unsigned int, float *);
+
+// Map entry positions. An area of -1 ends the table.
+struct GamMapEntryPoint {
+    int m_area;
+    int m_unk04[3];
+    float m_position[3];
+    float m_yaw;
+};
+
+extern "C" void func_001C3D38(GamMan *self)
+{
+    float position[4];
+    float rotation[4];
+    memset(position, 0, sizeof(position));
+    register float *angles PS2_REG("$19") = rotation;
+    memset(angles, 0, sizeof(rotation));
+
+    register unsigned int flags PS2_REG("$2") = self->m_sysFlg2;
+    register unsigned int keepFlags PS2_REG("$3") = 0x7FFFFFFFU;
+    register int noPlacement PS2_REG("$4") = -0x33333334;
+    int selection = self->m_unk1A684;
+    self->m_sysFlg2 = flags & keepFlags;
+    if (selection == noPlacement) {
+        return;
+    }
+    self->m_sysFlg |= 0x4000;
+
+    register float *placePosition PS2_REG("$5");
+    register GamMan *placeSubject PS2_REG("$4");
+    if (selection < 0 && selection != -0x33333335) {
+        register const GamMapEntryPoint *entry PS2_REG("$6") =
+            reinterpret_cast<const GamMapEntryPoint *>(self->m_unk1A680);
+        if (entry->m_area == -1) {
+            return;
+        }
+        int found = 0;
+        register int count PS2_REG("$4") = 1;
+        do {
+            if (entry->m_area == self->m_unk21F7C) {
+                ++found;
+                if (-selection == found) {
+                    placePosition = position;
+                    placeSubject = self;
+                    position[0] = entry->m_position[0];
+                    position[1] = entry->m_position[1];
+                    float z = entry->m_position[2];
+                    rotation[0] = 0.0f;
+                    position[2] = z;
+                    float yaw = entry->m_yaw;
+                    rotation[2] = 0.0f;
+                    rotation[1] = yaw;
+                    goto place_player;
+                }
+            }
+            ++entry;
+            if (entry->m_area == -1) {
+                return;
+            }
+        } while (count++ < 0x200);
+        return;
+    } else if (self->m_unk1A684 == -0x33333335) {
+        rotation[0] = 0.0f;
+        rotation[1] = self->m_unk22060[3];
+        rotation[2] = 0.0f;
+        rotation[3] = 0.0f;
+        func_001CB520(self, self->m_unk22060);
+        func_001CB57C(self, angles);
+
+        rotation[1] = self->m_unk22070[3];
+        rotation[0] = 0.0f;
+        rotation[2] = 0.0f;
+        rotation[3] = 0.0f;
+        func_001CFBE4((int)self, self->m_unk21FD0, (int)self->m_unk22070);
+        func_001CFE78(self, self->m_unk21FD0, angles);
+        goto placed;
+    } else {
+        register ObjStat *object PS2_REG("$16") = func_001D2C0C(self, selection);
+        if (object == 0) {
+            return;
+        }
+        func_001DB71C(object, position);
+        const double pi = 3.1415926535897932384626433832795;
+        const double fullTurn = 6.283185307179586476925286766559;
+        register double lower PS2_REG("$20") = -pi;
+        func_001DB774(object, angles);
+
+        float yaw = rotation[1];
+        if (yaw < lower) {
+            yaw += fullTurn;
+        }
+        register double upper PS2_REG("$18") = pi;
+        if (yaw > upper) {
+            yaw -= fullTurn;
+        }
+
+        int doorAreas[2];
+        float facing = yaw;
+        func_001C9920(self, self->m_unk1A684, 0xC, doorAreas, 0);
+        if (doorAreas[1] == self->m_unk21F7C) {
+            float oppositeYaw = facing + upper;
+            if (oppositeYaw < lower) {
+                oppositeYaw += fullTurn;
+            }
+            if (oppositeYaw > upper) {
+                oppositeYaw -= fullTurn;
+            }
+            facing = oppositeYaw;
+        }
+
+        rotation[1] = facing;
+        register float distance PS2_REG("$f20") = 50.0f;
+        position[0] += sinf(facing) * distance;
+        float zOffset = cosf(rotation[1]) * distance;
+        float z = position[2];
+        placePosition = position;
+        placeSubject = self;
+        position[2] = z + zOffset;
+    }
+
+place_player:
+    func_001CB520(placeSubject, placePosition);
+    func_001CB57C(self, angles);
+    func_001CD404(self);
+
+placed:
+    self->m_sysFlg |= 0x20;
+}
 
 extern "C" void func_001C4168(GamMan *arg0)
 {
@@ -839,18 +968,6 @@ extern "C" void func_001C46C8(GamMan *arg0)
 
 extern "C" void func_001C46F4(void) {
 }
-
-INCLUDE_RODATA("asm/nonmatchings/game/gamman", D_002FB898);
-
-INCLUDE_RODATA("asm/nonmatchings/game/gamman", D_002FB8A0);
-
-INCLUDE_RODATA("asm/nonmatchings/game/gamman", D_002FB8A8);
-
-INCLUDE_RODATA("asm/nonmatchings/game/gamman", D_002FB8B0);
-
-INCLUDE_RODATA("asm/nonmatchings/game/gamman", D_002FB8B8);
-
-INCLUDE_RODATA("asm/nonmatchings/game/gamman", D_002FB8C0);
 
 extern "C" void func_001C46FC(GamMan *arg0)
 {
