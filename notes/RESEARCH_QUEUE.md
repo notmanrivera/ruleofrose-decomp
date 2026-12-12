@@ -159,8 +159,8 @@ judgement and go to Sonnet.
   sequence/sequence (0x20D624, many `return 0` stubs: natives?) and
   unk/0020ED9C (0x20ED9C.., ~300 functions, D_007B2060 globals; its
   .ctors entry is func_002155D4 -> func_002155A8). Find: where scripts
-  live on the disc (the owner's ISO: E:/Rule of Rose decomp - discos/Rule
-  of Rose (USA)/Rule of Rose.iso; tools/disc_scan.py lists files; packs
+  live on the disc (the owner's ISO, outside the repo;
+  tools/disc_scan.py lists files; packs
   are .rpk), how the game loads one (file names the code builds, e.g.
   "W001"/"A168"/"G000"-style ids if any), the image layout (header,
   function table, string table), the bytecode: the dispatch loop (a jump

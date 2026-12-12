@@ -39,7 +39,7 @@ import rabbitizer
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import disc_scan  # noqa: E402
 
-ISO = "E:/Rule of Rose decomp - discos/Rule of Rose (USA)/Rule of Rose.iso"
+ISO = os.environ.get("ROR_ISO", "disc/Rule of Rose.iso")   # your own dump; set ROR_ISO or pass --iso
 LINK = 0x408130                      # link address of file offset 0 of the image
 
 # Natives (R32 section 4): number -> role. Roles from callees and the

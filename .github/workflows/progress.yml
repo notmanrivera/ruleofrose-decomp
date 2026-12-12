@@ -1,11 +1,13 @@
-# Upload the objdiff progress report for decomp.dev.
-# report.json is generated locally (sh tools/objdiff_report.sh) and committed,
-# because building needs the game's ELF, which is never in the repository.
-# Same approach as Mikompilation/Himuro (MIT).
+# Upload the objdiff progress report (decomp.dev's format) as an artifact.
+# report.json is generated locally (sh tools/objdiff_report.sh: building needs
+# the game's ELF, never in the repository) and published on the `progress`
+# branch by tools/publish_report.sh, one commit replaced each time, so it stays
+# out of main's history.
 name: Upload objdiff progress report
 
 on:
   push:
+    branches: [progress]
 
 jobs:
   upload:
