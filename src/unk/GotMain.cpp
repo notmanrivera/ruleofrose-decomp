@@ -23,9 +23,9 @@ struct GotObjStatView {
 };
 
 struct GotMain : EmyMain {
-    unsigned char m_pad204[0x60];       // +0x204..+0x263
+    int m_condFlags[0x18];              // +0x204..+0x263
     signed char m_unk264;               // +0x264
-    signed char m_unk265;               // +0x265
+    unsigned char m_unk265;             // +0x265
     unsigned char m_pad266[2];          // +0x266..+0x267
     int m_unk268;                       // +0x268
     int m_unk26C;                       // +0x26C
@@ -66,8 +66,28 @@ extern "C" int func_001D19A8(void *, unsigned int);
 extern "C" int func_001D35AC(void *, const float *, void *, int, unsigned int, unsigned int, float);
 extern "C" int func_001D890C(void *, float *);
 extern "C" int func_001DA228(void *, int, void *);
+extern "C" int func_00158EB4(GotMain *);
+extern "C" int func_00158F2C(GotMain *);
+extern "C" int func_0015908C(GotMain *);
+extern "C" int func_00159104(GotMain *);
+extern "C" int func_0015917C(GotMain *);
+extern "C" int func_001591F4(GotMain *);
+extern "C" int func_0015926C(GotMain *);
+extern "C" int func_001592F0(GotMain *);
+extern "C" int func_00159368(GotMain *);
+extern "C" int func_001593E0(GotMain *);
+extern "C" int func_00159458(GotMain *);
+extern "C" int func_001594D0(GotMain *);
+extern "C" int func_00159560(GotMain *);
+extern "C" int func_001595F0(GotMain *);
+extern "C" int func_00159668(GotMain *);
+extern "C" int func_001596F8(GotMain *);
+extern "C" int func_00159788(GotMain *);
+extern "C" int func_00159800(GotObjStatView *);
+extern "C" int func_00159AF8(ACHRstat *);
 
 extern MagSystem D_006E9840;
+extern int D_007A3208;
 extern int D_007B2140;
 
 static inline int GotCheckBlocked(GotMain *self, int idx)
@@ -93,7 +113,146 @@ extern "C" void GotMain__vfunc_01(GotMain *self, int flags)
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/unk/GotMain", GotMain__vfunc_04);
+extern "C" void GotMain__vfunc_04(GotMain *self)
+{
+    if (D_007A3208 & 0x40000) {
+        self->m_unk268 = func_00159800(static_cast<GotObjStatView *>(self->m_objStat));
+        self->m_unk26C = func_00159AF8(static_cast<ACHRstat *>(self->m_objStat));
+    }
+    if (self->m_unk28 != 0 && self->m_unk2C != 0 && self->m_nextState == -1) {
+        if (self->m_condFlags[21] != 0 && func_00159788(self) != 0) {
+            self->m_nextState = 21;
+        }
+        if (self->m_condFlags[20] != 0 && func_001596F8(self) != 0) {
+            self->m_nextState = 20;
+        }
+        if (self->m_condFlags[19] != 0 && func_00159668(self) != 0) {
+            self->m_nextState = 19;
+        }
+        if (self->m_condFlags[18] != 0 && func_001595F0(self) != 0) {
+            self->m_nextState = 18;
+        }
+        if (self->m_condFlags[17] != 0 && func_00159560(self) != 0) {
+            self->m_nextState = 17;
+        }
+        if (self->m_condFlags[16] != 0 && func_001594D0(self) != 0) {
+            self->m_nextState = 16;
+        }
+        if (self->m_condFlags[15] != 0 && func_00159458(self) != 0) {
+            self->m_nextState = 15;
+        }
+        if (self->m_condFlags[14] != 0 && func_001593E0(self) != 0) {
+            self->m_nextState = 14;
+        }
+        if (self->m_condFlags[13] != 0 && func_00159368(self) != 0) {
+            self->m_nextState = 13;
+        }
+        int result = func_00158F2C(self);
+        int next;
+        if (self->m_unk265 != 0) {
+            next = result;
+            self->m_unk265 = next;
+            if ((result & 0xFF) == 0) {
+                if (self->m_condFlags[6] != 0) {
+                    int next = func_001696FC(self->m_brain, 6);
+                    int blocked;
+                    if (next == 0xB && self->m_unk268 == 0) {
+                        blocked = 1;
+                    } else if (next == 0xC && self->m_unk26C == 0) {
+                        blocked = 1;
+                    } else {
+                        blocked = 0;
+                    }
+                    if (blocked == 0) {
+                        self->m_nextState = 6;
+                    }
+                }
+            } else {
+                if (self->m_condFlags[12] != 0 && func_001592F0(self) != 0) {
+                    self->m_nextState = 12;
+                }
+                if (self->m_condFlags[11] != 0 && func_0015926C(self) != 0) {
+                    self->m_nextState = 11;
+                }
+                if (self->m_condFlags[10] != 0 && func_001591F4(self) != 0) {
+                    self->m_nextState = 10;
+                }
+                if (self->m_condFlags[9] != 0 && func_0015917C(self) != 0) {
+                    self->m_nextState = 9;
+                }
+                if (self->m_condFlags[8] != 0 && func_00159104(self) != 0) {
+                    self->m_nextState = 8;
+                }
+                if (self->m_condFlags[7] != 0) {
+                    if (func_0015908C(self) != 0) {
+                        self->m_nextState = 7;
+                    }
+                }
+            }
+        } else {
+            self->m_unk265 = result;
+            if ((result & 0xFF) != 0 && self->m_condFlags[5] != 0) {
+                next = func_001696FC(self->m_brain, 5);
+                int blocked;
+                if (next == 0xB && self->m_unk268 == 0) {
+                    blocked = 1;
+                } else if (next == 0xC && self->m_unk26C == 0) {
+                    blocked = 1;
+                } else {
+                    blocked = 0;
+                }
+                if (blocked == 0) {
+                    self->m_nextState = 5;
+                }
+            }
+        }
+        if (self->m_condFlags[4] != 0 && (self->m_flags30 & 1)) {
+            int next = func_001696FC(self->m_brain, 4);
+            int blocked;
+            if (next == 0xB && self->m_unk268 == 0) {
+                blocked = 1;
+            } else if (next == 0xC && self->m_unk26C == 0) {
+                blocked = 1;
+            } else {
+                blocked = 0;
+            }
+            if (blocked == 0) {
+                self->m_nextState = 4;
+            }
+        }
+        if (self->m_condFlags[3] != 0 && (self->m_flags30 & 8)) {
+            int next = func_001696FC(self->m_brain, 3);
+            int blocked;
+            if (next == 0xB && self->m_unk268 == 0) {
+                blocked = 1;
+            } else if (next == 0xC && self->m_unk26C == 0) {
+                blocked = 1;
+            } else {
+                blocked = 0;
+            }
+            if (blocked == 0) {
+                self->m_nextState = 3;
+            }
+        }
+        if (self->m_condFlags[2] != 0 && (self->m_flags30 & 4)) {
+            int next = func_001696FC(self->m_brain, 2);
+            int blocked;
+            if (next == 0xB && self->m_unk268 == 0) {
+                blocked = 1;
+            } else if (next == 0xC && self->m_unk26C == 0) {
+                blocked = 1;
+            } else {
+                blocked = 0;
+            }
+            if (blocked == 0) {
+                self->m_nextState = 2;
+            }
+        }
+        if (self->m_condFlags[1] != 0 && func_00158EB4(self) != 0) {
+            self->m_nextState = 1;
+        }
+    }
+}
 
 extern "C" void GotMain__vfunc_05(GotMain *self)
 {
