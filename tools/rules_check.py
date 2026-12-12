@@ -13,8 +13,13 @@ may still break them; fixing that is part of retrying):
    fields by name (`obj->m_radius`), never by a fixed offset
    (`M2C_FIELD(obj, float *, 0x58)`, `*(float *)((char *)obj + 0x58)`). An
    unknown field gets a member named by its offset (`int m_unk58;`) in the
-   class's header. Counted: each M2C_FIELD(...) use, and each cast of a
-   byte-pointer sum (`(char *)x + 0x58`).
+   class's header. Counted: each M2C_FIELD(...) use, each cast of a
+   byte-pointer sum (`(char *)x + 0x58`), each dereference of a cast
+   pointer sum with a hex offset (`*(int *)(p + 0x30)`, p a byte pointer
+   or an int holding an address), and each address-as-integer plus a hex
+   offset (`(int)self + 0x29520`). Hex only: `(int)(p + 1)` is pointer
+   arithmetic, not a field. Added 2026-12 (external review): 117 of these
+   were not counted.
 2. Alias declarations (CLAUDE.md, "one declaration per symbol"): an
    `extern` giving a game symbol another name, `extern "C" int
    Xiii_func_001E7D7C(int, int) asm("func_001E7D7C");` or `extern int
@@ -43,15 +48,21 @@ OFFSET = [
     re.compile(r"\bM2C_FIELD\("),
     re.compile(r"\(\s*(?:unsigned\s+)?(?:char|u8|s8|unsigned char)\s*\*\s*\)\s*\(?\s*[\w.\->\[\]]+\s*\)?"
                r"\s*\+\s*(?:0x[0-9A-Fa-f]+|\d+)\b"),
+    re.compile(r"\*\s*\(\s*(?:const\s+)?\w+(?:\s+\w+)?\s*\*+\s*\)\s*\(\s*[\w.\->]+\s*\+\s*0x[0-9A-Fa-f]+\s*\)"),
+    re.compile(r"\(\s*(?:unsigned\s+)?(?:int|u32|s32|u_int|long)\s*\)\s*\(?\s*[\w.\->]+\s*\)?\s*\+\s*0x[0-9A-Fa-f]+"),
 ]
 ALIAS = re.compile(r'^\s*extern\b[^;]*?\b(\w+)\s*(?:\([^;]*\))?\s*(?:\[[^\]]*\])?\s*asm\("([^"]+)"\)\s*;')
 
 
 def scan(name):
     """([(line, text)] raw offsets, [(line, text)] alias declarations) outside NON_MATCHING."""
+    return scan_text((SRC / f"{name}.cpp").read_text(encoding="utf8", errors="replace"))
+
+
+def scan_text(text):
     offs, alis = [], []
     depth = 0           # inside #ifdef NON_MATCHING (nested #if counted)
-    for n, line in enumerate((SRC / f"{name}.cpp").read_text(encoding="utf8", errors="replace").splitlines(), 1):
+    for n, line in enumerate(text.splitlines(), 1):
         s = line.strip()
         if depth:
             if s.startswith("#if"):

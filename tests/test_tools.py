@@ -127,5 +127,34 @@ def attempt_normalizes_code():
     assert attempt.normalized(a) == attempt.normalized(b)
 
 
+@case
+def rules_check_counts_every_raw_offset_form():
+    # 2026-12 review: *(int *)(p + 0x30) and (int)self + 0x29520 were not counted
+    import rules_check as rc
+    counted = ["x = M2C_FIELD(p, int *, 0x58);", "x = *(float *)((char *)p + 0x58);",
+               "if (*(int *)(p + 0x30) != 0) {", "f((int)self + 0x29520);", "f((int)(p + 0x12540));"]
+    for t in counted:
+        assert len(rc.scan_text(t)[0]) == 1, t
+    for t in ["q = (int *)(h + 1);", "x = p->m_radius;", "y = a[0x10];", "k = (int)(n + 1);"]:
+        assert not rc.scan_text(t)[0], t
+    nm = "#ifdef NON_MATCHING\n*(int *)(p + 0x30) = 1;\n#else\nINCLUDE_ASM(x, y);\n#endif\n"
+    assert not rc.scan_text(nm)[0]
+
+
+@case
+def host_check_fatal_is_never_better():
+    # one fatal error replaces the 3 errors of the baseline: worse, not better
+    import host_check as hc
+    r = {"gcc": ["a.cpp:1:10: fatal error: x.h: No such file or directory"], "clang": []}
+    assert hc.worse(r, {"gcc": 3, "clang": 0}) == ["gcc"]
+    assert hc.worse({"gcc": ["a.cpp:2: error: x"], "clang": []}, {"gcc": 3, "clang": 0}) == []
+
+
+@case
+def includers_see_angle_and_local_includes():
+    import includers_check as ic
+    assert ic.INCLUDE.findall('#include <sdk/string.h>\n# include "sndman.h"\n') == ["sdk/string.h", "sndman.h"]
+
+
 if __name__ == "__main__":
     sys.exit(1 if FAILS else 0)

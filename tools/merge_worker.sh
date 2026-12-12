@@ -44,7 +44,8 @@ cd "$MAIN"
 # Only paths that change what the build or the checks see: an edit to notes/,
 # docs/ or a tool the build does not run is no reason to stop every merge.
 dirty() { [ -n "$(git status --porcelain --untracked-files=no -- src include config symbols \
-  tools/configure.py tools/split_files.py tools/match.py tools/rules_check.py tools/host_check.py docker)" ]; }
+  tools/configure.py tools/split_files.py tools/match.py tools/rules_check.py tools/host_check.py \
+  tools/includers_check.py docker)" ]; }
 # The coordinator may be editing the main checkout (better in a worktree of
 # its own): wait up to an hour for it to commit instead of failing the loop.
 if [ "$CHECK" != "--check" ] && dirty; then
@@ -113,15 +114,12 @@ else
   # in mag/magscene.h reached msg/msgman via mag/magsystem.h): those are
   # checked too.
   TOUCHED="$(for c in $COMMITS; do git show --name-only --format= "$c"; done | sort -u)"
-  HDRS="$(echo "$TOUCHED" | sed -n 's|^src/\(.*\.h\)$|\1|p; s|^include/\(.*\.h\)$|\1|p')"
-  ALL="$HDRS"; NEW="$HDRS"
-  while [ -n "$NEW" ]; do
-    NEW="$(for h in $NEW; do grep -rlF "#include \"$h\"" src include --include='*.h' 2>/dev/null || true; done |
-      sed 's|^src/||; s|^include/||' | sort -u | grep -vxF "$(printf '%s\n' $ALL)" || true)"
-    ALL="$(printf '%s\n' $ALL $NEW | sort -u)"
-  done
-  HDRS="$ALL"
-  USERS="$(for h in $HDRS; do grep -rlF "#include \"$h\"" src --include='*.cpp' || true; done)"
+  # tools/includers_check.py --list: the include graph every checker shares
+  # ("..." and <...>, relative includes too; grep for '#include "h"' missed
+  # <sdk/string.h> in mnu/mnusvld and "sndman.h" in snd/sndman).
+  HDRS="$(echo "$TOUCHED" | grep -E '^(src|include)/.*\.h$' || true)"
+  # shellcheck disable=SC2086
+  USERS="$( [ -z "$HDRS" ] || "$PY" tools/includers_check.py --list $HDRS )"
   FILES="$( { echo "$TOUCHED" | grep '\.cpp$'; echo "$USERS"; } | sed '/^$/d; s|^src/||; s|\.cpp$||' | sort -u)"
   echo "wt/$NAME: $(echo "$COMMITS" | wc -l | tr -d ' ') commits on: $(echo $FILES)"
 

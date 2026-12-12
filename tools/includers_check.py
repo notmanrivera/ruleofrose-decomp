@@ -10,6 +10,13 @@ no longer matches. On 2026-12-01 a worker's change to mag/magscene.h broke
 unk/DisplayMessage and the whole batch came back: this runs the same check
 in the worker's worktree before it commits (tools/work.py --done runs it
 when a header changed). Exit status 1 when a file does not match.
+
+    tools/.venv/bin/python tools/includers_check.py --list include/sdk/string.h   # only print the includers
+
+The include graph here is the one tools/verify_change.py, tools/merge_worker.sh
+and tools/verify_head.sh use: "..." and <...> includes, resolved like the
+compiler does (next to the including file, then src/, then include/), so
+`#include <sdk/string.h>` and `#include "sndman.h"` inside snd/ count too.
 """
 import re
 import subprocess
@@ -17,6 +24,7 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
+INCLUDE = re.compile(r'^\s*#\s*include\s*[<"]([^>"]+)[>"]', re.M)
 
 
 def git(*args):
@@ -34,28 +42,46 @@ def changed_headers():
     return sorted(n for n in names if re.match(r"^(src|include)/.*\.h$", n))
 
 
+def repo_path(h):
+    """src/... or include/... for a header named with or without its top directory."""
+    if h.startswith(("src/", "include/")):
+        return h
+    return next((f"{d}/{h}" for d in ("src", "include") if (ROOT / d / h).is_file()), f"src/{h}")
+
+
+def resolve(name, where):
+    """The repo path an #include of name in file where refers to (None: a system header)."""
+    for cand in (where.parent / name, ROOT / "src" / name, ROOT / "include" / name):
+        if cand.is_file():
+            return cand.resolve().relative_to(ROOT.resolve()).as_posix()
+    return None
+
+
 def includers(headers):
-    """.cpp files under src/ including any of the headers, through other headers too."""
-    hdrs = {re.sub(r"^(src|include)/", "", h) for h in headers}
-    seen, todo = set(hdrs), list(hdrs)
-    all_h = [p for d in ("src", "include") for p in (ROOT / d).rglob("*.h")]
+    """.cpp files under src/ (names without src/ and .cpp) including any of the
+    headers, directly or through other headers."""
+    graph = {}
+    for p in [p for d in ("src", "include") for p in (ROOT / d).rglob("*") if p.suffix in (".h", ".cpp")]:
+        rel = p.relative_to(ROOT).as_posix()
+        for name in INCLUDE.findall(p.read_text(encoding="utf8", errors="replace")):
+            target = resolve(name, p)
+            if target:
+                graph.setdefault(target, set()).add(rel)
+    seen, todo, users = set(), [repo_path(h) for h in headers], set()
     while todo:
-        h = todo.pop()
-        for p in all_h:
-            rel = p.relative_to(ROOT / p.relative_to(ROOT).parts[0]).as_posix()
-            if rel not in seen and f'#include "{h}"' in p.read_text(encoding="utf8", errors="replace"):
-                seen.add(rel)
-                todo.append(rel)
-    users = set()
-    for cpp in (ROOT / "src").rglob("*.cpp"):
-        text = cpp.read_text(encoding="utf8", errors="replace")
-        if any(f'#include "{h}"' in text for h in seen):
-            users.add(cpp.relative_to(ROOT / "src").with_suffix("").as_posix())
+        for f in graph.get(todo.pop(), ()):
+            if f not in seen:
+                seen.add(f)
+                (users.add(f[4:-4]) if f.endswith(".cpp") else todo.append(f))
     return sorted(users)
 
 
 def main():
-    headers = sys.argv[1:] or changed_headers()
+    args = sys.argv[1:]
+    if args[:1] == ["--list"]:
+        print("\n".join(includers(args[1:])))
+        return 0
+    headers = args or changed_headers()
     if not headers:
         print("no header changed")
         return 0

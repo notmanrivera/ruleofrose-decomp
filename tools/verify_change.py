@@ -31,39 +31,15 @@ def git(*args):
 
 
 def changed(base):
-    """src/ paths changed on this branch since it left base (committed or
-    not: base...HEAD, so what base gained meanwhile does not count) and
-    untracked ones."""
-    out = set(git("diff", "--name-only", f"{base}...HEAD", "--", "src")) if base != "HEAD" else set()
-    out |= set(git("diff", "--name-only", "--", "src"))
-    out |= set(git("ls-files", "--others", "--exclude-standard", "--", "src"))
+    """src/ and include/ paths changed on this branch since it left base
+    (committed or not: base...HEAD, so what base gained meanwhile does not
+    count) and untracked ones. include/ matters as much as src/: ror.h,
+    target.h and sdk/*.h reach almost every file."""
+    dirs = ("src", "include")
+    out = set(git("diff", "--name-only", f"{base}...HEAD", "--", *dirs)) if base != "HEAD" else set()
+    out |= set(git("diff", "--name-only", "--", *dirs))
+    out |= set(git("ls-files", "--others", "--exclude-standard", "--", *dirs))
     return {p for p in out if p.endswith((".cpp", ".h")) and (ROOT / p).exists()}
-
-
-def include_graph():
-    """{header path: set of files (src/... paths) that include it directly}."""
-    inc = {}
-    for p in list(SRC.rglob("*.cpp")) + list(SRC.rglob("*.h")):
-        rel = p.relative_to(ROOT).as_posix()
-        for name in re.findall(r'^\s*#\s*include\s+"([^"]+)"', p.read_text(encoding="utf8", errors="replace"), re.M):
-            for cand in (SRC / name, p.parent / name):
-                if cand.exists():
-                    inc.setdefault(cand.resolve().relative_to(ROOT.resolve()).as_posix(), set()).add(rel)
-                    break
-    return inc
-
-
-def includers(headers, graph):
-    """Every .cpp that includes one of the headers, through any chain."""
-    seen, todo, cpps = set(), list(headers), set()
-    while todo:
-        h = todo.pop()
-        for f in graph.get(h, ()):
-            if f in seen:
-                continue
-            seen.add(f)
-            (cpps.add(f) if f.endswith(".cpp") else todo.append(f))
-    return cpps
 
 
 def main():
@@ -74,14 +50,18 @@ def main():
     a = ap.parse_args()
     import match
     import host_check
+    import includers_check
     paths = {Path(p).as_posix() for p in a.paths} if a.paths else changed(a.base)
-    paths = {p if p.startswith("src/") else "src/" + p for p in paths}
+    paths = {p if p.endswith(".cpp") and p.startswith("src/") else
+             includers_check.repo_path(p) if p.endswith(".h") else "src/" + p for p in paths}
     if not paths:
-        print("OK: nothing changed under src/")
+        print("OK: nothing changed under src/ or include/")
         return
-    graph = include_graph()
-    cpps = {p for p in paths if p.endswith(".cpp")} | includers({p for p in paths if p.endswith(".h")}, graph)
-    names = sorted(p[4:-4] for p in cpps)
+    users = includers_check.includers(sorted(p for p in paths if p.endswith(".h")))
+    names = sorted({p[4:-4] for p in paths if p.endswith(".cpp")} | set(users))
+    if not names:
+        print(f"OK: {', '.join(sorted(paths))}: no .cpp includes them")
+        return
     print(f"{len(paths)} changed: {', '.join(sorted(paths))}")
     print(f"{len(names)} files to check" + (f" ({len(names) - len([p for p in paths if p.endswith('.cpp')])} through headers)"
                                             if any(p.endswith('.h') for p in paths) else ""))
@@ -113,7 +93,7 @@ def main():
         base = host_check.load_baseline()
         for f, r in res.items():
             b = base.get(f, {t: 0 for t in host_check.COMPILERS})
-            if any(len(r[t]) > b[t] for t in host_check.COMPILERS):
+            if host_check.worse(r, b):
                 worse.append(f)
                 print(f"  WORSE host check {f}: " + "; ".join(r[t][0] for t in host_check.COMPILERS if r[t])[:200])
     except SystemExit as e:

@@ -24,14 +24,9 @@ if echo "$TOUCHED" | grep -qE '^(config/|symbols/|tools/configure\.py|tools/spli
   echo "configure (config/ changed)"
   sh tools/dock python3 tools/configure.py >/dev/null 2>&1 || { echo "  configure FAILED"; exit 1; }
 fi
-HDRS=$(echo "$TOUCHED" | sed -n 's|^src/\(.*\.h\)$|\1|p; s|^include/\(.*\.h\)$|\1|p')
-ALL="$HDRS"; NEW="$HDRS"
-while [ -n "$NEW" ]; do
-  NEW=$(for h in $NEW; do grep -rlF "#include \"$h\"" src include --include='*.h' 2>/dev/null || true; done |
-    sed 's|^src/||; s|^include/||' | sort -u | grep -vxF "$(printf '%s\n' $ALL)" || true)
-  ALL=$(printf '%s\n' $ALL $NEW | sort -u)
-done
-USERS=$(for h in $ALL; do grep -rlF "#include \"$h\"" src --include='*.cpp' || true; done)
+HDRS=$(echo "$TOUCHED" | grep -E '^(src|include)/.*\.h$' || true)
+# shellcheck disable=SC2086
+USERS=$( [ -z "$HDRS" ] || "$PY" tools/includers_check.py --list $HDRS )
 FILES=$( { echo "$TOUCHED" | grep '^src/.*\.cpp$'; echo "$USERS"; } | sed '/^$/d; s|^src/||; s|\.cpp$||' | sort -u)
 "$PY" tools/match.py --server start >/dev/null 2>&1 || true
 for f in $FILES; do

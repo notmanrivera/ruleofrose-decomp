@@ -18,6 +18,10 @@ than its baseline for either compiler fails the check (exit 1):
 tools/merge_worker.sh runs it on the files a merge touches, so new code
 stays portable. 32-bit (-m32) because the ports keep the game's 32-bit
 pointers (the PS Vita is 32-bit ARM).
+
+A fatal error (a missing header, say) stops the compiler: the one
+line it prints replaces every error after it, so its count is meaningless.
+It is WORSE at any count, and --update refuses to write it as a baseline.
 """
 import argparse
 import re
@@ -78,6 +82,18 @@ def check(files, jobs=8):
     return out
 
 
+def fatal(lines):
+    """The compile stopped early (g++: "fatal error: x.h: No such file",
+    clang++: "fatal error: 'x.h' file not found")."""
+    return any("fatal error:" in l for l in lines)
+
+
+def worse(r, b):
+    """Compilers for which r ({compiler: [error lines]}) is worse than the
+    baseline b ({compiler: count}): more errors, or a fatal one at any count."""
+    return [t for t in COMPILERS if len(r[t]) > b[t] or fatal(r[t])]
+
+
 def load_baseline():
     """{file: {compiler: count}}; a line from before clang counts for gcc only."""
     base = {}
@@ -99,6 +115,10 @@ def main():
     res = check(files)
     base = load_baseline()
     if a.update:
+        stopped = [f for f, r in res.items() if any(fatal(r[t]) for t in COMPILERS)]
+        if stopped:
+            sys.exit("not written: a fatal error stops the compile, so its count is no baseline: "
+                     + ", ".join(stopped) + " (fix them first; --errors shows them)")
         counts = {f: {t: len(e) for t, e in r.items()} for f, r in res.items()}
         base = {**base, **counts} if a.files else counts
         BASELINE.write_text("# file\tg++ errors\tclang++ errors (tools/host_check.py --update)\n"
@@ -111,7 +131,8 @@ def main():
     worse = []
     for f, r in res.items():
         b = base.get(f, {t: 0 for t in COMPILERS})
-        marks = {t: "WORSE" if len(r[t]) > b[t] else ("better" if len(r[t]) < b[t] else "") for t in COMPILERS}
+        bad = worse(r, b)
+        marks = {t: "WORSE" if t in bad else ("better" if len(r[t]) < b[t] else "") for t in COMPILERS}
         line = f"{f}: " + ", ".join(f"{t} {len(r[t])} (baseline {b[t]}){' ' + marks[t] if marks[t] else ''}"
                                     for t in COMPILERS)
         if "WORSE" in marks.values():
