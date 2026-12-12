@@ -19,7 +19,13 @@ cd "$WT" || exit 2
 if [ -n "$(git status --porcelain --untracked-files=no)" ]; then
   echo "$(date '+%F %H:%M') nightly: $WT has uncommitted changes, skipped" | tee -a "$LOG"; exit 1
 fi
-git checkout -q -B "$(git branch --show-current || echo wt/nightly)" pr-merge || exit 1
+# -B moves the branch: refuse when it holds commits pr-merge lacks (they
+# would be orphaned), and name one when HEAD is detached (2026-12-11 review).
+br=$(git branch --show-current); [ -n "$br" ] || br=wt/nightly
+if [ -n "$(git log --oneline pr-merge..HEAD 2>/dev/null)" ]; then
+  echo "$(date '+%F %H:%M') nightly: $WT has commits not on pr-merge, skipped" | tee -a "$LOG"; exit 1
+fi
+git checkout -q -B "$br" pr-merge || exit 1
 [ -e disc/SLUS_214.48 ] || { mkdir -p disc; cp "$MAIN/disc/SLUS_214.48" disc/; }
 rm -rf asm build
 if ! sh tools/dock python3 tools/configure.py >/dev/null 2>&1; then

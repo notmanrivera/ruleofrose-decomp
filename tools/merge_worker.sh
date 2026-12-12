@@ -61,9 +61,20 @@ if [ "$CHECK" != "--check" ]; then
     i=$((i + 1))
     [ $i -ne 60 ] || echo "waiting 10 min for the merge lock: $(cat "$L/owner" 2>/dev/null || echo '?')"
     # A holder that no longer runs (its loop was killed mid-build) left it.
-    pid=$(sed -n 's/.* pid \([0-9]*\) .*/\1/p' "$L/owner" 2>/dev/null)
+    owner=$(cat "$L/owner" 2>/dev/null || true)
+    pid=$(echo "$owner" | sed -n 's/.* pid \([0-9]*\) .*/\1/p')
     if [ -n "$pid" ] && ! ps -p "$pid" >/dev/null 2>&1; then
-      echo "stale merge lock ($(cat "$L/owner")): removed"; rm -rf "$L"; continue
+      # Two waiters can both see the dead holder: rename (atomic) instead of
+      # rm -rf, and put the lock back if what moved is no longer the dead
+      # holder's (the other waiter already took it) (2026-12-11 review).
+      if mv "$L" "$L.stale.$$" 2>/dev/null; then
+        if [ "$(cat "$L.stale.$$/owner" 2>/dev/null || true)" = "$owner" ]; then
+          echo "stale merge lock ($owner): removed"; rm -rf "$L.stale.$$"
+        else
+          mv "$L.stale.$$" "$L" 2>/dev/null || rm -rf "$L.stale.$$"
+        fi
+      fi
+      continue
     fi
     [ $i -le 360 ] || { echo "merge lock held for an hour ($(cat "$L/owner" 2>/dev/null)); remove $L if stale"; exit 1; }
     sleep 10
@@ -94,9 +105,14 @@ for c in $COMMITS; do
   files="$(git show --name-only --format= "$c" | grep -vxF 'config/rules_check.tsv' || true)"
   subj="$(git log -1 --format=%s "$c")"
   # shellcheck disable=SC2086
-  if printf '%s\n' "$onbranch" | grep -qxF "$subj" ||
-     { [ -n "$files" ] && git diff --quiet "$c" "$BRANCH" -- $files 2>/dev/null; }; then
-    echo "  $(git log -1 --format=%s "$c"): already on $BRANCH; skipped"
+  if [ -n "$files" ] && git diff --quiet "$c" "$BRANCH" -- $files 2>/dev/null; then
+    echo "  $subj: already on $BRANCH; skipped"
+  elif printf '%s\n' "$onbranch" | grep -qxF "$subj"; then
+    # Skipped on its subject alone: a second try at a function with the same
+    # subject would be lost here without a word (2026-12-11 review), so it is
+    # logged where the coordinator looks.
+    echo "  $subj: a commit with this subject is already on $BRANCH; skipped (logged)"
+    echo "$(date '+%F %T') $NAME $(git rev-parse --short "$c") $subj" >> "$MAIN/build/workers/skipped-by-subject.log"
   else
     kept="$kept $c"
   fi
@@ -167,7 +183,15 @@ else
       git commit -q -m "rules_check: baselines of $NAME's merged files down to their counts" -- config/rules_check.tsv         && echo "rules_check baselines tightened"
     fi
   }
-  undo_merge() { git reset -q --keep "$BEFORE" 2>/dev/null || git reset -q --hard "$BEFORE"; }
+  # --keep refuses when an uncommitted edit in the main checkout clashes with
+  # the merge; save that edit before --hard would drop it (2026-12-11 review).
+  undo_merge() {
+    git reset -q --keep "$BEFORE" 2>/dev/null && return 0
+    keep="$MAIN/build/workers/undo-saved-$(date +%Y%m%d-%H%M%S).patch"
+    git diff HEAD > "$keep" 2>/dev/null || true
+    [ -s "$keep" ] && echo "uncommitted edits saved to $keep before the reset" || rm -f "$keep"
+    git reset -q --hard "$BEFORE"
+  }
   BEFORE="$(git rev-parse HEAD)"; P0="$(progress)"
   # shellcheck disable=SC2086
   # --empty=drop: a function another route (twin sweep, permuter) already
@@ -200,6 +224,14 @@ else
   if ! hc=$("$PY" tools/host_check.py $FILES 2>&1); then
     undo_merge
     echo "refusing: the host check (modern g++ and clang++ for a PC) got worse:"; echo "$hc" | grep -v "^host check:" | head -12
+    exit 1
+  fi
+  # Inline asm in the compiled code (tools/inline_asm_check.py): the text
+  # filter above misses some spellings; the -S output does not.
+  # shellcheck disable=SC2086
+  if ! ia=$("$PY" tools/inline_asm_check.py $FILES 2>&1); then
+    undo_merge
+    echo "refusing: inline assembly in the compiled code:"; echo "$ia" | grep -v "^inline asm check:" | head -6
     exit 1
   fi
   # A worker may lower its files' baselines (rules_check.py --update after

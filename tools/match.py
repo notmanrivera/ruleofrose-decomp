@@ -61,8 +61,12 @@ SERVER = os.environ.get("ROR_MATCH_SERVER") or (
     "ror-match" if (ROOT / ".git").is_dir()
     else "ror-match-" + (re.sub(r"[^a-zA-Z0-9_.-]", "-", ROOT.name).strip("-.") or "wt"))
 # Bring the mirror up to date with the host: headers, and one file's asm.
+# cp -au never deletes: a header removed or renamed on the host stayed in the
+# mirror and match.py compiled where the real build failed (2026-12-11
+# review), so files gone from the host are removed too.
 SYNC = """  cp -au /work/src/. $B/src/
   cp -au /work/include/. $B/include/
+  (cd $B && find src include -type f | while IFS= read -r f; do [ -e "/work/$f" ] || rm -f "$f"; done)
   if [ -d /work/asm/nonmatchings/NAME ]; then
     mkdir -p $B/asm/nonmatchings/NAME
     cp -au /work/asm/nonmatchings/NAME/. $B/asm/nonmatchings/NAME/
