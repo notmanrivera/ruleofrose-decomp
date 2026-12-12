@@ -4,6 +4,7 @@
 #include "game/gamtrg.h"
 #include "game/gamsnd.h"
 #include "mag/magscene.h"
+#include "emy/emy.h"
 extern "C" int func_001CBEDC(GamMan *, unsigned int);
 extern "C" int func_001DC48C(void *, int, int, int *);
 extern "C" int func_001D05F4(GamMan *, unsigned int, float *);
@@ -39,7 +40,8 @@ public:
     ACHRstat *m_obj;                // +0x18
     int m_unk1C;                        // +0x1C
     int m_damage;                       // +0x20
-    unsigned char m_pad24[0x20];        // +0x24..+0x43
+    int m_unk24;                        // +0x24
+    unsigned char m_pad28[0x1C];        // +0x28..+0x43
     unsigned int m_unk44;               // +0x44
     unsigned short m_unk48;             // +0x48
 
@@ -55,12 +57,14 @@ extern "C" void func_001F9E58(TskDamage *);
 extern "C" int func_001CB460(int, int, int);
 extern "C" int func_001FB624(int, int, int);
 extern "C" int func_00163E10(void *, int, int);
+extern "C" void func_00163C24(EmyManager *, int);
+extern "C" void func_00163C50(EmyManager *, int);
 extern "C" int func_00163E48(...);
 extern "C" int func_00163E74(...);
 extern "C" int func_001DA074(...);
 extern "C" void func_001DA07C(void *);
 extern GamMan D_007812C0;
-extern int D_007B2140;
+extern EmyManager D_007B2140;
 extern GamTaskMan D_007A3D80;
 extern MagScene D_006FBD80;
 extern "C" ACHRstat *func_001D2B8C(GamMan *, unsigned int);
@@ -141,7 +145,105 @@ extern "C" void func_001FA5BC(int arg0, void *arg1, int *arg2, int arg3)
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/unk/TskDamage", func_001FA768);
+extern "C" int func_001FA768(TskDamage *task, unsigned int kind, int *part)
+{
+    register TskDamage *self PS2_REG("$7") = task;
+    register int power PS2_REG("$16") = 0;
+    register int hit PS2_REG("$3");
+    register EmyManager *manager PS2_REG("$4");
+    switch (kind) {
+    case 0: {
+        int flags = self->m_obj->m_unk3EC[0];
+        if (__builtin_expect(flags & 8, 0) == 0) {
+            goto checkHit;
+        }
+        do {
+            if (flags & 0x10) {
+                power = 0x50;
+                goto done;
+            }
+        } while (0);
+
+checkHit:
+        hit = self->m_unk24;
+        if (hit == 41 || hit == -42 || hit == 40 || hit == -41 ||
+            hit == 43 || hit == 44 || hit == 45 || hit == -44 ||
+            hit == -45 || hit == -46) {
+            do {
+                *part = 0;
+            } while (0);
+            manager = &D_007B2140;
+            power = 0x46;
+            goto mark;
+        }
+        if (hit == 47 || hit == -48 || hit == 46 || hit == -47 ||
+            hit == 49 || hit == 50 || hit == 51 || hit == -50 ||
+            hit == -51 || hit == -52) {
+            *part = 1;
+            manager = &D_007B2140;
+            power = 0x3C;
+            goto clear;
+        }
+        power = 0;
+        break;
+    }
+    case 1: {
+        hit = self->m_unk24;
+        if (hit == 30 || hit == 40 || hit == 41 || hit == 35 ||
+            hit == -31 || hit == -41 || hit == -42 || hit == -36) {
+            do {
+                *part = 0;
+            } while (0);
+            manager = &D_007B2140;
+            power = 0x46;
+clear:
+            func_00163C50(manager, self->m_oid);
+            return power;
+        }
+        if (hit == 33 || hit == 42 || hit == 43 || hit == 44 ||
+            hit == 45 || hit == 34 || hit == -34 || hit == -43 ||
+            hit == -44 || hit == -45 || hit == -46 || hit == -35) {
+            *part = 1;
+            manager = &D_007B2140;
+            power = 0x3C;
+mark:
+            func_00163C24(manager, self->m_oid);
+            return power;
+        }
+        power = 0;
+        break;
+    }
+    case 8: {
+        register int scriptHit PS2_REG("$4") = self->m_unk24;
+        if (scriptHit == 20 || scriptHit == 23 || scriptHit == -21) {
+            goto scriptDamage;
+        }
+        {
+            register int lastHit PS2_REG("$2") = -24;
+            if (scriptHit != lastHit) {
+                return power;
+            }
+        }
+scriptDamage:
+        power = 0x46;
+        break;
+    }
+    case 2:
+    case 3:
+    case 4:
+    case 5:
+    case 6:
+    case 7:
+    case 9:
+    case 10:
+        power = 0;
+        break;
+    default:
+        break;
+    }
+done:
+    return power;
+}
 
 // NON_MATCHING: 2/43 differ, 2 edits
 #ifdef NON_MATCHING
