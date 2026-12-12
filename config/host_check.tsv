@@ -6,7 +6,7 @@ bed/bedsubmode	1	1
 debug/motnamecnv	0	0
 debug/motnamecnv0	0	0
 debug/naga_debug	0	0
-dog/dogactor	0	1
+dog/dogactor	0	0
 dog/dogcamera	0	0
 dog/dogentity	0	0
 dog/doglight	0	0
@@ -19,7 +19,7 @@ game/gamman	0	0
 game/gamsnd	0	0
 game/gamstat	0	0
 game/gamtrg	0	0
-mag/maglife	3	3
+mag/maglife	0	0
 mag/maglifebwn	0	0
 mag/maglifebwnctrl	0	0
 mag/maglifebwnmode	0	0
@@ -54,6 +54,7 @@ mnu/mnudlg	0	0
 mnu/mnuselect	0	0
 mnu/mnusvld	0	0
 msg/msgman	0	0
+mw/i3d	0	0
 sequence/sequence	0	0
 snd/rxmpeg	0	0
 snd/sndman	0	0
@@ -74,16 +75,20 @@ unk/001A6830	0	0
 unk/001B64C4	0	0
 unk/001BE2CC	0	0
 unk/001D1BEC	0	0
+unk/001D3B44	0	0
+unk/001FD424	0	0
 unk/002039A4	0	0
 unk/002043DC	0	0
 unk/0020ED9C	0	0
 unk/002155F4	0	0
 unk/BdlMain	0	0
+unk/BdlOutAtk	0	0
 unk/BdsMain	0	0
 unk/ClrMain	0	0
 unk/DisplayMessage	0	0
 unk/DwfMain	0	0
 unk/DwfOutAtkFar	0	0
+unk/DwfOutFort	0	0
 unk/Eff0	0	0
 unk/EffBreath2Prim	0	0
 unk/EffFire1	0	0
@@ -97,6 +102,7 @@ unk/GotMain	0	0
 unk/GrgMain	0	0
 unk/HfmMain	0	0
 unk/MagLifeBwnModeSit	0	0
+unk/MagLifeWindowDebug	0	0
 unk/MnuDiary	0	0
 unk/MnuPBook	0	0
 unk/MrtMain	0	0
@@ -110,7 +116,7 @@ unk/TskCamera	0	0
 unk/TskDamage	0	0
 unk/TskEnemyMove	0	0
 unk/TskEnemyTurn	0	0
-unk/TskMsgMan	0	1
+unk/TskMsgMan	0	0
 unk/TskMtnMove	0	0
 unk/TskSnd	0	0
 unk/VoiceManager	0	0

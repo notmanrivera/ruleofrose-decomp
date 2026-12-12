@@ -128,7 +128,7 @@ def main():
         print(f"baseline: {clean} of {len(base)} files clean for both compilers; "
               + ", ".join(f"{t} {sum(c[t] for c in base.values())} errors" for t in COMPILERS))
         return
-    worse = []
+    worse_files = []
     for f, r in res.items():
         b = base.get(f, {t: 0 for t in COMPILERS})
         bad = worse(r, b)
@@ -136,7 +136,7 @@ def main():
         line = f"{f}: " + ", ".join(f"{t} {len(r[t])} (baseline {b[t]}){' ' + marks[t] if marks[t] else ''}"
                                     for t in COMPILERS)
         if "WORSE" in marks.values():
-            worse.append(f)
+            worse_files.append(f)
         if a.errors or "WORSE" in marks.values():
             print(line)
             for t in COMPILERS:
@@ -145,8 +145,8 @@ def main():
         elif any(marks.values()):
             print(line + f": run --update {f}")
     totals = ", ".join(f"{t} {sum(len(r[t]) for r in res.values())}" for t in COMPILERS)
-    print(f"host check: {len(files)} files, errors {totals}, {len(worse)} worse than the baseline")
-    sys.exit(1 if worse else 0)
+    print(f"host check: {len(files)} files, errors {totals}, {len(worse_files)} worse than the baseline")
+    sys.exit(1 if worse_files else 0)
 
 
 if __name__ == "__main__":
