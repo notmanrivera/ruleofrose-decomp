@@ -8,7 +8,20 @@
 #include "sdk/string.h"
 #include "spr/sprtexture.h"
 #include "unk/0020ED9C.h"
+struct S2dMan;
+extern "C" void func_00192834(S2dMan *, const char *);
+extern "C" int func_001928D4(S2dMan *);
+extern "C" int func_00192904(S2dMan *);
+extern "C" int func_00192920(S2dMan *);
+extern "C" void func_001A134C(MnuMcd *, int);
+extern "C" void func_001A13F0(MnuMcd *);
+extern "C" int func_001A1414(MnuMcd *, const BedPad *);
+extern "C" int func_001A1658(MnuMcd *, int);
 
+struct SndMan;
+extern SndMan D_007B2580;
+extern "C" int func_0017F8FC(SndMan *, int);
+extern "C" int func_0018C4D8(MnuRpk *, int, int);
 extern "C" void func_0018F060(MnuRpk *);
 extern "C" void func_0018F09C(MnuRpk *);
 extern "C" void func_0018F0B4(MnuRpk *);
@@ -203,8 +216,6 @@ extern MagSystem D_006E9840;
 extern int D_007812AC;
 extern int D_007A34CC;
 extern int D_007A34CE;
-extern int D_007B2580;
-
 extern "C" void func_001A90EC(MnuTitle *arg0)
 {
     MnuSvld *svld = &arg0->m_svld;
@@ -407,7 +418,96 @@ INCLUDE_ASM("asm/nonmatchings/unk/001A6830", func_001AA248);
 
 INCLUDE_ASM("asm/nonmatchings/unk/001A6830", func_001AA7D0);
 
-INCLUDE_ASM("asm/nonmatchings/unk/001A6830", func_001AABB4);
+extern "C" int func_001AABB4(MnuTitle *self, const BedPad *pad)
+{
+    int result = 0;
+    switch (self->m_subStep) {
+    case 0: {
+        self->m_cursor[2] = 0;
+        MnuRpk *rpk = &self->m_rpk;
+        rpk->m_sprTbl[6].m_vis10 = 0;
+        rpk->m_sprTbl[8].m_vis10 = 0;
+        func_00131184(&((MagSystem *)self->m_sys)->m_scene, 7, 7, 0);
+        func_001A134C(&self->m_mcd, 0);
+        self->m_unk4DB8 = 0;
+        self->m_subStep = 1;
+        // fall through
+    }
+    case 1:
+        func_001A1414(&self->m_mcd, pad);
+        if (func_001A1658(&self->m_mcd, 0) != 1) {
+            return 0;
+        }
+        self->m_subStep = 2;
+        break;
+    case 2:
+        if (func_001A1414(&self->m_mcd, pad) != 1) {
+            return 0;
+        }
+        self->m_subStep = 3;
+        break;
+    case 3:
+        func_001A13F0(&self->m_mcd);
+        self->m_subStep = 4;
+        self->m_unk4DBC = 0;
+        func_001311BC(&((MagSystem *)self->m_sys)->m_scene, 7, 7, 0);
+        return 0;
+    case 4: {
+        int ready = func_00131550(&((MagSystem *)self->m_sys)->m_scene) >= 5;
+        if (ready == 1) {
+            MnuRpk *rpk = &self->m_rpk;
+            rpk->m_sprTbl[6].m_vis10 = ready;
+            rpk->m_sprTbl[8].m_vis10 = ready;
+            func_00131184(&((MagSystem *)self->m_sys)->m_scene, 7, 7, 0);
+            self->m_subStep = 15;
+            break;
+        }
+        return 0;
+    }
+    case 15: {
+        unsigned int buttons = pad->m_repeat;
+        if (((buttons >> 11) & 1) &&
+            func_00192904((S2dMan *)((MagSystem *)self->m_sys)->m_scene.m_unk84AA8) == -1) {
+            func_00192834((S2dMan *)((MagSystem *)self->m_sys)->m_scene.m_unk84AA8, "test000.pss");
+            int rate = 1;
+            int *vsyncRate = &MagSystem::m_v_rate;
+            *vsyncRate = rate;
+        }
+        buttons = pad->m_repeat;
+        if (((buttons >> 9) & 1) &&
+            func_00192904((S2dMan *)((MagSystem *)self->m_sys)->m_scene.m_unk84AA8) == 0) {
+            func_001928D4((S2dMan *)((MagSystem *)self->m_sys)->m_scene.m_unk84AA8);
+        }
+        if (func_00192904((S2dMan *)((MagSystem *)self->m_sys)->m_scene.m_unk84AA8) == 1) {
+            func_00192920((S2dMan *)((MagSystem *)self->m_sys)->m_scene.m_unk84AA8);
+            int rate = 2;
+            int *vsyncRate = &MagSystem::m_v_rate;
+            *vsyncRate = rate;
+        }
+        buttons = pad->m_trigger;
+        if ((buttons >> 3) & 1) {
+            self->m_subStep = 28;
+            func_0018C4D8(&self->m_rpk, 8, 2);
+            func_0017F8FC(&D_007B2580, 4);
+            func_001311BC(&((MagSystem *)self->m_sys)->m_scene, 7, 7, 0);
+            self->m_unk4DB8 = 0;
+        }
+        break;
+    }
+    case 28: {
+        bool ready = !(func_00131550(&((MagSystem *)self->m_sys)->m_scene) < 5);
+        if (ready == true) {
+            self->m_unk56EC = ready;
+            result = 1;
+            self->m_subStep = 0;
+        }
+        return result;
+    }
+    default:
+        break;
+    }
+    return 0;
+}
 
 extern "C" int func_001AAED0(MnuTitle *arg0, const BedPad *pad)
 {
@@ -1443,7 +1543,6 @@ extern "C" int func_001ADC6C(MnuBoard *arg0, const BedPad *)
 
 // NON_MATCHING: 19/62 differ, 4 relocs differ, 20 edits
 #ifdef NON_MATCHING
-extern "C" int func_0017F8FC(void *, int);
 extern "C" int func_001ADCD8(MnuBoard *arg0, const BedPad *)
 {
     int ret = 0;
@@ -2209,7 +2308,6 @@ extern "C" int func_001B1B34(MnuItem *, int);
 extern "C" int func_001AF4D0(int, int);
 extern "C" int func_001AF4FC(int, int);
 extern "C" unsigned short func_0018C448(MnuRpk *, int, int);
-extern "C" void func_0018C4D8(MnuRpk *, int, int);
 extern "C" void func_001AF21C(MnuItem *arg0, int arg1)
 {
   GamItemHave *have = (&D_007812C0)->getItemHavePtr();

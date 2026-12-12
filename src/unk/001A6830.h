@@ -52,7 +52,8 @@ struct MnuTitle {
     int m_max[3];                       // +0x4D94..0x4D9F
     unsigned char m_pad4DA0[0x18];      // +0x4DA0
     int m_unk4DB8;                      // +0x4DB8
-    unsigned char m_pad4DBC[0x08];      // +0x4DBC
+    int m_unk4DBC;                      // +0x4DBC
+    unsigned char m_pad4DC0[0x04];      // +0x4DC0
     int m_step0;                        // +0x4DC4
     int m_mode;                         // +0x4DC8
     int m_subStep;                      // +0x4DCC
@@ -62,7 +63,8 @@ struct MnuTitle {
     int m_sys;                          // +0x56DC
     int m_renderCtx;                    // +0x56E0
     int m_param;                        // +0x56E4
-    unsigned char m_pad56E8[0x08];      // +0x56E8
+    unsigned char m_pad56E8[0x04];      // +0x56E8
+    int m_unk56EC;                      // +0x56EC
     int m_scene;                        // +0x56F0
     int m_active;                       // +0x56F4
 }; // size 0x56F8
