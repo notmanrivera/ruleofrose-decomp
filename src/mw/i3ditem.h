@@ -450,7 +450,11 @@ typedef struct I3dRenderStageEntry {
 } I3dRenderStageEntry;
 
 typedef struct I3dViewState {
-    unsigned char m_pad00[0xE0];
+    I3dMatrix m_unk00;
+    I3dMatrix m_unk40;
+    I3dVector m_unk80;
+    I3dVector m_unk90;
+    unsigned char m_padA0[0x40];
     I3dMatrix m_unkE0;
     unsigned char m_pad120[0x100];
     I3dMatrix m_unk220;
@@ -458,9 +462,17 @@ typedef struct I3dViewState {
     I3dMatrix m_unk2A0;
     unsigned char m_pad2E0[0xC0];
     I3dMatrix m_unk3A0;
-    unsigned char m_pad3E0[0x18];
+    u_long128 m_unk3E0;
+    unsigned long long m_unk3F0;
     unsigned int m_unk3F8;
 } I3dViewState;
+
+typedef union I3dVifQuadword {
+    u_long128 m_quadword;
+    unsigned long long m_dwords[2];
+    unsigned int m_words[4];
+    unsigned short m_halves[8];
+} I3dVifQuadword;
 
 typedef struct I3dViewBounds {
     float m_unk00;
