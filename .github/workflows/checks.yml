@@ -19,7 +19,7 @@ jobs:
       - name: Python tools (tools/.venv, as README)
         run: |
           python -m venv tools/.venv
-          tools/.venv/bin/pip install -q 'splat64[mips]==0.50.0' pyelftools ninja_syntax unicorn
+          tools/.venv/bin/pip install -q -r requirements.txt
       - name: No game data in the tree (CLAUDE.md)
         run: |
           bad=$(git ls-files | grep -E '^(disc|asm|assets|build|ghidra)/|^matching/.*\.s$|(^|/)SLUS_214\.48$|\.(elf|ELF|iso|ISO)$' | grep -vxF disc/.gitkeep || true)
@@ -39,7 +39,7 @@ jobs:
       - name: Python tools
         run: |
           python -m venv tools/.venv
-          tools/.venv/bin/pip install -q 'splat64[mips]==0.50.0' pyelftools ninja_syntax
+          tools/.venv/bin/pip install -q -r requirements.txt
       - name: ror-host image (modern g++ and clang++, docker/host/)
         run: docker build --platform linux/amd64 -t ror-host docker/host/
       - name: Host check (every file against config/host_check.tsv)

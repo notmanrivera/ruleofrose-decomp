@@ -89,8 +89,7 @@ regions and the symbols they fall in.
 
 ```bash
 python3 -m venv tools/.venv
-tools/.venv/bin/pip install 'splat64[mips]==0.50.0' pyelftools ninja_syntax unicorn
-tools/.venv/bin/pip install git+https://github.com/matt-kempster/m2c.git@708d2d2cb2698f091a92492b328f73b24209f72d
+tools/.venv/bin/pip install -r requirements.txt
 ```
 
 ### Ghidra
