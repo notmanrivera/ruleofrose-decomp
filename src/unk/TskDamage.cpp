@@ -6,12 +6,13 @@
 #include "mag/magscene.h"
 #include "emy/emy.h"
 #include "unk/001D1BEC.h"
+#include "unk/TskMsgMan.h"
 #include "sdk/stddef.h"
 extern "C" int func_001CBEDC(GamMan *, unsigned int);
 extern "C" int func_001DC48C(void *, int, int, void *);
 extern "C" int func_001D05F4(GamMan *, unsigned int, float *);
 extern "C" void func_001FAE14(unsigned int, int);
-extern "C" void func_001FB084(void *, int);
+extern "C" void func_001FB084(unsigned int, int);
 
 struct TskDamageEffParam {
     int m_kind;                         // +0x00
@@ -75,6 +76,14 @@ extern "C" float func_00217F10(float, float);
 extern "C" int func_0010423C(int, int);
 extern "C" int func_0010426C(int, int, int);
 extern "C" int func_00104438(int, int, int, int);
+extern "C" void func_001CB4F0(GamMan *, int, void *);
+extern "C" int func_001D0758(GamMan *, unsigned int, float *);
+extern "C" float func_0026CB00(float, float);
+extern "C" void func_00131690(MagScene *, int, int);
+extern "C" int func_00163F44(EmyManager *, unsigned int);
+extern "C" int func_00163F9C(EmyManager *, unsigned int);
+extern "C" void func_001F184C(TskFrameFunc *, int, void *, int);
+extern "C" const int D_002FEEA0[];
 extern "C" void func_00176CC8(void *, TskDamageEffParam *);
 
 extern "C" void func_001F9E38(TskDamage *self)
@@ -403,7 +412,7 @@ extern "C" void func_001FAC60(unsigned int arg0, void *arg1, int arg2, int arg3,
         func_001FAE14(reinterpret_cast<unsigned int>(arg1), arg4);
         return;
     case 4:
-        func_001FB084(arg1, arg4);
+        func_001FB084(reinterpret_cast<unsigned int>(arg1), arg4);
         break;
     }
 }
@@ -497,7 +506,156 @@ applyDamage:
 INCLUDE_ASM("asm/nonmatchings/unk/TskDamage", func_001FAE14);
 #endif
 
+// NON_MATCHING: 195/338 differ, 25 relocs differ (size 0x548, game 0x550), 71 edits
+#ifdef NON_MATCHING
+#define TSKDAMAGE_FB084_LITERAL_ANGLES
+extern "C" void func_001FB084(unsigned int attackerOid, int hit)
+{
+    struct {
+        unsigned short hp;
+        float yaw;
+        float attackerPos[4] __attribute__((aligned(16)));
+        float playerPos[4];
+    } frame;
+    register MagSystem *system PS2_REG("$18") = &D_006E9840;
+    register unsigned int attacker PS2_REG("$16") = attackerOid;
+    register GamMan *game PS2_REG("$17") = &D_007812C0;
+    register ACHRstat *player PS2_REG("$19") = game->m_pc;
+    int mode = system->func_00118FEC();
+    register int inactiveMode PS2_REG("$3") = 9;
+    if (mode == inactiveMode) {
+        return;
+    }
+
+    register int damage PS2_REG("$20") = func_001FB624(attacker, player->getOID(), hit);
+    func_001CB460(game, 0x1B, &frame.hp);
+    int actorIndex = func_001CBE38(game, attacker);
+    DogActor *actor = reinterpret_cast<DogActor *>(
+        reinterpret_cast<char *>(system) + actorIndex * sizeof(DogActor) +
+        offsetof(MagSystem, m_scene) + offsetof(MagScene, m_actor));
+    frame.attackerPos[0] = actor->m_unk40.m_x;
+    frame.attackerPos[1] = actor->m_unk40.m_y;
+    frame.attackerPos[2] = actor->m_unk40.m_z;
+    register float *playerPos PS2_REG("$3") = game->m_pcPos;
+    register float *copiedPos PS2_REG("$4") = frame.playerPos;
+    register u_long128 copied PS2_REG("$6") = *(u_long128 *)playerPos;
+    *(u_long128 *)copiedPos = copied;
+    const float *attackerPos = frame.attackerPos;
+    float yaw = func_0026CB00(attackerPos[0] - frame.playerPos[0],
+                             attackerPos[2] - frame.playerPos[2]);
+    register ACHRstat *currentPlayer PS2_REG("$3") = game->m_pc;
+    register unsigned int playerOid PS2_REG("$5") = 0;
+    if (currentPlayer != 0) {
+        playerOid = currentPlayer->getOID();
+    }
+    GamMan *yawGame = &D_007812C0;
+    func_001D0758(yawGame, playerOid, &frame.yaw);
+
+    register unsigned int flags PS2_REG("$4") = player->getFlg();
+    register unsigned int reactionBits PS2_REG("$2") = flags & 0x800;
+    register unsigned int react PS2_REG("$18") = reactionBits < 1;
+    register int hp PS2_REG("$5") = frame.hp;
+    if (damage < hp) {
+        if ((flags & 0x400) == 0) {
+            register int remaining PS2_REG("$2") = hp - damage;
+            frame.hp = remaining;
+            func_001CB4F0(game, 0x1B, &frame.hp);
+        }
+
+        int reaction = D_002FEEA0[hit];
+        switch (reaction) {
+        case 2: {
+            float delta = yaw - frame.yaw;
+            double wide = delta;
+            float wrapped = delta;
+            const double lower = -3.14159265358979323846;
+            if (wide < lower) {
+                wrapped = wide + 6.28318530717958647692;
+            }
+            const double upper = 3.14159265358979323846;
+            double wideWrapped = wrapped;
+            if (wideWrapped > upper) {
+                wrapped = wideWrapped - 6.28318530717958647692;
+            }
+
+            float difference;
+            if (wrapped < 0.0f) {
+                wrapped = delta;
+                if (wide < lower) {
+                    wrapped = wide + 6.28318530717958647692;
+                }
+                wideWrapped = wrapped;
+                if (wideWrapped > upper) {
+                    wrapped = wideWrapped - 6.28318530717958647692;
+                }
+                difference = -wrapped;
+            } else {
+                wrapped = delta;
+                if (wide < lower) {
+                    wrapped = wide + 6.28318530717958647692;
+                }
+                wideWrapped = wrapped;
+                if (wideWrapped > upper) {
+                    wrapped = wideWrapped - 6.28318530717958647692;
+                }
+                difference = wrapped;
+            }
+            register char *systemBase PS2_REG("$4") = reinterpret_cast<char *>(&D_006E9840);
+            if (difference > 1.57079632679489661923) {
+                goto rearReaction;
+            }
+            func_00131690(reinterpret_cast<MagScene *>(systemBase + offsetof(MagSystem, m_scene)), 5, react);
+            return;
+rearReaction:
+            func_00131690(reinterpret_cast<MagScene *>(systemBase + offsetof(MagSystem, m_scene)), 4, react);
+            return;
+        }
+        case 9: {
+            if (func_00163F44(&D_007B2140, attacker) != 0) {
+                register char *systemBase PS2_REG("$4") = reinterpret_cast<char *>(&D_006E9840);
+                func_00131690(reinterpret_cast<MagScene *>(systemBase + offsetof(MagSystem, m_scene)), 11, react);
+                return;
+            }
+            register char *systemBase PS2_REG("$4") = reinterpret_cast<char *>(&D_006E9840);
+            func_00131690(reinterpret_cast<MagScene *>(systemBase + offsetof(MagSystem, m_scene)), 9, react);
+            return;
+        }
+        case 10: {
+            if (func_00163F9C(&D_007B2140, attacker) != 0) {
+                register char *systemBase PS2_REG("$4") = reinterpret_cast<char *>(&D_006E9840);
+                func_00131690(reinterpret_cast<MagScene *>(systemBase + offsetof(MagSystem, m_scene)), 12, react);
+                return;
+            }
+            register char *systemBase PS2_REG("$4") = reinterpret_cast<char *>(&D_006E9840);
+            func_00131690(reinterpret_cast<MagScene *>(systemBase + offsetof(MagSystem, m_scene)), 10, react);
+            return;
+        }
+        default: {
+            register char *systemBase PS2_REG("$4") = reinterpret_cast<char *>(&D_006E9840);
+            func_00131690(reinterpret_cast<MagScene *>(systemBase + offsetof(MagSystem, m_scene)), reaction, react);
+            return;
+        }
+        }
+    }
+
+    if ((flags & 0x400) == 0) {
+        frame.hp = 0;
+        func_001CB4F0(game, 0x1B, &frame.hp);
+    }
+    register int *eventId PS2_REG("$19") = &game->m_seqEvtTaskID;
+    char *systemBase = reinterpret_cast<char *>(&D_006E9840);
+    int currentMode = reinterpret_cast<MagSystem *>(systemBase)->func_00118FEC();
+    func_00131690(reinterpret_cast<MagScene *>(systemBase + offsetof(MagSystem, m_scene)), 3, react);
+    GamTaskMan *taskMan = &D_007A3D80;
+    if (func_001E7D7C(taskMan, *eventId) == 0) {
+        TskFrameFunc *task = static_cast<TskFrameFunc *>(::operator new(sizeof(TskFrameFunc)));
+        func_001F184C(task, 0xE, reinterpret_cast<void *>(currentMode), 0);
+        func_001E71FC(taskMan, 1, -1, 1, 0, task, 0, eventId, 0x11);
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/unk/TskDamage", func_001FB084);
+#endif
 
 extern "C" void func_001FB5D4(int arg0, int arg1)
 {
@@ -507,8 +665,9 @@ extern "C" void func_001FB5D4(int arg0, int arg1)
     func_001FB624(info[0], arg0, arg1);
 }
 
+#ifndef TSKDAMAGE_FB084_LITERAL_ANGLES
 // 8-byte aligned in the original .rodata after func_001FAC60's jump table.
-extern "C" const unsigned int D_002FED70[2] ALIGNED(8) = { 0x54442D18U, 0xC00921FBU };
+extern "C" const double D_002FED70 ALIGNED(8) = -3.14159265358979323846;
 
 INCLUDE_RODATA("asm/nonmatchings/unk/TskDamage", D_002FED78);
 
@@ -525,6 +684,7 @@ INCLUDE_RODATA("asm/nonmatchings/unk/TskDamage", D_002FEDA0);
 INCLUDE_RODATA("asm/nonmatchings/unk/TskDamage", D_002FEDA8);
 
 INCLUDE_RODATA("asm/nonmatchings/unk/TskDamage", D_002FEDB0);
+#endif
 
 extern "C" int func_001FB624(int attacker, int target, int hit)
 {
