@@ -359,7 +359,223 @@ INCLUDE_RODATA("asm/nonmatchings/unk/001A6830", D_002F98F8);
 
 INCLUDE_RODATA("asm/nonmatchings/unk/001A6830", D_002F9900);
 
+// NON_MATCHING: 3/291 differ, 6 edits
+#ifdef NON_MATCHING
+extern int D_002A8400;
+extern const char D_002F9900[];
+extern "C" void func_0017F5E8(SndMan *, int);
+extern "C" int func_0017FD1C(SndMan *, const char *);
+extern "C" int func_00180078(SndMan *, int, int);
+extern "C" void func_001A97B0(MnuTitle *);
+extern "C" void func_001A988C(MnuTitle *);
+extern "C" int func_001A98DC(MnuTitle *, const BedPad *);
+extern "C" int func_001A98FC(MnuTitle *, const BedPad *);
+extern "C" int func_001AA248(MnuTitle *, const BedPad *);
+extern "C" int func_001AA7D0(MnuTitle *, const BedPad *);
+extern "C" int func_001AABB4(MnuTitle *, const BedPad *);
+extern "C" int func_001AAED0(MnuTitle *, const BedPad *);
+extern "C" int func_001AAF98(MnuTitle *, const BedPad *);
+extern "C" int func_001AB04C(MnuTitle *, const BedPad *);
+extern "C" void func_001C1378(GamMan *);
+extern "C" int func_001C9C1C(GamMan *, unsigned int, int);
+extern "C" void func_001E107C(GamSndMan *);
+extern "C" int func_001A92A0(MnuTitle *self, const BedPad *pad)
+{
+    register int result PS2_REG("$19") = 0;
+    int volume;
+    if (!self->m_open) {
+        return -1;
+    }
+
+    switch (self->m_step0) {
+    case 0: {
+        MnuRpk *rpk = &self->m_rpk;
+        func_0018F09C(rpk);
+        func_0018F060(rpk);
+        func_001C9C1C(&D_007812C0, 0, 4);
+        func_001E107C(D_007812C0.getGamSnd());
+        self->m_cursor[0] = 0;
+        self->m_cursor[2] = 0;
+        self->m_step0 = 1;
+        self->m_cursor[1] = 0;
+        break;
+    }
+    case 1:
+        self->m_step0 = 2;
+        func_001A97B0(self);
+        return result;
+    case 2:
+        self->m_step0 = 3;
+        func_001A988C(self);
+        self->m_streamId = -1;
+        // fall through
+    case 3: {
+        self->m_step0 = 4;
+        int mode = D_002A8400;
+        if (mode == 1) {
+            self->m_mode = mode;
+            if (self->m_streamId < 0) {
+                SndMan *sound = &D_007B2580;
+                int stream = func_0017FD1C(sound, D_002F9900);
+                self->m_streamId = stream;
+                if (stream >= 0) {
+                    func_00180078(sound, stream, 1);
+                }
+            }
+        }
+        func_001C9C1C(&D_007812C0, 0, 4);
+        // fall through
+    }
+    case 4: {
+        int handled;
+        int loaded;
+        switch (self->m_mode) {
+        case 0:
+            handled = func_001A98FC(self, pad);
+            if (handled) {
+                if (handled == 1) {
+changeMode:
+                    self->m_mode = handled;
+                }
+            }
+            break;
+        case 1: {
+            int selected = func_001AA248(self, pad);
+            if (selected) {
+                if (selected == 1) {
+                    int mode;
+                    register int chapter PS2_REG("$2");
+                    register MagGameState *state PS2_REG("$3");
+                    GamMan *game;
+                    switch (self->m_unk56EC) {
+                    case 3:
+                        state = D_007B205C;
+                        chapter = 0x10004;
+                        mode = 3;
+                        goto loadVolume;
+                    case 4:
+                        state = D_007B205C;
+                        chapter = 0x10006;
+                        mode = 4;
+loadVolume: {
+                        game = &D_007812C0;
+                        state->m_unk5C = chapter;
+                        self->m_mode = mode;
+                        GamMan *gameArg = game;
+                        int setting = 0x10;
+                        int *out = &volume;
+                        func_001C6CCC(gameArg, setting, out);
+                        func_001C9C1C(game, 0, volume);
+                        break;
+                    }
+                    case 1:
+                    case 2:
+                        goto close;
+                    case 5:
+                        break;
+                    }
+                }
+            }
+            break;
+        }
+        case 6:
+            switch (func_001AA7D0(self, pad)) {
+            case 0:
+                break;
+            case 1:
+                goto close;
+            case 2:
+                self->m_mode = 1;
+                func_001C9C1C(&D_007812C0, 0, 4);
+                break;
+            }
+            break;
+        case 2:
+            handled = func_001AABB4(self, pad);
+            goto returnFromMenu;
+        case 3: {
+            loaded = func_001AAED0(self, pad);
+            switch (loaded) {
+            case 0:
+                break;
+            case 1:
+                self->m_mode = loaded;
+                if (self->m_streamId < 0) {
+                    SndMan *sound = &D_007B2580;
+                    int stream = func_0017FD1C(sound, D_002F9900);
+                    self->m_streamId = stream;
+                    if (stream >= 0) {
+                        func_00180078(sound, stream, 1);
+                    }
+                }
+                func_001C9C1C(&D_007812C0, 0, 4);
+                break;
+            case 2:
+                D_007B205C->m_unk5C = 0;
+                self->m_step0 = 6;
+                break;
+            }
+            break;
+        }
+        case 4:
+            handled = func_001AAF98(self, pad);
+returnFromMenu:
+            if (handled) {
+                if (handled == 1) {
+                    D_007B205C->m_unk5C = 0;
+                    self->m_mode = handled;
+                    func_001C9C1C(&D_007812C0, 0, 4);
+                }
+            }
+            break;
+        case 5:
+            handled = func_001AB04C(self, pad);
+            switch (handled) {
+            case 0:
+                break;
+            case 1:
+                goto changeMode;
+            case 2:
+close:
+                self->m_step0 = 6;
+                break;
+            }
+            break;
+        }
+        func_001A98DC(self, pad);
+        return result;
+    }
+    case 7:
+        break;
+    case 6:
+        self->m_step0 = 8;
+        func_001C1378(&D_007812C0);
+        // fall through
+    case 5:
+    case 8:
+    default: {
+        MnuRpk *rpk = &self->m_rpk;
+        result = self->m_unk56EC;
+        rpk->m_unk04 = 0;
+        self->m_step0 = 0;
+        self->m_subStep = 0;
+        if (self->m_streamId >= 0) {
+            func_0017F5E8(&D_007B2580, 1);
+            self->m_streamId = -1;
+        }
+        func_0018F0B4(rpk);
+        D_007812C0.m_cursolInitFlgItem = 1;
+        D_007812C0.m_cursolInitFlgStock = 1;
+        func_001C6CCC(&D_007812C0, 0x10, &volume);
+        func_001C9C1C(&D_007812C0, 0, volume);
+        break;
+    }
+    }
+    return result;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/unk/001A6830", func_001A92A0);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/unk/001A6830", func_001A972C);
 
@@ -421,7 +637,7 @@ extern "C" void func_001A988C(MnuTitle *arg0)
     rpk->m_unk04 = 1;
 }
 
-extern "C" int func_001A98DC(MnuTitle *arg0)
+extern "C" int func_001A98DC(MnuTitle *arg0, const BedPad *)
 {
     func_0018C068((MnuRpk *)&arg0->m_rpk);
     return 0;
