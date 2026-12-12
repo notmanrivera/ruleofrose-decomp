@@ -569,7 +569,97 @@ INCLUDE_RODATA("asm/nonmatchings/game/gamman", D_002FB3E8);
 
 INCLUDE_RODATA("asm/nonmatchings/game/gamman", D_002FB3F0);
 
+extern "C" void func_001E6734(GamSndMan *, int, int, int, int, int);
+extern "C" char *func_0020E40C(char *, int, int);
+struct GamTrgUnqHeader;
+extern "C" void func_001DBEF8(GamUnqMan *, GamTrgUnqHeader *);
+extern "C" void func_001E4790(GamSndMan *, int, const GamSndSETable *);
+extern "C" void func_001E484C(GamSndMan *, int, const GamSndStreamTable *);
+extern "C" void func_0020EEA8(ScrMan *, void *);
+extern "C" void func_001F8FB8();
+extern void *heapRealloc(void *, int);
+extern const char D_002FB3D8[];
+extern const char D_002FB3E8[];
+extern const char D_002FB3F0[];
+
+static inline void *getGlobalPackFile(const BedPfh &pack, int index)
+{
+    if (!pack.m_top) {
+        ror_assert(D_002FB3D8, 0x55, D_002FB3E8);
+    }
+    if (index >= pack.m_top->m_num_file) {
+        ror_assert(D_002FB3D8, 0x56, D_002FB3F0);
+    }
+    return reinterpret_cast<char *>(pack.m_top) + pack.m_file_offset[index];
+}
+
+// NON_MATCHING: 56/271 differ, 15 relocs differ, 6 edits
+#ifdef NON_MATCHING
+extern "C" void func_001C1B48(GamMan *self)
+{
+    GamSndMan *sound = self->getGamSnd();
+    func_001E6734(sound, 0x11, 0, 0, 0, -1);
+
+    {
+        FileReader reader;
+        self->m_curStat = 0;
+        void *buffer = D_006E9800.alloc(0x101480, D_002FB3C8, 0x346, 0, 1);
+        FileReadReq request;
+        char path[0x40];
+        const char *name = func_0020E40C(path, sizeof(path), 1);
+        register int readFlag PS2_REG("$7") = 1;
+        int readSize = 0x101440;
+        request.m_name = name;
+        request.m_size = readSize;
+        request.m_buf = buffer;
+        request.m_unk08 = readFlag;
+        request.m_unk20 = readFlag;
+        request.m_unk14 = 0;
+        request.m_offset = 0;
+        reader.func_001BE524(&request, 0);
+
+        BedPfh pack(request.m_buf);
+        BedPfh *view = &pack;
+        register char *top PS2_REG("$18") = reinterpret_cast<char *>(view->m_top);
+        if (!top) {
+            ror_assert(D_002FB3D8, 0x48, D_002FB3E8);
+        }
+        register BedPfhHeader *header PS2_REG("$3") = view->m_top;
+        register int packSize PS2_REG("$2") = header->m_size;
+        register char *end PS2_REG("$17") = top + packSize;
+        if (!header) {
+            ror_assert(D_002FB3D8, 0x47, D_002FB3E8);
+        }
+        heapRealloc(top, end - top);
+
+        func_001DBEF8(reinterpret_cast<GamUnqMan *>(self->m_unq),
+                      reinterpret_cast<GamTrgUnqHeader *>(getGlobalPackFile(*view, 0)));
+        typedef unsigned char (GamMan::*SoundStorage)[sizeof(self->m_snd)];
+        register SoundStorage soundField PS2_REG("$17");
+        void *initialBank = getGlobalPackFile(*view, 1);
+        soundField = &GamMan::m_snd;
+        func_001E4458(sound, const_cast<char *>("0000.se"), initialBank, 0);
+
+        void *bank = getGlobalPackFile(*view, 2);
+        register GamSndMan *bankSound PS2_REG("$4") = sound;
+        func_001E4458(bankSound, const_cast<char *>(D_002FB418), bank, 0);
+
+        const GamSndSETable *effects = reinterpret_cast<const GamSndSETable *>(getGlobalPackFile(*view, 3));
+        register GamSndMan *tableSound PS2_REG("$17");
+        tableSound = reinterpret_cast<GamSndMan *>(self->*soundField);
+        func_001E4790(tableSound, 0, effects);
+
+        void *script = getGlobalPackFile(*view, 4);
+        func_0020EEA8(&D_007A4440, script);
+        func_001E484C(tableSound, 0, reinterpret_cast<const GamSndStreamTable *>(getGlobalPackFile(*view, 5)));
+        heapRealloc(top, 0x60000);
+    }
+
+    func_001F8FB8();
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/gamman", func_001C1B48);
+#endif
 
 extern "C" void func_001C1F84(int unused, Header1F84 *dst_header, const Header1F84 *src_header, int count)
 {
@@ -2773,14 +2863,13 @@ INCLUDE_ASM("asm/nonmatchings/game/gamman", func_001C9920);
 
 // NON_MATCHING: 3/129 differ, 3 edits
 #ifdef NON_MATCHING
-extern "C" void GamSetSound(int, int, int, int, int, int) asm("func_001E6734");
 extern "C" void GamUseSound(int) asm("rxSndSetOutputMode");
 extern "C" void GamRefreshSound(int, int) asm("func_001D3A38");
 extern int D_006E9848;
 extern int D_00780D04;
 static inline void GamGetSound15(int sound, int *left, int *right) { int l = *(int *)((char *)sound + 0x1598); int r = *(int *)((char *)sound + 0x159C); *left = l; *right = r; }
 static inline void GamGetSound14(int sound, int *left, int *right) { int l = *(int *)((char *)sound + 0x1590); int r = *(int *)((char *)sound + 0x1594); *left = l; *right = r; }
-static inline void GamApplySound(int sound, int channel, int *pair, int left, int right, int zero, int unused) { GamSetSound(sound, channel, pair[0] = left, pair[1] = right, zero, unused); }
+static inline void GamApplySound(int sound, int channel, int *pair, int left, int right, int zero, int unused) { func_001E6734(reinterpret_cast<GamSndMan *>(sound), channel, pair[0] = left, pair[1] = right, zero, unused); }
 static inline void GamMasterStore(int raw, int bias) { D_00780D04 = raw + bias; }
 extern "C" int func_001C9C1C(GamMan *self_p, unsigned int mode, int value)
 {
@@ -2838,7 +2927,7 @@ apply:
         {
             register int argLeft PS2_REG("$6") = left;
             do { pair[0] = left; } while (0);
-            GamSetSound(receiver, channel, argLeft, pair[1] = right, zero, unused);
+            func_001E6734(reinterpret_cast<GamSndMan *>(receiver), channel, argLeft, pair[1] = right, zero, unused);
         }
         break;
     case 4:
