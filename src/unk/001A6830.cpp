@@ -6,7 +6,16 @@
 #include "game/gamtrg.h"
 #include "mag/magsystem.h"
 #include "sdk/string.h"
+#include "spr/sprtexture.h"
 #include "unk/0020ED9C.h"
+
+extern "C" void func_0018F060(MnuRpk *);
+extern "C" void func_0018F09C(MnuRpk *);
+extern "C" void func_0018F0B4(MnuRpk *);
+extern "C" void func_001ADC0C(MnuBoard *);
+extern "C" int func_001ADC6C(MnuBoard *, const BedPad *);
+extern "C" int func_001ADCD8(MnuBoard *, const BedPad *);
+extern "C" int func_001ADDD0(MnuBoard *, const BedPad *);
 
 extern "C" void func_00131184(MagScene *, int, int, int) ASM_NOTHROW;
 extern "C" void func_001311BC(MagScene *, int, int, int) ASM_NOTHROW;
@@ -140,7 +149,6 @@ struct ObjAE9F4 : public Base1_AE9F4, public Base2_AE9F4 {
 };
 extern int D_002F9428;
 extern int D_002F9430;
-static inline unsigned int padTrigU_F40(int p) { return ((BedPad *)p)->m_trigger; }
 extern MnuRpkEntry D_002ACA20[];
 extern MnuBoardTblEnt D_002ABDB8[];
 struct PadAB4E0 {
@@ -186,8 +194,8 @@ extern const char D_002F9268[];
 extern const char D_002F9278[];
 extern int D_002A7798;
 extern int D_002A87E8;
-extern int D_002ABAD8;
-extern int D_002AC4E0;
+extern MnuRpkEntry D_002ABAD8[];
+extern char D_002AC4E0[0x80];
 extern int D_002AC788;
 extern int D_002B5F38;
 extern int D_002B60C0;
@@ -750,7 +758,7 @@ ObjAD72C::~ObjAD72C()
     func_0018BC18((MnuRpk *)(&((MnuBoard *)this)->m_rpk), 2);
 }
 
-extern "C" int func_001AD7D4(int arg0)
+extern "C" const char *func_001AD7D4(int arg0)
 {
     for (int i = 0; D_002ABDB8[i].m_key != -1; i++) {
         if (arg0 == D_002ABDB8[i].m_key) {
@@ -1302,7 +1310,102 @@ INCLUDE_RODATA("asm/nonmatchings/unk/001A6830", D_002FABE8);
 
 INCLUDE_RODATA("asm/nonmatchings/unk/001A6830", D_002FABF0);
 
-INCLUDE_ASM("asm/nonmatchings/unk/001A6830", func_001AD96C);
+extern "C" int func_001AD96C(MnuBoard *board, const BedPad *input)
+{
+    register MnuBoard *self PS2_REG("$18") = board;
+    register const BedPad *pad PS2_REG("$17") = input;
+    int result = 0;
+    if (!self->m_open) {
+        return -1;
+    }
+
+    switch (self->m_step0) {
+    case 0:
+        self->m_skipClose = 0;
+        self->m_step0 = 1;
+        // fall through
+    case 1: {
+        register const char *suffix PS2_REG("$16") = ".tm2";
+        register char *filename PS2_REG("$17") = D_002AC4E0;
+        self->m_skipClose = 0;
+        self->m_step0 = 2;
+        strcpy(filename, func_001AD7D4(self->m_unk10B8));
+        strcpy(strlen(filename) + filename, suffix);
+        func_0018F808(&self->m_rpk.m_loader, D_002ABAD8, "data/mnurpk/mnuboard.rpk", 1);
+        break;
+    }
+    case 2:
+        if (func_0018FEBC(&self->m_rpk.m_loader)) {
+            self->m_step0 = 3;
+        }
+        break;
+    case 3: {
+        MnuRpk *rpk = &self->m_rpk;
+        func_001ADC0C(self);
+        self->m_step0 = 4;
+        func_00131184(&((MagSystem *)self->m_sys)->m_scene, D_007B205C->m_unk164, 7, 0);
+        func_0018F09C(rpk);
+        func_0018F060(rpk);
+        break;
+    }
+    case 4: {
+        int mode = self->m_mode;
+        int advance;
+        int second;
+        switch (mode) {
+        case 0: {
+            int step = func_001ADCD8(self, pad);
+            if (step) {
+                if (step == 1) {
+                    advance = 6;
+                    goto close;
+                }
+                goto update;
+            }
+            break;
+        }
+        case 1:
+            second = func_001ADDD0(self, pad);
+            if (second) {
+                if (second == mode) {
+                    advance = 6;
+close:
+                    self->m_step0 = advance;
+                }
+            }
+            break;
+        }
+update:
+        func_001ADC6C(self, pad);
+        break;
+    }
+    case 6: {
+        register int next PS2_REG("$16") = 7;
+        func_001311BC(&((MagSystem *)self->m_sys)->m_scene, D_007B205C->m_unk168, next, 0);
+        self->m_step0 = next;
+        break;
+    }
+    case 7: {
+        bool ready = !(func_00131550(&((MagSystem *)self->m_sys)->m_scene) < 5);
+        if (ready == true) {
+            self->m_rpk.m_unk04 = 0;
+            self->m_step0 = 8;
+        }
+        break;
+    }
+    case 5:
+    case 8:
+    default:
+        int *flags = &D_007B2060->m_flags;
+        result = 1;
+        *flags &= ~0x40000000;
+        func_0018F0B4(&self->m_rpk);
+        self->m_step0 = 0;
+        self->m_subStep = 0;
+        break;
+    }
+    return result;
+}
 
 extern "C" int func_001ADBD8(MnuBoard *arg0)
 {
@@ -1324,7 +1427,7 @@ extern "C" void func_001ADC0C(MnuBoard *arg0)
     rpk->m_unk04 = 1;
 }
 
-extern "C" int func_001ADC6C(MnuBoard *arg0)
+extern "C" int func_001ADC6C(MnuBoard *arg0, const BedPad *)
 {
     int *p;
     bool ok;
@@ -1341,7 +1444,7 @@ extern "C" int func_001ADC6C(MnuBoard *arg0)
 // NON_MATCHING: 19/62 differ, 4 relocs differ, 20 edits
 #ifdef NON_MATCHING
 extern "C" int func_0017F8FC(void *, int);
-extern "C" int func_001ADCD8(MnuBoard *arg0)
+extern "C" int func_001ADCD8(MnuBoard *arg0, const BedPad *)
 {
     int ret = 0;
     switch (arg0->m_subStep) {
@@ -1376,7 +1479,7 @@ INCLUDE_ASM("asm/nonmatchings/unk/001A6830", func_001ADCD8);
 
 // NON_MATCHING: 8/77 differ, 8 edits
 #ifdef NON_MATCHING
-extern "C" int func_001ADDD0(MnuBoard *arg0, int arg1)
+extern "C" int func_001ADDD0(MnuBoard *arg0, const BedPad *arg1)
 {
     int ret = 0;
     int step = 1;
@@ -1399,7 +1502,7 @@ extern "C" int func_001ADDD0(MnuBoard *arg0, int arg1)
     default:
         break;
     }
-    if ((padTrigU_F40(arg1) >> 13) & 1) {
+    if ((arg1->m_trigger >> 13) & 1) {
         step = 4;
         func_001311BC((MagScene *)((char *)arg0->m_sys + 0x12540), 0xF, 7, 0);
         arg0->m_subStep = step;
@@ -1522,7 +1625,8 @@ extern "C" int func_001AE1E0()
 }
 
 
-INCLUDE_RODATA("asm/nonmatchings/unk/001A6830", D_002FAC50);
+// The empty name starts on a 16-byte boundary after the board's jump table.
+extern const char D_002FAC50[8] ALIGNED(16) = "";
 
 INCLUDE_RODATA("asm/nonmatchings/unk/001A6830", D_002FAC58);
 

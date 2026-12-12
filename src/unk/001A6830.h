@@ -15,7 +15,7 @@ struct GamItem;
 
 struct MnuBoardTblEnt {
     int m_key;
-    int m_val;
+    const char *m_val;
 }; // size 0x08
 
 // Option menu (MagLifeMenuOpt + 0x40, size 0x10E8)

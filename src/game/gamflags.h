@@ -7,7 +7,9 @@ struct MagGameState {
     unsigned char m_unk58[0x5C];
     int m_unkB4;
     unsigned int m_unkB8;
-    unsigned char m_unkBC[0xB0];
+    unsigned char m_unkBC[0xA8];
+    int m_unk164;
+    int m_unk168;
     int m_unk16C;
     int m_unk170;
     unsigned int m_unk174;
