@@ -257,6 +257,8 @@ extern "C" void func_00191C00(void *, int, int, int, int);
 extern "C" void func_001CF95C(GamMan *);
 extern "C" void func_001CDBF0(GamMan *);
 extern "C" void func_001C143C(GamMan *);
+extern "C" void func_001DD414(GamTrgMan *);
+extern "C" void func_001E0F1C(GamSndMan *);
 extern "C" void func_001CF518(GamMan *, int);
 extern "C" void func_001E77B4(void *, int);
 struct GamList16 {
@@ -441,7 +443,7 @@ extern "C" int func_00118F30__9MagSystemii(...);
 extern "C" int func_00163AB8(...);
 extern "C" void func_0017F5E8(SndMan *, int);
 extern "C" int func_00180B30(...);
-extern "C" int func_001C0D70(...);
+extern "C" void func_001C0D70(GamMan *);
 extern "C" int func_001C2848(...);
 extern "C" int func_001C96C8(...);
 extern "C" void func_001CB8E4(int, int, int, int);
@@ -465,13 +467,110 @@ static inline void *gamSub22220() {
 
 extern "C" int func_001BE414(int);
 
-extern "C" void func_001C0D44(int arg0)
+extern "C" void func_001C0D44(GamMan *self)
 {
-    func_001C4FA4(reinterpret_cast<GamMan *>(arg0));
-    func_001C0D70(arg0);
+    func_001C4FA4(self);
+    func_001C0D70(self);
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/gamman", func_001C0D70);
+extern "C" void func_001C0D70(GamMan *self)
+{
+    self->m_sysFlg2 = 0x8000;
+    self->m_vcount = 0;
+    self->m_sysFlg = 0;
+    self->m_pcCostume2 = self->m_pcCostume = self->m_murderChrNo = self->m_dogChrNo = self->m_pcChrNo = -1;
+    self->m_unk21FE0 = 0;
+    self->m_pcLastMot = -1;
+    self->m_pcEquipItemChrID = -1;
+    self->m_pc = 0;
+    self->m_dog = 0;
+
+    typedef GamPool<GamStatElem, 0x100> StatPool;
+    StatPool *stats = new StatPool;
+    stats->init();
+    self->m_unk2246C = stats;
+    stats->clearUsed();
+
+    BedMemory *memory = &D_006E9800;
+    const char *file = D_002FB3C8;
+    DOOR_OBJ_HEAD *door = static_cast<DOOR_OBJ_HEAD *>(memory->alloc(0x5020, file, 0x156, 0, 1));
+    self->m_doorObjHead = door;
+    self->m_doorObj = reinterpret_cast<DOOR_OBJ *>(door + 1);
+    self->m_unk18BC0 = static_cast<GamElem18BC0 *>(memory->alloc(0x600, file, 0x159, 0, 1));
+    self->m_unk18BC4 = static_cast<GamPair *>(memory->alloc(0xC00, file, 0x15B, 0, 1));
+    self->m_unk1F240 = static_cast<int *>(memory->alloc(0x5A4, file, 0x15E, 0, 1));
+    self->m_evtPack = reinterpret_cast<int>(memory->alloc(0xA0000, file, 0x15F, 0, 1));
+    self->m_unk1A680 = reinterpret_cast<int>(memory->alloc(0x4000, file, 0x161, 0, 1));
+    self->m_unk1F248 = reinterpret_cast<int>(memory->alloc(0x42000, file, 0x162, 0, 1));
+    memset(self->m_unk1F240, 0, 0x5A4);
+
+    register int eight PS2_REG("$16") = 8;
+    register int one PS2_REG("$17") = 1;
+    register int four PS2_REG("$19") = 4;
+    register int five PS2_REG("$20") = 5;
+    register int minusOne PS2_REG("$18") = -1;
+    self->m_unk21F8C = 0;
+    self->m_unk21F90 = one;
+    self->m_unk21F94 = one;
+    self->m_unk21F98 = four;
+    self->m_unk21F9C = five;
+    self->m_unk21FA4 = eight;
+    self->m_unk21FA8 = eight;
+    self->m_unk22214 = minusOne;
+    self->m_unk22218 = 0x80;
+
+    func_001C9C1C(self, 0, 5);
+    func_001C9C1C(self, 1, self->m_unk21F98);
+    func_001C9C1C(self, 2, self->m_unk21FA8);
+    func_001C9C1C(self, 3, self->m_unk21FA4);
+    func_001C9C1C(self, 6, self->m_unk21F8C);
+    func_001DD414(reinterpret_cast<GamTrgMan *>(self->m_trg));
+    func_001E0F1C(self->getGamSnd());
+
+    self->m_unk22A84 = minusOne;
+    memset(self->m_unk222E4, 0, sizeof(self->m_unk222E4));
+    self->m_emyParam = 0;
+    DOOR_OBJ_HEAD *doorHead = self->m_doorObjHead;
+    int three = 3;
+    int seven = 7;
+    int two = 2;
+    int nine = 9;
+    int eleven = 0xB;
+    int first = 0x7F;
+    int second = 0x6F;
+    int third = 0x27F;
+    int fourth = 0x2FF;
+    int invalidOffset = -0x33333334;
+    self->m_unk225F4[5] = eight;
+    self->m_unk225F4[6] = four;
+    self->m_unk225F4[7] = five;
+    self->m_unk225F4[8] = seven;
+    self->m_unk225F4[9] = two;
+    self->m_unk225F4[10] = nine;
+    self->m_unk225F4[11] = eleven;
+    self->m_unk225F4[13] = one;
+    self->m_unk225F4[4] = three;
+    self->m_unk225F4[14] = three;
+    self->m_unk225F4[15] = three;
+    self->m_unk225F4[16] = three;
+    self->m_unk225F4[17] = three;
+    self->m_unk225F4[18] = three;
+    self->m_unk225F4[19] = three;
+    self->m_unk225F4[20] = three;
+    self->m_unk225F4[21] = three;
+    self->m_unk225F4[22] = three;
+    self->m_unk225F4[23] = three;
+    self->m_unk225F4[24] = three;
+    self->m_unk225F4[25] = three;
+    self->m_unk225F4[0] = first;
+    self->m_unk225F4[1] = second;
+    self->m_unk225F4[2] = third;
+    self->m_unk225F4[3] = fourth;
+    self->m_unk225F4[12] = 0;
+    doorHead->m_unk08 = 0;
+    self->m_unk1A684 = invalidOffset;
+    func_001C143C(self);
+}
 
 extern "C" void func_001C1378(GamMan *arg0)
 {
