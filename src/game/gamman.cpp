@@ -8,6 +8,7 @@
 #include "spr/sprtexture.h"
 #include "unk/Eff0.h"
 #include "unk/0020ED9C.h"
+#include "mag/magscene_actor.h"
 #include "dog/dogcamera.h"
 #include "dog/dogactor.h"
 #include "bed/bedmemory.h"
@@ -85,8 +86,10 @@ struct GamColliQuad {
 };
 extern "C" void func_001C3D38(GamMan *);
 extern "C" void func_001E15D0(void *, void *);
-extern "C" void func_001D10D0(GamMan *, unsigned int, int);
+extern "C" int func_001D10D0(GamMan *, unsigned int, int);
 extern "C" int func_001D1410(GamMan *, unsigned int, int);
+extern "C" void func_001D0EFC(GamMan *, ACHRstat *, int, float);
+extern "C" float func_001D4A3C(GamMan *, unsigned int, int);
 inline void *operator new(unsigned int, void *p) throw() { return p; }
 extern "C" void func_001DB520(void *, int, void *);
 extern int *D_007B2060;
@@ -4865,10 +4868,10 @@ static inline void getColPrm_D0EFC(ObjStat *o, void *theOut) { *(tagColParam *)t
 extern "C" char *X_func_001E79C0_D0EFC(void *, int) asm("func_001E79C0");
 extern "C" void *X___builtin_new_D0EFC(unsigned int) asm("__builtin_new");
 extern "C" void X_func_001F47F0_D0EFC(void *, unsigned int, int, void *) asm("func_001F47F0");
-extern "C" void func_001D0EFC(int arg0, ObjStat *arg1, int arg2, float fparg0) {
+extern "C" void func_001D0EFC(GamMan *arg0, ACHRstat *arg1, int arg2, float fparg0) {
     char sp10[32];
-    int *s2 = (int *)((char *)arg1 + 0x3E4);
-    func_001D544C((GamMan *)arg0, arg1->m_oid, (void *)sp10, 1);
+    int *s2 = &arg1->m_unk3E4;
+    func_001D544C(arg0, arg1->m_oid, (void *)sp10, 1);
     if (!arg1->checkFlg(0x08000000)) {
         tagColParam sp30;
         getColPrm_D0EFC(arg1, &sp30);
