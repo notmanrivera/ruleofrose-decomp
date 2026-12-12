@@ -69,7 +69,10 @@ struct EmyMain {
     EmyOut *m_curOut;                   // +0x44
     EmyOut *m_unk48[0x28];              // +0x48..+0xE7
     int m_unkE8;                        // +0xE8
-    unsigned char m_padEC[0x3C];        // +0xEC..+0x127
+    union {
+        int m_stateModes[15];           // +0xEC..+0x127
+        unsigned char m_padEC[0x3C];
+    };
     unsigned char m_stateFlags[0x28];   // +0x128..+0x14F
     int m_unk150;                       // +0x150
     int m_unk154;                       // +0x154..+0x1C3 (0x70 bytes zeroed in ctor)

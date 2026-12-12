@@ -3,6 +3,7 @@
 #include "game/gamman.h"
 #include "game/gamtrg.h"
 #include "mag/magsystem.h"
+extern "C" int func_0010423C(int, int);
 extern "C" int func_001D19A8(GamMan *, unsigned int);
 extern MagSystem D_006E9840;
 
@@ -82,7 +83,165 @@ static inline int PigCheckBlocked(PigMain *self, int idx)
     return 0;
 }
 
+// NON_MATCHING: 2/257 differ, 2 edits
+#ifdef NON_MATCHING
+extern "C" void func_00166A1C(EmyOut *, int, void *, EmyMain *);
+extern "C" int func_0015B5EC(ObjStat *);
+extern "C" int func_0015B8B8(ObjStat *);
+extern int _vt$15DwfOutDisappear;
+extern int _vt$12DwfOutAppear;
+extern int _vt$13DwfOutAtkNear;
+extern int _vt$10DwfOutDead;
+extern int _vt$12DwfOutStared;
+extern int _vt$9DwfOutWin;
+extern int _vt$11DwfOutSerch;
+extern int _vt$10DwfOutWalk;
+extern int _vt$10DwfOutWait;
+extern int _vt$12DwfOutAtkFar;
+extern int _vt$12DwfOutPickup;
+extern int _vt$11PigOutParts;
+extern int _vt$12PigOutTackle;
+extern int _vt$10DwfOutFort;
+extern int _vt$14DwfOutIrritate;
+extern int _vt$10PigOutTest;
+
+extern "C" void func_0015A17C(PigMain *self)
+{
+    register int ten PS2_REG("$3") = 10;
+    register int two PS2_REG("$8") = 2;
+    register int mode46 PS2_REG("$9") = 46;
+    register int mode36 PS2_REG("$10") = 36;
+    register int eight PS2_REG("$11") = 8;
+    register int nine PS2_REG("$12") = 9;
+    register int fourteen PS2_REG("$13") = 14;
+    register int fifteen PS2_REG("$14") = 15;
+    register int one PS2_REG("$2") = 1;
+    register int three PS2_REG("$5") = 3;
+    register int seven PS2_REG("$6") = 7;
+    register int eleven PS2_REG("$7") = 11;
+
+    self->m_stateModes[1] = ten;
+    self->m_stateModes[6] = two;
+    self->m_stateModes[8] = mode46;
+    self->m_stateModes[9] = mode36;
+    self->m_stateModes[11] = eight;
+    self->m_stateModes[12] = nine;
+    self->m_stateModes[13] = fourteen;
+    self->m_stateModes[14] = fifteen;
+    self->m_stateModes[2] = three;
+    self->m_stateModes[3] = seven;
+    self->m_stateModes[4] = eleven;
+    self->m_stateModes[0] = one;
+    self->m_stateModes[10] = one;
+    self->m_stateFlags[0] = one;
+    self->m_stateFlags[2] = one;
+    self->m_stateFlags[7] = one;
+    self->m_stateFlags[3] = one;
+    self->m_stateFlags[11] = one;
+    self->m_stateFlags[10] = one;
+    self->m_stateFlags[12] = one;
+    self->m_stateFlags[13] = one;
+    self->m_stateFlags[5] = one;
+    self->m_stateFlags[15] = one;
+    self->m_unk266 = 0;
+    self->m_unk265 = 0;
+    self->m_unk264 = 0;
+    self->m_stateFlags[1] = 0;
+    self->m_stateFlags[8] = 0;
+    self->m_stateFlags[9] = 0;
+    self->m_stateFlags[4] = 0;
+    self->m_stateFlags[6] = 0;
+    self->m_stateFlags[14] = 0;
+    self->m_stateFlags[16] = 0;
+
+    EmyOut *out;
+    out = (EmyOut *)operator new(0x38);
+    func_00166A1C(out, self->m_id, self->m_objStat, self);
+    out->m_vtbl = &_vt$15DwfOutDisappear;
+    self->m_unk48[1] = out;
+
+    out = (EmyOut *)operator new(0x38);
+    func_00166A1C(out, self->m_id, self->m_objStat, self);
+    out->m_vtbl = &_vt$12DwfOutAppear;
+    self->m_unk48[2] = out;
+
+    out = (EmyOut *)operator new(0x84);
+    func_00166A1C(out, self->m_id, self->m_objStat, self);
+    out->m_vtbl = &_vt$13DwfOutAtkNear;
+    self->m_unk48[3] = out;
+
+    out = (EmyOut *)operator new(0x40);
+    func_00166A1C(out, self->m_id, self->m_objStat, self);
+    out->m_vtbl = &_vt$10DwfOutDead;
+    self->m_unk48[4] = out;
+
+    out = (EmyOut *)operator new(0x48);
+    func_00166A1C(out, self->m_id, self->m_objStat, self);
+    out->m_vtbl = &_vt$12DwfOutStared;
+    self->m_unk48[5] = out;
+
+    out = (EmyOut *)operator new(0x40);
+    func_00166A1C(out, self->m_id, self->m_objStat, self);
+    out->m_vtbl = &_vt$9DwfOutWin;
+    self->m_unk48[6] = out;
+
+    out = (EmyOut *)operator new(0x38);
+    func_00166A1C(out, self->m_id, self->m_objStat, self);
+    out->m_vtbl = &_vt$11DwfOutSerch;
+    self->m_unk48[7] = out;
+
+    out = (EmyOut *)operator new(0x50);
+    func_00166A1C(out, self->m_id, self->m_objStat, self);
+    out->m_vtbl = &_vt$10DwfOutWalk;
+    self->m_unk48[8] = out;
+
+    out = (EmyOut *)operator new(0x38);
+    func_00166A1C(out, self->m_id, self->m_objStat, self);
+    out->m_vtbl = &_vt$10DwfOutWait;
+    self->m_unk48[9] = out;
+
+    out = (EmyOut *)operator new(0x40);
+    func_00166A1C(out, self->m_id, self->m_objStat, self);
+    out->m_vtbl = &_vt$12DwfOutAtkFar;
+    self->m_unk48[10] = out;
+
+    out = (EmyOut *)operator new(0x40);
+    func_00166A1C(out, self->m_id, self->m_objStat, self);
+    out->m_vtbl = &_vt$12DwfOutPickup;
+    self->m_unk48[11] = out;
+
+    out = (EmyOut *)operator new(0x3c);
+    func_00166A1C(out, self->m_id, self->m_objStat, self);
+    out->m_vtbl = &_vt$11PigOutParts;
+    self->m_unk48[12] = out;
+
+    out = (EmyOut *)operator new(0x44);
+    func_00166A1C(out, self->m_id, self->m_objStat, self);
+    out->m_vtbl = &_vt$12PigOutTackle;
+    self->m_unk48[13] = out;
+
+    out = (EmyOut *)operator new(0x68);
+    func_00166A1C(out, self->m_id, self->m_objStat, self);
+    out->m_vtbl = &_vt$10DwfOutFort;
+    self->m_unk48[14] = out;
+
+    out = (EmyOut *)operator new(0x44);
+    func_00166A1C(out, self->m_id, self->m_objStat, self);
+    out->m_vtbl = &_vt$14DwfOutIrritate;
+    self->m_unk48[15] = out;
+
+    out = (EmyOut *)operator new(0x38);
+    func_00166A1C(out, self->m_id, self->m_objStat, self);
+    out->m_vtbl = &_vt$10PigOutTest;
+    self->m_unk48[16] = out;
+
+    self->m_unk268 = func_0015B5EC((ObjStat *)self->m_objStat);
+    self->m_unk26C = func_0015B8B8((ObjStat *)self->m_objStat);
+    self->m_unk06 = func_0010423C(0, 2);
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/unk/PigMain", func_0015A17C);
+#endif
 
 extern "C" void PigMain__vfunc_01(PigMain *self, int flags)
 {
@@ -461,7 +620,6 @@ static inline int PigAnimDone(EmyOut *self)
 class TskEnemyMove;
 extern ObjStat *D_007A3350;
 extern ObjStat *D_007A3354;
-extern "C" int func_0010423C(int, int);
 extern "C" int func_001694CC(EmyOut *, int);
 extern "C" int func_00169F94(unsigned int, int, unsigned int, float);
 extern "C" void func_001D10D0(GamMan *, unsigned int, int);
