@@ -50,7 +50,8 @@ struct MnuTitle {
     int m_open;                         // +0x4D6C
     int m_cursor[9];                    // +0x4D70..0x4D93
     int m_max[3];                       // +0x4D94..0x4D9F
-    unsigned char m_pad4DA0[0x18];      // +0x4DA0
+    unsigned char m_pad4DA0[0x14];      // +0x4DA0
+    int m_unk4DB4;                      // +0x4DB4
     int m_unk4DB8;                      // +0x4DB8
     int m_unk4DBC;                      // +0x4DBC
     unsigned char m_pad4DC0[0x04];      // +0x4DC0
