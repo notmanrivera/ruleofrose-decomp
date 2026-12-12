@@ -326,7 +326,10 @@ struct ScrVarBufAW {
 };
 
 struct ScrVarBufB {
-    unsigned char m_bytes[0x800];       // +0x000..+0x7FF (bit-addressed flags: 0x1B00 bits base + 512 bits/lang)
+    union {
+        unsigned char m_bytes[0x800];  // bit-addressed flags: 0x1B00 bits base + 512 bits/lang
+        unsigned int m_words[0x200];
+    };
 };
 
 struct ScrVarSaveB {

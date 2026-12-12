@@ -18,12 +18,18 @@
 #include "sdk/stddef.h"
 #include "sdk/stdio.h"
 #include "mag/magsystem.h"
+struct SndMan;
+extern "C" void func_00135B78(MagScene *);
+extern "C" void func_001E1FA4(GamSndMan *);
+extern "C" void func_001DDC80(GamTrgMan *);
+extern "C" void func_001DDAA8(GamTrgMan *);
+extern "C" void func_001CF6BC(GamMan *, int, int *);
 extern "C" void func_001C6A40(GamMan *, unsigned int flags);
 extern "C" void func_001C65E8(GamMan *, int) ASM_NOTHROW;
 extern "C" int func_001C58B8(GamMan *, int);
 extern "C" void func_001CD404(GamMan *);
 extern "C" void func_001CBB80(GamMan *, int);
-extern "C" void func_001C4FA4();
+extern "C" void func_001C4FA4(GamMan *);
 extern "C" int func_001CBAFC(GamMan *, int);
 extern "C" void func_001CB24C(GamMan *, int);
 extern "C" int func_001CB384(GamMan *, int);
@@ -431,14 +437,14 @@ extern int D_00727BD0;
 extern "C" int func_00118ED8__9MagSystemiii(...);
 extern "C" int func_00118F30__9MagSystemii(...);
 extern "C" int func_00163AB8(...);
-extern "C" int func_0017F5E8(...);
+extern "C" void func_0017F5E8(SndMan *, int);
 extern "C" int func_00180B30(...);
 extern "C" int func_001C0D70(...);
 extern "C" int func_001C2848(...);
 extern "C" int func_001C96C8(...);
 extern "C" void func_001CB8E4(int, int, int, int);
 extern "C" int func_001CBEDC(...);
-extern "C" int func_001CED18(...);
+extern "C" void func_001CED18(GamMan *);
 extern "C" int func_001DA740(...);
 extern int D_002B8A10;
 extern int D_002B8BF0;
@@ -446,7 +452,7 @@ extern int D_002B8F50;
 extern int D_006E9840;
 extern GamTaskMan D_007A3D80;
 extern int D_007B2140;
-extern int D_007B2580;
+extern SndMan D_007B2580;
 // Translated mechanically from m2c drafts: only what matches byte for byte.
 
 static inline void *gamSub22220() {
@@ -459,7 +465,7 @@ extern "C" int func_001BE414(int);
 
 extern "C" void func_001C0D44(int arg0)
 {
-    func_001C4FA4();
+    func_001C4FA4(reinterpret_cast<GamMan *>(arg0));
     func_001C0D70(arg0);
 }
 
@@ -875,9 +881,9 @@ extern "C" void func_001C4F70(GamMan *arg0, int arg1)
     func_00118F30__9MagSystemii((int)&D_006E9840, arg0->m_pcChrNo, arg1);
 }
 
-extern "C" void func_001C4FA4()
+extern "C" void func_001C4FA4(GamMan *self)
 {
-    func_001CED18();
+    func_001CED18(self);
 }
 
 INCLUDE_ASM("asm/nonmatchings/game/gamman", func_001C4FC0);
@@ -1744,7 +1750,7 @@ extern "C" int func_001C7494(GamMan *arg0)
 extern "C" void func_001C7500(GamMan *arg0, int arg1)
 {
     char *snd = (char *)&D_007B2580;
-    func_0017F5E8((int)snd, 8);
+    func_0017F5E8((SndMan *)snd, 8);
     func_00180B30((int)snd, 0xB);
     func_00180B30((int)snd, 0x20);
     func_00180B30((int)snd, 0x40);
@@ -1759,7 +1765,7 @@ extern "C" void func_001C7500(GamMan *arg0, int arg1)
 extern "C" void func_001C75BC(GamMan *arg0, int arg1)
 {
     char *snd = (char *)&D_007B2580;
-    func_0017F5E8((int)snd, 8);
+    func_0017F5E8((SndMan *)snd, 8);
     func_00180B30((int)snd, 0x20);
     func_00180B30((int)snd, 0x40);
 
@@ -1772,14 +1778,14 @@ extern "C" void func_001C75BC(GamMan *arg0, int arg1)
 
 extern "C" void func_001C766C(GamMan *arg0)
 {
-    func_0017F5E8((int)&D_007B2580, 8);
+    func_0017F5E8((SndMan *)&D_007B2580, 8);
     func_00180B30((int)&D_007B2580, 0x1F);
     func_001C2848((int)arg0, arg0->m_chapter, 1);
 }
 
 extern "C" void func_001C76CC(GamMan *arg0)
 {
-    func_0017F5E8((int)&D_007B2580, 8);
+    func_0017F5E8((SndMan *)&D_007B2580, 8);
     func_00180B30((int)&D_007B2580, 0xC);
     func_001C2848((int)arg0, arg0->m_chapter, 0);
 }
@@ -3998,7 +4004,95 @@ extern "C" void func_001CD954(GamMan *arg0)
     reinterpret_cast<GamSysWork4440 *>(D_007A4440.m_varBufA)->m_unk148 = c2;
 }
 
+// NON_MATCHING: 9/219 differ, 3 relocs differ, 13 edits
+#ifdef NON_MATCHING
+extern "C" void func_001CDBF0(GamMan *self)
+{
+    self->m_unk21F7C = -1;
+    MagSystem *system = reinterpret_cast<MagSystem *>(&D_006E9840);
+    MagScene *scene = &system->m_scene;
+    func_00135B78(scene);
+
+    GamList<GamStatElem> *stats = self->m_unk2246C;
+    if (stats->size() != 0) {
+        stats->clear();
+    }
+    func_001C7210(&D_007812C0, 1, 0, 0);
+    self->m_unk22530 = 0;
+    reinterpret_cast<MagSystem *>(&D_006E9840)->func_0011948C();
+    func_001CB24C(self, -1);
+    func_001CB384(self, -1);
+
+    DOOR_OBJ *door = self->m_doorObj;
+    for (int i = 0; i < self->m_doorObjHead->m_unk08; ++i, ++door) {
+        door->m_unk04 &= ~0x8000;
+    }
+
+    ScrVarBufB *vars = reinterpret_cast<ScrVarBufB *>(D_007A4440.m_varBufB);
+    if (static_cast<int>(vars->m_words[7]) >= 0) {
+        int noActor = -1;
+        if ((vars->m_words[2] & 0x8000) == 0) {
+            func_001C7A4C(self, 0xA00);
+            self->m_findTargetItem = 0xA00;
+        } else {
+            self->m_pcEquipItemChrID = noActor;
+        }
+        func_001C7DEC(self);
+        register ScrMan *script PS2_REG("$5") = &D_007A4440;
+        register unsigned int byteOffset PS2_REG("$4") = 6 * sizeof(unsigned int);
+        register unsigned int *flags PS2_REG("$3") =
+            reinterpret_cast<unsigned int *>(&script->m_varBufB[byteOffset]);
+        register unsigned int keepFirst PS2_REG("$6") = ~1U;
+        register unsigned int keepSecond PS2_REG("$7") = ~2U;
+        *flags &= keepFirst;
+        register unsigned int keepThird PS2_REG("$8") = ~4U;
+        flags = reinterpret_cast<unsigned int *>(&script->m_varBufB[byteOffset]);
+        *flags &= keepSecond;
+        register unsigned int keepFourth PS2_REG("$9") = ~8U;
+        flags = reinterpret_cast<unsigned int *>(&script->m_varBufB[byteOffset]);
+        *flags &= keepThird;
+        flags = reinterpret_cast<unsigned int *>(&script->m_varBufB[byteOffset]);
+        *flags &= keepFourth;
+    }
+
+    int keepBuf = self->m_unk225E8;
+    func_00218470("drop_stat() : m_p_keep_buf %x \n", keepBuf);
+    SndMan *sound = &D_007B2580;
+    int firstChannel = 1;
+    GamTrgMan *triggers = reinterpret_cast<GamTrgMan *>(self->m_trg);
+    int effectChannel = 8;
+    func_0017F5E8(sound, firstChannel);
+    func_0017F5E8(sound, effectChannel);
+    func_001E1FA4(reinterpret_cast<GamSndMan *>(self->m_snd));
+
+    self->m_callBackMenu[0] = 0;
+    self->m_callBackMenu[1] = 0;
+    self->m_callBackEhon[0] = 0;
+    self->m_callBackEhon[1] = 0;
+    self->m_callBackSeqEvt[0] = 0;
+    self->m_callBackSeqEvt[1] = 0;
+    int fade[7];
+    fade[4] = 0;
+    func_001CF95C(self);
+    func_001CF6BC(self, 0, fade);
+    func_001CBD0C(self, 0);
+    func_0020F0C8(&D_007A4440, 1);
+    func_001CED18(self);
+    func_001DDC80(triggers);
+    func_001DDAA8(triggers);
+
+    register int first PS2_REG("$3") = 0x7F;
+    register int second PS2_REG("$4") = 0x6F;
+    register int third PS2_REG("$5") = 0x27F;
+    register int fourth PS2_REG("$2") = 0x2FF;
+    self->m_unk225F4[3] = fourth;
+    self->m_unk225F4[1] = second;
+    self->m_unk225F4[2] = third;
+    self->m_unk225F4[0] = first;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/gamman", func_001CDBF0);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/game/gamman", func_001CDF5C);
 
@@ -4141,7 +4235,7 @@ static inline S2dMes *getS2dMes()
     return (S2dMes *)(D_006FBD80 + off);
 }
 
-extern "C" void func_001CF6BC(int arg0, int arg1, int *arg2)
+extern "C" void func_001CF6BC(GamMan *arg0, int arg1, int *arg2)
 {
     if (arg1 != 0) {
         getS2dMes()->setMessageSpriteDispOn_(3, arg2[0], true);
