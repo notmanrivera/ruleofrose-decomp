@@ -69,6 +69,10 @@ extern "C" void func_00218470(const char *, ...);
 extern "C" void func_001CA38C(GamMan *, unsigned short, char *, int);
 extern BedMemory D_006E9800;
 extern const char D_002FB3C8[];
+extern const char D_002FB418[];
+extern const char D_002FB438[];
+extern "C" void func_001E4458(GamSndMan *, char *, void *, int);
+void heapFree(void *);
 extern "C" int func_001C8598(GamMan *, unsigned short, int);
 extern "C" void func_001CB4F0(GamMan *, int, void *);
 extern "C" unsigned int func_001F6578(unsigned short, float *, float *);
@@ -1710,7 +1714,116 @@ extern "C" void func_001C76CC(GamMan *arg0)
     func_001C2848((int)arg0, arg0->m_chapter, 0);
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/gamman", func_001C772C);
+extern "C" void func_001C772C(GamMan *self, unsigned short item, int useEquipped)
+{
+    static const char path6401[] = "data/snd/xv/6401.se";
+    static const char bank6401[] = "6401.se";
+    static const char path6402[] = "data/snd/xv/6402.se";
+    static const char bank6402[] = "6402.se";
+    static const char path6405[] = "data/snd/xv/6405.se";
+    static const char bank6405[] = "6405.se";
+    static const char path6406[] = "data/snd/xv/6406.se";
+    static const char bank6406[] = "6406.se";
+    static const char path6403[] = "data/snd/xv/6403.se";
+    static const char bank6403[] = "6403.se";
+    static const char path6404[] = "data/snd/xv/6404.se";
+    static const char bank6404[] = "6404.se";
+    static const char path6408[] = "data/snd/xv/6408.se";
+    static const char bank6408[] = "6408.se";
+    static const char path6407[] = "data/snd/xv/6407.se";
+    static const char bank6407[] = "6407.se";
+
+    int itemID = item;
+    void *buffer = D_006E9800.alloc(0x18040, D_002FB3C8, 0x11DD, 0, 1);
+    if (useEquipped != 0) {
+        itemID = self->m_pcEquipItem;
+    }
+
+    const char *path;
+    const char *bank;
+    switch (itemID) {
+    case 0xA36:
+    case 0xA37:
+    case 0xA40:
+    case 0xA41:
+    case 0xAFD:
+    case 0xAFE:
+    case 0xAFF:
+    case 0xB00:
+    case 0xB01:
+        path = path6401;
+        bank = bank6401;
+        break;
+    case 0xB33:
+        path = path6401;
+        bank = bank6401;
+        break;
+    case 0xA38:
+        path = path6402;
+        bank = bank6402;
+        break;
+    case 0xB35:
+        path = path6402;
+        bank = bank6402;
+        break;
+    case 0xA39:
+    case 0xA44:
+        path = path6405;
+        bank = bank6405;
+        break;
+    case 0xB32:
+        path = path6405;
+        bank = bank6405;
+        break;
+    case 0xA3A:
+        path = path6406;
+        bank = bank6406;
+        break;
+    case 0xA3C:
+        path = path6404;
+        bank = bank6404;
+        break;
+    case 0xA3D:
+    case 0xB25:
+        path = path6408;
+        bank = bank6408;
+        break;
+    case 0xB36:
+        path = path6408;
+        bank = bank6408;
+        break;
+    case 0xA3E:
+    case 0xA43:
+        path = path6407;
+        bank = bank6407;
+        break;
+    case 0xA3B:
+    case 0xB27:
+    case 0xB31:
+    case 0xB34:
+        path = path6403;
+        bank = bank6403;
+        break;
+    default:
+        path = D_002FB438;
+        bank = D_002FB418;
+        break;
+    }
+
+    FileReader reader;
+    FileReadReq req;
+    int readFlag = 1;
+    req.m_name = path;
+    req.m_buf = buffer;
+    req.m_size = 0x18000;
+    req.m_unk08 = readFlag;
+    req.m_unk20 = readFlag;
+    req.m_unk14 = 0;
+    req.m_offset = 0;
+    reader.func_001BE524(&req, 0);
+    func_001E4458(self->getGamSnd(), const_cast<char *>(bank), buffer, 0);
+    heapFree(buffer);
+}
 
 // NON_MATCHING: 67/173 differ, 7 relocs differ (size 0x2B4, game 0x2B8), 19 edits
 #ifdef NON_MATCHING
@@ -2971,7 +3084,6 @@ extern "C" int func_001CAF78(int arg0, unsigned short arg1, int arg2)
 #ifdef NON_MATCHING
 extern "C" void func_001386D4(void *, int);
 extern "C" void func_00218470(const char *, ...);
-extern "C" void heapFree__FPv(void *);
 // dropMap: frees every loaded map pack, then the buffer they were kept in.
 extern "C" void func_001CB01C(GamMan *self, int unused)
 {
@@ -2991,7 +3103,7 @@ extern "C" void func_001CB01C(GamMan *self, int unused)
     }
     if (dropped) {
         func_00218470("dropMap : m_p_keep_buf %x \n", self->m_unk225E8);
-        heapFree__FPv((void *)self->m_unk225E8);
+        heapFree((void *)self->m_unk225E8);
         self->m_unk225E8 = 0;
     }
 }
