@@ -458,7 +458,7 @@ extern "C" void func_001C0D70(GamMan *self)
     self->m_vcount = 0;
     self->m_sysFlg = 0;
     self->m_pcCostume2 = self->m_pcCostume = self->m_murderChrNo = self->m_dogChrNo = self->m_pcChrNo = -1;
-    self->m_unk21FE0 = 0;
+    self->m_pcActor = 0;
     self->m_pcLastMot = -1;
     self->m_pcEquipItemChrID = -1;
     self->m_pc = 0;
@@ -467,7 +467,7 @@ extern "C" void func_001C0D70(GamMan *self)
     typedef GamPool<GamStatElem, 0x100> StatPool;
     StatPool *stats = new StatPool;
     stats->init();
-    self->m_unk2246C = stats;
+    self->m_statList = stats;
     stats->clearUsed();
 
     BedMemory *memory = &D_006E9800;
@@ -479,7 +479,7 @@ extern "C" void func_001C0D70(GamMan *self)
     self->m_unk18BC4 = static_cast<GamPair *>(memory->alloc(0xC00, file, 0x15B, 0, 1));
     self->m_unk1F240 = static_cast<int *>(memory->alloc(0x5A4, file, 0x15E, 0, 1));
     self->m_evtPack = reinterpret_cast<int>(memory->alloc(0xA0000, file, 0x15F, 0, 1));
-    self->m_unk1A680 = reinterpret_cast<int>(memory->alloc(0x4000, file, 0x161, 0, 1));
+    self->m_entryPoints = reinterpret_cast<int>(memory->alloc(0x4000, file, 0x161, 0, 1));
     self->m_unk1F248 = static_cast<FCHRstat *>(memory->alloc(0x42000, file, 0x162, 0, 1));
     memset(self->m_unk1F240, 0, 0x5A4);
 
@@ -488,21 +488,21 @@ extern "C" void func_001C0D70(GamMan *self)
     register int four PS2_REG("$19") = 4;
     register int five PS2_REG("$20") = 5;
     register int minusOne PS2_REG("$18") = -1;
-    self->m_unk21F8C = 0;
+    self->m_optSndOutput = 0;
     self->m_unk21F90 = one;
     self->m_unk21F94 = one;
-    self->m_unk21F98 = four;
-    self->m_unk21F9C = five;
+    self->m_optNoise = four;
+    self->m_optMasterVol = five;
     self->m_unk21FA4 = eight;
     self->m_unk21FA8 = eight;
-    self->m_unk22214 = minusOne;
-    self->m_unk22218 = 0x80;
+    self->m_noiseSaved = minusOne;
+    self->m_noiseLevel = 0x80;
 
     func_001C9C1C(self, 0, 5);
-    func_001C9C1C(self, 1, self->m_unk21F98);
+    func_001C9C1C(self, 1, self->m_optNoise);
     func_001C9C1C(self, 2, self->m_unk21FA8);
     func_001C9C1C(self, 3, self->m_unk21FA4);
-    func_001C9C1C(self, 6, self->m_unk21F8C);
+    func_001C9C1C(self, 6, self->m_optSndOutput);
     func_001DD414(reinterpret_cast<GamTrgMan *>(self->m_trg));
     func_001E0F1C(self->getGamSnd());
 
@@ -547,7 +547,7 @@ extern "C" void func_001C0D70(GamMan *self)
     self->m_unk225F4[3] = fourth;
     self->m_unk225F4[12] = 0;
     doorHead->m_unk08 = 0;
-    self->m_unk1A684 = invalidOffset;
+    self->m_placement = invalidOffset;
     func_001C143C(self);
 }
 
@@ -568,7 +568,7 @@ extern "C" void func_001C1378(GamMan *arg0)
         func_001DA740(arg0->m_dog, 0x1B, &stack);
     }
     func_001D84B0(arg0);
-    arg0->m_unk21FF0 = 0;
+    arg0->m_pcType = 0;
     arg0->m_unk22004 = 0;
     arg0->m_unk22008 = 0;
     (*(int *)&arg0->m_vcount) = 0;
@@ -593,7 +593,7 @@ extern "C" void func_001C143C(GamMan *self)
     self->m_unk22280.m_unk10 = extent;
     self->m_pcEquipItemOID = 0;
     self->m_pcEquipItem = 0xA00;
-    self->m_unk1D200 = 0;
+    self->m_equipNum = 0;
     self->m_inuTask = noTask;
     self->m_sysMsgHND = noTask;
     self->m_msgTaskID = noTask;
@@ -603,7 +603,7 @@ extern "C" void func_001C143C(GamMan *self)
     self->m_movieTaskID = noTask;
     self->m_bgLoadTaskID = noTask;
     self->m_camTaskID = noTask;
-    self->m_unk21F74 = noTask;
+    self->m_camPathSet = noTask;
     self->m_callBackMenu[0] = 0;
     self->m_callBackMenu[1] = 0;
     self->m_callBackEhon[0] = 0;
@@ -645,7 +645,7 @@ extern "C" void func_001C143C(GamMan *self)
     self->m_unk2236C[2][0] = 0;
     self->m_unk2236C[3][0] = 0;
     self->m_msgMode = 0;
-    self->m_unk21FF0 = 0;
+    self->m_pcType = 0;
     self->m_unk22004 = 0;
     self->m_unk22008 = 0;
     self->m_unk21F54 = 0;
@@ -864,14 +864,14 @@ extern "C" void func_001C204C(GamMan *self, int chapter)
     ScrVarBufB *flags = reinterpret_cast<ScrVarBufB *>(D_007A4440.m_varBufB);
     if (flags->m_words[2] & 0x8000) {
         if (self->m_pcChrNo != -1 && self->m_pc) {
-            func_001D96EC(self->m_pc, reinterpret_cast<ObjStatSave *>(self->m_unk220A0));
-            func_001CCC30(self, self->m_unk21FCC);
+            func_001D96EC(self->m_pc, reinterpret_cast<ObjStatSave *>(self->m_pcSave));
+            func_001CCC30(self, self->m_pcOid);
             self->m_pcChrNo = -1;
             self->m_pcLastMot = -1;
         }
         if (self->m_dogChrNo != -1 && self->m_dog) {
-            func_001D96EC(self->m_dog, reinterpret_cast<ObjStatSave *>(self->m_unk22150));
-            func_001CCC30(self, self->m_unk21FD0);
+            func_001D96EC(self->m_dog, reinterpret_cast<ObjStatSave *>(self->m_dogSave));
+            func_001CCC30(self, self->m_dogOid);
             self->m_dogChrNo = -1;
         }
     }
@@ -928,7 +928,7 @@ extern "C" void func_001C204C(GamMan *self, int chapter)
         }
 
         int jumpsSize = header.getFileOffset(3) - pack.getFileOffset(2);
-        memcpy(reinterpret_cast<void *>(self->m_unk1A680), pack.getFileTop(2), jumpsSize);
+        memcpy(reinterpret_cast<void *>(self->m_entryPoints), pack.getFileTop(2), jumpsSize);
         int eventSize = header.getFileOffset(5) - pack.getFileOffset(4);
         memcpy(reinterpret_cast<void *>(self->m_evtPack), pack.getFileTop(4), eventSize);
         heapRealloc(pack.m_top, pack.getSize());
@@ -1201,7 +1201,7 @@ extern "C" void func_001C387C(GamMan *self)
     while (it != last) {
         int oid = (*it)->getOID();
         func_001DB31C(*it, 8, &area);
-        if (area == self->m_unk21F7C) {
+        if (area == self->m_mapNo) {
             func_001DB31C(*it, 0x1000, &model);
             func_001DB71C(*it, pos);
             if (model != 0xFFFF && model != 0) {
@@ -1266,7 +1266,7 @@ extern "C" void func_001C3D38(GamMan *self)
     register unsigned int flags PS2_REG("$2") = self->m_sysFlg2;
     register unsigned int keepFlags PS2_REG("$3") = 0x7FFFFFFFU;
     register int noPlacement PS2_REG("$4") = -0x33333334;
-    int selection = self->m_unk1A684;
+    int selection = self->m_placement;
     self->m_sysFlg2 = flags & keepFlags;
     if (selection == noPlacement) {
         return;
@@ -1277,14 +1277,14 @@ extern "C" void func_001C3D38(GamMan *self)
     register GamMan *placeSubject PS2_REG("$4");
     if (selection < 0 && selection != -0x33333335) {
         register const GamMapEntryPoint *entry PS2_REG("$6") =
-            reinterpret_cast<const GamMapEntryPoint *>(self->m_unk1A680);
+            reinterpret_cast<const GamMapEntryPoint *>(self->m_entryPoints);
         if (entry->m_area == -1) {
             return;
         }
         int found = 0;
         register int count PS2_REG("$4") = 1;
         do {
-            if (entry->m_area == self->m_unk21F7C) {
+            if (entry->m_area == self->m_mapNo) {
                 ++found;
                 if (-selection == found) {
                     placePosition = position;
@@ -1306,20 +1306,20 @@ extern "C" void func_001C3D38(GamMan *self)
             }
         } while (count++ < 0x200);
         return;
-    } else if (self->m_unk1A684 == -0x33333335) {
+    } else if (self->m_placement == -0x33333335) {
         rotation[0] = 0.0f;
-        rotation[1] = self->m_unk22060[3];
+        rotation[1] = self->m_pcPosSave[3];
         rotation[2] = 0.0f;
         rotation[3] = 0.0f;
-        func_001CB520(self, self->m_unk22060);
+        func_001CB520(self, self->m_pcPosSave);
         func_001CB57C(self, angles);
 
-        rotation[1] = self->m_unk22070[3];
+        rotation[1] = self->m_dogPosSave[3];
         rotation[0] = 0.0f;
         rotation[2] = 0.0f;
         rotation[3] = 0.0f;
-        func_001CFBE4((int)self, self->m_unk21FD0, (int)self->m_unk22070);
-        func_001CFE78(self, self->m_unk21FD0, angles);
+        func_001CFBE4((int)self, self->m_dogOid, (int)self->m_dogPosSave);
+        func_001CFE78(self, self->m_dogOid, angles);
         goto placed;
     } else {
         register ObjStat *object PS2_REG("$16") = func_001D2C0C(self, selection);
@@ -1343,8 +1343,8 @@ extern "C" void func_001C3D38(GamMan *self)
 
         int doorAreas[2];
         float facing = yaw;
-        func_001C9920(self, self->m_unk1A684, 0xC, doorAreas, 0);
-        if (doorAreas[1] == self->m_unk21F7C) {
+        func_001C9920(self, self->m_placement, 0xC, doorAreas, 0);
+        if (doorAreas[1] == self->m_mapNo) {
             float oppositeYaw = facing + upper;
             if (oppositeYaw < lower) {
                 oppositeYaw += fullTurn;
@@ -1378,9 +1378,9 @@ extern "C" void func_001C4168(GamMan *arg0)
 {
     if (arg0->chkSysFlg2(0x40)) {
         func_001C541C(arg0, arg0->m_inuMode);
-        func_001D9830(arg0->m_pc, (const ObjStatSave *)arg0->m_unk220A0);
+        func_001D9830(arg0->m_pc, (const ObjStatSave *)arg0->m_pcSave);
         if (arg0->m_dog != 0) {
-            func_001D9830(arg0->m_dog, (const ObjStatSave *)arg0->m_unk22150);
+            func_001D9830(arg0->m_dog, (const ObjStatSave *)arg0->m_dogSave);
         }
         GamElem18BC0 *p = arg0->m_unk18BC0;
         while (p->m_unk00 != 0) {
@@ -1391,11 +1391,11 @@ extern "C" void func_001C4168(GamMan *arg0)
             p++;
         }
         if (!arg0->chkSysFlg2(0x400)) {
-            func_001C9C1C(arg0, 0, arg0->m_unk21F9C);
-            func_001C9C1C(arg0, 1, arg0->m_unk21F98);
+            func_001C9C1C(arg0, 0, arg0->m_optMasterVol);
+            func_001C9C1C(arg0, 1, arg0->m_optNoise);
             func_001C9C1C(arg0, 2, arg0->m_unk21FA8);
             func_001C9C1C(arg0, 3, arg0->m_unk21FA4);
-            func_001C9C1C(arg0, 6, arg0->m_unk21F8C);
+            func_001C9C1C(arg0, 6, arg0->m_optSndOutput);
             func_001C9C1C(arg0, 7, arg0->m_unk21F90);
             arg0->m_sysFlg2 &= ~0x400;
         }
@@ -1405,8 +1405,8 @@ extern "C" void func_001C4168(GamMan *arg0)
     }
     if (reinterpret_cast<unsigned int *>(D_007A4440.m_varBufB)[2] & 0x8000) {
         if (arg0->m_pc != 0) {
-            func_001D9830(arg0->m_pc, (const ObjStatSave *)arg0->m_unk220A0);
-            func_001D9830(arg0->m_dog, (const ObjStatSave *)arg0->m_unk22150);
+            func_001D9830(arg0->m_pc, (const ObjStatSave *)arg0->m_pcSave);
+            func_001D9830(arg0->m_dog, (const ObjStatSave *)arg0->m_dogSave);
             unsigned int *p = &reinterpret_cast<unsigned int *>(D_007A4440.m_varBufB)[2];
             *p &= ~0x8000;
         }
@@ -1421,7 +1421,7 @@ extern "C" void func_001C43F0(GamMan *arg0)
     }
     if (arg0->chkSysFlg2(0x40)) {
         arg0->unsetSysFlg2(0x40);
-        arg0->m_unk1A684 = -0x33333335;
+        arg0->m_placement = -0x33333335;
         int i = 0;
         func_001C3D38(arg0);
         func_001E15D0(arg0->m_snd, arg0->m_unk22A5C);
@@ -1484,7 +1484,7 @@ extern "C" void func_001C4610(GamMan *arg0)
 
 extern "C" void func_001C46C8(GamMan *arg0)
 {
-    DogActor *actor = arg0->m_unk21FE0;
+    DogActor *actor = arg0->m_pcActor;
     if (actor != 0) {
         actor->m_motion_now.m_main.m_speed = 9.999999583953922e-08f;
     }
@@ -1495,7 +1495,7 @@ extern "C" void func_001C46F4(void) {
 
 extern "C" void func_001C46FC(GamMan *arg0)
 {
-    if (func_0017EA44(&D_00298EE0, arg0->m_unk21F7C) != 0) {
+    if (func_0017EA44(&D_00298EE0, arg0->m_mapNo) != 0) {
         sprintf(D_006E9640, "%s #f060 \n", func_001DB8E8((char *)arg0->m_mapObj, 2, -1));
         GamMsgRect param;
         param.m_x = 0x30;
@@ -1621,7 +1621,7 @@ extern "C" void func_001C53D8(void) {
 
 extern "C" void func_001C53E0(GamMan *arg0, int arg1)
 {
-    arg0->m_unk21FF0 = arg1;
+    arg0->m_pcType = arg1;
     setPlayer__9MagSystemii(&D_006E9840, arg0->m_pcChrNo, arg1);
 }
 
@@ -1917,7 +1917,7 @@ extern "C" void func_001C5FFC(GamMan *arg0)
     if ((unsigned int)sp[0] < 6U) {
         arg0->m_unk22470[arg0->m_unk22530].m_unk00 = sp[0];
         arg0->m_unk22470[arg0->m_unk22530].m_unk04 = sp[1];
-        arg0->m_unk22470[arg0->m_unk22530].m_unk08 = arg0->m_unk21F78;
+        arg0->m_unk22470[arg0->m_unk22530].m_unk08 = arg0->m_camPath;
         if ((unsigned int)(sp[0] - 3) < 3U) {
             float *fov2 = &arg0->m_unk22470[arg0->m_unk22530].m_unk28;
             *fov2 = func_0013D4D0(&system->m_scene);
@@ -2067,18 +2067,18 @@ extern "C" void func_001C65E8(GamMan *arg0, int arg1)
             arg0->unsetSysFlg2(0x800);
         }
         if (arg0->m_pc != 0) {
-            setPlayer__9MagSystemii(&D_006E9840, arg0->m_pcChrNo, arg0->m_unk21FF0);
+            setPlayer__9MagSystemii(&D_006E9840, arg0->m_pcChrNo, arg0->m_pcType);
             func_001D9F10((ACHRstat *)arg0->m_pc, 1);
             if (!arg0->chkSysFlg2(0x1000)) {
                 char sp[32];
-                func_001D544C((GamMan *)arg0, arg0->m_unk21FCC, (void *)sp, 1);
+                func_001D544C((GamMan *)arg0, arg0->m_pcOid, (void *)sp, 1);
             }
         }
         if (arg0->m_pcEquipItemChrID != -1) {
             (D_006FE6A0 + arg0->m_pcEquipItemChrID)->setHide(false);
         }
         func_001C6A04(arg0);
-        func_001C687C(arg0, arg0->m_unk21FCC);
+        func_001C687C(arg0, arg0->m_pcOid);
         func_001E1920(arg0->getGamSnd(), 0, 0, 1);
     }
     if (arg1 & 0x100104) {
@@ -2142,7 +2142,7 @@ extern "C" void func_001C6A40(GamMan *self, unsigned int flags)
         func_00144334(0);
         if (self->m_dog != 0) {
             if (func_0010A834__8DogActor((char *)&D_006FE6A0 + self->m_dogChrNo * 0x4D0) == 0) {
-                func_001F5E48(self->m_unk21FD0, 1, -1, 0x100, 0.016666666f, 32769.0f);
+                func_001F5E48(self->m_dogOid, 1, -1, 0x100, 0.016666666f, 32769.0f);
             }
             func_001CB384((GamMan *)self, -1);
         }
@@ -2162,14 +2162,14 @@ extern "C" void func_001C6A40(GamMan *self, unsigned int flags)
 
 extern "C" int func_001C6C28(GamMan *arg0)
 {
-    return arg0->m_unk21F7C;
+    return arg0->m_mapNo;
 }
 
 // NON_MATCHING: 2/24 differ, 2 edits
 #ifdef NON_MATCHING
 extern "C" int func_001C6C38(GamMan *self)
 {
-    register int map PS2_REG("$5") = self->m_unk21F7C;
+    register int map PS2_REG("$5") = self->m_mapNo;
     register int missing PS2_REG("$2") = -1;
     if (map == missing) {
         return missing;
@@ -2218,7 +2218,7 @@ extern "C" void func_001C6CCC(GamMan *arg0, int arg1, void *arg2)
         *(int *)arg2 = func_001C6C98(arg0);
         break;
     case 5:
-        *(int *)arg2 = arg0->m_unk21F7C;
+        *(int *)arg2 = arg0->m_mapNo;
         break;
     case 6:
         *(int *)arg2 = arg0->m_unk21F80;
@@ -2248,13 +2248,13 @@ extern "C" void func_001C6CCC(GamMan *arg0, int arg1, void *arg2)
         *(ACHRstat **)arg2 = arg0->m_murder;
         break;
     case 15:
-        *(unsigned short *)arg2 = arg0->m_unk22218;
+        *(unsigned short *)arg2 = arg0->m_noiseLevel;
         break;
     case 16:
-        *(int *)arg2 = arg0->m_unk21F9C;
+        *(int *)arg2 = arg0->m_optMasterVol;
         break;
     case 17:
-        *(int *)arg2 = arg0->m_unk21F8C;
+        *(int *)arg2 = arg0->m_optSndOutput;
         break;
     case 18:
         *(int *)arg2 = arg0->m_unk21F90;
@@ -2263,10 +2263,10 @@ extern "C" void func_001C6CCC(GamMan *arg0, int arg1, void *arg2)
         *(int *)arg2 = arg0->m_unk21F94;
         break;
     case 20:
-        *(int *)arg2 = arg0->m_unk21F98;
+        *(int *)arg2 = arg0->m_optNoise;
         break;
     case 21:
-        *(int **)arg2 = &arg0->m_unk21F8C;
+        *(int **)arg2 = &arg0->m_optSndOutput;
         break;
     case 22:
         *(float *)arg2 = arg0->m_unk21FBC[0];
@@ -2290,7 +2290,7 @@ extern "C" void func_001C6F08(GamMan *arg0, int arg1, void *arg2)
 {
     switch (arg1) {
     case 17:
-        arg0->m_unk21F8C = *(int *)arg2;
+        arg0->m_optSndOutput = *(int *)arg2;
         break;
     case 18:
         arg0->m_unk21F90 = *(int *)arg2;
@@ -2299,7 +2299,7 @@ extern "C" void func_001C6F08(GamMan *arg0, int arg1, void *arg2)
         arg0->m_unk21F94 = *(int *)arg2;
         break;
     case 20:
-        arg0->m_unk21F98 = *(int *)arg2;
+        arg0->m_optNoise = *(int *)arg2;
         break;
     case 22:
         arg0->m_unk21FBC[0] = *(float *)arg2;
@@ -2329,7 +2329,7 @@ extern "C" int func_001C6FE0(GamMan *arg0, int arg1, int arg2, int arg3)
         case 1:
         case 3:
             {
-                unsigned int val = ((stat & 3) << 30) | ((arg0->m_unk21F7C & 0x7F) << 16);
+                unsigned int val = ((stat & 3) << 30) | ((arg0->m_mapNo & 0x7F) << 16);
                 val |= ((arg2 & 0x1F) << 23);
                 val |= 0x10000000;
                 ret = val | arg0->m_unk225F4[1];
@@ -2341,7 +2341,7 @@ extern "C" int func_001C6FE0(GamMan *arg0, int arg1, int arg2, int arg3)
             break;
         case 2:
             {
-                unsigned int val = ((stat & 3) << 30) | ((arg0->m_unk21F7C & 0x7F) << 16);
+                unsigned int val = ((stat & 3) << 30) | ((arg0->m_mapNo & 0x7F) << 16);
                 val |= ((arg2 & 0x1F) << 23);
                 val |= 0x10000000;
                 ret = val | arg0->m_unk225F4[0];
@@ -2358,7 +2358,7 @@ extern "C" int func_001C6FE0(GamMan *arg0, int arg1, int arg2, int arg3)
         case 8:
         case 9:
             {
-                unsigned int hi = ((stat & 3) << 30) | ((arg0->m_unk21F7C & 0x7F) << 16);
+                unsigned int hi = ((stat & 3) << 30) | ((arg0->m_mapNo & 0x7F) << 16);
                 unsigned int lo = ((arg2 & 0x1F) << 23) | ((arg1 & 3) << 28);
                 hi |= lo;
                 ret = hi | arg0->m_unk225F4[2];
@@ -2371,7 +2371,7 @@ extern "C" int func_001C6FE0(GamMan *arg0, int arg1, int arg2, int arg3)
         case 13:
             {
                 unsigned int val = ((stat & 3) << 30) | ((arg2 & 0x1F) << 23);
-                val |= ((arg0->m_unk21F7C & 0x7F) << 16);
+                val |= ((arg0->m_mapNo & 0x7F) << 16);
                 ret = val | arg0->m_unk225F4[3];
                 while (func_001E0D70(arg0->m_trg, ret) != 0) {
                     ret--;
@@ -2388,7 +2388,7 @@ extern "C" int func_001C6FE0(GamMan *arg0, int arg1, int arg2, int arg3)
                 int id = arg0->m_unk225F4[3];
                 unsigned int val = ((stat & 3) << 30) | ((arg2 & 0x1F) << 23);
                 arg0->m_unk225F4[3] = id - 1;
-                val |= ((arg0->m_unk21F7C & 0x7F) << 16);
+                val |= ((arg0->m_mapNo & 0x7F) << 16);
                 ret = val | id;
             }
             break;
@@ -2411,7 +2411,7 @@ extern "C" void func_001C7210(GamMan *arg0, unsigned int arg1, unsigned short ar
         } else {
             func_00118880__9MagSystemii(&D_006E9840, 2, arg0->m_cameraTarget, 0);
         }
-        arg0->m_unk21F74 = -1;
+        arg0->m_camPathSet = -1;
         arg0->m_sysFlg &= ~0x20000;
         break;
     case 3:
@@ -2422,15 +2422,15 @@ extern "C" void func_001C7210(GamMan *arg0, unsigned int arg1, unsigned short ar
             return;
         }
         {
-            int val = (arg0->m_unk1D300 << 8) | arg2;
-            arg0->m_unk21F78 = val;
+            int val = (arg0->m_mapModelNo << 8) | arg2;
+            arg0->m_camPath = val;
             int sp[3];
             sp[0] = -1;
             sp[1] = -1;
             sp[2] = arg0->m_cameraTarget;
-            if (arg0->m_unk21F74 != val) {
+            if (arg0->m_camPathSet != val) {
                 func_00118880__9MagSystemii(&D_006E9840, 4, val, sp);
-                arg0->m_unk21F74 = arg0->m_unk21F78;
+                arg0->m_camPathSet = arg0->m_camPath;
                 arg0->m_sysFlg &= ~0x20000;
             } else {
                 arg0->m_sysFlg |= 0x20000;
@@ -2442,14 +2442,14 @@ extern "C" void func_001C7210(GamMan *arg0, unsigned int arg1, unsigned short ar
             return;
         }
         {
-            int val = (arg0->m_unk1D300 << 8) | arg2;
-            arg0->m_unk21F78 = val;
+            int val = (arg0->m_mapModelNo << 8) | arg2;
+            arg0->m_camPath = val;
             int sp[3];
             sp[2] = arg0->m_cameraTarget;
             sp[0] = -1;
             sp[1] = -1;
             func_00118880__9MagSystemii(&D_006E9840, 5, val, sp);
-            arg0->m_unk21F74 = -1;
+            arg0->m_camPathSet = -1;
             arg0->m_sysFlg &= ~0x20000;
         }
         break;
@@ -2461,7 +2461,7 @@ extern "C" void func_001C7210(GamMan *arg0, unsigned int arg1, unsigned short ar
 
 extern "C" int func_001C7494(GamMan *arg0)
 {
-    unsigned int no = arg0->m_unk1D300;
+    unsigned int no = arg0->m_mapModelNo;
     if (no >= 4) {
         ror_assert((const char *)("mag/magscene.h"), 0x330, (const char *)("no >= 0 && no < MAX_MAP_MODEL"));
     }
@@ -2627,7 +2627,7 @@ extern "C" void func_001C772C(GamMan *self, unsigned short item, int useEquipped
 extern "C" void func_001C7A4C(GamMan *arg0, unsigned short arg1)
 {
     if (arg1 == 0xA3E || arg1 == 0xA43) {
-        func_001C8598(arg0, arg1, arg0->m_unk1D200);
+        func_001C8598(arg0, arg1, arg0->m_equipNum);
     }
     if (arg0->m_pcEquipItem != arg1) {
         arg0->m_sysFlg2 |= 0x200000;
@@ -2654,7 +2654,7 @@ extern "C" void func_001C7A4C(GamMan *arg0, unsigned short arg1)
         func_001331F4(D_006FBD80, arg0->m_pcEquipItemChrID, 2, 0, 0, 0, 0.016666694f);
         attachActor__9MagSystemiii(&D_006E9840, arg0->m_pcEquipItemChrID, arg0->m_pcChrNo, node);
         if (arg0->m_pcEquipItem == 0xA3E || arg0->m_pcEquipItem == 0xA43) {
-            arg0->m_unk1D200 = func_001C8508(arg0, arg0->m_pcEquipItem);
+            arg0->m_equipNum = func_001C8508(arg0, arg0->m_pcEquipItem);
         }
     }
     if (*(unsigned long long *)&arg0->m_sysFlg & (0x8001ULL << 38)) {
@@ -2891,7 +2891,7 @@ extern "C" int func_001C854C(GamMan *self)
 #ifdef NON_MATCHING
 extern "C" void func_001C8598(GamMan *self, unsigned short uid, int)
 {
-    self->m_unk1D204 = 0;
+    self->m_equipItemP = 0;
     int index = 0;
     do {
         register unsigned int address PS2_REG("$7") = offsetof(GamMan, m_itemHave);
@@ -2902,9 +2902,9 @@ extern "C" void func_001C8598(GamMan *self, unsigned short uid, int)
         register GamItem *item PS2_REG("$3") =
             reinterpret_cast<GamItem *>(reinterpret_cast<char *>(first) + stride);
         if (item->m_uid == uid) {
-            self->m_unk1D204 = item;
+            self->m_equipItemP = item;
             register GamItem *selected PS2_REG("$2") = item;
-            self->m_unk1D200 = selected->m_num;
+            self->m_equipNum = selected->m_num;
         }
     } while (index < 12);
 }
@@ -2920,7 +2920,7 @@ extern "C" int func_001C8604(GamMan *self, int *count)
     int minimum = 1000;
     int best = 0;
     unsigned short equipped = self->m_pcEquipItem;
-    if (self->m_unk1D200 != 6 && (equipped == 0xA3E || equipped == 0xA43)) {
+    if (self->m_equipNum != 6 && (equipped == 0xA3E || equipped == 0xA43)) {
         bool secondKind = equipped != 0xA3E;
         for (int i = 0; i < 12; ++i) {
             GamItem &item = self->m_itemHave.m_begin[i];
@@ -2964,38 +2964,38 @@ extern "C" int func_001C870C(GamMan *arg0, int arg1)
         if (have->m_begin[arg1].m_uid != 0xA3F) {
             return 0;
         }
-        int sum = arg0->m_unk1D200 + have->m_begin[arg1].m_num;
+        int sum = arg0->m_equipNum + have->m_begin[arg1].m_num;
         if (sum >= 7) {
             int rem = sum - 6;
-            arg0->m_unk1D200 = 6;
+            arg0->m_equipNum = 6;
             have->m_begin[arg1].m_num = rem;
         } else {
-            arg0->m_unk1D200 = sum;
+            arg0->m_equipNum = sum;
             func_001C8214(arg0, arg1);
         }
     } else {
         GamItemHave *have = arg0->getItemHavePtr();
         int slot = idx - 1;
-        int sum = arg0->m_unk1D200 + have->m_begin[slot].m_num;
+        int sum = arg0->m_equipNum + have->m_begin[slot].m_num;
         if (sum >= 7) {
             int rem = sum - 6;
-            arg0->m_unk1D200 = 6;
+            arg0->m_equipNum = 6;
             have->m_begin[slot].m_num = rem;
         } else {
-            arg0->m_unk1D200 = sum;
+            arg0->m_equipNum = sum;
             func_001C8214(arg0, slot);
-            if (arg0->m_unk1D200 < 6) {
+            if (arg0->m_equipNum < 6) {
                 do {
                     if ((!isPistol && arg0->m_itemHave.m_begin[i].m_uid == 0xA42) ||
                         (isPistol == 1 && arg0->m_itemHave.m_begin[i].m_uid == 0xA3F)) {
                         GamItemHave *have2 = arg0->getItemHavePtr();
-                        int sum2 = arg0->m_unk1D200 + have2->m_begin[i].m_num;
+                        int sum2 = arg0->m_equipNum + have2->m_begin[i].m_num;
                         if (sum2 >= 7) {
                             int rem2 = sum2 - 6;
-                            arg0->m_unk1D200 = 6;
+                            arg0->m_equipNum = 6;
                             have2->m_begin[i].m_num = rem2;
                         } else {
-                            arg0->m_unk1D200 = sum2;
+                            arg0->m_equipNum = sum2;
                             func_001C8214(arg0, i);
                             break;
                         }
@@ -3006,8 +3006,8 @@ extern "C" int func_001C870C(GamMan *arg0, int arg1)
         }
     }
 
-    if (arg0->m_unk1D204 != 0) {
-        arg0->m_unk1D204->m_num = arg0->m_unk1D200;
+    if (arg0->m_equipItemP != 0) {
+        arg0->m_equipItemP->m_num = arg0->m_equipNum;
     }
     return 1;
 }
@@ -3017,7 +3017,7 @@ INCLUDE_ASM("asm/nonmatchings/game/gamman", func_001C870C);
 
 extern "C" int func_001C898C(GamMan *arg0)
 {
-    return arg0->m_unk1D200;
+    return arg0->m_equipNum;
 }
 
 extern "C" void func_001C899C(GamMan *arg0)
@@ -3025,10 +3025,10 @@ extern "C" void func_001C899C(GamMan *arg0)
     int temp_v0;
     GamItem *temp_v1;
 
-    temp_v0 = arg0->m_unk1D200;
+    temp_v0 = arg0->m_equipNum;
     if (temp_v0 > 0) {
-        temp_v1 = arg0->m_unk1D204;
-        arg0->m_unk1D200 = (int) (temp_v0 - 1);
+        temp_v1 = arg0->m_equipItemP;
+        arg0->m_equipNum = (int) (temp_v0 - 1);
         if (temp_v1 != 0) {
             temp_v1->m_num = temp_v1->m_num - 1;
         }
@@ -3534,7 +3534,7 @@ extern "C" int func_001C9920(GamMan *arg0, int arg1, int arg2, void *arg3, void 
                     DoorInfo16 info;
                     float rot[4];
                     func_001DB774((ObjStat *)obj, (float *)rot);
-                    int side = (p->m_unk28 != arg0->m_unk21F7C);
+                    int side = (p->m_unk28 != arg0->m_mapNo);
                     info.m_side = side;
                     int off = side * sizeof(DoorVec4) + offsetof(DOOR_OBJ, m_unk30);
                     info.m_rotY = rot[1];
@@ -3590,8 +3590,8 @@ extern "C" int func_001C9C1C(GamMan *self, unsigned int mode, int value)
         value = value < 0 ? 0 : value;
         register int level PS2_REG("$2") = value;
         level = level < 9 ? level : upper;
-        self->m_unk21FA0 = (int)((float)level * 0.125f * 192.0f + 32.0f);
-        func_001D3A38(self, self->m_unk22218);
+        self->m_noiseScale = (int)((float)level * 0.125f * 192.0f + 32.0f);
+        func_001D3A38(self, self->m_noiseLevel);
         break;
     }
     case 2:
@@ -3633,7 +3633,7 @@ apply:
         *(int *)value = self->m_unk21FA4;
         break;
     case 6:
-        self->m_unk21F8C = value;
+        self->m_optSndOutput = value;
         rxSndSetOutputMode(value != 1);
         break;
     case 7:
@@ -3666,13 +3666,13 @@ extern "C" void func_001C9E20(GamMan *self, int theStat)
                 D_00725410[(*it).m_unk04[1]].hide = 1;
             } else if (((unsigned int)(*it).m_flg >> 30) == 3) {
                 D_00725410[(*it).m_unk04[1]].hide = 0;
-                self->m_unk1D300 = (*it).m_unk04[1];
+                self->m_mapModelNo = (*it).m_unk04[1];
             }
             break;
         case 2:
             if (((unsigned int)(*it).m_flg >> 30) == 2) {
                 D_00725410[(*it).m_unk04[1]].hide = 0;
-                self->m_unk1D300 = (*it).m_unk04[1];
+                self->m_mapModelNo = (*it).m_unk04[1];
             } else if (((unsigned int)(*it).m_flg >> 30) == 3) {
                 D_00725410[(*it).m_unk04[1]].hide = 1;
             }
@@ -3697,13 +3697,13 @@ extern "C" void func_001C9F94(GamMan *self)
                     D_00725410[(*it).m_unk04[1]].hide = 1;
                 } else if (((unsigned int)(*it).m_flg >> 30) == 3) {
                     D_00725410[(*it).m_unk04[1]].hide = 0;
-                    self->m_unk1D300 = (*it).m_unk04[1];
+                    self->m_mapModelNo = (*it).m_unk04[1];
                 }
             }
         } else {
             if (((unsigned int)(*it).m_flg >> 30) == 2) {
                 D_00725410[(*it).m_unk04[1]].hide = 0;
-                self->m_unk1D300 = (*it).m_unk04[1];
+                self->m_mapModelNo = (*it).m_unk04[1];
             } else if (((unsigned int)(*it).m_flg >> 30) == 3) {
                 D_00725410[(*it).m_unk04[1]].hide = 1;
             }
@@ -3773,7 +3773,7 @@ extern "C" void func_001CA0DC(GamMan *arg0, const char *arg1, int arg2, int arg3
     }
     func_001CA38C(arg0, (unsigned short)idx, (char *)p, arg3);
     arg0->m_unk225E8 = (int)p;
-    arg0->m_unk1D300 = elem.m_unk04[1];
+    arg0->m_mapModelNo = elem.m_unk04[1];
     func_001C9E20(arg0, arg3);
 }
 #else
@@ -3811,7 +3811,7 @@ extern "C" void func_001CA38C(GamMan *arg0, unsigned short arg1, char *arg2, int
     func_001C4610(arg0);
     elem.m_flg = arg3 << 30;
     arg0->m_unk1D240.push_back(elem);
-    arg0->m_unk1D300 = elem.m_unk04[1];
+    arg0->m_mapModelNo = elem.m_unk04[1];
     func_001C9E20(arg0, arg3);
 }
 #else
@@ -4114,7 +4114,7 @@ extern "C" void func_001CB24C(GamMan *arg0, int arg1)
     if (arg1 == -1) {
         return setPlayer__9MagSystemii(&D_006E9840, arg1, 0);
     }
-    arg0->m_unk21FCC = arg1;
+    arg0->m_pcOid = arg1;
     temp_v0 = reinterpret_cast<int>(arg0->getACHRstat((unsigned int)arg1));
     arg0->m_pc = reinterpret_cast<ACHRstat *>(temp_v0);
     if (temp_v0 != 0) {
@@ -4123,11 +4123,11 @@ extern "C" void func_001CB24C(GamMan *arg0, int arg1)
         pc->m_flg |= 0x10000;
         temp_v0_2 = arg0->m_pc->m_chrID;
         arg0->m_pcChrNo = temp_v0_2;
-        arg0->m_unk21FE0 = reinterpret_cast<DogActor *>((int)&D_006FE6A0 + temp_v0_2 * sizeof(DogActor));
+        arg0->m_pcActor = reinterpret_cast<DogActor *>((int)&D_006FE6A0 + temp_v0_2 * sizeof(DogActor));
         setPlayer__9MagSystemii(&D_006E9840, -1, 0);
         arg0->m_cameraTarget = arg0->m_pcChrNo;
-        arg0->m_unk21F74 = -1;
-        func_001C7210(arg0, (unsigned int)arg0->m_cameraMode, (unsigned char)arg0->m_unk21F78, 0);
+        arg0->m_camPathSet = -1;
+        func_001C7210(arg0, (unsigned int)arg0->m_cameraMode, (unsigned char)arg0->m_camPath, 0);
     }
 }
 
@@ -4139,7 +4139,7 @@ extern "C" int func_001CB384(GamMan *arg0, int arg1)
     if (arg1 == -1) {
         return func_00144334(0);
     }
-    arg0->m_unk21FD0 = arg1;
+    arg0->m_dogOid = arg1;
     temp_v0 = reinterpret_cast<int>(arg0->getACHRstat((unsigned int) arg1));
     arg0->m_dog = reinterpret_cast<ACHRstat *>(temp_v0);
     if (temp_v0 != 0) {
@@ -4262,11 +4262,11 @@ extern "C" void func_001CB638(GamMan *arg0)
     func_001E77B4(&D_007A3D80, 0x13);
     func_001E77B4(&D_007A3D80, 0x14);
     func_001E77B4(&D_007A3D80, 5);
-    GamList16 *list = (GamList16 *)arg0->m_unk2246C;
+    GamList16 *list = (GamList16 *)arg0->m_statList;
     if (list->size() != 0) {
         list->clear();
     }
-    arg0->m_unk21FF0 = 0;
+    arg0->m_pcType = 0;
     arg0->m_inuMode = 2;
 }
 
@@ -4564,7 +4564,7 @@ extern "C" void func_001CC044(GamMan *arg0, int arg1, unsigned int arg2, int arg
     func_001DB520((void *)obj, 0x43, (void *)arg5);
     obj->set_flg_v(1);
     arg0->m_vfchrList.push_back(obj);
-    if (arg0->m_unk21F7C == arg3) {
+    if (arg0->m_mapNo == arg3) {
         arg0->m_avfchrList.push_back(obj);
     }
 }
@@ -4745,7 +4745,7 @@ extern "C" void func_001CCC30(GamMan *self, int theOID)
         if (oid == pcOid) {
             int none = -1;
             self->m_pc = 0;
-            self->m_unk21FE0 = 0;
+            self->m_pcActor = 0;
             self->m_pcChrNo = none;
             self->m_pcLastMot = none;
         }
@@ -4810,7 +4810,7 @@ INCLUDE_ASM("asm/nonmatchings/game/gamman", func_001CCC30);
 
 static inline int *sysWork_CD044() { return reinterpret_cast<int *>(D_007A4440.m_varBufA); }
 extern "C" void func_001CD044(GamMan *arg0, int arg1, int arg2, int arg3, int arg4, int arg5) {
-    arg0->m_unk1A684 = arg5;
+    arg0->m_placement = arg5;
     arg0->setSysFlg2(0x80000000);
     if (arg1 == 1) {
         if (arg4 != arg0->m_chapter) {
@@ -4821,25 +4821,25 @@ extern "C" void func_001CD044(GamMan *arg0, int arg1, int arg2, int arg3, int ar
             goto block_9;
         }
     } else {
-        if (arg1 == arg0->m_curStat && arg1 == 2 && arg0->m_unk21F7C == arg2) {
+        if (arg1 == arg0->m_curStat && arg1 == 2 && arg0->m_mapNo == arg2) {
             func_001C65E8(arg0, 0x100000);
         } else {
             arg0->m_unk2221C = 3;
         block_9:
             *(int *)arg0->m_pad21F44 = arg0->m_curStat;
             (*(int *)&arg0->m_sysFlg2) |= 2;
-            arg0->m_unk21F84 = arg0->m_unk21F7C;
+            arg0->m_prevMapNo = arg0->m_mapNo;
             arg0->m_unk21F88 = arg0->m_unk21F80;
             arg0->m_curStat = arg1;
             switch (arg1) {
             case 2:
-                arg0->m_unk21F7C = arg2;
+                arg0->m_mapNo = arg2;
                 break;
             case 3:
                 arg0->m_unk21F80 = arg3;
                 break;
             default:
-                arg0->m_unk21F7C = -1;
+                arg0->m_mapNo = -1;
                 arg0->m_unk21F80 = -1;
                 break;
             }
@@ -4868,7 +4868,7 @@ extern "C" void func_001CD25C(GamMan *self)
             if (self->m_dog != 0) {
                 func_001D9F10((ACHRstat *)self->m_dog, 1);
             }
-            self->m_unk21F74 = -1;
+            self->m_camPathSet = -1;
             func_001C7210(self, 1, 0, 0);
             func_001C6A40((GamMan *)self, 0x100000);
             if (self->m_unk2221C != 3) {
@@ -5004,9 +5004,9 @@ extern "C" void func_001CD7C8(GamMan *self)
         sysWork_CD7C8()[7] = 0;
         func_001C204C(self, self->m_chapter);
     }
-    sysWork_CD7C8()[3] = self->m_unk21F84;
+    sysWork_CD7C8()[3] = self->m_prevMapNo;
     sysWork_CD7C8()[4] = self->m_unk21F88;
-    sysWork_CD7C8()[1] = self->m_unk21F7C;
+    sysWork_CD7C8()[1] = self->m_mapNo;
     sysWork_CD7C8()[2] = (self->m_unk2221C != 2) ? self->m_unk21F80 : -1;
     func_001C65E8(self, 2);
     func_001E7544((void *)&D_007A3D80, 0);
@@ -5090,12 +5090,12 @@ extern "C" void func_001CD954(GamMan *arg0)
 #ifdef NON_MATCHING
 extern "C" void func_001CDBF0(GamMan *self)
 {
-    self->m_unk21F7C = -1;
+    self->m_mapNo = -1;
     MagSystem *system = reinterpret_cast<MagSystem *>(&D_006E9840);
     MagScene *scene = &system->m_scene;
     func_00135B78(scene);
 
-    GamList<GamStatElem> *stats = self->m_unk2246C;
+    GamList<GamStatElem> *stats = self->m_statList;
     if (stats->size() != 0) {
         stats->clear();
     }
@@ -5267,13 +5267,13 @@ extern "C" void func_001CED18(GamMan *self)
             }
             if (oid == playerOid) {
                 MagSystem *system = reinterpret_cast<MagSystem *>(&D_006E9840);
-                setPlayer__9MagSystemii(system, self->m_pcChrNo, self->m_unk21FF0);
+                setPlayer__9MagSystemii(system, self->m_pcChrNo, self->m_pcType);
                 MagScene *scene = &system->m_scene;
                 scene->getActor(self->m_pcChrNo)->func_00109B88(1);
                 scene->getActor(self->m_pcChrNo)->func_00109B88(3);
                 setPlayer__9MagSystemii(system, -1, 0);
                 self->m_pc = 0;
-                self->m_unk21FE0 = 0;
+                self->m_pcActor = 0;
                 self->m_pcChrNo = -1;
                 self->m_pcLastMot = -1;
             }
@@ -6107,7 +6107,7 @@ extern "C" int func_001D10D0(GamMan *self, unsigned int oid, int flags)
             func_001D5DA0(self, oid);
         }
         if (flags & 1) {
-            if (oid == (unsigned int)self->m_unk21FCC) {
+            if (oid == (unsigned int)self->m_pcOid) {
                 int equipChrID = self->m_pcEquipItemChrID;
                 if (equipChrID != -1) {
                     setMagSceneActorHide(*reinterpret_cast<MagScene *>(D_006FBD80), equipChrID, true);
@@ -6188,7 +6188,7 @@ extern "C" int func_001D1410(GamMan *self, unsigned int oid, int flags)
         }
         if (flags & 1) {
             func_001D95C4(actor, 0);
-            if (oid == (unsigned int)self->m_unk21FCC) {
+            if (oid == (unsigned int)self->m_pcOid) {
                 register int equipChrID PS2_REG("$5") = self->m_pcEquipItemChrID;
                 if (equipChrID != -1 && !self->chkSysFlg2(0x04000000)) {
                     register DogActor *equipped PS2_REG("$4") = &D_006FE6A0[equipChrID];

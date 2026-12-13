@@ -39,9 +39,9 @@ extern "C" int func_001D56F4(GamMan *arg0, const u_long128 *arg1, GamStatOut *ar
         } while (0);
     }
     register int zero PS2_REG("$6") = 0;
-    arg0->m_unk225A0 = func_001D4A3C(arg0, arg0->m_unk21FCC, zero);
+    arg0->m_unk225A0 = func_001D4A3C(arg0, arg0->m_pcOid, zero);
     arg0->m_unk225D0 = D_002FC1D8;
-    int ret = func_001D7C20(arg0, secta, arg0->m_unk21FCC, arg2, arg0->m_unk21FD0);
+    int ret = func_001D7C20(arg0, secta, arg0->m_pcOid, arg2, arg0->m_dogOid);
     if (ret != 0 && arg2 != 0) {
         unsigned int oid = arg2->m_oid;
         switch ((oid >> 23) & 0x1F) {
@@ -50,7 +50,7 @@ extern "C" int func_001D56F4(GamMan *arg0, const u_long128 *arg1, GamStatOut *ar
             break;
         case 2: {
             ACHRstat *chr = arg0->getACHRstat(oid);
-            arg2->m_oid = arg0->m_unk21FCC;
+            arg2->m_oid = arg0->m_pcOid;
             if (chr != 0) {
                 int *slot = &chr->m_unk3E8;
                 if (func_001E7D7C(&D_007A3D80, *slot) == 0) {
@@ -157,7 +157,7 @@ extern "C" void func_001D5BC8(GamMan *arg0, int arg1, unsigned int arg2)
     GamList<GamStatElem>::iterator it;
     GamList<GamStatElem>::iterator last;
     GamStatElem elem;
-    GamList<GamStatElem> *list = arg0->m_unk2246C;
+    GamList<GamStatElem> *list = arg0->m_statList;
 
     it = list->begin();
     last = list->end();
@@ -169,18 +169,18 @@ extern "C" void func_001D5BC8(GamMan *arg0, int arg1, unsigned int arg2)
         ++it;
     }
     if (!(it != last)) {
-        it = arg0->m_unk2246C->begin();
+        it = arg0->m_statList->begin();
     }
     elem.m_unk04 = arg1;
     elem.m_oid = arg2;
-    arg0->m_unk2246C->push_back(elem);
+    arg0->m_statList->push_back(elem);
 }
 
 extern "C" void func_001D5DA0(GamMan *arg0, unsigned int arg1)
 {
     GamList<GamStatElem>::iterator it;
     GamList<GamStatElem>::iterator last;
-    GamList<GamStatElem> *list = arg0->m_unk2246C;
+    GamList<GamStatElem> *list = arg0->m_statList;
     if (list->size() != 0) {
         it = list->begin();
         last = list->end();
@@ -200,14 +200,14 @@ extern "C" void func_001D5EC4(GamMan *arg0, int arg1)
 {
     GamList<GamStatElem>::iterator it;
     GamList<GamStatElem>::iterator last;
-    if (arg0->m_unk2246C->size() != 0 && arg1 >= 0) {
+    if (arg0->m_statList->size() != 0 && arg1 >= 0) {
         switch (arg1) {
         case 3:
-            it = arg0->m_unk2246C->begin();
-            last = arg0->m_unk2246C->end();
+            it = arg0->m_statList->begin();
+            last = arg0->m_statList->end();
             while (it != last) {
                 if (((*it).m_oid >> 30) == 3) {
-                    it = arg0->m_unk2246C->erase(it);
+                    it = arg0->m_statList->erase(it);
                 } else {
                     ++it;
                 }
@@ -216,8 +216,8 @@ extern "C" void func_001D5EC4(GamMan *arg0, int arg1)
         case 0:
         case 1:
         case 2:
-            if (arg0->m_unk2246C->size() != 0) {
-                arg0->m_unk2246C->clear();
+            if (arg0->m_statList->size() != 0) {
+                arg0->m_statList->clear();
             }
             break;
         }
@@ -262,7 +262,7 @@ extern "C" int func_001D6078(GamMan *arg0, void *arg1)
         ((GamSysWork *)D_007A4440.m_varBufA)->m_chapter = v;
     }
     {
-        int v = arg0->m_unk21F7C;
+        int v = arg0->m_mapNo;
         ((GamSysWork *)D_007A4440.m_varBufA)->m_unkC4 = v;
     }
     {
@@ -374,7 +374,7 @@ extern "C" int func_001D6078(GamMan *arg0, void *arg1)
     }
 
     p = base + 0xC00;
-    memcpy(p, &arg0->m_unk21F8C, 0x30);
+    memcpy(p, &arg0->m_optSndOutput, 0x30);
     p += 0x30;
 
     GamSndMan *snd = arg0->getGamSnd();
@@ -422,27 +422,27 @@ extern "C" int func_001D68A0(GamMan *arg0, void *arg1)
     p += 8;
 
     arg0->m_chapter = -1;
-    arg0->m_unk21F7C = -1;
+    arg0->m_mapNo = -1;
     arg0->m_unk21F80 = -1;
 
-    memcpy(arg0->m_unk220A0, p, 0xB0);
+    memcpy(arg0->m_pcSave, p, 0xB0);
     p += func_001D9830(arg0->m_pc, p);
 
-    memcpy(arg0->m_unk22150, p, 0xB0);
+    memcpy(arg0->m_dogSave, p, 0xB0);
     p += func_001D9830(arg0->m_dog, p);
 
     arg0->m_sysFlg2 |= 0x40;
-    arg0->m_pc->getPosParam(arg0->m_unk22060);
-    arg0->m_dog->getPosParam(arg0->m_unk22070);
+    arg0->m_pc->getPosParam(arg0->m_pcPosSave);
+    arg0->m_dog->getPosParam(arg0->m_dogPosSave);
 
     float rot[4];
     arg0->m_pc->getRotParam(rot);
     if ((double)rot[1] < -3.141592653589793 || (double)rot[1] > 3.141592653589793) {
         rot[1] = 0.0f;
     }
-    arg0->m_unk22060[3] = rot[1];
+    arg0->m_pcPosSave[3] = rot[1];
     arg0->m_dog->getRotParam(rot);
-    arg0->m_unk22070[3] = rot[1];
+    arg0->m_dogPosSave[3] = rot[1];
 
     func_001C845C(arg0);
     for (int i = 0; i < 12; i++) {
@@ -572,7 +572,7 @@ extern "C" int func_001D68A0(GamMan *arg0, void *arg1)
     p += 0xC00;
 
     if (!(arg0->m_sysFlg2 & 0x400)) {
-        memcpy(&arg0->m_unk21F8C, p, 0x30);
+        memcpy(&arg0->m_optSndOutput, p, 0x30);
     }
     p += 0x30;
 
@@ -658,7 +658,7 @@ extern "C" int func_001D7C20(GamMan *arg0, void *arg1, unsigned int arg2, GamSta
 {
     GamList<GamStatElem>::iterator it;
     GamList<GamStatElem>::iterator last;
-    GamList<GamStatElem> *list = arg0->m_unk2246C;
+    GamList<GamStatElem> *list = arg0->m_statList;
 
     (void)arg1;
     it = list->begin();

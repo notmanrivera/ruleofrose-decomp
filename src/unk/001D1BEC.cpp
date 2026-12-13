@@ -687,9 +687,9 @@ extern "C" void func_001D3A14(GamMan *arg0, unsigned int arg1)
 extern "C" void func_001D3A38(GamMan *arg0, int arg1)
 {
     if (!(arg0->m_sysFlg & 0x40)) {
-        int val = arg0->m_unk21FA0;
+        int val = arg0->m_noiseScale;
         void *p = getSceneNoiseObj(&D_006FBD80);
-        arg0->m_unk22218 = arg1;
+        arg0->m_noiseLevel = arg1;
         func_00130DE0(p, (int)(((float)(arg1 * val) / 255.0f) * 2.0f));
     }
 }
@@ -699,13 +699,13 @@ extern "C" void func_001D3AC8(GamMan *arg0, int arg1)
     int temp_v0;
 
     if (arg1 != 0) {
-        temp_v0 = arg0->m_unk22214;
+        temp_v0 = arg0->m_noiseSaved;
         if (temp_v0 != -1) {
             func_001D3A38(arg0, temp_v0);
-            arg0->m_unk22214 = -1;
+            arg0->m_noiseSaved = -1;
         }
     } else {
-        arg0->m_unk22214 = arg0->m_unk22218;
+        arg0->m_noiseSaved = arg0->m_noiseLevel;
         func_001D3A38(arg0, arg1);
     }
 }

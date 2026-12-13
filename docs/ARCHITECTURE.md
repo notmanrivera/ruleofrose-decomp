@@ -260,7 +260,7 @@ placeholder `Foo__vfunc_04` on any task class is that class's `exec`.
   per frame (`src/unk/002039A4.cpp:178-189`). While the clock runs
   (`func_00203EA8` starts it, `func_00203EFC` stops it) the same call also
   updates an elapsed-time value from `GamMan`'s system time
-  (`m_unk22368 = vcount * 1000 / 25`, line 206); that value is what
+  (`m_sysTime = vcount * 1000 / 25`, line 206); that value is what
   `exec` receives as `time`. **[M]** for the code; [I] that it is used as
   a time base.
 - **Adding.** `func_001E71FC(man, ?, start, interval, lifetime, task,

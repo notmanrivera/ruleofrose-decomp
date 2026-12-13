@@ -130,8 +130,8 @@ extern "C" void func_00203DD0(GamTaskBase *arg0)
     unsigned int t;
 
     arg0->m_vtable = 0;
-    D_007812C0.m_unk22368 = (unsigned int)((float)(D_007812C0.m_vcount * 1000) / 25.0f);
-    t = D_007812C0.m_unk22368;
+    D_007812C0.m_sysTime = (unsigned int)((float)(D_007812C0.m_vcount * 1000) / 25.0f);
+    t = D_007812C0.m_sysTime;
     arg0->m_unk04 = t;
     arg0->m_unk08 = t;
     arg0->m_unk10 = t;
@@ -170,7 +170,7 @@ extern "C" void func_00203F38(GamTaskBase *arg0)
 
     arg0->m_unk08 = arg0->m_unk04;
     D_007812C0.getSysTime();
-    cur = D_007812C0.m_unk22368;
+    cur = D_007812C0.m_sysTime;
     prev = (unsigned int)arg0->m_unk08;
     diff = (cur < prev) ? (prev - cur) : (cur - prev);
     arg0->m_unk04 = cur;
@@ -207,7 +207,7 @@ extern "C" void func_00204090(GamTaskBase *arg0)
 
 extern "C" void func_002040AC()
 {
-    D_007812C0.m_unk22368 = (unsigned int)((float)(D_007812C0.m_vcount * 1000) / 25.0f);
+    D_007812C0.m_sysTime = (unsigned int)((float)(D_007812C0.m_vcount * 1000) / 25.0f);
 }
 
 extern "C" void func_00204148()

@@ -1220,7 +1220,7 @@ extern "C" void func_001937C0(MnuBase *arg0, float *arg1, float *arg2)
 extern "C" void func_0019381C(MnuBase *arg0)
 {
     GamMan *manager = &D_007812C0;
-    if (~manager->m_unk22214 == 0) {
+    if (~manager->m_noiseSaved == 0) {
         arg0->m_flags = arg0->m_flags | 0x10;
         func_001D3AC8(manager, 0);
     }

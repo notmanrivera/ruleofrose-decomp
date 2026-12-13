@@ -162,7 +162,7 @@ extern "C" void func_001D4370(GamMan *arg0, int arg1)
         D_007812C0.unsetSysFlg2(0x100000);
     }
     if (arg0->m_sysFlg2 & 0x40000000) {
-        ((Actor4370 *)arg0->m_unk21FE0)->m_unk1E8 = arg0->m_unk21FFC;
+        ((Actor4370 *)arg0->m_pcActor)->m_unk1E8 = arg0->m_unk21FFC;
         int no = arg0->m_dogChrNo;
         Actor4370 *actor = &D_006FBD80.m_actor[no];
         if (actor != 0) {

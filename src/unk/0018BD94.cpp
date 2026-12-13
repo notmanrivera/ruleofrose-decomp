@@ -1237,14 +1237,14 @@ extern "C" void func_0018EFF0(MnuRpk *arg0, int arg1)
 
 extern "C" void func_0018F024()
 {
-    if (~D_007812C0.m_unk22214 != 0) {
+    if (~D_007812C0.m_noiseSaved != 0) {
         func_001D3AC8(&D_007812C0, 1);
     }
 }
 
 extern "C" void func_0018F060()
 {
-    if (~D_007812C0.m_unk22214 == 0) {
+    if (~D_007812C0.m_noiseSaved == 0) {
         func_001D3AC8(&D_007812C0, 0);
     }
 }

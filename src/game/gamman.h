@@ -114,7 +114,7 @@ struct GamElem22540 {
     char m_unk04[28];
 } __attribute__((aligned(8)));
 
-// m_unk2246C's element, 16 bytes (game/gamstat.cpp: func_001D5BC8, func_001D5DA0,
+// m_statList's element, 16 bytes (game/gamstat.cpp: func_001D5BC8, func_001D5DA0,
 // func_001D5EC4, func_001D7C20).
 struct GamStatElem {
     unsigned int m_oid;
@@ -151,16 +151,16 @@ public:
     unsigned char m_pad18BD4[0x2C];
     unsigned char m_mapObj[0x200];                  // +0x18C00: getMapObjPtr (getMapName, cnvPosW2L: func_001DB8E8, func_001DBA3C); the ctor clears +0x1C4 and +0x1C8
     unsigned char m_snd[0x1880];                    // +0x18E00: GamSndMan (game/gamsnd.cpp: ctor func_001E0DF0). +0x0 setSnd3DCnt, +0x1500 getSndFileName, +0x1540 getSndParam, +0x1588 getMstVol, +0x1598 getMstVolStr; real size unknown
-    int m_unk1A680;                                 // +0x1A680
-    int m_unk1A684;                                 // +0x1A684
+    int m_entryPoints;                              // +0x1A680
+    int m_placement;                                // +0x1A684
     unsigned char m_pad1A688[0x38];
     GamItemHave m_itemHave;                         // +0x1A6C0: getItemHavePtr
     GamPool<GamItemStock, 0x14E> m_itemStock;       // +0x1A7C0: getItemStockPtr
-    int m_unk1D200;                                 // +0x1D200: m_num of the item m_unk1D204 points to (func_001C8598)
-    GamItem *m_unk1D204;                            // +0x1D204: an item of m_itemHave picked by uid (func_001C8598), or 0
+    int m_equipNum;                                 // +0x1D200: m_num of the item m_equipItemP points to (func_001C8598)
+    GamItem *m_equipItemP;                          // +0x1D204: an item of m_itemHave picked by uid (func_001C8598), or 0
     unsigned char m_pad1D208[0x38];
     GamPool<GamElem1D240, 4> m_unk1D240;            // +0x1D240: ctor; func_001CA38C, func_001CB01C, func_001CB1C0
-    unsigned int m_unk1D300;                        // +0x1D300: index into D_007257B8 (MagScene map models), asserted < MAX_MAP_MODEL
+    unsigned int m_mapModelNo;                      // +0x1D300: index into D_007257B8 (MagScene map models), asserted < MAX_MAP_MODEL
     unsigned char m_pad1D304[0x3C];
     GamPool<ACHRstat *, 0x80> m_achrList;           // +0x1D340: getAchrListPtr
     GamPool<FCHRstat *, 0x40> m_fchrList;           // +0x1D980: getFchrListPtr
@@ -190,33 +190,33 @@ public:
     int m_unk21F68;                                 // +0x21F68
     int m_cameraMode;                               // +0x21F6C: getCameraMode
     int m_cameraTarget;                             // +0x21F70: setCameraTarget
-    int m_unk21F74;                                 // +0x21F74
-    int m_unk21F78;                                 // +0x21F78
-    int m_unk21F7C;                                 // +0x21F7C: getMapName passes it to func_001DB8E8: the map (area) number
+    int m_camPathSet;                               // +0x21F74
+    int m_camPath;                                  // +0x21F78
+    int m_mapNo;                                    // +0x21F7C: getMapName passes it to func_001DB8E8: the map (area) number
     int m_unk21F80;                                 // +0x21F80
-    int m_unk21F84;                                 // +0x21F84
+    int m_prevMapNo;                                // +0x21F84
     int m_unk21F88;                                 // +0x21F88
-    int m_unk21F8C;                                 // +0x21F8C
+    int m_optSndOutput;                             // +0x21F8C
     int m_unk21F90;                                 // +0x21F90
     int m_unk21F94;                                 // +0x21F94
-    int m_unk21F98;                                 // +0x21F98
-    int m_unk21F9C;                                 // +0x21F9C
-    int m_unk21FA0;                                 // +0x21FA0: sound volume passed to func_001D3A38
+    int m_optNoise;                                 // +0x21F98
+    int m_optMasterVol;                             // +0x21F9C
+    int m_noiseScale;                               // +0x21FA0: 32 + m_optNoise * 24; func_001D3A38 scales the noise by it
     int m_unk21FA4;                                 // +0x21FA4
     int m_unk21FA8;                                 // +0x21FA8
     unsigned char m_pad21FAC[0x10];
     float m_unk21FBC[3];                            // +0x21FBC
     unsigned char m_pad21FC8[0x4];
-    int m_unk21FCC;                                 // +0x21FCC
-    int m_unk21FD0;                                 // +0x21FD0
+    int m_pcOid;                                    // +0x21FCC
+    int m_dogOid;                                   // +0x21FD0
     int m_inuMode;                                  // +0x21FD4: getInuMode
     int m_unk21FD8;                                 // +0x21FD8
     int m_pcChrNo;                                  // +0x21FDC: getPcChrNo
-    DogActor *m_unk21FE0;                           // +0x21FE0: actor selected in func_001CB24C
+    DogActor *m_pcActor;                            // +0x21FE0: actor selected in func_001CB24C
     int m_pcLastMot;                                // +0x21FE4: get_pc_last_mot, set_pc_last_mot
     int m_dogChrNo;                                 // +0x21FE8: getDogChrNo
     int m_murderChrNo;                              // +0x21FEC: getMurderChrNo
-    int m_unk21FF0;                                 // +0x21FF0: is_pc_jnfc: == 2
+    int m_pcType;                                   // +0x21FF0: is_pc_jnfc: == 2
     int m_pcCostume;                                // +0x21FF4: setPcCostume, first argument
     int m_pcCostume2;                               // +0x21FF8: setPcCostume, second argument
     float m_unk21FFC;                               // +0x21FFC
@@ -230,15 +230,15 @@ public:
     float m_pcRot[4] __attribute__((aligned(16)));  // +0x22030: getPcRot
     float m_dogPos[4] __attribute__((aligned(16))); // +0x22040: getDogPos
     float m_pcPosAMJ[4] __attribute__((aligned(16)));// +0x22050: setPCPosAMJ
-    float m_unk22060[4];                            // +0x22060
-    float m_unk22070[4];                            // +0x22070
+    float m_pcPosSave[4];                           // +0x22060
+    float m_dogPosSave[4];                          // +0x22070
     unsigned char m_pad22080[0x10];
     ACHRstat *m_pc;                                 // +0x22090: getPCPtr
     ACHRstat *m_dog;                                // +0x22094: getDogPtr
     ACHRstat *m_murder;                             // +0x22098: getMurderPtr
     unsigned char m_pad2209C[4];
-    int m_unk220A0[0xB0 / 4];                       // +0x220A0: ObjStatSave for m_pc
-    int m_unk22150[0xB0 / 4];                       // +0x22150: ObjStatSave for m_dog
+    int m_pcSave[0xB0 / 4];                         // +0x220A0: ObjStatSave for m_pc
+    int m_dogSave[0xB0 / 4];                        // +0x22150: ObjStatSave for m_dog
     int *m_unk22200;                                // +0x22200: an array: func_001C1A6C reads [theIdx]
     int *m_unk22204;                                // +0x22204: relocated data in func_001C19C4
     int m_pcEquipItemOID;                           // +0x22208: getPcEquipItemOID
@@ -246,8 +246,8 @@ public:
     unsigned short m_findTargetItem;                // +0x2220E: getFindTargetItem
     unsigned short m_findTargetItemCandidate;       // +0x22210: getFindTargetItemCandidate
     unsigned char m_pad22212[0x2];
-    int m_unk22214;                                 // +0x22214: chkNoise: != -1
-    int m_unk22218;                                 // +0x22218
+    int m_noiseSaved;                               // +0x22214: chkNoise: != -1
+    int m_noiseLevel;                               // +0x22218
     int m_unk2221C;                                 // +0x2221C
     unsigned char m_unq[0x5C];                      // +0x22220: unique-object table (game/gamtrg.cpp: getUnqParam, getUnqPtr, setUnqFlg... pass this+0x22220); real size unknown
     int m_sysMsgHND;                                // +0x2227C: getSysMsgHND
@@ -267,9 +267,9 @@ public:
     unsigned int m_jumpAreaAct[2];                  // +0x222DC: regist_jump_area_act, get_jump_area_act
     int m_unk222E4[0x20];                           // +0x222E4
     unsigned int m_emyParam;                        // +0x22364: setEmyParam
-    unsigned int m_unk22368;                        // +0x22368
+    unsigned int m_sysTime;                         // +0x22368
     char m_unk2236C[4][0x40];                       // +0x2236C: four strings: func_001C143C clears the first byte of each
-    GamList<GamStatElem> *m_unk2246C;               // +0x2246C
+    GamList<GamStatElem> *m_statList;               // +0x2246C
     GamElem22470 m_unk22470[3];                     // +0x22470..+0x224FF
     unsigned char m_pad22500[0x30];
     int m_unk22530;                                 // +0x22530
@@ -326,8 +326,8 @@ public:
     unsigned int getVCount() const { return m_vcount; }
     unsigned int getSysTime()
     {
-        m_unk22368 = (unsigned int)((float)(m_vcount * 1000) / 25.0f);
-        return m_unk22368;
+        m_sysTime = (unsigned int)((float)(m_vcount * 1000) / 25.0f);
+        return m_sysTime;
     }
     int getPcChrNo() const { return m_pcChrNo; }
     int getDogChrNo() const { return m_dogChrNo; }
