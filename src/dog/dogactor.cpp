@@ -4,6 +4,7 @@
 #include "bed/bedpfh.h"
 #include "sdk/ctype.h"
 #include "sdk/string.h"
+#include "utl/filereader.h"
 
 extern BedMemory D_006E9800;     // the global heap
 extern int D_006E9840;           // a frame counter
@@ -19,31 +20,8 @@ int vu0FTOI15(float theValue);
 void vecTurnY(float *theVec, float theAngle);
 
 
-// A disc file read (code at 0x001BE2CC-0x001BE768, between
-// mnu/mnuSelectLanguage and game/gamman); the names are ours.
-struct FileReadReq {
-    int m_unk00;                    // +0x00: -1 after construction
-    int m_unk04;                    // +0x04
-    int m_unk08;                    // +0x08
-    const char *m_name;             // +0x0C: the file
-    int m_offset;                   // +0x10: where to read from
-    int m_unk14;                    // +0x14
-    void *m_buf;                    // +0x18
-    int m_size;                     // +0x1C: bytes, whole sectors
-    int m_unk20;                    // +0x20
-
-    FileReadReq();                  // 0x001BE734
-};
-
-class FileReader {
-public:
-    FileReadReq *m_req;             // +0x00
-    int m_unk04;                    // +0x04: >= 0 while open
-
-    FileReader();                   // 0x001BE2CC
-    ~FileReader();                  // 0x001BE2DC
-    int func_001BE524(FileReadReq *theReq, int theFlag);
-};
+// The asserts below keep their line numbers in the game.
+#line 47
 #include "include_asm.h"
 
 // Sets a 4-float vector (ours; DogVector::set stores in another order).
