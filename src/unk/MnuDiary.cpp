@@ -666,9 +666,9 @@ tick:
     return 1;
 }
 
-// NON_MATCHING: 73/189 differ (size 0x2F4, game 0x2F4), 63 edits
+// NON_MATCHING: 73/189 differ, 63 edits
 #ifdef NON_MATCHING
-extern "C" void P714_func_00194370(MnuBase *, int) asm("func_00194370");
+extern "C" void func_00194370(MnuBase *, int);
 extern "C" void func_00199714(MnuDiary *self)
 {
     MnuBookPage *pg = self->m_slots;
@@ -710,7 +710,7 @@ extern "C" void func_00199714(MnuDiary *self)
             for (n = prev * 2 + 2; n >= 0; n--) {
             t = func_0019A24C(self, n);
             if (t != -1) {
-                P714_func_00194370(self, t);
+                func_00194370(self, t);
                 self->m_texPageMap[t] = -1;
             }
             }
@@ -725,7 +725,7 @@ extern "C" void func_00199714(MnuDiary *self)
             for (n = next * 2 + 1; n < self->m_info->m_pageCount; n++) {
             t = func_0019A24C(self, n);
             if (t != -1) {
-                P714_func_00194370(self, t);
+                func_00194370(self, t);
                 self->m_texPageMap[t] = -1;
             }
             }
