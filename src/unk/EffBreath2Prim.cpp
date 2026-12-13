@@ -146,7 +146,46 @@ extern "C" int EffBreath2Prim__vfunc_05(EffBreath2Prim *arg0)
 INCLUDE_ASM("asm/nonmatchings/unk/EffBreath2Prim", EffBreath2Prim__vfunc_05);
 #endif
 
+// NON_MATCHING: 18/123 differ, 18 edits
+#ifdef NON_MATCHING
+class EffCamView { public: EffMat4 m_mat; char m_pad40[0x54]; virtual void vfunc0(); virtual void transform(); };
+extern "C" void EffBreath2Prim__vfunc_08(EffBreath2Prim *arg0, EffRenderParam *arg1, int arg2, int arg3)
+{
+    register int pkt PS2_REG("$20") = arg3;
+    EffMat4 mat;
+    EffVec4A8 color;
+    EffVec4A8 vec;
+    EffCamView *cam = (EffCamView *)(D_00298E08 + 0x2AB70);
+    cam->transform();
+    mat = cam->m_mat;
+    color = *(EffVec4A8 *)&arg0->m_color;
+    pkt = func_0021B550(func_0021B5A0(pkt, arg1->m_unk08), 0x42, 0x44);
+    int cmd = func_0021B4F8(pkt, func_0021B260(arg2, 0));
+    {
+        EffVec4A8 tmp;
+        tmp.x = (float)arg0->m_unk70 * 0.5f;
+        tmp.y = 0.0f;
+        tmp.z = (float)(arg0->m_unk70 + 1) * 0.5f;
+        tmp.w = 1.0f;
+        vec = tmp;
+    }
+    pkt = func_0021E488(func_0021E5A0(cmd, arg1->m_unk08, 1), &vec);
+    {
+        EffVec4A8 tmp;
+        tmp.x = arg0->m_size;
+        tmp.y = arg0->m_size;
+        tmp.z = 1.0f;
+        tmp.w = 1.0f;
+        vec = tmp;
+    }
+    func_00237A40(&mat, &mat, &vec);
+    func_0016AF20(&color);
+    func_0016AE00(&color, arg0->m_zDepth);
+    func_0021E688(func_0021E690(func_0021E428(pkt, &mat), &arg0->m_pos, &color));
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/unk/EffBreath2Prim", EffBreath2Prim__vfunc_08);
+#endif
 
 extern "C" void updateZDepth__14EffBreath2Prim(EffBreath2Prim *arg0)
 {
