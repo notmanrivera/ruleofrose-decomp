@@ -351,7 +351,7 @@ extern "C" void func_001D9F10(ACHRstat *, int);
 extern "C" void func_001634D4(EmyManager *, int);
 extern "C" int func_001C7494(GamMan *);
 extern "C" void func_00118880__9MagSystemii(void *, int, int, int *);
-extern "C" void func_0013D52C(void *, float);
+extern "C" void func_0013D52C(MagScene *, float);
 extern "C" void func_00162B68(void *, int, int, int, int, int, const float *, float);
 extern "C" unsigned int func_00162C2C(void *, unsigned short, unsigned short, ACHRstat *, unsigned int, int, const float *, unsigned int, int);
 extern "C" int func_001C8604(GamMan *, int *);
@@ -1975,7 +1975,7 @@ extern "C" void func_001C621C(GamMan *arg0)
             sp[0] = -1;
             sp[2] = arg0->m_unk22470[idx].m_unk04;
             func_00118880__9MagSystemii(&D_006E9840, arg0->m_unk22470[idx].m_unk00, arg0->m_unk22470[idx].m_unk08, sp);
-            func_0013D52C((char *)&D_006E9840 + 0x12540, arg0->m_unk22470[arg0->m_unk22530].m_unk28);
+            func_0013D52C(&reinterpret_cast<MagSystem *>(&D_006E9840)->m_scene, arg0->m_unk22470[arg0->m_unk22530].m_unk28);
         }
         break;
     default:
@@ -1983,8 +1983,8 @@ extern "C" void func_001C621C(GamMan *arg0)
         break;
     }
 
-    unsigned int off = 0x2AB70;
-    DogCamera *cam = (DogCamera *)(D_006FBD80 + off);
+    MagScene *scene = reinterpret_cast<MagScene *>(D_006FBD80);
+    DogCamera *cam = scene->getCamera();
     float *pos = arg0->m_unk22470[arg0->m_unk22530].m_unk0C;
     cam->m_unk40.m_x = pos[0];
     cam->m_unk40.m_y = pos[1];
