@@ -2,6 +2,7 @@
 #include "game/gamtrg.h"
 #include "game/gamman.h"
 #include "unk/DwfOutFort.h"
+#include "unk/DwfMain.h"
 struct EmyOut;
 extern int D_002F11A8[];
 extern "C" float func_00161DA8(void);
@@ -10,10 +11,6 @@ extern "C" int func_001679B4(EmyOut *self, unsigned int, int, float, float);
 extern "C" int func_001D19A8(void *world, unsigned int oid);
 
 
-struct DwfObjStatView : public EmyObjStatView {
-    unsigned char m_pad128[0x2C4];      // +0x128
-    int m_partsFlags;                   // +0x3EC
-};
 
 extern float D_002F1148[];
 extern int D_006FE6A0;
