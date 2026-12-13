@@ -3041,20 +3041,16 @@ INCLUDE_ASM("asm/nonmatchings/game/gamman", func_001C9920);
 
 // NON_MATCHING: 3/129 differ, 3 edits
 #ifdef NON_MATCHING
+extern int D_00780D04;
+extern int D_006E9848;
 extern "C" void rxSndSetOutputMode(int);
 extern "C" void func_001D3A38(GamMan *, int);
-extern int D_006E9848;
-extern int D_00780D04;
-static inline void GamGetSound15(int sound, int *left, int *right) { int l = *(int *)((char *)sound + 0x1598); int r = *(int *)((char *)sound + 0x159C); *left = l; *right = r; }
-static inline void GamGetSound14(int sound, int *left, int *right) { int l = *(int *)((char *)sound + 0x1590); int r = *(int *)((char *)sound + 0x1594); *left = l; *right = r; }
-static inline void GamApplySound(int sound, int channel, int *pair, int left, int right, int zero, int unused) { func_001E6734(reinterpret_cast<GamSndMan *>(sound), channel, pair[0] = left, pair[1] = right, zero, unused); }
-static inline void GamMasterStore(int raw, int bias) { D_00780D04 = raw + bias; }
-extern "C" int func_001C9C1C(GamMan *self_p, unsigned int mode, int value)
+static inline void setMasterVolume(int level, int bias) { D_00780D04 = level + bias; }
+extern "C" int func_001C9C1C(GamMan *self, unsigned int mode, int value)
 {
-    int self = (int)self_p;
     int pair[2];
-    register int sound PS2_REG("$3");
-    register int receiver PS2_REG("$4");
+    register GamSndMan *sound PS2_REG("$3");
+    register GamSndMan *receiver PS2_REG("$4");
     register int left PS2_REG("$2");
     register int right PS2_REG("$3");
     register int channel PS2_REG("$5");
@@ -3064,7 +3060,7 @@ extern "C" int func_001C9C1C(GamMan *self_p, unsigned int mode, int value)
     case 0: {
         register int level PS2_REG("$4") = value < 0 ? 0 : value;
         level = level < 9 ? level : 8;
-        GamMasterStore((int)((float)level * 0.125f * 192.0f), 32);
+        setMasterVolume((int)((float)level * 0.125f * 192.0f), 32);
         break;
     }
     case 1: {
@@ -3072,55 +3068,55 @@ extern "C" int func_001C9C1C(GamMan *self_p, unsigned int mode, int value)
         value = value < 0 ? 0 : value;
         register int level PS2_REG("$2") = value;
         level = level < 9 ? level : upper;
-        M2C_FIELD(self, int *, 0x21FA0) = (int)((float)level * 0.125f * 192.0f + 32.0f);
-        func_001D3A38(self_p, M2C_FIELD(self, int *, 0x22218));
+        self->m_unk21FA0 = (int)((float)level * 0.125f * 192.0f + 32.0f);
+        func_001D3A38(self, self->m_unk22218);
         break;
     }
     case 2:
         value = value < 0 ? 0 : value;
-        sound = self + 0x18E00;
+        sound = self->getGamSnd();
         receiver = sound;
         channel = 8;
         value = value < 9 ? value : channel;
-        M2C_FIELD(self, int *, 0x21FA8) = value;
+        self->m_unk21FA8 = value;
         channel = 15;
         zero = 0;
         unused = -1;
-        left = M2C_FIELD(sound, int *, 0x1598);
-        right = M2C_FIELD(sound, int *, 0x159C);
+        left = sound->m_unk1598;
+        right = sound->m_unk159C;
         goto apply;
     case 3:
         value = value < 0 ? 0 : value;
-        sound = self + 0x18E00;
+        sound = self->getGamSnd();
         receiver = sound;
         channel = 8;
         value = value < 9 ? value : channel;
-        M2C_FIELD(self, int *, 0x21FA4) = value;
+        self->m_unk21FA4 = value;
         channel = 14;
         zero = 0;
         unused = -1;
-        left = M2C_FIELD(sound, int *, 0x1590);
-        right = M2C_FIELD(sound, int *, 0x1594);
+        left = sound->m_unk1590;
+        right = sound->m_unk1594;
 apply:
         {
             register int argLeft PS2_REG("$6") = left;
             do { pair[0] = left; } while (0);
-            func_001E6734(reinterpret_cast<GamSndMan *>(receiver), channel, argLeft, pair[1] = right, zero, unused);
+            func_001E6734(receiver, channel, argLeft, pair[1] = right, zero, unused);
         }
         break;
     case 4:
-        *(int *)value = M2C_FIELD(self, int *, 0x21FA8);
+        *(int *)value = self->m_unk21FA8;
         break;
     case 5:
-        *(int *)value = M2C_FIELD(self, int *, 0x21FA4);
+        *(int *)value = self->m_unk21FA4;
         break;
     case 6:
-        M2C_FIELD(self, int *, 0x21F8C) = value;
+        self->m_unk21F8C = value;
         rxSndSetOutputMode(value != 1);
         break;
     case 7:
         int enabled = value != 0;
-        M2C_FIELD(self, int *, 0x21F90) = enabled;
+        self->m_unk21F90 = enabled;
         D_006E9848 = enabled;
         break;
     }
