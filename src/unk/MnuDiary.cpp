@@ -1656,7 +1656,106 @@ extern "C" void func_0019C0E4(MnuStock *arg0, int arg1)
     return func_0019B020(arg0, 0);
 }
 
+// NON_MATCHING: 235/294 differ, 22 relocs differ (size 0x498, game 0x4C4), 147 edits
+#ifdef NON_MATCHING
+extern char D_0029C508[];
+extern MnuRpkInitEnt D_002A3298[];
+extern MnuMotionTrack D_002A30C8[];
+extern MnuFixedVec3 D_002A3208[];
+extern "C" void func_0019B7F4(MnuStock *);
+extern "C" void func_0019C16C(MnuStock *self)
+{
+    MnuRpk *rpk = &self->m_rpk;
+    rpk->m_tbl = D_0029C508;
+    func_0018C190(rpk, D_002A3298);
+    rpk->m_unk4B8 = 0x69;
+    rpk->m_unk4BC = 0x89;
+    rpk->m_unk4C0 = 0x69;
+    func_0019B7F4(self);
+    rpk->m_sprTbl[7].m_iconId = 0x12;
+    rpk->m_sprTbl[8].m_iconId = 0x13;
+    rpk->m_sprTbl[9].m_iconId = 0x14;
+    rpk->m_sprTbl[10].m_iconId = 0x15;
+    rpk->m_sprTbl[11].m_iconId = 0x16;
+    rpk->m_sprTbl[12].m_iconId = 0x17;
+    rpk->m_sprTbl[13].m_iconId = 0x18;
+    rpk->m_sprTbl[14].m_iconId = 0x19;
+    rpk->m_sprTbl[15].m_iconId = 0x1A;
+    rpk->m_sprTbl[16].m_iconId = 0x1B;
+    rpk->m_sprTbl[17].m_iconId = 0x1C;
+    rpk->m_sprTbl[18].m_iconId = 0x1D;
+    rpk->m_sprTbl[19].m_iconId = 0x1E;
+    rpk->m_sprTbl[20].m_iconId = 0x1F;
+    rpk->m_sprTbl[21].m_iconId = 0x20;
+    rpk->m_sprTbl[22].m_iconId = 0x21;
+    rpk->m_sprTbl[23].m_iconId = 0x22;
+    rpk->m_sprTbl[24].m_iconId = 0x23;
+    rpk->m_sprTbl[46].m_iconId = 0x2D;
+    rpk->m_sprTbl[47].m_iconId = 0x31;
+    rpk->m_sprTbl[48].m_iconId = 0x35;
+    rpk->m_sprTbl[49].m_iconId = 0x39;
+    rpk->m_sprTbl[50].m_iconId = 0x3D;
+    rpk->m_sprTbl[51].m_iconId = 0x41;
+    rpk->m_sprTbl[52].m_iconId = 0x45;
+    self->m_unk10E8 = 0x19;
+    self->m_unk10EC[0] = 0x1A;
+    self->m_unk10EC[1] = 0x1B;
+    self->m_unk10EC[3] = 0x1D;
+    self->m_unk10EC[2] = 0x1C;
+    self->m_unk10EC[4] = 0x1E;
+    self->m_unk10EC[6] = 0x20;
+    self->m_unk10C4[3] = 0xA;
+    self->m_unk10C4[4] = 0xB;
+    self->m_unk10C4[6] = 0xD;
+    self->m_unk10C4[7] = 0xE;
+    self->m_unk10C4[8] = 0xF;
+    self->m_unk10C4[0] = 7;
+    self->m_unk10EC[5] = 0x1F;
+    self->m_unk10C4[1] = 8;
+    self->m_unk10C4[2] = 9;
+    self->m_unk10C4[5] = 0xC;
+    self->m_unk10EC[7] = 0x21;
+    func_0018C630(rpk, 7, D_002A30C8);
+    func_0018C630(rpk, 8, D_002A30C8);
+    func_0018C630(rpk, 9, D_002A30C8);
+    func_0018C630(rpk, 0xA, D_002A30C8);
+    func_0018C630(rpk, 0xB, D_002A30C8);
+    func_0018C630(rpk, 0xC, D_002A30C8);
+    func_0018C630(rpk, 0xD, D_002A30C8);
+    func_0018C630(rpk, 0xE, D_002A30C8);
+    func_0018C630(rpk, 0xF, D_002A30C8);
+    func_0018C630(rpk, 0x19, D_002A30C8);
+    func_0018C630(rpk, 0x1A, D_002A30C8);
+    func_0018C630(rpk, 0x1B, D_002A30C8);
+    func_0018C630(rpk, 0x1C, D_002A30C8);
+    func_0018C630(rpk, 0x1D, D_002A30C8);
+    func_0018C630(rpk, 0x1E, D_002A30C8);
+    func_0018C630(rpk, 0x1F, D_002A30C8);
+    func_0018C630(rpk, 0x20, D_002A30C8);
+    func_0018C630(rpk, 0x21, D_002A30C8);
+    if (self->m_equipIdx != -1) {
+        rpk->m_sprTbl[101].m_vis10 = 0;
+        func_0018C4D8(rpk, 0x65, 0);
+        rpk->m_sprTbl[101].m_vis0C = 1;
+        const MnuFixedVec3 *position = &D_002A3208[self->m_equipIdx];
+        rpk->m_sprTbl[101].m_basePos[0] = position->x;
+        rpk->m_sprTbl[101].m_basePos[1] = position->y;
+        rpk->m_sprTbl[101].m_basePos[2] = position->z;
+    }
+    if (self->m_findIdx != -1) {
+        rpk->m_sprTbl[102].m_vis10 = 0;
+        func_0018C4D8(rpk, 0x66, 0);
+        rpk->m_sprTbl[102].m_vis0C = 1;
+        const MnuFixedVec3 *position = &D_002A3208[self->m_findIdx];
+        rpk->m_sprTbl[102].m_basePos[0] = position->x;
+        rpk->m_sprTbl[102].m_basePos[1] = position->y;
+        rpk->m_sprTbl[102].m_basePos[2] = position->z;
+    }
+    rpk->m_unk04 = 1;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/unk/MnuDiary", func_0019C16C);
+#endif
 
 extern "C" void func_0019C630(MnuStock *self, int direction)
 {
