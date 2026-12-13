@@ -788,3 +788,12 @@ exec__10NorOutCoax = 0x00153B78; // type:func size:0x188
 enter__10NorOutTest = 0x00153D00; // type:func size:0x24
 // name: Duet 2026-12 (slot 3 of EmyOut)
 exec__10NorOutTest = 0x00153D24; // type:func size:0x11C
+
+// name: Duet 2026-12 (slot 1 of EmyMain)
+_$_7NorMain = 0x00150DF8; // type:func size:0x60
+// name: Duet 2026-12 (slot 5 of EmyMain)
+updateState__7NorMain = 0x0015102C; // type:func size:0xB0
+// name: Duet 2026-12 (slot 6 of EmyMain)
+execState__7NorMain = 0x001510DC; // type:func size:0x7C
+// name: Duet 2026-12 (slot 2 of EmyMain)
+enterState__7NorMain = 0x00151158; // type:func size:0xC0

@@ -69,13 +69,10 @@ INCLUDE_RODATA("asm/nonmatchings/unk/NorMain", D_002EF9F0);
 
 INCLUDE_RODATA("asm/nonmatchings/unk/NorMain", D_002EFA00);
 
-extern "C" void NorMain__vfunc_01(NorMain *self, int flags)
+NorMain::~NorMain()
 {
-    self->m_vtbl = &_vt$7NorMain;
-    X_EmyMain__vfunc_01(self, 0);
-    if (flags & 1) {
-        return __builtin_delete(self);
-    }
+    m_vtbl = &_vt$7NorMain;
+    X_EmyMain__vfunc_01(this, 0);
 }
 
 extern "C" void NorMain__vfunc_04(NorMain *self)
@@ -122,8 +119,10 @@ extern "C" void NorMain__vfunc_04(NorMain *self)
     }
 }
 
-extern "C" void NorMain__vfunc_05(NorMain *self)
+void NorMain::updateState()
 {
+    NorMain *self = this;
+
     self->m_stateChanged = 0;
     int flags = self->m_flags30;
     if (flags & 2) {
@@ -150,8 +149,10 @@ extern "C" void NorMain__vfunc_05(NorMain *self)
     self->m_flags30 = 0;
 }
 
-extern "C" void NorMain__vfunc_06(NorMain *self)
+void NorMain::execState()
 {
+    NorMain *self = this;
+
     if (self->m_stateChanged != 0) {
         ((NorOutVtbl4 *)self->m_curOut)->v4();
         ((NorMainVtbl2 *)self)->v2();
@@ -159,8 +160,10 @@ extern "C" void NorMain__vfunc_06(NorMain *self)
     self->m_nextState = ((NorOutVtbl3 *)self->m_curOut)->v3();
 }
 
-extern "C" int NorMain__vfunc_02(NorMain *self)
+int NorMain::enterState()
 {
+    NorMain *self = this;
+
     NorStateTable *tbl;
     unsigned char count;
     signed char *base;

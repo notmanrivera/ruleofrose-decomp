@@ -22,6 +22,11 @@ struct NorMain : public EmyMain {
     int m_unk24C;                       // +0x24C
     int m_unk250;                       // +0x250
     int m_unk254;                       // +0x254
+
+    ~NorMain();
+    void updateState();
+    void execState();
+    int enterState();
 };
 STATIC_ASSERT(sizeof(NorMain) == 0x258, NorMain_size);
 
