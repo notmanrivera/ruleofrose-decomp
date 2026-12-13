@@ -89,8 +89,8 @@ struct HfmMain : EmyMain {
     unsigned char m_pad229;             // +0x229
     unsigned char m_unk22A;             // +0x22A
     unsigned char m_pad22B;             // +0x22B
-    int m_unk22C;                       // +0x22C
-    int m_unk230;                       // +0x230
+    int m_waitLen;                      // +0x22C: set by setWait
+    int m_waitCnt;                      // +0x230: counted up by tickWait
     int m_unk234;                       // +0x234
     int m_unk238;                       // +0x238
 
@@ -548,8 +548,8 @@ extern "C" void func_00145020(HfmMain *self) {
     func_001DA228(self->m_objStat, 0x18, &param);
     param.m_unk04 = 2;
     func_001DA740(self->m_objStat, 0x18, &param);
-    self->m_unk230 = 0;
-    self->m_unk22C = 0;
+    self->m_waitCnt = 0;
+    self->m_waitLen = 0;
     self->m_unk238 = 0;
 }
 
@@ -748,15 +748,15 @@ extern "C" int HfmMain__vfunc_07(void)
 
 int HfmMain::tickWait()
 {
-    int v = m_unk230 + 1;
-    m_unk230 = v;
-    return m_unk22C < v;
+    int v = m_waitCnt + 1;
+    m_waitCnt = v;
+    return m_waitLen < v;
 }
 
 void HfmMain::setWait(int theN)
 {
-    m_unk22C = theN;
-    m_unk230 = 0;
+    m_waitLen = theN;
+    m_waitCnt = 0;
 }
 
 extern "C" int func_00145814(HfmMain *self)
