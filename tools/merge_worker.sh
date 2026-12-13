@@ -197,14 +197,22 @@ else
   # the merge; save that edit before --hard would drop it (2026-12-11 review).
   undo_merge() {
     if git reset -q --keep "$BEFORE" 2>/dev/null; then
-      [ -z "$SYMCHG" ] || tools/dock python3 tools/configure.py >/dev/null 2>&1
+      reconf_after_undo
       return 0
     fi
     keep="$MAIN/build/workers/undo-saved-$(date +%Y%m%d-%H%M%S).patch"
     git diff HEAD > "$keep" 2>/dev/null || true
     [ -s "$keep" ] && echo "uncommitted edits saved to $keep before the reset" || rm -f "$keep"
     git reset -q --hard "$BEFORE"
-    [ -z "$SYMCHG" ] || tools/dock python3 tools/configure.py >/dev/null 2>&1
+    reconf_after_undo
+  }
+  # Under set -e a failing configure.py as the last command of an || list
+  # would end the script here, silently, before the caller says why it
+  # undid the merge (2026-12-13 audit): say so and let the caller go on.
+  reconf_after_undo() {
+    [ -n "$SYMCHG" ] || return 0
+    tools/dock python3 tools/configure.py >/dev/null 2>&1 ||
+      echo "configure.py failed again after the undo: run tools/dock python3 tools/configure.py by hand"
   }
   BEFORE="$(git rev-parse HEAD)"; P0="$(progress)"; SYMCHG=""
   # shellcheck disable=SC2086
@@ -313,7 +321,8 @@ else
     rm -f build/ok
     if ! tools/dock ninja >build/ninja-merge.log 2>&1 || [ ! -e build/ok ]; then
       undo_merge
-      [ -n "$RECONF" ] && tools/dock python3 tools/configure.py >/dev/null 2>&1
+      [ -z "$RECONF" ] || tools/dock python3 tools/configure.py >/dev/null 2>&1 ||
+        echo "configure.py failed again after the undo: run tools/dock python3 tools/configure.py by hand"
       echo "full build failed (build/ninja-merge.log); merge undone"; exit 1
     fi
     note_merged
