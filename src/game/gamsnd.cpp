@@ -16,7 +16,6 @@ void heapFree(void *);
 void *operator new(unsigned int);
 void operator delete(void *);
 extern SndMan D_007B2580;
-extern GamMan D_007812C0;
 extern GamTaskMan D_007A3D80;
 extern unsigned int D_007A320C;
 extern BedMemory D_006E9800;

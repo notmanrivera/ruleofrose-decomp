@@ -1,5 +1,7 @@
 #include "include_asm.h"
 #include "unk/DwfOutAtkFar.h"
+#include "emy/emy.h"
+#include "game/gamman.h"
 extern "C" void func_00167230(EmyOut *, int, float);
 extern const unsigned short D_002F1068[];
 
@@ -110,7 +112,6 @@ void DwfOutStared::enter()
 // NON_MATCHING: 80/100 differ, 9 relocs differ (size 0x190, game 0x194), 18 edits
 #ifdef NON_MATCHING
 struct DwfAchrView { unsigned char m_pad[0x3EC]; int m_unk3EC; };
-extern int D_007812C0;
 extern const int D_002F1070[];
 extern "C" int func_001CBEDC(void *, unsigned int);
 extern "C" int func_001693EC(EmyOut *, int, int, int);

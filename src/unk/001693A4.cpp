@@ -2,6 +2,7 @@
 #include "sdk/math.h"
 #include "sdk/stddef.h"
 #include "emy/emy.h"
+#include "game/gamman.h"
 extern "C" float func_001D4A3C(void *, unsigned int, int);
 extern "C" int func_00169A98(const float *, const float *, float);
 extern "C" void ror_assert(const char *, int, const char *);
@@ -80,7 +81,6 @@ extern "C" int func_001665B8(int, int);
 extern "C" int func_001E4EBC(int, int, int, int, int);
 extern "C" int func_001D8778(...);
 extern "C" int X_memset(...) asm("memset");
-extern int D_007812C0;
 extern int D_007B2580;
 
 extern "C" void func_001DA228(void *theObj, int theKind, int *theOut);
@@ -450,7 +450,6 @@ extern char D_002F1E30[];
 extern char D_002F1E38[];
 struct PcStub_16A6B4 { char pad00[0x100]; int m_oid; };
 struct GamManStub_16A6B4 { char pad00[0x22090]; PcStub_16A6B4 *m_pc; };
-extern GamManStub_16A6B4 D_007812C0_stub asm("D_007812C0");
 struct DogEntityStub_16A6B4 {
     char pad00[0x94];
     virtual void v01();
@@ -484,7 +483,7 @@ struct DogActorStub_16A6B4 : public DogEntityStub_16A6B4 {
 extern DogActorStub_16A6B4 D_006FE6A0_stub[] asm("D_006FE6A0");
 extern "C" void func_0016A6B4(float *arg0)
 {
-    GamManStub_16A6B4 *g = &D_007812C0_stub;
+    GamManStub_16A6B4 *g = (GamManStub_16A6B4 *)&D_007812C0;
     int oid = 0;
     if (g->m_pc != 0) {
         oid = g->m_pc->m_oid;
@@ -505,12 +504,11 @@ INCLUDE_ASM("asm/nonmatchings/unk/001693A4", func_0016A6B4);
 
 struct PcStub_16A7AC { char pad00[0x100]; int m_oid; };
 struct GamManStub_16A7AC { char pad00[0x22094]; PcStub_16A7AC *m_dog; int getOid() { return m_dog ? m_dog->m_oid : 0; } };
-extern GamManStub_16A7AC D_007812C0_16A7AC asm("D_007812C0");
 extern "C" void func_0016A7AC(float *arg0)
 {
-    int oid = D_007812C0_16A7AC.getOid();
+    int oid = ((GamManStub_16A7AC *)&D_007812C0)->getOid();
     const char *bone = D_002F1E38;
-    int idx = func_001CBE38(&D_007812C0_16A7AC, oid);
+    int idx = func_001CBE38(&D_007812C0, oid);
     DogActorStub_16A594 *actor = &D_006FE6A0[idx];
     int node = actor->getNodeIndexByName(bone);
     float mat[4][4];

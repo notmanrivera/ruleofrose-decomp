@@ -128,7 +128,6 @@ extern void *D_002D90A8[];
 extern int D_002D90E8;
 extern BedMemory D_006E9800;
 extern int D_00725410;
-extern GamMan D_007812C0;
 extern ScrMan D_007A4440;
 extern EmyManager D_007B2140;
 extern int D_007B2294;

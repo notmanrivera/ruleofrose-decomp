@@ -240,7 +240,6 @@ extern MagScene D_006FBD80;
 extern MsgNameEnt D_00299738[];
 extern int D_002F73E4;
 extern char D_002F71F0[];
-extern GamMan D_007812C0;
 extern const char *D_00298FE8[];
 
 

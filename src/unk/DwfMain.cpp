@@ -1,6 +1,7 @@
 #include "include_asm.h"
 #include "emy/emy.h"
 #include "unk/DwfMain.h"
+#include "game/gamman.h"
 
 struct DwfVtblEntry {
     short m_delta;
@@ -103,7 +104,6 @@ extern int _vt$9DwfOutWin;
 extern float D_002F0FC0[];
 extern float D_002F0FD0[];
 extern char D_006E9840[];
-extern DwfGlobals7812C0 D_007812C0;
 extern int D_007A3208;
 extern DwfAppearEntry D_007B2294[];
 
@@ -1456,7 +1456,7 @@ extern "C" int func_0015F744(DwfOutAtkNear *self)
             stack.sp38 = self->m_range;
         } else {
             stack.sp18 = 0x12;
-            func_001DC48C(D_007812C0.m_itemDb, itemId, 0x28, &stack.sp40);
+            func_001DC48C(((DwfGlobals7812C0 *)&D_007812C0)->m_itemDb, itemId, 0x28, &stack.sp40);
             if (stack.sp40 == 4) {
                 stack.sp38 = D_002F0FC0[self->m_type];
             } else {

@@ -105,7 +105,6 @@ extern "C" int func_00226C58(int, float *, float (*)[4]);
 extern int D_00298EE0;
 extern int D_002999B0;
 extern MnuRpkEntry D_0029BCF8[];
-extern GamMan D_007812C0;
 extern RxMpegPlayer D_007B40C0;
 
 extern "C" int func_001916C4(S2dMes *arg0)

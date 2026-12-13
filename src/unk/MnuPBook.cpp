@@ -8,6 +8,7 @@
 #include "sdk/math.h"
 #include "mw/i3d.h"
 #include "sdk/stdio.h"
+#include "game/gamman.h"
 extern "C" void func_00192E94(MnuBase *, float, float);
 extern "C" void func_0019381C(MnuBase *);
 extern "C" void func_00192BA4(MnuPBook *, int, int, int, int, int);
@@ -51,7 +52,6 @@ struct PBookMapCoords { float v[8]; };
 struct PBookMapTable { PBookMapCoords row[13]; };
 extern PBookMapTable D_002F7DC0;
 extern int D_00298EE0;
-extern "C" int func_001C6C38(int);
 extern "C" int func_001DBD90(int);
 extern "C" int func_001C6C28(int);
 extern "C" int func_0017EA44(int, int);
@@ -122,7 +122,6 @@ extern "C" int X_func_0022B730(int, int) asm("func_0022B730");
 extern int D_0029BFB4;
 extern int D_0029C0F8;
 extern int D_006E9800;
-extern int D_007812C0;
 
 
 extern "C" void func_0019397C(MnuBase *arg0, char *arg1, int arg2, int arg3)
@@ -862,7 +861,6 @@ struct MapVec4 {
 };
 extern "C" int MapInitArea(int) asm("func_001C6C28");
 extern "C" MapAreaInfo *MapInitInfo(int, int) asm("func_0017EA44");
-extern "C" int MapInitRoom(int) asm("func_001C6C38");
 extern "C" int MapInitFloor(int) asm("func_001DBD90");
 extern "C" int MapInitObjects(int, int, void *) asm("func_001DBDF0");
 extern "C" void MapInitConvert(MnuMap *, void *) asm("func_00196878");
@@ -894,7 +892,7 @@ extern "C" void func_001949BC(MnuMap *self)
     self->m_unk138 = 0;
     self->m_unk13C = 0;
     self->m_unk140 = 0;
-    int room = MapInitRoom(game);
+    int room = func_001C6C38((GamMan *)game);
     int floor = MapInitFloor(mapObj);
     self->m_unk8C8 = MapInitEntries;
     int selected = info->m_hasFloor != 0 ? floor : 0;
@@ -1555,7 +1553,7 @@ extern "C" void func_00196878(int arg0, float *arg1)
 {
     PBookMapTable table = D_002F7DC0;
     int mapObj = PBookMapObject((int)&D_007812C0);
-    int map = func_001C6C38((int)&D_007812C0);
+    int map = func_001C6C38(&D_007812C0);
     int mode = func_001DBD90(mapObj);
     int id = func_001C6C28((int)&D_007812C0);
     PBookRoomOff *obj = (PBookRoomOff *)func_0017EA44((int)&D_00298EE0, id);
@@ -1936,7 +1934,7 @@ extern "C" void func_00197D28(MnuPBook *);
 extern "C" int func_001D44E4(int);
 extern "C" int func_00197A74(MnuPBook *, BedPad *);
 static inline bool PBookStateReady(int object) { return func_00131550(object) >= 5; }
-extern int D_007812C0, D_007B2580;
+extern int D_007B2580;
 static inline PBookSaveData *PBookStateObject1(PBookSysWork *game) { return game->m_save1; }
 static inline unsigned int *PBookStateObject2(PBookSysWork *game) { return game->m_save2; }
 static inline void PBookStateSetPage(PBookSaveData *object, int value) { object->m_page = value; }

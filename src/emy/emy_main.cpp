@@ -1,6 +1,7 @@
 #include "include_asm.h"
 #include "emy/emy.h"
 #include "bed/bedmemory.h"
+#include "game/gamman.h"
 struct EmyBrainParam {
     unsigned char m_rows;
     unsigned char m_cols;
@@ -72,7 +73,6 @@ extern "C" int func_001E7D7C(void *, int);
 extern "C" void func_00202F10(void *);
 
 extern int D_006E9840;
-extern int D_007812C0;
 extern int D_007A3D80;
 
 extern "C" void func_00162698(EmyManager *self);

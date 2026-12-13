@@ -3,6 +3,7 @@
 #include <sdk/string.h>
 #include "sdk/stdio.h"
 #include "sdk/string.h"
+#include "game/gamman.h"
 extern "C" void func_0018C4D8(MnuRpk *, int, int);
 extern "C" void func_001A1C08(MnuMcd *, const char *, int, void *, int, void *);
 extern "C" void func_001A7498(MnuSvld *, int, unsigned int);
@@ -66,7 +67,6 @@ extern int D_002F9428;
 extern int D_002F9430;
 extern int D_006E9800;
 extern int D_006E9840;
-extern int D_007812C0;
 extern int D_007B2060;
 extern int D_007B2580;
 

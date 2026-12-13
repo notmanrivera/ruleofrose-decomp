@@ -3,6 +3,7 @@
 #include "sdk/math.h"
 #include "game/gamtrg.h"
 #include "game/gamsnd.h"
+#include "game/gamman.h"
 struct GrgMain;
 extern "C" int func_00154474(GrgMain *);
 extern "C" int func_001544C8(GrgMain *);
@@ -139,7 +140,6 @@ extern "C" int func_001DA228(void *, int, void *);
 extern "C" void func_001DA740(void *, int, void *);
 
 extern int D_006E9840;
-extern GrgWrdGlobal D_007812C0;
 extern GamTaskMan D_007A3D80;
 extern GrgGlobalA D_007A4440;
 extern GrgGlobalB *D_007B205C;
@@ -366,7 +366,7 @@ extern "C" int func_00154408(GrgMain *self)
     int a;
     int b;
 
-    if (D_007812C0.m_unk22090 == 0) {
+    if (((GrgWrdGlobal *)&D_007812C0)->m_unk22090 == 0) {
         return 0;
     }
     func_001C6CCC(&D_007812C0, 5, &a);
@@ -433,7 +433,7 @@ extern "C" int func_00154584(GrgMain *self)
     if (a == b) {
         if (self->m_unk238 == 1) {
             func_001DA228(self->m_objStat, 0x5F, &dist);
-            obj = (D_007812C0.m_unk22090 != 0) ? D_007812C0.m_unk22090->m_objStat100 : 0;
+            obj = (((GrgWrdGlobal *)&D_007812C0)->m_unk22090 != 0) ? ((GrgWrdGlobal *)&D_007812C0)->m_unk22090->m_objStat100 : 0;
             if (func_00169BAC(dist, 3.1415926218032837f, 1, obj, self->m_objStat) != 0) {
                 self->m_unk234 = 0;
                 return 1;
@@ -458,9 +458,9 @@ extern "C" int func_00154668(GrgMain *self)
         return 0;
     }
     func_001DA228(self->m_objStat, 0x5F, &dist);
-    obj0 = (D_007812C0.m_unk22090 != 0) ? D_007812C0.m_unk22090->m_objStat100 : 0;
+    obj0 = (((GrgWrdGlobal *)&D_007812C0)->m_unk22090 != 0) ? ((GrgWrdGlobal *)&D_007812C0)->m_unk22090->m_objStat100 : 0;
     r0 = func_00169BAC(dist, 3.1415926218032837f, 1, obj0, self->m_objStat);
-    obj1 = (D_007812C0.m_unk22094 != 0) ? D_007812C0.m_unk22094->m_objStat100 : 0;
+    obj1 = (((GrgWrdGlobal *)&D_007812C0)->m_unk22094 != 0) ? ((GrgWrdGlobal *)&D_007812C0)->m_unk22094->m_objStat100 : 0;
     r1 = func_00169BAC(dist, 3.1415926218032837f, 1, obj1, self->m_objStat);
     return (r0 != 0) | (r1 != 0);
 }
@@ -493,7 +493,7 @@ extern "C" void GrgOutCatch__vfunc_02(GrgOutCatch *self)
 
 extern "C" int GrgOutCatch__vfunc_03(GrgOutCatch *self)
 {
-    GrgWrdActor *pc = D_007812C0.m_unk22090;
+    GrgWrdActor *pc = ((GrgWrdGlobal *)&D_007812C0)->m_unk22090;
     int ret = -1;
     switch (self->m_unk04) {
     case 0:

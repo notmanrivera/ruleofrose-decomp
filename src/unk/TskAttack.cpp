@@ -1,6 +1,7 @@
 #include "include_asm.h"
 #include "unk/TskAttack.h"
 #include "sdk/string.h"
+#include "game/gamman.h"
 
 extern "C" char vtbl_9TskAttack[] asm("_vt$9TskAttack");
 extern "C" void *func_001D2B8C(void *, int);
@@ -8,7 +9,6 @@ extern "C" void func_001DA07C(void *);
 extern "C" int func_001E71FC(int, int, int, int, int, int, int, int, int);
 extern "C" int func_001F985C(TskAttack *, int, int);
 extern "C" int func_001F98C0(TskAttack *, int, int);
-extern int D_007812C0;
 extern int D_007A3D80;
 
 extern "C" int func_001F985C(TskAttack *self, int arg1, int arg2)

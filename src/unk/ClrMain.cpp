@@ -2,6 +2,7 @@
 #include "emy/emy.h"
 #include "ror.h"
 #include "sdk/string.h"
+#include "game/gamman.h"
 
 struct ClrVtblEntry {
     short m_delta;
@@ -171,7 +172,6 @@ extern int _vt$9ClrOutAtk;
 extern char D_006FBD80[];
 extern char D_006FE6A0[];
 extern int D_00724EA0[];
-extern char D_007812C0[];
 extern ClrActorPtr *D_007A3350;
 extern ClrActorPtr *D_007A3354;
 extern ClrGlobal7B205C *D_007B205C;
@@ -406,7 +406,7 @@ INCLUDE_ASM("asm/nonmatchings/unk/ClrMain", ClrMain__vfunc_05);
 
 extern "C" void ClrMain__vfunc_06(ClrMain *self)
 {
-    int idx = func_001CBE38(D_007812C0, self->m_id) & 0xFFFF;
+    int idx = func_001CBE38(&D_007812C0, self->m_id) & 0xFFFF;
     D_00724EA0[idx] &= ~0x60;
     func_0014E4D4(self);
     if (self->m_stateChanged != 0) {
@@ -581,7 +581,7 @@ extern "C" int ClrOutUp__vfunc_03(ClrOutUp *self)
     case 5:
         owner->m_phase = 6;
         func_0016649C(self->m_owner, 0);
-        func_001D10D0(D_007812C0, self->m_unk00, 0x400);
+        func_001D10D0(&D_007812C0, self->m_unk00, 0x400);
     case 6:
         func_0014E850(self, 1);
         ((ClrMain *)self->m_owner)->m_phase = 7;
@@ -610,9 +610,9 @@ extern "C" void ClrOutDeathUp__vfunc_02(ClrOutDeathUp *self)
 {
     ClrMain *owner;
 
-    func_001D1410(D_007812C0, self->m_unk00, 0x40);
-    func_001D10D0(D_007812C0, self->m_unk00, 0x10000000);
-    func_001D10D0(D_007812C0, self->m_unk00, 0x400);
+    func_001D1410(&D_007812C0, self->m_unk00, 0x40);
+    func_001D10D0(&D_007812C0, self->m_unk00, 0x10000000);
+    func_001D10D0(&D_007812C0, self->m_unk00, 0x400);
     owner = (ClrMain *)self->m_owner;
     if (owner->m_phase == 5) {
         owner->m_phase = 6;
@@ -635,9 +635,9 @@ extern "C" int ClrOutDeathUp__vfunc_03(ClrOutDeathUp *self)
     case 8:
         break;
     case 5:
-        func_001D1410(D_007812C0, self->m_unk00, 0x40);
-        func_001D10D0(D_007812C0, self->m_unk00, 0x10000000);
-        func_001D10D0(D_007812C0, self->m_unk00, 0x400);
+        func_001D1410(&D_007812C0, self->m_unk00, 0x40);
+        func_001D10D0(&D_007812C0, self->m_unk00, 0x10000000);
+        func_001D10D0(&D_007812C0, self->m_unk00, 0x400);
         ((ClrMain *)self->m_owner)->m_phase = 6;
         break;
     case 6:
@@ -645,9 +645,9 @@ extern "C" int ClrOutDeathUp__vfunc_03(ClrOutDeathUp *self)
         ((ClrMain *)self->m_owner)->m_phase = 7;
         break;
     case 7:
-        func_001D1410(D_007812C0, self->m_unk00, 0x40);
-        func_001D10D0(D_007812C0, self->m_unk00, 0x10000000);
-        func_001D10D0(D_007812C0, self->m_unk00, 0x400);
+        func_001D1410(&D_007812C0, self->m_unk00, 0x40);
+        func_001D10D0(&D_007812C0, self->m_unk00, 0x10000000);
+        func_001D10D0(&D_007812C0, self->m_unk00, 0x400);
         if (func_0014ED10(self, 0) == 1) {
             ClrMain *o;
             ((ClrMain *)self->m_owner)->m_phase = 0;
@@ -669,7 +669,7 @@ extern "C" int func_0014ED10(ClrOutDeathUp *self, int reset)
     int ret = 0;
 
     func_0016649C(self->m_owner, 0);
-    func_001D10D0(D_007812C0, self->m_unk00, 0x400);
+    func_001D10D0(&D_007812C0, self->m_unk00, 0x400);
     if (reset == 1) {
         self->m_step = 0;
     }
@@ -701,7 +701,7 @@ extern "C" int func_0014ED10(ClrOutDeathUp *self, int reset)
 extern "C" void ClrOutMove__vfunc_02(ClrOutMove *self)
 {
     func_0016649C(self->m_owner, 1);
-    func_001D1410(D_007812C0, self->m_unk00, 0x400);
+    func_001D1410(&D_007812C0, self->m_unk00, 0x400);
     func_00166DA4(self, 0x64);
     self->m_effId = D_007B205C->m_effId;
 }
@@ -804,7 +804,7 @@ extern "C" void ClrOutAtk__vfunc_02(ClrOutAtk *self)
     func_00166DA4(self, 0x64);
     func_0014FEBC(self, 1);
     func_0016649C(self->m_owner, 1);
-    func_001D1410(D_007812C0, self->m_unk00, 0x400);
+    func_001D1410(&D_007812C0, self->m_unk00, 0x400);
     self->m_unk184 = -1;
 }
 
@@ -844,7 +844,7 @@ extern "C" int func_001506A0(ClrOutAtk *self)
     float yaw;
     register int ret PS2_REG("$2");
 
-    actor = D_006FE6A0 + func_001CBE38(D_007812C0, self->m_unk00) * 0x4D0;
+    actor = D_006FE6A0 + func_001CBE38(&D_007812C0, self->m_unk00) * 0x4D0;
     func_00166B74(self, selfPos);
     func_0016A6B4(targetPos);
     yaw = func_0026CB00(targetPos[0] - selfPos[0], targetPos[2] - selfPos[2]);

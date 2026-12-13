@@ -1,6 +1,7 @@
 #include "include_asm.h"
 #include "emy/emy.h"
 #include "mag/magsystem.h"
+#include "game/gamman.h"
 extern "C" void func_00166B74(EmyOut *, float *);
 extern "C" void func_001D8964(void *, float *);
 extern "C" float func_0026CB00(float, float);
@@ -183,7 +184,6 @@ extern "C" int func_001FAC60(unsigned int, int, int, int, int, unsigned int, int
 extern "C" int func_00202F10(void *);
 
 extern MagSystem D_006E9840;
-extern FshWrdGlobal D_007812C0;
 extern FshActorPtr *D_007A3350;
 extern FshActorPtr *D_007A3354;
 extern FshGlobalB *D_007B205C;
@@ -462,16 +462,16 @@ do_switch:
     mode = 0;
 call_trg:
     oid = 0;
-    if (D_007812C0.m_pc != 0) {
-        oid = (int)D_007812C0.m_pc->m_objStat100;
+    if (((FshWrdGlobal *)&D_007812C0)->m_pc != 0) {
+        oid = (int)((FshWrdGlobal *)&D_007812C0)->m_pc->m_objStat100;
     }
     {
         register float pi1 PS2_REG("$f13") = 3.1415926218032837f;
         r1 = func_00169BAC(mode, oid, self->m_objStat, dist, pi1);
     }
     oid = 0;
-    if (D_007812C0.m_dog != 0) {
-        oid = (int)D_007812C0.m_dog->m_objStat100;
+    if (((FshWrdGlobal *)&D_007812C0)->m_dog != 0) {
+        oid = (int)((FshWrdGlobal *)&D_007812C0)->m_dog->m_objStat100;
     }
     {
         register float pi2 PS2_REG("$f13") = 3.1415926218032837f;
@@ -496,7 +496,7 @@ extern "C" int func_0015640C(FshMain *self)
     func_00165280(self, &stack);
     func_0016A6B4(&stack.sp10);
     radius = func_001D4A3C(&D_007812C0, self->m_id, 0);
-    pc = D_007812C0.m_pc;
+    pc = ((FshWrdGlobal *)&D_007812C0)->m_pc;
     target = (pc != 0) ? (int)pc->m_objStat100 : 0;
     return func_00169A98(&stack, &stack.sp10, radius + func_001D4A3C(&D_007812C0, target, 0) + 10.0f);
 }

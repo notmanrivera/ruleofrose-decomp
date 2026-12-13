@@ -1,5 +1,7 @@
 #include "include_asm.h"
 #include "unk/BdlOutAtk.h"
+#include "emy/emy.h"
+#include "game/gamman.h"
 
 struct BdlPos {
     unsigned long long xy;
@@ -22,7 +24,6 @@ struct BdlDeadEffParam {
 };
 
 extern int D_006FBD80;
-extern int D_007812C0;
 extern int D_007B2580;
 
 extern "C" void func_00165570(EmyMain *);

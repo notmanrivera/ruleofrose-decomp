@@ -46,7 +46,6 @@ extern "C" int func_00163E48(...);
 extern "C" int func_00163E74(...);
 extern "C" int func_001DA074(...);
 extern "C" void func_001DA07C(void *);
-extern GamMan D_007812C0;
 extern EmyManager D_007B2140;
 extern GamTaskMan D_007A3D80;
 extern "C" void func_001D890C(ACHRstat *, float *);

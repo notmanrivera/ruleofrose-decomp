@@ -1,5 +1,6 @@
 #include "include_asm.h"
 #include "emy/emy.h"
+#include "game/gamman.h"
 extern "C" void func_00166A1C(EmyOut *, int, void *, EmyMain *);
 extern int _vt$10BdlOutWalk;
 extern int _vt$12BdlOutSearch;
@@ -15,7 +16,6 @@ extern "C" void func_001670DC(BdlOutWalk *, float *, float);
 extern "C" void func_0014BDBC(BdlOutWalk *, int);
 extern "C" int func_001D19A8(void *, unsigned int);
 extern "C" void func_00202F10(void *);
-extern int D_007812C0;
 
 struct BdlVtblEntry {
     short m_delta;
