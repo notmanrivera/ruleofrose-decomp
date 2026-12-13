@@ -7,14 +7,14 @@
 #pragma interface
 #endif
 
-struct TskEnemyTurnActor;
+class DogActor;
 
 class TskEnemyTurn : public CmnITask {
 public:
     int m_active;                       // +0x04
     int m_oid;                          // +0x08
     int m_chrID;                        // +0x0C
-    TskEnemyTurnActor *m_actor;          // +0x10
+    DogActor *m_actor;                  // +0x10
     int *m_donePtr;                     // +0x14
     int m_targetOid;                    // +0x18
     float m_mtnSpeed;                   // +0x1C
@@ -28,6 +28,10 @@ public:
     int m_sndType;                      // +0x44
     int m_paused;                       // +0x48
 
+    TskEnemyTurn();
+    // Names: Duet 2026-12 (EmyMain::pause calls them on the turn task).
+    void suspend();
+    void resume();
     virtual int get_task_type() { return 0x15; }
     virtual void pause(bool);
     virtual void init();

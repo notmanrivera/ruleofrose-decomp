@@ -76,7 +76,7 @@ unk/EffFire1	1	28	0
 unk/EffLight2	4	36	0
 unk/EffMan	1	18	0
 unk/EffWater1	4	17	0
-unk/EmyOut	0	27	0
+unk/EmyOut	0	25	0
 unk/EventTestTask	0	5	0
 unk/FshMain	6	36	0
 unk/GotMain	6	26	0
@@ -94,7 +94,7 @@ unk/SctLayer	2	7	0
 unk/TskAttack	0	6	0
 unk/TskCamera	0	4	0
 unk/TskDamage	1	18	0
-unk/TskEnemyTurn	4	10	0
+unk/TskEnemyTurn	4	8	0
 unk/TskMsgMan	44	40	5
 unk/TskMtnMove	2	4	0
 unk/TskSnd	0	4	0

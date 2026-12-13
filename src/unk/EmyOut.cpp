@@ -5,6 +5,7 @@
 #include "game/gamman.h"
 #include "game/gamtrg.h"
 #include "mag/magsystem.h"
+#include "unk/TskEnemyTurn.h"
 extern "C" int func_00144244();
 extern "C" void func_0016A7AC(float *);
 extern EmyManager D_007B2140;
@@ -15,7 +16,6 @@ extern "C" void func_001D23F8(GamMan *, int, int);
 extern "C" void func_00162B50(EmyManager *, int);
 extern "C" void func_001F5680(int, unsigned int);
 extern "C" void func_00202FBC(void *);
-extern "C" void func_00203A00(void *);
 extern "C" int func_001C6FE0(GamMan *, int, unsigned int, int);
 extern "C" int func_001DC48C(void *, int, int, unsigned short *);
 extern "C" int func_001CA8E8(GamMan *, unsigned short, int, unsigned short, int, int, int);
@@ -77,7 +77,6 @@ extern "C" float func_0026CB00(float, float);
 extern "C" int func_001CBEDC(void *, int);
 extern "C" void func_001DA130(void *, int, int);
 extern "C" void func_00202F60(void *);
-extern "C" void func_002039A4(void *);
 
 extern "C" void func_00165010(EmyMain *self)
 {
@@ -132,7 +131,7 @@ extern "C" int func_00165074(EmyMain *self, float angle)
         self->m_nextState = 0;
         func_00162B50(&D_007B2140, self->m_unk1C8);
         func_00202FBC(self->m_unk1F0);
-        func_00203A00(self->m_unk1F8);
+        self->m_unk1F8->resume();
         break;
     case 4:
         func_001D890C((ObjStat *)self->m_objStat, pos);
@@ -527,10 +526,10 @@ void EmyMain::pause(int theOn)
     func_001DA130(m_objStat, theOn, 0);
     if (theOn == 1) {
         func_00202F60(m_unk1F0);
-        return func_002039A4(m_unk1F8);
+        return m_unk1F8->suspend();
     }
     func_00202FBC(m_unk1F0);
-    func_00203A00(m_unk1F8);
+    m_unk1F8->resume();
 }
 
 extern "C" void func_00166518(EmyMain *self)

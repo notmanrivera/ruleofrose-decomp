@@ -1610,3 +1610,10 @@ isFlag30Bit0__7EmyMain = 0x00166A0C; // type:func
 // unk/001693A4.cpp, emy helpers.
 // emyVecLength3__FPf: sqrtf(x*x + y*y + z*z); Bdl/Bds/Hfm compare it with a range
 emyVecLength3__FPf = 0x00169A14; // type:func
+// unk/TskEnemyTurn.cpp, unk/002039A4.cpp, TskEnemyTurn.
+// __12TskEnemyTurn: clears m_active and m_actor, stores _vt$12TskEnemyTurn
+__12TskEnemyTurn = 0x002034C0; // type:func
+// suspend__12TskEnemyTurn: m_paused = 1, stops its sound, motion speed ~0 while active; EmyMain::pause(1)
+suspend__12TskEnemyTurn = 0x002039A4; // type:func
+// resume__12TskEnemyTurn: m_paused = 0, restores the motion speed m_mtnSpeed; EmyMain::pause(0)
+resume__12TskEnemyTurn = 0x00203A00; // type:func

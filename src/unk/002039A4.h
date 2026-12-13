@@ -22,38 +22,12 @@
 #include "mag/magsystem.h"
 #include "mag/magscene.h"
 #include "game/gamtrg.h"
+#include "unk/TskEnemyTurn.h"
 #include "game/gamman.h"
 #include "game/gamsnd.h"
 #include "snd/sndman.h"
 #include "unk/0020ED9C.h"
 
-class TskEnemyTurn : public CmnITask {
-public:
-    int m_active;                       // +0x04
-    int m_oid;                          // +0x08
-    int m_chrID;                        // +0x0C
-    DogActor *m_actor;                  // +0x10
-    int *m_donePtr;                     // +0x14
-    int m_targetOid;                    // +0x18
-    float m_mtnSpeed;                   // +0x1C
-    int m_curMtn;                       // +0x20
-    int m_turnDir;                      // +0x24
-    float m_stopAngle;                  // +0x28
-    float m_targetPos[3];               // +0x2C..+0x37
-    int m_unk38;                        // +0x38
-    int m_sndHandle;                    // +0x3C
-    int m_sndTimer;                     // +0x40
-    int m_sndType;                      // +0x44
-    int m_paused;                       // +0x48
-
-    virtual int get_task_type() { return 0x15; }
-    virtual void pause(bool);
-    virtual void init();
-    virtual int exec(int, int, void *);
-    virtual void term();
-    virtual ~TskEnemyTurn();
-};
-STATIC_ASSERT(sizeof(TskEnemyTurn) == 0x4C, TskEnemyTurn_size);
 
 extern BedMemory D_006E9800;
 extern DogActor D_006FE6A0[];
@@ -93,8 +67,6 @@ void func_0020E690(void *);
 void rxGsVSync(int);
 int LoadExecPS2(const char *, int, char **);
 
-void func_002039A4(TskEnemyTurn *);
-void func_00203A00(TskEnemyTurn *);
 void func_00203A28(TskEnemyTurn *, const float *);
 void func_00203B44(TskEnemyTurn *, int, float *);
 void func_00203DD0(GamTaskBase *);

@@ -23,7 +23,6 @@ struct TskEnemyTurnActor {
     unsigned char m_pad1EC[0x4D0 - 0x1EC];
 }; // size 0x4D0
 
-extern "C" char vtbl_12TskEnemyTurn[] asm("_vt$12TskEnemyTurn");
 extern "C" int func_0010423C(int, int);
 extern "C" float func_0010A650__8DogActor(void *);
 extern "C" int func_0010A834__8DogActor(void *);
@@ -64,11 +63,10 @@ void TskEnemyTurn::init()
     }
 }
 
-extern "C" void func_002034C0(TskEnemyTurn *self)
+TskEnemyTurn::TskEnemyTurn()
 {
-    self->m_actor = 0;
-    self->m_active = 0;
-    *(void **)self = vtbl_12TskEnemyTurn;
+    m_active = 0;
+    m_actor = 0;
 }
 
 TskEnemyTurn::~TskEnemyTurn()
@@ -82,7 +80,7 @@ extern "C" void func_0020350C(TskEnemyTurn *self, TskEnemyTurnParam *arg1)
     self->m_oid = oid;
     int chrId = func_001D2B8C(&D_007812C0, oid)->m_chrID;
     self->m_chrID = chrId;
-    self->m_actor = &D_006FE6A0[chrId];
+    self->m_actor = (DogActor *)&D_006FE6A0[chrId];
     int *done = arg1->m_donePtr;
     self->m_donePtr = done;
     *done = 0;
@@ -202,7 +200,7 @@ void TskEnemyTurn::pause(bool arg1)
 {
     TskEnemyTurn *self = this;
     if (self->m_active != 0) {
-        TskEnemyTurnActor *actor = self->m_actor;
+        TskEnemyTurnActor *actor = (TskEnemyTurnActor *)self->m_actor;
         if (arg1 != 0) {
             if (actor != 0) {
                 actor->m_mtnSpeed = 9.999999583953922e-08f;

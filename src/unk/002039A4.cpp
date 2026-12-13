@@ -5,30 +5,30 @@
 extern const int D_002FF6A8[];
 extern const int D_002FF6E8[];
 
-extern "C" void func_002039A4(TskEnemyTurn *self)
+void TskEnemyTurn::suspend()
 {
     DogActor *actor;
 
-    self->m_paused = 1;
-    func_00180EA8(&D_007B2580, self->m_sndHandle);
-    if (self->m_active == 0) {
+    m_paused = 1;
+    func_00180EA8(&D_007B2580, m_sndHandle);
+    if (m_active == 0) {
         return;
     }
-    actor = self->m_actor;
+    actor = m_actor;
     if (actor != 0) {
         actor->m_motion_now.m_main.m_speed = 9.999999583953922e-08f;
     }
 }
 
-extern "C" void func_00203A00(TskEnemyTurn *self)
+void TskEnemyTurn::resume()
 {
     DogActor *actor;
 
-    self->m_paused = 0;
-    if (self->m_active != 0) {
-        actor = self->m_actor;
+    m_paused = 0;
+    if (m_active != 0) {
+        actor = m_actor;
         if (actor != 0) {
-            actor->m_motion_now.m_main.m_speed = self->m_mtnSpeed;
+            actor->m_motion_now.m_main.m_speed = m_mtnSpeed;
         }
     }
 }
