@@ -690,8 +690,6 @@ static inline void *getGlobalPackFile(const BedPfh &pack, int index)
     return reinterpret_cast<char *>(pack.m_top) + pack.m_file_offset[index];
 }
 
-// NON_MATCHING: 56/271 differ, 15 relocs differ, 6 edits
-#ifdef NON_MATCHING
 extern "C" void func_001C1B48(GamMan *self)
 {
     GamSndMan *sound = self->getGamSnd();
@@ -731,10 +729,8 @@ extern "C" void func_001C1B48(GamMan *self)
 
         func_001DBEF8(reinterpret_cast<GamUnqMan *>(self->m_unq),
                       reinterpret_cast<GamTrgUnqHeader *>(getGlobalPackFile(*view, 0)));
-        typedef unsigned char (GamMan::*SoundStorage)[sizeof(self->m_snd)];
-        register SoundStorage soundField PS2_REG("$17");
         void *initialBank = getGlobalPackFile(*view, 1);
-        soundField = &GamMan::m_snd;
+        register unsigned int soundOffset PS2_REG("$17") = offsetof(GamMan, m_snd);
         func_001E4458(sound, const_cast<char *>("0000.se"), initialBank, 0);
 
         void *bank = getGlobalPackFile(*view, 2);
@@ -743,7 +739,7 @@ extern "C" void func_001C1B48(GamMan *self)
 
         const GamSndSETable *effects = reinterpret_cast<const GamSndSETable *>(getGlobalPackFile(*view, 3));
         register GamSndMan *tableSound PS2_REG("$17");
-        tableSound = reinterpret_cast<GamSndMan *>(self->*soundField);
+        tableSound = reinterpret_cast<GamSndMan *>(reinterpret_cast<char *>(self) + soundOffset);
         func_001E4790(tableSound, 0, effects);
 
         void *script = getGlobalPackFile(*view, 4);
@@ -754,9 +750,6 @@ extern "C" void func_001C1B48(GamMan *self)
 
     func_001F8FB8();
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/gamman", func_001C1B48);
-#endif
 
 extern "C" void func_001C1F84(int unused, Header1F84 *dst_header, const Header1F84 *src_header, int count)
 {
