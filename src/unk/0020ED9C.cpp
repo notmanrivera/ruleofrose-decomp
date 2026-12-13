@@ -74,7 +74,7 @@ extern "C" void func_002155A8(int, int);
 // leaves its $at bookkeeping dirty: a later `lw $r, sym($reg)` or
 // `s.s $f, sym($reg)` then loses its `lui $at`. The assembler directives
 // INCLUDE_ASM wraps its .s files in (with reorder off and on) reset it.
-#define RESET_AT_STATE asm(".set noat\n.set noreorder\n.set reorder\n.set at\n")
+#define RESET_AT_STATE PS2_ONLY(asm(".set noat\n.set noreorder\n.set reorder\n.set at\n"))
 
 extern "C" void func_0020ED9C(void) {
 }
