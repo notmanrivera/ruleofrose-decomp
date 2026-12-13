@@ -1,5 +1,5 @@
 #include "include_asm.h"
-#include "task/cmnitask.h"
+#include "unk/TskDamage.h"
 #include "game/gamman.h"
 #include "game/gamtrg.h"
 #include "game/gamsnd.h"
@@ -33,27 +33,6 @@ static inline void *getEffMan(MagScene *s)
 {
     return s->m_unk837E0;
 }
-
-class TskDamage : public CmnITask {
-public:
-    int (TskDamage::*m_func)();         // +0x04 (8 bytes)
-    int m_flags;                        // +0x0C
-    int m_oid;                          // +0x10
-    int m_unk14;                        // +0x14
-    ACHRstat *m_obj;                // +0x18
-    int m_unk1C;                        // +0x1C
-    int m_damage;                       // +0x20
-    int m_unk24;                        // +0x24
-    unsigned char m_pad28[0x1C];        // +0x28..+0x43
-    unsigned int m_unk44;               // +0x44
-    unsigned short m_unk48;             // +0x48
-
-    virtual int get_task_type() { return 0x12; }
-    virtual void init() {}
-    virtual int exec(int, int, void *);
-    virtual void term();
-    virtual ~TskDamage() {}
-};
 
 extern "C" char vtbl_9TskDamage[] asm("_vt$9TskDamage");
 extern "C" void func_001F9E58(TskDamage *);
@@ -320,17 +299,17 @@ extern "C" int func_001FAA70(TskDamage *self)
     return 0;
 }
 
-extern "C" void TskDamage__vfunc_05(TskDamage *self)
+void TskDamage::term()
 {
-    ACHRstat *temp_v0 = self->m_obj;
-    if (temp_v0 != 0) {
-        func_001DA074(temp_v0);
+    ACHRstat *actor = m_obj;
+    if (actor != 0) {
+        func_001DA074(actor);
     }
 }
 
-extern "C" int TskDamage__vfunc_04(TskDamage *self)
+int TskDamage::exec(int, int, void *)
 {
-    return (self->*(self->m_func))();
+    return (this->*m_func)();
 }
 
 extern "C" void func_001FAC60(unsigned int arg0, void *arg1, int arg2, int arg3, int arg4, unsigned int arg5, int arg6)
