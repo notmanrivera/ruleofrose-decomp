@@ -1,8 +1,8 @@
 # file	g++ errors	clang++ errors (tools/host_check.py --update)
-bed/bedmemory	1	1
+bed/bedmemory	0	0
 bed/bedpad	0	0
 bed/bedpfh	0	0
-bed/bedsubmode	1	1
+bed/bedsubmode	0	0
 debug/motnamecnv	0	0
 debug/motnamecnv0	0	0
 debug/naga_debug	0	0
@@ -27,7 +27,7 @@ mag/maglifefadekey	0	0
 mag/maglifeman	0	0
 mag/maglifemenu	0	0
 mag/maglifemenusp	0	0
-mag/maglifepc	2	2
+mag/maglifepc	0	0
 mag/maglifepc2	0	0
 mag/maglifepc3	0	0
 mag/maglifepcbtl	0	0
@@ -96,7 +96,7 @@ unk/EffLight2	0	0
 unk/EffMan	0	0
 unk/EffWater1	0	0
 unk/EmyOut	0	0
-unk/EventTestTask	0	1
+unk/EventTestTask	0	0
 unk/FshMain	0	0
 unk/GotMain	0	0
 unk/GrgMain	0	0
