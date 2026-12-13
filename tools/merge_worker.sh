@@ -20,7 +20,7 @@
 #    INCLUDE_ASM or NON_MATCHING are fine, a mismatching compiled function
 #    is not).
 # 3. Cherry-picks them, checks the touched files with tools/rules_check.py
-#    (no new raw offsets or alias declarations in matched code) and tools/host_check.py
+#    (no new raw offsets or bad declarations in matched code) and tools/host_check.py
 #    (no file may have more errors for a PC compiler than its baseline),
 #    runs the full build and requires build/ok; on any
 #    failure the branch goes back to where it was.
@@ -260,12 +260,12 @@ else
       exit 1
     fi
   fi
-  # Readability rules (CLAUDE.md): no file may get more raw offsets or alias
+  # Readability rules (CLAUDE.md): no file may get more raw offsets or bad
   # declarations in matched code than its baseline in config/rules_check.tsv.
   # shellcheck disable=SC2086
   if ! oc=$("$PY" tools/rules_check.py $FILES 2>&1); then
     undo_merge
-    echo "refusing: new raw offsets or alias declarations in matched code (CLAUDE.md, tools/rules_check.py):"; echo "$oc" | grep WORSE | head -12
+    echo "refusing: new raw offsets or bad declarations in matched code (CLAUDE.md, tools/rules_check.py):"; echo "$oc" | grep WORSE | head -12
     exit 1
   fi
   if [ -n "$DEFER" ]; then

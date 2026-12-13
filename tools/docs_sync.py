@@ -30,7 +30,7 @@ def main():
             if ln and not ln.startswith("#")]
     clean = sum(1 for r in rows if len(r) >= 3 and r[1] == "0" and r[2] == "0")
     rc = run("tools/rules_check.py").strip().splitlines()[-1]
-    r = re.search(r"(\d+) raw offsets, (\d+) alias declarations", rc)
+    r = re.search(r"(\d+) raw offsets, (\d+) bad declarations", rc)
     offsets, aliases = (f"{int(x):,}" for x in r.groups())
     readme = ROOT / "README.md"
     text = readme.read_text(encoding="utf-8")
@@ -38,8 +38,8 @@ def main():
                  f"| Decompiled | {done} of {total} bytes of game code ({pct}%), byte for byte, in {files} of {total_files} game files",
                  text, count=1, flags=re.M)
     new = re.sub(r"(the rest of their functions still asm\); )\d+( of them also pass)", rf"\g<1>{clean}\2", new, count=1)
-    new = re.sub(r"matched code still has [\d,]+ raw-offset field accesses and [\d,]+ alias declarations",
-                 f"matched code still has {offsets} raw-offset field accesses and {aliases} alias declarations", new, count=1)
+    new = re.sub(r"matched code still has [\d,]+ raw-offset field accesses and [\d,]+ bad declarations",
+                 f"matched code still has {offsets} raw-offset field accesses and {aliases} bad declarations", new, count=1)
     if new == text:
         print(f"README up to date ({pct} %)")
         return 0

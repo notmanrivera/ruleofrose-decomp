@@ -88,7 +88,7 @@ def main():
         for n in rules_check.all_names():
             o, a = rules_check.scan(n)
             offs, alis = offs + len(o), alis + len(a)
-        print(f"rules debt: {offs:,} raw offsets, {alis:,} alias declarations in matched code (tools/rules_check.py)")
+        print(f"rules debt: {offs:,} raw offsets, {alis:,} bad declarations in matched code (tools/rules_check.py)")
     except Exception as e:  # never let the debt line break the progress report
         print(f"rules debt: not measured ({e})")
     print("\ndecompiled:", ", ".join(f"{n} ({s:,} B)" if s == t else f"{n} ({s:,} of {t:,} B)"

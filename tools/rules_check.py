@@ -46,14 +46,19 @@ are checks, not accesses, and never count.
      the port, also as `int off = 0x12540;` or in a local layout view
      (`char pad00[0x2920];`).
    Matches that overlap count once: one site, one debt.
-2. Alias declarations (CLAUDE.md, "one declaration per symbol"): an
-   `extern` giving a game symbol another name, `extern "C" int
-   Xiii_func_001E7D7C(int, int) asm("func_001E7D7C");` or `extern int
-   D_x_v2 asm("D_007812C0");`. Declare the symbol under its own name with
-   its real types (`extern "C" int func_001E7D7C(MnuStock *, int);`),
-   once, ideally in the owning file's header: two declarations that
-   disagree then fail to compile instead of hiding a wrong type. Library
-   functions come from their headers (<sdk/string.h> for memset).
+2. Bad declarations (CLAUDE.md, "one declaration per symbol"):
+   - an alias: an `extern` giving a game symbol another name, `extern "C"
+     int Xiii_func_001E7D7C(int, int) asm("func_001E7D7C");` or `extern int
+     D_x_v2 asm("D_007812C0");`;
+   - a `(...)` prototype: `extern "C" int func_001F184C(...);` hides the
+     real parameters, and a call through it is undefined behaviour on a PC
+     (floats are promoted to double). Real variadic functions name a first
+     parameter (`int printf(const char *, ...)`) and do not count;
+   Declare the symbol under its own name with its real types
+   (`extern "C" int func_001E7D7C(MnuStock *, int);`), once, ideally in the
+   owning file's header: two declarations that disagree then fail to
+   compile instead of hiding a wrong type. Library functions come from their
+   headers (<sdk/string.h> for memset).
 
 config/rules_check.tsv holds each file's counts when last updated (code
 matched before the rules has many; 2026-11-23: 2,395 raw offsets in 74
@@ -70,7 +75,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 SRC = ROOT / "src"
 BASELINE = ROOT / "config/rules_check.tsv"
-METRICS = ("raw offsets", "alias declarations")
+METRICS = ("raw offsets", "bad declarations")
 
 HEX = r"0x[0-9A-Fa-f]+"
 NUM = r"(?:0x[0-9A-Fa-f]+|\d+)"
@@ -100,6 +105,10 @@ BYTE_TYPES = {"char", "u8", "s8"}
 STRIDE = re.compile(r"\b0x(?:0*4D0|0*2920|0*12540|0*42BB0|0*520)\b", re.I)
 ASSERT = re.compile(r"\b(?:STATIC_ASSERT|static_assert)\s*\(")
 ALIAS = re.compile(r'^\s*extern\b[^;]*?\b(\w+)\s*(?:\([^;]*\))?\s*(?:\[[^\]]*\])?\s*asm\("([^"]+)"\)\s*;')
+VARIADIC = re.compile(r'^(?:[\w\s*&,"]|::)*?\b\w+\s*\(\s*\.\.\.\s*\)\s*(?:const\s*)?(?:throw\s*\(\s*\)\s*)?'
+                      r'(?:asm\s*\(\s*"[^"]*"\s*\)\s*)?;')
+NOT_TYPE = re.compile(r"\b(?:return|else|case|goto|delete|new|throw|sizeof|do|if|while|for|switch|typedef|using|"
+                      r"operator|friend|template|default)\b")
 STRING = re.compile(r'"(?:\\.|[^"\\\n])*"|\'(?:\\.|[^\'\\\n])*\'')
 LONG_UNIT = 60           # lines; a statement this long is cut (an initializer may run to 1,000)
 
@@ -280,7 +289,7 @@ def _snippet(text, a, b):
 # ---- counting ----------------------------------------------------------------
 
 def scan(name):
-    """(raw offsets, alias declarations) of src/<name>.cpp, each [(line, text)]."""
+    """(raw offsets, bad declarations) of src/<name>.cpp, each [(line, text)]."""
     return scan_text((SRC / f"{name}.cpp").read_text(encoding="utf8", errors="replace"))
 
 
@@ -297,6 +306,8 @@ def scan_text(text):
         m = ALIAS.match(u.text)
         if m and m.group(1) != m.group(2):
             decl.append((u.line, u.text))
+        elif VARIADIC.match(u.text) and not NOT_TYPE.search(u.text.split("(")[0]):
+            decl.append((u.line, u.text))
     return offs, sorted(decl)
 
 
@@ -305,7 +316,7 @@ def accesses(name):
 
 
 def aliases(name):
-    """Alias declarations."""
+    """Bad declarations: aliases and (...) prototypes."""
     return scan(name)[1]
 
 
@@ -321,7 +332,7 @@ def load_baseline():
     return base
 
 
-HOW = ("use typed members", "declare symbols under their own names")
+HOW = ("use typed members", "declare symbols once, under their own names, with real types")
 
 
 def worse(name, base=None, counts=None):
@@ -358,7 +369,7 @@ def main():
     bad = []
     for n, c in counts.items():
         if a.list:
-            for tag, items in zip(("offset", "alias "), c):
+            for tag, items in zip(("offset", "decl  "), c):
                 for ln, s in items:
                     print(f"  {tag} src/{n}.cpp:{ln}: {s[:140]}")
         w = worse(n, base, c)

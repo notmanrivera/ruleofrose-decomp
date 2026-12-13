@@ -97,8 +97,9 @@ roadmap: `notes/PROJECT_STATE.md` (Spanish). Setup: `README.md` (English).
   struct/class is declared once, in a header; no local copies or
   "layout views" of a class that already has one (reuse it, extend it).
 - `tools/rules_check.py` enforces both at every merge: no file may get
-  more raw offsets or alias declarations in matched code than
-  `config/rules_check.tsv` (run `--update <file>` after paying some down).
+  more raw offsets or bad declarations (aliases, `(...)` prototypes) in
+  matched code than `config/rules_check.tsv` (run `--update <file>` after
+  paying some down).
 - Ghidra scripts must not overwrite `USER_DEFINED` names or signatures.
 
 ## Progress, effort and disclosure

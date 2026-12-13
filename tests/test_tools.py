@@ -196,6 +196,19 @@ def rules_check_counts_ps2_layout_constants():
 
 
 @case
+def rules_check_counts_unprototyped_declarations():
+    # 2026-12-13 second review (6.4): (...) hides the parameters; a real
+    # variadic function names its first one
+    import rules_check as rc
+    for t in ['extern "C" int func_001F184C(...);', "void func_00100000(...);",
+              'extern "C" int fn(...) asm("func_001F184C");']:
+        assert len(rc.scan_text(t)[1]) == 1, t
+    for t in ["int printf(const char *, ...);", "#define LOG(...) printf(__VA_ARGS__)", "f(a, b);",
+              'extern "C" int func_001F184C(int, float);']:
+        assert not rc.scan_text(t)[1], t
+
+
+@case
 def host_check_fatal_is_never_better():
     # one fatal error replaces the 3 errors of the baseline: worse, not better
     import host_check as hc
