@@ -43,6 +43,10 @@ struct ClrMain : public EmyMain {
     int m_unk26C;                       // +0x26C
     int m_dmgCursor;                    // +0x270
     ClrDmgEntry m_dmgList[64];          // +0x274..+0xA73
+
+    ~ClrMain();
+    void execState();
+    int enterState();
 };
 
 struct ClrOutUp : public EmyOut {
@@ -58,6 +62,10 @@ struct ClrOutUp : public EmyOut {
     int m_unkA8;                        // +0xA8
     int m_effId;                        // +0xAC
     unsigned char m_padB0[0x30];        // +0xB0
+
+    void enter();
+    int exec();
+    void exit();
 }; // size 0xE0
 
 struct ClrOutDeathUp : public EmyOut {
@@ -69,6 +77,10 @@ struct ClrOutDeathUp : public EmyOut {
     int m_unk98;                        // +0x98
     int m_step;                         // +0x9C
     unsigned char m_padA0[0x10];        // +0xA0
+
+    void enter();
+    int exec();
+    void exit();
 }; // size 0xB0
 
 struct ClrOutMove : public EmyOut {
@@ -91,6 +103,9 @@ struct ClrOutMove : public EmyOut {
     float m_effPos[4];                  // +0xD8
     float m_effDir[4];                  // +0xE8
     unsigned char m_padF8[0x08];        // +0xF8
+
+    void enter();
+    void exit();
 }; // size 0x100
 
 struct ClrOutAtk : public EmyOut {
@@ -104,10 +119,17 @@ struct ClrOutAtk : public EmyOut {
     int m_unk190;                       // +0x190
     int m_unk194;                       // +0x194
     int m_unk198;                       // +0x198
+
+    void enter();
+    void exit();
 }; // size 0x19C
 
 struct ClrOutWin : public EmyOut {
     float m_dist;                       // +0x38
+
+    void enter();
+    int exec();
+    void exit();
 };
 
 struct ClrOutVtbl {
@@ -277,13 +299,10 @@ extern "C" void ClrMain__vfunc_07(ClrMain *self)
 INCLUDE_ASM("asm/nonmatchings/unk/ClrMain", ClrMain__vfunc_07);
 #endif
 
-extern "C" void ClrMain__vfunc_01(ClrMain *self, int flags)
+ClrMain::~ClrMain()
 {
-    self->m_vtbl = &_vt$7ClrMain;
-    X_EmyMain__vfunc_01(self, 0);
-    if (flags & 1) {
-        return __builtin_delete(self);
-    }
+    m_vtbl = &_vt$7ClrMain;
+    X_EmyMain__vfunc_01(this, 0);
 }
 
 extern "C" void ClrMain__vfunc_04(ClrMain *self)
@@ -394,8 +413,9 @@ extern "C" void ClrMain__vfunc_05(ClrMain *self)
 INCLUDE_ASM("asm/nonmatchings/unk/ClrMain", ClrMain__vfunc_05);
 #endif
 
-extern "C" void ClrMain__vfunc_06(ClrMain *self)
+void ClrMain::execState()
 {
+    ClrMain *self = this;
     int idx = func_001CBE38(&D_007812C0, self->m_id) & 0xFFFF;
     D_00724EA0[idx] &= ~0x60;
     func_0014E4D4(self);
@@ -406,8 +426,9 @@ extern "C" void ClrMain__vfunc_06(ClrMain *self)
     self->m_nextState = ((ClrOutVtbl *)self->m_curOut)->v3();
 }
 
-extern "C" int ClrMain__vfunc_02(ClrMain *self)
+int ClrMain::enterState()
 {
+    ClrMain *self = this;
     int v;
     EmyOut *obj;
     ClrVtblEntry *vt;
@@ -557,13 +578,15 @@ extern "C" int func_0014E3D0(ClrMain *self, float *pos, int delay, int duration,
 
 INCLUDE_ASM("asm/nonmatchings/unk/ClrMain", func_0014E4D4);
 
-extern "C" void ClrOutUp__vfunc_02(ClrOutUp *self)
+void ClrOutUp::enter()
 {
+    ClrOutUp *self = this;
     self->m_effId = D_007B205C->m_effId;
 }
 
-extern "C" int ClrOutUp__vfunc_03(ClrOutUp *self)
+int ClrOutUp::exec()
 {
+    ClrOutUp *self = this;
     int ret = -1;
     ClrMain *owner = (ClrMain *)self->m_owner;
 
@@ -589,15 +612,16 @@ extern "C" int ClrOutUp__vfunc_03(ClrOutUp *self)
     return ret;
 }
 
-extern "C" void ClrOutUp__vfunc_04(void)
+void ClrOutUp::exit()
 {
     func_00166AD0();
 }
 
 INCLUDE_ASM("asm/nonmatchings/unk/ClrMain", func_0014E850);
 
-extern "C" void ClrOutDeathUp__vfunc_02(ClrOutDeathUp *self)
+void ClrOutDeathUp::enter()
 {
+    ClrOutDeathUp *self = this;
     ClrMain *owner;
 
     func_001D1410(&D_007812C0, self->m_unk00, 0x40);
@@ -614,8 +638,9 @@ extern "C" void ClrOutDeathUp__vfunc_02(ClrOutDeathUp *self)
 // D_002EF7D8: the end of unk/MrtMain's .rodata now (config/splits_manual.tsv)
 // D_002EF7E8: the end of unk/MrtMain's .rodata now (config/splits_manual.tsv)
 
-extern "C" int ClrOutDeathUp__vfunc_03(ClrOutDeathUp *self)
+int ClrOutDeathUp::exec()
 {
+    ClrOutDeathUp *self = this;
     switch (((ClrMain *)self->m_owner)->m_phase) {
     case 0:
     case 1:
@@ -649,7 +674,7 @@ extern "C" int ClrOutDeathUp__vfunc_03(ClrOutDeathUp *self)
     return -1;
 }
 
-extern "C" void ClrOutDeathUp__vfunc_04(void)
+void ClrOutDeathUp::exit()
 {
     func_00166AD0();
 }
@@ -688,8 +713,9 @@ extern "C" int func_0014ED10(ClrOutDeathUp *self, int reset)
     return ret;
 }
 
-extern "C" void ClrOutMove__vfunc_02(ClrOutMove *self)
+void ClrOutMove::enter()
 {
+    ClrOutMove *self = this;
     func_0016649C(self->m_owner, 1);
     func_001D1410(&D_007812C0, self->m_unk00, 0x400);
     func_00166DA4(self, 0x64);
@@ -700,7 +726,7 @@ INCLUDE_RODATA("asm/nonmatchings/unk/ClrMain", D_002EF828);
 
 INCLUDE_ASM("asm/nonmatchings/unk/ClrMain", ClrOutMove__vfunc_03);
 
-extern "C" void ClrOutMove__vfunc_04(void)
+void ClrOutMove::exit()
 {
     func_00166AD0();
 }
@@ -789,8 +815,9 @@ extern "C" void func_0014F72C(ClrOutMove *self)
 INCLUDE_ASM("asm/nonmatchings/unk/ClrMain", func_0014F72C);
 #endif
 
-extern "C" void ClrOutAtk__vfunc_02(ClrOutAtk *self)
+void ClrOutAtk::enter()
 {
+    ClrOutAtk *self = this;
     func_00166DA4(self, 0x64);
     func_0014FEBC(self, 1);
     func_0016649C(self->m_owner, 1);
@@ -862,20 +889,22 @@ extern "C" int func_00150A1C(void)
     return 0;
 }
 
-extern "C" void ClrOutAtk__vfunc_04(void)
+void ClrOutAtk::exit()
 {
     func_00166AD0();
 }
 
-extern "C" void ClrOutWin__vfunc_02(ClrOutWin *self)
+void ClrOutWin::enter()
 {
+    ClrOutWin *self = this;
     self->m_dist = func_001044B8(100.0f, 200.0f);
     func_00166F50(self, self->m_unk14, 10.0f);
     self->m_unk04 = 0;
 }
 
-extern "C" int ClrOutWin__vfunc_03(ClrOutWin *self)
+int ClrOutWin::exec()
 {
+    ClrOutWin *self = this;
     if ((self->m_unk04 == 0) && (func_001679B4(self, self->m_unk14, 1, self->m_dist, 0.7853981405496597f) != 0)) {
         func_00202F10(self->m_owner->m_unk1F0);
         func_001680A0(self, 0x15, 0x100);
@@ -884,7 +913,7 @@ extern "C" int ClrOutWin__vfunc_03(ClrOutWin *self)
     return -1;
 }
 
-extern "C" void ClrOutWin__vfunc_04(void)
+void ClrOutWin::exit()
 {
     func_00166AD0();
 }
