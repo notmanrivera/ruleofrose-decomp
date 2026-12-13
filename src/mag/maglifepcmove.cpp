@@ -2,6 +2,22 @@
 #include "mag/maglifepc.h"
 #include "mag/magscene.h"
 #include "sdk/math.h"
+extern "C" float func_0011D720(MagLifePC *);
+extern const char D_002EA9F8[];
+extern const char D_002EAA18[];
+extern const char D_002EAA38[];
+extern const char D_002EAA48[];
+struct MagPCMoveMotions {
+    const char *m_wait;
+    const char *m_startForward;
+    const char *m_forward;
+    const char *m_startBackward;
+    const char *m_backward;
+    const char *m_left;
+    const char *m_right;
+    const char *m_unk1C;
+};
+extern const MagPCMoveMotions D_00297240[];
 extern "C" float func_00133454(MagScene *, DogModelHit *, DogVector *, DogVector *, int);
 extern "C" int func_00133F68(MagScene *, int, int, unsigned int, int);
 extern "C" int func_00133E94(MagScene *, int, int, int, int, int);
@@ -283,7 +299,110 @@ extern "C" void func_0011EE00(MagLifePC *self, DogVector *move, float rot, float
     self->func_0011A6B0();
 }
 
-INCLUDE_ASM("asm/nonmatchings/mag/maglifepcmove", func_0011F0B4);
+extern "C" int func_0011F0B4(MagLifePC *self, BedPad *pad)
+{
+    float stickX, stickY;
+    float magnitude = pad->getStick(&stickX, &stickY);
+    if (magnitude <= self->m_unk1F8) {
+        return 0;
+    }
+    if (self->m_unkE0 == 0) {
+        ror_assert(D_002EA9C0, 0x2AC, D_002EA9F8);
+    }
+
+    float turnStick = 0.0f;
+    float dt = func_0011D720(self) * magnitude;
+    float x = stickX;
+    float absX = x;
+    if (absX < 0.0f) {
+        absX = -x;
+    }
+    const char *startMotion = 0;
+    const char *motion;
+    int forwardOrBackward = 0;
+    if (absX / magnitude < self->m_unk1FC) {
+        turnStick = x;
+        int startIndex;
+        int index;
+        if (self->m_unkE0 == 1) {
+            startIndex = self->m_unkE4;
+            index = startIndex;
+        } else {
+            if (self->m_unkE0 != 2) {
+                ror_assert(D_002EA9C0, 0x2C5, D_002EAA18);
+            }
+            startIndex = 6;
+            if (self->m_unkEC != 0) {
+                startIndex = -1;
+            }
+            index = 6;
+        }
+
+        if (stickY < 0.0f) {
+            if (startIndex >= 0) {
+                startMotion = (startIndex + D_00297240)->m_startForward;
+            }
+            motion = (index + D_00297240)->m_forward;
+        } else {
+            if (startIndex >= 0) {
+                startMotion = (startIndex + D_00297240)->m_startBackward;
+            }
+            motion = D_00297240[index].m_backward;
+        }
+        forwardOrBackward = 1;
+    } else if (self->m_unkDC == 0) {
+        if (x > 0.0f) {
+            motion = D_00297240[self->m_unkE4].m_right;
+        } else {
+            motion = D_00297240[self->m_unkE4].m_left;
+        }
+    } else if (x > 0.0f) {
+        motion = D_002EAA38;
+    } else {
+        motion = D_002EAA48;
+    }
+
+    if (startMotion != 0) {
+        func_0011D7C0(self, startMotion, 6, motion, -1, dt * 0.01666669361293316f);
+    } else {
+        func_0011D7C0(self, motion, 5, 0, -1, dt * 0.01666669361293316f);
+    }
+
+    DogActor *actor = self->m_actor;
+    DogVector move;
+    move.m_z = 0.0f;
+    move.m_y = 0.0f;
+    float rot = 0.0f;
+    DogVector abs;
+    float animTurn;
+    if (actor->func_0010DB18() < 0) {
+        float t = self->m_actor->func_0010DA80();
+        if (t >= 0.0f) {
+            self->m_actor->func_00109348(t, t + 2.0f * dt, move, &animTurn, &abs);
+            rot = abs.m_y;
+        }
+    }
+    DogVector *delta = &move;
+    move.m_y = 0.0f;
+    move.m_w = 1.0f;
+    float turn = delta->m_y;
+    float vry;
+    actor = self->m_actor;
+    if (forwardOrBackward == 1) {
+        turn = turnStick * self->m_unk204;
+        vry = actor->func_0010A650();
+    } else {
+        vry = actor->m_base_rot.m_y;
+    }
+    if (!(vry >= -DOG_PI && vry < DOG_PI)) {
+        ror_assert(D_002EA9C0, 0x33E, D_002EAA58);
+    }
+    vecTurnY(&delta->m_x, vry);
+    func_0011EE00(self, delta, rot, 0.0f);
+    self->m_actor->addRotY(turn);
+    self->m_actor->func_0010E7DC(turn);
+    return 1;
+}
 
 extern "C" int func_0011F4A0(MagLifePC *, int)
 {
