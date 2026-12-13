@@ -493,15 +493,15 @@ extern "C" void func_001C0D70(GamMan *self)
     self->m_unk21F94 = one;
     self->m_optNoise = four;
     self->m_optMasterVol = five;
-    self->m_unk21FA4 = eight;
-    self->m_unk21FA8 = eight;
+    self->m_optSeVol = eight;
+    self->m_optAdpcmVol = eight;
     self->m_noiseSaved = minusOne;
     self->m_noiseLevel = 0x80;
 
     func_001C9C1C(self, 0, 5);
     func_001C9C1C(self, 1, self->m_optNoise);
-    func_001C9C1C(self, 2, self->m_unk21FA8);
-    func_001C9C1C(self, 3, self->m_unk21FA4);
+    func_001C9C1C(self, 2, self->m_optAdpcmVol);
+    func_001C9C1C(self, 3, self->m_optSeVol);
     func_001C9C1C(self, 6, self->m_optSndOutput);
     func_001DD414(reinterpret_cast<GamTrgMan *>(self->m_trg));
     func_001E0F1C(self->getGamSnd());
@@ -1393,8 +1393,8 @@ extern "C" void func_001C4168(GamMan *arg0)
         if (!arg0->chkSysFlg2(0x400)) {
             func_001C9C1C(arg0, 0, arg0->m_optMasterVol);
             func_001C9C1C(arg0, 1, arg0->m_optNoise);
-            func_001C9C1C(arg0, 2, arg0->m_unk21FA8);
-            func_001C9C1C(arg0, 3, arg0->m_unk21FA4);
+            func_001C9C1C(arg0, 2, arg0->m_optAdpcmVol);
+            func_001C9C1C(arg0, 3, arg0->m_optSeVol);
             func_001C9C1C(arg0, 6, arg0->m_optSndOutput);
             func_001C9C1C(arg0, 7, arg0->m_unk21F90);
             arg0->m_sysFlg2 &= ~0x400;
@@ -3600,7 +3600,7 @@ extern "C" int func_001C9C1C(GamMan *self, unsigned int mode, int value)
         receiver = sound;
         channel = 8;
         value = value < 9 ? value : channel;
-        self->m_unk21FA8 = value;
+        self->m_optAdpcmVol = value;
         channel = 15;
         zero = 0;
         unused = -1;
@@ -3613,7 +3613,7 @@ extern "C" int func_001C9C1C(GamMan *self, unsigned int mode, int value)
         receiver = sound;
         channel = 8;
         value = value < 9 ? value : channel;
-        self->m_unk21FA4 = value;
+        self->m_optSeVol = value;
         channel = 14;
         zero = 0;
         unused = -1;
@@ -3627,10 +3627,10 @@ apply:
         }
         break;
     case 4:
-        *(int *)value = self->m_unk21FA8;
+        *(int *)value = self->m_optAdpcmVol;
         break;
     case 5:
-        *(int *)value = self->m_unk21FA4;
+        *(int *)value = self->m_optSeVol;
         break;
     case 6:
         self->m_optSndOutput = value;

@@ -202,8 +202,8 @@ public:
     int m_optNoise;                                 // +0x21F98
     int m_optMasterVol;                             // +0x21F9C
     int m_noiseScale;                               // +0x21FA0: 32 + m_optNoise * 24; func_001D3A38 scales the noise by it
-    int m_unk21FA4;                                 // +0x21FA4
-    int m_unk21FA8;                                 // +0x21FA8
+    int m_optSeVol;                                 // +0x21FA4: SE volume option 0..8 (option 3, channel 14)
+    int m_optAdpcmVol;                              // +0x21FA8: ADPCM volume option 0..8 (option 2, channel 15)
     unsigned char m_pad21FAC[0x10];
     float m_unk21FBC[3];                            // +0x21FBC
     unsigned char m_pad21FC8[0x4];
