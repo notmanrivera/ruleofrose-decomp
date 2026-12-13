@@ -71,7 +71,7 @@ extern "C" void func_0012F790(void *theFader, void *theTexInfo);
 extern "C" void func_0012FC80(void *theFader, float theMagnify, int theA);
 extern "C" void func_0012F518(void *theFader, void *theTexInfo, const char *theName);
 extern "C" void func_0012F7F4(void *theFader, int theA, int theB);
-extern "C" void func_001BEEB4(void *thePage);
+extern "C" void clear__9FntCanvas(void *thePage);
 extern "C" void func_001BFE30(void *thePage, int theA);
 extern "C" void func_0013F07C(MagScene *self);
 // mw/i3d.h:76 declares func_00219A98 with 2 args for dog/dogtexinfo.cpp:742,
@@ -1682,7 +1682,7 @@ extern "C" void func_00135594(MagScene *self, int winNo)
 {
 #line 2452
     ASSERT_S(winNo >= 0 && winNo < MAX_WINDOW, D_002ED680);
-    func_001BEEB4(&self->m_unk02744[winNo]);
+    clear__9FntCanvas(&self->m_unk02744[winNo]);
     tag_I3dTexInfo_s *tab = self->m_tex_info.m_tex_info;
     updatePicture(tab[self->m_unk028F4[winNo]].pPicture);
 }

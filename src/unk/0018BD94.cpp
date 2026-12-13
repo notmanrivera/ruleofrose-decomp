@@ -31,7 +31,6 @@ void func_001BEBEC(FntCanvas *, FntDataHdr *);
 int func_001BEDC0(FntCanvas *, unsigned char *, int, int, int);
 int func_001BEF24(FntCanvas *, int, int, int, int);
 int func_001BFFCC(FntCanvas *, int);
-int func_001C0254(FntCanvas *, int);
 }
 
 extern "C" int func_0018BD94(MnuRpk *arg0)
@@ -1132,10 +1131,10 @@ extern "C" int func_0018EC58(MnuRpk *arg0, unsigned char *arg1)
         if (c != 0xA) {
             FntCanvas *sub = &arg0->m_canvas[0];
             if (sub->m_hasMetrics != 0) {
-                width += func_001C0254(sub, func_001BFFCC(sub, c));
+                width += sub->getGlyphWidth(func_001BFFCC(sub, c));
                 width += 2;
             } else {
-                width += func_001C0254(sub, c);
+                width += sub->getGlyphWidth(c);
             }
         }
     }
@@ -1191,13 +1190,13 @@ extern "C" void func_0018ED44(MnuRpk *arg0, MnuSprElem *arg1, unsigned char *arg
                 } else if (temp_s2->m_hasMetrics != 0) {
                     temp_v0 = func_001BFFCC(temp_s2, code);
                     bearing = func_001C020C(temp_s2, temp_v0);
-                    width = func_001C0254(temp_s2, temp_v0);
+                    width = temp_s2->getGlyphWidth(temp_v0);
                     var_s3 -= bearing;
                     temp_a1 = var_s3;
                     var_s3 += bearing + width + 2;
                     func_001BF024(temp_s2, temp_a1, var_s6, code);
                 } else {
-                    width = func_001C0254(temp_s2, code);
+                    width = temp_s2->getGlyphWidth(code);
                     func_001BF024(temp_s2, var_s3, var_s6, code);
                     var_s3 += width;
                 }

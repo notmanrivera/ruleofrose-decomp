@@ -317,7 +317,6 @@ extern "C" int func_00191F98(S2dMes *, int);
 extern "C" int func_001C8A28(void *, int, int);
 extern "C" int func_001BFFCC(int, int);
 extern "C" int func_001C020C(int, int);
-extern "C" int func_001C0254(int, int);
 extern "C" int func_001BE084(int);
 extern "C" void func_001BDC54(int);
 extern "C" void func_0018BC18(char *, int);
@@ -367,8 +366,6 @@ int cmpU16(unsigned short *, unsigned short *);   // unk/001BE2CC.cpp
 extern "C" ObjStat *func_001D2D00(GamMan *, unsigned int);
 extern "C" void func_001CCC30(GamMan *, int);
 extern "C" int func_001C0148(int, int);
-extern "C" int func_001C0298(int, int);
-extern "C" int func_001C02B8(int, int);
 
 struct PcEffParam {
     int m_kind;

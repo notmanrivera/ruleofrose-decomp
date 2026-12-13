@@ -36,7 +36,6 @@ extern "C" void rxGsVSync(int);
 extern "C" int func_001C8A28(void *, int, int);
 extern "C" int func_001BFFCC(FntCanvas *, int);
 extern "C" int func_001C020C(FntCanvas *, int);
-extern "C" int func_001C0254(FntCanvas *, int);
 extern "C" int func_001BE084(MnuSelectLanguage *);
 extern "C" void func_001BDC54(MnuSelectLanguage *);
 extern "C" void func_0018BC18(MnuRpk *, int);
@@ -64,8 +63,6 @@ int cmpU16(unsigned short *, unsigned short *);
 extern "C" int func_001D966C(int);
 extern "C" void func_001CCC30(void *, unsigned int);
 extern "C" int func_001C0148(FntCanvas *, int);
-extern "C" int func_001C0298(FntCanvas *, int);
-extern "C" int func_001C02B8(FntCanvas *, int);
 extern "C" int func_00176CC8(void *, void *);
 extern "C" void func_001CBA0C(GamMan *, void *, int);
 extern const char *D_002B8C90[];
@@ -620,7 +617,11 @@ extern "C" int func_001BEE8C(FntCanvas *arg0)
     return 1;
 }
 
-extern "C" int func_001BEEB4(FntCanvas *self)
+// FntCanvas::clear keeps extern "C" under its GCC 2 mangled name: with it
+// as a fifth member of FntCanvas (utl/fntcanvas.h), ee-gcc 2.96 compiled
+// TskMtnMove::isMotionDone (matched) differently on main 63c098ca. The
+// other four are real members.
+extern "C" int clear__9FntCanvas(FntCanvas *self)
 {
     void *p = self->m_buf;
 
@@ -631,12 +632,12 @@ extern "C" int func_001BEEB4(FntCanvas *self)
     return 1;
 }
 
-extern "C" int func_001BEEEC(FntCanvas *self, int theA)
+int FntCanvas::getCharWidth(int theA)
 {
-    if (func_001C0298(self, theA) == 1) {
-        return self->m_cellW >> 1;
+    if (isHalfWidth(theA) == 1) {
+        return m_cellW >> 1;
     }
-    return self->m_cellW;
+    return m_cellW;
 }
 
 extern "C" int func_001BEF24(FntCanvas *arg0, int arg1, int arg2, int arg3, int arg4)
@@ -815,7 +816,7 @@ extern "C" void func_001C0078(FntCanvas *arg0, int arg1, int *arg2, int *arg3, i
         }
 
         *arg2 = func_001C020C(arg0, temp);
-        *arg3 = func_001C0254(arg0, temp);
+        *arg3 = arg0->getGlyphWidth(temp);
 
         register int var_a0 PS2_REG("$4");
         if (arg0->m_hasMetrics != 0) {
@@ -844,9 +845,9 @@ extern "C" int func_001C0148(FntCanvas *arg0, int arg1)
     if (flag == one) {
         var_v0 = 6;
         if (arg1 != 0x20 && arg1 != 0x8140) {
-            return func_001C0254(arg0, func_001BFFCC(arg0, arg1));
+            return arg0->getGlyphWidth(func_001BFFCC(arg0, arg1));
         }
-    } else if (func_001C0298(arg0, arg1) == one) {
+    } else if (arg0->isHalfWidth(arg1) == one) {
         var_v0 = arg0->m_cellW / 2;
     } else {
         var_v0 = 0;
@@ -874,17 +875,17 @@ extern "C" int func_001C020C(FntCanvas *arg0, int arg1)
     return 0;
 }
 
-extern "C" int func_001C0254(FntCanvas *self, int theA)
+int FntCanvas::getGlyphWidth(int theA)
 {
-    int r = self->m_cellW;
+    int r = m_cellW;
 
-    if (self->m_hasMetrics != 0 && self->m_useProp != 0 && theA >= 0) {
-        r = *(unsigned char *)(self->m_metricTbl + ((theA << 1) + 1 & 0xFF));
+    if (m_hasMetrics != 0 && m_useProp != 0 && theA >= 0) {
+        r = *(unsigned char *)(m_metricTbl + ((theA << 1) + 1 & 0xFF));
     }
     return r;
 }
 
-extern "C" int func_001C0298(FntCanvas *arg0, int arg1)
+int FntCanvas::isHalfWidth(int arg1)
 {
     if ((unsigned int)(arg1 - 0x20) < 0x60U) {
         return 1;
@@ -892,7 +893,7 @@ extern "C" int func_001C0298(FntCanvas *arg0, int arg1)
     return (unsigned int)(arg1 - 0xA0) < 0x40U;
 }
 
-extern "C" int func_001C02B8(FntCanvas *arg0, int arg1)
+int FntCanvas::isSjisLead(int arg1)
 {
     int v = arg1 & 0xFF00;
 
@@ -922,10 +923,10 @@ extern "C" int func_001C02F8(FntCanvas *arg0, const unsigned char *arg1)
 
     while ((c = *p++) != 0) {
         int width;
-        if (func_001C0298(arg0, c) != 1) {
+        if (arg0->isHalfWidth(c) != 1) {
             c <<= 8;
             c |= *p;
-            if (func_001C02B8(arg0, c) == 1) {
+            if (arg0->isSjisLead(c) == 1) {
                 p++;
                 width = 0x12;
                 if (c != 0x8164) {
@@ -993,12 +994,12 @@ extern "C" int func_001C0490(FntCanvas *arg0, const unsigned char *arg1)
     const unsigned char *p = arg1;
 
     while ((c = *p++) != 0) {
-        if (func_001C0298(arg0, c) == 1) {
+        if (arg0->isHalfWidth(c) == 1) {
             goto do_add;
         }
         c <<= 8;
         c |= *p;
-        if (func_001C02B8(arg0, c) == 1) {
+        if (arg0->isSjisLead(c) == 1) {
             p++;
 do_add:
             total += func_001C0148(arg0, c);

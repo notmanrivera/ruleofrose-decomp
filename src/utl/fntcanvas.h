@@ -50,6 +50,12 @@ struct FntCanvas {
     int m_alphaFlag;                    // +0x68
 
     ~FntCanvas() asm("func_001BEBC4");
+    // Names: Duet 2026-12 (unk/001BE2CC.cpp). clear (0x001BEEB4) stays
+    // extern "C" there: as a fifth member here it changed matched code (63c098ca).
+    int getCharWidth(int);
+    int getGlyphWidth(int);
+    int isHalfWidth(int);
+    int isSjisLead(int);
 }; // size 0x6C
 
 STATIC_ASSERT(sizeof(FntDataHdr) == 0x24, FntDataHdr_size);
