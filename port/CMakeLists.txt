@@ -71,6 +71,13 @@ set(ROR_NO_PIE)
 if(NOT WIN32)
     set(ROR_NO_PIE -fno-pie)
 endif()
+# MinGW lays bitfields out the MSVC way by default (-mms-bitfields): the GS
+# registers' u_long64 bitfields (include/sdk/libgraph.h) then take more room
+# and sceGsDBuff, MagSystem ... fail their size asserts. Use GCC's own layout,
+# the one the PS2 and Linux builds have.
+if(MINGW)
+    list(APPEND ROR_NO_PIE -mno-ms-bitfields)
+endif()
 
 # ---------------------------------------------------------------- the game
 # The same sources and options as tools/host_check.py (TARGET_PC,
