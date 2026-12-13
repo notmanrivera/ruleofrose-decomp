@@ -467,7 +467,7 @@ def write_ninja():
     linked = set(re.findall(r"build/(asm/\S+?)\.o\(", ld))
     asm = sorted(p for p in ROOT.glob("asm/**/*.s")
                  if str(p.relative_to(ROOT).with_suffix("")) in linked)
-    src = sorted(ROOT.glob("src/**/*.cpp"))
+    src = split_files.game_sources()  # src/port/ is PC-only: not built for PS2
     write_cpp_syms(asm)
     with open(ROOT / "build.ninja", "w") as f:
         n = ninja_syntax.Writer(f, width=120)

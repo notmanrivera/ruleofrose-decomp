@@ -57,13 +57,29 @@ def load_map():
     return names
 
 
+# src/port/ holds code for the PC port only (portable stand-ins for asm the
+# PS2 build keeps, e.g. libvu0): it is never compiled by ee-gcc, linked into
+# the ELF or split, so every tool that walks src/ for game files skips it.
+PORT_ONLY = ("port",)
+
+
+def game_source(rel):
+    """True for src/<rel> that belongs to the game (rel relative to src/)."""
+    return Path(rel).parts[:1] != PORT_ONLY
+
+
+def game_sources():
+    """The game's C++ files under src/, sorted; src/port/ left out."""
+    return sorted(p for p in (ROOT / "src").glob("**/*.cpp") if game_source(p.relative_to(ROOT / "src")))
+
+
 def linked_asm():
     """asm files the current linker script uses (a re-split leaves stale ones),
     plus the whole-file disassembly splat keeps for decompiled files
     (make_full_disasm_for_code), so the result does not depend on progress."""
     ld = (ROOT / "build/SLUS_214.48.ld").read_text()
     files = set(re.findall(r"build/(asm/\S+?)\.o\(", ld))
-    files |= {f"asm/{p.relative_to(ROOT / 'src').with_suffix('')}" for p in (ROOT / "src").glob("**/*.cpp")}
+    files |= {f"asm/{p.relative_to(ROOT / 'src').with_suffix('').as_posix()}" for p in game_sources()}
     return sorted(ROOT / f"{p}.s" for p in files)
 
 

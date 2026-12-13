@@ -285,5 +285,18 @@ def inline_asm_counts_statements_not_include_asm():
     assert ia.parse(s, ["a/x", "a/y"]) == ({"a/x": 1, "a/y": 0}, ["a/z"])
 
 
+
+@case
+def port_sources_stay_out_of_the_ps2_build():
+    # src/port/libvu0.cpp is PC-only: configure.py must not hand it to ee-gcc
+    # and the linker, and split_files.py has no asm/port/*.s to read for it
+    import split_files as sf
+    from pathlib import Path as P
+    assert not sf.game_source(P("port/libvu0.cpp"))
+    assert sf.game_source(P("mw/i3d.cpp")) and sf.game_source(P("sdk/libvu0/libvu0.cpp"))
+    assert sf.game_source(P("portal.cpp")) and sf.game_source(P("unk/port.cpp"))
+    assert all(sf.game_source(p.relative_to(sf.ROOT / "src")) for p in sf.game_sources())
+
+
 if __name__ == "__main__":
     sys.exit(1 if FAILS else 0)
