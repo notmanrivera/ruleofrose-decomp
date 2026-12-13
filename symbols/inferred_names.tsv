@@ -118,7 +118,7 @@ address	name	confidence	their_description
 0x001dee78	GamMan::checkTrgWork	high	Evaluate active contexts and dispatch matching script
 0x001f184c	newTaskByKind	medium	Task-kind dispatch through jump table 0x2FE420
 0x001f4a24	TskMsgMan::TskMsgMan	high	Init two embedded text controllers and kind-4 message task
-0x001f4f5c	update__10TskMsgMan (vfunc_04)	medium	Kind 4 polls inner text completion then cleanup
+0x001f4f5c	exec__10TskMsgManiiPv (vfunc_04)	high	CmnITask slot 4 is exec (exact linkonce exec__11PLScenePlayiiPv; Duet 2026-12); R33 had update
 0x00205570	vmWait	medium	Dispatch wait condition; selector 7 checks message task
 0x00206640	vmCamera	high	Selectors stage kind/eye/rotation/lens; restore region camera
 0x00208b98	vmAreaTransition	high	Selector 2 requests kind-2 transition with map and placement
