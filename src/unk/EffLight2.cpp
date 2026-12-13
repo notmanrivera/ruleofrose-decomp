@@ -160,7 +160,7 @@ public:
     float m_dist;                       // +0x6C
 };
 
-extern "C" int EffFoot1__vfunc_02(EffFoot1 *self, EffFoot1Arg *arg1)
+extern "C" int init__8EffFoot1P7Eff0Arg(EffFoot1 *self, EffFoot1Arg *arg1)
 {
     if (X_Eff0__vfunc_02(self, arg1) == 0) {
         return 0;
@@ -183,7 +183,7 @@ extern "C" int EffFoot1__vfunc_02(EffFoot1 *self, EffFoot1Arg *arg1)
     return 1;
 }
 
-extern "C" int EffFoot1__vfunc_05(EffFoot1 *self)
+extern "C" int liveExec__8EffFoot1(EffFoot1 *self)
 {
     EffPcHolder *pc = (EffPcHolder *)(D_00298E08 + 0x2ADC0);
     EffActorView *pcActor = pc->getActor();
@@ -231,7 +231,7 @@ extern "C" void func_001730D4(EffFoot1 *self, void *actor)
     }
 }
 
-extern "C" int EffFoot1Prim__vfunc_02(EffFoot1Prim *self, EffFoot1PrimArg *arg1)
+extern "C" int init__12EffFoot1PrimP7Eff0Arg(EffFoot1Prim *self, EffFoot1PrimArg *arg1)
 {
     if (X_Eff0__vfunc_02(self, arg1) == 0) {
         return 0;
@@ -248,7 +248,7 @@ extern "C" int EffFoot1Prim__vfunc_02(EffFoot1Prim *self, EffFoot1PrimArg *arg1)
     return 1;
 }
 
-extern "C" int EffFoot1Prim__vfunc_05(EffFoot1Prim *self)
+extern "C" int liveExec__12EffFoot1Prim(EffFoot1Prim *self)
 {
     switch (self->m_mode) {
     case 0:
@@ -261,7 +261,7 @@ extern "C" int EffFoot1Prim__vfunc_05(EffFoot1Prim *self)
     return 0;
 }
 
-extern "C" int EffFoot1Prim__vfunc_08(EffFoot1Prim *self, EffRenderParam *arg1, int arg2, int arg3)
+extern "C" int renderMain__12EffFoot1PrimPQ24Eff011RENDERPARAMPC20tag_I3dPacketEntry_sP17tag_I3dUnion128_t(EffFoot1Prim *self, EffRenderParam *arg1, int arg2, int arg3)
 {
     switch (self->m_mode) {
     case 0:
@@ -358,7 +358,7 @@ extern "C" int func_00173628(EffFoot1Prim *arg0, EffRenderParam *arg1, int arg2,
     return arg3;
 }
 
-extern "C" int EffFoot2__vfunc_02(void *self, void *arg1)
+extern "C" int init__8EffFoot2P7Eff0Arg(void *self, void *arg1)
 {
     if (X_Eff0__vfunc_02(self, arg1) == 0) {
         return 0;
@@ -372,7 +372,7 @@ extern "C" int EffFoot2__vfunc_02(void *self, void *arg1)
     return 1;
 }
 
-extern "C" int EffFoot2__vfunc_05(void *self)
+extern "C" int liveExec__8EffFoot2(void *self)
 {
     if (D_00828648.m_unk04 > 0) {
         EffPcHolder *pc = (EffPcHolder *)(D_00298E08 + 0x2ADC0);
@@ -452,7 +452,7 @@ extern "C" void func_00173948(void *, DogActor *actor, const char *name, EffFoot
     --state->m_unk04;
 }
 
-extern "C" int EffFoot2Prim__vfunc_02(EffFoot2Prim *self, EffFoot2PrimArg *arg1)
+extern "C" int init__12EffFoot2PrimP7Eff0Arg(EffFoot2Prim *self, EffFoot2PrimArg *arg1)
 {
     if (X_Eff0__vfunc_02(self, arg1) == 0) {
         return 0;
@@ -468,7 +468,7 @@ extern "C" int EffFoot2Prim__vfunc_02(EffFoot2Prim *self, EffFoot2PrimArg *arg1)
     return 1;
 }
 
-extern "C" int EffFoot2Prim__vfunc_05(EffFoot2Prim *self)
+extern "C" int liveExec__12EffFoot2Prim(EffFoot2Prim *self)
 {
     if ((self->m_flags & 2) && (self->m_frame < 0xA5)) {
         self->m_frame = 0xA5;
@@ -478,7 +478,7 @@ extern "C" int EffFoot2Prim__vfunc_05(EffFoot2Prim *self)
     return frame < 0xB4;
 }
 
-extern "C" int EffFoot2Prim__vfunc_08(EffFoot2Prim *self, EffRenderParam *arg1, int arg2, int arg3)
+extern "C" int renderMain__12EffFoot2PrimPQ24Eff011RENDERPARAMPC20tag_I3dPacketEntry_sP17tag_I3dUnion128_t(EffFoot2Prim *self, EffRenderParam *arg1, int arg2, int arg3)
 {
     EffMat4 mat;
     EffVec4A8 color = D_002F27E0;
@@ -582,7 +582,7 @@ INCLUDE_RODATA("asm/nonmatchings/unk/EffLight2", D_002F2820);
 
 INCLUDE_ASM("asm/nonmatchings/unk/EffLight2", EffGeneric1__vfunc_02);
 
-extern "C" int EffGeneric1__vfunc_05(EffGeneric1 *self)
+extern "C" int liveExec__11EffGeneric1(EffGeneric1 *self)
 {
     float ipart;
     self->m_curFrame++;
@@ -743,7 +743,7 @@ extern "C" float func_00174D14(EffGeneric1 *self, EffGenericTrack *track)
 INCLUDE_ASM("asm/nonmatchings/unk/EffLight2", func_00174D14);
 #endif
 
-extern "C" int EffLight1__vfunc_02(EffLight1 *self, EffLight1Arg *arg1)
+extern "C" int init__9EffLight1P7Eff0Arg(EffLight1 *self, EffLight1Arg *arg1)
 {
     if (X_Eff0__vfunc_02(self, arg1) == 0) {
         return 0;
@@ -764,7 +764,7 @@ extern "C" int EffLight1__vfunc_02(EffLight1 *self, EffLight1Arg *arg1)
     return 1;
 }
 
-extern "C" int EffLight1__vfunc_05(EffLight1 *self)
+extern "C" int liveExec__9EffLight1(EffLight1 *self)
 {
     self->m_frame++;
     return 1;
@@ -831,7 +831,7 @@ extern "C" void liveActivateExec__9EffLight1(EffLight1 *self)
     }
 }
 
-extern "C" int EffLight2__vfunc_02(EffLight2 *self, EffLight2Arg *arg1)
+extern "C" int init__9EffLight2P7Eff0Arg(EffLight2 *self, EffLight2Arg *arg1)
 {
     if (X_Eff0__vfunc_02(self, arg1) == 0) {
         return 0;
@@ -858,7 +858,7 @@ extern "C" int EffLight2__vfunc_02(EffLight2 *self, EffLight2Arg *arg1)
     return 1;
 }
 
-extern "C" int EffLight2__vfunc_05(EffLight2 *self)
+extern "C" int liveExec__9EffLight2(EffLight2 *self)
 {
     self->m_frame++;
     return 1;
@@ -881,7 +881,7 @@ extern "C" void render__9EffLight2PQ24Eff011RENDERPARAM(EffLight2Render *self, E
     }
 }
 
-extern "C" int EffLight2__vfunc_08(EffLight2 *self, EffRenderParam *arg1, int arg2, int arg3)
+extern "C" int renderMain__9EffLight2PQ24Eff011RENDERPARAMPC20tag_I3dPacketEntry_sP17tag_I3dUnion128_t(EffLight2 *self, EffRenderParam *arg1, int arg2, int arg3)
 {
     int s3 = func_0021B5A0(func_0021B550(arg3, 0x42, 0x48), arg1->m_unk08);
     s3 = func_0021B4F8(s3, func_0021B260(arg2, self->m_unk70));
@@ -1046,7 +1046,7 @@ extern "C" void func_001765E8(EffLight3 *self, float scale)
     amb->m_color[2] = self->m_ambColor[2] * scale;
 }
 
-extern "C" int EffFindItem1__vfunc_02(EffFindItem1 *self, EffFindItem1Arg *arg1)
+extern "C" int init__12EffFindItem1P7Eff0Arg(EffFindItem1 *self, EffFindItem1Arg *arg1)
 {
     int ret = X_Eff0__vfunc_02(self, arg1);
     if (ret != 0) {
@@ -1061,7 +1061,7 @@ extern "C" int EffFindItem1__vfunc_02(EffFindItem1 *self, EffFindItem1Arg *arg1)
     return ret;
 }
 
-extern "C" int EffFindItem1__vfunc_05(EffFindItem1 *self)
+extern "C" int liveExec__12EffFindItem1(EffFindItem1 *self)
 {
     self->m_phase = (unsigned char)((int)(self->m_phase + 1) % 45);
     return 1;

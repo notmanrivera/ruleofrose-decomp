@@ -1357,3 +1357,40 @@ liveExec__9EffWater1 = 0x0017AC5C; // type:func size:0x164
 liveExec__9EffWater3 = 0x0017B5E0; // type:func size:0xF4
 // name: Duet 2026-12 (slot 8 of Eff0)
 renderMain__9EffWater3PQ24Eff011RENDERPARAMPC20tag_I3dPacketEntry_sP17tag_I3dUnion128_t = 0x0017B6D4; // type:func size:0xF8
+
+// name: Duet 2026-12 (slot 2 of Eff0; parameter type Eff0Arg is ours)
+init__8EffFoot1P7Eff0Arg = 0x00172E4C; // type:func size:0x100
+// name: Duet 2026-12 (slot 5 of Eff0)
+liveExec__8EffFoot1 = 0x00172F4C; // type:func size:0x188
+// name: Duet 2026-12 (slot 2 of Eff0; parameter type Eff0Arg is ours)
+init__12EffFoot1PrimP7Eff0Arg = 0x001731F0; // type:func size:0x84
+// name: Duet 2026-12 (slot 5 of Eff0)
+liveExec__12EffFoot1Prim = 0x00173274; // type:func size:0x64
+// name: Duet 2026-12 (slot 8 of Eff0)
+renderMain__12EffFoot1PrimPQ24Eff011RENDERPARAMPC20tag_I3dPacketEntry_sP17tag_I3dUnion128_t = 0x001732D8; // type:func size:0x68
+// name: Duet 2026-12 (slot 2 of Eff0; parameter type Eff0Arg is ours)
+init__8EffFoot2P7Eff0Arg = 0x00173630; // type:func size:0x58
+// name: Duet 2026-12 (slot 5 of Eff0)
+liveExec__8EffFoot2 = 0x00173688; // type:func size:0x1B8
+// name: Duet 2026-12 (slot 2 of Eff0; parameter type Eff0Arg is ours)
+init__12EffFoot2PrimP7Eff0Arg = 0x00173A90; // type:func size:0x9C
+// name: Duet 2026-12 (slot 5 of Eff0)
+liveExec__12EffFoot2Prim = 0x00173B2C; // type:func size:0x3C
+// name: Duet 2026-12 (slot 8 of Eff0)
+renderMain__12EffFoot2PrimPQ24Eff011RENDERPARAMPC20tag_I3dPacketEntry_sP17tag_I3dUnion128_t = 0x00173B68; // type:func size:0x290
+// name: Duet 2026-12 (slot 5 of Eff0)
+liveExec__11EffGeneric1 = 0x00174438; // type:func size:0xFC
+// name: Duet 2026-12 (slot 2 of Eff0; parameter type Eff0Arg is ours)
+init__9EffLight1P7Eff0Arg = 0x00174DD8; // type:func size:0xC4
+// name: Duet 2026-12 (slot 5 of Eff0)
+liveExec__9EffLight1 = 0x00174E9C; // type:func size:0x14
+// name: Duet 2026-12 (slot 2 of Eff0; parameter type Eff0Arg is ours)
+init__9EffLight2P7Eff0Arg = 0x00175170; // type:func size:0xE4
+// name: Duet 2026-12 (slot 5 of Eff0)
+liveExec__9EffLight2 = 0x00175254; // type:func size:0x14
+// name: Duet 2026-12 (slot 8 of Eff0)
+renderMain__9EffLight2PQ24Eff011RENDERPARAMPC20tag_I3dPacketEntry_sP17tag_I3dUnion128_t = 0x00175378; // type:func size:0x270
+// name: Duet 2026-12 (slot 2 of Eff0; parameter type Eff0Arg is ours)
+init__12EffFindItem1P7Eff0Arg = 0x00176694; // type:func size:0x6C
+// name: Duet 2026-12 (slot 5 of Eff0)
+liveExec__12EffFindItem1 = 0x00176700; // type:func size:0x28
