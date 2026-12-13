@@ -28,9 +28,9 @@ extern "C" int func_0011A320(MagLifeBwn *, int, short);
 
 void MagLifeBwn::setSitMode(int arg1)
 {
-    if (m_unkCD4 != arg1) {
-        m_unkCD4 = arg1;
-        m_unkCD8 = 1;
+    if (m_sitMode != arg1) {
+        m_sitMode = arg1;
+        m_isDirty = 1;
     }
 }
 
@@ -38,7 +38,7 @@ void MagLifeBwn::setTargetPos(MagBwnVec4 *arg1)
 {
     if ((m_targetPos.x != arg1->x) || (m_targetPos.y != arg1->y) || (m_targetPos.z != arg1->z)) {
         *(u_long128 *)&m_targetPos = *(u_long128 *)arg1;
-        m_unkCD8 = 1;
+        m_isDirty = 1;
     }
 }
 
@@ -85,7 +85,7 @@ extern "C" void func_00125AA4(MagLifeBwn *arg0)
     arg0->m_unkCB8 = 0;
     arg0->m_unkCBC = 0;
     arg0->m_unkCD0 = 0;
-    arg0->m_unkCD8 = 0;
+    arg0->m_isDirty = 0;
     arg0->m_unkCE4 = 0;
     arg0->m_unkCEC = 0;
     return func_0011A144(arg0, D_00297418);

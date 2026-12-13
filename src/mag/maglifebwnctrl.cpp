@@ -279,10 +279,10 @@ extern "C" void MagLifeBwnCtrlModeWait__vfunc_02(int arg0, MagLifeBwnCtrl *arg1)
             arg1->m_bwn->message(1, D_002EBE10[r], 0);
         }
     }
-    if (arg1->m_bwn->m_unkCD4 == 0 && arg1->m_bwn->func_0011A028() == 2) {
+    if (arg1->m_bwn->m_sitMode == 0 && arg1->m_bwn->func_0011A028() == 2) {
         arg1->m_bwn->setSitMode(2);
     }
-    if (arg1->m_bwn->m_unkCD4 > 0 && arg1->m_bwn->func_0011A028() == 2) {
+    if (arg1->m_bwn->m_sitMode > 0 && arg1->m_bwn->func_0011A028() == 2) {
         arg1->m_bwn->setSitMode(2);
         DogVector pos;
         arg1->m_unk74->func_00119F88(&pos);

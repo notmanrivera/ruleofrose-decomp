@@ -75,8 +75,8 @@ public:
     int m_unkCC4;                       // +0xCC4
     int m_padCC8[2];                    // +0xCC8..+0xCCF
     int m_unkCD0;                       // +0xCD0
-    int m_unkCD4;                       // +0xCD4
-    int m_unkCD8;                       // +0xCD8 (dirty flag)
+    int m_sitMode;                      // +0xCD4: 0 or 2 from the controllers (name: low confidence)
+    int m_isDirty;                      // +0xCD8: set when sit mode or target pos changes. Not "m_dirty": on main 63c098ca that name changed matched code in mnuSelectLanguage.cpp and TskMtnMove.cpp
     int m_unkCDC;                       // +0xCDC
     float m_unkCE0;                     // +0xCE0
     int m_unkCE4;                       // +0xCE4 (render pause flag)

@@ -1798,9 +1798,9 @@ isWindowOpen__8MagScenei = 0x0013F444; // type:func
 // __18MagLifeWindowDebug: calls the MagLifeWindow constructor (func_001308BC, maglifewindow.h) and stores _vt$18MagLifeWindowDebug
 __18MagLifeWindowDebug = 0x00144214; // type:func
 // unk/MagLifeBwnModeSit.cpp, MagLifeBwn (members, declared in mag/maglifebwn.h).
-// setSitMode__10MagLifeBwni: low confidence on "sit": sets m_unkCD4 (0 or 2 from the controllers) and marks m_unkCD8 dirty when it changes; lives in the file of MagLifeBwn's sit mode
+// setSitMode__10MagLifeBwni: low confidence on "sit": sets m_sitMode (0 or 2 from the controllers) and sets m_isDirty when it changes; lives in the file of MagLifeBwn's sit mode
 setSitMode__10MagLifeBwni = 0x00125A20; // type:func
-// setTargetPos__10MagLifeBwnP10MagBwnVec4: copies a vec4 into m_targetPos and marks m_unkCD8 dirty when x, y or z changes
+// setTargetPos__10MagLifeBwnP10MagBwnVec4: copies a vec4 into m_targetPos and sets m_isDirty when x, y or z changes
 setTargetPos__10MagLifeBwnP10MagBwnVec4 = 0x00125A3C; // type:func
 // unk/002043DC.cpp, system start-up and shutdown (free functions; sysTermDevices' entry is in the donor section above, replacing func_002049D4).
 // sysInitDevices__Fv: enables SndMan (func_0017F164 on D_007B2580), then sceDbcInit, scePad2Init(0), sceMcInit; main's init (func_002046D4) calls it first
