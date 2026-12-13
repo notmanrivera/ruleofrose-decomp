@@ -76,7 +76,7 @@ def build(batch, tag):
     d.mkdir(parents=True, exist_ok=True)
     (d / "list.txt").write_text("\n".join(f"{f}:{s}" for f, s in batch) + "\n")
     rel = (d / "SLUS_214.48").relative_to(ROOT).as_posix()
-    r = subprocess.run(["sh", "tools/dock", "python3", "tools/nm_overlay.py", "--skip-bad",
+    r = subprocess.run(["sh", "tools/dock", "env", "NM_GAME=build/nm/game.elf", "python3", "tools/nm_overlay.py", "--skip-bad",
                         "--list", (d / "list.txt").relative_to(ROOT).as_posix(), "-o", rel],
                        cwd=ROOT, capture_output=True, text=True)
     (d / "build.log").write_text(r.stdout + r.stderr)
@@ -119,6 +119,10 @@ def boot(tag, timeout):
 def test(batch, tag, timeout, results):
     """Fill results for batch, splitting it on failure."""
     counters, skipped = build(batch, tag)
+    if counters is None:
+        # a merge may be regenerating asm/ right now: one retry before splitting
+        time.sleep(90)
+        counters, skipped = build(batch, tag)
     for k in skipped:
         results[k] = ("skip", 0)
     if counters is None:
@@ -163,6 +167,12 @@ def main():
     ISO = a.iso
     if not Path(ISO).exists():
         sys.exit(f"no disc image at {ISO}: pass --iso or set ROR_ISO")
+    # freeze the matching ELF: builds may run while this does
+    src = ROOT / "build/SLUS_214.48.elf"
+    if not (ROOT / "build/ok").exists() or src.read_bytes()[:4] != b"ELF":
+        sys.exit("no finished matching build (build/ok): build first")
+    (OUT.parent).mkdir(parents=True, exist_ok=True)
+    (OUT.parent / "game.elf").write_bytes(src.read_bytes())
     todo = drafts(a.files)
     print(f"{len(todo)} drafts in {len({f for f, _ in todo})} files", flush=True)
     results = {}

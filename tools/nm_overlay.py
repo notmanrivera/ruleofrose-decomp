@@ -38,7 +38,9 @@ sys.path.insert(0, str(ROOT / "tools"))
 import configure  # noqa: E402
 from elftools.elf.elffile import ELFFile  # noqa: E402
 
-GAME = ROOT / "build/SLUS_214.48.elf"
+# NM_GAME: a frozen copy (nm_boot.py sets it), so a build running meanwhile
+# cannot change the ELF under it (2026-12-13: half-written reads skipped 201 drafts)
+GAME = ROOT / os.environ.get("NM_GAME", "build/SLUS_214.48.elf")
 OUT = ROOT / "build/nm"
 BSS_END = 0x00828E94          # _end of the matching build
 # Every reference to _end but crt0's BSS clear moves past the cave, or the
