@@ -813,7 +813,7 @@ extern "C" int init__14EffBloodSpray2P7Eff0Arg(EffBloodSpray2 *arg0, EffBloodSpr
 
 struct Spray2Angles { float a[9][2]; };
 extern Spray2Angles D_002F2020;
-extern "C" float func_0016FC20(void *);
+float effVecLength3(const float *);   // unk/EffBreath2Prim.cpp
 extern "C" void func_0016BEDC(EffBloodSpray2 *obj)
 {
     int step = obj->m_unk2C % 7;
@@ -829,7 +829,7 @@ extern "C" void func_0016BEDC(EffBloodSpray2 *obj)
     tmp.w = 0.0f;
     dir = tmp;
     func_002375D8((EffVec4 *)&dir, (EffVec4 *)&dir);
-    if (func_0016FC20(&dir) <= 0.9f) {
+    if (effVecLength3(&dir.x) <= 0.9f) {
         dir.x = 0.0f;
         dir.y = -1.0f;
         dir.z = 0.0f;
@@ -1265,7 +1265,7 @@ extern "C" int liveExec__13EffBloodStay2(EffBloodStay2 *obj)
         EffVec4A8 *prev = (EffVec4A8 *)obj->m_4D0;
         again = 0;
         func_00237408(&stack.delta, &stack.pos, prev);
-        float len = func_0016FC20(&stack.delta);
+        float len = effVecLength3(&stack.delta.x);
         if (len > 0.0f) {
             func_002375D8((EffVec4 *)&stack.dir, (EffVec4 *)&stack.delta);
         } else {
@@ -1780,7 +1780,7 @@ extern "C" void updateZDepth__10EffBreath1(EffBreath1 *arg0)
 #ifdef NON_MATCHING
 extern "C" void func_002373A8(void *, void *, void *);
 extern "C" void func_00237408(void *, void *, void *);
-extern "C" float func_0016FC20(void *);
+float effVecLength3(const float *);   // unk/EffBreath2Prim.cpp
 static inline double e438Abs(double x) { if (x < 0.0) x = 0.0 - x; return x; }
 extern "C" void func_0016E438(char *arg0)
 {
@@ -1805,7 +1805,7 @@ extern "C" void func_0016E438(char *arg0)
     int next = (index + 1) % 8;
     *(EffVec4A8 *)&obj->m_points[next].m_unk00 = pos;
     func_00237408(&pos, &pos, &obj->m_points[obj->m_unk180].m_unk00);
-    obj->m_points[next].m_unk10.x = func_0016FC20(&pos);
+    obj->m_points[next].m_unk10.x = effVecLength3(&pos.x);
     obj->m_unk180 = next;
 }
 #else

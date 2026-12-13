@@ -76,7 +76,7 @@ extern "C" void func_002378B0(void *, void *, void *);
 extern "C" void func_00237A40(void *, void *, void *);
 struct m2c_block32 { int w[8]; };
 int effRand();                        // unk/Eff0.cpp
-extern "C" float func_0016FE88(float);
+float effWrapAngle(float);             // unk/EffBreath2Prim.cpp
 extern char D_006FBD80[];
 extern "C" float func_0016FF18(int, void *);
 extern "C" int Xiii_init__4Eff0P7Eff0Arg(Eff0 *, Eff0Arg *) asm("init__4Eff0P7Eff0Arg");
@@ -453,7 +453,7 @@ extern "C" int init__7EffFog2P7Eff0Arg(EffFog2 *arg0, EffFog2Arg *arg1)
     arg0->m_tick = -1;
     *(m2c_block12 *)&arg0->m_pos = *(m2c_block12 *)&arg1->m_pos;
     arg0->m_radius = arg1->m_radius;
-    arg0->m_angle = func_0016FE88(arg1->m_angle);
+    arg0->m_angle = effWrapAngle(arg1->m_angle);
     arg0->m_scale = arg1->m_scale;
     *(m2c_block16 *)&arg0->m_color = *(m2c_block16 *)&arg1->m_color;
     return 1;
@@ -502,7 +502,7 @@ extern "C" int EffFog2__vfunc_05(EffFog2 *arg0)
         param.x = x;
         param.z = z;
         param.y = y;
-        param.angle = func_0016FE88(ang);
+        param.angle = effWrapAngle(ang);
         param.scale = arg0->m_scale;
         param.unk24 = *(m2c_block16 *)&arg0->m_color;
         func_00176CC8((void *)(D_00298E08 + 0x837E0), &param);

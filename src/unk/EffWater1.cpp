@@ -830,7 +830,7 @@ struct EffCloudFog {
 };
 
 extern EffVec4A8 D_002F2EB0;
-extern "C" float func_0016FE88(float);
+float effWrapAngle(float);     // unk/EffBreath2Prim.cpp
 
 extern "C" int EffCloud1__vfunc_08(EffCloud1 *arg0, EffRenderParam *arg1, int arg2, int arg3)
 {
@@ -862,7 +862,7 @@ extern "C" int EffCloud1__vfunc_08(EffCloud1 *arg0, EffRenderParam *arg1, int ar
     scale.x = scale.y = arg0->m_radius;
     scale.z = scale.w = 1.0f;
     v = scale;
-    func_0016FD4C(&mat, func_0016FE88((float)(arg0->m_tick + arg0->m_seed) * 0.0034906578f));
+    func_0016FD4C(&mat, effWrapAngle((float)(arg0->m_tick + arg0->m_seed) * 0.0034906578f));
     func_00237A40(&mat, &mat, &v);
     float alpha = color.w;
     if (arg0->m_moveDur - 60 < arg0->m_tick) {

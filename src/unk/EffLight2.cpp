@@ -34,7 +34,7 @@ extern "C" void X__$_4Eff0(void *, int) asm("_$_4Eff0");
 extern "C" void X___builtin_delete(void *) asm("__builtin_delete");
 extern "C" void X_freeID__12DogLightPoolii(void *, int, int) asm("freeID__12DogLightPoolii");
 extern "C" int X_I3rRoot__CheckIdString(int) asm("I3rRoot__CheckIdString");
-extern "C" float func_0016FC20(EffVec4A8 *);
+float effVecLength3(const float *);   // unk/EffBreath2Prim.cpp
 extern "C" float func_0016FF18(int, void *);
 extern "C" EffRetSub **func_001700B0(char *, float *, int *);
 extern "C" int func_001702E4(EffFoot1CheckArg *);
@@ -872,7 +872,7 @@ extern "C" void render__9EffLight2PQ24Eff011RENDERPARAM(EffLight2Render *self, E
         EffMat4 mat = cam->m_mat;
         EffVec4A8 vec;
         func_00237408(&vec, &self->m_pos, mat.m[3]);
-        float dist = func_0016FC20(&vec);
+        float dist = effVecLength3(&vec.x);
         self->m_dist = dist;
         if (!(self->m_unk68 <= dist)) {
             arg1->m_unk08 = arg1->m_unk04;

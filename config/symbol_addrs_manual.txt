@@ -1697,3 +1697,8 @@ effApplyAmbient__FPf = 0x0016AF20; // type:func
 // unk/Eff0.cpp (enemy code just before Eff0), free function.
 // emyPlaySound__FUii: gets the oid's position (func_0016A594), looks up the sound id for (oid, index) in EmyManager (func_00163EA0) and plays it there (GamSnd func_001E4EBC); returns the handle; TskEnemyMove/TskEnemyTurn/001FD424 call it with (m_oid, index)
 emyPlaySound__FUii = 0x0016A8A4; // type:func
+// unk/EffBreath2Prim.cpp, effect math helpers (free functions).
+// effVecLength3__FPCf: sqrtf(x*x + y*y + z*z)
+effVecLength3__FPCf = 0x0016FC20; // type:func
+// effWrapAngle__Ff: adds or subtracts 2*PI until the angle is within [-PI, PI]; EffFire1 uses it on its angles
+effWrapAngle__Ff = 0x0016FE88; // type:func

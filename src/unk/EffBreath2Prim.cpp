@@ -488,7 +488,7 @@ loop_3:
     return -1;
 }
 
-extern "C" float func_0016FC20(const float *v)
+float effVecLength3(const float *v)
 {
     return sqrtf(v[0] * v[0] + v[1] * v[1] + v[2] * v[2]);
 }
@@ -496,10 +496,10 @@ extern "C" float func_0016FC20(const float *v)
 extern "C" void func_0016FC74(float *arg0)
 {
     float *temp_s1 = arg0 + 8;
-    float f20 = func_0016FC20(arg0);
-    float f21 = func_0016FC20(temp_s1);
+    float f20 = effVecLength3(arg0);
+    float f21 = effVecLength3(temp_s1);
     arg0[9] = 0.0f;
-    if (func_0016FC20(temp_s1) <= 1.1754945e-38f) {
+    if (effVecLength3(temp_s1) <= 1.1754945e-38f) {
         temp_s1[0] = 0.0f;
         arg0[10] = 1.0f;
     } else {
@@ -542,7 +542,7 @@ extern "C" void func_0016FDA0(Mat4_fda0 *arg0, const EffVec4A8 *arg1)
     arg0->w.w = 1.0f;
 }
 
-extern "C" float func_0016FE88(float fparg0)
+float effWrapAngle(float fparg0)
 {
     while (fparg0 < -3.1415923f) {
         fparg0 += 6.2831847f;
