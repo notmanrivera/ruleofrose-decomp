@@ -69,7 +69,7 @@ extern "C" void func_0011DFD0(MagLifePC *arg0)
 
 extern "C" void func_0011DFF8(MagLifePC *arg0, int arg1)
 {
-    int wep = arg0->m_unk21C;
+    int wep = arg0->m_weapon;
     if (wep == 3) {
         return X_func_0010B328__8DogActoriiPPCc(arg0->m_actor, 0, 0xA5, D_002971A0);
     }
@@ -84,7 +84,7 @@ extern "C" void func_0011DFF8(MagLifePC *arg0, int arg1)
 
 int MagLifePC::func_0011E080()
 {
-    switch (m_unkEC) {
+    switch (m_prev_move_input) {
     case 1:
         return 6;
     case 2:
@@ -245,7 +245,7 @@ INCLUDE_ASM("asm/nonmatchings/mag/maglifepcmove", func_0011EA04);
 extern "C" void func_0011EE00(MagLifePC *self, DogVector *move, float rot, float turn)
 {
     DogActor *actor = self->m_actor;
-    if (self->m_unkE4 >= 3) {
+    if (self->m_health_stat >= 3) {
         DogVector zero;
         zero.m_w = 0.0f;
         zero.m_z = 0.0f;
@@ -303,7 +303,7 @@ extern "C" int func_0011F0B4(MagLifePC *self, BedPad *pad)
 {
     float stickX, stickY;
     float magnitude = pad->getStick(&stickX, &stickY);
-    if (magnitude <= self->m_unk1F8) {
+    if (magnitude <= self->m_analog_stick_min) {
         return 0;
     }
     if (self->m_unkE0 == 0) {
@@ -325,14 +325,14 @@ extern "C" int func_0011F0B4(MagLifePC *self, BedPad *pad)
         int startIndex;
         int index;
         if (self->m_unkE0 == 1) {
-            startIndex = self->m_unkE4;
+            startIndex = self->m_health_stat;
             index = startIndex;
         } else {
             if (self->m_unkE0 != 2) {
                 ror_assert(D_002EA9C0, 0x2C5, D_002EAA18);
             }
             startIndex = 6;
-            if (self->m_unkEC != 0) {
+            if (self->m_prev_move_input != 0) {
                 startIndex = -1;
             }
             index = 6;
@@ -352,9 +352,9 @@ extern "C" int func_0011F0B4(MagLifePC *self, BedPad *pad)
         forwardOrBackward = 1;
     } else if (self->m_unkDC == 0) {
         if (x > 0.0f) {
-            motion = D_00297240[self->m_unkE4].m_right;
+            motion = D_00297240[self->m_health_stat].m_right;
         } else {
-            motion = D_00297240[self->m_unkE4].m_left;
+            motion = D_00297240[self->m_health_stat].m_left;
         }
     } else if (x > 0.0f) {
         motion = D_002EAA38;
@@ -598,7 +598,7 @@ extern "C" int func_001205DC(MagLifePC *arg0, BedPad *arg1)
     } if (arg0->m_unkE0 == 0) {
         ret = 0;
         return ret;
-    } else if ((unsigned int)(arg0->m_unkE4 - 3) < 2U) {
+    } else if ((unsigned int)(arg0->m_health_stat - 3) < 2U) {
         ret = func_001203A0(arg0, arg1);
     } else if (arg0->m_unkDC == 0)
     {

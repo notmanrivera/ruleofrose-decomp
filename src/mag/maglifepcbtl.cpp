@@ -516,7 +516,7 @@ extern "C" void func_0012CB50(MagLifePC *arg0)
     if (arg0->m_unk00 != 0xB) {
         ror_assert(D_002EC8B0, 0x4AF, "m_submode.getMode() == MAG_PC_MODE_TARGETTING");
     }
-    if (arg0->m_unk21C == 1) {
+    if (arg0->m_weapon == 1) {
         func_001026B0(0x7D, 0, 0);
     }
     arg0->m_target_id = 0;
@@ -529,7 +529,7 @@ extern "C" void func_0012CB50(MagLifePC *arg0)
         if (i >= 0) {
             int id = list.m_item[i].m_id;
             int u = list.m_item[i].m_unk24;
-            arg0->m_unk1C0 = list.m_item[i].m_pos;
+            arg0->m_target_position = list.m_item[i].m_pos;
             arg0->m_target_id = id;
             arg0->m_target_unk = u;
         } else {

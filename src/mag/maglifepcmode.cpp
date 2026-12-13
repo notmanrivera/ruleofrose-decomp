@@ -112,7 +112,7 @@ extern "C" void init__17MagLifePCModeNullR9MagLifePC(MagLifePCModeNull *arg0, Ma
             goto set_mode;
         }
         var_a2 = 0;
-        if (arg1->m_mode_hold.m_unk04 != 0) {
+        if (arg1->m_mode_hold.m_count != 0) {
             var_a1 = 8;
             goto set_mode;
         }
@@ -152,8 +152,8 @@ extern const int D_002EAD10[];
 extern "C" void init__17MagLifePCModeWaitR9MagLifePC(MagLifePCModeWait *arg0, MagLifePC *arg1)
 {
     int var_a1;
-    int a1 = arg1->m_unkEC;
-    int v1 = arg1->m_unkE4;
+    int a1 = arg1->m_prev_move_input;
+    int v1 = arg1->m_health_stat;
     if (a1 == 2) {
         if (v1 < 3) {
             a1 = v1;
@@ -171,8 +171,8 @@ INCLUDE_ASM("asm/nonmatchings/mag/maglifepcmode", init__17MagLifePCModeWaitR9Mag
 
 extern "C" void func_00120A54(MagLifePCModeWait *arg0, MagLifePC *arg1)
 {
-    int cur = arg1->m_unkE4;
-    int prev = arg1->m_unkF0;
+    int cur = arg1->m_health_stat;
+    int prev = arg1->m_prev_health_stat;
     if (prev != cur) {
         if (prev == 1 && cur == 0) {
             func_0011A320(arg1, 8, -1);
@@ -180,7 +180,7 @@ extern "C" void func_00120A54(MagLifePCModeWait *arg0, MagLifePC *arg1)
             func_0011A320(arg1, 0, -1);
         }
     }
-    if (cur == 0 && (arg1->m_unk130 + 1) % 5400 == 0) {
+    if (cur == 0 && (arg1->m_frames + 1) % 5400 == 0) {
         unsigned int r = func_0010423C(0, 7);
         if (r < 5U) {
             if (r != 4) {
@@ -228,7 +228,7 @@ extern "C" int pad__17MagLifePCModeWaitR9MagLifePCRC6BedPad(MagLifePCModeWait *a
         return 2;
     }
 
-    int health = arg1->m_unkE4;
+    int health = arg1->m_health_stat;
     int healthsw;
     switch (health) {
     case 3:
@@ -290,7 +290,7 @@ extern "C" void func_00120DEC(MagLifePCMode *arg0, MagLifePC *arg1, const BedPad
     float diff = func_0011B128(arg1) - actor->m_rot.m_y;
     normAngle(&diff);
     float max = 0.2f;
-    if (arg1->m_unkE4 == 2) {
+    if (arg1->m_health_stat == 2) {
         max = 0.14f;
     }
     clampAbs(&diff, max);
@@ -301,8 +301,8 @@ extern "C" void func_00120DEC(MagLifePCMode *arg0, MagLifePC *arg1, const BedPad
 
 extern "C" void MagLifePCModeWalk2D__vfunc_01(MagLifePCModeWalk2D *arg0, MagLifePC *arg1)
 {
-    int e4 = arg1->m_unkE4;
-    int ec = arg1->m_unkEC;
+    int e4 = arg1->m_health_stat;
+    int ec = arg1->m_prev_move_input;
     if (e4 >= 3) {
         e4 = 2;
     }
@@ -333,7 +333,7 @@ extern "C" int MagLifePCModeWalk2D__vfunc_03(MagLifePCModeWalk2D *arg0, MagLifeP
     }
     if (arg1->m_unk104 > 0.0f) {
         int r = func_0011B204(arg1, arg1->m_actor->m_rot.m_y, func_0011B128(arg1));
-        int e4 = arg1->m_unkE4;
+        int e4 = arg1->m_health_stat;
         if (r == 0 && e4 < 2) {
             func_0011C1E8(arg1, 4, 0U, 0);
             return 2;
@@ -351,7 +351,7 @@ extern "C" int MagLifePCModeWalk2D__vfunc_03(MagLifePCModeWalk2D *arg0, MagLifeP
 
 extern "C" void MagLifePCModeRun2D__vfunc_01(MagLifePCModeRun2D *arg0, MagLifePC *arg1)
 {
-    if (arg1->m_unkEC == 0) {
+    if (arg1->m_prev_move_input == 0) {
         return func_0011A320(arg1, 0x2F, -1);
     }
     func_0011A320(arg1, 0x31, -1);
@@ -396,11 +396,11 @@ INCLUDE_ASM("asm/nonmatchings/mag/maglifepcmode", MagLifePCModeRun2D__vfunc_03);
 
 extern "C" void MagLifePCModeTurn__vfunc_01(MagLifePCModeTurn *arg0, MagLifePC *arg1)
 {
-    if (arg1->m_unkEC == 0) {
+    if (arg1->m_prev_move_input == 0) {
         func_0011A320(arg1, 0x32, -1);
-    } else if (arg1->m_unkEC == 1) {
+    } else if (arg1->m_prev_move_input == 1) {
         func_0011A320(arg1, 0x34, -1);
-    } else if (arg1->m_unkEC == 2) {
+    } else if (arg1->m_prev_move_input == 2) {
         func_0011A320(arg1, 0x36, -1);
     }
     arg0->m_unk04 = func_0011B128(arg1);
@@ -465,11 +465,11 @@ extern "C" void init__22MagLifePCModeAtkWait2DR9MagLifePC(MagLifePCModeAtkWait2D
     if (!(0 <= hhh && hhh < 5)) {
         ror_assert(D_002EAD28, 0x34C, "0 <= hhh && hhh < 5");
     }
-    int wc = arg1->m_unk21C;
+    int wc = arg1->m_weapon;
     if (!(0 <= wc && wc < 4)) {
         ror_assert(D_002EAD28, 0x34E, "0 <= wc && wc < 4");
     }
-    if (arg1->m_unkE4 == 2) {
+    if (arg1->m_health_stat == 2) {
         wc += 4;
     }
     if (*last == 0xA || *last == 0xF || *last == 0x10 || *last == 0x11 || *last == 6) {
@@ -574,7 +574,7 @@ extern "C" int MagLifePCModeAtkMove2D__vfunc_03(MagLifePCModeAtkMove2D *arg0, Ma
 extern "C" void MagLifePCModeAttacking__vfunc_01(MagLifePCModeAttacking *arg0, MagLifePC *arg1)
 {
     arg0->m_unk04 = 0;
-    arg0->m_unk08 = 0;
+    arg0->m_next = 0;
     arg0->m_unk0C = func_0012C31C(arg1, 0);
 }
 
@@ -589,7 +589,7 @@ extern "C" int MagLifePCModeAttacking__vfunc_03(MagLifePCModeAttacking *arg0, Ma
     if (attackingCross_121C64(arg2->m_trigger)) {
         if ((unsigned short)((arg2->m_press >> BEDPAD_BIT_R1) & 1)) {
             if (arg1->m_actor->func_0010DA18() >= 0.7f) {
-                arg0->m_unk08 = 1;
+                arg0->m_next = 1;
             }
         }
     }
@@ -600,7 +600,7 @@ extern "C" void init__19MagLifePCModeDamageR9MagLifePC(MagLifePCModeDamage *arg0
 {
     int type = arg1->m_unk08;
     if (type != 0x11) {
-        arg0->m_unk04 = type;
+        arg0->m_type = type;
     }
     int valid = (unsigned int)(type - 1) < 0x11U;
     if (!valid) {
@@ -612,73 +612,73 @@ extern "C" void init__19MagLifePCModeDamageR9MagLifePC(MagLifePCModeDamage *arg0
         case 1:
             func_001026B0(0x1E, 0, 0);
             func_0011A320(arg1, 0x1C, -1);
-            arg0->m_unk08 = 0x1C;
+            arg0->m_motion = 0x1C;
             break;
         case 2:
             func_001026B0(0x1F, 0, 0);
-            if (arg1->m_unkE4 == 2) {
+            if (arg1->m_health_stat == 2) {
                 func_0011A320(arg1, 0x1E, -1);
-                arg0->m_unk08 = 0x1E;
+                arg0->m_motion = 0x1E;
             } else {
                 func_0011A320(arg1, 0x1D, -1);
-                arg0->m_unk08 = 0x1D;
+                arg0->m_motion = 0x1D;
             }
             break;
         case 3:
             func_001026B0(0x22, 0, 0);
-            arg0->m_unk08 = -1;
+            arg0->m_motion = -1;
             break;
         case 4:
             func_001026B0(0x20, 0, 0);
             func_001026B0(1, 0, 0);
             func_0011A320(arg1, 0x20, -1);
-            arg0->m_unk08 = 0x20;
+            arg0->m_motion = 0x20;
             break;
         case 5:
             func_001026B0(0x20, 0, 0);
             func_001026B0(1, 0, 0);
             func_0011A320(arg1, 0x23, -1);
-            arg0->m_unk08 = 0x23;
+            arg0->m_motion = 0x23;
             break;
         case 7:
             func_0011A320(arg1, 0xB, -1);
-            arg0->m_unk08 = 0xB;
+            arg0->m_motion = 0xB;
             break;
         case 9:
             func_0011A320(arg1, 0x8B, -1);
-            arg0->m_unk08 = 0x8B;
+            arg0->m_motion = 0x8B;
             break;
         case 10:
             func_0011A320(arg1, 0x8C, -1);
-            arg0->m_unk08 = 0x8C;
+            arg0->m_motion = 0x8C;
             break;
         case 11:
             func_0011A320(arg1, 0x92, -1);
-            arg0->m_unk08 = 0x92;
+            arg0->m_motion = 0x92;
             break;
         case 12:
             func_0011A320(arg1, 0x8D, -1);
-            arg0->m_unk08 = 0x8D;
+            arg0->m_motion = 0x8D;
             break;
         case 13:
             func_0011A320(arg1, 0x97, -1);
-            arg0->m_unk08 = 0x97;
+            arg0->m_motion = 0x97;
             break;
         case 14:
             func_0011A320(arg1, 0x9B, -1);
-            arg0->m_unk08 = 0x9B;
+            arg0->m_motion = 0x9B;
             break;
         case 15:
             func_0011A320(arg1, 0x95, -1);
-            arg0->m_unk08 = 0x95;
+            arg0->m_motion = 0x95;
             break;
         case 16:
             func_0011A320(arg1, 0x96, -1);
-            arg0->m_unk08 = 0x96;
+            arg0->m_motion = 0x96;
             break;
         case 17:
         {
-            int mot = arg0->m_unk08;
+            int mot = arg0->m_motion;
             if (mot >= 0) {
                 arg1->func_0011A27C(mot, -1);
             }
@@ -689,7 +689,7 @@ extern "C" void init__19MagLifePCModeDamageR9MagLifePC(MagLifePCModeDamage *arg0
         }
     } else {
     bad:
-        arg0->m_unk08 = -1;
+        arg0->m_motion = -1;
         ror_assert(D_002EAD28, 0x573, D_002EAD60);
     }
     D_006E9840.vibrate(6);
@@ -704,7 +704,7 @@ extern "C" void live__19MagLifePCModeDamageR9MagLifePC(MagLifePCModeDamage *arg0
             func_0011C1E8(arg1, 7, 0U, 0);
             return;
         }
-        if (arg1->m_mode_hold.m_unk04 != 0) {
+        if (arg1->m_mode_hold.m_count != 0) {
             func_0011C1E8(arg1, 8, 0U, 0);
             return;
         }
@@ -790,7 +790,7 @@ extern "C" void init__18MagLifePCModeDogGoR9MagLifePC(MagLifePCModeDogGo *arg0, 
         mot = 0x7E;
     } else if (v != 0) {
         mot = 0x12;
-    } else if (arg1->m_unkE4 == 2) {
+    } else if (arg1->m_health_stat == 2) {
         mot = 0x15;
     }
     func_0011A320(arg1, mot, -1);
@@ -816,9 +816,9 @@ extern "C" void live__18MagLifePCModeDogGoR9MagLifePC(MagLifePCModeDogGo *arg0, 
 
 extern "C" void init__20MagLifePCModeDogComeR9MagLifePC(MagLifePCModeDogCome *arg0, MagLifePC *arg1)
 {
-    arg1->m_unkEC = 0;
+    arg1->m_prev_move_input = 0;
     arg1->m_unkE0 = 0;
-    if (arg1->m_unk21C != 3) {
+    if (arg1->m_weapon != 3) {
         void *ctrl = &arg1->m_scene->m_bwn_ctrl;
         DogVector bwnPos;
         func_0012BA2C(ctrl, &bwnPos);
@@ -843,7 +843,7 @@ extern "C" void init__20MagLifePCModeDogComeR9MagLifePC(MagLifePCModeDogCome *ar
         mot = 0x7F;
     } else if (v != 0) {
         mot = 0x13;
-    } else if (arg1->m_unkE4 == 2) {
+    } else if (arg1->m_health_stat == 2) {
         mot = 0x16;
     }
     func_0011A320(arg1, mot, -1);
@@ -868,7 +868,7 @@ extern "C" void init__20MagLifePCModeDogStayR9MagLifePC(MagLifePCModeDogStay *ar
         mot = 0x80;
     } else if (v != 0) {
         mot = 0x14;
-    } else if (arg1->m_unkE4 == 2) {
+    } else if (arg1->m_health_stat == 2) {
         mot = 0x17;
     }
     func_0011A320(arg1, mot, -1);
@@ -892,7 +892,7 @@ extern "C" void live__20MagLifePCModeDogStayR9MagLifePC(MagLifePCModeDogStay *ar
 
 extern "C" void init__17MagLifePCModeHoldR9MagLifePC(MagLifePCModeHold *arg0, MagLifePC *arg1)
 {
-    arg1->m_unkEC = 0;
+    arg1->m_prev_move_input = 0;
     arg1->m_unkE0 = 0;
     func_0011DFD0(arg1);
     func_0011A320(arg1, 0xA, -1);
@@ -943,22 +943,22 @@ extern "C" void init__17MagLifePCModeRideR9MagLifePC(MagLifePCModeRide *arg0, Ma
     switch (arg1->m_unk08) {
     case 2:
         func_0011A320(arg1, 0x89, -1);
-        arg0->m_unk08 = 1;
+        arg0->m_type = 1;
         break;
     case 7:
         func_0011A320(arg1, 0x90, -1);
-        arg0->m_unk08 = 2;
+        arg0->m_type = 2;
         break;
     case 10:
         func_0011A320(arg1, 0x98, -1);
-        arg0->m_unk08 = 3;
+        arg0->m_type = 3;
         break;
     case 12:
         func_0011A320(arg1, 0x9C, -1);
-        arg0->m_unk08 = 4;
+        arg0->m_type = 4;
         break;
     case 3:
-        switch (arg0->m_unk08) {
+        switch (arg0->m_type) {
         case 1:
             func_0011A320(arg1, 0x8A, -1);
             break;
@@ -993,13 +993,13 @@ extern "C" void live__17MagLifePCModeRideR9MagLifePC(MagLifePCModeRide *arg0, Ma
             func_0011C1E8(arg1, 0, 0U, 0);
         }
     } else if (flag > 0 && func_0011A054(arg1) != 0) {
-        if (arg0->m_unk08 == 1) {
+        if (arg0->m_type == 1) {
             func_0011A320(arg1, 0x8A, -1);
-        } else if (arg0->m_unk08 == 2) {
+        } else if (arg0->m_type == 2) {
             func_0011A320(arg1, 0x91, -1);
-        } else if (arg0->m_unk08 == 3) {
+        } else if (arg0->m_type == 3) {
             func_0011A320(arg1, 0x98, -1);
-        } else if (arg0->m_unk08 == 4) {
+        } else if (arg0->m_type == 4) {
             func_0011A320(arg1, 0x9C, -1);
         }
         flag = 0;
@@ -1162,7 +1162,7 @@ extern "C" void init__16MagLifePCModeHugR9MagLifePC(MagLifePCModeHug *arg0, MagL
 {
     arg1->m_unk08 = 0;
     func_0011A320(arg1, 5, -1);
-    arg1->m_unkEC = 0;
+    arg1->m_prev_move_input = 0;
     arg1->m_unkE0 = 0;
     func_0012B788((char *)arg1->m_scene + 0x2BD20, 0U);
 }

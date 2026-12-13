@@ -75,10 +75,10 @@ extern "C" float func_0011D720(MagLifePC *arg0)
 {
     float temp_f20;
 
-    if ((unsigned int) arg0->m_unkE4 >= 5U) {
+    if ((unsigned int) arg0->m_health_stat >= 5U) {
         ror_assert(D_002EA758, 0x69, "0 <= m_health_stat && m_health_stat < HEALTH_END");
     }
-    temp_f20 = D_002EA740[(unsigned int) arg0->m_unkE4];
+    temp_f20 = D_002EA740[(unsigned int) arg0->m_health_stat];
     return temp_f20 * arg0->m_actor->func_0010DAD8();
 }
 
@@ -227,9 +227,9 @@ extern "C" void func_0011DD40(MagLifePC *arg0)
 {
     if (arg0->m_actor != 0) {
         int wep = func_0011CB70(arg0, func_0011C520());
-        arg0->m_unk21C = wep;
+        arg0->m_weapon = wep;
         if (arg0->m_actor->func_0010A8B8(D_00298178[wep].m_motion) < 0) {
-            func_0011DC64(arg0, D_00297210[arg0->m_unk21C], -1);
+            func_0011DC64(arg0, D_00297210[arg0->m_weapon], -1);
             func_0011DF7C(arg0);
             if (arg0->m_actor->m_motion_now.getMainMotionNo() <= 0) {
                 func_0011C2AC(arg0, 1);

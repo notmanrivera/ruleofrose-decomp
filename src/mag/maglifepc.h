@@ -80,16 +80,16 @@ struct MagLifePCModeAtkMove2D : public MagLifePCMode {
 // Size: 0x10 bytes (placed at MagLifePC + 0x158, next at +0x168; _vt$22MagLifePCModeAttacking at 0x0011C07C)
 struct MagLifePCModeAttacking : public MagLifePCMode {
     int m_unk04;                    // +0x04 (size 0x04) - 0x0011C084: sw $zero, 0x4($v1) (in func_0011BF0C, $v1 = this + 0x158)
-    int m_unk08;                    // +0x08 (size 0x04) - 0x0011C088: sw $zero, 0x8($v1) (in func_0011BF0C)
+    int m_next;                     // +0x08 (size 0x04) - 0x0011C088: sw $zero, 0x8($v1) (in func_0011BF0C)
     int m_unk0C;                    // +0x0C (size 0x04) - 0x0011C080: sw $zero, 0xC($v1) (in func_0011BF0C)
-    MagLifePCModeAttacking() { m_unk04 = 0; m_unk08 = 0; m_unk0C = 0; }
+    MagLifePCModeAttacking() { m_unk04 = 0; m_next = 0; m_unk0C = 0; }
     virtual void init(MagLifePC &thePC);
 };
 
 // Size: 0x0C bytes (placed at MagLifePC + 0x168, next at +0x174; _vt$19MagLifePCModeDamage at 0x0011C08C)
 struct MagLifePCModeDamage : public MagLifePCMode {
-    int m_unk04;                    // +0x04 (size 0x04, DOUBTFUL: unreferenced in this asm slice; deduced from 0x0C gap +0x168 to +0x174)
-    int m_unk08;                    // +0x08 (size 0x04, DOUBTFUL: unreferenced in this asm slice; deduced from 0x0C gap +0x168 to +0x174)
+    int m_type;                     // +0x04 (size 0x04) - damage type (1..0x11), set from the actor's message arg in init__19MagLifePCModeDamageR9MagLifePC (draft)
+    int m_motion;                   // +0x08 (size 0x04) - damage motion number chosen per type in init__19MagLifePCModeDamageR9MagLifePC (draft)
     virtual void init(MagLifePC &thePC);
 };
 
@@ -115,10 +115,10 @@ struct MagLifePCModeDogStay : public MagLifePCMode {
 
 // Size: 0x08 bytes (placed at MagLifePC + 0x184, next at +0x18C; _vt$17MagLifePCModeHold at 0x0011C0A0)
 struct MagLifePCModeHold : public MagLifePCMode {
-    // Proposed name: m_hold_count (tracks active hold/grab count: incremented on msg 0,
-    // decremented on msg 1 and switches to Unhold mode 0xD when reaching 0, reset on map jump)
-    int m_unk04;                    // +0x04 (size 0x04) - 0x0011B64C: lw $v0, 0x4($v1) (+1); 0x0011B660: lw $v0, 0x4($v1) (-1); 0x0011BE90: sw $zero, 0x188($s0)
-    MagLifePCModeHold() { m_unk04 = 0; }
+    // Tracks active hold/grab count: incremented on msg 0,
+    // decremented on msg 1 and switches to Unhold mode 0xD when reaching 0, reset on map jump
+    int m_count;                    // +0x04 (size 0x04) - 0x0011B64C: lw $v0, 0x4($v1) (+1); 0x0011B660: lw $v0, 0x4($v1) (-1); 0x0011BE90: sw $zero, 0x188($s0)
+    MagLifePCModeHold() { m_count = 0; }
     virtual void init(MagLifePC &thePC);
 };
 
@@ -135,7 +135,7 @@ struct MagLifePCModeUnhold : public MagLifePCMode {
 // Size: 0x0C bytes (placed at MagLifePC + 0x194, next at +0x1A0; _vt$17MagLifePCModeRide at 0x0011C0B0)
 struct MagLifePCModeRide : public MagLifePCMode {
     int m_unk04;                    // +0x04 (size 0x04) - 0x0011C0BC: sw $zero, 0x4($s7) (in func_0011BF0C); 0x0011BE94: sw $zero, 0x198($s0) (in reset4MapJump)
-    int m_unk08;                    // +0x08 (size 0x04, DOUBTFUL: unreferenced in this asm slice; deduced from 0x0C gap +0x194 to +0x1A0, or used inside func_00122C9C called at 0x0011B6A4)
+    int m_type;                     // +0x08 (size 0x04) - ride kind 1..4, set in init__17MagLifePCModeRideR9MagLifePC, switched on in live__17MagLifePCModeRideR9MagLifePC
     MagLifePCModeRide() { m_unk04 = 0; }
     virtual void init(MagLifePC &thePC);
 };
@@ -218,41 +218,41 @@ struct MagLifePC : public MagLifeControlChara {
     // named after assert strings D_002EA0F8 / D_002EA138 "MAX_SUBMODE_STACK")
     MagLifePCSubMode m_submode_stack[MAX_SUBMODE_STACK]; // +0x90 (size 0x40) - 0x0011BF64: sq $a0, 0x0($v1); 0x0011BCB4: sd $v1, 0x0($v0)
 
-    // Proposed name: m_tired / m_stamina (range 0..1000, init 1000, tired when <= 300;
-    // decremented by 10 in func_0011BDC0, incremented by 1 in func_0011BE00, queried/set in messages 18..20)
-    int m_unkD0;                    // +0xD0 (size 0x04) - 0x0011AC08: lw $v0, 0xD0($s0) (slti 0x12D); 0x0011BF80: sw $v0, 0xD0($fp) (0x3E8)
+    // Range 0..1000, init 1000, tired when <= 300;
+    // decremented by 10 in func_0011BDC0, incremented by 1 in func_0011BE00, queried/set in messages 18..20
+    int m_stamina;                  // +0xD0 (size 0x04) - 0x0011AC08: lw $v0, 0xD0($s0) (slti 0x12D); 0x0011BF80: sw $v0, 0xD0($fp) (0x3E8)
 
-    // Proposed name: m_tired_timer (counts 0..10 in func_0011BDC0 before subtracting 10 from m_unkD0)
+    // Proposed name: m_tired_timer (counts 0..10 in func_0011BDC0 before subtracting 10 from m_stamina)
     int m_unkD4;                    // +0xD4 (size 0x04) - 0x0011BDC0: lw $v0, 0xD4($a0); 0x0011BDDC: sw $v0, 0xD4($a0)
 
     // Exact original name from assert strings D_002EA0F8 & D_002EA138:
     // "m_submode_level >= 0 && m_submode_level < MAX_SUBMODE_STACK"
     int m_submode_level;            // +0xD8 (size 0x04) - 0x0011BC74: lw $v0, 0xD8($s0); 0x0011BCC8: sw $v0, 0xD8($s0)
 
-    // Proposed name: m_atk_input (current result of func_0011ACF4: 0, -1, or m_unk21C + 1 when pad bit 11 is held)
+    // Proposed name: m_atk_input (current result of func_0011ACF4: 0, -1, or m_weapon + 1 when pad bit 11 is held)
     int m_unkDC;                    // +0xDC (size 0x04) - 0x0011ADA8: lw $v1, 0xDC($s1); 0x0011AF04: lw $v0, 0xDC($a0)
 
     // Proposed name: m_move_input (current result of func_0011AC24: 0 = idle, 1 = walk, 2 = run)
     int m_unkE0;                    // +0xE0 (size 0x04) - 0x0011AD90: lw $v1, 0xE0($s1); 0x0011ADAC: sw $v0, 0xE0($s1)
 
-    // Proposed name: m_health_status (current result of func_0011AB88: 0 = tired, 1 = normal, 2 = low HP, 3/4 = special)
-    int m_unkE4;                    // +0xE4 (size 0x04) - 0x0011AC8C: lw $v1, 0xE4($s1); 0x0011AD94: sw $v0, 0xE4($s1)
+    // Current result of func_0011AB88: 0 = normal, 1 = tired (stamina <= 300), 2 = HP <= 30%, 3/4 from m_unk54 == 1/3
+    int m_health_stat;              // +0xE4 (size 0x04) - 0x0011AC8C: lw $v1, 0xE4($s1); 0x0011AD94: sw $v0, 0xE4($s1)
 
-    // Proposed name: m_last_atk_input (previous tick value of m_unkDC, saved in func_0011AD6C)
-    int m_unkE8;                    // +0xE8 (size 0x04) - 0x0011ADB4: sw $v1, 0xE8($s1); 0x0011B370: lw $v1, 0xE8($s0)
+    // Previous tick value of m_unkDC, saved in func_0011AD6C
+    int m_prev_aim_input;           // +0xE8 (size 0x04) - 0x0011ADB4: sw $v1, 0xE8($s1); 0x0011B370: lw $v1, 0xE8($s0)
 
-    // Proposed name: m_last_move_input (previous tick value of m_unkE0, saved in func_0011AD6C)
-    int m_unkEC;                    // +0xEC (size 0x04) - 0x0011AC9C: lw $v0, 0xEC($s1); 0x0011AD9C: sw $v1, 0xEC($s1)
+    // Previous tick value of m_unkE0, saved in func_0011AD6C
+    int m_prev_move_input;          // +0xEC (size 0x04) - 0x0011AC9C: lw $v0, 0xEC($s1); 0x0011AD9C: sw $v1, 0xEC($s1)
 
-    // Proposed name: m_last_health_status (previous tick value of m_unkE4, saved in func_0011AD6C)
-    int m_unkF0;                    // +0xF0 (size 0x04) - 0x0011AD8C: sw $v0, 0xF0($s1); 0x0011BEA8: sw $zero, 0xF0($s0)
+    // Previous tick value of m_health_stat, saved in func_0011AD6C
+    int m_prev_health_stat;         // +0xF0 (size 0x04) - 0x0011AD8C: sw $v0, 0xF0($s1); 0x0011BEA8: sw $zero, 0xF0($s0)
 
     int m_unkF4;                    // +0xF4 (size 0x04) - 0x0011B388: sw $v0, 0xF4($s0) (-1); 0x0011C03C: sw $t9, 0xF4($fp) (-1)
     int m_unkF8;                    // +0xF8 (size 0x04) - 0x0011B328: sw $v0, 0xF8($s0) (1); 0x0011AEE4: sw $zero, 0xF8($s0)
     int m_unkFC;                    // +0xFC (size 0x04) - 0x0011C040: sw $t9, 0xFC($fp) (initialized to -1)
     int m_unk100;                   // +0x100 (size 0x04) - 0x0011C044: sw $t9, 0x100($fp) (initialized to -1)
 
-    // Proposed name: m_stick_mag (analog stick magnitude from BedPad::getStick if >= m_unk1F8, else 0.0f)
+    // Proposed name: m_stick_mag (analog stick magnitude from BedPad::getStick if >= m_analog_stick_min, else 0.0f)
     float m_unk104;                 // +0x104 (size 0x04) - 0x0011AC88: swc1 $f20, 0x104($s1); 0x0011ACD0: sw $zero, 0x104($s1)
 
     // Proposed name: m_stick_x (1st float output of BedPad::getStick, used as X in vecYaw in func_0011B128)
@@ -274,11 +274,11 @@ struct MagLifePC : public MagLifeControlChara {
     int m_atk_height;               // +0x128 (0..4, maglifepcbtl)
     int m_atk_combo;                // +0x12C (-1..2, maglifepcbtl)
 
-    // Proposed name: m_mode_timer (reset to 0 in func_0011C2AC, incremented each live() tick, set to -100 on dog command in vfunc_16)
-    int m_unk130;                   // +0x130 (size 0x04) - 0x0011AEDC: sw $v0, 0x130($s0); 0x0011C2D0: sw $zero, 0x130($a0)
+    // Reset to 0 in func_0011C2AC, incremented each live() tick, set to -100 on dog command in vfunc_16
+    int m_frames;                   // +0x130 (size 0x04) - 0x0011AEDC: sw $v0, 0x130($s0); 0x0011C2D0: sw $zero, 0x130($a0)
 
-    // Proposed name: m_cur_mode (pointer to the active MagLifePCMode subobject selected in func_0011C2AC)
-    MagLifePCMode *m_unk134;        // +0x134 (size 0x04) - 0x0011AE80: lw $v1, 0x134($s0); 0x0011B2D0: lw $v1, 0x134($a0)
+    // Pointer to the active MagLifePCMode subobject selected in func_0011C2AC
+    MagLifePCMode *m_current_mode_ptr; // +0x134 (size 0x04) - 0x0011AE80: lw $v1, 0x134($s0); 0x0011B2D0: lw $v1, 0x134($a0)
 
     // Embedded state-machine mode instances (+0x138..+0x1AB, initialized in func_0011BF0C, selected in func_0011C2AC):
     MagLifePCModeNull m_mode_null;              // +0x138 (size 0x04) - 0x0011C048: sw $a0, 0x138($fp); 0x0011C2EC: addiu $v0, $a0, 0x138
@@ -302,22 +302,22 @@ struct MagLifePC : public MagLifeControlChara {
     MagLifePCModeReload m_mode_reload;          // +0x1A4 (size 0x04) - 0x0011C0D0: sw $v0, 0x1A4($fp); 0x0011C3C4: addiu $v0, $a0, 0x1A4
     MagLifePCModeHug m_mode_hug;                // +0x1A8 (size 0x04) - 0x0011C124: sw $v0, 0x1A8($fp); 0x0011C3D0: addiu $v0, $a0, 0x1A8
 
-    int m_unk1AC;                   // +0x1AC (size 0x04) - 0x0011B90C: sw $v1, 0x1AC($s1) (high short of msg 23 arg); 0x0011C130: sw $t9, 0x1AC($fp) (-1)
+    int m_forced_weapon;            // +0x1AC (size 0x04) - 0x0011B90C: sw $v1, 0x1AC($s1) (high short of msg 23 arg); 0x0011C130: sw $t9, 0x1AC($fp) (-1)
     int m_unk1B0;                   // +0x1B0 (size 0x04) - 0x0011B910: sw $v0, 0x1B0($s1) (low short of msg 23 arg); 0x0011C134: sw $t9, 0x1B0($fp) (-1)
 
-    // Proposed name: m_forced_status (if >= 0, overrides health/tired status in func_0011AB88; set by msg 24)
-    int m_unk1B4;                   // +0x1B4 (size 0x04) - 0x0011AB9C: lw $v1, 0x1B4($s0); 0x0011B928: sw $s0, 0x1B4($s1)
+    // If >= 0, overrides health/tired status in func_0011AB88; set by msg 24
+    int m_forced_health_stat;       // +0x1B4 (size 0x04) - 0x0011AB9C: lw $v1, 0x1B4($s0); 0x0011B928: sw $s0, 0x1B4($s1)
 
     int m_unk1B8;                   // +0x1B8 (size 0x04) - 0x0011C12C: sw $v0, 0x1B8($fp) (initialized to 1)
     int m_unk1BC;                   // +0x1BC (size 0x04, DOUBTFUL: unreferenced; likely padding to align DogVector at +0x1C0)
-    DogVector m_unk1C0;             // +0x1C0 (size 0x10) - 0x0011C01C: addiu $a2, $fp, 0x1C0; 0x0011C13C..0x0011C148: swc1 (0,0,0,1)
+    DogVector m_target_position;    // +0x1C0 (size 0x10) - 0x0011C01C: addiu $a2, $fp, 0x1C0; 0x0011C13C..0x0011C148: swc1 (0,0,0,1)
     DogVector m_unk1D0;             // +0x1D0 (size 0x10) - 0x0011C024: addiu $a3, $fp, 0x1D0; 0x0011C14C..0x0011C158: swc1 (0,0,0,1)
     int m_unk1E0[4];                // +0x1E0..+0x1EF
     int m_target_id;                // +0x1F0 (current target ID, maglifepcbtl)
     int m_target_unk;               // +0x1F4 (maglifepcbtl)
 
-    // Proposed name: m_stick_deadzone (init 0.1f, range [0.0f, 1.0f), compared with stick magnitude in func_0011AC24)
-    float m_unk1F8;                 // +0x1F8 (size 0x04) - 0x0011AC64: lwc1 $f1, 0x1F8($s1); 0x0011B9C0: swc1 $f20, 0x1F8($s0)
+    // Init 0.1f, range [0.0f, 1.0f), compared with stick magnitude in func_0011AC24
+    float m_analog_stick_min;       // +0x1F8 (size 0x04) - 0x0011AC64: lwc1 $f1, 0x1F8($s1); 0x0011B9C0: swc1 $f20, 0x1F8($s0)
 
     // Proposed name: m_cos_angle1 (init cosf(5 deg), set to cosf(deg * PI / 180) for deg in (0, 90) in func_0011B964 case 7)
     float m_unk1FC;                 // +0x1FC (size 0x04) - 0x0011BA4C: swc1 $f0, 0x1FC($s0); 0x0011C1B0: swc1 $f0, 0x1FC($fp)
@@ -335,8 +335,8 @@ struct MagLifePC : public MagLifeControlChara {
     float m_unk214;                 // +0x214 (size 0x04) - 0x0011B72C: lwc1 $f1, 0x214($s1); 0x0011BBFC: swc1 $f20, 0x214($s0) (init 20.0f)
     float m_unk218;                 // +0x218 (size 0x04) - 0x0011BC24: swc1 $f20, 0x218($s0); 0x0011C174: swc1 $f0, 0x218($fp) (init 0.0f)
 
-    // Proposed name: m_equipped_weapon (returned by func_0011CB70 in vfunc_16; +1 returned by func_0011ACF4 when attacking)
-    int m_unk21C;                   // +0x21C (size 0x04) - 0x0011AD58: lw $v0, 0x21C($a3); 0x0011B364: sw $v0, 0x21C($s0)
+    // Returned by func_0011CB70 in vfunc_16; +1 returned by func_0011ACF4 when attacking
+    int m_weapon;                   // +0x21C (size 0x04) - 0x0011AD58: lw $v0, 0x21C($a3); 0x0011B364: sw $v0, 0x21C($s0)
 
     // The overrides are still free functions in maglifepc.cpp (live__9MagLifePC,
     // message__9MagLifePCiiPv, ...); getName is inline (returns 0, asm/inline/).
@@ -367,7 +367,7 @@ STATIC_ASSERT(sizeof(MagLifePC) == 0x220, MagLifePC_size);
 // - No vptr.
 // - Total size: 0x20 bytes (deduced from loop stride `addiu $v1, $v1, 0x20` at 0x0011B0BC for 10 items = 0x140 bytes).
 struct MagPCItemData {
-    DogVector m_unk00;              // +0x00 (size 0x10) - 0x0011B0A8..0x0011B0B4: swc1 $f0, 0x0/0x4/0x8($v1); swc1 $f1, 0xC($v1) (1.0f)
+    DogVector m_pos;                // +0x00 (size 0x10) - 0x0011B0A8..0x0011B0B4: swc1 $f0, 0x0/0x4/0x8($v1); swc1 $f1, 0xC($v1) (1.0f)
     // Exact field name from assert string D_002E9F48: "itemdata[0].m_obj_id != 0"
     int m_obj_id;                   // +0x10 (size 0x04) - 0x0011B0E0: lw $v0, 0x10($sp); 0x0011B104: lw $a2, 0x10($sp)
     int m_unk14[2];                 // +0x14 (size 0x08: [0] = uid filled by func_0011C64C, read in maglifepcmode; [1] = unk18)

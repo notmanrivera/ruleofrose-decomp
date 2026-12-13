@@ -227,8 +227,8 @@ extern "C" int func_0011C64C(MagLifePC *self, MagPCItemData *theData, int theMax
     GamPoolList<ObjStat *>::iterator last = list.end();
     GamPoolList<ObjStat *>::iterator it = list.begin();
     for (; it != last; it++) {
-        func_001DB71C(*it, &theData[count].m_unk00.m_x);
-        float dy = theData[count].m_unk00.m_y - pos.m_y;
+        func_001DB71C(*it, &theData[count].m_pos.m_x);
+        float dy = theData[count].m_pos.m_y - pos.m_y;
         if (dy < -200.0f || dy > 30.0f) {
             continue;
         }
@@ -291,7 +291,7 @@ extern "C" int func_0011CAF8(MagLifePC *self, int theId)
 
 extern "C" int func_0011CB70(MagLifePC *self, int theA)
 {
-    int no = self->m_unk1AC;
+    int no = self->m_forced_weapon;
     if (no >= 0) {
         return no;
     }

@@ -7,11 +7,11 @@
 
 static inline void incHold(MagLifePCModeHold *m)
 {
-    ++m->m_unk04;
+    ++m->m_count;
 }
 static inline int decHold(MagLifePCModeHold *m)
 {
-    return --m->m_unk04;
+    return --m->m_count;
 }
 static inline void initVecFromFloats(DogVector *dst, const float *p)
 {
@@ -119,8 +119,8 @@ extern "C" void func_0011AB40(MagLifePC *self)
 
 extern "C" int func_0011AB88(MagLifePC *self)
 {
-    if (self->m_unk1B4 >= 0) {
-        return self->m_unk1B4;
+    if (self->m_forced_health_stat >= 0) {
+        return self->m_forced_health_stat;
     }
     if (self->m_unk54 == 1) {
         return 3;
@@ -135,7 +135,7 @@ extern "C" int func_0011AB88(MagLifePC *self)
     if (life <= threshold) {
         return 2;
     }
-    return self->m_unkD0 < 0x12D;
+    return self->m_stamina < 0x12D;
 }
 
 
@@ -144,12 +144,12 @@ extern "C" int func_0011AC24(MagLifePC *self, BedPad *thePad)
     int r = 0;
     float s = thePad->getStick(&self->m_unk108, &self->m_unk10C);
     self->m_unk114 = thePad->getChange();
-    if (self->m_unk1F8 <= s) {
+    if (self->m_analog_stick_min <= s) {
         self->m_unk104 = s;
-        if (s > 0.96999997f && self->m_unkE4 != 2) {
+        if (s > 0.96999997f && self->m_health_stat != 2) {
             r = 2;
             self->m_unk84 = 0;
-            if (self->m_unkEC != 2) {
+            if (self->m_prev_move_input != 2) {
                 D_00297140 = D_006E9840.m_frame;
             }
         } else {
@@ -169,7 +169,7 @@ extern "C" int func_0011ACF4(MagLifePC *self, BedPad *thePad)
     if (self->m_unk54 == 2) {
         return 0;
     }
-    if (self->m_unkE4 >= 3) {
+    if (self->m_health_stat >= 3) {
         return 0;
     }
     int k = self->m_unk00;
@@ -179,7 +179,7 @@ extern "C" int func_0011ACF4(MagLifePC *self, BedPad *thePad)
         }
         int r = 0;
         if ((thePad->m_press >> BEDPAD_BIT_R1) & 1) {
-            r = self->m_unk21C + 1;
+            r = self->m_weapon + 1;
         }
         return r;
     }
@@ -188,14 +188,14 @@ extern "C" int func_0011ACF4(MagLifePC *self, BedPad *thePad)
 
 extern "C" void func_0011AD6C(MagLifePC *self, BedPad *thePad)
 {
-    self->m_unkF0 = self->m_unkE4;
-    self->m_unkE4 = func_0011AB88(self);
-    self->m_unkEC = self->m_unkE0;
+    self->m_prev_health_stat = self->m_health_stat;
+    self->m_health_stat = func_0011AB88(self);
+    self->m_prev_move_input = self->m_unkE0;
     self->m_unkE0 = func_0011AC24(self, thePad);
-    self->m_unkE8 = self->m_unkDC;
+    self->m_prev_aim_input = self->m_unkDC;
     self->m_unkDC = func_0011ACF4(self, thePad);
     if (self->m_unkDC < 0) {
-        self->m_unkDC = self->m_unkE8;
+        self->m_unkDC = self->m_prev_aim_input;
     }
 }
 
@@ -216,14 +216,14 @@ extern "C" void live__9MagLifePC(MagLifePC *self)
         if (self->m_unk00 == 0xB) {
             func_0012CB50(self);
         } else {
-            MagLifePCMode *mode = self->m_unk134;
+            MagLifePCMode *mode = self->m_current_mode_ptr;
             if (mode != 0) {
                 mode->live(*self);
             } else {
                 func_0011C1E8(self, self->m_unk00, 0, 0);
             }
         }
-        self->m_unk130++;
+        self->m_frames++;
         if (func_0011E0AC(self) == 0) {
             func_00120668(self);
         }
@@ -619,7 +619,7 @@ extern "C" int func_0011B204(MagLifePC *self, float theA, float theB)
 
 extern "C" int func_0011B2C4(MagLifePC *self, BedPad *thePad)
 {
-    MagLifePCMode *mode = self->m_unk134;
+    MagLifePCMode *mode = self->m_current_mode_ptr;
     if (mode) {
         return mode->pad(*self, *thePad);
     }
@@ -637,12 +637,12 @@ extern "C" void MagLifePC__vfunc_16(MagLifePC *self, BedPad *thePad)
     if (mode < 1 || mode > 0xB) {
         return;
     }
-    self->m_unk21C = func_0011CB70(self, func_0011C520(self));
+    self->m_weapon = func_0011CB70(self, func_0011C520(self));
     func_0011AD6C(self, thePad);
-    if (self->m_unkE8 != self->m_unkDC) {
+    if (self->m_prev_aim_input != self->m_unkDC) {
         self->m_unkF4 = -1;
         func_0011DD40(self);
-        if (self->m_unkE8 == 0) {
+        if (self->m_prev_aim_input == 0) {
             func_0011C1E8(self, 0xB, 0, 0);
             self->m_unk08 = 0;
             return;
@@ -658,7 +658,7 @@ extern "C" void MagLifePC__vfunc_16(MagLifePC *self, BedPad *thePad)
             return;
         }
         if (mode == 0xA) {
-            MagLifePCMode *m = self->m_unk134;
+            MagLifePCMode *m = self->m_current_mode_ptr;
             if (m != 0) {
                 m->pad(*self, *thePad);
             }
@@ -679,9 +679,9 @@ extern "C" void MagLifePC__vfunc_16(MagLifePC *self, BedPad *thePad)
                 }
                 if (no >= 0) {
                     if (mode == 9) {
-                        if (self->m_unk130 >= 0) {
+                        if (self->m_frames >= 0) {
                             func_0011AF30(self, no + 0xF, 3);
-                            self->m_unk130 = -100;
+                            self->m_frames = -100;
                         }
                     } else {
                         func_0011C1E8(self, no + 0xF, 0, 0);
@@ -742,13 +742,13 @@ extern "C" int message__9MagLifePCiiPv(MagLifePC *self, int theMsg, int theArg, 
         func_0012CE34(self);
         break;
     case 18:
-        return self->m_unkD0;
+        return self->m_stamina;
     case 19:
-        self->m_unkD0 = theArg;
+        self->m_stamina = theArg;
         break;
     case 20:
-        if (self->m_unkD0 < 300) {
-            self->m_unkD0 = 300;
+        if (self->m_stamina < 300) {
+            self->m_stamina = 300;
         }
         break;
     case 21:
@@ -789,12 +789,12 @@ extern "C" int message__9MagLifePCiiPv(MagLifePC *self, int theMsg, int theArg, 
         }
         break;
     case 23:
-        self->m_unk1AC = theArg >> 16;
+        self->m_forced_weapon = theArg >> 16;
         self->m_unk1B0 = (short)theArg;
         func_0011DD40(self);
         break;
     case 24:
-        self->m_unk1B4 = theArg;
+        self->m_forced_health_stat = theArg;
         break;
     default:
         ror_assert(D_002E9F28, 0x647, D_002E9F40);
@@ -808,7 +808,7 @@ extern "C" void func_0011B964(MagLifePC *self, int theType, float theValue)
     switch (theType) {
     case 6:
         PC_ASSERT(theValue >= 0.0f && theValue < 1.0f, 0x653);
-        self->m_unk1F8 = theValue;
+        self->m_analog_stick_min = theValue;
         break;
     case 7:
         PC_ASSERT(theValue > 0.0f && theValue < 90.0f, 0x657);
@@ -872,8 +872,8 @@ extern "C" void setActor__9MagLifePCP8DogActorii(MagLifePC *self, DogActor *theA
     self->m_actor = theActor;
     self->m_unk50 = theA;
     self->m_unk54 = theB;
-    self->m_unkEC = -1;
-    self->m_unkE4 = func_0011AB88(self);
+    self->m_prev_move_input = -1;
+    self->m_health_stat = func_0011AB88(self);
     if (func_00131550(self->m_scene) != 5) {
         self->m_zeroLink = 1;
     } else {
@@ -891,20 +891,20 @@ extern "C" void func_0011BDC0(MagLifePC *self)
     self->m_unkD4++;
     if (self->m_unkD4 > 10) {
         self->m_unkD4 = 0;
-        int n = self->m_unkD0 - 10;
-        self->m_unkD0 = n < 0 ? 0 : n;
+        int n = self->m_stamina - 10;
+        self->m_stamina = n < 0 ? 0 : n;
     }
 }
 
 
 extern "C" void func_0011BE00(MagLifePC *self)
 {
-    self->m_unkD0++;
-    if (self->m_unkD0 > 1000) {
-        self->m_unkD0 = 1000;
+    self->m_stamina++;
+    if (self->m_stamina > 1000) {
+        self->m_stamina = 1000;
     }
-    if (self->m_unkD0 < 0) {
-        self->m_unkD0 = 0;
+    if (self->m_stamina < 0) {
+        self->m_stamina = 0;
     }
 }
 
@@ -924,11 +924,11 @@ extern "C" void reset4MapJump__9MagLifePC(MagLifePC *self)
     *(u_long128 *)&self->m_last0 = U128_ZERO;
     self->func_00119B34();
     func_0011C1E8(self, 0, 0, 0);
-    self->m_mode_hold.m_unk04 = 0;
+    self->m_mode_hold.m_count = 0;
     self->m_mode_ride.m_unk04 = 0;
-    self->m_unkE8 = 0;
-    self->m_unkEC = 0;
-    self->m_unkF0 = 0;
+    self->m_prev_aim_input = 0;
+    self->m_prev_move_input = 0;
+    self->m_prev_health_stat = 0;
     unsigned int id = func_0011CE50(self);
     if (id < 0x80) {
         DogActor *actor = self->m_scene->getActor(id);
@@ -938,33 +938,33 @@ extern "C" void reset4MapJump__9MagLifePC(MagLifePC *self)
 
 MagLifePC::MagLifePC()
     : m_unk84(0),
-      m_unkD0(1000),
+      m_stamina(1000),
       m_unkD4(0),
       m_submode_level(0),
       m_unkDC(0),
       m_unkE0(0),
-      m_unkE4(0),
-      m_unkE8(0),
-      m_unkEC(0),
-      m_unkF0(0),
+      m_health_stat(0),
+      m_prev_aim_input(0),
+      m_prev_move_input(0),
+      m_prev_health_stat(0),
       m_unkF4(-1),
       m_unkF8(0),
       m_unkFC(-1),
       m_unk100(-1),
       m_unk118(0),
-      m_unk134(0),
-      m_unk1AC(-1),
+      m_current_mode_ptr(0),
+      m_forced_weapon(-1),
       m_unk1B0(-1),
-      m_unk1B4(-1),
+      m_forced_health_stat(-1),
       m_unk1B8(1),
-      m_unk1F8(0.1f),
+      m_analog_stick_min(0.1f),
       m_unk204(0.07f),
       m_unk208(0.9f),
       m_unk20C(0.001f),
       m_unk210(45.0f),
       m_unk214(20.0f),
       m_unk218(0.0f),
-      m_unk21C(0)
+      m_weapon(0)
 {
     func_0011A144(D_002961E0);
     m_unk04 = -1;
@@ -989,74 +989,74 @@ extern "C" void func_0011C1E8(MagLifePC *self, int theMode, int theA, int theFor
 extern "C" void func_0011C2AC(MagLifePC *self, int theA)
 {
     self->m_unk114 = 9999.0f;
-    self->m_unk130 = 0;
+    self->m_frames = 0;
     switch (self->m_unk00) {
     case 0:
-        self->m_unk134 = &self->m_mode_null;
+        self->m_current_mode_ptr = &self->m_mode_null;
         break;
     case 1:
-        self->m_unk134 = &self->m_mode_wait;
+        self->m_current_mode_ptr = &self->m_mode_wait;
         break;
     case 2:
-        self->m_unk134 = &self->m_mode_walk2d;
+        self->m_current_mode_ptr = &self->m_mode_walk2d;
         break;
     case 3:
-        self->m_unk134 = &self->m_mode_run2d;
+        self->m_current_mode_ptr = &self->m_mode_run2d;
         break;
     case 4:
-        self->m_unk134 = &self->m_mode_turn;
+        self->m_current_mode_ptr = &self->m_mode_turn;
         break;
     case 5:
-        self->m_unk134 = &self->m_mode_atk_wait2d;
+        self->m_current_mode_ptr = &self->m_mode_atk_wait2d;
         break;
     case 6:
-        self->m_unk134 = &self->m_mode_atk_move2d;
+        self->m_current_mode_ptr = &self->m_mode_atk_move2d;
         break;
     case 10:
-        self->m_unk134 = &self->m_mode_attacking;
+        self->m_current_mode_ptr = &self->m_mode_attacking;
         break;
     case 14:
-        self->m_unk134 = &self->m_mode_damage;
+        self->m_current_mode_ptr = &self->m_mode_damage;
         break;
     case 19:
-        self->m_unk134 = &self->m_mode_item;
+        self->m_current_mode_ptr = &self->m_mode_item;
         break;
     case 15:
-        self->m_unk134 = &self->m_mode_dog_go;
+        self->m_current_mode_ptr = &self->m_mode_dog_go;
         break;
     case 16:
-        self->m_unk134 = &self->m_mode_dog_come;
+        self->m_current_mode_ptr = &self->m_mode_dog_come;
         break;
     case 17:
-        self->m_unk134 = &self->m_mode_dog_stay;
+        self->m_current_mode_ptr = &self->m_mode_dog_stay;
         break;
     case 8:
-        self->m_unk134 = &self->m_mode_hold;
+        self->m_current_mode_ptr = &self->m_mode_hold;
         break;
     case 12:
-        self->m_unk134 = &self->m_mode_hold_attack;
+        self->m_current_mode_ptr = &self->m_mode_hold_attack;
         break;
     case 13:
-        self->m_unk134 = &self->m_mode_unhold;
+        self->m_current_mode_ptr = &self->m_mode_unhold;
         break;
     case 9:
-        self->m_unk134 = &self->m_mode_ride;
+        self->m_current_mode_ptr = &self->m_mode_ride;
         break;
     case 7:
-        self->m_unk134 = &self->m_mode_roped;
+        self->m_current_mode_ptr = &self->m_mode_roped;
         break;
     case 20:
-        self->m_unk134 = &self->m_mode_reload;
+        self->m_current_mode_ptr = &self->m_mode_reload;
         break;
     case 18:
-        self->m_unk134 = &self->m_mode_hug;
+        self->m_current_mode_ptr = &self->m_mode_hug;
         break;
     default:
-        self->m_unk134 = 0;
+        self->m_current_mode_ptr = 0;
         break;
     }
     if (theA != 0) {
-        MagLifePCMode *mode = self->m_unk134;
+        MagLifePCMode *mode = self->m_current_mode_ptr;
         if (mode != 0) {
             mode->init(*self);
         }
@@ -1066,8 +1066,8 @@ extern "C" void func_0011C2AC(MagLifePC *self, int theA)
 extern "C" void termWorld__9MagLifePC(MagLifePC *self)
 {
     self->vfunc09(-1, 0);
-    self->m_unk134 = 0;
-    self->m_unkD0 = 1000;
+    self->m_current_mode_ptr = 0;
+    self->m_stamina = 1000;
 }
 
 INCLUDE_RODATA("asm/nonmatchings/mag/maglifepc", D_002EA1E8);
