@@ -262,7 +262,7 @@ MnuDiary::MnuDiary()
     m_texPageMap = 0;
 }
 
-extern "C" void MnuDiary__vfunc_01(MnuDiary *arg0, int arg1)
+extern "C" void dtor_8MnuDiary(MnuDiary *arg0, int arg1)
 {
     MnuMsgWin *start = (MnuMsgWin *)arg0->m_msgs;
     *(void **)((char *)arg0 + 0x10C) = MnuDiaryAbi::_vt$8MnuDiary;

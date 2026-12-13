@@ -114,7 +114,7 @@ struct MnuStock {
 };
 
 extern "C" {
-void MnuDiary__vfunc_01(MnuDiary *, int);
+void dtor_8MnuDiary(MnuDiary *, int) asm("_$_8MnuDiary");
 int MnuDiary__vfunc_05(MnuDiary *, BedPad *);
 void MnuDiary__vfunc_06(MnuDiary *, int);
 void MnuDiary__vfunc_07(MnuDiary *, int);

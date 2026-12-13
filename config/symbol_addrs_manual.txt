@@ -1564,3 +1564,6 @@ exec__10EmyManageriiPv = 0x0016275C; // type:func size:0x30
 _$_7EmyMain = 0x00164208; // type:func size:0x15C
 // name: Duet 2026-12 (slot 5 of EmyMain)
 updateState__7EmyMain = 0x00164FC0; // type:func size:0x50
+
+// name: Duet 2026-12 (slot 1 of mnuBase)
+_$_8MnuDiary = 0x001987B0; // type:func size:0xB0
