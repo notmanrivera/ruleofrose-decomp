@@ -2832,7 +2832,21 @@ extern "C" int func_001C97F0(GamMan *arg0)
 extern "C" void func_001C98B8(void) {
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/gamman", func_001C98C0);
+extern "C" int func_001C98C0(GamMan *self, int area)
+{
+    register DOOR_OBJ_HEAD *header PS2_REG("$7") = self->m_doorObjHead;
+    DOOR_OBJ *door = self->m_doorObj;
+    int i = 0;
+    if (header->m_unk08 != 0) {
+        do {
+            if (door->m_unk28 == area || door->m_unk2C == area) {
+                return 1;
+            }
+            ++door;
+        } while (++i < header->m_unk08);
+    }
+    return 0;
+}
 
 INCLUDE_RODATA("asm/nonmatchings/game/gamman", D_002FBB78);
 
