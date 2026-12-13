@@ -14,15 +14,26 @@ struct MrtMain : public EmyMain {
     int m_stateActive[12];              // +0x208..+0x237
     unsigned char m_unk238;             // +0x238
     unsigned char m_pad239[0x03];       // +0x239..+0x23B
+
+    ~MrtMain();
+    void execState();
+    int enterState();
 };
 STATIC_ASSERT(sizeof(MrtMain) == 0x23C, MrtMain_size);
 
 struct MrtOutYyy : public EmyOut {
+    void enter();
+    int exec();
+    void exit();
 };
 STATIC_ASSERT(sizeof(MrtOutYyy) == 0x38, MrtOutYyy_size);
 
 struct MrtOutSerch : public EmyOut {
     int m_unk38;                        // +0x38
+
+    int enter();
+    int exec();
+    void exit();
 };
 STATIC_ASSERT(sizeof(MrtOutSerch) == 0x3C, MrtOutSerch_size);
 
@@ -30,11 +41,19 @@ struct MrtOutAtk : public EmyOut {
     int m_unk38;                        // +0x38
     int m_unk3C;                        // +0x3C
     float m_unk40[4];                   // +0x40..+0x4F
+
+    void enter();
+    int exec();
+    void exit();
 };
 STATIC_ASSERT(sizeof(MrtOutAtk) == 0x50, MrtOutAtk_size);
 
 struct MrtOutWin : public EmyOut {
     float m_unk38;                      // +0x38
+
+    void enter();
+    int exec();
+    void exit();
 };
 STATIC_ASSERT(sizeof(MrtOutWin) == 0x3C, MrtOutWin_size);
 

@@ -34,13 +34,10 @@ extern "C" void func_0014CDE4(MrtMain *self)
     self->m_unk238 = 0;
 }
 
-extern "C" void MrtMain__vfunc_01(MrtMain *self, int flags)
+MrtMain::~MrtMain()
 {
-    self->m_vtbl = &_vt$7MrtMain;
-    EmyMain__vfunc_01(self, 0);
-    if (flags & 1) {
-        return ::operator delete(self);
-    }
+    m_vtbl = &_vt$7MrtMain;
+    EmyMain__vfunc_01(this, 0);
 }
 
 extern "C" void MrtMain__vfunc_04(MrtMain *self)
@@ -157,8 +154,9 @@ extern "C" void MrtMain__vfunc_05(MrtMain *self)
 INCLUDE_ASM("asm/nonmatchings/unk/MrtMain", MrtMain__vfunc_05);
 #endif
 
-extern "C" void MrtMain__vfunc_06(MrtMain *self)
+void MrtMain::execState()
 {
+    MrtMain *self = this;
     if (self->m_stateChanged != 0) {
         ((MrtOutVtbl4 *)self->m_curOut)->v4();
         ((MrtMainVtbl2 *)self)->v2();
@@ -166,8 +164,9 @@ extern "C" void MrtMain__vfunc_06(MrtMain *self)
     self->m_nextState = ((MrtOutVtbl3 *)self->m_curOut)->v3();
 }
 
-extern "C" int MrtMain__vfunc_02(MrtMain *self)
+int MrtMain::enterState()
 {
+    MrtMain *self = this;
     int v = self->m_curState;
     if (v != 0) {
         if (v >= 0) {
@@ -253,24 +252,27 @@ extern "C" int func_0014D384(MrtMain *self)
     return func_00169BAC(1, target, self->m_objStat, 10.0f, 6.283185124397278f);
 }
 
-extern "C" void MrtOutYyy__vfunc_02(EmyOut *self)
+void MrtOutYyy::enter()
 {
+    EmyOut *self = this;
     func_00166DA4(self, 0x64);
     self->m_unk04 = 0;
 }
 
-extern "C" int MrtOutYyy__vfunc_03()
+int MrtOutYyy::exec()
 {
     return -1;
 }
 
-extern "C" void MrtOutYyy__vfunc_04(EmyOut *self)
+void MrtOutYyy::exit()
 {
+    EmyOut *self = this;
     func_00166AD0(self);
 }
 
-extern "C" int MrtOutSerch__vfunc_02(EmyOut *self)
+int MrtOutSerch::enter()
 {
+    EmyOut *self = this;
     switch (self->m_owner->m_curState) {
     case 2:
         func_00166DA4(self, 0);
@@ -281,8 +283,9 @@ extern "C" int MrtOutSerch__vfunc_02(EmyOut *self)
     }
 }
 
-extern "C" int MrtOutSerch__vfunc_03(EmyOut *self)
+int MrtOutSerch::exec()
 {
+    EmyOut *self = this;
     int ret = -1;
     switch (self->m_owner->m_curState) {
     case 2:
@@ -295,8 +298,9 @@ extern "C" int MrtOutSerch__vfunc_03(EmyOut *self)
     return ret;
 }
 
-extern "C" void MrtOutSerch__vfunc_04(EmyOut *self)
+void MrtOutSerch::exit()
 {
+    EmyOut *self = this;
     func_00166AD0(self);
 }
 
@@ -332,8 +336,9 @@ extern "C" int func_0014D598(EmyOut *self)
     return ret;
 }
 
-extern "C" void MrtOutAtk__vfunc_02(MrtOutAtk *self)
+void MrtOutAtk::enter()
 {
+    MrtOutAtk *self = this;
     func_00166DA4(self, 0x64);
     self->m_unk38 = 0;
     self->m_unk3C = 0;
@@ -367,8 +372,9 @@ static inline int chkMoveEnd(MrtOutAtk *self)
     return done;
 }
 
-extern "C" int MrtOutAtk__vfunc_03(MrtOutAtk *self)
+int MrtOutAtk::exec()
 {
+    MrtOutAtk *self = this;
     int ret = -1;
     int *moveTaskId = &((ACHRstat *)self->m_unk08)->m_moveTaskID;
     int chrNo = func_001CBE38(&D_007812C0, self->m_unk00);
@@ -472,20 +478,23 @@ extern "C" int MrtOutAtk__vfunc_03(MrtOutAtk *self)
     return ret;
 }
 
-extern "C" void MrtOutAtk__vfunc_04(EmyOut *self)
+void MrtOutAtk::exit()
 {
+    EmyOut *self = this;
     func_00166AD0(self);
 }
 
-extern "C" void MrtOutWin__vfunc_02(MrtOutWin *self)
+void MrtOutWin::enter()
 {
+    MrtOutWin *self = this;
     self->m_unk38 = func_001044B8(100.0f, 200.0f);
     func_00166F50(self, self->m_unk14, 10.0f);
     self->m_unk04 = 0;
 }
 
-extern "C" int MrtOutWin__vfunc_03(MrtOutWin *self)
+int MrtOutWin::exec()
 {
+    MrtOutWin *self = this;
     if ((self->m_unk04 == 0) && (func_001679B4(self, self->m_unk14, 1, self->m_unk38, 0.7853981405496597f) != 0)) {
         func_001680A0(self, 0x15, 0x100);
         self->m_unk04 = 1;
@@ -493,8 +502,9 @@ extern "C" int MrtOutWin__vfunc_03(MrtOutWin *self)
     return -1;
 }
 
-extern "C" void MrtOutWin__vfunc_04(EmyOut *self)
+void MrtOutWin::exit()
 {
+    EmyOut *self = this;
     func_00166AD0(self);
 }
 
