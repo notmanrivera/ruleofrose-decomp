@@ -7,6 +7,7 @@
 #include "game/gamman.h"
 #include "sdk/libvu0.h"
 #include "sdk/math.h"
+#include "unk/00106658.h"
 
 #define PI 3.141593f
 #define PI2 6.283186f
@@ -86,11 +87,6 @@ struct I3dOwner {
     unsigned char m_unk00[0x10];
     unsigned char m_model[4];       // +0x10
 };
-
-// A vector that can be copied by assignment.
-struct UtlVector {
-    float x, y, z, w;
-} __attribute__((aligned(16)));
 
 // 0x00106658: theId as the same sound in the id range func_001C6C38 picks
 // (SndMan).

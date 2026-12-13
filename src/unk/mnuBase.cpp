@@ -9,6 +9,7 @@
 #include "snd/rxmpeg.h"
 #include "sdk/string.h"
 #include "game/gamtrg.h"
+#include "unk/00106658.h"
 extern "C" GamTrgMapInfo *func_0017EA44(void *, int);
 extern "C" int func_00134730(MagScene *, int, int, int, int);
 extern "C" void func_001348B0(MagScene *, int);
@@ -23,10 +24,6 @@ struct S2dMesBuf : public S2dMes {
     char m_text[0x200];
 };
 STATIC_ASSERT(sizeof(S2dMesBuf) == 0xB50, S2dMesBuf_size);
-
-struct UtlVector {
-    float x, y, z, w;
-} __attribute__((aligned(16)));
 
 void vecRotateZ(UtlVector *theOut, const UtlVector *theIn, float theAngle);
 float vecLength3(const float *v);
