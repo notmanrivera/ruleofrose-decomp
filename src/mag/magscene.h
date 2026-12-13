@@ -106,7 +106,8 @@ public:
     float m_opt_ambient_extra;      // +0x022A8
     int m_unk022AC;                 // +0x022AC
     float m_unk022B0;               // +0x022B0
-    unsigned char m_unk022B4[0x8];
+    unsigned char m_unk022B4[4];
+    int m_unk022B8;                 // +0x022B8
     int m_dbg_window[4];            // +0x022BC
     int m_unk022CC;                 // +0x022CC
     BedSubMode m_sub_mode;          // +0x022D0

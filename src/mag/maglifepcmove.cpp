@@ -1,5 +1,11 @@
 #include "include_asm.h"
 #include "mag/maglifepc.h"
+#include "mag/magscene.h"
+extern "C" float func_0011EA04(MagLifePC *, DogVector *, DogVector *, DogVector *, float, float);
+extern "C" float func_0011E4C4(MagLifePC *, DogVector *, DogVector *, DogVector *, float, float);
+extern "C" void func_00215BB4(float *);
+void vecNormalize(float *) ASM_NOTHROW;
+float vecDot(float *, float *);
 void vecDirToRot(float *, float *);
 extern const char D_002EAB88[];
 extern const char D_002EABC0[];
@@ -125,7 +131,62 @@ INCLUDE_ASM("asm/nonmatchings/mag/maglifepcmove", func_0011E4C4);
 
 INCLUDE_ASM("asm/nonmatchings/mag/maglifepcmove", func_0011EA04);
 
-INCLUDE_ASM("asm/nonmatchings/mag/maglifepcmove", func_0011EE00);
+extern "C" void func_0011EE00(MagLifePC *self, DogVector *move, float rot, float turn)
+{
+    DogActor *actor = self->m_actor;
+    if (self->m_unkE4 >= 3) {
+        DogVector zero;
+        zero.m_w = 0.0f;
+        zero.m_z = 0.0f;
+        zero.m_y = 0.0f;
+        zero.m_x = 0.0f;
+        actor->func_0010A038(zero, rot, turn);
+    } else if (self->m_scene->m_unk022B8 != 0) {
+        actor->func_0010A038(*move, rot, turn);
+    } else {
+        DogVector origin(actor->m_unk40);
+        DogVector adjusted;
+        if (func_0011EA04(self, &origin, move, &adjusted, self->m_unk210, self->m_unk214) < 0.0f) {
+            self->m_actor->func_0010A038(*move, rot, turn);
+        } else {
+            func_00215BB4(&adjusted.m_x);
+            DogVector current(self->m_actor->m_unk40);
+            if (func_0011EA04(self, &current, &adjusted, 0, self->m_unk210, self->m_unk214) < 0.0f) {
+                self->m_actor->func_0010A038(adjusted, rot, turn);
+            } else {
+                DogVector moveDir(*move);
+                vecNormalize(&moveDir.m_x);
+                DogVector adjustedDir(adjusted);
+                vecNormalize(&adjustedDir.m_x);
+                float dot = vecDot(&adjustedDir.m_x, &moveDir.m_x);
+                bool canMove;
+                if (dot >= 0.7999999523162842f || dot <= -0.7999999523162842f) {
+                    canMove = false;
+                    if (func_0011E4C4(self, &origin, move, &adjusted, self->m_unk210, self->m_unk214) == 0.0f) {
+                        canMove = true;
+                    }
+                } else {
+                    canMove = true;
+                }
+                if (canMove) {
+                    float result = func_0011EA04(self, &current, &adjusted, 0, self->m_unk210, self->m_unk214);
+                    register DogActor *adjustedActor PS2_REG("$3") = self->m_actor;
+                    if (result < 0.0f) {
+                        adjustedActor->func_0010A038(adjusted, rot, turn);
+                    } else {
+                        DogVector stopped;
+                        adjustedActor->func_0010A038(stopped, rot, turn);
+                    }
+                } else {
+                    DogVector stopped;
+                    self->m_actor->func_0010A038(stopped, rot, turn);
+                }
+            }
+        }
+        self->func_00119E1C();
+    }
+    self->func_0011A6B0();
+}
 
 INCLUDE_ASM("asm/nonmatchings/mag/maglifepcmove", func_0011F0B4);
 
