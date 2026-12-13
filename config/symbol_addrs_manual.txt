@@ -1678,3 +1678,6 @@ __9SeManager = 0x001F6EDC; // type:func
 // unk/DisplayMessage.cpp, free function.
 // vecMoveByYaw__FPfff: pos[0] += sinf(a) * d; pos[2] += cosf(a) * d (y kept)
 vecMoveByYaw__FPfff = 0x001F6B28; // type:func
+// unk/Eff0.cpp, Eff0 base constructor (vtable at +0x20 stored by hand).
+// __4Eff0: stores _vt$4Eff0, timer -1, zDepth default, clears flags/kind/delay; every Eff* ctor calls it first, then stores its own vtable
+__4Eff0 = 0x0016A914; // type:func

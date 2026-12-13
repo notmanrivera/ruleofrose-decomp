@@ -29,7 +29,7 @@ static inline DogLightAmbient *getAmbient(DogLightPool *pool, int n)
 }
 
 extern "C" int X_init__4Eff0P7Eff0Arg(void *, void *) asm("init__4Eff0P7Eff0Arg");
-extern "C" void func_0016A914(Eff0 *);
+extern "C" void __4Eff0(Eff0 *);      // unk/Eff0.cpp
 extern "C" void X__$_4Eff0(void *, int) asm("_$_4Eff0");
 extern "C" void X___builtin_delete(void *) asm("__builtin_delete");
 extern "C" void X_freeID__12DogLightPoolii(void *, int, int) asm("freeID__12DogLightPoolii");
@@ -525,7 +525,7 @@ extern "C" int renderMain__12EffFoot2PrimPQ24Eff011RENDERPARAMPC20tag_I3dPacketE
 
 EffGeneric1::EffGeneric1()
 {
-    func_0016A914(this);
+    __4Eff0(this);
     m_zDepth = 0.0f;
     m_buf24 = 0;
     m_unk28 = 0;
@@ -933,7 +933,7 @@ struct EffLight3Ctor_17562C : EffLight3 {
 
 EffLight3Ctor_17562C::EffLight3Ctor_17562C()
 {
-    func_0016A914(this);
+    __4Eff0(this);
     m_vtbl = &_vt$9EffLight3;
     m_unk390 = -1;
 }

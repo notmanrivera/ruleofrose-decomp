@@ -199,7 +199,7 @@ extern "C" int func_0016A8A4(int arg0, int arg1)
     return func_001E4EBC(D_007812C0.getGamSnd(), id, 0, pos, 0);
 }
 
-extern "C" void func_0016A914(Eff0 *self)
+extern "C" void __4Eff0(Eff0 *self)
 {
     register void *vt PS2_REG("$2") = _vt$4Eff0;
     float z = D_002F1ED0;
@@ -596,7 +596,7 @@ extern "C" void func_0016B50C(EffGeneric1 *self, EffBg1TexTrack *track)
 
 extern "C" void *func_0016B62C(EffBloodSpray1 *arg0)
 {
-    func_0016A914(arg0);
+    __4Eff0(arg0);
     arg0->m_vtbl = &_vt$14EffBloodSpray1;
     return memset(arg0->m_particles, 0, sizeof(arg0->m_particles));
 }
@@ -785,7 +785,7 @@ extern "C" void updateZDepth__14EffBloodSpray1(EffBloodSpray1 *arg0)
 
 extern "C" void *func_0016BE14(EffBloodSpray2 *arg0)
 {
-    func_0016A914(arg0);
+    __4Eff0(arg0);
     arg0->m_unk24 = 0;
     arg0->m_vtbl = &_vt$14EffBloodSpray2;
     arg0->m_unk38 = 1.0f;

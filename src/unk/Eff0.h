@@ -6,8 +6,8 @@
 //   term (vfunc_03), exec (vfunc_04), liveExec (vfunc_05, pure), render,
 //   renderPreMain, renderMain (pure), createPacketEntry, setVisible (vfunc_10),
 //   liveActivateExec, updateZDepth.
-// - Layout recovered from unk/Eff0.cpp (func_0016A914, _$_4Eff0, vfunc_02..10,
-//   render, renderPreMain, createPacketEntry), unk/EffLight2.h, and layouts.py.
+// - Layout recovered from unk/Eff0.cpp (__4Eff0 = the ctor, _$_4Eff0,
+//   vfunc_02..10, render, renderPreMain, createPacketEntry), unk/EffLight2.h, and layouts.py.
 // - Kept without C++ virtuals here so subclasses can inherit Eff0 safely while
 //   their vtables live in asm/data/vtbl/.
 #ifndef UNK_EFF0_H

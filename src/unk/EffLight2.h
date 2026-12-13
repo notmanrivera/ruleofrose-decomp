@@ -3,7 +3,7 @@
 //
 // Evidence:
 // - Vtables _vt$11EffGeneric1, _vt$9EffLight3 stored at +0x20 after Eff0 ctor
-//   (func_0016A914), and _$_11EffGeneric1 calls _$_4Eff0 + BedMemory::free.
+//   (__4Eff0), and _$_11EffGeneric1 calls _$_4Eff0 + BedMemory::free.
 // - Mangled names: updateZDepth__12EffFoot1Prim, _$_11EffGeneric1,
 //   renderPreMain__11EffGeneric1PQ24Eff011RENDERPARAM, liveActivateExec__9EffLight1,
 //   render__9EffLight2PQ24Eff011RENDERPARAM, liveActivateExec__9EffLight2,

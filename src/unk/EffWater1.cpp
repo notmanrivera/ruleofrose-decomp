@@ -97,7 +97,7 @@ extern "C" int func_0021B5A0(int, int);
 extern "C" int func_0021B550(int, int, int);
 extern "C" int func_0021E688(int);
 extern "C" int func_00223290(int);
-extern "C" void func_0016A914(Eff0 *);
+extern "C" void __4Eff0(Eff0 *);      // unk/Eff0.cpp
 extern "C" float func_0016FF18(int, void *);
 extern "C" int init__4Eff0P7Eff0Arg(Eff0 *, Eff0Arg *);
 extern "C" void func_002378B0(void *, void *, void *);
@@ -358,7 +358,7 @@ struct EffReload1Ctor_1790E4 : EffReload1 {
 
 EffReload1Ctor_1790E4::EffReload1Ctor_1790E4()
 {
-    func_0016A914(this);
+    __4Eff0(this);
     m_vtbl = _vt$10EffReload1;
     m_buf = 0;
     m_nodeMap = 0;
@@ -884,7 +884,7 @@ extern "C" void updateZDepth__9EffCloud1(EffCloud1 *arg0)
 
 extern "C" void func_0017A918(EffWater1 *arg0)
 {
-    func_0016A914(arg0);
+    __4Eff0(arg0);
     arg0->m_modelBuf = 0;
     arg0->m_vtbl = _vt$9EffWater1;
 }
@@ -1143,7 +1143,7 @@ struct EffWater3Ctor_17AFD8 : EffWater3 {
 
 EffWater3Ctor_17AFD8::EffWater3Ctor_17AFD8()
 {
-    func_0016A914(this);
+    __4Eff0(this);
     m_vtbl = _vt$9EffWater3;
     m_entries = 0;
     m_count = 0;
