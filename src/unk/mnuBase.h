@@ -159,8 +159,8 @@ struct MnuMap : public MnuBase {
     float m_unk120;                     // +0x120
     float m_unk124;                     // +0x124
     float m_unk128;                     // +0x128
-    int m_unk12C;                       // +0x12C
-    int m_unk130;                       // +0x130
+    int m_animFrame;                    // +0x12C: frame counter of the ease 0.5-0.5*cos(pi*frame/len)
+    int m_animLen;                      // +0x130: frame count of the same ease
     int m_unk134;                       // +0x134
     int m_unk138;                       // +0x138
     int m_unk13C;                       // +0x13C

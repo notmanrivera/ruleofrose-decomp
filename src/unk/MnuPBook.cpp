@@ -882,8 +882,8 @@ extern "C" void func_001949BC(MnuMap *self)
     MapAreaInfo *info = MapInitInfo((int)&D_00298EE0, MapInitArea(game));
     self->m_unk124 = self->m_unk128 = 0.0f;
     int one = 1;
-    self->m_unk12C = one;
-    self->m_unk130 = one;
+    self->m_animFrame = one;
+    self->m_animLen = one;
     self->m_flags |= 2;
     self->m_unk134 = -1;
     self->m_unk138 = 0;
@@ -1024,13 +1024,13 @@ extern "C" int exec__6MnuMapP6BedPad(MnuMap *arg0, BedPad *arg1)
     int transitionDir;
     MnuMapEntry *var_v0_3;
 
-    temp_v1 = arg0->m_unk12C;
-    temp_a0 = arg0->m_unk130;
+    temp_v1 = arg0->m_animFrame;
+    temp_a0 = arg0->m_animLen;
     var_s2 = 0;
     if (temp_v1 < temp_a0) {
         temp_v0 = temp_v1 + 1;
         asm("" : "+r"(temp_v0));
-        arg0->m_unk12C = temp_v0;
+        arg0->m_animFrame = temp_v0;
         if (temp_v0 == temp_a0) {
             arg0->m_flags = arg0->m_flags & 0xFFF9FFFD;
         }
@@ -1250,8 +1250,8 @@ turn:
                 temp_f2 = arg0->m_unk11C;
                 temp_f3 = arg0->m_unk120;
                 temp_v0_2 = (temp_a1 | 0x20002) ^ 0x10000;
-                arg0->m_unk130 = 0x12;
-                arg0->m_unk12C = 0;
+                arg0->m_animLen = 0x12;
+                arg0->m_animFrame = 0;
                 arg0->m_flags = temp_v0_2;
                 arg0->m_unk124 = temp_f2;
                 arg0->m_unk128 = temp_f3;
@@ -1529,12 +1529,12 @@ extern "C" int func_00196760(MnuMap *arg0)
 
 extern "C" float func_00196790(MnuMap *arg0)
 {
-    return (-cosf(((((float)arg0->m_unk12C * 180.0f) / (float)arg0->m_unk130) * 3.141592562198639f) / 180.0f) * 0.5f) + 0.5f;
+    return (-cosf(((((float)arg0->m_animFrame * 180.0f) / (float)arg0->m_animLen) * 3.141592562198639f) / 180.0f) * 0.5f) + 0.5f;
 }
 
 extern "C" float func_00196804(MnuMap *arg0)
 {
-    return (-cosf(((((float)arg0->m_unk12C * 180.0f) / (float)arg0->m_unk130) * 3.141592562198639f) / 180.0f) * 0.5f) + 0.5f;
+    return (-cosf(((((float)arg0->m_animFrame * 180.0f) / (float)arg0->m_animLen) * 3.141592562198639f) / 180.0f) * 0.5f) + 0.5f;
 }
 
 INCLUDE_RODATA("asm/nonmatchings/unk/MnuPBook", D_002F7DC0);
