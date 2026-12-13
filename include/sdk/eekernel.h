@@ -4,6 +4,8 @@
 #ifndef SDK_EEKERNEL_H
 #define SDK_EEKERNEL_H
 
+#include "target.h"
+
 struct SemaParam {
     int currentCount;               // +0x00
     int maxCount;                   // +0x04
@@ -16,8 +18,13 @@ struct SemaParam {
 // The EE timer 0 counter (T0_COUNT).
 #define T0_COUNT ((volatile unsigned int *)0x10000000)
 
-// Ends an interrupt handler (the SDK's macro).
+// Ends an interrupt handler (the SDK's macro). The PC port calls handlers
+// as plain functions, so there it does nothing.
+#ifdef TARGET_PS2
 #define ExitHandler() __asm__ volatile("sync.l; ei")
+#else
+#define ExitHandler() ((void)0)
+#endif
 
 #ifdef __cplusplus
 extern "C" {
