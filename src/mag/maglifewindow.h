@@ -6,14 +6,9 @@
 
 #include "mag/maglife.h"
 #include "dog/dogentity.h"
+#include "mag/magfadereq.h"
 
 class BedPad;
-
-struct MagFadeReq {
-    int m_unk00;                    // +0x00
-    int m_mode;                     // +0x04
-    int m_count;                    // +0x08
-};
 
 // Keyhole fade overlay (inherits MagLife; vtable _vt$18MagLifeFadeKeyHole).
 class MagLifeFadeKeyHole : public MagLife {

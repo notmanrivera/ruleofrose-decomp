@@ -13,6 +13,7 @@ extern const char D_002ED200[];
 #include "bed/bedpfh.h"
 #include "dog/dogtexinfo.h"
 #include "sdk/string.h"
+#include "mag/magfadereq.h"
 extern "C" void *func_00223298(void *, float);
 extern "C" void *func_0021B550(void *, int, unsigned long long);
 extern "C" unsigned long long func_0021C940(int, int, int);
@@ -41,11 +42,6 @@ struct MagFader {
     int m_unk38;                    // +0x38
     unsigned char m_unk3C[4];
     int m_tex;                      // +0x40
-};
-struct MagFadeReq {
-    int m_unk00;
-    int m_mode;
-    int m_count;
 };
 struct MagFadeKeyHole : public MagFader {
     float m_unk44;                  // +0x44
