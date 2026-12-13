@@ -724,3 +724,10 @@ term__12TskEnemyMove = 0x00200684; // type:func size:0x2C
 exec__12TskEnemyMoveiiPv = 0x002008F0; // type:func size:0x98
 // name: Duet 2026-12 (slot 2 of CmnITask)
 pause__12TskEnemyMoveb = 0x00202EC8; // type:func size:0x48
+
+// name: Duet 2026-12 (slot 6 of EventTestTask)
+_$_13EventTestTask = 0x002168BC; // type:func size:0x34
+// name: Duet 2026-12 (slot 3 of CmnITask)
+init__13EventTestTask = 0x002168F0; // type:func size:0x8
+// name: Duet 2026-12 (slot 4 of CmnITask)
+exec__13EventTestTaskiiPv = 0x002168F8; // type:func size:0x1D8

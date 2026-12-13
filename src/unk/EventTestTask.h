@@ -4,9 +4,8 @@
 // Evidence:
 // - Vtable _vt$13EventTestTask (0x002E50C0) and linkonce symbols
 //   __tf13EventTestTask, get_task_type__13EventTestTask, term__13EventTestTask:
-//   slot 1 = get_task_type, slot 2 = CmnITask::pause, slot 3 = init
-//   (EventTestTask__vfunc_03), slot 4 = exec (EventTestTask__vfunc_04),
-//   slot 5 = term, slot 6 = dtor (EventTestTask__vfunc_06).
+//   slot 1 = get_task_type, slot 2 = CmnITask::pause, slot 3 = init,
+//   slot 4 = exec, slot 5 = term, slot 6 = destructor.
 // - Layout (0x2C bytes) recovered from unk/EventTestTask.cpp and tools/layouts.py.
 #ifndef UNK_EVENTTESTTASK_H
 #define UNK_EVENTTESTTASK_H
@@ -45,6 +44,10 @@ struct EventTestTask {
     int m_unk20;                        // +0x20
     int m_unk24;                        // +0x24
     int m_unk28;                        // +0x28
+
+    ~EventTestTask();
+    void init();
+    int exec(int, int, void *);
 };
 STATIC_ASSERT(sizeof(EventTestTask) == 0x2C, EventTestTask_size);
 

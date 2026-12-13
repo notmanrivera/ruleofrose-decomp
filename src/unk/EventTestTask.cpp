@@ -67,19 +67,18 @@ extern "C" void func_00216828(EventTestTask *self)
     self->m_unk18 = 0;
 }
 
-extern "C" void EventTestTask__vfunc_06(EventTestTask *self, int arg1)
+EventTestTask::~EventTestTask()
 {
-    self->m_vtable = &_vt$13EventTestTask;
-    if (arg1 & 1) {
-        return operator delete(self);
-    }
+    m_vtable = &_vt$13EventTestTask;
 }
 
-extern "C" void EventTestTask__vfunc_03(void) {
+void EventTestTask::init()
+{
 }
 
-extern "C" int EventTestTask__vfunc_04(EventTestTask *self)
+int EventTestTask::exec(int, int, void *)
 {
+    EventTestTask *self = this;
     MagSystem *sys = &D_006E9840;
     MagSystemPad *pad1 = &sys->m_pad_ref[1];
     MagSystemPad *pad0 = &sys->m_pad_ref[0];
