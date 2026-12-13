@@ -54,7 +54,6 @@ struct NorActorVtbl17 {
 extern int _vt$7NorMain;
 extern int D_006FE6A0;
 
-extern "C" void __builtin_delete(void *);
 extern "C" void X_EmyMain__vfunc_01(EmyMain *, int) asm("EmyMain__vfunc_01");
 extern "C" int func_00166108(...);
 extern "C" int func_00166198(...);

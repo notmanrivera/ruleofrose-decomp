@@ -63,7 +63,6 @@ extern "C" EmyMain *func_001636A4(void *, unsigned int);
 extern "C" int func_001CBEDC(void *, unsigned int);
 extern "C" int *func_001D7F48(void *, float *, int);
 extern "C" int func_001D81C4(void *, int, int, int, int, int, int);
-extern "C" void __builtin_delete(void *);
 extern "C" void func_001D859C(void *, int);
 struct S_16957C {
     int m_count;

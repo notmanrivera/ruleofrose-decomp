@@ -176,8 +176,6 @@ extern ClrActorPtr *D_007A3350;
 extern ClrActorPtr *D_007A3354;
 extern ClrGlobal7B205C *D_007B205C;
 
-extern "C" void *__builtin_new(unsigned int);
-extern "C" void __builtin_delete(void *);
 extern "C" void X_EmyMain__vfunc_01(void *, int) asm("EmyMain__vfunc_01");
 extern "C" int func_0010423C(int, int);
 extern "C" float func_001044B8(float, float);

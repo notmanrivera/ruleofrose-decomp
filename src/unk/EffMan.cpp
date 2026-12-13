@@ -51,7 +51,6 @@ struct EffLoadInfo {
 
 extern "C" void *memmove(void *, const void *, unsigned int);
 extern "C" int memcmp(const void *, const void *, unsigned int);
-extern "C" void __builtin_delete(void *);
 
 extern "C" void X___10FileReader(void *) asm("__10FileReader");
 extern "C" void X_dtor_10FileReader(void *, int) asm("_$_10FileReader");

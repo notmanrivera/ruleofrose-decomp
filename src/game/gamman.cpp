@@ -427,7 +427,6 @@ extern "C" int sceGsExecLoadImage(void *, void *);
 extern "C" int sceGsSyncPath(int, unsigned short);
 // ee-gcc 2.96 ICEs on a plain prototype of __builtin_new in this file, so the
 // allocator entry point keeps its asm alias.
-extern "C" int __builtin_new(int);
 extern "C" int func_001D8DC4(int);
 extern "C" void func_001D8EA8(ObjStat *);
 extern "C" int func_001D9F40(int);
@@ -1749,7 +1748,7 @@ extern "C" void func_001C5D08(GamMan *arg0, int arg1)
     func_001C6A40((GamMan *)&D_007812C0, 0x2000);
     D_007812C0.unsetSysFlg2(0x80);
     if ((arg0->chkSysFlg2(0x80000)) && (func_001E7D7C((GamTaskMan *)&D_007A3D80, arg0->m_itemUseTaskID) == 0)) {
-        int temp_v0 = __builtin_new(0x80);
+        int temp_v0 = (int)__builtin_new(0x80);
         func_001F184C(reinterpret_cast<TskFrameFunc *>(temp_v0), 0x15, 0, 0);
         func_001E71FC((GamTaskMan *)&D_007A3D80, 1, -1, 1, 0, (CmnITask *)temp_v0, 0, (int *)&arg0->m_itemUseTaskID, 0x11);
     }
@@ -5327,7 +5326,7 @@ extern "C" void func_001CF854(GamMan *arg0, int arg1, int arg2, int arg3)
         func_001E7724((GamTaskMan *)&D_007A3D80, arg0->m_msgTaskID);
         arg0->m_msgTaskID = -1;
     }
-    temp_v0 = __builtin_new(0x9C0);
+    temp_v0 = (int)__builtin_new(0x9C0);
     func_001F4A24(temp_v0, arg1, arg2, (int)&arg0->m_unk22280, 1, arg0->m_msgMode, arg3);
     func_001E71FC((GamTaskMan *)&D_007A3D80, 1, -1, 1, 0, (CmnITask *)temp_v0, 0, (int *)&arg0->m_msgTaskID, 0x11);
 }

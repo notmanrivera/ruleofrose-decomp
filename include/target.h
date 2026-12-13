@@ -90,6 +90,19 @@ static inline u_long128 ror_u128_zero() { u_long128 z = {{0, 0, 0, 0}}; return z
 #define U128_ZERO ror_u128_zero()
 #endif
 
+// g++ 2.96's global operator new and operator delete, which compiled code
+// calls by these names. ee-gcc 2.96 declares them itself, so the PS2 build
+// must not: a redeclaration (extern "C" void *__builtin_new(...)) changes
+// the built-in declaration so that the compiler's garbage collector later
+// follows a bad pointer in it, and cc1plus dies with "Internal error:
+// Segmentation fault" in whichever function happens to trigger a
+// collection, often far from the cause (adding any declaration anywhere in
+// the file moves the crash or makes it appear). Other compilers need them.
+#if defined(TARGET_PC) && defined(__cplusplus)
+extern "C" void *__builtin_new(unsigned int);
+extern "C" void __builtin_delete(void *);
+#endif
+
 #define UNUSED __attribute__((unused))
 #define ALIGNED(n) __attribute__((aligned(n)))
 

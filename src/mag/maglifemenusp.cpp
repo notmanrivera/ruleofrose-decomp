@@ -3,7 +3,6 @@
 #include "bed/bedpad.h"
 #include "dog/dogactor.h"
 extern void *_vt$8MagLife0[];
-extern "C" void __builtin_delete(void *);
 struct Tbl4s_v09 {
     short m_a[4];
 };

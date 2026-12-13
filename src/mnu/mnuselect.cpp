@@ -2,7 +2,6 @@
 #include "include_asm.h"
 #include "mnu/mnucommon.h"
 
-extern "C" void __builtin_delete(void *);
 extern "C" int func_001A074C(MnuSub104 *self);
 extern "C" int func_001A0788(MnuSub104 *self, int arg1);
 extern "C" int func_001A0860(MnuSub104 *self);

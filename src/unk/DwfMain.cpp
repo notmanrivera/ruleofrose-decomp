@@ -107,8 +107,6 @@ extern DwfGlobals7812C0 D_007812C0;
 extern int D_007A3208;
 extern DwfAppearEntry D_007B2294[];
 
-extern "C" void *__builtin_new(unsigned int);
-extern "C" void __builtin_delete(void *);
 extern "C" void X_EmyMain__vfunc_01(void *, int) asm("EmyMain__vfunc_01");
 extern "C" int func_0010423C(int, int);
 extern "C" int func_00118FEC__9MagSystem(void *);

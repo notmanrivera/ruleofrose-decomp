@@ -60,7 +60,6 @@ struct MagLifeMenuBoard3D {
     int m_unk4C;                        // +0x4C
     int m_unk50;                        // +0x50
 };
-extern "C" void __builtin_delete(void *);
 extern "C" void MagLifeMenuBoard3D__vfunc_10(int);
 extern void *_vt$18MagLifeMenuBoard3D[];
 extern void *_vt$8MagLife0[];

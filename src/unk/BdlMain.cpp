@@ -1,6 +1,5 @@
 #include "include_asm.h"
 #include "emy/emy.h"
-extern "C" void *__builtin_new(unsigned int);
 extern "C" void func_00166A1C(EmyOut *, int, void *, EmyMain *);
 extern int _vt$10BdlOutWalk;
 extern int _vt$12BdlOutSearch;
@@ -76,7 +75,6 @@ struct BdlOutSearch : EmyOut {
 extern int _vt$7BdlMain;
 extern BdlMagSystem *g_magSystem asm("_9MagSystem$m_current_system");
 
-extern "C" void __builtin_delete(void *);
 extern "C" int X_EmyMain__vfunc_01(EmyMain *, int) asm("EmyMain__vfunc_01");
 extern "C" int func_0010423C(int, int);
 extern "C" float func_0010A650__8DogActor(void *);

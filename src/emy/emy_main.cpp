@@ -13,7 +13,6 @@ struct EmyBrainPair {
 };
 extern BedMemory D_006E9800;
 extern const char D_002F14B8[];
-extern "C" void *__builtin_new(unsigned int);
 extern "C" void heapFree__FPv(void *);
 extern "C" void func_00169538(void *, int);
 extern "C" void func_00169614(void *, int, void *);
@@ -45,7 +44,6 @@ extern int _vt$10EmyManager;
 
 extern "C" void *X_memset(void *, int, int) asm("memset");
 extern "C" void X_memset_v(void *, int, int) asm("memset");
-extern "C" void __builtin_delete(void *) ASM_NOTHROW;
 extern "C" void func_0014582C(EmyMain *, int);
 extern "C" int func_00154734(EmyMain *);
 extern "C" void func_00154748(EmyMain *);

@@ -23,7 +23,6 @@ extern "C" void func_001D1410(void *, unsigned int, unsigned int);
 extern "C" void func_001D10D0(void *, unsigned int, unsigned int);
 extern "C" void func_00165570(void *);
 extern "C" void func_001687BC(EmyOut *, int, int);
-extern "C" void *__builtin_new(unsigned int);
 extern "C" void func_00166A1C(EmyOut *, int, void *, EmyMain *);
 extern int _vt$10BdsOutWalk;
 extern int _vt$12BdsOutSearch;
@@ -102,7 +101,6 @@ STATIC_ASSERT(sizeof(BdsOutWin) == 0x3C, BdsOutWin_size);
 extern int _vt$7BdsMain;
 extern BdsMagSystem *g_magSystem asm("_9MagSystem$m_current_system");
 
-extern "C" void __builtin_delete(void *);
 extern "C" int X_EmyMain__vfunc_01(EmyMain *, int) asm("EmyMain__vfunc_01");
 extern "C" int func_0010423C(int, int);
 extern "C" float func_0010A650__8DogActor(void *);

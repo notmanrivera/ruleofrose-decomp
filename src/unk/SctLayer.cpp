@@ -21,7 +21,6 @@ extern "C" void func_0017E464(SctLayer *, int, int);
 extern int _vt$8SctLayer;
 extern BedMemory D_006E9800;
 
-extern "C" void __builtin_delete(void *);
 extern "C" int func_0017C3F0(SctMapHeader *);
 extern "C" void func_0017C60C(SctLayer *, void *, int);
 extern "C" void func_0017C754(SctLayer *);

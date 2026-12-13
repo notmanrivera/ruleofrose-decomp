@@ -3,7 +3,6 @@
 #include "sdk/string.h"
 
 extern "C" char vtbl_9TskAttack[] asm("_vt$9TskAttack");
-extern "C" void *__builtin_new(int);
 extern "C" void *func_001D2B8C(void *, int);
 extern "C" void func_001DA07C(void *);
 extern "C" int func_001E71FC(int, int, int, int, int, int, int, int, int);

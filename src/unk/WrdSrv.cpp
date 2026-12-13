@@ -12,7 +12,6 @@ extern BedMemory D_006E9800;
 extern WrdSrv D_00298EE0;
 extern void *_vt$6WrdSrv[];
 extern "C" int memcmp(const void *, const void *, unsigned int);
-extern "C" void __builtin_delete(void *);
 extern "C" void X_initFileReadReq(FileReadReq *) asm("__11FileReadReq");
 
 extern "C" void func_0017C754(SctLayer *self);
