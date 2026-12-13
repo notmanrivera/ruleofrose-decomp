@@ -1,0 +1,39 @@
+#ifndef UNK_TSKENEMYTURN_H
+#define UNK_TSKENEMYTURN_H
+
+#include "task/cmnitask.h"
+
+#ifdef TARGET_PS2
+#pragma interface
+#endif
+
+struct TskEnemyTurnActor;
+
+class TskEnemyTurn : public CmnITask {
+public:
+    int m_active;                       // +0x04
+    int m_oid;                          // +0x08
+    int m_chrID;                        // +0x0C
+    TskEnemyTurnActor *m_actor;          // +0x10
+    int *m_donePtr;                     // +0x14
+    int m_targetOid;                    // +0x18
+    float m_mtnSpeed;                   // +0x1C
+    int m_curMtn;                       // +0x20
+    int m_turnDir;                      // +0x24
+    float m_stopAngle;                  // +0x28
+    float m_targetPos[3];               // +0x2C..+0x37
+    int m_unk38;                        // +0x38
+    int m_sndHandle;                    // +0x3C
+    int m_sndTimer;                     // +0x40
+    int m_sndType;                      // +0x44
+    int m_paused;                       // +0x48
+
+    virtual int get_task_type() { return 0x15; }
+    virtual void pause(bool);
+    virtual void init();
+    virtual int exec(int, int, void *);
+    virtual void term();
+    virtual ~TskEnemyTurn();
+};
+
+#endif

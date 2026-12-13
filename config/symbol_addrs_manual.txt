@@ -892,3 +892,14 @@ _$_9TskAttach = 0x001F52A8; // type:func size:0x34
 term__9TskAttach = 0x001F52DC; // type:func size:0x8
 // name: Duet 2026-12 (slot 4 of CmnITask)
 exec__9TskAttachiiPv = 0x001F52E4; // type:func size:0x6C
+
+// name: Duet 2026-12 (slot 5 of CmnITask)
+term__12TskEnemyTurn = 0x00203468; // type:func size:0x2C
+// name: Duet 2026-12 (slot 3 of CmnITask)
+init__12TskEnemyTurn = 0x00203494; // type:func size:0x2C
+// name: Duet 2026-12 (slot 4 of CmnITask)
+exec__12TskEnemyTurniiPv = 0x002035D8; // type:func size:0xAC
+// name: Duet 2026-12 (slot 2 of CmnITask)
+pause__12TskEnemyTurnb = 0x0020395C; // type:func size:0x48
+// name: Duet 2026-12 (slot 6 of CmnITask)
+_$_12TskEnemyTurn = 0x002034D8; // type:func size:0x34

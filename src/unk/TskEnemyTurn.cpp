@@ -1,5 +1,5 @@
 #include "include_asm.h"
-#include "task/cmnitask.h"
+#include "unk/TskEnemyTurn.h"
 
 struct TskEnemyTurnParam {
     int m_oid;                          // +0x00
@@ -21,35 +21,7 @@ struct TskEnemyTurnActor {
     unsigned char m_pad1EC[0x4D0 - 0x1EC];
 }; // size 0x4D0
 
-class TskEnemyTurn : public CmnITask {
-public:
-    int m_active;                       // +0x04
-    int m_oid;                          // +0x08
-    int m_chrID;                        // +0x0C
-    TskEnemyTurnActor *m_actor;         // +0x10
-    int *m_donePtr;                     // +0x14
-    int m_targetOid;                    // +0x18
-    float m_mtnSpeed;                   // +0x1C
-    int m_curMtn;                       // +0x20
-    int m_turnDir;                      // +0x24
-    float m_stopAngle;                  // +0x28
-    float m_targetPos[3];               // +0x2C..+0x37
-    int m_unk38;                        // +0x38
-    int m_sndHandle;                    // +0x3C
-    int m_sndTimer;                     // +0x40
-    int m_sndType;                      // +0x44
-    int m_paused;                       // +0x48
-
-    virtual int get_task_type() { return 0x15; }
-    virtual void pause(bool);
-    virtual void init();
-    virtual int exec(int, int, void *);
-    virtual void term();
-    virtual ~TskEnemyTurn();
-};
-
 extern "C" char vtbl_12TskEnemyTurn[] asm("_vt$12TskEnemyTurn");
-extern "C" void __builtin_delete(void *);
 extern "C" int func_0010423C(int, int);
 extern "C" float func_0010A650__8DogActor(void *);
 extern "C" int func_0010A834__8DogActor(void *);
@@ -73,16 +45,18 @@ extern TskEnemyTurnScene D_006FBD80;
 extern int D_007812C0;
 extern int D_007B2580;
 
-extern "C" void TskEnemyTurn__vfunc_05(TskEnemyTurn *self)
+void TskEnemyTurn::term()
 {
+    TskEnemyTurn *self = this;
     int h = self->m_sndHandle;
     if (h >= 0) {
         func_00180EA8(&D_007B2580, h);
     }
 }
 
-extern "C" void TskEnemyTurn__vfunc_03(TskEnemyTurn *self)
+void TskEnemyTurn::init()
 {
+    TskEnemyTurn *self = this;
     int h = self->m_sndHandle;
     if (h >= 0) {
         func_00180EA8(&D_007B2580, h);
@@ -96,12 +70,8 @@ extern "C" void func_002034C0(TskEnemyTurn *self)
     *(void **)self = vtbl_12TskEnemyTurn;
 }
 
-extern "C" void TskEnemyTurn__vfunc_06(TskEnemyTurn *self, int arg1)
+TskEnemyTurn::~TskEnemyTurn()
 {
-    *(void **)self = vtbl_12TskEnemyTurn;
-    if (arg1 & 1) {
-        return __builtin_delete(self);
-    }
 }
 
 extern "C" void func_0020350C(TskEnemyTurn *self, TskEnemyTurnParam *arg1)
@@ -125,8 +95,9 @@ extern "C" void func_0020350C(TskEnemyTurn *self, TskEnemyTurnParam *arg1)
     self->m_sndType = arg1->m_sndType;
 }
 
-extern "C" int TskEnemyTurn__vfunc_04(TskEnemyTurn *self)
+int TskEnemyTurn::exec(int, int, void *)
 {
+    TskEnemyTurn *self = this;
     float pos[4];
 
     if (self->m_paused != 0) {
@@ -226,8 +197,9 @@ extern "C" void func_00203828(TskEnemyTurn *self, float *pos)
     }
 }
 
-extern "C" void TskEnemyTurn__vfunc_02(TskEnemyTurn *self, int arg1)
+void TskEnemyTurn::pause(bool arg1)
 {
+    TskEnemyTurn *self = this;
     if (self->m_active != 0) {
         TskEnemyTurnActor *actor = self->m_actor;
         if (arg1 != 0) {
