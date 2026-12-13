@@ -14,7 +14,7 @@ struct SctLayerDtorStub_17C14C {
     char pad[20];
     virtual void dtor(int) throw();
 }; // SctLayerDtorStub_17C14C
-extern "C" int func_0017C7B0(void *);
+extern "C" int func_0017C7B0(SctLayerHeader *);
 extern "C" void func_0017C58C(SctLayer *) throw();
 extern "C" void func_0017E464(SctLayer *, int, int);
 
@@ -181,7 +181,7 @@ extern "C" int func_0017C3F0(SctMapHeader *hdr)
     for (int i = 0; i < 4; i++) {
         int off = hdr->m_layerOff[i];
         if (off != 0) {
-            size += func_0017C7B0((char *)hdr + off);
+            size += func_0017C7B0((SctLayerHeader *)((char *)hdr + off));
         }
     }
     return size;
