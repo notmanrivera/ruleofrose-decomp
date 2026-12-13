@@ -100,13 +100,19 @@ def build(batch, tag):
     (d / "build.log").write_text(r.stdout + r.stderr)
     if r.returncode:
         return None, set()
-    skipped = set()
-    for l in r.stdout.splitlines():
-        m = re.match(r"SKIP (\S+?)(?::(\S+))? ", l)
-        if m:
-            skipped |= {(f, s) for f, s in batch if f == m.group(1) and (m.group(2) in (None, s))}
     rows = [l.split("\t") for l in (d / "SLUS_214.48.drafts.tsv").read_text().splitlines() if l]
-    return {(r[0], r[1]): int(r[4], 16) for r in rows}, skipped
+    return {(r[0], r[1]): int(r[4], 16) for r in rows}, skipped_by(r.stdout, batch)
+
+
+def skipped_by(stdout, batch):
+    """The drafts of batch nm_overlay.py skipped: 'SKIP <file>:<sym> why' for
+    one symbol, 'SKIP <file>: why' for a file that did not build."""
+    skipped = set()
+    for l in stdout.splitlines():
+        m = re.match(r"SKIP ([^\s:]+):(\S*) ", l)
+        if m:
+            skipped |= {(f, s) for f, s in batch if f == m.group(1) and m.group(2) in ("", s)}
+    return skipped
 
 
 def boot(tag, timeout):
@@ -143,6 +149,12 @@ def test(batch, tag, timeout, results):
         counters, skipped = build(batch, tag)
     for k in skipped:
         results[k] = ("skip", 0)
+    if counters is not None:
+        # built but not in the drafts table, with no SKIP line read: still
+        # not tested, and never silently absent from boot.tsv
+        for k in batch:
+            if k not in counters and k not in skipped:
+                results[k] = ("skip", 0)
     if counters is None:
         if len(batch) == 1:
             results[batch[0]] = ("skip", 0)

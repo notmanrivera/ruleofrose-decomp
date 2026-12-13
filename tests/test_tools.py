@@ -749,5 +749,17 @@ def nm_boot_finds_drafts_with_nested_conditionals():
     assert "b();" in blocks[0][0] and "INCLUDE_ASM" not in blocks[0][0]
 
 
+@case
+def nm_boot_reads_file_and_symbol_skips():
+    # 2026-12-13 audit: r"SKIP (\S+?)(?::(\S+))? " read 'SKIP game/gamman: why'
+    # as file "game/gamman:" (colon kept), so a file that did not build left
+    # its drafts out of boot.tsv altogether instead of marking them skip
+    import nm_boot
+    b = [("game/gamman", "f1"), ("game/gamman", "f2"), ("unk/x", "g"), ("unk/x", "h")]
+    out = ("SKIP game/gamman: failed: ee-cc ...\nSKIP unk/x:g not in the game's symbol table\n"
+           "unk/x:h  game 00100000 (0x40 B) -> draft 00829000, counter 00829100\n")
+    assert nm_boot.skipped_by(out, b) == {("game/gamman", "f1"), ("game/gamman", "f2"), ("unk/x", "g")}
+
+
 if __name__ == "__main__":
     sys.exit(1 if FAILS else 0)
