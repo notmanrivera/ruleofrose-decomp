@@ -404,7 +404,7 @@ BEDMEMHEADER *BedMemory::findTop(int theSize, int theAttr)
 void *BedMemory::alloc(int theSize, int theAttr)
 {
     ASSERT(m_size > 0);
-    ASSERT(m_buffer > 0);
+    ASSERT_PTR_GT0(m_buffer);
 
 
 
