@@ -49,3 +49,50 @@ jobs:
         run: tools/.venv/bin/python tools/host_check.py --no-layout
       - name: Layout check (every // +0xNN offset comment, g++ and clang++ -m32)
         run: tools/.venv/bin/python tools/layout_check.py
+
+  # The PC build (port/README.md), with no game data: it must compile and
+  # link, and the Linux binary must reach the game's main. Where init stops
+  # is in the log and in the uploaded boot_path.md, not a failure.
+  port-linux:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: 32-bit toolchain and SDL3's X11 dependencies
+        run: |
+          sudo dpkg --add-architecture i386
+          sudo apt-get update -q
+          sudo apt-get install -y -q --no-install-recommends cmake ninja-build g++-multilib \
+            pkg-config libx11-dev:i386 libxext-dev:i386 libxcursor-dev:i386 libxi-dev:i386 \
+            libxrandr-dev:i386 libxss-dev:i386 libxfixes-dev:i386 libxtst-dev:i386 \
+            libxkbcommon-dev:i386 libudev-dev:i386 libgl-dev:i386
+      - name: Configure (SDL3 3.4.22 built from its release tarball)
+        run: cmake -S port -B build/port -G Ninja -DROR_SDL3=fetch
+          -DCMAKE_TOOLCHAIN_FILE=$PWD/port/cmake/linux-i686.cmake
+      - name: Build
+        run: cmake --build build/port
+      - name: Smoke test (headless, no ELF, no disc)
+        run: port/tools/smoke.sh build/port/rorpc build/port/rorpc-smoke.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: port-linux-report
+          path: |
+            build/port/gen/boot_path.md
+            build/port/gen/missing.tsv
+            build/port/rorpc-smoke.log
+          if-no-files-found: ignore
+
+  port-windows:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: MinGW-w64 (i686, posix threads)
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q --no-install-recommends cmake ninja-build \
+            g++-mingw-w64-i686-posix gcc-mingw-w64-i686-posix binutils-mingw-w64-i686
+      - name: Configure (cross build; not run)
+        run: cmake -S port -B build/port-mingw -G Ninja -DROR_SDL3=fetch
+          -DCMAKE_TOOLCHAIN_FILE=$PWD/port/cmake/mingw-i686.cmake
+      - name: Build rorpc.exe
+        run: cmake --build build/port-mingw
