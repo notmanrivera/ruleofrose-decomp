@@ -87,7 +87,7 @@ extern int D_00298E08;
 struct m2c_v94_10_i { char pad[148]; virtual void v1(); virtual int call(); };
 extern "C" int func_00237580(...);
 
-extern "C" int EffBreath2__vfunc_02(EffBreath2 *arg0, EffBreath2Arg *arg1)
+extern "C" int init__10EffBreath2P7Eff0Arg(EffBreath2 *arg0, EffBreath2Arg *arg1)
 {
     if (!Xiii_Eff0__vfunc_02(arg0, arg1)) {
         return 0;
@@ -145,7 +145,7 @@ extern "C" int EffBreath2__vfunc_05(EffBreath2 *arg0)
     return 0;
 }
 
-extern "C" int EffBreath2Prim__vfunc_02(EffBreath2Prim *arg0, EffBreath2PrimArg *arg1)
+extern "C" int init__14EffBreath2PrimP7Eff0Arg(EffBreath2Prim *arg0, EffBreath2PrimArg *arg1)
 {
     if (!Xiii_Eff0__vfunc_02(arg0, arg1)) {
         return 0;
@@ -274,7 +274,7 @@ extern "C" int EffBreath2Ground__vfunc_02(EffBreath2Ground *arg0, EffBreath2Grou
 INCLUDE_ASM("asm/nonmatchings/unk/EffBreath2Prim", EffBreath2Ground__vfunc_02);
 #endif
 
-extern "C" int EffBreath2Ground__vfunc_05(EffBreath2Ground *arg0)
+extern "C" int liveExec__16EffBreath2Ground(EffBreath2Ground *arg0)
 {
     if (++arg0->m_age >= arg0->m_life) {
         return 0;
@@ -288,7 +288,7 @@ extern "C" int EffBreath2Ground__vfunc_05(EffBreath2Ground *arg0)
     return 1;
 }
 
-extern "C" void EffBreath2Ground__vfunc_08(EffBreath2Ground *arg0, EffRenderParam *arg1, int arg2, int arg3)
+extern "C" void renderMain__16EffBreath2GroundPQ24Eff011RENDERPARAMPC20tag_I3dPacketEntry_sP17tag_I3dUnion128_t(EffBreath2Ground *arg0, EffRenderParam *arg1, int arg2, int arg3)
 {
     struct { int sp0[4]; EffVec4 *sp10; float sp14; float sp18; float sp1C; int sp20; EffRenderParam *sp24; int sp28; } stack;
     int var_s4;
@@ -360,7 +360,7 @@ extern "C" int func_0016F55C(EffBreath2Ground *arg0, Param_f55c *arg1)
     return func_0021E690(pkt, mat[3], &color);
 }
 
-extern "C" int EffCameraAnim1__vfunc_02(EffCameraAnim1 *arg0, EffCameraAnim1Arg *arg1)
+extern "C" int init__14EffCameraAnim1P7Eff0Arg(EffCameraAnim1 *arg0, EffCameraAnim1Arg *arg1)
 {
     EffCamStub *cam;
     EffCameraAnimData *data;
@@ -428,7 +428,7 @@ extern "C" void func_0016F80C(EffCameraAnim1 *arg0, int arg1)
 }
 
 extern "C" void Xiifff_setRot__9DogEntityfff(EffCamStub *, float, float, float) asm("setRot__9DogEntityfff");
-extern "C" int EffCameraAnim1__vfunc_05(EffCameraAnim1 *arg0)
+extern "C" int liveExec__14EffCameraAnim1(EffCameraAnim1 *arg0)
 {
     int temp_v0;
     EffCamStub *cam;
