@@ -167,7 +167,7 @@ public:
     GamPool<ObjStat *, 0x40> m_avfchrList;          // +0x1EF00: getAVFchrListPtr
     int *m_unk1F240;                                // +0x1F240: 0x169 ints: func_001C7D04, func_001C7DA8, func_001C7DEC
     int m_unk1F244;                                 // +0x1F244
-    int m_unk1F248;                                 // +0x1F248
+    FCHRstat *m_unk1F248;                           // +0x1F248: backing storage for m_unk1F24C's slots
     int m_unk1F24C[0x180];                          // +0x1F24C: func_001CC004 fills it with one value
     unsigned char m_pad1F84C[0x34];
     GamPool<GamElem1F880, 0x80> m_unk1F880;         // +0x1F880: ctor; func_001C47C4
