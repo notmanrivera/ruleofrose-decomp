@@ -867,7 +867,7 @@ extern "C" float func_00218450(float f)
 
 extern "C" void func_00218470(int arg0, ...)
 {
-    __builtin_next_arg(arg0);
+    PS2_ONLY(__builtin_next_arg(arg0));
 }
 
 extern "C" void func_002184B8(void) {
