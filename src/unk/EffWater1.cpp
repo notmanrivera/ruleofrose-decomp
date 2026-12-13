@@ -69,7 +69,6 @@ struct EffTexWrap {
 
 struct MfVec { int w[4]; } __attribute__((aligned(8)));
 struct SteamV4 { float x; float y; int z; int w; } __attribute__((aligned(8)));
-struct m2c_block16 { int w[4]; };
 
 struct Stack8DD8 {
     EffMuzzleFlashLayer *unk00;

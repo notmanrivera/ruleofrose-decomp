@@ -8,5 +8,6 @@
 #define M2C_H
 
 struct m2c_block12 { int w[3]; };
+struct m2c_block16 { int w[4]; };
 
 #endif
