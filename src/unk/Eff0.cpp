@@ -512,7 +512,7 @@ extern "C" int EffBg1__vfunc_02(EffGeneric1 *obj, EffBg1Arg *param)
 INCLUDE_ASM("asm/nonmatchings/unk/Eff0", EffBg1__vfunc_02);
 #endif
 
-extern "C" int EffBg1__vfunc_05(EffGeneric1 *self)
+extern "C" int liveExec__6EffBg1(EffGeneric1 *self)
 {
     float ipart;
     self->m_curFrame++;
@@ -610,7 +610,7 @@ struct EffBloodSpray1Arg : public Eff0Arg {
 extern Spray02Table D_002F1FA0;
 extern "C" void func_002373A8(void *, void *, void *);
 extern "C" float fabsf(float);
-extern "C" int EffBloodSpray1__vfunc_02(EffBloodSpray1 *obj, EffBloodSpray1Arg *param)
+extern "C" int init__14EffBloodSpray1P7Eff0Arg(EffBloodSpray1 *obj, EffBloodSpray1Arg *param)
 {
     Spray02Table angles ALIGNED(16);
     float matrix[4][4];
@@ -669,7 +669,7 @@ extern "C" int EffBloodSpray1__vfunc_02(EffBloodSpray1 *obj, EffBloodSpray1Arg *
     return result;
 }
 
-extern "C" int EffBloodSpray1__vfunc_05(EffBloodSpray1 *arg0)
+extern "C" int liveExec__14EffBloodSpray1(EffBloodSpray1 *arg0)
 {
     int i;
     EffBloodSpray1Particle *p;
@@ -710,7 +710,7 @@ extern EffVec4A8 D_002F1FF0;
 extern EffVec4A8 D_002F2000;
 extern EffVec4A8 D_002F2010;
 extern "C" void func_0016FF78(void *, void *, void *, float);
-extern "C" int EffBloodSpray1__vfunc_08(EffBloodSpray1 *obj, EffRenderParam *render, int state, int packet)
+extern "C" int renderMain__14EffBloodSpray1PQ24Eff011RENDERPARAMPC20tag_I3dPacketEntry_sP17tag_I3dUnion128_t(EffBloodSpray1 *obj, EffRenderParam *render, int state, int packet)
 {
     Spray08Entry entries[9];
     Spray08Entry tmp;
@@ -796,7 +796,7 @@ extern "C" void *func_0016BE14(EffBloodSpray2 *arg0)
     return memset(arg0->m_particles, 0, sizeof(arg0->m_particles));
 }
 
-extern "C" int EffBloodSpray2__vfunc_02(EffBloodSpray2 *arg0, EffBloodSpray2Arg *arg1)
+extern "C" int init__14EffBloodSpray2P7Eff0Arg(EffBloodSpray2 *arg0, EffBloodSpray2Arg *arg1)
 {
     int var_v0;
 
@@ -868,7 +868,7 @@ extern "C" void func_0016BEDC(EffBloodSpray2 *obj)
     obj->m_unk2C++;
 }
 
-extern "C" int EffBloodSpray2__vfunc_05(EffBloodSpray2 *arg0)
+extern "C" int liveExec__14EffBloodSpray2(EffBloodSpray2 *arg0)
 {
     int i;
     EffBloodSpray2Particle *p = arg0->m_particles;
@@ -918,7 +918,7 @@ extern "C" int EffBloodSpray2__vfunc_05(EffBloodSpray2 *arg0)
     return 1;
 }
 
-extern "C" int EffBloodSpray2__vfunc_08(EffBloodSpray2 *obj, EffRenderParam *render, int state, int packet)
+extern "C" int renderMain__14EffBloodSpray2PQ24Eff011RENDERPARAMPC20tag_I3dPacketEntry_sP17tag_I3dUnion128_t(EffBloodSpray2 *obj, EffRenderParam *render, int state, int packet)
 {
     Spray08Entry entries[17];
     Spray08Entry tmp;
@@ -999,7 +999,7 @@ extern "C" void updateZDepth__14EffBloodSpray2(EffBloodSpray2 *arg0)
     arg0->m_zDepth = func_0016FF18(&D_00298E08->m_soundTransform, &pos);
 }
 
-extern "C" int EffBloodStay1__vfunc_02(EffBloodStay1 *arg0, EffBloodStay1Arg *arg1)
+extern "C" int init__13EffBloodStay1P7Eff0Arg(EffBloodStay1 *arg0, EffBloodStay1Arg *arg1)
 {
     struct { Stay02Vec copy; Stay02Vec temp; } stack;
     float temp_f4;
@@ -1055,7 +1055,7 @@ extern "C" int EffBloodStay1__vfunc_02(EffBloodStay1 *arg0, EffBloodStay1Arg *ar
     return var_v0;
 }
 
-extern "C" int EffBloodStay1__vfunc_05(EffBloodStay1 *arg0)
+extern "C" int liveExec__13EffBloodStay1(EffBloodStay1 *arg0)
 {
     int step = ++arg0->m_age;
     switch (arg0->m_unk08 = arg0->m_unk0C) {
@@ -1084,7 +1084,7 @@ extern int D_002F20B0;
 extern int D_002F20C0;
 struct Stay08Words { int w[4]; };
 struct Stay08Pair { long long x,y; };
-extern "C" void EffBloodStay1__vfunc_08(EffBloodStay1 *arg0, EffRenderParam *arg1, int arg2, int arg3)
+extern "C" void renderMain__13EffBloodStay1PQ24Eff011RENDERPARAMPC20tag_I3dPacketEntry_sP17tag_I3dUnion128_t(EffBloodStay1 *arg0, EffRenderParam *arg1, int arg2, int arg3)
 {
     struct { Stay08Words words; int sp10; float sp14; float sp18; int sp1C; int sp20; int sp24; char pad28[8]; Stay08Words scales; } stack;
     int var_v0;
@@ -1219,7 +1219,7 @@ extern "C" int func_0016CEBC(EffBloodStay1 *arg0, void *arg1)
     return 0;
 }
 
-extern "C" int EffBloodStay2__vfunc_02(EffBloodStay2 *arg0, EffBloodStay2Arg *arg1)
+extern "C" int init__13EffBloodStay2P7Eff0Arg(EffBloodStay2 *arg0, EffBloodStay2Arg *arg1)
 {
   float new_var;
   if (!Eff0__vfunc_02(arg0, arg1))
@@ -1250,7 +1250,7 @@ extern "C" void func_00237408(void *, void *, void *);
 extern "C" float func_00237580(void *, void *);
 extern "C" double cos(double);
 extern "C" void func_0016D3E4(EffBloodStay2 *, EffVec4 *, EffVec4 *, EffVec4 *);
-extern "C" int EffBloodStay2__vfunc_05(EffBloodStay2 *obj)
+extern "C" int liveExec__13EffBloodStay2(EffBloodStay2 *obj)
 {
     struct { EffVec4A8 pos, vel, delta, dir; } stack;
     int again;
@@ -1333,7 +1333,7 @@ extern EffQuadA8 D_002F20F0;
 extern EffQuadA8 D_002F2130;
 extern "C" int func_0021B5D0(int, int);
 extern "C" int func_0021DB40(int, void *, int, void *, void *, void *, int);
-extern "C" int EffBloodStay2__vfunc_08(EffBloodStay2 *obj, EffRenderParam *render, int state, int packet)
+extern "C" int renderMain__13EffBloodStay2PQ24Eff011RENDERPARAMPC20tag_I3dPacketEntry_sP17tag_I3dUnion128_t(EffBloodStay2 *obj, EffRenderParam *render, int state, int packet)
 {
     EffMat4 matrix;
     EffQuadA8 positions;
@@ -1408,7 +1408,7 @@ EffBloodStay3::~EffBloodStay3()
     D_00298E10 = -1;
 }
 
-extern "C" int EffBloodStay3__vfunc_02(Eff0 *arg0, Eff0Arg *arg1)
+extern "C" int init__13EffBloodStay3P7Eff0Arg(Eff0 *arg0, Eff0Arg *arg1)
 {
     if (Eff0__vfunc_02(arg0, arg1) == 0) {
         return 0;
@@ -1417,7 +1417,7 @@ extern "C" int EffBloodStay3__vfunc_02(Eff0 *arg0, Eff0Arg *arg1)
     return 1;
 }
 
-extern "C" int EffBloodStay3__vfunc_05(EffBloodStay3 *self)
+extern "C" int liveExec__13EffBloodStay3(EffBloodStay3 *self)
 {
     for (int i = 0; i < 2; i++) {
         if (self->m_unk24[i] > 0) {
@@ -1443,7 +1443,7 @@ extern "C" int func_0016D8E8(int arg0, int arg1)
     return 1;
 }
 
-extern "C" int EffBloodStay3Prim__vfunc_02(EffBloodStay3Prim *arg0, EffBloodStay3PrimArg *arg1)
+extern "C" int init__17EffBloodStay3PrimP7Eff0Arg(EffBloodStay3Prim *arg0, EffBloodStay3PrimArg *arg1)
 {
     const EffVec3 *pos;
 
@@ -1461,7 +1461,7 @@ extern "C" int EffBloodStay3Prim__vfunc_02(EffBloodStay3Prim *arg0, EffBloodStay
     return 1;
 }
 
-extern "C" int EffBloodStay3Prim__vfunc_05(EffBloodStay3Prim *arg0)
+extern "C" int liveExec__17EffBloodStay3Prim(EffBloodStay3Prim *arg0)
 {
     int temp_v0;
 
@@ -1473,7 +1473,7 @@ extern "C" int EffBloodStay3Prim__vfunc_05(EffBloodStay3Prim *arg0)
 
 struct ALIGNED(8) Prim08Vec { float x,y,z,w; };
 struct Prim08Pair { long long a,b; };
-extern "C" void EffBloodStay3Prim__vfunc_08(EffBloodStay3Prim *obj, EffRenderParam *render, int state, int packet)
+extern "C" void renderMain__17EffBloodStay3PrimPQ24Eff011RENDERPARAMPC20tag_I3dPacketEntry_sP17tag_I3dUnion128_t(EffBloodStay3Prim *obj, EffRenderParam *render, int state, int packet)
 {
   Prim08Vec uv;
   Prim08Vec color;
@@ -1609,7 +1609,7 @@ INCLUDE_RODATA("asm/nonmatchings/unk/Eff0", D_002F21A0);
 
 INCLUDE_RODATA("asm/nonmatchings/unk/Eff0", D_002F21C0);
 
-extern "C" int EffBreath1__vfunc_02(EffBreath1 *arg0, EffBreath1Arg *arg1)
+extern "C" int init__10EffBreath1P7Eff0Arg(EffBreath1 *arg0, EffBreath1Arg *arg1)
 {
     if (!Eff0__vfunc_02(arg0, arg1)) {
         return 0;
@@ -1647,7 +1647,7 @@ extern "C" int EffBreath1__vfunc_02(EffBreath1 *arg0, EffBreath1Arg *arg1)
     return 1;
 }
 
-extern "C" int EffBreath1__vfunc_05(EffBreath1 *arg0)
+extern "C" int liveExec__10EffBreath1(EffBreath1 *arg0)
 {
     func_0016E438((char *)arg0);
     int t = (arg0->m_unk70 + 1) % 70;
@@ -1829,7 +1829,7 @@ extern "C" int func_0016E65C(Obj_E65C *arg0)
     return 0;
 }
 
-extern "C" int EffBreath1Space__vfunc_02(EffBreath1Space *arg0, EffBreath1SpaceArg *arg1)
+extern "C" int init__15EffBreath1SpaceP7Eff0Arg(EffBreath1Space *arg0, EffBreath1SpaceArg *arg1)
 {
     if (!Eff0__vfunc_02(arg0, arg1)) {
         return 0;
@@ -1866,7 +1866,7 @@ extern "C" void func_0017756C(void *, int);
 extern "C" int func_0016E9F4(EffBreath1Space *, DogModel *);
 extern "C" void func_0016E92C(EffBreath1Space *, int);
 
-extern "C" int EffBreath1Space__vfunc_05(EffBreath1Space *arg0)
+extern "C" int liveExec__15EffBreath1Space(EffBreath1Space *arg0)
 {
     int idx = (++arg0->m_unk250 & 0xF) * 8;
     int end = idx + 8;
