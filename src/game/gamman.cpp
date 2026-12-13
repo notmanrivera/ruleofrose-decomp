@@ -4995,7 +4995,7 @@ extern "C" void func_001CD7C0(void) {
 static inline int *sysWork_CD7C8() { return reinterpret_cast<GamSysWork4440 *>(D_007A4440.m_varBufA)->m_unk00; }
 extern "C" void func_001C47C4(GamMan *);
 extern "C" void func_001CD60C(GamMan *);
-extern "C" void func_001FBBD0();
+void printFreeMem();                    // unk/TskCamera.cpp
 extern "C" void func_001C204C(GamMan *, int);
 extern "C" void func_001CD7C8(GamMan *self)
 {
@@ -5004,7 +5004,7 @@ extern "C" void func_001CD7C8(GamMan *self)
         func_001C47C4(self);
         self->m_unk225E4 = 0;
         func_001CD60C(self);
-        func_001FBBD0();
+        printFreeMem();
     } else if (self->m_curStat == 3) {
         func_001C4F30();
     } else if (self->m_curStat == 1) {

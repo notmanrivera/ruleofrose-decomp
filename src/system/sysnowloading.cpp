@@ -1285,7 +1285,7 @@ extern "C" int X_func_001CA8E8(...) asm("func_001CA8E8");
 extern "C" int X_func_001CAD88(...) asm("func_001CAD88");
 extern "C" void loading8640Set(int, int, int, int, int, int, int, int, float, int, int, int, int) asm("func_001CC560");
 extern "C" int X_func_001CD7C0(...) asm("func_001CD7C0");
-extern "C" int X_func_001FBBD0(...) asm("func_001FBBD0");
+void printFreeMem();                    // unk/TskCamera.cpp
 extern "C" void loading8640Value(int, int, float) asm("func_001D024C");
 extern "C" int func_00208640(unsigned int arg0, unsigned int arg1, unsigned int arg2, unsigned int arg3, unsigned int arg4, unsigned int arg5)
 {
@@ -1317,7 +1317,7 @@ extern "C" int func_00208640(unsigned int arg0, unsigned int arg1, unsigned int 
     unsigned int var_a5_2;
     unsigned int var_a6;
 
-    X_func_001FBBD0();
+    printFreeMem();
     switch (saved0) {
     case 0x2:
         X_func_001CA0D4((int)&D_007812C0, saved1, 2);

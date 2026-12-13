@@ -1658,3 +1658,8 @@ strToLower__FPcPCc = 0x00218338; // type:func
 fmodf___Fff = 0x00218424; // type:func
 // fmodPi__Ff: fmodf_(x, 3.14159265f)
 fmodPi__Ff = 0x00218450; // type:func
+// unk/TskCamera.cpp, free-memory helpers.
+// getFreeMem__Fv: BedMemory::getInfo(&D_006E9800) and returns its first word
+getFreeMem__Fv = 0x001FBBA4; // type:func
+// printFreeMem__Fv: dbgPrintf("free mem   max/total/size   = %d/%d \n", ...) with BedMemory::getInfo's first two words
+printFreeMem__Fv = 0x001FBBD0; // type:func

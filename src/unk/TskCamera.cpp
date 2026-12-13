@@ -20,7 +20,7 @@ void dbgPrintf(const char *, ...);      // unk/EventTestTask.h
 extern "C" int Xiii_getInfo__9BedMemoryP13BedMemoryInfoi(int, int, int) asm("getInfo__9BedMemoryP13BedMemoryInfoi");
 extern int D_006E9800;
 
-extern "C" int func_001FBBA4()
+int getFreeMem()
 {
     int info[4];
 
@@ -28,7 +28,7 @@ extern "C" int func_001FBBA4()
     return info[0];
 }
 
-extern "C" void func_001FBBD0()
+void printFreeMem()
 {
     static const char msg[0x30] = "free mem   max/total/size   = %d/%d \n";
     int info[4];

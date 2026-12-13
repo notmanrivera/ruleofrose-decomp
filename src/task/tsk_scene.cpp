@@ -34,7 +34,7 @@ extern "C" void func_001417E4(MagScene *, void *, int);
 void heapFree(void *);
 extern MagScene D_006FBD80;
 extern "C" void func_001F723C(void *);
-extern "C" void func_001FBBD0(void);
+void printFreeMem();                    // unk/TskCamera.cpp
 extern "C" void func_00139010(MagScene *, int);
 extern "C" void func_0017756C(void *, int);
 struct DisplayMessage;
@@ -207,7 +207,7 @@ void ScenePlay::term()
 {
     ScenePlay *self = this;
     func_001F723C(self->m_seManager);
-    func_001FBBD0();
+    printFreeMem();
     for (int i = 0; i < self->m_imd_load_chr_num; i++) {
         func_00139010(getMagScene(&D_006E9840), self->m_imd_load_chr_id[i]);
     }
