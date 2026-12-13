@@ -9,7 +9,7 @@ extern "C" int func_002268B0(int, float (*)[4]);
 struct Vec4_17BA54 { float v[4]; } ALIGNED(8);
 extern "C" SctCell *func_0017C994(SctLayer *, void *, SctCell *, float, float);
 extern "C" void func_0017E4D0(SctLayer *, int, int);
-extern "C" void func_0017C2C0(SctMap *);
+extern "C" void release__6SctMap(SctMap *);
 struct SctLayerDtorStub_17C14C {
     char pad[20];
     virtual void dtor(int) throw();
@@ -21,7 +21,7 @@ extern "C" void func_0017E464(SctLayer *, int, int);
 extern int _vt$8SctLayer;
 extern BedMemory D_006E9800;
 
-extern "C" int func_0017C3F0(SctMapHeader *);
+extern "C" int calcSize__6SctMapP12SctMapHeader(SctMapHeader *);
 extern "C" void func_0017C60C(SctLayer *, void *, int);
 extern "C" void func_0017C754(SctLayer *);
 
@@ -101,7 +101,13 @@ extern "C" int func_0017BA54(const SctCell *arg0, const float *arg1, int arg2)
 
 INCLUDE_ASM("asm/nonmatchings/unk/SctLayer", func_0017BB50);
 
-extern "C" void func_0017C0F0(SctMap *self)
+// SctMap's constructor, release and calcSize keep extern "C" under their GCC 2
+// mangled names, as in round 3 of the Duet renames (where member declarations
+// in unk/WrdSrv.h made ee-gcc 2.96 crash on task/tsk_scene.cpp), and a real
+// constructor would also be called by MagScene, which embeds an SctMap.
+// calcSize takes the map file header, not a map, so it is a static member
+// (GCC 2 mangles it like any other method).
+extern "C" void __6SctMap(SctMap *self)
 {
     SctLayer *p = self->m_layers;
     int n = 3;
@@ -115,7 +121,7 @@ extern "C" void func_0017C0F0(SctMap *self)
 
 extern "C" void func_0017C14C(SctMap *self, int arg1)
 {
-    func_0017C2C0(self);
+    release__6SctMap(self);
     if (self->m_layers != 0) {
         SctLayerDtorStub_17C14C *p = (SctLayerDtorStub_17C14C *)self->m_layers + 4;
         SctLayerDtorStub_17C14C *begin = (SctLayerDtorStub_17C14C *)self->m_layers;
@@ -132,7 +138,7 @@ extern "C" void func_0017C14C(SctMap *self, int arg1)
 extern "C" int func_0017C1F4(SctMap *self, SctMapHeader *hdr, int copy)
 {
     if (copy != 0) {
-        int size = func_0017C3F0(hdr);
+        int size = calcSize__6SctMapP12SctMapHeader(hdr);
         SctMapHeader *buf = (SctMapHeader *)D_006E9800.alloc(size, -1);
         memcpy(buf, hdr, size);
         self->m_data = buf;
@@ -150,7 +156,7 @@ extern "C" int func_0017C1F4(SctMap *self, SctMapHeader *hdr, int copy)
     return 1;
 }
 
-extern "C" void func_0017C2C0(SctMap *self)
+extern "C" void release__6SctMap(SctMap *self)
 {
     for (int i = 0; i < 4; i++) {
         func_0017C754(&self->m_layers[i]);
@@ -175,7 +181,7 @@ extern "C" void func_0017C340(SctMap *self, void *arg1, SctCell **arg2, int arg3
     }
 }
 
-extern "C" int func_0017C3F0(SctMapHeader *hdr)
+extern "C" int calcSize__6SctMapP12SctMapHeader(SctMapHeader *hdr)
 {
     int size = 0x20;
     for (int i = 0; i < 4; i++) {

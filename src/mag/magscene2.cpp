@@ -45,7 +45,7 @@ extern BedMemory D_006E9800;
 extern "C" void *func_00142FD0(void *theLoader, const char *theName);
 extern "C" int func_00142C88(void *theLoader, int theID);
 extern "C" void *func_00142B18(void *theLoader, int theIndex);
-extern "C" void func_0017C2C0(void *theA);
+extern "C" void release__6SctMap(void *theA);
 extern "C" int func_00138CE8(MagScene *self, I3dDraw *theDraw, int theID, void *thePtr, int theA);
 extern "C" int func_001388E8(MagScene *self, int theID);
 extern "C" int func_0013884C(MagScene *self);
@@ -347,7 +347,7 @@ extern "C" void func_001386D4(MagScene *self, int theNo)
         }
         t[0] = -1;
         self->func_0013FF00(theNo);
-        func_0017C2C0((char *)self + 0x8542C);
+        release__6SctMap((char *)self + 0x8542C);
     }
 }
 #else

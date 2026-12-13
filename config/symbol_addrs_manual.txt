@@ -1783,3 +1783,10 @@ getObjStat__6GamManUi = 0x001D2BA8; // type:func
 relocate__8SctGroup = 0x0017C814; // type:func
 // clearGroupMarks__8SctLayer: clears the visited bit (bit 31) of every group's flags before a path search
 clearGroupMarks__8SctLayer = 0x0017DFA8; // type:func
+// unk/SctLayer.cpp, SctMap (extern "C" functions under the mangled names).
+// __6SctMap: constructs the 4 SctLayer members (func_0017C58C) and clears m_flags and m_data
+__6SctMap = 0x0017C0F0; // type:func
+// release__6SctMap: releases the 4 layers (func_0017C754), frees m_data when owned (flag 2) and clears both; the SctMap dtor and MagScene's term call it
+release__6SctMap = 0x0017C2C0; // type:func
+// calcSize__6SctMapP12SctMapHeader: static: 0x20 header plus the size of every present layer (func_0017C7B0); the loader sizes its copy with it
+calcSize__6SctMapP12SctMapHeader = 0x0017C3F0; // type:func
