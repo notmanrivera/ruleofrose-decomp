@@ -52,21 +52,37 @@ struct BdlMain : EmyMain {
     int m_unk214;                       // +0x214
     int m_unk218;                       // +0x218
     int m_unk21C;                       // +0x21C
+
+    ~BdlMain();
+    void updateState();
+    void execState();
+    int enterState();
 };
 STATIC_ASSERT(sizeof(BdlMain) == 0x220, BdlMain_size);
 
 struct BdlOutWalk : EmyOut {
     int m_unk38;                        // +0x38
+
+    void enter();
+    int exec();
+    void exit();
 };
 STATIC_ASSERT(sizeof(BdlOutWalk) == 0x3C, BdlOutWalk_size);
 
 struct BdlOutStared : EmyOut {
     unsigned short m_unk38;             // +0x38
     unsigned short m_pad3A;             // +0x3A
+
+    void enter();
+    int exec();
+    void exit();
 };
 STATIC_ASSERT(sizeof(BdlOutStared) == 0x3C, BdlOutStared_size);
 
 struct BdlOutSearch : EmyOut {
+    void enter();
+    int exec();
+    void exit();
 };
 
 extern int _vt$7BdlMain;
@@ -159,13 +175,10 @@ extern "C" void func_0014B3BC(BdlMain *self)
     self->m_unk48[6] = out;
 }
 
-extern "C" void BdlMain__vfunc_01(BdlMain *self, int flags)
+BdlMain::~BdlMain()
 {
-    self->m_vtbl = &_vt$7BdlMain;
-    X_EmyMain__vfunc_01(self, 0);
-    if (flags & 1) {
-        return __builtin_delete(self);
-    }
+    m_vtbl = &_vt$7BdlMain;
+    X_EmyMain__vfunc_01(this, 0);
 }
 
 extern "C" void BdlMain__vfunc_04(BdlMain *self)
@@ -213,8 +226,9 @@ fallback:
     }
 }
 
-extern "C" void BdlMain__vfunc_05(BdlMain *self)
+void BdlMain::updateState()
 {
+    BdlMain *self = this;
     self->m_stateChanged = 0;
     int flags = self->m_flags30;
     if (flags & 2) {
@@ -240,8 +254,9 @@ extern "C" void BdlMain__vfunc_05(BdlMain *self)
     self->m_flags30 = 0;
 }
 
-extern "C" void BdlMain__vfunc_06(BdlMain *self)
+void BdlMain::execState()
 {
+    BdlMain *self = this;
     EmyOut *curOut;
     BdlVtblEntry *vt;
 
@@ -261,8 +276,9 @@ static inline bool BdlStateBelowLimit(int state) { return state < 7; }
 static inline void BdlWriteFlag(char *slot, int value) { *(int *)(slot + 0x200) = value; }
 static inline void BdlWriteStateFlag(int self, int index, int value) { char *slot = (char *)((index * 4) + self); BdlWriteFlag(slot, value); }
 
-extern "C" int BdlMain__vfunc_02(BdlMain *self)
+int BdlMain::enterState()
 {
+    BdlMain *self = this;
     int cur;
     EmyOut *obj;
     BdlVtblEntry *vt;
@@ -316,8 +332,9 @@ extern "C" int func_0014B910(BdlMain *self)
     return func_00169BAC(dist, 3.1415926218032837f, 1, obj, self->m_objStat);
 }
 
-extern "C" void BdlOutWalk__vfunc_02(BdlOutWalk *self)
+void BdlOutWalk::enter()
 {
+    BdlOutWalk *self = this;
     func_0014BE48(self, 1);
     self->m_unk04 = 0;
 }
@@ -331,8 +348,9 @@ static inline int checkHit(BdlOutWalk *self)
     return r;
 }
 
-extern "C" int BdlOutWalk__vfunc_03(BdlOutWalk *self)
+int BdlOutWalk::exec()
 {
+    BdlOutWalk *self = this;
     float vec[4];
     int step = self->m_unk04;
     self->m_unk38++;
@@ -461,7 +479,7 @@ extern "C" void func_0014BE48(BdlOutWalk *self, int anim)
     func_001F603C(self->m_unk00, anim, -1, 0x100, v, 32769.0f, 1);
 }
 
-extern "C" void BdlOutWalk__vfunc_04(void)
+void BdlOutWalk::exit()
 {
     func_00166AD0();
 }
@@ -474,8 +492,9 @@ extern "C" void func_0014BED0(BdlOutWalk *self, int state)
     }
 }
 
-extern "C" void BdlOutStared__vfunc_02(BdlOutStared *self)
+void BdlOutStared::enter()
 {
+    BdlOutStared *self = this;
     BdlVtblEntry *vt;
 
     self->m_unk04 = 0;
@@ -483,8 +502,9 @@ extern "C" void BdlOutStared__vfunc_02(BdlOutStared *self)
     ((int (*)(void *))vt->m_fn)((char *)self + vt->m_delta);
 }
 
-extern "C" int BdlOutStared__vfunc_03(BdlOutStared *self)
+int BdlOutStared::exec()
 {
+    BdlOutStared *self = this;
     float ang;
 
     switch (self->m_unk04) {
@@ -528,7 +548,7 @@ extern "C" int BdlOutStared__vfunc_03(BdlOutStared *self)
     return -1;
 }
 
-extern "C" void BdlOutStared__vfunc_04(void)
+void BdlOutStared::exit()
 {
     func_00166AD0();
 }
@@ -564,14 +584,16 @@ extern "C" int func_0014C0A4(BdlOutStared *self, float *outAngle, float limit)
     }
 }
 
-extern "C" void BdlOutSearch__vfunc_02(BdlOutSearch *self)
+void BdlOutSearch::enter()
 {
+    BdlOutSearch *self = this;
     func_00166DA4(self, 0x64);
     func_00166F50(self, self->m_unk14, 10.0f);
 }
 
-extern "C" int BdlOutSearch__vfunc_03(BdlOutSearch *self)
+int BdlOutSearch::exec()
 {
+    BdlOutSearch *self = this;
     int next;
     int result = func_001679B4(self, self->m_unk14, 0, 300.0f, 3.141592562198639f);
     switch (result) {
@@ -594,7 +616,7 @@ extern "C" int BdlOutSearch__vfunc_03(BdlOutSearch *self)
     return next;
 }
 
-extern "C" void BdlOutSearch__vfunc_04(void)
+void BdlOutSearch::exit()
 {
     func_00166AD0();
 }
