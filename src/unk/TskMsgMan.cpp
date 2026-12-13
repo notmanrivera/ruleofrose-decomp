@@ -4236,7 +4236,10 @@ extern "C" void func_001F4A24(TskMsgMan *arg0, const char *arg1, int arg2, GamMs
 INCLUDE_ASM("asm/nonmatchings/unk/TskMsgMan", func_001F4A24);
 #endif
 
-extern "C" void TskMsgMan__vfunc_06(TskMsgMan *arg0, int arg1)
+// Written out as a function: as a real destructor GCC 2.96 destroys m_sub
+// itself, testing this + 0x224 against 0 in another order than the game.
+extern "C" void dtor_9TskMsgMan(TskMsgMan *arg0, int arg1) asm("_$_9TskMsgMan");
+extern "C" void dtor_9TskMsgMan(TskMsgMan *arg0, int arg1)
 {
     MsgWin *end;
     MsgWin *begin;
