@@ -109,11 +109,11 @@ class TskMovePointPath : public CmnITask {
 public:
     ObjStat *m_obj;                     // +0x04
     unsigned int m_oid;                 // +0x08
-    int m_chrID;                        // +0x0C
+    int m_pathTop;                      // +0x0C: the path (first x, z pair)
     float *m_points;                    // +0x10
     int m_unk14;                        // +0x14
-    int m_unk18;                        // +0x18
-    int m_unk1C;                        // +0x1C
+    int m_pointNum;                     // +0x18
+    int m_pointIdx;                     // +0x1C
     int m_unk20;                        // +0x20
     unsigned char m_pad24[0x8];
     float m_unk2C;                      // +0x2C

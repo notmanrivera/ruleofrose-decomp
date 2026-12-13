@@ -979,13 +979,13 @@ extern "C" void func_001EC344(TskMovePointPath *arg0, int arg1, unsigned int arg
     temp_a1 = temp_v0->getChrID();
     arg0->m_unk30 = arg2;
     arg0->m_unk14 = temp_a1;
-    arg0->m_chrID = arg4;
+    arg0->m_pathTop = arg4;
     arg0->m_unk2C = fparg0;
     arg0->m_unk7C = (int)arg5;
-    arg0->m_unk18 = arg3;
+    arg0->m_pointNum = arg3;
     arg0->m_unk80 = fparg1;
     d = getDogActor(&D_006FBD80, temp_a1);
-    arg0->m_unk1C = 0;
+    arg0->m_pointIdx = 0;
     arg0->m_unk78 = 0;
     p40[0] = d->unk40[0];
     p40[1] = d->unk40[1];
@@ -998,22 +998,22 @@ extern "C" void func_001EC344(TskMovePointPath *arg0, int arg1, unsigned int arg
     switch (temp_v1) {
     case 0:
     case 4:
-        arg0->m_points = (float *)arg0->m_chrID;
+        arg0->m_points = (float *)arg0->m_pathTop;
         *(PathFnCopy *)&arg0->m_func = D_002FDD60;
         break;
     case 1:
     case 5:
-        arg0->m_points = (float *)arg0->m_chrID;
+        arg0->m_points = (float *)arg0->m_pathTop;
         *(PathFnCopy *)&arg0->m_func = D_002FDD68;
         break;
     case 2:
     case 6:
-        arg0->m_points = (float *)(arg0->m_chrID + ((rand() % arg0->m_unk18) * 8));
+        arg0->m_points = (float *)(arg0->m_pathTop + ((rand() % arg0->m_pointNum) * 8));
         *(PathFnCopy *)&arg0->m_func = D_002FDD70;
         break;
     case 3:
     case 7:
-        arg0->m_points = (float *)(arg0->m_chrID + ((rand() % arg0->m_unk18) * 8));
+        arg0->m_points = (float *)(arg0->m_pathTop + ((rand() % arg0->m_pointNum) * 8));
         *(PathFnCopy *)&arg0->m_func = D_002FDD78;
         break;
     }
@@ -1058,8 +1058,8 @@ int TskMovePointPath::exec(int, int, void *)
 
 int TskMovePointPath::nextPointOnce()
 {
-    int limit = m_unk18 - 1;
-    if (m_unk1C++ < limit) {
+    int limit = m_pointNum - 1;
+    if (m_pointIdx++ < limit) {
         m_points += 2;
         return 0;
     }
@@ -1068,22 +1068,22 @@ int TskMovePointPath::nextPointOnce()
 
 int TskMovePointPath::nextPointLoop()
 {
-    int limit = m_unk18 - 1;
-    if (m_unk1C++ < limit) {
+    int limit = m_pointNum - 1;
+    if (m_pointIdx++ < limit) {
         m_points += 2;
     } else {
-        m_unk1C = 0;
-        m_points = (float *)m_chrID;
+        m_pointIdx = 0;
+        m_points = (float *)m_pathTop;
     }
     return 0;
 }
 
 int TskMovePointPath::nextPointRandomN()
 {
-    int old = m_unk1C++;
+    int old = m_pointIdx++;
 
-    if (old < m_unk18) {
-        m_points = (float *)(m_chrID + ((rand() % m_unk18) * 8));
+    if (old < m_pointNum) {
+        m_points = (float *)(m_pathTop + ((rand() % m_pointNum) * 8));
         return 0;
     }
     return 1;
@@ -1091,7 +1091,7 @@ int TskMovePointPath::nextPointRandomN()
 
 int TskMovePointPath::nextPointRandom()
 {
-    m_points = (float *)(m_chrID + ((rand() % m_unk18) * 8));
+    m_points = (float *)(m_pathTop + ((rand() % m_pointNum) * 8));
     return 0;
 }
 
