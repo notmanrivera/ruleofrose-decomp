@@ -3,6 +3,7 @@
 #include "unk/TskEnemyMoveClass.h"
 #include "unk/DwfMain.h"
 #include "game/gamman.h"
+#include "unk/TskAttack.h"
 #include "mag/magsystem.h"
 
 struct DwfVtblEntry {
@@ -177,7 +178,6 @@ extern "C" void func_001D23F8(void *, int, int);
 extern "C" void func_001DA228(void *, int, void *);
 extern "C" void func_001DA740(void *, int, void *);
 extern "C" void func_001DC48C(void *, int, int, void *);
-extern "C" void func_001F9D90(int, void *);
 
 extern "C" int func_0015CE88(DwfMain *self);
 extern "C" int func_0015CF30(DwfMain *self);
@@ -1505,7 +1505,7 @@ extern "C" int func_0015F744(DwfOutAtkNear *self)
                 stack.sp38 = D_002F0FD0[self->m_type];
             }
         }
-        func_001F9D90(self->m_unk00, &stack.sp10);
+        TskAttack::create(self->m_unk00, &stack.sp10);
         return 1;
     }
     return 0;

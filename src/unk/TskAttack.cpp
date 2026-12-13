@@ -3,20 +3,17 @@
 #include "sdk/string.h"
 #include "game/gamman.h"
 
-extern "C" char vtbl_9TskAttack[] asm("_vt$9TskAttack");
 extern "C" void *func_001D2B8C(void *, int);
 extern "C" void func_001DA07C(void *);
 extern "C" int func_001E71FC(int, int, int, int, int, int, int, int, int);
-extern "C" int func_001F985C(TskAttack *, int, int);
 extern "C" int func_001F98C0(TskAttack *, int, int);
 extern int D_007A3D80;
 
-extern "C" int func_001F985C(TskAttack *self, int arg1, int arg2)
+TskAttack::TskAttack(int theOid, void *theParam)
 {
-    *(void **)self = vtbl_9TskAttack;
-    memset(&self->m_func, 0, 8);
-    self->m_oid = arg1;
-    return func_001F98C0(self, arg1, arg2);
+    memset(&m_func, 0, 8);
+    m_oid = theOid;
+    func_001F98C0(this, theOid, (int)theParam);
 }
 
 INCLUDE_RODATA("asm/nonmatchings/unk/TskAttack", D_002FEA90);
@@ -45,18 +42,17 @@ int TskAttack::exec(int, int, void *)
     return (this->*m_func)();
 }
 
-extern "C" int func_001F9D74(TskAttack *self)
+int TskAttack::tickTimer()
 {
-    return self->m_timer-- < 1;
+    return m_timer-- < 1;
 }
 
-extern "C" void func_001F9D90(int arg0, int arg1)
+void TskAttack::create(int theOid, void *theParam)
 {
-    char *obj = (char *)func_001D2B8C(&D_007812C0, arg0);
+    char *obj = (char *)func_001D2B8C(&D_007812C0, theOid);
     func_001DA07C(obj);
     obj += 0x3E0;
-    TskAttack *tsk = (TskAttack *)__builtin_new(sizeof(TskAttack));
-    func_001F985C(tsk, arg0, arg1);
+    TskAttack *tsk = new TskAttack(theOid, theParam);
     func_001E71FC((int)&D_007A3D80, 1, -1, 1, 0, (int)tsk, 0, (int)obj, 0x11);
 }
 

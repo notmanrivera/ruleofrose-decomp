@@ -1624,3 +1624,10 @@ stop__12TskEnemyMove = 0x00202F10; // type:func
 suspend__12TskEnemyMove = 0x00202F60; // type:func
 // resume__12TskEnemyMove: m_paused = 0, restores the motion speed m_work.m_mtnSpeed; EmyMain::pause(0)
 resume__12TskEnemyMove = 0x00202FBC; // type:func
+// unk/TskAttack.cpp, TskAttack (an enemy attack run as a GamTaskMan task, type 0x11).
+// __9TskAttackiPv: stores _vt$9TskAttack, clears the PTMF at +0x04, m_oid, then func_001F98C0(this, oid, param)
+__9TskAttackiPv = 0x001F985C; // type:func
+// tickTimer__9TskAttack: return m_timer-- < 1
+tickTimer__9TskAttack = 0x001F9D74; // type:func
+// create__9TskAttackiPv: news a TskAttack(oid, param) and registers it with GamTaskMan (type 0x11); DwfMain, DwfOutAtkFar
+create__9TskAttackiPv = 0x001F9D90; // type:func

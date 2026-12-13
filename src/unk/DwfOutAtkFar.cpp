@@ -22,6 +22,7 @@ static inline int DwfAnimDone(GamMan *world, EmyOut *obj)
     }
     return r;
 }
+#include "unk/TskAttack.h"
 extern "C" void func_00167230(EmyOut *, int, float);
 extern const unsigned short D_002F1068[];
 
@@ -49,7 +50,6 @@ extern "C" void func_001687BC(EmyOut *, int, int);
 extern "C" int func_001694CC(EmyOut *, int);
 extern "C" void func_00180EEC(void *, int, int);
 extern "C" void func_001DA228(void *, int, int *);
-extern "C" void func_001F9D90(int, DwfAtkFarParam *);
 
 #ifdef NON_MATCHING
 extern "C" void DwfOutAtkFar__vfunc_02(DwfOutAtkFar *self)
@@ -148,7 +148,7 @@ extern "C" void func_00160998(DwfOutAtkFar *self, int *outState)
         arg.m_dist = 20.0f;
         arg.m_target = self->m_unk14;
         self->m_owner->setThinkEnable(0);
-        func_001F9D90(self->m_unk00, &arg);
+        TskAttack::create(self->m_unk00, &arg);
         func_001694CC(self, 0xB);
     } else {
         *outState = 0x16;
@@ -347,7 +347,7 @@ extern "C" void func_00160E44(DwfOutWin *self)
             arg.m_unk08 = 0x15;
             arg.m_angle = 1.5707963109016418f;
             arg.m_dist = 20.0f;
-            func_001F9D90(self->m_unk00, &arg);
+            TskAttack::create(self->m_unk00, &arg);
             func_001694CC(self, 0xB);
             self->m_unk04 = 2;
         }

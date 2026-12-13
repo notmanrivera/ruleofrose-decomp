@@ -1,3 +1,6 @@
+// unk/TskAttack.h: the TskAttack task (vtable _vt$9TskAttack), an enemy
+// attack run as a GamTaskMan task; the *Main states start one with
+// TskAttack::create.
 #ifndef UNK_TSKATTACK_H
 #define UNK_TSKATTACK_H
 
@@ -16,6 +19,10 @@ public:
     unsigned char m_pad14[0x24];        // +0x14
     int m_timer;                        // +0x38
     unsigned char m_pad3C[0x44];        // +0x3C
+
+    TskAttack(int theOid, void *theParam);
+    static void create(int theOid, void *theParam);
+    int tickTimer();
 
     virtual int get_task_type() { return 0x11; }
     virtual void init() {}
