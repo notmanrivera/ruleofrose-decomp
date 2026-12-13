@@ -74,15 +74,27 @@ struct GrgMain : EmyMain {
     int m_unk238;                       // +0x238
     int m_unk23C;                       // +0x23C
     int m_unk240;                       // +0x240
+
+    ~GrgMain();
+    void updateState();
+    void execState();
+    int enterState();
 };
 STATIC_ASSERT(sizeof(GrgMain) == 0x244, GrgMain_size);
 
 struct GrgOutCatch : EmyOut {
+    void enter();
+    int exec();
+    void exit();
 };
 
 struct GrgOutBitten : EmyOut {
     int m_unk38;                        // +0x38
     int m_unk3C;                        // +0x3C
+
+    void enter();
+    int exec();
+    void exit();
 };
 STATIC_ASSERT(sizeof(GrgOutBitten) == 0x40, GrgOutBitten_size);
 
@@ -92,20 +104,30 @@ struct GrgOutDisappear : EmyOut {
     int m_unk40;                        // +0x40
     int m_unk44;                        // +0x44
     int m_unk48;                        // +0x48
+
+    void enter();
+    void exit();
 };
 STATIC_ASSERT(sizeof(GrgOutDisappear) == 0x4C, GrgOutDisappear_size);
 
 struct GrgOutEvent : EmyOut {
+    void enter();
+    int exec();
 };
 
 struct GrgOutWalk : EmyOut {
     signed char m_unk38;                // +0x38
     signed char m_unk39;                // +0x39
     short m_unk3A;                      // +0x3A
+
+    void enter();
+    void exit();
 };
 STATIC_ASSERT(sizeof(GrgOutWalk) == 0x3C, GrgOutWalk_size);
 
 struct GrgOutTest : EmyOut {
+    void enter();
+    int exec();
 };
 
 extern int _vt$7GrgMain;
@@ -116,7 +138,6 @@ extern int _vt$15GrgOutDisappear;
 extern int _vt$11GrgOutEvent;
 extern int _vt$10GrgOutTest;
 
-extern "C" void Xv___builtin_delete(void *) asm("__builtin_delete");
 extern "C" int X_EmyMain__vfunc_01(EmyMain *, int) asm("EmyMain__vfunc_01");
 extern "C" int func_0010423C(int, int);
 extern "C" int func_00118FEC__9MagSystem(void *);
@@ -225,13 +246,10 @@ extern "C" void func_00153E40(GrgMain *self)
 INCLUDE_ASM("asm/nonmatchings/unk/GrgMain", func_00153E40);
 #endif
 
-extern "C" void GrgMain__vfunc_01(GrgMain *self, int flags)
+GrgMain::~GrgMain()
 {
-    self->m_vtbl = &_vt$7GrgMain;
-    X_EmyMain__vfunc_01(self, 0);
-    if (flags & 1) {
-        return Xv___builtin_delete(self);
-    }
+    m_vtbl = &_vt$7GrgMain;
+    X_EmyMain__vfunc_01(this, 0);
 }
 
 extern "C" void GrgMain__vfunc_04(GrgMain *self)
@@ -276,8 +294,9 @@ extern "C" void GrgMain__vfunc_04(GrgMain *self)
     }
 }
 
-extern "C" void GrgMain__vfunc_05(GrgMain *self)
+void GrgMain::updateState()
 {
+    GrgMain *self = this;
     int next;
     int res;
 
@@ -296,8 +315,9 @@ extern "C" void GrgMain__vfunc_05(GrgMain *self)
     }
 }
 
-extern "C" void GrgMain__vfunc_06(GrgMain *self)
+void GrgMain::execState()
 {
+    GrgMain *self = this;
     int val;
     int pos[4];
     int neg1;
@@ -321,8 +341,9 @@ extern "C" void GrgMain__vfunc_06(GrgMain *self)
     self->m_nextState = ((int (*)(void *))vt->m_fn)((char *)curOut + vt->m_delta);
 }
 
-extern "C" int GrgMain__vfunc_02(GrgMain *self)
+int GrgMain::enterState()
 {
+    GrgMain *self = this;
     int v;
     EmyOut *obj;
     GrgVtblEntry *vt;
@@ -481,8 +502,9 @@ extern "C" void func_00154748(GrgMain *self)
     self->m_unk240 = 1;
 }
 
-extern "C" void GrgOutCatch__vfunc_02(GrgOutCatch *self)
+void GrgOutCatch::enter()
 {
+    GrgOutCatch *self = this;
     D_007B205C->m_unk14C = 1;
     func_001D23F8(&D_007812C0, self->m_unk00, 0);
     func_00166DA4(self, 0x64);
@@ -490,8 +512,9 @@ extern "C" void GrgOutCatch__vfunc_02(GrgOutCatch *self)
     self->m_unk04 = 0;
 }
 
-extern "C" int GrgOutCatch__vfunc_03(GrgOutCatch *self)
+int GrgOutCatch::exec()
 {
+    GrgOutCatch *self = this;
     GrgWrdActor *pc = ((GrgWrdGlobal *)&D_007812C0)->m_unk22090;
     int ret = -1;
     switch (self->m_unk04) {
@@ -547,13 +570,14 @@ extern "C" int GrgOutCatch__vfunc_03(GrgOutCatch *self)
     return ret;
 }
 
-extern "C" void GrgOutCatch__vfunc_04(void)
+void GrgOutCatch::exit()
 {
     func_00166AD0();
 }
 
-extern "C" void GrgOutBitten__vfunc_02(GrgOutBitten *self)
+void GrgOutBitten::enter()
 {
+    GrgOutBitten *self = this;
     int rnd;
 
     D_007B205C->m_unk14C = 1;
@@ -564,8 +588,9 @@ extern "C" void GrgOutBitten__vfunc_02(GrgOutBitten *self)
     self->m_unk04 = 0;
 }
 
-extern "C" int GrgOutBitten__vfunc_03(GrgOutBitten *self)
+int GrgOutBitten::exec()
 {
+    GrgOutBitten *self = this;
     int ret = -1;
 
     switch (self->m_unk04) {
@@ -590,13 +615,14 @@ extern "C" int GrgOutBitten__vfunc_03(GrgOutBitten *self)
     return ret;
 }
 
-extern "C" void GrgOutBitten__vfunc_04(void)
+void GrgOutBitten::exit()
 {
     func_00166AD0();
 }
 
-extern "C" void GrgOutDisappear__vfunc_02(GrgOutDisappear *self)
+void GrgOutDisappear::enter()
 {
+    GrgOutDisappear *self = this;
     int res;
 
     D_007B205C->m_unk14C = 1;
@@ -703,25 +729,28 @@ extern "C" int func_00154E20(GrgOutDisappear *self)
     return func_0010423C((int)(half * 0.7f), (int)(half * 1.3f));
 }
 
-extern "C" void GrgOutDisappear__vfunc_04(GrgOutDisappear *self)
+void GrgOutDisappear::exit()
 {
+    GrgOutDisappear *self = this;
     func_00166AD0();
     func_001D23F8(&D_007812C0, self->m_unk00, 0);
 }
 
-extern "C" void GrgOutEvent__vfunc_02(GrgOutEvent *self)
+void GrgOutEvent::enter()
 {
+    GrgOutEvent *self = this;
     D_007B205C->m_unk14C = 0;
     func_001D23F8(&D_007812C0, self->m_unk00, 1);
 }
 
-extern "C" int GrgOutEvent__vfunc_03(void)
+int GrgOutEvent::exec()
 {
     return -1;
 }
 
-extern "C" void GrgOutWalk__vfunc_02(GrgOutWalk *self)
+void GrgOutWalk::enter()
 {
+    GrgOutWalk *self = this;
     short val;
 
     D_007B205C->m_unk14C = 1;
@@ -862,19 +891,21 @@ extern "C" int func_00155BB4(GrgOutWalk *self)
     return 4U;
 }
 
-extern "C" void GrgOutWalk__vfunc_04(void)
+void GrgOutWalk::exit()
 {
     func_00166AD0();
 }
 
-extern "C" void GrgOutTest__vfunc_02(GrgOutTest *self)
+void GrgOutTest::enter()
 {
+    GrgOutTest *self = this;
     D_007B205C->m_unk14C = 1;
     self->m_unk04 = 0;
 }
 
-extern "C" int GrgOutTest__vfunc_03(GrgOutTest *self)
+int GrgOutTest::exec()
 {
+    GrgOutTest *self = this;
     switch (self->m_unk04) {
     case 0:
         func_001680A0(self, 0x15, 0);

@@ -1132,3 +1132,40 @@ enter__10BdsOutDead = 0x0014B278; // type:func size:0x120
 exec__10BdsOutDead = 0x0014B398; // type:func size:0x8
 // name: Duet 2026-12 (slot 4 of EmyOut)
 exit__10BdsOutDead = 0x0014B3A0; // type:func size:0x1C
+
+// name: Duet 2026-12 (slot 1 of EmyMain)
+_$_7GrgMain = 0x00154030; // type:func size:0x60
+// name: Duet 2026-12 (slot 5 of EmyMain)
+updateState__7GrgMain = 0x00154208; // type:func size:0x68
+// name: Duet 2026-12 (slot 6 of EmyMain)
+execState__7GrgMain = 0x00154270; // type:func size:0xD0
+// name: Duet 2026-12 (slot 2 of EmyMain)
+enterState__7GrgMain = 0x00154340; // type:func size:0xC8
+// name: Duet 2026-12 (slot 2 of EmyOut)
+enter__11GrgOutCatch = 0x00154780; // type:func size:0x68
+// name: Duet 2026-12 (slot 3 of EmyOut)
+exec__11GrgOutCatch = 0x001547E8; // type:func size:0x230
+// name: Duet 2026-12 (slot 4 of EmyOut)
+exit__11GrgOutCatch = 0x00154A18; // type:func size:0x1C
+// name: Duet 2026-12 (slot 2 of EmyOut)
+enter__12GrgOutBitten = 0x00154A34; // type:func size:0x60
+// name: Duet 2026-12 (slot 3 of EmyOut)
+exec__12GrgOutBitten = 0x00154A94; // type:func size:0xB0
+// name: Duet 2026-12 (slot 4 of EmyOut)
+exit__12GrgOutBitten = 0x00154B44; // type:func size:0x1C
+// name: Duet 2026-12 (slot 2 of EmyOut)
+enter__15GrgOutDisappear = 0x00154B60; // type:func size:0x78
+// name: Duet 2026-12 (slot 4 of EmyOut)
+exit__15GrgOutDisappear = 0x00154F1C; // type:func size:0x38
+// name: Duet 2026-12 (slot 2 of EmyOut)
+enter__11GrgOutEvent = 0x00154F54; // type:func size:0x34
+// name: Duet 2026-12 (slot 3 of EmyOut)
+exec__11GrgOutEvent = 0x00154F88; // type:func size:0x8
+// name: Duet 2026-12 (slot 2 of EmyOut)
+enter__10GrgOutWalk = 0x00154F90; // type:func size:0x48
+// name: Duet 2026-12 (slot 4 of EmyOut)
+exit__10GrgOutWalk = 0x00155BF8; // type:func size:0x1C
+// name: Duet 2026-12 (slot 2 of EmyOut)
+enter__10GrgOutTest = 0x00155C14; // type:func size:0x18
+// name: Duet 2026-12 (slot 3 of EmyOut)
+exec__10GrgOutTest = 0x00155C2C; // type:func size:0x128
