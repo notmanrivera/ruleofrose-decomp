@@ -467,5 +467,66 @@ def pad_recording_waits_where_the_game_moved_on():
     assert nm_pad.records_to_steps(recs, a) == [(3, 0, 0x80808080, 0, 0, 0), (1, 0, 0x80808080, a, 2, 0xFFFF),
                                                 (1, 16384, 0x80808080, 0, 0, 0)]
 
+
+@case
+def nm_state_patches_a_savestate():
+    # one harness state takes any draft build: only code and cave differ
+    import io
+    import struct
+    import zipfile
+    import nm_state
+
+    def elf(segs):
+        hdr = b"\x7fELF\x01\x01\x01" + bytes(9) + struct.pack("<HHIIIIIHHHHHH", 2, 8, 1, 0x100008, 52, 0, 0,
+                                                                 52, 32, len(segs), 40, 0, 0)
+        ph, body, off = b"", b"", 52 + 32 * len(segs)
+        for va, data, flags in segs:
+            ph += struct.pack("<8I", 1, off + len(body), va, va, len(data), len(data), flags, 16)
+            body += data
+        return hdr + ph + body
+    h = elf([(0x100000, bytes(64), 5), (0x300000, bytes(32), 6), (0x829000, bytes(64), 7)])
+    d = elf([(0x100000, bytes(8) + b"\x01\x02\x03\x04" + bytes(52), 5), (0x300000, bytes(32), 6),
+             (0x829000, bytes(16) + b"draft" + bytes(43), 7)])
+    assert nm_state.elf_crc(b"\1\0\0\0\2\0\0\0\7") == 3
+    assert nm_state.slot_name("SLUS-21448", 0xABCDEF01, 1) == "SLUS-21448 (ABCDEF01).01.p2s"
+    delta = nm_state.elf_delta(h, d, nm_state.text_ranges(h) + [(0x829000, 0x831000)])
+    assert delta == [(0x100008, b"\1\2\3\4"), (0x829010, b"draft\0\0\0")], delta
+    bad = elf([(0x100000, bytes(64), 5), (0x300000, b"x" + bytes(31), 6), (0x829000, bytes(64), 7)])
+    try:
+        nm_state.elf_delta(h, bad, nm_state.text_ranges(h) + [(0x829000, 0x831000)])
+        raise AssertionError("a data change must be refused")
+    except ValueError:
+        pass
+    src, dst = io.BytesIO(), io.BytesIO()
+    with zipfile.ZipFile(src, "w") as z:
+        z.writestr("eeMemory.bin", bytes(nm_state.EE_SIZE), compress_type=zipfile.ZIP_DEFLATED)
+        z.writestr("GS.bin", b"gs", compress_type=zipfile.ZIP_STORED)
+    nm_state.patch_state(src, dst, delta)
+    ee = nm_state.read_ee(dst)
+    assert ee[0x100008:0x10000C] == b"\1\2\3\4" and ee[0x829010:0x829015] == b"draft"
+    assert zipfile.ZipFile(dst).read("GS.bin") == b"gs"
+    noise = nm_state.noise_mask(bytes(64), b"\0" * 16 + b"x" + bytes(47))
+    assert nm_state.diff_ram(bytes(64), b"y" + bytes(15) + b"x" + bytes(31) + b"z" + bytes(15), noise=noise) \
+        == [(0, 16), (48, 64)]
+
+
+@case
+def pine_requests_and_replies():
+    # pcsx2/PINE.cpp: u32 size (itself included), opcodes back to back;
+    # reply: u32 size, status byte, results in order
+    import struct
+    import pine
+    cmds = [(pine.READ32, 0x0082A010), (pine.WRITE32, 0x0082A018, 1), (pine.STATUS,), (pine.SAVE_STATE, 3)]
+    req = pine.encode(cmds)
+    assert req == struct.pack("<I", 4 + 5 + 9 + 1 + 2) + b"\2\x10\xA0\x82\0" + b"\6\x18\xA0\x82\0\1\0\0\0" + b"\x0F" + b"\x09\3"
+    rep = struct.pack("<IB", 13, 0) + struct.pack("<II", 0xDEADBEEF, 1)
+    assert pine.decode(cmds, rep) == [0xDEADBEEF, None, 1, None]
+    try:
+        pine.decode(cmds, struct.pack("<IB", 5, 0xFF))
+        raise AssertionError("a failed batch must raise")
+    except pine.PineError:
+        pass
+
+
 if __name__ == "__main__":
     sys.exit(1 if FAILS else 0)
