@@ -67,11 +67,6 @@ extern "C" void func_00191BA8(char *, int, int, int);
 extern "C" void func_00191C64(char *, int, int, int);
 extern "C" void setActorLight__9MagSystemii(void *, int, int);
 extern "C" void ror_assert(const char *, int, const char *);
-struct MapModel {
-    int val;
-    char pad[0x520 - 4];
-};
-extern MapModel D_007257B8[];
 extern "C" void func_001CB01C(GamMan *, int);
 extern "C" void func_001CDF5C(GamMan *, int, int);
 extern "C" void func_0018BD94(char *);
