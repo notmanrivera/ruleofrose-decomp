@@ -57,12 +57,6 @@ struct EmyMain154 {
     EmySlot154 m_slots[4];
 };
 
-struct EmyMainVtbl3 {
-    unsigned char m_pad[0x200];
-    virtual void v1();
-    virtual void v2();
-    virtual int getType();
-};
 
 struct EmyEntry24 {
     unsigned char m_data[0x18];

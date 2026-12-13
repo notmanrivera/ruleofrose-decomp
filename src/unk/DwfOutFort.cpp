@@ -9,12 +9,6 @@ extern "C" int func_00161F28(DwfOutIrritate *self);
 extern "C" int func_001679B4(EmyOut *self, unsigned int, int, float, float);
 extern "C" int func_001D19A8(void *world, unsigned int oid);
 
-struct EmyMainVtbl3 {
-    unsigned char m_pad[0x200];
-    virtual void v1();
-    virtual void v2();
-    virtual int getType();
-};
 
 struct DwfObjStatView : public EmyObjStatView {
     unsigned char m_pad128[0x2C4];      // +0x128

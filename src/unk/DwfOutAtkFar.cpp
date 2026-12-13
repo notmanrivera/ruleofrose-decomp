@@ -1,11 +1,5 @@
 #include "include_asm.h"
 #include "unk/DwfOutAtkFar.h"
-struct EmyMainVtbl3 {
-    unsigned char m_pad[0x200];
-    virtual void v1();
-    virtual void v2();
-    virtual unsigned int getType();
-};
 extern "C" void func_00167230(EmyOut *, int, float);
 extern const unsigned short D_002F1068[];
 
@@ -90,7 +84,7 @@ extern "C" void func_00160998(DwfOutAtkFar *self, int *outState)
 void DwfOutStared::enter()
 {
     DwfOutStared *self = this;
-    switch (((EmyMainVtbl3 *)self->m_owner)->getType()) {
+    switch ((unsigned int)((EmyMainVtbl3 *)self->m_owner)->getType()) {
     case 0:
         self->m_unk3C = 0;
         self->m_unk40 = 0x56;

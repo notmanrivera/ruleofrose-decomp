@@ -102,6 +102,16 @@ struct EmyMain {
 };
 STATIC_ASSERT(sizeof(EmyMain) == 0x204, EmyMain_size);
 
+// Calls an enemy controller's third virtual function, its type, through
+// the vtable at +0x200. EmyMain has no virtual functions of its own yet,
+// so callers cast to this view: ((EmyMainVtbl3 *)main)->getType().
+struct EmyMainVtbl3 {
+    unsigned char m_pad[0x200];
+    virtual void v1();
+    virtual void v2();
+    virtual int getType();
+};
+
 // Base enemy state/output handler (size 0x38, vtable at +0x34).
 struct EmyOut {
     int m_unk00;                        // +0x00
