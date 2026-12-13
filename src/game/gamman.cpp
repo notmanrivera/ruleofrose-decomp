@@ -1774,7 +1774,33 @@ extern "C" int func_001C6C28(GamMan *arg0)
     return arg0->m_unk21F7C;
 }
 
+// NON_MATCHING: 2/24 differ, 2 edits
+#ifdef NON_MATCHING
+extern "C" int func_001C6C38(GamMan *self)
+{
+    register int map PS2_REG("$5") = self->m_unk21F7C;
+    register int missing PS2_REG("$2") = -1;
+    if (map == missing) {
+        return missing;
+    }
+    register unsigned int flags PS2_REG("$2") = self->m_sysFlg2;
+    flags &= 0x2000;
+    if (flags != 0) {
+        goto unavailable;
+    }
+    {
+        register GamTrgMapInfo *info PS2_REG("$3") =
+            reinterpret_cast<GamTrgMapInfo *>(func_0017EA44(&D_00298EE0, map));
+        if (info != 0) {
+            return info->m_unk1C;
+        }
+    }
+unavailable:
+    return -1;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/gamman", func_001C6C38);
+#endif
 
 extern "C" int func_001C6C98(GamMan *arg0)
 {
