@@ -7,12 +7,12 @@
 #include "mag/magscene.h"
 #include "game/gamman.h"
 #include "sdk/string.h"
-inline void *operator new(size_t, void *p) { return p; }
 extern "C" void func_00174BB0(EffGeneric1 *, EffGenericChunk *);
 extern "C" void func_00174BD8(EffGeneric1 *, EffUvTrack *);
 struct EffBg1TexTrack;
 extern "C" void func_0016B50C(EffGeneric1 *, EffBg1TexTrack *);
 struct EffBg1 : public EffGeneric1 {
+    EffBg1();
     ~EffBg1();
 };
 extern "C" int func_0016AD94();
@@ -424,10 +424,9 @@ extern "C" void func_0016AF20(float *arg0)
     arg0[2] *= amb->m_color[2];
 }
 
-extern "C" void func_0016AFCC(EffGeneric1 *arg0)
+EffBg1::EffBg1()
 {
-    new (arg0) EffGeneric1;
-    arg0->m_vtbl = &_vt$6EffBg1;
+    m_vtbl = &_vt$6EffBg1;
 }
 
 
@@ -594,11 +593,11 @@ extern "C" void func_0016B50C(EffGeneric1 *self, EffBg1TexTrack *track)
     }
 }
 
-extern "C" void *func_0016B62C(EffBloodSpray1 *arg0)
+EffBloodSpray1::EffBloodSpray1()
 {
-    __4Eff0(arg0);
-    arg0->m_vtbl = &_vt$14EffBloodSpray1;
-    return memset(arg0->m_particles, 0, sizeof(arg0->m_particles));
+    __4Eff0(this);
+    m_vtbl = &_vt$14EffBloodSpray1;
+    memset(m_particles, 0, sizeof(m_particles));
 }
 
 struct Spray02Table { float angle[9][2]; };

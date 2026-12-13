@@ -79,6 +79,7 @@ struct EffBloodSpray1Particle {
 }; // size 0x40
 
 struct EffBloodSpray1 : public Eff0 {
+    EffBloodSpray1();
     int m_timer24;                      // +0x24
     unsigned char m_pad28[0x08];        // +0x28
     EffVec3 m_origin;                   // +0x30

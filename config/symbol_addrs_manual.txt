@@ -1681,3 +1681,8 @@ vecMoveByYaw__FPfff = 0x001F6B28; // type:func
 // unk/Eff0.cpp, Eff0 base constructor (vtable at +0x20 stored by hand).
 // __4Eff0: stores _vt$4Eff0, timer -1, zDepth default, clears flags/kind/delay; every Eff* ctor calls it first, then stores its own vtable
 __4Eff0 = 0x0016A914; // type:func
+// unk/Eff0.cpp, EffBg1 and EffBloodSpray1 constructors (now real C++ constructors).
+// __6EffBg1: EffGeneric1 ctor (func_00173DF8), then stores _vt$6EffBg1
+__6EffBg1 = 0x0016AFCC; // type:func
+// __14EffBloodSpray1: Eff0 ctor, stores _vt$14EffBloodSpray1, clears the 9 particles
+__14EffBloodSpray1 = 0x0016B62C; // type:func
