@@ -136,41 +136,56 @@ namespace MnuDiaryAbi {
 extern "C" void *_vt$8MnuDiary[];
 }
 
+// NON_MATCHING: 45/64 differ, 1 reloc differs (size 0x100, game 0x108), 35 edits
 #ifdef NON_MATCHING
-extern "C" int X_func_00198420_8318(void *, int) asm("func_00198420");
-extern "C" int func_00198318(MnuPBook *arg0, int arg1)
+extern "C" int func_00198420(MnuPBook *, int);
+extern "C" int func_00198318(MnuPBook *self, int forward)
 {
-    int idx;
-    if (arg1 != 0) {
-        int page = (arg0->m_curPage >= 0) ? (arg0->m_curPage / 2) : -1;
-        idx = page + 1;
-        if (idx >= arg0->m_pageNum) {
-            return 0;
+    register int index PS2_REG("$16");
+    register int page PS2_REG("$18");
+    MnuBookPage *pages;
+    register int flags PS2_REG("$4");
+
+    if (forward != 0) {
+        register int currentPage PS2_REG("$3") = self->m_curPage;
+        page = currentPage >= 0 ? currentPage / 2 : -1;
+        register int limit PS2_REG("$3") = self->m_pageNum;
+        register int nextPaper PS2_REG("$16") = page + 1;
+        register bool canTurn PS2_REG("$3") = nextPaper < limit;
+        if (!canTurn) {
+            goto unavailable;
         }
-        if (X_func_00198420_8318(arg0, idx) != 0) {
-            return 0;
+        if (func_00198420(self, nextPaper) != 0) {
+            goto unavailable;
         }
-        idx = page + 2;
-        if (idx >= arg0->m_pageNum) {
+        limit = self->m_pageNum;
+        index = page + 2;
+        if (index >= limit) {
             return 1;
         }
+        pages = self->m_pages;
     } else {
-        int page = (arg0->m_curPage >= 0) ? (arg0->m_curPage / 2) : -1;
-        if (page < 0) {
+        register int currentPage PS2_REG("$3") = self->m_curPage;
+        register int paper PS2_REG("$5") = currentPage >= 0 ? currentPage / 2 : -1;
+        index = paper;
+        if (index < 0) {
+            goto unavailable;
+        }
+        int animating = func_00198420(self, paper);
+        --index;
+        if (animating != 0) {
             return 0;
         }
-        if (X_func_00198420_8318(arg0, page) != 0) {
-            return 0;
-        }
-        idx = page - 1;
-        if (idx < 0) {
+        if (index < 0) {
             return 1;
         }
+        pages = self->m_pages;
     }
-    int flags = arg0->m_pages[idx].m_flags;
+    flags = pages[index].m_flags;
     if ((flags & 5) != 1 && (flags & 0xA) != 2) {
         return 1;
     }
+unavailable:
     return 0;
 }
 #else
