@@ -121,7 +121,7 @@ COMMITS="${kept# }"
 if [ -z "$COMMITS" ]; then
   echo "wt/$NAME: nothing new"
 else
-  BAD="$(for c in $COMMITS; do git show --name-only --format= "$c"; done | sort -u | grep -vE '^src/.*\.(cpp|h)$|^include/.*\.h$|^docs/.*\.md$|^config/rules_check\.tsv$' || true)"
+  BAD="$(for c in $COMMITS; do git show --name-only --format= "$c"; done | sort -u | grep -vE '^src/.*\.(cpp|h)$|^include/.*\.h$|^docs/.*\.md$|^config/rules_check\.tsv$|^config/symbol_addrs_manual\.txt$' || true)"
   [ -z "$BAD" ] || { echo "refusing: commits touch files outside src/*.cpp, src/*.h and include/*.h:"; echo "$BAD"; exit 1; }
   ASM="$(for c in $COMMITS; do git show --format= "$c"; done | grep -E '^\+([^"]*[;{])?[[:space:]]*(__asm__|asm)([[:space:]]+(volatile|goto)|__volatile__)*[[:space:]]*\([[:space:]]*"[^"]' || true)"
   [ -z "$ASM" ] || { echo "refusing: commits add inline assembly:"; echo "$ASM" | head -5; exit 1; }
@@ -186,13 +186,17 @@ else
   # --keep refuses when an uncommitted edit in the main checkout clashes with
   # the merge; save that edit before --hard would drop it (2026-12-11 review).
   undo_merge() {
-    git reset -q --keep "$BEFORE" 2>/dev/null && return 0
+    if git reset -q --keep "$BEFORE" 2>/dev/null; then
+      [ -z "$SYMCHG" ] || tools/dock python3 tools/configure.py >/dev/null 2>&1
+      return 0
+    fi
     keep="$MAIN/build/workers/undo-saved-$(date +%Y%m%d-%H%M%S).patch"
     git diff HEAD > "$keep" 2>/dev/null || true
     [ -s "$keep" ] && echo "uncommitted edits saved to $keep before the reset" || rm -f "$keep"
     git reset -q --hard "$BEFORE"
+    [ -z "$SYMCHG" ] || tools/dock python3 tools/configure.py >/dev/null 2>&1
   }
-  BEFORE="$(git rev-parse HEAD)"; P0="$(progress)"
+  BEFORE="$(git rev-parse HEAD)"; P0="$(progress)"; SYMCHG=""
   # shellcheck disable=SC2086
   # --empty=drop: a function another route (twin sweep, permuter) already
   # matched leaves the worker's commit empty
@@ -215,6 +219,16 @@ else
       # the next commit of the batch may conflict the same way
       [ -n "$(git diff --name-only --diff-filter=U)" ] || { git cherry-pick --abort; echo "cherry-pick failed; nothing merged"; exit 1; }
     done
+  fi
+  # Renames (config/symbol_addrs_manual.txt, e.g. Duet's names applied
+  # 2026-12-13): the asm must be split again under the new names before any
+  # check, and again after an undo.
+  SYMCHG=""
+  if ! git diff --quiet "$BEFORE" HEAD -- config/symbol_addrs_manual.txt; then
+    SYMCHG=1
+    tools/dock python3 tools/configure.py >/dev/null 2>&1 ||
+      { undo_merge; echo "configure.py failed with the new symbol names; not merged"; exit 1; }
+    echo "  symbol names changed: reconfigured"
   fi
   verify HEAD
   [ "$FAIL" = 0 ] || { undo_merge; echo "not merged"; exit 1; }
