@@ -25,8 +25,22 @@ instruction). If that copy hangs where the plain one goes on, the game
 reached the draft. First result (2026-12-12): game/gamman func_001C1B48
 (56 of 271 instructions differ) runs at boot and the game reaches the
 intro movie.
+
+Beyond the title screen (tools/nm_pad.py, tools/nm_state.py):
+
+    tools/dock python3 tools/nm_overlay.py --none --pad --reserve 0x80000
+    tools/dock python3 tools/nm_overlay.py --pad first_room.txt --reserve 0x80000 game/gamman:func_001C1B48
+
+--pad puts a pad hook in front of the cave (a page for its code, one for
+its state and script, a ring for recordings) and points BedPad::update's
+one `jal scePad2Read` at it: scripted input, recording, and a freeze at a
+given pad read, with no gamepad. --reserve makes the cave a fixed size, so
+_end and the heap are the same in every build: a savestate made with the
+harness alone takes any draft build (nm_state.py patch). Both write
+<out>.json, the layout the runner reads.
 """
 import argparse
+import json
 import os
 import struct
 import subprocess
@@ -36,6 +50,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "tools"))
 import configure  # noqa: E402
+import nm_pad  # noqa: E402
+import nm_state  # noqa: E402
 from elftools.elf.elffile import ELFFile  # noqa: E402
 
 # NM_GAME: a frozen copy (nm_boot.py sets it), so a build running meanwhile
@@ -163,6 +179,16 @@ def write_elf(patches, cave, blob, path):
     path.write_bytes(eh + hdr + body)
 
 
+def pad_call_site():
+    """The one `jal scePad2Read` in BedPad::update (pad reads go through it)."""
+    lo, hi = nm_pad.BEDPAD_UPDATE
+    want = nm_pad.call_word(nm_pad.SCE_PAD2_READ)
+    hits = [a for a in range(lo, hi, 4) if read_word(a) == want]
+    if len(hits) != 1:
+        sys.exit(f"expected one jal scePad2Read in BedPad::update, found {len(hits)}")
+    return hits[0]
+
+
 def read_word(addr):
     with open(GAME, "rb") as f:
         for p in ELFFile(f).iter_segments():
@@ -179,8 +205,20 @@ def main():
                     help="put a break at the first draft's first instruction: if the game then hangs, the draft runs")
     ap.add_argument("--list", help="file with file:symbol drafts, whitespace separated")
     ap.add_argument("--skip-bad", action="store_true", help="skip files that do not compile instead of stopping")
+    ap.add_argument("--pad", nargs="?", const="", metavar="SCRIPT",
+                    help="install the pad hook (tools/nm_pad.py); with a script, replay it")
+    ap.add_argument("--record", metavar="SYNC", nargs="?", const="@area",
+                    help="with --pad: record reads, each with the word at SYNC (default @area)")
+    ap.add_argument("--freeze-at", type=lambda x: int(x, 0), default=0,
+                    help="with --pad: spin at this pad read until released over PINE")
+    ap.add_argument("--reserve", type=lambda x: int(x, 0), default=0,
+                    help="fixed cave size in bytes: _end, and so the heap, the same in every build")
     ap.add_argument("-o", default=str(OUT / "run/SLUS_214.48"))
     a = ap.parse_args()
+    if (a.record or a.freeze_at) and a.pad is None:
+        ap.error("--record and --freeze-at need --pad")
+    if a.record and a.pad:
+        ap.error("--record replaces the script: give --pad alone")
     if not a.drafts and not a.none and not a.list:
         ap.error("give file:symbol drafts, or --none")
     if not GAME.exists():
@@ -195,8 +233,29 @@ def main():
             f, s = l.split(":", 1)
             byfile.setdefault(f, []).append(s)
     cave = (BSS_END + 15) & ~15
-    patches, blob, end = {}, b"", cave
+    patches, blob, end, layout = {}, b"", cave, {}
+    base = cave                       # where the loaded cave image starts
+    harness = b""
     rows = []
+    if a.pad is not None:
+        base = (cave + 0xFFF) & ~0xFFF
+        steps = nm_pad.parse_script(open(a.pad).read()) if a.pad else []
+        sync = 0
+        if a.record:
+            sync = nm_pad.NAMED[a.record] if a.record.startswith("@") else int(a.record, 16)
+        mode = nm_pad.MODE_RECORD if a.record else (nm_pad.MODE_REPLAY if steps else nm_pad.MODE_PASS)
+        harness = nm_pad.harness(base, steps, mode, a.freeze_at, sync)
+        if gsyms.get("scePad2Read", (nm_pad.SCE_PAD2_READ,))[0] != nm_pad.SCE_PAD2_READ:
+            sys.exit("scePad2Read is not where tools/nm_pad.py expects it")
+        site = pad_call_site()
+        patches[site] = nm_pad.call_word(base)
+        layout.update(harness=base, state=base + nm_pad.H_STATE, ring=base + nm_pad.H_RING,
+                      ring_cap=nm_pad.RING_CAP, pad_call=site, mode=mode, freeze_at=a.freeze_at,
+                      sync=sync, steps=len(steps))
+        print(f"pad hook {base:08X} (call at {site:08X}), {len(steps)} script steps, mode {mode}")
+    drafts_at = base + len(harness)
+    end = drafts_at
+    csyms = {}
     if byfile:
         objs = []
         for f, ss in list(byfile.items()):
@@ -209,29 +268,40 @@ def main():
                     raise
                 print(f"SKIP {f}: {str(e).splitlines()[0][:200]}")
                 del byfile[f]
-        blob, end, csyms = link(objs, cave)
+        blob, end, csyms = link(objs, drafts_at)
         # one counting stub per draft: the original entry jumps to it, it
         # adds 1 to the draft's counter word and jumps on to the draft
         drafts = [(f, s) for f, ss in byfile.items() for s in ss]
         stubs = (end + 15) & ~15
         counters = stubs + 24 * len(drafts)
         end = (counters + 4 * len(drafts) + 15) & ~15
-        blob = bytearray(blob) + bytes(end - cave - len(blob))
+        blob = bytearray(blob) + bytes(end - drafts_at - len(blob))
         for i, (f, s) in enumerate(drafts):
             orig, size = gsyms[s]
             tgt, st, cnt = csyms["__nm_" + s], stubs + 24 * i, counters + 4 * i
             chi, clo = hi_lo(cnt)
             code = [0x3C010000 | chi, 0x8C390000 | clo, 0x27390001, 0xAC390000 | clo,
                     0x08000000 | ((tgt >> 2) & 0x03FFFFFF), 0]
-            struct.pack_into("<6I", blob, st - cave, *code)
+            struct.pack_into("<6I", blob, st - drafts_at, *code)
             patches[orig] = 0x08000000 | ((st >> 2) & 0x03FFFFFF)
             patches[orig + 4] = 0
-            rows.append(f"{f}	{s}	{orig:08X}	{tgt:08X}	{cnt:08X}")
+            rows.append(f"{f}\t{s}\t{orig:08X}\t{tgt:08X}\t{cnt:08X}")
+            layout.setdefault("drafts", {})[f"{f}:{s}"] = {"game": orig, "size": size, "draft": tgt, "counter": cnt}
             print(f"{f}:{s}  game {orig:08X} (0x{size:X} B) -> draft {tgt:08X}, counter {cnt:08X}")
         blob = bytes(blob)
         for o, _, data in objs:
             if data:
                 print(f"  note: {o.name} has {', '.join(data)}: a draft using a local static gets its own copy")
+    if a.poison and blob:
+        first = csyms["__nm_" + next(iter(byfile.values()))[0]]
+        blob = bytearray(blob)
+        struct.pack_into("<I", blob, first - drafts_at, 0x0000000D)
+        blob = bytes(blob)
+    blob = harness + blob
+    if a.reserve:
+        if end > cave + a.reserve:
+            sys.exit(f"cave needs {end - cave:#x} bytes, --reserve is {a.reserve:#x}")
+        end = (cave + a.reserve + 15) & ~15
     hi, lo = hi_lo(end)
     ohi, olo = hi_lo(BSS_END)
     for la, aa, r in END_HI_LO:
@@ -243,11 +313,13 @@ def main():
         if read_word(w) != BSS_END:
             sys.exit(f"_end word not where expected at {w:08X}")
         patches[w] = end
-    if a.poison and blob:
-        blob = struct.pack("<I", 0x0000000D) + blob[4:]   # first draft is at the cave's start
-    write_elf(patches, cave, blob, Path(a.o))
+    write_elf(patches, base, blob, Path(a.o))
     Path(a.o + ".drafts.tsv").write_text("".join(r + chr(10) for r in rows))
-    print(f"cave {cave:08X}..{end:08X} ({len(blob)} B), heap from {end:08X}; wrote {a.o}")
+    crc = nm_state.elf_crc(Path(a.o).read_bytes())
+    layout.update(cave=cave, base=base, drafts_at=drafts_at, end=end, reserve=a.reserve, crc=crc)
+    Path(a.o + ".json").write_text(json.dumps(layout, indent=1, sort_keys=True) + "\n")
+    print(f"cave {cave:08X}..{end:08X} ({len(blob)} B loaded from {base:08X}), heap from {end:08X}; "
+          f"wrote {a.o} (CRC {crc:08X}) and {a.o}.json")
 
 
 if __name__ == "__main__":
