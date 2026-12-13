@@ -11,6 +11,7 @@
 #include "sdk/string.h"
 #include "game/gamsnd.h"
 #include "sdk/math.h"
+#include "game/gamman.h"
 struct SndMan;
 struct S2dMan;
 extern "C" int func_001EAF00(TskMoveTypeGen *);
@@ -2115,7 +2116,6 @@ int TskMovePhysic::exec(int, int, void *)
 
 // NON_MATCHING: 151/163 differ, 19 relocs differ (size 0x28C, game 0x290), 20 edits
 #ifdef NON_MATCHING
-extern "C" int X_func_001D1720(...) asm("func_001D1720");
 extern "C" int X_func_001EFAB8(...) asm("func_001EFAB8");
 extern "C" int X_func_001EFEB8(...) asm("func_001EFEB8");
 extern "C" int X_func_001F0288(...) asm("func_001F0288");
@@ -2169,7 +2169,7 @@ extern "C" void func_001EF184(int arg0, unsigned int arg1, int arg2, int arg3, i
             return;
         }
         temp_a1 = M2C_FIELD(arg2, unsigned int *, 0x10);
-        if ((((temp_a1 >> 0x1C) & 3) == 1) && (X_func_001D1720((int)&D_007812C0, temp_a1, 0x4000) != 0)) {
+        if ((((temp_a1 >> 0x1C) & 3) == 1) && (func_001D1720(&D_007812C0, temp_a1, 0x4000) != 0)) {
             *(AvoidCopy184 *)((char *)(arg0) + 124) = *(AvoidCopy184 *)((char *)(&D_002FDFD8) + 0);
             return;
         }

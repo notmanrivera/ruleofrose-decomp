@@ -199,8 +199,6 @@ extern "C" int func_00169BAC(int, int, void *, float, float);
 extern "C" void func_0016A6B4(float *);
 extern "C" void func_00176CC8(void *, void *);
 extern "C" int func_001CBE38(void *, int);
-extern "C" void func_001D10D0(void *, int, int);
-extern "C" void func_001D1410(void *, int, int);
 extern "C" void func_001D890C(void *, float *);
 extern "C" void func_001D8964(void *, float *);
 extern "C" void func_001D89C4(void *, float *);

@@ -1,6 +1,7 @@
 #include "ror.h"
 #include "include_asm.h"
 #include "unk/00166AD0.h"
+#include "game/gamman.h"
 extern char X844_D_006E9840[] asm("D_006E9840");
 extern "C" void func_001DA228(ACHRstat *, int, void *);
 extern "C" int func_001CBEDC(GamMan *, unsigned int);
@@ -49,7 +50,6 @@ extern "C" int func_00162B14(...);
 extern "C" int func_0016649C(...);
 extern "C" int X_func_001680A0(...) asm("func_001680A0");
 extern "C" int func_00180EA8(...);
-extern "C" int func_001D1410(...);
 extern int D_007B2140;
 extern int D_007B2580;
 
@@ -58,7 +58,7 @@ extern "C" void func_00166AD0(EmyOutView *arg0)
     int temp_v0;
 
     func_0016649C(arg0->m_owner, 1);
-    func_001D1410((int)&D_007812C0, arg0->m_oid, 0x400);
+    func_001D1410(&D_007812C0, arg0->m_oid, 0x400);
     func_00202F10(arg0->m_owner->m_unk1F0);
     arg0->m_owner->m_unk1F8[1] = 0;
     func_001DA07C(arg0->m_achr);

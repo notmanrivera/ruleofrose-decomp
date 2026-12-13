@@ -9,8 +9,6 @@ extern "C" int func_0015122C(NorMain *);
 extern "C" int func_0015130C(NorMain *);
 extern "C" int func_00151314(NorMain *);
 extern "C" int func_00151328(NorMain *);
-extern "C" void func_001D10D0(void *, int, int);
-extern "C" void func_001D1410(void *, int, int);
 extern "C" void func_001DA228(void *, int, void *);
 extern "C" int func_00169BAC(float, float, int, int, void *);
 extern "C" void func_001CB460(void *, int, unsigned short *);

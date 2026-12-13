@@ -90,8 +90,6 @@ struct GamColliQuad {
 };
 extern "C" void func_001C3D38(GamMan *);
 extern "C" void func_001E15D0(void *, void *);
-extern "C" int func_001D10D0(GamMan *, unsigned int, int);
-extern "C" int func_001D1410(GamMan *, unsigned int, int);
 extern "C" void func_001D0EFC(GamMan *, ACHRstat *, int, float);
 extern "C" float func_001D4A3C(GamMan *, unsigned int, int);
 inline void *operator new(unsigned int, void *p) throw() { return p; }
@@ -6133,20 +6131,20 @@ extern "C" int func_001D1410(GamMan *self, unsigned int oid, int flags)
 INCLUDE_ASM("asm/nonmatchings/game/gamman", func_001D1410);
 #endif
 
-extern "C" int func_001D1720(int arg0, unsigned int arg1, int arg2)
+extern "C" int func_001D1720(GamMan *arg0, unsigned int arg1, int arg2)
 {
     void *var_v0_2;
 
-    if (func_001D046C(arg0, arg1) != 0) {
+    if (func_001D046C((int)arg0, arg1) != 0) {
         switch ((arg1 >> 28) & 3) {
         case 0:
-            var_v0_2 = (void *)func_001D2D00(arg0, arg1);
+            var_v0_2 = (void *)func_001D2D00((int)arg0, arg1);
             break;
         case 1:
-            var_v0_2 = (void *)func_001D2B8C(reinterpret_cast<GamMan *>(arg0), arg1);
+            var_v0_2 = (void *)func_001D2B8C(arg0, arg1);
             break;
         case 2:
-            var_v0_2 = (void *)func_001D2BA8(reinterpret_cast<GamMan *>(arg0), arg1);
+            var_v0_2 = (void *)func_001D2BA8(arg0, arg1);
             break;
         default:
             return 0;

@@ -28,7 +28,6 @@ int func_00163B20(void *obj, int a);
 void func_001D49D0(GamMan *g, int oid);
 void func_001D5A0C(GamMan *g, float *vec, int oid, int a, int b, int *out);
 void func_001D4A3C(GamMan *g, int oid, int a);
-void func_001D10D0(GamMan *g, int oid, int a);
 void func_001D1C80(GamMan *g, int a, int b, int *value);
 void func_002375D8(float *, int);
 void func_00237390(float *dst, float ang, float *src);
@@ -143,7 +142,10 @@ extern "C" int func_0010411C(int a)
 // 0x00104150
 extern "C" void func_00104150(int a)
 {
-    if (a) return func_001D10D0(&D_007812C0, utlPlayerOID(&D_007812C0), 0x40);
+    if (a) {
+        func_001D10D0(&D_007812C0, utlPlayerOID(&D_007812C0), 0x40);
+        return;
+    }
     func_001D10D0(&D_007812C0, utlPlayerOID(&D_007812C0), 0x40);
 }
 

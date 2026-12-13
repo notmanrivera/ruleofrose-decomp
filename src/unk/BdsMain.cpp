@@ -20,8 +20,6 @@ struct BdsOutDead : EmyOut {
 };
 extern char D_006FBD80[];
 extern "C" int func_00176CC8(void *, void *);
-extern "C" void func_001D1410(void *, unsigned int, unsigned int);
-extern "C" void func_001D10D0(void *, unsigned int, unsigned int);
 extern "C" void func_00165570(void *);
 extern "C" void func_001687BC(EmyOut *, int, int);
 extern "C" void func_00166A1C(EmyOut *, int, void *, EmyMain *);

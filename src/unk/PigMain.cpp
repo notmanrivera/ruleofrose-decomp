@@ -10,7 +10,6 @@ extern EmyManager D_007B2140;
 extern int D_007A3208;
 extern "C" int func_001637CC(EmyManager *, int);
 extern "C" int func_0016976C(const float *, const float *);
-extern "C" int func_001D1720(GamMan *, unsigned int, int);
 extern "C" void func_001D890C(ObjStat *, float *);
 extern "C" int func_0010423C(int, int);
 extern "C" int func_001D19A8(GamMan *, unsigned int);
@@ -948,8 +947,6 @@ extern ObjStat *D_007A3350;
 extern ObjStat *D_007A3354;
 extern "C" int func_001694CC(EmyOut *, int);
 extern "C" int func_00169F94(unsigned int, int, unsigned int, float);
-extern "C" void func_001D10D0(GamMan *, unsigned int, int);
-extern "C" void func_001D1410(GamMan *, unsigned int, int);
 extern "C" void func_001FAC60(unsigned int, void *, int, int, int, unsigned int, int);
 extern "C" void func_00202F10(TskEnemyMove *);
 extern "C" int PigOutTackle__vfunc_03(PigOutTackle *self)

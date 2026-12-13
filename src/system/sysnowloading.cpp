@@ -2847,8 +2847,6 @@ extern "C" void loading9D_func_001D024C(int, unsigned int, float) asm("func_001D
 extern "C" void loading9D_func_001D080C(...) asm("func_001D080C");
 extern "C" void loading9D_func_001D091C(...) asm("func_001D091C");
 extern "C" void loading9D_func_001D0C64(...) asm("func_001D0C64");
-extern "C" void loading9D_func_001D10D0(...) asm("func_001D10D0");
-extern "C" void loading9D_func_001D1410(...) asm("func_001D1410");
 extern "C" void loading9D_func_001D1838(...) asm("func_001D1838");
 extern "C" void loading9D_func_001D18C4(...) asm("func_001D18C4");
 extern "C" void loading9D_func_001D1D5C(...) asm("func_001D1D5C");
@@ -2921,10 +2919,10 @@ extern "C" int func_00209D4C(unsigned int arg0, int arg1, int arg2, int arg3, in
             loading9D_func_001D1F74((int)&D_007812C0, arg5, stack.sp0, stack.sp4);
             break;
         case 0xC:
-            loading9D_func_001D10D0((int)&D_007812C0, arg5, stack.sp0);
+            func_001D10D0(&D_007812C0, arg5, stack.sp0);
             break;
         case 0xD:
-            loading9D_func_001D1410((int)&D_007812C0, arg5, stack.sp0);
+            func_001D1410(&D_007812C0, arg5, stack.sp0);
             break;
         case 0xF:
             base4 = (int)&D_007812C0;
@@ -2974,9 +2972,9 @@ extern "C" int func_00209D4C(unsigned int arg0, int arg1, int arg2, int arg3, in
         case 0x28:
             temp_a0 = (int)&D_007812C0;
             if (stack.sp0 != 0) {
-                loading9D_func_001D10D0(temp_a0, arg5, (int)1);
+                func_001D10D0((GamMan *)temp_a0, arg5, (int)1);
             } else {
-                loading9D_func_001D1410(temp_a0, arg5, (int)1);
+                func_001D1410((GamMan *)temp_a0, arg5, (int)1);
             }
             break;
         case 0x29:

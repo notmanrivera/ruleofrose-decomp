@@ -36,8 +36,6 @@ extern "C" void func_001687BC(EmyOut *, int, int);
 extern "C" int func_001694CC(EmyOut *, int);
 extern "C" void func_00176CC8(void *, BdlDeadEffParam *);
 extern "C" int func_00180EEC(int, int, int);
-extern "C" void func_001D10D0(void *, int, int);
-extern "C" void func_001D1410(void *, int, int);
 extern "C" void func_001DA228(void *, int, void *);
 extern "C" void func_00202F10(void *);
 

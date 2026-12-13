@@ -13,8 +13,6 @@ extern "C" void func_001DA228(void *, int, void *);
 extern "C" void func_001DA740(void *, int, ...);
 extern "C" void func_001D890C(void *, float *);
 extern "C" void func_001D89C4(void *, float *);
-extern "C" void func_001D10D0(GamMan *, unsigned int, int);
-extern "C" void func_001D1410(GamMan *, unsigned int, int);
 extern "C" void func_001D23F8(GamMan *, int, int);
 extern "C" void func_00162B50(EmyManager *, int);
 extern "C" void func_001F5680(int, unsigned int);

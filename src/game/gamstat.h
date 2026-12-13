@@ -122,7 +122,6 @@ void func_001C845C(GamMan *);
 void func_001CC044(GamMan *, int, unsigned int, int, unsigned short, void *);
 void func_001CEA44(GamMan *, int);
 int func_001D046C(GamMan *, unsigned int);
-int func_001D1720(GamMan *, unsigned int, int);
 ACHRstat *func_001D2B8C(GamMan *, unsigned int);
 ObjStat *func_001D2BA8(GamMan *, unsigned int);
 ObjStat *func_001D2D00(GamMan *, unsigned int);

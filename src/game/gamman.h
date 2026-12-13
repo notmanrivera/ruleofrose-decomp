@@ -361,4 +361,12 @@ extern GamMan D_007812C0;
 // Still asm (game/gamman.cpp).
 extern "C" int func_001C6C38(GamMan *theGamMan);    // 0-2 or -1: which sound-id column is in use
 
+// game/gamman.cpp: the state bits (ObjStat m_flg) of the object with id
+// `oid`. func_001D10D0 and func_001D1410 change them (callers use the two as
+// a pair on the same bits) and return the lookup's result, 0 when no object
+// has that id; func_001D1720 returns whether any of `flags` is set.
+extern "C" int func_001D10D0(GamMan *self, unsigned int oid, int flags);
+extern "C" int func_001D1410(GamMan *self, unsigned int oid, int flags);
+extern "C" int func_001D1720(GamMan *self, unsigned int oid, int flags);
+
 #endif

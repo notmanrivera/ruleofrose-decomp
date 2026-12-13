@@ -141,8 +141,6 @@ extern "C" int func_0016968C(void *, int);
 extern "C" int func_001696FC(void *, int);
 extern "C" int func_00169BAC(float, float, int, int, void *);
 extern "C" unsigned short func_001CBEDC(void *, unsigned int);
-extern "C" void func_001D10D0(void *, int, int);
-extern "C" void func_001D1410(void *, int, int);
 extern "C" int func_001D19A8(void *, int);
 extern "C" void func_001D23F8(void *, int, int);
 extern "C" void func_001DA228(void *, int, void *);

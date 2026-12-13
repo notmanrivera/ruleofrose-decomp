@@ -302,8 +302,6 @@ extern "C" int func_001D890C(ACHRstat *, float *);
 extern "C" float func_001D7DE4(void *, float *);
 extern "C" int func_00176CC8(void *, void *);
 extern "C" void func_0016913C(EmyOut *);
-extern "C" void func_001D1410(void *, unsigned int, unsigned int);
-extern "C" void func_001D10D0(void *, unsigned int, unsigned int);
 extern "C" void func_00165570(EmyMain *);
 extern "C" void func_001687BC(EmyOut *theOut, int theMtn, int theFlg);
 extern "C" void func_001DA228(ACHRstat *, int, void *);
@@ -416,8 +414,6 @@ INCLUDE_RODATA("asm/nonmatchings/unk/DwfOutFort", D_002F11B8);
 extern int D_002F11F8[];
 extern int *D_007B205C;
 extern "C" void func_001DA740(ACHRstat *obj, int kind, void *val);
-extern "C" void func_001D10D0(void *world, unsigned int oid, unsigned int flg);
-extern "C" void func_001D1410(void *world, unsigned int oid, unsigned int flg);
 extern "C" void func_001687BC(EmyOut *out, int mtn, int flg);
 extern "C" void func_001689E8(EmyOut *out);
 extern "C" int DwfOutDead__vfunc_03(DwfOutDead *self)
