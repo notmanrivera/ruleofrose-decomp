@@ -285,15 +285,17 @@ extern "C" int func_00151448(NorMain *self)
     return (unsigned int)~v >> 0x1F;
 }
 
-// NON_MATCHING: 30/43 differ, 1 reloc differs (size 0xAC, game 0xA8), 10 edits
-#ifdef NON_MATCHING
 extern "C" int NorMain__vfunc_07(NorMain *self)
 {
-    unsigned short sp0;
     int flag;
+    unsigned short sp0;
 
     func_001CB460(&D_007812C0, 0x1B, &sp0);
-    flag = (int)sp0 < ((self->m_unk234 * 3) >> 2);
+    flag = false;
+    if ((int)sp0 < ((self->m_unk234 * 3) >> 2))
+    {
+        flag = true;
+    }
     if (self->m_unk1E8 >= 0xE11) {
         flag = 1;
     }
@@ -304,11 +306,11 @@ extern "C" int NorMain__vfunc_07(NorMain *self)
     if (self->m_unk230 != 0 || flag == 0) {
         return 0;
     }
-    return 1;
+    else
+    {
+        return 1;
+    }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/unk/NorMain", NorMain__vfunc_07);
-#endif
 
 extern "C" void func_00151508(NorMain *self)
 {
