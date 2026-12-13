@@ -55,6 +55,9 @@ struct EmyObjStatView {
     unsigned short m_hp;                // +0x126
 };
 
+class TskEnemyMove;                     // unk/TskEnemyMove.h
+class TskEnemyTurn;                     // unk/002039A4.h
+
 // Base enemy controller (size 0x204, vtable at +0x200).
 // Derived *Main classes place their own fields starting at +0x204.
 struct EmyMain {
@@ -105,9 +108,9 @@ struct EmyMain {
     int m_unk1E4;                       // +0x1E4
     int m_unk1E8;                       // +0x1E8
     int m_unk1EC;                       // +0x1EC
-    void *m_unk1F0;                     // +0x1F0
+    TskEnemyMove *m_unk1F0;             // +0x1F0
     int m_unk1F4;                       // +0x1F4
-    void *m_unk1F8;                     // +0x1F8
+    TskEnemyTurn *m_unk1F8;             // +0x1F8
     int m_unk1FC;                       // +0x1FC
     void *m_vtbl;                       // +0x200 (_vt$7EmyMain / derived)
 
