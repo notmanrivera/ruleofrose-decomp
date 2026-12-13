@@ -199,7 +199,7 @@ def main():
         sys.exit(f"no disc image at {ISO}: pass --iso or set ROR_ISO")
     # freeze the matching ELF: builds may run while this does
     src = ROOT / "build/SLUS_214.48.elf"
-    if not (ROOT / "build/ok").exists() or src.read_bytes()[:4] != b"ELF":
+    if not (ROOT / "build/ok").exists() or src.read_bytes()[:4] != b"\x7fELF":
         sys.exit("no finished matching build (build/ok): build first")
     (OUT.parent).mkdir(parents=True, exist_ok=True)
     (OUT.parent / "game.elf").write_bytes(src.read_bytes())

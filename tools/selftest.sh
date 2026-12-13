@@ -25,7 +25,7 @@ for f in files:
     if p.suffix in (".py", ".sh") or f == "tools/dock":
         if b"\r\n" in b:
             print(f"FAIL CRLF line endings: {f}"); bad = 1
-        if any(c < 9 or 13 < c < 32 for c in b if c != 27):
+        if any(c < 9 or 13 < c < 32 or c == 127 for c in b if c != 27):
             print(f"FAIL control byte in {f}"); bad = 1
     if p.suffix == ".py":
         try:
