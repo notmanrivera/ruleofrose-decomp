@@ -182,7 +182,7 @@ NorMain::~NorMain()
 
 extern "C" void NorMain__vfunc_04(NorMain *self)
 {
-    if (self->m_unk28 != 0 && self->m_nextState == -1) {
+    if (self->m_thinkEnable != 0 && self->m_nextState == -1) {
         if (self->m_unk218 != 0 && func_0015122C(self) != 0) {
             self->m_nextState = 5;
             return;
@@ -289,7 +289,7 @@ int NorMain::enterState()
     if (cur != 0) {
         if (cur >= 0) {
             if (cur < 9) {
-                EmyOut *obj = self->m_unk48[cur];
+                EmyOut *obj = self->m_outs[cur];
                 self->m_curOut = obj;
                 ((NorOutVtbl3 *)obj)->v2();
             }

@@ -157,78 +157,78 @@ extern "C" void func_001583D4(GotMain *self)
     out = static_cast<EmyOut *>(operator new(0x38));
     __6EmyOutiPvP7EmyMain(out, self->m_id, self->m_objStat, self);
     out->m_vtbl = &_vt$15DwfOutDisappear;
-    self->m_unk48[1] = out;
+    self->m_outs[1] = out;
 
     out = static_cast<EmyOut *>(operator new(0x38));
     __6EmyOutiPvP7EmyMain(out, self->m_id, self->m_objStat, self);
     out->m_vtbl = &_vt$12DwfOutAppear;
-    self->m_unk48[2] = out;
+    self->m_outs[2] = out;
 
     out = static_cast<EmyOut *>(operator new(0x84));
     __6EmyOutiPvP7EmyMain(out, self->m_id, self->m_objStat, self);
     out->m_vtbl = &_vt$13DwfOutAtkNear;
-    self->m_unk48[3] = out;
+    self->m_outs[3] = out;
 
     out = static_cast<EmyOut *>(operator new(0x40));
     __6EmyOutiPvP7EmyMain(out, self->m_id, self->m_objStat, self);
     out->m_vtbl = &_vt$10DwfOutDead;
-    self->m_unk48[4] = out;
+    self->m_outs[4] = out;
 
     out = static_cast<EmyOut *>(operator new(0x48));
     __6EmyOutiPvP7EmyMain(out, self->m_id, self->m_objStat, self);
     out->m_vtbl = &_vt$12DwfOutStared;
-    self->m_unk48[5] = out;
+    self->m_outs[5] = out;
 
     out = static_cast<EmyOut *>(operator new(0x40));
     __6EmyOutiPvP7EmyMain(out, self->m_id, self->m_objStat, self);
     out->m_vtbl = &_vt$9DwfOutWin;
-    self->m_unk48[6] = out;
+    self->m_outs[6] = out;
 
     out = static_cast<EmyOut *>(operator new(0x38));
     __6EmyOutiPvP7EmyMain(out, self->m_id, self->m_objStat, self);
     out->m_vtbl = &_vt$11DwfOutSerch;
-    self->m_unk48[7] = out;
+    self->m_outs[7] = out;
 
     out = static_cast<EmyOut *>(operator new(0x50));
     __6EmyOutiPvP7EmyMain(out, self->m_id, self->m_objStat, self);
     out->m_vtbl = &_vt$10DwfOutWalk;
-    self->m_unk48[8] = out;
+    self->m_outs[8] = out;
 
     out = static_cast<EmyOut *>(operator new(0x38));
     __6EmyOutiPvP7EmyMain(out, self->m_id, self->m_objStat, self);
     out->m_vtbl = &_vt$10DwfOutWait;
-    self->m_unk48[9] = out;
+    self->m_outs[9] = out;
 
     out = static_cast<EmyOut *>(operator new(0x40));
     __6EmyOutiPvP7EmyMain(out, self->m_id, self->m_objStat, self);
     out->m_vtbl = &_vt$12DwfOutAtkFar;
-    self->m_unk48[10] = out;
+    self->m_outs[10] = out;
 
     out = static_cast<EmyOut *>(operator new(0x40));
     __6EmyOutiPvP7EmyMain(out, self->m_id, self->m_objStat, self);
     out->m_vtbl = &_vt$12DwfOutPickup;
-    self->m_unk48[11] = out;
+    self->m_outs[11] = out;
 
     out = static_cast<EmyOut *>(operator new(0x68));
     __6EmyOutiPvP7EmyMain(out, self->m_id, self->m_objStat, self);
     out->m_vtbl = &_vt$10DwfOutFort;
-    self->m_unk48[13] = out;
+    self->m_outs[13] = out;
 
     out = static_cast<EmyOut *>(operator new(0x44));
     __6EmyOutiPvP7EmyMain(out, self->m_id, self->m_objStat, self);
     out->m_vtbl = &_vt$14DwfOutIrritate;
-    self->m_unk48[14] = out;
+    self->m_outs[14] = out;
 
     out = static_cast<EmyOut *>(operator new(0x3C));
     __6EmyOutiPvP7EmyMain(out, self->m_id, self->m_objStat, self);
     out->m_vtbl = &_vt$11GotOutParts;
-    self->m_unk48[12] = out;
+    self->m_outs[12] = out;
 
-    self->m_unk48[15] = new GotOutTest(self);
+    self->m_outs[15] = new GotOutTest(self);
 
     self->m_unk268 = func_00159800(static_cast<GotObjStatView *>(self->m_objStat));
     self->m_unk26C = func_00159AF8(static_cast<ACHRstat *>(self->m_objStat));
-    self->m_unk06 = func_0010423C(0, 2);
+    self->m_variant = func_0010423C(0, 2);
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/unk/GotMain", func_001583D4);
@@ -246,7 +246,7 @@ extern "C" void GotMain__vfunc_04(GotMain *self)
         self->m_unk268 = func_00159800(static_cast<GotObjStatView *>(self->m_objStat));
         self->m_unk26C = func_00159AF8(static_cast<ACHRstat *>(self->m_objStat));
     }
-    if (self->m_unk28 != 0 && self->m_unk2C != 0 && self->m_nextState == -1) {
+    if (self->m_thinkEnable != 0 && self->m_unk2C != 0 && self->m_nextState == -1) {
         if (self->m_condFlags[21] != 0 && func_00159788(self) != 0) {
             self->m_nextState = 21;
         }
@@ -451,7 +451,7 @@ int GotMain::enterState()
     if (v != 0) {
         if (v >= 0) {
             if (v < 0x10) {
-                obj = ((EmyOut **)self->m_unk48)[v];
+                obj = ((EmyOut **)self->m_outs)[v];
                 self->m_curOut = obj;
                 vt = (GotVtblEntry *)((char *)obj->m_vtbl + 0x10);
                 ((void (*)(void *))vt->m_fn)((char *)obj + vt->m_delta);

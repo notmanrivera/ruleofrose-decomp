@@ -503,47 +503,47 @@ extern "C" void func_00145020(HfmMain *self) {
     out = (EmyOut *)operator new(0x4C);
     __6EmyOutiPvP7EmyMain(out, self->m_id, self->m_objStat, self);
     out->m_vtbl = &_vt$10HfmOutWalk;
-    self->m_unk48[1] = out;
+    self->m_outs[1] = out;
 
     out = (EmyOut *)operator new(0x68);
     __6EmyOutiPvP7EmyMain(out, self->m_id, self->m_objStat, self);
     out->m_vtbl = &_vt$10HfmOutSlap;
-    self->m_unk48[2] = out;
+    self->m_outs[2] = out;
 
     out = (EmyOut *)operator new(0x3C);
     __6EmyOutiPvP7EmyMain(out, self->m_id, self->m_objStat, self);
     out->m_vtbl = &_vt$12HfmOutBitten;
-    self->m_unk48[3] = out;
+    self->m_outs[3] = out;
 
     out = (EmyOut *)operator new(0x44);
     __6EmyOutiPvP7EmyMain(out, self->m_id, self->m_objStat, self);
     out->m_vtbl = &_vt$13HfmOutCounter;
-    self->m_unk48[5] = out;
+    self->m_outs[5] = out;
 
     out = (EmyOut *)operator new(0x38);
     __6EmyOutiPvP7EmyMain(out, self->m_id, self->m_objStat, self);
     out->m_vtbl = &_vt$11HfmOutBreak;
-    self->m_unk48[4] = out;
+    self->m_outs[4] = out;
 
     out = (EmyOut *)operator new(0x98);
     __6EmyOutiPvP7EmyMain(out, self->m_id, self->m_objStat, self);
     out->m_vtbl = &_vt$10HfmOutRide;
-    self->m_unk48[6] = out;
+    self->m_outs[6] = out;
 
     out = (EmyOut *)operator new(0x38);
     __6EmyOutiPvP7EmyMain(out, self->m_id, self->m_objStat, self);
     out->m_vtbl = &_vt$10HfmOutDead;
-    self->m_unk48[7] = out;
+    self->m_outs[7] = out;
 
     out = (EmyOut *)operator new(0x3C);
     __6EmyOutiPvP7EmyMain(out, self->m_id, self->m_objStat, self);
     out->m_vtbl = &_vt$9HfmOutWin;
-    self->m_unk48[8] = out;
+    self->m_outs[8] = out;
 
     out = (EmyOut *)operator new(0x38);
     __6EmyOutiPvP7EmyMain(out, self->m_id, self->m_objStat, self);
     out->m_vtbl = &_vt$10HfmOutTest;
-    self->m_unk48[9] = out;
+    self->m_outs[9] = out;
 
     func_001DA228(self->m_objStat, 0x18, &param);
     param.m_unk04 = 2;
@@ -587,7 +587,7 @@ extern "C" void HfmMain__vfunc_04(HfmMain *self)
     int next;
     int seen;
 
-    if ((self->m_unk28 != 0) && (next = self->m_nextState, (next == -1))) {
+    if ((self->m_thinkEnable != 0) && (next = self->m_nextState, (next == -1))) {
         if ((self->m_unk208 != 0) && (func_001442DC(self->m_id) != next)) {
             self->m_nextState = 1;
             self->m_unk234 = func_0010423C(0x3C, 0x78);
@@ -694,7 +694,7 @@ int HfmMain::enterState()
 
     cur = self->m_curState;
     if (HfmStateBelowLimit(cur) && (cur > 0)) {
-        obj = ((EmyOut **)self->m_unk48)[cur];
+        obj = ((EmyOut **)self->m_outs)[cur];
         self->m_curOut = obj;
         vt = (HfmVtblEntry *)((char *)obj->m_vtbl + 0x10);
         ((void (*)(void *))vt->m_fn)((char *)obj + vt->m_delta);
@@ -813,7 +813,7 @@ int HfmOutWalk::exec()
             break;
         case 1:
             if (self->m_unk24 != 0) {
-                self->m_owner->m_unk1F0->stop();
+                self->m_owner->m_moveTask->stop();
                 self->setStep(0);
             }
             break;
@@ -1008,7 +1008,7 @@ int HfmOutWalk2::exec()
             break;
         case 1:
             if (self->m_unk24 != 0) {
-                self->m_owner->m_unk1F0->stop();
+                self->m_owner->m_moveTask->stop();
                 self->setStep(0);
             }
             break;
@@ -1325,7 +1325,7 @@ extern "C" int func_00147840(HfmOutRide *self)
     switch (self->m_step) {
     case 0:
         if (self->m_unk24 != 0) {
-            self->m_owner->m_unk1F0->stop();
+            self->m_owner->m_moveTask->stop();
             if (self->m_unk24 == 2) {
                 return 8;
             }
@@ -1593,7 +1593,7 @@ extern "C" int func_001484EC(HfmOutRide *self)
     switch (self->m_step) {
         case 0:
             if (self->m_unk24 != 0) {
-                self->m_owner->m_unk1F0->stop();
+                self->m_owner->m_moveTask->stop();
                 if (self->m_unk24 == 2) {
                     return 8;
                 }
@@ -1791,7 +1791,7 @@ int HfmOutWin::exec()
 {
     HfmOutWin *self = this;
     if ((self->m_step == 0) && (self->m_unk24 != 0)) {
-        self->m_owner->m_unk1F0->stop();
+        self->m_owner->m_moveTask->stop();
         func_001680A0(self, 0x16, 0x100);
         self->m_step = 1;
     }

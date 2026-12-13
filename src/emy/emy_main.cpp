@@ -127,7 +127,7 @@ extern "C" void func_001629C0(EmyManager *self)
             continue;
         }
         func_00166434(e);
-        int *sub = &e->m_unk1C8;
+        int *sub = &e->m_groupNo;
         if (sub[0] != 0) {
             EmyGroup *g = &self->m_groups[sub[0]];
             func_00165074(e, g->m_unk0C, g->m_unk10, g->m_unk20);
@@ -616,7 +616,7 @@ extern "C" int func_00163D90()
 {
     EmyMain *p = X_func_001636A4();
     if (p != 0) {
-        return p->m_unk1D8;
+        return p->m_maxHp;
     }
     return 0;
 }
@@ -649,7 +649,7 @@ extern "C" void func_00163E48()
 {
     EmyMain *p = X_func_001636A4();
     if (p != 0) {
-        p->m_unk1F0->stop();
+        p->m_moveTask->stop();
     }
 }
 
@@ -788,22 +788,22 @@ extern "C" void *func_00164118(EmyMain *self, int id, int arg2, void *objStat, i
     self->m_brain = 0;
     self->m_objStat = 0;
     self->m_curOut = 0;
-    self->m_unk28 = 1;
+    self->m_thinkEnable = 1;
     self->m_unk2C = 1;
     self->m_flags30 = 0;
     self->m_unk150 = 0;
     self->m_callback = D_002F14B0;
     self->m_unk1C4 = 1.0f;
-    self->m_unk06 = 0;
+    self->m_variant = 0;
     self->m_unk1EC = 0;
-    self->m_unk1F0 = 0;
-    self->m_unk1F8 = 0;
+    self->m_moveTask = 0;
+    self->m_turnTask = 0;
     X_memset(&self->m_unk154, 0, 0x70);
     self->m_objStat = objStat;
     if (arg6 != 0) {
         func_001DA740(objStat, 0x59, (void *)arg6);
     }
-    return X_memset(self->m_unk48, 0, sizeof(self->m_unk48));
+    return X_memset(self->m_outs, 0, sizeof(self->m_outs));
 }
 
 // EmyMain's destructor (vtable slot 1), named through an asm label (GCC 2.96
@@ -825,7 +825,7 @@ extern "C" void dtor_7EmyMain(EmyMain *self, int flags)
         self->m_brain = 0;
     }
     for (int i = 0; i < 0x28; i++) {
-        EmyOut *out = self->m_unk48[i];
+        EmyOut *out = self->m_outs[i];
         if (out != 0) {
             EmyVtblEntry *entry = (EmyVtblEntry *)out->m_vtbl + 1;
             ((void (*)(char *, int))entry->m_fn)((char *)out + entry->m_delta, 3);

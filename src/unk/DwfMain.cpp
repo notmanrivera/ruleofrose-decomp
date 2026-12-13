@@ -270,77 +270,77 @@ extern "C" void func_0015C304(DwfMain *self)
     out = (EmyOut *)__builtin_new(0x38);
     __6EmyOutiPvP7EmyMain(out, self->m_id, self->m_objStat, self);
     out->m_vtbl = &_vt$15DwfOutDisappear;
-    ((EmyOut **)self->m_unk48)[1] = out;
+    ((EmyOut **)self->m_outs)[1] = out;
 
     out = (EmyOut *)__builtin_new(0x38);
     __6EmyOutiPvP7EmyMain(out, self->m_id, self->m_objStat, self);
     out->m_vtbl = &_vt$12DwfOutAppear;
-    ((EmyOut **)self->m_unk48)[2] = out;
+    ((EmyOut **)self->m_outs)[2] = out;
 
     out = (EmyOut *)__builtin_new(0x84);
     __6EmyOutiPvP7EmyMain(out, self->m_id, self->m_objStat, self);
     out->m_vtbl = &_vt$13DwfOutAtkNear;
-    ((EmyOut **)self->m_unk48)[3] = out;
+    ((EmyOut **)self->m_outs)[3] = out;
 
     out = (EmyOut *)__builtin_new(0x40);
     __6EmyOutiPvP7EmyMain(out, self->m_id, self->m_objStat, self);
     out->m_vtbl = &_vt$10DwfOutDead;
-    ((EmyOut **)self->m_unk48)[4] = out;
+    ((EmyOut **)self->m_outs)[4] = out;
 
     out = (EmyOut *)__builtin_new(0x48);
     __6EmyOutiPvP7EmyMain(out, self->m_id, self->m_objStat, self);
     out->m_vtbl = &_vt$12DwfOutStared;
-    ((EmyOut **)self->m_unk48)[5] = out;
+    ((EmyOut **)self->m_outs)[5] = out;
 
     out = (EmyOut *)__builtin_new(0x40);
     __6EmyOutiPvP7EmyMain(out, self->m_id, self->m_objStat, self);
     out->m_vtbl = &_vt$9DwfOutWin;
-    ((EmyOut **)self->m_unk48)[6] = out;
+    ((EmyOut **)self->m_outs)[6] = out;
 
     out = (EmyOut *)__builtin_new(0x38);
     __6EmyOutiPvP7EmyMain(out, self->m_id, self->m_objStat, self);
     out->m_vtbl = &_vt$11DwfOutSerch;
-    ((EmyOut **)self->m_unk48)[7] = out;
+    ((EmyOut **)self->m_outs)[7] = out;
 
     out = (EmyOut *)__builtin_new(0x50);
     __6EmyOutiPvP7EmyMain(out, self->m_id, self->m_objStat, self);
     out->m_vtbl = &_vt$10DwfOutWalk;
-    ((EmyOut **)self->m_unk48)[8] = out;
+    ((EmyOut **)self->m_outs)[8] = out;
 
     out = (EmyOut *)__builtin_new(0x38);
     __6EmyOutiPvP7EmyMain(out, self->m_id, self->m_objStat, self);
     out->m_vtbl = &_vt$10DwfOutWait;
-    ((EmyOut **)self->m_unk48)[9] = out;
+    ((EmyOut **)self->m_outs)[9] = out;
 
     out = (EmyOut *)__builtin_new(0x40);
     __6EmyOutiPvP7EmyMain(out, self->m_id, self->m_objStat, self);
     out->m_vtbl = &_vt$12DwfOutAtkFar;
-    ((EmyOut **)self->m_unk48)[10] = out;
+    ((EmyOut **)self->m_outs)[10] = out;
 
     out = (EmyOut *)__builtin_new(0x40);
     __6EmyOutiPvP7EmyMain(out, self->m_id, self->m_objStat, self);
     out->m_vtbl = &_vt$12DwfOutPickup;
-    ((EmyOut **)self->m_unk48)[11] = out;
+    ((EmyOut **)self->m_outs)[11] = out;
 
     out = (EmyOut *)__builtin_new(0x3C);
     __6EmyOutiPvP7EmyMain(out, self->m_id, self->m_objStat, self);
     out->m_vtbl = &_vt$11DwfOutParts;
-    ((EmyOut **)self->m_unk48)[12] = out;
+    ((EmyOut **)self->m_outs)[12] = out;
 
     out = (EmyOut *)__builtin_new(0x68);
     __6EmyOutiPvP7EmyMain(out, self->m_id, self->m_objStat, self);
     out->m_vtbl = &_vt$10DwfOutFort;
-    ((EmyOut **)self->m_unk48)[13] = out;
+    ((EmyOut **)self->m_outs)[13] = out;
 
     out = (EmyOut *)__builtin_new(0x44);
     __6EmyOutiPvP7EmyMain(out, self->m_id, self->m_objStat, self);
     out->m_vtbl = &_vt$14DwfOutIrritate;
-    ((EmyOut **)self->m_unk48)[14] = out;
+    ((EmyOut **)self->m_outs)[14] = out;
 
     out = (EmyOut *)__builtin_new(0x38);
     __6EmyOutiPvP7EmyMain(out, self->m_id, self->m_objStat, self);
     out->m_vtbl = &_vt$10DwfOutTest;
-    ((EmyOut **)self->m_unk48)[15] = out;
+    ((EmyOut **)self->m_outs)[15] = out;
 
     func_001DA228(self->m_objStat, 0x18, &stack);
     {
@@ -348,7 +348,7 @@ extern "C" void func_0015C304(DwfMain *self)
         stack.sp4 = one;
         func_001DA740(actor, 0x18, &stack);
     }
-    self->m_unk06 = func_0010423C(0, 2);
+    self->m_variant = func_0010423C(0, 2);
     self->m_unk07 = func_0010423C(0, 3);
     self->m_unk26C = func_0015DAA8(self->m_objStat);
     self->m_unk270 = func_0015DD74(self->m_objStat);
@@ -377,7 +377,7 @@ extern "C" void DwfMain__vfunc_04(DwfMain *self)
         self->m_unk26C = func_0015DAA8(self->m_objStat);
         self->m_unk270 = func_0015DD74(self->m_objStat);
     }
-    if ((self->m_unk28 != 0) && (self->m_unk2C != 0) && (self->m_nextState == -1)) {
+    if ((self->m_thinkEnable != 0) && (self->m_unk2C != 0) && (self->m_nextState == -1)) {
         if ((self->m_condFlags[21] != 0) && (func_0015DA00(self) != 0)) {
             self->m_nextState = 0x15;
         }
@@ -1269,7 +1269,7 @@ int DwfOutAppear::exec()
         func_001D1410(&D_007812C0, self->m_id, 0x40);
         func_001D10D0(&D_007812C0, self->m_id, 0x10000000);
         func_001D10D0(&D_007812C0, self->m_id, 0x400);
-        func_001687BC(self, D_007B2294[self->m_owner->m_unk1C8].m_anim, 0);
+        func_001687BC(self, D_007B2294[self->m_owner->m_groupNo].m_anim, 0);
         self->m_step = 1;
         break;
     case 1:
@@ -1381,7 +1381,7 @@ int DwfOutSerch::exec()
             var_s1 = 0x16;
             break;
         }
-        self->m_owner->m_unk1F0->stop();
+        self->m_owner->m_moveTask->stop();
     }
     return var_s1;
 }

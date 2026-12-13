@@ -63,7 +63,7 @@ class TskEnemyTurn;                     // unk/TskEnemyTurn.h
 struct EmyMain {
     int m_id;                           // +0x00: enemy id (matched by EmyManager)
     unsigned short m_unk04;             // +0x04
-    unsigned char m_unk06;              // +0x06
+    unsigned char m_variant;            // +0x06
     unsigned char m_unk07;              // +0x07
     int m_unk08;                        // +0x08
     int m_unk0C;                        // +0x0C
@@ -73,7 +73,7 @@ struct EmyMain {
     EmyBrain *m_brain;                  // +0x1C
     void *m_objStat;                    // +0x20 (EmyObjStatView * / ACHRstat *)
     int m_nextState;                    // +0x24 (-1 = none)
-    int m_unk28;                        // +0x28
+    int m_thinkEnable;                  // +0x28
     int m_unk2C;                        // +0x2C
     int m_flags30;                      // +0x30
     int m_unk34;                        // +0x34
@@ -81,7 +81,7 @@ struct EmyMain {
     int m_curState;                     // +0x3C
     int m_stateChanged;                 // +0x40
     EmyOut *m_curOut;                   // +0x44
-    EmyOut *m_unk48[0x28];              // +0x48..+0xE7
+    EmyOut *m_outs[0x28];               // +0x48..+0xE7
     int m_unkE8;                        // +0xE8
     union {
         int m_stateModes[15];           // +0xEC..+0x127
@@ -98,19 +98,19 @@ struct EmyMain {
     int m_unk16C;                       // +0x16C
     unsigned char m_pad170[0x54];       // +0x170..+0x1C3
     float m_unk1C4;                     // +0x1C4
-    int m_unk1C8;                       // +0x1C8
+    int m_groupNo;                      // +0x1C8
     int m_unk1CC;                       // +0x1CC
     unsigned short m_unk1D0;            // +0x1D0
     unsigned short m_unk1D2;            // +0x1D2
     int m_unk1D4;                       // +0x1D4
-    int m_unk1D8;                       // +0x1D8 (low ushort = max HP)
+    int m_maxHp;                        // +0x1D8 (low ushort = max HP)
     EmyMemFn m_callback;                // +0x1DC..+0x1E3
     int m_unk1E4;                       // +0x1E4
     int m_unk1E8;                       // +0x1E8
     int m_unk1EC;                       // +0x1EC
-    TskEnemyMove *m_unk1F0;             // +0x1F0
+    TskEnemyMove *m_moveTask;           // +0x1F0
     int m_unk1F4;                       // +0x1F4
-    TskEnemyTurn *m_unk1F8;             // +0x1F8
+    TskEnemyTurn *m_turnTask;           // +0x1F8
     int m_unk1FC;                       // +0x1FC
     void *m_vtbl;                       // +0x200 (_vt$7EmyMain / derived)
 

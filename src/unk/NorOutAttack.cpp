@@ -268,7 +268,7 @@ extern "C" int func_001519B8(NorOutAttack *self)
     switch (state) {
         case 0:
             if (self->m_unk24 != 0) {
-                self->m_owner->m_unk1F0->stop();
+                self->m_owner->m_moveTask->stop();
                 arrived = self->m_unk24;
                 if (arrived == 1) {
                     func_001D10D0(&D_007812C0, (unsigned int)self->m_id, 0x20000000);
@@ -383,7 +383,7 @@ extern "C" int func_00151F1C(NorOutAttack *self)
     case 0:
         if (self->m_unk28 != 0) {
             int off = 0x18E00;
-            ((EmyOut *)self->m_owner->m_unk1F8)->m_step = 0;
+            ((EmyOut *)self->m_owner->m_turnTask)->m_step = 0;
             func_00166B74(self, pos);
             func_001E5250((void *)((int)&D_007812C0 + off), 0x3B8, 1, pos, 0, 0);
             func_001680A0(self, 0x12, 0);
@@ -429,11 +429,11 @@ extern "C" int func_001520CC(NorOutAttack *self)
         case 0:
             arrived = self->m_unk24;
             if (arrived == 2) {
-                self->m_owner->m_unk1F0->stop();
+                self->m_owner->m_moveTask->stop();
                 return 9;
             }
             if ((arrived == 1) || ((unsigned int)self->m_unk3C >= (unsigned int)self->m_unk38)) {
-                self->m_owner->m_unk1F0->stop();
+                self->m_owner->m_moveTask->stop();
                 func_001694CC(self, 0x53);
                 func_001694CC(self, 0x63);
                 self->m_unk64 = 0;
@@ -549,7 +549,7 @@ extern "C" int func_00152544(NorOutAttack *self)
     switch ((unsigned int)self->m_step) {
         case 0:
             if (self->m_unk24 != 0) {
-                self->m_owner->m_unk1F0->stop();
+                self->m_owner->m_moveTask->stop();
                 unsigned int arrived_2 = (unsigned int)self->m_unk24;
                 if (arrived_2 == 1) {
                     func_00167D88(self, &stack, 63.0f);
@@ -980,7 +980,7 @@ walk_after:
 
         case 1:
             if (self->m_unk24 != 0) {
-                self->m_owner->m_unk1F0->stop();
+                self->m_owner->m_moveTask->stop();
                 self->m_unk40 = 0U;
                 self->m_step = 0;
             }
@@ -1169,7 +1169,7 @@ int NorOutCoax::exec()
     switch (self->m_step) {
     case 0:
         if (self->m_unk28 != 0) {
-            ((EmyOut *)self->m_owner->m_unk1F8)->m_step = 0;
+            ((EmyOut *)self->m_owner->m_turnTask)->m_step = 0;
             func_001694CC(self, 0x59);
             func_001680A0(self, 0x12, 0);
             self->m_step = 1;

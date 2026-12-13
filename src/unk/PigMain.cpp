@@ -193,86 +193,86 @@ extern "C" void func_0015A17C(PigMain *self)
     out = (EmyOut *)operator new(0x38);
     __6EmyOutiPvP7EmyMain(out, self->m_id, self->m_objStat, self);
     out->m_vtbl = &_vt$15DwfOutDisappear;
-    self->m_unk48[1] = out;
+    self->m_outs[1] = out;
 
     out = (EmyOut *)operator new(0x38);
     __6EmyOutiPvP7EmyMain(out, self->m_id, self->m_objStat, self);
     out->m_vtbl = &_vt$12DwfOutAppear;
-    self->m_unk48[2] = out;
+    self->m_outs[2] = out;
 
     out = (EmyOut *)operator new(0x84);
     __6EmyOutiPvP7EmyMain(out, self->m_id, self->m_objStat, self);
     out->m_vtbl = &_vt$13DwfOutAtkNear;
-    self->m_unk48[3] = out;
+    self->m_outs[3] = out;
 
     out = (EmyOut *)operator new(0x40);
     __6EmyOutiPvP7EmyMain(out, self->m_id, self->m_objStat, self);
     out->m_vtbl = &_vt$10DwfOutDead;
-    self->m_unk48[4] = out;
+    self->m_outs[4] = out;
 
     out = (EmyOut *)operator new(0x48);
     __6EmyOutiPvP7EmyMain(out, self->m_id, self->m_objStat, self);
     out->m_vtbl = &_vt$12DwfOutStared;
-    self->m_unk48[5] = out;
+    self->m_outs[5] = out;
 
     out = (EmyOut *)operator new(0x40);
     __6EmyOutiPvP7EmyMain(out, self->m_id, self->m_objStat, self);
     out->m_vtbl = &_vt$9DwfOutWin;
-    self->m_unk48[6] = out;
+    self->m_outs[6] = out;
 
     out = (EmyOut *)operator new(0x38);
     __6EmyOutiPvP7EmyMain(out, self->m_id, self->m_objStat, self);
     out->m_vtbl = &_vt$11DwfOutSerch;
-    self->m_unk48[7] = out;
+    self->m_outs[7] = out;
 
     out = (EmyOut *)operator new(0x50);
     __6EmyOutiPvP7EmyMain(out, self->m_id, self->m_objStat, self);
     out->m_vtbl = &_vt$10DwfOutWalk;
-    self->m_unk48[8] = out;
+    self->m_outs[8] = out;
 
     out = (EmyOut *)operator new(0x38);
     __6EmyOutiPvP7EmyMain(out, self->m_id, self->m_objStat, self);
     out->m_vtbl = &_vt$10DwfOutWait;
-    self->m_unk48[9] = out;
+    self->m_outs[9] = out;
 
     out = (EmyOut *)operator new(0x40);
     __6EmyOutiPvP7EmyMain(out, self->m_id, self->m_objStat, self);
     out->m_vtbl = &_vt$12DwfOutAtkFar;
-    self->m_unk48[10] = out;
+    self->m_outs[10] = out;
 
     out = (EmyOut *)operator new(0x40);
     __6EmyOutiPvP7EmyMain(out, self->m_id, self->m_objStat, self);
     out->m_vtbl = &_vt$12DwfOutPickup;
-    self->m_unk48[11] = out;
+    self->m_outs[11] = out;
 
     out = (EmyOut *)operator new(0x3c);
     __6EmyOutiPvP7EmyMain(out, self->m_id, self->m_objStat, self);
     out->m_vtbl = &_vt$11PigOutParts;
-    self->m_unk48[12] = out;
+    self->m_outs[12] = out;
 
     out = (EmyOut *)operator new(0x44);
     __6EmyOutiPvP7EmyMain(out, self->m_id, self->m_objStat, self);
     out->m_vtbl = &_vt$12PigOutTackle;
-    self->m_unk48[13] = out;
+    self->m_outs[13] = out;
 
     out = (EmyOut *)operator new(0x68);
     __6EmyOutiPvP7EmyMain(out, self->m_id, self->m_objStat, self);
     out->m_vtbl = &_vt$10DwfOutFort;
-    self->m_unk48[14] = out;
+    self->m_outs[14] = out;
 
     out = (EmyOut *)operator new(0x44);
     __6EmyOutiPvP7EmyMain(out, self->m_id, self->m_objStat, self);
     out->m_vtbl = &_vt$14DwfOutIrritate;
-    self->m_unk48[15] = out;
+    self->m_outs[15] = out;
 
     out = (EmyOut *)operator new(0x38);
     __6EmyOutiPvP7EmyMain(out, self->m_id, self->m_objStat, self);
     out->m_vtbl = &_vt$10PigOutTest;
-    self->m_unk48[16] = out;
+    self->m_outs[16] = out;
 
     self->m_unk268 = func_0015B5EC((ObjStat *)self->m_objStat);
     self->m_unk26C = func_0015B8B8((ObjStat *)self->m_objStat);
-    self->m_unk06 = func_0010423C(0, 2);
+    self->m_variant = func_0010423C(0, 2);
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/unk/PigMain", func_0015A17C);
@@ -292,7 +292,7 @@ extern "C" void PigMain__vfunc_04(PigMain *self)
         self->m_unk268 = func_0015B5EC(static_cast<ObjStat *>(self->m_objStat));
         self->m_unk26C = func_0015B8B8(static_cast<ObjStat *>(self->m_objStat));
     }
-    if ((self->m_unk28 != 0) && (self->m_unk2C != 0) && (self->m_nextState == -1)) {
+    if ((self->m_thinkEnable != 0) && (self->m_unk2C != 0) && (self->m_nextState == -1)) {
         if ((self->m_condFlags[21] != 0) && (func_0015B574(self) != 0)) {
             self->m_nextState = 0x15;
         }
@@ -502,7 +502,7 @@ int PigMain::enterState()
     if (v != 0) {
         if (v >= 0) {
             if (v < 0x11) {
-                obj = ((EmyOut **)self->m_unk48)[v];
+                obj = ((EmyOut **)self->m_outs)[v];
                 self->m_curOut = obj;
                 vt = (PigVtblEntry *)((char *)obj->m_vtbl + 0x10);
                 ((void (*)(void *))vt->m_fn)((char *)obj + vt->m_delta);
@@ -964,7 +964,7 @@ extern "C" int PigOutTackle__vfunc_03(PigOutTackle *self)
     switch (state) {
     case 0: {
         if (self->m_unk24 != 0) {
-            self->m_owner->m_unk1F0->stop();
+            self->m_owner->m_moveTask->stop();
             int arrived = self->m_unk24;
             if (arrived == 1) {
                 func_001680A0(self, 0x4D, 0);

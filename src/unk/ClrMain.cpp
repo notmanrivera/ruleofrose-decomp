@@ -264,27 +264,27 @@ extern "C" void ClrMain__vfunc_07(ClrMain *self)
     out = (EmyOut *)__builtin_new(0x100);
     __6EmyOutiPvP7EmyMain(out, self->m_id, self->m_objStat, self);
     out->m_vtbl = &_vt$10ClrOutMove;
-    ((EmyOut **)self->m_unk48)[1] = out;
+    ((EmyOut **)self->m_outs)[1] = out;
 
     out = (EmyOut *)__builtin_new(0x19C);
     __6EmyOutiPvP7EmyMain(out, self->m_id, self->m_objStat, self);
     out->m_vtbl = &_vt$9ClrOutAtk;
-    ((EmyOut **)self->m_unk48)[2] = out;
+    ((EmyOut **)self->m_outs)[2] = out;
 
     out = (EmyOut *)__builtin_new(0xE0);
     __6EmyOutiPvP7EmyMain(out, self->m_id, self->m_objStat, self);
     out->m_vtbl = &_vt$8ClrOutUp;
-    ((EmyOut **)self->m_unk48)[3] = out;
+    ((EmyOut **)self->m_outs)[3] = out;
 
     out = (EmyOut *)__builtin_new(0xB0);
     __6EmyOutiPvP7EmyMain(out, self->m_id, self->m_objStat, self);
     out->m_vtbl = &_vt$13ClrOutDeathUp;
-    ((EmyOut **)self->m_unk48)[4] = out;
+    ((EmyOut **)self->m_outs)[4] = out;
 
     out = (EmyOut *)__builtin_new(0xE0);
     __6EmyOutiPvP7EmyMain(out, self->m_id, self->m_objStat, self);
     out->m_vtbl = &_vt$8ClrOutUp;
-    ((EmyOut **)self->m_unk48)[5] = out;
+    ((EmyOut **)self->m_outs)[5] = out;
 
     self->m_dmgCursor = 0;
     for (i = 0; i < 0x40; i++) {
@@ -308,7 +308,7 @@ extern "C" void ClrMain__vfunc_04(ClrMain *self)
     int temp_v0;
     int temp_v1;
 
-    if ((self->m_unk28 != 0) && (self->m_unk2C != 0) && (self->m_nextState == -1)) {
+    if ((self->m_thinkEnable != 0) && (self->m_unk2C != 0) && (self->m_nextState == -1)) {
         if ((self->m_condFlags[13] != 0) && (func_0014E364() != 0)) {
             self->m_nextState = 0xD;
         }
@@ -904,7 +904,7 @@ int ClrOutWin::exec()
 {
     ClrOutWin *self = this;
     if ((self->m_step == 0) && (func_001679B4(self, self->m_unk14, 1, self->m_dist, 0.7853981405496597f) != 0)) {
-        self->m_owner->m_unk1F0->stop();
+        self->m_owner->m_moveTask->stop();
         func_001680A0(self, 0x15, 0x100);
         self->m_step = 1;
     }

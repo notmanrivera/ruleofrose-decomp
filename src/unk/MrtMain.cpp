@@ -13,22 +13,22 @@ extern "C" void func_0014CDE4(MrtMain *self)
     EmyOut *o1 = (EmyOut *)::operator new(sizeof(MrtOutSerch));
     __6EmyOutiPvP7EmyMain(o1, self->m_id, self->m_objStat, self);
     o1->m_vtbl = &_vt$11MrtOutSerch;
-    self->m_unk48[2] = o1;
+    self->m_outs[2] = o1;
 
     EmyOut *o2 = (EmyOut *)::operator new(sizeof(MrtOutSerch));
     __6EmyOutiPvP7EmyMain(o2, self->m_id, self->m_objStat, self);
     o2->m_vtbl = &_vt$11MrtOutSerch;
-    self->m_unk48[3] = o2;
+    self->m_outs[3] = o2;
 
     EmyOut *o3 = (EmyOut *)::operator new(sizeof(MrtOutAtk));
     __6EmyOutiPvP7EmyMain(o3, self->m_id, self->m_objStat, self);
     o3->m_vtbl = &_vt$9MrtOutAtk;
-    self->m_unk48[4] = o3;
+    self->m_outs[4] = o3;
 
     EmyOut *o4 = (EmyOut *)::operator new(sizeof(MrtOutWin));
     __6EmyOutiPvP7EmyMain(o4, self->m_id, self->m_objStat, self);
     o4->m_vtbl = &_vt$9MrtOutWin;
-    self->m_unk48[1] = o4;
+    self->m_outs[1] = o4;
 
     self->m_unk204 = 0;
     self->m_unk238 = 0;
@@ -42,7 +42,7 @@ MrtMain::~MrtMain()
 
 extern "C" void MrtMain__vfunc_04(MrtMain *self)
 {
-    if (self->m_unk28 == 0) {
+    if (self->m_thinkEnable == 0) {
         return;
     }
     if (self->m_unk2C == 0) {
@@ -171,7 +171,7 @@ int MrtMain::enterState()
     if (v != 0) {
         if (v >= 0) {
             if (v < 5) {
-                EmyOut *obj = ((EmyOut **)self->m_unk48)[v];
+                EmyOut *obj = ((EmyOut **)self->m_outs)[v];
                 self->m_curOut = obj;
                 MrtVtblEntry *vt = (MrtVtblEntry *)obj->m_vtbl + 2;
                 ((void (*)(char *))vt->m_fn)((char *)obj + vt->m_delta);

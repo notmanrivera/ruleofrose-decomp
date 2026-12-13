@@ -82,7 +82,7 @@ extern "C" int DwfOutAtkFar__vfunc_03(DwfOutAtkFar *self)
     switch (self->m_step) {
     case 0:
         if (self->m_unk24 != 0) {
-            self->m_owner->m_unk1F0->stop();
+            self->m_owner->m_moveTask->stop();
             if (self->m_unk24 == 1) {
                 func_00160998(self, &ret);
             } else {
@@ -195,7 +195,7 @@ extern "C" int DwfOutStared__vfunc_03(DwfOutStared *self)
     switch (self->m_step) {
     case 0:
         if (self->m_unk28 != 0) {
-            ((EmyOut *)self->m_owner->m_unk1F8)->m_step = 0;
+            ((EmyOut *)self->m_owner->m_turnTask)->m_step = 0;
             DwfAchrView *achr = (DwfAchrView *)self->m_objStat;
             int flags = achr->m_unk3EC;
             int motion;
@@ -287,7 +287,7 @@ int DwfOutWin::exec()
 extern "C" void func_00160D94(DwfOutWin *self)
 {
     if (self->m_step == 0 && self->m_unk24 != 0) {
-        self->m_owner->m_unk1F0->stop();
+        self->m_owner->m_moveTask->stop();
         register EmyOut *receiver PS2_REG("$4") = self;
         char *obj = (char *)self->m_objStat;
         register int animFlags PS2_REG("$6") = 0x100;

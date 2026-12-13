@@ -77,7 +77,7 @@ int BdlOutWin::exec()
 {
     BdlOutWin *self = this;
     if ((self->m_step == 0) && (func_001679B4(self, self->m_unk14, 1, self->m_unk38, 0.7853981405496597f) != 0)) {
-        self->m_owner->m_unk1F0->stop();
+        self->m_owner->m_moveTask->stop();
         self->m_step = 1;
     }
     return -1;

@@ -125,12 +125,12 @@ extern "C" int func_00165074(EmyMain *self, float angle)
         func_001D10D0(&D_007812C0, (unsigned int)self->m_id, 0x40);
         func_001D1410(&D_007812C0, (unsigned int)self->m_id, 0x10000000);
         func_001D1410(&D_007812C0, (unsigned int)self->m_id, 0x400);
-        func_001DA740(self->m_objStat, 0x1B, &self->m_unk1D8);
+        func_001DA740(self->m_objStat, 0x1B, &self->m_maxHp);
         self->m_unk1CC = 3;
         self->m_nextState = 0;
-        func_00162B50(&D_007B2140, self->m_unk1C8);
-        self->m_unk1F0->resume();
-        self->m_unk1F8->resume();
+        func_00162B50(&D_007B2140, self->m_groupNo);
+        self->m_moveTask->resume();
+        self->m_turnTask->resume();
         break;
     case 4:
         func_001D890C((ObjStat *)self->m_objStat, pos);
@@ -144,7 +144,7 @@ extern "C" int func_00165074(EmyMain *self, float angle)
             }
             ((EmyObjStatView *)self->m_objStat)->m_flags |= 0x2000;
             ((EmyObjStatView *)self->m_objStat)->m_flags |= 0x400;
-            func_001DA740(self->m_objStat, 0x1B, &self->m_unk1D8);
+            func_001DA740(self->m_objStat, 0x1B, &self->m_maxHp);
             self->m_unk1CC = 1;
         }
         break;
@@ -400,7 +400,7 @@ int EmyMain::isHpBelowQuarter()
     float v[4];
     (void)v;
 
-    return ((EmyObjStatView *)m_objStat)->m_hp < (unsigned int)((unsigned short)m_unk1D8 >> 2);
+    return ((EmyObjStatView *)m_objStat)->m_hp < (unsigned int)((unsigned short)m_maxHp >> 2);
 }
 
 INCLUDE_ASM("asm/nonmatchings/unk/EmyOut", func_00166128);
@@ -410,7 +410,7 @@ int EmyMain::isHpBelowHalf()
     float v[4];
     (void)v;
 
-    return ((EmyObjStatView *)m_objStat)->m_hp < (unsigned int)((unsigned short)m_unk1D8 >> 1);
+    return ((EmyObjStatView *)m_objStat)->m_hp < (unsigned int)((unsigned short)m_maxHp >> 1);
 }
 
 extern "C" int func_00166198()
@@ -467,7 +467,7 @@ extern "C" void func_0016621C(EmyMain *self)
 
 void EmyMain::setGroup(int theGroup)
 {
-    m_unk1C8 = theGroup;
+    m_groupNo = theGroup;
     m_unk1D4 = 0;
     m_unk1D0 = 0;
     m_unk1CC = 0;
@@ -516,18 +516,18 @@ extern "C" void func_00166434(EmyMain *self)
 
 void EmyMain::setThinkEnable(int theOn)
 {
-    m_unk28 = theOn;
+    m_thinkEnable = theOn;
 }
 
 void EmyMain::pause(int theOn)
 {
     func_001DA130(m_objStat, theOn, 0);
     if (theOn == 1) {
-        m_unk1F0->suspend();
-        return m_unk1F8->suspend();
+        m_moveTask->suspend();
+        return m_turnTask->suspend();
     }
-    m_unk1F0->resume();
-    m_unk1F8->resume();
+    m_moveTask->resume();
+    m_turnTask->resume();
 }
 
 extern "C" void func_00166518(EmyMain *self)
@@ -547,7 +547,7 @@ extern "C" void func_00166534(EmyMain *self)
 
 int EmyMain::selectByVariant(int *tbl)
 {
-    unsigned char idx = m_unk06;
+    unsigned char idx = m_variant;
 
     if (idx == 2) {
         int t = func_0010423C(0, 0x63) < 0x32;

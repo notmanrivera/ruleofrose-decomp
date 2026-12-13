@@ -246,7 +246,7 @@ extern "C" void FshMain__vfunc_04(FshMain *self)
     unsigned char temp_v0;
     int temp_v1;
 
-    if ((self->m_unk28 != 0) && (self->m_unk2C != 0) && (self->m_nextState == -1)) {
+    if ((self->m_thinkEnable != 0) && (self->m_unk2C != 0) && (self->m_nextState == -1)) {
         if ((self->m_unk24C != 0) && (func_0015660C() != 0)) {
             self->m_nextState = 0x12;
         }
@@ -406,7 +406,7 @@ int FshMain::enterState()
     if (v != 0) {
         if (v >= 0) {
             if (v < 0xD) {
-                obj = ((EmyOut **)self->m_unk48)[v];
+                obj = ((EmyOut **)self->m_outs)[v];
                 self->m_curOut = obj;
                 vt = (FshVtblEntry *)((char *)obj->m_vtbl + 0x10);
                 ((void (*)(void *))vt->m_fn)((char *)obj + vt->m_delta);
@@ -885,7 +885,7 @@ extern "C" int FshOutWalk__vfunc_03(FshOutWalk *self)
     }
     case 1:
         if (self->m_unk24 != 0) {
-            self->m_owner->m_unk1F0->stop();
+            self->m_owner->m_moveTask->stop();
             func_001577F8(self, 0);
             func_001682B0(self);
         }
@@ -980,10 +980,10 @@ int FshOutRound::exec()
     if (res != 0) {
         one = 1;
         if (res == one) {
-            self->m_owner->m_unk1F0->stop();
+            self->m_owner->m_moveTask->stop();
             ret = 0x13;
         } else {
-            self->m_owner->m_unk1F0->stop();
+            self->m_owner->m_moveTask->stop();
             ret = 0x14;
         }
     }
@@ -1020,7 +1020,7 @@ extern "C" int FshOutStared__vfunc_03(FshOutStared *self)
         if (self->m_unk28 == 0) {
             return ret;
         }
-        ((EmyOut *)self->m_owner->m_unk1F8)->m_step = 0;
+        ((EmyOut *)self->m_owner->m_turnTask)->m_step = 0;
         stat = (FshObjStatView *)self->m_objStat;
         sel = 0x63;
         if (stat->m_partsFlags & 8) {
@@ -1228,7 +1228,7 @@ int FshOutDead::exec()
             if (--self->m_unk38 == 0) {
                 ret = 0x13;
                 ((FshObjStatView *)self->m_objStat)->m_flags &= ~0x400;
-                buf[0] = self->m_owner->m_unk1D8;
+                buf[0] = self->m_owner->m_maxHp;
                 func_001DA740((void *)self->m_objStat, 0x1B, buf);
                 self->m_owner->m_unk0C = 1;
                 ((FshObjStatView *)self->m_objStat)->m_flags &= ~0x2000;
@@ -1299,7 +1299,7 @@ extern "C" void FshOutDead__vfunc_02(FshOutDead *self)
     ((FshObjStatView *)self->m_objStat)->m_flags |= 0x2000;
     func_001680A0(self, (self->m_owner->m_unk18 != 0) ? 0xB : 0xA, 0x100);
     func_001DA228((void *)self->m_objStat, 0x5E, &sp0);
-    if (sp0 != 0 && self->m_owner->m_unk1C8 == 0) {
+    if (sp0 != 0 && self->m_owner->m_groupNo == 0) {
         self->m_step = 0;
         sp0 -= func_001042EC(1, sp0, 4);
         func_001DA740((void *)self->m_objStat, 0x5E, &sp0);

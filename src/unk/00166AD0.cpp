@@ -61,7 +61,7 @@ extern "C" void func_00166AD0(EmyOutView *arg0)
 
     ((EmyMain *)arg0->m_owner)->setThinkEnable(1);
     func_001D1410(&D_007812C0, arg0->m_oid, 0x400);
-    ((EmyMain *)arg0->m_owner)->m_unk1F0->stop();
+    ((EmyMain *)arg0->m_owner)->m_moveTask->stop();
     arg0->m_owner->m_unk1F8[1] = 0;
     func_001DA07C(arg0->m_achr);
     ((EmyMain *)arg0->m_owner)->setThinkEnable(1);
@@ -401,11 +401,11 @@ extern "C" int func_001677D0(EmyOutView *arg0, int *arg1, int *arg2) {
 extern "C" int func_001679B4(EmyOutView *arg0, unsigned int arg1, int arg2, float fparg0, float fparg1)
 {
     if (!func_001D046C(&D_007812C0, arg1) || arg0->m_unk24 == 2) {
-        ((EmyMain *)arg0->m_owner)->m_unk1F0->stop();
+        ((EmyMain *)arg0->m_owner)->m_moveTask->stop();
         return 2;
     }
     if (Xiffii_func_00169BAC(arg2, fparg0, fparg1, arg1, arg0->m_achr) != 0) {
-        ((EmyMain *)arg0->m_owner)->m_unk1F0->stop();
+        ((EmyMain *)arg0->m_owner)->m_moveTask->stop();
         return 1;
     }
     return 0;

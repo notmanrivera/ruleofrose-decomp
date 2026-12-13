@@ -187,32 +187,32 @@ extern "C" void func_00149D18(BdsMain *self)
     out = (EmyOut *)__builtin_new(0x4C);
     __6EmyOutiPvP7EmyMain(out, self->m_id, self->m_objStat, self);
     out->m_vtbl = &_vt$10BdsOutWalk;
-    self->m_unk48[1] = out;
+    self->m_outs[1] = out;
 
     out = (EmyOut *)__builtin_new(0x38);
     __6EmyOutiPvP7EmyMain(out, self->m_id, self->m_objStat, self);
     out->m_vtbl = &_vt$12BdsOutSearch;
-    self->m_unk48[2] = out;
+    self->m_outs[2] = out;
 
     out = (EmyOut *)__builtin_new(0x44);
     __6EmyOutiPvP7EmyMain(out, self->m_id, self->m_objStat, self);
     out->m_vtbl = &_vt$9BdsOutAtk;
-    self->m_unk48[3] = out;
+    self->m_outs[3] = out;
 
     out = (EmyOut *)__builtin_new(0x3C);
     __6EmyOutiPvP7EmyMain(out, self->m_id, self->m_objStat, self);
     out->m_vtbl = &_vt$9BdsOutWin;
-    self->m_unk48[4] = out;
+    self->m_outs[4] = out;
 
     out = (EmyOut *)__builtin_new(0x3C);
     __6EmyOutiPvP7EmyMain(out, self->m_id, self->m_objStat, self);
     out->m_vtbl = &_vt$12BdsOutStared;
-    self->m_unk48[5] = out;
+    self->m_outs[5] = out;
 
     out = (EmyOut *)__builtin_new(0x38);
     __6EmyOutiPvP7EmyMain(out, self->m_id, self->m_objStat, self);
     out->m_vtbl = &_vt$10BdsOutDead;
-    self->m_unk48[6] = out;
+    self->m_outs[6] = out;
 }
 
 BdsMain::~BdsMain()
@@ -223,7 +223,7 @@ BdsMain::~BdsMain()
 
 extern "C" void BdsMain__vfunc_04(BdsMain *self)
 {
-    if (self->m_unk28 && self->m_unk2C && self->m_nextState == -1) {
+    if (self->m_thinkEnable && self->m_unk2C && self->m_nextState == -1) {
         if (self->m_unk208) {
             if (!func_0014A21C(self)) {
                 if (self->m_unk205) {
@@ -328,7 +328,7 @@ int BdsMain::enterState()
 
     cur = self->m_curState;
     if (BdsStateBelowLimit(cur) && (cur > 0)) {
-        obj = ((EmyOut **)self->m_unk48)[cur];
+        obj = ((EmyOut **)self->m_outs)[cur];
         self->m_curOut = obj;
         vt = (BdsVtblEntry *)((char *)obj->m_vtbl + 0x10);
         ((void (*)(void *))vt->m_fn)((char *)obj + vt->m_delta);
@@ -413,7 +413,7 @@ int BdsOutWalk::exec()
     }
     case 1:
         if (self->m_unk24 != 0) {
-            self->m_owner->m_unk1F0->stop();
+            self->m_owner->m_moveTask->stop();
             func_0014A814(self, 0);
         }
         break;
@@ -643,15 +643,15 @@ int BdsOutSearch::exec()
             break;
         case 1:
             next = 6;
-            self->m_owner->m_unk1F0->stop();
+            self->m_owner->m_moveTask->stop();
             break;
         case 2:
             next = 4;
-            self->m_owner->m_unk1F0->stop();
+            self->m_owner->m_moveTask->stop();
             break;
         default:
             next = 7;
-            self->m_owner->m_unk1F0->stop();
+            self->m_owner->m_moveTask->stop();
             break;
     }
     return next;
@@ -697,7 +697,7 @@ int BdsOutWin::exec()
 {
     BdsOutWin *self = this;
     if ((self->m_step == 0) && (func_001679B4(self, self->m_unk14, 1, self->m_unk38, 0.7853981405496597f) != 0)) {
-        self->m_owner->m_unk1F0->stop();
+        self->m_owner->m_moveTask->stop();
         self->m_step = 1;
     }
     return -1;

@@ -214,32 +214,32 @@ extern "C" void func_00153E40(GrgMain *self)
     out = (EmyOut *)operator new(0x38);
     __6EmyOutiPvP7EmyMain(out, self->m_id, self->m_objStat, self);
     out->m_vtbl = &_vt$11GrgOutCatch;
-    self->m_unk48[1] = out;
+    self->m_outs[1] = out;
 
     out = (EmyOut *)operator new(0x40);
     __6EmyOutiPvP7EmyMain(out, self->m_id, self->m_objStat, self);
     out->m_vtbl = &_vt$10GrgOutWalk;
-    self->m_unk48[2] = out;
+    self->m_outs[2] = out;
 
     out = (EmyOut *)operator new(0x40);
     __6EmyOutiPvP7EmyMain(out, self->m_id, self->m_objStat, self);
     out->m_vtbl = &_vt$12GrgOutBitten;
-    self->m_unk48[3] = out;
+    self->m_outs[3] = out;
 
     out = (EmyOut *)operator new(0x5C);
     __6EmyOutiPvP7EmyMain(out, self->m_id, self->m_objStat, self);
     out->m_vtbl = &_vt$15GrgOutDisappear;
-    self->m_unk48[4] = out;
+    self->m_outs[4] = out;
 
     out = (EmyOut *)operator new(0x38);
     __6EmyOutiPvP7EmyMain(out, self->m_id, self->m_objStat, self);
     out->m_vtbl = &_vt$11GrgOutEvent;
-    self->m_unk48[5] = out;
+    self->m_outs[5] = out;
 
     out = (EmyOut *)operator new(0x38);
     __6EmyOutiPvP7EmyMain(out, self->m_id, self->m_objStat, self);
     out->m_vtbl = &_vt$10GrgOutTest;
-    self->m_unk48[6] = out;
+    self->m_outs[6] = out;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/unk/GrgMain", func_00153E40);
@@ -253,7 +253,7 @@ GrgMain::~GrgMain()
 
 extern "C" void GrgMain__vfunc_04(GrgMain *self)
 {
-    if (self->m_unk28 == 0 || self->m_unk2C == 0 || self->m_nextState != -1) {
+    if (self->m_thinkEnable == 0 || self->m_unk2C == 0 || self->m_nextState != -1) {
         return;
     }
     if (self->m_unk204[8] != 0 && self->m_unk240 != 0) {
@@ -357,7 +357,7 @@ int GrgMain::enterState()
     if (v != 0) {
         if (v >= 0) {
             if (v < 7) {
-                obj = ((EmyOut **)self->m_unk48)[v];
+                obj = ((EmyOut **)self->m_outs)[v];
                 self->m_curOut = obj;
                 vt = (GrgVtblEntry *)((char *)obj->m_vtbl + 0x10);
                 ((void (*)(void *))vt->m_fn)((char *)obj + vt->m_delta);
