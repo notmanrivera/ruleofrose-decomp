@@ -1,0 +1,226 @@
+header	class	offset	old	new	confidence	evidence
+src/dog/dogentity.h	DogEntity	0x00	m_unk00	m_mat	high	4x4 matrix built by makeMatrix() (scale, rotate, translate) and refreshed by transform(); getPos/getAxisX/Y/Z read rows 3/0/1/2
+src/dog/dogentity.h	DogEntity	0x40	m_unk40	m_pos	high	makeMatrix translates by it; DogActor position setters/getters and MagSystem::setActorPos write/read it
+src/dog/dogentity.h	DogEntity	0x50	m_unk50	m_rot	high	setRot/addRotY/normalizeRot keep it in [-PI, PI); makeMatrix rotates by it + m_rot_offset
+src/dog/dogentity.h	DogEntity	0x60	m_unk60	m_scale	high	(1,1,1,1) in init(); makeMatrix scales by it first
+src/dog/dogentity.h	DogEntity	0x70	m_unk70	m_offsetPos	high	added to the position in makeMatrix; DogActor::saveTransOfsY copies its Y to m_trans_ofs_y_save (m_trans_offset, m_offset, m_trans_ofs, m_pos_ofs changed codegen elsewhere); parallel to m_rot_offset (+0x80, assert name)
+src/dog/dogentity.h	DogEntity	0x90	m_unk90	m_dirty	high	every setter stores 1; makeMatrix rebuilds m_mat only while set, then clears it (m_mat_dirty changed codegen elsewhere)
+src/dog/dogentity.h	DogEntityEx	0xE4	m_unkE4		unclear	padding to 0xF0; no use in C++
+src/dog/dogentity.h	DogSubMode	0x08	m_unk08		unclear	only cleared in DogModel's constructor (with m_mode, m_step)
+src/dog/dogentity.h	DogSubMode	0x0C	m_unk0C		unclear	only cleared in DogModel's constructor (with m_mode, m_step)
+src/dog/dogcamera.h	DogCamera	0x150	m_saved_unk40	m_saved_pos	high	save()/restore() copy DogEntity::m_pos here and back, next to m_saved_fov
+src/dog/dogcamera.h	DogCamera	0x160	m_saved_unk50	m_saved_rot	high	save()/restore() copy DogEntity::m_rot here and back
+src/dog/dogcamera.h	DogCamera	0x170	m_saved_unk60	m_saved_scale	high	save()/restore() copy DogEntity::m_scale here and back
+src/emy/emy.h	EmyMain	0x08	m_unk08	m_active	medium	func_001629C0 updates the enemy only while set; func_00166378 stores its arg and for 0 sets ObjStat flags 0x400|0x2000 (hidden); ctor 1
+src/emy/emy.h	EmyMain	0x2C	m_unk2C	m_actionDone	high	set to 1 by animation-done/move-done callbacks and ctor; each family's vfunc_04 changes state only when it, m_unk28 and m_nextState==-1 agree
+src/emy/emy.h	EmyMain	0x34	m_unk34	m_stareDelay	medium	func_00165794 counts it down; reloaded with rand(0,20) when the player is within 300 and faces the enemy within 45 deg
+src/emy/emy.h	EmyMain	0x38	m_unk38	m_stareCooldown	medium	func_00165794 counts it down with m_unk34; reloaded with rand(60,120) after a stare is detected
+src/emy/emy.h	EmyMain	0xE8	m_unkE8	m_stateTable	high	ctor argument; every family's enterState casts it to <Family>StateTable *
+src/emy/emy.h	EmyMain	0x1C4	m_unk1C4	m_motSpeed	high	1.0f in ctor; motion speed (x 1/60) in the walk code; EmyMainView (unk/00166AD0.h) names it m_motSpeed
+src/emy/emy.h	EmyMain	0x1E4	m_unk1E4	m_flag400Timer	medium	set to 6 wherever ObjStat flag 0x400 is raised (NorMain, NorOutAttack, func_00163E74); func_00166534 counts it down and clears flag 0x400 at 0; meaning of 0x400 unknown
+src/emy/emy.h	EmyOut	0x10	m_unk10	m_targetKind	high	func_00166DA4 sets 0 (player) or 1 (dog); MrtMain picks m_pc/m_dog by it; EmyOutView names it
+src/emy/emy.h	EmyOut	0x14	m_unk14	m_targetOid	high	func_00166DA4 sets player's or dog's oid; passed to func_00166F50/func_001679B4/func_00169BAC; EmyOutView names it
+src/emy/emy.h	EmyOut	0x24	m_unk24	m_moveResult	medium	address passed with movement request (func_00166F50 -> func_00200700); states test !=0 and ==2; copied to locals named arrived
+src/emy/emy.h	EmyMain	0x04	m_unk04		unclear	index into D_007B205C counters (+0x33) in FshOutDead/DwfOutDead: probably an enemy kind/slot id
+src/emy/emy.h	EmyMain	0x07	m_unk07		unclear	DwfMain sets rand(0,3); func_00163C74 uses it as a table index (variant)
+src/emy/emy.h	EmyMain	0x0C	m_unk0C		unclear	ctor 1; *OutDead/OutDisappear vfunc_02 clear it, DwfOutDisappear vfunc_04 sets it back; func_001637A4 returns it (visible/alive flag?)
+src/emy/emy.h	EmyMain	0x10	m_unk10		unclear	set by func_00163ACC; func_001656B4 returns ==0; func_00165710 branches on it
+src/emy/emy.h	EmyMain	0x14	m_unk14		unclear	func_001661DC sets 1, func_00163AF8 returns it; ctor 0
+src/emy/emy.h	EmyMain	0x18	m_unk18		unclear	func_00163C24/func_00163C50 set 1/0; *OutDead picks death motion by it (0xA vs 0xB)
+src/emy/emy.h	EmyMain	0x150	m_unk150		unclear	func_00163A8C returns !=0; many Hfm out states clear it in vfunc_02
+src/emy/emy.h	EmyMain	0x1CC	m_unk1CC		unclear	phase switched in func_00165074 (0 idle, 4 rise 26 frames with m_unk1D2, 1 wait m_unk1D0, 2 start, 3/5 done); no setter of 4 in C yet
+src/emy/emy.h	EmyMain	0x1D0	m_unk1D0		unclear	countdown in phase 1 of func_00165074; cleared by func_00166364
+src/emy/emy.h	EmyMain	0x1D2	m_unk1D2		unclear	frame counter in phase 4 of func_00165074 (ends at 0x1A)
+src/emy/emy.h	EmyMain	0x1E8	m_unk1E8		unclear	NorMain compares with 0xE11 and subtracts 1000 (a counter or distance)
+src/emy/emy.h	EmyMain	0x1F4	m_unk1F4		unclear	handle freed in EmyMain vfunc_01 via func_001E7D7C/func_001E7724 on D_007A3D80 (with m_unk1FC)
+src/emy/emy.h	EmyMain	0x1FC	m_unk1FC		unclear	second handle freed in vfunc_01 like m_unk1F4
+src/emy/emy.h	EmyGroup	0x00-0x38	m_unk00..m_unk38		unclear	spawn group slot filled by func_00162B68 (args, position m_unk10[3], m_unk20 angle passed to func_00165074); few uses
+src/emy/emy.h	EmyManager	0x104-0x144	m_unk104..m_unk144		unclear	reset in func_00162698/func_001635E0; m_unk138/13C set by func_00163700 and read back by func_00163AB8
+src/emy/emy.h	EmyOut3C	0x38,0x3C	m_unk38,m_unk3C		unclear	compared with an argument in func_001637CC to find an out-state
+src/emy/emy.h	EmyOut	0x18-0x28	m_unk18..m_unk28		unclear	no clear role from matched uses
+src/mag/magscene.h	MagScene	0x2BE5C	m_unk2BE5C	m_pMenuBase	high	original name from assert "m_pMenuBase == __null" in func_001327DC
+src/mag/magscene.h	MagScene	0x43718	m_unk43718	m_sys_msg_win	high	assert "m_sys_msg_window >= 0" (full name changed nm asm of unk/001A6830.cpp); func_0013F280 stores the window no
+src/mag/magscene.h	MagScene	0x853B8	m_unk853B8	m_pc_actor_no	high	func_001316B8(theNo, theType) stores theNo and hands m_actor[theNo] to m_pc; camera parent; renderer skips it
+src/mag/magscene.h	MagScene	0x022AC	m_unk022AC	m_pc_type	medium	func_001316B8 stores theType next to m_pc_actor_no; packed with it into m_sub_mode
+src/mag/magscene.h	MagScene	0x853B4	m_unk853B4	m_bwn_actor_no	high	func_00131790(theNo) stores it and hands m_actor[theNo] to m_bwn
+src/mag/magscene.h	MagScene	0x2BD20	m_unk2BD20	m_bwn_ctrl	medium	first word of a MagLifeBwnCtrl embedded here (address cast in func_00131790, MagLifePC); MagSystem::func_00119090 switches on it
+src/mag/magscene.h	MagScene	0x2AD50	m_unk2AD50	m_cam_mode	high	func_0013CAF0 stores theMode; func_0013D5AC returns it; modes 3-4 follow an actor
+src/mag/magscene.h	MagScene	0x2AD58	m_unk2AD58	m_cam_actor	high	index into m_actor the camera follows (setParent, pos read in func_0013D240)
+src/mag/magscene.h	MagScene	0x2AD5C	m_unk2AD5C	m_cam_max_dist	high	theOpt[1]; func_0013D8F8 reads it as maxDist
+src/mag/magscene.h	MagScene	0x2AD60	m_unk2AD60	m_cam_min_dist	high	theOpt[0]; func_0013D8F8 reads it as minDist
+src/mag/magscene.h	MagScene	0x2AD64	m_unk2AD64	m_cam_path_no	high	pathNo; indexes m_map_data[map].m_path[]
+src/mag/magscene.h	MagScene	0x2AD68	m_unk2AD68	m_cam_map_no	high	mapNo (0..3 assert); indexes m_map_data[]
+src/mag/magscene.h	MagScene	0x2AD80	m_unk2AD80	m_cam_save_cnt	high	func_0013C930 (save) ++, func_0013CA10 (restore) --
+src/mag/magscene.h	MagScene	0x2AD84	m_unk2AD84	m_cam_save_mode	high	saved m_cam_mode (func_0013C930/func_0013CA10)
+src/mag/magscene.h	MagScene	0x2AD88	m_unk2AD88	m_cam_save_act	high	saved m_cam_actor; m_cam_save_actor changed nm asm
+src/mag/magscene.h	MagScene	0x2AD8C	m_unk2AD8C	m_cam_save_max	high	saved m_cam_max_dist; m_cam_save_max_dist changed nm asm
+src/mag/magscene.h	MagScene	0x2AD90	m_unk2AD90	m_cam_save_min	high	saved m_cam_min_dist; m_cam_save_min_dist changed nm asm
+src/mag/magscene.h	MagScene	0x2AD94	m_unk2AD94	m_cam_save_path	high	saved m_cam_path_no
+src/mag/magscene.h	MagScene	0x2AD98	m_unk2AD98	m_cam_save_map	high	saved m_cam_map_no
+src/mag/magscene.h	MagUnk29890	0x1AC	m_unk1AC	m_path	medium	MagCamPathData pointers per map (m_fov read); m_cam_path changed nm asm
+src/mag/magscene.h	MagUnk29890	0x1A8	m_unk1A8	m_path_num	medium	getCameraMaxPath returns it (draft)
+src/mag/magscene.h	MagScene	0x29890	m_unk29890	m_map_data	medium	map models: collide/collideSphere/collideWall; draft overlay calls them m_map (m_map itself changed nm asm)
+src/mag/magscene.h	MagScene	0x2BE50	m_unk2BE50	m_menu_no	high	func_0013580C stores theNo (menu kind 0x1000x), -1 when none
+src/mag/magscene.h	MagScene	0x2BE54	m_unk2BE54	m_menu_param	medium	set by func_001357B0 (theB); passed to setSceneParam
+src/mag/magscene.h	MagScene	0x2BE58	m_unk2BE58	m_menu_ret	medium	pad handler (vfunc12) result; 0 on open, -1 init; func_00135B64 tests ==0
+src/mag/magscene.h	MagScene	0x2BE60	m_unk2BE60	m_menu_buf	medium	storage func_0013580C points m_pMenuBase into for each menu kind
+src/mag/magscene.h	MagScene	0x41850	m_unk41850	m_color_fader	medium	fade types 0/4 (MagFaderView alpha 0 or 0xFF); added to m_life_man; m_fader changed nm asm
+src/mag/magscene.h	MagScene	0x41890	m_unk41890	m_tex_fader	high	fade types 1-3; func_00135CAC loads theTexName into it, func_00135D58 sets theMagnify; local named fader
+src/mag/magscene.h	MagScene	0x43700	m_unk43700	m_fade_type	high	first word (m_type) of the copied MagFadeReq24; -1 = none; func_00131550 switches on it
+src/mag/magscene.h	MagScene	0x853BC	m_unk853BC	m_focus_state	high	MAG_FOCUS_* slots (magscenefocus.cpp); header comment said focus state; m_focus changed nm asm
+src/mag/magscene.h	MagScene	0x837E0	m_unk837E0	m_eff_man	high	EffMan: getEffMan helpers, func_00176AFC init, func_00176CC8 spawn; ARCHITECTURE.md table updated
+src/mag/magscene.h	MagScene	0x84AA8	m_unk84AA8	m_s2d_man	high	S2dMan casts in 001A6830 (plays test000.pss); func_00192318 init
+src/mag/magscene.h	MagScene	0x02744	m_unk02744	m_fnt_man	medium	per-window MagFntMan passed to MagLifeWindow::func_00130778; func_001BEBEC fills it
+src/mag/magscene.h	MagScene	0x028F4	m_unk028F4	m_font_tex	high	copied to each window's m_font_tex; texture index for the window font pictures
+src/mag/magscene.h	MagScene	0x022B0	m_unk022B0	m_shadow_fade	medium	MagLifePC::live ramps it 0.1 -> 1.0 by 0.05; renderer scales the shadow offset by it
+src/mag/magscene.h	MagScene	0x29120	m_unk29120		unclear	two arrays in one: [0..0x7F] per-actor flags (0x60, 8), [0x80..] actor sound tables; assert names the 2nd half m_actor_snd; splitting would need a build check
+src/mag/magscene.h	MagScene	0x437E0	m_unk437E0		unclear	pool of 0x2000 entries; m_sub.m_unk0E = kind (-1 free, 0..4); func_00133E94..func_001342BC allocate with colour/args
+src/mag/magscene.h	MagScene	0x2AA10	m_unk2AA10		unclear	start of a MagShadowParam/MagSceneFocusView block; mnuBase reads it as a projection
+src/mag/magscene.h	MagScene	0x2A9C4	m_unk2A9C4		unclear	actor index drawn by func_00139664 in func_0013A464
+src/mag/magscene.h	MagScene	0x2ADA0	m_unk2ADA0/m_unk2ADB0/m_unk2AD9C		unclear	func_0013C2EC(thePos, theDir) stores both and sets m_unk2AD9C = 1; no reader in C
+src/mag/magscene.h	MagScene	0x02908	m_unk02908		unclear	buffer passed to func_001BEBEC with each window page; freed in func_00131F74
+src/mag/magscene.h	MagScene	0x418C0	m_unk418C0		unclear	byte area holding more MagLife objects (+0x30 noise object, +0x70, +0x9A0)
+src/mag/magscene.h	MagScene	0x41880	m_unk41880		unclear	only returned by func_00131608
+src/game/gamman.h	GamMan	0x21F7C	m_unk21F7C	m_mapNo	high	map (area) number: func_001C6C28 returns it (R33 note: getMapId), getMapName passes it; func_001CD044 sets it for stat 2
+src/game/gamman.h	GamMan	0x21F84	m_unk21F84	m_prevMapNo	high	func_001CD044 copies m_mapNo here before a state change
+src/game/gamman.h	GamMan	0x1D300	m_unk1D300	m_mapModelNo	high	map model index asserted no < MAX_MAP_MODEL (func_001C7494); set from the active map entry
+src/game/gamman.h	GamMan	0x1A680	m_unk1A680	m_entryPoints	medium	0x4000-byte alloc read as GamMapEntryPoint table in func_001C3D38
+src/game/gamman.h	GamMan	0x1A684	m_unk1A684	m_placement	medium	entry selection in func_001C3D38; -0x33333334 none, -0x33333335 set by func_001C43F0
+src/game/gamman.h	GamMan	0x21F78	m_unk21F78	m_camPath	medium	(m_mapModelNo << 8) | path requested in func_001C7210 modes 4/5
+src/game/gamman.h	GamMan	0x21F74	m_unk21F74	m_camPathSet	medium	path last given to MagSystem (mode 4), -1 after other modes; equality skips the reload
+src/game/gamman.h	GamMan	0x21FCC	m_unk21FCC	m_pcOid	high	func_001CB24C stores its arg and sets m_pc = lookup(arg); oid compares in func_001D10D0
+src/game/gamman.h	GamMan	0x21FD0	m_unk21FD0	m_dogOid	high	func_001CB384 stores its arg and sets m_dog = lookup(arg)
+src/game/gamman.h	GamMan	0x21FE0	m_unk21FE0	m_pcActor	high	the player's DogActor picked by m_pcChrNo in func_001CB24C
+src/game/gamman.h	GamMan	0x21FF0	m_unk21FF0	m_pcType	medium	setPlayer's 2nd arg (func_001C53E0); is_pc_jnfc tests == 2; MagScene m_pc_type gets it
+src/game/gamman.h	GamMan	0x220A0	m_unk220A0	m_pcSave	high	ObjStatSave for m_pc (header comment); func_001C4168 restores it
+src/game/gamman.h	GamMan	0x22150	m_unk22150	m_dogSave	high	ObjStatSave for m_dog (header comment)
+src/game/gamman.h	GamMan	0x22060	m_unk22060	m_pcPosSave	medium	m_pc->getPosParam with Y rotation in [3] (gamstat draft); func_001C3D38 places the player from it
+src/game/gamman.h	GamMan	0x22070	m_unk22070	m_dogPosSave	medium	same for m_dog
+src/game/gamman.h	GamMan	0x21F9C	m_unk21F9C	m_optMasterVol	high	option 0 of func_001C9C1C (setMasterVolume); default 5; getter case 16
+src/game/gamman.h	GamMan	0x21F98	m_unk21F98	m_optNoise	medium	option 1: level 0..8 turned into m_noiseScale; default 4
+src/game/gamman.h	GamMan	0x21F8C	m_unk21F8C	m_optSndOutput	high	option 6: rxSndSetOutputMode(value != 1)
+src/game/gamman.h	GamMan	0x21FA0	m_unk21FA0	m_noiseScale	medium	32 + level*24 from option 1; func_001D3A38 multiplies the noise level by it
+src/game/gamman.h	GamMan	0x22218	m_unk22218	m_noiseLevel	medium	level applied by func_001D3A38 to the scene noise object; 0x80 at start
+src/game/gamman.h	GamMan	0x22214	m_unk22214	m_noiseSaved	high	func_001D3AC8 saves/restores m_noiseLevel here; chkNoise: != -1
+src/game/gamman.h	GamMan	0x22368	m_unk22368	m_sysTime	high	getSysTime stores vcount*1000/25 and returns it
+src/game/gamman.h	GamMan	0x2246C	m_unk2246C	m_statList	medium	GamList<GamStatElem> that gamstat.cpp searches and appends to
+src/game/gamman.h	GamMan	0x1D200	m_unk1D200	m_equipNum	medium	count of the equipped item (func_001C8598/func_001C870C, capped at 6)
+src/game/gamman.h	GamMan	0x1D204	m_unk1D204	m_equipItemP	medium	pointer to the equipped item in m_itemHave (func_001C8598)
+src/game/gamman.h	GamMan	0x21F80	m_unk21F80		unclear	set for stat 3 in func_001CD044 (arg3); saved into m_unk21F88; getter case 6
+src/game/gamman.h	GamMan	0x21F90	m_unk21F90		unclear	option 7: != 0 copied to D_006E9848 (unknown global)
+src/game/gamman.h	GamMan	0x21FA4	m_unk21FA4	m_optSeVol	high	option 3: clamped 0..8 and applied to sound channel 14 with GamSndMan SE master volume (rxSndSeSetMasterVolume); option 5 reads it; init 8
+src/game/gamman.h	GamMan	0x21FA8	m_unk21FA8	m_optAdpcmVol	high	option 2: clamped 0..8 and applied to channel 15 with the ADPCM master volume; option 4 reads it; init 8
+src/game/gamman.h	GamMan	0x22004	m_unk22004/m_unk22008		unclear	two oids read from EmyManager (func_00163AB8); func_001C687C unhides their actors
+src/game/gamman.h	GamMan	0x222E4	m_unk222E4		unclear	32 blocks registered by func_001CBDFC, passed to enemy creation func_00162C2C (maybe the state table)
+src/game/gamman.h	GamMan	0x225F4	m_unk225F4		unclear	26 ints set one by one in func_001C0D70 (defaults); readers not decompiled
+src/game/gamman.h	GamMan	0x225A0	m_unk225A0/m_unk225B0		unclear	result of func_001D4A3C and a position copied in gamstat.cpp
+src/mag/maglifepc.h	MagLifePC	0xD0	m_unkD0	m_stamina	high	0..1000, init 1000; func_0011BDC0 (Run2D) takes 10 every 11 calls, func_0011BE00 adds 1; msgs 18/19/20 get/set/raise to >=300; func_0011AB88 returns 1 (tired) when < 301
+src/mag/maglifepc.h	MagLifePC	0xE4	m_unkE4	m_health_stat	high	assert "0 <= m_health_stat && m_health_stat < HEALTH_END" in maglifepc3.cpp; result of func_0011AB88 (0 normal, 1 tired, 2 HP <= 30%, 3/4 from m_unk54)
+src/mag/maglifepc.h	MagLifePC	0xE8	m_unkE8	m_prev_aim_input	high	func_0011AD6C saves m_unkDC here before recomputing it
+src/mag/maglifepc.h	MagLifePC	0xEC	m_unkEC	m_prev_move_input	high	func_0011AD6C saves m_unkE0 here before recomputing it
+src/mag/maglifepc.h	MagLifePC	0xF0	m_unkF0	m_prev_health_stat	high	func_0011AD6C saves m_unkE4 here before recomputing it
+src/mag/maglifepc.h	MagLifePC	0x130	m_unk130	m_frames	high	zeroed on mode change in func_0011C2AC, +1 per live() tick, -100 after a dog command in mode 9, idle check at 5400
+src/mag/maglifepc.h	MagLifePC	0x134	m_unk134	m_current_mode_ptr	high	MagLifePCMode* chosen in func_0011C2AC; live/pad call its virtuals
+src/mag/maglifepc.h	MagLifePC	0x1AC	m_unk1AC	m_forced_weapon	medium	high short of msg 23 arg (init -1); func_0011CB70 returns it when >= 0
+src/mag/maglifepc.h	MagLifePC	0x1B4	m_unk1B4	m_forced_health_stat	high	msg 24; func_0011AB88 returns it when >= 0
+src/mag/maglifepc.h	MagLifePC	0x1C0	m_unk1C0	m_target_position	medium	DogVector written by func_0012CB50 (target search), init (0,0,0,1)
+src/mag/maglifepc.h	MagLifePC	0x1F8	m_unk1F8	m_analog_stick_min	high	setParam (func_0011B964) type 6, init 0.1; func_0011AC24 ignores stick magnitudes below it
+src/mag/maglifepc.h	MagLifePC	0x21C	m_unk21C	m_weapon	high	current weapon returned by func_0011CB70; func_0011ACF4 returns m_unk21C+1 while R1 is held
+src/mag/maglifepc.h	MagLifePCModeAttacking	0x08	m_unk08	m_next	medium	vfunc_03 sets 1 when Cross is pressed with R1 held and the motion is >= 0.7 (combo request); vfunc_01 clears it
+src/mag/maglifepc.h	MagLifePCModeDamage	0x04	m_unk04	m_type	high	init stores the damage type (assert "MAG_DAMAGE_NONE < type && type < MAG_MAX_DAMAGE"); drafts only
+src/mag/maglifepc.h	MagLifePCModeDamage	0x08	m_unk08	m_motion	high	init picks a motion number (0x1C, 0x1D, 0x1E...) per damage type; drafts only
+src/mag/maglifepc.h	MagLifePCModeHold	0x04	m_unk04	m_count	high	msg 0 increments, msg 1 decrements and switches to Unhold at 0; reset on map jump
+src/mag/maglifepc.h	MagLifePCModeRide	0x08	m_unk08	m_type	high	init sets 1..4 per actor arg (2/7/10/12) with matching motions 0x89/0x90/0x98/0x9C; live switches on it
+src/mag/maglifepc.h	MagPCItemData	0x00	m_unk00	m_pos	medium	position compared against the PC in func_0011C64C (item pickup range)
+src/mag/maglifepc.h	MagLifePC	0xD4	m_unkD4	m_stamina_tick	proposed	counter 0..10 in func_0011BDC0 before m_stamina -= 10; not applied: every name tried changed other files' asm
+src/mag/maglifepc.h	MagLifePC	0xDC	m_unkDC	m_aim_input	proposed	func_0011ACF4: weapon+1 while R1 is held, 0 otherwise, -1 keep; 0<->nonzero switches to TARGETTING; not applied (asm)
+src/mag/maglifepc.h	MagLifePC	0xE0	m_unkE0	m_move_input	proposed	func_0011AC24: 0 idle, 1 walk, 2 run (stick > 0.97 and health_stat != 2); not applied (asm)
+src/mag/maglifepc.h	MagLifePC	0xF4	m_unkF4	m_wait_motion	proposed	motion number waited on until it ends (func_0011DDF4/0011DE78/0011DF14), -1 none; not applied (asm)
+src/mag/maglifepc.h	MagLifePC	0xF8	m_unkF8	m_pad_done	proposed	set to 1 in pad() (vfunc_16), cleared at the end of live; not applied (asm)
+src/mag/maglifepc.h	MagLifePC	0x104	m_unk104	m_stick_mag	proposed	stick magnitude, 0 below m_analog_stick_min; not applied (asm)
+src/mag/maglifepc.h	MagLifePC	0x108	m_unk108	m_stick_x	proposed	BedPad::getStick x output; not applied (asm)
+src/mag/maglifepc.h	MagLifePC	0x10C	m_unk10C	m_stick_y	proposed	BedPad::getStick y output; not applied (asm)
+src/mag/maglifepc.h	MagLifePC	0x110	m_unk110	m_stick_yaw	proposed	world stick yaw (func_0011B128 adds the camera yaw); not applied (asm)
+src/mag/maglifepc.h	MagLifePC	0x114	m_unk114	m_stick_change	proposed	BedPad::getChange(), 9999 on mode change; not applied (asm)
+src/mag/maglifepc.h	MagLifePC	0x118	m_unk118	m_shot_count	proposed	func_0011D178 +1 per shot; reload func_0011D06C spawns effect 0x27 with m_num = it (shell casings); not applied (asm)
+src/mag/maglifepc.h	MagLifePC	0x20C	m_unk20C	m_stick_change_min	proposed	setParam type 11, init 0.001, compared with m_unk114 in func_0011B128; not applied (asm)
+src/mag/maglifepc.h	MagLifePCModeRide	0x04	m_unk04	m_riding	proposed	riding flag set/cleared in func_00122C9C and reset on map jump; not applied (asm)
+src/mag/maglifepc.h	MagLifePCModeTurn	0x04	m_unk04	m_start_yaw	proposed	yaw saved when the turn starts; not applied (asm)
+src/mag/maglifepc.h	MagLifePC	0x1B0	m_unk1B0		unclear	low short of msg 23 arg (init -1), read by func_0012CA28 as a fallback
+src/mag/maglifepc.h	MagLifePC	0x1FC/0x200	m_unk1FC/m_unk200		unclear	cos of 5 and 89 degrees (setParam 7/8); no reader in matched code
+src/mag/maglifepc.h	MagLifePC	0x204/0x208	m_unk204/m_unk208		unclear	setParam 9/10 (0.07, 0.9 = deg/180); no reader in matched code
+src/mag/maglifepc.h	MagLifePC	0x210/0x214	m_unk210/m_unk214		unclear	setParam 12/13 (45, 20); msg 21 collision uses func_0011EA04(..., 210+214, 214)
+src/mag/maglifepc.h	MagLifePC	0x84	m_unk84		unclear	only ever set to 0
+src/mag/maglifepc.h	MagLifePCModeAttacking	0x0C	m_unk0C		unclear	func_0012C31C(pc, 0) result; that function is still asm
+src/game/gamsnd.h	GamSndMan	0x1588	m_unk1588	m_masterLeft	high	message 13 sets it with 158C and calls rxSndSetMasterVolume(left, right)
+src/game/gamsnd.h	GamSndMan	0x158C	m_unk158C	m_masterRight	high	pair of m_unk1588 (message 13)
+src/game/gamsnd.h	GamSndMan	0x1590	m_unk1590	m_seLeft	high	message 14, rxSndSeSetMasterVolume
+src/game/gamsnd.h	GamSndMan	0x1594	m_unk1594	m_seRight	high	pair of m_unk1590 (message 14)
+src/game/gamsnd.h	GamSndMan	0x1598	m_unk1598	m_adpcmLeft	high	message 15, rxSndAdpcmSetMasterVolume
+src/game/gamsnd.h	GamSndMan	0x159C	m_unk159C	m_adpcmRight	high	pair of m_unk1598 (message 15)
+src/game/gamsnd.h	GamSndMan	0x15A0	m_unk15A0	m_bgmSlots	high	GamSndBgm[5]; BGM play/stop walk the five entries
+src/game/gamsnd.h	GamSndMan	0x1654	m_unk1654	m_stream	high	GamSndStream[3] used by the stream play/stop paths
+src/game/gamsnd.h	GamSndMan	0x1708	m_unk1708	m_ambientNum	high	loop bound over m_ambient and append index when an ambient is added
+src/game/gamsnd.h	GamSndMan	0x170C	m_unk170C	m_mstFade	medium	task id of the master volume fade (message 13 kills a running fade and stores the new task id here; -1 none); longer names changed asm
+src/game/gamsnd.h	GamSndMan	0x1710	m_unk1710	m_seFadeTask	medium	task id of the SE master volume fade
+src/game/gamsnd.h	GamSndMan	0x1718	m_unk1718	m_adpcmFadeTask	medium	task id of the ADPCM master volume fade
+src/game/gamsnd.h	GamSndMan	0x171C	m_unk171C	m_reverbType	high	func_001E4CC4 sets the reverb type from it
+src/game/gamsnd.h	GamSndMan	0x1720	m_unk1720	m_reverbLeft	high	rxSndReverbSetDepth(left, right) in func_001E4CC4
+src/game/gamsnd.h	GamSndMan	0x1724	m_unk1724	m_reverbRight	high	pair of m_unk1720
+src/game/gamsnd.h	GamSndChannel	0x04	m_unk04	m_left	high	left volume computed from SND_PARAM volume and pan in func_001E4EBC
+src/game/gamsnd.h	GamSndChannel	0x08	m_unk08	m_right	high	right volume, same place
+src/game/gamsnd.h	GamSndChannel	0x0C	m_unk0C	m_seId	high	SE id passed to play/stop in func_001E4EBC / func_001E50C8
+src/game/gamsnd.h	GamSndChannel	0x14	m_unk14	m_strId	high	stream number formatted as "s%06d.str" (func_001E5250/5428), compared in func_001E5B60; longer names changed asm
+src/game/gamsnd.h	GamSndChannel	0x18	m_unk18	m_hnd	high	voice handle into D_007B2580 (init -1); longer names changed asm
+src/game/gamsnd.h	GamSnd3D	0x00	m_unk00	m_relativePosition	medium	position minus the listener origin in func_001E2350
+src/game/gamsnd.h	SND_PARAM	0x26	m_unk26	m_vol	high	default 0x80; scaled by pan factor into left/right in func_001E4EBC
+src/game/gamsnd.h	SND_PARAM	0x28	m_unk28	m_pan	high	default 0x80; m_pan / 256 is the left share of m_vol in func_001E4EBC
+src/game/gamsnd.h	GamSndMan	0x186C	m_unk186C	m_otherMapVolume	proposed	volume factor for sounds from another map (default 0.5, case 28 sets percent/100); not applied: every name tried changed other files' asm
+src/game/gamsnd.h	GamSndMan	0x1714	m_unk1714		unclear	task id of a case-20 channel fade
+src/game/gamsnd.h	GamSndMan	0x1870	m_unk1870		unclear	flags; bit 0 set in func_001E17B4, cleared in func_001E1920; bit 0x400 set by cases 31/32
+src/game/gamsnd.h	GamSndMessage/GamSndBgm/GamSndStream/GamSndAmbient	various	m_unkNN		unclear	mostly read by drafts with generic or several meanings; left alone
+src/mnu/mnucommon.h	MnuRpk	0x004	m_unk04	m_active	high	set to 1 after func_0018C190 builds the element table (sprtexture.cpp, mnuBase.cpp), 0 to stop (001A6830.cpp) and in func_0018C130; func_0018BD94/0018C068 return early while 0
+src/mnu/mnucommon.h	MnuSprElem	0x000	m_unk00	m_layer	medium	func_0018BD94/0018C068 process elements with 0 first, then > 0; -1 (init) is skipped; set from MnuRpkInitEnt m_unk08
+src/mnu/mnucommon.h	MnuSprElem	0x004	m_unk04	m_flags	medium	bit 0x2 skips update and draw; func_00191F44/00191F98 set and clear it; init 1
+src/mnu/mnucommon.h	MnuSprElem	0x008	m_unk08	m_mode	high	move mode switched on in func_0018D1E8: 1 eased from/to (func_0018CAC8), 2 velocity/acceleration (func_0018CFF0), 3 stop, 5 motion track; 0 idle. Descriptive m_moveMode changed asm
+src/mnu/mnucommon.h	MnuSprElem	0x014	m_unk14	m_type	high	colour fade type set by func_0018D7EC (low byte 1..5, 0x100 repeats), run by func_0018DAFC. m_colorMode changed asm
+src/mnu/mnucommon.h	MnuSprElem	0x0F4	m_unkF4	m_frame	medium	m_id of the current MnuSpriteKey (func_0018C448/4D8/54C/5A8)
+src/mnu/mnucommon.h	MnuSprElem	0x0F8	m_unkF8	m_frames	high	frames left in the current move or motion key; counted down in func_0018D1E8. m_moveFrames changed asm
+src/mnu/mnucommon.h	MnuSprElem	0x0FC	m_unkFC	m_max	high	total frames of the move; func_0018D1E8 accelerates before half of it and decelerates after. m_moveTotal changed asm
+src/mnu/mnucommon.h	MnuSprElem	0x100	m_unk100	m_time	medium	frames passed with m_vis10 = 2/3/4 and to the colour fade (func_0018F1F4, 0018F2E8, 0018F41C, 0018F4A0, 0018F520, sprtexture func_00190E98)
+src/mnu/mnucommon.h	MnuSprElem	0x104	m_unk104	m_motion	high	index into m_motionTracks (func_0018C630/6C4/738/794, func_0018D08C)
+src/mnu/mnucommon.h	MnuSprElem	0x108	m_unk108	m_step	high	key index within the current motion track; func_0018D1E8 advances it
+src/mnu/mnucommon.h	MnuSprElem	0x110	m_unk110	m_no	high	index into m_sprites (func_0018C448/4D8/54C/5A8). m_spriteTrack/m_spriteNo changed asm
+src/mnu/mnucommon.h	MnuSprElem	0x114	m_unk114	m_key	high	key index within the current sprite track
+src/mnu/mnucommon.h	MnuSprElem	0x118	m_unk118	m_attr	medium	m_flags & 0xFF0000 of the current sprite key
+src/mnu/mnucommon.h	MnuSprElem	0x134	m_unk134	m_num	high	number of sprite tracks (func_0018C910); index checks against it
+src/mnu/mnucommon.h	MnuSprElem	0x138	m_unk138	m_sprites	high	MnuSpriteTrack array set in func_0018C448
+src/mnu/mnucommon.h	MnuSprElem	0x13C	m_unk13C	m_max_motion	high	number of motion tracks (func_0018C9D8); index checks against it
+src/mnu/mnucommon.h	MnuSprElem	0x140	m_unk140	m_motionTracks	high	MnuMotionTrack array set in func_0018C630
+src/mnu/mnucommon.h	MnuSprElem	0x144/0x148	m_unk144/m_unk148	m_textX/m_textY	proposed	text offset added to m_unkB8/BC in func_0018ED44; setText sets 0x20/0; not applied: every name tried changed other files' asm
+src/mnu/mnucommon.h	MnuSprElem	0x0B8/0x0BC	m_unkB8/m_unkBC		unclear	position in 1/16 px added to the text box and text (func_0018EA9C, func_0018ED44); writer is still asm
+src/mnu/mnucommon.h	MnuSprElem	0x10C..0x130	m_unk10C/11C/120/124/12C/130		unclear	texture animation in func_0018DF20 (id, value, countdown, step, end, interval); setters are not decompiled
+src/mnu/mnucommon.h	MnuSprElem	0x058..0x060	m_unk58/m_unk5C/m_unk60		unclear	set per message window by S2dMes func_00191BA8/00191C00/00192978; read by func_00191FF0
+src/mnu/mnucommon.h	MnuSprElem	0x0C0..0x0D4	m_unkC0..m_unkD4		unclear	only initialised in func_0018C814 (C8/CC = 0x10, D0/D4 = -1)
+src/mag/maglife.h	MagLife0	0x00	m_unk00	m_no	high	MagLifeControlChara::vfunc09(mode, arg) writes it and saves the old mode/arg to m_last0..3 only when it is nonzero; mode code switches on it
+src/mag/maglife.h	MagLife0	0x04	m_unk04	m_frame	high	set to -1 by the constructors and vfunc09, incremented by live() (MagLifeBillboard and others); maglife.cpp uses (m_unk04 / 13) & 1 to alternate between two sounds
+src/mag/maglife.h	MagLife0	0x08	m_unk08	m_data	medium	vfunc09 stores its second argument here next to the mode; saved with it into m_last2
+src/mag/maglife.h	MagLife0	0x0C	m_unk0C		unclear	only cleared by the constructors and copied with m_unk08 into m_last3
+src/mag/maglife.h	MagLife0	0x10	m_unk10	m_mask	high	MagLifeManager calls live() only if plife->m_unk10 & theMask; constructors set it to 1
+src/msg/msgman.h	MsgWin	0x028	m_unk28	m_id	medium	holds the return of func_001E5250 (GamSndMan play) from a message command; func_001801C8 stops it and resets it to -1; that it is a voice line is inferred
+src/msg/msgman.h	MsgWin	0x038	m_unk38	m_curX	proposed	text cursor x: += m_unk40 per one-byte character, +3/+4 after two special characters, += glyph width; reset by func_00185760; every name tried changed unrelated asm
+src/msg/msgman.h	MsgWin	0x03C	m_unk3C	m_curY	proposed	text cursor y: += m_unk44 on a new line, 0 on a page; every name tried changed unrelated asm
+src/msg/msgman.h	MsgWin	0x040	m_unk40	m_step	high	added to the cursor x for a one-byte character; m_unk68 - m_unk40 puts the cursor at the right edge; set by a command
+src/msg/msgman.h	MsgWin	0x044	m_unk44	m_pitch	high	line height: default 0x26, added to the cursor y on a new line, passed to func_001857C8 for the text height
+src/msg/msgman.h	MsgWin	0x050	m_unk50	m_baseX	proposed	window base x: a command sets it together with m_unk5C; with m_unk54 it places sprite 2 (func_00191BA8) when m_unkC4 == 2; every fitting name tried changed unrelated asm (m_minX passed but would mislead)
+src/msg/msgman.h	MsgWin	0x054	m_unk54	m_top	high	window base y: m_unk60 = m_unk54 or m_unk54 + text height (when m_unk84 == 1); set by a command with m_unk60
+src/msg/msgman.h	MsgWin	0x05C..0x064	m_unk5C/m_unk60/m_unk64	m_x/m_y/m_z	high	window position passed to func_00134A00(scene, m_no, x, y, z) and to sprite placement (func_00191BA8)
+src/msg/msgman.h	MsgWin	0x068	m_unk68	m_w	high	text area width: default 0x9C, (m_unk68 >> 1) - 0xC centres an icon, m_unk68 - m_unk40 is the right edge for the cursor
+src/msg/msgman.h	MsgWin	0x084	m_unk84	m_flg	medium	1 = window y follows the text height (m_unk54 + func_001857C8), 0 = fixed at m_unk54; set by commands; name is generic because descriptive names changed unrelated asm
+src/msg/msgman.h	MsgWin	0x020	m_unk20		unclear	toggled by a message command; role not clear
+src/msg/msgman.h	MsgWin	0x090	m_unk90		unclear	passed as the last argument of MagSystem::func_001189BC when a glyph is drawn
+src/msg/msgman.h	MsgWin	0x0C4	m_unkC4		unclear	looks like an alignment mode (1 right, 2 other) but the uses are not conclusive
+src/unk/mnuBase.h	MnuBase	0x098	m_unk98	m_modelNum	high	set with m_models at init (arg3), loop bound when the models are released in mnuBase__vfunc_03, cleared with m_models; capacity check in MnuPBook and MnuDiary
+src/unk/mnuBase.h	MnuBase	0x0A0	m_unkA0	m_animSlotNum	high	same pattern for m_animSlots (arg4), loop bound in mnuBase__vfunc_03 and MnuDiary
+src/unk/mnuBase.h	MnuBase	0x0AC	m_unkAC		unclear	id returned by func_00223558 for a quad list, passed to func_0021B260, cleared with m_unkB0
+src/unk/mnuBase.h	MnuBase	0x0B0	m_unkB0	m_pkt	medium	every draw helper (func_0021B550/0021E428/0021E488/0021E690/0021E5A0...) takes it and returns the advanced value; func_001930F8 hands it to func_002232F0 and clears it; that it is a GS packet pointer is inferred
