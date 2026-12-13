@@ -24,7 +24,20 @@ are checks, not accesses, and never count.
    or an int holding an address), and each address-as-integer plus a hex
    offset (`(int)self + 0x29520`). Hex only: `(int)(p + 1)` is pointer
    arithmetic, not a field. Added 2026-12 (external review): 117 of these
-   were not counted.
+   were not counted. Added 2026-12-13 (second review, section 6.2):
+   - a cast subscripted by a constant other than 0: `((int *)sub)[1]`
+     (`[0]` is `*(int *)sub`, a pun, not an offset);
+   - a byte-pointer cast of a call result plus a constant:
+     `(char *)func_001D2BA8() + 0x120`;
+   - a byte-pointer cast plus a stride product: `(char *)base + idx * 0x4D0`;
+   - m2c's double-paren dereference: `*((int *) (p + 0xC))`;
+   - a dereference of a cast pointer sum with a decimal offset:
+     `*(int *)(arg0 + 4)`;
+   - offsetof arithmetic: `base + offsetof(MagSystem, m_scene)`;
+   - a blob sliced by a difference: `&x->m_unk2BE60[0x2E5B0 - 0x2BE60]`;
+   - an unk/pad member taken as another type: `(MagFaderView *)&x->m_unk41850`
+     (not `(void *)`, which only passes the address on);
+   - a member used as an array of pointers: `((EmyOut **)x->m_unk48)[i]`;
    Matches that overlap count once: one site, one debt.
 2. Alias declarations (CLAUDE.md, "one declaration per symbol"): an
    `extern` giving a game symbol another name, `extern "C" int
@@ -54,13 +67,28 @@ METRICS = ("raw offsets", "alias declarations")
 
 HEX = r"0x[0-9A-Fa-f]+"
 NUM = r"(?:0x[0-9A-Fa-f]+|\d+)"
+NONZERO = r"(?:0x0*[1-9A-Fa-f][0-9A-Fa-f]*|0*[1-9]\d*)"
 BYTE_PTR = r"\(\s*(?:unsigned\s+)?(?:char|u8|s8|unsigned char)\s*\*\s*\)"
 OFFSET = [
     re.compile(r"\bM2C_FIELD\("),
     re.compile(BYTE_PTR + r"\s*\(?\s*[\w.\->\[\]]+\s*\)?\s*\+\s*" + NUM + r"\b"),
     re.compile(r"\*\s*\(\s*(?:const\s+)?\w+(?:\s+\w+)?\s*\*+\s*\)\s*\(\s*[\w.\->]+\s*\+\s*" + HEX + r"\s*\)"),
     re.compile(r"\(\s*(?:unsigned\s+)?(?:int|u32|s32|u_int|long)\s*\)\s*\(?\s*[\w.\->]+\s*\)?\s*\+\s*" + HEX),
+    # 2026-12-13 (second review, section 6.2)
+    re.compile(r"\(\(\s*[\w\s]+\*+\s*\)\s*[^()]*?\)\s*\[\s*" + NONZERO + r"\s*\]"),
+    re.compile(BYTE_PTR + r"\s*\w+\s*\([^()]*\)\s*\+\s*" + NUM + r"\b"),
+    re.compile(BYTE_PTR + r"\s*[\w&.\->\[\]]+\s*\+\s*[^;]*?\*\s*" + HEX),
+    re.compile(r"\*\s*\(\s*\(\s*[\w\s]+\*\s*\)\s*\(\s*\w+\s*\+\s*" + NUM + r"\s*\)\s*\)"),
+    re.compile(r"[+-]\s*offsetof\s*\(|\boffsetof\s*\([^()]*\)\s*[+-]"),
+    re.compile(r"&\s*(?:[\w.]|->)+->m_(?:unk|pad)\w*\s*\[\s*" + HEX + r"\s*-\s*" + HEX + r"\s*\]"),
+    re.compile(r"\(\s*(?!void\b)\w+\s*\*\s*\)\s*&\s*(?:[\w.]|->)+?(?:->|\.)m_(?:unk|pad)\w*"),
+    re.compile(r"\(\(\s*\w+\s*\*\*\s*\)\s*(?:[\w.]|->)+?(?:->|\.)m_\w+\s*\)\s*\["),
 ]
+# a decimal offset counts only when the base is declared as an integer or a byte pointer:
+# *(int *)(mat + 8) with float mat[16] is an element, not a field
+DEC_DEREF = re.compile(r"\*\s*\(\s*(?:const\s+)?\w+(?:\s+\w+)?\s*\*+\s*\)\s*\(\s*(\w+)\s*\+\s*\d+\s*\)")
+INT_TYPES = {"int", "u32", "s32", "u_int", "long", "unsigned", "uintptr_t", "intptr_t"}
+BYTE_TYPES = {"char", "u8", "s8"}
 ASSERT = re.compile(r"\b(?:STATIC_ASSERT|static_assert)\s*\(")
 ALIAS = re.compile(r'^\s*extern\b[^;]*?\b(\w+)\s*(?:\([^;]*\))?\s*(?:\[[^\]]*\])?\s*asm\("([^"]+)"\)\s*;')
 STRING = re.compile(r'"(?:\\.|[^"\\\n])*"|\'(?:\\.|[^\'\\\n])*\'')
@@ -185,10 +213,12 @@ def _assert_spans(s):
     return spans
 
 
-def offset_sites(s):
-    """[(start, end)] raw-offset sites in one masked unit; overlapping matches merged."""
+def offset_sites(s, byteish=None):
+    """[(start, end)] raw-offset sites in one masked unit; overlapping matches merged.
+    byteish(name): whether a variable is an address held as an integer or a byte pointer."""
     asserts = _assert_spans(s)
     spans = [(m.start(), m.end()) for p in OFFSET for m in p.finditer(s)]
+    spans += [(m.start(), m.end()) for m in DEC_DEREF.finditer(s) if byteish and byteish(m.group(1))]
     spans = sorted(sp for sp in spans if not any(a <= sp[0] < b for a, b in asserts))
     merged = []
     for a, b in spans:
@@ -197,6 +227,23 @@ def offset_sites(s):
         else:
             merged.append((a, b))
     return merged
+
+
+def declared_type(code, name):
+    """(base type, pointer) of the last declaration of `name` in `code` (comments stripped), or None."""
+    last = None
+    for m in re.finditer(r"(?:^|[(,;{])\s*(?:const\s+|register\s+|volatile\s+)*((?:unsigned\s+|signed\s+)?\w+)"
+                         r"(?:\s+const)?\s*(\**)\s*\b" + re.escape(name) + r"\s*(?=[,;)=\[])", code, re.M):
+        if m.group(1) not in ("return", "else", "case", "goto", "delete", "sizeof"):
+            last = m
+    if not last:
+        return None
+    return last.group(1).split()[-1] if last.group(1).split()[-1] != "unsigned" else "unsigned", last.group(2)
+
+
+def _byteish(code, name):
+    t = declared_type(code, name)
+    return bool(t) and ((t[0] in INT_TYPES and not t[1]) or (t[0] in BYTE_TYPES and t[1] == "*"))
 
 
 def _snippet(text, a, b):
@@ -212,9 +259,11 @@ def scan(name):
 
 def scan_text(text):
     offs, decl = [], []
+    code = strip_comments(text).split("\n")
     for u in units(text):
         s = mask_strings(u.text)
-        for a, b in offset_sites(s):
+        byteish = lambda n, ln=u.line, s=s: _byteish("\n".join(code[:ln - 1]) + "\n" + s, n)  # noqa: E731
+        for a, b in offset_sites(s, byteish):
             offs.append((u.line_at(a), _snippet(u.text, a, b)))
         if u.text.startswith("#"):
             continue

@@ -159,6 +159,28 @@ def rules_check_reads_statements_not_lines():
 
 
 @case
+def rules_check_counts_the_second_review_offset_forms():
+    # 2026-12-13 second review (6.2): each form, then a near miss that is not an offset
+    import rules_check as rc
+    pairs = [
+        ("v = ((int *)sub)[1];", "v = ((int *)sub)[0];"),
+        ("p = (char *)func_001D2BA8() + 0x120;", "n = func_001D2BA8() + 0x120;"),
+        ("a = (char *)&D_007B2294 + i * 0x3C;", "a = (char *)&D_007B2294 + i * size;"),
+        ("x = *((int *) (p + 0xC));", "x = *((int *) p);"),
+        ("int f(int arg0) { return *(int *)(arg0 + 4); }", "float mat[16];\n*(int *)(mat + 8) = 0;"),
+        ("q = (char *)self + offsetof(MagSystem, m_scene);", "n = offsetof(MagSystem, m_scene);"),
+        ("p = &x->m_unk2BE60[0x2E5B0 - 0x2BE60];", "p = &x->m_unk2BE60[i - 1];"),
+        ("f = (MagFaderView *)&self->m_unk41850;", "f = (void *)&self->m_unk41850;"),
+        ("e = ((EmyOut **)self->m_unk48)[i];", "e = self->m_emy[i];"),
+    ]
+    for hit, miss in pairs:
+        assert len(rc.scan_text(hit)[0]) == 1, hit
+        assert not rc.scan_text(miss)[0], miss
+    assert not rc.scan_text("f = (MagFaderView *)&self->m_fader;")[0]
+    assert not rc.scan_text("v = ((int *)sub)[i];")[0]
+
+
+@case
 def host_check_fatal_is_never_better():
     # one fatal error replaces the 3 errors of the baseline: worse, not better
     import host_check as hc
