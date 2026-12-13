@@ -1631,3 +1631,6 @@ __9TskAttackiPv = 0x001F985C; // type:func
 tickTimer__9TskAttack = 0x001F9D74; // type:func
 // create__9TskAttackiPv: news a TskAttack(oid, param) and registers it with GamTaskMan (type 0x11); DwfMain, DwfOutAtkFar
 create__9TskAttackiPv = 0x001F9D90; // type:func
+// unk/TskDamage.cpp, TskDamage (an enemy's damage reaction run as a GamTaskMan task, type 0x12).
+// __9TskDamageiPvPii: stores _vt$9TskDamage, then func_001F9E58(this, args); func_001FA5BC news 0x80 bytes for it
+__9TskDamageiPvPii = 0x001F9E38; // type:func

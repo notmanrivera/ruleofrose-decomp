@@ -35,8 +35,7 @@ static inline void *getEffMan(MagScene *s)
     return s->m_unk837E0;
 }
 
-extern "C" char vtbl_9TskDamage[] asm("_vt$9TskDamage");
-extern "C" void func_001F9E58(TskDamage *);
+extern "C" void func_001F9E58(TskDamage *, int, void *, int *, int);
 extern "C" void func_001CB460(GamMan *, int, void *);
 extern "C" int func_001CBE38(GamMan *, unsigned int);
 extern "C" int func_001FB624(int, int, int);
@@ -64,10 +63,9 @@ extern "C" void func_001F184C(TskFrameFunc *, int, void *, int);
 extern "C" const int D_002FEEA0[];
 extern "C" void func_00176CC8(void *, TskDamageEffParam *);
 
-extern "C" void func_001F9E38(TskDamage *self)
+TskDamage::TskDamage(int theOid, void *theArg1, int *theArg2, int theArg3)
 {
-    *(void **)self = vtbl_9TskDamage;
-    return func_001F9E58(self);
+    func_001F9E58(this, theOid, theArg1, theArg2, theArg3);
 }
 
 INCLUDE_RODATA("asm/nonmatchings/unk/TskDamage", D_002FEB60);
@@ -119,8 +117,7 @@ extern "C" void func_001FA5BC(int arg0, void *arg1, int *arg2, int arg3)
             func_001E7724(taskMan, *unk3E0);
             *unk3E0 = -1;
         }
-        TskDamage *task = (TskDamage *)::operator new(0x80);
-        ((void (*)(TskDamage *, int, void *, int *, int))func_001F9E38)(task, arg0, arg1, arg2, arg3);
+        TskDamage *task = new TskDamage(arg0, arg1, arg2, arg3);
         func_001E71FC(taskMan, 1, -1, 1, 0, task, 0, unk3E0, 0x11);
         float pos[4];
         TskDamageEffParam param;
