@@ -127,6 +127,10 @@ struct Obj_9A598 : public Pad_9A598, public Base_9A598 {
 };
 #define M2C_FIELD(expr, type, offset) (*(type)((char *)(expr) + (offset)))
 extern MnuDiaryInfo D_0029C368[];
+extern MnuFixedVec3 D_002A3208[];
+extern MnuSpriteTrack D_002A2DA8[];
+extern char D_002A4500[][3];
+extern int D_002A42A8;
 extern int D_002A26B0;
 extern int D_002A2D80;
 extern int D_006E9840;
@@ -1428,9 +1432,6 @@ INCLUDE_RODATA("asm/nonmatchings/unk/MnuDiary", D_002F8498);
 
 // NON_MATCHING: 219/285 differ, 21 relocs differ (size 0x474, game 0x470), 124 edits
 #ifdef NON_MATCHING
-extern char D_002A4500[][3];
-extern MnuSpriteTrack D_002A2DA8[];
-extern int D_002A42A8;
 
 extern "C" void func_0019B384(MnuStock *self, int idx)
 {
@@ -1513,7 +1514,119 @@ extern "C" void func_0019B384(MnuStock *self, int idx)
 INCLUDE_ASM("asm/nonmatchings/unk/MnuDiary", func_0019B384);
 #endif
 
+// NON_MATCHING: 333/334 differ, 21 relocs differ (size 0x538, game 0x578), 467 edits
+#ifdef NON_MATCHING
+extern MnuFixedVec3 D_002A3150;
+extern "C" int func_0019FB88(MnuStock *, int, int);
+
+static inline void setStockSprite(MnuRpkInitEnt *entry, MnuSpriteTrack *tracks)
+{
+    entry->m_unk08 = 1;
+    entry->m_unk0C = 0;
+    entry->m_unk10 = 0;
+    entry->m_vis10 = 0;
+    entry->m_unk20 = 0;
+    if (tracks == (MnuSpriteTrack *)&D_002A26B0) {
+        entry->m_tracks = tracks;
+        entry->m_vis0C = 0;
+        entry->m_frame = 0;
+    } else {
+        entry->m_frame = 1;
+        entry->m_tracks = tracks;
+        entry->m_vis0C = 1;
+    }
+}
+
+extern "C" void func_0019B7F4(MnuStock *stock)
+{
+    MnuRpkInitEnt entries[2];
+    MnuRpk *rpk = &stock->m_rpk;
+
+    for (int i = 0; i < 12; ++i) {
+        int icon = i + 0x4D;
+        int quantity = i + 0x59;
+        unsigned short uid = stock->m_haveItems[i]->m_uid;
+        MnuSpriteTrack *tracks = (MnuSpriteTrack *)func_0019AF08((int)stock, uid == 0xA00 ? 0xB3B : uid);
+        entries[1].m_id = -1;
+        entries[0].m_id = icon;
+        uid = stock->m_haveItems[i]->m_uid;
+        entries[0].m_iconId = func_0019AF34(stock, uid == 0xA00 ? 0xB3B : uid);
+        const MnuFixedVec3 *position = &D_002A3208[i];
+        entries[0].m_position.x = position->x;
+        entries[0].m_position.y = position->y;
+        entries[0].m_position.z = position->z;
+        setStockSprite(&entries[0], tracks);
+        func_0018C190(rpk, entries);
+
+        bool dim = func_0019FB88(stock, stock->m_haveItems[i]->m_uid, 0x1000000) == 1;
+        if (dim) {
+            rpk->m_sprTbl[icon].m_rgba[0] = 0x80;
+            rpk->m_sprTbl[icon].m_rgba[1] = 0x80;
+            rpk->m_sprTbl[icon].m_rgba[2] = 0x80;
+            rpk->m_sprTbl[icon].m_rgba[3] = 0x28;
+        } else {
+            rpk->m_sprTbl[icon].m_rgba[0] = 0x80;
+            rpk->m_sprTbl[icon].m_rgba[1] = 0x80;
+            rpk->m_sprTbl[icon].m_rgba[2] = 0x80;
+            rpk->m_sprTbl[icon].m_rgba[3] = 0x80;
+        }
+
+        if (stock->m_haveItems[i]->m_uid == 0xA00) {
+            tracks = (MnuSpriteTrack *)func_0019AF08((int)stock, 0xB3B);
+        } else {
+            tracks = D_002A2DA8;
+        }
+        entries[1].m_id = -1;
+        entries[0].m_iconId = i + 0x61;
+        entries[0].m_position.x = position->x + 0xA0;
+        entries[0].m_position.y = position->y + 0xF0;
+        entries[0].m_position.z = position->z;
+        entries[0].m_id = quantity;
+        setStockSprite(&entries[0], tracks);
+        func_0018C190(rpk, entries);
+
+        dim = func_0019FB88(stock, stock->m_haveItems[i]->m_uid, 0x1000000) == 1;
+        if (dim) {
+            rpk->m_sprTbl[quantity].m_rgba[0] = 0x80;
+            rpk->m_sprTbl[quantity].m_rgba[1] = 0x80;
+            rpk->m_sprTbl[quantity].m_rgba[2] = 0x80;
+            rpk->m_sprTbl[quantity].m_rgba[3] = 0x28;
+        } else {
+            rpk->m_sprTbl[quantity].m_rgba[0] = 0x80;
+            rpk->m_sprTbl[quantity].m_rgba[1] = 0x80;
+            rpk->m_sprTbl[quantity].m_rgba[2] = 0x80;
+            rpk->m_sprTbl[quantity].m_rgba[3] = 0x80;
+        }
+        rpk->m_sprTbl[quantity].m_color = &D_002A42A8;
+        GamItem *item = stock->m_haveItems[i];
+        if (func_001DD00C(gamUnq(), item->m_uid, 0x20000) != 0 ||
+            item->m_uid == 0xA3E || item->m_uid == 0xA43) {
+            char *text = D_002A4500[i];
+            sprintf(text, "%2d", item->m_num);
+            rpk->m_sprTbl[quantity].m_unk144 = 0;
+            rpk->m_sprTbl[quantity].m_unk148 = 0;
+            rpk->m_sprTbl[quantity].m_text = text;
+        }
+    }
+
+    unsigned short uid = stock->m_stockItems[0]->m_uid;
+    MnuSpriteTrack *tracks = (MnuSpriteTrack *)func_0019AF08((int)stock, uid == 0xA00 ? 0xB3B : uid);
+    entries[1].m_id = -1;
+    entries[0].m_id = 0x22;
+    entries[0].m_iconId = func_0019AF34(stock, stock->m_haveItems[0]->m_uid == 0xA00 ? 0xB3B : stock->m_stockItems[0]->m_uid);
+    entries[0].m_position.x = D_002A3150.x;
+    entries[0].m_position.y = D_002A3150.y;
+    entries[0].m_position.z = D_002A3150.z;
+    setStockSprite(&entries[0], tracks);
+    func_0018C190(rpk, entries);
+    rpk->m_sprTbl[0x22].m_rgba[0] = 0x80;
+    rpk->m_sprTbl[0x22].m_rgba[1] = 0x80;
+    rpk->m_sprTbl[0x22].m_rgba[2] = 0x80;
+    rpk->m_sprTbl[0x22].m_rgba[3] = 0x80;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/unk/MnuDiary", func_0019B7F4);
+#endif
 
 // NON_MATCHING: 66/77 differ, 5 relocs differ (size 0x134, game 0x144), 22 edits
 #ifdef NON_MATCHING
@@ -1640,7 +1753,6 @@ extern "C" void func_0019C0E4(MnuStock *arg0, int arg1)
 extern char D_0029C508[];
 extern MnuRpkInitEnt D_002A3298[];
 extern MnuMotionTrack D_002A30C8[];
-extern MnuFixedVec3 D_002A3208[];
 extern "C" void func_0019B7F4(MnuStock *);
 extern "C" void func_0019C16C(MnuStock *self)
 {
