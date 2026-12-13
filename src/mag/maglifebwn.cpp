@@ -452,8 +452,6 @@ INCLUDE_RODATA("asm/nonmatchings/mag/maglifebwn", D_002EBA08);
 
 INCLUDE_RODATA("asm/nonmatchings/mag/maglifebwn", D_002EBA18);
 
-// NON_MATCHING: 36/94 differ, 4 relocs differ (size 0x178, game 0x170), 14 edits
-#ifdef NON_MATCHING
 extern "C" void func_0012481C(MagLifeBwn *arg0, int theMotion, float theRatio)
 {
     MagBwnMotions motions = D_002EBA18;
@@ -462,7 +460,8 @@ extern "C" void func_0012481C(MagLifeBwn *arg0, int theMotion, float theRatio)
         return;
     }
     if (theMotion >= 0) {
-        if (theRatio == 0.0f) {
+        if (theRatio == 0.0f)
+        {
             if (actor->m_motion_now.m_sub[0].m_no < 0) {
                 return;
             }
@@ -470,7 +469,11 @@ extern "C" void func_0012481C(MagLifeBwn *arg0, int theMotion, float theRatio)
                 arg0->m_actor->func_0010BAC4(0, theRatio, 0x14);
                 return;
             }
-        } else {
+            arg0->m_actor->func_0010B620(0, motions.m[theMotion], D_00297408);
+            arg0->m_actor->func_0010BAC4(0, theRatio, 0x14);
+        }
+        else
+        {
             if (!(0 <= theMotion && theMotion < (int)(sizeof(motions) / sizeof(motions.m[0])))) {
                 ror_assert(D_002EB870, 0x467, "0 <= theMotion && theMotion < (int)(sizeof(motions)/sizeof(motions[0]))");
             }
@@ -478,18 +481,15 @@ extern "C" void func_0012481C(MagLifeBwn *arg0, int theMotion, float theRatio)
                 arg0->m_actor->func_0010B918(0, theRatio);
                 return;
             }
+            arg0->m_actor->func_0010B620(0, motions.m[theMotion], D_00297408);
+            arg0->m_actor->func_0010BAC4(0, theRatio, 0x14);
         }
-        arg0->m_actor->func_0010B620(0, motions.m[theMotion], D_00297408);
-        arg0->m_actor->func_0010BAC4(0, theRatio, 0x14);
     } else {
         if (actor->m_motion_now.m_sub[0].m_no >= 0) {
             actor->func_0010B328(0, -1, 0);
         }
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/mag/maglifebwn", func_0012481C);
-#endif
 
 extern "C" void func_0012498C(MagBwn *self)
 {
