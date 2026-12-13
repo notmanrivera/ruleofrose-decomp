@@ -1,7 +1,12 @@
 #ifndef UNK_TSKMTNMOVE_H
 #define UNK_TSKMTNMOVE_H
 
+#include "target.h"
 #include "task/cmnitask.h"
+
+#ifdef TARGET_PS2
+#pragma interface
+#endif
 
 struct TskMtnMoveActor;
 

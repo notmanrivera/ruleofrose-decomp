@@ -731,3 +731,16 @@ _$_13EventTestTask = 0x002168BC; // type:func size:0x34
 init__13EventTestTask = 0x002168F0; // type:func size:0x8
 // name: Duet 2026-12 (slot 4 of CmnITask)
 exec__13EventTestTaskiiPv = 0x002168F8; // type:func size:0x1D8
+
+// name: Duet 2026-12 (slot 5 of CmnITask)
+term__10TskMtnMove = 0x001E8408; // type:func size:0x8
+// name: Duet 2026-12 (slot 4 of CmnITask)
+exec__10TskMtnMoveiiPv = 0x001E8410; // type:func size:0x68
+// name: Duet 2026-12 (slot 2 of CmnITask)
+pause__10TskMtnMoveb = 0x001E8478; // type:func size:0x158
+// name: Duet 2026-12 (slot 5 of CmnITask)
+term__11TskMtnMove2 = 0x001E9224; // type:func size:0x8
+// name: Duet 2026-12 (slot 4 of CmnITask)
+exec__11TskMtnMove2iiPv = 0x001E922C; // type:func size:0x68
+// name: Duet 2026-12 (slot 2 of CmnITask)
+pause__11TskMtnMove2b = 0x001E9294; // type:func size:0x158

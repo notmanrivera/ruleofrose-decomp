@@ -26,15 +26,16 @@ static inline void *getMtnMoveSys(char *base)
 
 INCLUDE_ASM("asm/nonmatchings/unk/TskMtnMove", func_001E7F28);
 
-extern "C" void TskMtnMove__vfunc_05(void) {
-}
-
-extern "C" int TskMtnMove__vfunc_04(TskMtnMove *self)
+void TskMtnMove::term()
 {
-    return (self->*(self->m_func))();
 }
 
-extern "C" void TskMtnMove__vfunc_02(TskMtnMove *self, int arg1)
+int TskMtnMove::exec(int, int, void *)
+{
+    return (this->*m_func)();
+}
+
+void TskMtnMove::pause(bool paused)
 {
     float sp0;
     int oid = 0;
@@ -42,34 +43,34 @@ extern "C" void TskMtnMove__vfunc_02(TskMtnMove *self, int arg1)
     if (D_007A3350 != 0) {
         oid = D_007A3350->m_oid;
     }
-    if (self->m_oid == oid) {
+    if (m_oid == oid) {
         return;
     }
-    if (arg1 != 0) {
-        sp0 = func_00133440(getMtnMoveSys(D_006E9840), self->m_chrID);
-        if (!(self->m_flags & 2)) {
-            if (self->m_actor != 0) {
-                self->m_actor->m_mtnSpeed = 9.999999583953922e-08f;
+    if (paused) {
+        sp0 = func_00133440(getMtnMoveSys(D_006E9840), m_chrID);
+        if (!(m_flags & 2)) {
+            if (m_actor != 0) {
+                m_actor->m_mtnSpeed = 9.999999583953922e-08f;
             }
-            if (self->m_obj != 0) {
-                func_001DA740(self->m_obj, 0x1201, &sp0);
+            if (m_obj != 0) {
+                func_001DA740(m_obj, 0x1201, &sp0);
             }
         }
-        self->m_flags |= 2;
+        m_flags |= 2;
     } else {
         sp0 = 0.016666666f;
-        if (self->m_flags & 2) {
-            if (self->m_obj != 0) {
-                func_001DA228(self->m_obj, 0x1201, &sp0);
+        if (m_flags & 2) {
+            if (m_obj != 0) {
+                func_001DA228(m_obj, 0x1201, &sp0);
             }
             if ((sp0 < 0.0f) ? (-sp0 < 0.001f) : (sp0 < 0.001f)) {
                 sp0 = 0.016666666f;
             }
-            if (self->m_actor != 0) {
-                self->m_actor->m_mtnSpeed = sp0;
+            if (m_actor != 0) {
+                m_actor->m_mtnSpeed = sp0;
             }
         }
-        self->m_flags &= ~2;
+        m_flags &= ~2;
     }
 }
 
@@ -89,15 +90,16 @@ extern "C" int func_001E8FBC()
 
 INCLUDE_ASM("asm/nonmatchings/unk/TskMtnMove", func_001E8FC4);
 
-extern "C" void TskMtnMove2__vfunc_05(void) {
-}
-
-extern "C" int TskMtnMove2__vfunc_04(TskMtnMove2 *self)
+void TskMtnMove2::term()
 {
-    return (self->*(self->m_func))();
 }
 
-extern "C" void TskMtnMove2__vfunc_02(TskMtnMove2 *self, int arg1)
+int TskMtnMove2::exec(int, int, void *)
+{
+    return (this->*m_func)();
+}
+
+void TskMtnMove2::pause(bool paused)
 {
     float sp0;
     int oid = 0;
@@ -105,34 +107,34 @@ extern "C" void TskMtnMove2__vfunc_02(TskMtnMove2 *self, int arg1)
     if (D_007A3350 != 0) {
         oid = D_007A3350->m_oid;
     }
-    if (self->m_oid == oid) {
+    if (m_oid == oid) {
         return;
     }
-    if (arg1 != 0) {
-        sp0 = func_00133440(getMtnMoveSys(D_006E9840), self->m_chrID);
-        if (!(self->m_flags & 2)) {
-            if (self->m_actor != 0) {
-                self->m_actor->m_mtnSpeed = 9.999999583953922e-08f;
+    if (paused) {
+        sp0 = func_00133440(getMtnMoveSys(D_006E9840), m_chrID);
+        if (!(m_flags & 2)) {
+            if (m_actor != 0) {
+                m_actor->m_mtnSpeed = 9.999999583953922e-08f;
             }
-            if (self->m_obj != 0) {
-                func_001DA740(self->m_obj, 0x1201, &sp0);
+            if (m_obj != 0) {
+                func_001DA740(m_obj, 0x1201, &sp0);
             }
         }
-        self->m_flags |= 2;
+        m_flags |= 2;
     } else {
         sp0 = 0.016666666f;
-        if (self->m_flags & 2) {
-            if (self->m_obj != 0) {
-                func_001DA228(self->m_obj, 0x1201, &sp0);
+        if (m_flags & 2) {
+            if (m_obj != 0) {
+                func_001DA228(m_obj, 0x1201, &sp0);
             }
             if ((sp0 < 0.0f) ? (-sp0 < 0.001f) : (sp0 < 0.001f)) {
                 sp0 = 0.016666666f;
             }
-            if (self->m_actor != 0) {
-                self->m_actor->m_mtnSpeed = sp0;
+            if (m_actor != 0) {
+                m_actor->m_mtnSpeed = sp0;
             }
         }
-        self->m_flags &= ~2;
+        m_flags &= ~2;
     }
 }
 
