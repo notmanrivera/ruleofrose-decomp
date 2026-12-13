@@ -328,6 +328,13 @@ public:
     inline ACHRstat(int theStat, int theOID, int theChrID, unsigned short theUID);
     virtual ~ACHRstat();
 };
+
+// GamMan::m_pc and GamMan::m_dog (D_007812C0 + 0x22090 and + 0x22094),
+// which decompiled code reaches by their own addresses. Declared here, not
+// in game/gamman.h: two more names there change ee-gcc 2.96's code for
+// mnu/mnuSelectLanguage func_001BDDBC, which uses neither.
+extern ACHRstat *D_007A3350;
+extern ACHRstat *D_007A3354;
 STATIC_ASSERT(sizeof(ACHRstat) == 0x480, ACHRstat_size);
 
 extern "C" void func_001D9908(ACHRstat *, int);
