@@ -1550,3 +1550,6 @@ _$_14DisplayMessage = 0x001F6C84; // type:func size:0x34
 
 // name: Duet 2026-12 (slot 1 of SeManager)
 _$_9SeManager = 0x001F6EF0; // type:func size:0x5C
+
+// name: Duet 2026-12 (slot 1 of WrdSrv)
+_$_6WrdSrv = 0x0017E564; // type:func size:0x5C

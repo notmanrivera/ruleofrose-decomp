@@ -29,7 +29,9 @@ extern "C" void func_0017D35C(SctLayer *self, SctCellSearchArg *arg);
 extern "C" float func_0017DD5C(SctLayer *self, int cellId, const float *pos, float margin);
 extern "C" SctArea *func_0017E3D8(SctLayer *self, const char *name);
 extern "C" void func_0017E540(WrdSrv *self);
-extern "C" void WrdSrv__vfunc_01(WrdSrv *self, int flags);
+// WrdSrv's destructor (vtable slot 1); as a real ~WrdSrv() member or a declaration in
+// WrdSrv.h it changes the codegen of files that include that header (ee-gcc 2.96)
+extern "C" void dtor_6WrdSrv(WrdSrv *self, int flags) asm("_$_6WrdSrv");
 extern "C" int func_0017E798(WrdSrv *self, WrdHeader *hdr, int copy);
 extern "C" void func_0017E9D0(WrdSrv *self);
 extern "C" WrdRoom *func_0017EA44(WrdSrv *self, int id);
@@ -923,7 +925,7 @@ extern "C" void func_0017E540(WrdSrv *self)
     self->m_states = 0;
 }
 
-extern "C" void WrdSrv__vfunc_01(WrdSrv *self, int flags)
+extern "C" void dtor_6WrdSrv(WrdSrv *self, int flags)
 {
     self->m_vtbl = _vt$6WrdSrv;
     func_0017E9D0(self);
@@ -1242,7 +1244,7 @@ extern "C" void func_0017F038(int init, int prio)
             func_0017E540(&D_00298EE0);
         }
         if (init == 0) {
-            WrdSrv__vfunc_01(&D_00298EE0, 2);
+            dtor_6WrdSrv(&D_00298EE0, 2);
         }
     }
 }
