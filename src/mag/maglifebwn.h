@@ -94,6 +94,8 @@ public:
     MagLifeBwnModeRotate m_modeRotate;  // +0xD30
 
     virtual void vfunc16(int theMode, int theA, int theB) asm("MagLifeBwn__vfunc_16");
+    void setSitMode(int theMode);       // 0x00125A20
+    void setTargetPos(MagBwnVec4 *thePos); // 0x00125A3C
 }; // size 0xD3C
 
 struct MagLifeBwnCtrlMode {

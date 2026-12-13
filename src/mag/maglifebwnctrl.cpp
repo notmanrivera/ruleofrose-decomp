@@ -3,10 +3,8 @@
 #include "utl/utlfind.h"
 #include "mag/magscene.h"
 #include "dog/dogactor.h"
-extern "C" void func_00125A3C(MagLifeBwn *, MagBwnVec4 *);
 extern const int D_002EBE10[];
 void vecNormalize(float *);
-extern "C" void func_00125A20(MagLifeBwn *, int);
 extern const char D_002EC320[];
 extern const char D_002EC328[];
 extern const char D_002EC330[];
@@ -274,7 +272,7 @@ extern "C" void MagLifeBwnCtrlModeWait__vfunc_02(int arg0, MagLifeBwnCtrl *arg1)
     if ((arg1->m_unk84 % 300) == 0) {
         unsigned int r = func_0010423C(0, 0xA);
         if (r < 5) {
-            func_00125A20(arg1->m_bwn, 0);
+            arg1->m_bwn->setSitMode(0);
             MagLifeBwn *bwn = arg1->m_bwn;
             bwn->m_unk04 = -1;
             bwn->m_unk00 = -1;
@@ -282,14 +280,14 @@ extern "C" void MagLifeBwnCtrlModeWait__vfunc_02(int arg0, MagLifeBwnCtrl *arg1)
         }
     }
     if (arg1->m_bwn->m_unkCD4 == 0 && arg1->m_bwn->func_0011A028() == 2) {
-        func_00125A20(arg1->m_bwn, 2);
+        arg1->m_bwn->setSitMode(2);
     }
     if (arg1->m_bwn->m_unkCD4 > 0 && arg1->m_bwn->func_0011A028() == 2) {
-        func_00125A20(arg1->m_bwn, 2);
+        arg1->m_bwn->setSitMode(2);
         DogVector pos;
         arg1->m_unk74->func_00119F88(&pos);
         pos.m_y -= 80.0f;
-        func_00125A3C(arg1->m_bwn, (MagBwnVec4 *)&pos);
+        arg1->m_bwn->setTargetPos((MagBwnVec4 *)&pos);
     }
 }
 
@@ -874,9 +872,9 @@ extern "C" void func_0012A394(MagLifeBwnCtrl *arg0)
     arg0->m_unk84 = 0;
     if (arg0->m_unk88 != 0) {
         if (mode == 1) {
-            func_00125A20(arg0->m_bwn, 2);
+            arg0->m_bwn->setSitMode(2);
         } else {
-            func_00125A20(arg0->m_bwn, 0);
+            arg0->m_bwn->setSitMode(0);
         }
         ((MagLifeBwnCtrlModeV2 *)arg0->m_unk88)->vfunc01(arg0);
     }

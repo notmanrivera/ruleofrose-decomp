@@ -19,7 +19,6 @@ extern "C" int func_00103F08();
 extern "C" void func_00103EDC(int);
 extern "C" int func_001252C4(MagLifeBwn *);
 extern const char D_002EB208[];
-extern "C" void func_00125A20(MagLifeBwn *, int);
 extern "C" float func_001040A0();
 extern "C" int func_00104004(DogVector *thePos, unsigned int *theOut, float theA);
 extern "C" int func_00125704(MagLifeBwn *, int);
@@ -795,7 +794,7 @@ extern "C" void func_001258A4(MagLifeBwn *arg0)
             }
         }
     }
-    func_00125A20(arg0, 0);
+    arg0->setSitMode(0);
 }
 
 extern "C" void func_00125980(MagBwn *self)

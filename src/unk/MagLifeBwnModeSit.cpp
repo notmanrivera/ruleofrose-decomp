@@ -26,19 +26,19 @@ extern "C" int func_0011A054(MagLifeBwn *);
 extern "C" int func_00123BB8(MagLifeBwn *);
 extern "C" int func_0011A320(MagLifeBwn *, int, short);
 
-extern "C" void func_00125A20(MagLifeBwn *arg0, int arg1)
+void MagLifeBwn::setSitMode(int arg1)
 {
-    if (arg0->m_unkCD4 != arg1) {
-        arg0->m_unkCD4 = arg1;
-        arg0->m_unkCD8 = 1;
+    if (m_unkCD4 != arg1) {
+        m_unkCD4 = arg1;
+        m_unkCD8 = 1;
     }
 }
 
-extern "C" void func_00125A3C(MagLifeBwn *arg0, MagBwnVec4 *arg1)
+void MagLifeBwn::setTargetPos(MagBwnVec4 *arg1)
 {
-    if ((arg0->m_targetPos.x != arg1->x) || (arg0->m_targetPos.y != arg1->y) || (arg0->m_targetPos.z != arg1->z)) {
-        *(u_long128 *)&arg0->m_targetPos = *(u_long128 *)arg1;
-        arg0->m_unkCD8 = 1;
+    if ((m_targetPos.x != arg1->x) || (m_targetPos.y != arg1->y) || (m_targetPos.z != arg1->z)) {
+        *(u_long128 *)&m_targetPos = *(u_long128 *)arg1;
+        m_unkCD8 = 1;
     }
 }
 
@@ -128,7 +128,7 @@ extern "C" void init__17MagLifeBwnModeSitR10MagLifeBwn(MagLifeBwnModeSit *arg0, 
     if ((unsigned int) (arg1->m_sctFlag - 2) < 2U) {
         return func_001233F4(arg1, 2, 0, 0);
     }
-    func_00125A20(arg1, 0);
+    arg1->setSitMode(0);
     func_00124E18(arg1);
     func_0011A320(arg1, (arg1->m_last0 == 4) ? 0xF : 7, -1);
 }
@@ -157,7 +157,7 @@ extern "C" void init__18MagLifeBwnModeFuseR10MagLifeBwn(MagLifeBwnModeFuse *arg0
     if ((unsigned int) (arg1->m_sctFlag - 2) < 2U) {
         return func_001233F4(arg1, 2, 0, 0);
     }
-    func_00125A20(arg1, 0);
+    arg1->setSitMode(0);
     func_00124E18(arg1);
     func_0011A320(arg1, (arg1->m_last0 == 3) ? 0x10 : 0xC, -1);
 }
