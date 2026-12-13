@@ -374,7 +374,6 @@ extern const char D_002FC178[];
 extern const GamCb225D0 D_002FC1D8;
 extern "C" ObjStat *func_001D2B8C(GamMan *, unsigned int) ASM_NOTHROW;
 extern "C" int func_001F5558(unsigned int, float *, const char *);
-extern "C" void func_001D890C(ObjStat *, float *);
 extern "C" int func_001D7C20(GamMan *, int *, unsigned int, StatOut544C *, void *);
 extern "C" int func_001E7D7C(GamTaskMan *, int);
 extern "C" void func_001EF184(void *, unsigned int, StatOut544C *, int, int, int, int);

@@ -4,7 +4,6 @@
 #include "game/gamtrg.h"
 #include "game/gamman.h"
 extern "C" void func_00166B74(EmyOut *, float *);
-extern "C" void func_001D8964(void *, float *);
 extern "C" float func_0026CB00(float, float);
 static inline float fshWrapAngle(float a)
 {
@@ -926,7 +925,7 @@ extern "C" void FshOutCollision__vfunc_02(FshOutCollision *self)
     func_0016A6B4(targetPos);
     func_00166B74(self, selfPos);
     yaw = func_0026CB00(targetPos[0] - selfPos[0], targetPos[2] - selfPos[2]);
-    func_001D8964((void *)self->m_unk08, rot);
+    func_001D8964((ObjStat *)self->m_unk08, rot);
     mtn = (ABS_F(fshWrapAngle(yaw - rot[1])) < 3.14159265358979323846 / 2.0) ? 0x1D : 0x20;
     func_001694CC(self, 8);
     func_001680A0(self, mtn, 0);
@@ -1082,7 +1081,6 @@ extern "C" void FshOutDead__vfunc_04(FshOutDead *self)
 #ifdef NON_MATCHING
 struct FshDeadEffParam { int m_kind; int m_unk04; int m_unk08; int m_unk0C; float m_pos[3]; int m_posW; float m_rot[3]; int m_num; int m_pad[20]; };
 extern char D_006FBD80[];
-extern "C" void func_001D890C(void *, float *);
 extern "C" float func_001D7DE4(void *, float *);
 extern "C" void func_00176CC8(void *, void *);
 extern "C" void func_00165570(void *);
@@ -1094,7 +1092,7 @@ extern "C" void FshOutDead__vfunc_02(FshOutDead *self)
     FshDeadEffParam param;
     int off = 0x837E0;
 
-    func_001D890C((void *)self->m_unk08, pos);
+    func_001D890C((ObjStat *)self->m_unk08, pos);
     {
         float y = func_001D7DE4(&D_007812C0, pos);
         param.m_pos[0] = pos[0];

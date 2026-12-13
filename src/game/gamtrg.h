@@ -470,4 +470,9 @@ void func_001DB31C(ObjStat *obj, int kind, void *value);   // one value by kind 
 void func_001DB71C(ObjStat *obj, float *pos);              // position
 }
 
+// game/gamtrg.cpp: the position and the rotation of an object, from its
+// actor when it has one (m_chrID != -1), else from m_posParam / m_rotParam.
+extern "C" void func_001D890C(ObjStat *obj, float *pos);
+extern "C" void func_001D8964(ObjStat *obj, float *rot);
+
 #endif

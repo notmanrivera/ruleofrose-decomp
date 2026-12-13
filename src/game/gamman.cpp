@@ -207,7 +207,6 @@ struct SceneStub_C7A4C {
 };
 extern "C" void func_001F688C();
 extern "C" void func_001D8F04(void *, float *);
-extern "C" void func_001D8964(ObjStat *, float *);
 extern "C" void func_001E100C(void *, float *);
 extern "C" void func_001DEE78(void *, float *, float *);
 static inline GamItem *itemAt_8AE8(GamItem *base, int off)
@@ -360,7 +359,6 @@ extern "C" void func_0013D52C(void *, float);
 extern "C" void func_00162B68(void *, int, int, int, int, int, const float *, float);
 extern "C" unsigned int func_00162C2C(void *, unsigned short, unsigned short, ACHRstat *, unsigned int, int, const float *, unsigned int, int);
 extern "C" int func_001C8604(GamMan *, int *);
-extern "C" int func_001D890C(int, int);
 extern "C" int func_001D89C4(int, int);
 extern "C" int func_001DB7CC(int, int);
 extern "C" int func_001D84B0(GamMan *);
@@ -4786,7 +4784,7 @@ extern "C" void func_001CD404(GamMan *self)
     VecCopy_CD404 vec __attribute__((aligned(16)));
     float *pcRot = self->m_pcRot;
     float *pcPos = self->m_pcPos;
-    func_001D890C((int)self->m_pc, (int)pcPos);
+    func_001D890C((ObjStat *)self->m_pc, pcPos);
     func_001D8964((ObjStat *)self->m_pc, (float *)pcRot);
     float *savedRot = rot;
     register u_long128 state PS2_REG("$6") = *(u_long128 *)pcRot;
@@ -5621,7 +5619,7 @@ extern "C" int func_001D05F4(int arg0, unsigned int arg1, int arg2)
         func_001DB71C((ObjStat *)func_001D2D00(arg0, arg1), (float *)arg2);
         break;
     case 1:
-        func_001D890C(reinterpret_cast<int>(func_001D2B8C(reinterpret_cast<GamMan *>(arg0), arg1)), arg2);
+        func_001D890C((ObjStat *)func_001D2B8C(reinterpret_cast<GamMan *>(arg0), arg1), (float *)arg2);
         break;
     case 2:
         func_001DB71C((ObjStat *)func_001D2BA8(reinterpret_cast<GamMan *>(arg0), arg1), (float *)arg2);

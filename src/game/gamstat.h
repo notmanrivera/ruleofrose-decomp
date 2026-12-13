@@ -124,7 +124,6 @@ ACHRstat *func_001D2B8C(GamMan *, unsigned int);
 ObjStat *func_001D2BA8(GamMan *, unsigned int);
 ObjStat *func_001D2D00(GamMan *, unsigned int);
 float func_001D4A3C(GamMan *, unsigned int, int);
-void func_001D890C(ObjStat *, float *);
 void func_001D8DC4(ObjStat *);
 int func_001D96EC(ObjStat *, void *);
 int func_001D9830(ObjStat *, const void *);

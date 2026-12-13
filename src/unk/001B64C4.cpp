@@ -30,7 +30,6 @@ extern int D_006E9640;
 extern "C" int func_001D2AAC(int, unsigned int);
 extern "C" int func_001D2ADC(int, unsigned int);
 extern "C" int func_001D2B10(int, unsigned int);
-extern "C" int func_001D890C(int, int);
 extern "C" int func_001D89C4(int, int);
 extern "C" int func_001DB7CC(int, int);
 extern "C" void func_001331F4(void *, int, int, int, int, int, float);

@@ -12,6 +12,7 @@
 #include "game/gamsnd.h"
 #include "sdk/math.h"
 #include "game/gamman.h"
+#include "game/gamtrg.h"
 struct SndMan;
 struct S2dMan;
 extern "C" int func_001EAF00(TskMoveTypeGen *);
@@ -75,8 +76,6 @@ extern "C" void func_001331F4(MagScene *, int, int, int, int, int, float);
 extern "C" int func_001D8B5C(ObjStat *, float *);
 extern "C" int func_001D8ADC(ObjStat *, float *);
 extern "C" void func_001D89C4(ObjStat *, float *);
-extern "C" void func_001D890C(ObjStat *, float *);
-extern "C" void func_001D8964(ObjStat *, float *);
 extern "C" void func_001D8B9C(ObjStat *, float *);
 extern "C" float func_00217F10(float, float);
 extern "C" void func_001F61EC(unsigned int);

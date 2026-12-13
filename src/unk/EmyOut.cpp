@@ -10,7 +10,6 @@ extern "C" void func_0016A7AC(float *);
 extern EmyManager D_007B2140;
 extern "C" void func_001DA228(void *, int, void *);
 extern "C" void func_001DA740(void *, int, ...);
-extern "C" void func_001D890C(void *, float *);
 extern "C" void func_001D89C4(void *, float *);
 extern "C" void func_001D23F8(GamMan *, int, int);
 extern "C" void func_00162B50(EmyManager *, int);
@@ -137,7 +136,7 @@ extern "C" int func_00165074(EmyMain *self, float angle)
         func_00203A00(self->m_unk1F8);
         break;
     case 4:
-        func_001D890C(self->m_objStat, pos);
+        func_001D890C((ObjStat *)self->m_objStat, pos);
         pos[1] += 0.5f;
         func_001D89C4(self->m_objStat, pos);
         self->m_unk1D2++;
@@ -185,7 +184,7 @@ extern "C" void func_00165280(EmyMain *arg0, float *arg1)
     float mat[4][4];
     float *temp_s3 = func_001D2B8C(&D_007812C0, arg0->m_id);
     copyVec_5280(arg1, getBone_5280("Bip01 Spine1", mat, &D_006FE6A0[func_001CBE38(&D_007812C0, arg0->m_id)]));
-    func_001D890C(temp_s3, sp);
+    func_001D890C((ObjStat *)temp_s3, sp);
     arg1[1] = sp[1];
 }
 

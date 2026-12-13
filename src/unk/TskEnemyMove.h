@@ -221,8 +221,6 @@ float func_001D4A3C(GamMan *, unsigned int, int);
 float func_001D4AEC(GamMan *, unsigned int, int);
 int func_001D5A0C(GamMan *, float *, unsigned int, int, int, void *);
 int func_001D7F48(GamMan *, float *, int);
-int func_001D890C(ACHRstat *, float *);
-void func_001D8964(ACHRstat *, float *);
 void func_001DA228(ACHRstat *, int, void *);
 void func_001DA740(ACHRstat *, int, void *);
 int func_001DC48C(void *, unsigned short, int, void *);

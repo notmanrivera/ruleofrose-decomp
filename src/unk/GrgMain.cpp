@@ -137,7 +137,6 @@ extern "C" int func_00169BAC(float, float, int, void *, void *);
 extern "C" int func_001C6CCC(void *, int, void *);
 extern "C" int func_001D19A8(void *, int);
 extern "C" int func_001D23F8(void *, int, int);
-extern "C" int func_001D890C(void *, void *);
 extern "C" int func_001DA228(void *, int, void *);
 extern "C" void func_001DA740(void *, int, void *);
 
@@ -307,7 +306,7 @@ extern "C" void GrgMain__vfunc_06(GrgMain *self)
 
     func_001DA228(self->m_objStat, 8, &val);
     ((GrgGlobalA *)&D_007A4440)->m_unkDC1C->m_unk150 = val;
-    func_001D890C(self->m_objStat, pos);
+    func_001D890C((ObjStat *)self->m_objStat, (float *)pos);
     neg1 = -1;
     ((GrgGlobalA *)&D_007A4440)->m_unkDC1C->m_unk154 = neg1;
     if (self->m_stateChanged != 0) {
@@ -503,8 +502,8 @@ extern "C" int GrgOutCatch__vfunc_03(GrgOutCatch *self)
         case 1: {
             float selfPos[4];
             float pcPos[4];
-            func_001D890C(pc, pcPos);
-            func_001D890C((void *)self->m_unk08, selfPos);
+            func_001D890C((ObjStat *)pc, pcPos);
+            func_001D890C((ObjStat *)self->m_unk08, selfPos);
             int *sect = func_001D7F48(&D_007812C0, selfPos, 0);
             if (sect == 0) {
                 return 0xA;
@@ -697,7 +696,7 @@ extern "C" int func_00154E20(GrgOutDisappear *self)
     target[0] = D_002EFC98[area][idx][0];
     target[1] = D_002EFC98[area][idx][1];
     target[2] = D_002EFC98[area][idx][2];
-    func_001D890C((void *)self->m_unk08, pos);
+    func_001D890C((ObjStat *)self->m_unk08, pos);
     float dx = target[0] - pos[0];
     float dz = target[2] - pos[2];
     float half = sqrtf(dx * dx + dz * dz) * 0.5f;
@@ -789,7 +788,7 @@ extern "C" short func_0015558C(GrgOutWalk *self)
     float pos[4];
 
     func_001DA228((void *)self->m_unk08, 8, &id);
-    func_001D890C((void *)self->m_unk08, pos);
+    func_001D890C((ObjStat *)self->m_unk08, pos);
     switch (id) {
         case 0x88:
             return 3;
@@ -828,7 +827,7 @@ extern "C" int func_00155648(GrgOutWalk *self)
     target[1] = D_002F01D0[(unsigned short)self->m_unk3A][r][1];
     target[2] = D_002F01D0[(unsigned short)self->m_unk3A][r][2];
     target[3] = D_002F01D0[(unsigned short)self->m_unk3A][r][3];
-    func_001D890C((void *)self->m_unk08, pos);
+    func_001D890C((ObjStat *)self->m_unk08, pos);
     if (func_0016976C(target, pos) == 0) {
         return 0;
     }

@@ -10,7 +10,6 @@ extern EmyManager D_007B2140;
 extern int D_007A3208;
 extern "C" int func_001637CC(EmyManager *, int);
 extern "C" int func_0016976C(const float *, const float *);
-extern "C" void func_001D890C(ObjStat *, float *);
 extern "C" int func_0010423C(int, int);
 extern "C" int func_001D19A8(GamMan *, unsigned int);
 extern "C" void func_001DA228(ACHRstat *, int, void *);

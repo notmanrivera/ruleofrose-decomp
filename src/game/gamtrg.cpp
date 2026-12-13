@@ -77,7 +77,6 @@ extern "C" void func_002113DC(void *, int, int, int, int, int, int, const char *
 extern "C" int func_001D05F4(void *, unsigned int, float *);
 extern "C" void func_001E0C2C(void *, int, int, unsigned int);
 extern "C" void func_001D7EB8(void *, int);
-extern "C" void func_001D890C(ObjStat *, float *);
 extern "C" int func_001D8D28(ObjStat *, int *);
 extern "C" int *func_001D7F48(void *, float *, int);
 extern "C" int func_001F6878(unsigned int);

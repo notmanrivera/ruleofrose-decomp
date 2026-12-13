@@ -297,7 +297,6 @@ struct DwfDeadEffParam {
     int m_num;
     int m_pad[20];
 };
-extern "C" int func_001D890C(ACHRstat *, float *);
 extern "C" float func_001D7DE4(void *, float *);
 extern "C" int func_00176CC8(void *, void *);
 extern "C" void func_0016913C(EmyOut *);

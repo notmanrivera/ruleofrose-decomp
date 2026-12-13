@@ -193,8 +193,6 @@ extern "C" int func_00169BAC(int, int, void *, float, float);
 extern "C" void func_0016A6B4(float *);
 extern "C" void func_00176CC8(void *, void *);
 extern "C" int func_001CBE38(void *, int);
-extern "C" void func_001D890C(void *, float *);
-extern "C" void func_001D8964(void *, float *);
 extern "C" void func_001D89C4(void *, float *);
 extern "C" void func_001D8A8C(void *, float *);
 extern "C" void func_00202F10(void *);
@@ -239,7 +237,7 @@ extern "C" void ClrMain__vfunc_07(ClrMain *self)
     self->m_stateFlags[4] = 1;
     self->m_stateFlags[5] = 1;
     self->m_unk26C = func_0010423C(0x5A, 0xD2);
-    func_001D890C(self->m_objStat, self->m_pos);
+    func_001D890C((ObjStat *)self->m_objStat, self->m_pos);
     self->m_pos[1] = -52.652984619140625f;
     func_001D89C4(self->m_objStat, self->m_pos);
 
@@ -671,7 +669,7 @@ extern "C" int func_0014ED10(ClrOutDeathUp *self, int reset)
         self->m_unk90 = 0;
         func_001680A0(self, 0xA, 0x100);
     case 1:
-        func_001D890C((void *)self->m_unk08, self->m_pos);
+        func_001D890C((ObjStat *)self->m_unk08, self->m_pos);
         self->m_pos[1] -= 2.0f;
         if (self->m_pos[1] <= -347.345977783203125f) {
             self->m_pos[1] = -347.345977783203125f;
@@ -715,9 +713,9 @@ extern "C" int func_0014F23C(ClrOutMove *self)
     float yaw;
 
     func_001D890C(D_007A3350, targetPos);
-    func_001D890C((void *)self->m_unk08, selfPos);
+    func_001D890C((ObjStat *)self->m_unk08, selfPos);
     yaw = func_0026CB00(targetPos[0] - selfPos[0], targetPos[2] - selfPos[2]);
-    func_001D8964((void *)self->m_unk08, rot);
+    func_001D8964((ObjStat *)self->m_unk08, rot);
     yaw -= rot[1];
     if ((double)yaw < -3.14159265358979323846) {
         yaw = (float)((double)yaw + 6.28318530717958647692);

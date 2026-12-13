@@ -1,6 +1,7 @@
 #include "sdk/math.h"
 #include "unk/001D1BEC.h"
 #include "game/gamman.h"
+#include "game/gamtrg.h"
 
 extern "C" {
 void func_00130DE0(void *, int);
@@ -8,8 +9,6 @@ int func_001CBE38(GamMan *, unsigned int);
 int func_001D046C(GamMan *, unsigned int);
 void func_001D0EFC(GamMan *, ObjStat *, float, int);
 float func_001D4A3C(GamMan *, unsigned int, int);
-void func_001D890C(ObjStat *, float *);
-void func_001D8964(ObjStat *, float *);
 void func_001D89C4(ObjStat *, float *);
 void func_001D8A8C(ObjStat *, float *);
 float func_001D8C50(ObjStat *);

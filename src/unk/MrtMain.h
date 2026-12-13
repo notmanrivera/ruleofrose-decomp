@@ -117,8 +117,6 @@ int func_0017F8FC(SndMan *, int);
 int func_001CBE38(GamMan *, unsigned int);
 int func_001D19A8(GamMan *, unsigned int);
 int func_001D19F8(GamMan *, unsigned int);
-int func_001D890C(ACHRstat *, float *);
-int func_001D8964(ACHRstat *, float *);
 
 void func_001E9A3C(void *, unsigned int, int, float *, int, float, float);
 void func_001F0434(void *, unsigned int, int, int, float, float, float, int, int);
