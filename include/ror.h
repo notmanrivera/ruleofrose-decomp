@@ -29,6 +29,15 @@ extern "C" void ror_assert(const char *file, int line, const char *expr);
 // the file has no asm left.
 #define ASSERT_S(e, str) ((e) ? (void)0 : ror_assert(ASSERT_FILE, __LINE__, str))
 
+// An assert comparing a pointer with 0 by `>` (`ASSERT(m_buffer > 0)`): g++
+// 2.96 accepted it, modern C++ compilers reject it. The PS2 build keeps the
+// original expression; a PC tests `!= 0`. The assert text is the same.
+#ifdef TARGET_PS2
+#define ASSERT_PTR_GT0(p) ASSERT(p > 0)
+#else
+#define ASSERT_PTR_GT0(p) ((p) != 0 ? (void)0 : ror_assert(ASSERT_FILE, __LINE__, #p " > 0"))
+#endif
+
 // Also for partial files: with -fno-exceptions, g++ 2.96 knows that a
 // function it has already compiled in the file cannot throw, and a later
 // call to it can compile differently (a beql instead of a beq in
