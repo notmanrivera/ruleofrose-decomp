@@ -42,6 +42,7 @@ harness alone takes any draft build (nm_state.py patch). Both write
 import argparse
 import json
 import os
+import re
 import struct
 import subprocess
 import sys
@@ -82,13 +83,56 @@ def game_symbols():
                 if s.name and s["st_info"]["type"] in ("STT_FUNC", "STT_NOTYPE")}
 
 
+# ee-gcc 2.96's assembler (GNU as 2.10-ee) writes a call to, or the address
+# of, a global that the same object defines relative to that symbol's
+# section: `jal func_X` becomes R_MIPS_26 against .text.func_X (an
+# INCLUDE_ASM piece: against .text), `%hi(D_X)` against .data. The name is
+# gone before --just-symbols can bind it to the game, so the draft called
+# the object's own copy, which only .nm_dummy holds (0x04000000, never
+# loaded: a TLB miss), or used the cave's copy of a variable. A weak symbol
+# keeps its name in the relocation, so every global of the object, the
+# labels of its INCLUDE_ASM pieces included, is declared weak in the
+# compiler's output before it is assembled; objcopy --weaken then changes
+# nothing, and every name binds to the game's copy. Found 2026-12-13: each
+# of the 15 breaks-boot drafts of notes/BOOT_TEST.md called a function of
+# its own file this way (main: func_002043DC, its first call). ee-gcc 3.2's
+# assembler (mw/i3d) keeps the names already; the weak lines are harmless.
+GLOBL = re.compile(r"^\s*\.globl\s+([\w$.]+)", re.M)
+INCLUDE = re.compile(r'^\s*\.include\s+"([^"]+)"', re.M)
+ASM_LABEL = re.compile(r"^\s*(?:glabel|alabel|ehlabel|dlabel)\s+([\w$.]+)\s*(,\s*\w+)?\s*$", re.M)
+
+
+def weaken_globals(text, read_include):
+    """Compiler output `text` with a `.weak` line for each global it defines,
+    its own (`.globl`) and those of the files it .includes (glabel, alabel,
+    ehlabel, dlabel with the default global visibility). read_include(path)
+    gives an included file's text, or None."""
+    names = GLOBL.findall(text)
+    for path in INCLUDE.findall(text):
+        inc = read_include(path)
+        if inc:
+            names += [m.group(1) for m in ASM_LABEL.finditer(inc)
+                      if not m.group(2) or m.group(2).lstrip(", \t") == "global"]
+    return text + "".join(f"\t.weak\t{n}\n" for n in dict.fromkeys(names))
+
+
+def read_include(path):
+    p = ROOT / path
+    return p.read_text(encoding="utf8", errors="replace") if p.is_file() else None
+
+
 def build_object(name, syms):
     """build/nm/obj/<name>.w.o: the file with drafts on, globals weak, each
     draft renamed __nm_<sym>; and the sections the cave must hold."""
     obj = OUT / "obj" / (name.replace("/", "_") + ".o")
     obj.parent.mkdir(parents=True, exist_ok=True)
-    cmd = configure.compile_cmd(name, name + ".cpp", str(obj), "-DNON_MATCHING -ffunction-sections")
+    asm = obj.with_suffix(".s")
+    # -S after the -c of compile_cmd: the driver stops at the assembly text
+    cmd = configure.compile_cmd(name, name + ".cpp", str(asm), "-DNON_MATCHING -ffunction-sections -S")
     sh(cmd, cwd=ROOT / "src")
+    asm.write_text(weaken_globals(asm.read_text(encoding="utf8", errors="replace"), read_include), encoding="utf8")
+    comp, flags = configure.toolchain(name)
+    sh(f"ee-cc {comp} {flags} -x assembler -c {asm} -o {obj}", cwd=ROOT / "src")
     sh(f"mips-linux-gnu-strip {obj} -N dummy-symbol-name && python3 tools/fix_hi16.py {obj}")
     with open(obj, "rb") as f:
         e = ELFFile(f)

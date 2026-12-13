@@ -15,6 +15,15 @@ is covered: a draft that is never called there says nothing yet.
   Fix these first: the draft is wrong.
 - `not-run`: never called before the title screen.
 
+**2026-12-13, harness bug: rerun the breaks-boot drafts.** Until the fix in
+`tools/nm_overlay.py` (`weaken_globals`), a draft's call to another function of
+its own file (C++ or INCLUDE_ASM) went to `.nm_dummy` at 0x04000000, which is
+never loaded: ee-gcc 2.96's assembler writes such a call against the callee's
+section, not its name, so it never reached the game's copy. All 15 drafts
+below make such calls (`main`: `func_002043DC`, its first one), so their
+result says nothing about the drafts yet. `ran-ok` and `not-run` still hold;
+a `ran-ok` draft with such a call never reached it at boot.
+
 ## Drafts that break the boot
 
 | file | function |

@@ -610,5 +610,21 @@ def layout_errors_of_every_compiler_are_read():
         "__builtin_offsetof(T, m_x[0].m_e) - __builtin_offsetof(T, m_x[0])"
 
 
+@case
+def nm_overlay_weakens_every_global_of_the_object():
+    # ee-gcc 2.96's assembler made a draft's calls to its own file's functions
+    # section-relative: they bound to .nm_dummy (never loaded) and the 15
+    # breaks-boot drafts of 2026-12-13 crashed there. Weak names stay names.
+    import nm_overlay as nm
+    text = ('\t.globl\tfunc_A\nfunc_A:\n\tjal\tfunc_B\n'
+            '\t.include "asm/nonmatchings/x/func_B.s"\n\t.include "asm/nonmatchings/x/D_1.s"\n')
+    incs = {"asm/nonmatchings/x/func_B.s": "glabel func_B\nglabel func_B2, local\nalabel func_B3\n",
+            "asm/nonmatchings/x/D_1.s": "dlabel D_1\njlabel L_1\n"}
+    out = nm.weaken_globals(text, incs.get)
+    weak = [l.split()[1] for l in out.splitlines() if l.strip().startswith(".weak")]
+    assert weak == ["func_A", "func_B", "func_B3", "D_1"], weak
+    assert out.startswith(text)
+
+
 if __name__ == "__main__":
     sys.exit(1 if FAILS else 0)
