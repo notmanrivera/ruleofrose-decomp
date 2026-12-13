@@ -101,24 +101,30 @@ extern "C" int func_00161AAC(DwfOutFort *self)
     return 0;
 }
 
-#ifdef NON_MATCHING
 extern "C" void DwfOutIrritate__vfunc_02(DwfOutIrritate *self)
 {
     int type = ((EmyMainVtbl3 *)self->m_owner)->getType();
-    if (type == 1) {
-        self->m_unk38 = 1;
-    } else if (type == 0) {
-        self->m_unk38 = 0;
-    } else if (type == 2) {
-        self->m_unk38 = 2;
+    if (type != 1)
+    {
+        bool cond = type == 0;
+        if (!cond) {
+            if (type == 2) {
+                self->m_unk38 = 2;
+            }
+        } else {
+            self->m_unk38 = 0;
+        }
+        func_00167230(self, 0, 0.3141592741012573f);
+        self->m_unk04 = 0;
     }
-    func_00167230(self, 0, 0.3141592741012573f);
-    self->m_unk04 = 0;
+    else
+    {
+        self->m_unk38 = 1;
+        func_00167230(self, 0, 0.3141592741012573f);
+        self->m_unk04 = 0;
+    }
     self->m_unk3C = 0;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/unk/DwfOutFort", DwfOutIrritate__vfunc_02);
-#endif
 
 static inline int DwfAnimDone(void *world, EmyOut *obj)
 {
