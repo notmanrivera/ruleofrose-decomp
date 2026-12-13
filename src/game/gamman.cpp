@@ -2712,7 +2712,20 @@ extern "C" int func_001C8CA4(GamMan *self, unsigned int theOID, unsigned short t
     return i < 12;
 }
 
+// NON_MATCHING: 15/17 differ, 1 reloc differs (size 0x44, game 0x4C), 7 edits
+#ifdef NON_MATCHING
+extern "C" int func_001C8DC8(GamMan *self, unsigned int oid)
+{
+    unsigned int kind = (oid >> 23) & 0x1F;
+    ObjStat *object = func_001D2BA8(self, oid);
+    if (kind != 5) {
+        return 0;
+    }
+    return (object->m_flg & 0x100000) != 0;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/gamman", func_001C8DC8);
+#endif
 
 extern "C" int func_001C8E14()
 {
