@@ -38,6 +38,13 @@ are checks, not accesses, and never count.
    - an unk/pad member taken as another type: `(MagFaderView *)&x->m_unk41850`
      (not `(void *)`, which only passes the address on);
    - a member used as an array of pointers: `((EmyOut **)x->m_unk48)[i]`;
+   - the known layout constants, anywhere but a constant table (a brace
+     initializer) or an assert: 0x4D0 (sizeof(DogActor)), 0x2920
+     (MagScene::m_actor), 0x12540 (MagSystem::m_scene), 0x42BB0
+     (MagScene::m_s2dMes) and 0x520 (sizeof(MagUnk29890)). Their PC values
+     differ (0x4E0, ..., 0x124A0, ..., 0x530), so each literal is a bug in
+     the port, also as `int off = 0x12540;` or in a local layout view
+     (`char pad00[0x2920];`).
    Matches that overlap count once: one site, one debt.
 2. Alias declarations (CLAUDE.md, "one declaration per symbol"): an
    `extern` giving a game symbol another name, `extern "C" int
@@ -89,6 +96,8 @@ OFFSET = [
 DEC_DEREF = re.compile(r"\*\s*\(\s*(?:const\s+)?\w+(?:\s+\w+)?\s*\*+\s*\)\s*\(\s*(\w+)\s*\+\s*\d+\s*\)")
 INT_TYPES = {"int", "u32", "s32", "u_int", "long", "unsigned", "uintptr_t", "intptr_t"}
 BYTE_TYPES = {"char", "u8", "s8"}
+# Offsets and sizes the PC build lays out differently (notes/research/duet-2026-12/report.md, section 5)
+STRIDE = re.compile(r"\b0x(?:0*4D0|0*2920|0*12540|0*42BB0|0*520)\b", re.I)
 ASSERT = re.compile(r"\b(?:STATIC_ASSERT|static_assert)\s*\(")
 ALIAS = re.compile(r'^\s*extern\b[^;]*?\b(\w+)\s*(?:\([^;]*\))?\s*(?:\[[^\]]*\])?\s*asm\("([^"]+)"\)\s*;')
 STRING = re.compile(r'"(?:\\.|[^"\\\n])*"|\'(?:\\.|[^\'\\\n])*\'')
@@ -213,12 +222,30 @@ def _assert_spans(s):
     return spans
 
 
+def _in_table(s, pos):
+    """True when pos sits in a brace initializer (a table of constants, not code)."""
+    stack, last = [], ""
+    for ch in s[:pos]:
+        if ch == "{":
+            stack.append("init" if last == "=" or (stack and stack[-1] == "init" and last in ",{") else "block")
+        elif ch == "}" and stack:
+            stack.pop()
+        elif ch in "([":
+            stack.append(ch)
+        elif ch in ")]" and stack and stack[-1] in "([":
+            stack.pop()
+        if not ch.isspace():
+            last = ch
+    return bool(stack) and stack[-1] == "init"
+
+
 def offset_sites(s, byteish=None):
     """[(start, end)] raw-offset sites in one masked unit; overlapping matches merged.
     byteish(name): whether a variable is an address held as an integer or a byte pointer."""
     asserts = _assert_spans(s)
     spans = [(m.start(), m.end()) for p in OFFSET for m in p.finditer(s)]
     spans += [(m.start(), m.end()) for m in DEC_DEREF.finditer(s) if byteish and byteish(m.group(1))]
+    spans += [(m.start(), m.end()) for m in STRIDE.finditer(s) if not _in_table(s, m.start())]
     spans = sorted(sp for sp in spans if not any(a <= sp[0] < b for a, b in asserts))
     merged = []
     for a, b in spans:

@@ -181,6 +181,21 @@ def rules_check_counts_the_second_review_offset_forms():
 
 
 @case
+def rules_check_counts_ps2_layout_constants():
+    # 2026-12-13 second review (6.2): sizes and member offsets the PC build lays
+    # out differently, wherever they are written, but not in asserts or tables
+    import rules_check as rc
+    for t in ["int off = 0x12540;", "char pad00[0x2920];", "d = (DogActor *)((char *)base + idx * 0x4d0);",
+              "m = self->m_s2dMes + 0x42BB0;", "x = no * 0x520;"]:
+        assert len(rc.scan_text(t)[0]) == 1, t
+    for t in ["STATIC_ASSERT(sizeof(DogActor) == 0x4D0, DogActor_size);",
+              "static_assert(offsetof(MagScene, m_actor) == 0x2920, \"m_actor\");",
+              "static const int sizes[] = {\n    0x20, 0x4D0,\n    0x3B0,\n};", "x = 0x4D01;", "x = 0x14D0;"]:
+        assert not rc.scan_text(t)[0], t
+    assert len(rc.scan_text("static int f(char *p) { return *(int *)(p + 0x2920); }")[0]) == 1
+
+
+@case
 def host_check_fatal_is_never_better():
     # one fatal error replaces the 3 errors of the baseline: worse, not better
     import host_check as hc
