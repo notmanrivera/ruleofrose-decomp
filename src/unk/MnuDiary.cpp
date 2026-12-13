@@ -3,25 +3,28 @@
 #include <sdk/string.h>
 #include "bed/bedpad.h"
 #include "unk/0018BD94.h"
+#include "unk/0020ED9C.h"
 #include "game/gamflags.h"
+#include "mag/magsystem.h"
 #include "sdk/stdio.h"
+#include "sdk/stddef.h"
 
 struct DiaryRGB { signed char r,g,b; };
 
-// Game manager's save/system-work block (D_007A4440).
-struct GamGlobals4440 {
-    unsigned char m_unk0000[0xDC1C];
-    int *m_sysWork;                     // +0xDC1C
-    MagGameFlags *m_flags;              // +0xDC20
-};
-extern GamGlobals4440 D_007A4440;
-static inline int *sysWork() { return D_007A4440.m_sysWork; }
-static inline void *gamSub22220() { void *p = &D_007812C0; return (char *)p + 0x22220; }
+extern ScrMan D_007A4440;
+static inline int *sysWork() { return (int *)D_007A4440.m_varBufA; }
+static inline MagGameFlags *scriptFlags() { return (MagGameFlags *)D_007A4440.m_varBufB; }
+static inline void *gamUnq()
+{
+    int offset = offsetof(GamMan, m_unq);
+    int address = reinterpret_cast<int>(&D_007812C0) + offset;
+    return reinterpret_cast<void *>(address);
+}
 
 // Unmangled game functions, now declared under their own names.
 extern "C" int func_001874F4(int, int, int, int);
-extern "C" void func_00192BA4(void *, int, int, int, int, int);
-extern "C" int func_001D83D0(void *, int, int, int);
+extern "C" void func_00192BA4(MnuBase *, int, int, int, int, int);
+extern "C" int func_001D83D0(GamMan *, int, int, int);
 extern "C" void *func_00194588(int);
 extern "C" void func_0019397C(void *, const char *, int, int);
 extern "C" int func_001C9198(void *, GamItem);
@@ -48,16 +51,19 @@ extern "C" void func_00187464(void *);
 extern "C" int func_0018741C(int);
 extern "C" int func_001874AC(int);
 extern "C" int func_0018BCC0(MnuRpk *, int);
-extern "C" int func_00131550(int);
+extern "C" int func_00131550(MagScene *);
 extern "C" int func_0017F8FC(int, int);
-extern "C" void func_00183B24(void *, int);
-extern "C" void mnuBase__vfunc_01(void *, int);
-extern "C" void mnuBase__vfunc_03(void *);
-extern "C" void MnuDiary__vfunc_03(MnuDiary *);
+extern "C" void func_00183B24(MnuMsgWin *, int);
+extern "C" void mnuBase__vfunc_01(MnuBase *, int);
+extern "C" void mnuBase__vfunc_03(MnuBase *);
 extern "C" int func_0019A054(MnuDiary *, int);
+extern "C" int func_0019A1D0(MnuDiary *);
 extern "C" int func_0019A20C(MnuDiary *, int);
 extern "C" int func_0019A24C(MnuDiary *, int);
 extern "C" void func_0019A290(MnuDiary *, int);
+extern "C" void func_00193FEC(MnuBase *, int, int);
+extern "C" void func_00199AB4(MnuDiary *, int, int);
+extern "C" void func_00199A08(MnuDiary *, int, int, int);
 extern "C" void func_0019A3C0(MnuDiary *, int);
 extern "C" void func_0019A6B8(MnuStock *);
 extern "C" int func_0019A780(MnuStock *);
@@ -72,7 +78,7 @@ extern "C" int func_001DC48C(void *, unsigned short, int, void *);
 extern "C" void func_00199B3C(MnuDiary *, int, int);
 extern "C" void *func_0022AED8(void *, int);
 extern "C" void func_00194688(void *);
-extern "C" void func_00193868(void *);
+extern "C" void func_00193868(MnuBase *);
 
 extern "C" int func_0019C048(MnuStock *, int);
 extern "C" char D_002F8228[];
@@ -90,7 +96,6 @@ struct UnkItem_9AB4 {
     int pad[7];
     int unk1C;
 };
-extern "C" UnkItem_9AB4 **func_0022AAD0(UnkHdr_9AB4 **, int);
 struct Arg223558_v7 {
     int unk00;
     void *unk04;
@@ -127,9 +132,9 @@ extern int D_002A26B0;
 extern int D_002A2D80;
 extern int D_006E9840;
 
-// gcc emits these two symbols itself; an alias name is required.
-extern "C" void X___builtin_delete_v1(void *) asm("__builtin_delete");
-extern int vtbl_MnuDiary_v1 asm("_vt$8MnuDiary");
+namespace MnuDiaryAbi {
+extern "C" void *_vt$8MnuDiary[];
+}
 
 #ifdef NON_MATCHING
 extern "C" int X_func_00198420_8318(void *, int) asm("func_00198420");
@@ -243,23 +248,23 @@ MnuDiary::MnuDiary()
     m_texPageMap = 0;
 }
 
-extern "C" void MnuDiary__vfunc_01(char *arg0, int arg1)
+extern "C" void MnuDiary__vfunc_01(MnuDiary *arg0, int arg1)
 {
-    char *start = arg0 + 0x13C;
-    *(void **)(arg0 + 0x10C) = &vtbl_MnuDiary_v1;
-    MnuDiary__vfunc_03((MnuDiary *)arg0);
+    MnuMsgWin *start = (MnuMsgWin *)arg0->m_msgs;
+    *(void **)((char *)arg0 + 0x10C) = MnuDiaryAbi::_vt$8MnuDiary;
+    MnuDiary__vfunc_03(arg0);
     if (start != 0) {
-        char *p = arg0 + 0x8B4;
+        MnuMsgWin *p = start + 2;
         if (start != p) {
             do {
-                p -= 0x3BC;
+                --p;
                 func_00183B24(p, 2);
             } while (start != p);
         }
     }
     mnuBase__vfunc_01(arg0, 0);
     if (arg1 & 1) {
-        return X___builtin_delete_v1(arg0);
+        return operator delete(arg0);
     }
 }
 
@@ -365,11 +370,6 @@ extern "C" void func_00198B54(MnuDiary *arg0)
 extern "C" void func_00192E94(MnuBase *, float, float);
 extern "C" void func_0019381C(MnuBase *);
 extern "C" void func_00194148(MnuBase *, int, int);
-extern "C" void func_00193FEC(MnuBase *, int, int);
-extern "C" int func_0019A1D0(MnuDiary *);
-extern "C" void func_00199A08(MnuDiary *, int, int, int);
-extern "C" void func_00199AB4(MnuDiary *, int, int);
-extern "C" void func_0019A290(MnuDiary *, int);
 extern "C" void func_00198CA8(MnuDiary *arg0)
 {
     int temp_s0_2;
@@ -482,12 +482,12 @@ extern "C" int diaryV5Xii_func_001D44E4(int) asm("func_001D44E4");
 extern "C" int diaryV5Xiii_func_0019946C(int, int) asm("func_0019946C");
 extern "C" int diaryV5Xiiiii_func_00131184(int, int, int, int) asm("func_00131184");
 extern "C" int diaryV5Xiiiii_func_001311BC(int, int, int, int) asm("func_001311BC");
-inline bool diaryV5Ready(int p) { return func_00131550(p) >= 5; }
+inline bool diaryV5Ready(int p) { return func_00131550((MagScene *)p) >= 5; }
 inline int diaryV5SlotA(char *p) { return *(int *)(p+0xDC1C); }
 inline int diaryV5SlotB(char *p) { return *(int *)(p+0xDC20); }
 inline void diaryV5Clear(int *p, int mask) { *p &= ~mask; }
 inline void diaryV5Set(int *p, int mask) { *p |= mask; }
-extern "C" int MnuDiary__vfunc_05(MnuDiary *arg0, int arg1)
+extern "C" int MnuDiary__vfunc_05(MnuDiary *arg0, BedPad *arg1)
 {
     int temp_a1;
     int temp_a0;
@@ -556,7 +556,7 @@ extern "C" int MnuDiary__vfunc_05(MnuDiary *arg0, int arg1)
         }
         break;
     case 3:
-        if (diaryV5Xiii_func_0019946C((int)arg0, arg1) == 0) {
+        if (diaryV5Xiii_func_0019946C((int)arg0, (int)arg1) == 0) {
             diaryV5Xiiiii_func_001311BC((int) arg0->m_scene, 0xF, 7, 0);
             func_0017F8FC((int)&diaryV5Sound, 2);
             func_001C5094((int)&D_007812C0, (int) 4, 0, 0);
@@ -593,7 +593,7 @@ INCLUDE_ASM("asm/nonmatchings/unk/MnuDiary", MnuDiary__vfunc_05);
 inline int diaryPressed(unsigned int bits) { return (bits >> 13) & 1; }
 inline void diaryTick(unsigned int *counter) { *counter = (*counter + 1) % 300U; }
 extern int D_007B2580;
-extern "C" int func_0019946C(MnuDiary *arg0, int arg1)
+extern "C" int func_0019946C(MnuDiary *arg0, BedPad *arg1)
 {
     int temp_v0;
     int temp_v0_3;
@@ -621,13 +621,13 @@ extern "C" int func_0019946C(MnuDiary *arg0, int arg1)
     temp_v1 = arg0->m_flags;
     if (temp_v1 & 2) goto tick;
     {
-        if (diaryPressed(M2C_FIELD(arg1, unsigned short *, 0x7A)) && (temp_v1 & 0x40000)) {
+        if (diaryPressed(arg1->m_trigger) && (temp_v1 & 0x40000)) {
             func_001351B0(arg0->m_scene, (unsigned int)arg0->m_msgId, 1);
             arg0->m_flags = (int) (arg0->m_flags | 2);
             return 0;
         }
         if (arg0->m_unk120 == 0) {
-            if (((((unsigned short) M2C_FIELD(arg1, unsigned short *, 0x78) >> 5) & 1 & 0xFFFF) || (((BedPad *)arg1)->getLeftX() >= 0.75f)) && (func_0019A054(arg0, 1) != 0)) {
+            if ((((arg1->m_press >> 5) & 1 & 0xFFFF) || (arg1->getLeftX() >= 0.75f)) && (func_0019A054(arg0, 1) != 0)) {
                 temp_v0_3 = arg0->m_curPage;
                 temp_a1 = temp_v0_3 + 3;
                 arg0->m_curPage = (int) (temp_v0_3 + 2);
@@ -635,7 +635,7 @@ extern "C" int func_0019946C(MnuDiary *arg0, int arg1)
                 arg0->m_flags = (int) (arg0->m_flags | 0x100002);
                 func_0017F8FC((int)&D_007B2580, 8);
                 func_0019A3C0(arg0, -1);
-            } else if (((((unsigned short) M2C_FIELD(arg1, unsigned short *, 0x78) >> 7) & 1 & 0xFFFF) || (((BedPad *)arg1)->getLeftX() <= -0.75f)) && (func_0019A054(arg0, 0) != 0)) {
+            } else if ((((arg1->m_press >> 7) & 1 & 0xFFFF) || (arg1->getLeftX() <= -0.75f)) && (func_0019A054(arg0, 0) != 0)) {
                 func_00199B3C(arg0, ((int) (arg0->m_curPage + 1) / 2) - 1, 0);
                 arg0->m_curPage = (int) (arg0->m_curPage - 2);
                 arg0->m_flags = (int) (arg0->m_flags | 0x80002);
@@ -647,7 +647,7 @@ extern "C" int func_0019946C(MnuDiary *arg0, int arg1)
     }
     if (arg0->m_flags & 2) {
 tick:
-        (*(unsigned int *)&arg0->m_unk8B4) = ((*(unsigned int *)&arg0->m_unk8B4) + 1) % 300U;
+        arg0->m_unk8B4 = (arg0->m_unk8B4 + 1) % 300U;
     }
     return 1;
 }
@@ -655,9 +655,6 @@ tick:
 // NON_MATCHING: 73/189 differ (size 0x2F4, game 0x2F4), 63 edits
 #ifdef NON_MATCHING
 extern "C" void P714_func_00194370(MnuBase *, int) asm("func_00194370");
-extern "C" int func_0019A20C(MnuDiary *, int);
-extern "C" int func_0019A24C(MnuDiary *, int);
-extern "C" void func_00199AB4(MnuDiary *, int, int);
 extern "C" void func_00199714(MnuDiary *self)
 {
     MnuBookPage *pg = self->m_slots;
@@ -733,7 +730,7 @@ extern "C" void func_00199A08(MnuDiary *arg0, int arg1, int arg2, int arg3)
     int idx1 = func_0019A20C(arg0, arg1);
     int idx2 = func_0019A24C(arg0, arg2);
     UnkHdr_9AB4 **p = (UnkHdr_9AB4 **)func_0022AED8(arg0->m_models[idx1].m_data + 0x10, arg3 != 0);
-    (*func_0022AAD0(p, 0))->unk1C = arg0->m_texSlots[idx2].m_texId;
+    (*(UnkItem_9AB4 **)func_0022AAD0(p, 0))->unk1C = arg0->m_texSlots[idx2].m_texId;
     (*p)->unk08++;
 }
 
@@ -741,16 +738,10 @@ extern "C" void func_00199AB4(MnuDiary *arg0, int arg1, int arg2)
 {
     int idx = func_0019A24C(arg0, arg1);
     UnkHdr_9AB4 **p = (UnkHdr_9AB4 **)func_0022AED8(arg0->m_models[5].m_data + 0x10, arg2 != 0);
-    (*func_0022AAD0(p, 0))->unk1C = arg0->m_texSlots[idx].m_texId;
+    (*(UnkItem_9AB4 **)func_0022AAD0(p, 0))->unk1C = arg0->m_texSlots[idx].m_texId;
     (*p)->unk08++;
 }
 
-extern "C" int func_0019A1D0(MnuDiary *);
-extern "C" int func_0019A20C(MnuDiary *, int);
-extern "C" void func_0019A290(MnuDiary *, int);
-extern "C" void func_00193FEC(MnuBase *, int, int);
-extern "C" void func_00199AB4(MnuDiary *, int, int);
-extern "C" void func_00199A08(MnuDiary *, int, int, int);
 
 static inline void diaryLoadPaper(MnuDiary *self, int paper, int page2)
 {
@@ -1057,24 +1048,24 @@ extern "C" void func_0019A3C0(MnuDiary *arg0, int arg1)
     func_001874F4((int)arg0->m_msgs, arg0->m_msgId, (int)arg0->m_textBuf, 0);
 }
 
-extern "C" void func_0019A52C(int arg0)
+extern "C" void func_0019A52C(MnuStock *arg0)
 {
-    int temp_a0;
-    int var_s0;
+    MnuMsgWin *temp_a0;
+    MnuMsgWin *var_s0;
     int var_s2;
 
-    var_s0 = arg0 + 0x58;
+    var_s0 = (MnuMsgWin *)arg0->m_msgs;
     var_s2 = 1;
     do {
         temp_a0 = var_s0;
-        var_s0 += 0x3BC;
-        new ((MnuMsgWin *)temp_a0) MnuMsgWin;
+        ++var_s0;
+        new (temp_a0) MnuMsgWin;
         var_s2 -= 1;
     } while (var_s2 != -1);
-    new ((void *)(arg0 + 0x7D0)) MnuRpk;
-    (*(int *)(int *)((char *)(arg0) + 0x0)) = 0;
-    func_0019AE20((MnuStock *)arg0);
-    (*(int *)(int *)((char *)(arg0) + 0x1540)) = 0;
+    new (&arg0->m_rpk) MnuRpk;
+    arg0->m_open = 0;
+    func_0019AE20(arg0);
+    arg0->m_active = 0;
 }
 
 
@@ -1234,33 +1225,29 @@ extern "C" int func_0019AE20(MnuStock *self)
     return 0;
 }
 
-struct MagGameFlags_AE78 {
-    int m_unk00;
-    int m_flags;
-};
 static inline bool hasFlag_AE78(int mask) {
-    return D_007A4440.m_flags->m_flags & mask;
+    return scriptFlags()->m_flags & mask;
 }
-extern "C" void func_0019AE78(char *arg0)
+extern "C" void func_0019AE78(MnuStock *arg0)
 {
     bool b1 = hasFlag_AE78(1);
     if (b1 == 1) {
-        *(int *)(arg0 + 0x1570) = b1;
-        *(int *)(arg0 + 0x1568) = b1;
+        arg0->m_flg1B = b1;
+        arg0->m_flg1A = b1;
     } else {
-        *(int *)(arg0 + 0x1570) = 0;
-        *(int *)(arg0 + 0x1568) = 0;
+        arg0->m_flg1B = 0;
+        arg0->m_flg1A = 0;
     }
-    int f2 = D_007A4440.m_flags->m_flags & 2;
+    int f2 = scriptFlags()->m_flags & 2;
     if (f2) {
         bool b2 = f2;
-        *(int *)(arg0 + 0x156C) = b2;
-        *(int *)(arg0 + 0x1564) = b2;
+        arg0->m_flg2B = b2;
+        arg0->m_flg2A = b2;
     } else {
-        *(int *)(arg0 + 0x156C) = 0;
-        *(int *)(arg0 + 0x1564) = 0;
+        arg0->m_flg2B = 0;
+        arg0->m_flg2A = 0;
     }
-    *(int *)(arg0 + 0x1560) = hasFlag_AE78(4);
+    arg0->m_flg4 = hasFlag_AE78(4);
 }
 
 extern "C" int func_0019AF08(int arg0, int arg1)
@@ -1285,8 +1272,7 @@ extern "C" int func_0019AF34(MnuStock *arg0, int arg1)
     if ((arg1 == 0xA00) || (arg1 == 0xB3B)) {
         return 0;
     }
-    char *base = (char *)&D_007812C0;
-    func_001DC48C(base + 0x22220, arg1 & 0xFFFF, 0xD, &stack);
+    func_001DC48C(gamUnq(), arg1 & 0xFFFF, 0xD, &stack);
     if (stack.sp0 != 0) {
         stack.sp0 += 0xFFFF;
     }
@@ -1472,7 +1458,7 @@ extern "C" void func_0019B384(MnuStock *self, int idx)
             rpk->m_sprTbl[num].m_rgba[1] = 0x80;
             rpk->m_sprTbl[num].m_rgba[2] = 0x80;
             rpk->m_sprTbl[num].m_rgba[3] = 0x80;
-            if (func_001DD00C(gamSub22220(), item->m_uid, 0x20000) != 0) {
+            if (func_001DD00C(gamUnq(), item->m_uid, 0x20000) != 0) {
                 sprintf(text = D_002A4500[i], "%2d", item->m_num);
                 rpk->m_sprTbl[num].m_unk144 = 0;
                 rpk->m_sprTbl[num].m_unk148 = 0;
@@ -1622,28 +1608,19 @@ extern "C" int func_0019C048(MnuStock *self, int uid)
 
 extern "C" int func_0019C09C()
 {
-    char *base = (char *)&D_007812C0;
-    __typeof__(base + 0x1A6C0) perm_e7 = 0x1A6C0 + base;
-    __typeof__(perm_e7) perm_e5 = base + 0x1A6C0;
-    __typeof__(0x1A6C0 + base) perm_e4 = perm_e5;
-    __typeof__(0x1A6C0 + base) perm_e3 = perm_e4;
-    __typeof__(base + 0x1A6C0) perm_e9 = base + 0x1A6C0;
-    __typeof__(0x1A6C0 + base) perm_e10 = 0x1A6C0 + base;
-    __typeof__(perm_e10) perm_e6 = perm_e9;
-    __typeof__(perm_e6) perm_e2 = perm_e3;
-    __typeof__(base + 0x1A6C0) perm_e8 = base + 0x1A6C0;
-    __typeof__(perm_e8) perm_e0 = perm_e2;
-    register GamItemHave * have PS2_REG("$2") = (GamItemHave *)(perm_e0);
+    int offset = offsetof(GamMan, m_itemHave);
+    int address = reinterpret_cast<int>(&D_007812C0) + offset;
+    register GamItemHave *have PS2_REG("$2") = reinterpret_cast<GamItemHave *>(address);
     register int count PS2_REG("$6") = 0;
-    __typeof__(have->m_end) perm_t1 = have->m_end;
+    GamItem *end = have->m_end;
     GamItem *it = have->m_begin;
-    if (it != perm_t1) {
+    if (it != end) {
         do {
             if (it->m_uid != 0xA00) {
                 count++;
             }
             it++;
-        } while (it != perm_t1);
+        } while (it != end);
     }
     return count;
 }
@@ -1653,10 +1630,9 @@ extern "C" void func_0019C0E4(MnuStock *arg0, int arg1)
     if (arg1 != 0) {
         return;
     }
-    char *base = (char *)&D_007812C0;
     func_0019B384(arg0, -1);
-    arg0->m_equipIdx = func_0019C048(arg0, *(unsigned short *)(base + 0x2220C));
-    arg0->m_findIdx = func_0019C048(arg0, *(unsigned short *)(base + 0x2220E));
+    arg0->m_equipIdx = func_0019C048(arg0, D_007812C0.m_pcEquipItem);
+    arg0->m_findIdx = func_0019C048(arg0, D_007812C0.m_findTargetItem);
     return func_0019B020(arg0, 0);
 }
 
@@ -1668,7 +1644,7 @@ extern "C" int func_0019CEAC(MnuStock *arg0)
 {
     func_0018C068(&arg0->m_rpk);
     func_001874AC((int)arg0->m_msgs);
-    bool ok = func_00131550((int)(arg0->m_magSys + 0x12540)) >= 5;
+    bool ok = func_00131550(&arg0->m_magSys->m_scene) >= 5;
     if (ok == 1) {
         int *p = &D_007B2060->m_flags;
         *p |= 0x40000000;
@@ -1693,7 +1669,7 @@ extern "C" void func_0019DBC8(MnuStock *arg0, int arg1, int arg2)
         if (arg2 == 0) {
             str = (char *)arg0->m_stockItems[0]->m_unq;
         } else {
-            func_001DC48C(gamSub22220(), arg0->m_stockItems[arg2]->m_uid, 0xC, &str);
+            func_001DC48C(gamUnq(), arg0->m_stockItems[arg2]->m_uid, 0xC, &str);
         }
         spr->setText(arg1, str);
     }
@@ -1730,7 +1706,7 @@ extern "C" void func_0019DCBC(MnuStock *self, int spr, int buf, int idx) {
     if (idx != 0) {
         GamItem *item = self->m_stockItems[idx];
         num = item->m_num;
-        num = (func_001DD00C(gamSub22220(), item->m_uid, 0x20000) == 0) ? 0 : num;
+        num = (func_001DD00C(gamUnq(), item->m_uid, 0x20000) == 0) ? 0 : num;
         num = ((int)num >= 100) ? 99 : num;
         temp_hi = diaryMod(num, hundred);
         temp_lo = diaryDiv(num, hundred);
@@ -1771,7 +1747,7 @@ INCLUDE_ASM("asm/nonmatchings/unk/MnuDiary", func_0019DCBC);
 extern "C" char *func_0019DEDC(MnuStock *arg0, unsigned short arg1)
 {
     char *p = 0;
-    void *base = gamSub22220();
+    void *base = gamUnq();
     (void)arg0;
     if (func_001DD00C(base, arg1, 4) != 0) {
         func_001DC48C(base, arg1, 0xC, &p);
@@ -1950,7 +1926,7 @@ extern "C" int func_0019FB88(MnuStock *self, int uid, int arg2)
     register int ret PS2_REG("$2") = 0;
     (void)self;
     if (uid != 0xA00) {
-        ret = func_001DD00C(gamSub22220(), (unsigned short)uid, arg2);
+        ret = func_001DD00C(gamUnq(), (unsigned short)uid, arg2);
     }
     return ret;
 }

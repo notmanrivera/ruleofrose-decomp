@@ -16,6 +16,9 @@
 #include "mnu/mnucommon.h"
 #include "game/gamman.h"
 
+class MagSystem;
+struct BedPad;
+
 struct MnuDiaryInfo {
     int m_id;                   // +0x00 (-1 terminates D_0029C368)
     int m_msgBase;              // +0x04
@@ -36,7 +39,7 @@ struct MnuDiary : public MnuBase {
     int m_msgId;                        // +0x134
     char *m_textBuf;                    // +0x138 (0x4C8 bytes)
     unsigned char m_msgs[2 * 0x3BC];    // +0x13C..+0x8B3
-    int m_unk8B4;                       // +0x8B4
+    unsigned int m_unk8B4;              // +0x8B4
     int *m_texPageMap;                  // +0x8B8 (19 ints)
 
     void vfunc01();
@@ -83,7 +86,7 @@ struct MnuStock {
     int m_unk54;                        // +0x0054
     unsigned char m_msgs[2 * 0x3BC];    // +0x0058..+0x07CF
     MnuRpk m_rpk;                       // +0x07D0..+0x10BB
-    char *m_magSys;                     // +0x10BC
+    MagSystem *m_magSys;                // +0x10BC
     int m_renderCtx;                    // +0x10C0
     unsigned char m_pad10C4[0x4C];      // +0x10C4
     GamItem *m_stockItems[0x100];       // +0x1110..+0x150F
@@ -104,5 +107,14 @@ struct MnuStock {
     int m_timer;                        // +0x157C
     unsigned int m_unk1580;             // +0x1580
 };
+
+extern "C" {
+void MnuDiary__vfunc_01(MnuDiary *, int);
+void MnuDiary__vfunc_02(MnuDiary *, int);
+void MnuDiary__vfunc_03(MnuDiary *);
+int MnuDiary__vfunc_05(MnuDiary *, BedPad *);
+void MnuDiary__vfunc_06(MnuDiary *, int);
+void MnuDiary__vfunc_07(MnuDiary *, int);
+}
 
 #endif
