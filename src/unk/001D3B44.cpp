@@ -3,6 +3,7 @@
 #include "game/gamtrg.h"
 #include "ror.h"
 #include "mag/magsystem.h"
+#include "unk/0020ED9C.h"
 struct GamSndMan;
 struct GamTaskMan;
 struct Tbl2_4370 {
@@ -38,7 +39,6 @@ struct BufC0_544C {
 extern const Tbl2_4370 D_002FC130;
 extern Scene4370 D_006FBD80;
 extern GamTaskMan D_007A3D80;
-extern Sys4440 D_007A4440;
 extern "C" void func_001E1920(GamSndMan *, int, int, int);
 extern "C" void func_001E747C(GamTaskMan *, int *, int);
 struct Vec2_4730 {
@@ -156,7 +156,7 @@ extern "C" void func_001D4370(GamMan *arg0, int arg1)
         func_001E1920((GamSndMan *)arg0->m_snd, 0, 0, 1);
     }
     if (D_007812C0.chkSysFlg2(0x100000)) {
-        D_007A4440.m_unkDC24 &= ~1;
+        ((Sys4440 *)&D_007A4440)->m_unkDC24 &= ~1;
         Tbl2_4370 tbl = D_002FC130;
         func_001E747C(&D_007A3D80, &tbl.a, 0);
         D_007812C0.unsetSysFlg2(0x100000);

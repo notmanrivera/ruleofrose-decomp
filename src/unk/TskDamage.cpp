@@ -8,6 +8,7 @@
 #include "unk/001D1BEC.h"
 #include "unk/TskMsgMan.h"
 #include "sdk/stddef.h"
+#include "unk/0020ED9C.h"
 extern "C" int func_001CBEDC(GamMan *, unsigned int);
 extern "C" int func_001DC48C(void *, int, int, void *);
 extern "C" int func_001D05F4(GamMan *, unsigned int, float *);
@@ -243,7 +244,6 @@ done:
 extern "C" void func_001D9F10(void *, int);
 extern "C" void func_00212FBC(void *, int);
 extern "C" void func_00163624(void *, int, int);
-extern int D_007A4440;
 extern "C" void func_001FA9C4(TskDamage *self)
 {
     self->m_obj->m_flg |= 0x400;

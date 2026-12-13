@@ -4,6 +4,7 @@
 #include "game/gamflags.h"
 #include "game/gamman.h"
 #include "msg/msgman.h"
+#include "unk/0020ED9C.h"
 void vecNormalize(float *);
 float vecPitch(const float *);
 float vecYaw(const float *);
@@ -14,7 +15,6 @@ struct MagGameGlobals {
     MagGameFlags *m_flags;          // +0xDC20
 };
 
-extern MagGameGlobals D_007A4440;
 extern "C" void func_001C5E1C(void *theGame);
 extern "C" void func_001C5F70(void *theGame, int theA);
 extern "C" int func_001C97C8(void *theGame);
@@ -139,23 +139,23 @@ void MagScene::func_0013F130()
 }
 int MagScene::func_0013F144()
 {
-    int flags = D_007A4440.m_flags->m_flags;
+    int flags = ((MagGameGlobals *)&D_007A4440)->m_flags->m_flags;
     if (flags & 0x04000000) {
         return 0;
     }
     if (flags & 0x02000000) {
-        return D_007A4440.m_state->m_unk170;
+        return ((MagGameGlobals *)&D_007A4440)->m_state->m_unk170;
     }
     return 0xF;
 }
 int MagScene::func_0013F194()
 {
-    int flags = D_007A4440.m_flags->m_flags;
+    int flags = ((MagGameGlobals *)&D_007A4440)->m_flags->m_flags;
     if (flags & 0x04000000) {
         return 0;
     }
     if (flags & 0x02000000) {
-        return D_007A4440.m_state->m_unk16C;
+        return ((MagGameGlobals *)&D_007A4440)->m_state->m_unk16C;
     }
     return 0xF;
 }

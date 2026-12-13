@@ -9,6 +9,7 @@
 #include "mw/i3d.h"
 #include "sdk/stdio.h"
 #include "game/gamman.h"
+#include "unk/0020ED9C.h"
 extern "C" void func_00192E94(MnuBase *, float, float);
 extern "C" void func_0019381C(MnuBase *);
 extern "C" void func_00192BA4(MnuPBook *, int, int, int, int, int);
@@ -1634,7 +1635,6 @@ struct PBookSysWork {
     PBookSaveData *m_save1;
     unsigned int *m_save2;
 };
-extern PBookSysWork D_007A4440;
 
 INCLUDE_RODATA("asm/nonmatchings/unk/MnuPBook", D_002F8048);
 
@@ -1642,12 +1642,12 @@ extern "C" void MnuPBook__vfunc_02(MnuPBook *self, int arg1)
 {
     func_00192BA4(self, arg1, 0x40, 0x20, 0x40, 0x22);
     self->m_unk118 = func_001D83D0(&D_007812C0, 1, self->m_unk114, 0);
-    self->m_unk11C = ((int *)D_007A4440.m_save1)[func_001D83D0(&D_007812C0, 1, self->m_unk114, 4)];
+    self->m_unk11C = ((int *)((PBookSysWork *)&D_007A4440)->m_save1)[func_001D83D0(&D_007812C0, 1, self->m_unk114, 4)];
     unsigned int bit = func_001D83D0(&D_007812C0, 1, self->m_unk114, 6);
-    if (D_007A4440.m_save2[bit >> 5] & (1 << (bit & 0x1F))) {
+    if (((PBookSysWork *)&D_007A4440)->m_save2[bit >> 5] & (1 << (bit & 0x1F))) {
         self->m_flags |= 0x40000;
     }
-    int page = ((int *)D_007A4440.m_save1)[func_001D83D0(&D_007812C0, 1, self->m_unk114, 7)];
+    int page = ((int *)((PBookSysWork *)&D_007A4440)->m_save1)[func_001D83D0(&D_007812C0, 1, self->m_unk114, 7)];
     int cur = page - 1;
     self->m_curPage = cur;
     if ((cur & 1) == 0) {
@@ -2012,15 +2012,15 @@ extern "C" int MnuPBook__vfunc_05(MnuPBook *arg0, int arg1)
         }
         break;
     case 5: {
-        PBookStateObject1(&D_007A4440)->m_unk44 = func_001D83D0(&D_007812C0, 1, arg0->m_unk114, 2);
+        PBookStateObject1((PBookSysWork *)&D_007A4440)->m_unk44 = func_001D83D0(&D_007812C0, 1, arg0->m_unk114, 2);
         int page = arg0->m_unk118;
-        PBookStateSetPage(PBookStateObject1(&D_007A4440), page);
-        PBookStateClear(PBookStateObject2(&D_007A4440) + 1, 0x04000000);
+        PBookStateSetPage(PBookStateObject1((PBookSysWork *)&D_007A4440), page);
+        PBookStateClear(PBookStateObject2((PBookSysWork *)&D_007A4440) + 1, 0x04000000);
         if (func_001D44E4((int)&D_007812C0) != 0) {
-            PBookStateSet(PBookStateObject2(&D_007A4440) + 1, 0x02000000);
+            PBookStateSet(PBookStateObject2((PBookSysWork *)&D_007A4440) + 1, 0x02000000);
         }
         temp_v0_3 = func_001D83D0(&D_007812C0, 1, arg0->m_unk114, 6);
-        PBookStateBitClear(PBookStateObject2(&D_007A4440), temp_v0_3);
+        PBookStateBitClear(PBookStateObject2((PBookSysWork *)&D_007A4440), temp_v0_3);
         var_s2 = 1;
         func_00192F3C(arg0);
         arg0->vfunc03();

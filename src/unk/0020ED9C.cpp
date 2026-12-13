@@ -14,7 +14,6 @@ extern int (*D_002D9958[64])(unsigned, unsigned, unsigned, unsigned);
 extern int (*D_002D9A58[64])(unsigned, unsigned, unsigned, unsigned);
 extern ScrBlock780 *D_002D9E08[];
 extern int D_007A3210;
-extern ScrMan D_007A4440;
 extern ScrCtxNode *D_007B4640;
 extern ScrCtxNode *D_007B4650;
 extern int D_007B4680;

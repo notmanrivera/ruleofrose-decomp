@@ -53,7 +53,6 @@ struct GamSysWork4440 {
     int m_unk144;
     int m_unk148;
 };
-extern ScrMan D_007A4440;
 extern "C" void func_001C541C(GamMan *, int);
 extern "C" int func_001D9830(ObjStat *, const ObjStatSave *);
 extern "C" int func_001C9920(GamMan *, int, int, void *, void *);

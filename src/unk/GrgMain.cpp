@@ -5,6 +5,7 @@
 #include "game/gamsnd.h"
 #include "game/gamman.h"
 #include "mag/magsystem.h"
+#include "unk/0020ED9C.h"
 struct GrgMain;
 extern "C" int func_00154474(GrgMain *);
 extern "C" int func_001544C8(GrgMain *);
@@ -141,7 +142,6 @@ extern "C" int func_001DA228(void *, int, void *);
 extern "C" void func_001DA740(void *, int, void *);
 
 extern GamTaskMan D_007A3D80;
-extern GrgGlobalA D_007A4440;
 extern GrgGlobalB *D_007B205C;
 
 static inline int GrgAnimDone(void *world, EmyOut *obj)
@@ -306,10 +306,10 @@ extern "C" void GrgMain__vfunc_06(GrgMain *self)
     GrgVtblEntry *vt;
 
     func_001DA228(self->m_objStat, 8, &val);
-    D_007A4440.m_unkDC1C->m_unk150 = val;
+    ((GrgGlobalA *)&D_007A4440)->m_unkDC1C->m_unk150 = val;
     func_001D890C(self->m_objStat, pos);
     neg1 = -1;
-    D_007A4440.m_unkDC1C->m_unk154 = neg1;
+    ((GrgGlobalA *)&D_007A4440)->m_unkDC1C->m_unk154 = neg1;
     if (self->m_stateChanged != 0) {
         curOut = self->m_curOut;
         vt = (GrgVtblEntry *)((char *)curOut->m_vtbl + 0x20);

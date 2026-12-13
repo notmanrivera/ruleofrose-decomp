@@ -337,7 +337,6 @@ extern "C" void func_001D1C80(GamMan *theGamMan, int theA, int theB, int *theOut
 extern "C" void func_001C7E40(GamMan *theGamMan, int theA, int theB);
 extern "C" void func_001D4540(GamMan *theGamMan);
 extern "C" void func_001CCC30(GamMan *theGamMan, int theA);
-extern ScrMan D_007A4440;
 // The pointer at +0xDC1C of the object at D_007A4440, reached the way an
 // inline method would (see gamSub22220).
 static inline int *sysWork() { ScrMan *p = &D_007A4440; return (int *)p->m_varBufA; }

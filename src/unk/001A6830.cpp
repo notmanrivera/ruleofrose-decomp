@@ -205,7 +205,6 @@ struct ObjAD72C {
     ~ObjAD72C() asm("func_001AD72C");
 };
 extern int D_007A3210;
-extern ScrMan D_007A4440;
 // declarations from the code that moved to mnu/mnusvld (0x1A6830-0x1A90EC):
 static inline int *sysFlags_F130()
 {

@@ -25,6 +25,7 @@
 #include "game/gamman.h"
 #include "game/gamsnd.h"
 #include "snd/sndman.h"
+#include "unk/0020ED9C.h"
 
 class TskEnemyTurn : public CmnITask {
 public:
@@ -57,7 +58,6 @@ STATIC_ASSERT(sizeof(TskEnemyTurn) == 0x4C, TskEnemyTurn_size);
 extern BedMemory D_006E9800;
 extern DogActor D_006FE6A0[];
 extern GamTaskMan D_007A3D80;
-extern int D_007A4440;
 extern int D_007B2140;
 extern SndMan D_007B2580;
 extern int D_007B40C0;

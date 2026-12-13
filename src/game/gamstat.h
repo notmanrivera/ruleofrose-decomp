@@ -100,7 +100,6 @@ struct GamSysWork {
 extern BedMemory D_006E9800;
 extern MagScene D_006FBD80;
 extern GamTaskMan D_007A3D80;
-extern ScrMan D_007A4440;
 extern SctMap D_007811AC;
 extern SctLayer D_007811B4[4];
 extern int D_002D8F58;

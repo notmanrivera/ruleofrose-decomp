@@ -7,6 +7,7 @@
 #include "mag/magsystem.h"
 #include "game/gamman.h"
 #include "system/sysnowloading.h"
+#include "unk/0020ED9C.h"
 extern "C" int atoi(const char *);
 extern "C" int rxGsVSync(int);
 extern "C" int sceGsPutDrawEnv(sceGifTag *);
@@ -47,7 +48,6 @@ extern "C" int X_sceMcInit(...) asm("sceMcInit");
 extern "C" int X_scePad2End(...) asm("scePad2End");
 extern "C" int X_scePad2Init(...) asm("scePad2Init");
 extern GamTaskMan D_007A3D80;
-extern int D_007A4440;
 extern int D_007B2140;
 extern SndMan D_007B2580;
 extern int D_007B45C0;

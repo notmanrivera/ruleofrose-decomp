@@ -11,7 +11,6 @@
 
 struct DiaryRGB { signed char r,g,b; };
 
-extern ScrMan D_007A4440;
 static inline int *sysWork() { return (int *)D_007A4440.m_varBufA; }
 static inline MagGameFlags *scriptFlags() { return (MagGameFlags *)D_007A4440.m_varBufB; }
 static inline void *gamUnq()

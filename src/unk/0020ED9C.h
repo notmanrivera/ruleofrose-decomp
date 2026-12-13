@@ -236,6 +236,9 @@ struct ScrMan {
     ScrCtx *m_savedCtx;                 // +0xDCE0
 }; // size 0xDCF0 (16-byte aligned due to ScrCtxList)
 
+// The game's one script manager (unk/0020ED9C.cpp's functions run on it).
+extern ScrMan D_007A4440;
+
 struct ScrEntryBlock {
     unsigned char m_pad00[0x94];
     int m_insn94;                       // +0x94

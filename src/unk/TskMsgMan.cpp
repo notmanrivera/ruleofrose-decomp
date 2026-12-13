@@ -212,7 +212,6 @@ extern "C" void func_00131184(MagScene *, int, int, int);
 extern MagScene D_006FBD80;
 extern int D_0073E91C;
 extern GamTaskMan D_007A3D80;
-extern ScrMan D_007A4440;
 extern int D_007B2580;
 
 // declarations from the code that moved to unk/TskMtnMove:
