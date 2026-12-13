@@ -53,4 +53,10 @@ STATIC_ASSERT(sizeof(EventTestTask) == 0x2C, EventTestTask_size);
 
 extern int _vt$13EventTestTask;
 
+// Helpers in the same object (names: Duet 2026-12).
+void strToLower(char *theDst, const char *theSrc);
+float fmodf_(float theX, float theY);
+float fmodPi(float theX);
+void dbgPrintf(const char *theFmt, ...);    // empty in the retail build
+
 #endif

@@ -804,7 +804,7 @@ extern "C" char *func_002182C4(char *arg0)
     return arg0;
 }
 
-extern "C" void func_00218338(char *dst, const char *src)
+void strToLower(char *dst, const char *src)
 {
     while (*src != '\0') {
         *dst = tolower(*src);
@@ -851,17 +851,17 @@ extern "C" void func_002183F8(int arg0, int arg1, int arg2)
 }
 
 
-extern "C" float func_00218424(float fparg0, float fparg1)
+float fmodf_(float fparg0, float fparg1)
 {
     return fparg0 - fparg1 * (float)(int)(fparg0 / fparg1);
 }
 
-extern "C" float func_00218450(float f)
+float fmodPi(float f)
 {
-    return func_00218424(f, 3.14159265f);
+    return fmodf_(f, 3.14159265f);
 }
 
-extern "C" void func_00218470(int arg0, ...)
+void dbgPrintf(const char *arg0, ...)
 {
     PS2_ONLY(__builtin_next_arg(arg0));
 }

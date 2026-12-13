@@ -67,7 +67,7 @@ extern "C" void func_0014457C(int);
 extern "C" int func_00135E20(void *, const float *, const float *);
 extern "C" int func_001D932C(void *, int, void *);
 extern "C" void func_001D5BC8(GamMan *, int, unsigned int);
-extern "C" void func_00218470(const char *, ...);
+void dbgPrintf(const char *, ...);      // unk/EventTestTask.h
 extern "C" void func_001CA38C(GamMan *, unsigned short, char *, int);
 extern BedMemory D_006E9800;
 extern const char D_002FB3C8[];
@@ -3734,7 +3734,7 @@ extern "C" void func_001CA0DC(GamMan *arg0, const char *arg1, int arg2, int arg3
     GamElem1D240 elem;
     GamList<GamElem1D240>::iterator it;
     GamList<GamElem1D240>::iterator last;
-    func_00218470("loadMap name in. %d \n", arg2);
+    dbgPrintf("loadMap name in. %d \n", arg2);
 
     GamList<GamElem1D240> *list = &arg0->m_unk1D240;
     it = list->begin();
@@ -3797,7 +3797,7 @@ extern "C" void func_001CA38C(GamMan *arg0, unsigned short arg1, char *arg2, int
     GamElem1D240 elem;
     GamList<GamElem1D240>::iterator it;
     GamList<GamElem1D240>::iterator last;
-    func_00218470("loadMapPack(%d,%x,%d) \n", arg1, arg2, arg3);
+    dbgPrintf("loadMapPack(%d,%x,%d) \n", arg1, arg2, arg3);
 
     GamList<GamElem1D240> *list = &arg0->m_unk1D240;
     it = list->begin();
@@ -3805,7 +3805,7 @@ extern "C" void func_001CA38C(GamMan *arg0, unsigned short arg1, char *arg2, int
     while (it != last) {
         if ((*it).m_unk04[0] == arg1) {
             func_001C9E20(arg0, arg3);
-            func_00218470("loadMapPack no load exit. \n");
+            dbgPrintf("loadMapPack no load exit. \n");
             return;
         }
         ++it;
@@ -4089,7 +4089,7 @@ extern "C" void func_001CB01C(GamMan *self, int unused)
         dropped = 1;
     }
     if (dropped) {
-        func_00218470("dropMap : m_p_keep_buf %x \n", self->m_unk225E8);
+        dbgPrintf("dropMap : m_p_keep_buf %x \n", self->m_unk225E8);
         heapFree((void *)self->m_unk225E8);
         self->m_unk225E8 = 0;
     }
@@ -5147,7 +5147,7 @@ extern "C" void func_001CDBF0(GamMan *self)
     }
 
     int keepBuf = self->m_unk225E8;
-    func_00218470("drop_stat() : m_p_keep_buf %x \n", keepBuf);
+    dbgPrintf("drop_stat() : m_p_keep_buf %x \n", keepBuf);
     SndMan *sound = &D_007B2580;
     int firstChannel = 1;
     GamTrgMan *triggers = reinterpret_cast<GamTrgMan *>(self->m_trg);

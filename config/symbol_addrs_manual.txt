@@ -673,10 +673,12 @@ func_002049D4 = 0x002049D4; // type:func size:0x2C
 // and OpenSSL's sk_pop_free (Arc's NTGUI.ELF, a tiny wrapper) disagree with
 // PoPoLoCrois here; keep PoPoLoCrois' names. 0x218470 is the game's own debug
 // printf (EventTestTask's object): Arc's "dprintf" is the same tiny varargs
-// wrapper by coincidence, not the original name.
+// wrapper by coincidence, not the original name. dbgPrintf is ours (Duet
+// 2026-12): an empty varargs body; gamman.cpp and TskCamera pass it printf
+// formats.
 UpdateCdMmode = 0x00242500; // type:func size:0x28
 Exit = 0x00267B98; // type:func size:0x28
-func_00218470 = 0x00218470; // type:func size:0x48
+dbgPrintf__FPCce = 0x00218470; // type:func size:0x48
 
 // mag/magscene2: 16 bytes ({8, 0, 0, 0}) after func_00139308's assert string "n >= 0"
 // (D_002EDF98); a label of their own keeps them in asm once the function is C++.
@@ -1649,3 +1651,10 @@ nextPointRandom__16TskMovePointPath = 0x001EC7E8; // type:func
 // unk/TskMtnMove.cpp, TskMtnMove.
 // isMotionDone__10TskMtnMove: DogActor func_0010A834 on D_006FE6A0[m_chrID] == 0; ACHRstat func_001D9F40 returns it for its motion task (+0x3D0)
 isMotionDone__10TskMtnMove = 0x001E8F88; // type:func
+// unk/EventTestTask.cpp, helpers in the same object (dbgPrintf is above, with the donors).
+// strToLower__FPcPCc: copies src to dst through tolower(), then the terminator
+strToLower__FPcPCc = 0x00218338; // type:func
+// fmodf___Fff: x - y * (float)(int)(x / y)
+fmodf___Fff = 0x00218424; // type:func
+// fmodPi__Ff: fmodf_(x, 3.14159265f)
+fmodPi__Ff = 0x00218450; // type:func
