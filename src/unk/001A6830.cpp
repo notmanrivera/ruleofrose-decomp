@@ -2376,8 +2376,6 @@ extern "C" int func_001ADCD8(MnuBoard *arg0, const BedPad *)
 INCLUDE_ASM("asm/nonmatchings/unk/001A6830", func_001ADCD8);
 #endif
 
-// NON_MATCHING: 8/77 differ, 8 edits
-#ifdef NON_MATCHING
 extern "C" int func_001ADDD0(MnuBoard *arg0, const BedPad *arg1)
 {
     int ret = 0;
@@ -2385,15 +2383,15 @@ extern "C" int func_001ADDD0(MnuBoard *arg0, const BedPad *arg1)
     switch (arg0->m_subStep) {
     case 0:
         arg0->m_subStep = step;
-        func_00131184((MagScene *)((char *)arg0->m_sys + 0x12540), 0xF, 7, 0);
+        func_00131184(&((MagSystem *)arg0->m_sys)->m_scene, 0xF, 7, 0);
     case 1:
         arg0->m_subStep = 3;
         break;
     case 4: {
-        bool ok = !(func_00131550((MagScene *)((char *)arg0->m_sys + 0x12540)) < 5);
+        bool ok = !(func_00131550(&((MagSystem *)arg0->m_sys)->m_scene) < 5);
         if (ok == 1) {
-            func_00131184((MagScene *)((char *)arg0->m_sys + 0x12540), 0xF, 7, 0);
             ret = 1;
+            func_00131184(&((MagSystem *)arg0->m_sys)->m_scene, 0xF, 7, 0);
         }
         return ret;
     }
@@ -2401,16 +2399,18 @@ extern "C" int func_001ADDD0(MnuBoard *arg0, const BedPad *arg1)
     default:
         break;
     }
-    if ((arg1->m_trigger >> 13) & 1) {
+    if ((padTriggerU(arg1) >> BEDPAD_BIT_CIRCLE) & 1) {
         step = 4;
-        func_001311BC((MagScene *)((char *)arg0->m_sys + 0x12540), 0xF, 7, 0);
+        func_001311BC(&((MagSystem *)arg0->m_sys)->m_scene, 0xF, 7, 0);
         arg0->m_subStep = step;
     }
     return 0;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/unk/001A6830", func_001ADDD0);
-#endif
+
+
+
+
+
 
 extern "C" void func_001ADF04(MnuMovie *arg0)
 {
