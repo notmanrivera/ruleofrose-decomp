@@ -99,11 +99,9 @@ extern "C" void func_001F6EDC(SeManager *self)
     self->m_vtable = &_vt$9SeManager;
 }
 
-extern "C" void SeManager__vfunc_01(SeManager *self, int arg1)
+SeManager::~SeManager()
 {
+    SeManager *self = this;
     self->m_vtable = &_vt$9SeManager;
     func_001F723C(self);
-    if (arg1 & 1) {
-        return ::operator delete(self);
-    }
 }

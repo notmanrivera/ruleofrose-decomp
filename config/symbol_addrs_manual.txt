@@ -1547,3 +1547,6 @@ _$_9TskMsgMan = 0x001F4C74; // type:func size:0xA0
 
 // name: Duet 2026-12 (slot 1 of DisplayMessage)
 _$_14DisplayMessage = 0x001F6C84; // type:func size:0x34
+
+// name: Duet 2026-12 (slot 1 of SeManager)
+_$_9SeManager = 0x001F6EF0; // type:func size:0x5C

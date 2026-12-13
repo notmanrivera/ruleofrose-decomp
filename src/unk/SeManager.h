@@ -17,6 +17,8 @@ struct SeManager {
     SeEntry m_entries[0x40];        // +0x000
     int m_count;                    // +0x300
     void *m_vtable;                 // +0x304
+
+    ~SeManager();
 };
 STATIC_ASSERT(sizeof(SeManager) == 0x308, SeManager_size);
 
@@ -38,7 +40,6 @@ void func_001F6D84(DisplayMessage *);
 void func_001F6D8C(DisplayMessage *, void *);
 void func_001F6DFC(DisplayMessage *, int, int);
 void func_001F6EDC(SeManager *);
-void SeManager__vfunc_01(SeManager *, int);
 void func_001F723C(SeManager *);
 
 }

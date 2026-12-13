@@ -53,10 +53,11 @@ static inline GamSndMan *getSnd(GamMan *g) { return (GamSndMan *)g->m_snd; }
 extern "C" void func_001F6CB8(DisplayMessage *);
 extern "C" void func_001F71B8(void *);
 extern "C" void VoiceManager__vfunc_01(void *, int);
-extern "C" void SeManager__vfunc_01(void *, int);
+struct SeManager;
+extern "C" void dtor_9SeManager(SeManager *, int) asm("_$_9SeManager");
 extern "C" void dtor_14DisplayMessage(DisplayMessage *, int) asm("_$_14DisplayMessage");
 extern "C" void func_001F6C64(DisplayMessage *);
-extern "C" void func_001F6EDC(void *);
+extern "C" void func_001F6EDC(SeManager *);
 extern "C" void func_001F73D4(void *);
 extern void *_vt$9ScenePlay[];
 // Not sdk/stdio.h: with it ee-gcc 2.96 segfaulted compiling ~PLScenePlay
@@ -177,7 +178,7 @@ extern "C" void func_001F7D54(ScenePlay *self, int arg1)
 {
     self->m_vtable = _vt$9ScenePlay;
     func_001F6C64((DisplayMessage *)self->m_displayMessage);
-    func_001F6EDC(self->m_seManager);
+    func_001F6EDC((SeManager *)self->m_seManager);
     func_001F73D4(self->m_voiceManager);
     self->init();
     self->m_unk3C = arg1;
@@ -194,7 +195,7 @@ ScenePlay::~ScenePlay()
     self->m_vtable = _vt$9ScenePlay;
     self->term();
     VoiceManager__vfunc_01(self->m_voiceManager, 2);
-    SeManager__vfunc_01(self->m_seManager, 2);
+    dtor_9SeManager((SeManager *)self->m_seManager, 2);
     dtor_14DisplayMessage((DisplayMessage *)self->m_displayMessage, 2);
 }
 
