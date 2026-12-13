@@ -117,7 +117,10 @@ extern "C" void func_00143FD0(HfmObj3 *arg0)
     }
 }
 
-extern "C" void func_00144214(int arg0)
+// MagLifeWindowDebug's constructor (declared in mag/maglifewindow.h). Kept as
+// an extern "C" function under the mangled name because it stores the vtable
+// pointer by hand after calling the MagLifeWindow constructor.
+extern "C" void __18MagLifeWindowDebug(int arg0)
 {
     func_001308BC(arg0);
     M2C_FIELD(arg0, int *, 0x14) = (int)&_vt$18MagLifeWindowDebug;

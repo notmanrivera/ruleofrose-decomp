@@ -103,7 +103,7 @@ public:
 
 class MagLifeWindowDebug : public MagLifeWindow {
 public:
-    MagLifeWindowDebug() asm("func_00144214");
+    MagLifeWindowDebug();
 };
 
 #endif

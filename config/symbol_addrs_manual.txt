@@ -1793,3 +1793,6 @@ calcSize__6SctMapP12SctMapHeader = 0x0017C3F0; // type:func
 // unk/0013E2EC.cpp, MagScene (real member, declared in mag/magscene.h).
 // isWindowOpen__8MagScenei: returns m_window[no] != 0; GamMan and TskMsgMan poll it on the scene at MagSystem+0x12540
 isWindowOpen__8MagScenei = 0x0013F444; // type:func
+// unk/MagLifeWindowDebug.cpp, MagLifeWindowDebug (constructor declared in mag/maglifewindow.h; MagSceneDebug news it).
+// __18MagLifeWindowDebug: calls the MagLifeWindow constructor (func_001308BC, maglifewindow.h) and stores _vt$18MagLifeWindowDebug
+__18MagLifeWindowDebug = 0x00144214; // type:func
