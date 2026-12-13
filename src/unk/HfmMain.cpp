@@ -104,7 +104,7 @@ struct HfmMain : EmyMain {
 STATIC_ASSERT(sizeof(HfmMain) == 0x23C, HfmMain_size);
 
 struct HfmOutWalk : EmyOut {
-    int m_unk38;                        // +0x38
+    int m_stepTimer;                    // +0x38: frames in the current step, cleared by setStep
 
     void enter();
     int exec();
@@ -792,8 +792,8 @@ int HfmOutWalk::exec()
     int v;
 
     state = self->m_step;
-    step = self->m_unk38 + 1;
-    self->m_unk38 = step;
+    step = self->m_stepTimer + 1;
+    self->m_stepTimer = step;
     switch (state) {
         case 0:
             r = func_0010423C(1, 0x5F);
@@ -912,7 +912,7 @@ void HfmOutWalk::setStep(int theStep)
 {
     if (m_step != theStep) {
         m_step = theStep;
-        m_unk38 = 0;
+        m_stepTimer = 0;
     }
 }
 

@@ -1813,7 +1813,7 @@ sysTerm__Fv = 0x0020483C; // type:func
 tickWait__7HfmMain = 0x001457F0; // type:func
 // setWait__7HfmMaini: m_waitLen = n, m_waitCnt = 0 (starts the wait that tickWait counts); no caller in compiled C++ yet
 setWait__7HfmMaini = 0x00145808; // type:func
-// setStep__10HfmOutWalki: when the step (EmyOut +0x04) changes, stores it and clears m_unk38 (step timer)
+// setStep__10HfmOutWalki: when the step (EmyOut::m_step) changes, stores it and clears m_stepTimer
 setStep__10HfmOutWalki = 0x00145D44; // type:func
 // setStep__11HfmOutWalk2i: the same for HfmOutWalk2
 setStep__11HfmOutWalk2i = 0x001469CC; // type:func
