@@ -202,4 +202,9 @@ typedef char MnuMap_size_check[sizeof(MnuMap) == 0x8E0 ? 1 : -1];
 
 extern void *_vt$7mnuBase[];
 
+// mnuBase's own destructor and term (slots 1 and 3; the class is mnuBase in
+// the binary, so they cannot be members of MnuBase)
+extern "C" void dtor_7mnuBase(MnuBase *, int) asm("_$_7mnuBase");
+extern "C" void term__7mnuBase(MnuBase *);
+
 #endif

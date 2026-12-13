@@ -66,7 +66,6 @@ extern "C" int func_001943D8(MnuBase *, int);
 extern "C" void func_00193868(MnuBase *);
 extern "C" void func_00187464(int);
 extern "C" void func_00194688(char *);
-extern "C" void mnuBase__vfunc_03(void *);
 struct __attribute__((aligned(4))) PBookMnuMapName {
     char m_pad[0x24];
     char m_name[0x17];
@@ -784,7 +783,6 @@ extern "C" void func_001947A4(MnuMap *arg0)
 extern "C" void MnuMap__vfunc_03(MnuMap *);
 extern "C" void X___builtin_delete_vm(void *) asm("__builtin_delete");
 extern "C" void func_00183B24(char *, int);
-extern "C" void mnuBase__vfunc_01(void *, int);
 
 
 extern int vtbl_MnuMap_v1 asm("_vt$6MnuMap");
@@ -803,7 +801,7 @@ extern "C" void MnuMap__vfunc_01(char *arg0, int arg1)
             } while (start != p);
         }
     }
-    mnuBase__vfunc_01(arg0, 0);
+    dtor_7mnuBase((MnuBase *)arg0, 0);
     if (arg1 & 1) {
         return X___builtin_delete_vm(arg0);
     }
@@ -828,7 +826,7 @@ extern "C" void MnuMap__vfunc_03(MnuMap *arg0)
     }
     func_00193868(reinterpret_cast<MnuBase *>(arg0));
     func_00187464((int)arg0->m_msgWin);
-    mnuBase__vfunc_03(arg0);
+    term__7mnuBase(arg0);
 }
 
 
@@ -1618,7 +1616,7 @@ extern "C" void MnuPBook__vfunc_01(char *arg0, int arg1)
             } while (start != p);
         }
     }
-    mnuBase__vfunc_01(arg0, 0);
+    dtor_7mnuBase((MnuBase *)arg0, 0);
     if (arg1 & 1) {
         return X___builtin_delete_vm(arg0);
     }
@@ -1697,7 +1695,7 @@ extern "C" void MnuPBook__vfunc_03(MnuPBook *arg0)
     arg0->m_unk118 = -1;
     arg0->m_unk11C = -1;
     arg0->m_unk120 = -1;
-    mnuBase__vfunc_03(arg0);
+    term__7mnuBase(arg0);
 }
 
 extern "C" int func_00196E54(MnuPBook *arg0, int arg1)

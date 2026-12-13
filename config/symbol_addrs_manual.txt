@@ -1496,3 +1496,12 @@ init__4Eff0P7Eff0Arg = 0x0016A9AC; // type:func size:0x34
 term__4Eff0 = 0x0016A9E0; // type:func size:0x24
 // name: Duet 2026-12 (slot 4 of Eff0)
 exec__4Eff0 = 0x0016AA2C; // type:func size:0xA0
+
+// name: Duet 2026-12 (slot 1 of mnuBase)
+_$_7mnuBase = 0x00192B3C; // type:func size:0x68
+// name: Duet 2026-12 (slot 3 of mnuBase)
+term__7mnuBase = 0x00192D60; // type:func size:0x134
+// name: Duet 2026-12 (slot 10 of mnuBase)
+openRpk__7mnuBase = 0x001938A8; // type:func size:0x78
+// name: Duet 2026-12 (slot 11 of mnuBase)
+closeRpk__7mnuBase = 0x00193920; // type:func size:0x5C

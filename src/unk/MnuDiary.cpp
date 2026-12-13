@@ -52,8 +52,6 @@ extern "C" int func_0018BCC0(MnuRpk *, int);
 extern "C" int func_00131550(MagScene *);
 extern "C" int func_0017F8FC(int, int);
 extern "C" void func_00183B24(MnuMsgWin *, int);
-extern "C" void mnuBase__vfunc_01(MnuBase *, int);
-extern "C" void mnuBase__vfunc_03(MnuBase *);
 extern "C" int func_0019A054(MnuDiary *, int);
 extern "C" int func_0019A1D0(MnuDiary *);
 extern "C" int func_0019A20C(MnuDiary *, int);
@@ -278,7 +276,7 @@ extern "C" void MnuDiary__vfunc_01(MnuDiary *arg0, int arg1)
             } while (start != p);
         }
     }
-    mnuBase__vfunc_01(arg0, 0);
+    dtor_7mnuBase(arg0, 0);
     if (arg1 & 1) {
         return operator delete(arg0);
     }
@@ -340,7 +338,7 @@ void MnuDiary::term()
     arg0->m_diaryId = -1;
     arg0->m_unk118 = -1;
     arg0->m_unk11C = -1;
-    mnuBase__vfunc_03(arg0);
+    term__7mnuBase(arg0);
 }
 
 extern "C" int func_00198B04(MnuDiary *arg0, int arg1)

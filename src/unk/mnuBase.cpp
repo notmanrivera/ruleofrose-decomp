@@ -54,7 +54,6 @@ extern "C" int func_001926A4(S2dMan *);
 extern "C" int func_00192670(S2dMan *);
 extern "C" void func_001923C4(S2dMan *);
 extern "C" void func_0019237C(S2dMan *);
-extern "C" void mnuBase__vfunc_03(MnuBase *);
 extern "C" int func_001943D8(MnuBase *, int);
 extern "C" void func_00194370(MnuBase *, int);
 extern "C" void func_00194280(MnuBase *, int);
@@ -878,10 +877,10 @@ extern "C" void func_00192AC0(MnuBase *arg0)
     arg0->m_texSlotNum = 0;
 }
 
-extern "C" void mnuBase__vfunc_01(MnuBase *arg0, int arg1)
+extern "C" void dtor_7mnuBase(MnuBase *arg0, int arg1)
 {
     *(void **)((char *)arg0 + 0x10C) = _vt$7mnuBase;
-    mnuBase__vfunc_03(arg0);
+    term__7mnuBase(arg0);
     arg0->m_fileReader.~FileReader();
     if (arg1 & 1) {
         return operator delete(arg0);
@@ -955,7 +954,7 @@ extern "C" void func_00192BA4(MnuBase *arg0, int arg1, int arg2, int arg3, int a
     }
 }
 
-extern "C" void mnuBase__vfunc_03(MnuBase *arg0)
+extern "C" void term__7mnuBase(MnuBase *arg0)
 {
     MnuResSlot *temp_a0;
 
@@ -1245,7 +1244,7 @@ extern "C" void func_00193868(MnuBase *arg0)
     }
 }
 
-extern "C" void mnuBase__vfunc_10(MnuBase *arg0)
+extern "C" void openRpk__7mnuBase(MnuBase *arg0)
 {
     FileReadReq *temp_s1;
 
@@ -1262,7 +1261,7 @@ extern "C" void mnuBase__vfunc_10(MnuBase *arg0)
     arg0->m_fileReq.m_buf = 0;
 }
 
-extern "C" void mnuBase__vfunc_11(MnuBase *arg0)
+extern "C" void closeRpk__7mnuBase(MnuBase *arg0)
 {
     if (arg0->m_readBuf != 0) {
         arg0->m_fileReq.m_unk14 = 0;
