@@ -1252,3 +1252,42 @@ exit__12PigOutTackle = 0x0015C164; // type:func size:0x1C
 enter__10PigOutTest = 0x0015C180; // type:func size:0x8
 // name: Duet 2026-12 (slot 3 of EmyOut)
 exec__10PigOutTest = 0x0015C188; // type:func size:0x11C
+
+// name: Duet 2026-12 (slot 1 of EmyMain)
+_$_7DwfMain = 0x0015C2A4; // type:func size:0x60
+// name: Duet 2026-12 (slot 5 of EmyMain)
+updateState__7DwfMain = 0x0015CC84; // type:func size:0xAC
+// name: Duet 2026-12 (slot 6 of EmyMain)
+execState__7DwfMain = 0x0015CD30; // type:func size:0x7C
+// name: Duet 2026-12 (slot 2 of EmyMain)
+enterState__7DwfMain = 0x0015CDAC; // type:func size:0xC8
+// name: Duet 2026-12 (slot 2 of EmyOut)
+enter__15DwfOutDisappear = 0x0015E214; // type:func size:0x8C
+// name: Duet 2026-12 (slot 4 of EmyOut)
+exit__15DwfOutDisappear = 0x0015E2A0; // type:func size:0x84
+// name: Duet 2026-12 (slot 2 of EmyOut)
+enter__12DwfOutAppear = 0x0015E324; // type:func size:0x20
+// name: Duet 2026-12 (slot 3 of EmyOut)
+exec__12DwfOutAppear = 0x0015E344; // type:func size:0x16C
+// name: Duet 2026-12 (slot 2 of EmyOut)
+enter__10DwfOutWait = 0x0015E4B0; // type:func size:0x64
+// name: Duet 2026-12 (slot 3 of EmyOut)
+exec__10DwfOutWait = 0x0015E514; // type:func size:0x8
+// name: Duet 2026-12 (slot 2 of EmyOut)
+enter__10DwfOutWalk = 0x0015E51C; // type:func size:0xA0
+// name: Duet 2026-12 (slot 4 of EmyOut)
+exit__10DwfOutWalk = 0x0015EA8C; // type:func size:0x1C
+// name: Duet 2026-12 (slot 2 of EmyOut)
+enter__11DwfOutSerch = 0x0015EAC4; // type:func size:0x3C
+// name: Duet 2026-12 (slot 3 of EmyOut)
+exec__11DwfOutSerch = 0x0015EB00; // type:func size:0xA8
+// name: Duet 2026-12 (slot 4 of EmyOut)
+exit__11DwfOutSerch = 0x0015EBA8; // type:func size:0x1C
+// name: Duet 2026-12 (slot 2 of EmyOut)
+enter__12DwfOutPickup = 0x0015EBC4; // type:func size:0x6C
+// name: Duet 2026-12 (slot 4 of EmyOut)
+exit__12DwfOutPickup = 0x0015EF78; // type:func size:0x1C
+// name: Duet 2026-12 (slot 4 of EmyOut)
+exit__13DwfOutAtkNear = 0x0015EF94; // type:func size:0x1C
+// name: Duet 2026-12 (slot 3 of EmyOut)
+exec__13DwfOutAtkNear = 0x0015F2FC; // type:func size:0x80

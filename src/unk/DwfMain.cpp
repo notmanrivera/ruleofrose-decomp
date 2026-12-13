@@ -47,16 +47,27 @@ struct DwfMain : public EmyMain {
     int m_unk268;                       // +0x268
     int m_unk26C;                       // +0x26C
     int m_unk270;                       // +0x270
+
+    ~DwfMain();
+    void updateState();
+    void execState();
+    int enterState();
 };
 
 struct DwfOutWalk : public EmyOut {
     int m_type;                         // +0x38
     int m_timer;                        // +0x3C
+
+    void enter();
+    void exit();
 };
 
 struct DwfOutPickup : public EmyOut {
     int m_type;                         // +0x38
     int m_targetId;                     // +0x3C
+
+    void enter();
+    void exit();
 };
 
 struct DwfOutAtkNear : public EmyOut {
@@ -68,6 +79,30 @@ struct DwfOutAtkNear : public EmyOut {
     int m_unk4C;                        // +0x4C
     unsigned char m_pad50[0x18];        // +0x50
     float m_range;                      // +0x68
+
+    void exit();
+    int exec();
+};
+
+struct DwfOutDisappear : public EmyOut {
+    void enter();
+    void exit();
+};
+
+struct DwfOutAppear : public EmyOut {
+    void enter();
+    int exec();
+};
+
+struct DwfOutWait : public EmyOut {
+    void enter();
+    int exec();
+};
+
+struct DwfOutSerch : public EmyOut {
+    void enter();
+    int exec();
+    void exit();
 };
 
 struct DwfOutVtbl {
@@ -176,13 +211,10 @@ static inline int DwfAnimDone(void *world, EmyOut *obj)
     return r;
 }
 
-extern "C" void DwfMain__vfunc_01(DwfMain *self, int flags)
+DwfMain::~DwfMain()
 {
-    self->m_vtbl = &_vt$7DwfMain;
-    X_EmyMain__vfunc_01(self, 0);
-    if (flags & 1) {
-        return __builtin_delete(self);
-    }
+    m_vtbl = &_vt$7DwfMain;
+    X_EmyMain__vfunc_01(this, 0);
 }
 
 extern "C" void func_0015C304(DwfMain *self)
@@ -527,8 +559,9 @@ extern "C" void DwfMain__vfunc_04(DwfMain *self)
     }
 }
 
-extern "C" void DwfMain__vfunc_05(DwfMain *self)
+void DwfMain::updateState()
 {
+    DwfMain *self = this;
     int temp_a0;
     int temp_v0;
     int temp_v0_2;
@@ -560,8 +593,9 @@ extern "C" void DwfMain__vfunc_05(DwfMain *self)
     self->m_flags30 = 0;
 }
 
-extern "C" void DwfMain__vfunc_06(DwfMain *self)
+void DwfMain::execState()
 {
+    DwfMain *self = this;
     if (self->m_stateChanged != 0) {
         ((DwfOutVtbl *)self->m_curOut)->v4();
         ((DwfMainVtbl *)self)->v2();
@@ -569,8 +603,9 @@ extern "C" void DwfMain__vfunc_06(DwfMain *self)
     self->m_nextState = ((DwfOutVtbl *)self->m_curOut)->v3();
 }
 
-extern "C" int DwfMain__vfunc_02(DwfMain *self)
+int DwfMain::enterState()
 {
+    DwfMain *self = this;
     int v;
     EmyOut *obj;
     DwfVtblEntry *vt;
@@ -1194,8 +1229,9 @@ INCLUDE_ASM("asm/nonmatchings/unk/DwfMain", func_0015DAA8);
 
 INCLUDE_ASM("asm/nonmatchings/unk/DwfMain", func_0015DD74);
 
-extern "C" void DwfOutDisappear__vfunc_02(EmyOut *self)
+void DwfOutDisappear::enter()
 {
+    EmyOut *self = this;
     func_001D23F8(&D_007812C0, self->m_unk00, 1);
     func_001687BC(self, 0x1D, 0x100);
     self->m_owner->m_unk0C = 0;
@@ -1205,8 +1241,9 @@ extern "C" void DwfOutDisappear__vfunc_02(EmyOut *self)
     self->m_unk04 = 0;
 }
 
-extern "C" void DwfOutDisappear__vfunc_04(EmyOut *self)
+void DwfOutDisappear::exit()
 {
+    EmyOut *self = this;
     func_001D23F8(&D_007812C0, self->m_unk00, 0);
     self->m_owner->m_unk0C = 1;
     func_001D10D0(&D_007812C0, self->m_unk00, 0x40);
@@ -1215,8 +1252,9 @@ extern "C" void DwfOutDisappear__vfunc_04(EmyOut *self)
     func_00166AD0(self);
 }
 
-extern "C" void DwfOutAppear__vfunc_02(EmyOut *self)
+void DwfOutAppear::enter()
 {
+    EmyOut *self = this;
     EmyObjStatView *objStat;
 
     self->m_owner->m_unk0C = 0;
@@ -1225,8 +1263,9 @@ extern "C" void DwfOutAppear__vfunc_02(EmyOut *self)
     self->m_unk04 = 0;
 }
 
-extern "C" int DwfOutAppear__vfunc_03(EmyOut *self)
+int DwfOutAppear::exec()
 {
+    EmyOut *self = this;
     int ret = -1;
 
     switch (self->m_unk04) {
@@ -1253,8 +1292,9 @@ extern "C" int DwfOutAppear__vfunc_03(EmyOut *self)
     return ret;
 }
 
-extern "C" void DwfOutWait__vfunc_02(EmyOut *self)
+void DwfOutWait::enter()
 {
+    EmyOut *self = this;
     if (((DwfMainVtbl *)self->m_owner)->v3() == 2) {
         func_00168844(self);
     } else {
@@ -1263,13 +1303,14 @@ extern "C" void DwfOutWait__vfunc_02(EmyOut *self)
     self->m_unk04 = 0;
 }
 
-extern "C" int DwfOutWait__vfunc_03(void)
+int DwfOutWait::exec()
 {
     return -1;
 }
 
-extern "C" void DwfOutWalk__vfunc_02(DwfOutWalk *self)
+void DwfOutWalk::enter()
 {
+    DwfOutWalk *self = this;
     int type;
 
     type = ((DwfMainVtbl *)self->m_owner)->v3();
@@ -1303,8 +1344,9 @@ INCLUDE_RODATA("asm/nonmatchings/unk/DwfMain", D_002F0E90);
 
 INCLUDE_ASM("asm/nonmatchings/unk/DwfMain", DwfOutWalk__vfunc_03);
 
-extern "C" void DwfOutWalk__vfunc_04(EmyOut *self)
+void DwfOutWalk::exit()
 {
+    EmyOut *self = this;
     func_00166AD0(self);
 }
 
@@ -1316,14 +1358,16 @@ extern "C" void func_0015EAA8(DwfOutWalk *self, int state)
     }
 }
 
-extern "C" void DwfOutSerch__vfunc_02(EmyOut *self)
+void DwfOutSerch::enter()
 {
+    EmyOut *self = this;
     func_00166DA4(self, 0x64);
     func_00166F50(self, self->m_unk14, 10.0f);
 }
 
-extern "C" int DwfOutSerch__vfunc_03(EmyOut *self)
+int DwfOutSerch::exec()
 {
+    EmyOut *self = this;
     int var_s1;
     int type;
 
@@ -1347,13 +1391,15 @@ extern "C" int DwfOutSerch__vfunc_03(EmyOut *self)
     return var_s1;
 }
 
-extern "C" void DwfOutSerch__vfunc_04(EmyOut *self)
+void DwfOutSerch::exit()
 {
+    EmyOut *self = this;
     func_00166AD0(self);
 }
 
-extern "C" void DwfOutPickup__vfunc_02(DwfOutPickup *self)
+void DwfOutPickup::enter()
 {
+    DwfOutPickup *self = this;
     int type;
 
     type = ((DwfMainVtbl *)self->m_owner)->v3();
@@ -1377,20 +1423,23 @@ INCLUDE_RODATA("asm/nonmatchings/unk/DwfMain", D_002F0ED0);
 
 INCLUDE_ASM("asm/nonmatchings/unk/DwfMain", DwfOutPickup__vfunc_03);
 
-extern "C" void DwfOutPickup__vfunc_04(EmyOut *self)
+void DwfOutPickup::exit()
 {
+    EmyOut *self = this;
     func_00166AD0(self);
 }
 
-extern "C" void DwfOutAtkNear__vfunc_04(EmyOut *self)
+void DwfOutAtkNear::exit()
 {
+    EmyOut *self = this;
     func_00166AD0(self);
 }
 
 INCLUDE_ASM("asm/nonmatchings/unk/DwfMain", DwfOutAtkNear__vfunc_02);
 
-extern "C" int DwfOutAtkNear__vfunc_03(DwfOutAtkNear *self)
+int DwfOutAtkNear::exec()
 {
+    DwfOutAtkNear *self = this;
     int var_a2 = -1;
 
     switch (self->m_subMode) {
