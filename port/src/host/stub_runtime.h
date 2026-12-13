@@ -1,0 +1,54 @@
+// What the generated stubs (build/.../ror_stubs.c) and the hand-written SDK
+// stubs (port/src/sdk/) call. C, because the generated file is C.
+#ifndef ROR_STUB_RUNTIME_H
+#define ROR_STUB_RUNTIME_H
+
+#ifdef __cplusplus
+extern "C" {
+#endif
+
+// One row per generated stub: a function the game calls that nothing defines.
+struct ror_stub_info {
+    const char *name;       // as C++ spells it (demangled), for the log
+    const char *ps2_name;   // the game's own (GCC 2.x) name or func_XXXXXXXX
+    unsigned int addr;      // its address in the PS2 executable, 0 if unknown
+    const char *area;       // game, rx (the engine's runtime), sdk, unknown
+    const char *file;       // source file it belongs to (config/splits.tsv)
+};
+extern const struct ror_stub_info ror_stub_table[];
+extern const int ror_stub_count;
+extern unsigned int ror_stub_calls[];
+
+// Generated stubs: count the call, log the first one.
+void ror_stub_hit(int index);
+// A virtual call through a vtable of a class whose key method is still asm.
+void ror_missing_virtual(const char *cls, int slot);
+
+// Hand-written SDK stubs (port/src/sdk): one record per function.
+struct ror_sdk_record {
+    const char *lib;
+    const char *name;
+    unsigned int calls;
+    int order;              // position among first calls, 0 = not called yet
+    struct ror_sdk_record *next;
+};
+void ror_sdk_hit(struct ror_sdk_record *r);
+
+// The guest's function names, sorted by address (generated), for crash reports.
+struct ror_guest_name {
+    unsigned int addr;
+    const char *name;
+};
+extern const struct ror_guest_name ror_guest_names[];
+extern const int ror_guest_name_count;
+
+#ifdef __cplusplus
+}
+
+// In a hand-written stub:  ROR_SDK("libgraph");  first thing in the body.
+#define ROR_SDK(lib)                                                   \
+    static ror_sdk_record ror_rec_ = {lib, __func__, 0, 0, 0};         \
+    ror_sdk_hit(&ror_rec_)
+#endif
+
+#endif

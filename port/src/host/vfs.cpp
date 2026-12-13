@@ -1,0 +1,303 @@
+// The game's files: it opens them by PS2 device paths (cdrom0:\X\Y.BIN;1,
+// host0:...). The port serves cdrom0: from the user's own disc image
+// (--iso, ISO 9660) or from a directory with the disc's files (--disc),
+// matching names without case and without the ";1" version. host0: (the
+// development host, for logs and dumps) is ./ror-host0/. Nothing is read
+// from the repository.
+#include "runtime.h"
+
+#include <stdio.h>
+#include <string.h>
+
+#include <algorithm>
+#include <filesystem>
+#include <map>
+#include <memory>
+
+namespace fs = std::filesystem;
+
+namespace ror {
+
+namespace {
+
+int64_t file_tell(FILE *f)
+{
+#ifdef _WIN32
+    return _ftelli64(f);
+#else
+    return ftello(f);
+#endif
+}
+
+bool file_seek(FILE *f, int64_t o)
+{
+#ifdef _WIN32
+    return _fseeki64(f, o, SEEK_SET) == 0;
+#else
+    return fseeko(f, (off_t)o, SEEK_SET) == 0;
+#endif
+}
+
+std::string upper(std::string s)
+{
+    for (char &c : s)
+        if (c >= 'a' && c <= 'z')
+            c -= 32;
+    return s;
+}
+
+// A PS2 path without its device and version, '/'-separated, upper case.
+std::string normalize(const char *p, std::string *device)
+{
+    const char *colon = strchr(p, ':');
+    std::string dev = colon ? std::string(p, colon - p) : "";
+    std::string s = colon ? colon + 1 : p;
+    for (char &c : s)
+        if (c == '\\')
+            c = '/';
+    size_t semi = s.rfind(';');
+    if (semi != std::string::npos)
+        s.erase(semi);
+    while (!s.empty() && s[0] == '/')
+        s.erase(0, 1);
+    if (device)
+        *device = upper(dev);
+    return upper(s);
+}
+
+struct IsoEntry {
+    uint32_t lba, size;
+    bool dir;
+};
+
+class Iso {
+public:
+    FILE *f = nullptr;
+    IsoEntry root{};
+
+    bool open(const std::string &path, std::string &err)
+    {
+        f = fopen(path.c_str(), "rb");
+        if (!f) {
+            err = "cannot open " + path;
+            return false;
+        }
+        uint8_t pvd[2048];
+        if (!read(16, 0, pvd, sizeof pvd) || pvd[0] != 1 || memcmp(pvd + 1, "CD001", 5) != 0) {
+            err = path + ": no ISO 9660 primary volume descriptor at sector 16";
+            return false;
+        }
+        root = record(pvd + 156);
+        return true;
+    }
+
+    bool read(uint32_t lba, uint32_t off, void *buf, uint32_t size)
+    {
+        return file_seek(f, (int64_t)lba * 2048 + off) && fread(buf, 1, size, f) == size;
+    }
+
+    static IsoEntry record(const uint8_t *r)
+    {
+        IsoEntry e;
+        e.lba = r[2] | r[3] << 8 | r[4] << 16 | (uint32_t)r[5] << 24;
+        e.size = r[10] | r[11] << 8 | r[12] << 16 | (uint32_t)r[13] << 24;
+        e.dir = (r[25] & 2) != 0;
+        return e;
+    }
+
+    bool find(const std::string &path, IsoEntry &out)
+    {
+        IsoEntry cur = root;
+        size_t pos = 0;
+        while (pos < path.size()) {
+            size_t slash = path.find('/', pos);
+            std::string part = path.substr(pos, slash == std::string::npos ? std::string::npos : slash - pos);
+            pos = slash == std::string::npos ? path.size() : slash + 1;
+            if (part.empty())
+                continue;
+            if (!cur.dir || !lookup(cur, part, cur))
+                return false;
+        }
+        out = cur;
+        return true;
+    }
+
+private:
+    bool lookup(const IsoEntry &dir, const std::string &name, IsoEntry &out)
+    {
+        std::vector<uint8_t> data(dir.size);
+        if (!read(dir.lba, 0, data.data(), dir.size))
+            return false;
+        for (uint32_t o = 0; o < dir.size;) {
+            uint8_t len = data[o];
+            if (len == 0) {     // records do not cross sectors
+                o = (o / 2048 + 1) * 2048;
+                continue;
+            }
+            uint8_t nlen = data[o + 32];
+            std::string n((const char *)&data[o + 33], nlen);
+            size_t semi = n.find(';');
+            if (semi != std::string::npos)
+                n.erase(semi);
+            if (!n.empty() && n.back() == '.')
+                n.pop_back();
+            if (upper(n) == name) {
+                out = record(&data[o]);
+                return true;
+            }
+            o += len;
+        }
+        return false;
+    }
+};
+
+struct Handle {
+    FILE *host = nullptr;   // --disc or host0:
+    IsoEntry iso{};
+    bool is_iso = false;
+    int64_t pos = 0;
+};
+
+Iso g_iso;
+bool g_have_iso;
+std::map<int, std::unique_ptr<Handle>> g_handles;
+int g_next_fd = 3;
+
+// A path under `base` matching `rel` without case.
+bool find_ci(const fs::path &base, const std::string &rel, fs::path &out)
+{
+    fs::path cur = base;
+    size_t pos = 0;
+    std::error_code ec;
+    while (pos < rel.size()) {
+        size_t slash = rel.find('/', pos);
+        std::string part = rel.substr(pos, slash == std::string::npos ? std::string::npos : slash - pos);
+        pos = slash == std::string::npos ? rel.size() : slash + 1;
+        if (part.empty())
+            continue;
+        bool found = false;
+        for (const auto &e : fs::directory_iterator(cur, ec)) {
+            if (upper(e.path().filename().string()) == part) {
+                cur = e.path();
+                found = true;
+                break;
+            }
+        }
+        if (!found)
+            return false;
+    }
+    out = cur;
+    return true;
+}
+
+}  // namespace
+
+bool vfs_init(std::string &err)
+{
+    if (!g_opt.iso.empty()) {
+        if (!g_iso.open(g_opt.iso, err))
+            return false;
+        g_have_iso = true;
+        log("disc: ISO 9660 image %s", g_opt.iso.c_str());
+    } else if (!g_opt.disc.empty()) {
+        if (!fs::is_directory(g_opt.disc)) {
+            err = g_opt.disc + " is not a directory";
+            return false;
+        }
+        log("disc: directory %s", g_opt.disc.c_str());
+    } else {
+        log("disc: none (--iso or --disc): every cdrom0: open fails");
+    }
+    return true;
+}
+
+int vfs_open(const char *ps2_path, int flags)
+{
+    std::string device;
+    std::string rel = normalize(ps2_path, &device);
+    auto h = std::make_unique<Handle>();
+    const int SCE_WRONLY = 2, SCE_RDWR = 3, SCE_CREAT = 0x200, SCE_TRUNC = 0x400;
+    bool write = (flags & 3) == SCE_WRONLY || (flags & 3) == SCE_RDWR || (flags & SCE_CREAT);
+    if (device.rfind("HOST", 0) == 0) {
+        fs::path p = fs::path("ror-host0") / rel;
+        std::error_code ec;
+        fs::create_directories(p.parent_path(), ec);
+        const char *mode = !write ? "rb" : (flags & SCE_TRUNC) || !fs::exists(p) ? "w+b" : "r+b";
+        h->host = fopen(p.string().c_str(), mode);
+    } else if (write) {
+        log("open %s: writing to %s is not supported", ps2_path, device.c_str());
+        return -1;
+    } else if (g_have_iso) {
+        if (g_iso.find(rel, h->iso) && !h->iso.dir)
+            h->is_iso = true;
+    } else if (!g_opt.disc.empty()) {
+        fs::path p;
+        if (find_ci(g_opt.disc, rel, p))
+            h->host = fopen(p.string().c_str(), "rb");
+    }
+    if (!h->host && !h->is_iso) {
+        log("open %s: not found", ps2_path);
+        return -1;
+    }
+    int fd = g_next_fd++;
+    g_handles[fd] = std::move(h);
+    return fd;
+}
+
+int vfs_read(int fd, void *buf, int size)
+{
+    auto it = g_handles.find(fd);
+    if (it == g_handles.end() || size < 0)
+        return -1;
+    Handle &h = *it->second;
+    if (h.is_iso) {
+        int64_t left = (int64_t)h.iso.size - h.pos;
+        int n = (int)std::min<int64_t>(size, std::max<int64_t>(left, 0));
+        if (n && !(file_seek(g_iso.f, (int64_t)h.iso.lba * 2048 + h.pos) && fread(buf, 1, n, g_iso.f) == (size_t)n))
+            return -1;
+        h.pos += n;
+        return n;
+    }
+    size_t n = fread(buf, 1, size, h.host);
+    return (int)n;
+}
+
+int vfs_write(int fd, const void *buf, int size)
+{
+    auto it = g_handles.find(fd);
+    if (it == g_handles.end() || !it->second->host || size < 0)
+        return -1;
+    return (int)fwrite(buf, 1, size, it->second->host);
+}
+
+int vfs_seek(int fd, int offset, int whence)
+{
+    auto it = g_handles.find(fd);
+    if (it == g_handles.end())
+        return -1;
+    Handle &h = *it->second;
+    if (h.is_iso) {
+        int64_t base = whence == 0 ? 0 : whence == 1 ? h.pos : (int64_t)h.iso.size;
+        int64_t p = base + offset;
+        if (p < 0)
+            return -1;
+        h.pos = p;
+        return (int)p;
+    }
+    if (fseek(h.host, offset, whence) != 0)
+        return -1;
+    return (int)file_tell(h.host);
+}
+
+int vfs_close(int fd)
+{
+    auto it = g_handles.find(fd);
+    if (it == g_handles.end())
+        return -1;
+    if (it->second->host)
+        fclose(it->second->host);
+    g_handles.erase(it);
+    return 0;
+}
+
+}  // namespace ror

@@ -1,0 +1,84 @@
+// The PC port's runtime: options, logging, guest memory, files, video.
+#ifndef ROR_RUNTIME_H
+#define ROR_RUNTIME_H
+
+#include <stdarg.h>
+#include <stddef.h>
+#include <stdint.h>
+#include <string>
+#include <vector>
+
+namespace ror {
+
+struct Options {
+    std::string elf;            // --elf: the game's SLUS_214.48
+    std::string iso;            // --iso: the disc image
+    std::string disc;           // --disc: an extracted copy of the disc
+    std::string log_path;       // --log: also write the log here
+    long frames = -1;           // --frames: exit after this many vsyncs
+    double timeout = 0;         // --timeout: exit after this many seconds without a vsync
+    bool headless = false;      // --headless: SDL's dummy video driver, no GL
+    bool no_gl = false;         // --no-gl: a window without a GL context
+    bool stop_at_stub = false;  // --stop-at-first-stub
+    bool quiet_stubs = false;   // --quiet-stubs: no line per first call
+    bool assert_abort = false;  // --assert-abort: stop at the first failed ASSERT
+    bool allow_bad_elf = false; // --allow-unknown-elf: load an ELF whose SHA-1 differs
+    std::vector<std::string> game_args;  // after `--`: the game's argv[1...]
+};
+extern Options g_opt;
+
+// Log to stderr (and --log). Lines start with "[ror] ". MinGW builds with
+// __USE_MINGW_ANSI_STDIO (CMakeLists.txt), so %zu and %lld work there too.
+#ifdef __MINGW32__
+#define ROR_PRINTF_FORMAT gnu_printf
+#else
+#define ROR_PRINTF_FORMAT printf
+#endif
+void log(const char *fmt, ...) __attribute__((format(ROR_PRINTF_FORMAT, 1, 2)));
+void vlog(const char *fmt, va_list ap);
+
+// Exit codes, so CI and scripts can tell why the run ended.
+enum ExitCode {
+    EXIT_FRAMES = 0,        // --frames reached, or the window was closed
+    EXIT_USAGE = 2,
+    EXIT_CRASH = 3,         // a fault in game code (often a jump into PS2 code)
+    EXIT_HANG = 4,          // --timeout: no vsync for too long
+    EXIT_STUB = 5,          // --stop-at-first-stub
+    EXIT_SETUP = 6,         // guest memory, ELF or SDL could not be set up
+    EXIT_GAME_RETURNED = 7, // the game's main returned
+    EXIT_ASSERT = 8,        // --assert-abort
+};
+[[noreturn]] void finish(int code, const char *why);
+void print_summary();       // first calls of every stub, in order
+void last_stubs(char *out, size_t size);  // the last few stubs hit, for crash reports
+
+// Guest memory: the PS2's main RAM at the addresses the game uses.
+constexpr uint32_t GUEST_BASE = 0x00100000;   // the ELF's first segment (crt0)
+constexpr uint32_t GUEST_END = 0x02000000;    // 32 MB of EE RAM
+bool guest_reserve(std::string &err);         // before anything touches guest data
+bool guest_load_elf(const std::string &path, std::string &err);
+bool guest_is_reserved();
+const char *guest_symbol(uint32_t addr, uint32_t *offset);  // function containing addr
+
+// Files: cdrom0:\X;1 and host0: paths, served from --iso or --disc.
+bool vfs_init(std::string &err);
+int vfs_open(const char *ps2_path, int flags);
+int vfs_read(int fd, void *buf, int size);
+int vfs_write(int fd, const void *buf, int size);
+int vfs_seek(int fd, int offset, int whence);
+int vfs_close(int fd);
+
+// Video and input (SDL3).
+bool video_init(std::string &err);
+void video_frame(const char *who);   // a vsync: pump events, present, pace 60 Hz
+uint16_t pad_buttons();              // PS2 order, 1 = pressed
+void pad_sticks(uint8_t out[4]);     // right x, right y, left x, left y
+void video_shutdown();
+extern volatile long g_vsyncs;       // vsyncs so far
+
+void crash_install();
+void watchdog_start();
+
+}  // namespace ror
+
+#endif
