@@ -148,8 +148,6 @@ struct Obj_E65C {
     unsigned char pad3C[0x14];
     Sub50_E65C *sub;
 };
-#define M2C_ULONG(expr, offset) (((m2c_ulong *)((char *)(expr) + (offset)))->v)
-struct m2c_ulong { long64 v; } __attribute__((packed));
 extern "C" float func_0016FF18(void *, void *);
 extern "C" char _vt$4Eff0[];
 extern int _vt$14EffBloodSpray1;

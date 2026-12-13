@@ -1,4 +1,5 @@
 #include "include_asm.h"
+#include "m2c.h"
 #include "utl/utlbtl.h"
 #include "unk/0020ED9C.h"
 #include "unk/TskMtnMove.h"
@@ -83,6 +84,7 @@ extern "C" int func_00187464(MsgWin *);
 extern "C" int func_001874AC(MsgWin *);
 extern "C" int func_001875C0(MsgWin *, int);
 extern "C" void func_0018761C(MsgWin *, int);
+extern "C" void TskMsgMan__vfunc_05(TskMsgMan *);
 extern "C" const char D_002FDBF0[];
 extern "C" float func_002180E4(float *outLen, float x, float y);
 struct Ecbe0Targets { char pad[0x10]; int targets[128]; };
@@ -184,6 +186,7 @@ extern "C" char vtbl_TskMsgMan[] asm("_vt$9TskMsgMan");
 extern "C" int Xiiu_func_00135594(int, unsigned int) asm("func_00135594");
 extern int D_002FE590;
 extern "C" char vtbl_TskMovie[] asm("_vt$8TskMovie");
+extern "C" void TskMovie__vfunc_05();
 // u_long128: include/target.h
 extern "C" char vtbl_TskSysFunc[] asm("_vt$10TskSysFunc");
 extern "C" char vtbl_TskRotAdj[] asm("_vt$9TskRotAdj");
@@ -199,8 +202,6 @@ extern "C" char vtbl_TskChrRot[] asm("_vt$9TskChrRot");
 extern "C" char vtbl_TskAvoidMove[] asm("_vt$12TskAvoidMove");
 extern "C" char vtbl_TskAttach[] asm("_vt$9TskAttach");
 struct m2c_block8 { int w[2]; };
-struct m2c_ulong { long64 v; } __attribute__((packed));
-#define M2C_ULONG(expr, offset) (((m2c_ulong *)((char *)(expr) + (offset)))->v)
 extern int D_002FE588;
 extern int D_002FE5E0;
 extern int D_002FE5E8;
@@ -266,12 +267,15 @@ extern "C" void func_001E9A3C(TskMoveTypeGen *param0, unsigned int arg1, int par
     func_001EAFB0((int)arg0, func_001E9CB4((TskMoveTypeGen *)arg0));
 }
 
-TskMoveTypeGen::~TskMoveTypeGen()
+extern "C" void TskMoveTypeGen__vfunc_06(TskMoveTypeGen *arg0, int arg1)
 {
+    *(void **)arg0 = vtbl_TskMoveTypeGen;
+    if (arg1 & 1) {
+        return operator delete(arg0);
+    }
 }
 
-void TskMoveTypeGen::term()
-{
+extern "C" void TskMoveTypeGen__vfunc_05(void) {
 }
 
 // D_002FDA88: the end of unk/TskMtnMove's .rodata now (config/splits_manual.tsv)
@@ -636,12 +640,15 @@ follow:
 INCLUDE_ASM("asm/nonmatchings/unk/TskMsgMan", func_001EB63C);
 #endif
 
-TskMoveTypeRound::~TskMoveTypeRound()
+extern "C" void TskMoveTypeRound__vfunc_06(TskMoveTypeRound *arg0, int arg1)
 {
+    *(void **)arg0 = vtbl_TskMoveTypeRound;
+    if (arg1 & 1) {
+        return operator delete(arg0);
+    }
 }
 
-void TskMoveTypeRound::term()
-{
+extern "C" void TskMoveTypeRound__vfunc_05(void) {
 }
 
 // NON_MATCHING: 96/125 differ, 4 relocs differ (size 0x1F4, game 0x200), 54 edits
@@ -1033,17 +1040,19 @@ extern "C" void func_001EC344(TskMovePointPath *arg0, int arg1, unsigned int arg
 INCLUDE_ASM("asm/nonmatchings/unk/TskMsgMan", func_001EC344);
 #endif
 
-TskMovePointPath::~TskMovePointPath()
+extern "C" void TskMovePointPath__vfunc_06(TskMovePointPath *arg0, int arg1)
 {
+    *(void **)arg0 = vtbl_TskMovePointPath;
+    if (arg1 & 1) {
+        return operator delete(arg0);
+    }
 }
 
-void TskMovePointPath::term()
-{
+extern "C" void TskMovePointPath__vfunc_05(void) {
 }
 
-int TskMovePointPath::exec(int, int, void *)
+extern "C" int TskMovePointPath__vfunc_04(TskMovePointPath *arg0)
 {
-    TskMovePointPath *arg0 = this;
     if (arg0->m_unk20 > 0) {
         if (arg0->m_unk30 < 4) {
             sceVu0AddVector((float *)arg0->m_pos.f, (float *)arg0->m_pos.f, (const float *)arg0->m_vel.f);
@@ -1211,12 +1220,15 @@ extern "C" void func_001EC940(int arg0, int arg1, int arg2, int arg3, int arg4, 
 INCLUDE_ASM("asm/nonmatchings/unk/TskMsgMan", func_001EC940);
 #endif
 
-TskMoveSectaFindPath::~TskMoveSectaFindPath()
+extern "C" void TskMoveSectaFindPath__vfunc_06(TskMoveSectaFindPath *arg0, int arg1)
 {
+    *(void **)arg0 = vtbl_TskMoveSectaFindPath;
+    if (arg1 & 1) {
+        return operator delete(arg0);
+    }
 }
 
-void TskMoveSectaFindPath::term()
-{
+extern "C" void TskMoveSectaFindPath__vfunc_05(void) {
 }
 
 extern "C" int func_001ECBE0(TskMoveSectaFindPath *arg0)
@@ -1363,9 +1375,8 @@ extern "C" int func_001ECF3C(TskMoveSectaFindPath *arg0)
     return 0;
 }
 
-int TskMoveSectaFindPath::exec(int, int, void *)
+extern "C" int TskMoveSectaFindPath__vfunc_04(TskMoveSectaFindPath *arg0)
 {
-    TskMoveSectaFindPath *arg0 = this;
     if (arg0->m_cnt > 0) {
         return (arg0->*(arg0->m_func))();
     }
@@ -1531,13 +1542,16 @@ extern "C" void func_001ED998(int arg0, int arg1, int arg2, int arg3, int a4, in
 INCLUDE_ASM("asm/nonmatchings/unk/TskMsgMan", func_001ED998);
 #endif
 
-TskMoveSecta::~TskMoveSecta()
+extern "C" void TskMoveSecta__vfunc_06(TskMoveSecta *arg0, int arg1)
 {
+    *(void **)arg0 = vtbl_TskMoveSecta;
+    if (arg1 & 1) {
+        return operator delete(arg0);
+    }
 }
 
-void TskMoveSecta::term()
+extern "C" void TskMoveSecta__vfunc_05(TskMoveSecta *arg0)
 {
-    TskMoveSecta *arg0 = this;
     if (func_001E7D7C(&D_007A3D80, *(int *)arg0->m_unk10) != 0) {
         func_001E7724(&D_007A3D80, *(int *)arg0->m_unk10);
     }
@@ -1727,12 +1741,15 @@ extern "C" u_long128 *func_001EE2FC(TskMoveAdj *arg0, int arg1, int arg2, int ar
     return p;
 }
 
-TskMoveAdj::~TskMoveAdj()
+extern "C" void TskMoveAdj__vfunc_06(TskMoveAdj *arg0, int arg1)
 {
+    *(void **)arg0 = vtbl_TskMoveAdj;
+    if (arg1 & 1) {
+        return operator delete(arg0);
+    }
 }
 
-void TskMoveAdj::term()
-{
+extern "C" void TskMoveAdj__vfunc_05(void) {
 }
 
 static inline char *getDogBase(void *base, int idx)
@@ -1740,9 +1757,8 @@ static inline char *getDogBase(void *base, int idx)
     return (char *)base + idx * 0x4D0;
 }
 
-int TskMoveAdj::exec(int, int, void *)
+extern "C" int TskMoveAdj__vfunc_04(TskMoveAdj *arg0)
 {
-    TskMoveAdj *arg0 = this;
     float sp[4];
     float *p10 = arg0->m_pos.f;
     int steps = arg0->m_unk30;
@@ -1825,17 +1841,19 @@ extern "C" void func_001EE4A8(TskRotAdj *arg0, int arg1, int arg2, float fparg0)
     arg0->m_unk0C = (float)(fparg0 / (float)arg2);
 }
 
-TskRotAdj::~TskRotAdj()
+extern "C" void TskRotAdj__vfunc_06(TskRotAdj *arg0, int arg1)
 {
+    *(void **)arg0 = vtbl_TskRotAdj;
+    if (arg1 & 1) {
+        return operator delete(arg0);
+    }
 }
 
-void TskRotAdj::term()
-{
+extern "C" void TskRotAdj__vfunc_05(void) {
 }
 
-int TskRotAdj::exec(int, int, void *)
+extern "C" int TskRotAdj__vfunc_04(TskRotAdj *arg0)
 {
-    TskRotAdj *arg0 = this;
     float var_f20;
 
     if (arg0->m_unk10-- >= 0) {
@@ -1939,12 +1957,15 @@ extern "C" void func_001EEAEC(TskMovePhysic *arg0, unsigned int arg1)
     arg0->m_unk5C |= 1;
 }
 
-TskMovePhysic::~TskMovePhysic()
+extern "C" void TskMovePhysic__vfunc_06(TskMovePhysic *arg0, int arg1)
 {
+    *(void **)arg0 = vtbl_TskMovePhysic;
+    if (arg1 & 1) {
+        return operator delete(arg0);
+    }
 }
 
-void TskMovePhysic::term()
-{
+extern "C" void TskMovePhysic__vfunc_05(void) {
 }
 
 extern "C" int func_001EEC44()
@@ -2108,9 +2129,8 @@ extern "C" float func_001EF100(float fparg0)
     return 24.0f - (fparg0 * 16.0f);
 }
 
-int TskMovePhysic::exec(int, int, void *)
+extern "C" int TskMovePhysic__vfunc_04(TskMovePhysic *arg0)
 {
-    TskMovePhysic *arg0 = this;
     return (arg0->*(arg0->m_func))();
 }
 
@@ -2195,13 +2215,16 @@ block_22:
 INCLUDE_ASM("asm/nonmatchings/unk/TskMsgMan", func_001EF184);
 #endif
 
-TskAvoidMove::~TskAvoidMove()
+extern "C" void TskAvoidMove__vfunc_06(TskAvoidMove *arg0, int arg1)
 {
+    *(void **)arg0 = vtbl_TskAvoidMove;
+    if (arg1 & 1) {
+        return operator delete(arg0);
+    }
 }
 
-void TskAvoidMove::term()
+extern "C" void TskAvoidMove__vfunc_05(TskAvoidMove *arg0)
 {
-    TskAvoidMove *arg0 = this;
     ObjStat *obj;
 
     if (func_001D046C(&D_007812C0, arg0->m_oid) != 0) {
@@ -2561,9 +2584,8 @@ extern "C" void func_001F0358(TskAvoidMove *arg0, int arg1, float *arg2, int arg
     arg0->m_unk30.f[2] = -arg2[2] / temp_f1;
 }
 
-int TskAvoidMove::exec(int, int, void *)
+extern "C" int TskAvoidMove__vfunc_04(TskAvoidMove *arg0)
 {
-    TskAvoidMove *arg0 = this;
     if (func_001D046C(&D_007812C0, arg0->m_oid) == 0) {
         return 1;
     }
@@ -2663,17 +2685,19 @@ extern "C" void func_001F0434(int arg0, unsigned int arg1, int arg2, int arg3, f
 INCLUDE_ASM("asm/nonmatchings/unk/TskMsgMan", func_001F0434);
 #endif
 
-TskChrRot::~TskChrRot()
+extern "C" void TskChrRot__vfunc_06(TskChrRot *arg0, int arg1)
 {
+    *(void **)arg0 = vtbl_TskChrRot;
+    if (arg1 & 1) {
+        return operator delete(arg0);
+    }
 }
 
-void TskChrRot::term()
-{
+extern "C" void TskChrRot__vfunc_05(void) {
 }
 
-int TskChrRot::exec(int, int, void *)
+extern "C" int TskChrRot__vfunc_04(TskChrRot *arg0)
 {
-    TskChrRot *arg0 = this;
     return (arg0->*(arg0->m_func))();
 }
 
@@ -3081,13 +3105,16 @@ INCLUDE_RODATA("asm/nonmatchings/unk/TskMsgMan", D_002FE2E0);
 
 INCLUDE_ASM("asm/nonmatchings/unk/TskMsgMan", func_001F184C);
 
-TskFrameFunc::~TskFrameFunc()
+extern "C" void TskFrameFunc__vfunc_06(TskFrameFunc *arg0, int arg1)
 {
+    *(void **)arg0 = vtbl_TskFrameFunc;
+    if (arg1 & 1) {
+        return operator delete(arg0);
+    }
 }
 
-void TskFrameFunc::term()
+extern "C" void TskFrameFunc__vfunc_05(TskFrameFunc *arg0)
 {
-    TskFrameFunc *arg0 = this;
     void *temp_v0;
     void *temp_v0_2;
 
@@ -3105,9 +3132,8 @@ void TskFrameFunc::term()
 }
 
 
-int TskFrameFunc::exec(int, int, void *)
+extern "C" int TskFrameFunc__vfunc_04(TskFrameFunc *arg0)
 {
-    TskFrameFunc *arg0 = this;
     return (arg0->*(arg0->m_func))();
 }
 
@@ -3895,13 +3921,16 @@ extern "C" void func_001F4088(TskGenFrameFunc *arg0, int arg1, int arg2)
     }
 }
 
-TskGenFrameFunc::~TskGenFrameFunc()
+extern "C" void TskGenFrameFunc__vfunc_06(TskGenFrameFunc *arg0, int arg1)
 {
+    *(void **)arg0 = vtbl_TskGenFrameFunc;
+    if (arg1 & 1) {
+        return operator delete(arg0);
+    }
 }
 
-int TskGenFrameFunc::exec(int, int, void *)
+extern "C" int TskGenFrameFunc__vfunc_04(TskGenFrameFunc *arg0)
 {
-    TskGenFrameFunc *arg0 = this;
     return (arg0->*(arg0->m_func))();
 }
 
@@ -3931,13 +3960,16 @@ extern "C" void func_001F4184(TskSysFunc *arg0, int arg1, int arg2, int arg3)
     *(m2c_block8 *)&arg0->m_func = *(m2c_block8 *)&D_002FE590;
 }
 
-TskSysFunc::~TskSysFunc()
+extern "C" void TskSysFunc__vfunc_06(TskSysFunc *arg0, int arg1)
 {
+    *(void **)arg0 = vtbl_TskSysFunc;
+    if (arg1 & 1) {
+        return operator delete(arg0);
+    }
 }
 
-void TskSysFunc::term()
+extern "C" void TskSysFunc__vfunc_05(TskSysFunc *arg0)
 {
-    TskSysFunc *arg0 = this;
     int temp_a0 = arg0->m_type;
 
     if (temp_a0 == 1) {
@@ -3951,9 +3983,8 @@ void TskSysFunc::term()
     }
 }
 
-int TskSysFunc::exec(int, int, void *)
+extern "C" int TskSysFunc__vfunc_04(TskSysFunc *arg0)
 {
-    TskSysFunc *arg0 = this;
     return (arg0->*(arg0->m_func))();
 }
 
@@ -4013,13 +4044,13 @@ extern "C" void func_001F438C(TskMovie *arg0, const char *arg1)
 extern "C" void TskMovie__vfunc_06(TskMovie *arg0, int arg1)
 {
     *(void **)arg0 = vtbl_TskMovie;
-    arg0->TskMovie::term();
+    TskMovie__vfunc_05();
     if (arg1 & 1) {
         return operator delete(arg0);
     }
 }
 
-void TskMovie::term()
+extern "C" void TskMovie__vfunc_05()
 {
     int *p = &D_007B2060->m_flags;
 
@@ -4128,13 +4159,11 @@ extern "C" void func_001F47F0(TskSeqEvent *arg0, int arg1, int arg2, const TskSe
     *(m2c_block8 *)&arg0->m_func = *(m2c_block8 *)&D_002FE5E0;
 }
 
-void TskSeqEvent::term()
-{
+extern "C" void TskSeqEvent__vfunc_05(void) {
 }
 
-int TskSeqEvent::exec(int, int, void *)
+extern "C" int TskSeqEvent__vfunc_04(TskSeqEvent *arg0)
 {
-    TskSeqEvent *arg0 = this;
     return (arg0->*(arg0->m_func))();
 }
 
@@ -4250,7 +4279,7 @@ extern "C" void TskMsgMan__vfunc_06(TskMsgMan *arg0, int arg1)
     MsgWin *begin;
 
     *(void **)arg0 = vtbl_TskMsgMan;
-    arg0->TskMsgMan::term();
+    TskMsgMan__vfunc_05(arg0);
     begin = arg0->m_sub;
     if (begin != 0) {
         end = begin + 2;
@@ -4264,9 +4293,8 @@ extern "C" void TskMsgMan__vfunc_06(TskMsgMan *arg0, int arg1)
     }
 }
 
-void TskMsgMan::term()
+extern "C" void TskMsgMan__vfunc_05(TskMsgMan *arg0)
 {
-    TskMsgMan *arg0 = this;
     char *base = (char *)&D_006E9840;
 
     func_00187464(arg0->m_sub);
@@ -4277,9 +4305,8 @@ void TskMsgMan::term()
     arg0->m_mode = 0;
 }
 
-void TskMsgMan::pause(bool arg1)
+extern "C" void TskMsgMan__vfunc_02(TskMsgMan *arg0, int arg1)
 {
-    TskMsgMan *arg0 = this;
     unsigned int no = (unsigned int)arg0->m_window_no;
     if (arg1 != 0) {
         pause_v2(no, (char *)&D_006E9840);
@@ -4289,9 +4316,8 @@ void TskMsgMan::pause(bool arg1)
 }
 
 static inline unsigned int padTrigU_04(int p) { return ((const BedPad *)p)->m_trigger; }
-int TskMsgMan::exec(int, int, void *)
+extern "C" int TskMsgMan__vfunc_04(TskMsgMan *arg0)
 {
-    TskMsgMan *arg0 = this;
     int var_s1 = 0;
     int off = 0x97A40;
     int *pad = (int *)((char *)&D_006E9840 + off);
@@ -4383,17 +4409,19 @@ TskAttachCtor::TskAttachCtor(unsigned int arg1, int *arg2, const char *arg3)
     m_attachID = *arg2;
 }
 
-TskAttach::~TskAttach()
+extern "C" void TskAttach__vfunc_06(TskAttach *arg0, int arg1)
 {
+    *(void **)arg0 = vtbl_TskAttach;
+    if (arg1 & 1) {
+        return operator delete(arg0);
+    }
 }
 
-void TskAttach::term()
-{
+extern "C" void TskAttach__vfunc_05(void) {
 }
 
-int TskAttach::exec(int, int, void *)
+extern "C" int TskAttach__vfunc_04(TskAttach *arg0)
 {
-    TskAttach *arg0 = this;
     struct { char pad0[48]; int sp30; } stack;
 
     D_006E9840.getActorNodeMatrix(arg0->m_chrID, (tag_I3dMatrixF4x4_s *)&stack, arg0->m_nodeName);
