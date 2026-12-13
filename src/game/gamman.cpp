@@ -2624,7 +2624,32 @@ loop_1:
     return var_a2;
 }
 
+// NON_MATCHING: 33/42 differ (size 0xA8, game 0xC0), 27 edits
+#ifdef NON_MATCHING
+extern "C" int func_001C8A28(void *game, int uid, int includeStock)
+{
+    GamMan *self = static_cast<GamMan *>(game);
+    unsigned short target = uid;
+    for (int i = 0; i < 12; ++i) {
+        if (self->m_itemHave.m_begin[i].m_uid == target) {
+            return 1;
+        }
+    }
+    if (includeStock != 0) {
+        GamList<GamItemStock>::iterator it = self->m_itemStock.begin();
+        GamList<GamItemStock>::iterator end = self->m_itemStock.end();
+        while (it != end) {
+            if ((*it).m_item.m_uid == target) {
+                return 1;
+            }
+            ++it;
+        }
+    }
+    return 0;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/gamman", func_001C8A28);
+#endif
 
 extern "C" int func_001C8AE8(GamMan *self, unsigned short theUID, int theStock)
 {
