@@ -35,6 +35,7 @@ struct tagColParam {
     int m_unk04;
     long64 m_unk08[5];
 };
+STATIC_ASSERT(sizeof(tagColParam) == 0x30, tagColParam_size);
 
 // Common 0x80-byte header of every GamUnqMan entry (ACHRstat::m_unqInfo at
 // +0x400, FCHRstat::m_unq at +0x280). Offsets from ACHRstat's linkonce inline
@@ -224,6 +225,7 @@ public:
     void get_o_scale(void *theOut) { *(float *)theOut = m_scale; }
     void get_o_smell_range(void *theOut) { *(float *)theOut = m_smellRange; }
 };
+STATIC_ASSERT(sizeof(ObjStat) == 0x280, ObjStat_size);
 
 // A character that acts (the player, the dog, enemies...). sizeof 0x480
 // (from __builtin_new in game/gamman.s).
@@ -326,6 +328,7 @@ public:
     inline ACHRstat(int theStat, int theOID, int theChrID, unsigned short theUID);
     virtual ~ACHRstat();
 };
+STATIC_ASSERT(sizeof(ACHRstat) == 0x480, ACHRstat_size);
 
 extern "C" void func_001D9908(ACHRstat *, int);
 extern "C" void func_001D9B2C(ACHRstat *);
@@ -359,6 +362,7 @@ public:
     inline FCHRstat(int theStat, int theOID, int theChrID, unsigned short theUID);
     virtual ~FCHRstat();
 };
+STATIC_ASSERT(sizeof(FCHRstat) == 0x2C0, FCHRstat_size);
 
 extern "C" void func_001DB1F0(FCHRstat *, int);
 

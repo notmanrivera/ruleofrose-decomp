@@ -317,5 +317,6 @@ public:
     int get_nGroup() const { ASSERT(m_i3c_root); return func_0022C010(m_i3c_root); }
 
 };
+STATIC_ASSERT(sizeof(DogModel) == 0x1A0, DogModel_size);
 
 #endif

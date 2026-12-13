@@ -124,5 +124,6 @@ public:
     void setActorRot(int theNo, const float *theRot);
     void func_0011948C();
 };
+STATIC_ASSERT(sizeof(MagSystem) == 0x97A80, MagSystem_size);
 
 #endif

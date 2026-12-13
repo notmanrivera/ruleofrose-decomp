@@ -37,5 +37,6 @@ public:
     float getYaw();
     virtual ~DogCamera() {}
 };
+STATIC_ASSERT(sizeof(DogCamera) == 0x1E0, DogCamera_size);
 
 #endif

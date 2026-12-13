@@ -48,6 +48,7 @@ struct SysNowLoading {
     sceDmaChan *m_dmaChan;          // +0x298: sceDmaGetChan(2) (GIF)
     int m_frame;                    // +0x29C: frame counter
 };
+STATIC_ASSERT(sizeof(SysNowLoading) == 0x2A0, SysNowLoading_size);
 
 extern "C" {
 

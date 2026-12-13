@@ -353,6 +353,7 @@ public:
     // player". It is the dog (getDogPtr); the player is m_pc (getPCPtr).
     ObjStat *getPlayer() { return (ObjStat *)m_dog; }
 };
+STATIC_ASSERT(sizeof(GamMan) == 0x22AC0, GamMan_size);
 
 // The game manager, constructed by the main file's static initialiser.
 extern GamMan D_007812C0;

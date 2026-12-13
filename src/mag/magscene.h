@@ -83,9 +83,7 @@ struct MagUnk29890 {
     MagUnk29890Sub **m_unk1AC;      // +0x1AC
     unsigned char m_unk1B0[0x370];  // +0x1B0
 };
-#ifdef TARGET_PS2
 STATIC_ASSERT(sizeof(MagUnk29890) == 0x520, MagUnk29890_size);
-#endif
 
 struct I3dDraw;
 
@@ -260,5 +258,6 @@ public:
     int func_0013FE64(int theType, int theMask);
     void func_0013FF00(int theNo);
 };
+STATIC_ASSERT(sizeof(MagScene) == 0x85500, MagScene_size);
 
 #endif

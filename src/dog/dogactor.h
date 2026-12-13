@@ -384,6 +384,7 @@ public:
         func_0022EAB0(m_motion_data[m1].m_i3m_root, p, m_motion_data[m2].m_i3m_root, i, t1, t2, r);
     }
 };
+STATIC_ASSERT(sizeof(DogActor) == 0x4D0, DogActor_size);
 
 // Matching aid: call DogActor::func_0010DD30 with this in $a0 and the node
 // index in $a1, letting the loop schedule the argument setup like the game.

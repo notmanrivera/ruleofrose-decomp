@@ -159,6 +159,7 @@ typedef struct {
     sceGsDrawEnv1 draw1;            // +0x150
     sceGsClear clear1;              // +0x1D0
 } sceGsDBuff;                       // 0x230
+STATIC_ASSERT(sizeof(sceGsDBuff) == 0x230, sceGsDBuff_size);
 
 // The packet sceGsSetDefStoreImage builds (0x70 bytes).
 typedef struct {

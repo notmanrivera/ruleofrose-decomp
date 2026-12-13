@@ -171,6 +171,7 @@ public:
     virtual void transform() { makeMatrix(m_unk00); }
     virtual ~DogEntity() {}
 } __attribute__((aligned(16)));  // 16 on the PS2 from its DogVectors; on a PC too
+STATIC_ASSERT(sizeof(DogEntity) == 0xA0, DogEntity_size);
 
 class DogEntityEx : public DogEntity {
 public:
@@ -185,5 +186,6 @@ public:
     virtual DogEntityEx *getParent() { return m_parent; }
     void setParent(DogEntityEx *theParent);
 };
+STATIC_ASSERT(sizeof(DogEntityEx) == 0xF0, DogEntityEx_size);
 
 #endif

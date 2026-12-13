@@ -158,11 +158,9 @@ public:
     inline void get_dest_and_start_rot(float *pos, float &destRot, float &startRot);
 }; // size 0xAC8
 
-#ifdef TARGET_PS2
 STATIC_ASSERT(sizeof(TskEnemyMove) == 0xAC8, TskEnemyMove_size);
 STATIC_ASSERT(sizeof(TskEnemyAct) == 0x80, TskEnemyAct_size);
 STATIC_ASSERT(sizeof(TskEnemyMoveParam) == 0x60, TskEnemyMoveParam_size);
-#endif
 
 // Globals used across unk/TskEnemyMove.
 extern MagSystem D_006E9840;
