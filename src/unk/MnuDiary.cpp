@@ -1279,20 +1279,26 @@ extern "C" int func_0019AF34(MnuStock *arg0, int arg1)
     return (temp_v0 >= 0x24F) ? 0x6D : temp_v0;
 }
 
-// NON_MATCHING: 11/28 differ (size 0x70, game 0x70), 13 edits
+// NON_MATCHING: 26/29 differ (size 0x74, game 0x70), 13 edits
 #ifdef NON_MATCHING
 extern "C" int func_0019AFB0(MnuStock *self, int dir)
 {
-    if (self->m_stockCount >= 8) {
+    register MnuStock *stock PS2_REG("$6") = self;
+    register int count PS2_REG("$7") = stock->m_stockCount;
+
+    register bool enough PS2_REG("$3") = count >= 8;
+    if (enough) {
         switch (dir) {
         case 0:
-            if (self->m_cursor[1] != self->m_cursor[3]) {
+            if (stock->m_cursor[1] != stock->m_cursor[3]) {
                 return 1;
             }
             break;
         case 1: {
-            int n = 7 - self->m_cursor[1];
-            if (self->m_cursor[3] + n < self->m_stockCount - 1) {
+            register int spaces PS2_REG("$4") = 7 - stock->m_cursor[1];
+            int start = stock->m_cursor[3];
+            register int last PS2_REG("$5") = count - 1;
+            if (start + spaces < last) {
                 return 1;
             }
             break;
