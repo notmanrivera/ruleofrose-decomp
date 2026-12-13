@@ -63,11 +63,6 @@ extern "C" int func_001CBEDC(void *, unsigned int);
 extern "C" int *func_001D7F48(void *, float *, int);
 extern "C" int func_001D81C4(void *, int, int, int, int, int, int);
 extern "C" void func_001D859C(void *, int);
-struct S_16957C {
-    int m_count;
-    void *m_arr[0x28];
-    int m_max;
-}; // S_16957C
 extern "C" int X_func_0025B890(...) asm("sceVu0SubVector");
 // Translated mechanically from m2c drafts: only what matches byte for byte.
 extern "C" int func_0010423C(...);
@@ -143,46 +138,43 @@ extern "C" int func_001694CC(EmyOut *arg0, int arg1)
     return func_001E4EBC((int)getSnd(&D_007812C0), oid, 0, (int)&stack, 0);
 }
 
-extern "C" void func_00169538(int arg0, int arg1)
+EmyBrain::EmyBrain(int theState)
 {
-    (*(int *)(int *)((char *)(arg0) + 0x0)) = 0;
-    X_memset(arg0 + 4, 0, 0xA0);
-    (*(int *)(int *)((char *)(arg0) + 0xA4)) = arg1;
+    m_count = 0;
+    X_memset(m_nodes, 0, sizeof(m_nodes));
+    m_state = theState;
 }
 
 
-extern "C" void func_0016957C(S_16957C *arg0, int arg1)
+EmyBrain::~EmyBrain()
 {
     for (int i = 0; i < 0x28; i++) {
-        if (arg0->m_arr[i] != 0) {
-            func_001D859C(arg0->m_arr[i], 3);
+        if (m_nodes[i] != 0) {
+            func_001D859C(m_nodes[i], 3);
         }
     }
-    if (arg1 & 1) {
-        return __builtin_delete(arg0);
-    }
 }
 
-extern "C" int func_00169604(int arg0, int arg1)
+void *EmyBrain::getNode(int theRow)
 {
-    int *p = (int *)(arg0 + arg1 * 4);
-    return p[1];
+    return m_nodes[theRow];
 }
 
-extern "C" void func_00169614(int arg0, int arg1, int arg2)
+void EmyBrain::setNode(int theRow, void *theNode)
 {
-    int *p = (int *)(arg0 + arg1 * 4);
-    p[1] = arg2;
-    (*(int *)(arg0)) += 1;
+    m_nodes[theRow] = theNode;
+    m_count += 1;
 }
 
-extern "C" void func_00169630(int arg0, int arg1)
+void EmyBrain::removeNode(int theRow)
 {
-    int *p = (int *)(arg0 + 4) + arg1;
+    // The address goes through an int, as the game does (base, then row).
+    int nodes = (int)m_nodes;
+    void **p = (void **)nodes + theRow;
     if (*p != 0)
-        func_001D859C((void *)*p, 3);
+        func_001D859C(*p, 3);
     *p = 0;
-    (*(int *)(arg0)) -= 1;
+    m_count -= 1;
 }
 
 extern "C" int func_0016968C(int arg0, int arg1)
@@ -192,7 +184,7 @@ extern "C" int func_0016968C(int arg0, int arg1)
 
     if (n == 0)
         return r;
-    int v = func_00169604(arg0, n);
+    int v = (int)((EmyBrain *)arg0)->getNode(n);
     if (v == 0) {
         *(int *)(arg0 + 0xA4) = 0;
         return v;
@@ -208,7 +200,7 @@ extern "C" int func_001696FC(int arg0, int arg1)
     int n = *(int *)(arg0 + 0xA4);
     if (n == 0)
         return 0;
-    int v = func_00169604(arg0, n);
+    int v = (int)((EmyBrain *)arg0)->getNode(n);
     if (v == 0) {
         *(int *)(arg0 + 0xA4) = 0;
         return v;

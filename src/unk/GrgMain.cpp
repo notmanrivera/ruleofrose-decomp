@@ -311,7 +311,7 @@ void GrgMain::updateState()
             self->m_stateChanged = 1;
             return;
         }
-        ((EmyBrainView *)self->m_brain)->m_state = self->m_curState;
+        self->m_brain->m_state = self->m_curState;
     }
 }
 

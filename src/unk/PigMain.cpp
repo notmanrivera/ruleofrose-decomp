@@ -445,7 +445,7 @@ void PigMain::updateState()
     flags = self->m_flags30;
     if (flags & 2) {
         self->m_curState = 4;
-        ((EmyBrainView *)self->m_brain)->m_state = 4;
+        self->m_brain->m_state = 4;
         self->m_stateChanged = 1;
         self->m_flags30 = 0;
     } else {
@@ -460,10 +460,10 @@ void PigMain::updateState()
                 self->m_curState = res;
                 self->m_stateChanged = 1;
             } else {
-                ((EmyBrainView *)self->m_brain)->m_state = self->m_curState;
+                self->m_brain->m_state = self->m_curState;
             }
         } else if (flags & 1) {
-            ((EmyBrainView *)self->m_brain)->m_state = self->m_curState;
+            self->m_brain->m_state = self->m_curState;
             self->m_stateChanged = 1;
         }
     }

@@ -28,11 +28,22 @@ struct EmyMemFn {
     int m_pfn;                          // +0x04 (fn ptr or vtable offset)
 };
 
-// Minimal view of the brain object pointed to by EmyMain::m_brain (+0x1C).
-struct EmyBrainView {
-    unsigned char m_pad00[0xA4];        // +0x00..+0xA3
-    int m_state;                        // +0xA4
+// Enemy state brain pointed to by EmyMain::m_brain (+0x1C): one transition
+// node per state row. EmyMain::createBrain (func_00164364) news 0xA8 bytes
+// and constructs it with the initial state; the EmyMain dtor deletes it.
+// Method names: Duet 2026-12 (unk/001693A4.cpp).
+struct EmyBrain {
+    int m_count;                        // +0x00: rows that have a node
+    void *m_nodes[0x28];                // +0x04..+0xA3: node per state row
+    int m_state;                        // +0xA4: current state row
+
+    EmyBrain(int theState);
+    ~EmyBrain();
+    void *getNode(int theRow);
+    void setNode(int theRow, void *theNode);
+    void removeNode(int theRow);
 };
+STATIC_ASSERT(sizeof(EmyBrain) == 0xA8, EmyBrain_size);
 
 // Minimal view of the ACHRstat / ObjStat pointed to by EmyMain::m_objStat (+0x20).
 struct EmyObjStatView {
@@ -56,7 +67,7 @@ struct EmyMain {
     int m_unk10;                        // +0x10
     int m_unk14;                        // +0x14
     int m_unk18;                        // +0x18
-    void *m_brain;                      // +0x1C (EmyBrainView *)
+    EmyBrain *m_brain;                  // +0x1C
     void *m_objStat;                    // +0x20 (EmyObjStatView * / ACHRstat *)
     int m_nextState;                    // +0x24 (-1 = none)
     int m_unk28;                        // +0x28

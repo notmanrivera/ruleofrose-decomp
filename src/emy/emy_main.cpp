@@ -15,8 +15,6 @@ struct EmyBrainPair {
 extern BedMemory D_006E9800;
 extern const char D_002F14B8[];
 extern "C" void heapFree__FPv(void *);
-extern "C" void func_00169538(void *, int);
-extern "C" void func_00169614(void *, int, void *);
 extern "C" void func_001D84C8(void *, int, int);
 extern "C" void func_001D85F8(void *, unsigned short, unsigned short);
 extern "C" void func_00166434(EmyMain *);
@@ -62,7 +60,6 @@ extern "C" void func_00166518(EmyMain *);
 extern "C" int func_001665B8(EmyMain *, int);
 extern "C" int func_00166A0C(EmyMain *);
 extern "C" int func_0016968C(void *, int);
-extern "C" void func_0016957C(void *, int);
 extern "C" int func_001CBE38(void *, unsigned int);
 extern "C" void attachActor__9MagSystemiii(void *, int, int, int);
 extern "C" void func_001CCC30(void *, unsigned int);
@@ -826,7 +823,7 @@ extern "C" void dtor_7EmyMain(EmyMain *self, int flags)
         func_001DA740(self->m_objStat, 0x67, &sp0);
     }
     if (self->m_brain != 0) {
-        func_0016957C(self->m_brain, 3);
+        delete self->m_brain;
         self->m_brain = 0;
     }
     for (int i = 0; i < 0x28; i++) {
@@ -850,9 +847,7 @@ extern "C" void dtor_7EmyMain(EmyMain *self, int flags)
 extern "C" int func_00164364(EmyMain *self, int arg1, const EmyBrainParam *param)
 {
     int r = 0;
-    void *brain = __builtin_new(0xA8);
-    func_00169538(brain, arg1);
-    self->m_brain = brain;
+    self->m_brain = new EmyBrain(arg1);
 
     int cols = param->m_cols;
     int rows = param->m_rows;
@@ -889,7 +884,7 @@ extern "C" int func_00164364(EmyMain *self, int arg1, const EmyBrainParam *param
                         src++;
                     } while (rem != 0);
                 }
-                func_00169614(self->m_brain, r, node);
+                self->m_brain->setNode(r, node);
             }
             r++;
         } while (r < rows);

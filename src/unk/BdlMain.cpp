@@ -233,7 +233,7 @@ void BdlMain::updateState()
     int flags = self->m_flags30;
     if (flags & 2) {
         int next = 6;
-        EmyBrainView *brain = (EmyBrainView *)self->m_brain;
+        EmyBrain *brain = self->m_brain;
         self->m_curState = next;
         brain->m_state = next;
         self->m_stateChanged = 1;
@@ -245,10 +245,10 @@ void BdlMain::updateState()
             self->m_curState = next;
             self->m_stateChanged = 1;
         } else {
-            ((EmyBrainView *)self->m_brain)->m_state = self->m_curState;
+            self->m_brain->m_state = self->m_curState;
         }
     } else if (flags & 1) {
-        ((EmyBrainView *)self->m_brain)->m_state = self->m_curState;
+        self->m_brain->m_state = self->m_curState;
         self->m_stateChanged = 1;
     }
     self->m_flags30 = 0;

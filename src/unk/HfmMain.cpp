@@ -645,7 +645,7 @@ void HfmMain::updateState()
     flags = self->m_flags30;
     if (flags & 2) {
         self->m_curState = 7;
-        ((EmyBrainView *)self->m_brain)->m_state = 7;
+        self->m_brain->m_state = 7;
         self->m_stateChanged = 1;
     } else {
         next = self->m_nextState;
@@ -656,10 +656,10 @@ void HfmMain::updateState()
                 self->m_curState = res;
                 self->m_stateChanged = 1;
             } else {
-                ((EmyBrainView *)self->m_brain)->m_state = self->m_curState;
+                self->m_brain->m_state = self->m_curState;
             }
         } else if (flags & 1) {
-            ((EmyBrainView *)self->m_brain)->m_state = self->m_curState;
+            self->m_brain->m_state = self->m_curState;
             self->m_stateChanged = 1;
         }
     }

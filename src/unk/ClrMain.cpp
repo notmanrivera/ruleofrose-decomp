@@ -402,7 +402,7 @@ extern "C" void ClrMain__vfunc_05(ClrMain *self)
                 self->m_unk204 = 0;
             }
         } else if (flags & 1) {
-            ((EmyBrainView *)self->m_brain)->m_state = self->m_curState;
+            self->m_brain->m_state = self->m_curState;
             self->m_stateChanged = 1;
             self->m_unk24C++;
         }

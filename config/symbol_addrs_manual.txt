@@ -1567,3 +1567,18 @@ updateState__7EmyMain = 0x00164FC0; // type:func size:0x50
 
 // name: Duet 2026-12 (slot 1 of mnuBase)
 _$_8MnuDiary = 0x001987B0; // type:func size:0xB0
+// Duet 2026-12 names for func_ placeholders (notes/research/duet-2026-12/
+// task2-symbols-func.tsv, checked against the C++ bodies): ours, not original.
+// unk/001693A4.cpp, EmyBrain: EmyMain::createBrain (func_00164364) news 0xA8
+// bytes and constructs it with its initial state row (+0xA4); the EmyMain dtor
+// deletes it with flags 3.
+// __8EmyBraini: zeroes count and the 40 node slots, stores the state
+__8EmyBraini = 0x00169538; // type:func
+// _$_8EmyBrain: frees the 40 nodes (flags 3), __builtin_delete when flags & 1
+_$_8EmyBrain = 0x0016957C; // type:func
+// getNode__8EmyBraini: returns m_nodes[row]
+getNode__8EmyBraini = 0x00169604; // type:func
+// setNode__8EmyBrainiPv: m_nodes[row] = node, ++m_count; createBrain, once per row
+setNode__8EmyBrainiPv = 0x00169614; // type:func
+// removeNode__8EmyBraini: deletes m_nodes[row] (flags 3), clears it, --m_count
+removeNode__8EmyBraini = 0x00169630; // type:func
