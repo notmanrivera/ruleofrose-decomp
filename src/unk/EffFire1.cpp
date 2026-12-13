@@ -322,18 +322,8 @@ INCLUDE_RODATA("asm/nonmatchings/unk/EffFire1", D_002F23F0);
 
 INCLUDE_RODATA("asm/nonmatchings/unk/EffFire1", D_002F2400);
 
-#ifdef TARGET_PS2
- #include "dog/dogactor.h"
-#else
-struct DogVector {
-    float m_x, m_y, m_z, m_w;
-    DogVector() { m_x = m_y = m_z = 0.0f; m_w = 1.0f; }
-};
-struct DogActor {
-    int getNodeIndexByName(const char *);
-    virtual void vfunc18(DogVector &theOut, int theNode);
-};
-#endif
+#include "dog/dogactor.h"
+
 extern "C" void X_updateZDepth__8EffFire1(EffFire1 *) asm("updateZDepth__8EffFire1");
 extern "C" void updateZDepth__10EffFire1Ex(EffFire1Ex *arg0)
 {

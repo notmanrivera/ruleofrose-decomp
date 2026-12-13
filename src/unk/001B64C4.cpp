@@ -74,20 +74,6 @@ extern "C" void func_001CCC30(GamMan *, int);
 extern "C" int func_001C0148(int, int);
 extern "C" int func_001C0298(int, int);
 extern "C" int func_001C02B8(int, int);
-struct __attribute__((aligned(8))) DogVector {
-    float m_x;
-    float m_y;
-    float m_z;
-    float m_w;
-    DogVector() {}
-    DogVector(float x, float y, float z, float w)
-    {
-        m_x = x;
-        m_y = y;
-        m_z = z;
-        m_w = w;
-    }
-};
 extern "C" int func_00176CC8(void *, void *);
 extern "C" void func_001CBA0C(GamMan *, void *, int);
 extern int D_002B8C90;
