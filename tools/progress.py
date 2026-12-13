@@ -26,10 +26,19 @@ ROOT = Path(__file__).resolve().parent.parent
 TEXT_END = 0x00280E88
 
 
+def asm_funcs(text):
+    """The functions a src file still pulls in with INCLUDE_ASM. Indented
+    ones too: configure.py and merge_worker.sh read `^\\s*INCLUDE_ASM(`, and
+    a function counted as C here while it is still asm would inflate the
+    percentages (tools/inline_asm_check.py checks the compiled includes
+    against this list)."""
+    return re.findall(r"^[ \t]*INCLUDE_ASM\(\s*\"[^\"]*\"\s*,\s*([^\s)]+)\s*\)", text, re.M)
+
+
 def asm_bytes(name, src):
     """.text bytes of src still coming from INCLUDE_ASM."""
     total = 0
-    for func in re.findall(r"^INCLUDE_ASM\(\s*\"[^\"]*\"\s*,\s*([^\s)]+)\s*\)", src.read_text(), re.M):
+    for func in asm_funcs(src.read_text()):
         s = ROOT / "asm/nonmatchings" / name / f"{func}.s"
         if not s.exists():
             sys.exit(f"{s.relative_to(ROOT)} missing: run tools/dock python3 tools/configure.py")

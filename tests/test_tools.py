@@ -802,5 +802,17 @@ def nm_boot_confirms_a_lone_failure_and_flags_interactions():
             setattr(nm_boot, n, v)
 
 
+@case
+def progress_subtracts_indented_include_asm():
+    # 2026-12-13 audit: progress.py read only column-0 INCLUDE_ASM while
+    # configure.py and merge_worker.sh read indented ones too: an indented one
+    # counted its function as decompiled
+    import progress
+    text = ('INCLUDE_ASM("asm/nonmatchings/a/b", f);\n    INCLUDE_ASM("asm/nonmatchings/a/b", g);\n'
+            '\tINCLUDE_ASM( "asm/nonmatchings/a/b" , h );\n// INCLUDE_ASM("asm/nonmatchings/a/b", k);\n'
+            'INCLUDE_RODATA("asm/nonmatchings/a/b", D_1);\n')
+    assert progress.asm_funcs(text) == ["f", "g", "h"]
+
+
 if __name__ == "__main__":
     sys.exit(1 if FAILS else 0)
