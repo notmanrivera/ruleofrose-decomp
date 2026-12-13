@@ -892,16 +892,15 @@ extern "C" void MnuDiary__vfunc_07(MnuDiary *arg0, int arg1)
     func_00223228(arg1, v);
 }
 
-// NON_MATCHING: 13/72 differ, 1 reloc differs, 15 edits
+// NON_MATCHING: 22/73 differ (size 0x124, game 0x120), 15 edits
 #ifdef NON_MATCHING
-extern "C" int X_func_0019A1D0_A054(void *) asm("func_0019A1D0");
-extern "C" int X_func_0019A174_A054(void *, int) asm("func_0019A174");
-extern "C" int X_func_001943D8_A054(void *, int) asm("func_001943D8");
+extern "C" int func_0019A174(MnuDiary *, int);
+extern "C" int func_001943D8(MnuBase *, int);
 static inline int tail_A054(MnuDiary *arg0, int id)
 {
-    int i = func_0019A24C(arg0, id);
+    register int i PS2_REG("$5") = func_0019A24C(arg0, id);
     if (i != -1) {
-        if (X_func_001943D8_A054(arg0, i) != 0) {
+        if (func_001943D8(arg0, i) != 0) {
             return 1;
         }
     }
@@ -913,7 +912,7 @@ extern "C" int func_0019A054(MnuDiary *arg0, int arg1)
     int idx;
     int page;
 
-    if (X_func_0019A1D0_A054(arg0) == -1) {
+    if (func_0019A1D0(arg0) == -1) {
         return 0;
     }
     if (arg1 != 0) {
@@ -921,7 +920,7 @@ extern "C" int func_0019A054(MnuDiary *arg0, int arg1)
         if (idx >= arg0->m_paperNum) {
             return 0;
         }
-        if (X_func_0019A174_A054(arg0, idx) != 0) {
+        if (func_0019A174(arg0, idx) != 0) {
             return 0;
         }
         idx++;
@@ -935,7 +934,7 @@ extern "C" int func_0019A054(MnuDiary *arg0, int arg1)
         if (idx < 0) {
             return 0;
         }
-        if (X_func_0019A174_A054(arg0, idx) != 0) {
+        if (func_0019A174(arg0, idx) != 0) {
             return 0;
         }
         idx = page - 2;
@@ -949,9 +948,9 @@ extern "C" int func_0019A054(MnuDiary *arg0, int arg1)
 INCLUDE_ASM("asm/nonmatchings/unk/MnuDiary", func_0019A054);
 #endif
 
-extern "C" int func_0019A174(MnuDiary *arg0)
+extern "C" int func_0019A174(MnuDiary *arg0, int paper)
 {
-    int idx = ((int (*)())func_0019A20C)(); /* no args in the original call */
+    int idx = func_0019A20C(arg0, paper);
     if (idx != -1) {
         MnuBookPage *p = &arg0->m_slots[idx];
         return p->m_frame < arg0->m_animSlots[p->m_animIdx].m_len;
