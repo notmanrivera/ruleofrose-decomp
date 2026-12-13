@@ -73,7 +73,7 @@ void func_001C05C0(GamMan *);
 void func_001E7094(GamTaskMan *);
 void func_0020E454(void *);
 void EmyManager__vfunc_06(void *, int);
-void GamMan__vfunc_01(GamMan *, int);
+void _$_6GamMan(GamMan *, int);
 void func_0017F13C(SndMan *, int);
 void func_00181128(void *, int);
 void func_001E70DC(GamTaskMan *, int);

@@ -260,7 +260,7 @@ extern "C" void func_002041F8(int arg0, int arg1)
     if (arg1 == 0xFFFF && arg0 == 0) EmyManager__vfunc_06(&D_007B2140, 2);
     if (arg1 == 0xFFFF && arg0 == 0) func_0020E63C(&D_007A4440, 2);
     if (arg1 == 0xFFFF && arg0 == 0) func_001E70DC(&D_007A3D80, 2);
-    if (arg1 == 0xFFFF && arg0 == 0) GamMan__vfunc_01(&D_007812C0, 2);
+    if (arg1 == 0xFFFF && arg0 == 0) _$_6GamMan(&D_007812C0, 2);
     if (arg1 == 0xFFFF && arg0 == 0) _$_9MagSystem(&D_006E9840, 2);
     if (arg1 == 0xFFFF && arg0 == 0) destroy__9BedMemory(&D_006E9800);
 }

@@ -1041,8 +1041,12 @@ INCLUDE_ASM("asm/nonmatchings/unk/001BE2CC", func_001C0534);
 
 INCLUDE_ASM("asm/nonmatchings/unk/001BE2CC", func_001C05C0);
 
-extern "C" void GamMan__vfunc_01(char *arg0, int arg1)
+// GamMan's destructor (vtable slot 1), named through an asm label (GCC 2.96
+// cannot compile a definition whose name starts with _$_)
+extern "C" void dtor_6GamMan(GamMan *self, int arg1) asm("_$_6GamMan");
+extern "C" void dtor_6GamMan(GamMan *self, int arg1)
 {
+    char *arg0 = (char *)self;
     char *vec = arg0 + 0x1A6C0;
     *(void **)(arg0 + 0x22AB4) = vtbl_GamMan;
     char *finish = *(char **)(vec + 4);

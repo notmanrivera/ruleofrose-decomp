@@ -135,8 +135,8 @@ extern "C" int func_001D966C(int);
 // sizeof 0x22AC0: the next object in .bss, D_007A3D80, starts there.
 // Vtable pointer at +0x22AB4, after the last member (constructor), as g++ 2.96
 // places it for a class with no base; two slots, the destructor only
-// (notes/class_hierarchy.txt). The destructor is GamMan__vfunc_01 in
-// game/gamman.cpp, still written as a plain function.
+// (notes/class_hierarchy.txt). The destructor is _$_6GamMan in
+// unk/001BE2CC.cpp, still written as a plain function (dtor_6GamMan).
 class GamMan {
 public:
     int m_rate;                                     // +0x00000: getRate; the constructor sets 1
