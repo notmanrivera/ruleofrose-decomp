@@ -43,10 +43,9 @@ jobs:
       - name: ror-host image (modern g++ and clang++, docker/host/)
         run: docker build --platform linux/amd64 -t ror-host docker/host/
       - name: Host check (every file against config/host_check.tsv)
-        run: tools/.venv/bin/python tools/host_check.py
+        run: tools/.venv/bin/python tools/host_check.py --no-layout
       - name: Portable libvu0 tests (tests/test_libvu0.sh in ror-host)
         run: docker run --rm --platform linux/amd64 -v "$PWD:/work" ror-host sh tests/test_libvu0.sh
-        run: tools/.venv/bin/python tools/host_check.py --no-layout
       - name: Layout check (every // +0xNN offset comment, g++ and clang++ -m32)
         run: tools/.venv/bin/python tools/layout_check.py
 
