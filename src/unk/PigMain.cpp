@@ -41,20 +41,33 @@ struct PigMain : EmyMain {
     unsigned char m_pad267;             // +0x267
     int m_unk268;                       // +0x268
     int m_unk26C;                       // +0x26C
+
+    ~PigMain();
+    void updateState();
+    void execState();
+    int enterState();
 };
 STATIC_ASSERT(sizeof(PigMain) == 0x270, PigMain_size);
 
 struct PigOutParts : EmyOut {
+    void enter();
+    int exec();
+    void exit();
 };
 
 struct PigOutTackle : EmyOut {
     int m_unk38;                        // +0x38
     int m_unk3C;                        // +0x3C
     int m_timer;                        // +0x40
+
+    void enter();
+    void exit();
 };
 STATIC_ASSERT(sizeof(PigOutTackle) == 0x44, PigOutTackle_size);
 
 struct PigOutTest : EmyOut {
+    void enter();
+    int exec();
 };
 
 extern int _vt$7PigMain;
@@ -268,13 +281,10 @@ extern "C" void func_0015A17C(PigMain *self)
 INCLUDE_ASM("asm/nonmatchings/unk/PigMain", func_0015A17C);
 #endif
 
-extern "C" void PigMain__vfunc_01(PigMain *self, int flags)
+PigMain::~PigMain()
 {
-    self->m_vtbl = &_vt$7PigMain;
-    X_EmyMain__vfunc_01(self, 0);
-    if (flags & 1) {
-        return operator delete(self);
-    }
+    m_vtbl = &_vt$7PigMain;
+    X_EmyMain__vfunc_01(this, 0);
 }
 
 // NON_MATCHING: 3/299 differ, 3 edits
@@ -424,8 +434,9 @@ extern "C" void PigMain__vfunc_04(PigMain *self)
 INCLUDE_ASM("asm/nonmatchings/unk/PigMain", PigMain__vfunc_04);
 #endif
 
-extern "C" void PigMain__vfunc_05(PigMain *self)
+void PigMain::updateState()
 {
+    PigMain *self = this;
     int flags;
     int next;
     int res;
@@ -459,8 +470,9 @@ extern "C" void PigMain__vfunc_05(PigMain *self)
     self->m_flags30 = 0;
 }
 
-extern "C" void PigMain__vfunc_06(PigMain *self)
+void PigMain::execState()
 {
+    PigMain *self = this;
     EmyOut *curOut;
     PigVtblEntry *vt;
 
@@ -476,8 +488,9 @@ extern "C" void PigMain__vfunc_06(PigMain *self)
     self->m_nextState = ((int (*)(void *))vt->m_fn)((char *)curOut + vt->m_delta);
 }
 
-extern "C" int PigMain__vfunc_02(PigMain *self)
+int PigMain::enterState()
 {
+    PigMain *self = this;
     int v;
     EmyOut *obj;
     PigVtblEntry *vt;
@@ -884,8 +897,9 @@ search:
 INCLUDE_ASM("asm/nonmatchings/unk/PigMain", func_0015B8B8);
 #endif
 
-extern "C" void PigOutParts__vfunc_02(PigOutParts *self)
+void PigOutParts::enter()
 {
+    PigOutParts *self = this;
   PigObjStatView *stat = (PigObjStatView *) self->m_unk08;
   int motion;
   if (stat->m_partsFlags & 8)
@@ -911,18 +925,19 @@ extern "C" void PigOutParts__vfunc_02(PigOutParts *self)
   func_001680A0(self, motion, 0);
 }
 
-extern "C" int PigOutParts__vfunc_03(void)
+int PigOutParts::exec()
 {
     return -1;
 }
 
-extern "C" void PigOutParts__vfunc_04(void)
+void PigOutParts::exit()
 {
     func_00166AD0();
 }
 
-extern "C" void PigOutTackle__vfunc_02(PigOutTackle *self)
+void PigOutTackle::enter()
 {
+    PigOutTackle *self = this;
     func_00166EB4(self, 0x64);
     self->m_unk38 = 0;
     self->m_unk3C = 0;
@@ -1042,18 +1057,20 @@ extern "C" int PigOutTackle__vfunc_03(PigOutTackle *self)
 INCLUDE_ASM("asm/nonmatchings/unk/PigMain", PigOutTackle__vfunc_03);
 #endif
 
-extern "C" void PigOutTackle__vfunc_04(void)
+void PigOutTackle::exit()
 {
     func_00166AD0();
 }
 
-extern "C" void PigOutTest__vfunc_02(PigOutTest *self)
+void PigOutTest::enter()
 {
+    PigOutTest *self = this;
     self->m_unk04 = 0;
 }
 
-extern "C" int PigOutTest__vfunc_03(PigOutTest *self)
+int PigOutTest::exec()
 {
+    PigOutTest *self = this;
     switch (self->m_unk04) {
     case 0:
         func_001680A0(self, 0x36, 0);

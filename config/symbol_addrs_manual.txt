@@ -1229,3 +1229,26 @@ enter__12BdlOutSearch = 0x0014C1F4; // type:func size:0x3C
 exec__12BdlOutSearch = 0x0014C230; // type:func size:0xB0
 // name: Duet 2026-12 (slot 4 of EmyOut)
 exit__12BdlOutSearch = 0x0014C2E0; // type:func size:0x1C
+
+// name: Duet 2026-12 (slot 1 of EmyMain)
+_$_7PigMain = 0x0015A580; // type:func size:0x60
+// name: Duet 2026-12 (slot 5 of EmyMain)
+updateState__7PigMain = 0x0015AA8C; // type:func size:0xBC
+// name: Duet 2026-12 (slot 6 of EmyMain)
+execState__7PigMain = 0x0015AB48; // type:func size:0x7C
+// name: Duet 2026-12 (slot 2 of EmyMain)
+enterState__7PigMain = 0x0015ABC4; // type:func size:0xC8
+// name: Duet 2026-12 (slot 2 of EmyOut)
+enter__11PigOutParts = 0x0015BD58; // type:func size:0x64
+// name: Duet 2026-12 (slot 3 of EmyOut)
+exec__11PigOutParts = 0x0015BDBC; // type:func size:0x8
+// name: Duet 2026-12 (slot 4 of EmyOut)
+exit__11PigOutParts = 0x0015BDC4; // type:func size:0x1C
+// name: Duet 2026-12 (slot 2 of EmyOut)
+enter__12PigOutTackle = 0x0015BDE0; // type:func size:0x48
+// name: Duet 2026-12 (slot 4 of EmyOut)
+exit__12PigOutTackle = 0x0015C164; // type:func size:0x1C
+// name: Duet 2026-12 (slot 2 of EmyOut)
+enter__10PigOutTest = 0x0015C180; // type:func size:0x8
+// name: Duet 2026-12 (slot 3 of EmyOut)
+exec__10PigOutTest = 0x0015C188; // type:func size:0x11C
