@@ -882,27 +882,32 @@ search:
 INCLUDE_ASM("asm/nonmatchings/unk/GotMain", func_00159AF8);
 #endif
 
-#ifdef NON_MATCHING
 extern "C" void GotOutParts__vfunc_02(GotOutParts *self)
 {
+    unsigned short anim;
     GotObjStatView *stat = (GotObjStatView *)self->m_unk08;
-    int anim;
 
-    if ((stat->m_partsFlags & 8) != 0 && (stat->m_partsFlags & 0x10) != 0) {
+    int& cached1 = ((GotObjStatView *)self->m_unk08)->m_partsFlags;
+    unsigned int cached = cached1;
+    if ((cached & 8) != 0 && (stat->m_partsFlags & 0x10) != 0) {
         anim = 0xA;
-    } else if ((stat->m_partsFlags & 8) != 0 || (stat->m_partsFlags & 0x10) != 0) {
+    } else if ((((GotObjStatView *)self->m_unk08)->m_partsFlags & 8) != 0 || (stat->m_partsFlags & 0x10) != 0) {
         anim = 1;
     } else {
         int val;
         func_001DA228(stat, 0x67, &val);
-        anim = (func_001CBEDC(&D_007812C0, val) == 0xA2E) ? 0x4F : 0x14;
+        if (func_001CBEDC(&D_007812C0, val) == 0xA2E)
+        {
+            anim = 0x4F;
+        }
+        else
+        {
+            anim = 0x14;
+        }
     }
     func_001685C0(self, anim, 0);
     self->m_unk04 = 0;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/unk/GotMain", GotOutParts__vfunc_02);
-#endif
 
 extern "C" int GotOutParts__vfunc_03(void)
 {
