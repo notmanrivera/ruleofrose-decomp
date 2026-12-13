@@ -3645,7 +3645,7 @@ INCLUDE_RODATA("asm/nonmatchings/unk/TskMsgMan", D_002FE560);
 #ifdef NON_MATCHING
 extern "C" int X_func_00118FEC__9MagSystem(...) asm("func_00118FEC__9MagSystem");
 extern "C" int X_func_0013F280(...) asm("func_0013F280");
-extern "C" int X_func_0013F444(...) asm("func_0013F444");
+extern "C" int X_isWindowOpen(...) asm("isWindowOpen__8MagScenei");
 extern "C" int X_func_00191D20(...) asm("func_00191D20");
 extern "C" int X_func_00191D74(...) asm("func_00191D74");
 extern "C" int X_func_00191DC8(...) asm("func_00191DC8");
@@ -3701,7 +3701,7 @@ block_9:
         }
         goto block_24;
     case 2:
-        if (X_func_0013F444((int)&D_006E9840 + 0x12540, M2C_FIELD(arg0, int *, 0x28)) != 0) {
+        if (X_isWindowOpen((int)&D_006E9840 + 0x12540, M2C_FIELD(arg0, int *, 0x28)) != 0) {
             M2C_FIELD(arg0, unsigned int *, 0x10) = 3U;
         }
         goto block_24;
@@ -3716,7 +3716,7 @@ block_9:
             X_func_00191D74(temp_s0, 2, 1);
             X_func_00191DC8(temp_s0, 2, 2);
         }
-        if (X_func_0013F444((int)&D_006E9840 + 0x12540, M2C_FIELD(arg0, int *, 0x28)) == 0) {
+        if (X_isWindowOpen((int)&D_006E9840 + 0x12540, M2C_FIELD(arg0, int *, 0x28)) == 0) {
             M2C_FIELD(arg0, unsigned int *, 0x10) = 4U;
         }
         
@@ -3813,7 +3813,7 @@ extern "C" int func_001F3D90()
 #ifdef NON_MATCHING
 extern "C" int actorEvent3d(int, int, int, int, int) asm("func_001E4EBC");
 extern "C" int sceneEvent3d(int, int, int *, int) asm("func_0013F280");
-extern "C" int sceneBusy3d(int, int) asm("func_0013F444");
+extern "C" int sceneBusy3d(int, int) asm("isWindowOpen__8MagScenei");
 extern "C" int actorBusy3d(int) asm("func_001D1A48");
 extern "C" int actorUse3d(int, int, int) asm("func_001C7E40");
 extern "C" int fade3d(int, int) asm("func_00190E98");

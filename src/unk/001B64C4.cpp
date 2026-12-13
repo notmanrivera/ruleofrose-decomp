@@ -54,7 +54,7 @@ extern "C" void *func_001D2BA8();
 extern "C" void func_00191D20(void *, int, int);
 extern "C" void func_00191D74(void *, int, int);
 extern "C" int func_001E7D7C(void *, int);
-extern "C" int func_0013F444(void *, int);
+extern "C" int isWindowOpen__8MagScenei(void *, int);
 extern "C" int func_001DC48C(void *, int, int, int *);
 extern "C" int func_001DD00C(void *, int, int);
 extern int D_002B8870;

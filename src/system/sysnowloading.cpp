@@ -381,7 +381,7 @@ INCLUDE_RODATA("asm/nonmatchings/system/sysnowloading", D_002FF900);
 
 extern "C" int X_func_0010A834__8DogActor(...) asm("func_0010A834__8DogActor");
 extern "C" int X_func_001330F4(...) asm("func_001330F4");
-extern "C" int X_func_0013F444(...) asm("func_0013F444");
+extern "C" int X_isWindowOpen(...) asm("isWindowOpen__8MagScenei");
 extern "C" int X_func_001CB1C0(...) asm("func_001CB1C0");
 extern "C" int X_func_001CF9D4(...) asm("func_001CF9D4");
 extern "C" int X_func_001D1A48(...) asm("func_001D1A48");
@@ -474,7 +474,7 @@ extern "C" int func_00205570(unsigned int arg0, unsigned int arg1, int arg2)
         return (func_001E7D7C(&D_007A3D80, (*(int *)&D_007A357C)) == 0) ? 0 : 0xCCCCCCCC;
     case 15:
         base4 = (int)&D_006E9840;
-        return (X_func_0013F444(base4 + 0x12540, (*(int *)&D_007A353C)) == 0) ? 0 : 0xCCCCCCCC;
+        return (X_isWindowOpen(base4 + 0x12540, (*(int *)&D_007A353C)) == 0) ? 0 : 0xCCCCCCCC;
     case 16:
         return (X_func_00213E78((int)&D_007A4440, arg1) == 0) ? 0 : 0xCCCCCCCC;
     case 17:

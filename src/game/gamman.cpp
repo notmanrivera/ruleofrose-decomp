@@ -390,7 +390,7 @@ extern "C" void func_00135594(void *, int);
 extern int D_002B8C90;
 extern "C" ACHRstat *func_001D2B8C(GamMan *, unsigned int);
 extern "C" void func_00191D74(void *, int, int);
-extern "C" int func_0013F444(void *, int);
+extern "C" int isWindowOpen__8MagScenei(void *, int);
 extern "C" int func_001DC48C(void *, int, int, int *);
 extern "C" int func_001DD00C(void *, int, int);
 extern int D_002B8870;
@@ -5477,7 +5477,7 @@ extern "C" int func_001CF9D4(GamMan *self)
         temp_v0 = self_reg->m_sysMsgHND;
         if (temp_v0 != -1) {
             char *p = (char *)&D_006E9840;
-            if (func_0013F444(p + 0x12540, temp_v0) != 0) {
+            if (isWindowOpen__8MagScenei(p + 0x12540, temp_v0) != 0) {
                 goto block_3;
             }
         }

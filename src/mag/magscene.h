@@ -245,7 +245,7 @@ public:
     void func_0013F208() asm("func_0013F208");
     int func_0013F210() asm("func_0013F210");
     int func_0013F280(int theType, const int *theParam, int theA) asm("func_0013F280");
-    int func_0013F444(int theNo) asm("func_0013F444");
+    int isWindowOpen(int theWindowNo);
     void func_0013F458(int theNo) asm("func_0013F458");
     void func_0013F49C(int theNo) asm("func_0013F49C");
     void func_0013F4D0(int theNo) asm("func_0013F4D0");

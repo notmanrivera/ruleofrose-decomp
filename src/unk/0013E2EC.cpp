@@ -217,7 +217,7 @@ int MagScene::func_0013F280(int theType, const int *theParam, int theA)
     func_0013F07C(0x1000A);
     return no;
 }
-int MagScene::func_0013F444(int theNo)
+int MagScene::isWindowOpen(int theNo)
 {
     return m_window[theNo] != 0;
 }
