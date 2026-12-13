@@ -194,16 +194,16 @@ extern "C" int func_001FC9E8(NagaChunkWriter *arg0, const char *arg1)
 extern "C" void func_001FCA70(NagaChunkFile *arg0)
 {
     arg0->m_buf = 0;
-    arg0->m_unk0C = 0;
-    arg0->m_unk08 = 0;
+    arg0->m_no = 0;
+    arg0->m_end = 0;
     arg0->m_own = 0;
 }
 
 extern "C" void func_001FCA84(NagaChunkFile *arg0, void *arg1)
 {
-    arg0->m_buf = arg1;
-    arg0->m_unk0C = 0;
-    arg0->m_unk08 = 0;
+    arg0->m_buf = (char *)arg1;
+    arg0->m_no = 0;
+    arg0->m_end = 0;
     arg0->m_own = 0;
     return func_001FCBF8(arg0);
 }
@@ -234,7 +234,7 @@ extern "C" int func_001FCB14(NagaChunkFile *arg0, const char *arg1)
         return 0;
     }
     size = sceLseek(fd, 0, 2);
-    arg0->m_buf = D_006E9800.alloc(size, D_002FEFF0, 0x10A, 0, 2);
+    arg0->m_buf = (char *)D_006E9800.alloc(size, D_002FEFF0, 0x10A, 0, 2);
     sceLseek(fd, 0, 0);
     sceRead(fd, arg0->m_buf, size);
     sceClose(fd);
@@ -245,10 +245,10 @@ extern "C" int func_001FCB14(NagaChunkFile *arg0, const char *arg1)
 
 extern "C" void func_001FCBF8(NagaChunkFile *arg0)
 {
-    arg0->m_unk08 = 0;
-    arg0->m_unk0C = -1;
+    arg0->m_end = 0;
+    arg0->m_no = -1;
     if (((NagaChunkEntry *)arg0->m_buf)->m_id[0] == 0) {
-        arg0->m_unk08 = 1;
+        arg0->m_end = 1;
     }
 }
 

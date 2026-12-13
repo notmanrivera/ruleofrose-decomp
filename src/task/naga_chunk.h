@@ -26,12 +26,26 @@ struct NagaChunkWriter {
 STATIC_ASSERT(sizeof(NagaChunkWriter) == 0x510, NagaChunkWriter_size);
 
 struct NagaChunkFile {
-    void *m_buf;                    // +0x00
-    int m_own;                      // +0x04
-    int m_unk08;                    // +0x08
-    int m_unk0C;                    // +0x0C
+    char *m_buf;                    // +0x00: the entry table, then the data
+    int m_own;                      // +0x04: 1 if m_buf is ours to free
+    int m_end;                      // +0x08: 1 once past the last entry
+    int m_no;                       // +0x0C: current entry (-1 before the first)
 };
 STATIC_ASSERT(sizeof(NagaChunkFile) == 0x10, NagaChunkFile_size);
+
+// A NagaChunkFile with the tag of the entry being looked for
+// (func_001FCC20..func_001FCDD4 in task/tsk_bg_load.cpp).
+struct BgIter : public NagaChunkFile {
+    union {
+        char m_name[0xC];           // +0x10
+        struct {
+            int m_name0;
+            int m_name1;
+            int m_name2;
+        };
+    };
+};
+STATIC_ASSERT(sizeof(BgIter) == 0x1C, BgIter_size);
 
 extern "C" {
 void func_001FC47C(NagaChunkWriter *arg0);

@@ -5,10 +5,6 @@
 #include "task/naga_chunk.h"
 #include "unk/DisplayMessage.h"
 
-struct BgIter : public NagaChunkFile {
-    char m_name[0xC];               // +0x10
-};
-STATIC_ASSERT(sizeof(BgIter) == 0x1C, BgIter_size);
 
 struct SeEntry {
     int m_id;                       // +0x00

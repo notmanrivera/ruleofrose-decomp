@@ -3,6 +3,7 @@
 #include "task/tsk_bg_load.h"
 #define M2C_FIELD(expr, type, offset) (*(type)((char *)(expr) + (offset)))
 #include "sdk/string.h"
+#include "task/naga_chunk.h"
 extern "C" void __11FileReadReq(FileReadReq *);
 extern int D_002D8FF4;
 class TskBGLoadMap : public TskBGLoad {
@@ -29,20 +30,6 @@ public:
     virtual void term() {}
     virtual void vfunc_07(const char *theName, int arg2, int arg3) asm("TskBGLoadArea__vfunc_07");
 };
-struct BgIter {
-    char *m_top;                    // +0x00
-    int m_unk04;
-    int m_end;                      // +0x08
-    int m_no;                       // +0x0C
-    union {
-        char m_name[0xC];           // +0x10
-        struct {
-            int m_name0;
-            int m_name1;
-            int m_name2;
-        };
-    };
-};
 extern "C" char *strncpy(char *, const char *, unsigned int);
 extern "C" int func_001FCC68(BgIter *self, const int *theName);
 extern "C" int func_001BE564(void *theReader, int theA);
@@ -55,7 +42,7 @@ extern "C" int func_001FCC20(BgIter *self)
     if (!self->m_end) {
         self->m_no++;
         r = 1;
-        if (*(int *)(self->m_top + self->m_no * 0x10) == 0) {
+        if (*(int *)(self->m_buf + self->m_no * 0x10) == 0) {
             r = 0;
             self->m_end = 1;
         }
@@ -73,7 +60,7 @@ extern "C" int func_001FCC68(BgIter *self, const int *theName)
         return 0;
     }
     self->m_no++;
-    int *p = (int *)(self->m_top + self->m_no * 0x10);
+    int *p = (int *)(self->m_buf + self->m_no * 0x10);
     while (*p) {
         if (p[0] == theName[0] && p[1] == theName[1]) {
             return 1;
@@ -109,36 +96,36 @@ extern "C" char *func_001FCD54(BgIter *self)
   self->m_name2 = 0;
   self->m_name1 = 0;
   self->m_name0 = 0;
-  strncpy(self->m_name, self->m_top + (self->m_no * 0x10), 8);
+  strncpy(self->m_name, self->m_buf + (self->m_no * 0x10), 8);
   return self->m_name;
 }
 
 
 extern "C" char *func_001FCDA4(BgIter *self)
 {
-    return self->m_top + self->m_no * 0x10;
+    return self->m_buf + self->m_no * 0x10;
 }
 
 
 extern "C" char *func_001FCDB8(BgIter *self)
 {
   int new_var;
-  return self->m_top + (*((int *) ((self->m_top + (new_var = self->m_no * 0x10)) + 8)));
+  return self->m_buf + (*((int *) ((self->m_buf + (new_var = self->m_no * 0x10)) + 8)));
 }
 
 
 extern "C" int func_001FCDD4(BgIter *self)
 {
   char *new_var;
-  new_var = (self->m_top + (self->m_no * 0x10)) + 8;
-  return *((int *) (self->m_top + (*((int *) new_var))));
+  new_var = (self->m_buf + (self->m_no * 0x10)) + 8;
+  return *((int *) (self->m_buf + (*((int *) new_var))));
 }
 
 
 extern "C" int func_001FCDF4(BgIter *self)
 {
   char *new_var;
-  new_var = self->m_top + (self->m_no * 0x10);
+  new_var = self->m_buf + (self->m_no * 0x10);
   return *((int *) (new_var + 0xC));
 }
 
