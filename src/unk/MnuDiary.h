@@ -44,6 +44,8 @@ struct MnuDiary : public MnuBase {
 
     void vfunc01();
     MnuDiary() asm("func_00198720");
+    void init(int);
+    void term();
 
     int getPaperByPage(int page) { return (page + 1) / 2 - 1; }
     int getPageByPaper(int paper) { return paper * 2 + 1; }
@@ -113,8 +115,6 @@ struct MnuStock {
 
 extern "C" {
 void MnuDiary__vfunc_01(MnuDiary *, int);
-void MnuDiary__vfunc_02(MnuDiary *, int);
-void MnuDiary__vfunc_03(MnuDiary *);
 int MnuDiary__vfunc_05(MnuDiary *, BedPad *);
 void MnuDiary__vfunc_06(MnuDiary *, int);
 void MnuDiary__vfunc_07(MnuDiary *, int);

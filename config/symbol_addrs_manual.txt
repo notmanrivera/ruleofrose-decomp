@@ -797,3 +797,8 @@ updateState__7NorMain = 0x0015102C; // type:func size:0xB0
 execState__7NorMain = 0x001510DC; // type:func size:0x7C
 // name: Duet 2026-12 (slot 2 of EmyMain)
 enterState__7NorMain = 0x00151158; // type:func size:0xC0
+
+// name: Duet 2026-12 (slot 2 of mnuBase)
+init__8MnuDiaryi = 0x00198860; // type:func size:0x1D8
+// name: Duet 2026-12 (slot 3 of mnuBase)
+term__8MnuDiary = 0x00198A38; // type:func size:0xCC

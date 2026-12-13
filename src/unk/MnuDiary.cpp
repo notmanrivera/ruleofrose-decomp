@@ -270,7 +270,7 @@ extern "C" void MnuDiary__vfunc_01(MnuDiary *arg0, int arg1)
 {
     MnuMsgWin *start = (MnuMsgWin *)arg0->m_msgs;
     *(void **)((char *)arg0 + 0x10C) = MnuDiaryAbi::_vt$8MnuDiary;
-    MnuDiary__vfunc_03(arg0);
+    arg0->term();
     if (start != 0) {
         MnuMsgWin *p = start + 2;
         if (start != p) {
@@ -288,7 +288,9 @@ extern "C" void MnuDiary__vfunc_01(MnuDiary *arg0, int arg1)
 
 INCLUDE_RODATA("asm/nonmatchings/unk/MnuDiary", D_002F8190);
 
-extern "C" void MnuDiary__vfunc_02(MnuDiary *arg0, int arg1) {
+void MnuDiary::init(int arg1)
+{
+    MnuDiary *arg0 = this;
     func_00192BA4(arg0, arg1, 0x10, 6, 2, 0x13);
     arg0->m_unk118 = func_001D83D0(&D_007812C0, 1, arg0->m_diaryId, 0);
     int v = sysWork()[func_001D83D0(&D_007812C0, 1, arg0->m_diaryId, 4)];
@@ -310,8 +312,9 @@ extern "C" void MnuDiary__vfunc_02(MnuDiary *arg0, int arg1) {
     func_0019397C(arg0, "ehontex01_tcc", 4, 0);
 }
 
-extern "C" void MnuDiary__vfunc_03(MnuDiary *arg0)
+void MnuDiary::term()
 {
+    MnuDiary *arg0 = this;
     if (arg0->m_textBuf != 0) {
         func_00194688(arg0->m_textBuf);
         arg0->m_textBuf = 0;
