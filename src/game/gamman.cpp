@@ -1193,7 +1193,26 @@ extern "C" void func_001C4FA4(GamMan *self)
     func_001CED18(self);
 }
 
+// NON_MATCHING: 41/41 differ, 4 relocs differ (size 0xA4, game 0xD4), 43 edits
+#ifdef NON_MATCHING
+extern "C" void func_001C4FC0()
+{
+    GamList<FCHRstat *>::iterator it = D_007812C0.m_fchrList.begin();
+    GamList<FCHRstat *>::iterator end = D_007812C0.m_fchrList.end();
+    while (it != end) {
+        FCHRstat *obj = *it;
+        if (((obj->m_oid >> 23) & 0x1F) == 9) {
+            int id;
+            int areas[2];
+            func_001DB31C(obj, 0x41, &id);
+            func_001C9920(&D_007812C0, id, 12, areas, 0);
+        }
+        ++it;
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/gamman", func_001C4FC0);
+#endif
 
 extern "C" void func_001C5094(int arg0, int arg1, int arg2, int arg3)
 {
