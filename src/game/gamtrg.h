@@ -33,7 +33,7 @@ struct tagColParam {
 
     int m_unk00;
     int m_unk04;
-    long m_unk08[5];
+    long64 m_unk08[5];
 };
 
 // Common 0x80-byte header of every GamUnqMan entry (ACHRstat::m_unqInfo at

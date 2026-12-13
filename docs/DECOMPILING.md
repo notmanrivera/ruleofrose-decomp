@@ -707,6 +707,10 @@ for a 32-bit PC (and the PS Vita's 32-bit ARM). As sm64 does with
   arithmetic on it or assign integers to it.
 - `STATIC_ASSERT(sizeof(T) == 0x40, T_size);` for recovered layouts,
   `UNUSED`, `ALIGNED(16)`.
+- A member that holds an EE `long` (64 bits, 8-aligned) is a `long64` or
+  `u_long64`, never `long`: on a 32-bit PC `long` is 4 bytes and
+  `long long` only 4-aligned in a struct. On the PS2 they are macros for
+  `long` / `unsigned long`, so ee-gcc reads the same code.
 - Keep the `NON_MATCHING` branches compiling (`work.py --keep` checks
   with `-DNON_MATCHING`); a behaviour difference that only undefined
   behaviour explains goes under `#ifdef AVOID_UB`, as in sm64.

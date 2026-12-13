@@ -348,7 +348,7 @@ INCLUDE_RODATA("asm/nonmatchings/mag/magscene", D_002ED500);
 extern "C" void func_0021A120(void *);
 extern unsigned int D_002ED500[];
 struct MagFog32 {
-    long m_w[4];
+    long64 m_w[4];
 };
 // Offsets are within the block; it lives at MagScene +0x2AA90 (m_unk2AA90).
 struct MagFogBlock {

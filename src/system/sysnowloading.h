@@ -31,12 +31,12 @@ struct SysNowLoadQuad {
 } __attribute__((aligned(16)));
 
 struct SysNowLoadReg {
-    unsigned long m_val;
-    unsigned long m_addr;
+    u_long64 m_val;
+    u_long64 m_addr;
 } __attribute__((aligned(16)));
 
 struct SysNowLoadTex64K {
-    unsigned long m_d[0x2000];
+    u_long64 m_d[0x2000];
 };
 
 // sizeof 0x2A0.

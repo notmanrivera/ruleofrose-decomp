@@ -4,105 +4,108 @@
 #ifndef SDK_LIBGRAPH_H
 #define SDK_LIBGRAPH_H
 
-// GS registers. EE `long` is 64 bits, so every register is one u_long.
+#include "target.h"   // u_long64, long64
+
+// GS registers. EE `long` is 64 bits, so every register is one u_long64 (the
+// SDK's u_long: `unsigned long` on the EE, the same 8 bytes on a PC).
 typedef struct {
-    unsigned long EN1:1;
-    unsigned long EN2:1;
-    unsigned long CRTMD:3;
-    unsigned long MMOD:1;
-    unsigned long AMOD:1;
-    unsigned long SLBG:1;
-    unsigned long ALP:8;
-    unsigned long p0:48;
+    u_long64 EN1:1;
+    u_long64 EN2:1;
+    u_long64 CRTMD:3;
+    u_long64 MMOD:1;
+    u_long64 AMOD:1;
+    u_long64 SLBG:1;
+    u_long64 ALP:8;
+    u_long64 p0:48;
 } tGS_PMODE;
 
 typedef struct {
-    unsigned long INT:1;
-    unsigned long FFMD:1;
-    unsigned long DPMS:2;
-    unsigned long p0:60;
+    u_long64 INT:1;
+    u_long64 FFMD:1;
+    u_long64 DPMS:2;
+    u_long64 p0:60;
 } tGS_SMODE2;
 
 typedef struct {
-    unsigned long FBP:9;
-    unsigned long FBW:6;
-    unsigned long PSM:5;
-    unsigned long p0:12;
-    unsigned long DBX:11;
-    unsigned long DBY:11;
-    unsigned long p1:10;
+    u_long64 FBP:9;
+    u_long64 FBW:6;
+    u_long64 PSM:5;
+    u_long64 p0:12;
+    u_long64 DBX:11;
+    u_long64 DBY:11;
+    u_long64 p1:10;
 } tGS_DISPFB2;
 
 typedef struct {
-    unsigned long DX:12;
-    unsigned long DY:11;
-    unsigned long MAGH:4;
-    unsigned long MAGV:2;
-    unsigned long p0:3;
-    unsigned long DW:12;
-    unsigned long DH:11;
-    unsigned long p1:9;
+    u_long64 DX:12;
+    u_long64 DY:11;
+    u_long64 MAGH:4;
+    u_long64 MAGV:2;
+    u_long64 p0:3;
+    u_long64 DW:12;
+    u_long64 DH:11;
+    u_long64 p1:9;
 } tGS_DISPLAY2;
 
 typedef struct {
-    unsigned long R:8;
-    unsigned long G:8;
-    unsigned long B:8;
-    unsigned long p0:40;
+    u_long64 R:8;
+    u_long64 G:8;
+    u_long64 B:8;
+    u_long64 p0:40;
 } tGS_BGCOLOR;
 
 typedef struct {
-    unsigned long FBP:9;
-    unsigned long p0:7;
-    unsigned long FBW:6;
-    unsigned long p1:2;
-    unsigned long PSM:6;
-    unsigned long p2:2;
-    unsigned long FBMSK:32;
+    u_long64 FBP:9;
+    u_long64 p0:7;
+    u_long64 FBW:6;
+    u_long64 p1:2;
+    u_long64 PSM:6;
+    u_long64 p2:2;
+    u_long64 FBMSK:32;
 } sceGsFrame;
 
 typedef struct {
-    unsigned long ZBP:9;
-    unsigned long p0:15;
-    unsigned long PSM:4;
-    unsigned long p1:4;
-    unsigned long ZMSK:1;
-    unsigned long p2:31;
+    u_long64 ZBP:9;
+    u_long64 p0:15;
+    u_long64 PSM:4;
+    u_long64 p1:4;
+    u_long64 ZMSK:1;
+    u_long64 p2:31;
 } sceGsZbuf;
 
 typedef struct {
-    unsigned long R:8;
-    unsigned long G:8;
-    unsigned long B:8;
-    unsigned long A:8;
+    u_long64 R:8;
+    u_long64 G:8;
+    u_long64 B:8;
+    u_long64 A:8;
     float Q;
 } sceGsRgbaq;
 
 typedef struct {
-    unsigned long NLOOP:15;
-    unsigned long EOP:1;
-    unsigned long pad16:16;
-    unsigned long id:14;
-    unsigned long PRE:1;
-    unsigned long PRIM:11;
-    unsigned long FLG:2;
-    unsigned long NREG:4;
-    unsigned long REGS0:4;
-    unsigned long REGS1:4;
-    unsigned long REGS2:4;
-    unsigned long REGS3:4;
-    unsigned long REGS4:4;
-    unsigned long REGS5:4;
-    unsigned long REGS6:4;
-    unsigned long REGS7:4;
-    unsigned long REGS8:4;
-    unsigned long REGS9:4;
-    unsigned long REGS10:4;
-    unsigned long REGS11:4;
-    unsigned long REGS12:4;
-    unsigned long REGS13:4;
-    unsigned long REGS14:4;
-    unsigned long REGS15:4;
+    u_long64 NLOOP:15;
+    u_long64 EOP:1;
+    u_long64 pad16:16;
+    u_long64 id:14;
+    u_long64 PRE:1;
+    u_long64 PRIM:11;
+    u_long64 FLG:2;
+    u_long64 NREG:4;
+    u_long64 REGS0:4;
+    u_long64 REGS1:4;
+    u_long64 REGS2:4;
+    u_long64 REGS3:4;
+    u_long64 REGS4:4;
+    u_long64 REGS5:4;
+    u_long64 REGS6:4;
+    u_long64 REGS7:4;
+    u_long64 REGS8:4;
+    u_long64 REGS9:4;
+    u_long64 REGS10:4;
+    u_long64 REGS11:4;
+    u_long64 REGS12:4;
+    u_long64 REGS13:4;
+    u_long64 REGS14:4;
+    u_long64 REGS15:4;
 } sceGifTag __attribute__((aligned(16)));
 
 typedef struct {
@@ -115,36 +118,36 @@ typedef struct {
 
 typedef struct {
     sceGsFrame frame1;
-    unsigned long frame1addr;
+    u_long64 frame1addr;
     sceGsZbuf zbuf1;
-    long zbuf1addr;
-    unsigned long xyoffset1;
-    long xyoffset1addr;
-    unsigned long scissor1;
-    long scissor1addr;
-    unsigned long prmodecont;
-    long prmodecontaddr;
-    unsigned long colclamp;
-    long colclampaddr;
-    unsigned long dthe;
-    long dtheaddr;
-    unsigned long test1;
-    long test1addr;
+    long64 zbuf1addr;
+    u_long64 xyoffset1;
+    long64 xyoffset1addr;
+    u_long64 scissor1;
+    long64 scissor1addr;
+    u_long64 prmodecont;
+    long64 prmodecontaddr;
+    u_long64 colclamp;
+    long64 colclampaddr;
+    u_long64 dthe;
+    long64 dtheaddr;
+    u_long64 test1;
+    long64 test1addr;
 } sceGsDrawEnv1;                    // 0x80
 
 typedef struct {
-    unsigned long testa;
-    long testaaddr;
-    unsigned long prim;
-    long primaddr;
+    u_long64 testa;
+    long64 testaaddr;
+    u_long64 prim;
+    long64 primaddr;
     sceGsRgbaq rgbaq;
-    long rgbaqaddr;
-    unsigned long xyz2a;
-    long xyz2aaddr;
-    unsigned long xyz2b;
-    long xyz2baddr;
-    unsigned long testb;
-    long testbaddr;
+    long64 rgbaqaddr;
+    u_long64 xyz2a;
+    long64 xyz2aaddr;
+    u_long64 xyz2b;
+    long64 xyz2baddr;
+    u_long64 testb;
+    long64 testbaddr;
 } sceGsClear;                       // 0x60
 
 typedef struct {
