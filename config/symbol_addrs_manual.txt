@@ -1705,3 +1705,18 @@ effWrapAngle__Ff = 0x0016FE88; // type:func
 // unk/EffLight2.cpp, EffLight3.
 // applyAmbient__9EffLight3f: writes m_ambColor (+0x330) * scale into DogLightPool ambient 0's color; EffLight3's destructor calls it with 1.0 to put the ambient back
 applyAmbient__9EffLight3f = 0x001765E8; // type:func
+// unk/EffMan.cpp, EffMan (now real C++ constructor, destructor and methods).
+// __6EffMan: constructs the FileReader at +0x129C, clears scene, counters, pointer/sort tables and the 16 resource entries
+__6EffMan = 0x00176A3C; // type:func
+// _$_6EffMan: func_00176C50, FileReader dtor, __builtin_delete when (flags & 1)
+_$_6EffMan = 0x00176AA0; // type:func
+// pushQueue__6EffMani: m_queue[m_queueCount++] = idx
+pushQueue__6EffMani = 0x00177E04; // type:func
+// removeQueue__6EffMani: finds idx in m_queue and memmoves the rest down
+removeQueue__6EffMani = 0x00177E24; // type:func
+// popQueue__6EffMan: removes and returns m_queue[0], -1 when empty
+popQueue__6EffMan = 0x00177E9C; // type:func
+// findEntryByName__6EffManiPCc: index of the active entry whose name is a prefix of the given name, -1 if none (int argument unused)
+findEntryByName__6EffManiPCc = 0x00178148; // type:func
+// findFreeEntry__6EffMan: index of the first inactive entry, -1 if none
+findFreeEntry__6EffMan = 0x001781D0; // type:func

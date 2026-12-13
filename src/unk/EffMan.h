@@ -37,6 +37,14 @@ struct EffMan {
     int m_unk1298;                      // +0x1298
     int m_reader[2];                    // +0x129C..+0x12A3
     EffFileReadReq m_req;               // +0x12A4..+0x12C7
+
+    EffMan();
+    ~EffMan();
+    void pushQueue(int theIdx);
+    void removeQueue(int theIdx);
+    int popQueue();
+    int findEntryByName(int theUnused, const char *theName);
+    int findFreeEntry();
 }; // size 0x12C8
 
 typedef char EffManEntry_size_check[sizeof(EffManEntry) == 0x60 ? 1 : -1];

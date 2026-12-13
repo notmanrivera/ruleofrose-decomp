@@ -69,13 +69,9 @@ extern "C" int func_001779B8(EffMan *);
 extern "C" int func_00177A8C(EffMan *);
 extern "C" void func_00177C00(EffMan *, int);
 extern "C" int X_func_00177D20(EffMan *, int, float) asm("func_00177D20");
-extern "C" void func_00177E24(EffMan *, int);
-extern "C" int func_00177E9C(EffMan *);
 extern "C" void func_00177EF8(EffMan *, int);
 extern "C" void func_00177F54(int, char *, const char *);
 extern "C" void func_001780C0(EffMan *);
-extern "C" int func_00178148(EffMan *, int, const char *);
-extern "C" int func_001781D0(EffMan *);
 extern "C" int func_0017820C(EffMan *, int, const char *, void *);
 extern "C" int func_001782CC(EffMan *, EffLoadInfo *);
 extern "C" int func_00178894(EffMan *, int);
@@ -100,26 +96,23 @@ extern int D_006E9800;
 extern "C" void func_00176A34(void) {
 }
 
-extern "C" void *func_00176A3C(EffMan *self)
+EffMan::EffMan()
 {
-    X___10FileReader(self->m_reader);
-    self->m_scene = 0;
-    self->m_nextIdx = 0;
-    self->m_activeCount = 0;
-    memset(self->m_ptrs, 0, 0x440);
-    memset(self->m_sortList, 0, 0x440);
-    self->m_effBinBuf = 0;
-    return memset(self->m_entries, 0, 0x600);
+    X___10FileReader(m_reader);
+    m_scene = 0;
+    m_nextIdx = 0;
+    m_activeCount = 0;
+    memset(m_ptrs, 0, 0x440);
+    memset(m_sortList, 0, 0x440);
+    m_effBinBuf = 0;
+    memset(m_entries, 0, 0x600);
 }
 
 
-extern "C" void func_00176AA0(EffMan *self, int arg1)
+EffMan::~EffMan()
 {
-    func_00176C50(self);
-    X_dtor_10FileReader(self->m_reader, 2);
-    if (arg1 & 1) {
-        return __builtin_delete(self);
-    }
+    func_00176C50(this);
+    X_dtor_10FileReader(m_reader, 2);
 }
 
 extern "C" int func_00176AFC(EffMan *self, int arg1, void *arg2)
@@ -175,7 +168,7 @@ extern "C" int func_001774E0(EffMan *self, Eff0 *arg1)
 {
     int idx = func_001776C4(self);
     if (idx == -1) {
-        idx = func_00177E9C(self);
+        idx = self->popQueue();
         if (idx == -1) {
             return -1;
         }
@@ -196,7 +189,7 @@ extern "C" void func_0017756C(EffMan *self, int arg1)
         }
         unsigned int flags = self->m_ptrs[arg1]->m_flags;
         if ((flags >> 4) & 1) {
-            func_00177E24(self, arg1);
+            self->removeQueue(arg1);
         }
         if (self->m_ptrs[arg1] != 0) {
             ((Eff0Poly *)self->m_ptrs[arg1])->vfunc_08(3);
@@ -372,30 +365,30 @@ extern "C" int func_00177D20(EffMan *self, int arg1)
     return temp_s2;
 }
 
-extern "C" void func_00177E04(EffMan *self, int arg1)
+void EffMan::pushQueue(int theIdx)
 {
-    self->m_queue[self->m_queueCount++] = arg1;
+    m_queue[m_queueCount++] = theIdx;
 }
 
-extern "C" void func_00177E24(EffMan *self, int arg1)
+void EffMan::removeQueue(int theIdx)
 {
-    for (int i = 0; i < self->m_queueCount; i++) {
-        if (self->m_queue[i] == arg1) {
-            memmove(&self->m_queue[i], &self->m_queue[i + 1], (self->m_queueCount - i - 1) * 4);
-            self->m_queueCount--;
+    for (int i = 0; i < m_queueCount; i++) {
+        if (m_queue[i] == theIdx) {
+            memmove(&m_queue[i], &m_queue[i + 1], (m_queueCount - i - 1) * 4);
+            m_queueCount--;
             return;
         }
     }
 }
 
-extern "C" int func_00177E9C(EffMan *self)
+int EffMan::popQueue()
 {
-    if (self->m_queueCount == 0) {
+    if (m_queueCount == 0) {
         return -1;
     }
-    int first = self->m_queue[0];
-    memmove(&self->m_queue[0], &self->m_queue[1], (self->m_queueCount - 1) * 4);
-    self->m_queueCount--;
+    int first = m_queue[0];
+    memmove(&m_queue[0], &m_queue[1], (m_queueCount - 1) * 4);
+    m_queueCount--;
     return first;
 }
 
@@ -506,22 +499,22 @@ extern "C" void func_001780C0(EffMan *self)
     self->m_req.m_buf = 0;
 }
 
-extern "C" int func_00178148(EffMan *self, int arg1, const char *arg2)
+int EffMan::findEntryByName(int theUnused, const char *theName)
 {
-    EffManEntry *p = self->m_entries;
+    EffManEntry *p = m_entries;
     for (int i = 0; i < 16; i++, p++) {
         if (p->m_active != 0 &&
-            memcmp(p->m_name, arg2, strlen(p->m_name)) == 0) {
+            memcmp(p->m_name, theName, strlen(p->m_name)) == 0) {
             return i;
         }
     }
     return -1;
 }
 
-extern "C" int func_001781D0(EffMan *self)
+int EffMan::findFreeEntry()
 {
     for (int i = 0; i < 16; i++) {
-        if (self->m_entries[i].m_active == 0) {
+        if (m_entries[i].m_active == 0) {
             return i;
         }
     }
@@ -536,11 +529,11 @@ extern "C" int func_0017820C(EffMan *self, int arg1, const char *arg2, void *arg
     int ret = -1;
     func_00177F54(arg1, info.name, arg2);
     if (info.name[0] != 0) {
-        int res = func_00178148(self, arg1, info.name);
+        int res = self->findEntryByName(arg1, info.name);
         if (res != -1) {
             return res;
         }
-        int idx = func_001781D0(self);
+        int idx = self->findFreeEntry();
         info.arg1 = arg1;
         info.arg3 = arg3;
         info.entry = &self->m_entries[idx];
