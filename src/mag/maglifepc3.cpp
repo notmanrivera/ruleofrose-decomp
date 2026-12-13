@@ -3,30 +3,9 @@
 #include "bed/bedmemory.h"
 #include "bed/bedpfh.h"
 #include "sdk/string.h"
+#include "utl/filereader.h"
 
 extern BedMemory D_006E9800;
-
-struct FileReadReq {
-    int m_unk00;
-    int m_unk04;
-    int m_unk08;
-    const char *m_name;
-    int m_offset;
-    int m_unk14;
-    void *m_buf;
-    int m_size;
-    int m_unk20;
-    FileReadReq();
-};
-
-class FileReader {
-public:
-    FileReadReq *m_req;
-    int m_unk04;
-    FileReader();
-    ~FileReader();
-    int func_001BE524(FileReadReq *theReq, int theFlag);
-};
 
 struct PcWeaponInfo {
     const char *m_motion;
