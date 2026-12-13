@@ -4,6 +4,7 @@
 #include "game/gamtrg.h"
 #include "game/gamsnd.h"
 #include "game/gamman.h"
+#include "mag/magsystem.h"
 struct GrgMain;
 extern "C" int func_00154474(GrgMain *);
 extern "C" int func_001544C8(GrgMain *);
@@ -139,7 +140,6 @@ extern "C" int func_001D890C(void *, void *);
 extern "C" int func_001DA228(void *, int, void *);
 extern "C" void func_001DA740(void *, int, void *);
 
-extern int D_006E9840;
 extern GamTaskMan D_007A3D80;
 extern GrgGlobalA D_007A4440;
 extern GrgGlobalB *D_007B205C;

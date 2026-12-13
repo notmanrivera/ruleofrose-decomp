@@ -2,6 +2,7 @@
 #include "game/gamman.h"
 #include "game/gamtrg.h"
 #include "ror.h"
+#include "mag/magsystem.h"
 struct GamSndMan;
 struct GamTaskMan;
 struct Tbl2_4370 {
@@ -138,7 +139,6 @@ extern "C" int func_001DA228(...);
 extern "C" int func_001DA740(...);
 extern "C" int func_001DB17C(...);
 extern "C" int func_001DB520(...);
-extern int D_006E9840;
 extern int D_006FE6A0;
 extern int D_00724EA0;
 extern int D_007B205C;

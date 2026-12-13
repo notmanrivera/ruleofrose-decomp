@@ -90,7 +90,6 @@ typedef void (*RxMpegAudioClose)(int);
 extern RxMpegAudioClose D_00298F70[];
 void heapFree(void *);
 
-extern MagSystem D_006E9840;
 extern int D_00298F00;
 extern int D_00298F04;
 extern int D_00298F08;

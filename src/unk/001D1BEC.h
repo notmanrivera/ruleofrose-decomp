@@ -17,7 +17,6 @@ struct GamVec3 {
     float z;
 };
 
-extern MagSystem D_006E9840;
 extern MagScene D_006FBD80;
 extern DogActor D_006FE6A0[];
 extern int D_00724EA0[];

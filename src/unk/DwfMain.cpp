@@ -2,6 +2,7 @@
 #include "emy/emy.h"
 #include "unk/DwfMain.h"
 #include "game/gamman.h"
+#include "mag/magsystem.h"
 
 struct DwfVtblEntry {
     short m_delta;
@@ -103,7 +104,6 @@ extern int _vt$9DwfOutWin;
 
 extern float D_002F0FC0[];
 extern float D_002F0FD0[];
-extern char D_006E9840[];
 extern int D_007A3208;
 extern DwfAppearEntry D_007B2294[];
 
@@ -668,7 +668,7 @@ extern "C" int func_0015CF30(DwfMain *self)
 
     func_001DA228(self->m_objStat, 0x5F, &sp0);
     if (DwfHasBit0((DwfObjStatView *)self->m_objStat) || (self->m_curState == 1)) {
-        switch (func_00118FEC__9MagSystem(D_006E9840)) {
+        switch (func_00118FEC__9MagSystem(&D_006E9840)) {
         case 2:
         case 3:
         case 7:

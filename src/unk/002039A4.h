@@ -55,7 +55,6 @@ public:
 STATIC_ASSERT(sizeof(TskEnemyTurn) == 0x4C, TskEnemyTurn_size);
 
 extern BedMemory D_006E9800;
-extern MagSystem D_006E9840;
 extern DogActor D_006FE6A0[];
 extern GamTaskMan D_007A3D80;
 extern int D_007A4440;

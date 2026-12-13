@@ -72,7 +72,12 @@ extern "C" void func_001E7724(void *, int);
 extern "C" int func_001E7D7C(void *, int);
 extern "C" void func_00202F10(void *);
 
-extern int D_006E9840;
+// MagSystem D_006E9840 is declared in mag/magsystem.h. Including that
+// header here changes this file's code (ee-gcc 2.96's output depends on
+// how much the compiler has read; see the commit message), so this file
+// keeps a declaration of the same type.
+class MagSystem;
+extern MagSystem D_006E9840;
 extern int D_007A3D80;
 
 extern "C" void func_00162698(EmyManager *self);

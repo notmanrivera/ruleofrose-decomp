@@ -451,7 +451,6 @@ extern "C" void func_001DA740(ACHRstat *, int, void *);
 extern int D_002B8A10;
 extern int D_002B8BF0;
 extern int D_002B8F50;
-extern int D_006E9840;
 extern GamTaskMan D_007A3D80;
 extern int D_007B2140;
 extern SndMan D_007B2580;

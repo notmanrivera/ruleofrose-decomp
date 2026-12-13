@@ -82,7 +82,6 @@ extern int _vt$11MrtOutSerch;
 extern int _vt$9MrtOutAtk;
 extern int _vt$9MrtOutWin;
 extern MrtPadBits D_006E98FA;
-extern MagSystem D_006E9840;
 extern ACHRstat *D_007A3350;
 extern ACHRstat *D_007A3354;
 extern GamTaskMan D_007A3D80;

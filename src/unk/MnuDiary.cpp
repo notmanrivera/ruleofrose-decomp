@@ -133,7 +133,6 @@ extern char D_002A4500[][3];
 extern int D_002A42A8;
 extern int D_002A26B0;
 extern int D_002A2D80;
-extern int D_006E9840;
 
 namespace MnuDiaryAbi {
 extern "C" void *_vt$8MnuDiary[];

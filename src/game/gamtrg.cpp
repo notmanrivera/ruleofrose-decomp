@@ -2,6 +2,7 @@
 #include "game/gamtrg.h"
 #include "game/gamman.h"
 #include "sdk/string.h"
+#include "mag/magsystem.h"
 
 #define M2C_FIELD(expr, type, offset) (*(type)((char *)(expr) + (offset)))
 
@@ -106,7 +107,6 @@ extern "C" void func_001D932C(ObjStat *, int, void *);
 extern int D_006E9800;
 extern int D_00298EE0;
 extern int D_002D8F60;
-extern int D_006E9840;
 extern int D_007A3D80;
 extern int D_007A4440;
 extern const char D_002FD640[];

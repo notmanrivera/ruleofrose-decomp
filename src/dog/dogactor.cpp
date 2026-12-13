@@ -7,7 +7,7 @@
 #include "utl/filereader.h"
 
 extern BedMemory D_006E9800;     // the global heap
-extern int D_006E9840;           // a frame counter
+class MagSystem; extern MagSystem D_006E9840; // mag/magsystem.h (one line: the asserts below use __LINE__)
 
 // utl/utlbtl: a random number from theMin to theMax.
 extern "C" int func_0010423C(int theMin, int theMax);
@@ -3519,7 +3519,7 @@ void DogActor::vfunc19(void *theRenderStage, int theUseMatrix, DogEntity *thePar
 {
     int user = 0;
     if (m_attention >= 0) {
-        int f = D_006E9840 & 0x1F;
+        int f = *(int *)&D_006E9840 & 0x1F;   // MagSystem::m_unk00, the frame counter
         if (f >= 16) {
             f = 31 - f;
         }

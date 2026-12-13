@@ -181,7 +181,6 @@ extern "C" int func_001DA740(void *, int, void *);
 extern "C" int func_001FAC60(unsigned int, int, int, int, int, unsigned int, int);
 extern "C" int func_00202F10(void *);
 
-extern MagSystem D_006E9840;
 extern FshActorPtr *D_007A3350;
 extern FshActorPtr *D_007A3354;
 extern FshGlobalB *D_007B205C;

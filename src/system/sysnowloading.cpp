@@ -109,7 +109,6 @@ extern int D_007A320C;
 extern int D_007A3210;
 extern ObjStat *D_007A3350;
 extern ObjStat *D_007A3354;
-extern MagSystem D_006E9840;
 extern MagScene D_006FBD80;
 extern float D_002D9900[3];
 extern int D_007A3580;

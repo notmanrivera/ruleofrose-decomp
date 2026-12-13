@@ -32,7 +32,6 @@ extern "C" int snprintf(char *, size_t, const char *, ...);
 extern "C" int func_001BE768(const char *);
 extern "C" void func_001417E4(MagScene *, void *, int);
 void heapFree(void *);
-extern MagSystem D_006E9840;
 extern MagScene D_006FBD80;
 extern "C" void func_001F723C(void *);
 extern "C" void func_001FBBD0(void);

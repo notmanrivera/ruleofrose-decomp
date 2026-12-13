@@ -654,7 +654,11 @@ struct FogHolder2934 {
     char pad[0x2AB00];
     FogParam2934 fog;
 };
-extern char D_006E9840[];
+// MagSystem D_006E9840 is declared in mag/magsystem.h, which this file
+// cannot include yet: its local copies of DogVector and DogActor collide
+// with the real ones. Same type as the header's declaration.
+class MagSystem;
+extern MagSystem D_006E9840;
 extern FogHolder2934 X_2934_D_006FBD80 asm("D_006FBD80");
 extern "C" void X_2934_func_00143EEC(void *, void *, int) asm("func_00143EEC");
 
@@ -692,7 +696,7 @@ extern "C" void func_00172934(int arg0, int arg1)
         dst.a = src.a - dst.a;
     }
     unsigned int off2 = 0x12540;
-    X_2934_func_00143EEC(D_006E9840 + off2, &dst, arg1);
+    X_2934_func_00143EEC((char *)&D_006E9840 + off2, &dst, arg1);
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/unk/EffFire1", func_00172934);

@@ -1,6 +1,7 @@
 #include "include_asm.h"
 #include "emy/emy.h"
 #include "game/gamman.h"
+#include "mag/magsystem.h"
 struct BdsDeadVec4 {
     long long xy;
     int z;
@@ -137,7 +138,6 @@ extern "C" int func_001F603C(int, int, int, int, float, float, int);
 extern "C" int func_00202F10(void *);
 extern "C" float func_0026CB00(float, float);
 
-extern int D_006E9840;
 extern BdsActorPtr *D_007A3350;
 extern int D_007B2580;
 

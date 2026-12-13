@@ -43,7 +43,6 @@ extern MnuRpkInitEnt D_002B8BF0[];
 extern const char *D_002B8C90[];
 extern const char D_002FB330[];
 extern const char D_002FB350[];
-extern MagSystem D_006E9840;
 extern MagScene D_006FBD80;
 extern int D_006FE04C;
 extern SndMan D_007B2580;

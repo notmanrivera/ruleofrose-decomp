@@ -3,6 +3,7 @@
 #include "unk/NorOutAttack.h"
 #include "dog/dogactor.h"
 #include "game/gamman.h"
+#include "mag/magsystem.h"
 struct NorActorSlot {
     unsigned char m_pad[0x2920];
     DogActor m_actor;
@@ -30,7 +31,6 @@ struct NorGlobalB {
     int m_unk650;                       // +0x650
 };
 
-extern int D_006E9840;
 extern int D_006FBD80;
 extern NorActorPtr *D_007A3350;
 extern NorActorPtr *D_007A3354;

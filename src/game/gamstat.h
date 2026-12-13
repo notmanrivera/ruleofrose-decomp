@@ -98,7 +98,6 @@ struct GamSysWork {
 
 // Global objects accessed by game/gamstat.cpp.
 extern BedMemory D_006E9800;
-extern MagSystem D_006E9840;
 extern MagScene D_006FBD80;
 extern GamTaskMan D_007A3D80;
 extern ScrMan D_007A4440;

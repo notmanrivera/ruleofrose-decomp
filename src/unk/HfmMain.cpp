@@ -2,6 +2,7 @@
 #include "game/gamtrg.h"
 #include "game/gamman.h"
 #include "emy/emy.h"
+#include "mag/magsystem.h"
 extern ACHRstat *D_007A3354;
 extern "C" int func_00118FEC__9MagSystem(void *sys);
 extern "C" int func_00119090__9MagSystem(void *sys);
@@ -174,7 +175,6 @@ struct HfmOutTest : EmyOut {
 extern int _vt$7HfmMain;
 
 extern int D_002EF418[];
-extern int D_006E9840;
 extern int D_006FBD80;
 extern int D_00727AE4;
 extern int D_00727B1C;

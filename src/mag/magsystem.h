@@ -126,4 +126,7 @@ public:
 };
 STATIC_ASSERT(sizeof(MagSystem) == 0x97A80, MagSystem_size);
 
+// The game's one MagSystem object.
+extern MagSystem D_006E9840;
+
 #endif

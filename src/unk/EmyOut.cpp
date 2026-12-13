@@ -61,7 +61,6 @@ struct EmyEntry24 {
 };
 
 extern EmyEntry24 D_002F18B8[];
-extern MagSystem D_006E9840;
 extern int D_007A3350;
 extern int _vt$6EmyOut;
 

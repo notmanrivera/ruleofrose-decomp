@@ -72,7 +72,6 @@ extern int D_00297140;
 extern int D_002E9EF8;
 extern const char D_002E9F28[];
 extern const char D_002E9F40[];
-extern MagSystem D_006E9840;
 
 float vecYaw(const float *v);
 

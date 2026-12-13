@@ -4,6 +4,7 @@
 #include "sdk/stdio.h"
 #include "sdk/string.h"
 #include "game/gamman.h"
+#include "mag/magsystem.h"
 extern "C" void func_0018C4D8(MnuRpk *, int, int);
 extern "C" void func_001A1C08(MnuMcd *, const char *, int, void *, int, void *);
 extern "C" void func_001A7498(MnuSvld *, int, unsigned int);
@@ -39,8 +40,6 @@ extern "C" void func_0018BD94(void *);
 extern "C" void func_0018C068(void *);
 extern "C" void func_0018C130(void *);
 extern "C" void func_0018C2E4(void *, const char *, int);
-extern "C" void func_0018F744(void *, void *, const char *);
-extern "C" int func_0018FEBC(void *);
 extern "C" void func_001A1514(void *, void *);
 extern "C" int func_001A5ED0(...);
 extern "C" void func_001C5094(void *, int, int, int);
@@ -66,7 +65,6 @@ extern const char D_002F9278[];
 extern int D_002F9428;
 extern int D_002F9430;
 extern int D_006E9800;
-extern int D_006E9840;
 extern int D_007B2060;
 extern int D_007B2580;
 
@@ -414,7 +412,7 @@ INCLUDE_RODATA("asm/nonmatchings/mnu/mnusvld", D_002F91F8);
 
 extern "C" void func_001A5C80(MnuSvld *arg0)
 {
-    func_0018F744(&arg0->m_rpk.m_loader, &D_002A4530, "data/mnurpk/mnusvld.rpk");
+    func_0018F744(&arg0->m_rpk.m_loader, (MnuRpkEntry *)&D_002A4530, "data/mnurpk/mnusvld.rpk");
     do {
     } while (func_0018FEBC(&arg0->m_rpk.m_loader) == 0);
 }

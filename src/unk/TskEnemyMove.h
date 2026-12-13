@@ -163,7 +163,6 @@ STATIC_ASSERT(sizeof(TskEnemyAct) == 0x80, TskEnemyAct_size);
 STATIC_ASSERT(sizeof(TskEnemyMoveParam) == 0x60, TskEnemyMoveParam_size);
 
 // Globals used across unk/TskEnemyMove.
-extern MagSystem D_006E9840;
 extern MagScene D_006FBD80;
 extern DogActor D_006FE6A0[];
 extern GamTaskMan D_007A3D80;

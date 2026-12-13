@@ -3,6 +3,7 @@
 #include "sdk/stddef.h"
 #include "emy/emy.h"
 #include "game/gamman.h"
+#include "mag/magsystem.h"
 extern "C" float func_001D4A3C(void *, unsigned int, int);
 extern "C" int func_00169A98(const float *, const float *, float);
 extern "C" void ror_assert(const char *, int, const char *);
@@ -51,7 +52,6 @@ struct MagSceneStub_169F94 {
 extern MagSceneStub_169F94 D_006FBD80;
 extern const char *D_00298DE8[];
 extern "C" int func_00169B0C(const float *, const float *, float);
-extern int D_006E9840;
 extern int D_007B2140;
 extern "C" int func_001D046C(void *, unsigned int);
 extern "C" void *func_001D2BA8(void *, unsigned int);

@@ -1,6 +1,7 @@
 #include "include_asm.h"
 #include "emy/emy.h"
 #include "game/gamman.h"
+#include "mag/magsystem.h"
 extern "C" void func_00166A1C(EmyOut *, int, void *, EmyMain *);
 extern int _vt$10BdlOutWalk;
 extern int _vt$12BdlOutSearch;
@@ -105,7 +106,6 @@ extern "C" int func_001F13A8(int, int, int, int, float, float, float);
 extern "C" int func_001F603C(int, int, int, int, float, float, int);
 extern "C" float func_0026CB00(float, float);
 
-extern int D_006E9840;
 extern BdlActorPtr *D_007A3350;
 
 extern "C" void func_0014B3BC(BdlMain *self)

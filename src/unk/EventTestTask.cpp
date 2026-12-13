@@ -26,7 +26,6 @@ extern int D_007B5968[0x28];
 extern int D_007B5A08[0x28];
 extern int D_007A3208;
 extern BedMemory D_006E9800;
-extern MagSystem D_006E9840;
 extern MagScene D_006FBD80;
 extern DogActor D_006FE6A0[];
 extern int D_00298EE0;

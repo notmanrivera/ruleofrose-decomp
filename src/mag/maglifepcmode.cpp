@@ -3,7 +3,6 @@
 #include "mag/magscene.h"
 #include "mag/magsystem.h"
 #include "dog/dogactor.h"
-extern MagSystem D_006E9840;
 float vecYaw(const float *);
 extern "C" void func_0012BA2C(void *, DogVector *);
 extern "C" int func_0012B870(void *, int);

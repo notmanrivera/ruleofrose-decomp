@@ -1,5 +1,6 @@
 #include "include_asm.h"
 #include "game/gamman.h"
+#include "mag/magsystem.h"
 struct HfmRect3 { float f[8]; } __attribute__((aligned(8)));
 struct HfmObj3 {
     char pad[0x2AAE0];
@@ -48,7 +49,6 @@ extern "C" int func_0012A89C(...);
 extern "C" int func_0012AB18(...);
 extern "C" int func_0012BA54(...);
 extern "C" int func_00215BB4(...);
-extern int D_006E9840;
 extern int D_006FBD80;
 extern int D_00727AE4;
 extern int D_00727B0C;

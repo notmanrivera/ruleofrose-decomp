@@ -2,7 +2,7 @@
 #include "include_asm.h"
 #include "unk/00166AD0.h"
 #include "game/gamman.h"
-extern char X844_D_006E9840[] asm("D_006E9840");
+#include "mag/magsystem.h"
 extern "C" void func_001DA228(ACHRstat *, int, void *);
 extern "C" int func_001CBEDC(GamMan *, unsigned int);
 extern "C" void func_00133144(int, int, int, int, int, unsigned int, float);
@@ -32,14 +32,13 @@ extern "C" void func_00166B74(EmyOutView *,float*);
 extern "C" void cSub(float*,float*,float*) asm("sceVu0SubVector");
 extern "C" float func_0026CB00(float,float);
 extern "C" float func_0010A650__8DogActor(void *);
-extern "C" int func_0022B3D8(int,const char*);
 struct cModel { char pad[0x94]; virtual void pad1(); virtual void pad2(); virtual void pad3(); virtual void pad4(); virtual void pad5(); virtual void pad6(); virtual void pad7(); virtual void pad8(); virtual void pad9(); virtual void pad10(); virtual void pad11(); virtual void pad12(); virtual void pad13(); virtual void pad14(); virtual void pad15(); virtual void pad16(); virtual void X__vfunc_136(float*,int); float *getBone(float*,const char*); };
 inline int cAdd(int p) { return p+0x2920; }
 inline int cActor(int n) { return cAdd((int)D_006FBD80+n*0x4d0); }
 inline float *cGetBone(const char *name,float *mat,cModel *model) {
     if (!(*(int *)((char *)model+0x11c))) ror_assert(D_002F19F0,305,D_002F1A00);
     if (!name) ror_assert(D_002F19F0,305,D_002F1A10);
-    model->X__vfunc_136(mat,func_0022B3D8(*(int *)((char *)model+0x11c),name));
+    model->X__vfunc_136(mat,func_0022B3D8((void *)*(int *)((char *)model+0x11c),name));
     return mat+12;
 }
 inline void cCopy(void *d,const float *s) { ((float *)d)[0]=s[0]; ((float *)d)[1]=s[1]; ((float *)d)[2]=s[2]; }
@@ -361,7 +360,6 @@ inline int oneFlag(EmyOutView *a) { return a->m_owner->m_mot[5]; }
 inline EmyMainView *objGet(EmyOutView *p) { return p->m_owner; }
 inline int bigOffset(char *p) { return (int)(p+0x12540); }
 extern int D_002F1DE0[];
-extern char D_006E9840[];
 extern "C" int func_001677D0(EmyOutView *arg0, int *arg1, int *arg2) {
     unsigned int sp0, sp4;
     int result;
@@ -384,7 +382,7 @@ extern "C" int func_001677D0(EmyOutView *arg0, int *arg1, int *arg2) {
             if ((func_001CBEDC(&D_007812C0,sp0) ^ 0xa2e) == 0) {
                 func_001DA228(arg0->m_achr,0x67,&sp4);
                 int sound = func_001CBE38(&D_007812C0,sp4);
-                func_00133144(bigOffset(D_006E9840),sound,4,0,0x100,sp4,0.016666694f);
+                func_00133144(bigOffset((char *)&D_006E9840),sound,4,0,0x100,sp4,0.016666694f);
             }
         } else result = arg0->m_owner->m_mot[2];
         *out1 = arg0->m_owner->m_mot[11];
@@ -701,7 +699,6 @@ extern "C" void func_00168520(EmyOutView *arg0)
 
 extern int D_007A3D80;
 extern char D_006FE6A0[];
-extern char bGlobal[] asm("D_006E9840");
 inline int bOffset(char *p) { return (int)(p+0x12540); }
 inline void bSetYaw(void *out,float v) { ((float *)out)[1] = v; }
 extern "C" void func_001685C0(EmyOutView *arg0,int arg1,int arg2) {
@@ -745,7 +742,7 @@ extern "C" void func_001685C0(EmyOutView *arg0,int arg1,int arg2) {
         }
         func_001DA228(self->m_achr,0x67,&sp14);
         int id=func_001CBE38(&D_007812C0,sp14);
-        func_00133144(bOffset(bGlobal),id,mode,0,0x100,sp14,0.016666694f);
+        func_00133144(bOffset((char *)&D_006E9840),id,mode,0,0x100,sp14,0.016666694f);
     }
 }
 
@@ -776,7 +773,7 @@ extern "C" void func_00168844(EmyOutView *arg0)
         var_s1 = 0xA;
         func_001DA228(arg0->m_achr, 0x67, &sp4);
         int id = func_001CBE38(&D_007812C0, sp4);
-        func_00133144(bigOffset844(X844_D_006E9840), id, 3, 0, 0x100, sp4, 0.016666694f);
+        func_00133144(bigOffset844((char *)&D_006E9840), id, 3, 0, 0x100, sp4, 0.016666694f);
     } else {
         var_s1 = arg0->m_owner->m_mot[0];
     }

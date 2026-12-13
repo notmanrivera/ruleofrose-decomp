@@ -1,5 +1,6 @@
 #include "include_asm.h"
 #include "unk/TskMtnMove.h"
+#include "mag/magsystem.h"
 
 struct TskMtnMoveObj {
     unsigned char m_pad00[0x100];
@@ -15,7 +16,6 @@ extern "C" int func_0010A834__8DogActor(void *);
 extern "C" float func_00133440(void *, int);
 extern "C" void func_001DA228(void *, int, float *);
 extern "C" void func_001DA740(void *, int, float *);
-extern char D_006E9840[];
 extern int D_006FE6A0;
 extern TskMtnMoveObj *D_007A3350;
 
@@ -47,7 +47,7 @@ void TskMtnMove::pause(bool paused)
         return;
     }
     if (paused) {
-        sp0 = func_00133440(getMtnMoveSys(D_006E9840), m_chrID);
+        sp0 = func_00133440(getMtnMoveSys((char *)&D_006E9840), m_chrID);
         if (!(m_flags & 2)) {
             if (m_actor != 0) {
                 m_actor->m_mtnSpeed = 9.999999583953922e-08f;
@@ -111,7 +111,7 @@ void TskMtnMove2::pause(bool paused)
         return;
     }
     if (paused) {
-        sp0 = func_00133440(getMtnMoveSys(D_006E9840), m_chrID);
+        sp0 = func_00133440(getMtnMoveSys((char *)&D_006E9840), m_chrID);
         if (!(m_flags & 2)) {
             if (m_actor != 0) {
                 m_actor->m_mtnSpeed = 9.999999583953922e-08f;

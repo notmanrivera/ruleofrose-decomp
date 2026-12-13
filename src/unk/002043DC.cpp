@@ -46,7 +46,6 @@ extern "C" int X_sceMcEnd(...) asm("sceMcEnd");
 extern "C" int X_sceMcInit(...) asm("sceMcInit");
 extern "C" int X_scePad2End(...) asm("scePad2End");
 extern "C" int X_scePad2Init(...) asm("scePad2Init");
-extern MagSystem D_006E9840;
 extern GamTaskMan D_007A3D80;
 extern int D_007A4440;
 extern int D_007B2140;

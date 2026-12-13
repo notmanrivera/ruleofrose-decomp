@@ -209,7 +209,6 @@ extern "C" char vtbl_TskGenFrameFunc[] asm("_vt$15TskGenFrameFunc");
 #define M2C_FIELD(expr, type, offset) (*(type)((char *)(expr) + (offset)))
 // Translated mechanically from m2c drafts: only what matches byte for byte.
 extern "C" void func_00131184(MagScene *, int, int, int);
-extern MagSystem D_006E9840;
 extern MagScene D_006FBD80;
 extern int D_0073E91C;
 extern GamTaskMan D_007A3D80;

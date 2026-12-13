@@ -233,7 +233,6 @@ extern char D_002AC4E0[0x80];
 extern int D_002AC788;
 extern MnuSpriteTrack D_002B5F38[];
 extern MnuSpriteTrack D_002B60C0[];
-extern MagSystem D_006E9840;
 extern int D_007812AC;
 extern int D_007A34CC;
 extern int D_007A34CE;
