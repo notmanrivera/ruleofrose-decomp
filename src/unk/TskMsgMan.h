@@ -128,6 +128,12 @@ public:
     float m_unk80;                      // +0x80
     unsigned char m_pad84[0x3C];
 
+    // Path steps for m_func (names: Duet 2026-12); 1 = path done.
+    int nextPointOnce();
+    int nextPointLoop();
+    int nextPointRandomN();
+    int nextPointRandom();
+
     virtual int get_task_type() { return 0xA; }
     virtual void init() {}
     virtual int exec(int, int, void *);

@@ -1060,42 +1060,42 @@ int TskMovePointPath::exec(int, int, void *)
     return 0;
 }
 
-extern "C" int func_001EC6E8(TskMovePointPath *arg0)
+int TskMovePointPath::nextPointOnce()
 {
-    int limit = arg0->m_unk18 - 1;
-    if (arg0->m_unk1C++ < limit) {
-        arg0->m_points += 2;
+    int limit = m_unk18 - 1;
+    if (m_unk1C++ < limit) {
+        m_points += 2;
         return 0;
     }
     return 1;
 }
 
-extern "C" int func_001EC72C(TskMovePointPath *arg0)
+int TskMovePointPath::nextPointLoop()
 {
-    int limit = arg0->m_unk18 - 1;
-    if (arg0->m_unk1C++ < limit) {
-        arg0->m_points += 2;
+    int limit = m_unk18 - 1;
+    if (m_unk1C++ < limit) {
+        m_points += 2;
     } else {
-        arg0->m_unk1C = 0;
-        arg0->m_points = (float *)arg0->m_chrID;
+        m_unk1C = 0;
+        m_points = (float *)m_chrID;
     }
     return 0;
 }
 
-extern "C" int func_001EC774(TskMovePointPath *arg0)
+int TskMovePointPath::nextPointRandomN()
 {
-    int old = arg0->m_unk1C++;
+    int old = m_unk1C++;
 
-    if (old < arg0->m_unk18) {
-        arg0->m_points = (float *)(arg0->m_chrID + ((rand() % arg0->m_unk18) * 8));
+    if (old < m_unk18) {
+        m_points = (float *)(m_chrID + ((rand() % m_unk18) * 8));
         return 0;
     }
     return 1;
 }
 
-extern "C" int func_001EC7E8(TskMovePointPath *arg0)
+int TskMovePointPath::nextPointRandom()
 {
-    arg0->m_points = (float *)(arg0->m_chrID + ((rand() % arg0->m_unk18) * 8));
+    m_points = (float *)(m_chrID + ((rand() % m_unk18) * 8));
     return 0;
 }
 
