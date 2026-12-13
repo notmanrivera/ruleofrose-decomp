@@ -16,7 +16,10 @@ extern "C" void X_initFileReadReq(FileReadReq *) asm("__11FileReadReq");
 
 extern "C" void func_0017C754(SctLayer *self);
 extern "C" int func_0017C7B0(SctLayerHeader *hdr);
-extern "C" void func_0017C814(SctGroup *grp);
+// SctGroup::relocate and SctLayer::clearGroupMarks keep extern "C" under their
+// GCC 2 mangled names, as in round 3 of the Duet renames, where member
+// declarations in unk/WrdSrv.h made ee-gcc 2.96 crash on task/tsk_scene.cpp.
+extern "C" void relocate__8SctGroup(SctGroup *grp);
 extern "C" void func_0017C844(SctArea *area, SctCell *cells, int cellNum);
 extern "C" SctCell *func_0017C8B8(SctLayer *self, const float *pos, SctCell *hint, float tolY);
 extern "C" SctCell *func_0017CAA8(SctLayer *self, int groupId, const float *pos, float tolY);
@@ -54,7 +57,7 @@ extern "C" int func_0017C60C(SctLayer *self, SctLayerHeader *hdr, int copy)
 
     self->m_groups = (SctGroup *)((char *)self->m_layer + 0x10);
     for (i = 0; i < self->m_layer->m_groupNum; i++) {
-        func_0017C814(&self->m_groups[i]);
+        relocate__8SctGroup(&self->m_groups[i]);
     }
 
     self->m_cells = self->m_groups[0].m_cells;
@@ -103,7 +106,7 @@ extern "C" int func_0017C7B0(SctLayerHeader *hdr)
 INCLUDE_ASM("asm/nonmatchings/unk/WrdSrv", func_0017C7B0);
 #endif
 
-extern "C" void func_0017C814(SctGroup *grp)
+extern "C" void relocate__8SctGroup(SctGroup *grp)
 {
     if ((grp->m_flags ^ 1) & 1) {
         return;
@@ -326,7 +329,7 @@ extern "C" int func_0017CE74(SctLayer *self, const float *pos, int startGroup, f
 // NON_MATCHING: 203/226 differ, 2 relocs differ (size 0x388, game 0x38C), 165 edits
 #ifdef NON_MATCHING
 extern "C" void *CF0C_zero(void *, int, unsigned int) asm("memset");
-extern "C" void CF0C_clear(int) asm("func_0017DFA8");
+extern "C" void CF0C_clear(int) asm("clearGroupMarks__8SctLayer");
 extern "C" int func_0017CF0C(SctLayer *arg0, int arg1, int arg2, SctGroupPath *arg3)
 {
     int lists[128];
@@ -773,7 +776,7 @@ extern "C" int func_0017DED0(SctLayer *self, int cellId, const float *pos, float
     return -1;
 }
 
-extern "C" void func_0017DFA8(SctLayer *self)
+extern "C" void clearGroupMarks__8SctLayer(SctLayer *self)
 {
     int i;
     SctGroup *grp = self->m_groups;

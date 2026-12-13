@@ -1767,3 +1767,19 @@ isSjisLead__9FntCanvasi = 0x001C02B8; // type:func
 fileExists__FPCc = 0x001BE84C; // type:func
 // cmpU16__FPUsT0: -1/0/1 compare of two unsigned shorts; bsearch comparator for FntCanvas's code table (func_001BFFCC)
 cmpU16__FPUsT0 = 0x001BFFAC; // type:func
+// unk/001D1BEC.cpp, GamMan (detachActor stays an extern "C" function under its mangled name: as a fifth member in game/gamman.h it changes snd/rxmpeg.cpp).
+// detachActor__6GamManUiUi: when func_001D046C(oid) is set: MagSystem::attachActor(chr, -1, 0), and for an ACHR second id (kind 1) clears its m_attachID
+detachActor__6GamManUiUi = 0x001D1BEC; // type:func
+// hasACHR__6GamManUi: index < 0x80 and m_achrTbl[index] != 0
+hasACHR__6GamManUi = 0x001D2AAC; // type:func
+// hasFCHR__6GamManUi: index in 1..0x27F and m_fchrTbl[index] != 0
+hasFCHR__6GamManUi = 0x001D2ADC; // type:func
+// getACHRstat__6GamManUi: returns m_achrTbl[oid & 0x1FF]; used wherever an ACHRstat is needed
+getACHRstat__6GamManUi = 0x001D2B8C; // type:func
+// getObjStat__6GamManUi: for oid kind 5 tries func_001D2D00 first, else m_fchrTbl[oid & 0x1FF]
+getObjStat__6GamManUi = 0x001D2BA8; // type:func
+// unk/WrdSrv.cpp, SctGroup and SctLayer (extern "C" functions under the methods' mangled names).
+// relocate__8SctGroup: once (sets flag bit 0), turns the m_cells file offset into a pointer
+relocate__8SctGroup = 0x0017C814; // type:func
+// clearGroupMarks__8SctLayer: clears the visited bit (bit 31) of every group's flags before a path search
+clearGroupMarks__8SctLayer = 0x0017DFA8; // type:func
