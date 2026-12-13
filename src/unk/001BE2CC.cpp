@@ -143,7 +143,7 @@ extern int D_00727BD0;
 extern "C" int func_001C02F8(FntCanvas *, const unsigned char *);
 extern "C" int func_00243788(const char *, int);
 extern "C" int rxFileClose(int);
-extern "C" int rxFileRead(int, int, int);
+extern "C" int rxFileRead(int, void *, int);
 extern "C" int rxFileSync(int, int);
 extern "C" int func_00247EB8();
 extern "C" int func_00247F00();
@@ -165,34 +165,34 @@ static inline void *gamSub22220() {
 extern "C" void __10FileReader(FileReader *arg0)
 {
     arg0->m_req = 0;
-    arg0->m_fd = -1;
+    arg0->m_unk04 = -1;
 }
 
 extern "C" int func_001BE414(FileReader *);
 
 FileReader::~FileReader()
 {
-    if (m_fd >= 0) {
+    if (m_unk04 >= 0) {
         func_001BE414(this);
     }
 }
 
-extern "C" int func_001BE338(FileReader *arg0, int arg1)
+extern "C" int func_001BE338(FileReader *arg0, const char *arg1)
 {
-    arg0->m_fd = func_00243788((const char *)arg1, 0x8001);
+    arg0->m_unk04 = func_00243788(arg1, 0x8001);
     return 0;
 }
 
-extern "C" int func_001BE36C(FileReader *arg0, int arg1, int arg2, int arg3)
+extern "C" int func_001BE36C(FileReader *arg0, int arg1, void *arg2, int arg3)
 {
     return rxFileRead(arg1, arg2, arg3);
 }
 
-extern "C" int func_001BE38C(FileReader *arg0, int arg1, int arg2)
+extern "C" int func_001BE38C(FileReader *arg0, void *arg1, int arg2)
 {
     int temp_v1;
 
-    temp_v1 = arg0->m_fd;
+    temp_v1 = arg0->m_unk04;
     if (temp_v1 < 0) {
         return -1;
     }
@@ -201,9 +201,9 @@ extern "C" int func_001BE38C(FileReader *arg0, int arg1, int arg2)
 
 extern "C" int func_001BE3C4(FileReader *arg0, int arg1)
 {
-    if (arg1 == arg0->m_fd) {
+    if (arg1 == arg0->m_unk04) {
         rxFileClose(arg1);
-        arg0->m_fd = -1;
+        arg0->m_unk04 = -1;
         return 1;
     }
     rxFileClose(arg1);
@@ -214,7 +214,7 @@ extern "C" int func_001BE414(FileReader *arg0)
 {
     int temp_v1;
 
-    temp_v1 = arg0->m_fd;
+    temp_v1 = arg0->m_unk04;
     if (temp_v1 < 0) {
         return -1;
     }
@@ -242,7 +242,7 @@ extern "C" int func_001BE490(FileReader *arg0, int arg1, int arg2)
 {
     int temp_v1;
 
-    temp_v1 = arg0->m_fd;
+    temp_v1 = arg0->m_unk04;
     if (temp_v1 < 0) {
         return -1;
     }
@@ -255,12 +255,12 @@ extern "C" int func_001BE4C8(FileReader *arg0, int arg1, int *arg2)
     int var_v1;
 
     var_v1 = 0;
-    temp_v0 = arg0->m_fd;
+    temp_v0 = arg0->m_unk04;
     if (temp_v0 >= 0) {
         var_v1 = rxFileSync(temp_v0, 1);
     }
     if (arg2 != 0) {
-        *arg2 = arg0->m_fd;
+        *arg2 = arg0->m_unk04;
     }
     return var_v1 == 0;
 }
@@ -268,7 +268,7 @@ extern "C" int func_001BE4C8(FileReader *arg0, int arg1, int *arg2)
 extern "C" void func_001BE524__10FileReaderP11FileReadReqi(FileReader *self, FileReadReq *theReq, int theA)
 {
     self->m_req = theReq;
-    theReq->m_state = 0;
+    theReq->m_unk04 = 0;
     return (void)func_001BE564(self, theA);
 }
 
@@ -284,45 +284,45 @@ extern int D_002D8FFC;
 extern "C" int func_001BE564(FileReader *self, int arg1)
 {
     while (1) {
-        while ((self->m_req->m_state & 1) == 0) {
+        while ((self->m_req->m_unk04 & 1) == 0) {
             FileReadReq *req = self->m_req;
-            int state = req->m_state;
+            int state = req->m_unk04;
             switch (state >> 1) {
             case 0:
-                if (req->m_path != 0) {
-                    func_001BE338(self, req->m_path);
+                if (req->m_name != 0) {
+                    func_001BE338(self, req->m_name);
                     register FileReadReq *r PS2_REG("$3") = self->m_req;
-                    r->m_fd = self->m_fd;
-                    self->m_req->m_path = 0;
+                    r->m_unk00 = self->m_unk04;
+                    self->m_req->m_name = 0;
                     goto inc_state;
                 }
-                req->m_state = state + 2;
+                req->m_unk04 = state + 2;
                 continue;
             case 1:
-                if (req->m_seekWhence >= 0) {
-                    func_001BE444(self, req->m_fd, req->m_seekOffset, req->m_seekWhence);
-                    self->m_req->m_seekWhence = -1;
+                if (req->m_unk14 >= 0) {
+                    func_001BE444(self, req->m_unk00, req->m_offset, req->m_unk14);
+                    self->m_req->m_unk14 = -1;
                     goto inc_state;
                 }
-                req->m_state = state + 2;
+                req->m_unk04 = state + 2;
                 continue;
             case 2:
                 if (req->m_size > 0) {
-                    func_001BE36C(self, req->m_fd, req->m_buf, req->m_size);
+                    func_001BE36C(self, req->m_unk00, req->m_buf, req->m_size);
                     self->m_req->m_size = 0;
                     goto inc_state;
                 }
-                req->m_state = state + 2;
+                req->m_unk04 = state + 2;
                 continue;
             case 3:
-                if (req->m_closeFlag != 0) {
-                    func_001BE3C4(self, req->m_fd);
-                    self->m_req->m_closeFlag = 0;
+                if (req->m_unk20 != 0) {
+                    func_001BE3C4(self, req->m_unk00);
+                    self->m_req->m_unk20 = 0;
                 inc_state:
-                    self->m_req->m_state++;
+                    self->m_req->m_unk04++;
                     continue;
                 }
-                req->m_state = state + 2;
+                req->m_unk04 = state + 2;
                 return 0;
             default:
                 return 0;
@@ -347,14 +347,14 @@ extern "C" int func_001BE564(FileReader *self, int arg1)
                 return 1;
             }
         }
-        self->m_req->m_state++;
+        self->m_req->m_unk04++;
     }
 }
 
 extern "C" void __11FileReadReq(FileReadReq *arg0)
 {
     memset((void *)arg0, 0, 0x24);
-    arg0->m_fd = -1;
+    arg0->m_unk00 = -1;
 }
 
 extern "C" int func_001BE768(const char *theName)
