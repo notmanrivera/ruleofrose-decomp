@@ -1646,3 +1646,6 @@ nextPointLoop__16TskMovePointPath = 0x001EC72C; // type:func
 nextPointRandomN__16TskMovePointPath = 0x001EC774; // type:func
 // nextPointRandom__16TskMovePointPath: random point forever
 nextPointRandom__16TskMovePointPath = 0x001EC7E8; // type:func
+// unk/TskMtnMove.cpp, TskMtnMove.
+// isMotionDone__10TskMtnMove: DogActor func_0010A834 on D_006FE6A0[m_chrID] == 0; ACHRstat func_001D9F40 returns it for its motion task (+0x3D0)
+isMotionDone__10TskMtnMove = 0x001E8F88; // type:func

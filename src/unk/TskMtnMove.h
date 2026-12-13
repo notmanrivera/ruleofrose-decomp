@@ -24,6 +24,7 @@ public:
     unsigned char m_pad70[0x10];        // +0x70..+0x7F
     int (TskMtnMove::*m_func)();        // +0x80 (8 bytes)
 
+    int isMotionDone();
     virtual int get_task_type() { return 0; }
     virtual void pause(bool);
     virtual void init() {}

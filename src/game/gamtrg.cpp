@@ -1,6 +1,7 @@
 #include "include_asm.h"
 #include "game/gamtrg.h"
 #include "game/gamman.h"
+#include "unk/TskMtnMove.h"
 #include "sdk/string.h"
 #include "mag/magsystem.h"
 #include "unk/0020ED9C.h"
@@ -83,7 +84,6 @@ extern "C" int *func_001D7F48(void *, float *, int);
 extern "C" int func_001F6878(unsigned int);
 extern "C" void *X_alloc__9BedMemory(void *, int, const char *, int, int, int) asm("alloc__9BedMemoryiPCciii");
 extern "C" int X_heapFree(void *) asm("heapFree__FPv");
-extern "C" void func_001E8F88(int);
 extern "C" int *func_001D811C(void *, int, void *, int);
 extern "C" int func_001333C0(void *, int, float);
 extern "C" void X___builtin_delete(void *) asm("__builtin_delete");
@@ -780,11 +780,12 @@ extern "C" void func_001D9F10(ACHRstat *arg0, int arg1)
     func_001DA07C(arg0);
 }
 
-extern "C" void func_001D9F40(ACHRstat *arg0)
+extern "C" int func_001D9F40(ACHRstat *arg0)
 {
     if (func_001E7D7C(&D_007A3D80, arg0->m_mtnTaskID) != 0) {
-        return func_001E8F88(arg0->m_unk3D0);
+        return ((TskMtnMove *)arg0->m_unk3D0)->isMotionDone();
     }
+    return 0;
 }
 
 extern "C" float func_00133440(void *, int);

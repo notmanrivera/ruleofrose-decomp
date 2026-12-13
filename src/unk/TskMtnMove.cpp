@@ -74,9 +74,9 @@ INCLUDE_ASM("asm/nonmatchings/unk/TskMtnMove", func_001E85D0);
 
 INCLUDE_ASM("asm/nonmatchings/unk/TskMtnMove", func_001E89C0);
 
-extern "C" int func_001E8F88(TskMtnMove *self)
+int TskMtnMove::isMotionDone()
 {
-    return func_0010A834__8DogActor((void *)((int)&D_006FE6A0 + (self->m_chrID * 0x4D0))) == 0;
+    return func_0010A834__8DogActor((void *)((int)&D_006FE6A0 + (m_chrID * 0x4D0))) == 0;
 }
 
 extern "C" int func_001E8FBC()
