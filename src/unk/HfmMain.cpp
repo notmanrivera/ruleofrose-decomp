@@ -96,11 +96,20 @@ struct HfmMain : EmyMain {
     int m_unk230;                       // +0x230
     int m_unk234;                       // +0x234
     int m_unk238;                       // +0x238
+
+    ~HfmMain();
+    void updateState();
+    void execState();
+    int enterState();
 };
 STATIC_ASSERT(sizeof(HfmMain) == 0x23C, HfmMain_size);
 
 struct HfmOutWalk : EmyOut {
     int m_unk38;                        // +0x38
+
+    void enter();
+    int exec();
+    void exit();
 };
 STATIC_ASSERT(sizeof(HfmOutWalk) == 0x3C, HfmOutWalk_size);
 
@@ -110,14 +119,24 @@ struct HfmOutSlap : EmyOut {
     int m_unk40;                        // +0x40
     int m_unk44;                        // +0x44
     int m_unk48;                        // +0x48
+
+    void enter();
+    void exit();
 };
 STATIC_ASSERT(sizeof(HfmOutSlap) == 0x4C, HfmOutSlap_size);
 
 struct HfmOutBreak : EmyOut {
+    void enter();
+    int exec();
+    void exit();
 };
 
 struct HfmOutWalk2 : EmyOut {
     int m_unk38;                        // +0x38
+
+    void enter();
+    int exec();
+    void exit();
 };
 STATIC_ASSERT(sizeof(HfmOutWalk2) == 0x3C, HfmOutWalk2_size);
 
@@ -141,29 +160,49 @@ struct HfmOutRide : EmyOut {
     int m_unk84;                        // +0x84
     unsigned char m_pad88[0xC];         // +0x88..+0x93
     float m_unk94;                      // +0x94
+
+    void enter();
+    int exec();
+    void exit();
 };
 STATIC_ASSERT(sizeof(HfmOutRide) == 0x98, HfmOutRide_size);
 
 struct HfmOutDead : EmyOut {
+    void enter();
+    int exec();
+    void exit();
 };
 
 struct HfmOutWin : EmyOut {
     float m_unk38;                      // +0x38
+
+    void enter();
+    int exec();
+    void exit();
 };
 STATIC_ASSERT(sizeof(HfmOutWin) == 0x3C, HfmOutWin_size);
 
 struct HfmOutBitten : EmyOut {
     int m_unk38;                        // +0x38
+
+    void enter();
+    int exec();
+    void exit();
 };
 
 struct HfmOutCounter : EmyOut {
     int m_unk38;                        // +0x38
     int m_unk3C;                        // +0x3C
     int m_unk40;                        // +0x40
+
+    void enter();
+    int exec();
+    void exit();
 };
 STATIC_ASSERT(sizeof(HfmOutCounter) == 0x44, HfmOutCounter_size);
 
 struct HfmOutTest : EmyOut {
+    void enter();
 };
 
 extern int _vt$7HfmMain;
@@ -174,7 +213,6 @@ extern int D_00727AE4;
 extern int D_00727B1C;
 extern int D_007B2580;
 
-extern "C" void Xv___builtin_delete(void *) asm("__builtin_delete");
 extern "C" int X_EmyMain__vfunc_01(EmyMain *, int) asm("EmyMain__vfunc_01");
 extern "C" int func_00103DE4(void);
 extern "C" int func_0010423C(int, int);
@@ -521,13 +559,10 @@ extern "C" void func_00145020(HfmMain *self) {
     self->m_unk238 = 0;
 }
 
-extern "C" void HfmMain__vfunc_01(HfmMain *self, int flags)
+HfmMain::~HfmMain()
 {
-    self->m_vtbl = &_vt$7HfmMain;
-    X_EmyMain__vfunc_01(self, 0);
-    if (flags & 1) {
-        return Xv___builtin_delete(self);
-    }
+    m_vtbl = &_vt$7HfmMain;
+    X_EmyMain__vfunc_01(this, 0);
 }
 
 extern "C" void func_001452FC(HfmMain *self)
@@ -599,8 +634,9 @@ extern "C" void HfmMain__vfunc_04(HfmMain *self)
     }
 }
 
-extern "C" void HfmMain__vfunc_05(HfmMain *self)
+void HfmMain::updateState()
 {
+    HfmMain *self = this;
     int flags;
     int next;
     int res;
@@ -630,8 +666,9 @@ extern "C" void HfmMain__vfunc_05(HfmMain *self)
     self->m_flags30 = 0;
 }
 
-extern "C" void HfmMain__vfunc_06(HfmMain *self)
+void HfmMain::execState()
 {
+    HfmMain *self = this;
     EmyOut *curOut;
     HfmVtblEntry *vt;
 
@@ -651,8 +688,9 @@ static inline bool HfmStateBelowLimit(int state) { return state < 0xA; }
 static inline void HfmWriteFlag(char *slot, int value) { *(int *)(slot + 0x200) = value; }
 static inline void HfmWriteStateFlag(int self, int index, int value) { char *slot = (char *)((index * 4) + self); HfmWriteFlag(slot, value); }
 
-extern "C" int HfmMain__vfunc_02(HfmMain *self)
+int HfmMain::enterState()
 {
+    HfmMain *self = this;
     int cur;
     EmyOut *obj;
     HfmVtblEntry *vt;
@@ -740,8 +778,9 @@ extern "C" void func_0014582C(HfmMain *self, int delta)
     self->m_unk234 = (v < 0) ? 0 : v;
 }
 
-extern "C" void HfmOutWalk__vfunc_02(HfmOutWalk *self)
+void HfmOutWalk::enter()
 {
+    HfmOutWalk *self = this;
     func_00166DA4(self, 0x64);
     func_001680A0(self, 0xC, 0);
     self->m_unk04 = 0;
@@ -749,8 +788,9 @@ extern "C" void HfmOutWalk__vfunc_02(HfmOutWalk *self)
     self->m_owner->m_unk150 = 0;
 }
 
-extern "C" int HfmOutWalk__vfunc_03(HfmOutWalk *self)
+int HfmOutWalk::exec()
 {
+    HfmOutWalk *self = this;
     float sp[4];
     int step;
     int state;
@@ -869,7 +909,7 @@ extern "C" void func_00145CC8(HfmOutWalk *self, int arg1)
     func_00145D44(self, 3);
 }
 
-extern "C" void HfmOutWalk__vfunc_04(void)
+void HfmOutWalk::exit()
 {
     func_00166AD0();
 }
@@ -882,8 +922,9 @@ extern "C" void func_00145D44(HfmOutWalk *self, int state)
     }
 }
 
-extern "C" void HfmOutSlap__vfunc_02(HfmOutSlap *self)
+void HfmOutSlap::enter()
 {
+    HfmOutSlap *self = this;
     self->m_unk44 = 0x2D;
     self->m_unk38 = 0;
     self->m_unk3C = 0;
@@ -897,21 +938,23 @@ extern "C" void HfmOutSlap__vfunc_02(HfmOutSlap *self)
 
 INCLUDE_ASM("asm/nonmatchings/unk/HfmMain", HfmOutSlap__vfunc_03);
 
-extern "C" void HfmOutSlap__vfunc_04(void)
+void HfmOutSlap::exit()
 {
     func_00166AD0();
 }
 
-extern "C" void HfmOutBreak__vfunc_02(HfmOutBreak *self)
+void HfmOutBreak::enter()
 {
+    HfmOutBreak *self = this;
     func_00166DA4(self, 0x64);
     self->m_unk04 = 0;
     func_0016649C(self->m_owner, 0);
     self->m_owner->m_unk150 = 0;
 }
 
-extern "C" int HfmOutBreak__vfunc_03(HfmOutBreak *self)
+int HfmOutBreak::exec()
 {
+    HfmOutBreak *self = this;
     int state = self->m_unk04;
 
     switch (state) {
@@ -930,13 +973,14 @@ extern "C" int HfmOutBreak__vfunc_03(HfmOutBreak *self)
     return -1;
 }
 
-extern "C" void HfmOutBreak__vfunc_04(void)
+void HfmOutBreak::exit()
 {
     func_00166AD0();
 }
 
-extern "C" void HfmOutWalk2__vfunc_02(HfmOutWalk2 *self)
+void HfmOutWalk2::enter()
 {
+    HfmOutWalk2 *self = this;
     func_00166DA4(self, 0x64);
     func_001680A0(self, 0xC, 0);
     self->m_unk04 = 0;
@@ -944,8 +988,9 @@ extern "C" void HfmOutWalk2__vfunc_02(HfmOutWalk2 *self)
     self->m_owner->m_unk150 = 0;
 }
 
-extern "C" int HfmOutWalk2__vfunc_03(HfmOutWalk2 *self)
+int HfmOutWalk2::exec()
 {
+    HfmOutWalk2 *self = this;
     float sp[4];
     int step;
     int state;
@@ -1078,7 +1123,7 @@ extern "C" void func_00146944(HfmOutWalk2 *self, int anim)
     func_001F603C(self->m_unk00, anim, -1, 0x100, v, 32769.0f, 1);
 }
 
-extern "C" void HfmOutWalk2__vfunc_04(void)
+void HfmOutWalk2::exit()
 {
     func_00166AD0();
 }
@@ -1091,15 +1136,17 @@ extern "C" void func_001469CC(HfmOutWalk2 *self, int state)
     }
 }
 
-extern "C" void HfmOutRide__vfunc_02(HfmOutRide *self)
+void HfmOutRide::enter()
 {
+    HfmOutRide *self = this;
     func_00166DA4(self, 0x64);
     self->m_owner->m_unk150 = 0;
     func_00146AE4(self);
 }
 
-extern "C" int HfmOutRide__vfunc_03(HfmOutRide *self)
+int HfmOutRide::exec()
 {
+    HfmOutRide *self = this;
     int mode;
     int ret;
     int res;
@@ -1125,8 +1172,9 @@ block_11:
     return ret;
 }
 
-extern "C" void HfmOutRide__vfunc_04(HfmOutRide *self)
+void HfmOutRide::exit()
 {
+    HfmOutRide *self = this;
     func_00166AD0();
     ((HfmMain *)self->m_owner)->m_unk238 = 0;
 }
@@ -1687,8 +1735,9 @@ struct HfmEffParam {
     int m_num;
     int m_pad[20];
 };
-extern "C" void HfmOutDead__vfunc_02(HfmOutDead *self)
+void HfmOutDead::enter()
 {
+    HfmOutDead *self = this;
     HfmVec4 vec;
     HfmEffParam param;
     int off = 0x837E0;
@@ -1724,18 +1773,19 @@ extern "C" void HfmOutDead__vfunc_02(HfmOutDead *self)
     ((EmyObjStatView *)self->m_unk08)->m_flags |= 0x2000;
 }
 
-extern "C" int HfmOutDead__vfunc_03(void)
+int HfmOutDead::exec()
 {
     return -1;
 }
 
-extern "C" void HfmOutDead__vfunc_04(void)
+void HfmOutDead::exit()
 {
     func_00166AD0();
 }
 
-extern "C" void HfmOutWin__vfunc_02(HfmOutWin *self)
+void HfmOutWin::enter()
 {
+    HfmOutWin *self = this;
     self->m_unk38 = func_001044B8(114.99999237060547f, 172.49998474121094f);
     func_00166DA4(self, 0x64);
     func_00166F50(self, self->m_unk14, self->m_unk38);
@@ -1743,8 +1793,9 @@ extern "C" void HfmOutWin__vfunc_02(HfmOutWin *self)
     self->m_owner->m_unk150 = 0;
 }
 
-extern "C" int HfmOutWin__vfunc_03(HfmOutWin *self)
+int HfmOutWin::exec()
 {
+    HfmOutWin *self = this;
     if ((self->m_unk04 == 0) && (self->m_unk24 != 0)) {
         func_00202F10(self->m_owner->m_unk1F0);
         func_001680A0(self, 0x16, 0x100);
@@ -1753,19 +1804,21 @@ extern "C" int HfmOutWin__vfunc_03(HfmOutWin *self)
     return -1;
 }
 
-extern "C" void HfmOutWin__vfunc_04(void)
+void HfmOutWin::exit()
 {
     func_00166AD0();
 }
 
-extern "C" void HfmOutBitten__vfunc_02(HfmOutBitten *self)
+void HfmOutBitten::enter()
 {
+    HfmOutBitten *self = this;
     self->m_unk04 = 0;
     func_001680A0(self, 0xD, 0x100);
 }
 
-extern "C" int HfmOutBitten__vfunc_03(HfmOutBitten *self)
+int HfmOutBitten::exec()
 {
+    HfmOutBitten *self = this;
     int ret = -1;
     if (func_001442DC(self->m_unk00) == -1 && self->m_unk04 == 0) {
         func_00144308(1);
@@ -1806,13 +1859,14 @@ extern "C" int HfmOutBitten__vfunc_03(HfmOutBitten *self)
     return ret;
 }
 
-extern "C" void HfmOutBitten__vfunc_04(void)
+void HfmOutBitten::exit()
 {
     func_00166AD0();
 }
 
-extern "C" void HfmOutCounter__vfunc_02(HfmOutCounter *self)
+void HfmOutCounter::enter()
 {
+    HfmOutCounter *self = this;
     self->m_owner->m_unk150 = 0;
     func_001680A0(self, 0x34, 0);
     func_001694CC(self, 0x13);
@@ -1824,8 +1878,9 @@ extern "C" void HfmOutCounter__vfunc_02(HfmOutCounter *self)
     func_00166DA4(self, 0x64);
 }
 
-extern "C" int HfmOutCounter__vfunc_03(HfmOutCounter *self)
+int HfmOutCounter::exec()
 {
+    HfmOutCounter *self = this;
     int ret = -1;
 
     switch (self->m_unk04) {
@@ -1876,13 +1931,14 @@ extern "C" int HfmOutCounter__vfunc_03(HfmOutCounter *self)
     return ret;
 }
 
-extern "C" void HfmOutCounter__vfunc_04(void)
+void HfmOutCounter::exit()
 {
     func_00166AD0();
 }
 
-extern "C" void HfmOutTest__vfunc_02(HfmOutTest *self)
+void HfmOutTest::enter()
 {
+    HfmOutTest *self = this;
     self->m_unk04 = 0;
     func_001680A0(self, 0x10, 0);
     self->m_owner->m_unk150 = 0;
