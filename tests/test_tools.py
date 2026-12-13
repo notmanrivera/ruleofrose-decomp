@@ -298,5 +298,23 @@ def port_sources_stay_out_of_the_ps2_build():
     assert all(sf.game_source(p.relative_to(sf.ROOT / "src")) for p in sf.game_sources())
 
 
+@case
+def pine_requests_and_replies():
+    # pcsx2/PINE.cpp: u32 size (itself included), opcodes back to back;
+    # reply: u32 size, status byte, results in order
+    import struct
+    import pine
+    cmds = [(pine.READ32, 0x0082A010), (pine.WRITE32, 0x0082A018, 1), (pine.STATUS,), (pine.SAVE_STATE, 3)]
+    req = pine.encode(cmds)
+    assert req == struct.pack("<I", 4 + 5 + 9 + 1 + 2) + b"\2\x10\xA0\x82\0" + b"\6\x18\xA0\x82\0\1\0\0\0" + b"\x0F" + b"\x09\3"
+    rep = struct.pack("<IB", 13, 0) + struct.pack("<II", 0xDEADBEEF, 1)
+    assert pine.decode(cmds, rep) == [0xDEADBEEF, None, 1, None]
+    try:
+        pine.decode(cmds, struct.pack("<IB", 5, 0xFF))
+        raise AssertionError("a failed batch must raise")
+    except pine.PineError:
+        pass
+
+
 if __name__ == "__main__":
     sys.exit(1 if FAILS else 0)
