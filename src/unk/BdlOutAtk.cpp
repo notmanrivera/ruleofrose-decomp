@@ -1,18 +1,9 @@
 #include "include_asm.h"
-#include "emy/emy.h"
+#include "unk/BdlOutAtk.h"
 
 struct BdlPos {
     unsigned long long xy;
     int z;
-};
-
-struct BdlOutAtk : public EmyOut {
-    int m_unk38;                        // +0x38
-    int m_unk3C;                        // +0x3C
-};
-
-struct BdlOutWin : public EmyOut {
-    float m_unk38;                      // +0x38
 };
 
 struct BdlDeadEffParam {
@@ -49,8 +40,9 @@ extern "C" void func_001D1410(void *, int, int);
 extern "C" void func_001DA228(void *, int, void *);
 extern "C" void func_00202F10(void *);
 
-extern "C" void BdlOutAtk__vfunc_02(BdlOutAtk *self)
+void BdlOutAtk::enter()
 {
+    BdlOutAtk *self = this;
     unsigned short val;
     func_00166DA4(self, 0x64);
     self->m_unk38 = 0;
@@ -67,13 +59,14 @@ extern "C" void BdlOutAtk__vfunc_02(BdlOutAtk *self)
 
 INCLUDE_ASM("asm/nonmatchings/unk/BdlOutAtk", BdlOutAtk__vfunc_03);
 
-extern "C" void BdlOutAtk__vfunc_04()
+void BdlOutAtk::exit()
 {
     func_00166AD0();
 }
 
-extern "C" void BdlOutWin__vfunc_02(BdlOutWin *self)
+void BdlOutWin::enter()
 {
+    BdlOutWin *self = this;
     func_001680A0(self, 0x15, 0x100);
     int snd = func_001694CC(self, 0xD);
     self->m_unk2C = snd;
@@ -81,8 +74,9 @@ extern "C" void BdlOutWin__vfunc_02(BdlOutWin *self)
     self->m_unk04 = 1;
 }
 
-extern "C" int BdlOutWin__vfunc_03(BdlOutWin *self)
+int BdlOutWin::exec()
 {
+    BdlOutWin *self = this;
     if ((self->m_unk04 == 0) && (func_001679B4(self, self->m_unk14, 1, self->m_unk38, 0.7853981405496597f) != 0)) {
         func_00202F10(self->m_owner->m_unk1F0);
         self->m_unk04 = 1;
@@ -90,7 +84,7 @@ extern "C" int BdlOutWin__vfunc_03(BdlOutWin *self)
     return -1;
 }
 
-extern "C" void BdlOutWin__vfunc_04()
+void BdlOutWin::exit()
 {
     func_00166AD0();
 }
@@ -125,12 +119,12 @@ extern "C" void BdlOutDead__vfunc_02(EmyOut *self)
 INCLUDE_ASM("asm/nonmatchings/unk/BdlOutAtk", BdlOutDead__vfunc_02);
 #endif
 
-extern "C" int BdlOutDead__vfunc_03()
+int BdlOutDead::exec()
 {
     return -1;
 }
 
-extern "C" void BdlOutDead__vfunc_04()
+void BdlOutDead::exit()
 {
     func_00166AD0();
 }
