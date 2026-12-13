@@ -2,6 +2,13 @@
 #define UNK_DWFOUTATKFAR_H
 
 #include "emy/emy.h"
+#include "game/gamflags.h"
+
+struct DwfGameStateView : public MagGameState {
+    unsigned char m_pad18C[0x440];      // +0x18C..+0x5CB
+    int m_unk5CC;                       // +0x5CC
+    int m_unk5D0;                       // +0x5D0
+};
 
 struct DwfOutAtkFar : public EmyOut {
     int m_unk38;                        // +0x38

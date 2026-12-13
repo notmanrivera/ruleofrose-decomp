@@ -4,6 +4,8 @@
 #include "game/gamman.h"
 #include "unk/DwfMain.h"
 #include "game/gamsnd.h"
+extern float D_002F1090[];
+extern "C" void func_001D89C4(ObjStat *, float *);
 struct EmyOutView;
 extern GamTaskMan D_007A3D80;
 extern "C" void func_00160998(DwfOutAtkFar *, int *);
@@ -31,7 +33,6 @@ struct DwfAtkFarParam {
     unsigned char m_pad14[0x1C];        // +0x14..+0x2F
 };
 
-extern void *D_007B205C;
 extern int D_007B2580;
 
 extern "C" int func_0010423C(int, int);
@@ -259,7 +260,7 @@ void DwfOutStared::exit()
 void DwfOutWin::enter()
 {
     DwfOutWin *self = this;
-    if (*(int *)((char *)D_007B205C + 0x5CC) != 0) {
+    if (((DwfGameStateView *)D_007B205C)->m_unk5CC != 0) {
         func_001687BC(self, 0x44, 0);
         func_00166EB4(self, 0x64);
         self->m_unk38 = 0;
@@ -277,7 +278,7 @@ void DwfOutWin::enter()
 int DwfOutWin::exec()
 {
     DwfOutWin *self = this;
-    if (*(int *)((char *)D_007B205C + 0x5CC) != 0) {
+    if (((DwfGameStateView *)D_007B205C)->m_unk5CC != 0) {
         func_00160E44(self);
     } else {
         func_00160D94(self);
@@ -311,7 +312,69 @@ extern "C" void func_00160D94(DwfOutWin *self)
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/unk/DwfOutAtkFar", func_00160E44);
+static inline void DwfWinClearFlags(DwfOutWin *self)
+{
+    func_0016649C(self->m_owner, 0);
+    func_001D10D0(&D_007812C0, (unsigned int)self->m_unk00, 0x400);
+    func_001D1410(&D_007812C0, (unsigned int)self->m_unk00, 0x40);
+    func_001D10D0(&D_007812C0, (unsigned int)self->m_unk00, 0x10000000);
+    func_001D10D0(&D_007812C0, (unsigned int)self->m_unk00, 0x400);
+}
+
+extern "C" void func_00160E44(DwfOutWin *self)
+{
+    unsigned short s;
+    int val;
+    switch (self->m_unk04) {
+    case 0:
+        if (((DwfGameStateView *)D_007B205C)->m_unk5D0 != 0 || self->m_owner->m_unk14 != 0) {
+            func_001687BC(self, 8, 0);
+            self->m_unk04 = 1;
+        } else if (!DwfAnimDone(&D_007812C0, self)) {
+            if (++self->m_unk38 == 0x11) {
+                func_001694CC(self, 2);
+            }
+        } else {
+            self->m_unk38 = 0;
+            func_001687BC(self, 0x44, 0);
+            func_001D89C4((ObjStat *)self->m_unk08, D_002F1090);
+        }
+        break;
+    case 1:
+        DwfWinClearFlags(self);
+        func_0016649C(self->m_owner, 0);
+        if (DwfAnimDone(&D_007812C0, self)) {
+            DwfAtkFarParam arg;
+            arg.m_target = self->m_unk14;
+            arg.m_unk08 = 0x15;
+            arg.m_angle = 1.5707963109016418f;
+            arg.m_dist = 20.0f;
+            func_001F9D90(self->m_unk00, &arg);
+            func_001694CC(self, 0xB);
+            self->m_unk04 = 2;
+        }
+        break;
+    case 2:
+        DwfWinClearFlags(self);
+        {
+            int taskId = ((DwfObjStatView *)self->m_unk08)->m_unk3E0;
+            if (func_001E7D7C(&D_007A3D80, taskId) == 0) {
+            func_001DA228((void *)self->m_unk08, 0x67, &val);
+            func_001D1410(&D_007812C0, (unsigned int)val, 0x04000000);
+            s = 0xA00;
+            func_001DA740((ACHRstat *)self->m_unk08, 0x66, &s);
+            val = 0;
+            func_001DA740((ACHRstat *)self->m_unk08, 0x67, &val);
+            self->m_unk04 = 4;
+            func_001687BC(self, 0xD, 0);
+            }
+        }
+        break;
+    case 4:
+        DwfWinClearFlags(self);
+        break;
+    }
+}
 
 void DwfOutWin::exit()
 {
