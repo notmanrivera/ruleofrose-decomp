@@ -1,4 +1,5 @@
 #include "include_asm.h"
+#include "m2c.h"
 #include "unk/EffBreath2Prim.h"
 #include "sdk/math.h"
 #include "sdk/string.h"
@@ -29,7 +30,6 @@ extern "C" int func_0021E5A0(int, int, int);
 extern "C" int func_0021E688(int);
 extern "C" int func_0016F55C(EffBreath2Ground *, Param_f55c *);
 
-struct m2c_block12 { int w[3]; };
 struct m2c_block16 { int w[4]; };
 
 struct EffCamStub {

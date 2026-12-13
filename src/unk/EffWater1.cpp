@@ -1,4 +1,5 @@
 #include "include_asm.h"
+#include "m2c.h"
 #include "unk/EffWater1.h"
 #include "mw/i3d.h"
 #include "bed/bedmemory.h"
@@ -68,7 +69,6 @@ struct EffTexWrap {
 
 struct MfVec { int w[4]; } __attribute__((aligned(8)));
 struct SteamV4 { float x; float y; int z; int w; } __attribute__((aligned(8)));
-struct m2c_block12 { int w[3]; };
 struct m2c_block16 { int w[4]; };
 
 struct Stack8DD8 {

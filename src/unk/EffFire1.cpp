@@ -1,4 +1,5 @@
 #include "include_asm.h"
+#include "m2c.h"
 #include "unk/EffFire1.h"
 #include "game/gamtrg.h"
 #include "game/gamman.h"
@@ -73,7 +74,6 @@ static inline EffVec4A8 MakeEffVec4A8(float x, float y, float z, float w)
 extern "C" void X_Fire2_func_00237340(void *) asm("func_00237340");
 extern "C" void func_002378B0(void *, void *, void *);
 extern "C" void func_00237A40(void *, void *, void *);
-struct m2c_block12 { int w[3]; };
 struct m2c_block16 { int w[4]; };
 struct m2c_block32 { int w[8]; };
 extern "C" int func_0016AD94();
