@@ -948,3 +948,20 @@ exec__14DwfOutIrritate = 0x00161BD4; // type:func size:0x1B8
 exit__14DwfOutIrritate = 0x00161D8C; // type:func size:0x1C
 // name: Duet 2026-12 (slot 4 of EmyOut)
 exit__10DwfOutDead = 0x00162630; // type:func size:0x2C
+
+// name: Duet 2026-12 (slot 1 of EmyMain)
+_$_7GotMain = 0x00158798; // type:func size:0x60
+// name: Duet 2026-12 (slot 5 of EmyMain)
+updateState__7GotMain = 0x00158CA4; // type:func size:0xB8
+// name: Duet 2026-12 (slot 6 of EmyMain)
+execState__7GotMain = 0x00158D5C; // type:func size:0x7C
+// name: Duet 2026-12 (slot 2 of EmyMain)
+enterState__7GotMain = 0x00158DD8; // type:func size:0xC8
+// name: Duet 2026-12 (slot 3 of EmyOut)
+exec__11GotOutParts = 0x0015A034; // type:func size:0x8
+// name: Duet 2026-12 (slot 4 of EmyOut)
+exit__11GotOutParts = 0x0015A03C; // type:func size:0x1C
+// name: Duet 2026-12 (slot 2 of EmyOut)
+enter__10GotOutTest = 0x0015A058; // type:func size:0x8
+// name: Duet 2026-12 (slot 3 of EmyOut)
+exec__10GotOutTest = 0x0015A060; // type:func size:0x11C

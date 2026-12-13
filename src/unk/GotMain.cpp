@@ -1,5 +1,5 @@
 #include "include_asm.h"
-#include "emy/emy.h"
+#include "unk/GotMain.h"
 #include "game/gamman.h"
 #include "game/gamtrg.h"
 #include "mag/magsystem.h"
@@ -24,22 +24,7 @@ struct GotObjStatView {
     int m_partsFlags;                   // +0x3EC
 };
 
-struct GotMain : EmyMain {
-    int m_condFlags[0x18];              // +0x204..+0x263
-    signed char m_unk264;               // +0x264
-    unsigned char m_unk265;             // +0x265
-    unsigned char m_pad266[2];          // +0x266..+0x267
-    int m_unk268;                       // +0x268
-    int m_unk26C;                       // +0x26C
-};
 STATIC_ASSERT(sizeof(GotMain) == 0x270, GotMain_size);
-
-struct GotOutParts : EmyOut {
-};
-
-struct GotOutTest : EmyOut {
-    GotOutTest(GotMain *owner);
-};
 
 extern int _vt$7GotMain;
 extern int _vt$15DwfOutDisappear;
@@ -58,7 +43,6 @@ extern int _vt$14DwfOutIrritate;
 extern int _vt$11GotOutParts;
 extern int _vt$10GotOutTest;
 
-extern "C" void Xv___builtin_delete(void *) asm("__builtin_delete");
 extern "C" int X_EmyMain__vfunc_01(EmyMain *, int) asm("EmyMain__vfunc_01");
 extern "C" int func_001637CC(void *, int);
 extern "C" int func_00165734(...);
@@ -255,13 +239,10 @@ extern "C" void func_001583D4(GotMain *self)
 INCLUDE_ASM("asm/nonmatchings/unk/GotMain", func_001583D4);
 #endif
 
-extern "C" void GotMain__vfunc_01(GotMain *self, int flags)
+GotMain::~GotMain()
 {
-    self->m_vtbl = &_vt$7GotMain;
-    X_EmyMain__vfunc_01(self, 0);
-    if (flags & 1) {
-        return Xv___builtin_delete(self);
-    }
+    m_vtbl = &_vt$7GotMain;
+    X_EmyMain__vfunc_01(this, 0);
 }
 
 extern "C" void GotMain__vfunc_04(GotMain *self)
@@ -405,8 +386,9 @@ extern "C" void GotMain__vfunc_04(GotMain *self)
     }
 }
 
-extern "C" void GotMain__vfunc_05(GotMain *self)
+void GotMain::updateState()
 {
+    GotMain *self = this;
     int flags;
     int next;
     int res;
@@ -439,8 +421,9 @@ extern "C" void GotMain__vfunc_05(GotMain *self)
     self->m_flags30 = 0;
 }
 
-extern "C" void GotMain__vfunc_06(GotMain *self)
+void GotMain::execState()
 {
+    GotMain *self = this;
     EmyOut *curOut;
     GotVtblEntry *vt;
 
@@ -456,8 +439,9 @@ extern "C" void GotMain__vfunc_06(GotMain *self)
     self->m_nextState = ((int (*)(void *))vt->m_fn)((char *)curOut + vt->m_delta);
 }
 
-extern "C" int GotMain__vfunc_02(GotMain *self)
+int GotMain::enterState()
 {
+    GotMain *self = this;
     int v;
     EmyOut *obj;
     GotVtblEntry *vt;
@@ -909,18 +893,19 @@ extern "C" void GotOutParts__vfunc_02(GotOutParts *self)
     self->m_unk04 = 0;
 }
 
-extern "C" int GotOutParts__vfunc_03(void)
+int GotOutParts::exec()
 {
     return -1;
 }
 
-extern "C" void GotOutParts__vfunc_04(void)
+void GotOutParts::exit()
 {
     func_00166AD0();
 }
 
-extern "C" void GotOutTest__vfunc_02(GotOutTest *self)
+void GotOutTest::enter()
 {
+    GotOutTest *self = this;
     self->m_unk04 = 0;
 }
 
@@ -933,8 +918,9 @@ static inline int GotAnimDone(EmyOut *self)
     return ret;
 }
 
-extern "C" int GotOutTest__vfunc_03(GotOutTest *self)
+int GotOutTest::exec()
 {
+    GotOutTest *self = this;
     switch (self->m_unk04) {
     case 0:
         func_001685C0(self, 0x36, 0);
