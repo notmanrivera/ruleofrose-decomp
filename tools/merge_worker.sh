@@ -27,8 +27,9 @@
 #    With --defer the build runs in the background after the reset (it keeps
 #    the merge lock, so the next merge waits for it): the worker gets its next
 #    batch at once instead of after the build. match.py already passed, so the
-#    build rarely fails; when it does, build/workers/BUILD_FAILED says so and
-#    tools/orca/next_batch.sh stops every worker until it is dealt with.
+#    build rarely fails; when it does, build/workers/BUILD_FAILED says so,
+#    tools/orca/next_batch.sh stops every worker and this script refuses to
+#    merge (--check still runs) until it is dealt with.
 # 4. Resets the worker's branch to the result (only if its tree is clean),
 #    and prints the progress before and after.
 set -eu
@@ -81,6 +82,15 @@ if [ "$CHECK" != "--check" ]; then
   done
   echo "$NAME pid $$ since $(date '+%F %T')" > "$L/owner"
   trap 'rm -rf "$L"' EXIT INT TERM
+  # A deferred build that failed (see 3) left its merge on the branch: no
+  # merge on top of it until someone has looked (the file is checked with the
+  # lock held, so a deferred build still running is waited for first).
+  if [ -e "$MAIN/build/workers/BUILD_FAILED" ]; then
+    echo "refusing: a deferred build failed and nobody has dealt with it yet:"
+    cat "$MAIN/build/workers/BUILD_FAILED"
+    echo "fix the branch, then remove build/workers/BUILD_FAILED"
+    exit 1
+  fi
 fi
 BRANCH="$(git branch --show-current)"
 [ "$CHECK" = "--check" ] || ! dirty || { echo "$MAIN has uncommitted changes"; exit 1; }
