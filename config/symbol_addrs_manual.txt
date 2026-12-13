@@ -1675,3 +1675,6 @@ clearLines__14DisplayMessage = 0x001F6D84; // type:func
 // unk/SeManager.cpp, SeManager (vtable stored by the constructor itself).
 // __9SeManager: m_count = 0, stores _vt$9SeManager; ScenePlay's ctor (func_001F7D54) calls it on its m_seManager
 __9SeManager = 0x001F6EDC; // type:func
+// unk/DisplayMessage.cpp, free function.
+// vecMoveByYaw__FPfff: pos[0] += sinf(a) * d; pos[2] += cosf(a) * d (y kept)
+vecMoveByYaw__FPfff = 0x001F6B28; // type:func

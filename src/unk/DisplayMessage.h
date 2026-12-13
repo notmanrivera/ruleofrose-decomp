@@ -64,4 +64,7 @@ void __14DisplayMessage(DisplayMessage *);
 
 }
 
+// Moves thePos (x, y, z) theDist along the ground at yaw theAngle.
+void vecMoveByYaw(float *thePos, float theAngle, float theDist);
+
 #endif

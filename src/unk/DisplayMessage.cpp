@@ -365,10 +365,10 @@ extern "C" void func_001F68BC(unsigned int arg0, unsigned int arg1)
     }
 }
 
-extern "C" void func_001F6B28(float *arg0, float fparg0, float fparg1)
+void vecMoveByYaw(float *thePos, float theAngle, float theDist)
 {
-    arg0[0] = arg0[0] + (sinf(fparg0) * fparg1);
-    arg0[2] = arg0[2] + (cosf(fparg0) * fparg1);
+    thePos[0] = thePos[0] + (sinf(theAngle) * theDist);
+    thePos[2] = thePos[2] + (cosf(theAngle) * theDist);
 }
 
 extern "C" int func_001F6B8C(float fparg0, float fparg1)

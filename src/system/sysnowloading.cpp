@@ -3101,7 +3101,7 @@ extern "C" int A368_func_001D1BEC(...) asm("func_001D1BEC");
 extern "C" int A368_func_001D217C(...) asm("func_001D217C");
 extern "C" int A368_func_001DD00C(...) asm("func_001DD00C");
 extern "C" int A368_func_001DD194(...) asm("func_001DD194");
-extern "C" void A368_rotate(int, float, float) asm("func_001F6B28");
+void vecMoveByYaw(float *, float, float);   // unk/DisplayMessage.h
 extern "C" int A368_func_00213E78(...) asm("func_00213E78");
 extern "C" long long fptodp(float);
 extern "C" float dptofp(long long);
@@ -3249,7 +3249,7 @@ block_27:
             var_f20 = (float)(temp_v0_6 - D_00301088);
         }
         vec2[1] = var_f20;
-        A368_rotate((int)&vec[0], var_f20, *(float *)&stack.sp0);
+        vecMoveByYaw(&vec[0], var_f20, *(float *)&stack.sp0);
         M2C_FIELD(arg1, float *, 4) = vec[1];
         M2C_FIELD(arg1, float *, 0) = vec[0];
         M2C_FIELD(arg1, float *, 0xC) = 1.0f;
@@ -3269,7 +3269,7 @@ block_27:
         vec[2] = temp_f2_2;
         vec2[1] = temp_f0_2;
 block_23:
-        A368_rotate((int)&vec[0], var_f12, var_f13);
+        vecMoveByYaw(&vec[0], var_f12, var_f13);
         M2C_FIELD(arg1, float *, 4) = vec[1];
         M2C_FIELD(arg1, float *, 0xC) = 1.0f;
         M2C_FIELD(arg1, float *, 0) = vec[0];
