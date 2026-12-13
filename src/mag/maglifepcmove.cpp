@@ -1,5 +1,9 @@
 #include "include_asm.h"
 #include "mag/maglifepc.h"
+void vecDirToRot(float *, float *);
+extern const char D_002EAB88[];
+extern const char D_002EABC0[];
+extern const char *D_002973D0[];
 void vecTurnY(float *, float);
 extern "C" int func_0011D7C0(MagLifePC *, const char *, int, const char *, int, float);
 extern "C" void func_0011EE00(MagLifePC *, DogVector *, float, float);
@@ -195,7 +199,39 @@ INCLUDE_ASM("asm/nonmatchings/mag/maglifepcmove", func_0011FF10);
 
 INCLUDE_RODATA("asm/nonmatchings/mag/maglifepcmove", D_002EACC0);
 
-INCLUDE_ASM("asm/nonmatchings/mag/maglifepcmove", func_001203A0);
+extern "C" int func_001203A0(MagLifePC *self, BedPad *pad)
+{
+    float x, y;
+    pad->getStick(&x, &y);
+    DogVector dir;
+    dir.m_y = 0.0f;
+    dir.m_x = x;
+    dir.m_w = 1.0f;
+    dir.m_z = -y;
+    DogVector rot;
+    vecDirToRot(&dir.m_x, &rot.m_x);
+
+    float yyy = rot.m_y + DOG_PI;
+    if (!(yyy >= 0.0f && yyy < DOG_PI2)) {
+        ror_assert(D_002EA9C0, 0x756, D_002EAB88);
+    }
+    int py = (int)(yyy * 4.0f / DOG_PI);
+    if (!(py >= 0 && py < 4 * 2)) {
+        ror_assert(D_002EA9C0, 0x759, "py >= 0 && py < (4)*2");
+    }
+    py = ((py + 1) / 2) & 3;
+
+    yyy = self->m_actor->m_unk50.m_y + DOG_PI;
+    if (!(yyy >= 0.0f && yyy < DOG_PI2)) {
+        ror_assert(D_002EA9C0, 0x75E, D_002EAB88);
+    }
+    int ay = (int)(yyy * 8.0f / DOG_PI);
+    if (!(ay >= 0 && ay < 8 * 2)) {
+        ror_assert(D_002EA9C0, 0x761, D_002EABC0);
+    }
+    func_0011D7C0(self, D_002973D0[(py - (ay + 1) / 2) & 3], 5, 0, -1, 0.01666669361293316f);
+    return 1;
+}
 
 extern "C" int func_0011F9F8(MagLifePC *, BedPad *);
 extern "C" int func_0011FF10(MagLifePC *, BedPad *);
