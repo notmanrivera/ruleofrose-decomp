@@ -509,7 +509,7 @@ struct TskEnemyEfxParam {
 
 static inline void *getSceneEfx(MagScene *s)
 {
-    return s->m_unk837E0;
+    return s->m_eff_man;
 }
 
 extern "C" void func_001FEB38(TskEnemyAct *arg0, ACHRstat *arg1, int arg2)

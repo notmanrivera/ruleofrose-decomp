@@ -485,7 +485,7 @@ extern "C" void func_0011D06C(MagLifePC *self)
         param.m_rot[1] = actor->m_rot.m_y;
         param.m_rot[2] = actor->m_rot.m_z;
         param.m_num = self->m_unk118;
-        func_00176CC8(self->m_scene->m_unk837E0, &param);
+        func_00176CC8(self->m_scene->m_eff_man, &param);
     }
     self->m_unk118 = 0;
     int id = func_0011CE50(self);

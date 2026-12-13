@@ -183,7 +183,7 @@ extern "C" MagSceneFocusGif *func_00140990(void *arg0, int arg1, int arg2, int a
 
 extern "C" void func_00140A84(MagScene *arg0)
 {
-    memset(arg0->m_unk853BC, 0, sizeof(arg0->m_unk853BC));
+    memset(arg0->m_focus_state, 0, sizeof(arg0->m_focus_state));
     MAG_FOCUS_I(arg0, MAG_FOCUS_TEX) = -1;
     MAG_FOCUS_F(arg0, MAG_FOCUS_STRENGTH) = 1.0f;
     MAG_FOCUS_F(arg0, MAG_FOCUS_FAR1) = 300.0f;

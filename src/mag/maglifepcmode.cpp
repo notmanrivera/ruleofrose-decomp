@@ -819,7 +819,7 @@ extern "C" void init__20MagLifePCModeDogComeR9MagLifePC(MagLifePCModeDogCome *ar
     arg1->m_unkEC = 0;
     arg1->m_unkE0 = 0;
     if (arg1->m_unk21C != 3) {
-        void *ctrl = &arg1->m_scene->m_unk2BD20;
+        void *ctrl = &arg1->m_scene->m_bwn_ctrl;
         DogVector bwnPos;
         func_0012BA2C(ctrl, &bwnPos);
         DogVector pcPos;
@@ -1170,7 +1170,7 @@ extern "C" void init__16MagLifePCModeHugR9MagLifePC(MagLifePCModeHug *arg0, MagL
 extern "C" void live__16MagLifePCModeHugR9MagLifePC(MagLifePCModeHug *arg0, MagLifePC *arg1)
 {
     int &step = arg1->m_unk08;
-    void *ctrl = &arg1->m_scene->m_unk2BD20;
+    void *ctrl = &arg1->m_scene->m_bwn_ctrl;
     if (step == 0) {
         DogVector bwnPos;
         func_0012BA2C(ctrl, &bwnPos);

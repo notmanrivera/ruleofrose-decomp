@@ -374,7 +374,7 @@ the 3D world. Main members **[M]** (offsets from the header):
 | `m_pc` | +0x2ADC0 | `MagLifePC`: the player character |
 | `m_bwn` | +0x2AFE0 | `MagLifeBwn`: the dog companion [I: "Bwn" read as Brown, the dog in the game] |
 | `m_s2dMes` | +0x42BB0 | `S2dMes`, 2D text |
-| `m_unk837E0` | +0x837E0 | `EffMan`, the effect manager ([section 9](#9-effects-eff0-and-effman)) |
+| `m_eff_man` | +0x837E0 | `EffMan`, the effect manager ([section 9](#9-effects-eff0-and-effman)) |
 | `m_sctMap` | +0x8542C | sector map (`unk/SctLayer`, `unk/WrdSrv`) |
 
 `MagScene::func_00131B90` (`src/mag/magscene.cpp:437`) sets the scene up:

@@ -1649,7 +1649,7 @@ int MagSystem::func_00118FEC()
 // 0x00119090
 int MagSystem::func_00119090()
 {
-    switch (m_scene.m_unk2BD20) {
+    switch (m_scene.m_bwn_ctrl) {
     case 0:
         return 0;
     case 1:

@@ -213,7 +213,7 @@ int MagScene::func_0013F280(int theType, const int *theParam, int theA)
     sub->push();
     ((int *)sub)[1] = -1;
     ((int *)sub)[0] = mode;
-    m_unk43718 = no;
+    m_sys_msg_win = no;
     func_0013F07C(0x1000A);
     return no;
 }

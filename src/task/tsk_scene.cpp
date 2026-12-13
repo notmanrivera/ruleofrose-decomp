@@ -40,7 +40,7 @@ extern "C" void func_0017756C(void *, int);
 struct DisplayMessage;
 extern "C" void func_001F6DFC(DisplayMessage *, int, int);
 static inline MagScene *getMagScene(MagSystem *s) { return &s->m_scene; }
-static inline void *getEffMan(MagScene *s) { return s->m_unk837E0; }
+static inline void *getEffMan(MagScene *s) { return s->m_eff_man; }
 extern "C" void func_001F764C(ScenePlaySingle *, int, ScenePlayCmd *);
 static inline ScenePlaySingle *make_single(int arg1, ScenePlayCmd *arg2)
 {
@@ -267,7 +267,7 @@ extern "C" void func_001F8034(ScenePlay *self, const char *arg1)
         param.m_unk10 = self->m_unk44;
         param.m_kind = 0xD;
         param.m_unk08 = 0;
-        self->m_camera_eff_id = func_00176CC8(MagSystem::m_current_system->m_scene.m_unk837E0, &param);
+        self->m_camera_eff_id = func_00176CC8(MagSystem::m_current_system->m_scene.m_eff_man, &param);
     }
 }
 #else

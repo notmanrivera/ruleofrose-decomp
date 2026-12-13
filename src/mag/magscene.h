@@ -79,8 +79,8 @@ struct MagUnk29890 {
     DogModel m_model;               // +0x000
     int m_unk1A0;                   // +0x1A0
     int m_unk1A4;                   // +0x1A4
-    int m_unk1A8;                   // +0x1A8
-    MagUnk29890Sub **m_unk1AC;      // +0x1AC
+    int m_path_num;                 // +0x1A8
+    MagUnk29890Sub **m_path;        // +0x1AC
     unsigned char m_unk1B0[0x370];  // +0x1B0
 };
 STATIC_ASSERT(sizeof(MagUnk29890) == 0x520, MagUnk29890_size);
@@ -104,8 +104,8 @@ public:
     float m_opt_shadow_blackness;   // +0x022A0
     float m_opt_shadow_offset;      // +0x022A4
     float m_opt_ambient_extra;      // +0x022A8
-    int m_unk022AC;                 // +0x022AC
-    float m_unk022B0;               // +0x022B0
+    int m_pc_type;                  // +0x022AC
+    float m_shadow_fade;            // +0x022B0
     unsigned char m_unk022B4[4];
     int m_unk022B8;                 // +0x022B8
     int m_dbg_window[4];            // +0x022BC
@@ -113,8 +113,8 @@ public:
     BedSubMode m_sub_mode;          // +0x022D0
     MagLifeManager m_life_man;      // +0x02330
     MagLifeWindow *m_window[4];     // +0x02734
-    MagWindowPage m_unk02744[4];    // +0x02744
-    int m_unk028F4[4];              // +0x028F4
+    MagWindowPage m_fnt_man[4];     // +0x02744
+    int m_font_tex[4];              // +0x028F4
     int m_unk02904;                 // +0x02904
     void *m_unk02908;               // +0x02908
     unsigned char m_unk0290C[0x14];
@@ -122,7 +122,7 @@ public:
     int m_unk29120[0x100];          // +0x29120: per model (func_00138ED0's result)
     DogTexInfo m_tex_info;          // +0x29520
     unsigned char m_unk29540[0x350];
-    MagUnk29890 m_unk29890[3];      // +0x29890..+0x2A7EF
+    MagUnk29890 m_map_data[3];      // +0x29890..+0x2A7EF
     unsigned char m_unk2A7F0[0x1D4]; // +0x2A7F0..+0x2A9C3
     int m_unk2A9C4;                 // +0x2A9C4
     unsigned char m_unk2A9C8[0x8];
@@ -149,52 +149,52 @@ public:
     unsigned char m_unk2AC60[0x54];
     float m_opt_zoom_ratio;         // +0x2ACB4
     unsigned char m_unk2ACB8[0x98];
-    int m_unk2AD50;                 // +0x2AD50
+    int m_cam_mode;                 // +0x2AD50
     int m_unk2AD54;                 // +0x2AD54
-    int m_unk2AD58;                 // +0x2AD58
-    float m_unk2AD5C;               // +0x2AD5C
-    float m_unk2AD60;               // +0x2AD60
-    int m_unk2AD64;                 // +0x2AD64
-    int m_unk2AD68;                 // +0x2AD68
+    int m_cam_actor;                // +0x2AD58
+    float m_cam_max_dist;           // +0x2AD5C
+    float m_cam_min_dist;           // +0x2AD60
+    int m_cam_path_no;              // +0x2AD64
+    int m_cam_map_no;               // +0x2AD68
     unsigned char m_unk2AD6C[0x14];
-    int m_unk2AD80;                 // +0x2AD80
-    int m_unk2AD84;                 // +0x2AD84
-    int m_unk2AD88;                 // +0x2AD88
-    float m_unk2AD8C;               // +0x2AD8C
-    float m_unk2AD90;               // +0x2AD90
-    int m_unk2AD94;                 // +0x2AD94
-    int m_unk2AD98;                 // +0x2AD98
+    int m_cam_save_cnt;             // +0x2AD80
+    int m_cam_save_mode;            // +0x2AD84
+    int m_cam_save_act;             // +0x2AD88
+    float m_cam_save_max;           // +0x2AD8C
+    float m_cam_save_min;           // +0x2AD90
+    int m_cam_save_path;            // +0x2AD94
+    int m_cam_save_map;             // +0x2AD98
     int m_unk2AD9C;                 // +0x2AD9C
     DogVector m_unk2ADA0;           // +0x2ADA0
     DogVector m_unk2ADB0;           // +0x2ADB0
     MagLifePC m_pc;                 // +0x2ADC0..+0x2AFDF (size 0x220)
     MagLifeBwn m_bwn;               // +0x2AFE0..+0x2BD1B (size 0xD3C)
     unsigned char m_pad2BD1C[4];
-    int m_unk2BD20;                 // +0x2BD20
+    int m_bwn_ctrl;                 // +0x2BD20: first word of the MagLifeBwnCtrl kept here
     unsigned char m_unk2BD24[0x12C];
-    int m_unk2BE50;                 // +0x2BE50
-    int m_unk2BE54;                 // +0x2BE54
-    int m_unk2BE58;                 // +0x2BE58
-    MagLifeMenu *m_unk2BE5C;        // +0x2BE5C
-    unsigned char m_unk2BE60[0x159F0];
-    MagLife m_unk41850;             // +0x41850
+    int m_menu_no;                  // +0x2BE50
+    int m_menu_param;               // +0x2BE54
+    int m_menu_ret;                 // +0x2BE58
+    MagLifeMenu *m_pMenuBase;       // +0x2BE5C
+    unsigned char m_menu_buf[0x159F0]; // +0x2BE60: the menus func_0013580C points m_pMenuBase at
+    MagLife m_color_fader;          // +0x41850
     int m_unk41880;                 // +0x41880
     unsigned char m_unk41884[0xC];
-    MagLife m_unk41890;             // +0x41890
+    MagLife m_tex_fader;            // +0x41890
     unsigned char m_unk418C0[0x12F0];
     S2dMes m_s2dMes;                 // +0x42BB0: message sprites
     unsigned char m_unk43500[0x200];
-    int m_unk43700;                 // +0x43700
+    int m_fade_type;                // +0x43700
     unsigned char m_unk43704[0x14];
-    int m_unk43718;                 // +0x43718
+    int m_sys_msg_win;              // +0x43718
     TxtToken m_option_bucket[16];   // +0x4371C
     unsigned char m_unk437DC[4];
     MagUnk437E0 m_unk437E0[0x2000]; // +0x437E0
-    unsigned char m_unk837E0[0x12C8]; // +0x837E0
-    unsigned char m_unk84AA8[0x90C];  // +0x84AA8
-    int m_unk853B4;                 // +0x853B4
-    int m_unk853B8;                 // +0x853B8
-    int m_unk853BC[0x1C];           // +0x853BC..+0x8542B: focus state
+    unsigned char m_eff_man[0x12C8]; // +0x837E0
+    unsigned char m_s2d_man[0x90C];   // +0x84AA8
+    int m_bwn_actor_no;             // +0x853B4
+    int m_pc_actor_no;              // +0x853B8
+    int m_focus_state[0x1C];        // +0x853BC..+0x8542B: focus state
     SctMap m_sctMap;                // +0x8542C
     int m_unk85494;                 // +0x85494
     unsigned char m_unk85498[0x48]; // +0x85498
@@ -208,7 +208,7 @@ public:
     DogActor *getActor(int n) { return &m_actor[n]; }
     DogCamera *getCamera() { return (DogCamera *)&m_soundTransform; }
     SctMap *getSctMap() { return &m_sctMap; }
-    MagUnk29890 *getUnk29890(int n) { return &m_unk29890[n]; }
+    MagUnk29890 *getUnk29890(int n) { return &m_map_data[n]; }
     void setModelFlag(int n, int f) { m_unk29120[n] |= f; }
     void func_00131840();
     void func_00131A28();

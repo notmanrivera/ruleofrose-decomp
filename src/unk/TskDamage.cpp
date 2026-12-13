@@ -32,7 +32,7 @@ struct TskDamageEffParam {
 
 static inline void *getEffMan(MagScene *s)
 {
-    return s->m_unk837E0;
+    return s->m_eff_man;
 }
 
 extern "C" void func_001F9E58(TskDamage *, int, void *, int *, int);

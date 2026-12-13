@@ -545,7 +545,7 @@ extern "C" int EffSteam1__vfunc_05(EffSteam1 *arg0)
                 }
                 param.m_fadeSpeed = f;
             }
-            func_00176CC8(((MagScene *)D_00298E08)->m_unk837E0, &param);
+            func_00176CC8(((MagScene *)D_00298E08)->m_eff_man, &param);
         }
     }
     return 1;

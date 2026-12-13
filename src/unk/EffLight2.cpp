@@ -447,7 +447,7 @@ extern "C" void func_00173948(void *, DogActor *actor, const char *name, EffFoot
     param.m_unk20 = actor->m_rot.m_y;
     param.m_unk24 = state->m_unk08;
     param.m_delay = 0;
-    func_00176CC8((EffMan *)((MagScene *)D_00298E08)->m_unk837E0, &param);
+    func_00176CC8((EffMan *)((MagScene *)D_00298E08)->m_eff_man, &param);
     --state->m_unk04;
 }
 

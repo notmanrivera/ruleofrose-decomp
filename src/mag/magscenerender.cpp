@@ -225,8 +225,8 @@ extern "C" void func_0013A924(MagScene *scene, void *arg1, int arg2, int arg3)
     for (int i = 0; i < 128; i++, flg++) {
         if (isAliveModel2EE(scene->getActor(i))) {
             if (!scene->getActor(i)->isHide() && (*flg & 0x60) == 0x60) {
-                if (scene->m_unk022B0 != 1.0f) {
-                    float f = (scene->m_opt_shadow_offset - 1.0f) * scene->m_unk022B0 + 1.0f;
+                if (scene->m_shadow_fade != 1.0f) {
+                    float f = (scene->m_opt_shadow_offset - 1.0f) * scene->m_shadow_fade + 1.0f;
                     scene->m_unk2AA64 = f;
                     scene->m_unk2AA60 = f * 65530.0f;
                 } else {
@@ -315,7 +315,7 @@ extern "C" int func_0013B2AC(MagScene *scene, int *theNumChild, MagSceneSortItem
                         theArray[count].m_unk0C = -1;
                         theArray[count].m_key = 0;
                     }
-                    if (i != scene->m_unk853B8) {
+                    if (i != scene->m_pc_actor_no) {
                         DogVector camPos = scene->getCamera()->m_pos;
                         float dist = vecDist(&camPos.m_x, &actor->m_pos.m_x);
                         if (dist > 65535.0f) {

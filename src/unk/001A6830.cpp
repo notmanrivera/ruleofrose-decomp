@@ -1025,19 +1025,19 @@ extern "C" int func_001AABB4(MnuTitle *self, const BedPad *pad)
     case 15: {
         unsigned int buttons = pad->m_repeat;
         if (((buttons >> 11) & 1) &&
-            func_00192904((S2dMan *)((MagSystem *)self->m_sys)->m_scene.m_unk84AA8) == -1) {
-            ((S2dMan *)((MagSystem *)self->m_sys)->m_scene.m_unk84AA8)->playMovie("test000.pss");
+            func_00192904((S2dMan *)((MagSystem *)self->m_sys)->m_scene.m_s2d_man) == -1) {
+            ((S2dMan *)((MagSystem *)self->m_sys)->m_scene.m_s2d_man)->playMovie("test000.pss");
             int rate = 1;
             int *vsyncRate = &MagSystem::m_v_rate;
             *vsyncRate = rate;
         }
         buttons = pad->m_repeat;
         if (((buttons >> 9) & 1) &&
-            func_00192904((S2dMan *)((MagSystem *)self->m_sys)->m_scene.m_unk84AA8) == 0) {
-            ((S2dMan *)((MagSystem *)self->m_sys)->m_scene.m_unk84AA8)->startMovie();
+            func_00192904((S2dMan *)((MagSystem *)self->m_sys)->m_scene.m_s2d_man) == 0) {
+            ((S2dMan *)((MagSystem *)self->m_sys)->m_scene.m_s2d_man)->startMovie();
         }
-        if (func_00192904((S2dMan *)((MagSystem *)self->m_sys)->m_scene.m_unk84AA8) == 1) {
-            ((S2dMan *)((MagSystem *)self->m_sys)->m_scene.m_unk84AA8)->closeMovie();
+        if (func_00192904((S2dMan *)((MagSystem *)self->m_sys)->m_scene.m_s2d_man) == 1) {
+            ((S2dMan *)((MagSystem *)self->m_sys)->m_scene.m_s2d_man)->closeMovie();
             int rate = 2;
             int *vsyncRate = &MagSystem::m_v_rate;
             *vsyncRate = rate;
@@ -1319,21 +1319,21 @@ checkCancel:
         int *page = &self->m_cursor[5];
         int *cursor = &self->m_cursor[6];
         func_00181150(&D_007B40C0);
-        ((S2dMan *)((MagSystem *)self->m_sys)->m_scene.m_unk84AA8)->playMovie(D_002A8428[*page].m_files[*cursor]);
+        ((S2dMan *)((MagSystem *)self->m_sys)->m_scene.m_s2d_man)->playMovie(D_002A8428[*page].m_files[*cursor]);
         if (D_002A8428[*page].m_sizes[*cursor].m_width >= 0x280) {
             ((MagSystem *)self->m_sys)->setDisplay384();
         }
         int rate = 1;
         int *vsyncRate = &MagSystem::m_v_rate;
         *vsyncRate = rate;
-        ((S2dMan *)((MagSystem *)self->m_sys)->m_scene.m_unk84AA8)->startMovie();
+        ((S2dMan *)((MagSystem *)self->m_sys)->m_scene.m_s2d_man)->startMovie();
         self->m_subStep = 22;
         break;
     }
     case 22: {
-        int done = func_00192904((S2dMan *)((MagSystem *)self->m_sys)->m_scene.m_unk84AA8);
+        int done = func_00192904((S2dMan *)((MagSystem *)self->m_sys)->m_scene.m_s2d_man);
         if (done == 1) {
-            ((S2dMan *)((MagSystem *)self->m_sys)->m_scene.m_unk84AA8)->closeMovie();
+            ((S2dMan *)((MagSystem *)self->m_sys)->m_scene.m_s2d_man)->closeMovie();
             if (D_002A8428[self->m_cursor[5]].m_sizes[self->m_cursor[6]].m_width >= 0x280) {
                 ((MagSystem *)self->m_sys)->setDisplay448();
             }
@@ -1344,7 +1344,7 @@ checkCancel:
         }
         unsigned int buttons = pad->m_trigger;
         if ((buttons >> 13) & 1) {
-            ((S2dMan *)((MagSystem *)self->m_sys)->m_scene.m_unk84AA8)->closeMovie();
+            ((S2dMan *)((MagSystem *)self->m_sys)->m_scene.m_s2d_man)->closeMovie();
             if (D_002A8428[self->m_cursor[5]].m_sizes[self->m_cursor[6]].m_width >= 0x280) {
                 ((MagSystem *)self->m_sys)->setDisplay448();
             }

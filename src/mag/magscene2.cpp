@@ -81,7 +81,7 @@ extern "C" void func_00135FA4(MagScene *self)
     }
     self->m_pc.reset4MapJump();
     reset4MapJump__10MagLifeBwn(&self->m_bwn);
-    func_0012AB18(&self->m_unk2BD20);
+    func_0012AB18(&self->m_bwn_ctrl);
 }
 
 void MagScene::func_0013604C()

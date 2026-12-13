@@ -1,7 +1,7 @@
 // mag/magscenefocus.h: MagScene focus / depth-of-field helpers used by
 // mag/magscenefocus.cpp.
 //
-// MagScene::m_unk853BC[0x1C] (+0x853BC..+0x8542B) stays an int array in
+// MagScene::m_focus_state[0x1C] (+0x853BC..+0x8542B) stays an int array in
 // mag/magscene.h because adding struct types or extra fields to MagScene trips
 // ee-gcc 2.96's GC segfault in task/tsk_scene.cpp.
 #ifndef MAG_MAGSCENEFOCUS_H
@@ -57,7 +57,7 @@ struct MagSceneFocusLerp {
     int m_unk0C;                    // +0x0C: duration (0 = inactive)
 };
 
-// Word indices into MagScene::m_unk853BC[0x1C] (+0x853BC..+0x8542B).
+// Word indices into MagScene::m_focus_state[0x1C] (+0x853BC..+0x8542B).
 enum MagSceneFocusSlot {
     MAG_FOCUS_MODE          = 0x00 / 4, // +0x853BC: int mode flags
     MAG_FOCUS_TEX           = 0x04 / 4, // +0x853C0: int tex index (-1 unloaded)
@@ -78,8 +78,8 @@ enum MagSceneFocusSlot {
     MAG_FOCUS_LERP_FAR2_MAX = 0x6C / 4  // +0x85428: int lerp far2 max
 };
 
-#define MAG_FOCUS_I(scene, slot) ((scene)->m_unk853BC[(slot)])
-#define MAG_FOCUS_F(scene, slot) (*(float *)&(scene)->m_unk853BC[(slot)])
-#define MAG_FOCUS_LERP(scene, slot) ((MagSceneFocusLerp *)&(scene)->m_unk853BC[(slot)])
+#define MAG_FOCUS_I(scene, slot) ((scene)->m_focus_state[(slot)])
+#define MAG_FOCUS_F(scene, slot) (*(float *)&(scene)->m_focus_state[(slot)])
+#define MAG_FOCUS_LERP(scene, slot) ((MagSceneFocusLerp *)&(scene)->m_focus_state[(slot)])
 
 #endif // MAG_MAGSCENEFOCUS_H

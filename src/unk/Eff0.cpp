@@ -1431,12 +1431,12 @@ extern "C" int func_0016D8E8(int arg0, int arg1)
     if (D_00298E10 == -1) {
         param.m_kind = 5;
         param.m_unk08 = 0;
-        D_00298E10 = func_00176CC8(D_00298E08->m_unk837E0, &param);
+        D_00298E10 = func_00176CC8(D_00298E08->m_eff_man, &param);
         if (D_00298E10 == -1) {
             return 0;
         }
     }
-    EffMgr_D8E8 *mgr = (EffMgr_D8E8 *)D_00298E08->m_unk837E0;
+    EffMgr_D8E8 *mgr = (EffMgr_D8E8 *)D_00298E08->m_eff_man;
     mgr->m_04[D_00298E10]->m_24[arg0] = arg1;
     return 1;
 }
@@ -1876,7 +1876,7 @@ extern "C" int liveExec__15EffBreath1Space(EffBreath1Space *arg0)
             }
         } else {
             if (!m->isAlive()) {
-                func_0017756C(D_00298E08->m_unk837E0, arg0->m_unk50[idx]);
+                func_0017756C(D_00298E08->m_eff_man, arg0->m_unk50[idx]);
                 arg0->m_unk50[idx] = -1;
             }
         }
@@ -1912,7 +1912,7 @@ extern "C" void func_0016E92C(EffBreath1Space *arg0, int arg1)
     param.m_unk1C = *(EffVec3 *)arg0->m_max;
     param.m_unk2C = arg0->m_unk40;
     int *slot = arg1 + arg0->m_unk50;
-    *slot = func_00176CC8(scene->m_unk837E0, &param);
+    *slot = func_00176CC8(scene->m_eff_man, &param);
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/unk/Eff0", func_0016E92C);

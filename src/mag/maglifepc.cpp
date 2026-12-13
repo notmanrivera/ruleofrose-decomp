@@ -205,11 +205,11 @@ extern "C" void live__9MagLifePC(MagLifePC *self)
     if (self->m_actor != 0) {
         MagScene *scene = self->m_scene;
         if (self->m_unk54 == 3) {
-            scene->m_unk022B0 = 0.1f;
-        } else if (scene->m_unk022B0 > 1.0f) {
-            scene->m_unk022B0 = 1.0f;
-        } else if (scene->m_unk022B0 < 1.0f) {
-            scene->m_unk022B0 += 0.05f;
+            scene->m_shadow_fade = 0.1f;
+        } else if (scene->m_shadow_fade > 1.0f) {
+            scene->m_shadow_fade = 1.0f;
+        } else if (scene->m_shadow_fade < 1.0f) {
+            scene->m_shadow_fade += 0.05f;
         }
         self->m_unk04++;
         self->func_0011A738(&D_002E9EF8);
@@ -252,7 +252,7 @@ extern "C" void func_0011AF30(MagLifePC *self, int theType, int theFlag)
             func_00102918(0x26, 0x27, 0x28);
         }
         if (theFlag & 2) {
-            func_0012B65C((MagLifeBwnCtrl *)&self->m_scene->m_unk2BD20, 0);
+            func_0012B65C((MagLifeBwnCtrl *)&self->m_scene->m_bwn_ctrl, 0);
         }
         break;
     case 16:
@@ -260,7 +260,7 @@ extern "C" void func_0011AF30(MagLifePC *self, int theType, int theFlag)
             func_001029C4(0x25, 0x38, 0x23, 0x24);
         }
         if (theFlag & 2) {
-            func_0012B4A0((MagLifeBwnCtrl *)&self->m_scene->m_unk2BD20, 0);
+            func_0012B4A0((MagLifeBwnCtrl *)&self->m_scene->m_bwn_ctrl, 0);
         }
         break;
     case 17:
@@ -268,7 +268,7 @@ extern "C" void func_0011AF30(MagLifePC *self, int theType, int theFlag)
             func_00102918(0x29, 0x2A, 0x37);
         }
         if (theFlag & 2) {
-            func_0012B5F8((MagLifeBwnCtrl *)&self->m_scene->m_unk2BD20, 0);
+            func_0012B5F8((MagLifeBwnCtrl *)&self->m_scene->m_bwn_ctrl, 0);
         }
         break;
     default:
@@ -667,7 +667,7 @@ extern "C" void MagLifePC__vfunc_16(MagLifePC *self, BedPad *thePad)
                 func_0011C1E8(self, 0x14, 0, 0);
                 return;
             }
-            if (self->m_unk54 != 1 && func_0010346C() != 0 && ((MagLifeBwnCtrl *)&self->m_scene->m_unk2BD20)->m_unk6C == 0) {
+            if (self->m_unk54 != 1 && func_0010346C() != 0 && ((MagLifeBwnCtrl *)&self->m_scene->m_bwn_ctrl)->m_unk6C == 0) {
                 unsigned int btn = thePad->m_trigger;
                 int no = -1;
                 if ((btn >> BEDPAD_BIT_TRIANGLE) & 1) {
