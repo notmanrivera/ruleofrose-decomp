@@ -720,5 +720,18 @@ def nm_overlay_keeps_functions_the_game_lacks():
         assert 0x200000 <= syms["newf"] < end, hex(syms["newf"])
 
 
+@case
+def nm_overlay_checks_drafts_before_patching():
+    # 2026-12-13 audit: --list names were not normalized like positional
+    # ones (src/a/b.cpp:f made a file "src/a/b.cpp"), and an alternate entry
+    # (alabel, size 0) took the 8-byte jump over the code after it
+    import nm_overlay as nm
+    assert nm.parse_drafts(["src/a/b.cpp:f", "a/b:g", "c/d:h"]) == {"a/b": ["f", "g"], "c/d": ["h"]}
+    g = {"f": (0x100000, 0x40), "alt": (0x100010, 0), "tiny": (0x100100, 4)}
+    assert nm.unpatchable("f", g) is None
+    assert "symbol table" in nm.unpatchable("nope", g)
+    assert "8" in nm.unpatchable("alt", g) and "8" in nm.unpatchable("tiny", g)
+
+
 if __name__ == "__main__":
     sys.exit(1 if FAILS else 0)

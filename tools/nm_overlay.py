@@ -282,6 +282,27 @@ def read_word(addr):
     sys.exit(f"{addr:08X} not loaded")
 
 
+def parse_drafts(items):
+    """{file: [symbol]} from file:symbol items, positional or --list: both
+    may name the file as src/<file>.cpp."""
+    byfile = {}
+    for d in items:
+        f, s = d.split(":", 1)
+        byfile.setdefault(f.removeprefix("src/").removesuffix(".cpp"), []).append(s)
+    return byfile
+
+
+def unpatchable(sym, gsyms):
+    """Why the entry of `sym` cannot take the two-word jump, or None. An
+    alternate entry (alabel: size 0) or a function shorter than 8 bytes
+    would have the jump written over the code after it."""
+    if sym not in gsyms:
+        return "not in the game's symbol table"
+    if gsyms[sym][1] < 8:
+        return f"is {gsyms[sym][1]} bytes in the game (an alternate entry?): the jump needs 8"
+    return None
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("drafts", nargs="*", help="file:symbol, e.g. game/gamman:func_001C1B48")
@@ -309,14 +330,10 @@ def main():
     if not GAME.exists():
         sys.exit("build/SLUS_214.48.elf missing: run the matching build first")
     gsyms = game_symbols()
-    byfile = {}
-    for d in a.drafts:
-        f, s = d.split(":", 1)
-        byfile.setdefault(f.removeprefix("src/").removesuffix(".cpp"), []).append(s)
-    if a.list:
-        for l in Path(a.list).read_text().split():
-            f, s = l.split(":", 1)
-            byfile.setdefault(f, []).append(s)
+    if gsyms.get("_end", (BSS_END,))[0] != BSS_END:
+        sys.exit(f"the game's _end is {gsyms['_end'][0]:08X}, not BSS_END {BSS_END:08X}: "
+                 "update BSS_END and check END_HI_LO / END_WORDS")
+    byfile = parse_drafts(a.drafts + (Path(a.list).read_text().split() if a.list else []))
     cave = (BSS_END + 15) & ~15
     patches, blob, end, layout = {}, b"", cave, {}
     base = cave                       # where the loaded cave image starts
@@ -344,7 +361,7 @@ def main():
     if byfile:
         objs = []
         for f, ss in list(byfile.items()):
-            ss = [s for s in ss if s in gsyms or print(f"SKIP {f}:{s} not in the game's symbol table")]
+            ss = [s for s in ss if not (why := unpatchable(s, gsyms)) or print(f"SKIP {f}:{s} {why}")]
             try:
                 objs.append(build_object(f, ss, gsyms))
                 byfile[f] = ss
@@ -378,7 +395,7 @@ def main():
             if data:
                 print(f"  note: {o.name} has {', '.join(data)}: a draft using a local static gets its own copy")
     if a.poison and blob:
-        first = csyms["__nm_" + next(iter(byfile.values()))[0]]
+        first = csyms["__nm_" + next(s for ss in byfile.values() for s in ss)]
         blob = bytearray(blob)
         struct.pack_into("<I", blob, first - drafts_at, 0x0000000D)
         blob = bytes(blob)
