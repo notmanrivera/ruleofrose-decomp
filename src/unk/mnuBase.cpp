@@ -1004,9 +1004,10 @@ extern "C" void func_00192E94(MnuBase *arg0, float fparg0, float fparg1)
     func_00131618(scene, fparg0);
 }
 
-extern "C" void func_00192F3C(MnuBase *arg0)
+// Name: Duet 2026-12.
+void MnuBase::restoreCamera()
 {
-    func_00131618(reinterpret_cast<MagScene *>(arg0->m_scene), arg0->m_savedFov);
+    func_00131618(reinterpret_cast<MagScene *>(m_scene), m_savedFov);
     func_001C621C(&D_007812C0);
 }
 

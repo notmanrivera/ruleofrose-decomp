@@ -16,7 +16,6 @@ extern "C" void func_0019381C(MnuBase *);
 extern "C" void func_00192BA4(MnuBase *, int, int, int, int, int);
 extern "C" int func_001D83D0(GamMan *, int, int, int);
 extern "C" int func_00131550(int);
-extern "C" void func_00192F3C(MnuBase *);
 extern "C" int func_00131184(int, int, int, int);
 extern "C" int func_001311BC(int, int, int, int);
 
@@ -1180,7 +1179,7 @@ block_48:
         break;
     case 10:
         var_s2 = 1;
-        func_00192F3C(arg0);
+        arg0->restoreCamera();
         arg0->vfunc03();
         break;
     }
@@ -2020,7 +2019,7 @@ extern "C" int exec__8MnuPBookP6BedPad(MnuPBook *arg0, BedPad *arg1)
         temp_v0_3 = func_001D83D0(&D_007812C0, 1, arg0->m_unk114, 6);
         PBookStateBitClear(PBookStateObject2((PBookSysWork *)&D_007A4440), temp_v0_3);
         var_s2 = 1;
-        func_00192F3C(arg0);
+        arg0->restoreCamera();
         arg0->vfunc03();
         break;
     }

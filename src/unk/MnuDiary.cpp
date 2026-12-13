@@ -489,7 +489,6 @@ INCLUDE_RODATA("asm/nonmatchings/unk/MnuDiary", D_002F8228);
 #ifdef NON_MATCHING
 
 extern int diaryV5Sound asm("D_007B2580");
-extern "C" int diaryV5Xii_func_00192F3C(int) asm("func_00192F3C");
 extern "C" int diaryV5Xii_func_00193A1C(int) asm("func_00193A1C");
 extern "C" int diaryV5Xii_func_00198B54(int) asm("func_00198B54");
 extern "C" int diaryV5Xii_func_00198CA8(int) asm("func_00198CA8");
@@ -597,7 +596,7 @@ extern "C" int MnuDiary__vfunc_05(MnuDiary *arg0, BedPad *arg1)
         temp_a1 = ((temp_v0_3 >> 5) * 4) + diaryV5SlotB((char *)&D_007A4440);
         var_s2 = 1;
         (*(int *)(temp_a1)) &= ~(1 << (temp_v0_3 & 0x1F));
-        diaryV5Xii_func_00192F3C((int)arg0);
+        arg0->restoreCamera();
         arg0->vfunc03();
         break;
     }

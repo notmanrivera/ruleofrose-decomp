@@ -1748,3 +1748,6 @@ playMovieSized__6S2dManPCcii = 0x00192850; // type:func
 startMovie__6S2dMan = 0x001928D4; // type:func
 // closeMovie__6S2dMan: closes the movie (func_001816B0) and resumes the scene when that succeeds
 closeMovie__6S2dMan = 0x00192920; // type:func
+// unk/mnuBase.cpp, MnuBase (kept as an extern "C" function under the method's mangled name: a member declaration changes func_00191F98).
+// restoreCamera__7MnuBase: puts the scene's camera fov back to m_savedFov (+0x108, func_00131618) and pops GamMan's camera snapshot (func_001C621C); MnuPBook and MnuDiary call it before closing
+restoreCamera__7MnuBase = 0x00192F3C; // type:func

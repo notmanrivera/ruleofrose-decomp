@@ -127,6 +127,7 @@ struct MnuBase {
     virtual void vfunc10();             // slot 10 (openRpk)
     virtual void vfunc11();             // slot 11 (closeRpk)
     MnuBase() asm("func_00192AC0");
+    void restoreCamera();               // 0x00192F3C
 }; // size 0x110
 
 struct MnuPBook : public MnuBase {
