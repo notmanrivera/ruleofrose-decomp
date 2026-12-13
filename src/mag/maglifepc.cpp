@@ -114,7 +114,7 @@ extern "C" void func_0011AB40(MagLifePC *self)
 {
     self->func_0011A130();
     *(MagPCSubMode *)&self->m_unk00 = *(MagPCSubMode *)&self->m_last0;
-    *(u_long128 *)&self->m_last0 = 0;
+    *(u_long128 *)&self->m_last0 = U128_ZERO;
     func_0011C2AC(self, 0);
 }
 
@@ -581,7 +581,7 @@ extern "C" void func_0011B07C(MagLifePC *self)
 
 // Eight zero bytes follow this function's string in the game, aligned to 8:
 // most likely a constant of a function below that is still asm.
-__asm__(".section .rodata\n    .align 3\n    .word 0, 0\n.section .text");
+PS2_ONLY(__asm__(".section .rodata\n    .align 3\n    .word 0, 0\n.section .text"));
 
 extern "C" float func_0011B128(MagLifePC *self)
 {
@@ -922,7 +922,7 @@ extern "C" int func_0011BE30(MagLifePC *self)
 
 extern "C" void reset4MapJump__9MagLifePC(MagLifePC *self)
 {
-    *(u_long128 *)&self->m_last0 = 0;
+    *(u_long128 *)&self->m_last0 = U128_ZERO;
     self->func_00119B34();
     func_0011C1E8(self, 0, 0, 0);
     self->m_mode_hold.m_unk04 = 0;
