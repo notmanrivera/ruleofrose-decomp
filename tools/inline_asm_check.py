@@ -16,8 +16,18 @@ image and counts those blocks between a function's .ent and .end (INCLUDE_ASM
 is file-scope asm, #APP too but outside any function); no file may have more than
 config/inline_asm.tsv says (today: the assert handler's nop loops, faithful to
 the game). Exit 1 when one does.
+
+File-scope asm (2026-12-13 audit) is read from the -E output of the same
+run: a whole function written as a top-level __asm__ split over lines passed
+the text filter, this count and match.py (a plain FUNC symbol, no
+.NON_MATCHING), and progress.py counted it as decompiled. A file-scope asm
+may hold only INCLUDE_ASM, INCLUDE_RODATA and directives (.set, .section,
+data in .rodata); and every asm function it pulls in must be one of the
+file's INCLUDE_ASM lines as progress.py reads them (an INCLUDE_ASM behind
+another macro name would count as decompiled too). Neither has a baseline.
 """
 import argparse
+import codecs
 import re
 import subprocess
 import sys
@@ -33,25 +43,116 @@ APP = re.compile(r"^\s*#APP\s*$")
 NO_APP = re.compile(r"^\s*#NO_APP\s*$")
 FUNC_START = re.compile(r"^\s*\.ent\s")
 FUNC_END = re.compile(r"^\s*\.end\s")
+ASM_KW = re.compile(r"\b(__asm__|__asm|asm)\b")
+ASM_OPEN = re.compile(r"\s*(?:volatile|__volatile__|goto)?\s*\(")
+STRING = re.compile(r'\s*"((?:[^"\\]|\\.)*)"')
+SCOPE_BRACE = re.compile(r'(\bnamespace(\s+\w+)?|\bextern\s*"C(\+\+)?")\s*$')
+DATA = re.compile(r"\.(word|half|hword|byte|dword|space|skip|fill|incbin|ascii|asciz|string|insn|inst)\b")
 
 
 def files_all():
     return sorted(p.relative_to(ROOT / "src").with_suffix("").as_posix() for p in (ROOT / "src").rglob("*.cpp"))
 
 
-def count(names):
-    """{file: number of #APP blocks in its -S output}; a compile error exits."""
+def count(names, pre=None):
+    """{file: number of #APP blocks in its -S output}; a compile error exits.
+    `pre`, if given, gets {file: its -E output} from the same run."""
     script = ["set -u", "cd /work/src"]
     for n in names:
         cmd = configure.compile_cmd(n, n + ".cpp", "-", "")
-        cmd = cmd.replace(" -c ", " -S ")
-        script.append(f"echo '@@@ {n}'; {cmd} 2>/dev/null || echo '@@@FAIL {n}'")
+        script.append(f"echo '@@@ {n}'; {cmd.replace(' -c ', ' -S ')} 2>/dev/null || echo '@@@FAIL {n}'")
+        if pre is not None:
+            script.append(f"echo '@@@E {n}'; {cmd.replace(' -c ', ' -E ')} 2>/dev/null; echo '@@@/E'")
     r = subprocess.run([match.docker(), "run", "--rm", *match.image_args(), "sh", "-c", "\n".join(script)],
                        capture_output=True, text=True, errors="replace")
-    out, failed = parse(r.stdout, names)
+    text = r.stdout
+    if pre is not None:
+        pat = re.compile(r"^@@@E (\S+)\n(.*?)^@@@/E\n?", re.S | re.M)
+        pre.update((m.group(1), m.group(2)) for m in pat.finditer(text))
+        text = pat.sub("", text)
+    out, failed = parse(text, names)
     if failed:
         sys.exit("could not compile with -S: " + ", ".join(failed))
     return out
+
+
+def hidden_asm(name, preprocessed, src_text):
+    """(file-scope asm lines that are code, asm functions pulled in that
+    tools/progress.py does not subtract) of one file: either way a
+    function would count as decompiled while it is still asm."""
+    import progress
+    code, funcs = [], []
+    for t in top_level_asm(preprocessed):
+        c, f = asm_contents(t)
+        code += c
+        funcs += f
+    return code, sorted(set(funcs) - set(progress.asm_funcs(src_text)))
+
+
+def top_level_asm(text):
+    """The templates of the file-scope asm statements in preprocessed C++
+    (-E output): string literals joined, escapes kept. A file-scope asm
+    emits no #APP inside a function, so the -S count cannot see one; an asm
+    label on a declaration (int f() asm("x");) is not a statement."""
+    out, stack, depth, i, n = [], [], 0, 0, len(text)
+    while i < n:
+        c = text[i]
+        if c == "#" and (i == 0 or text[i - 1] == "\n"):      # line marker
+            j = text.find("\n", i)
+            i = n if j < 0 else j + 1
+        elif c in "\"'":
+            j = i + 1
+            while j < n and text[j] != c:
+                j += 2 if text[j] == "\\" else 1
+            i = j + 1
+        elif c == "{":
+            scope = bool(SCOPE_BRACE.search(text[max(0, i - 200):i]))
+            stack.append(scope)
+            depth += not scope
+            i += 1
+        elif c == "}":
+            depth -= stack and not stack.pop()
+            i += 1
+        elif (m := ASM_KW.match(text, i)) and (i == 0 or not (text[i - 1].isalnum() or text[i - 1] in "_$")):
+            prev = re.sub(r"(^|\n)#[^\n]*", "", text[max(0, i - 2000):i]).rstrip()
+            q = ASM_OPEN.match(text, m.end())
+            if q and depth == 0 and (not prev or prev[-1] in ";{}"):
+                k, parts = q.end(), []
+                while (st := STRING.match(text, k)):
+                    parts.append(st.group(1))
+                    k = st.end()
+                out.append("".join(parts))
+                i = k
+            else:
+                i = m.end()
+        else:
+            i += 1
+    return out
+
+
+def asm_contents(template):
+    """(lines that put code in .text, asm functions it includes) of one
+    file-scope asm template. INCLUDE_ASM, INCLUDE_RODATA, labels.inc and
+    directive-only blocks (.set, .section, .align; data words in .rodata)
+    have no code lines; a label, an instruction, data in .text or an
+    .include of anything but asm/ and labels.inc is code."""
+    sec, code, funcs = ".text", [], []
+    for ln in codecs.decode(template, "unicode_escape").split("\n"):
+        t = ln.split("#")[0].strip()
+        if not t:
+            continue
+        m = re.match(r"\.section\s+(\S+)|\.(text|data|rdata|rodata|bss)\b", t)
+        if m:
+            sec = m.group(1) or "." + m.group(2)
+        elif t.startswith(".include"):
+            f = re.match(r'\.include\s+"asm/nonmatchings/[^"]+/([^/"]+?)(?:\.words)?\.s"$', t)
+            if f and sec.startswith(".text"):
+                funcs.append(f.group(1))
+            elif not re.match(r'\.include\s+"(asm/[^"]+\.s|include/labels\.inc)"$', t):
+                code.append(t)
+        elif not t.startswith(".") or DATA.match(t) and sec.startswith(".text"):
+            code.append(t)
+    return code, funcs
 
 
 def parse(text, names):
@@ -98,8 +199,14 @@ def main():
     ap.add_argument("--update", action="store_true", help="write the counts as the baseline")
     a = ap.parse_args()
     names = [f.removeprefix("src/").removesuffix(".cpp") for f in a.files] or files_all()
-    res = count(names)
+    pre = {}
+    res = count(names, pre)
     base = load()
+    hidden = {}
+    for n in names:
+        code, funcs = hidden_asm(n, pre.get(n, ""), (ROOT / "src" / f"{n}.cpp").read_text(encoding="utf8"))
+        if code or funcs:
+            hidden[n] = (code, funcs)
     if a.update:
         base = {**base, **res} if a.files else res
         BASELINE.write_text("# file\tinline asm statements (#APP blocks; tools/inline_asm_check.py --update)\n"
@@ -109,8 +216,14 @@ def main():
     worse = [f for f, n in res.items() if n > base.get(f, 0)]
     for f in worse:
         print(f"WORSE {f}: {res[f]} inline asm statements (baseline {base.get(f, 0)}): write it in C++")
-    print(f"inline asm check: {len(res)} files, {len(worse)} worse")
-    sys.exit(1 if worse else 0)
+    for f, (code, funcs) in sorted(hidden.items()):
+        if code:
+            print(f"WORSE {f}: file-scope asm with code ({'; '.join(code[:3])}): write it in C++")
+        if funcs:
+            print(f"WORSE {f}: pulls in asm for {', '.join(funcs)} without a plain INCLUDE_ASM line "
+                  "(tools/progress.py would count it as decompiled)")
+    print(f"inline asm check: {len(res)} files, {len(set(worse) | set(hidden))} worse")
+    sys.exit(1 if worse or hidden else 0)
 
 
 if __name__ == "__main__":

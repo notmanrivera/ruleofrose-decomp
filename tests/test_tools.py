@@ -814,5 +814,31 @@ def progress_subtracts_indented_include_asm():
     assert progress.asm_funcs(text) == ["f", "g", "h"]
 
 
+@case
+def inline_asm_sees_file_scope_code_and_hidden_includes():
+    # 2026-12-13 audit: a function written as a file-scope __asm__ (split over
+    # lines) passed the diff's text filter, the -S count (no #APP inside a
+    # function) and match.py (a plain FUNC symbol), and progress.py counted
+    # it as decompiled; so did an INCLUDE_ASM behind another macro name
+    import inline_asm_check as ia
+    pre = ('# 1 "a/x.cpp"\n'
+           '__asm__(".section .text\\n" "    .set noat\\n" "    .set noreorder\\n"\n'
+           '        "    .include \\"asm/nonmatchings/a/x/f.s\\"\\n" "    .set reorder\\n" "    .set at\\n");\n'
+           '__asm__(".section .text\\n" "    .set noat\\n" "    .set noreorder\\n"\n'
+           '        "    .include \\"asm/nonmatchings/a/x/g.s\\"\\n" "    .set reorder\\n" "    .set at\\n");\n'
+           '__asm__(".section .rodata\\n" "    .include \\"asm/nonmatchings/a/x/D_1.s\\"\\n" ".section .text");\n'
+           '__asm__(".section .rodata\\n    .align 3\\n    .word 0, 0\\n.section .text");\n'
+           'extern int h(int) asm("func_00100000");\n'
+           'int c(int a) { __asm__ volatile("nop"); return a; }\n'
+           'namespace n {\n__asm__(\n  ".text\\n"\n  "target:\\n"\n  "  jr $31\\n");\n}\n')
+    tops = ia.top_level_asm(pre)
+    assert len(tops) == 5, tops
+    assert [ia.asm_contents(t)[1] for t in tops[:3]] == [["f"], ["g"], []]
+    assert [ia.asm_contents(t)[0] for t in tops[:4]] == [[], [], [], []]
+    assert ia.asm_contents(tops[4])[0] == ["target:", "jr $31"]
+    code, funcs = ia.hidden_asm("a/x", pre, 'INCLUDE_ASM("asm/nonmatchings/a/x", f);\nMY_ASM(g);\n')
+    assert code == ["target:", "jr $31"] and funcs == ["g"], (code, funcs)
+
+
 if __name__ == "__main__":
     sys.exit(1 if FAILS else 0)
