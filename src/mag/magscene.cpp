@@ -6,6 +6,7 @@
 #include "mw/i3dpicture.h"
 #include "utl/utltm2.h"
 #include "bed/bedmemory.h"
+#include "unk/S2dMan.h"
 #include "sdk/math.h"
 struct MagLifePC;
 extern "C" float func_002337E0(const float *, const float *, const float *, float *);
@@ -17,7 +18,6 @@ extern "C" void MagLifeBwnCtrl__vfunc_02(void *);
 extern "C" float func_00133454(MagScene *, DogModelHit *, DogVector *, DogVector *, int);
 extern BedMemory D_006E9800;
 extern "C" void func_00176C50(void *);
-extern "C" void func_0019237C(void *);
 extern "C" void func_00138804(MagScene *);
 void pbookHeapDestroy();                 // unk/MnuPBook.cpp
 class MagScene;
@@ -428,7 +428,6 @@ extern "C" int func_00191068(void *, DogTexInfo *);
 extern "C" int func_00190B70(void *, DogTexInfo *);
 extern "C" int func_00191588(S2dMes *, DogTexInfo *);
 extern "C" int func_00176AFC(void *, I3dDraw *, MagScene *);
-extern "C" void func_00192318(void *, I3dDraw *, MagScene *);
 void pbookHeapCreate();                  // unk/MnuPBook.cpp
 
 struct MagLife418F0 : public MagLife {
@@ -466,7 +465,7 @@ int MagScene::func_00131B90(I3dDraw *theDraw)
     s4->m_unk10 = 7;
     m_life_man.add(s4, 0x800A);
     func_00176AFC(m_unk837E0, theDraw, this);
-    func_00192318(m_unk84AA8, theDraw, this);
+    ((S2dMan *)m_unk84AA8)->open(theDraw, this);
     BedSubMode *sub = &m_sub_mode;
     ((int *)sub)[1] = -1;
     ((int *)sub)[0] = 0;
@@ -482,7 +481,7 @@ void func_00131F6C(void) {
 extern "C" void func_00131F74(MagScene *self)
 {
     func_00176C50(self->m_unk837E0);
-    func_0019237C(self->m_unk84AA8);
+    ((S2dMan *)self->m_unk84AA8)->close();
     if (self->m_unk02908) {
         D_006E9800.free(self->m_unk02908);
         self->m_unk02908 = 0;

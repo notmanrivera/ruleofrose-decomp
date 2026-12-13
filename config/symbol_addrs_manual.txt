@@ -1727,3 +1727,24 @@ pbookHeapCreate__Fv = 0x001944D0; // type:func
 pbookHeapDestroy__Fv = 0x00194548; // type:func
 // loadEhonTextures__8MnuPBook: sets flag 2 and requests the "ehonbg" and "ehontex01_tcc" textures (func_0019397C); MnuPBook__vfunc_02 calls it last
 loadEhonTextures__8MnuPBook = 0x00196EA4; // type:func
+// unk/mnuBase.cpp, S2dMan (class moved to unk/S2dMan.h; real C++ constructor, destructor and methods).
+// __6S2dMan: MnuRpk ctor on +0x18, m_active = 0, func_00192794, m_open = 0
+__6S2dMan = 0x0019226C; // type:func
+// _$_6S2dMan: func_001926A4, close() if open, ~MnuRpk, delete when (flags & 1)
+_$_6S2dMan = 0x001922A4; // type:func
+// open__6S2dManP7I3dDrawP8MagScene: stores the scene, sets up the rpk with its tex info, loads s2dman.rpk, m_open = 1; MagScene's init calls it
+open__6S2dManP7I3dDrawP8MagScene = 0x00192318; // type:func
+// close__6S2dMan: if open: releases the rpk (func_0018C130), func_001926A4, m_open = 0; MagScene's term calls it
+close__6S2dMan = 0x0019237C; // type:func
+// isOpen__6S2dMan: returns m_open
+isOpen__6S2dMan = 0x001923BC; // type:func
+// loadRpk__6S2dMan: loads "data/mnurpk/s2dman.rpk" and spins until func_0018FEBC says it is loaded
+loadRpk__6S2dMan = 0x001923C4; // type:func
+// playMovie__6S2dManPCc: playMovieSized(path, 0x200, 0x180)
+playMovie__6S2dManPCc = 0x00192834; // type:func
+// playMovieSized__6S2dManPCcii: copies the path into RxMpegPlayer D_007B40C0's buffer and opens the movie (func_0018154C)
+playMovieSized__6S2dManPCcii = 0x00192850; // type:func
+// startMovie__6S2dMan: pauses the scene (func_00132744) and starts the movie (func_00181644)
+startMovie__6S2dMan = 0x001928D4; // type:func
+// closeMovie__6S2dMan: closes the movie (func_001816B0) and resumes the scene when that succeeds
+closeMovie__6S2dMan = 0x00192920; // type:func

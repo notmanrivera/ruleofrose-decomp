@@ -14,22 +14,11 @@
 
 #include "mnu/mnucommon.h"
 #include "utl/filereader.h"
+#include "unk/S2dMan.h"
 
 class MagScene;
 class MagSystem;
 
-// State used by the s2dman.rpk loader.
-struct S2dMan {
-    int m_active;                       // +0x000
-    int m_open;                         // +0x004
-    unsigned int m_state;              // +0x008
-    int m_unk0C;                        // +0x00C
-    int m_unk10;                        // +0x010
-    int m_unk14;                        // +0x014
-    MnuRpk m_rpk;                       // +0x018
-    MagSystem *m_system;                // +0x904
-    MagScene *m_scene;                  // +0x908
-};
 
 struct MnuResSlot {
     int m_unk00;                // +0x00

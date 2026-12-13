@@ -36,7 +36,6 @@ int i3dCallLocked(void *, void *, void *, void *, void *);
 extern "C" void func_0019368C(MnuBase *, int, float (*)[4], int, int, int);
 extern "C" void func_002378B0(float (*)[4], float (*)[4], const float *);
 extern "C" void func_00237A40(float (*)[4], float (*)[4], const float *);
-extern "C" void func_00192850(S2dMan *, const char *, int, int);
 extern "C" void func_00131618(MagScene *, float);
 extern "C" void func_001C621C(GamMan *);
 extern "C" void func_001C5FFC(GamMan *);
@@ -52,8 +51,6 @@ extern "C" void func_0019279C(S2dMan *);
 extern "C" int func_001926C0(S2dMan *);
 extern "C" int func_001926A4(S2dMan *);
 extern "C" int func_00192670(S2dMan *);
-extern "C" void func_001923C4(S2dMan *);
-extern "C" void func_0019237C(S2dMan *);
 extern "C" int func_001943D8(MnuBase *, int);
 extern "C" void func_00194370(MnuBase *, int);
 extern "C" void func_00194280(MnuBase *, int);
@@ -522,51 +519,46 @@ extern "C" int func_001920C4(S2dMes *arg0, int arg1)
 INCLUDE_ASM("asm/nonmatchings/unk/mnuBase", func_001920C4);
 #endif
 
-extern "C" void func_0019226C(S2dMan *arg0)
+S2dMan::S2dMan()
 {
-    new (&arg0->m_rpk) MnuRpk;
-    arg0->m_active = 0;
-    func_00192794(arg0);
-    arg0->m_open = 0;
+    m_active = 0;
+    func_00192794(this);
+    m_open = 0;
 }
 
 
-extern "C" void func_001922A4(S2dMan *arg0, int arg1)
+S2dMan::~S2dMan()
 {
-    func_001926A4(arg0);
-    if (arg0->m_open == 1) {
-        func_0019237C(arg0);
-    }
-    arg0->m_rpk.~MnuRpk();
-    if (arg1 & 1) {
-        return operator delete((void *)arg0);
+    func_001926A4(this);
+    if (m_open == 1) {
+        close();
     }
 }
 
-extern "C" void func_00192318(S2dMan *arg0, int arg1, MagScene *arg2)
+void S2dMan::open(I3dDraw *theDraw, MagScene *theScene)
 {
-    arg0->m_scene = arg2;
-    func_0018BCC0(&arg0->m_rpk, 2);
-    arg0->m_rpk.m_loader.m_texInfo = &arg2->m_tex_info;
-    func_00192670(arg0);
-    func_001923C4(arg0);
-    arg0->m_open = 1;
+    m_scene = theScene;
+    func_0018BCC0(&m_rpk, 2);
+    m_rpk.m_loader.m_texInfo = &theScene->m_tex_info;
+    func_00192670(this);
+    loadRpk();
+    m_open = 1;
 }
 
 
-extern "C" void func_0019237C(S2dMan *arg0)
+void S2dMan::close()
 {
-    if (arg0->m_open != 0) {
-        func_0018C130(&arg0->m_rpk);
-        func_001926A4(arg0);
-        arg0->m_open = 0;
+    if (m_open != 0) {
+        func_0018C130(&m_rpk);
+        func_001926A4(this);
+        m_open = 0;
     }
 }
 
 
-extern "C" int func_001923BC(S2dMan *arg0)
+int S2dMan::isOpen()
 {
-    return arg0->m_open;
+    return m_open;
 }
 
 
@@ -580,9 +572,9 @@ INCLUDE_RODATA("asm/nonmatchings/unk/mnuBase", D_002F7CC0);
 
 INCLUDE_RODATA("asm/nonmatchings/unk/mnuBase", D_002F7CD0);
 
-extern "C" void func_001923C4(S2dMan *arg0)
+void S2dMan::loadRpk()
 {
-    SprTexture *loader = &arg0->m_rpk.m_loader;
+    SprTexture *loader = &m_rpk.m_loader;
     func_0018F744(loader, D_0029BCF8, "data/mnurpk/s2dman.rpk");
     do {
 
@@ -752,12 +744,12 @@ extern "C" int func_0019280C(S2dMan *arg0)
     return 0;
 }
 
-extern "C" void func_00192834(S2dMan *arg0, const char *arg1)
+void S2dMan::playMovie(const char *thePath)
 {
-    return func_00192850(arg0, arg1, 0x200, 0x180);
+    return playMovieSized(thePath, 0x200, 0x180);
 }
 
-extern "C" void func_00192850(S2dMan *, const char *arg1, int arg2, int arg3)
+void S2dMan::playMovieSized(const char *arg1, int arg2, int arg3)
 {
     RxMpegPlayer *base;
     char *p;
@@ -775,9 +767,9 @@ extern "C" int func_001928B8()
 }
 
 
-extern "C" int func_001928D4(S2dMan *arg0)
+int S2dMan::startMovie()
 {
-    func_00132744(&arg0->m_system->m_scene);
+    func_00132744(&m_system->m_scene);
     return func_00181644(&D_007B40C0);
 }
 
@@ -788,13 +780,13 @@ extern "C" int func_00192904()
 }
 
 
-extern "C" int func_00192920(S2dMan *arg0)
+int S2dMan::closeMovie()
 {
     int temp_v0;
 
     temp_v0 = func_001816B0(&D_007B40C0);
     if (temp_v0 >= 0) {
-        func_00132784(&arg0->m_system->m_scene);
+        func_00132784(&m_system->m_scene);
     }
     return temp_v0;
 }

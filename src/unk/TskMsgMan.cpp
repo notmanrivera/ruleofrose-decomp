@@ -13,8 +13,8 @@
 #include "sdk/math.h"
 #include "game/gamman.h"
 #include "game/gamtrg.h"
+#include "unk/S2dMan.h"
 struct SndMan;
-struct S2dMan;
 extern "C" int func_001EAF00(TskMoveTypeGen *);
 extern "C" int func_001EE7F0(unsigned int, unsigned short, float, float, int *, int, float);
 extern "C" void func_001F1298(unsigned int, float, int, float);
@@ -23,7 +23,6 @@ extern "C" void *func_001F59B4(int, int, int, int, const char *, float, float);
 extern "C" int func_0010456C(UtlHitLine *);
 extern "C" void func_00183B24(MsgWin *, int);
 extern "C" void func_001311F4(MagScene *, int *);
-extern "C" void func_00192834(S2dMan *, const char *);
 extern "C" void func_001CB57C(GamMan *, float *);
 extern "C" void func_001CFE78(GamMan *, unsigned int, float *);
 extern "C" void func_001DA228(ACHRstat *, int, void *);
@@ -47,7 +46,6 @@ extern "C" int func_001D19A8(GamMan *, unsigned int);
 extern "C" int func_001A0BA0(MnuSub104 *);
 extern "C" int func_001A06D4(MnuSub104 *, int);
 extern "C" void func_001CF95C(GamMan *);
-extern "C" int func_00192920(S2dMan *);
 extern "C" int func_001CBE38(GamMan *, unsigned int);
 extern "C" ACHRstat *func_001D2B8C(GamMan *, unsigned int);
 extern "C" int func_001D05F4(GamMan *, unsigned int, float *);
@@ -4001,7 +3999,7 @@ extern "C" void func_001F438C(TskMovie *arg0, const char *arg1)
     arg0->m_step = 0x64;
     int *p = &D_007B2060->m_flags;
     *p |= 0x08000000;
-    func_00192834((S2dMan *)(int)(base + 0x84AA8), (const char *)s);
+    ((S2dMan *)(int)(base + 0x84AA8))->playMovie((const char *)s);
     MagSystem::m_v_rate = v;
 }
 
@@ -4017,7 +4015,7 @@ void TskMovie::term()
     *p &= 0xF7FFFFFF;
     func_001CF95C(&D_007812C0);
     char *base = (char *)&D_006FBD80;
-    func_00192920((S2dMan *)(int)(base + 0x84AA8));
+    ((S2dMan *)(int)(base + 0x84AA8))->closeMovie();
     int v = 2;
     MagSystem::m_v_rate = v;
 }
@@ -4029,7 +4027,6 @@ INCLUDE_RODATA("asm/nonmatchings/unk/TskMsgMan", D_002FE590);
 // NON_MATCHING: 21/169 differ, 4 relocs differ, 15 edits
 #ifdef NON_MATCHING
 extern "C" int movieReady04(int) asm("func_001928B8");
-extern "C" int movieStatus04(int) asm("func_001928D4");
 extern "C" int movieEnd04(int) asm("func_00181780");
 
 extern "C" int movieSkip04(int, int, int, int) asm("func_001311BC");
@@ -4046,7 +4043,7 @@ extern "C" int TskMovie__vfunc_04(TskMovie *arg0) {
         if(movieReady04((int)&D_006FBD80 + movieOff) == 1) arg0->m_step = 101;
         break;
     case 101:
-        if(movieStatus04((int)&D_006FBD80 + movieOff) >= 0) {
+        if(((S2dMan *)((int)&D_006FBD80 + movieOff))->startMovie() >= 0) {
             arg0->m_unk0C = 2;
             arg0->m_step = 102;
         }
@@ -4084,7 +4081,7 @@ extern "C" int TskMovie__vfunc_04(TskMovie *arg0) {
             else *flags &= 0x7FFFFFFF;
             int actor = (int)&D_007812C0 + actorOff;
             int rate = 2;
-            func_00192920((S2dMan *)(&D_006FBD80 + movieOff));
+            ((S2dMan *)(&D_006FBD80 + movieOff))->closeMovie();
             MagSystem::m_v_rate = rate;
             arg0->m_step = 106;
             movieParam04(actor, 13, arg0->m_unk50, arg0->m_unk54, 10, -1);
