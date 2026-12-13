@@ -2411,7 +2411,34 @@ extern "C" int func_001C7E28(int arg0, int arg1)
 
 INCLUDE_ASM("asm/nonmatchings/game/gamman", func_001C7E40);
 
+// NON_MATCHING: 51/58 differ, 53 edits
+#ifdef NON_MATCHING
+extern "C" void func_001C812C(GamMan *self, int index, const GamItem *item)
+{
+    GamItem entry = *item;
+    const GamUnq200 *record = reinterpret_cast<const GamUnq200 *>(entry.m_unq);
+    if (record->m_flg & 0x20000) {
+        GamItem *p = self->m_itemHave.m_begin;
+        GamItem *end = self->m_itemHave.m_end;
+        for (int i = 0; p != end; ++p, ++i) {
+            if (p->m_uid == entry.m_uid) {
+                p->m_num += entry.m_num;
+                if (p->m_num >= 100) {
+                    p->m_num = 99;
+                }
+                if (index == i) {
+                    return;
+                }
+                entry.m_uid = 0xA00;
+                break;
+            }
+        }
+    }
+    self->m_itemHave.m_begin[index] = entry;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/gamman", func_001C812C);
+#endif
 
 extern "C" void func_001C8214(GamMan *arg0, int arg1)
 {
