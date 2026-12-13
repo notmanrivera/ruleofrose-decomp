@@ -138,7 +138,7 @@ extern int _vt$15GrgOutDisappear;
 extern int _vt$11GrgOutEvent;
 extern int _vt$10GrgOutTest;
 
-extern "C" int X_EmyMain__vfunc_01(EmyMain *, int) asm("EmyMain__vfunc_01");
+extern "C" int X_dtor_7EmyMain(EmyMain *, int) asm("_$_7EmyMain");
 extern "C" int func_0010423C(int, int);
 extern "C" int func_00118FEC__9MagSystem(void *);
 extern "C" int func_001679B4(EmyOut *, int, int, float, float);
@@ -249,7 +249,7 @@ INCLUDE_ASM("asm/nonmatchings/unk/GrgMain", func_00153E40);
 GrgMain::~GrgMain()
 {
     m_vtbl = &_vt$7GrgMain;
-    X_EmyMain__vfunc_01(this, 0);
+    X_dtor_7EmyMain(this, 0);
 }
 
 extern "C" void GrgMain__vfunc_04(GrgMain *self)

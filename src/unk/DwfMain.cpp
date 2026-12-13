@@ -142,7 +142,7 @@ extern float D_002F0FD0[];
 extern int D_007A3208;
 extern DwfAppearEntry D_007B2294[];
 
-extern "C" void X_EmyMain__vfunc_01(void *, int) asm("EmyMain__vfunc_01");
+extern "C" void X_dtor_7EmyMain(void *, int) asm("_$_7EmyMain");
 extern "C" int func_0010423C(int, int);
 extern "C" int func_00118FEC__9MagSystem(void *);
 extern "C" int func_0015DAA8(void *);
@@ -214,7 +214,7 @@ static inline int DwfAnimDone(void *world, EmyOut *obj)
 DwfMain::~DwfMain()
 {
     m_vtbl = &_vt$7DwfMain;
-    X_EmyMain__vfunc_01(this, 0);
+    X_dtor_7EmyMain(this, 0);
 }
 
 extern "C" void func_0015C304(DwfMain *self)

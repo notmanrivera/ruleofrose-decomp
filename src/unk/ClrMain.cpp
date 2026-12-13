@@ -192,7 +192,7 @@ extern char D_006FE6A0[];
 extern int D_00724EA0[];
 extern ClrGlobal7B205C *D_007B205C;
 
-extern "C" void X_EmyMain__vfunc_01(void *, int) asm("EmyMain__vfunc_01");
+extern "C" void X_dtor_7EmyMain(void *, int) asm("_$_7EmyMain");
 extern "C" int func_0010423C(int, int);
 extern "C" float func_001044B8(float, float);
 extern "C" float func_0010A650__8DogActor(void *);
@@ -302,7 +302,7 @@ INCLUDE_ASM("asm/nonmatchings/unk/ClrMain", ClrMain__vfunc_07);
 ClrMain::~ClrMain()
 {
     m_vtbl = &_vt$7ClrMain;
-    X_EmyMain__vfunc_01(this, 0);
+    X_dtor_7EmyMain(this, 0);
 }
 
 extern "C" void ClrMain__vfunc_04(ClrMain *self)

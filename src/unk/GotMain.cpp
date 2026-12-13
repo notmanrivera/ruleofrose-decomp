@@ -43,7 +43,7 @@ extern int _vt$14DwfOutIrritate;
 extern int _vt$11GotOutParts;
 extern int _vt$10GotOutTest;
 
-extern "C" int X_EmyMain__vfunc_01(EmyMain *, int) asm("EmyMain__vfunc_01");
+extern "C" int X_dtor_7EmyMain(EmyMain *, int) asm("_$_7EmyMain");
 extern "C" int func_001637CC(void *, int);
 extern "C" int func_00165734(...);
 extern "C" int func_00165794(GotMain *);
@@ -241,7 +241,7 @@ INCLUDE_ASM("asm/nonmatchings/unk/GotMain", func_001583D4);
 GotMain::~GotMain()
 {
     m_vtbl = &_vt$7GotMain;
-    X_EmyMain__vfunc_01(this, 0);
+    X_dtor_7EmyMain(this, 0);
 }
 
 extern "C" void GotMain__vfunc_04(GotMain *self)

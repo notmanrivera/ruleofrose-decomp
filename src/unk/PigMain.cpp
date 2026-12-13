@@ -72,7 +72,7 @@ struct PigOutTest : EmyOut {
 
 extern int _vt$7PigMain;
 
-extern "C" int X_EmyMain__vfunc_01(void *, int) asm("EmyMain__vfunc_01");
+extern "C" int X_dtor_7EmyMain(void *, int) asm("_$_7EmyMain");
 extern "C" int func_00165734(...);
 extern "C" int func_00165794(PigMain *);
 extern "C" int func_00165A68(PigMain *);
@@ -284,7 +284,7 @@ INCLUDE_ASM("asm/nonmatchings/unk/PigMain", func_0015A17C);
 PigMain::~PigMain()
 {
     m_vtbl = &_vt$7PigMain;
-    X_EmyMain__vfunc_01(this, 0);
+    X_dtor_7EmyMain(this, 0);
 }
 
 // NON_MATCHING: 3/299 differ, 3 edits

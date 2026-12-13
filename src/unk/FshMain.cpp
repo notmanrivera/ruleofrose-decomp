@@ -174,7 +174,7 @@ STATIC_ASSERT(sizeof(FshOutDead) == 0x3C, FshOutDead_size);
 
 extern int _vt$7FshMain;
 
-extern "C" int X_EmyMain__vfunc_01(EmyMain *, int) asm("EmyMain__vfunc_01");
+extern "C" int X_dtor_7EmyMain(EmyMain *, int) asm("_$_7EmyMain");
 extern "C" int func_0010423C(int, int);
 extern "C" float func_001044B8(float, float);
 extern "C" int func_00169BAC(int, int, void *, float, float);
@@ -224,7 +224,7 @@ extern const unsigned short D_002F0C78[];
 FshMain::~FshMain()
 {
     m_vtbl = &_vt$7FshMain;
-    X_EmyMain__vfunc_01(this, 0);
+    X_dtor_7EmyMain(this, 0);
 }
 
 extern "C" int func_00156298(FshMain *self);

@@ -52,7 +52,7 @@ struct NorActorVtbl17 {
 extern int _vt$7NorMain;
 extern int D_006FE6A0;
 
-extern "C" void X_EmyMain__vfunc_01(EmyMain *, int) asm("EmyMain__vfunc_01");
+extern "C" void X_dtor_7EmyMain(EmyMain *, int) asm("_$_7EmyMain");
 extern "C" int func_00166108(...);
 extern "C" int func_00166198(...);
 extern "C" int func_0016968C(void *, int);
@@ -69,7 +69,7 @@ INCLUDE_RODATA("asm/nonmatchings/unk/NorMain", D_002EFA00);
 NorMain::~NorMain()
 {
     m_vtbl = &_vt$7NorMain;
-    X_EmyMain__vfunc_01(this, 0);
+    X_dtor_7EmyMain(this, 0);
 }
 
 extern "C" void NorMain__vfunc_04(NorMain *self)

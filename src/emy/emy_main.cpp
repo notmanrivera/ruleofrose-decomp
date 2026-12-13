@@ -811,7 +811,10 @@ extern "C" void *func_00164118(EmyMain *self, int id, int arg2, void *objStat, i
     return X_memset(self->m_unk48, 0, sizeof(self->m_unk48));
 }
 
-extern "C" void EmyMain__vfunc_01(EmyMain *self, int flags)
+// EmyMain's destructor (vtable slot 1), named through an asm label (GCC 2.96
+// cannot compile a definition whose name starts with _$_)
+extern "C" void dtor_7EmyMain(EmyMain *self, int flags) asm("_$_7EmyMain");
+extern "C" void dtor_7EmyMain(EmyMain *self, int flags)
 {
     unsigned int sp0;
     self->m_vtbl = &_vt$7EmyMain;
@@ -898,7 +901,7 @@ extern "C" int func_00164364(EmyMain *self, int arg1, const EmyBrainParam *param
 
 INCLUDE_ASM("asm/nonmatchings/emy/emy_main", func_00164508);
 
-extern "C" void EmyMain__vfunc_05(EmyMain *self)
+extern "C" void updateState__7EmyMain(EmyMain *self)
 {
     self->m_stateChanged = 0;
     int next = self->m_nextState;

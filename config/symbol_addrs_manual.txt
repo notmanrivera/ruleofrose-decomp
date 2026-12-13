@@ -1559,3 +1559,8 @@ _$_6GamMan = 0x001C0C8C; // type:func size:0xB8
 
 // name: Duet 2026-12 (slot 4 of CmnITask)
 exec__10EmyManageriiPv = 0x0016275C; // type:func size:0x30
+
+// name: Duet 2026-12 (slot 1 of EmyMain)
+_$_7EmyMain = 0x00164208; // type:func size:0x15C
+// name: Duet 2026-12 (slot 5 of EmyMain)
+updateState__7EmyMain = 0x00164FC0; // type:func size:0x50

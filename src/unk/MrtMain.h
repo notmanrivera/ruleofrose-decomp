@@ -119,7 +119,7 @@ int func_0014D384(MrtMain *);
 int func_0014D51C(EmyOut *);
 int func_0014D598(EmyOut *);
 
-void EmyMain__vfunc_01(EmyMain *, int);
+void _$_7EmyMain(EmyMain *, int);
 int func_00165A68(EmyMain *);
 int func_00165AA8(EmyMain *);
 int func_00165D7C(EmyMain *);
