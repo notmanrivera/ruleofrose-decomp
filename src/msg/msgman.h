@@ -19,30 +19,30 @@ struct MsgWin {
     int m_pos; // +0x01C
     int m_unk20; // +0x020
     int m_unk24; // +0x024
-    int m_unk28; // +0x028
+    int m_id; // +0x028: handle of the sound a message command started (func_001E5250), stopped with func_001801C8; -1 = none
     int m_unk2C; // +0x02C
     int m_unk30; // +0x030
     int m_unk34; // +0x034
-    int m_unk38; // +0x038
-    int m_unk3C; // +0x03C
-    int m_unk40; // +0x040
-    int m_unk44; // +0x044
+    int m_unk38; // +0x038: text cursor x, advanced per character
+    int m_unk3C; // +0x03C: text cursor y, += m_pitch on a new line
+    int m_step; // +0x040: x advance for a one-byte character; m_w - m_step puts the cursor at the right edge
+    int m_pitch; // +0x044: line height (default 0x26), added to the cursor y on a new line
     int m_unk48; // +0x048
     int m_unk4C; // +0x04C
-    int m_unk50; // +0x050
-    int m_unk54; // +0x054
+    int m_unk50; // +0x050: window base x, set with m_x by a command
+    int m_top; // +0x054: window base y; m_y is m_top, or m_top plus the text height when m_flg == 1
     int m_unk58; // +0x058
-    int m_unk5C; // +0x05C
-    int m_unk60; // +0x060
-    int m_unk64; // +0x064
-    int m_unk68; // +0x068
+    int m_x; // +0x05C: window x passed to func_00134A00
+    int m_y; // +0x060: window y passed to func_00134A00
+    int m_z; // +0x064: window z passed to func_00134A00
+    int m_w; // +0x068: text area width (default 0x9C)
     unsigned int m_unk6C; // +0x06C
     int m_unk70; // +0x070
     int m_unk74; // +0x074
     int m_unk78; // +0x078
     int m_unk7C; // +0x07C
     int m_unk80; // +0x080
-    int m_unk84; // +0x084
+    int m_flg; // +0x084: 1 = place the window at m_top plus the height of the text (func_001857C8)
     int m_unk88; // +0x088
     int m_unk8C; // +0x08C
     int m_unk90; // +0x090

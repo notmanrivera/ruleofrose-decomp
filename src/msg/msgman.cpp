@@ -402,13 +402,13 @@ MsgWin::~MsgWin()
 extern "C" int func_00183B74(MsgWin *arg0)
 {
     arg0->m_unk2C = 1;
-    arg0->m_unk68 = 0x9C;
-    arg0->m_unk28 = arg0->m_no = -1;
+    arg0->m_w = 0x9C;
+    arg0->m_id = arg0->m_no = -1;
     arg0->m_unk20 = 0;
     arg0->m_system = 0;
     arg0->m_str104 = 0;
     arg0->m_unk90 = 0;
-    arg0->m_unk84 = 0;
+    arg0->m_flg = 0;
     arg0->m_unk24 = 0;
     arg0->m_unk0C = 0;
     arg0->m_str = 0;
@@ -430,9 +430,9 @@ extern "C" int func_00183C4C(MsgWin *self)
     func_001856F4(self, 0);
     self->m_system = 0;
     self->m_open = 0;
-    if (self->m_unk28 != -1) {
-        func_001801C8(&D_007B2580, self->m_unk28);
-        self->m_unk28 = -1;
+    if (self->m_id != -1) {
+        func_001801C8(&D_007B2580, self->m_id);
+        self->m_id = -1;
     }
     return 0;
 }
@@ -1277,7 +1277,7 @@ extern "C" void func_001848C4(MsgWin *self, const char *str, int *outLen)
         *outLen += 2;
     } else {
         *outLen += 1;
-        self->m_unk38 += self->m_unk40;
+        self->m_unk38 += self->m_step;
         return;
     }
 
@@ -1428,7 +1428,7 @@ extern "C" void func_00185348(MsgWin *self)
     if (self->m_unkC8 == 1) {
         S2dMes *s2d = messageSprites(&D_006FBD80);
         S2dMes *sub = s2d;
-        func_00191BA8(sub, 0, self->m_unk5C * 0x10, self->m_unk60 * 0x10);
+        func_00191BA8(sub, 0, self->m_x * 0x10, self->m_y * 0x10);
         func_00191C64(sub, 0, self->m_unk38 * 0x10, self->m_unk3C * 0x10);
     }
 }
@@ -1461,13 +1461,13 @@ extern "C" void func_001854AC(MsgWin *self)
         if (self->m_unkC4 == 2) {
             S2dMes *s2d = messageSprites(&D_006FBD80);
             S2dMes *sub = s2d;
-            func_00191BA8(sub, 2, self->m_unk50 * 0x10, self->m_unk54 * 0x10);
-            int x = (self->m_unk68 >> 1) - 0xC;
+            func_00191BA8(sub, 2, self->m_unk50 * 0x10, self->m_top * 0x10);
+            int x = (self->m_w >> 1) - 0xC;
             func_00191C64(sub, 2, x * 0x10, 0xBA0);
         } else {
             S2dMes *s2d = messageSprites(&D_006FBD80);
             S2dMes *sub = s2d;
-            func_00191BA8(sub, 2, self->m_unk5C * 0x10, self->m_unk60 * 0x10);
+            func_00191BA8(sub, 2, self->m_x * 0x10, self->m_y * 0x10);
             func_00191C64(sub, 2, self->m_unk38 * 0x10, self->m_unk3C * 0x10);
         }
     }
@@ -1480,7 +1480,7 @@ extern "C" void func_00185670(MsgWin *self)
     if (self->m_unkD8 == 1) {
         S2dMes *s2d = messageSprites(&D_006FBD80);
         S2dMes *sub = s2d;
-        func_00191BA8(sub, 1, self->m_unk5C * 0x10, self->m_unk60 * 0x10);
+        func_00191BA8(sub, 1, self->m_x * 0x10, self->m_y * 0x10);
         func_00191C64(sub, 1, self->m_unk48 * 0x10, self->m_unk4C * 0x10);
     }
 }
@@ -1524,7 +1524,7 @@ extern "C" int func_001857C8(MsgWin *arg0, int arg1, int arg2, unsigned int arg3
     int temp_v1;
 
     temp_v1 = ((int) ((arg3 >> 0x1F) + arg3) >> 1) - ((int) (arg1 * arg2) / 2);
-    return ((arg0->m_unk44 ^ 0x26) != 0) ? temp_v1 : (temp_v1 + 0xA);
+    return ((arg0->m_pitch ^ 0x26) != 0) ? temp_v1 : (temp_v1 + 0xA);
 }
 
 extern "C" int func_001857FC()
@@ -1542,7 +1542,7 @@ extern "C" int func_00185804()
 extern "C" int func_0018580C(MsgWin *arg0)
 {
     arg0->m_unk38 = func_00185760(arg0);
-    arg0->m_unk3C = (int) (arg0->m_unk3C + arg0->m_unk44);
+    arg0->m_unk3C = (int) (arg0->m_unk3C + arg0->m_pitch);
     return 0;
 }
 
@@ -1567,16 +1567,16 @@ extern "C" int func_00185850(MsgWin *arg0)
     arg0->m_unkB4 = 0;
     arg0->m_unkA4 = 0;
     arg0->m_unkA8 = 0;
-    if (arg0->m_unk84 == 1) {
+    if (arg0->m_flg == 1) {
         temp_v0 = func_001850FC(arg0, arg0->m_str + arg0->m_pos);
         arg0->m_unk80 = temp_v0;
-        temp_a3 = arg0->m_unk54 + func_001857C8(arg0, arg0->m_unk44, temp_v0, arg0->m_unk6C);
-        arg0->m_unk60 = temp_a3;
-        func_00134A00(&arg0->m_system->m_scene, arg0->m_no, arg0->m_unk5C, temp_a3, arg0->m_unk64);
+        temp_a3 = arg0->m_top + func_001857C8(arg0, arg0->m_pitch, temp_v0, arg0->m_unk6C);
+        arg0->m_y = temp_a3;
+        func_00134A00(&arg0->m_system->m_scene, arg0->m_no, arg0->m_x, temp_a3, arg0->m_z);
     } else {
-        temp_v0_2 = arg0->m_unk54;
-        arg0->m_unk60 = temp_v0_2;
-        func_00134A00(&arg0->m_system->m_scene, arg0->m_no, arg0->m_unk5C, temp_v0_2, arg0->m_unk64);
+        temp_v0_2 = arg0->m_top;
+        arg0->m_y = temp_v0_2;
+        func_00134A00(&arg0->m_system->m_scene, arg0->m_no, arg0->m_x, temp_v0_2, arg0->m_z);
     }
     return 1;
 }
@@ -1704,12 +1704,12 @@ extern "C" int func_00185C04(MsgWin *arg0)
     int temp_a3;
     int temp_v0;
 
-    arg0->m_unk84 = 1;
+    arg0->m_flg = 1;
     temp_v0 = func_001850FC(arg0, arg0->m_str + arg0->m_pos);
     arg0->m_unk80 = temp_v0;
-    temp_a3 = arg0->m_unk54 + func_001857C8(arg0, arg0->m_unk44, temp_v0, arg0->m_unk6C);
-    arg0->m_unk60 = temp_a3;
-    func_00134A00(&arg0->m_system->m_scene, arg0->m_no, arg0->m_unk5C, temp_a3, arg0->m_unk64);
+    temp_a3 = arg0->m_top + func_001857C8(arg0, arg0->m_pitch, temp_v0, arg0->m_unk6C);
+    arg0->m_y = temp_a3;
+    func_00134A00(&arg0->m_system->m_scene, arg0->m_no, arg0->m_x, temp_a3, arg0->m_z);
     return 0;
 }
 
@@ -1724,10 +1724,10 @@ extern "C" int func_00185C90(MsgWin *arg0)
 {
     int temp_v1;
 
-    arg0->m_unk84 = 0;
-    temp_v1 = arg0->m_unk54;
-    arg0->m_unk60 = temp_v1;
-    func_00134A00(&arg0->m_system->m_scene, arg0->m_no, arg0->m_unk5C, temp_v1, arg0->m_unk64);
+    arg0->m_flg = 0;
+    temp_v1 = arg0->m_top;
+    arg0->m_y = temp_v1;
+    func_00134A00(&arg0->m_system->m_scene, arg0->m_no, arg0->m_x, temp_v1, arg0->m_z);
     return 0;
 }
 
@@ -1882,18 +1882,18 @@ extern "C" int func_001860C0(MsgWin *arg0)
     if (temp_v0 > 0) {
         arg0->m_unk24 = value;
         if (value == 0) {
-            temp_v0_2 = arg0->m_unk54;
-            arg0->m_unk84 = 0;
-            arg0->m_unk60 = temp_v0_2;
-            func_00134A00(&arg0->m_system->m_scene, arg0->m_no, arg0->m_unk5C, temp_v0_2, arg0->m_unk64);
+            temp_v0_2 = arg0->m_top;
+            arg0->m_flg = 0;
+            arg0->m_y = temp_v0_2;
+            func_00134A00(&arg0->m_system->m_scene, arg0->m_no, arg0->m_x, temp_v0_2, arg0->m_z);
         } else {
-            arg0->m_unk44 = 0x26;
-            arg0->m_unk84 = 1;
+            arg0->m_pitch = 0x26;
+            arg0->m_flg = 1;
             temp_v0_3 = func_001850FC(arg0, arg0->m_str + temp_a2);
             arg0->m_unk80 = temp_v0_3;
-            temp_a3 = arg0->m_unk54 + func_001857C8(arg0, arg0->m_unk44, temp_v0_3, arg0->m_unk6C);
-            arg0->m_unk60 = temp_a3;
-            func_00134A00(&arg0->m_system->m_scene, arg0->m_no, arg0->m_unk5C, temp_a3, arg0->m_unk64);
+            temp_a3 = arg0->m_top + func_001857C8(arg0, arg0->m_pitch, temp_v0_3, arg0->m_unk6C);
+            arg0->m_y = temp_a3;
+            func_00134A00(&arg0->m_system->m_scene, arg0->m_no, arg0->m_x, temp_a3, arg0->m_z);
         }
         func_001856F4(arg0, arg0->m_unk24);
         func_001856FC(arg0);
@@ -1962,8 +1962,8 @@ extern "C" int func_0018631C(MsgWin *self)
     else
     {
         self->m_unk50 = v;
-        self->m_unk5C = v;
-        func_00134A00(&self->m_system->m_scene, self->m_no, v, self->m_unk60, self->m_unk64);
+        self->m_x = v;
+        func_00134A00(&self->m_system->m_scene, self->m_no, v, self->m_y, self->m_z);
         func_001856FC(self);
         func_001854AC(self);
         func_00185348(self);
@@ -1987,9 +1987,9 @@ extern "C" int func_001863F4(MsgWin *self)
     self->m_pos += n;
     int result = 0;
     if (n > 0) {
-        self->m_unk54 = v;
-        self->m_unk60 = v;
-        func_00134A00(&self->m_system->m_scene, self->m_no, self->m_unk5C, v, self->m_unk64);
+        self->m_top = v;
+        self->m_y = v;
+        func_00134A00(&self->m_system->m_scene, self->m_no, self->m_x, v, self->m_z);
         func_001856FC(self);
         func_001854AC(self);
         func_00185348(self);
@@ -2149,11 +2149,11 @@ extern "C" int func_00186960(MsgWin *self)
     if (n <= 0) {
         return 0;
     }
-    if (self->m_unk28 != -1) {
-        func_001801C8(&D_007B2580, self->m_unk28);
-        self->m_unk28 = -1;
+    if (self->m_id != -1) {
+        func_001801C8(&D_007B2580, self->m_id);
+        self->m_id = -1;
     }
-    self->m_unk28 = func_001E5250(getGamSnd(&D_007812C0), v, -1, 0, 0, 0);
+    self->m_id = func_001E5250(getGamSnd(&D_007812C0), v, -1, 0, 0, 0);
     return 0;
 }
 
@@ -2173,11 +2173,11 @@ extern "C" int func_00186A3C(MsgWin *self)
     if (n <= 0) {
         return 0;
     }
-    if (self->m_unk28 == -1) {
+    if (self->m_id == -1) {
         return 0;
     }
-    func_001801C8(&D_007B2580, self->m_unk28);
-    self->m_unk28 = -1;
+    func_001801C8(&D_007B2580, self->m_id);
+    self->m_id = -1;
     return 0;
 }
 
@@ -2196,7 +2196,7 @@ extern "C" int func_00186AEC(MsgWin *self)
 
     self->m_pos += n;
     if (n > 0) {
-        self->m_unk40 = v;
+        self->m_step = v;
         return 1;
     }
     return 0;
@@ -2219,13 +2219,13 @@ extern "C" int func_00186B80(MsgWin *self)
     if (n <= 0) {
         return 0;
     }
-    self->m_unk44 = v;
-    if (self->m_unk84 == 1) {
+    self->m_pitch = v;
+    if (self->m_flg == 1) {
         int a = func_001850FC(self, self->m_str + self->m_pos);
         self->m_unk80 = a;
-        int y = self->m_unk54 + func_001857C8(self, self->m_unk44, a, (unsigned int)self->m_unk6C);
-        self->m_unk60 = y;
-        func_00134A00(&self->m_system->m_scene, (unsigned int)self->m_no, self->m_unk5C, y, self->m_unk64);
+        int y = self->m_top + func_001857C8(self, self->m_pitch, a, (unsigned int)self->m_unk6C);
+        self->m_y = y;
+        func_00134A00(&self->m_system->m_scene, (unsigned int)self->m_no, self->m_x, y, self->m_z);
     }
     return 0;
 }
@@ -2286,7 +2286,7 @@ extern "C" int func_00186D14(MsgWin *self)
     }
     func_001853CC(self, 0);
     if (self->m_unkC4 == 1) {
-        self->m_unk38 = self->m_unk68 - self->m_unk40;
+        self->m_unk38 = self->m_w - self->m_step;
     }
     return 1;
 }
@@ -2334,7 +2334,7 @@ extern "C" int func_00186EF4(MsgWin *self)
         func_001853CC(self, 1);
     }
     if (self->m_unkC4 == 1) {
-        self->m_unk38 = self->m_unk68 - self->m_unk40;
+        self->m_unk38 = self->m_w - self->m_step;
     }
     return 0;
 }
@@ -2390,7 +2390,7 @@ extern "C" int func_0018707C(MsgWin *self)
     }
     self->m_unk48 = self->m_unk38;
     self->m_unk4C = self->m_unk3C;
-    self->m_unk38 += self->m_unk40;
+    self->m_unk38 += self->m_step;
     return 0;
 }
 
@@ -2421,7 +2421,7 @@ extern "C" int func_00187144(MsgWin *arg0)
         arg0->m_unkE0 = 1;
         temp_hi = value % 10;
         temp_lo = value / 10;
-        temp_a1 = arg0->m_unk44 * temp_hi;
+        temp_a1 = arg0->m_pitch * temp_hi;
         if (temp_lo != 0) {
             arg0->m_unkF4 = temp_a1;
             arg0->m_unkF8 = 0;
