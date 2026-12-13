@@ -79,13 +79,21 @@ struct FshMain : EmyMain {
     signed char m_unk258;               // +0x258
     unsigned char m_unk259;             // +0x259
     unsigned char m_pad25A[2];          // +0x25A..+0x25B
+
+    ~FshMain();
+    void updateState();
+    void execState();
+    int enterState();
 };
 STATIC_ASSERT(sizeof(FshMain) == 0x25C, FshMain_size);
 
 struct FshOutDisappear : EmyOut {
+    void enter();
+    void exit();
 };
 
 struct FshOutAppear : EmyOut {
+    void enter();
 };
 
 struct FshOutAtk : EmyOut {
@@ -96,49 +104,76 @@ struct FshOutAtk : EmyOut {
     unsigned char m_pad44[0x10];        // +0x44..+0x53
     int m_unk54;                        // +0x54
     int m_unk58;                        // +0x58
+
+    void enter();
+    void exit();
 };
 STATIC_ASSERT(sizeof(FshOutAtk) == 0x5C, FshOutAtk_size);
 
 struct FshOutWait : EmyOut {
+    void enter();
+    int exec();
 };
 
 struct FshOutWalk : EmyOut {
     int m_unk38;                        // +0x38
+
+    void enter();
+    void exit();
 };
 STATIC_ASSERT(sizeof(FshOutWalk) == 0x3C, FshOutWalk_size);
 
 struct FshOutSerch : EmyOut {
+    void enter();
+    int exec();
+    void exit();
 };
 
 struct FshOutRound : EmyOut {
+    void enter();
+    int exec();
+    void exit();
 };
 
 struct FshOutStared : EmyOut {
     unsigned short m_unk38;             // +0x38
     unsigned short m_unk3A;             // +0x3A
     int m_unk3C;                        // +0x3C
+
+    void enter();
+    void exit();
 };
 STATIC_ASSERT(sizeof(FshOutStared) == 0x40, FshOutStared_size);
 
 struct FshOutCollision : EmyOut {
+    void enter();
+    int exec();
 };
 
 struct FshOutWin : EmyOut {
     float m_unk38;                      // +0x38
+
+    void enter();
+    int exec();
+    void exit();
 };
 STATIC_ASSERT(sizeof(FshOutWin) == 0x3C, FshOutWin_size);
 
 struct FshOutTest : EmyOut {
+    void enter();
+    int exec();
 };
 
 struct FshOutDead : EmyOut {
     int m_unk38;                        // +0x38
+
+    int exec();
+    void exit();
 };
 STATIC_ASSERT(sizeof(FshOutDead) == 0x3C, FshOutDead_size);
 
 extern int _vt$7FshMain;
 
-extern "C" void Xv___builtin_delete(void *) asm("__builtin_delete");
 extern "C" int X_EmyMain__vfunc_01(EmyMain *, int) asm("EmyMain__vfunc_01");
 extern "C" int func_0010423C(int, int);
 extern "C" float func_001044B8(float, float);
@@ -186,13 +221,10 @@ extern int D_007B2580;
 extern const int D_002F0BF8[];
 extern const unsigned short D_002F0C78[];
 
-extern "C" void FshMain__vfunc_01(FshMain *self, int flags)
+FshMain::~FshMain()
 {
-    self->m_vtbl = &_vt$7FshMain;
-    X_EmyMain__vfunc_01(self, 0);
-    if (flags & 1) {
-        return Xv___builtin_delete(self);
-    }
+    m_vtbl = &_vt$7FshMain;
+    X_EmyMain__vfunc_01(this, 0);
 }
 
 extern "C" int func_00156298(FshMain *self);
@@ -290,8 +322,9 @@ extern "C" void FshMain__vfunc_04(FshMain *self)
 
 INCLUDE_RODATA("asm/nonmatchings/unk/FshMain", D_002F0AF0);
 
-extern "C" void FshMain__vfunc_05(FshMain *self)
+void FshMain::updateState()
 {
+    FshMain *self = this;
     int next;
     int flags;
     int res;
@@ -341,8 +374,9 @@ extern "C" void FshMain__vfunc_05(FshMain *self)
     self->m_flags30 = 0;
 }
 
-extern "C" void FshMain__vfunc_06(FshMain *self)
+void FshMain::execState()
 {
+    FshMain *self = this;
     EmyOut *curOut;
     FshVtblEntry *vt;
 
@@ -358,8 +392,9 @@ extern "C" void FshMain__vfunc_06(FshMain *self)
     self->m_nextState = ((int (*)(void *))vt->m_fn)((char *)curOut + vt->m_delta);
 }
 
-extern "C" int FshMain__vfunc_02(FshMain *self)
+int FshMain::enterState()
 {
+    FshMain *self = this;
     int v;
     EmyOut *obj;
     FshVtblEntry *vt;
@@ -587,8 +622,9 @@ extern "C" int func_0015660C(void)
 
 INCLUDE_ASM("asm/nonmatchings/unk/FshMain", func_00156620);
 
-extern "C" void FshOutDisappear__vfunc_02(FshOutDisappear *self)
+void FshOutDisappear::enter()
 {
+    FshOutDisappear *self = this;
     func_001D23F8(&D_007812C0, self->m_unk00, 1);
     func_001680A0(self, 0x16, 0x100);
     self->m_owner->m_unk0C = 0;
@@ -598,8 +634,9 @@ extern "C" void FshOutDisappear__vfunc_02(FshOutDisappear *self)
     self->m_unk04 = 0;
 }
 
-extern "C" void FshOutDisappear__vfunc_04(FshOutDisappear *self)
+void FshOutDisappear::exit()
 {
+    FshOutDisappear *self = this;
     func_001D23F8(&D_007812C0, self->m_unk00, 0);
     self->m_owner->m_unk0C = 1;
     func_001D10D0(&D_007812C0, self->m_unk00, 0x40);
@@ -608,8 +645,9 @@ extern "C" void FshOutDisappear__vfunc_04(FshOutDisappear *self)
     func_00166AD0(self);
 }
 
-extern "C" void FshOutAppear__vfunc_02(FshOutAppear *self)
+void FshOutAppear::enter()
 {
+    FshOutAppear *self = this;
     FshObjStatView *stat;
 
     self->m_owner->m_unk0C = 0;
@@ -656,8 +694,9 @@ extern "C" int FshOutAppear__vfunc_03(FshOutAppear *self)
 INCLUDE_ASM("asm/nonmatchings/unk/FshMain", FshOutAppear__vfunc_03);
 #endif
 
-extern "C" void FshOutAtk__vfunc_02(FshOutAtk *self)
+void FshOutAtk::enter()
 {
+    FshOutAtk *self = this;
     int val;
     int entry;
 
@@ -680,7 +719,7 @@ extern "C" void FshOutAtk__vfunc_02(FshOutAtk *self)
 
 INCLUDE_ASM("asm/nonmatchings/unk/FshMain", FshOutAtk__vfunc_03);
 
-extern "C" void FshOutAtk__vfunc_04(void)
+void FshOutAtk::exit()
 {
     func_00166AD0();
 }
@@ -780,19 +819,21 @@ extern "C" int func_00157230(FshOutAtk *self, int arg1, void *arg2)
 INCLUDE_ASM("asm/nonmatchings/unk/FshMain", func_00157230);
 #endif
 
-extern "C" void FshOutWait__vfunc_02(FshOutWait *self)
+void FshOutWait::enter()
 {
+    FshOutWait *self = this;
     func_001682B0();
     self->m_unk04 = 0;
 }
 
-extern "C" int FshOutWait__vfunc_03(void)
+int FshOutWait::exec()
 {
     return -1;
 }
 
-extern "C" void FshOutWalk__vfunc_02(FshOutWalk *self)
+void FshOutWalk::enter()
 {
+    FshOutWalk *self = this;
     func_001682B0();
     func_00166DA4(self, 0x64);
     self->m_unk04 = 0;
@@ -874,7 +915,7 @@ extern "C" int FshOutWalk__vfunc_03(FshOutWalk *self)
 INCLUDE_ASM("asm/nonmatchings/unk/FshMain", FshOutWalk__vfunc_03);
 #endif
 
-extern "C" void FshOutWalk__vfunc_04(void)
+void FshOutWalk::exit()
 {
     func_00166AD0();
 }
@@ -887,15 +928,17 @@ extern "C" void func_001577F8(FshOutWalk *self, int state)
     }
 }
 
-extern "C" void FshOutSerch__vfunc_02(FshOutSerch *self)
+void FshOutSerch::enter()
 {
+    FshOutSerch *self = this;
     func_00166DA4(self, 0x64);
     func_00166F50(self, self->m_unk14, 10.0f);
     func_00165398(self->m_owner, 1, 2, 0x5A);
 }
 
-extern "C" int FshOutSerch__vfunc_03(FshOutSerch *self)
+int FshOutSerch::exec()
 {
+    FshOutSerch *self = this;
     int ret;
     int res = func_001679B4(self, self->m_unk14, 0, 10.0f, 3.1415926218032837f);
     switch (res) {
@@ -913,20 +956,22 @@ extern "C" int FshOutSerch__vfunc_03(FshOutSerch *self)
     return ret;
 }
 
-extern "C" void FshOutSerch__vfunc_04(void)
+void FshOutSerch::exit()
 {
     func_00166AD0();
 }
 
-extern "C" void FshOutRound__vfunc_02(FshOutRound *self)
+void FshOutRound::enter()
 {
+    FshOutRound *self = this;
     func_00165398(self->m_owner, 1, 2, 0x5A);
     func_00166DA4(self, 0x64);
     func_00166F50(self, self->m_unk14, 10.0f);
 }
 
-extern "C" int FshOutRound__vfunc_03(FshOutRound *arg0)
+int FshOutRound::exec()
 {
+    FshOutRound *arg0 = this;
     register int res PS2_REG("$2");
     register FshOutRound *self PS2_REG("$17");
     register int ret PS2_REG("$16");
@@ -948,13 +993,14 @@ extern "C" int FshOutRound__vfunc_03(FshOutRound *arg0)
     return ret;
 }
 
-extern "C" void FshOutRound__vfunc_04(void)
+void FshOutRound::exit()
 {
     func_00166AD0();
 }
 
-extern "C" void FshOutStared__vfunc_02(FshOutStared *self)
+void FshOutStared::enter()
 {
+    FshOutStared *self = this;
     func_00167230(self, 1, 0.39269906282424927f);
     self->m_unk04 = 0;
     self->m_unk38 = 0;
@@ -1020,7 +1066,7 @@ extern "C" int FshOutStared__vfunc_03(FshOutStared *self)
 INCLUDE_ASM("asm/nonmatchings/unk/FshMain", FshOutStared__vfunc_03);
 #endif
 
-extern "C" void FshOutStared__vfunc_04(void)
+void FshOutStared::exit()
 {
     func_00166AD0();
 }
@@ -1045,8 +1091,9 @@ INCLUDE_RODATA("asm/nonmatchings/unk/FshMain", D_002F0C68);
 
 INCLUDE_RODATA("asm/nonmatchings/unk/FshMain", D_002F0C78);
 
-extern "C" void FshOutCollision__vfunc_02(FshOutCollision *self)
+void FshOutCollision::enter()
 {
+    FshOutCollision *self = this;
     float rot[4];
     float selfPos[4];
     float targetPos[4];
@@ -1062,8 +1109,9 @@ extern "C" void FshOutCollision__vfunc_02(FshOutCollision *self)
     func_001680A0(self, mtn, 0);
 }
 
-extern "C" int FshOutCollision__vfunc_03(FshOutCollision *self)
+int FshOutCollision::exec()
 {
+    FshOutCollision *self = this;
     register int r PS2_REG("$4") = func_001D19A8(&D_007812C0, self->m_unk00);
     register int ret PS2_REG("$2") = (r != 0) ? 0x13 : -1;
     if (r != 0) {
@@ -1072,8 +1120,9 @@ extern "C" int FshOutCollision__vfunc_03(FshOutCollision *self)
     return ret;
 }
 
-extern "C" void FshOutWin__vfunc_02(FshOutWin *self)
+void FshOutWin::enter()
 {
+    FshOutWin *self = this;
     if ((unsigned int)self->m_unk10 >= 2U) {
         func_00166DA4(self, 0x64);
     }
@@ -1082,8 +1131,9 @@ extern "C" void FshOutWin__vfunc_02(FshOutWin *self)
     self->m_unk04 = 0;
 }
 
-extern "C" int FshOutWin__vfunc_03(FshOutWin *self)
+int FshOutWin::exec()
 {
+    FshOutWin *self = this;
     int id;
 
     if ((self->m_unk04 == 0) && (func_001679B4(self, self->m_unk14, 1, self->m_unk38, 0.7853981405496597f) != 0)) {
@@ -1096,13 +1146,14 @@ extern "C" int FshOutWin__vfunc_03(FshOutWin *self)
     return -1;
 }
 
-extern "C" void FshOutWin__vfunc_04(void)
+void FshOutWin::exit()
 {
     func_00166AD0();
 }
 
-extern "C" void FshOutTest__vfunc_02(FshOutTest *self)
+void FshOutTest::enter()
 {
+    FshOutTest *self = this;
     self->m_unk04 = 0;
 }
 
@@ -1110,8 +1161,9 @@ INCLUDE_RODATA("asm/nonmatchings/unk/FshMain", D_002F0CC8);
 
 INCLUDE_RODATA("asm/nonmatchings/unk/FshMain", D_002F0CE0);
 
-extern "C" int FshOutTest__vfunc_03(FshOutTest *self)
+int FshOutTest::exec()
 {
+    FshOutTest *self = this;
     int animDone;
     int tries;
 
@@ -1168,8 +1220,9 @@ extern "C" int FshOutTest__vfunc_03(FshOutTest *self)
     return -1;
 }
 
-extern "C" int FshOutDead__vfunc_03(FshOutDead *self)
+int FshOutDead::exec()
 {
+    FshOutDead *self = this;
     int ret = -1;
     int buf[4];
 
@@ -1201,8 +1254,9 @@ extern "C" int FshOutDead__vfunc_03(FshOutDead *self)
     return ret;
 }
 
-extern "C" void FshOutDead__vfunc_04(FshOutDead *self)
+void FshOutDead::exit()
 {
+    FshOutDead *self = this;
     FshObjStatView *stat = (FshObjStatView *)self->m_unk08;
     stat->m_flags &= ~0x400;
     func_00166AD0(self);
