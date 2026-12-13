@@ -36,7 +36,9 @@ char *func_001FCDB8(BgIter *);
 void func_001F6CB8(DisplayMessage *);
 void func_001F6D8C(DisplayMessage *, void *);
 void func_001F6DFC(DisplayMessage *, int, int);
-void func_001F6EDC(SeManager *);
+// SeManager's constructor; it stores its vtable itself, so it stays a function
+// under the constructor's mangled name for now.
+void __9SeManager(SeManager *);
 void func_001F723C(SeManager *);
 
 }

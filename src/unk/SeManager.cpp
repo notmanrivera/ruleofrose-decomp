@@ -93,7 +93,7 @@ extern "C" void func_001F6DFC(DisplayMessage *self, int idx, int timer)
     }
 }
 
-extern "C" void func_001F6EDC(SeManager *self)
+extern "C" void __9SeManager(SeManager *self)
 {
     self->m_count = 0;
     self->m_vtable = &_vt$9SeManager;

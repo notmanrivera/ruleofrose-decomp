@@ -1672,3 +1672,6 @@ reset__14DisplayMessage = 0x001F6CEC; // type:func
 addLine__14DisplayMessagePc = 0x001F6D20; // type:func
 // clearLines__14DisplayMessage: m_unk80 = 0
 clearLines__14DisplayMessage = 0x001F6D84; // type:func
+// unk/SeManager.cpp, SeManager (vtable stored by the constructor itself).
+// __9SeManager: m_count = 0, stores _vt$9SeManager; ScenePlay's ctor (func_001F7D54) calls it on its m_seManager
+__9SeManager = 0x001F6EDC; // type:func
