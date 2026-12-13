@@ -20,7 +20,7 @@
 #    INCLUDE_ASM or NON_MATCHING are fine, a mismatching compiled function
 #    is not).
 # 3. Cherry-picks them, checks the touched files with tools/rules_check.py
-#    (no new raw offsets or bad declarations in matched code) and tools/host_check.py
+#    (no new raw offsets, bad declarations or permuter leftovers in matched code) and tools/host_check.py
 #    (no file may have more errors for a PC compiler than its baseline),
 #    runs the full build and requires build/ok; on any
 #    failure the branch goes back to where it was.
@@ -251,23 +251,25 @@ else
   # A worker may lower its files' baselines (rules_check.py --update after
   # paying debt down) but never raise one or add a row.
   if ! git diff --quiet "$BEFORE" HEAD -- config/rules_check.tsv; then
-    up="$(git show "$BEFORE:config/rules_check.tsv" | awk -F'	' 'NR==FNR {o[$1]=$2" "$3; next}
+    up="$(git show "$BEFORE:config/rules_check.tsv" | awk -F'	' 'NR==FNR {o[$1]=$2" "$3" "$4; next}
       /^#/ {next} !($1 in o) {print "new row: " $0; next}
-      {split(o[$1], v, " "); if ($2+0 > v[1]+0 || $3+0 > v[2]+0) print "raised: " $1 " " o[$1] " -> " $2 " " $3}' - config/rules_check.tsv)"
+      {split(o[$1], v, " "); if ($2+0 > v[1]+0 || $3+0 > v[2]+0 || $4+0 > v[3]+0)
+        print "raised: " $1 " " o[$1] " -> " $2 " " $3 " " $4+0}' - config/rules_check.tsv)"
     if [ -n "$up" ]; then
       undo_merge
       echo "refusing: config/rules_check.tsv baselines raised or added:"; echo "$up" | head -12
       exit 1
     fi
   fi
-  # Readability rules (CLAUDE.md): no file may get more raw offsets or bad
-  # declarations in matched code than its baseline in config/rules_check.tsv.
+  # Readability rules (CLAUDE.md): no file may get more raw offsets, bad
+  # declarations or permuter leftovers in matched code than its baseline in
+  # config/rules_check.tsv.
   # shellcheck disable=SC2086
   # The touched headers too: a changed prototype can make another file's
   # declaration of the symbol disagree (rules_check.py checks those files).
   if ! oc=$("$PY" tools/rules_check.py $FILES $HDRS 2>&1); then
     undo_merge
-    echo "refusing: new raw offsets or bad declarations in matched code (CLAUDE.md, tools/rules_check.py):"; echo "$oc" | grep WORSE | head -12
+    echo "refusing: new raw offsets, bad declarations or permuter leftovers in matched code (CLAUDE.md, tools/rules_check.py):"; echo "$oc" | grep WORSE | head -12
     exit 1
   fi
   if [ -n "$DEFER" ]; then

@@ -526,6 +526,7 @@ Game-Decompilation-Skill-For-Claude, CC BY 4.0):
 | `do { ... } while (0)` in a body | a macro the original called |
 | `x + 0`, `x * 1`, `!!x`, `x = x` | steering the compiler: find the real expression |
 | an offset cast `*(T *)((char *)p + 0x58)` | a typed member (rules_check counts these) |
+| `new_var`, `new_var2`, `perm_*`, `__typeof__` | a permuter result kept as it came: name and type the variable (rules_check counts these) |
 | padding members or padding virtuals | placeholder members and the real class hierarchy |
 | `goto` into a loop | a structured loop |
 

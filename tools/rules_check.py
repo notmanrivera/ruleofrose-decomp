@@ -6,7 +6,7 @@
     tools/.venv/bin/python tools/rules_check.py --list unk/MnuDiary  # and print each one
     tools/.venv/bin/python tools/rules_check.py --update [<file>...] # write the baseline
 
-Two counts per file, both in matched code: outside `#ifdef NON_MATCHING`
+Three counts per file, all in matched code: outside `#ifdef NON_MATCHING`
 blocks (attempts may still break them; fixing that is part of retrying).
 Comments are removed and each statement is read as one line (up to its `;`,
 `{` or `}`; a brace initializer whole), so a cast split over two lines is
@@ -68,6 +68,10 @@ are checks, not accesses, and never count.
    owning file's header: two declarations that disagree then fail to
    compile instead of hiding a wrong type. Library functions come from their
    headers (<sdk/string.h> for memset).
+3. Permuter leftovers (docs/DECOMPILING.md, "fake matches"): `new_var`,
+   `new_var2`, `perm_*` and `__typeof__` are names decomp-permuter writes;
+   matched code keeps them only until someone gives the variable its real
+   name and type. Each use counts.
 
 A conflicting declaration depends on other files: a new definition or
 header prototype can make another file's old declaration count. So
@@ -92,7 +96,7 @@ ROOT = Path(__file__).resolve().parent.parent
 SRC = ROOT / "src"
 INCLUDE = ROOT / "include"
 BASELINE = ROOT / "config/rules_check.tsv"
-METRICS = ("raw offsets", "bad declarations")
+METRICS = ("raw offsets", "bad declarations", "permuter leftovers")
 
 HEX = r"0x[0-9A-Fa-f]+"
 NUM = r"(?:0x[0-9A-Fa-f]+|\d+)"
@@ -126,6 +130,7 @@ VARIADIC = re.compile(r'^(?:[\w\s*&,"]|::)*?\b\w+\s*\(\s*\.\.\.\s*\)\s*(?:const\
                       r'(?:asm\s*\(\s*"[^"]*"\s*\)\s*)?;')
 NOT_TYPE = re.compile(r"\b(?:return|else|case|goto|delete|new|throw|sizeof|do|if|while|for|switch|typedef|using|"
                       r"operator|friend|template|default)\b")
+PERMUTER = re.compile(r"\b(?:new_var\d*|perm_\w+|__typeof__)\b")
 STRING = re.compile(r'"(?:\\.|[^"\\\n])*"|\'(?:\\.|[^\'\\\n])*\'')
 LONG_UNIT = 60           # lines; a statement this long is cut (an initializer may run to 1,000)
 
@@ -542,7 +547,7 @@ def conflicts(own, others):
 # ---- counting ----------------------------------------------------------------
 
 def scan(name):
-    """(raw offsets, bad declarations) of src/<name>.cpp, each [(line, text)]."""
+    """(raw offsets, bad declarations, permuter leftovers) of src/<name>.cpp, each [(line, text)]."""
     rel = f"src/{name}.cpp"
     text = (SRC / f"{name}.cpp").read_text(encoding="utf8", errors="replace")
     return _scan(text, rel, tree_decls(skip=rel), _file_decls(SRC / f"{name}.cpp"))
@@ -559,13 +564,14 @@ def scan_text(text, others=None):
 
 
 def _scan(text, rel, others, own=None):
-    offs, decl = [], []
+    offs, decl, perm = [], [], []
     code = strip_comments(text).split("\n")
     for u in units(text):
         s = mask_strings(u.text)
         byteish = lambda n, ln=u.line, s=s: _byteish("\n".join(code[:ln - 1]) + "\n" + s, n)  # noqa: E731
         for a, b in offset_sites(s, byteish):
             offs.append((u.line_at(a), _snippet(u.text, a, b)))
+        perm += [(u.line_at(m.start()), _snippet(u.text, m.start(), m.end())) for m in PERMUTER.finditer(s)]
         if u.text.startswith("#"):
             continue
         m = ALIAS.match(u.text)
@@ -575,7 +581,7 @@ def _scan(text, rel, others, own=None):
             decl.append((u.line, u.text))
     own = declarations(text, rel) if own is None else own
     decl += [(d.line, why) for d, why in conflicts(own, others)]
-    return offs, sorted(decl)
+    return offs, sorted(decl), perm
 
 
 def accesses(name):
@@ -599,7 +605,8 @@ def load_baseline():
     return base
 
 
-HOW = ("use typed members", "declare symbols once, under their own names, with real types")
+HOW = ("use typed members", "declare symbols once, under their own names, with real types",
+       "give permuter variables real names")
 
 
 def worse(name, base=None, counts=None):
@@ -651,7 +658,7 @@ def main():
     bad = []
     for n, c in counts.items():
         if a.list:
-            for tag, items in zip(("offset", "decl  "), c):
+            for tag, items in zip(("offset", "decl  ", "perm  "), c):
                 for ln, s in items:
                     print(f"  {tag} src/{n}.cpp:{ln}: {s[:140]}")
         w = worse(n, base, c)

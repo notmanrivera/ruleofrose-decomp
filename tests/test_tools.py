@@ -231,6 +231,34 @@ def rules_check_counts_conflicting_declarations():
 
 
 @case
+def rules_check_counts_permuter_leftovers():
+    # 2026-12-13 second review (6.5): decomp-permuter's names in matched code
+    import rules_check as rc
+    assert len(rc.scan_text("int new_var2 = a;\nx = new_var2 + new_var;\n__typeof__(x) perm_tmp;")[2]) == 5
+    for t in ["int new_variable;", "renew_var(1);", "// new_var", 'puts("new_var");',
+              "#ifdef NON_MATCHING\nint new_var;\n#else\nINCLUDE_ASM(x, y);\n#endif\n"]:
+        assert not rc.scan_text(t)[2], t
+
+
+@case
+def rules_check_reads_old_and_new_baselines():
+    import tempfile
+    import rules_check as rc
+    keep = rc.BASELINE
+    try:
+        with tempfile.TemporaryDirectory() as d:
+            rc.BASELINE = Path(d) / "b.tsv"
+            rc.BASELINE.write_text("# file\tx\ty\na/b\t3\t2\nc/d\t1\t0\t4\n", encoding="utf8")
+            base = rc.load_baseline()
+            assert base == {"a/b": (3, 2, 0), "c/d": (1, 0, 4)}, base
+            w = rc.worse("a/b", base, ([0] * 3, [0] * 2, [0]))
+            assert "permuter leftovers" in w and "raw offsets" not in w, w
+            assert rc.worse("c/d", base, ([0], [], [0, 0, 0, 0])) == ""
+    finally:
+        rc.BASELINE = keep
+
+
+@case
 def host_check_fatal_is_never_better():
     # one fatal error replaces the 3 errors of the baseline: worse, not better
     import host_check as hc

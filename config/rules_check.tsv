@@ -1,106 +1,106 @@
-# file	raw offsets	bad declarations, in matched code (tools/rules_check.py --update)
-bed/bedpfh	1	0
-debug/motnamecnv	0	1
-debug/motnamecnv0	0	1
-dog/dogactor	5	1
-dog/dogmotionblend	0	2
-dog/dogtexinfo	0	2
-emy/emy_main	8	26
-game/gamman	42	95
-game/gamsnd	5	16
-game/gamtrg	16	36
-mag/maglife	2	4
-mag/maglifebwn	0	4
-mag/maglifebwnctrl	3	11
-mag/maglifebwnmode	1	9
-mag/maglifefadekey	1	6
-mag/maglifemenu	30	31
-mag/maglifemenusp	2	8
-mag/maglifepc	7	6
-mag/maglifepc2	0	26
-mag/maglifepc3	0	1
-mag/maglifepcbtl	1	11
-mag/maglifepcmode	1	12
-mag/maglifepcmove	0	3
-mag/maglifetest	1	7
-mag/maglifewindow	0	13
-mag/magloader	0	1
-mag/magscene	33	36
-mag/magscene2	12	12
-mag/magscenedebug	0	1
-mag/magscenefocus	2	11
-mag/magsceneif	7	0
-mag/magscenelight	3	0
-mag/magsceneoption	1	1
-mag/magscenerender	3	14
-mag/magscenetenkyu	3	0
-mag/magsystem	0	5
-mnu/mnuSelectLanguage	0	17
-mnu/mnudlg	4	13
-mnu/mnuselect	0	2
-mnu/mnusvld	6	37
-msg/msgman	0	9
-mw/i3d	3	0
-sequence/sequence	0	5
-snd/rxmpeg	0	1
-snd/sndman	0	3
-spr/sprtexture	0	8
-system/sysnowloading	20	30
-task/tsk_bg_load	11	1
-task/tsk_scene	9	15
-unk/001056E8	1	0
-unk/00106658	0	2
-unk/0010F3A4	2	0
-unk/0013E2EC	2	5
-unk/00166AD0	17	31
-unk/001693A4	21	31
-unk/0018BD94	1	11
-unk/001A6830	5	21
-unk/001B64C4	5	56
-unk/001BE2CC	5	48
-unk/001D1BEC	0	10
-unk/001D3B44	8	20
-unk/002043DC	0	14
-unk/0020ED9C	0	5
-unk/002155F4	0	4
-unk/BdlMain	18	24
-unk/BdlOutAtk	0	15
-unk/BdsMain	18	31
-unk/ClrMain	3	27
-unk/DwfMain	30	38
-unk/DwfOutAtkFar	3	13
-unk/DwfOutFort	1	13
-unk/Eff0	4	34
-unk/EffBreath2Prim	1	30
-unk/EffFire1	1	28
-unk/EffLight2	4	36
-unk/EffMan	1	18
-unk/EffWater1	4	17
-unk/EmyOut	0	32
-unk/EventTestTask	0	5
-unk/FshMain	6	43
-unk/GotMain	6	26
-unk/GrgMain	6	22
-unk/HfmMain	27	58
-unk/MagLifeBwnModeSit	1	20
-unk/MagLifeWindowDebug	11	18
-unk/MnuDiary	3	32
-unk/MnuPBook	6	47
-unk/MrtMain	5	0
-unk/NorMain	3	10
-unk/NorOutAttack	4	33
-unk/PigMain	6	23
-unk/SctLayer	2	7
-unk/TskAttack	0	6
-unk/TskCamera	0	4
-unk/TskDamage	1	19
-unk/TskEnemyTurn	4	10
-unk/TskMsgMan	44	41
-unk/TskMtnMove	2	6
-unk/TskSnd	0	4
-unk/VoiceManager	4	13
-unk/WrdSrv	4	4
-unk/mnuBase	2	28
-utl/utlbtl	0	13
-utl/utlfind	0	2
-utl/utlgame	4	28
+# file	raw offsets	bad declarations	permuter leftovers, in matched code (tools/rules_check.py --update)
+bed/bedpfh	1	0	0
+debug/motnamecnv	0	1	0
+debug/motnamecnv0	0	1	0
+dog/dogactor	5	1	0
+dog/dogmotionblend	0	2	0
+dog/dogtexinfo	0	2	0
+emy/emy_main	8	26	0
+game/gamman	42	95	0
+game/gamsnd	5	16	0
+game/gamtrg	16	36	0
+mag/maglife	2	4	0
+mag/maglifebwn	0	4	0
+mag/maglifebwnctrl	3	11	0
+mag/maglifebwnmode	1	9	0
+mag/maglifefadekey	1	6	3
+mag/maglifemenu	30	31	0
+mag/maglifemenusp	2	8	0
+mag/maglifepc	7	6	0
+mag/maglifepc2	0	26	0
+mag/maglifepc3	0	1	0
+mag/maglifepcbtl	1	11	0
+mag/maglifepcmode	1	12	0
+mag/maglifepcmove	0	3	0
+mag/maglifetest	1	7	0
+mag/maglifewindow	0	13	0
+mag/magloader	0	1	0
+mag/magscene	33	36	0
+mag/magscene2	12	12	0
+mag/magscenedebug	0	1	0
+mag/magscenefocus	2	11	0
+mag/magsceneif	7	0	0
+mag/magscenelight	3	0	0
+mag/magsceneoption	1	1	0
+mag/magscenerender	3	14	0
+mag/magscenetenkyu	3	0	0
+mag/magsystem	0	5	0
+mnu/mnuSelectLanguage	0	17	0
+mnu/mnudlg	4	13	0
+mnu/mnuselect	0	2	0
+mnu/mnusvld	6	37	7
+msg/msgman	0	9	0
+mw/i3d	3	0	0
+sequence/sequence	0	5	0
+snd/rxmpeg	0	1	0
+snd/sndman	0	3	0
+spr/sprtexture	0	8	0
+system/sysnowloading	20	30	3
+task/tsk_bg_load	11	1	11
+task/tsk_scene	9	15	0
+unk/001056E8	1	0	0
+unk/00106658	0	2	0
+unk/0010F3A4	2	0	0
+unk/0013E2EC	2	5	0
+unk/00166AD0	17	31	0
+unk/001693A4	21	31	0
+unk/0018BD94	1	11	3
+unk/001A6830	5	21	0
+unk/001B64C4	5	56	0
+unk/001BE2CC	5	48	0
+unk/001D1BEC	0	10	0
+unk/001D3B44	8	20	0
+unk/002043DC	0	14	0
+unk/0020ED9C	0	5	0
+unk/002155F4	0	4	0
+unk/BdlMain	18	24	0
+unk/BdlOutAtk	0	15	0
+unk/BdsMain	18	31	0
+unk/ClrMain	3	27	0
+unk/DwfMain	30	38	0
+unk/DwfOutAtkFar	3	13	0
+unk/DwfOutFort	1	13	0
+unk/Eff0	4	34	6
+unk/EffBreath2Prim	1	30	0
+unk/EffFire1	1	28	0
+unk/EffLight2	4	36	0
+unk/EffMan	1	18	0
+unk/EffWater1	4	17	0
+unk/EmyOut	0	32	0
+unk/EventTestTask	0	5	0
+unk/FshMain	6	43	0
+unk/GotMain	6	26	0
+unk/GrgMain	6	22	0
+unk/HfmMain	27	58	0
+unk/MagLifeBwnModeSit	1	20	0
+unk/MagLifeWindowDebug	11	18	0
+unk/MnuDiary	3	32	0
+unk/MnuPBook	6	47	0
+unk/MrtMain	5	0	0
+unk/NorMain	3	10	0
+unk/NorOutAttack	4	33	0
+unk/PigMain	6	23	0
+unk/SctLayer	2	7	0
+unk/TskAttack	0	6	0
+unk/TskCamera	0	4	0
+unk/TskDamage	1	19	0
+unk/TskEnemyTurn	4	10	0
+unk/TskMsgMan	44	41	5
+unk/TskMtnMove	2	6	0
+unk/TskSnd	0	4	0
+unk/VoiceManager	4	13	0
+unk/WrdSrv	4	4	0
+unk/mnuBase	2	28	0
+utl/utlbtl	0	13	0
+utl/utlfind	0	2	0
+utl/utlgame	4	28	0
