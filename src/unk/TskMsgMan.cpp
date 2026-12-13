@@ -4006,13 +4006,9 @@ extern "C" void func_001F438C(TskMovie *arg0, const char *arg1)
     MagSystem::m_v_rate = v;
 }
 
-extern "C" void TskMovie__vfunc_06(TskMovie *arg0, int arg1)
+TskMovie::~TskMovie()
 {
-    *(void **)arg0 = vtbl_TskMovie;
-    arg0->TskMovie::term();
-    if (arg1 & 1) {
-        return operator delete(arg0);
-    }
+    TskMovie::term();
 }
 
 void TskMovie::term()

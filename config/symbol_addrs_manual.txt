@@ -1538,3 +1538,6 @@ _$_11PLScenePlay = 0x001F8F84; // type:func size:0x34
 
 // name: Duet 2026-12 (slot 4 of CmnITask)
 exec__14TskMoveTypeGeniiPv = 0x001EAE7C; // type:func size:0x84
+
+// name: Duet 2026-12 (slot 6 of CmnITask)
+_$_8TskMovie = 0x001F448C; // type:func size:0x5C
