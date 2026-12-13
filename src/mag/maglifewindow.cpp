@@ -230,19 +230,16 @@ void MagLifeWindow::func_0012FE30(int theW, int theH)
 }
 
 
-// NON_MATCHING: 35/37 differ (size 0x94, game 0x90), 9 edits
-#ifdef NON_MATCHING
 extern "C" void func_0012FE68(MagLifeWindow *self, int a1, int a2, int a3)
 {
-    if (a3 <= 0) {
-        a3 = 1;
-    }
-    if (a1 < 0 || a1 == 0) {
+    if (0 == a1 || a1 < 0) {
         a1 = 1;
     }
-    float fdur = (float)a1;
-    if (a2 < 0) {
+    if (0 > a2) {
         a2 = self->m_unkA8;
+    }
+    if (((bool)(a3 <= 0))) {
+        a3 = 1;
     }
     if (a2 < 0) {
         a2 = 0;
@@ -254,7 +251,7 @@ extern "C" void func_0012FE68(MagLifeWindow *self, int a1, int a2, int a3)
         a2 = 0x7F;
     }
     self->m_unkAC = a1;
-    if (a2 >= a3) {
+    if (a3 <= a2) {
         a3 = a2 + 1;
     }
 
@@ -263,11 +260,8 @@ extern "C" void func_0012FE68(MagLifeWindow *self, int a1, int a2, int a3)
     self->m_unkBC = f1;
     self->m_unkB4 = f2;
     self->m_unkB8 = f1;
-    self->m_unkB0 = (f2 - f1) / fdur;
+    self->m_unkB0 = (f2 - f1) / ((float)a1);
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/mag/maglifewindow", func_0012FE68);
-#endif
 
 // NON_MATCHING: 2/35 differ, 2 edits
 #ifdef NON_MATCHING
