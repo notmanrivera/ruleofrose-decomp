@@ -587,8 +587,6 @@ extern "C" void func_0015246C(NorOutAttack *self)
 
 INCLUDE_RODATA("asm/nonmatchings/unk/NorOutAttack", D_002EFB28);
 
-// NON_MATCHING: 81/126 differ, 18 relocs differ (size 0x1F8, game 0x204), 11 edits
-#ifdef NON_MATCHING
 extern "C" void func_00152748(NorOutAttack *);
 extern "C" int func_00152544(NorOutAttack *self)
 {
@@ -614,23 +612,27 @@ extern "C" int func_00152544(NorOutAttack *self)
         case 0:
             if (self->m_unk24 != 0) {
                 func_00202F10(self->m_owner->m_unk1F0);
-                arrived = (unsigned int)self->m_unk24;
-                if (arrived != 1) {
-                    return 9;
+                unsigned int arrived_2 = (unsigned int)self->m_unk24;
+                if (arrived_2 == 1) {
+                    func_00167D88(self, &stack, 63.0f);
+                    char * tmp = (char *)&D_006FBD80;
+                    func_0017C340(tmp + 0x8542C, &stack, &stack.sp10, 0, 40.0f, 0.0f);
+                    if (!stack.sp14) {
+                        func_0015195C(self);
+                    } else {
+                        func_001694CC(self, 0x54);
+                        func_001694CC(self, 0x61);
+                        func_001D1410(&D_007812C0, (unsigned int)self->m_unk00, 0x40);
+                        func_001D10D0(&D_007812C0, (unsigned int)self->m_unk00, 0x10000000);
+                        func_001D10D0(&D_007812C0, (unsigned int)self->m_unk00, 0x04000000);
+                        func_001680A0(self, 0x21, 0);
+                        self->m_unk48 = 0;
+                        self->m_unk04 = (int)arrived_2;
+                    }
                 }
-                func_00167D88(self, &stack, 63.0f);
-                func_0017C340((char *)&D_006FBD80 + 0x8542C, &stack, &stack.sp10, 0, 40.0f, 0.0f);
-                if (stack.sp14 == 0) {
-                    func_0015195C(self);
-                } else {
-                    func_001694CC(self, 0x54);
-                    func_001694CC(self, 0x61);
-                    func_001D1410(&D_007812C0, (unsigned int)self->m_unk00, 0x40);
-                    func_001D10D0(&D_007812C0, (unsigned int)self->m_unk00, 0x10000000);
-                    func_001D10D0(&D_007812C0, (unsigned int)self->m_unk00, 0x04000000);
-                    func_001680A0(self, 0x21, 0);
-                    self->m_unk48 = 0;
-                    self->m_unk04 = (int)arrived;
+                else
+                {
+                    return 9;
                 }
             }
             return -1;
@@ -661,9 +663,6 @@ extern "C" int func_00152544(NorOutAttack *self)
     }
     return -1;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/unk/NorOutAttack", func_00152544);
-#endif
 
 // NON_MATCHING: 205/249 differ, 39 relocs differ (size 0x3E4, game 0x3DC), 51 edits
 #ifdef NON_MATCHING
