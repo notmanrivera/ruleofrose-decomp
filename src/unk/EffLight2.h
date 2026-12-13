@@ -228,6 +228,8 @@ struct EffLight3 : public Eff0 {
     unsigned char m_f365;               // +0x365
     unsigned char m_pad366[0x2A];       // +0x366..0x38F
     int m_unk390;                       // +0x390
+
+    void applyAmbient(float theScale);
 };
 
 struct EffFindItem1Arg {

@@ -1702,3 +1702,6 @@ emyPlaySound__FUii = 0x0016A8A4; // type:func
 effVecLength3__FPCf = 0x0016FC20; // type:func
 // effWrapAngle__Ff: adds or subtracts 2*PI until the angle is within [-PI, PI]; EffFire1 uses it on its angles
 effWrapAngle__Ff = 0x0016FE88; // type:func
+// unk/EffLight2.cpp, EffLight3.
+// applyAmbient__9EffLight3f: writes m_ambColor (+0x330) * scale into DogLightPool ambient 0's color; EffLight3's destructor calls it with 1.0 to put the ambient back
+applyAmbient__9EffLight3f = 0x001765E8; // type:func

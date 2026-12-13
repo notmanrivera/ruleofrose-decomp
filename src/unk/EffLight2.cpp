@@ -53,7 +53,6 @@ extern "C" void func_00173948(void *, DogActor *, const char *, EffFoot2State *)
 extern "C" void func_00174C4C(EffGeneric1 *, float *, float, float);
 extern "C" float func_00174D14(EffGeneric1 *, EffGenericTrack *);
 extern "C" void func_0017653C(char *);
-extern "C" void func_001765E8(EffLight3 *, float);
 extern "C" int func_00176CC8(EffMan *, Eff0Arg *);
 extern "C" int func_0022AAB8(EffRetSub **);
 extern "C" int X_func_0022AAD0(EffRetSub **, int) asm("func_0022AAD0");
@@ -947,7 +946,7 @@ extern "C" void EffLight3_dtor(EffLight3 *self, int flags)
         self->m_f360 = self->m_f340[0] = self->m_f340[1] = self->m_f340[2] = self->m_f340[3] = 0.0f;
         self->m_f350[0] = self->m_f350[1] = self->m_f350[2] = self->m_f350[3] = 1.0f;
         func_0017653C((char *)self);
-        func_001765E8(self, 1.0f);
+        self->applyAmbient(1.0f);
         void *pool = (void *)(D_00298E08 + 0x2050);
         for (int i = 0; i < 6; i++) {
             for (int j = 0; self->m_entries[i][j][1] != -1; j++) {
@@ -1038,12 +1037,12 @@ extern "C" void func_0017653C(char *arg0)
     }
 }
 
-extern "C" void func_001765E8(EffLight3 *self, float scale)
+void EffLight3::applyAmbient(float theScale)
 {
     DogLightAmbient *amb = getAmbient((DogLightPool *)(D_00298E08 + 0x2050), 0);
-    amb->m_color[0] = self->m_ambColor[0] * scale;
-    amb->m_color[1] = self->m_ambColor[1] * scale;
-    amb->m_color[2] = self->m_ambColor[2] * scale;
+    amb->m_color[0] = m_ambColor[0] * theScale;
+    amb->m_color[1] = m_ambColor[1] * theScale;
+    amb->m_color[2] = m_ambColor[2] * theScale;
 }
 
 extern "C" int init__12EffFindItem1P7Eff0Arg(EffFindItem1 *self, EffFindItem1Arg *arg1)
