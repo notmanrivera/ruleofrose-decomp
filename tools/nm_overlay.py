@@ -1,0 +1,224 @@
+#!/usr/bin/env python3
+"""Boot-test NON_MATCHING drafts in the real game (phase 3, step S2).
+
+    tools/dock python3 tools/nm_overlay.py game/gamman:func_001C1B48 [file:sym ...]
+    tools/dock python3 tools/nm_overlay.py --none        # the harness alone
+
+Builds build/nm/run/SLUS_214.48: the matching ELF, unchanged, plus a "cave"
+after .bss holding each draft, and the draft's original function entry
+replaced by `j <draft>; nop`. Every caller (same file, vtables, function
+pointers) then runs the draft. The heap base in crt0 moves past the cave
+(SetupHeap(_end, ...) at 0x1001D0). Boot it with PCSX2:
+
+    pcsx2-qt -elf build/nm/run/SLUS_214.48 -- <your Rule of Rose.iso>
+
+How a draft is built: its file is compiled with -DNON_MATCHING
+-ffunction-sections, every global it defines is made weak and the draft
+renamed __nm_<sym>, then linked with --just-symbols=<game ELF>: calls to
+other functions and data bind to the game's copies; only the draft, the
+file's static functions and its .rodata/.data/.bss land in the cave.
+A draft that reads a function-local static gets its own copy (flagged).
+No game data is written anywhere but build/.
+
+Proof that a draft runs: build again with --poison (a break at its first
+instruction). If that copy hangs where the plain one goes on, the game
+reached the draft. First result (2026-12-12): game/gamman func_001C1B48
+(56 of 271 instructions differ) runs at boot and the game reaches the
+intro movie.
+"""
+import argparse
+import os
+import struct
+import subprocess
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "tools"))
+import configure  # noqa: E402
+from elftools.elf.elffile import ELFFile  # noqa: E402
+
+GAME = ROOT / "build/SLUS_214.48.elf"
+OUT = ROOT / "build/nm"
+BSS_END = 0x00828E94          # _end of the matching build
+# Every reference to _end but crt0's BSS clear moves past the cave, or the
+# heap and the game's memory manager overwrite it (found 2026-12-12: a
+# correct draft crashed until 0x105BF4 and 0x2DE164 moved too).
+END_HI_LO = [(0x001001D0, 0x001001D8, 4),   # crt0: SetupHeap(_end, ...), $a0
+             (0x00105BF4, 0x00105BF8, 1)]   # unk/001056E8, $at
+END_WORDS = [0x002DE164]                    # libkernl glue: .word _end
+DUMMY = 0x04000000            # unused sections go here and are not loaded
+
+
+def sh(cmd, cwd=ROOT):
+    r = subprocess.run(cmd, shell=True, cwd=cwd, capture_output=True, text=True)
+    if r.returncode:
+        sys.exit(f"failed: {cmd}\n{r.stdout}{r.stderr}")
+    return r.stdout
+
+
+def game_symbols():
+    with open(GAME, "rb") as f:
+        e = ELFFile(f)
+        return {s.name: (s["st_value"], s["st_size"]) for s in e.get_section_by_name(".symtab").iter_symbols()
+                if s.name and s["st_info"]["type"] in ("STT_FUNC", "STT_NOTYPE")}
+
+
+def build_object(name, syms):
+    """build/nm/obj/<name>.w.o: the file with drafts on, globals weak, each
+    draft renamed __nm_<sym>; and the sections the cave must hold."""
+    obj = OUT / "obj" / (name.replace("/", "_") + ".o")
+    obj.parent.mkdir(parents=True, exist_ok=True)
+    cmd = configure.compile_cmd(name, name + ".cpp", str(obj), "-DNON_MATCHING -ffunction-sections")
+    sh(cmd, cwd=ROOT / "src")
+    sh(f"mips-linux-gnu-strip {obj} -N dummy-symbol-name && python3 tools/fix_hi16.py {obj}")
+    with open(obj, "rb") as f:
+        e = ELFFile(f)
+        names = [s.name for s in e.iter_sections()]
+        st = e.get_section_by_name(".symtab")
+        local_funcs = {s.name for s in st.iter_symbols()
+                       if s["st_info"]["type"] == "STT_FUNC" and s["st_info"]["bind"] == "STB_LOCAL"}
+        defined = {s.name for s in st.iter_symbols() if s["st_shndx"] != "SHN_UNDEF"}
+    keep = []
+    for s in syms:
+        if s not in defined:
+            sys.exit(f"{name}: {s} is not defined with -DNON_MATCHING (no draft of that name?)")
+        if ".text." + s not in names:
+            sys.exit(f"{name}: no section .text.{s} (compiler ignored -ffunction-sections?)")
+        keep.append(".text." + s)
+    keep += [".text." + f for f in local_funcs if ".text." + f in names]
+    wobj = obj.with_suffix(".w.o")
+    ren = " ".join(f"--redefine-sym {s}=__nm_{s}" for s in syms)
+    sh(f"mips-linux-gnu-objcopy {ren} --weaken {obj} {wobj}")
+    data = [n for n in names if n.startswith((".data", ".bss", ".sdata", ".sbss")) ]
+    return wobj, keep, data
+
+
+def link(objs, cave):
+    """Link the cave at `cave`; return (bytes, end, {sym: address})."""
+    lines = ["SECTIONS {", f"  . = 0x{cave:08X};", "  .nm_text : {"]
+    for o, keep, _ in objs:
+        lines += [f"    {o.name}({k})" for k in keep]
+    lines += ["  }",
+              "  .nm_rodata ALIGN(16) : { *(.rodata*) }",
+              "  .nm_data ALIGN(16) : { *(.data*) *(.sdata*) }",
+              "  .nm_bss ALIGN(16) : { *(.bss*) *(.sbss*) *(COMMON) }",
+              "  __nm_end = ALIGN(16);",
+              f"  .nm_dummy 0x{DUMMY:08X} : {{ *(.text*) *(.ctors*) *(.dtors*) *(.gcc_except_table*) *(.eh_frame*) }}",
+              "  /DISCARD/ : { *(.reginfo) *(.mdebug*) *(.comment) *(.note*) *(.pdr) *(.gnu.attributes) *(.MIPS.*) }",
+              "}"]
+    ld = OUT / "nm.ld"
+    ld.write_text("\n".join(lines) + "\n")
+    elf = OUT / "cave.elf"
+    files = " ".join(str(o) for o, _, _ in objs)
+    sh(f"cd {OUT / 'obj'} && mips-linux-gnu-ld -EL -T {ld} --just-symbols={GAME} -o {elf} {files}")
+    with open(elf, "rb") as f:
+        e = ELFFile(f)
+        syms = {s.name: s["st_value"] for s in e.get_section_by_name(".symtab").iter_symbols() if s.name}
+        end = syms["__nm_end"]
+        blob = bytearray(end - cave)
+        for sec in e.iter_sections():
+            a = sec["sh_addr"]
+            if cave <= a < end and sec["sh_type"] == "SHT_PROGBITS":
+                d = sec.data()
+                blob[a - cave:a - cave + len(d)] = d
+    return bytes(blob), end, syms
+
+
+def hi_lo(v):
+    return ((v + 0x8000) >> 16) & 0xFFFF, v & 0xFFFF
+
+
+def write_elf(patches, cave, blob, path):
+    """The game's PT_LOAD segments with `patches` ({addr: word}) applied,
+    plus one segment for the cave; no section headers."""
+    with open(GAME, "rb") as f:
+        e = ELFFile(f)
+        entry, eflags = e["e_entry"], e["e_flags"]
+        segs = [(p["p_vaddr"], bytearray(p.data()), p["p_memsz"], p["p_flags"])
+                for p in e.iter_segments() if p["p_type"] == "PT_LOAD"]
+    for addr, word in patches.items():
+        for va, data, _, _ in segs:
+            if va <= addr < va + len(data):
+                struct.pack_into("<I", data, addr - va, word)
+                break
+        else:
+            sys.exit(f"patch address {addr:08X} not in a loaded segment")
+    if blob:
+        segs.append((cave, bytearray(blob), len(blob), 7))
+    n = len(segs)
+    off = 52 + 32 * n
+    hdr = bytearray()
+    body = bytearray()
+    for va, data, memsz, flags in segs:
+        pad = (-(off + len(body))) % 16
+        body += b"\0" * pad
+        hdr += struct.pack("<8I", 1, off + len(body), va, va, len(data), memsz, flags, 16)
+        body += data
+    ident = b"\x7fELF\x01\x01\x01" + b"\0" * 9
+    eh = ident + struct.pack("<HHIIIIIHHHHHH", 2, 8, 1, entry, 52, 0, eflags, 52, 32, n, 40, 0, 0)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_bytes(eh + hdr + body)
+
+
+def read_word(addr):
+    with open(GAME, "rb") as f:
+        for p in ELFFile(f).iter_segments():
+            if p["p_type"] == "PT_LOAD" and p["p_vaddr"] <= addr < p["p_vaddr"] + p["p_filesz"]:
+                return struct.unpack_from("<I", p.data(), addr - p["p_vaddr"])[0]
+    sys.exit(f"{addr:08X} not loaded")
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    ap.add_argument("drafts", nargs="*", help="file:symbol, e.g. game/gamman:func_001C1B48")
+    ap.add_argument("--none", action="store_true", help="no draft: only rewrite the ELF (harness test)")
+    ap.add_argument("--poison", action="store_true",
+                    help="put a break at the first draft's first instruction: if the game then hangs, the draft runs")
+    ap.add_argument("-o", default=str(OUT / "run/SLUS_214.48"))
+    a = ap.parse_args()
+    if not a.drafts and not a.none:
+        ap.error("give file:symbol drafts, or --none")
+    if not GAME.exists():
+        sys.exit("build/SLUS_214.48.elf missing: run the matching build first")
+    gsyms = game_symbols()
+    byfile = {}
+    for d in a.drafts:
+        f, s = d.split(":", 1)
+        byfile.setdefault(f.removeprefix("src/").removesuffix(".cpp"), []).append(s)
+    cave = (BSS_END + 15) & ~15
+    patches, blob, end = {}, b"", cave
+    if byfile:
+        objs = [build_object(f, ss) for f, ss in byfile.items()]
+        blob, end, csyms = link(objs, cave)
+        for f, ss in byfile.items():
+            for s in ss:
+                if s not in gsyms:
+                    sys.exit(f"{s}: not in the game's symbol table")
+                orig, size = gsyms[s]
+                tgt = csyms["__nm_" + s]
+                patches[orig] = 0x08000000 | ((tgt >> 2) & 0x03FFFFFF)
+                patches[orig + 4] = 0
+                print(f"{f}:{s}  game {orig:08X} (0x{size:X} B) -> draft {tgt:08X}")
+        for o, _, data in objs:
+            if data:
+                print(f"  note: {o.name} has {', '.join(data)}: a draft using a local static gets its own copy")
+    hi, lo = hi_lo(end)
+    ohi, olo = hi_lo(BSS_END)
+    for la, aa, r in END_HI_LO:
+        lui_op, addiu_op = 0x3C000000 | (r << 16), 0x24000000 | (r << 21) | (r << 16)
+        if read_word(la) != lui_op | ohi or read_word(aa) != addiu_op | olo:
+            sys.exit(f"_end reference not where expected at {la:08X}")
+        patches[la], patches[aa] = lui_op | hi, addiu_op | lo
+    for w in END_WORDS:
+        if read_word(w) != BSS_END:
+            sys.exit(f"_end word not where expected at {w:08X}")
+        patches[w] = end
+    if a.poison and blob:
+        blob = struct.pack("<I", 0x0000000D) + blob[4:]   # first draft is at the cave's start
+    write_elf(patches, cave, blob, Path(a.o))
+    print(f"cave {cave:08X}..{end:08X} ({len(blob)} B), heap from {end:08X}; wrote {a.o}")
+
+
+if __name__ == "__main__":
+    main()
