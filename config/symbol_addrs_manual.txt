@@ -744,3 +744,8 @@ term__11TskMtnMove2 = 0x001E9224; // type:func size:0x8
 exec__11TskMtnMove2iiPv = 0x001E922C; // type:func size:0x68
 // name: Duet 2026-12 (slot 2 of CmnITask)
 pause__11TskMtnMove2b = 0x001E9294; // type:func size:0x158
+
+// name: Duet 2026-12 (slot 3 of CmnITask)
+init__9TskBGLoad = 0x001FCE0C; // type:func size:0x8
+// name: Duet 2026-12 (slot 4 of CmnITask)
+exec__9TskBGLoadiiPv = 0x001FCE1C; // type:func size:0x24

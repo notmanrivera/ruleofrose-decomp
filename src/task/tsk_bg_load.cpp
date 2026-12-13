@@ -1,33 +1,10 @@
 #include "ror.h"
 #include "include_asm.h"
-#include "task/cmnitask.h"
+#include "task/tsk_bg_load.h"
 #define M2C_FIELD(expr, type, offset) (*(type)((char *)(expr) + (offset)))
 #include "sdk/string.h"
-#include "utl/filereader.h"
 extern "C" void __11FileReadReq(FileReadReq *);
 extern int D_002D8FF4;
-struct BgReadReq {
-    int m_unk00;
-    int m_unk04;
-    int m_unk08;
-    const char *m_name;
-    int m_offset;
-    int m_unk14;
-    void *m_buf;
-    int m_size;
-    int m_unk20;
-};
-class TskBGLoad : public CmnITask {
-public:
-    FileReader m_reader;
-    BgReadReq m_req;
-    int m_unk30;
-    int m_pad34[3];
-    char m_buf[0x840];
-    TskBGLoad() {}
-    virtual int get_task_type() { return 0x11; }
-    virtual ~TskBGLoad();
-};
 class TskBGLoadMap : public TskBGLoad {
 public:
     int m_step;
@@ -166,15 +143,17 @@ extern "C" int func_001FCDF4(BgIter *self)
 }
 
 
-extern "C" void TskBGLoad__vfunc_03(void) {
-}
-
-extern "C" void term__9TskBGLoad(void) {
-}
-
-extern "C" int TskBGLoad__vfunc_04(char *self)
+void TskBGLoad::init()
 {
-    return func_001BE564(self + 4, 1) == 0;
+}
+
+void TskBGLoad::term()
+{
+}
+
+int TskBGLoad::exec(int, int, void *)
+{
+    return func_001BE564(&m_reader, 1) == 0;
 }
 
 
