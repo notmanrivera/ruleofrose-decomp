@@ -844,7 +844,73 @@ INCLUDE_RODATA("asm/nonmatchings/game/gamman", D_002FB738);
 
 INCLUDE_ASM("asm/nonmatchings/game/gamman", func_001C2848);
 
+// NON_MATCHING: 117/124 differ, 13 relocs differ (size 0x1F0, game 0x92C), 570 edits
+#ifdef NON_MATCHING
+extern "C" void func_001C2F50(GamMan *self, int chapter)
+{
+    GamSndMan *sound = self->getGamSnd();
+    void *buffer = D_006E9800.alloc(0x101480, D_002FB3C8, 0x62B, 0, 1);
+    FileReader reader;
+    func_001E6734(sound, 0x11, 0, 0, 0, -1);
+    func_001E46B8(sound, 0xA);
+    func_001E46B8(sound, 0xB);
+    func_001E46B8(sound, 0x20);
+    func_001E46B8(sound, 0x1F);
+    func_001E46B8(sound, 0xC);
+
+    struct SoundBank {
+        const char *path;
+        const char *name;
+    };
+    static const SoundBank common[] = {
+        { "data/snd/xv/1000.se", "1000.se" },
+        { "data/snd/xv/1001.se", "1001.se" },
+        { "data/snd/xv/1002.se", "1002.se" },
+        { "data/snd/xv/1100.se", "1100.se" },
+        { "data/snd/xv/1101.se", "1101.se" },
+        { "data/snd/xv/1102.se", "1102.se" },
+        { "data/snd/xv/1103.se", "1103.se" },
+        { "data/snd/xv/1104.se", "1104.se" }
+    };
+    static const SoundBank chapterBank[] = {
+        { "data/snd/xv/3200.se", "3200.se" },
+        { "data/snd/xv/3201.se", "3201.se" },
+        { "data/snd/xv/3202.se", "3202.se" },
+        { "data/snd/xv/3203.se", "3203.se" },
+        { "data/snd/xv/3204.se", "3204.se" },
+        { "data/snd/xv/3205.se", "3205.se" },
+        { "data/snd/xv/3206.se", "3206.se" },
+        { "data/snd/xv/3207.se", "3207.se" },
+        { "data/snd/xv/3208.se", "3208.se" },
+        { "data/snd/xv/3209.se", "3209.se" },
+        { "data/snd/xv/3210.se", "3210.se" }
+    };
+    static const signed char indices[][3] = {
+        { 1, 5, 0 }, { 0, 3, 1 }, { 0, 3, 2 }, { 0, 3, 3 },
+        { 1, 4, 4 }, { 1, 6, 5 }, { 1, 5, 6 }, { 2, 7, 7 },
+        { -1, -1, -1 }, { 0, 3, 8 }, { 0, 3, 9 }, { 0, 3, 10 }, { 1, 5, 4 }
+    };
+    if (chapter >= 1 && chapter <= 13 && indices[chapter - 1][0] >= 0) {
+        const signed char *selected = indices[chapter - 1];
+        const SoundBank *banks[] = { &common[selected[0]], &common[selected[1]], &chapterBank[selected[2]] };
+        for (int i = 0; i < 3; ++i) {
+            FileReadReq request;
+            request.m_name = banks[i]->path;
+            request.m_buf = buffer;
+            request.m_size = 0x80000;
+            request.m_offset = 0;
+            request.m_unk14 = 0;
+            request.m_unk08 = 1;
+            request.m_unk20 = 1;
+            reader.func_001BE524(&request, 0);
+            func_001E4458(sound, const_cast<char *>(banks[i]->name), buffer, 0);
+        }
+    }
+    heapFree(buffer);
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/gamman", func_001C2F50);
+#endif
 
 extern "C" void func_001C387C(GamMan *self)
 {
