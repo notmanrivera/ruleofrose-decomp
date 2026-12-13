@@ -8,6 +8,7 @@
 #include "bed/bedmemory.h"
 #include "sdk/ctype.h"
 #include "sdk/stdlib.h"
+#include "mag/magscene.h"
 
 // Linker script symbols (crt0 passes them to SetupHeap and SetupThread).
 extern char _end[];             // end of .bss: malloc's heap starts here
@@ -17,23 +18,13 @@ extern char _stack_size[];
 // main file (0x002041F8).
 extern BedMemory D_006E9800;
 
-// One line of a parameter text, split by txtParse: a name, then maybe a
-// value.
+// TxtToken::m_type. A TxtToken (mag/magscene.h) is one line of a
+// parameter text, split by txtParse: a name, then maybe a value.
 enum {
     TXT_NONE,       // name only
     TXT_INT,        // 123 or $7F
     TXT_FLOAT,      // 1.5
     TXT_STRING      // "text"
-};
-
-struct TxtToken {
-    char *m_name;
-    int m_type;     // TXT_*
-    union {
-        int m_int;
-        float m_float;
-        char *m_string;
-    };
 };
 
 void *heapAlloc(int size);
@@ -131,7 +122,7 @@ int txtParse(TxtToken *theToken, int theMax, char *theText)
                 }
                 *e = '\0';
                 theToken->m_type = TXT_STRING;
-                theToken->m_string = p;
+                theToken->m_str = p;
             } else if (*p == '$') {
                 int value = 0;
                 for (p++; isxdigit(*p); p++) {
