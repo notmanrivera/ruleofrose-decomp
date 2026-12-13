@@ -26,7 +26,6 @@ class S2dMes;
 class SysNowLoadingCtor;
 extern "C" int func_001BEE8C(FntCanvas *);
 extern int D_002B8DA8[];
-extern "C" void func_001D5DA0(GamMan *, unsigned int);
 extern "C" void func_001D3588(GamMan *);
 extern "C" void func_0017756C(EffMan *, int);
 extern "C" void func_001C7A4C(GamMan *, unsigned short);
