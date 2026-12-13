@@ -1,5 +1,6 @@
 #include "include_asm.h"
 #include "emy/emy.h"
+#include "unk/TskEnemyMoveClass.h"
 #include "bed/bedmemory.h"
 #include "game/gamman.h"
 struct EmyBrainParam {
@@ -65,7 +66,6 @@ extern "C" void func_001DA228(void *, int, void *);
 extern "C" void func_001DA740(void *, int, void *);
 extern "C" void func_001E7724(void *, int);
 extern "C" int func_001E7D7C(void *, int);
-extern "C" void func_00202F10(void *);
 
 // MagSystem D_006E9840 is declared in mag/magsystem.h. Including that
 // header here changes this file's code (ee-gcc 2.96's output depends on
@@ -649,7 +649,7 @@ extern "C" void func_00163E48()
 {
     EmyMain *p = X_func_001636A4();
     if (p != 0) {
-        func_00202F10(p->m_unk1F0);
+        p->m_unk1F0->stop();
     }
 }
 

@@ -1,5 +1,6 @@
 #include "include_asm.h"
 #include "emy/emy.h"
+#include "unk/TskEnemyMoveClass.h"
 #include "mag/magsystem.h"
 #include "game/gamtrg.h"
 #include "game/gamman.h"
@@ -211,7 +212,6 @@ extern "C" int func_001D23F8(void *, int, int);
 extern "C" float func_001D4A3C(void *, int, int);
 extern "C" int func_001DA740(void *, int, void *);
 extern "C" int func_001FAC60(unsigned int, int, int, int, int, unsigned int, int);
-extern "C" int func_00202F10(void *);
 
 extern FshGlobalB *D_007B205C;
 extern int D_007B2580;
@@ -885,7 +885,7 @@ extern "C" int FshOutWalk__vfunc_03(FshOutWalk *self)
     }
     case 1:
         if (self->m_unk24 != 0) {
-            func_00202F10(self->m_owner->m_unk1F0);
+            self->m_owner->m_unk1F0->stop();
             func_001577F8(self, 0);
             func_001682B0(self);
         }
@@ -980,10 +980,10 @@ int FshOutRound::exec()
     if (res != 0) {
         one = 1;
         if (res == one) {
-            func_00202F10(self->m_owner->m_unk1F0);
+            self->m_owner->m_unk1F0->stop();
             ret = 0x13;
         } else {
-            func_00202F10(self->m_owner->m_unk1F0);
+            self->m_owner->m_unk1F0->stop();
             ret = 0x14;
         }
     }

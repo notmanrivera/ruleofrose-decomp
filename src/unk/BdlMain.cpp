@@ -1,5 +1,6 @@
 #include "include_asm.h"
 #include "emy/emy.h"
+#include "unk/TskEnemyMoveClass.h"
 #include "game/gamtrg.h"
 #include "game/gamman.h"
 #include "mag/magsystem.h"
@@ -15,7 +16,6 @@ extern "C" void func_0014BAF8(BdlOutWalk *, float *);
 extern "C" void func_001670DC(BdlOutWalk *, float *, float);
 extern "C" void func_0014BDBC(BdlOutWalk *, int);
 extern "C" int func_001D19A8(void *, unsigned int);
-extern "C" void func_00202F10(void *);
 
 struct BdlVtblEntry {
     short m_delta;
@@ -368,7 +368,7 @@ int BdlOutWalk::exec()
     }
     case 1:
         if (self->m_unk24 != 0) {
-            func_00202F10(self->m_owner->m_unk1F0);
+            self->m_owner->m_unk1F0->stop();
             func_0014BED0(self, 0);
         }
         break;
@@ -599,15 +599,15 @@ int BdlOutSearch::exec()
             break;
         case 1:
             next = 6;
-            func_00202F10(self->m_owner->m_unk1F0);
+            self->m_owner->m_unk1F0->stop();
             break;
         case 2:
             next = 4;
-            func_00202F10(self->m_owner->m_unk1F0);
+            self->m_owner->m_unk1F0->stop();
             break;
         default:
             next = 7;
-            func_00202F10(self->m_owner->m_unk1F0);
+            self->m_owner->m_unk1F0->stop();
             break;
     }
     return next;

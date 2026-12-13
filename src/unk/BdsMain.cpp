@@ -1,5 +1,6 @@
 #include "include_asm.h"
 #include "emy/emy.h"
+#include "unk/TskEnemyMoveClass.h"
 #include "game/gamtrg.h"
 #include "game/gamman.h"
 #include "mag/magsystem.h"
@@ -154,7 +155,6 @@ extern "C" int func_00180EEC(void *, int, int);
 extern "C" int func_001DA228(void *, int, void *);
 extern "C" int func_001F13A8(int, int, int, int, float, float, float);
 extern "C" int func_001F603C(int, int, int, int, float, float, int);
-extern "C" int func_00202F10(void *);
 extern "C" float func_0026CB00(float, float);
 
 extern int D_007B2580;
@@ -413,7 +413,7 @@ int BdsOutWalk::exec()
     }
     case 1:
         if (self->m_unk24 != 0) {
-            func_00202F10(self->m_owner->m_unk1F0);
+            self->m_owner->m_unk1F0->stop();
             func_0014A814(self, 0);
         }
         break;
@@ -643,15 +643,15 @@ int BdsOutSearch::exec()
             break;
         case 1:
             next = 6;
-            func_00202F10(self->m_owner->m_unk1F0);
+            self->m_owner->m_unk1F0->stop();
             break;
         case 2:
             next = 4;
-            func_00202F10(self->m_owner->m_unk1F0);
+            self->m_owner->m_unk1F0->stop();
             break;
         default:
             next = 7;
-            func_00202F10(self->m_owner->m_unk1F0);
+            self->m_owner->m_unk1F0->stop();
             break;
     }
     return next;
@@ -697,7 +697,7 @@ int BdsOutWin::exec()
 {
     BdsOutWin *self = this;
     if ((self->m_unk04 == 0) && (func_001679B4(self, self->m_unk14, 1, self->m_unk38, 0.7853981405496597f) != 0)) {
-        func_00202F10(self->m_owner->m_unk1F0);
+        self->m_owner->m_unk1F0->stop();
         self->m_unk04 = 1;
     }
     return -1;

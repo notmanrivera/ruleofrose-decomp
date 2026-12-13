@@ -1,6 +1,7 @@
 #include "include_asm.h"
 #include "unk/BdlOutAtk.h"
 #include "emy/emy.h"
+#include "unk/TskEnemyMoveClass.h"
 #include "game/gamman.h"
 
 struct BdlPos {
@@ -37,7 +38,6 @@ extern "C" int func_001694CC(EmyOut *, int);
 extern "C" void func_00176CC8(void *, BdlDeadEffParam *);
 extern "C" int func_00180EEC(int, int, int);
 extern "C" void func_001DA228(void *, int, void *);
-extern "C" void func_00202F10(void *);
 
 void BdlOutAtk::enter()
 {
@@ -77,7 +77,7 @@ int BdlOutWin::exec()
 {
     BdlOutWin *self = this;
     if ((self->m_unk04 == 0) && (func_001679B4(self, self->m_unk14, 1, self->m_unk38, 0.7853981405496597f) != 0)) {
-        func_00202F10(self->m_owner->m_unk1F0);
+        self->m_owner->m_unk1F0->stop();
         self->m_unk04 = 1;
     }
     return -1;

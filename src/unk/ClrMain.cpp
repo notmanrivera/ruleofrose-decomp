@@ -1,5 +1,6 @@
 #include "include_asm.h"
 #include "emy/emy.h"
+#include "unk/TskEnemyMoveClass.h"
 #include "ror.h"
 #include "sdk/string.h"
 #include "game/gamtrg.h"
@@ -215,7 +216,6 @@ extern "C" void func_00176CC8(void *, void *);
 extern "C" int func_001CBE38(void *, int);
 extern "C" void func_001D89C4(void *, float *);
 extern "C" void func_001D8A8C(void *, float *);
-extern "C" void func_00202F10(void *);
 extern "C" float func_0026CB00(float, float);
 
 extern "C" int func_0014E2EC(ClrMain *self);
@@ -904,7 +904,7 @@ int ClrOutWin::exec()
 {
     ClrOutWin *self = this;
     if ((self->m_unk04 == 0) && (func_001679B4(self, self->m_unk14, 1, self->m_dist, 0.7853981405496597f) != 0)) {
-        func_00202F10(self->m_owner->m_unk1F0);
+        self->m_owner->m_unk1F0->stop();
         func_001680A0(self, 0x15, 0x100);
         self->m_unk04 = 1;
     }

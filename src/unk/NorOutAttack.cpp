@@ -5,6 +5,7 @@
 #include "game/gamtrg.h"
 #include "game/gamman.h"
 #include "mag/magsystem.h"
+#include "unk/TskEnemyMoveClass.h"
 struct NorActorSlot {
     unsigned char m_pad[0x2920];
     DogActor m_actor;
@@ -77,7 +78,6 @@ extern "C" int func_001CBE38(void *, unsigned int);
 extern "C" int func_001D19A8(void *, unsigned int);
 extern "C" float func_001D7DE4(void *, void *);
 extern "C" int func_001FAC60(unsigned int, int, int, int, int, unsigned int, int);
-extern "C" int func_00202F10(void *);
 
 static inline void NorInc(int *p) { (*p)++; }
 
@@ -268,7 +268,7 @@ extern "C" int func_001519B8(NorOutAttack *self)
     switch (state) {
         case 0:
             if (self->m_unk24 != 0) {
-                func_00202F10(self->m_owner->m_unk1F0);
+                self->m_owner->m_unk1F0->stop();
                 arrived = self->m_unk24;
                 if (arrived == 1) {
                     func_001D10D0(&D_007812C0, (unsigned int)self->m_unk00, 0x20000000);
@@ -429,11 +429,11 @@ extern "C" int func_001520CC(NorOutAttack *self)
         case 0:
             arrived = self->m_unk24;
             if (arrived == 2) {
-                func_00202F10(self->m_owner->m_unk1F0);
+                self->m_owner->m_unk1F0->stop();
                 return 9;
             }
             if ((arrived == 1) || ((unsigned int)self->m_unk3C >= (unsigned int)self->m_unk38)) {
-                func_00202F10(self->m_owner->m_unk1F0);
+                self->m_owner->m_unk1F0->stop();
                 func_001694CC(self, 0x53);
                 func_001694CC(self, 0x63);
                 self->m_unk64 = 0;
@@ -549,7 +549,7 @@ extern "C" int func_00152544(NorOutAttack *self)
     switch ((unsigned int)self->m_unk04) {
         case 0:
             if (self->m_unk24 != 0) {
-                func_00202F10(self->m_owner->m_unk1F0);
+                self->m_owner->m_unk1F0->stop();
                 unsigned int arrived_2 = (unsigned int)self->m_unk24;
                 if (arrived_2 == 1) {
                     func_00167D88(self, &stack, 63.0f);
@@ -980,7 +980,7 @@ walk_after:
 
         case 1:
             if (self->m_unk24 != 0) {
-                func_00202F10(self->m_owner->m_unk1F0);
+                self->m_owner->m_unk1F0->stop();
                 self->m_unk40 = 0U;
                 self->m_unk04 = 0;
             }

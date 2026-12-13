@@ -802,38 +802,38 @@ void TskEnemyMove::pause(bool paused)
     }
 }
 
-extern "C" void func_00202F10(TskEnemyMove *arg0)
+void TskEnemyMove::stop()
 {
-    arg0->m_active = 0;
-    func_00180EA8(&D_007B2580, arg0->m_sndHandle);
-    arg0->m_sndHandle = -1;
-    func_001640AC(&D_007B2140, arg0->m_oid, 0);
+    m_active = 0;
+    func_00180EA8(&D_007B2580, m_sndHandle);
+    m_sndHandle = -1;
+    func_001640AC(&D_007B2140, m_oid, 0);
 }
 
-extern "C" void func_00202F60(TskEnemyMove *arg0)
+void TskEnemyMove::suspend()
 {
     DogActor *temp_a0;
 
-    arg0->m_paused = 1;
-    func_00180EA8(&D_007B2580, arg0->m_sndHandle);
-    if (arg0->m_active == 0) {
+    m_paused = 1;
+    func_00180EA8(&D_007B2580, m_sndHandle);
+    if (m_active == 0) {
         return;
     }
-    temp_a0 = arg0->m_actor;
+    temp_a0 = m_actor;
     if (temp_a0 != 0) {
         temp_a0->m_motion_now.m_main.m_speed = 9.999999583953922e-08f;
     }
 }
 
-extern "C" void func_00202FBC(TskEnemyMove *arg0)
+void TskEnemyMove::resume()
 {
     DogActor *temp_v0;
 
-    arg0->m_paused = 0;
-    if (arg0->m_active != 0) {
-        temp_v0 = arg0->m_actor;
+    m_paused = 0;
+    if (m_active != 0) {
+        temp_v0 = m_actor;
         if (temp_v0 != 0) {
-            temp_v0->m_motion_now.m_main.m_speed = arg0->m_work.m_mtnSpeed;
+            temp_v0->m_motion_now.m_main.m_speed = m_work.m_mtnSpeed;
         }
     }
 }

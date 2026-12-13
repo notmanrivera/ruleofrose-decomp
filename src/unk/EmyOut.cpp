@@ -1,5 +1,6 @@
 #include "include_asm.h"
 #include "emy/emy.h"
+#include "unk/TskEnemyMoveClass.h"
 #include "dog/dogactor.h"
 #include "sdk/string.h"
 #include "game/gamman.h"
@@ -15,7 +16,6 @@ extern "C" void func_001D89C4(void *, float *);
 extern "C" void func_001D23F8(GamMan *, int, int);
 extern "C" void func_00162B50(EmyManager *, int);
 extern "C" void func_001F5680(int, unsigned int);
-extern "C" void func_00202FBC(void *);
 extern "C" int func_001C6FE0(GamMan *, int, unsigned int, int);
 extern "C" int func_001DC48C(void *, int, int, unsigned short *);
 extern "C" int func_001CA8E8(GamMan *, unsigned short, int, unsigned short, int, int, int);
@@ -76,7 +76,6 @@ extern "C" void func_0016A6B4(void *);
 extern "C" float func_0026CB00(float, float);
 extern "C" int func_001CBEDC(void *, int);
 extern "C" void func_001DA130(void *, int, int);
-extern "C" void func_00202F60(void *);
 
 extern "C" void func_00165010(EmyMain *self)
 {
@@ -130,7 +129,7 @@ extern "C" int func_00165074(EmyMain *self, float angle)
         self->m_unk1CC = 3;
         self->m_nextState = 0;
         func_00162B50(&D_007B2140, self->m_unk1C8);
-        func_00202FBC(self->m_unk1F0);
+        self->m_unk1F0->resume();
         self->m_unk1F8->resume();
         break;
     case 4:
@@ -525,10 +524,10 @@ void EmyMain::pause(int theOn)
 {
     func_001DA130(m_objStat, theOn, 0);
     if (theOn == 1) {
-        func_00202F60(m_unk1F0);
+        m_unk1F0->suspend();
         return m_unk1F8->suspend();
     }
-    func_00202FBC(m_unk1F0);
+    m_unk1F0->resume();
     m_unk1F8->resume();
 }
 

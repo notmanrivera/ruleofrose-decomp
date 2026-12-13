@@ -1617,3 +1617,10 @@ __12TskEnemyTurn = 0x002034C0; // type:func
 suspend__12TskEnemyTurn = 0x002039A4; // type:func
 // resume__12TskEnemyTurn: m_paused = 0, restores the motion speed m_mtnSpeed; EmyMain::pause(0)
 resume__12TskEnemyTurn = 0x00203A00; // type:func
+// unk/TskEnemyMove.cpp, TskEnemyMove (EmyMain +0x1F0).
+// stop__12TskEnemyMove: m_active = 0, stops its sound, handle -1, EmyManager func_001640AC(oid, 0); the *Out states call it
+stop__12TskEnemyMove = 0x00202F10; // type:func
+// suspend__12TskEnemyMove: m_paused = 1, stops its sound, motion speed ~0 while active; EmyMain::pause(1)
+suspend__12TskEnemyMove = 0x00202F60; // type:func
+// resume__12TskEnemyMove: m_paused = 0, restores the motion speed m_work.m_mtnSpeed; EmyMain::pause(0)
+resume__12TskEnemyMove = 0x00202FBC; // type:func

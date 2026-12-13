@@ -1,5 +1,6 @@
 #include "include_asm.h"
 #include "emy/emy.h"
+#include "unk/TskEnemyMoveClass.h"
 #include "game/gamman.h"
 #include "game/gamtrg.h"
 #include "mag/magsystem.h"
@@ -956,7 +957,6 @@ class TskEnemyMove;
 extern "C" int func_001694CC(EmyOut *, int);
 extern "C" int func_00169F94(unsigned int, int, unsigned int, float);
 extern "C" void func_001FAC60(unsigned int, void *, int, int, int, unsigned int, int);
-extern "C" void func_00202F10(TskEnemyMove *);
 extern "C" int PigOutTackle__vfunc_03(PigOutTackle *self)
 {
     int state = self->m_unk04;
@@ -964,7 +964,7 @@ extern "C" int PigOutTackle__vfunc_03(PigOutTackle *self)
     switch (state) {
     case 0: {
         if (self->m_unk24 != 0) {
-            func_00202F10((TskEnemyMove *)self->m_owner->m_unk1F0);
+            self->m_owner->m_unk1F0->stop();
             int arrived = self->m_unk24;
             if (arrived == 1) {
                 func_001680A0(self, 0x4D, 0);

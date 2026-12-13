@@ -1,6 +1,7 @@
 #include "include_asm.h"
 #include "unk/DwfOutAtkFar.h"
 #include "emy/emy.h"
+#include "unk/TskEnemyMoveClass.h"
 #include "game/gamman.h"
 #include "unk/DwfMain.h"
 #include "game/gamsnd.h"
@@ -49,7 +50,6 @@ extern "C" int func_001694CC(EmyOut *, int);
 extern "C" void func_00180EEC(void *, int, int);
 extern "C" void func_001DA228(void *, int, int *);
 extern "C" void func_001F9D90(int, DwfAtkFarParam *);
-extern "C" void func_00202F10(void *);
 
 #ifdef NON_MATCHING
 extern "C" void DwfOutAtkFar__vfunc_02(DwfOutAtkFar *self)
@@ -82,7 +82,7 @@ extern "C" int DwfOutAtkFar__vfunc_03(DwfOutAtkFar *self)
     switch (self->m_unk04) {
     case 0:
         if (self->m_unk24 != 0) {
-            func_00202F10(self->m_owner->m_unk1F0);
+            self->m_owner->m_unk1F0->stop();
             if (self->m_unk24 == 1) {
                 func_00160998(self, &ret);
             } else {
@@ -287,7 +287,7 @@ int DwfOutWin::exec()
 extern "C" void func_00160D94(DwfOutWin *self)
 {
     if (self->m_unk04 == 0 && self->m_unk24 != 0) {
-        func_00202F10(self->m_owner->m_unk1F0);
+        self->m_owner->m_unk1F0->stop();
         register EmyOut *receiver PS2_REG("$4") = self;
         char *obj = (char *)self->m_unk08;
         register int animFlags PS2_REG("$6") = 0x100;

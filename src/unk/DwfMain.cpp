@@ -1,5 +1,6 @@
 #include "include_asm.h"
 #include "emy/emy.h"
+#include "unk/TskEnemyMoveClass.h"
 #include "unk/DwfMain.h"
 #include "game/gamman.h"
 #include "mag/magsystem.h"
@@ -177,7 +178,6 @@ extern "C" void func_001DA228(void *, int, void *);
 extern "C" void func_001DA740(void *, int, void *);
 extern "C" void func_001DC48C(void *, int, int, void *);
 extern "C" void func_001F9D90(int, void *);
-extern "C" void func_00202F10(void *);
 
 extern "C" int func_0015CE88(DwfMain *self);
 extern "C" int func_0015CF30(DwfMain *self);
@@ -1381,7 +1381,7 @@ int DwfOutSerch::exec()
             var_s1 = 0x16;
             break;
         }
-        func_00202F10(self->m_owner->m_unk1F0);
+        self->m_owner->m_unk1F0->stop();
     }
     return var_s1;
 }

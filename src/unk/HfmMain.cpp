@@ -2,6 +2,7 @@
 #include "game/gamtrg.h"
 #include "game/gamman.h"
 #include "emy/emy.h"
+#include "unk/TskEnemyMoveClass.h"
 #include "mag/magsystem.h"
 extern "C" int func_00118FEC__9MagSystem(void *sys);
 extern "C" int func_00119090__9MagSystem(void *sys);
@@ -32,7 +33,6 @@ extern "C" int func_001FAC60(unsigned int kind, int oid, int a, int b, int c, un
 struct HfmOutRide;
 extern "C" int func_001442DC(int id);
 extern "C" int func_00144308(int v);
-extern "C" void func_00202F10(void *p);
 extern "C" int func_00167D88(EmyOut *out, float *pos, float dist);
 extern "C" int func_0017C340(void *map, float *pos, void *cells, int mode, float r, float h);
 extern "C" int func_001694CC(EmyOut *out, int snd);
@@ -812,7 +812,7 @@ int HfmOutWalk::exec()
             break;
         case 1:
             if (self->m_unk24 != 0) {
-                func_00202F10(self->m_owner->m_unk1F0);
+                self->m_owner->m_unk1F0->stop();
                 func_00145D44(self, 0);
             }
             break;
@@ -1007,7 +1007,7 @@ int HfmOutWalk2::exec()
             break;
         case 1:
             if (self->m_unk24 != 0) {
-                func_00202F10(self->m_owner->m_unk1F0);
+                self->m_owner->m_unk1F0->stop();
                 func_001469CC(self, 0);
             }
             break;
@@ -1324,7 +1324,7 @@ extern "C" int func_00147840(HfmOutRide *self)
     switch (self->m_unk04) {
     case 0:
         if (self->m_unk24 != 0) {
-            func_00202F10(self->m_owner->m_unk1F0);
+            self->m_owner->m_unk1F0->stop();
             if (self->m_unk24 == 2) {
                 return 8;
             }
@@ -1592,7 +1592,7 @@ extern "C" int func_001484EC(HfmOutRide *self)
     switch (self->m_unk04) {
         case 0:
             if (self->m_unk24 != 0) {
-                func_00202F10(self->m_owner->m_unk1F0);
+                self->m_owner->m_unk1F0->stop();
                 if (self->m_unk24 == 2) {
                     return 8;
                 }
@@ -1790,7 +1790,7 @@ int HfmOutWin::exec()
 {
     HfmOutWin *self = this;
     if ((self->m_unk04 == 0) && (self->m_unk24 != 0)) {
-        func_00202F10(self->m_owner->m_unk1F0);
+        self->m_owner->m_unk1F0->stop();
         func_001680A0(self, 0x16, 0x100);
         self->m_unk04 = 1;
     }
