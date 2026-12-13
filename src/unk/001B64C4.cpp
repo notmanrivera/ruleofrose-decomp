@@ -88,16 +88,6 @@ struct __attribute__((aligned(8))) DogVector {
         m_w = w;
     }
 };
-struct PcEffParam {
-    int m_kind;
-    int m_unk04;
-    int m_unk08;
-    int m_unk0C;
-    DogVector m_pos;
-    float m_rot[3];
-    int m_num;
-    int m_pad[20];
-};
 extern "C" int func_00176CC8(void *, void *);
 extern "C" void func_001CBA0C(GamMan *, void *, int);
 extern int D_002B8C90;

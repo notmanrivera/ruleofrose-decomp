@@ -19,7 +19,7 @@ extern const EmyDistTable D_002EA450;
 extern "C" int func_0011C520(MagLifePC *self);
 extern "C" void func_001C870C(GamMan *theGamMan, int theA);
 extern "C" void func_00176CC8(void *theObj, void *theParam);
-struct PcEffParam { int m_kind; int m_unk04; int m_unk08; int m_unk0C; float m_pos[3]; float m_rot[3]; int m_num; int m_pad[21]; };
+struct EffKind27Param { int m_kind; int m_unk04; int m_unk08; int m_unk0C; float m_pos[3]; float m_rot[3]; int m_num; int m_pad[21]; };
 extern "C" int func_001FB5D4(int theA, int theB);
 extern "C" void func_001FAC60(int theKind, int theOwner, int theB, DogVector *thePos, int theC, int theD, int theE);
 extern ACHRstat *D_007A3350;
@@ -477,7 +477,7 @@ extern "C" void func_0011D06C(MagLifePC *self)
 {
     func_001C870C(&D_007812C0, -1);
     if (self->m_unk118 > 0) {
-        PcEffParam param;
+        EffKind27Param param;
         param.m_kind = 0x27;
         param.m_unk04 = param.m_unk08 = 0;
         DogActor *actor = self->m_actor;
