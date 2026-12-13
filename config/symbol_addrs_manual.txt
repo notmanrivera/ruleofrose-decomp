@@ -708,3 +708,10 @@ term__6TskSnd = 0x001F9244; // type:func size:0x50
 term__9TskDamage = 0x001FABD0; // type:func size:0x28
 // name: Duet 2026-12 (slot 4 of CmnITask)
 exec__9TskDamageiiPv = 0x001FABF8; // type:func size:0x68
+
+// name: Duet 2026-12 (slot 3 of CmnITask)
+init__9TskCamera = 0x001FC164; // type:func size:0x8
+// name: Duet 2026-12 (slot 5 of CmnITask)
+term__9TskCamera = 0x001FC16C; // type:func size:0x8
+// name: Duet 2026-12 (slot 4 of CmnITask)
+exec__9TskCameraiiPv = 0x001FC174; // type:func size:0x9C
