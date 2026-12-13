@@ -12,7 +12,8 @@ struct DOOR_OBJ_HEAD {
     int m_unk04;                // +0x04
     unsigned short m_unk08;     // +0x08
     unsigned short m_unk0A;     // +0x0A
-    unsigned char m_pad0C[0x14];
+    unsigned char m_pad0C[0x10];
+    int m_unk1C;                // +0x1C: 1 for 0x50-byte door entries
 };
 
 struct DOOR_OBJ {

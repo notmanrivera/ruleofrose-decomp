@@ -335,9 +335,6 @@ extern "C" void func_001CF7D0(GamMan *, const GamMsgRect *);
 extern "C" void func_001CF854(GamMan *, int, int, int);
 extern int D_00298EE0;
 extern char D_006E9640[];   // a text buffer: sprintf writes it
-struct Header1F84 {
-    int data[8];
-};
 struct Entry1F84 {
     int data[12];
 };
@@ -835,7 +832,7 @@ extern "C" void func_001C1B48(GamMan *self)
     func_001F8FB8();
 }
 
-extern "C" void func_001C1F84(int unused, Header1F84 *dst_header, const Header1F84 *src_header, int count)
+extern "C" void func_001C1F84(GamMan *, DOOR_OBJ_HEAD *dst_header, const DOOR_OBJ_HEAD *src_header, int count)
 {
     *dst_header = *src_header;
     DstEntry1F84 *dst = (DstEntry1F84 *)(dst_header + 1);
@@ -853,7 +850,128 @@ INCLUDE_RODATA("asm/nonmatchings/game/gamman", D_002FB418);
 
 INCLUDE_RODATA("asm/nonmatchings/game/gamman", D_002FB438);
 
+// NON_MATCHING: 458/473 differ, 50 relocs differ (size 0x764, game 0x7FC), 241 edits
+#ifdef NON_MATCHING
+extern "C" int snprintf(char *, unsigned int, const char *, ...);
+extern "C" int func_0017E5C0(WrdSrv *, int);
+extern "C" int func_001D96EC(ObjStat *, ObjStatSave *);
+extern "C" void func_0020EDA4(ScrMan *, ScrBlock18000 *);
+extern "C" void func_001C46F4();
+extern "C" void func_001C2F50(GamMan *, int);
+
+extern "C" void func_001C204C(GamMan *self, int chapter)
+{
+    MagSystem *system = reinterpret_cast<MagSystem *>(&D_006E9840);
+    GamSndMan *sound = self->getGamSnd();
+    system->func_00117EC0();
+    func_001E46B8(sound, 0xC);
+    func_001E46B8(sound, 0x1F);
+    func_0017E5C0(reinterpret_cast<WrdSrv *>(&D_00298EE0), chapter);
+    self->m_sysFlg2 |= 0x3800;
+    sound->m_mode = 1;
+    if (self->m_chapter == 6 && (D_007B2060->m_words[0] & 0x8000)) {
+        self->m_sysFlg2 |= 0x20000000;
+    }
+
+    ScrVarBufB *flags = reinterpret_cast<ScrVarBufB *>(D_007A4440.m_varBufB);
+    if (flags->m_words[2] & 0x8000) {
+        if (self->m_pcChrNo != -1 && self->m_pc) {
+            func_001D96EC(self->m_pc, reinterpret_cast<ObjStatSave *>(self->m_unk220A0));
+            func_001CCC30(self, self->m_unk21FCC);
+            self->m_pcChrNo = -1;
+            self->m_pcLastMot = -1;
+        }
+        if (self->m_dogChrNo != -1 && self->m_dog) {
+            func_001D96EC(self->m_dog, reinterpret_cast<ObjStatSave *>(self->m_unk22150));
+            func_001CCC30(self, self->m_unk21FD0);
+            self->m_dogChrNo = -1;
+        }
+    }
+    flags->m_words[1] &= ~0x100U;
+
+    {
+        FileReader reader;
+        self->m_chapter = chapter;
+        self->m_curStat = 1;
+        char path[0x40];
+        snprintf(path, sizeof(path), "data/SEQ/W%03d/W000.WRD", chapter);
+        char headerStorage[0x1840];
+        void *headerBuffer = reinterpret_cast<void *>((reinterpret_cast<unsigned int>(headerStorage) + 0x40) & ~0x3FU);
+        {
+            FileReadReq request;
+            request.m_buf = headerBuffer;
+            request.m_size = 0x1800;
+            request.m_unk20 = 1;
+            request.m_name = path;
+            request.m_unk08 = 1;
+            request.m_unk14 = 0;
+            request.m_offset = 0;
+            reader.func_001BE524(&request, 0);
+        }
+
+        BedPfh header(headerBuffer);
+        if (header.getFileOffset(0) > 0x1800) {
+            ror_assert(D_002FB3C8, 0x489, "pfh1.getFileOffset(0) <= (2048) * 3");
+        }
+        int readSize = ((header.getSize() + 0x7FF) / 0x800) * 0x800;
+        void *buffer = D_006E9800.alloc(readSize, D_002FB3C8, 0x48E, 0, 1);
+        func_001C46F4();
+        {
+            FileReadReq request;
+            request.m_size = readSize;
+            request.m_name = path;
+            request.m_unk08 = 1;
+            request.m_unk14 = 0;
+            request.m_offset = 0;
+            request.m_buf = buffer;
+            request.m_unk20 = 1;
+            reader.func_001BE524(&request, 0);
+        }
+
+        BedPfh pack(buffer);
+        func_0020EDA4(&D_007A4440, static_cast<ScrBlock18000 *>(pack.getFileTop(0)));
+        const DOOR_OBJ_HEAD *doors = static_cast<const DOOR_OBJ_HEAD *>(pack.getFileTop(1));
+        int count = doors->m_unk08;
+        if (doors->m_unk1C == 1) {
+            *self->m_doorObjHead = *doors;
+            memcpy(self->m_doorObj, doors + 1, count * sizeof(DOOR_OBJ));
+        } else {
+            func_001C1F84(self, self->m_doorObjHead, doors, count);
+        }
+
+        int jumpsSize = header.getFileOffset(3) - pack.getFileOffset(2);
+        memcpy(reinterpret_cast<void *>(self->m_unk1A680), pack.getFileTop(2), jumpsSize);
+        int eventSize = header.getFileOffset(5) - pack.getFileOffset(4);
+        memcpy(reinterpret_cast<void *>(self->m_evtPack), pack.getFileTop(4), eventSize);
+        heapRealloc(pack.m_top, pack.getSize());
+        heapFree(buffer);
+        self->m_chapter = chapter;
+    }
+
+    func_001C2F50(self, self->m_chapter);
+    float position[4];
+    float rotation[4];
+    memset(position, 0, sizeof(position));
+    position[1] = 1000.0f;
+    memset(rotation, 0, sizeof(rotation));
+    rotation[0] = -1.5707963f;
+    func_001C7210(self, 1, 0, 0);
+    DogCamera *camera = reinterpret_cast<MagScene *>(D_006FBD80)->getCamera();
+    camera->m_unk40.m_x = position[0];
+    camera->m_unk40.m_y = position[1];
+    camera->m_unk40.m_z = position[2];
+    camera->m_unk50.m_x = rotation[0];
+    camera->m_unk50.m_y = rotation[1];
+    camera->m_unk50.m_z = rotation[2];
+    camera->m_unk90 = 1;
+    camera->normalizeRot();
+    camera->m_unk90 = 1;
+    func_001D1410(self, self->m_pc ? self->m_pc->getOID() : 0, 1);
+    func_001D1410(self, self->m_dog ? self->m_dog->getOID() : 0, 1);
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/gamman", func_001C204C);
+#endif
 
 INCLUDE_RODATA("asm/nonmatchings/game/gamman", D_002FB540);
 
