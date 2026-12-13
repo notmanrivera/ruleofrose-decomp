@@ -43,6 +43,6 @@ void BedSubMode::clear()
 {
     m_depth = 0;
     for (int i = MAX_STACK - 1; i >= 0; i--) {
-        m_stack[i] = 0;
+        m_stack[i] = U128_ZERO;
     }
 }
