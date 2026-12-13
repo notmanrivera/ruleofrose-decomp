@@ -503,13 +503,13 @@ extern "C" int func_001EACB8(TskMoveTypeGen *arg0)
     return 0;
 }
 
-extern "C" void TskMoveTypeGen__vfunc_04(TskMoveTypeGen *arg0)
+int TskMoveTypeGen::exec(int, int, void *)
 {
+    TskMoveTypeGen *arg0 = this;
     if (arg0->m_cnt > 0) {
         (arg0->*(arg0->m_func))();
     } else {
-        func_001EAF00((TskMoveTypeGen *)arg0);
-        return;
+        return func_001EAF00((TskMoveTypeGen *)arg0);
     }
 }
 

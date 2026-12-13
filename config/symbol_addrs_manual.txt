@@ -1535,3 +1535,6 @@ exec__9ScenePlayiiPv = 0x001F82E4; // type:func size:0x88
 
 // name: Duet 2026-12 (slot 6 of CmnITask)
 _$_11PLScenePlay = 0x001F8F84; // type:func size:0x34
+
+// name: Duet 2026-12 (slot 4 of CmnITask)
+exec__14TskMoveTypeGeniiPv = 0x001EAE7C; // type:func size:0x84
