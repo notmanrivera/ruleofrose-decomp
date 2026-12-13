@@ -7,9 +7,10 @@
 #
 # 1. Lists the worker's commits not yet in the current branch (by patch, so
 #    commits already cherry-picked are skipped) and refuses any that touch
-#    something other than src/**.cpp, src/**.h, include/**.h, docs/**.md or config/rules_check.tsv
-#    (whose baselines may only go down; a header change also
-#    checks every .cpp that includes it).
+#    something other than src/**.cpp, src/**.h, include/**.h, docs/**.md,
+#    config/rules_check.tsv (whose baselines may only go down) or
+#    config/symbol_addrs_manual.txt (renames: the asm is split again, see 3);
+#    a header change also checks every .cpp that includes it.
 #    Commits that add inline assembly statements with instructions in them
 #    are refused too: a function must be C++ to count. Empty barriers
 #    (asm volatile("" ::: "memory")), register hints (register int x
