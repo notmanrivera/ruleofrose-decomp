@@ -175,7 +175,7 @@ extern "C" void func_00178894(int arg0, int arg1)
     }
 }
 
-extern "C" int EffMuzzleFlash1__vfunc_02(EffMuzzleFlash1 *arg0, EffMuzzleFlash1Arg *arg1)
+extern "C" int init__15EffMuzzleFlash1P7Eff0Arg(EffMuzzleFlash1 *arg0, EffMuzzleFlash1Arg *arg1)
 {
     if (!Eff0__vfunc_02(arg0, arg1)) {
         return 0;
@@ -202,7 +202,7 @@ extern "C" int EffMuzzleFlash1__vfunc_02(EffMuzzleFlash1 *arg0, EffMuzzleFlash1A
     return 1;
 }
 
-extern "C" int EffMuzzleFlash1__vfunc_05(EffMuzzleFlash1 *arg0)
+extern "C" int liveExec__15EffMuzzleFlash1(EffMuzzleFlash1 *arg0)
 {
     if (arg0->m_flash.m_alpha >= 0x100) {
         func_00178C54(arg0, &arg0->m_flash, -0x180, 20.0f);
@@ -238,7 +238,7 @@ extern "C" void func_00178C54(EffMuzzleFlash1 *arg0, EffMuzzleFlashLayer *arg1, 
     arg1->m_size = arg1->m_size + fparg0;
 }
 
-extern "C" void EffMuzzleFlash1__vfunc_08(EffMuzzleFlash1 *arg0, EffRenderParam *arg1, int arg2, int arg3)
+extern "C" void renderMain__15EffMuzzleFlash1PQ24Eff011RENDERPARAMPC20tag_I3dPacketEntry_sP17tag_I3dUnion128_t(EffMuzzleFlash1 *arg0, EffRenderParam *arg1, int arg2, int arg3)
 {
     MfVec v;
     float f20;
@@ -376,7 +376,7 @@ EffReload1::~EffReload1()
     dtor_4Eff0(this, 0);
 }
 
-extern "C" int EffReload1__vfunc_02(EffReload1 *arg0, EffReload1Arg *arg1)
+extern "C" int init__10EffReload1P7Eff0Arg(EffReload1 *arg0, EffReload1Arg *arg1)
 {
     struct { float x, y, z; int w; } stack;
     int temp_a0;
@@ -430,7 +430,7 @@ extern "C" int EffReload1__vfunc_02(EffReload1 *arg0, EffReload1Arg *arg1)
     return 1;
 }
 
-extern "C" int EffReload1__vfunc_05(EffReload1 *arg0)
+extern "C" int liveExec__10EffReload1(EffReload1 *arg0)
 {
     int temp_v0;
 
@@ -454,7 +454,7 @@ extern "C" void renderPreMain__10EffReload1PQ24Eff011RENDERPARAM(EffReload1 *arg
     }
 }
 
-extern "C" int EffSteam1__vfunc_02(EffSteam1 *arg0, EffSteam1Arg *arg1)
+extern "C" int init__9EffSteam1P7Eff0Arg(EffSteam1 *arg0, EffSteam1Arg *arg1)
 {
     SteamV4 w;
     SteamV4 v;
@@ -554,7 +554,7 @@ extern "C" int EffSteam1__vfunc_05(EffSteam1 *arg0)
 INCLUDE_ASM("asm/nonmatchings/unk/EffWater1", EffSteam1__vfunc_05);
 #endif
 
-extern "C" int EffSteam1Prim__vfunc_02(EffSteam1Prim *arg0, EffSteam1PrimArg *arg1)
+extern "C" int init__13EffSteam1PrimP7Eff0Arg(EffSteam1Prim *arg0, EffSteam1PrimArg *arg1)
 {
     float temp_f2;
     EffVec4 *temp_v1;
@@ -579,7 +579,7 @@ extern "C" int EffSteam1Prim__vfunc_02(EffSteam1Prim *arg0, EffSteam1PrimArg *ar
     return 1;
 }
 
-extern "C" int EffSteam1Prim__vfunc_05(EffSteam1Prim *arg0)
+extern "C" int liveExec__13EffSteam1Prim(EffSteam1Prim *arg0)
 {
     float temp_f1;
     int var_v0;
@@ -663,7 +663,7 @@ extern "C" void updateZDepth__13EffSteam1Prim(EffSteam1Prim *arg0)
     arg0->m_zDepth = func_0016FF18(D_00298E08 + 0x2AB70, &arg0->m_pos);
 }
 
-extern "C" int EffSteam2__vfunc_02(EffSteam2 *arg0, EffSteam2Arg *arg1)
+extern "C" int init__9EffSteam2P7Eff0Arg(EffSteam2 *arg0, EffSteam2Arg *arg1)
 {
     if (!Eff0__vfunc_02(arg0, arg1)) {
         return 0;
@@ -675,7 +675,7 @@ extern "C" int EffSteam2__vfunc_02(EffSteam2 *arg0, EffSteam2Arg *arg1)
     return 1;
 }
 
-extern "C" int EffSteam2__vfunc_05(EffSteam2 *arg0)
+extern "C" int liveExec__9EffSteam2(EffSteam2 *arg0)
 {
     Steam2Param param;
     float mat[16];
@@ -703,7 +703,7 @@ extern "C" int EffSteam2__vfunc_05(EffSteam2 *arg0)
     return 1;
 }
 
-extern "C" int EffSteam2Prim__vfunc_02(EffSteam2Prim *arg0, EffSteam2PrimArg *arg1)
+extern "C" int init__13EffSteam2PrimP7Eff0Arg(EffSteam2Prim *arg0, EffSteam2PrimArg *arg1)
 {
     int var_v0;
 
@@ -719,7 +719,7 @@ extern "C" int EffSteam2Prim__vfunc_02(EffSteam2Prim *arg0, EffSteam2PrimArg *ar
     return var_v0;
 }
 
-extern "C" int EffSteam2Prim__vfunc_05(EffSteam2Prim *arg0)
+extern "C" int liveExec__13EffSteam2Prim(EffSteam2Prim *arg0)
 {
     int temp_v1;
 
@@ -739,7 +739,7 @@ extern "C" void updateZDepth__13EffSteam2Prim(EffSteam2Prim *arg0)
     arg0->m_zDepth = func_0016FF18(D_00298E08 + 0x2AB70, &arg0->m_pos);
 }
 
-extern "C" int EffCloud1__vfunc_02(EffCloud1 *arg0, EffCloud1Arg *arg1)
+extern "C" int init__9EffCloud1P7Eff0Arg(EffCloud1 *arg0, EffCloud1Arg *arg1)
 {
     float mat[16];
     int t;
@@ -790,7 +790,7 @@ extern "C" void func_0017A410(EffCloud1 *arg0)
     arg0->m_seed = func_0016AD94();
 }
 
-extern "C" int EffCloud1__vfunc_05(EffCloud1 *arg0)
+extern "C" int liveExec__9EffCloud1(EffCloud1 *arg0)
 {
     int temp_a1;
     int temp_v1;
@@ -1006,7 +1006,7 @@ extern "C" int EffWater1__vfunc_02(EffWater1 *arg0, EffWater1Arg *arg1)
 INCLUDE_ASM("asm/nonmatchings/unk/EffWater1", EffWater1__vfunc_02);
 #endif
 
-extern "C" int EffWater1__vfunc_05(EffWater1 *arg0)
+extern "C" int liveExec__9EffWater1(EffWater1 *arg0)
 {
     void *s4;
     int n;
@@ -1162,7 +1162,7 @@ EffWater3::~EffWater3()
 
 INCLUDE_ASM("asm/nonmatchings/unk/EffWater1", EffWater3__vfunc_02);
 
-extern "C" int EffWater3__vfunc_05(EffWater3 *arg0)
+extern "C" int liveExec__9EffWater3(EffWater3 *arg0)
 {
     EffWater3Entry *var_s3;
     EffVec4 *var_s0;
@@ -1194,7 +1194,7 @@ extern "C" int EffWater3__vfunc_05(EffWater3 *arg0)
     return 1;
 }
 
-extern "C" int EffWater3__vfunc_08(EffWater3 *arg0, EffRenderParam *arg1, int arg2, int arg3)
+extern "C" int renderMain__9EffWater3PQ24Eff011RENDERPARAMPC20tag_I3dPacketEntry_sP17tag_I3dUnion128_t(EffWater3 *arg0, EffRenderParam *arg1, int arg2, int arg3)
 {
     int temp_s1;
     int var_s2;
