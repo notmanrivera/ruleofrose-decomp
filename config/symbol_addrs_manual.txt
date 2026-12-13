@@ -683,7 +683,7 @@ func_00218470 = 0x00218470; // type:func size:0x48
 D_002EDFA0 = 0x002EDFA0; // type:u8 size:0x10
 
 // Resident Evil 4 review donor (2026-11-30): CRI's sfaoap_OutputServer lands on a
-// 12-instruction function of task/tsk_scene (called by ScenePlay__vfunc_04): a
+// 12-instruction function of task/tsk_scene (called by ScenePlay::exec): a
 // coincidence of a tiny body in the game's own code, not its name.
 func_001F76B0 = 0x001F76B0; // type:func size:0x30
 
@@ -1523,3 +1523,12 @@ init__8MnuPBooki = 0x00196BDC; // type:func size:0x1BC
 term__8MnuPBook = 0x00196D98; // type:func size:0xBC
 // name: Duet 2026-12 (slot 5 of mnuBase; parameter type BedPad * is ours, from the body)
 exec__8MnuPBookP6BedPad = 0x001976B8; // type:func size:0x3BC
+
+// name: Duet 2026-12 (slot 6 of CmnITask)
+_$_9ScenePlay = 0x001F7DC8; // type:func size:0x80
+// name: Duet 2026-12 (slot 3 of CmnITask)
+init__9ScenePlay = 0x001F7E48; // type:func size:0x8
+// name: Duet 2026-12 (slot 5 of CmnITask)
+term__9ScenePlay = 0x001F7E50; // type:func size:0x118
+// name: Duet 2026-12 (slot 4 of CmnITask)
+exec__9ScenePlayiiPv = 0x001F82E4; // type:func size:0x88

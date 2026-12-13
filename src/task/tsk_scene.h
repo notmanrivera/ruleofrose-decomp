@@ -58,6 +58,11 @@ struct ScenePlay {
     unsigned char m_displayMessage[0x90]; // +0x1B0
     unsigned char m_seManager[0x308];     // +0x240
     unsigned char m_voiceManager[0x40];   // +0x548
+
+    ~ScenePlay();
+    void init();
+    void term();
+    int exec(int, int, void *);
 };
 
 #endif

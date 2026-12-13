@@ -51,11 +51,9 @@ extern "C" int func_001F7788(ScenePlaySingle *, int);
 static inline GamSndMan *getSnd(GamMan *g) { return (GamSndMan *)g->m_snd; }
 extern "C" void func_001F6CB8(void *);
 extern "C" void func_001F71B8(void *);
-extern "C" void ScenePlay__vfunc_05(ScenePlay *);
 extern "C" void VoiceManager__vfunc_01(void *, int);
 extern "C" void SeManager__vfunc_01(void *, int);
 extern "C" void DisplayMessage__vfunc_01(void *, int);
-extern "C" void ScenePlay__vfunc_03(ScenePlay *);
 extern "C" void func_001F6C64(void *);
 extern "C" void func_001F6EDC(void *);
 extern "C" void func_001F73D4(void *);
@@ -181,7 +179,7 @@ extern "C" void func_001F7D54(ScenePlay *self, int arg1)
     func_001F6C64(self->m_displayMessage);
     func_001F6EDC(self->m_seManager);
     func_001F73D4(self->m_voiceManager);
-    ScenePlay__vfunc_03(self);
+    self->init();
     self->m_unk3C = arg1;
     self->m_unk30 = 0;
     self->m_camera_eff_id = -1;
@@ -190,23 +188,23 @@ extern "C" void func_001F7D54(ScenePlay *self, int arg1)
     self->m_unk88 = 0;
 }
 
-extern "C" void ScenePlay__vfunc_06(ScenePlay *self, int flags)
+ScenePlay::~ScenePlay()
 {
+    ScenePlay *self = this;
     self->m_vtable = _vt$9ScenePlay;
-    ScenePlay__vfunc_05(self);
+    self->term();
     VoiceManager__vfunc_01(self->m_voiceManager, 2);
     SeManager__vfunc_01(self->m_seManager, 2);
     DisplayMessage__vfunc_01(self->m_displayMessage, 2);
-    if (flags & 1) {
-        return __builtin_delete(self);
-    }
 }
 
-extern "C" void ScenePlay__vfunc_03(ScenePlay *) {
-}
-
-extern "C" void ScenePlay__vfunc_05(ScenePlay *self)
+void ScenePlay::init()
 {
+}
+
+void ScenePlay::term()
+{
+    ScenePlay *self = this;
     func_001F723C(self->m_seManager);
     func_001FBBD0();
     for (int i = 0; i < self->m_imd_load_chr_num; i++) {
@@ -303,8 +301,9 @@ extern "C" void func_001F81A8(ScenePlay *self, const char *arg1)
     }
 }
 
-extern "C" int ScenePlay__vfunc_04(ScenePlay *self)
+int ScenePlay::exec(int, int, void *)
 {
+    ScenePlay *self = this;
     for (int i = 0; i < self->m_unk30; i++) {
         func_001F76B0((int)self->m_unk04[i]);
     }
