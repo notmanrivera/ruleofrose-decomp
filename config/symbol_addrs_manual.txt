@@ -1556,3 +1556,6 @@ _$_6WrdSrv = 0x0017E564; // type:func size:0x5C
 
 // name: Duet 2026-12 (slot 1 of GamMan)
 _$_6GamMan = 0x001C0C8C; // type:func size:0xB8
+
+// name: Duet 2026-12 (slot 4 of CmnITask)
+exec__10EmyManageriiPv = 0x0016275C; // type:func size:0x30

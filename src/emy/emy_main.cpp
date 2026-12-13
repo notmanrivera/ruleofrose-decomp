@@ -113,7 +113,9 @@ extern "C" void EmyManager_vfunc06(EmyManager *self, int flags)
     }
 }
 
-extern "C" int EmyManager__vfunc_04(EmyManager *self)
+// CmnITask::exec (slot 4); written as an extern "C" function under its GCC 2.96
+// mangled name so emy.h, which many files include, stays as it is
+extern "C" int exec__10EmyManageriiPv(EmyManager *self, int, int, void *)
 {
     func_0016278C();
     func_001629C0(self);
