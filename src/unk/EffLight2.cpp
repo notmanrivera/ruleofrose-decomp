@@ -4,20 +4,11 @@ struct EffMan;
 #include "include_asm.h"
 #include "unk/EffLight2.h"
 #include "bed/bedmemory.h"
+#include "dog/doglightpool.h"
 
 struct EffRetSub {
     unsigned char m_pad0[8];
     unsigned short m_count;
-};
-
-struct DogLightAmbient {
-    float m_color[4];
-} __attribute__((aligned(8)));
-
-struct DogLightPool {
-    void *m_light[6];
-    int m_num[6];
-    DogLightAmbient *getAmbient(int n);
 };
 
 extern "C" const char D_002F2700[];
@@ -28,11 +19,13 @@ extern "C" const char D_002F28E8[];
 extern "C" const char D_002F2910[];
 extern "C" void ror_assert(const char *file, int line, const char *expr);
 
-inline DogLightAmbient *DogLightPool::getAmbient(int n)
+// DogLightPool::getAmbient, with the assert strings this file's .rodata
+// already holds (line 0x81 is getAmbient's line in dog/doglightpool.h).
+static inline DogLightAmbient *getAmbient(DogLightPool *pool, int n)
 {
-    if (!(n >= 0 && n < m_num[0])) ror_assert(D_002F28D0, 0x81, D_002F28E8);
-    if (!m_light[0]) ror_assert(D_002F28D0, 0x81, D_002F2910);
-    return &((DogLightAmbient *)m_light[0])[n];
+    if (!(n >= 0 && n < pool->m_num[0])) ror_assert(D_002F28D0, 0x81, D_002F28E8);
+    if (!pool->m_light[0]) ror_assert(D_002F28D0, 0x81, D_002F2910);
+    return &((DogLightAmbient *)pool->m_light[0])[n];
 }
 
 extern "C" int X_Eff0__vfunc_02(void *, void *) asm("Eff0__vfunc_02");
@@ -1047,7 +1040,7 @@ extern "C" void func_0017653C(char *arg0)
 
 extern "C" void func_001765E8(EffLight3 *self, float scale)
 {
-    DogLightAmbient *amb = ((DogLightPool *)(D_00298E08 + 0x2050))->getAmbient(0);
+    DogLightAmbient *amb = getAmbient((DogLightPool *)(D_00298E08 + 0x2050), 0);
     amb->m_color[0] = self->m_ambColor[0] * scale;
     amb->m_color[1] = self->m_ambColor[1] * scale;
     amb->m_color[2] = self->m_ambColor[2] * scale;
