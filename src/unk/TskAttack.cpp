@@ -1,22 +1,6 @@
 #include "include_asm.h"
-#include "task/cmnitask.h"
+#include "unk/TskAttack.h"
 #include "sdk/string.h"
-
-class TskAttack : public CmnITask {
-public:
-    int (TskAttack::*m_func)();         // +0x04 (8 bytes)
-    int m_unk0C;                        // +0x0C
-    int m_oid;                          // +0x10
-    unsigned char m_pad14[0x24];        // +0x14
-    int m_timer;                        // +0x38
-    unsigned char m_pad3C[0x44];        // +0x3C
-
-    virtual int get_task_type() { return 0x11; }
-    virtual void init() {}
-    virtual int exec(int, int, void *);
-    virtual void term();
-    virtual ~TskAttack() {}
-}; // size 0x80
 
 extern "C" char vtbl_9TskAttack[] asm("_vt$9TskAttack");
 extern "C" void *__builtin_new(int);
@@ -50,16 +34,16 @@ INCLUDE_RODATA("asm/nonmatchings/unk/TskAttack", D_002FEAB8);
 
 INCLUDE_ASM("asm/nonmatchings/unk/TskAttack", func_001F98C0);
 
-extern "C" void TskAttack__vfunc_05(void)
+void TskAttack::term()
 {
 }
 
-extern "C" int TskAttack__vfunc_04(TskAttack *self)
+int TskAttack::exec(int, int, void *)
 {
-    if (self->m_func == 0 || self->m_oid == -1) {
+    if (m_func == 0 || m_oid == -1) {
         return 0;
     }
-    return (self->*(self->m_func))();
+    return (this->*m_func)();
 }
 
 extern "C" int func_001F9D74(TskAttack *self)

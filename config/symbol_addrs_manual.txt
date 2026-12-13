@@ -693,3 +693,8 @@ func_001F76B0 = 0x001F76B0; // type:func size:0x30
 // by the game) and its KW_MOVIE.DLL names _sceMpegAlalcAlloc (sdk/libmpeg/alalc).
 sprintf = 0x00279C98; // type:func size:0x90
 _sceMpegAlalcAlloc = 0x0024FD50; // type:func size:0x6C
+
+// name: Duet 2026-12 (slot 5 of CmnITask)
+term__9TskAttack = 0x001F9CE8; // type:func size:0x8
+// name: Duet 2026-12 (slot 4 of CmnITask)
+exec__9TskAttackiiPv = 0x001F9CF0; // type:func size:0x84
