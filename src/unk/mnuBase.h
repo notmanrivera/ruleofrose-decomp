@@ -103,13 +103,13 @@ struct MnuBase {
     FileReader m_fileReader;            // +0x068
     FileReadReq m_fileReq;              // +0x070
     MnuModelSlot *m_models;             // +0x094
-    int m_unk98;                        // +0x098
+    int m_modelNum;                     // +0x098: entries in m_models
     MnuAnimSlot *m_animSlots;           // +0x09C
-    int m_unkA0;                        // +0x0A0
+    int m_animSlotNum;                  // +0x0A0: entries in m_animSlots
     MnuTexSlot *m_texSlots;             // +0x0A4
     int m_texSlotNum;                   // +0x0A8
-    int m_unkAC;                        // +0x0AC
-    int m_unkB0;                        // +0x0B0
+    int m_unkAC;                        // +0x0AC: id from func_00223558, cleared with m_pkt
+    int m_pkt;                          // +0x0B0: draw packet cursor; each draw call takes it and returns the advanced one
     unsigned char m_padB4[0x0C];        // +0x0B4
     float m_camMat[4][4];               // +0x0C0..+0x0FF
     float m_projW;                      // +0x100

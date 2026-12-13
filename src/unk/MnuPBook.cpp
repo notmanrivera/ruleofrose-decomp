@@ -435,7 +435,7 @@ extern "C" int func_001940A4(MnuBase *arg0, int arg1, int arg2)
     int cap;
     int limit;
 
-    cap = arg0->m_unk98;
+    cap = arg0->m_modelNum;
     limit = arg2 + 1;
     if (cap < limit) {
         limit = cap;
@@ -529,7 +529,7 @@ extern "C" int func_001942CC(MnuBase *arg0, int arg1, int arg2)
     int cap;
     int limit;
 
-    cap = arg0->m_unkA0;
+    cap = arg0->m_animSlotNum;
     limit = arg2 + 1;
     if (cap < limit) {
         limit = cap;
@@ -2255,7 +2255,7 @@ extern "C" void MnuPBook__vfunc_06(MnuPBook *arg0, int arg1)
             Xiiiff_func_00193258(arg0, 384.0f, 412.0f, (int)&stack);
         }
         var_s0 = 0;
-        arg0->m_unkB0 = X_func_0021B550(arg0->m_unkB0, 0x47, 0x503FD);
+        arg0->m_pkt = X_func_0021B550(arg0->m_pkt, 0x47, 0x503FD);
         Xiii_func_001930F8(arg0, arg1);
         stack.vec = *(PBookV6Pair *)&D_002F8140;
         X_func_00237340((int)&stack.sp50);

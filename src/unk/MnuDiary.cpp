@@ -409,11 +409,11 @@ extern "C" void func_00198CA8(MnuDiary *arg0)
         func_00194148(arg0, var_s2, 0);
     } while (++var_s2 < 5);
     var_s2 = 0;
-    if (arg0->m_unkA0 >= 1) {
+    if (arg0->m_animSlotNum >= 1) {
         do {
             arg0->m_animSlots[var_s2].m_len *= 2;
             var_s2 += 1;
-        } while (var_s2 < arg0->m_unkA0);
+        } while (var_s2 < arg0->m_animSlotNum);
     }
     temp_s0 = arg0->m_curPage + 1;
     temp_s0_2 = temp_s0 + (temp_s0 >> 0x1F);
@@ -854,7 +854,7 @@ extern "C" void MnuDiary__vfunc_06(MnuDiary *arg0, int arg1)
             Xiiiff_func_00193258((int)arg0, 384.0f, 412.0f, (int)&stack);
         }
         var_s1 = 0;
-        arg0->m_unkB0 = X_func_0021B550(arg0->m_unkB0, 0x47, 0x503FD);
+        arg0->m_pkt = X_func_0021B550(arg0->m_pkt, 0x47, 0x503FD);
         Xiii_func_001930F8((int)arg0, arg1);
         stack.vec = *(DiaryV6Pair *)&D_002F8270;
         X_func_00237340((int)&stack.sp50);

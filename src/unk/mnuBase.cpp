@@ -862,9 +862,9 @@ extern "C" void func_00192AC0(MnuBase *arg0)
     arg0->m_readBuf = 0;
     arg0->m_rpkPath[0] = 0;
     arg0->m_models = 0;
-    arg0->m_unk98 = 0;
+    arg0->m_modelNum = 0;
     arg0->m_animSlots = 0;
-    arg0->m_unkA0 = 0;
+    arg0->m_animSlotNum = 0;
     arg0->m_texSlots = 0;
     arg0->m_texSlotNum = 0;
 }
@@ -919,9 +919,9 @@ extern "C" void func_00192BA4(MnuBase *arg0, int arg1, int arg2, int arg3, int a
             ++var_a0;
         } while (var_a1 < arg0->m_resNum);
     }
-    arg0->m_unk98 = arg3;
+    arg0->m_modelNum = arg3;
     memset(arg0->m_models, 0, temp_s3);
-    arg0->m_unkA0 = arg4;
+    arg0->m_animSlotNum = arg4;
     memset(arg0->m_animSlots, 0, temp_s6);
     arg0->m_texSlotNum = arg5;
     var_a1_2 = 0;
@@ -935,10 +935,10 @@ extern "C" void func_00192BA4(MnuBase *arg0, int arg1, int arg2, int arg3, int a
             reinterpret_cast<MnuTexSlot *>(temp_v1 + reinterpret_cast<int>(arg0->m_texSlots))->m_unk0C = -1;
         } while (var_a1_2 < arg0->m_texSlotNum);
     }
-    if (arg0->m_unk98 == 0) {
+    if (arg0->m_modelNum == 0) {
         arg0->m_models = 0;
     }
-    if (arg0->m_unkA0 == 0) {
+    if (arg0->m_animSlotNum == 0) {
         arg0->m_animSlots = 0;
     }
     if (arg0->m_texSlotNum == 0) {
@@ -951,18 +951,18 @@ extern "C" void term__7mnuBase(MnuBase *arg0)
     MnuResSlot *temp_a0;
 
     if (arg0->m_models != 0) {
-        for (int i = 0; i < arg0->m_unk98; i++) {
+        for (int i = 0; i < arg0->m_modelNum; i++) {
             func_00193F98(arg0, i);
         }
         arg0->m_models = 0;
-        arg0->m_unk98 = 0;
+        arg0->m_modelNum = 0;
     }
     if (arg0->m_animSlots != 0) {
-        for (int i = 0; i < arg0->m_unkA0; i++) {
+        for (int i = 0; i < arg0->m_animSlotNum; i++) {
             func_00194280(arg0, i);
         }
         arg0->m_animSlots = 0;
-        arg0->m_unkA0 = 0;
+        arg0->m_animSlotNum = 0;
     }
     if (arg0->m_texSlots != 0) {
         for (int i = 0; i < arg0->m_texSlotNum; i++) {
@@ -1050,18 +1050,18 @@ extern "C" void func_00192F68(MnuBase *arg0, int arg1)
     func_002377D0(arg0->m_camMat, mat.m, arg0->m_camMat);
     arg0->vfunc07(arg1);
     temp_v0_3 = func_00223298(arg1, 0.0f);
-    arg0->m_unkB0 = temp_v0_3;
+    arg0->m_pkt = temp_v0_3;
     temp_v0_4 = func_0021B5A0(temp_v0_3, arg1);
-    arg0->m_unkB0 = temp_v0_4;
+    arg0->m_pkt = temp_v0_4;
     temp_v0_5 = func_0021B550(temp_v0_4, 0x47, 0x5000D);
-    arg0->m_unkB0 = temp_v0_5;
-    arg0->m_unkB0 = func_0021E5A0(temp_v0_5, arg1, 1);
+    arg0->m_pkt = temp_v0_5;
+    arg0->m_pkt = func_0021E5A0(temp_v0_5, arg1, 1);
 }
 
 extern "C" void func_001930F8(MnuBase *arg0, int arg1)
 {
-    func_002232F0(arg1, func_0021E688(arg0->m_unkB0));
-    arg0->m_unkB0 = 0;
+    func_002232F0(arg1, func_0021E688(arg0->m_pkt));
+    arg0->m_pkt = 0;
     arg0->m_unkAC = 0;
 }
 
@@ -1103,7 +1103,7 @@ extern "C" void mnuBase__vfunc_07(MnuBase *arg0, int arg1)
 
 extern "C" void func_00193210(MnuBase *arg0, int arg1)
 {
-    arg0->m_unkB0 = func_0021B4F8(arg0->m_unkB0, func_0021B260(arg0->m_unkAC, arg0->m_texSlots[arg1].m_unk0C));
+    arg0->m_pkt = func_0021B4F8(arg0->m_pkt, func_0021B260(arg0->m_unkAC, arg0->m_texSlots[arg1].m_unk0C));
 }
 
 
@@ -1127,9 +1127,9 @@ extern "C" void func_00193258(MnuBase *arg0, float x, float y, const MnuQuad *ar
         vec.y = (arg0->m_projH * arg1->m_h) / 448.0f;
         vec.z = 1.0f;
         func_00237A78(mat, mat, &vec.x);
-        arg0->m_unkB0 = func_0021E488(arg0->m_unkB0, arg1->m_uv);
-        arg0->m_unkB0 = func_0021E428(arg0->m_unkB0, mat);
-        arg0->m_unkB0 = func_0021E690(arg0->m_unkB0, mat[3], arg1->m_color);
+        arg0->m_pkt = func_0021E488(arg0->m_pkt, arg1->m_uv);
+        arg0->m_pkt = func_0021E428(arg0->m_pkt, mat);
+        arg0->m_pkt = func_0021E690(arg0->m_pkt, mat[3], arg1->m_color);
     } else {
         vec.x = arg1->m_w;
         vec.y = 0.0f;
@@ -1163,9 +1163,9 @@ extern "C" void func_00193258(MnuBase *arg0, float x, float y, const MnuQuad *ar
         vec.y = v2.y;
         scale.y = vecLength3(&vec.x);
         func_00237A78(mat, mat, &scale.x);
-        arg0->m_unkB0 = func_0021E488(arg0->m_unkB0, arg1->m_uv);
-        arg0->m_unkB0 = func_0021E428(arg0->m_unkB0, mat);
-        arg0->m_unkB0 = func_0021E690(arg0->m_unkB0, mat[3], arg1->m_color);
+        arg0->m_pkt = func_0021E488(arg0->m_pkt, arg1->m_uv);
+        arg0->m_pkt = func_0021E428(arg0->m_pkt, mat);
+        arg0->m_pkt = func_0021E690(arg0->m_pkt, mat[3], arg1->m_color);
     }
 }
 
