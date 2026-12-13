@@ -3604,8 +3604,8 @@ extern "C" int func_001C9C1C(GamMan *self, unsigned int mode, int value)
         channel = 15;
         zero = 0;
         unused = -1;
-        left = sound->m_unk1598;
-        right = sound->m_unk159C;
+        left = sound->m_adpcmLeft;
+        right = sound->m_adpcmRight;
         goto apply;
     case 3:
         value = value < 0 ? 0 : value;
@@ -3617,8 +3617,8 @@ extern "C" int func_001C9C1C(GamMan *self, unsigned int mode, int value)
         channel = 14;
         zero = 0;
         unused = -1;
-        left = sound->m_unk1590;
-        right = sound->m_unk1594;
+        left = sound->m_seLeft;
+        right = sound->m_seRight;
 apply:
         {
             register int argLeft PS2_REG("$6") = left;

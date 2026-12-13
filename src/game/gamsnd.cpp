@@ -175,20 +175,20 @@ extern "C" void func_001E0F1C(GamSndMan *arg0)
     func_001E1FA4(arg0);
     arg0->m_seTable = (SND_PARAM *)D_006E9800.alloc( 0xE000, D_002FD770, 0x51, 0, 1);
     arg0->m_streamTable = (SND_PARAM *)D_006E9800.alloc( 0xC4E0, D_002FD770, 0x52, 0, 1);
-    arg0->m_default.m_unk26 = 0x80;
-    arg0->m_default.m_unk28 = 0x80;
+    arg0->m_default.m_vol = 0x80;
+    arg0->m_default.m_pan = 0x80;
     arg0->m_default.m_unk2A = 0x6A4;
     arg0->m_default.m_unk2C = 0x64;
     arg0->m_default.m_unk2E = 0x80;
     arg0->m_default.m_unk30 = 0;
-    arg0->m_unk15A0[4].m_unk0C = -1;
-    arg0->m_unk170C = -1;
-    arg0->m_unk1710 = -1;
-    arg0->m_unk1718 = -1;
+    arg0->m_bgmSlots[4].m_unk0C = -1;
+    arg0->m_mstFade = -1;
+    arg0->m_seFadeTask = -1;
+    arg0->m_adpcmFadeTask = -1;
     arg0->m_currentBgm = -1;
-    arg0->m_unk15A0[0].m_unk0C = -1;
-    arg0->m_unk15A0[4].m_unk00 = 0;
-    arg0->m_unk15A0[0].m_unk00 = 0;
+    arg0->m_bgmSlots[0].m_unk0C = -1;
+    arg0->m_bgmSlots[4].m_unk00 = 0;
+    arg0->m_bgmSlots[0].m_unk00 = 0;
     arg0->m_unk186C = 0.5F;
     memset(arg0->m_bankIds, -1, 0x104);
 }
@@ -213,15 +213,15 @@ extern "C" void func_001E100C(GamSndMan *arg0, EffVec3 *v)
 
 extern "C" void func_001E107C(GamSndMan *arg0)
 {
-    arg0->m_unk171C = 4;
-    arg0->m_unk1720 = 0x80;
-    arg0->m_unk1724 = 0x80;
+    arg0->m_reverbType = 4;
+    arg0->m_reverbLeft = 0x80;
+    arg0->m_reverbRight = 0x80;
     arg0->m_mode = 0;
     func_001E6734(arg0, 0xD, 0x80, 0x80, 0, -1);
-    arg0->m_unk1598 = 0x80;
-    arg0->m_unk159C = 0x80;
-    arg0->m_unk1590 = 0x80;
-    arg0->m_unk1594 = 0x80;
+    arg0->m_adpcmLeft = 0x80;
+    arg0->m_adpcmRight = 0x80;
+    arg0->m_seLeft = 0x80;
+    arg0->m_seRight = 0x80;
     func_001E6734(arg0, 0xE, 0x80, 0x80, 0, -1);
     func_001E6734(arg0, 0xF, 0x80, 0x80, 0, -1);
 }
@@ -233,12 +233,12 @@ extern "C" void func_001E111C(GamSndMan *self, int mode)
 {
     SND_PARAM *param;
     if (self->m_currentBgm < 0) {
-        self->m_unk1708 = 0;
+        self->m_ambientNum = 0;
         ++self->m_currentBgm;
-        self->m_unk15A0[self->m_currentBgm].m_unk00 = 0;
-        self->m_unk15A0[self->m_currentBgm].m_unk0C = -1;
-        self->m_unk15A0[self->m_currentBgm].m_unk18 = -1;
-        self->m_unk1654[self->m_currentBgm].m_unk00 = 0;
+        self->m_bgmSlots[self->m_currentBgm].m_unk00 = 0;
+        self->m_bgmSlots[self->m_currentBgm].m_unk0C = -1;
+        self->m_bgmSlots[self->m_currentBgm].m_unk18 = -1;
+        self->m_stream[self->m_currentBgm].m_unk00 = 0;
         int offset = 0;
         int remaining = 47;
         do {
@@ -248,58 +248,58 @@ extern "C" void func_001E111C(GamSndMan *self, int mode)
             if (!(flags & 0x80)) {
                 if (flags & 1) {
                     if (mode != 1) {
-                        unsigned int id = channel->m_unk14;
+                        unsigned int id = channel->m_strId;
                         if (id != -1U && (flags & 0x100)) {
-                            int status = func_001E5B60(self, id, channel->m_unk18);
+                            int status = func_001E5B60(self, id, channel->m_hnd);
                             if (status != 5 && status != -1) {
-                                self->m_unk15A0[self->m_currentBgm].m_unk0C = channelAt(entries, offset)->m_unk14;
-                                if (func_001E7D7C(&D_007A3D80, self->m_unk1718)) {
-                                    TskSnd *task = (TskSnd *)func_001E79C0(&D_007A3D80, self->m_unk1718);
-                                    func_001F9658(task, &self->m_unk15A0[self->m_currentBgm].m_unk10, &self->m_unk15A0[self->m_currentBgm].m_unk14);
+                                self->m_bgmSlots[self->m_currentBgm].m_unk0C = channelAt(entries, offset)->m_strId;
+                                if (func_001E7D7C(&D_007A3D80, self->m_adpcmFadeTask)) {
+                                    TskSnd *task = (TskSnd *)func_001E79C0(&D_007A3D80, self->m_adpcmFadeTask);
+                                    func_001F9658(task, &self->m_bgmSlots[self->m_currentBgm].m_unk10, &self->m_bgmSlots[self->m_currentBgm].m_unk14);
                                 } else {
-                                    self->m_unk15A0[self->m_currentBgm].m_unk10 = channelAt(entries, offset)->m_unk04;
-                                    self->m_unk15A0[self->m_currentBgm].m_unk14 = channelAt(entries, offset)->m_unk08;
+                                    self->m_bgmSlots[self->m_currentBgm].m_unk10 = channelAt(entries, offset)->m_left;
+                                    self->m_bgmSlots[self->m_currentBgm].m_unk14 = channelAt(entries, offset)->m_right;
                                 }
                             }
                             int index = self->m_currentBgm;
-                            if (self->m_unk15A0[index].m_unk10 == 0 && self->m_unk15A0[index].m_unk14 == 0 && index > 0) {
-                                self->m_unk15A0[index].m_unk0C = self->m_unk15A0[index-1].m_unk0C;
-                                self->m_unk15A0[self->m_currentBgm].m_unk10 = self->m_unk15A0[self->m_currentBgm-1].m_unk10;
-                                self->m_unk15A0[self->m_currentBgm].m_unk14 = self->m_unk15A0[self->m_currentBgm-1].m_unk14;
+                            if (self->m_bgmSlots[index].m_unk10 == 0 && self->m_bgmSlots[index].m_unk14 == 0 && index > 0) {
+                                self->m_bgmSlots[index].m_unk0C = self->m_bgmSlots[index-1].m_unk0C;
+                                self->m_bgmSlots[self->m_currentBgm].m_unk10 = self->m_bgmSlots[self->m_currentBgm-1].m_unk10;
+                                self->m_bgmSlots[self->m_currentBgm].m_unk14 = self->m_bgmSlots[self->m_currentBgm-1].m_unk14;
                             }
                         }
                     }
                 } else if (mode != 2) {
-                    unsigned int id = channel->m_unk0C;
-                    if (id != 0 && id != 0x0B030352 && func_001E6368(self, id, channel->m_unk18)) {
+                    unsigned int id = channel->m_seId;
+                    if (id != 0 && id != 0x0B030352 && func_001E6368(self, id, channel->m_hnd)) {
                         GamSndChannel *active = channelAt(entries, offset);
-                        id = active->m_unk0C;
+                        id = active->m_seId;
                         if ((id >> 24) == 0xB) {
                             int index = self->m_currentBgm;
-                            GamSndBgm *bgm = &self->m_unk15A0[index];
+                            GamSndBgm *bgm = &self->m_bgmSlots[index];
                             if (bgm->m_unk00 == 0) {
                                 bgm->m_unk00 = id;
-                                if (func_001E7D7C(&D_007A3D80, self->m_unk1710)) {
-                                    TskSnd *task = (TskSnd *)func_001E79C0(&D_007A3D80, self->m_unk1710);
-                                    func_001F9658(task, &self->m_unk15A0[self->m_currentBgm].m_unk04, &self->m_unk15A0[self->m_currentBgm].m_unk08);
+                                if (func_001E7D7C(&D_007A3D80, self->m_seFadeTask)) {
+                                    TskSnd *task = (TskSnd *)func_001E79C0(&D_007A3D80, self->m_seFadeTask);
+                                    func_001F9658(task, &self->m_bgmSlots[self->m_currentBgm].m_unk04, &self->m_bgmSlots[self->m_currentBgm].m_unk08);
                                 } else {
-                                    self->m_unk15A0[self->m_currentBgm].m_unk04 = channelAt(entries, offset)->m_unk04;
-                                    self->m_unk15A0[self->m_currentBgm].m_unk08 = channelAt(entries, offset)->m_unk08;
+                                    self->m_bgmSlots[self->m_currentBgm].m_unk04 = channelAt(entries, offset)->m_left;
+                                    self->m_bgmSlots[self->m_currentBgm].m_unk08 = channelAt(entries, offset)->m_right;
                                 }
                             } else {
-                                self->m_unk1654[index].m_unk00 = id;
-                                self->m_unk1654[self->m_currentBgm].m_unk04 = channelAt(entries, offset)->m_unk04;
-                                self->m_unk1654[self->m_currentBgm].m_unk08 = channelAt(entries, offset)->m_unk08;
+                                self->m_stream[index].m_unk00 = id;
+                                self->m_stream[self->m_currentBgm].m_unk04 = channelAt(entries, offset)->m_left;
+                                self->m_stream[self->m_currentBgm].m_unk08 = channelAt(entries, offset)->m_right;
                             }
                         } else {
                             param = 0;
-                            func_001E4908(self, active->m_unk0C, &param, 1);
+                            func_001E4908(self, active->m_seId, &param, 1);
                             GamSndChannel *entry = channelAt(entries, offset);
                             if ((entry->flags & 0x10) || (param && param->m_unk36)) {
-                                self->m_ambient[self->m_unk1708].m_unk00 = entry->m_unk0C;
-                                self->m_ambient[self->m_unk1708].m_unk04 = channelAt(entries, offset)->m_unk04;
-                                self->m_ambient[self->m_unk1708].m_unk08 = channelAt(entries, offset)->m_unk08;
-                                ++self->m_unk1708;
+                                self->m_ambient[self->m_ambientNum].m_unk00 = entry->m_seId;
+                                self->m_ambient[self->m_ambientNum].m_unk04 = channelAt(entries, offset)->m_left;
+                                self->m_ambient[self->m_ambientNum].m_unk08 = channelAt(entries, offset)->m_right;
+                                ++self->m_ambientNum;
                             }
                         }
                     }
@@ -317,7 +317,7 @@ INCLUDE_ASM("asm/nonmatchings/game/gamsnd", func_001E111C);
 extern "C" void func_001E15D0(GamSndMan *arg0, const GamSndBgm *arg1)
 {
     arg0->m_currentBgm = 0;
-    arg0->m_unk15A0[0] = *arg1;
+    arg0->m_bgmSlots[0] = *arg1;
 }
 
 // Existing address-preparation debt: retain until the original inline is identified.
@@ -329,7 +329,7 @@ extern "C" void func_001E1620(GamSndMan *arg0, int arg1, int arg2, int arg3) {
     arg0->m_currentBgm = 0;
 
     if (arg1 != 1) {
-        int *p = &arg0->m_unk15A0[0].m_unk0C;
+        int *p = &arg0->m_bgmSlots[0].m_unk0C;
         if (arg3 != -1) {
             if (arg3 != *p) {
                 goto after_if1;
@@ -338,8 +338,8 @@ extern "C" void func_001E1620(GamSndMan *arg0, int arg1, int arg2, int arg3) {
         } else {
             *p = arg3;
         }
-        arg0->m_unk15A0[arg0->m_currentBgm].m_unk10 = 0;
-        arg0->m_unk15A0[arg0->m_currentBgm].m_unk14 = 0;
+        arg0->m_bgmSlots[arg0->m_currentBgm].m_unk10 = 0;
+        arg0->m_bgmSlots[arg0->m_currentBgm].m_unk14 = 0;
     }
 after_if1:
 
@@ -350,8 +350,8 @@ after_if1:
         if (arg2 != 0) {
             if (arg2 == *relative1620(base20, index * 0x24 + 0x1580)) {
                 *relative1620(base20, arg0->m_currentBgm * 0x24 + 0x1580) = 0;
-                arg0->m_unk15A0[arg0->m_currentBgm].m_unk04 = 0;
-                arg0->m_unk15A0[arg0->m_currentBgm].m_unk08 = 0;
+                arg0->m_bgmSlots[arg0->m_currentBgm].m_unk04 = 0;
+                arg0->m_bgmSlots[arg0->m_currentBgm].m_unk08 = 0;
             }
             if (arg2 == *relative1620(base14, arg0->m_currentBgm * 0xC + 0x1640)) {
                 *relative1620(base14, arg0->m_currentBgm * 0xC + 0x1640) = 0;
@@ -359,12 +359,12 @@ after_if1:
             }
         } else {
             *relative1620(base20, index * 0x24 + 0x1580) = 0;
-            arg0->m_unk15A0[arg0->m_currentBgm].m_unk04 = 0;
-            arg0->m_unk15A0[arg0->m_currentBgm].m_unk08 = 0;
+            arg0->m_bgmSlots[arg0->m_currentBgm].m_unk04 = 0;
+            arg0->m_bgmSlots[arg0->m_currentBgm].m_unk08 = 0;
             *relative1620(base14, arg0->m_currentBgm * 0xC + 0x1640) = 0;
         clear_1658:
-            arg0->m_unk1654[arg0->m_currentBgm].m_unk04 = 0;
-            arg0->m_unk1654[arg0->m_currentBgm].m_unk08 = 0;
+            arg0->m_stream[arg0->m_currentBgm].m_unk04 = 0;
+            arg0->m_stream[arg0->m_currentBgm].m_unk08 = 0;
         }
     }
 }
@@ -374,7 +374,7 @@ extern "C" void func_001E17B4(GamSndMan *arg0, int arg1)
     GamSndMessage msg;
 
     func_001E111C(arg0, 0);
-    int val = arg0->m_unk15A0[arg0->m_currentBgm].m_unk0C;
+    int val = arg0->m_bgmSlots[arg0->m_currentBgm].m_unk0C;
     if (val != -1 && arg1 != 1) {
         msg.m_unk14 = 0x1E;
         msg.m_unk04 = 0;
@@ -382,14 +382,14 @@ extern "C" void func_001E17B4(GamSndMan *arg0, int arg1)
         func_001E5660(arg0, val, 0x1B, &msg);
     }
     if (arg1 != 2) {
-        int val2 = arg0->m_unk15A0[arg0->m_currentBgm].m_unk00;
+        int val2 = arg0->m_bgmSlots[arg0->m_currentBgm].m_unk00;
         if (val2 != 0) {
             msg.m_unk14 = 0x1E;
             msg.m_unk04 = 0;
             msg.m_unk08 = 0;
             func_001E5E58(arg0, val2, 0x13, &msg);
         }
-        int val3 = arg0->m_unk1654[arg0->m_currentBgm].m_unk00;
+        int val3 = arg0->m_stream[arg0->m_currentBgm].m_unk00;
         if (val3 != 0) {
             msg.m_unk14 = 0x1E;
             msg.m_unk04 = 0;
@@ -397,7 +397,7 @@ extern "C" void func_001E17B4(GamSndMan *arg0, int arg1)
             func_001E5E58(arg0, val3, 0x14, &msg);
         }
     }
-    for (int i = 0; i < arg0->m_unk1708; i++) {
+    for (int i = 0; i < arg0->m_ambientNum; i++) {
         msg.m_unk14 = 0x1E;
         msg.m_unk04 = 0;
         msg.m_unk08 = 0;
@@ -418,63 +418,63 @@ extern "C" void func_001E1920(GamSndMan *self, int restart, int mode, int reset)
         if (reset) self->m_currentBgm = 0;
         memcpy(&volume, D_002FD780, sizeof(D_002FD780));
         if (mode != 1) {
-            int id = self->m_unk15A0[self->m_currentBgm].m_unk0C;
+            int id = self->m_bgmSlots[self->m_currentBgm].m_unk0C;
             if (id != -1) {
                 if (restart || !func_001E5660(self, id, 0x16, 0)) {
-                    func_001E5250(self, self->m_unk15A0[self->m_currentBgm].m_unk0C, 0, 0, 0, 0x100);
-                    func_001E5660(self, self->m_unk15A0[self->m_currentBgm].m_unk0C, 4, (GamSndMessage *)1);
-                } else func_001E5660(self, self->m_unk15A0[self->m_currentBgm].m_unk0C, 0x18, 0);
-                func_001E5660(self, self->m_unk15A0[self->m_currentBgm].m_unk0C, 2, &volume);
-                fade.m_unk04 = self->m_unk15A0[self->m_currentBgm].m_unk10;
-                fade.m_unk08 = self->m_unk15A0[self->m_currentBgm].m_unk14;
+                    func_001E5250(self, self->m_bgmSlots[self->m_currentBgm].m_unk0C, 0, 0, 0, 0x100);
+                    func_001E5660(self, self->m_bgmSlots[self->m_currentBgm].m_unk0C, 4, (GamSndMessage *)1);
+                } else func_001E5660(self, self->m_bgmSlots[self->m_currentBgm].m_unk0C, 0x18, 0);
+                func_001E5660(self, self->m_bgmSlots[self->m_currentBgm].m_unk0C, 2, &volume);
+                fade.m_unk04 = self->m_bgmSlots[self->m_currentBgm].m_unk10;
+                fade.m_unk08 = self->m_bgmSlots[self->m_currentBgm].m_unk14;
                 fade.m_unk14 = 30;
-                func_001E5660(self, self->m_unk15A0[self->m_currentBgm].m_unk0C, 0x13, &fade);
-                self->m_unk15A0[self->m_currentBgm].m_unk0C = -1;
+                func_001E5660(self, self->m_bgmSlots[self->m_currentBgm].m_unk0C, 0x13, &fade);
+                self->m_bgmSlots[self->m_currentBgm].m_unk0C = -1;
             }
-            id = self->m_unk15A0[self->m_currentBgm].m_unk18;
+            id = self->m_bgmSlots[self->m_currentBgm].m_unk18;
             if (id != -1) {
                 func_001E5660(self, id, 0x18, 0);
-                func_001E5660(self, self->m_unk15A0[self->m_currentBgm].m_unk18, 2, &volume);
-                fade.m_unk04 = self->m_unk15A0[self->m_currentBgm].m_unk1C;
-                fade.m_unk08 = self->m_unk15A0[self->m_currentBgm].m_unk20;
+                func_001E5660(self, self->m_bgmSlots[self->m_currentBgm].m_unk18, 2, &volume);
+                fade.m_unk04 = self->m_bgmSlots[self->m_currentBgm].m_unk1C;
+                fade.m_unk08 = self->m_bgmSlots[self->m_currentBgm].m_unk20;
                 fade.m_unk14 = 30;
-                func_001E5660(self, self->m_unk15A0[self->m_currentBgm].m_unk18, 0x14, &fade);
-                self->m_unk15A0[self->m_currentBgm].m_unk18 = -1;
+                func_001E5660(self, self->m_bgmSlots[self->m_currentBgm].m_unk18, 0x14, &fade);
+                self->m_bgmSlots[self->m_currentBgm].m_unk18 = -1;
             }
         }
         if (mode != 2) {
-            int id = self->m_unk15A0[self->m_currentBgm].m_unk00;
+            int id = self->m_bgmSlots[self->m_currentBgm].m_unk00;
             if (id) {
-                if (!func_001E5E58(self, id, 0x16, 0)) func_001E4EBC(self, self->m_unk15A0[self->m_currentBgm].m_unk00, 0, 0, 0);
-                if (self->m_unk15A0[self->m_currentBgm].m_unk00 == 0x0B030352) func_001E5E58(self, 0x0B030352, 4, 0);
-                query.m_unk00 = self->m_unk15A0[self->m_currentBgm].m_unk04;
-                query.m_unk04 = self->m_unk15A0[self->m_currentBgm].m_unk08;
-                if (!func_001E5E58(self, self->m_unk15A0[self->m_currentBgm].m_unk00, 0x21, &query)) {
-                    func_001E5E58(self, self->m_unk15A0[self->m_currentBgm].m_unk00, 2, &volume);
-                    fade.m_unk04 = self->m_unk15A0[self->m_currentBgm].m_unk04;
-                    fade.m_unk08 = self->m_unk15A0[self->m_currentBgm].m_unk08;
+                if (!func_001E5E58(self, id, 0x16, 0)) func_001E4EBC(self, self->m_bgmSlots[self->m_currentBgm].m_unk00, 0, 0, 0);
+                if (self->m_bgmSlots[self->m_currentBgm].m_unk00 == 0x0B030352) func_001E5E58(self, 0x0B030352, 4, 0);
+                query.m_unk00 = self->m_bgmSlots[self->m_currentBgm].m_unk04;
+                query.m_unk04 = self->m_bgmSlots[self->m_currentBgm].m_unk08;
+                if (!func_001E5E58(self, self->m_bgmSlots[self->m_currentBgm].m_unk00, 0x21, &query)) {
+                    func_001E5E58(self, self->m_bgmSlots[self->m_currentBgm].m_unk00, 2, &volume);
+                    fade.m_unk04 = self->m_bgmSlots[self->m_currentBgm].m_unk04;
+                    fade.m_unk08 = self->m_bgmSlots[self->m_currentBgm].m_unk08;
                     fade.m_unk14 = 30;
-                    func_001E5E58(self, self->m_unk15A0[self->m_currentBgm].m_unk00, 0x13, &fade);
+                    func_001E5E58(self, self->m_bgmSlots[self->m_currentBgm].m_unk00, 0x13, &fade);
                 }
-                self->m_unk15A0[self->m_currentBgm].m_unk00 = 0;
+                self->m_bgmSlots[self->m_currentBgm].m_unk00 = 0;
             }
-            id = self->m_unk1654[self->m_currentBgm].m_unk00;
+            id = self->m_stream[self->m_currentBgm].m_unk00;
             if (id) {
-                if (!func_001E5E58(self, id, 0x16, 0)) func_001E4EBC(self, self->m_unk1654[self->m_currentBgm].m_unk00, 0, 0, 0);
-                if (self->m_unk1654[self->m_currentBgm].m_unk00 == 0x0B030352) func_001E5E58(self, 0x0B030352, 4, 0);
-                query.m_unk00 = self->m_unk1654[self->m_currentBgm].m_unk04;
-                query.m_unk04 = self->m_unk1654[self->m_currentBgm].m_unk08;
-                if (!func_001E5E58(self, self->m_unk1654[self->m_currentBgm].m_unk00, 0x21, &query)) {
-                    func_001E5E58(self, self->m_unk1654[self->m_currentBgm].m_unk00, 2, &volume);
-                    fade.m_unk04 = self->m_unk1654[self->m_currentBgm].m_unk04;
-                    fade.m_unk08 = self->m_unk1654[self->m_currentBgm].m_unk08;
+                if (!func_001E5E58(self, id, 0x16, 0)) func_001E4EBC(self, self->m_stream[self->m_currentBgm].m_unk00, 0, 0, 0);
+                if (self->m_stream[self->m_currentBgm].m_unk00 == 0x0B030352) func_001E5E58(self, 0x0B030352, 4, 0);
+                query.m_unk00 = self->m_stream[self->m_currentBgm].m_unk04;
+                query.m_unk04 = self->m_stream[self->m_currentBgm].m_unk08;
+                if (!func_001E5E58(self, self->m_stream[self->m_currentBgm].m_unk00, 0x21, &query)) {
+                    func_001E5E58(self, self->m_stream[self->m_currentBgm].m_unk00, 2, &volume);
+                    fade.m_unk04 = self->m_stream[self->m_currentBgm].m_unk04;
+                    fade.m_unk08 = self->m_stream[self->m_currentBgm].m_unk08;
                     fade.m_unk14 = 30;
-                    func_001E5E58(self, self->m_unk1654[self->m_currentBgm].m_unk00, 0x14, &fade);
+                    func_001E5E58(self, self->m_stream[self->m_currentBgm].m_unk00, 0x14, &fade);
                 }
-                self->m_unk1654[self->m_currentBgm].m_unk00 = 0;
+                self->m_stream[self->m_currentBgm].m_unk00 = 0;
             }
         }
-        if (self->m_unk1708 > 0) {
+        if (self->m_ambientNum > 0) {
             int i = 0;
             do {
                 GamSndAmbient *ambient = &self->m_ambient[i];
@@ -486,8 +486,8 @@ extern "C" void func_001E1920(GamSndMan *self, int restart, int mode, int reset)
                 fade.m_unk08 = ambient->m_unk08;
                 fade.m_unk14 = 30;
                 func_001E5E58(self, ambient->m_unk00, 0x15, &fade);
-            } while (i < self->m_unk1708);
-            self->m_unk1708 = 0;
+            } while (i < self->m_ambientNum);
+            self->m_ambientNum = 0;
         }
         --self->m_currentBgm;
     }
@@ -503,25 +503,25 @@ extern "C" void func_001E1FA4(GamSndMan *self)
     GamSndChannels *channels;
     int i;
     self->m_currentBgm = -1;
-    self->m_unk1708 = 0;
+    self->m_ambientNum = 0;
     for (i = 0; i < 4; i++) {
-        self->m_unk15A0[i].m_unk0C = -1;
-        self->m_unk15A0[i].m_unk00 = 0;
+        self->m_bgmSlots[i].m_unk0C = -1;
+        self->m_bgmSlots[i].m_unk00 = 0;
     }
     channels = &self->m_channels;
     for (i = 0; i < 48; i++) {
         (channels->m_begin + i)->flags = 0;
-        (channels->m_begin + i)->m_unk0C = 0;
-        (channels->m_begin + i)->m_unk18 = -1;
-        (channels->m_begin + i)->m_unk04 = 0;
-        (channels->m_begin + i)->m_unk08 = 0;
+        (channels->m_begin + i)->m_seId = 0;
+        (channels->m_begin + i)->m_hnd = -1;
+        (channels->m_begin + i)->m_left = 0;
+        (channels->m_begin + i)->m_right = 0;
     }
-    if (func_001E7D7C(&D_007A3D80, self->m_unk170C)) func_001E7724(&D_007A3D80, self->m_unk170C);
-    if (func_001E7D7C(&D_007A3D80, self->m_unk1710)) func_001E7724(&D_007A3D80, self->m_unk1710);
-    if (func_001E7D7C(&D_007A3D80, self->m_unk1718)) func_001E7724(&D_007A3D80, self->m_unk1718);
-    self->m_unk1718 = -1;
-    self->m_unk170C = -1;
-    self->m_unk1710 = -1;
+    if (func_001E7D7C(&D_007A3D80, self->m_mstFade)) func_001E7724(&D_007A3D80, self->m_mstFade);
+    if (func_001E7D7C(&D_007A3D80, self->m_seFadeTask)) func_001E7724(&D_007A3D80, self->m_seFadeTask);
+    if (func_001E7D7C(&D_007A3D80, self->m_adpcmFadeTask)) func_001E7724(&D_007A3D80, self->m_adpcmFadeTask);
+    self->m_adpcmFadeTask = -1;
+    self->m_mstFade = -1;
+    self->m_seFadeTask = -1;
     channels->clear();
     self->m_queue.clearUsed();
 }
@@ -557,14 +557,14 @@ extern "C" void func_001E2350(GamSndMan *, GamSnd3D *item, const TskVec4 *point,
     item->distance = distance;
     register const TskVec4 *source PS2_REG("$2") = point;
     if (origin != 0) {
-        item->m_unk00.f[0] = source->f[0] - origin->x;
-        item->m_unk00.f[1] = source->f[1] - origin->y;
-        item->m_unk00.f[2] = source->f[2] - origin->z;
+        item->m_relativePosition.f[0] = source->f[0] - origin->x;
+        item->m_relativePosition.f[1] = source->f[1] - origin->y;
+        item->m_relativePosition.f[2] = source->f[2] - origin->z;
         return;
     }
     // Keep the full-vector copy in a2 while source remains in v0.
     register u_long128 copy PS2_REG("$6") = *(const u_long128 *)source;
-    *(u_long128 *)&item->m_unk00 = copy;
+    *(u_long128 *)&item->m_relativePosition = copy;
 }
 
 // NON_MATCHING: 22/218 differ, 23 edits
@@ -822,8 +822,8 @@ extern "C" void func_001E386C(GamSndMan *self, GamSnd3D *item)
     float distance = item->distance;
     if (handle != -1) {
         GamSndChannel *entry = &self->m_channels.m_begin[handle];
-        oldLeft = entry->m_unk04;
-        oldRight = entry->m_unk08;
+        oldLeft = entry->m_left;
+        oldRight = entry->m_right;
     }
     // Keep the flag test in v0; t1 holds the cached flags.
     register int is3D PS2_REG("$2") = item->flags & 1;
@@ -915,10 +915,10 @@ extern "C" void func_001E3C24(GamSndMan *self, EffVec3 *position)
                     v.f[2]=((*it).position.z-obj->m_unk28)-position->z;
                     func_001E2350(self,&*it,(const TskVec4 *)&(*it).position,(const EffVec3 *)&obj->m_unk20,x);
                 }
-                float dx=(*it).m_unk00.f[0]-position->x;
+                float dx=(*it).m_relativePosition.f[0]-position->x;
                 bool far=dx<0.0f ? dx < -15000.0f : dx > 15000.0f;
                 if (!far) {
-                    float dz=(*it).m_unk00.f[2]-position->z;
+                    float dz=(*it).m_relativePosition.f[2]-position->z;
                     far=dz<0.0f ? dz < -15000.0f : dz > 15000.0f;
                 }
                 if (far) {
@@ -929,14 +929,14 @@ extern "C" void func_001E3C24(GamSndMan *self, EffVec3 *position)
                             GamSndMessage msg;
                             msg.m_unk0C=handle;
                             GamSndChannel *entry=&self->m_channels.m_begin[handle];
-                            msg.m_unk20=entry->m_unk04; msg.m_unk14=10; msg.m_unk24=entry->m_unk08; msg.m_unk04=0; msg.m_unk08=0;
-                            if(func_001E7D7C(&D_007A3D80,self->m_unk1718)) {
-                                func_001E7724(&D_007A3D80,self->m_unk1718);
-                                self->m_unk1718=-1;
+                            msg.m_unk20=entry->m_left; msg.m_unk14=10; msg.m_unk24=entry->m_right; msg.m_unk04=0; msg.m_unk08=0;
+                            if(func_001E7D7C(&D_007A3D80,self->m_adpcmFadeTask)) {
+                                func_001E7724(&D_007A3D80,self->m_adpcmFadeTask);
+                                self->m_adpcmFadeTask=-1;
                             }
                             TskSnd *task=(TskSnd *)operator new(0xC0);
                             func_001F8FC0(task,1,&msg);
-                            func_001E71FC(&D_007A3D80,1,-1,1,0,(CmnITask *)task,0,&self->m_unk1718,0x11);
+                            func_001E71FC(&D_007A3D80,1,-1,1,0,(CmnITask *)task,0,&self->m_adpcmFadeTask,0x11);
                         } else func_001E649C(self,p->id,handle);
                         (*it).handle=-1;
                     }
@@ -979,23 +979,23 @@ extern "C" void func_001E4120(GamSndMan *self)
                 GamSndChannels *channels = &self->m_channels;
                 GamSndChannel *channel = channelAt(channels, offset);
                 msg.m_u00 = id;
-                msg.m_unk0C = channel->m_unk18;
-                msg.m_unk20 = channel->m_unk04;
-                msg.m_unk24 = channel->m_unk08;
+                msg.m_unk0C = channel->m_hnd;
+                msg.m_unk20 = channel->m_left;
+                msg.m_unk24 = channel->m_right;
                 msg.m_unk14 = 30;
                 msg.m_unk04 = 0;
                 msg.m_unk08 = 0;
-                self->m_unk15A0[self->m_currentBgm].m_unk18 = (*it).id;
-                self->m_unk15A0[self->m_currentBgm].m_unk1C = channelAt(channels, offset)->m_unk04;
-                self->m_unk15A0[self->m_currentBgm].m_unk20 = channelAt(channels, offset)->m_unk08;
+                self->m_bgmSlots[self->m_currentBgm].m_unk18 = (*it).id;
+                self->m_bgmSlots[self->m_currentBgm].m_unk1C = channelAt(channels, offset)->m_left;
+                self->m_bgmSlots[self->m_currentBgm].m_unk20 = channelAt(channels, offset)->m_right;
                 func_001E5660(self, id, 0x15, &msg);
             }
         } else if (func_001E6368(self, id, handle)) {
             GamSndChannel *channel = &self->m_channels.m_begin[handle];
             msg.m_u00 = (*it).id;
-            msg.m_unk0C = channel->m_unk18;
-            msg.m_unk20 = channel->m_unk04;
-            msg.m_unk24 = channel->m_unk08;
+            msg.m_unk0C = channel->m_hnd;
+            msg.m_unk20 = channel->m_left;
+            msg.m_unk24 = channel->m_right;
             msg.m_unk14 = 60;
             msg.m_unk04 = 0;
             msg.m_unk08 = 0;
@@ -1249,11 +1249,11 @@ extern "C" int func_001E4CBC(GamSndMan *, int)
 
 extern "C" void func_001E4CC4(GamSndMan *arg0, int arg1, int arg2, int arg3)
 {
-    arg0->m_unk1720 = arg2;
-    arg0->m_unk1724 = arg3;
-    arg0->m_unk171C = arg1;
+    arg0->m_reverbLeft = arg2;
+    arg0->m_reverbRight = arg3;
+    arg0->m_reverbType = arg1;
     func_0023A080(arg1);
-    rxSndReverbSetDepth(arg0->m_unk1720, arg0->m_unk1724);
+    rxSndReverbSetDepth(arg0->m_reverbLeft, arg0->m_reverbRight);
 }
 
 extern "C" int func_001E4D04(GamSndMan *arg0, const char *name)
@@ -1270,8 +1270,8 @@ extern "C" void func_001E4D18(GamSndMan *arg0, int arg1)
         for (int i = 0; i < 0x30; i++) {
             if (arg1 == 1) {
                 GamSndChannel *e = &arg0->m_channels.m_begin[i];
-                if ((e->m_unk0C >> 24) != 0xB) {
-                    func_001E649C(arg0, e->m_unk0C, e->m_unk18);
+                if ((e->m_seId >> 24) != 0xB) {
+                    func_001E649C(arg0, e->m_seId, e->m_hnd);
                 }
             }
         }
@@ -1313,19 +1313,19 @@ extern "C" int func_001E4EBC(GamSndMan *self, unsigned int id, int pan, EffVec4 
     } else {
         handle = func_0017F8FC(&D_007B2580, id);
         if (pan) {
-            float factor = (float)stack.param->m_unk28 * 0.00390625f;
-            stack.left = (int)((float)stack.param->m_unk26 * factor);
-            stack.right = (int)((float)stack.param->m_unk26 * (1.0f - factor));
+            float factor = (float)stack.param->m_pan * 0.00390625f;
+            stack.left = (int)((float)stack.param->m_vol * factor);
+            stack.right = (int)((float)stack.param->m_vol * (1.0f - factor));
         } else { stack.left = 100; stack.right = 100; }
         func_00180CE0(&D_007B2580, handle, stack.left, stack.right, -1024.0f, 0);
     }
     GamSndChannels *channels = &self->m_channels;
     int offset = handle * sizeof(GamSndChannel);
     channelAt(channels, offset)->flags = flags;
-    channelAt(channels, offset)->m_unk0C = id;
-    channelAt(channels, offset)->m_unk18 = handle;
-    channelAt(channels, offset)->m_unk04 = stack.left;
-    channelAt(channels, offset)->m_unk08 = stack.right;
+    channelAt(channels, offset)->m_seId = id;
+    channelAt(channels, offset)->m_hnd = handle;
+    channelAt(channels, offset)->m_left = stack.left;
+    channelAt(channels, offset)->m_right = stack.right;
     return handle;
 }
 
@@ -1351,10 +1351,10 @@ extern "C" int func_001E50C8(GamSndMan *arg0, int arg1, int arg2, int arg3, floa
     GamSndChannels *r = &arg0->m_channels;
     int off = idx * sizeof(GamSndChannel);
     ((GamSndChannel *)((char *)r->m_begin + off))->flags = arg6;
-    ((GamSndChannel *)((char *)r->m_begin + off))->m_unk0C = arg1;
-    ((GamSndChannel *)((char *)r->m_begin + off))->m_unk18 = idx;
-    ((GamSndChannel *)((char *)r->m_begin + off))->m_unk04 = arg2;
-    ((GamSndChannel *)((char *)r->m_begin + off))->m_unk08 = arg3;
+    ((GamSndChannel *)((char *)r->m_begin + off))->m_seId = arg1;
+    ((GamSndChannel *)((char *)r->m_begin + off))->m_hnd = idx;
+    ((GamSndChannel *)((char *)r->m_begin + off))->m_left = arg2;
+    ((GamSndChannel *)((char *)r->m_begin + off))->m_right = arg3;
     return idx;
 }
 
@@ -1387,10 +1387,10 @@ extern "C" int func_001E5250(GamSndMan *arg0, int arg1, int arg2, EffVec4 *arg3,
     GamSndChannels *sub = &arg0->m_channels;
     int off = s1 * sizeof(GamSndChannel);
     ((GamSndChannel *)((char *)sub->m_begin + off))->flags = (arg4 != 0) ? (arg5 | 9) : (arg5 | 1);
-    ((GamSndChannel *)((char *)sub->m_begin + off))->m_unk14 = arg1;
-    ((GamSndChannel *)((char *)sub->m_begin + off))->m_unk18 = s1;
-    ((GamSndChannel *)((char *)sub->m_begin + off))->m_unk04 = sp40;
-    ((GamSndChannel *)((char *)sub->m_begin + off))->m_unk08 = sp44;
+    ((GamSndChannel *)((char *)sub->m_begin + off))->m_strId = arg1;
+    ((GamSndChannel *)((char *)sub->m_begin + off))->m_hnd = s1;
+    ((GamSndChannel *)((char *)sub->m_begin + off))->m_left = sp40;
+    ((GamSndChannel *)((char *)sub->m_begin + off))->m_right = sp44;
     return s1;
 }
 
@@ -1402,10 +1402,10 @@ extern "C" int func_001E5428(GamSndMan *arg0, int arg1, int arg2, int arg3, int 
     GamSndChannels *sub = &arg0->m_channels;
     int off = idx * sizeof(GamSndChannel);
     ((GamSndChannel *)((char *)sub->m_begin + off))->flags = arg6 | 1;
-    ((GamSndChannel *)((char *)sub->m_begin + off))->m_unk14 = arg1;
-    ((GamSndChannel *)((char *)sub->m_begin + off))->m_unk18 = idx;
-    ((GamSndChannel *)((char *)sub->m_begin + off))->m_unk04 = arg2;
-    ((GamSndChannel *)((char *)sub->m_begin + off))->m_unk08 = arg3;
+    ((GamSndChannel *)((char *)sub->m_begin + off))->m_strId = arg1;
+    ((GamSndChannel *)((char *)sub->m_begin + off))->m_hnd = idx;
+    ((GamSndChannel *)((char *)sub->m_begin + off))->m_left = arg2;
+    ((GamSndChannel *)((char *)sub->m_begin + off))->m_right = arg3;
     return idx;
 }
 
@@ -1462,11 +1462,11 @@ extern "C" int func_001E5660(GamSndMan *in0, unsigned int in1, int in2, GamSndMe
 loop_1:
     temp_a1_2 = channelAt(var_s3, var_fp * 0x28);
     bool free = !((temp_a1_2->flags) & 1);
-    if (!free && (temp_v1 = temp_a1_2->m_unk14, (temp_v1 != -1))) {
+    if (!free && (temp_v1 = temp_a1_2->m_strId, (temp_v1 != -1))) {
         switch (arg2) {
         case 23:
             if (temp_v1 == arg1) {
-                temp_a1_3 = temp_a1_2->m_unk18;
+                temp_a1_3 = temp_a1_2->m_hnd;
                 if (temp_a1_3 != -1) {
                     func_00180108(&D_007B2580, temp_a1_3);
                 }
@@ -1474,7 +1474,7 @@ loop_1:
             goto block_45;
         case 24:
             if (temp_v1 == arg1) {
-                temp_a1_4 = temp_a1_2->m_unk18;
+                temp_a1_4 = temp_a1_2->m_hnd;
                 if (temp_a1_4 != -1) {
                     func_00180168(&D_007B2580, temp_a1_4);
                 }
@@ -1482,7 +1482,7 @@ loop_1:
             goto block_45;
         case 4:
             if (temp_v1 == arg1) {
-                temp_a1_5 = temp_a1_2->m_unk18;
+                temp_a1_5 = temp_a1_2->m_hnd;
                 if (temp_a1_5 != -1) {
                     func_00180078(&D_007B2580, temp_a1_5, (int)arg3);
                 }
@@ -1491,8 +1491,8 @@ loop_1:
         default:
             temp_s4 = var_fp * 0x28;
             temp_a1_6 = channelAt(var_s3, temp_s4);
-            if (temp_a1_6->m_unk14 == arg1) {
-                temp_a1 = temp_a1_6->m_unk18;
+            if (temp_a1_6->m_strId == arg1) {
+                temp_a1 = temp_a1_6->m_hnd;
                 if (arg2 == 0x1A) {
                     return func_001800D0(&D_007B2580, temp_a1) == 5;
                 }
@@ -1502,9 +1502,9 @@ loop_1:
                     case 1:
                     case 8:
                         temp_s0 = var_fp * 0x28;
-                        func_001801C8(&D_007B2580, channelAt(var_s3, temp_s0)->m_unk18);
-                        channelAt(var_s3, temp_s0)->m_unk14 = -1;
-                        channelAt(var_s3, temp_s0)->m_unk18 = -1;
+                        func_001801C8(&D_007B2580, channelAt(var_s3, temp_s0)->m_hnd);
+                        channelAt(var_s3, temp_s0)->m_strId = -1;
+                        channelAt(var_s3, temp_s0)->m_hnd = -1;
                         if (arg2 == 1) {
                             goto block_47;
                         }
@@ -1513,9 +1513,9 @@ loop_1:
                     case 9:
                         if (arg3 != 0) {
                             temp_a1_7 = var_fp * 0x28;
-                            channelAt(var_s3, temp_a1_7)->m_unk08 = (unsigned int) arg3->m_u00;
-                            channelAt(var_s3, temp_a1_7)->m_unk04 = (int) arg3->m_unk04;
-                            func_0017FF58(&D_007B2580, -1024.0f, channelAt(var_s3, temp_a1_7)->m_unk18, arg3->m_u00, arg3->m_unk04, 0);
+                            channelAt(var_s3, temp_a1_7)->m_right = (unsigned int) arg3->m_u00;
+                            channelAt(var_s3, temp_a1_7)->m_left = (int) arg3->m_unk04;
+                            func_0017FF58(&D_007B2580, -1024.0f, channelAt(var_s3, temp_a1_7)->m_hnd, arg3->m_u00, arg3->m_unk04, 0);
                             var_fp += 1;
                             if (arg2 == 2) {
                                 goto block_47;
@@ -1526,7 +1526,7 @@ loop_1:
                     case 3:
                     case 10:
                         if (arg3 != 0) {
-                            func_0017FF58(&D_007B2580, arg3->m_f00, channelAt(var_s3, (var_fp * 0x28))->m_unk18, -0x400U, -0x400, 0);
+                            func_0017FF58(&D_007B2580, arg3->m_f00, channelAt(var_s3, (var_fp * 0x28))->m_hnd, -0x400U, -0x400, 0);
                             var_fp += 1;
                             if (arg2 == 3) {
                                 goto block_47;
@@ -1538,9 +1538,9 @@ loop_1:
                     case 11:
                         if (arg3 != 0) {
                             temp_a1_8 = var_fp * 0x28;
-                            channelAt(var_s3, temp_a1_8)->m_unk08 = (unsigned int) arg3->m_u00;
-                            channelAt(var_s3, temp_a1_8)->m_unk04 = (int) arg3->m_unk04;
-                            func_0017FF58(&D_007B2580, arg3->m_f08, channelAt(var_s3, temp_a1_8)->m_unk18, arg3->m_u00, arg3->m_unk04, 0);
+                            channelAt(var_s3, temp_a1_8)->m_right = (unsigned int) arg3->m_u00;
+                            channelAt(var_s3, temp_a1_8)->m_left = (int) arg3->m_unk04;
+                            func_0017FF58(&D_007B2580, arg3->m_f08, channelAt(var_s3, temp_a1_8)->m_hnd, arg3->m_u00, arg3->m_unk04, 0);
                             var_fp += 1;
                             if (arg2 == 5) {
                                 goto block_47;
@@ -1551,35 +1551,35 @@ loop_1:
                     case 19:
                         arg3->m_u00 = arg1;
                         temp_a1_9 = var_fp * 0x28;
-                        arg3->m_unk0C = (int) channelAt(var_s3, temp_a1_9)->m_unk18;
-                        arg3->m_unk20 = (int) channelAt(var_s3, temp_a1_9)->m_unk04;
-                        var_v0 = channelAt(var_s3, temp_a1_9)->m_unk08;
+                        arg3->m_unk0C = (int) channelAt(var_s3, temp_a1_9)->m_hnd;
+                        arg3->m_unk20 = (int) channelAt(var_s3, temp_a1_9)->m_left;
+                        var_v0 = channelAt(var_s3, temp_a1_9)->m_right;
                         arg3->m_unk28 = 0;
 block_40:
                         arg3->m_unk24 = var_v0;
-                        if (func_001E7D7C(&D_007A3D80, arg0->m_unk1718) != 0) {
-                            func_001E7724(&D_007A3D80, arg0->m_unk1718);
-                            arg0->m_unk1718 = -1;
+                        if (func_001E7D7C(&D_007A3D80, arg0->m_adpcmFadeTask) != 0) {
+                            func_001E7724(&D_007A3D80, arg0->m_adpcmFadeTask);
+                            arg0->m_adpcmFadeTask = -1;
                         }
                         temp_v0_2 = (TskSnd *)operator new(0xC0);
                         func_001F8FC0(temp_v0_2, 1, arg3);
-                        func_001E71FC(&D_007A3D80, 1, -1, 1, 0, (CmnITask *)temp_v0_2, 0, &arg0->m_unk1718, 0x11);
-                        return arg0->m_unk1718;
+                        func_001E71FC(&D_007A3D80, 1, -1, 1, 0, (CmnITask *)temp_v0_2, 0, &arg0->m_adpcmFadeTask, 0x11);
+                        return arg0->m_adpcmFadeTask;
                     case 27:
                         arg3->m_u00 = arg1;
                         temp_a1_10 = var_fp * 0x28;
-                        arg3->m_unk0C = (int) channelAt(var_s3, temp_a1_10)->m_unk18;
-                        arg3->m_unk20 = (int) channelAt(var_s3, temp_a1_10)->m_unk04;
-                        var_v0 = channelAt(var_s3, temp_a1_10)->m_unk08;
+                        arg3->m_unk0C = (int) channelAt(var_s3, temp_a1_10)->m_hnd;
+                        arg3->m_unk20 = (int) channelAt(var_s3, temp_a1_10)->m_left;
+                        var_v0 = channelAt(var_s3, temp_a1_10)->m_right;
                         arg3->m_unk28 = 1;
                         goto block_40;
                     case 21:
                         arg3->m_u00 = arg1;
                         temp_v1_2 = var_fp * 0x28;
-                        arg3->m_unk0C = (int) channelAt(var_s3, temp_v1_2)->m_unk18;
-                        arg3->m_unk20 = (int) channelAt(var_s3, temp_v1_2)->m_unk04;
+                        arg3->m_unk0C = (int) channelAt(var_s3, temp_v1_2)->m_hnd;
+                        arg3->m_unk20 = (int) channelAt(var_s3, temp_v1_2)->m_left;
                         arg3->m_unk28 = 1;
-                        arg3->m_unk24 = (int) channelAt(var_s3, temp_v1_2)->m_unk08;
+                        arg3->m_unk24 = (int) channelAt(var_s3, temp_v1_2)->m_right;
                         temp_v0_3 = (TskSnd *)operator new(0xC0);
                         func_001F8FC0(temp_v0_3, 1, arg3);
                         func_001E71FC(&D_007A3D80, 1, -1, 1, 0, (CmnITask *)temp_v0_3, 0, 0, 1);
@@ -1588,7 +1588,7 @@ block_40:
                         return 1;
                     }
                 } else {
-                    channelAt(var_s3, temp_s4)->m_unk14 = temp_v0;
+                    channelAt(var_s3, temp_s4)->m_strId = temp_v0;
                     goto block_45;
                 }
             } else {
@@ -1623,7 +1623,7 @@ extern "C" int func_001E5B60(GamSndMan *arg0, int arg1, int arg2)
     }
     GamSndChannels *sub = &arg0->m_channels;
     int off = arg2 * sizeof(GamSndChannel);
-    return ((GamSndChannel *)((char *)sub->m_begin + off))->m_unk14 == arg1;
+    return ((GamSndChannel *)((char *)sub->m_begin + off))->m_strId == arg1;
 }
 
 extern "C" int func_001E5BE0(GamSndMan *arg0, int arg1)
@@ -1636,7 +1636,7 @@ extern "C" int func_001E5BE0(GamSndMan *arg0, int arg1)
     }
     GamSndChannels *sub = &arg0->m_channels;
     int off = arg1 * sizeof(GamSndChannel);
-    return ((GamSndChannel *)((char *)sub->m_begin + off))->m_unk14;
+    return ((GamSndChannel *)((char *)sub->m_begin + off))->m_strId;
 }
 
 extern "C" int func_001E5C40(GamSndMan *arg0, int arg1, int arg2, int arg3, int arg4)
@@ -1649,11 +1649,11 @@ extern "C" int func_001E5C40(GamSndMan *arg0, int arg1, int arg2, int arg3, int 
     }
     GamSndChannels *sub = &arg0->m_channels;
     int off = arg2 * sizeof(GamSndChannel);
-    if (((GamSndChannel *)((char *)sub->m_begin + off))->m_unk14 != arg1) {
+    if (((GamSndChannel *)((char *)sub->m_begin + off))->m_strId != arg1) {
         return 0;
     }
-    ((GamSndChannel *)((char *)sub->m_begin + off))->m_unk04 = arg3;
-    ((GamSndChannel *)((char *)sub->m_begin + off))->m_unk08 = arg4;
+    ((GamSndChannel *)((char *)sub->m_begin + off))->m_left = arg3;
+    ((GamSndChannel *)((char *)sub->m_begin + off))->m_right = arg4;
     func_0017FF58(&D_007B2580, -1024.0f, arg2, arg3, arg4, 0);
     return 1;
 }
@@ -1668,12 +1668,12 @@ extern "C" int func_001E5D1C(GamSndMan *arg0, int arg1, int arg2)
     }
     GamSndChannels *sub = &arg0->m_channels;
     int off = arg2 * sizeof(GamSndChannel);
-    if (((GamSndChannel *)((char *)sub->m_begin + off))->m_unk14 != arg1) {
+    if (((GamSndChannel *)((char *)sub->m_begin + off))->m_strId != arg1) {
         return 0;
     }
     func_001801C8(&D_007B2580, arg2);
-    ((GamSndChannel *)((char *)sub->m_begin + off))->m_unk14 = -1;
-    ((GamSndChannel *)((char *)sub->m_begin + off))->m_unk18 = -1;
+    ((GamSndChannel *)((char *)sub->m_begin + off))->m_strId = -1;
+    ((GamSndChannel *)((char *)sub->m_begin + off))->m_hnd = -1;
     return 1;
 }
 
@@ -1720,9 +1720,9 @@ loop_1:
     temp_s5 = var_s3 * 0x28;
     temp_v1 = channelAt(var_s1, temp_s5);
     if (temp_v1->flags & 1) goto block_31;
-    if ((temp_v0 = temp_v1->m_unk0C, (temp_v0 != 0)) && (temp_v0 == arg1)) {
-        if (func_00180CA8(&D_007B2580, temp_v1->m_unk18) == -1) {
-            channelAt(var_s1, temp_s5)->m_unk0C = 0;
+    if ((temp_v0 = temp_v1->m_seId, (temp_v0 != 0)) && (temp_v0 == arg1)) {
+        if (func_00180CA8(&D_007B2580, temp_v1->m_hnd) == -1) {
+            channelAt(var_s1, temp_s5)->m_seId = 0;
             goto block_31;
         }
         // The original command-6 path reads the saved pointer before case 5 sets it.
@@ -1735,11 +1735,11 @@ loop_1:
             temp_s0 = var_s3 * 0x28;
             temp_v1_2 = channelAt(var_s1, temp_s0);
             if (!(temp_v1_2->flags & 0x80)) {
-                func_00180EA8(&D_007B2580, temp_v1_2->m_unk18);
-                channelAt(var_s1, temp_s0)->m_unk0C = 0;
-                channelAt(var_s1, temp_s0)->m_unk18 = -1;
-                channelAt(var_s1, temp_s0)->m_unk04 = 0;
-                channelAt(var_s1, temp_s0)->m_unk08 = 0;
+                func_00180EA8(&D_007B2580, temp_v1_2->m_hnd);
+                channelAt(var_s1, temp_s0)->m_seId = 0;
+                channelAt(var_s1, temp_s0)->m_hnd = -1;
+                channelAt(var_s1, temp_s0)->m_left = 0;
+                channelAt(var_s1, temp_s0)->m_right = 0;
                 if (arg2 == 1) {
                     goto block_33;
                 }
@@ -1748,9 +1748,9 @@ loop_1:
         case 2:
         case 9:
             temp_a1 = var_s3 * 0x28;
-            channelAt(var_s1, temp_a1)->m_unk04 = (int) arg3->m_unk00;
-            channelAt(var_s1, temp_a1)->m_unk08 = (int) arg3->m_unk04;
-            func_00180CE0(&D_007B2580, channelAt(var_s1, temp_a1)->m_unk18, arg3->m_unk00, arg3->m_unk04, -1024.0f, 0);
+            channelAt(var_s1, temp_a1)->m_left = (int) arg3->m_unk00;
+            channelAt(var_s1, temp_a1)->m_right = (int) arg3->m_unk04;
+            func_00180CE0(&D_007B2580, channelAt(var_s1, temp_a1)->m_hnd, arg3->m_unk00, arg3->m_unk04, -1024.0f, 0);
             var_s3 += 1;
             if (arg2 == 2) {
                 goto block_33;
@@ -1758,7 +1758,7 @@ loop_1:
             goto block_32;
         case 3:
         case 10:
-            func_00180CE0(&D_007B2580, channelAt(var_s1, (var_s3 * 0x28))->m_unk18, -1024, -1024, arg3->m_f00, 0);
+            func_00180CE0(&D_007B2580, channelAt(var_s1, (var_s3 * 0x28))->m_hnd, -1024, -1024, arg3->m_f00, 0);
             var_s3 += 1;
             if (arg2 == 3) {
                 goto block_33;
@@ -1767,10 +1767,10 @@ loop_1:
         case 5:
         case 11:
             temp_a1_2 = var_s3 * 0x28;
-            channelAt(var_s1, temp_a1_2)->m_unk08 = (int) arg3->m_unk04;
+            channelAt(var_s1, temp_a1_2)->m_right = (int) arg3->m_unk04;
             sp10 = arg3;
-            channelAt(var_s1, temp_a1_2)->m_unk04 = (int) arg3->m_unk00;
-            func_00180CE0(&D_007B2580, channelAt(var_s1, temp_a1_2)->m_unk18, arg3->m_unk00, arg3->m_unk04, arg3->m_f08, arg3->m_unk10);
+            channelAt(var_s1, temp_a1_2)->m_left = (int) arg3->m_unk00;
+            func_00180CE0(&D_007B2580, channelAt(var_s1, temp_a1_2)->m_hnd, arg3->m_unk00, arg3->m_unk04, arg3->m_f08, arg3->m_unk10);
             var_s3 += 1;
             if (arg2 == 5) {
                 goto block_33;
@@ -1778,19 +1778,19 @@ loop_1:
             goto block_32;
         case 6:
         case 12:
-            func_00180CE0(&D_007B2580, channelAt(var_s1, (var_s3 * 0x28))->m_unk18, -1024, -1024, -1024.0f, sp10->m_unk10);
+            func_00180CE0(&D_007B2580, channelAt(var_s1, (var_s3 * 0x28))->m_hnd, -1024, -1024, -1024.0f, sp10->m_unk10);
             goto block_33;
         case 19:
             arg3->m_u00 = arg1;
             temp_a1_3 = var_s3 * 0x28;
-            arg3->m_unk0C = (int) channelAt(var_s1, temp_a1_3)->m_unk18;
-            arg3->m_unk20 = (int) channelAt(var_s1, temp_a1_3)->m_unk04;
-            arg3->m_unk24 = (int) channelAt(var_s1, temp_a1_3)->m_unk08;
-            if (func_001E7D7C(&D_007A3D80, arg0->m_unk1710) != 0) {
-                func_001E7724(&D_007A3D80, arg0->m_unk1710);
-                arg0->m_unk1710 = -1;
+            arg3->m_unk0C = (int) channelAt(var_s1, temp_a1_3)->m_hnd;
+            arg3->m_unk20 = (int) channelAt(var_s1, temp_a1_3)->m_left;
+            arg3->m_unk24 = (int) channelAt(var_s1, temp_a1_3)->m_right;
+            if (func_001E7D7C(&D_007A3D80, arg0->m_seFadeTask) != 0) {
+                func_001E7724(&D_007A3D80, arg0->m_seFadeTask);
+                arg0->m_seFadeTask = -1;
             }
-            var_s0 = &arg0->m_unk1710;
+            var_s0 = &arg0->m_seFadeTask;
 block_26:
             temp_v0_2 = (TskSnd *)operator new(0xC0);
             func_001F8FC0(temp_v0_2, 0, arg3);
@@ -1799,19 +1799,19 @@ block_26:
         case 21:
             arg3->m_u00 = arg1;
             temp_v1_3 = var_s3 * 0x28;
-            arg3->m_unk0C = (int) channelAt(var_s1, temp_v1_3)->m_unk18;
-            arg3->m_unk20 = (int) channelAt(var_s1, temp_v1_3)->m_unk04;
-            arg3->m_unk24 = (int) channelAt(var_s1, temp_v1_3)->m_unk08;
+            arg3->m_unk0C = (int) channelAt(var_s1, temp_v1_3)->m_hnd;
+            arg3->m_unk20 = (int) channelAt(var_s1, temp_v1_3)->m_left;
+            arg3->m_unk24 = (int) channelAt(var_s1, temp_v1_3)->m_right;
             temp_v0_3 = (TskSnd *)operator new(0xC0);
             func_001F8FC0(temp_v0_3, 0, arg3);
             func_001E71FC(&D_007A3D80, 1, -1, 1, 0, (CmnITask *)temp_v0_3, 0, 0, 1);
-            return arg0->m_unk1710;
+            return arg0->m_seFadeTask;
         case 20:
             arg3->m_u00 = arg1;
             temp_a1_4 = var_s3 * 0x28;
-            arg3->m_unk0C = (int) channelAt(var_s1, temp_a1_4)->m_unk18;
-            arg3->m_unk20 = (int) channelAt(var_s1, temp_a1_4)->m_unk04;
-            arg3->m_unk24 = (int) channelAt(var_s1, temp_a1_4)->m_unk08;
+            arg3->m_unk0C = (int) channelAt(var_s1, temp_a1_4)->m_hnd;
+            arg3->m_unk20 = (int) channelAt(var_s1, temp_a1_4)->m_left;
+            arg3->m_unk24 = (int) channelAt(var_s1, temp_a1_4)->m_right;
             if (func_001E7D7C(&D_007A3D80, arg0->m_unk1714) != 0) {
                 func_001E7724(&D_007A3D80, arg0->m_unk1714);
                 arg0->m_unk1714 = -1;
@@ -1822,14 +1822,14 @@ block_26:
             temp_a1_5 = var_s3 * 0x28;
             temp_v1_4 = channelAt(var_s1, temp_a1_5);
             temp_v1_4->flags |= 0x10;
-            func_00180EEC(&D_007B2580, channelAt(var_s1, temp_a1_5)->m_unk18, arg3);
+            func_00180EEC(&D_007B2580, channelAt(var_s1, temp_a1_5)->m_hnd, arg3);
             goto block_31;
         case 33:
             temp_v1_5 = channelAt(var_s1, var_s3 * 0x28);
             var_v0 = 0;
-            if (temp_v1_5->m_unk04 == arg3->m_u00) {
+            if (temp_v1_5->m_left == arg3->m_u00) {
                 var_v0 = 1;
-                if (temp_v1_5->m_unk08 != arg3->m_unk04) {
+                if (temp_v1_5->m_right != arg3->m_unk04) {
                     goto block_33;
                 }
             }
@@ -1858,7 +1858,7 @@ extern "C" int func_001E6368(GamSndMan *arg0, int arg1, int arg2)
     }
     GamSndChannels *sub = &arg0->m_channels;
     int off = arg2 * sizeof(GamSndChannel);
-    if (((GamSndChannel *)((char *)sub->m_begin + off))->m_unk0C != arg1) {
+    if (((GamSndChannel *)((char *)sub->m_begin + off))->m_seId != arg1) {
         return 0;
     }
     return func_00180CA8(&D_007B2580, arg2) != -1;
@@ -1871,14 +1871,14 @@ extern "C" int func_001E63C0(GamSndMan *arg0, int arg1, int arg2, int arg3, int 
     }
     GamSndChannels *sub = &arg0->m_channels;
     int off = arg2 * sizeof(GamSndChannel);
-    if (((GamSndChannel *)((char *)sub->m_begin + off))->m_unk0C != arg1) {
+    if (((GamSndChannel *)((char *)sub->m_begin + off))->m_seId != arg1) {
         return 0;
     }
     if (func_00180CA8(&D_007B2580, arg2) == -1) {
         return 0;
     }
-    ((GamSndChannel *)((char *)sub->m_begin + off))->m_unk04 = arg3;
-    ((GamSndChannel *)((char *)sub->m_begin + off))->m_unk08 = arg4;
+    ((GamSndChannel *)((char *)sub->m_begin + off))->m_left = arg3;
+    ((GamSndChannel *)((char *)sub->m_begin + off))->m_right = arg4;
     func_00180CE0(&D_007B2580, arg2, arg3, arg4, -1024.0f, 0);
     return 1;
 }
@@ -1891,7 +1891,7 @@ extern "C" int func_001E649C(GamSndMan *arg0, unsigned int arg1, int arg2)
     if (arg2 < 0) {
         return 0;
     }
-    if (((GamSndChannel *)((char *)sub->m_begin + off))->m_unk0C != arg1) {
+    if (((GamSndChannel *)((char *)sub->m_begin + off))->m_seId != arg1) {
         return 0;
     }
     if (func_00180CA8(&D_007B2580, arg2) == -1) {
@@ -1900,10 +1900,10 @@ extern "C" int func_001E649C(GamSndMan *arg0, unsigned int arg1, int arg2)
     func_00180EA8(&D_007B2580, arg2);
     register int result PS2_REG("$2") = 1;
     {
-        ((GamSndChannel *)((char *)sub->m_begin + off))->m_unk04 = 0;
-        ((GamSndChannel *)((char *)sub->m_begin + off))->m_unk08 = 0;
-        ((GamSndChannel *)((char *)sub->m_begin + off))->m_unk0C = 0;
-        ((GamSndChannel *)((char *)sub->m_begin + off))->m_unk18 = -1;
+        ((GamSndChannel *)((char *)sub->m_begin + off))->m_left = 0;
+        ((GamSndChannel *)((char *)sub->m_begin + off))->m_right = 0;
+        ((GamSndChannel *)((char *)sub->m_begin + off))->m_seId = 0;
+        ((GamSndChannel *)((char *)sub->m_begin + off))->m_hnd = -1;
     }
     return result;
 }
@@ -1973,28 +1973,28 @@ extern "C" void func_001E6734(GamSndMan *arg0, int arg1, int arg2, int arg3, int
             D_007B2580.m_masterLeft = arg2;
             D_007B2580.m_masterRight = arg3;
             rxSndSetMasterVolume(arg2, arg3);
-            arg0->m_unk1588 = arg2;
-            arg0->m_unk158C = arg3;
+            arg0->m_masterLeft = arg2;
+            arg0->m_masterRight = arg3;
             return;
         }
         arg5 = (int)&D_007A3D80;
-        msg.m_unk20 = arg0->m_unk1588;
-        msg.m_unk24 = arg0->m_unk158C;
+        msg.m_unk20 = arg0->m_masterLeft;
+        msg.m_unk24 = arg0->m_masterRight;
         msg.m_unk04 = arg2;
         msg.m_unk08 = arg3;
         msg.m_unk14 = arg4;
-        if (func_001E7D7C((GamTaskMan *)arg5, arg0->m_unk170C) != 0) {
-            func_001E7724((GamTaskMan *)arg5, arg0->m_unk170C);
-            arg0->m_unk170C = -1;
+        if (func_001E7D7C((GamTaskMan *)arg5, arg0->m_mstFade) != 0) {
+            func_001E7724((GamTaskMan *)arg5, arg0->m_mstFade);
+            arg0->m_mstFade = -1;
         }
         temp_v0 = (TskSnd *)operator new(0xC0);
         func_001F8FC0(temp_v0, 2, &msg);
         var_a5 = (CmnITask *)temp_v0;
-        var_a7 = &arg0->m_unk170C;
+        var_a7 = &arg0->m_mstFade;
         goto block_33;
     case 14:
-        arg0->m_unk1590 = arg2;
-        arg0->m_unk1594 = arg3;
+        arg0->m_seLeft = arg2;
+        arg0->m_seRight = arg3;
         func_001C9C1C(&D_007812C0, 5, &sp50);
         {
         if (sp50 < 7) {
@@ -2016,24 +2016,24 @@ extern "C" void func_001E6734(GamSndMan *arg0, int arg1, int arg2, int arg3, int
             return;
         }
         arg5 = (int)&D_007A3D80;
-        msg.m_unk20 = arg0->m_unk1590;
-        msg.m_unk24 = arg0->m_unk1594;
+        msg.m_unk20 = arg0->m_seLeft;
+        msg.m_unk24 = arg0->m_seRight;
         msg.m_unk04 = arg2;
         msg.m_unk08 = arg3;
         msg.m_unk14 = arg4;
-        if (func_001E7D7C((GamTaskMan *)arg5, arg0->m_unk1710) != 0) {
-            func_001E7724((GamTaskMan *)arg5, arg0->m_unk1710);
-            arg0->m_unk1710 = -1;
+        if (func_001E7D7C((GamTaskMan *)arg5, arg0->m_seFadeTask) != 0) {
+            func_001E7724((GamTaskMan *)arg5, arg0->m_seFadeTask);
+            arg0->m_seFadeTask = -1;
         }
         temp_v0_2 = (TskSnd *)operator new(0xC0);
         func_001F8FC0(temp_v0_2, 3, &msg);
         var_a5 = (CmnITask *)temp_v0_2;
-        var_a7 = &arg0->m_unk1710;
+        var_a7 = &arg0->m_seFadeTask;
         goto block_33;
         }
     case 15:
-        arg0->m_unk1598 = arg2;
-        arg0->m_unk159C = arg3;
+        arg0->m_adpcmLeft = arg2;
+        arg0->m_adpcmRight = arg3;
         func_001C9C1C(&D_007812C0, 4, &sp50);
         {
         if (sp50 < 7) {
@@ -2055,19 +2055,19 @@ extern "C" void func_001E6734(GamSndMan *arg0, int arg1, int arg2, int arg3, int
             return;
         }
         arg5 = (int)&D_007A3D80;
-        msg.m_unk20 = arg0->m_unk1598;
-        msg.m_unk24 = arg0->m_unk159C;
+        msg.m_unk20 = arg0->m_adpcmLeft;
+        msg.m_unk24 = arg0->m_adpcmRight;
         msg.m_unk04 = arg2;
         msg.m_unk08 = arg3;
         msg.m_unk14 = arg4;
-        if (func_001E7D7C((GamTaskMan *)arg5, arg0->m_unk1718) != 0) {
-            func_001E7724((GamTaskMan *)arg5, arg0->m_unk1718);
-            arg0->m_unk1718 = -1;
+        if (func_001E7D7C((GamTaskMan *)arg5, arg0->m_adpcmFadeTask) != 0) {
+            func_001E7724((GamTaskMan *)arg5, arg0->m_adpcmFadeTask);
+            arg0->m_adpcmFadeTask = -1;
         }
         temp_v0_3 = (TskSnd *)operator new(0xC0);
         func_001F8FC0(temp_v0_3, 4, &msg);
         var_a5 = (CmnITask *)temp_v0_3;
-        var_a7 = &arg0->m_unk1718;
+        var_a7 = &arg0->m_adpcmFadeTask;
 block_33:
         func_001E71FC((GamTaskMan *)arg5, 1, -1, 1, 0, var_a5, 0, var_a7, 0x11);
         return;
@@ -2124,7 +2124,7 @@ extern "C" int func_001E6CAC(GamSndMan *arg0)
     for (int i = 0; i < 0x30; i++) {
         GamSndChannel *p = &arg0->m_channels.m_begin[i];
         if (!p->isFree() && (p->flags & 8)) {
-            if (p->m_unk14 != -1 && func_001800D0(&D_007B2580, p->m_unk18) != -1) {
+            if (p->m_strId != -1 && func_001800D0(&D_007B2580, p->m_hnd) != -1) {
                 return 1;
             }
         }

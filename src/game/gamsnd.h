@@ -15,8 +15,8 @@
 struct ALIGNED(8) SND_PARAM {
     char name[0x1C];
     int id;                            // +0x1C
-    unsigned short m_unk20, m_unk22, m_unk24, m_unk26;
-    unsigned short m_unk28;
+    unsigned short m_unk20, m_unk22, m_unk24, m_vol; // +0x20..+0x27; m_vol: volume (default 0x80)
+    unsigned short m_pan;              // +0x28: pan, 0..0x100 (default 0x80)
     unsigned short m_unk2A, m_unk2C, m_unk2E, m_unk30;
     unsigned short m_unk32, m_unk34, m_unk36;
 };
@@ -36,10 +36,13 @@ struct ALIGNED(8) GamSndMessage {
 };
 struct GamSndChannel {
     unsigned int flags;                 // +0x00
-    int m_unk04, m_unk08;
-    unsigned int m_unk0C;
-    int m_unk10, m_unk14, m_unk18, m_unk1C, m_unk20, m_unk24;
-    GamSndChannel() { m_unk14 = -1; m_unk18 = -1; }
+    int m_left, m_right;               // +0x04, +0x08: volume left/right
+    unsigned int m_seId;               // +0x0C: SE id
+    int m_unk10;                       // +0x10
+    int m_strId;                       // +0x14: stream id (s%06d.str)
+    int m_hnd;                         // +0x18: voice handle
+    int m_unk1C, m_unk20, m_unk24;     // +0x1C
+    GamSndChannel() { m_strId = -1; m_hnd = -1; }
     bool isFree() const { return (flags & 1) == 0; }
 };
 struct GamSndChannels {
@@ -56,7 +59,7 @@ struct GamSndChannels {
     }
 };
 struct ALIGNED(16) GamSnd3D {
-    TskVec4 m_unk00;
+    TskVec4 m_relativePosition;
     EffVec3 position;                // +0x10
     int m_unk1C;
     unsigned int id;                    // +0x20
@@ -85,15 +88,15 @@ struct GamSndMan {
     SND_PARAM *m_streamTable;   // +0x1544
     int m_unk1548, m_unk154C;
     SND_PARAM m_default;                // +0x1550
-    int m_unk1588, m_unk158C, m_unk1590, m_unk1594, m_unk1598, m_unk159C;
-    GamSndBgm m_unk15A0[5];             // +0x15A0
-    GamSndStream m_unk1654[3];          // +0x1654
+    int m_masterLeft, m_masterRight, m_seLeft, m_seRight, m_adpcmLeft, m_adpcmRight; // +0x1588..+0x159C: master, SE and ADPCM volume L/R
+    GamSndBgm m_bgmSlots[5];            // +0x15A0
+    GamSndStream m_stream[3];           // +0x1654
     int m_unk1678, m_unk167C;
     int m_unk1680, m_currentBgm;       // +0x1680, +0x1684
     GamSndAmbient m_ambient[8];        // +0x1688
-    int m_unk1708, m_unk170C;
-    int m_unk1710, m_unk1714, m_unk1718;
-    int m_unk171C, m_unk1720, m_unk1724;
+    int m_ambientNum, m_mstFade;       // +0x1708 ambient count, +0x170C master volume fade task
+    int m_seFadeTask, m_unk1714, m_adpcmFadeTask; // +0x1710 SE and +0x1718 ADPCM volume fade tasks
+    int m_reverbType, m_reverbLeft, m_reverbRight; // +0x171C reverb type, +0x1720/+0x1724 reverb depth L/R
     int m_bankIds[65];                  // +0x1728
     char m_filename[0x40];              // +0x182C
     float m_unk186C;

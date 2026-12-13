@@ -378,7 +378,7 @@ extern "C" int func_001D6078(GamMan *arg0, void *arg1)
     p += 0x30;
 
     GamSndMan *snd = arg0->getGamSnd();
-    GamSndBgm *bgm = (snd->m_currentBgm >= 0) ? &snd->m_unk15A0[snd->m_currentBgm] : &snd->m_unk15A0[4];
+    GamSndBgm *bgm = (snd->m_currentBgm >= 0) ? &snd->m_bgmSlots[snd->m_currentBgm] : &snd->m_bgmSlots[4];
     memcpy(p, bgm, sizeof(GamSndBgm));
     p += sizeof(GamSndBgm);
 
