@@ -1607,3 +1607,6 @@ pause__7EmyMaini = 0x001664A4; // type:func
 selectByVariant__7EmyMainPi = 0x00166568; // type:func
 // isFlag30Bit0__7EmyMain: m_flags30 & 1; meaning of the bit unknown, name kept literal
 isFlag30Bit0__7EmyMain = 0x00166A0C; // type:func
+// unk/001693A4.cpp, emy helpers.
+// emyVecLength3__FPf: sqrtf(x*x + y*y + z*z); Bdl/Bds/Hfm compare it with a range
+emyVecLength3__FPf = 0x00169A14; // type:func

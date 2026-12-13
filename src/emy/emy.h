@@ -161,6 +161,9 @@ STATIC_ASSERT(sizeof(EmyOut) == 0x38, EmyOut_size);
 // mangled name until the *Out classes are C++ classes with vtables.
 extern "C" int __6EmyOutiPvP7EmyMain(EmyOut *self, int theId, void *theObjStat, EmyMain *theOwner);
 
+// Length of a 3-vector (unk/001693A4.cpp; name: Duet 2026-12).
+float emyVecLength3(float *theVec);
+
 struct EmyOut3C : public EmyOut {
     int m_unk38;                        // +0x38
     int m_unk3C;                        // +0x3C

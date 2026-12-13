@@ -137,7 +137,6 @@ extern "C" void func_0014A78C(BdsOutWalk *, int);
 extern "C" void func_0014A814(BdsOutWalk *, int);
 extern "C" int func_0014A9E8(BdsOutStared *, float *, float);
 extern "C" void func_001670DC(BdsOutWalk *, float *, float);
-extern "C" float func_00169A14(float *);
 extern "C" int func_001D19A8(void *, unsigned int);
 extern "C" int func_00165734(...);
 extern "C" int func_00166AD0(...);
@@ -403,7 +402,7 @@ int BdsOutWalk::exec()
         int r = func_0010423C(1, 0x64);
         if (r < 0x51) {
             func_0014A450(self, vec);
-            if (func_00169A14(vec) >= 100.0f) {
+            if (emyVecLength3(vec) >= 100.0f) {
                 func_001670DC(self, vec, 0.0f);
                 func_0014A814(self, 1);
                 break;

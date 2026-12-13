@@ -265,7 +265,7 @@ extern "C" int func_00169810(unsigned int arg0, unsigned int arg1)
 INCLUDE_ASM("asm/nonmatchings/unk/001693A4", func_00169810);
 #endif
 
-extern "C" float func_00169A14(float *v)
+float emyVecLength3(float *v)
 {
     return sqrtf(v[0] * v[0] + v[1] * v[1] + v[2] * v[2]);
 }
@@ -274,7 +274,7 @@ extern "C" void func_00169A68(int arg0, int arg1)
 {
     struct { char pad0[16]; } stack;
     X_func_0025B890((int)&stack, arg0, arg1);
-    func_00169A14((float *)&stack);
+    emyVecLength3((float *)&stack);
 }
 
 INCLUDE_ASM("asm/nonmatchings/unk/001693A4", func_00169A98);

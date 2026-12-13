@@ -12,7 +12,6 @@ extern int _vt$10BdlOutDead;
 struct BdlOutWalk;
 extern "C" int func_0010423C(int, int);
 extern "C" void func_0014BAF8(BdlOutWalk *, float *);
-extern "C" float func_00169A14(float *);
 extern "C" void func_001670DC(BdlOutWalk *, float *, float);
 extern "C" void func_0014BDBC(BdlOutWalk *, int);
 extern "C" int func_001D19A8(void *, unsigned int);
@@ -358,7 +357,7 @@ int BdlOutWalk::exec()
         int r = func_0010423C(1, 0x64);
         if (r < 0x51) {
             func_0014BAF8(self, vec);
-            if (func_00169A14(vec) >= 100.0f) {
+            if (emyVecLength3(vec) >= 100.0f) {
                 func_001670DC(self, vec, 0.0f);
                 func_0014BED0(self, 1);
                 break;

@@ -262,7 +262,6 @@ extern "C" int func_001693EC(EmyOut *, int, int, int);
 extern "C" int func_001694CC(EmyOut *, int);
 extern "C" int func_0016968C(void *, int);
 extern "C" void func_00169810(int, unsigned int);
-extern "C" float func_00169A14(float *);
 extern "C" int func_00169BAC(float, float, int, int, void *);
 extern "C" int func_00176CC8(void *, void *);
 extern "C" int func_0017C340(void *, float *, void *, int, float, float);
@@ -998,7 +997,7 @@ int HfmOutWalk2::exec()
             r = func_0010423C(1, 0x5F);
             if (r < 0x51) {
                 func_00146628(self, sp);
-                if (func_00169A14(sp) >= 114.9999924f) {
+                if (emyVecLength3(sp) >= 114.9999924f) {
                     func_001670DC(self, sp, 0.0f);
                     func_001469CC(self, 1);
                     break;
