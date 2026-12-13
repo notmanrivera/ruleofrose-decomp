@@ -749,3 +749,42 @@ pause__11TskMtnMove2b = 0x001E9294; // type:func size:0x158
 init__9TskBGLoad = 0x001FCE0C; // type:func size:0x8
 // name: Duet 2026-12 (slot 4 of CmnITask)
 exec__9TskBGLoadiiPv = 0x001FCE1C; // type:func size:0x24
+
+// name: Duet 2026-12 (slot 2 of EmyOut)
+enter__12NorOutAttack = 0x00151674; // type:func size:0x38
+// name: Duet 2026-12 (slot 3 of EmyOut)
+exec__12NorOutAttack = 0x001516AC; // type:func size:0x98
+// name: Duet 2026-12 (slot 4 of EmyOut)
+exit__12NorOutAttack = 0x00151744; // type:func size:0x9C
+// name: Duet 2026-12 (slot 2 of EmyOut)
+enter__12NorOutBitten = 0x00153030; // type:func size:0x38
+// name: Duet 2026-12 (slot 4 of EmyOut)
+exit__12NorOutBitten = 0x00153340; // type:func size:0x1C
+// name: Duet 2026-12 (slot 2 of EmyOut)
+enter__10NorOutWalk = 0x0015335C; // type:func size:0x3C
+// name: Duet 2026-12 (slot 3 of EmyOut)
+exec__10NorOutWalk = 0x00153398; // type:func size:0x334
+// name: Duet 2026-12 (slot 4 of EmyOut)
+exit__10NorOutWalk = 0x001536DC; // type:func size:0x1C
+// name: Duet 2026-12 (slot 2 of EmyOut)
+enter__10NorOutDead = 0x001536F8; // type:func size:0x44
+// name: Duet 2026-12 (slot 3 of EmyOut)
+exec__10NorOutDead = 0x0015373C; // type:func size:0x8
+// name: Duet 2026-12 (slot 4 of EmyOut)
+exit__10NorOutDead = 0x00153744; // type:func size:0x1C
+// name: Duet 2026-12 (slot 2 of EmyOut)
+enter__13NorOutBrownEv = 0x00153760; // type:func size:0x40
+// name: Duet 2026-12 (slot 3 of EmyOut)
+exec__13NorOutBrownEv = 0x001537A0; // type:func size:0x5C
+// name: Duet 2026-12 (slot 2 of EmyOut)
+enter__13NorOutCounter = 0x001537FC; // type:func size:0x68
+// name: Duet 2026-12 (slot 4 of EmyOut)
+exit__13NorOutCounter = 0x00153B18; // type:func size:0x1C
+// name: Duet 2026-12 (slot 2 of EmyOut)
+enter__10NorOutCoax = 0x00153B34; // type:func size:0x44
+// name: Duet 2026-12 (slot 3 of EmyOut)
+exec__10NorOutCoax = 0x00153B78; // type:func size:0x188
+// name: Duet 2026-12 (slot 2 of EmyOut)
+enter__10NorOutTest = 0x00153D00; // type:func size:0x24
+// name: Duet 2026-12 (slot 3 of EmyOut)
+exec__10NorOutTest = 0x00153D24; // type:func size:0x11C

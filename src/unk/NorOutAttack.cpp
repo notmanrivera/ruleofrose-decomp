@@ -1,5 +1,6 @@
 #include "include_asm.h"
 #include "unk/NorMain.h"
+#include "unk/NorOutAttack.h"
 #include "dog/dogactor.h"
 struct NorActorSlot {
     unsigned char m_pad[0x2920];
@@ -26,62 +27,6 @@ struct NorGlobalB {
     unsigned char m_pad00[0x64C];
     int m_unk64C;                       // +0x64C
     int m_unk650;                       // +0x650
-};
-
-struct NorOutAttack : EmyOut {
-    int m_unk38;                        // +0x38
-    int m_unk3C;                        // +0x3C
-    int m_unk40;                        // +0x40
-    int m_unk44;                        // +0x44
-    int m_unk48;                        // +0x48
-    int m_unk4C;                        // +0x4C
-    int m_unk50;                        // +0x50
-    int m_unk54;                        // +0x54
-    int m_unk58;                        // +0x58
-    int m_unk5C;                        // +0x5C
-    int m_unk60;                        // +0x60
-    int m_unk64;                        // +0x64
-    float m_unk68[3];                   // +0x68..+0x73
-    float m_unk74;                      // +0x74
-    int m_unk78;                        // +0x78
-};
-STATIC_ASSERT(sizeof(NorOutAttack) == 0x7C, NorOutAttack_size);
-
-struct NorOutBitten : EmyOut {
-    int m_unk38;                        // +0x38
-    int m_unk3C;                        // +0x3C
-    int m_unk40;                        // +0x40
-    int m_unk44;                        // +0x44
-};
-STATIC_ASSERT(sizeof(NorOutBitten) == 0x48, NorOutBitten_size);
-
-struct NorOutWalk : EmyOut {
-    short m_unk38;                      // +0x38
-    short m_unk3A;                      // +0x3A
-    int m_unk3C;                        // +0x3C
-    unsigned int m_unk40;               // +0x40
-    int m_unk44;                        // +0x44
-    int m_unk48;                        // +0x48
-};
-STATIC_ASSERT(sizeof(NorOutWalk) == 0x4C, NorOutWalk_size);
-
-struct NorOutDead : EmyOut {
-};
-
-struct NorOutBrownEv : EmyOut {
-};
-
-struct NorOutCounter : EmyOut {
-    int m_unk38;                        // +0x38
-    int m_unk3C;                        // +0x3C
-    int m_unk40;                        // +0x40
-};
-STATIC_ASSERT(sizeof(NorOutCounter) == 0x44, NorOutCounter_size);
-
-struct NorOutCoax : EmyOut {
-};
-
-struct NorOutTest : EmyOut {
 };
 
 extern int D_006E9840;
@@ -200,15 +145,17 @@ extern "C" int func_001515C4(NorMain *self)
     return D_00298DD8[self->m_unk250][self->m_unk254];
 }
 
-extern "C" void NorOutAttack__vfunc_02(NorOutAttack *self)
+void NorOutAttack::enter()
 {
+    NorOutAttack *self = this;
     func_00166DA4(self, 0x64);
     self->m_owner->m_unk150 = 0;
     func_001517E0(self);
 }
 
-extern "C" int NorOutAttack__vfunc_03(NorOutAttack *self)
+int NorOutAttack::exec()
 {
+    NorOutAttack *self = this;
     int mode;
     int ret;
     int res;
@@ -234,8 +181,9 @@ block_11:
     return ret;
 }
 
-extern "C" void NorOutAttack__vfunc_04(NorOutAttack *self)
+void NorOutAttack::exit()
 {
+    NorOutAttack *self = this;
     func_00166AD0();
     D_007B205C->m_unk650 = 0;
     func_001D1410(&D_007812C0, (unsigned int)self->m_unk00, 0x04000000);
@@ -847,8 +795,9 @@ extern "C" void func_00152F3C(NorOutAttack *self)
     }
 }
 
-extern "C" void NorOutBitten__vfunc_02(NorOutBitten *self)
+void NorOutBitten::enter()
 {
+    NorOutBitten *self = this;
     self->m_unk04 = 0;
     func_001680A0(self, 0x17, 0x100);
     self->m_unk44 = 0;
@@ -922,13 +871,14 @@ extern "C" int NorOutBitten__vfunc_03(NorOutBitten *self)
 INCLUDE_ASM("asm/nonmatchings/unk/NorOutAttack", NorOutBitten__vfunc_03);
 #endif
 
-extern "C" void NorOutBitten__vfunc_04(void)
+void NorOutBitten::exit()
 {
     func_00166AD0();
 }
 
-extern "C" void NorOutWalk__vfunc_02(NorOutWalk *self)
+void NorOutWalk::enter()
 {
+    NorOutWalk *self = this;
     int timer;
 
     self->m_unk3A = func_001536CC();
@@ -949,8 +899,9 @@ INCLUDE_RODATA("asm/nonmatchings/unk/NorOutAttack", D_002EFB88);
 
 INCLUDE_RODATA("asm/nonmatchings/unk/NorOutAttack", D_002EFB90);
 
-extern "C" int NorOutWalk__vfunc_03(NorOutWalk *self)
+int NorOutWalk::exec()
 {
+    NorOutWalk *self = this;
     struct {
         int flags[3];
         int pad;
@@ -1088,13 +1039,14 @@ extern "C" int func_001536D4(void)
     return 0;
 }
 
-extern "C" void NorOutWalk__vfunc_04(void)
+void NorOutWalk::exit()
 {
     func_00166AD0();
 }
 
-extern "C" void NorOutDead__vfunc_02(NorOutDead *self)
+void NorOutDead::enter()
 {
+    NorOutDead *self = this;
     EmyObjStatView *stat0;
     EmyObjStatView *stat1;
 
@@ -1105,25 +1057,27 @@ extern "C" void NorOutDead__vfunc_02(NorOutDead *self)
     func_001680A0(self, 1, 0x100);
 }
 
-extern "C" int NorOutDead__vfunc_03(void)
+int NorOutDead::exec()
 {
     return -1;
 }
 
-extern "C" void NorOutDead__vfunc_04(void)
+void NorOutDead::exit()
 {
     func_00166AD0();
 }
 
-extern "C" void NorOutBrownEv__vfunc_02(NorOutBrownEv *self)
+void NorOutBrownEv::enter()
 {
+    NorOutBrownEv *self = this;
     func_001680A0(self, 1, 0);
     self->m_unk04 = 0;
     D_007B205C->m_unk64C = 1;
 }
 
-extern "C" int NorOutBrownEv__vfunc_03(NorOutBrownEv *self)
+int NorOutBrownEv::exec()
 {
+    NorOutBrownEv *self = this;
     if (NorAnimDone(&D_007812C0, self)) {
         D_007B205C->m_unk64C = 0;
         return 8;
@@ -1131,8 +1085,9 @@ extern "C" int NorOutBrownEv__vfunc_03(NorOutBrownEv *self)
     return -1;
 }
 
-extern "C" void NorOutCounter__vfunc_02(NorOutCounter *self)
+void NorOutCounter::enter()
 {
+    NorOutCounter *self = this;
     self->m_owner->m_unk150 = 0;
     func_001694CC(self, 0x56);
     func_001694CC(self, 0x63);
@@ -1199,20 +1154,22 @@ extern "C" int NorOutCounter__vfunc_03(NorOutCounter *self)
 INCLUDE_ASM("asm/nonmatchings/unk/NorOutAttack", NorOutCounter__vfunc_03);
 #endif
 
-extern "C" void NorOutCounter__vfunc_04(void)
+void NorOutCounter::exit()
 {
     func_00166AD0();
 }
 
-extern "C" void NorOutCoax__vfunc_02(NorOutCoax *self)
+void NorOutCoax::enter()
 {
+    NorOutCoax *self = this;
     func_00167230(self, 0, 0.39269906282424927f);
     self->m_unk04 = 0;
     func_0016649C(self->m_owner, 0);
 }
 
-extern "C" int NorOutCoax__vfunc_03(NorOutCoax *self)
+int NorOutCoax::exec()
 {
+    NorOutCoax *self = this;
     func_0016649C(self->m_owner, 0);
     func_001D10D0(&D_007812C0, (unsigned int)self->m_unk00, 0x400);
     if (func_001513EC(self->m_owner) == 0 && self->m_unk04 != 2) {
@@ -1245,14 +1202,16 @@ extern "C" int NorOutCoax__vfunc_03(NorOutCoax *self)
     return -1;
 }
 
-extern "C" void NorOutTest__vfunc_02(NorOutTest *self)
+void NorOutTest::enter()
 {
+    NorOutTest *self = this;
     self->m_unk04 = 0;
     func_001680A0(self, 0x21, 0);
 }
 
-extern "C" int NorOutTest__vfunc_03(NorOutTest *self)
+int NorOutTest::exec()
 {
+    NorOutTest *self = this;
     switch (self->m_unk04) {
     case 0:
         if (NorAnimDone(&D_007812C0, self)) {
