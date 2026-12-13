@@ -1,0 +1,12 @@
+# Symbols of the game's objects renamed before the link (objcopy
+# --redefine-syms; CMakeLists.txt adds the '_' of i386 PE/COFF). The game's
+# global operator new and delete (src/unk/001056E8.cpp) allocate from its
+# own heap (heapAlloc, on BedMemory): renamed, they serve the game's code
+# only, and the host's C++ library keeps its own.
+_Znwj ror_game_operator_new
+_Znaj ror_game_operator_new_array
+_ZdlPv ror_game_operator_delete
+_ZdaPv ror_game_operator_delete_array
+# Symbols the host's linker defines too: the game's own refer to the PS2
+# executable (gen_link.py looks them up without the ror_ps2_ prefix).
+_end ror_ps2__end

@@ -1,0 +1,194 @@
+# The PC port, milestone 1 of the PC port plan (notes/research/duet-2026-12/report.md, task 4):
+# the game's C++ (src/, all 129 files) compiled for 32-bit x86 and linked into
+# rorpc, with stubs for everything still in assembly and for the PS2 SDK.
+# The PS2 build (tools/configure.py, ninja) does not read this directory.
+#
+#   cmake -S port -B build/port -G Ninja -DCMAKE_TOOLCHAIN_FILE=$PWD/port/cmake/linux-i686.cmake
+#   cmake --build build/port
+#   build/port/rorpc --elf <your SLUS_214.48> --iso <your disc image>
+#
+# See port/README.md.
+cmake_minimum_required(VERSION 3.20)
+project(rorpc C CXX)
+
+if(NOT CMAKE_SIZEOF_VOID_P EQUAL 4)
+    message(FATAL_ERROR "The port is 32-bit (the game's pointers are 4 bytes): configure with "
+        "-DCMAKE_TOOLCHAIN_FILE=port/cmake/linux-i686.cmake or port/cmake/mingw-i686.cmake")
+endif()
+if(MSVC)
+    message(FATAL_ERROR "MSVC cannot compile the game's sources (GCC asm labels, GNU C++98 "
+        "extensions): use MinGW-w64 (port/cmake/mingw-i686.cmake, or MSYS2's mingw32 shell)")
+endif()
+if(NOT CMAKE_BUILD_TYPE AND NOT CMAKE_CONFIGURATION_TYPES)
+    # -O0: the decompiled code is not yet free of undefined behaviour.
+    set(CMAKE_BUILD_TYPE Debug)
+endif()
+
+set(ROR_ROOT ${CMAKE_CURRENT_SOURCE_DIR}/..)
+set(ROR_GEN ${CMAKE_CURRENT_BINARY_DIR}/gen)
+find_package(Python3 3.8 REQUIRED COMPONENTS Interpreter)
+
+# ---------------------------------------------------------------- SDL3
+set(ROR_SDL3 "auto" CACHE STRING "Where SDL3 comes from: auto (installed, else fetched), system, fetch")
+set_property(CACHE ROR_SDL3 PROPERTY STRINGS auto system fetch)
+if(NOT ROR_SDL3 STREQUAL "fetch")
+    find_package(SDL3 3.2 CONFIG QUIET)
+    if(NOT SDL3_FOUND AND ROR_SDL3 STREQUAL "system")
+        message(FATAL_ERROR "SDL3 not found (ROR_SDL3=system): set SDL3_DIR, or use -DROR_SDL3=fetch")
+    endif()
+endif()
+if(NOT SDL3_FOUND)
+    # Pinned release, built static for this target (zlib license).
+    include(FetchContent)
+    set(SDL_SHARED OFF CACHE BOOL "" FORCE)
+    set(SDL_STATIC ON CACHE BOOL "" FORCE)
+    set(SDL_TEST_LIBRARY OFF CACHE BOOL "" FORCE)
+    set(SDL_TESTS OFF CACHE BOOL "" FORCE)
+    set(SDL_EXAMPLES OFF CACHE BOOL "" FORCE)
+    set(SDL_INSTALL OFF CACHE BOOL "" FORCE)
+    set(SDL_AUDIO OFF CACHE BOOL "" FORCE)
+    set(SDL_CAMERA OFF CACHE BOOL "" FORCE)
+    set(SDL_GPU OFF CACHE BOOL "" FORCE)
+    set(SDL_DIALOG OFF CACHE BOOL "" FORCE)
+    FetchContent_Declare(SDL3
+        URL https://github.com/libsdl-org/SDL/releases/download/release-3.4.22/SDL3-3.4.22.tar.gz
+        URL_HASH SHA256=60311d7eb782ba4db8dcf29c01c25e04071973a464a31dd96016dcdbe3ec9427
+        DOWNLOAD_EXTRACT_TIMESTAMP TRUE)
+    FetchContent_MakeAvailable(SDL3)
+    message(STATUS "SDL3: 3.4.22, built here (static)")
+else()
+    message(STATUS "SDL3: ${SDL3_VERSION} from ${SDL3_DIR}")
+endif()
+if(TARGET SDL3::SDL3-static AND NOT TARGET SDL3::SDL3)
+    set(ROR_SDL3_TARGET SDL3::SDL3-static)
+else()
+    set(ROR_SDL3_TARGET SDL3::SDL3)
+endif()
+
+# Not position independent: the game's data are absolute symbols at the PS2
+# addresses, and the executable must stay out of the PS2's address range.
+set(ROR_NO_PIE)
+if(NOT WIN32)
+    set(ROR_NO_PIE -fno-pie)
+endif()
+
+# ---------------------------------------------------------------- the game
+# The same sources and options as tools/host_check.py (TARGET_PC,
+# NON_MATCHING, AVOID_UB), compiled for real. -ffunction-sections lets
+# gen_link.py see which function calls which (boot_path.md).
+file(GLOB_RECURSE ROR_GAME_SOURCES CONFIGURE_DEPENDS ${ROR_ROOT}/src/*.cpp)
+list(LENGTH ROR_GAME_SOURCES ROR_GAME_COUNT)
+add_library(ror_game OBJECT ${ROR_GAME_SOURCES})
+target_include_directories(ror_game PRIVATE ${ROR_ROOT}/src ${ROR_ROOT}/include)
+target_compile_definitions(ror_game PRIVATE TARGET_PC NON_MATCHING AVOID_UB)
+target_compile_options(ror_game PRIVATE
+    $<$<COMPILE_LANGUAGE:CXX>:-std=gnu++98>
+    -fno-exceptions -fno-strict-aliasing -fno-stack-protector ${ROR_NO_PIE}
+    -ffunction-sections -fdata-sections -w
+    # Paths in __FILE__ and the debug info relative to src/, as on the PS2.
+    -ffile-prefix-map=${ROR_ROOT}/src/=)
+# The game's main, renamed: the port's main (port/src/host/main.cpp) calls it.
+set_source_files_properties(${ROR_ROOT}/src/unk/002043DC.cpp PROPERTIES
+    COMPILE_DEFINITIONS main=ror_game_main)
+
+# ---------------------------------------------------------------- the runtime
+add_library(ror_runtime OBJECT
+    src/host/crash.cpp
+    src/host/guest_memory.cpp
+    src/host/main.cpp
+    src/host/sha1.cpp
+    src/host/stubs.cpp
+    src/host/vfs.cpp
+    src/host/video.cpp
+    src/sdk/kernel.cpp
+    src/sdk/libcdvd.cpp
+    src/sdk/libdma.cpp
+    src/sdk/libgraph.cpp
+    src/sdk/libpad.cpp
+    src/sdk/misc.cpp
+    src/sdk/sif.cpp)
+target_compile_features(ror_runtime PRIVATE cxx_std_17)
+target_compile_options(ror_runtime PRIVATE -Wall -Wextra -Wno-unused-parameter ${ROR_NO_PIE})
+target_link_libraries(ror_runtime PRIVATE ${ROR_SDL3_TARGET})
+if(WIN32)
+    # C99 printf (%zu, %lld) instead of msvcrt's.
+    target_compile_definitions(ror_runtime PRIVATE __USE_MINGW_ANSI_STDIO=1)
+endif()
+
+# ---------------------------------------------------------------- the link
+# gen_link.py reads both sets of objects and writes stubs for whatever is
+# still undefined, absolute symbols for the game's data, and two reports
+# (missing.tsv, boot_path.md). See its docstring.
+set(ROR_LEADING_UNDERSCORE)
+if(WIN32)
+    set(ROR_LEADING_UNDERSCORE --leading-underscore)
+endif()
+get_filename_component(ROR_BINDIR ${CMAKE_CXX_COMPILER} DIRECTORY)
+string(REGEX REPLACE "g\\+\\+(-[0-9.]+)?$" "" ROR_TOOL_PREFIX ${CMAKE_CXX_COMPILER})
+string(REGEX REPLACE "clang\\+\\+(-[0-9.]+)?$" "" ROR_TOOL_PREFIX ${ROR_TOOL_PREFIX})
+find_program(ROR_NM NAMES ${CMAKE_NM} ${ROR_TOOL_PREFIX}nm nm REQUIRED)
+find_program(ROR_OBJDUMP NAMES ${CMAKE_OBJDUMP} ${ROR_TOOL_PREFIX}objdump objdump REQUIRED)
+find_program(ROR_CXXFILT NAMES ${ROR_TOOL_PREFIX}c++filt c++filt REQUIRED)
+
+# The game defines the global operator new and delete (its own heap, on
+# top of BedMemory), which would also serve libstdc++, SDL's C++ users and
+# the runtime before the game's heapInit. So the game's objects are linked
+# into one relocatable object first, where those four are renamed for the
+# game's code alone (port/tools/game_symbols.syms).
+set(ROR_SYM_PREFIX "")
+if(WIN32)
+    set(ROR_SYM_PREFIX "_")
+endif()
+find_program(ROR_OBJCOPY NAMES ${CMAKE_OBJCOPY} ${ROR_TOOL_PREFIX}objcopy objcopy REQUIRED)
+file(READ ${CMAKE_CURRENT_SOURCE_DIR}/tools/game_symbols.syms ROR_SYMS)
+string(REGEX REPLACE "(^|\n)([^#\n][^ \n]*) ([^\n]+)" "\\1${ROR_SYM_PREFIX}\\2 ${ROR_SYM_PREFIX}\\3" ROR_SYMS "${ROR_SYMS}")
+file(WRITE ${ROR_GEN}/game_symbols.syms "${ROR_SYMS}")
+set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS tools/game_symbols.syms)
+file(GENERATE OUTPUT ${ROR_GEN}/game_objects.rsp
+    CONTENT "$<JOIN:$<TARGET_OBJECTS:ror_game>,\n>\n")
+add_custom_command(OUTPUT ${ROR_GEN}/game.o
+    COMMAND ${CMAKE_CXX_COMPILER} ${CMAKE_CXX_COMPILER_ARG1} -m32 -r -nostdlib
+        -o ${ROR_GEN}/game.o @${ROR_GEN}/game_objects.rsp
+    COMMAND ${ROR_OBJCOPY} --redefine-syms=${ROR_GEN}/game_symbols.syms ${ROR_GEN}/game.o
+    DEPENDS $<TARGET_OBJECTS:ror_game> ${ROR_GEN}/game_objects.rsp ${ROR_GEN}/game_symbols.syms
+    COMMENT "game.o: the 129 game objects, with the game's operator new renamed"
+    VERBATIM)
+
+file(GENERATE OUTPUT ${ROR_GEN}/runtime_objects.txt
+    CONTENT "$<JOIN:$<TARGET_OBJECTS:ror_runtime>,\n>\n")
+set(ROR_GEN_OUTPUTS ${ROR_GEN}/ror_stubs.c ${ROR_GEN}/ror_guest_names.c ${ROR_GEN}/ror_guest.ld
+    ${ROR_GEN}/missing.tsv ${ROR_GEN}/boot_path.md)
+add_custom_command(OUTPUT ${ROR_GEN_OUTPUTS}
+    COMMAND Python3::Interpreter ${CMAKE_CURRENT_SOURCE_DIR}/tools/gen_link.py
+        --nm ${ROR_NM} --objdump ${ROR_OBJDUMP} --cxxfilt ${ROR_CXXFILT}
+        --out-dir ${ROR_GEN} ${ROR_LEADING_UNDERSCORE}
+        --game-objects 1 --objects-from ${ROR_GEN}/runtime_objects.txt ${ROR_GEN}/game.o
+    DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/tools/gen_link.py ${ROR_ROOT}/tools/ror_symbols.py
+        ${ROR_ROOT}/symbols/symbol_addrs.txt ${ROR_ROOT}/config/symbol_addrs_manual.txt
+        ${ROR_ROOT}/config/splits.tsv ${ROR_GEN}/runtime_objects.txt ${ROR_GEN}/game.o
+        $<TARGET_OBJECTS:ror_runtime>
+    COMMENT "gen_link.py: stubs and guest symbols for what the C code does not define"
+    VERBATIM)
+
+set_source_files_properties(${ROR_GEN}/game.o PROPERTIES EXTERNAL_OBJECT TRUE GENERATED TRUE)
+add_executable(rorpc
+    ${ROR_GEN}/game.o $<TARGET_OBJECTS:ror_runtime>
+    ${ROR_GEN}/ror_stubs.c ${ROR_GEN}/ror_guest_names.c)
+set_source_files_properties(${ROR_GEN}/ror_stubs.c ${ROR_GEN}/ror_guest_names.c
+    PROPERTIES COMPILE_OPTIONS "-w;-fno-stack-protector")
+target_include_directories(rorpc PRIVATE src/host)
+target_compile_options(rorpc PRIVATE ${ROR_NO_PIE})
+target_link_libraries(rorpc PRIVATE ${ROR_SDL3_TARGET})
+# The guest symbols, as an implicit linker script.
+target_link_options(rorpc PRIVATE ${ROR_GEN}/ror_guest.ld)
+set_property(TARGET rorpc APPEND PROPERTY LINK_DEPENDS ${ROR_GEN}/ror_guest.ld)
+if(WIN32)
+    # Out of the PS2's range (the default 0x00400000 is inside it), not
+    # relocated, and a small main-thread stack so it stays below 0x00100000.
+    target_link_options(rorpc PRIVATE -Wl,--image-base=0x40000000 -Wl,--disable-dynamicbase
+        -Wl,--stack,0x40000 -static -static-libgcc -static-libstdc++)
+else()
+    # -rdynamic: names in the crash report's backtrace.
+    target_link_options(rorpc PRIVATE -no-pie -rdynamic)
+    target_link_libraries(rorpc PRIVATE m)
+endif()
