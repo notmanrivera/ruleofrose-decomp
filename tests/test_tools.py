@@ -761,5 +761,46 @@ def nm_boot_reads_file_and_symbol_skips():
     assert nm_boot.skipped_by(out, b) == {("game/gamman", "f1"), ("game/gamman", "f2"), ("unk/x", "g")}
 
 
+@case
+def nm_boot_confirms_a_lone_failure_and_flags_interactions():
+    # 2026-12-13 audit: one failed boot of a lone draft made it breaks-boot
+    # (no second try, counter not read), and a batch that failed while both
+    # halves booted left every row reading ran-ok
+    import nm_boot
+    saved = {n: getattr(nm_boot, n) for n in ("build", "boot", "kill", "pine_read32")}
+    boots = {}
+
+    def build(batch, tag):
+        return {k: i for i, k in enumerate(batch)}, set()
+
+    def boot(tag, timeout):
+        boots[tag] = boots.get(tag, 0) + 1
+        return script(tag, boots[tag]), None
+    import contextlib
+    import io
+    quiet = contextlib.redirect_stdout(io.StringIO())
+    try:
+        quiet.__enter__()
+        nm_boot.build, nm_boot.boot, nm_boot.kill, nm_boot.pine_read32 = build, boot, lambda: None, lambda a: 1
+        # x breaks the boot every time, y only on its first boot
+        def script(tag, n):
+            return "fail" if tag in ("t", "ta") or tag == "tb" and n == 1 else "ok"
+        res = {}
+        assert nm_boot.test([("f", "x"), ("f", "y")], "t", 1, res)
+        assert res == {("f", "x"): ("breaks-boot", 1), ("f", "y"): ("flaky", 1)}, res
+        # the pair fails, each alone boots
+        boots.clear()
+
+        def script(tag, n):  # noqa: F811
+            return "fail" if tag == "t" else "ok"
+        res = {}
+        assert not nm_boot.test([("f", "x"), ("f", "y")], "t", 1, res)
+        assert res == {("f", "x"): ("ran-ok?", 1), ("f", "y"): ("ran-ok?", 1)}, res
+    finally:
+        quiet.__exit__(None, None, None)
+        for n, v in saved.items():
+            setattr(nm_boot, n, v)
+
+
 if __name__ == "__main__":
     sys.exit(1 if FAILS else 0)

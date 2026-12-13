@@ -14,7 +14,12 @@ with count 0 never ran, so the pass says nothing about it. A failing batch
 is split in two until the drafts that break the boot are found alone.
 
 Results: build/nm/boot.tsv (file, symbol, result, calls) where result is
-ran-ok (called, boot fine), not-run, breaks-boot, or skip (did not build).
+ran-ok (called, boot fine), not-run, breaks-boot (failed alone, twice),
+flaky (failed alone once, booted the second time), or skip (did not build).
+A "?" after ran-ok or not-run: its batch failed as a whole though every
+part of it booted (two drafts that break together, or a flake). On a
+failed boot, calls is the counter read before PCSX2 is killed (0: the draft
+never ran).
 Only the boot to the title screen is covered; drafts further in the game
 need a savestate run (later). Kills every pcsx2-qt process it starts or finds.
 """
@@ -140,8 +145,17 @@ def boot(tag, timeout):
     return state, p
 
 
+def read_counter(addr):
+    try:
+        return pine_read32(addr)
+    except OSError as e:
+        print(f"  PINE: {e} (is EnablePINE on?)")
+        return -1
+
+
 def test(batch, tag, timeout, results):
-    """Fill results for batch, splitting it on failure."""
+    """Fill results for batch, splitting it on failure. True when some
+    draft of it was found to break the boot."""
     counters, skipped = build(batch, tag)
     if counters is None:
         # a merge may be regenerating asm/ right now: one retry before splitting
@@ -158,32 +172,44 @@ def test(batch, tag, timeout, results):
     if counters is None:
         if len(batch) == 1:
             results[batch[0]] = ("skip", 0)
-            return
+            return False
         h = len(batch) // 2
-        test(batch[:h], tag + "a", timeout, results)
-        test(batch[h:], tag + "b", timeout, results)
-        return
+        found = test(batch[:h], tag + "a", timeout, results)
+        return test(batch[h:], tag + "b", timeout, results) or found
     live = [k for k in batch if k in counters]
     state, p = boot(tag, timeout)
     print(f"{tag}: {len(live)} drafts, boot {state}", flush=True)
     if state == "ok":
         for k in live:
-            try:
-                n = pine_read32(counters[k])
-            except OSError as e:
-                print(f"  PINE: {e} (is EnablePINE on?)")
-                n = -1
+            n = read_counter(counters[k])
             results[k] = ("ran-ok" if n > 0 else "not-run" if n == 0 else "unknown", n)
         kill()
-        return
-    kill()
+        return False
     if len(live) <= 1:
+        # one failed boot is not proof: the emulator can miss the intro once
+        # (timeout, a slow disk). Its counter, read while PCSX2 still runs,
+        # tells a draft that ran from one never called; a second boot of the
+        # same build tells a draft that breaks the boot from a flake.
         for k in live:
-            results[k] = ("breaks-boot", 0)
-        return
+            n = read_counter(counters[k])
+            kill()
+            again, _ = boot(tag, timeout)
+            print(f"{tag}: {k[0]}:{k[1]} again, boot {again}", flush=True)
+            results[k] = ("breaks-boot" if again != "ok" else "flaky", n)
+        kill()
+        return any(results[k][0] == "breaks-boot" for k in live)
+    kill()
     h = len(live) // 2
-    test(live[:h], tag + "a", timeout, results)
-    test(live[h:], tag + "b", timeout, results)
+    found = test(live[:h], tag + "a", timeout, results)
+    found = test(live[h:], tag + "b", timeout, results) or found
+    if not found:
+        # the whole batch failed and no part of it does: two drafts that
+        # break only together, or a flake; the rows alone would read ran-ok
+        print(f"{tag}: failed as a whole, its halves boot: interaction or flake", flush=True)
+        for k in live:
+            if results.get(k, ("",))[0] in ("ran-ok", "not-run"):
+                results[k] = (results[k][0] + "?", results[k][1])
+    return found
 
 
 def main():
