@@ -1,29 +1,13 @@
 #include "include_asm.h"
-#include "emy/emy.h"
+#include "unk/DwfOutAtkFar.h"
 struct EmyMainVtbl3 {
     unsigned char m_pad[0x200];
     virtual void v1();
     virtual void v2();
     virtual unsigned int getType();
 };
-struct DwfOutStared : public EmyOut {
-    short m_unk38;
-    unsigned short m_unk3A;
-    int m_unk3C;
-    int m_unk40;
-    int m_unk44;
-};
 extern "C" void func_00167230(EmyOut *, int, float);
 extern const unsigned short D_002F1068[];
-
-struct DwfOutAtkFar : public EmyOut {
-    int m_unk38;                        // +0x38
-};
-
-struct DwfOutWin : public EmyOut {
-    int m_unk38;                        // +0x38
-    float m_unk3C;                      // +0x3C
-};
 
 struct DwfAtkFarParam {
     int m_target;                       // +0x00
@@ -79,7 +63,7 @@ INCLUDE_ASM("asm/nonmatchings/unk/DwfOutAtkFar", DwfOutAtkFar__vfunc_02);
 
 INCLUDE_ASM("asm/nonmatchings/unk/DwfOutAtkFar", DwfOutAtkFar__vfunc_03);
 
-extern "C" void DwfOutAtkFar__vfunc_04()
+void DwfOutAtkFar::exit()
 {
     func_00166AD0();
 }
@@ -103,8 +87,9 @@ extern "C" void func_00160998(DwfOutAtkFar *self, int *outState)
     }
 }
 
-extern "C" void DwfOutStared__vfunc_02(DwfOutStared *self)
+void DwfOutStared::enter()
 {
+    DwfOutStared *self = this;
     switch (((EmyMainVtbl3 *)self->m_owner)->getType()) {
     case 0:
         self->m_unk3C = 0;
@@ -199,13 +184,14 @@ extern "C" int DwfOutStared__vfunc_03(DwfOutStared *self)
 INCLUDE_ASM("asm/nonmatchings/unk/DwfOutAtkFar", DwfOutStared__vfunc_03);
 #endif
 
-extern "C" void DwfOutStared__vfunc_04()
+void DwfOutStared::exit()
 {
     func_00166AD0();
 }
 
-extern "C" void DwfOutWin__vfunc_02(DwfOutWin *self)
+void DwfOutWin::enter()
 {
+    DwfOutWin *self = this;
     if (*(int *)((char *)D_007B205C + 0x5CC) != 0) {
         func_001687BC(self, 0x44, 0);
         func_00166EB4(self, 0x64);
@@ -221,8 +207,9 @@ extern "C" void DwfOutWin__vfunc_02(DwfOutWin *self)
     self->m_unk04 = 0;
 }
 
-extern "C" int DwfOutWin__vfunc_03(DwfOutWin *self)
+int DwfOutWin::exec()
 {
+    DwfOutWin *self = this;
     if (*(int *)((char *)D_007B205C + 0x5CC) != 0) {
         func_00160E44(self);
     } else {
@@ -259,7 +246,7 @@ extern "C" void func_00160D94(DwfOutWin *self)
 
 INCLUDE_ASM("asm/nonmatchings/unk/DwfOutAtkFar", func_00160E44);
 
-extern "C" void DwfOutWin__vfunc_04()
+void DwfOutWin::exit()
 {
     func_00166AD0();
 }
@@ -290,23 +277,24 @@ extern "C" void DwfOutParts__vfunc_02(EmyOut *self)
 INCLUDE_ASM("asm/nonmatchings/unk/DwfOutAtkFar", DwfOutParts__vfunc_02);
 #endif
 
-extern "C" int DwfOutParts__vfunc_03()
+int DwfOutParts::exec()
 {
     return -1;
 }
 
-extern "C" void DwfOutParts__vfunc_04()
+void DwfOutParts::exit()
 {
     func_00166AD0();
 }
 
-extern "C" void DwfOutTest__vfunc_02(EmyOut *self)
+void DwfOutTest::enter()
 {
+    DwfOutTest *self = this;
     self->m_unk04 = 0;
     func_001680A0(self, 6, 0);
 }
 
-extern "C" int DwfOutTest__vfunc_03()
+int DwfOutTest::exec()
 {
     return -1;
 }
