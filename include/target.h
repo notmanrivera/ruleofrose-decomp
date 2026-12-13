@@ -69,6 +69,27 @@ typedef unsigned long long u_long64 __attribute__((aligned(8)));
 //   STATIC_ASSERT(sizeof(GamMan) == 0x22AC0, GamMan_size);
 #define STATIC_ASSERT(cond, name) typedef char ror_static_assert_##name[(cond) ? 1 : -1]
 
+// Code only the PS2 build has (asm directives, EE-only builtins), kept on
+// the line it had so the asserts' __LINE__ do not move. On a PC it becomes a
+// declaration, which is valid both at file scope and inside a function and
+// takes the line's ';', as INCLUDE_ASM does:
+//   PS2_ONLY(__asm__(".section .rodata\n    .align 3\n    .word 0, 0"));
+#ifdef TARGET_PS2
+#define PS2_ONLY(x) x
+#else
+#define PS2_ONLY(x) extern int ror_ps2_only_unused
+#endif
+
+// A zero u_long128. The EE type is an integer, so the PS2 build keeps the
+// plain `= 0` it matched with; on a PC it is a struct, and needs a value of
+// its own type:  m_stack[i] = U128_ZERO;
+#ifdef TARGET_PS2
+#define U128_ZERO 0
+#else
+static inline u_long128 ror_u128_zero() { u_long128 z = {{0, 0, 0, 0}}; return z; }
+#define U128_ZERO ror_u128_zero()
+#endif
+
 #define UNUSED __attribute__((unused))
 #define ALIGNED(n) __attribute__((aligned(n)))
 
