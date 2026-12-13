@@ -278,7 +278,7 @@ extern "C" int func_001FAC60(unsigned int, int, int, int, int, unsigned int, int
 
 static inline int HfmAnimDone(EmyOut *self, void *world)
 {
-    int ret = func_001D19A8(world, self->m_unk00);
+    int ret = func_001D19A8(world, self->m_id);
     if (ret != 0) {
         self->m_owner->m_unk2C = 1;
     }
@@ -777,7 +777,7 @@ void HfmOutWalk::enter()
     HfmOutWalk *self = this;
     func_00166DA4(self, 0x64);
     func_001680A0(self, 0xC, 0);
-    self->m_unk04 = 0;
+    self->m_step = 0;
     self->setStep(3);
     self->m_owner->m_unk150 = 0;
 }
@@ -791,7 +791,7 @@ int HfmOutWalk::exec()
     int r;
     int v;
 
-    state = self->m_unk04;
+    state = self->m_step;
     step = self->m_unk38 + 1;
     self->m_unk38 = step;
     switch (state) {
@@ -803,7 +803,7 @@ int HfmOutWalk::exec()
                 if (D_007A3350 != 0) {
                     v = D_007A3350->m_oid;
                 }
-                if (func_00169BAC(114.9999924f, 6.283185124397278f, 0, v, (void *)self->m_unk08) == 0) {
+                if (func_00169BAC(114.9999924f, 6.283185124397278f, 0, v, (void *)self->m_objStat) == 0) {
                     func_001670DC(self, sp, 0.0f);
                     self->setStep(1);
                     break;
@@ -856,7 +856,7 @@ extern "C" void func_00145A10(HfmOutWalk *self, float *out)
     func_00166B74(self, pSelfPos);
     minR = -574.99994f;
     maxR = 574.99994f;
-    func_001DA228((void *)self->m_unk08, 0x59, pos);
+    func_001DA228((void *)self->m_objStat, 0x59, pos);
     rx[0] = func_001044B8(minR, maxR);
     rz[0] = func_001044B8(minR, maxR);
     pScales = scales;
@@ -910,8 +910,8 @@ void HfmOutWalk::exit()
 
 void HfmOutWalk::setStep(int theStep)
 {
-    if (m_unk04 != theStep) {
-        m_unk04 = theStep;
+    if (m_step != theStep) {
+        m_step = theStep;
         m_unk38 = 0;
     }
 }
@@ -927,7 +927,7 @@ void HfmOutSlap::enter()
     func_00166DA4(self, 0x64);
     func_00166F50(self, self->m_unk14, 10.0f);
     self->m_owner->m_unk150 = 0;
-    self->m_unk04 = 0;
+    self->m_step = 0;
 }
 
 INCLUDE_ASM("asm/nonmatchings/unk/HfmMain", HfmOutSlap__vfunc_03);
@@ -941,7 +941,7 @@ void HfmOutBreak::enter()
 {
     HfmOutBreak *self = this;
     func_00166DA4(self, 0x64);
-    self->m_unk04 = 0;
+    self->m_step = 0;
     self->m_owner->setThinkEnable(0);
     self->m_owner->m_unk150 = 0;
 }
@@ -949,13 +949,13 @@ void HfmOutBreak::enter()
 int HfmOutBreak::exec()
 {
     HfmOutBreak *self = this;
-    int state = self->m_unk04;
+    int state = self->m_step;
 
     switch (state) {
         case 0:
             func_001680A0(self, 0x30, 0);
             func_001694CC(self, 0x2A);
-            self->m_unk04 = 1;
+            self->m_step = 1;
             break;
         case 1:
             if (HfmAnimDone(self, &D_007812C0) != 0) {
@@ -977,7 +977,7 @@ void HfmOutWalk2::enter()
     HfmOutWalk2 *self = this;
     func_00166DA4(self, 0x64);
     func_001680A0(self, 0xC, 0);
-    self->m_unk04 = 0;
+    self->m_step = 0;
     self->setStep(3);
     self->m_owner->m_unk150 = 0;
 }
@@ -990,7 +990,7 @@ int HfmOutWalk2::exec()
     int state;
     int r;
 
-    state = self->m_unk04;
+    state = self->m_step;
     step = self->m_unk38 + 1;
     self->m_unk38 = step;
     switch (state) {
@@ -1057,7 +1057,7 @@ extern "C" void func_00146628(HfmOutWalk2 *self, float *out)
     func_00166B74(self, pSelfPos);
     minR = -574.99994f;
     maxR = 574.99994f;
-    func_001DA228((void *)self->m_unk08, 0x59, pos);
+    func_001DA228((void *)self->m_objStat, 0x59, pos);
     rx[0] = func_001044B8(minR, maxR);
     rz[0] = func_001044B8(minR, maxR);
     pScales = scales;
@@ -1114,7 +1114,7 @@ extern "C" void func_00146944(HfmOutWalk2 *self, int anim)
     } else {
         v = 0.016666666f;
     }
-    func_001F603C(self->m_unk00, anim, -1, 0x100, v, 32769.0f, 1);
+    func_001F603C(self->m_id, anim, -1, 0x100, v, 32769.0f, 1);
 }
 
 void HfmOutWalk2::exit()
@@ -1124,8 +1124,8 @@ void HfmOutWalk2::exit()
 
 void HfmOutWalk2::setStep(int theStep)
 {
-    if (m_unk04 != theStep) {
-        m_unk04 = theStep;
+    if (m_step != theStep) {
+        m_step = theStep;
         m_unk38 = 0;
     }
 }
@@ -1196,18 +1196,18 @@ extern "C" void func_00146AE4(HfmOutRide *self)
     if (r < t0) {
         self->m_unk40 = 0;
         timer = func_00104394(0xA, 0x96, 3);
-        self->m_unk04 = 0;
+        self->m_step = 0;
         self->m_unk38 = timer;
     } else if (r < t1) {
         self->m_unk40 = 1;
         timer = func_00104394(0xA, 0x50, 3);
-        self->m_unk04 = 0;
+        self->m_step = 0;
         self->m_unk38 = timer;
     } else if (r < 0x55) {
-        self->m_unk04 = 0;
+        self->m_step = 0;
         self->m_unk40 = 2;
     } else {
-        self->m_unk04 = 0;
+        self->m_step = 0;
         self->m_unk40 = 3;
     }
     func_0010423C(0, 0x63);
@@ -1225,12 +1225,12 @@ extern "C" void func_00146BF0(HfmOutRide *self)
     if (func_0010423C(0, 0x63) < 0x4B) {
         self->m_unk40 = 0;
         timer = func_00104394(0xA, 0x96, 3);
-        self->m_unk04 = 0;
+        self->m_step = 0;
         self->m_unk38 = timer;
     } else {
         self->m_unk40 = 1;
         timer = func_00104394(0xA, 0x50, 3);
-        self->m_unk04 = 0;
+        self->m_step = 0;
         self->m_unk38 = timer;
     }
     func_00166F50(self, self->m_unk14, 114.9999924f);
@@ -1257,7 +1257,7 @@ extern "C" void func_00146C8C(HfmOutRide *self, float dist)
             func_00166C8C(self, stack.vec);
             func_0017C340(base + 0x9796C, stack.vec, &stack.sp10, 0, 40.0f, 0.0f);
             if (stack.sp14 != 0) {
-                func_001D89C4((void *)self->m_unk08, stack.vec);
+                func_001D89C4((void *)self->m_objStat, stack.vec);
             }
         }
     }
@@ -1298,9 +1298,9 @@ extern "C" void func_00147760(HfmOutRide *self)
     ((HfmMain *)self->m_owner)->m_unk238 = 1;
     func_001694CC(self, 0x39);
     self->m_owner->setThinkEnable(1);
-    func_001D1410(&D_007812C0, (unsigned int)self->m_unk00, 0x400);
+    func_001D1410(&D_007812C0, (unsigned int)self->m_id, 0x400);
     self->m_unk48 = 0;
-    self->m_unk04 = 7;
+    self->m_step = 7;
     {
         EmyMain *owner = self->m_owner;
         self->m_unk84 = 0;
@@ -1313,16 +1313,16 @@ extern "C" int func_00147840(HfmOutRide *self)
     float vec[4];
     int cells[2];
     int off = 0x8542C;
-    unsigned int state = self->m_unk04;
+    unsigned int state = self->m_step;
 
     if (state == 4 || state == 9 || state == 10) {
-        if (func_001442DC(self->m_unk00) != -1) {
+        if (func_001442DC(self->m_id) != -1) {
             func_00144308(1);
             func_00147760(self);
             return -1;
         }
     }
-    switch (self->m_unk04) {
+    switch (self->m_step) {
     case 0:
         if (self->m_unk24 != 0) {
             self->m_owner->m_unk1F0->stop();
@@ -1338,7 +1338,7 @@ extern "C" int func_00147840(HfmOutRide *self)
                 func_001694CC(self, 0x38);
                 func_001680A0(self, 0x1C, 0);
                 self->m_unk48 = 0;
-                self->m_unk04 = 1;
+                self->m_step = 1;
             }
         }
         break;
@@ -1425,13 +1425,13 @@ extern "C" void func_00147F00(HfmOutRide *self)
             self->stopVoice();
             func_001694CC(self, D_002EF418[func_0010423C(0, 4)]);
             func_001694CC(self, 0x38);
-            self->m_unk04 = 5;
+            self->m_step = 5;
             return;
         }
         if (sysState == 3) {
             self->stopVoice();
             func_001680A0(self, (self->m_unk60 == 0) ? 0x21 : 0x22, 0x100);
-            self->m_unk04 = 9;
+            self->m_step = 9;
         }
     }
 }
@@ -1445,14 +1445,14 @@ extern "C" void func_00148060(HfmOutRide *self)
     self->m_unk48 = frame;
     if (frame == self->m_unk4C) {
         func_001694CC(self, 0x10);
-        func_001FAC60(0xB, self->m_unk00, 0, 0, 0x2B, (unsigned int)self->m_unk14, 0);
+        func_001FAC60(0xB, self->m_id, 0, 0, 0x2B, (unsigned int)self->m_unk14, 0);
         self->m_unk48 = 0;
         left = self->m_unk70 - 1;
         self->m_unk70 = left;
         if (left == 0) {
-            self->m_unk04 = 3;
+            self->m_step = 3;
         } else {
-            self->m_unk04 = 6;
+            self->m_step = 6;
         }
     }
 }
@@ -1481,7 +1481,7 @@ extern "C" void func_001480E0(HfmOutRide *self)
             func_001694CC(self, 0x38);
             nextState = 5;
         }
-        self->m_unk04 = nextState;
+        self->m_step = nextState;
     }
 }
 
@@ -1497,9 +1497,9 @@ extern "C" void func_001481B8(HfmOutRide *self)
     }
     if (HfmAnimDone(self, &D_007812C0) != 0) {
         ((HfmMain *)self->m_owner)->m_unk238 = 0;
-        func_001D10D0(&D_007812C0, (unsigned int)self->m_unk00, 0x40);
-        func_001D1410(&D_007812C0, (unsigned int)self->m_unk00, 0x10000000);
-        func_001D1410(&D_007812C0, (unsigned int)self->m_unk00, 0x04000000);
+        func_001D10D0(&D_007812C0, (unsigned int)self->m_id, 0x40);
+        func_001D1410(&D_007812C0, (unsigned int)self->m_id, 0x10000000);
+        func_001D1410(&D_007812C0, (unsigned int)self->m_id, 0x04000000);
         func_00146AE4(self);
     }
 }
@@ -1543,7 +1543,7 @@ extern "C" void func_0014837C(HfmOutRide *self)
         }
     } else if (self->m_unk6C <= 0) {
         self->stopVoice();
-        func_001FAC60(0xB, self->m_unk00, 0, 0, 0x2B, (unsigned int)self->m_unk14, 0);
+        func_001FAC60(0xB, self->m_id, 0, 0, 0x2B, (unsigned int)self->m_unk14, 0);
         func_001680A0(self, (self->m_unk60 == 0) ? 0x24 : 0x25, 0x100);
         func_00148450(self);
     }
@@ -1554,11 +1554,11 @@ extern "C" int func_00148450(HfmOutRide *self)
     int r;
 
     if (func_0010423C(0, 0x63) < 0x1E) {
-        self->m_unk04 = 0xA;
+        self->m_step = 0xA;
         self->m_unk6C = func_0010423C(0x14, 0x28);
         return func_001680A0(self, 0x23, 0x100);
     }
-    self->m_unk04 = 4;
+    self->m_step = 4;
     r = func_0010423C(0, 0x63);
     if (r < 0x27) {
         self->m_unk68 = 0x14;
@@ -1590,7 +1590,7 @@ extern "C" int func_001484EC(HfmOutRide *self)
     } stack;
     int off = 0x8542C;
 
-    switch (self->m_unk04) {
+    switch (self->m_step) {
         case 0:
             if (self->m_unk24 != 0) {
                 self->m_owner->m_unk1F0->stop();
@@ -1605,7 +1605,7 @@ extern "C" int func_001484EC(HfmOutRide *self)
                     self->m_unk48 = 0;
                     func_001680A0(self, 0x18, 0);
                     func_001694CC(self, 0x13);
-                    self->m_unk04 = 1;
+                    self->m_step = 1;
                 }
             }
             break;
@@ -1639,13 +1639,13 @@ extern "C" void func_00148A00(HfmOutRide *self)
     }
     func_001680A0(self, 0x19, 0);
     func_001694CC(self, 0x37);
-    func_001D10D0(&D_007812C0, (unsigned int)self->m_unk00, 0x40);
-    func_001D1410(&D_007812C0, (unsigned int)self->m_unk00, 0x10000000);
-    func_001D1410(&D_007812C0, (unsigned int)self->m_unk00, 0x04000000);
+    func_001D10D0(&D_007812C0, (unsigned int)self->m_id, 0x40);
+    func_001D1410(&D_007812C0, (unsigned int)self->m_id, 0x10000000);
+    func_001D1410(&D_007812C0, (unsigned int)self->m_id, 0x04000000);
     self->m_owner->setThinkEnable(1);
     self->m_unk48 = 0;
     self->m_unk84 = 0;
-    self->m_unk04 = 4;
+    self->m_step = 4;
 }
 
 extern "C" void func_00148AF0(HfmOutRide *self)
@@ -1653,7 +1653,7 @@ extern "C" void func_00148AF0(HfmOutRide *self)
     int sysState;
     int timer;
 
-    if (func_001442DC(self->m_unk00) != -1) {
+    if (func_001442DC(self->m_id) != -1) {
         func_00144308(1);
         return func_00148A00(self);
     }
@@ -1666,7 +1666,7 @@ extern "C" void func_00148AF0(HfmOutRide *self)
             self->m_unk48 = 0;
             func_001680A0(self, 0x35, 0);
             func_001694CC(self, 0x13);
-            self->m_unk04 = 3;
+            self->m_step = 3;
             return;
         }
         if (sysState == 3) {
@@ -1685,19 +1685,19 @@ extern "C" void func_00148BD0(HfmOutRide *self)
     frame = self->m_unk48 + 1;
     self->m_unk48 = frame;
     if (frame == 0x12) {
-        func_00180EA8(&D_007B2580, self->m_unk2C);
+        func_00180EA8(&D_007B2580, self->m_voiceHandle);
         func_001694CC(self, 0x10);
         if (self->m_unk60 == 0) {
-            func_001FAC60(0xBU, self->m_unk00, 0, 0, 0x29, (unsigned int)self->m_unk14, 0);
+            func_001FAC60(0xBU, self->m_id, 0, 0, 0x29, (unsigned int)self->m_unk14, 0);
         } else {
-            func_001FAC60(0xBU, self->m_unk00, 0, 0, 0x2A, (unsigned int)self->m_unk14, 0);
+            func_001FAC60(0xBU, self->m_id, 0, 0, 0x2A, (unsigned int)self->m_unk14, 0);
         }
         self->m_unk68 = func_0010423C(0x14, 0x28);
     }
     if (HfmAnimDone(self, &D_007812C0) != 0) {
         func_001680A0(self, 0x1A, 0x100);
         self->m_unk48 = 0;
-        self->m_unk04 = 2;
+        self->m_step = 2;
     }
 }
 
@@ -1736,7 +1736,7 @@ void HfmOutDead::enter()
     HfmEffParam param;
     int off = 0x837E0;
 
-    func_001DA228((void *)self->m_unk08, 5, &vec);
+    func_001DA228((void *)self->m_objStat, 5, &vec);
     {
         float f1 = -1.0f;
         register int z PS2_REG("$6") = vec.z;
@@ -1757,14 +1757,14 @@ void HfmOutDead::enter()
     param.m_unk08 = 0;
     func_00176CC8((char *)&D_006FBD80 + off, &param);
     self->m_owner->m_unk0C = 0;
-    func_001D1410(&D_007812C0, (unsigned int)self->m_unk00, 0x40);
-    func_001D10D0(&D_007812C0, (unsigned int)self->m_unk00, 0x10000000);
-    func_001D10D0(&D_007812C0, (unsigned int)self->m_unk00, 0x400);
+    func_001D1410(&D_007812C0, (unsigned int)self->m_id, 0x40);
+    func_001D10D0(&D_007812C0, (unsigned int)self->m_id, 0x10000000);
+    func_001D10D0(&D_007812C0, (unsigned int)self->m_id, 0x400);
     func_001680A0(self, 0x31, 0x100);
     func_00165570(self->m_owner);
     self->m_owner->m_unk150 = 0;
-    ((EmyObjStatView *)self->m_unk08)->m_flags |= 0x400;
-    ((EmyObjStatView *)self->m_unk08)->m_flags |= 0x2000;
+    ((EmyObjStatView *)self->m_objStat)->m_flags |= 0x400;
+    ((EmyObjStatView *)self->m_objStat)->m_flags |= 0x2000;
 }
 
 int HfmOutDead::exec()
@@ -1783,17 +1783,17 @@ void HfmOutWin::enter()
     self->m_unk38 = func_001044B8(114.99999237060547f, 172.49998474121094f);
     func_00166DA4(self, 0x64);
     func_00166F50(self, self->m_unk14, self->m_unk38);
-    self->m_unk04 = 0;
+    self->m_step = 0;
     self->m_owner->m_unk150 = 0;
 }
 
 int HfmOutWin::exec()
 {
     HfmOutWin *self = this;
-    if ((self->m_unk04 == 0) && (self->m_unk24 != 0)) {
+    if ((self->m_step == 0) && (self->m_unk24 != 0)) {
         self->m_owner->m_unk1F0->stop();
         func_001680A0(self, 0x16, 0x100);
-        self->m_unk04 = 1;
+        self->m_step = 1;
     }
     return -1;
 }
@@ -1806,7 +1806,7 @@ void HfmOutWin::exit()
 void HfmOutBitten::enter()
 {
     HfmOutBitten *self = this;
-    self->m_unk04 = 0;
+    self->m_step = 0;
     func_001680A0(self, 0xD, 0x100);
 }
 
@@ -1814,39 +1814,39 @@ int HfmOutBitten::exec()
 {
     HfmOutBitten *self = this;
     int ret = -1;
-    if (func_001442DC(self->m_unk00) == -1 && self->m_unk04 == 0) {
+    if (func_001442DC(self->m_id) == -1 && self->m_step == 0) {
         func_00144308(1);
         return 7;
     }
-    switch (self->m_unk04) {
+    switch (self->m_step) {
     case 0:
         func_001693EC(self, 0xA, 0x19, 0x32);
         if (func_00145814((HfmMain *)self->m_owner) == 0) {
             self->stopVoice();
             self->m_owner->setThinkEnable(0);
-            func_001D10D0(&D_007812C0, (unsigned int)self->m_unk00, 0x400);
+            func_001D10D0(&D_007812C0, (unsigned int)self->m_id, 0x400);
             func_001680A0(self, 0xE, 0);
             self->m_unk38 = 0x19;
             func_001694CC(self, 0x12);
-            self->m_unk04 = 1;
+            self->m_step = 1;
         }
         break;
     case 1:
         self->m_owner->setThinkEnable(0);
-        func_001D10D0(&D_007812C0, (unsigned int)self->m_unk00, 0x400);
+        func_001D10D0(&D_007812C0, (unsigned int)self->m_id, 0x400);
         if (--self->m_unk38 == 0) {
-            func_001FAC60(0xBU, self->m_unk00, 0, 0, 0x2D, (unsigned int)D_007812C0.m_dog->m_oid, 0);
+            func_001FAC60(0xBU, self->m_id, 0, 0, 0x2D, (unsigned int)D_007812C0.m_dog->m_oid, 0);
             func_00144308(0);
-            self->m_unk04 = 2;
+            self->m_step = 2;
         }
         break;
     case 2:
         self->m_owner->setThinkEnable(0);
-        func_001D10D0(&D_007812C0, (unsigned int)self->m_unk00, 0x400);
+        func_001D10D0(&D_007812C0, (unsigned int)self->m_id, 0x400);
         if (HfmAnimDone(self, &D_007812C0) != 0) {
             ret = 7;
             self->m_owner->setThinkEnable(1);
-            func_001D1410(&D_007812C0, (unsigned int)self->m_unk00, 0x400);
+            func_001D1410(&D_007812C0, (unsigned int)self->m_id, 0x400);
         }
         break;
     }
@@ -1865,7 +1865,7 @@ void HfmOutCounter::enter()
     func_001680A0(self, 0x34, 0);
     func_001694CC(self, 0x13);
     self->m_unk38 = 0;
-    self->m_unk04 = 0;
+    self->m_step = 0;
     self->m_owner->setThinkEnable(0);
     self->m_unk40 = 0;
     self->m_unk3C = 0;
@@ -1877,47 +1877,47 @@ int HfmOutCounter::exec()
     HfmOutCounter *self = this;
     int ret = -1;
 
-    switch (self->m_unk04) {
+    switch (self->m_step) {
     case 0:
         self->m_unk38++;
         self->m_owner->setThinkEnable(0);
-        func_001D10D0(&D_007812C0, (unsigned int)self->m_unk00, 0x400);
+        func_001D10D0(&D_007812C0, (unsigned int)self->m_id, 0x400);
         if ((float)HfmInRange(self->m_unk38, 8, 0x17) != 0.0f) {
             if (self->m_unk3C == 0 && func_00118FEC__9MagSystem(&D_006E9840) != 9) {
                 self->m_unk3C = 1;
                 register unsigned int pcOid PS2_REG("$6") = (D_007812C0.m_pc != 0) ? D_007812C0.m_pc->m_oid : 0;
                 unsigned int targetPc = pcOid;
-                if (func_00169F94((unsigned int)self->m_unk00, 1, pcOid, 126.4999924f) != 0) {
+                if (func_00169F94((unsigned int)self->m_id, 1, pcOid, 126.4999924f) != 0) {
                     func_001694CC(self, 0x10);
-                    func_001FAC60(0xBU, self->m_unk00, 0, 0, 0x2C, targetPc, 0);
+                    func_001FAC60(0xBU, self->m_id, 0, 0, 0x2C, targetPc, 0);
                 }
             }
             if (self->m_unk40 == 0 && func_00119090__9MagSystem(&D_006E9840) != 0xA && func_00119090__9MagSystem(&D_006E9840) != 0xD) {
                 self->m_unk40 = 1;
                 unsigned int targetDog = (D_007A3354 != 0) ? D_007A3354->m_oid : 0;
-                if (func_00169F94((unsigned int)self->m_unk00, 1, targetDog, 126.4999924f) != 0) {
+                if (func_00169F94((unsigned int)self->m_id, 1, targetDog, 126.4999924f) != 0) {
                     func_001694CC(self, 0x10);
-                    func_001FAC60(0xBU, self->m_unk00, 0, 0, 0x2C, targetDog, 0);
+                    func_001FAC60(0xBU, self->m_id, 0, 0, 0x2C, targetDog, 0);
                 }
             }
         }
         if (self->m_unk38 == 0x17) {
             self->m_unk38 = 0;
-            self->m_unk04 = 2;
+            self->m_step = 2;
         }
         break;
     case 2:
         if ((unsigned int)self->m_unk38 < 0x1CU) {
             self->m_owner->setThinkEnable(0);
-            func_001D10D0(&D_007812C0, (unsigned int)self->m_unk00, 0x400);
+            func_001D10D0(&D_007812C0, (unsigned int)self->m_id, 0x400);
         } else {
             self->m_owner->setThinkEnable(1);
-            func_001D1410(&D_007812C0, (unsigned int)self->m_unk00, 0x400);
+            func_001D1410(&D_007812C0, (unsigned int)self->m_id, 0x400);
         }
         if (HfmAnimDone(self, &D_007812C0) != 0) {
             ret = 7;
             self->m_owner->setThinkEnable(1);
-            func_001D1410(&D_007812C0, (unsigned int)self->m_unk00, 0x400);
+            func_001D1410(&D_007812C0, (unsigned int)self->m_id, 0x400);
             self->m_owner->setThinkEnable(1);
         }
         break;
@@ -1933,7 +1933,7 @@ void HfmOutCounter::exit()
 void HfmOutTest::enter()
 {
     HfmOutTest *self = this;
-    self->m_unk04 = 0;
+    self->m_step = 0;
     func_001680A0(self, 0x10, 0);
     self->m_owner->m_unk150 = 0;
 }

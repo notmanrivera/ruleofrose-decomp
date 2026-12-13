@@ -333,12 +333,12 @@ void BdlOutWalk::enter()
 {
     BdlOutWalk *self = this;
     func_0014BE48(self, 1);
-    self->m_unk04 = 0;
+    self->m_step = 0;
 }
 
 static inline int checkHit(BdlOutWalk *self)
 {
-    int r = func_001D19A8(&D_007812C0, self->m_unk00);
+    int r = func_001D19A8(&D_007812C0, self->m_id);
     if (r) {
         self->m_owner->m_unk2C = 1;
     }
@@ -349,7 +349,7 @@ int BdlOutWalk::exec()
 {
     BdlOutWalk *self = this;
     float vec[4];
-    int step = self->m_unk04;
+    int step = self->m_step;
     self->m_unk38++;
 
     switch (step) {
@@ -413,7 +413,7 @@ extern "C" void func_0014BAF8(BdlOutWalk *self, float *out)
     func_00166B74(self, pSelfPos);
     minR = -500.0f;
     maxR = 500.0f;
-    func_001DA228((void *)self->m_unk08, 0x59, pos);
+    func_001DA228((void *)self->m_objStat, 0x59, pos);
     rx[0] = func_001044B8(minR, maxR);
     rz[0] = func_001044B8(minR, maxR);
     if (scales[0] > 0.0f) {
@@ -473,7 +473,7 @@ extern "C" void func_0014BE48(BdlOutWalk *self, int anim)
     } else {
         v = 0.016666666f;
     }
-    func_001F603C(self->m_unk00, anim, -1, 0x100, v, 32769.0f, 1);
+    func_001F603C(self->m_id, anim, -1, 0x100, v, 32769.0f, 1);
 }
 
 void BdlOutWalk::exit()
@@ -483,8 +483,8 @@ void BdlOutWalk::exit()
 
 extern "C" void func_0014BED0(BdlOutWalk *self, int state)
 {
-    if (self->m_unk04 != state) {
-        self->m_unk04 = state;
+    if (self->m_step != state) {
+        self->m_step = state;
         self->m_unk38 = 0;
     }
 }
@@ -494,7 +494,7 @@ void BdlOutStared::enter()
     BdlOutStared *self = this;
     BdlVtblEntry *vt;
 
-    self->m_unk04 = 0;
+    self->m_step = 0;
     vt = (BdlVtblEntry *)((char *)self->m_vtbl + 0x18);
     ((int (*)(void *))vt->m_fn)((char *)self + vt->m_delta);
 }
@@ -504,14 +504,14 @@ int BdlOutStared::exec()
     BdlOutStared *self = this;
     float ang;
 
-    switch (self->m_unk04) {
+    switch (self->m_step) {
         case 0:
             if (func_0014C0A4(self, &ang, 0.52359876f) == 0) {
-                func_001F13A8(self->m_unk00, (ang >= 0.0f) ? 9 : 8, 0, 1, ang, 1.5f, 32769.0f);
-                self->m_unk04 = 1;
+                func_001F13A8(self->m_id, (ang >= 0.0f) ? 9 : 8, 0, 1, ang, 1.5f, 32769.0f);
+                self->m_step = 1;
             } else {
                 func_001680A0(self, 0x17, 0x100);
-                self->m_unk04 = 2;
+                self->m_step = 2;
             }
             break;
         case 1:
@@ -520,7 +520,7 @@ int BdlOutStared::exec()
             }
             if (self->m_unk24 != 0) {
                 func_001680A0(self, 0x17, 0x100);
-                self->m_unk04 = 2;
+                self->m_step = 2;
             }
             break;
         case 2:
@@ -528,12 +528,12 @@ int BdlOutStared::exec()
                 return -1;
             }
             self->m_unk38 = 0;
-            self->m_unk04 = 3;
+            self->m_step = 3;
             break;
         case 3:
             func_001693EC(self, 8, 0x18, 9);
             if (func_00144244() != 0) {
-                self->m_unk04 = 0;
+                self->m_step = 0;
                 break;
             }
             if (++self->m_unk38 >= 0x3C) {
@@ -560,7 +560,7 @@ extern "C" int func_0014C0A4(BdlOutStared *self, float *outAngle, float limit)
 
     func_00166B74(self, posA);
     func_0016A7AC(posB);
-    yaw = func_0010A650__8DogActor(&g_magSystem->m_actors[((EmyObjStatView *)self->m_unk08)->m_actorId]);
+    yaw = func_0010A650__8DogActor(&g_magSystem->m_actors[((EmyObjStatView *)self->m_objStat)->m_actorId]);
     ang = func_0026CB00(posB[0] - posA[0], posB[2] - posA[2]) - yaw;
     if (ang < -3.14159265358979323846) {
         ang += 6.28318530717958647692;

@@ -138,9 +138,9 @@ struct EmyMainVtbl3 {
 
 // Base enemy state/output handler (size 0x38, vtable at +0x34).
 struct EmyOut {
-    int m_unk00;                        // +0x00
-    int m_unk04;                        // +0x04
-    int m_unk08;                        // +0x08
+    int m_id;                           // +0x00
+    int m_step;                         // +0x04
+    int m_objStat;                      // +0x08
     EmyMain *m_owner;                   // +0x0C
     int m_unk10;                        // +0x10
     int m_unk14;                        // +0x14
@@ -149,8 +149,8 @@ struct EmyOut {
     int m_unk20;                        // +0x20
     int m_unk24;                        // +0x24
     int m_unk28;                        // +0x28
-    int m_unk2C;                        // +0x2C
-    int m_unk30;                        // +0x30
+    int m_voiceHandle;                  // +0x2C
+    int m_voiceWait;                    // +0x30
     void *m_vtbl;                       // +0x34 (_vt$6EmyOut / derived)
 
     void stopVoice();

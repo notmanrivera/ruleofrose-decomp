@@ -114,15 +114,15 @@ block_5:
 
 void EmyOut::stopVoice()
 {
-    func_00180EA8((int)&D_007B2580, m_unk2C);
-    m_unk2C = -1;
-    m_unk30 = func_0010423C(8, 0x18);
+    func_00180EA8((int)&D_007B2580, m_voiceHandle);
+    m_voiceHandle = -1;
+    m_voiceWait = func_0010423C(8, 0x18);
 }
 
 
 void EmyOut::setVoiceWait(int theWait)
 {
-    m_unk30 = theWait;
+    m_voiceWait = theWait;
 }
 
 

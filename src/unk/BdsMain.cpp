@@ -378,12 +378,12 @@ void BdsOutWalk::enter()
 {
     BdsOutWalk *self = this;
     func_0014A78C(self, 1);
-    self->m_unk04 = 0;
+    self->m_step = 0;
 }
 
 static inline int checkHitWalk(BdsOutWalk *self)
 {
-    int r = func_001D19A8(&D_007812C0, self->m_unk00);
+    int r = func_001D19A8(&D_007812C0, self->m_id);
     if (r) {
         self->m_owner->m_unk2C = 1;
     }
@@ -394,7 +394,7 @@ int BdsOutWalk::exec()
 {
     BdsOutWalk *self = this;
     float vec[4];
-    int step = self->m_unk04;
+    int step = self->m_step;
     self->m_unk38++;
 
     switch (step) {
@@ -461,7 +461,7 @@ extern "C" void func_0014A450(BdsOutWalk *self, float *out)
     func_00166B74(self, pSelfPos);
     minR = -500.0f;
     maxR = 500.0f;
-    func_001DA228((void *)self->m_unk08, 0x59, pos);
+    func_001DA228((void *)self->m_objStat, 0x59, pos);
     rx[0] = func_001044B8(minR, maxR);
     rz[0] = func_001044B8(minR, maxR);
     for (i = 0; i < 4; i++) {
@@ -517,7 +517,7 @@ extern "C" void func_0014A78C(BdsOutWalk *self, int anim)
     } else {
         v = 0.016666666f;
     }
-    func_001F603C(self->m_unk00, anim, -1, 0x100, v, 32769.0f, 1);
+    func_001F603C(self->m_id, anim, -1, 0x100, v, 32769.0f, 1);
 }
 
 void BdsOutWalk::exit()
@@ -527,8 +527,8 @@ void BdsOutWalk::exit()
 
 extern "C" void func_0014A814(BdsOutWalk *self, int state)
 {
-    if (self->m_unk04 != state) {
-        self->m_unk04 = state;
+    if (self->m_step != state) {
+        self->m_step = state;
         self->m_unk38 = 0;
     }
 }
@@ -538,7 +538,7 @@ void BdsOutStared::enter()
     BdsOutStared *self = this;
     BdsVtblEntry *vt;
 
-    self->m_unk04 = 0;
+    self->m_step = 0;
     vt = (BdsVtblEntry *)((char *)self->m_vtbl + 0x18);
     ((int (*)(void *))vt->m_fn)((char *)self + vt->m_delta);
 }
@@ -548,14 +548,14 @@ int BdsOutStared::exec()
     BdsOutStared *self = this;
     float ang;
 
-    switch (self->m_unk04) {
+    switch (self->m_step) {
         case 0:
             if (func_0014A9E8(self, &ang, 0.52359876f) == 0) {
-                func_001F13A8(self->m_unk00, (ang >= 0.0f) ? 9 : 8, 0, 1, ang, 1.5f, 32769.0f);
-                self->m_unk04 = 1;
+                func_001F13A8(self->m_id, (ang >= 0.0f) ? 9 : 8, 0, 1, ang, 1.5f, 32769.0f);
+                self->m_step = 1;
             } else {
                 func_001680A0(self, 0x17, 0x100);
-                self->m_unk04 = 2;
+                self->m_step = 2;
             }
             break;
         case 1:
@@ -564,7 +564,7 @@ int BdsOutStared::exec()
             }
             if (self->m_unk24 != 0) {
                 func_001680A0(self, 0x17, 0x100);
-                self->m_unk04 = 2;
+                self->m_step = 2;
             }
             break;
         case 2:
@@ -572,12 +572,12 @@ int BdsOutStared::exec()
                 return -1;
             }
             self->m_unk38 = 0;
-            self->m_unk04 = 3;
+            self->m_step = 3;
             break;
         case 3:
             func_001693EC(self, 8, 0x18, 9);
             if (func_00144244() == 0) {
-                self->m_unk04 = 0;
+                self->m_step = 0;
                 break;
             }
             if (++self->m_unk38 >= 0x3C) {
@@ -604,7 +604,7 @@ extern "C" int func_0014A9E8(BdsOutStared *self, float *outAngle, float limit)
 
     func_00166B74(self, posA);
     func_0016A7AC(posB);
-    yaw = func_0010A650__8DogActor(&g_magSystem->m_actors[((EmyObjStatView *)self->m_unk08)->m_actorId]);
+    yaw = func_0010A650__8DogActor(&g_magSystem->m_actors[((EmyObjStatView *)self->m_objStat)->m_actorId]);
     ang = func_0026CB00(posB[0] - posA[0], posB[2] - posA[2]) - yaw;
     if (ang < -3.14159265358979323846) {
         ang += 6.28318530717958647692;
@@ -668,7 +668,7 @@ void BdsOutAtk::enter()
     self->m_unk40 = 0;
     self->m_unk3C = 0;
     func_00166DA4(self, 0x64);
-    self->m_unk04 = 0;
+    self->m_step = 0;
     func_00166F50(self, self->m_unk14, 75.0f);
     self->m_unk38 = 0;
     func_001694CC(self, 0xB);
@@ -688,17 +688,17 @@ void BdsOutWin::enter()
 
     func_001680A0(self, 0x15, 0x100);
     id = func_001694CC(self, 0xD);
-    self->m_unk2C = id;
+    self->m_voiceHandle = id;
     func_00180EEC(&D_007B2580, id, 1);
-    self->m_unk04 = 1;
+    self->m_step = 1;
 }
 
 int BdsOutWin::exec()
 {
     BdsOutWin *self = this;
-    if ((self->m_unk04 == 0) && (func_001679B4(self, self->m_unk14, 1, self->m_unk38, 0.7853981405496597f) != 0)) {
+    if ((self->m_step == 0) && (func_001679B4(self, self->m_unk14, 1, self->m_unk38, 0.7853981405496597f) != 0)) {
         self->m_owner->m_unk1F0->stop();
-        self->m_unk04 = 1;
+        self->m_step = 1;
     }
     return -1;
 }
@@ -715,7 +715,7 @@ void BdsOutDead::enter()
     BdsDeadEffParam param;
     int off = 0x837E0;
 
-    func_001DA228((void *)self->m_unk08, 5, &vec);
+    func_001DA228((void *)self->m_objStat, 5, &vec);
     {
         float f1 = -1.0f;
         long long xy = vec.xy;
@@ -736,12 +736,12 @@ void BdsOutDead::enter()
     param.m_unk08 = 0;
     func_00176CC8(D_006FBD80 + off, &param);
     self->m_owner->m_unk0C = 0;
-    func_001D1410(&D_007812C0, (unsigned int)self->m_unk00, 0x40);
-    func_001D10D0(&D_007812C0, (unsigned int)self->m_unk00, 0x10000000);
-    func_001D10D0(&D_007812C0, (unsigned int)self->m_unk00, 0x400);
+    func_001D1410(&D_007812C0, (unsigned int)self->m_id, 0x40);
+    func_001D10D0(&D_007812C0, (unsigned int)self->m_id, 0x10000000);
+    func_001D10D0(&D_007812C0, (unsigned int)self->m_id, 0x400);
     func_00165570(self->m_owner);
-    ((EmyObjStatView *)self->m_unk08)->m_flags |= 0x400;
-    ((EmyObjStatView *)self->m_unk08)->m_flags |= 0x2000;
+    ((EmyObjStatView *)self->m_objStat)->m_flags |= 0x400;
+    ((EmyObjStatView *)self->m_objStat)->m_flags |= 0x2000;
     func_001687BC(self, (self->m_owner->m_unk18 != 0) ? 0xA : 0xB, 0x100);
 }
 

@@ -16,7 +16,7 @@ extern "C" void func_001DA740(ACHRstat *, int, void *);
 extern "C" void func_001683E8(EmyOutView *);
 static inline int DwfAnimDone(GamMan *world, EmyOut *obj)
 {
-    int r = func_001D19A8((int)world, obj->m_unk00);
+    int r = func_001D19A8((int)world, obj->m_id);
     if (r) {
         obj->m_owner->m_unk2C = 1;
     }
@@ -57,17 +57,17 @@ extern "C" void DwfOutAtkFar__vfunc_02(DwfOutAtkFar *self)
     int val;
     self->m_unk38 = func_0010423C(0x5A, 0x96);
     func_00166EB4(self, 0x64);
-    func_001DA228((void *)self->m_unk08, 0x67, &val);
-    int f = *(int *)((char *)self->m_unk08 + 0x3EC);
+    func_001DA228((void *)self->m_objStat, 0x67, &val);
+    int f = *(int *)((char *)self->m_objStat + 0x3EC);
     int b1 = f & 0x10;
     int b0 = f & 8;
     if (b0 && b1) {
-        self->m_unk04 = 3;
+        self->m_step = 3;
     } else if (val != 0) {
-        self->m_unk04 = 0;
+        self->m_step = 0;
         func_00166F50(self, self->m_unk14, 150.0f);
     } else {
-        self->m_unk04 = 3;
+        self->m_step = 3;
     }
 }
 #else
@@ -79,7 +79,7 @@ extern "C" int DwfOutAtkFar__vfunc_03(DwfOutAtkFar *self)
     unsigned short s;
     int ret = -1;
 
-    switch (self->m_unk04) {
+    switch (self->m_step) {
     case 0:
         if (self->m_unk24 != 0) {
             self->m_owner->m_unk1F0->stop();
@@ -91,15 +91,15 @@ extern "C" int DwfOutAtkFar__vfunc_03(DwfOutAtkFar *self)
         }
         break;
     case 1:
-        if (func_001E7D7C(&D_007A3D80, ((DwfObjStatView *)self->m_unk08)->m_unk3E0) == 0) {
+        if (func_001E7D7C(&D_007A3D80, ((DwfObjStatView *)self->m_objStat)->m_unk3E0) == 0) {
             int val;
-            func_001DA228((void *)self->m_unk08, 0x67, &val);
+            func_001DA228((void *)self->m_objStat, 0x67, &val);
             func_001D1410(&D_007812C0, (unsigned int)val, 0x04000000);
             self->m_owner->setThinkEnable(1);
             s = 0xA00;
-            func_001DA740((ACHRstat *)self->m_unk08, 0x66, &s);
+            func_001DA740((ACHRstat *)self->m_objStat, 0x66, &s);
             val = 0;
-            func_001DA740((ACHRstat *)self->m_unk08, 0x67, &val);
+            func_001DA740((ACHRstat *)self->m_objStat, 0x67, &val);
             ret = 0x16;
         }
         break;
@@ -108,11 +108,11 @@ extern "C" int DwfOutAtkFar__vfunc_03(DwfOutAtkFar *self)
             register float dist PS2_REG("$f12") = 150.0f;
             register int mode PS2_REG("$4") = 1;
             register float angle PS2_REG("$f13") = 0.39269906282424927f;
-            if (func_00169BAC(mode, self->m_unk14, (void *)self->m_unk08, dist, angle) != 0) {
+            if (func_00169BAC(mode, self->m_unk14, (void *)self->m_objStat, dist, angle) != 0) {
                 func_00160998(self, &ret);
             } else if (DwfAnimDone(&D_007812C0, self)) {
                 if (self->m_unk3C >= 3 || func_0010423C(0, 0x63) >= 0x28) {
-                    self->m_unk04 = 0;
+                    self->m_step = 0;
                     func_00166EB4(self, 0x64);
                     func_00166F50(self, self->m_unk14, 150.0f);
                     self->m_unk3C = 0;
@@ -139,16 +139,16 @@ void DwfOutAtkFar::exit()
 extern "C" void func_00160998(DwfOutAtkFar *self, int *outState)
 {
     int val;
-    func_001DA228((void *)self->m_unk08, 0x67, &val);
+    func_001DA228((void *)self->m_objStat, 0x67, &val);
     if (val != 0) {
         DwfAtkFarParam arg;
-        self->m_unk04 = 1;
+        self->m_step = 1;
         arg.m_angle = 1.5707963109016418f;
         arg.m_unk08 = 0x15;
         arg.m_dist = 20.0f;
         arg.m_target = self->m_unk14;
         self->m_owner->setThinkEnable(0);
-        TskAttack::create(self->m_unk00, &arg);
+        TskAttack::create(self->m_id, &arg);
         func_001694CC(self, 0xB);
     } else {
         *outState = 0x16;
@@ -173,11 +173,11 @@ void DwfOutStared::enter()
         break;
     }
     func_00167230(self, 1, 0.39269907027482986f);
-    self->m_unk04 = 0;
+    self->m_step = 0;
     self->m_unk38 = 0;
     self->m_unk44 = 0;
     int idx = func_0010423C(0, 2);
-    self->m_unk30 = 0;
+    self->m_voiceWait = 0;
     self->m_unk3A = D_002F1068[idx];
 }
 
@@ -192,11 +192,11 @@ extern "C" int DwfOutStared__vfunc_03(DwfOutStared *self)
 {
     int ret = -1;
 
-    switch (self->m_unk04) {
+    switch (self->m_step) {
     case 0:
         if (self->m_unk28 != 0) {
-            ((EmyOut *)self->m_owner->m_unk1F8)->m_unk04 = 0;
-            DwfAchrView *achr = (DwfAchrView *)self->m_unk08;
+            ((EmyOut *)self->m_owner->m_unk1F8)->m_step = 0;
+            DwfAchrView *achr = (DwfAchrView *)self->m_objStat;
             int flags = achr->m_unk3EC;
             int motion;
             if (flags & 8) {
@@ -220,7 +220,7 @@ extern "C" int DwfOutStared__vfunc_03(DwfOutStared *self)
             }
         play:
             func_001687BC(self, motion, 0x100);
-            self->m_unk04 = 1;
+            self->m_step = 1;
         }
         break;
     case 1:
@@ -270,7 +270,7 @@ void DwfOutWin::enter()
     float dist = func_001044B8(100.0f, 200.0f);
     self->m_unk3C = dist;
     func_00166F50(self, self->m_unk14, dist);
-    self->m_unk04 = 0;
+    self->m_step = 0;
 }
 
 int DwfOutWin::exec()
@@ -286,10 +286,10 @@ int DwfOutWin::exec()
 
 extern "C" void func_00160D94(DwfOutWin *self)
 {
-    if (self->m_unk04 == 0 && self->m_unk24 != 0) {
+    if (self->m_step == 0 && self->m_unk24 != 0) {
         self->m_owner->m_unk1F0->stop();
         register EmyOut *receiver PS2_REG("$4") = self;
-        char *obj = (char *)self->m_unk08;
+        char *obj = (char *)self->m_objStat;
         register int animFlags PS2_REG("$6") = 0x100;
         int f;
         int b1;
@@ -303,31 +303,31 @@ extern "C" void func_00160D94(DwfOutWin *self)
         } else {
             func_001687BC(receiver, 0x15, animFlags);
             int snd = func_001694CC(self, 0xD);
-            self->m_unk2C = snd;
+            self->m_voiceHandle = snd;
             func_00180EEC(&D_007B2580, snd, 1);
         }
-        self->m_unk04 = 1;
+        self->m_step = 1;
     }
 }
 
 static inline void DwfWinClearFlags(DwfOutWin *self)
 {
     self->m_owner->setThinkEnable(0);
-    func_001D10D0(&D_007812C0, (unsigned int)self->m_unk00, 0x400);
-    func_001D1410(&D_007812C0, (unsigned int)self->m_unk00, 0x40);
-    func_001D10D0(&D_007812C0, (unsigned int)self->m_unk00, 0x10000000);
-    func_001D10D0(&D_007812C0, (unsigned int)self->m_unk00, 0x400);
+    func_001D10D0(&D_007812C0, (unsigned int)self->m_id, 0x400);
+    func_001D1410(&D_007812C0, (unsigned int)self->m_id, 0x40);
+    func_001D10D0(&D_007812C0, (unsigned int)self->m_id, 0x10000000);
+    func_001D10D0(&D_007812C0, (unsigned int)self->m_id, 0x400);
 }
 
 extern "C" void func_00160E44(DwfOutWin *self)
 {
     unsigned short s;
     int val;
-    switch (self->m_unk04) {
+    switch (self->m_step) {
     case 0:
         if (((DwfGameStateView *)D_007B205C)->m_unk5D0 != 0 || self->m_owner->m_unk14 != 0) {
             func_001687BC(self, 8, 0);
-            self->m_unk04 = 1;
+            self->m_step = 1;
         } else if (!DwfAnimDone(&D_007812C0, self)) {
             if (++self->m_unk38 == 0x11) {
                 func_001694CC(self, 2);
@@ -335,7 +335,7 @@ extern "C" void func_00160E44(DwfOutWin *self)
         } else {
             self->m_unk38 = 0;
             func_001687BC(self, 0x44, 0);
-            func_001D89C4((ObjStat *)self->m_unk08, D_002F1090);
+            func_001D89C4((ObjStat *)self->m_objStat, D_002F1090);
         }
         break;
     case 1:
@@ -347,23 +347,23 @@ extern "C" void func_00160E44(DwfOutWin *self)
             arg.m_unk08 = 0x15;
             arg.m_angle = 1.5707963109016418f;
             arg.m_dist = 20.0f;
-            TskAttack::create(self->m_unk00, &arg);
+            TskAttack::create(self->m_id, &arg);
             func_001694CC(self, 0xB);
-            self->m_unk04 = 2;
+            self->m_step = 2;
         }
         break;
     case 2:
         DwfWinClearFlags(self);
         {
-            int taskId = ((DwfObjStatView *)self->m_unk08)->m_unk3E0;
+            int taskId = ((DwfObjStatView *)self->m_objStat)->m_unk3E0;
             if (func_001E7D7C(&D_007A3D80, taskId) == 0) {
-            func_001DA228((void *)self->m_unk08, 0x67, &val);
+            func_001DA228((void *)self->m_objStat, 0x67, &val);
             func_001D1410(&D_007812C0, (unsigned int)val, 0x04000000);
             s = 0xA00;
-            func_001DA740((ACHRstat *)self->m_unk08, 0x66, &s);
+            func_001DA740((ACHRstat *)self->m_objStat, 0x66, &s);
             val = 0;
-            func_001DA740((ACHRstat *)self->m_unk08, 0x67, &val);
-            self->m_unk04 = 4;
+            func_001DA740((ACHRstat *)self->m_objStat, 0x67, &val);
+            self->m_step = 4;
             func_001687BC(self, 0xD, 0);
             }
         }
@@ -382,14 +382,14 @@ void DwfOutWin::exit()
 #ifdef NON_MATCHING
 extern "C" void DwfOutParts__vfunc_02(EmyOut *self)
 {
-    int f = *(int *)((char *)self->m_unk08 + 0x3EC);
+    int f = *(int *)((char *)self->m_objStat + 0x3EC);
     int b1 = f & 0x10;
     int b0 = f & 8;
     int motion;
     if (b0 && b1) {
         motion = 0xA;
     } else {
-        int f2 = *(int *)((char *)self->m_unk08 + 0x3EC);
+        int f2 = *(int *)((char *)self->m_objStat + 0x3EC);
         int b3 = f2 & 0x10;
         int b2 = f2 & 8;
         if (b2 || b3) {
@@ -398,7 +398,7 @@ extern "C" void DwfOutParts__vfunc_02(EmyOut *self)
             motion = 0x14;
         }
     }
-    self->m_unk04 = 0;
+    self->m_step = 0;
     func_001687BC(self, motion, 0);
 }
 #else
@@ -418,7 +418,7 @@ void DwfOutParts::exit()
 void DwfOutTest::enter()
 {
     DwfOutTest *self = this;
-    self->m_unk04 = 0;
+    self->m_step = 0;
     func_001680A0(self, 6, 0);
 }
 

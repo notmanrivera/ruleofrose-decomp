@@ -45,14 +45,14 @@ void BdlOutAtk::enter()
     unsigned short val;
     func_00166DA4(self, 0x64);
     self->m_unk38 = 0;
-    func_001DA228((void *)self->m_unk08, 0x68, &val);
+    func_001DA228((void *)self->m_objStat, 0x68, &val);
     int v = val;
     self->m_unk3C = v;
     if (v == 1) {
-        self->m_unk04 = 1;
+        self->m_step = 1;
     } else {
         func_00167230(self, 0, 0.7853981405496597f);
-        self->m_unk04 = 0;
+        self->m_step = 0;
     }
 }
 
@@ -68,17 +68,17 @@ void BdlOutWin::enter()
     BdlOutWin *self = this;
     func_001680A0(self, 0x15, 0x100);
     int snd = func_001694CC(self, 0xD);
-    self->m_unk2C = snd;
+    self->m_voiceHandle = snd;
     func_00180EEC((int)&D_007B2580, snd, 1);
-    self->m_unk04 = 1;
+    self->m_step = 1;
 }
 
 int BdlOutWin::exec()
 {
     BdlOutWin *self = this;
-    if ((self->m_unk04 == 0) && (func_001679B4(self, self->m_unk14, 1, self->m_unk38, 0.7853981405496597f) != 0)) {
+    if ((self->m_step == 0) && (func_001679B4(self, self->m_unk14, 1, self->m_unk38, 0.7853981405496597f) != 0)) {
         self->m_owner->m_unk1F0->stop();
-        self->m_unk04 = 1;
+        self->m_step = 1;
     }
     return -1;
 }
@@ -92,7 +92,7 @@ void BdlOutWin::exit()
 extern "C" void BdlOutDead__vfunc_02(EmyOut *self)
 {
     BdlPos pos;
-    func_001DA228((void *)self->m_unk08, 5, &pos);
+    func_001DA228((void *)self->m_objStat, 5, &pos);
     BdlDeadEffParam param;
     param.m_posZ = pos.z;
     param.m_kind = 3;
@@ -106,12 +106,12 @@ extern "C" void BdlOutDead__vfunc_02(EmyOut *self)
     register char *sc PS2_REG("$4") = (char *)&D_006FBD80;
     func_00176CC8(sc + 0x837E0, &param);
     self->m_owner->m_unk0C = 0;
-    func_001D1410(&D_007812C0, self->m_unk00, 0x40);
-    func_001D10D0(&D_007812C0, self->m_unk00, 0x10000000);
-    func_001D10D0(&D_007812C0, self->m_unk00, 0x400);
+    func_001D1410(&D_007812C0, self->m_id, 0x40);
+    func_001D10D0(&D_007812C0, self->m_id, 0x10000000);
+    func_001D10D0(&D_007812C0, self->m_id, 0x400);
     func_00165570(self->m_owner);
-    ((EmyObjStatView *)self->m_unk08)->m_flags |= 0x400;
-    ((EmyObjStatView *)self->m_unk08)->m_flags |= 0x2000;
+    ((EmyObjStatView *)self->m_objStat)->m_flags |= 0x400;
+    ((EmyObjStatView *)self->m_objStat)->m_flags |= 0x2000;
     func_001687BC(self, 0x24, 0x100);
 }
 #else

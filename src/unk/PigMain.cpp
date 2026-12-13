@@ -897,19 +897,19 @@ INCLUDE_ASM("asm/nonmatchings/unk/PigMain", func_0015B8B8);
 void PigOutParts::enter()
 {
     PigOutParts *self = this;
-  PigObjStatView *stat = (PigObjStatView *) self->m_unk08;
+  PigObjStatView *stat = (PigObjStatView *) self->m_objStat;
   int motion;
   if (stat->m_partsFlags & 8)
   {
-    if (((PigObjStatView *) self->m_unk08)->m_partsFlags & 0x10)
+    if (((PigObjStatView *) self->m_objStat)->m_partsFlags & 0x10)
     {
       motion = 0xA;
       goto done;
     }
   }
-  if (!(((PigObjStatView *) self->m_unk08)->m_partsFlags & 8))
+  if (!(((PigObjStatView *) self->m_objStat)->m_partsFlags & 8))
   {
-    if ((((PigObjStatView *) self->m_unk08)->m_partsFlags & 0x10) == 0)
+    if ((((PigObjStatView *) self->m_objStat)->m_partsFlags & 0x10) == 0)
     {
       motion = 0x14;
       goto done;
@@ -917,7 +917,7 @@ void PigOutParts::enter()
   }
   motion = 1;
   done:
-  self->m_unk04 = 0;
+  self->m_step = 0;
 
   func_001680A0(self, motion, 0);
 }
@@ -939,12 +939,12 @@ void PigOutTackle::enter()
     self->m_unk38 = 0;
     self->m_unk3C = 0;
     func_00166F50(self, self->m_unk14, 300.0f);
-    self->m_unk04 = 0;
+    self->m_step = 0;
 }
 
 static inline int PigAnimDone(EmyOut *self)
 {
-    int ret = func_001D19A8(&D_007812C0, self->m_unk00);
+    int ret = func_001D19A8(&D_007812C0, self->m_id);
     if (ret != 0) {
         self->m_owner->m_unk2C = 1;
     }
@@ -959,7 +959,7 @@ extern "C" int func_00169F94(unsigned int, int, unsigned int, float);
 extern "C" void func_001FAC60(unsigned int, void *, int, int, int, unsigned int, int);
 extern "C" int PigOutTackle__vfunc_03(PigOutTackle *self)
 {
-    int state = self->m_unk04;
+    int state = self->m_step;
     int result = -1;
     switch (state) {
     case 0: {
@@ -969,8 +969,8 @@ extern "C" int PigOutTackle__vfunc_03(PigOutTackle *self)
             if (arrived == 1) {
                 func_001680A0(self, 0x4D, 0);
                 int sound = func_001694CC(self, 0xB);
-                self->m_unk04 = arrived;
-                self->m_unk2C = sound;
+                self->m_step = arrived;
+                self->m_voiceHandle = sound;
             } else {
                 return 0x17;
             }
@@ -986,23 +986,23 @@ extern "C" int PigOutTackle__vfunc_03(PigOutTackle *self)
                 self->m_timer = 0x2A;
             }
             GamMan *game = &D_007812C0;
-            func_001D1410(game, self->m_unk00, 0x40);
-            func_001D10D0(game, self->m_unk00, 0x10000000);
-            func_001D10D0(game, self->m_unk00, 0x400);
-            func_001D10D0(game, self->m_unk00, 0x04000000);
-            self->m_unk04 = 2;
+            func_001D1410(game, self->m_id, 0x40);
+            func_001D10D0(game, self->m_id, 0x10000000);
+            func_001D10D0(game, self->m_id, 0x400);
+            func_001D10D0(game, self->m_id, 0x04000000);
+            self->m_step = 2;
         }
         break;
     }
     case 2: {
         if (--self->m_timer == 0) {
             GamMan *game = &D_007812C0;
-            func_001D10D0(game, self->m_unk00, 0x40);
-            func_001D1410(game, self->m_unk00, 0x10000000);
-            func_001D1410(game, self->m_unk00, 0x400);
-            func_001D1410(game, self->m_unk00, 0x04000000);
+            func_001D10D0(game, self->m_id, 0x40);
+            func_001D1410(game, self->m_id, 0x10000000);
+            func_001D1410(game, self->m_id, 0x400);
+            func_001D1410(game, self->m_id, 0x04000000);
             func_001680A0(self, 0x4E, 0);
-            self->m_unk04 = 3;
+            self->m_step = 3;
             break;
         }
         if (!self->m_unk38 && D_006E9840.func_00118FEC() != 9) {
@@ -1011,11 +1011,11 @@ extern "C" int PigOutTackle__vfunc_03(PigOutTackle *self)
                 target = D_007A3350->m_oid;
             }
             register unsigned int player PS2_REG("$16") = target;
-            if (func_00169F94(self->m_unk00, 1, target, 50.0f)) {
+            if (func_00169F94(self->m_id, 1, target, 50.0f)) {
                 register int hit PS2_REG("$2") = 1;
                 self->m_unk38 = hit;
                 func_001694CC(self, 0);
-                func_001FAC60(0xB, (void *)self->m_unk00, 0, 0, 0x18, player, 0);
+                func_001FAC60(0xB, (void *)self->m_id, 0, 0, 0x18, player, 0);
             }
         }
         if (self->m_unk3C) {
@@ -1029,11 +1029,11 @@ extern "C" int PigOutTackle__vfunc_03(PigOutTackle *self)
             if (D_007A3354) {
                 dog = D_007A3354->m_oid;
             }
-            if (func_00169F94(self->m_unk00, 1, dog, 50.0f)) {
+            if (func_00169F94(self->m_id, 1, dog, 50.0f)) {
                 register int hit PS2_REG("$2") = 1;
                 self->m_unk3C = hit;
                 func_001694CC(self, 0);
-                func_001FAC60(0xB, (void *)self->m_unk00, 0, 0, 0x18, dog, 0);
+                func_001FAC60(0xB, (void *)self->m_id, 0, 0, 0x18, dog, 0);
                 return result;
             }
         }
@@ -1061,33 +1061,33 @@ void PigOutTackle::exit()
 void PigOutTest::enter()
 {
     PigOutTest *self = this;
-    self->m_unk04 = 0;
+    self->m_step = 0;
 }
 
 int PigOutTest::exec()
 {
     PigOutTest *self = this;
-    switch (self->m_unk04) {
+    switch (self->m_step) {
     case 0:
         func_001680A0(self, 0x36, 0);
-        self->m_unk04 = 1;
+        self->m_step = 1;
         break;
     case 1:
         if (PigAnimDone(self) != 0) {
             func_001680A0(self, 0x36, 0);
-            self->m_unk04 = 1;
+            self->m_step = 1;
         }
         break;
     case 2:
         if (PigAnimDone(self) != 0) {
             func_001680A0(self, 0x34, 0);
-            self->m_unk04 = 3;
+            self->m_step = 3;
         }
         break;
     case 3:
         if (PigAnimDone(self) != 0) {
             func_001680A0(self, 0x30, 0);
-            self->m_unk04 = 1;
+            self->m_step = 1;
         }
         break;
     }

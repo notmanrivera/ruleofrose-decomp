@@ -864,13 +864,13 @@ INCLUDE_ASM("asm/nonmatchings/unk/GotMain", func_00159AF8);
 extern "C" void GotOutParts__vfunc_02(GotOutParts *self)
 {
     unsigned short anim;
-    GotObjStatView *stat = (GotObjStatView *)self->m_unk08;
+    GotObjStatView *stat = (GotObjStatView *)self->m_objStat;
 
-    int& cached1 = ((GotObjStatView *)self->m_unk08)->m_partsFlags;
+    int& cached1 = ((GotObjStatView *)self->m_objStat)->m_partsFlags;
     unsigned int cached = cached1;
     if ((cached & 8) != 0 && (stat->m_partsFlags & 0x10) != 0) {
         anim = 0xA;
-    } else if ((((GotObjStatView *)self->m_unk08)->m_partsFlags & 8) != 0 || (stat->m_partsFlags & 0x10) != 0) {
+    } else if ((((GotObjStatView *)self->m_objStat)->m_partsFlags & 8) != 0 || (stat->m_partsFlags & 0x10) != 0) {
         anim = 1;
     } else {
         int val;
@@ -885,7 +885,7 @@ extern "C" void GotOutParts__vfunc_02(GotOutParts *self)
         }
     }
     func_001685C0(self, anim, 0);
-    self->m_unk04 = 0;
+    self->m_step = 0;
 }
 
 int GotOutParts::exec()
@@ -901,12 +901,12 @@ void GotOutParts::exit()
 void GotOutTest::enter()
 {
     GotOutTest *self = this;
-    self->m_unk04 = 0;
+    self->m_step = 0;
 }
 
 static inline int GotAnimDone(EmyOut *self)
 {
-    int ret = func_001D19A8(&D_007812C0, self->m_unk00);
+    int ret = func_001D19A8(&D_007812C0, self->m_id);
     if (ret != 0) {
         self->m_owner->m_unk2C = 1;
     }
@@ -916,27 +916,27 @@ static inline int GotAnimDone(EmyOut *self)
 int GotOutTest::exec()
 {
     GotOutTest *self = this;
-    switch (self->m_unk04) {
+    switch (self->m_step) {
     case 0:
         func_001685C0(self, 0x36, 0);
-        self->m_unk04 = 1;
+        self->m_step = 1;
         break;
     case 1:
         if (GotAnimDone(self) != 0) {
             func_001685C0(self, 0x36, 0);
-            self->m_unk04 = 1;
+            self->m_step = 1;
         }
         break;
     case 2:
         if (GotAnimDone(self) != 0) {
             func_001685C0(self, 0x34, 0);
-            self->m_unk04 = 3;
+            self->m_step = 3;
         }
         break;
     case 3:
         if (GotAnimDone(self) != 0) {
             func_001685C0(self, 0x30, 0);
-            self->m_unk04 = 1;
+            self->m_step = 1;
         }
         break;
     }

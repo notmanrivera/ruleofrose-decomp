@@ -622,23 +622,23 @@ INCLUDE_ASM("asm/nonmatchings/unk/FshMain", func_00156620);
 void FshOutDisappear::enter()
 {
     FshOutDisappear *self = this;
-    func_001D23F8(&D_007812C0, self->m_unk00, 1);
+    func_001D23F8(&D_007812C0, self->m_id, 1);
     func_001680A0(self, 0x16, 0x100);
     self->m_owner->m_unk0C = 0;
-    func_001D1410(&D_007812C0, self->m_unk00, 0x40);
-    func_001D10D0(&D_007812C0, self->m_unk00, 0x10000000);
-    func_001D10D0(&D_007812C0, self->m_unk00, 0x400);
-    self->m_unk04 = 0;
+    func_001D1410(&D_007812C0, self->m_id, 0x40);
+    func_001D10D0(&D_007812C0, self->m_id, 0x10000000);
+    func_001D10D0(&D_007812C0, self->m_id, 0x400);
+    self->m_step = 0;
 }
 
 void FshOutDisappear::exit()
 {
     FshOutDisappear *self = this;
-    func_001D23F8(&D_007812C0, self->m_unk00, 0);
+    func_001D23F8(&D_007812C0, self->m_id, 0);
     self->m_owner->m_unk0C = 1;
-    func_001D10D0(&D_007812C0, self->m_unk00, 0x40);
-    func_001D1410(&D_007812C0, self->m_unk00, 0x10000000);
-    func_001D1410(&D_007812C0, self->m_unk00, 0x400);
+    func_001D10D0(&D_007812C0, self->m_id, 0x40);
+    func_001D1410(&D_007812C0, self->m_id, 0x10000000);
+    func_001D1410(&D_007812C0, self->m_id, 0x400);
     func_00166AD0(self);
 }
 
@@ -648,9 +648,9 @@ void FshOutAppear::enter()
     FshObjStatView *stat;
 
     self->m_owner->m_unk0C = 0;
-    stat = (FshObjStatView *)self->m_unk08;
+    stat = (FshObjStatView *)self->m_objStat;
     stat->m_flags |= 0x400;
-    self->m_unk04 = 0;
+    self->m_step = 0;
 }
 
 // NON_MATCHING: 21/48 differ (size 0xC0, game 0xCC), 13 edits. The state-1 path
@@ -663,22 +663,22 @@ extern "C" int FshOutAppear__vfunc_03(FshOutAppear *self)
     int ret;
     int res;
 
-    state = self->m_unk04;
+    state = self->m_step;
     ret = -1;
     switch (state) {
         case 0:
-            func_001D23F8(&D_007812C0, self->m_unk00, 0);
+            func_001D23F8(&D_007812C0, self->m_id, 0);
             func_001680A0(self, 0x17, 0);
-            self->m_unk04 = 1;
+            self->m_step = 1;
             break;
         case 1:
-            res = func_001D19A8(&D_007812C0, self->m_unk00);
+            res = func_001D19A8(&D_007812C0, self->m_id);
             if (res != 0) {
                 self->m_owner->m_unk2C = state;
                 if (res != 0) {
                     ret = 0x13;
                     self->m_owner->m_unk0C = state;
-                    ((FshObjStatView *)self->m_unk08)->m_flags &= ~0x400;
+                    ((FshObjStatView *)self->m_objStat)->m_flags &= ~0x400;
                 }
             }
             break;
@@ -699,7 +699,7 @@ void FshOutAtk::enter()
 
     self->m_unk38 = func_0010423C(0x32, 0x50);
     self->m_unk3C = 0;
-    val = ((FshObjStatView *)self->m_unk08)->m_unk13C;
+    val = ((FshObjStatView *)self->m_objStat)->m_unk13C;
     if (val == 0x20 || val == 0x23 || val == 0x1C || val == 0x20 || val == 0x1E || val == 0x2A || val == 0x2B) {
         self->m_unk42 = 1;
         self->m_unk40 = 1;
@@ -708,7 +708,7 @@ void FshOutAtk::enter()
         self->m_unk40 = 0;
     }
     entry = D_002F0BF8[self->m_unk40];
-    self->m_unk04 = 0;
+    self->m_step = 0;
     func_001680A0(self, entry, 0x100);
     self->m_unk54 = 0;
     self->m_unk58 = 0;
@@ -734,8 +734,8 @@ extern "C" void func_001570FC(FshOutAtk *self)
         target2 = target;
         if (func_00157230(self, 0, target2) != 0) {
             self->m_unk54 = self->m_unk54 + 1;
-            self->m_unk2C = func_001694CC(self, 0);
-            func_001FAC60(0xBU, self->m_unk00, 0, 0, 0x17, (unsigned int)target2, 0);
+            self->m_voiceHandle = func_001694CC(self, 0);
+            func_001FAC60(0xBU, self->m_id, 0, 0, 0x17, (unsigned int)target2, 0);
         }
     }
     if ((func_001442A4() == 0) && (self->m_unk58 < 2)) {
@@ -745,8 +745,8 @@ extern "C" void func_001570FC(FshOutAtk *self)
         }
         if (func_00157230(self, 1, target2) != 0) {
             self->m_unk58 = self->m_unk58 + 1;
-            self->m_unk2C = func_001694CC(self, 0);
-            func_001FAC60(0xBU, self->m_unk00, 0, 0, 0x17, (unsigned int)target2, 0);
+            self->m_voiceHandle = func_001694CC(self, 0);
+            func_001FAC60(0xBU, self->m_id, 0, 0, 0x17, (unsigned int)target2, 0);
         }
     }
 }
@@ -793,7 +793,7 @@ extern "C" int func_00157230(FshOutAtk *self, int arg1, void *arg2)
     pos2[0] = mat[3][0];
     pos2[2] = mat[3][2];
     pos2[1] = mat[3][1];
-    rot[1] = scene->m_actor[func_001CBE38(&D_007812C0, (unsigned int)self->m_unk00)].func_0010A650();
+    rot[1] = scene->m_actor[func_001CBE38(&D_007812C0, (unsigned int)self->m_id)].func_0010A650();
     func_00166B74(self, selfPos);
     do {
         float dist = (float)(i++) * 20.0f + -30.0f;
@@ -820,7 +820,7 @@ void FshOutWait::enter()
 {
     FshOutWait *self = this;
     func_001682B0();
-    self->m_unk04 = 0;
+    self->m_step = 0;
 }
 
 int FshOutWait::exec()
@@ -833,7 +833,7 @@ void FshOutWalk::enter()
     FshOutWalk *self = this;
     func_001682B0();
     func_00166DA4(self, 0x64);
-    self->m_unk04 = 0;
+    self->m_step = 0;
 }
 
 // NON_MATCHING: 96/161 differ, 14 relocs differ (size 0x284, game 0x294), 23 edits
@@ -845,7 +845,7 @@ extern "C" float func_001D7DE4(void *, float *);
 
 static inline int FshAnimDone(EmyOut *self)
 {
-    int r = func_001D19A8(&D_007812C0, self->m_unk00);
+    int r = func_001D19A8(&D_007812C0, self->m_id);
     if (r != 0) {
         self->m_owner->m_unk2C = 1;
     }
@@ -857,13 +857,13 @@ extern "C" int FshOutWalk__vfunc_03(FshOutWalk *self)
     int count = self->m_unk38 + 1;
     self->m_unk38 = count;
 
-    switch (self->m_unk04) {
+    switch (self->m_step) {
     case 0: {
         float pos[4];
         float selfPos[4];
         float target[4];
 
-        func_001DA228((void *)self->m_unk08, 0x59, pos);
+        func_001DA228((void *)self->m_objStat, 0x59, pos);
         target[0] = pos[0] + (float)func_0010423C(-500, 500);
         {
             int rz = func_0010423C(-500, 500);
@@ -919,8 +919,8 @@ void FshOutWalk::exit()
 
 extern "C" void func_001577F8(FshOutWalk *self, int state)
 {
-    if (self->m_unk04 != state) {
-        self->m_unk04 = state;
+    if (self->m_step != state) {
+        self->m_step = state;
         self->m_unk38 = 0;
     }
 }
@@ -999,7 +999,7 @@ void FshOutStared::enter()
 {
     FshOutStared *self = this;
     func_00167230(self, 1, 0.39269906282424927f);
-    self->m_unk04 = 0;
+    self->m_step = 0;
     self->m_unk38 = 0;
     self->m_unk3C = 0;
     self->m_unk3A = D_002F0C78[func_0010423C(0, 2)];
@@ -1010,7 +1010,7 @@ void FshOutStared::enter()
 extern "C" int FshOutStared__vfunc_03(FshOutStared *self)
 {
     int ret = -1;
-    int state = self->m_unk04;
+    int state = self->m_step;
     int sel;
     FshObjStatView *stat;
     unsigned short n;
@@ -1020,8 +1020,8 @@ extern "C" int FshOutStared__vfunc_03(FshOutStared *self)
         if (self->m_unk28 == 0) {
             return ret;
         }
-        ((EmyOut *)self->m_owner->m_unk1F8)->m_unk04 = 0;
-        stat = (FshObjStatView *)self->m_unk08;
+        ((EmyOut *)self->m_owner->m_unk1F8)->m_step = 0;
+        stat = (FshObjStatView *)self->m_objStat;
         sel = 0x63;
         if (stat->m_partsFlags & 8) {
             if (stat->m_partsFlags & 0x10) {
@@ -1032,7 +1032,7 @@ extern "C" int FshOutStared__vfunc_03(FshOutStared *self)
         sel = (func_0010423C(0, sel) < 0x1E) ? 0x19 : 0x2E;
     play:
         func_001680A0(self, sel, 0x100);
-        self->m_unk04 = 1;
+        self->m_step = 1;
         break;
     case 1:
         func_001693EC(self, 8, 0x18, 9);
@@ -1100,7 +1100,7 @@ void FshOutCollision::enter()
     func_0016A6B4(targetPos);
     func_00166B74(self, selfPos);
     yaw = func_0026CB00(targetPos[0] - selfPos[0], targetPos[2] - selfPos[2]);
-    func_001D8964((ObjStat *)self->m_unk08, rot);
+    func_001D8964((ObjStat *)self->m_objStat, rot);
     mtn = (ABS_F(fshWrapAngle(yaw - rot[1])) < 3.14159265358979323846 / 2.0) ? 0x1D : 0x20;
     func_001694CC(self, 8);
     func_001680A0(self, mtn, 0);
@@ -1109,7 +1109,7 @@ void FshOutCollision::enter()
 int FshOutCollision::exec()
 {
     FshOutCollision *self = this;
-    register int r PS2_REG("$4") = func_001D19A8(&D_007812C0, self->m_unk00);
+    register int r PS2_REG("$4") = func_001D19A8(&D_007812C0, self->m_id);
     register int ret PS2_REG("$2") = (r != 0) ? 0x13 : -1;
     if (r != 0) {
         self->m_owner->m_unk2C = 1;
@@ -1125,7 +1125,7 @@ void FshOutWin::enter()
     }
     self->m_unk38 = func_001044B8(100.0f, 200.0f);
     func_00166F50(self, self->m_unk14, 10.0f);
-    self->m_unk04 = 0;
+    self->m_step = 0;
 }
 
 int FshOutWin::exec()
@@ -1133,12 +1133,12 @@ int FshOutWin::exec()
     FshOutWin *self = this;
     int id;
 
-    if ((self->m_unk04 == 0) && (func_001679B4(self, self->m_unk14, 1, self->m_unk38, 0.7853981405496597f) != 0)) {
+    if ((self->m_step == 0) && (func_001679B4(self, self->m_unk14, 1, self->m_unk38, 0.7853981405496597f) != 0)) {
         func_001680A0(self, 1, 0x100);
         id = func_001694CC(self, 0xD);
-        self->m_unk2C = id;
+        self->m_voiceHandle = id;
         func_00180EEC(&D_007B2580, id, 1);
-        self->m_unk04 = 1;
+        self->m_step = 1;
     }
     return -1;
 }
@@ -1151,7 +1151,7 @@ void FshOutWin::exit()
 void FshOutTest::enter()
 {
     FshOutTest *self = this;
-    self->m_unk04 = 0;
+    self->m_step = 0;
 }
 
 INCLUDE_RODATA("asm/nonmatchings/unk/FshMain", D_002F0CC8);
@@ -1164,42 +1164,42 @@ int FshOutTest::exec()
     int animDone;
     int tries;
 
-    switch (self->m_unk04) {
+    switch (self->m_step) {
     case 1:
-        animDone = func_001D19A8(&D_007812C0, self->m_unk00);
+        animDone = func_001D19A8(&D_007812C0, self->m_id);
         if (animDone != 0) {
             tries = animDone != 0;
             self->m_owner->m_unk2C = 1;
             if (tries) {
                 func_001680A0(self, 0x2C, 0);
-                self->m_unk04 = 2;
+                self->m_step = 2;
             }
         }
         break;
     case 2:
-        animDone = func_001D19A8(&D_007812C0, self->m_unk00);
+        animDone = func_001D19A8(&D_007812C0, self->m_id);
         if (animDone != 0) {
             tries = animDone != 0;
             self->m_owner->m_unk2C = 1;
             if (tries) {
                 func_001680A0(self, 0x2D, 0);
-                self->m_unk04 = 3;
+                self->m_step = 3;
             }
         }
         break;
     case 3:
-        animDone = func_001D19A8(&D_007812C0, self->m_unk00);
+        animDone = func_001D19A8(&D_007812C0, self->m_id);
         if (animDone != 0) {
             tries = animDone != 0;
             self->m_owner->m_unk2C = 1;
             if (tries) {
                 func_001680A0(self, 0x28, 0);
-                self->m_unk04 = 4;
+                self->m_step = 4;
             }
         }
         break;
     case 4:
-        animDone = func_001D19A8(&D_007812C0, self->m_unk00);
+        animDone = func_001D19A8(&D_007812C0, self->m_id);
         if (animDone != 0) {
             tries = animDone != 0;
             self->m_owner->m_unk2C = 1;
@@ -1211,7 +1211,7 @@ int FshOutTest::exec()
     case 0:
     test_done:
         func_001680A0(self, 0x2A, 0);
-        self->m_unk04 = 1;
+        self->m_step = 1;
         break;
     }
     return -1;
@@ -1223,18 +1223,18 @@ int FshOutDead::exec()
     int ret = -1;
     int buf[4];
 
-    switch (self->m_unk04) {
+    switch (self->m_step) {
         case 0:
             if (--self->m_unk38 == 0) {
                 ret = 0x13;
-                ((FshObjStatView *)self->m_unk08)->m_flags &= ~0x400;
+                ((FshObjStatView *)self->m_objStat)->m_flags &= ~0x400;
                 buf[0] = self->m_owner->m_unk1D8;
-                func_001DA740((void *)self->m_unk08, 0x1B, buf);
+                func_001DA740((void *)self->m_objStat, 0x1B, buf);
                 self->m_owner->m_unk0C = 1;
-                ((FshObjStatView *)self->m_unk08)->m_flags &= ~0x2000;
-                func_001D10D0(&D_007812C0, self->m_unk00, 0x40);
-                func_001D1410(&D_007812C0, self->m_unk00, 0x10000000);
-                func_001D1410(&D_007812C0, self->m_unk00, 0x400);
+                ((FshObjStatView *)self->m_objStat)->m_flags &= ~0x2000;
+                func_001D10D0(&D_007812C0, self->m_id, 0x40);
+                func_001D1410(&D_007812C0, self->m_id, 0x10000000);
+                func_001D1410(&D_007812C0, self->m_id, 0x400);
             }
             break;
         case 1:
@@ -1243,7 +1243,7 @@ int FshOutDead::exec()
                 unsigned int idx = self->m_owner->m_unk04 + 0x33;
                 ((int *)D_007B205C)[idx]++;
             }
-            self->m_unk04 = 2;
+            self->m_step = 2;
             break;
         case 2:
             break;
@@ -1254,7 +1254,7 @@ int FshOutDead::exec()
 void FshOutDead::exit()
 {
     FshOutDead *self = this;
-    FshObjStatView *stat = (FshObjStatView *)self->m_unk08;
+    FshObjStatView *stat = (FshObjStatView *)self->m_objStat;
     stat->m_flags &= ~0x400;
     func_00166AD0(self);
 }
@@ -1274,7 +1274,7 @@ extern "C" void FshOutDead__vfunc_02(FshOutDead *self)
     FshDeadEffParam param;
     int off = 0x837E0;
 
-    func_001D890C((ObjStat *)self->m_unk08, pos);
+    func_001D890C((ObjStat *)self->m_objStat, pos);
     {
         float y = func_001D7DE4(&D_007812C0, pos);
         param.m_pos[0] = pos[0];
@@ -1290,24 +1290,24 @@ extern "C" void FshOutDead__vfunc_02(FshOutDead *self)
     }
     func_00176CC8(D_006FBD80 + off, &param);
     self->m_owner->m_unk0C = 0;
-    func_001D1410(&D_007812C0, self->m_unk00, 0x40);
-    func_001D10D0(&D_007812C0, self->m_unk00, 0x10000000);
-    func_001D10D0(&D_007812C0, self->m_unk00, 0x400);
+    func_001D1410(&D_007812C0, self->m_id, 0x40);
+    func_001D10D0(&D_007812C0, self->m_id, 0x10000000);
+    func_001D10D0(&D_007812C0, self->m_id, 0x400);
     self->m_unk38 = 0;
     func_00165570(self->m_owner);
-    ((FshObjStatView *)self->m_unk08)->m_flags |= 0x400;
-    ((FshObjStatView *)self->m_unk08)->m_flags |= 0x2000;
+    ((FshObjStatView *)self->m_objStat)->m_flags |= 0x400;
+    ((FshObjStatView *)self->m_objStat)->m_flags |= 0x2000;
     func_001680A0(self, (self->m_owner->m_unk18 != 0) ? 0xB : 0xA, 0x100);
-    func_001DA228((void *)self->m_unk08, 0x5E, &sp0);
+    func_001DA228((void *)self->m_objStat, 0x5E, &sp0);
     if (sp0 != 0 && self->m_owner->m_unk1C8 == 0) {
-        self->m_unk04 = 0;
+        self->m_step = 0;
         sp0 -= func_001042EC(1, sp0, 4);
-        func_001DA740((void *)self->m_unk08, 0x5E, &sp0);
+        func_001DA740((void *)self->m_objStat, 0x5E, &sp0);
         self->m_unk38 = func_001042EC(0xFA, 0x1D4C, 4);
     } else {
-        self->m_unk04 = 1;
+        self->m_step = 1;
     }
-    self->m_unk04 = 1;
+    self->m_step = 1;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/unk/FshMain", FshOutDead__vfunc_02);

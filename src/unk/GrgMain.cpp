@@ -165,7 +165,7 @@ extern GrgGlobalB *D_007B205C;
 
 static inline int GrgAnimDone(void *world, EmyOut *obj)
 {
-    int r = func_001D19A8(world, obj->m_unk00);
+    int r = func_001D19A8(world, obj->m_id);
     if (r) {
         obj->m_owner->m_unk2C = 1;
     }
@@ -505,10 +505,10 @@ void GrgOutCatch::enter()
 {
     GrgOutCatch *self = this;
     D_007B205C->m_unk14C = 1;
-    func_001D23F8(&D_007812C0, self->m_unk00, 0);
+    func_001D23F8(&D_007812C0, self->m_id, 0);
     func_00166DA4(self, 0x64);
     func_00166F50(self, self->m_unk14, 10.0f);
-    self->m_unk04 = 0;
+    self->m_step = 0;
 }
 
 int GrgOutCatch::exec()
@@ -516,7 +516,7 @@ int GrgOutCatch::exec()
     GrgOutCatch *self = this;
     GrgWrdActor *pc = ((GrgWrdGlobal *)&D_007812C0)->m_unk22090;
     int ret = -1;
-    switch (self->m_unk04) {
+    switch (self->m_step) {
     case 0:
         switch (func_001679B4(self, self->m_unk14, 0, 80.0f, 3.1415926218032837f)) {
         case 0:
@@ -525,7 +525,7 @@ int GrgOutCatch::exec()
             float selfPos[4];
             float pcPos[4];
             func_001D890C((ObjStat *)pc, pcPos);
-            func_001D890C((ObjStat *)self->m_unk08, selfPos);
+            func_001D890C((ObjStat *)self->m_objStat, selfPos);
             int *sect = func_001D7F48(&D_007812C0, selfPos, 0);
             if (sect == 0) {
                 return 0xA;
@@ -536,13 +536,13 @@ int GrgOutCatch::exec()
             } else {
                 anim = 0xD;
             }
-            if (func_00169BAC(50.0f, 0.7853981405496597f, 0, (void *)self->m_unk14, (void *)self->m_unk08) != 0) {
+            if (func_00169BAC(50.0f, 0.7853981405496597f, 0, (void *)self->m_unk14, (void *)self->m_objStat) != 0) {
                 func_001680A0(self, anim, 0);
                 ret = 9;
-                self->m_unk04 = 1;
+                self->m_step = 1;
             } else {
                 func_001680A0(self, 0xE, 0);
-                self->m_unk04 = 3;
+                self->m_step = 3;
             }
             break;
         }
@@ -554,7 +554,7 @@ int GrgOutCatch::exec()
     case 1:
         if (GrgAnimDone(&D_007812C0, self)) {
             func_001680A0(self, 0xF, 0x100);
-            self->m_unk04 = 2;
+            self->m_step = 2;
         }
         break;
     case 2:
@@ -562,7 +562,7 @@ int GrgOutCatch::exec()
     case 3:
         if (GrgAnimDone(&D_007812C0, self)) {
             func_00166F50(self, self->m_unk14, 10.0f);
-            self->m_unk04 = 0;
+            self->m_step = 0;
         }
         break;
     }
@@ -584,7 +584,7 @@ void GrgOutBitten::enter()
     self->m_unk38 = 1;
     self->m_unk3C = rnd;
     func_001680A0(self, 0x13, 0x100);
-    self->m_unk04 = 0;
+    self->m_step = 0;
 }
 
 int GrgOutBitten::exec()
@@ -592,16 +592,16 @@ int GrgOutBitten::exec()
     GrgOutBitten *self = this;
     int ret = -1;
 
-    switch (self->m_unk04) {
+    switch (self->m_step) {
         case 0:
             if (--self->m_unk3C != 0) {
                 return -1;
             }
             func_001680A0(self, self->m_unk38 == 0 ? 0x16 : 0x14, 0);
-            self->m_unk04 = 1;
+            self->m_step = 1;
             break;
         case 1: {
-            int res = func_001D19A8(&D_007812C0, self->m_unk00);
+            int res = func_001D19A8(&D_007812C0, self->m_id);
             if (res != 0) {
                 ret = 9;
             }
@@ -625,12 +625,12 @@ void GrgOutDisappear::enter()
     int res;
 
     D_007B205C->m_unk14C = 1;
-    func_001D23F8(&D_007812C0, self->m_unk00, 1);
+    func_001D23F8(&D_007812C0, self->m_id, 1);
     self->m_unk3C = 0;
     func_001C6CCC(&D_007812C0, 5, &self->m_unk44);
     self->m_unk48 = 0;
     res = func_00154E20(self);
-    self->m_unk04 = 0;
+    self->m_step = 0;
     self->m_unk40 = res;
 }
 
@@ -642,7 +642,7 @@ extern "C" int GrgOutDisappear__vfunc_03(GrgOutDisappear *self)
     float pos[4];
     float rot[4];
 
-    switch (self->m_unk04) {
+    switch (self->m_step) {
     case 0:
         self->m_unk3C++;
         func_001C6CCC(&D_007812C0, 5, area);
@@ -657,12 +657,12 @@ extern "C" int GrgOutDisappear__vfunc_03(GrgOutDisappear *self)
             pos[0] = D_002EFC98[a][idx][0];
             pos[1] = D_002EFC98[a][idx][1];
             pos[2] = D_002EFC98[a][idx][2];
-            func_001DA740((void *)self->m_unk08, 5, pos);
+            func_001DA740((void *)self->m_objStat, 5, pos);
             rot[0] = rot[2] = rot[3] = 0.0f;
             rot[1] = D_002EFC98[a][0][3];
-            func_001DA740((void *)self->m_unk08, 6, rot);
-            func_001D23F8(&D_007812C0, self->m_unk00, 0);
-            self->m_unk04 = 1;
+            func_001DA740((void *)self->m_objStat, 6, rot);
+            func_001D23F8(&D_007812C0, self->m_id, 0);
+            self->m_step = 1;
         }
         break;
     case 1:
@@ -721,7 +721,7 @@ extern "C" int func_00154E20(GrgOutDisappear *self)
     target[0] = D_002EFC98[area][idx][0];
     target[1] = D_002EFC98[area][idx][1];
     target[2] = D_002EFC98[area][idx][2];
-    func_001D890C((ObjStat *)self->m_unk08, pos);
+    func_001D890C((ObjStat *)self->m_objStat, pos);
     float dx = target[0] - pos[0];
     float dz = target[2] - pos[2];
     float half = sqrtf(dx * dx + dz * dz) * 0.5f;
@@ -732,14 +732,14 @@ void GrgOutDisappear::exit()
 {
     GrgOutDisappear *self = this;
     func_00166AD0();
-    func_001D23F8(&D_007812C0, self->m_unk00, 0);
+    func_001D23F8(&D_007812C0, self->m_id, 0);
 }
 
 void GrgOutEvent::enter()
 {
     GrgOutEvent *self = this;
     D_007B205C->m_unk14C = 0;
-    func_001D23F8(&D_007812C0, self->m_unk00, 1);
+    func_001D23F8(&D_007812C0, self->m_id, 1);
 }
 
 int GrgOutEvent::exec()
@@ -757,7 +757,7 @@ void GrgOutWalk::enter()
     self->m_unk38 = 0;
     self->m_unk3A = val;
     func_00155648(self);
-    self->m_unk04 = 0;
+    self->m_step = 0;
 }
 
 INCLUDE_RODATA("asm/nonmatchings/unk/GrgMain", D_002EFC80);
@@ -815,8 +815,8 @@ extern "C" short func_0015558C(GrgOutWalk *self)
     int id;
     float pos[4];
 
-    func_001DA228((void *)self->m_unk08, 8, &id);
-    func_001D890C((ObjStat *)self->m_unk08, pos);
+    func_001DA228((void *)self->m_objStat, 8, &id);
+    func_001D890C((ObjStat *)self->m_objStat, pos);
     switch (id) {
         case 0x88:
             return 3;
@@ -855,11 +855,11 @@ extern "C" int func_00155648(GrgOutWalk *self)
     target[1] = D_002F01D0[(unsigned short)self->m_unk3A][r][1];
     target[2] = D_002F01D0[(unsigned short)self->m_unk3A][r][2];
     target[3] = D_002F01D0[(unsigned short)self->m_unk3A][r][3];
-    func_001D890C((ObjStat *)self->m_unk08, pos);
+    func_001D890C((ObjStat *)self->m_objStat, pos);
     if (func_0016976C(target, pos) == 0) {
         return 0;
     }
-    ACHRstat *obj = (ACHRstat *)self->m_unk08;
+    ACHRstat *obj = (ACHRstat *)self->m_objStat;
     int *taskId = &obj->m_moveTaskID;
     int a = 2;
     int b = 3;
@@ -876,7 +876,7 @@ extern "C" int func_00155648(GrgOutWalk *self)
         *taskId = -1;
     }
     void *task = operator new(0xC0);
-    func_001E9A3C(task, self->m_unk00, 0xD, target, 0, 1.0f, 1.0f / 60.0f);
+    func_001E9A3C(task, self->m_id, 0xD, target, 0, 1.0f, 1.0f / 60.0f);
     func_001E71FC(&D_007A3D80, 1, -1, 1, 0, (CmnITask *)task, 0, taskId, 0x11);
     return 1;
 }
@@ -899,32 +899,32 @@ void GrgOutTest::enter()
 {
     GrgOutTest *self = this;
     D_007B205C->m_unk14C = 1;
-    self->m_unk04 = 0;
+    self->m_step = 0;
 }
 
 int GrgOutTest::exec()
 {
     GrgOutTest *self = this;
-    switch (self->m_unk04) {
+    switch (self->m_step) {
     case 0:
         func_001680A0(self, 0x15, 0);
-        self->m_unk04 = 1;
+        self->m_step = 1;
         break;
     case 1:
         if (GrgAnimDone(&D_007812C0, self)) {
             func_001680A0(self, 0x16, 0);
-            self->m_unk04 = 2;
+            self->m_step = 2;
         }
         break;
     case 2:
         if (GrgAnimDone(&D_007812C0, self)) {
             func_001680A0(self, 0x15, 0);
-            self->m_unk04 = 1;
+            self->m_step = 1;
         }
         break;
     case 3:
         if (GrgAnimDone(&D_007812C0, self)) {
-            self->m_unk04 = 1;
+            self->m_step = 1;
         }
         break;
     }

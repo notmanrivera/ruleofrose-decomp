@@ -592,7 +592,7 @@ int ClrOutUp::exec()
     case 5:
         owner->m_phase = 6;
         self->m_owner->setThinkEnable(0);
-        func_001D10D0(&D_007812C0, self->m_unk00, 0x400);
+        func_001D10D0(&D_007812C0, self->m_id, 0x400);
     case 6:
         func_0014E850(self, 1);
         ((ClrMain *)self->m_owner)->m_phase = 7;
@@ -622,9 +622,9 @@ void ClrOutDeathUp::enter()
     ClrOutDeathUp *self = this;
     ClrMain *owner;
 
-    func_001D1410(&D_007812C0, self->m_unk00, 0x40);
-    func_001D10D0(&D_007812C0, self->m_unk00, 0x10000000);
-    func_001D10D0(&D_007812C0, self->m_unk00, 0x400);
+    func_001D1410(&D_007812C0, self->m_id, 0x40);
+    func_001D10D0(&D_007812C0, self->m_id, 0x10000000);
+    func_001D10D0(&D_007812C0, self->m_id, 0x400);
     owner = (ClrMain *)self->m_owner;
     if (owner->m_phase == 5) {
         owner->m_phase = 6;
@@ -648,9 +648,9 @@ int ClrOutDeathUp::exec()
     case 8:
         break;
     case 5:
-        func_001D1410(&D_007812C0, self->m_unk00, 0x40);
-        func_001D10D0(&D_007812C0, self->m_unk00, 0x10000000);
-        func_001D10D0(&D_007812C0, self->m_unk00, 0x400);
+        func_001D1410(&D_007812C0, self->m_id, 0x40);
+        func_001D10D0(&D_007812C0, self->m_id, 0x10000000);
+        func_001D10D0(&D_007812C0, self->m_id, 0x400);
         ((ClrMain *)self->m_owner)->m_phase = 6;
         break;
     case 6:
@@ -658,9 +658,9 @@ int ClrOutDeathUp::exec()
         ((ClrMain *)self->m_owner)->m_phase = 7;
         break;
     case 7:
-        func_001D1410(&D_007812C0, self->m_unk00, 0x40);
-        func_001D10D0(&D_007812C0, self->m_unk00, 0x10000000);
-        func_001D10D0(&D_007812C0, self->m_unk00, 0x400);
+        func_001D1410(&D_007812C0, self->m_id, 0x40);
+        func_001D10D0(&D_007812C0, self->m_id, 0x10000000);
+        func_001D10D0(&D_007812C0, self->m_id, 0x400);
         if (func_0014ED10(self, 0) == 1) {
             ClrMain *o;
             ((ClrMain *)self->m_owner)->m_phase = 0;
@@ -682,7 +682,7 @@ extern "C" int func_0014ED10(ClrOutDeathUp *self, int reset)
     int ret = 0;
 
     self->m_owner->setThinkEnable(0);
-    func_001D10D0(&D_007812C0, self->m_unk00, 0x400);
+    func_001D10D0(&D_007812C0, self->m_id, 0x400);
     if (reset == 1) {
         self->m_step = 0;
     }
@@ -692,7 +692,7 @@ extern "C" int func_0014ED10(ClrOutDeathUp *self, int reset)
         self->m_unk90 = 0;
         func_001680A0(self, 0xA, 0x100);
     case 1:
-        func_001D890C((ObjStat *)self->m_unk08, self->m_pos);
+        func_001D890C((ObjStat *)self->m_objStat, self->m_pos);
         self->m_pos[1] -= 2.0f;
         if (self->m_pos[1] <= -347.345977783203125f) {
             self->m_pos[1] = -347.345977783203125f;
@@ -700,7 +700,7 @@ extern "C" int func_0014ED10(ClrOutDeathUp *self, int reset)
             self->m_step = 2;
             ret = 1;
         }
-        func_001D89C4((void *)self->m_unk08, self->m_pos);
+        func_001D89C4((void *)self->m_objStat, self->m_pos);
         break;
     case 2:
         self->m_step = 9999;
@@ -715,7 +715,7 @@ void ClrOutMove::enter()
 {
     ClrOutMove *self = this;
     self->m_owner->setThinkEnable(1);
-    func_001D1410(&D_007812C0, self->m_unk00, 0x400);
+    func_001D1410(&D_007812C0, self->m_id, 0x400);
     func_00166DA4(self, 0x64);
     self->m_effId = D_007B205C->m_effId;
 }
@@ -737,9 +737,9 @@ extern "C" int func_0014F23C(ClrOutMove *self)
     float yaw;
 
     func_001D890C(D_007A3350, targetPos);
-    func_001D890C((ObjStat *)self->m_unk08, selfPos);
+    func_001D890C((ObjStat *)self->m_objStat, selfPos);
     yaw = func_0026CB00(targetPos[0] - selfPos[0], targetPos[2] - selfPos[2]);
-    func_001D8964((ObjStat *)self->m_unk08, rot);
+    func_001D8964((ObjStat *)self->m_objStat, rot);
     yaw -= rot[1];
     if ((double)yaw < -3.14159265358979323846) {
         yaw = (float)((double)yaw + 6.28318530717958647692);
@@ -748,7 +748,7 @@ extern "C" int func_0014F23C(ClrOutMove *self)
         yaw = (float)((double)yaw - 6.28318530717958647692);
     }
     rot[1] = yaw;
-    func_001D8A8C((void *)self->m_unk08, rot);
+    func_001D8A8C((void *)self->m_objStat, rot);
     return 0;
 }
 
@@ -819,7 +819,7 @@ void ClrOutAtk::enter()
     func_00166DA4(self, 0x64);
     func_0014FEBC(self, 1);
     self->m_owner->setThinkEnable(1);
-    func_001D1410(&D_007812C0, self->m_unk00, 0x400);
+    func_001D1410(&D_007812C0, self->m_id, 0x400);
     self->m_unk184 = -1;
 }
 
@@ -859,7 +859,7 @@ extern "C" int func_001506A0(ClrOutAtk *self)
     float yaw;
     register int ret PS2_REG("$2");
 
-    actor = D_006FE6A0 + func_001CBE38(&D_007812C0, self->m_unk00) * 0x4D0;
+    actor = D_006FE6A0 + func_001CBE38(&D_007812C0, self->m_id) * 0x4D0;
     func_00166B74(self, selfPos);
     func_0016A6B4(targetPos);
     yaw = func_0026CB00(targetPos[0] - selfPos[0], targetPos[2] - selfPos[2]);
@@ -897,16 +897,16 @@ void ClrOutWin::enter()
     ClrOutWin *self = this;
     self->m_dist = func_001044B8(100.0f, 200.0f);
     func_00166F50(self, self->m_unk14, 10.0f);
-    self->m_unk04 = 0;
+    self->m_step = 0;
 }
 
 int ClrOutWin::exec()
 {
     ClrOutWin *self = this;
-    if ((self->m_unk04 == 0) && (func_001679B4(self, self->m_unk14, 1, self->m_dist, 0.7853981405496597f) != 0)) {
+    if ((self->m_step == 0) && (func_001679B4(self, self->m_unk14, 1, self->m_dist, 0.7853981405496597f) != 0)) {
         self->m_owner->m_unk1F0->stop();
         func_001680A0(self, 0x15, 0x100);
-        self->m_unk04 = 1;
+        self->m_step = 1;
     }
     return -1;
 }

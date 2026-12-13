@@ -593,14 +593,14 @@ int EmyMain::isFlag30Bit0()
 // No return value: the int return type keeps the game's epilogue order.
 extern "C" int __6EmyOutiPvP7EmyMain(EmyOut *self, int theId, void *theObjStat, EmyMain *theOwner)
 {
-    self->m_unk00 = theId;
-    self->m_unk08 = (int)theObjStat;
+    self->m_id = theId;
+    self->m_objStat = (int)theObjStat;
     self->m_owner = theOwner;
-    self->m_unk2C = -1;
+    self->m_voiceHandle = -1;
     self->m_vtbl = &_vt$6EmyOut;
     self->m_unk1C = 0;
     self->m_unk20 = 0;
-    self->m_unk30 = func_0010423C(8, 0x18);
+    self->m_voiceWait = func_0010423C(8, 0x18);
 }
 
 extern "C" void dtor_6EmyOut(EmyOut *self, int flags) asm("_$_6EmyOut");

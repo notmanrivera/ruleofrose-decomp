@@ -90,7 +90,7 @@ static inline unsigned int NorInRange(int n, int lo, int hi)
 
 static inline int NorAnimDone(void *world, EmyOut *obj)
 {
-    int r = func_001D19A8(world, (unsigned int)obj->m_unk00);
+    int r = func_001D19A8(world, (unsigned int)obj->m_id);
     if (r) {
         obj->m_owner->m_unk2C = 1;
     }
@@ -99,21 +99,21 @@ static inline int NorAnimDone(void *world, EmyOut *obj)
 
 static inline void NorHitSlash(NorOutAttack *self, unsigned int target)
 {
-    if (func_0016A1DC((unsigned int)self->m_unk00, 4, target, 55.0f) != 0) {
+    if (func_0016A1DC((unsigned int)self->m_id, 4, target, 55.0f) != 0) {
         self->m_unk60 = 1;
         func_001694CC(self, 0x51);
-        func_001FAC60(0xBU, self->m_unk00, 0, 0, 0x23, target, 0);
+        func_001FAC60(0xBU, self->m_id, 0, 0, 0x23, target, 0);
     }
 }
 
 static inline void NorHitBite(NorOutAttack *self, unsigned int target)
 {
-    if (func_0016A1DC((unsigned int)self->m_unk00, 2, target, 20.0f) != 0) {
+    if (func_0016A1DC((unsigned int)self->m_id, 2, target, 20.0f) != 0) {
         NorMain *owner = (NorMain *)self->m_owner;
         NorInc(&owner->m_unk23C);
         func_001694CC(self, 0x50);
         self->m_unk60 = 1;
-        func_001FAC60(0xBU, self->m_unk00, 0, 0, 0x21, target, 0);
+        func_001FAC60(0xBU, self->m_id, 0, 0, 0x21, target, 0);
     }
 }
 
@@ -176,12 +176,12 @@ void NorOutAttack::exit()
     NorOutAttack *self = this;
     func_00166AD0();
     D_007B205C->m_unk650 = 0;
-    func_001D1410(&D_007812C0, (unsigned int)self->m_unk00, 0x04000000);
-    func_001D10D0(&D_007812C0, (unsigned int)self->m_unk00, 0x40);
-    func_001D1410(&D_007812C0, (unsigned int)self->m_unk00, 0x10000000);
-    func_001D1410(&D_007812C0, (unsigned int)self->m_unk00, 0x400);
+    func_001D1410(&D_007812C0, (unsigned int)self->m_id, 0x04000000);
+    func_001D10D0(&D_007812C0, (unsigned int)self->m_id, 0x40);
+    func_001D1410(&D_007812C0, (unsigned int)self->m_id, 0x10000000);
+    func_001D1410(&D_007812C0, (unsigned int)self->m_id, 0x400);
     self->m_owner->setThinkEnable(1);
-    func_001D1410(&D_007812C0, (unsigned int)self->m_unk00, 0x400);
+    func_001D1410(&D_007812C0, (unsigned int)self->m_id, 0x400);
 }
 
 extern "C" void func_001517E0(NorOutAttack *self)
@@ -197,12 +197,12 @@ extern "C" void func_001517E0(NorOutAttack *self)
         case 0: {
             dist = 88.5f;
             int tmp = func_00104394(0xA, 0x96, 3);
-            self->m_unk04 = 0;
+            self->m_step = 0;
             self->m_unk38 = tmp;
             break;
         }
         case 1:
-            self->m_unk04 = 0;
+            self->m_step = 0;
             dist = 155.999985f;
             break;
         case 2:
@@ -210,12 +210,12 @@ extern "C" void func_001517E0(NorOutAttack *self)
             self->m_unk64 = 0;
             self->m_unk48 = 0;
             dist = 386.0f;
-            self->m_unk04 = 0;
+            self->m_step = 0;
             break;
         case 3:
             self->m_unk78 = 0;
             func_00167230(self, 0, 0.39269906282424927f);
-            self->m_unk04 = 0;
+            self->m_step = 0;
             return self->m_owner->setThinkEnable(0);
         }
     } else {
@@ -226,11 +226,11 @@ extern "C" void func_001517E0(NorOutAttack *self)
         if (r < 0x32) {
             self->m_unk40 = 0;
             int tmp = func_00104394(0xA, 0x96, 3);
-            self->m_unk04 = 0;
+            self->m_step = 0;
             dist = 88.5f;
             self->m_unk38 = tmp;
         } else {
-            self->m_unk04 = 0;
+            self->m_step = 0;
             self->m_unk40 = 1;
             dist = 155.999985f;
         }
@@ -247,7 +247,7 @@ extern "C" void func_0015195C(NorOutAttack *self)
     self->m_unk54 = 0;
     self->m_unk40 = 0;
     rnd = func_00104394(0xA, 0x96, 3);
-    self->m_unk04 = 0;
+    self->m_step = 0;
     self->m_unk38 = rnd;
     func_00166F50(self, self->m_unk14, 88.5f);
 }
@@ -263,7 +263,7 @@ extern "C" int func_001519B8(NorOutAttack *self)
     register unsigned int targetPc PS2_REG("$6");
     unsigned int targetDog;
 
-    state = self->m_unk04;
+    state = self->m_step;
     ret = -1;
     switch (state) {
         case 0:
@@ -271,15 +271,15 @@ extern "C" int func_001519B8(NorOutAttack *self)
                 self->m_owner->m_unk1F0->stop();
                 arrived = self->m_unk24;
                 if (arrived == 1) {
-                    func_001D10D0(&D_007812C0, (unsigned int)self->m_unk00, 0x20000000);
-                    func_001D1410(&D_007812C0, (unsigned int)self->m_unk00, 0x40);
-                    func_001D10D0(&D_007812C0, (unsigned int)self->m_unk00, 0x10000000);
-                    func_001D10D0(&D_007812C0, (unsigned int)self->m_unk00, 0x400);
-                    func_001D10D0(&D_007812C0, (unsigned int)self->m_unk00, 0x04000000);
+                    func_001D10D0(&D_007812C0, (unsigned int)self->m_id, 0x20000000);
+                    func_001D1410(&D_007812C0, (unsigned int)self->m_id, 0x40);
+                    func_001D10D0(&D_007812C0, (unsigned int)self->m_id, 0x10000000);
+                    func_001D10D0(&D_007812C0, (unsigned int)self->m_id, 0x400);
+                    func_001D10D0(&D_007812C0, (unsigned int)self->m_id, 0x04000000);
                     func_001694CC(self, 0x54);
                     func_001694CC(self, 0x62);
                     func_001680A0(self, 0x2B, 0);
-                    self->m_unk04 = arrived;
+                    self->m_step = arrived;
                 } else {
                     return 9;
                 }
@@ -291,10 +291,10 @@ extern "C" int func_001519B8(NorOutAttack *self)
             inRange1 = (float)NorInRange(frame, 15, 55);
             if (inRange1 != 0.0f) {
                 self->m_owner->setThinkEnable(0);
-                func_001D10D0(&D_007812C0, (unsigned int)self->m_unk00, 0x400);
+                func_001D10D0(&D_007812C0, (unsigned int)self->m_id, 0x400);
             } else {
                 self->m_owner->setThinkEnable(1);
-                func_001D1410(&D_007812C0, (unsigned int)self->m_unk00, 0x400);
+                func_001D1410(&D_007812C0, (unsigned int)self->m_id, 0x400);
             }
             inRange2 = (float)NorInRange(self->m_unk48, 20, 50);
             if (inRange2 != 0.0f) {
@@ -311,10 +311,10 @@ extern "C" int func_001519B8(NorOutAttack *self)
                         if (D_007A3354 != 0) {
                             targetDog = D_007A3354->m_oid;
                         }
-                        if (func_0016A1DC((unsigned int)self->m_unk00, 4, targetDog, 55.0f) != 0) {
+                        if (func_0016A1DC((unsigned int)self->m_id, 4, targetDog, 55.0f) != 0) {
                             self->m_unk64 = 1;
                             func_001694CC(self, 0x51);
-                            func_001FAC60(0xBU, self->m_unk00, 0, 0, 0x23, targetDog, 0);
+                            func_001FAC60(0xBU, self->m_id, 0, 0, 0x23, targetDog, 0);
                         }
                     }
                 }
@@ -322,11 +322,11 @@ extern "C" int func_001519B8(NorOutAttack *self)
             if (NorAnimDone(&D_007812C0, self)) {
                 ret = 8;
                 self->m_owner->setThinkEnable(1);
-                func_001D1410(&D_007812C0, (unsigned int)self->m_unk00, 0x400);
-                func_001D10D0(&D_007812C0, (unsigned int)self->m_unk00, 0x40);
-                func_001D1410(&D_007812C0, (unsigned int)self->m_unk00, 0x10000000);
-                func_001D1410(&D_007812C0, (unsigned int)self->m_unk00, 0x400);
-                func_001D1410(&D_007812C0, (unsigned int)self->m_unk00, 0x04000000);
+                func_001D1410(&D_007812C0, (unsigned int)self->m_id, 0x400);
+                func_001D10D0(&D_007812C0, (unsigned int)self->m_id, 0x40);
+                func_001D1410(&D_007812C0, (unsigned int)self->m_id, 0x10000000);
+                func_001D1410(&D_007812C0, (unsigned int)self->m_id, 0x400);
+                func_001D1410(&D_007812C0, (unsigned int)self->m_id, 0x04000000);
             }
             break;
         default:
@@ -363,7 +363,7 @@ extern "C" int func_00151D4C(NorOutAttack *self, unsigned int target)
     pos1[2] = mat[3][2];
 
     const char *name2 = "p_hit";
-    int idx2 = func_001CBE38(&D_007812C0, (unsigned int)self->m_unk00);
+    int idx2 = func_001CBE38(&D_007812C0, (unsigned int)self->m_id);
     DogActor *selfActor = NorGetActor((int)&D_006FBD80, idx2);
     selfActor->vfunc17(mat, selfActor->getNodeIndexByName(name2));
     p2[0] = mat[3][0];
@@ -378,32 +378,32 @@ extern "C" int func_00151F1C(NorOutAttack *self)
     float pos[4];
 
     self->m_owner->setThinkEnable(0);
-    func_001D10D0(&D_007812C0, (unsigned int)self->m_unk00, 0x400);
-    switch (self->m_unk04) {
+    func_001D10D0(&D_007812C0, (unsigned int)self->m_id, 0x400);
+    switch (self->m_step) {
     case 0:
         if (self->m_unk28 != 0) {
             int off = 0x18E00;
-            ((EmyOut *)self->m_owner->m_unk1F8)->m_unk04 = 0;
+            ((EmyOut *)self->m_owner->m_unk1F8)->m_step = 0;
             func_00166B74(self, pos);
             func_001E5250((void *)((int)&D_007812C0 + off), 0x3B8, 1, pos, 0, 0);
             func_001680A0(self, 0x12, 0);
             D_007B205C->m_unk650 = 1;
-            self->m_unk04 = 1;
+            self->m_step = 1;
         }
         break;
     case 1:
         if (NorAnimDone(&D_007812C0, self)) {
             func_001680A0(self, 0x13, 0x100);
             self->m_unk78 = func_0010423C(0x2D, 0x3C);
-            self->m_unk04 = 2;
+            self->m_step = 2;
         }
         break;
     case 2:
         if (--self->m_unk78 <= 0) {
             self->m_owner->setThinkEnable(1);
-            func_001D1410(&D_007812C0, (unsigned int)self->m_unk00, 0x400);
+            func_001D1410(&D_007812C0, (unsigned int)self->m_id, 0x400);
             self->m_owner->setThinkEnable(1);
-            ((EmyObjStatView *)self->m_unk08)->m_flags |= 0x400;
+            ((EmyObjStatView *)self->m_objStat)->m_flags |= 0x400;
             self->m_owner->m_unk1E4 = 6;
             D_007B205C->m_unk650 = 0;
             func_001517E0(self);
@@ -425,7 +425,7 @@ extern "C" int func_001520CC(NorOutAttack *self)
     EmyMain *owner3;
     NorMain *norOwner;
 
-    switch (self->m_unk04) {
+    switch (self->m_step) {
         case 0:
             arrived = self->m_unk24;
             if (arrived == 2) {
@@ -440,7 +440,7 @@ extern "C" int func_001520CC(NorOutAttack *self)
                 self->m_unk60 = 0;
                 func_001680A0(self, 0x1C, 0);
                 self->m_unk48 = 0;
-                self->m_unk04 = 1;
+                self->m_step = 1;
             }
             break;
         case 1:
@@ -449,10 +449,10 @@ extern "C" int func_001520CC(NorOutAttack *self)
             self->m_unk48 = (int)frame1;
             if (frame1 >= 0xFU) {
                 owner1->setThinkEnable(0);
-                func_001D10D0(&D_007812C0, (unsigned int)self->m_unk00, 0x400);
+                func_001D10D0(&D_007812C0, (unsigned int)self->m_id, 0x400);
             } else {
                 owner1->setThinkEnable(1);
-                func_001D1410(&D_007812C0, (unsigned int)self->m_unk00, 0x400);
+                func_001D1410(&D_007812C0, (unsigned int)self->m_id, 0x400);
             }
             inRange = (float)NorInRange(self->m_unk48, 19, 25);
             if (inRange != 0.0f) {
@@ -469,15 +469,15 @@ extern "C" int func_001520CC(NorOutAttack *self)
                     if (D_007A3354 != 0) {
                         targetDog = D_007A3354->m_oid;
                     }
-                    if (func_0016A1DC((unsigned int)self->m_unk00, 2, targetDog, 20.0f) != 0) {
+                    if (func_0016A1DC((unsigned int)self->m_id, 2, targetDog, 20.0f) != 0) {
                         func_001694CC(self, 0x50);
                         self->m_unk64 = 1;
-                        func_001FAC60(0xBU, self->m_unk00, 0, 0, 0x21, targetDog, 0);
+                        func_001FAC60(0xBU, self->m_id, 0, 0, 0x21, targetDog, 0);
                     }
                 }
             }
             if (self->m_unk48 == 0x19) {
-                self->m_unk04 = 3;
+                self->m_step = 3;
             }
             break;
         case 3:
@@ -486,14 +486,14 @@ extern "C" int func_001520CC(NorOutAttack *self)
             self->m_unk48 = (int)frame3;
             if (frame3 < 0x1EU) {
                 owner3->setThinkEnable(0);
-                func_001D10D0(&D_007812C0, (unsigned int)self->m_unk00, 0x400);
+                func_001D10D0(&D_007812C0, (unsigned int)self->m_id, 0x400);
             } else {
                 owner3->setThinkEnable(1);
-                func_001D1410(&D_007812C0, (unsigned int)self->m_unk00, 0x400);
+                func_001D1410(&D_007812C0, (unsigned int)self->m_id, 0x400);
             }
             if (NorAnimDone(&D_007812C0, self)) {
                 self->m_owner->setThinkEnable(1);
-                func_001D1410(&D_007812C0, (unsigned int)self->m_unk00, 0x400);
+                func_001D1410(&D_007812C0, (unsigned int)self->m_id, 0x400);
                 self->m_unk48 = 0;
                 func_001517E0(self);
             }
@@ -519,7 +519,7 @@ extern "C" void func_0015246C(NorOutAttack *self)
         func_001694CC(self, 0x64);
     }
     func_001680A0(self, 0x23, 0);
-    self->m_unk04 = 6;
+    self->m_step = 6;
     self->m_owner->setThinkEnable(1);
 }
 
@@ -538,15 +538,15 @@ extern "C" int func_00152544(NorOutAttack *self)
     unsigned int arrived;
     unsigned int st;
 
-    st = (unsigned int)self->m_unk04;
+    st = (unsigned int)self->m_step;
     if (st == 3 || st == 8) {
-        if (func_001442DC(self->m_unk00) != minusOne) {
+        if (func_001442DC(self->m_id) != minusOne) {
             func_00144308(1);
             func_0015246C(self);
             return -1;
         }
     }
-    switch ((unsigned int)self->m_unk04) {
+    switch ((unsigned int)self->m_step) {
         case 0:
             if (self->m_unk24 != 0) {
                 self->m_owner->m_unk1F0->stop();
@@ -560,12 +560,12 @@ extern "C" int func_00152544(NorOutAttack *self)
                     } else {
                         func_001694CC(self, 0x54);
                         func_001694CC(self, 0x61);
-                        func_001D1410(&D_007812C0, (unsigned int)self->m_unk00, 0x40);
-                        func_001D10D0(&D_007812C0, (unsigned int)self->m_unk00, 0x10000000);
-                        func_001D10D0(&D_007812C0, (unsigned int)self->m_unk00, 0x04000000);
+                        func_001D1410(&D_007812C0, (unsigned int)self->m_id, 0x40);
+                        func_001D10D0(&D_007812C0, (unsigned int)self->m_id, 0x10000000);
+                        func_001D10D0(&D_007812C0, (unsigned int)self->m_id, 0x04000000);
                         func_001680A0(self, 0x21, 0);
                         self->m_unk48 = 0;
-                        self->m_unk04 = (int)arrived_2;
+                        self->m_step = (int)arrived_2;
                     }
                 }
                 else
@@ -612,23 +612,23 @@ extern "C" void func_00152748(NorOutAttack *incoming)
     self->m_unk48 = (int)frame;
     if (frame >= 11U) {
         owner->setThinkEnable(0);
-        func_001D10D0(&D_007812C0, (unsigned int)self->m_unk00, 0x400);
+        func_001D10D0(&D_007812C0, (unsigned int)self->m_id, 0x400);
     } else {
         owner->setThinkEnable(1);
-        func_001D1410(&D_007812C0, (unsigned int)self->m_unk00, 0x400);
+        func_001D1410(&D_007812C0, (unsigned int)self->m_id, 0x400);
     }
     if (!NorAnimDone(&D_007812C0, self)) {
         float active = (float)NorInRange(self->m_unk48, 21, 25);
-        if (active != 0.0f && func_00169BAC(1, self->m_unk14, self->m_unk08, 80.0f, 0.7853981633974483f)) {
+        if (active != 0.0f && func_00169BAC(1, self->m_unk14, self->m_objStat, 80.0f, 0.7853981633974483f)) {
             int motion = (int)&D_006E9840 + 0x12540;
             unsigned int worldFlags = *(unsigned int *)((char *)&D_007812C0 + 0x21F48);
             if (!(bool)func_0013166C(motion, 22, 0) && !(worldFlags & 0x2000) && (worldFlags & 4)) {
                 int anim;
                 self->m_owner->setThinkEnable(0);
-                func_001D1410(&D_007812C0, (unsigned int)self->m_unk00, 0x40);
-                func_001D10D0(&D_007812C0, (unsigned int)self->m_unk00, 0x10000000);
-                func_001D10D0(&D_007812C0, (unsigned int)self->m_unk00, 0x04000000);
-                self->m_unk74 = func_0010A650__8DogActor((void *)(func_001CBE38(&D_007812C0, (unsigned int)self->m_unk00) * 0x4D0 + motion + 0x2920));
+                func_001D1410(&D_007812C0, (unsigned int)self->m_id, 0x40);
+                func_001D10D0(&D_007812C0, (unsigned int)self->m_id, 0x10000000);
+                func_001D10D0(&D_007812C0, (unsigned int)self->m_id, 0x04000000);
+                self->m_unk74 = func_0010A650__8DogActor((void *)(func_001CBE38(&D_007812C0, (unsigned int)self->m_id) * 0x4D0 + motion + 0x2920));
                 func_001CBE38(&D_007812C0, (unsigned int)self->m_unk14);
                 int side = (double)func_00167E38(self) >= 1.57079632679489661923;
                 self->m_unk50 = side;
@@ -651,16 +651,16 @@ extern "C" void func_00152748(NorOutAttack *incoming)
                 func_001680A0(self, anim, 0);
                 self->m_unk54 = 0;
                 self->m_unk48 = 0;
-                self->m_unk04 = 2;
+                self->m_step = 2;
             }
         }
     } else {
-        func_001D1410(&D_007812C0, (unsigned int)self->m_unk00, 0x04000000);
-        func_001D10D0(&D_007812C0, (unsigned int)self->m_unk00, 0x40);
-        func_001D1410(&D_007812C0, (unsigned int)self->m_unk00, 0x10000000);
-        func_001D1410(&D_007812C0, (unsigned int)self->m_unk00, 0x400);
+        func_001D1410(&D_007812C0, (unsigned int)self->m_id, 0x04000000);
+        func_001D10D0(&D_007812C0, (unsigned int)self->m_id, 0x40);
+        func_001D1410(&D_007812C0, (unsigned int)self->m_id, 0x10000000);
+        func_001D1410(&D_007812C0, (unsigned int)self->m_id, 0x400);
         self->m_owner->setThinkEnable(1);
-        func_001D1410(&D_007812C0, (unsigned int)self->m_unk00, 0x400);
+        func_001D1410(&D_007812C0, (unsigned int)self->m_id, 0x400);
         func_001517E0(self);
     }
 }
@@ -674,7 +674,7 @@ extern "C" void func_00152B24(NorOutAttack *self)
         return func_00152F3C(self);
     }
     func_001680A0(self, (self->m_unk50 == 0) ? 0x24 : 0x25, 0x100);
-    self->m_unk04 = 3;
+    self->m_step = 3;
     self->m_unk58 = func_0010423C(5, 0x12);
 }
 
@@ -685,10 +685,10 @@ extern "C" void func_00152BB4(NorOutAttack *self)
     if (--self->m_unk58 <= 0) {
         self->m_unk5C = func_0010423C(1, 3);
         func_001680A0(self, 0x1D, 0);
-        self->m_unk04 = 4;
+        self->m_step = 4;
     } else if (func_00118FEC__9MagSystem(&D_006E9840) == 3) {
         func_001680A0(self, (self->m_unk50 == 0) ? 0x26 : 0x27, 0x100);
-        self->m_unk04 = 8;
+        self->m_step = 8;
     }
 }
 
@@ -697,12 +697,12 @@ extern "C" void func_00152C60(NorOutAttack *self)
     func_001693EC(self, 0xC, 0x1E, 0x58);
     if (++self->m_unk48 == 3) {
         NorInc(&((NorMain *)self->m_owner)->m_unk23C);
-        func_001FAC60(0xBU, self->m_unk00, 0, 0, 0x22, (unsigned int)self->m_unk14, 0);
+        func_001FAC60(0xBU, self->m_id, 0, 0, 0x22, (unsigned int)self->m_unk14, 0);
         self->m_unk48 = 0;
         if (--self->m_unk5C == 0) {
-            self->m_unk04 = 2;
+            self->m_step = 2;
         } else {
-            self->m_unk04 = 5;
+            self->m_step = 5;
         }
     }
 }
@@ -713,10 +713,10 @@ extern "C" void func_00152CFC(NorOutAttack *self)
     if (NorAnimDone(&D_007812C0, self)) {
         if (func_00118FEC__9MagSystem(&D_006E9840) == 3) {
             func_001680A0(self, (self->m_unk50 == 0) ? 0x26 : 0x27, 0x100);
-            self->m_unk04 = 8;
+            self->m_step = 8;
         } else {
             func_001680A0(self, 0x1D, 0);
-            self->m_unk04 = 4;
+            self->m_step = 4;
         }
     }
 }
@@ -724,10 +724,10 @@ extern "C" void func_00152CFC(NorOutAttack *self)
 extern "C" void func_00152DA4(NorOutAttack *self)
 {
     if (NorAnimDone(&D_007812C0, self)) {
-        func_001D1410(&D_007812C0, (unsigned int)self->m_unk00, 0x04000000);
-        func_001D10D0(&D_007812C0, (unsigned int)self->m_unk00, 0x40);
-        func_001D1410(&D_007812C0, (unsigned int)self->m_unk00, 0x10000000);
-        func_001D1410(&D_007812C0, (unsigned int)self->m_unk00, 0x400);
+        func_001D1410(&D_007812C0, (unsigned int)self->m_id, 0x04000000);
+        func_001D10D0(&D_007812C0, (unsigned int)self->m_id, 0x40);
+        func_001D1410(&D_007812C0, (unsigned int)self->m_id, 0x10000000);
+        func_001D1410(&D_007812C0, (unsigned int)self->m_id, 0x400);
         func_001517E0(self);
     }
 }
@@ -748,7 +748,7 @@ extern "C" void func_00152E90(NorOutAttack *self)
         }
     } else {
         func_001680A0(self, (self->m_unk50 == 0) ? 0x24 : 0x25, 0x100);
-        self->m_unk04 = 3;
+        self->m_step = 3;
         self->m_unk58 = func_0010423C(5, 0x12);
     }
 }
@@ -777,10 +777,10 @@ extern "C" void func_00152F3C(NorOutAttack *self)
             func_00166C8C(self, stack.vec);
             func_0017C340((void *)(base + 0x9796C), stack.vec, &stack.sp10, 0, 40.0f, 0.0f);
             if (stack.sp14 != 0) {
-                func_001D89C4((void *)self->m_unk08, stack.vec);
+                func_001D89C4((void *)self->m_objStat, stack.vec);
             }
         } else {
-            func_001D89C4((void *)self->m_unk08, stack.vec);
+            func_001D89C4((void *)self->m_objStat, stack.vec);
         }
     }
 }
@@ -788,7 +788,7 @@ extern "C" void func_00152F3C(NorOutAttack *self)
 void NorOutBitten::enter()
 {
     NorOutBitten *self = this;
-    self->m_unk04 = 0;
+    self->m_step = 0;
     func_001680A0(self, 0x17, 0x100);
     self->m_unk44 = 0;
     self->m_unk40 = 0;
@@ -803,25 +803,25 @@ extern "C" int NorOutBitten__vfunc_03(NorOutBitten *self)
     int ret = -1;
     unsigned int targetPc;
 
-    if (func_001442DC(self->m_unk00) == -1 && self->m_unk04 == 0) {
+    if (func_001442DC(self->m_id) == -1 && self->m_step == 0) {
         func_00144308(1);
         return 8;
     }
-    switch (self->m_unk04) {
+    switch (self->m_step) {
         case 0:
             func_001693EC(self, 0xA, 0x19, 0x52);
             if (func_00151448(self->m_owner) == 0) {
                 self->stopVoice();
                 self->m_owner->setThinkEnable(0);
-                func_001D10D0(&D_007812C0, (unsigned int)self->m_unk00, 0x400);
+                func_001D10D0(&D_007812C0, (unsigned int)self->m_id, 0x400);
                 func_001680A0(self, 0x18, 0);
                 self->m_unk3C = 0;
                 self->m_unk38 = 0;
                 func_001694CC(self, 0x56);
                 func_001694CC(self, 0x63);
                 self->m_owner->setThinkEnable(0);
-                func_001D10D0(&D_007812C0, (unsigned int)self->m_unk00, 0x400);
-                self->m_unk04 = 1;
+                func_001D10D0(&D_007812C0, (unsigned int)self->m_id, 0x400);
+                self->m_step = 1;
             }
             return ret;
         case 1:
@@ -829,28 +829,28 @@ extern "C" int NorOutBitten__vfunc_03(NorOutBitten *self)
             self->m_unk3C = frame;
             if (frame < 0x30) {
                 self->m_owner->setThinkEnable(0);
-                func_001D10D0(&D_007812C0, (unsigned int)self->m_unk00, 0x400);
+                func_001D10D0(&D_007812C0, (unsigned int)self->m_id, 0x400);
             } else {
                 self->m_owner->setThinkEnable(1);
-                func_001D1410(&D_007812C0, (unsigned int)self->m_unk00, 0x400);
+                func_001D1410(&D_007812C0, (unsigned int)self->m_id, 0x400);
             }
             inRange = (float)NorInRange(self->m_unk3C, 0x1D, 0x2B);
             if ((inRange != 0.0f) && (self->m_unk40 == 0) && (func_00118FEC__9MagSystem(&D_006E9840) != 9)) {
                 targetPc = (D_007A3350 != 0) ? D_007A3350->m_oid : 0;
-                if (func_00169F94((unsigned int)self->m_unk00, 3, targetPc, 40.0f) != 0) {
+                if (func_00169F94((unsigned int)self->m_id, 3, targetPc, 40.0f) != 0) {
                     self->m_unk40 = 1;
                     func_001694CC(self, 0x51);
-                    func_001FAC60(0xBU, self->m_unk00, 0, 0, 0x24, targetPc, 0);
+                    func_001FAC60(0xBU, self->m_id, 0, 0, 0x24, targetPc, 0);
                 }
             }
             if (++self->m_unk38 == 0x17) {
-                func_001FAC60(0xBU, self->m_unk00, 0, 0, 0x25, D_007A3354->m_oid, 0);
+                func_001FAC60(0xBU, self->m_id, 0, 0, 0x25, D_007A3354->m_oid, 0);
                 func_00144308(0);
             }
             if (NorAnimDone(&D_007812C0, self)) {
                 ret = 8;
                 self->m_owner->setThinkEnable(1);
-                func_001D1410(&D_007812C0, (unsigned int)self->m_unk00, 0x400);
+                func_001D1410(&D_007812C0, (unsigned int)self->m_id, 0x400);
             }
             return ret;
         default:
@@ -873,7 +873,7 @@ void NorOutWalk::enter()
 
     self->m_unk3A = func_001536CC();
     timer = func_0010423C(0x3E8, 0x7D0);
-    self->m_unk04 = 0;
+    self->m_step = 0;
     self->m_unk44 = timer;
 }
 
@@ -910,7 +910,7 @@ int NorOutWalk::exec()
     unsigned int state;
     unsigned int stepCount;
 
-    state = (unsigned int)self->m_unk04;
+    state = (unsigned int)self->m_step;
     self->m_unk44 = self->m_unk44 - 1;
     switch (state) {
         case 2:
@@ -921,7 +921,7 @@ int NorOutWalk::exec()
             break;
 walk_success:
             func_001670DC(self, &stack.target[0], 0.0f);
-            self->m_unk04 = 1;
+            self->m_step = 1;
             goto walk_after;
 
         case 0:
@@ -974,7 +974,7 @@ walk_after:
                     func_0010423C(0, 0x63);
                 }
                 func_001680A0(self, 0xC, 0);
-                self->m_unk04 = 4;
+                self->m_step = 4;
             }
             break;
 
@@ -982,7 +982,7 @@ walk_after:
             if (self->m_unk24 != 0) {
                 self->m_owner->m_unk1F0->stop();
                 self->m_unk40 = 0U;
-                self->m_unk04 = 0;
+                self->m_step = 0;
             }
             break;
 
@@ -990,13 +990,13 @@ walk_after:
             timer = self->m_unk48 - 1;
             self->m_unk48 = timer;
             if (timer < 0) {
-                self->m_unk04 = 0;
+                self->m_step = 0;
                 self->m_unk40 = self->m_unk40 + 1;
             }
             break;
 
         case 4:
-            animDone = func_001D19A8(&D_007812C0, (unsigned int)self->m_unk00);
+            animDone = func_001D19A8(&D_007812C0, (unsigned int)self->m_id);
             if (animDone != 0) {
                 tries = animDone != 0;
                 self->m_owner->m_unk2C = 1;
@@ -1004,12 +1004,12 @@ walk_after:
                     stepCount = self->m_unk40 + 1;
                     self->m_unk40 = stepCount;
                     if ((stepCount < 3U) && (func_0010423C(0, 0x63) < 0x32)) {
-                        self->m_unk04 = 0;
+                        self->m_step = 0;
                     } else {
                         func_001682B0(self);
                         waitTimer = func_0010423C(0x14, 0x32);
                         self->m_unk48 = waitTimer;
-                        self->m_unk04 = 3;
+                        self->m_step = 3;
                     }
                 }
             }
@@ -1040,9 +1040,9 @@ void NorOutDead::enter()
     EmyObjStatView *stat0;
     EmyObjStatView *stat1;
 
-    stat0 = (EmyObjStatView *)self->m_unk08;
+    stat0 = (EmyObjStatView *)self->m_objStat;
     stat0->m_flags |= 0x400;
-    stat1 = (EmyObjStatView *)self->m_unk08;
+    stat1 = (EmyObjStatView *)self->m_objStat;
     stat1->m_flags |= 0x2000;
     func_001680A0(self, 1, 0x100);
 }
@@ -1061,7 +1061,7 @@ void NorOutBrownEv::enter()
 {
     NorOutBrownEv *self = this;
     func_001680A0(self, 1, 0);
-    self->m_unk04 = 0;
+    self->m_step = 0;
     D_007B205C->m_unk64C = 1;
 }
 
@@ -1085,7 +1085,7 @@ void NorOutCounter::enter()
     self->m_unk38 = 0;
     self->m_unk40 = 0;
     self->m_unk3C = 0;
-    self->m_unk04 = 0;
+    self->m_step = 0;
     func_00166DA4(self, 0x64);
 }
 
@@ -1097,43 +1097,43 @@ extern "C" int NorOutCounter__vfunc_03(NorOutCounter *self)
     unsigned int targetPc;
     unsigned int targetDog;
 
-    switch (self->m_unk04) {
+    switch (self->m_step) {
         case 0:
             self->m_unk38++;
             self->m_owner->setThinkEnable(0);
-            func_001D10D0(&D_007812C0, (unsigned int)self->m_unk00, 0x400);
+            func_001D10D0(&D_007812C0, (unsigned int)self->m_id, 0x400);
             if ((float)NorInRange(self->m_unk38, 17, 38) != 0.0f) {
                 if ((self->m_unk3C == 0) && (func_00118FEC__9MagSystem(&D_006E9840) != 9)) {
                     targetPc = (D_007A3350 != 0) ? D_007A3350->m_oid : 0;
-                    if (func_00169F94((unsigned int)self->m_unk00, 4, targetPc, 65.0f) != 0) {
+                    if (func_00169F94((unsigned int)self->m_id, 4, targetPc, 65.0f) != 0) {
                         NorInc(&((NorMain *)self->m_owner)->m_unk23C);
                         func_001694CC(self, 0x50);
                         self->m_unk3C = 1;
-                        func_001FAC60(0xBU, self->m_unk00, 0, 0, 0x24, targetPc, 0);
+                        func_001FAC60(0xBU, self->m_id, 0, 0, 0x24, targetPc, 0);
                     }
                 }
                 NorMain *norOwner = (NorMain *)self->m_owner;
                 if (((norOwner->m_unk218 == 0) || (norOwner->m_unk230 != 0)) && (self->m_unk40 == 0) && (func_00119090__9MagSystem(&D_006E9840) != 0xA) && (func_00119090__9MagSystem(&D_006E9840) != 0xD)) {
                     targetDog = (D_007A3354 != 0) ? D_007A3354->m_oid : 0;
-                    if (func_00169F94((unsigned int)self->m_unk00, 4, targetDog, 65.0f) != 0) {
+                    if (func_00169F94((unsigned int)self->m_id, 4, targetDog, 65.0f) != 0) {
                         func_001694CC(self, 0x50);
                         self->m_unk40 = 1;
-                        func_001FAC60(0xBU, self->m_unk00, 0, 0, 0x24, targetDog, 0);
+                        func_001FAC60(0xBU, self->m_id, 0, 0, 0x24, targetDog, 0);
                     }
                 }
             }
             if (self->m_unk38 == 0x26) {
-                self->m_unk04 = 2;
+                self->m_step = 2;
             }
             return ret;
         case 2:
             self->m_unk38++;
             self->m_owner->setThinkEnable(0);
-            func_001D10D0(&D_007812C0, (unsigned int)self->m_unk00, 0x400);
+            func_001D10D0(&D_007812C0, (unsigned int)self->m_id, 0x400);
             if (NorAnimDone(&D_007812C0, self)) {
                 ret = 8;
                 self->m_owner->setThinkEnable(1);
-                func_001D1410(&D_007812C0, (unsigned int)self->m_unk00, 0x400);
+                func_001D1410(&D_007812C0, (unsigned int)self->m_id, 0x400);
             }
             return ret;
         default:
@@ -1153,7 +1153,7 @@ void NorOutCoax::enter()
 {
     NorOutCoax *self = this;
     func_00167230(self, 0, 0.39269906282424927f);
-    self->m_unk04 = 0;
+    self->m_step = 0;
     self->m_owner->setThinkEnable(0);
 }
 
@@ -1161,18 +1161,18 @@ int NorOutCoax::exec()
 {
     NorOutCoax *self = this;
     self->m_owner->setThinkEnable(0);
-    func_001D10D0(&D_007812C0, (unsigned int)self->m_unk00, 0x400);
-    if (func_001513EC(self->m_owner) == 0 && self->m_unk04 != 2) {
+    func_001D10D0(&D_007812C0, (unsigned int)self->m_id, 0x400);
+    if (func_001513EC(self->m_owner) == 0 && self->m_step != 2) {
         func_001680A0(self, 0x14, 0);
-        self->m_unk04 = 2;
+        self->m_step = 2;
     }
-    switch (self->m_unk04) {
+    switch (self->m_step) {
     case 0:
         if (self->m_unk28 != 0) {
-            ((EmyOut *)self->m_owner->m_unk1F8)->m_unk04 = 0;
+            ((EmyOut *)self->m_owner->m_unk1F8)->m_step = 0;
             func_001694CC(self, 0x59);
             func_001680A0(self, 0x12, 0);
-            self->m_unk04 = 1;
+            self->m_step = 1;
         }
         break;
     case 1:
@@ -1183,7 +1183,7 @@ int NorOutCoax::exec()
     case 2:
         if (NorAnimDone(&D_007812C0, self)) {
             self->m_owner->setThinkEnable(1);
-            func_001D1410(&D_007812C0, (unsigned int)self->m_unk00, 0x400);
+            func_001D1410(&D_007812C0, (unsigned int)self->m_id, 0x400);
             self->m_owner->setThinkEnable(1);
             return 8;
         }
@@ -1195,30 +1195,30 @@ int NorOutCoax::exec()
 void NorOutTest::enter()
 {
     NorOutTest *self = this;
-    self->m_unk04 = 0;
+    self->m_step = 0;
     func_001680A0(self, 0x21, 0);
 }
 
 int NorOutTest::exec()
 {
     NorOutTest *self = this;
-    switch (self->m_unk04) {
+    switch (self->m_step) {
     case 0:
         if (NorAnimDone(&D_007812C0, self)) {
             func_001680A0(self, 0x28, 0);
-            self->m_unk04 = 1;
+            self->m_step = 1;
         }
         break;
     case 1:
         if (NorAnimDone(&D_007812C0, self)) {
             func_001680A0(self, 0x28, 0);
-            self->m_unk04 = 2;
+            self->m_step = 2;
         }
         break;
     case 2:
         if (NorAnimDone(&D_007812C0, self)) {
             func_001680A0(self, 0x28, 0);
-            self->m_unk04 = 0;
+            self->m_step = 0;
         }
         break;
     }
