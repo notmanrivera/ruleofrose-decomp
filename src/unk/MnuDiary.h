@@ -88,7 +88,10 @@ struct MnuStock {
     MnuRpk m_rpk;                       // +0x07D0..+0x10BB
     MagSystem *m_magSys;                // +0x10BC
     int m_renderCtx;                    // +0x10C0
-    unsigned char m_pad10C4[0x4C];      // +0x10C4
+    int m_unk10C4[9];                   // +0x10C4..+0x10E7
+    int m_unk10E8;                      // +0x10E8
+    int m_unk10EC[8];                   // +0x10EC..+0x110B
+    int m_unk110C;                      // +0x110C
     GamItem *m_stockItems[0x100];       // +0x1110..+0x150F
     GamItem *m_haveItems[0xC];          // +0x1510..+0x153F
     int m_active;                       // +0x1540

@@ -1638,7 +1638,140 @@ extern "C" void func_0019C0E4(MnuStock *arg0, int arg1)
 
 INCLUDE_ASM("asm/nonmatchings/unk/MnuDiary", func_0019C16C);
 
-INCLUDE_ASM("asm/nonmatchings/unk/MnuDiary", func_0019C630);
+extern "C" void func_0019C630(MnuStock *self, int direction)
+{
+    int temp_a1;
+    int temp_a1_2;
+    int temp_a3;
+    int temp_a3_2;
+    register int temp_a4 PS2_REG("$8");
+    register int temp_a4_2 PS2_REG("$8");
+    register int temp_a5 PS2_REG("$9");
+    register int temp_a5_2 PS2_REG("$9");
+    register int temp_a5_3 PS2_REG("$9");
+    register int temp_a5_4 PS2_REG("$9");
+    MnuRpk *rpk;
+    MnuRpk *shiftRpk;
+
+    switch (direction) {
+    case 0:
+        rpk = &self->m_rpk;
+        rpk->m_sprTbl[self->m_unk10C4[8]].m_basePos[1] = 0x1110;
+        func_0018C6C4(rpk, self->m_unk10C4[1], 9);
+        func_0018C6C4(rpk, self->m_unk10C4[2], 1);
+        func_0018C6C4(rpk, self->m_unk10C4[3], 2);
+        func_0018C6C4(rpk, self->m_unk10C4[4], 3);
+        func_0018C6C4(rpk, self->m_unk10C4[5], 4);
+        func_0018C6C4(rpk, self->m_unk10C4[6], 5);
+        func_0018C6C4(rpk, self->m_unk10C4[7], 6);
+        func_0018C6C4(rpk, self->m_unk10C4[8], 7);
+        rpk->m_sprTbl[self->m_unk10C4[1]].m_unk08 = 5;
+        rpk->m_sprTbl[self->m_unk10C4[2]].m_unk08 = 5;
+        rpk->m_sprTbl[self->m_unk10C4[3]].m_unk08 = 5;
+        rpk->m_sprTbl[self->m_unk10C4[4]].m_unk08 = 5;
+        rpk->m_sprTbl[self->m_unk10C4[5]].m_unk08 = 5;
+        rpk->m_sprTbl[self->m_unk10C4[6]].m_unk08 = 5;
+        rpk->m_sprTbl[self->m_unk10C4[7]].m_unk08 = 5;
+        rpk->m_sprTbl[self->m_unk10C4[8]].m_unk08 = 5;
+        temp_a4 = self->m_unk10C4[2];
+        temp_a5 = self->m_unk10C4[1];
+        self->m_unk10C4[2] = self->m_unk10C4[3];
+        self->m_unk10C4[3] = self->m_unk10C4[4];
+        self->m_unk10C4[4] = self->m_unk10C4[5];
+        self->m_unk10C4[1] = temp_a4;
+        temp_a1 = self->m_unk10C4[7];
+        self->m_unk10C4[5] = self->m_unk10C4[6];
+        temp_a3 = self->m_unk10C4[8];
+        self->m_unk10C4[8] = temp_a5;
+        self->m_unk10C4[7] = temp_a3;
+        self->m_unk10C4[6] = temp_a1;
+        rpk->m_sprTbl[self->m_unk10EC[7]].m_basePos[1] = 0x1110;
+        func_0018C6C4(rpk, self->m_unk10EC[0], 9);
+        func_0018C6C4(rpk, self->m_unk10EC[1], 1);
+        func_0018C6C4(rpk, self->m_unk10EC[2], 2);
+        func_0018C6C4(rpk, self->m_unk10EC[3], 3);
+        func_0018C6C4(rpk, self->m_unk10EC[4], 4);
+        func_0018C6C4(rpk, self->m_unk10EC[5], 5);
+        func_0018C6C4(rpk, self->m_unk10EC[6], 6);
+        func_0018C6C4(rpk, self->m_unk10EC[7], 7);
+        rpk->m_sprTbl[self->m_unk10EC[0]].m_unk08 = 5;
+        rpk->m_sprTbl[self->m_unk10EC[1]].m_unk08 = 5;
+        rpk->m_sprTbl[self->m_unk10EC[2]].m_unk08 = 5;
+        rpk->m_sprTbl[self->m_unk10EC[3]].m_unk08 = 5;
+        rpk->m_sprTbl[self->m_unk10EC[4]].m_unk08 = 5;
+        rpk->m_sprTbl[self->m_unk10EC[5]].m_unk08 = 5;
+        rpk->m_sprTbl[self->m_unk10EC[6]].m_unk08 = 5;
+        rpk->m_sprTbl[self->m_unk10EC[7]].m_unk08 = 5;
+        temp_a5_2 = self->m_unk10EC[0];
+        self->m_unk10EC[0] = self->m_unk10EC[1];
+        self->m_unk10EC[1] = self->m_unk10EC[2];
+        self->m_unk10EC[2] = self->m_unk10EC[3];
+        self->m_unk10EC[3] = self->m_unk10EC[4];
+        self->m_unk10EC[4] = self->m_unk10EC[5];
+        self->m_unk10EC[5] = self->m_unk10EC[6];
+        self->m_unk10EC[6] = self->m_unk10EC[7];
+        self->m_unk10EC[7] = temp_a5_2;
+        return;
+    case 1:
+        shiftRpk = &self->m_rpk;
+        shiftRpk->m_sprTbl[self->m_unk10C4[8]].m_basePos[1] = 0x610;
+        func_0018C6C4(shiftRpk, self->m_unk10C4[1], 2);
+        func_0018C6C4(shiftRpk, self->m_unk10C4[2], 3);
+        func_0018C6C4(shiftRpk, self->m_unk10C4[3], 4);
+        func_0018C6C4(shiftRpk, self->m_unk10C4[4], 5);
+        func_0018C6C4(shiftRpk, self->m_unk10C4[5], 6);
+        func_0018C6C4(shiftRpk, self->m_unk10C4[6], 7);
+        func_0018C6C4(shiftRpk, self->m_unk10C4[7], 8);
+        func_0018C6C4(shiftRpk, self->m_unk10C4[8], 1);
+        shiftRpk->m_sprTbl[self->m_unk10C4[1]].m_unk08 = 5;
+        shiftRpk->m_sprTbl[self->m_unk10C4[2]].m_unk08 = 5;
+        shiftRpk->m_sprTbl[self->m_unk10C4[3]].m_unk08 = 5;
+        shiftRpk->m_sprTbl[self->m_unk10C4[4]].m_unk08 = 5;
+        shiftRpk->m_sprTbl[self->m_unk10C4[5]].m_unk08 = 5;
+        shiftRpk->m_sprTbl[self->m_unk10C4[6]].m_unk08 = 5;
+        shiftRpk->m_sprTbl[self->m_unk10C4[7]].m_unk08 = 5;
+        shiftRpk->m_sprTbl[self->m_unk10C4[8]].m_unk08 = 5;
+        temp_a4_2 = self->m_unk10C4[7];
+        temp_a5_3 = self->m_unk10C4[8];
+        self->m_unk10C4[7] = self->m_unk10C4[6];
+        self->m_unk10C4[6] = self->m_unk10C4[5];
+        self->m_unk10C4[5] = self->m_unk10C4[4];
+        self->m_unk10C4[8] = temp_a4_2;
+        temp_a1_2 = self->m_unk10C4[2];
+        self->m_unk10C4[4] = self->m_unk10C4[3];
+        temp_a3_2 = self->m_unk10C4[1];
+        self->m_unk10C4[1] = temp_a5_3;
+        self->m_unk10C4[2] = temp_a3_2;
+        self->m_unk10C4[3] = temp_a1_2;
+        shiftRpk->m_sprTbl[self->m_unk10EC[7]].m_basePos[1] = 0x610;
+        func_0018C6C4(shiftRpk, self->m_unk10EC[0], 2);
+        func_0018C6C4(shiftRpk, self->m_unk10EC[1], 3);
+        func_0018C6C4(shiftRpk, self->m_unk10EC[2], 4);
+        func_0018C6C4(shiftRpk, self->m_unk10EC[3], 5);
+        func_0018C6C4(shiftRpk, self->m_unk10EC[4], 6);
+        func_0018C6C4(shiftRpk, self->m_unk10EC[5], 7);
+        func_0018C6C4(shiftRpk, self->m_unk10EC[6], 8);
+        func_0018C6C4(shiftRpk, self->m_unk10EC[7], 1);
+        shiftRpk->m_sprTbl[self->m_unk10EC[0]].m_unk08 = 5;
+        shiftRpk->m_sprTbl[self->m_unk10EC[1]].m_unk08 = 5;
+        shiftRpk->m_sprTbl[self->m_unk10EC[2]].m_unk08 = 5;
+        shiftRpk->m_sprTbl[self->m_unk10EC[3]].m_unk08 = 5;
+        shiftRpk->m_sprTbl[self->m_unk10EC[4]].m_unk08 = 5;
+        shiftRpk->m_sprTbl[self->m_unk10EC[5]].m_unk08 = 5;
+        shiftRpk->m_sprTbl[self->m_unk10EC[6]].m_unk08 = 5;
+        shiftRpk->m_sprTbl[self->m_unk10EC[7]].m_unk08 = 5;
+        temp_a5_4 = self->m_unk10EC[7];
+        self->m_unk10EC[7] = self->m_unk10EC[6];
+        self->m_unk10EC[6] = self->m_unk10EC[5];
+        self->m_unk10EC[5] = self->m_unk10EC[4];
+        self->m_unk10EC[4] = self->m_unk10EC[3];
+        self->m_unk10EC[3] = self->m_unk10EC[2];
+        self->m_unk10EC[2] = self->m_unk10EC[1];
+        self->m_unk10EC[1] = self->m_unk10EC[0];
+        self->m_unk10EC[0] = temp_a5_4;
+        break;
+    }
+}
 
 extern "C" int func_0019CEAC(MnuStock *arg0)
 {
