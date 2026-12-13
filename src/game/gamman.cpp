@@ -1912,24 +1912,16 @@ extern "C" void func_001C5F70(GamMan *arg0, int)
 
 // NON_MATCHING: 114/135 differ, 1 reloc differs (size 0x21C, game 0x220), 15 edits
 #ifdef NON_MATCHING
-#include "dog/dogcamera.h"
-#include "dog/dogactor.h"
-#include "bed/bedmemory.h"
-#include "bed/bedpfh.h"
-#include "utl/filereader.h"
-#include "sdk/string.h"
-#include "sdk/math.h"
-#include "sdk/stddef.h"
-extern "C" void func_00118960__9MagSystemPi(void *, int *);
-extern "C" float func_0013D4D0(void *);
+extern "C" float func_0013D4D0(MagScene *);
 extern "C" void func_001C5FFC(GamMan *arg0)
 {
     if (arg0->m_unk22530 >= 3) {
         return;
     }
 
+    MagSystem *system = reinterpret_cast<MagSystem *>(&D_006E9840);
     int sp[2];
-    func_00118960__9MagSystemPi(&D_006E9840, sp);
+    system->func_00118960(sp);
     sp[0] &= 0xF;
     if ((unsigned int)sp[0] < 6U) {
         arg0->m_unk22470[arg0->m_unk22530].m_unk00 = sp[0];
@@ -1937,9 +1929,9 @@ extern "C" void func_001C5FFC(GamMan *arg0)
         arg0->m_unk22470[arg0->m_unk22530].m_unk08 = arg0->m_unk21F78;
         if ((unsigned int)(sp[0] - 3) < 3U) {
             float *fov2 = &arg0->m_unk22470[arg0->m_unk22530].m_unk28;
-            *fov2 = func_0013D4D0((char *)&D_006E9840 + 0x12540);
+            *fov2 = func_0013D4D0(&system->m_scene);
         }
-        DogCamera *cam = (DogCamera *)((char *)&D_006E9840 + 0x3D0B0);
+        DogCamera *cam = system->m_scene.getCamera();
         float *pos = arg0->m_unk22470[arg0->m_unk22530].m_unk0C;
         pos[0] = cam->m_unk40.m_x;
         pos[1] = cam->m_unk40.m_y;
