@@ -55,10 +55,8 @@ extern "C" int func_001656B4(EmyMain *);
 extern "C" int func_00165710(EmyMain *);
 extern "C" void func_001661DC(EmyMain *, int);
 extern "C" void func_00166378(EmyMain *, int);
-extern "C" void func_001664A4(EmyMain *, int);
 extern "C" void func_00166518(EmyMain *);
 extern "C" int func_001665B8(EmyMain *, int);
-extern "C" int func_00166A0C(EmyMain *);
 extern "C" int func_0016968C(void *, int);
 extern "C" int func_001CBE38(void *, unsigned int);
 extern "C" void attachActor__9MagSystemiii(void *, int, int, int);
@@ -643,7 +641,7 @@ extern "C" void func_00163E10(EmyManager *self, int id, int arg2)
     (void)id;
     EmyMain *p = X_func_001636A4();
     if (p != 0) {
-        func_001664A4(p, arg2);
+        p->pause(arg2);
     }
 }
 
@@ -747,7 +745,7 @@ extern "C" int func_00164078()
     if (p == 0) {
         return 0;
     }
-    return func_00166A0C(p);
+    return p->isFlag30Bit0();
 }
 
 extern "C" void func_001640AC(EmyManager *self, int id, int val)

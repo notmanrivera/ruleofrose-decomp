@@ -80,10 +80,7 @@ extern "C" int func_00165AA8(PigMain *);
 extern "C" int func_00165D38(PigMain *);
 extern "C" int func_00165D7C(PigMain *);
 extern "C" int func_00166004(PigMain *);
-extern "C" int func_00166048(PigMain *);
-extern "C" int func_00166108(PigMain *);
 extern "C" int func_00166128(PigMain *);
-extern "C" int func_00166178(PigMain *);
 extern "C" int func_00166198(PigMain *);
 extern "C" int func_00166AD0(...);
 extern "C" int func_00166EB4(void *, int);
@@ -636,7 +633,7 @@ extern "C" int func_0015B058(PigMain *self)
 extern "C" int func_0015B0DC(PigMain *self)
 {
     if (PigCheckBlocked(self, 0xC) == 0) {
-        return func_00166048(self);
+        return self->isPlayerOrDogNear();
     }
     return 0;
 }
@@ -652,7 +649,7 @@ extern "C" int func_0015B154(PigMain *self)
 extern "C" int func_0015B1CC(PigMain *self)
 {
     if (PigCheckBlocked(self, 0xE) == 0) {
-        return func_00166108(self);
+        return self->isHpBelowQuarter();
     }
     return 0;
 }
@@ -660,7 +657,7 @@ extern "C" int func_0015B1CC(PigMain *self)
 extern "C" int func_0015B244(PigMain *self)
 {
     if (PigCheckBlocked(self, 0xF) == 0) {
-        return func_00166178(self);
+        return self->isHpBelowHalf();
     }
     return 0;
 }

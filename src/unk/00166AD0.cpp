@@ -8,6 +8,7 @@ extern "C" float func_001D7DE4(GamMan *, float *);
 extern "C" int func_001CFBE4(int, unsigned int, int);
 extern "C" int func_001C8DC8(GamMan *, unsigned int);
 extern "C" void func_001DA740(ACHRstat *, int, void *);
+#include "emy/emy.h"
 extern "C" void func_001DA228(ACHRstat *, int, void *);
 extern "C" int func_001CBEDC(GamMan *, unsigned int);
 extern "C" void func_00133144(int, int, int, int, int, unsigned int, float);
@@ -50,7 +51,6 @@ extern "C" void func_00168844(EmyOutView *);
 extern "C" int func_001442DC(int);
 // Translated mechanically from m2c drafts: only what matches byte for byte.
 extern "C" int func_00162B14(...);
-extern "C" int func_0016649C(...);
 extern "C" int X_func_001680A0(...) asm("func_001680A0");
 extern "C" int func_00180EA8(...);
 extern int D_007B2140;
@@ -60,12 +60,12 @@ extern "C" void func_00166AD0(EmyOutView *arg0)
 {
     int temp_v0;
 
-    func_0016649C(arg0->m_owner, 1);
+    ((EmyMain *)arg0->m_owner)->setThinkEnable(1);
     func_001D1410(&D_007812C0, arg0->m_oid, 0x400);
     func_00202F10(arg0->m_owner->m_unk1F0);
     arg0->m_owner->m_unk1F8[1] = 0;
     func_001DA07C(arg0->m_achr);
-    func_0016649C(arg0->m_owner, 1);
+    ((EmyMain *)arg0->m_owner)->setThinkEnable(1);
     arg0->m_owner->m_unk2C = 1;
     arg0->m_owner->m_unk10 = 0;
     temp_v0 = arg0->m_sndHandle;

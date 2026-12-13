@@ -25,7 +25,6 @@ extern "C" int func_001E5E58(void *, int, int, void *);
 extern "C" int func_001E5660(void *, int, int, void *);
 static inline void *getGamSnd(GamMan *g) { return g->m_snd; }
 extern "C" int func_00169BAC(int, int, void *, float, float);
-extern "C" void func_001664A4(EmyMain *, int);
 extern "C" void func_001DA130(void *, int, int);
 extern "C" int func_00104394(int, int, int);
 static inline float wrap_angle(float a)
@@ -391,30 +390,30 @@ extern "C" void func_00166004(EmyMain *self)
     func_00169A98(&stack, &stack.sp10, 60.0f);
 }
 
-extern "C" int func_00166048(EmyMain *self)
+int EmyMain::isPlayerOrDogNear()
 {
     int pcOid = D_007812C0.m_pc ? D_007812C0.m_pc->m_oid : 0;
-    int r1 = func_00169BAC(0, pcOid, self->m_objStat, 60.0f, 6.2831853f);
-    int r2 = func_00169BAC(0, D_007812C0.m_dog->m_oid, self->m_objStat, 60.0f, 6.2831853f);
+    int r1 = func_00169BAC(0, pcOid, m_objStat, 60.0f, 6.2831853f);
+    int r2 = func_00169BAC(0, D_007812C0.m_dog->m_oid, m_objStat, 60.0f, 6.2831853f);
     return (r1 != 0) | (r2 != 0);
 }
 
-extern "C" int func_00166108(EmyMain *self)
+int EmyMain::isHpBelowQuarter()
 {
     float v[4];
     (void)v;
 
-    return ((EmyObjStatView *)self->m_objStat)->m_hp < (unsigned int)((unsigned short)self->m_unk1D8 >> 2);
+    return ((EmyObjStatView *)m_objStat)->m_hp < (unsigned int)((unsigned short)m_unk1D8 >> 2);
 }
 
 INCLUDE_ASM("asm/nonmatchings/unk/EmyOut", func_00166128);
 
-extern "C" int func_00166178(EmyMain *self)
+int EmyMain::isHpBelowHalf()
 {
     float v[4];
     (void)v;
 
-    return ((EmyObjStatView *)self->m_objStat)->m_hp < (unsigned int)((unsigned short)self->m_unk1D8 >> 1);
+    return ((EmyObjStatView *)m_objStat)->m_hp < (unsigned int)((unsigned short)m_unk1D8 >> 1);
 }
 
 extern "C" int func_00166198()
@@ -469,12 +468,12 @@ extern "C" void func_0016621C(EmyMain *self)
     func_00169810(self->m_id, (unsigned int)sp4);
 }
 
-extern "C" void func_00166364(EmyMain *self, int arg1)
+void EmyMain::setGroup(int theGroup)
 {
-    self->m_unk1C8 = arg1;
-    self->m_unk1D4 = 0;
-    self->m_unk1D0 = 0;
-    self->m_unk1CC = 0;
+    m_unk1C8 = theGroup;
+    m_unk1D4 = 0;
+    m_unk1D0 = 0;
+    m_unk1CC = 0;
 }
 
 extern "C" void func_00166378(EmyMain *self, int arg1)
@@ -482,11 +481,11 @@ extern "C" void func_00166378(EmyMain *self, int arg1)
     self->m_unk08 = arg1;
     if (arg1 == 0) {
         func_001DA130(self->m_objStat, arg1, 1);
-        func_001664A4(self, 1);
+        self->pause(1);
         ((EmyObjStatView *)self->m_objStat)->m_flags |= 0x400;
         ((EmyObjStatView *)self->m_objStat)->m_flags |= 0x2000;
     } else {
-        func_001664A4(self, 0);
+        self->pause(0);
         ((EmyObjStatView *)self->m_objStat)->m_flags &= ~0x400;
         ((EmyObjStatView *)self->m_objStat)->m_flags &= ~0x2000;
     }
@@ -518,20 +517,20 @@ extern "C" void func_00166434(EmyMain *self)
     ((void (*)(char *))fp)((char *)self + off);
 }
 
-extern "C" void func_0016649C(EmyMain *self, int arg1)
+void EmyMain::setThinkEnable(int theOn)
 {
-    self->m_unk28 = arg1;
+    m_unk28 = theOn;
 }
 
-extern "C" void func_001664A4(EmyMain *self, int arg1)
+void EmyMain::pause(int theOn)
 {
-    func_001DA130(self->m_objStat, arg1, 0);
-    if (arg1 == 1) {
-        func_00202F60(self->m_unk1F0);
-        return func_002039A4(self->m_unk1F8);
+    func_001DA130(m_objStat, theOn, 0);
+    if (theOn == 1) {
+        func_00202F60(m_unk1F0);
+        return func_002039A4(m_unk1F8);
     }
-    func_00202FBC(self->m_unk1F0);
-    func_00203A00(self->m_unk1F8);
+    func_00202FBC(m_unk1F0);
+    func_00203A00(m_unk1F8);
 }
 
 extern "C" void func_00166518(EmyMain *self)
@@ -549,9 +548,9 @@ extern "C" void func_00166534(EmyMain *self)
     }
 }
 
-extern "C" int func_00166568(EmyMain *self, int *tbl)
+int EmyMain::selectByVariant(int *tbl)
 {
-    unsigned char idx = self->m_unk06;
+    unsigned char idx = m_unk06;
 
     if (idx == 2) {
         int t = func_0010423C(0, 0x63) < 0x32;
@@ -586,9 +585,9 @@ extern "C" void *func_001669A4(EmyMain *self)
     return &D_002F18B8[idx];
 }
 
-extern "C" int func_00166A0C(EmyMain *self)
+int EmyMain::isFlag30Bit0()
 {
-    if (self->m_flags30 & 1) {
+    if (m_flags30 & 1) {
         return 1;
     }
     return 0;

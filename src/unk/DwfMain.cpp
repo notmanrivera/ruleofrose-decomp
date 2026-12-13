@@ -157,12 +157,8 @@ extern "C" int func_00165AA8(DwfMain *);
 extern "C" int func_00165D38(DwfMain *);
 extern "C" int func_00165D7C(DwfMain *);
 extern "C" int func_00166004(DwfMain *);
-extern "C" int func_00166048(DwfMain *);
-extern "C" int func_00166108(DwfMain *);
 extern "C" int func_00166128(DwfMain *);
-extern "C" int func_00166178(DwfMain *);
 extern "C" int func_00166198(DwfMain *);
-extern "C" void func_0016649C(EmyMain *, int);
 extern "C" void func_00166AD0(EmyOut *);
 extern "C" void func_00166DA4(EmyOut *, int);
 extern "C" void func_00166F50(EmyOut *, int, float);
@@ -920,7 +916,7 @@ extern "C" int func_0015D3E0(DwfMain *self)
     if (var_a0) {
         return 0;
     }
-    return func_00166048(self);
+    return self->isPlayerOrDogNear();
 }
 
 extern "C" int func_0015D488(DwfMain *self)
@@ -978,7 +974,7 @@ extern "C" int func_0015D530(DwfMain *self)
     if (var_a0) {
         return 0;
     }
-    return func_00166108(self);
+    return self->isHpBelowQuarter();
 }
 
 extern "C" int func_0015D5D8(DwfMain *self)
@@ -1007,7 +1003,7 @@ extern "C" int func_0015D5D8(DwfMain *self)
     if (var_a0) {
         return 0;
     }
-    return func_00166178(self);
+    return self->isHpBelowHalf();
 }
 
 // NON_MATCHING: 3/46 differ (bnel vs bnez, andi $a0 vs $v0), 3 edits
@@ -1480,7 +1476,7 @@ extern "C" int func_0015F744(DwfOutAtkNear *self)
     func_001DA228((void *)self->m_unk08, 0x67, &stack.sp0);
     if (stack.sp0 != 0) {
         self->m_hitCount++;
-        func_0016649C(self->m_owner, 0);
+        self->m_owner->setThinkEnable(0);
         stack.sp10 = self->m_unk14;
         stack.sp14 = self->m_type;
         itemId = func_001CBEDC(&D_007812C0, stack.sp0);

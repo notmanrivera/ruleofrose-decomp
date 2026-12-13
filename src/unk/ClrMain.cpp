@@ -202,7 +202,6 @@ extern "C" int func_0014FEBC(ClrOutAtk *, int);
 extern "C" int func_00165A68(ClrMain *);
 extern "C" int func_00165AA8(ClrMain *);
 extern "C" int func_00165D7C(ClrMain *);
-extern "C" void func_0016649C(EmyMain *, int);
 extern "C" void func_00166AD0(void);
 extern "C" void func_00166B74(EmyOut *, float *);
 extern "C" void func_00166DA4(EmyOut *, int);
@@ -592,7 +591,7 @@ int ClrOutUp::exec()
     switch (owner->m_phase) {
     case 5:
         owner->m_phase = 6;
-        func_0016649C(self->m_owner, 0);
+        self->m_owner->setThinkEnable(0);
         func_001D10D0(&D_007812C0, self->m_unk00, 0x400);
     case 6:
         func_0014E850(self, 1);
@@ -682,7 +681,7 @@ extern "C" int func_0014ED10(ClrOutDeathUp *self, int reset)
 {
     int ret = 0;
 
-    func_0016649C(self->m_owner, 0);
+    self->m_owner->setThinkEnable(0);
     func_001D10D0(&D_007812C0, self->m_unk00, 0x400);
     if (reset == 1) {
         self->m_step = 0;
@@ -715,7 +714,7 @@ extern "C" int func_0014ED10(ClrOutDeathUp *self, int reset)
 void ClrOutMove::enter()
 {
     ClrOutMove *self = this;
-    func_0016649C(self->m_owner, 1);
+    self->m_owner->setThinkEnable(1);
     func_001D1410(&D_007812C0, self->m_unk00, 0x400);
     func_00166DA4(self, 0x64);
     self->m_effId = D_007B205C->m_effId;
@@ -819,7 +818,7 @@ void ClrOutAtk::enter()
     ClrOutAtk *self = this;
     func_00166DA4(self, 0x64);
     func_0014FEBC(self, 1);
-    func_0016649C(self->m_owner, 1);
+    self->m_owner->setThinkEnable(1);
     func_001D1410(&D_007812C0, self->m_unk00, 0x400);
     self->m_unk184 = -1;
 }

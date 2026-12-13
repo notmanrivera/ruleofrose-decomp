@@ -39,7 +39,6 @@ extern "C" int func_0010423C(int, int);
 extern "C" float func_001044B8(float, float);
 extern "C" void func_00160D94(DwfOutWin *);
 extern "C" void func_00160E44(DwfOutWin *);
-extern "C" void func_0016649C(EmyMain *, int);
 extern "C" void func_00166AD0(...);
 extern "C" void func_00166DA4(EmyOut *, int);
 extern "C" void func_00166EB4(EmyOut *, int);
@@ -96,7 +95,7 @@ extern "C" int DwfOutAtkFar__vfunc_03(DwfOutAtkFar *self)
             int val;
             func_001DA228((void *)self->m_unk08, 0x67, &val);
             func_001D1410(&D_007812C0, (unsigned int)val, 0x04000000);
-            func_0016649C(self->m_owner, 1);
+            self->m_owner->setThinkEnable(1);
             s = 0xA00;
             func_001DA740((ACHRstat *)self->m_unk08, 0x66, &s);
             val = 0;
@@ -148,7 +147,7 @@ extern "C" void func_00160998(DwfOutAtkFar *self, int *outState)
         arg.m_unk08 = 0x15;
         arg.m_dist = 20.0f;
         arg.m_target = self->m_unk14;
-        func_0016649C(self->m_owner, 0);
+        self->m_owner->setThinkEnable(0);
         func_001F9D90(self->m_unk00, &arg);
         func_001694CC(self, 0xB);
     } else {
@@ -313,7 +312,7 @@ extern "C" void func_00160D94(DwfOutWin *self)
 
 static inline void DwfWinClearFlags(DwfOutWin *self)
 {
-    func_0016649C(self->m_owner, 0);
+    self->m_owner->setThinkEnable(0);
     func_001D10D0(&D_007812C0, (unsigned int)self->m_unk00, 0x400);
     func_001D1410(&D_007812C0, (unsigned int)self->m_unk00, 0x40);
     func_001D10D0(&D_007812C0, (unsigned int)self->m_unk00, 0x10000000);
@@ -341,7 +340,7 @@ extern "C" void func_00160E44(DwfOutWin *self)
         break;
     case 1:
         DwfWinClearFlags(self);
-        func_0016649C(self->m_owner, 0);
+        self->m_owner->setThinkEnable(0);
         if (DwfAnimDone(&D_007812C0, self)) {
             DwfAtkFarParam arg;
             arg.m_target = self->m_unk14;

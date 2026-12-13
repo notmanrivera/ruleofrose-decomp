@@ -110,6 +110,16 @@ struct EmyMain {
     void *m_unk1F8;                     // +0x1F8
     int m_unk1FC;                       // +0x1FC
     void *m_vtbl;                       // +0x200 (_vt$7EmyMain / derived)
+
+    // Names: Duet 2026-12 (unk/EmyOut.cpp).
+    int isPlayerOrDogNear();
+    int isHpBelowQuarter();
+    int isHpBelowHalf();
+    void setGroup(int theGroup);
+    void setThinkEnable(int theOn);
+    void pause(int theOn);
+    int selectByVariant(int *theTable);
+    int isFlag30Bit0();
 };
 STATIC_ASSERT(sizeof(EmyMain) == 0x204, EmyMain_size);
 

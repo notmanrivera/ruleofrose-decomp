@@ -1590,3 +1590,20 @@ __6EmyOutiPvP7EmyMain = 0x00166A1C; // type:func
 stopVoice__6EmyOut = 0x0016947C; // type:func
 // setVoiceWait__6EmyOuti: sets +0x30, the wait the ctor and stopVoice roll
 setVoiceWait__6EmyOuti = 0x001694C4; // type:func
+// unk/EmyOut.cpp, EmyMain (helpers the *Main state machines and EmyOut states call).
+// isPlayerOrDogNear__7EmyMain: func_00169BAC range test (60, full circle) vs PC oid and dog oid, OR of both
+isPlayerOrDogNear__7EmyMain = 0x00166048; // type:func
+// isHpBelowQuarter__7EmyMain: ObjStat hp < (ushort)+0x1D8 (max HP) >> 2
+isHpBelowQuarter__7EmyMain = 0x00166108; // type:func
+// isHpBelowHalf__7EmyMain: ObjStat hp < max HP >> 1
+isHpBelowHalf__7EmyMain = 0x00166178; // type:func
+// setGroup__7EmyMaini: +0x1C8 = group, clears +0x1CC..+0x1D4; EmyManager indexes m_groups by +0x1C8
+setGroup__7EmyMaini = 0x00166364; // type:func
+// setThinkEnable__7EmyMaini: +0x28 = on; think (vfunc_04) returns early while +0x28 == 0
+setThinkEnable__7EmyMaini = 0x0016649C; // type:func
+// pause__7EmyMaini: ObjStat pause attr; on == 1 suspends move (+0x1F0) and turn (+0x1F8) tasks, else resumes
+pause__7EmyMaini = 0x001664A4; // type:func
+// selectByVariant__7EmyMainPi: returns tbl[+0x06]; variant 2 picks 0 or 1 at random (rand(0,99) < 50)
+selectByVariant__7EmyMainPi = 0x00166568; // type:func
+// isFlag30Bit0__7EmyMain: m_flags30 & 1; meaning of the bit unknown, name kept literal
+isFlag30Bit0__7EmyMain = 0x00166A0C; // type:func

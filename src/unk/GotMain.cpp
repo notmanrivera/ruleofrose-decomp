@@ -52,10 +52,7 @@ extern "C" int func_00165AA8(GotMain *);
 extern "C" int func_00165D38(GotMain *);
 extern "C" int func_00165D7C(GotMain *);
 extern "C" int func_00166004(GotMain *);
-extern "C" int func_00166048(GotMain *);
-extern "C" int func_00166108(GotMain *);
 extern "C" int func_00166128(GotMain *);
-extern "C" int func_00166178(GotMain *);
 extern "C" int func_00166198(GotMain *);
 extern "C" int func_00166AD0(...);
 extern "C" int func_001685C0(EmyOut *, int, int);
@@ -598,7 +595,7 @@ extern "C" int func_0015926C(GotMain *self)
 extern "C" int func_001592F0(GotMain *self)
 {
     if (GotCheckBlocked(self, 0xC) == 0) {
-        return func_00166048(self);
+        return self->isPlayerOrDogNear();
     }
     return 0;
 }
@@ -614,7 +611,7 @@ extern "C" int func_00159368(GotMain *self)
 extern "C" int func_001593E0(GotMain *self)
 {
     if (GotCheckBlocked(self, 0xE) == 0) {
-        return func_00166108(self);
+        return self->isHpBelowQuarter();
     }
     return 0;
 }
@@ -622,7 +619,7 @@ extern "C" int func_001593E0(GotMain *self)
 extern "C" int func_00159458(GotMain *self)
 {
     if (GotCheckBlocked(self, 0xF) == 0) {
-        return func_00166178(self);
+        return self->isHpBelowHalf();
     }
     return 0;
 }

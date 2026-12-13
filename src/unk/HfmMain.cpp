@@ -28,7 +28,6 @@ struct HfmMain;
 struct HfmOutBitten;
 extern "C" int func_001693EC(EmyOut *out, int a, int b, int c);
 extern "C" int func_00145814(HfmMain *self);
-extern "C" void func_0016649C(EmyMain *owner, int v);
 extern "C" int func_001FAC60(unsigned int kind, int oid, int a, int b, int c, unsigned int target, int d);
 struct HfmOutRide;
 extern "C" int func_001442DC(int id);
@@ -250,8 +249,6 @@ extern "C" void func_00148BD0(HfmOutRide *);
 extern "C" void func_00148CB4(HfmOutRide *);
 extern "C" void func_00165570(EmyMain *);
 extern "C" int func_00165734(...);
-extern "C" int func_00166108(EmyMain *);
-extern "C" void func_0016649C(EmyMain *, int);
 extern "C" int func_00166AD0(...);
 extern "C" int func_00166B74(EmyOut *, float *);
 extern "C" int func_00166C8C(EmyOut *, float *);
@@ -622,7 +619,7 @@ extern "C" void HfmMain__vfunc_04(HfmMain *self)
                     return;
                 }
             }
-            if ((self->m_unk218 != 0) && (func_00166108(self) != 0)) {
+            if ((self->m_unk218 != 0) && (self->isHpBelowQuarter() != 0)) {
                 self->m_nextState = 5;
             } else if ((self->m_unk21C != 0) && (func_00145760(self) != 0)) {
                 self->m_nextState = 6;
@@ -945,7 +942,7 @@ void HfmOutBreak::enter()
     HfmOutBreak *self = this;
     func_00166DA4(self, 0x64);
     self->m_unk04 = 0;
-    func_0016649C(self->m_owner, 0);
+    self->m_owner->setThinkEnable(0);
     self->m_owner->m_unk150 = 0;
 }
 
@@ -962,7 +959,7 @@ int HfmOutBreak::exec()
             break;
         case 1:
             if (HfmAnimDone(self, &D_007812C0) != 0) {
-                func_0016649C(self->m_owner, 1);
+                self->m_owner->setThinkEnable(1);
                 return 7;
             }
             break;
@@ -1300,14 +1297,14 @@ extern "C" void func_00147760(HfmOutRide *self)
     func_001680A0(self, 0x2F, 0);
     ((HfmMain *)self->m_owner)->m_unk238 = 1;
     func_001694CC(self, 0x39);
-    func_0016649C(self->m_owner, 1);
+    self->m_owner->setThinkEnable(1);
     func_001D1410(&D_007812C0, (unsigned int)self->m_unk00, 0x400);
     self->m_unk48 = 0;
     self->m_unk04 = 7;
     {
         EmyMain *owner = self->m_owner;
         self->m_unk84 = 0;
-        func_0016649C(owner, 1);
+        owner->setThinkEnable(1);
     }
 }
 
@@ -1645,7 +1642,7 @@ extern "C" void func_00148A00(HfmOutRide *self)
     func_001D10D0(&D_007812C0, (unsigned int)self->m_unk00, 0x40);
     func_001D1410(&D_007812C0, (unsigned int)self->m_unk00, 0x10000000);
     func_001D1410(&D_007812C0, (unsigned int)self->m_unk00, 0x04000000);
-    func_0016649C(self->m_owner, 1);
+    self->m_owner->setThinkEnable(1);
     self->m_unk48 = 0;
     self->m_unk84 = 0;
     self->m_unk04 = 4;
@@ -1826,7 +1823,7 @@ int HfmOutBitten::exec()
         func_001693EC(self, 0xA, 0x19, 0x32);
         if (func_00145814((HfmMain *)self->m_owner) == 0) {
             self->stopVoice();
-            func_0016649C(self->m_owner, 0);
+            self->m_owner->setThinkEnable(0);
             func_001D10D0(&D_007812C0, (unsigned int)self->m_unk00, 0x400);
             func_001680A0(self, 0xE, 0);
             self->m_unk38 = 0x19;
@@ -1835,7 +1832,7 @@ int HfmOutBitten::exec()
         }
         break;
     case 1:
-        func_0016649C(self->m_owner, 0);
+        self->m_owner->setThinkEnable(0);
         func_001D10D0(&D_007812C0, (unsigned int)self->m_unk00, 0x400);
         if (--self->m_unk38 == 0) {
             func_001FAC60(0xBU, self->m_unk00, 0, 0, 0x2D, (unsigned int)D_007812C0.m_dog->m_oid, 0);
@@ -1844,11 +1841,11 @@ int HfmOutBitten::exec()
         }
         break;
     case 2:
-        func_0016649C(self->m_owner, 0);
+        self->m_owner->setThinkEnable(0);
         func_001D10D0(&D_007812C0, (unsigned int)self->m_unk00, 0x400);
         if (HfmAnimDone(self, &D_007812C0) != 0) {
             ret = 7;
-            func_0016649C(self->m_owner, 1);
+            self->m_owner->setThinkEnable(1);
             func_001D1410(&D_007812C0, (unsigned int)self->m_unk00, 0x400);
         }
         break;
@@ -1869,7 +1866,7 @@ void HfmOutCounter::enter()
     func_001694CC(self, 0x13);
     self->m_unk38 = 0;
     self->m_unk04 = 0;
-    func_0016649C(self->m_owner, 0);
+    self->m_owner->setThinkEnable(0);
     self->m_unk40 = 0;
     self->m_unk3C = 0;
     func_00166DA4(self, 0x64);
@@ -1883,7 +1880,7 @@ int HfmOutCounter::exec()
     switch (self->m_unk04) {
     case 0:
         self->m_unk38++;
-        func_0016649C(self->m_owner, 0);
+        self->m_owner->setThinkEnable(0);
         func_001D10D0(&D_007812C0, (unsigned int)self->m_unk00, 0x400);
         if ((float)HfmInRange(self->m_unk38, 8, 0x17) != 0.0f) {
             if (self->m_unk3C == 0 && func_00118FEC__9MagSystem(&D_006E9840) != 9) {
@@ -1911,17 +1908,17 @@ int HfmOutCounter::exec()
         break;
     case 2:
         if ((unsigned int)self->m_unk38 < 0x1CU) {
-            func_0016649C(self->m_owner, 0);
+            self->m_owner->setThinkEnable(0);
             func_001D10D0(&D_007812C0, (unsigned int)self->m_unk00, 0x400);
         } else {
-            func_0016649C(self->m_owner, 1);
+            self->m_owner->setThinkEnable(1);
             func_001D1410(&D_007812C0, (unsigned int)self->m_unk00, 0x400);
         }
         if (HfmAnimDone(self, &D_007812C0) != 0) {
             ret = 7;
-            func_0016649C(self->m_owner, 1);
+            self->m_owner->setThinkEnable(1);
             func_001D1410(&D_007812C0, (unsigned int)self->m_unk00, 0x400);
-            func_0016649C(self->m_owner, 1);
+            self->m_owner->setThinkEnable(1);
         }
         break;
     }

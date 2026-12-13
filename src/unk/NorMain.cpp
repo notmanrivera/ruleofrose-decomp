@@ -71,7 +71,6 @@ void *operator new(unsigned int size);
 extern "C" void func_00166A1C(EmyOut *out, int id, void *objStat, EmyMain *parent);
 extern "C" void func_001DA740(void *obj, int kind, void *param);
 extern "C" void X_dtor_7EmyMain(EmyMain *, int) asm("_$_7EmyMain");
-extern "C" int func_00166108(...);
 extern "C" int func_00166198(...);
 extern "C" int func_0016968C(void *, int);
 extern "C" int func_0022B3D8(void *, const char *);
@@ -299,9 +298,9 @@ int NorMain::enterState()
     return 0;
 }
 
-extern "C" int func_00151218(NorMain *)
+extern "C" int func_00151218(NorMain *self)
 {
-    return func_00166108();
+    return self->isHpBelowQuarter();
 }
 
 extern "C" int func_0015122C(NorMain *self)

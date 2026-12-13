@@ -56,7 +56,6 @@ extern "C" void func_00152E40(NorOutAttack *);
 extern "C" void func_00152E90(NorOutAttack *);
 extern "C" void func_00152F3C(NorOutAttack *);
 extern "C" int func_001536CC(void);
-extern "C" void func_0016649C(EmyMain *, int);
 extern "C" int func_00166AD0(...);
 extern "C" int func_00166B74(EmyOut *, float *);
 extern "C" int func_00166DA4(EmyOut *, int);
@@ -181,7 +180,7 @@ void NorOutAttack::exit()
     func_001D10D0(&D_007812C0, (unsigned int)self->m_unk00, 0x40);
     func_001D1410(&D_007812C0, (unsigned int)self->m_unk00, 0x10000000);
     func_001D1410(&D_007812C0, (unsigned int)self->m_unk00, 0x400);
-    func_0016649C(self->m_owner, 1);
+    self->m_owner->setThinkEnable(1);
     func_001D1410(&D_007812C0, (unsigned int)self->m_unk00, 0x400);
 }
 
@@ -217,7 +216,7 @@ extern "C" void func_001517E0(NorOutAttack *self)
             self->m_unk78 = 0;
             func_00167230(self, 0, 0.39269906282424927f);
             self->m_unk04 = 0;
-            return func_0016649C(self->m_owner, 0);
+            return self->m_owner->setThinkEnable(0);
         }
     } else {
         int r = func_0010423C(0, 0x63);
@@ -291,10 +290,10 @@ extern "C" int func_001519B8(NorOutAttack *self)
             self->m_unk48 = frame;
             inRange1 = (float)NorInRange(frame, 15, 55);
             if (inRange1 != 0.0f) {
-                func_0016649C(self->m_owner, 0);
+                self->m_owner->setThinkEnable(0);
                 func_001D10D0(&D_007812C0, (unsigned int)self->m_unk00, 0x400);
             } else {
-                func_0016649C(self->m_owner, 1);
+                self->m_owner->setThinkEnable(1);
                 func_001D1410(&D_007812C0, (unsigned int)self->m_unk00, 0x400);
             }
             inRange2 = (float)NorInRange(self->m_unk48, 20, 50);
@@ -322,7 +321,7 @@ extern "C" int func_001519B8(NorOutAttack *self)
             }
             if (NorAnimDone(&D_007812C0, self)) {
                 ret = 8;
-                func_0016649C(self->m_owner, 1);
+                self->m_owner->setThinkEnable(1);
                 func_001D1410(&D_007812C0, (unsigned int)self->m_unk00, 0x400);
                 func_001D10D0(&D_007812C0, (unsigned int)self->m_unk00, 0x40);
                 func_001D1410(&D_007812C0, (unsigned int)self->m_unk00, 0x10000000);
@@ -378,7 +377,7 @@ extern "C" int func_00151F1C(NorOutAttack *self)
 {
     float pos[4];
 
-    func_0016649C(self->m_owner, 0);
+    self->m_owner->setThinkEnable(0);
     func_001D10D0(&D_007812C0, (unsigned int)self->m_unk00, 0x400);
     switch (self->m_unk04) {
     case 0:
@@ -401,9 +400,9 @@ extern "C" int func_00151F1C(NorOutAttack *self)
         break;
     case 2:
         if (--self->m_unk78 <= 0) {
-            func_0016649C(self->m_owner, 1);
+            self->m_owner->setThinkEnable(1);
             func_001D1410(&D_007812C0, (unsigned int)self->m_unk00, 0x400);
-            func_0016649C(self->m_owner, 1);
+            self->m_owner->setThinkEnable(1);
             ((EmyObjStatView *)self->m_unk08)->m_flags |= 0x400;
             self->m_owner->m_unk1E4 = 6;
             D_007B205C->m_unk650 = 0;
@@ -449,10 +448,10 @@ extern "C" int func_001520CC(NorOutAttack *self)
             frame1 = (unsigned int)self->m_unk48 + 1;
             self->m_unk48 = (int)frame1;
             if (frame1 >= 0xFU) {
-                func_0016649C(owner1, 0);
+                owner1->setThinkEnable(0);
                 func_001D10D0(&D_007812C0, (unsigned int)self->m_unk00, 0x400);
             } else {
-                func_0016649C(owner1, 1);
+                owner1->setThinkEnable(1);
                 func_001D1410(&D_007812C0, (unsigned int)self->m_unk00, 0x400);
             }
             inRange = (float)NorInRange(self->m_unk48, 19, 25);
@@ -486,14 +485,14 @@ extern "C" int func_001520CC(NorOutAttack *self)
             frame3 = (unsigned int)self->m_unk48 + 1;
             self->m_unk48 = (int)frame3;
             if (frame3 < 0x1EU) {
-                func_0016649C(owner3, 0);
+                owner3->setThinkEnable(0);
                 func_001D10D0(&D_007812C0, (unsigned int)self->m_unk00, 0x400);
             } else {
-                func_0016649C(owner3, 1);
+                owner3->setThinkEnable(1);
                 func_001D1410(&D_007812C0, (unsigned int)self->m_unk00, 0x400);
             }
             if (NorAnimDone(&D_007812C0, self)) {
-                func_0016649C(self->m_owner, 1);
+                self->m_owner->setThinkEnable(1);
                 func_001D1410(&D_007812C0, (unsigned int)self->m_unk00, 0x400);
                 self->m_unk48 = 0;
                 func_001517E0(self);
@@ -521,7 +520,7 @@ extern "C" void func_0015246C(NorOutAttack *self)
     }
     func_001680A0(self, 0x23, 0);
     self->m_unk04 = 6;
-    func_0016649C(self->m_owner, 1);
+    self->m_owner->setThinkEnable(1);
 }
 
 INCLUDE_RODATA("asm/nonmatchings/unk/NorOutAttack", D_002EFB28);
@@ -612,10 +611,10 @@ extern "C" void func_00152748(NorOutAttack *incoming)
     unsigned int frame = (unsigned int)self->m_unk48 + 1;
     self->m_unk48 = (int)frame;
     if (frame >= 11U) {
-        func_0016649C(owner, 0);
+        owner->setThinkEnable(0);
         func_001D10D0(&D_007812C0, (unsigned int)self->m_unk00, 0x400);
     } else {
-        func_0016649C(owner, 1);
+        owner->setThinkEnable(1);
         func_001D1410(&D_007812C0, (unsigned int)self->m_unk00, 0x400);
     }
     if (!NorAnimDone(&D_007812C0, self)) {
@@ -625,7 +624,7 @@ extern "C" void func_00152748(NorOutAttack *incoming)
             unsigned int worldFlags = *(unsigned int *)((char *)&D_007812C0 + 0x21F48);
             if (!(bool)func_0013166C(motion, 22, 0) && !(worldFlags & 0x2000) && (worldFlags & 4)) {
                 int anim;
-                func_0016649C(self->m_owner, 0);
+                self->m_owner->setThinkEnable(0);
                 func_001D1410(&D_007812C0, (unsigned int)self->m_unk00, 0x40);
                 func_001D10D0(&D_007812C0, (unsigned int)self->m_unk00, 0x10000000);
                 func_001D10D0(&D_007812C0, (unsigned int)self->m_unk00, 0x04000000);
@@ -660,7 +659,7 @@ extern "C" void func_00152748(NorOutAttack *incoming)
         func_001D10D0(&D_007812C0, (unsigned int)self->m_unk00, 0x40);
         func_001D1410(&D_007812C0, (unsigned int)self->m_unk00, 0x10000000);
         func_001D1410(&D_007812C0, (unsigned int)self->m_unk00, 0x400);
-        func_0016649C(self->m_owner, 1);
+        self->m_owner->setThinkEnable(1);
         func_001D1410(&D_007812C0, (unsigned int)self->m_unk00, 0x400);
         func_001517E0(self);
     }
@@ -813,14 +812,14 @@ extern "C" int NorOutBitten__vfunc_03(NorOutBitten *self)
             func_001693EC(self, 0xA, 0x19, 0x52);
             if (func_00151448(self->m_owner) == 0) {
                 self->stopVoice();
-                func_0016649C(self->m_owner, 0);
+                self->m_owner->setThinkEnable(0);
                 func_001D10D0(&D_007812C0, (unsigned int)self->m_unk00, 0x400);
                 func_001680A0(self, 0x18, 0);
                 self->m_unk3C = 0;
                 self->m_unk38 = 0;
                 func_001694CC(self, 0x56);
                 func_001694CC(self, 0x63);
-                func_0016649C(self->m_owner, 0);
+                self->m_owner->setThinkEnable(0);
                 func_001D10D0(&D_007812C0, (unsigned int)self->m_unk00, 0x400);
                 self->m_unk04 = 1;
             }
@@ -829,10 +828,10 @@ extern "C" int NorOutBitten__vfunc_03(NorOutBitten *self)
             frame = self->m_unk3C + 1;
             self->m_unk3C = frame;
             if (frame < 0x30) {
-                func_0016649C(self->m_owner, 0);
+                self->m_owner->setThinkEnable(0);
                 func_001D10D0(&D_007812C0, (unsigned int)self->m_unk00, 0x400);
             } else {
-                func_0016649C(self->m_owner, 1);
+                self->m_owner->setThinkEnable(1);
                 func_001D1410(&D_007812C0, (unsigned int)self->m_unk00, 0x400);
             }
             inRange = (float)NorInRange(self->m_unk3C, 0x1D, 0x2B);
@@ -850,7 +849,7 @@ extern "C" int NorOutBitten__vfunc_03(NorOutBitten *self)
             }
             if (NorAnimDone(&D_007812C0, self)) {
                 ret = 8;
-                func_0016649C(self->m_owner, 1);
+                self->m_owner->setThinkEnable(1);
                 func_001D1410(&D_007812C0, (unsigned int)self->m_unk00, 0x400);
             }
             return ret;
@@ -1101,7 +1100,7 @@ extern "C" int NorOutCounter__vfunc_03(NorOutCounter *self)
     switch (self->m_unk04) {
         case 0:
             self->m_unk38++;
-            func_0016649C(self->m_owner, 0);
+            self->m_owner->setThinkEnable(0);
             func_001D10D0(&D_007812C0, (unsigned int)self->m_unk00, 0x400);
             if ((float)NorInRange(self->m_unk38, 17, 38) != 0.0f) {
                 if ((self->m_unk3C == 0) && (func_00118FEC__9MagSystem(&D_006E9840) != 9)) {
@@ -1129,11 +1128,11 @@ extern "C" int NorOutCounter__vfunc_03(NorOutCounter *self)
             return ret;
         case 2:
             self->m_unk38++;
-            func_0016649C(self->m_owner, 0);
+            self->m_owner->setThinkEnable(0);
             func_001D10D0(&D_007812C0, (unsigned int)self->m_unk00, 0x400);
             if (NorAnimDone(&D_007812C0, self)) {
                 ret = 8;
-                func_0016649C(self->m_owner, 1);
+                self->m_owner->setThinkEnable(1);
                 func_001D1410(&D_007812C0, (unsigned int)self->m_unk00, 0x400);
             }
             return ret;
@@ -1155,13 +1154,13 @@ void NorOutCoax::enter()
     NorOutCoax *self = this;
     func_00167230(self, 0, 0.39269906282424927f);
     self->m_unk04 = 0;
-    func_0016649C(self->m_owner, 0);
+    self->m_owner->setThinkEnable(0);
 }
 
 int NorOutCoax::exec()
 {
     NorOutCoax *self = this;
-    func_0016649C(self->m_owner, 0);
+    self->m_owner->setThinkEnable(0);
     func_001D10D0(&D_007812C0, (unsigned int)self->m_unk00, 0x400);
     if (func_001513EC(self->m_owner) == 0 && self->m_unk04 != 2) {
         func_001680A0(self, 0x14, 0);
@@ -1183,9 +1182,9 @@ int NorOutCoax::exec()
         break;
     case 2:
         if (NorAnimDone(&D_007812C0, self)) {
-            func_0016649C(self->m_owner, 1);
+            self->m_owner->setThinkEnable(1);
             func_001D1410(&D_007812C0, (unsigned int)self->m_unk00, 0x400);
-            func_0016649C(self->m_owner, 1);
+            self->m_owner->setThinkEnable(1);
             return 8;
         }
         break;

@@ -192,8 +192,6 @@ extern "C" int func_00165AA8(...);
 extern "C" int func_00165D38(...);
 extern "C" int func_00165D7C(...);
 extern "C" int func_00166004(...);
-extern "C" int func_00166108(...);
-extern "C" int func_00166178(...);
 extern "C" int func_00166198(...);
 extern "C" int func_00166AD0(...);
 extern "C" int func_00166DA4(EmyOut *, int);
@@ -557,12 +555,12 @@ extern "C" int func_00156510(FshMain *self)
 
 extern "C" int func_00156524(FshMain *self)
 {
-    return func_00166108();
+    return self->isHpBelowQuarter();
 }
 
 extern "C" int func_00156538(FshMain *self)
 {
-    return func_00166178();
+    return self->isHpBelowHalf();
 }
 
 extern "C" int func_0015654C(FshMain *self)
