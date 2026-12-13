@@ -19,12 +19,6 @@ extern "C" void func_001BDC54(int);
 extern "C" void func_0018BC18(char *, int);
 extern "C" void func_00183B24(char *, int);
 extern "C" void func_0017762C(void *);
-struct ListNode {
-    ListNode *prev;
-    ListNode *next;
-    char pad[8];
-    int count;
-};
 extern "C" int func_00143D7C(char *, char *, int);
 extern "C" int func_001C6FE0(GamMan *, int, int, int);
 extern "C" void func_001CC250(GamMan *, int, int, int, int, int);
