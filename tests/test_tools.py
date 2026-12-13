@@ -687,5 +687,38 @@ def nm_overlay_links_each_object_once():
         assert 0x200000 <= syms["helper"] < end, hex(syms["helper"])
 
 
+@case
+def nm_overlay_keeps_functions_the_game_lacks():
+    # 2026-12-13 audit: a global the draft's file defines but the game lacks
+    # (a new helper, an inline never emitted out of line in the game) kept
+    # only its weak copy, in the unloaded dummy: the draft jumped to 0x04...
+    import nm_overlay as nm
+    assert nm.cave_sections([".text.newf", ".gnu.linkonce.t.f__Fv", ".text.newf"], [".text.t"]) == \
+        [".text.newf", ".gnu.linkonce.t.f__Fv"]
+    g, w_, loc = "STT_FUNC", "STB_WEAK", "STB_LOCAL"
+    assert nm.unloaded_calls({"a": (0x04000010, g, w_), "b": (0x200000, g, w_), "c": (0x04000020, g, w_),
+                              "d": (0x04000000, "STT_OBJECT", w_), "e": (0x04000030, g, loc)}, {"c"}) == ["a"]
+    if not _mips_binutils():
+        return
+    import tempfile
+    from pathlib import Path as P
+    draft = DRAFT_S.replace("jal helper", "jal newf") + (
+        '\t.section .gnu.linkonce.t.newf,"ax",@progbits\n\t.weak newf\n\t.type newf,@function\n'
+        'newf:\n\tjr $31\n')
+    with tempfile.TemporaryDirectory() as t:
+        nm_, w = _cave(P(t), draft)
+        game = nm_.game_symbols()
+        try:
+            nm_.link([(w, [".text.target"], [])], 0x200000, game)
+            ok = False
+        except SystemExit as e:
+            ok = True
+            assert "newf" in str(e), e
+        assert ok, "a call into the dummy must stop the link"
+        blob, end, syms = nm_.link([(w, [".text.target"] + nm_.cave_sections([".gnu.linkonce.t.newf"], []), [])],
+                                   0x200000, game)
+        assert 0x200000 <= syms["newf"] < end, hex(syms["newf"])
+
+
 if __name__ == "__main__":
     sys.exit(1 if FAILS else 0)
