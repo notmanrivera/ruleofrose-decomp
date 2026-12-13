@@ -273,7 +273,7 @@ int NorMain::enterState()
     signed char *base;
     int cur;
 
-    tbl = (NorStateTable *)self->m_unkE8;
+    tbl = (NorStateTable *)self->m_stateTable;
     count = tbl->m_count;
     base = tbl->m_table;
     base += self->m_curState * count;
@@ -315,7 +315,7 @@ extern "C" int func_0015122C(NorMain *self)
     int half = max >> 1;
     if ((int)sp0 < half || self->m_unk1E8 >= 0xE11 || self->m_unk23C >= 4) {
         ((EmyObjStatView *)self->m_objStat)->m_flags |= 0x400;
-        self->m_unk1E4 = 6;
+        self->m_flag400Timer = 6;
         self->m_unk230 = 1;
         ret = 1;
     }

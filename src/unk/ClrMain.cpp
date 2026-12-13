@@ -308,7 +308,7 @@ extern "C" void ClrMain__vfunc_04(ClrMain *self)
     int temp_v0;
     int temp_v1;
 
-    if ((self->m_thinkEnable != 0) && (self->m_unk2C != 0) && (self->m_nextState == -1)) {
+    if ((self->m_thinkEnable != 0) && (self->m_actionDone != 0) && (self->m_nextState == -1)) {
         if ((self->m_condFlags[13] != 0) && (func_0014E364() != 0)) {
             self->m_nextState = 0xD;
         }
@@ -450,7 +450,7 @@ int ClrMain::enterState()
         }
     }
     i = 0;
-    e8 = (ClrStateTable *)self->m_unkE8;
+    e8 = (ClrStateTable *)self->m_stateTable;
     count = e8->m_count;
     v2 = self->m_curState;
     base = e8->m_flags + (v2 * count);
@@ -896,14 +896,14 @@ void ClrOutWin::enter()
 {
     ClrOutWin *self = this;
     self->m_dist = func_001044B8(100.0f, 200.0f);
-    func_00166F50(self, self->m_unk14, 10.0f);
+    func_00166F50(self, self->m_targetOid, 10.0f);
     self->m_step = 0;
 }
 
 int ClrOutWin::exec()
 {
     ClrOutWin *self = this;
-    if ((self->m_step == 0) && (func_001679B4(self, self->m_unk14, 1, self->m_dist, 0.7853981405496597f) != 0)) {
+    if ((self->m_step == 0) && (func_001679B4(self, self->m_targetOid, 1, self->m_dist, 0.7853981405496597f) != 0)) {
         self->m_owner->m_moveTask->stop();
         func_001680A0(self, 0x15, 0x100);
         self->m_step = 1;

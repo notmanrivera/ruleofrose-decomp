@@ -246,7 +246,7 @@ extern "C" void FshMain__vfunc_04(FshMain *self)
     unsigned char temp_v0;
     int temp_v1;
 
-    if ((self->m_thinkEnable != 0) && (self->m_unk2C != 0) && (self->m_nextState == -1)) {
+    if ((self->m_thinkEnable != 0) && (self->m_actionDone != 0) && (self->m_nextState == -1)) {
         if ((self->m_unk24C != 0) && (func_0015660C() != 0)) {
             self->m_nextState = 0x12;
         }
@@ -414,7 +414,7 @@ int FshMain::enterState()
         }
     }
     i = 0;
-    tbl = (FshStateTable *)self->m_unkE8;
+    tbl = (FshStateTable *)self->m_stateTable;
     count = tbl->m_count;
     v2 = self->m_curState;
     base = tbl->m_table + (v2 * count);
@@ -674,7 +674,7 @@ extern "C" int FshOutAppear__vfunc_03(FshOutAppear *self)
         case 1:
             res = func_001D19A8(&D_007812C0, self->m_id);
             if (res != 0) {
-                self->m_owner->m_unk2C = state;
+                self->m_owner->m_actionDone = state;
                 if (res != 0) {
                     ret = 0x13;
                     self->m_owner->m_unk0C = state;
@@ -847,7 +847,7 @@ static inline int FshAnimDone(EmyOut *self)
 {
     int r = func_001D19A8(&D_007812C0, self->m_id);
     if (r != 0) {
-        self->m_owner->m_unk2C = 1;
+        self->m_owner->m_actionDone = 1;
     }
     return r;
 }
@@ -884,7 +884,7 @@ extern "C" int FshOutWalk__vfunc_03(FshOutWalk *self)
         break;
     }
     case 1:
-        if (self->m_unk24 != 0) {
+        if (self->m_moveResult != 0) {
             self->m_owner->m_moveTask->stop();
             func_001577F8(self, 0);
             func_001682B0(self);
@@ -929,7 +929,7 @@ void FshOutSerch::enter()
 {
     FshOutSerch *self = this;
     func_00166DA4(self, 0x64);
-    func_00166F50(self, self->m_unk14, 10.0f);
+    func_00166F50(self, self->m_targetOid, 10.0f);
     func_00165398(self->m_owner, 1, 2, 0x5A);
 }
 
@@ -937,7 +937,7 @@ int FshOutSerch::exec()
 {
     FshOutSerch *self = this;
     int ret;
-    int res = func_001679B4(self, self->m_unk14, 0, 10.0f, 3.1415926218032837f);
+    int res = func_001679B4(self, self->m_targetOid, 0, 10.0f, 3.1415926218032837f);
     switch (res) {
         case 0:
             ret = -1;
@@ -963,7 +963,7 @@ void FshOutRound::enter()
     FshOutRound *self = this;
     func_00165398(self->m_owner, 1, 2, 0x5A);
     func_00166DA4(self, 0x64);
-    func_00166F50(self, self->m_unk14, 10.0f);
+    func_00166F50(self, self->m_targetOid, 10.0f);
 }
 
 int FshOutRound::exec()
@@ -976,7 +976,7 @@ int FshOutRound::exec()
 
     self = arg0;
     ret = -1;
-    res = func_001679B4(self, self->m_unk14, 0, 30.0f, 3.141592562198639f);
+    res = func_001679B4(self, self->m_targetOid, 0, 30.0f, 3.141592562198639f);
     if (res != 0) {
         one = 1;
         if (res == one) {
@@ -1112,7 +1112,7 @@ int FshOutCollision::exec()
     register int r PS2_REG("$4") = func_001D19A8(&D_007812C0, self->m_id);
     register int ret PS2_REG("$2") = (r != 0) ? 0x13 : -1;
     if (r != 0) {
-        self->m_owner->m_unk2C = 1;
+        self->m_owner->m_actionDone = 1;
     }
     return ret;
 }
@@ -1120,11 +1120,11 @@ int FshOutCollision::exec()
 void FshOutWin::enter()
 {
     FshOutWin *self = this;
-    if ((unsigned int)self->m_unk10 >= 2U) {
+    if ((unsigned int)self->m_targetKind >= 2U) {
         func_00166DA4(self, 0x64);
     }
     self->m_unk38 = func_001044B8(100.0f, 200.0f);
-    func_00166F50(self, self->m_unk14, 10.0f);
+    func_00166F50(self, self->m_targetOid, 10.0f);
     self->m_step = 0;
 }
 
@@ -1133,7 +1133,7 @@ int FshOutWin::exec()
     FshOutWin *self = this;
     int id;
 
-    if ((self->m_step == 0) && (func_001679B4(self, self->m_unk14, 1, self->m_unk38, 0.7853981405496597f) != 0)) {
+    if ((self->m_step == 0) && (func_001679B4(self, self->m_targetOid, 1, self->m_unk38, 0.7853981405496597f) != 0)) {
         func_001680A0(self, 1, 0x100);
         id = func_001694CC(self, 0xD);
         self->m_voiceHandle = id;
@@ -1169,7 +1169,7 @@ int FshOutTest::exec()
         animDone = func_001D19A8(&D_007812C0, self->m_id);
         if (animDone != 0) {
             tries = animDone != 0;
-            self->m_owner->m_unk2C = 1;
+            self->m_owner->m_actionDone = 1;
             if (tries) {
                 func_001680A0(self, 0x2C, 0);
                 self->m_step = 2;
@@ -1180,7 +1180,7 @@ int FshOutTest::exec()
         animDone = func_001D19A8(&D_007812C0, self->m_id);
         if (animDone != 0) {
             tries = animDone != 0;
-            self->m_owner->m_unk2C = 1;
+            self->m_owner->m_actionDone = 1;
             if (tries) {
                 func_001680A0(self, 0x2D, 0);
                 self->m_step = 3;
@@ -1191,7 +1191,7 @@ int FshOutTest::exec()
         animDone = func_001D19A8(&D_007812C0, self->m_id);
         if (animDone != 0) {
             tries = animDone != 0;
-            self->m_owner->m_unk2C = 1;
+            self->m_owner->m_actionDone = 1;
             if (tries) {
                 func_001680A0(self, 0x28, 0);
                 self->m_step = 4;
@@ -1202,7 +1202,7 @@ int FshOutTest::exec()
         animDone = func_001D19A8(&D_007812C0, self->m_id);
         if (animDone != 0) {
             tries = animDone != 0;
-            self->m_owner->m_unk2C = 1;
+            self->m_owner->m_actionDone = 1;
             if (tries) {
                 goto test_done;
             }

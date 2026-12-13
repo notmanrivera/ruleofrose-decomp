@@ -45,7 +45,7 @@ extern "C" void MrtMain__vfunc_04(MrtMain *self)
     if (self->m_thinkEnable == 0) {
         return;
     }
-    if (self->m_unk2C == 0) {
+    if (self->m_actionDone == 0) {
         return;
     }
     if (self->m_nextState != -1) {
@@ -178,7 +178,7 @@ int MrtMain::enterState()
         }
     }
     int i = 0;
-    register MrtStateTable *e8 PS2_REG("$3") = (MrtStateTable *)self->m_unkE8;
+    register MrtStateTable *e8 PS2_REG("$3") = (MrtStateTable *)self->m_stateTable;
     int count = e8->m_count;
     register int v2 PS2_REG("$2") = self->m_curState;
     register signed char *base PS2_REG("$7") = e8->m_matrix + (v2 * count);
@@ -275,10 +275,10 @@ int MrtOutSerch::enter()
     switch (self->m_owner->m_curState) {
     case 2:
         func_00166DA4(self, 0);
-        return func_00166F50(self, self->m_unk14, 10.0f);
+        return func_00166F50(self, self->m_targetOid, 10.0f);
     case 3:
         func_00166DA4(self, 0x64);
-        return func_00166F50(self, self->m_unk14, 10.0f);
+        return func_00166F50(self, self->m_targetOid, 10.0f);
     }
 }
 
@@ -306,7 +306,7 @@ void MrtOutSerch::exit()
 extern "C" int func_0014D51C(EmyOut *self)
 {
     int ret = -1;
-    switch (func_001679B4(self, self->m_unk14, 0, 100.0f, 3.1415926218032837f)) {
+    switch (func_001679B4(self, self->m_targetOid, 0, 100.0f, 3.1415926218032837f)) {
     case 0:
         break;
     case 1:
@@ -322,7 +322,7 @@ extern "C" int func_0014D51C(EmyOut *self)
 extern "C" int func_0014D598(EmyOut *self)
 {
     int ret = -1;
-    switch (func_001679B4(self, self->m_unk14, 0, 100.0f, 3.1415926218032837f)) {
+    switch (func_001679B4(self, self->m_targetOid, 0, 100.0f, 3.1415926218032837f)) {
     case 0:
         break;
     case 1:
@@ -341,7 +341,7 @@ void MrtOutAtk::enter()
     func_00166DA4(self, 0x64);
     self->m_unk38 = 0;
     self->m_unk3C = 0;
-    func_00166F50(self, self->m_unk14, 10.0f);
+    func_00166F50(self, self->m_targetOid, 10.0f);
     self->m_step = 0;
 }
 
@@ -355,7 +355,7 @@ static inline int chkMotionEnd(MrtOutAtk *self)
 {
     int r = func_001D19A8(&D_007812C0, self->m_id);
     if (r != 0) {
-        self->m_owner->m_unk2C = 1;
+        self->m_owner->m_actionDone = 1;
     }
     return r;
 }
@@ -366,7 +366,7 @@ static inline int chkMoveEnd(MrtOutAtk *self)
     int done = 0;
     if (r == 0) {
         done = 1;
-        self->m_owner->m_unk2C = done;
+        self->m_owner->m_actionDone = done;
     }
     return done;
 }
@@ -380,10 +380,10 @@ int MrtOutAtk::exec()
 
     switch (self->m_step) {
     case 0: {
-        int r = func_001679B4(self, self->m_unk14, 1, 200.0f, 0.39269906282424927f);
+        int r = func_001679B4(self, self->m_targetOid, 1, 200.0f, 0.39269906282424927f);
         if (r != 0) {
             if (r == 1) {
-                if (self->m_unk10 == 0) {
+                if (self->m_targetKind == 0) {
                     GamMan *gm = &D_007812C0;
                     func_001D890C(gm->m_pc, self->m_unk40);
                 } else {
@@ -487,14 +487,14 @@ void MrtOutWin::enter()
 {
     MrtOutWin *self = this;
     self->m_unk38 = func_001044B8(100.0f, 200.0f);
-    func_00166F50(self, self->m_unk14, 10.0f);
+    func_00166F50(self, self->m_targetOid, 10.0f);
     self->m_step = 0;
 }
 
 int MrtOutWin::exec()
 {
     MrtOutWin *self = this;
-    if ((self->m_step == 0) && (func_001679B4(self, self->m_unk14, 1, self->m_unk38, 0.7853981405496597f) != 0)) {
+    if ((self->m_step == 0) && (func_001679B4(self, self->m_targetOid, 1, self->m_unk38, 0.7853981405496597f) != 0)) {
         func_001680A0(self, 0x15, 0x100);
         self->m_step = 1;
     }

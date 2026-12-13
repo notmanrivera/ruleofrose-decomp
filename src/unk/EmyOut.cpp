@@ -287,21 +287,21 @@ extern "C" int func_00165794(EmyMain *self)
     float targetPos[4];
     float targetRot[4];
 
-    if (self->m_unk38 >= 0) {
-        self->m_unk38--;
+    if (self->m_stareCooldown >= 0) {
+        self->m_stareCooldown--;
         return 0;
     }
     if (func_00144244() != 0) {
         func_0016A7AC(targetPos);
         func_00165280(self, selfPos);
-        self->m_unk34--;
-        if (self->m_unk34 < 0 && func_00169A98(selfPos, targetPos, 300.0f) != 0) {
+        self->m_stareDelay--;
+        if (self->m_stareDelay < 0 && func_00169A98(selfPos, targetPos, 300.0f) != 0) {
             float yaw = func_0026CB00(selfPos[0] - targetPos[0], selfPos[2] - targetPos[2]);
             targetRot[1] = D_006FE6A0[D_007A3354->m_chrID].func_0010A650();
             float diff = yaw - targetRot[1];
             if (ABS_F(wrap_angle(diff)) < 3.14159265358979323846 / 4.0) {
-                self->m_unk34 = func_0010423C(0, 0x14);
-                self->m_unk38 = func_0010423C(0x3C, 0x78);
+                self->m_stareDelay = func_0010423C(0, 0x14);
+                self->m_stareCooldown = func_0010423C(0x3C, 0x78);
                 return 1;
             }
         }
@@ -475,7 +475,7 @@ void EmyMain::setGroup(int theGroup)
 
 extern "C" void func_00166378(EmyMain *self, int arg1)
 {
-    self->m_unk08 = arg1;
+    self->m_active = arg1;
     if (arg1 == 0) {
         func_001DA130(self->m_objStat, arg1, 1);
         self->pause(1);
@@ -537,10 +537,10 @@ extern "C" void func_00166518(EmyMain *self)
 
 extern "C" void func_00166534(EmyMain *self)
 {
-    int v = self->m_unk1E4 - 1;
-    self->m_unk1E4 = v;
+    int v = self->m_flag400Timer - 1;
+    self->m_flag400Timer = v;
     if (v <= 0) {
-        self->m_unk1E4 = 0;
+        self->m_flag400Timer = 0;
         ((EmyObjStatView *)self->m_objStat)->m_flags &= ~0x400;
     }
 }

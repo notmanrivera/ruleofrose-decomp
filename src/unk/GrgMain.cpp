@@ -167,7 +167,7 @@ static inline int GrgAnimDone(void *world, EmyOut *obj)
 {
     int r = func_001D19A8(world, obj->m_id);
     if (r) {
-        obj->m_owner->m_unk2C = 1;
+        obj->m_owner->m_actionDone = 1;
     }
     return r;
 }
@@ -253,7 +253,7 @@ GrgMain::~GrgMain()
 
 extern "C" void GrgMain__vfunc_04(GrgMain *self)
 {
-    if (self->m_thinkEnable == 0 || self->m_unk2C == 0 || self->m_nextState != -1) {
+    if (self->m_thinkEnable == 0 || self->m_actionDone == 0 || self->m_nextState != -1) {
         return;
     }
     if (self->m_unk204[8] != 0 && self->m_unk240 != 0) {
@@ -365,7 +365,7 @@ int GrgMain::enterState()
         }
     }
     i = 0;
-    tbl = (GrgStateTable *)self->m_unkE8;
+    tbl = (GrgStateTable *)self->m_stateTable;
     count = tbl->m_count;
     v2 = self->m_curState;
     base = tbl->m_table + (v2 * count);
@@ -507,7 +507,7 @@ void GrgOutCatch::enter()
     D_007B205C->m_unk14C = 1;
     func_001D23F8(&D_007812C0, self->m_id, 0);
     func_00166DA4(self, 0x64);
-    func_00166F50(self, self->m_unk14, 10.0f);
+    func_00166F50(self, self->m_targetOid, 10.0f);
     self->m_step = 0;
 }
 
@@ -518,7 +518,7 @@ int GrgOutCatch::exec()
     int ret = -1;
     switch (self->m_step) {
     case 0:
-        switch (func_001679B4(self, self->m_unk14, 0, 80.0f, 3.1415926218032837f)) {
+        switch (func_001679B4(self, self->m_targetOid, 0, 80.0f, 3.1415926218032837f)) {
         case 0:
             break;
         case 1: {
@@ -536,7 +536,7 @@ int GrgOutCatch::exec()
             } else {
                 anim = 0xD;
             }
-            if (func_00169BAC(50.0f, 0.7853981405496597f, 0, (void *)self->m_unk14, (void *)self->m_objStat) != 0) {
+            if (func_00169BAC(50.0f, 0.7853981405496597f, 0, (void *)self->m_targetOid, (void *)self->m_objStat) != 0) {
                 func_001680A0(self, anim, 0);
                 ret = 9;
                 self->m_step = 1;
@@ -561,7 +561,7 @@ int GrgOutCatch::exec()
         break;
     case 3:
         if (GrgAnimDone(&D_007812C0, self)) {
-            func_00166F50(self, self->m_unk14, 10.0f);
+            func_00166F50(self, self->m_targetOid, 10.0f);
             self->m_step = 0;
         }
         break;
@@ -606,7 +606,7 @@ int GrgOutBitten::exec()
                 ret = 9;
             }
             if (res != 0) {
-                self->m_owner->m_unk2C = 1;
+                self->m_owner->m_actionDone = 1;
             }
             break;
         }

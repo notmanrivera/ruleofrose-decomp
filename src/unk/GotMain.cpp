@@ -246,7 +246,7 @@ extern "C" void GotMain__vfunc_04(GotMain *self)
         self->m_unk268 = func_00159800(static_cast<GotObjStatView *>(self->m_objStat));
         self->m_unk26C = func_00159AF8(static_cast<ACHRstat *>(self->m_objStat));
     }
-    if (self->m_thinkEnable != 0 && self->m_unk2C != 0 && self->m_nextState == -1) {
+    if (self->m_thinkEnable != 0 && self->m_actionDone != 0 && self->m_nextState == -1) {
         if (self->m_condFlags[21] != 0 && func_00159788(self) != 0) {
             self->m_nextState = 21;
         }
@@ -459,7 +459,7 @@ int GotMain::enterState()
         }
     }
     i = 0;
-    tbl = (GotStateTable *)self->m_unkE8;
+    tbl = (GotStateTable *)self->m_stateTable;
     count = tbl->m_count;
     v2 = self->m_curState;
     base = tbl->m_table + (v2 * count);
@@ -908,7 +908,7 @@ static inline int GotAnimDone(EmyOut *self)
 {
     int ret = func_001D19A8(&D_007812C0, self->m_id);
     if (ret != 0) {
-        self->m_owner->m_unk2C = 1;
+        self->m_owner->m_actionDone = 1;
     }
     return ret;
 }

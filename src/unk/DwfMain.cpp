@@ -201,7 +201,7 @@ static inline int DwfAnimDone(void *world, EmyOut *obj)
 {
     int r = func_001D19A8(world, obj->m_id);
     if (r) {
-        obj->m_owner->m_unk2C = 1;
+        obj->m_owner->m_actionDone = 1;
     }
     return r;
 }
@@ -377,7 +377,7 @@ extern "C" void DwfMain__vfunc_04(DwfMain *self)
         self->m_unk26C = func_0015DAA8(self->m_objStat);
         self->m_unk270 = func_0015DD74(self->m_objStat);
     }
-    if ((self->m_thinkEnable != 0) && (self->m_unk2C != 0) && (self->m_nextState == -1)) {
+    if ((self->m_thinkEnable != 0) && (self->m_actionDone != 0) && (self->m_nextState == -1)) {
         if ((self->m_condFlags[21] != 0) && (func_0015DA00(self) != 0)) {
             self->m_nextState = 0x15;
         }
@@ -624,7 +624,7 @@ int DwfMain::enterState()
         }
     }
     i = 0;
-    e8 = (DwfStateTable *)self->m_unkE8;
+    e8 = (DwfStateTable *)self->m_stateTable;
     count = e8->m_count;
     v2 = self->m_curState;
     base = e8->m_flags + (v2 * count);
@@ -1357,7 +1357,7 @@ void DwfOutSerch::enter()
 {
     EmyOut *self = this;
     func_00166DA4(self, 0x64);
-    func_00166F50(self, self->m_unk14, 10.0f);
+    func_00166F50(self, self->m_targetOid, 10.0f);
 }
 
 int DwfOutSerch::exec()
@@ -1366,7 +1366,7 @@ int DwfOutSerch::exec()
     int var_s1;
     int type;
 
-    if (func_001679B4(self, self->m_unk14, 0, 200.0f, 3.141592562198639f) == 0) {
+    if (func_001679B4(self, self->m_targetOid, 0, 200.0f, 3.141592562198639f) == 0) {
         var_s1 = -1;
     } else {
         type = ((DwfMainVtbl *)self->m_owner)->v3();
@@ -1477,7 +1477,7 @@ extern "C" int func_0015F744(DwfOutAtkNear *self)
     if (stack.sp0 != 0) {
         self->m_hitCount++;
         self->m_owner->setThinkEnable(0);
-        stack.sp10 = self->m_unk14;
+        stack.sp10 = self->m_targetOid;
         stack.sp14 = self->m_type;
         itemId = func_001CBEDC(&D_007812C0, stack.sp0);
         if (self->m_type == 2 && itemId == 0xA2E) {

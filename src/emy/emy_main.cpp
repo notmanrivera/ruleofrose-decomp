@@ -135,11 +135,11 @@ extern "C" void func_001629C0(EmyManager *self)
                 continue;
             }
         }
-        if (e->m_unk08 != 0) {
+        if (e->m_active != 0) {
             if (((EmyObjStatView *)e->m_objStat)->m_flags & 0x200) {
                 func_00165060(e);
             } else {
-                if (e->m_unk1E4 > 0) {
+                if (e->m_flag400Timer > 0) {
                     func_00166534(e);
                 }
                 func_00165038(e);
@@ -654,7 +654,7 @@ extern "C" void func_00163E74()
 {
     EmyMain *p = X_func_001636A4();
     if (p != 0) {
-        p->m_unk1E4 = 6;
+        p->m_flag400Timer = 6;
     }
 }
 
@@ -777,8 +777,8 @@ extern "C" void *func_00164118(EmyMain *self, int id, int arg2, void *objStat, i
     self->m_id = id;
     self->m_vtbl = &_vt$7EmyMain;
     self->m_nextState = -1;
-    self->m_unkE8 = arg5;
-    self->m_unk08 = 1;
+    self->m_stateTable = arg5;
+    self->m_active = 1;
     self->m_unk0C = 1;
     self->m_unk10 = 0;
     self->m_unk14 = 0;
@@ -786,11 +786,11 @@ extern "C" void *func_00164118(EmyMain *self, int id, int arg2, void *objStat, i
     self->m_objStat = 0;
     self->m_curOut = 0;
     self->m_thinkEnable = 1;
-    self->m_unk2C = 1;
+    self->m_actionDone = 1;
     self->m_flags30 = 0;
     self->m_unk150 = 0;
     self->m_callback = D_002F14B0;
-    self->m_unk1C4 = 1.0f;
+    self->m_motSpeed = 1.0f;
     self->m_variant = 0;
     self->m_unk1EC = 0;
     self->m_moveTask = 0;

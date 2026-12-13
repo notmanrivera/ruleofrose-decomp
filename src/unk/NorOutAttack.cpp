@@ -92,7 +92,7 @@ static inline int NorAnimDone(void *world, EmyOut *obj)
 {
     int r = func_001D19A8(world, (unsigned int)obj->m_id);
     if (r) {
-        obj->m_owner->m_unk2C = 1;
+        obj->m_owner->m_actionDone = 1;
     }
     return r;
 }
@@ -235,7 +235,7 @@ extern "C" void func_001517E0(NorOutAttack *self)
             dist = 155.999985f;
         }
     }
-    func_00166F50(self, self->m_unk14, dist);
+    func_00166F50(self, self->m_targetOid, dist);
 }
 
 extern "C" void func_0015195C(NorOutAttack *self)
@@ -249,7 +249,7 @@ extern "C" void func_0015195C(NorOutAttack *self)
     rnd = func_00104394(0xA, 0x96, 3);
     self->m_step = 0;
     self->m_unk38 = rnd;
-    func_00166F50(self, self->m_unk14, 88.5f);
+    func_00166F50(self, self->m_targetOid, 88.5f);
 }
 
 extern "C" int func_001519B8(NorOutAttack *self)
@@ -267,9 +267,9 @@ extern "C" int func_001519B8(NorOutAttack *self)
     ret = -1;
     switch (state) {
         case 0:
-            if (self->m_unk24 != 0) {
+            if (self->m_moveResult != 0) {
                 self->m_owner->m_moveTask->stop();
-                arrived = self->m_unk24;
+                arrived = self->m_moveResult;
                 if (arrived == 1) {
                     func_001D10D0(&D_007812C0, (unsigned int)self->m_id, 0x20000000);
                     func_001D1410(&D_007812C0, (unsigned int)self->m_id, 0x40);
@@ -404,7 +404,7 @@ extern "C" int func_00151F1C(NorOutAttack *self)
             func_001D1410(&D_007812C0, (unsigned int)self->m_id, 0x400);
             self->m_owner->setThinkEnable(1);
             ((EmyObjStatView *)self->m_objStat)->m_flags |= 0x400;
-            self->m_owner->m_unk1E4 = 6;
+            self->m_owner->m_flag400Timer = 6;
             D_007B205C->m_unk650 = 0;
             func_001517E0(self);
         }
@@ -427,7 +427,7 @@ extern "C" int func_001520CC(NorOutAttack *self)
 
     switch (self->m_step) {
         case 0:
-            arrived = self->m_unk24;
+            arrived = self->m_moveResult;
             if (arrived == 2) {
                 self->m_owner->m_moveTask->stop();
                 return 9;
@@ -548,9 +548,9 @@ extern "C" int func_00152544(NorOutAttack *self)
     }
     switch ((unsigned int)self->m_step) {
         case 0:
-            if (self->m_unk24 != 0) {
+            if (self->m_moveResult != 0) {
                 self->m_owner->m_moveTask->stop();
-                unsigned int arrived_2 = (unsigned int)self->m_unk24;
+                unsigned int arrived_2 = (unsigned int)self->m_moveResult;
                 if (arrived_2 == 1) {
                     func_00167D88(self, &stack, 63.0f);
                     char * tmp = (char *)&D_006FBD80;
@@ -619,7 +619,7 @@ extern "C" void func_00152748(NorOutAttack *incoming)
     }
     if (!NorAnimDone(&D_007812C0, self)) {
         float active = (float)NorInRange(self->m_unk48, 21, 25);
-        if (active != 0.0f && func_00169BAC(1, self->m_unk14, self->m_objStat, 80.0f, 0.7853981633974483f)) {
+        if (active != 0.0f && func_00169BAC(1, self->m_targetOid, self->m_objStat, 80.0f, 0.7853981633974483f)) {
             int motion = (int)&D_006E9840 + 0x12540;
             unsigned int worldFlags = *(unsigned int *)((char *)&D_007812C0 + 0x21F48);
             if (!(bool)func_0013166C(motion, 22, 0) && !(worldFlags & 0x2000) && (worldFlags & 4)) {
@@ -629,7 +629,7 @@ extern "C" void func_00152748(NorOutAttack *incoming)
                 func_001D10D0(&D_007812C0, (unsigned int)self->m_id, 0x10000000);
                 func_001D10D0(&D_007812C0, (unsigned int)self->m_id, 0x04000000);
                 self->m_unk74 = func_0010A650__8DogActor((void *)(func_001CBE38(&D_007812C0, (unsigned int)self->m_id) * 0x4D0 + motion + 0x2920));
-                func_001CBE38(&D_007812C0, (unsigned int)self->m_unk14);
+                func_001CBE38(&D_007812C0, (unsigned int)self->m_targetOid);
                 int side = (double)func_00167E38(self) >= 1.57079632679489661923;
                 self->m_unk50 = side;
                 ((NorMain *)self->m_owner)->m_unk24C = side;
@@ -697,7 +697,7 @@ extern "C" void func_00152C60(NorOutAttack *self)
     func_001693EC(self, 0xC, 0x1E, 0x58);
     if (++self->m_unk48 == 3) {
         NorInc(&((NorMain *)self->m_owner)->m_unk23C);
-        func_001FAC60(0xBU, self->m_id, 0, 0, 0x22, (unsigned int)self->m_unk14, 0);
+        func_001FAC60(0xBU, self->m_id, 0, 0, 0x22, (unsigned int)self->m_targetOid, 0);
         self->m_unk48 = 0;
         if (--self->m_unk5C == 0) {
             self->m_step = 2;
@@ -979,7 +979,7 @@ walk_after:
             break;
 
         case 1:
-            if (self->m_unk24 != 0) {
+            if (self->m_moveResult != 0) {
                 self->m_owner->m_moveTask->stop();
                 self->m_unk40 = 0U;
                 self->m_step = 0;
@@ -999,7 +999,7 @@ walk_after:
             animDone = func_001D19A8(&D_007812C0, (unsigned int)self->m_id);
             if (animDone != 0) {
                 tries = animDone != 0;
-                self->m_owner->m_unk2C = 1;
+                self->m_owner->m_actionDone = 1;
                 if (tries) {
                     stepCount = self->m_unk40 + 1;
                     self->m_unk40 = stepCount;

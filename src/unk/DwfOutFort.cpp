@@ -40,8 +40,8 @@ extern "C" void DwfOutFort__vfunc_02(DwfOutFort *self)
         self->m_unk38 = 2;
     }
     self->m_unk48 = 0;
-    self->m_unk10 = 0;
-    self->m_unk14 = D_007A3350 ? D_007A3350->m_oid : 0;
+    self->m_targetKind = 0;
+    self->m_targetOid = D_007A3350 ? D_007A3350->m_oid : 0;
     self->m_unk40 = !((double)func_00167E38(self) < 1.5707963267948966);
     func_00167230(self, 0, 0.39269906282424927f);
     self->m_step = 0;
@@ -61,7 +61,7 @@ void DwfOutFort::exit()
 
 extern "C" int func_00161AAC(DwfOutFort *self)
 {
-    if (func_00169BAC(1, self->m_unk14, self->m_objStat, D_002F1148[self->m_unk38] + 20.0f, 0.39269906282424927f) != 0) {
+    if (func_00169BAC(1, self->m_targetOid, self->m_objStat, D_002F1148[self->m_unk38] + 20.0f, 0.39269906282424927f) != 0) {
         func_001694CC(self, 0xB);
         func_001687BC(self, 0x48, 0);
         self->m_unk3C = 0;
@@ -101,7 +101,7 @@ static inline int DwfAnimDone(void *world, EmyOut *obj)
 {
     int r = func_001D19A8(world, obj->m_id);
     if (r) {
-        obj->m_owner->m_unk2C = 1;
+        obj->m_owner->m_actionDone = 1;
     }
     return r;
 }
@@ -127,7 +127,7 @@ int DwfOutIrritate::exec()
         break;
     case 1:
         {
-            int hit = func_001679B4(self, self->m_unk14, 1, func_00161DA8() + 50.0f, 0.7853981405496597f);
+            int hit = func_001679B4(self, self->m_targetOid, 1, func_00161DA8() + 50.0f, 0.7853981405496597f);
             if (hit != 0) {
                 ((EmyOut *)self->m_owner->m_turnTask)->m_step = 0;
                 if (hit != 1 || func_00161F28(self) == 0) {

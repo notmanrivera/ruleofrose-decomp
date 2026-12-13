@@ -223,7 +223,7 @@ BdsMain::~BdsMain()
 
 extern "C" void BdsMain__vfunc_04(BdsMain *self)
 {
-    if (self->m_thinkEnable && self->m_unk2C && self->m_nextState == -1) {
+    if (self->m_thinkEnable && self->m_actionDone && self->m_nextState == -1) {
         if (self->m_unk208) {
             if (!func_0014A21C(self)) {
                 if (self->m_unk205) {
@@ -333,7 +333,7 @@ int BdsMain::enterState()
         vt = (BdsVtblEntry *)((char *)obj->m_vtbl + 0x10);
         ((void (*)(void *))vt->m_fn)((char *)obj + vt->m_delta);
     }
-    tbl = (BdsStateTable *)self->m_unkE8;
+    tbl = (BdsStateTable *)self->m_stateTable;
     count = tbl->m_count;
     base = tbl->m_table;
     base += self->m_curState * count;
@@ -385,7 +385,7 @@ static inline int checkHitWalk(BdsOutWalk *self)
 {
     int r = func_001D19A8(&D_007812C0, self->m_id);
     if (r) {
-        self->m_owner->m_unk2C = 1;
+        self->m_owner->m_actionDone = 1;
     }
     return r;
 }
@@ -412,7 +412,7 @@ int BdsOutWalk::exec()
         break;
     }
     case 1:
-        if (self->m_unk24 != 0) {
+        if (self->m_moveResult != 0) {
             self->m_owner->m_moveTask->stop();
             func_0014A814(self, 0);
         }
@@ -511,7 +511,7 @@ extern "C" void func_0014A78C(BdsOutWalk *self, int anim)
 {
     float v;
 
-    v = self->m_owner->m_unk1C4;
+    v = self->m_owner->m_motSpeed;
     if (v != 0.0f) {
         v = v * 0.016666666f;
     } else {
@@ -562,7 +562,7 @@ int BdsOutStared::exec()
             if (func_00144244() == 0) {
                 return 6;
             }
-            if (self->m_unk24 != 0) {
+            if (self->m_moveResult != 0) {
                 func_001680A0(self, 0x17, 0x100);
                 self->m_step = 2;
             }
@@ -629,14 +629,14 @@ void BdsOutSearch::enter()
 {
     BdsOutSearch *self = this;
     func_00166DA4(self, 0x64);
-    func_00166F50(self, self->m_unk14, 10.0f);
+    func_00166F50(self, self->m_targetOid, 10.0f);
 }
 
 int BdsOutSearch::exec()
 {
     BdsOutSearch *self = this;
     int next;
-    int result = func_001679B4(self, self->m_unk14, 0, 200.0f, 3.1415926218032837f);
+    int result = func_001679B4(self, self->m_targetOid, 0, 200.0f, 3.1415926218032837f);
     switch (result) {
         case 0:
             next = -1;
@@ -669,7 +669,7 @@ void BdsOutAtk::enter()
     self->m_unk3C = 0;
     func_00166DA4(self, 0x64);
     self->m_step = 0;
-    func_00166F50(self, self->m_unk14, 75.0f);
+    func_00166F50(self, self->m_targetOid, 75.0f);
     self->m_unk38 = 0;
     func_001694CC(self, 0xB);
 }
@@ -696,7 +696,7 @@ void BdsOutWin::enter()
 int BdsOutWin::exec()
 {
     BdsOutWin *self = this;
-    if ((self->m_step == 0) && (func_001679B4(self, self->m_unk14, 1, self->m_unk38, 0.7853981405496597f) != 0)) {
+    if ((self->m_step == 0) && (func_001679B4(self, self->m_targetOid, 1, self->m_unk38, 0.7853981405496597f) != 0)) {
         self->m_owner->m_moveTask->stop();
         self->m_step = 1;
     }

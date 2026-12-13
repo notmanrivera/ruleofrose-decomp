@@ -18,7 +18,7 @@ static inline int DwfAnimDone(GamMan *world, EmyOut *obj)
 {
     int r = func_001D19A8((int)world, obj->m_id);
     if (r) {
-        obj->m_owner->m_unk2C = 1;
+        obj->m_owner->m_actionDone = 1;
     }
     return r;
 }
@@ -65,7 +65,7 @@ extern "C" void DwfOutAtkFar__vfunc_02(DwfOutAtkFar *self)
         self->m_step = 3;
     } else if (val != 0) {
         self->m_step = 0;
-        func_00166F50(self, self->m_unk14, 150.0f);
+        func_00166F50(self, self->m_targetOid, 150.0f);
     } else {
         self->m_step = 3;
     }
@@ -81,9 +81,9 @@ extern "C" int DwfOutAtkFar__vfunc_03(DwfOutAtkFar *self)
 
     switch (self->m_step) {
     case 0:
-        if (self->m_unk24 != 0) {
+        if (self->m_moveResult != 0) {
             self->m_owner->m_moveTask->stop();
-            if (self->m_unk24 == 1) {
+            if (self->m_moveResult == 1) {
                 func_00160998(self, &ret);
             } else {
                 return 0x17;
@@ -108,13 +108,13 @@ extern "C" int DwfOutAtkFar__vfunc_03(DwfOutAtkFar *self)
             register float dist PS2_REG("$f12") = 150.0f;
             register int mode PS2_REG("$4") = 1;
             register float angle PS2_REG("$f13") = 0.39269906282424927f;
-            if (func_00169BAC(mode, self->m_unk14, (void *)self->m_objStat, dist, angle) != 0) {
+            if (func_00169BAC(mode, self->m_targetOid, (void *)self->m_objStat, dist, angle) != 0) {
                 func_00160998(self, &ret);
             } else if (DwfAnimDone(&D_007812C0, self)) {
                 if (self->m_unk3C >= 3 || func_0010423C(0, 0x63) >= 0x28) {
                     self->m_step = 0;
                     func_00166EB4(self, 0x64);
-                    func_00166F50(self, self->m_unk14, 150.0f);
+                    func_00166F50(self, self->m_targetOid, 150.0f);
                     self->m_unk3C = 0;
                 } else {
                     func_001683E8((EmyOutView *)self);
@@ -146,7 +146,7 @@ extern "C" void func_00160998(DwfOutAtkFar *self, int *outState)
         arg.m_angle = 1.5707963109016418f;
         arg.m_unk08 = 0x15;
         arg.m_dist = 20.0f;
-        arg.m_target = self->m_unk14;
+        arg.m_target = self->m_targetOid;
         self->m_owner->setThinkEnable(0);
         TskAttack::create(self->m_id, &arg);
         func_001694CC(self, 0xB);
@@ -264,12 +264,12 @@ void DwfOutWin::enter()
         self->m_unk38 = 0;
         return;
     }
-    if ((unsigned int)self->m_unk10 >= 2U) {
+    if ((unsigned int)self->m_targetKind >= 2U) {
         func_00166DA4(self, 0x64);
     }
     float dist = func_001044B8(100.0f, 200.0f);
     self->m_unk3C = dist;
-    func_00166F50(self, self->m_unk14, dist);
+    func_00166F50(self, self->m_targetOid, dist);
     self->m_step = 0;
 }
 
@@ -286,7 +286,7 @@ int DwfOutWin::exec()
 
 extern "C" void func_00160D94(DwfOutWin *self)
 {
-    if (self->m_step == 0 && self->m_unk24 != 0) {
+    if (self->m_step == 0 && self->m_moveResult != 0) {
         self->m_owner->m_moveTask->stop();
         register EmyOut *receiver PS2_REG("$4") = self;
         char *obj = (char *)self->m_objStat;
@@ -343,7 +343,7 @@ extern "C" void func_00160E44(DwfOutWin *self)
         self->m_owner->setThinkEnable(0);
         if (DwfAnimDone(&D_007812C0, self)) {
             DwfAtkFarParam arg;
-            arg.m_target = self->m_unk14;
+            arg.m_target = self->m_targetOid;
             arg.m_unk08 = 0x15;
             arg.m_angle = 1.5707963109016418f;
             arg.m_dist = 20.0f;

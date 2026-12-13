@@ -180,7 +180,7 @@ BdlMain::~BdlMain()
 
 extern "C" void BdlMain__vfunc_04(BdlMain *self)
 {
-    if (self->m_thinkEnable && self->m_unk2C && self->m_nextState == -1) {
+    if (self->m_thinkEnable && self->m_actionDone && self->m_nextState == -1) {
         if (self->m_unk208) {
             if (!func_0014B8C0(self)) {
                 if (self->m_unk205) {
@@ -290,7 +290,7 @@ int BdlMain::enterState()
         vt = (BdlVtblEntry *)((char *)obj->m_vtbl + 0x10);
         ((void (*)(void *))vt->m_fn)((char *)obj + vt->m_delta);
     }
-    tbl = (BdlStateTable *)self->m_unkE8;
+    tbl = (BdlStateTable *)self->m_stateTable;
     count = tbl->m_count;
     base = tbl->m_table;
     base += self->m_curState * count;
@@ -340,7 +340,7 @@ static inline int checkHit(BdlOutWalk *self)
 {
     int r = func_001D19A8(&D_007812C0, self->m_id);
     if (r) {
-        self->m_owner->m_unk2C = 1;
+        self->m_owner->m_actionDone = 1;
     }
     return r;
 }
@@ -367,7 +367,7 @@ int BdlOutWalk::exec()
         break;
     }
     case 1:
-        if (self->m_unk24 != 0) {
+        if (self->m_moveResult != 0) {
             self->m_owner->m_moveTask->stop();
             func_0014BED0(self, 0);
         }
@@ -467,7 +467,7 @@ extern "C" void func_0014BE48(BdlOutWalk *self, int anim)
 {
     float v;
 
-    v = self->m_owner->m_unk1C4;
+    v = self->m_owner->m_motSpeed;
     if (v != 0.0f) {
         v = v * 0.016666666f;
     } else {
@@ -518,7 +518,7 @@ int BdlOutStared::exec()
             if (func_00144244() == 0) {
                 return 6;
             }
-            if (self->m_unk24 != 0) {
+            if (self->m_moveResult != 0) {
                 func_001680A0(self, 0x17, 0x100);
                 self->m_step = 2;
             }
@@ -585,14 +585,14 @@ void BdlOutSearch::enter()
 {
     BdlOutSearch *self = this;
     func_00166DA4(self, 0x64);
-    func_00166F50(self, self->m_unk14, 10.0f);
+    func_00166F50(self, self->m_targetOid, 10.0f);
 }
 
 int BdlOutSearch::exec()
 {
     BdlOutSearch *self = this;
     int next;
-    int result = func_001679B4(self, self->m_unk14, 0, 300.0f, 3.141592562198639f);
+    int result = func_001679B4(self, self->m_targetOid, 0, 300.0f, 3.141592562198639f);
     switch (result) {
         case 0:
             next = -1;

@@ -292,7 +292,7 @@ extern "C" void PigMain__vfunc_04(PigMain *self)
         self->m_unk268 = func_0015B5EC(static_cast<ObjStat *>(self->m_objStat));
         self->m_unk26C = func_0015B8B8(static_cast<ObjStat *>(self->m_objStat));
     }
-    if ((self->m_thinkEnable != 0) && (self->m_unk2C != 0) && (self->m_nextState == -1)) {
+    if ((self->m_thinkEnable != 0) && (self->m_actionDone != 0) && (self->m_nextState == -1)) {
         if ((self->m_condFlags[21] != 0) && (func_0015B574(self) != 0)) {
             self->m_nextState = 0x15;
         }
@@ -510,7 +510,7 @@ int PigMain::enterState()
         }
     }
     i = 0;
-    tbl = (PigStateTable *)self->m_unkE8;
+    tbl = (PigStateTable *)self->m_stateTable;
     count = tbl->m_count;
     v2 = self->m_curState;
     base = tbl->m_table + (v2 * count);
@@ -938,7 +938,7 @@ void PigOutTackle::enter()
     func_00166EB4(self, 0x64);
     self->m_unk38 = 0;
     self->m_unk3C = 0;
-    func_00166F50(self, self->m_unk14, 300.0f);
+    func_00166F50(self, self->m_targetOid, 300.0f);
     self->m_step = 0;
 }
 
@@ -946,7 +946,7 @@ static inline int PigAnimDone(EmyOut *self)
 {
     int ret = func_001D19A8(&D_007812C0, self->m_id);
     if (ret != 0) {
-        self->m_owner->m_unk2C = 1;
+        self->m_owner->m_actionDone = 1;
     }
     return ret;
 }
@@ -963,9 +963,9 @@ extern "C" int PigOutTackle__vfunc_03(PigOutTackle *self)
     int result = -1;
     switch (state) {
     case 0: {
-        if (self->m_unk24 != 0) {
+        if (self->m_moveResult != 0) {
             self->m_owner->m_moveTask->stop();
-            int arrived = self->m_unk24;
+            int arrived = self->m_moveResult;
             if (arrived == 1) {
                 func_001680A0(self, 0x4D, 0);
                 int sound = func_001694CC(self, 0xB);
