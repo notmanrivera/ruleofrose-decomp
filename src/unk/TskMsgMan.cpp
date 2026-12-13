@@ -199,7 +199,7 @@ extern "C" char vtbl_TskChrRot[] asm("_vt$9TskChrRot");
 extern "C" char vtbl_TskAvoidMove[] asm("_vt$12TskAvoidMove");
 extern "C" char vtbl_TskAttach[] asm("_vt$9TskAttach");
 struct m2c_block8 { int w[2]; };
-struct m2c_ulong { long v; } __attribute__((packed));
+struct m2c_ulong { long64 v; } __attribute__((packed));
 #define M2C_ULONG(expr, offset) (((m2c_ulong *)((char *)(expr) + (offset)))->v)
 extern int D_002FE588;
 extern int D_002FE5E0;

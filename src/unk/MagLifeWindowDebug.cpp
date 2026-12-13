@@ -28,7 +28,7 @@ extern int _vt$7HfmMain;
 struct MagLifeBwnCtrl;
 extern "C" void func_0012B7CC(MagLifeBwnCtrl *, int);
 extern "C" void func_00143D7C(HfmObj3 *, HfmRect3 *, int);
-struct HfmSub { unsigned long a; unsigned long b; };
+struct HfmSub { u_long64 a; u_long64 b; };
 struct HfmLocal { HfmSub sub; float f[4]; };
 struct m2c_v200_10_i { char pad[512]; virtual void v1(); virtual int call(); };
 struct m2c_v34_18_i { char pad[52]; virtual void v1(); virtual void v2(); virtual int call(); };

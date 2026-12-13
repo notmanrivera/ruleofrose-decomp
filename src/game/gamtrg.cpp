@@ -28,12 +28,14 @@ struct GamTrgDogActor {
 };
 
 struct GamTrgCopy64 {
-    long m_data[0xB0 / 8];
+    long64 m_data[0xB0 / 8];
 };
+STATIC_ASSERT(sizeof(GamTrgCopy64) == 0xB0, GamTrgCopy64_size);
 
 struct GamTrgCopy16 {
-    long m_data[2];
+    long64 m_data[2];
 } __attribute__((packed));
+STATIC_ASSERT(sizeof(GamTrgCopy16) == 0x10, GamTrgCopy16_size);
 
 struct GamTrgVec2 {
     float x, y;

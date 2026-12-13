@@ -149,7 +149,7 @@ struct Obj_E65C {
 };
 #define M2C_ULONG(expr, offset) (((m2c_ulong *)((char *)(expr) + (offset)))->v)
 struct m2c_block12 { int w[3]; };
-struct m2c_ulong { long v; } __attribute__((packed));
+struct m2c_ulong { long64 v; } __attribute__((packed));
 extern "C" float func_0016FF18(void *, void *);
 extern "C" char _vt$4Eff0[];
 extern int _vt$14EffBloodSpray1;
