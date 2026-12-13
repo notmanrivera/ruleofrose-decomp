@@ -1,5 +1,5 @@
 #include "include_asm.h"
-#include "task/cmnitask.h"
+#include "unk/TskSnd.h"
 #include "game/gamman.h"
 #include "game/gamsnd.h"
 extern GamTaskMan D_007A3D80;
@@ -14,37 +14,6 @@ extern "C" void func_001801C8(SndMan *, int);
 extern "C" int func_0017FD58(SndMan *, char *, int, int, int);
 extern "C" void func_00180078(SndMan *, int, int);
 static inline GamSndMan *getSnd(GamMan *g) { return (GamSndMan *)g->m_snd; }
-
-class TskSnd : public CmnITask {
-public:
-    char m_name04[0x20];                // +0x04..+0x23
-    int (TskSnd::*m_func)();            // +0x24 (8 bytes)
-    int (TskSnd::*m_func2C)(int, int);  // +0x2C (8 bytes)
-    int m_mode;                         // +0x34
-    int m_maxCnt;                       // +0x38
-    int m_cnt;                          // +0x3C
-    int m_unk40;                        // +0x40
-    unsigned char m_pad44[0x3C];        // +0x44..+0x7F
-    int m_unk80;                        // +0x80
-    int m_val84;                        // +0x84
-    int m_val88;                        // +0x88
-    int m_unk8C;                        // +0x8C
-    int m_unk90;                        // +0x90
-    int m_unk94;                        // +0x94
-    float m_unk98;                      // +0x98
-    int m_unk9C;                        // +0x9C
-    int m_unkA0;                        // +0xA0
-    int m_unkA4;                        // +0xA4
-    int m_unkA8;                        // +0xA8
-    int m_unkAC;                        // +0xAC
-    int m_unkB0;                        // +0xB0
-
-    virtual int get_task_type() { return 0; }
-    virtual void init() {}
-    virtual int exec(int, int, void *);
-    virtual void term();
-    virtual ~TskSnd() {}
-};
 
 extern "C" void func_001F8FB8(void) {
 }
@@ -71,18 +40,18 @@ INCLUDE_RODATA("asm/nonmatchings/unk/TskSnd", D_002FEA48);
 
 INCLUDE_ASM("asm/nonmatchings/unk/TskSnd", func_001F8FC0);
 
-extern "C" int TskSnd__vfunc_04(TskSnd *self)
+int TskSnd::exec(int, int, void *)
 {
-    return (self->*(self->m_func))();
+    return (this->*m_func)();
 }
 
-extern "C" void TskSnd__vfunc_05(TskSnd *self)
+void TskSnd::term()
 {
     int temp_a2;
     int off = 0x18E00;
 
-    if (self->m_mode == 2) {
-        temp_a2 = self->m_val84;
+    if (m_mode == 2) {
+        temp_a2 = m_val84;
         func_001E6734((GamSndMan *)((int)&D_007812C0 + off), 0xD, temp_a2, temp_a2, 0, -1);
     }
 }

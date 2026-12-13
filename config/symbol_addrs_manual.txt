@@ -698,3 +698,8 @@ _sceMpegAlalcAlloc = 0x0024FD50; // type:func size:0x6C
 term__9TskAttack = 0x001F9CE8; // type:func size:0x8
 // name: Duet 2026-12 (slot 4 of CmnITask)
 exec__9TskAttackiiPv = 0x001F9CF0; // type:func size:0x84
+
+// name: Duet 2026-12 (slot 4 of CmnITask)
+exec__6TskSndiiPv = 0x001F91DC; // type:func size:0x68
+// name: Duet 2026-12 (slot 5 of CmnITask)
+term__6TskSnd = 0x001F9244; // type:func size:0x50
