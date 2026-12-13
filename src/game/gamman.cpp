@@ -78,6 +78,7 @@ extern "C" void func_001E4458(GamSndMan *, char *, void *, int);
 void heapFree(void *);
 extern "C" void func_001C8598(GamMan *, unsigned short, int);
 extern "C" void func_001CB4F0(GamMan *, int, void *);
+extern "C" void func_001C845C(GamMan *);
 extern "C" unsigned int func_001F6578(unsigned short, float *, float *);
 extern "C" int func_001CBE38(int, unsigned int);
 extern "C" int func_001C8508(GamMan *, unsigned short);
@@ -366,6 +367,7 @@ extern "C" int func_001D890C(int, int);
 extern "C" int func_001D89C4(int, int);
 extern "C" int func_001DB7CC(int, int);
 extern "C" int func_001D84B0(GamMan *);
+extern "C" int func_001D84A8(GamMan *);
 extern "C" void func_001331F4(void *, int, int, int, int, int, float);
 extern "C" void GamSndMan__vfunc_01(void *, int);
 extern "C" void func_001DD3EC(void *, int);
@@ -594,7 +596,96 @@ extern "C" void func_001C1378(GamMan *arg0)
     (*(int *)&arg0->m_vcount) = 0;
 }
 
+// NON_MATCHING: 346/353 differ, 5 relocs differ (size 0x584, game 0x588), 65 edits
+#ifdef NON_MATCHING
+extern "C" void func_001C143C(GamMan *self)
+{
+    register int noTask PS2_REG("$2") = -1;
+    register unsigned short emptyItem PS2_REG("$5") = 0xA00;
+    register int margin PS2_REG("$6") = 10;
+    register int extent PS2_REG("$7") = 0x100;
+    register int inuMode PS2_REG("$3") = 2;
+    register int fullWidth PS2_REG("$4") = 0xFFFF;
+
+    self->m_findTargetItem = emptyItem;
+    self->m_itemUseTaskID = noTask;
+    self->m_inuMode = inuMode;
+    self->m_unk22280.m_y = margin;
+    self->m_unk22280.m_w = fullWidth;
+    self->m_unk22280.m_unk10 = extent;
+    self->m_pcEquipItemOID = 0;
+    self->m_pcEquipItem = 0xA00;
+    self->m_unk1D200 = 0;
+    self->m_inuTask = noTask;
+    self->m_sysMsgHND = noTask;
+    self->m_msgTaskID = noTask;
+    self->m_selectTaskID = noTask;
+    self->m_unk222A8 = noTask;
+    self->m_seqEvtTaskID = noTask;
+    self->m_movieTaskID = noTask;
+    self->m_bgLoadTaskID = noTask;
+    self->m_camTaskID = noTask;
+    self->m_unk21F74 = noTask;
+    self->m_callBackMenu[0] = 0;
+    self->m_callBackMenu[1] = 0;
+    self->m_callBackEhon[0] = 0;
+    self->m_callBackEhon[1] = 0;
+    self->m_callBackSeqEvt[0] = 0;
+    self->m_callBackSeqEvt[1] = 0;
+    self->m_jumpAreaAct[0] = 0;
+    self->m_jumpAreaAct[1] = 0;
+    self->m_unk22280.m_x = 10;
+    self->m_unk22280.m_h = 0x100;
+    self->m_unk22280.m_unk18 = 0;
+    self->m_unk22280.m_unk14 = 0;
+
+    register int remaining PS2_REG("$8") = 3;
+    for (int i = 0; remaining >= 0; ++i, --remaining) {
+        self->m_unk22470[i].m_unk00 = -1;
+    }
+    for (register int i PS2_REG("$8") = 0; i < 3; ++i) {
+        self->m_unk22540[i].m_val = -1.0f;
+    }
+
+    self->m_unk22530 = 0;
+    self->m_cameraTarget = 0;
+    self->m_unk1D240.clearUsed();
+    self->m_unk1F880.clearUsed();
+    self->m_unk202C0.clearUsed();
+    self->m_unk20B00.clearUsed();
+
+    func_001E6570(self->getGamSnd(), 0);
+    register float distance0 PS2_REG("$f2") = 35.0f;
+    register float distance1 PS2_REG("$f1") = 40.0f;
+    register float distance2 PS2_REG("$f0") = 55.0f;
+    register int *params PS2_REG("$4") = self->m_unk1F24C;
+    self->m_unk21FBC[0] = distance0;
+    self->m_unk21FBC[1] = distance1;
+    self->m_unk21FBC[2] = distance2;
+    self->m_unk2236C[0][0] = 0;
+    self->m_unk2236C[1][0] = 0;
+    self->m_unk2236C[2][0] = 0;
+    self->m_unk2236C[3][0] = 0;
+    self->m_msgMode = 0;
+    self->m_unk21FF0 = 0;
+    self->m_unk22004 = 0;
+    self->m_unk22008 = 0;
+    self->m_unk21F54 = 0;
+    self->m_unk1F244 = 0;
+    memset(params, 0, 0x180);
+
+    self->m_unk225E4 = 0;
+    self->m_unk225E8 = 0;
+    self->m_unk225F0 = 0;
+    func_001D3588(self);
+    func_001C845C(self);
+    self->m_itemStock.clearUsed();
+    self->m_unk22AB0 = 0;
+    func_001D84A8(self);
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/gamman", func_001C143C);
+#endif
 
 extern "C" void func_001C19C4(GamMan *arg0, int *arg1)
 {
