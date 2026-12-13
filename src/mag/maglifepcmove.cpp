@@ -190,7 +190,7 @@ extern "C" void func_0011EE00(MagLifePC *self, DogVector *move, float rot, float
 
 INCLUDE_ASM("asm/nonmatchings/mag/maglifepcmove", func_0011F0B4);
 
-extern "C" int func_0011F4A0()
+extern "C" int func_0011F4A0(MagLifePC *, int)
 {
     return 0;
 }
@@ -205,7 +205,81 @@ INCLUDE_RODATA("asm/nonmatchings/mag/maglifepcmove", D_002EAA48);
 
 INCLUDE_RODATA("asm/nonmatchings/mag/maglifepcmove", D_002EAA58);
 
-INCLUDE_ASM("asm/nonmatchings/mag/maglifepcmove", func_0011F4A8);
+extern "C" void func_0011F4A8(MagLifePC *pc, const char *theTurnMotion, const char *theMotion,
+                                const char *theOtherMotion, float theRotY, float thePlyY, float theDt)
+{
+    register MagLifePC *self PS2_REG("$17") = pc;
+    const char *motion = theOtherMotion;
+    if (!((-DOG_PI <= theRotY) && (theRotY < DOG_PI))) {
+        ror_assert(D_002EA9C0, 0x418, "(-DOG_PI <= theRotY) && (theRotY < DOG_PI)");
+    }
+    if (!((-DOG_PI <= thePlyY) && (thePlyY < DOG_PI))) {
+        ror_assert(D_002EA9C0, 0x419, "(-DOG_PI <= thePlyY) && (thePlyY < DOG_PI)");
+    }
+
+    float ry = theRotY - thePlyY;
+    int usePlyY = 0;
+    if (ry < -DOG_PI) {
+        ry += DOG_PI2;
+    }
+    if (ry >= DOG_PI) {
+        ry -= DOG_PI2;
+    }
+    if (!((-DOG_PI <= ry) && (ry < DOG_PI))) {
+        ror_assert(D_002EA9C0, 0x422, "(-DOG_PI <= ry) && (ry < DOG_PI)");
+    }
+
+    if (-3.1384511f < ry && ry < 3.1384511f) {
+        if (ry > 0.19999999f) {
+            ry = 0.19999999f;
+        }
+        if (ry < -0.19999999f) {
+            ry = -0.19999999f;
+        }
+        self->m_actor->addRotY(ry);
+        motion = theTurnMotion;
+        self->m_actor->func_0010E7DC(ry);
+    } else {
+        usePlyY = 1;
+    }
+
+    if (func_0011F4A0(self, self->m_actor->getMotionNo()) == 0) {
+        int result;
+        if (motion != 0) {
+            if (usePlyY) {
+                result = func_0011D7C0(self, motion, 2, theMotion, -1, theDt * 0.01666669361293316f);
+            } else {
+                result = func_0011D7C0(self, motion, 6, theMotion, -1, theDt * 0.01666669361293316f);
+            }
+        } else {
+            result = func_0011D7C0(self, theMotion, 5, 0, -1, theDt * 0.01666669361293316f);
+        }
+        if (result >= 0) {
+            func_0011DF7C(self);
+        }
+    }
+
+    DogActor *actor = self->m_actor;
+    DogVector move;
+    float rot = 0.0f;
+    float turn = rot;
+    DogVector abs;
+    if (actor->func_0010DB18() < 0) {
+        float t = self->m_actor->func_0010DA4C();
+        if (t >= 0.0f) {
+            self->m_actor->func_00109348(t * 2.0f, (t + theDt) * 2.0f, move, &turn, &abs);
+            rot = abs.m_y;
+        }
+    }
+    move.m_y = 0.0f;
+    move.m_w = 1.0f;
+    if (usePlyY == 0) {
+        vecTurnY(&move.m_x, theRotY);
+    } else {
+        vecTurnY(&move.m_x, thePlyY);
+    }
+    func_0011EE00(self, &move, rot, turn);
+}
 
 extern "C" void func_0011F884(MagLifePC *arg0, const char *theMotion, float theRotY, float theDt)
 {
