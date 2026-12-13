@@ -1,0 +1,63 @@
+file	proposed_path	evidence
+unk/001056E8	utl/utlmisc2	[low] Sits between utl/utlmisc (utlIsTcc) and utl/utlfile; holds heapInit/heapAlloc/heapFree, global operator new/delete, countFrame (config/splits_manual.tsv:38). Directory utl is near-certain from its neighbours; the "2" suffix follows maglifepc2/magscene2. Alternative: these are the tail of utl/utlmisc
+unk/00106658	utl/utlvu0	[low] Between utl/utlfind and dog/dogmotionblend; vector/angle math over sceVu0 (vecCross, vecDist, vecDirToRot), i3d user wrappers, sndConvertId (config/splits_manual.tsv:41). Directory utl from position; name is a guess (alternatives: utl/utlmath, tail of utl/utlfind)
+unk/0010F3A4	dog/dogactor2	[medium] DogActor's eye methods (material "eye", blinking, fields +0x470..+0x494); its .rodata follows the 9DogEntity/8DogActor RTTI names and precedes "dog/dogcamera.cpp" (config/splits_manual.tsv:43,45). dog/ is certain; may also be dog/dogeye or simply the end of dog/dogactor
+unk/MagLifeBwnModeSit	mag/maglifebwn2	[medium] MagLifeBwn setSitMode/setTargetPos (func_00125A20/func_00125A3C) plus MagLifeBwnMode{Fuse,Move,Null,Sit,Wait}; between mag/maglifebwn and mag/maglifebwnmode (config/splits_manual.tsv:76). Its .rodata starts right after MagLifeBwn's own type names. Alternative: head of mag/maglifebwnmode
+unk/0012CCAC	mag/maglifepcbtl2	[low] One 260-byte function between mag/maglifepcbtl and mag/maglifepceff, cut "certain" by the generator (config/splits.tsv:45); no asm in the repo, so contents unchecked. A dog/dogmodel.h assert was noted in its .rodata during the earlier review
+unk/0013E2EC	mag/magscenecamera2	[low] Angle helpers (limitAngle, vecPitch, vecYaw) plus MagScene state/flag access (includes mag/magscene.h, msg/msgman.h); between mag/magscenecamera and mag/magscenelight. Alternative: mag/magscene3 (magscene2 is already known)
+unk/00140030	mag/magscenetenkyu2	[low] One 864-byte function between mag/magscenetenkyu and mag/magscenefocus, cut "certain" (config/splits.tsv:61); no asm in the repo; a bed/bedpfh.h reference was noted earlier. Only the mag/ directory is reliable
+unk/MagLifeWindowDebug	mag/maglifewindowdebug	[high] Class MagLifeWindowDebug only: its RTTI 18MagLifeWindowDebug at 0x2EF238 and its ctor func_00144214 (config/splits_manual.tsv:79); mag/ classes map one class to one lowercase file (maglifewindow, maglifebwn)
+unk/HfmMain	emy/emy_hfm	[medium] HfmMain and its Hfm outs; enemy classes all derive EmyMain/EmyOut (src/emy/emy.h). emy/ follows the only known name emy/emy_main.cpp; the emy_<kind> pattern is a guess
+unk/BdsMain	emy/emy_bds	[medium] BdsMain and Bds outs (EmyMain/EmyOut subclasses); same reasoning as emy/emy_hfm
+unk/BdlMain	emy/emy_bdl	[medium] BdlMain, BdlOutSearch/Stared/Walk; split from BdlOutAtk at a 16-aligned .rodata cut (config/splits_manual.tsv:81-82)
+unk/BdlOutAtk	emy/emy_bdl2	[medium] BdlOutAtk/Win/Dead; a second file of the same enemy (config/splits_manual.tsv:82), named with the numeric continuation suffix seen in maglifepc2/maglifepc3
+unk/MrtMain	emy/emy_mrt	[medium] MrtMain and Mrt outs; RTTI 7MrtMain starts its .rodata (config/splits_manual.tsv:83)
+unk/ClrMain	emy/emy_clr	[medium] ClrMain and Clr outs (config/splits_manual.tsv:60)
+unk/NorMain	emy/emy_nor	[medium] NorMain only; the Nor outs follow in unk/NorOutAttack
+unk/NorOutAttack	emy/emy_nor2	[medium] NorOut* classes, second file after NorMain
+unk/GrgMain	emy/emy_grg	[medium] GrgMain and Grg outs (config/splits_manual.tsv:64)
+unk/FshMain	emy/emy_fsh	[medium] FshMain and Fsh outs
+unk/GotMain	emy/emy_got	[medium] GotMain and Got outs (config/splits_manual.tsv:63)
+unk/PigMain	emy/emy_pig	[medium] PigMain and Pig outs (config/splits_manual.tsv:65)
+unk/DwfMain	emy/emy_dwf	[medium] DwfMain, DwfOut Appear/AtkNear/Disappear/Pickup/Serch/Wait/Walk (config/splits_manual.tsv:61)
+unk/DwfOutAtkFar	emy/emy_dwf2	[medium] DwfOutAtkFar/Parts/Stared/Test/Win, second Dwf file
+unk/DwfOutFort	emy/emy_dwf3	[medium] DwfOutFort/Dead/Irritate; split from DwfOutAtkFar at the 16-aligned 0x2F10C0 (config/splits_manual.tsv:84)
+unk/EmyOut	emy/emy_main2	[medium] Starts right after emy/emy_main: EmyOut ctor func_00166A1C, dtor, EmyMain setters (setGroup, setThinkEnable, pause) and HP checks (src/unk/EmyOut.cpp:419-618). Alternative: emy/emy_out
+unk/00166AD0	emy/emy_main3	[low] EmyOut/EmyMain helpers on actors and bones (cGetBone, bOffset, bSetYaw), effect/sound parameter setup using EmyMain fields (src/unk/00166AD0.cpp:202-380). Alternative: emy/emy_util
+unk/001693A4	emy/emy_brain	[low] EmyBrain node methods (func_0016957C, func_0016968C used by every enemy's updateState) and EmyOut voice helpers (stopVoice func_0016947C, src/unk/001693A4.cpp:124). Last emy file before the effect classes
+unk/Eff0	eff/eff0	[low] Eff0 base plus EffBg1, EffBlood*, EffBreath1. Effect classes are linked in alphabetical class order (Eff0 < Bg1 < Blood < Breath1 < Breath2 < CameraAnim1 < Dust2 < Fire ...), suggesting one file per alphabetical group. No eff/ path survives in strings; "data/eff/eff.bin" (EffMan) hints at the name. Could also live under emy/ or game/
+unk/EffBreath2Prim	eff/effbreath2	[low] EffBreath2*, EffCameraAnim1; continues the alphabetical effect order (see eff/eff0)
+unk/EffFire1	eff/efffire	[low] EffDust2, EffFire*, EffFog*; continues the alphabetical effect order
+unk/EffLight2	eff/efflight	[low] EffFindItem1 (out of order), EffFoot*, EffGeneric1, EffLight1-3; owns 0x176694-0x176A33 (config/splits_manual.tsv:62,86)
+unk/EffMan	eff/effman	[medium] EffMan manager: effect-name table, "data/eff/eff.bin", queue/find (config/splits_manual.tsv:87)
+unk/EffWater1	eff/effwater	[low] EffCloud1, EffMuzzleFlash1, EffReload1, EffSteam*, EffWater1/3 - an alphabetical run of its own after EffMan
+unk/SctLayer	wrd/sctlayer	[low] SctGroup/SctLayer/SctMap (relocate, clearGroupMarks, map ctor/release); includes unk/WrdSrv.h. Between the effects and snd/sndman; directory unknown (wrd/, game/ or scn/)
+unk/WrdSrv	wrd/wrdsrv	[low] WrdSrv (world server: cell rects, sctCellHeight, WrdSrv__vfunc_01 dtor); paired with SctLayer
+unk/0018BD94	spr/sprman2	[medium] MnuRpk-style sprite operations on m_sprTbl (src/unk/0018BD94.cpp:50-146, 330) between spr/sprman and spr/sprtexture. Alternative: spr/sprrpk
+unk/mnuBase	mnu/mnubase	[high] mnuBase class and its RTTI 7mnuBase (linkonce __tf7mnuBase, config/splits_manual.tsv:77); first file of the mnu/ run that ends in mnu/mnuselect
+unk/MnuPBook	mnu/mnupbook	[high] MnuPBook and MnuMap (picture-book and map screens), "ehon" textures; config/splits_manual.tsv:77
+unk/MnuDiary	mnu/mnudiary	[high] MnuDiary class (vfuncs 01-07), includes bed/bedpad.h; between MnuPBook and mnu/mnuselect
+unk/001A6830	mnu/mnutitle	[low] MnuTitle, MnuOpt, MnuBoard, MnuMovie, MnuNow, MnuItem per src/unk/001A6830.h; starts at 0x1A90EC after mnu/mnusvld (config/splits_manual.tsv:69). Probably several original files; mnu/mnutitle is a placeholder for the first
+unk/001B64C4	mnu/mnuitem	[medium] Item-menu sub-screen (MnuItemView); data points into the previous mnu file's "board1_tcc" (config/splits_manual.tsv:88); right before mnu/mnuSelectLanguage
+unk/001BE2CC	utl/filereader	[medium] Starts at __10FileReader (config/splits_manual.tsv:90): FileReader open/read/close, FileReadReq, fileExists, a date helper, then FntCanvas functions; src/utl/filereader.h and src/utl/fntcanvas.h already exist. Suggest a split into utl/filereader + utl/fntcanvas once a cut is found. GamMan__vfunc_01 at 0x1C0C8C at its end may belong to game/gamman
+unk/001D1BEC	game/gamman2	[medium] GamMan object access (getACHRstat, getObjStat, hasACHR/hasFCHR, detachActor) right after game/gamman and before game/gamstat
+unk/001D3B44	game/gamman3	[low] Called once per frame by GamMan (src/game/gamman.cpp:981, func_001D3B44(GamMan*)); includes game/gamtrg.h; split from 001D1BEC at jtbl_002FC100 (config/splits_manual.tsv:85)
+unk/TskMtnMove	task/tsk_mtn_move	[medium] TskMtnMove/TskMtnMove2 (ctor loads _vt$10TskMtnMove, config/splits_manual.tsv:71); task/ files use the tsk_<words> form (tsk_scene, tsk_bg_load)
+unk/TskMsgMan	task/tsk_msg_man	[medium] 17 Tsk* classes including TskMsgMan and TskMovePointPath (config/splits_manual.tsv:66). Likely more than one original file
+unk/DisplayMessage	task/tsk_disp_msg	[low] DisplayMessage (line buffer, addLine/clearLines). Alternative: msg/
+unk/SeManager	task/tsk_se	[low] SeManager (ctor, dtor) and DisplayMessage helpers (src/unk/SeManager.cpp:23-69). Alternative: snd/
+unk/VoiceManager	task/tsk_voice	[low] VoiceManager, node lookup by name, GamSnd access; just before task/tsk_scene
+unk/TskSnd	task/tsk_snd	[medium] TskSnd ctor sets _vt$6TskSnd; own RTTI "6TskSnd"+"8CmnITask" (config/splits_manual.tsv:93)
+unk/TskAttack	task/tsk_attack	[medium] TskAttack ctor sets _vt$9TskAttack (config/splits_manual.tsv:94)
+unk/TskDamage	task/tsk_damage	[medium] TskDamage ctor sets _vt$9TskDamage (config/splits_manual.tsv:95)
+unk/TskCamera	task/tsk_camera	[medium] TskCamera ctor sets _vt$9TskCamera; "free mem..." helpers first (config/splits_manual.tsv:96)
+unk/001FD424	task/tsk_enemy_act	[medium] Enemy attack/damage/dismemberment callbacks taking TskEnemyAct* (config/splits_manual.tsv:280)
+unk/TskEnemyMove	task/tsk_enemy_move	[medium] TskEnemyMove methods 0x20067C-0x20313C (config/splits_manual.tsv:281)
+unk/TskEnemyTurn	task/tsk_enemy_turn	[medium] TskEnemyTurn ctor and linkonce methods (config/splits_manual.tsv:74)
+unk/002039A4	task/tsk_enemy_turn2	[low] TskEnemyTurn sound/target helpers, GamTaskBase timers, global init/shutdown (src/unk/002039A4.h:1-12). Mixed; the init/shutdown part may belong with 002043DC
+unk/002043DC	system/sysmain	[low] main(), heapInit/heapAlloc/heapRealloc, SysNowLoading init/term; right before system/sysnowloading. Alternative: a top-level main.cpp
+unk/0020ED9C	sequence/scrman	[low] Script VM and context manager (ScrMan, ScrCtx, src/unk/0020ED9C.h:1-20), right after sequence/sequence
+unk/002155F4	debug/dbgprint	[low] scePrintf wrappers and format strings (src/unk/002155F4.cpp); between the script VM and debug/mimu_debug
+unk/00215A30	debug/ror_assert	[low] ror_assert only (184 bytes, anchor); the debug/ files follow it
+unk/00216690	debug/motnamecnv2	[low] Three small functions (40/40/72 bytes) between debug/motnamecnv and debug/naga_debug; no asm in the repo
+unk/EventTestTask	debug/event_test	[low] EventTestTask (vfuncs 03/04/06, debug stubs, PC pos/rot getters) after debug/naga_debug; a test task. Alternative: task/tsk_event_test

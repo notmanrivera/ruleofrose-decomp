@@ -1,0 +1,109 @@
+address	current_name	proposed_name	confidence	evidence
+0x00169538	func_00169538	EmyBrain::EmyBrain	high	src/unk/001693A4.cpp:149; EmyMain::createBrain (func_00164364, emy_main.cpp:845) news 0xA8 bytes and calls it with the owner; zeroes count +0x00 and 40 node slots +0x04..+0xA3, stores owner at +0xA4
+0x0016957C	func_0016957C	EmyBrain::~EmyBrain	high	src/unk/001693A4.cpp:157; deleting dtor shape: frees the 40 node slots then __builtin_delete when flags & 1; called as func_0016957C(m_brain, 3) by EmyMain dtor (emy_main.cpp:820)
+0x00169604	func_00169604	EmyBrain::getNode	high	src/unk/001693A4.cpp:169; returns slot[row] (+0x04 + row*4)
+0x00169614	func_00169614	EmyBrain::setNode	high	src/unk/001693A4.cpp:175; stores node in slot[row] and increments count; createBrain calls it once per non-empty transition row (emy_main.cpp:884)
+0x00169630	func_00169630	EmyBrain::removeNode	high	src/unk/001693A4.cpp:182; frees slot[row] (func_001D859C(p,3) = node deleting dtor), clears it, decrements count
+0x0016947C	func_0016947C	EmyOut::stopVoice	medium	src/unk/001693A4.cpp:124; stops SndMan handle at EmyOut+0x2C (func_00180EA8), sets it to -1 and re-rolls +0x30 = rand(8,24) exactly as EmyOut ctor func_00166A1C initialises them
+0x001694C4	func_001694C4	EmyOut::setVoiceWait	medium	src/unk/001693A4.cpp:132; plain setter of EmyOut+0x30 (the rand(8,24) wait the ctor and stopVoice set)
+0x00169A14	func_00169A14	emyVecLength3	high	src/unk/001693A4.cpp:279; sqrtf(x*x+y*y+z*z); same body as vecLength3 used elsewhere, local copy
+0x00166A1C	func_00166A1C	EmyOut::EmyOut	high	src/unk/EmyOut.cpp:609; sets _vt$6EmyOut, owner, sound handle -1, wait rand(8,24); emy.h header comment already calls it the EmyOut ctor
+0x00166108	func_00166108	EmyMain::isHpBelowQuarter	high	src/unk/EmyOut.cpp:414; objStat hp < (ushort)m_unk1D8 >> 2; emy.h:89 documents m_unk1D8 low ushort = max HP; used as a state condition in PigMain.cpp:315
+0x00166178	func_00166178	EmyMain::isHpBelowHalf	high	src/unk/EmyOut.cpp:424; objStat hp < max HP >> 1; PigMain.cpp:323
+0x00166364	func_00166364	EmyMain::setGroup	medium	src/unk/EmyOut.cpp:484; sets m_unk1C8 and clears the three words after it; EmyManager loop (emy_main.cpp:126-131) indexes m_groups[m_unk1C8]
+0x0016649C	func_0016649C	EmyMain::setThinkEnable	medium	src/unk/EmyOut.cpp:533; sets m_unk28; MrtMain::think (MrtMain.cpp:48) returns early while m_unk28 == 0; NorOutAttack::exit re-enables it with 1
+0x001664A4	func_001664A4	EmyMain::pause	high	src/unk/EmyOut.cpp:538; sets objStat pause attr, then on==1 suspends m_unk1F0 (TskEnemyMove, func_00202F60) and m_unk1F8 (TskEnemyTurn, func_002039A4), else resumes both
+0x00166048	func_00166048	EmyMain::isPlayerOrDogNear	medium	src/unk/EmyOut.cpp:406; func_00169BAC range test (60 units, full circle) against the PC oid and the dog oid, OR of the two
+0x00166568	func_00166568	EmyMain::selectByVariant	medium	src/unk/EmyOut.cpp:564; returns tbl[m_unk06], where variant 2 means pick 0/1 at random (rand(0,99) < 50)
+0x00166A0C	func_00166A0C	EmyMain::isFlag30Bit0	low	src/unk/EmyOut.cpp:601; returns m_flags30 & 1; meaning of bit 0 unknown, name kept literal
+0x00165010	func_00165010	EmyMain::curOutFunc168478	low	src/unk/EmyOut.cpp:95; null-checked forward of m_curOut to func_00168478; name the callee first
+0x002039A4	func_002039A4	TskEnemyTurn::suspend	high	src/unk/002039A4.cpp:8; m_paused = 1, stops its sound, freezes actor motion speed (1e-7); same body as TskEnemyMove suspend; header comment in 002039A4.cpp
+0x00203A00	func_00203A00	TskEnemyTurn::resume	high	src/unk/002039A4.cpp:23; m_paused = 0, restores actor motion speed from m_mtnSpeed
+0x00202F60	func_00202F60	TskEnemyMove::suspend	high	src/unk/TskEnemyMove.cpp:812; TskEnemyMove.cpp:812: m_paused = 1, stops sound, motion speed 1e-7; EmyMain::pause calls it on m_unk1F0
+0x00202FBC	func_00202FBC	TskEnemyMove::resume	high	src/unk/TskEnemyMove.cpp:827; TskEnemyMove.cpp:827: m_paused = 0, restores m_work.m_mtnSpeed
+0x00202F10	func_00202F10	TskEnemyMove::stop	medium	src/unk/TskEnemyMove.cpp:804; m_active = 0, stops sound handle, clears EmyManager flag for its oid (func_001640AC(...,0))
+0x002034C0	func_002034C0	TskEnemyTurn::TskEnemyTurn	high	src/unk/TskEnemyTurn.cpp:92; sets vtbl_12TskEnemyTurn, clears m_actor/m_active
+0x001F985C	func_001F985C	TskAttack::TskAttack	high	src/unk/TskAttack.cpp:31; sets vtbl_9TskAttack, clears PTMF, stores oid; splits_manual.tsv R16 row calls 0x1F985C the TskAttack ctor
+0x001F9D90	func_001F9D90	TskAttack::create	medium	src/unk/TskAttack.cpp:70; news a TskAttack for an oid, constructs it and registers it with the task manager D_007A3D80 (func_001E71FC)
+0x001F9D74	func_001F9D74	TskAttack::tickTimer	medium	src/unk/TskAttack.cpp:65; returns m_timer-- < 1
+0x001F9E38	func_001F9E38	TskDamage::TskDamage	high	src/unk/TskDamage.cpp:70; sets vtbl_9TskDamage then tail-calls init helper; splits_manual R16 row
+0x001F4088	func_001F4088	TskGenFrameFunc::TskGenFrameFunc	high	src/unk/TskMsgMan.cpp:3916; sets vtbl_TskGenFrameFunc and m_param; installs default PTMF when mode == 1
+0x001EC6E8	func_001EC6E8	TskMovePointPath::nextPointOnce	medium	src/unk/TskMsgMan.cpp:1076; advances m_points by one (x,z) pair until m_unk18-1, returns 1 at the end
+0x001EC72C	func_001EC72C	TskMovePointPath::nextPointLoop	medium	src/unk/TskMsgMan.cpp:1086; same, but wraps to the first point and never ends
+0x001EC774	func_001EC774	TskMovePointPath::nextPointRandomN	medium	src/unk/TskMsgMan.cpp:1098; random point, at most m_unk18 times
+0x001EC7E8	func_001EC7E8	TskMovePointPath::nextPointRandom	medium	src/unk/TskMsgMan.cpp:1109; random point forever
+0x001E8F88	func_001E8F88	TskMtnMove::isMotionDone	medium	src/unk/TskMtnMove.cpp:80; returns DogActor::func_0010A834(chr) == 0 for its chrID
+0x001FBBA4	func_001FBBA4	getFreeMem	high	src/unk/TskCamera.cpp:45; BedMemory::getInfo on the global heap, returns the first word
+0x001FBBD0	func_001FBBD0	printFreeMem	high	src/unk/TskCamera.cpp:53; prints "free mem   max/total/size   = %d/%d" through func_00218470
+0x00218470	func_00218470	dbgPrintf	high	src/unk/EventTestTask.cpp:869; empty varargs stub (only __builtin_next_arg); gamman.cpp:2633 etc. pass printf format strings
+0x00218338	func_00218338	strToLower	high	src/unk/EventTestTask.cpp:812; copies src to dst with tolower
+0x00218424	func_00218424	fmodf_	high	src/unk/EventTestTask.cpp:859; a - b * (int)(a / b)
+0x00218450	func_00218450	fmodPi	medium	src/unk/EventTestTask.cpp:864; fmodf_(f, PI)
+0x001F6C64	func_001F6C64	DisplayMessage::DisplayMessage	high	src/unk/DisplayMessage.cpp:410; sets _vt$14DisplayMessage, m_unk84 = -1, m_unk80 = m_unk88 = 0
+0x001F6CEC	func_001F6CEC	DisplayMessage::reset	medium	src/unk/SeManager.cpp:20; same three fields as the ctor, then GamMan func_001CF95C
+0x001F6D20	func_001F6D20	DisplayMessage::addLine	high	src/unk/SeManager.cpp:28; m_unk00[m_unk80++] = str (array of 0x20 char*)
+0x001F6D84	func_001F6D84	DisplayMessage::clearLines	high	src/unk/SeManager.cpp:35; m_unk80 = 0
+0x001F6EDC	func_001F6EDC	SeManager::SeManager	high	src/unk/SeManager.cpp:96; m_count = 0, sets _vt$9SeManager
+0x001F6B28	func_001F6B28	vecMoveByYaw	high	src/unk/DisplayMessage.cpp:368; pos.x += sin(a)*d; pos.z += cos(a)*d
+0x0016AD94	func_0016AD94	effRand	high	src/unk/Eff0.cpp:364; returns the next byte of a 256-entry random table (index wraps mod 256); used for random angles/scales in EffBreath2Prim.cpp:180-183, EffWater1.cpp:628
+0x0016AF20	func_0016AF20	effApplyAmbient	high	src/unk/Eff0.cpp:421; multiplies an RGB by DogLightPool ambient 0
+0x0016A8A4	func_0016A8A4	emyPlaySound	medium	src/unk/Eff0.cpp:194; gets the oid position, looks up a sound id via EmyManager (func_00163EA0) and plays it at that position (GamSnd func_001E4EBC); 001FD424.cpp calls it with (oid, 0xB)
+0x0016AFCC	func_0016AFCC	EffBg1::EffBg1	high	src/unk/Eff0.cpp:429; placement-new EffGeneric1 then _vt$6EffBg1
+0x0016B62C	func_0016B62C	EffBloodSpray1::EffBloodSpray1	high	src/unk/Eff0.cpp:599; Eff0 ctor (func_0016A914) + _vt$14EffBloodSpray1 + clears particles
+0x0017A918	func_0017A918	EffWater1::EffWater1	high	src/unk/EffWater1.cpp:771; Eff0 ctor + m_modelBuf = 0 + _vt$9EffWater1
+0x0016A914	func_0016A914	Eff0::Eff0	high	src/unk/Eff0.cpp:204; called first by every Eff* ctor above, before the subclass vtable store; Eff0.h names it
+0x0016FE88	func_0016FE88	effWrapAngle	high	src/unk/EffBreath2Prim.cpp:424; wraps a float angle into [-PI, PI]; EffFire1.cpp:467,516
+0x0016FC20	func_0016FC20	effVecLength3	high	src/unk/EffBreath2Prim.cpp:370; sqrtf(x*x+y*y+z*z)
+0x001765E8	func_001765E8	EffLight3::applyAmbient	high	src/unk/EffLight2.cpp:1048; writes m_ambColor * scale into DogLightPool ambient 0
+0x00176A3C	func_00176A3C	EffMan::EffMan	high	src/unk/EffMan.cpp:104; constructs FileReader at m_reader, clears scene, counters and tables; splits_manual R6 row
+0x00176AA0	func_00176AA0	EffMan::~EffMan	high	src/unk/EffMan.cpp:117; func_00176C50, FileReader dtor, __builtin_delete when flags & 1
+0x00177E04	func_00177E04	EffMan::pushQueue	high	src/unk/EffMan.cpp:376; m_queue[m_queueCount++] = id
+0x00177E24	func_00177E24	EffMan::removeQueue	high	src/unk/EffMan.cpp:381; finds id in m_queue, memmove-removes it
+0x00177E9C	func_00177E9C	EffMan::popQueue	high	src/unk/EffMan.cpp:392; removes and returns m_queue[0], -1 when empty
+0x00178148	func_00178148	EffMan::findEntryByName	high	src/unk/EffMan.cpp:510; linear search of the 16 m_entries by name prefix
+0x001781D0	func_001781D0	EffMan::findFreeEntry	high	src/unk/EffMan.cpp:522; first m_entries[i] with m_active == 0
+0x001944D0	func_001944D0	pbookHeapCreate	high	src/unk/MnuPBook.cpp:635; allocates 0x100800 bytes from the global heap into D_0029BFB4 and sets up a 1 MB sub-heap header
+0x00194548	func_00194548	pbookHeapDestroy	high	src/unk/MnuPBook.cpp:648; frees D_0029BFB4 and clears it
+0x00196EA4	func_00196EA4	MnuPBook::loadEhonTextures	medium	src/unk/MnuPBook.cpp:1719; sets flag 2 and requests "ehonbg" and "ehontex01_tcc" through func_0019397C
+0x0019226C	func_0019226C	S2dMan::S2dMan	high	src/unk/mnuBase.cpp:530; placement-new MnuRpk, m_active = 0, m_open = 0
+0x001922A4	func_001922A4	S2dMan::~S2dMan	high	src/unk/mnuBase.cpp:539; deactivates, closes if open, ~MnuRpk, delete when flags & 1
+0x00192318	func_00192318	S2dMan::open	high	src/unk/mnuBase.cpp:551; stores scene, sets up rpk, loads s2dman.rpk, m_open = 1
+0x0019237C	func_0019237C	S2dMan::close	high	src/unk/mnuBase.cpp:562; if m_open: releases rpk, deactivates, m_open = 0
+0x001923BC	func_001923BC	S2dMan::isOpen	high	src/unk/mnuBase.cpp:572; returns m_open
+0x001923C4	func_001923C4	S2dMan::loadRpk	high	src/unk/mnuBase.cpp:588; synchronous load of "data/mnurpk/s2dman.rpk" (spins until func_0018FEBC != 0)
+0x00192834	func_00192834	S2dMan::playMovie	high	src/unk/mnuBase.cpp:760; playMovieSized(path, 0x200, 0x180)
+0x00192850	func_00192850	S2dMan::playMovieSized	high	src/unk/mnuBase.cpp:765; strcpy path into RxMpegPlayer buffer, then movieOpen (R33 0x0018154C)
+0x001928D4	func_001928D4	S2dMan::startMovie	medium	src/unk/mnuBase.cpp:783; pauses scene (func_00132744) and calls movieStart (R33 0x00181644)
+0x00192920	func_00192920	S2dMan::closeMovie	medium	src/unk/mnuBase.cpp:796; movieClose (R33 0x001816B0), resumes scene on success
+0x00192F3C	func_00192F3C	MnuBase::restoreCamera	medium	src/unk/mnuBase.cpp:1020; restores m_savedFov and GamMan::popCameraSnapshot (R33 0x001C621C)
+0x001BE338	func_001BE338	FileReader::open	medium	src/unk/001BE2CC.cpp:180; m_fd = rxFileOpen-like func_00243788(path, 0x8001)
+0x001BE38C	func_001BE38C	FileReader::read	medium	src/unk/001BE2CC.cpp:191; returns -1 without an fd, else reads from m_fd
+0x001BE414	func_001BE414	FileReader::close	medium	src/unk/001BE2CC.cpp:213; closes m_fd (func_001BE3C4) and resets it to -1
+0x001BE84C	func_001BE84C	fileExists	high	src/unk/001BE2CC.cpp:389; opens path read-only, closes it, returns 1 on success
+0x001BEEB4	func_001BEEB4	FntCanvas::clear	high	src/unk/001BE2CC.cpp:673; memset(m_buf, m_bgColor, m_bufSize)
+0x001BEEEC	func_001BEEEC	FntCanvas::getCharWidth	medium	src/unk/001BE2CC.cpp:684; half m_cellW for half-width chars, else m_cellW
+0x001BFFAC	func_001BFFAC	cmpU16	high	src/unk/001BE2CC.cpp:817; qsort-style compare of two unsigned shorts
+0x001C0254	func_001C0254	FntCanvas::getGlyphWidth	medium	src/unk/001BE2CC.cpp:927; proportional width from m_metricTbl when enabled, else m_cellW
+0x001C0298	func_001C0298	FntCanvas::isHalfWidth	high	src/unk/001BE2CC.cpp:937; 0x20-0x7F or 0xA0-0xDF (ASCII or half-width katakana)
+0x001C02B8	func_001C02B8	FntCanvas::isSjisLead	high	src/unk/001BE2CC.cpp:945; high byte in 0x80-0x9F or 0xE0-0xEA
+0x001D2B8C	func_001D2B8C	GamMan::getACHRstat	high	src/unk/001D1BEC.cpp:402; returns m_achrTbl[oid & 0x1FF]; declared returning ACHRstat* and used everywhere an ACHRstat is needed
+0x001D2BA8	func_001D2BA8	GamMan::getObjStat	high	src/unk/001D1BEC.cpp:407; for oid kind 5 tries func_001D2D00 first, else m_fchrTbl[oid & 0x1FF]
+0x001D2AAC	func_001D2AAC	GamMan::hasACHR	high	src/unk/001D1BEC.cpp:367; index < 0x80 and m_achrTbl[index] != 0
+0x001D2ADC	func_001D2ADC	GamMan::hasFCHR	high	src/unk/001D1BEC.cpp:376; index in 1..0x27F and m_fchrTbl[index] != 0
+0x001D1BEC	func_001D1BEC	GamMan::detachActor	medium	src/unk/001D1BEC.cpp:31; MagSystem::attachActor(chr, -1, 0) and clears the ACHR m_attachID
+0x0017C814	func_0017C814	SctGroup::relocate	high	src/unk/WrdSrv.cpp:105; once (flag bit 0), turns m_cells offset into a pointer
+0x0017DFA8	func_0017DFA8	SctLayer::clearGroupMarks	medium	src/unk/WrdSrv.cpp:775; clears bit 31 of every group flag
+0x0017C0F0	func_0017C0F0	SctMap::SctMap	medium	src/unk/SctLayer.cpp:105; constructs the 4 SctLayer members (func_0017C58C) and clears flags/data
+0x0017C2C0	func_0017C2C0	SctMap::release	medium	src/unk/SctLayer.cpp:154; releases 4 layers, frees m_data when owned (flag 2), clears
+0x0017C3F0	func_0017C3F0	SctMap::calcSize	medium	src/unk/SctLayer.cpp:179; 0x20 header plus the size of every present layer
+0x0013F444	func_0013F444	MagScene::isWindowOpen	high	src/unk/0013E2EC.cpp:220; returns m_window[no] != 0
+0x00125A20	func_00125A20	MagLifeBwn::setSitMode	low	src/unk/MagLifeBwnModeSit.cpp:29; sets m_unkCD4 and marks m_unkCD8 dirty when it changes
+0x00125A3C	func_00125A3C	MagLifeBwn::setTargetPos	high	src/unk/MagLifeBwnModeSit.cpp:37; copies a vec4 into m_targetPos and marks m_unkCD8 dirty when it changes
+0x00144214	func_00144214	MagLifeWindowDebug::MagLifeWindowDebug	high	src/unk/MagLifeWindowDebug.cpp:103; calls the MagLifeWindow ctor func_001308BC (maglifewindow.h:101; class_hierarchy.txt:209-210) then stores _vt$18MagLifeWindowDebug; splits_manual R5 row
+0x0020499C	func_0020499C	sysInitDevices	high	src/unk/002043DC.cpp:236; SndMan enable (R33 sndEnable 0x0017F164), sceDbcInit, scePad2Init, sceMcInit
+0x002049D4	func_002049D4	sysTermDevices	high	src/unk/002043DC.cpp:245; sceMcEnd, scePad2End, sceDbcEnd (reverse of sysInitDevices)
+0x0020483C	func_0020483C	sysTerm	medium	src/unk/002043DC.cpp:199; MagSystem::term then sysTermDevices
+0x00145808	func_00145808	HfmMain::setWait	medium	src/unk/HfmMain.cpp:735; m_unk22C = n, m_unk230 = 0
+0x001457F0	func_001457F0	HfmMain::tickWait	medium	src/unk/HfmMain.cpp:728; ++m_unk230 > m_unk22C
+0x00145D44	func_00145D44	HfmOutWalk::setStep	medium	src/unk/HfmMain.cpp:888; m_unk04 = step and m_unk38 = 0 when the step changes
+0x001469CC	func_001469CC	HfmOutWalk2::setStep	medium	src/unk/HfmMain.cpp:1097; same as HfmOutWalk::setStep

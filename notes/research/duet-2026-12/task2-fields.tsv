@@ -1,0 +1,25 @@
+struct	offset	current_field	proposed_field	confidence	evidence
+EmyOut	0x00	m_unk00	m_id	high	src/emy/emy.h:104; EmyOut ctor func_00166A1C stores arg1 there (src/unk/EmyOut.cpp:610) and every caller passes the owner's m_id (src/unk/BdlMain.cpp:139, ClrMain.cpp:257)
+EmyOut	0x04	m_unk04	m_step	medium	src/emy/emy.h:105; sub-step of the state: HfmOutWalk::setStep func_00145D44 (src/unk/HfmMain.cpp:888-893); BdsMain switches on it (src/unk/BdsMain.cpp:366,381)
+EmyOut	0x08	m_unk08	m_objStat	high	src/emy/emy.h:106; ctor stores arg2 (src/unk/EmyOut.cpp:611), callers pass self->m_objStat (src/unk/BdlMain.cpp:139)
+EmyOut	0x2C	m_unk2C	m_voiceHandle	medium	src/emy/emy.h:115; -1 in the ctor (src/unk/EmyOut.cpp:614); EmyOut::stopVoice func_0016947C passes +0x2C to SndMan stop func_00180EA8 and resets it to -1 (src/unk/001693A4.cpp:124-129)
+EmyOut	0x30	m_unk30	m_voiceWait	medium	src/emy/emy.h:116; rand(8,0x18) in the ctor (src/unk/EmyOut.cpp:618) and in stopVoice (src/unk/001693A4.cpp:128); setter func_001694C4 (src/unk/001693A4.cpp:132)
+EmyMain	0x06	m_unk06	m_variant	low	src/emy/emy.h:52; 0 in the ctor (src/emy/emy_main.cpp:797); used as a table index (src/unk/EmyOut.cpp:566) and passed to effect/sound params (src/unk/00166AD0.cpp:202,272,380)
+EmyMain	0x28	m_unk28	m_thinkEnable	medium	src/emy/emy.h:62; 1 in the ctor (src/emy/emy_main.cpp:791); MrtMain::think returns early while it is 0 (src/unk/MrtMain.cpp:48); setter func_0016649C (src/unk/EmyOut.cpp:535)
+EmyMain	0x48	m_unk48	m_outs	high	src/emy/emy.h:70; EmyOut* per state id, filled by each ctor (src/unk/MrtMain.cpp:16-31), deleted in the dtor loop (src/emy/emy_main.cpp:825)
+EmyMain	0x1C8	m_unk1C8	m_groupNo	medium	src/emy/emy.h:84; set by EmyMain::setGroup (src/unk/EmyOut.cpp:486); passed to the group-manager call when pausing (src/unk/EmyOut.cpp:146); group loop in src/emy/emy_main.cpp:130
+EmyMain	0x1D8	m_unk1D8	m_maxHp	high	src/emy/emy.h:89 (comment already says low ushort = max HP); filled from objStat attribute 0x1B (src/unk/EmyOut.cpp:143,162); isHpBelowQuarter/Half compare hp with it >>2 / >>1 (src/unk/EmyOut.cpp:419,429)
+EmyMain	0x1F0	m_unk1F0	m_moveTask	high	src/emy/emy.h:94; EmyMain::pause hands it to TskEnemyMove resume/suspend func_00202FBC/func_00202F60 (src/unk/EmyOut.cpp:147,542)
+EmyMain	0x1F8	m_unk1F8	m_turnTask	high	src/emy/emy.h:96; EmyMain::pause hands it to TskEnemyTurn resume/suspend func_00203A00/func_002039A4 (src/unk/EmyOut.cpp:148,543)
+TskMovePointPath	0x0C	m_chrID	m_pathTop	high	src/unk/TskMsgMan.h:108; ctor stores the path pointer there (src/unk/TskMsgMan.cpp:997) and the point-pickers cast it to float* as the first (x,z) pair (src/unk/TskMsgMan.cpp:1016-1031); never used as a chr index in this class
+TskMovePointPath	0x18	m_unk18	m_pointNum	high	src/unk/TskMsgMan.h:111; set in the ctor (src/unk/TskMsgMan.cpp:1000); rand() modulus and loop bound (src/unk/TskMsgMan.cpp:1026,1078,1088)
+TskMovePointPath	0x1C	m_unk1C	m_pointIdx	high	src/unk/TskMsgMan.h:112; 0 in the ctor (src/unk/TskMsgMan.cpp:1003); post-incremented against m_pointNum-1 (src/unk/TskMsgMan.cpp:1079)
+DisplayMessage	0x00	m_unk00	m_lines	high	src/unk/DisplayMessage.h:12; DisplayMessage::addLine func_001F6D20 stores a string at m_unk00[m_unk80] (src/unk/SeManager.cpp:28-32)
+DisplayMessage	0x80	m_unk80	m_lineNum	high	src/unk/DisplayMessage.h:13; zeroed in the ctor (src/unk/SeManager.cpp:23) and clearLines; incremented by addLine (src/unk/SeManager.cpp:32)
+HfmMain	0x22C	m_unk22C	m_waitLen	medium	src/unk/HfmMain.cpp:102; set by HfmMain::setWait func_00145808, compared in tickWait func_001457F0 (src/unk/HfmMain.cpp:728-733)
+HfmMain	0x230	m_unk230	m_waitCnt	medium	src/unk/HfmMain.cpp:103; zeroed (src/unk/HfmMain.cpp:530) and incremented in tickWait (src/unk/HfmMain.cpp:730-731)
+HfmOutWalk	0x38	m_unk38	m_stepTimer	medium	src/unk/HfmMain.cpp:110; zeroed whenever m_step changes (src/unk/HfmMain.cpp:892); the same subclass slot counts frames per step in BdsMain (src/unk/BdsMain.cpp:382,405,510)
+MnuMap	0x12C	m_unk12C	m_animFrame	medium	src/unk/mnuBase.h:171; numerator of the ease 0.5-0.5*cos(pi*frame/len) (src/unk/MnuPBook.cpp:1535-1542); advanced at src/unk/MnuPBook.cpp:1032-1038
+MnuMap	0x130	m_unk130	m_animLen	medium	src/unk/mnuBase.h:172; denominator of the same ease (src/unk/MnuPBook.cpp:1537); set with m_unk12C at src/unk/MnuPBook.cpp:890-891
+MagLifeBwn	0xCD4	m_unkCD4	m_sitMode	low	src/mag/maglifebwn.h:77; written by func_00125A20, which raises the dirty flag on change (src/unk/MagLifeBwnModeSit.cpp:29-33); maglifebwnctrl tests ==0 / >0 (src/mag/maglifebwnctrl.cpp:284,287)
+MagLifeBwn	0xCD8	m_unkCD8	m_dirty	high	src/mag/maglifebwn.h:78 (comment already says dirty flag); set on change (src/unk/MagLifeBwnModeSit.cpp:33,41), cleared at src/unk/MagLifeBwnModeSit.cpp:88
