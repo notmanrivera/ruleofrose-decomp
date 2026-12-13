@@ -33,8 +33,7 @@ extern "C" void func_001C94D8(void *, int, int);
 extern "C" void func_001C812C(void *, int, GamItem *);
 extern "C" void func_0019B020(MnuStock *, int);
 extern "C" void func_0019B384(MnuStock *, int);
-struct Obj_BD6C;
-extern "C" void func_0019BD6C(Obj_BD6C *);
+extern "C" void func_0019BD6C(MnuStock *);
 extern "C" int func_001C51E0(int, int, int);
 extern "C" int func_001C5094(int, int, int, int);
 extern "C" int func_001C5168(int, int, int, int);
@@ -1518,67 +1517,49 @@ INCLUDE_ASM("asm/nonmatchings/unk/MnuDiary", func_0019B384);
 
 INCLUDE_ASM("asm/nonmatchings/unk/MnuDiary", func_0019B7F4);
 
-// NON_MATCHING: 25/80 differ, 1 reloc differs (size 0x140, game 0x144), 8 edits
+// NON_MATCHING: 66/77 differ, 5 relocs differ (size 0x134, game 0x144), 22 edits
 #ifdef NON_MATCHING
-struct Base1_BD6C {
-    int m_00;
-};
-struct Base2_BD6C {
-    int m_00;
-    int m_04;
-    int m_08;
-    int m_0C;
-    int m_10;
-    int m_14;
-    int m_18;
-    int m_1C;
-    int m_20;
-    int m_24;
-    int m_28;
-    inline int getCount() { return m_20; }
-};
-struct Obj_BD6C : public Base1_BD6C, public Base2_BD6C {
-    unsigned char pad30[0x10C4 - 0x30];
-    int m_10C4[1];
-};
-extern "C" void X_func_0019B384_BD6C(void *, int) asm("func_0019B384");
-extern "C" void X_func_0019DBC8_BD6C(void *, int, int) asm("func_0019DBC8");
-extern "C" void X_func_0019DCBC_BD6C(void *, int, int, int) asm("func_0019DCBC");
-
-extern "C" void func_0019BD6C(Obj_BD6C *arg0)
+extern "C" void func_0019DCBC(MnuStock *, int, int, int);
+extern "C" void func_0019BD6C(MnuStock *self)
 {
-    int a = arg0->m_04;
-    int idx = 0;
-
-    if (a == 0) {
-        idx = arg0->m_0C;
-    } else if (arg0->m_28 >= arg0->m_20) {
-        int *p10 = &arg0->m_0C;
-        idx = *p10 - a;
-        if (idx < 0) {
-            *p10 = a;
-            idx = 0;
+    register MnuStock *stock PS2_REG("$17") = self;
+    int cursor = stock->m_cursor[1];
+    register int index PS2_REG("$19") = 0;
+    if (cursor == 0) {
+        index = stock->m_cursor[3];
+    } else if (stock->m_stockCount >= stock->m_max[1]) {
+        int *first = &stock->m_cursor[3];
+        index = *first - cursor;
+        if (index < 0) {
+            *first = cursor;
+            index = 0;
         }
     }
 
-    int i = 0;
-    if (arg0->m_20 > 0) {
+    register int i PS2_REG("$18") = 0;
+    if (stock->m_max[1] > 0) {
+        register int nextIndex PS2_REG("$20") = index + 1;
         do {
+            register int nextRow PS2_REG("$21") = i + 1;
+            register int *slot PS2_REG("$16");
             if (i == 0) {
-                int *p = &arg0->m_10C4[0];
-                idx++;
-                X_func_0019DBC8_BD6C(arg0, *p, 0);
-                X_func_0019DCBC_BD6C(arg0, *p + 9, 0, 0);
+                slot = &stock->m_unk10C4[0];
+                index = nextIndex;
+                func_0019DBC8(stock, *slot, 0);
+                func_0019DCBC(stock, *slot + 9, 0, 0);
             } else {
-                int *p = &arg0->m_10C4[i];
-                X_func_0019DBC8_BD6C(arg0, *p, idx);
-                X_func_0019DCBC_BD6C(arg0, *p + 9, i, idx++);
+                slot = &stock->m_unk10C4[i];
+                func_0019DBC8(stock, *slot, index);
+                int oldIndex = index;
+                index = nextIndex;
+                func_0019DCBC(stock, *slot + 9, i, oldIndex);
             }
-            i++;
-        } while (i < arg0->getCount());
+            i = nextRow;
+            nextIndex = index + 1;
+        } while (i < stock->m_max[1]);
     }
 
-    X_func_0019B384_BD6C(arg0, -2);
+    func_0019B384(stock, -2);
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/unk/MnuDiary", func_0019BD6C);
@@ -1609,7 +1590,7 @@ extern "C" int func_0019BEB0(MnuStock *arg0, int arg1, int arg2) {
     }
     func_0019B020(arg0, arg0->m_cursor[0]);
     func_0019B384(arg0, arg0->m_cursor[2]);
-    func_0019BD6C((Obj_BD6C *)arg0);
+    func_0019BD6C(arg0);
     return ret;
 }
 
