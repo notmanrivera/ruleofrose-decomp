@@ -2,7 +2,7 @@
 #include "unk/WrdSrv.h"
 #include "sdk/string.h"
 #include "bed/bedmemory.h"
-extern "C" int func_0016AD94();
+int effRand();                        // unk/Eff0.cpp
 extern "C" void func_00237340(float (*)[4]);
 extern "C" void func_00237A40(float (*)[4], float (*)[4], float *);
 extern "C" int func_002268B0(int, float (*)[4]);
@@ -27,10 +27,10 @@ extern "C" void func_0017C754(SctLayer *);
 
 extern "C" void func_0017B7CC(const float *arg0, float *arg1, const float *arg2)
 {
-    arg1[0] = arg0[0x34 / 4] * ((float)func_0016AD94() / 255.0f);
+    arg1[0] = arg0[0x34 / 4] * ((float)effRand() / 255.0f);
     arg1[1] = arg0[0x2C / 4] - arg0[0x40 / 4];
-    arg1[2] = arg0[0x34 / 4] * ((float)func_0016AD94() / 255.0f);
-    arg1[3] = arg0[0x34 / 4] + arg0[0x34 / 4] * 0.5f * ((float)func_0016AD94() / 255.0f);
+    arg1[2] = arg0[0x34 / 4] * ((float)effRand() / 255.0f);
+    arg1[3] = arg0[0x34 / 4] + arg0[0x34 / 4] * 0.5f * ((float)effRand() / 255.0f);
     float x = arg1[0];
     register float w PS2_REG("$f0") = arg2[2] - arg2[0];
     if (w <= x) {
@@ -57,11 +57,11 @@ extern "C" void func_0017B918(const char *arg0, float *arg1, const float *arg2)
 {
     register float c PS2_REG("$f20") = 255.0f;
     float s = *(const float *)(arg0 + 0x34) * *(const float *)(arg0 + 0x54);
-    float r0 = (float)func_0016AD94();
+    float r0 = (float)effRand();
     *(int *)(arg1 + 1) = 0;
     arg1[0] = s * (r0 / c);
-    arg1[2] = s * ((float)func_0016AD94() / c);
-    arg1[3] = s + s * 0.5f * ((float)func_0016AD94() / c);
+    arg1[2] = s * ((float)effRand() / c);
+    arg1[3] = s + s * 0.5f * ((float)effRand() / c);
     float x = arg1[0];
     s = arg2[2] - arg2[0];
     if (s <= x) {

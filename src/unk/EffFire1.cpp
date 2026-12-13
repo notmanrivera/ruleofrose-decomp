@@ -75,7 +75,7 @@ extern "C" void X_Fire2_func_00237340(void *) asm("func_00237340");
 extern "C" void func_002378B0(void *, void *, void *);
 extern "C" void func_00237A40(void *, void *, void *);
 struct m2c_block32 { int w[8]; };
-extern "C" int func_0016AD94();
+int effRand();                        // unk/Eff0.cpp
 extern "C" float func_0016FE88(float);
 extern char D_006FBD80[];
 extern "C" float func_0016FF18(int, void *);
@@ -221,7 +221,7 @@ extern "C" int init__8EffFire1P7Eff0Arg(EffFire1 *arg0, EffFire1Arg *arg1)
     arg0->m_pos.w = 1.0f;
     *(m2c_block16 *)&arg0->m_color = *(m2c_block16 *)&arg1->m_color;
     arg0->m_scale = arg1->m_scale;
-    int rnd = func_0016AD94();
+    int rnd = effRand();
     arg0->m_intensity = 1.0f;
     arg0->m_fade = 0;
     arg0->m_tick = rnd;
@@ -422,7 +422,7 @@ extern "C" int init__7EffFog1P7Eff0Arg(EffFog1 *arg0, EffFog1Arg *arg1)
     arg0->m_basePos = arg0->m_pos;
     arg0->m_unk60 = arg1->m_unk24;
     arg0->m_unk64 = arg1->m_unk28;
-    arg0->m_tick = (func_0016AD94() * 540) / 255;
+    arg0->m_tick = (effRand() * 540) / 255;
     return 1;
 }
 
@@ -485,7 +485,7 @@ extern "C" int EffFog2__vfunc_05(EffFog2 *arg0)
     arg0->m_tick = t;
     if ((t % 30) == 0) {
         EffFog2Mat mat;
-        float r = (float)((func_0016AD94() + arg0->m_tick) % 255) / 255.0f - 0.5f;
+        float r = (float)((effRand() + arg0->m_tick) % 255) / 255.0f - 0.5f;
         X_Fire2_func_00237340(&mat);
         X_Fog2_func_00237830(&mat, &mat, arg0->m_angle);
         float ang = arg0->m_angle + (r * 90.0f * 3.1415926f) / 180.0f;

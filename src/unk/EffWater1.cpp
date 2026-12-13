@@ -6,7 +6,7 @@
 #include "dog/dogtexinfo.h"
 
 extern "C" int func_0013FE64__8MagSceneii(int, int, int);
-extern "C" int func_0016AD94();
+int effRand();                        // unk/Eff0.cpp
 extern "C" void func_00176CC8(void *, void *);
 
 struct Steam2Param {
@@ -180,7 +180,7 @@ extern "C" int init__15EffMuzzleFlash1P7Eff0Arg(EffMuzzleFlash1 *arg0, EffMuzzle
     if (!init__4Eff0P7Eff0Arg(arg0, arg1)) {
         return 0;
     }
-    unsigned char rnd = (unsigned int)func_0016AD94() % 18U;
+    unsigned char rnd = (unsigned int)effRand() % 18U;
     *(m2c_block12 *)&arg0->m_pos = *(m2c_block12 *)&arg1->m_pos;
     arg0->m_flash.m_alpha = 0x7F00;
     arg0->m_pos.w = 1.0f;
@@ -472,7 +472,7 @@ extern "C" int init__9EffSteam1P7Eff0Arg(EffSteam1 *arg0, EffSteam1Arg *arg1)
         temp_v0_2 = temp_v0 + arg1->m_addTime;
         arg0->m_minTime = lo;
         arg0->m_period = (temp_v0_2 >= 1) ? temp_v0_2 : 1;
-        int rnd = func_0016AD94();
+        int rnd = effRand();
         float c2 = (float)arg0->m_period;
         v.z = 0;
         v.w = 0;
@@ -515,9 +515,9 @@ extern "C" int EffSteam1__vfunc_05(EffSteam1 *arg0)
             EffSteam1Param param;
 
             v.x = 0;
-            v.y = (((((float)func_0016AD94() * 30.0f) / 255.0f) - 15.0f) * 3.1415926f) / 180.0f;
+            v.y = (((((float)effRand() * 30.0f) / 255.0f) - 15.0f) * 3.1415926f) / 180.0f;
             {
-                int rndZ = func_0016AD94();
+                int rndZ = effRand();
                 v.w = 0;
                 *(long long *)&w.x = *(long long *)&v.x;
                 v.z = (((((float)rndZ * 360.0f) / 255.0f) - 180.0f) * 3.1415926f) / 180.0f;
@@ -532,7 +532,7 @@ extern "C" int EffSteam1__vfunc_05(EffSteam1 *arg0)
             param.m_delay = 0;
             *(m2c_block12 *)&param.m_dirX = *(m2c_block12 *)mat.m[2];
             {
-                float rnd = ((float)func_0016AD94() * 0.34999990463256836f) / 255.0f;
+                float rnd = ((float)effRand() * 0.34999990463256836f) / 255.0f;
                 float half = 0.5f;
                 float f = half;
                 param.m_scale = arg0->m_unk70;
@@ -627,7 +627,7 @@ extern "C" int X_9998_func_0021E5A0(int, int, int) asm("func_0021E5A0");
 extern "C" void X_9998_func_0021E688(int) asm("func_0021E688");
 extern "C" int X_9998_func_0021E690(int, void *, void *) asm("func_0021E690");
 extern "C" void X_9998_func_00237A40(void *, void *, void *) asm("func_00237A40");
-extern "C" void X_9998_func_0016AF20(void *) asm("func_0016AF20");
+void effApplyAmbient(float *);        // unk/Eff0.cpp
 
 extern "C" void EffSteam1Prim__vfunc_08(EffSteam1Prim *arg0, EffRenderParam *arg1, int arg2, int arg3)
 {
@@ -651,7 +651,7 @@ extern "C" void EffSteam1Prim__vfunc_08(EffSteam1Prim *arg0, EffRenderParam *arg
     v = D_002F2EC0;
     v.x = v.y = arg0->m_size * arg0->m_scale;
     X_9998_func_00237A40(&mat, &mat, &v);
-    X_9998_func_0016AF20(&color);
+    effApplyAmbient(&color.x);
     X_9998_func_0021E688(X_9998_func_0021E690(X_9998_func_0021E428(s3, &mat), &arg0->m_pos, &color));
 }
 #else
@@ -671,7 +671,7 @@ extern "C" int init__9EffSteam2P7Eff0Arg(EffSteam2 *arg0, EffSteam2Arg *arg1)
     *(m2c_block12 *)&arg0->m_pos = *(m2c_block12 *)&arg1->m_pos;
     arg0->m_scale = arg1->m_scale;
     arg0->m_alpha = arg1->m_alpha;
-    arg0->m_wait = (unsigned char)((func_0016AD94() * 0x96) / 255);
+    arg0->m_wait = (unsigned char)((effRand() * 0x96) / 255);
     return 1;
 }
 
@@ -683,8 +683,8 @@ extern "C" int liveExec__9EffSteam2(EffSteam2 *arg0)
         param.unk00 = 0x2C;
         param.unk08 = 0;
         func_00237340((float (*)[4])mat);
-        mat[12] = (arg0->m_scale * (float)func_0016AD94()) / 510.0f;
-        func_00237830((float (*)[4])mat, (float (*)[4])mat, (((float)func_0016AD94() * 6.2831853f) / 255.0f) - 3.14159265f);
+        mat[12] = (arg0->m_scale * (float)effRand()) / 510.0f;
+        func_00237830((float (*)[4])mat, (float (*)[4])mat, (((float)effRand() * 6.2831853f) / 255.0f) - 3.14159265f);
         float x = arg0->m_pos.x + mat[12];
         float s = arg0->m_scale;
         float y = arg0->m_pos.y + mat[13] + (-s * 0.5f);
@@ -693,10 +693,10 @@ extern "C" int liveExec__9EffSteam2(EffSteam2 *arg0)
         param.pos[0] = x;
         param.pos[2] = z;
         param.pos[1] = y;
-        int rnd = func_0016AD94();
+        int rnd = effRand();
         param.unk20 = arg0->m_alpha * (1.0 - (float)rnd / 510.0f);
         func_00176CC8((void *)(D_00298E08 + 0x837E0), &param);
-        arg0->m_wait = (func_0016AD94() * 0x1E) / 255 - 0x4C;
+        arg0->m_wait = (effRand() * 0x1E) / 255 - 0x4C;
     } else {
         arg0->m_wait--;
     }
@@ -772,9 +772,9 @@ extern "C" void func_0017A410(EffCloud1 *arg0)
     float mat[16];
 
     func_00237340((float (*)[4])mat);
-    mat[12] = (arg0->m_radius * (float)func_0016AD94()) / 510.0f;
-    func_00237818((float (*)[4])mat, (float (*)[4])mat, (((float)func_0016AD94() * 6.283185124397278f) / 255.0f) - 3.141592562198639f);
-    func_00237830((float (*)[4])mat, (float (*)[4])mat, (((float)func_0016AD94() * 6.283185124397278f) / 255.0f) - 3.141592562198639f);
+    mat[12] = (arg0->m_radius * (float)effRand()) / 510.0f;
+    func_00237818((float (*)[4])mat, (float (*)[4])mat, (((float)effRand() * 6.283185124397278f) / 255.0f) - 3.141592562198639f);
+    func_00237830((float (*)[4])mat, (float (*)[4])mat, (((float)effRand() * 6.283185124397278f) / 255.0f) - 3.141592562198639f);
     register float x PS2_REG("$f3") = arg0->m_origin.x;
     register float mx PS2_REG("$f0") = mat[12];
     register float my PS2_REG("$f4") = mat[13];
@@ -787,7 +787,7 @@ extern "C" void func_0017A410(EffCloud1 *arg0)
     arg0->m_pos.x = x;
     arg0->m_pos.y = y;
     arg0->m_pos.z = z;
-    arg0->m_seed = func_0016AD94();
+    arg0->m_seed = effRand();
 }
 
 extern "C" int liveExec__9EffCloud1(EffCloud1 *arg0)

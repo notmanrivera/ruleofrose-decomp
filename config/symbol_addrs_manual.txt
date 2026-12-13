@@ -1689,3 +1689,8 @@ __14EffBloodSpray1 = 0x0016B62C; // type:func
 // unk/EffWater1.cpp, EffWater1 constructor (now a real C++ constructor).
 // __9EffWater1: Eff0 ctor, m_modelBuf = 0, stores _vt$9EffWater1
 __9EffWater1 = 0x0017A918; // type:func
+// unk/Eff0.cpp, effect helpers (free functions).
+// effRand__Fv: returns the next byte of a 256-entry random table (D_00828378), index D_00308050 wraps mod 256; used for random angles, scales and waits by the Eff* and SctLayer code
+effRand__Fv = 0x0016AD94; // type:func
+// effApplyAmbient__FPf: multiplies an RGB(A) by DogLightPool ambient 0's color
+effApplyAmbient__FPf = 0x0016AF20; // type:func

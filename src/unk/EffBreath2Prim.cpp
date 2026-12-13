@@ -20,7 +20,7 @@ extern "C" void func_00237340(void *) throw();
 extern "C" void func_00237A40(void *, void *, void *) throw();
 extern "C" void func_00237818(void *, void *, float) throw();
 extern "C" void func_00237830(void *, void *, float) throw();
-extern "C" void func_0016AF20(void *) throw();
+void effApplyAmbient(float *);        // unk/Eff0.cpp
 extern "C" void func_0016AE00(void *, float) throw();
 extern "C" int func_0021E428(int, void *) throw();
 extern "C" int func_0021E690(int, void *, void *) throw();
@@ -75,7 +75,7 @@ extern "C" int func_0022AEC0(void *);
 extern "C" void *func_0022AED8(void *, int);
 extern "C" const char *func_0022AF08(void *, int);
 extern "C" int Xiii_init__4Eff0P7Eff0Arg(Eff0 *, Eff0Arg *) asm("init__4Eff0P7Eff0Arg");
-extern "C" int func_0016AD94();
+int effRand();                        // unk/Eff0.cpp
 extern "C" void func_00237360(float *, float *, float);
 extern "C" void func_002373D8(int, float *, int);
 extern "C" void func_00237408(void *, const void *, const void *);
@@ -99,7 +99,7 @@ extern "C" int init__10EffBreath2P7Eff0Arg(EffBreath2 *arg0, EffBreath2Arg *arg1
     arg0->m_unk30 = arg1->m_unk1C;
     arg0->m_unk34 = arg1->m_unk20;
     arg0->m_color = arg1->m_color;
-    int rnd = func_0016AD94();
+    int rnd = effRand();
     arg0->m_unk48 = 0;
     arg0->m_unk50 = rnd;
     return 1;
@@ -114,8 +114,8 @@ extern "C" int EffBreath2__vfunc_05(EffBreath2 *arg0)
         EffVec4A8 tmp;
         float mat[4][4] __attribute__((aligned(8)));
         EffBreath2PrimArg param;
-        float rx = (0.26179937f - ((float)func_0016AD94() * 0.52359879f) / 255.0f) / arg0->m_unk2C;
-        float ry = (0.26179937f - ((float)func_0016AD94() * 0.52359879f) / 255.0f) / arg0->m_unk2C;
+        float rx = (0.26179937f - ((float)effRand() * 0.52359879f) / 255.0f) / arg0->m_unk2C;
+        float ry = (0.26179937f - ((float)effRand() * 0.52359879f) / 255.0f) / arg0->m_unk2C;
         float *src = (float *)arg0->m_unk28;
         tmp.x = src[0];
         tmp.y = src[1];
@@ -226,7 +226,7 @@ extern "C" void EffBreath2Prim__vfunc_08(EffBreath2Prim *arg0, EffRenderParam *a
         vec = tmp;
     }
     func_00237A40(&mat, &mat, &vec);
-    func_0016AF20(&color);
+    effApplyAmbient(&color.x);
     func_0016AE00(&color, arg0->m_zDepth);
     func_0021E688(func_0021E690(func_0021E428(pkt, &mat), &arg0->m_pos, &color));
 }
@@ -262,10 +262,10 @@ extern "C" int EffBreath2Ground__vfunc_02(EffBreath2Ground *arg0, EffBreath2Grou
     }
     arg0->m_life = life;
     for (int i = 0; i < 4; i++) {
-        float r0 = (float)func_0016AD94();
+        float r0 = (float)effRand();
         arg0->m_parts[i].x = arg0->m_scale * (((r0 / 255.0f) * 1.1999999582767487f) - 0.5999999791383743f);
-        arg0->m_parts[i].y = arg0->m_scale * ((((float)func_0016AD94() / 255.0f) * 1.1999999582767487f) - 0.5999999791383743f);
-        arg0->m_parts[i].z = ((((float)func_0016AD94() * 360.0f) / 255.0f) * 3.141592562198639f) / 180.0f;
+        arg0->m_parts[i].y = arg0->m_scale * ((((float)effRand() / 255.0f) * 1.1999999582767487f) - 0.5999999791383743f);
+        arg0->m_parts[i].z = ((((float)effRand() * 360.0f) / 255.0f) * 3.141592562198639f) / 180.0f;
     }
     arg0->m_parts[0].x = arg0->m_parts[0].y = 0.0f;
     return 1;
@@ -353,7 +353,7 @@ extern "C" int func_0016F55C(EffBreath2Ground *arg0, Param_f55c *arg1)
         var_f2 = (rem < 0xF) ? ((float)rem / 15.0f) : 1.0f;
     }
     color.w *= var_f2 * arg1->sp1C;
-    func_0016AF20(&color);
+    effApplyAmbient(&color.x);
     func_0016AE00(&color, arg1->sp14);
     int pkt = func_0021E428(arg1->sp28, mat);
     arg1->sp28 = pkt;

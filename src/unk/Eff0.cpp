@@ -15,7 +15,6 @@ struct EffBg1 : public EffGeneric1 {
     EffBg1();
     ~EffBg1();
 };
-extern "C" int func_0016AD94();
 extern "C" void term__4Eff0(Eff0 *);
 extern "C" void func_0016BEDC(EffBloodSpray2 *);
 struct Model_DCC8 {
@@ -359,7 +358,7 @@ extern "C" void func_0016AC84()
     D_00308050 = 0;
 }
 
-extern "C" int func_0016AD94()
+int effRand()
 {
     int *p = &D_00308050;
     int old = *p;
@@ -416,7 +415,7 @@ INCLUDE_RODATA("asm/nonmatchings/unk/Eff0", D_002F1EC0);
 
 INCLUDE_RODATA("asm/nonmatchings/unk/Eff0", D_002F1ED0);
 
-extern "C" void func_0016AF20(float *arg0)
+void effApplyAmbient(float *arg0)
 {
     DogLightAmbient *amb = ((DogLightPool *)D_00298E08->m_light_pool)->getAmbient(0);
     arg0[0] *= amb->m_color[0];
@@ -629,7 +628,7 @@ extern "C" int init__14EffBloodSpray1P7Eff0Arg(EffBloodSpray1 *obj, EffBloodSpra
         obj->m_origin.y = param->m_origin.y;
         obj->m_origin.z = param->m_origin.z;
         *(float *)obj->m_pad3C = 1.0f;
-        int index = (func_0016AD94() % 9U) & 0xFF;
+        int index = (effRand() % 9U) & 0xFF;
         do {
             float y = param->m_dir.y;
             register float x PS2_REG("$f0") = param->m_dir.x;
@@ -757,7 +756,7 @@ extern "C" int renderMain__14EffBloodSpray1PQ24Eff011RENDERPARAMPC20tag_I3dPacke
     int tex = render->m_unk08;
     uv = D_002F2010;
     packet = func_0021E488(func_0021E5A0(packet, tex, 1), &uv);
-    func_0016AF20(&color.x);
+    effApplyAmbient(&color.x);
     func_0016AE00((EffVec3 *)&color, obj->m_zDepth);
     out = entries;
     for (i = 0; i < count; i++, out++) {
@@ -805,7 +804,7 @@ extern "C" int init__14EffBloodSpray2P7Eff0Arg(EffBloodSpray2 *arg0, EffBloodSpr
         arg0->m_unk34 = (int) arg1->m_unk14;
         arg0->m_unk38 = (float) arg1->m_unk18;
         arg0->m_unk28 = (int) arg1->m_unk1C;
-        arg0->m_unk2C = func_0016AD94();
+        arg0->m_unk2C = effRand();
         func_0016BEDC(arg0);
         var_v0 = 1;
     }
@@ -964,7 +963,7 @@ extern "C" int renderMain__14EffBloodSpray2PQ24Eff011RENDERPARAMPC20tag_I3dPacke
     int tex = render->m_unk08;
     uv = D_002F2010;
     packet = func_0021E488(func_0021E5A0(packet, tex, 1), &uv);
-    func_0016AF20(&color.x);
+    effApplyAmbient(&color.x);
     func_0016AE00((EffVec3 *)&color, obj->m_zDepth);
     out = entries;
     for (i = 0; i < count; i++, out++) {
@@ -1038,13 +1037,13 @@ extern "C" int init__13EffBloodStay1P7Eff0Arg(EffBloodStay1 *arg0, EffBloodStay1
         arg0->m_age = 0;
         arg0->m_unkBC = (int) arg1->m_unk2C;
         arg0->m_alpha = 1.0f;
-        temp_v0 = (func_0016AD94() % 3U) + 2;
+        temp_v0 = (effRand() % 3U) + 2;
         arg0->m_count = temp_v0;
         if (temp_v0 != 0) {
             do {
-                arg0->m_points[var_s4].m_pos[0] = arg0->m_radius * ((((float) func_0016AD94() / 255.0f) * 0.8f) - 0.4f);
-                arg0->m_points[var_s4].m_pos[1] = arg0->m_radius * ((((float) func_0016AD94() / 255.0f) * 0.8f) - 0.4f);
-                arg0->m_points[var_s4].m_rot = ((((float) func_0016AD94() * 360.0f) / 255.0f) * 3.14159265f) / 180.0f;
+                arg0->m_points[var_s4].m_pos[0] = arg0->m_radius * ((((float) effRand() / 255.0f) * 0.8f) - 0.4f);
+                arg0->m_points[var_s4].m_pos[1] = arg0->m_radius * ((((float) effRand() / 255.0f) * 0.8f) - 0.4f);
+                arg0->m_points[var_s4].m_rot = ((((float) effRand() * 360.0f) / 255.0f) * 3.14159265f) / 180.0f;
                 var_s4 += 1;
             } while (var_s4 < arg0->m_count);
         }
@@ -1169,7 +1168,7 @@ extern "C" int func_0016CCB8(EffBloodStay1 *obj, void *inParam)
     temp.w = 2.0f * (obj->m_alpha * ratio);
     color = temp;
     color.w = (color.w > 1.0f) ? 1.0f : color.w;
-    func_0016AF20(&color.x);
+    effApplyAmbient(&color.x);
     func_0016AE00((EffVec3 *)&color, param->m_dist);
     float *pos = param->m_pos;
     register float x PS2_REG("$f2") = matrix.m[3][0];
@@ -1525,7 +1524,7 @@ extern "C" void renderMain__17EffBloodStay3PrimPQ24Eff011RENDERPARAMPC20tag_I3dP
   new_var = &color;
   temp.z = 1.0f;
   color = temp;
-  func_0016AF20(&new_var->x);
+  effApplyAmbient(&new_var->x);
   int age = obj->m_age;
   register float fade PS2_REG("$f0");
   register float alpha PS2_REG("$f1");
@@ -1758,7 +1757,7 @@ extern "C" int EffBreath1__vfunc_08(EffBreath1 *obj, EffRenderParam *render, int
                     } else {
                         vec.w *= obj->m_unk184;
                     }
-                    func_0016AF20(&vec.x);
+                    effApplyAmbient(&vec.x);
                     packet = func_0021E690(packet, &pos[best], &vec);
                     dist[best] = D_002F2240;
                 } while (--i);

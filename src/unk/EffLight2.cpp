@@ -72,7 +72,7 @@ extern "C" int func_0021E688(int);
 extern "C" int func_0021E690(int, void *, void *);
 extern "C" void func_00237A40(void *, void *, void *);
 extern "C" void func_0016FDA0(void *, void *);
-extern "C" void func_0016AF20(void *);
+void effApplyAmbient(float *);        // unk/Eff0.cpp
 extern "C" void func_0016AE00(void *, float);
 extern "C" float func_0026CB30(float, float);
 extern "C" void func_0016FF78(void *, void *, void *, float);
@@ -325,7 +325,7 @@ extern "C" int func_001733CC(EffFoot1Prim *self, EffRenderParam *arg1, int arg2,
     func_0016FF78(&v, &v, mat.m[3], 20.0f);
     func_00237A40(&mat, &mat, &scale);
     *(EffVec4A8 *)mat.m[3] = v;
-    func_0016AF20(&color);
+    effApplyAmbient(&color.x);
     return func_0021E688(func_0021E690(func_0021E428(s4, &mat), mat.m[3], &color));
 }
 #else
@@ -510,7 +510,7 @@ extern "C" int renderMain__12EffFoot2PrimPQ24Eff011RENDERPARAMPC20tag_I3dPacketE
     func_00237A40(&mat, &mat, &vec);
     *(EffVec4A8 *)mat.m[3] = *(EffVec4A8 *)&self->m_pos;
     float dist = func_0016FF18(D_00298E08 + 0x2AB70, &self->m_pos);
-    func_0016AF20(&color);
+    effApplyAmbient(&color.x);
     func_0016AE00(&color, dist);
     int frame = self->m_frame;
     if (frame < 15) {
