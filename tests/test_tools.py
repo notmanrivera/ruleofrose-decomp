@@ -626,5 +626,66 @@ def nm_overlay_weakens_every_global_of_the_object():
     assert out.startswith(text)
 
 
+def _mips_binutils():
+    import shutil
+    if all(shutil.which("mips-linux-gnu-" + t) for t in ("as", "ld", "objcopy")):
+        return True
+    print("SKIP cave link cases: mips-linux-gnu binutils missing")
+    return False
+
+
+def _cave(tmp, draft_s, game_s="\t.text\n\t.globl target\n\t.type target,@function\ntarget:\n\tnop\n\tnop\n"):
+    """A fake game ELF and a weakened draft object, as nm_overlay builds them."""
+    import subprocess
+    import nm_overlay as nm
+    (tmp / "obj").mkdir(parents=True)
+    (tmp / "g.s").write_text(game_s)
+    (tmp / "d.s").write_text(draft_s)
+    for n in ("g", "d"):
+        subprocess.run(["mips-linux-gnu-as", "-EL", "-o", str(tmp / f"{n}.o"), str(tmp / f"{n}.s")], check=True)
+    subprocess.run(["mips-linux-gnu-ld", "-EL", "-Ttext=0x100000", "-e", "target", "-o", str(tmp / "game.elf"),
+                    str(tmp / "g.o")], check=True)
+    w = tmp / "obj" / "d.w.o"
+    subprocess.run(["mips-linux-gnu-objcopy", "--redefine-sym", "target=__nm_target", "--weaken",
+                    str(tmp / "d.o"), str(w)], check=True)
+    nm.GAME, nm.OUT = tmp / "game.elf", tmp
+    return nm, w
+
+
+DRAFT_S = """\t.section .text.target,"ax",@progbits
+\t.globl target
+\t.type target,@function
+target:
+\tjal helper
+\tjr $31
+\t.section .text.helper,"ax",@progbits
+\t.type helper,@function
+helper:
+\tjr $31
+\t.section .rodata
+\t.word 0x12345678
+"""
+
+
+@case
+def nm_overlay_links_each_object_once():
+    # 2026-12-13 audit: the script named objects by basename and the command
+    # line by absolute path, so ld loaded every object twice: two helpers,
+    # .rodata and .data twice in the cave
+    if not _mips_binutils():
+        return
+    import tempfile
+    from pathlib import Path as P
+    with tempfile.TemporaryDirectory() as t:
+        nm, w = _cave(P(t), DRAFT_S)
+        blob, end, syms = nm.link([(w, [".text.target", ".text.helper"], [])], 0x200000)
+        r = __import__("subprocess").run(["mips-linux-gnu-objdump", "-h", str(P(t) / "cave.elf")],
+                                         capture_output=True, text=True).stdout
+        rodata = [ln.split() for ln in r.splitlines() if ".nm_rodata" in ln]
+        assert rodata and int(rodata[0][2], 16) == 4, r
+        assert blob.count(bytes.fromhex("78563412")) == 1
+        assert 0x200000 <= syms["helper"] < end, hex(syms["helper"])
+
+
 if __name__ == "__main__":
     sys.exit(1 if FAILS else 0)

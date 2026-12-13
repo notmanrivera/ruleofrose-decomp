@@ -172,7 +172,11 @@ def link(objs, cave):
     ld = OUT / "nm.ld"
     ld.write_text("\n".join(lines) + "\n")
     elf = OUT / "cave.elf"
-    files = " ".join(str(o) for o, _, _ in objs)
+    # The script names each object as it is given here: ld matches a script's
+    # file name against the command line's by text, and an object named
+    # differently there (an absolute path) is loaded a second time, with its
+    # own .rodata/.data in the cave and a second copy of every function.
+    files = " ".join(o.name for o, _, _ in objs)
     sh(f"cd {OUT / 'obj'} && mips-linux-gnu-ld -EL -T {ld} --just-symbols={GAME} -o {elf} {files}")
     with open(elf, "rb") as f:
         e = ELFFile(f)
