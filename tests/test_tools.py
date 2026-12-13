@@ -142,6 +142,23 @@ def rules_check_counts_every_raw_offset_form():
 
 
 @case
+def rules_check_reads_statements_not_lines():
+    # 2026-12-13 second review (6.1): matched code is read statement by
+    # statement, comments and strings aside, #define lines included
+    import rules_check as rc
+    assert len(rc.scan_text("x = *(float *)((char *)p\n        + 0x58);")[0]) == 1
+    assert len(rc.scan_text("f((int)self\n  + 0x29520,\n  1);")[0]) == 1
+    assert [ln for ln, _ in rc.scan_text("a = 1;\nb = M2C_FIELD(p,\n  int *, 0x58);\n")[0]] == [2]
+    assert len(rc.scan_text("#define M2C_FIELD(p, t, o) (*(t)((char *)(p) + (o)))\n")[0]) == 1
+    assert len(rc.scan_text("#define OBJ_HP(p) \\\n    (*(int *)((char *)(p) + 0x58))\n")[0]) == 1
+    for t in ["// x = *(int *)(p + 0x30);", "/* (char *)p + 8\n   (int)self + 0x10 */ y = 1;",
+              'puts("(char *)p + 8");', "#include \"m2c_macros.h\"",
+              "STATIC_ASSERT(sizeof(*(int *)(p + 0x30)) == 4, int_size);",
+              "#ifdef NON_MATCHING\n#if 1\nx = M2C_FIELD(p, int *, 8);\n#endif\n#else\nINCLUDE_ASM(x, y);\n#endif\n"]:
+        assert not rc.scan_text(t)[0], t
+
+
+@case
 def host_check_fatal_is_never_better():
     # one fatal error replaces the 3 errors of the baseline: worse, not better
     import host_check as hc

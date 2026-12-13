@@ -6,8 +6,13 @@
     tools/.venv/bin/python tools/rules_check.py --list unk/MnuDiary  # and print each one
     tools/.venv/bin/python tools/rules_check.py --update [<file>...] # write the baseline
 
-Two counts per file, both outside `#ifdef NON_MATCHING` blocks (attempts
-may still break them; fixing that is part of retrying):
+Two counts per file, both in matched code: outside `#ifdef NON_MATCHING`
+blocks (attempts may still break them; fixing that is part of retrying).
+Comments are removed and each statement is read as one line (up to its `;`,
+`{` or `}`; a brace initializer whole), so a cast split over two lines is
+still seen. Preprocessor lines count too (`#define M2C_FIELD(...)` in
+matched code is a raw offset). Matches inside STATIC_ASSERT/static_assert
+are checks, not accesses, and never count.
 
 1. Raw offsets (CLAUDE.md, "typed members"): matched code reads and writes
    fields by name (`obj->m_radius`), never by a fixed offset
@@ -20,6 +25,7 @@ may still break them; fixing that is part of retrying):
    offset (`(int)self + 0x29520`). Hex only: `(int)(p + 1)` is pointer
    arithmetic, not a field. Added 2026-12 (external review): 117 of these
    were not counted.
+   Matches that overlap count once: one site, one debt.
 2. Alias declarations (CLAUDE.md, "one declaration per symbol"): an
    `extern` giving a game symbol another name, `extern "C" int
    Xiii_func_001E7D7C(int, int) asm("func_001E7D7C");` or `extern int
@@ -31,7 +37,7 @@ may still break them; fixing that is part of retrying):
 
 config/rules_check.tsv holds each file's counts when last updated (code
 matched before the rules has many; 2026-11-23: 2,395 raw offsets in 74
-files), paid down over time. A file with more of either than its baseline
+files), paid down over time. A file with more of any than its baseline
 fails (exit 1). tools/merge_worker.sh, tools/verify_change.py and
 tools/cpp_perm_queue.py run it on the files they touch, so the counts only
 go down; after paying some down, `--update <file>`.
@@ -44,26 +50,78 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 SRC = ROOT / "src"
 BASELINE = ROOT / "config/rules_check.tsv"
+METRICS = ("raw offsets", "alias declarations")
+
+HEX = r"0x[0-9A-Fa-f]+"
+NUM = r"(?:0x[0-9A-Fa-f]+|\d+)"
+BYTE_PTR = r"\(\s*(?:unsigned\s+)?(?:char|u8|s8|unsigned char)\s*\*\s*\)"
 OFFSET = [
     re.compile(r"\bM2C_FIELD\("),
-    re.compile(r"\(\s*(?:unsigned\s+)?(?:char|u8|s8|unsigned char)\s*\*\s*\)\s*\(?\s*[\w.\->\[\]]+\s*\)?"
-               r"\s*\+\s*(?:0x[0-9A-Fa-f]+|\d+)\b"),
-    re.compile(r"\*\s*\(\s*(?:const\s+)?\w+(?:\s+\w+)?\s*\*+\s*\)\s*\(\s*[\w.\->]+\s*\+\s*0x[0-9A-Fa-f]+\s*\)"),
-    re.compile(r"\(\s*(?:unsigned\s+)?(?:int|u32|s32|u_int|long)\s*\)\s*\(?\s*[\w.\->]+\s*\)?\s*\+\s*0x[0-9A-Fa-f]+"),
+    re.compile(BYTE_PTR + r"\s*\(?\s*[\w.\->\[\]]+\s*\)?\s*\+\s*" + NUM + r"\b"),
+    re.compile(r"\*\s*\(\s*(?:const\s+)?\w+(?:\s+\w+)?\s*\*+\s*\)\s*\(\s*[\w.\->]+\s*\+\s*" + HEX + r"\s*\)"),
+    re.compile(r"\(\s*(?:unsigned\s+)?(?:int|u32|s32|u_int|long)\s*\)\s*\(?\s*[\w.\->]+\s*\)?\s*\+\s*" + HEX),
 ]
+ASSERT = re.compile(r"\b(?:STATIC_ASSERT|static_assert)\s*\(")
 ALIAS = re.compile(r'^\s*extern\b[^;]*?\b(\w+)\s*(?:\([^;]*\))?\s*(?:\[[^\]]*\])?\s*asm\("([^"]+)"\)\s*;')
+STRING = re.compile(r'"(?:\\.|[^"\\\n])*"|\'(?:\\.|[^\'\\\n])*\'')
+LONG_UNIT = 60           # lines; a statement this long is cut (an initializer may run to 1,000)
 
 
-def scan(name):
-    """([(line, text)] raw offsets, [(line, text)] alias declarations) outside NON_MATCHING."""
-    return scan_text((SRC / f"{name}.cpp").read_text(encoding="utf8", errors="replace"))
+# ---- the matched view ------------------------------------------------------
+
+COMMENT = re.compile(r'//[^\n]*|/\*.*?(?:\*/|\Z)|"(?:\\.|[^"\\\n])*"|\'(?:\\.|[^\'\\\n])*\'', re.S)
 
 
-def scan_text(text):
-    offs, alis = [], []
+def strip_comments(text):
+    """The text with // and /* */ comments blanked (newlines kept), strings untouched."""
+    return COMMENT.sub(lambda m: m.group(0) if m.group(0)[0] in "\"'" else re.sub(r"[^\n]", " ", m.group(0)), text)
+
+
+def mask_strings(s):
+    """Same length, string and char literals blanked (no offset hides in "0x10 + p")."""
+    return STRING.sub(lambda m: m.group(0)[0] + " " * (len(m.group(0)) - 2) + m.group(0)[-1], s)
+
+
+class Unit:
+    """One statement, declaration or preprocessor line of matched code, joined onto one line."""
+    __slots__ = ("line", "text", "starts")
+
+    def __init__(self, line, text, starts):
+        self.line, self.text, self.starts = line, text, starts
+
+    def line_at(self, pos):
+        n = self.line
+        for start, ln in self.starts:
+            if start > pos:
+                break
+            n = ln
+        return n
+
+
+def units(text):
+    """The matched code of a .cpp/.h text as Units: NON_MATCHING blocks dropped, comments removed,
+    each statement joined up to its `;`, `{` or `}` at bracket depth 0 (a brace initializer whole),
+    each preprocessor line (with its continuations) alone."""
+    lines = strip_comments(text).split("\n")
+    out, pend = [], []
+    state = {"paren": 0, "init": 0, "last": ""}
+
+    def flush():
+        if pend:
+            starts, pos, parts = [], 0, []
+            for ln, s in pend:
+                starts.append((pos, ln))
+                parts.append(s)
+                pos += len(s) + 1
+            out.append(Unit(pend[0][0], " ".join(parts), starts))
+            pend.clear()
+        state.update(paren=0, init=0, last="")
+
     depth = 0           # inside #ifdef NON_MATCHING (nested #if counted)
-    for n, line in enumerate(text.splitlines(), 1):
-        s = line.strip()
+    i = 0
+    while i < len(lines):
+        n, s = i + 1, lines[i].strip()
+        i += 1
         if depth:
             if s.startswith("#if"):
                 depth += 1
@@ -73,15 +131,97 @@ def scan_text(text):
                 depth = 0
             continue
         if s.startswith("#ifdef NON_MATCHING") or s.startswith("#if defined(NON_MATCHING)"):
+            flush()
             depth = 1
             continue
-        if s.startswith("#define") or s.startswith("//"):
+        if s.startswith("#"):
+            flush()
+            while s.endswith("\\") and i < len(lines):
+                s = s[:-1].rstrip() + " " + lines[i].strip()
+                i += 1
+            out.append(Unit(n, s, [(0, n)]))
             continue
-        offs += [(n, s)] * sum(len(p.findall(line)) for p in OFFSET)
-        m = ALIAS.match(line)
+        if not s:
+            continue
+        pend.append((n, s))
+        bare = mask_strings(s)
+        for ch in bare:
+            if ch in "([":
+                state["paren"] += 1
+            elif ch in ")]":
+                state["paren"] -= 1
+            elif ch == "{" and (state["init"] or state["last"] == "="):
+                state["init"] += 1
+            elif ch == "}" and state["init"]:
+                state["init"] -= 1
+            if not ch.isspace():
+                state["last"] = ch
+        if (state["paren"] <= 0 and not state["init"] and bare[-1] in ";{}") \
+                or len(pend) > (LONG_UNIT * 16 if state["init"] else LONG_UNIT):
+            flush()
+    flush()
+    return out
+
+
+def _closing(s, i):
+    """Index of the bracket closing the one at s[i], or -1."""
+    pairs = {"(": ")", "[": "]", "{": "}"}
+    stack = []
+    for j in range(i, len(s)):
+        if s[j] in pairs:
+            stack.append(pairs[s[j]])
+        elif stack and s[j] == stack[-1]:
+            stack.pop()
+            if not stack:
+                return j
+    return -1
+
+
+def _assert_spans(s):
+    spans = []
+    for m in ASSERT.finditer(s):
+        j = _closing(s, m.end() - 1)
+        spans.append((m.start(), len(s) if j < 0 else j + 1))
+    return spans
+
+
+def offset_sites(s):
+    """[(start, end)] raw-offset sites in one masked unit; overlapping matches merged."""
+    asserts = _assert_spans(s)
+    spans = [(m.start(), m.end()) for p in OFFSET for m in p.finditer(s)]
+    spans = sorted(sp for sp in spans if not any(a <= sp[0] < b for a, b in asserts))
+    merged = []
+    for a, b in spans:
+        if merged and a < merged[-1][1]:
+            merged[-1] = (merged[-1][0], max(b, merged[-1][1]))
+        else:
+            merged.append((a, b))
+    return merged
+
+
+def _snippet(text, a, b):
+    return text[max(0, a - 40):b + 40].strip()
+
+
+# ---- counting ----------------------------------------------------------------
+
+def scan(name):
+    """(raw offsets, alias declarations) of src/<name>.cpp, each [(line, text)]."""
+    return scan_text((SRC / f"{name}.cpp").read_text(encoding="utf8", errors="replace"))
+
+
+def scan_text(text):
+    offs, decl = [], []
+    for u in units(text):
+        s = mask_strings(u.text)
+        for a, b in offset_sites(s):
+            offs.append((u.line_at(a), _snippet(u.text, a, b)))
+        if u.text.startswith("#"):
+            continue
+        m = ALIAS.match(u.text)
         if m and m.group(1) != m.group(2):
-            alis.append((n, s))
-    return offs, alis
+            decl.append((u.line, u.text))
+    return offs, sorted(decl)
 
 
 def accesses(name):
@@ -89,31 +229,32 @@ def accesses(name):
 
 
 def aliases(name):
+    """Alias declarations."""
     return scan(name)[1]
 
 
 def load_baseline():
-    """{file: (raw offsets, alias declarations)}"""
+    """{file: (count of each of METRICS)}; a missing column reads 0"""
     base = {}
     if BASELINE.exists():
         for l in BASELINE.read_text(encoding="utf8").splitlines():
             if l and not l.startswith("#"):
                 w = l.split("\t")
-                base[w[0]] = (int(w[1]), int(w[2]) if len(w) > 2 else 0)
+                base[w[0]] = tuple(int(w[k]) if len(w) > k and w[k].strip() else 0
+                                   for k in range(1, len(METRICS) + 1))
     return base
 
 
-def worse(name, base=None):
+HOW = ("use typed members", "declare symbols under their own names")
+
+
+def worse(name, base=None, counts=None):
     """What this file breaks beyond its baseline, as text ('' = fine)."""
     base = load_baseline() if base is None else base
-    o, a = scan(name)
-    bo, ba = base.get(name, (0, 0))
-    out = []
-    if len(o) > bo:
-        out.append(f"{len(o)} raw offsets (baseline {bo}): use typed members")
-    if len(a) > ba:
-        out.append(f"{len(a)} alias declarations (baseline {ba}): declare symbols under their own names")
-    return "; ".join(out)
+    now = [len(x) for x in (counts or scan(name))]
+    was = base.get(name, (0,) * len(METRICS))
+    return "; ".join(f"{n} {what} (baseline {b}): {how}"
+                     for n, b, what, how in zip(now, was, METRICS, HOW) if n > b)
 
 
 def all_names():
@@ -124,7 +265,7 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("files", nargs="*", help="src/ paths without .cpp (default: all)")
     ap.add_argument("--update", action="store_true", help="write these counts as the baseline")
-    ap.add_argument("--list", action="store_true", help="print each offset and alias")
+    ap.add_argument("--list", action="store_true", help="print each counted item")
     a = ap.parse_args()
     names = [f[4:] if f.startswith("src/") else f for f in a.files] or all_names()
     names = [n[:-4] if n.endswith(".cpp") else n for n in names]
@@ -132,30 +273,29 @@ def main():
     counts = {n: scan(n) for n in names}
     base = load_baseline()
     if a.update:
-        base.update({n: (len(o), len(al)) for n, (o, al) in counts.items()})
-        lines = ["# file\traw offsets\talias declarations, in matched code (tools/rules_check.py --update)"]
-        lines += [f"{f}\t{o}\t{al}" for f, (o, al) in sorted(base.items()) if o or al]
+        base.update({n: tuple(len(x) for x in c) for n, c in counts.items()})
+        lines = ["# file\t" + "\t".join(METRICS) + ", in matched code (tools/rules_check.py --update)"]
+        lines += [f + "".join(f"\t{v}" for v in vals) for f, vals in sorted(base.items()) if any(vals)]
         BASELINE.write_text("\n".join(lines) + "\n", encoding="utf8", newline="\n")
-        print(f"baseline: {sum(o for o, _ in base.values())} raw offsets, "
-              f"{sum(al for _, al in base.values())} alias declarations")
+        print("baseline: " + ", ".join(f"{sum(v[k] for v in base.values())} {m}" for k, m in enumerate(METRICS)))
         return
     bad = []
-    for n, (o, al) in counts.items():
+    for n, c in counts.items():
         if a.list:
-            for ln, s in o:
-                print(f"  offset src/{n}.cpp:{ln}: {s[:105]}")
-            for ln, s in al:
-                print(f"  alias  src/{n}.cpp:{ln}: {s[:105]}")
-        w = worse(n, base)
-        bo, ba = base.get(n, (0, 0))
+            for tag, items in zip(("offset", "alias "), c):
+                for ln, s in items:
+                    print(f"  {tag} src/{n}.cpp:{ln}: {s[:140]}")
+        w = worse(n, base, c)
+        b = base.get(n, (0,) * len(METRICS))
         if w:
             bad.append(n)
             print(f"WORSE {n}: {w}")
-        elif len(o) < bo or len(al) < ba:
-            print(f"better {n}: {len(o)} offsets, {len(al)} aliases (baseline {bo}, {ba}); run --update {n}")
-    print(f"rules check: {sum(len(o) for o, _ in counts.values())} raw offsets, "
-          f"{sum(len(al) for _, al in counts.values())} alias declarations in matched code, {len(names)} files"
-          + (f"; {len(bad)} worse" if bad else ", none worse"))
+        elif any(len(x) < v for x, v in zip(c, b)):
+            print(f"better {n}: " + ", ".join(f"{len(x)} {m}" for x, m in zip(c, METRICS))
+                  + f" (baseline {', '.join(map(str, b))}); run --update {n}")
+    print("rules check: " + ", ".join(f"{sum(len(c[k]) for c in counts.values())} {m}"
+                                      for k, m in enumerate(METRICS))
+          + f" in matched code, {len(names)} files" + (f"; {len(bad)} worse" if bad else ", none worse"))
     sys.exit(1 if bad else 0)
 
 
