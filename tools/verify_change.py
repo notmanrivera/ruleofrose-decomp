@@ -106,6 +106,12 @@ def main():
         if w:
             worse.append(f + " (rules)")
             print(f"  WORSE rules check {f}: {w}")
+    # a changed definition or header prototype can make another file's declaration disagree
+    for f in rules_check.neighbours(names, sorted(p for p in paths if p.endswith(".h"))):
+        w = rules_check.worse(f, base_rc)
+        if w:
+            worse.append(f + " (rules, through the changed files)")
+            print(f"  WORSE rules check {f} (through the changed files): {w}")
     if bad or worse:
         print(f"FAILED: {len(bad)} not matching ({', '.join(bad)})" + (f"; host/rules check worse: {', '.join(worse)}" if worse else ""))
         sys.exit(1)

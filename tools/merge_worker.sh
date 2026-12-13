@@ -263,7 +263,9 @@ else
   # Readability rules (CLAUDE.md): no file may get more raw offsets or bad
   # declarations in matched code than its baseline in config/rules_check.tsv.
   # shellcheck disable=SC2086
-  if ! oc=$("$PY" tools/rules_check.py $FILES 2>&1); then
+  # The touched headers too: a changed prototype can make another file's
+  # declaration of the symbol disagree (rules_check.py checks those files).
+  if ! oc=$("$PY" tools/rules_check.py $FILES $HDRS 2>&1); then
     undo_merge
     echo "refusing: new raw offsets or bad declarations in matched code (CLAUDE.md, tools/rules_check.py):"; echo "$oc" | grep WORSE | head -12
     exit 1

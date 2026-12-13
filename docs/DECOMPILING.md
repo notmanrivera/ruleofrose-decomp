@@ -492,8 +492,9 @@ expressions the original did. unk/MnuDiary func_00199714 went from 136 to
 counter variable the way the game does (2026-11-23).
 
 - `tools/rules_check.py <file> --list` lists the raw offsets and bad
-  declarations (aliases, `(...)` prototypes) left in a file's matched
-  code; merges (merge_worker.sh, verify_change.py, the cpp_permuter
+  declarations (aliases, `(...)` prototypes, declarations whose type
+  disagrees with the symbol's definition or header) left in a file's
+  matched code; merges (merge_worker.sh, verify_change.py, the cpp_permuter
   queue) refuse a file whose counts grow. A permuter match on an attempt that still breaks them is logged
   ("MATCH ... but ...") and waits until someone cleans it.
 - Declare each game symbol once, under its own name and with its real

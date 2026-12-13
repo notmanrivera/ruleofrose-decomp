@@ -36,7 +36,7 @@ done
 echo "match.py: $(echo "$FILES" | grep -c .) files"
 if [ -n "$FILES" ]; then
   # shellcheck disable=SC2086
-  "$PY" tools/rules_check.py $FILES >/tmp/vh_rules.$$ 2>&1 || { grep WORSE /tmp/vh_rules.$$; FAIL=1; }
+  "$PY" tools/rules_check.py $FILES $HDRS >/tmp/vh_rules.$$ 2>&1 || { grep WORSE /tmp/vh_rules.$$; FAIL=1; }
   tail -1 /tmp/vh_rules.$$
   # shellcheck disable=SC2086
   "$PY" tools/host_check.py $FILES >/tmp/vh_host.$$ 2>&1 || { grep -i worse /tmp/vh_host.$$; FAIL=1; }

@@ -54,11 +54,26 @@ are checks, not accesses, and never count.
      real parameters, and a call through it is undefined behaviour on a PC
      (floats are promoted to double). Real variadic functions name a first
      parameter (`int printf(const char *, ...)`) and do not count;
+   - a conflicting declaration: a func_/D_/mangled symbol whose
+     declarations, here and in the other files of src/ and include/,
+     disagree on its type. The type that counts as right is its definition
+     in matched code; without one, its declaration in a header (when the
+     headers agree). Each declaration in a .cpp with another type counts;
+     with nothing to go by, every declaration of the symbol does.
+     Parameter names, `struct`/`class` keywords, `[N]` vs `[]` and
+     `throw()` are ignored, and so are `static` symbols (each file's own);
+     aliases and `(...)` prototypes are counted above.
    Declare the symbol under its own name with its real types
    (`extern "C" int func_001E7D7C(MnuStock *, int);`), once, ideally in the
    owning file's header: two declarations that disagree then fail to
    compile instead of hiding a wrong type. Library functions come from their
    headers (<sdk/string.h> for memset).
+
+A conflicting declaration depends on other files: a new definition or
+header prototype can make another file's old declaration count. So
+`rules_check.py <file>...` also checks every file that declares a symbol
+the given ones declare or define ("through" lines), and says which
+declaration or definition disagrees.
 
 config/rules_check.tsv holds each file's counts when last updated (code
 matched before the rules has many; 2026-11-23: 2,395 raw offsets in 74
@@ -70,10 +85,12 @@ go down; after paying some down, `--update <file>`.
 import argparse
 import re
 import sys
+from collections import defaultdict
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 SRC = ROOT / "src"
+INCLUDE = ROOT / "include"
 BASELINE = ROOT / "config/rules_check.tsv"
 METRICS = ("raw offsets", "bad declarations")
 
@@ -286,14 +303,262 @@ def _snippet(text, a, b):
     return text[max(0, a - 40):b + 40].strip()
 
 
+# ---- declarations ------------------------------------------------------------
+
+SYMBOL = re.compile(r"\b(?:func_[0-9A-Fa-f]{8}\w*|D_[0-9A-Fa-f]{8}\w*|[A-Za-z]\w*?__\d+[A-Za-z_]\w*"
+                    r"|__\d+[A-Za-z_]\w*)\b")
+DECL_PREFIX = re.compile(r'^(?:[\w\s*&,"]|::)*$')
+SPECIFIERS = re.compile(r'"C"|\b(?:extern|static|inline|virtual|register)\b')
+FUNC_TAIL = re.compile(r'\s*(?:const\s*)?(?:throw\s*\(\s*\)\s*)?(?:asm\s*\(\s*"([^"]*)"\s*\)\s*)?'
+                       r'(?:__attribute__\s*\(\((?:[^()]|\([^()]*\))*\)\)\s*)?([;{=])')
+DATA_TAIL = re.compile(r'\s*((?:\[[^\]]*\]\s*)*)(?:asm\s*\(\s*"([^"]*)"\s*\)\s*)?'
+                       r'(?:__attribute__\s*\(\((?:[^()]|\([^()]*\))*\)\)\s*)?(?:;|=|$)')
+TYPE_WORDS = {"const", "volatile", "unsigned", "signed", "int", "char", "short", "long", "float", "double",
+              "void", "bool", "struct", "class", "union", "enum"}
+
+
+class Decl:
+    """One declaration or definition of a game symbol: where, its key (name and linkage) and type."""
+    __slots__ = ("file", "line", "key", "name", "type", "alias", "definition", "text")
+
+    def where(self):
+        return f"{self.file}:{self.line}"
+
+
+def _split_top(s):
+    out, depth, cur = [], 0, []
+    for ch in s:
+        if ch in "([<":
+            depth += 1
+        elif ch in ")]>":
+            depth -= 1
+        if ch == "," and depth == 0:
+            out.append("".join(cur))
+            cur = []
+        else:
+            cur.append(ch)
+    out.append("".join(cur))
+    return out
+
+
+def norm_type(t):
+    """A spelling of a type that ignores what the compiler ignores."""
+    t = re.sub(r"\b(?:struct|class|union|enum)\b", " ", SPECIFIERS.sub(" ", t))
+    t = re.sub(r"\s*([*&\[\](),])\s*", r"\1", t)
+    t = re.sub(r"\s+", " ", t).strip()
+    t = re.sub(r"\bunsigned(?! (?:int|char|short|long)\b)", "unsigned int", t)
+    t = re.sub(r"\bsigned(?! (?:int|char|short|long)\b)", "int", t)
+    t = re.sub(r"\bsigned (int|short|long)\b", r"\1", t)
+    return re.sub(r"\b(short|long) int\b", r"\1", t)
+
+
+def _norm_param(p):
+    p = p.split("=")[0].strip()          # default argument
+    if p in ("", "void"):
+        return ""
+    p = re.sub(r"\(\s*([*&]+)\s*\w+\s*\)", r"(\1)", p)      # void (*cb)(int) -> void (*)(int)
+    m = re.match(r"^(.*?)\b(\w+)\s*((?:\[[^\]]*\]\s*)*)$", p)
+    if m:
+        head, last, dims = m.groups()
+        words = re.findall(r"\w+", head)
+        if last not in TYPE_WORDS and words and not set(words) <= {"struct", "class", "union", "enum",
+                                                                   "const", "volatile"}:
+            p = head + ("*" if dims else "") + "".join(re.findall(r"\[[^\]]*\]", dims)[1:])
+    return norm_type(p)
+
+
+def parse_decls(u, scope):
+    """The game-symbol declarations in one unit (file, extern "C" or block scope)."""
+    s = re.sub(r'^extern\s+"C"\s*\{\s*', "", u)
+    m = SYMBOL.search(s)
+    if not m:
+        return []
+    pre = s[:m.start()]
+    if not DECL_PREFIX.match(pre) or NOT_TYPE.search(pre):
+        return []
+    base = SPECIFIERS.sub(" ", pre)
+    if not re.search(r"\w", base):
+        return []                           # a call or an assignment
+    if re.search(r"\bstatic\b", pre):
+        return []                           # the file's own symbol, not the game's
+    extern = re.search(r"\bextern\b", pre) is not None
+    rest = s[m.end():]
+    out = []
+    if rest.lstrip().startswith("("):
+        i = rest.index("(")
+        j = _closing(rest, i)
+        t = FUNC_TAIL.match(rest, j + 1) if j > 0 else None
+        if not t or t.group(2) == "=":
+            return []
+        params = [p for p in (_norm_param(p) for p in _split_top(rest[i + 1:j])) if p]
+        if params == ["..."]:
+            return []                           # counted as a (...) prototype
+        d = Decl()
+        d.name, d.alias, d.definition = m.group(0), t.group(1), t.group(2) == "{"
+        if scope == "block" and d.definition:
+            return []
+        d.type = norm_type(base) + "(" + ",".join(params) + ")"
+        c_linkage = 'extern "C"' in pre or scope == "externC"
+        d.key = d.name if c_linkage else f"{d.name} C++({','.join(params)})"
+        return [d]
+    declarators = [(m.group(0), _split_top(rest)[0])]
+    for x in _split_top(rest)[1:]:
+        dm = re.match(r"\s*[*&\s]*(\w+)(.*)$", x)
+        if not dm:
+            break
+        declarators.append(dm.groups())
+    for name, tail in declarators:
+        t = DATA_TAIL.match(tail)
+        if not t or not SYMBOL.fullmatch(name):
+            continue
+        if scope == "block" and not extern:
+            continue                            # a local
+        dims = re.findall(r"\[[^\]]*\]", t.group(1))
+        if dims:
+            dims[0] = "[]"                      # extern T x[] and T x[N] agree
+        d = Decl()
+        d.name = d.key = name
+        d.alias, d.definition = t.group(2), not extern
+        d.type = norm_type(base) + "".join(dims)
+        out.append(d)
+    return out
+
+
+def declarations(text, fname):
+    """[Decl] of game symbols in a file's matched code, outside class bodies."""
+    stack, out = [], []
+    for u in units(text):
+        if u.text.startswith("#"):
+            continue
+        scope = stack[-1] if stack else "file"
+        s = u.text
+        if re.match(r'^extern\s+"C"\s*\{', s):
+            scope = "externC"
+        if scope in ("file", "externC", "ns", "block"):
+            for d in parse_decls(s, scope):
+                if d.alias and d.alias != d.name:
+                    continue                    # counted as an alias
+                d.file, d.line, d.text = fname, u.line, s
+                out.append(d)
+        seg = ""
+        for ch in mask_strings(s):
+            if ch == "{":
+                if re.search(r"\b(?:class|struct|union)\b[^;=()]*$", seg):
+                    kind = "class"
+                elif re.search(r"\benum\b", seg):
+                    kind = "enum"
+                elif re.search(r"\bnamespace\b", seg):
+                    kind = "ns"
+                elif re.search(r"=\s*$", seg) or (stack and stack[-1] == "init"):
+                    kind = "init"
+                elif re.search(r'\bextern\s*"\s*"\s*$', seg):
+                    kind = "externC"
+                else:
+                    kind = "block"
+                stack.append(kind)
+                seg = ""
+            elif ch == "}":
+                if stack:
+                    stack.pop()
+                seg = ""
+            elif ch == ";":
+                seg = ""
+            else:
+                seg += ch
+    return out
+
+
+_CACHE = {}     # path -> (mtime_ns, size, [Decl])
+
+
+def _file_decls(path):
+    st = path.stat()
+    hit = _CACHE.get(path)
+    if hit and hit[:2] == (st.st_mtime_ns, st.st_size):
+        return hit[2]
+    ds = declarations(path.read_text(encoding="utf8", errors="replace"), path.relative_to(ROOT).as_posix())
+    _CACHE[path] = (st.st_mtime_ns, st.st_size, ds)
+    return ds
+
+
+def tree_files():
+    return sorted(SRC.rglob("*.cpp")) + sorted(SRC.rglob("*.h")) + sorted(INCLUDE.rglob("*.h"))
+
+
+_TREE = [None, None]     # (signature, {key: [Decl]})
+
+
+def tree_decls(skip=None):
+    """{key: [Decl]} of src/ and include/, without the file `skip` (a ROOT-relative path)."""
+    files = tree_files()
+    sig = tuple((p, p.stat().st_mtime_ns, p.stat().st_size) for p in files)
+    if _TREE[0] != sig:
+        by = defaultdict(list)
+        for p in files:
+            for d in _file_decls(p):
+                by[d.key].append(d)
+        _TREE[:] = [sig, by]
+    if skip is None:
+        return _TREE[1]
+    return _Without(_TREE[1], skip)
+
+
+class _Without(dict):
+    """A view of a declaration index without one file's declarations."""
+    def __init__(self, by, skip):
+        super().__init__()
+        self.by, self.skip = by, skip
+
+    def get(self, key, default=None):
+        ds = [d for d in self.by.get(key, ()) if d.file != self.skip]
+        return ds or default
+
+
+def conflicts(own, others):
+    """[(Decl, reason)] of `own` declarations whose type disagrees with the symbol's other declarations."""
+    out = []
+    for d in own:
+        if d.definition or not d.file.endswith(".cpp"):
+            continue
+        same = [d] + [o for o in own if o.key == d.key and o is not d] + others.get(d.key, [])
+        if len({o.type for o in same}) < 2:
+            continue
+        defs = [o for o in same if o.definition and o.file.endswith(".cpp")]
+        hdrs = [o for o in same if o.file.endswith(".h")]
+        right = None
+        if len({o.type for o in defs}) == 1:
+            right, why = defs[0], "its definition"
+        elif not defs and len({o.type for o in hdrs}) == 1:
+            right, why = hdrs[0], "its header"
+        if right is not None:
+            if d.type != right.type:
+                out.append((d, f"{d.name}: {d.type} here, {right.type} in {why} {right.where()}"))
+        else:
+            other = next(o for o in same if o.type != d.type)
+            out.append((d, f"{d.name}: {d.type} here, {other.type} in {other.where()}"))
+    return out
+
+
 # ---- counting ----------------------------------------------------------------
 
 def scan(name):
     """(raw offsets, bad declarations) of src/<name>.cpp, each [(line, text)]."""
-    return scan_text((SRC / f"{name}.cpp").read_text(encoding="utf8", errors="replace"))
+    rel = f"src/{name}.cpp"
+    text = (SRC / f"{name}.cpp").read_text(encoding="utf8", errors="replace")
+    return _scan(text, rel, tree_decls(skip=rel), _file_decls(SRC / f"{name}.cpp"))
 
 
-def scan_text(text):
+def scan_text(text, others=None):
+    """scan() of a text. others: {path: text} of the other files the cross-file rule compares with
+    (default: none; scan() uses src/ and include/)."""
+    by = defaultdict(list)
+    for path, t in (others or {}).items():
+        for d in declarations(t, path):
+            by[d.key].append(d)
+    return _scan(text, "text.cpp", by)
+
+
+def _scan(text, rel, others, own=None):
     offs, decl = [], []
     code = strip_comments(text).split("\n")
     for u in units(text):
@@ -308,6 +573,8 @@ def scan_text(text):
             decl.append((u.line, u.text))
         elif VARIADIC.match(u.text) and not NOT_TYPE.search(u.text.split("(")[0]):
             decl.append((u.line, u.text))
+    own = declarations(text, rel) if own is None else own
+    decl += [(d.line, why) for d, why in conflicts(own, others)]
     return offs, sorted(decl)
 
 
@@ -316,7 +583,7 @@ def accesses(name):
 
 
 def aliases(name):
-    """Bad declarations: aliases and (...) prototypes."""
+    """Bad declarations: aliases, (...) prototypes and conflicting declarations."""
     return scan(name)[1]
 
 
@@ -348,14 +615,29 @@ def all_names():
     return sorted(p.relative_to(SRC).with_suffix("").as_posix() for p in SRC.rglob("*.cpp"))
 
 
+def neighbours(names, headers=()):
+    """Other src/ files whose declaration count depends on these files: they declare a symbol
+    that one of these .cpp names (src/ paths without .cpp) or headers declares or defines."""
+    paths = [SRC / f"{n}.cpp" for n in names] + [ROOT / h for h in headers]
+    keys = {d.key for p in paths if p.exists() for d in _file_decls(p)}
+    out = set()
+    for p in SRC.rglob("*.cpp"):
+        n = p.relative_to(SRC).with_suffix("").as_posix()
+        if n not in names and any(d.key in keys and not d.definition for d in _file_decls(p)):
+            out.add(n)
+    return sorted(out)
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    ap.add_argument("files", nargs="*", help="src/ paths without .cpp (default: all)")
+    ap.add_argument("files", nargs="*", help="src/ paths without .cpp (default: all); a header (src/ or "
+                    "include/ path) only adds the files that declare its symbols")
     ap.add_argument("--update", action="store_true", help="write these counts as the baseline")
     ap.add_argument("--list", action="store_true", help="print each counted item")
     a = ap.parse_args()
     names = [f[4:] if f.startswith("src/") else f for f in a.files] or all_names()
     names = [n[:-4] if n.endswith(".cpp") else n for n in names]
+    headers = [f for f in a.files if f.endswith(".h") and (ROOT / f).exists()]
     names = [n for n in names if (SRC / f"{n}.cpp").exists()]
     counts = {n: scan(n) for n in names}
     base = load_baseline()
@@ -380,6 +662,18 @@ def main():
         elif any(len(x) < v for x, v in zip(c, b)):
             print(f"better {n}: " + ", ".join(f"{len(x)} {m}" for x, m in zip(c, METRICS))
                   + f" (baseline {', '.join(map(str, b))}); run --update {n}")
+    if a.files:
+        # a definition or declaration here can make another file's declaration disagree
+        for n in neighbours(names, headers):
+            c = scan(n)
+            w = worse(n, base, c)
+            if w:
+                bad.append(n)
+                given = [f"src/{g}.cpp" for g in names] + headers
+                print(f"WORSE {n} (through {', '.join(given) if len(given) < 4 else 'these files'}): {w}")
+                for ln, s in c[1]:
+                    if any(f"{g}:" in s for g in given):
+                        print(f"  decl   src/{n}.cpp:{ln}: {s[:160]}")
     print("rules check: " + ", ".join(f"{sum(len(c[k]) for c in counts.values())} {m}"
                                       for k, m in enumerate(METRICS))
           + f" in matched code, {len(names)} files" + (f"; {len(bad)} worse" if bad else ", none worse"))

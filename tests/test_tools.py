@@ -209,6 +209,28 @@ def rules_check_counts_unprototyped_declarations():
 
 
 @case
+def rules_check_counts_conflicting_declarations():
+    # 2026-12-13 second review (6.4): a symbol declared with another type than its
+    # definition (or, without one, its header) in another file
+    import rules_check as rc
+    others = {"src/a.cpp": 'extern "C" int func_00100000(MagScene *scene, int n) { return n; }\nint D_00200000[4];\n',
+              "include/b.h": 'extern "C" void func_00100008(int);\n'}
+    bad = rc.scan_text('extern "C" int func_00100000(int, int);\nextern "C" int func_00100008(int);\n'
+                       "extern float D_00200000;\n", others)[1]
+    assert [ln for ln, _ in bad] == [1, 2, 3], bad
+    assert "src/a.cpp:1" in bad[0][1] and "include/b.h:1" in bad[1][1]
+    good = ('extern "C" int func_00100000(struct MagScene *, int count);\nextern "C" void func_00100008(int x);\n'
+            "extern int D_00200000[];\nint func_00100010(int);\n")
+    assert not rc.scan_text(good, dict(others, **{"src/c.cpp": "int func_00100010(float);\n"}))[1]
+    # nothing to go by: two files disagree, both count
+    assert len(rc.scan_text('extern "C" int func_00100020(int);', {"src/c.cpp": 'extern "C" int func_00100020(char *);'})[1]) == 1
+    # a matched definition is right; one in NON_MATCHING is not a definition
+    nm = {"src/a.cpp": '#ifdef NON_MATCHING\nextern "C" int func_00100030(int a) { return a; }\n#endif\n'
+                       'extern "C" int func_00100030(int);\n'}
+    assert not rc.scan_text('extern "C" int func_00100030(int);', nm)[1]
+
+
+@case
 def host_check_fatal_is_never_better():
     # one fatal error replaces the 3 errors of the baseline: worse, not better
     import host_check as hc
