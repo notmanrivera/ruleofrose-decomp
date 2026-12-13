@@ -58,7 +58,7 @@ extern "C" void func_001F6C64(void *);
 extern "C" void func_001F6EDC(void *);
 extern "C" void func_001F73D4(void *);
 extern void *_vt$9ScenePlay[];
-// Not sdk/stdio.h: with it ee-gcc 2.96 segfaulted compiling PLScenePlay__vfunc_06
+// Not sdk/stdio.h: with it ee-gcc 2.96 segfaulted compiling ~PLScenePlay
 // (2026-12-07; it still did with any one of its declarations removed). The
 // cause was the extern "C" redeclarations of __builtin_new/__builtin_delete,
 // now PC-only (below the includes).
@@ -67,7 +67,6 @@ extern "C" char *strncpy(char *, const char *, size_t);
 extern "C" char vtbl_15ScenePlaySingle[] asm("_vt$15ScenePlaySingle");
 extern "C" char vtbl_11PLScenePlay[] asm("_vt$11PLScenePlay");
 extern "C" void ScenePlaySingle__vfunc_01(int arg0, int arg1);
-extern "C" void PLScenePlay__vfunc_06(int arg0, int arg1);
 #define M2C_FIELD(expr, type, offset) (*(type)((char *)(expr) + (offset)))
 // Translated mechanically from m2c drafts: only what matches byte for byte.
 extern "C" int X_func_001F7644(...) asm("func_001F7644");
@@ -349,12 +348,18 @@ extern "C" void func_001F8F70(int arg0)
     M2C_FIELD(arg0, void **, 0) = vtbl_11PLScenePlay;
 }
 
-extern "C" void PLScenePlay__vfunc_06(int arg0, int arg1)
+// PLScenePlay (_vt$11PLScenePlay): only what its constructor (func_001F8F70,
+// above) and destructor touch.
+struct PLScenePlay {
+    void *m_vtable;     // +0x00
+    int m_unk04;        // +0x04
+
+    ~PLScenePlay();
+};
+
+PLScenePlay::~PLScenePlay()
 {
-    M2C_FIELD(arg0, void **, 0x0) = vtbl_11PLScenePlay;
-    if (arg1 & 1) {
-        return __builtin_delete((void *)arg0);
-    }
+    m_vtable = vtbl_11PLScenePlay;
 }
 
 INCLUDE_RODATA("asm/nonmatchings/task/tsk_scene", D_002FE980);
