@@ -802,3 +802,93 @@ enterState__7NorMain = 0x00151158; // type:func size:0xC0
 init__8MnuDiaryi = 0x00198860; // type:func size:0x1D8
 // name: Duet 2026-12 (slot 3 of mnuBase)
 term__8MnuDiary = 0x00198A38; // type:func size:0xCC
+
+// name: Duet 2026-12 (slot 5 of CmnITask)
+term__9TskMsgMan = 0x001F4D14; // type:func size:0x70
+// name: Duet 2026-12 (slot 2 of CmnITask)
+pause__9TskMsgManb = 0x001F4D84; // type:func size:0x1D8
+// name: Duet 2026-12 (slot 4 of CmnITask)
+exec__9TskMsgManiiPv = 0x001F4F5C; // type:func size:0x15C
+
+// name: Duet 2026-12 (slot 6 of CmnITask)
+_$_14TskMoveTypeGen = 0x001E9C78; // type:func size:0x34
+// name: Duet 2026-12 (slot 5 of CmnITask)
+term__14TskMoveTypeGen = 0x001E9CAC; // type:func size:0x8
+// name: Duet 2026-12 (slot 6 of CmnITask)
+_$_16TskMoveTypeRound = 0x001EB944; // type:func size:0x34
+// name: Duet 2026-12 (slot 5 of CmnITask)
+term__16TskMoveTypeRound = 0x001EB978; // type:func size:0x8
+// name: Duet 2026-12 (slot 6 of CmnITask)
+_$_16TskMovePointPath = 0x001EC59C; // type:func size:0x34
+// name: Duet 2026-12 (slot 5 of CmnITask)
+term__16TskMovePointPath = 0x001EC5D0; // type:func size:0x8
+// name: Duet 2026-12 (slot 4 of CmnITask)
+exec__16TskMovePointPathiiPv = 0x001EC5D8; // type:func size:0x110
+// name: Duet 2026-12 (slot 6 of CmnITask)
+_$_20TskMoveSectaFindPath = 0x001ECBA4; // type:func size:0x34
+// name: Duet 2026-12 (slot 5 of CmnITask)
+term__20TskMoveSectaFindPath = 0x001ECBD8; // type:func size:0x8
+// name: Duet 2026-12 (slot 4 of CmnITask)
+exec__20TskMoveSectaFindPathiiPv = 0x001ED100; // type:func size:0xD0
+// name: Duet 2026-12 (slot 6 of CmnITask)
+_$_12TskMoveSecta = 0x001EDD08; // type:func size:0x34
+// name: Duet 2026-12 (slot 5 of CmnITask)
+term__12TskMoveSecta = 0x001EDD3C; // type:func size:0x54
+// name: Duet 2026-12 (slot 6 of CmnITask)
+_$_10TskMoveAdj = 0x001EE330; // type:func size:0x34
+// name: Duet 2026-12 (slot 5 of CmnITask)
+term__10TskMoveAdj = 0x001EE364; // type:func size:0x8
+// name: Duet 2026-12 (slot 4 of CmnITask)
+exec__10TskMoveAdjiiPv = 0x001EE36C; // type:func size:0x13C
+// name: Duet 2026-12 (slot 6 of CmnITask)
+_$_9TskRotAdj = 0x001EE6B0; // type:func size:0x34
+// name: Duet 2026-12 (slot 5 of CmnITask)
+term__9TskRotAdj = 0x001EE6E4; // type:func size:0x8
+// name: Duet 2026-12 (slot 4 of CmnITask)
+exec__9TskRotAdjiiPv = 0x001EE6EC; // type:func size:0x104
+// name: Duet 2026-12 (slot 6 of CmnITask)
+_$_13TskMovePhysic = 0x001EEC08; // type:func size:0x34
+// name: Duet 2026-12 (slot 5 of CmnITask)
+term__13TskMovePhysic = 0x001EEC3C; // type:func size:0x8
+// name: Duet 2026-12 (slot 4 of CmnITask)
+exec__13TskMovePhysiciiPv = 0x001EF11C; // type:func size:0x68
+// name: Duet 2026-12 (slot 6 of CmnITask)
+_$_12TskAvoidMove = 0x001EF414; // type:func size:0x34
+// name: Duet 2026-12 (slot 5 of CmnITask)
+term__12TskAvoidMove = 0x001EF448; // type:func size:0x50
+// name: Duet 2026-12 (slot 4 of CmnITask)
+exec__12TskAvoidMoveiiPv = 0x001F0398; // type:func size:0x9C
+// name: Duet 2026-12 (slot 6 of CmnITask)
+_$_9TskChrRot = 0x001F0868; // type:func size:0x34
+// name: Duet 2026-12 (slot 5 of CmnITask)
+term__9TskChrRot = 0x001F089C; // type:func size:0x8
+// name: Duet 2026-12 (slot 4 of CmnITask)
+exec__9TskChrRotiiPv = 0x001F08A4; // type:func size:0x68
+// name: Duet 2026-12 (slot 6 of CmnITask)
+_$_12TskFrameFunc = 0x001F26E4; // type:func size:0x34
+// name: Duet 2026-12 (slot 5 of CmnITask)
+term__12TskFrameFunc = 0x001F2718; // type:func size:0x60
+// name: Duet 2026-12 (slot 4 of CmnITask)
+exec__12TskFrameFunciiPv = 0x001F2778; // type:func size:0x68
+// name: Duet 2026-12 (slot 6 of CmnITask)
+_$_15TskGenFrameFunc = 0x001F40C0; // type:func size:0x34
+// name: Duet 2026-12 (slot 4 of CmnITask)
+exec__15TskGenFrameFunciiPv = 0x001F40F4; // type:func size:0x68
+// name: Duet 2026-12 (slot 6 of CmnITask)
+_$_10TskSysFunc = 0x001F41EC; // type:func size:0x34
+// name: Duet 2026-12 (slot 5 of CmnITask)
+term__10TskSysFunc = 0x001F4220; // type:func size:0x3C
+// name: Duet 2026-12 (slot 4 of CmnITask)
+exec__10TskSysFunciiPv = 0x001F425C; // type:func size:0x68
+// name: Duet 2026-12 (slot 5 of CmnITask)
+term__8TskMovie = 0x001F44E8; // type:func size:0x64
+// name: Duet 2026-12 (slot 5 of CmnITask)
+term__11TskSeqEvent = 0x001F48A0; // type:func size:0x8
+// name: Duet 2026-12 (slot 4 of CmnITask)
+exec__11TskSeqEventiiPv = 0x001F48A8; // type:func size:0x68
+// name: Duet 2026-12 (slot 6 of CmnITask)
+_$_9TskAttach = 0x001F52A8; // type:func size:0x34
+// name: Duet 2026-12 (slot 5 of CmnITask)
+term__9TskAttach = 0x001F52DC; // type:func size:0x8
+// name: Duet 2026-12 (slot 4 of CmnITask)
+exec__9TskAttachiiPv = 0x001F52E4; // type:func size:0x6C

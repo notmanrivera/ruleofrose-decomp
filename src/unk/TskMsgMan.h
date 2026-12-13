@@ -24,6 +24,10 @@
 #include "game/gamman.h"
 #include "msg/msgman.h"
 
+#ifdef TARGET_PS2
+#pragma interface
+#endif
+
 struct TskPathWaypoint {
     unsigned char m_unk00[0x10];
     float m_x;
