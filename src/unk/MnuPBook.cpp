@@ -15,7 +15,6 @@ extern "C" void func_00192E94(MnuBase *, float, float);
 extern "C" void func_0019381C(MnuBase *);
 extern "C" void func_00192BA4(MnuBase *, int, int, int, int, int);
 extern "C" int func_001D83D0(GamMan *, int, int, int);
-extern "C" void func_00196EA4(MnuPBook *);
 extern "C" int func_00131550(int);
 extern "C" void func_00192F3C(MnuBase *);
 extern "C" int func_00131184(int, int, int, int);
@@ -631,7 +630,7 @@ struct PBookHeapEnt {
     int unk;
 };
 
-extern "C" void func_001944D0()
+void pbookHeapCreate()
 {
     int temp_v0;
 
@@ -644,7 +643,7 @@ extern "C" void func_001944D0()
 }
 
 
-extern "C" void func_00194548()
+void pbookHeapDestroy()
 {
     if (D_0029BFB4 != 0) {
         ((BedMemory *)&D_006E9800)->free((void *)D_0029BFB4);
@@ -1658,7 +1657,7 @@ extern "C" void init__8MnuPBooki(MnuPBook *self, int arg1)
     self->m_textBuf = func_00194588(0x200);
     __builtin_memcpy(self->m_rpkPath, "data/mnurpk/mnupbook/mnupbook.rpk", 34);
     self->vfunc10();
-    func_00196EA4(self);
+    self->loadEhonTextures();
 }
 
 extern "C" void term__8MnuPBook(MnuPBook *arg0)
@@ -1713,11 +1712,11 @@ extern "C" int func_00196E54(MnuPBook *arg0, int arg1)
     return 1;
 }
 
-extern "C" void func_00196EA4(MnuPBook *arg0)
+void MnuPBook::loadEhonTextures()
 {
-    arg0->m_flags = arg0->m_flags | 2;
-    func_0019397C(arg0, (char *)"ehonbg", 4, 1);
-    func_0019397C(arg0, (char *)"ehontex01_tcc", 4, 0);
+    m_flags = m_flags | 2;
+    func_0019397C(this, (char *)"ehonbg", 4, 1);
+    func_0019397C(this, (char *)"ehontex01_tcc", 4, 0);
 }
 
 // NON_MATCHING: 23/204 differ, 28 edits

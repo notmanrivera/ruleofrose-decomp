@@ -157,6 +157,7 @@ struct MnuPBook : public MnuBase {
     int m_unk8B8;                       // +0x8B8
 
     void vfunc01();
+    void loadEhonTextures();
     MnuPBook() asm("func_00196A9C");
 }; // size 0x8BC
 

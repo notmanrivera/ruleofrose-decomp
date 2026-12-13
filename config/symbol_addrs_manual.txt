@@ -1720,3 +1720,10 @@ popQueue__6EffMan = 0x00177E9C; // type:func
 findEntryByName__6EffManiPCc = 0x00178148; // type:func
 // findFreeEntry__6EffMan: index of the first inactive entry, -1 if none
 findFreeEntry__6EffMan = 0x001781D0; // type:func
+// unk/MnuPBook.cpp, picture book heap and textures.
+// pbookHeapCreate__Fv: allocates 0x100800 bytes from the global heap into D_0029BFB4, clears them and sets up a 1 MB sub-heap header; MagScene's init calls it
+pbookHeapCreate__Fv = 0x001944D0; // type:func
+// pbookHeapDestroy__Fv: frees D_0029BFB4 and clears it; MagScene's term calls it
+pbookHeapDestroy__Fv = 0x00194548; // type:func
+// loadEhonTextures__8MnuPBook: sets flag 2 and requests the "ehonbg" and "ehontex01_tcc" textures (func_0019397C); MnuPBook__vfunc_02 calls it last
+loadEhonTextures__8MnuPBook = 0x00196EA4; // type:func

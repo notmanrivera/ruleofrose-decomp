@@ -19,7 +19,7 @@ extern BedMemory D_006E9800;
 extern "C" void func_00176C50(void *);
 extern "C" void func_0019237C(void *);
 extern "C" void func_00138804(MagScene *);
-extern "C" void func_00194548();
+void pbookHeapDestroy();                 // unk/MnuPBook.cpp
 class MagScene;
 extern "C" void func_001311F4(MagScene *, int *);
 struct MagLifeBase {
@@ -429,7 +429,7 @@ extern "C" int func_00190B70(void *, DogTexInfo *);
 extern "C" int func_00191588(S2dMes *, DogTexInfo *);
 extern "C" int func_00176AFC(void *, I3dDraw *, MagScene *);
 extern "C" void func_00192318(void *, I3dDraw *, MagScene *);
-extern "C" void func_001944D0();
+void pbookHeapCreate();                  // unk/MnuPBook.cpp
 
 struct MagLife418F0 : public MagLife {
     int m_unk30;
@@ -471,7 +471,7 @@ int MagScene::func_00131B90(I3dDraw *theDraw)
     ((int *)sub)[1] = -1;
     ((int *)sub)[0] = 0;
     m_unk43700 = -1;
-    func_001944D0();
+    pbookHeapCreate();
     *(int *)m_unk0229C = 0;
     return 1;
 }
@@ -494,7 +494,7 @@ extern "C" void func_00131F74(MagScene *self)
     self->m_tex_info.release();
     self->m_life_man.remove(&self->m_unk41850);
     self->m_life_man.term();
-    func_00194548();
+    pbookHeapDestroy();
 }
 
 INCLUDE_RODATA("asm/nonmatchings/mag/magscene", D_002ED538);
