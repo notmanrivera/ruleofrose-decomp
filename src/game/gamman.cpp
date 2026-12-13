@@ -5429,7 +5429,90 @@ extern "C" void func_001D0EFC(GamMan *arg0, ACHRstat *arg1, int arg2, float fpar
 INCLUDE_ASM("asm/nonmatchings/game/gamman", func_001D0EFC);
 #endif
 
-INCLUDE_ASM("asm/nonmatchings/game/gamman", func_001D10D0);
+extern "C" int func_001D10D0(GamMan *self, unsigned int oid, int flags)
+{
+    int found = func_001D046C((int)self, oid);
+    if (found == 0) {
+        return found;
+    }
+
+    switch ((oid >> 28) & 3) {
+    case 1: {
+        ACHRstat *actor = func_001D2B8C(self, oid);
+        if (flags & 0x40) {
+            actor->unsetFlg(0x10000080);
+            func_001D8EA8(actor);
+            func_001D5BC8(self, 0, oid);
+            if (((oid >> 23) & 0x1F) == 2) {
+                float height = func_001D4A3C(self, oid, 0);
+                register GamMan *manager PS2_REG("$4") = self;
+                register ACHRstat *target PS2_REG("$5") = actor;
+                register float distance PS2_REG("$f12") = height;
+                func_001D0EFC(manager, target, 1, distance);
+            }
+        }
+        if (flags & 0x10000000) {
+            func_001D5DA0(self, oid);
+        }
+        if (flags & 1) {
+            if (oid == (unsigned int)self->m_unk21FCC) {
+                int equipChrID = self->m_pcEquipItemChrID;
+                if (equipChrID != -1) {
+                    setMagSceneActorHide(*reinterpret_cast<MagScene *>(D_006FBD80), equipChrID, true);
+                }
+            }
+            int attachID = actor->get_attach_id();
+            if (attachID != -1 && func_001D046C((int)self, attachID) != 0) {
+                setMagSceneActorHide(*reinterpret_cast<MagScene *>(D_006FBD80), func_001CBE38((int)self, attachID), true);
+            }
+            func_001D95C4(actor, 1);
+            if (((oid >> 23) & 0x1F) == 2) {
+                flg3F4_C5A5C(actor) &= ~1;
+            }
+        }
+        if (flags & 0x10) {
+            func_001CB8E4((int)self, oid, 0x32, 0);
+        }
+        actor->setFlg(flags);
+        return 1;
+    }
+    case 0:
+    case 2: {
+        ObjStat *obj = (ObjStat *)func_001D2D00((int)self, oid);
+        if (obj != 0) {
+            obj->setFlg(flags);
+            if (flags & 1) {
+                func_001CBB80(self, oid);
+                func_001D95C4(obj, 1);
+            }
+        }
+        obj = func_001D2BA8(self, oid);
+        if (obj != 0) {
+            unsigned int objFlags = obj->getFlg() | flags;
+            obj->updateFlg(objFlags);
+            if (flags & 0x40) {
+                obj->updateFlg(objFlags & ~0x10000080);
+                func_001D8EA8(obj);
+                func_001D5BC8(self, 0, oid);
+                func_001D8EA8(obj);
+            }
+            if (flags & 0x10000000) {
+                func_001D5DA0(self, oid);
+            }
+            if (flags & 1) {
+                func_001CBB80(self, oid);
+                func_001D95C4(obj, 1);
+            }
+            if ((flags & 0x10) && func_001C96C8(self, oid) != 0) {
+                func_001CB8E4((int)self, oid, 0x32, 0);
+            }
+        }
+        return 1;
+    }
+    default:
+        return 0;
+    }
+}
 
 // NON_MATCHING: 131/194 differ, 15 relocs differ (size 0x308, game 0x310), 21 edits
 #ifdef NON_MATCHING
