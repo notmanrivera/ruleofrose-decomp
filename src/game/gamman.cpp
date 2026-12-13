@@ -2617,7 +2617,25 @@ extern "C" int func_001C8AE8(GamMan *self, unsigned short theUID, int theStock)
     return count;
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/gamman", func_001C8C50);
+extern "C" int func_001C8C50(GamMan *self)
+{
+    register int slot PS2_REG("$5") = 0;
+    register GamItem *items PS2_REG("$2") = self->m_itemHave.m_begin;
+    if (items->m_uid != 0xA00) {
+        do {
+            if (++slot >= 12) {
+                break;
+            }
+            register int stride PS2_REG("$6") = slot * sizeof(GamItem);
+            items = self->m_itemHave.m_begin;
+            GamItem *item = reinterpret_cast<GamItem *>(reinterpret_cast<char *>(items) + stride);
+            if (item->m_uid == 0xA00) {
+                break;
+            }
+        } while (true);
+    }
+    return slot < 12;
+}
 
 static inline GamItem *itemAt(GamItem *base, int off)
 {
