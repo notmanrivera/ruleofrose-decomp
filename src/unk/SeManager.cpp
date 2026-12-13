@@ -17,24 +17,24 @@ extern "C" void func_001F6CB8(DisplayMessage *self)
     }
 }
 
-extern "C" void func_001F6CEC(DisplayMessage *self)
+void DisplayMessage::reset()
 {
-    self->m_unk84 = -1;
-    self->m_unk80 = 0;
-    self->m_unk88 = 0;
+    m_unk84 = -1;
+    m_unk80 = 0;
+    m_unk88 = 0;
     func_001CF95C(&D_007812C0);
 }
 
-extern "C" void func_001F6D20(DisplayMessage *self, char *str)
+void DisplayMessage::addLine(char *str)
 {
-    self->m_unk00[self->m_unk80] = str;
-    self->m_unk00[self->m_unk80][strlen(str)] = 0;
-    self->m_unk80++;
+    m_unk00[m_unk80] = str;
+    m_unk00[m_unk80][strlen(str)] = 0;
+    m_unk80++;
 }
 
-extern "C" void func_001F6D84(DisplayMessage *self)
+void DisplayMessage::clearLines()
 {
-    self->m_unk80 = 0;
+    m_unk80 = 0;
 }
 
 INCLUDE_RODATA("asm/nonmatchings/unk/SeManager", D_002FE738);
@@ -61,7 +61,7 @@ extern "C" void func_001F6D8C(DisplayMessage *self, void *arg1)
     self->m_unk88 = 0;
     self->m_unk84 = -1;
     while (func_001FCCF4(&iter, "strings")) {
-        func_001F6D20(self, func_001FCDB8(&iter));
+        self->addLine(func_001FCDB8(&iter));
     }
     func_001FCAAC(&iter, 2);
 }

@@ -1663,3 +1663,12 @@ fmodPi__Ff = 0x00218450; // type:func
 getFreeMem__Fv = 0x001FBBA4; // type:func
 // printFreeMem__Fv: dbgPrintf("free mem   max/total/size   = %d/%d \n", ...) with BedMemory::getInfo's first two words
 printFreeMem__Fv = 0x001FBBD0; // type:func
+// unk/DisplayMessage.cpp, unk/SeManager.cpp, DisplayMessage (up to 0x20 lines, vtable at +0x8C).
+// __14DisplayMessage: stores _vt$14DisplayMessage, current line -1, line count 0, timer 0
+__14DisplayMessage = 0x001F6C64; // type:func
+// reset__14DisplayMessage: the ctor's three fields again, then closes the message (GamMan func_001CF95C)
+reset__14DisplayMessage = 0x001F6CEC; // type:func
+// addLine__14DisplayMessagePc: m_unk00[m_unk80++] = str; func_001F6D8C adds each "strings" chunk
+addLine__14DisplayMessagePc = 0x001F6D20; // type:func
+// clearLines__14DisplayMessage: m_unk80 = 0
+clearLines__14DisplayMessage = 0x001F6D84; // type:func

@@ -407,7 +407,7 @@ extern "C" float func_001F6C54()
     return 0.0f;
 }
 
-extern "C" void func_001F6C64(DisplayMessage *arg0)
+extern "C" void __14DisplayMessage(DisplayMessage *arg0)
 {
     arg0->m_vtable = &_vt$14DisplayMessage;
     arg0->m_unk84 = -1;

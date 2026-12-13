@@ -56,7 +56,7 @@ extern "C" void VoiceManager__vfunc_01(void *, int);
 struct SeManager;
 extern "C" void dtor_9SeManager(SeManager *, int) asm("_$_9SeManager");
 extern "C" void dtor_14DisplayMessage(DisplayMessage *, int) asm("_$_14DisplayMessage");
-extern "C" void func_001F6C64(DisplayMessage *);
+extern "C" void __14DisplayMessage(DisplayMessage *);
 extern "C" void func_001F6EDC(SeManager *);
 extern "C" void func_001F73D4(void *);
 extern void *_vt$9ScenePlay[];
@@ -177,7 +177,7 @@ extern "C" void func_001F7C0C(ScenePlaySingle *self)
 extern "C" void func_001F7D54(ScenePlay *self, int arg1)
 {
     self->m_vtable = _vt$9ScenePlay;
-    func_001F6C64((DisplayMessage *)self->m_displayMessage);
+    __14DisplayMessage((DisplayMessage *)self->m_displayMessage);
     func_001F6EDC((SeManager *)self->m_seManager);
     func_001F73D4(self->m_voiceManager);
     self->init();

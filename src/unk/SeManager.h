@@ -34,9 +34,6 @@ int func_001FCCF4(BgIter *, const char *);
 char *func_001FCDB8(BgIter *);
 
 void func_001F6CB8(DisplayMessage *);
-void func_001F6CEC(DisplayMessage *);
-void func_001F6D20(DisplayMessage *, char *);
-void func_001F6D84(DisplayMessage *);
 void func_001F6D8C(DisplayMessage *, void *);
 void func_001F6DFC(DisplayMessage *, int, int);
 void func_001F6EDC(SeManager *);

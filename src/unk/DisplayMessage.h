@@ -16,6 +16,10 @@ struct DisplayMessage {
     void *m_vtable;                     // +0x8C
 
     ~DisplayMessage();
+    // Names: Duet 2026-12 (unk/SeManager.cpp).
+    void reset();
+    void addLine(char *theStr);
+    void clearLines();
 }; // size 0x90
 
 typedef char DisplayMessage_size_check[sizeof(DisplayMessage) == 0x90 ? 1 : -1];
@@ -53,7 +57,10 @@ void func_001E8FC4(void *, int, int, int, int, unsigned int, float);
 
 void *func_001F5E48(int, int, int, int, float, float);
 void func_001F6308(int, int, int, int, unsigned int, float, const char *);
-void func_001F6C64(DisplayMessage *);
+// DisplayMessage::DisplayMessage() (name: Duet 2026-12): stores the vtable
+// at +0x8C itself, so it stays a function under the ctor's mangled name
+// until DisplayMessage is a C++ class with virtuals.
+void __14DisplayMessage(DisplayMessage *);
 
 }
 
