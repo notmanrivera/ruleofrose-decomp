@@ -76,7 +76,7 @@ extern const char D_002FB418[];
 extern const char D_002FB438[];
 extern "C" void func_001E4458(GamSndMan *, char *, void *, int);
 void heapFree(void *);
-extern "C" int func_001C8598(GamMan *, unsigned short, int);
+extern "C" void func_001C8598(GamMan *, unsigned short, int);
 extern "C" void func_001CB4F0(GamMan *, int, void *);
 extern "C" unsigned int func_001F6578(unsigned short, float *, float *);
 extern "C" int func_001CBE38(int, unsigned int);
@@ -2443,7 +2443,30 @@ extern "C" int func_001C854C(GamMan *self)
     return -1;
 }
 
+// NON_MATCHING: 18/25 differ (size 0x64, game 0x6C), 9 edits
+#ifdef NON_MATCHING
+extern "C" void func_001C8598(GamMan *self, unsigned short uid, int)
+{
+    self->m_unk1D204 = 0;
+    int index = 0;
+    do {
+        register unsigned int address PS2_REG("$7") = offsetof(GamMan, m_itemHave);
+        address += reinterpret_cast<unsigned int>(self);
+        register int stride PS2_REG("$8") = index * sizeof(GamItem);
+        register GamItem *first PS2_REG("$2") = reinterpret_cast<GamItemHave *>(address)->m_begin;
+        ++index;
+        register GamItem *item PS2_REG("$3") =
+            reinterpret_cast<GamItem *>(reinterpret_cast<char *>(first) + stride);
+        if (item->m_uid == uid) {
+            self->m_unk1D204 = item;
+            register GamItem *selected PS2_REG("$2") = item;
+            self->m_unk1D200 = selected->m_num;
+        }
+    } while (index < 12);
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/gamman", func_001C8598);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/game/gamman", func_001C8604);
 
