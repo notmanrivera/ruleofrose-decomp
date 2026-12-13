@@ -686,7 +686,12 @@ with a comment saying why (task/tsk_scene's `sprintf`).
 `__builtin_delete` / `__builtin_new` under their own names: g++ 2.96 treats
 them as its builtins and can emit different code than through an alias
 (`X___builtin_delete(void *) asm("__builtin_delete")`). Where the alias is
-what matches, it stays (tools/dealias.py keeps it).
+what matches, it stays (tools/dealias.py keeps it). Do not redeclare them
+`extern "C"` for ee-gcc: that leaves its garbage collector a dangling
+pointer, and it segfaults ("Internal error: Segmentation fault") whenever a
+collection happens to run at the wrong moment, so an unrelated declaration
+added to a header can break the file. task/tsk_scene keeps those
+declarations under `#ifndef TARGET_PS2` for the PC compilers.
 
 ### Portability (the PC and Vita ports)
 

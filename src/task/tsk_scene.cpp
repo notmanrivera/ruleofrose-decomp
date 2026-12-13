@@ -10,6 +10,16 @@
 #include "dog/dogactor.h"
 #include "mag/magscene.h"
 #include "sdk/libvu0.h"
+
+// ee-gcc 2.96 declares __builtin_new and __builtin_delete itself (they are
+// operator new and delete). Redeclaring them extern "C" leaves its garbage
+// collector a dangling pointer: it segfaulted on this file whenever a
+// collection fell at the wrong moment, which any declaration added to a
+// header it includes could cause. Only the PC compilers need them declared.
+#ifndef TARGET_PS2
+extern "C" void *__builtin_new(size_t);
+extern "C" void __builtin_delete(void *);
+#endif
 extern "C" float func_00133440(MagScene *, int);
 struct SceneGameState {
     unsigned char m_pad00[0x7C];
@@ -31,7 +41,6 @@ extern "C" void func_0017756C(void *, int);
 extern "C" void func_001F6DFC(void *, int, int);
 static inline MagScene *getMagScene(MagSystem *s) { return &s->m_scene; }
 static inline void *getEffMan(MagScene *s) { return s->m_unk837E0; }
-extern "C" void *__builtin_new(size_t);
 extern "C" void func_001F764C(ScenePlaySingle *, int, ScenePlayCmd *);
 static inline ScenePlaySingle *make_single(int arg1, ScenePlayCmd *arg2)
 {
@@ -47,19 +56,19 @@ extern "C" void ScenePlay__vfunc_05(ScenePlay *);
 extern "C" void VoiceManager__vfunc_01(void *, int);
 extern "C" void SeManager__vfunc_01(void *, int);
 extern "C" void DisplayMessage__vfunc_01(void *, int);
-extern "C" void __builtin_delete(void *);
 extern "C" void ScenePlay__vfunc_03(ScenePlay *);
 extern "C" void func_001F6C64(void *);
 extern "C" void func_001F6EDC(void *);
 extern "C" void func_001F73D4(void *);
 extern void *_vt$9ScenePlay[];
-// Not sdk/stdio.h: with it ee-gcc 2.96 segfaults compiling PLScenePlay__vfunc_06
-// (2026-12-07; it still does with any one of its declarations removed).
+// Not sdk/stdio.h: with it ee-gcc 2.96 segfaulted compiling PLScenePlay__vfunc_06
+// (2026-12-07; it still did with any one of its declarations removed). The
+// cause was the extern "C" redeclarations of __builtin_new/__builtin_delete,
+// now PC-only (below the includes).
 extern "C" int sprintf(char *, const char *, ...);
 extern "C" char *strncpy(char *, const char *, size_t);
 extern "C" char vtbl_15ScenePlaySingle[] asm("_vt$15ScenePlaySingle");
 extern "C" char vtbl_11PLScenePlay[] asm("_vt$11PLScenePlay");
-extern "C" void __builtin_delete(void *);
 extern "C" void ScenePlaySingle__vfunc_01(int arg0, int arg1);
 extern "C" void PLScenePlay__vfunc_06(int arg0, int arg1);
 #define M2C_FIELD(expr, type, offset) (*(type)((char *)(expr) + (offset)))
