@@ -943,8 +943,6 @@ static inline int PigAnimDone(EmyOut *self)
 // NON_MATCHING: 97/206 differ, 11 relocs differ (size 0x338, game 0x33C), 34 edits
 #ifdef NON_MATCHING
 class TskEnemyMove;
-extern ObjStat *D_007A3350;
-extern ObjStat *D_007A3354;
 extern "C" int func_001694CC(EmyOut *, int);
 extern "C" int func_00169F94(unsigned int, int, unsigned int, float);
 extern "C" void func_001FAC60(unsigned int, void *, int, int, int, unsigned int, int);

@@ -22,7 +22,6 @@ extern "C" void func_00176CC8(void *theObj, void *theParam);
 struct EffKind27Param { int m_kind; int m_unk04; int m_unk08; int m_unk0C; float m_pos[3]; float m_rot[3]; int m_num; int m_pad[21]; };
 extern "C" int func_001FB5D4(int theA, int theB);
 extern "C" void func_001FAC60(int theKind, int theOwner, int theB, DogVector *thePos, int theC, int theD, int theE);
-extern ACHRstat *D_007A3350;
 extern const char D_002EA208[];
 extern "C" void func_001DC48C(void *theObj, int theId, int theA, int *theOut);
 // The object at +0x22220 of the game manager. Through a pointer, as an inline

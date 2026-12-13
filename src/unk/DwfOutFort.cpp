@@ -14,7 +14,6 @@ extern "C" int func_001D19A8(void *world, unsigned int oid);
 
 extern float D_002F1148[];
 extern int D_006FE6A0;
-extern void *D_007A3350;
 extern unsigned short D_007A34CC;
 
 extern "C" float func_0010A650__8DogActor(void *);
@@ -42,7 +41,7 @@ extern "C" void DwfOutFort__vfunc_02(DwfOutFort *self)
     }
     self->m_unk48 = 0;
     self->m_unk10 = 0;
-    self->m_unk14 = D_007A3350 ? *(int *)((char *)D_007A3350 + 0x100) : 0;
+    self->m_unk14 = D_007A3350 ? D_007A3350->m_oid : 0;
     self->m_unk40 = !((double)func_00167E38(self) < 1.5707963267948966);
     func_00167230(self, 0, 0.39269906282424927f);
     self->m_unk04 = 0;

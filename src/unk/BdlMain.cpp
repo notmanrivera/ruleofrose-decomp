@@ -1,5 +1,6 @@
 #include "include_asm.h"
 #include "emy/emy.h"
+#include "game/gamtrg.h"
 #include "game/gamman.h"
 #include "mag/magsystem.h"
 extern "C" void func_00166A1C(EmyOut *, int, void *, EmyMain *);
@@ -29,11 +30,6 @@ struct BdlStateTable {
     unsigned char m_count;
     unsigned char m_pad02[0xA];
     signed char *m_table;
-};
-
-struct BdlActorPtr {
-    unsigned char m_pad00[0x100];
-    void *m_objStat100;
 };
 
 struct BdlDogSlot {
@@ -106,7 +102,6 @@ extern "C" int func_001F13A8(int, int, int, int, float, float, float);
 extern "C" int func_001F603C(int, int, int, int, float, float, int);
 extern "C" float func_0026CB00(float, float);
 
-extern BdlActorPtr *D_007A3350;
 
 extern "C" void func_0014B3BC(BdlMain *self)
 {
@@ -317,7 +312,7 @@ extern "C" int func_0014B910(BdlMain *self)
     void *obj;
 
     func_001DA228(self->m_objStat, 0x5F, &dist);
-    obj = (D_007A3350 != 0) ? D_007A3350->m_objStat100 : 0;
+    obj = (D_007A3350 != 0) ? (void *)D_007A3350->m_oid : 0;
     return func_00169BAC(dist, 3.1415926218032837f, 1, obj, self->m_objStat);
 }
 

@@ -358,6 +358,11 @@ STATIC_ASSERT(sizeof(GamMan) == 0x22AC0, GamMan_size);
 // The game manager, constructed by the main file's static initialiser.
 extern GamMan D_007812C0;
 
+// GamMan::m_pc and GamMan::m_dog (D_007812C0 + 0x22090 and + 0x22094),
+// which decompiled code reaches by their own addresses.
+extern ACHRstat *D_007A3350;
+extern ACHRstat *D_007A3354;
+
 // Still asm (game/gamman.cpp).
 extern "C" int func_001C6C38(GamMan *theGamMan);    // 0-2 or -1: which sound-id column is in use
 

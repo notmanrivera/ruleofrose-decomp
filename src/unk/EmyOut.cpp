@@ -5,7 +5,6 @@
 #include "game/gamman.h"
 #include "game/gamtrg.h"
 #include "mag/magsystem.h"
-extern ACHRstat *D_007A3354;
 extern "C" int func_00144244();
 extern "C" void func_0016A7AC(float *);
 extern EmyManager D_007B2140;
@@ -61,7 +60,6 @@ struct EmyEntry24 {
 };
 
 extern EmyEntry24 D_002F18B8[];
-extern int D_007A3350;
 extern int _vt$6EmyOut;
 
 extern "C" void X___builtin_delete(void *) asm("__builtin_delete");
@@ -283,7 +281,7 @@ extern "C" int func_00165734(EmyMain *self)
     if (D_007A3350 == 0) {
         return 0;
     }
-    func_001DA228((void *)D_007A3350, 8, &a);
+    func_001DA228(D_007A3350, 8, &a);
     func_001DA228(self->m_objStat, 8, &b);
     return a == b;
 }

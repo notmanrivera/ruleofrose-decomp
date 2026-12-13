@@ -1,11 +1,8 @@
 #include "include_asm.h"
 #include "unk/TskMtnMove.h"
 #include "mag/magsystem.h"
-
-struct TskMtnMoveObj {
-    unsigned char m_pad00[0x100];
-    int m_oid;                          // +0x100
-};
+#include "game/gamtrg.h"
+#include "game/gamman.h"
 
 struct TskMtnMoveActor {
     unsigned char m_pad00[0x1E8];
@@ -17,7 +14,6 @@ extern "C" float func_00133440(void *, int);
 extern "C" void func_001DA228(void *, int, float *);
 extern "C" void func_001DA740(void *, int, float *);
 extern int D_006FE6A0;
-extern TskMtnMoveObj *D_007A3350;
 
 static inline void *getMtnMoveSys(char *base)
 {

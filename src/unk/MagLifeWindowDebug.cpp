@@ -25,7 +25,6 @@ static inline int check_001D19A8(int arg0, int d)
 }
 extern "C" int func_0012A974(int, int);
 extern "C" int func_0012A9EC(int, int);
-extern int D_007A3350;
 extern int _vt$7HfmMain;
 struct MagLifeBwnCtrl;
 extern "C" void func_0012B7CC(MagLifeBwnCtrl *, int);

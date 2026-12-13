@@ -3,7 +3,6 @@
 #include "game/gamman.h"
 #include "emy/emy.h"
 #include "mag/magsystem.h"
-extern ACHRstat *D_007A3354;
 extern "C" int func_00118FEC__9MagSystem(void *sys);
 extern "C" int func_00119090__9MagSystem(void *sys);
 extern "C" int func_00169F94(unsigned int oid, int hitType, unsigned int targetOid, float range);
@@ -63,11 +62,6 @@ struct HfmStateTable {
     unsigned char m_count;
     unsigned char m_pad02[0xA];
     signed char *m_table;
-};
-
-struct HfmActorPtr {
-    unsigned char m_pad00[0x100];
-    int m_objStat100;
 };
 
 struct HfmCmdArg {
@@ -178,7 +172,6 @@ extern int D_002EF418[];
 extern int D_006FBD80;
 extern int D_00727AE4;
 extern int D_00727B1C;
-extern HfmActorPtr *D_007A3350;
 extern int D_007B2580;
 
 extern "C" void Xv___builtin_delete(void *) asm("__builtin_delete");
@@ -711,7 +704,7 @@ extern "C" void func_00145788(HfmMain *self)
     func_001DA228(self->m_objStat, 0x5F, &f);
     v = 0;
     if (D_007A3350 != 0) {
-        v = D_007A3350->m_objStat100;
+        v = D_007A3350->m_oid;
     }
     func_00169BAC(f, 3.14159265f, 1, v, self->m_objStat);
 }
@@ -774,7 +767,7 @@ extern "C" int HfmOutWalk__vfunc_03(HfmOutWalk *self)
                 func_00145A10(self, sp);
                 v = 0;
                 if (D_007A3350 != 0) {
-                    v = D_007A3350->m_objStat100;
+                    v = D_007A3350->m_oid;
                 }
                 if (func_00169BAC(114.9999924f, 6.283185124397278f, 0, v, (void *)self->m_unk08) == 0) {
                     func_001670DC(self, sp, 0.0f);

@@ -2,6 +2,7 @@
 #include "emy/emy.h"
 #include "ror.h"
 #include "sdk/string.h"
+#include "game/gamtrg.h"
 #include "game/gamman.h"
 
 struct ClrVtblEntry {
@@ -15,11 +16,6 @@ struct ClrStateTable {
     unsigned char m_count;
     unsigned char m_pad02[0xA];
     signed char *m_flags;
-};
-
-struct ClrActorPtr {
-    unsigned char m_pad00[0x100];
-    int m_id;
 };
 
 struct ClrDmgEntry {
@@ -172,8 +168,6 @@ extern int _vt$9ClrOutAtk;
 extern char D_006FBD80[];
 extern char D_006FE6A0[];
 extern int D_00724EA0[];
-extern ClrActorPtr *D_007A3350;
-extern ClrActorPtr *D_007A3354;
 extern ClrGlobal7B205C *D_007B205C;
 
 extern "C" void X_EmyMain__vfunc_01(void *, int) asm("EmyMain__vfunc_01");
@@ -519,7 +513,7 @@ extern "C" int func_0014E38C(ClrMain *self)
 
     var_a1 = 0;
     if (D_007A3350 != 0) {
-        var_a1 = D_007A3350->m_id;
+        var_a1 = D_007A3350->m_oid;
     }
     return func_00169BAC(1, var_a1, self->m_objStat, 0.0f, 2.356194317340851f);
 }

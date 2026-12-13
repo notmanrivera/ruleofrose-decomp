@@ -1,6 +1,7 @@
 #include "include_asm.h"
 #include "emy/emy.h"
 #include "mag/magsystem.h"
+#include "game/gamtrg.h"
 #include "game/gamman.h"
 extern "C" void func_00166B74(EmyOut *, float *);
 extern "C" void func_001D8964(void *, float *);
@@ -181,8 +182,6 @@ extern "C" int func_001DA740(void *, int, void *);
 extern "C" int func_001FAC60(unsigned int, int, int, int, int, unsigned int, int);
 extern "C" int func_00202F10(void *);
 
-extern FshActorPtr *D_007A3350;
-extern FshActorPtr *D_007A3354;
 extern FshGlobalB *D_007B205C;
 extern int D_007B2580;
 extern const int D_002F0BF8[];
@@ -695,7 +694,7 @@ extern "C" void func_001570FC(FshOutAtk *self)
     if ((D_006E9840.func_00118FEC() != 9) && (self->m_unk54 < 2)) {
         target = 0;
         if (D_007A3350 != 0) {
-            target = D_007A3350->m_objStat100;
+            target = (void *)D_007A3350->m_oid;
         }
         target2 = target;
         if (func_00157230(self, 0, target2) != 0) {
@@ -707,7 +706,7 @@ extern "C" void func_001570FC(FshOutAtk *self)
     if ((func_001442A4() == 0) && (self->m_unk58 < 2)) {
         target2 = 0;
         if (D_007A3354 != 0) {
-            target2 = D_007A3354->m_objStat100;
+            target2 = (void *)D_007A3354->m_oid;
         }
         if (func_00157230(self, 1, target2) != 0) {
             self->m_unk58 = self->m_unk58 + 1;
