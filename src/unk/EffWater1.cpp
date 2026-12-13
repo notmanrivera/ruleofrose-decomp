@@ -99,7 +99,7 @@ extern "C" int func_0021E688(int);
 extern "C" int func_00223290(int);
 extern "C" void func_0016A914(Eff0 *);
 extern "C" float func_0016FF18(int, void *);
-extern "C" int Eff0__vfunc_02(Eff0 *, Eff0Arg *);
+extern "C" int init__4Eff0P7Eff0Arg(Eff0 *, Eff0Arg *);
 extern "C" void func_002378B0(void *, void *, void *);
 extern "C" void func_0017A410(EffCloud1 *);
 extern "C" void func_0016FD4C(void *, float);
@@ -177,7 +177,7 @@ extern "C" void func_00178894(int arg0, int arg1)
 
 extern "C" int init__15EffMuzzleFlash1P7Eff0Arg(EffMuzzleFlash1 *arg0, EffMuzzleFlash1Arg *arg1)
 {
-    if (!Eff0__vfunc_02(arg0, arg1)) {
+    if (!init__4Eff0P7Eff0Arg(arg0, arg1)) {
         return 0;
     }
     unsigned char rnd = (unsigned int)func_0016AD94() % 18U;
@@ -388,7 +388,7 @@ extern "C" int init__10EffReload1P7Eff0Arg(EffReload1 *arg0, EffReload1Arg *arg1
     char *temp_v0_2;
     DogTexInfoStub *texInfo;
 
-    if (!Eff0__vfunc_02(arg0, arg1)) {
+    if (!init__4Eff0P7Eff0Arg(arg0, arg1)) {
         return 0;
     }
     n = arg1->m_bulletCount;
@@ -463,7 +463,7 @@ extern "C" int init__9EffSteam1P7Eff0Arg(EffSteam1 *arg0, EffSteam1Arg *arg1)
     EffMat4 *temp_s2;
 
     temp_s2 = &arg0->m_mat;
-    if (Eff0__vfunc_02(arg0, arg1) != 0) {
+    if (init__4Eff0P7Eff0Arg(arg0, arg1) != 0) {
         arg0->m_unk70 = arg1->m_unk24;
         arg0->m_unk74 = arg1->m_unk28;
         temp_v0 = arg1->m_minTime;
@@ -559,7 +559,7 @@ extern "C" int init__13EffSteam1PrimP7Eff0Arg(EffSteam1Prim *arg0, EffSteam1Prim
     float temp_f2;
     EffVec4 *temp_v1;
 
-    if (!Eff0__vfunc_02(arg0, arg1)) {
+    if (!init__4Eff0P7Eff0Arg(arg0, arg1)) {
         return 0;
     }
     arg0->m_scale = arg1->m_scale;
@@ -665,7 +665,7 @@ extern "C" void updateZDepth__13EffSteam1Prim(EffSteam1Prim *arg0)
 
 extern "C" int init__9EffSteam2P7Eff0Arg(EffSteam2 *arg0, EffSteam2Arg *arg1)
 {
-    if (!Eff0__vfunc_02(arg0, arg1)) {
+    if (!init__4Eff0P7Eff0Arg(arg0, arg1)) {
         return 0;
     }
     *(m2c_block12 *)&arg0->m_pos = *(m2c_block12 *)&arg1->m_pos;
@@ -707,7 +707,7 @@ extern "C" int init__13EffSteam2PrimP7Eff0Arg(EffSteam2Prim *arg0, EffSteam2Prim
 {
     int var_v0;
 
-    var_v0 = Eff0__vfunc_02(arg0, arg1);
+    var_v0 = init__4Eff0P7Eff0Arg(arg0, arg1);
     if (var_v0 != 0) {
         *(m2c_block12 *)&arg0->m_pos = *(m2c_block12 *)&arg1->m_pos;
         var_v0 = 1;
@@ -744,7 +744,7 @@ extern "C" int init__9EffCloud1P7Eff0Arg(EffCloud1 *arg0, EffCloud1Arg *arg1)
     float mat[16];
     int t;
 
-    if (Eff0__vfunc_02(arg0, arg1)) {
+    if (init__4Eff0P7Eff0Arg(arg0, arg1)) {
         *(m2c_block12 *)&arg0->m_origin = *(m2c_block12 *)&arg1->m_origin;
         *(m2c_block16 *)&arg0->m_color = *(m2c_block16 *)&arg1->m_color;
         arg0->m_radius = arg1->m_radius;

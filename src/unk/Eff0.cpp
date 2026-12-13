@@ -16,7 +16,7 @@ struct EffBg1 : public EffGeneric1 {
     ~EffBg1();
 };
 extern "C" int func_0016AD94();
-extern "C" void Eff0__vfunc_03(Eff0 *);
+extern "C" void term__4Eff0(Eff0 *);
 extern "C" void func_0016BEDC(EffBloodSpray2 *);
 struct Model_DCC8 {
     unsigned char m_pad00[0x11C];       // +0x000
@@ -217,10 +217,10 @@ extern "C" void func_0016A914(Eff0 *self)
 Eff0::~Eff0()
 {
     m_vtbl = _vt$4Eff0;
-    Eff0__vfunc_03(this);
+    term__4Eff0(this);
 }
 
-extern "C" int Eff0__vfunc_02(Eff0 *self, Eff0Arg *arg1)
+extern "C" int init__4Eff0P7Eff0Arg(Eff0 *self, Eff0Arg *arg1)
 {
     EffResource *parent;
 
@@ -235,7 +235,7 @@ extern "C" int Eff0__vfunc_02(Eff0 *self, Eff0Arg *arg1)
 }
 
 
-extern "C" void Eff0__vfunc_03(Eff0 *self)
+extern "C" void term__4Eff0(Eff0 *self)
 {
     EffResource *parent;
 
@@ -255,7 +255,7 @@ extern "C" void Eff0__vfunc_10(Eff0 *self, int arg1)
     self->m_flags |= 8;
 }
 
-extern "C" int Eff0__vfunc_04(Eff0 *self)
+extern "C" int exec__4Eff0(Eff0 *self)
 {
     int temp_v0;
     int temp_v1;
@@ -452,7 +452,7 @@ struct EffBg1Arg : public Eff0Arg {
 extern BedMemory D_006E9800;
 extern "C" int EffBg1__vfunc_02(EffGeneric1 *obj, EffBg1Arg *param)
 {
-    register int result PS2_REG("$2") = Eff0__vfunc_02(obj, param);
+    register int result PS2_REG("$2") = init__4Eff0P7Eff0Arg(obj, param);
     if (result != 0) {
         DogModel *scene = (DogModel *)(D_00298E08->m_unk29540 + 0x10);
         result = 0;
@@ -616,7 +616,7 @@ extern "C" int init__14EffBloodSpray1P7Eff0Arg(EffBloodSpray1 *obj, EffBloodSpra
     float matrix[4][4];
     EffVec4A8 direction;
     EffVec4A8 temp;
-    int result = Eff0__vfunc_02(obj, param);
+    int result = init__4Eff0P7Eff0Arg(obj, param);
     if (result != 0) {
         obj->m_timer24 = 0;
         float spread = param->m_scale * 4.5f;
@@ -800,7 +800,7 @@ extern "C" int init__14EffBloodSpray2P7Eff0Arg(EffBloodSpray2 *arg0, EffBloodSpr
 {
     int var_v0;
 
-    var_v0 = Eff0__vfunc_02(arg0, arg1);
+    var_v0 = init__4Eff0P7Eff0Arg(arg0, arg1);
     if (var_v0 != 0) {
         arg0->m_unk30 = (int) arg1->m_unk10;
         arg0->m_unk34 = (int) arg1->m_unk14;
@@ -1008,7 +1008,7 @@ extern "C" int init__13EffBloodStay1P7Eff0Arg(EffBloodStay1 *arg0, EffBloodStay1
     int var_s4;
     int var_v0;
 
-    var_v0 = Eff0__vfunc_02(arg0, arg1);
+    var_v0 = init__4Eff0P7Eff0Arg(arg0, arg1);
     if (var_v0 != 0) {
         unsigned short flags = arg0->m_flags;
         stack.temp.w = 0;
@@ -1222,7 +1222,7 @@ extern "C" int func_0016CEBC(EffBloodStay1 *arg0, void *arg1)
 extern "C" int init__13EffBloodStay2P7Eff0Arg(EffBloodStay2 *arg0, EffBloodStay2Arg *arg1)
 {
   float new_var;
-  if (!Eff0__vfunc_02(arg0, arg1))
+  if (!init__4Eff0P7Eff0Arg(arg0, arg1))
   {
     return 0;
   }
@@ -1410,7 +1410,7 @@ EffBloodStay3::~EffBloodStay3()
 
 extern "C" int init__13EffBloodStay3P7Eff0Arg(Eff0 *arg0, Eff0Arg *arg1)
 {
-    if (Eff0__vfunc_02(arg0, arg1) == 0) {
+    if (init__4Eff0P7Eff0Arg(arg0, arg1) == 0) {
         return 0;
     }
     memset(arg0 + 1, 0, 8);
@@ -1447,7 +1447,7 @@ extern "C" int init__17EffBloodStay3PrimP7Eff0Arg(EffBloodStay3Prim *arg0, EffBl
 {
     const EffVec3 *pos;
 
-    if (Eff0__vfunc_02(arg0, arg1) == 0) {
+    if (init__4Eff0P7Eff0Arg(arg0, arg1) == 0) {
         return 0;
     }
     arg0->m_unk24 = (int) arg1->m_unk10;
@@ -1611,7 +1611,7 @@ INCLUDE_RODATA("asm/nonmatchings/unk/Eff0", D_002F21C0);
 
 extern "C" int init__10EffBreath1P7Eff0Arg(EffBreath1 *arg0, EffBreath1Arg *arg1)
 {
-    if (!Eff0__vfunc_02(arg0, arg1)) {
+    if (!init__4Eff0P7Eff0Arg(arg0, arg1)) {
         return 0;
     }
     arg0->m_unk24 = arg1->m_unk10;
@@ -1831,7 +1831,7 @@ extern "C" int func_0016E65C(Obj_E65C *arg0)
 
 extern "C" int init__15EffBreath1SpaceP7Eff0Arg(EffBreath1Space *arg0, EffBreath1SpaceArg *arg1)
 {
-    if (!Eff0__vfunc_02(arg0, arg1)) {
+    if (!init__4Eff0P7Eff0Arg(arg0, arg1)) {
         return 0;
     }
     for (int i = 0; i < 3; i++) {

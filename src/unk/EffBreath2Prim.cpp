@@ -74,7 +74,7 @@ extern "C" int Xii_strlen(int) asm("strlen");
 extern "C" int func_0022AEC0(void *);
 extern "C" void *func_0022AED8(void *, int);
 extern "C" const char *func_0022AF08(void *, int);
-extern "C" int Xiii_Eff0__vfunc_02(Eff0 *, Eff0Arg *) asm("Eff0__vfunc_02");
+extern "C" int Xiii_init__4Eff0P7Eff0Arg(Eff0 *, Eff0Arg *) asm("init__4Eff0P7Eff0Arg");
 extern "C" int func_0016AD94();
 extern "C" void func_00237360(float *, float *, float);
 extern "C" void func_002373D8(int, float *, int);
@@ -89,7 +89,7 @@ extern "C" int func_00237580(...);
 
 extern "C" int init__10EffBreath2P7Eff0Arg(EffBreath2 *arg0, EffBreath2Arg *arg1)
 {
-    if (!Xiii_Eff0__vfunc_02(arg0, arg1)) {
+    if (!Xiii_init__4Eff0P7Eff0Arg(arg0, arg1)) {
         return 0;
     }
     arg0->m_unk24 = arg1->m_unk10;
@@ -147,7 +147,7 @@ extern "C" int EffBreath2__vfunc_05(EffBreath2 *arg0)
 
 extern "C" int init__14EffBreath2PrimP7Eff0Arg(EffBreath2Prim *arg0, EffBreath2PrimArg *arg1)
 {
-    if (!Xiii_Eff0__vfunc_02(arg0, arg1)) {
+    if (!Xiii_init__4Eff0P7Eff0Arg(arg0, arg1)) {
         return 0;
     }
     *(m2c_block12 *)&arg0->m_pos = *(m2c_block12 *)&arg1->m_pos;
@@ -243,7 +243,7 @@ extern "C" void updateZDepth__14EffBreath2Prim(EffBreath2Prim *arg0)
 #ifdef NON_MATCHING
 extern "C" int EffBreath2Ground__vfunc_02(EffBreath2Ground *arg0, EffBreath2GroundArg *arg1)
 {
-    if (!Xiii_Eff0__vfunc_02(arg0, arg1)) {
+    if (!Xiii_init__4Eff0P7Eff0Arg(arg0, arg1)) {
         return 0;
     }
     arg0->m_flags = (unsigned short)(arg0->m_flags | 0x10);
@@ -365,7 +365,7 @@ extern "C" int init__14EffCameraAnim1P7Eff0Arg(EffCameraAnim1 *arg0, EffCameraAn
     EffCamStub *cam;
     EffCameraAnimData *data;
 
-    if (!Xiii_Eff0__vfunc_02(arg0, arg1)) {
+    if (!Xiii_init__4Eff0P7Eff0Arg(arg0, arg1)) {
         return 0;
     }
     data = arg1->m_data;

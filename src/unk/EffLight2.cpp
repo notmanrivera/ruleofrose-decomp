@@ -28,7 +28,7 @@ static inline DogLightAmbient *getAmbient(DogLightPool *pool, int n)
     return &((DogLightAmbient *)pool->m_light[0])[n];
 }
 
-extern "C" int X_Eff0__vfunc_02(void *, void *) asm("Eff0__vfunc_02");
+extern "C" int X_init__4Eff0P7Eff0Arg(void *, void *) asm("init__4Eff0P7Eff0Arg");
 extern "C" void func_0016A914(Eff0 *);
 extern "C" void X__$_4Eff0(void *, int) asm("_$_4Eff0");
 extern "C" void X___builtin_delete(void *) asm("__builtin_delete");
@@ -162,7 +162,7 @@ public:
 
 extern "C" int init__8EffFoot1P7Eff0Arg(EffFoot1 *self, EffFoot1Arg *arg1)
 {
-    if (X_Eff0__vfunc_02(self, arg1) == 0) {
+    if (X_init__4Eff0P7Eff0Arg(self, arg1) == 0) {
         return 0;
     }
     for (int i = 0; i < 3; i++) {
@@ -233,7 +233,7 @@ extern "C" void func_001730D4(EffFoot1 *self, void *actor)
 
 extern "C" int init__12EffFoot1PrimP7Eff0Arg(EffFoot1Prim *self, EffFoot1PrimArg *arg1)
 {
-    if (X_Eff0__vfunc_02(self, arg1) == 0) {
+    if (X_init__4Eff0P7Eff0Arg(self, arg1) == 0) {
         return 0;
     }
     self->m_pos.x = arg1->m_x;
@@ -360,7 +360,7 @@ extern "C" int func_00173628(EffFoot1Prim *arg0, EffRenderParam *arg1, int arg2,
 
 extern "C" int init__8EffFoot2P7Eff0Arg(void *self, void *arg1)
 {
-    if (X_Eff0__vfunc_02(self, arg1) == 0) {
+    if (X_init__4Eff0P7Eff0Arg(self, arg1) == 0) {
         return 0;
     }
     D_00828648.m_unk00 = 0;
@@ -454,7 +454,7 @@ extern "C" void func_00173948(void *, DogActor *actor, const char *name, EffFoot
 
 extern "C" int init__12EffFoot2PrimP7Eff0Arg(EffFoot2Prim *self, EffFoot2PrimArg *arg1)
 {
-    if (X_Eff0__vfunc_02(self, arg1) == 0) {
+    if (X_init__4Eff0P7Eff0Arg(self, arg1) == 0) {
         return 0;
     }
     self->m_flags |= 0x10;
@@ -745,7 +745,7 @@ INCLUDE_ASM("asm/nonmatchings/unk/EffLight2", func_00174D14);
 
 extern "C" int init__9EffLight1P7Eff0Arg(EffLight1 *self, EffLight1Arg *arg1)
 {
-    if (X_Eff0__vfunc_02(self, arg1) == 0) {
+    if (X_init__4Eff0P7Eff0Arg(self, arg1) == 0) {
         return 0;
     }
     self->m_pos = arg1->m_pos;
@@ -833,7 +833,7 @@ extern "C" void liveActivateExec__9EffLight1(EffLight1 *self)
 
 extern "C" int init__9EffLight2P7Eff0Arg(EffLight2 *self, EffLight2Arg *arg1)
 {
-    if (X_Eff0__vfunc_02(self, arg1) == 0) {
+    if (X_init__4Eff0P7Eff0Arg(self, arg1) == 0) {
         return 0;
     }
     self->m_pos = arg1->m_pos;
@@ -1048,7 +1048,7 @@ extern "C" void func_001765E8(EffLight3 *self, float scale)
 
 extern "C" int init__12EffFindItem1P7Eff0Arg(EffFindItem1 *self, EffFindItem1Arg *arg1)
 {
-    int ret = X_Eff0__vfunc_02(self, arg1);
+    int ret = X_init__4Eff0P7Eff0Arg(self, arg1);
     if (ret != 0) {
         ret = 1;
         self->m_pos.x = arg1->m_x;

@@ -1489,3 +1489,10 @@ liveExec__10EffBreath1 = 0x0016DE40; // type:func size:0xF8
 init__15EffBreath1SpaceP7Eff0Arg = 0x0016E6E4; // type:func size:0xE8
 // name: Duet 2026-12 (slot 5 of Eff0)
 liveExec__15EffBreath1Space = 0x0016E7CC; // type:func size:0x160
+
+// name: Duet 2026-12 (slot 2 of Eff0; parameter type Eff0Arg is ours)
+init__4Eff0P7Eff0Arg = 0x0016A9AC; // type:func size:0x34
+// name: Duet 2026-12 (slot 3 of Eff0)
+term__4Eff0 = 0x0016A9E0; // type:func size:0x24
+// name: Duet 2026-12 (slot 4 of Eff0)
+exec__4Eff0 = 0x0016AA2C; // type:func size:0xA0

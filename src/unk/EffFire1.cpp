@@ -79,12 +79,12 @@ extern "C" int func_0016AD94();
 extern "C" float func_0016FE88(float);
 extern char D_006FBD80[];
 extern "C" float func_0016FF18(int, void *);
-extern "C" int Xiii_Eff0__vfunc_02(Eff0 *, Eff0Arg *) asm("Eff0__vfunc_02");
+extern "C" int Xiii_init__4Eff0P7Eff0Arg(Eff0 *, Eff0Arg *) asm("init__4Eff0P7Eff0Arg");
 extern "C" float Xfi_func_0010DA4C__8DogActor(void *) asm("func_0010DA4C__8DogActor");
 extern "C" int Xiii_func_00172934(int, int) asm("func_00172934");
 extern "C" int Xiiiff_func_0010BCC8__8DogActoriff(void *, int, float, float) asm("func_0010BCC8__8DogActoriff");
 extern "C" int func_00170158(void *, int, const char *);
-extern "C" int X_Eff0__vfunc_02(...) asm("Eff0__vfunc_02");
+extern "C" int X_init__4Eff0P7Eff0Arg(...) asm("init__4Eff0P7Eff0Arg");
 extern int D_00298E08;
 extern int D_00298E14;
 extern int D_00298E18;
@@ -144,7 +144,7 @@ extern "C" void func_001703C0(Fire1702E4Arg *arg0)
 
 extern "C" int init__8EffDust2P7Eff0Arg(EffDust2 *arg0, EffDust2Arg *arg1)
 {
-    if (!Xiii_Eff0__vfunc_02(arg0, arg1)) {
+    if (!Xiii_init__4Eff0P7Eff0Arg(arg0, arg1)) {
         return 0;
     }
     *(m2c_block12 *)&arg0->m_pos = *(m2c_block12 *)&arg1->m_pos;
@@ -181,7 +181,7 @@ extern "C" int init__12EffDust2PrimP7Eff0Arg(EffDust2Prim *arg0, EffDust2PrimArg
 {
     int var_v0;
 
-    var_v0 = Xiii_Eff0__vfunc_02(arg0, arg1);
+    var_v0 = Xiii_init__4Eff0P7Eff0Arg(arg0, arg1);
     if (var_v0 != 0) {
         *(m2c_block12 *)&arg0->m_pos = *(m2c_block12 *)&arg1->m_pos;
         var_v0 = 1;
@@ -212,7 +212,7 @@ extern "C" void updateZDepth__12EffDust2Prim(EffDust2Prim *arg0)
 
 extern "C" int init__8EffFire1P7Eff0Arg(EffFire1 *arg0, EffFire1Arg *arg1)
 {
-    if (!Xiii_Eff0__vfunc_02(arg0, arg1)) {
+    if (!Xiii_init__4Eff0P7Eff0Arg(arg0, arg1)) {
         return 0;
     }
     arg0->m_pos.x = arg1->m_x;
@@ -294,7 +294,7 @@ extern "C" void liveActivateExec__8EffFire1(EffFire1 *arg0)
 
 extern "C" int init__10EffFire1ExP7Eff0Arg(EffFire1Ex *arg0, EffFire1ExArg *arg1)
 {
-    if (!Xiii_Eff0__vfunc_02(arg0, arg1)) {
+    if (!Xiii_init__4Eff0P7Eff0Arg(arg0, arg1)) {
         return 0;
     }
     arg0->m_actor = arg1->m_actor;
@@ -346,7 +346,7 @@ extern "C" int init__8EffFire2P7Eff0Arg(EffFire2 *arg0, EffFire2Arg *arg1)
     int var_v0;
 
     void *mat = &arg0->m_mat;
-    var_v0 = Xiii_Eff0__vfunc_02(arg0, arg1);
+    var_v0 = Xiii_init__4Eff0P7Eff0Arg(arg0, arg1);
     if (var_v0 != 0) {
         EffVec4A8 v = MakeEffVec4A8(arg1->m_rotX, arg1->m_rotY, arg1->m_rotZ, 0.0f);
         X_Fire2_func_00237340(mat);
@@ -408,7 +408,7 @@ extern "C" void updateZDepth__8EffFire2(EffFire2 *arg0)
 
 extern "C" int init__7EffFog1P7Eff0Arg(EffFog1 *arg0, EffFog1Arg *arg1)
 {
-    if (!Xiii_Eff0__vfunc_02(arg0, arg1)) {
+    if (!Xiii_init__4Eff0P7Eff0Arg(arg0, arg1)) {
         return 0;
     }
     arg0->m_sizeX = arg1->m_sizeX;
@@ -447,7 +447,7 @@ extern "C" void updateZDepth__7EffFog1(EffFog1 *arg0)
 
 extern "C" int init__7EffFog2P7Eff0Arg(EffFog2 *arg0, EffFog2Arg *arg1)
 {
-    if (!Xiii_Eff0__vfunc_02(arg0, arg1)) {
+    if (!Xiii_init__4Eff0P7Eff0Arg(arg0, arg1)) {
         return 0;
     }
     arg0->m_tick = -1;
@@ -714,7 +714,7 @@ extern "C" void dtor_7EffFog3(EffFog3 *arg0, int arg1)
 
 extern "C" int init__7EffFog3P7Eff0Arg(EffFog3 *arg0, Eff0Arg *arg1)
 {
-    if (!Xiii_Eff0__vfunc_02(arg0, arg1)) {
+    if (!Xiii_init__4Eff0P7Eff0Arg(arg0, arg1)) {
         return 0;
     }
     BedPfh pfh;
@@ -769,7 +769,7 @@ extern "C" int liveExec__7EffFog3(EffFog3 *arg0)
 
 extern "C" int init__11EffFog3DarkP7Eff0Arg(Eff0 *arg0, Eff0Arg *arg1)
 {
-    if (!Xiii_Eff0__vfunc_02(arg0, arg1)) {
+    if (!Xiii_init__4Eff0P7Eff0Arg(arg0, arg1)) {
         return 0;
     }
     if (!(D_00298E14 & 1)) {
@@ -781,7 +781,7 @@ extern "C" int init__11EffFog3DarkP7Eff0Arg(Eff0 *arg0, Eff0Arg *arg1)
 
 extern "C" int init__13EffFog3WeakUpP7Eff0Arg()
 {
-    return X_Eff0__vfunc_02() != 0;
+    return X_init__4Eff0P7Eff0Arg() != 0;
 }
 
 
