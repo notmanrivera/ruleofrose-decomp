@@ -882,11 +882,11 @@ extern "C" void updateZDepth__9EffCloud1(EffCloud1 *arg0)
     arg0->m_zDepth = func_0016FF18(D_00298E08 + 0x2AB70, &arg0->m_pos);
 }
 
-extern "C" void func_0017A918(EffWater1 *arg0)
+EffWater1::EffWater1()
 {
-    __4Eff0(arg0);
-    arg0->m_modelBuf = 0;
-    arg0->m_vtbl = _vt$9EffWater1;
+    __4Eff0(this);
+    m_modelBuf = 0;
+    m_vtbl = _vt$9EffWater1;
 }
 
 EffWater1::~EffWater1()

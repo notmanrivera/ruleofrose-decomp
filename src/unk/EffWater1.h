@@ -165,6 +165,7 @@ struct EffWater1 : public Eff0 {
     float m_unk7C;                      // +0x7C
     int m_fade;                         // +0x80
 
+    EffWater1();
     ~EffWater1();
 }; // size 0x84 (padded to 0x88 for align 8)
 

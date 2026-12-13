@@ -1686,3 +1686,6 @@ __4Eff0 = 0x0016A914; // type:func
 __6EffBg1 = 0x0016AFCC; // type:func
 // __14EffBloodSpray1: Eff0 ctor, stores _vt$14EffBloodSpray1, clears the 9 particles
 __14EffBloodSpray1 = 0x0016B62C; // type:func
+// unk/EffWater1.cpp, EffWater1 constructor (now a real C++ constructor).
+// __9EffWater1: Eff0 ctor, m_modelBuf = 0, stores _vt$9EffWater1
+__9EffWater1 = 0x0017A918; // type:func
