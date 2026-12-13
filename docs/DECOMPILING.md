@@ -716,6 +716,17 @@ for a 32-bit PC (and the PS Vita's 32-bit ARM). As sm64 does with
   `u_long64`, never `long`: on a 32-bit PC `long` is 4 bytes and
   `long long` only 4-aligned in a struct. On the PS2 they are macros for
   `long` / `unsigned long`, so ee-gcc reads the same code.
+- Offset comments (`// +0x40`) are PS2 offsets, checked on every member
+  by `tools/layout_check.py` with g++ and clang++ (CI, and host_check runs
+  it). One PC difference stays: g++ 2.96 puts the vtable pointer after the
+  own members of the class that introduces it, a PC compiler at +0x00, so
+  that class's members are at the comment + 4 on a PC. Where the class
+  starts with an unused pad, size it `ROR_VPTR_PAD(n)` (n - 4 on a PC) and
+  the members after it keep their PS2 offsets; end such a base class with
+  `ROR_PC_TAIL(m_pcTail, n)` when a PC compiler would put a derived class's
+  first member in its tail padding (GamMan, ObjStat, DogEntity). An offset
+  comment is relative to the record whose body it is in; an outer offset
+  goes in parentheses after it (`// +0x04 (SndSlot +0x1C)`).
 - Keep the `NON_MATCHING` branches compiling (`work.py --keep` checks
   with `-DNON_MATCHING`); a behaviour difference that only undefined
   behaviour explains goes under `#ifdef AVOID_UB`, as in sm64.

@@ -22,6 +22,11 @@ pointers (the PS Vita is 32-bit ARM).
 A fatal error (a missing header, say) stops the compiler: the one
 line it prints replaces every error after it, so its count is meaningless.
 It is WORSE at any count, and --update refuses to write it as a baseline.
+
+Then it runs tools/layout_check.py on the same files: every `// +0xNN`
+offset comment on a member those files see must be the offset both
+compilers give it (with the PC's vptr rule, see there), with no baseline:
+one wrong comment or one layout drift fails the check. --no-layout skips it.
 """
 import argparse
 import re
@@ -110,6 +115,7 @@ def main():
     ap.add_argument("files", nargs="*")
     ap.add_argument("--update", action="store_true", help="write the current counts as the baseline")
     ap.add_argument("--errors", action="store_true", help="print each file's errors")
+    ap.add_argument("--no-layout", action="store_true", help="skip tools/layout_check.py")
     a = ap.parse_args()
     files = [f.removeprefix("src/").removesuffix(".cpp") for f in a.files] or all_files()
     res = check(files)
@@ -146,7 +152,11 @@ def main():
             print(line + f": run --update {f}")
     totals = ", ".join(f"{t} {sum(len(r[t]) for r in res.values())}" for t in COMPILERS)
     print(f"host check: {len(files)} files, errors {totals}, {len(worse_files)} worse than the baseline")
-    sys.exit(1 if worse_files else 0)
+    layout_bad = []
+    if not a.no_layout:
+        import layout_check  # noqa: E402
+        layout_bad, _, _ = layout_check.run(files)
+    sys.exit(1 if worse_files or layout_bad else 0)
 
 
 if __name__ == "__main__":

@@ -528,5 +528,87 @@ def pine_requests_and_replies():
         pass
 
 
+@case
+def layout_comment_is_the_first_on_its_line():
+    # 2026-12-13 (layout_check): the offset right after the line's first `//`
+    # counts; an offset later in a note, or inside a string, does not
+    import layout_check as lc
+    text = ("    int a;   // +0x10\n"
+            "    int b;   // +0x14..+0x1F: a region\n"
+            "    int c;   // was at +0x20\n"
+            '    const char *d = "// +0x30"; // +0x24\n'
+            "    int e;\n")
+    assert lc.comment_offsets(text) == {1: 0x10, 2: 0x14, 4: 0x24}
+
+
+def _loc(line, file=None):
+    d = {"line": line}
+    if file:
+        d["file"] = file
+    return {"loc": d, "range": {"begin": dict(d), "end": {"line": line}}}
+
+
+@case
+def layout_walker_follows_delta_coded_locations():
+    # clang's JSON AST prints "file" only when it changes: a member after a
+    # record from another header is still in its own file; the class that
+    # introduces virtual functions is +4 on a PC, a derived one is not; an
+    # anonymous struct's members are the outer record's; `struct {} m_x[4]`
+    # members are relative to m_x[0]
+    import layout_check as lc
+    ast = {"kind": "TranslationUnitDecl", "inner": [
+        {"kind": "CXXRecordDecl", "name": "B", "completeDefinition": True, **_loc(3, "b.h"),
+         "definitionData": {"isPolymorphic": True}, "inner": [
+            {"kind": "FieldDecl", "name": "m_a", **_loc(4)},
+            {"kind": "CXXRecordDecl", "completeDefinition": True, **_loc(5), "inner": [
+                {"kind": "FieldDecl", "name": "m_u", **_loc(6)}]},
+            {"kind": "FieldDecl", "name": "", "isImplicit": True, **_loc(5)},
+            {"kind": "CXXRecordDecl", "completeDefinition": True, **_loc(8), "inner": [
+                {"kind": "FieldDecl", "name": "m_e", **_loc(9)}]},
+            {"kind": "FieldDecl", "name": "m_x", "type": {"qualType": "struct (unnamed) [4]"}, **_loc(10)}]},
+        {"kind": "CXXRecordDecl", "name": "D", "completeDefinition": True, **_loc(20, "d.h"),
+         "bases": [{"type": {"qualType": "class B"}}], "definitionData": {"isPolymorphic": True}, "inner": [
+            {"kind": "FieldDecl", "name": "m_d", **_loc(21)}]},
+        {"kind": "FunctionDecl", "name": "f", **_loc(30), "inner": [
+            {"kind": "CXXRecordDecl", "name": "L", "completeDefinition": True, **_loc(31), "inner": [
+                {"kind": "FieldDecl", "name": "m_l", **_loc(32)}]}]}]}
+    got = [(f["file"], f["line"], f["record"], f["member"], f["base"], f["vptr"], f["skip"])
+           for f in lc.Walker().run(ast).fields]
+    assert got == [("b.h", 4, "B", "m_a", None, True, None),
+                   ("b.h", 6, "B", "m_u", None, True, None),
+                   ("b.h", 9, "B", "m_x[0].m_e", "m_x[0]", False, None),
+                   ("b.h", 10, "B", "m_x", None, True, None),
+                   ("d.h", 21, "D", "m_d", None, False, None),
+                   ("d.h", 32, None, "m_l", None, False, "function")], got
+
+
+@case
+def layout_vptr_pad_keeps_ps2_offsets():
+    # members from a ROR_VPTR_PAD pad on are where the comment says on a PC
+    # too (the vptr is in the pad); before it, and in other records, +4
+    import layout_check as lc
+    src = {("g.h", 2): "int m_rate; // +0x00", ("g.h", 3): "unsigned char m_pad[ROR_VPTR_PAD(0x38)];",
+           ("g.h", 4): "char m_trg[8]; // +0x40", ("o.h", 7): "int m_x; // +0x00"}
+    fields = [{"file": f, "line": n, "record": r, "vptr": True}
+              for f, n, r in (("g.h", 2, "G"), ("g.h", 3, "G"), ("g.h", 4, "G"), ("o.h", 7, "O"))]
+    out = list(lc.vptr_pads(fields, lambda f, n: src[(f, n)]))
+    assert [e["vptr"] for e in out] == [True, False, False, True], out
+    assert lc.expected({"offset": 0x40, "vptr": True}) == 0x44
+    assert lc.expected({"offset": 0x40, "vptr": True}, ps2=True) == 0x40
+
+
+@case
+def layout_errors_of_every_compiler_are_read():
+    # g++/clang++ print a column and "error:"; ee-gcc 2.96 prints neither
+    import layout_check as lc
+    for line, n in (("../build/layout_check/a_b.check.cpp:7:27: error: size of array is negative", 7),
+                    ("a_b.check.cpp:12: size of array `ror_layout_8' is negative", 12)):
+        m = lc.ERROR.match(line)
+        assert m and int(m.group(2)) == n, line
+    assert not lc.ERROR.match("a_b.check.cpp:12: warning: unused")
+    assert lc.offset_expr({"record": "T", "member": "m_x[0].m_e", "base": "m_x[0]"}, False) == \
+        "__builtin_offsetof(T, m_x[0].m_e) - __builtin_offsetof(T, m_x[0])"
+
+
 if __name__ == "__main__":
     sys.exit(1 if FAILS else 0)

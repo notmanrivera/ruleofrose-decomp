@@ -47,7 +47,9 @@ roadmap: `notes/PROJECT_STATE.md` (Spanish). Setup: `README.md` (English).
   pyelftools, ninja_syntax, unicorn).
 - GitHub Actions (`.github/workflows/checks.yml`) runs what needs no game
   data on every push: no tracked game data, `tools/selftest.sh` (with
-  `tests/test_tools.py`), `tools/rules_check.py` and `tools/host_check.py`.
+  `tests/test_tools.py`), `tools/rules_check.py`, `tools/host_check.py`
+  and `tools/layout_check.py` (every `// +0xNN` offset comment must hold
+  on a PC; host_check runs it too, so merges get it).
   Keep it green; it is the only check of commits that bypass
   `tools/merge_worker.sh`. A change to a checker comes with a case in
   `tests/test_tools.py`.

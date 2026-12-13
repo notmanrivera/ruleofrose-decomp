@@ -45,7 +45,7 @@ cd "$MAIN"
 # docs/ or a tool the build does not run is no reason to stop every merge.
 dirty() { [ -n "$(git status --porcelain --untracked-files=no -- src include config symbols \
   tools/configure.py tools/split_files.py tools/match.py tools/rules_check.py tools/host_check.py \
-  tools/includers_check.py docker)" ]; }
+  tools/layout_check.py tools/includers_check.py docker)" ]; }
 # The coordinator may be editing the main checkout (better in a worktree of
 # its own): wait up to an hour for it to commit instead of failing the loop.
 if [ "$CHECK" != "--check" ] && dirty; then
@@ -233,7 +233,8 @@ else
   verify HEAD
   [ "$FAIL" = 0 ] || { undo_merge; echo "not merged"; exit 1; }
   # Still valid C++ for a PC (tools/host_check.py): no file may get worse
-  # than its baseline in config/host_check.tsv.
+  # than its baseline in config/host_check.tsv, and every offset comment the
+  # files see must hold on a PC (tools/layout_check.py, run by host_check).
   # shellcheck disable=SC2086
   if ! hc=$("$PY" tools/host_check.py $FILES 2>&1); then
     undo_merge
