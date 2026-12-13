@@ -1808,3 +1808,12 @@ sysInitDevices__Fv = 0x0020499C; // type:func
 // sysTermDevices__Fv (0x002049D4): sceMcEnd, scePad2End, sceDbcEnd, the reverse of sysInitDevices
 // sysTerm__Fv: MagSystem::term on D_006E9840, then sysTermDevices; the last call in main
 sysTerm__Fv = 0x0020483C; // type:func
+// unk/HfmMain.cpp, HfmMain and its walk states (real C++ members; the classes are local to the file).
+// tickWait__7HfmMain: ++m_unk230 (wait count), returns 1 once it passes m_unk22C (wait length); HfmMain's states poll it
+tickWait__7HfmMain = 0x001457F0; // type:func
+// setWait__7HfmMaini: m_unk22C = n, m_unk230 = 0 (starts the wait that tickWait counts); no caller in compiled C++ yet
+setWait__7HfmMaini = 0x00145808; // type:func
+// setStep__10HfmOutWalki: when the step (EmyOut +0x04) changes, stores it and clears m_unk38 (step timer)
+setStep__10HfmOutWalki = 0x00145D44; // type:func
+// setStep__11HfmOutWalk2i: the same for HfmOutWalk2
+setStep__11HfmOutWalk2i = 0x001469CC; // type:func
