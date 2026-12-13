@@ -1906,28 +1906,28 @@ extern "C" void func_0019DBC8(MnuStock *arg0, int arg1, int arg2)
     }
 }
 
-// NON_MATCHING: 122/127 differ, 4 relocs differ (size 0x1FC, game 0x220), 99 edits
+// NON_MATCHING: 118/120 differ, 4 relocs differ (size 0x1E0, game 0x220), 95 edits
 #ifdef NON_MATCHING
 inline int diaryDiv(int n,int d) { return n/d; }
 inline int diaryMod(int n,int d) { return n%d; }
 extern char D_006E9408[][4];
+
 extern "C" void func_0019DCBC(MnuStock *self, int spr, int buf, int idx) {
     int temp_hi;
     int temp_hi_2;
     int temp_lo;
-    int hundred = 100;
-    int ten = 10;
+    const int hundred = 100;
+    const int ten = 10;
     int temp_lo_2;
     unsigned short num;
     char *s;
-    MnuRpk *rpk;
+    MnuRpk *rpk = &self->m_rpk;
 
     if (idx >= self->m_listCount) {
         s = D_006E9408[buf];
-        s[2] = ' ';
-        rpk = &self->m_rpk;
-        s[1] = ' ';
         s[0] = ' ';
+        s[1] = ' ';
+        s[2] = ' ';
         s[3] = 0;
         rpk->m_sprTbl[spr].m_unk144 = 0;
         rpk->m_sprTbl[spr].m_unk148 = 0;
@@ -1965,7 +1965,6 @@ extern "C" void func_0019DCBC(MnuStock *self, int spr, int buf, int idx) {
             s[0] = temp_lo_2 + '0';
             s[1] = temp_hi_2 + '0';
         }
-        rpk = &self->m_rpk;
         rpk->m_sprTbl[spr].m_unk144 = 0;
         rpk->m_sprTbl[spr].m_unk148 = 0;
         rpk->m_sprTbl[spr].m_text = D_006E9408[buf];
