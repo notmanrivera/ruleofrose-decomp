@@ -126,7 +126,7 @@ struct ObjStatSave {
 // sizeof 0x280 (64-byte aligned via m_pool). Vtable pointer at +0x258.
 class ObjStat {
 public:
-    unsigned char m_unk000[0x40];
+    unsigned char m_unk000[ROR_VPTR_PAD(0x40)];  // never used; the PC vptr is in it (target.h)
     GamPool<int, 8> m_pool;         // +0x040..+0x0FF (m_nodes[8] at +0x80)
     int m_oid;                      // +0x100: getOID, get_o_oid
     int m_curStat;                  // +0x104: getCurStat, setCurStat, get_o_stat
@@ -159,6 +159,7 @@ public:
     tagColParam m_colPrmKeep;       // +0x220: getColPrmKeep, setColPrm (which also sets m_colPrm)
     float m_tmp2;                   // +0x250: getTmp2, setTmp2
     int m_attachID;                 // +0x254: get_attach_id, set_attach_id
+    ROR_PC_TAIL(m_pcTail, 0x28)     // PC: ACHRstat/FCHRstat start at +0x280 (target.h)
 
     // Vtable pointer at +0x258: GamMan's func_001CC7C8 deletes one through
     // it (slot 1, the destructor at 0x001D88C8). Two slots. Tail-padded to 0x280.

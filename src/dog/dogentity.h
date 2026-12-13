@@ -63,6 +63,8 @@ public:
         m_z = p[2];
         m_w = p[3];
     }
+#ifdef TARGET_PS2
+    // One lq/sq pair.
     DogVector(const DogVector &theV)
     {
         *(u_long128 *)this = *(const u_long128 *)&theV;
@@ -72,7 +74,37 @@ public:
         *(u_long128 *)this = *(const u_long128 *)&theV;
         return *this;
     }
+#else
+    // Member by member: on a PC a DogEntityVec is only 4-aligned, and a
+    // 16-byte copy through u_long128 may assume 16 (movaps).
+    DogVector(const DogVector &theV)
+    {
+        m_x = theV.m_x;
+        m_y = theV.m_y;
+        m_z = theV.m_z;
+        m_w = theV.m_w;
+    }
+    DogVector &operator=(const DogVector &theV)
+    {
+        m_x = theV.m_x;
+        m_y = theV.m_y;
+        m_z = theV.m_z;
+        m_w = theV.m_w;
+        return *this;
+    }
+#endif
 } __attribute__((aligned(16)));
+
+// The type of DogEntity's vectors. On a PC DogEntity's vptr comes first
+// (target.h), so its members are 4 bytes further than on the PS2; a 16-aligned
+// DogVector would be 16 further (0x50, not 0x44) and move every member of every
+// dog/ class. So on a PC they are DogVectors aligned to 4, and on the PS2
+// (a macro, so ee-gcc reads the same tokens) plain DogVectors.
+#ifdef TARGET_PS2
+#define DogEntityVec DogVector
+#else
+typedef DogVector DogEntityVec __attribute__((aligned(4)));
+#endif
 
 // The 16-byte state of DogModel and DogCamera (getSubMode; BedSubMode
 // stacks them).
@@ -89,13 +121,14 @@ union DogSubMode {
 class DogEntity {
 public:
     float m_unk00[4][4];        // +0x00: the matrix (transform)
-    DogVector m_unk40;          // +0x40: position
-    DogVector m_unk50;          // +0x50: rotation around X, Y, Z (radians)
-    DogVector m_unk60;          // +0x60: scale, (1, 1, 1, 1) after reset
-    DogVector m_unk70;          // +0x70: added to the position
-    DogVector m_rot_offset;     // +0x80: added to the rotation
+    DogEntityVec m_unk40;       // +0x40: position
+    DogEntityVec m_unk50;       // +0x50: rotation around X, Y, Z (radians)
+    DogEntityVec m_unk60;       // +0x60: scale, (1, 1, 1, 1) after reset
+    DogEntityVec m_unk70;       // +0x70: added to the position
+    DogEntityVec m_rot_offset;  // +0x80: added to the rotation
     int m_unk90;                // +0x90: the matrix is out of date
-                                // +0x94: vtable
+                                // +0x94: vtable (PS2; +0x00 on a PC)
+    ROR_PC_TAIL(m_pcTail, 8)    // PC: DogEntityEx::m_local at +0xA0 (target.h)
 
     DogEntity() { init(); }
     void init()
@@ -137,7 +170,7 @@ public:
     void getDirRot(DogVector *theRot);
     virtual void transform() { makeMatrix(m_unk00); }
     virtual ~DogEntity() {}
-};
+} __attribute__((aligned(16)));  // 16 on the PS2 from its DogVectors; on a PC too
 
 class DogEntityEx : public DogEntity {
 public:

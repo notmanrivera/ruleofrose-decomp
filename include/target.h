@@ -36,6 +36,27 @@ typedef long long long64 __attribute__((aligned(8)));
 typedef unsigned long long u_long64 __attribute__((aligned(8)));
 #endif
 
+// The vtable pointer. g++ 2.96 puts it in the class that introduces virtual
+// functions, after that class's own data members (GamMan +0x22AB4, ObjStat
+// +0x258, DogEntity +0x94); every modern compiler (the Itanium C++ ABI) puts
+// it first, at +0x00, so that class's members are 4 bytes further on a PC
+// (-m32). Offsets in derived classes, and sizes, can still be the PS2's:
+// - ROR_VPTR_PAD(n): the size of a pad array that starts the class and is
+//   never used, n on the PS2 and n - 4 on a PC, so the vptr takes its first
+//   4 bytes and every member after it keeps its PS2 offset
+//   (tools/layout_check.py expects the +4 only before such a pad).
+// - ROR_PC_TAIL(name, n): n bytes at the end of such a class, only on a PC.
+//   The Itanium ABI puts a derived class's first member in the tail padding
+//   of a non-POD base (g++ 2.96 never does); ending the base's data where
+//   2.96's ends (after its vptr) keeps the derived members where they are.
+#ifdef TARGET_PS2
+#define ROR_VPTR_PAD(n) (n)
+#define ROR_PC_TAIL(name, n)
+#else
+#define ROR_VPTR_PAD(n) ((n) - 4)
+#define ROR_PC_TAIL(name, n) unsigned char name[n];
+#endif
+
 // A register hint that only the PS2 build needs to match:
 //   register int i PS2_REG("$5") = 0;
 #ifdef TARGET_PS2

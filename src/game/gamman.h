@@ -15,6 +15,7 @@
 #ifndef GAME_GAMMAN_H
 #define GAME_GAMMAN_H
 
+#include "target.h"   // ROR_VPTR_PAD
 #include "game/gamlist.h"
 
 class ObjStat;
@@ -140,7 +141,7 @@ class GamMan {
 public:
     int m_rate;                                     // +0x00000: getRate; the constructor sets 1
     int m_unk04;                                    // +0x00004
-    unsigned char m_pad00008[0x38];
+    unsigned char m_pad00008[ROR_VPTR_PAD(0x38)];    // never used; the PC vptr is in it (target.h)
     unsigned char m_trg[0x18B80];                   // +0x00040: trigger manager (game/gamtrg.cpp: ctor func_001DD1E8, dtor func_001DD3EC; create_trg..regist_ftb pass this+0x40); real size unknown (game/gamtrg.cpp reads this+0x18B40..0x18B5C)
     GamElem18BC0 *m_unk18BC0;                       // +0x18BC0
     GamPair *m_unk18BC4;                            // +0x18BC4
