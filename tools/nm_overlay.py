@@ -175,9 +175,11 @@ def main():
     ap.add_argument("--none", action="store_true", help="no draft: only rewrite the ELF (harness test)")
     ap.add_argument("--poison", action="store_true",
                     help="put a break at the first draft's first instruction: if the game then hangs, the draft runs")
+    ap.add_argument("--list", help="file with file:symbol drafts, whitespace separated")
+    ap.add_argument("--skip-bad", action="store_true", help="skip files that do not compile instead of stopping")
     ap.add_argument("-o", default=str(OUT / "run/SLUS_214.48"))
     a = ap.parse_args()
-    if not a.drafts and not a.none:
+    if not a.drafts and not a.none and not a.list:
         ap.error("give file:symbol drafts, or --none")
     if not GAME.exists():
         sys.exit("build/SLUS_214.48.elf missing: run the matching build first")
@@ -186,20 +188,45 @@ def main():
     for d in a.drafts:
         f, s = d.split(":", 1)
         byfile.setdefault(f.removeprefix("src/").removesuffix(".cpp"), []).append(s)
+    if a.list:
+        for l in Path(a.list).read_text().split():
+            f, s = l.split(":", 1)
+            byfile.setdefault(f, []).append(s)
     cave = (BSS_END + 15) & ~15
     patches, blob, end = {}, b"", cave
+    rows = []
     if byfile:
-        objs = [build_object(f, ss) for f, ss in byfile.items()]
+        objs = []
+        for f, ss in list(byfile.items()):
+            ss = [s for s in ss if s in gsyms or print(f"SKIP {f}:{s} not in the game's symbol table")]
+            try:
+                objs.append(build_object(f, ss))
+                byfile[f] = ss
+            except SystemExit as e:
+                if not a.skip_bad:
+                    raise
+                print(f"SKIP {f}: {str(e).splitlines()[0][:200]}")
+                del byfile[f]
         blob, end, csyms = link(objs, cave)
-        for f, ss in byfile.items():
-            for s in ss:
-                if s not in gsyms:
-                    sys.exit(f"{s}: not in the game's symbol table")
-                orig, size = gsyms[s]
-                tgt = csyms["__nm_" + s]
-                patches[orig] = 0x08000000 | ((tgt >> 2) & 0x03FFFFFF)
-                patches[orig + 4] = 0
-                print(f"{f}:{s}  game {orig:08X} (0x{size:X} B) -> draft {tgt:08X}")
+        # one counting stub per draft: the original entry jumps to it, it
+        # adds 1 to the draft's counter word and jumps on to the draft
+        drafts = [(f, s) for f, ss in byfile.items() for s in ss]
+        stubs = (end + 15) & ~15
+        counters = stubs + 24 * len(drafts)
+        end = (counters + 4 * len(drafts) + 15) & ~15
+        blob = bytearray(blob) + bytes(end - cave - len(blob))
+        for i, (f, s) in enumerate(drafts):
+            orig, size = gsyms[s]
+            tgt, st, cnt = csyms["__nm_" + s], stubs + 24 * i, counters + 4 * i
+            chi, clo = hi_lo(cnt)
+            code = [0x3C010000 | chi, 0x8C390000 | clo, 0x27390001, 0xAC390000 | clo,
+                    0x08000000 | ((tgt >> 2) & 0x03FFFFFF), 0]
+            struct.pack_into("<6I", blob, st - cave, *code)
+            patches[orig] = 0x08000000 | ((st >> 2) & 0x03FFFFFF)
+            patches[orig + 4] = 0
+            rows.append(f"{f}	{s}	{orig:08X}	{tgt:08X}	{cnt:08X}")
+            print(f"{f}:{s}  game {orig:08X} (0x{size:X} B) -> draft {tgt:08X}, counter {cnt:08X}")
+        blob = bytes(blob)
         for o, _, data in objs:
             if data:
                 print(f"  note: {o.name} has {', '.join(data)}: a draft using a local static gets its own copy")
@@ -217,6 +244,7 @@ def main():
     if a.poison and blob:
         blob = struct.pack("<I", 0x0000000D) + blob[4:]   # first draft is at the cave's start
     write_elf(patches, cave, blob, Path(a.o))
+    Path(a.o + ".drafts.tsv").write_text("".join(r + chr(10) for r in rows))
     print(f"cave {cave:08X}..{end:08X} ({len(blob)} B), heap from {end:08X}; wrote {a.o}")
 
 
