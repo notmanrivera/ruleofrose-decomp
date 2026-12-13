@@ -316,5 +316,156 @@ def pine_requests_and_replies():
         pass
 
 
+def _pad_emu(steps=(), mode=None, freeze_at=0, sync=0):
+    """The pad hook (tools/nm_pad.py) in unicorn, with a fake scePad2Read
+    that copies the 'controller' at 0x200100 into the BedPad at 0x200000."""
+    import struct
+    import nm_pad
+    from unicorn import Uc, UC_ARCH_MIPS, UC_MODE_MIPS32, UC_MODE_LITTLE_ENDIAN
+    from unicorn import mips_const as M
+    H, PAD, CALLER = 0x00829000, 0x00200000, 0x00300000
+    uc = Uc(UC_ARCH_MIPS, UC_MODE_MIPS32 + UC_MODE_LITTLE_ENDIAN)
+    for base, size in ((0x00100000, 0x1000), (0x0026B000, 0x1000), (PAD, 0x1000), (CALLER, 0x1000),
+                       (H, nm_pad.H_SIZE), ((nm_pad.GAMMAN + 0x21000) & ~0xFFF, 0x3000)):
+        uc.mem_map(base, size)
+    uc.mem_write(H, nm_pad.harness(H, steps, mode, freeze_at, sync))
+    stub = nm_pad.Asm(nm_pad.SCE_PAD2_READ)
+    stub.lui("t0", 0x20)
+    stub.lw("t1", 0x100, "t0")
+    stub.sh("t1", 0, "a1")
+    stub.lw("t1", 0x104, "t0")
+    stub.sh("t1", 2, "a1")
+    stub.srl("t1", "t1", 16)
+    stub.sh("t1", 4, "a1")
+    stub.addiu("v0", "zero", 1)
+    stub.jr("ra")
+    stub.nop()
+    uc.mem_write(nm_pad.SCE_PAD2_READ, stub.assemble())
+    uc.mem_write(CALLER, struct.pack("<2I", nm_pad.call_word(H), 0))
+
+    def read(buttons_low=0xFFFF, sticks=0x80808080, port=0, limit=0, on_spin=None):
+        uc.mem_write(PAD + 0x100, struct.pack("<II", buttons_low, sticks))
+        uc.mem_write(PAD + 0x24, struct.pack("<i", port))
+        uc.reg_write(M.UC_MIPS_REG_SP, 0x00100800)
+        uc.reg_write(M.UC_MIPS_REG_A1, PAD)
+        uc.reg_write(M.UC_MIPS_REG_S0, 0x1234)
+        uc.emu_start(CALLER, CALLER + 8, count=limit or 100000)
+        assert uc.reg_read(M.UC_MIPS_REG_PC) == CALLER + 8, hex(uc.reg_read(M.UC_MIPS_REG_PC))
+        assert uc.reg_read(M.UC_MIPS_REG_V0) == 1 and uc.reg_read(M.UC_MIPS_REG_SP) == 0x00100800
+        assert uc.reg_read(M.UC_MIPS_REG_S0) == 0x1234
+        b, = struct.unpack("<H", uc.mem_read(PAD, 2))
+        st, = struct.unpack("<I", uc.mem_read(PAD + 2, 4))
+        return (~b) & 0xFFFF, st
+
+    def state(off):
+        return struct.unpack("<I", uc.mem_read(H + nm_pad.H_STATE + off, 4))[0]
+    return uc, read, state
+
+
+def _unicorn():
+    try:
+        import unicorn  # noqa: F401
+        return True
+    except ImportError:
+        print("SKIP pad hook cases: unicorn missing (requirements.txt)")
+        return False
+
+
+@case
+def pad_hook_passes_and_counts():
+    # 2026-12-13, phase 3: with no script the game's input is untouched
+    if not _unicorn():
+        return
+    import nm_pad
+    uc, read, state = _pad_emu()
+    assert read(~nm_pad.BIT["CROSS"] & 0xFFFF, 0x11223344) == (nm_pad.BIT["CROSS"], 0x11223344)
+    read()
+    assert state(nm_pad.S_READS) == 2 and state(nm_pad.S_MAGIC) == nm_pad.MAGIC
+    read(port=1)            # the second pad is not counted
+    assert state(nm_pad.S_READS) == 2
+
+
+@case
+def pad_hook_replays_a_script_and_waits():
+    if not _unicorn():
+        return
+    import struct
+    import nm_pad
+    steps = nm_pad.parse_script("2 CROSS lx=0\n1 START after @area==3\n")
+    uc, read, state = _pad_emu(steps)
+    cross = (nm_pad.BIT["CROSS"], nm_pad.sticks_word(lx=0))
+    neutral = (0, 0x80808080)
+    assert read(0) == cross and read(0) == cross        # real buttons (all down) are replaced
+    assert read(0) == neutral and read(0) == neutral    # waiting for @area
+    assert state(nm_pad.S_STEP) == 1 and state(nm_pad.S_COUNT) == 0
+    uc.mem_write(nm_pad.NAMED["@area"], struct.pack("<I", 3))
+    assert read(0) == (nm_pad.BIT["START"], 0x80808080)
+    assert read(0) == neutral and state(nm_pad.S_STEP) == 2   # past the end: neutral
+    assert state(nm_pad.S_READS) == 6
+
+
+@case
+def pad_hook_records_into_its_ring():
+    if not _unicorn():
+        return
+    import struct
+    import nm_pad
+    uc, read, state = _pad_emu(mode=nm_pad.MODE_RECORD, sync=nm_pad.NAMED["@area"])
+    uc.mem_write(nm_pad.NAMED["@area"], struct.pack("<I", 0x10007))
+    read(~nm_pad.BIT["CIRCLE"] & 0xFFFF, 0x01020304)
+    read()
+    assert state(nm_pad.S_REC_COUNT) == 2
+    recs = nm_pad.decode_records(bytes(uc.mem_read(0x00829000 + nm_pad.H_RING, 16)))
+    assert recs == [(nm_pad.BIT["CIRCLE"], 7, 0x01020304), (0, 7, 0x80808080)], recs
+
+
+@case
+def pad_hook_freezes_until_released():
+    if not _unicorn():
+        return
+    import struct
+    import nm_pad
+    from unicorn import UC_HOOK_CODE
+    uc, read, state = _pad_emu(freeze_at=2)
+    seen = []
+
+    def spin(uc_, addr, size, _):
+        seen.append(state(nm_pad.S_FROZEN))
+        if len(seen) == 40:
+            uc_.mem_write(0x00829000 + nm_pad.H_STATE + nm_pad.S_RELEASE, struct.pack("<I", 1))
+    read()
+    loop = [i for i in range(0, 0x400, 4)
+            if struct.unpack("<I", uc.mem_read(0x00829000 + i, 4))[0] == 0x8D0B0018]   # lw t3, release
+    assert len(loop) == 1
+    uc.hook_add(UC_HOOK_CODE, spin, begin=0x00829000 + loop[0], end=0x00829000 + loop[0])
+    read()
+    assert len(seen) == 40 and all(seen) and state(nm_pad.S_FROZEN) == 0 and state(nm_pad.S_RELEASE) == 0
+
+
+@case
+def pad_script_and_p2m2_layouts():
+    # PCSX2's .p2m2 (pcsx2/Recording/InputRecordingFile.h, PadData.cpp):
+    # 561-byte header, frames from byte 570, 36 bytes a frame, active-low
+    import nm_pad
+    text = "60 -\n2 START\n3 CROSS+UP ly=0 after 0x007A323C==0x3/0xFF\n"
+    steps = nm_pad.parse_script(text)
+    assert [nm_pad.format_step(*s) for s in steps] == ["60 -", "2 START", "3 UP+CROSS ly=0 after @area==0x3/0xFF"]
+    data = nm_pad.write_p2m2(nm_pad.steps_to_frames(steps), game="SLUS-21448")
+    assert len(data) == 570 + 36 * 65 and data[0] == 1
+    o = 570 + 36 * 62
+    assert data[o] == 0xFF & ~0x10 and data[o + 1] == 0xFF & ~0x40 and data[o + 5] == 0 and data[o + 12] == 0xFF
+    hdr, frames = nm_pad.read_p2m2(data)
+    assert hdr["frames"] == 65 and hdr["game"] == "SLUS-21448" and not hdr["from_savestate"]
+    assert [s[:3] for s in nm_pad.frames_to_steps(frames)] == [s[:3] for s in steps]
+
+
+@case
+def pad_recording_waits_where_the_game_moved_on():
+    import nm_pad
+    a = nm_pad.NAMED["@area"]
+    recs = [(0, 1, 0x80808080)] * 3 + [(0, 2, 0x80808080), (16384, 2, 0x80808080)]
+    assert nm_pad.records_to_steps(recs, a) == [(3, 0, 0x80808080, 0, 0, 0), (1, 0, 0x80808080, a, 2, 0xFFFF),
+                                                (1, 16384, 0x80808080, 0, 0, 0)]
+
 if __name__ == "__main__":
     sys.exit(1 if FAILS else 0)
