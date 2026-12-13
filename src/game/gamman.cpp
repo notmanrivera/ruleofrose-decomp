@@ -2584,7 +2584,39 @@ extern "C" void func_001C8598(GamMan *self, unsigned short uid, int)
 INCLUDE_ASM("asm/nonmatchings/game/gamman", func_001C8598);
 #endif
 
+// NON_MATCHING: 53/53 differ (size 0xD4, game 0x108), 107 edits
+#ifdef NON_MATCHING
+extern "C" int func_001C8604(GamMan *self, int *count)
+{
+    int matches = 0;
+    int minimum = 1000;
+    int best = 0;
+    unsigned short equipped = self->m_pcEquipItem;
+    if (self->m_unk1D200 != 6 && (equipped == 0xA3E || equipped == 0xA43)) {
+        bool secondKind = equipped != 0xA3E;
+        for (int i = 0; i < 12; ++i) {
+            GamItem &item = self->m_itemHave.m_begin[i];
+            if ((!secondKind && item.m_uid == 0xA42) || (secondKind && item.m_uid == 0xA3F)) {
+                int quantity = item.m_num;
+                ++matches;
+                if (quantity < minimum) {
+                    minimum = quantity;
+                    best = i;
+                }
+            }
+        }
+        if (matches != 0) {
+            if (count != 0) {
+                *count = matches;
+            }
+            return best + 1;
+        }
+    }
+    return 0;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/gamman", func_001C8604);
+#endif
 
 // NON_MATCHING: 124/157 differ, 2 relocs differ (size 0x274, game 0x280), 35 edits
 #ifdef NON_MATCHING
