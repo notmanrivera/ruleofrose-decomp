@@ -14,9 +14,9 @@ public:
     float m_fov;                    // +0x140: field of view, radians
     float m_aspect;                 // +0x144
     float m_saved_fov;              // +0x148
-    DogVector m_saved_unk40;        // +0x150
-    DogVector m_saved_unk50;        // +0x160
-    DogVector m_saved_unk60;        // +0x170
+    DogVector m_saved_pos;          // +0x150
+    DogVector m_saved_rot;          // +0x160
+    DogVector m_saved_scale;        // +0x170
     int m_saved;                    // +0x180: 1 while a state is saved
     DogVector m_move_pos;           // +0x190: where a move ends
     DogVector m_move_rot;           // +0x1A0

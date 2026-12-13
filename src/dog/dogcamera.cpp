@@ -21,9 +21,9 @@ void DogCamera::save()
 {
     ASSERT(m_saved==0);
     m_saved_fov = m_fov;
-    m_saved_unk40 = m_pos;
-    m_saved_unk50 = m_rot;
-    m_saved_unk60 = m_scale;
+    m_saved_pos = m_pos;
+    m_saved_rot = m_rot;
+    m_saved_scale = m_scale;
     m_saved++;
 }
 
@@ -35,9 +35,9 @@ void DogCamera::restore()
 {
     ASSERT(m_saved != 0);
     m_fov = m_saved_fov;
-    m_pos = m_saved_unk40;
-    m_rot = m_saved_unk50;
-    m_scale = m_saved_unk60;
+    m_pos = m_saved_pos;
+    m_rot = m_saved_rot;
+    m_scale = m_saved_scale;
     m_dirty = 1;
     m_saved--;
 }
