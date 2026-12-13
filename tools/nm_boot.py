@@ -33,8 +33,28 @@ PCSX2 = os.environ.get("PCSX2", r"C:\Program Files\PCSX2\pcsx2-qt.exe")
 ISO = os.environ.get("ROR_ISO", "disc/Rule of Rose.iso")
 OUT = ROOT / "build/nm/boot"
 CRASH = re.compile(r"TLB Miss|Unrecognized op|Unrecognized FPU")
-DRAFT = re.compile(r'#ifdef NON_MATCHING(.*?)#endif', re.S)
+DIRECTIVE = re.compile(r"^[ \t]*#[ \t]*(if|ifdef|ifndef|elif|else|endif)\b(.*)$", re.M)
 ASM = re.compile(r'INCLUDE_ASM\("[^"]+",\s*([\w$.]+)\s*\)')
+
+
+def draft_blocks(text):
+    """[(draft, fallback)]: of each #ifdef NON_MATCHING block, the text up to
+    its own #else and the text after it. Conditionals nested inside (an
+    #ifdef TARGET_PS2 in a draft) stay inside: a regex up to the first
+    #endif stopped at theirs and lost the block's INCLUDE_ASM."""
+    out, stack = [], []
+    for m in DIRECTIVE.finditer(text):
+        kw = m.group(1)
+        if kw in ("if", "ifdef", "ifndef"):
+            stack.append([kw == "ifdef" and m.group(2).split()[:1] == ["NON_MATCHING"], m.end(), None])
+        elif kw in ("else", "elif") and stack:
+            if stack[-1][2] is None:
+                stack[-1][2] = (m.start(), m.end())
+        elif kw == "endif" and stack:
+            nm, start, els = stack.pop()
+            if nm:
+                out.append((text[start:els[0]], text[els[1]:m.start()]) if els else (text[start:m.start()], ""))
+    return out
 
 
 def drafts(files):
@@ -44,11 +64,9 @@ def drafts(files):
         name = p.relative_to(ROOT / "src").with_suffix("").as_posix()
         if files and not any(name == f or name.startswith(f.rstrip("/") + "/") for f in files):
             continue
-        for m in DRAFT.finditer(p.read_text(encoding="utf8", errors="replace")):
-            body = m.group(1)
-            if "#else" in body:
-                for s in ASM.findall(body.split("#else", 1)[1]):
-                    out.append((name, s))
+        for _draft, fallback in draft_blocks(p.read_text(encoding="utf8", errors="replace")):
+            for s in ASM.findall(fallback):
+                out.append((name, s))
     return out
 
 

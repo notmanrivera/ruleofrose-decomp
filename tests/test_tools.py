@@ -733,5 +733,21 @@ def nm_overlay_checks_drafts_before_patching():
     assert "8" in nm.unpatchable("alt", g) and "8" in nm.unpatchable("tiny", g)
 
 
+@case
+def nm_boot_finds_drafts_with_nested_conditionals():
+    # 2026-12-13 audit: '#ifdef NON_MATCHING(.*?)#endif' stopped at a nested
+    # #endif (an #ifdef TARGET_PS2 inside the draft): 9 of 413 drafts were
+    # never boot-tested
+    import nm_boot
+    text = ('#ifdef NON_MATCHING\nint f() {\n#ifdef TARGET_PS2\n  a();\n#else\n  b();\n#endif\n}\n'
+            '#else\nINCLUDE_ASM("asm/nonmatchings/x/y", f);\n#endif\n'
+            '#ifdef NON_MATCHING\nint g() {}\n#else\nINCLUDE_ASM("asm/nonmatchings/x/y", g);\n#endif\n'
+            '#ifdef NON_MATCHING\nint h() {}\n#endif\n'
+            '#if 0\nINCLUDE_ASM("asm/nonmatchings/x/y", k);\n#endif\n')
+    blocks = nm_boot.draft_blocks(text)
+    assert [nm_boot.ASM.findall(fb) for _, fb in blocks] == [["f"], ["g"], []], blocks
+    assert "b();" in blocks[0][0] and "INCLUDE_ASM" not in blocks[0][0]
+
+
 if __name__ == "__main__":
     sys.exit(1 if FAILS else 0)
