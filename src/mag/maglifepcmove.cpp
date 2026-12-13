@@ -1,6 +1,17 @@
 #include "include_asm.h"
 #include "mag/maglifepc.h"
 #include "mag/magscene.h"
+#include "sdk/math.h"
+extern "C" float func_00133454(MagScene *, DogModelHit *, DogVector *, DogVector *, int);
+extern "C" int func_00133F68(MagScene *, int, int, unsigned int, int);
+extern "C" int func_00133E94(MagScene *, int, int, int, int, int);
+void vecCross(float *, float *, float *);
+extern DogModelHit D_00664590;
+extern DogVector D_00664600[4];
+extern DogVector D_00297310[3];
+extern int D_00297300;
+extern int D_00297304;
+extern int D_00297308;
 extern "C" float func_0011EA04(MagLifePC *, DogVector *, DogVector *, DogVector *, float, float);
 extern "C" float func_0011E4C4(MagLifePC *, DogVector *, DogVector *, DogVector *, float, float);
 extern "C" void func_00215BB4(float *);
@@ -77,7 +88,91 @@ extern "C" int func_0011E0AC(MagLifePC *arg0)
     return var_v1;
 }
 
-INCLUDE_ASM("asm/nonmatchings/mag/maglifepcmove", func_0011E0D8);
+extern "C" float func_0011E0D8(MagLifePC *self, DogVector *out, const DogVector *move, float radius)
+{
+    float x = move->m_x;
+    float z = move->m_z;
+    DogVector pos(self->m_actor->m_unk40);
+    pos.m_y -= 30.0f;
+    float length = sqrtf(x * x + z * z);
+    if (length <= 0.0f) {
+        return -1.0f;
+    }
+
+    float scaledX = x * radius;
+    float scaledZ = z * radius;
+    DogVector ray(scaledX / length, 0.0f, scaledZ / length, 1.0f);
+    if (D_00297300 == 0) {
+        D_00664590.m_pos.clear();
+        D_00664590.m_normal.clear();
+        DogVector *tri = D_00664590.m_tri;
+        int remaining = 2;
+        do {
+            tri->clear();
+            ++tri;
+        } while (--remaining != -1);
+        D_00297300 = 1;
+    }
+    DogModelHit *hit = &D_00664590;
+    hit->m_node = -1;
+    float distance = func_00133454(self->m_scene, hit, &pos, &ray, -1);
+    if (distance >= 0.0f) {
+        DogVector normalVec(hit->m_normal);
+        DogVector *normal = &normalVec;
+        if (vecDot(&normal->m_x, &ray.m_x) < 0.0f) {
+            normal->m_x = -normal->m_x;
+            normal->m_w = 1.0f;
+            normal->m_y = -normal->m_y;
+            normal->m_z = -normal->m_z;
+        }
+        DogVector cross;
+        vecCross(&cross.m_x, &ray.m_x, &normal->m_x);
+        if (cross.m_y > 0.0f) {
+            vecTurnY(&normal->m_x, -1.5707963f);
+        } else {
+            vecTurnY(&normal->m_x, 1.5707963f);
+        }
+        normal->m_x *= length;
+        normalVec.m_w = 1.0f;
+        normalVec.m_y *= length;
+        normalVec.m_z *= length;
+        *out = normalVec;
+    }
+    if (self->m_unk218 != 0.0f) {
+        if (D_00297304 == 0) {
+            DogVector *point = D_00664600;
+            int remaining = 3;
+            do {
+                point->clear();
+                ++point;
+            } while (--remaining != -1);
+            D_00297304 = 1;
+        }
+        D_00664600[0] = pos;
+        D_00664600[1] = pos;
+        int initialized = D_00297308;
+        DogVector delta(*out);
+        DogVector *offset = &delta;
+        offset->m_x *= 50.0f;
+        offset->m_w = 1.0f;
+        offset->m_y *= 50.0f;
+        offset->m_z *= 50.0f;
+        DogVector *end = &D_00664600[1];
+        float endX = end->m_x;
+        end->m_w = 1.0f;
+        float endY = end->m_y;
+        float endZ = end->m_z;
+        end->m_y = endY + offset->m_y;
+        end->m_z = endZ + offset->m_z;
+        end->m_x = endX + offset->m_x;
+        if (initialized == 0) {
+            D_00297308 = 1;
+            func_00133F68(self->m_scene, 2, (int)D_00664600, 0x80FF8030U, 0);
+            func_00133E94(self->m_scene, 3, (int)D_00664590.m_tri, (int)D_00297310, 0, -1);
+        }
+    }
+    return distance;
+}
 
 INCLUDE_RODATA("asm/nonmatchings/mag/maglifepcmove", D_002EA8D0);
 
