@@ -29,7 +29,7 @@ struct SysNowLoadingCtor : public SysNowLoading {
 };
 static inline void setVRate(int r) { MagSystem::m_v_rate = r; }
 extern SysNowLoadingCtor *D_002D8FFC;
-extern "C" void func_0020499C();
+void sysInitDevices();
 extern "C" void func_0020491C();
 extern "C" void func_00204148();
 extern "C" void func_002052AC(SysNowLoading *);
@@ -40,7 +40,7 @@ extern "C" void func_001C204C(GamMan *, int);
 extern "C" void func_00205394(SysNowLoading *);
 // Translated mechanically from m2c drafts: only what matches byte for byte.
 extern "C" int func_0017F164(...);
-extern "C" void func_002049D4();
+void sysTermDevices();
 extern "C" int X_sceDbcEnd(...) asm("sceDbcEnd");
 extern "C" int X_sceDbcInit(...) asm("sceDbcInit");
 extern "C" int X_sceMcEnd(...) asm("sceMcEnd");
@@ -129,7 +129,7 @@ extern "C" void rxSysAddExceptionHandler();
 extern "C" void func_00243608(int);
 extern "C" void func_002046D4(int);
 extern "C" void func_00204864();
-extern "C" void func_0020483C();
+void sysTerm();
 int main(int argc, char **argv)
 {
     int mode;
@@ -156,7 +156,7 @@ int main(int argc, char **argv)
     func_00243608(1);
     func_002046D4(mode);
     func_00204864();
-    func_0020483C();
+    sysTerm();
     return 0;
 }
 #else
@@ -165,7 +165,7 @@ INCLUDE_ASM("asm/nonmatchings/unk/002043DC", main);
 
 extern "C" void func_002046D4(int arg0)
 {
-    func_0020499C();
+    sysInitDevices();
     func_0020491C();
     func_00204148();
     D_006E9840.func_00117DC8();
@@ -195,10 +195,10 @@ extern "C" void func_002046D4(int arg0)
     }
 }
 
-extern "C" void func_0020483C()
+void sysTerm()
 {
     D_006E9840.term();
-    func_002049D4();
+    sysTermDevices();
 }
 
 
@@ -232,7 +232,7 @@ extern "C" void func_0020491C()
     sceGsSyncPath(0, 0);
 }
 
-extern "C" void func_0020499C()
+void sysInitDevices()
 {
     func_0017F164((int)&D_007B2580);
     X_sceDbcInit();
@@ -241,7 +241,7 @@ extern "C" void func_0020499C()
 }
 
 
-extern "C" void func_002049D4()
+void sysTermDevices()
 {
     X_sceMcEnd();
     X_scePad2End();

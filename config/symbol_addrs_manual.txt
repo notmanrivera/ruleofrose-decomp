@@ -667,7 +667,8 @@ _SndRpcTerm = 0x0023FBF8; // type:func
 // (release__11PS2Renderer) is a coincidence of a tiny function.
 _sceCd_cbLoop = 0x0024B598; // type:func size:0xD0
 vfiprintf = 0x0027BCD8; // type:func size:0x74
-func_002049D4 = 0x002049D4; // type:func size:0x2C
+// sysTermDevices__Fv: Duet 2026-12 name (was func_002049D4): see unk/002043DC.cpp below
+sysTermDevices__Fv = 0x002049D4; // type:func size:0x2C
 
 // Ka 2 / Arc the Lad: End of Darkness donors (2026-11-30): a nameless Ka 2 symbol
 // and OpenSSL's sk_pop_free (Arc's NTGUI.ELF, a tiny wrapper) disagree with
@@ -1801,3 +1802,9 @@ __18MagLifeWindowDebug = 0x00144214; // type:func
 setSitMode__10MagLifeBwni = 0x00125A20; // type:func
 // setTargetPos__10MagLifeBwnP10MagBwnVec4: copies a vec4 into m_targetPos and marks m_unkCD8 dirty when x, y or z changes
 setTargetPos__10MagLifeBwnP10MagBwnVec4 = 0x00125A3C; // type:func
+// unk/002043DC.cpp, system start-up and shutdown (free functions; sysTermDevices' entry is in the donor section above, replacing func_002049D4).
+// sysInitDevices__Fv: enables SndMan (func_0017F164 on D_007B2580), then sceDbcInit, scePad2Init(0), sceMcInit; main's init (func_002046D4) calls it first
+sysInitDevices__Fv = 0x0020499C; // type:func
+// sysTermDevices__Fv (0x002049D4): sceMcEnd, scePad2End, sceDbcEnd, the reverse of sysInitDevices
+// sysTerm__Fv: MagSystem::term on D_006E9840, then sysTermDevices; the last call in main
+sysTerm__Fv = 0x0020483C; // type:func
