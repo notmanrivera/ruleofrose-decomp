@@ -3977,7 +3977,18 @@ extern "C" void func_001CB970(void *arg0, void *arg1, int arg2, float *arg3)
     }
 }
 
+// NON_MATCHING: 36/36 differ (size 0x90, game 0xF0), 43 edits
+#ifdef NON_MATCHING
+extern "C" void func_001CBA0C(GamMan *self, void *key, int value)
+{
+    GamPair pair;
+    pair.m_key = reinterpret_cast<int>(key);
+    pair.m_val = value;
+    self->m_unk20B00.push_back(pair);
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/gamman", func_001CBA0C);
+#endif
 
 extern "C" int func_001CBAFC(GamMan *arg0, int arg1)
 {
