@@ -350,14 +350,15 @@ extern unsigned int D_002ED500[];
 struct MagFog32 {
     long m_w[4];
 };
+// Offsets are within the block; it lives at MagScene +0x2AA90 (m_unk2AA90).
 struct MagFogBlock {
-    unsigned char m_unk00[0x40];    // +0x2AA90
-    unsigned char m_unk40;          // +0x2AAD0
-    unsigned char m_unk41;          // +0x2AAD1
-    unsigned char m_unk42[0xE];     // +0x2AAD2
-    MagFog32 m_fog[4];              // +0x2AAE0..+0x2AB5F
-    int m_unkD0;                    // +0x2AB60
-    int m_unkD4;                    // +0x2AB64
+    unsigned char m_unk00[0x40];    // +0x00 (MagScene +0x2AA90)
+    unsigned char m_unk40;          // +0x40 (MagScene +0x2AAD0)
+    unsigned char m_unk41;          // +0x41 (MagScene +0x2AAD1)
+    unsigned char m_unk42[0xE];     // +0x42 (MagScene +0x2AAD2)
+    MagFog32 m_fog[4];              // +0x50 (MagScene +0x2AAE0..+0x2AB5F)
+    int m_unkD0;                    // +0xD0 (MagScene +0x2AB60)
+    int m_unkD4;                    // +0xD4 (MagScene +0x2AB64)
 };
 
 void MagScene::func_00131840()

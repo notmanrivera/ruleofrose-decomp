@@ -6,19 +6,20 @@
 #include "ror.h"
 #include "snd/rxmpeg.h"
 
+// Offsets are within the cue; it sits at SndSlot +0x18 (m_adpcm).
 struct SndAdpcmCue {
-    int m_fileHandle;    // +0x18
-    int m_unk1C;         // +0x1C
-    int m_unk20;         // +0x20
-    int m_adpcmHandle;   // +0x24
-    int m_unk28;         // +0x28
-    int m_leftVolume;    // +0x2C
-    int m_rightVolume;   // +0x30
-    int m_reverb;        // +0x34
-    int m_fileSize;      // +0x38
-    float m_pitch;       // +0x3C
-    void *m_buf;         // +0x40
-    char m_name[0x40];   // +0x44
+    int m_fileHandle;    // +0x00 (SndSlot +0x18)
+    int m_unk1C;         // +0x04 (SndSlot +0x1C)
+    int m_unk20;         // +0x08 (SndSlot +0x20)
+    int m_adpcmHandle;   // +0x0C (SndSlot +0x24)
+    int m_unk28;         // +0x10 (SndSlot +0x28)
+    int m_leftVolume;    // +0x14 (SndSlot +0x2C)
+    int m_rightVolume;   // +0x18 (SndSlot +0x30)
+    int m_reverb;        // +0x1C (SndSlot +0x34)
+    int m_fileSize;      // +0x20 (SndSlot +0x38)
+    float m_pitch;       // +0x24 (SndSlot +0x3C)
+    void *m_buf;         // +0x28 (SndSlot +0x40)
+    char m_name[0x40];   // +0x2C (SndSlot +0x44)
 };
 STATIC_ASSERT(sizeof(SndAdpcmCue) == 0x6C, SndAdpcmCue_size);
 
