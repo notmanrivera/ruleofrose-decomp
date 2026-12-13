@@ -48,7 +48,6 @@ void func_001CFE78(GamMan *, int, int);
 int func_001D046C(GamMan *, unsigned int);
 int func_001D05F4(GamMan *, unsigned int, float *);
 void func_001D1D5C(GamMan *, int, int, void *);
-ACHRstat *func_001D2B8C(GamMan *, unsigned int);
 int func_001D5A0C(GamMan *, float *, unsigned int, int, int, void *);
 int func_001D8ADC(ACHRstat *, float *);
 void func_001DC48C(void *, unsigned short, int, void *);

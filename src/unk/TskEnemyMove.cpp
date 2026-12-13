@@ -39,7 +39,7 @@ extern "C" void func_00200700(TskEnemyMove *arg0, TskEnemyMoveParam *arg1)
     arg0->m_paused = 0;
     temp_a1 = arg1->m_oid;
     arg0->m_oid = temp_a1;
-    temp_v0 = func_001D2B8C(&D_007812C0, temp_a1)->m_chrID;
+    temp_v0 = D_007812C0.getACHRstat(temp_a1)->m_chrID;
     arg0->m_work.m_moveState = 0;
     arg0->m_chrID = temp_v0;
     arg0->m_actor = &D_006FE6A0[temp_v0];

@@ -133,7 +133,7 @@ extern "C" float func_001D8C50(int);
 // Translated mechanically from m2c drafts: only what matches byte for byte.
 extern "C" int func_0013FB3C(...);
 extern "C" int func_001D0EFC(...);
-extern "C" int func_001D2BA8(...);
+extern "C" int getObjStat__6GamManUi(...);
 extern "C" int func_001D9F08(...);
 extern "C" int func_001DA228(...);
 extern "C" int func_001DA740(...);
@@ -372,7 +372,9 @@ extern "C" void func_001D5444(void) {
 
 extern const char D_002FC178[];
 extern const GamCb225D0 D_002FC1D8;
-extern "C" ObjStat *func_001D2B8C(GamMan *, unsigned int) ASM_NOTHROW;
+// GamMan::getACHRstat through its mangled name: a nothrow declaration (as
+// for an asm function) is what makes func_001D544C below match.
+extern "C" ObjStat *getACHRstat__6GamManUi(GamMan *, unsigned int) ASM_NOTHROW;
 extern "C" int func_001F5558(unsigned int, float *, const char *);
 extern "C" int func_001D7C20(GamMan *, int *, unsigned int, StatOut544C *, void *);
 extern "C" int func_001E7D7C(GamTaskMan *, int);
@@ -380,7 +382,7 @@ extern "C" void func_001EF184(void *, unsigned int, StatOut544C *, int, int, int
 extern "C" int func_001E71FC(GamTaskMan *, int, int, int, int, void *, int, int *, int);
 extern "C" int func_001D544C(GamMan *arg0, unsigned int arg1, StatOut544C *arg2, int arg3)
 {
-    ObjStat *obj = func_001D2B8C(arg0, arg1);
+    ObjStat *obj = getACHRstat__6GamManUi(arg0, arg1);
     int *secta = obj->m_secta;
     if (obj->m_flg & 0x80) {
         return 0;
@@ -398,7 +400,7 @@ extern "C" int func_001D544C(GamMan *arg0, unsigned int arg1, StatOut544C *arg2,
         unsigned int oid = arg2->m_unk10;
         if (arg3 == 0) {
             if (((oid >> 23) & 0x1F) == 2) {
-                ACHRstat *chr = (ACHRstat *)func_001D2B8C(arg0, oid);
+                ACHRstat *chr = (ACHRstat *)getACHRstat__6GamManUi(arg0, oid);
                 arg2->m_unk10 = arg1;
                 int *slot = &chr->m_unk3E8;
                 if (func_001E7D7C(&D_007A3D80, *slot) == 0) {

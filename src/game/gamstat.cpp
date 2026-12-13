@@ -6,7 +6,7 @@ extern "C" int func_001D5610(GamMan *arg0, unsigned int arg1)
     if (func_001D046C(arg0, arg1) == 0) {
         return 0;
     }
-    ACHRstat *obj = func_001D2B8C(arg0, arg1);
+    ACHRstat *obj = arg0->getACHRstat(arg1);
     int *unk114 = obj->m_secta;
     if (obj->m_flg & 0x80) {
         return 0;
@@ -49,7 +49,7 @@ extern "C" int func_001D56F4(GamMan *arg0, const u_long128 *arg1, GamStatOut *ar
             ret = 0;
             break;
         case 2: {
-            ACHRstat *chr = func_001D2B8C(arg0, oid);
+            ACHRstat *chr = arg0->getACHRstat(oid);
             arg2->m_oid = arg0->m_unk21FCC;
             if (chr != 0) {
                 int *slot = &chr->m_unk3E8;
@@ -139,7 +139,7 @@ extern "C" int func_001D5A0C(GamMan *arg0, const u_long128 *arg1, unsigned int a
         {
             unsigned int oid = arg5->m_oid;
             if (((oid >> 23) & 0x1F) == 2) {
-                ACHRstat *chr = func_001D2B8C(arg0, oid);
+                ACHRstat *chr = arg0->getACHRstat(oid);
                 arg5->m_oid = arg2;
                 int *slot = &chr->m_unk3E8;
                 if (func_001E7D7C(&D_007A3D80, *slot) == 0) {
@@ -633,7 +633,7 @@ extern "C" int func_001D7B08(GamMan *arg0, unsigned int arg1, int arg2)
 
     switch ((arg1 >> 28) & 3) {
     case 1: {
-        ACHRstat *obj = func_001D2B8C(arg0, arg1);
+        ACHRstat *obj = arg0->getACHRstat(arg1);
         if (((arg1 >> 23) & 0x1F) == 0) {
             func_001D8DC4(arg0->m_pc);
         }
@@ -641,7 +641,7 @@ extern "C" int func_001D7B08(GamMan *arg0, unsigned int arg1, int arg2)
         break;
     }
     case 2:
-        func_001DB71C(func_001D2BA8(arg0, arg1), pos);
+        func_001DB71C(arg0->getObjStat(arg1), pos);
         break;
     }
 

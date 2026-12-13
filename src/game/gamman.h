@@ -306,6 +306,13 @@ public:
 
     virtual ~GamMan();                                  // vtable pointer: +0x22AB4
 
+    // Names: Duet 2026-12 (unk/001D1BEC.cpp). detachActor (0x001D1BEC)
+    // stays extern "C" there: as a fifth member here it changed matched code (63c098ca).
+    int hasACHR(unsigned int);
+    int hasFCHR(unsigned int);
+    ACHRstat *getACHRstat(unsigned int);
+    ObjStat *getObjStat(unsigned int);
+
     // Original inline methods (bodies written from their linkonce copies;
     // only those decompiled code needs so far).
     int getRate() { return m_rate; }

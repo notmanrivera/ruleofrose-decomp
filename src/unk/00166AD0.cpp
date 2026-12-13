@@ -24,7 +24,6 @@ extern "C" void func_0016A7AC(float *);
 extern "C" void func_00166DA4(EmyOutView *, int);
 extern "C" void func_001685C0(EmyOutView *, int, int);
 extern "C" int func_001D19A8(GamMan *, unsigned int);
-extern "C" float *func_001D2B8C(GamMan *, unsigned int);
 extern char D_006FE6A0 [];
 extern int D_007A3D80;
 extern char D_006FBD80[];
@@ -79,7 +78,7 @@ extern "C" void func_00166AD0(EmyOutView *arg0)
 extern "C" void func_00166B74(EmyOutView *arg0, float *arg1) {
     float sp[4];
     float mat[16];
-    float *temp_s3 = func_001D2B8C(&D_007812C0, arg0->m_oid);
+    float *temp_s3 = (float *)D_007812C0.getACHRstat(arg0->m_oid);
     cCopy(arg1, cGetBone(D_002F19E0, mat, (cModel *)(D_006FE6A0 + func_001CBE38(&D_007812C0, arg0->m_oid) * 0x4d0)));
     func_001D890C((ObjStat *)temp_s3, sp);
     arg1[1] = sp[1];
@@ -88,7 +87,7 @@ extern "C" void func_00166B74(EmyOutView *arg0, float *arg1) {
 extern "C" void func_00166C8C(EmyOutView *arg0, float *arg1) {
     float sp[4];
     float mat[16];
-    float *temp_s3 = func_001D2B8C(&D_007812C0, arg0->m_targetOid);
+    float *temp_s3 = (float *)D_007812C0.getACHRstat(arg0->m_targetOid);
     cCopy(arg1, cGetBone(D_002F19E0, mat, (cModel *)(D_006FE6A0 + func_001CBE38(&D_007812C0, arg0->m_targetOid) * 0x4d0)));
     func_001D890C((ObjStat *)temp_s3, sp);
     arg1[1] = sp[1];

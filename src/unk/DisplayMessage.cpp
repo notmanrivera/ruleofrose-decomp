@@ -21,7 +21,7 @@ extern "C" void *func_001F59B4(int arg0, int arg1, int arg2, int arg3, const cha
 {
     void *ret;
     if (((arg0 >> 0x1C) & 3) == 1) {
-        ACHRstat *obj = func_001D2B8C(&D_007812C0, (unsigned int)arg0);
+        ACHRstat *obj = D_007812C0.getACHRstat((unsigned int)arg0);
         int *p = &obj->m_mtnTaskID;
         int idx = obj->m_chrID;
         if (arg4 != 0) {
@@ -59,7 +59,7 @@ extern "C" void *func_001F5BDC(int arg0, int arg1, int arg2, int arg3, const cha
 {
     void *ret;
     if (((arg0 >> 0x1C) & 3) == 1) {
-        ACHRstat *obj = func_001D2B8C(&D_007812C0, (unsigned int)arg0);
+        ACHRstat *obj = D_007812C0.getACHRstat((unsigned int)arg0);
         int *p = &obj->m_mtnTaskID;
         int idx = obj->m_chrID;
         if (arg4 != 0) {
@@ -97,7 +97,7 @@ extern "C" void *func_001F5E48(int arg0, int arg1, int arg2, int arg3, float fpa
 {
     int no = func_001CBE38(&D_007812C0, (unsigned int)arg0);
     if (((arg0 >> 0x1C) & 3) == 1) {
-        ACHRstat *obj = func_001D2B8C(&D_007812C0, (unsigned int)arg0);
+        ACHRstat *obj = D_007812C0.getACHRstat((unsigned int)arg0);
         int *p = &obj->m_mtnTaskID;
         if (func_001E7D7C(&D_007A3D80, *p) != 0) {
             if (fparg1 >= 32769.0f) {
@@ -125,7 +125,7 @@ extern "C" void *func_001F603C(int arg0, int arg1, int arg2, int arg3, float fpa
 {
     int temp_fp = (arg0 >> 0x1C) & 3;
     if (temp_fp == 1) {
-        ACHRstat *obj = func_001D2B8C(&D_007812C0, (unsigned int)arg0);
+        ACHRstat *obj = D_007812C0.getACHRstat((unsigned int)arg0);
         if (obj != 0) {
             int *p = &obj->m_mtnTaskID;
             obj->m_unk13C = arg1;
@@ -146,7 +146,7 @@ extern "C" void *func_001F603C(int arg0, int arg1, int arg2, int arg3, float fpa
 extern "C" void func_001F616C(unsigned int arg0, float fparg0)
 {
     if (((arg0 >> 0x1C) & 3) == 1) {
-        ACHRstat *obj = func_001D2B8C(&D_007812C0, arg0);
+        ACHRstat *obj = D_007812C0.getACHRstat(arg0);
         if (obj != 0) {
             int *p = &obj->m_mtnTaskID;
             if (func_001E7D7C(&D_007A3D80, *p) != 0) {
@@ -159,7 +159,7 @@ extern "C" void func_001F616C(unsigned int arg0, float fparg0)
 extern "C" void func_001F61EC(unsigned int arg0)
 {
     if (func_001D046C(&D_007812C0, arg0) != 0 && ((arg0 >> 0x1C) & 3) == 1) {
-        ACHRstat *obj = func_001D2B8C(&D_007812C0, arg0);
+        ACHRstat *obj = D_007812C0.getACHRstat(arg0);
         int *p = &obj->m_mtnTaskID;
         if (func_001E7D7C(&D_007A3D80, *p) != 0) {
             func_001E7724(&D_007A3D80, *p);
@@ -188,7 +188,7 @@ extern "C" void func_001F6308(int arg0, int arg1, int arg2, int arg3, unsigned i
     }
     if (((arg4 >> 0x1C) & 3) == 1) {
         MagSystem *sys = &D_006E9840;
-        ACHRstat *obj = func_001D2B8C(&D_007812C0, arg4);
+        ACHRstat *obj = D_007812C0.getACHRstat(arg4);
         int *p = &obj->m_mtnTaskID;
         DogActor *actor = D_006FBD80.getActor(arg0);
         rot[0] = actor->m_unk50.m_x;
@@ -332,7 +332,7 @@ extern "C" void func_001F68BC(unsigned int arg0, unsigned int arg1)
             }
         }
     }
-    ACHRstat *obj = func_001D2B8C(&D_007812C0, arg1);
+    ACHRstat *obj = D_007812C0.getACHRstat(arg1);
     func_001D05F4(&D_007812C0, arg0, pos0);
     func_001D890C(obj, pos1);
     float ang = func_00217F10(pos1[0] - pos0[0], pos1[2] - pos0[2]);

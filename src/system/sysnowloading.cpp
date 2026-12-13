@@ -75,7 +75,6 @@ extern "C" float func_001CFB48(int, unsigned int, unsigned int);
 extern "C" int func_001D046C(int, unsigned int);
 extern "C" int func_001D1C80(int, unsigned int, int, int);
 extern "C" int func_001D2724(GamMan *, int, int);
-extern "C" int func_001D2B8C(int, int);
 extern "C" void *func_001D2D00(Obj2D00 *, unsigned int);
 extern "C" int func_001D2D7C(Obj2D7C *, int, int);
 extern "C" void func_001D3A38(int, int);
@@ -435,7 +434,7 @@ extern "C" int func_00205570(unsigned int arg0, unsigned int arg1, int arg2)
         base = (int)&D_007812C0;
         var_v0 = func_001D046C(base, arg1);
         if (var_v0 != 0) {
-            return (~M2C_FIELD(func_001D2B8C(base, arg1), int *, 0x3E0) == 0) ? 0 : 0xCCCCCCCC;
+            return (~M2C_FIELD(((GamMan *)base)->getACHRstat(arg1), int *, 0x3E0) == 0) ? 0 : 0xCCCCCCCC;
         }
         
         return var_v0;
@@ -464,7 +463,7 @@ extern "C" int func_00205570(unsigned int arg0, unsigned int arg1, int arg2)
         base = (int)&D_007812C0;
         var_v0 = func_001D046C(base, arg1);
         if (var_v0 != 0) {
-            return (~M2C_FIELD(func_001D2B8C(base, arg1), int *, 0x3D8) == 0) ? 0 : 0xCCCCCCCC;
+            return (~M2C_FIELD(((GamMan *)base)->getACHRstat(arg1), int *, 0x3D8) == 0) ? 0 : 0xCCCCCCCC;
         }
         
         return var_v0;
@@ -2482,7 +2481,7 @@ extern "C" int func_002098E0(unsigned int arg0, int arg1, float *arg2)
     if (func_001D046C((int)&D_007812C0, arg1) == 0) {
         return 0;
     }
-    ACHRstat *obj = (ACHRstat *)func_001D2B8C((int)&D_007812C0, arg1);
+    ACHRstat *obj = (ACHRstat *)D_007812C0.getACHRstat(arg1);
     register char *base4 PS2_REG("$4") = (char *)&D_006E9840;
     char *scene = base4 + offsetof(MagSystem, m_scene);
     switch (arg0) {
@@ -3097,7 +3096,7 @@ extern double D_00301088;
 extern "C" int A368_func_001D1720(...) asm("func_001D1720");
 extern "C" int A368_func_001D17C8(...) asm("func_001D17C8");
 extern "C" int A368_func_001D1A5C(...) asm("func_001D1A5C");
-extern "C" int A368_func_001D1BEC(...) asm("func_001D1BEC");
+extern "C" int A368_detachActor(...) asm("detachActor__6GamManUiUi");
 extern "C" int A368_func_001D217C(...) asm("func_001D217C");
 extern "C" int A368_func_001DD00C(...) asm("func_001DD00C");
 extern "C" int A368_func_001DD194(...) asm("func_001DD194");
@@ -3287,7 +3286,7 @@ block_23:
         A368_func_001D1A5C((int)&D_007812C0, arg5, arg1, stack.sp0);
         break;
     case 44:
-        A368_func_001D1BEC((int)&D_007812C0, arg5, arg1);
+        A368_detachActor((int)&D_007812C0, arg5, arg1);
         break;
     case 50:
         return A368_func_00213E78((int)&D_007A4440, (unsigned int) arg1);

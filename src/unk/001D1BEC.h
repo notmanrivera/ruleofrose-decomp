@@ -22,7 +22,7 @@ extern DogActor D_006FE6A0[];
 extern int D_00724EA0[];
 
 extern "C" {
-void func_001D1BEC(GamMan *arg0, unsigned int arg1, unsigned int arg2);
+void detachActor__6GamManUiUi(GamMan *arg0, unsigned int arg1, unsigned int arg2);
 int func_001D1C80(GamMan *arg0, unsigned int arg1, int arg2, void *arg3);
 int func_001D1D5C(GamMan *arg0, unsigned int arg1, int arg2, void *arg3);
 void func_001D1E88(GamMan *arg0, unsigned int arg1, float fparg0);
@@ -39,11 +39,7 @@ void func_001D25E4(GamMan *arg0, int arg1);
 void func_001D2724(GamMan *arg0, unsigned int arg1, int arg2);
 void func_001D27DC(GamMan *arg0, unsigned int arg1, GamVec3 *arg2);
 void func_001D2A14(GamMan *arg0, unsigned int arg1, GamVec3 *arg2);
-int func_001D2AAC(GamMan *arg0, unsigned int arg1);
-int func_001D2ADC(GamMan *arg0, unsigned int arg1);
 int func_001D2B10(GamMan *arg0, int arg1);
-ACHRstat *func_001D2B8C(GamMan *arg0, unsigned int arg1);
-ObjStat *func_001D2BA8(GamMan *arg0, unsigned int arg1);
 FCHRstat *func_001D2C0C(GamMan *arg0, int arg1);
 ObjStat *func_001D2D00(GamMan *arg0, unsigned int arg1);
 int func_001D2D7C(GamMan *arg0, int arg1, int arg2);

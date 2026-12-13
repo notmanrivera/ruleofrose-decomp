@@ -54,7 +54,6 @@ extern const char *D_00298DE8[];
 extern "C" int func_00169B0C(const float *, const float *, float);
 extern int D_007B2140;
 extern "C" int func_001D046C(void *, unsigned int);
-extern "C" void *func_001D2BA8(void *, unsigned int);
 extern "C" void func_001DB520(void *, int, float *);
 extern "C" void attachActor__9MagSystemiii(void *, int, int, int);
 extern "C" void func_00133144(void *, int, int, int, int, unsigned int, float);
@@ -233,7 +232,7 @@ extern "C" int func_00169810(unsigned int arg0, unsigned int arg1)
 {
     if (func_001D046C(&D_007812C0, arg1) != 0) {
         int idx1 = func_001CBE38(&D_007812C0, arg1);
-        void *obj = func_001D2BA8(&D_007812C0, arg1);
+        void *obj = D_007812C0.getObjStat(arg1);
         if (obj != 0 && func_001D1720(&D_007812C0, arg1, 0x04000000) == 0) {
             float vec[4];
             vec[0] = vec[1] = vec[2] = vec[3] = 0.0f;

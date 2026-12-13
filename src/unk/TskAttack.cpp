@@ -3,7 +3,6 @@
 #include "sdk/string.h"
 #include "game/gamman.h"
 
-extern "C" void *func_001D2B8C(void *, int);
 extern "C" void func_001DA07C(void *);
 extern "C" int func_001E71FC(int, int, int, int, int, int, int, int, int);
 extern "C" int func_001F98C0(TskAttack *, int, int);
@@ -49,7 +48,7 @@ int TskAttack::tickTimer()
 
 void TskAttack::create(int theOid, void *theParam)
 {
-    char *obj = (char *)func_001D2B8C(&D_007812C0, theOid);
+    char *obj = (char *)D_007812C0.getACHRstat(theOid);
     func_001DA07C(obj);
     obj += 0x3E0;
     TskAttack *tsk = new TskAttack(theOid, theParam);

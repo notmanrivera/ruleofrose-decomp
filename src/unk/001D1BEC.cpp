@@ -26,12 +26,16 @@ void func_001DCD38(void *, int, int);
 static inline MagScene *getMagScene(MagSystem *sys) { return &sys->m_scene; }
 static inline void *getSceneNoiseObj(MagScene *scene) { return &scene->m_unk418C0[0x30]; }
 
-extern "C" void func_001D1BEC(GamMan *arg0, unsigned int arg1, unsigned int arg2)
+// GamMan::detachActor keeps extern "C" under its GCC 2 mangled name: as a
+// fifth member of GamMan (game/gamman.h) it made ee-gcc 2.96 compile the
+// matched code in snd/rxmpeg.cpp differently (main 63c098ca). hasACHR,
+// hasFCHR, getACHRstat and getObjStat below are real members.
+extern "C" void detachActor__6GamManUiUi(GamMan *arg0, unsigned int arg1, unsigned int arg2)
 {
     if (func_001D046C(arg0, arg1) != 0) {
         D_006E9840.attachActor(func_001CBE38(&D_007812C0, arg1), -1, 0);
         if (((arg2 >> 0x1C) & 3) == 1) {
-            func_001D2B8C(arg0, arg2)->m_attachID = -1;
+            arg0->getACHRstat(arg2)->m_attachID = -1;
         }
     }
 }
@@ -46,10 +50,10 @@ extern "C" int func_001D1C80(GamMan *arg0, unsigned int arg1, int arg2, void *ar
             func_001DB31C(func_001D2D00(arg0, arg1), arg2, arg3);
             break;
         case 1:
-            func_001DA228(func_001D2B8C(arg0, arg1), arg2, arg3);
+            func_001DA228(arg0->getACHRstat(arg1), arg2, arg3);
             break;
         case 2:
-            func_001DB31C(func_001D2BA8(arg0, arg1), arg2, arg3);
+            func_001DB31C(arg0->getObjStat(arg1), arg2, arg3);
             break;
         }
         return 0;
@@ -68,7 +72,7 @@ extern "C" int func_001D1D5C(GamMan *arg0, unsigned int arg1, int arg2, void *ar
         break;
     case 1:
         {
-            ACHRstat *obj = func_001D2B8C(arg0, arg1);
+            ACHRstat *obj = arg0->getACHRstat(arg1);
             func_001DA740(obj, arg2, arg3);
             if (arg2 == 0x18 && ((arg1 >> 0x17) & 0x1F) == 2) {
                 func_001D0EFC(arg0, obj, func_001D4A3C(arg0, arg1, 0), 0);
@@ -76,7 +80,7 @@ extern "C" int func_001D1D5C(GamMan *arg0, unsigned int arg1, int arg2, void *ar
         }
         break;
     case 2:
-        func_001DB520(func_001D2BA8(arg0, arg1), arg2, arg3);
+        func_001DB520(arg0->getObjStat(arg1), arg2, arg3);
         break;
     }
     return 1;
@@ -103,9 +107,9 @@ extern "C" float func_001D1F14(GamMan *arg0, unsigned int arg1)
 {
     switch ((arg1 >> 0x1C) & 3) {
     case 1:
-        return func_001D8C50(func_001D2B8C(arg0, arg1));
+        return func_001D8C50(arg0->getACHRstat(arg1));
     case 2:
-        return func_001D8C50(func_001D2BA8(arg0, arg1));
+        return func_001D8C50(arg0->getObjStat(arg1));
     default:
         return 0.0f;
     }
@@ -114,7 +118,7 @@ extern "C" float func_001D1F14(GamMan *arg0, unsigned int arg1)
 extern "C" void func_001D1F74(GamMan *arg0, unsigned int arg1, int arg2, int arg3)
 {
     if (((arg1 >> 0x1C) & 3) == 1) {
-        return func_001DAC8C(func_001D2B8C(arg0, arg1), arg2, arg3);
+        return func_001DAC8C(arg0->getACHRstat(arg1), arg2, arg3);
     }
 }
 
@@ -183,9 +187,9 @@ extern "C" int func_001D217C(GamMan *arg0, unsigned int arg1, int arg2)
     case 0:
         return func_001DB17C(func_001D2D00(arg0, arg1), arg2);
     case 1:
-        return func_001DB17C(func_001D2B8C(arg0, arg1), arg2);
+        return func_001DB17C(arg0->getACHRstat(arg1), arg2);
     case 2:
-        return func_001DB17C(func_001D2BA8(arg0, arg1), arg2);
+        return func_001DB17C(arg0->getObjStat(arg1), arg2);
     }
     return 0;
 }
@@ -198,10 +202,10 @@ extern "C" int func_001D2270(GamMan *arg0, unsigned int arg1, int arg2, int arg3
             func_001DB18C(func_001D2D00(arg0, arg1), arg2, arg3);
             break;
         case 1:
-            func_001DB18C(func_001D2B8C(arg0, arg1), arg2, arg3);
+            func_001DB18C(arg0->getACHRstat(arg1), arg2, arg3);
             break;
         case 2:
-            func_001DB18C(func_001D2BA8(arg0, arg1), arg2, arg3);
+            func_001DB18C(arg0->getObjStat(arg1), arg2, arg3);
             break;
         }
     }
@@ -215,10 +219,10 @@ extern "C" int func_001D2334(GamMan *arg0, unsigned int arg1, int arg2, int arg3
             func_001DB19C(func_001D2D00(arg0, arg1), arg2, arg3);
             break;
         case 1:
-            func_001DB19C(func_001D2B8C(arg0, arg1), arg2, arg3);
+            func_001DB19C(arg0->getACHRstat(arg1), arg2, arg3);
             break;
         case 2:
-            func_001DB19C(func_001D2BA8(arg0, arg1), arg2, arg3);
+            func_001DB19C(arg0->getObjStat(arg1), arg2, arg3);
             break;
         }
     }
@@ -332,7 +336,7 @@ extern "C" void func_001D27DC(GamMan *arg0, unsigned int arg1, GamVec3 *arg2)
     float z = arg2->z;
 
     if (((arg1 >> 0x1C) & 3) == 1) {
-        ACHRstat *obj = func_001D2B8C(arg0, arg1);
+        ACHRstat *obj = arg0->getACHRstat(arg1);
         func_001D8964(obj, &rot.x);
         rot.x += x;
         rot.y += y;
@@ -353,7 +357,7 @@ extern "C" void func_001D2A14(GamMan *arg0, unsigned int arg1, GamVec3 *arg2)
     ACHRstat *temp_v0;
 
     if (((arg1 >> 0x1C) & 3) == 1) {
-        temp_v0 = func_001D2B8C(arg0, arg1);
+        temp_v0 = arg0->getACHRstat(arg1);
         func_001D890C(temp_v0, &stack.x);
         stack.x += x;
         stack.y += y;
@@ -362,22 +366,22 @@ extern "C" void func_001D2A14(GamMan *arg0, unsigned int arg1, GamVec3 *arg2)
     }
 }
 
-extern "C" int func_001D2AAC(GamMan *arg0, unsigned int arg1)
+int GamMan::hasACHR(unsigned int arg1)
 {
     unsigned int idx = arg1 & 0x1FF;
     if (idx >= 0x80) {
         return 0;
     }
-    return arg0->m_achrTbl[idx] != 0;
+    return m_achrTbl[idx] != 0;
 }
 
-extern "C" int func_001D2ADC(GamMan *arg0, unsigned int arg1)
+int GamMan::hasFCHR(unsigned int arg1)
 {
     unsigned int idx = arg1 & 0x1FF;
     if (idx < 1 || idx >= 0x280) {
         return 0;
     }
-    return arg0->m_fchrTbl[idx] != 0;
+    return m_fchrTbl[idx] != 0;
 }
 
 extern "C" int func_001D2B10(GamMan *arg0, int arg1)
@@ -397,17 +401,17 @@ extern "C" int func_001D2B10(GamMan *arg0, int arg1)
     return 0;
 }
 
-extern "C" ACHRstat *func_001D2B8C(GamMan *arg0, unsigned int arg1)
+ACHRstat *GamMan::getACHRstat(unsigned int arg1)
 {
-    return arg0->m_achrTbl[arg1 & 0x1FF];
+    return m_achrTbl[arg1 & 0x1FF];
 }
 
-extern "C" ObjStat *func_001D2BA8(GamMan *arg0, unsigned int arg1)
+ObjStat *GamMan::getObjStat(unsigned int arg1)
 {
     ObjStat *var_v0;
 
-    if ((((arg1 >> 0x17) & 0x1F) != 5) || (var_v0 = func_001D2D00(arg0, arg1), (var_v0 == 0))) {
-        var_v0 = arg0->m_fchrTbl[arg1 & 0x1FF];
+    if ((((arg1 >> 0x17) & 0x1F) != 5) || (var_v0 = func_001D2D00(this, arg1), (var_v0 == 0))) {
+        var_v0 = m_fchrTbl[arg1 & 0x1FF];
     }
     return var_v0;
 }
@@ -677,7 +681,7 @@ extern "C" void func_001D35AC(GamMan *arg0, GamVec3 *arg1, GamList<ObjStat *> *a
 
 extern "C" void func_001D3A14(GamMan *arg0, unsigned int arg1)
 {
-    func_001D9F08(func_001D2B8C(arg0, arg1));
+    func_001D9F08(arg0->getACHRstat(arg1));
 }
 
 extern "C" void func_001D3A38(GamMan *arg0, int arg1)

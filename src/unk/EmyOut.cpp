@@ -159,7 +159,6 @@ extern "C" int func_00165074(EmyMain *self, float angle)
 }
 
 extern DogActor D_006FE6A0[];
-extern "C" float *func_001D2B8C(void *, unsigned int);
 extern "C" int func_001CBE38(void *, unsigned int);
 
 static inline float *getBone_5280(const char *name, float (*mat)[4], DogActor *actor)
@@ -179,7 +178,7 @@ extern "C" void func_00165280(EmyMain *arg0, float *arg1)
 {
     float sp[4];
     float mat[4][4];
-    float *temp_s3 = func_001D2B8C(&D_007812C0, arg0->m_id);
+    float *temp_s3 = (float *)D_007812C0.getACHRstat(arg0->m_id);
     copyVec_5280(arg1, getBone_5280("Bip01 Spine1", mat, &D_006FE6A0[func_001CBE38(&D_007812C0, arg0->m_id)]));
     func_001D890C((ObjStat *)temp_s3, sp);
     arg1[1] = sp[1];

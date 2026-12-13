@@ -294,7 +294,6 @@ extern "C" void func_001F184C(TskFrameFunc *, int, void *, int);
 extern "C" void func_001D5DA0(GamMan *, int);
 extern "C" void func_001D3588(GamMan *);
 extern "C" void func_0017756C(void *, int);
-extern "C" ObjStat *func_001D2BA8(GamMan *, unsigned int);
 struct Item1A6C0 {
     int unk0;
     int unk4;
@@ -341,8 +340,6 @@ struct DstEntry1F84 {
     Entry1F84 entry;
     int pad[8];
 };
-extern "C" int func_001D2AAC(int, unsigned int);
-extern "C" int func_001D2ADC(int, unsigned int);
 extern "C" int func_001D2B10(int, unsigned int);
 extern "C" int func_001D046C(int, unsigned int);
 extern "C" int func_001E0D70(void *, unsigned int);
@@ -388,7 +385,6 @@ extern "C" void func_001CBA0C(GamMan *, void *, int);
 extern "C" void func_001348B0(void *, int);
 extern "C" void func_00135594(void *, int);
 extern int D_002B8C90;
-extern "C" ACHRstat *func_001D2B8C(GamMan *, unsigned int);
 extern "C" void func_00191D74(void *, int, int);
 extern "C" int isWindowOpen__8MagScenei(void *, int);
 extern "C" int func_001DC48C(void *, int, int, int *);
@@ -2113,7 +2109,7 @@ INCLUDE_ASM("asm/nonmatchings/game/gamman", func_001C65E8);
 extern "C" void func_001C687C(GamMan *self, unsigned int theOID)
 {
     if (func_001D046C((int)self, theOID) != 0 && ((theOID >> 28) & 3) == 1) {
-        int attach = ((ObjStat *)func_001D2B8C(self, theOID))->get_attach_id();
+        int attach = ((ObjStat *)self->getACHRstat(theOID))->get_attach_id();
         if (attach != -1) {
             ((SceneStub_C5A5C *)D_006FBD80)->setActorHide(func_001CBE38((int)self, attach), 0);
         }
@@ -3183,7 +3179,7 @@ extern "C" int func_001C8CA4(GamMan *self, unsigned int theOID, unsigned short t
 extern "C" int func_001C8DC8(GamMan *self, unsigned int oid)
 {
     unsigned int kind = (oid >> 23) & 0x1F;
-    ObjStat *object = func_001D2BA8(self, oid);
+    ObjStat *object = self->getObjStat(oid);
     if (kind != 5) {
         return 0;
     }
@@ -3371,7 +3367,7 @@ extern "C" int func_001C96C8(GamMan *self, unsigned int oid)
 {
     register unsigned int kind PS2_REG("$16") = (oid >> 23) & 0x1F;
     if (kind - 4 < 2) {
-        ObjStat *object = func_001D2BA8(self, oid);
+        ObjStat *object = self->getObjStat(oid);
         if (object->m_chrID != -1) {
             if (kind == 4) {
                 if (object->m_flg & 1) {
@@ -4017,10 +4013,10 @@ extern "C" int func_001CAD88(int arg0, int arg1, int arg2, int arg3, int arg4)
             var_s3 = reinterpret_cast<int>(func_001D2D00(reinterpret_cast<GamMan *>(arg0), arg3));
             break;
         case 2:
-            var_s3 = reinterpret_cast<int>(func_001D2BA8(reinterpret_cast<GamMan *>(arg0), (unsigned int)arg3));
+            var_s3 = reinterpret_cast<int>(reinterpret_cast<GamMan *>(arg0)->getObjStat((unsigned int)arg3));
             break;
         case 1:
-            var_s3 = reinterpret_cast<int>(func_001D2B8C(reinterpret_cast<GamMan *>(arg0), (unsigned int)arg3));
+            var_s3 = reinterpret_cast<int>(reinterpret_cast<GamMan *>(arg0)->getACHRstat((unsigned int)arg3));
             break;
         default:
             break;
@@ -4060,7 +4056,7 @@ block_20:
 extern "C" int func_001CAF78(int arg0, unsigned short arg1, int arg2)
 {
     int sp0 = arg1;
-    int temp_s0 = reinterpret_cast<int>(func_001D2B8C(reinterpret_cast<GamMan *>(arg0), arg2));
+    int temp_s0 = reinterpret_cast<int>(reinterpret_cast<GamMan *>(arg0)->getACHRstat(arg2));
     func_001D966C(temp_s0);
     int sp4 = loadModel__9MagSystemii(&D_006E9840, arg1, -1);
     func_001CA598(arg0, sp4, arg2);
@@ -4124,7 +4120,7 @@ extern "C" void func_001CB24C(GamMan *arg0, int arg1)
         return setPlayer__9MagSystemii(&D_006E9840, arg1, 0);
     }
     arg0->m_unk21FCC = arg1;
-    temp_v0 = reinterpret_cast<int>(func_001D2B8C(arg0, (unsigned int)arg1));
+    temp_v0 = reinterpret_cast<int>(arg0->getACHRstat((unsigned int)arg1));
     arg0->m_pc = reinterpret_cast<ACHRstat *>(temp_v0);
     if (temp_v0 != 0) {
         func_001D9F10((ACHRstat *)temp_v0, 1);
@@ -4149,7 +4145,7 @@ extern "C" int func_001CB384(GamMan *arg0, int arg1)
         return func_00144334(0);
     }
     arg0->m_unk21FD0 = arg1;
-    temp_v0 = reinterpret_cast<int>(func_001D2B8C(arg0, (unsigned int) arg1));
+    temp_v0 = reinterpret_cast<int>(arg0->getACHRstat((unsigned int) arg1));
     arg0->m_dog = reinterpret_cast<ACHRstat *>(temp_v0);
     if (temp_v0 != 0) {
         reinterpret_cast<ACHRstat *>(temp_v0)->m_flg |= 0x10000;
@@ -4162,7 +4158,7 @@ extern "C" int func_001CB384(GamMan *arg0, int arg1)
 extern "C" void func_001CB424(GamMan *arg0, int arg1)
 {
     arg0->m_unk21FD8 = arg1;
-    arg0->m_murder = func_001D2B8C(arg0, arg1);
+    arg0->m_murder = arg0->getACHRstat(arg1);
 }
 
 extern "C" void func_001CB460(GamMan *arg0, int kind, void *data)
@@ -4455,10 +4451,10 @@ extern "C" int func_001CBE38(int arg0, unsigned int arg1)
     if (func_001D046C(arg0, arg1) != 0) {
         switch ((arg1 >> 28) & 3) {
         case 1:
-            var_v0 = (void *)func_001D2B8C(reinterpret_cast<GamMan *>(arg0), arg1);
+            var_v0 = (void *)reinterpret_cast<GamMan *>(arg0)->getACHRstat(arg1);
             break;
         case 2:
-            var_v0 = (void *)func_001D2BA8(reinterpret_cast<GamMan *>(arg0), arg1);
+            var_v0 = (void *)reinterpret_cast<GamMan *>(arg0)->getObjStat(arg1);
             break;
         case 0:
             var_v0 = func_001D2D00(reinterpret_cast<GamMan *>(arg0), arg1);
@@ -4480,10 +4476,10 @@ extern "C" unsigned short func_001CBEDC(GamMan *self, unsigned int oid)
     register ObjStat *object PS2_REG("$2");
     switch ((oid >> 28) & 3) {
     case 1:
-        object = func_001D2B8C(self, oid);
+        object = self->getACHRstat(oid);
         goto found;
     case 2:
-        object = func_001D2BA8(self, oid);
+        object = self->getObjStat(oid);
         goto found;
     case 0:
         object = func_001D2D00(self, oid);
@@ -4512,11 +4508,11 @@ extern "C" int func_001CBF4C(int arg0, unsigned int arg1)
     temp_a2 = (arg1 >> 0x1C) & 3;
     switch (temp_a2) {
     case 1:
-        var_v0 = reinterpret_cast<int>(func_001D2B8C(reinterpret_cast<GamMan *>(arg0), arg1));
+        var_v0 = reinterpret_cast<int>(reinterpret_cast<GamMan *>(arg0)->getACHRstat(arg1));
         var_v1 = -1;
         break;
     case 2:
-        var_v0 = reinterpret_cast<int>(func_001D2BA8(reinterpret_cast<GamMan *>(arg0), arg1));
+        var_v0 = reinterpret_cast<int>(reinterpret_cast<GamMan *>(arg0)->getObjStat(arg1));
         var_v1 = -1;
         break;
     default:
@@ -4735,7 +4731,7 @@ extern "C" void func_001CCC30(GamMan *self, int theOID)
         if (self->m_achrList.m_used.m_num == 0) {
             goto done;
         }
-        if (func_001D2AAC((int)self, oid) == 0) {
+        if (self->hasACHR(oid) == 0) {
             goto done;
         }
         ACHRstat *dog = self->m_dog;
@@ -4794,7 +4790,7 @@ extern "C" void func_001CCC30(GamMan *self, int theOID)
     }
     case 0:
     case 2:
-        if (self->m_fchrList.m_used.m_num != 0 && func_001D2ADC((int)self, oid) != 0) {
+        if (self->m_fchrList.m_used.m_num != 0 && self->hasFCHR(oid) != 0) {
             func_001D3588(self);
             func_001D5DA0(self, oid);
             func_001CC7C8(self, oid);
@@ -5535,10 +5531,10 @@ extern "C" int func_001CFBE4(int arg0, unsigned int arg1, int arg2)
         func_001DB7CC(reinterpret_cast<int>(func_001D2D00(reinterpret_cast<GamMan *>(arg0), arg1)), arg2);
         break;
     case 1:
-        func_001D89C4(reinterpret_cast<int>(func_001D2B8C(reinterpret_cast<GamMan *>(arg0), arg1)), arg2);
+        func_001D89C4(reinterpret_cast<int>(reinterpret_cast<GamMan *>(arg0)->getACHRstat(arg1)), arg2);
         break;
     case 2:
-        func_001DB7CC(reinterpret_cast<int>(func_001D2BA8(reinterpret_cast<GamMan *>(arg0), arg1)), arg2);
+        func_001DB7CC(reinterpret_cast<int>(reinterpret_cast<GamMan *>(arg0)->getObjStat(arg1)), arg2);
         break;
     }
 
@@ -5553,10 +5549,10 @@ extern "C" void func_001CFDA4(int arg0, unsigned int arg1, int arg2)
     register unsigned int a3 PS2_REG("$7") = v0 & 3;
     switch (a3) {
     case 1:
-        func_001D8FEC((ObjStat *)(func_001D2B8C(reinterpret_cast<GamMan *>(arg0), arg1)), arg2);
+        func_001D8FEC((ObjStat *)(reinterpret_cast<GamMan *>(arg0)->getACHRstat(arg1)), arg2);
         break;
     case 2:
-        func_001D8FEC((ObjStat *)(func_001D2BA8(reinterpret_cast<GamMan *>(arg0), arg1)), arg2);
+        func_001D8FEC((ObjStat *)(reinterpret_cast<GamMan *>(arg0)->getObjStat(arg1)), arg2);
         break;
     }
 }
@@ -5568,9 +5564,9 @@ extern "C" int func_001CFE1C(int arg0, unsigned int arg1)
     temp_a2 = (arg1 >> 0x1C) & 3;
     switch (temp_a2) {                              
     case 1:
-        return func_001D8DC4(reinterpret_cast<int>(func_001D2B8C(reinterpret_cast<GamMan *>(arg0), arg1)));
+        return func_001D8DC4(reinterpret_cast<int>(reinterpret_cast<GamMan *>(arg0)->getACHRstat(arg1)));
     case 2:
-        return func_001D8DC4(reinterpret_cast<int>(func_001D2BA8(reinterpret_cast<GamMan *>(arg0), arg1)));
+        return func_001D8DC4(reinterpret_cast<int>(reinterpret_cast<GamMan *>(arg0)->getObjStat(arg1)));
     }
 }
 
@@ -5630,7 +5626,7 @@ extern "C" void func_001CFE78(GamMan *self, unsigned int oid, float *rotation)
 
     switch ((oid >> 28) & 3) {
     case 1:
-        func_001D8A8C(reinterpret_cast<ObjStat *>(func_001D2B8C(self, oid)), rotation);
+        func_001D8A8C(reinterpret_cast<ObjStat *>(self->getACHRstat(oid)), rotation);
         break;
     case 0: {
         ObjStat *object = func_001D2D00(self, oid);
@@ -5640,7 +5636,7 @@ extern "C" void func_001CFE78(GamMan *self, unsigned int oid, float *rotation)
         break;
     }
     case 2: {
-        ObjStat *object = reinterpret_cast<ObjStat *>(func_001D2BA8(self, oid));
+        ObjStat *object = reinterpret_cast<ObjStat *>(self->getObjStat(oid));
         if (object != 0) {
             func_001DB898(object, rotation);
         }
@@ -5668,14 +5664,14 @@ extern "C" void func_001D024C(int self, unsigned int oid, float angle)
         break;
     }
     case 1: {
-        void *object = func_001D2B8C(reinterpret_cast<GamMan *>(self), oid);
+        void *object = reinterpret_cast<GamMan *>(self)->getACHRstat(oid);
         func_001D8964((ObjStat *)object, (float *)rotation);
         rotation[1] = angle;
         func_001D8A8C((ObjStat *)object, (float *)rotation);
         break;
     }
     case 2: {
-        void *object = func_001D2BA8(reinterpret_cast<GamMan *>(self), oid);
+        void *object = reinterpret_cast<GamMan *>(self)->getObjStat(oid);
         func_001DB774((ObjStat *)object, (float *)rotation);
         rotation[1] = angle;
         func_001DB898((ObjStat *)object, (float *)rotation);
@@ -5702,15 +5698,15 @@ extern "C" int func_001D046C(int arg0, unsigned int arg1)
     case 0:
         return func_001D2B10(arg0, arg1);
     case 1:
-        return func_001D2AAC(arg0, arg1);
+        return ((GamMan *)arg0)->hasACHR(arg1);
     case 2:
         if (((arg1 >> 23) & 0x1F) == 5) {
             if (func_001D2B10(arg0, arg1) != 0) {
                 return 1;
             }
-            return func_001D2ADC(arg0, arg1) != 0;
+            return ((GamMan *)arg0)->hasFCHR(arg1) != 0;
         }
-        return func_001D2ADC(arg0, arg1);
+        return ((GamMan *)arg0)->hasFCHR(arg1);
     default:
         return 0;
     }
@@ -5752,10 +5748,10 @@ extern "C" int func_001D05F4(int arg0, unsigned int arg1, int arg2)
         func_001DB71C(func_001D2D00(reinterpret_cast<GamMan *>(arg0), arg1), (float *)arg2);
         break;
     case 1:
-        func_001D890C((ObjStat *)func_001D2B8C(reinterpret_cast<GamMan *>(arg0), arg1), (float *)arg2);
+        func_001D890C((ObjStat *)reinterpret_cast<GamMan *>(arg0)->getACHRstat(arg1), (float *)arg2);
         break;
     case 2:
-        func_001DB71C((ObjStat *)func_001D2BA8(reinterpret_cast<GamMan *>(arg0), arg1), (float *)arg2);
+        func_001DB71C((ObjStat *)reinterpret_cast<GamMan *>(arg0)->getObjStat(arg1), (float *)arg2);
         break;
     }
 
@@ -5772,13 +5768,13 @@ extern "C" int func_001D06B8(int arg0, unsigned int arg1, int arg2)
     if (var_v0 != 0) {
         switch (temp_v1) {                          
         case 1:
-            func_001D8964((ObjStat *)(func_001D2B8C(reinterpret_cast<GamMan *>(arg0), arg1)), (float *)arg2);
+            func_001D8964((ObjStat *)(reinterpret_cast<GamMan *>(arg0)->getACHRstat(arg1)), (float *)arg2);
 block_6:
             var_v0 = (int) 1;
             
             return var_v0;
         case 2:
-            func_001DB774((ObjStat *)(func_001D2BA8(reinterpret_cast<GamMan *>(arg0), arg1)), (float *)arg2);
+            func_001DB774((ObjStat *)(reinterpret_cast<GamMan *>(arg0)->getObjStat(arg1)), (float *)arg2);
             goto block_6;
         default:
             return (int) 1;
@@ -5794,10 +5790,10 @@ extern "C" int func_001D0758(int arg0, unsigned int arg1, float *arg2)
     if (func_001D046C(arg0, arg1) != 0) {
         switch ((arg1 >> 28) & 3) {
         case 1:
-            actor = (void *)func_001D2B8C(reinterpret_cast<GamMan *>(arg0), arg1);
+            actor = (void *)reinterpret_cast<GamMan *>(arg0)->getACHRstat(arg1);
             break;
         case 2:
-            actor = (void *)func_001D2BA8(reinterpret_cast<GamMan *>(arg0), arg1);
+            actor = (void *)reinterpret_cast<GamMan *>(arg0)->getObjStat(arg1);
             break;
         }
         *arg2 = func_0010A650__8DogActor((void *)((char *)&D_006FE6A0 + static_cast<ObjStat *>(actor)->m_chrID * 0x4D0));
@@ -5814,10 +5810,10 @@ extern "C" void func_001D080C(int arg0, unsigned int arg1, int arg2)
     if (func_001D046C(arg0, arg1) != 0) {
         switch ((arg1 >> 28) & 3) {
         case 1:
-            actor = (void *)func_001D2B8C(reinterpret_cast<GamMan *>(arg0), arg1);
+            actor = (void *)reinterpret_cast<GamMan *>(arg0)->getACHRstat(arg1);
             break;
         case 2:
-            actor = (void *)func_001D2BA8(reinterpret_cast<GamMan *>(arg0), arg1);
+            actor = (void *)reinterpret_cast<GamMan *>(arg0)->getObjStat(arg1);
             break;
         }
         register void *a0 PS2_REG("$4");
@@ -5844,10 +5840,10 @@ extern "C" void func_001D091C(GamMan *self, unsigned int oid, float *box)
     if (func_001D046C((int)self, oid) != 0) {
         switch ((oid >> 28) & 3) {
         case 1:
-            object = (ObjStat *)func_001D2B8C(self, oid);
+            object = (ObjStat *)self->getACHRstat(oid);
             break;
         case 2:
-            object = (ObjStat *)func_001D2BA8(self, oid);
+            object = (ObjStat *)self->getObjStat(oid);
             break;
         }
 
@@ -5961,10 +5957,10 @@ extern "C" void func_001D0C64(GamMan *arg0, unsigned int arg1, GamColliQuad *arg
     if (func_001D046C((int)arg0, arg1) != 0) {
         switch ((arg1 >> 28) & 3) {
         case 1:
-            actor = (void *)func_001D2B8C(arg0, arg1);
+            actor = (void *)arg0->getACHRstat(arg1);
             break;
         case 2:
-            actor = (void *)func_001D2BA8(arg0, arg1);
+            actor = (void *)arg0->getObjStat(arg1);
             break;
         }
         float p1[4];
@@ -6099,7 +6095,7 @@ extern "C" int func_001D10D0(GamMan *self, unsigned int oid, int flags)
 
     switch ((oid >> 28) & 3) {
     case 1: {
-        ACHRstat *actor = func_001D2B8C(self, oid);
+        ACHRstat *actor = self->getACHRstat(oid);
         if (flags & 0x40) {
             actor->unsetFlg(0x10000080);
             func_001D8EA8(actor);
@@ -6147,7 +6143,7 @@ extern "C" int func_001D10D0(GamMan *self, unsigned int oid, int flags)
                 func_001D95C4(obj, 1);
             }
         }
-        obj = func_001D2BA8(self, oid);
+        obj = self->getObjStat(oid);
         if (obj != 0) {
             unsigned int objFlags = obj->getFlg() | flags;
             obj->updateFlg(objFlags);
@@ -6186,7 +6182,7 @@ extern "C" int func_001D1410(GamMan *self, unsigned int oid, int flags)
 
     switch ((oid >> 28) & 3) {
     case 1: {
-        ACHRstat *actor = (ACHRstat *)func_001D2B8C(self, oid);
+        ACHRstat *actor = (ACHRstat *)self->getACHRstat(oid);
         if (flags & 0x40) {
             func_001D5DA0(self, oid);
             actor->setFlg(0x10000080);
@@ -6223,7 +6219,7 @@ extern "C" int func_001D1410(GamMan *self, unsigned int oid, int flags)
         if (obj != 0) {
             obj->unsetFlg(flags);
         }
-        obj = (ObjStat *)func_001D2BA8(self, oid);
+        obj = (ObjStat *)self->getObjStat(oid);
         if (obj != 0) {
             obj->unsetFlg(flags);
             if (flags & 0x40) {
@@ -6270,10 +6266,10 @@ extern "C" int func_001D1720(GamMan *arg0, unsigned int arg1, int arg2)
             var_v0_2 = func_001D2D00(reinterpret_cast<GamMan *>(arg0), arg1);
             break;
         case 1:
-            var_v0_2 = (void *)func_001D2B8C(arg0, arg1);
+            var_v0_2 = (void *)arg0->getACHRstat(arg1);
             break;
         case 2:
-            var_v0_2 = (void *)func_001D2BA8(arg0, arg1);
+            var_v0_2 = (void *)arg0->getObjStat(arg1);
             break;
         default:
             return 0;
@@ -6287,7 +6283,7 @@ extern "C" int func_001D17C8(int arg0, unsigned int arg1, unsigned int arg2)
 {
     switch ((arg1 >> 0x1C) & 3) {
     case 1:
-        return (reinterpret_cast<ACHRstat *>(func_001D2B8C(reinterpret_cast<GamMan *>(arg0), arg1))->m_unk3EC[arg2 >> 24] & arg2 & 0xFFFFFF) != 0;
+        return (reinterpret_cast<ACHRstat *>(reinterpret_cast<GamMan *>(arg0)->getACHRstat(arg1))->m_unk3EC[arg2 >> 24] & arg2 & 0xFFFFFF) != 0;
     case 2:
         return 0;
     default:
@@ -6301,7 +6297,7 @@ extern "C" void func_001D1838(GamMan *self, unsigned int arg1, unsigned int arg2
     register unsigned int a3 PS2_REG("$7") = v0 & 3;
     switch (a3) {
     case 1: {
-        register char *ret PS2_REG("$2") = (char *)func_001D2B8C(self, arg1);
+        register char *ret PS2_REG("$2") = (char *)self->getACHRstat(arg1);
         int mask = arg2 & 0x00FFFFFF;
         register int idx PS2_REG("$3") = (arg2 >> 24) << 2;
         idx += (int)ret;
@@ -6310,7 +6306,7 @@ extern "C" void func_001D1838(GamMan *self, unsigned int arg1, unsigned int arg2
         break;
     }
     case 2:
-        *(int *)((char *)func_001D2BA8(self, arg1) + 0x120) |= arg2;
+        *(int *)((char *)self->getObjStat(arg1) + 0x120) |= arg2;
         break;
     default:
         break;
@@ -6323,7 +6319,7 @@ extern "C" void func_001D18C4(GamMan *self, unsigned int arg1, unsigned int arg2
     register unsigned int a3 PS2_REG("$7") = v0 & 3;
     switch (a3) {
     case 1: {
-        register char *ret PS2_REG("$2") = (char *)func_001D2B8C(self, arg1);
+        register char *ret PS2_REG("$2") = (char *)self->getACHRstat(arg1);
         int mask = arg2 & 0x00FFFFFF;
         register int idx PS2_REG("$3") = (arg2 >> 24) << 2;
         idx += (int)ret;
@@ -6332,7 +6328,7 @@ extern "C" void func_001D18C4(GamMan *self, unsigned int arg1, unsigned int arg2
         break;
     }
     case 2:
-        *(int *)((char *)func_001D2BA8(self, arg1) + 0x120) &= ~arg2;
+        *(int *)((char *)self->getObjStat(arg1) + 0x120) &= ~arg2;
         break;
     default:
         break;
@@ -6346,7 +6342,7 @@ extern "C" int func_001D1958(int arg0, unsigned int arg1)
     temp_a2 = (arg1 >> 0x1C) & 3;
     switch (temp_a2) {                              
     case 1:
-        return func_001D9F40(reinterpret_cast<int>(func_001D2B8C(reinterpret_cast<GamMan *>(arg0), arg1)));
+        return func_001D9F40(reinterpret_cast<int>(reinterpret_cast<GamMan *>(arg0)->getACHRstat(arg1)));
     case 2:
         return 0;
     default:
@@ -6361,7 +6357,7 @@ extern "C" int func_001D19A8(int arg0, unsigned int arg1)
     temp_a2 = (arg1 >> 0x1C) & 3;
     switch (temp_a2) {                              
     case 1:
-        return func_001D9F84((ACHRstat *)(func_001D2B8C(reinterpret_cast<GamMan *>(arg0), arg1)));
+        return func_001D9F84((ACHRstat *)(reinterpret_cast<GamMan *>(arg0)->getACHRstat(arg1)));
     case 2:
         return 0;
     default:
@@ -6376,7 +6372,7 @@ extern "C" int func_001D19F8(int arg0, unsigned int arg1)
     temp_a2 = (arg1 >> 0x1C) & 3;
     switch (temp_a2) {                              
     case 1:
-        return func_001DA05C((ACHRstat *)(func_001D2B8C(reinterpret_cast<GamMan *>(arg0), arg1)));
+        return func_001DA05C((ACHRstat *)(reinterpret_cast<GamMan *>(arg0)->getACHRstat(arg1)));
     case 2:
         return 0;
     default:
@@ -6429,7 +6425,7 @@ extern "C" void func_001D1A5C(GamMan *self, unsigned int oid1, unsigned int oid2
         } else {
             attachActor__9MagSystemiii(&D_006E9840, chr1, chr2, node);
             if (((oid2 >> 28) & 3) == 1) {
-                *(unsigned int *)((char *)func_001D2B8C(self, oid2) + 0x254) = oid1;
+                *(unsigned int *)((char *)self->getACHRstat(oid2) + 0x254) = oid1;
             }
         }
     }

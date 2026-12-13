@@ -108,7 +108,7 @@ INCLUDE_ASM("asm/nonmatchings/unk/TskDamage", func_001F9E58);
 
 extern "C" void func_001FA5BC(int arg0, void *arg1, int *arg2, int arg3)
 {
-    ACHRstat *obj = func_001D2B8C(&D_007812C0, (unsigned int)arg0);
+    ACHRstat *obj = D_007812C0.getACHRstat((unsigned int)arg0);
     if (!(obj->m_flg & 0x400)) {
         int *unk3E0 = &obj->m_unk3E0;
         func_00163E10(&D_007B2140, arg0, 1);

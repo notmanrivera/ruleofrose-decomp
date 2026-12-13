@@ -30,7 +30,6 @@ extern "C" int func_0010B1B0__8DogActoriifii(void *, int, int, float, int, int);
 extern "C" void func_0016A594(int, float *);
 extern "C" void func_00180EA8(void *, int);
 extern "C" int func_001D046C(void *, int);
-extern "C" TskEnemyTurnObj *func_001D2B8C(void *, int);
 extern "C" void func_00203684(TskEnemyTurn *, float *);
 extern "C" void func_00203828(TskEnemyTurn *, float *);
 extern "C" void func_00203A28(TskEnemyTurn *, float *);
@@ -78,7 +77,7 @@ extern "C" void func_0020350C(TskEnemyTurn *self, TskEnemyTurnParam *arg1)
     self->m_active = 1;
     int oid = arg1->m_oid;
     self->m_oid = oid;
-    int chrId = func_001D2B8C(&D_007812C0, oid)->m_chrID;
+    int chrId = ((TskEnemyTurnObj *)D_007812C0.getACHRstat(oid))->m_chrID;
     self->m_chrID = chrId;
     self->m_actor = (DogActor *)&D_006FE6A0[chrId];
     int *done = arg1->m_donePtr;

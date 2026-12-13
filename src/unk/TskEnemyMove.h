@@ -145,7 +145,6 @@ int func_001D05F4(GamMan *, unsigned int, float *);
 void func_001D06B8(GamMan *, unsigned int, float *);
 int func_001D19A8(GamMan *, unsigned int);
 void func_001D1C80(GamMan *, unsigned int, int, void *);
-ACHRstat *func_001D2B8C(GamMan *, unsigned int);
 float func_001D4A3C(GamMan *, unsigned int, int);
 float func_001D4AEC(GamMan *, unsigned int, int);
 int func_001D5A0C(GamMan *, float *, unsigned int, int, int, void *);

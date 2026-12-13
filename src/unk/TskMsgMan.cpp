@@ -47,7 +47,6 @@ extern "C" int func_001A0BA0(MnuSub104 *);
 extern "C" int func_001A06D4(MnuSub104 *, int);
 extern "C" void func_001CF95C(GamMan *);
 extern "C" int func_001CBE38(GamMan *, unsigned int);
-extern "C" ACHRstat *func_001D2B8C(GamMan *, unsigned int);
 extern "C" int func_001D05F4(GamMan *, unsigned int, float *);
 extern "C" void func_001D06B8(GamMan *, unsigned int, float *);
 extern "C" void sceVu0AddVector(float *, float *, const float *);
@@ -62,7 +61,6 @@ extern "C" float func_001F6C14(int, float);
 extern "C" int func_001F6B8C(float, float);
 extern "C" void func_001F6308(int, int, int, int, unsigned int, int, float);
 extern "C" float func_001D4A3C(GamMan *, unsigned int, int *);
-extern "C" int func_001D2BA8(int, unsigned int);
 extern "C" void func_00135494(MagScene *, int, int);
 extern "C" void func_00135418(MagScene *, int, int);
 extern "C" void func_001351B0(MagScene *, int, int);
@@ -222,7 +220,7 @@ extern "C" void func_001E9A3C(TskMoveTypeGen *param0, unsigned int arg1, int par
     float *rate = &arg0->m_unk74;
     arg0->m_oid = arg1;
     *(void **)arg0 = vtbl_TskMoveTypeGen;
-    ObjStat *actor = func_001D2B8C(&D_007812C0, arg1);
+    ObjStat *actor = D_007812C0.getACHRstat(arg1);
     arg0->m_obj = actor;
     int no = actor->getChrID();
     arg0->m_type = arg2;
@@ -560,7 +558,7 @@ extern "C" void func_001EB63C(int arg0, int arg1, int arg2, int arg3, int arg4, 
     M2C_FIELD(arg0, void **, 0) = vtbl_TskMoveTypeRound;
     M2C_FIELD(arg0, int *, 8) = arg1;
     register int man PS2_REG("$21") = (int)&D_006FBD80;
-    int obj = (int)func_001D2B8C(&D_007812C0, arg1);
+    int obj = (int)D_007812C0.getACHRstat(arg1);
     float one = 1.0f;
     M2C_FIELD(arg0, int *, 4) = obj;
     register int stride PS2_REG("$22") = 0x4D0;
@@ -974,7 +972,7 @@ extern "C" void func_001EC344(TskMovePointPath *arg0, int arg1, unsigned int arg
 
     *(void **)arg0 = vtbl_TskMovePointPath;
     arg0->m_oid = arg1;
-    temp_v0 = func_001D2B8C(&D_007812C0, arg1);
+    temp_v0 = D_007812C0.getACHRstat(arg1);
     p40 = arg0->m_pos.f;
     arg0->m_obj = temp_v0;
     p50 = arg0->m_rot.f;
@@ -1150,7 +1148,7 @@ extern "C" void func_001EC940(int arg0, int arg1, int arg2, int arg3, int arg4, 
 
     M2C_FIELD(arg0, void **, 0) = vtbl_TskMoveSectaFindPath;
     M2C_FIELD(arg0, int *, 8) = arg1;
-    temp_v0 = (int)func_001D2B8C(&D_007812C0, arg1);
+    temp_v0 = (int)D_007812C0.getACHRstat(arg1);
     M2C_FIELD(arg0, int *, 4) = temp_v0;
     M2C_FIELD(arg0, int *, 0xC) = (int) M2C_FIELD(temp_v0, int *, 0x108);
     func_001DA228((ACHRstat *)temp_v0, 0x1100, (void *)(arg0 + 0x29C));
@@ -1451,7 +1449,7 @@ extern "C" void func_001ED998(int arg0, int arg1, int arg2, int arg3, int a4, in
     M2C_FIELD(arg0, int *, 8) = arg1;
     temp_s4 = temp_s6 == 0;
     M2C_FIELD(arg0, void **, 0) = vtbl_TskMoveSecta;
-    temp_v0 = (int)func_001D2B8C(&D_007812C0, arg1);
+    temp_v0 = (int)D_007812C0.getACHRstat(arg1);
     M2C_FIELD(arg0, int *, 4) = temp_v0;
     M2C_FIELD(arg0, int *, 0x3C) = arg3;
     M2C_FIELD(arg0, int *, 0x14) = (int) M2C_FIELD(temp_v0, int *, 0x108);
@@ -1908,7 +1906,7 @@ extern "C" void func_001EEAEC(TskMovePhysic *arg0, unsigned int arg1)
     case 1:
         break;
     case 2:
-        arg0->m_obj = (ObjStat *)func_001D2BA8((int)&D_007812C0, arg1);
+        arg0->m_obj = (ObjStat *)D_007812C0.getObjStat(arg1);
         *(m2c_block8 *)&arg0->m_func = *(m2c_block8 *)&D_002FDFB0;
         arg0->m_chrID = arg0->m_obj->getChrID();
         break;
@@ -2146,7 +2144,7 @@ extern "C" void func_001EF184(int arg0, unsigned int arg1, int arg2, int arg3, i
         return;
     }
     if (((arg1 >> 0x1C) & 3) == 1) {
-        temp_v0 = (int)func_001D2B8C(&D_007812C0, arg1);
+        temp_v0 = (int)D_007812C0.getACHRstat(arg1);
         M2C_FIELD(arg0, int *, 4) = temp_v0;
         M2C_FIELD(arg0, int *, 0x14) = (int) M2C_FIELD(temp_v0, int *, 0x108);
     }
@@ -2596,7 +2594,7 @@ extern "C" void func_001F0434(int arg0, unsigned int arg1, int arg2, int arg3, f
     if (angle > maxAngle) angle -= cF0434_2FE160;
     M2C_FIELD(arg0, float *, 0x30) = angle;
     M2C_FIELD(arg0, int *, 0x40) = arg4;
-    int obj = (int)func_001D2B8C((GamMan *)manager, actorId);
+    int obj = (int)((GamMan *)manager)->getACHRstat(actorId);
     M2C_FIELD(arg0, int *, 0x44) = arg3;
     M2C_FIELD(arg0, int *, 0x54) = obj;
     M2C_FIELD(arg0, int *, 0x4C) = 0;
@@ -2890,7 +2888,7 @@ extern "C" void func_001F0E90(unsigned int arg0, float fparg0, int arg1)
     int *slot;
     int temp_v0_2;
 
-    slot = (int *)((char *)func_001D2B8C(&D_007812C0, arg0) + 0x3D8);
+    slot = (int *)((char *)D_007812C0.getACHRstat(arg0) + 0x3D8);
     if (func_001E7D7C(&D_007A3D80, *slot) != 0) {
         func_001E7724(&D_007A3D80, *slot);
         *slot = -1;
@@ -2975,7 +2973,7 @@ extern "C" void func_001F1298(unsigned int arg0, float fparg0, int arg1, float f
     int *slot;
     int temp_v0_2;
 
-    slot = (int *)((char *)func_001D2B8C(&D_007812C0, arg0) + 0x3D8);
+    slot = (int *)((char *)D_007812C0.getACHRstat(arg0) + 0x3D8);
     if (func_001E7D7C(&D_007A3D80, *slot) != 0) {
         func_001E7724(&D_007A3D80, *slot);
         *slot = -1;
@@ -2992,7 +2990,7 @@ extern "C" void func_001F13A8(unsigned int arg0, int arg1, int arg2, float fparg
     int *slot;
     int temp_v0_2;
 
-    slot = (int *)((char *)func_001D2B8C(&D_007812C0, arg0) + 0x3D8);
+    slot = (int *)((char *)D_007812C0.getACHRstat(arg0) + 0x3D8);
     if (func_001E7D7C(&D_007A3D80, *slot) != 0) {
         func_001E7724(&D_007A3D80, *slot);
         *slot = -1;
@@ -3008,7 +3006,7 @@ extern "C" void func_001F13A8(unsigned int arg0, int arg1, int arg2, float fparg
 #ifdef NON_MATCHING
 extern "C" void func_001F14CC(unsigned int arg0, int arg1, int arg2, int arg3, float fparg0, float fparg1, float fparg2)
 {
-    int *slot = (int *)((char *)func_001D2B8C(&D_007812C0, arg0) + 0x3D8);
+    int *slot = (int *)((char *)D_007812C0.getACHRstat(arg0) + 0x3D8);
     int task;
 
     if (func_001E7D7C(&D_007A3D80, *slot) != 0) {
@@ -3038,7 +3036,7 @@ extern "C" void func_001F1670(unsigned int arg0, int arg1, int arg2, float fparg
     float diff;
     int task;
 
-    slot = (int *)((char *)func_001D2B8C(&D_007812C0, arg0) + 0x3D8);
+    slot = (int *)((char *)D_007812C0.getACHRstat(arg0) + 0x3D8);
     if (func_001E7D7C(&D_007A3D80, *slot) != 0) {
         func_001E7724(&D_007A3D80, *slot);
         *slot = -1;
@@ -4107,7 +4105,7 @@ extern "C" void func_001F47F0(TskSeqEvent *arg0, int arg1, int arg2, const TskSe
         arg0->m_frameCnt = 0;
         arg0->m_frameMax = params->m_frameMax;
         arg0->m_colScaleDist = params->m_colScaleDist;
-        arg0->m_obj = func_001D2B8C(&D_007812C0, (unsigned int)arg1);
+        arg0->m_obj = D_007812C0.getACHRstat((unsigned int)arg1);
         if (!(arg0->m_colScaleDist <= 1.0f)) {
             *(m2c_block8 *)&arg0->m_func = *(m2c_block8 *)&D_002FE5E8;
             return;
@@ -4481,7 +4479,7 @@ INCLUDE_RODATA("asm/nonmatchings/unk/TskMsgMan", D_002FE6B8);
 #ifdef NON_MATCHING
 extern "C" void X_func_0010EBA0__8DogActorif(int, int, float) asm("func_0010EBA0__8DogActorif");
 extern "C" int func_001F5680(int arg0, unsigned int arg1) {
-    int obj = (int)func_001D2B8C(&D_007812C0, arg0);
+    int obj = (int)D_007812C0.getACHRstat(arg0);
     int id = M2C_FIELD(obj, int *, 0x108);
     int *flags = (int *)(obj + 0x3EC);
     int node = -1;
