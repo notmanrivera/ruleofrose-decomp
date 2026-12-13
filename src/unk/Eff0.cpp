@@ -188,7 +188,7 @@ extern "C" int func_0021E688(int);
 extern "C" int func_0021E690(int, void *, void *);
 extern "C" void func_00237A40(void *, void *, void *);
 
-extern "C" int func_0016A8A4(int arg0, int arg1)
+int emyPlaySound(unsigned int arg0, int arg1)
 {
     float pos[4];
     int id;

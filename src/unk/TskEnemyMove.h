@@ -126,7 +126,6 @@ int func_001640E8(EmyManager *);
 int func_00169A98(const float *, const float *, float);
 int func_00169F94(unsigned int, unsigned short, unsigned int, float);
 void func_0016A594(unsigned int, float *);
-int func_0016A8A4(unsigned int, int);
 
 // SctMap / SctLayer navigation.
 void func_0017C340(SctMap *, float *, SctCell **, int, float, float);
@@ -206,6 +205,8 @@ void func_00202FE4(TskEnemyMove *, float *);
 void func_0020313C(TskEnemyMove *, unsigned int, float *);
 
 } // extern "C"
+
+int emyPlaySound(unsigned int theOid, int theSound);   // unk/Eff0.cpp
 
 inline int TskEnemyMove::set_random(int v)
 {

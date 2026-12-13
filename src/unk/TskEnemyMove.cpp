@@ -865,13 +865,13 @@ extern "C" void func_00202FE4(TskEnemyMove *arg0, float *arg1)
     case 3:
     case 4:
     case 5:
-        arg0->m_sndHandle = func_0016A8A4(arg0->m_oid, 0xC);
+        arg0->m_sndHandle = emyPlaySound(arg0->m_oid, 0xC);
         break;
     case 6:
-        arg0->m_sndHandle = func_0016A8A4(arg0->m_oid, D_002FF5C0[func_0010423C(0, 0xF)]);
+        arg0->m_sndHandle = emyPlaySound(arg0->m_oid, D_002FF5C0[func_0010423C(0, 0xF)]);
         break;
     case 10:
-        arg0->m_sndHandle = func_0016A8A4(arg0->m_oid, D_002FF600[func_0010423C(0, 3)]);
+        arg0->m_sndHandle = emyPlaySound(arg0->m_oid, D_002FF600[func_0010423C(0, 3)]);
         break;
     }
     func_001640AC(&D_007B2140, arg0->m_oid, 1);

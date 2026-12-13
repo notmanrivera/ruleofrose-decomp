@@ -1694,3 +1694,6 @@ __9EffWater1 = 0x0017A918; // type:func
 effRand__Fv = 0x0016AD94; // type:func
 // effApplyAmbient__FPf: multiplies an RGB(A) by DogLightPool ambient 0's color
 effApplyAmbient__FPf = 0x0016AF20; // type:func
+// unk/Eff0.cpp (enemy code just before Eff0), free function.
+// emyPlaySound__FUii: gets the oid's position (func_0016A594), looks up the sound id for (oid, index) in EmyManager (func_00163EA0) and plays it there (GamSnd func_001E4EBC); returns the handle; TskEnemyMove/TskEnemyTurn/001FD424 call it with (m_oid, index)
+emyPlaySound__FUii = 0x0016A8A4; // type:func

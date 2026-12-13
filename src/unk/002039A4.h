@@ -55,7 +55,6 @@ void func_0020E63C(void *, int);
 int func_00180CA8(SndMan *, int);
 int func_00180EA8(SndMan *, int);
 int func_0010423C(int, int);
-int func_0016A8A4(int, int);
 int func_00169A98(const float *, const float *, float);
 void func_0016A594(int, float *);
 int func_001D05F4(GamMan *, int, float *);
@@ -77,5 +76,7 @@ void func_00204014(GamTaskBase *);
 void func_0020406C(GamTaskBase *, unsigned int);
 void func_00204090(GamTaskBase *);
 }
+
+int emyPlaySound(unsigned int theOid, int theSound);   // unk/Eff0.cpp
 
 #endif

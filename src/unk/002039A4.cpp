@@ -56,13 +56,13 @@ extern "C" void func_00203A28(TskEnemyTurn *self, const float *pos)
     case 3:
     case 4:
     case 5:
-        self->m_sndHandle = func_0016A8A4(self->m_oid, 0xC);
+        self->m_sndHandle = emyPlaySound(self->m_oid, 0xC);
         break;
     case 6:
-        self->m_sndHandle = func_0016A8A4(self->m_oid, D_002FF6A8[func_0010423C(0, 0xF)]);
+        self->m_sndHandle = emyPlaySound(self->m_oid, D_002FF6A8[func_0010423C(0, 0xF)]);
         break;
     case 10:
-        self->m_sndHandle = func_0016A8A4(self->m_oid, D_002FF6E8[func_0010423C(0, 3)]);
+        self->m_sndHandle = emyPlaySound(self->m_oid, D_002FF6E8[func_0010423C(0, 3)]);
         break;
     }
 }

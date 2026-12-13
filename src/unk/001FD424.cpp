@@ -15,7 +15,7 @@ extern "C" int func_001FD424(TskEnemyAct *arg0)
     DogActor *actor = &D_006FE6A0[arg0->m_chrID];
     switch (arg0->m_step) {
     case 0:
-        func_0016A8A4(arg0->m_oid, 0xB);
+        emyPlaySound(arg0->m_oid, 0xB);
         func_001F5BDC(arg0->m_oid, arg0->m_mtnNo, -1, 0, 0, 1.0f / 60.0f, actor->func_0010A650());
         arg0->m_step = 1;
         arg0->m_timer = 0;
@@ -40,7 +40,7 @@ extern "C" int func_001FD424(TskEnemyAct *arg0)
                 func_001FAC60(0xB, arg0->m_oid, 0, 0, arg0->m_unk3C, dogOid, 0);
             }
             if (hit != 0) {
-                func_0016A8A4(arg0->m_oid, 1);
+                emyPlaySound(arg0->m_oid, 1);
             }
         }
         if (arg0->m_timer == arg0->m_unk48) {
@@ -70,7 +70,7 @@ extern "C" int func_001FD6BC(TskEnemyAct *arg0)
     DogActor *actor = &D_006FE6A0[arg0->m_chrID];
     switch (arg0->m_step) {
     case 0:
-        func_0016A8A4(arg0->m_oid, 0xB);
+        emyPlaySound(arg0->m_oid, 0xB);
         func_001F5BDC(arg0->m_oid, arg0->m_mtnNo, -1, 0, 0, 1.0f / 60.0f, actor->func_0010A650());
         arg0->m_step++;
         arg0->m_timer = 0;
@@ -103,7 +103,7 @@ extern "C" int func_001FD6BC(TskEnemyAct *arg0)
                 func_001FAC60(0xB, arg0->m_oid, 0, 0, arg0->m_unk3C, dogOid, 0);
             }
             if (hit != 0) {
-                func_0016A8A4(arg0->m_oid, 3);
+                emyPlaySound(arg0->m_oid, 3);
             }
         }
         if (arg0->m_timer == arg0->m_unk48) {
@@ -143,7 +143,7 @@ extern "C" int func_001FD9BC(TskEnemyAct *arg0)
     DogActor *actor = D_006FBD80.getActor(arg0->m_chrID);
     switch (arg0->m_step) {
     case 0:
-        func_0016A8A4(arg0->m_oid, 0xB);
+        emyPlaySound(arg0->m_oid, 0xB);
         func_001F5BDC(arg0->m_oid, arg0->m_mtnNo, -1, 0, 0, 1.0f / 60.0f, actor->func_0010A650());
         arg0->m_step++;
         arg0->m_timer = 0;
@@ -970,7 +970,7 @@ extern "C" int func_001FFCE0(TskEnemyAct *arg0)
     DogActor *actor = &D_006FE6A0[arg0->m_chrID];
     switch (arg0->m_step) {
     case 0:
-        func_0016A8A4(arg0->m_oid, 0x13);
+        emyPlaySound(arg0->m_oid, 0x13);
         func_001F5BDC(arg0->m_oid, arg0->m_mtnNo, -1, 0, 0, 1.0f / 60.0f, actor->func_0010A650());
         arg0->m_step++;
         arg0->m_timer = 0;
@@ -1002,7 +1002,7 @@ extern "C" int func_001FFCE0(TskEnemyAct *arg0)
                 hit = 1;
                 func_001FAC60(0xB, arg0->m_oid, 0, 0, arg0->m_unk3C, dogOid, 0);
             }
-            func_0016A8A4(arg0->m_oid, (hit != 0) ? 0x10 : 0xF);
+            emyPlaySound(arg0->m_oid, (hit != 0) ? 0x10 : 0xF);
         }
         if (arg0->m_timer == arg0->m_unk48) {
             arg0->m_step = 20;
