@@ -364,6 +364,7 @@ public:
     int m_param;                        // +0x10
     unsigned char m_pad14[0x2C];
 
+    TskGenFrameFunc(int theMode, void *theParam, int theUnused);
     virtual void init() {}
     virtual int exec(int, int, void *);
     virtual void term() {}

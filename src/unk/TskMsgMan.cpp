@@ -3882,12 +3882,11 @@ extern "C" int func_001F3D98(int arg0) {
 INCLUDE_ASM("asm/nonmatchings/unk/TskMsgMan", func_001F3D98);
 #endif
 
-extern "C" void func_001F4088(TskGenFrameFunc *arg0, int arg1, int arg2)
+TskGenFrameFunc::TskGenFrameFunc(int theMode, void *theParam, int theUnused)
 {
-    arg0->m_param = arg2;
-    *(void **)arg0 = vtbl_TskGenFrameFunc;
-    if (arg1 == 1) {
-        *(m2c_block8 *)&arg0->m_func = *(m2c_block8 *)&D_002FE588;
+    m_param = (int)theParam;
+    if (theMode == 1) {
+        *(m2c_block8 *)&m_func = *(m2c_block8 *)&D_002FE588;
     }
 }
 

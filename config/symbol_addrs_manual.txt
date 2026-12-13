@@ -1634,3 +1634,6 @@ create__9TskAttackiPv = 0x001F9D90; // type:func
 // unk/TskDamage.cpp, TskDamage (an enemy's damage reaction run as a GamTaskMan task, type 0x12).
 // __9TskDamageiPvPii: stores _vt$9TskDamage, then func_001F9E58(this, args); func_001FA5BC news 0x80 bytes for it
 __9TskDamageiPvPii = 0x001F9E38; // type:func
+// unk/TskMsgMan.cpp, TskGenFrameFunc.
+// __15TskGenFrameFunciPvi: stores param at +0x10 and _vt$15TskGenFrameFunc; mode 1 loads the PTMF at +0x08 from D_002FE588; TskSnd news one
+__15TskGenFrameFunciPvi = 0x001F4088; // type:func
