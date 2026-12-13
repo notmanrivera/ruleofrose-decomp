@@ -27,16 +27,6 @@ extern "C" int func_0017EA44(void *, int);
 extern "C" int func_001DB8E8(char *, int, int);
 extern int D_00298EE0;
 extern int D_006E9640;
-struct Header1F84 {
-    int data[8];
-};
-struct Entry1F84 {
-    int data[12];
-};
-struct DstEntry1F84 {
-    Entry1F84 entry;
-    int pad[8];
-};
 extern "C" int func_001D2AAC(int, unsigned int);
 extern "C" int func_001D2ADC(int, unsigned int);
 extern "C" int func_001D2B10(int, unsigned int);
