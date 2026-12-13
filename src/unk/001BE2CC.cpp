@@ -115,16 +115,19 @@ extern "C" void __10FileReader(FileReader *arg0)
     arg0->m_unk04 = -1;
 }
 
-extern "C" int func_001BE414(FileReader *);
+extern "C" int close__10FileReader(FileReader *);
 
 FileReader::~FileReader()
 {
     if (m_unk04 >= 0) {
-        func_001BE414(this);
+        close__10FileReader(this);
     }
 }
 
-extern "C" int func_001BE338(FileReader *arg0, const char *arg1)
+// FileReader::open, read and close stay extern "C" here under their GCC 2
+// mangled names. Declared as members in utl/filereader.h on their own they
+// change matched code in mnu/mnuSelectLanguage.cpp.
+extern "C" int open__10FileReaderPCc(FileReader *arg0, const char *arg1)
 {
     arg0->m_unk04 = func_00243788(arg1, 0x8001);
     return 0;
@@ -135,7 +138,7 @@ extern "C" int func_001BE36C(FileReader *arg0, int arg1, void *arg2, int arg3)
     return rxFileRead(arg1, arg2, arg3);
 }
 
-extern "C" int func_001BE38C(FileReader *arg0, void *arg1, int arg2)
+extern "C" int read__10FileReaderPvi(FileReader *arg0, void *arg1, int arg2)
 {
     int temp_v1;
 
@@ -157,7 +160,7 @@ extern "C" int func_001BE3C4(FileReader *arg0, int arg1)
     return 2;
 }
 
-extern "C" int func_001BE414(FileReader *arg0)
+extern "C" int close__10FileReader(FileReader *arg0)
 {
     int temp_v1;
 
@@ -237,7 +240,7 @@ extern "C" int func_001BE564(FileReader *self, int arg1)
             switch (state >> 1) {
             case 0:
                 if (req->m_name != 0) {
-                    func_001BE338(self, req->m_name);
+                    open__10FileReaderPCc(self, req->m_name);
                     register FileReadReq *r PS2_REG("$3") = self->m_req;
                     r->m_unk00 = self->m_unk04;
                     self->m_req->m_name = 0;

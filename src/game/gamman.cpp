@@ -446,7 +446,7 @@ static inline void *gamSub22220() {
     return reinterpret_cast<GamUnqMan *>(address);
 }
 
-extern "C" int func_001BE414(int);
+extern "C" int close__10FileReader(int);
 
 extern "C" void func_001C0D44(GamMan *self)
 {

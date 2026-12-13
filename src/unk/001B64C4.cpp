@@ -985,4 +985,4 @@ INCLUDE_RODATA("asm/nonmatchings/unk/001B64C4", D_002FB188);
 
 INCLUDE_RODATA("asm/nonmatchings/unk/001B64C4", D_002FB190);
 
-extern "C" int func_001BE414(int);
+extern "C" int close__10FileReader(int);
