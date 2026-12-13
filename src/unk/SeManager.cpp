@@ -20,21 +20,21 @@ extern "C" void func_001F6CB8(DisplayMessage *self)
 void DisplayMessage::reset()
 {
     m_unk84 = -1;
-    m_unk80 = 0;
+    m_lineNum = 0;
     m_unk88 = 0;
     func_001CF95C(&D_007812C0);
 }
 
 void DisplayMessage::addLine(char *str)
 {
-    m_unk00[m_unk80] = str;
-    m_unk00[m_unk80][strlen(str)] = 0;
-    m_unk80++;
+    m_lines[m_lineNum] = str;
+    m_lines[m_lineNum][strlen(str)] = 0;
+    m_lineNum++;
 }
 
 void DisplayMessage::clearLines()
 {
-    m_unk80 = 0;
+    m_lineNum = 0;
 }
 
 INCLUDE_RODATA("asm/nonmatchings/unk/SeManager", D_002FE738);
@@ -57,7 +57,7 @@ extern "C" void func_001F6D8C(DisplayMessage *self, void *arg1)
 {
     BgIter iter;
     func_001FCA84(&iter, arg1);
-    self->m_unk80 = 0;
+    self->m_lineNum = 0;
     self->m_unk88 = 0;
     self->m_unk84 = -1;
     while (func_001FCCF4(&iter, "strings")) {
@@ -73,7 +73,7 @@ extern "C" void func_001F6DFC(DisplayMessage *self, int idx, int timer)
     }
     if (self->m_unk84 != idx) {
         func_001CF95C(&D_007812C0);
-        if (idx >= 0 && idx < self->m_unk80) {
+        if (idx >= 0 && idx < self->m_lineNum) {
             GamMsgRect rect;
             rect.m_x = 0x20;
             rect.m_y = 0x140;
@@ -84,7 +84,7 @@ extern "C" void func_001F6DFC(DisplayMessage *self, int idx, int timer)
             rect.m_unk18 = 0;
             rect.m_unk1C = 0;
             func_001CF7D0(&D_007812C0, &rect);
-            func_001CF854(&D_007812C0, self->m_unk00[idx], 0, 0xB4);
+            func_001CF854(&D_007812C0, self->m_lines[idx], 0, 0xB4);
             self->m_unk88 = timer;
         } else {
             idx = -1;
