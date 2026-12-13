@@ -1599,14 +1599,15 @@ MnuPBook::MnuPBook()
     m_pages = 0;
 }
 
-extern "C" void MnuPBook__vfunc_03(MnuPBook *);
+extern "C" void term__8MnuPBook(MnuPBook *);
 extern int vtbl_MnuPBook_v1 asm("_vt$8MnuPBook");
 
-extern "C" void MnuPBook__vfunc_01(char *arg0, int arg1)
+extern "C" void dtor_8MnuPBook(char *arg0, int arg1) asm("_$_8MnuPBook");
+extern "C" void dtor_8MnuPBook(char *arg0, int arg1)
 {
     char *start = arg0 + 0x140;
     *(void **)(arg0 + 0x10C) = &vtbl_MnuPBook_v1;
-    MnuPBook__vfunc_03((MnuPBook *)arg0);
+    term__8MnuPBook((MnuPBook *)arg0);
     if (start != 0) {
         char *p = arg0 + 0x8B8;
         if (start != p) {
@@ -1636,7 +1637,7 @@ struct PBookSysWork {
 
 INCLUDE_RODATA("asm/nonmatchings/unk/MnuPBook", D_002F8048);
 
-extern "C" void MnuPBook__vfunc_02(MnuPBook *self, int arg1)
+extern "C" void init__8MnuPBooki(MnuPBook *self, int arg1)
 {
     func_00192BA4(self, arg1, 0x40, 0x20, 0x40, 0x22);
     self->m_unk118 = func_001D83D0(&D_007812C0, 1, self->m_unk114, 0);
@@ -1660,7 +1661,7 @@ extern "C" void MnuPBook__vfunc_02(MnuPBook *self, int arg1)
     func_00196EA4(self);
 }
 
-extern "C" void MnuPBook__vfunc_03(MnuPBook *arg0)
+extern "C" void term__8MnuPBook(MnuPBook *arg0)
 {
     char *temp_v0;
     MnuBookPage *temp_a0;
@@ -1939,7 +1940,7 @@ static inline void PBookStateSetPage(PBookSaveData *object, int value) { object-
 static inline void PBookStateClear(unsigned int *address, int mask) { *address &= ~mask; }
 static inline void PBookStateSet(unsigned int *address, int mask) { *address |= mask; }
 static inline void PBookStateBitClear(unsigned int *array, unsigned int bit) { array[bit >> 5] &= ~(1U << (bit & 31)); }
-extern "C" int MnuPBook__vfunc_05(MnuPBook *arg0, int arg1)
+extern "C" int exec__8MnuPBookP6BedPad(MnuPBook *arg0, BedPad *arg1)
 {
     int temp_a0;
     int temp_v1_2;
@@ -1996,7 +1997,7 @@ extern "C" int MnuPBook__vfunc_05(MnuPBook *arg0, int arg1)
         }
         break;
     case 3:
-        if (func_00197A74(arg0, (BedPad *)arg1) == 0) {
+        if (func_00197A74(arg0, arg1) == 0) {
             func_001311BC(arg0->m_scene, 0xF, 7, 0);
             func_0017F8FC((int)&D_007B2580, 2);
             func_001C5094((int)&D_007812C0, 4, 0, 0);

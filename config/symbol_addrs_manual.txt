@@ -1514,3 +1514,12 @@ init__6MnuMapi = 0x00194908; // type:func size:0x58
 term__6MnuMap = 0x00194960; // type:func size:0x5C
 // name: Duet 2026-12 (slot 5 of mnuBase; parameter type BedPad * is ours, from the body)
 exec__6MnuMapP6BedPad = 0x00194FE4; // type:func size:0x44C
+
+// name: Duet 2026-12 (slot 1 of mnuBase)
+_$_8MnuPBook = 0x00196B2C; // type:func size:0xB0
+// name: Duet 2026-12 (slot 2 of mnuBase)
+init__8MnuPBooki = 0x00196BDC; // type:func size:0x1BC
+// name: Duet 2026-12 (slot 3 of mnuBase)
+term__8MnuPBook = 0x00196D98; // type:func size:0xBC
+// name: Duet 2026-12 (slot 5 of mnuBase; parameter type BedPad * is ours, from the body)
+exec__8MnuPBookP6BedPad = 0x001976B8; // type:func size:0x3BC
