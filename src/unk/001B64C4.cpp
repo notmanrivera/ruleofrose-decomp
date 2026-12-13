@@ -7,22 +7,9 @@
 extern "C" void func_001D5DA0(GamMan *, int);
 extern "C" void func_001D3588(GamMan *);
 extern "C" void func_0017756C(void *, int);
-struct Item1A6C0 {
-    int unk0;
-    int unk4;
-    unsigned short unk8;
-    unsigned short unkA;
-    int unkC;
-    Item1A6C0(void *sub, unsigned short id);
-};
 extern "C" void func_001C7A4C(GamMan *, unsigned short);
 extern "C" void func_001C9784(GamMan *, unsigned short);
 extern "C" int func_001DBFA0(void *, unsigned short);
-inline Item1A6C0::Item1A6C0(void *sub, unsigned short id)
-{
-    unk0 = func_001DBFA0(sub, id);
-    unk8 = id;
-}
 extern "C" int func_001C8A28(void *, int, int);
 extern "C" int func_001BFFCC(int, int);
 extern "C" int func_001C020C(int, int);
