@@ -1544,3 +1544,6 @@ _$_8TskMovie = 0x001F448C; // type:func size:0x5C
 
 // name: Duet 2026-12 (slot 6 of CmnITask)
 _$_9TskMsgMan = 0x001F4C74; // type:func size:0xA0
+
+// name: Duet 2026-12 (slot 1 of DisplayMessage)
+_$_14DisplayMessage = 0x001F6C84; // type:func size:0x34

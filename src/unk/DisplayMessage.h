@@ -14,6 +14,8 @@ struct DisplayMessage {
     int m_unk84;                        // +0x84
     int m_unk88;                        // +0x88
     void *m_vtable;                     // +0x8C
+
+    ~DisplayMessage();
 }; // size 0x90
 
 typedef char DisplayMessage_size_check[sizeof(DisplayMessage) == 0x90 ? 1 : -1];
@@ -52,7 +54,6 @@ void func_001E8FC4(void *, int, int, int, int, unsigned int, float);
 void *func_001F5E48(int, int, int, int, float, float);
 void func_001F6308(int, int, int, int, unsigned int, float, const char *);
 void func_001F6C64(DisplayMessage *);
-void DisplayMessage__vfunc_01(DisplayMessage *, int);
 
 }
 

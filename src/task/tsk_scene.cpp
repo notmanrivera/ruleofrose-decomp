@@ -37,7 +37,8 @@ extern "C" void func_001F723C(void *);
 extern "C" void func_001FBBD0(void);
 extern "C" void func_00139010(MagScene *, int);
 extern "C" void func_0017756C(void *, int);
-extern "C" void func_001F6DFC(void *, int, int);
+struct DisplayMessage;
+extern "C" void func_001F6DFC(DisplayMessage *, int, int);
 static inline MagScene *getMagScene(MagSystem *s) { return &s->m_scene; }
 static inline void *getEffMan(MagScene *s) { return s->m_unk837E0; }
 extern "C" void func_001F764C(ScenePlaySingle *, int, ScenePlayCmd *);
@@ -49,12 +50,12 @@ static inline ScenePlaySingle *make_single(int arg1, ScenePlayCmd *arg2)
 }
 extern "C" int func_001F7788(ScenePlaySingle *, int);
 static inline GamSndMan *getSnd(GamMan *g) { return (GamSndMan *)g->m_snd; }
-extern "C" void func_001F6CB8(void *);
+extern "C" void func_001F6CB8(DisplayMessage *);
 extern "C" void func_001F71B8(void *);
 extern "C" void VoiceManager__vfunc_01(void *, int);
 extern "C" void SeManager__vfunc_01(void *, int);
-extern "C" void DisplayMessage__vfunc_01(void *, int);
-extern "C" void func_001F6C64(void *);
+extern "C" void dtor_14DisplayMessage(DisplayMessage *, int) asm("_$_14DisplayMessage");
+extern "C" void func_001F6C64(DisplayMessage *);
 extern "C" void func_001F6EDC(void *);
 extern "C" void func_001F73D4(void *);
 extern void *_vt$9ScenePlay[];
@@ -175,7 +176,7 @@ extern "C" void func_001F7C0C(ScenePlaySingle *self)
 extern "C" void func_001F7D54(ScenePlay *self, int arg1)
 {
     self->m_vtable = _vt$9ScenePlay;
-    func_001F6C64(self->m_displayMessage);
+    func_001F6C64((DisplayMessage *)self->m_displayMessage);
     func_001F6EDC(self->m_seManager);
     func_001F73D4(self->m_voiceManager);
     self->init();
@@ -194,7 +195,7 @@ ScenePlay::~ScenePlay()
     self->term();
     VoiceManager__vfunc_01(self->m_voiceManager, 2);
     SeManager__vfunc_01(self->m_seManager, 2);
-    DisplayMessage__vfunc_01(self->m_displayMessage, 2);
+    dtor_14DisplayMessage((DisplayMessage *)self->m_displayMessage, 2);
 }
 
 void ScenePlay::init()
@@ -218,7 +219,7 @@ void ScenePlay::term()
         func_0017756C(getEffMan(&D_006FBD80), self->m_camera_eff_id);
         self->m_camera_eff_id = -1;
     }
-    func_001F6DFC(self->m_displayMessage, -1, 0);
+    func_001F6DFC((DisplayMessage *)self->m_displayMessage, -1, 0);
 }
 
 extern "C" void func_001F7F68(ScenePlay *self, int arg1, ScenePlayCmd *arg2, int arg3)
@@ -309,7 +310,7 @@ int ScenePlay::exec(int, int, void *)
     if (--self->m_unk34 <= 0) {
         return 1;
     }
-    func_001F6CB8(self->m_displayMessage);
+    func_001F6CB8((DisplayMessage *)self->m_displayMessage);
     func_001F71B8(self->m_seManager);
     func_001F7610((int)self->m_voiceManager);
     return 0;

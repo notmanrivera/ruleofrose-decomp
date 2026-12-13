@@ -415,10 +415,7 @@ extern "C" void func_001F6C64(DisplayMessage *arg0)
     arg0->m_unk88 = 0;
 }
 
-extern "C" void DisplayMessage__vfunc_01(DisplayMessage *arg0, int arg1)
+DisplayMessage::~DisplayMessage()
 {
-    arg0->m_vtable = &_vt$14DisplayMessage;
-    if (arg1 & 1) {
-        return ::operator delete(arg0);
-    }
+    m_vtable = &_vt$14DisplayMessage;
 }
