@@ -4,12 +4,13 @@
 extern int D_002FF5C0[];
 extern int D_002FF600[];
 
-extern "C" void TskEnemyMove__vfunc_03(void) {
+void TskEnemyMove::init()
+{
 }
 
-extern "C" void TskEnemyMove__vfunc_05(TskEnemyMove *arg0)
+void TskEnemyMove::term()
 {
-    int h = arg0->m_sndHandle;
+    int h = m_sndHandle;
     if (h >= 0) {
         func_00180EA8(&D_007B2580, h);
     }
@@ -86,26 +87,26 @@ extern "C" void func_00200700(TskEnemyMove *arg0, TskEnemyMoveParam *arg1)
     arg0->m_sndType = arg1->m_sndType;
 }
 
-extern "C" int TskEnemyMove__vfunc_04(TskEnemyMove *arg0)
+int TskEnemyMove::exec(int, int, void *)
 {
     struct { float v[4]; } stack;
     DogActor *temp_v1;
 
-    if (arg0->m_paused != 0) {
+    if (m_paused != 0) {
         return 0;
     }
-    if (arg0->m_active == 0) {
+    if (m_active == 0) {
         return 0;
     }
-    temp_v1 = arg0->m_actor;
+    temp_v1 = m_actor;
     D_006E97D8[0] = temp_v1->m_unk40.m_x;
     D_006E97D8[1] = temp_v1->m_unk40.m_y;
     D_006E97D8[2] = temp_v1->m_unk40.m_z;
-    func_0016A594(arg0->m_oid, stack.v);
-    if (func_00200988(arg0, stack.v) != 0) {
-        func_00200D18(arg0, stack.v);
+    func_0016A594(m_oid, stack.v);
+    if (func_00200988(this, stack.v) != 0) {
+        func_00200D18(this, stack.v);
     }
-    func_00202FE4(arg0, stack.v);
+    func_00202FE4(this, stack.v);
     return 0;
 }
 
@@ -785,18 +786,18 @@ extern "C" int func_00202E20(TskEnemyMove *arg0, float *arg1, float *arg2, int a
     return func_001D5A0C(&D_007812C0, arg1, arg0->m_oid, arg3, 0, 0) != 0;
 }
 
-extern "C" void TskEnemyMove__vfunc_02(TskEnemyMove *arg0, int arg1)
+void TskEnemyMove::pause(bool paused)
 {
     DogActor *temp_v0;
 
-    if (arg0->m_active != 0) {
-        temp_v0 = arg0->m_actor;
-        if (arg1 != 0) {
+    if (m_active != 0) {
+        temp_v0 = m_actor;
+        if (paused) {
             if (temp_v0 != 0) {
                 temp_v0->m_motion_now.m_main.m_speed = 9.999999583953922e-08f;
             }
         } else if (temp_v0 != 0) {
-            temp_v0->m_motion_now.m_main.m_speed = arg0->m_work.m_mtnSpeed;
+            temp_v0->m_motion_now.m_main.m_speed = m_work.m_mtnSpeed;
         }
     }
 }

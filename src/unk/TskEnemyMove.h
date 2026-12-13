@@ -10,6 +10,11 @@
 #define UNK_TSKENEMYMOVE_H
 
 #include "ror.h"
+
+#ifdef TARGET_PS2
+#pragma interface
+#endif
+
 #include "sdk/math.h"
 #include "sdk/string.h"
 #include "task/cmnitask.h"
@@ -257,10 +262,7 @@ int func_0020014C(TskEnemyAct *);
 int func_002002CC(TskEnemyAct *);
 int func_00200444(TskEnemyAct *);
 int func_002005B8(TskEnemyAct *);
-void TskEnemyMove__vfunc_03(void);
-void TskEnemyMove__vfunc_05(TskEnemyMove *);
 void func_00200700(TskEnemyMove *, TskEnemyMoveParam *);
-int TskEnemyMove__vfunc_04(TskEnemyMove *);
 int func_00200988(TskEnemyMove *, float *);
 int func_00200BC4(TskEnemyMove *);
 void func_00200D18(TskEnemyMove *, float *);
@@ -276,7 +278,6 @@ int func_00202638(TskEnemyMove *);
 void func_00202874(TskEnemyMove *, float);
 void func_00202900(TskEnemyMove *, float *, float);
 int func_00202E20(TskEnemyMove *, float *, float *, int);
-void TskEnemyMove__vfunc_02(TskEnemyMove *, int);
 void func_00202F10(TskEnemyMove *);
 void func_00202F60(TskEnemyMove *);
 void func_00202FBC(TskEnemyMove *);

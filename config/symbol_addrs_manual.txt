@@ -715,3 +715,12 @@ init__9TskCamera = 0x001FC164; // type:func size:0x8
 term__9TskCamera = 0x001FC16C; // type:func size:0x8
 // name: Duet 2026-12 (slot 4 of CmnITask)
 exec__9TskCameraiiPv = 0x001FC174; // type:func size:0x9C
+
+// name: Duet 2026-12 (slot 3 of CmnITask)
+init__12TskEnemyMove = 0x0020067C; // type:func size:0x8
+// name: Duet 2026-12 (slot 5 of CmnITask)
+term__12TskEnemyMove = 0x00200684; // type:func size:0x2C
+// name: Duet 2026-12 (slot 4 of CmnITask)
+exec__12TskEnemyMoveiiPv = 0x002008F0; // type:func size:0x98
+// name: Duet 2026-12 (slot 2 of CmnITask)
+pause__12TskEnemyMoveb = 0x00202EC8; // type:func size:0x48
