@@ -5,6 +5,7 @@
 
 struct DwfOutAtkFar : public EmyOut {
     int m_unk38;                        // +0x38
+    int m_unk3C;                        // +0x3C
 
     void exit();
 };

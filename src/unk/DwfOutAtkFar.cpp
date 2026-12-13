@@ -2,6 +2,23 @@
 #include "unk/DwfOutAtkFar.h"
 #include "emy/emy.h"
 #include "game/gamman.h"
+#include "unk/DwfMain.h"
+#include "game/gamsnd.h"
+struct EmyOutView;
+extern GamTaskMan D_007A3D80;
+extern "C" void func_00160998(DwfOutAtkFar *, int *);
+extern "C" int func_00169BAC(int, int, void *, float, float);
+extern "C" int func_001D19A8(int, unsigned int);
+extern "C" void func_001DA740(ACHRstat *, int, void *);
+extern "C" void func_001683E8(EmyOutView *);
+static inline int DwfAnimDone(GamMan *world, EmyOut *obj)
+{
+    int r = func_001D19A8((int)world, obj->m_unk00);
+    if (r) {
+        obj->m_owner->m_unk2C = 1;
+    }
+    return r;
+}
 extern "C" void func_00167230(EmyOut *, int, float);
 extern const unsigned short D_002F1068[];
 
@@ -57,7 +74,62 @@ extern "C" void DwfOutAtkFar__vfunc_02(DwfOutAtkFar *self)
 INCLUDE_ASM("asm/nonmatchings/unk/DwfOutAtkFar", DwfOutAtkFar__vfunc_02);
 #endif
 
-INCLUDE_ASM("asm/nonmatchings/unk/DwfOutAtkFar", DwfOutAtkFar__vfunc_03);
+extern "C" int DwfOutAtkFar__vfunc_03(DwfOutAtkFar *self)
+{
+    unsigned short s;
+    int ret = -1;
+
+    switch (self->m_unk04) {
+    case 0:
+        if (self->m_unk24 != 0) {
+            func_00202F10(self->m_owner->m_unk1F0);
+            if (self->m_unk24 == 1) {
+                func_00160998(self, &ret);
+            } else {
+                return 0x17;
+            }
+        }
+        break;
+    case 1:
+        if (func_001E7D7C(&D_007A3D80, ((DwfObjStatView *)self->m_unk08)->m_unk3E0) == 0) {
+            int val;
+            func_001DA228((void *)self->m_unk08, 0x67, &val);
+            func_001D1410(&D_007812C0, (unsigned int)val, 0x04000000);
+            func_0016649C(self->m_owner, 1);
+            s = 0xA00;
+            func_001DA740((ACHRstat *)self->m_unk08, 0x66, &s);
+            val = 0;
+            func_001DA740((ACHRstat *)self->m_unk08, 0x67, &val);
+            ret = 0x16;
+        }
+        break;
+    case 2:
+        {
+            register float dist PS2_REG("$f12") = 150.0f;
+            register int mode PS2_REG("$4") = 1;
+            register float angle PS2_REG("$f13") = 0.39269906282424927f;
+            if (func_00169BAC(mode, self->m_unk14, (void *)self->m_unk08, dist, angle) != 0) {
+                func_00160998(self, &ret);
+            } else if (DwfAnimDone(&D_007812C0, self)) {
+                if (self->m_unk3C >= 3 || func_0010423C(0, 0x63) >= 0x28) {
+                    self->m_unk04 = 0;
+                    func_00166EB4(self, 0x64);
+                    func_00166F50(self, self->m_unk14, 150.0f);
+                    self->m_unk3C = 0;
+                } else {
+                    func_001683E8((EmyOutView *)self);
+                    self->m_unk3C++;
+                }
+            }
+        }
+        break;
+    case 3:
+        ret = 0x17;
+        break;
+    }
+
+    return ret;
+}
 
 void DwfOutAtkFar::exit()
 {
