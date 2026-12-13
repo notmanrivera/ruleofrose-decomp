@@ -189,7 +189,6 @@ extern const int D_002F1070[];
 extern "C" int func_001CBEDC(void *, unsigned int);
 extern "C" int func_001693EC(EmyOut *, int, int, int);
 extern "C" int func_00144244(void);
-extern "C" void func_0016947C(EmyOut *);
 extern "C" int DwfOutStared__vfunc_03(DwfOutStared *self)
 {
     int ret = -1;
@@ -240,7 +239,7 @@ extern "C" int DwfOutStared__vfunc_03(DwfOutStared *self)
             done = (unsigned short)self->m_unk38 > self->m_unk3A;
         }
         if (done) {
-            func_0016947C(self);
+            self->stopVoice();
             ret = D_002F1070[self->m_unk3C];
         }
         break;

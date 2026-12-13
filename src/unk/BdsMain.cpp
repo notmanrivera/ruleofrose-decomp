@@ -27,7 +27,6 @@ extern char D_006FBD80[];
 extern "C" int func_00176CC8(void *, void *);
 extern "C" void func_00165570(void *);
 extern "C" void func_001687BC(EmyOut *, int, int);
-extern "C" void func_00166A1C(EmyOut *, int, void *, EmyMain *);
 extern int _vt$10BdsOutWalk;
 extern int _vt$12BdsOutSearch;
 extern int _vt$9BdsOutAtk;
@@ -148,7 +147,6 @@ extern "C" int func_00166F50(EmyOut *, int, float);
 extern "C" int func_001679B4(EmyOut *, int, int, float, float);
 extern "C" int func_001680A0(EmyOut *, int, int);
 extern "C" int func_001693EC(EmyOut *, int, int, int);
-extern "C" int func_0016947C(EmyOut *);
 extern "C" int func_001694CC(EmyOut *, int);
 extern "C" int func_0016968C(void *, int);
 extern "C" int func_00169BAC(float, float, int, void *, void *);
@@ -188,32 +186,32 @@ extern "C" void func_00149D18(BdsMain *self)
     self->m_stateFlags[1] = 0;
 
     out = (EmyOut *)__builtin_new(0x4C);
-    func_00166A1C(out, self->m_id, self->m_objStat, self);
+    __6EmyOutiPvP7EmyMain(out, self->m_id, self->m_objStat, self);
     out->m_vtbl = &_vt$10BdsOutWalk;
     self->m_unk48[1] = out;
 
     out = (EmyOut *)__builtin_new(0x38);
-    func_00166A1C(out, self->m_id, self->m_objStat, self);
+    __6EmyOutiPvP7EmyMain(out, self->m_id, self->m_objStat, self);
     out->m_vtbl = &_vt$12BdsOutSearch;
     self->m_unk48[2] = out;
 
     out = (EmyOut *)__builtin_new(0x44);
-    func_00166A1C(out, self->m_id, self->m_objStat, self);
+    __6EmyOutiPvP7EmyMain(out, self->m_id, self->m_objStat, self);
     out->m_vtbl = &_vt$9BdsOutAtk;
     self->m_unk48[3] = out;
 
     out = (EmyOut *)__builtin_new(0x3C);
-    func_00166A1C(out, self->m_id, self->m_objStat, self);
+    __6EmyOutiPvP7EmyMain(out, self->m_id, self->m_objStat, self);
     out->m_vtbl = &_vt$9BdsOutWin;
     self->m_unk48[4] = out;
 
     out = (EmyOut *)__builtin_new(0x3C);
-    func_00166A1C(out, self->m_id, self->m_objStat, self);
+    __6EmyOutiPvP7EmyMain(out, self->m_id, self->m_objStat, self);
     out->m_vtbl = &_vt$12BdsOutStared;
     self->m_unk48[5] = out;
 
     out = (EmyOut *)__builtin_new(0x38);
-    func_00166A1C(out, self->m_id, self->m_objStat, self);
+    __6EmyOutiPvP7EmyMain(out, self->m_id, self->m_objStat, self);
     out->m_vtbl = &_vt$10BdsOutDead;
     self->m_unk48[6] = out;
 }
@@ -584,7 +582,7 @@ int BdsOutStared::exec()
                 break;
             }
             if (++self->m_unk38 >= 0x3C) {
-                func_0016947C(self);
+                self->stopVoice();
                 return 6;
             }
             break;

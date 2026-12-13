@@ -125,7 +125,6 @@ static inline int PigCheckBlocked(PigMain *self, int idx)
 
 // NON_MATCHING: 2/257 differ, 2 edits
 #ifdef NON_MATCHING
-extern "C" void func_00166A1C(EmyOut *, int, void *, EmyMain *);
 extern int _vt$15DwfOutDisappear;
 extern int _vt$12DwfOutAppear;
 extern int _vt$13DwfOutAtkNear;
@@ -194,82 +193,82 @@ extern "C" void func_0015A17C(PigMain *self)
 
     EmyOut *out;
     out = (EmyOut *)operator new(0x38);
-    func_00166A1C(out, self->m_id, self->m_objStat, self);
+    __6EmyOutiPvP7EmyMain(out, self->m_id, self->m_objStat, self);
     out->m_vtbl = &_vt$15DwfOutDisappear;
     self->m_unk48[1] = out;
 
     out = (EmyOut *)operator new(0x38);
-    func_00166A1C(out, self->m_id, self->m_objStat, self);
+    __6EmyOutiPvP7EmyMain(out, self->m_id, self->m_objStat, self);
     out->m_vtbl = &_vt$12DwfOutAppear;
     self->m_unk48[2] = out;
 
     out = (EmyOut *)operator new(0x84);
-    func_00166A1C(out, self->m_id, self->m_objStat, self);
+    __6EmyOutiPvP7EmyMain(out, self->m_id, self->m_objStat, self);
     out->m_vtbl = &_vt$13DwfOutAtkNear;
     self->m_unk48[3] = out;
 
     out = (EmyOut *)operator new(0x40);
-    func_00166A1C(out, self->m_id, self->m_objStat, self);
+    __6EmyOutiPvP7EmyMain(out, self->m_id, self->m_objStat, self);
     out->m_vtbl = &_vt$10DwfOutDead;
     self->m_unk48[4] = out;
 
     out = (EmyOut *)operator new(0x48);
-    func_00166A1C(out, self->m_id, self->m_objStat, self);
+    __6EmyOutiPvP7EmyMain(out, self->m_id, self->m_objStat, self);
     out->m_vtbl = &_vt$12DwfOutStared;
     self->m_unk48[5] = out;
 
     out = (EmyOut *)operator new(0x40);
-    func_00166A1C(out, self->m_id, self->m_objStat, self);
+    __6EmyOutiPvP7EmyMain(out, self->m_id, self->m_objStat, self);
     out->m_vtbl = &_vt$9DwfOutWin;
     self->m_unk48[6] = out;
 
     out = (EmyOut *)operator new(0x38);
-    func_00166A1C(out, self->m_id, self->m_objStat, self);
+    __6EmyOutiPvP7EmyMain(out, self->m_id, self->m_objStat, self);
     out->m_vtbl = &_vt$11DwfOutSerch;
     self->m_unk48[7] = out;
 
     out = (EmyOut *)operator new(0x50);
-    func_00166A1C(out, self->m_id, self->m_objStat, self);
+    __6EmyOutiPvP7EmyMain(out, self->m_id, self->m_objStat, self);
     out->m_vtbl = &_vt$10DwfOutWalk;
     self->m_unk48[8] = out;
 
     out = (EmyOut *)operator new(0x38);
-    func_00166A1C(out, self->m_id, self->m_objStat, self);
+    __6EmyOutiPvP7EmyMain(out, self->m_id, self->m_objStat, self);
     out->m_vtbl = &_vt$10DwfOutWait;
     self->m_unk48[9] = out;
 
     out = (EmyOut *)operator new(0x40);
-    func_00166A1C(out, self->m_id, self->m_objStat, self);
+    __6EmyOutiPvP7EmyMain(out, self->m_id, self->m_objStat, self);
     out->m_vtbl = &_vt$12DwfOutAtkFar;
     self->m_unk48[10] = out;
 
     out = (EmyOut *)operator new(0x40);
-    func_00166A1C(out, self->m_id, self->m_objStat, self);
+    __6EmyOutiPvP7EmyMain(out, self->m_id, self->m_objStat, self);
     out->m_vtbl = &_vt$12DwfOutPickup;
     self->m_unk48[11] = out;
 
     out = (EmyOut *)operator new(0x3c);
-    func_00166A1C(out, self->m_id, self->m_objStat, self);
+    __6EmyOutiPvP7EmyMain(out, self->m_id, self->m_objStat, self);
     out->m_vtbl = &_vt$11PigOutParts;
     self->m_unk48[12] = out;
 
     out = (EmyOut *)operator new(0x44);
-    func_00166A1C(out, self->m_id, self->m_objStat, self);
+    __6EmyOutiPvP7EmyMain(out, self->m_id, self->m_objStat, self);
     out->m_vtbl = &_vt$12PigOutTackle;
     self->m_unk48[13] = out;
 
     out = (EmyOut *)operator new(0x68);
-    func_00166A1C(out, self->m_id, self->m_objStat, self);
+    __6EmyOutiPvP7EmyMain(out, self->m_id, self->m_objStat, self);
     out->m_vtbl = &_vt$10DwfOutFort;
     self->m_unk48[14] = out;
 
     out = (EmyOut *)operator new(0x44);
-    func_00166A1C(out, self->m_id, self->m_objStat, self);
+    __6EmyOutiPvP7EmyMain(out, self->m_id, self->m_objStat, self);
     out->m_vtbl = &_vt$14DwfOutIrritate;
     self->m_unk48[15] = out;
 
     out = (EmyOut *)operator new(0x38);
-    func_00166A1C(out, self->m_id, self->m_objStat, self);
+    __6EmyOutiPvP7EmyMain(out, self->m_id, self->m_objStat, self);
     out->m_vtbl = &_vt$10PigOutTest;
     self->m_unk48[16] = out;
 

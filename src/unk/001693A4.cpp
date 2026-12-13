@@ -113,17 +113,17 @@ block_5:
 }
 
 
-extern "C" void func_0016947C(int arg0)
+void EmyOut::stopVoice()
 {
-    func_00180EA8((int)&D_007B2580, (*(int *)(int *)((char *)(arg0) + 0x2C)));
-    (*(int *)(int *)((char *)(arg0) + 0x2C)) = -1;
-    (*(int *)(int *)((char *)(arg0) + 0x30)) = func_0010423C(8, 0x18);
+    func_00180EA8((int)&D_007B2580, m_unk2C);
+    m_unk2C = -1;
+    m_unk30 = func_0010423C(8, 0x18);
 }
 
 
-extern "C" void func_001694C4(int arg0, int arg1)
+void EmyOut::setVoiceWait(int theWait)
 {
-    (*(int *)(int *)((char *)(arg0) + 0x30)) = arg1;
+    m_unk30 = theWait;
 }
 
 

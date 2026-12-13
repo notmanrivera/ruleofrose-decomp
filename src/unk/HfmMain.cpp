@@ -13,7 +13,6 @@ static inline unsigned int HfmInRange(int n, int lo, int hi)
     return 1;
 }
 void *operator new(unsigned int size);
-extern "C" void func_00166A1C(EmyOut *out, int id, void *objStat, EmyMain *parent);
 extern "C" int func_001DA228(void *objStat, int kind, void *param);
 extern "C" void func_001DA740(void *obj, int kind, void *param);
 extern int _vt$10HfmOutWalk;
@@ -29,7 +28,6 @@ struct HfmMain;
 struct HfmOutBitten;
 extern "C" int func_001693EC(EmyOut *out, int a, int b, int c);
 extern "C" int func_00145814(HfmMain *self);
-extern "C" void func_0016947C(EmyOut *out);
 extern "C" void func_0016649C(EmyMain *owner, int v);
 extern "C" int func_001FAC60(unsigned int kind, int oid, int a, int b, int c, unsigned int target, int d);
 struct HfmOutRide;
@@ -264,7 +262,6 @@ extern "C" int func_00167D88(EmyOut *, float *, float);
 extern "C" int func_001680A0(EmyOut *, int, int);
 extern "C" int func_001682B0(EmyOut *);
 extern "C" int func_001693EC(EmyOut *, int, int, int);
-extern "C" void func_0016947C(EmyOut *);
 extern "C" int func_001694CC(EmyOut *, int);
 extern "C" int func_0016968C(void *, int);
 extern "C" void func_00169810(int, unsigned int);
@@ -507,47 +504,47 @@ extern "C" void func_00145020(HfmMain *self) {
     self->m_stateFlags[9] = 0;
 
     out = (EmyOut *)operator new(0x4C);
-    func_00166A1C(out, self->m_id, self->m_objStat, self);
+    __6EmyOutiPvP7EmyMain(out, self->m_id, self->m_objStat, self);
     out->m_vtbl = &_vt$10HfmOutWalk;
     self->m_unk48[1] = out;
 
     out = (EmyOut *)operator new(0x68);
-    func_00166A1C(out, self->m_id, self->m_objStat, self);
+    __6EmyOutiPvP7EmyMain(out, self->m_id, self->m_objStat, self);
     out->m_vtbl = &_vt$10HfmOutSlap;
     self->m_unk48[2] = out;
 
     out = (EmyOut *)operator new(0x3C);
-    func_00166A1C(out, self->m_id, self->m_objStat, self);
+    __6EmyOutiPvP7EmyMain(out, self->m_id, self->m_objStat, self);
     out->m_vtbl = &_vt$12HfmOutBitten;
     self->m_unk48[3] = out;
 
     out = (EmyOut *)operator new(0x44);
-    func_00166A1C(out, self->m_id, self->m_objStat, self);
+    __6EmyOutiPvP7EmyMain(out, self->m_id, self->m_objStat, self);
     out->m_vtbl = &_vt$13HfmOutCounter;
     self->m_unk48[5] = out;
 
     out = (EmyOut *)operator new(0x38);
-    func_00166A1C(out, self->m_id, self->m_objStat, self);
+    __6EmyOutiPvP7EmyMain(out, self->m_id, self->m_objStat, self);
     out->m_vtbl = &_vt$11HfmOutBreak;
     self->m_unk48[4] = out;
 
     out = (EmyOut *)operator new(0x98);
-    func_00166A1C(out, self->m_id, self->m_objStat, self);
+    __6EmyOutiPvP7EmyMain(out, self->m_id, self->m_objStat, self);
     out->m_vtbl = &_vt$10HfmOutRide;
     self->m_unk48[6] = out;
 
     out = (EmyOut *)operator new(0x38);
-    func_00166A1C(out, self->m_id, self->m_objStat, self);
+    __6EmyOutiPvP7EmyMain(out, self->m_id, self->m_objStat, self);
     out->m_vtbl = &_vt$10HfmOutDead;
     self->m_unk48[7] = out;
 
     out = (EmyOut *)operator new(0x3C);
-    func_00166A1C(out, self->m_id, self->m_objStat, self);
+    __6EmyOutiPvP7EmyMain(out, self->m_id, self->m_objStat, self);
     out->m_vtbl = &_vt$9HfmOutWin;
     self->m_unk48[8] = out;
 
     out = (EmyOut *)operator new(0x38);
-    func_00166A1C(out, self->m_id, self->m_objStat, self);
+    __6EmyOutiPvP7EmyMain(out, self->m_id, self->m_objStat, self);
     out->m_vtbl = &_vt$10HfmOutTest;
     self->m_unk48[9] = out;
 
@@ -1293,7 +1290,7 @@ extern "C" void func_00147760(HfmOutRide *self)
 {
     int off = 0x12540;
 
-    func_0016947C(self);
+    self->stopVoice();
     self->m_owner->m_unk150 = 0;
     if (self->m_unk60 == 0) {
         func_0013166C((char *)&D_006E9840 + off, 6, 0);
@@ -1428,14 +1425,14 @@ extern "C" void func_00147F00(HfmOutRide *self)
                 anim = 0x26;
             }
             func_001680A0(self, anim, 0);
-            func_0016947C(self);
+            self->stopVoice();
             func_001694CC(self, D_002EF418[func_0010423C(0, 4)]);
             func_001694CC(self, 0x38);
             self->m_unk04 = 5;
             return;
         }
         if (sysState == 3) {
-            func_0016947C(self);
+            self->stopVoice();
             func_001680A0(self, (self->m_unk60 == 0) ? 0x21 : 0x22, 0x100);
             self->m_unk04 = 9;
         }
@@ -1483,7 +1480,7 @@ extern "C" void func_001480E0(HfmOutRide *self)
                 anim = 0x26;
             }
             func_001680A0(self, anim, 0);
-            func_0016947C(self);
+            self->stopVoice();
             func_001694CC(self, 0x38);
             nextState = 5;
         }
@@ -1544,11 +1541,11 @@ extern "C" void func_0014837C(HfmOutRide *self)
     func_001693EC(self, 1, 0xA, 0x13);
     if (func_00118FEC__9MagSystem(&D_006E9840) == 3) {
         if (func_001457F0((HfmMain *)self->m_owner) != 0) {
-            func_0016947C(self);
+            self->stopVoice();
             return func_00147760(self);
         }
     } else if (self->m_unk6C <= 0) {
-        func_0016947C(self);
+        self->stopVoice();
         func_001FAC60(0xB, self->m_unk00, 0, 0, 0x2B, (unsigned int)self->m_unk14, 0);
         func_001680A0(self, (self->m_unk60 == 0) ? 0x24 : 0x25, 0x100);
         func_00148450(self);
@@ -1828,7 +1825,7 @@ int HfmOutBitten::exec()
     case 0:
         func_001693EC(self, 0xA, 0x19, 0x32);
         if (func_00145814((HfmMain *)self->m_owner) == 0) {
-            func_0016947C(self);
+            self->stopVoice();
             func_0016649C(self->m_owner, 0);
             func_001D10D0(&D_007812C0, (unsigned int)self->m_unk00, 0x400);
             func_001680A0(self, 0xE, 0);

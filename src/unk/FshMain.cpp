@@ -182,7 +182,6 @@ extern "C" void func_001DA228(void *, int, void *);
 extern "C" int func_001442A4(void);
 extern "C" int func_00144244(void);
 extern "C" int func_001693EC(EmyOut *, int, int, int);
-extern "C" void func_0016947C(EmyOut *);
 extern "C" int func_00157230(FshOutAtk *, int, void *);
 extern "C" int func_00165280(FshMain *, void *);
 extern "C" int func_00165398(EmyMain *, int, int, int);
@@ -1047,14 +1046,14 @@ extern "C" int FshOutStared__vfunc_03(FshOutStared *self)
             n = self->m_unk38 + 1;
             self->m_unk38 = n;
             if (n > self->m_unk3A) {
-                func_0016947C(self);
+                self->stopVoice();
                 ret = 0x13;
             }
         } else {
             n = self->m_unk38 + 1;
             self->m_unk38 = n;
             if (n >= 0x65) {
-                func_0016947C(self);
+                self->stopVoice();
                 ret = 0x13;
             }
         }

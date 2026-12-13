@@ -68,7 +68,6 @@ extern "C" int func_001D19A8(void *, unsigned int);
 extern "C" int func_001DA228(void *, int, void *);
 extern "C" int func_001DC48C(void *, unsigned short, int, void *);
 extern "C" int func_0010423C(int, int);
-extern "C" void func_00166A1C(EmyOut *, int, void *, EmyMain *);
 extern "C" int func_00158EB4(GotMain *);
 extern "C" int func_00158F2C(GotMain *);
 extern "C" int func_0015908C(GotMain *);
@@ -94,7 +93,7 @@ extern int D_007B2140;
 
 inline GotOutTest::GotOutTest(GotMain *owner)
 {
-    func_00166A1C(this, owner->m_id, owner->m_objStat, owner);
+    __6EmyOutiPvP7EmyMain(this, owner->m_id, owner->m_objStat, owner);
     m_vtbl = &_vt$10GotOutTest;
 }
 
@@ -159,72 +158,72 @@ extern "C" void func_001583D4(GotMain *self)
     self->m_stateFlags[15] = 0;
 
     out = static_cast<EmyOut *>(operator new(0x38));
-    func_00166A1C(out, self->m_id, self->m_objStat, self);
+    __6EmyOutiPvP7EmyMain(out, self->m_id, self->m_objStat, self);
     out->m_vtbl = &_vt$15DwfOutDisappear;
     self->m_unk48[1] = out;
 
     out = static_cast<EmyOut *>(operator new(0x38));
-    func_00166A1C(out, self->m_id, self->m_objStat, self);
+    __6EmyOutiPvP7EmyMain(out, self->m_id, self->m_objStat, self);
     out->m_vtbl = &_vt$12DwfOutAppear;
     self->m_unk48[2] = out;
 
     out = static_cast<EmyOut *>(operator new(0x84));
-    func_00166A1C(out, self->m_id, self->m_objStat, self);
+    __6EmyOutiPvP7EmyMain(out, self->m_id, self->m_objStat, self);
     out->m_vtbl = &_vt$13DwfOutAtkNear;
     self->m_unk48[3] = out;
 
     out = static_cast<EmyOut *>(operator new(0x40));
-    func_00166A1C(out, self->m_id, self->m_objStat, self);
+    __6EmyOutiPvP7EmyMain(out, self->m_id, self->m_objStat, self);
     out->m_vtbl = &_vt$10DwfOutDead;
     self->m_unk48[4] = out;
 
     out = static_cast<EmyOut *>(operator new(0x48));
-    func_00166A1C(out, self->m_id, self->m_objStat, self);
+    __6EmyOutiPvP7EmyMain(out, self->m_id, self->m_objStat, self);
     out->m_vtbl = &_vt$12DwfOutStared;
     self->m_unk48[5] = out;
 
     out = static_cast<EmyOut *>(operator new(0x40));
-    func_00166A1C(out, self->m_id, self->m_objStat, self);
+    __6EmyOutiPvP7EmyMain(out, self->m_id, self->m_objStat, self);
     out->m_vtbl = &_vt$9DwfOutWin;
     self->m_unk48[6] = out;
 
     out = static_cast<EmyOut *>(operator new(0x38));
-    func_00166A1C(out, self->m_id, self->m_objStat, self);
+    __6EmyOutiPvP7EmyMain(out, self->m_id, self->m_objStat, self);
     out->m_vtbl = &_vt$11DwfOutSerch;
     self->m_unk48[7] = out;
 
     out = static_cast<EmyOut *>(operator new(0x50));
-    func_00166A1C(out, self->m_id, self->m_objStat, self);
+    __6EmyOutiPvP7EmyMain(out, self->m_id, self->m_objStat, self);
     out->m_vtbl = &_vt$10DwfOutWalk;
     self->m_unk48[8] = out;
 
     out = static_cast<EmyOut *>(operator new(0x38));
-    func_00166A1C(out, self->m_id, self->m_objStat, self);
+    __6EmyOutiPvP7EmyMain(out, self->m_id, self->m_objStat, self);
     out->m_vtbl = &_vt$10DwfOutWait;
     self->m_unk48[9] = out;
 
     out = static_cast<EmyOut *>(operator new(0x40));
-    func_00166A1C(out, self->m_id, self->m_objStat, self);
+    __6EmyOutiPvP7EmyMain(out, self->m_id, self->m_objStat, self);
     out->m_vtbl = &_vt$12DwfOutAtkFar;
     self->m_unk48[10] = out;
 
     out = static_cast<EmyOut *>(operator new(0x40));
-    func_00166A1C(out, self->m_id, self->m_objStat, self);
+    __6EmyOutiPvP7EmyMain(out, self->m_id, self->m_objStat, self);
     out->m_vtbl = &_vt$12DwfOutPickup;
     self->m_unk48[11] = out;
 
     out = static_cast<EmyOut *>(operator new(0x68));
-    func_00166A1C(out, self->m_id, self->m_objStat, self);
+    __6EmyOutiPvP7EmyMain(out, self->m_id, self->m_objStat, self);
     out->m_vtbl = &_vt$10DwfOutFort;
     self->m_unk48[13] = out;
 
     out = static_cast<EmyOut *>(operator new(0x44));
-    func_00166A1C(out, self->m_id, self->m_objStat, self);
+    __6EmyOutiPvP7EmyMain(out, self->m_id, self->m_objStat, self);
     out->m_vtbl = &_vt$14DwfOutIrritate;
     self->m_unk48[14] = out;
 
     out = static_cast<EmyOut *>(operator new(0x3C));
-    func_00166A1C(out, self->m_id, self->m_objStat, self);
+    __6EmyOutiPvP7EmyMain(out, self->m_id, self->m_objStat, self);
     out->m_vtbl = &_vt$11GotOutParts;
     self->m_unk48[12] = out;
 

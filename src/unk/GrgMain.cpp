@@ -149,7 +149,6 @@ extern "C" int func_00154408(GrgMain *);
 extern "C" int func_00154E20(GrgOutDisappear *);
 extern "C" short func_0015558C(GrgOutWalk *);
 extern "C" int func_00166AD0(...);
-extern "C" void func_00166A1C(EmyOut *, int, void *, EmyMain *);
 extern "C" int func_00166DA4(EmyOut *, int);
 extern "C" int func_00166F50(EmyOut *, int, float);
 extern "C" int func_001680A0(EmyOut *, int, int);
@@ -213,32 +212,32 @@ extern "C" void func_00153E40(GrgMain *self)
     self->m_unk23C = 0;
 
     out = (EmyOut *)operator new(0x38);
-    func_00166A1C(out, self->m_id, self->m_objStat, self);
+    __6EmyOutiPvP7EmyMain(out, self->m_id, self->m_objStat, self);
     out->m_vtbl = &_vt$11GrgOutCatch;
     self->m_unk48[1] = out;
 
     out = (EmyOut *)operator new(0x40);
-    func_00166A1C(out, self->m_id, self->m_objStat, self);
+    __6EmyOutiPvP7EmyMain(out, self->m_id, self->m_objStat, self);
     out->m_vtbl = &_vt$10GrgOutWalk;
     self->m_unk48[2] = out;
 
     out = (EmyOut *)operator new(0x40);
-    func_00166A1C(out, self->m_id, self->m_objStat, self);
+    __6EmyOutiPvP7EmyMain(out, self->m_id, self->m_objStat, self);
     out->m_vtbl = &_vt$12GrgOutBitten;
     self->m_unk48[3] = out;
 
     out = (EmyOut *)operator new(0x5C);
-    func_00166A1C(out, self->m_id, self->m_objStat, self);
+    __6EmyOutiPvP7EmyMain(out, self->m_id, self->m_objStat, self);
     out->m_vtbl = &_vt$15GrgOutDisappear;
     self->m_unk48[4] = out;
 
     out = (EmyOut *)operator new(0x38);
-    func_00166A1C(out, self->m_id, self->m_objStat, self);
+    __6EmyOutiPvP7EmyMain(out, self->m_id, self->m_objStat, self);
     out->m_vtbl = &_vt$11GrgOutEvent;
     self->m_unk48[5] = out;
 
     out = (EmyOut *)operator new(0x38);
-    func_00166A1C(out, self->m_id, self->m_objStat, self);
+    __6EmyOutiPvP7EmyMain(out, self->m_id, self->m_objStat, self);
     out->m_vtbl = &_vt$10GrgOutTest;
     self->m_unk48[6] = out;
 }

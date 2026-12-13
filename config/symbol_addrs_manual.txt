@@ -1582,3 +1582,11 @@ getNode__8EmyBraini = 0x00169604; // type:func
 setNode__8EmyBrainiPv = 0x00169614; // type:func
 // removeNode__8EmyBraini: deletes m_nodes[row] (flags 3), clears it, --m_count
 removeNode__8EmyBraini = 0x00169630; // type:func
+// unk/EmyOut.cpp, unk/001693A4.cpp, EmyOut (the *Main ctors new each state object,
+// call the ctor with their id, ObjStat and themselves, then store the subclass vtable).
+// __6EmyOutiPvP7EmyMain: stores id, ObjStat, owner, _vt$6EmyOut, voice -1, wait rand(8,24)
+__6EmyOutiPvP7EmyMain = 0x00166A1C; // type:func
+// stopVoice__6EmyOut: stops SndMan voice +0x2C (func_00180EA8), -1, re-rolls +0x30 = rand(8,24) like the ctor
+stopVoice__6EmyOut = 0x0016947C; // type:func
+// setVoiceWait__6EmyOuti: sets +0x30, the wait the ctor and stopVoice roll
+setVoiceWait__6EmyOuti = 0x001694C4; // type:func

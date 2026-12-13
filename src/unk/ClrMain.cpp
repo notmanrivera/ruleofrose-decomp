@@ -203,7 +203,6 @@ extern "C" int func_00165A68(ClrMain *);
 extern "C" int func_00165AA8(ClrMain *);
 extern "C" int func_00165D7C(ClrMain *);
 extern "C" void func_0016649C(EmyMain *, int);
-extern "C" void func_00166A1C(EmyOut *, int, void *, EmyMain *);
 extern "C" void func_00166AD0(void);
 extern "C" void func_00166B74(EmyOut *, float *);
 extern "C" void func_00166DA4(EmyOut *, int);
@@ -264,27 +263,27 @@ extern "C" void ClrMain__vfunc_07(ClrMain *self)
     func_001D89C4(self->m_objStat, self->m_pos);
 
     out = (EmyOut *)__builtin_new(0x100);
-    func_00166A1C(out, self->m_id, self->m_objStat, self);
+    __6EmyOutiPvP7EmyMain(out, self->m_id, self->m_objStat, self);
     out->m_vtbl = &_vt$10ClrOutMove;
     ((EmyOut **)self->m_unk48)[1] = out;
 
     out = (EmyOut *)__builtin_new(0x19C);
-    func_00166A1C(out, self->m_id, self->m_objStat, self);
+    __6EmyOutiPvP7EmyMain(out, self->m_id, self->m_objStat, self);
     out->m_vtbl = &_vt$9ClrOutAtk;
     ((EmyOut **)self->m_unk48)[2] = out;
 
     out = (EmyOut *)__builtin_new(0xE0);
-    func_00166A1C(out, self->m_id, self->m_objStat, self);
+    __6EmyOutiPvP7EmyMain(out, self->m_id, self->m_objStat, self);
     out->m_vtbl = &_vt$8ClrOutUp;
     ((EmyOut **)self->m_unk48)[3] = out;
 
     out = (EmyOut *)__builtin_new(0xB0);
-    func_00166A1C(out, self->m_id, self->m_objStat, self);
+    __6EmyOutiPvP7EmyMain(out, self->m_id, self->m_objStat, self);
     out->m_vtbl = &_vt$13ClrOutDeathUp;
     ((EmyOut **)self->m_unk48)[4] = out;
 
     out = (EmyOut *)__builtin_new(0xE0);
-    func_00166A1C(out, self->m_id, self->m_objStat, self);
+    __6EmyOutiPvP7EmyMain(out, self->m_id, self->m_objStat, self);
     out->m_vtbl = &_vt$8ClrOutUp;
     ((EmyOut **)self->m_unk48)[5] = out;
 

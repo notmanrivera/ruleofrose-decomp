@@ -594,11 +594,12 @@ extern "C" int func_00166A0C(EmyMain *self)
     return 0;
 }
 
-extern "C" int func_00166A1C(EmyOut *self, int arg1, int arg2, EmyMain *owner)
+// No return value: the int return type keeps the game's epilogue order.
+extern "C" int __6EmyOutiPvP7EmyMain(EmyOut *self, int theId, void *theObjStat, EmyMain *theOwner)
 {
-    self->m_unk00 = arg1;
-    self->m_unk08 = arg2;
-    self->m_owner = owner;
+    self->m_unk00 = theId;
+    self->m_unk08 = (int)theObjStat;
+    self->m_owner = theOwner;
     self->m_unk2C = -1;
     self->m_vtbl = &_vt$6EmyOut;
     self->m_unk1C = 0;

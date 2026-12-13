@@ -163,7 +163,6 @@ extern "C" int func_00166128(DwfMain *);
 extern "C" int func_00166178(DwfMain *);
 extern "C" int func_00166198(DwfMain *);
 extern "C" void func_0016649C(EmyMain *, int);
-extern "C" void func_00166A1C(EmyOut *, int, void *, EmyMain *);
 extern "C" void func_00166AD0(EmyOut *);
 extern "C" void func_00166DA4(EmyOut *, int);
 extern "C" void func_00166F50(EmyOut *, int, float);
@@ -273,77 +272,77 @@ extern "C" void func_0015C304(DwfMain *self)
     self->m_stateFlags[15] = 0;
 
     out = (EmyOut *)__builtin_new(0x38);
-    func_00166A1C(out, self->m_id, self->m_objStat, self);
+    __6EmyOutiPvP7EmyMain(out, self->m_id, self->m_objStat, self);
     out->m_vtbl = &_vt$15DwfOutDisappear;
     ((EmyOut **)self->m_unk48)[1] = out;
 
     out = (EmyOut *)__builtin_new(0x38);
-    func_00166A1C(out, self->m_id, self->m_objStat, self);
+    __6EmyOutiPvP7EmyMain(out, self->m_id, self->m_objStat, self);
     out->m_vtbl = &_vt$12DwfOutAppear;
     ((EmyOut **)self->m_unk48)[2] = out;
 
     out = (EmyOut *)__builtin_new(0x84);
-    func_00166A1C(out, self->m_id, self->m_objStat, self);
+    __6EmyOutiPvP7EmyMain(out, self->m_id, self->m_objStat, self);
     out->m_vtbl = &_vt$13DwfOutAtkNear;
     ((EmyOut **)self->m_unk48)[3] = out;
 
     out = (EmyOut *)__builtin_new(0x40);
-    func_00166A1C(out, self->m_id, self->m_objStat, self);
+    __6EmyOutiPvP7EmyMain(out, self->m_id, self->m_objStat, self);
     out->m_vtbl = &_vt$10DwfOutDead;
     ((EmyOut **)self->m_unk48)[4] = out;
 
     out = (EmyOut *)__builtin_new(0x48);
-    func_00166A1C(out, self->m_id, self->m_objStat, self);
+    __6EmyOutiPvP7EmyMain(out, self->m_id, self->m_objStat, self);
     out->m_vtbl = &_vt$12DwfOutStared;
     ((EmyOut **)self->m_unk48)[5] = out;
 
     out = (EmyOut *)__builtin_new(0x40);
-    func_00166A1C(out, self->m_id, self->m_objStat, self);
+    __6EmyOutiPvP7EmyMain(out, self->m_id, self->m_objStat, self);
     out->m_vtbl = &_vt$9DwfOutWin;
     ((EmyOut **)self->m_unk48)[6] = out;
 
     out = (EmyOut *)__builtin_new(0x38);
-    func_00166A1C(out, self->m_id, self->m_objStat, self);
+    __6EmyOutiPvP7EmyMain(out, self->m_id, self->m_objStat, self);
     out->m_vtbl = &_vt$11DwfOutSerch;
     ((EmyOut **)self->m_unk48)[7] = out;
 
     out = (EmyOut *)__builtin_new(0x50);
-    func_00166A1C(out, self->m_id, self->m_objStat, self);
+    __6EmyOutiPvP7EmyMain(out, self->m_id, self->m_objStat, self);
     out->m_vtbl = &_vt$10DwfOutWalk;
     ((EmyOut **)self->m_unk48)[8] = out;
 
     out = (EmyOut *)__builtin_new(0x38);
-    func_00166A1C(out, self->m_id, self->m_objStat, self);
+    __6EmyOutiPvP7EmyMain(out, self->m_id, self->m_objStat, self);
     out->m_vtbl = &_vt$10DwfOutWait;
     ((EmyOut **)self->m_unk48)[9] = out;
 
     out = (EmyOut *)__builtin_new(0x40);
-    func_00166A1C(out, self->m_id, self->m_objStat, self);
+    __6EmyOutiPvP7EmyMain(out, self->m_id, self->m_objStat, self);
     out->m_vtbl = &_vt$12DwfOutAtkFar;
     ((EmyOut **)self->m_unk48)[10] = out;
 
     out = (EmyOut *)__builtin_new(0x40);
-    func_00166A1C(out, self->m_id, self->m_objStat, self);
+    __6EmyOutiPvP7EmyMain(out, self->m_id, self->m_objStat, self);
     out->m_vtbl = &_vt$12DwfOutPickup;
     ((EmyOut **)self->m_unk48)[11] = out;
 
     out = (EmyOut *)__builtin_new(0x3C);
-    func_00166A1C(out, self->m_id, self->m_objStat, self);
+    __6EmyOutiPvP7EmyMain(out, self->m_id, self->m_objStat, self);
     out->m_vtbl = &_vt$11DwfOutParts;
     ((EmyOut **)self->m_unk48)[12] = out;
 
     out = (EmyOut *)__builtin_new(0x68);
-    func_00166A1C(out, self->m_id, self->m_objStat, self);
+    __6EmyOutiPvP7EmyMain(out, self->m_id, self->m_objStat, self);
     out->m_vtbl = &_vt$10DwfOutFort;
     ((EmyOut **)self->m_unk48)[13] = out;
 
     out = (EmyOut *)__builtin_new(0x44);
-    func_00166A1C(out, self->m_id, self->m_objStat, self);
+    __6EmyOutiPvP7EmyMain(out, self->m_id, self->m_objStat, self);
     out->m_vtbl = &_vt$14DwfOutIrritate;
     ((EmyOut **)self->m_unk48)[14] = out;
 
     out = (EmyOut *)__builtin_new(0x38);
-    func_00166A1C(out, self->m_id, self->m_objStat, self);
+    __6EmyOutiPvP7EmyMain(out, self->m_id, self->m_objStat, self);
     out->m_vtbl = &_vt$10DwfOutTest;
     ((EmyOut **)self->m_unk48)[15] = out;
 

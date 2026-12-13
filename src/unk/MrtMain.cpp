@@ -11,22 +11,22 @@ extern "C" void func_0014CDE4(MrtMain *self)
     self->m_unk204 = 0;
 
     EmyOut *o1 = (EmyOut *)::operator new(sizeof(MrtOutSerch));
-    func_00166A1C(o1, self->m_id, self->m_objStat, self);
+    __6EmyOutiPvP7EmyMain(o1, self->m_id, self->m_objStat, self);
     o1->m_vtbl = &_vt$11MrtOutSerch;
     self->m_unk48[2] = o1;
 
     EmyOut *o2 = (EmyOut *)::operator new(sizeof(MrtOutSerch));
-    func_00166A1C(o2, self->m_id, self->m_objStat, self);
+    __6EmyOutiPvP7EmyMain(o2, self->m_id, self->m_objStat, self);
     o2->m_vtbl = &_vt$11MrtOutSerch;
     self->m_unk48[3] = o2;
 
     EmyOut *o3 = (EmyOut *)::operator new(sizeof(MrtOutAtk));
-    func_00166A1C(o3, self->m_id, self->m_objStat, self);
+    __6EmyOutiPvP7EmyMain(o3, self->m_id, self->m_objStat, self);
     o3->m_vtbl = &_vt$9MrtOutAtk;
     self->m_unk48[4] = o3;
 
     EmyOut *o4 = (EmyOut *)::operator new(sizeof(MrtOutWin));
-    func_00166A1C(o4, self->m_id, self->m_objStat, self);
+    __6EmyOutiPvP7EmyMain(o4, self->m_id, self->m_objStat, self);
     o4->m_vtbl = &_vt$9MrtOutWin;
     self->m_unk48[1] = o4;
 

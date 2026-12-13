@@ -68,7 +68,6 @@ extern "C" float func_00167E38(EmyOut *);
 extern "C" int func_001680A0(EmyOut *, int, int);
 extern "C" int func_001682B0(EmyOut *);
 extern "C" int func_001693EC(EmyOut *, int, int, int);
-extern "C" int func_0016947C(EmyOut *);
 extern "C" int func_001694CC(EmyOut *, int);
 extern "C" int func_0016976C(void *, void *);
 extern "C" int func_00169BAC(int, int, int, float, float);
@@ -507,7 +506,7 @@ extern "C" int func_001520CC(NorOutAttack *self)
 extern "C" void func_0015246C(NorOutAttack *self)
 {
     int off = 0x12540;
-    func_0016947C(self);
+    self->stopVoice();
     self->m_owner->m_unk150 = 0;
     if (self->m_unk50 == 0) {
         func_0013166C((int)&D_006E9840 + off, 6, 0);
@@ -813,7 +812,7 @@ extern "C" int NorOutBitten__vfunc_03(NorOutBitten *self)
         case 0:
             func_001693EC(self, 0xA, 0x19, 0x52);
             if (func_00151448(self->m_owner) == 0) {
-                func_0016947C(self);
+                self->stopVoice();
                 func_0016649C(self->m_owner, 0);
                 func_001D10D0(&D_007812C0, (unsigned int)self->m_unk00, 0x400);
                 func_001680A0(self, 0x18, 0);

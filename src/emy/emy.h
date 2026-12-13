@@ -9,7 +9,7 @@
 //   * CmnITask [7] -> EmyManager.
 // - Layouts confirmed from emy/emy_main.cpp (func_00164118 EmyMain ctor,
 //   func_0016265C/func_00162698 EmyManager ctor/reset), unk/EmyOut.cpp
-//   (func_00166A1C EmyOut ctor, _$_6EmyOut dtor), unk/NorMain.cpp, and
+//   (__6EmyOutiPvP7EmyMain EmyOut ctor, _$_6EmyOut dtor), unk/NorMain.cpp, and
 //   tools/layouts.py.
 // - Confirmed R22 open question: offsets +0x00..+0x48 are direct EmyMain
 //   fields initialized in func_00164118 (the ACHRstat/ObjStat pointer is
@@ -139,8 +139,17 @@ struct EmyOut {
     int m_unk2C;                        // +0x2C
     int m_unk30;                        // +0x30
     void *m_vtbl;                       // +0x34 (_vt$6EmyOut / derived)
+
+    void stopVoice();
+    void setVoiceWait(int theWait);
 };
 STATIC_ASSERT(sizeof(EmyOut) == 0x38, EmyOut_size);
+
+// EmyOut::EmyOut(int, void *, EmyMain *) (name: Duet 2026-12). Each *Main
+// ctor news its state objects, calls this, then stores the subclass vtable
+// (an inlined `new XxxOut(this)`); it stays a function under the ctor's
+// mangled name until the *Out classes are C++ classes with vtables.
+extern "C" int __6EmyOutiPvP7EmyMain(EmyOut *self, int theId, void *theObjStat, EmyMain *theOwner);
 
 struct EmyOut3C : public EmyOut {
     int m_unk38;                        // +0x38

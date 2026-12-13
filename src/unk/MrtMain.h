@@ -123,7 +123,6 @@ void _$_7EmyMain(EmyMain *, int);
 int func_00165A68(EmyMain *);
 int func_00165AA8(EmyMain *);
 int func_00165D7C(EmyMain *);
-void func_00166A1C(EmyOut *, int, void *, EmyMain *);
 void func_00166AD0(EmyOut *);
 void func_00166DA4(EmyOut *, int);
 int func_00166F50(EmyOut *, int, float);
