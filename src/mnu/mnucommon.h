@@ -64,12 +64,12 @@ struct MnuRpkEntry {
 }; // size 0x18
 
 struct MnuSprElem {
-    int m_unk00;                        // +0x000
-    int m_unk04;                        // +0x004
-    int m_unk08;                        // +0x008
+    int m_layer;                        // +0x000: draw pass; -1 none, 0 first pass, > 0 second pass
+    int m_flags;                        // +0x004: bit 1 (0x2) hides the element
+    int m_mode;                         // +0x008: move mode; 0 idle, 1 eased from/to, 2 velocity, 3 stop, 5 motion track
     int m_vis0C;                        // +0x00C
     int m_vis10;                        // +0x010
-    int m_unk14;                        // +0x014
+    int m_type;                         // +0x014: colour fade type 1..5, 0x100 bit repeats
     int m_rgba[4];                      // +0x018..0x027
     MnuColor m_colorFrom;               // +0x028
     MnuColor m_colorTo;                 // +0x038
@@ -96,26 +96,26 @@ struct MnuSprElem {
     float m_colorRate[4];               // +0x0DC..0x0EB
     int m_colorFrames;                  // +0x0EC
     int m_colorTotal;                   // +0x0F0
-    int m_unkF4;                        // +0x0F4
-    int m_unkF8;                        // +0x0F8
-    int m_unkFC;                        // +0x0FC
-    int m_unk100;                       // +0x100
-    int m_unk104;                       // +0x104
-    int m_unk108;                       // +0x108
+    int m_frame;                        // +0x0F4: id of the current sprite key
+    int m_frames;                       // +0x0F8: frames left in the current move
+    int m_max;                          // +0x0FC: frames of the whole move
+    int m_time;                         // +0x100: frames of the fade-in/out set with m_vis10
+    int m_motion;                       // +0x104: current motion track (index into m_motionTracks)
+    int m_step;                         // +0x108: current key of that motion track
     int m_unk10C;                       // +0x10C
-    int m_unk110;                       // +0x110
-    int m_unk114;                       // +0x114
-    int m_unk118;                       // +0x118
+    int m_no;                           // +0x110: current sprite track (index into m_sprites)
+    int m_key;                          // +0x114: current key of that sprite track
+    int m_attr;                         // +0x118: flags & 0xFF0000 of the current sprite key
     int m_unk11C;                       // +0x11C
     int m_unk120;                       // +0x120
     int m_unk124;                       // +0x124
     int m_unk128;                       // +0x128
     int m_unk12C;                       // +0x12C
     int m_unk130;                       // +0x130
-    int m_unk134;                       // +0x134
-    MnuSpriteTrack *m_unk138;           // +0x138
-    int m_unk13C;                       // +0x13C
-    MnuMotionTrack *m_unk140;           // +0x140
+    int m_num;                          // +0x134: number of sprite tracks
+    MnuSpriteTrack *m_sprites;          // +0x138: sprite tracks
+    int m_max_motion;                   // +0x13C: number of motion tracks
+    MnuMotionTrack *m_motionTracks;     // +0x140: motion tracks
     int m_unk144;                       // +0x144
     int m_unk148;                       // +0x148
     char *m_text;                       // +0x14C
@@ -124,7 +124,7 @@ struct MnuSprElem {
 
 struct MnuRpk {
     int m_unk00;                        // +0x000
-    int m_unk04;                        // +0x004
+    int m_active;                       // +0x004: 1 once the element table is set up; update and draw do nothing while 0
     SprTexture m_loader;                // +0x008..+0x43F
     FntCanvas m_canvas[1];              // +0x440..+0x4AB
     MnuSprElem *m_sprTbl;               // +0x4AC
@@ -146,11 +146,11 @@ struct MnuRpk {
     MnuRpk() asm("func_0018BB8C");
     ~MnuRpk() asm("func_0018BC18");
 
-    inline void setUnk04(int v) { m_unk04 = v; }
+    inline void setUnk04(int v) { m_active = v; }
     inline void setUnk8E8(int v) { m_unk8E8 = v; }
     inline void setTbl(void *p) { m_tbl = p; }
     inline void setRenderCtx(void *v) { m_renderCtx[0] = v; }
-    inline void setSpr08(int idx, int v) { m_sprTbl[idx].m_unk08 = v; }
+    inline void setSpr08(int idx, int v) { m_sprTbl[idx].m_mode = v; }
     inline void setSprVis0C(int idx, int v) { m_sprTbl[idx].m_vis0C = v; }
     inline void setSprVis10(int idx, int v) { m_sprTbl[idx].m_vis10 = v; }
     inline void setText(int idx, char *str) {

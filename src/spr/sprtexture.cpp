@@ -666,7 +666,7 @@ extern "C" void func_00190D20(S2dCineSco *arg0)
     arg0->m_system = MagSystem::m_current_system;
     temp_s0->m_tbl = &D_002999D8;
     func_0018C190(temp_s0, &D_00299B90);
-    temp_s0->m_unk04 = 1;
+    temp_s0->m_active = 1;
 }
 
 extern "C" int func_00190D70(S2dCineSco *arg0)
@@ -716,9 +716,9 @@ extern "C" int func_00190E98(S2dCineSco *arg0, int arg1)
         func_0018D7EC(temp_s2, 2, 2, arg1, &D_00299B70, &D_00299B80);
         int v = 4;
         temp_s2->m_sprTbl[1].m_vis10 = v;
-        temp_s2->m_sprTbl[1].m_unk100 = arg1;
+        temp_s2->m_sprTbl[1].m_time = arg1;
         temp_s2->m_sprTbl[2].m_vis10 = v;
-        temp_s2->m_sprTbl[2].m_unk100 = arg1;
+        temp_s2->m_sprTbl[2].m_time = arg1;
     }
     return 0;
 }
@@ -931,7 +931,7 @@ extern "C" int func_001912A0(S2dBg *arg0)
         if (func_0018FEBC((SprTexture *)&arg0->m_rpk.m_loader) != 0) {
             temp_s1->m_tbl = &D_00299D20;
             func_0018C190(temp_s1, &D_00299FE0);
-            temp_s1->m_unk04 = 1;
+            temp_s1->m_active = 1;
             arg0->m_loadState = 5U;
         }
         break;

@@ -89,7 +89,7 @@ static inline void applyAnimationIds(MnuRpk *arg0, int arg1, const int &sprite, 
     register int motionId PS2_REG("$2") = motion;
     if (motionId != -1) {
         func_0018C6C4(arg0, arg1, motionId);
-        arg0->m_sprTbl[arg1].m_unk08 = 5;
+        arg0->m_sprTbl[arg1].m_mode = 5;
     }
     arg0->m_sprTbl[arg1].m_vis10 = 1;
 }

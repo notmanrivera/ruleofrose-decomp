@@ -555,7 +555,7 @@ close:
     default: {
         MnuRpk *rpk = &self->m_rpk;
         result = self->m_unk56EC;
-        rpk->m_unk04 = 0;
+        rpk->m_active = 0;
         self->m_step0 = 0;
         self->m_subStep = 0;
         if (self->m_streamId >= 0) {
@@ -633,7 +633,7 @@ extern "C" void func_001A988C(MnuTitle *arg0)
     arg0->m_sys = (int)MagSystem::m_current_system;
     rpk->m_tbl = &D_002A7858;
     func_0018C190((MnuRpk *)rpk, (MnuRpkInitEnt *)&D_002A80C0);
-    rpk->m_unk04 = 1;
+    rpk->m_active = 1;
 }
 
 extern "C" int func_001A98DC(MnuTitle *arg0, const BedPad *)
@@ -1559,7 +1559,7 @@ extern "C" int func_001AB720(MnuOpt *self, const BedPad *pad)
         if (ready == 1) {
             register MagSystem *system PS2_REG("$16") = &D_006E9840;
             MagScene *scene = &system->m_scene;
-            self->m_rpk.m_unk04 = 0;
+            self->m_rpk.m_active = 0;
             func_00135594(scene, self->m_winId);
             func_001348B0(scene, self->m_winId);
             func_001C5094(&D_007812C0, 4, 0, 0);
@@ -1609,7 +1609,7 @@ extern "C" void func_001ABA98(MnuOpt *arg0)
     arg0->m_cursor[5] = five;
     arg0->m_cursor[6] = 0;
     arg0->m_cursor[1] = 0;
-    rpk->m_unk04 = one;
+    rpk->m_active = one;
 }
 
 extern "C" int func_001ABB24(MnuOpt *arg0, const BedPad *)
@@ -2282,7 +2282,7 @@ update:
     case 7: {
         bool ready = !(func_00131550(&((MagSystem *)self->m_sys)->m_scene) < 5);
         if (ready == true) {
-            self->m_rpk.m_unk04 = 0;
+            self->m_rpk.m_active = 0;
             self->m_step0 = 8;
         }
         break;
@@ -2318,7 +2318,7 @@ extern "C" void func_001ADC0C(MnuBoard *arg0)
     rpk->m_tbl = &D_002ABB08;
     func_0018C190((MnuRpk *)rpk, (MnuRpkInitEnt *)&D_002ABCE8);
     arg0->m_cursor[0] = 0;
-    rpk->m_unk04 = 1;
+    rpk->m_active = 1;
 }
 
 extern "C" int func_001ADC6C(MnuBoard *arg0, const BedPad *)
@@ -2767,7 +2767,7 @@ extern "C" void func_001AE7F8(MnuNow *arg0)
     arg0->m_sys = (int)MagSystem::m_current_system;
     rpk->m_tbl = &D_002AC7B8;
     func_0018C190((MnuRpk *)rpk, (MnuRpkInitEnt *)&D_002AC980);
-    rpk->m_unk04 = 1;
+    rpk->m_active = 1;
 }
 
 extern "C" int func_001AE848(MnuNow *arg0, int)
@@ -3385,7 +3385,7 @@ extern "C" void func_001B0784(MnuItem *arg0)
     func_0018C190((MnuRpk *)rpk, (MnuRpkInitEnt *)D_002B6F40);
     func_001AF928(arg0);
     arg0->m_unk1B5C = (int)MagSystem::m_current_system;
-    rpk->m_unk04 = 1;
+    rpk->m_active = 1;
 }
 
 extern "C" int func_001B0908(MnuItem *arg0, int arg1)

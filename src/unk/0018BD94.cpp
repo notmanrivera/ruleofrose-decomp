@@ -38,7 +38,7 @@ extern "C" int func_0018BD94(MnuRpk *arg0)
     int i;
     MnuSprElem *p;
 
-    if (arg0->m_unk04 == 0) {
+    if (arg0->m_active == 0) {
         return 0;
     }
     if (func_0018EF40(arg0, 0) != 0) {
@@ -46,7 +46,7 @@ extern "C" int func_0018BD94(MnuRpk *arg0)
     }
     for (i = 0; i < arg0->m_sprCount; i++) {
         p = arg0->m_sprTbl + i;
-        if (p->m_unk00 == 0 && !(p->m_unk04 & 2)) {
+        if (p->m_layer == 0 && !(p->m_flags & 2)) {
             func_0018D1E8(arg0, p);
             func_0018D640(arg0, p);
             func_0018DAFC(arg0, p);
@@ -55,7 +55,7 @@ extern "C" int func_0018BD94(MnuRpk *arg0)
     }
     for (i = 0; i < arg0->m_sprCount; i++) {
         p = arg0->m_sprTbl + i;
-        if (p->m_unk00 > 0 && !(p->m_unk04 & 2)) {
+        if (p->m_layer > 0 && !(p->m_flags & 2)) {
             func_0018D1E8(arg0, p);
             func_0018D640(arg0, p);
             func_0018DAFC(arg0, p);
@@ -97,18 +97,18 @@ extern "C" int func_0018C068(MnuRpk *arg0)
 {
     int i;
 
-    if (arg0->m_unk04 == 0) {
+    if (arg0->m_active == 0) {
         return 0;
     }
     for (i = 0; i < arg0->m_sprCount; i++) {
         MnuSprElem *p = arg0->m_sprTbl + i;
-        if (p->m_unk00 == 0) {
+        if (p->m_layer == 0) {
             func_0018DF20(arg0, p);
         }
     }
     for (i = 0; i < arg0->m_sprCount; i++) {
         MnuSprElem *p = arg0->m_sprTbl + i;
-        if (p->m_unk00 > 0) {
+        if (p->m_layer > 0) {
             func_0018DF20(arg0, p);
         }
     }
@@ -122,7 +122,7 @@ extern "C" int func_0018C130(MnuRpk *arg0)
     heapFree(arg0->m_sprTbl);
     arg0->m_sprTbl = 0;
     FntDataHdr **p = &arg0->m_font;
-    int *q = &arg0->m_unk04;
+    int *q = &arg0->m_active;
     if (*p != 0) *p = 0;
     *q = 0;
     return 0;
@@ -142,7 +142,7 @@ extern "C" void func_0018C190(MnuRpk *arg0, MnuRpkInitEnt *arg1)
             arg0->m_sprTbl[var_s0->m_id].m_vis0C = var_s0->m_vis0C;
             arg0->m_sprTbl[var_s0->m_id].m_vis10 = var_s0->m_vis10;
             arg0->m_sprTbl[var_s0->m_id].m_iconId = var_s0->m_iconId;
-            arg0->m_sprTbl[var_s0->m_id].m_unk00 = var_s0->m_unk08;
+            arg0->m_sprTbl[var_s0->m_id].m_layer = var_s0->m_unk08;
             temp_v1 = var_s0->m_id;
             x = var_s0->m_position.x;
             y = var_s0->m_position.y;
@@ -195,12 +195,12 @@ extern "C" int func_0018C448(MnuRpk *arg0, int arg1, MnuSpriteTrack *arg2)
         return 1;
     }
     p = &arg0->m_sprTbl[arg1];
-    p->m_unk138 = arg2;
-    p->m_unk110 = 0;
-    p->m_unk114 = 0;
-    p->m_unkF4 = arg2->m_keys->m_id;
-    p->m_unk118 = arg2->m_keys->m_flags & 0xFF0000;
-    p->m_unk134 = func_0018C910(arg0, arg2);
+    p->m_sprites = arg2;
+    p->m_no = 0;
+    p->m_key = 0;
+    p->m_frame = arg2->m_keys->m_id;
+    p->m_attr = arg2->m_keys->m_flags & 0xFF0000;
+    p->m_num = func_0018C910(arg0, arg2);
     return 0;
 }
 
@@ -210,14 +210,14 @@ extern "C" int func_0018C4D8(MnuRpk *arg0, int arg1, int arg2)
     MnuSpriteTrack *temp_a0;
 
     p += arg1;
-    if (arg2 >= p->m_unk134) {
+    if (arg2 >= p->m_num) {
         return 1;
     }
-    p->m_unk110 = arg2;
-    p->m_unk114 = 0;
-    temp_a0 = &p->m_unk138[arg2];
-    p->m_unkF4 = temp_a0->m_keys->m_id;
-    p->m_unk118 = temp_a0->m_keys->m_flags & 0xFF0000;
+    p->m_no = arg2;
+    p->m_key = 0;
+    temp_a0 = &p->m_sprites[arg2];
+    p->m_frame = temp_a0->m_keys->m_id;
+    p->m_attr = temp_a0->m_keys->m_flags & 0xFF0000;
     return 0;
 }
 
@@ -225,33 +225,33 @@ extern "C" int func_0018C54C(MnuRpk *arg0, MnuSprElem *arg1, int arg2)
 {
     MnuSpriteTrack *temp_a0;
 
-    if (arg2 >= arg1->m_unk134) {
+    if (arg2 >= arg1->m_num) {
         return 1;
     }
-    arg1->m_unk110 = arg2;
-    arg1->m_unk114 = 0;
-    temp_a0 = &arg1->m_unk138[arg2];
-    arg1->m_unkF4 = temp_a0->m_keys->m_id;
-    arg1->m_unk118 = temp_a0->m_keys->m_flags & 0xFF0000;
+    arg1->m_no = arg2;
+    arg1->m_key = 0;
+    temp_a0 = &arg1->m_sprites[arg2];
+    arg1->m_frame = temp_a0->m_keys->m_id;
+    arg1->m_attr = temp_a0->m_keys->m_flags & 0xFF0000;
     return 0;
 }
 
 extern "C" int func_0018C5A8(MnuRpk *arg0, int arg1, int arg2)
 {
     MnuSprElem *p = &arg0->m_sprTbl[arg1];
-    MnuSpriteTrack *q = &p->m_unk138[p->m_unk110];
+    MnuSpriteTrack *q = &p->m_sprites[p->m_no];
     int key = arg2;
 
     if (arg2 >= q->m_count) {
         return 1;
     }
-    p->m_unk114 = arg2;
+    p->m_key = arg2;
     MnuSpriteKey *frame = q->m_keys;
     frame += key;
-    p->m_unkF4 = frame->m_id;
+    p->m_frame = frame->m_id;
     frame = q->m_keys;
     frame += key;
-    p->m_unk118 = frame->m_flags & 0xFF0000;
+    p->m_attr = frame->m_flags & 0xFF0000;
     return 0;
 }
 
@@ -266,11 +266,11 @@ extern "C" int func_0018C630(MnuRpk *arg0, int arg1, MnuMotionTrack *arg2)
         return 1;
     }
     p = &arg0->m_sprTbl[arg1];
-    p->m_unk140 = arg2;
-    p->m_unk104 = 0;
-    p->m_unk108 = 0;
-    p->m_unkF8 = arg2->m_keys->m_frames;
-    p->m_unk13C = func_0018C9D8(arg0, arg2);
+    p->m_motionTracks = arg2;
+    p->m_motion = 0;
+    p->m_step = 0;
+    p->m_frames = arg2->m_keys->m_frames;
+    p->m_max_motion = func_0018C9D8(arg0, arg2);
     func_0018D08C(arg0, p);
     return 0;
 }
@@ -281,14 +281,14 @@ extern "C" int func_0018C6C4(MnuRpk *arg0, int arg1, int arg2)
     MnuMotionTrack *q;
 
     p += arg1;
-    if (arg2 >= p->m_unk13C) {
+    if (arg2 >= p->m_max_motion) {
         return 1;
     }
-    p->m_unk104 = arg2;
-    p->m_unk108 = 0;
-    q = p->m_unk140;
+    p->m_motion = arg2;
+    p->m_step = 0;
+    q = p->m_motionTracks;
     q += arg2;
-    p->m_unkF8 = q->m_keys->m_frames;
+    p->m_frames = q->m_keys->m_frames;
     func_0018D08C(arg0, p);
     return 0;
 }
@@ -297,14 +297,14 @@ extern "C" int func_0018C738(MnuRpk *arg0, MnuSprElem *arg1, int arg2)
 {
     MnuMotionTrack *p;
 
-    if (arg2 >= arg1->m_unk13C) {
+    if (arg2 >= arg1->m_max_motion) {
         return 1;
     }
-    arg1->m_unk104 = arg2;
-    arg1->m_unk108 = 0;
-    p = arg1->m_unk140;
+    arg1->m_motion = arg2;
+    arg1->m_step = 0;
+    p = arg1->m_motionTracks;
     p += arg2;
-    arg1->m_unkF8 = p->m_keys->m_frames;
+    arg1->m_frames = p->m_keys->m_frames;
     func_0018D08C(arg0, arg1);
     return 0;
 }
@@ -312,26 +312,26 @@ extern "C" int func_0018C738(MnuRpk *arg0, MnuSprElem *arg1, int arg2)
 extern "C" int func_0018C794(MnuRpk *arg0, int arg1, int arg2)
 {
     MnuSprElem *p = &arg0->m_sprTbl[arg1];
-    MnuMotionTrack *q = &p->m_unk140[p->m_unk104];
+    MnuMotionTrack *q = &p->m_motionTracks[p->m_motion];
     int new_var;
     if (arg2 >= q->m_count) return 1;
-    p->m_unk108 = arg2;
+    p->m_step = arg2;
     new_var = arg2;
     MnuMotionKey *frame = q->m_keys;
     frame += new_var;
-    p->m_unkF8 = frame->m_frames;
+    p->m_frames = frame->m_frames;
     func_0018D08C(arg0, p);
     return 0;
 }
 
 extern "C" void func_0018C814(MnuRpk *arg0, MnuSprElem *arg1)
 {
-    arg1->m_unk00 = -1;
-    arg1->m_unk04 = 1;
-    arg1->m_unk08 = 0;
+    arg1->m_layer = -1;
+    arg1->m_flags = 1;
+    arg1->m_mode = 0;
     arg1->m_vis0C = 0;
     arg1->m_vis10 = 0;
-    arg1->m_unk14 = 0;
+    arg1->m_type = 0;
     arg1->m_unk58 = 0;
     arg1->m_unk5C = 0;
     arg1->m_unk60 = 0;
@@ -371,17 +371,17 @@ extern "C" void func_0018C814(MnuRpk *arg0, MnuSprElem *arg1)
     arg1->m_unk128 = 0;
     arg1->m_unk12C = 0;
     arg1->m_unk130 = 0;
-    arg1->m_unk118 = 0;
+    arg1->m_attr = 0;
     arg1->m_iconId = 0;
-    arg1->m_unkF4 = 0;
-    arg1->m_unkF8 = 0;
+    arg1->m_frame = 0;
+    arg1->m_frames = 0;
     arg1->m_unk10C = -1;
-    arg1->m_unk110 = -1;
-    arg1->m_unk114 = -1;
-    arg1->m_unk138 = 0;
-    arg1->m_unk104 = -1;
-    arg1->m_unk140 = 0;
-    arg1->m_unk108 = -1;
+    arg1->m_no = -1;
+    arg1->m_key = -1;
+    arg1->m_sprites = 0;
+    arg1->m_motion = -1;
+    arg1->m_motionTracks = 0;
+    arg1->m_step = -1;
     arg1->m_text = 0;
     arg1->m_color = 0;
 }
@@ -474,9 +474,9 @@ extern "C" void func_0018CAC8(MnuRpk *arg0, int arg1, int arg2, MnuFixedVec3 *ar
 
     temp_s2 = arg2 >> 1;
     temp_s0 = &arg0->m_sprTbl[arg1];
-    temp_s0->m_unkFC = arg2;
-    temp_s0->m_unkF8 = arg2;
-    temp_s0->m_unk08 = 1;
+    temp_s0->m_max = arg2;
+    temp_s0->m_frames = arg2;
+    temp_s0->m_mode = 1;
     temp_s0->m_currentPos[0] = (float)(arg3->x >> 4);
     temp_s0->m_currentPos[1] = (float)(arg3->y >> 4);
     temp_s0->m_currentPos[2] = (float)(arg3->z >> 4);
@@ -498,9 +498,9 @@ extern "C" void func_0018CC54(MnuRpk *arg0, int arg1, int arg2, MnuFixedVec3 *ar
 
     temp_f1 = (float)arg2;
     temp_a0 = &arg0->m_sprTbl[arg1];
-    temp_a0->m_unk08 = 1;
-    temp_a0->m_unkFC = arg2;
-    temp_a0->m_unkF8 = arg2;
+    temp_a0->m_mode = 1;
+    temp_a0->m_max = arg2;
+    temp_a0->m_frames = arg2;
     temp_a0->m_currentPos[0] = (float)(arg3->x >> 4);
     temp_a0->m_currentPos[1] = (float)(arg3->y >> 4);
     temp_a0->m_currentPos[2] = (float)(arg3->z >> 4);
@@ -518,8 +518,8 @@ extern "C" void func_0018CD88(MnuRpk *arg0, MnuSprElem *arg1, int arg2, float *a
 {
     int half;
 
-    arg1->m_unkF8 = arg2;
-    arg1->m_unkFC = arg2;
+    arg1->m_frames = arg2;
+    arg1->m_max = arg2;
     half = arg2 >> 1;
     arg1->m_currentPos[0] = arg3[0];
     arg1->m_currentPos[1] = arg3[1];
@@ -540,8 +540,8 @@ extern "C" void func_0018CD88(MnuRpk *arg0, MnuSprElem *arg1, int arg2, float *a
 
 extern "C" void func_0018CEEC(MnuRpk *arg0, MnuSprElem *arg1, int arg2, float *arg3, float *arg4)
 {
-    arg1->m_unkF8 = arg2;
-    arg1->m_unkFC = arg2;
+    arg1->m_frames = arg2;
+    arg1->m_max = arg2;
     arg1->m_currentPos[0] = arg3[0];
     arg1->m_currentPos[1] = arg3[1];
     arg1->m_currentPos[2] = arg3[2];
@@ -564,12 +564,12 @@ extern "C" void func_0018CFF0(MnuRpk *arg0, int arg1, int arg2, float *arg3, flo
     MnuSprElem *temp_v1;
 
     temp_v1 = &arg0->m_sprTbl[arg1];
-    temp_v1->m_unk08 = 2;
-    temp_v1->m_unkF8 = arg2;
+    temp_v1->m_mode = 2;
+    temp_v1->m_frames = arg2;
     temp_v1->m_currentPos[0] = (float)(temp_v1->m_basePos[0] >> 4);
     temp_v1->m_currentPos[1] = (float)(temp_v1->m_basePos[1] >> 4);
     temp_v1->m_currentPos[2] = (float)(temp_v1->m_basePos[2] >> 4);
-    temp_v1->m_unkFC = arg2;
+    temp_v1->m_max = arg2;
     temp_v1->m_acceleration[0] = arg4[0];
     temp_v1->m_acceleration[1] = arg4[1];
     temp_v1->m_acceleration[2] = arg4[2];
@@ -581,8 +581,8 @@ extern "C" void func_0018CFF0(MnuRpk *arg0, int arg1, int arg2, float *arg3, flo
 extern "C" void func_0018D08C(MnuRpk *arg0, MnuSprElem *arg1)
 {
     float vec[3];
-    int temp_a7 = arg1->m_unk108;
-    MnuMotionTrack *temp_a6 = &arg1->m_unk140[arg1->m_unk104];
+    int temp_a7 = arg1->m_step;
+    MnuMotionTrack *temp_a6 = &arg1->m_motionTracks[arg1->m_motion];
     MnuMotionKey *temp_a3 = (MnuMotionKey *)(temp_a7 * sizeof(MnuMotionKey) + (unsigned int)temp_a6->m_keys);
     switch (temp_a3->m_kind) {
     case 0:
@@ -618,17 +618,17 @@ extern "C" void func_0018D08C(MnuRpk *arg0, MnuSprElem *arg1)
 #ifdef NON_MATCHING
 extern "C" void func_0018D1E8(MnuRpk *arg0, MnuSprElem *arg1)
 {
-    switch (arg1->m_unk08) {
+    switch (arg1->m_mode) {
     case 5:
-        if (arg1->m_unkF8 <= 0) {
+        if (arg1->m_frames <= 0) {
             int repeat = 0;
             do {
-                int current = arg1->m_unk108;
+                int current = arg1->m_step;
                 int next = current + 1;
-                MnuMotionTrack *track = &arg1->m_unk140[arg1->m_unk104];
+                MnuMotionTrack *track = &arg1->m_motionTracks[arg1->m_motion];
                 if (current < track->m_count - 1) {
-                    arg1->m_unk108 = next;
-                    arg1->m_unkF8 = track->m_keys[next].m_frames;
+                    arg1->m_step = next;
+                    arg1->m_frames = track->m_keys[next].m_frames;
                     if (track->m_keys[next].m_kind == 5) {
                         arg1->m_acceleration[0] = 0.0f;
                         repeat = 1;
@@ -642,44 +642,44 @@ extern "C" void func_0018D1E8(MnuRpk *arg0, MnuSprElem *arg1)
                     MnuMotionKey *keys = track->m_keys;
                     switch (keys[next].m_kind) {
                     case -1:
-                        arg1->m_unk08 = 0;
+                        arg1->m_mode = 0;
                         break;
                     case -2:
-                        func_0018C738(arg0, arg1, keys[arg1->m_unk114 + 1].m_frames);
-                        arg1->m_unk108 = 0;
-                        arg1->m_unkF8 = arg1->m_unk140[arg1->m_unk104].m_keys->m_frames;
+                        func_0018C738(arg0, arg1, keys[arg1->m_key + 1].m_frames);
+                        arg1->m_step = 0;
+                        arg1->m_frames = arg1->m_motionTracks[arg1->m_motion].m_keys->m_frames;
                         break;
                     }
                 }
                 // Retail keeps this flag set after a kind-5 control key.
             } while (repeat != 0);
-            if (arg1->m_unk08 == 0) return;
+            if (arg1->m_mode == 0) return;
             func_0018D08C(arg0, arg1);
         }
         {
-            int kind = arg1->m_unk140[arg1->m_unk104].m_keys[arg1->m_unk108].m_kind;
+            int kind = arg1->m_motionTracks[arg1->m_motion].m_keys[arg1->m_step].m_kind;
             if (kind < 4 && kind >= 0) goto integrate;
-            if (arg1->m_unkF8 > 0) arg1->m_unkF8--;
+            if (arg1->m_frames > 0) arg1->m_frames--;
         }
         return;
     case 1:
 integrate:
         {
-            int half = arg1->m_unkFC / 2;
+            int half = arg1->m_max / 2;
             float vx = arg1->m_velocity[0];
             float vy = arg1->m_velocity[1];
             float vz = arg1->m_velocity[2];
             float px = arg1->m_currentPos[0];
             float py = arg1->m_currentPos[1];
             float pz = arg1->m_currentPos[2];
-            if (half < arg1->m_unkF8) {
+            if (half < arg1->m_frames) {
                 vx += arg1->m_acceleration[0];
                 vy += arg1->m_acceleration[1];
                 vz += arg1->m_acceleration[2];
                 arg1->m_velocity[0] = vx;
                 arg1->m_velocity[1] = vy;
                 arg1->m_velocity[2] = vz;
-            } else if (arg1->m_unkF8 < half) {
+            } else if (arg1->m_frames < half) {
                 vx -= arg1->m_acceleration[0];
                 vy -= arg1->m_acceleration[1];
                 vz -= arg1->m_acceleration[2];
@@ -696,22 +696,22 @@ integrate:
             arg1->m_basePos[0] = (int)x * 16;
             arg1->m_basePos[1] = (int)y * 16;
             arg1->m_basePos[2] = (int)z * 16;
-            if (arg1->m_unkF8 <= 0) {
+            if (arg1->m_frames <= 0) {
                 int x = arg1->m_to.x;
                 int y = arg1->m_to.y;
                 int z = arg1->m_to.z;
                 arg1->m_basePos[0] = x;
                 arg1->m_basePos[1] = y;
                 arg1->m_basePos[2] = z;
-                arg1->m_unk08 = 0;
+                arg1->m_mode = 0;
             } else {
-                arg1->m_unkF8--;
+                arg1->m_frames--;
             }
         }
         return;
     case 2:
-        if (arg1->m_unkF8 > 0) arg1->m_unkF8--;
-        if (arg1->m_unkF8 == 0) arg1->m_unk08 = 0;
+        if (arg1->m_frames > 0) arg1->m_frames--;
+        if (arg1->m_frames == 0) arg1->m_mode = 0;
         arg1->m_velocity[0] += arg1->m_acceleration[0];
         if (arg1->m_velocity[0] > 8.0) arg1->m_velocity[0] = 8.0f;
         arg1->m_velocity[1] += arg1->m_acceleration[1];
@@ -731,7 +731,7 @@ integrate:
         }
         return;
     case 3:
-        arg1->m_unk08 = 0;
+        arg1->m_mode = 0;
         return;
     case 0:
     default:
@@ -759,22 +759,22 @@ extern "C" void func_0018D640(MnuRpk *arg0, MnuSprElem *arg1)
     if (temp_v0 != 0) {
         int *mode = &arg1->m_vis0C;
         if ((temp_v0 ^ 2) != 0) {
-            arg1->m_unkF4--;
+            arg1->m_frame--;
         }
-        if (arg1->m_unkF4 <= 0) {
-            temp_v1 = arg1->m_unk114;
+        if (arg1->m_frame <= 0) {
+            temp_v1 = arg1->m_key;
             temp_a2 = temp_v1 + 1;
-            temp_a3 = &arg1->m_unk138[arg1->m_unk110];
+            temp_a3 = &arg1->m_sprites[arg1->m_no];
             if (temp_v1 < temp_a3->m_count - 1) {
-                arg1->m_unk114 = temp_a2;
+                arg1->m_key = temp_a2;
                 MnuSpriteKey *frame = temp_a3->m_keys;
                 frame += temp_a2;
-                arg1->m_unkF4 = frame->m_id;
+                arg1->m_frame = frame->m_id;
                 frame = temp_a3->m_keys;
                 frame += temp_a2;
                 var_v0 = frame->m_flags & 0xFF0000;
             } else {
-                arg1->m_unk118 = 0;
+                arg1->m_attr = 0;
                 temp_v1_2 = (MnuSpriteKey *)(temp_a2 * sizeof(MnuSpriteKey) + (unsigned int)temp_a3->m_keys);
                 temp_a2_2 = temp_v1_2->m_flags & 0xFF000000;
                 switch (temp_a2_2) {
@@ -782,15 +782,15 @@ extern "C" void func_0018D640(MnuRpk *arg0, MnuSprElem *arg1)
                     *mode = 0;
                     return;
                 case 0x03000000:
-                    arg1->m_unk114 = 0;
-                    arg1->m_unkF4 = temp_a3->m_keys->m_id;
+                    arg1->m_key = 0;
+                    arg1->m_frame = temp_a3->m_keys->m_id;
                     var_v0 = temp_a3->m_keys->m_flags & 0xFF0000;
                     break;
                 case 0x04000000:
                     func_0018C54C(arg0, arg1, temp_v1_2->m_values[1]);
-                    arg1->m_unk114 = 0;
-                    temp_v1_3 = &arg1->m_unk138[arg1->m_unk110];
-                    arg1->m_unkF4 = temp_v1_3->m_keys->m_id;
+                    arg1->m_key = 0;
+                    temp_v1_3 = &arg1->m_sprites[arg1->m_no];
+                    arg1->m_frame = temp_v1_3->m_keys->m_id;
                     var_v0 = temp_v1_3->m_keys->m_flags & 0xFF0000;
                     break;
                 case 0x02000000:
@@ -798,7 +798,7 @@ extern "C" void func_0018D640(MnuRpk *arg0, MnuSprElem *arg1)
                     return;
                 }
             }
-            arg1->m_unk118 = var_v0;
+            arg1->m_attr = var_v0;
         }
     }
 }
@@ -811,13 +811,13 @@ extern "C" int func_0018D7C8(MnuRpk *arg0, int arg1)
     MnuSprElem *p = arg0->m_sprTbl;
 
     p += arg1;
-    return p->m_unk14;
+    return p->m_type;
 }
 
 extern "C" void func_0018D7EC(MnuRpk *arg0, int arg1, int arg2, int arg3, int *arg4, int *arg5)
 {
     MnuSprElem *p = &arg0->m_sprTbl[arg1];
-    p->m_unk14 = arg2;
+    p->m_type = arg2;
     p->m_colorFrames = arg3;
     p->m_colorTotal = arg3;
     p->m_colorRate[0] = 0.0f;
@@ -826,8 +826,8 @@ extern "C" void func_0018D7EC(MnuRpk *arg0, int arg1, int arg2, int arg3, int *a
     p->m_colorRate[3] = 0.0f;
     p->m_colorFrom = *(MnuColor *)arg4;
     p->m_colorTo = *(MnuColor *)arg5;
-    if ((p->m_unk14 & 0xFF00) == 0x100) p->m_unk14 = 0x101;
-    unsigned char mode = (unsigned char)p->m_unk14;
+    if ((p->m_type & 0xFF00) == 0x100) p->m_type = 0x101;
+    unsigned char mode = (unsigned char)p->m_type;
     if ((unsigned int)(mode - 1) < 5) {
         float frames = (float)arg3;
         switch (mode) {
@@ -870,7 +870,7 @@ extern "C" void func_0018D7EC(MnuRpk *arg0, int arg1, int arg2, int arg3, int *a
 #ifdef NON_MATCHING
 extern "C" void func_0018DAFC(MnuRpk *arg0, MnuSprElem *arg1)
 {
-    int flags = arg1->m_unk14;
+    int flags = arg1->m_type;
     if (flags == 0) return;
     if (arg1->m_vis10 == 2 || arg1->m_vis10 == 3) return;
     int mode = flags & 0xFF;
@@ -909,7 +909,7 @@ extern "C" void func_0018DAFC(MnuRpk *arg0, MnuSprElem *arg1)
             case 2:
                 {
                     float t = (float)arg1->m_colorTotal;
-                    arg1->m_unk14 = 0x101;
+                    arg1->m_type = 0x101;
                     arg1->m_rgba[0] = arg1->m_colorTo.v[0] - (int)(arg1->m_colorRate[0] * t);
                     arg1->m_rgba[3] = arg1->m_colorTo.v[3] - (int)(arg1->m_colorRate[3] * t);
                     arg1->m_rgba[1] = arg1->m_colorTo.v[1] - (int)(arg1->m_colorRate[1] * t);
@@ -919,7 +919,7 @@ extern "C" void func_0018DAFC(MnuRpk *arg0, MnuSprElem *arg1)
             case 1:
                 {
                     float t = (float)arg1->m_colorTotal;
-                    arg1->m_unk14 = 0x102;
+                    arg1->m_type = 0x102;
                     arg1->m_rgba[0] = arg1->m_colorFrom.v[0] + (int)(arg1->m_colorRate[0] * t);
                     arg1->m_rgba[3] = arg1->m_colorFrom.v[3] + (int)(arg1->m_colorRate[3] * t);
                     arg1->m_rgba[1] = arg1->m_colorFrom.v[1] + (int)(arg1->m_colorRate[1] * t);
@@ -937,7 +937,7 @@ extern "C" void func_0018DAFC(MnuRpk *arg0, MnuSprElem *arg1)
                 int a = arg1->m_colorFrom.v[3];
                 float t = (float)frames;
                 float vr = (float)(arg1->m_colorTo.v[0] - r) / t;
-                arg1->m_unk14 = 0x102;
+                arg1->m_type = 0x102;
                 arg1->m_colorFrames = frames;
                 float vg = (float)(arg1->m_colorTo.v[1] - g) / t;
                 arg1->m_colorRate[0] = vr;
@@ -951,7 +951,7 @@ extern "C" void func_0018DAFC(MnuRpk *arg0, MnuSprElem *arg1)
                 arg1->m_rgba[2] = b + (int)(vb * t);
                 arg1->m_rgba[3] = a + (int)(va * t);
             } else {
-                arg1->m_unk14 = 0;
+                arg1->m_type = 0;
             }
             break;
         }
@@ -1295,14 +1295,14 @@ extern "C" void func_0018F1F4(MnuRpk *arg0, int arg1, int arg2, int arg3, int ar
     arg0->m_sprTbl[temp_v1].m_rgba[2] = b;
     arg0->m_sprTbl[temp_v1].m_rgba[3] = a;
     arg0->m_sprTbl[temp_v1].m_vis10 = 2;
-    arg0->m_sprTbl[temp_v1].m_unk100 = arg2;
+    arg0->m_sprTbl[temp_v1].m_time = arg2;
     func_0018D7EC(arg0, arg1, 4, arg3, arg6, arg7);
 }
 
 extern "C" void func_0018F2E8(MnuRpk *arg0, int arg1, int arg2, int arg3, int *arg4, int *arg5)
 {
     arg0->m_sprTbl[arg1].m_vis10 = 3;
-    arg0->m_sprTbl[arg1].m_unk100 = arg2;
+    arg0->m_sprTbl[arg1].m_time = arg2;
     func_0018D7EC(arg0, arg1, 4, arg3, arg4, arg5);
 }
 
@@ -1328,7 +1328,7 @@ extern "C" void func_0018F3E0(MnuRpk *arg0, int arg1)
 {
     int temp_v1 = arg1;
     arg0->m_sprTbl[temp_v1].m_vis0C = 0;
-    arg0->m_sprTbl[temp_v1].m_unk08 = 0;
+    arg0->m_sprTbl[temp_v1].m_mode = 0;
     arg0->m_sprTbl[temp_v1].m_vis10 = 0;
 }
 
@@ -1340,7 +1340,7 @@ extern "C" void func_0018F41C(MnuRpk *arg0, int arg1, int arg2)
     func_0018D7EC(arg0, arg1, 3, arg2, D_002999B0, D_00299990);
     temp_v0 = arg1;
     arg0->m_sprTbl[temp_v0].m_vis10 = 4;
-    arg0->m_sprTbl[temp_v0].m_unk100 = arg2;
+    arg0->m_sprTbl[temp_v0].m_time = arg2;
 }
 
 extern "C" void func_0018F4A0(MnuRpk *arg0, int arg1, int arg2, int *arg3, int *arg4)
@@ -1350,7 +1350,7 @@ extern "C" void func_0018F4A0(MnuRpk *arg0, int arg1, int arg2, int *arg3, int *
     func_0018D7EC(arg0, arg1, 3, arg2, arg3, arg4);
     temp_v0 = arg1;
     arg0->m_sprTbl[temp_v0].m_vis10 = 4;
-    arg0->m_sprTbl[temp_v0].m_unk100 = arg2;
+    arg0->m_sprTbl[temp_v0].m_time = arg2;
 }
 
 extern "C" void func_0018F520(MnuRpk *arg0, int arg1, int arg2, int *arg3, int *arg4)
@@ -1361,7 +1361,7 @@ extern "C" void func_0018F520(MnuRpk *arg0, int arg1, int arg2, int *arg3, int *
     if (arg0->m_sprTbl[temp_s0].m_vis10 != 0) {
         func_0018D7EC(arg0, arg1, 3, arg2, arg3, arg4);
         arg0->m_sprTbl[temp_s0].m_vis10 = 4;
-        arg0->m_sprTbl[temp_s0].m_unk100 = arg2;
+        arg0->m_sprTbl[temp_s0].m_time = arg2;
     }
 }
 

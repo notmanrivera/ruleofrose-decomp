@@ -345,7 +345,7 @@ extern "C" int func_001BA3A0(MnuItemView *arg0, const BedPad *arg1) {
             arg0->m_subState = 2U;
             temp_s2->m_tbl = (void *)boardTable;
             ba3_func_0018C190(temp_s2, (int)boardItems);
-            temp_s2->m_unk04 = 1;
+            temp_s2->m_active = 1;
             temp_s2->m_sprTbl[0].m_vis10 = 2;
         }
         break;

@@ -199,7 +199,7 @@ extern "C" void func_00191844(S2dMes *arg0)
     arg0->m_system = MagSystem::m_current_system;
     rpk->m_tbl = &D_0029A388;
     func_0018C190(rpk, D_0029B7F8);
-    rpk->m_unk04 = 1;
+    rpk->m_active = 1;
     arg0->m_unk94C = 0x1E;
 }
 
@@ -448,7 +448,7 @@ extern "C" int func_00191F44(S2dMes *arg0, int arg1)
     }
     int offset = D_0029BB70[arg1] * sizeof(MnuSprElem);
     p = reinterpret_cast<MnuSprElem *>(offset + reinterpret_cast<int>(arg0->m_rpk.m_sprTbl));
-    p->m_unk04 |= 2;
+    p->m_flags |= 2;
     return 1;
 }
 
@@ -461,7 +461,7 @@ extern "C" int func_00191F98(S2dMes *arg0, int arg1)
     }
     int offset = D_0029BB70[arg1] * sizeof(MnuSprElem);
     p = reinterpret_cast<MnuSprElem *>(offset + reinterpret_cast<int>(arg0->m_rpk.m_sprTbl));
-    p->m_unk04 &= ~2;
+    p->m_flags &= ~2;
     return 1;
 }
 
@@ -475,7 +475,7 @@ extern "C" int func_00191FF0(S2dMes *arg0, int arg1)
         return 0;
     }
     temp_a0 = D_0029BB70[arg1];
-    D_0029BBA8[arg1] = rpk->m_sprTbl[temp_a0].m_unk04 & 2;
+    D_0029BBA8[arg1] = rpk->m_sprTbl[temp_a0].m_flags & 2;
     D_0029BBE0[arg1] = rpk->m_sprTbl[temp_a0].m_unk58;
     D_0029BC18[arg1] = rpk->m_sprTbl[temp_a0].m_unk58;
     D_0029BC50[arg1] = rpk->m_sprTbl[temp_a0].m_basePos[0];
@@ -494,9 +494,9 @@ extern "C" int func_001920C4(S2dMes *arg0, int arg1)
     }
     int idx = D_0029BB70[arg1];
     if (D_0029BBA8[arg1] == 2) {
-        arg0->m_rpk.m_sprTbl[idx].m_unk04 |= 2;
+        arg0->m_rpk.m_sprTbl[idx].m_flags |= 2;
     } else {
-        arg0->m_rpk.m_sprTbl[idx].m_unk04 &= ~2;
+        arg0->m_rpk.m_sprTbl[idx].m_flags &= ~2;
     }
     arg0->m_rpk.m_sprTbl[idx].m_unk58 = D_0029BBE0[arg1];
     arg0->m_rpk.m_sprTbl[idx].m_unk58 = D_0029BC18[arg1];
@@ -720,7 +720,7 @@ extern "C" void func_0019279C(S2dMan *arg0)
     arg0->m_system = MagSystem::m_current_system;
     rpk->m_tbl = &D_0029BD28;
     func_0018C190(rpk, D_0029BF10);
-    rpk->m_unk04 = 1;
+    rpk->m_active = 1;
 }
 
 extern "C" int func_001927EC(S2dMan *arg0)

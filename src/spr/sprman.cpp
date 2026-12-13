@@ -83,7 +83,7 @@ extern "C" int func_0018BCA8(MnuRpk *self)
 extern "C" int func_0018BCC0(MnuRpk *self, int theN)
 {
     self->m_sprCount = theN;
-    self->m_unk04 = 0;
+    self->m_active = 0;
     func_0018F60C(&self->m_loader);
     self->m_renderCtx[0] = 0;
     self->m_renderCtx[1] = 0;
