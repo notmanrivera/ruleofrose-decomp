@@ -780,18 +780,18 @@ extern "C" void func_001947A4(MnuMap *arg0)
     self->m_unk148 = i;
 }
 
-extern "C" void MnuMap__vfunc_03(MnuMap *);
+extern "C" void term__6MnuMap(MnuMap *);
 extern "C" void X___builtin_delete_vm(void *) asm("__builtin_delete");
 extern "C" void func_00183B24(char *, int);
 
 
 extern int vtbl_MnuMap_v1 asm("_vt$6MnuMap");
 
-extern "C" void MnuMap__vfunc_01(char *arg0, int arg1)
+extern "C" void dtor_6MnuMap(char *arg0, int arg1)
 {
     char *start = arg0 + 0x150;
     *(void **)(arg0 + 0x10C) = &vtbl_MnuMap_v1;
-    MnuMap__vfunc_03((MnuMap *)arg0);
+    term__6MnuMap((MnuMap *)arg0);
     if (start != 0) {
         char *p = arg0 + 0x8C8;
         if (start != p) {
@@ -807,7 +807,7 @@ extern "C" void MnuMap__vfunc_01(char *arg0, int arg1)
     }
 }
 
-extern "C" void MnuMap__vfunc_02(MnuMap *arg0, int arg1)
+extern "C" void init__6MnuMapi(MnuMap *arg0, int arg1)
 {
     func_00192BA4((MnuPBook *)arg0, arg1, 0x1B, 0, 0, 0x1A);
     arg0->m_state = 0;
@@ -815,7 +815,7 @@ extern "C" void MnuMap__vfunc_02(MnuMap *arg0, int arg1)
     func_001949BC((MnuMap *)arg0);
 }
 
-extern "C" void MnuMap__vfunc_03(MnuMap *arg0)
+extern "C" void term__6MnuMap(MnuMap *arg0)
 {
     int temp_v0;
 
@@ -1006,7 +1006,7 @@ extern "C" int func_00195430(MnuMap *, BedPad *);
 extern "C" void func_0019586C(MnuMap *, float *);
 extern "C" void func_00195B78(MnuMap *, int);
 static inline bool Map05Ready(int object) { return func_00131550(object) >= 5; }
-extern "C" int MnuMap__vfunc_05(MnuMap *arg0, int arg1)
+extern "C" int exec__6MnuMapP6BedPad(MnuMap *arg0, BedPad *arg1)
 {
     float baseX;
     float baseY;
@@ -1100,7 +1100,7 @@ extern "C" int MnuMap__vfunc_05(MnuMap *arg0, int arg1)
         }
         break;
     case 4:
-        if (func_00195430(arg0, (BedPad *)arg1) == 0) {
+        if (func_00195430(arg0, arg1) == 0) {
             func_001311BC(arg0->m_scene, 0xF, 7, 0);
             func_0017F8FC((int)&D_007B2580, 2);
             func_001351B0(arg0->m_scene, (unsigned int)arg0->m_unk144, 1);

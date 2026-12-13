@@ -71,8 +71,9 @@ extern "C" int func_0013CA10(...);
 extern "C" int X_ror_assert(...) asm("ror_assert");
 extern const char D_002ECE90[];
 extern const char D_002ECEB8[];
-extern "C" void MnuMap__vfunc_02(char *theMenu);
-extern "C" void MnuMap__vfunc_05(char *theMenu);
+struct MnuMap;
+extern "C" void init__6MnuMapi(MnuMap *, int);
+extern "C" int exec__6MnuMapP6BedPad(MnuMap *, BedPad *);
 extern "C" void MnuMap__vfunc_06(char *theMenu);
 extern "C" void func_0019A650(char *theMenu);
 extern "C" void func_0019A740(char *theMenu);
@@ -168,17 +169,17 @@ extern "C" void MagLifeMenuItem__vfunc_06(char *self)
 }
 
 
-extern "C" void MagLifeMenuMap__vfunc_09(char *self)
+extern "C" void MagLifeMenuMap__vfunc_09(char *self, int arg1)
 {
     char *menu = self + 0x40;
     *(int *)(menu + 0x8) = *(int *)(self + 0x30);
-    MnuMap__vfunc_02(menu);
+    init__6MnuMapi((MnuMap *)menu, arg1);
 }
 
 
-extern "C" void MagLifeMenuMap__vfunc_12(char *self)
+extern "C" int MagLifeMenuMap__vfunc_12(char *self, BedPad *pad)
 {
-    return MnuMap__vfunc_05(self + 0x40);
+    return exec__6MnuMapP6BedPad((MnuMap *)(self + 0x40), pad);
 }
 
 

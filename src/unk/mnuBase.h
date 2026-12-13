@@ -207,4 +207,8 @@ extern void *_vt$7mnuBase[];
 extern "C" void dtor_7mnuBase(MnuBase *, int) asm("_$_7mnuBase");
 extern "C" void term__7mnuBase(MnuBase *);
 
+// MnuMap's destructor (slot 1), named through an asm label: GCC 2.96 cannot
+// compile a function definition whose identifier is the mangled _$_ name
+extern "C" void dtor_6MnuMap(char *, int) asm("_$_6MnuMap");
+
 #endif
