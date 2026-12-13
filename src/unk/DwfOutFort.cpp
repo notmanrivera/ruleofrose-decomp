@@ -1,8 +1,7 @@
 #include "include_asm.h"
 #include "game/gamtrg.h"
 #include "game/gamman.h"
-#include "emy/emy.h"
-struct DwfOutIrritate;
+#include "unk/DwfOutFort.h"
 struct EmyOut;
 extern int D_002F11A8[];
 extern "C" float func_00161DA8(void);
@@ -15,25 +14,6 @@ struct EmyMainVtbl3 {
     virtual void v1();
     virtual void v2();
     virtual int getType();
-};
-
-struct DwfOutFort : public EmyOut {
-    int m_unk38;                        // +0x38: dwarf variant (0..2)
-    int m_unk3C;                        // +0x3C
-    int m_unk40;                        // +0x40
-    int m_unk44;                        // +0x44
-    int m_unk48;                        // +0x48
-};
-
-struct DwfOutIrritate : public EmyOut {
-    int m_unk38;                        // +0x38: dwarf variant (0..2)
-    int m_unk3C;                        // +0x3C
-    int m_unk40;                        // +0x40
-};
-
-struct DwfOutDead : public EmyOut {
-    int m_unk38;                        // +0x38: dwarf variant (0..2)
-    int m_unk3C;                        // +0x3C
 };
 
 struct DwfObjStatView : public EmyObjStatView {
@@ -83,8 +63,9 @@ INCLUDE_RODATA("asm/nonmatchings/unk/DwfOutFort", D_002F10C0);
 
 INCLUDE_ASM("asm/nonmatchings/unk/DwfOutFort", DwfOutFort__vfunc_03);
 
-extern "C" void DwfOutFort__vfunc_04(EmyOut *self)
+void DwfOutFort::exit()
 {
+    DwfOutFort *self = this;
     func_00166AD0(self);
 }
 
@@ -135,8 +116,9 @@ static inline int DwfAnimDone(void *world, EmyOut *obj)
     return r;
 }
 
-extern "C" int DwfOutIrritate__vfunc_03(DwfOutIrritate *self)
+int DwfOutIrritate::exec()
 {
+    DwfOutIrritate *self = this;
     int flags = ((DwfObjStatView *)self->m_unk08)->m_partsFlags;
     if (flags & 8) {
         return D_002F11A8[self->m_unk38];
@@ -184,8 +166,9 @@ extern "C" int DwfOutIrritate__vfunc_03(DwfOutIrritate *self)
     return -1;
 }
 
-extern "C" void DwfOutIrritate__vfunc_04(EmyOut *self)
+void DwfOutIrritate::exit()
 {
+    DwfOutIrritate *self = this;
     func_00166AD0(self);
 }
 
@@ -529,8 +512,9 @@ extern "C" int DwfOutDead__vfunc_03(DwfOutDead *self)
 INCLUDE_ASM("asm/nonmatchings/unk/DwfOutFort", DwfOutDead__vfunc_03);
 #endif
 
-extern "C" void DwfOutDead__vfunc_04(EmyOut *self)
+void DwfOutDead::exit()
 {
+    DwfOutDead *self = this;
     ((EmyObjStatView *)self->m_unk08)->m_flags &= ~0x400;
     func_00166AD0(self);
 }
