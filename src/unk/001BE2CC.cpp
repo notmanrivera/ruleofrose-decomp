@@ -62,7 +62,7 @@ extern "C" void func_001DD3EC(GamTrgMan *, int);
 extern "C" float func_0010A650__8DogActor(void *);
 extern "C" void *bsearch(const void *, const void *, unsigned int, unsigned int, int (*)(const void *, const void *));
 extern "C" int func_001C0534(FntCanvas *, unsigned int);
-extern "C" int func_001BFFAC(unsigned short *, unsigned short *);
+int cmpU16(unsigned short *, unsigned short *);
 extern "C" int func_001D966C(int);
 extern "C" void func_001CCC30(void *, unsigned int);
 extern "C" int func_001C0148(FntCanvas *, int);
@@ -340,9 +340,9 @@ extern "C" int func_001BE768(const char *theName)
     return size;
 }
 
-extern "C" int func_001BE84C(int theA)
+int fileExists(const char *theName)
 {
-    int r = func_00243788((const char *)theA, 1);
+    int r = func_00243788(theName, 1);
 
     if (r < 0) {
         return 0;
@@ -768,7 +768,7 @@ extern "C" void func_001BFF64(FntCanvas *self, int theA)
     }
 }
 
-extern "C" int func_001BFFAC(unsigned short *theA, unsigned short *theB)
+int cmpU16(unsigned short *theA, unsigned short *theB)
 {
     int a = *theA;
     int b = *theB;
@@ -793,7 +793,7 @@ extern "C" int func_001BFFCC(FntCanvas *arg0, int arg1)
         }
     }
 
-    void *found = bsearch(&key, (void *)arg0->m_codeTbl, arg0->m_glyphCount, 2, (int (*)(const void *, const void *))func_001BFFAC);
+    void *found = bsearch(&key, (void *)arg0->m_codeTbl, arg0->m_glyphCount, 2, (int (*)(const void *, const void *))cmpU16);
     if (found == 0) {
         return -1;
     }

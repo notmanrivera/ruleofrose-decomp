@@ -366,7 +366,7 @@ extern "C" float func_0010A650__8DogActor(void *);
 extern "C" void func_001E4540(GamSndMan *, char *, int);
 extern "C" void *bsearch(const void *, const void *, unsigned int, unsigned int, int (*)(const void *, const void *));
 extern "C" int func_001C0534(int, unsigned int);
-extern "C" int func_001BFFAC(unsigned short *, unsigned short *);
+int cmpU16(unsigned short *, unsigned short *);   // unk/001BE2CC.cpp
 extern "C" ObjStat *func_001D2D00(GamMan *, unsigned int);
 extern "C" void func_001CCC30(GamMan *, int);
 extern "C" int func_001C0148(int, int);

@@ -1751,3 +1751,19 @@ closeMovie__6S2dMan = 0x00192920; // type:func
 // unk/mnuBase.cpp, MnuBase (kept as an extern "C" function under the method's mangled name: a member declaration changes func_00191F98).
 // restoreCamera__7MnuBase: puts the scene's camera fov back to m_savedFov (+0x108, func_00131618) and pops GamMan's camera snapshot (func_001C621C); MnuPBook and MnuDiary call it before closing
 restoreCamera__7MnuBase = 0x00192F3C; // type:func
+// unk/001BE2CC.cpp, FntCanvas (clear stays an extern "C" function under its mangled name: as a fifth member in utl/fntcanvas.h it changes TskMtnMove::isMotionDone).
+// clear__9FntCanvas: memset(m_buf, m_bgColor, m_bufSize), 0 when there is no buffer; MagScene clears its window pages with it
+clear__9FntCanvas = 0x001BEEB4; // type:func
+// getCharWidth__9FntCanvasi: m_cellW / 2 when isHalfWidth(code), else m_cellW
+getCharWidth__9FntCanvasi = 0x001BEEEC; // type:func
+// getGlyphWidth__9FntCanvasi: proportional width from m_metricTbl when metrics are loaded and enabled, else m_cellW
+getGlyphWidth__9FntCanvasi = 0x001C0254; // type:func
+// isHalfWidth__9FntCanvasi: 0x20-0x7F or 0xA0-0xDF (ASCII or half-width katakana)
+isHalfWidth__9FntCanvasi = 0x001C0298; // type:func
+// isSjisLead__9FntCanvasi: high byte in 0x80-0x9F or 0xE0-0xEA (Shift-JIS lead byte)
+isSjisLead__9FntCanvasi = 0x001C02B8; // type:func
+// unk/001BE2CC.cpp, file and table helpers (free functions).
+// fileExists__FPCc: opens the path read-only (func_00243788(path, 1)), closes it and returns 1, or 0 when the open fails; MagLoader checks its file list with it
+fileExists__FPCc = 0x001BE84C; // type:func
+// cmpU16__FPUsT0: -1/0/1 compare of two unsigned shorts; bsearch comparator for FntCanvas's code table (func_001BFFCC)
+cmpU16__FPUsT0 = 0x001BFFAC; // type:func

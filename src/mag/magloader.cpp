@@ -8,7 +8,7 @@
 inline void *operator new(unsigned int, void *p) { return p; }
 
 extern BedMemory D_006E9800;        // the global heap
-extern "C" int func_001BE84C(const char *theName);
+int fileExists(const char *theName);      // unk/001BE2CC.cpp
 int utlStrCaseEqual(const char *theA, const char *theB);
 extern "C" int strncmp(const char *, const char *, unsigned int);
 
@@ -579,7 +579,7 @@ int MagCharaLoader::func_00142908()
         m_num_chara[i] = 0;
         m_first[i] = first;
         FileReadReq req;
-        if (func_001BE84C(D_00298D80[i])) {
+        if (fileExists(D_00298D80[i])) {
             new (&req) FileReadReq;
             req.m_name = D_00298D80[i];
             req.m_unk08 = 1;
