@@ -222,6 +222,81 @@ decomp-compat-kit `docs/MATCHING-PLAYBOOK.md`.
   `unk/TskMsgMan::func_001EC344` — duplicating `case 0..3` into `case 4..7` grew
   the function from `0x258` to `0x2A8` instead of merging back.
 
+## What closed each blocker kind (commit log, 2026-11-24 to 12-13)
+
+Compiled by a read-only Sonnet pass over the `Technique:` (889) and
+`Blocker:` lines (`tools/techniques.py`). Only 22 Blocker -> later-match
+pairs exist, so most evidence is Technique wording that names the same
+symptom; counts are approximate. Open Blockers at the time: ~132 sched,
+44 regs, 24 size, 21 bnel, 18 other, 6 align, 4 hi16 (284 of 307 never
+matched).
+
+**bnel/beql vs bne (delay slot, branch likely)**
+- Early return / range guard instead of nesting (~4; 644eae6f func_001D2ADC).
+- `ASM_NOTHROW` on the callees next to the branch: `bnel` -> `bne` with the
+  return value in the slot (~3; b5487605 func_001D544C, 6c161a4d).
+- Invert the condition, or if/else-if instead of a switch (~4; 0acbaffa,
+  aadb40a2 func_001D2E2C: plain `while (it != last)` instead of goto/do-while).
+- One shared `return K` for two failures (cdee0bb6 func_001BEDC0).
+- Wanting `beql`: inline predicate returning a ternary, `if (x) ... else ++pc`,
+  or a switch with only cases 0 and 1 (~4; 5e5246b9, b33e79f0, c3a54fe3).
+- Fill a `jal` slot by ordering the stores before the call (~6; 191e1eb8).
+
+**Registers ($v0/$v1, $sN, $fN)**
+- Name and type the objects (typed struct/array/inline helper, not offsets)
+  (~15; d2ce35e7, 9cd3a2ab `D_002EA340[][4]`).
+- Declaration/initialisation order for `$f20+` and stack slots (~6;
+  c9c5f543: `DogVector delta` before `float rot = 0.0f`).
+- Reuse one local (4412254f, 126f4385) or split it into unpinned temporaries
+  (a882eedb, bf797e44).
+- Fix the callee's real parameter order/types (~4; f7f88977, d74c803e).
+- Re-read a member after a store, or bind a base pointer local before the
+  loop (~5; f20f1c6a, 7f862343).
+- `PS2_REG` pins (~4; counted as matches, owner's policy).
+
+**Instruction order / scheduling (largest open kind)**
+- Source store order = asm store order (~25; 89ead4f3, 53b8c9a0).
+- Initialise in another order/place: clear `m_hide` before base fields
+  (f55eb5e7), live mask after the frame/mode reset (7788a2bf); member
+  initialiser list in constructors (TskMsgMan func_001F5244).
+- Read order (`m_z`, `m_y`, `m_x`: 88f07669); argument order (d74c803e).
+- Index typed arrays instead of pointer arithmetic (d74c803e, 876c9d73).
+- Take a test into a local `bool` before the next one (94132b79 func_0012FEF8).
+
+**Size off by 1-2 instructions**
+- Frame too big/small: declare the variable first or hoist it to function
+  scope (afe2c029, 11412012); zero-initialised local buffer instead of a
+  global (126f4385).
+- Two exits into one shared label (3aa1d958); duplicated tail in both arms
+  so the `jal` cross-jumps (3017fe45).
+- No named temporary: `ABS_F(wrap(a-b))` as one expression (83028825).
+- 16-byte aligned type so `strcpy` uses `lhu/lw` pieces (b9d78fec).
+- Separate `if (a<0)` / `if (a>=0x30)` against an unsigned `sltiu` fold (ac4179e5).
+
+**movn/movz vs branch, sltu/xori**
+- `if` clamp or inverted ternary for `movn` (1cda10aa, e3c20aee); `(short)`
+  ternary against `movz` (f866920e); `(signed char)` cast for `movz` (0b5b84ef).
+- Pre-initialise `no = -1`, then if/else-if: double `movn` (1e9411ed).
+- `== 0` compare against a stray `xori` (8d034c75); int temp
+  `int more = ++t < n; done = (more == 0);` gives `sltiu` (5c0af3ca, NM).
+- Inline predicate for a missing `sltu` (99cc4dfb).
+
+**Relocations / call target / %hi**
+- Address in separate locals (bf797e44, c9baa212); typed members instead of
+  a raw pointer (c44296b5).
+- Check the symbol table first: `main` only needed `__main` named in
+  `config/symbol_addrs_manual.txt` (ac21113d).
+- `.rodata` order: literals shared through the same header; real literals in
+  first-use order instead of `INCLUDE_RODATA` (3f051262, 83028825).
+
+**No known fix yet (stop early, flag for Duet/Astra)**
+- `bnel` where the game has `bnez` (or the reverse) in loop latches (31 open).
+- Hoisting `%hi(D)` into `$sN` or not (21 open; the `D_006FBD80+0x2920` fold).
+- `slt`+`movz` where the game has `beql`/`bltzl` (MrtMain__vfunc_05, NorMain__vfunc_07).
+- Right frame size, wrong spilled value (18 open; func_001D6078).
+- Stack temporaries in the `GamList` iterator path (func_001C8A28, func_001CBA0C).
+- VU0 transposes stay `INCLUDE_ASM` by policy.
+
 ## Data (.rodata)
 
 - A string or float literal goes to `.rodata` when the first function using
