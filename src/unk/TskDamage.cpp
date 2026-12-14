@@ -235,11 +235,9 @@ done:
     return power;
 }
 
-// NON_MATCHING: 2/43 differ, 2 edits
-#ifdef NON_MATCHING
-extern "C" void func_001D9F10(void *, int);
-extern "C" void func_00212FBC(void *, int);
-extern "C" void func_00163624(void *, int, int);
+extern "C" void func_001D9F10(ACHRstat *, int);
+extern "C" void func_00212FBC(ScrMan *, int);
+extern "C" void func_00163624(EmyManager *, int, int);
 extern "C" void func_001FA9C4(TskDamage *self)
 {
     self->m_obj->m_flg |= 0x400;
@@ -254,9 +252,6 @@ extern "C" void func_001FA9C4(TskDamage *self)
     self->m_damage = d + 10000;
     func_001D1D5C(&D_007812C0, (unsigned int)self->m_oid, 0x1B, &self->m_unk48);
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/unk/TskDamage", func_001FA9C4);
-#endif
 
 extern "C" int func_0010423C(int, int);
 extern "C" int func_001FAA70(TskDamage *self)
