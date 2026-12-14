@@ -1,6 +1,12 @@
 #include "ror.h"
 #include "include_asm.h"
 #include "bed/bedpad.h"
+#include "unk/MnuDiary.h"
+#ifdef TARGET_PS2
+inline void *operator new(unsigned int, void *p) { return p; }
+#else
+#include <new>
+#endif
 struct MagPBookMenu {
     int m_unk00;
     int m_unk04;
@@ -327,32 +333,25 @@ extern "C" void MagLifeMenuMcd__vfunc_06(char *self)
 }
 
 
-// NON_MATCHING: 5/26 differ, 4 edits
-#ifdef NON_MATCHING
 extern void *_vt$16MagLifeMenuPBook[];
-extern "C" void func_00196A9C(void *);
-extern "C" void func_00198720(void *);
 extern "C" void func_0012D398(MagLifeMenuPBook *self)
 {
     self->m_vtable = _vt$16MagLifeMenuPBook;
+    self->m_hide = 0;
     self->m_unk10 = 1;
 #ifdef TARGET_PS2
     *(u_long128 *)&self->m_mode = 0;
 #else
     self->m_mode = self->m_unk04 = self->m_unk08 = self->m_unk0C = 0;
 #endif
-    self->m_hide = 0;
     self->m_unk04 = -1;
     self->m_mode = 0;
     self->m_scene20 = 0;
     self->m_unk30 = 0;
-    func_00196A9C(self->m_pbook);
-    func_00198720(self->m_diary);
+    new (self->m_pbook) MnuPBook;
+    new (self->m_diary) MnuDiary;
     self->m_unk40 = 0;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/mag/maglifemenu", func_0012D398);
-#endif
 
 extern "C" void MagLifeMenuPBook__vfunc_09(MagLifeMenuPBook *self, int arg1)
 {
