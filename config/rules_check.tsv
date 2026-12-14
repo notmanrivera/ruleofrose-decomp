@@ -95,7 +95,7 @@ unk/TskAttack	0	6	0
 unk/TskCamera	0	4	0
 unk/TskDamage	1	18	0
 unk/TskEnemyTurn	4	10	0
-unk/TskMsgMan	44	41	5
+unk/TskMsgMan	44	40	5
 unk/TskMtnMove	2	4	0
 unk/TskSnd	0	4	0
 unk/VoiceManager	4	13	0
