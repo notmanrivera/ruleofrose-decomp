@@ -39,7 +39,7 @@ int cmpU16(unsigned short *, unsigned short *);   // unk/001BE2CC.cpp
 extern "C" int func_001D966C(int);
 extern "C" void func_001CCC30(GamMan *, int);
 extern "C" int func_001C0148(int, int);
-extern "C" int func_00176CC8(void *, void *);
+extern "C" void func_00176CC8(void *, void *);
 extern "C" void func_001CBA0C(GamMan *, void *, int);
 extern int D_002B8C90;
 extern "C" void func_001348B0(void *, int);
