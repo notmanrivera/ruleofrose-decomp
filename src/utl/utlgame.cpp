@@ -646,14 +646,14 @@ extern "C" int func_00103654(UtlEnemyInfoBuf &theInfo, float theR)
 #ifdef NON_MATCHING
 extern "C" float vecDistYaw__FPCfPfT0(const float *, float *, const float *);
 struct UtlEnemyInfoTail {
-    int m_oid;                      // +0x20 tail
-    int m_uid;                      // +0x24 tail
-    int m_chrID;                    // +0x28 tail
-    float m_unk2C;                  // +0x2C tail
-    float m_dist;                   // +0x30 tail
-    float m_ang;                    // +0x34 tail
-    int m_unk38;                    // +0x38 tail
-    int m_flg;                      // +0x3C tail
+    int m_oid;                      // +0x00 (UtlEnemyInfo +0x20)
+    int m_uid;                      // +0x04 (UtlEnemyInfo +0x24)
+    int m_chrID;                    // +0x08 (UtlEnemyInfo +0x28)
+    float m_unk2C;                  // +0x0C (UtlEnemyInfo +0x2C)
+    float m_dist;                   // +0x10 (UtlEnemyInfo +0x30)
+    float m_ang;                    // +0x14 (UtlEnemyInfo +0x34)
+    int m_unk38;                    // +0x18 (UtlEnemyInfo +0x38)
+    int m_flg;                      // +0x1C (UtlEnemyInfo +0x3C)
 };  // UtlEnemyInfoTail
 STATIC_ASSERT(sizeof(UtlEnemyInfoTail) == 0x20, UtlEnemyInfoTail_size);
 // end UtlEnemyInfoTail
