@@ -138,8 +138,7 @@ extern "C" void MrtMain__vfunc_05(MrtMain *self)
             int st = func_0016968C(self->m_brain, next);
             if (st >= 6) {
                 st = 0;
-            }
-            if (st < 0) {
+            } else if (st < 0) {
                 st = 0;
             }
             if (st != 0) {
