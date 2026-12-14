@@ -1,5 +1,6 @@
 #include "include_asm.h"
 #include "mag/maglifebwn.h"
+extern "C" int func_00125104(MagLifeBwn *);
 
 extern "C" int func_00119B60(MagLifeBwn *, int, float);
 extern "C" float func_00119FB0(MagLifeBwn *);
@@ -27,7 +28,69 @@ extern "C" void init__18MagLifeBwnModePathR10MagLifeBwn(MagLifeBwnModePath *arg0
 
 INCLUDE_RODATA("asm/nonmatchings/mag/maglifebwnmode", D_002EBC70);
 
-INCLUDE_ASM("asm/nonmatchings/mag/maglifebwnmode", live__18MagLifeBwnModePathR10MagLifeBwn);
+extern "C" int live__18MagLifeBwnModePathR10MagLifeBwn(MagLifeBwnModePath *arg0, MagLifeBwn *arg1)
+{
+    int mode = arg0->m_unk0C;
+    if (mode == 0) {
+        int res = func_00125104(arg1);
+        if (res > 0) {
+            int type = arg1->m_unk08;
+            int unk0C = arg1->m_unk0C;
+            if (arg1->m_unkCB8 >= 3) {
+                type = 1;
+            } else if (type == 4) {
+                if (arg1->m_unkC9C > 500.0f) {
+                    type = 2;
+                } else {
+                    type = 0;
+                }
+            }
+            if (!(0 <= type && type < 4)) {
+                ror_assert(D_002EBC70, 0x179, "0 <= type && type < 4");
+            }
+            int table[4] = { 0x57, 0x4E, 0x60, 0x45 };
+            int mot = table[type] + unk0C;
+            arg0->m_unk04 = mot;
+            func_0011A320(arg1, mot, -1);
+            func_00124D7C(arg1);
+            arg0->m_unk08 = 0;
+            arg0->m_unk0C = 2;
+        } else if (res < 0) {
+            func_0011A320(arg1, 0x43, -1);
+            arg0->m_unk0C = 1;
+        }
+    } else if (mode == 1) {
+        int st = func_00123BB8(arg1);
+        if (func_0011A054(arg1) != 0 || st <= 0) {
+            func_00125014(arg1);
+            arg0->m_unk0C = 0;
+        }
+    } else if (mode == 2) {
+        func_00124150(arg1);
+        int sct75 = func_00119B60(arg1, 0, 75.0f);
+        arg1->m_sctFlag = sct75;
+        int sct37 = func_00119B60(arg1, 0, 37.5f);
+        if (arg0->m_unk08 < 0x2000) {
+            if (arg0->m_unk08 >= 0x1000) {
+                if (sct75 == 0 && sct37 == 0) {
+                    func_0011A320(arg1, arg0->m_unk04, -1);
+                    arg0->m_unk08 = 0;
+                }
+            } else {
+                if (sct75 == 3 && sct37 == sct75) {
+                    func_0011A320(arg1, 0x6B, -1);
+                    arg0->m_unk08 = 0x1000;
+                } else if (sct75 == 2) {
+                    func_0011A320(arg1, 0x69, -1);
+                    arg0->m_unk08 = 0x1000;
+                }
+            }
+        }
+    } else {
+        ror_assert(D_002EBC70, 0x1D4, "0");
+    }
+    return 1;
+}
 
 extern "C" int term__18MagLifeBwnModePathR10MagLifeBwni(MagLifeBwnModePath *arg0, MagLifeBwn *arg1, int arg2)
 {

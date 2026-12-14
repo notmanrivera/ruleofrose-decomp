@@ -61,7 +61,8 @@ public:
     int m_nextMode[4];                  // +0x080..+0x08F (zeroed as u_long128 in ctor)
     MagBwnVec4 m_targetPos;             // +0x090..+0x09F
     MagBwnVec4 m_pathPoints[0x7F];      // +0x0A0..+0x88F
-    unsigned char m_pad890[0x410];      // +0x890..+0xC9F
+    unsigned char m_pad890[0x40C];      // +0x890..+0xC9B
+    float m_unkC9C;                     // +0xC9C
     int m_unkCA0;                       // +0xCA0
     int m_unkCA4;                       // +0xCA4
     unsigned int m_unkCA8;              // +0xCA8
