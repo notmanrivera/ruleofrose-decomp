@@ -11,8 +11,8 @@ struct TskMtnMoveActor {
 
 extern "C" int func_0010A834__8DogActor(void *);
 extern "C" float func_00133440(void *, int);
-extern "C" void func_001DA228(void *, int, float *);
-extern "C" void func_001DA740(void *, int, float *);
+extern "C" void func_001DA228(ACHRstat *, int, void *);
+extern "C" void func_001DA740(ACHRstat *, int, void *);
 extern int D_006FE6A0;
 
 static inline void *getMtnMoveSys(char *base)
@@ -49,7 +49,7 @@ void TskMtnMove::pause(bool paused)
                 m_actor->m_mtnSpeed = 9.999999583953922e-08f;
             }
             if (m_obj != 0) {
-                func_001DA740(m_obj, 0x1201, &sp0);
+                func_001DA740((ACHRstat *)m_obj, 0x1201, &sp0);
             }
         }
         m_flags |= 2;
@@ -57,7 +57,7 @@ void TskMtnMove::pause(bool paused)
         sp0 = 0.016666666f;
         if (m_flags & 2) {
             if (m_obj != 0) {
-                func_001DA228(m_obj, 0x1201, &sp0);
+                func_001DA228((ACHRstat *)m_obj, 0x1201, &sp0);
             }
             if ((sp0 < 0.0f) ? (-sp0 < 0.001f) : (sp0 < 0.001f)) {
                 sp0 = 0.016666666f;
@@ -113,7 +113,7 @@ void TskMtnMove2::pause(bool paused)
                 m_actor->m_mtnSpeed = 9.999999583953922e-08f;
             }
             if (m_obj != 0) {
-                func_001DA740(m_obj, 0x1201, &sp0);
+                func_001DA740((ACHRstat *)m_obj, 0x1201, &sp0);
             }
         }
         m_flags |= 2;
@@ -121,7 +121,7 @@ void TskMtnMove2::pause(bool paused)
         sp0 = 0.016666666f;
         if (m_flags & 2) {
             if (m_obj != 0) {
-                func_001DA228(m_obj, 0x1201, &sp0);
+                func_001DA228((ACHRstat *)m_obj, 0x1201, &sp0);
             }
             if ((sp0 < 0.0f) ? (-sp0 < 0.001f) : (sp0 < 0.001f)) {
                 sp0 = 0.016666666f;
