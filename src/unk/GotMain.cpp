@@ -60,9 +60,9 @@ extern "C" int func_0016968C(void *, int);
 extern "C" int func_001696FC(void *, int);
 extern "C" int func_0016976C(const float *, const float *);
 extern "C" int func_00169BAC(int, int, void *, float, float);
-extern "C" int func_001CBEDC(void *, int);
+extern "C" unsigned short func_001CBEDC(GamMan *, unsigned int);
 extern "C" int func_001D19A8(void *, unsigned int);
-extern "C" int func_001DA228(void *, int, void *);
+extern "C" void func_001DA228(ACHRstat *, int, void *);
 extern "C" int func_001DC48C(void *, unsigned short, int, void *);
 extern "C" int func_0010423C(int, int);
 extern "C" int func_00158EB4(GotMain *);
@@ -513,7 +513,7 @@ extern "C" int func_00158F2C(GotMain *self)
     if (self->m_curState == 1) {
         goto do_switch;
     }
-    func_001DA228(self->m_objStat, 0x5F, &dist);
+    func_001DA228((ACHRstat *)self->m_objStat, 0x5F, &dist);
     mode = 1;
     goto call_trg;
 do_switch:
@@ -768,7 +768,7 @@ extern "C" int func_00159AF8(ACHRstat *stat)
     GamDynPool<ObjStat *>::iterator it;
     GamDynPool<ObjStat *>::iterator end;
 
-    func_001DA228(stat, 0x67, &lookup.oid);
+    func_001DA228((ACHRstat *)stat, 0x67, &lookup.oid);
     if (lookup.oid != 0) {
         goto unavailable;
     }
@@ -874,7 +874,7 @@ extern "C" void GotOutParts__vfunc_02(GotOutParts *self)
         anim = 1;
     } else {
         int val;
-        func_001DA228(stat, 0x67, &val);
+        func_001DA228((ACHRstat *)stat, 0x67, &val);
         if (func_001CBEDC(&D_007812C0, val) == 0xA2E)
         {
             anim = 0x4F;
