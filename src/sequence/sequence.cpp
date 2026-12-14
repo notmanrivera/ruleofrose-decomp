@@ -1,6 +1,7 @@
 #include "ror.h"
 #include "include_asm.h"
 #include "mag/magscene.h"
+#include "unk/0020ED9C.h"
 extern MagScene D_006FBD80;
 extern "C" void func_0017C45C(SctMap *self, int arg1, int arg2, int arg3);
 extern "C" void func_0017C4F4(SctMap *self, int arg1, int arg2, int arg3);
@@ -604,7 +605,12 @@ extern "C" char *func_0020E40C(char *arg0, int arg1, int arg2)
     return arg0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/sequence/sequence", func_0020E454);
+extern "C" void func_0020E454(ScrMan *arg0)
+{
+    arg0->m_queuePool.init();
+    arg0->m_donePool.init();
+    arg0->m_hookPool.init();
+}
 
 extern "C" void func_0020E63C(void *arg0, int arg1)
 {

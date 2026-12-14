@@ -4,6 +4,7 @@
 #define UNK_0020ED9C_H
 
 #include "target.h"
+#include "game/gamlist.h"
 
 struct ScrBlock80 {
     unsigned char b[0x80];
@@ -211,6 +212,10 @@ struct ScrHookList {
     }
 }; // size 0x38
 
+struct ScrCtxElem {
+    ScrCtx m_ctx;
+} ALIGNED(16);
+
 struct ScrMan {
     void *m_buf0;                       // +0x0000
     void *m_buf1;                       // +0x0004
@@ -220,12 +225,19 @@ struct ScrMan {
     ScrCtxList *m_slot1;                // +0x0014
     ScrCtxList *m_slot2;                // +0x0018
     unsigned char m_pad1C[0x24];        // +0x001C..+0x003F
-    ScrCtxList m_queueList;             // +0x0040..+0x020F
-    unsigned char m_pad210[0x5FF0];     // +0x0210..+0x61FF
-    ScrCtxList m_doneList;              // +0x6200..+0x63CF
-    unsigned char m_pad63D0[0x5FF0];    // +0x63D0..+0xC3BF
-    ScrHookList m_hookList;             // +0xC3C0..+0xC3F7
-    unsigned char m_padC3F8[0x1810];    // +0xC3F8..+0xDC07
+    union {
+        ScrCtxList m_queueList;                 // +0x0040..+0x020F
+        GamPool<ScrCtxElem, 0x80> m_queuePool;  // +0x0040..+0x61FF
+    };
+    union {
+        ScrCtxList m_doneList;                  // +0x6200..+0x63CF
+        GamPool<ScrCtxElem, 0x80> m_donePool;   // +0x6200..+0xC3BF
+    };
+    union {
+        ScrHookList m_hookList;                 // +0xC3C0..+0xC3F7
+        GamPool<ScrHookItem, 0x100> m_hookPool; // +0xC3C0..+0xDBFF
+    };
+    unsigned char m_padDC00[8];                 // +0xDC00..+0xDC07
     int m_slotBase[3];                  // +0xDC08..+0xDC13
     int m_padDC14[2];                   // +0xDC14..+0xDC1B
     char *m_varBufA;                    // +0xDC1C
@@ -234,7 +246,7 @@ struct ScrMan {
     int m_padDC28[2];                   // +0xDC28..+0xDC2F
     ScrCtx m_immCtx;                    // +0xDC30..+0xDCDF
     ScrCtx *m_savedCtx;                 // +0xDCE0
-}; // size 0xDCF0 (16-byte aligned due to ScrCtxList)
+}; // size 0xDD00 (64-byte aligned due to GamPool)
 
 // The game's one script manager (unk/0020ED9C.cpp's functions run on it).
 extern ScrMan D_007A4440;
