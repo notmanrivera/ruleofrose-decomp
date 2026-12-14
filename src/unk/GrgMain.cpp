@@ -157,8 +157,8 @@ extern "C" int func_00169BAC(float, float, int, void *, void *);
 extern "C" int func_001C6CCC(void *, int, void *);
 extern "C" int func_001D19A8(void *, int);
 extern "C" int func_001D23F8(void *, int, int);
-extern "C" int func_001DA228(void *, int, void *);
-extern "C" void func_001DA740(void *, int, void *);
+extern "C" void func_001DA228(ACHRstat *, int, void *);
+extern "C" void func_001DA740(ACHRstat *, int, void *);
 
 extern GamTaskMan D_007A3D80;
 extern GrgGlobalB *D_007B205C;
@@ -183,7 +183,7 @@ extern "C" void func_00153E40(GrgMain *self)
     self->m_unk237 = 0;
     self->m_unk235 = 0;
     self->m_unk236 = 0;
-    func_001DA740(self->m_objStat, 8, &val);
+    func_001DA740((ACHRstat *)self->m_objStat, 8, &val);
     register int one PS2_REG("$2") = 1;
     self->m_unk238 = one;
     ((int *)self->m_padEC)[0] = one;
@@ -323,7 +323,7 @@ void GrgMain::execState()
     EmyOut *curOut;
     GrgVtblEntry *vt;
 
-    func_001DA228(self->m_objStat, 8, &val);
+    func_001DA228((ACHRstat *)self->m_objStat, 8, &val);
     ((GrgGlobalA *)&D_007A4440)->m_unkDC1C->m_unk150 = val;
     func_001D890C((ObjStat *)self->m_objStat, (float *)pos);
     neg1 = -1;
@@ -389,7 +389,7 @@ extern "C" int func_00154408(GrgMain *self)
         return 0;
     }
     func_001C6CCC(&D_007812C0, 5, &a);
-    func_001DA228(self->m_objStat, 8, &b);
+    func_001DA228((ACHRstat *)self->m_objStat, 8, &b);
     return a == b;
 }
 
@@ -399,7 +399,7 @@ extern "C" int func_00154474(GrgMain *self)
     int b;
 
     func_001C6CCC(&D_007812C0, 5, &a);
-    func_001DA228(self->m_objStat, 8, &b);
+    func_001DA228((ACHRstat *)self->m_objStat, 8, &b);
     return a == b;
 }
 
@@ -423,7 +423,7 @@ extern "C" int func_001544D0(GrgMain *self)
         return 1;
     }
     if (self->m_unk237 >= 0x10) {
-        func_001DA228(self->m_objStat, 8, &b);
+        func_001DA228((ACHRstat *)self->m_objStat, 8, &b);
         if (b != a) {
             if (func_00118FEC__9MagSystem(&D_006E9840) != 10) {
                 self->m_unk234 = 1;
@@ -448,10 +448,10 @@ extern "C" int func_00154584(GrgMain *self)
         return 0;
     }
     func_001C6CCC(&D_007812C0, 5, &a);
-    func_001DA228(self->m_objStat, 8, &b);
+    func_001DA228((ACHRstat *)self->m_objStat, 8, &b);
     if (a == b) {
         if (self->m_unk238 == 1) {
-            func_001DA228(self->m_objStat, 0x5F, &dist);
+            func_001DA228((ACHRstat *)self->m_objStat, 0x5F, &dist);
             obj = (((GrgWrdGlobal *)&D_007812C0)->m_unk22090 != 0) ? ((GrgWrdGlobal *)&D_007812C0)->m_unk22090->m_objStat100 : 0;
             if (func_00169BAC(dist, 3.1415926218032837f, 1, obj, self->m_objStat) != 0) {
                 self->m_unk234 = 0;
@@ -476,7 +476,7 @@ extern "C" int func_00154668(GrgMain *self)
     if (func_00154408(self) == 0) {
         return 0;
     }
-    func_001DA228(self->m_objStat, 0x5F, &dist);
+    func_001DA228((ACHRstat *)self->m_objStat, 0x5F, &dist);
     obj0 = (((GrgWrdGlobal *)&D_007812C0)->m_unk22090 != 0) ? ((GrgWrdGlobal *)&D_007812C0)->m_unk22090->m_objStat100 : 0;
     r0 = func_00169BAC(dist, 3.1415926218032837f, 1, obj0, self->m_objStat);
     obj1 = (((GrgWrdGlobal *)&D_007812C0)->m_unk22094 != 0) ? ((GrgWrdGlobal *)&D_007812C0)->m_unk22094->m_objStat100 : 0;
@@ -657,10 +657,10 @@ extern "C" int GrgOutDisappear__vfunc_03(GrgOutDisappear *self)
             pos[0] = D_002EFC98[a][idx][0];
             pos[1] = D_002EFC98[a][idx][1];
             pos[2] = D_002EFC98[a][idx][2];
-            func_001DA740((void *)self->m_objStat, 5, pos);
+            func_001DA740((ACHRstat *)self->m_objStat, 5, pos);
             rot[0] = rot[2] = rot[3] = 0.0f;
             rot[1] = D_002EFC98[a][0][3];
-            func_001DA740((void *)self->m_objStat, 6, rot);
+            func_001DA740((ACHRstat *)self->m_objStat, 6, rot);
             func_001D23F8(&D_007812C0, self->m_id, 0);
             self->m_step = 1;
         }
@@ -815,7 +815,7 @@ extern "C" short func_0015558C(GrgOutWalk *self)
     int id;
     float pos[4];
 
-    func_001DA228((void *)self->m_objStat, 8, &id);
+    func_001DA228((ACHRstat *)self->m_objStat, 8, &id);
     func_001D890C((ObjStat *)self->m_objStat, pos);
     switch (id) {
         case 0x88:
