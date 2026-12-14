@@ -414,7 +414,62 @@ INCLUDE_RODATA("asm/nonmatchings/unk/BdsMain", D_002EF588);
 
 INCLUDE_RODATA("asm/nonmatchings/unk/BdsMain", D_002EF598);
 
+// NON_MATCHING: 2/172 differ, 5 edits
+#ifdef NON_MATCHING
+extern "C" float func_001044B8(float, float);
+extern "C" int func_0016976C(const float *, const float *);
+static inline void BdsCopyVec4(float *dst, const float *src) { int n = 4; while (n--) *dst++ = *src++; }
+extern "C" void func_0014A450(BdsOutWalk *self, float *out)
+{
+    float scales[4] = { 1.0f, 0.7f, 0.4f, 0.1f };
+    float pos[4];
+    float selfPos[4];
+    register float *pSelfPos PS2_REG("$19") = selfPos;
+    float cand[4];
+    float rx[4];
+    float rz[4];
+    int i;
+    float *pScales;
+    register float minR PS2_REG("$f20");
+    register float maxR PS2_REG("$f21");
+
+    func_00166B74(self, pSelfPos);
+    minR = -500.0f;
+    maxR = 500.0f;
+    func_001DA228((void *)self->m_unk08, 0x59, pos);
+    rx[0] = func_001044B8(minR, maxR);
+    rz[0] = func_001044B8(minR, maxR);
+    for (i = 0; i < 4; i++) {
+        rx[1] = rx[0] * scales[i];
+        rz[1] = rz[0] * scales[i];
+        BdsCopyVec4(cand, pos);
+        cand[0] += rx[1];
+        cand[2] += rz[1];
+        if (func_0016976C(pSelfPos, cand) != 0) {
+            BdsCopyVec4(out, cand);
+            return;
+        }
+        cand[0] = pos[0] - rx[1];
+        if (func_0016976C(pSelfPos, cand) != 0) {
+            BdsCopyVec4(out, cand);
+            return;
+        }
+        cand[2] = pos[2] - rz[1];
+        if (func_0016976C(pSelfPos, cand) != 0) {
+            BdsCopyVec4(out, cand);
+            return;
+        }
+        cand[0] = pos[0] + rx[1];
+        if (func_0016976C(pSelfPos, cand) != 0) {
+            BdsCopyVec4(out, cand);
+            return;
+        }
+    }
+    BdsCopyVec4(out, pos);
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/unk/BdsMain", func_0014A450);
+#endif
 
 extern "C" void func_0014A700(BdsOutWalk *self, int arg1)
 {
