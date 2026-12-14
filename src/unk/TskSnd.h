@@ -8,6 +8,8 @@
 #pragma interface
 #endif
 
+struct GamSndMessage;
+
 class TskSnd : public CmnITask {
 public:
     char m_name04[0x20];                // +0x04..+0x23
@@ -31,6 +33,11 @@ public:
     int m_unkA8;                        // +0xA8
     int m_unkAC;                        // +0xAC
     int m_unkB0;                        // +0xB0
+    int m_unkB4;                        // +0xB4
+    int m_unkB8;                        // +0xB8
+    int m_unkBC;                        // +0xBC
+
+    TskSnd(unsigned int mode, GamSndMessage *msg) asm("func_001F8FC0");
 
     virtual int get_task_type() { return 0; }
     virtual void init() {}

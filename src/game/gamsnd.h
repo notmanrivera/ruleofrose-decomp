@@ -24,7 +24,7 @@ struct ALIGNED(8) SND_PARAM {
 // runtime eight-byte alignment check; individual SND_PARAM copies are aligned.
 struct GamSndSETable { SND_PARAM m_entries[0x400]; } __attribute__((packed, aligned(4)));
 struct GamSndStreamTable { SND_PARAM m_entries[0x384]; } __attribute__((packed, aligned(4)));
-struct GamSndMessage {
+struct ALIGNED(8) GamSndMessage {
     union { int m_unk00; unsigned int m_u00; float m_f00; };
     int m_unk04;
     union { int m_unk08; float m_f08; };
