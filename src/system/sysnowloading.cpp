@@ -630,33 +630,33 @@ extern "C" int func_00206640(unsigned int arg0, int arg1, int arg2)
     case 0x1:
         temp_v0 = (int)&D_006FBD80;
         temp_v0 += offsetof(MagScene, m_soundTransform);
-        ((DogEntityEx *)temp_v0)->m_unk40.m_x = (float) ((float *)arg1)[0];
-        ((DogEntityEx *)temp_v0)->m_unk40.m_y = (float) ((float *)arg1)[1];
-        ((DogEntityEx *)temp_v0)->m_unk40.m_z = (float) ((float *)arg1)[2];
-        ((DogEntityEx *)temp_v0)->m_unk90 = 1;
+        ((DogEntityEx *)temp_v0)->m_pos.m_x = (float) ((float *)arg1)[0];
+        ((DogEntityEx *)temp_v0)->m_pos.m_y = (float) ((float *)arg1)[1];
+        ((DogEntityEx *)temp_v0)->m_pos.m_z = (float) ((float *)arg1)[2];
+        ((DogEntityEx *)temp_v0)->m_dirty = 1;
         break;
     case 0x2:
         temp_s0 = (int)&D_006FBD80;
         temp_s0 += offsetof(MagScene, m_soundTransform);
-        ((DogEntityEx *)temp_s0)->m_unk50.m_x = (float) ((float *)arg1)[0];
-        ((DogEntityEx *)temp_s0)->m_unk50.m_y = (float) ((float *)arg1)[1];
-        ((DogEntityEx *)temp_s0)->m_unk50.m_z = (float) ((float *)arg1)[2];
+        ((DogEntityEx *)temp_s0)->m_rot.m_x = (float) ((float *)arg1)[0];
+        ((DogEntityEx *)temp_s0)->m_rot.m_y = (float) ((float *)arg1)[1];
+        ((DogEntityEx *)temp_s0)->m_rot.m_z = (float) ((float *)arg1)[2];
         ((DogEntityEx *)temp_s0)->normalizeRot();
-        ((DogEntityEx *)temp_s0)->m_unk90 = 1;
+        ((DogEntityEx *)temp_s0)->m_dirty = 1;
         break;
     case 0x3:
         temp_v0_2 = (int)&D_006FBD80;
         temp_v0_2 += offsetof(MagScene, m_soundTransform);
-        ((float *)arg1)[0] = (float) ((DogEntityEx *)temp_v0_2)->m_unk40.m_x;
-        ((float *)arg1)[1] = (float) ((DogEntityEx *)temp_v0_2)->m_unk40.m_y;
-        ((float *)arg1)[2] = (float) ((DogEntityEx *)temp_v0_2)->m_unk40.m_z;
+        ((float *)arg1)[0] = (float) ((DogEntityEx *)temp_v0_2)->m_pos.m_x;
+        ((float *)arg1)[1] = (float) ((DogEntityEx *)temp_v0_2)->m_pos.m_y;
+        ((float *)arg1)[2] = (float) ((DogEntityEx *)temp_v0_2)->m_pos.m_z;
         break;
     case 0x4:
         temp_v0_3 = (int)&D_006FBD80;
         temp_v0_3 += offsetof(MagScene, m_soundTransform);
-        ((float *)arg1)[0] = (float) ((DogEntityEx *)temp_v0_3)->m_unk50.m_x;
-        ((float *)arg1)[1] = (float) ((DogEntityEx *)temp_v0_3)->m_unk50.m_y;
-        ((float *)arg1)[2] = (float) ((DogEntityEx *)temp_v0_3)->m_unk50.m_z;
+        ((float *)arg1)[0] = (float) ((DogEntityEx *)temp_v0_3)->m_rot.m_x;
+        ((float *)arg1)[1] = (float) ((DogEntityEx *)temp_v0_3)->m_rot.m_y;
+        ((float *)arg1)[2] = (float) ((DogEntityEx *)temp_v0_3)->m_rot.m_z;
         break;
     case 0x5:
         base4 = (int)&D_006FBD80;

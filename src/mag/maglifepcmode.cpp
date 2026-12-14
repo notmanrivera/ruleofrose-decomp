@@ -86,7 +86,7 @@ extern "C" void func_001207A8(MagLifePCMode *arg0, MagLifePC *arg1)
         }
     }
     move.m_w = 1.0f;
-    vecTurnY(&move.m_x, actor->m_unk50.m_y);
+    vecTurnY(&move.m_x, actor->m_rot.m_y);
     func_00120788(arg0, arg1, &move, rot, turn);
 }
 
@@ -222,7 +222,7 @@ extern "C" int pad__17MagLifePCModeWaitR9MagLifePCRC6BedPad(MagLifePCModeWait *a
         return 1;
     }
 
-    int turn = func_0011B204(arg1, arg1->m_actor->m_unk50.m_y, func_0011B128(arg1));
+    int turn = func_0011B204(arg1, arg1->m_actor->m_rot.m_y, func_0011B128(arg1));
     if (arg1->m_unkDC != 0) {
         func_0011C1E8(arg1, 5, 0U, 0);
         return 2;
@@ -287,7 +287,7 @@ INCLUDE_ASM("asm/nonmatchings/mag/maglifepcmode", pad__17MagLifePCModeWaitR9MagL
 extern "C" void func_00120DEC(MagLifePCMode *arg0, MagLifePC *arg1, const BedPad *arg2)
 {
     DogActor *actor = arg1->m_actor;
-    float diff = func_0011B128(arg1) - actor->m_unk50.m_y;
+    float diff = func_0011B128(arg1) - actor->m_rot.m_y;
     normAngle(&diff);
     float max = 0.2f;
     if (arg1->m_unkE4 == 2) {
@@ -332,7 +332,7 @@ extern "C" int MagLifePCModeWalk2D__vfunc_03(MagLifePCModeWalk2D *arg0, MagLifeP
         return 2;
     }
     if (arg1->m_unk104 > 0.0f) {
-        int r = func_0011B204(arg1, arg1->m_actor->m_unk50.m_y, func_0011B128(arg1));
+        int r = func_0011B204(arg1, arg1->m_actor->m_rot.m_y, func_0011B128(arg1));
         int e4 = arg1->m_unkE4;
         if (r == 0 && e4 < 2) {
             func_0011C1E8(arg1, 4, 0U, 0);
@@ -376,7 +376,7 @@ extern "C" int MagLifePCModeRun2D__vfunc_03(MagLifePCModeRun2D *arg0, MagLifePC 
         return 2;
     }
     if (arg1->m_unk104 > 0.0f) {
-        if (func_0011B204(arg1, arg1->m_actor->m_unk50.m_y, func_0011B128(arg1)) != 0) {
+        if (func_0011B204(arg1, arg1->m_actor->m_rot.m_y, func_0011B128(arg1)) != 0) {
             if (arg1->m_unkE0 == 1) {
                 func_0011C1E8(arg1, 2, 0U, 0);
                 return 2;
@@ -735,7 +735,7 @@ extern "C" void init__17MagLifePCModeItemR9MagLifePC(MagLifePCModeItem *arg0, Ma
     if (actor == 0) {
         ror_assert(D_002EAD28, 0x5D4, "actor != __null");
     }
-    DogVector actor_pos = actor->m_unk40;
+    DogVector actor_pos = actor->m_pos;
     float dy = -(pos.m_y - actor_pos.m_y);
     int mot;
     if (dy < 50.0f) {

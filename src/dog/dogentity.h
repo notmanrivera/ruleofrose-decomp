@@ -120,22 +120,22 @@ union DogSubMode {
 
 class DogEntity {
 public:
-    float m_unk00[4][4];        // +0x00: the matrix (transform)
-    DogEntityVec m_unk40;       // +0x40: position
-    DogEntityVec m_unk50;       // +0x50: rotation around X, Y, Z (radians)
-    DogEntityVec m_unk60;       // +0x60: scale, (1, 1, 1, 1) after reset
-    DogEntityVec m_unk70;       // +0x70: added to the position
+    float m_mat[4][4];          // +0x00: the matrix (transform)
+    DogEntityVec m_pos;         // +0x40: position
+    DogEntityVec m_rot;         // +0x50: rotation around X, Y, Z (radians)
+    DogEntityVec m_scale;       // +0x60: scale, (1, 1, 1, 1) after reset
+    DogEntityVec m_offsetPos;   // +0x70: added to the position
     DogEntityVec m_rot_offset;  // +0x80: added to the rotation
-    int m_unk90;                // +0x90: the matrix is out of date
+    int m_dirty;                // +0x90: the matrix is out of date
                                 // +0x94: vtable (PS2; +0x00 on a PC)
     ROR_PC_TAIL(m_pcTail, 8)    // PC: DogEntityEx::m_local at +0xA0 (target.h)
 
     DogEntity() { init(); }
     void init()
     {
-        m_unk50 = m_unk40 = m_unk70 = m_rot_offset;
-        m_unk60.set(1.0f, 1.0f, 1.0f, 1.0f);
-        m_unk90 = 1;
+        m_rot = m_pos = m_offsetPos = m_rot_offset;
+        m_scale.set(1.0f, 1.0f, 1.0f, 1.0f);
+        m_dirty = 1;
     }
     virtual void reset()
     {
@@ -145,18 +145,18 @@ public:
     void setRotOffset(float x, float y, float z)
     {
         m_rot_offset.set(x, y, z, 1.0f);
-        m_unk90 = 1;
+        m_dirty = 1;
     }
     // Turns by theRot around Y, keeping the angle in [-DOG_PI, DOG_PI).
     void addRotY(float theRot)
     {
-        m_unk50.m_y += theRot;
-        if (m_unk50.m_y < -DOG_PI) {
-            m_unk50.m_y += DOG_PI2;
-        } else if (m_unk50.m_y >= DOG_PI) {
-            m_unk50.m_y -= DOG_PI2;
+        m_rot.m_y += theRot;
+        if (m_rot.m_y < -DOG_PI) {
+            m_rot.m_y += DOG_PI2;
+        } else if (m_rot.m_y >= DOG_PI) {
+            m_rot.m_y -= DOG_PI2;
         }
-        m_unk90 = 1;
+        m_dirty = 1;
     }
     void setRot(float x, float y, float z);
     void setRotOffsetY(float theRot);
@@ -168,7 +168,7 @@ public:
     void lookAt(const DogVector &thePos, int theMode);
     void getPos(DogVector *theOut);
     void getDirRot(DogVector *theRot);
-    virtual void transform() { makeMatrix(m_unk00); }
+    virtual void transform() { makeMatrix(m_mat); }
     virtual ~DogEntity() {}
 } __attribute__((aligned(16)));  // 16 on the PS2 from its DogVectors; on a PC too
 STATIC_ASSERT(sizeof(DogEntity) == 0xA0, DogEntity_size);

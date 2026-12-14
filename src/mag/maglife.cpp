@@ -54,11 +54,11 @@ extern "C" int func_00119B60(MagLifeControlChara *self, DogVector *theOut,
     if (!self->m_actor)
         return -1;
 
-    DogVector v = self->m_actor->m_unk40;
+    DogVector v = self->m_actor->m_pos;
     if (theRot != 0.0f) {
         DogVector rot(0.0f, 0.0f, theRot, 1.0f);
         DogVector *rp = &rot;
-        vecTurnY((float *)rp, self->m_actor->m_unk50.m_y);
+        vecTurnY((float *)rp, self->m_actor->m_rot.m_y);
         v.m_x += rp->m_x;
         v.m_y += rp->m_y;
         v.m_z += rp->m_z;
@@ -100,11 +100,11 @@ extern "C" int func_00119CEC(MagLifeControlChara *self, DogVector *theOut,
     if (!self->m_actor)
         return -1;
 
-    DogVector v = self->m_actor->m_unk40;
+    DogVector v = self->m_actor->m_pos;
     if (theRot != 0.0f) {
         DogVector rot(0.0f, 0.0f, theRot, 1.0f);
         DogVector *rp = &rot;
-        vecTurnY((float *)rp, self->m_actor->m_unk50.m_y);
+        vecTurnY((float *)rp, self->m_actor->m_rot.m_y);
         v.m_x += rp->m_x;
         v.m_y += rp->m_y;
         v.m_z += rp->m_z;
@@ -131,7 +131,7 @@ extern "C" int func_00119CEC(MagLifeControlChara *self, DogVector *theOut,
 
 extern "C" float func_00119E1C(MagLifeControlChara *self)
 {
-    DogVector v = self->m_actor->m_unk40;
+    DogVector v = self->m_actor->m_pos;
     v.m_y -= 60.0f;
     DogVector a(0.0f, 120.0f, 0.0f, 1.0f);
     DogModelHit hit;
@@ -147,8 +147,8 @@ extern "C" float func_00119E1C(MagLifeControlChara *self)
         ret = 7.0f;
     if (ret != 0.0f) {
         DogActor *actor = self->m_actor;
-        actor->m_unk90 = 1;
-        actor->m_unk40.m_y += ret;
+        actor->m_dirty = 1;
+        actor->m_pos.m_y += ret;
     }
     return ret;
 }
@@ -156,12 +156,12 @@ extern "C" float func_00119E1C(MagLifeControlChara *self)
 extern "C" void func_00119F88(MagLifeControlChara *self, DogVector *theOut)
 {
     if (self->m_actor)
-        *theOut = self->m_actor->m_unk40;
+        *theOut = self->m_actor->m_pos;
 }
 
 extern "C" DogVector *func_00119FA4(MagLifeControlChara *self)
 {
-    return &self->m_actor->m_unk40;
+    return &self->m_actor->m_pos;
 }
 
 extern "C" float func_00119FB0(MagLifeControlChara *self)
@@ -564,7 +564,7 @@ int MagLifeControlChara::func_0011A4EC(const char *theMotion, int theFlag,
 extern "C" int *func_0011A64C(MagLifeControlChara *self)
 {
     if (self->m_sctPos[0] == 0) {
-        DogVector v = self->m_actor->m_unk40;
+        DogVector v = self->m_actor->m_pos;
         func_0017C340(40.0f, 0.0f, &self->m_scene->m_sctMap,
                       &v, self->m_sctPos, 0);
     }
@@ -573,7 +573,7 @@ extern "C" int *func_0011A64C(MagLifeControlChara *self)
 
 extern "C" void func_0011A6B0(MagLifeControlChara *self)
 {
-    DogVector v = self->m_actor->m_unk40;
+    DogVector v = self->m_actor->m_pos;
     func_0017C340(40.0f, 0.0f, &self->m_scene->m_sctMap,
                   &v, self->m_sctPos, self->m_sctPos[0] != 0);
 }
@@ -581,7 +581,7 @@ extern "C" void func_0011A6B0(MagLifeControlChara *self)
 extern "C" void func_0011A704(MagLifeControlChara *self, int theSound)
 {
     if (self->m_actor) {
-        DogVector v = self->m_actor->m_unk40;
+        DogVector v = self->m_actor->m_pos;
         func_001026B0(theSound, 0, &v);
     }
 }
@@ -674,19 +674,19 @@ void MagLifeBillboard::live()
         rot.m_y += DOG_PI2;
 
     DogActor *actor = m_actor;
-    actor->m_unk50 = rot;
+    actor->m_rot = rot;
     actor->normalizeRot();
-    actor->m_unk90 = 1;
+    actor->m_dirty = 1;
 
     DogVector a;
     m_actor->func_00114D8C((u_long128 *)&a);
     DogVector b;
-    b = scene->m_soundTransform.m_unk40;
+    b = scene->m_soundTransform.m_pos;
     DogVector c;
     sceVu0SubVector(&c, &b, &a);
     vecNormalize(&c.m_x);
     scaleXYZ(&c, m_distance);
     DogActor *q = m_actor;
-    q->m_unk40 = c;
-    q->m_unk90 = 1;
+    q->m_pos = c;
+    q->m_dirty = 1;
 }

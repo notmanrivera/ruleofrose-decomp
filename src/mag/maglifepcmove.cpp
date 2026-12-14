@@ -108,7 +108,7 @@ extern "C" float func_0011E0D8(MagLifePC *self, DogVector *out, const DogVector 
 {
     float x = move->m_x;
     float z = move->m_z;
-    DogVector pos(self->m_actor->m_unk40);
+    DogVector pos(self->m_actor->m_pos);
     pos.m_y -= 30.0f;
     float length = sqrtf(x * x + z * z);
     if (length <= 0.0f) {
@@ -255,13 +255,13 @@ extern "C" void func_0011EE00(MagLifePC *self, DogVector *move, float rot, float
     } else if (self->m_scene->m_unk022B8 != 0) {
         actor->func_0010A038(*move, rot, turn);
     } else {
-        DogVector origin(actor->m_unk40);
+        DogVector origin(actor->m_pos);
         DogVector adjusted;
         if (func_0011EA04(self, &origin, move, &adjusted, self->m_unk210, self->m_unk214) < 0.0f) {
             self->m_actor->func_0010A038(*move, rot, turn);
         } else {
             func_00215BB4(&adjusted.m_x);
-            DogVector current(self->m_actor->m_unk40);
+            DogVector current(self->m_actor->m_pos);
             if (func_0011EA04(self, &current, &adjusted, 0, self->m_unk210, self->m_unk214) < 0.0f) {
                 self->m_actor->func_0010A038(adjusted, rot, turn);
             } else {
@@ -570,7 +570,7 @@ extern "C" int func_001203A0(MagLifePC *self, BedPad *pad)
     }
     py = ((py + 1) / 2) & 3;
 
-    yyy = self->m_actor->m_unk50.m_y + DOG_PI;
+    yyy = self->m_actor->m_rot.m_y + DOG_PI;
     if (!(yyy >= 0.0f && yyy < DOG_PI2)) {
         ror_assert(D_002EA9C0, 0x75E, D_002EAB88);
     }

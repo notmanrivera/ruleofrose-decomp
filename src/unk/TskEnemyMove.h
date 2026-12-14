@@ -214,9 +214,9 @@ inline int TskEnemyMove::set_random(int v)
 
 inline void TskEnemyMove::set_rot_y(float y)
 {
-    m_actor->m_unk50.m_y = y;
+    m_actor->m_rot.m_y = y;
     m_actor->normalizeRot();
-    m_actor->m_unk90 = 1;
+    m_actor->m_dirty = 1;
     m_actor->func_0010ED2C(y);
     m_actor->setRotOffset(0.0f, 0.0f, 0.0f);
 }

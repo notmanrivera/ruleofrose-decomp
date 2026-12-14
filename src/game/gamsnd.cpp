@@ -201,9 +201,9 @@ extern "C" void func_001E100C(GamSndMan *arg0, EffVec3 *v)
     if (arg0->m_queue.m_used.m_num != 0) {
         if (arg0->m_mode == 1) {
             src = soundCamera(&D_006FBD80);
-            tmp.x = src->m_unk40.m_x;
-            tmp.y = src->m_unk40.m_y;
-            tmp.z = src->m_unk40.m_z;
+            tmp.x = src->m_pos.m_x;
+            tmp.y = src->m_pos.m_y;
+            tmp.z = src->m_pos.m_z;
             func_001E3C24(arg0, &tmp);
         } else {
             func_001E3C24(arg0, v);
@@ -2163,8 +2163,8 @@ extern "C" void func_001E6E00(int mode, void *src, SND_PARAM *info, int *left, i
     if (mode != 0) {
         if (mode != 1) { *right = 64; *left = 64; return; }
         const DogEntityEx *camera = soundCamera(&D_006FBD80);
-        float px = camera->m_unk40.m_x, py = camera->m_unk40.m_y, pz = camera->m_unk40.m_z;
-        float dx = camera->m_unk50.m_x, dy = camera->m_unk50.m_y, dz = camera->m_unk50.m_z;
+        float px = camera->m_pos.m_x, py = camera->m_pos.m_y, pz = camera->m_pos.m_z;
+        float dx = camera->m_rot.m_x, dy = camera->m_rot.m_y, dz = camera->m_rot.m_z;
         pos.f[0] = px; pos.f[1] = py; pos.f[2] = pz;
         direction->f[0] = dx; dir.f[1] = dy; dir.f[2] = dz;
     } else {

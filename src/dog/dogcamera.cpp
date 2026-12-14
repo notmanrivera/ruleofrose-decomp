@@ -21,9 +21,9 @@ void DogCamera::save()
 {
     ASSERT(m_saved==0);
     m_saved_fov = m_fov;
-    m_saved_unk40 = m_unk40;
-    m_saved_unk50 = m_unk50;
-    m_saved_unk60 = m_unk60;
+    m_saved_unk40 = m_pos;
+    m_saved_unk50 = m_rot;
+    m_saved_unk60 = m_scale;
     m_saved++;
 }
 
@@ -35,10 +35,10 @@ void DogCamera::restore()
 {
     ASSERT(m_saved != 0);
     m_fov = m_saved_fov;
-    m_unk40 = m_saved_unk40;
-    m_unk50 = m_saved_unk50;
-    m_unk60 = m_saved_unk60;
-    m_unk90 = 1;
+    m_pos = m_saved_unk40;
+    m_rot = m_saved_unk50;
+    m_scale = m_saved_unk60;
+    m_dirty = 1;
     m_saved--;
 }
 
@@ -55,12 +55,12 @@ void DogCamera::update()
             float t = (float)m_submode.m_step / (float)m_move_frames;
             DogVector v;
             vecLerp(&v.m_x, &m_move_pos0.m_x, &m_move_pos.m_x, t);
-            m_unk40 = v;
-            m_unk90 = 1;
+            m_pos = v;
+            m_dirty = 1;
             vecLerp(&v.m_x, &m_move_rot0.m_x, &m_move_rot.m_x, t);
-            m_unk50 = v;
+            m_rot = v;
             normalizeRot();
-            m_unk90 = 1;
+            m_dirty = 1;
             nextStep();
             if (m_submode.m_step < m_move_frames) {
                 return;
@@ -76,8 +76,8 @@ void DogCamera::update()
 void DogCamera::moveTo(const DogVector &thePos, const DogVector &theRot, int theFrames)
 {
     m_move_frames = theFrames;
-    m_move_pos0 = m_unk40;
-    m_move_rot0 = m_unk50;
+    m_move_pos0 = m_pos;
+    m_move_rot0 = m_rot;
     m_submode.m_step = 0;
     m_move_pos = thePos;
     m_move_rot = theRot;
@@ -87,7 +87,7 @@ void DogCamera::moveTo(const DogVector &thePos, const DogVector &theRot, int the
 float (*DogCamera::getViewMatrix())[4]
 {
     transform();
-    func_00237678(m_view, m_unk00);
+    func_00237678(m_view, m_mat);
     return m_view;
 }
 
@@ -124,7 +124,7 @@ void DogCamera::func_0010FC08(float theValue)
 float DogCamera::getYaw()
 {
     transform();
-    DogVector v(*(DogVector *)m_unk00[2]);
+    DogVector v(*(DogVector *)m_mat[2]);
     v.m_y = 0.0f;
     vecNormalize(&v.m_x);
     return vecYaw(&v.m_x);

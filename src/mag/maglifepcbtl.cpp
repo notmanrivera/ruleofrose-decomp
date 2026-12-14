@@ -288,21 +288,21 @@ INCLUDE_RODATA("asm/nonmatchings/mag/maglifepcbtl", D_002EC8B0);
 extern "C" float func_0012BC20(MagLifePC *arg0, DogVector *arg1)
 {
     DogActor *actor = arg0->m_actor;
-    arg1->m_x = actor->m_unk40.m_x;
-    arg1->m_y = actor->m_unk40.m_y;
-    arg1->m_z = actor->m_unk40.m_z;
+    arg1->m_x = actor->m_pos.m_x;
+    arg1->m_y = actor->m_pos.m_y;
+    arg1->m_z = actor->m_pos.m_z;
     arg1->m_y += -120.0f;
     if (arg0->m_actor == 0) {
         ror_assert(D_002EC8B0, 0xFB, "m_actor");
     }
-    return arg0->m_actor->m_unk50.m_y;
+    return arg0->m_actor->m_rot.m_y;
 }
 
 INCLUDE_ASM("asm/nonmatchings/mag/maglifepcbtl", func_0012BC98);
 
 extern "C" float func_0012BEDC(MagLifePC *arg0, float *theYaw, float *thePitch, const DogVector *thePos)
 {
-    DogVector pos = arg0->m_actor->m_unk40;
+    DogVector pos = arg0->m_actor->m_pos;
     DogVector dir;
     DogVector *dp = &dir;
     *dp = *thePos;
@@ -314,7 +314,7 @@ extern "C" float func_0012BEDC(MagLifePC *arg0, float *theYaw, float *thePitch, 
     vecDirToRot(&dp->m_x, &rot.m_x);
     *theYaw = rot.m_y;
     *thePitch = rot.m_x;
-    float d = *theYaw - arg0->m_actor->m_unk50.m_y;
+    float d = *theYaw - arg0->m_actor->m_rot.m_y;
     if (d < -DOG_PI) {
         d += DOG_PI2;
     } else if (d > DOG_PI) {

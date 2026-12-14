@@ -60,9 +60,9 @@ extern "C" void func_001F6F4C(VoiceManager *self, int arg1, int arg2, int arg3)
         actor->vfunc17(mat, node);
         pos = mat[3];
     } else {
-        D_006E9780[0] = actor->m_unk40.m_x;
-        D_006E9780[1] = actor->m_unk40.m_y;
-        D_006E9780[2] = actor->m_unk40.m_z;
+        D_006E9780[0] = actor->m_pos.m_x;
+        D_006E9780[1] = actor->m_pos.m_y;
+        D_006E9780[2] = actor->m_pos.m_z;
         pos = D_006E9780;
     }
     func_001E4EBC(getGamSnd(&D_007812C0), arg1, 0, pos, 0);
@@ -175,9 +175,9 @@ extern "C" void func_001F7444(VoiceObj *self, int arg1, int arg2, int arg3)
         actor->vfunc17(mat, node);
         pos = mat[3];
     } else {
-        D_006E9780[0] = actor->m_unk40.m_x;
-        D_006E9780[1] = actor->m_unk40.m_y;
-        D_006E9780[2] = actor->m_unk40.m_z;
+        D_006E9780[0] = actor->m_pos.m_x;
+        D_006E9780[1] = actor->m_pos.m_y;
+        D_006E9780[2] = actor->m_pos.m_z;
         pos = D_006E9780;
     }
     func_001E5250(getGamSnd(&D_007812C0), arg1, -1, pos, 0, 0);

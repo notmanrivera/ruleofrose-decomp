@@ -762,7 +762,7 @@ extern "C" int renderMain__14EffBloodSpray1PQ24Eff011RENDERPARAMPC20tag_I3dPacke
     for (i = 0; i < count; i++, out++) {
         part = &obj->m_particles[out->index];
         color.w = (float)part->m_alpha / 32768.0f;
-        matrix = *(EffMat4 *)camera->m_unk00;
+        matrix = *(EffMat4 *)camera->m_mat;
         func_0016FF78(matrix.m[3], part, matrix.m[3], 20.0f);
         scale.x = scale.y = part->m_rot;
         func_00237A40(&matrix, &matrix, &scale);
@@ -969,7 +969,7 @@ extern "C" int renderMain__14EffBloodSpray2PQ24Eff011RENDERPARAMPC20tag_I3dPacke
     for (i = 0; i < count; i++, out++) {
         part = &obj->m_particles[out->index];
         color.w = (float)part->m_alpha / 32768.0f;
-        matrix = *(EffMat4 *)camera->m_unk00;
+        matrix = *(EffMat4 *)camera->m_mat;
         *(EffVec4A8 *)matrix.m[3] = *(EffVec4A8 *)&part->m_pos;
         scale.x = scale.y = part->m_rot;
         func_00237A40(&matrix, &matrix, &scale);
@@ -1745,7 +1745,7 @@ extern "C" int EffBreath1__vfunc_08(EffBreath1 *obj, EffRenderParam *render, int
                         }
                     }
                     camera->transform();
-                    matrix = *(EffMat4 *)camera->m_unk00;
+                    matrix = *(EffMat4 *)camera->m_mat;
                     vec = D_002F2230;
                     float s = (obj->m_unk18C + (float)((best * best + best) / 2) * 0.015f) * obj->m_unk3C;
                     vec.x = vec.y = s;
@@ -1790,7 +1790,7 @@ extern "C" void func_0016E438(char *arg0)
     float (*nodeMat)[4] = *((DogModel *)obj->m_model)->getNodeMatrixPtr(obj->m_node);
     DogModel *model = (DogModel *)obj->m_model;
     model->transform();
-    func_002377D0(matrix, model->m_unk00, nodeMat);
+    func_002377D0(matrix, model->m_mat, nodeMat);
     func_002373A8(&pos, matrix, &obj->m_unk60);
     int index = obj->m_unk180;
     EffVec4 *previous = &obj->m_points[index].m_unk00;
@@ -1931,9 +1931,9 @@ extern "C" int func_0016E9F4(EffBreath1Space *arg0, DogModel *arg1)
         return 0;
     }
     float p[3];
-    p[0] = arg1->m_unk40.m_x;
-    p[1] = arg1->m_unk40.m_y;
-    p[2] = arg1->m_unk40.m_z;
+    p[0] = arg1->m_pos.m_x;
+    p[1] = arg1->m_pos.m_y;
+    p[2] = arg1->m_pos.m_z;
     if (arg0->m_min[0] <= p[0] && p[0] <= arg0->m_max[0] &&
         arg0->m_min[2] <= p[2] && p[2] <= arg0->m_max[2] &&
         arg0->m_min[1] <= p[1] && p[1] <= arg0->m_max[1]) {

@@ -433,9 +433,9 @@ extern "C" void func_00173840(void *self, DogActor *actor, EffFoot2State *state)
 extern "C" void func_00173948(void *, DogActor *actor, const char *name, EffFoot2State *state)
 {
     EffVec3 pos;
-    pos.x = actor->m_unk40.m_x;
-    pos.y = actor->m_unk40.m_y;
-    pos.z = actor->m_unk40.m_z;
+    pos.x = actor->m_pos.m_x;
+    pos.y = actor->m_pos.m_y;
+    pos.z = actor->m_pos.m_z;
     DogVector vec(0.0f, 0.0f, 0.0f, 1.0f);
     actor->vfunc18(vec, actor->getNodeIndexByName(name));
     EffFoot2PrimArg param;
@@ -444,7 +444,7 @@ extern "C" void func_00173948(void *, DogActor *actor, const char *name, EffFoot
     param.m_pos.x = vec.m_x;
     param.m_pos.y = pos.y;
     param.m_pos.z = vec.m_z;
-    param.m_unk20 = actor->m_unk50.m_y;
+    param.m_unk20 = actor->m_rot.m_y;
     param.m_unk24 = state->m_unk08;
     param.m_delay = 0;
     func_00176CC8((EffMan *)((MagScene *)D_00298E08)->m_unk837E0, &param);

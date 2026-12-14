@@ -1717,10 +1717,10 @@ void MagSystem::setActorPos(int theNo, float x, float y, float z)
         func_00215B5C(x, y, z);
     }
     DogActor *p = &m_scene.m_actor[theNo];
-    p->m_unk40.m_x = x;
-    p->m_unk40.m_y = y;
-    p->m_unk40.m_z = z;
-    p->m_unk90 = 1;
+    p->m_pos.m_x = x;
+    p->m_pos.m_y = y;
+    p->m_pos.m_z = z;
+    p->m_dirty = 1;
 }
 
 
@@ -1878,7 +1878,7 @@ void MagSystem::setActorRot(int theNo, float x, float y, float z)
     p->setRot(x, y, z);
     p->m_base_rot.set(x, y, z);
     p->m_rot_offset.clear();
-    p->m_unk90 = 1;
+    p->m_dirty = 1;
     p->clearRotYAAR();
 }
 
@@ -1893,14 +1893,14 @@ void MagSystem::setActorRot(int theNo, const float *theRot)
 {
     DogActor *p = m_scene.getActor(theNo);
     ASSERT(p);
-    p->m_unk50 = DogVector(theRot[0], theRot[1], theRot[2], theRot[3]);
+    p->m_rot = DogVector(theRot[0], theRot[1], theRot[2], theRot[3]);
 
 
     p->normalizeRot();
-    p->m_unk90 = 1;
+    p->m_dirty = 1;
     p->m_base_rot.set(theRot);
     p->m_rot_offset.clear();
-    p->m_unk90 = 1;
+    p->m_dirty = 1;
     p->m_rot_ofs_y = 0.0f;
     p->clearRotYAAR();
 }

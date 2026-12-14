@@ -736,12 +736,12 @@ extern "C" void MagLifeBwnCtrlModeHug__vfunc_02(MagLifeBwnCtrlModeHug *arg0, Mag
             pd->m_y *= d;
             pd->m_z *= d;
             DogActor *actor = arg1->m_bwn->getActor();
-            DogVector *pos = &actor->m_unk40;
+            DogVector *pos = &actor->m_pos;
             pos->m_x += pd->m_x;
             pos->m_y += pd->m_y;
             pos->m_z += pd->m_z;
             pos->m_w = 1.0f;
-            actor->m_unk90 = 1;
+            actor->m_dirty = 1;
         }
     } else if (unk04 == 1 || unk04 == 2) {
         MagLifeBwn *bwn = arg1->m_bwn;
@@ -962,8 +962,8 @@ extern "C" void func_0012A808(MagLifeBwnCtrl *arg0, MagBwnVec4 *arg1)
     if (arg0->m_bwn != 0) {
         if (arg0->m_bwn->getActor() != 0) {
             DogActor *actor = arg0->m_bwn->getActor();
-            *(u_long128 *)&actor->m_unk40 = *(u_long128 *)arg1;
-            actor->m_unk90 = 1;
+            *(u_long128 *)&actor->m_pos = *(u_long128 *)arg1;
+            actor->m_dirty = 1;
             Xiiiii_func_0012A56C(arg0, 0, 0, 0);
         }
     }
@@ -974,9 +974,9 @@ extern "C" void func_0012A89C(MagLifeBwnCtrl *arg0, MagBwnVec4 *arg1)
     if (arg0->m_bwn != 0) {
         if (arg0->m_bwn->getActor() != 0) {
             DogActor *actor = arg0->m_bwn->getActor();
-            *(u_long128 *)&actor->m_unk50 = *(u_long128 *)arg1;
+            *(u_long128 *)&actor->m_rot = *(u_long128 *)arg1;
             actor->normalizeRot();
-            actor->m_unk90 = 1;
+            actor->m_dirty = 1;
             actor->m_base_rot.set(&arg1->x);
             actor->setRotOffsetY(0.0f);
             func_0012A56C(arg0, 0, 0, 0);
@@ -988,7 +988,7 @@ extern "C" void func_0012A974(MagLifeBwnCtrl *arg0, MagBwnVec4 *arg1)
 {
     if (arg0->m_bwn != 0) {
         if (arg0->m_bwn->getActor() != 0) {
-            *(u_long128 *)arg1 = *(u_long128 *)&arg0->m_bwn->getActor()->m_unk40;
+            *(u_long128 *)arg1 = *(u_long128 *)&arg0->m_bwn->getActor()->m_pos;
         }
     }
 }
@@ -998,7 +998,7 @@ extern "C" void func_0012A9EC(MagLifeBwnCtrl *arg0, MagBwnVec4 *arg1)
     if (arg0->m_bwn != 0) {
         if (arg0->m_bwn->getActor() != 0) {
             DogActor *actor = arg0->m_bwn->getActor();
-            *(u_long128 *)arg1 = *(u_long128 *)&actor->m_unk50;
+            *(u_long128 *)arg1 = *(u_long128 *)&actor->m_rot;
             arg1->y = actor->func_0010A650();
         }
     }

@@ -59,18 +59,18 @@ extern "C" void func_0013E2EC(MagScene *self, const DogVector *theDir, const flo
         a = theRot[0];
     }
     DogEntity *cam = (DogEntity *)((char *)self + 0x2AB70);
-    cam->m_unk50.m_x = a;
+    cam->m_rot.m_x = a;
     cam->normalizeRot();
-    cam->m_unk90 = 1;
+    cam->m_dirty = 1;
     if (theMaxYaw > 0.0f) {
         a = limitAngle(vecYaw(&v.m_x), theRot[1], theMaxYaw);
     } else {
         a = theRot[1];
     }
     cam = (DogEntity *)((char *)self + 0x2AB70);
-    cam->m_unk50.m_y = a;
+    cam->m_rot.m_y = a;
     cam->normalizeRot();
-    cam->m_unk90 = 1;
+    cam->m_dirty = 1;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/unk/0013E2EC", func_0013E2EC);

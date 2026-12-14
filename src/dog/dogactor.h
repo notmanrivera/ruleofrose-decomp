@@ -82,7 +82,7 @@ public:
     DogActor();
     int getMode() const { return m_submode.m_mode; }
     int getMotionNo() const { return m_motion_now.getMainMotionNo(); }
-    void saveTransOfsY() { m_trans_ofs_y_save = m_unk70.m_y; }
+    void saveTransOfsY() { m_trans_ofs_y_save = m_offsetPos.m_y; }
     void ready() { getSubMode()->m_step = -1; getSubMode()->m_mode = 0; }
     void clearRotYAAR() { m_rot_y_aar = 0.0f; }
     DogActor(int theN);

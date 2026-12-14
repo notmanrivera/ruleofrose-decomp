@@ -99,9 +99,9 @@ int TskEnemyMove::exec(int, int, void *)
         return 0;
     }
     temp_v1 = m_actor;
-    D_006E97D8[0] = temp_v1->m_unk40.m_x;
-    D_006E97D8[1] = temp_v1->m_unk40.m_y;
-    D_006E97D8[2] = temp_v1->m_unk40.m_z;
+    D_006E97D8[0] = temp_v1->m_pos.m_x;
+    D_006E97D8[1] = temp_v1->m_pos.m_y;
+    D_006E97D8[2] = temp_v1->m_pos.m_z;
     func_0016A594(m_oid, stack.v);
     if (func_00200988(this, stack.v) != 0) {
         func_00200D18(this, stack.v);
@@ -628,9 +628,9 @@ extern "C" int func_00202380(TskEnemyMove *arg0, float angle)
         vecTurnY(&delta.m_x, arg0->m_actor->m_base_rot.m_y);
         DogActor *actor = arg0->m_actor;
         SctMap *world = D_006FBD80.getSctMap();
-        p->m_x = actor->m_unk40.m_x + delta.m_x;
-        pos.m_y = actor->m_unk40.m_y + delta.m_y;
-        pos.m_z = actor->m_unk40.m_z + delta.m_z;
+        p->m_x = actor->m_pos.m_x + delta.m_x;
+        pos.m_y = actor->m_pos.m_y + delta.m_y;
+        pos.m_z = actor->m_pos.m_z + delta.m_z;
         func_0017C340(world, D_006E97D8, ground, 0, 40.0f, 0.0f);
         if (ground[arg0->m_sectaId] != 0) {
             func_0017C340(world, &p->m_x, arg0->m_hitTbl, 0, 40.0f, 0.0f);
@@ -678,9 +678,9 @@ extern "C" int func_00202638(TskEnemyMove *arg0)
         vecTurnY(&delta.m_x, arg0->m_actor->m_base_rot.m_y);
         DogActor *actor = arg0->m_actor;
         SctMap *world = D_006FBD80.getSctMap();
-        p->m_x = actor->m_unk40.m_x + delta.m_x;
-        pos.m_y = actor->m_unk40.m_y + delta.m_y;
-        pos.m_z = actor->m_unk40.m_z + delta.m_z;
+        p->m_x = actor->m_pos.m_x + delta.m_x;
+        pos.m_y = actor->m_pos.m_y + delta.m_y;
+        pos.m_z = actor->m_pos.m_z + delta.m_z;
         func_0017C340(world, D_006E97D8, ground, 0, 40.0f, 0.0f);
         if (ground[arg0->m_sectaId] != 0) {
             func_0017C340(world, &p->m_x, arg0->m_hitTbl, 0, 40.0f, 0.0f);

@@ -572,8 +572,8 @@ extern "C" void func_0013233C(MagScene *self)
         live__10MagLifeBwn(bwn);
         MagLifeBwnCtrl__vfunc_02(&self->m_unk2BD20);
         if (self->m_pc.m_actor) {
-            DogVector bwnPos = bwn->m_actor->m_unk40;
-            DogVector pcPos = self->m_pc.m_actor->m_unk40;
+            DogVector bwnPos = bwn->m_actor->m_pos;
+            DogVector pcPos = self->m_pc.m_actor->m_pos;
             float dy = bwnPos.m_y - pcPos.m_y;
             if (-250.0f <= dy && dy <= 250.0f) {
                 self->m_unk29120[self->m_unk853B4] |= 0x60;
@@ -610,7 +610,7 @@ extern "C" void func_00132430(MagScene *self, int theNo)
         return;
     }
     if (actor->func_0010BCC8(-1, f, f + spd) & 1) {
-        DogVector pos = actor->m_unk40;
+        DogVector pos = actor->m_pos;
         SctCell *cell;
         func_0017C340(40.0f, 0.0f, &self->m_sctMap, &pos, &cell, 0);
         int sndid = -1;
@@ -628,7 +628,7 @@ extern "C" void func_00132430(MagScene *self, int theNo)
             ASSERT(sndid < 12);
             int se = ((int *)self->m_unk29120[theNo + 0x80])[sndid];
             if (se >= 0) {
-                DogVector sePos = self->m_actor[theNo].m_unk40;
+                DogVector sePos = self->m_actor[theNo].m_pos;
                 func_0010254C(se, &sePos);
             }
         }
@@ -714,10 +714,10 @@ public:
 
 static inline void setEntityPos(DogEntity *e, float x, float y, float z)
 {
-    e->m_unk40.m_x = x;
-    e->m_unk40.m_y = y;
-    e->m_unk40.m_z = z;
-    e->m_unk90 = 1;
+    e->m_pos.m_x = x;
+    e->m_pos.m_y = y;
+    e->m_pos.m_z = z;
+    e->m_dirty = 1;
 }
 
 void MagScene::func_001327DC(BedPad *thePad0, BedPad *thePad1)

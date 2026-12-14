@@ -696,14 +696,14 @@ void DogModel::func_00114D8C(u_long128 *thePos)
             float (*mat)[4][4] = ((DogModel *)parent)->getModelMatrix();
             float m[4][4];
             parent->transform();
-            func_002377D0(m, parent->m_unk00, mat[m_attach_node]);
+            func_002377D0(m, parent->m_mat, mat[m_attach_node]);
             *thePos = *(u_long128 *)m[3];
         } else {
             parent->transform();
-            *thePos = *(u_long128 *)parent->m_unk00[3];
+            *thePos = *(u_long128 *)parent->m_mat[3];
         }
     } else {
-        *thePos = *(u_long128 *)&m_unk40;
+        *thePos = *(u_long128 *)&m_pos;
     }
 }
 
@@ -750,26 +750,26 @@ int DogModel::vfunc11(DogVector *theDir, DogVector *thePos)
             DogVector p;
             DogVector r;
             DogVector *pPtr = &p;
-            pPtr->m_x = m_unk40.m_x;
-            pPtr->m_y = m_unk40.m_y;
-            pPtr->m_z = m_unk40.m_z;
+            pPtr->m_x = m_pos.m_x;
+            pPtr->m_y = m_pos.m_y;
+            pPtr->m_z = m_pos.m_z;
             subVec(&d.m_x, &d.m_x, &pPtr->m_x);
 
 
 
             vecDirToRot(&d.m_x, &r.m_x);
             if (tilt) {
-                func_00237340(m_unk00);
-                func_00237818(m_unk00, m_unk00, r.m_x);
-                FUNC_00237830_T12(m_unk00, r.m_y);
-                func_00237640(m_unk00, m_unk00, &m_unk40.m_x);
-                func_00237640(m_unk00, m_unk00, &m_unk70.m_x);
+                func_00237340(m_mat);
+                func_00237818(m_mat, m_mat, r.m_x);
+                FUNC_00237830_T12(m_mat, r.m_y);
+                func_00237640(m_mat, m_mat, &m_pos.m_x);
+                func_00237640(m_mat, m_mat, &m_offsetPos.m_x);
                 return 1;
             } else {
-                func_00237340(m_unk00);
-                FUNC_00237830_T12(m_unk00, r.m_y);
-                func_00237640(m_unk00, m_unk00, &m_unk40.m_x);
-                func_00237640(m_unk00, m_unk00, &m_unk70.m_x);
+                func_00237340(m_mat);
+                FUNC_00237830_T12(m_mat, r.m_y);
+                func_00237640(m_mat, m_mat, &m_pos.m_x);
+                func_00237640(m_mat, m_mat, &m_offsetPos.m_x);
                 return 1;
             }
         }
@@ -786,17 +786,17 @@ int DogModel::vfunc11(DogVector *theDir, DogVector *thePos)
             y += DOG_PI2;
         }
         if (tilt) {
-            func_00237340(m_unk00);
-            func_00237818(m_unk00, m_unk00, theDir->m_x);
-            FUNC_00237830_T3(m_unk00, y);
-            func_00237640(m_unk00, m_unk00, &m_unk40.m_x);
-            func_00237640(m_unk00, m_unk00, &m_unk70.m_x);
+            func_00237340(m_mat);
+            func_00237818(m_mat, m_mat, theDir->m_x);
+            FUNC_00237830_T3(m_mat, y);
+            func_00237640(m_mat, m_mat, &m_pos.m_x);
+            func_00237640(m_mat, m_mat, &m_offsetPos.m_x);
             return 1;
         } else {
-            func_00237340(m_unk00);
-            FUNC_00237830_T4(m_unk00, y);
-            func_00237640_t4(m_unk00, m_unk00, &m_unk40.m_x);
-            func_00237640_t4(m_unk00, m_unk00, &m_unk70.m_x);
+            func_00237340(m_mat);
+            FUNC_00237830_T4(m_mat, y);
+            func_00237640_t4(m_mat, m_mat, &m_pos.m_x);
+            func_00237640_t4(m_mat, m_mat, &m_offsetPos.m_x);
             return 1;
         }
     }
@@ -822,17 +822,17 @@ void DogModel::transform()
             if (changed) {
                 func_002377D0(m_local, m_local, m);
             }
-            func_002377D0(m_unk00, ((DogModel *)m_parent)->m_mat_model[m_attach_node], m_local);
+            func_002377D0(m_mat, ((DogModel *)m_parent)->m_mat_model[m_attach_node], m_local);
             p = m_parent;
             p->transform();
-            func_002377D0(m_unk00, p->m_unk00, m_unk00);
+            func_002377D0(m_mat, p->m_mat, m_mat);
             return;
         }
         p->transform();
-        func_002377D0(m_unk00, p->m_unk00, m_local);
+        func_002377D0(m_mat, p->m_mat, m_local);
         return;
     }
-    func_002372F0(m_unk00, m_local);
+    func_002372F0(m_mat, m_local);
 }
 
 

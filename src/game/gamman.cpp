@@ -945,15 +945,15 @@ extern "C" void func_001C204C(GamMan *self, int chapter)
     rotation[0] = -1.5707963f;
     func_001C7210(self, 1, 0, 0);
     DogCamera *camera = reinterpret_cast<MagScene *>(D_006FBD80)->getCamera();
-    camera->m_unk40.m_x = position[0];
-    camera->m_unk40.m_y = position[1];
-    camera->m_unk40.m_z = position[2];
-    camera->m_unk50.m_x = rotation[0];
-    camera->m_unk50.m_y = rotation[1];
-    camera->m_unk50.m_z = rotation[2];
-    camera->m_unk90 = 1;
+    camera->m_pos.m_x = position[0];
+    camera->m_pos.m_y = position[1];
+    camera->m_pos.m_z = position[2];
+    camera->m_rot.m_x = rotation[0];
+    camera->m_rot.m_y = rotation[1];
+    camera->m_rot.m_z = rotation[2];
+    camera->m_dirty = 1;
     camera->normalizeRot();
-    camera->m_unk90 = 1;
+    camera->m_dirty = 1;
     func_001D1410(self, self->m_pc ? self->m_pc->getOID() : 0, 1);
     func_001D1410(self, self->m_dog ? self->m_dog->getOID() : 0, 1);
 }
@@ -1924,13 +1924,13 @@ extern "C" void func_001C5FFC(GamMan *arg0)
         }
         DogCamera *cam = system->m_scene.getCamera();
         float *pos = arg0->m_unk22470[arg0->m_unk22530].m_unk0C;
-        pos[0] = cam->m_unk40.m_x;
-        pos[1] = cam->m_unk40.m_y;
-        pos[2] = cam->m_unk40.m_z;
+        pos[0] = cam->m_pos.m_x;
+        pos[1] = cam->m_pos.m_y;
+        pos[2] = cam->m_pos.m_z;
         float *rot = arg0->m_unk22470[arg0->m_unk22530].m_unk18;
-        rot[0] = cam->m_unk50.m_x;
-        rot[1] = cam->m_unk50.m_y;
-        rot[2] = cam->m_unk50.m_z;
+        rot[0] = cam->m_rot.m_x;
+        rot[1] = cam->m_rot.m_y;
+        rot[2] = cam->m_rot.m_z;
         arg0->m_unk22470[arg0->m_unk22530].m_unk24 = cam->m_fov;
         arg0->m_unk22530++;
     }
@@ -1977,17 +1977,17 @@ extern "C" void func_001C621C(GamMan *arg0)
     MagScene *scene = reinterpret_cast<MagScene *>(D_006FBD80);
     DogCamera *cam = scene->getCamera();
     float *pos = arg0->m_unk22470[arg0->m_unk22530].m_unk0C;
-    cam->m_unk40.m_x = pos[0];
-    cam->m_unk40.m_y = pos[1];
-    cam->m_unk40.m_z = pos[2];
-    cam->m_unk90 = 1;
+    cam->m_pos.m_x = pos[0];
+    cam->m_pos.m_y = pos[1];
+    cam->m_pos.m_z = pos[2];
+    cam->m_dirty = 1;
 
     float *rot = arg0->m_unk22470[arg0->m_unk22530].m_unk18;
-    cam->m_unk50.m_x = rot[0];
-    cam->m_unk50.m_y = rot[1];
-    cam->m_unk50.m_z = rot[2];
+    cam->m_rot.m_x = rot[0];
+    cam->m_rot.m_y = rot[1];
+    cam->m_rot.m_z = rot[2];
     cam->normalizeRot();
-    cam->m_unk90 = 1;
+    cam->m_dirty = 1;
     cam->m_fov = arg0->m_unk22470[arg0->m_unk22530].m_unk24;
 }
 #else

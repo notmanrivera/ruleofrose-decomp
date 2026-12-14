@@ -24,8 +24,8 @@ static inline void setEntityPos(DogEntity *e, const float *p)
 {
     float v[4] __attribute__((aligned(16)));
     initVecFromFloats((DogVector *)v, p);
-    e->m_unk40 = *(DogVector *)v;
-    e->m_unk90 = 1;
+    e->m_pos = *(DogVector *)v;
+    e->m_dirty = 1;
 }
 static inline void subVec(DogVector *a, const DogVector *b)
 {
@@ -36,9 +36,9 @@ static inline void subVec(DogVector *a, const DogVector *b)
 }
 static inline void setEntityRotY(DogEntity *e, float y)
 {
-    e->m_unk50.m_y = y;
+    e->m_rot.m_y = y;
     e->normalizeRot();
-    e->m_unk90 = 1;
+    e->m_dirty = 1;
 }
 static inline unsigned int padTriggerU(const BedPad *p)
 {
@@ -757,7 +757,7 @@ extern "C" int message__9MagLifePCiiPv(MagLifePC *self, int theMsg, int theArg, 
             float deltaBuf[4] __attribute__((aligned(16)));
             DogVector &delta = *(DogVector *)deltaBuf;
             initVecFromFloats(&delta, p);
-            DogVector pos = self->m_actor->m_unk40;
+            DogVector pos = self->m_actor->m_pos;
             subVec(&delta, &pos);
             DogVector out;
             int r;

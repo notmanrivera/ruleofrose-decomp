@@ -148,16 +148,16 @@ static inline DogEntityEx *scGetSoundTransform(MagScene *sc)
 
 static inline void copyEntityPos(float *out, const DogEntity *ent)
 {
-    out[0] = ent->m_unk40.m_x;
-    out[1] = ent->m_unk40.m_y;
-    out[2] = ent->m_unk40.m_z;
+    out[0] = ent->m_pos.m_x;
+    out[1] = ent->m_pos.m_y;
+    out[2] = ent->m_pos.m_z;
 }
 
 static inline void copyEntityRot(float *out, const DogEntity *ent)
 {
-    out[0] = ent->m_unk50.m_x;
-    out[1] = ent->m_unk50.m_y;
-    out[2] = ent->m_unk50.m_z;
+    out[0] = ent->m_rot.m_x;
+    out[1] = ent->m_rot.m_y;
+    out[2] = ent->m_rot.m_z;
 }
 
 static inline void dbgStub(int) {}

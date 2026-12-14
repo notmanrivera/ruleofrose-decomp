@@ -361,9 +361,9 @@ extern "C" unsigned int func_00123F78(MagLifeBwn *arg0, const DogVector *arg1)
     DogVector pos;
     unsigned int oid;
     DogActor *actor = arg0->m_actor;
-    pos.m_x = actor->m_unk40.m_x + arg1->m_x;
-    pos.m_y = actor->m_unk40.m_y + arg1->m_y;
-    pos.m_z = actor->m_unk40.m_z + arg1->m_z;
+    pos.m_x = actor->m_pos.m_x + arg1->m_x;
+    pos.m_y = actor->m_pos.m_y + arg1->m_y;
+    pos.m_z = actor->m_pos.m_z + arg1->m_z;
     int ret = func_00104004(&pos, &oid, func_001040A0());
     if (ret != 0) {
         return (((oid >> 23) & 0x1F) == 2) ? oid : 0;
@@ -594,7 +594,7 @@ extern "C" void func_00125014(MagLifeBwn *arg0)
         pos = *(DogVector *)&arg0->m_pathPoints[idx];
     }
 
-    DogVector actorPos = arg0->m_actor->m_unk40;
+    DogVector actorPos = arg0->m_actor->m_pos;
     pos.m_x -= actorPos.m_x;
     pos.m_z -= actorPos.m_z;
     pos.m_w = 1.0f;

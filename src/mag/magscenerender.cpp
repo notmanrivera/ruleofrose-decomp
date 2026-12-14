@@ -316,8 +316,8 @@ extern "C" int func_0013B2AC(MagScene *scene, int *theNumChild, MagSceneSortItem
                         theArray[count].m_key = 0;
                     }
                     if (i != scene->m_unk853B8) {
-                        DogVector camPos = scene->getCamera()->m_unk40;
-                        float dist = vecDist(&camPos.m_x, &actor->m_unk40.m_x);
+                        DogVector camPos = scene->getCamera()->m_pos;
+                        float dist = vecDist(&camPos.m_x, &actor->m_pos.m_x);
                         if (dist > 65535.0f) {
                             dist = 65535.0f;
                         }
@@ -384,7 +384,7 @@ extern "C" void func_0013B650(MagScene *scene, MagSceneSortItem *theArray, int t
         ((pactor) ? (void)0 : ror_assert(D_002EDFD0, 0x781, "pactor"));
         lightsetno = pactor->getLightID();
         ((lightsetno < theMaxStage) ? (void)0 : ror_assert(D_002EDFD0, 0x785, "lightsetno < theMaxStage"));
-        pactor->vfunc12(theRenderStage[lightsetno], &scene->m_soundTransform.m_unk50, &scene->m_soundTransform.m_unk40);
+        pactor->vfunc12(theRenderStage[lightsetno], &scene->m_soundTransform.m_rot, &scene->m_soundTransform.m_pos);
     }
 }
 #else

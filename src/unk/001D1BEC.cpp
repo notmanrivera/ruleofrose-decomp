@@ -94,10 +94,10 @@ extern "C" void func_001D1E88(GamMan *arg0, unsigned int arg1, float fparg0)
     case 2:
         {
             DogActor *actor = &D_006FE6A0[func_001CBE38(arg0, arg1)];
-            actor->m_unk60.m_z = fparg0;
-            actor->m_unk60.m_y = fparg0;
-            actor->m_unk60.m_x = fparg0;
-            actor->m_unk90 = 1;
+            actor->m_scale.m_z = fparg0;
+            actor->m_scale.m_y = fparg0;
+            actor->m_scale.m_x = fparg0;
+            actor->m_dirty = 1;
         }
         break;
     }

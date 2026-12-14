@@ -136,10 +136,10 @@ static inline int getCameraMaxPath(MagScene *self, int no)
 
 static inline void setPos(DogEntity *e, float x, float y, float z)
 {
-    e->m_unk40.m_x = x;
-    e->m_unk40.m_y = y;
-    e->m_unk40.m_z = z;
-    e->m_unk90 = 1;
+    e->m_pos.m_x = x;
+    e->m_pos.m_y = y;
+    e->m_pos.m_z = z;
+    e->m_dirty = 1;
 }
 
 static inline void setCameraFallback(MagScene *self, int *theOpt)
@@ -274,7 +274,7 @@ extern "C" void func_0013D240(MagScene *self, float fparg0)
     if ((unsigned int)(self->m_unk2AD50 - 3) < 2U && self->m_unk2AD58 >= 0) {
         if (isAliveModel(&self->m_actor[self->m_unk2AD58])) {
             DogVector pos;
-            pos = self->m_actor[self->m_unk2AD58].m_unk40;
+            pos = self->m_actor[self->m_unk2AD58].m_pos;
             pos.m_y -= 120.0f;
             MagCamPathData *ppath = (MagCamPathData *)self->m_unk29890[self->m_unk2AD68].m_unk1AC[self->m_unk2AD64];
             DogVector *ppos = ppath->m_pos;
@@ -353,7 +353,7 @@ extern "C" void func_0013D5E4(MagScene *self)
                 }
             } else {
                 DogVector pos;
-                pos = self->m_actor[self->m_unk2AD58].m_unk40;
+                pos = self->m_actor[self->m_unk2AD58].m_pos;
                 pos.m_y -= 120.0f;
                 MagCamWork work;
                 MagCamWork *pwork = &work;
@@ -627,8 +627,8 @@ extern "C" void func_0013E190(MagScene *self, const DogVector *thePos, int theI,
         z += (p2->m_z - z) * theF;
     }
     DogCamera *cam = self->getCamera();
-    cam->m_unk40.m_x = x;
-    cam->m_unk40.m_y = y;
-    cam->m_unk40.m_z = z;
-    cam->m_unk90 = 1;
+    cam->m_pos.m_x = x;
+    cam->m_pos.m_y = y;
+    cam->m_pos.m_z = z;
+    cam->m_dirty = 1;
 }

@@ -993,10 +993,10 @@ extern "C" void func_00192E94(MnuBase *arg0, float fparg0, float fparg1)
     func_001C5FFC(&D_007812C0);
     cam = reinterpret_cast<MagScene *>(arg0->m_scene)->getCamera();
     register float zero PS2_REG("$f0") = 0.0f;
-    cam->m_unk90 = 1;
-    cam->m_unk40.m_x = zero;
-    cam->m_unk40.m_y = zero;
-    cam->m_unk40.m_z = zero;
+    cam->m_dirty = 1;
+    cam->m_pos.m_x = zero;
+    cam->m_pos.m_y = zero;
+    cam->m_pos.m_z = zero;
     cam->setRot(zero, zero, zero);
     cam->m_fov = fparg1;
     scene = reinterpret_cast<MagScene *>(arg0->m_scene);
@@ -1035,7 +1035,7 @@ extern "C" void func_00192F68(MnuBase *arg0, int arg1)
     scene = reinterpret_cast<MagScene *>(arg0->m_scene);
     transform = &scene->m_soundTransform;
     transform->transform();
-    *reinterpret_cast<Mat64 *>(arg0->m_camMat) = *reinterpret_cast<const Mat64 *>(transform->m_unk00);
+    *reinterpret_cast<Mat64 *>(arg0->m_camMat) = *reinterpret_cast<const Mat64 *>(transform->m_mat);
     projection = &reinterpret_cast<MagScene *>(arg0->m_scene)->m_unk2AA10;
     temp_f2 = projection[1] / projection[0];
     arg0->m_projW = (projection[3] - projection[2]) * temp_f2;

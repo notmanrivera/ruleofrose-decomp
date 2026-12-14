@@ -1136,14 +1136,14 @@ void DogActor::func_00109FB4(int theAll)
 // 0x0010A038: moves the model by theMove and sets its rotation.
 void DogActor::func_0010A038(const DogVector &theMove, float theRot, float theAar)
 {
-    DogVector *pos = &m_unk40;
+    DogVector *pos = &m_pos;
     pos->m_x += theMove.m_x;
     pos->m_y += theMove.m_y;
     pos->m_z += theMove.m_z;
     pos->m_w = 1.0f;
-    m_unk70.m_y = theRot;
-    m_unk70.m_w = 1.0f;
-    m_unk90 = 1;
+    m_offsetPos.m_y = theRot;
+    m_offsetPos.m_w = 1.0f;
+    m_dirty = 1;
     m_rot_y_aar = theAar;
 }
 
@@ -1161,21 +1161,21 @@ static inline void angleNormalize(float &theAngle)
 // aux track's turn at the current frame.
 void DogActor::func_0010A090(const DogVector &theMove, float theRot, float theAar)
 {
-    DogVector *pos = &m_unk40;
+    DogVector *pos = &m_pos;
     pos->m_x += theMove.m_x;
     pos->m_y += theMove.m_y;
     pos->m_z += theMove.m_z;
     pos->m_w = 1.0f;
-    m_unk70.m_y = theRot;
-    m_unk70.m_w = 1.0f;
-    m_unk90 = 1;
+    m_offsetPos.m_y = theRot;
+    m_offsetPos.m_w = 1.0f;
+    m_dirty = 1;
     DogVector aux;
     func_00108C90(aux, func_0010DA4C() * 2.0f);
     float rot = theAar - aux.m_w;
     angleNormalize(rot);
-    m_unk50.m_y = rot;
+    m_rot.m_y = rot;
     normalizeRot();
-    m_unk90 = 1;
+    m_dirty = 1;
     m_base_rot.m_y = rot;
     setRotOffsetY(0.0f);
 }
@@ -1183,17 +1183,17 @@ void DogActor::func_0010A090(const DogVector &theMove, float theRot, float theAa
 // 0x0010A1C8: func_0010A090 with a position instead of a move.
 void DogActor::func_0010A1C8(const DogVector &thePos, float theRot, float theAar)
 {
-    m_unk40 = thePos;
-    m_unk70.m_y = theRot;
-    m_unk70.m_w = 1.0f;
-    m_unk90 = 1;
+    m_pos = thePos;
+    m_offsetPos.m_y = theRot;
+    m_offsetPos.m_w = 1.0f;
+    m_dirty = 1;
     DogVector aux;
     func_00108C90(aux, func_0010DA4C() * 2.0f);
     float rot = theAar - aux.m_w;
     angleNormalize(rot);
-    m_unk50.m_y = rot;
+    m_rot.m_y = rot;
     normalizeRot();
-    m_unk90 = 1;
+    m_dirty = 1;
     m_base_rot.m_y = rot;
     setRotOffsetY(0.0f);
 }
@@ -1214,14 +1214,14 @@ void DogActor::func_0010A2D0(DogVector &thePos, DogVector &theRot)
             } else if (theRot.m_y > DOG_PI) {
                 theRot.m_y -= DOG_PI2;
             }
-            thePos = m_unk40;
+            thePos = m_pos;
         } else {
             thePos = m_unk3B0;
             theRot = m_base_rot;
         }
     } else {
-        thePos = m_unk40;
-        theRot = m_unk50;
+        thePos = m_pos;
+        theRot = m_rot;
     }
 }
 
@@ -1245,7 +1245,7 @@ void DogActor::func_0010A448(DogVector &theRot)
             }
         }
     } else {
-        theRot = m_unk50;
+        theRot = m_rot;
     }
 }
 
@@ -1415,7 +1415,7 @@ float DogActor::func_0010A584()
 float DogActor::func_0010A650()
 {
     if (func_0010DB38()) {
-        return m_unk50.m_y;
+        return m_rot.m_y;
     }
     float rot;
     const DogMotionTag *tag = getMotionAuxData(m_motion_now.getMainMotionNo());
@@ -1430,7 +1430,7 @@ float DogActor::func_0010A650()
         }
         rot += func_0010A584();
     } else {
-        rot = m_unk50.m_y;
+        rot = m_rot.m_y;
     }
     if (rot < -DOG_PI) {
         rot += DOG_PI2;
@@ -1647,11 +1647,11 @@ void DogActor::func_0010ABF4(const int *theCmd, int theLength)
 void DogActor::func_0010AC98()
 {
     func_0010E930();
-    m_unk50.m_y = func_0010A650();
+    m_rot.m_y = func_0010A650();
     normalizeRot();
-    m_unk90 = 1;
+    m_dirty = 1;
     m_rot_offset.set(0.0f, 0.0f, 0.0f, 1.0f);
-    m_unk90 = 1;
+    m_dirty = 1;
     func_0010A2D0(m_unk3B0, m_base_rot);
 }
 
@@ -1792,9 +1792,9 @@ int DogActor::func_0010AF18(int theID, int theFlag, float theSpeed, int theLoop,
             if (!keep && m_interpolation <= 0) {
                 DogVector aux;
                 func_00108C90(aux, 0.0f);
-                m_unk70.m_w = 1.0f;
-                m_unk70.m_y = aux.m_y;
-                m_unk90 = 1;
+                m_offsetPos.m_w = 1.0f;
+                m_offsetPos.m_y = aux.m_y;
+                m_dirty = 1;
             }
             int flag = theFlag;
             if (m_motion_now.getUnk10(no) && m_interpolation > 0) {
@@ -1884,9 +1884,9 @@ int DogActor::func_0010B1B0(int theNo, int theFlag, float theSpeed, int theNext,
     if (!(getSubMode()->m_mode & 4)) {
         func_0010E930();
         float rot = func_0010A650();
-        m_unk50.m_y = rot;
+        m_rot.m_y = rot;
         normalizeRot();
-        m_unk90 = 1;
+        m_dirty = 1;
         func_0010ED2C(rot);
         setRotOffset(0.0f, 0.0f, 0.0f);
     }
@@ -3058,9 +3058,9 @@ void DogActor::func_0010D388()
     float y;
     float rot;
     if (func_0010E848(&y, &rot)) {
-        m_unk70.m_y = y;
-        m_unk70.m_w = 1.0f;
-        m_unk90 = 1;
+        m_offsetPos.m_y = y;
+        m_offsetPos.m_w = 1.0f;
+        m_dirty = 1;
         setRotOffsetY(rot);
     }
     func_0010F480();
@@ -3499,9 +3499,9 @@ void DogActor::func_0010E328(int theN)
     m_rot_y_aar = 0.0f;
     float r = m_rot_y_aar;
     m_rot_offset.set(r, r, r, 1.0f);
-    m_unk70.m_w = 1.0f;
-    m_unk90 = 1;
-    m_unk70.m_y = r;
+    m_offsetPos.m_w = 1.0f;
+    m_dirty = 1;
+    m_offsetPos.m_y = r;
     func_0010BF00(0);
     func_0010AE90(theN, 0);
     m_motion_now.m_main.m_time = r;
@@ -3861,13 +3861,13 @@ void DogActor::vfunc12(void *theRenderStage, void *a, void *b)
         vfunc19(theRenderStage, r, 0);
     }
     if (m_rot_y_aar != 0.0f) {
-        m_unk50.m_y += m_rot_y_aar;
-        if (m_unk50.m_y < -DOG_PI) {
-            m_unk50.m_y += DOG_PI2;
-        } else if (m_unk50.m_y >= DOG_PI) {
-            m_unk50.m_y -= DOG_PI2;
+        m_rot.m_y += m_rot_y_aar;
+        if (m_rot.m_y < -DOG_PI) {
+            m_rot.m_y += DOG_PI2;
+        } else if (m_rot.m_y >= DOG_PI) {
+            m_rot.m_y -= DOG_PI2;
         }
-        m_unk90 = 1;
+        m_dirty = 1;
         func_0010E7DC(m_rot_y_aar);
         m_rot_y_aar = 0.0f;
     }
@@ -4064,7 +4064,7 @@ void DogActor::func_0010EAAC(const DogVector &theV)
 void DogActor::vfunc17(float (*theOut)[4], int theNode)
 {
     ASSERT(m_mat_model);
-    func_002377D0(theOut, m_unk00, m_mat_model[theNode]);
+    func_002377D0(theOut, m_mat, m_mat_model[theNode]);
 }
 
 
@@ -4089,7 +4089,7 @@ void DogActor::vfunc18(DogVector &theOut, int theNode)
 {
     ASSERT(m_mat_model);
     float m[4][4];
-    func_002377D0(m, m_unk00, m_mat_model[theNode]);
+    func_002377D0(m, m_mat, m_mat_model[theNode]);
     theOut = *(DogVector *)m[3];
 }
 

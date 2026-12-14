@@ -732,9 +732,9 @@ INCLUDE_RODATA("asm/nonmatchings/unk/001FD424", D_002FF2B0);
 
 static inline void getActorRot(const DogActor *a, float *out)
 {
-    out[0] = a->m_unk50.m_x;
-    out[1] = a->m_unk50.m_y;
-    out[2] = a->m_unk50.m_z;
+    out[0] = a->m_rot.m_x;
+    out[1] = a->m_rot.m_y;
+    out[2] = a->m_rot.m_z;
 }
 
 extern "C" int func_001FF494(TskEnemyAct *arg0)

@@ -418,12 +418,12 @@ extern "C" void func_001FAE14(unsigned int attacker, int hit)
     func_001D1C80(game, dogOid, 0x1B, &frame.hp);
     int actorIndex = func_001CBE38(game, attacker);
     DogActor *actor = D_006E9840.m_scene.getActor(actorIndex);
-    frame.attackerRotation[0] = actor->m_unk50.m_x;
-    frame.attackerRotation[1] = actor->m_unk50.m_y;
-    frame.attackerRotation[2] = actor->m_unk50.m_z;
-    frame.attackerPosition[0] = actor->m_unk40.m_x;
-    frame.attackerPosition[1] = actor->m_unk40.m_y;
-    frame.attackerPosition[2] = actor->m_unk40.m_z;
+    frame.attackerRotation[0] = actor->m_rot.m_x;
+    frame.attackerRotation[1] = actor->m_rot.m_y;
+    frame.attackerRotation[2] = actor->m_rot.m_z;
+    frame.attackerPosition[0] = actor->m_pos.m_x;
+    frame.attackerPosition[1] = actor->m_pos.m_y;
+    frame.attackerPosition[2] = actor->m_pos.m_z;
     func_001D05F4(game, dogOid, frame.dogPosition);
     func_00217F10(frame.dogPosition[0] - frame.attackerPosition[0],
                   frame.dogPosition[2] - frame.attackerPosition[2]);
@@ -502,9 +502,9 @@ extern "C" void func_001FB084(unsigned int attackerOid, int hit)
     DogActor *actor = reinterpret_cast<DogActor *>(
         reinterpret_cast<char *>(system) + actorIndex * sizeof(DogActor) +
         offsetof(MagSystem, m_scene) + offsetof(MagScene, m_actor));
-    frame.attackerPos[0] = actor->m_unk40.m_x;
-    frame.attackerPos[1] = actor->m_unk40.m_y;
-    frame.attackerPos[2] = actor->m_unk40.m_z;
+    frame.attackerPos[0] = actor->m_pos.m_x;
+    frame.attackerPos[1] = actor->m_pos.m_y;
+    frame.attackerPos[2] = actor->m_pos.m_z;
     register float *playerPos PS2_REG("$3") = game->m_pcPos;
     register float *copiedPos PS2_REG("$4") = frame.playerPos;
     register u_long128 copied PS2_REG("$6") = *(u_long128 *)playerPos;

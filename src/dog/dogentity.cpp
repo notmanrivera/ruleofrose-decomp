@@ -10,11 +10,11 @@ float vecPitch(const float *v);
 // 0x0010FC7C
 void DogEntity::setRot(float x, float y, float z)
 {
-    m_unk50.m_x = x;
-    m_unk50.m_y = y;
-    m_unk50.m_z = z;
+    m_rot.m_x = x;
+    m_rot.m_y = y;
+    m_rot.m_z = z;
     normalizeRot();
-    m_unk90 = 1;
+    m_dirty = 1;
 }
 
 // 0x0010FCB4: sets m_rot_offset's Y, kept in [-DOG_PI, DOG_PI).
@@ -27,17 +27,17 @@ void DogEntity::setRotOffsetY(float theRot)
     if (m_rot_offset.m_y >= DOG_PI) {
         m_rot_offset.m_y -= DOG_PI2;
     }
-    m_unk90 = 1;
+    m_dirty = 1;
 }
 
 // 0x0010FD18: theMat from the scale, rotation (Z, X, then Y) and position,
 // if they changed; 1 if it was recomputed.
 int DogEntity::makeMatrix(float (*theMat)[4])
 {
-    if (m_unk90) {
+    if (m_dirty) {
         func_00237340(theMat);
-        func_00237A78(theMat, theMat, &m_unk60.m_x);
-        float r = m_unk50.m_z + m_rot_offset.m_z;
+        func_00237A78(theMat, theMat, &m_scale.m_x);
+        float r = m_rot.m_z + m_rot_offset.m_z;
         while (r >= DOG_PI) {
             r -= DOG_PI2;
         }
@@ -45,7 +45,7 @@ int DogEntity::makeMatrix(float (*theMat)[4])
             r += DOG_PI2;
         }
         func_00237848(theMat, theMat, r);
-        r = m_unk50.m_x + m_rot_offset.m_x;
+        r = m_rot.m_x + m_rot_offset.m_x;
         while (r >= DOG_PI) {
             r -= DOG_PI2;
         }
@@ -53,7 +53,7 @@ int DogEntity::makeMatrix(float (*theMat)[4])
             r += DOG_PI2;
         }
         func_00237818(theMat, theMat, r);
-        r = m_unk50.m_y + m_rot_offset.m_y;
+        r = m_rot.m_y + m_rot_offset.m_y;
         while (r >= DOG_PI) {
             r -= DOG_PI2;
         }
@@ -61,9 +61,9 @@ int DogEntity::makeMatrix(float (*theMat)[4])
             r += DOG_PI2;
         }
         func_00237830(theMat, theMat, r);
-        func_00237640(theMat, theMat, &m_unk40.m_x);
-        func_00237640(theMat, theMat, &m_unk70.m_x);
-        m_unk90 = 0;
+        func_00237640(theMat, theMat, &m_pos.m_x);
+        func_00237640(theMat, theMat, &m_offsetPos.m_x);
+        m_dirty = 0;
         return 1;
     }
     return 0;
@@ -72,44 +72,44 @@ int DogEntity::makeMatrix(float (*theMat)[4])
 // 0x0010FF74: keeps the rotation's angles in [-DOG_PI, DOG_PI).
 void DogEntity::normalizeRot()
 {
-    while (m_unk50.m_x >= DOG_PI) {
-        m_unk50.m_x -= DOG_PI2;
+    while (m_rot.m_x >= DOG_PI) {
+        m_rot.m_x -= DOG_PI2;
     }
-    while (m_unk50.m_x < -DOG_PI) {
-        m_unk50.m_x += DOG_PI2;
+    while (m_rot.m_x < -DOG_PI) {
+        m_rot.m_x += DOG_PI2;
     }
-    while (m_unk50.m_y >= DOG_PI) {
-        m_unk50.m_y -= DOG_PI2;
+    while (m_rot.m_y >= DOG_PI) {
+        m_rot.m_y -= DOG_PI2;
     }
-    while (m_unk50.m_y < -DOG_PI) {
-        m_unk50.m_y += DOG_PI2;
+    while (m_rot.m_y < -DOG_PI) {
+        m_rot.m_y += DOG_PI2;
     }
-    while (m_unk50.m_z >= DOG_PI) {
-        m_unk50.m_z -= DOG_PI2;
+    while (m_rot.m_z >= DOG_PI) {
+        m_rot.m_z -= DOG_PI2;
     }
-    while (m_unk50.m_z < -DOG_PI) {
-        m_unk50.m_z += DOG_PI2;
+    while (m_rot.m_z < -DOG_PI) {
+        m_rot.m_z += DOG_PI2;
     }
 }
 
 // 0x00110114
 DogVector *DogEntity::getAxisZ(DogVector *theOut)
 {
-    *theOut = *(DogVector *)m_unk00[2];
+    *theOut = *(DogVector *)m_mat[2];
     return theOut;
 }
 
 // 0x00110124
 DogVector *DogEntity::getAxisX(DogVector *theOut)
 {
-    *theOut = *(DogVector *)m_unk00[0];
+    *theOut = *(DogVector *)m_mat[0];
     return theOut;
 }
 
 // 0x00110134
 DogVector *DogEntity::getAxisY(DogVector *theOut)
 {
-    *theOut = *(DogVector *)m_unk00[1];
+    *theOut = *(DogVector *)m_mat[1];
     return theOut;
 }
 
@@ -118,30 +118,30 @@ DogVector *DogEntity::getAxisY(DogVector *theOut)
 void DogEntity::lookAt(const DogVector &thePos, int theMode)
 {
     DogVector d;
-    d.m_x = thePos.m_x - m_unk40.m_x;
-    d.m_y = thePos.m_y - m_unk40.m_y;
-    d.m_z = thePos.m_z - m_unk40.m_z;
+    d.m_x = thePos.m_x - m_pos.m_x;
+    d.m_y = thePos.m_y - m_pos.m_y;
+    d.m_z = thePos.m_z - m_pos.m_z;
     if (theMode == 0) {
-        vecDirToRot(&d.m_x, &m_unk50.m_x);
+        vecDirToRot(&d.m_x, &m_rot.m_x);
     } else if ((theMode & 1) == 0) {
-        m_unk50.m_x = vecPitch(&d.m_x);
+        m_rot.m_x = vecPitch(&d.m_x);
     } else {
-        m_unk50.m_y = vecYaw(&d.m_x);
+        m_rot.m_y = vecYaw(&d.m_x);
     }
-    m_unk90 = 1;
+    m_dirty = 1;
 }
 
 // 0x001101F0
 void DogEntity::getPos(DogVector *theOut)
 {
-    *theOut = *(DogVector *)m_unk00[3];
+    *theOut = *(DogVector *)m_mat[3];
 }
 
 // 0x001101FC: the rotation that looks along the Z axis.
 void DogEntity::getDirRot(DogVector *theRot)
 {
     DogVector v;
-    v = *(DogVector *)m_unk00[2];
+    v = *(DogVector *)m_mat[2];
     vecDirToRot(&v.m_x, &theRot->m_x);
 }
 
@@ -302,9 +302,9 @@ void DogEntityEx::setParent(DogEntityEx *theParent)
             ASSERT(p != m_parent);
         }
     }
-    m_unk70.set(0.0f, 0.0f, 0.0f, 1.0f);
-    m_unk70.m_w = 1.0f;
-    m_unk90 = 1;
+    m_offsetPos.set(0.0f, 0.0f, 0.0f, 1.0f);
+    m_offsetPos.m_w = 1.0f;
+    m_dirty = 1;
 }
 
 // 0x0011034C
@@ -314,7 +314,7 @@ void DogEntityEx::transform()
     DogEntityEx *p = m_parent;
     if (p) {
         p->transform();
-        return func_002377D0(m_unk00, p->m_unk00, m_local);
+        return func_002377D0(m_mat, p->m_mat, m_local);
     }
-    func_002372F0(m_unk00, m_local);
+    func_002372F0(m_mat, m_local);
 }

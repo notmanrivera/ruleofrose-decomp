@@ -191,9 +191,9 @@ extern "C" void func_001F6308(int arg0, int arg1, int arg2, int arg3, unsigned i
         ACHRstat *obj = D_007812C0.getACHRstat(arg4);
         int *p = &obj->m_mtnTaskID;
         DogActor *actor = D_006FBD80.getActor(arg0);
-        rot[0] = actor->m_unk50.m_x;
-        rot[1] = actor->m_unk50.m_y;
-        rot[2] = actor->m_unk50.m_z;
+        rot[0] = actor->m_rot.m_x;
+        rot[1] = actor->m_rot.m_y;
+        rot[2] = actor->m_rot.m_z;
         func_001331F4(&D_006FBD80, arg0, arg1, arg2, arg3, arg4, fparg0);
         if (func_001E7D7C(&D_007A3D80, *p) != 0) {
             float ry = ((TskMtnMove *)func_001E79C0(&D_007A3D80, *p))->m_unk6C;
@@ -211,9 +211,9 @@ extern "C" void func_001F6308(int arg0, int arg1, int arg2, int arg3, unsigned i
     } else {
         MagSystem *sys = &D_006E9840;
         DogActor *actor = D_006FBD80.getActor(arg0);
-        rot[0] = actor->m_unk50.m_x;
-        rot[1] = actor->m_unk50.m_y;
-        rot[2] = actor->m_unk50.m_z;
+        rot[0] = actor->m_rot.m_x;
+        rot[1] = actor->m_rot.m_y;
+        rot[2] = actor->m_rot.m_z;
         func_001331F4(&D_006FBD80, arg0, arg1, (arg2 != 0) ? arg2 : 1, arg3, arg4, fparg0);
         rot[0] = 0.0f;
         rot[2] = 0.0f;

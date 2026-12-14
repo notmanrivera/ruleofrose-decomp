@@ -215,7 +215,7 @@ extern "C" int func_0011C64C(MagLifePC *self, MagPCItemData *theData, int theMax
     int count = 0;
 
     DogActor *actor = self->m_actor;
-    DogVector pos = actor->m_unk40;
+    DogVector pos = actor->m_pos;
     float rot = actor->func_0010A650();
     DogVector ofs(0.0f, 0.0f, theRange - 5.0f, 1.0f);
     DogVector *op = &ofs;
@@ -253,9 +253,9 @@ extern "C" void func_0011C974(MagLifePC *self, int theA, int theB, int theC)
     int type = 7;
     DogVector pos;
     DogActor *actor = self->m_actor;
-    pos.m_x = actor->m_unk40.m_x;
-    pos.m_y = actor->m_unk40.m_y;
-    pos.m_z = actor->m_unk40.m_z;
+    pos.m_x = actor->m_pos.m_x;
+    pos.m_y = actor->m_pos.m_y;
+    pos.m_z = actor->m_pos.m_z;
     if (theC == 0) {
         int weapon = func_0011C520(self);
         if (weapon < 0 || weapon == 0xA00) {
@@ -271,9 +271,9 @@ extern "C" void func_0011CA60(MagLifePC *self, int theA)
 {
     DogVector pos;
     DogActor *actor = self->m_actor;
-    pos.m_x = actor->m_unk40.m_x;
-    pos.m_y = actor->m_unk40.m_y;
-    pos.m_z = actor->m_unk40.m_z;
+    pos.m_x = actor->m_pos.m_x;
+    pos.m_y = actor->m_pos.m_y;
+    pos.m_z = actor->m_pos.m_z;
     int b = func_001FB5D4(theA, 2);
     func_001FAC60(0xB, D_007A3350 ? D_007A3350->m_oid : 0, b, &pos, 2, theA, 0);
 }
@@ -376,7 +376,7 @@ float vecLength(float *v);
 
 extern "C" void func_0011CD20(MagLifePC *self, DogVector *theOut, DogVector *theIn, int theA)
 {
-    DogVector pos = self->m_actor->m_unk40;
+    DogVector pos = self->m_actor->m_pos;
     DogVector dir;
     DogVector *dp = &dir;
     func_00102AB8(dp, theA);
@@ -478,12 +478,12 @@ extern "C" void func_0011D06C(MagLifePC *self)
         param.m_kind = 0x27;
         param.m_unk04 = param.m_unk08 = 0;
         DogActor *actor = self->m_actor;
-        param.m_pos[0] = actor->m_unk40.m_x;
-        param.m_pos[1] = actor->m_unk40.m_y;
-        param.m_pos[2] = actor->m_unk40.m_z;
-        param.m_rot[0] = actor->m_unk50.m_x;
-        param.m_rot[1] = actor->m_unk50.m_y;
-        param.m_rot[2] = actor->m_unk50.m_z;
+        param.m_pos[0] = actor->m_pos.m_x;
+        param.m_pos[1] = actor->m_pos.m_y;
+        param.m_pos[2] = actor->m_pos.m_z;
+        param.m_rot[0] = actor->m_rot.m_x;
+        param.m_rot[1] = actor->m_rot.m_y;
+        param.m_rot[2] = actor->m_rot.m_z;
         param.m_num = self->m_unk118;
         func_00176CC8(self->m_scene->m_unk837E0, &param);
     }

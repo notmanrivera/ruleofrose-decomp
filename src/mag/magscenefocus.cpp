@@ -141,11 +141,11 @@ extern "C" void func_001406B8(MagScene *arg0, int arg1)
     // Pin to $f0 so the three component copies stay serialized like the game's
     // lwc1/swc1 pairs and sched2 fills the last load delay slot with mat[3][1] = 0.
     register float f PS2_REG("$f0");
-    f = cam->m_unk40.m_x;
+    f = cam->m_pos.m_x;
     *dst++ = f;
-    f = cam->m_unk40.m_y;
+    f = cam->m_pos.m_y;
     *dst++ = f;
-    f = cam->m_unk40.m_z;
+    f = cam->m_pos.m_z;
     *dst++ = f;
     mat[3][1] = 0.0f;
 
@@ -415,25 +415,25 @@ extern "C" void func_00141184(MagScene *arg0, int arg1, int arg2, float fparg0)
     // paired (ld/sd) in $v1/$v0 and scale/color loads match the game's schedule.
     register long long m1 PS2_REG("$3");
     register long long m0 PS2_REG("$2");
-    m1 = ((const long long *)cam->m_unk00)[0];
+    m1 = ((const long long *)cam->m_mat)[0];
     ((long long *)mat)[0] = m1;
     float strength = MAG_FOCUS_F(arg0, MAG_FOCUS_STRENGTH);
     register const long long *pScale PS2_REG("$2") = (const long long *)&D_002EEBA0;
-    m1 = ((const long long *)cam->m_unk00)[1];
+    m1 = ((const long long *)cam->m_mat)[1];
     ((long long *)mat)[1] = m1;
     register long long sc1 PS2_REG("$7") = pScale[1];
     register long long sc0 PS2_REG("$6") = pScale[0];
-    m0 = ((const long long *)cam->m_unk00)[2];
+    m0 = ((const long long *)cam->m_mat)[2];
     ((long long *)mat)[2] = m0;
-    m0 = ((const long long *)cam->m_unk00)[3];
+    m0 = ((const long long *)cam->m_mat)[3];
     ((long long *)mat)[3] = m0;
-    m0 = ((const long long *)cam->m_unk00)[4];
+    m0 = ((const long long *)cam->m_mat)[4];
     ((long long *)mat)[4] = m0;
-    m0 = ((const long long *)cam->m_unk00)[5];
+    m0 = ((const long long *)cam->m_mat)[5];
     ((long long *)mat)[5] = m0;
-    m0 = ((const long long *)cam->m_unk00)[6];
+    m0 = ((const long long *)cam->m_mat)[6];
     ((long long *)mat)[6] = m0;
-    m0 = ((const long long *)cam->m_unk00)[7];
+    m0 = ((const long long *)cam->m_mat)[7];
     ((long long *)mat)[7] = m0;
 
     colTmp[3] = strength;
