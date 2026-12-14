@@ -30,6 +30,7 @@ struct SemaParam {
 extern "C" {
 #endif
 
+int ChangeThreadPriority(int thread_id, int priority);
 int CreateSema(struct SemaParam *sema);
 int DeleteSema(int sema_id);
 int iSignalSema(int sema_id);

@@ -105,8 +105,6 @@ extern "C" int func_002043DC(int argc, char **argv)
     return ret;
 }
 
-// NON_MATCHING: 1 reloc differs, 1 edits
-#ifdef NON_MATCHING
 extern char D_007B45D0[];
 extern const char *D_002D9E18;
 extern int D_002D8FF8;
@@ -119,7 +117,6 @@ extern "C" int snprintf(char *, size_t, const char *, ...);
 extern "C" void func_00241B20(const char *);
 extern "C" void rxSysSetBootFileName(const char *);
 extern "C" int func_0025D7D0();
-extern "C" void func_0025D770(int, int);
 extern "C" void rxSysInit();
 extern "C" void func_0023FF80(void *(*)(int));
 extern "C" void func_0023FFB0(void *(*)(int));
@@ -137,6 +134,7 @@ int main(int argc, char **argv)
 
     mode = func_002043DC(argc, argv);
     snprintf(D_007B45D0, 0x40, "0.1.%sn.%s.%s", D_002D9E18, "Jul 27 2006", "22:25:45");
+    // Never taken; the game's .rodata still holds this second version string.
     if (0) {
         snprintf(D_007B45D0, 0x40, "0.1.%s.%s.%s", D_002D9E18, "Jul 27 2006", "22:25:45");
     }
@@ -144,7 +142,7 @@ int main(int argc, char **argv)
     rxSysSetBootFileName("cdrom0:");
     handle = func_0025D7D0();
     D_002D8FF8 = handle;
-    func_0025D770(handle, 5);
+    ChangeThreadPriority(handle, 5);
     rxSysInit();
     heapInit();
     func_0023FF80(heapAlloc);
@@ -159,9 +157,6 @@ int main(int argc, char **argv)
     sysTerm();
     return 0;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/unk/002043DC", main);
-#endif
 
 extern "C" void func_002046D4(int arg0)
 {
