@@ -489,7 +489,39 @@ extern "C" void func_00167D88(EmyOutView *arg0, float *arg1, float fparg0)
     arg1[2] += cosf(rot[1]) * fparg0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/unk/00166AD0", func_00167E38);
+static inline float wrap_angle(float a)
+{
+    if (a < -3.14159265358979323846) {
+        a += 2.0 * 3.14159265358979323846;
+    }
+    if (a > 3.14159265358979323846) {
+        a -= 2.0 * 3.14159265358979323846;
+    }
+    return a;
+}
+#define ABS_F(x) ((x) < 0.0f ? -(x) : (x))
+
+struct EmyOut;
+extern "C" float func_00167E38(EmyOut *rawArg0)
+{
+    EmyOutView *arg0 = (EmyOutView *)rawArg0;
+    float selfPos[4];
+    float targetPos[4];
+    float rot[4];
+
+    switch (arg0->m_targetKind) {
+    case 0:
+        func_0016A6B4(targetPos);
+        break;
+    case 1:
+        func_0016A7AC(targetPos);
+        break;
+    }
+    func_00166B74(arg0, selfPos);
+    float yaw = func_0026CB00(selfPos[0] - targetPos[0], selfPos[2] - targetPos[2]);
+    rot[1] = func_0010A650__8DogActor(D_006FE6A0 + (func_001CBE38(&D_007812C0, arg0->m_targetOid) & 0xFFFF) * sizeof(DogActor));
+    return ABS_F(wrap_angle(yaw - rot[1]));
+}
 
 extern "C" void func_001680A0(EmyOutView *arg0, int arg1, int arg2)
 {
@@ -649,21 +681,6 @@ extern "C" void func_00168478(EmyOutView *arg0)
 
 
 
-INCLUDE_RODATA("asm/nonmatchings/unk/00166AD0", D_002F1A78);
-
-INCLUDE_RODATA("asm/nonmatchings/unk/00166AD0", D_002F1A80);
-
-INCLUDE_RODATA("asm/nonmatchings/unk/00166AD0", D_002F1A88);
-
-INCLUDE_RODATA("asm/nonmatchings/unk/00166AD0", D_002F1A90);
-
-INCLUDE_RODATA("asm/nonmatchings/unk/00166AD0", D_002F1A98);
-
-INCLUDE_RODATA("asm/nonmatchings/unk/00166AD0", D_002F1AA0);
-
-INCLUDE_RODATA("asm/nonmatchings/unk/00166AD0", D_002F1AA8);
-
-INCLUDE_RODATA("asm/nonmatchings/unk/00166AD0", D_002F1AB0);
 
 extern "C" void func_00168520(EmyOutView *arg0)
 {
