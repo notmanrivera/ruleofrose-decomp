@@ -4,6 +4,13 @@
 #include "sdk/math.h"
 #include "sdk/string.h"
 #include "bed/bedmemory.h"
+struct EffCamAnimFrame {
+    float x, y, z;
+    float rx, ry, rz;
+    float fov;
+};
+struct EffCamStub;
+extern "C" void setRot__9DogEntityfff(EffCamStub *, float, float, float);
 extern "C" void func_002373A8(void *, void *, void *);
 extern "C" void func_00176CC8(void *, void *);
 
@@ -382,7 +389,43 @@ extern "C" int EffCameraAnim1__vfunc_02(EffCameraAnim1 *arg0, EffCameraAnim1Arg 
     return 1;
 }
 
-INCLUDE_ASM("asm/nonmatchings/unk/EffBreath2Prim", func_0016F80C);
+extern "C" void func_0016F80C(EffCameraAnim1 *arg0, int arg1)
+{
+    EffCamAnimFrame *frame = (EffCamAnimFrame *)arg1;
+    if (func_0013D5AC__8MagScenePi((MagScene *)(*(int *)&D_00298E08), 0) != 0) {
+        func_0013CAF0__8MagSceneii((MagScene *)(*(int *)&D_00298E08), 0, 0, 0);
+    }
+    EffVec3 rot;
+    {
+        EffVec3 tmp;
+        tmp.x = frame->rx;
+        tmp.y = frame->ry;
+        tmp.z = frame->rz;
+        rot = tmp;
+    }
+    while (rot.x < -3.14159255f) {
+        rot.x += 6.2831851f;
+    }
+    while (rot.x >= 3.14159255f) {
+        rot.x -= 6.2831851f;
+    }
+    while (rot.y < -3.14159255f) {
+        rot.y += 6.2831851f;
+    }
+    while (rot.y >= 3.14159255f) {
+        rot.y -= 6.2831851f;
+    }
+    while (rot.z < -3.14159255f) {
+        rot.z += 6.2831851f;
+    }
+    while (rot.z >= 3.14159255f) {
+        rot.z -= 6.2831851f;
+    }
+    EffCamStub *cam = (EffCamStub *)((*(int *)&D_00298E08) + 0x2AB70);
+    cam->setPos(frame->x, frame->y, frame->z);
+    setRot__9DogEntityfff(cam, rot.x, rot.y, rot.z);
+    cam->m_fov = (frame->fov * 3.141593f) / 180.0f;
+}
 
 extern "C" void Xiifff_setRot__9DogEntityfff(EffCamStub *, float, float, float) asm("setRot__9DogEntityfff");
 extern "C" int EffCameraAnim1__vfunc_05(EffCameraAnim1 *arg0)
