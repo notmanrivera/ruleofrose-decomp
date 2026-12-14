@@ -207,7 +207,7 @@ extern "C" int DwfOutStared__vfunc_03(DwfOutStared *self)
             }
             if (self->m_unk3C == 2) {
                 int id;
-                func_001DA228(achr, 0x67, &id);
+                func_001DA228((ACHRstat *)achr, 0x67, &id);
                 if (func_001CBEDC(&D_007812C0, id) == 0xA2E) {
                     motion = 0x50;
                     goto play;
