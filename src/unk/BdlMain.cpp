@@ -377,7 +377,65 @@ INCLUDE_RODATA("asm/nonmatchings/unk/BdlMain", D_002EF628);
 
 INCLUDE_RODATA("asm/nonmatchings/unk/BdlMain", D_002EF640);
 
+// NON_MATCHING: 8/177 differ, 11 edits
+#ifdef NON_MATCHING
+extern "C" float func_001044B8(float, float);
+extern "C" int func_0016976C(const float *, const float *);
+static inline void BdlCopyVec4(float *dst, const float *src) { int n = 3; do { *dst++ = *src++; } while (n-- != 0); }
+extern "C" void func_0014BAF8(BdlOutWalk *self, float *out)
+{
+    float scales[5] = { 1.0f, 0.7f, 0.4f, 0.1f, 0.0f };
+    float pos[4];
+    float selfPos[4];
+    register float *pSelfPos PS2_REG("$19") = selfPos;
+    float cand[4];
+    float rx[4];
+    float rz[4];
+    register float *pScales PS2_REG("$18");
+    register float minR PS2_REG("$f20");
+    register float maxR PS2_REG("$f21");
+
+    func_00166B74(self, pSelfPos);
+    minR = -500.0f;
+    maxR = 500.0f;
+    func_001DA228((void *)self->m_unk08, 0x59, pos);
+    rx[0] = func_001044B8(minR, maxR);
+    rz[0] = func_001044B8(minR, maxR);
+    if (scales[0] > 0.0f) {
+        pScales = scales;
+        do {
+            rx[1] = rx[0] * *pScales;
+            rz[1] = rz[0] * *pScales;
+            BdlCopyVec4(cand, pos);
+            cand[0] += rx[1];
+            cand[2] += rz[1];
+            if (func_0016976C(pSelfPos, cand) != 0) {
+                BdlCopyVec4(out, cand);
+                return;
+            }
+            cand[0] = pos[0] - rx[1];
+            if (func_0016976C(pSelfPos, cand) != 0) {
+                BdlCopyVec4(out, cand);
+                return;
+            }
+            cand[2] = pos[2] - rz[1];
+            if (func_0016976C(pSelfPos, cand) != 0) {
+                BdlCopyVec4(out, cand);
+                return;
+            }
+            cand[0] = pos[0] + rx[1];
+            if (func_0016976C(pSelfPos, cand) != 0) {
+                BdlCopyVec4(out, cand);
+                return;
+            }
+            pScales++;
+        } while (*pScales > 0.0f);
+    }
+    BdlCopyVec4(out, pos);
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/unk/BdlMain", func_0014BAF8);
+#endif
 
 extern "C" void func_0014BDBC(BdlOutWalk *self, int arg1)
 {
