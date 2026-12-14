@@ -62,8 +62,8 @@ extern "C" int func_0016968C(void *, int);
 extern "C" int func_001CBE38(void *, unsigned int);
 extern "C" void attachActor__9MagSystemiii(void *, int, int, int);
 extern "C" void func_001CCC30(void *, unsigned int);
-extern "C" void func_001DA228(void *, int, void *);
-extern "C" void func_001DA740(void *, int, void *);
+extern "C" void func_001DA228(ACHRstat *, int, void *);
+extern "C" void func_001DA740(ACHRstat *, int, void *);
 extern "C" void func_001E7724(void *, int);
 extern "C" int func_001E7D7C(void *, int);
 
@@ -798,7 +798,7 @@ extern "C" void *func_00164118(EmyMain *self, int id, int arg2, void *objStat, i
     X_memset(&self->m_unk154, 0, 0x70);
     self->m_objStat = objStat;
     if (arg6 != 0) {
-        func_001DA740(objStat, 0x59, (void *)arg6);
+        func_001DA740((ACHRstat *)objStat, 0x59, (void *)arg6);
     }
     return X_memset(self->m_outs, 0, sizeof(self->m_outs));
 }
@@ -810,12 +810,12 @@ extern "C" void dtor_7EmyMain(EmyMain *self, int flags)
 {
     unsigned int sp0;
     self->m_vtbl = &_vt$7EmyMain;
-    func_001DA228(self->m_objStat, 0x67, &sp0);
+    func_001DA228((ACHRstat *)self->m_objStat, 0x67, &sp0);
     if (sp0 != 0) {
         attachActor__9MagSystemiii(&D_006E9840, func_001CBE38(&D_007812C0, sp0), -1, 0);
         func_001CCC30(&D_007812C0, sp0);
         sp0 = 0;
-        func_001DA740(self->m_objStat, 0x67, &sp0);
+        func_001DA740((ACHRstat *)self->m_objStat, 0x67, &sp0);
     }
     if (self->m_brain != 0) {
         delete self->m_brain;
