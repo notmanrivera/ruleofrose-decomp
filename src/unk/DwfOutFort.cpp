@@ -214,10 +214,9 @@ INCLUDE_ASM("asm/nonmatchings/unk/DwfOutFort", func_00161E74);
 extern int D_002F11B8[];
 extern "C" void func_00166B74(EmyOut *, float *);
 extern "C" void func_0016A6B4(float *);
-extern "C" int func_00169BAC(int, int, int, float, float);
 extern "C" void func_001687BC(EmyOut *, int, int);
+extern "C" int func_00166F50(EmyOut *, int, float);
 extern "C" int func_00169A98(float *, float *, float);
-extern "C" void func_00166F50(EmyOut *, int, float);
 extern "C" int func_0010423C(int, int);
 extern "C" void func_001694CC(EmyOut *, int);
 extern "C" int func_00161F28(DwfOutIrritate *self)

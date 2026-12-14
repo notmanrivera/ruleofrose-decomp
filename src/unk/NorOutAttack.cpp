@@ -619,7 +619,7 @@ extern "C" void func_00152748(NorOutAttack *incoming)
     }
     if (!NorAnimDone(&D_007812C0, self)) {
         float active = (float)NorInRange(self->m_unk48, 21, 25);
-        if (active != 0.0f && func_00169BAC(1, self->m_targetOid, self->m_objStat, 80.0f, 0.7853981633974483f)) {
+        if (active != 0.0f && func_00169BAC(1, self->m_targetOid, (void *)self->m_objStat, 80.0f, 0.7853981633974483f)) {
             int motion = (int)&D_006E9840 + 0x12540;
             unsigned int worldFlags = *(unsigned int *)((char *)&D_007812C0 + 0x21F48);
             if (!(bool)func_0013166C(motion, 22, 0) && !(worldFlags & 0x2000) && (worldFlags & 4)) {
