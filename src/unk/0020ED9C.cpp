@@ -296,7 +296,10 @@ extern "C" void func_0020F788(ScrMan *arg0)
     func_002144C4(D_007B4DD0);
 }
 
-// NON_MATCHING: 335/361 differ, 16 relocs differ (size 0x5A4, game 0x5A8), 8 edits
+// NON_MATCHING: one instruction short (size 0x5A4, game 0x5A8). Every instruction
+// after the first three branches matches the game's; those three pick the other
+// delay-slot fill (game: plain branch that sets $s2 early, then two branch-likelies
+// that take the 0x190 load; ours: branch-likely, then two plain branches).
 #ifdef NON_MATCHING
 extern "C" void func_0020F98C(ScrMan *arg0)
 {
@@ -315,9 +318,9 @@ extern "C" void func_0020F98C(ScrMan *arg0)
                     pending->m_free.m_head.m_prev = last;
                     last->m_next = &pending->m_free.m_head;
                     pending->m_free.m_num += used->m_num;
-                    used->m_head.m_next = &used->m_head;
                     used->m_num = 0;
                     used->m_head.m_prev = &used->m_head;
+                    used->m_head.m_next = &used->m_head;
                 }
             }
         }
