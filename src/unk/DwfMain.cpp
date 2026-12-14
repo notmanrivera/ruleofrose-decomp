@@ -157,13 +157,13 @@ extern "C" int func_00165794(DwfMain *);
 extern "C" int func_00165A68(DwfMain *);
 extern "C" int func_00165AA8(DwfMain *);
 extern "C" int func_00165D38(DwfMain *);
-extern "C" int func_00165D7C(DwfMain *);
+extern "C" int func_00165D7C(EmyMain *);
 extern "C" int func_00166004(DwfMain *);
 extern "C" int func_00166128(DwfMain *);
 extern "C" int func_00166198(DwfMain *);
 extern "C" void func_00166AD0(EmyOut *);
 extern "C" void func_00166DA4(EmyOut *, int);
-extern "C" void func_00166F50(EmyOut *, int, float);
+extern "C" int func_00166F50(EmyOut *, int, float);
 extern "C" int func_001679B4(EmyOut *, int, int, float, float);
 extern "C" void func_001682B0(EmyOut *);
 extern "C" void func_001687BC(EmyOut *, int, int);
@@ -171,7 +171,7 @@ extern "C" void func_00168844(EmyOut *);
 extern "C" void func_001694CC(EmyOut *, int);
 extern "C" int func_0016968C(void *, int);
 extern "C" int func_001696FC(void *, int);
-extern "C" int func_00169BAC(float, float, int, int, void *);
+extern "C" int func_00169BAC(int, int, void *, float, float);
 extern "C" unsigned short func_001CBEDC(void *, unsigned int);
 extern "C" int func_001D19A8(void *, int);
 extern "C" void func_001D23F8(void *, int, int);
@@ -727,7 +727,7 @@ extern "C" int func_0015CF30(DwfMain *self)
     }
     {
         register float pi1 PS2_REG("$f13") = 3.1415926218032837f;
-        r1 = func_00169BAC(sp0, pi1, mode, targetId, self->m_objStat);
+        r1 = func_00169BAC(mode, targetId, self->m_objStat, sp0, pi1);
     }
     targetId = 0;
     p = *(DwfActorPtr **)((char *)&D_007812C0 + 0x22094);
@@ -736,7 +736,7 @@ extern "C" int func_0015CF30(DwfMain *self)
     }
     {
         register float pi2 PS2_REG("$f13") = 3.1415926218032837f;
-        r2 = func_00169BAC(sp0, pi2, mode, targetId, self->m_objStat);
+        r2 = func_00169BAC(mode, targetId, self->m_objStat, sp0, pi2);
     }
     return (r1 != 0) | (r2 != 0);
 }
