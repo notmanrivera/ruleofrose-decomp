@@ -741,7 +741,81 @@ extern "C" void FshOutWalk__vfunc_02(FshOutWalk *self)
     self->m_unk04 = 0;
 }
 
+// NON_MATCHING: 96/161 differ, 14 relocs differ (size 0x284, game 0x294), 23 edits
+#ifdef NON_MATCHING
+extern "C" void func_001577F8(FshOutWalk *, int);
+extern "C" void func_001670DC(FshOutWalk *, float *, float);
+extern "C" int func_0016976C(const float *, const float *);
+extern "C" float func_001D7DE4(void *, float *);
+
+static inline int FshAnimDone(EmyOut *self)
+{
+    int r = func_001D19A8(&D_007812C0, self->m_unk00);
+    if (r != 0) {
+        self->m_owner->m_unk2C = 1;
+    }
+    return r;
+}
+
+extern "C" int FshOutWalk__vfunc_03(FshOutWalk *self)
+{
+    int count = self->m_unk38 + 1;
+    self->m_unk38 = count;
+
+    switch (self->m_unk04) {
+    case 0: {
+        float pos[4];
+        float selfPos[4];
+        float target[4];
+
+        func_001DA228((void *)self->m_unk08, 0x59, pos);
+        target[0] = pos[0] + (float)func_0010423C(-500, 500);
+        {
+            int rz = func_0010423C(-500, 500);
+            target[1] = pos[1];
+            target[2] = pos[2] + (float)rz;
+        }
+        target[1] = func_001D7DE4(&D_007812C0, pos);
+        if (func_0016976C(pos, target) != 0 &&
+            (func_00166B74(self, selfPos),
+             ABS_F(selfPos[0] - target[0]) > 100.0f &&
+             ABS_F(selfPos[2] - target[2]) > 100.0f)) {
+            func_001670DC(self, target, 0.0f);
+            func_001577F8(self, 1);
+        } else {
+            func_001682B0(self);
+            func_001577F8(self, 2);
+        }
+        break;
+    }
+    case 1:
+        if (self->m_unk24 != 0) {
+            func_00202F10(self->m_owner->m_unk1F0);
+            func_001577F8(self, 0);
+            func_001682B0(self);
+        }
+        break;
+    case 2:
+        if (count >= 0x14) {
+            if (func_0010423C(0, 99) < 50) {
+                func_001577F8(self, 0);
+            } else {
+                self->m_unk38 = 10;
+            }
+        }
+        break;
+    case 3:
+        if (FshAnimDone(self) != 0) {
+            func_001577F8(self, 0);
+            func_001682B0(self);
+        }
+        break;
+    }
+    return -1;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/unk/FshMain", FshOutWalk__vfunc_03);
+#endif
 
 extern "C" void FshOutWalk__vfunc_04(void)
 {
