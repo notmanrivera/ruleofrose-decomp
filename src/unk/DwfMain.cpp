@@ -1522,27 +1522,29 @@ INCLUDE_RODATA("asm/nonmatchings/unk/DwfMain", D_002F0F20);
 
 INCLUDE_ASM("asm/nonmatchings/unk/DwfMain", func_0015F8AC);
 
-// NON_MATCHING: 7/27 differ (size 0x6C == game 0x6C, movz vs beql+bnez), 7 edits
+// NON_MATCHING: 3 edits (size 0x68, game 0x6C). Only the delay slot of the
+// branch on (flags & 8) differs: the game steals the 0x3F store from the
+// target as a branch-likely, we fill the slot from the fall-through.
 #ifdef NON_MATCHING
 extern "C" int func_0015FEE8(DwfOutAtkNear *self)
 {
-    register int ret PS2_REG("$2") = 0;
     int f = ((DwfObjStatView *)self->m_objStat)->m_partsFlags;
 
-    if (!DwfHasBit0((DwfObjStatView *)self->m_objStat)) {
-        int anim;
-        if (!(f & 8)) {
-            anim = 0x3F;
-        } else if (f & 0x10) {
-            anim = 0x3C;
-        } else {
+    if (DwfHasBit0((DwfObjStatView *)self->m_objStat)) {
+        return 0;
+    }
+    int anim;
+    if (f & 8) {
+        anim = 0x3C;
+        if (!(f & 0x10)) {
             anim = 0x3F;
         }
-        func_001687BC(self, anim, 0);
-        func_001694CC(self, 0xB);
-        ret = 1;
+    } else {
+        anim = 0x3F;
     }
-    return ret;
+    func_001687BC(self, anim, 0);
+    func_001694CC(self, 0xB);
+    return 1;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/unk/DwfMain", func_0015FEE8);
