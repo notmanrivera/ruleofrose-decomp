@@ -5,6 +5,8 @@
 #include "bed/bedpad.h"
 #include "mw/i3dpacket.h"
 #include "mag/magscenefocus.h"
+extern int D_00298B78;
+void vecTurnY(float *, float);
 struct NoiseDrawParam {
     int unk00;
     int unk04;
@@ -25,6 +27,7 @@ extern "C" int func_00130C34(MagLifeNoise *, int, NoiseDrawParam *);
 class MagLifeTest : public MagLifeControlChara {
 public:
     int m_unk80;                    // +0x80
+    float m_unk84;                  // +0x84
 };
 class MagLifeNoise : public MagLife {
 public:
@@ -176,7 +179,53 @@ INCLUDE_RODATA("asm/nonmatchings/mag/maglifetest", D_002ED3D8);
 
 INCLUDE_RODATA("asm/nonmatchings/mag/maglifetest", D_002ED408);
 
-INCLUDE_ASM("asm/nonmatchings/mag/maglifetest", live__11MagLifeTest);
+extern "C" void live__11MagLifeTest(MagLifeTest *self)
+{
+    if (self->m_actor == 0) {
+        return;
+    }
+    self->m_actor->func_0010A650();
+    int cnt = ++D_00298B78;
+    int mode = self->m_unk80;
+    if (mode != 0) {
+        if (mode == 1) {
+            self->m_actor->func_0010B1B0(0xAC, 0, 0.016666694f, -1, -1);
+            D_00298B78 = 0;
+            self->m_unk80 = 2;
+        } else if (mode == 2) {
+            if (cnt >= 0x2B) {
+                self->m_actor->func_0010B1B0(5, 0x40, 0.016666694f, -1, -1);
+                D_00298B78 = 0;
+                self->m_unk80 = 3;
+            }
+        } else if (mode == 3) {
+            if (cnt >= 5) {
+                self->m_actor->func_0010B1B0(1, 1, 0.016666694f, -1, -1);
+                D_00298B78 = 0;
+                self->m_unk80 = 0;
+            }
+        }
+    }
+    DogVector delta;
+    float rot = 0.0f;
+    float turn = 0.0f;
+    if (self->m_actor->func_0010DB18() < 0) {
+        float t = self->m_actor->func_0010DA4C();
+        if (t >= 0.0f) {
+            DogVector abs;
+            self->m_actor->func_00109348(2.0f * t, 2.0f * (t + self->m_actor->m_motion_now.m_main.m_speed / 0.016666694f), delta, &turn, &abs);
+            rot = abs.m_y;
+        }
+        delta.m_y = 0.0f;
+        delta.m_w = 1.0f;
+        float vry = self->m_actor->m_base_rot.m_y;
+        if (!(vry >= -DOG_PI && vry < DOG_PI)) {
+            ror_assert("mag/maglifetest.cpp", 0xBA, "(vry >= -DOG_PI) && (vry < DOG_PI)");
+        }
+        vecTurnY(&delta.m_x, vry);
+        self->m_actor->func_0010A038(delta, rot, self->m_unk84);
+    }
+}
 
 extern "C" void MagLifeTest__vfunc_16(MagLifeTest *self, BedPad *thePad)
 {
