@@ -879,7 +879,77 @@ INCLUDE_RODATA("asm/nonmatchings/unk/EffWater1", D_002F2FE8);
 
 INCLUDE_RODATA("asm/nonmatchings/unk/EffWater1", D_002F2FF8);
 
+// NON_MATCHING: 12/165 differ, 12 edits
+#ifdef NON_MATCHING
+#include "bed/bedpfh.h"
+#include "utl/filereader.h"
+#include "mag/magscene.h"
+#include "sdk/stdio.h"
+#include "sdk/string.h"
+
+struct EffWater1Arg : public Eff0Arg {
+    EffVec3 m_pos;
+    float m_rotY;
+    float m_scale;
+    float m_scrollU;
+    float m_scrollV;
+    EffVec4 m_color;
+};
+
+extern int D_00298E0C;
+extern "C" int func_001BE768(const char *);
+
+extern "C" int EffWater1__vfunc_02(EffWater1 *arg0, EffWater1Arg *arg1)
+{
+    if (Eff0__vfunc_02(arg0, arg1) == 0) {
+        return 0;
+    }
+    {
+        FileReader reader;
+        BedPfh pfh;
+        char path[0x40];
+        DogTexInfo *texInfo = &((MagScene *)D_00298E08)->m_tex_info;
+        sprintf(path, "data/eff/EFFWATER1.RPK");
+        int packSize = func_001BE768(path);
+        void *packBuf = D_006E9800.alloc(packSize, -1);
+        memset(packBuf, 0, packSize);
+        FileReadReq req;
+        req.m_name = path;
+        req.m_size = packSize;
+        req.m_unk08 = 1;
+        req.m_unk20 = 1;
+        req.m_unk14 = 0;
+        req.m_offset = 0;
+        req.m_buf = packBuf;
+        req.m_unk04 = 0;
+        reader.func_001BE524(&req, 0);
+        pfh.setTop(packBuf);
+        int fileSize = pfh.getFileSize(0);
+        void *modelBuf = D_006E9800.alloc(fileSize, -1);
+        arg0->m_modelBuf = modelBuf;
+        memcpy(modelBuf, pfh.getFileTop(0), fileSize);
+        func_0022B330((tag_I3rRoot_s *)arg0->m_modelBuf);
+        texInfo->loadPack(&pfh, (tag_I3rRoot_s *)arg0->m_modelBuf, 1, 0);
+        texInfo->func_0011756C((void *)D_00298E0C);
+        func_0021A5B0((tag_I3rRoot_s *)arg0->m_modelBuf, texInfo->m_tex_info, texInfo->m_num_tex);
+        D_006E9800.free(packBuf);
+        *(m2c_block12 *)&arg0->m_pos = *(m2c_block12 *)&arg1->m_pos;
+        arg0->m_pos.w = 1.0f;
+        arg0->m_rotY = arg1->m_rotY;
+        arg0->m_scale = arg1->m_scale;
+        *(m2c_block16 *)&arg0->m_color = *(m2c_block16 *)&arg1->m_color;
+        arg0->m_scrollU = arg1->m_scrollU;
+        arg0->m_scrollV = arg1->m_scrollV;
+        arg0->m_uvU = arg0->m_uvV = 0.0f;
+        arg0->m_unk7C = 1.0f;
+        arg0->m_unk78 = 1.0f;
+        arg0->m_fade = 0;
+    }
+    return 1;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/unk/EffWater1", EffWater1__vfunc_02);
+#endif
 
 extern "C" int EffWater1__vfunc_05(EffWater1 *arg0)
 {
