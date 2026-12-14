@@ -7,9 +7,7 @@
 #include "mnu/mnucommon.h"
 #include "bed/bedpad.h"
 
-struct C64Item {
-    int words[4];
-}; // size 0x10
+struct GamItemStock;
 
 struct MnuItemView {
     int m_unk00;                        // +0x0000
@@ -38,7 +36,7 @@ struct MnuItemView {
     int m_pad241C[4];                   // +0x241C..+0x242B
     int m_item13;                       // +0x242C
     int m_item12;                       // +0x2430
-    C64Item *m_slotPtrs[14];            // +0x2434..+0x246B
+    GamItemStock *m_slotPtrs[14];            // +0x2434..+0x246B
     int m_unk246C;                      // +0x246C
     int m_unk2470;                      // +0x2470
     int m_pad2474[6];                   // +0x2474..+0x248B

@@ -22,7 +22,7 @@ extern "C" void func_001ABA98(MnuOpt *);
 extern "C" int func_001ABB24(MnuOpt *, const BedPad *);
 extern "C" int func_001AC5B0(MnuOpt *, const BedPad *);
 extern "C" void func_001C5094(GamMan *, int, int, int);
-extern "C" void func_001C5168(GamMan *, int, int, int);
+extern "C" void func_001C5168(int, int, int, int);
 extern "C" void func_001C51E0(GamMan *, int, int);
 extern "C" void func_001C5240(GamMan *, int, int);
 extern "C" int func_00192904(S2dMan *);
@@ -1533,7 +1533,7 @@ extern "C" int func_001AB720(MnuOpt *self, const BedPad *pad)
         register MagScene *scene PS2_REG("$4") = &system->m_scene;
         func_00135088(scene, self->m_winId, 0xF, 0, 0x80);
         func_001C5094(&D_007812C0, 4, 1, 0);
-        func_001C5168(&D_007812C0, 4, 0x1A8, 0x19A);
+        func_001C5168((int)&D_007812C0, 4, 0x1A8, 0x19A);
         func_001C51E0(&D_007812C0, 4, 0xF);
         func_0018F09C(rpk);
         func_0018F060(rpk);
