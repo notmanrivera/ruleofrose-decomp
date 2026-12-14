@@ -95,19 +95,21 @@ extern "C" void func_0012F080(MagFader *self)
 }
 
 
-// NON_MATCHING: 6/37 differ, 6 edits
+// NON_MATCHING: 5/37 differ, 5 edits
 #ifdef NON_MATCHING
 extern "C" void MagLifeFader__vfunc_02(MagFader *self)
 {
-    bool done = false;
+    int done = 0;
     int mode = self->m_mode;
     self->m_unk04++;
     if (mode < 2) {
     } else if (mode < 4) {
-        done = !(++self->m_time < self->m_count);
+        int more = ++self->m_time < self->m_count;
+        done = (more == 0);
     } else if (mode < 8) {
         if (mode >= 6) {
-            done = !(++self->m_time < self->m_count);
+            int more = ++self->m_time < self->m_count;
+            done = (more == 0);
         }
     }
     if (done) {
