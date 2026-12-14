@@ -57,7 +57,7 @@ unk/001693A4	21	26	0
 unk/0018BD94	1	11	3
 unk/001A6830	5	20	0
 unk/001B64C4	5	56	0
-unk/001BE2CC	4	17	0
+unk/001BE2CC	4	18	0
 unk/001D1BEC	0	8	0
 unk/001D3B44	8	18	0
 unk/002043DC	0	12	0
@@ -85,7 +85,7 @@ unk/HfmMain	27	46	0
 unk/MagLifeBwnModeSit	1	20	0
 unk/MagLifeWindowDebug	11	15	0
 unk/MnuDiary	3	30	0
-unk/MnuPBook	6	34	0
+unk/MnuPBook	6	35	0
 unk/MrtMain	5	0	0
 unk/NorMain	3	10	0
 unk/NorOutAttack	4	27	0
@@ -95,7 +95,7 @@ unk/TskAttack	0	6	0
 unk/TskCamera	0	4	0
 unk/TskDamage	1	18	0
 unk/TskEnemyTurn	4	10	0
-unk/TskMsgMan	44	40	5
+unk/TskMsgMan	44	41	5
 unk/TskMtnMove	2	4	0
 unk/TskSnd	0	4	0
 unk/VoiceManager	4	13	0
