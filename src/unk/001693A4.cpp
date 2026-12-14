@@ -59,7 +59,7 @@ extern "C" void func_001DB520(void *, int, float *);
 extern "C" void attachActor__9MagSystemiii(void *, int, int, int);
 extern "C" void func_00133144(void *, int, int, int, int, unsigned int, float);
 extern "C" EmyMain *func_001636A4(void *, unsigned int);
-extern "C" int func_001CBEDC(void *, unsigned int);
+extern "C" unsigned short func_001CBEDC(GamMan *, unsigned int);
 extern "C" int *func_001D7F48(void *, float *, int);
 extern "C" int func_001D81C4(void *, int, int, int, int, int, int);
 extern "C" void func_001D859C(void *, int);
@@ -76,12 +76,12 @@ extern "C" int func_001D8778(...);
 extern "C" int X_memset(...) asm("memset");
 extern int D_007B2580;
 
-extern "C" void func_001DA228(void *theObj, int theKind, int *theOut);
+extern "C" void func_001DA228(ACHRstat *, int, void *);
 extern int D_002F1DF0[];
 extern "C" int func_001693A4(int arg0)
 {
     unsigned short n;
-    func_001DA228((void *)*(int *)(arg0 + 8), 0x5A, (int *)&n);
+    func_001DA228((ACHRstat *)*(int *)(arg0 + 8), 0x5A, (int *)&n);
     if (n >= 6)
         n = 0;
     return D_002F1DF0[n];
