@@ -6,7 +6,7 @@ dog/dogactor	5	1	0
 dog/dogmotionblend	0	2	0
 dog/dogtexinfo	0	2	0
 emy/emy_main	8	26	0
-game/gamman	42	87	0
+game/gamman	42	86	0
 game/gamsnd	5	16	0
 game/gamtrg	16	30	0
 mag/maglife	2	4	0
@@ -47,7 +47,7 @@ snd/sndman	0	3	0
 spr/sprtexture	0	8	0
 system/sysnowloading	20	27	3
 task/tsk_bg_load	11	1	11
-task/tsk_scene	9	15	0
+task/tsk_scene	8	13	0
 unk/001056E8	1	0	0
 unk/00106658	0	2	0
 unk/0010F3A4	2	0	0
@@ -80,7 +80,7 @@ unk/EmyOut	0	27	0
 unk/EventTestTask	0	5	0
 unk/FshMain	6	37	0
 unk/GotMain	6	26	0
-unk/GrgMain	6	18	0
+unk/GrgMain	6	17	0
 unk/HfmMain	27	46	0
 unk/MagLifeBwnModeSit	1	20	0
 unk/MagLifeWindowDebug	11	15	0
