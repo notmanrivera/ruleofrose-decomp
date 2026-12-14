@@ -398,7 +398,6 @@ extern "C" int func_001905B0(SprTexture *self, const char *name, void *arg2, uns
 // NON_MATCHING: 86/153 differ, 14 relocs differ (size 0x264, game 0x26C), 38 edits
 #ifdef NON_MATCHING
 #include "utl/filereader.h"
-extern "C" int open__10FileReaderPCc(FileReader *, const char *);
 extern "C" int func_001BE36C(FileReader *, int, void *, unsigned int);
 extern "C" int func_001BE3C4(FileReader *, int);
 extern "C" int func_001BE444(FileReader *, int, int, int);
@@ -421,7 +420,7 @@ extern "C" int func_00190618(SprTexture *self)
         if (func_001BE4C8(self->m_reader, self->m_unk404, &self->m_readResult)) func_001905A8(self, 3);
         break;
     case 3:
-        if ((int)self->m_unk114 < 0 || open__10FileReaderPCc(self->m_reader, self->m_filename)) {
+        if ((int)self->m_unk114 < 0 || self->m_reader->open(self->m_filename)) {
             result = -1;
             func_001905A8(self, 0);
         } else func_001905A8(self, 4);

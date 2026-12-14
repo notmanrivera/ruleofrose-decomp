@@ -29,6 +29,9 @@ public:
 
     FileReader();                   // 0x001BE2CC
     ~FileReader();                  // 0x001BE2DC
+    int open(const char *theName);  // 0x001BE338
+    int read(void *theBuf, int theSize); // 0x001BE38C
+    int close();                    // 0x001BE414
     int func_001BE524(FileReadReq *theReq, int theFlag);
 };
 

@@ -1817,7 +1817,7 @@ setWait__7HfmMaini = 0x00145808; // type:func
 setStep__10HfmOutWalki = 0x00145D44; // type:func
 // setStep__11HfmOutWalk2i: the same for HfmOutWalk2
 setStep__11HfmOutWalk2i = 0x001469CC; // type:func
-// unk/001BE2CC.cpp, FileReader (utl/filereader.h; kept as extern "C" functions under the methods' mangled names).
+// unk/001BE2CC.cpp, FileReader (utl/filereader.h): open, read and close are members.
 // open__10FileReaderPCc: m_unk04 (the open file) = func_00243788(path, 0x8001), returns 0; SprTexture and the request loop (func_001BE564) call it
 open__10FileReaderPCc = 0x001BE338; // type:func
 // read__10FileReaderPvi: -1 without an open file, else reads size bytes into buf from it (func_001BE36C)
