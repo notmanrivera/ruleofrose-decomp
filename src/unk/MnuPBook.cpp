@@ -2175,7 +2175,9 @@ extern "C" void func_00197F18(MnuPBook *arg0, int arg1, int arg2)
     arg0->m_unk124 = 0xA;
 }
 
-// NON_MATCHING: 19/200 differ, 1 reloc differs, 11 edits
+// NON_MATCHING: 12/200 differ, 7 edits: the scheduler still puts the sp18
+// store before sp20, and var_s0 = 0 lands in the delay slot of the
+// func_001930F8 call instead of the func_0021B550 call.
 #ifdef NON_MATCHING
 extern "C" int X_func_0021B550(...) asm("func_0021B550");
 extern "C" int X_func_00237340(...) asm("func_00237340");
@@ -2218,10 +2220,10 @@ extern "C" void MnuPBook__vfunc_06(MnuPBook *arg0, int arg1)
         stack.sp30 = zero;
         stack.sp10 = zero;
         stack.sp14 = zero;
-        stack.sp18 = white;
         stack.sp2C = white;
         stack.sp28 = white;
         stack.sp24 = white;
+        stack.sp18 = white;
         Xiiiff_func_00193258(arg0, zero, zero, (int)&stack);
         Xiii_func_00193210(arg0, 0);
         if ((arg0->m_curPage - 1) >= 0) {
