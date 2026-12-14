@@ -70,7 +70,7 @@ extern "C" int func_001682B0(EmyOut *);
 extern "C" int func_001693EC(EmyOut *, int, int, int);
 extern "C" int func_001694CC(EmyOut *, int);
 extern "C" int func_0016976C(void *, void *);
-extern "C" int func_00169BAC(int, int, int, float, float);
+extern "C" int func_00169BAC(int, int, void *, float, float);
 extern "C" int func_00169F94(unsigned int, int, unsigned int, float);
 extern "C" int func_0016A1DC(unsigned int, int, unsigned int, float);
 extern "C" int func_0017C340(void *, void *, void *, int, float, float);
