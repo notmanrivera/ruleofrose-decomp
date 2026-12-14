@@ -4,6 +4,8 @@
 #include "sdk/math.h"
 #include "sdk/string.h"
 #include "bed/bedmemory.h"
+extern "C" void func_002373A8(void *, void *, void *);
+extern "C" void func_00176CC8(void *, void *);
 
 struct Param_f55c { float *sp10; float sp14; float sp18; float sp1C; int sp20; int sp24; int sp28; };
 extern const EffVec4A8 D_002F2230;
@@ -96,7 +98,45 @@ extern "C" int EffBreath2__vfunc_02(EffBreath2 *arg0, EffBreath2Arg *arg1)
     return 1;
 }
 
-INCLUDE_ASM("asm/nonmatchings/unk/EffBreath2Prim", EffBreath2__vfunc_05);
+extern "C" int EffBreath2__vfunc_05(EffBreath2 *arg0)
+{
+    int frame = arg0->m_unk48 + 1;
+    arg0->m_unk48 = frame;
+    if ((0xDA >> (frame & 7)) & 1) {
+        EffVec4A8 dir;
+        EffVec4A8 tmp;
+        float mat[4][4] __attribute__((aligned(8)));
+        EffBreath2PrimArg param;
+        float rx = (0.26179937f - ((float)func_0016AD94() * 0.52359879f) / 255.0f) / arg0->m_unk2C;
+        float ry = (0.26179937f - ((float)func_0016AD94() * 0.52359879f) / 255.0f) / arg0->m_unk2C;
+        float *src = (float *)arg0->m_unk28;
+        tmp.x = src[0];
+        tmp.y = src[1];
+        tmp.z = src[2];
+        tmp.w = 0.0f;
+        dir = tmp;
+        func_00237340(mat);
+        func_00237818(mat, mat, rx);
+        func_00237848(mat[0], mat[0], ry);
+        func_002373A8(&tmp, mat, &dir);
+        param.m_kind = 0xB;
+        param.m_delay = 0;
+        param.m_speed = arg0->m_unk2C;
+        param.m_unk2C = arg0->m_unk30;
+        param.m_unk30 = arg0->m_unk34;
+        param.m_pos = *(EffVec3 *)arg0->m_unk24;
+        *(EffVec3 *)&param.m_dirX = *(EffVec3 *)&tmp;
+        param.m_color = arg0->m_color;
+        param.m_unk44 = arg0->m_unk48 & 1;
+        func_00176CC8((void *)(D_00298E08 + 0x837E0), &param);
+    }
+    if ((unsigned int)arg0->m_unk48 < (unsigned int)arg0->m_unk4C) {
+        if (!(arg0->m_flags & 2)) {
+            return 1;
+        }
+    }
+    return 0;
+}
 
 extern "C" int EffBreath2Prim__vfunc_02(EffBreath2Prim *arg0, EffBreath2PrimArg *arg1)
 {

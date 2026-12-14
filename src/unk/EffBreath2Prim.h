@@ -37,7 +37,8 @@ struct EffBreath2PrimArg : public Eff0Arg {
     float m_unk30;                      // +0x30
     EffVec4 m_color;                    // +0x34..+0x43
     int m_unk44;                        // +0x44
-}; // size 0x48
+    unsigned char m_pad48[0x38];        // +0x48: common 0x80-byte spawn packet
+}; // size 0x80
 
 struct EffBreath2Prim : public Eff0 {
     unsigned char m_pad24[0xC];         // +0x24..+0x2F
