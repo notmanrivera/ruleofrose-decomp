@@ -172,11 +172,11 @@ extern "C" void func_001694CC(EmyOut *, int);
 extern "C" int func_0016968C(void *, int);
 extern "C" int func_001696FC(void *, int);
 extern "C" int func_00169BAC(int, int, void *, float, float);
-extern "C" unsigned short func_001CBEDC(void *, unsigned int);
+extern "C" unsigned short func_001CBEDC(GamMan *, unsigned int);
 extern "C" int func_001D19A8(void *, int);
 extern "C" void func_001D23F8(void *, int, int);
-extern "C" void func_001DA228(void *, int, void *);
-extern "C" void func_001DA740(void *, int, void *);
+extern "C" void func_001DA228(ACHRstat *, int, void *);
+extern "C" void func_001DA740(ACHRstat *, int, void *);
 extern "C" void func_001DC48C(void *, int, int, void *);
 
 extern "C" int func_0015CE88(DwfMain *self);
@@ -342,11 +342,11 @@ extern "C" void func_0015C304(DwfMain *self)
     out->m_vtbl = &_vt$10DwfOutTest;
     ((EmyOut **)self->m_outs)[15] = out;
 
-    func_001DA228(self->m_objStat, 0x18, &stack);
+    func_001DA228((ACHRstat *)self->m_objStat, 0x18, &stack);
     {
         void *actor = self->m_objStat;
         stack.sp4 = one;
-        func_001DA740(actor, 0x18, &stack);
+        func_001DA740((ACHRstat *)actor, 0x18, &stack);
     }
     self->m_variant = func_0010423C(0, 2);
     self->m_unk07 = func_0010423C(0, 3);
@@ -696,7 +696,7 @@ extern "C" int func_0015CF30(DwfMain *self)
     int targetId;
     DwfActorPtr *p;
 
-    func_001DA228(self->m_objStat, 0x5F, &sp0);
+    func_001DA228((ACHRstat *)self->m_objStat, 0x5F, &sp0);
     if (DwfHasBit0((DwfObjStatView *)self->m_objStat) || (self->m_curState == 1)) {
         switch (func_00118FEC__9MagSystem(&D_006E9840)) {
         case 2:
@@ -1473,7 +1473,7 @@ extern "C" int func_0015F744(DwfOutAtkNear *self)
     } stack;
     unsigned short itemId;
 
-    func_001DA228((void *)self->m_objStat, 0x67, &stack.sp0);
+    func_001DA228((ACHRstat *)self->m_objStat, 0x67, &stack.sp0);
     if (stack.sp0 != 0) {
         self->m_hitCount++;
         self->m_owner->setThinkEnable(0);
