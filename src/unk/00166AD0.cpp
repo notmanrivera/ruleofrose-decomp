@@ -842,7 +842,61 @@ extern "C" void func_001689E8(EmyOutView *arg0)
 
 INCLUDE_ASM("asm/nonmatchings/unk/00166AD0", func_00168A30);
 
+// NON_MATCHING: 5/167 differ, 1 reloc differs, 12 edits
+#ifdef NON_MATCHING
+extern char D_002F1C10[], D_002F1C18[];
+extern "C" void func_001D89C4(ObjStat *, float *);
+extern "C" void func_001D8A8C(ObjStat *, float *);
+extern "C" void func_00168EA0(EmyOutView *arg0, int *arg1, int *arg2)
+{
+    float mat[16];
+    float pos[4];
+    float rot[4];
+    float rotOffset;
+
+    int actorIdx = func_001CBE38(&D_007812C0, arg0->m_targetOid);
+    if (*arg2 == 0) {
+        cModel *model = (cModel *)cActor(actorIdx);
+        const char *name = D_002F1C10;
+        if (!((DogModel *)model)->m_i3r_root) {
+            ror_assert(D_002F19F0, 305, D_002F1A00);
+        }
+        if (!name) {
+            ror_assert(D_002F19F0, 305, D_002F1A10);
+        }
+        rotOffset = 0.0f;
+        *arg1 = func_0022B3D8(((DogModel *)model)->m_i3r_root, name);
+    } else {
+        cModel *model = (cModel *)cActor(actorIdx);
+        const char *name = D_002F1C18;
+        if (!((DogModel *)model)->m_i3r_root) {
+            ror_assert(D_002F19F0, 305, D_002F1A00);
+        }
+        if (!name) {
+            ror_assert(D_002F19F0, 305, D_002F1A10);
+        }
+        rotOffset = 3.14159255f;
+        *arg1 = func_0022B3D8(((DogModel *)model)->m_i3r_root, name);
+    }
+    int node = *arg1;
+    cModel *actor = (cModel *)(D_006FE6A0 + actorIdx * sizeof(DogActor));
+    actor->X__vfunc_136(mat, node);
+    pos[0] = mat[12];
+    pos[1] = mat[13];
+    pos[2] = mat[14];
+    pos[1] = func_001D7DE4(&D_007812C0, pos);
+    func_001D89C4((ObjStat *)arg0->m_achr, pos);
+    float zero = 0.0f;
+    rot[2] = zero;
+    rot[0] = zero;
+    float yaw = func_0010A650__8DogActor(actor);
+    rot[1] = yaw;
+    rot[1] = wrap_angle((float)((double)(yaw + rotOffset) + 3.14159265358979323846));
+    func_001D8A8C((ObjStat *)arg0->m_achr, rot);
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/unk/00166AD0", func_00168EA0);
+#endif
 
 INCLUDE_RODATA("asm/nonmatchings/unk/00166AD0", D_002F1C10);
 
