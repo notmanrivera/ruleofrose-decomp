@@ -49,7 +49,7 @@ extern "C" void func_001680A0(EmyOut *, int, int);
 extern "C" void func_001687BC(EmyOut *, int, int);
 extern "C" int func_001694CC(EmyOut *, int);
 extern "C" void func_00180EEC(void *, int, int);
-extern "C" void func_001DA228(void *, int, int *);
+extern "C" void func_001DA228(ACHRstat *, int, void *);
 
 #ifdef NON_MATCHING
 extern "C" void DwfOutAtkFar__vfunc_02(DwfOutAtkFar *self)
@@ -57,7 +57,7 @@ extern "C" void DwfOutAtkFar__vfunc_02(DwfOutAtkFar *self)
     int val;
     self->m_unk38 = func_0010423C(0x5A, 0x96);
     func_00166EB4(self, 0x64);
-    func_001DA228((void *)self->m_objStat, 0x67, &val);
+    func_001DA228((ACHRstat *)self->m_objStat, 0x67, &val);
     int f = *(int *)((char *)self->m_objStat + 0x3EC);
     int b1 = f & 0x10;
     int b0 = f & 8;
@@ -93,7 +93,7 @@ extern "C" int DwfOutAtkFar__vfunc_03(DwfOutAtkFar *self)
     case 1:
         if (func_001E7D7C(&D_007A3D80, ((DwfObjStatView *)self->m_objStat)->m_unk3E0) == 0) {
             int val;
-            func_001DA228((void *)self->m_objStat, 0x67, &val);
+            func_001DA228((ACHRstat *)self->m_objStat, 0x67, &val);
             func_001D1410(&D_007812C0, (unsigned int)val, 0x04000000);
             self->m_owner->setThinkEnable(1);
             s = 0xA00;
@@ -139,7 +139,7 @@ void DwfOutAtkFar::exit()
 extern "C" void func_00160998(DwfOutAtkFar *self, int *outState)
 {
     int val;
-    func_001DA228((void *)self->m_objStat, 0x67, &val);
+    func_001DA228((ACHRstat *)self->m_objStat, 0x67, &val);
     if (val != 0) {
         DwfAtkFarParam arg;
         self->m_step = 1;
@@ -357,7 +357,7 @@ extern "C" void func_00160E44(DwfOutWin *self)
         {
             int taskId = ((DwfObjStatView *)self->m_objStat)->m_unk3E0;
             if (func_001E7D7C(&D_007A3D80, taskId) == 0) {
-            func_001DA228((void *)self->m_objStat, 0x67, &val);
+            func_001DA228((ACHRstat *)self->m_objStat, 0x67, &val);
             func_001D1410(&D_007812C0, (unsigned int)val, 0x04000000);
             s = 0xA00;
             func_001DA740((ACHRstat *)self->m_objStat, 0x66, &s);
