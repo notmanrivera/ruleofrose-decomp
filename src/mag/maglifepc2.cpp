@@ -79,7 +79,7 @@ extern "C" int func_0011C520(MagLifePC *self)
 }
 
 
-extern "C" void func_001DA228(ACHRstat *theObj, int theKind, int *theOut);
+extern "C" void func_001DA228(ACHRstat *, int, void *);
 static inline GamList<ACHRstat *> *achrList(GamMan *g = &D_007812C0)
 {
     return g->getAchrListPtr();
