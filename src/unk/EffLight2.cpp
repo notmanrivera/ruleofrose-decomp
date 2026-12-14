@@ -964,22 +964,21 @@ INCLUDE_ASM("asm/nonmatchings/unk/EffLight2", EffLight3__vfunc_02);
 
 INCLUDE_ASM("asm/nonmatchings/unk/EffLight2", EffLight3__vfunc_05);
 
-#ifdef NON_MATCHING
+// Lights of type `group` in light set 1 (the set that func_0013FE64's mask 2
+// adds to): record each one's index and a newly allocated light ID.
 extern "C" void func_00176430(EffLight3 *self, int group)
 {
-    unsigned int mask = *(unsigned int *)((char *)D_00298E08 + 0x20B0 + group * 4);
+    unsigned int mask =
+        ((DogLightPool *)((MagScene *)D_00298E08)->m_light_pool)->m_set[1][group];
     int cnt = 0;
     for (int i = 0; i < 16; i++) {
-        if (mask & (1u << i)) {
-            int idx = cnt++;
-            self->m_entries[group][idx][0] = i;
-            self->m_entries[group][idx][1] = ((MagScene *)D_00298E08)->func_0013FE64(group, 2);
+        if (mask & (1 << i)) {
+            self->m_entries[group][cnt][0] = i;
+            self->m_entries[group][cnt][1] = ((MagScene *)D_00298E08)->func_0013FE64(group, 2);
+            cnt++;
         }
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/unk/EffLight2", func_00176430);
-#endif
 
 INCLUDE_RODATA("asm/nonmatchings/unk/EffLight2", D_002F28B0);
 
