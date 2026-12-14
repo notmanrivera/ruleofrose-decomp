@@ -106,7 +106,9 @@ INCLUDE_ASM("asm/nonmatchings/unk/SctLayer", func_0017BB50);
 // in unk/WrdSrv.h made ee-gcc 2.96 crash on task/tsk_scene.cpp), and a real
 // constructor would also be called by MagScene, which embeds an SctMap.
 // calcSize takes the map file header, not a map, so it is a static member
-// (GCC 2 mangles it like any other method).
+// (GCC 2 mangles it like any other method). On main 9c672725 (2026-12-14),
+// release as a member declared in unk/WrdSrv.h changes matched code in
+// unk/EventTestTask.cpp.
 extern "C" void __6SctMap(SctMap *self)
 {
     SctLayer *p = self->m_layers;

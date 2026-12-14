@@ -58,6 +58,8 @@ struct SctGroup {
     int m_dist;                 // +0x64
     int m_prev;                 // +0x68
     int m_unk6C[5];             // +0x6C
+
+    void relocate();            // 0x0017C814
 }; // size 0x80
 
 struct SctArea {

@@ -1779,7 +1779,7 @@ hasFCHR__6GamManUi = 0x001D2ADC; // type:func
 getACHRstat__6GamManUi = 0x001D2B8C; // type:func
 // getObjStat__6GamManUi: for oid kind 5 tries func_001D2D00 first, else m_fchrTbl[oid & 0x1FF]
 getObjStat__6GamManUi = 0x001D2BA8; // type:func
-// unk/WrdSrv.cpp, SctGroup and SctLayer (extern "C" functions under the methods' mangled names).
+// unk/WrdSrv.cpp, SctGroup and SctLayer (relocate is a member; clearGroupMarks stays an extern "C" function under its mangled name, see WrdSrv.cpp).
 // relocate__8SctGroup: once (sets flag bit 0), turns the m_cells file offset into a pointer
 relocate__8SctGroup = 0x0017C814; // type:func
 // clearGroupMarks__8SctLayer: clears the visited bit (bit 31) of every group's flags before a path search

@@ -16,10 +16,6 @@ extern "C" void X_initFileReadReq(FileReadReq *) asm("__11FileReadReq");
 
 extern "C" void func_0017C754(SctLayer *self);
 extern "C" int func_0017C7B0(SctLayerHeader *hdr);
-// SctGroup::relocate and SctLayer::clearGroupMarks keep extern "C" under their
-// GCC 2 mangled names, as in round 3 of the Duet renames, where member
-// declarations in unk/WrdSrv.h made ee-gcc 2.96 crash on task/tsk_scene.cpp.
-extern "C" void relocate__8SctGroup(SctGroup *grp);
 extern "C" void func_0017C844(SctArea *area, SctCell *cells, int cellNum);
 extern "C" SctCell *func_0017C8B8(SctLayer *self, const float *pos, SctCell *hint, float tolY);
 extern "C" SctCell *func_0017CAA8(SctLayer *self, int groupId, const float *pos, float tolY);
@@ -57,7 +53,7 @@ extern "C" int func_0017C60C(SctLayer *self, SctLayerHeader *hdr, int copy)
 
     self->m_groups = (SctGroup *)((char *)self->m_layer + 0x10);
     for (i = 0; i < self->m_layer->m_groupNum; i++) {
-        relocate__8SctGroup(&self->m_groups[i]);
+        self->m_groups[i].relocate();
     }
 
     self->m_cells = self->m_groups[0].m_cells;
@@ -106,13 +102,13 @@ extern "C" int func_0017C7B0(SctLayerHeader *hdr)
 INCLUDE_ASM("asm/nonmatchings/unk/WrdSrv", func_0017C7B0);
 #endif
 
-extern "C" void relocate__8SctGroup(SctGroup *grp)
+void SctGroup::relocate()
 {
-    if ((grp->m_flags ^ 1) & 1) {
+    if ((m_flags ^ 1) & 1) {
         return;
     }
-    grp->m_flags |= 1;
-    grp->m_cells = (SctCell *)((char *)grp + (int)grp->m_cells);
+    m_flags |= 1;
+    m_cells = (SctCell *)((char *)this + (int)m_cells);
 }
 
 extern "C" void func_0017C844(SctArea *area, SctCell *cells, int cellNum)
@@ -776,6 +772,10 @@ extern "C" int func_0017DED0(SctLayer *self, int cellId, const float *pos, float
     return -1;
 }
 
+// SctLayer::clearGroupMarks stays extern "C" under its GCC 2 mangled name: as
+// a member declared in unk/WrdSrv.h next to SctGroup::relocate, it made
+// ee-gcc 2.96 compile matched code in mnu/mnuSelectLanguage.cpp differently
+// (main 63c098ca, 2026-12-13).
 extern "C" void clearGroupMarks__8SctLayer(SctLayer *self)
 {
     int i;
