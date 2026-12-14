@@ -492,7 +492,67 @@ extern "C" int EffSteam1__vfunc_02(EffSteam1 *arg0, EffSteam1Arg *arg1)
     return 0;
 }
 
+// NON_MATCHING: 43/158 differ, 2 relocs differ (size 0x278, game 0x27C), 14 edits
+#ifdef NON_MATCHING
+#include "mag/magscene.h"
+struct SteamV4yz { int x; float y; float z; int w; } __attribute__((aligned(8)));
+struct EffSteam1Param : EffSteam1PrimArg { int m_pad[17]; };
+extern "C" void func_00237900(float (*)[4], float (*)[4], const float *);
+
+extern "C" int EffSteam1__vfunc_05(EffSteam1 *arg0)
+{
+    if (arg0->m_flags & 4) {
+        return 1;
+    }
+    int timer = (arg0->m_timer24 + 1) % arg0->m_period;
+    arg0->m_timer24 = timer;
+    if (timer < arg0->m_minTime) {
+        if ((timer % 3) == 0) {
+            int t = timer / 3;
+            EffMat4 mat;
+            SteamV4yz w;
+            SteamV4yz v;
+            EffSteam1Param param;
+
+            v.x = 0;
+            v.y = (((((float)func_0016AD94() * 30.0f) / 255.0f) - 15.0f) * 3.1415926f) / 180.0f;
+            {
+                int rndZ = func_0016AD94();
+                v.w = 0;
+                *(long long *)&w.x = *(long long *)&v.x;
+                v.z = (((((float)rndZ * 360.0f) / 255.0f) - 180.0f) * 3.1415926f) / 180.0f;
+                *(long long *)&w.z = *(long long *)&v.z;
+            }
+            func_00237340(mat.m);
+            func_00237900(mat.m, mat.m, (const float *)&w);
+            func_002377D0(mat.m, arg0->m_mat.m, mat.m);
+
+            param.m_kind = 0x2A;
+            param.m_posPtr = (EffVec4 *)arg0->m_mat.m[3];
+            param.m_delay = 0;
+            *(m2c_block12 *)&param.m_dirX = *(m2c_block12 *)mat.m[2];
+            {
+                float rnd = ((float)func_0016AD94() * 0.34999990463256836f) / 255.0f;
+                float half = 0.5f;
+                float f = half;
+                param.m_scale = arg0->m_unk70;
+                register float fade PS2_REG("$f4") = 1.0f - ((float)(t * t) * 0.0009999999310821295f);
+                param.m_speed = arg0->m_unk74 * (rnd + 0.75f);
+                *(m2c_block16 *)&param.m_color = *(m2c_block16 *)&arg0->m_color;
+                param.m_fadeSpeed = fade;
+                if (!(fade < half)) {
+                    f = fade;
+                }
+                param.m_fadeSpeed = f;
+            }
+            func_00176CC8(((MagScene *)D_00298E08)->m_unk837E0, &param);
+        }
+    }
+    return 1;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/unk/EffWater1", EffSteam1__vfunc_05);
+#endif
 
 extern "C" int EffSteam1Prim__vfunc_02(EffSteam1Prim *arg0, EffSteam1PrimArg *arg1)
 {
