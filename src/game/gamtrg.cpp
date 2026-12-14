@@ -4,6 +4,7 @@
 #include "sdk/string.h"
 #include "mag/magsystem.h"
 #include "unk/0020ED9C.h"
+struct ScrMan;
 
 #define M2C_FIELD(expr, type, offset) (*(type)((char *)(expr) + (offset)))
 
@@ -73,10 +74,10 @@ extern "C" void func_001DE104(GamTrgMan *, GamTrgElem);
 extern "C" void func_001D35AC(void *, float *, void *, int, int, int, float);
 extern "C" void func_001DDDAC(GamTrgMan *);
 extern "C" void func_001DDC80(GamTrgMan *);
-extern "C" void func_002113DC(void *, int, int, int, int, int, int, const char *);
+extern "C" void func_002113DC(ScrMan *, unsigned int, int, int, int, int, int, const char *);
 extern "C" int func_001D05F4(void *, unsigned int, float *);
-extern "C" void func_001E0C2C(void *, int, int, unsigned int);
-extern "C" void func_001D7EB8(void *, int);
+extern "C" int func_001E0C2C(GamTrgMan *, int, int, unsigned int);
+extern "C" void func_001D7EB8(GamMan *, int);
 extern "C" int func_001D8D28(ObjStat *, int *);
 extern "C" int *func_001D7F48(void *, float *, int);
 extern "C" int func_001F6878(unsigned int);
@@ -91,7 +92,7 @@ extern "C" int func_001E7724(void *, int);
 extern "C" int func_001E7D7C(void *, int);
 extern "C" int func_001E7414(void *, int, int);
 extern "C" float func_001D817C(void *, int *, float *, int);
-extern "C" int func_001C6C28(void *);
+extern "C" int func_001C6C28(GamMan *);
 extern "C" void func_001DA07C(ACHRstat *);
 extern "C" GamTrgMapInfo *func_0017EA44(void *, int);
 extern "C" void func_001D89C4(ObjStat *, float *);
@@ -105,7 +106,7 @@ extern "C" void func_001D9044(ObjStat *, int, void *);
 extern "C" void func_001D932C(ObjStat *, int, void *);
 
 extern int D_006E9800;
-extern int D_00298EE0;
+extern char D_00298EE0[];
 extern int D_002D8F60;
 extern int D_007A3D80;
 extern const char D_002FD640[];
