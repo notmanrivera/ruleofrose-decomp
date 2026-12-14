@@ -126,10 +126,15 @@ extern "C" int func_0012BA54(MagLifePC *arg0)
     return 0;
 }
 
-// NON_MATCHING: 7/104 differ, 7 edits
-#ifdef NON_MATCHING
-typedef unsigned int size_t_12ba80;
-inline void *operator new(size_t_12ba80, void *p) { return p; }
+inline void *operator new(unsigned int, void *p) { return p; }
+
+// (0, 0, 0, 1), like DogVector::clear. The name is ours.
+inline void bwnVecClear(MagBwnVec4 *v)
+{
+    v->x = v->y = v->z = 0.0f;
+    v->w = 1.0f;
+}
+
 extern void *_vt$22MagLifeBwnCtrlModeNull[];
 extern void *_vt$22MagLifeBwnCtrlModeWait[];
 extern void *_vt$24MagLifeBwnCtrlModeFollow[];
@@ -151,7 +156,7 @@ extern "C" void func_0012BA80(MagLifeBwnCtrl *self)
     self->m_no = 0;
     self->m_hide = 0;
     self->m_scene = 0;
-    ((DogVector *)&self->m_targetPos)->clear();
+    bwnVecClear(&self->m_targetPos);
     self->m_targetRot = 0.0f;
     self->m_unk44 = 0;
     utlFindClear(&self->m_find);
@@ -168,7 +173,7 @@ extern "C" void func_0012BA80(MagLifeBwnCtrl *self)
     self->m_unk7C = 0;
     self->m_unk80 = 0;
     self->m_unk88 = 0;
-    ((DogVector *)&self->m_modeFind.m_unk10)->clear();
+    bwnVecClear(&self->m_modeFind.m_unk10);
     self->m_modeFindEnd.m_vtbl = _vt$25MagLifeBwnCtrlModeFindEnd;
     self->m_modeMove.m_vtbl = _vt$22MagLifeBwnCtrlModeMove;
     self->m_modeMoveEnd.m_vtbl = _vt$25MagLifeBwnCtrlModeMoveEnd;
@@ -176,14 +181,11 @@ extern "C" void func_0012BA80(MagLifeBwnCtrl *self)
     self->m_modeRotEnd.m_vtbl = _vt$24MagLifeBwnCtrlModeRotEnd;
     self->m_modeDamage.m_vtbl = _vt$24MagLifeBwnCtrlModeDamage;
     self->m_modeBark.m_vtbl = _vt$22MagLifeBwnCtrlModeBark;
-    ((DogVector *)&self->m_modeBark.m_unk10)->clear();
+    bwnVecClear(&self->m_modeBark.m_unk10);
     self->m_modeHug.m_vtbl = _vt$21MagLifeBwnCtrlModeHug;
     self->m_modeWound.m_vtbl = _vt$23MagLifeBwnCtrlModeWound;
     return utlFindClear(&self->m_find);
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/mag/maglifepcbtl", func_0012BA80);
-#endif
 
 INCLUDE_RODATA("asm/nonmatchings/mag/maglifepcbtl", D_002EC4B0);
 
