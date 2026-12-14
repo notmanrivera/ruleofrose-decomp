@@ -557,7 +557,98 @@ extern "C" int func_00103654(UtlEnemyInfoBuf &theInfo, float theR)
     return best;
 }
 
+// NON_MATCHING: 88/198 differ, 1 reloc differs (size 0x318, game 0x324), 28 edits
+#ifdef NON_MATCHING
+extern "C" float vecDistYaw__FPCfPfT0(const float *, float *, const float *);
+struct UtlEnemyInfoTail {
+    int m_oid;                      // +0x20 tail
+    int m_uid;                      // +0x24 tail
+    int m_chrID;                    // +0x28 tail
+    float m_unk2C;                  // +0x2C tail
+    float m_dist;                   // +0x30 tail
+    float m_ang;                    // +0x34 tail
+    int m_unk38;                    // +0x38 tail
+    int m_flg;                      // +0x3C tail
+};  // UtlEnemyInfoTail
+STATIC_ASSERT(sizeof(UtlEnemyInfoTail) == 0x20, UtlEnemyInfoTail_size);
+// end UtlEnemyInfoTail
+static inline int nodeIndexByName_376C(DogActor *self, const char *p)
+{
+    if (!self->m_i3r_root) ror_assert(D_002E57D8, 0x131, D_002E57E8);
+    if (!p) ror_assert(D_002E57D8, 0x131, D_002E57F8);
+    return func_0022B3D8(self->m_i3r_root, p);
+}
+
+extern "C" int func_0010376C(UtlEnemyInfoBuf *theOut, const float *thePos, float theAng,
+                             float theDist, int theMode, int theFlg)
+{
+    GamList<ACHRstat *> *list = D_007812C0.getAchrListPtr();
+    int count = 0;
+
+    theOut->m_count = 0;
+    GamList<ACHRstat *>::iterator end = list->end();
+    GamList<ACHRstat *>::iterator it = list->begin();
+    if (it != end) {
+        UtlEnemyInfo *p = theOut->m_info;
+        UtlEnemyInfoTail *q = (UtlEnemyInfoTail *)&p->m_oid;
+        for (; it != end; it++) {
+            int oid = (*it)->getOID();
+            if ((((unsigned int)oid >> 0x17) & 0x1F) == 2) {
+                unsigned int flg = (*it)->getFlg();
+                if (theFlg) {
+                    if (flg & 0x2000) {
+                        continue;
+                    }
+                } else if (flg & 0x400) {
+                    continue;
+                }
+                q->m_flg = flg;
+                unsigned int uid = (*it)->getUID();
+                q->m_oid = oid;
+                q->m_uid = uid;
+                int chrID = (*it)->getChrID();
+                q->m_chrID = chrID;
+                if ((unsigned int)chrID < 0x80U) {
+                    DogActor *actor = D_006FBD80.getActor(chrID);
+                    p->m_model_pos = actor->m_unk40;
+                    int node = nodeIndexByName_376C(actor, D_002E57C8);
+                    if (node >= 0) {
+                        actor->vfunc18(p->m_pos, node);
+                    } else {
+                        p->m_pos = actor->m_unk40;
+                    }
+                    if (theMode == 0) {
+                        q->m_unk2C = 0.0f;
+                    } else if (theMode == 1) {
+                        q->m_unk2C = func_001638FC(&D_007B2140, oid);
+                    } else {
+                        q->m_unk2C = func_00163958(&D_007B2140, oid);
+                    }
+                }
+                q->m_dist = vecDistYaw__FPCfPfT0(thePos, &p->m_ang, &p->m_pos.m_x);
+                q->m_ang -= theAng;
+                if (q->m_ang < -3.141593f) {
+                    q->m_ang += 6.283186f;
+                } else if (q->m_ang >= 3.141593f) {
+                    q->m_ang -= 6.283186f;
+                }
+                if (theDist > 0.0f && q->m_dist <= theDist) {
+                    p++;
+                    q = (UtlEnemyInfoTail *)((char *)q + sizeof(UtlEnemyInfo));
+                    count++;
+                }
+                if (count >= UtlEnemyInfoBuf::MAX_INFO) {
+                    break;
+                }
+            }
+        }
+    }
+    theOut->m_count = count;
+    return count;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/utl/utlgame", func_0010376C);
+#endif
 
 // NON_MATCHING: 134/136 differ, 8 relocs differ (size 0x220, game 0x23C), 99 edits
 #ifdef NON_MATCHING
