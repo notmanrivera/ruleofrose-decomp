@@ -63,7 +63,7 @@ int cmpU16(unsigned short *, unsigned short *);
 extern "C" int func_001D966C(int);
 extern "C" void func_001CCC30(void *, unsigned int);
 extern "C" int func_001C0148(FntCanvas *, int);
-extern "C" int func_00176CC8(void *, void *);
+extern "C" void func_00176CC8(void *, void *);
 extern "C" void func_001CBA0C(GamMan *, void *, int);
 extern const char *D_002B8C90[];
 extern "C" int func_00191D20(S2dMes *, int, int);
