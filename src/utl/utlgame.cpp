@@ -13,6 +13,30 @@ extern const char D_002E5728[];
 #include "game/gamman.h"
 #include "game/gamtrg.h"
 #include "mag/magscene.h"
+struct Vec4_2DC0 {
+    float x, y, z, w;
+    Vec4_2DC0() { x = y = z = 0.0f; w = 1.0f; }
+} __attribute__((aligned(16)));
+struct UtlFindInfo {
+    float m_pos[4];         // +0x00
+    int m_oid;              // +0x10
+    int m_uid;              // +0x14
+    float m_ang;            // +0x18
+    FCHRstat *m_obj;        // +0x1C
+    int m_state;            // +0x20
+};
+extern char D_002E5884;
+extern char D_002E5888;
+extern "C" int func_001C9920(GamMan *, int, int, void *, void *);
+extern "C" float vecDist__FPCfT0(const float *, const float *);
+static inline void wrapAngle_2DC0(float *theAng)
+{
+    if (*theAng < -3.141593f) {
+        *theAng += 6.283186f;
+    } else if (*theAng >= 3.141593f) {
+        *theAng -= 6.283186f;
+    }
+}
 extern MagScene D_006FBD80;
 struct DogEntityStub_3510 {
     unsigned char m_unk00[0x94];
@@ -393,7 +417,62 @@ INCLUDE_RODATA("asm/nonmatchings/utl/utlgame", D_002E5884);
 
 INCLUDE_RODATA("asm/nonmatchings/utl/utlgame", D_002E5888);
 
-INCLUDE_ASM("asm/nonmatchings/utl/utlgame", func_00102DC0);
+extern "C" int func_00102DC0(UtlFindInfo *theOut, int theA, int theB, const float *thePos)
+{
+    // the space key: rodata 0x2E588C (splat put it in this function's .s)
+    static const int D_002E588C = ' ';
+    float best = 1000000.0f;
+    GamList<FCHRstat *>::iterator end = D_007812C0.getFchrListPtr()->end();
+    GamList<FCHRstat *>::iterator it = D_007812C0.getFchrListPtr()->begin();
+
+    for (; it != end; it++) {
+        if ((((unsigned int)(*it)->getOID() >> 0x17) & 0x1F) != 9) {
+            continue;
+        }
+        int kind;
+        int ids[2];
+
+        func_001DB31C(*it, 0x41, &kind);
+        func_001C9920(&D_007812C0, kind, 0xC, ids, 0);
+        if (!((theA == ids[0] && theB == ids[1]) ||
+              (theA == ids[1] && theB == ids[0]))) {
+            continue;
+        }
+        Vec4_2DC0 pos;
+        float *pp = &pos.x;
+        func_001DB71C(*it, pp);
+        float dist = vecDist__FPCfT0(pp, thePos);
+        if (dist >= best) {
+            continue;
+        }
+        best = dist;
+        *(u_long128 *)theOut->m_pos = *(u_long128 *)pp;
+        float rot[4];
+        (*it)->getRotParam(rot);
+        theOut->m_ang = rot[1];
+        wrapAngle_2DC0(&theOut->m_ang);
+        theOut->m_oid = ids[0];
+        theOut->m_uid = ids[1];
+        theOut->m_obj = *it;
+        if (func_001C9920(&D_007812C0, kind, 2, &D_002E5884, 0)) {
+            theOut->m_state = 1;
+        } else if (func_001C9920(&D_007812C0, kind, 2, &D_002E5888, 0)) {
+            theOut->m_state = 2;
+        } else if (func_001C9920(&D_007812C0, kind, 2, (void *)&D_002E588C, 0)) {
+            theOut->m_state = 3;
+            theOut->m_ang += 3.141593f;
+            while (theOut->m_ang < -3.141593f) {
+                theOut->m_ang += 6.283186f;
+            }
+            while (theOut->m_ang >= 3.141593f) {
+                theOut->m_ang -= 6.283186f;
+            }
+        } else {
+            theOut->m_state = 0;
+        }
+    }
+    return best < 1000000.0f;
+}
 
 extern "C" unsigned long long X_func_0010315C(float *theOut, int theA)
 {
