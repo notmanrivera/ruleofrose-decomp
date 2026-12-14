@@ -956,7 +956,7 @@ extern "C" int func_001BE768(const char *);
 
 extern "C" int EffWater1__vfunc_02(EffWater1 *arg0, EffWater1Arg *arg1)
 {
-    if (Eff0__vfunc_02(arg0, arg1) == 0) {
+    if (init__4Eff0P7Eff0Arg(arg0, arg1) == 0) {
         return 0;
     }
     {
