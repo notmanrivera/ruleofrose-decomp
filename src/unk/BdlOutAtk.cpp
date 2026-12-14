@@ -35,9 +35,9 @@ extern "C" int func_001679B4(EmyOut *, int, int, float, float);
 extern "C" void func_001680A0(EmyOut *, int, int);
 extern "C" void func_001687BC(EmyOut *, int, int);
 extern "C" int func_001694CC(EmyOut *, int);
-extern "C" void func_00176CC8(void *, BdlDeadEffParam *);
+extern "C" void func_00176CC8(void *, void *);
 extern "C" int func_00180EEC(int, int, int);
-extern "C" void func_001DA228(void *, int, void *);
+extern "C" void func_001DA228(ACHRstat *, int, void *);
 
 void BdlOutAtk::enter()
 {
@@ -45,7 +45,7 @@ void BdlOutAtk::enter()
     unsigned short val;
     func_00166DA4(self, 0x64);
     self->m_unk38 = 0;
-    func_001DA228((void *)self->m_objStat, 0x68, &val);
+    func_001DA228((ACHRstat *)self->m_objStat, 0x68, &val);
     int v = val;
     self->m_unk3C = v;
     if (v == 1) {
@@ -92,7 +92,7 @@ void BdlOutWin::exit()
 extern "C" void BdlOutDead__vfunc_02(EmyOut *self)
 {
     BdlPos pos;
-    func_001DA228((void *)self->m_objStat, 5, &pos);
+    func_001DA228((ACHRstat *)self->m_objStat, 5, &pos);
     BdlDeadEffParam param;
     param.m_posZ = pos.z;
     param.m_kind = 3;
