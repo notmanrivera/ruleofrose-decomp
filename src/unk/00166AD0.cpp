@@ -294,7 +294,8 @@ extern "C" void func_001670DC(EmyOutView *arg0, float *arg1, float fparg0)
 INCLUDE_ASM("asm/nonmatchings/unk/00166AD0", func_001670DC);
 #endif
 
-// NON_MATCHING: 38/44 differ, 3 relocs differ (size 0xB0, game 0xB8), 14 edits
+// NON_MATCHING: one instruction short (size 0xB4, game 0xB8): the game copies
+// the object ID from $a0 to $v0 before storing it, we store $a0 directly.
 #ifdef NON_MATCHING
 extern "C" void Xvp_func_0020350C(void *, void *) asm("func_0020350C");
 extern "C" void func_00167230(EmyOutView *arg0, int arg1, float fparg0)
@@ -310,22 +311,10 @@ extern "C" void func_00167230(EmyOutView *arg0, int arg1, float fparg0)
 
     sp.unk8 = (int)&arg0->m_unk28;
     sp.unk0 = arg0->m_oid;
-    register GamMan *g PS2_REG("$4") = &D_007812C0;
-    register GamMan *g2 PS2_REG("$2") = g;
     EmyMainView *obj = arg0->m_owner;
     sp.unk10 = obj->m_motSpeed;
-    ACHRstat *p;
-    if (arg1 == 0) {
-        p = g->m_pc;
-    } else {
-        p = g2->m_dog;
-    }
-    register int id PS2_REG("$4") = 0;
-    if (p != 0) {
-        id = p->m_oid;
-    }
-    register int id2 PS2_REG("$2") = id;
-    sp.unk4 = id2;
+    ACHRstat *p = (arg1 == 0) ? D_007812C0.getPCPtr() : D_007812C0.getDogPtr();
+    sp.unk4 = p ? p->m_oid : 0;
     sp.unk14 = fparg0;
     sp.unkC = obj->getType();
     func_001DA07C(arg0->m_achr);
