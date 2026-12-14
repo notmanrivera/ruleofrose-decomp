@@ -840,5 +840,100 @@ def inline_asm_sees_file_scope_code_and_hidden_includes():
     assert code == ["target:", "jr $31"] and funcs == ["g"], (code, funcs)
 
 
+# --- tools/shapes.py (docs/shapes-catalog.md) -------------------------------
+# Listings written by hand for each shape (no game code); the instructions
+# are what ee-gcc 2.96 -Os gives for tests/shapes_probes.cpp.
+
+def _shapes(game, ours):
+    import shapes
+    res, _ = shapes.analyse(shapes.parse_listing(game), shapes.parse_listing(ours))
+    return [f.sid for f in res]
+
+
+@case
+def shapes_ids_match_catalog_headings():
+    # every id has a "### <id>" entry in the catalog and the reverse
+    import re
+    import shapes
+    text = shapes.CATALOG.read_text(encoding="utf-8")
+    heads = set(re.findall(r"^### ([SW]-[\w-]+)\s*$", text, re.M))
+    assert heads == set(shapes.SHAPES), (sorted(heads ^ set(shapes.SHAPES)))
+
+
+@case
+def shapes_store_order_not_constants():
+    # 1/2 stored to +0/+4 against 2/1 to +4/+0: every constant is still
+    # there, so it is statements in another order, not a wrong value
+    g = ("addiu $v0, $zero, 0x1\naddiu $v1, $zero, 0x2\nsw $v0, 0x0($a0)\n"
+         "jr $ra\nsw $v1, 0x4($a0)")
+    o = ("addiu $v0, $zero, 0x2\naddiu $v1, $zero, 0x1\nsw $v0, 0x4($a0)\n"
+         "jr $ra\nsw $v1, 0x0($a0)")
+    ids = _shapes(g, o)
+    assert ids[0] == "S-store-order" and "S-imm" not in ids, ids
+
+
+@case
+def shapes_wrong_offset_is_imm():
+    g = "lw $v0, 0x24($a0)\njr $ra\nnop"
+    o = "lw $v0, 0x28($a0)\njr $ra\nnop"
+    assert _shapes(g, o)[:1] == ["S-imm"], _shapes(g, o)
+
+
+@case
+def shapes_likely_branch():
+    body = ("jal func_000000  # R_MIPS_26 f\nnop\n{b} $v0, $v1, . + 4 + (0x3 << 2)\n"
+            "daddu $v0, $s2, $zero\nsw $s3, 0x10($s1)\njr $ra\nnop")
+    ids = _shapes(body.format(b="bne"), body.format(b="bnel"))
+    assert ids[0] == "S-likely", ids
+
+
+@case
+def shapes_movn_against_branch():
+    g = ("daddu $v0, $a0, $zero\nslt $a0, $zero, $v0\nsw $zero, 0x0($a2)\n"
+         "jr $ra\nmovz $v0, $a1, $a0")
+    o = ("blez $a0, . + 4 + (0x4 << 2)\nnop\ndaddu $a1, $a0, $zero\nsw $zero, 0x0($a2)\n"
+         "jr $ra\ndaddu $v0, $a1, $zero")
+    assert _shapes(g, o)[0] == "S-movn", _shapes(g, o)
+
+
+@case
+def shapes_tail_call():
+    g = ("addiu $sp, $sp, -0x10\naddiu $a0, $a0, 0x1\nsd $ra, 0x0($sp)\nld $ra, 0x0($sp)\n"
+         "j func_000000  # R_MIPS_26 ext_int\naddiu $sp, $sp, 0x10")
+    o = ("addiu $sp, $sp, -0x10\nsd $ra, 0x0($sp)\njal func_000000  # R_MIPS_26 ext_int\n"
+         "addiu $a0, $a0, 0x1\nld $ra, 0x0($sp)\njr $ra\naddiu $sp, $sp, 0x10")
+    assert _shapes(g, o)[0] == "S-tailcall", _shapes(g, o)
+
+
+@case
+def shapes_jump_table():
+    g = ("sltiu $v0, $a0, 0x6\nbeqz $v0, . + 4 + (0x8 << 2)\nsll $v0, $a0, 2\n"
+         "lui $at, %hi(jtbl)\naddu $at, $at, $v0\nlw $v0, %lo(jtbl)($at)\njr $v0\nnop")
+    o = ("beqz $a0, . + 4 + (0x6 << 2)\naddiu $v0, $zero, 0x1\nbeq $a0, $v0, . + 4 + (0x5 << 2)\n"
+         "addiu $v0, $zero, 0x2\nbeq $a0, $v0, . + 4 + (0x4 << 2)\nnop\njr $ra\nnop")
+    assert _shapes(g, o)[0] == "S-switch", _shapes(g, o)
+
+
+@case
+def shapes_reads_match_py_diff():
+    # the format of tools/match.py --diff: a function row, then
+    # "    <mark> <game> | <ours>  # label"; a MATCH row is skipped
+    import shapes
+    text = ("unk/x: 2 of 3 functions match\n"
+            "  0x00100000 func_00100000                               0x10  MATCH\n"
+            "  0x00100010 func_00100010                               0x10  2/4 differ, 2 edits\n"
+            "      blocks: none\n"
+            "    * slt         $v0, $a0, $a1              | sltu        $v0, $a0, $a1\n"
+            "      jr          $ra                        | jr          $ra\n"
+            "    * nop                                    | nop\n")
+    fns = shapes.parse_matchpy(text)
+    assert set(fns) == {"func_00100000", "func_00100010"}, fns
+    g, o, status, notes = fns["func_00100010"]
+    assert [x.mn for x in g] == ["slt", "jr", "nop"] and [x.mn for x in o] == ["sltu", "jr", "nop"]
+    assert status.startswith("2/4") and notes == ["blocks: none"], (status, notes)
+    res, _ = shapes.analyse(g, o)
+    assert res[0].sid == "S-signed", [f.sid for f in res]
+
+
 if __name__ == "__main__":
     sys.exit(1 if FAILS else 0)
