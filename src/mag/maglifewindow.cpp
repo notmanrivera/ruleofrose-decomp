@@ -263,20 +263,14 @@ extern "C" void func_0012FE68(MagLifeWindow *self, int a1, int a2, int a3)
     self->m_unkB0 = (f2 - f1) / ((float)a1);
 }
 
-// NON_MATCHING: 2/35 differ, 2 edits
-#ifdef NON_MATCHING
-#define M2C_FIELD(expr, type, offset) (*(type)((char *)(expr) + (offset)))
 extern "C" void func_0012FEF8(MagLifeWindow *self, int a1, int a2, int a3)
 {
-    register int durationPositive PS2_REG("$3") = a1 > 0;
-#ifdef TARGET_PS2
-    asm("" : "+r"(durationPositive));
-#endif
-    if (!durationPositive) {
-        a1 = 1;
-    }
+    bool durationPositive = a1 > 0;
     if (a2 < 0) {
         a2 = 0;
+    }
+    if (!durationPositive) {
+        a1 = 1;
     }
     if (a3 < 0) {
         a3 = self->m_unkA8;
@@ -302,9 +296,6 @@ extern "C" void func_0012FEF8(MagLifeWindow *self, int a1, int a2, int a3)
     self->m_unkB4 = f0;
     self->m_unkB0 = (f1 - f0) / (float)a1;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/mag/maglifewindow", func_0012FEF8);
-#endif
 
 extern "C" void live__13MagLifeWindow(MagLifeWindow *self)
 {
