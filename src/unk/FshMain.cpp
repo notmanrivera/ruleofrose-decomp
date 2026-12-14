@@ -721,7 +721,64 @@ INCLUDE_RODATA("asm/nonmatchings/unk/FshMain", D_002F0B88);
 
 INCLUDE_RODATA("asm/nonmatchings/unk/FshMain", D_002F0BA0);
 
+// NON_MATCHING: 93/172 differ, 6 relocs differ (size 0x2B0, game 0x2B4), 54 edits
+#ifdef NON_MATCHING
+#include "sdk/math.h"
+extern char D_006FBD80[];
+extern "C" int func_001CBE38(GamMan *, unsigned int);
+extern "C" void func_001442CC(void *);
+
+#define FSH_OFFSET_POS(dst, src, dx, dy, dz) \
+    do { \
+        (dst)[0] = (src)[0] + (dx); \
+        (dst)[1] = (src)[1] + (dy); \
+        (dst)[2] = (src)[2] + (dz); \
+    } while (0)
+
+extern "C" int func_00157230(FshOutAtk *self, int arg1, void *arg2)
+{
+    const char *nodeName = "Bip01 Spine1";
+    float rot[4];
+    float pos[4];
+    float selfPos[4];
+    float pos2[4];
+    float mat[4][4];
+    int hit1;
+    int hit2;
+    int i;
+    int idx = func_001CBE38(&D_007812C0, (unsigned int)arg2);
+    MagScene *scene = (MagScene *)D_006FBD80;
+    DogActor *targetActor = &scene->m_actor[idx];
+    int node = targetActor->getNodeIndexByName(nodeName);
+
+    hit1 = 0;
+    i = 0;
+    targetActor->vfunc17(mat, node);
+    pos2[0] = mat[3][0];
+    pos2[2] = mat[3][2];
+    pos2[1] = mat[3][1];
+    rot[1] = scene->m_actor[func_001CBE38(&D_007812C0, (unsigned int)self->m_unk00)].func_0010A650();
+    func_00166B74(self, selfPos);
+    do {
+        float dist = (float)(i++) * 20.0f + -30.0f;
+        FSH_OFFSET_POS(pos, selfPos, sinf(rot[1]) * dist, 0.0f, cosf(rot[1]) * dist);
+        hit1 |= func_00169A98(pos, pos2, func_001D4A3C(&D_007812C0, (int)arg2, 0) + 10.0f);
+    } while (i < 4);
+    hit2 = 0;
+    if (arg1 == 1) {
+        func_001442CC(mat);
+        i = 0;
+        do {
+            float dist = (float)(i++) * 20.0f + -30.0f;
+            FSH_OFFSET_POS(pos, selfPos, sinf(rot[1]) * dist, 0.0f, cosf(rot[1]) * dist);
+            hit2 |= func_00169A98(pos, mat[0], mat[0][3] + 10.0f);
+        } while (i < 4);
+    }
+    return (hit1 | hit2) != 0;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/unk/FshMain", func_00157230);
+#endif
 
 extern "C" void FshOutWait__vfunc_02(FshOutWait *self)
 {
