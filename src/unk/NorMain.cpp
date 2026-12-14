@@ -10,7 +10,7 @@ extern "C" int func_0015122C(NorMain *);
 extern "C" int func_0015130C(NorMain *);
 extern "C" int func_00151314(NorMain *);
 extern "C" int func_00151328(NorMain *);
-extern "C" void func_001DA228(void *, int, void *);
+extern "C" void func_001DA228(ACHRstat *, int, void *);
 extern "C" int func_00169BAC(float, float, int, int, void *);
 extern "C" void func_001CB460(void *, int, unsigned short *);
 struct NorStateTable {
@@ -68,7 +68,7 @@ struct NorInitParam {
 };
 
 void *operator new(unsigned int size);
-extern "C" void func_001DA740(void *obj, int kind, void *param);
+extern "C" void func_001DA740(ACHRstat *, int, void *);
 extern "C" void X_dtor_7EmyMain(EmyMain *, int) asm("_$_7EmyMain");
 extern "C" int func_00166198(...);
 extern "C" int func_0016968C(void *, int);
@@ -151,9 +151,9 @@ extern "C" void func_00150B24(NorMain *self, const NorInitParam *arg1)
     out->m_vtbl = &_vt$10NorOutTest;
     self->m_outs[8] = out;
 
-    func_001DA228(self->m_objStat, 0x18, &param);
+    func_001DA228((ACHRstat *)self->m_objStat, 0x18, &param);
     param.m_unk04 = c3;
-    func_001DA740(self->m_objStat, 0x18, &param);
+    func_001DA740((ACHRstat *)self->m_objStat, 0x18, &param);
     self->m_unk230 = 0;
     self->m_unk238 = 0;
     self->m_unk23C = 0;
@@ -344,7 +344,7 @@ extern "C" int func_00151328(NorMain *self)
     int r1;
     int r2;
 
-    func_001DA228(self->m_objStat, 0x5F, &dist);
+    func_001DA228((ACHRstat *)self->m_objStat, 0x5F, &dist);
     if (D_007812C0.m_pc != 0) {
         oid = D_007812C0.m_pc->m_oid;
     } else {
@@ -406,7 +406,7 @@ extern "C" int NorMain__vfunc_07(NorMain *self)
     if (self->m_unk1E8 >= 0xE11) {
         flag = 1;
     }
-    func_001DA228(self->m_objStat, 0x1B, &sp0);
+    func_001DA228((ACHRstat *)self->m_objStat, 0x1B, &sp0);
     if (sp0 < ((unsigned int)self->m_unk236 >> 1)) {
         flag = 1;
     }
