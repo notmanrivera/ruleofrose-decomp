@@ -1626,18 +1626,20 @@ extern "C" void func_0019B7F4(MnuStock *stock)
 INCLUDE_ASM("asm/nonmatchings/unk/MnuDiary", func_0019B7F4);
 #endif
 
-// NON_MATCHING: 66/77 differ, 5 relocs differ (size 0x134, game 0x144), 22 edits
+// NON_MATCHING: 9/81 differ, 12 edits: the constant 4 kept for m_max[page] is
+// set after i = 0 in the game, the slot address adds the other way round, and
+// the else branch sets up the second call's arguments in another order.
 #ifdef NON_MATCHING
 extern "C" void func_0019DCBC(MnuStock *, int, int, int);
 extern "C" void func_0019BD6C(MnuStock *self)
 {
-    register MnuStock *stock PS2_REG("$17") = self;
-    int cursor = stock->m_cursor[1];
-    register int index PS2_REG("$19") = 0;
+    int page = 1;
+    int cursor = self->m_cursor[page];
+    int index = 0;
     if (cursor == 0) {
-        index = stock->m_cursor[3];
-    } else if (stock->m_stockCount >= stock->m_max[1]) {
-        int *first = &stock->m_cursor[3];
+        index = self->m_cursor[3];
+    } else if (self->m_stockCount >= self->m_max[page]) {
+        int *first = &self->m_cursor[3];
         index = *first - cursor;
         if (index < 0) {
             *first = cursor;
@@ -1646,29 +1648,29 @@ extern "C" void func_0019BD6C(MnuStock *self)
     }
 
     register int i PS2_REG("$18") = 0;
-    if (stock->m_max[1] > 0) {
+    if (self->m_max[page] > 0) {
         register int nextIndex PS2_REG("$20") = index + 1;
         do {
-            register int nextRow PS2_REG("$21") = i + 1;
+            int nextRow = i + 1;
             register int *slot PS2_REG("$16");
             if (i == 0) {
-                slot = &stock->m_unk10C4[0];
+                slot = &self->m_unk10C4[0];
                 index = nextIndex;
-                func_0019DBC8(stock, *slot, 0);
-                func_0019DCBC(stock, *slot + 9, 0, 0);
+                func_0019DBC8(self, *slot, 0);
+                func_0019DCBC(self, *slot + 9, 0, 0);
             } else {
-                slot = &stock->m_unk10C4[i];
-                func_0019DBC8(stock, *slot, index);
+                slot = &self->m_unk10C4[i];
+                func_0019DBC8(self, *slot, index);
                 int oldIndex = index;
                 index = nextIndex;
-                func_0019DCBC(stock, *slot + 9, i, oldIndex);
+                func_0019DCBC(self, *slot + 9, i, oldIndex);
             }
             i = nextRow;
             nextIndex = index + 1;
-        } while (i < stock->m_max[1]);
+        } while (i < self->m_max[page]);
     }
 
-    func_0019B384(stock, -2);
+    func_0019B384(self, -2);
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/unk/MnuDiary", func_0019BD6C);
