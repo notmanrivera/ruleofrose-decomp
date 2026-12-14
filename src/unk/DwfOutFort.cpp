@@ -23,7 +23,7 @@ extern "C" float func_00167E38(EmyOut *);
 extern "C" void func_001687BC(EmyOut *, int, int);
 extern "C" void func_0016913C(EmyOut *);
 extern "C" void func_001694CC(EmyOut *, int);
-extern "C" int func_00169BAC(int, int, int, float, float);
+extern "C" int func_00169BAC(int, int, void *, float, float);
 extern "C" int func_001CBE38(void *, int);
 extern "C" float X_sinf(float) asm("sinf");
 extern "C" float X_cosf(float) asm("cosf");
@@ -61,7 +61,7 @@ void DwfOutFort::exit()
 
 extern "C" int func_00161AAC(DwfOutFort *self)
 {
-    if (func_00169BAC(1, self->m_targetOid, self->m_objStat, D_002F1148[self->m_unk38] + 20.0f, 0.39269906282424927f) != 0) {
+    if (func_00169BAC(1, self->m_targetOid, (void *)self->m_objStat, D_002F1148[self->m_unk38] + 20.0f, 0.39269906282424927f) != 0) {
         func_001694CC(self, 0xB);
         func_001687BC(self, 0x48, 0);
         self->m_unk3C = 0;
@@ -230,7 +230,7 @@ extern "C" int func_00161F28(DwfOutIrritate *self)
     func_0016A6B4(sp10);
     float range = func_00161DA8();
     int oid = D_007812C0.m_pc ? D_007812C0.m_pc->m_oid : 0;
-    if (func_00169BAC(0, oid, self->m_objStat, range, 3.1415926f) != 0) {
+    if (func_00169BAC(0, oid, (void *)self->m_objStat, range, 3.1415926f) != 0) {
         int i = 0;
         self->m_unk40 = 0;
     loop:
