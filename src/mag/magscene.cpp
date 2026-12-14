@@ -7,6 +7,7 @@
 #include "utl/utltm2.h"
 #include "bed/bedmemory.h"
 #include "sdk/math.h"
+struct MagLifePC;
 extern "C" float func_002337E0(const float *, const float *, const float *, float *);
 void vecNormalize(float *v);
 extern "C" void func_00130258(MagLifeWindow *w, int a, int b, const char *str, int d);
@@ -57,9 +58,9 @@ extern "C" void func_001BFF28(void *thePage, int theA);
 extern "C" void func_001BFF5C(void *thePage, int theA);
 extern "C" void func_001BFF64(void *thePage, int theA);
 extern "C" void func_001C047C(void *thePage, int theA);
-extern "C" void setActor__9MagLifePCP8DogActorii(void *thePC, DogActor *theActor, int theNo, int theType);
+extern "C" void setActor__9MagLifePCP8DogActorii(MagLifePC *, DogActor *, int, int);
 extern "C" void setActor__10MagLifeBwnP8DogActorii(void *theBwn, DogActor *theActor, int theNo, int theType);
-extern "C" void func_0011DD40(void *thePC);
+extern "C" void func_0011DD40(MagLifePC *);
 extern "C" void func_00132430(MagScene *self, int theNo);
 extern "C" void transform__11DogEntityEx(void *theCamera);
 extern const char D_002ED570[];
