@@ -8,6 +8,10 @@ and Xenosaga's [MATCHING-PLAYBOOK.md](https://github.com/LinuxJessi/decomp-compa
 same compiler. Theirs use `-O2`, ours `-Os`: treat their items as ideas to
 check, not facts about this game.
 
+Starting from the diff instead of the fix: `docs/shapes-catalog.md` lists
+the same changes by asm symptom, with counts and commits, and
+`tools/shapes.py` names the likely ones for a `match.py --diff`.
+
 **How to work:** one hypothesis per check; after 4 checks in a row that do
 not lower the "edits" count, change approach or move on. Do not read the
 whole `src/<file>.cpp`: work.py's scratch file has the draft, the twin, the
@@ -22,10 +26,13 @@ techniques that keep paying off get promoted into this list.
 ## Branches: `bnel`/`beql` (likely) vs `bne`/`beq`
 
 - **`throw()` on the callees near the branch** (`ASM_NOTHROW`, include/ror.h):
-  a callee known not to throw lets reorg use the likely form with the
-  target's first instruction in the slot. A function compiled earlier in the
+  it changes the branch next to the call. In every recorded case the nothrow
+  callee gave the plain branch with a useful slot and the may-throw one the
+  likely form (func_0012B870, func_001D544C, func_001B64C4, func_001D480C;
+  `tests/shapes_probes.cpp` p_likely), but it depends on the code around it,
+  so try each nearby callee on and off. A function compiled earlier in the
   file counts as nothrow; an `INCLUDE_ASM` one does not, so its declaration
-  needs `ASM_NOTHROW`. Try it on each nearby callee, on or off.
+  needs `ASM_NOTHROW`.
 - Invert the `if`/`else` (test the opposite condition, swap the arms).
 - `if (f() == 0) { ...; return N; } return 0;` gives `bnel` with zero in the
   slot; `if (f() != 0) return 0; ...` gives a plain `bne`.
