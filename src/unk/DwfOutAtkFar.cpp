@@ -44,7 +44,7 @@ extern "C" void func_00160E44(DwfOutWin *);
 extern "C" void func_00166AD0(...);
 extern "C" void func_00166DA4(EmyOut *, int);
 extern "C" void func_00166EB4(EmyOut *, int);
-extern "C" void func_00166F50(EmyOut *, int, float);
+extern "C" int func_00166F50(EmyOut *, int, float);
 extern "C" void func_001680A0(EmyOut *, int, int);
 extern "C" void func_001687BC(EmyOut *, int, int);
 extern "C" int func_001694CC(EmyOut *, int);
