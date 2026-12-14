@@ -1413,7 +1413,8 @@ extern "C" void func_001959EC(MnuMap *arg0, float *arg1)
     arg1[0] = var_f1;
 }
 
-// NON_MATCHING: 24/81 differ, 4 relocs differ, 9 edits
+// NON_MATCHING: 2/81 differ, 2 edits: the game computes count - 2 before the
+// count > 0 test that picks the third loop's start; here they are swapped.
 #ifdef NON_MATCHING
 extern "C" float func_00196790(MnuMap *arg0);
 extern "C" int func_00195A34(MnuMap *arg0)
@@ -1440,16 +1441,19 @@ extern "C" int func_00195A34(MnuMap *arg0)
         func_00194370(arg0, i + 2);
         i++;
     }
-    i = 0;
-    if (count > 0) {
-        i = count - 2;
+    i = (count > 0) ? count - 2 : 0;
+    /* The game tests limit + 2 on every pass, so this loop is not one that
+       the loop optimizer sees (it would move limit + 2 out of the loop). */
+    goto test;
+body:
+    if (func_001943D8(arg0, i + 2) == 0) {
+        sprintf(sp, "%s_%02d.tm2\0\0\0\0", arg0->m_unk110->m_texPrefix, i + 1);
+        func_0019397C(arg0, (char *)sp, 4, i + 2);
     }
-    while (i < limit + 2 && i < arg0->m_unk110->m_tileCount) {
-        if (func_001943D8(arg0, i + 2) == 0) {
-            sprintf(sp, "%s_%02d.tm2\0\0\0\0", arg0->m_unk110->m_texPrefix, i + 1);
-            func_0019397C(arg0, (char *)sp, 4, i + 2);
-        }
-        i++;
+    i++;
+test:
+    if (i < limit + 2 && i < arg0->m_unk110->m_tileCount) {
+        goto body;
     }
     return 1;
 }
