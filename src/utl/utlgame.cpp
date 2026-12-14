@@ -12,6 +12,8 @@ extern const char D_002E57A8[];
 extern const char D_002E5728[];
 #include "game/gamman.h"
 #include "game/gamtrg.h"
+#include "mag/magscene.h"
+extern MagScene D_006FBD80;
 struct DogEntityStub_3510 {
     unsigned char m_unk00[0x94];
     virtual void X__vfunc_01();
@@ -57,11 +59,18 @@ static inline int getNodeIndexByName_3510(DogActorStub_3510 *self, const char *p
 extern const char D_002E5808[];
 extern const char D_002E5830[];
 struct UtlEnemyInfo {
-    unsigned char m_unk00[0x30];
-    float m_dist;
-    float m_ang;
-    unsigned char m_unk38[0x8];
+    DogVector m_pos;                // +0x00: the spine node's position (vfunc18)
+    DogVector m_model_pos;          // +0x10: the model's position
+    int m_oid;                      // +0x20
+    int m_uid;                      // +0x24
+    int m_chrID;                    // +0x28
+    float m_unk2C;                  // +0x2C
+    float m_dist;                   // +0x30
+    float m_ang;                    // +0x34
+    int m_unk38;                    // +0x38
+    int m_flg;                      // +0x3C
 };
+STATIC_ASSERT(sizeof(UtlEnemyInfo) == 0x40, UtlEnemyInfo_size);
 struct UtlEnemyInfoBuf {
     enum { MAX_INFO = 0x20 };
     UtlEnemyInfo m_info[MAX_INFO];
@@ -550,7 +559,59 @@ extern "C" int func_00103654(UtlEnemyInfoBuf &theInfo, float theR)
 
 INCLUDE_ASM("asm/nonmatchings/utl/utlgame", func_0010376C);
 
+// NON_MATCHING: 134/136 differ, 8 relocs differ (size 0x220, game 0x23C), 99 edits
+#ifdef NON_MATCHING
+extern "C" int func_00103A90(UtlEnemyInfoBuf *theOut, int theFlg)
+{
+    GamList<ACHRstat *> *list = D_007812C0.getAchrListPtr();
+    int count = 0;
+
+    theOut->m_count = 0;
+    GamList<ACHRstat *>::iterator end = list->end();
+    GamList<ACHRstat *>::iterator it = list->begin();
+    if (it != end) {
+        for (; it != end; it++) {
+            ACHRstat *chr = *it;
+            int oid = chr->getOID();
+            if ((((unsigned int)oid >> 0x17) & 0x1F) == 2) {
+                unsigned int flg = chr->getFlg();
+                if (theFlg) {
+                    if (flg & 0x2000) {
+                        continue;
+                    }
+                } else if (flg & 0x400) {
+                    continue;
+                }
+                UtlEnemyInfo *p = &theOut->m_info[count];
+                p->m_flg = flg;
+                p->m_oid = oid;
+                p->m_uid = chr->getUID();
+                int chrID = chr->getChrID();
+                p->m_chrID = chrID;
+                if ((unsigned int)chrID < 0x80U) {
+                    DogActor *actor = D_006FBD80.getActor(chrID);
+                    p->m_model_pos = actor->m_unk40;
+                    int node = actor->getNodeIndexByName(D_002E57C8);
+                    if (node >= 0) {
+                        actor->vfunc18(p->m_pos, node);
+                    } else {
+                        p->m_pos = actor->m_unk40;
+                    }
+                    p->m_unk2C = func_001638FC(&D_007B2140, oid);
+                }
+                count++;
+                if (count >= UtlEnemyInfoBuf::MAX_INFO) {
+                    break;
+                }
+            }
+        }
+    }
+    theOut->m_count = count;
+    return count;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/utl/utlgame", func_00103A90);
+#endif
 
 struct UtlEnemySub { int m_oid; int m_uid; };
 struct UtlEnemyInfo2 { float m_pos[4]; unsigned char m_unk10[0x10]; UtlEnemySub m_sub; unsigned char m_unk28[0x18]; };
