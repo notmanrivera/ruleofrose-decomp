@@ -4,6 +4,10 @@
 #include "game/gamman.h"
 #include "mag/magsystem.h"
 #include "game/gamtrg.h"
+extern "C" float func_001D7DE4(GamMan *, float *);
+extern "C" int func_001CFBE4(int, unsigned int, int);
+extern "C" int func_001C8DC8(GamMan *, unsigned int);
+extern "C" void func_001DA740(ACHRstat *, int, void *);
 extern "C" void func_001DA228(ACHRstat *, int, void *);
 extern "C" int func_001CBEDC(GamMan *, unsigned int);
 extern "C" void func_00133144(int, int, int, int, int, unsigned int, float);
@@ -868,7 +872,59 @@ INCLUDE_RODATA("asm/nonmatchings/unk/00166AD0", D_002F1C70);
 
 INCLUDE_RODATA("asm/nonmatchings/unk/00166AD0", D_002F1C78);
 
-INCLUDE_ASM("asm/nonmatchings/unk/00166AD0", func_0016913C);
+struct EmyOut;
+extern "C" void func_0016913C(EmyOut *rawArg0)
+{
+    EmyOutView *arg0 = (EmyOutView *)rawArg0;
+    unsigned short sp0;
+    unsigned int sp4;
+    float offset[4];
+    float pos[4];
+    float mat[16];
+
+    int actorIdx = func_001CBE38(&D_007812C0, arg0->m_oid);
+    func_001DA228(arg0->m_achr, 0x67, &sp4);
+    if (sp4 != 0) {
+        cModel *model = (cModel *)cActor(actorIdx);
+        const char *name = "p_hn_r";
+        if (!((DogModel *)model)->m_i3r_root) {
+            ror_assert(D_002F19F0, 305, D_002F1A00);
+        }
+        if (!name) {
+            ror_assert(D_002F19F0, 305, D_002F1A10);
+        }
+        int node = func_0022B3D8(((DogModel *)model)->m_i3r_root, name);
+        func_001D1410(&D_007812C0, sp4, 0x04000000);
+        int childIdx = func_001CBE38(&D_007812C0, sp4) & 0xFFFF;
+        D_006E9840.attachActor(childIdx, -1, 0);
+        func_00133144((int)D_006FBD80, childIdx, 1, 0, 0x100, sp4, 0.016666694f);
+        offset[0] = 0.0f;
+        offset[1] = 0.0f;
+        offset[2] = 0.0f;
+        model->X__vfunc_136(mat, node);
+        pos[1] = mat[13];
+        pos[0] = mat[12] + offset[0];
+        pos[2] = mat[14] + offset[2];
+        pos[1] = func_001D7DE4(&D_007812C0, pos) + offset[1];
+        func_001CFBE4((int)&D_007812C0, sp4, (int)pos);
+        int uid = func_001CBEDC(&D_007812C0, sp4);
+        sp0 = uid;
+        if (uid == 0xA2E) {
+            arg0->m_owner->m_mot[0] = 1;
+            arg0->m_owner->m_mot[2] = 3;
+            arg0->m_owner->m_mot[11] = 8;
+            register int mot12 PS2_REG("$6") = 9;
+            arg0->m_owner->m_mot[12] = mot12;
+        }
+        if (func_001C8DC8(&D_007812C0, sp4) != 0) {
+            func_001D10D0(&D_007812C0, sp4, 0x10);
+        }
+        sp0 = 0xA00;
+        func_001DA740(arg0->m_achr, 0x66, &sp0);
+        sp4 = 0;
+        func_001DA740(arg0->m_achr, 0x67, &sp4);
+    }
+}
 
 INCLUDE_RODATA("asm/nonmatchings/unk/00166AD0", D_002F1C88);
 
