@@ -695,12 +695,12 @@ extern "C" int func_0010376C(UtlEnemyInfoBuf *theOut, const float *thePos, float
                 q->m_chrID = chrID;
                 if ((unsigned int)chrID < 0x80U) {
                     DogActor *actor = D_006FBD80.getActor(chrID);
-                    p->m_model_pos = actor->m_unk40;
+                    p->m_model_pos = actor->m_pos;
                     int node = nodeIndexByName_376C(actor, D_002E57C8);
                     if (node >= 0) {
                         actor->vfunc18(p->m_pos, node);
                     } else {
-                        p->m_pos = actor->m_unk40;
+                        p->m_pos = actor->m_pos;
                     }
                     if (theMode == 0) {
                         q->m_unk2C = 0.0f;
@@ -766,12 +766,12 @@ extern "C" int func_00103A90(UtlEnemyInfoBuf *theOut, int theFlg)
                 p->m_chrID = chrID;
                 if ((unsigned int)chrID < 0x80U) {
                     DogActor *actor = D_006FBD80.getActor(chrID);
-                    p->m_model_pos = actor->m_unk40;
+                    p->m_model_pos = actor->m_pos;
                     int node = actor->getNodeIndexByName(D_002E57C8);
                     if (node >= 0) {
                         actor->vfunc18(p->m_pos, node);
                     } else {
-                        p->m_pos = actor->m_unk40;
+                        p->m_pos = actor->m_pos;
                     }
                     p->m_unk2C = func_001638FC(&D_007B2140, oid);
                 }
