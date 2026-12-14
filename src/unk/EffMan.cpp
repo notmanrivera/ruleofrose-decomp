@@ -521,30 +521,25 @@ int EffMan::findFreeEntry()
     return -1;
 }
 
-// NON_MATCHING: 12/48 differ, 1 reloc differs (size 0xC0 == game 0xC0), 8 edits
-#ifdef NON_MATCHING
 extern "C" int func_0017820C(EffMan *self, int arg1, const char *arg2, void *arg3)
 {
     EffLoadInfo info;
-    int ret = -1;
     func_00177F54(arg1, info.name, arg2);
-    if (info.name[0] != 0) {
-        int res = self->findEntryByName(arg1, info.name);
-        if (res != -1) {
-            return res;
-        }
-        int idx = self->findFreeEntry();
-        info.arg1 = arg1;
-        info.arg3 = arg3;
-        info.entry = &self->m_entries[idx];
-        if (func_001782CC(self, &info) != 0) {
-            ret = idx;
-        }
+    if (info.name[0] == 0) {
+        return -1;
     }
-    return ret;
+    int idx = self->findEntryByName(arg1, info.name);
+    if (idx != -1) {
+        return idx;
+    }
+    idx = self->findFreeEntry();
+    info.arg1 = arg1;
+    info.arg3 = arg3;
+    info.entry = &self->m_entries[idx];
+    if (func_001782CC(self, &info) == 0) {
+        idx = -1;
+    }
+    return idx;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/unk/EffMan", func_0017820C);
-#endif
 
 INCLUDE_ASM("asm/nonmatchings/unk/EffMan", func_001782CC);
