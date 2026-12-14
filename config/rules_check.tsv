@@ -16,7 +16,7 @@ mag/maglifebwnmode	1	9	0
 mag/maglifefadekey	1	6	3
 mag/maglifemenu	30	31	0
 mag/maglifemenusp	2	8	0
-mag/maglifepc	7	6	0
+mag/maglifepc	7	5	0
 mag/maglifepc2	0	24	0
 mag/maglifepc3	0	1	0
 mag/maglifepcbtl	1	11	0
@@ -78,10 +78,10 @@ unk/EffMan	1	18	0
 unk/EffWater1	4	17	0
 unk/EmyOut	0	27	0
 unk/EventTestTask	0	5	0
-unk/FshMain	6	37	0
+unk/FshMain	6	36	0
 unk/GotMain	6	26	0
 unk/GrgMain	6	17	0
-unk/HfmMain	27	46	0
+unk/HfmMain	27	45	0
 unk/MagLifeBwnModeSit	1	20	0
 unk/MagLifeWindowDebug	11	15	0
 unk/MnuDiary	3	30	0
