@@ -1062,7 +1062,8 @@ extern "C" void liveActivateExec__9EffWater1(EffWater1 *arg0)
     }
 }
 
-// NON_MATCHING: 37/117 differ, 50 edits
+// NON_MATCHING: 4/117 differ, 4 edits: the color's x and y loads take
+// $f4/$f3 in the game and $f3/$f4 here (register allocation only).
 #ifdef NON_MATCHING
 struct WaterNodeParam {
     char unk00[0x10];
@@ -1103,8 +1104,8 @@ extern "C" void renderPreMain__9EffWater1PQ24Eff011RENDERPARAM(EffWater1 *arg0, 
             tmp.unk18 = c2;
             tmp.unk1C = c3;
             tmp.unk20 = 1.0f;
-            tmp.unk25 = 1;
             tmp.unk24 = 1;
+            tmp.unk25 = 1;
             dst = tmp;
         }
 
