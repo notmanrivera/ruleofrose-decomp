@@ -112,7 +112,7 @@ void func_00215BB4(float *theVec);
 extern "C" void func_0011AB40(MagLifePC *self)
 {
     self->func_0011A130();
-    *(MagPCSubMode *)&self->m_unk00 = *(MagPCSubMode *)&self->m_last0;
+    *(MagPCSubMode *)&self->m_no = *(MagPCSubMode *)&self->m_last0;
     *(u_long128 *)&self->m_last0 = U128_ZERO;
     func_0011C2AC(self, 0);
 }
@@ -172,7 +172,7 @@ extern "C" int func_0011ACF4(MagLifePC *self, BedPad *thePad)
     if (self->m_health_stat >= 3) {
         return 0;
     }
-    int k = self->m_unk00;
+    int k = self->m_no;
     if (k < 7 || (k >= 0xA && k <= 0xB)) {
         if (k == 0xA) {
             return -1;
@@ -211,16 +211,16 @@ extern "C" void live__9MagLifePC(MagLifePC *self)
         } else if (scene->m_shadow_fade < 1.0f) {
             scene->m_shadow_fade += 0.05f;
         }
-        self->m_unk04++;
+        self->m_frame++;
         self->func_0011A738(&D_002E9EF8);
-        if (self->m_unk00 == 0xB) {
+        if (self->m_no == 0xB) {
             func_0012CB50(self);
         } else {
             MagLifePCMode *mode = self->m_current_mode_ptr;
             if (mode != 0) {
                 mode->live(*self);
             } else {
-                func_0011C1E8(self, self->m_unk00, 0, 0);
+                func_0011C1E8(self, self->m_no, 0, 0);
             }
         }
         self->m_frames++;
@@ -239,7 +239,7 @@ extern "C" int func_0011AF04(MagLifePC *self)
 
 extern "C" int func_0011AF10(MagLifePC *self)
 {
-    if (self->m_unk00 == 0x17) return self->m_unk04;
+    if (self->m_no == 0x17) return self->m_frame;
     return -1;
 }
 
@@ -633,7 +633,7 @@ extern "C" void MagLifePC__vfunc_16(MagLifePC *self, BedPad *thePad)
     if (self->m_actor == 0) {
         return;
     }
-    int mode = self->m_unk00;
+    int mode = self->m_no;
     if (mode < 1 || mode > 0xB) {
         return;
     }
@@ -644,7 +644,7 @@ extern "C" void MagLifePC__vfunc_16(MagLifePC *self, BedPad *thePad)
         func_0011DD40(self);
         if (self->m_prev_aim_input == 0) {
             func_0011C1E8(self, 0xB, 0, 0);
-            self->m_unk08 = 0;
+            self->m_data = 0;
             return;
         }
         if (self->m_unkDC == 0) {
@@ -778,11 +778,11 @@ extern "C" int message__9MagLifePCiiPv(MagLifePC *self, int theMsg, int theArg, 
         break;
     case 22:
         if (self->m_actor != 0) {
-            if (self->m_unk00 == 9) {
+            if (self->m_no == 9) {
                 return 1;
             }
-            if (self->m_unk00 == 0xE) {
-                if (self->m_unk08 == 4 || self->m_unk08 == 5 || self->m_unk08 == 0x11) {
+            if (self->m_no == 0xE) {
+                if (self->m_data == 4 || self->m_data == 5 || self->m_data == 0x11) {
                     return 1;
                 }
             }
@@ -852,7 +852,7 @@ extern "C" void func_0011BC64(MagLifePC *self)
 #line 1666
     if ((unsigned int)self->m_submode_level >= 4)
         ror_assert(D_002E9F28, 1666, "m_submode_level >= 0 && m_submode_level < MAX_SUBMODE_STACK");
-    ((MagPCSubMode *)self->m_submode_stack)[self->m_submode_level] = *(MagPCSubMode *)&self->m_unk00;
+    ((MagPCSubMode *)self->m_submode_stack)[self->m_submode_level] = *(MagPCSubMode *)&self->m_no;
     self->m_submode_level++;
 }
 
@@ -863,7 +863,7 @@ extern "C" void func_0011BCD8(MagLifePC *self)
     if ((unsigned int)(self->m_submode_level - 1) >= 4)
         ror_assert(D_002E9F28, 1674, "m_submode_level > 0 && m_submode_level <= MAX_SUBMODE_STACK");
     self->m_submode_level--;
-    *(MagPCSubMode *)&self->m_unk00 = ((MagPCSubMode *)self->m_submode_stack)[self->m_submode_level];
+    *(MagPCSubMode *)&self->m_no = ((MagPCSubMode *)self->m_submode_stack)[self->m_submode_level];
 }
 
 
@@ -967,8 +967,8 @@ MagLifePC::MagLifePC()
       m_weapon(0)
 {
     func_0011A144(D_002961E0);
-    m_unk04 = -1;
-    m_unk00 = -1;
+    m_frame = -1;
+    m_no = -1;
     m_unk1FC = cosf(5.0f * DOG_PI / 180.0f);
     m_unk200 = cosf(89.0f * DOG_PI / 180.0f);
 }
@@ -977,7 +977,7 @@ extern "C" void func_0011C1E8(MagLifePC *self, int theMode, int theA, int theFor
 {
 #line 2340
     if (theMode < 0) ror_assert(D_002E9F28, 2340, "theMode >= 0");
-    if (self->m_unk00 == theMode && theMode != 0 && !theForce) {
+    if (self->m_no == theMode && theMode != 0 && !theForce) {
         return;
     }
     self->func_0011A130();
@@ -990,7 +990,7 @@ extern "C" void func_0011C2AC(MagLifePC *self, int theA)
 {
     self->m_unk114 = 9999.0f;
     self->m_frames = 0;
-    switch (self->m_unk00) {
+    switch (self->m_no) {
     case 0:
         self->m_current_mode_ptr = &self->m_mode_null;
         break;

@@ -96,7 +96,7 @@ int MagLifePC::func_0011E080()
 
 extern "C" int func_0011E0AC(MagLifePC *arg0)
 {
-    int temp_a0 = arg0->m_unk00;
+    int temp_a0 = arg0->m_no;
     int var_v1 = 0;
     if (((unsigned int) (temp_a0 - 1) < 0xAU) || (temp_a0 == 0xE)) {
         var_v1 = 1;

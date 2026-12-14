@@ -1612,7 +1612,7 @@ int MagSystem::func_00118FEC()
 {
     MagLifePC *pc = &m_scene.m_pc;
     int r;
-    switch (pc->m_unk00) {
+    switch (pc->m_no) {
     case 5:
     case 6:
         r = 1;

@@ -341,7 +341,7 @@ extern "C" int func_001233F4(MagLifeBwn *arg0, int arg1, int arg2, int arg3)
     if (arg1 < 0) {
         Xiiii_ror_assert((int) D_002EB870, 0x10E, (int) "theMode >= 0");
     }
-    if ((arg0->m_unk00 != arg1) || (var_v0 = 0, (arg1 == 0))) {
+    if ((arg0->m_no != arg1) || (var_v0 = 0, (arg1 == 0))) {
         arg0->vfunc16(arg1, arg2, arg3);
         func_00125704(arg0, 0);
         var_v0 = 1;
@@ -534,7 +534,7 @@ extern "C" void live__10MagLifeBwn(MagLifeBwn *arg0)
         return;
     }
     arg0->m_unkCBC = arg0->m_unkCB8;
-    arg0->m_unk04++;
+    arg0->m_frame++;
     arg0->m_unkCB8 = func_001252C4(arg0);
     arg0->func_0011A738(D_002EBB40);
     func_001249B4(arg0);
@@ -725,16 +725,16 @@ extern "C" int func_00125704(MagBwn *self, int theA)
         return 1;
     }
 
-    if (self->m_unk00 != 0) {
-        *(long long *)&self->m_last0 = *(long long *)&self->m_unk00;
-        *(long long *)&self->m_last2 = *(long long *)&self->m_unk08;
+    if (self->m_no != 0) {
+        *(long long *)&self->m_last0 = *(long long *)&self->m_no;
+        *(long long *)&self->m_last2 = *(long long *)&self->m_data;
     }
-    *(long long *)&self->m_unk00 = *(long long *)next;
-    *(long long *)&self->m_unk08 = *(long long *)&self->m_nextMode[2];
+    *(long long *)&self->m_no = *(long long *)next;
+    *(long long *)&self->m_data = *(long long *)&self->m_nextMode[2];
     next[1] = -1;
     next[0] = -1;
 
-    switch (self->m_unk00) {
+    switch (self->m_no) {
     case 0:
         self->m_unkCEC = &self->m_modeNull;
         break;

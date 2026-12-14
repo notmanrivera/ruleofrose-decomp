@@ -173,13 +173,13 @@ extern "C" float func_00119FB0(MagLifeControlChara *self)
 
 void MagLifeControlChara::vfunc09(int theA, int theB)
 {
-    if (m_unk00) {
-        *(long long *)&m_last0 = *(long long *)&m_unk00;
-        *(long long *)&m_last2 = *(long long *)&m_unk08;
+    if (m_no) {
+        *(long long *)&m_last0 = *(long long *)&m_no;
+        *(long long *)&m_last2 = *(long long *)&m_data;
     }
-    m_unk08 = theB;
-    m_unk00 = theA;
-    m_unk04 = -1;
+    m_data = theB;
+    m_no = theA;
+    m_frame = -1;
 }
 
 extern "C" void func_0011A010(MagLifeControlChara *self, int theState)
@@ -616,7 +616,7 @@ void MagLifeControlChara::func_0011A738(int *theSounds)
             return;
     }
     ASSERT(sndid < 12);
-    int sound = theSounds[sndid] + ((m_unk04 / 13) & 1);
+    int sound = theSounds[sndid] + ((m_frame / 13) & 1);
     if (sound < 0)
         return;
     func_0011A704(sound);
@@ -628,11 +628,11 @@ void MagLifeControlChara::func_0011A888()
 #ifdef TARGET_PS2
     volatile u_long128 *state = (volatile u_long128 *)&m_state;
 #endif
-    m_unk10 = 1;
+    m_mask = 1;
 #ifdef TARGET_PS2
-    *(u_long128 *)&m_unk00 = 0;
+    *(u_long128 *)&m_no = 0;
 #else
-    m_unk00 = m_unk04 = m_unk08 = m_unk0C = 0;
+    m_no = m_frame = m_data = m_unk0C = 0;
 #endif
     *(void **)((char *)this + 0x14) = vtbl_MagLifeControlChara;
 #ifdef TARGET_PS2
@@ -640,7 +640,7 @@ void MagLifeControlChara::func_0011A888()
 #else
     m_last0 = m_last1 = m_last2 = m_last3 = 0;
 #endif
-    m_unk04 = -1; m_unk00 = 0;
+    m_frame = -1; m_no = 0;
     m_hide = 0; m_scene = 0;
 #ifdef TARGET_PS2
     *state = 0;
@@ -653,7 +653,7 @@ void MagLifeControlChara::func_0011A888()
 
 void MagLifeBillboard::live()
 {
-    m_unk04++;
+    m_frame++;
     ASSERT(m_scene);
 
     MagScene *scene = m_scene;

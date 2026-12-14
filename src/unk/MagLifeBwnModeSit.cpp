@@ -45,8 +45,8 @@ void MagLifeBwn::setTargetPos(MagBwnVec4 *arg1)
 extern "C" void func_00125A90(MagLifeBwn *arg0)
 {
     arg0->m_unkCEC = 0;
-    arg0->m_unk04 = -1;
-    arg0->m_unk00 = -1;
+    arg0->m_frame = -1;
+    arg0->m_no = -1;
 }
 
 extern "C" void func_00125AA4(MagLifeBwn *arg0)
@@ -183,7 +183,7 @@ extern "C" int term__18MagLifeBwnModeFuseR10MagLifeBwni(MagLifeBwnModeFuse *arg0
 
 extern "C" void init__18MagLifeBwnModeMoveR10MagLifeBwn(MagLifeBwnModeMove *arg0, MagLifeBwn *arg1)
 {
-    int idx = arg1->m_unk08;
+    int idx = arg1->m_data;
     if (arg1->m_unkCB8 >= 3) {
         idx = 1;
     }

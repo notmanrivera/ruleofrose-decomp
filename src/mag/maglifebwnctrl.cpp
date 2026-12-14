@@ -124,7 +124,7 @@ extern "C" void func_00126928(MagLifeBwnCtrlMode *arg0, MagLifeBwnCtrl *arg1)
         } else if (diff >= DOG_PI) {
             diff -= DOG_PI2;
         }
-        if (arg1->m_unk08 == 0) {
+        if (arg1->m_data == 0) {
             if (diff > -0.03490659f && diff < 0.03490659f) {
                 func_0012A56C(arg1, 9, 0, 0);
                 return;
@@ -142,15 +142,15 @@ extern "C" void func_00126928(MagLifeBwnCtrlMode *arg0, MagLifeBwnCtrl *arg1)
             } else {
                 arg1->m_bwn->message(7, 0, (void *)5);
             }
-            arg1->m_unk08 = 1;
+            arg1->m_data = 1;
             return;
-        } else if (arg1->m_unk08 == 1) {
+        } else if (arg1->m_data == 1) {
             if (diff > -0.03490659f && diff < 0.03490659f) {
                 func_0012A56C(arg1, 9, 0, 0);
                 return;
             }
-            if (arg1->m_bwn->m_unk00 == 0) {
-                arg1->m_unk08 = 0;
+            if (arg1->m_bwn->m_no == 0) {
+                arg1->m_data = 0;
             }
         }
     }
@@ -274,8 +274,8 @@ extern "C" void MagLifeBwnCtrlModeWait__vfunc_02(int arg0, MagLifeBwnCtrl *arg1)
         if (r < 5) {
             arg1->m_bwn->setSitMode(0);
             MagLifeBwn *bwn = arg1->m_bwn;
-            bwn->m_unk04 = -1;
-            bwn->m_unk00 = -1;
+            bwn->m_frame = -1;
+            bwn->m_no = -1;
             arg1->m_bwn->message(1, D_002EBE10[r], 0);
         }
     }
@@ -297,7 +297,7 @@ extern "C" void MagLifeBwnCtrlModeFollow__vfunc_01(MagLifeBwnCtrlModeFollow *arg
     if (bwn != 0) {
         bwn->m_unkCC4 = 0;
         arg1->m_unk60 = 0;
-        arg1->m_unk08 = 0;
+        arg1->m_data = 0;
         arg0->m_unk04 = 0;
     }
 }
@@ -308,7 +308,7 @@ INCLUDE_ASM("asm/nonmatchings/mag/maglifebwnctrl", func_00127558);
 
 extern "C" void MagLifeBwnCtrlModeStay__vfunc_01(MagLifeBwnCtrlMode *arg0, MagLifeBwnCtrl *arg1)
 {
-    arg1->m_unk08 = 0;
+    arg1->m_data = 0;
     if (arg1->m_bwn != 0) {
         arg1->m_unk78 = 2;
     }
@@ -316,7 +316,7 @@ extern "C" void MagLifeBwnCtrlModeStay__vfunc_01(MagLifeBwnCtrlMode *arg0, MagLi
 
 extern "C" void MagLifeBwnCtrlModeStay__vfunc_02(MagLifeBwnCtrlMode *arg0, MagLifeBwnCtrl *arg1)
 {
-    int &step = arg1->m_unk08;
+    int &step = arg1->m_data;
     if (arg1->m_bwn != 0) {
         if (step == 0) {
             if (arg1->m_bwn->message(3, 0, 0) >= 0) {
@@ -432,7 +432,7 @@ extern "C" void MagLifeBwnCtrlModeFindEnd__vfunc_01(MagLifeBwnCtrlMode *arg0, Ma
     if (func_0010344C(arg1->m_unk64) != 0) {
         arg1->m_unk7C = 1;
         func_00103428(arg1->m_unk64);
-        arg1->m_unk08 = 0;
+        arg1->m_data = 0;
         return;
     }
     arg1->m_unk7C = -1;
@@ -441,7 +441,7 @@ extern "C" void MagLifeBwnCtrlModeFindEnd__vfunc_01(MagLifeBwnCtrlMode *arg0, Ma
 
 extern "C" void MagLifeBwnCtrlModeFindEnd__vfunc_02(MagLifeBwnCtrlMode *arg0, MagLifeBwnCtrl *arg1)
 {
-    int &step = arg1->m_unk08;
+    int &step = arg1->m_data;
     switch (step) {
     case 0: {
         DogVector pos;
@@ -453,8 +453,8 @@ extern "C" void MagLifeBwnCtrlModeFindEnd__vfunc_02(MagLifeBwnCtrlMode *arg0, Ma
         pd->m_y -= pos.m_y;
         pd->m_z -= pos.m_z;
         MagLifeBwn *bwn = arg1->m_bwn;
-        bwn->m_unk04 = -1;
-        bwn->m_unk00 = -1;
+        bwn->m_frame = -1;
+        bwn->m_no = -1;
         int msg = 0x26;
         if (dir.m_y >= -40.0f) {
             msg = 0x28;
@@ -487,7 +487,7 @@ extern "C" void MagLifeBwnCtrlModeMove__vfunc_01(MagLifeBwnCtrlMode *arg0, MagLi
     arg1->m_unk80 = 0;
     if (func_0012349C(arg1->m_bwn, &arg1->m_targetPos) >= 0) {
         arg1->m_bwn->message(6, 0, 0);
-        arg1->m_unk08 = 0;
+        arg1->m_data = 0;
         arg1->m_unk0C = 0;
     }
 }
@@ -515,7 +515,7 @@ extern "C" void MagLifeBwnCtrlModeMoveEnd__vfunc_02(void) {
 extern "C" void MagLifeBwnCtrlModeRot__vfunc_01(MagLifeBwnCtrlMode *arg0, MagLifeBwnCtrl *arg1)
 {
     arg1->m_unk80 = 0;
-    arg1->m_unk08 = 0;
+    arg1->m_data = 0;
 }
 
 extern "C" void MagLifeBwnCtrlModeRot__vfunc_02()
@@ -535,7 +535,7 @@ extern "C" void MagLifeBwnCtrlModeRotEnd__vfunc_02(void) {
 extern "C" void MagLifeBwnCtrlModeDamage__vfunc_01(MagLifeBwnCtrlMode *arg0, MagLifeBwnCtrl *arg1)
 {
     int var_s1 = 0;
-    switch ((unsigned int)arg1->m_unk08) {
+    switch ((unsigned int)arg1->m_data) {
     case 3:
     case 4:
         break;
@@ -553,8 +553,8 @@ extern "C" void MagLifeBwnCtrlModeDamage__vfunc_01(MagLifeBwnCtrlMode *arg0, Mag
         break;
     }
     MagLifeBwn *bwn = arg1->m_bwn;
-    bwn->m_unk04 = -1;
-    bwn->m_unk00 = -1;
+    bwn->m_frame = -1;
+    bwn->m_no = -1;
     arg1->m_bwn->message(1, var_s1, (void *)1);
 }
 
@@ -572,7 +572,7 @@ extern "C" void MagLifeBwnCtrlModeDamage__vfunc_02(MagLifeBwnCtrlMode *arg0, Mag
 
 extern "C" void MagLifeBwnCtrlModeBark__vfunc_01(MagLifeBwnCtrlModeBark *arg0, MagLifeBwnCtrl *arg1)
 {
-    int &step = arg1->m_unk08;
+    int &step = arg1->m_data;
     arg0->m_unk24 = 0;
     arg0->m_unk28 = 0;
     func_00104150(1);
@@ -677,7 +677,7 @@ INCLUDE_ASM("asm/nonmatchings/mag/maglifebwnctrl", MagLifeBwnCtrlModeBark__vfunc
 
 extern "C" int func_00129F50(MagLifeBwnCtrlModeBark *arg0, MagLifeBwnCtrl *arg1, int arg2)
 {
-    if (arg1->m_unk08 == 0xB && arg0->m_unk24 == arg2) {
+    if (arg1->m_data == 0xB && arg0->m_unk24 == arg2) {
         return 1;
     }
     return -1;
@@ -686,7 +686,7 @@ extern "C" int func_00129F50(MagLifeBwnCtrlModeBark *arg0, MagLifeBwnCtrl *arg1,
 extern "C" void func_00129F78(MagLifeBwnCtrlMode *arg0, MagLifeBwnCtrl *arg1, int arg2)
 {
     arg1->m_unk0C = arg2;
-    arg1->m_unk08 = 0xC;
+    arg1->m_data = 0xC;
 }
 
 extern "C" void MagLifeBwnCtrlModeSitOut__vfunc_01(void) {
@@ -703,8 +703,8 @@ extern "C" void MagLifeBwnCtrlModeHug__vfunc_01(MagLifeBwnCtrlModeHug *arg0, Mag
     } else {
         unk04 = 0;
         MagLifeBwn *bwn = arg1->m_bwn;
-        bwn->m_unk04 = -1;
-        bwn->m_unk00 = -1;
+        bwn->m_frame = -1;
+        bwn->m_no = -1;
         arg1->m_bwn->message(1, 2, (void *)1);
     }
     arg1->m_unk78 = 4;
@@ -761,21 +761,21 @@ extern "C" void MagLifeBwnCtrlModeWound__vfunc_01(MagLifeBwnCtrlMode *arg0, MagL
     int motion = Xiii_func_0010AA5C__8DogActorPCc(actor, "dmgl_wait");
     if (motion != Xii_getMainMotionNo__C14DogMotionBlend(&actor->m_motion_now)) {
         MagLifeBwn *bwn = arg1->m_bwn;
-        bwn->m_unk04 = -1;
-        bwn->m_unk00 = -1;
+        bwn->m_frame = -1;
+        bwn->m_no = -1;
         arg1->m_bwn->message(1, 0x82, 0);
     }
-    arg1->m_unk08 = 0;
+    arg1->m_data = 0;
 }
 
 extern "C" void MagLifeBwnCtrlModeWound__vfunc_02(MagLifeBwnCtrlMode *arg0, MagLifeBwnCtrl *arg1)
 {
-    int &step = arg1->m_unk08;
+    int &step = arg1->m_data;
     MagLifeBwn *bwn = arg1->m_bwn;
     if (step == 0) {
         if (bwn->m_unkCB8 < 3) {
-            bwn->m_unk04 = -1;
-            bwn->m_unk00 = -1;
+            bwn->m_frame = -1;
+            bwn->m_no = -1;
             arg1->m_bwn->message(1, 0x70, 0);
             step = 1;
         }
@@ -814,7 +814,7 @@ INCLUDE_RODATA("asm/nonmatchings/mag/maglifebwnctrl", D_002EC398);
 
 extern "C" void func_0012A394(MagLifeBwnCtrl *arg0)
 {
-    int mode = arg0->m_unk00;
+    int mode = arg0->m_no;
     const char *tbl[14] = {
         D_002EC320, D_002EC328, D_002EC330, D_002EC338,
         D_002EC340, D_002EC348, D_002EC358, D_002EC360,
@@ -886,10 +886,10 @@ extern "C" void func_0012A56C(MagLifeBwnCtrl *arg0, int arg1, int arg2, int arg3
         ror_assert(D_002EBE28, 0xC0B, "theMode >= 0");
     }
     func_00104150(1);
-    if ((arg1 == 0xD || arg0->m_bwn->func_00119CEC(0, 0.0f) <= 0) && (arg0->m_unk00 != arg1 || arg3 != 0)) {
-        arg0->m_unk00 = arg1;
-        arg0->m_unk08 = arg2;
-        arg0->m_unk04 = -1;
+    if ((arg1 == 0xD || arg0->m_bwn->func_00119CEC(0, 0.0f) <= 0) && (arg0->m_no != arg1 || arg3 != 0)) {
+        arg0->m_no = arg1;
+        arg0->m_data = arg2;
+        arg0->m_frame = -1;
         func_0012A394(arg0);
     }
 }
@@ -918,12 +918,12 @@ extern "C" void func_0012A6A8(MagLifeBwnCtrl *arg0, int arg1)
 
 extern "C" int func_0012A6CC(MagLifeBwnCtrl *arg0)
 {
-    return arg0->m_unk00 == 0xA;
+    return arg0->m_no == 0xA;
 }
 
 extern "C" int func_0012A6DC(MagLifeBwnCtrl *arg0, int arg1)
 {
-    if (arg0->m_unk00 == 0xB) {
+    if (arg0->m_no == 0xB) {
         return func_00129F50(&arg0->m_modeBark, arg0, arg1);
     }
     return -1;
@@ -931,7 +931,7 @@ extern "C" int func_0012A6DC(MagLifeBwnCtrl *arg0, int arg1)
 
 extern "C" void func_0012A71C(MagLifeBwnCtrl *arg0, int arg1)
 {
-    if (arg0->m_unk00 == 0xB) {
+    if (arg0->m_no == 0xB) {
         return func_00129F78(&arg0->m_modeBark, arg0, arg1);
     }
 }
@@ -951,7 +951,7 @@ extern "C" void func_0012A758(MagLifeBwnCtrl *arg0, int arg1, int arg2, int arg3
 
 extern "C" void func_0012A7CC(MagLifeBwnCtrl *arg0)
 {
-    if ((unsigned int) (arg0->m_unk00 - 4) < 2U) {
+    if ((unsigned int) (arg0->m_no - 4) < 2U) {
         arg0->m_unk78 = 0;
         Xiiiii_func_0012A56C(arg0, 1, 0, 1);
     }
@@ -1261,8 +1261,8 @@ extern "C" void func_0012B4A0(MagLifeBwnCtrl *arg0)
             return;
         }
         MagLifeBwn *bwn2 = arg0->m_bwn;
-        bwn2->m_unk04 = -1;
-        bwn2->m_unk00 = -1;
+        bwn2->m_frame = -1;
+        bwn2->m_no = -1;
         const int tbl[6] = { 3, 4, 5, 6, 0x27, 0x12 };
         arg0->m_bwn->message(1, tbl[func_0010423C(0, 5)], (void *)1);
     }

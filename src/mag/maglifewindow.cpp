@@ -29,9 +29,9 @@ extern "C" void func_001C047C(MagFntMan *theMan, const char *theStr);
 
 extern "C" void func_0012F7F4(MagLifeFadeKeyHole *self, int theMode, int theCount)
 {
-    self->m_unk00 = theMode;
-    self->m_unk04 = 0;
-    self->m_unk08 = theCount;
+    self->m_no = theMode;
+    self->m_frame = 0;
+    self->m_data = theCount;
     self->m_count = theCount;
     self->m_unk0C = 0;
     self->m_time = 0;
@@ -43,9 +43,9 @@ extern "C" void func_0012F7F4(MagLifeFadeKeyHole *self, int theMode, int theCoun
 
 extern "C" void func_0012F824(MagLifeFadeKeyHole *self, MagFadeReq *theReq)
 {
-    self->m_unk00 = theReq->m_mode;
-    self->m_unk04 = 0;
-    self->m_unk08 = theReq->m_count;
+    self->m_no = theReq->m_mode;
+    self->m_frame = 0;
+    self->m_data = theReq->m_count;
     self->m_unk0C = 0;
     self->m_time = 0;
     self->m_count = theReq->m_count;
@@ -54,10 +54,10 @@ extern "C" void func_0012F824(MagLifeFadeKeyHole *self, MagFadeReq *theReq)
 
 extern "C" void MagLifeFadeKeyHole__vfunc_02(MagLifeFadeKeyHole *self)
 {
-    int mode = self->m_unk00;
+    int mode = self->m_no;
     int done = 0;
 
-    self->m_unk04++;
+    self->m_frame++;
     switch (mode) {
     case 2:
     case 3:
@@ -84,8 +84,8 @@ extern "C" void MagLifeFadeKeyHole__vfunc_02(MagLifeFadeKeyHole *self)
         self->m_time = 0;
         switch (mode) {
         case 2:
-            self->m_unk00 = 3;
-            self->m_unk04 = -1;
+            self->m_no = 3;
+            self->m_frame = -1;
             return;
         case 3:
             nextMode = 4;
@@ -100,8 +100,8 @@ extern "C" void MagLifeFadeKeyHole__vfunc_02(MagLifeFadeKeyHole *self)
             return;
         }
         register int restart PS2_REG("$3") = -1;
-        self->m_unk00 = nextMode;
-        self->m_unk04 = restart;
+        self->m_no = nextMode;
+        self->m_frame = restart;
     }
 }
 
@@ -112,7 +112,7 @@ extern "C" void MagLifeFadeKeyHole__vfunc_06(MagLifeFadeKeyHole *self, tag_I3dRe
     int r = 0x80;
     int alpha = 0;
 
-    switch (self->m_unk00) {
+    switch (self->m_no) {
     case 2:
         if (self->m_count > 0 && self->m_time <= self->m_count) {
             int v = (self->m_time * 0x80) / self->m_count;

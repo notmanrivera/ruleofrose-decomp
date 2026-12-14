@@ -41,27 +41,27 @@ struct tag_I3dRenderStage_s;
 
 class MagLife0 {
 public:
-    int m_unk00;                    // +0x00: the mode (vfunc09)
-    int m_unk04;                    // +0x04: frame counter (live)
-    int m_unk08;                    // +0x08
-    int m_unk0C;                    // +0x0C
-    int m_unk10;                    // +0x10: live() mask
+    int m_no;                       // +0x00: current mode; MagLifeControlChara::vfunc09 sets it and saves the old one only if nonzero
+    int m_frame;                    // +0x04: frames in the current mode (-1 on a mode change, ++ in live)
+    int m_data;                     // +0x08: argument set with the mode (vfunc09 second argument)
+    int m_unk0C;                    // +0x0C: saved with m_data into m_last3; role unclear
+    int m_mask;                     // +0x10: live() runs when m_mask & MagLifeManager's mask
     // +0x14: vtable
 
     MagLife0()
     {
 #ifdef TARGET_PS2
-        *(u_long128 *)&m_unk00 = 0;
+        *(u_long128 *)&m_no = 0;
 #else
-        m_unk00 = m_unk04 = m_unk08 = m_unk0C = 0;
+        m_no = m_frame = m_data = m_unk0C = 0;
 #endif
-        m_unk04 = -1;
-        m_unk00 = 0;
-        m_unk10 = 1;
+        m_frame = -1;
+        m_no = 0;
+        m_mask = 1;
     }
 
     virtual ~MagLife0() {}
-    virtual void live() { m_unk04++; }
+    virtual void live() { m_frame++; }
     virtual void attached(MagLifeManager *theMan) {}
     virtual int getLevel() { return 0; }
     virtual const char *getName() = 0;
@@ -80,7 +80,7 @@ public:
 
     MagLife() { m_hide = 0; m_scene = 0; }
 
-    virtual void live() { m_unk04++; }
+    virtual void live() { m_frame++; }
     virtual const char *getName() { return 0; }
     virtual void render(tag_I3dRenderStage_s *theStage) {}
     virtual void setHide(bool theHide) { m_hide = theHide; }
@@ -126,7 +126,7 @@ public:
     int m_unk7C;                    // +0x7C
 
     virtual ~MagLifeControlChara() {}
-    virtual void live() { m_unk04++; }
+    virtual void live() { m_frame++; }
     virtual const char *getName() { return 0; }
     virtual void vfunc09(int theA, int theB) asm("MagLifeControlChara__vfunc_09");
     virtual void setActor(DogActor *theActor, int theA, int theB)

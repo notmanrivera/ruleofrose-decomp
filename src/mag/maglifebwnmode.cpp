@@ -34,7 +34,7 @@ extern "C" int live__18MagLifeBwnModePathR10MagLifeBwn(MagLifeBwnModePath *arg0,
     if (mode == 0) {
         int res = func_00125104(arg1);
         if (res > 0) {
-            int type = arg1->m_unk08;
+            int type = arg1->m_data;
             int unk0C = arg1->m_unk0C;
             if (arg1->m_unkCB8 >= 3) {
                 type = 1;
@@ -128,7 +128,7 @@ extern "C" void init__17MagLifeBwnModeOneR10MagLifeBwn(MagLifeBwnModeOne *arg0, 
 {
     arg1->m_unkCC0 = 0;
     func_0011A320(arg1, 0, -1);
-    func_0011A320(arg1, arg1->m_unk08, -1);
+    func_0011A320(arg1, arg1->m_data, -1);
     func_00124E18(arg1);
 }
 
@@ -149,13 +149,13 @@ extern "C" int live__17MagLifeBwnModeOneR10MagLifeBwn(MagLifeBwnModeOne *arg0, M
 extern "C" void init__18MagLifeBwnModeWallR10MagLifeBwn(MagLifeBwnModeWall *arg0, MagLifeBwn *arg1)
 {
     int table[4] = { 0x1D, 0x1F, 0x21, 0x23 };
-    func_0011A320(arg1, table[arg1->m_unk08 % 4], -1);
+    func_0011A320(arg1, table[arg1->m_data % 4], -1);
     func_00124E18(arg1);
 }
 
 extern "C" void init__20MagLifeBwnModeRotateR10MagLifeBwn(MagLifeBwnModeRotate *arg0, MagLifeBwn *arg1)
 {
-    arg0->m_target_rot = *(float *)&arg1->m_unk08;
+    arg0->m_target_rot = *(float *)&arg1->m_data;
     func_001264F8(arg0, arg1);
 }
 
@@ -192,7 +192,7 @@ extern "C" void func_001264F8(MagLifeBwnModeRotate *arg0, MagLifeBwn *arg1)
                             goto block_16;
                         }
                         arg1->m_unkCC0 = 1;
-                        arg1->m_unk08 = 1;
+                        arg1->m_data = 1;
                         return;
                     }
                 }

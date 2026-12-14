@@ -769,7 +769,7 @@ extern "C" int func_001910D0(S2dBg *arg0)
 
 void S2dBg::live()
 {
-    this->m_unk04 = (int) (this->m_unk04 + 1);
+    this->m_frame = (int) (this->m_frame + 1);
     func_00191174(this);
 }
 

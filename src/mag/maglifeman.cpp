@@ -297,7 +297,7 @@ void MagLifeManager::live(int theMask)
         MagLife *plife = ppod->plife;
 
         ASSERT(plife);
-        if (plife->m_unk10 & theMask)
+        if (plife->m_mask & theMask)
             plife->live();
     }
 }

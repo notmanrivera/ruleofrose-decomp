@@ -184,31 +184,31 @@ extern "C" void func_001311F4(MagScene *self, int *theParam)
                 case 0: {
                     MagFaderView *f = (MagFaderView *)&self->m_color_fader;
                     f->m_unk38 = 0;
-                    f->m_unk10 = req->m_unk14;
+                    f->m_mask = req->m_unk14;
                     break;
                 }
                 case 4: {
                     MagFaderView *f = (MagFaderView *)&self->m_color_fader;
                     f->m_unk38 = 0xFF;
-                    f->m_unk10 = req->m_unk14;
+                    f->m_mask = req->m_unk14;
                     break;
                 }
                 case 1: {
                     MagLife *f = &self->m_tex_fader;
                     func_0012F2F0(f, &self->m_tex_info, 0);
-                    f->m_unk10 = req->m_unk14;
+                    f->m_mask = req->m_unk14;
                     break;
                 }
                 case 2: {
                     MagLife *f = &self->m_tex_fader;
                     func_0012F2F0(f, &self->m_tex_info, 0);
-                    f->m_unk10 = req->m_unk14;
+                    f->m_mask = req->m_unk14;
                     break;
                 }
                 case 3: {
                     MagLife *f = &self->m_tex_fader;
                     func_0012F2F0(f, &self->m_tex_info, 0);
-                    f->m_unk10 = req->m_unk14;
+                    f->m_mask = req->m_unk14;
                     break;
                 }
                 default:
@@ -248,11 +248,11 @@ extern "C" int func_00131550(MagScene *self)
     switch (self->m_fade_type) {
     case 0:
     case 4:
-        mode = self->m_color_fader.m_unk00;
+        mode = self->m_color_fader.m_no;
         break;
     case 1:
     case 2:
-        mode = self->m_tex_fader.m_unk00;
+        mode = self->m_tex_fader.m_no;
         break;
     default:
         return 0;
@@ -450,19 +450,19 @@ int MagScene::func_00131B90(I3dDraw *theDraw)
     ((MagLife *)&m_bwn_ctrl)->m_scene = this;
     MagLife *s1 = (MagLife *)&m_unk418C0[0x9A0];
     func_00191068(s1, &m_tex_info);
-    s1->m_unk10 = 7;
+    s1->m_mask = 7;
     m_life_man.add(s1, 0x8000);
     MagLife418F0 *s418F0 = (MagLife418F0 *)&m_unk418C0[0x30];
     s418F0->m_unk34 = ((int *)m_unk0290C)[1];
     m_life_man.add(s418F0, 0x8004);
     MagLife *s3 = (MagLife *)&m_unk418C0[0x70];
     func_00190B70(s3, &m_tex_info);
-    s3->m_unk10 = 7;
+    s3->m_mask = 7;
     m_life_man.add(s3, 0x8006);
     m_life_man.add(&m_color_fader, 0x8008);
     S2dMes *s4 = &m_s2dMes;
     func_00191588(s4, &m_tex_info);
-    s4->m_unk10 = 7;
+    s4->m_mask = 7;
     m_life_man.add(s4, 0x800A);
     func_00176AFC(m_eff_man, theDraw, this);
     ((S2dMan *)m_s2d_man)->open(theDraw, this);
