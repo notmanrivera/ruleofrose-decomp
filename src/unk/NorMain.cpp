@@ -68,7 +68,6 @@ struct NorInitParam {
 };
 
 void *operator new(unsigned int size);
-extern "C" void func_00166A1C(EmyOut *out, int id, void *objStat, EmyMain *parent);
 extern "C" void func_001DA740(void *obj, int kind, void *param);
 extern "C" void X_dtor_7EmyMain(EmyMain *, int) asm("_$_7EmyMain");
 extern "C" int func_00166198(...);
@@ -113,44 +112,44 @@ extern "C" void func_00150B24(NorMain *self, const NorInitParam *arg1)
     self->m_stateFlags[8] = 0;
 
     out = (EmyOut *)operator new(0x7C);
-    func_00166A1C(out, self->m_id, self->m_objStat, self);
+    __6EmyOutiPvP7EmyMain(out, self->m_id, self->m_objStat, self);
     out->m_vtbl = &_vt$12NorOutAttack;
-    self->m_unk48[1] = out;
+    self->m_outs[1] = out;
 
     out = (EmyOut *)operator new(0x4C);
-    func_00166A1C(out, self->m_id, self->m_objStat, self);
+    __6EmyOutiPvP7EmyMain(out, self->m_id, self->m_objStat, self);
     out->m_vtbl = &_vt$10NorOutWalk;
-    self->m_unk48[2] = out;
+    self->m_outs[2] = out;
 
     out = (EmyOut *)operator new(0x48);
-    func_00166A1C(out, self->m_id, self->m_objStat, self);
+    __6EmyOutiPvP7EmyMain(out, self->m_id, self->m_objStat, self);
     out->m_vtbl = &_vt$12NorOutBitten;
-    self->m_unk48[3] = out;
+    self->m_outs[3] = out;
 
     out = (EmyOut *)operator new(0x3C);
-    func_00166A1C(out, self->m_id, self->m_objStat, self);
+    __6EmyOutiPvP7EmyMain(out, self->m_id, self->m_objStat, self);
     out->m_vtbl = &_vt$10NorOutDead;
-    self->m_unk48[4] = out;
+    self->m_outs[4] = out;
 
     out = (EmyOut *)operator new(0x44);
-    func_00166A1C(out, self->m_id, self->m_objStat, self);
+    __6EmyOutiPvP7EmyMain(out, self->m_id, self->m_objStat, self);
     out->m_vtbl = &_vt$13NorOutCounter;
-    self->m_unk48[5] = out;
+    self->m_outs[5] = out;
 
     out = (EmyOut *)operator new(0x38);
-    func_00166A1C(out, self->m_id, self->m_objStat, self);
+    __6EmyOutiPvP7EmyMain(out, self->m_id, self->m_objStat, self);
     out->m_vtbl = &_vt$13NorOutBrownEv;
-    self->m_unk48[6] = out;
+    self->m_outs[6] = out;
 
     out = (EmyOut *)operator new(0x3C);
-    func_00166A1C(out, self->m_id, self->m_objStat, self);
+    __6EmyOutiPvP7EmyMain(out, self->m_id, self->m_objStat, self);
     out->m_vtbl = &_vt$10NorOutCoax;
-    self->m_unk48[7] = out;
+    self->m_outs[7] = out;
 
     out = (EmyOut *)operator new(0x38);
-    func_00166A1C(out, self->m_id, self->m_objStat, self);
+    __6EmyOutiPvP7EmyMain(out, self->m_id, self->m_objStat, self);
     out->m_vtbl = &_vt$10NorOutTest;
-    self->m_unk48[8] = out;
+    self->m_outs[8] = out;
 
     func_001DA228(self->m_objStat, 0x18, &param);
     param.m_unk04 = c3;
