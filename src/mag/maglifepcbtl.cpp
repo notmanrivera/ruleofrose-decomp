@@ -52,7 +52,8 @@ extern const char D_002ECAD8[];
 extern const char D_002ECAF8[];
 extern const char D_002ECB18[];
 
-// NON_MATCHING: 4/111 differ, 6 edits
+// NON_MATCHING: 1/111 differ, 1 edit: the branch after func_0012B300 is a
+// plain bnez in the game and a branch-likely here (same delay slot).
 #ifdef NON_MATCHING
 extern "C" int func_0012B300(MagLifeBwnCtrl *);
 extern "C" int func_0012B19C(MagLifeBwnCtrl *);
@@ -75,13 +76,10 @@ extern "C" int func_0012B870(MagLifeBwnCtrl *arg0, int arg1)
     }
     unsigned int mode = arg1 - 1;
     if (arg1 == 0) {
-        if (func_0012B300(arg0) != 0) {
+        if (func_0012B300(arg0) != 0 || func_0012B19C(arg0) != 0) {
             return 0;
         }
-        if (func_0012B19C(arg0) != 0) {
-            return 0;
-        }
-        goto ret1;
+        return 1;
     }
     if (mode < 2) {
         DogVector v0;
@@ -101,8 +99,6 @@ extern "C" int func_0012B870(MagLifeBwnCtrl *arg0, int arg1)
         return 0;
     }
     return -1;
-ret1:
-    return 1;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/mag/maglifepcbtl", func_0012B870);
