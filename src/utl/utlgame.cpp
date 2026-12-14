@@ -12,7 +12,14 @@ extern const char D_002E57A8[];
 extern const char D_002E5728[];
 #include "game/gamman.h"
 #include "game/gamtrg.h"
+#include "dog/dogentity.h"
+#ifdef NON_MATCHING
+// The drafts below use MagScene and DogActor; the compiled code does not, and
+// this header pulls the whole mag/ chain in (maglifebwn.h), whose text moves
+// func_00103510's allocation.
 #include "mag/magscene.h"
+extern MagScene D_006FBD80;
+#endif
 struct Vec4_2DC0 {
     float x, y, z, w;
     Vec4_2DC0() { x = y = z = 0.0f; w = 1.0f; }
@@ -37,7 +44,6 @@ static inline void wrapAngle_2DC0(float *theAng)
         *theAng -= 6.283186f;
     }
 }
-extern MagScene D_006FBD80;
 struct DogEntityStub_3510 {
     unsigned char m_unk00[0x94];
     virtual void X__vfunc_01();
