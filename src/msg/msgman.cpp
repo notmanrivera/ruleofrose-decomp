@@ -1637,7 +1637,7 @@ extern "C" int func_00184A94(MsgWin *self)
     return 0;
 }
 
-// NON_MATCHING: 5/116 differ, 6 edits
+// NON_MATCHING: 2/116 differ, 2 edits
 #ifdef NON_MATCHING
 extern "C" int func_00184F2C(MsgWin *self, const char *str)
 {
@@ -1667,18 +1667,18 @@ extern "C" int func_00184F2C(MsgWin *self, const char *str)
                     break;
                 }
             } else {
-                unsigned char buf[3];
+                char buf[3];
                 if (*str < 0) {
-                    buf[0] = str[0];
-                    buf[1] = str[1];
-                    buf[2] = 0;
+                    buf[0] = *str;
                     str += 2;
+                    buf[2] = '\0';
+                    buf[1] = str[-1];
                 } else {
                     buf[0] = str[0];
                     buf[1] = 0;
                     str += 1;
                 }
-                width += func_0013555C(&self->m_system->m_scene, self->m_no, (const char *)buf);
+                width += func_0013555C(&self->m_system->m_scene, self->m_no, buf);
             }
         } else {
             width += func_0013555C(&self->m_system->m_scene, self->m_no, self->m_str108);
