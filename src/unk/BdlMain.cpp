@@ -110,7 +110,7 @@ extern "C" int func_001693EC(EmyOut *, int, int, int);
 extern "C" int func_0016968C(void *, int);
 extern "C" int func_00169BAC(float, float, int, void *, void *);
 extern "C" int func_0016A7AC(void *);
-extern "C" int func_001DA228(void *, int, void *);
+extern "C" void func_001DA228(ACHRstat *, int, void *);
 extern "C" int func_001F13A8(int, int, int, int, float, float, float);
 extern "C" int func_001F603C(int, int, int, int, float, float, int);
 extern "C" float func_0026CB00(float, float);
@@ -324,7 +324,7 @@ extern "C" int func_0014B910(BdlMain *self)
     float dist = 0.0f;
     void *obj;
 
-    func_001DA228(self->m_objStat, 0x5F, &dist);
+    func_001DA228((ACHRstat *)self->m_objStat, 0x5F, &dist);
     obj = (D_007A3350 != 0) ? (void *)D_007A3350->m_oid : 0;
     return func_00169BAC(dist, 3.1415926218032837f, 1, obj, self->m_objStat);
 }
@@ -413,7 +413,7 @@ extern "C" void func_0014BAF8(BdlOutWalk *self, float *out)
     func_00166B74(self, pSelfPos);
     minR = -500.0f;
     maxR = 500.0f;
-    func_001DA228((void *)self->m_objStat, 0x59, pos);
+    func_001DA228((ACHRstat *)self->m_objStat, 0x59, pos);
     rx[0] = func_001044B8(minR, maxR);
     rz[0] = func_001044B8(minR, maxR);
     if (scales[0] > 0.0f) {
