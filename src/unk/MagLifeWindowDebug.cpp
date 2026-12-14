@@ -97,7 +97,25 @@ extern "C" void func_00143EEC(HfmObj *arg0, float *arg1, int arg2)
     func_00143D7C((HfmObj3 *)arg0, (HfmRect3 *)&local, arg2);
 }
 
-INCLUDE_ASM("asm/nonmatchings/unk/MagLifeWindowDebug", func_00143FD0);
+extern "C" void func_00143FD0(HfmObj3 *arg0)
+{
+    if (arg0->unk60 < arg0->unk64) {
+        arg0->unk60++;
+        if (arg0->unk60 < arg0->unk64) {
+            float t = (float)arg0->unk60 / (float)arg0->unk64;
+            arg0->prev.f[0] = arg0->saved.f[0] + (arg0->rect.f[0] - arg0->saved.f[0]) * t;
+            arg0->prev.f[1] = arg0->saved.f[1] + (arg0->rect.f[1] - arg0->saved.f[1]) * t;
+            arg0->prev.f[2] = arg0->saved.f[2] + (arg0->rect.f[2] - arg0->saved.f[2]) * t;
+            arg0->prev.f[3] = arg0->saved.f[3] + (arg0->rect.f[3] - arg0->saved.f[3]) * t;
+            arg0->prev.f[5] = arg0->saved.f[5] + (arg0->rect.f[5] - arg0->saved.f[5]) * t;
+            arg0->prev.f[4] = arg0->saved.f[4] + (arg0->rect.f[4] - arg0->saved.f[4]) * t;
+            arg0->prev.f[7] = arg0->saved.f[7] + (arg0->rect.f[7] - arg0->saved.f[7]) * t;
+            arg0->prev.f[6] = arg0->saved.f[6] + (arg0->rect.f[6] - arg0->saved.f[6]) * t;
+        } else {
+            arg0->prev = arg0->rect;
+        }
+    }
+}
 
 extern "C" void func_00144214(int arg0)
 {
