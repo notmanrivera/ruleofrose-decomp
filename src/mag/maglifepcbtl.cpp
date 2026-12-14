@@ -52,11 +52,13 @@ extern const char D_002ECAD8[];
 extern const char D_002ECAF8[];
 extern const char D_002ECB18[];
 
-// NON_MATCHING: 1/111 differ, 1 edit: the branch after func_0012B300 is a
-// plain bnez in the game and a branch-likely here (same delay slot).
-#ifdef NON_MATCHING
 extern "C" int func_0012B300(MagLifeBwnCtrl *);
-extern "C" int func_0012B19C(MagLifeBwnCtrl *);
+// func_0012B870 matches only when g++ knows that func_0012B19C cannot throw
+// (the branch after func_0012B300 is then a plain bnez, not a branch-likely).
+// g++ knows that only for a function compiled earlier in the same file, so
+// the cut between mag/maglifebwnctrl and this file at 0x12B870 (a "likely"
+// cut in config/splits.tsv) may be wrong; throw() stands in for that.
+extern "C" int func_0012B19C(MagLifeBwnCtrl *) throw();
 extern "C" float vecDistYaw__FPCfPfT0(const float *, float *, const float *);
 static inline void normAngle_12B870(float *a)
 {
@@ -100,9 +102,6 @@ extern "C" int func_0012B870(MagLifeBwnCtrl *arg0, int arg1)
     }
     return -1;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/mag/maglifepcbtl", func_0012B870);
-#endif
 
 extern "C" void func_0012BA2C(int arg0)
 {
