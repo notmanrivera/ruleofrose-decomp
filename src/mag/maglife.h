@@ -55,9 +55,9 @@ public:
 #else
         m_unk00 = m_unk04 = m_unk08 = m_unk0C = 0;
 #endif
-        m_unk10 = 1;
         m_unk04 = -1;
         m_unk00 = 0;
+        m_unk10 = 1;
     }
 
     virtual ~MagLife0() {}

@@ -127,15 +127,10 @@ extern "C" int func_00130C34(MagLifeNoise *self, int prim, NoiseDrawParam *param
     return func_00130A2C(self, prim, param, 0x3E8, 0x3E8, clamp0(param->unk18 / 4), 0);
 }
 
-// NON_MATCHING: 2/15 differ, 4 edits
-#ifdef NON_MATCHING
-MagLifeNoise::MagLifeNoise() : m_unk30(0)
+MagLifeNoise::MagLifeNoise()
 {
-    m_unk34 = 0;
+    m_unk34 = m_unk30 = 0;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/mag/maglifetest", func_00130DA4);
-#endif
 
 extern "C" void func_00130DE0(int arg0, int arg1)
 {
