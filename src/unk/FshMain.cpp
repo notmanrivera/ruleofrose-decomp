@@ -179,7 +179,7 @@ extern "C" int X_dtor_7EmyMain(EmyMain *, int) asm("_$_7EmyMain");
 extern "C" int func_0010423C(int, int);
 extern "C" float func_001044B8(float, float);
 extern "C" int func_00169BAC(int, int, void *, float, float);
-extern "C" void func_001DA228(void *, int, void *);
+extern "C" void func_001DA228(ACHRstat *, int, void *);
 extern "C" int func_001442A4(void);
 extern "C" int func_00144244(void);
 extern "C" int func_001693EC(EmyOut *, int, int, int);
@@ -210,7 +210,7 @@ extern "C" int func_00180EEC(void *, int, int);
 extern "C" int func_001D19A8(void *, int);
 extern "C" int func_001D23F8(void *, int, int);
 extern "C" float func_001D4A3C(void *, int, int);
-extern "C" int func_001DA740(void *, int, void *);
+extern "C" void func_001DA740(ACHRstat *, int, void *);
 extern "C" int func_001FAC60(unsigned int, int, int, int, int, unsigned int, int);
 
 extern FshGlobalB *D_007B205C;
@@ -467,7 +467,7 @@ extern "C" int func_001562AC(FshMain *self)
     if (self->m_curState == 1) {
         goto do_switch;
     }
-    func_001DA228(self->m_objStat, 0x5F, &dist);
+    func_001DA228((ACHRstat *)self->m_objStat, 0x5F, &dist);
     mode = 1;
     goto call_trg;
 do_switch:
@@ -863,7 +863,7 @@ extern "C" int FshOutWalk__vfunc_03(FshOutWalk *self)
         float selfPos[4];
         float target[4];
 
-        func_001DA228((void *)self->m_objStat, 0x59, pos);
+        func_001DA228((ACHRstat *)self->m_objStat, 0x59, pos);
         target[0] = pos[0] + (float)func_0010423C(-500, 500);
         {
             int rz = func_0010423C(-500, 500);
@@ -1229,7 +1229,7 @@ int FshOutDead::exec()
                 ret = 0x13;
                 ((FshObjStatView *)self->m_objStat)->m_flags &= ~0x400;
                 buf[0] = self->m_owner->m_maxHp;
-                func_001DA740((void *)self->m_objStat, 0x1B, buf);
+                func_001DA740((ACHRstat *)self->m_objStat, 0x1B, buf);
                 self->m_owner->m_unk0C = 1;
                 ((FshObjStatView *)self->m_objStat)->m_flags &= ~0x2000;
                 func_001D10D0(&D_007812C0, self->m_id, 0x40);
@@ -1298,11 +1298,11 @@ extern "C" void FshOutDead__vfunc_02(FshOutDead *self)
     ((FshObjStatView *)self->m_objStat)->m_flags |= 0x400;
     ((FshObjStatView *)self->m_objStat)->m_flags |= 0x2000;
     func_001680A0(self, (self->m_owner->m_unk18 != 0) ? 0xB : 0xA, 0x100);
-    func_001DA228((void *)self->m_objStat, 0x5E, &sp0);
+    func_001DA228((ACHRstat *)self->m_objStat, 0x5E, &sp0);
     if (sp0 != 0 && self->m_owner->m_groupNo == 0) {
         self->m_step = 0;
         sp0 -= func_001042EC(1, sp0, 4);
-        func_001DA740((void *)self->m_objStat, 0x5E, &sp0);
+        func_001DA740((ACHRstat *)self->m_objStat, 0x5E, &sp0);
         self->m_unk38 = func_001042EC(0xFA, 0x1D4C, 4);
     } else {
         self->m_step = 1;
