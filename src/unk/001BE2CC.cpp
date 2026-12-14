@@ -5,80 +5,96 @@
 #include "ror.h"
 #include "sdk/string.h"
 #include "sdk/stdio.h"
+#include "game/gamstat.h"
+#include "game/gamflags.h"
+#include "mag/magsystem.h"
+#include "unk/001D1BEC.h"
+#include "mnu/mnucommon.h"
+class EffMan;
+class GamUnq200;
+class GamUnqMan;
+class MnuSelectLanguage;
+class MnuRpk;
+class HfmObj3;
+class HfmRect3;
+class WrdRoom;
+class WrdSrv;
+class GamMapObj;
+class GamTrgMan;
+class ACHRstat;
+class S2dMes;
+class SysNowLoadingCtor;
 extern "C" int func_001BEE8C(FntCanvas *);
 extern int D_002B8DA8[];
-extern "C" void func_001D5DA0(GamMan *, int);
+extern "C" void func_001D5DA0(GamMan *, unsigned int);
 extern "C" void func_001D3588(GamMan *);
-extern "C" void func_0017756C(void *, int);
+extern "C" void func_0017756C(EffMan *, int);
 extern "C" void func_001C7A4C(GamMan *, unsigned short);
 extern "C" void func_001C9784(GamMan *, unsigned short);
-extern "C" int func_001DBFA0(void *, unsigned short);
+extern "C" GamUnq200 *func_001DBFA0(GamUnqMan *, unsigned short);
 extern "C" void func_0017F200(void *);
 extern "C" void rxGsVSync(int);
 extern "C" int func_001C8A28(void *, int, int);
 extern "C" int func_001BFFCC(FntCanvas *, int);
 extern "C" int func_001C020C(FntCanvas *, int);
 extern "C" int func_001C0254(FntCanvas *, int);
-extern "C" int func_001BE084(int);
-extern "C" void func_001BDC54(int);
-extern "C" void func_0018BC18(char *, int);
-extern "C" void func_00183B24(char *, int);
-extern "C" void func_0017762C(void *);
-extern "C" int func_00143D7C(char *, char *, int);
+extern "C" int func_001BE084(MnuSelectLanguage *);
+extern "C" void func_001BDC54(MnuSelectLanguage *);
+extern "C" void func_0018BC18(MnuRpk *, int);
+extern "C" void func_00183B24(MnuMsgWin *, int);
+extern "C" void func_0017762C(EffMan *);
+extern "C" void func_00143D7C(HfmObj3 *, HfmRect3 *, int);
 extern "C" int func_001C6FE0(GamMan *, int, int, int);
 extern "C" void func_001CC250(GamMan *, int, int, int, int, int);
 extern "C" int func_001CFBE4(int, unsigned int, int);
-extern "C" int func_0017EA44(void *, int);
-extern "C" int func_001DB8E8(char *, int, int);
-extern int D_00298EE0;
-extern int D_006E9640;
-extern "C" int func_001D2AAC(int, unsigned int);
-extern "C" int func_001D2ADC(int, unsigned int);
-extern "C" int func_001D2B10(int, unsigned int);
-extern "C" int func_001D89C4(int, int);
-extern "C" int func_001DB7CC(int, int);
-extern "C" void func_001331F4(void *, int, int, int, int, int, float);
+extern "C" WrdRoom *func_0017EA44(WrdSrv *, int);
+extern "C" int func_001DB8E8(GamMapObj *, unsigned int, int);
+extern char D_00298EE0[];
+extern char D_006E9640[];
+extern "C" int func_001D2AAC(GamMan *, unsigned int);
+extern "C" int func_001D2ADC(GamMan *, unsigned int);
+extern "C" int func_001D2B10(GamMan *, int);
+extern "C" void func_001D89C4(ObjStat *, float *);
+extern "C" void func_001DB7CC(ObjStat *, float *);
+extern "C" void func_001331F4(MagScene *, int, int, int, int, int, float);
 extern "C" char vtbl_GamMan[] asm("_vt$6GamMan");
 extern "C" void GamSndMan__vfunc_01(void *, int);
-extern "C" void func_001DD3EC(void *, int);
+extern "C" void func_001DD3EC(GamTrgMan *, int);
 extern "C" float func_0010A650__8DogActor(void *);
 extern "C" void *bsearch(const void *, const void *, unsigned int, unsigned int, int (*)(const void *, const void *));
 extern "C" int func_001C0534(FntCanvas *, unsigned int);
 extern "C" int func_001BFFAC(unsigned short *, unsigned short *);
 extern "C" int func_001D966C(int);
-extern "C" void func_001CCC30(GamMan *, int);
+extern "C" void func_001CCC30(void *, unsigned int);
 extern "C" int func_001C0148(FntCanvas *, int);
 extern "C" int func_001C0298(FntCanvas *, int);
 extern "C" int func_001C02B8(FntCanvas *, int);
 extern "C" int func_00176CC8(void *, void *);
 extern "C" void func_001CBA0C(GamMan *, void *, int);
-extern int D_002B8C90;
-extern "C" void *func_001D2B8C();
-extern "C" void *func_001D2BA8();
-extern "C" void func_00191D20(void *, int, int);
-extern "C" void func_00191D74(void *, int, int);
-extern "C" int func_001E7D7C(void *, int);
+extern const char *D_002B8C90[];
+extern "C" ACHRstat *func_001D2B8C(GamMan *, unsigned int);
+extern "C" ObjStat *func_001D2BA8(GamMan *, unsigned int);
+extern "C" int func_00191D20(S2dMes *, int, int);
+extern "C" int func_00191D74(S2dMes *, int, int);
+extern "C" int func_001E7D7C(GamTaskMan *, int);
 extern "C" int func_0013F444(void *, int);
-extern "C" int func_001DC48C(void *, int, int, int *);
-extern "C" int func_001DD00C(void *, int, int);
+extern "C" void func_001DC48C(void *, int, int, int *);
+extern "C" int func_001DD00C(GamUnqMan *, int, int);
 extern int D_002B8870;
-extern "C" void func_00191BA8(char *, int, int, int);
-extern "C" void func_00191C64(char *, int, int, int);
+extern "C" int func_00191BA8(S2dMes *, int, int, int);
+extern "C" int func_00191C64(S2dMes *, int, int, int);
 extern "C" void setActorLight__9MagSystemii(void *, int, int);
 extern "C" void ror_assert(const char *, int, const char *);
 extern "C" void func_001CB01C(GamMan *, int);
 extern "C" void func_001CDF5C(GamMan *, int, int);
-extern "C" void func_0018BD94(char *);
+extern "C" int func_0018BD94(MnuRpk *);
 extern "C" int rxFileSeek(int, int, int);
-extern int D_006FE6A0;
-extern char *D_007B205C;
-extern char D_006FBD80[];
 void operator delete(void *);
 extern "C" int func_001BE564(FileReader *, int);
 extern "C" float func_00217F10(float, float);
 extern const char D_002FB330[];
 extern const char D_002FB350[];
-extern int D_002B89E0;
+extern MnuRpkEntry D_002B89E0[];
 extern int D_006FE04C;
 extern int D_00727BD0;
 extern "C" int func_001C02F8(FntCanvas *, const unsigned char *);
@@ -89,11 +105,9 @@ extern "C" int rxFileSync(int, int);
 extern "C" int func_00247EB8();
 extern "C" int func_00247F00();
 extern "C" int func_00247F10();
-extern int D_002B8A10;
-extern int D_002B8BF0;
+extern int D_002B8A10[];
+extern MnuRpkInitEnt D_002B8BF0[];
 extern int D_002B8F50;
-extern int D_006E9840;
-extern int D_007A3D80;
 extern int D_007B2140;
 extern int D_007B2580;
 // Translated mechanically from m2c drafts: only what matches byte for byte.
@@ -221,7 +235,7 @@ extern "C" void func_001BE548(FileReader *theOut, FileReadReq *theA, int theB)
 
 struct SysNowLoading;
 extern "C" void func_002051CC(SysNowLoading *);
-extern int D_002D8FFC;
+extern SysNowLoadingCtor *D_002D8FFC;
 extern "C" int func_001BE564(FileReader *self, int arg1)
 {
     while (1) {
@@ -1040,7 +1054,7 @@ extern "C" void GamMan__vfunc_01(char *arg0, int arg1)
         } while (start != finish);
     }
     GamSndMan__vfunc_01(arg0 + 0x18E00, 2);
-    func_001DD3EC(arg0 + 0x40, 2);
+    func_001DD3EC(reinterpret_cast<GamTrgMan *>(arg0 + 0x40), 2);
     if (arg1 & 1) {
         return operator delete(arg0);
     }
