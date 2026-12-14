@@ -4,6 +4,7 @@
 #include "mag/maglifewindow.h"
 #include "bed/bedpad.h"
 #include "mw/i3dpacket.h"
+#include "mag/magscenefocus.h"
 struct NoiseDrawParam {
     int unk00;
     int unk04;
@@ -37,6 +38,8 @@ static inline unsigned int padTriggerU(const BedPad *p) { return p->m_trigger; }
 // Translated mechanically from m2c drafts: only what matches byte for byte.
 extern "C" int func_00130A2C(MagLifeNoise *, int, NoiseDrawParam *, int, int, int, int);
 extern "C" int func_0021B550(int, int, unsigned long long);
+extern "C" MagSceneFocusGif *func_0021B4D0(void *, int, int, int);
+extern "C" int rand(void);
 
 MagLifeWindow::MagLifeWindow()
 {
@@ -66,7 +69,36 @@ MagLifeWindow::MagLifeWindow()
     m_unkDC = 0;
 }
 
+// NON_MATCHING: 4/130 differ, 4 edits
+#ifdef NON_MATCHING
+extern "C" int func_00130A2C(MagLifeNoise *self, int prim, NoiseDrawParam *param, int w, int h, int alpha, int flag)
+{
+    if (flag != 0) {
+        prim = func_0021B550(prim, 0x42, ((unsigned long long)alpha << 32) | 0x64);
+    } else {
+        prim = func_0021B550(prim, 0x42, ((unsigned long long)alpha << 32) | 0x61);
+    }
+    prim = (int)func_0021B4D0((void *)prim, 4, 0x10, 0);
+    int u0 = rand() % w;
+    int v0 = rand() % h;
+    float r = (float)rand() / 2147483520.0f;
+    h /= 2;
+    w /= 2;
+    ((MagSceneFocusGif *)prim)->m_tag0 = 0x6400000000008001ULL;
+    ((MagSceneFocusGif *)prim)->m_tag1 = 0x5353F0ULL;
+    ((MagSceneFocusGif *)prim)->m_prim = 0x156ULL;
+    h += (int)(r * (float)h);
+    w += (int)(r * (float)w);
+    ((MagSceneFocusGif *)prim)->m_v0 = (unsigned long long)u0 | ((unsigned long long)v0 << 16);
+    ((MagSceneFocusGif *)prim)->m_v2 = (unsigned long long)(u0 + w * 8) | ((unsigned long long)(v0 + h * 8) << 16);
+    unsigned long long z = 0x7FFE0ULL << 32;
+    ((MagSceneFocusGif *)prim)->m_v1 = (unsigned long long)(param->unk00 << 4) | ((unsigned long long)(param->unk04 << 4) << 16) | z;
+    ((MagSceneFocusGif *)prim)->m_v3 = (unsigned long long)((param->unk00 + param->unk10) << 4) | ((unsigned long long)((param->unk04 + param->unk14) << 4) << 16) | z;
+    return (int)((MagSceneFocusGif *)prim + 1);
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/mag/maglifetest", func_00130A2C);
+#endif
 
 static inline int clamp0(int n)
 {
