@@ -2,6 +2,7 @@
 #include "unk/NorMain.h"
 #include "game/gamman.h"
 #include "game/gamtrg.h"
+#include "game/gamstat.h"
 extern "C" int func_0010423C(int, int);
 extern "C" int func_001442DC(int);
 extern "C" int func_00151218(NorMain *);
@@ -50,15 +51,123 @@ struct NorActorVtbl17 {
 };
 
 extern int _vt$7NorMain;
+extern int _vt$12NorOutAttack;
+extern int _vt$10NorOutWalk;
+extern int _vt$12NorOutBitten;
+extern int _vt$10NorOutDead;
+extern int _vt$13NorOutCounter;
+extern int _vt$13NorOutBrownEv;
+extern int _vt$10NorOutCoax;
+extern int _vt$10NorOutTest;
+extern EmyMemFn D_002EFA00;
 extern int D_006FE6A0;
 
+struct NorInitParam {
+    unsigned char m_pad00[0x14];
+    unsigned short m_unk14;
+};
+
+void *operator new(unsigned int size);
+extern "C" void func_00166A1C(EmyOut *out, int id, void *objStat, EmyMain *parent);
+extern "C" void func_001DA740(void *obj, int kind, void *param);
 extern "C" void X_dtor_7EmyMain(EmyMain *, int) asm("_$_7EmyMain");
 extern "C" int func_00166108(...);
 extern "C" int func_00166198(...);
 extern "C" int func_0016968C(void *, int);
 extern "C" int func_0022B3D8(void *, const char *);
 
-INCLUDE_ASM("asm/nonmatchings/unk/NorMain", func_00150B24);
+extern "C" void func_00150B24(NorMain *self, const NorInitParam *arg1)
+{
+    register int c7 PS2_REG("$3") = 7;
+    register int c17 PS2_REG("$8") = 0x17;
+    register int one PS2_REG("$2") = 1;
+    register int c1C PS2_REG("$6") = 0x1C;
+    register int c8 PS2_REG("$7") = 8;
+    register int c3 PS2_REG("$18") = 3;
+    register int c9 PS2_REG("$19") = 9;
+    register const NorInitParam *p PS2_REG("$20") = arg1;
+    EmyOut *out;
+    tagColParam param;
+
+    self->m_stateModes[3] = c7;
+    self->m_stateModes[9] = c17;
+    self->m_stateModes[10] = c17;
+    self->m_stateModes[7] = c1C;
+    self->m_stateModes[11] = c8;
+    self->m_stateModes[2] = c3;
+    self->m_stateModes[12] = c9;
+    self->m_unk22C = 0;
+    self->m_stateModes[0] = one;
+    self->m_stateModes[1] = one;
+    self->m_stateModes[4] = one;
+    self->m_stateModes[5] = one;
+    self->m_stateModes[6] = one;
+    self->m_stateModes[8] = one;
+    self->m_stateFlags[0] = 0;
+    self->m_stateFlags[1] = one;
+    self->m_stateFlags[2] = one;
+    self->m_stateFlags[3] = one;
+    self->m_stateFlags[5] = one;
+    self->m_stateFlags[4] = 0;
+    self->m_stateFlags[6] = 0;
+    self->m_stateFlags[7] = 0;
+    self->m_stateFlags[8] = 0;
+
+    out = (EmyOut *)operator new(0x7C);
+    func_00166A1C(out, self->m_id, self->m_objStat, self);
+    out->m_vtbl = &_vt$12NorOutAttack;
+    self->m_unk48[1] = out;
+
+    out = (EmyOut *)operator new(0x4C);
+    func_00166A1C(out, self->m_id, self->m_objStat, self);
+    out->m_vtbl = &_vt$10NorOutWalk;
+    self->m_unk48[2] = out;
+
+    out = (EmyOut *)operator new(0x48);
+    func_00166A1C(out, self->m_id, self->m_objStat, self);
+    out->m_vtbl = &_vt$12NorOutBitten;
+    self->m_unk48[3] = out;
+
+    out = (EmyOut *)operator new(0x3C);
+    func_00166A1C(out, self->m_id, self->m_objStat, self);
+    out->m_vtbl = &_vt$10NorOutDead;
+    self->m_unk48[4] = out;
+
+    out = (EmyOut *)operator new(0x44);
+    func_00166A1C(out, self->m_id, self->m_objStat, self);
+    out->m_vtbl = &_vt$13NorOutCounter;
+    self->m_unk48[5] = out;
+
+    out = (EmyOut *)operator new(0x38);
+    func_00166A1C(out, self->m_id, self->m_objStat, self);
+    out->m_vtbl = &_vt$13NorOutBrownEv;
+    self->m_unk48[6] = out;
+
+    out = (EmyOut *)operator new(0x3C);
+    func_00166A1C(out, self->m_id, self->m_objStat, self);
+    out->m_vtbl = &_vt$10NorOutCoax;
+    self->m_unk48[7] = out;
+
+    out = (EmyOut *)operator new(0x38);
+    func_00166A1C(out, self->m_id, self->m_objStat, self);
+    out->m_vtbl = &_vt$10NorOutTest;
+    self->m_unk48[8] = out;
+
+    func_001DA228(self->m_objStat, 0x18, &param);
+    param.m_unk04 = c3;
+    func_001DA740(self->m_objStat, 0x18, &param);
+    self->m_unk230 = 0;
+    self->m_unk238 = 0;
+    self->m_unk23C = 0;
+    func_001CB460(&D_007812C0, 0x1C, &self->m_unk234);
+    self->m_unk1E8 = 0;
+    self->m_callback = D_002EFA00;
+    self->m_unk236 = p->m_unk14;
+    self->m_unk254 = c9;
+    self->m_unk250 = 0;
+    ((GamSysWork *)D_007A4440.m_varBufA)->m_unk650 = 0;
+    ((GamSysWork *)D_007A4440.m_varBufA)->m_unk64C = 0;
+}
 
 INCLUDE_RODATA("asm/nonmatchings/unk/NorMain", D_002EF9E0);
 

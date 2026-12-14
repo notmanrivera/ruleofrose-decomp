@@ -94,6 +94,9 @@ struct GamSysWork {
     unsigned char m_padCC[0x78];
     int m_unk144;                   // +0x144
     int m_unk148;                   // +0x148
+    unsigned char m_pad14C[0x500];
+    int m_unk64C;                   // +0x64C
+    int m_unk650;                   // +0x650
 };
 
 // Global objects accessed by game/gamstat.cpp.
