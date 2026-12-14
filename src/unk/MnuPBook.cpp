@@ -10,13 +10,14 @@
 #include "sdk/stdio.h"
 #include "game/gamman.h"
 #include "unk/0020ED9C.h"
+#include "game/gamstat.h"
 extern "C" void func_00192E94(MnuBase *, float, float);
 extern "C" void func_0019381C(MnuBase *);
-extern "C" void func_00192BA4(MnuPBook *, int, int, int, int, int);
-extern "C" int func_001D83D0(void *, int, int, int);
+extern "C" void func_00192BA4(MnuBase *, int, int, int, int, int);
+extern "C" int func_001D83D0(GamMan *, int, int, int);
 extern "C" void func_00196EA4(MnuPBook *);
 extern "C" int func_00131550(int);
-extern "C" int func_00192F3C(MnuBase *);
+extern "C" void func_00192F3C(MnuBase *);
 extern "C" int func_00131184(int, int, int, int);
 extern "C" int func_001311BC(int, int, int, int);
 
@@ -26,9 +27,9 @@ extern "C" int func_001348B0(int, unsigned int);
 extern "C" int func_00134AB8(int, unsigned int, int, int);
 extern "C" int func_0018741C(int);
 extern "C" void func_001874F4(int, int, int, int);
-extern "C" int func_001C51E0(int, int, int);
+extern "C" void func_001C51E0(int, int, int);
 extern "C" int func_0019844C(int, int, int, int);
-extern "C" int func_001C5168(int, int, int, int);
+extern "C" void func_001C5168(int, int, int, int);
 extern "C" int func_00134730(int, int, int, int, int);
 extern "C" int func_00135594(int, unsigned int);
 extern "C" int func_00135418(int, unsigned int, int);
@@ -41,7 +42,7 @@ extern "C" int func_001874AC(int);
 extern "C" int func_0017F8FC(int, int);
 extern "C" int func_00198318(int, int);
 extern "C" void func_00197F18(MnuPBook *, int, int);
-extern "C" int func_001C5094(int, int, int, int);
+extern "C" void func_001C5094(int, int, int, int);
 extern "C" void func_001985B0(int, unsigned int);
 extern "C" int func_001351B0(int, unsigned int, int);
 extern int D_007B2580;
@@ -52,9 +53,9 @@ static inline int PBookButton(unsigned int buttons, int bit)
 struct PBookMapCoords { float v[8]; };
 struct PBookMapTable { PBookMapCoords row[13]; };
 extern PBookMapTable D_002F7DC0;
-extern int D_00298EE0;
+extern char D_00298EE0[];
 extern "C" int func_001DBD90(int);
-extern "C" int func_001C6C28(int);
+extern "C" int func_001C6C28(GamMan *);
 extern "C" int func_0017EA44(int, int);
 static inline int PBookMapObject(int game)
 {
@@ -62,7 +63,7 @@ static inline int PBookMapObject(int game)
 }
 extern "C" void func_00197E68(MnuPBook *, int, int, int);
 extern "C" int func_001943D8(MnuBase *, int);
-extern "C" void func_00193868(int);
+extern "C" void func_00193868(MnuBase *);
 extern "C" void func_00187464(int);
 extern "C" void func_00194688(char *);
 extern "C" void mnuBase__vfunc_03(void *);
@@ -122,7 +123,6 @@ extern "C" int X_func_0022B6F8(int, int, int) asm("func_0022B6F8");
 extern "C" int X_func_0022B730(int, int) asm("func_0022B730");
 extern int D_0029BFB4;
 extern int D_0029C0F8;
-extern int D_006E9800;
 
 
 extern "C" void func_0019397C(MnuBase *arg0, char *arg1, int arg2, int arg3)
@@ -783,7 +783,7 @@ extern "C" void func_001947A4(MnuMap *arg0)
 
 extern "C" void MnuMap__vfunc_03(MnuMap *);
 extern "C" void X___builtin_delete_vm(void *) asm("__builtin_delete");
-extern "C" void func_00183B24(void *, int);
+extern "C" void func_00183B24(char *, int);
 extern "C" void mnuBase__vfunc_01(void *, int);
 
 
@@ -826,7 +826,7 @@ extern "C" void MnuMap__vfunc_03(MnuMap *arg0)
         func_001348B0(arg0->m_scene, temp_v0);
         arg0->m_unk144 = -1;
     }
-    func_00193868((int)arg0);
+    func_00193868(reinterpret_cast<MnuBase *>(arg0));
     func_00187464((int)arg0->m_msgWin);
     mnuBase__vfunc_03(arg0);
 }
@@ -1556,7 +1556,7 @@ extern "C" void func_00196878(int arg0, float *arg1)
     int mapObj = PBookMapObject((int)&D_007812C0);
     int map = func_001C6C38(&D_007812C0);
     int mode = func_001DBD90(mapObj);
-    int id = func_001C6C28((int)&D_007812C0);
+    int id = func_001C6C28(reinterpret_cast<GamMan *>(&D_007812C0));
     PBookRoomOff *obj = (PBookRoomOff *)func_0017EA44((int)&D_00298EE0, id);
     if (map != -1) {
         PBookMapCoords *row = &table.row[map];
@@ -1680,7 +1680,7 @@ extern "C" void MnuPBook__vfunc_03(MnuPBook *arg0)
         arg0->m_pages = 0;
     }
     arg0->m_pageNum = 0;
-    func_00193868((int)arg0);
+    func_00193868(reinterpret_cast<MnuBase *>(arg0));
     temp_v0_2 = arg0->m_unk134;
     if (temp_v0_2 != -1) {
         func_001348B0(arg0->m_scene, temp_v0_2);
@@ -2283,7 +2283,7 @@ extern "C" void MnuPBook__vfunc_06(MnuPBook *arg0, int arg1)
 INCLUDE_ASM("asm/nonmatchings/unk/MnuPBook", MnuPBook__vfunc_06);
 #endif
 
-extern "C" int func_00223228(int, int);
+extern "C" void func_00223228(void *, int);
 extern "C" int func_00223558(int, int);
 extern "C" void MnuPBook__vfunc_07(MnuPBook *arg0, int arg1)
 {
@@ -2310,7 +2310,7 @@ extern "C" void MnuPBook__vfunc_07(MnuPBook *arg0, int arg1)
     q[5] = 0;
     v = func_00223558(arg1, (int)q);
     arg0->m_unkAC = v;
-    func_00223228(arg1, v);
+    func_00223228(reinterpret_cast<void *>(arg1), v);
 }
 
 extern const unsigned int D_002F8140[4] __attribute__((aligned(16))) = {
