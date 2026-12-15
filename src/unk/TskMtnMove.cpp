@@ -325,7 +325,99 @@ INCLUDE_RODATA("asm/nonmatchings/unk/TskMtnMove", D_002FDA68);
 
 INCLUDE_RODATA("asm/nonmatchings/unk/TskMtnMove", D_002FDA70);
 
+// NON_MATCHING: 20/264 differ, 22 edits
+#ifdef NON_MATCHING
+#include "unk/TskMsgMan.h"
+#include "game/gamsnd.h"
+struct GamStatOut;
+extern GamTaskMan D_007A3D80;
+extern "C" int func_001D5A0C(GamMan *, const u_long128 *, unsigned int, unsigned int, int, GamStatOut *);
+extern "C" int func_001F5558(unsigned int, float *, int);
+extern "C" int func_001D8B5C(ObjStat *, float *);
+extern "C" int func_001E9614(TskMtnMove2 *self)
+{
+    TskVec4 sp10[2];
+    float sp30;
+    long long sp40[4];
+    DogVector sp60;
+    sceVu0FMATRIX mat;
+    register int hit PS2_REG("$22") = 0;
+
+    MagScene *scene = (MagScene *)getMtnMoveSys((char *)&D_006E9840);
+    sp60.m_y = 0.0f;
+    sp60.m_z = 0.0f;
+    float spd = func_00133440(scene, self->m_chrID);
+    float time = scene->m_actor[self->m_chrID].func_0010DA80();
+    sp30 = 0.0f;
+
+    if (time < 0.0f || (self->m_flags & 2) || (spd < 0.0f ? spd >= -0.0000001f : spd <= 0.0000001f)) {
+        self->m_unk5C = self->m_actor->func_0010A650();
+    } else if (time < self->m_unk64 && !(self->m_flags & 1)) {
+        self->m_chrID = func_001CBE38((int)&D_007812C0, self->m_oid);
+        if (self->m_chrID != -1) {
+            if (self->m_actor->func_00109348(time, time + self->m_unk6C * 2.0f, self->m_unk40, &sp30, &self->m_unk30) != 0) {
+                func_001D890C((ObjStat *)self->m_obj, self->m_vec70.f);
+                self->m_unk40.m_y = 0.0f;
+                self->m_unk40.m_w = 1.0f;
+                if (func_001F5558(self->m_oid, self->m_vec20.f, (int)"Bip01 Spine1") == 0) {
+                    func_001D890C((ObjStat *)self->m_obj, self->m_vec20.f);
+                }
+                self->m_vec20.f[0] += self->m_unk40.m_x;
+                self->m_vec20.f[2] += self->m_unk40.m_z;
+
+                float rotY = self->m_actor->m_base_rot.m_y;
+                sceVu0UnitMatrix(mat);
+                sceVu0RotMatrixY(mat, mat, rotY);
+                sceVu0ApplyMatrix(&self->m_unk40.m_x, mat, &self->m_unk40.m_x);
+
+                float x = self->m_vec20.f[0];
+                float dx = self->m_unk40.m_x;
+                float z = self->m_vec20.f[2];
+                float dz = self->m_unk40.m_z;
+                float rx = self->m_unkC8 * 1.25f;
+                float rz = rx;
+                sp10[0].f[0] = x + dx;
+                sp10[0].f[1] = 0.0f;
+                sp10[0].f[2] = z + dz;
+                if (dx < 0.0f) {
+                    rx = -rx;
+                }
+                if (dz < 0.0f) {
+                    rz = -rz;
+                }
+                sp10[1].f[0] = x + rx;
+                sp10[1].f[1] = 0.0f;
+                sp10[1].f[2] = z + rz;
+
+                if ((func_001D5A0C(&D_007812C0, (const u_long128 *)sp10, self->m_oid, 0, 1, (GamStatOut *)sp40) != 0
+                     && (((ACHRstat *)self->m_obj)->m_flg & 0x40))
+                    || func_001D8B5C((ObjStat *)self->m_obj, sp10[1].f) == 0) {
+                    hit = 1;
+                    sceVu0ApplyMatrix(&sp60.m_x, mat, &sp60.m_x);
+                    self->m_actor->func_0010A038(sp60, self->m_unk30.m_y, sp30);
+                } else {
+                    self->m_actor->func_0010A038(self->m_unk40, self->m_unk30.m_y, sp30);
+                }
+
+                if (hit != 0) {
+                    if (func_001F5558(self->m_oid, self->m_vec20.f, (int)"Bip01 Spine1") == 0) {
+                        func_001D890C((ObjStat *)self->m_obj, self->m_vec20.f);
+                    }
+                    if (func_001D5A0C(&D_007812C0, (const u_long128 *)self->m_vec20.f, self->m_oid, 0, 1, (GamStatOut *)sp40) != 0
+                        && func_001E7D7C(&D_007A3D80, ((ACHRstat *)self->m_obj)->m_unk3E8) == 0) {
+                        TskAvoidMove *task = new TskAvoidMove(self->m_oid, (void *)sp40, 8, 0x10, 0, 0);
+                        func_001E71FC(&D_007A3D80, 1, -1, 1, 0, task, 0, &((ACHRstat *)self->m_obj)->m_unk3E8, 0x11);
+                    }
+                }
+            }
+        }
+    }
+    self->m_unk60 = self->m_unk5C;
+    return 0;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/unk/TskMtnMove", func_001E9614);
+#endif
 
 INCLUDE_RODATA("asm/nonmatchings/unk/TskMtnMove", D_002FDA88);
 INCLUDE_RODATA("asm/nonmatchings/unk/TskMtnMove", D_002FDA98);

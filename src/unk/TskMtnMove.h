@@ -46,7 +46,8 @@ public:
     int m_oid;                          // +0x08
     int m_chrID;                        // +0x0C
     int m_unk10;                        // +0x10
-    unsigned char m_pad14[0x1C];        // +0x14..+0x2F
+    unsigned char m_pad14[0xC];         // +0x14..+0x1F
+    TskVec4 m_vec20;                    // +0x20..+0x2F
     DogVector m_unk30;                  // +0x30..+0x3F
     DogVector m_unk40;                  // +0x40..+0x4F
     void *m_obj;                        // +0x50
@@ -57,7 +58,8 @@ public:
     float m_unk64;                      // +0x64
     float m_unk68;                      // +0x68
     float m_unk6C;                      // +0x6C
-    unsigned char m_pad70[0x54];        // +0x70..+0xC3
+    TskVec4 m_vec70;                    // +0x70..+0x7F
+    unsigned char m_pad80[0x44];        // +0x80..+0xC3
     int m_unkC4;                        // +0xC4
     float m_unkC8;                      // +0xC8
     int (TskMtnMove2::*m_func)();       // +0xCC (8 bytes)
