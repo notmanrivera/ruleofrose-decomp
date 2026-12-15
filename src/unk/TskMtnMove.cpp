@@ -6,6 +6,15 @@
 
 #include "dog/dogactor.h"
 #include "sdk/libvu0.h"
+inline void *operator new(unsigned int, void *p) { return p; }
+extern "C" int func_001CBDB8(int, int);
+extern "C" int func_001330F4(MagScene *, int);
+extern "C" void func_001333C0(MagScene *, int, float);
+extern "C" float func_001333E4(MagScene *, int, int);
+extern "C" float func_001D4A3C(GamMan *, unsigned int, int *);
+extern int (TskMtnMove2::* const D_002FDA60)();
+extern int (TskMtnMove2::* const D_002FDA68)();
+extern int (TskMtnMove2::* const D_002FDA70)();
 extern "C" int func_001CBE38(int, unsigned int);
 
 extern "C" int func_0010A834__8DogActor(void *);
@@ -83,7 +92,52 @@ extern "C" int func_001E8FBC()
     return 1;
 }
 
-INCLUDE_ASM("asm/nonmatchings/unk/TskMtnMove", func_001E8FC4);
+extern "C" void func_001E8FC4(TskMtnMove2 *self, int arg1, int arg2, int arg3, int arg4, unsigned int arg5, float fparg0)
+{
+    new (self) TskMtnMove2;
+    self->m_chrID = arg1;
+    self->m_unk10 = arg2;
+    self->m_unk58 = (float)arg4;
+    self->m_oid = arg5;
+    self->m_unk68 = fparg0;
+    self->m_flags = 0;
+    self->m_unkC4 = 0;
+
+    if ((short)self->m_chrID == -1) {
+        self->m_func = D_002FDA60;
+        return;
+    }
+
+    if (((arg5 >> 28) & 3) == 1) {
+        self->m_obj = D_007812C0.getACHRstat(arg5);
+        self->m_actor = (DogActor *)func_001CBDB8((int)&D_007812C0, self->m_oid);
+    } else {
+        self->m_obj = 0;
+        self->m_actor = 0;
+    }
+
+    MagScene *scene = (MagScene *)getMtnMoveSys((char *)&D_006E9840);
+    if (self->m_unk10 != func_001330F4(scene, self->m_chrID)) {
+        self->m_actor->func_0010B1B0(self->m_unk10, arg4 >> 8, fparg0, arg4 & 0xFF, arg3);
+        self->m_flags |= 4;
+    }
+
+    float spd = fparg0 / 0.016666666f;
+    self->m_unk6C = spd;
+    func_001333C0(scene, self->m_chrID, spd);
+    self->m_unk64 = func_001333E4(scene, self->m_chrID, self->m_unk10) * 120.0f;
+    self->m_unk5C = scene->m_actor[self->m_chrID].m_base_rot.m_y;
+
+    ACHRstat *obj = (ACHRstat *)self->m_obj;
+    if (obj != 0) {
+        if ((obj->checkFlg(0x40) && !obj->checkFlg(0x80)) || obj->checkFlg(0x04000000)) {
+            self->m_unkC8 = func_001D4A3C(&D_007812C0, self->m_oid, 0);
+            self->m_func = D_002FDA68;
+            return;
+        }
+    }
+    self->m_func = D_002FDA70;
+}
 
 void TskMtnMove2::term()
 {
