@@ -3,6 +3,17 @@
 #include "utl/utlfind.h"
 #include "mag/magscene.h"
 #include "dog/dogactor.h"
+
+#ifdef NON_MATCHING
+struct UtlFindInfo {
+    DogVector m_pos;
+    int m_oid;
+    int m_uid;
+    float m_ang;
+    void *m_obj;
+    int m_state;
+};
+#endif
 extern const int D_002EBE10[];
 void vecNormalize(float *);
 extern const char D_002EC320[];
@@ -361,7 +372,108 @@ INCLUDE_RODATA("asm/nonmatchings/mag/maglifebwnctrl", D_002EBE48);
 
 INCLUDE_RODATA("asm/nonmatchings/mag/maglifebwnctrl", D_002EBE60);
 
+// NON_MATCHING: 94/211 differ, 2 relocs differ (size 0x34C, game 0x340), 56 edits
+#ifdef NON_MATCHING
+extern WrdSrv D_00298EE0;
+extern "C" int func_001034B8();
+extern "C" void func_0017EB3C(WrdSrv *, float *, int, const float *);
+extern "C" int func_0017EC1C(WrdSrv *, int, int, WrdRoomPath *);
+extern "C" int func_00102DC0(UtlFindInfo *, int, int, const float *);
+extern "C" void MagLifeBwnCtrlModeFind__vfunc_01(MagLifeBwnCtrlModeFind *arg0, MagLifeBwnCtrl *arg1)
+{
+    arg1->m_unk78 = 1;
+    arg1->m_unk7C = 0;
+    if (arg1->m_data == 0) {
+        int &err = arg1->m_unk0C;
+        int &step = arg1->m_data;
+        arg1->m_unk80 = 0;
+        arg1->m_unk64 = 0;
+        arg1->m_unk68 = -1;
+        int area = func_001034B8();
+        DogVector pos;
+        DogVector bwnpos(*arg1->m_bwn->func_00119FA4());
+        func_0017EB3C(&D_00298EE0, &pos.m_x, area, &bwnpos.m_x);
+        ObjStat *obj = (ObjStat *)func_001267D8((int)arg0, (int)&arg1->m_find, area, (int)&pos);
+        if (obj == 0) {
+            step = 0xC;
+            err = 0;
+            return;
+        }
+        int objArea = utlFindGetArea(obj);
+        if (objArea == area) {
+            arg1->m_unk64 = utlFindGetOID(obj);
+            arg1->m_unk68 = utlFindGetUID(obj);
+            utlFindGetPos(obj, &arg1->m_targetPos.x);
+            int res = func_0012349C(arg1->m_bwn, &arg1->m_targetPos);
+            if (res >= 0) {
+                arg1->m_bwn->func_0011A704(0xB);
+                arg1->m_bwn->message(6, 3, 0);
+                err = -1;
+                if (res == 0) {
+                    err = -2;
+                }
+                step = 0;
+                return;
+            }
+            if (res == -1) {
+                err = 3;
+            } else if (res == -2) {
+                err = 5;
+            } else {
+                err = 6;
+            }
+            step = 0xC;
+            return;
+        }
+        WrdRoomPath areapath;
+        if (func_0017EC1C(&D_00298EE0, area, objArea, &areapath) == 0) {
+            step = 0xC;
+            err = 1;
+            return;
+        }
+        if (areapath.m_count < 2) {
+            ror_assert(D_002EBE28, 0x47B, "areapath.m_num >= 2");
+        }
+        for (int i = 0; i < areapath.m_count; i++) {
+        }
+        UtlFindInfo info;
+        if (func_00102DC0(&info, area, areapath.m_rooms[1]->m_id, &bwnpos.m_x) != 0) {
+            bool same = (info.m_oid == area);
+            *(u_long128 *)&arg0->m_unk10 = *(u_long128 *)&info.m_pos;
+            arg0->m_unk24 = info.m_state & 0xFF;
+            arg0->m_unk25 = (info.m_state >> 8) & 0xFF;
+            arg0->m_unk20 = info.m_ang;
+            arg0->m_unk26 = same;
+            arg0->m_unk27 = same;
+            step = 2;
+            return;
+        }
+        err = 2;
+        step = 0xC;
+        return;
+    }
+    int &err = arg1->m_unk0C;
+    int &step = arg1->m_data;
+    int res = func_0012349C(arg1->m_bwn, &arg1->m_targetPos);
+    if (res >= 0) {
+        arg1->m_bwn->func_0011A704(0xB);
+        arg1->m_bwn->message(6, 3, 0);
+        err = -1;
+        step = 0;
+        return;
+    }
+    if (res == -1) {
+        err = 3;
+    } else if (res == -2) {
+        err = 5;
+    } else {
+        err = 6;
+    }
+    step = 0xC;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/mag/maglifebwnctrl", MagLifeBwnCtrlModeFind__vfunc_01);
+#endif
 
 INCLUDE_RODATA("asm/nonmatchings/mag/maglifebwnctrl", D_002EBEA8);
 
