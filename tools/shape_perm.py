@@ -1246,6 +1246,13 @@ class Result:
     hot: list = None                 # indexes (ours) of instructions in differences
 
 
+def form(ins):
+    """An instruction as diff_indexes compares it: its parsed operands and,
+    for a call or jump, its target (not the raw text, whose relocation note
+    only our side of match.py's report has)."""
+    return repr(ins.full() + ((ins.sym,) if ins.mn in ("jal", "j") and ins.sym else ()))
+
+
 def diff_indexes(a, b):
     """Indexes into b of the instructions inside a's and b's differences
     (an instruction missing from b marks its neighbours)."""
@@ -1400,11 +1407,60 @@ class GameTarget:
         n = self.work.score(st)
         if n == 0:
             return Result((0, 0), "match")
-        got = shapes.parse_matchpy("\n".join(report)).get(self.fn)
-        game, ours = (got[0], got[1]) if got else ([], [])
-        keys = [i.full() if hasattr(i, "full") else str(i) for i in ours] or [st]
-        return Result((n, 0), hashlib.sha1("\n".join(keys).encode()).hexdigest(), game, ours,
-                      diff_indexes([str(i) for i in game], [str(i) for i in ours]))
+        game, ours = self.listings(report)
+        # what was compiled, as text: the status and our column (the relocation
+        # labels included), so two variants with the same code count once
+        key = hashlib.sha1("\n".join([st] + [i.raw for i in ours]).encode()).hexdigest()
+        return Result((n, 0), key, game, ours, diff_indexes([form(i) for i in game], [form(i) for i in ours]))
+
+    def rows(self, report):
+        """The function's part of match.py's --diff report: its status line,
+        notes and rows. match.py shows max(ours, game) rows, and past the
+        game's size its game column is the next function's code: those cells
+        are blanked here."""
+        out, on, game_rows, row = [], False, None, 0
+        for line in report or ():
+            for ln in str(line).split("\n"):
+                if ln.startswith("  0x") or ln.startswith("  .") or not ln.startswith("  "):
+                    on = re.match(rf"^  0x[0-9A-F]+ {re.escape(self.fn)}\s", ln) is not None
+                    if on:
+                        out.append(ln)
+                        sz = re.search(r"\(size 0x([0-9A-F]+), game 0x([0-9A-F]+)\)", ln)
+                        game_rows = int(sz.group(2), 16) // 4 if sz else None
+                        row = 0
+                    continue
+                if not on:
+                    continue
+                m = shapes.ROW.match(ln)
+                if m:
+                    if game_rows is not None and row >= game_rows:
+                        ln = f"    {m.group(1)} {'':38} | {m.group(3)}"
+                    row += 1
+                out.append(ln)
+        return out
+
+    def listings(self, report):
+        """(game, ours) as shapes.Insn lists from the report's rows. Our calls
+        carry match.py's relocation label (a name), the game's the address
+        rabbitizer prints: ours become addresses too (the link map's), or
+        every call would read as a wrong one (W-call) and as a difference."""
+        got = shapes.parse_matchpy("\n".join(self.rows(report))).get(self.fn)
+        if not got:
+            return [], []
+        game, ours = got[0], got[1]
+        syms = self.symbols()
+        for i in ours:
+            if i.sym and not i.sym.startswith("0x") and i.sym in syms:
+                i.sym = "0x%08X" % syms[i.sym]
+        return game, ours
+
+    def symbols(self):
+        if getattr(self, "_syms", None) is None:
+            try:
+                self._syms = self.match.link_symbols()[0]
+            except Exception:                   # no link map yet: names stay names
+                self._syms = {}
+        return self._syms
 
     line_maps = False                           # no -g line map through the server (yet)
 
