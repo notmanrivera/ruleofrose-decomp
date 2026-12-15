@@ -1,6 +1,9 @@
 #include "ror.h"
 #include "include_asm.h"
 #include "mag/maglifebwn.h"
+#include "mag/magscene.h"
+struct SctCell;
+extern "C" void func_0017C340(SctMap *, void *, SctCell **, int, float, float);
 void vecTurnY(float *theVec, float theAngle);
 extern "C" float func_00133658(MagScene *, DogModelHit *, const float *, float);
 extern "C" int func_00123BB8(MagLifeBwn *);
@@ -384,7 +387,101 @@ extern "C" int func_0012391C(MagLifeBwn *arg0, DogVector *arg1, const DogVector 
     return 0;
 }
 
+// NON_MATCHING: 115/241 differ, 7 relocs differ (size 0x3C4, game 0x3C0), 31 edits
+#ifdef NON_MATCHING
+extern "C" unsigned int func_00123F78(MagLifeBwn *, const DogVector *);
+extern "C" void func_00215BB4(float *);
+extern "C" int func_00123BB8(MagLifeBwn *arg0)
+{
+    int st = arg0->func_0011A028();
+    if (st != 0x43 && st != 0x69 && st != 0x6B) {
+        DogVector dir;
+        if (func_0012391C(arg0, &dir, 0, 10.0f) == 0) {
+            DogVector pos;
+            SctCell *cells[4];
+            DogActor *actor = arg0->m_actor;
+            pos.m_x = actor->m_pos.m_x + dir.m_x;
+            pos.m_y = actor->m_pos.m_y + dir.m_y;
+            pos.m_z = actor->m_pos.m_z + dir.m_z;
+            int *src = arg0->m_sctPos;
+            SctCell **dst = cells;
+            int n = 3;
+            do {
+                *dst++ = (SctCell *)*src++;
+                n--;
+            } while (n != -1);
+            func_0017C340(arg0->m_scene->getSctMap(), &pos, cells, arg0->m_sctPos[0] != 0, 100.0f, 0.0f);
+            if (cells[0] != 0 && func_00123F78(arg0, &dir) == 0) {
+                DogActor *actor2 = arg0->m_actor;
+                DogVector *actorPos = &actor2->m_pos;
+                actorPos->m_x += dir.m_x;
+                actorPos->m_y += dir.m_y;
+                actorPos->m_z += dir.m_z;
+                actorPos->m_w = 1.0f;
+                actor2->m_dirty = 1;
+                arg0->func_00119E1C();
+                arg0->m_sctPos[0] = 0;
+            }
+            arg0->m_unkCC4 = n;
+            return -1;
+        }
+    }
+
+    DogVector dir;
+    float moveY = 0.0f;
+    float turn = 0.0f;
+    if (arg0->m_actor->func_0010DB18() < 0) {
+        float t = arg0->m_actor->func_0010DA4C();
+        if (t >= 0.0f) {
+            DogVector absVec;
+            arg0->m_actor->func_00109348(t * 2.0f, (t + 1.0f) * 2.0f, dir, &turn, &absVec);
+            moveY = absVec.m_y;
+        }
+    }
+    dir.m_w = 1.0f;
+    vecTurnY(&dir.m_x, arg0->m_actor->m_rot.m_y);
+
+    DogVector pos;
+    SctCell *cells[4];
+    DogActor *actor = arg0->m_actor;
+    pos.m_x = actor->m_pos.m_x + dir.m_x;
+    pos.m_y = actor->m_pos.m_y + dir.m_y;
+    pos.m_z = actor->m_pos.m_z + dir.m_z;
+    int *src = arg0->m_sctPos;
+    SctCell **dst = cells;
+    int n = 3;
+    do {
+        *dst++ = (SctCell *)*src++;
+        n--;
+    } while (n != -1);
+    func_0017C340(arg0->m_scene->getSctMap(), &pos, cells, arg0->m_sctPos[0] != 0, 100.0f, 0.0f);
+
+    if (cells[0] != 0) {
+        if (func_00123F78(arg0, &dir) != 0) {
+            arg0->m_unkCC4 = -2;
+            return -2;
+        }
+        arg0->m_actor->func_0010A038(dir, moveY, turn);
+        arg0->func_00119E1C();
+        int *d = arg0->m_sctPos;
+        SctCell **s = cells;
+        int k = 3;
+        do {
+            *d++ = (int)*s++;
+            k--;
+        } while (k != -1);
+        arg0->m_unkCC4 = 1;
+    } else {
+        DogVector zero;
+        arg0->m_actor->func_0010A038(zero, moveY, turn);
+        func_00215BB4(&dir.m_x);
+        arg0->m_unkCC4 = -3;
+    }
+    return arg0->m_unkCC4;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/mag/maglifebwn", func_00123BB8);
+#endif
 
 extern "C" unsigned int func_00123F78(MagLifeBwn *arg0, const DogVector *arg1)
 {
@@ -704,9 +801,6 @@ extern "C" int func_001252C4(MagLifeBwn *)
 
 // NON_MATCHING: 154/220 differ, 3 relocs differ (size 0x370, game 0x36C), 29 edits
 #ifdef NON_MATCHING
-#include "mag/magscene.h"
-struct SctCell;
-extern "C" void func_0017C340(SctMap *, void *, SctCell **, int, float, float);
 extern "C" void func_00125368(MagLifeBwn *arg0)
 {
     DogVector pos = arg0->m_actor->m_pos;
