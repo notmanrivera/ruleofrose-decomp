@@ -1,0 +1,129 @@
+#!/usr/bin/env python3
+"""Run Triborg (tools/shape_perm.py) over the near misses, one after
+another, and keep what it finds for review (nothing is committed: a winner
+can change a header, which other files see).
+
+    tools/new_worktree.sh triborg           # its own worktree: shape_perm.py
+    cd ../ror-wt-triborg                     # writes a header there while it compiles
+    ../<main>/tools/.venv/Scripts/python.exe tools/shape_perm_queue.py --list --max-off 12
+    ../<main>/tools/.venv/Scripts/python.exe tools/shape_perm_queue.py --max-off 12 --minutes 8
+
+The queue is tools/permute_queue.py's (NON_MATCHING attempts, closest
+first, measured by the triage where it has run). For each function it runs
+tools/work.py (the scratch version, and the status the search must agree
+with), then shape_perm.py, and on a MATCH applies the patch to the worktree,
+runs tools/match.py on the file (the whole object, other functions
+included) and puts the tree back. Results:
+
+    build/shape_perm/results.tsv           one line per function
+    build/shape_perm/<file>/<fn>.patch      the best version found (MATCH or closer)
+    build/shape_perm/<file>/<fn>.log        shape_perm.py's output
+
+Send back build/shape_perm/ (zip it): results.tsv says which patches match
+and whether the whole object still did.
+"""
+import argparse
+import json
+import re
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import permute_queue as pq  # noqa: E402
+import work  # noqa: E402
+
+ROOT = Path(__file__).resolve().parent.parent
+OUT = ROOT / "build" / "shape_perm"
+COLS = ["file", "function", "start_workpy", "start", "end", "compiles", "minutes", "file_after_patch", "moves"]
+
+
+def git(*args):
+    return subprocess.run(["git", *args], cwd=ROOT, capture_output=True, text=True)
+
+
+def done():
+    p = OUT / "results.tsv"
+    if not p.exists():
+        return set()
+    return {tuple(ln.split("\t")[:2]) for ln in p.read_text(encoding="utf8").splitlines()[1:]}
+
+
+def record(row):
+    p = OUT / "results.tsv"
+    OUT.mkdir(parents=True, exist_ok=True)
+    new = not p.exists()
+    with p.open("a", encoding="utf8", newline="\n") as f:
+        if new:
+            f.write("\t".join(COLS) + "\n")
+        f.write("\t".join(str(row.get(c, "")) for c in COLS) + "\n")
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    ap.add_argument("--minutes", type=float, default=8, help="per function")
+    ap.add_argument("--max-off", type=int, default=12, help="only attempts this close")
+    ap.add_argument("--jobs", type=int, default=4)
+    ap.add_argument("--only", help="files (or file prefixes), comma-separated")
+    ap.add_argument("--list", action="store_true", help="only list the queue")
+    a = ap.parse_args()
+    main_dir = pq.main_checkout()
+    if main_dir == ROOT and not a.list:
+        sys.exit("run it in its own worktree (tools/new_worktree.sh triborg): it writes headers while it compiles")
+    only = tuple(a.only.split(",")) if a.only else None
+    queue = [q for q in pq.near_misses(a.max_off, pq.held_files(main_dir))
+             if (not only or q[1].startswith(only)) and (q[1], q[2]) not in done()]
+    for off, name, fn, status in queue:
+        print(f"{off:4} off  {name} {fn}  ({status})")
+    if a.list:
+        return
+    py = sys.executable
+    subprocess.run([py, "tools/match.py", "--server", "start"], cwd=ROOT, check=True)
+    for off, name, fn, status in queue:
+        if git("status", "--porcelain", "--untracked-files=no", "--", "src", "include").stdout.strip():
+            sys.exit("src/ or include/ has changes: put them away first (the search writes headers there)")
+        print(f"\n== {name} {fn}: {status}", flush=True)
+        r = subprocess.run([py, "tools/work.py", name, fn], cwd=ROOT, capture_output=True, text=True)
+        st = re.search(rf"^  0x[0-9A-F]+ {re.escape(fn)}\s+0x[0-9a-f]+\s+(.*)$", r.stdout, re.M)
+        row = {"file": name, "function": fn, "start_workpy": work.score(st.group(1).strip()) if st else "no-compile"}
+        if not st:
+            print("  does not compile as it is; next")
+            record(row)
+            continue
+        d = OUT / name
+        d.mkdir(parents=True, exist_ok=True)
+        js = d / f"{fn}.json"
+        js.unlink(missing_ok=True)
+        with open(d / f"{fn}.log", "w", encoding="utf8") as log:
+            subprocess.run([py, "tools/shape_perm.py", name, fn, "--minutes", str(a.minutes),
+                            "--jobs", str(a.jobs), "--json", str(js)], cwd=ROOT, stdout=log, stderr=subprocess.STDOUT)
+        try:
+            res = json.loads(js.read_text(encoding="utf8").splitlines()[-1])
+        except (OSError, IndexError, ValueError):
+            row["start"] = "error (see the log)"
+            record(row)
+            continue
+        row.update(start=res["start"], end=res["score"], compiles=res["compiles"],
+                   minutes=round(res["seconds"] / 60, 1), moves=" + ".join(res["moves"]))
+        patch = work.WORK / name / f"{fn}.shape.patch"
+        if patch.exists() and res["score"] < res["start"]:
+            shutil.copy(patch, d / f"{fn}.patch")
+        if res["score"] == 0:
+            ap_ = git("apply", str(patch))
+            if ap_.returncode:
+                row["file_after_patch"] = "patch does not apply"
+            else:
+                m = subprocess.run([py, "tools/match.py", name, "--all"], cwd=ROOT, capture_output=True, text=True)
+                text = m.stdout + m.stderr
+                (d / f"{fn}.match.txt").write_text(text, encoding="utf8")
+                fn_ok = re.search(rf"^  0x[0-9A-F]+ {re.escape(fn)}\s+0x[0-9a-f]+\s+MATCH", text, re.M) is not None
+                row["file_after_patch"] = ("object matches" if "OK:" in text else
+                                           "function matches, object does not" if fn_ok else "function does not match")
+                git("checkout", "--", "src", "include")
+        record(row)
+        print(f"  {row}", flush=True)
+
+
+if __name__ == "__main__":
+    main()
