@@ -17,7 +17,8 @@ public:
     int m_oid;                          // +0x08
     int m_chrID;                        // +0x0C
     int m_unk10;                        // +0x10
-    unsigned char m_pad14[0x1C];        // +0x14..+0x2F
+    unsigned char m_pad14[0xC];         // +0x14..+0x1F
+    TskVec4 m_vec20;                    // +0x20..+0x2F
     TskVec4 m_vec30;                    // +0x30..+0x3F
     TskVec4 m_vec40;                    // +0x40..+0x4F
     TskVec4 m_vec50;                    // +0x50..+0x5F
