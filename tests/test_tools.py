@@ -1026,6 +1026,19 @@ def shapes_block_repeated_in_each_arm():
          "sw $v0, 0x10($a1)\nsw $v1, 0x14($a1)\njr $ra\nsw $a2, 0x18($a1)")
     o = "sw $v0, 0x10($a1)\nsw $v1, 0x14($a1)\njr $ra\nsw $a2, 0x18($a1)"
     assert "S-dup-arm" in _shapes(g, o)[:3], _shapes(g, o)
+# --- tools/heap_canary.py (task 24; docs/EE_GCC_TECHNIQUES.md, "Host heap addresses") ---
+
+@case
+def heap_canary_pads_are_fixed_and_functions_split():
+    # task 24: the canary's pads must be the same text on every host (a pad
+    # that changes is a different canary), and a function is .ent to .end
+    import hashlib
+    import heap_canary as hc
+    assert hashlib.sha256(hc.pad(12).encode()).hexdigest()[:16] == "a2eecb9e5bb69aa8"
+    assert hc.pad(12).splitlines()[0] == "extern int z6wjyax3r2o;"
+    s = "\t.file 1 \"a.cpp\"\n\t.ent f\nf:\n\tjr $31\n\t.end f\n\t.ent g\ng:\n\tnop\n\t.end g\n"
+    fns = hc.functions(s)
+    assert list(fns) == ["f", "g"] and fns["f"] == ["f:", "\tjr $31", "\t.end f"], fns
 
 
 if __name__ == "__main__":

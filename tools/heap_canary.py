@@ -1,0 +1,136 @@
+#!/usr/bin/env python3
+"""Check that ee-gcc 2.96's output does not move with unrelated header text.
+
+    tools/dock python3 tools/heap_canary.py            # the canary files
+    tools/dock python3 tools/heap_canary.py --all      # every game file
+
+The stock compiler decided some reg+symbol addresses from stale heap words,
+so adding an identifier to a header could change functions in files that
+never use it (docs/EE_GCC_TECHNIQUES.md, "Host heap addresses"). The image's
+compiler is patched against that (docker/eegcc296_heapfix.py). This compiles
+each file to asm as the build does (both modes: with and without
+-DNON_MATCHING), then again with a header of unused extern declarations
+forced in first (-include), and fails if any function's asm differs.
+
+The default pads and files are ones that changed matched or NON_MATCHING
+code with the stock compiler (task 24): `--compiler ee-gcc2.96-stock` must
+fail, and does, which shows the check can see the bug. Exit 0: no change.
+Exit 1: functions changed (listed). Runs in the ror-build image (ee-cc).
+"""
+import argparse
+import os
+import random
+import re
+import shutil
+import subprocess
+import sys
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import configure  # noqa: E402
+
+ROOT = configure.ROOT
+OUT = ROOT / "build/heap_canary"
+# Files whose functions moved with a pad or a rename under the stock compiler
+FILES = ["unk/TskMtnMove", "unk/001693A4", "unk/001A6830", "game/gamman", "system/sysnowloading",
+         "unk/MnuDiary", "mcd/mcdman", "mnu/mnuSelectLanguage", "utl/utlgame", "unk/TskMsgMan"]
+PADS = [2, 12, 16]                       # seeds of pad(): each changed code with the stock compiler
+
+
+def pad(seed):
+    """1-30 `extern int z...;` lines, the same for a seed on every host."""
+    r = random.Random(seed)
+    chars = "abcdefghijklmnopqrstuvwxyz_0123456789"
+    return "".join("extern int z%s;\n" % "".join(r.choice(chars) for _ in range(r.randint(2, 24)))
+                   for _ in range(r.randint(1, 30)))
+
+
+def game_files():
+    names = sorted(p.relative_to(ROOT / "src").with_suffix("").as_posix()
+                   for p in (ROOT / "src").rglob("*.cpp"))
+    return [n for n in names if not n.startswith("port/") and configure.toolchain(n)[0] == configure.COMPILER]
+
+
+def functions(asm):
+    """{function: its lines} of one .s (.ent ... .end)."""
+    out, cur = {}, None
+    for ln in asm.splitlines():
+        m = re.match(r"\s*\.ent\s+(\S+)", ln)
+        if m:
+            cur = m.group(1)
+            out[cur] = []
+        elif cur is not None:
+            out[cur].append(ln)
+            if re.match(r"\s*\.end\s+", ln):
+                cur = None
+    return out
+
+
+def compile_s(name, out, extra, compiler):
+    cmd = configure.compile_cmd(name, f"{name}.cpp", str(out), extra, compiler)
+    cmd = cmd.replace(f" -c {name}.cpp ", f" -S {name}.cpp ")
+    r = subprocess.run(cmd, shell=True, cwd=ROOT / "src", capture_output=True, text=True)
+    return r.returncode == 0 and out.exists(), r.stdout + r.stderr
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("files", nargs="*", help="files as in config/splits.tsv (default: the canary list)")
+    ap.add_argument("--all", action="store_true", help="every game file compiled by ee-gcc 2.96")
+    ap.add_argument("--pads", type=int, nargs="*", default=PADS, help="seeds of the pad headers")
+    ap.add_argument("--compiler", help="another ee-gcc 2.96 id, e.g. ee-gcc2.96-stock (to see it fail)")
+    ap.add_argument("-j", "--jobs", type=int, default=os.cpu_count() or 4)
+    a = ap.parse_args()
+    files = game_files() if a.all else [f.removeprefix("src/").removesuffix(".cpp") for f in a.files] or FILES
+
+    shutil.rmtree(OUT, ignore_errors=True)
+    OUT.mkdir(parents=True)
+    pads = {}
+    for s in a.pads:
+        pads[s] = OUT / f"pad_{s}.h"
+        pads[s].write_text(pad(s))
+    jobs = []
+    for f in files:
+        for mode, flag in (("norm", ""), ("nm", "-DNON_MATCHING")):
+            for s in [None, *a.pads]:
+                extra = flag + (f" -include {pads[s]}" if s is not None else "")
+                tag = "base" if s is None else f"pad{s}"
+                jobs.append((f, mode, tag, OUT / mode / tag / f"{f.replace('/', '__')}.s", extra))
+    for *_, out, _ in jobs:
+        out.parent.mkdir(parents=True, exist_ok=True)
+    with ThreadPoolExecutor(a.jobs) as ex:
+        res = list(ex.map(lambda j: compile_s(j[0], j[3], j[4], a.compiler), jobs))
+
+    failed, changed = [], []
+    asm = {}
+    for (f, mode, tag, out, _), (ok, err) in zip(jobs, res):
+        if not ok:
+            failed.append(f"{f} {mode} {tag}: {err.strip().splitlines()[-1] if err.strip() else 'no output'}")
+        else:
+            asm[f, mode, tag] = functions(out.read_text())
+    for f in files:
+        for mode in ("norm", "nm"):
+            base = asm.get((f, mode, "base"))
+            if base is None:
+                continue
+            for s in a.pads:
+                other = asm.get((f, mode, f"pad{s}"))
+                if other is None:
+                    continue
+                diff = sorted(k for k in base.keys() | other.keys() if base.get(k) != other.get(k))
+                changed += [f"{f} {mode} pad {s}: {fn}" for fn in diff]
+    for ln in failed:
+        print(f"compile failed: {ln}")
+    for ln in changed:
+        print(f"changed: {ln}")
+    n = len(files)
+    print(f"{n} files x 2 modes x {len(a.pads)} pads: {len(changed)} functions changed, "
+          f"{len(failed)} compiles failed{'' if changed or failed else ' (OK)'}")
+    if not changed and not failed:
+        shutil.rmtree(OUT, ignore_errors=True)
+    sys.exit(1 if changed or failed else 0)
+
+
+if __name__ == "__main__":
+    main()
