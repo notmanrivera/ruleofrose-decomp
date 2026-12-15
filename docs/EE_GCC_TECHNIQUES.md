@@ -299,6 +299,8 @@ matched).
 **No known fix yet (stop early, flag for Duet/Astra)**
 - `bnel` where the game has `bnez` (or the reverse) in loop latches (31 open).
 - Hoisting `%hi(D)` into `$sN` or not (21 open; the `D_006FBD80+0x2920` fold).
+  Before rewriting the C, check whether it is a refused address ("Host heap
+  addresses" below: `match.py --compiler ee-gcc2.96-rejsym`, `la_force.py`).
 - `slt`+`movz` where the game has `beql`/`bltzl` (MrtMain__vfunc_05, NorMain__vfunc_07).
 - Right frame size, wrong spilled value (18 open; func_001D6078).
 - Stack temporaries in the `GamList` iterator path (func_001C8A28, func_001CBA0C).
@@ -328,6 +330,9 @@ access, and raw address casts where the game used a symbol (`&D_...`).
 
 ## Our compiler is the stock decompme ee-gcc2.96 (2026-11-23)
 
+One exception since 2026-12-15: 15 bytes of cc1plus are patched in the image
+("Host heap addresses" below).
+
 Use `operator delete(p)` for C++ deallocation. A manual
 `extern "C" void __builtin_delete(void *);` can corrupt the C++ declaration
 the compiler's garbage collector marks: large files crash in `lang_mark_tree`
@@ -349,3 +354,59 @@ a store, in either direction; the 35 load/store pairs that differ are other
 loads, split 15 game-first / 20 ours-first. So nothing points to Xenosaga's
 A3 (LO_SUM alias) fix: an "order" near miss here is a source-order or
 temporary problem, not a compiler build.
+
+## Host heap addresses (2026-12-15, task 24)
+
+**Symptom.** A function changes although nothing it uses changed: a member
+renamed in a header, an `extern` added, a longer `-include` path, another
+machine. What changes is always the same choice: `lw $2,%lo(sym+off)($3)`
+(folded) against `lui`/`addiu`/`addu` and a plain `lw`, often with the
+`%hi` hoisted into an `$sN`. Task 16's "interning" and the stock
+compiler's 4 NON_MATCHING differences between hosts were this.
+
+**Cause.** `mips_legitimate_address_p` accepts `(plus reg CONSTANT)` only if
+`!TARGET_64BIT || INTVAL (xplus1) > 0`. The R5900 is TARGET_64BIT, so
+INTVAL reads 8 bytes. On an i386 host every rtx field is 8 bytes (an
+rtunion with a `long long`); a SYMBOL_REF, CONST, HIGH or LABEL_REF keeps a
+4-byte pointer there, and the upper 4 bytes are whatever the GGC page held
+before (`rtx_alloc` clears only the header). When that stale word is
+negative the address is refused and combine does not fold it. It is an old
+pointer (negative on a 64-bit host, where a 32-bit process maps near
+0xF7000000) or the high word of an old negative CONST_INT. Which word lands
+where follows the file's whole allocation history: every identifier and
+every byte of a path the compiler interns.
+
+**Fix in the image.** docker/eegcc296_heapfix.py makes every xplus1 but a
+CONST_INT legal, as SCE's hosts did (heap below 0x80000000, fresh pages
+zero). Measured on main e2d222c7: matched code needs "legal" (refusing
+SYMBOL_REF/CONST/HIGH changes 157 matched functions, refusing all non-
+CONST_INT 256; none needs a refusal); the normal build is unchanged; 4
+NON_MATCHING functions change (func_001C2F50, func_0020A368, func_001AF5E0,
+func_0019DCBC). With the fix, 16 random header pads change nothing; with
+the stock compiler every pad changed 2-10 functions and 4 of 16 changed
+matched code. `setarch -L -R` (low addresses) is not enough: one pad still
+changed func_0018B2BC through a stale 0xffffffff.
+
+**What it means for matching.** Header text carries no fingerprint of the
+original headers: with the fixed compiler it cannot change codegen. Do not
+rename, reorder or pad headers to move a near miss. The one thing the
+original compiler may still have done is refuse an address when an old
+negative CONST_INT's high word sat under it: rare (one case in 16 pads),
+and not reproducible from source.
+
+**Guard.** `tools/dock python3 tools/heap_canary.py` compiles the canary
+files with and without unused-declaration pads, both modes, and fails on
+any difference (`--all`: every file; `--compiler ee-gcc2.96-stock` shows it
+failing). Run it after any change to the image or the compiler.
+
+**Diagnostic for "hoisted %hi" near misses.** The image keeps
+ee-gcc2.96-stock, -rejsym (SYMBOL_REF/CONST/HIGH refused), -rejall (all but
+CONST_INT refused) and -force (refuses what a spec names):
+
+    tools/.venv/bin/python tools/match.py unk/001693A4 --compiler ee-gcc2.96-rejsym
+    tools/.venv/bin/python tools/la_force.py list unk/001693A4 func_00169F94 --nm
+    tools/.venv/bin/python tools/la_force.py try  unk/001693A4 func_00169F94 --nm
+
+If a function matches only with a refusal, the original compiler refused
+that address: keep the function NON_MATCHING with a comment naming the
+symbol and this section; no C change reproduces it.
