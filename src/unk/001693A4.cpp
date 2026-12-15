@@ -5,6 +5,7 @@
 #include "game/gamman.h"
 #include "game/gamtrg.h"
 #include "mag/magsystem.h"
+#include "sdk/string.h"
 extern "C" float func_001D4A3C(void *, unsigned int, int);
 extern "C" int func_00169A98(const float *, const float *, float);
 extern "C" void ror_assert(const char *, int, const char *);
@@ -73,7 +74,6 @@ extern "C" void func_00166B74(int, int);
 extern "C" int func_001665B8(int, int);
 extern "C" int func_001E4EBC(int, int, int, int, int);
 extern "C" int func_001D8778(...);
-extern "C" int X_memset(...) asm("memset");
 extern int D_007B2580;
 
 extern "C" void func_001DA228(ACHRstat *, int, void *);
@@ -141,7 +141,7 @@ extern "C" int func_001694CC(EmyOut *arg0, int arg1)
 EmyBrain::EmyBrain(int theState)
 {
     m_count = 0;
-    X_memset(m_nodes, 0, sizeof(m_nodes));
+    memset(m_nodes, 0, sizeof(m_nodes));
     m_state = theState;
 }
 

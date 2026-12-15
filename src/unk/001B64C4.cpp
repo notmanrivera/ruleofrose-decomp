@@ -78,7 +78,7 @@ extern int D_007B2580;
 
 extern "C" int func_001C9198(GamMan *, GamItemStock);
 extern "C" void func_0018F0EC(MnuRpk *, int, int, int);
-extern "C" int c64_func_0017F8FC(int,int) asm("func_0017F8FC");
+extern "C" int func_0017F8FC(int,int);
 extern "C" void func_0013511C(MagScene *, int, int, int, int);
 extern "C" void func_001351B0(MagScene *, int, int);
 extern "C" void func_00135088(MagScene *, int, int, int, int);
@@ -123,12 +123,12 @@ extern "C" int func_001B64C4(MnuItemView *arg0, const BedPad *arg1) {
     case 6:
         if ((arg1->m_dpadRepeat & 0x10) && ((choice = &arg0->m_choice0, *choice) == 1)) {
             var_s3 = 1;
-            c64_func_0017F8FC((int)&D_007B2580, 1);
+            func_0017F8FC((int)&D_007B2580, 1);
             *choice = 0;
         }
         if ((arg1->m_dpadRepeat & 0x40) && ((choice = &arg0->m_choice0, *choice) == 0)) {
             var_s3 |= 2;
-            c64_func_0017F8FC((int)&D_007B2580, 1);
+            func_0017F8FC((int)&D_007B2580, 1);
             *choice = 1;
         }
         temp_a1 = arg1->m_trigger;
@@ -159,11 +159,11 @@ extern "C" int func_001B64C4(MnuItemView *arg0, const BedPad *arg1) {
                     arg0->m_unk246C = temp_s2;
                 }
             }
-            c64_func_0017F8FC((int)&D_007B2580, 4);
+            func_0017F8FC((int)&D_007B2580, 4);
             arg0->m_subState = 7U;
         }
         if (var_s3 & 8) {
-            c64_func_0017F8FC((int)&D_007B2580, 3);
+            func_0017F8FC((int)&D_007B2580, 3);
             goto block_35;
         }
         break;
