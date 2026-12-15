@@ -4,6 +4,15 @@
 #include "ror.h"
 #include "mag/magsystem.h"
 #include "unk/0020ED9C.h"
+#include "game/gamsnd.h"
+#include "unk/TskMsgMan.h"
+#include "sdk/stddef.h"
+extern "C" ObjStat *func_001D2D00(GamMan *, unsigned int) ASM_NOTHROW;
+extern "C" int func_001330F4(MagScene *, int) ASM_NOTHROW;
+extern "C" void func_001C7D04(GamMan *, int) ASM_NOTHROW;
+extern "C" void func_001C65E8(GamMan *, int);
+extern "C" void func_00211BE4(ScrMan *, unsigned int, int, int, int);
+extern "C" void func_001F184C(TskFrameFunc *, int, void *, int) ASM_NOTHROW;
 struct GamSndMan;
 struct GamTaskMan;
 struct Tbl2_4370 {
@@ -188,7 +197,40 @@ extern "C" int func_001D44E4(int arg0)
     return var_a1;
 }
 
-INCLUDE_ASM("asm/nonmatchings/unk/001D3B44", func_001D4540);
+extern "C" void func_001D4540(GamMan *arg0)
+{
+    unsigned int a = arg0->m_callBackSeqEvt[0];
+    unsigned int b = arg0->m_callBackSeqEvt[1];
+    unsigned int tmp;
+
+    register int st PS2_REG("$3") = ((int *)D_007A4440.m_varBufA)[0xA0 / 4];
+    if (st == 0x13) {
+        unsigned int oid = ((int *)D_007A4440.m_varBufA)[0xA8 / 4];
+        ObjStat *obj = func_001D2D00(arg0, oid);
+        if (obj != 0) {
+            func_001DB31C(obj, 0x40, &tmp);
+            if (tmp != 0) {
+                ((unsigned int *)D_007A4440.m_varBufB)[tmp >> 5] |= 1u << (tmp & 0x1F);
+            }
+        }
+        if (arg0->m_pcChrNo != -1) {
+            char *sys = (char *)&D_006E9840;
+            arg0->m_pcLastMot = func_001330F4((MagScene *)(sys + (int)offsetof(MagSystem, m_scene)), arg0->m_pcChrNo);
+        }
+        func_001C7D04(arg0, oid);
+        arg0->m_sysFlg2 |= 0x100;
+    }
+
+    int prio = D_007A3D80.m_base.m_prio + 1;
+    TskFrameFunc *task = (TskFrameFunc *)::operator new(sizeof(TskFrameFunc));
+    func_001F184C(task, 0x11, 0, 0);
+    func_001E71FC(&D_007A3D80, 1, prio, 1, 0, task, 0, 0, 1);
+
+    if (a != 0 && b != 0 && (arg0->m_sysFlg & 0x8000) == 0) {
+        func_00211BE4(&D_007A4440, a, b, 0, 0x40);
+        func_001C65E8(&D_007812C0, 0x8000);
+    }
+}
 
 extern "C" void func_001D4730(GamMan *arg0, Vec2_4730 *arg1)
 {
@@ -379,7 +421,6 @@ extern "C" int func_001F5558(unsigned int, float *, const char *);
 extern "C" int func_001D7C20(GamMan *, int *, unsigned int, StatOut544C *, void *);
 extern "C" int func_001E7D7C(GamTaskMan *, int);
 extern "C" void func_001EF184(void *, unsigned int, StatOut544C *, int, int, int, int);
-extern "C" int func_001E71FC(GamTaskMan *, int, int, int, int, void *, int, int *, int);
 extern "C" int func_001D544C(GamMan *arg0, unsigned int arg1, StatOut544C *arg2, int arg3)
 {
     ObjStat *obj = getACHRstat__6GamManUi(arg0, arg1);
@@ -406,7 +447,7 @@ extern "C" int func_001D544C(GamMan *arg0, unsigned int arg1, StatOut544C *arg2,
                 if (func_001E7D7C(&D_007A3D80, *slot) == 0) {
                     void *buf = (void *)new BufC0_544C;
                     func_001EF184(buf, oid, arg2, 8, 0x1E, 0, 0);
-                    func_001E71FC(&D_007A3D80, 1, -1, 1, 0, buf, 0, slot, 0x11);
+                    func_001E71FC(&D_007A3D80, 1, -1, 1, 0, (CmnITask *)buf, 0, slot, 0x11);
                 }
             }
         }
