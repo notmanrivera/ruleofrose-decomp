@@ -105,12 +105,12 @@ not), `align` (the function matches, only the `.rodata` alignment differs),
 Never push. Never commit `asm/`, `build/`, `disc/` or `.s` files.
 
 <!-- techniques:begin (tools/techniques.py --refresh-docs) -->
-### Last 14 days, all files (486 matches; regenerated nightly):
-- width / type (87): e.g. "two things were left. (1) The end block writes the rpk pointer"
-- statement order (74): e.g. "Clear m_hide before initializing the base fields and call the typed menu constructors through placement new."
-- first draft / twin (68): e.g. "written in the same form as its matched twin func_0016A7AC."
-- loop shape (62): e.g. "the slot search is a for loop that tests i == 0x40 first and"
-- other (42): e.g. "Passed the game manager address directly and pinned the scene argument to reproduce the fade-call setup."
-- inline helper (39): e.g. "DwfAnimDone inline helper, case 0 branch order, 0.39269906282424927f, stack order, and PS2_REG arg load order"
-Still blocking: sched 125, regs 45, other 20, size 20.
+### Last 14 days, all files (469 matches; regenerated nightly):
+- width / type (86): e.g. "two things were left. (1) The end block writes the rpk pointer"
+- statement order (72): e.g. "early <= 0.0f check, evaluate func_0010A650 before DogVector(0,0,-1,1), use set(0,0,0)"
+- loop shape (63): e.g. "the slot search is a for loop that tests i == 0x40 first and"
+- first draft / twin (55): e.g. "adapt func_001A30CC twin with m_cursor[3] and m_cursor[3]/m_result/m_subStep store order"
+- inline helper (41): e.g. "HfmInRange/HfmAnimDone helpers, m_unk80/m_unk7C store order, and PS2_REG($6) for targetPc"
+- other (37): e.g. "Passed the game manager address directly and pinned the scene argument to reproduce the fade-call setup."
+Still blocking: sched 132, regs 47, size 20, bnel 16.
 <!-- techniques:end -->
