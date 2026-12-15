@@ -424,7 +424,107 @@ extern "C" void MagLifeBwnCtrlModeFollow__vfunc_02(MagLifeBwnCtrlModeFollow *arg
 INCLUDE_ASM("asm/nonmatchings/mag/maglifebwnctrl", MagLifeBwnCtrlModeFollow__vfunc_02);
 #endif
 
+// NON_MATCHING: 11/327 differ, 11 edits
+#ifdef NON_MATCHING
+extern "C" void func_00127558(MagLifeBwnCtrlModeFollow *arg0, MagLifeBwnCtrl *arg1)
+{
+    MagLifeBwn *bwn = arg1->m_bwn;
+    if (bwn != 0) {
+        int sit = (bwn->m_unkCC4 != 0);
+        if (sit == 0) {
+            arg1->m_data = 0;
+        }
+        float distMin = 0.0f;
+        int nextMode = 0;
+        float rotTol = 0.0f;
+        DogVector targetPos;
+        if (arg1->m_unk60 == 0) {
+            if (arg1->m_unk74 == 0) {
+                return;
+            }
+            distMin = 105.0f;
+            nextMode = 1;
+            arg1->m_unk74->func_00119F88((DogVector *)&arg1->m_targetPos);
+            rotTol = 0.07853982f;
+            *(u_long128 *)&targetPos = *(u_long128 *)&arg1->m_targetPos;
+            if (sit == 0) {
+                rotTol = 0.03926991f;
+            }
+        } else {
+            ror_assert(D_002EBE28, 0x315, D_002EBE40);
+        }
+        DogVector bwnPos;
+        arg1->m_bwn->func_00119F88(&bwnPos);
+        float dist = vecDistXZ(&bwnPos.m_x, &targetPos.m_x);
+        targetPos.m_x -= bwnPos.m_x;
+        targetPos.m_w = 1.0f;
+        targetPos.m_z -= bwnPos.m_z;
+        targetPos.m_y -= bwnPos.m_y;
+        float diff = vecYaw(&targetPos.m_x) - arg1->m_bwn->func_00119FB0();
+        if (diff < -DOG_PI) {
+            diff += DOG_PI2;
+        } else if (diff >= DOG_PI) {
+            diff -= DOG_PI2;
+        }
+        int no = arg1->m_bwn->m_no;
+        if (arg1->m_data == 0) {
+            if (dist < distMin) {
+                func_0012A56C(arg1, nextMode, 0, 0);
+            } else {
+                if (diff > -rotTol && diff < rotTol) {
+                    arg1->m_bwn->message(5, 0, (void *)0);
+                    arg1->m_data = 1;
+                } else if (diff > -0.34906588f && diff < 0.0f) {
+                    arg1->m_bwn->message(5, 0, (void *)1);
+                    arg1->m_data = 1;
+                } else if (diff > 0.0f && diff < 0.34906588f) {
+                    arg1->m_bwn->message(5, 0, (void *)4);
+                    arg1->m_data = 1;
+                } else {
+                    if (diff > -1.0471976f && diff < 0.0f) {
+                        arg1->m_bwn->message(7, 0, (void *)0);
+                        arg1->m_data = 2;
+                    } else if (diff > -2.0943952f && diff < 0.0f) {
+                        arg1->m_bwn->message(7, 0, (void *)1);
+                        arg1->m_data = 2;
+                    } else if (diff < 0.0f) {
+                        arg1->m_bwn->message(7, 0, (void *)2);
+                        arg1->m_data = 2;
+                    } else if (diff > 0.0f && diff < 1.0471976f) {
+                        arg1->m_bwn->message(7, 0, (void *)3);
+                        arg1->m_data = 2;
+                    } else if (diff > 0.0f && diff < 2.0943952f) {
+                        arg1->m_bwn->message(7, 0, (void *)4);
+                        arg1->m_data = 2;
+                    } else {
+                        arg1->m_bwn->message(7, 0, (void *)5);
+                        arg1->m_data = 2;
+                    }
+                }
+            }
+        } else if (arg1->m_data == 1) {
+            if (dist < distMin ||
+                (arg1->m_bwn->getActor()->m_motion_loop_trig != 0 &&
+                 (diff < -1.0471976f || diff > 1.0471976f ||
+                  (dist > distMin * 1.5f && (diff < -0.62831855f || diff > 0.62831855f))))) {
+                arg1->m_data = 0;
+            } else if (no != 5) {
+                arg1->m_data = 0;
+            }
+        } else if (arg1->m_data == 2) {
+            if (diff > -rotTol && diff < rotTol) {
+                arg1->m_bwn->message(5, 0, 0);
+                arg1->m_data = 1;
+            }
+            if (arg1->m_bwn->m_no == 0) {
+                arg1->m_data = 0;
+            }
+        }
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/mag/maglifebwnctrl", func_00127558);
+#endif
 
 extern "C" void MagLifeBwnCtrlModeStay__vfunc_01(MagLifeBwnCtrlMode *arg0, MagLifeBwnCtrl *arg1)
 {
