@@ -3,6 +3,7 @@
 #include "game/gamman.h"
 #include "unk/TskMtnMove.h"
 #include "sdk/string.h"
+#include "sdk/libvu0.h"
 #include "mag/magsystem.h"
 #include "unk/0020ED9C.h"
 struct ScrMan;
@@ -932,7 +933,182 @@ INCLUDE_RODATA("asm/nonmatchings/game/gamtrg", D_002FC508);
 
 INCLUDE_RODATA("asm/nonmatchings/game/gamtrg", D_002FC510);
 
-INCLUDE_ASM("asm/nonmatchings/game/gamtrg", func_001DAC8C);
+extern "C" void func_001DAC8C(ACHRstat *arg0, int arg1, int arg2)
+{
+    sceVu0FVECTOR vec;
+
+    switch (arg1) {
+    case 0x5:
+        func_001D890C(arg0, vec);
+        sceVu0AddVector(vec, vec, (float *)arg2);
+        func_001D89C4(arg0, vec);
+        break;
+    case 0x6:
+        func_001D8964(arg0, vec);
+        sceVu0AddVector(vec, vec, (float *)arg2);
+        func_001D8A8C(arg0, (float *)arg2);
+        break;
+    case 0x7:
+        arg0->m_curStat = *(int *)arg2;
+        break;
+    case 0x14:
+        arg0->m_scale += *(float *)arg2;
+        break;
+    case 0x1B:
+        arg0->m_lp += *(unsigned short *)arg2;
+        break;
+    case 0x22:
+        arg0->m_unk390[0] += *(int *)arg2;
+        break;
+    case 0x23:
+        arg0->m_unk390[1] += *(int *)arg2;
+        break;
+    case 0x24:
+        arg0->m_unk390[2] += *(int *)arg2;
+        break;
+    case 0x25:
+        arg0->m_unk390[3] += *(int *)arg2;
+        break;
+    case 0x26:
+        arg0->m_unk390[4] += *(int *)arg2;
+        break;
+    case 0x27:
+        arg0->m_unk390[5] += *(int *)arg2;
+        break;
+    case 0x28:
+        arg0->m_unk390[6] += *(int *)arg2;
+        break;
+    case 0x29:
+        arg0->m_unk390[7] += *(int *)arg2;
+        break;
+    case 0x2A:
+        arg0->m_unk390[8] += *(int *)arg2;
+        break;
+    case 0x2B:
+        arg0->m_unk390[9] += *(int *)arg2;
+        break;
+    case 0x2C:
+        arg0->m_unk390[10] += *(int *)arg2;
+        break;
+    case 0x2D:
+        arg0->m_unk390[11] += *(int *)arg2;
+        break;
+    case 0x2E:
+        arg0->m_unk390[12] += *(int *)arg2;
+        break;
+    case 0x2F:
+        arg0->m_unk390[13] += *(int *)arg2;
+        break;
+    case 0x30:
+        arg0->m_unk390[14] += *(int *)arg2;
+        break;
+    case 0x31:
+        arg0->m_unk390[15] += *(int *)arg2;
+        break;
+    case 0x33:
+        arg0->m_unk42A += *(unsigned short *)arg2;
+        break;
+    case 0x34:
+        arg0->m_unk42C += *(unsigned short *)arg2;
+        break;
+    case 0x35:
+        arg0->m_unk42E += *(unsigned short *)arg2;
+        break;
+    case 0x36:
+        arg0->m_unk430 += *(unsigned short *)arg2;
+        break;
+    case 0x37:
+        arg0->m_unk432 += *(unsigned short *)arg2;
+        break;
+    case 0x38:
+        arg0->m_unk434 += *(unsigned short *)arg2;
+        break;
+    case 0x4F:
+        ((GamUnqC0_90 *)arg0->m_unk424)->m_unk98[0] += *(unsigned short *)arg2;
+        break;
+    case 0x50:
+        ((GamUnqC0_90 *)arg0->m_unk424)->m_unk98[1] += *(unsigned short *)arg2;
+        break;
+    case 0x51:
+        ((GamUnqC0_90 *)arg0->m_unk424)->m_unk98[2] += *(unsigned short *)arg2;
+        break;
+    case 0x52:
+        ((GamUnqC0_90 *)arg0->m_unk424)->m_unk98[3] += *(unsigned short *)arg2;
+        break;
+    case 0x53:
+        ((GamUnqC0_90 *)arg0->m_unk424)->m_unk98[4] += *(unsigned short *)arg2;
+        break;
+    case 0x54:
+        ((GamUnqC0_90 *)arg0->m_unk424)->m_unk98[5] += *(unsigned short *)arg2;
+        break;
+    case 0x55:
+        ((GamUnqC0_90 *)arg0->m_unk424)->m_unk98[6] += *(unsigned short *)arg2;
+        break;
+    case 0x56:
+        ((GamUnqC0_90 *)arg0->m_unk424)->m_unk98[7] += *(unsigned short *)arg2;
+        break;
+    case 0x57:
+        ((GamUnqC0_90 *)arg0->m_unk424)->m_unk98[8] += *(unsigned short *)arg2;
+        break;
+    case 0x58:
+        ((GamUnqC0_90 *)arg0->m_unk424)->m_unk98[9] += *(unsigned short *)arg2;
+        break;
+    case 0x5A:
+        arg0->m_unk440 += *(unsigned short *)arg2;
+        break;
+    case 0x5B:
+        arg0->m_unk444 += *(float *)arg2;
+        break;
+    case 0x5C:
+        arg0->m_unk448 += *(float *)arg2;
+        break;
+    case 0x5D:
+        arg0->m_unk44C += *(unsigned short *)arg2;
+        break;
+    case 0x5E:
+        arg0->m_unk44E += *(unsigned short *)arg2;
+        break;
+    case 0x5F:
+        arg0->m_unk450 += *(float *)arg2;
+        break;
+    case 0x62:
+        arg0->m_unk458 += *(unsigned short *)arg2;
+        break;
+    case 0x63:
+        arg0->m_unk45A += *(unsigned short *)arg2;
+        break;
+    case 0x64:
+        arg0->m_unk45C += *(unsigned short *)arg2;
+        break;
+    case 0x65:
+        arg0->m_unk460 += *(float *)arg2;
+        break;
+    case 0x68:
+        arg0->m_unk466 += *(unsigned short *)arg2;
+        break;
+    case 0x69:
+        arg0->m_unk468 += *(unsigned short *)arg2;
+        break;
+    case 0x6A:
+        arg0->m_unk46A += *(unsigned short *)arg2;
+        break;
+    case 0x6B:
+        arg0->m_unk46C += *(unsigned short *)arg2;
+        break;
+    case 0x6C:
+        arg0->m_unk46E += *(unsigned short *)arg2;
+        break;
+    case 0x6D:
+        arg0->m_unk470 += *(unsigned short *)arg2;
+        break;
+    case 0x6E:
+        arg0->m_unk472 += *(unsigned short *)arg2;
+        break;
+    case 0x6F:
+        arg0->m_unk474 += *(unsigned short *)arg2;
+        break;
+    }
+}
 
 extern "C" int func_001DB17C(ObjStat *arg0, int arg1)
 {
