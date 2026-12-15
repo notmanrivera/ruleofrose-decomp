@@ -1264,5 +1264,102 @@ Rules:
   broad. For the specific shapes (switch, nothrow, likely, delay slot,
   early return, addu order) it finds about half to all; it cannot see
   `.rodata` problems or a wrong split from the function's code alone.
-- **Not tested:** the game's own asm. Run it on the full set of near misses
-  with `match.py --diff` and add the cases it gets wrong to the tests.
+- **The game's own asm** was tested on 2026-12-14: see "Measured on
+  current near misses" below. Add the cases it gets wrong to the tests.
+
+## Measured on current near misses (2026-12-14)
+
+The first test of tools/shapes.py on the game's own asm. 47 functions with a
+`#ifdef NON_MATCHING` copy and a `Blocker: <kind>:` line in their latest
+commit were run with `work.py <file> <func> --full` (outside `mw/`, spread
+over the Blocker kinds and 27 files; `work.py` does not touch `src/`)
+and the output given to `tools/shapes.py`. Eight did not compile in the
+scratch file (a member the draft lacks: func_001D5EC4, func_00180230,
+EffBg1__vfunc_02, func_0016E438, func_0010376C, func_00103A90, func_001D6078,
+func_00126928) and are not in the table: **39 measured**.
+
+Two ways to say "agree":
+
+- **kind**: the Blocker kind maps to a set of shapes (`bnel`: S-likely,
+  S-slot, W-nothrow, S-blocks, S-movn, S-compare; `sched`: S-store-order,
+  S-read-order, S-slot, S-hi16, S-addu-order, S-float; `regs`: S-regs; `hi16`:
+  S-hi16, S-slot; `size`: S-inline, S-blocks, S-loop, S-frame, W-size, S-slot,
+  S-copy). The one `other` case counts for any shape and is left out.
+- **text**: whether the shape the Blocker's own words describe is first (or
+  in the top 3), judged by hand.
+
+| | top-1 | top-3 |
+|---|---:|---:|
+| kind (38 functions) | 26 (68 %) | 34 (89 %) |
+| text (39 functions) | 22 (56 %) | 34 (87 %) |
+
+What the measurement found:
+
+- **`bnel` (14 cases) is the surest**: the kind's shape first in 12, and
+  S-likely in the top 3 in 13 (once the likely count is used). **`sched`
+  (9)**: 7 first, 8 in the top 3, but the kind's set is wide (store and read
+  order, slot, hi16, addu order, float). **`regs` (10)**: S-regs in the top 3
+  in 9 but first in only 5: when the schedule also differs, registers
+  permuted show as S-read-order, S-float or S-frame first. **`size` (3) and
+  `hi16` (2)** are the weak kinds (1 of 3 and 1 of 2 first): a missing
+  copy or a different frame has no shape of its own for chained copies.
+- **Noise grows with the edit count.** Above about 40 edits (an object whose
+  string literals or frame differ everywhere) the list is S-imm, S-frame,
+  S-regs in some order. Fix the layout first (S-assert and W-rodata make
+  these long) and re-run.
+- **Fixed by this measurement** (cases in tests/test_tools.py): W-call
+  fired when the game side showed `0x00237F90` and ours its symbol
+  `rxSndSetOutputMode`; an immediate on our unlinked `# .rodata+0x4E8`
+  scored S-imm 24 on a function that only had other string addresses (it
+  hid every other shape); a likely branch plus a hoisted `lui` shifted the
+  listing so S-likely was not found (the count of branch-likely now counts);
+  a branch-likely over one instruction is a conditional instruction, not
+  S-dead.
+- **Still wrong:** argument evaluation order (func_00133D10) is named
+  S-read-order, not S-args; a stack object's order (EffWater1__vfunc_02)
+  only produces S-imm; the boolean-materialisation `bc1tl`/`bc1fl` form
+  (FshOutWalk__vfunc_03) is not found; an inlined call (func_001A3568) is
+  not found when the call count is equal.
+
+| function (file) | blocker kind | shapes top-3 | agree kind (1/3) | agree text (1/3) | note |
+|---|---|---|---|---|---|
+| func_001C3A48 (game/gamman) | bnel | S-likely S-width S-regs | Y/Y | n/Y | text: asserts and s1/s2 swap; the likely count is the only branch fact |
+| func_001C6C38 (game/gamman) | bnel | S-likely W-nothrow | Y/Y | Y/Y |  |
+| func_001C7A4C (game/gamman) | sched | S-hi16 S-regs S-args | Y/Y | Y/Y |  |
+| func_001C9C1C (game/gamman) | regs | S-regs | Y/Y | Y/Y |  |
+| func_001CA0DC (game/gamman) | bnel | S-loop S-hi16 S-likely | n/Y | n/Y | a loop latch; S-loop is a fair first name |
+| func_001CB520 (game/gamman) | sched | S-read-order S-addu-order | Y/Y | Y/Y |  |
+| func_001D81F0 (game/gamstat) | sched | S-regs S-width S-args | n/n | Y/Y | text names addu order; not in top 3 |
+| func_001D9908 (game/gamtrg) | sched | S-store-order S-regs | Y/Y | Y/Y |  |
+| func_0012AB20 (mag/maglifebwnctrl) | regs | S-frame S-regs S-imm | n/Y | n/Y | compile-noise: 171/181 differ, frame and `$fp` differ |
+| func_00130A2C (mag/maglifetest) | regs | S-regs | Y/Y | Y/Y |  |
+| func_00130258 (mag/maglifewindow) | bnel | S-likely S-loop S-read-order | Y/Y | Y/Y |  |
+| func_0013C664 (mag/magscenecamera) | sched | S-float S-regs S-read-order | Y/Y | Y/Y |  |
+| func_0013B2AC (mag/magscenerender) | bnel | S-blocks S-compare S-likely | Y/Y | n/Y | the compare (S-compare) is second |
+| func_0017FA90 (snd/sndman) | size | S-regs S-read-order S-args | n/n | Y/Y | redundant `daddu` is named as an extra register copy |
+| func_00180108 (snd/sndman) | regs | S-regs S-read-order | Y/Y | Y/Y |  |
+| func_00169810 (unk/001693A4) | regs | S-regs | Y/Y | Y/Y |  |
+| func_00169F94 (unk/001693A4) | hi16 | S-frame S-regs S-hi16 | n/Y | n/Y | `%hi` fold named third; frame/regs noise |
+| func_002107AC (unk/0020ED9C) | sched | S-likely S-blocks S-hi16 | n/Y | n/n | real likely-vs-plain difference found; the Blocker text only says CSE |
+| func_00214BCC (unk/0020ED9C) | size | S-regs S-addu-order S-store-order | n/n | n/n | chained `daddu` copies: no shape for it (S-hi16 would be closest) |
+| func_0014BAF8 (unk/BdlMain) | regs | S-read-order S-regs | n/Y | Y/Y |  |
+| DwfOutDead__vfunc_02 (unk/DwfOutFort) | bnel | S-blocks S-likely S-dup-arm | Y/Y | n/Y | S-likely second |
+| EffSteam1__vfunc_05 (unk/EffWater1) | regs | S-float S-regs S-read-order | n/Y | Y/Y |  |
+| func_00165D7C (unk/EmyOut) | bnel | S-blocks S-likely S-compare | Y/Y | n/Y | blezl vs slt: S-likely second |
+| func_001562AC (unk/FshMain) | bnel | S-addu-order S-likely S-hi16 | n/Y | n/Y | S-likely third after the fix; addu-order was noise from the shifted listing |
+| FshOutWalk__vfunc_03 (unk/FshMain) | bnel | S-slot S-blocks S-regs | Y/Y | n/Y | boolean materialisation (S-compare) not in top 3 |
+| func_00158F2C (unk/GotMain) | bnel | S-likely S-hi16 S-read-order | Y/Y | Y/Y |  |
+| func_00145A10 (unk/HfmMain) | regs | S-read-order S-regs S-frame | n/Y | n/Y | a pin/regs case; read-order first |
+| func_00191DC8 (unk/mnuBase) | hi16 | S-slot S-read-order | Y/Y | Y/Y |  |
+| func_0019AFB0 (unk/MnuDiary) | bnel | S-blocks S-compare S-likely | Y/Y | Y/Y | a switch layout; S-blocks is the nearest shape |
+| MrtMain__vfunc_05 (unk/MrtMain) | bnel | S-movn S-compare S-likely | Y/Y | Y/Y |  |
+| func_0015B8B8 (unk/PigMain) | bnel | S-likely S-slot S-loop | Y/Y | Y/Y |  |
+| func_001FAE14 (unk/TskDamage) | regs | S-regs | Y/Y | Y/Y |  |
+| func_001BAFF4 (unk/001B64C4) | size | S-loop S-compare S-regs | Y/Y | n/Y |  |
+| func_001C5BF4 (game/gamman) | sched | S-hi16 S-addu-order S-read-order | Y/Y | Y/Y |  |
+| func_00133D10 (mag/magscene) | sched | S-read-order S-regs | Y/Y | n/n | argument evaluation order: S-args expected, S-read-order given |
+| func_00153E40 (unk/GrgMain) | sched | S-store-order | Y/Y | Y/Y |  |
+| EffWater1__vfunc_02 (unk/EffWater1) | other | S-imm | Y/Y | n/n | stack object order: S-frame expected, only S-imm fired |
+| func_00199714 (unk/MnuDiary) | regs | S-movn S-compare S-blocks | n/n | n/n | 63 edits: noise |
+| func_001A3568 (mnu/mnudlg) | bnel | S-blocks S-likely S-addu-order | Y/Y | n/Y | inline call (S-inline) not found |
+
