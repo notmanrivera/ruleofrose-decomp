@@ -303,7 +303,72 @@ extern "C" int func_00169B0C(const float *arg0, const float *arg1, float fparg0)
     return ret;
 }
 
+// NON_MATCHING: 0x00169BAC func_00169BAC                             0x3e4  147/249 differ, 26 relocs differ (size 0x3E4, game 0x3E8), 26 edits
+#ifdef NON_MATCHING
+#define ABS_F(x) ((x) < 0.0f ? -(x) : (x))
+extern "C" float func_0026CB00(float, float);
+extern "C" float func_0010A650__8DogActor(void *);
+static inline float wrap_angle(float a)
+{
+    if (a < -3.14159265358979323846) {
+        a += 2.0 * 3.14159265358979323846;
+    }
+    if (a > 3.14159265358979323846) {
+        a -= 2.0 * 3.14159265358979323846;
+    }
+    return a;
+}
+
+static inline DogActorStub_16A594 *dogActorAt(void *base, int idx)
+{
+    return (DogActorStub_16A594 *)(((char *)base + idx * 0x4D0) + 0x2920);
+}
+
+extern "C" int func_00169BAC(float farg0, float farg1, int arg2, unsigned int arg3, ACHRstat *arg4)
+{
+    const char *bone = D_002F1E38;
+    float pos2[4];
+    float pos1[4];
+    int id;
+    float mat[4][4];
+    int ret = 0;
+    int idx = func_001CBE38(&D_007812C0, arg3);
+    DogActorStub_16A594 *actor = dogActorAt(&D_006FBD80, idx);
+    int node = actor->getNodeIndexByName(bone);
+    float yaw;
+    float rot;
+    float ang;
+
+    actor->vfunc17(mat, node);
+    pos1[0] = mat[3][0];
+    pos1[2] = mat[3][2];
+    pos1[1] = mat[3][1];
+    func_001DA228(arg4, 1, &id);
+    idx = func_001CBE38(&D_007812C0, id);
+    actor = dogActorAt(&D_006FBD80, idx);
+    node = actor->getNodeIndexByName(bone);
+    actor->vfunc17(mat, node);
+    pos2[0] = mat[3][0];
+    pos2[1] = mat[3][1];
+    pos2[2] = mat[3][2];
+    if (func_00169A98(pos2, pos1, farg0) == 0) {
+        return ret;
+    }
+    if (arg2 == 0) {
+        ret = 1;
+    } else {
+        yaw = func_0026CB00(pos1[0] - pos2[0], pos1[2] - pos2[2]);
+        rot = func_0010A650__8DogActor(dogActorAt(&D_006FBD80, func_001CBE38(&D_007812C0, id)));
+        ang = ABS_F(wrap_angle(yaw - rot));
+        if (ang < farg1) {
+            ret = 1;
+        }
+    }
+    return ret;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/unk/001693A4", func_00169BAC);
+#endif
 
 // NON_MATCHING: 128/142 differ, 23 relocs differ (size 0x238, game 0x248), 33 edits
 #ifdef NON_MATCHING
