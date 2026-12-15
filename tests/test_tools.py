@@ -1039,6 +1039,49 @@ def heap_canary_pads_are_fixed_and_functions_split():
     s = "\t.file 1 \"a.cpp\"\n\t.ent f\nf:\n\tjr $31\n\t.end f\n\t.ent g\ng:\n\tnop\n\t.end g\n"
     fns = hc.functions(s)
     assert list(fns) == ["f", "g"] and fns["f"] == ["f:", "\tjr $31", "\t.end f"], fns
+# ---- task 23: tools/tu_nothrow.py and tools/tu_bounds.py ----
+
+@case
+def tu_nothrow_finds_bodies_and_moves_one_late():
+    # task 23: the scanner behind the nothrow test (definition order)
+    import tu_nothrow as tn
+    src = ('extern "C" {\nint a(int x) { return x; }\n}\n'
+           'struct S { int m; int get() const { return m; } };\n'
+           'S::S() : m(0) { }\n'
+           'int S::f() const { /* } */ return "}"[0]; }\n'
+           'static inline int g() { return 1; }\n'
+           'int h() { return a(1); }\n')
+    heads = [b[3].strip() for b in tn.bodies(src)]
+    assert heads == ['int a(int x)', 'S::S() : m(0)', 'int S::f() const', 'static inline int g()',
+                     'int h()'], heads
+    cand = [b[3].strip() for b in tn.probe_candidates(src)]
+    assert 'static inline int g()' not in cand and 'int a(int x)' in cand, cand
+    a = tn.bodies(src)[0]
+    moved = tn.moved_late(src, a)
+    head, tail = moved.split('#line 1 "tu_nothrow_moved"')
+    assert head.count("\n") == src.count("\n") + 1 and "int a(int x);" in head, head
+    assert tail.strip() == "int a(int x) { return x; }", tail
+
+
+@case
+def tu_bounds_pad16_needs_a_string_after_padding():
+    # task 23: >= 8 zero bytes past the 8-aligned end of a string, then a
+    # 16-aligned string, is a unit start; a 16-aligned vector is not
+    import tu_bounds as tb
+    base = 0x2E5300
+    blob = bytearray(0x60)
+    blob[0:5] = b"abcd\0"               # string at +0, ends +5 -> 8-aligned end +8
+    blob[0x10:0x1C] = b"xyzabcdefgh\0"  # +0x10: 16-aligned string after 8 zero bytes
+    blob[0x20:0x24] = b"pq\0\0"         # +0x20 string, right after +0x10's 8-aligned end
+    blob[0x30:0x40] = bytes(range(1, 17))  # +0x30: 16-aligned vector, loaded with lq
+    read = lambda a, n: bytes(blob[a - base:a - base + n]) if 0 <= a - base and a - base + n <= len(blob) else None
+    f = tb.Func(0x100000, "f")
+    f.refs = {base, base + 0x10, base + 0x20, base + 0x30}
+    f.lq = {base + 0x30}
+    assert tb.pad16([f], read) == [(base, base + 0x10, "str")], tb.pad16([f], read)
+    assert tb.vt_class("_vt$14MagLifeBwnCtrl") == "MagLifeBwnCtrl"
+    assert [tb.bucket(d) for d in (1, 7, 8, 15, 16, 40, 99)] == [1, 7, 8, 8, 16, 32, 64]
+# ---- end task 23 ----
 
 
 if __name__ == "__main__":
