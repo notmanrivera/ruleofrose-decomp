@@ -1333,3 +1333,135 @@ extern "C" void func_0012B7CC(MagLifeBwnCtrl *arg0, int theLevel)
         }
     }
 }
+
+// 0x12B870..0x12BC1F: MagLifeBwnCtrl's constructor (func_0012BA80, it sets
+// _vt$14MagLifeBwnCtrl and its modes' vtables) and three helpers. They were
+// in mag/maglifepcbtl, but func_0012B870 matches only when g++ knows that
+// func_0012B19C (above) cannot throw, which it knows only for a function
+// compiled earlier in the same file; maglifepcbtl's first assert is at
+// 0x12BC20. Without the old throw() declaration they compile to the same
+// code here (task 23, notes/research/duet-2026-12/task23-tu-bounds.md).
+extern "C" void func_00119F88(...);
+extern "C" int func_0012B300(MagLifeBwnCtrl *);
+extern "C" float vecDistYaw__FPCfPfT0(const float *, float *, const float *);
+static inline void normAngle_12B870(float *a)
+{
+    if (*a < -DOG_PI) {
+        *a += DOG_PI2;
+    } else if (*a >= DOG_PI) {
+        *a -= DOG_PI2;
+    }
+}
+extern "C" int func_0012B870(MagLifeBwnCtrl *arg0, int arg1)
+{
+    if (arg0->m_bwn == 0) {
+        return -3;
+    }
+    if (arg0->m_no == 3) {
+        return -2;
+    }
+    unsigned int mode = arg1 - 1;
+    if (arg1 == 0) {
+        if (func_0012B300(arg0) != 0 || func_0012B19C(arg0) != 0) {
+            return 0;
+        }
+        return 1;
+    }
+    if (mode < 2) {
+        DogVector v0;
+        arg0->m_unk74->func_00119F88(&v0);
+        DogVector v1;
+        arg0->m_bwn->func_00119F88(&v1);
+        float yaw;
+        float dist = vecDistYaw__FPCfPfT0(&v1.m_x, &yaw, &v0.m_x) - 100.0f;
+        if (dist < -1.0f || dist > 1.0f) {
+            return 0;
+        }
+        float diff = yaw - arg0->m_unk74->func_00119FB0();
+        normAngle_12B870(&diff);
+        if (diff < -3.110177f || diff > 3.110177f) {
+            return 1;
+        }
+        return 0;
+    }
+    return -1;
+}
+
+extern "C" void func_0012BA2C(int arg0)
+{
+    int temp_v0 = *(int *)((char *)arg0 + 0x70);
+    if (temp_v0 != 0) {
+        func_00119F88(temp_v0);
+    }
+}
+
+extern "C" int func_0012BA54(MagLifePC *arg0)
+{
+    if (arg0->m_no == 0xB) {
+        if (arg0->m_data == 3) {
+            return 1;
+        }
+    }
+    return 0;
+}
+
+inline void *operator new(unsigned int, void *p) { return p; }
+
+// (0, 0, 0, 1), like DogVector::clear. The name is ours.
+inline void bwnVecClear(MagBwnVec4 *v)
+{
+    v->x = v->y = v->z = 0.0f;
+    v->w = 1.0f;
+}
+
+extern void *_vt$22MagLifeBwnCtrlModeNull[];
+extern void *_vt$22MagLifeBwnCtrlModeWait[];
+extern void *_vt$24MagLifeBwnCtrlModeFollow[];
+extern void *_vt$22MagLifeBwnCtrlModeStay[];
+extern void *_vt$22MagLifeBwnCtrlModeFind[];
+extern void *_vt$25MagLifeBwnCtrlModeFindEnd[];
+extern void *_vt$22MagLifeBwnCtrlModeMove[];
+extern void *_vt$25MagLifeBwnCtrlModeMoveEnd[];
+extern void *_vt$21MagLifeBwnCtrlModeRot[];
+extern void *_vt$24MagLifeBwnCtrlModeRotEnd[];
+extern void *_vt$24MagLifeBwnCtrlModeDamage[];
+extern void *_vt$22MagLifeBwnCtrlModeBark[];
+extern void *_vt$23MagLifeBwnCtrlModeWound[];
+extern void *_vt$21MagLifeBwnCtrlModeHug[];
+extern "C" void func_0012BA80(MagLifeBwnCtrl *self)
+{
+    new (self) MagLifeBwnCtrl();
+    self->m_frame = -1;
+    self->m_no = 0;
+    self->m_hide = 0;
+    self->m_scene = 0;
+    bwnVecClear(&self->m_targetPos);
+    self->m_targetRot = 0.0f;
+    self->m_unk44 = 0;
+    utlFindClear(&self->m_find);
+    self->m_unk60 = 0;
+    self->m_modeNull.m_vtbl = _vt$22MagLifeBwnCtrlModeNull;
+    self->m_modeWait.m_vtbl = _vt$22MagLifeBwnCtrlModeWait;
+    self->m_modeFollow.m_vtbl = _vt$24MagLifeBwnCtrlModeFollow;
+    self->m_modeStay.m_vtbl = _vt$22MagLifeBwnCtrlModeStay;
+    self->m_modeFind.m_vtbl = _vt$22MagLifeBwnCtrlModeFind;
+    self->m_unk6C = 0;
+    self->m_bwn = 0;
+    self->m_unk74 = 0;
+    self->m_unk78 = 0;
+    self->m_unk7C = 0;
+    self->m_unk80 = 0;
+    self->m_unk88 = 0;
+    bwnVecClear(&self->m_modeFind.m_unk10);
+    self->m_modeFindEnd.m_vtbl = _vt$25MagLifeBwnCtrlModeFindEnd;
+    self->m_modeMove.m_vtbl = _vt$22MagLifeBwnCtrlModeMove;
+    self->m_modeMoveEnd.m_vtbl = _vt$25MagLifeBwnCtrlModeMoveEnd;
+    self->m_modeRot.m_vtbl = _vt$21MagLifeBwnCtrlModeRot;
+    self->m_modeRotEnd.m_vtbl = _vt$24MagLifeBwnCtrlModeRotEnd;
+    self->m_modeDamage.m_vtbl = _vt$24MagLifeBwnCtrlModeDamage;
+    self->m_modeBark.m_vtbl = _vt$22MagLifeBwnCtrlModeBark;
+    bwnVecClear(&self->m_modeBark.m_unk10);
+    self->m_modeHug.m_vtbl = _vt$21MagLifeBwnCtrlModeHug;
+    self->m_modeWound.m_vtbl = _vt$23MagLifeBwnCtrlModeWound;
+    return utlFindClear(&self->m_find);
+}

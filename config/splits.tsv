@@ -41,7 +41,7 @@ text	rodata	data	bss	file	confidence
 00125A20	002EBC60	-	-	unk/MagLifeBwnModeSit	manual
 00126008	002EBC70	-	-	mag/maglifebwnmode	likely
 001267C0	002EBD00	-	-	mag/maglifebwnctrl	likely
-0012B870	002EC4B0	00298178	-	mag/maglifepcbtl	likely
+0012BC20	002EC4B0	00298178	-	mag/maglifepcbtl	manual
 0012CCAC	002ECDF8	-	-	unk/0012CCAC	certain
 0012CDB0	002ECE30	-	-	mag/maglifepceff	certain
 0012CE34	002ECE50	-	-	mag/maglifepcmsg	likely
