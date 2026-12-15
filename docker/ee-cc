@@ -150,7 +150,8 @@ def main():
     enter_mirror()
     if cid.startswith("ee-gcc2.95"):
         sn_compile(cdir, args)
-    elif cid in ("ee-gcc2.9-990721", "ee-gcc2.96"):
+    elif cid == "ee-gcc2.9-990721" or cid.startswith("ee-gcc2.96"):
+        # ee-gcc2.96 and its -stock/-rejsym/-rejall copies (eegcc296_heapfix.py)
         os.execv(f"{cdir}/bin/ee-gcc", [f"{cdir}/bin/ee-gcc", "-B", f"{cdir}/bin/ee-", *args])
     else:
         os.execv(f"{cdir}/bin/ee-gcc", [f"{cdir}/bin/ee-gcc", *args])

@@ -81,6 +81,14 @@ RUN set -e; mkdir -p /compilers/ps2/ee-gcc3.2-040921 \
 RUN fetch https://github.com/encounter/objdiff/releases/download/v3.8.3/objdiff-cli-linux-x86_64 objdiff-cli-linux-x86_64 \
  && mv /tmp/dl/objdiff-cli-linux-x86_64 /usr/local/bin/objdiff-cli && chmod +x /usr/local/bin/objdiff-cli
 
+# ee-gcc 2.96 reads 8 bytes of a 4-byte pointer field when it checks a
+# reg+symbol address, so its output followed stale heap words (the host's
+# addresses, and every identifier a header adds). Patch it to decide as on
+# SCE's hosts; keep the stock binary as ee-gcc2.96-stock and diagnostic
+# builds (docs/EE_GCC_TECHNIQUES.md, "Host heap addresses").
+COPY eegcc296_heapfix.py /tmp/eegcc296_heapfix.py
+RUN python3 /tmp/eegcc296_heapfix.py /compilers/ps2 && rm /tmp/eegcc296_heapfix.py
+
 RUN chmod -R a+rX /compilers && find /compilers -type f \( -path "*/bin/*" -o -name "*.exe" -o -path "*/gcc-lib/*" \) -exec chmod +x {} +
 
 COPY ee-cc /usr/local/bin/ee-cc
