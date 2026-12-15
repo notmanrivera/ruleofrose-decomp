@@ -702,7 +702,98 @@ extern "C" int func_001252C4(MagLifeBwn *)
     return var_v0;
 }
 
+// NON_MATCHING: 154/220 differ, 3 relocs differ (size 0x370, game 0x36C), 29 edits
+#ifdef NON_MATCHING
+#include "mag/magscene.h"
+struct SctCell;
+extern "C" void func_0017C340(SctMap *, void *, SctCell **, int, float, float);
+extern "C" void func_00125368(MagLifeBwn *arg0)
+{
+    DogVector pos = arg0->m_actor->m_pos;
+    if (arg0->m_unkCD0 < 0) {
+        func_0017C340(arg0->m_scene->getSctMap(), &pos, (SctCell **)arg0->m_sctPos, 0, 100.0f, 0.0f);
+        arg0->m_unkCD0 = 0;
+    }
+
+    int cd0 = arg0->m_unkCD0;
+    if (cd0 == 0 && arg0->m_sctPos[0] != 0) {
+        return;
+    }
+
+    int hi = cd0 >> 16;
+    int lo = cd0 & 0xFFFF;
+    if (hi == 0) {
+        int dir = cd0 & 3;
+        int step = lo >> 2;
+        DogVector ofs;
+        switch (dir) {
+        case 0:
+            ofs.set((float)step, 0.0f, 0.0f);
+            break;
+        case 1:
+            ofs.set((float)-step, 0.0f, 0.0f);
+            break;
+        case 2:
+            ofs.set(0.0f, 0.0f, (float)step);
+            break;
+        case 3:
+            ofs.set(0.0f, 0.0f, (float)-step);
+            break;
+        }
+        float dx = ofs.m_x;
+        float dz = ofs.m_z;
+        float dy = ofs.m_y;
+        pos.m_x += dx;
+        pos.m_y += dy;
+        pos.m_z += dz;
+        pos.m_w = 1.0f;
+
+        SctCell *cell;
+        func_0017C340(arg0->m_scene->getSctMap(), &pos, &cell, 0, 100.0f, 0.0f);
+        if (cell == 0) {
+            arg0->m_unkCD0++;
+        } else {
+            arg0->m_unkCD0 = (dir + 1) << 16;
+        }
+    } else if (hi < 5) {
+        func_0017C340(arg0->m_scene->getSctMap(), &pos, (SctCell **)arg0->m_sctPos, 0, 100.0f, 0.0f);
+        if (arg0->m_sctPos[0] != 0) {
+            arg0->m_unkCD0 = 0;
+        } else {
+            DogVector ofs;
+            switch (hi) {
+            case 1:
+                ofs.set(1.0f, 0.0f, 0.0f);
+                break;
+            case 2:
+                ofs.set(-1.0f, 0.0f, 0.0f);
+                break;
+            case 3:
+                ofs.set(0.0f, 0.0f, 1.0f);
+                break;
+            case 4:
+                ofs.set(0.0f, 0.0f, -1.0f);
+                break;
+            }
+            DogActor *actor = arg0->m_actor;
+            DogVector *actorPos = &actor->m_pos;
+            actorPos->m_x += ofs.m_x;
+            actorPos->m_y += ofs.m_y;
+            actorPos->m_z += ofs.m_z;
+            actorPos->m_w = 1.0f;
+            actor->m_dirty = 1;
+            arg0->m_unkCD0++;
+            if (lo >= 100) {
+                arg0->m_unkCD0 = 0x50000;
+            }
+        }
+    } else if (hi != 5) {
+        ror_assert(D_002EB870, 0x767, "0");
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/mag/maglifebwn", func_00125368);
+#endif
 
 extern "C" void setActor__10MagLifeBwnP8DogActorii(MagBwn *self, DogActor *theActor, int theA, int theB)
 {
