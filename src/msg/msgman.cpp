@@ -439,7 +439,89 @@ extern "C" int func_00183C4C(MsgWin *self)
 
 INCLUDE_ASM("asm/nonmatchings/msg/msgman", func_00183CE0);
 
+// NON_MATCHING: 21/149 differ, 1 reloc differs (size 0x254, game 0x258), 6 edits
+#ifdef NON_MATCHING
+extern "C" void func_00134BB8(MagScene *, int, int, int, int);
+extern "C" void func_00134C4C(MagScene *, int, int *, int *);
+extern "C" void func_00134D6C(MagScene *, int, int *, int *, int *, int *);
+extern "C" void func_00134E18(MagScene *, int, int *);
+extern "C" void func_00183CE0(char *, const char *);
+extern "C" void func_002155F4(const char *, int, const char *);
+extern char D_006E92D0[];
+extern const char D_002F71C0[];
+extern const char D_002F71D0[];
+extern "C" void func_00183DB0(MsgWin *arg0, int arg1, char *arg2)
+{
+    arg0->m_no = arg1;
+    if ((D_002F73E4 ^ 3) != 0) {
+        arg0->m_str = arg2;
+    } else {
+        func_00183CE0(D_006E92D0, arg2);
+        arg0->m_str = D_006E92D0;
+    }
+    if (arg0->m_str == 0) {
+        func_002155F4(D_002F71C0, 0x1FD, D_002F71D0);
+    }
+    arg0->m_pos = 0;
+    arg0->m_unk14 = 1;
+    arg0->m_unk30 = 1;
+    func_00134F2C(&arg0->m_system->m_scene, arg0->m_no, 1);
+    arg0->m_unk88 = 0;
+    arg0->m_unk8C = 2;
+    func_00185704(arg0);
+    arg0->m_unk98 = 0;
+    arg0->m_id = -1;
+    arg0->m_unk9C = 0;
+    arg0->m_unk94 = 0;
+    arg0->m_unkAC = 0;
+    arg0->m_unkB0 = 0;
+    arg0->m_unkA0 = 0;
+    arg0->m_unkA4 = 0;
+    arg0->m_unkA8 = 0;
+    arg0->m_unkB4 = 0;
+    arg0->m_unkB8 = 0;
+    arg0->m_unkBC = 0;
+    arg0->m_unk20 = 0;
+    arg0->m_unkC0 = 0;
+    arg0->m_unkC4 = 0;
+    arg0->m_unkC8 = 0;
+    arg0->m_unkCC = 0;
+    arg0->m_unkD0 = 0;
+    arg0->m_unkD4 = 0;
+    arg0->m_unkD8 = 0;
+    arg0->m_unkDC = 0;
+    arg0->m_unkE0 = 0;
+    arg0->m_unkE4 = 0;
+    arg0->m_unkE8 = 0;
+    arg0->m_unkEC = 0;
+    arg0->m_unkF0 = 0;
+    arg0->m_unkF4 = 0;
+    arg0->m_unkF8 = 0;
+    arg0->m_unk04 = 0;
+    arg0->m_str104 = 0;
+    if (arg0->m_unk0C == 0) {
+        func_00134BB8(&arg0->m_system->m_scene, arg1, (int)&arg0->m_x, (int)&arg0->m_y, (int)&arg0->m_z);
+        arg0->m_unk50 = arg0->m_x;
+        arg0->m_top = arg0->m_y;
+        arg0->m_unk58 = arg0->m_z;
+        func_00134C4C(&arg0->m_system->m_scene, arg1, &arg0->m_w, (int *)&arg0->m_unk6C);
+        func_00134D6C(&arg0->m_system->m_scene, arg1, &arg0->m_unk70, &arg0->m_unk74, &arg0->m_unk78, &arg0->m_unk7C);
+        func_00134E18(&arg0->m_system->m_scene, arg1, &arg0->m_pitch);
+        arg0->m_unk0C = 1;
+    } else {
+        int x = arg0->m_unk50;
+        int y = arg0->m_top;
+        int z = arg0->m_unk58;
+        arg0->m_z = z;
+        arg0->m_x = x;
+        arg0->m_y = y;
+        func_00134A00(&arg0->m_system->m_scene, arg0->m_no, x, y, z);
+    }
+    arg0->m_unk90 = 0;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/msg/msgman", func_00183DB0);
+#endif
 
 extern "C" int func_00184008(MsgWin *arg0)
 {
