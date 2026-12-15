@@ -18,6 +18,8 @@
 #include "mag/maglife.h"
 #include "utl/utlfind.h"
 
+struct SctCell;
+
 struct MagBwnVec4 {
     float x, y, z, w;
 }; // size 0x10
@@ -61,7 +63,10 @@ public:
     int m_nextMode[4];                  // +0x080..+0x08F (zeroed as u_long128 in ctor)
     MagBwnVec4 m_targetPos;             // +0x090..+0x09F
     MagBwnVec4 m_pathPoints[0x7F];      // +0x0A0..+0x88F
-    unsigned char m_pad890[0x40C];      // +0x890..+0xC9B
+    float m_unk890[0x7F];               // +0x890..+0xA8B
+    SctCell *m_endCells[4];             // +0xA8C..+0xA9B
+    SctCell *m_searchCells[127];        // +0xA9C..+0xC97
+    int m_searchCount;                  // +0xC98..+0xC9B
     float m_unkC9C;                     // +0xC9C
     int m_unkCA0;                       // +0xCA0
     int m_unkCA4;                       // +0xCA4

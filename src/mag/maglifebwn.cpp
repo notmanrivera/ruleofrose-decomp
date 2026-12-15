@@ -41,6 +41,8 @@ extern "C" int func_00125704(MagBwn *self, int theA);
 extern "C" void func_00125A90(MagBwn *self);
 extern "C" void func_0011A14C(MagBwn *self);
 extern "C" void func_0012498C(MagBwn *self);
+extern "C" void func_00215BB4(float *);
+extern "C" int func_00124008(MagLifeBwn *, int, float);
 struct MagBwnMotions { const char *m[9]; };
 extern const MagBwnMotions D_002EBA18;
 extern const char *D_00297408[];
@@ -360,7 +362,106 @@ extern "C" int func_001233F4(MagLifeBwn *arg0, int arg1, int arg2, int arg3)
 }
 
 
+// NON_MATCHING: 241/289 differ, 15 relocs differ (size 0x484, game 0x480), 102 edits
+#ifdef NON_MATCHING
+float vecDist(const float *, const float *);
+extern "C" int func_0017D298(SctLayer *, SctPathReq *);
+extern "C" int func_0017E0A8(SctLayer *, const float *, const float *, float);
+extern "C" double fabs(double);
+extern "C" int func_0012349C(MagLifeBwn *arg0, MagBwnVec4 *arg1)
+{
+    register MagLifeBwn *self PS2_REG("$16") = arg0;
+    func_00215BB4(&arg1->x);
+    if (self->m_no == 6) {
+        func_00125A90(self);
+    }
+    DogVector curPos;
+    self->func_00119F88(&curPos);
+    self->m_unkC9C = vecDist(&curPos.m_x, &arg1->x);
+    func_0017C340(self->m_scene->getSctMap(), arg1, self->m_endCells, 0, 100.0f, 0.0f);
+    if (self->m_endCells[0] == 0) {
+        return -3;
+    }
+
+    SctCell **nowsct = (SctCell **)self->func_0011A64C();
+    if (nowsct == 0) {
+        ror_assert(D_002EB870, 0x152, "nowsct");
+    } else if (*nowsct == 0) {
+        return -2;
+    }
+
+    SctPathReq req;
+    req.m_outPath = (SctCellPath *)self->m_searchCells;
+    req.m_startCells = nowsct;
+    req.m_endCells = self->m_endCells;
+    req.m_index = 0;
+    int ok = func_0017D298(&self->m_scene->getSctMap()->m_layers[req.m_index], &req);
+    if (ok) {
+        for (int i = 0; i < req.m_outPath->m_count; i++) {
+        }
+    }
+    if (!ok) {
+        return -1;
+    }
+
+    if (self->m_searchCount <= 0) {
+        ror_assert(D_002EB870, 0x190, "m_search_path.m_num > 0");
+    }
+
+    if (self->m_searchCells[self->m_searchCount - 1] == self->m_endCells[0]) {
+        self->m_unkCA4 = 1;
+    } else {
+        self->m_unkCA4 = 0;
+    }
+
+    self->func_00119F88((DogVector *)&self->m_pathPoints[0]);
+    for (int i = 1; i < self->m_searchCount; i++) {
+        self->m_pathPoints[i].x = self->m_searchCells[i]->m_center[0];
+        self->m_pathPoints[i].y = self->m_searchCells[i]->m_center[1];
+        self->m_pathPoints[i].z = self->m_searchCells[i]->m_center[2];
+    }
+
+    if (self->m_unkCA4 != 0) {
+        *(DogVector *)&self->m_pathPoints[self->m_searchCount - 1] = *(DogVector *)arg1;
+        self->m_pathPoints[self->m_searchCount - 1].w = 0.0f;
+    } else {
+        if (self->m_searchCount >= 2) {
+            self->m_pathPoints[self->m_searchCount].x =
+                2.0f * self->m_pathPoints[self->m_searchCount - 1].x -
+                self->m_pathPoints[self->m_searchCount - 2].x;
+            self->m_pathPoints[self->m_searchCount].y =
+                2.0f * self->m_pathPoints[self->m_searchCount - 1].y -
+                self->m_pathPoints[self->m_searchCount - 2].y;
+            self->m_pathPoints[self->m_searchCount].z =
+                2.0f * self->m_pathPoints[self->m_searchCount - 1].z -
+                self->m_pathPoints[self->m_searchCount - 2].z;
+        } else {
+            if (func_0017E0A8(&self->m_scene->getSctMap()->m_layers[0], &curPos.m_x, &arg1->x, 40.0f) != 0) {
+                *(DogVector *)&self->m_pathPoints[self->m_searchCount] = *(DogVector *)arg1;
+            } else {
+                return -100;
+            }
+        }
+        self->m_pathPoints[self->m_searchCount].w = 0.0f;
+        self->m_searchCount++;
+    }
+
+    for (int i = 0; i < self->m_searchCount - 1; i++) {
+        self->m_pathPoints[i].w = vecDist(&self->m_pathPoints[i].x, &self->m_pathPoints[i + 1].x);
+        float *rect = self->m_searchCells[i]->m_rect;
+        float dx = (float)fabs(rect[0] - rect[2]);
+        float dz = (float)fabs(rect[1] - rect[3]);
+        self->m_unk890[i] = (dx < dz) ? dx : dz;
+    }
+
+    self->m_unkCC0 = 0;
+    self->m_unkCA0 = self->m_searchCount;
+    self->m_unkCA8 = func_00124008(self, 0, 150.0f);
+    return self->m_unkCA4 == 0;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/mag/maglifebwn", func_0012349C);
+#endif
 
 extern "C" int func_0012391C(MagLifeBwn *arg0, DogVector *arg1, const DogVector *arg2, float theSize)
 {
@@ -395,7 +496,6 @@ extern "C" int func_0012391C(MagLifeBwn *arg0, DogVector *arg1, const DogVector 
 // NON_MATCHING: 115/241 differ, 7 relocs differ (size 0x3C4, game 0x3C0), 31 edits
 #ifdef NON_MATCHING
 extern "C" unsigned int func_00123F78(MagLifeBwn *, const DogVector *);
-extern "C" void func_00215BB4(float *);
 extern "C" int func_00123BB8(MagLifeBwn *arg0)
 {
     int st = arg0->func_0011A028();
