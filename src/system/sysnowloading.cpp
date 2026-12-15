@@ -117,7 +117,7 @@ extern const float D_002FF8F0[4];
 extern const float D_002FF900[4];
 extern int D_007A3294;
 extern "C" int rand(void);
-extern "C" void func_00204A00();
+extern "C" void func_00204A00(unsigned int, unsigned int, unsigned int, unsigned int, unsigned int, int *);
 extern const char D_002FF8D0[];
 extern const unsigned int D_002FF8C0[4];
 extern void *D_002D90A8[];

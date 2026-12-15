@@ -8,6 +8,23 @@
 #include "game/gamman.h"
 #include "system/sysnowloading.h"
 #include "unk/0020ED9C.h"
+struct RegDumpEntry {
+    const char *name;   // +0x00
+    int base;           // +0x04
+    int count;          // +0x08
+    int pad;            // +0x0C
+};
+extern RegDumpEntry D_002D9000[];
+extern int D_002D90A0;
+extern "C" int printf(const char *, ...);
+extern "C" void func_002155A0(void);
+extern "C" int func_002431C0(void);
+extern "C" int func_00241C00(void);
+extern "C" int sceDmaReset(int);
+extern "C" int sceDevVif0Reset(void);
+extern "C" int sceDevVu0Reset(void);
+extern "C" int sceDevVif1Reset(void);
+extern "C" int sceDevVu1Reset(void);
 extern "C" int atoi(const char *);
 extern "C" int rxGsVSync(int);
 extern "C" int sceGsPutDrawEnv(sceGifTag *);
@@ -260,4 +277,46 @@ INCLUDE_RODATA("asm/nonmatchings/unk/002043DC", D_002FF7F8);
 
 INCLUDE_RODATA("asm/nonmatchings/unk/002043DC", D_002FF808);
 
-INCLUDE_ASM("asm/nonmatchings/unk/002043DC", func_00204A00);
+extern "C" void func_00204A00(unsigned int status, unsigned int cause, unsigned int epc, unsigned int badvaddr, unsigned int badpaddr, int *frame)
+{
+    if (D_002D90A0 == 0) {
+        D_002D90A0 = 1;
+        func_002155A0();
+        sceDevVif0Reset();
+        sceDevVu0Reset();
+        sceDevVif1Reset();
+        sceDevVu1Reset();
+        sceGsResetPath();
+        sceDmaReset(1);
+        func_002431C0();
+        printf("epc     = %08x  status  = %08x  cause   = %08x\n", epc, status, cause);
+        printf("badvadr = %08x  badpadr = %08x\n", badvaddr, badpaddr);
+        int i = 0;
+        while (D_002D9000[i].name != 0) {
+            int j = 0;
+            printf("%s", D_002D9000[i].name);
+            if (D_002D9000[i].count > 0) {
+                do {
+                    printf(" %08x", frame[(D_002D9000[i].base + j) * 4]);
+                    j++;
+                } while (j < D_002D9000[i].count);
+            }
+            i++;
+        }
+        printf("\n\n");
+        {
+            int addr = frame[0x74];
+            int n = 0xD;
+            do {
+                if (addr > 0xFFFFF && (func_00241C00() - 0x11) >= addr) {
+                    int *p = (int *)addr;
+                    printf("%08x: %08x %08x %08x %08x\n", addr, p[0], p[1], p[2], p[3]);
+                }
+                n--;
+                addr += 0x10;
+            } while (n >= 0);
+        }
+        for (;;) {
+        }
+    }
+}
