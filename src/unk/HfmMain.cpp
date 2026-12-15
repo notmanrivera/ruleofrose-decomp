@@ -120,11 +120,18 @@ struct HfmOutSlap : EmyOut {
     int m_unk40;                        // +0x40
     int m_unk44;                        // +0x44
     int m_unk48;                        // +0x48
+    int m_unk4C;                        // +0x4C
+    int m_unk50;                        // +0x50
+    int m_unk54;                        // +0x54
+    float m_unk58;                      // +0x58
+    int m_unk5C;                        // +0x5C
+    int m_unk60;                        // +0x60
+    int m_unk64;                        // +0x64
 
     void enter();
     void exit();
 };
-STATIC_ASSERT(sizeof(HfmOutSlap) == 0x4C, HfmOutSlap_size);
+STATIC_ASSERT(sizeof(HfmOutSlap) == 0x68, HfmOutSlap_size);
 
 struct HfmOutBreak : EmyOut {
     void enter();
@@ -1085,7 +1092,146 @@ void HfmOutSlap::enter()
     self->m_step = 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/unk/HfmMain", HfmOutSlap__vfunc_03);
+extern "C" int HfmOutSlap__vfunc_03(HfmOutSlap *self)
+{
+    int ret = -1;
+
+    switch (self->m_step) {
+    case 0:
+        self->m_unk44++;
+        if (self->m_moveResult != 0) {
+            self->m_owner->m_moveTask->stop();
+            if (self->m_moveResult == 1) {
+                self->m_unk64 = 0;
+                if ((unsigned int)self->m_unk44 >= 0x2EU) {
+                    self->m_unk3C = 0;
+                    if (self->m_unk38 != 0 && self->m_unk40 == 0x15) {
+                        goto slap_20;
+                    }
+                    if (func_0010423C(0, 0x63) < 0x32) {
+                    slap_20:
+                        self->m_unk40 = 0x14;
+                        self->m_unk4C = 0xE;
+                        self->m_unk50 = 0x11;
+                        self->m_unk58 = 90.0f;
+                        self->m_unk54 = 0;
+                    } else {
+                        self->m_unk40 = 0x15;
+                        self->m_unk4C = 8;
+                        self->m_unk50 = 0xB;
+                        self->m_unk58 = 85.0f;
+                        self->m_unk54 = 0;
+                    }
+                } else {
+                    self->m_unk3C = 1;
+                    self->m_unk40 = 0x16;
+                    self->m_unk4C = 0x4B;
+                    self->m_unk50 = 0x4E;
+                    self->m_unk54 = 0x46;
+                    self->m_unk58 = 105.0f;
+                }
+                func_001694CC(self, 0x13);
+                func_001680A0(self, self->m_unk40, 0);
+                self->m_unk44 = 0;
+                self->m_unk5C = 0;
+                self->m_step = 1;
+                self->m_unk60 = 0;
+            } else {
+                return 8;
+            }
+        }
+        break;
+    case 1: {
+        int thresh;
+        self->m_unk48++;
+        switch (self->m_unk40) {
+        case 0x14:
+            thresh = 0xD;
+            break;
+        case 0x16:
+            thresh = 0x3A;
+            break;
+        case 0x15:
+            thresh = 0;
+            break;
+        }
+        if (self->m_unk48 > thresh) {
+            self->m_owner->setThinkEnable(0);
+            func_001D10D0(&D_007812C0, (unsigned int)self->m_id, 0x400);
+        }
+        if (self->m_unk48 > self->m_unk54 && self->m_unk64 == 0) {
+            func_001694CC(self, 0x38);
+            self->m_unk64 = 1;
+        }
+        if ((float)HfmInRange(self->m_unk48, self->m_unk4C, self->m_unk50) != 0.0f) {
+            if (self->m_unk5C == 0 && func_00118FEC__9MagSystem(&D_006E9840) != 9) {
+                self->m_unk5C = 1;
+                unsigned int pcOid = (D_007A3350 != 0) ? D_007A3350->m_oid : 0;
+                if (func_00169F94((unsigned int)self->m_id, 1, pcOid, self->m_unk58) != 0) {
+                    int dmg = (self->m_unk3C == 0) ? ((self->m_unk38 == 0) ? 0x26 : 0x27) : 0x28;
+                    func_001694CC(self, 0x10);
+                    func_001FAC60(0xBU, self->m_id, 0, 0, dmg, pcOid, 0);
+                }
+            }
+            if (self->m_unk60 == 0 && func_00119090__9MagSystem(&D_006E9840) != 0xA && func_00119090__9MagSystem(&D_006E9840) != 0xD) {
+                self->m_unk60 = 1;
+                unsigned int dogOid = (D_007A3354 != 0) ? D_007A3354->m_oid : 0;
+                if (func_00169F94((unsigned int)self->m_id, 1, dogOid, self->m_unk58) != 0) {
+                    int dmg = (self->m_unk3C == 0) ? ((self->m_unk38 == 0) ? 0x26 : 0x27) : 0x28;
+                    func_001694CC(self, 0x10);
+                    func_001FAC60(0xBU, self->m_id, 0, 0, dmg, dogOid, 0);
+                }
+            }
+        }
+        if (self->m_unk48 == self->m_unk50) {
+            self->m_owner->setThinkEnable(1);
+            func_001D1410(&D_007812C0, (unsigned int)self->m_id, 0x400);
+            self->m_unk48 = 0;
+            self->m_step = (self->m_unk3C == 0) ? 2 : 3;
+        }
+        break;
+    }
+    case 2:
+        if (HfmAnimDone(self, &D_007812C0) != 0) {
+            if (func_00169BAC(91.99999237060547f, 1.0471974611282349f, 1, self->m_targetOid, (void *)self->m_objStat) != 0 &&
+                func_0010423C(0, 0x63) < 0x32) {
+                self->m_unk38++;
+                if (self->m_unk40 == 0x15) {
+                    self->m_unk40 = 0x14;
+                    self->m_unk4C = 0xE;
+                    self->m_unk50 = 0x11;
+                    self->m_unk58 = 90.0f;
+                } else {
+                    self->m_unk40 = 0x15;
+                    self->m_unk4C = 8;
+                    self->m_unk50 = 0xB;
+                    self->m_unk58 = 85.0f;
+                }
+                func_001694CC(self, 0x13);
+                func_001694CC(self, 0x38);
+                func_001680A0(self, self->m_unk40, 0);
+                self->m_unk44 = 0;
+                self->m_step = 1;
+            } else {
+                self->m_unk38 = 0;
+                goto next_slap;
+            }
+        }
+        break;
+    case 3:
+        if (HfmAnimDone(self, &D_007812C0) != 0) {
+        next_slap:
+            if (func_0010423C(0, 0x63) < 0x32) {
+                ret = 7;
+            } else {
+                func_00166F50(self, self->m_targetOid, 10.0f);
+                self->m_step = 0;
+            }
+        }
+        break;
+    }
+    return ret;
+}
 
 void HfmOutSlap::exit()
 {
