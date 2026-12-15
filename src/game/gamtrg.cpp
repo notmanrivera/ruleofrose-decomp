@@ -1466,7 +1466,256 @@ extern "C" GamUnq200 *func_001DBFA0(GamUnqMan *arg0, unsigned short arg1)
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/gamtrg", func_001DC070);
+extern "C" void func_001DC070(GamUnqMan *arg0, unsigned short arg1, int arg2, void *arg3)
+{
+    int idx = arg1 & 0x1FF;
+
+    switch (arg1 >> 9) {
+    case 0: {
+        GamUnqA0 *p = &arg0->m_a0[idx];
+        switch (arg2) {
+        case 0x10:
+            *(unsigned short *)arg3 = p->m_common.m_smellUid1;
+            return;
+        case 0x11:
+            *(unsigned short *)arg3 = p->m_common.m_smellUid2;
+            return;
+        case 0x12:
+            *(unsigned short *)arg3 = p->m_common.m_smellUid3;
+            return;
+        }
+        break;
+    }
+    case 1: {
+        GamUnqA0 *p = &arg0->m_a1[idx];
+        switch (arg2) {
+        case 0x1C:
+            p->m_stat.m_maxLp = *(unsigned short *)arg3;
+            return;
+        case 0x10:
+            p->m_common.m_smellUid1 = *(unsigned short *)arg3;
+            return;
+        case 0x11:
+            p->m_common.m_smellUid2 = *(unsigned short *)arg3;
+            return;
+        case 0x12:
+            p->m_common.m_smellUid3 = *(unsigned short *)arg3;
+            return;
+        }
+        break;
+    }
+    case 2: {
+        GamUnqC0_90 *p = &arg0->m_a2[idx];
+        switch (arg2) {
+        case 0x10:
+            *(unsigned short *)arg3 = p->m_common.m_smellUid1;
+            return;
+        case 0x11:
+            *(unsigned short *)arg3 = p->m_common.m_smellUid2;
+            return;
+        case 0x12:
+            *(unsigned short *)arg3 = p->m_common.m_smellUid3;
+            return;
+        case 0x4F:
+            p->m_unk98[0] = *(unsigned short *)arg3;
+            return;
+        case 0x50:
+            p->m_unk98[1] = *(unsigned short *)arg3;
+            return;
+        case 0x51:
+            p->m_unk98[2] = *(unsigned short *)arg3;
+            return;
+        case 0x52:
+            p->m_unk98[3] = *(unsigned short *)arg3;
+            return;
+        case 0x53:
+            p->m_unk98[4] = *(unsigned short *)arg3;
+            return;
+        case 0x54:
+            p->m_unk98[5] = *(unsigned short *)arg3;
+            return;
+        case 0x55:
+            p->m_unk98[6] = *(unsigned short *)arg3;
+            return;
+        case 0x56:
+            p->m_unk98[7] = *(unsigned short *)arg3;
+            return;
+        case 0x57:
+            p->m_unk98[8] = *(unsigned short *)arg3;
+            return;
+        case 0x58:
+            p->m_unk98[9] = *(unsigned short *)arg3;
+            return;
+        case 0x70:
+            p->m_unk98[10] = *(unsigned short *)arg3;
+            return;
+        case 0x71:
+            p->m_unk98[11] = *(unsigned short *)arg3;
+            return;
+        case 0x72:
+            p->m_unk98[12] = *(unsigned short *)arg3;
+            return;
+        }
+        break;
+    }
+    case 3: {
+        GamUnqE0 *p = &arg0->m_a3[idx];
+        switch (arg2) {
+        case 0x10:
+            *(unsigned short *)arg3 = p->m_common.m_smellUid1;
+            return;
+        case 0x11:
+            *(unsigned short *)arg3 = p->m_common.m_smellUid2;
+            return;
+        case 0x12:
+            *(unsigned short *)arg3 = p->m_common.m_smellUid3;
+            return;
+        case 0x75:
+            p->m_unk94[0x20] = *(unsigned short *)arg3;
+            return;
+        case 0x76:
+            p->m_unk94[0x21] = *(unsigned short *)arg3;
+            return;
+        }
+        break;
+    }
+    case 4: {
+        GamUnqC0_B0 *p = &arg0->m_a4[idx];
+        switch (arg2) {
+        case 0x10:
+            *(unsigned short *)arg3 = p->m_common.m_smellUid1;
+            return;
+        case 0x11:
+            *(unsigned short *)arg3 = p->m_common.m_smellUid2;
+            return;
+        case 0x12:
+            *(unsigned short *)arg3 = p->m_common.m_smellUid3;
+            return;
+        case 0x1D:
+            p->m_sub80[0x12] = *(unsigned short *)arg3;
+            return;
+        case 0x1E:
+            p->m_sub80[0x13] = *(unsigned short *)arg3;
+            return;
+        }
+        break;
+    }
+    case 5: {
+        GamUnq200 *p = &arg0->m_a5[idx];
+        switch (arg2) {
+        case 0x10:
+            *(unsigned short *)arg3 = p->m_common.m_smellUid1;
+            return;
+        case 0x11:
+            *(unsigned short *)arg3 = p->m_common.m_smellUid2;
+            return;
+        case 0x12:
+            *(unsigned short *)arg3 = p->m_common.m_smellUid3;
+            return;
+        case 0x1D:
+            p->m_sub80[0x12] = *(unsigned short *)arg3;
+            return;
+        case 0x1E:
+            p->m_sub80[0x13] = *(unsigned short *)arg3;
+            return;
+        case 0x31:
+            p->m_unkB4[0x92] = *(unsigned short *)arg3;
+            return;
+        case 0x42:
+            p->m_unk1FC = *(int *)arg3;
+            return;
+        }
+        break;
+    }
+    case 6: {
+        GamUnqC0_B0 *p = &arg0->m_a6[idx];
+        switch (arg2) {
+        case 0x10:
+            *(unsigned short *)arg3 = p->m_common.m_smellUid1;
+            return;
+        case 0x11:
+            *(unsigned short *)arg3 = p->m_common.m_smellUid2;
+            return;
+        case 0x12:
+            *(unsigned short *)arg3 = p->m_common.m_smellUid3;
+            return;
+        case 0x1D:
+            p->m_sub80[0x12] = *(unsigned short *)arg3;
+            return;
+        case 0x1E:
+            p->m_sub80[0x13] = *(unsigned short *)arg3;
+            return;
+        }
+        break;
+    }
+    case 7: {
+        GamUnqC0_B0 *p = &arg0->m_a7[idx];
+        switch (arg2) {
+        case 0x10:
+            *(unsigned short *)arg3 = p->m_common.m_smellUid1;
+            return;
+        case 0x11:
+            *(unsigned short *)arg3 = p->m_common.m_smellUid2;
+            return;
+        case 0x12:
+            *(unsigned short *)arg3 = p->m_common.m_smellUid3;
+            return;
+        case 0x1D:
+            p->m_sub80[0x12] = *(unsigned short *)arg3;
+            return;
+        case 0x1E:
+            p->m_sub80[0x13] = *(unsigned short *)arg3;
+            return;
+        }
+        break;
+    }
+    case 8: {
+        GamUnqC0_B0 *p = &arg0->m_a8[idx];
+        switch (arg2) {
+        case 0x10:
+            *(unsigned short *)arg3 = p->m_common.m_smellUid1;
+            return;
+        case 0x11:
+            *(unsigned short *)arg3 = p->m_common.m_smellUid2;
+            return;
+        case 0x12:
+            *(unsigned short *)arg3 = p->m_common.m_smellUid3;
+            return;
+        case 0x1D:
+            p->m_sub80[0x12] = *(unsigned short *)arg3;
+            return;
+        case 0x1E:
+            p->m_sub80[0x13] = *(unsigned short *)arg3;
+            return;
+        case 0x39:
+            p->m_unkB4[0] = *(unsigned short *)arg3;
+            return;
+        }
+        break;
+    }
+    case 9: {
+        GamUnqC0_B0 *p = &arg0->m_a9[idx];
+        switch (arg2) {
+        case 0x10:
+            *(unsigned short *)arg3 = p->m_common.m_smellUid1;
+            return;
+        case 0x11:
+            *(unsigned short *)arg3 = p->m_common.m_smellUid2;
+            return;
+        case 0x12:
+            *(unsigned short *)arg3 = p->m_common.m_smellUid3;
+            return;
+        case 0x1D:
+            *(unsigned short *)arg3 = p->m_sub80[0x12];
+            return;
+        case 0x1E:
+            *(unsigned short *)arg3 = p->m_sub80[0x13];
+            return;
+        }
+        break;
+    }
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/gamtrg", func_001DC48C);
 

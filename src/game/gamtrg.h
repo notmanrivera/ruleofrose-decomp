@@ -83,28 +83,29 @@ struct GamUnqC0_90 {
     ACHRUnqStat m_stat;             // +0x80
     unsigned int m_flg;             // +0x90
     unsigned int m_flg94;           // +0x94: func_001DD118/154/194
-    unsigned char m_unk98[0x28];
+    unsigned short m_unk98[0x14];
 };
 
 struct GamUnqE0 {
     GamUnqCommon m_common;          // +0x00
     ACHRUnqStat m_stat;             // +0x80
     unsigned int m_flg;             // +0x90
-    unsigned char m_unk94[0x4C];
+    unsigned short m_unk94[0x26];
 };
 
 struct GamUnqC0_B0 {
     GamUnqCommon m_common;          // +0x00
-    unsigned char m_sub80[0x30];    // +0x80
+    unsigned short m_sub80[0x18];   // +0x80
     unsigned int m_flg;             // +0xB0
-    unsigned char m_unkB4[0x0C];
+    unsigned short m_unkB4[0x06];
 };
 
 struct GamUnq200 {
     GamUnqCommon m_common;          // +0x00
-    unsigned char m_sub80[0x30];    // +0x80: FCHRstat::m_unk284 points here
+    unsigned short m_sub80[0x18];   // +0x80: FCHRstat::m_unk284 points here
     unsigned int m_flg;             // +0xB0
-    unsigned char m_unkB4[0x14C];
+    unsigned short m_unkB4[0xA4];
+    int m_unk1FC;
 };
 
 // Small lookup table helper (ctor func_001D84C8 in game/gamstat.cpp; methods
