@@ -17,6 +17,7 @@ RUN dpkg --add-architecture i386 \
  && apt-get install -y --no-install-recommends \
       ca-certificates curl xz-utils python3 python3-venv libc6:i386 \
       binutils-mips-linux-gnu make ninja-build git \
+      gdb \
  && rm -rf /var/lib/apt/lists/*
 
 # Python tooling for splitting and building, every version pinned

@@ -151,7 +151,7 @@ def main():
     if cid.startswith("ee-gcc2.95"):
         sn_compile(cdir, args)
     elif cid == "ee-gcc2.9-990721" or cid.startswith("ee-gcc2.96"):
-        # ee-gcc2.96 and its -stock/-rejsym/-rejall copies (eegcc296_heapfix.py)
+        # ee-gcc2.96 and its -stock/-rejsym/-rejall/-force copies (eegcc296_heapfix.py)
         os.execv(f"{cdir}/bin/ee-gcc", [f"{cdir}/bin/ee-gcc", "-B", f"{cdir}/bin/ee-", *args])
     else:
         os.execv(f"{cdir}/bin/ee-gcc", [f"{cdir}/bin/ee-gcc", *args])

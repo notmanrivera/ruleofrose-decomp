@@ -34,6 +34,9 @@ Writes, next to the stock tree:
   ee-gcc2.96-stock   untouched copy, for A/B checks
   ee-gcc2.96-rejsym  SYMBOL_REF/CONST/HIGH always refused (diagnostic only)
   ee-gcc2.96-rejall  everything but CONST_INT refused (diagnostic only)
+  ee-gcc2.96-force   ee-gcc2.96 run under gdb with tools/la_force_gdb.py when
+                     /work/build/la_force.txt exists: refuses the symbols it
+                     names (diagnostic only, tools/la_force.py)
 
 Each file is checked by SHA-256 before and after; a second run is a no-op.
 """
@@ -87,6 +90,18 @@ def patched(stock, site, cave):
     return bytes(d)
 
 
+FORCE_WRAPPER = """#!/bin/sh
+# ee-gcc2.96-force (docker/eegcc296_heapfix.py): the build's cc1plus, run
+# under gdb with tools/la_force_gdb.py while a spec file exists.
+d=$(dirname "$0")
+spec=${LA_FORCE_SPEC:-/work/build/la_force.txt}
+if [ -s "$spec" ]; then
+  LA_FORCE_SPEC=$spec exec gdb -q -batch -nx -x "${LA_FORCE_GDB:-/work/tools/la_force_gdb.py}" --args "$d/cc1plus.real" "$@" >/dev/null
+fi
+exec "$d/cc1plus.real" "$@"
+"""
+
+
 def main(root):
     root = Path(root)
     stock_dir = root / "ee-gcc2.96-stock"
@@ -105,6 +120,15 @@ def main(root):
         (d / CC1).write_bytes(out)
         (d / CC1).chmod(0o755)
         print(f"{name}: {want[:16]}")
+    force = root / "ee-gcc2.96-force"
+    if not force.exists():
+        shutil.copytree(stock_dir, force, symlinks=True)
+    real = force / (CC1 + ".real")
+    real.write_bytes(patched(stock, ACCEPT, None))
+    real.chmod(0o755)
+    (force / CC1).write_text(FORCE_WRAPPER)
+    (force / CC1).chmod(0o755)
+    print("ee-gcc2.96-force: wrapper")
 
 
 if __name__ == "__main__":
