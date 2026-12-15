@@ -1341,7 +1341,6 @@ extern "C" void func_0012B7CC(MagLifeBwnCtrl *arg0, int theLevel)
 // compiled earlier in the same file; maglifepcbtl's first assert is at
 // 0x12BC20. Without the old throw() declaration they compile to the same
 // code here (task 23, notes/research/duet-2026-12/task23-tu-bounds.md).
-extern "C" void func_00119F88(...);
 extern "C" int func_0012B300(MagLifeBwnCtrl *);
 extern "C" float vecDistYaw__FPCfPfT0(const float *, float *, const float *);
 static inline void normAngle_12B870(float *a)
@@ -1387,11 +1386,10 @@ extern "C" int func_0012B870(MagLifeBwnCtrl *arg0, int arg1)
     return -1;
 }
 
-extern "C" void func_0012BA2C(int arg0)
+extern "C" void func_0012BA2C(MagLifeBwnCtrl *self, DogVector *theOut)
 {
-    int temp_v0 = *(int *)((char *)arg0 + 0x70);
-    if (temp_v0 != 0) {
-        func_00119F88(temp_v0);
+    if (self->m_bwn != 0) {
+        self->m_bwn->func_00119F88(theOut);
     }
 }
 
