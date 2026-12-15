@@ -2,6 +2,11 @@
 #include "include_asm.h"
 #include "mag/maglifebwn.h"
 #include "mag/magscene.h"
+extern "C" float func_0026CB00(float, float);
+void vecDirToRot(float *theDir, float *theRot);
+float vecLength(float *v);
+extern const char *D_00298108[];
+extern const char *D_0029812C[];
 struct SctCell;
 extern "C" void func_0017C340(SctMap *, void *, SctCell **, int, float, float);
 void vecTurnY(float *theVec, float theAngle);
@@ -623,7 +628,93 @@ extern "C" void func_0012498C(MagBwn *self)
 }
 
 
-INCLUDE_ASM("asm/nonmatchings/mag/maglifebwn", func_001249B4);
+extern "C" void func_001249B4(MagLifeBwn *arg0)
+{
+    float weight = 0.0f;
+    int sitMode = arg0->m_sitMode;
+    int no = -1;
+    if (sitMode > 0) {
+        if (sitMode == 1) {
+            DogActor *actor = arg0->m_actor;
+            int cur = actor->m_motion_now.m_sub[0].m_no;
+            if (cur < 0 || cur != actor->func_0010A8B8(D_0029812C[0])) {
+                arg0->m_actor->func_0010B620(0, D_0029812C[0], D_00297408);
+            }
+            return;
+        }
+        if (arg0->m_isDirty) {
+            arg0->m_isDirty = 0;
+            float yaw = arg0->func_00119FB0();
+            DogVector pos;
+            arg0->func_00119F88(&pos);
+            DogVector ofs(0.0f, -60.0f, 80.0f, 1.0f);
+            DogVector *pOfs = &ofs;
+            vecTurnY(&pOfs->m_x, yaw);
+            pos.m_x += pOfs->m_x;
+            pos.m_y += pOfs->m_y;
+            pos.m_z += pOfs->m_z;
+            pos.m_w = 1.0f;
+            *pOfs = *(DogVector *)&arg0->m_targetPos;
+            pOfs->m_x -= pos.m_x;
+            pOfs->m_y -= pos.m_y;
+            pOfs->m_z -= pos.m_z;
+            pOfs->m_w = 1.0f;
+            DogVector rot;
+            vecTurnY(&ofs.m_x, -yaw);
+            vecDirToRot(&ofs.m_x, &rot.m_x);
+            if (!(rot.m_y <= -1.5707963f) && !(rot.m_y >= 1.5707963f) && !(rot.m_x <= -1.5707963f) && !(rot.m_x >= 1.5707963f)) {
+                int v = (int)((func_0026CB00(rot.m_x, rot.m_y) + 3.534292f) / 0.78539815f);
+                v &= 7;
+                if ((unsigned int)v >= 8) {
+                    ror_assert(D_002EB870, 0x4DF, "v >= 0 && v < 8");
+                }
+                no = v;
+                weight = vecLength(&rot.m_x) / 2.3561943f;
+                if (weight > 1.0f) {
+                    weight = 1.0f;
+                }
+            }
+        } else {
+            no = -2;
+        }
+    }
+
+    if (no >= -1) {
+        arg0->m_unkCDC = no;
+        arg0->m_unkCE0 = weight;
+    }
+
+    DogActor *actor = arg0->m_actor;
+    int cur = actor->m_motion_now.m_sub[0].m_no;
+    if (cur >= 0) {
+        actor->func_0010BBAC(0);
+        int idx = arg0->m_unkCDC;
+        if (idx >= 0) {
+            if (cur != arg0->m_actor->func_0010A8B8(D_00298108[idx])) {
+                arg0->m_actor->func_0010B620(0, D_00298108[arg0->m_unkCDC], D_00297408);
+                arg0->m_actor->func_0010BAC4(0, arg0->m_unkCE0, 0xF);
+            } else {
+                arg0->m_actor->func_0010B918(0, arg0->m_unkCE0);
+            }
+        } else {
+            float r = arg0->m_actor->func_0010BBAC(0);
+            if (r == 0.0f) {
+                func_0012498C(arg0);
+            } else {
+                r -= 0.1f;
+                if (r < 0.0f) {
+                    r = 0.0f;
+                }
+                arg0->m_actor->func_0010B918(0, r);
+            }
+        }
+    } else {
+        if (arg0->m_unkCDC >= 0) {
+            actor->func_0010B620(0, D_00298108[arg0->m_unkCDC], D_00297408);
+            arg0->m_actor->func_0010BAC4(0, arg0->m_unkCE0, 0xF);
+        }
+    }
+}
 
 extern "C" void func_00124D7C(MagLifeBwn *arg0)
 {
