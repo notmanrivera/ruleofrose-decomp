@@ -7,6 +7,7 @@
 #include "game/gamsnd.h"
 #include "unk/TskMsgMan.h"
 #include "sdk/stddef.h"
+#include "sdk/math.h"
 extern "C" ObjStat *func_001D2D00(GamMan *, unsigned int) ASM_NOTHROW;
 extern "C" int func_001330F4(MagScene *, int) ASM_NOTHROW;
 extern "C" void func_001C7D04(GamMan *, int) ASM_NOTHROW;
@@ -44,6 +45,12 @@ struct StatOut544C {
 };
 struct BufC0_544C {
     char m_data[0xC0];
+};
+struct HitOut50A8 {
+    unsigned char m_pad00[0x10];
+    int m_unk10;
+    float m_unk14;
+    int m_unk18;
 };
 extern const Tbl2_4370 D_002FC130;
 extern Scene4370 D_006FBD80;
@@ -407,7 +414,112 @@ INCLUDE_RODATA("asm/nonmatchings/unk/001D3B44", D_002FC178);
 
 INCLUDE_ASM("asm/nonmatchings/unk/001D3B44", func_001D4B9C);
 
+// NON_MATCHING: 180/194 differ, 4 relocs differ (size 0x308, game 0x39C), 184 edits
+#ifdef NON_MATCHING
+extern "C" int func_001D50A8(GamMan *arg0, unsigned int arg1, HitOut50A8 *arg2)
+{
+    int s2 = 0;
+    int type;
+    float pos[4];
+    float r = func_001D4A3C(arg0, arg1, &type);
+    func_001D05F4(arg0, arg1, pos);
+
+    float x = pos[0];
+    float z = pos[2];
+    float r0 = r + arg0->m_unk225A0;
+    float r1 = r + arg0->m_unk225A4;
+    float C = arg0->m_unk225C0[0];
+    float D = arg0->m_unk225C0[2];
+
+    if ((x - r1 <= C) && (C <= x + r1) && (z - r1 <= D) && (D > z + r1)) {
+        s2 = 1;
+    }
+
+    if (s2 == 0) {
+        float P = arg0->m_unk225B0[0];
+        float Q = arg0->m_unk225B0[2];
+        if (!((x - r0 <= P) && (P <= x + r0) && (z - r0 <= Q) && (Q <= z + r0))) {
+            return 0;
+        }
+    }
+
+    switch (type) {
+    case 1:
+        if (arg2 == 0) {
+            return 1;
+        }
+        arg2->m_unk10 = arg1;
+        arg2->m_unk14 = 0.0f;
+        goto set18;
+    case 2:
+    case 3: {
+        float dx, dz;
+        if (s2 == 0) {
+            dx = x - arg0->m_unk225B0[0];
+            dz = z - arg0->m_unk225B0[2];
+        } else {
+            r += arg0->m_unk225A0;
+            dx = x - C;
+            r += arg0->m_unk225A4;
+            dz = z - D;
+        }
+        float d = sqrtf(dx * dx + dz * dz);
+        if (d >= r) {
+            return 0;
+        }
+        if (arg2 == 0) {
+            return 1;
+        }
+        arg2->m_unk10 = arg1;
+        arg2->m_unk14 = r - d;
+        goto set18;
+    }
+    case 4: {
+        float dx, dz;
+        if (s2 == 0) {
+            dx = x - C;
+            dz = z - D;
+        } else {
+            dx = x - arg0->m_unk225B0[0];
+            dz = z - arg0->m_unk225B0[2];
+        }
+        float d = sqrtf(dx * dx + dz * dz);
+        if (r < d) {
+            float dy;
+            if (s2 == 0) {
+                dy = pos[1] - arg0->m_unk225C0[1];
+            } else {
+                dy = pos[1] - arg0->m_unk225B0[1];
+            }
+            float d3 = sqrtf(d * d + dy * dy);
+            if (d3 < r) {
+                if (arg2 == 0) {
+                    return 1;
+                }
+                arg2->m_unk10 = arg1;
+                arg2->m_unk14 = r - d3;
+                goto set18;
+            }
+        }
+        return 0;
+    }
+    case 5:
+    case 6:
+    default:
+        return 0;
+    }
+
+set18:
+    if (s2 == 0) {
+        arg2->m_unk18 = 0;
+    } else {
+        arg2->m_unk18 = 1;
+    }
+    return 1;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/unk/001D3B44", func_001D50A8);
+#endif
 
 extern "C" void func_001D5444(void) {
 }
