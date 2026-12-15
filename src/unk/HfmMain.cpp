@@ -1785,7 +1785,77 @@ extern "C" int func_001484EC(HfmOutRide *self)
     return -1;
 }
 
+// NON_MATCHING: 5/248 differ, 1 reloc differs, 4 edits
+#ifdef NON_MATCHING
+extern "C" void func_00148620(HfmOutRide *self)
+{
+    float vec[4];
+
+    self->m_unk48++;
+    if (self->m_unk48 >= 7) {
+        self->m_owner->setThinkEnable(0);
+        func_001D10D0(&D_007812C0, (unsigned int)self->m_id, 0x400);
+    } else {
+        self->m_owner->setThinkEnable(1);
+        func_001D1410(&D_007812C0, (unsigned int)self->m_id, 0x400);
+    }
+
+    if (HfmAnimDone(self, &D_007812C0) == 0) {
+        if ((float)HfmInRange(self->m_unk48, 0xF, 0x13) != 0.0f &&
+            func_00169BAC(90.4999924f, 0.78539814f, 1, self->m_targetOid, (void *)self->m_objStat) != 0) {
+            int off = 0x12540;
+            MagScene *scene = (MagScene *)((char *)&D_006E9840 + off);
+            if (!(bool)func_0013166C(scene, 0x16, 0) && !D_007812C0.chkSysFlg(0x2000)) {
+                if (D_007812C0.chkSysFlg(4)) {
+                    self->m_owner->setThinkEnable(0);
+                    ((HfmMain *)self->m_owner)->setWait(0x28);
+                    func_001D1410(&D_007812C0, (unsigned int)self->m_id, 0x40);
+                    func_001D10D0(&D_007812C0, (unsigned int)self->m_id, 0x10000000);
+                    func_001D10D0(&D_007812C0, (unsigned int)self->m_id, 0x04000000);
+                    self->m_unk68 = func_0010423C(0x14, 0x28);
+                    self->m_owner->m_unk150 = 2;
+                    DogActor *actor = &scene->m_actor[func_001CBE38((int)&D_007812C0, (unsigned int)self->m_targetOid)];
+                    func_00167D88(self, vec, 26.5f);
+                    actor->m_pos.m_x = vec[0];
+                    actor->m_pos.m_y = vec[1];
+                    actor->m_pos.m_z = vec[2];
+                    actor->m_dirty = 1;
+                    self->m_unk94 = scene->m_actor[func_001CBE38((int)&D_007812C0, (unsigned int)self->m_id)].func_0010A650();
+                    self->m_unk60 = ((double)func_00167E38(self) < 1.57079632679489661923) ^ 1;
+                    ((HfmMain *)self->m_owner)->m_unk23C = self->m_unk60;
+                    if (self->m_unk60 == 0) {
+                        float yaw = (float)((double)self->m_unk94 - 3.14159265358979323846);
+                        if ((double)yaw < -3.14159265358979323846) {
+                            yaw = (float)((double)yaw + 6.28318530717958647692);
+                        }
+                        if ((double)yaw > 3.14159265358979323846) {
+                            yaw = (float)((double)yaw - 6.28318530717958647692);
+                        }
+                        self->m_unk94 = yaw;
+                        func_0013166C(scene, 0xA, 0);
+                    } else {
+                        func_0013166C(scene, 0xC, 0);
+                    }
+                    func_00146C8C(self, 15.0f);
+                    func_001680A0(self, 0x1A, 0x100);
+                    self->m_unk48 = 0;
+                    register int step PS2_REG("$2") = 2;
+                    self->m_step = step;
+                    self->m_voiceHandle = func_001694CC(self, 0x2A);
+                }
+            }
+        }
+    } else {
+        self->m_owner->setThinkEnable(1);
+        func_001D1410(&D_007812C0, (unsigned int)self->m_id, 0x400);
+        self->m_unk48 = 0;
+        self->m_unk84 = 0;
+        func_00146AE4(self);
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/unk/HfmMain", func_00148620);
+#endif
 
 extern "C" void func_00148A00(HfmOutRide *self)
 {
