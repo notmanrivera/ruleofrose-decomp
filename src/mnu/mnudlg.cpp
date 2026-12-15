@@ -1,16 +1,15 @@
 #include "include_asm.h"
 #include "mnu/mnudlg.h"
 #include "bed/bedpad.h"
+#include "mag/magsystem.h"
 #include "sdk/string.h"
 #include "snd/sndman.h"
 
 extern "C" void *X_alloc__9BedMemoryiPCciii(void *, int, const char *, int, int, int) asm("alloc__9BedMemoryiPCciii");
-struct MagScene;
 extern "C" int func_00134730(MagScene *, int, int, int, int);
-extern "C" void func_001348B0(void *, int);
-extern "C" void func_001351B0(void *, int, int);
+extern "C" void func_001348B0(MagScene *, int);
+extern "C" void func_001351B0(MagScene *, int, int);
 extern "C" void func_00135594(MagScene *, int);
-extern "C" void func_00118980__9MagSystemiiiiii(int, int, int, int, int, int, int);
 extern "C" void func_0018741C(void *);
 extern "C" void func_00187464(void *);
 extern "C" int func_001A17FC(MnuMcd *, BedPad *);
@@ -23,13 +22,15 @@ extern "C" int func_001A3B80(MnuMcd *, BedPad *);
 extern "C" int func_001A3C4C(MnuMcd *, BedPad *);
 extern "C" int func_001A44FC(MnuMcd *, BedPad *);
 extern "C" int func_001A1CE4(...);
-extern "C" int func_001A47F0(void *);
+extern "C" int func_001874AC(MsgWin *);
+extern "C" void func_001874F4(MnuMsgWin *, int, const char *, int);
+extern "C" int func_001875C0(MsgWin *, int);
+extern "C" void func_001A47F0(MnuMcd *);
 extern "C" int func_001A4E88(...);
 extern "C" int func_001A4F60(void *);
 extern "C" void func_001A4FF0(void *);
 extern "C" void func_001A5034(void *);
 extern "C" void X_heapFree__FPv(void *) asm("heapFree__FPv");
-extern int _9MagSystem$m_current_system;
 extern int D_006E9800;
 extern SndMan D_007B2580;
 
@@ -225,7 +226,7 @@ extern "C" void func_001A134C(MnuMcd *arg0)
     }
     arg0->m_unk8C = 0;
     arg0->m_reqOp = 0;
-    arg0->m_sys = _9MagSystem$m_current_system;
+    arg0->m_sys = (int)MagSystem::m_current_system;
     func_001A1714(arg0, 0);
     arg0->m_statusFlags = 2;
     arg0->m_subState = 10;
@@ -273,11 +274,11 @@ extern "C" int func_001A1468(MnuMcd *arg0)
         return -1;
     }
     if (arg0->m_winId0 >= 0) {
-        func_001348B0((char *)arg0->m_sys + 0x12540, arg0->m_winId0);
+        func_001348B0(&((MagSystem *)arg0->m_sys)->m_scene, arg0->m_winId0);
         arg0->m_winId0 = -1;
     }
     if (arg0->m_winId1 >= 0) {
-        func_001348B0((char *)arg0->m_sys + 0x12540, arg0->m_winId1);
+        func_001348B0(&((MagSystem *)arg0->m_sys)->m_scene, arg0->m_winId1);
         arg0->m_winId1 = -1;
     }
     func_00187C30(&arg0->m_card);
@@ -446,14 +447,14 @@ extern "C" int func_001A17FC(MnuMcd *arg0, BedPad *arg1)
         arg0->m_step = 1;
         func_00187788(&arg0->m_card);
         arg0->m_pad38[1] = 0;
-        arg0->m_winId0 = func_00134730((MagScene *)((char *)arg0->m_sys + 0x12540), 0x200, 0x100, 0, -1);
-        func_00135594((MagScene *)((char *)arg0->m_sys + 0x12540), arg0->m_winId0);
-        func_00118980__9MagSystemiiiiii(arg0->m_sys, arg0->m_winId0, 0x3C, 0x82, 0x7FFF, 0x200, 0x100);
-        func_001351B0((char *)arg0->m_sys + 0x12540, arg0->m_winId0, 1);
-        arg0->m_winId1 = func_00134730((MagScene *)((char *)arg0->m_sys + 0x12540), 0x200, 0x100, 0, -1);
-        func_00135594((MagScene *)((char *)arg0->m_sys + 0x12540), arg0->m_winId1);
-        func_00118980__9MagSystemiiiiii(arg0->m_sys, arg0->m_winId1, 0x3C, 0x82, 0x7FFF, 0x200, 0x100);
-        func_001351B0((char *)arg0->m_sys + 0x12540, arg0->m_winId1, 1);
+        arg0->m_winId0 = func_00134730(&((MagSystem *)arg0->m_sys)->m_scene, 0x200, 0x100, 0, -1);
+        func_00135594(&((MagSystem *)arg0->m_sys)->m_scene, arg0->m_winId0);
+        ((MagSystem *)arg0->m_sys)->func_00118980(arg0->m_winId0, 0x3C, 0x82, 0x7FFF, 0x200, 0x100);
+        func_001351B0(&((MagSystem *)arg0->m_sys)->m_scene, arg0->m_winId0, 1);
+        arg0->m_winId1 = func_00134730(&((MagSystem *)arg0->m_sys)->m_scene, 0x200, 0x100, 0, -1);
+        func_00135594(&((MagSystem *)arg0->m_sys)->m_scene, arg0->m_winId1);
+        ((MagSystem *)arg0->m_sys)->func_00118980(arg0->m_winId1, 0x3C, 0x82, 0x7FFF, 0x200, 0x100);
+        func_001351B0(&((MagSystem *)arg0->m_sys)->m_scene, arg0->m_winId1, 1);
         func_0018741C(arg0->m_msgWin);
         break;
     case 1:
@@ -543,9 +544,9 @@ extern "C" int func_001A17FC(MnuMcd *arg0, BedPad *arg1)
     case 6:
         func_001A1B54(arg0, arg1);
         if (arg0->m_unk8C == 0) {
-            func_001348B0((char *)arg0->m_sys + 0x12540, arg0->m_winId0);
+            func_001348B0(&((MagSystem *)arg0->m_sys)->m_scene, arg0->m_winId0);
             arg0->m_winId0 = -1;
-            func_001348B0((char *)arg0->m_sys + 0x12540, arg0->m_winId1);
+            func_001348B0(&((MagSystem *)arg0->m_sys)->m_scene, arg0->m_winId1);
             arg0->m_winId1 = -1;
             func_00187C30(&arg0->m_card);
             func_001879C4(&arg0->m_card);
@@ -866,7 +867,177 @@ extern "C" int func_001A44FC(MnuMcd *arg0, BedPad *arg1)
     return ret;
 }
 
-INCLUDE_ASM("asm/nonmatchings/mnu/mnudlg", func_001A47F0);
+extern "C" void func_001A47F0(MnuMcd *arg0)
+{
+    if (arg0->m_winId0 < 0 || arg0->m_winId1 < 0) {
+        return;
+    }
+    if (arg0->m_statusFlags & 1) {
+        return;
+    }
+
+    if (arg0->m_statusFlags & 2) {
+        func_001351B0(&((MagSystem *)arg0->m_sys)->m_scene, arg0->m_winId0, 1);
+        func_001351B0(&((MagSystem *)arg0->m_sys)->m_scene, arg0->m_winId1, 1);
+        func_00187464(arg0->m_msgWin);
+        arg0->m_busy = 0;
+    } else {
+        func_001351B0(&((MagSystem *)arg0->m_sys)->m_scene, arg0->m_winId0, 0);
+        func_001351B0(&((MagSystem *)arg0->m_sys)->m_scene, arg0->m_winId1, 0);
+        arg0->m_busy = 1;
+    }
+
+    if (arg0->m_statusFlags & 4) {
+        arg0->m_statusFlags &= ~4;
+        func_00135594(&((MagSystem *)arg0->m_sys)->m_scene, arg0->m_winId0);
+        func_00135594(&((MagSystem *)arg0->m_sys)->m_scene, arg0->m_winId1);
+        func_00187464(arg0->m_msgWin);
+    }
+
+    if (arg0->m_statusFlags & 8) {
+        arg0->m_unk64 = 0;
+    }
+
+    if (arg0->m_statusFlags & 0x10) {
+        arg0->m_statusFlags &= ~0x10;
+        if (func_001875C0(arg0->m_msgWin, arg0->m_winId0) != 0) {
+            func_00187464(arg0->m_msgWin);
+        }
+        func_0018741C(arg0->m_msgWin);
+        switch (arg0->m_slotState) {
+        case 1:
+        case 2:
+        case 3:
+            switch (arg0->m_unk13B8) {
+            case 0:
+                func_001874F4(arg0->m_msgWin, arg0->m_winId0, func_001832E8(0x1D), 0);
+                break;
+            case 1:
+                func_001874F4(arg0->m_msgWin, arg0->m_winId0, func_001832E8(0x1E), 0);
+                break;
+            case 2:
+                func_001874F4(arg0->m_msgWin, arg0->m_winId0, func_001832E8(0x1F), 0);
+                break;
+            }
+            break;
+        case 4:
+        case 5:
+        case 6:
+            func_001874F4(arg0->m_msgWin, arg0->m_winId0, func_001832E8(0x20), 0);
+            break;
+        case 7:
+            func_001874F4(arg0->m_msgWin, arg0->m_winId0, func_001832E8(0x21), 0);
+            break;
+        case 8:
+        case 9:
+        case 10:
+            func_001874F4(arg0->m_msgWin, arg0->m_winId0, func_001832E8(0x23), 0);
+            break;
+        case 11:
+            func_001874F4(arg0->m_msgWin, arg0->m_winId0, func_001832E8(0x24), 0);
+            break;
+        case 12:
+            func_001874F4(arg0->m_msgWin, arg0->m_winId0, func_001832E8(0x25), 0);
+            break;
+        case 13:
+            func_001874F4(arg0->m_msgWin, arg0->m_winId0, func_001832E8(0x26), 0);
+            break;
+        case 14:
+            func_001874F4(arg0->m_msgWin, arg0->m_winId0, func_001832E8(0x27), 0);
+            break;
+        case 15:
+            func_001874F4(arg0->m_msgWin, arg0->m_winId0, func_001832E8(0x28), 0);
+            break;
+        case 16:
+            func_001874F4(arg0->m_msgWin, arg0->m_winId0, func_001832E8(0x29), 0);
+            break;
+        case 17:
+            func_001874F4(arg0->m_msgWin, arg0->m_winId0, func_001832E8(0x2A), 0);
+            break;
+        case 21:
+            func_001874F4(arg0->m_msgWin, arg0->m_winId0, func_001832E8(0x2B), 0);
+            break;
+        case 22:
+            func_001874F4(arg0->m_msgWin, arg0->m_winId0, func_001832E8(0x2C), 0);
+            break;
+        case 18:
+            func_001874F4(arg0->m_msgWin, arg0->m_winId0, func_001832E8(0x2D), 0);
+            break;
+        case 19:
+            func_001874F4(arg0->m_msgWin, arg0->m_winId0, func_001832E8(0x2E), 0);
+            break;
+        case 20:
+            func_001874F4(arg0->m_msgWin, arg0->m_winId0, func_001832E8(0x2F), 0);
+            break;
+        case 23:
+            func_001874F4(arg0->m_msgWin, arg0->m_winId0, func_001832E8(0x22), 0);
+            break;
+        }
+    }
+
+    if (arg0->m_statusFlags & 0x20) {
+        arg0->m_statusFlags &= ~0x20;
+        if (func_001875C0(arg0->m_msgWin, arg0->m_winId1) != 0) {
+            func_00187464(arg0->m_msgWin);
+        }
+        func_0018741C(arg0->m_msgWin);
+        switch (arg0->m_slotState) {
+        case 1:
+        case 2:
+        case 3:
+        case 4:
+        case 5:
+        case 6:
+        case 7:
+        case 13:
+        case 18:
+        case 23:
+            switch (arg0->m_subState) {
+            case 0:
+                func_001874F4(arg0->m_msgWin, arg0->m_winId1, func_001832E8(0x30), 0);
+                break;
+            case 1:
+                func_001874F4(arg0->m_msgWin, arg0->m_winId1, func_001832E8(0x31), 0);
+                break;
+            case 2:
+                func_001874F4(arg0->m_msgWin, arg0->m_winId1, func_001832E8(0x32), 0);
+                break;
+            case 3:
+                func_001874F4(arg0->m_msgWin, arg0->m_winId1, func_001832E8(0x33), 0);
+                break;
+            case 4:
+                func_001874F4(arg0->m_msgWin, arg0->m_winId1, func_001832E8(0x34), 0);
+                break;
+            case 5:
+                func_001874F4(arg0->m_msgWin, arg0->m_winId1, func_001832E8(0x35), 0);
+                break;
+            case 6:
+                func_001874F4(arg0->m_msgWin, arg0->m_winId1, func_001832E8(0x36), 0);
+                break;
+            case 7:
+                func_001874F4(arg0->m_msgWin, arg0->m_winId1, func_001832E8(0x37), 0);
+                break;
+            case 8:
+                func_001874F4(arg0->m_msgWin, arg0->m_winId1, func_001832E8(0x38), 0);
+                break;
+            case 9:
+                func_001874F4(arg0->m_msgWin, arg0->m_winId1, func_001832E8(0x39), 0);
+                break;
+            }
+            break;
+        }
+    }
+
+    arg0->m_unk64++;
+    if (arg0->m_unk64 >= 0x31) {
+        arg0->m_unk64 = 0;
+    }
+
+    if (func_001875C0(arg0->m_msgWin, arg0->m_winId0) != 0 ||
+        func_001875C0(arg0->m_msgWin, arg0->m_winId1) != 0) {
+        func_001874AC(arg0->m_msgWin);
+    }
+}
 
 MnuDlgObj::MnuDlgObj()
 {
@@ -889,7 +1060,7 @@ extern "C" int func_001A4CDC(MnuDlgObj *arg0)
     if (arg0->m_open == 1) {
         return -1;
     }
-    int cur = _9MagSystem$m_current_system;
+    int cur = (int)MagSystem::m_current_system;
     arg0->m_open = 1;
     arg0->m_sys = cur;
     arg0->m_step = 0;
@@ -908,12 +1079,15 @@ extern "C" int func_001A4D38(MnuDlgObj *arg0)
     func_001A5034(arg0);
     func_00187464(arg0->m_msgWin);
     if (arg0->m_winId >= 0) {
-        func_001351B0((char *)arg0->m_sys + 0x12540, arg0->m_winId, 1);
-        func_001348B0((char *)arg0->m_sys + 0x12540, arg0->m_winId);
+        func_001351B0(&((MagSystem *)arg0->m_sys)->m_scene, arg0->m_winId, 1);
+        func_001348B0(&((MagSystem *)arg0->m_sys)->m_scene, arg0->m_winId);
     }
     arg0->m_open = 0;
     return 0;
 }
+
+// Keep the allocation source string on the 16-byte boundary after the ten-entry switch table.
+extern const char dlgSourceFile[] __attribute__((aligned(16))) = "mnu/mnudlg.cpp";
 
 extern "C" void func_001A4DB8(MnuDlgObj *arg0, char **lines, int count, int size)
 {
@@ -923,7 +1097,7 @@ extern "C" void func_001A4DB8(MnuDlgObj *arg0, char **lines, int count, int size
         int n = count;
         do {
             if (*p == 0) {
-                *p = (char *)X_alloc__9BedMemoryiPCciii(&D_006E9800, size, "mnu/mnudlg.cpp", 0x78, 0, 2);
+                *p = (char *)X_alloc__9BedMemoryiPCciii(&D_006E9800, size, dlgSourceFile, 0x78, 0, 2);
             }
             n--;
             p++;
