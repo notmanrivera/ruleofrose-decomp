@@ -637,4 +637,172 @@ extern "C" void func_0013BCB8(void) {
 
 INCLUDE_RODATA("asm/nonmatchings/mag/magscenerender", D_002EE258);
 
+// NON_MATCHING: 75/375 differ, 75 edits
+#ifdef NON_MATCHING
+struct EffMan;
+struct S2dMan;
+struct MagSceneSortItem;
+struct MagSceneRenderView {
+    unsigned char pad00[0x2A9C8];
+    int unk2A9C8;
+    unsigned char pad2A9CC[0x2AA10 - 0x2A9CC];
+    float unk2AA10;
+    float unk2AA14;
+    float unk2AA18;
+    float unk2AA1C;
+    float unk2AA20;
+    float unk2AA24;
+    unsigned char pad2AA28[0x2AA50 - 0x2AA28];
+    float unk2AA50;
+    float unk2AA54;
+    float unk2AA58;
+    float unk2AA5C;
+    unsigned char pad2AA60[0x2AA80 - 0x2AA60];
+    float unk2AA80;
+    int unk2AA84;
+    unsigned char pad2AA88[0x2AAE0 - 0x2AA88];
+    unsigned char unk2AAE0[4];
+}; // MagSceneRenderView
+extern "C" int apply__C12DogLightPoolPvifi(const void *, void *, int, float, int);
+extern "C" int func_0021A158(int, void *);
+extern "C" void func_00223250(int, int);
+extern "C" int func_0013B2AC(MagScene *, int *, MagSceneSortItem *, int, int);
+extern "C" void func_0013B650(MagScene *, MagSceneSortItem *, int, void **, int, int);
+extern "C" void func_0013AD24(MagScene *, void *);
+extern "C" void func_0013A57C(MagScene *, void *);
+extern "C" void func_001406B8(MagScene *, int);
+extern "C" void func_00140E88(MagScene *, int, int);
+extern "C" void func_00177830(EffMan *, int);
+extern "C" void func_0019241C(S2dMan *, int, int, int);
+extern "C" void func_001924E0(S2dMan *, int, int, int);
+void MagScene::func_0013BCC0(I3dDraw *theDraw, sceGsDBuff *theDb, int theFrame)
+{
+    MagSceneRenderView *v = (MagSceneRenderView *)this;
+    DogTexInfo *tex = &m_tex_info;
+    if (tex->m_dirty) {
+        tex->func_0011756C(theDraw);
+    }
+
+    DogCamera *cam = getCamera();
+    if (v->unk2AA80 != cam->m_fov) {
+        v->unk2AA80 = cam->m_fov;
+        float h = tanf(cam->func_0010FAC0() * 0.5f) * -0.5f * m_unk2AA10;
+        float w = h * 0.75f;
+        v->unk2AA50 = h;
+        v->unk2AA18 = h;
+        v->unk2AA58 = w;
+        v->unk2AA54 = -h;
+        v->unk2AA1C = -h;
+        v->unk2AA20 = w;
+        v->unk2AA5C = -w;
+        v->unk2AA24 = -w;
+    }
+
+    void *pParam = &m_unk2AA10;
+    int pViewStatus = func_00226C58(theDraw, pParam, cam->getViewMatrix());
+    if (!pViewStatus) {
+        ror_assert(D_002EDFD0, 0x8C9, "pViewStatus != __null");
+    }
+
+    int pFogStatus = 0;
+    if (m_unk2AA84) {
+        pFogStatus = func_0021A158((int)theDraw, v->unk2AAE0);
+        if (!pFogStatus) {
+            ror_assert(D_002EDFD0, 0x8D1, "pFogStatus != __null");
+        }
+    }
+
+    void *renderstage[8];
+    int lightstatus[8];
+    for (int i = 0; i < 8; i++) {
+        if (i == 1 || i == 2) {
+            lightstatus[i] = apply__C12DogLightPoolPvifi(m_light_pool, theDraw, i, m_opt_ambient_extra, m_unk022CC);
+        } else {
+            lightstatus[i] = apply__C12DogLightPoolPvifi(m_light_pool, theDraw, i, 1.0f, m_unk022CC);
+        }
+        if (!lightstatus[i]) {
+            ror_assert(D_002EDFD0, 0x8EA, "lightstatus[i] != __null");
+        }
+        renderstage[i] = (void *)func_0021F7E0(theDraw, 500.0f);
+        if (!renderstage[i]) {
+            ror_assert(D_002EDFD0, 0x8EE, "renderstage[i] != __null");
+        }
+        func_00223240((int)renderstage[i], lightstatus[i]);
+        func_00223260((int)renderstage[i], pViewStatus);
+        if (pFogStatus) {
+            func_00223250((int)renderstage[i], pFogStatus);
+        }
+        func_00223398(
+            renderstage[i],
+            func_0021B550(
+                func_0021B550(
+                    func_0021B550(
+                        func_0021B550(
+                            func_0021B550(func_00223378(renderstage[i]), 0x4A, 0),
+                            0x42, 0),
+                        0x47, 0x5001D),
+                    0x3B, (unsigned long long)0x8000 << 24),
+                0x49, 0));
+    }
+
+    int res = func_0013963C(this);
+    if (res & 0xFF00) {
+        MagSceneSortItem sort[128];
+        int numChild;
+        int transparent = (res >> 9) & 1;
+        int n = func_0013B2AC(this, &numChild, sort, 0x80, transparent);
+        if (n > 0) {
+            if (numChild > 0) {
+                func_0013B580(this, sort, n);
+            }
+            func_0013B650(this, sort, n, renderstage, 8, transparent);
+        }
+    }
+
+    int pLightStatus = lightstatus[0];
+    void *pStage0 = renderstage[0];
+    if (res & 1) {
+        func_0013AD24(this, pStage0);
+        func_001406B8(this, (int)theDraw);
+        func_0013B20C(this, pStage0);
+        m_life_man.render((tag_I3dRenderStage_s *)pStage0, 0);
+        m_life_man.render((tag_I3dRenderStage_s *)pStage0, 0x4000);
+        if (v->unk2A9C8 & 2) {
+            int pStage = func_0021F7E0(theDraw, 800.0f);
+            if (!pLightStatus) {
+                ror_assert(D_002EDFD0, 0x9A3, "pLightStatus != __null");
+            }
+            func_00223240(pStage, pLightStatus);
+            if (pFogStatus) {
+                func_00223250(pStage, pFogStatus);
+            }
+            if (!pViewStatus) {
+                ror_assert(D_002EDFD0, 0x9AC, "pViewStatus != __null");
+            }
+            func_00223260(pStage, pViewStatus);
+            func_0013A57C(this, (void *)pStage);
+        }
+        if (m_unk2A9C4 >= 0) {
+            func_0013A464(this, theDraw, (int)theDb, theFrame);
+        } else {
+            func_0013A924(this, theDraw, (int)theDb, theFrame);
+        }
+        func_00177830((EffMan *)m_eff_man, (int)theDraw);
+    }
+
+    func_0019241C((S2dMan *)m_s2d_man, (int)theDraw, pLightStatus, pViewStatus);
+    int pRenderStage = func_0021F7E0(theDraw, 900.0f);
+    if (!pRenderStage) {
+        ror_assert(D_002EDFD0, 0x9E2, "pRenderStage");
+    } else {
+        func_00223240(pRenderStage, lightstatus[6]);
+        func_00223260(pRenderStage, pViewStatus);
+        func_00223398((void *)pRenderStage, func_0021B550(func_00223378((void *)pRenderStage), 0x47, 0x5000D));
+        m_life_man.render((tag_I3dRenderStage_s *)pRenderStage, 0x8000);
+    }
+    func_00140E88(this, (int)theDraw, theFrame);
+    func_001924E0((S2dMan *)m_s2d_man, (int)theDraw, pLightStatus, pViewStatus);
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/mag/magscenerender", func_0013BCC0__8MagSceneP7I3dDrawP10sceGsDBuffi);
+#endif
