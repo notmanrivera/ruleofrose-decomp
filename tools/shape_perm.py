@@ -1889,11 +1889,12 @@ def patch_text(ctx, start, st):
 
 # =================================================================== main
 
-def game_start(target, name, fn):
-    """The main file to start from, marked: work.py's best or scratch
-    version of the function (assembled as work.py does), else the
-    NON_MATCHING attempt in src/."""
+def game_starts(target, name, fn):
+    """[(main file marked, where it came from)]: work.py's best and scratch
+    versions of the function (assembled as work.py does) and the
+    NON_MATCHING attempt in src/, the ones that exist."""
     work = target.work
+    out = []
     best = work.BEST / name / f"{fn}.cpp"
     scratch = work.WORK / name / f"{fn}.cpp"
     for path, skip in ((best, True), (scratch, False)):
@@ -1909,10 +1910,28 @@ def game_start(target, name, fn):
         finally:
             tmp.unlink(missing_ok=True)
         if marked:
-            return marked, str(path.relative_to(work.ROOT))
-    src = target.read(f"src/{name}.cpp")
-    marked = splice_attempt(src, name, fn)
-    return marked, f"src/{name}.cpp (NON_MATCHING attempt)"
+            out.append((marked, str(path.relative_to(work.ROOT))))
+    marked = splice_attempt(target.read(f"src/{name}.cpp"), name, fn)
+    if marked:
+        out.append((marked, f"src/{name}.cpp (NON_MATCHING attempt)"))
+    return out
+
+
+def pick_start(target, cands, name, fn, regs, log):
+    """The candidate closest to the game, compiled (work.py's best file can be
+    older than the attempt in src/, or no longer compile), or (None, None)."""
+    if len(cands) <= 1:
+        return cands[0] if cands else (None, None)
+    main_rel = f"src/{name}.cpp"
+    best = None
+    for marked, origin in cands:
+        st = State({main_rel: marked}, main_rel)
+        c = Ctx(target, name, fn, st, regs)
+        res = target.evaluate(render(c, c.clean(st)))
+        log(f"  start candidate {origin}: {'does not compile' if res is None else f'{res.score[0]} edits'}")
+        if res is not None and (best is None or res.score < best[0]):
+            best = (res.score, marked, origin)
+    return (best[1], best[2]) if best else cands[0]
 
 
 def main():
@@ -1958,9 +1977,9 @@ def main():
         target = GameTarget(name, fn, a.jobs)
         target.root = match.ROOT
         comp = None
-        marked, origin = game_start(target, name, fn)
         asm = target.match.ROOT / "asm" / "nonmatchings" / name / f"{fn}.s"
         regs = target_regs(asm.read_text(errors="replace")) if asm.exists() else []
+        marked, origin = pick_start(target, game_starts(target, name, fn), name, fn, regs, log)
         out_dir = target.work.WORK / name
     if not marked:
         sys.exit(f"no attempt of {fn} to start from (tools/work.py {name} {fn} makes one)")
