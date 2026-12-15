@@ -148,7 +148,8 @@ struct HfmOutRide : EmyOut {
     int m_unk44;                        // +0x44
     int m_unk48;                        // +0x48
     int m_unk4C;                        // +0x4C
-    unsigned char m_pad50[8];           // +0x50..+0x57
+    int m_unk50;                        // +0x50
+    int m_unk54;                        // +0x54
     int m_unk58;                        // +0x58
     int m_unk5C;                        // +0x5C
     int m_unk60;                        // +0x60
@@ -157,7 +158,9 @@ struct HfmOutRide : EmyOut {
     int m_unk6C;                        // +0x6C
     int m_unk70;                        // +0x70
     int m_unk74;                        // +0x74
-    unsigned char m_pad78[0xC];         // +0x78..+0x83
+    int m_unk78;                        // +0x78
+    int m_unk7C;                        // +0x7C
+    int m_unk80;                        // +0x80
     int m_unk84;                        // +0x84
     unsigned char m_pad88[0xC];         // +0x88..+0x93
     float m_unk94;                      // +0x94
@@ -1281,7 +1284,80 @@ INCLUDE_RODATA("asm/nonmatchings/unk/HfmMain", D_002EF388);
 
 INCLUDE_ASM("asm/nonmatchings/unk/HfmMain", func_00146D88);
 
-INCLUDE_ASM("asm/nonmatchings/unk/HfmMain", func_001473E4);
+extern "C" int func_001473E4(HfmOutRide *self)
+{
+    switch (self->m_step) {
+    case 0:
+        if (self->m_moveResult != 0) {
+            self->m_owner->m_moveTask->stop();
+            if (self->m_moveResult == 2) {
+                return 8;
+            }
+            func_001680A0(self, 0x16, 0);
+            self->m_unk84 = 0;
+            self->m_unk54 = 0x46;
+            func_001694CC(self, 0x13);
+            self->m_unk48 = 0;
+            self->m_step = 1;
+            self->m_unk80 = 0;
+            self->m_unk7C = 0;
+        }
+        break;
+    case 1:
+        self->m_unk48++;
+        if (self->m_unk48 > self->m_unk54 && self->m_unk84 == 0) {
+            func_001694CC(self, 0x38);
+            self->m_unk84 = 1;
+        }
+        if (self->m_unk48 >= 0x42) {
+            self->m_owner->setThinkEnable(0);
+            func_001D10D0(&D_007812C0, (unsigned int)self->m_id, 0x400);
+        } else {
+            self->m_owner->setThinkEnable(1);
+            func_001D1410(&D_007812C0, (unsigned int)self->m_id, 0x400);
+        }
+        if ((float)HfmInRange(self->m_unk48, 0x4B, 0x4E) != 0.0f) {
+            if (self->m_unk7C == 0 && func_00118FEC__9MagSystem(&D_006E9840) != 9) {
+                self->m_unk7C = 1;
+                register unsigned int pcOid PS2_REG("$6") = (D_007A3350 != 0) ? D_007A3350->m_oid : 0;
+                unsigned int targetPc = pcOid;
+                if (func_00169F94((unsigned int)self->m_id, 1, pcOid, 105.0f) != 0) {
+                    func_001694CC(self, 0x10);
+                    func_001FAC60(0xBU, self->m_id, 0, 0, 0x28, targetPc, 0);
+                }
+            }
+            if (self->m_unk80 == 0 && func_00119090__9MagSystem(&D_006E9840) != 0xA && func_00119090__9MagSystem(&D_006E9840) != 0xD) {
+                self->m_unk80 = 1;
+                unsigned int targetDog = (D_007A3354 != 0) ? D_007A3354->m_oid : 0;
+                if (func_00169F94((unsigned int)self->m_id, 1, targetDog, 105.0f) != 0) {
+                    func_001694CC(self, 0x10);
+                    func_001FAC60(0xBU, self->m_id, 0, 0, 0x28, targetDog, 0);
+                }
+            }
+        }
+        if (self->m_unk48 == 0x4E) {
+            self->m_step = 2;
+        }
+        break;
+    case 2:
+        self->m_unk48++;
+        if (self->m_unk48 >= 0x59) {
+            self->m_owner->setThinkEnable(0);
+            func_001D10D0(&D_007812C0, (unsigned int)self->m_id, 0x400);
+        } else {
+            self->m_owner->setThinkEnable(1);
+            func_001D1410(&D_007812C0, (unsigned int)self->m_id, 0x400);
+        }
+        if (HfmAnimDone(self, &D_007812C0) != 0) {
+            self->m_owner->setThinkEnable(1);
+            func_001D1410(&D_007812C0, (unsigned int)self->m_id, 0x400);
+            self->m_unk48 = 0;
+            func_00146AE4(self);
+        }
+        break;
+    }
+    return -1;
+}
 
 extern "C" void func_00147760(HfmOutRide *self)
 {
