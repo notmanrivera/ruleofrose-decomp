@@ -6,6 +6,16 @@
 #include "game/gamman.h"
 #include "mag/magsystem.h"
 #include "unk/0020ED9C.h"
+extern const signed char D_002F08B0[][64];
+extern const float D_002F0430[][8][4];
+// unk/001D1BEC.h's GamVec3, repeated: including that header conflicts with
+// this file's own func_001D23F8 / D_007B205C declarations.
+struct GamVec3 {
+    float x;
+    float y;
+    float z;
+};
+extern "C" void func_001D35AC(GamMan *, GamVec3 *, GamList<ObjStat *> *, int, unsigned int, unsigned int, float);
 struct GrgMain;
 extern "C" int func_00154474(GrgMain *);
 extern "C" int func_001544C8(GrgMain *);
@@ -119,11 +129,12 @@ struct GrgOutWalk : EmyOut {
     signed char m_unk38;                // +0x38
     signed char m_unk39;                // +0x39
     short m_unk3A;                      // +0x3A
+    int m_unk3C;                        // +0x3C
 
     void enter();
     void exit();
 };
-STATIC_ASSERT(sizeof(GrgOutWalk) == 0x3C, GrgOutWalk_size);
+STATIC_ASSERT(sizeof(GrgOutWalk) == 0x40, GrgOutWalk_size);
 
 struct GrgOutTest : EmyOut {
     void enter();
@@ -881,7 +892,60 @@ extern "C" int func_00155648(GrgOutWalk *self)
     return 1;
 }
 
-INCLUDE_ASM("asm/nonmatchings/unk/GrgMain", func_0015582C);
+extern "C" int func_0015582C(GrgOutWalk *self)
+{
+    float target[4];
+    GamVec3 pos;
+    GamDynPool<ObjStat *> list(0x40);
+    GamDynPool<ObjStat *>::iterator it;
+    GamDynPool<ObjStat *>::iterator end;
+    int count;
+    int limit;
+
+    func_001D35AC(&D_007812C0, &pos, &list, 9, 0, 0, 1000.0f);
+    it = list.begin();
+    end = list.end();
+    limit = D_002F08B0[(unsigned short)self->m_unk3A][func_0010423C(0, 0x40)];
+    count = 0;
+    for (; it != end; it++) {
+        if ((*it)->m_oid == 0) {
+            continue;
+        }
+        if (count == limit) {
+            break;
+        }
+        count++;
+    }
+    self->m_unk3C = (*it)->m_oid;
+    if (self->m_unk3C == 0) {
+        return 0;
+    }
+    target[0] = D_002F0430[(unsigned short)self->m_unk3A][limit][0];
+    target[1] = D_002F0430[(unsigned short)self->m_unk3A][limit][1];
+    target[2] = D_002F0430[(unsigned short)self->m_unk3A][limit][2];
+    target[3] = D_002F0430[(unsigned short)self->m_unk3A][limit][3];
+
+    ACHRstat *obj = (ACHRstat *)self->m_objStat;
+    int *taskId = &obj->m_moveTaskID;
+    int a = 2;
+    int b = 3;
+    int c = 4;
+    float d = 1.0f;
+    float e = 1.0f;
+    func_001DA740(obj, 0x1100, &a);
+    func_001DA740(obj, 0x1102, &b);
+    func_001DA740(obj, 0x1101, &c);
+    func_001DA740(obj, 0x1103, &d);
+    func_001DA740(obj, 0x1104, &e);
+    if (func_001E7D7C(&D_007A3D80, *taskId) != 0) {
+        func_001E7724(&D_007A3D80, *taskId);
+        *taskId = -1;
+    }
+    void *task = operator new(0xC0);
+    func_001E9A3C(task, self->m_id, 0xD, target, 0, 1.0f, 1.0f / 60.0f);
+    func_001E71FC(&D_007A3D80, 1, -1, 1, 0, (CmnITask *)task, 0, taskId, 0x11);
+    return 1;
+}
 
 extern "C" int func_00155BB4(GrgOutWalk *self)
 {
