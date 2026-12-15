@@ -6,6 +6,7 @@
 
 #include "dog/dogactor.h"
 #include "sdk/libvu0.h"
+#include "sdk/math.h"
 inline void *operator new(unsigned int, void *p) { return p; }
 extern "C" int func_001CBDB8(int, int);
 extern "C" int func_001330F4(MagScene *, int);
@@ -29,6 +30,28 @@ static inline void *getMtnMoveSys(char *base)
 }
 
 INCLUDE_ASM("asm/nonmatchings/unk/TskMtnMove", func_001E7F28);
+
+INCLUDE_RODATA("asm/nonmatchings/unk/TskMtnMove", D_002FD940);
+
+INCLUDE_RODATA("asm/nonmatchings/unk/TskMtnMove", D_002FD948);
+
+INCLUDE_RODATA("asm/nonmatchings/unk/TskMtnMove", D_002FD950);
+
+INCLUDE_RODATA("asm/nonmatchings/unk/TskMtnMove", D_002FD958);
+
+INCLUDE_RODATA("asm/nonmatchings/unk/TskMtnMove", D_002FD960);
+
+INCLUDE_RODATA("asm/nonmatchings/unk/TskMtnMove", D_002FD968);
+
+INCLUDE_RODATA("asm/nonmatchings/unk/TskMtnMove", D_002FD970);
+
+INCLUDE_RODATA("asm/nonmatchings/unk/TskMtnMove", D_002FD978);
+
+INCLUDE_RODATA("asm/nonmatchings/unk/TskMtnMove", D_002FD980);
+
+INCLUDE_RODATA("asm/nonmatchings/unk/TskMtnMove", D_002FD988);
+
+INCLUDE_RODATA("asm/nonmatchings/unk/TskMtnMove", D_002FD990);
 
 void TskMtnMove::term()
 {
@@ -78,7 +101,48 @@ void TskMtnMove::pause(bool paused)
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/unk/TskMtnMove", func_001E85D0);
+static inline float wrapMtnAngle(float a)
+{
+    if (a < -3.1415926535897932384626433832795) {
+        a = a + 6.283185307179586476925286766559;
+    }
+    if (a > 3.1415926535897932384626433832795) {
+        a = a - 6.283185307179586476925286766559;
+    }
+    return a;
+}
+
+extern "C" int func_001E85D0(TskMtnMove *self)
+{
+    float sp0;
+    MagScene *scene = (MagScene *)getMtnMoveSys((char *)&D_006E9840);
+    float spd = func_00133440(scene, self->m_chrID);
+    float time = scene->m_actor[self->m_chrID].func_0010DA80();
+
+    if (time < 0.0f || (self->m_flags & 2) || spd <= 0.0000001f || !(time < self->m_unk74)) {
+        goto ret0;
+    }
+
+    self->m_chrID = func_001CBE38((int)&D_007812C0, self->m_oid);
+    if (self->m_chrID == -1) {
+        return 1;
+    }
+    if (D_006E9840.func_00118E6C(self->m_chrID, time, time + self->m_unk7C * 2.0f, *(DogVector *)&self->m_vec40, &sp0, (DogVector *)&self->m_vec30) != 0) {
+        if (self->m_flags & 1) {
+            return 0;
+        }
+        self->m_vec40.f[1] = 0.0f;
+        self->m_vec40.f[3] = 1.0f;
+        self->m_vec50.f[0] = self->m_vec40.f[0] * cosf(wrapMtnAngle(-self->m_unk6C)) - self->m_vec40.f[2] * sinf(wrapMtnAngle(-self->m_unk6C));
+        self->m_vec50.f[2] = self->m_vec40.f[0] * sinf(wrapMtnAngle(-self->m_unk6C)) + self->m_vec40.f[2] * cosf(wrapMtnAngle(-self->m_unk6C));
+        self->m_vec50.f[3] = 1.0f;
+        self->m_vec50.f[1] = 0.0f;
+        D_006E9840.func_00118EA4(self->m_chrID, *(DogVector *)&self->m_vec50, self->m_vec30.f[1], sp0);
+    }
+ret0:
+    self->m_unk70 = self->m_unk6C;
+    return 0;
+}
 
 INCLUDE_ASM("asm/nonmatchings/unk/TskMtnMove", func_001E89C0);
 
@@ -224,48 +288,6 @@ extern "C" int func_001E93EC(TskMtnMove2 *self)
     self->m_unk60 = self->m_unk5C;
     return 0;
 }
-
-INCLUDE_RODATA("asm/nonmatchings/unk/TskMtnMove", D_002FD940);
-
-INCLUDE_RODATA("asm/nonmatchings/unk/TskMtnMove", D_002FD948);
-
-INCLUDE_RODATA("asm/nonmatchings/unk/TskMtnMove", D_002FD950);
-
-INCLUDE_RODATA("asm/nonmatchings/unk/TskMtnMove", D_002FD958);
-
-INCLUDE_RODATA("asm/nonmatchings/unk/TskMtnMove", D_002FD960);
-
-INCLUDE_RODATA("asm/nonmatchings/unk/TskMtnMove", D_002FD968);
-
-INCLUDE_RODATA("asm/nonmatchings/unk/TskMtnMove", D_002FD970);
-
-INCLUDE_RODATA("asm/nonmatchings/unk/TskMtnMove", D_002FD978);
-
-INCLUDE_RODATA("asm/nonmatchings/unk/TskMtnMove", D_002FD980);
-
-INCLUDE_RODATA("asm/nonmatchings/unk/TskMtnMove", D_002FD988);
-
-INCLUDE_RODATA("asm/nonmatchings/unk/TskMtnMove", D_002FD990);
-
-INCLUDE_RODATA("asm/nonmatchings/unk/TskMtnMove", D_002FD998);
-
-INCLUDE_RODATA("asm/nonmatchings/unk/TskMtnMove", D_002FD9A0);
-
-INCLUDE_RODATA("asm/nonmatchings/unk/TskMtnMove", D_002FD9A8);
-
-INCLUDE_RODATA("asm/nonmatchings/unk/TskMtnMove", D_002FD9B0);
-
-INCLUDE_RODATA("asm/nonmatchings/unk/TskMtnMove", D_002FD9B8);
-
-INCLUDE_RODATA("asm/nonmatchings/unk/TskMtnMove", D_002FD9C0);
-
-INCLUDE_RODATA("asm/nonmatchings/unk/TskMtnMove", D_002FD9C8);
-
-INCLUDE_RODATA("asm/nonmatchings/unk/TskMtnMove", D_002FD9D0);
-
-INCLUDE_RODATA("asm/nonmatchings/unk/TskMtnMove", D_002FD9D8);
-
-INCLUDE_RODATA("asm/nonmatchings/unk/TskMtnMove", D_002FD9E0);
 
 INCLUDE_RODATA("asm/nonmatchings/unk/TskMtnMove", D_002FD9E8);
 
