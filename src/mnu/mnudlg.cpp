@@ -5,11 +5,23 @@
 #include "snd/sndman.h"
 
 extern "C" void *X_alloc__9BedMemoryiPCciii(void *, int, const char *, int, int, int) asm("alloc__9BedMemoryiPCciii");
+struct MagScene;
+extern "C" int func_00134730(MagScene *, int, int, int, int);
 extern "C" void func_001348B0(void *, int);
 extern "C" void func_001351B0(void *, int, int);
+extern "C" void func_00135594(MagScene *, int);
+extern "C" void func_00118980__9MagSystemiiiiii(int, int, int, int, int, int, int);
 extern "C" void func_0018741C(void *);
 extern "C" void func_00187464(void *);
-extern "C" int func_001A17FC(...);
+extern "C" int func_001A17FC(MnuMcd *, BedPad *);
+extern "C" int func_001A1B54(MnuMcd *, BedPad *);
+extern "C" int func_001A239C(MnuMcd *, BedPad *);
+extern "C" int func_001A2B14(MnuMcd *, BedPad *);
+extern "C" int func_001A30CC(MnuMcd *, BedPad *);
+extern "C" int func_001A36C4(MnuMcd *, BedPad *);
+extern "C" int func_001A3B80(MnuMcd *, BedPad *);
+extern "C" int func_001A3C4C(MnuMcd *, BedPad *);
+extern "C" int func_001A44FC(MnuMcd *, BedPad *);
 extern "C" int func_001A1CE4(...);
 extern "C" int func_001A47F0(void *);
 extern "C" int func_001A4E88(...);
@@ -232,9 +244,9 @@ extern "C" int func_001A140C(MnuMcd *arg0)
     return arg0->m_active;
 }
 
-extern "C" int func_001A1414()
+extern "C" int func_001A1414(MnuMcd *arg0, BedPad *arg1)
 {
-    return func_001A17FC();
+    return func_001A17FC(arg0, arg1);
 }
 
 extern "C" void func_001A1428(void)
@@ -419,7 +431,143 @@ extern "C" int func_001A17DC(MnuMcd *arg0)
     return func_001A1684(arg0, arg0->m_port) != 0;
 }
 
+// NON_MATCHING: 2/204 differ, 2 edits
+#ifdef NON_MATCHING
+extern "C" int func_001A17FC(MnuMcd *arg0, BedPad *arg1)
+{
+    int ok = 0;
+
+    if (arg0->m_open == 0) {
+        return -1;
+    }
+
+    switch (arg0->m_step) {
+    case 0:
+        arg0->m_step = 1;
+        func_00187788(&arg0->m_card);
+        arg0->m_pad38[1] = 0;
+        arg0->m_winId0 = func_00134730((MagScene *)((char *)arg0->m_sys + 0x12540), 0x200, 0x100, 0, -1);
+        func_00135594((MagScene *)((char *)arg0->m_sys + 0x12540), arg0->m_winId0);
+        func_00118980__9MagSystemiiiiii(arg0->m_sys, arg0->m_winId0, 0x3C, 0x82, 0x7FFF, 0x200, 0x100);
+        func_001351B0((char *)arg0->m_sys + 0x12540, arg0->m_winId0, 1);
+        arg0->m_winId1 = func_00134730((MagScene *)((char *)arg0->m_sys + 0x12540), 0x200, 0x100, 0, -1);
+        func_00135594((MagScene *)((char *)arg0->m_sys + 0x12540), arg0->m_winId1);
+        func_00118980__9MagSystemiiiiii(arg0->m_sys, arg0->m_winId1, 0x3C, 0x82, 0x7FFF, 0x200, 0x100);
+        func_001351B0((char *)arg0->m_sys + 0x12540, arg0->m_winId1, 1);
+        func_0018741C(arg0->m_msgWin);
+        break;
+    case 1:
+        func_00187B10(&arg0->m_card, 0);
+        arg0->m_step = 4;
+        break;
+    case 4: {
+        int next = arg0->m_mode;
+        arg0->m_mode = 4;
+        arg0->m_unk2C = arg0->m_reqCmd;
+        arg0->m_step = next;
+        break;
+    }
+    case 2:
+        switch (arg0->m_unk2C) {
+        case 0:
+            switch (func_001A239C(arg0, arg1)) {
+            case 0:
+                break;
+            case 1:
+                arg0->m_step = 5;
+                break;
+            }
+            break;
+        case 1:
+            switch (func_001A2B14(arg0, arg1)) {
+            case 0:
+                break;
+            case 1:
+                arg0->m_step = 4;
+                break;
+            }
+            break;
+        case 2:
+            switch (func_001A30CC(arg0, arg1)) {
+            case 0:
+                break;
+            case 1:
+                arg0->m_step = 4;
+                break;
+            }
+            break;
+        case 3:
+            switch (func_001A36C4(arg0, arg1)) {
+            case 0:
+                break;
+            case 1:
+                arg0->m_step = 4;
+                break;
+            }
+            break;
+        case 4:
+            switch (func_001A3B80(arg0, arg1)) {
+            case 0:
+                break;
+            case 1:
+                arg0->m_step = 4;
+                break;
+            }
+            break;
+        case 5:
+            switch (func_001A3C4C(arg0, arg1)) {
+            case 0:
+                break;
+            case 1:
+                arg0->m_step = 4;
+                break;
+            }
+            break;
+        case 6:
+            switch (func_001A44FC(arg0, arg1)) {
+            case 0:
+                break;
+            case 1:
+                arg0->m_step = 4;
+                break;
+            }
+            break;
+        }
+        func_001A1B54(arg0, arg1);
+        break;
+    case 5:
+        arg0->m_step = 6;
+        arg0->m_unk70 = 0;
+        func_001A1B54(arg0, arg1);
+        break;
+    case 6:
+        func_001A1B54(arg0, arg1);
+        if (arg0->m_unk8C == 0) {
+            func_001348B0((char *)arg0->m_sys + 0x12540, arg0->m_winId0);
+            arg0->m_winId0 = -1;
+            func_001348B0((char *)arg0->m_sys + 0x12540, arg0->m_winId1);
+            arg0->m_winId1 = -1;
+            func_00187C30(&arg0->m_card);
+            func_001879C4(&arg0->m_card);
+            arg0->m_step = 7;
+            func_00187464(arg0->m_msgWin);
+        }
+        break;
+    case 3:
+    case 7:
+    default:
+        arg0->m_step = 0;
+        arg0->m_mode = 2;
+        ok = 1;
+        arg0->m_reqCmd = 0;
+        break;
+    }
+
+    return ok;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/mnu/mnudlg", func_001A17FC);
+#endif
 
 extern "C" int func_001A1B2C(MnuMcd *arg0)
 {
@@ -429,8 +577,9 @@ extern "C" int func_001A1B2C(MnuMcd *arg0)
     return 0;
 }
 
-extern "C" int func_001A1B54(MnuMcd *arg0)
+extern "C" int func_001A1B54(MnuMcd *arg0, BedPad *arg1)
 {
+    (void)arg1;
     func_001A1CE4(arg0);
     func_00187C4C(&arg0->m_card);
     func_001A47F0(arg0);
@@ -574,8 +723,9 @@ INCLUDE_ASM("asm/nonmatchings/mnu/mnudlg", func_001A3568);
 
 INCLUDE_ASM("asm/nonmatchings/mnu/mnudlg", func_001A36C4);
 
-extern "C" int func_001A3B80(MnuMcd *arg0)
+extern "C" int func_001A3B80(MnuMcd *arg0, BedPad *arg1)
 {
+    (void)arg1;
     int ret = 0;
 
     switch (arg0->m_subStep) {
