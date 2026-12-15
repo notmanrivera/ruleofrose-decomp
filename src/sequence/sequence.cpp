@@ -567,7 +567,165 @@ extern "C" int func_0020DEA8(int arg0, int *arg1, int *arg2)
     return *arg1;
 }
 
+// NON_MATCHING: 119/269 differ, 20 relocs differ (size 0x434, game 0x440), 76 edits
+#ifdef NON_MATCHING
+#include "mag/magsystem.h"
+#include "mag/magscenefocus.h"
+#include "game/gamman.h"
+#include "unk/EffMan.h"
+extern "C" int func_0020DE34(int, int, int);
+extern "C" int func_0020DEA8(int, int *, int *);
+extern "C" void func_00140B20(MagScene *, int);
+extern "C" void func_00140D94(MagScene *, int, float, float, int);
+extern "C" float func_00140E60(MagScene *, MagSceneFocusLerp *, float, float, int);
+extern "C" int func_001CBDB8(GamMan *, int);
+extern "C" int func_00176CC8(void *, void *);
+extern "C" void func_001CBA0C(GamMan *, void *, int);
+extern "C" int func_001CBAFC(GamMan *, int);
+extern "C" void func_001CB8E4(GamMan *, int, int, int);
+extern "C" void func_001CBB80(GamMan *, int);
+struct SeqEff0VCall {
+    unsigned short m_flags;             // +0x00
+    unsigned short m_pad02;             // +0x02
+    int m_timer;                        // +0x04
+    int m_unk08;                        // +0x08
+    int m_unk0C;                        // +0x0C
+    float m_zDepth;                     // +0x10
+    void *m_parent;                     // +0x14
+    int m_kind;                         // +0x18
+    int m_delay;                        // +0x1C
+    virtual void v1();                  // +0x08
+    virtual void v2();                  // +0x10
+    virtual void v3();                  // +0x18
+    virtual void v4();                  // +0x20
+    virtual int v5();                   // +0x28
+    virtual void v6();                  // +0x30
+    virtual void v7();                  // +0x38
+    virtual void v8();                  // +0x40
+    virtual void v9();                  // +0x48
+    virtual void v10(int);              // +0x50
+};
+struct SeqEffPayload30 {
+    int m_data[0x30 / 4];
+};
+struct SeqEffPayload70 {
+    int m_data[0x70 / 4];
+};
+struct SeqEffParam {
+    int m_kind;
+    int m_unk04;
+    int m_delay;
+    void *m_parent;
+    union {
+        int m_raw[0x70 / 4];
+        struct {
+            int m_actor;
+            SeqEffPayload30 m_sub;
+        } m_26;
+    } u;
+};
+extern "C" int func_0020DF98(unsigned int arg0, int arg1, void *arg2)
+{
+    SeqEffParam param;
+
+    if (arg0 / 100 == 2) {
+        return func_0020DE34(arg0, arg1, (int)arg2);
+    }
+
+    switch (arg0) {
+    case 0x0D:
+        switch (arg1) {
+        case 0:
+            func_00140B20(&D_006E9840.m_scene, ((int *)arg2)[0]);
+            break;
+        case 1:
+        {
+            float strength = ((float *)arg2)[0];
+            if (strength < 0.0f) {
+                strength = MAG_FOCUS_F(&D_006FBD80, MAG_FOCUS_STRENGTH);
+            }
+            MAG_FOCUS_F(&D_006FBD80, MAG_FOCUS_STRENGTH) = func_00140E60(
+                &D_006FBD80,
+                MAG_FOCUS_LERP(&D_006FBD80, MAG_FOCUS_LERP_STRENGTH),
+                strength,
+                ((float *)arg2)[1],
+                ((int *)arg2)[2]);
+            break;
+        }
+        case 2:
+            func_00140D94(
+                &D_006E9840.m_scene,
+                ((int *)arg2)[0],
+                ((float *)arg2)[1],
+                ((float *)arg2)[2],
+                ((int *)arg2)[3]);
+            break;
+        default:
+            return 0;
+        }
+        break;
+    case 0x15:
+    {
+        DogActor *actor = (DogActor *)func_001CBDB8(&D_007812C0, arg1);
+        switch ((int)arg2) {
+        case 0:
+            actor->func_0010F70C();
+            break;
+        case 1:
+            actor->func_0010F73C();
+            break;
+        case 2:
+            actor->func_0010F7A0();
+            break;
+        case 3:
+            actor->func_0010F808();
+            break;
+        default:
+            return 0;
+        }
+        break;
+    }
+    case 0x26:
+        param.m_kind = 0x15;
+        param.m_delay = 0;
+        param.u.m_26.m_actor = func_001CBDB8(&D_007812C0, ((int *)arg2)[0]);
+        param.u.m_26.m_sub = *(SeqEffPayload30 *)((int *)arg2 + 1);
+        func_001CBA0C(&D_007812C0, (void *)arg1, func_00176CC8(D_006FBD80.m_eff_man, &param));
+        break;
+    case 0x62:
+    {
+        int idx = func_001CBAFC(&D_007812C0, arg1);
+        ((SeqEff0VCall *)((EffMan *)D_006FBD80.m_eff_man)->m_ptrs[idx])->v10(((int *)arg2)[0] != 0);
+        break;
+    }
+    case 0x63:
+        break;
+    case 0x64:
+        func_001CB8E4(&D_007812C0, arg1, (int)arg2, 0);
+        break;
+    case 0x65:
+        func_001CBB80(&D_007812C0, arg1);
+        break;
+    default:
+    {
+        int flag;
+        if (func_0020DEA8(arg0, &param.m_kind, &flag) >= 0) {
+            param.m_delay = 0;
+            *(SeqEffPayload70 *)param.u.m_raw = *(SeqEffPayload70 *)arg2;
+            int effId = func_00176CC8(D_006FBD80.m_eff_man, &param);
+            if (flag != 0) {
+                func_001CBA0C(&D_007812C0, (void *)arg1, effId);
+            }
+        }
+        break;
+    }
+    }
+
+    return 0;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/sequence/sequence", func_0020DF98);
+#endif
 
 extern "C" int func_0020E3D8(int arg0, int arg1)
 {
