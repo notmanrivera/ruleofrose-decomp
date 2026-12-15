@@ -313,7 +313,116 @@ extern "C" void MagLifeBwnCtrlModeFollow__vfunc_01(MagLifeBwnCtrlModeFollow *arg
     }
 }
 
+// NON_MATCHING: 106/259 differ, 6 relocs differ (size 0x40C, game 0x408), 56 edits
+#ifdef NON_MATCHING
+float vecDistXZ(const float *, const float *);
+extern "C" int func_0017E0A8(SctLayer *, const float *, const float *, float);
+extern "C" void func_00127558(MagLifeBwnCtrlModeFollow *, MagLifeBwnCtrl *);
+extern "C" void MagLifeBwnCtrlModeFollow__vfunc_02(MagLifeBwnCtrlModeFollow *arg0, MagLifeBwnCtrl *arg1)
+{
+    DogVector pos1;
+    DogVector pos2;
+    if (arg1->m_bwn != 0) {
+        arg1->m_bwn->func_00119F88(&pos1);
+        arg1->m_unk74->func_00119F88(&pos2);
+        float dist = vecDistXZ(&pos1.m_x, &pos2.m_x);
+        int sub = arg0->m_unk04 & 1;
+        switch (arg0->m_unk04 & 0xFE) {
+        case 0:
+            if (sub == 0) {
+                int pcMoving = arg1->m_unk74->func_00119CEC(0, 0.0f);
+                if (arg1->m_bwn->func_00119CEC(0, 0.0f) == 0) {
+                    if (pcMoving != 0) {
+                        arg1->m_bwn->message(1, 2, 0);
+                    } else {
+                        arg0->m_unk04 = 2;
+                    }
+                } else {
+                    if (pcMoving == 0) {
+                        if (arg1->m_unk74->func_00119CEC(&pos2, 50.0f) != 0 &&
+                            arg1->m_unk74->func_00119CEC(&pos2, -50.0f) != 0) {
+                            arg1->m_unk74->func_00119F88(&pos2);
+                        }
+                        *(u_long128 *)&arg1->m_targetPos = *(u_long128 *)&pos2;
+                        if (func_0012349C(arg1->m_bwn, (MagBwnVec4 *)&pos2) >= 0) {
+                            arg1->m_bwn->message(6, 0, 0);
+                            arg0->m_unk04 = 5;
+                            break;
+                        }
+                        arg1->m_bwn->message(1, 2, 0);
+                    } else {
+                        arg1->m_bwn->message(1, 2, 0);
+                    }
+                    arg0->m_unk04 = 1;
+                }
+            } else {
+                if (dist < 105.0f) {
+                    func_0012A56C(arg1, 1, 0, 0);
+                } else if (arg1->m_unk74->func_00119CEC(0, 0.0f) == 0) {
+                    if (dist > 500.0f) {
+                        arg0->m_unk04 = 4;
+                    } else if (dist > 170.0f) {
+                        arg0->m_unk04 = 2;
+                    }
+                }
+            }
+            break;
+        case 2:
+            if (sub == 0) {
+                arg1->m_data = 0;
+                if (func_0017E0A8(&arg1->m_scene->getSctMap()->m_layers[0], &pos1.m_x, &pos2.m_x, 40.0f) != 0) {
+                    arg0->m_unk04 = 3;
+                } else {
+                    arg0->m_unk04 = 4;
+                }
+            } else {
+                if (arg1->m_bwn->m_unkCAC == 0) {
+                    int v = arg1->m_unk74->func_00119CEC(0, 0.0f);
+                    if (v != 0) {
+                        if (arg1->m_bwn->func_00119CEC(0, 75.0f) != v) {
+                            arg0->m_unk04 = 0;
+                        } else {
+                            func_00127558(arg0, arg1);
+                        }
+                    } else {
+                        if (!(dist > 500.0f)) {
+                            func_00127558(arg0, arg1);
+                        } else {
+                            arg0->m_unk04 = 4;
+                        }
+                    }
+                } else {
+                    arg0->m_unk04 = 4;
+                }
+            }
+            break;
+        case 4:
+            if (sub == 0) {
+                *(u_long128 *)&arg1->m_targetPos = *(u_long128 *)&pos2;
+                if (func_0012349C(arg1->m_bwn, (MagBwnVec4 *)&pos2) >= 0) {
+                    MagLifeBwn *bwn = arg1->m_bwn;
+                    bwn->m_no = -1;
+                    bwn->m_frame = -1;
+                    arg1->m_bwn->message(6, 4, 0);
+                    arg0->m_unk04 = 5;
+                } else {
+                    arg0->m_unk04 = 0;
+                }
+            } else {
+                if (arg1->m_bwn->m_unkCC0 != 0 || arg1->m_bwn->m_unkCAC != 0 || dist <= 170.0f) {
+                    func_0012A56C(arg1, 1, 0, 0);
+                }
+            }
+            break;
+        default:
+            ror_assert(D_002EBE28, 0x2DF, D_002EBE40);
+            break;
+        }
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/mag/maglifebwnctrl", MagLifeBwnCtrlModeFollow__vfunc_02);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/mag/maglifebwnctrl", func_00127558);
 
