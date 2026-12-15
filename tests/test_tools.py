@@ -1271,5 +1271,262 @@ def shape_perm_game_target_puts_headers_back():
     assert t.status(["  0x00100000 f                                        0x8  MATCH"]) == "MATCH"
 
 
+# match.py's own --diff report (match.compare, unchanged, with its ROM, link
+# map and object swapped for two toy compiles: no game code) of a function
+# whose callee and stores differ, of one 6 instructions longer than the
+# game's, and of one that calls the wrong function. Triborg's game backend
+# never saw this shape in the bench, and broke on the first real run.
+TRIBORG_SOURCE = """\
+extern "C" int callee_a(int);
+extern int g_counter;
+struct Pair { int a; short b; };
+extern "C" int func_00200000(int *p, int n, Pair *q) {
+    int s = 0;
+    for (int i = 0; i < n; i++) {
+        if (p[i] != 0)
+            s += callee_a(p[i]);
+    }
+    g_counter += s;
+    q->b = s;
+    return s;
+}
+extern "C" int func_002000A0(int x) { return callee_a(x + 1) * 3; }
+"""  # the "game"; ours: q->b stored first / an else s--; and q->a = n / callee_b
+TRIBORG_REPORT_SAME = (
+    "toy/file  (.text at 0x00200000)",
+    "  0x00200000 func_00200000                              0x8c  9/35 differ, 1 reloc differs, 9 edits",
+    "    blocks: game 0x00200054: 1 game block(s) 14 insns vs ours 1 block(s) 14 insns (+0; starts 'lui         $a0, 0x40')",
+    "      reloc at +0x58: g_counter (0x00400010), game 0x102D0010",
+    "      addiu       $sp, $sp, -0x30            | addiu       $sp, $sp, -0x30",
+    "      sd          $s2, 0x10($sp)             | sd          $s2, 0x10($sp)",
+    "      daddu       $s2, $zero, $zero          | daddu       $s2, $zero, $zero",
+    "      sd          $s3, 0x18($sp)             | sd          $s3, 0x18($sp)",
+    "      daddu       $s3, $a2, $zero            | daddu       $s3, $a2, $zero",
+    "      sd          $s0, 0x0($sp)              | sd          $s0, 0x0($sp)",
+    "      sd          $s1, 0x8($sp)              | sd          $s1, 0x8($sp)",
+    "      blez        $a1, . + 4 + (0xD << 2)    | blez        $a1, . + 4 + (0xD << 2)",
+    "      sd          $ra, 0x20($sp)             | sd          $ra, 0x20($sp)",
+    "      daddu       $s1, $a0, $zero            | daddu       $s1, $a0, $zero",
+    "      daddu       $s0, $a1, $zero            | daddu       $s0, $a1, $zero",
+    "      lw          $v0, 0x0($s1)              | lw          $v0, 0x0($s1)",
+    "      addiu       $s1, $s1, 0x4              | addiu       $s1, $s1, 0x4",
+    "      beqz        $v0, . + 4 + (0x4 << 2)    | beqz        $v0, . + 4 + (0x4 << 2)",
+    "      daddu       $a0, $v0, $zero            | daddu       $a0, $v0, $zero",
+    "      jal         func_300000                | jal         func_300000  # callee_a",
+    "      nop                                    | nop",
+    "      addu        $s2, $s2, $v0              | addu        $s2, $s2, $v0",
+    "      addiu       $s0, $s0, -0x1             | addiu       $s0, $s0, -0x1",
+    "      bnel        $s0, $zero, . + 4 + (-0x8 << 2) | bnel        $s0, $zero, . + 4 + (-0x8 << 2)",
+    "      lw          $v0, 0x0($s1)              | lw          $v0, 0x0($s1)",
+    "    * lui         $a0, 0x40                  | sh          $s2, 0x4($s3)",
+    "    * daddu       $v0, $s2, $zero            | lui         $a0, 0x40  # g_counter",
+    "      addiu       $a0, $a0, 0x10             | addiu       $a0, $a0, 0x10  # g_counter",
+    "    * ld          $s0, 0x0($sp)              | daddu       $v0, $s2, $zero",
+    "      lw          $v1, 0x0($a0)              | lw          $v1, 0x0($a0)",
+    "    * ld          $s1, 0x8($sp)              | ld          $s0, 0x0($sp)",
+    "      addu        $v1, $v1, $s2              | addu        $v1, $v1, $s2",
+    "    * ld          $ra, 0x20($sp)             | ld          $s2, 0x10($sp)",
+    "    * sw          $v1, 0x0($a0)              | ld          $s1, 0x8($sp)",
+    "    * sh          $s2, 0x4($s3)              | ld          $s3, 0x18($sp)",
+    "    * ld          $s2, 0x10($sp)             | ld          $ra, 0x20($sp)",
+    "    * ld          $s3, 0x18($sp)             | sw          $v1, 0x0($a0)",
+    "      jr          $ra                        | jr          $ra",
+    "      addiu       $sp, $sp, 0x30             | addiu       $sp, $sp, 0x30",
+    "  0x0020008C func_002000A0                              0x24  MATCH",
+    "NOT MATCHING",
+)
+TRIBORG_REPORT_LONGER = (
+    "toy/file  (.text at 0x00200000)",
+    "  0x00200000 func_00200000                              0xa4  39/41 differ, 2 relocs differ (size 0xA4, game 0x8C), 17 edits",
+    "    blocks: game 0x00200000: 1 game block(s) 9 insns vs ours 1 block(s) 11 insns (+2; starts 'addiu       $sp, $sp, -0x30')",
+    "    blocks: game 0x0020003C: 2 game block(s) 20 insns vs ours 3 block(s) 24 insns (+4; starts 'jal         func_300000')",
+    "      reloc at +0x44: callee_a (0x00300000), game 0x090A4084",
+    "      reloc at +0x64: g_counter (0x00400010), game 0x00001821",
+    "      addiu       $sp, $sp, -0x30            | addiu       $sp, $sp, -0x30",
+    "    * sd          $s2, 0x10($sp)             | sd          $s3, 0x18($sp)",
+    "    * daddu       $s2, $zero, $zero          | daddu       $s3, $a1, $zero",
+    "    * sd          $s3, 0x18($sp)             | sd          $s2, 0x10($sp)",
+    "    * daddu       $s3, $a2, $zero            | daddu       $s2, $zero, $zero",
+    "    * sd          $s0, 0x0($sp)              | sd          $s4, 0x20($sp)",
+    "    * sd          $s1, 0x8($sp)              | daddu       $s4, $a2, $zero",
+    "    * blez        $a1, . + 4 + (0xD << 2)    | sd          $s0, 0x0($sp)",
+    "    * sd          $ra, 0x20($sp)             | sd          $s1, 0x8($sp)",
+    "    * daddu       $s1, $a0, $zero            | blez        $s3, . + 4 + (0xF << 2)",
+    "    * daddu       $s0, $a1, $zero            | sd          $ra, 0x28($sp)",
+    "    * lw          $v0, 0x0($s1)              | daddu       $s1, $a0, $zero",
+    "    * addiu       $s1, $s1, 0x4              | daddu       $s0, $s3, $zero",
+    "    * beqz        $v0, . + 4 + (0x4 << 2)    | lw          $v0, 0x0($s1)",
+    "    * daddu       $a0, $v0, $zero            | addiu       $s1, $s1, 0x4",
+    "    * jal         func_300000                | beqz        $v0, . + 4 + (0x5 << 2)",
+    "    * nop                                    | daddu       $a0, $v0, $zero",
+    "    * addu        $s2, $s2, $v0              | jal         func_300000  # callee_a",
+    "      addiu       $s0, $s0, -0x1             | addiu       $s0, $s0, -0x1",
+    "    * bnel        $s0, $zero, . + 4 + (-0x8 << 2) | b           . + 4 + (0x3 << 2)",
+    "    * lw          $v0, 0x0($s1)              | addu        $s2, $s2, $v0",
+    "    * lui         $a0, 0x40                  | addiu       $s2, $s2, -0x1",
+    "    * daddu       $v0, $s2, $zero            | addiu       $s0, $s0, -0x1",
+    "    * addiu       $a0, $a0, 0x10             | bnel        $s0, $zero, . + 4 + (-0xA << 2)",
+    "    * ld          $s0, 0x0($sp)              | lw          $v0, 0x0($s1)",
+    "    * lw          $v1, 0x0($a0)              | lui         $a0, 0x40  # g_counter",
+    "    * ld          $s1, 0x8($sp)              | daddu       $v0, $s2, $zero",
+    "    * addu        $v1, $v1, $s2              | addiu       $a0, $a0, 0x10  # g_counter",
+    "    * ld          $ra, 0x20($sp)             | ld          $s0, 0x0($sp)",
+    "    * sw          $v1, 0x0($a0)              | lw          $v1, 0x0($a0)",
+    "    * sh          $s2, 0x4($s3)              | ld          $s1, 0x8($sp)",
+    "    * ld          $s2, 0x10($sp)             | addu        $v1, $v1, $s2",
+    "    * ld          $s3, 0x18($sp)             | ld          $ra, 0x28($sp)",
+    "    * jr          $ra                        | sw          $v1, 0x0($a0)",
+    "    * addiu       $sp, $sp, 0x30             | sw          $s3, 0x0($s4)",
+    "    * addiu       $sp, $sp, -0x10            | sh          $s2, 0x4($s4)",
+    "    * sd          $ra, 0x0($sp)              | ld          $s3, 0x18($sp)",
+    "    * jal         func_300000                | ld          $s2, 0x10($sp)",
+    "    * addiu       $a0, $a0, 0x1              | ld          $s4, 0x20($sp)",
+    "    * sll         $v1, $v0, 1                | jr          $ra",
+    "    * ld          $ra, 0x0($sp)              | addiu       $sp, $sp, 0x30",
+    "  0x0020008C func_002000A0                              0x24  MATCH",
+    "  .text: functions not at the game's offsets (a function's size or padding differs)",
+    "  .text size 0xC8, original file spans 0xB0",
+    "NOT MATCHING",
+)
+TRIBORG_REPORT_WRONG_CALL = (
+    "toy/file  (.text at 0x00200000)",
+    "  0x00200000 func_00200000                              0x8c  1 reloc differs, 1 edits",
+    "      reloc at +0x3C: callee_b (0x00300040), game 0x00300000 (callee_a)",
+    "      addiu       $sp, $sp, -0x30            | addiu       $sp, $sp, -0x30",
+    "      sd          $s2, 0x10($sp)             | sd          $s2, 0x10($sp)",
+    "      daddu       $s2, $zero, $zero          | daddu       $s2, $zero, $zero",
+    "      sd          $s3, 0x18($sp)             | sd          $s3, 0x18($sp)",
+    "      daddu       $s3, $a2, $zero            | daddu       $s3, $a2, $zero",
+    "      sd          $s0, 0x0($sp)              | sd          $s0, 0x0($sp)",
+    "      sd          $s1, 0x8($sp)              | sd          $s1, 0x8($sp)",
+    "      blez        $a1, . + 4 + (0xD << 2)    | blez        $a1, . + 4 + (0xD << 2)",
+    "      sd          $ra, 0x20($sp)             | sd          $ra, 0x20($sp)",
+    "      daddu       $s1, $a0, $zero            | daddu       $s1, $a0, $zero",
+    "      daddu       $s0, $a1, $zero            | daddu       $s0, $a1, $zero",
+    "      lw          $v0, 0x0($s1)              | lw          $v0, 0x0($s1)",
+    "      addiu       $s1, $s1, 0x4              | addiu       $s1, $s1, 0x4",
+    "      beqz        $v0, . + 4 + (0x4 << 2)    | beqz        $v0, . + 4 + (0x4 << 2)",
+    "      daddu       $a0, $v0, $zero            | daddu       $a0, $v0, $zero",
+    "    * jal         func_300000                | jal         func_300040  # callee_b",
+    "      nop                                    | nop",
+    "      addu        $s2, $s2, $v0              | addu        $s2, $s2, $v0",
+    "      addiu       $s0, $s0, -0x1             | addiu       $s0, $s0, -0x1",
+    "      bnel        $s0, $zero, . + 4 + (-0x8 << 2) | bnel        $s0, $zero, . + 4 + (-0x8 << 2)",
+    "      lw          $v0, 0x0($s1)              | lw          $v0, 0x0($s1)",
+    "      lui         $a0, 0x40                  | lui         $a0, 0x40  # g_counter",
+    "      daddu       $v0, $s2, $zero            | daddu       $v0, $s2, $zero",
+    "      addiu       $a0, $a0, 0x10             | addiu       $a0, $a0, 0x10  # g_counter",
+    "      ld          $s0, 0x0($sp)              | ld          $s0, 0x0($sp)",
+    "      lw          $v1, 0x0($a0)              | lw          $v1, 0x0($a0)",
+    "      ld          $s1, 0x8($sp)              | ld          $s1, 0x8($sp)",
+    "      addu        $v1, $v1, $s2              | addu        $v1, $v1, $s2",
+    "      ld          $ra, 0x20($sp)             | ld          $ra, 0x20($sp)",
+    "      sw          $v1, 0x0($a0)              | sw          $v1, 0x0($a0)",
+    "      sh          $s2, 0x4($s3)              | sh          $s2, 0x4($s3)",
+    "      ld          $s2, 0x10($sp)             | ld          $s2, 0x10($sp)",
+    "      ld          $s3, 0x18($sp)             | ld          $s3, 0x18($sp)",
+    "      jr          $ra                        | jr          $ra",
+    "      addiu       $sp, $sp, 0x30             | addiu       $sp, $sp, 0x30",
+    "  0x0020008C func_002000A0                              0x24  MATCH",
+    "NOT MATCHING",
+)
+TRIBORG_SYMS = {"callee_a": 0x00300000, "callee_b": 0x00300040, "g_counter": 0x00400010}
+
+
+def triborg_game_target(report, syms=TRIBORG_SYMS):
+    import types
+    import shape_perm as sp
+    import work
+    t = sp.GameTarget.__new__(sp.GameTarget)
+    t.match = types.SimpleNamespace(link_symbols=lambda: (syms, None))
+    t.work, t.name, t.fn = work, "toy/file", "func_00200000"
+    t._report = lambda files: list(report)
+    return t
+
+
+@case
+def shape_perm_game_evaluate_reads_matchpy_reports():
+    # the first real run: "sequence item 0: expected str instance, tuple found"
+    t = triborg_game_target(TRIBORG_REPORT_SAME)
+    r = t.evaluate({})
+    assert r.score == (10, 0), r.score                      # 9 edits + 1 reloc (work.score)
+    assert isinstance(r.key, str) and len(r.key) == 40
+    assert len(r.game) == len(r.ours) == 35
+    assert r.key == t.evaluate({}).key                      # the same code, the same key
+    call = next(i for i in r.ours if i.mn == "jal")
+    assert call.sym == "0x00300000", call.sym               # the label became the link map's address
+    assert 15 not in r.hot and r.hot, r.hot                 # so the call is no difference
+    found = [f.sid for f in t.analyse(r)]
+    assert "W-call" not in found and "S-store-order" in found, found
+
+
+@case
+def shape_perm_game_listing_stops_at_the_games_size():
+    # past the game's size match.py's game column is the next function's code
+    t = triborg_game_target(TRIBORG_REPORT_LONGER)
+    r = t.evaluate({})
+    assert r.score == (19, 0), r.score                      # 17 edits + 2 relocs
+    assert len(r.game) == 0x8C // 4 and len(r.ours) == 0xA4 // 4, (len(r.game), len(r.ours))
+    assert r.game[-1].raw.startswith("addiu $sp, $sp, 0x30"), r.game[-1].raw
+    assert not any(i.raw.startswith("addiu $sp, $sp, -0x10") for i in r.game)
+    assert all(0 <= i < len(r.ours) for i in r.hot) and r.hot
+    assert r.key != triborg_game_target(TRIBORG_REPORT_SAME).evaluate({}).key
+    assert "W-call" not in [f.sid for f in t.analyse(r)]
+
+
+@case
+def shape_perm_game_sees_a_wrong_callee():
+    t = triborg_game_target(TRIBORG_REPORT_WRONG_CALL)
+    r = t.evaluate({})
+    assert r.score == (2, 0) and r.hot == [15], (r.score, r.hot)
+    assert "W-call" in [f.sid for f in t.analyse(r)]
+    # without a link map the names stay names: no crash, the call still differs
+    t2 = triborg_game_target(TRIBORG_REPORT_WRONG_CALL, syms={})
+    t2.match.link_symbols = lambda: (_ for _ in ()).throw(OSError("no map"))
+    assert t2.evaluate({}).hot == [15]
+
+
+@case
+def shape_perm_game_status_lines():
+    warn = "x.cpp:3: warning: unused variable `y'\nx.cpp:9: warning: no return statement"
+    t = triborg_game_target((warn,) + TRIBORG_REPORT_SAME)
+    assert t.evaluate({}).score == (10, 0)
+    t = triborg_game_target(tuple(ln.replace("9/35 differ, 1 reloc differs, 9 edits", "MATCH")
+                                  if "func_00200000" in ln else ln for ln in TRIBORG_REPORT_SAME[:2]))
+    assert t.evaluate({}).score == (0, 0)
+    t = triborg_game_target(TRIBORG_REPORT_SAME)
+    t.fn = "func_00300000"                                  # not in the object: as if it did not compile
+    assert t.evaluate({}) is None
+    t = triborg_game_target(())
+    t.match.link_symbols = lambda: ({}, None)
+    assert t.evaluate({}) is None
+
+
+@case
+def shape_perm_game_starts_from_the_closest_version():
+    # work.py's best file can be older than the attempt in src/, or no longer compile
+    import shape_perm as sp
+    text = "int f(int a)\n{\n    return a + 1; // KIND\n}\n"
+    cands = [(sp.mark_defined(text.replace("KIND", k), "f"), k) for k in ("best", "scratch", "src")]
+
+    class Stub:
+        def read(self, rel):
+            return ""
+
+        def exists(self, rel):
+            return False
+
+        def evaluate(self, files):
+            main = files["src/unk/t.cpp"]
+            return None if "best" in main else sp.Result((5 if "scratch" in main else 2, 0), main)
+
+    logs = []
+    marked, origin = sp.pick_start(Stub(), cands, "unk/t", "f", [], logs.append)
+    assert origin == "src" and "src" in marked, (origin, logs)
+    assert len(logs) == 3 and "does not compile" in logs[0], logs
+    assert sp.pick_start(Stub(), cands[:1], "unk/t", "f", [], logs.append) == cands[0]
+    assert sp.pick_start(Stub(), [], "unk/t", "f", [], logs.append) == (None, None)
+
+
 if __name__ == "__main__":
     sys.exit(1 if FAILS else 0)
