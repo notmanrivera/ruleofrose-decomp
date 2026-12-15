@@ -50,7 +50,6 @@ extern "C" void func_001D68A0(void *, void *);
 extern "C" void func_002155F4(const char *, int, const char *);
 extern "C" void X_heapFree__FPv(void *) asm("heapFree__FPv");
 extern "C" int func_001A1C8C(MnuMcd *);
-extern "C" int Xvp_snprintf(void *, int, const char *, ...) asm("snprintf");
 extern int D_002A4530;
 extern int D_002A45C0;
 extern int D_002A64E0;
@@ -994,7 +993,7 @@ extern "C" void *func_001A7B90(void *arg0, const unsigned char *arg1)
         const char *s = (const char *)&D_002F9428;
         strcpy(buf + strlen(buf), s);
     }
-    Xvp_snprintf(arg0, 0x40, (const char *)&D_002F9430, buf, arg1, 0);
+    snprintf((char *)arg0, 0x40, (const char *)&D_002F9430, buf, arg1, 0);
     return arg0;
 }
 

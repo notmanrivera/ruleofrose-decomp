@@ -24,6 +24,7 @@ extern "C" {
 
 int printf(const char *, ...);
 int sprintf(char *, const char *, ...);
+int snprintf(char *, unsigned int, const char *, ...);
 int vsprintf(char *, const char *, va_list);
 int fflush(FILE *);
 
