@@ -233,3 +233,31 @@ CPP_PERMUTER=build/cpp_permuter/cpp_permuter.bin tools/.venv/Scripts/python.exe 
 The local backend needs `ee-cc` (docker/ee-cc) on PATH: on Windows, run
 the bench inside the build container. It took about 3 hours on 4 cores for
 all policies.
+
+## Game backend fix (2026-12-15, on main b67e0939)
+
+The first real run (`tools/shape_perm.py unk/0020ED9C func_002107AC`)
+stopped at the first compile: the game backend had never run, because the
+bench drives the local backend only. An audit of the whole game path
+against match.py's own `--diff` report (match.compare run with its ROM,
+link map and object swapped for toy compiles) found three differences
+from what the bench fed in, all fixed:
+
+- the key of a variant hashed `Insn.full()` tuples (the crash);
+- past the game's size match.py prints the next function's code in the
+  game column, which read as part of the game listing;
+- our calls carry relocation labels (names) and the game's addresses, so
+  every call read as a wrong callee and as a hot line.
+
+The start is now the closest of work.py's best file, its scratch file and
+the attempt in src/ (a stale or broken best was the start before).
+`tests/test_tools.py` drives `GameTarget.evaluate` with three reports
+match.py wrote; all fail on b67e0939.
+
+To check the game path end to end without the ELF, the 30 bench pairs
+Triborg solved were rerun through `GameTarget` with a stand-in game: the
+after-tree compile, linked at a fixed address, its undefined symbols given
+addresses, the asm/nonmatchings file disassembled from it. All 30 reached
+MATCH; after `git apply` of Triborg's patch the function matched in all 30
+and the whole object in 28 (the other two historic commits also moved
+data into C, so .rodata differs; that part is not Triborg's).
