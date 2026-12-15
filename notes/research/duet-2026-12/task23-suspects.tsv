@@ -1,0 +1,40 @@
+kind	address	file	evidence
+boundary	0010F3A4	dog/dogactor | unk/0010F3A4	2 call(s) over <= 4 functions cross it
+boundary	00125A20	mag/maglifebwn | unk/MagLifeBwnModeSit	2 call(s) over <= 4 functions cross it
+boundary	0012F7F4	mag/maglifefadekey | mag/maglifewindow	0x0012F298 stores the vtable of MagLifeFadeKeyHole whose methods live in mag/maglifewindow
+boundary	001308BC	mag/maglifewindow | mag/maglifetest	0x001308BC stores the vtable of MagLifeWindow whose methods live in mag/maglifewindow
+boundary	0013114C	mag/maglifetest | mag/magscene	0x0013114C stores the vtable of MagLifeTest whose methods live in mag/maglifetest
+boundary	00166AD0	unk/EmyOut | unk/00166AD0	1 call(s) over <= 4 functions cross it
+boundary	0016A8A4	unk/001693A4 | unk/Eff0	1 call(s) over <= 4 functions cross it
+boundary	0016EB00	unk/Eff0 | unk/EffBreath2Prim	2 .rodata reference(s) to the other side's .rodata, e.g. 0x0016F3C8 -> 0x002F2200; unk/EffBreath2Prim declares func 0x0016AE00 of unk/Eff0 throw()
+boundary	001702E4	unk/EffBreath2Prim | unk/EffFire1	1 call(s) over <= 4 functions cross it
+boundary	0017B7CC	unk/EffWater1 | unk/SctLayer	4 call(s) over <= 4 functions cross it
+boundary	0017C60C	unk/SctLayer | unk/WrdSrv	1 call(s) over <= 4 functions cross it
+boundary	001916C4	spr/sprtexture | unk/mnuBase	1 call(s) over <= 4 functions cross it
+boundary	001A0950	mnu/mnuselect | mnu/mnudlg	1 call(s) over <= 4 functions cross it
+boundary	001A4E88	mnu/mnudlg | mnu/mnusvld	2 call(s) over <= 4 functions cross it
+boundary	001B64C4	unk/001A6830 | unk/001B64C4	unk/001B64C4 declares func 0x001AF5E0 of unk/001A6830 throw(); unk/001B64C4 declares func 0x001B1B34 of unk/001A6830 throw()
+boundary	001D3B44	unk/001D1BEC | unk/001D3B44	unk/001D3B44 declares func 0x001D1C80 of unk/001D1BEC throw(); unk/001D3B44 declares func 0x001D1D5C of unk/001D1BEC throw(); unk/001D3B44 declares func 0x001D2B8C of unk/001D1BEC throw()
+boundary	001D5610	unk/001D3B44 | game/gamstat	1 .rodata reference(s) to the other side's .rodata, e.g. 0x001D544C -> 0x002FC1D8
+boundary	001D859C	game/gamstat | game/gamtrg	1 .rodata reference(s) to the other side's .rodata, e.g. 0x001D9B2C -> 0x002FC418
+boundary	001E0BB0	game/gamtrg | game/gamsnd	1 call(s) over <= 4 functions cross it
+boundary	001F6F4C	unk/SeManager | unk/VoiceManager	1 call(s) over <= 4 functions cross it
+boundary	001F7570	unk/VoiceManager | task/tsk_scene	1 call(s) over <= 4 functions cross it
+boundary	00216828	debug/naga_debug | unk/EventTestTask	1 .rodata reference(s) to the other side's .rodata, e.g. 0x00216828 -> 0x00301AF8
+vtable-owner	0012F298	mag/maglifefadekey	stores the vtable of MagLifeFadeKeyHole whose methods live in mag/maglifewindow (adjacent file)
+vtable-owner	001308BC	mag/maglifetest	stores the vtable of MagLifeWindow whose methods live in mag/maglifewindow (adjacent file)
+vtable-owner	0013114C	mag/magscene	stores the vtable of MagLifeTest whose methods live in mag/maglifetest (adjacent file)
+vtable-members	00150B24	unk/NorMain	stores the vtables of NorOutAttack, NorOutBitten, NorOutBrownEv, NorOutCoax, NorOutCounter, NorOutDead, NorOutTest, NorOutWalk (members of an unknown class?) whose methods live in unk/NorOutAttack; weak
+throw-decl	001CBE38	game/gamman	unk/001693A4 declares it throw(); 27 file(s) apart
+throw-decl	00131184	mag/magscene	unk/001A6830 declares it throw(); 55 file(s) apart
+throw-decl	001311BC	mag/magscene	unk/001A6830 declares it throw(); 55 file(s) apart
+throw-decl	00131550	mag/magscene	unk/001A6830 declares it throw(); 55 file(s) apart
+throw-decl	0017F308	snd/sndman	unk/001A6830 declares it throw(); 14 file(s) apart
+throw-decl	0018C2E4	unk/0018BD94	unk/001A6830 declares it throw(); 8 file(s) apart
+throw-decl	001AF5E0	unk/001A6830	unk/001B64C4 declares it throw(); 1 file(s) apart
+throw-decl	001B1B34	unk/001A6830	unk/001B64C4 declares it throw(); 1 file(s) apart
+throw-decl	001CFBE4	game/gamman	unk/001D3B44 declares it throw(); 2 file(s) apart
+throw-decl	001D1C80	unk/001D1BEC	unk/001D3B44 declares it throw(); 1 file(s) apart
+throw-decl	001D1D5C	unk/001D1BEC	unk/001D3B44 declares it throw(); 1 file(s) apart
+throw-decl	001D2B8C	unk/001D1BEC	unk/001D3B44 declares it throw(); 1 file(s) apart
+throw-decl	0016AE00	unk/Eff0	unk/EffBreath2Prim declares it throw(); 1 file(s) apart

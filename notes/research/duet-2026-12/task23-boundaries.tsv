@@ -1,0 +1,136 @@
+text	prev	file	conf	ro_cross	call_e	short	tag_window	why
+00100258	sdk/crt0	bed/bedsubmode	likely	0	0			
+00100354	bed/bedsubmode	bed/bedmemory	manual	0	0		001002C0..00100354	
+00101738	bed/bedmemory	bed/bedpfh	manual	0	0		001015FC..00101750	
+00101AEC	bed/bedpfh	bed/bedpad	likely	0	0		00101928..00101BCC	
+00102490	bed/bedpad	utl/utlgame	manual	0	0		00101C7C..001024D0	
+00103EDC	utl/utlgame	utl/utlbtl	likely	0	2.5		00103E94..0010456C	
+00104E1C	utl/utlbtl	utl/utltm2	manual	0	0		001046B4..00104E64	
+00105650	utl/utltm2	utl/utlmisc	certain	0	0		0010559C..00105650	
+001056E8	utl/utlmisc	unk/001056E8	manual	0	0			
+00105E50	unk/001056E8	utl/utlfile	manual	0	0			
+001060E8	utl/utlfile	utl/utlfind	manual	0	0		00105F0C..001060E8	
+00106658	utl/utlfind	unk/00106658	manual	0	0			
+0010737C	unk/00106658	dog/dogmotionblend	manual	0	0.6			
+00108660	dog/dogmotionblend	dog/dogactor	manual	0	19.5		00108428..00108674	
+0010F3A4	dog/dogactor	unk/0010F3A4	manual	0	7.0	0010F244->0010F3A4 0010F1F0->0010F3A4		2 call(s) over <= 4 functions cross it
+0010F860	unk/0010F3A4	dog/dogcamera	manual	0	0.6			
+0010FC7C	dog/dogcamera	dog/dogentity	manual	0	2.8		0010F8CC..001102B4	
+001103DC	dog/dogentity	dog/doglightpool	manual	0	0.6		001102B4..001103DC	
+00112B08	dog/doglightpool	dog/doglight	likely	0	0.6		001123B0..00112BC8	
+00114034	dog/doglight	dog/dogmodel	manual	0	0.6		001136D0..0011440C	
+001161E4	dog/dogmodel	dog/dogtexinfo	manual	0	6.8		00115CEC..001161E4	
+00117654	dog/dogtexinfo	mag/magsystem	manual	0	0		0011756C..001176FC	
+001194B4	mag/magsystem	mag/maglifeman	manual	0	0		0011939C..0011950C	
+00119B34	mag/maglifeman	mag/maglife	likely	0	0		00119A38..0011A064	
+0011AB40	mag/maglife	mag/maglifepc	manual	0	7.4		0011A8F4..0011AF30	
+0011C464	mag/maglifepc	mag/maglifepc2	manual	0	12.3		0011C1E8..0011C64C	
+0011D720	mag/maglifepc2	mag/maglifepc3	certain	0	4.3		0011D3D0..0011D720	
+0011DF7C	mag/maglifepc3	mag/maglifepcmove	likely	0	10.5		0011DF14..0011E4C4	
+00120788	mag/maglifepcmove	mag/maglifepcmode	likely	0	8.3		00120668..00120BDC	
+001233D8	mag/maglifepcmode	mag/maglifebwn	likely	0	0		001230FC..001233F4	
+00125A20	mag/maglifebwn	unk/MagLifeBwnModeSit	manual	0	32.9	001258A4->00125A20 00125980->00125A90		2 call(s) over <= 4 functions cross it
+00126008	unk/MagLifeBwnModeSit	mag/maglifebwnmode	likely	0	19.5			
+001267C0	mag/maglifebwnmode	mag/maglifebwnctrl	likely	0	3.1		001264F8..00127150	
+0012BC20	mag/maglifebwnctrl	mag/maglifepcbtl	manual	0	0		0012B7CC..0012BC20	
+0012CCAC	mag/maglifepcbtl	unk/0012CCAC	certain	0	0			
+0012CDB0	unk/0012CCAC	mag/maglifepceff	certain	0	0			
+0012CE34	mag/maglifepceff	mag/maglifepcmsg	likely	0	0		0012CE08..0012CE3C	
+0012CF3C	mag/maglifepcmsg	mag/maglifemenu	certain	0	0		0012CE3C..0012CF3C	
+0012D9C8	mag/maglifemenu	mag/maglifemenusp	manual	0	0		0012D788..0012D9C8	
+0012F008	mag/maglifemenusp	mag/maglifefadekey	manual	0	0		0012E854..0012F2F0	
+0012F7F4	mag/maglifefadekey	mag/maglifewindow	likely	0	2.5		0012F790..0012FCA8	0x0012F298 stores the vtable of MagLifeFadeKeyHole whose methods live in mag/maglifewindow
+001308BC	mag/maglifewindow	mag/maglifetest	likely	0	4.3		0013086C..00130EE8	0x001308BC stores the vtable of MagLifeWindow whose methods live in mag/maglifewindow
+0013114C	mag/maglifetest	mag/magscene	manual	0	4.9		00130EE8..001311F4	0x0013114C stores the vtable of MagLifeTest whose methods live in mag/maglifetest
+00135FA4	mag/magscene	mag/magscene2	manual	0	0		00135F44..00137330	
+00139540	mag/magscene2	mag/magscenerender	manual	0	0		00139308..00139664	
+0013C29C	mag/magscenerender	mag/magsceneoption	likely	0	0		0013BCC0..0013C328	
+0013C664	mag/magsceneoption	mag/magscenecamera	certain	0	0		0013C328..0013C664	
+0013E2EC	mag/magscenecamera	unk/0013E2EC	likely	0	0			
+0013F49C	unk/0013E2EC	mag/magscenelight	manual	0	0			
+0013FE64	mag/magscenelight	mag/magscenetenkyu	likely	0	0		0013FBE4..0013FF00	
+00140030	mag/magscenetenkyu	unk/00140030	certain	0	0			
+00140390	unk/00140030	mag/magscenefocus	likely	0	0			
+00141E44	mag/magscenefocus	mag/magloader	likely	0	0		001419D8..00141E90	
+00143114	mag/magloader	mag/magscenedebug	likely	0	3.7		00142FD0..0014313C	
+00143498	mag/magscenedebug	mag/magsceneif	certain	0	4.9		00143430..00143498	
+00143D3C	mag/magsceneif	unk/MagLifeWindowDebug	manual	0	1.2			
+001445D8	unk/MagLifeWindowDebug	unk/HfmMain	manual	0	1.2			
+00149D18	unk/HfmMain	unk/BdsMain	family	0	0			
+0014B3BC	unk/BdsMain	unk/BdlMain	manual	0	0			
+0014C2FC	unk/BdlMain	unk/BdlOutAtk	manual	0	0			
+0014CDE4	unk/BdlOutAtk	unk/MrtMain	manual	0	0			
+0014DC7C	unk/MrtMain	unk/ClrMain	manual	0	0			
+00150B24	unk/ClrMain	unk/NorMain	likely	0	0			
+001515C4	unk/NorMain	unk/NorOutAttack	likely	0	0.6			
+00153E40	unk/NorOutAttack	unk/GrgMain	manual	0	0			
+00155D54	unk/GrgMain	unk/FshMain	family	0	0			
+001583D4	unk/FshMain	unk/GotMain	manual	0	0			
+0015A17C	unk/GotMain	unk/PigMain	manual	0	0			
+0015C2A4	unk/PigMain	unk/DwfMain	manual	0	0			
+001606EC	unk/DwfMain	unk/DwfOutAtkFar	likely	0	0			
+00161230	unk/DwfOutAtkFar	unk/DwfOutFort	manual	0	0			
+0016265C	unk/DwfOutFort	emy/emy_main	likely	0	0			
+00165010	emy/emy_main	unk/EmyOut	likely	0	6.1			
+00166AD0	unk/EmyOut	unk/00166AD0	likely	0	9.8	00166A74->00166AD0		1 call(s) over <= 4 functions cross it
+001693A4	unk/00166AD0	unk/001693A4	likely	0	5.5			
+0016A8A4	unk/001693A4	unk/Eff0	likely	0	3.4	0016A8A4->0016A594		1 call(s) over <= 4 functions cross it
+0016EB00	unk/Eff0	unk/EffBreath2Prim	likely	2	13.5			2 .rodata reference(s) to the other side's .rodata, e.g. 0x0016F3C8 -> 0x002F2200; unk/EffBreath2Prim declares func 0x0016AE00 of unk/Eff0 throw()
+001702E4	unk/EffBreath2Prim	unk/EffFire1	likely	0	13.2	001703C0->00170158		1 call(s) over <= 4 functions cross it
+00172E4C	unk/EffFire1	unk/EffLight2	manual	0	1.9			
+00176A34	unk/EffLight2	unk/EffMan	manual	0	1.2			
+001787B0	unk/EffMan	unk/EffWater1	likely	0	3.1			
+0017B7CC	unk/EffWater1	unk/SctLayer	family	0	12.8	0017B5E0->0017B7CC 0017B5E0->0017B918 0017B6D4->0017BA54 0017B6D4->0017BB50		4 call(s) over <= 4 functions cross it
+0017C60C	unk/SctLayer	unk/WrdSrv	family	0	15.3	0017C5B0->0017C754		1 call(s) over <= 4 functions cross it
+0017F0D0	unk/WrdSrv	snd/sndman	manual	0	0			
+001809D8	snd/sndman	snd/rxmpeg	likely	0	16.0		00180230..00181C14	
+001830FC	snd/rxmpeg	snd/unitque	likely	0	2.5		001825E4..001830FC	
+001831A8	snd/unitque	msg/msgman	likely	0	2.5		001830FC..00183DB0	
+001875C0	msg/msgman	mcd/mcdman	likely	0	0		00184A94..00187A28	
+0018BB28	mcd/mcdman	spr/sprman	likely	0	0		0018A50C..0018BCC0	
+0018BD94	spr/sprman	unk/0018BD94	likely	0	3.4			
+0018F6DC	unk/0018BD94	spr/sprtexture	likely	0	10.5			
+001916C4	spr/sprtexture	unk/mnuBase	likely	0	12.0	00191684->00191718		1 call(s) over <= 4 functions cross it
+0019397C	unk/mnuBase	unk/MnuPBook	manual	0	20.3			
+00198318	unk/MnuPBook	unk/MnuDiary	likely	0	14.2			
+001A066C	unk/MnuDiary	mnu/mnuselect	likely	0	0			
+001A0950	mnu/mnuselect	mnu/mnudlg	likely	0	7.3	001A074C->001A0950	001A08D4..001A4DB8	1 call(s) over <= 4 functions cross it
+001A4E88	mnu/mnudlg	mnu/mnusvld	manual	0	18.1	001A4FF0->001A4DB8 001A5034->001A4E34	001A4DB8..001A5AF4	2 call(s) over <= 4 functions cross it
+001A90EC	mnu/mnusvld	unk/001A6830	manual	0	3.1			
+001B64C4	unk/001A6830	unk/001B64C4	manual	0	19.2			unk/001B64C4 declares func 0x001AF5E0 of unk/001A6830 throw(); unk/001B64C4 declares func 0x001B1B34 of unk/001A6830 throw()
+001BDAE4	unk/001B64C4	mnu/mnuSelectLanguage	manual	0	0			
+001BE2CC	mnu/mnuSelectLanguage	unk/001BE2CC	manual	0	0			
+001C0D44	unk/001BE2CC	game/gamman	manual	0	2.5			
+001D1BEC	game/gamman	unk/001D1BEC	likely	0	50.8			
+001D3B44	unk/001D1BEC	unk/001D3B44	manual	0	14.2			unk/001D3B44 declares func 0x001D1C80 of unk/001D1BEC throw(); unk/001D3B44 declares func 0x001D1D5C of unk/001D1BEC throw(); unk/001D3B44 declares func 0x001D2B8C of unk/001D1BEC throw()
+001D5610	unk/001D3B44	game/gamstat	conflict	1	17.7			1 .rodata reference(s) to the other side's .rodata, e.g. 0x001D544C -> 0x002FC1D8
+001D859C	game/gamstat	game/gamtrg	manual	1	9.8		001D84C8..001DD558	1 .rodata reference(s) to the other side's .rodata, e.g. 0x001D9B2C -> 0x002FC418
+001E0BB0	game/gamtrg	game/gamsnd	likely	0	3.0	001DEC14->001E0C2C	001DD558..001E0F1C	1 call(s) over <= 4 functions cross it
+001E7F28	game/gamsnd	unk/TskMtnMove	manual	0	6.2			
+001E9A3C	unk/TskMtnMove	unk/TskMsgMan	manual	0	6.2			
+001F59AC	unk/TskMsgMan	unk/DisplayMessage	likely	0	0			
+001F6CB8	unk/DisplayMessage	unk/SeManager	family	0	2.5			
+001F6F4C	unk/SeManager	unk/VoiceManager	family	0	9.2	001F6EF0->001F723C		1 call(s) over <= 4 functions cross it
+001F7570	unk/VoiceManager	task/tsk_scene	likely	0	16.0	001F73E8->001F7644		1 call(s) over <= 4 functions cross it
+001F8FB8	task/tsk_scene	unk/TskSnd	manual	0	0.6			
+001F985C	unk/TskSnd	unk/TskAttack	manual	0	0.6			
+001F9E38	unk/TskAttack	unk/TskDamage	manual	0	0.6			
+001FBBA4	unk/TskDamage	unk/TskCamera	manual	0	3.1			
+001FC47C	unk/TskCamera	task/naga_chunk	manual	0	2.5			
+001FCC20	task/naga_chunk	task/tsk_bg_load	likely	0	2.5		001FCB14..001FD008	
+001FD424	task/tsk_bg_load	unk/001FD424	manual	0	2.5			
+0020067C	unk/001FD424	unk/TskEnemyMove	manual	0	0			
+00203468	unk/TskEnemyMove	unk/TskEnemyTurn	manual	0	0			
+002039A4	unk/TskEnemyTurn	unk/002039A4	likely	0	5.4			
+002043DC	unk/002039A4	unk/002043DC	anchor	0	5.6			
+00204BF8	unk/002043DC	system/sysnowloading	likely	0	3.4			
+0020D624	system/sysnowloading	sequence/sequence	likely	0	0		002052AC..0020E690	
+0020ED9C	sequence/sequence	unk/0020ED9C	likely	0	2.2			
+002155F4	unk/0020ED9C	unk/002155F4	anchor	0	0			
+00215A30	unk/002155F4	unk/00215A30	anchor	0	0			
+00215AE8	unk/00215A30	debug/mimu_debug	likely	0	0			
+0021614C	debug/mimu_debug	debug/motnamecnv0	likely	0	0		00215E1C..00216184	
+002162E0	debug/motnamecnv0	debug/motnamecnv	likely	0	0		0021628C..002163AC	
+00216690	debug/motnamecnv	unk/00216690	likely	0	0			
+00216728	unk/00216690	debug/naga_debug	certain	0	0			
+00216828	debug/naga_debug	unk/EventTestTask	manual	1	0			1 .rodata reference(s) to the other side's .rodata, e.g. 0x00216828 -> 0x00301AF8
