@@ -391,7 +391,124 @@ extern "C" void func_0013B650(MagScene *scene, MagSceneSortItem *theArray, int t
 INCLUDE_ASM("asm/nonmatchings/mag/magscenerender", func_0013B650);
 #endif
 
+// NON_MATCHING: 268/275 differ, 2 relocs differ (size 0x44C, game 0x448), 121 edits
+#ifdef NON_MATCHING
+extern "C" void func_0013B870(MagScene *scene, DogActor *actor, void *arg2)
+{
+    const int tbl[4] = { 0, 2, 1, 0 };
+    float pos[4];
+    float rot[4];
+    float scale[4];
+    float *pPos = pos;
+
+    pPos[0] = actor->m_pos.m_x;
+    pPos[1] = actor->m_pos.m_y;
+    pPos[2] = actor->m_pos.m_z;
+    int ax = tbl[scene->m_unk85494];
+    scene->getCamera()->transform();
+
+    if (!(pPos[ax] > *(float *)scene->m_unk85498
+              ? scene->m_soundTransform.m_mat[3][ax] < *(float *)scene->m_unk85498
+              : scene->m_soundTransform.m_mat[3][ax] > *(float *)scene->m_unk85498)) {
+        DogEntityEx *root = actor;
+        while (root->getParent() != 0) {
+            root = root->getParent();
+        }
+
+        float *pScale = scale;
+        DogVector *camPos = &scene->m_soundTransform.m_pos;
+        DogVector *camRot = &scene->m_soundTransform.m_rot;
+        pPos[0] = root->m_pos.m_x;
+        pPos[1] = root->m_pos.m_y;
+        pPos[2] = root->m_pos.m_z;
+        rot[0] = root->m_rot.m_x;
+        rot[1] = root->m_rot.m_y;
+        rot[2] = root->m_rot.m_z;
+        pScale[0] = root->m_scale.m_x;
+        pScale[1] = root->m_scale.m_y;
+        pScale[2] = root->m_scale.m_z;
+
+        if (scene->m_unk85494 != 2) {
+            pPos[3] = pPos[ax];
+            pPos[ax] -= 2.0f * (pPos[ax] - *(float *)scene->m_unk85498);
+            root->m_pos.m_x = pPos[0];
+            root->m_pos.m_y = pPos[1];
+            root->m_pos.m_z = pPos[2];
+            root->m_dirty = 1;
+
+            float tmpRot = rot[1];
+            rot[3] = tmpRot;
+            rot[1] = -tmpRot;
+            root->m_rot.m_x = rot[0];
+            root->m_rot.m_y = rot[1];
+            root->m_rot.m_z = rot[2];
+            root->normalizeRot();
+            root->m_dirty = 1;
+
+            float tmpScale = pScale[ax];
+            pScale[3] = tmpScale;
+            pScale[ax] = -tmpScale;
+            root->m_scale.m_x = pScale[0];
+            root->m_scale.m_y = pScale[1];
+            root->m_scale.m_z = pScale[2];
+            root->m_dirty = 1;
+
+            actor->vfunc12(arg2, camRot, camPos);
+
+            pPos[ax] = pPos[3];
+            root->m_pos.m_x = pPos[0];
+            root->m_pos.m_y = pPos[1];
+            root->m_pos.m_z = pPos[2];
+            root->m_dirty = 1;
+
+            rot[1] = rot[3];
+            root->m_rot.m_x = rot[0];
+            root->m_rot.m_y = rot[1];
+            root->m_rot.m_z = rot[2];
+            root->normalizeRot();
+            root->m_dirty = 1;
+
+            pScale[ax] = pScale[3];
+            root->m_scale.m_x = pScale[0];
+            root->m_scale.m_y = pScale[1];
+            root->m_scale.m_z = pScale[2];
+            root->m_dirty = 1;
+        } else {
+            root->transform();
+            pPos[3] = pPos[ax];
+            pPos[ax] -= 2.0f * (root->m_mat[3][ax] - *(float *)scene->m_unk85498);
+            root->m_pos.m_x = pPos[0];
+            root->m_pos.m_y = pPos[1];
+            root->m_pos.m_z = pPos[2];
+            root->m_dirty = 1;
+
+            float tmpScale = pScale[ax];
+            pScale[3] = tmpScale;
+            pScale[ax] = -tmpScale;
+            root->m_scale.m_x = pScale[0];
+            root->m_scale.m_y = pScale[1];
+            root->m_scale.m_z = pScale[2];
+            root->m_dirty = 1;
+
+            actor->vfunc12(arg2, camRot, camPos);
+
+            pPos[ax] = pPos[3];
+            root->m_pos.m_x = pPos[0];
+            root->m_pos.m_y = pPos[1];
+            root->m_pos.m_z = pPos[2];
+            root->m_dirty = 1;
+
+            pScale[ax] = pScale[3];
+            root->m_scale.m_x = pScale[0];
+            root->m_scale.m_y = pScale[1];
+            root->m_scale.m_z = pScale[2];
+            root->m_dirty = 1;
+        }
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/mag/magscenerender", func_0013B870);
+#endif
 
 extern "C" void func_0013BCB8(void) {
 }
