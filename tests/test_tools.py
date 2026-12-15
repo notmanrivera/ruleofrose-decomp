@@ -1039,6 +1039,19 @@ def heap_canary_pads_are_fixed_and_functions_split():
     s = "\t.file 1 \"a.cpp\"\n\t.ent f\nf:\n\tjr $31\n\t.end f\n\t.ent g\ng:\n\tnop\n\t.end g\n"
     fns = hc.functions(s)
     assert list(fns) == ["f", "g"] and fns["f"] == ["f:", "\tjr $31", "\t.end f"], fns
+
+
+@case
+def heap_canary_failed_compiles_are_not_ok_and_files_stay_off_the_mount():
+    # 2026-12-15: on a Windows bind mount every padded compile failed
+    # (EOVERFLOW on /work/build/...), so the check never ran; that must exit
+    # 2 and say so, and the pads must live outside the repo (the mount)
+    import heap_canary as hc
+    text, code = hc.summary(10, 3, 0, 60, 80)
+    assert code == 2 and "NOT RUN" in text and "(OK)" not in text, text
+    assert hc.summary(10, 3, 4, 0, 80)[1] == 1
+    assert hc.summary(10, 3, 0, 0, 80) == ("10 files x 2 modes x 3 pads: 0 functions changed (OK)", 0)
+    assert str(hc.OUT) == "/tmp/heap_canary" and hc.ROOT not in hc.OUT.parents
 # ---- task 23: tools/tu_nothrow.py and tools/tu_bounds.py ----
 
 @case

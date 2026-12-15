@@ -12,10 +12,18 @@ each file to asm as the build does (both modes: with and without
 -DNON_MATCHING), then again with a header of unused extern declarations
 forced in first (-include), and fails if any function's asm differs.
 
+Pads and outputs live under /tmp/heap_canary, never on the bind mount: the
+32-bit cc1plus cannot stat files on a Windows drive ("Value too large for
+defined data type"), and docker/ee-cc's mirror (EE_CC_MIRROR=1, set by
+tools/dock on Windows) only copies src/, include/ and matching/. The path
+is fixed because the compiler interns it: another path is another canary.
+
 The default pads and files are ones that changed matched or NON_MATCHING
 code with the stock compiler (task 24): `--compiler ee-gcc2.96-stock` must
 fail, and does, which shows the check can see the bug. Exit 0: no change.
-Exit 1: functions changed (listed). Runs in the ror-build image (ee-cc).
+Exit 1: functions changed (listed). Exit 2: a compile failed, so the check
+did not run (never read that as "no change"). Runs in the ror-build image
+(ee-cc).
 """
 import argparse
 import os
@@ -31,7 +39,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import configure  # noqa: E402
 
 ROOT = configure.ROOT
-OUT = ROOT / "build/heap_canary"
+OUT = Path("/tmp/heap_canary")        # not under /work: see the docstring
 # Files whose functions moved with a pad or a rename under the stock compiler
 FILES = ["unk/TskMtnMove", "unk/001693A4", "unk/001A6830", "game/gamman", "system/sysnowloading",
          "unk/MnuDiary", "mcd/mcdman", "mnu/mnuSelectLanguage", "utl/utlgame", "unk/TskMsgMan"]
@@ -95,7 +103,7 @@ def main():
         for mode, flag in (("norm", ""), ("nm", "-DNON_MATCHING")):
             for s in [None, *a.pads]:
                 extra = flag + (f" -include {pads[s]}" if s is not None else "")
-                tag = "base" if s is None else f"pad{s}"
+                tag = "base" if s is None else f"p{s:03d}"   # same length: the -o path is interned too
                 jobs.append((f, mode, tag, OUT / mode / tag / f"{f.replace('/', '__')}.s", extra))
     for *_, out, _ in jobs:
         out.parent.mkdir(parents=True, exist_ok=True)
@@ -115,7 +123,7 @@ def main():
             if base is None:
                 continue
             for s in a.pads:
-                other = asm.get((f, mode, f"pad{s}"))
+                other = asm.get((f, mode, f"p{s:03d}"))
                 if other is None:
                     continue
                 diff = sorted(k for k in base.keys() | other.keys() if base.get(k) != other.get(k))
@@ -124,12 +132,25 @@ def main():
         print(f"compile failed: {ln}")
     for ln in changed:
         print(f"changed: {ln}")
-    n = len(files)
-    print(f"{n} files x 2 modes x {len(a.pads)} pads: {len(changed)} functions changed, "
-          f"{len(failed)} compiles failed{'' if changed or failed else ' (OK)'}")
-    if not changed and not failed:
+    if not failed and not any(asm.values()):
+        failed.append("no function in any output (is this the ror-build image?)")
+    text, code = summary(len(files), len(a.pads), len(changed), len(failed), len(jobs))
+    print(text)
+    if code == 0:
         shutil.rmtree(OUT, ignore_errors=True)
-    sys.exit(1 if changed or failed else 0)
+    sys.exit(code)
+
+
+def summary(n_files, n_pads, n_changed, n_failed, n_jobs):
+    """(last line, exit status). A failed compile means the comparison did
+    not happen for that file, so it is never reported as "no change"."""
+    head = f"{n_files} files x 2 modes x {n_pads} pads"
+    if n_failed:
+        return (f"{head}: CHECK NOT RUN for {n_failed} of {n_jobs} compiles (they failed); "
+                f"{n_changed} functions changed among the rest", 2)
+    if n_changed:
+        return f"{head}: {n_changed} functions changed (FAIL)", 1
+    return f"{head}: 0 functions changed (OK)", 0
 
 
 if __name__ == "__main__":

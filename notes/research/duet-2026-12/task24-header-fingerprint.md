@@ -183,6 +183,41 @@ prefix" mark); use it as `la_force.py list` prints it.
 Whether any live function MATCHES with a refusal can only be seen against
 the game's bytes: commands below.
 
+## Results on the game's ELF (Claude Code, 2026-12-15)
+
+- Image built with the expected hashes; full build with the patched
+  compiler OK (2326/2326), normal build unchanged.
+- The 4 NON_MATCHING drafts, stock -> patched, edits: func_001C2F50
+  574 -> 570, func_0020A368 124 -> 93, func_001AF5E0 117 -> 97,
+  func_0019DCBC 91 -> 95. Three got closer, one slightly further.
+- Refused vs legal (step 5, 13 files): nothing reaches MATCH.
+- Worse when refused, so "legal" is right and the gap is in the C:
+  func_002107AC 1 -> 10, func_001D8F04 2 -> 9, func_00142908 3 -> 21,
+  func_0011DD40 4 -> 16, func_00191DC8 3 -> 5, func_00169F94 33 -> 55,
+  func_0016A1DC 33 -> 52, func_001D4370 6 -> 10. This covers every
+  notes/HARD.md "hi16" row tested (00169F94, 0016A1DC, 001D4370,
+  00191DC8): the hoisted `%hi` there is not the compiler's choice. Look
+  for it in the source shape instead.
+- Closer when refused, none matching: game/gamtrg func_001D95C4 11 -> 7,
+  func_001DBC5C 29 -> 24, func_001DBB74 30 -> 29; game/gamman
+  func_001C65E8 12 -> 8; unk/MnuDiary func_0019DCBC 95 -> 91,
+  func_0019C16C 147 -> 145. In the 4 best, refusing one symbol gives the
+  same result as refusing all of them.
+
+What the 6 "closer" ones mean: in each, the game builds at least one
+address with `lui`/`addiu`/`addu` where our C lets combine fold it. The
+original compiler on SCE's hosts refused an address only through a stale
+negative CONST_INT word, which is rare (1 case in 16 pads here). The
+likelier cause is the original source: the address computed apart from
+the access (a pointer local such as `T *tab = D_x;`, `&D_x[i]` taken once,
+or the base passed in), which gives the same unfolded shape and can be
+written in C. The remaining edits (4 to 140) are other differences, so
+none of them is one refusal away from matching. Worth a try where the gain
+is large relative to the rest: func_001D95C4 (11 -> 7) and func_001C65E8
+(12 -> 8). Use `la_force.py list` to get the symbol, then write that
+access through a pointer local. Do not commit a refusal (ee-gcc2.96-force)
+into the build for these.
+
 ## Patches (git format-patch, on 6dd4ef5)
 
 1. **docker: make ee-gcc 2.96 independent of the host's heap addresses**
@@ -259,6 +294,11 @@ tools/selftest.sh: OK. rules_check: none worse. layout_check needs Docker
        tools/dock python3 tools/heap_canary.py
        tools/dock python3 tools/heap_canary.py --compiler ee-gcc2.96-stock   # must fail
        tools/dock python3 tools/heap_canary.py --all
+
+   Exit 0 = no change, 1 = functions changed, 2 = compiles failed (check
+   not run). Pads and outputs are under /tmp/heap_canary inside the
+   container, so it also runs on a Windows bind mount (the first version
+   put them under /work/build, where the 32-bit cc1plus gets EOVERFLOW).
 
 5. Live near misses, refused vs legal (NM attempts):
 
