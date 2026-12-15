@@ -935,5 +935,44 @@ def shapes_reads_match_py_diff():
     assert res[0].sid == "S-signed", [f.sid for f in res]
 
 
+@case
+def shapes_raw_address_is_not_a_call_mismatch():
+    # 2026-12-14 measurement: the game's call shows `0x00237F90`, ours the
+    # symbol at that address (rxSndSetOutputMode): the same function, not W-call
+    import shapes
+    shapes._load_names()
+    shapes._NAMES["rxSndSetOutputMode"] = "0x00237F90"
+    shapes._NAMES["rxSndSetInputMode"] = "0x00237FE0"
+    body = ("addiu $sp, $sp, -0x10\nsd $ra, 0x0($sp)\n{c}\nnop\nld $ra, 0x0($sp)\n"
+            "jr $ra\naddiu $sp, $sp, 0x10")
+    raw = body.format(c="jal 0x00237F90")
+    named = body.format(c="jal func_000000  # R_MIPS_26 rxSndSetOutputMode")
+    other = body.format(c="jal func_000000  # R_MIPS_26 rxSndSetInputMode")
+    for g, o in ((raw, named), (named, raw)):
+        assert "W-call" not in _shapes(g, o), _shapes(g, o)
+    assert "W-call" in _shapes(raw, other), _shapes(raw, other)
+
+
+@case
+def shapes_unlinked_section_offset_is_not_imm():
+    # ours is an unlinked object: `addiu ... # .rodata+0x4D8` holds an offset in
+    # our own section, the game's the linked address; not a wrong constant
+    g = "lui $a2, 0x30\naddiu $a2, $a2, -0x4C18\njr $ra\nnop"
+    o = "lui $a2, 0x30  # .rodata+0x4D8\naddiu $a2, $a2, -0x4768  # .rodata+0x4D8\njr $ra\nnop"
+    assert "S-imm" not in _shapes(g, o), _shapes(g, o)
+
+
+@case
+def shapes_likely_count_with_shifted_slot():
+    # `bnez` + `addiu` in the game, `bnel` with a hoisted `lui` in its slot in
+    # ours: the later instructions shift by one and the two branches are not
+    # paired by position, but the count of branch-likely differs
+    g = ("lw $v0, 0x0($a0)\nbnez $v0, . + 4 + (0x4 << 2)\naddiu $v1, $zero, 0x1\n"
+         "lw $v0, 0x4($a0)\nsw $v1, 0x8($a0)\naddu $v0, $v0, $v1\nsw $v0, 0xC($a0)\njr $ra\nnop")
+    o = ("lw $v0, 0x0($a0)\nbnel $v0, $zero, . + 4 + (0x5 << 2)\nlui $a1, 0x6F\n"
+         "lw $v1, 0x4($a0)\naddiu $v0, $zero, 0x1\nsw $v0, 0x8($a0)\naddu $v0, $v1, $v0\nsw $v0, 0xC($a0)\njr $ra\nnop")
+    assert "S-likely" in _shapes(g, o)[:3], _shapes(g, o)
+
+
 if __name__ == "__main__":
     sys.exit(1 if FAILS else 0)

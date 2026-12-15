@@ -199,6 +199,35 @@ def _sym(tok):
     return t
 
 
+_SYM_LINE = re.compile(r"^\s*([A-Za-z_][\w$.@<>:,~*&-]*)\s*=\s*(0x[0-9A-Fa-f]+)\s*;")
+_NAMES = {}      # symbol name -> "0x%08X", from symbols/symbol_addrs.txt and config/symbol_addrs_manual.txt
+_NAMES_LOADED = [False]
+
+
+def _load_names():
+    """Names of linked symbols, so a raw address on one side and the name at
+    that address on the other compare equal (not a W-call)."""
+    if _NAMES_LOADED[0]:
+        return _NAMES
+    _NAMES_LOADED[0] = True
+    for rel in ("symbols/symbol_addrs.txt", "config/symbol_addrs_manual.txt"):
+        try:
+            for line in (ROOT / rel).read_text(encoding="utf-8", errors="replace").splitlines():
+                m = _SYM_LINE.match(line)
+                if m:
+                    _NAMES[m.group(1)] = "0x%08X" % int(m.group(2), 16)
+        except OSError:
+            pass
+    return _NAMES
+
+
+def _canon(sym):
+    """The address form of a symbol when its name is a known one."""
+    if not sym or sym.startswith("0x"):
+        return sym
+    return _load_names().get(sym, sym)
+
+
 REL_NOTE = re.compile(r"#\s*(?:R_MIPS_(?P<kind>\w+)\s+)?(?P<sym>[^\s(]+)")
 
 
@@ -446,7 +475,7 @@ def _known(sym):
 
 
 def _calls(seq):
-    return [i.sym for i in seq if i.mn == "jal" or (i.mn == "j" and i.sym)]
+    return [_canon(i.sym) for i in seq if i.mn == "jal" or (i.mn == "j" and i.sym)]
 
 
 def _jumptable(seq):
@@ -455,7 +484,7 @@ def _jumptable(seq):
 
 def _tail(seq):
     """The tail-called symbols (a `j` to a function, not a local jump)."""
-    return sorted(str(i.sym) for i in seq if i.mn == "j" and i.sym)
+    return sorted(str(_canon(i.sym)) for i in seq if i.mn == "j" and i.sym)
 
 
 def _backward(seq):
@@ -500,6 +529,14 @@ def analyse(game, ours):
         f.score += score
         if ev and len(f.evidence) < 6:
             f.evidence.append(ev)
+
+    # our `lui/addiu/lw ... # .rodata+0x4E8` carries an offset inside our own
+    # unlinked section: the game's linked address for the same instruction
+    # (same mnemonic and registers) cannot be compared by its immediate either
+    sec = {(x.mn,) + tuple(x.regs()) for x in ours if x.rel == "sec"}
+    if sec:
+        game = [Insn(x.mn, x.ops, x.raw, x.target, x.sym, "sec")
+                if x.rel is None and (x.mn,) + tuple(x.regs()) in sec else x for x in game]
 
     gk = [x.key() for x in game]
     ok = [x.key() for x in ours]
@@ -565,7 +602,8 @@ def analyse(game, ours):
         while k < n:
             a, b = game[i1 + k], ours[j1 + k]
             if _cmpform(a) == _cmpform(b):
-                if a.sym and b.sym and a.sym != b.sym and _known(a.sym) and _known(b.sym):
+                if (a.sym and b.sym and _canon(a.sym) != _canon(b.sym)
+                        and _known(_canon(a.sym)) and _known(_canon(b.sym))):
                     hit("W-call", 3 if a.mn in ("jal", "j") else 1, f"game {a.raw} | ours {b.raw}")
                 k += 1
                 continue
@@ -603,6 +641,10 @@ def analyse(game, ours):
                         for x, y in zip(br, ar):
                             if x != y:
                                 regmap[x][y] += 1
+                elif a.rel == "sec" or b.rel == "sec":
+                    # the other side's immediate is an offset inside an unlinked
+                    # section (`# .rodata+0x4E8`): it cannot equal the game's
+                    pass
                 elif not ((_stack(a) or "sp" in ar) and _frame(game) != _frame(ours)):
                     hit("S-imm", 0.5, f"game {a.raw} | ours {b.raw}")
             k = e
@@ -702,6 +744,11 @@ def analyse(game, ours):
         flips = [(a, b) for a, b in zip(pg, po) if a != b and {a, b} in ({"beq", "bne"}, {"blez", "bgtz"}, {"bltz", "bgez"})]
         if flips:
             hit("S-blocks", 2.5, f"{len(flips)} branch(es) test the opposite sense (the blocks are laid out the other way)")
+    # branch-likely count: a likely branch's slot fill shifts the listings, so
+    # the two branches are not paired by position (bnez | bnel + hoisted lui)
+    lg, lo_ = sum(x.mn in LIKELY for x in game), sum(x.mn in LIKELY for x in ours)
+    if lg != lo_ and "S-likely" not in F:
+        hit("S-likely", 4.5, f"branch-likely (bnel/beql...): game {lg}, ours {lo_}")
     cg, co = _calls(game), _calls(ours)
     kg, ko = [c for c in cg if _known(c)], [c for c in co if _known(c)]
     if len(cg) != len(co) or (len(kg) == len(cg) and len(ko) == len(co) and
@@ -784,7 +831,7 @@ def _cmpform(x):
     (pairs rebuilt from history) compares by registers only."""
     if x.rel == "sec":
         return (x.mn,) + tuple(x.regs())
-    return x.full() + ((x.sym,) if x.sym and x.mn in ("jal", "j") and _known(x.sym) else ())
+    return x.full() + ((_canon(x.sym),) if x.sym and x.mn in ("jal", "j") and _known(_canon(x.sym)) else ())
 
 
 def _loose(x):
