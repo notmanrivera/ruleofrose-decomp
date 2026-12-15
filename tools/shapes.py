@@ -100,6 +100,30 @@ SHAPES = {
                "prototype order"),
     "S-imm": ("Only constants or field offsets differ",
               "a constant or a member offset in the source is off: fix the class layout or the literal"),
+    "S-ctor": ("Construction or destruction differs (ctor/dtor, operator new, __builtin_delete)",
+               "write the real constructor/destructor (placement new, `virtual ~T()`, an inline new-wrapper), "
+               "keep vtable stores first, the deleting destructor's `__builtin_delete` as a tail call"),
+    "S-dup-arm": ("A block the game repeats in each arm, ours has once (or the reverse)",
+                  "write the statements in each arm/case (duplicate the tail) so nothing is merged or hoisted; "
+                  "or give the arms their own labels to stop cross-jumping"),
+    "S-lib": ("A library function called where ours is inlined, or the reverse (str*/mem*/snprintf/tolower)",
+              "include the SDK/libc header for the real prototype or builtin (sdk/string.h, ctype.h); "
+              "pass the constant size to memcpy; give snprintf all its arguments"),
+    "S-assert": ("An ror_assert call differs: line number, string or presence",
+                 "reproduce the assert with #line and the ASSERT macro: the exact expression text, file path "
+                 "and the line of the original; asserts inside inline helpers move with them"),
+    "S-dead": ("A branch over only its delay slot (dead code the game kept)",
+               "the game's source had a dead test or an empty arm: re-test a value under the outer check, "
+               "keep an empty `case`, a stray `;` loop body or a dead `else`"),
+    "S-twin": ("The function has the shape of an already matched sibling (no asm symptom of its own)",
+               "start from the matched twin (tools/twins.py): same locals, order, helpers and types; change "
+               "only what the game's asm shows"),
+    "S-pin": ("Natural forms exhausted: one register left in the wrong place",
+              "PS2_REG(\"$N\") on a local (include/target.h) as a last resort, after S-regs; "
+              "recorded as a match under the owner's policy"),
+    "W-rodata": ("The function matches but its .rodata (literals, strings, tables) does not",
+                 "literal first-use order, a dead string, an unlabelled piece after the literals, "
+                 ".align of the next INCLUDE_RODATA (tools/rodata_align_fix.py)"),
     "W-call": ("A call goes to another function",
                "a wrong declaration or name: check symbols/symbol_addrs.txt (and config/symbol_addrs_manual.txt) and the callee's real "
                "symbol (main/__main, an alias) before touching the code"),
@@ -478,6 +502,58 @@ def _calls(seq):
     return [_canon(i.sym) for i in seq if i.mn == "jal" or (i.mn == "j" and i.sym)]
 
 
+_ADDR_NAME = {}
+
+
+def _name(sym):
+    """The name of a linked address (when the symbol files have one)."""
+    if not _ADDR_NAME:
+        for n, a in _load_names().items():
+            _ADDR_NAME.setdefault(a, n)
+    return _ADDR_NAME.get(sym, sym)
+
+
+# constructors (__<len>Class), destructors (_$_<len>Class), operator new/delete
+CTOR_CALL = re.compile(r"^(__\d|_\$_\d|__nw|__dl|__vc|__builtin_(vec_)?(new|delete))")
+LIB_CALLS = {"memcpy", "memset", "memcmp", "memmove", "strlen", "strcmp", "strncmp", "strcpy", "strncpy",
+             "strcat", "strchr", "snprintf", "sprintf", "vsnprintf", "tolower", "toupper", "isupper",
+             "islower", "strcpyn", "strcpynlower", "snprintf_char"}
+
+
+def _asserts(seq):
+    """The line number (`addiu $a1, $zero, N` next to the call) of each call
+    to ror_assert, in order."""
+    out = []
+    for k, i in enumerate(seq):
+        if i.mn != "jal" or not i.sym or _name(_canon(i.sym)) != "ror_assert":
+            continue
+        line = None
+        for j in range(max(0, k - 6), min(len(seq), k + 2)):
+            x = seq[j]
+            if x.mn == "li" and len(x.ops) == 2 and x.ops[0] == "a1" and isinstance(x.ops[1], int):
+                line = x.ops[1]
+            elif x.mn == "addiu" and len(x.ops) == 3 and x.ops[:2] == ("a1", "zero") and isinstance(x.ops[2], int):
+                line = x.ops[2]
+        out.append(line)
+    return out
+
+
+def _dead_branches(seq):
+    """Plain branches that jump over only their own delay slot (a branch-likely
+    there is one conditional instruction, not dead code)."""
+    return sum(1 for k, i in enumerate(seq) if i.mn in BRANCH and i.mn not in LIKELY and i.target == k + 2)
+
+
+def _triples(seq):
+    """Runs of three instructions (registers apart) that hold a store or a call."""
+    forms = [_loose(x) for x in seq]
+    out = collections.Counter()
+    for k in range(len(seq) - 2):
+        if any(x.mn in STORES or x.mn in ("jal", "jalr") for x in seq[k:k + 3]):
+            out[tuple(forms[k:k + 3])] += 1
+    return out
+
+
 def _jumptable(seq):
     return _count(seq, lambda i: i.mn == "jr" and i.ops and i.ops[0] != "ra")
 
@@ -755,12 +831,39 @@ def analyse(game, ours):
                               collections.Counter(kg) != collections.Counter(ko)):
         extra_g = collections.Counter(kg) - collections.Counter(ko)
         extra_o = collections.Counter(ko) - collections.Counter(kg)
+        names = [(s, _name(c)) for s, ex in (("game", extra_g), ("ours", extra_o)) for c in ex]
+        ctors = [f"{s} {n}" for s, n in names if CTOR_CALL.match(n)]
+        libs = [f"{s} {n}" for s, n in names if n in LIB_CALLS]
+        if ctors:
+            hit("S-ctor", 4, "construction/destruction calls differ: " + ", ".join(ctors[:4]))
+        if libs:
+            hit("S-lib", 4, "library calls differ: " + ", ".join(libs[:4]))
         if len(cg) == len(co):
-            hit("W-call", 4, f"calls differ: game {sorted(extra_g)} where ours has {sorted(extra_o)}")
-        else:
+            if not (ctors or libs) or len(names) > len(ctors) + len(libs):
+                hit("W-call", 4, f"calls differ: game {sorted(_name(c) for c in extra_g)} "
+                                 f"where ours has {sorted(_name(c) for c in extra_o)}")
+        elif not (ctors or libs) or len(names) > len(ctors) + len(libs):
             hit("S-inline", 3, f"calls: game {len(cg)}, ours {len(co)}"
-                               + (f"; only the game calls {sorted(extra_g)[:3]}" if extra_g else "")
-                               + (f"; only ours calls {sorted(extra_o)[:3]}" if extra_o else ""))
+                               + (f"; only the game calls {sorted(_name(c) for c in extra_g)[:3]}" if extra_g else "")
+                               + (f"; only ours calls {sorted(_name(c) for c in extra_o)[:3]}" if extra_o else ""))
+    # assert calls: a different line number or an assert on one side only
+    ag, ao = _asserts(game), _asserts(ours)
+    if len(ag) != len(ao):
+        hit("S-assert", 3, f"ror_assert calls: game {len(ag)}, ours {len(ao)}")
+    elif ag != ao:
+        hit("S-assert", 6, f"assert line numbers differ: game {ag[:4]}, ours {ao[:4]}")
+    # a branch over its own delay slot only: dead code the game kept
+    dg, do_ = _dead_branches(game), _dead_branches(ours)
+    if dg != do_:
+        hit("S-dead", 5.5, f"branches over only their delay slot: game {dg}, ours {do_}")
+    # a block that the game repeats where ours has it once (the arms each
+    # carry the statements, nothing was merged)
+    if 0 < len(game) - len(ours) <= 12:
+        tg, to = _triples(game), _triples(ours)
+        rep = [t for t in tg if tg[t] >= 2 and tg[t] > to.get(t, 0)]
+        if rep:
+            hit("S-dup-arm", 2.5, f"the game repeats a block ours has once: {_fmt(rep[0][0])} ... "
+                                  f"x{tg[rep[0]]} in the game, x{to.get(rep[0], 0)} in ours")
     lg_, lo_ = _loops(game), _loops(ours)
     if lg_ and lo_ and lg_ != lo_:
         hit("S-loop", 3, f"loop form: game {lg_[:2]}, ours {lo_[:2]}")

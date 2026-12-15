@@ -974,5 +974,59 @@ def shapes_likely_count_with_shifted_slot():
     assert "S-likely" in _shapes(g, o)[:3], _shapes(g, o)
 
 
+def _fn(body):
+    return ("addiu $sp, $sp, -0x20\nsd $ra, 0x0($sp)\n" + body +
+            "\nnop\nld $ra, 0x0($sp)\njr $ra\naddiu $sp, $sp, 0x20")
+
+
+@case
+def shapes_ctor_and_library_calls():
+    # 2026-12-14 catalog harvest: a constructor call only on one side is
+    # S-ctor, a libc call only on one side is S-lib (not S-inline / W-call)
+    ctor = _shapes(_fn("lw $v0, 0x0($a0)"), _fn("jal func_000000  # R_MIPS_26 __8DogModel"))
+    assert ctor[0] == "S-ctor", ctor
+    lib = _shapes(_fn("jal func_000000  # R_MIPS_26 strlen"), _fn("lbu $v0, 0x0($a0)"))
+    assert lib[0] == "S-lib", lib
+    # a plain callee swap is still W-call
+    assert "W-call" in _shapes(_fn("jal func_000000  # R_MIPS_26 foo"), _fn("jal func_000000  # R_MIPS_26 bar"))
+
+
+@case
+def shapes_assert_line_differs():
+    import shapes
+    shapes._load_names()
+    shapes._NAMES["ror_assert"] = "0x00215A30"
+    shapes._ADDR_NAME.clear()
+    a = "lui $a0, 0x2F\nlui $a2, 0x2F\njal func_000000  # R_MIPS_26 ror_assert\naddiu $a1, $zero, {n}\njr $ra\nnop"
+    ids = _shapes(a.format(n="0x13F"), a.format(n="0x140"))
+    assert ids[0] == "S-assert", ids
+    assert "S-assert" not in _shapes(a.format(n="0x13F"), a.format(n="0x13F"))
+
+
+@case
+def shapes_dead_branch_over_its_slot():
+    g = "beqz $a0, . + 4 + (0x1 << 2)\nnop\nsw $a0, 0x0($a1)\njr $ra\nnop"
+    o = "sw $a0, 0x0($a1)\njr $ra\nnop"
+    ids = _shapes(g, o)
+    assert ids[0] == "S-dead", ids
+
+
+@case
+def shapes_likely_over_one_instruction_is_not_dead_code():
+    # a branch-likely that skips one instruction is a conditional instruction
+    # (the slot runs only when taken), not a branch over its own slot
+    g = "beql $a0, $zero, . + 4 + (0x1 << 2)\nsw $a0, 0x0($a1)\njr $ra\nnop"
+    o = "sw $a0, 0x0($a1)\njr $ra\nnop"
+    assert "S-dead" not in _shapes(g, o), _shapes(g, o)
+
+
+@case
+def shapes_block_repeated_in_each_arm():
+    g = ("beqz $a0, . + 4 + (0x5 << 2)\nnop\nsw $v0, 0x10($a1)\nsw $v1, 0x14($a1)\njr $ra\nsw $a2, 0x18($a1)\n"
+         "sw $v0, 0x10($a1)\nsw $v1, 0x14($a1)\njr $ra\nsw $a2, 0x18($a1)")
+    o = "sw $v0, 0x10($a1)\nsw $v1, 0x14($a1)\njr $ra\nsw $a2, 0x18($a1)"
+    assert "S-dup-arm" in _shapes(g, o)[:3], _shapes(g, o)
+
+
 if __name__ == "__main__":
     sys.exit(1 if FAILS else 0)
