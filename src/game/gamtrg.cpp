@@ -104,8 +104,11 @@ extern "C" GamUnq200 *func_001DBFA0(GamUnqMan *, unsigned short);
 extern "C" int X_func_001D966C_v(...) asm("func_001D966C");
 extern "C" void func_001D9044(ObjStat *, int, void *);
 extern "C" void func_001D932C(ObjStat *, int, void *);
+extern "C" int func_001D046C(int, unsigned int);
+extern "C" int func_001CBE38(int, unsigned int);
 
 extern int D_006E9800;
+extern unsigned int D_007A3DD8;
 extern char D_00298EE0[];
 extern int D_002D8F60;
 extern int D_007A3D80;
@@ -1940,7 +1943,75 @@ extern "C" int func_001DDF48(GamTrgMan *arg0, float *arg1, unsigned short arg2)
     return 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/gamtrg", func_001DE104);
+template <class T>
+static inline bool isSameIt(const T &a, const T &b)
+{
+    return a.m_node == b.m_node;
+}
+
+static inline void stepPrevTrg(int &nodeRef)
+{
+    nodeRef = (int)((GamList<GamTrgElem>::Node *)nodeRef)->m_prev;
+}
+
+extern "C" void func_001DE104(GamTrgMan *arg0, GamTrgElem arg1)
+{
+    if (arg1.m_flg & 4) {
+        arg1.m_unk38[2] = D_007A3DD8 + arg1.m_unk24[1];
+    }
+    if (arg1.m_flg & 0x82C00) {
+        if (func_001D046C((int)&D_007812C0, arg1.m_unk44) == 0) {
+            return;
+        }
+        arg1.m_unk48[1] = func_001CBE38((int)&D_007812C0, arg1.m_unk44);
+        arg1.m_unk48[2] = func_001CBE38((int)&D_007812C0, arg1.m_unk48[0]);
+    }
+    if (arg1.m_flg & 0x5000) {
+        if (func_001D046C((int)&D_007812C0, arg1.m_unk44) == 0) {
+            arg1.m_unk48[1] = (unsigned int)-1;
+        } else {
+            arg1.m_unk48[1] = func_001CBE38((int)&D_007812C0, arg1.m_unk44);
+        }
+    }
+    if (arg1.m_flg & 0x80002) {
+        arg1.m_flg |= 0x800000;
+    }
+    if (arg1.m_flg & 0x20) {
+        GamList<GamTrgFtb>::iterator it;
+        GamList<GamTrgFtb>::iterator last;
+        it = arg0->m_ftbPool->begin();
+        last = arg0->m_ftbPool->end();
+        while (it != last) {
+            if ((*it).m_data.m_key == (int)arg1.m_unk24[0]) {
+                break;
+            }
+            ++it;
+        }
+        if (isSameIt(it, last)) {
+            arg1.m_unk48[3] = 0;
+        } else {
+            arg1.m_unk48[3] = (unsigned int)&(*it);
+        }
+    }
+    GamList<GamTrgElem>::iterator it;
+    GamList<GamTrgElem>::iterator last;
+    unsigned short pri = arg1.m_unk38[0];
+    it = arg0->m_list1.begin();
+    last = arg0->m_list1.end();
+    while (it != last) {
+        if (pri < (unsigned short)(*it).m_unk38[0]) {
+            break;
+        }
+        ++it;
+    }
+    if (isSameIt(it, last)) {
+        arg0->m_list1.push_back(arg1);
+    } else {
+        arg0->m_list1.insert(it, arg1);
+    }
+    arg0->m_unk18B58 = (int)arg0->m_list1.end().m_node;
+    stepPrevTrg(arg0->m_unk18B58);
+}
 
 extern "C" void func_001DE4E4(GamTrgMan *arg0)
 {
