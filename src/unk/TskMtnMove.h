@@ -23,11 +23,11 @@ public:
     TskVec4 m_vec50;                    // +0x50..+0x5F
     void *m_obj;                        // +0x60
     DogActor *m_actor;                  // +0x64
-    int m_unk68;                        // +0x68
+    float m_unk68;                      // +0x68
     float m_unk6C;                      // +0x6C
     float m_unk70;                      // +0x70
     float m_unk74;                      // +0x74
-    int m_unk78;                        // +0x78
+    float m_unk78;                      // +0x78
     float m_unk7C;                      // +0x7C
     int (TskMtnMove::*m_func)();        // +0x80 (8 bytes)
 

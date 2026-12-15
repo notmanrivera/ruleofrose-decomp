@@ -5,6 +5,7 @@
 #include "game/gamman.h"
 
 #include "dog/dogactor.h"
+#include "unk/001D1BEC.h"
 #include "sdk/libvu0.h"
 #include "sdk/math.h"
 inline void *operator new(unsigned int, void *p) { return p; }
@@ -13,23 +14,36 @@ extern "C" int func_001330F4(MagScene *, int);
 extern "C" void func_001333C0(MagScene *, int, float);
 extern "C" float func_001333E4(MagScene *, int, int);
 extern "C" float func_001D4A3C(GamMan *, unsigned int, int *);
+extern int (TskMtnMove::* const D_002FD940)();
+extern int (TskMtnMove::* const D_002FD948)();
+extern int (TskMtnMove::* const D_002FD950)();
 extern int (TskMtnMove2::* const D_002FDA60)();
 extern int (TskMtnMove2::* const D_002FDA68)();
 extern int (TskMtnMove2::* const D_002FDA70)();
 extern "C" int func_001CBE38(int, unsigned int);
 
-extern "C" int func_0010A834__8DogActor(void *);
 extern "C" float func_00133440(void *, int);
 extern "C" void func_001DA228(ACHRstat *, int, void *);
 extern "C" void func_001DA740(ACHRstat *, int, void *);
-extern int D_006FE6A0;
 
 static inline void *getMtnMoveSys(char *base)
 {
     return base + 0x12540;
 }
 
-INCLUDE_ASM("asm/nonmatchings/unk/TskMtnMove", func_001E7F28);
+static inline float normMtnAngle(float a)
+{
+    if (a < -3.1415926535897932384626433832795) {
+        a = a + 6.283185307179586476925286766559;
+    }
+    if (a > 3.1415926535897932384626433832795) {
+        a = a - 6.283185307179586476925286766559;
+    }
+    if (a < -3.1415926535897932384626433832795 || a > 3.1415926535897932384626433832795) {
+        a = 0.0f;
+    }
+    return a;
+}
 
 INCLUDE_RODATA("asm/nonmatchings/unk/TskMtnMove", D_002FD940);
 
@@ -37,21 +51,96 @@ INCLUDE_RODATA("asm/nonmatchings/unk/TskMtnMove", D_002FD948);
 
 INCLUDE_RODATA("asm/nonmatchings/unk/TskMtnMove", D_002FD950);
 
-INCLUDE_RODATA("asm/nonmatchings/unk/TskMtnMove", D_002FD958);
+extern "C" void func_001E7F28(TskMtnMove *self, int arg1, int arg2, int arg3, int arg4, int arg5, float fparg0, float fparg1)
+{
+    register float angle PS2_REG("$f20") = fparg1;
+    float rot[4];
+    new (self) TskMtnMove;
+    self->m_chrID = arg1;
+    self->m_unk10 = arg2;
+    self->m_unk68 = (float)arg4;
+    self->m_oid = arg5;
+    self->m_unk78 = fparg0;
+    self->m_flags = 0;
 
-INCLUDE_RODATA("asm/nonmatchings/unk/TskMtnMove", D_002FD960);
+    if ((short)self->m_chrID == -1) {
+        self->m_func = D_002FD940;
+        return;
+    }
 
-INCLUDE_RODATA("asm/nonmatchings/unk/TskMtnMove", D_002FD968);
+    int kind = (arg5 >> 23) & 0x1F;
+    MagScene *scene = (MagScene *)getMtnMoveSys((char *)&D_006E9840);
+    if (self->m_unk10 != func_001330F4(scene, arg1)) {
+        DogActor *act = &scene->m_actor[self->m_chrID];
+        if (kind != 2) {
+            act->func_0010B1B0(self->m_unk10, arg4 >> 8, fparg0, arg4 & 0xFF, (arg3 != -1) ? arg3 : 0);
+        } else {
+            act->func_0010B1B0(self->m_unk10, arg4 >> 8, fparg0, arg4 & 0xFF, arg3);
+        }
+    }
 
-INCLUDE_RODATA("asm/nonmatchings/unk/TskMtnMove", D_002FD970);
+    MagScene *scene2 = (MagScene *)getMtnMoveSys((char *)&D_006E9840);
+    float spd = fparg0 / 0.016666666f;
+    self->m_unk7C = spd;
+    func_001333C0(scene2, self->m_chrID, spd);
+    self->m_unk74 = func_001333E4(scene2, self->m_chrID, self->m_unk10) * 120.0f;
+    int chrID = self->m_chrID;
+    DogActor *actor = &scene2->m_actor[chrID];
+    self->m_unk6C = actor->m_base_rot.m_y;
 
-INCLUDE_RODATA("asm/nonmatchings/unk/TskMtnMove", D_002FD978);
+    if (arg3 < 0) {
+        if (angle >= 32769.0f) {
+            rot[0] = actor->m_rot.m_x;
+            rot[1] = actor->m_rot.m_y;
+            rot[2] = actor->m_rot.m_z;
+        } else {
+            angle = normMtnAngle(angle);
+            rot[1] = angle;
+            rot[0] = 0.0f;
+            rot[2] = 0.0f;
+            rot[3] = 0.0f;
+            D_006E9840.setActorRot(chrID, rot);
+        }
+        self->m_unk6C = rot[1];
+    } else {
+        if (actor->func_0010DA80() < 0.001f) {
+            angle = normMtnAngle(angle);
+            rot[1] = angle;
+            rot[0] = 0.0f;
+            rot[2] = 0.0f;
+            rot[3] = 0.0f;
+        } else {
+            DogActor *a = &scene2->m_actor[self->m_chrID];
+            rot[0] = a->m_rot.m_x;
+            rot[1] = a->m_rot.m_y;
+            rot[2] = a->m_rot.m_z;
+            self->m_unk6C = rot[1];
+        }
+        DogActor *d = &D_006FE6A0[self->m_chrID];
+        rot[0] = d->m_rot.m_x;
+        rot[1] = d->m_rot.m_y;
+        rot[2] = d->m_rot.m_z;
+        self->m_unk6C = rot[1];
+    }
 
-INCLUDE_RODATA("asm/nonmatchings/unk/TskMtnMove", D_002FD980);
+    unsigned int oid = self->m_oid;
+    if (((oid >> 28) & 3) == 1) {
+        self->m_obj = D_007812C0.getACHRstat(oid);
+        self->m_actor = (DogActor *)func_001CBDB8((int)&D_007812C0, self->m_oid);
+    } else {
+        self->m_obj = 0;
+        self->m_actor = 0;
+    }
 
-INCLUDE_RODATA("asm/nonmatchings/unk/TskMtnMove", D_002FD988);
-
-INCLUDE_RODATA("asm/nonmatchings/unk/TskMtnMove", D_002FD990);
+    ACHRstat *obj = (ACHRstat *)self->m_obj;
+    if (obj != 0) {
+        if ((obj->checkFlg(0x40) && !obj->checkFlg(0x80)) || obj->checkFlg(0x04000000)) {
+            self->m_func = D_002FD948;
+            return;
+        }
+    }
+    self->m_func = D_002FD950;
+}
 
 void TskMtnMove::term()
 {
@@ -148,7 +237,7 @@ INCLUDE_ASM("asm/nonmatchings/unk/TskMtnMove", func_001E89C0);
 
 int TskMtnMove::isMotionDone()
 {
-    return func_0010A834__8DogActor((void *)((int)&D_006FE6A0 + (m_chrID * 0x4D0))) == 0;
+    return D_006FE6A0[m_chrID].func_0010A834() == 0;
 }
 
 extern "C" int func_001E8FBC()
