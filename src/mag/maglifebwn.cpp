@@ -1,6 +1,8 @@
 #include "ror.h"
 #include "include_asm.h"
 #include "mag/maglifebwn.h"
+void vecTurnY(float *theVec, float theAngle);
+extern "C" float func_00133658(MagScene *, DogModelHit *, const float *, float);
 extern "C" int func_00123BB8(MagLifeBwn *);
 extern const char D_002EBB70[];
 extern "C" void func_001249B4(MagLifeBwn *);
@@ -352,7 +354,35 @@ extern "C" int func_001233F4(MagLifeBwn *arg0, int arg1, int arg2, int arg3)
 
 INCLUDE_ASM("asm/nonmatchings/mag/maglifebwn", func_0012349C);
 
-INCLUDE_ASM("asm/nonmatchings/mag/maglifebwn", func_0012391C);
+extern "C" int func_0012391C(MagLifeBwn *arg0, DogVector *arg1, const DogVector *arg2, float theSize)
+{
+    ((arg0->m_actor) ? (void)0 : ror_assert(D_002EB870, 0x1F6, "m_actor"));
+    int node = arg0->m_actor->getNodeIndexByName("b_ch1");
+    DogVector pos;
+    arg0->m_actor->vfunc18(pos, node);
+    if (arg2) {
+        pos.m_x += arg2->m_x;
+        pos.m_y += arg2->m_y;
+        pos.m_z += arg2->m_z;
+        pos.m_w = 1.0f;
+    }
+    ((arg0->m_scene) ? (void)0 : ror_assert(D_002EB870, 0x202, "m_scene"));
+    ((theSize > 0.0f) ? (void)0 : ror_assert(D_002EB870, 0x204, "theSize > 0.0f"));
+
+    DogModelHit hit;
+    if (func_00133658(arg0->m_scene, &hit, &pos.m_x, theSize) <= 0.0f) {
+        return 1;
+    }
+    if (hit.m_normal.m_y >= -0.1f && hit.m_normal.m_y < 0.1f) {
+        float angle = arg0->m_actor->func_0010A650();
+        DogVector dir(0.0f, 0.0f, -1.0f, 1.0f);
+        vecTurnY(&dir.m_x, angle);
+        *arg1 = dir;
+    } else {
+        arg1->set(0.0f, 0.0f, 0.0f);
+    }
+    return 0;
+}
 
 INCLUDE_ASM("asm/nonmatchings/mag/maglifebwn", func_00123BB8);
 
