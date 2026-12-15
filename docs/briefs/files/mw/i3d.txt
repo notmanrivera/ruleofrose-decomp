@@ -3,11 +3,11 @@ What has worked here so far (55 matches on 2026-11-30): start from the twin or f
 Never add inline assembly or alignment directives (__asm__, .balign, .align) to the C: when only padding or alignment differs (the function matches but the object does not), commit the function as NON_MATCHING with a "Blocker: align:" line and the coordinator fixes it in the build (configure.py already pads the end of .text to 8 for this file).
 
 <!-- techniques:begin (tools/techniques.py --refresh-docs) -->
-Recent mw/i3d (442 matches, mw/; regenerated nightly):
-- first draft / twin (123): e.g. "Adapted the matching packet twin and wrote UV before color so GCC allocated the expected registers"
-- width / type (94): e.g. "Store the typed texture-info array and count, return zero, and adapt the legacy C++ void call in the header."
-- statement order (64): e.g. "Followed the nested list pointers before walking both groups of packet entries."
-- other (53): e.g. "expressed the discriminant as a difference of products and used the square-root builtin"
-- loop shape (34): e.g. "Kept the packed pixel row calculation in the loop and ordered the coordinate loads to match."
+Recent mw/i3d (347 matches, mw/; regenerated nightly):
+- width / type (81): e.g. "Store the typed texture-info array and count, return zero, and adapt the legacy C++ void call in the header."
+- first draft / twin (64): e.g. "Adapted the matching packet twin and wrote UV before color so GCC allocated the expected registers"
+- statement order (61): e.g. "Followed the nested list pointers before walking both groups of packet entries."
+- other (38): e.g. "expressed the discriminant as a difference of products and used the square-root builtin"
+- loop shape (33): e.g. "Kept the packed pixel row calculation in the loop and ordered the coordinate loads to match."
 Still blocking: sched 59, regs 18, other 17, size 5.
 <!-- techniques:end -->

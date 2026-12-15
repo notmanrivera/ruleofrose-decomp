@@ -105,12 +105,12 @@ not), `align` (the function matches, only the `.rodata` alignment differs),
 Never push. Never commit `asm/`, `build/`, `disc/` or `.s` files.
 
 <!-- techniques:begin (tools/techniques.py --refresh-docs) -->
-### Last 14 days, all files (662 matches; regenerated nightly):
-- first draft / twin (134): e.g. "Adapted the matching packet twin and wrote UV before color so GCC allocated the expected registers"
-- width / type (102): e.g. "Typed both sprite index arrays and expressed the second rotation as consecutive assignments in each direction."
-- statement order (87): e.g. "Widened the pad reads before the bit tests and loaded the vsync rate before taking its destination address."
-- other (65): e.g. "Passed the game manager address directly and pinned the scene argument to reproduce the fade-call setup."
-- loop shape (64): e.g. "Kept the packed pixel row calculation in the loop and ordered the coordinate loads to match."
-- inline helper (58): e.g. "typed Arg223558 packet + i3d render helpers with <= 0.0f fade clamp and m_unkB4 < m_unkBC load order."
-Still blocking: sched 119, regs 45, bnel 21, size 18.
+### Last 14 days, all files (486 matches; regenerated nightly):
+- width / type (87): e.g. "two things were left. (1) The end block writes the rpk pointer"
+- statement order (74): e.g. "Clear m_hide before initializing the base fields and call the typed menu constructors through placement new."
+- first draft / twin (68): e.g. "written in the same form as its matched twin func_0016A7AC."
+- loop shape (62): e.g. "the slot search is a for loop that tests i == 0x40 first and"
+- other (42): e.g. "Passed the game manager address directly and pinned the scene argument to reproduce the fade-call setup."
+- inline helper (39): e.g. "DwfAnimDone inline helper, case 0 branch order, 0.39269906282424927f, stack order, and PS2_REG arg load order"
+Still blocking: sched 125, regs 45, other 20, size 20.
 <!-- techniques:end -->
