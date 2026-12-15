@@ -471,7 +471,156 @@ extern "C" int func_00144AA8(void)
     return 0;
 }
 
+// NON_MATCHING: 329/346 differ, 30 relocs differ (size 0x568, game 0x540), 322 edits
+#ifdef NON_MATCHING
+struct HfmCmdArg;
+extern "C" short func_001034E4(int);
+extern "C" void func_0012A758(MagLifeBwnCtrl *, int, int, int);
+extern "C" void func_0012A808(MagLifeBwnCtrl *, MagBwnVec4 *);
+extern "C" void func_0012A89C(MagLifeBwnCtrl *, MagBwnVec4 *);
+extern "C" void func_0012AA70(MagLifeBwnCtrl *, const float *);
+extern "C" void func_0012AAC0(MagLifeBwnCtrl *, float);
+extern "C" void func_0012AAE8(MagLifeBwnCtrl *, float);
+extern "C" int func_0012AB10(MagLifeBwnCtrl *);
+extern "C" int func_00144820(HfmCmdArg *);
+extern "C" void func_00215BB4(float *);
+extern "C" int func_00144AE0(HfmCmdArg *arg0)
+{
+    int off = 0x2BD20;
+    MagLifeBwnCtrl *ctrl = (MagLifeBwnCtrl *)((char *)&D_006FBD80 + off);
+
+    switch ((unsigned int)arg0->m_unk00) {
+    case 0:
+    case 1:
+    case 2:
+        break;
+    case 3:
+        return func_001445D8();
+    case 4:
+    case 5:
+        break;
+    case 0x14: {
+        MagBwnVec4 v;
+        float *p;
+        func_00215BB4((float *)arg0->m_arg1);
+        p = (float *)arg0->m_arg1;
+        v.x = p[0];
+        v.y = p[1];
+        v.z = p[2];
+        v.w = p[3];
+        func_0012A89C(ctrl, &v);
+        break;
+    }
+    case 0x15: {
+        MagBwnVec4 v;
+        float *p;
+        func_00215BB4((float *)arg0->m_arg1);
+        p = (float *)arg0->m_arg1;
+        v.x = p[0];
+        v.y = p[1];
+        v.z = p[2];
+        v.w = p[3];
+        func_0012A808(ctrl, &v);
+        break;
+    }
+    case 0x1E:
+        break;
+    case 0x1F:
+        func_00215BB4((float *)arg0->m_arg1);
+        func_0012AA70(ctrl, (const float *)arg0->m_arg1);
+        break;
+    case 0x20:
+    case 0x23:
+        return (func_0012AB10(ctrl) != 0) ? 0 : -0x33333334;
+    case 0x21:
+        func_0012AAC0(ctrl, *(float *)arg0->m_arg1);
+        break;
+    case 0x22:
+        func_0012AAE8(ctrl, *(float *)arg0->m_arg1);
+        break;
+    case 0x24:
+        return 1;
+    case 0x73746664: {
+        int mode = 0;
+        switch (arg0->m_arg2) {
+        case 0x4147494E:
+        case 0x6167696E:
+        case 1:
+            mode = 1;
+            break;
+        case 0x4F544852:
+        case 0x6F746872:
+        case 0:
+            mode = 0;
+            break;
+        }
+        func_0012A758((MagLifeBwnCtrl *)((char *)&D_006FBD80 + 0x2BD20), arg0->m_arg1, 1, mode);
+        break;
+    }
+    case 0x7365706F: {
+        int on = 0;
+        if (arg0->m_arg1 == 0x4F4E || arg0->m_arg1 == 0x6F6E || arg0->m_arg1 == 1) {
+            on = 1;
+        }
+        ((MagScene *)&D_006FBD80)->m_unk022CC = on;
+        break;
+    }
+    case 0x73657063: {
+        int a = arg0->m_arg1;
+        int b = arg0->m_arg2;
+        int c = arg0->m_arg3;
+        if (a >= 0x100) {
+            a = 0xFF;
+        }
+        if (b >= 0x100) {
+            b = 0xFF;
+        }
+        if (c >= 0x100) {
+            c = 0xFF;
+        }
+        ((MagScene *)&D_006FBD80)->m_tex_info.func_0011626C(a, b, c);
+        break;
+    }
+    case 0x616D7362: {
+        int idx = func_001034E4(arg0->m_arg1);
+        if (idx < 0) {
+            idx = 0;
+        }
+        ((MagScene *)&D_006FBD80)->m_actor[idx].func_0010B620(arg0->m_arg2, (const char *)arg0->m_arg3, (const char **)arg0->m_arg4);
+        break;
+    }
+    case 0x73706D6E:
+        return func_001446B8(arg0);
+    case 0x65716473:
+        return func_00144820(arg0);
+    case 0x696C7473:
+        return func_0014499C(arg0);
+    case 0x77687469:
+        return func_00144924(arg0);
+    case 0x7768746F:
+        return func_00144960(arg0);
+    case 0x676D6E72:
+        return ((MagScene *)&D_006FBD80)->m_menu_ret;
+    case 0x61646C74:
+        return func_001449FC(arg0);
+    case 0x67667273:
+        return func_00144A34();
+    case 0x69667363:
+        return func_00144A40();
+    case 0x67666974:
+        return func_00144A6C();
+    case 0x72637374:
+        return func_00144AA8();
+    case 0x636C6664:
+        return func_00144A78();
+    default:
+        return 0;
+    }
+    return 0;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/unk/HfmMain", func_00144AE0);
+#endif
 
 extern "C" void func_00145020(HfmMain *self) {
     register int c7 PS2_REG("$3") = 7;
