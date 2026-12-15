@@ -236,8 +236,13 @@ public:
         int m_w[2];
     };
 
-    unsigned char m_unk280[0x08];       // +0x280 (func_001D9B2C memsets +0x280, 0x109)
-    GetterSlot m_getters[33];           // +0x288..+0x38F: PTMF table populated by func_001D9B2C
+    union {
+        struct {
+            unsigned char m_unk280[0x08];       // +0x280 (func_001D9B2C memsets +0x280, 0x109)
+            GetterSlot m_getters[33];           // +0x288..+0x38F: PTMF table populated by func_001D9B2C
+        };
+        void (ACHRstat::*m_getterFns[34])(void *);
+    };
     int m_unk390[16];                   // +0x390..+0x3CF
     int m_unk3D0;                       // +0x3D0
     int m_moveTaskID;                   // +0x3D4: get_a_move_type; task ID cleared in func_001DA07C

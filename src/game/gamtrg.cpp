@@ -865,7 +865,184 @@ extern "C" void func_001DA1B4(ACHRstat *arg0)
     arg0->m_unk3E0 = -1;
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/gamtrg", func_001DA228);
+extern "C" void func_001DA228(ACHRstat *arg0, int arg1, void *arg2)
+{
+    if (arg1 < 0x22) {
+        (arg0->*arg0->m_getterFns[arg1])(arg2);
+    } else {
+        switch (arg1) {
+        case 0x1000:
+        case 0x1001:
+        case 0x1002:
+        case 0x1003:
+        case 0x1004:
+        case 0x1005:
+            func_001D9044(arg0, arg1, arg2);
+            break;
+        case 0x1100:
+            *(int *)arg2 = arg0->m_unk40C;
+            break;
+        case 0x1101:
+            *(int *)arg2 = arg0->m_unk410;
+            break;
+        case 0x1102:
+            *(int *)arg2 = arg0->m_unk414;
+            break;
+        case 0x1103:
+            *(float *)arg2 = arg0->m_unk418;
+            break;
+        case 0x1104:
+            *(float *)arg2 = arg0->m_unk41C;
+            break;
+        case 0x1105:
+            *(float *)arg2 = arg0->m_unk420;
+            break;
+        case 0x1201:
+            *(float *)arg2 = arg0->m_unk408;
+            break;
+        case 0x22:
+            *(int *)arg2 = arg0->m_unk390[0];
+            break;
+        case 0x23:
+            *(int *)arg2 = arg0->m_unk390[1];
+            break;
+        case 0x24:
+            *(int *)arg2 = arg0->m_unk390[2];
+            break;
+        case 0x25:
+            *(int *)arg2 = arg0->m_unk390[3];
+            break;
+        case 0x26:
+            *(int *)arg2 = arg0->m_unk390[4];
+            break;
+        case 0x27:
+            *(int *)arg2 = arg0->m_unk390[5];
+            break;
+        case 0x28:
+            *(int *)arg2 = arg0->m_unk390[6];
+            break;
+        case 0x29:
+            *(int *)arg2 = arg0->m_unk390[7];
+            break;
+        case 0x2A:
+            *(int *)arg2 = arg0->m_unk390[8];
+            break;
+        case 0x2B:
+            *(int *)arg2 = arg0->m_unk390[9];
+            break;
+        case 0x2C:
+            *(int *)arg2 = arg0->m_unk390[10];
+            break;
+        case 0x2D:
+            *(int *)arg2 = arg0->m_unk390[11];
+            break;
+        case 0x2E:
+            *(int *)arg2 = arg0->m_unk390[12];
+            break;
+        case 0x2F:
+            *(int *)arg2 = arg0->m_unk390[13];
+            break;
+        case 0x30:
+            *(int *)arg2 = arg0->m_unk390[14];
+            break;
+        case 0x31:
+            *(int *)arg2 = arg0->m_unk390[15];
+            break;
+        case 0x8:
+            *(int *)arg2 = arg0->m_areaNo;
+            break;
+        case 0x9:
+            break;
+        case 0x32:
+            *(unsigned short *)arg2 = arg0->m_unk428;
+            break;
+        case 0x33:
+            *(unsigned short *)arg2 = arg0->m_unk42A;
+            break;
+        case 0x34:
+            *(unsigned short *)arg2 = arg0->m_unk42C;
+            break;
+        case 0x35:
+            *(unsigned short *)arg2 = arg0->m_unk42E;
+            break;
+        case 0x36:
+            *(unsigned short *)arg2 = arg0->m_unk430;
+            break;
+        case 0x37:
+            *(unsigned short *)arg2 = arg0->m_unk432;
+            break;
+        case 0x38:
+            *(unsigned short *)arg2 = arg0->m_unk434;
+            break;
+        case 0x59:
+            memcpy(arg2, &arg0->m_unk42C, 0x10);
+            break;
+        case 0x5A:
+            *(unsigned short *)arg2 = arg0->m_unk440;
+            break;
+        case 0x5B:
+            *(float *)arg2 = arg0->m_unk444;
+            break;
+        case 0x5C:
+            *(float *)arg2 = arg0->m_unk448;
+            break;
+        case 0x5D:
+            *(unsigned short *)arg2 = arg0->m_unk44C;
+            break;
+        case 0x5E:
+            *(unsigned short *)arg2 = arg0->m_unk44E;
+            break;
+        case 0x5F:
+            *(float *)arg2 = arg0->m_unk450;
+            break;
+        case 0x60:
+            *(unsigned short *)arg2 = arg0->m_unk454;
+            break;
+        case 0x61:
+            *(unsigned short *)arg2 = arg0->m_unk456;
+            break;
+        case 0x62:
+            *(unsigned short *)arg2 = arg0->m_unk458;
+            break;
+        case 0x63:
+            *(unsigned short *)arg2 = arg0->m_unk45A;
+            break;
+        case 0x64:
+            *(int *)arg2 = arg0->m_unk45C;
+            break;
+        case 0x66:
+            *(unsigned short *)arg2 = arg0->m_unk464;
+            break;
+        case 0x67:
+            *(int *)arg2 = arg0->m_unk43C;
+            break;
+        case 0x68:
+            *(unsigned short *)arg2 = arg0->m_unk466;
+            break;
+        case 0x69:
+            *(unsigned short *)arg2 = arg0->m_unk468;
+            break;
+        case 0x6A:
+            *(unsigned short *)arg2 = arg0->m_unk46A;
+            break;
+        case 0x6B:
+            *(unsigned short *)arg2 = arg0->m_unk46C;
+            break;
+        case 0x6C:
+            *(unsigned short *)arg2 = arg0->m_unk46E;
+            break;
+        case 0x6D:
+            *(unsigned short *)arg2 = arg0->m_unk470;
+            break;
+        case 0x6E:
+            *(unsigned short *)arg2 = arg0->m_unk472;
+            break;
+        case 0x6F:
+            *(unsigned short *)arg2 = arg0->m_unk474;
+            break;
+        }
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/gamtrg", func_001DA740);
 
