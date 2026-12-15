@@ -20,6 +20,12 @@ tools/.venv/Scripts/python.exe tools/shapes.py d.txt --func func_0012B870 -n 3
 tools/.venv/Scripts/python.exe tools/shapes.py --game g.s --ours o.s  # two listings (rabbitizer, objdump, gcc -S)
 ```
 
+`tools/shape_perm.py` (Triborg) tries the shapes for you: it compiles the changes
+each shape's "Fix" names (in the function, on any callee's declaration in
+the file or a header it includes), the ones the diff points at first, and
+combines up to a few of them. See its docstring and
+`notes/research/shape-perm-2026-12-15.md` for what it finds and misses.
+
 A shape is a hypothesis for one compile, not a verdict. Work as
 EE_GCC_TECHNIQUES says: one change per compile, and after four that do not
 lower the edits count, change approach.

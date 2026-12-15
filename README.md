@@ -139,6 +139,7 @@ tags functions with their source files (about a minute). Open the project with
 | `tools/includers_check.py` | Before a commit: every file including a changed header still matches |
 | `tools/neighbors.py` | Matched functions alike (not identical) to a pending one: their C++ goes into the scratch file as a hint |
 | `tools/router.py` | Difficulty of each pending function from our own outcomes (held-out AUC 0.77); `backlog.py --tier` |
+| `tools/shape_perm.py` | Triborg, the shape-guided permuter: the moves `tools/shapes.py` points at for a near miss, callee declarations and headers included, in a best-first search (`shape_perm_queue.py` runs it over the near misses, `shape_perm_bench.py` replays matches from history) |
 | `tools/oracle.py` | Does a near miss behave like the game? Both run in an emulated MIPS64 on the same random inputs |
 | `src/`, `include/ror.h` | Decompiled C++ (compiled from `src/` so `__FILE__` matches) and shared definitions |
 | `tools/split_files.py` | Infers where each original file starts in `.text`/`.rodata` → `config/splits.tsv` |
