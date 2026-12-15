@@ -64,7 +64,7 @@ def toolchain(name):
     return FILE_TOOLCHAIN.get(name, (COMPILER, CFLAGS))
 
 
-def compile_cmd(name, src, out, extra=""):
+def compile_cmd(name, src, out, extra="", compiler=None):
     """Shell command, run from src/, that compiles src to the object out.
     A file of FILE_TOOLCHAIN (mw/i3d) is built by its own toolchain alone,
     compiler and assembler, as the game was: ee-gcc 3.2's assembler pads EE
@@ -74,9 +74,13 @@ def compile_cmd(name, src, out, extra=""):
     (-DINCLUDE_ASM_WORDS, tools/asm_words.py), which that assembler cannot
     change: as instructions it padded them (12.5 KB, measured 2026-12-01).
     The words carry the game's final bytes, so the object differs from one
-    built from instructions only where the latter has relocations."""
+    built from instructions only where the latter has relocations.
+    compiler: another ee-gcc 2.96 build for the game's own files (A/B
+    checks: ee-gcc2.96-stock, -rejsym, -rejall, -force; see
+    docker/eegcc296_heapfix.py); FILE_TOOLCHAIN files keep theirs."""
     comp, flags = toolchain(name)
     if comp == COMPILER:
+        comp = compiler or comp
         return f"ee-cc {comp} {flags} {extra} -c {src} -o {out}"
     return f"ee-cc {comp} {flags} -DINCLUDE_ASM_WORDS {extra} -c {src} -o {out}"
 

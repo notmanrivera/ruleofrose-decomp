@@ -132,13 +132,14 @@ def server(action):
     print(f"{SERVER}: {'up' if server_up() else 'down'}")
 
 
-def compile_file(name, source=None, extra="", sync=True, dumps=None):
+def compile_file(name, source=None, extra="", sync=True, dumps=None, compiler=None):
     """build/match/<name>.o from src/<name>.cpp, or build/match/<name>.<stem>.o
     from another source (so variants of one file can compile at once).
     With the server, sync=False skips bringing its copy of the headers and of
     the file's asm up to date (for many compiles in a row). Returns the
     object's path and the compiler's warnings. dumps: a directory under the
-    repo that receives cc1's dump files (<file>.cpp.* from -d flags in extra)."""
+    repo that receives cc1's dump files (<file>.cpp.* from -d flags in extra).
+    compiler: another ee-gcc 2.96 id (configure.compile_cmd)."""
     src_path = (ROOT / "src" / f"{name}.cpp" if source is None else Path(source).resolve())
     tag = "" if source is None else "." + re.sub(r"\W", "_", src_path.stem)
     out = ROOT / f"build/match/{name}{tag}.o"
@@ -170,14 +171,14 @@ for part in {" ".join(parts[:-1])} {parts[-1]}.cpp; do
 done
 cp /work/{rel} {v}/src/{name}.cpp
 cd {v}/src
-{configure.compile_cmd(name, name + '.cpp', v + '/out.o', extra)}
+{configure.compile_cmd(name, name + '.cpp', v + '/out.o', extra, compiler)}
 cp {v}/out.o /work/{out_rel}
 {f'mkdir -p /work/{dumps}; for f in {parts[-1]}.cpp.*; do [ -e "$f" ] && cp "$f" /work/{dumps}/; done' if dumps else ''}
 """
         r = subprocess.run([docker(), "exec", SERVER, "sh", "-c", cmd], capture_output=True, text=True)
     else:
         src = f"{name}.cpp" if source is None else f"../{rel}"
-        cmd = f"cd src && {configure.compile_cmd(name, src, '../' + out_rel, extra)}"
+        cmd = f"cd src && {configure.compile_cmd(name, src, '../' + out_rel, extra, compiler)}"
         if dumps:
             base = Path(src).name
             cmd += f"; s=$?; mkdir -p ../{dumps}; for f in {base}.*; do [ \"$f\" != {base} ] && mv \"$f\" ../{dumps}/; done; exit $s"
@@ -505,14 +506,14 @@ def disasm(word, pc):
     return rabbitizer.Instruction(word, vram=pc, category=rabbitizer.InstrCategory.R5900).disassemble()
 
 
-def compare(name, source=None, extra="", diff=False, sync=True):
+def compare(name, source=None, extra="", diff=False, sync=True, compiler=None):
     """(whether the whole object matches, the report's lines) for one file.
     Raises CompileError with the compiler's output. Safe to call from
     several threads."""
     report = []
     emit = report.append
     rom = rom_bytes(stamp(ROOT / "build/SLUS_214.48.rom"))
-    obj, warnings = compile_file(name, source, extra, sync)
+    obj, warnings = compile_file(name, source, extra, sync, compiler=compiler)
     if warnings:
         emit(warnings)
     rng = ranges(name)
@@ -718,6 +719,8 @@ def main():
     ap.add_argument("--src", help="compile this file (anywhere in the repo, e.g. under build/) "
                     "instead of src/<name>.cpp (variant testing)")
     ap.add_argument("--extra", default="", help="extra compiler flags (flag experiments)")
+    ap.add_argument("--compiler", help="another ee-gcc 2.96 build for the game's files: ee-gcc2.96-stock, "
+                    "-rejsym, -rejall (docs/EE_GCC_TECHNIQUES.md, \"Host heap addresses\")")
     ap.add_argument("--all", action="store_true",
                     help="every function's row (default: only those that do not match, and the result; R36)")
     ap.add_argument("--server", choices=("start", "stop", "status"),
@@ -730,7 +733,7 @@ def main():
     name = a.name.removeprefix("src/").removesuffix(".cpp")
 
     try:
-        ok, lines = compare(name, a.src, a.extra, a.diff)
+        ok, lines = compare(name, a.src, a.extra, a.diff, compiler=a.compiler)
     except CompileError as e:
         if e.crash:
             sys.exit(str(e) + "\nCOMPILER CRASH: ee-gcc died on this source; the code may be fine. "
