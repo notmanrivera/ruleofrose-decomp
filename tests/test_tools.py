@@ -1082,6 +1082,193 @@ def tu_bounds_pad16_needs_a_string_after_padding():
     assert tb.vt_class("_vt$14MagLifeBwnCtrl") == "MagLifeBwnCtrl"
     assert [tb.bucket(d) for d in (1, 7, 8, 15, 16, 40, 99)] == [1, 7, 8, 8, 16, 32, 64]
 # ---- end task 23 ----
+# ---- tools/shape_perm.py (2026-12-15)
+
+class _FakeTree:
+    def __init__(self, files):
+        self.files = files
+
+    def read(self, rel):
+        return self.files[rel]
+
+    def exists(self, rel):
+        return rel in self.files
+
+
+_SP_FILE = """#include "h.h"
+extern "C" int callee(int a) asm("func_00100000");
+#ifdef NON_MATCHING
+extern "C" int func_00100010(int x)
+{
+    int a = callee(x);
+    int b = x + 1;
+    ASSERT(a);
+    return a + b;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/unk/t", func_00100010);
+#endif
+int after;
+"""
+
+
+def _sp_state():
+    import shape_perm as sp
+    tree = _FakeTree({"src/unk/t.cpp": _SP_FILE, "src/h.h": "extern int g;\n"})
+    text = sp.splice_attempt(_SP_FILE, "unk/t", "func_00100010")
+    st = sp.State({"src/unk/t.cpp": text}, "src/unk/t.cpp")
+    return sp, tree, st, sp.Ctx(tree, "unk/t", "func_00100010", st)
+
+
+@case
+def shape_perm_splices_attempt_and_finds_headers():
+    sp, tree, st, ctx = _sp_state()
+    lines = st.fn_lines()
+    assert lines[0] == 'extern "C" int func_00100010(int x)' and lines[-1] == "}", lines
+    assert ctx.headers == ["src/h.h"], ctx.headers
+    assert ctx.asserts == [("ASSERT(a);", 7)], ctx.asserts       # line 7 once the #ifdef is gone
+
+
+@case
+def shape_perm_render_keeps_assert_lines():
+    # a move that adds a line above an ASSERT must not change its __LINE__
+    sp, tree, st, ctx = _sp_state()
+    lines = st.fn_lines()
+    new = lines[:2] + ["    int perm_c = 0;"] + lines[2:]
+    child = sp.apply(st, sp.Move("temp", "t", frozenset(), lines=new))
+    text = sp.render(ctx, child)["src/unk/t.cpp"]
+    out = text.split("\n")
+    i = next(k for k, ln in enumerate(out) if "ASSERT(a)" in ln)
+    assert out[i - 1] == "#line 7", out[i - 2:i + 1]
+    assert sp.effective_lines(text)[i] == 7
+    assert sp.BEGIN not in text and sp.END not in text
+    j = next(k for k, ln in enumerate(out) if ln == "int after;")
+    assert sp.effective_lines(text)[j] == 10, sp.effective_lines(text)[j]
+
+
+@case
+def shape_perm_declaration_moves():
+    sp, tree, st, ctx = _sp_state()
+    moves = sp.decl_moves(ctx, st, sp.Decls(ctx, st))
+    descs = {m[1]: m[2] for m in moves}
+    f = descs["add throw() on callee"]["src/unk/t.cpp"]
+    assert 'extern "C" int callee(int a) throw() asm("func_00100000");' in f, f
+    assert any(d.startswith("callee returns void") for d in descs), list(descs)
+    assert any(d.startswith("callee parameter 1 as unsigned short") for d in descs), list(descs)
+    # and back: the throw() comes off again
+    edit = sp.flip_nothrow("callee")
+    assert edit('extern "C" int callee(int a) throw() asm("x");') == 'extern "C" int callee(int a) asm("x");'
+    assert sp.flip_nothrow("m")("    virtual void m(int) ASM_NOTHROW;") == "    virtual void m(int);"
+
+
+@case
+def shape_perm_voids_unused_results_together():
+    import shape_perm as sp
+    src = ('extern "C" int f1(int a) asm("func_00100000");\n'
+           'extern "C" int f2(int a) asm("func_00100008");\n'
+           'extern "C" int f3(int a) asm("func_00100020");\n'
+           '#ifdef NON_MATCHING\n'
+           'extern "C" int func_00100010(int x)\n{\n    f1(x);\n    f2(x);\n    return f3(x);\n}\n'
+           '#else\nINCLUDE_ASM("asm/nonmatchings/unk/u", func_00100010);\n#endif\n')
+    tree = _FakeTree({"src/unk/u.cpp": src})
+    text = sp.splice_attempt(src, "unk/u", "func_00100010")
+    st = sp.State({"src/unk/u.cpp": text}, "src/unk/u.cpp")
+    ctx = sp.Ctx(tree, "unk/u", "func_00100010", st)
+    moves = sp.unused_results(ctx, st, sp.Decls(ctx, st))
+    assert len(moves) == 1 and moves[0][1].startswith("void on f1, f2 "), moves
+    f = moves[0][2]["src/unk/u.cpp"]
+    assert 'extern "C" void f1(int a) asm' in f and 'extern "C" void f2(int a) asm' in f, f
+    assert 'extern "C" int f3(int a) asm' in f, f
+
+
+@case
+def shape_perm_bench_names_the_function_for_smoke():
+    import shape_perm_bench as spb
+    assert spb.fn_name('extern "C" int func_00100010(int x) throw() asm("y")') == "func_00100010"
+    assert spb.fn_name("void EffX::update(int a)") == "EffX::update"
+    assert spb.fn_name("perm_M_f::perm_M_f(int a)") == "perm_M_f::perm_M_f"
+
+
+@case
+def shape_perm_body_moves():
+    import shape_perm as sp
+    loop = ["void f(int n)", "{", "    int i;", "    for (i = 0; i < n; i++) {", "        g(i);", "    }", "}"]
+    got = sp.goto_loops(loop)
+    assert got and "goto perm_t;" in "\n".join(got[0]) and "} while (i < n);" in "\n".join(got[0]), got
+    tern = ["int f(int a)", "{", "    int x;", "    x = a ? 1 : 2;", "    return x;", "}"]
+    assert ["    if (a) x = 1;", "    else x = 2;"] == sp.ternaries(tern)[0][3:5], sp.ternaries(tern)
+    ctor = ['extern "C" void func_1(EffX *self)', "{", "    base(self);", "    self->m_vtbl = vt;", "}"]
+    out = sp.member_fns(ctor)
+    assert out and 'perm_M_func_1() asm("func_1");' in "\n".join(out[0]), out
+    assert "    base(this);" in out[0] and "    m_vtbl = vt;" in out[0], out[0]
+
+
+@case
+def shape_perm_normalizes_labels_and_tables():
+    import shape_perm as sp
+    s = ("\t.text\n\t.globl\tf\n\t.ent\tf\nf:\n\tbeq\t$4,$0,$L5\n\tlw\t$2,$L9($3)\n$L5:\n"
+         "\tj\t$31\n\t.end\tf\n\t.rdata\n$L9:\n\t.word\t$L5\n")
+    norm, raw = sp.normalize(s, "f")
+    assert norm[0] == "beq $4,$0,@+2", norm
+    assert norm[1].startswith("lw $2,{"), norm
+    assert sp.score_of(norm, norm) == (0, 0)
+
+
+@case
+def shape_perm_game_target_puts_headers_back():
+    # a variant that changes a header compiles alone, with the header written
+    # in the tree, and the header comes back (with a newer time) afterwards
+    import os
+    import tempfile
+    import threading
+    import types
+    import shape_perm as sp
+    root = Path(tempfile.mkdtemp())
+    (root / "src/unk").mkdir(parents=True)
+    (root / "src/unk/t.cpp").write_text("int f();\n")
+    (root / "src/h.h").write_text("int g;\n")
+    os.utime(root / "src/h.h", (1000, 1000))
+    seen, lock, running = [], threading.Lock(), [0]
+
+    class CompileError(Exception):
+        pass
+
+    def compare(name, path, diff=False, sync=True):
+        with lock:
+            running[0] += 1
+            seen.append(((root / "src/h.h").read_text(), sync, running[0]))
+        import time
+        time.sleep(0.01)
+        with lock:
+            running[0] -= 1
+        if "bad" in Path(path).read_text():
+            raise CompileError("x")
+        return True, ["  0x00100000 f                                        0x8  1/2 differ, 1 edits"]
+
+    fake = types.SimpleNamespace(ROOT=root, compare=compare, CompileError=CompileError)
+    t = sp.GameTarget.__new__(sp.GameTarget)
+    t.match, t.work = fake, types.SimpleNamespace(score=lambda s: 0 if s.endswith("MATCH") else 1)
+    t.name, t.fn = "unk/t", "f"
+    t.slots = __import__("collections").deque(range(3))
+    t.cv, t.rw = threading.Condition(), threading.Condition()
+    t.readers, t.writing, t.dirty, t.stamp, t.compiles = 0, False, True, 0.0, 0
+    t.dir = root / "build"
+    t.dir.mkdir()
+    jobs = [{"src/unk/t.cpp": "int f();\n"}, {"src/unk/t.cpp": "int f();\n", "src/h.h": "int g2;\n"},
+            {"src/unk/t.cpp": "bad\n"}, {"src/unk/t.cpp": "int f();\n"}] * 3
+    ths = [threading.Thread(target=t._report, args=(j,)) for j in jobs]
+    for th in ths:
+        th.start()
+    for th in ths:
+        th.join()
+    assert (root / "src/h.h").read_text() == "int g;\n"
+    assert os.stat(root / "src/h.h").st_mtime > 1000
+    for text, sync, n in seen:
+        if text == "int g2;\n":
+            assert sync and n == 1, seen               # alone, and synced
+    assert seen[0][1] and seen[0][2] == 1, seen[0]      # the first compile syncs, alone
+    assert t.compiles == len(jobs) and not list(t.dir.iterdir())
+    assert t.status(["  0x00100000 f                                        0x8  MATCH"]) == "MATCH"
 
 
 if __name__ == "__main__":
