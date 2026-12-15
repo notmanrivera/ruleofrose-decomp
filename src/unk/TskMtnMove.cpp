@@ -4,10 +4,9 @@
 #include "game/gamtrg.h"
 #include "game/gamman.h"
 
-struct TskMtnMoveActor {
-    unsigned char m_pad00[0x1E8];
-    float m_mtnSpeed;                   // +0x1E8
-};
+#include "dog/dogactor.h"
+#include "sdk/libvu0.h"
+extern "C" int func_001CBE38(int, unsigned int);
 
 extern "C" int func_0010A834__8DogActor(void *);
 extern "C" float func_00133440(void *, int);
@@ -46,7 +45,7 @@ void TskMtnMove::pause(bool paused)
         sp0 = func_00133440(getMtnMoveSys((char *)&D_006E9840), m_chrID);
         if (!(m_flags & 2)) {
             if (m_actor != 0) {
-                m_actor->m_mtnSpeed = 9.999999583953922e-08f;
+                m_actor->m_motion_now.m_main.m_speed = 9.999999583953922e-08f;
             }
             if (m_obj != 0) {
                 func_001DA740((ACHRstat *)m_obj, 0x1201, &sp0);
@@ -63,7 +62,7 @@ void TskMtnMove::pause(bool paused)
                 sp0 = 0.016666666f;
             }
             if (m_actor != 0) {
-                m_actor->m_mtnSpeed = sp0;
+                m_actor->m_motion_now.m_main.m_speed = sp0;
             }
         }
         m_flags &= ~2;
@@ -110,7 +109,7 @@ void TskMtnMove2::pause(bool paused)
         sp0 = func_00133440(getMtnMoveSys((char *)&D_006E9840), m_chrID);
         if (!(m_flags & 2)) {
             if (m_actor != 0) {
-                m_actor->m_mtnSpeed = 9.999999583953922e-08f;
+                m_actor->m_motion_now.m_main.m_speed = 9.999999583953922e-08f;
             }
             if (m_obj != 0) {
                 func_001DA740((ACHRstat *)m_obj, 0x1201, &sp0);
@@ -127,14 +126,50 @@ void TskMtnMove2::pause(bool paused)
                 sp0 = 0.016666666f;
             }
             if (m_actor != 0) {
-                m_actor->m_mtnSpeed = sp0;
+                m_actor->m_motion_now.m_main.m_speed = sp0;
             }
         }
         m_flags &= ~2;
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/unk/TskMtnMove", func_001E93EC);
+extern "C" int func_001E93EC(TskMtnMove2 *self)
+{
+    float turn;
+    DogVector zero;
+    zero.m_y = 0.0f;
+    zero.m_z = 0.0f;
+
+    MagScene *scene = (MagScene *)getMtnMoveSys((char *)&D_006E9840);
+    float spd = func_00133440(scene, self->m_chrID);
+    float time = scene->m_actor[self->m_chrID].func_0010DA80();
+
+    if (time < 0.0f || (self->m_flags & 2) || (spd < 0.0f ? spd >= -0.0000001f : spd <= 0.0000001f)) {
+        if (self->m_actor->func_00109348(time, time + self->m_unk6C * 2.0f, self->m_unk40, &turn, &self->m_unk30) != 0) {
+            self->m_actor->func_0010A038(zero, self->m_unk30.m_y, turn);
+        }
+    } else if (time < self->m_unk64) {
+        self->m_chrID = func_001CBE38((int)&D_007812C0, self->m_oid);
+        if (self->m_chrID == -1) {
+            return 1;
+        }
+        if (self->m_actor->func_00109348(time, time + self->m_unk6C * 2.0f, self->m_unk40, &turn, &self->m_unk30) != 0) {
+            if (self->m_flags & 1) {
+                return 0;
+            }
+            sceVu0FMATRIX mat;
+            self->m_unk40.m_w = 1.0f;
+            self->m_unk40.m_y = 0.0f;
+            float rotY = self->m_actor->m_base_rot.m_y;
+            sceVu0UnitMatrix(mat);
+            sceVu0RotMatrixY(mat, mat, rotY);
+            sceVu0ApplyMatrix(&self->m_unk40.m_x, mat, &self->m_unk40.m_x);
+            self->m_actor->func_0010A038(self->m_unk40, self->m_unk30.m_y, turn);
+        }
+    }
+    self->m_unk60 = self->m_unk5C;
+    return 0;
+}
 
 INCLUDE_RODATA("asm/nonmatchings/unk/TskMtnMove", D_002FD940);
 

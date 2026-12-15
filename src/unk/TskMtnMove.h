@@ -3,12 +3,13 @@
 
 #include "target.h"
 #include "task/cmnitask.h"
+#include "dog/dogentity.h"
 
 #ifdef TARGET_PS2
 #pragma interface
 #endif
 
-struct TskMtnMoveActor;
+class DogActor;
 
 class TskMtnMove : public CmnITask {
 public:
@@ -18,7 +19,7 @@ public:
     int m_unk10;                        // +0x10
     unsigned char m_pad14[0x4C];        // +0x14..+0x5F
     void *m_obj;                        // +0x60
-    TskMtnMoveActor *m_actor;           // +0x64
+    DogActor *m_actor;                  // +0x64
     int m_unk68;                        // +0x68
     float m_unk6C;                      // +0x6C
     unsigned char m_pad70[0x10];        // +0x70..+0x7F
@@ -39,12 +40,20 @@ public:
     int m_oid;                          // +0x08
     int m_chrID;                        // +0x0C
     int m_unk10;                        // +0x10
-    unsigned char m_pad14[0x3C];        // +0x14..+0x4F
+    unsigned char m_pad14[0x1C];        // +0x14..+0x2F
+    DogVector m_unk30;                  // +0x30..+0x3F
+    DogVector m_unk40;                  // +0x40..+0x4F
     void *m_obj;                        // +0x50
-    TskMtnMoveActor *m_actor;           // +0x54
-    int m_unk58;                        // +0x58
+    DogActor *m_actor;                  // +0x54
+    float m_unk58;                      // +0x58
     float m_unk5C;                      // +0x5C
-    unsigned char m_pad60[0x6C];        // +0x60..+0xCB
+    float m_unk60;                      // +0x60
+    float m_unk64;                      // +0x64
+    float m_unk68;                      // +0x68
+    float m_unk6C;                      // +0x6C
+    unsigned char m_pad70[0x54];        // +0x70..+0xC3
+    int m_unkC4;                        // +0xC4
+    float m_unkC8;                      // +0xC8
     int (TskMtnMove2::*m_func)();       // +0xCC (8 bytes)
 
     virtual int get_task_type() { return 0; }
