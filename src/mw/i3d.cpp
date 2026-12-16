@@ -3186,12 +3186,10 @@ int func_0021F200(const I3dDraw *theDraw)
 INCLUDE_ASM("asm/nonmatchings/mw/i3d", func_0021F200);
 #endif
 
-// NON_MATCHING: 6/11 differ, 4 edits
-#ifdef NON_MATCHING
 int func_0021F228(const I3dDraw *theDraw, unsigned int theAddress)
 {
     register unsigned int end PS2_REG("$15") = (unsigned int)(__SIZE_TYPE__)theDraw->m_unkF8;
-    register int remaining PS2_REG("$5") = (int)((theAddress << 4) >> 4);
+    int remaining = (int)((theAddress << 4) >> 4);
 
     end <<= 4;
     end >>= 4;
@@ -3201,9 +3199,6 @@ int func_0021F228(const I3dDraw *theDraw, unsigned int theAddress)
     }
     return remaining;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/mw/i3d", func_0021F228);
-#endif
 
 // NON_MATCHING: 2/11 differ, 2 edits
 #ifdef NON_MATCHING
@@ -4366,15 +4361,15 @@ int func_00223D18(I3dPacketState *theState, void *thePacketEnd)
     return 0;
 }
 
-// NON_MATCHING: 6/22 differ, 4 edits
-#ifdef NON_MATCHING
 int func_00223D48(I3dPacketState *theDestination, I3dPacketState *theSource)
 {
     register unsigned int sourceCount PS2_REG("$15") = theSource->m_unk24;
 
     if (sourceCount != 0) {
-        register I3dPacketCommand *first PS2_REG("$15") = theSource->m_unk04;
-        register I3dPacketCommand *last PS2_REG("$14") = theSource->m_tail;
+        I3dPacketCommand *sourceHead;
+        register I3dPacketCommand *first PS2_REG("$15") = (sourceHead = theSource->m_unk04);
+        I3dPacketCommand *sourceTail;
+        register I3dPacketCommand *last PS2_REG("$14") = (sourceTail = theSource->m_tail);
         register I3dPacketCommand *tail PS2_REG("$13") = theDestination->m_tail;
         I3dPacketCommand *head = first;
         I3dPacketCommand *newTail = last;
@@ -4395,14 +4390,11 @@ int func_00223D48(I3dPacketState *theDestination, I3dPacketState *theSource)
         theSource->m_unk04 = 0;
         theDestination->m_unk28 = used;
         theSource->m_tail = (I3dPacketCommand *)theSource;
-        theSource->m_unk28 = 0;
         theSource->m_unk24 = 0;
+        theSource->m_unk28 = 0;
     }
     return 0;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/mw/i3d", func_00223D48);
-#endif
 
 void func_00223DA0(I3dPacketBucket *theBuckets, I3dPacketCommand *theCommand, unsigned int theShift)
 {
@@ -5450,8 +5442,6 @@ blend:
 INCLUDE_ASM("asm/nonmatchings/mw/i3d", func_00225498);
 #endif
 
-// NON_MATCHING: 2/13 differ, 4 edits
-#ifdef NON_MATCHING
 unsigned int func_00225638(I3dDmaBuffer *theBuffer, unsigned int theAddress)
 {
     unsigned int end = theAddress;
@@ -5463,14 +5453,11 @@ unsigned int func_00225638(I3dDmaBuffer *theBuffer, unsigned int theAddress)
         theBuffer->m_unk10 = initialized;
         theBuffer->m_unk00 = theAddress;
         theBuffer->m_unk0C = 0;
-        end = theAddress + count * 16;
         theBuffer->m_unk04 = count;
+        end = theAddress + count * 16;
     }
     return end;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/mw/i3d", func_00225638);
-#endif
 
 INCLUDE_ASM("asm/nonmatchings/mw/i3d", func_00225670);
 
@@ -10286,13 +10273,11 @@ INCLUDE_ASM("asm/nonmatchings/mw/i3d", func_00230D70);
 
 INCLUDE_ASM("asm/nonmatchings/mw/i3d", func_00230DF8);
 
-// NON_MATCHING: 4/65 differ, 6 edits
-#ifdef NON_MATCHING
 void func_00231198(I3dVector theOut, const I3dVector theAngles)
 {
     register float half PS2_REG("$f21") = 0.5f;
     register float angle PS2_REG("$f20");
-    register float sinZ PS2_REG("$f23");
+    float sinZ;
     register float cosZ PS2_REG("$f22");
     register float sinY PS2_REG("$f25");
     register float cosY PS2_REG("$f24");
@@ -10330,9 +10315,6 @@ void func_00231198(I3dVector theOut, const I3dVector theAngles)
         theOut[3] = w;
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/mw/i3d", func_00231198);
-#endif
 
 INCLUDE_ASM("asm/nonmatchings/mw/i3d", func_002312A0);
 
@@ -11610,11 +11592,9 @@ void func_002371C8(I3dMatrix theMatrix)
 #endif
 }
 
-// NON_MATCHING: 2/11 differ, 2 edits
-#ifdef NON_MATCHING
 unsigned char func_002371E0(const unsigned long long *theLeft, const unsigned long long *theRight)
 {
-    unsigned char equal;
+    char equal;
 
     if (theLeft[0] != theRight[0]) {
         goto unequal;
@@ -11629,9 +11609,6 @@ unequal:
 done:
     return equal;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/mw/i3d", func_002371E0);
-#endif
 
 unsigned char func_00237210(const unsigned long long *theLeft, const unsigned long long *theRight)
 {

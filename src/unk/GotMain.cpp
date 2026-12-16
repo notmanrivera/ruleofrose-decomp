@@ -106,8 +106,6 @@ static inline int GotCheckBlocked(GotMain *self, int idx)
     return 0;
 }
 
-// NON_MATCHING: 2/241 differ, 2 edits
-#ifdef NON_MATCHING
 extern "C" void func_001583D4(GotMain *self)
 {
     EmyOut *out;
@@ -230,9 +228,6 @@ extern "C" void func_001583D4(GotMain *self)
     self->m_unk26C = func_00159AF8(static_cast<ACHRstat *>(self->m_objStat));
     self->m_variant = func_0010423C(0, 2);
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/unk/GotMain", func_001583D4);
-#endif
 
 GotMain::~GotMain()
 {

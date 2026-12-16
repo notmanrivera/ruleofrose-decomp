@@ -72,8 +72,6 @@ MagLifeWindow::MagLifeWindow()
     m_unkDC = 0;
 }
 
-// NON_MATCHING: 4/130 differ, 4 edits
-#ifdef NON_MATCHING
 extern "C" int func_00130A2C(MagLifeNoise *self, int prim, NoiseDrawParam *param, int w, int h, int alpha, int flag)
 {
     if (flag != 0) {
@@ -85,8 +83,8 @@ extern "C" int func_00130A2C(MagLifeNoise *self, int prim, NoiseDrawParam *param
     int u0 = rand() % w;
     int v0 = rand() % h;
     float r = (float)rand() / 2147483520.0f;
-    h /= 2;
     w /= 2;
+    h /= 2;
     ((MagSceneFocusGif *)prim)->m_tag0 = 0x6400000000008001ULL;
     ((MagSceneFocusGif *)prim)->m_tag1 = 0x5353F0ULL;
     ((MagSceneFocusGif *)prim)->m_prim = 0x156ULL;
@@ -99,9 +97,6 @@ extern "C" int func_00130A2C(MagLifeNoise *self, int prim, NoiseDrawParam *param
     ((MagSceneFocusGif *)prim)->m_v3 = (unsigned long long)((param->unk00 + param->unk10) << 4) | ((unsigned long long)((param->unk04 + param->unk14) << 4) << 16) | z;
     return (int)((MagSceneFocusGif *)prim + 1);
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/mag/maglifetest", func_00130A2C);
-#endif
 
 static inline int clamp0(int n)
 {

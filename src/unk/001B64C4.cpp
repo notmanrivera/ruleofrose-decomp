@@ -397,8 +397,6 @@ INCLUDE_ASM("asm/nonmatchings/unk/001B64C4", func_001BA3A0);
 
 INCLUDE_ASM("asm/nonmatchings/unk/001B64C4", func_001BA8E4);
 
-// NON_MATCHING: 57/77 differ, 7 relocs differ (size 0x134, game 0x138), 11 edits
-#ifdef NON_MATCHING
 #include "sdk/string.h"
 #include "msg/msgman.h"
 #include "sdk/stdio.h"
@@ -414,7 +412,8 @@ extern "C" void func_001BAFF4(MnuItemView *self)
     for (i = 0; func_001D83D0(&D_007812C0, 0x63, i, 0) != -1; i++) {
         unsigned int bit = func_001D83D0(&D_007812C0, 0x63, i, 3);
         if (bit != (unsigned int)-1) {
-            int ok = (D_007B2060[bit >> 5] & (1 << (bit & 0x1F))) != 0;
+            int mask = D_007B2060[bit >> 5] & (1 << (bit & 0x1F));
+            int ok = mask != 0;
             int cond = (i != 0) ? ok : 1;
             if (cond) {
                 self->m_selItems[n++] = i;
@@ -426,9 +425,7 @@ extern "C" void func_001BAFF4(MnuItemView *self)
         }
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/unk/001B64C4", func_001BAFF4);
-#endif
+#line 427
 
 // NON_MATCHING: 220/226 differ, 29 relocs differ (size 0x388, game 0x3C4), 86 edits
 #ifdef NON_MATCHING

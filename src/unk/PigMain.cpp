@@ -121,8 +121,6 @@ static inline int PigCheckBlocked(PigMain *self, int idx)
     return 0;
 }
 
-// NON_MATCHING: 2/257 differ, 2 edits
-#ifdef NON_MATCHING
 extern int _vt$15DwfOutDisappear;
 extern int _vt$12DwfOutAppear;
 extern int _vt$13DwfOutAtkNear;
@@ -274,9 +272,6 @@ extern "C" void func_0015A17C(PigMain *self)
     self->m_unk26C = func_0015B8B8((ObjStat *)self->m_objStat);
     self->m_variant = func_0010423C(0, 2);
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/unk/PigMain", func_0015A17C);
-#endif
 
 PigMain::~PigMain()
 {

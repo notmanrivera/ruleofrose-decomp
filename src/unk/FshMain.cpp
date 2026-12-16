@@ -1281,25 +1281,23 @@ void FshOutStared::enter()
     self->m_unk3A = D_002F0C78[func_0010423C(0, 2)];
 }
 
-// NON_MATCHING: 62/80 differ, 6 relocs differ (size 0x140, game 0x144), 12 edits
-#ifdef NON_MATCHING
 extern "C" int FshOutStared__vfunc_03(FshOutStared *self)
 {
     int ret = -1;
     int state = self->m_step;
     int sel;
     FshObjStatView *stat;
-    unsigned short n;
+    register unsigned short n PS2_REG("$16");
 
     switch (state) {
     case 0:
         if (self->m_unk28 == 0) {
-            return ret;
+            goto done;
         }
         ((EmyOut *)self->m_owner->m_turnTask)->m_step = 0;
         stat = (FshObjStatView *)self->m_objStat;
         sel = 0x63;
-        if (stat->m_partsFlags & 8) {
+        if (__builtin_expect(stat->m_partsFlags & 8, 0)) {
             if (stat->m_partsFlags & 0x10) {
                 sel = 0x1A;
                 goto play;
@@ -1333,11 +1331,10 @@ extern "C" int FshOutStared__vfunc_03(FshOutStared *self)
         }
         break;
     }
+done:
     return ret;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/unk/FshMain", FshOutStared__vfunc_03);
-#endif
+#line 1066
 
 void FshOutStared::exit()
 {
@@ -1535,12 +1532,10 @@ void FshOutDead::exit()
     func_00166AD0(self);
 }
 
-// NON_MATCHING: 11/111 differ, 3 edits
-#ifdef NON_MATCHING
 struct FshDeadEffParam { int m_kind; int m_unk04; int m_unk08; int m_unk0C; float m_pos[3]; int m_posW; float m_rot[3]; int m_num; int m_pad[20]; };
 extern char D_006FBD80[];
 extern "C" float func_001D7DE4(void *, float *);
-extern "C" void func_00176CC8(void *, void *);
+extern "C" int func_00176CC8(void *, void *);
 extern "C" void func_00165570(void *);
 extern "C" int func_001042EC(int, int, int);
 extern "C" void FshOutDead__vfunc_02(FshOutDead *self)
@@ -1585,9 +1580,6 @@ extern "C" void FshOutDead__vfunc_02(FshOutDead *self)
     }
     self->m_step = 1;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/unk/FshMain", FshOutDead__vfunc_02);
-#endif
 
 INCLUDE_RODATA("asm/nonmatchings/unk/FshMain", D_002F0D08);
 INCLUDE_RODATA("asm/nonmatchings/unk/FshMain", D_002F0D18);
