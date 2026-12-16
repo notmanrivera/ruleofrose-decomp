@@ -578,7 +578,103 @@ extern "C" void MagLifePCModeAttacking__vfunc_01(MagLifePCModeAttacking *arg0, M
     arg0->m_unk0C = func_0012C31C(arg1, 0);
 }
 
+// NON_MATCHING: 4/204 differ, 6 edits
+#ifdef NON_MATCHING
+struct UtlEnemyInfo {
+    DogVector m_pos;                // +0x00
+    DogVector m_model_pos;          // +0x10
+    int m_oid;                      // +0x20
+    int m_uid;                      // +0x24
+    int m_chrID;                    // +0x28
+    float m_unk2C;                  // +0x2C
+    float m_dist;                   // +0x30
+    float m_ang;                    // +0x34
+    int m_unk38;                    // +0x38
+    int m_flg;                      // +0x3C
+};
+struct UtlEnemyInfoBuf {
+    enum { MAX_INFO = 0x20 };
+    UtlEnemyInfo m_info[MAX_INFO];
+    int m_count;
+    UtlEnemyInfoBuf() { m_count = 0; }
+};
+extern "C" void func_0012C014(MagLifePC *, float *, float *);
+extern "C" float func_0012BC98(MagLifePC *, DogVector *, int, unsigned int);
+extern "C" int func_00103A90(UtlEnemyInfoBuf *, int);
+extern "C" int func_00102ADC(int);
+extern "C" void func_00215BB4(float *);
+float vecDist(const float *, const float *);
+extern "C" void func_0011C974(MagLifePC *, int, int, int);
+extern "C" int func_0011D1CC(MagLifePC *, int, int, int);
+extern "C" void MagLifePCModeAttacking__vfunc_02(MagLifePCModeAttacking *arg0, MagLifePC *arg1)
+{
+    if (arg1->m_actor->func_0010A834() == 0) {
+        if (arg0->m_next != 0) {
+            arg0->m_next = 0;
+            if (arg0->m_unk04 < 2) {
+                arg0->m_unk04++;
+                arg0->m_unk0C = func_0012C31C(arg1, arg0->m_unk04);
+                if ((arg0->m_unk0C & 0xFFFF) == 4) {
+                    arg0->m_next = 0;
+                    arg0->m_unk04 = 1;
+                }
+                return;
+            }
+        } else {
+            arg0->m_next = 0;
+        }
+        register MagLifePC *pc PS2_REG("$4") = arg1;
+        arg0->m_unk04 = 0;
+        func_0011C1E8(pc, 5, 2, 0);
+        return;
+    }
+
+    func_001207A8(arg0, arg1);
+    if ((short)(arg0->m_unk0C >> 16) == 1) {
+        return;
+    }
+    float minT;
+    float maxT;
+    func_0012C014(arg1, &minT, &maxT);
+    float t = arg1->m_actor->func_0010DA4C();
+    if (t < minT || maxT < t) {
+        return;
+    }
+    DogVector pos[8];
+    float rad[8];
+    for (int i = 0; i < 8; i++) {
+        rad[i] = func_0012BC98(arg1, &pos[i], arg0->m_unk0C, i);
+    }
+    UtlEnemyInfoBuf eib;
+    int num = func_00103A90(&eib, 0);
+    if (num > 0) {
+        for (int i = 0; i < num; i++) {
+            if (eib.m_info[i].m_oid == 0) {
+                ror_assert(D_002EAD28, 0x489, "eib.m_info[i].m_obj_id != 0");
+            }
+            if (func_00102ADC(eib.m_info[i].m_oid) != 0) {
+                continue;
+            }
+            func_00215BB4(&eib.m_info[i].m_pos.m_x);
+            for (int j = 0; j < 8; j++) {
+                if (rad[j] <= 0.0f) {
+                    break;
+                }
+                if (vecDist(&eib.m_info[i].m_pos.m_x, &pos[j].m_x) < eib.m_info[i].m_unk2C + rad[j]) {
+                    func_0011C974(arg1, eib.m_info[i].m_oid, arg0->m_unk04, 0);
+                    int snd = func_0011D1CC(arg1, (unsigned short)arg0->m_unk0C, arg0->m_unk04, 1);
+                    if (snd > 0) {
+                        func_001026B0(snd, 0, 0);
+                    }
+                    break;
+                }
+            }
+        }
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/mag/maglifepcmode", MagLifePCModeAttacking__vfunc_02);
+#endif
 
 static inline int attackingCross_121C64(unsigned int buttons)
 {
