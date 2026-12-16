@@ -174,6 +174,19 @@ struct FshOutDead : EmyOut {
 STATIC_ASSERT(sizeof(FshOutDead) == 0x3C, FshOutDead_size);
 
 extern int _vt$7FshMain;
+extern int _vt$15FshOutDisappear;
+extern int _vt$12FshOutAppear;
+extern int _vt$9FshOutAtk;
+extern int _vt$10FshOutDead;
+extern int _vt$12FshOutStared;
+extern int _vt$15FshOutCollision;
+extern int _vt$9FshOutWin;
+extern int _vt$11FshOutSerch;
+extern int _vt$11FshOutRound;
+extern int _vt$10FshOutWalk;
+extern int _vt$10FshOutWait;
+extern int _vt$10FshOutTest;
+void *operator new(unsigned int size);
 
 extern "C" int X_dtor_7EmyMain(EmyMain *, int) asm("_$_7EmyMain");
 extern "C" int func_0010423C(int, int);
@@ -617,7 +630,125 @@ extern "C" int func_0015660C(void)
     return func_00166198();
 }
 
+// NON_MATCHING: 16/203 differ, 6 edits
+#ifdef NON_MATCHING
+extern "C" void func_00156620(FshMain *self)
+{
+    register float fzero PS2_REG("$f0") = 0.0f;
+    register float ften PS2_REG("$f1") = 10.0f;
+    register int one PS2_REG("$2") = 1;
+    register int c18 PS2_REG("$5") = 0x18;
+    EmyOut *out;
+    tagColParam::Quad param;
+
+    {
+        register int c3 PS2_REG("$3") = 3;
+        register int c8 PS2_REG("$7") = 8;
+        register int c9 PS2_REG("$8") = 9;
+        self->m_stateModes[8] = 0x28;
+        self->m_stateModes[2] = c3;
+        self->m_stateModes[11] = c8;
+        self->m_stateModes[12] = c9;
+        self->m_stateModes[9] = c18;
+    }
+    self->m_stateFlags[5] = one;
+    self->m_stateModes[0] = one;
+    self->m_stateModes[1] = one;
+    self->m_stateModes[3] = one;
+    self->m_stateModes[4] = one;
+    self->m_stateModes[5] = one;
+    self->m_stateModes[6] = one;
+    self->m_stateModes[7] = one;
+    self->m_stateModes[10] = one;
+    self->m_stateFlags[0] = one;
+    self->m_stateFlags[2] = one;
+    self->m_stateFlags[8] = one;
+    self->m_unk259 = 0;
+    self->m_unk258 = 0;
+    self->m_stateFlags[1] = 0;
+    self->m_stateFlags[10] = 0;
+    self->m_stateFlags[11] = 0;
+    self->m_stateFlags[4] = 0;
+    self->m_stateFlags[7] = 0;
+    self->m_stateFlags[12] = 0;
+
+    {
+        register int c2 PS2_REG("$7") = 2;
+        register int c4 PS2_REG("$3") = 4;
+        param.m_type = c2;
+        param.m_count = c4;
+        param.m_bottom = fzero;
+        *(float *)&param.m_unk14 = fzero;
+        param.m_size = ften;
+        param.m_top = fzero;
+    }
+    func_001DA740((ACHRstat *)self->m_objStat, c18, &param);
+
+    self->m_variant = func_0010423C(0, 2);
+
+    out = (EmyOut *)operator new(0x38);
+    __6EmyOutiPvP7EmyMain(out, self->m_id, self->m_objStat, self);
+    out->m_vtbl = &_vt$15FshOutDisappear;
+    self->m_outs[1] = out;
+
+    out = (EmyOut *)operator new(0x38);
+    __6EmyOutiPvP7EmyMain(out, self->m_id, self->m_objStat, self);
+    out->m_vtbl = &_vt$12FshOutAppear;
+    self->m_outs[2] = out;
+
+    out = (EmyOut *)operator new(0x5C);
+    __6EmyOutiPvP7EmyMain(out, self->m_id, self->m_objStat, self);
+    out->m_vtbl = &_vt$9FshOutAtk;
+    self->m_outs[3] = out;
+
+    out = (EmyOut *)operator new(0x3C);
+    __6EmyOutiPvP7EmyMain(out, self->m_id, self->m_objStat, self);
+    out->m_vtbl = &_vt$10FshOutDead;
+    self->m_outs[4] = out;
+
+    out = (EmyOut *)operator new(0x40);
+    __6EmyOutiPvP7EmyMain(out, self->m_id, self->m_objStat, self);
+    out->m_vtbl = &_vt$12FshOutStared;
+    self->m_outs[5] = out;
+
+    out = (EmyOut *)operator new(0x38);
+    __6EmyOutiPvP7EmyMain(out, self->m_id, self->m_objStat, self);
+    out->m_vtbl = &_vt$15FshOutCollision;
+    self->m_outs[6] = out;
+
+    out = (EmyOut *)operator new(0x3C);
+    __6EmyOutiPvP7EmyMain(out, self->m_id, self->m_objStat, self);
+    out->m_vtbl = &_vt$9FshOutWin;
+    self->m_outs[7] = out;
+
+    out = (EmyOut *)operator new(0x38);
+    __6EmyOutiPvP7EmyMain(out, self->m_id, self->m_objStat, self);
+    out->m_vtbl = &_vt$11FshOutSerch;
+    self->m_outs[8] = out;
+
+    out = (EmyOut *)operator new(0x38);
+    __6EmyOutiPvP7EmyMain(out, self->m_id, self->m_objStat, self);
+    out->m_vtbl = &_vt$11FshOutRound;
+    self->m_outs[9] = out;
+
+    out = (EmyOut *)operator new(0x4C);
+    __6EmyOutiPvP7EmyMain(out, self->m_id, self->m_objStat, self);
+    out->m_vtbl = &_vt$10FshOutWalk;
+    self->m_outs[10] = out;
+
+    out = (EmyOut *)operator new(0x38);
+    __6EmyOutiPvP7EmyMain(out, self->m_id, self->m_objStat, self);
+    out->m_vtbl = &_vt$10FshOutWait;
+    self->m_outs[11] = out;
+
+    out = (EmyOut *)operator new(0x38);
+    __6EmyOutiPvP7EmyMain(out, self->m_id, self->m_objStat, self);
+    out->m_vtbl = &_vt$10FshOutTest;
+    self->m_outs[12] = out;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/unk/FshMain", func_00156620);
+#endif
 
 void FshOutDisappear::enter()
 {
