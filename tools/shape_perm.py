@@ -1476,9 +1476,9 @@ class GameTarget:
 
 # ================================================================= search
 
-PRIOR = {"order": 0.5, "expr": 0.5, "temp": 0.6, "signed": 0.5, "cf": 0.5, "nothrow": 0.6, "rettype": 0.4,
+PRIOR = {"order": 0.6, "expr": 0.5, "temp": 0.6, "signed": 0.5, "cf": 0.6, "nothrow": 0.6, "rettype": 0.4,
          "paramtype": 0.3, "loop": 0.3, "movn": 0.4, "switch": 0.3, "inline": 0.3, "hi16": 0.3, "float": 0.3,
-         "pin": 0.2, "member": 0.5}
+         "pin": 0.6, "member": 0.5}
 
 
 @dataclass
