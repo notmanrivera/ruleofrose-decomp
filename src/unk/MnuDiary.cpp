@@ -64,7 +64,7 @@ extern "C" void func_0019A3C0(MnuDiary *, int);
 extern "C" void func_0019A6B8(MnuStock *);
 extern "C" int func_0019A780(MnuStock *);
 extern "C" int func_0019A7D8(MnuStock *);
-extern "C" int func_0019A824();
+extern "C" int func_0019A824(MnuStock *, BedPad *);
 extern "C" int func_0019AE20(MnuStock *);
 extern "C" void func_0019C0E4(MnuStock *, int);
 extern "C" void func_0019DBC8(MnuStock *, int, int);
@@ -1131,9 +1131,9 @@ extern "C" int func_0019A730(MnuStock *arg0)
 extern "C" void func_0019A738(void) {
 }
 
-extern "C" int func_0019A740()
+extern "C" int func_0019A740(MnuStock *arg0, BedPad *arg1)
 {
-    return func_0019A824();
+    return func_0019A824(arg0, arg1);
 }
 
 
@@ -1222,7 +1222,159 @@ INCLUDE_RODATA("asm/nonmatchings/unk/MnuDiary", D_002F83D0);
 
 INCLUDE_RODATA("asm/nonmatchings/unk/MnuDiary", D_002F83E0);
 
+// NON_MATCHING: 114 edits
+#ifdef NON_MATCHING
+extern int D_002999B0[], D_002999A0[];
+extern MnuRpkEntry D_0029C430[];
+extern "C" void func_0018F744(SprTexture *, MnuRpkEntry *, const char *);
+extern "C" int func_0018FEBC(SprTexture *);
+extern "C" void func_0019C16C(MnuStock *);
+extern "C" void func_0019AE78(MnuStock *);
+extern "C" void func_0019DCBC(MnuStock *self, int spr, int buf, int idx);
+extern "C" int func_0019AFB0(MnuStock *, int);
+extern "C" void func_00131184(MagScene *, int, int, int);
+extern "C" void func_001311BC(MagScene *, int, int, int);
+extern "C" void func_00135088(MagScene *, int, int, int, int);
+extern "C" void func_0013511C(MagScene *, int, int, int, int);
+extern "C" void func_001C5240(GamMan *, int, int);
+extern "C" int func_0019CF48(MnuStock *, BedPad *);
+extern "C" int func_0019E474(MnuStock *, BedPad *);
+extern "C" int func_0019FBC8(MnuStock *, BedPad *);
+extern "C" int func_0019CEAC(MnuStock *, BedPad *);
+extern "C" int func_0019A824(MnuStock *self, BedPad *pad)
+{
+    int done = 0;
+    if (self->m_open == 0) {
+        return -1;
+    }
+    switch (self->m_unk3C) {
+    case 0: {
+        MagSystem *sys = &D_006E9840;
+        MagScene *scene = &sys->m_scene;
+        int win = func_00134730((int)scene, 0x200, 0xE0, 0, -1);
+        self->m_unk1580 = win;
+        func_00135594((int)scene, win);
+        sys->func_00118980(self->m_unk1580, 0x90, 0x1A0, 0x8001, 0x200, 0xE0);
+        func_001351B0((int)scene, self->m_unk1580, 0);
+        func_001874F4((int)self->m_msgs, self->m_unk1580, (int)func_001832E8(0x1B), 0);
+        if (D_007812C0.m_cursolInitFlgStock != 0) {
+            for (int i = 0; i < 7; i++) {
+                self->m_cursor[i] = 0;
+            }
+            D_007812C0.m_cursolInitFlgStock = 0;
+        }
+        self->m_unk3C = 1;
+        self->m_unk1574 = 0x1E;
+        self->m_timer = 0;
+        break;
+    }
+    case 1:
+        func_0018F744(&self->m_rpk.m_loader, D_0029C430, "data/mnurpk/mnustock.rpk");
+        self->m_unk3C = 2;
+        break;
+    case 2:
+        if (func_0018FEBC(&self->m_rpk.m_loader) != 0) {
+            MnuRpk *rpk = &self->m_rpk;
+            self->m_unk3C = 3;
+            rpk->m_unk8E8 = 1;
+            func_0018C2E4(rpk, "fnt16US.bin", 0);
+            func_0018C2E4(rpk, "fnt16US.bin", 1);
+            func_0019C0E4(self, 0);
+            func_0019AE78(self);
+            func_0019C16C(self);
+        }
+        break;
+    case 3: {
+        self->m_unk3C = 4;
+        for (int i = 0; i < 9; i++) {
+            func_0019DBC8(self, self->m_unk10C4[i], i);
+            func_0019DCBC(self, self->m_unk10C4[i] + 9, i, i);
+        }
+        MnuRpk *rpk = &self->m_rpk;
+        func_0018F1F4(rpk, 0x37, self->m_unk1574, 0xA, 0, -1, D_002999B0, D_002999A0);
+        if (func_0019AFB0(self, 0) == 0) {
+            func_0018F3E0(rpk, 0x35);
+        } else {
+            func_0018F1F4(rpk, 0x35, self->m_unk1574, 0xA, 0, -1, D_002999B0, D_002999A0);
+        }
+        if (func_0019AFB0(self, 1) == 0) {
+            func_0018F3E0(rpk, 0x36);
+        } else {
+            func_0018F1F4(rpk, 0x36, self->m_unk1574, 0xA, 0, -1, D_002999B0, D_002999A0);
+        }
+        self->m_magSys = MagSystem::m_current_system;
+        func_00131184(&self->m_magSys->m_scene, 0xF, 7, 0);
+        func_00135088(&D_006E9840.m_scene, self->m_unk1580, 0xF, 0, 0x80);
+        func_001C5094((int)&D_007812C0, 5, 1, 0);
+        func_001C5094((int)&D_007812C0, 4, 1, 0);
+        func_001C5168((int)&D_007812C0, 5, 0x11C, 0x19A);
+        func_001C5168((int)&D_007812C0, 4, 0x194, 0x19A);
+        func_001C51E0((int)&D_007812C0, 5, 0xF);
+        func_001C51E0((int)&D_007812C0, 4, 0xF);
+        func_0018F09C(rpk);
+        func_0018F060();
+        func_0017F8FC((int)&D_007B2580, 5);
+        break;
+    }
+    case 4: {
+        int r;
+        switch (self->m_unk40) {
+        case 0:
+            r = func_0019CF48(self, pad);
+            break;
+        case 1:
+            r = func_0019E474(self, pad);
+            break;
+        case 2:
+            r = func_0019FBC8(self, pad);
+            break;
+        }
+        switch (r) {
+        case 0:
+            break;
+        case 1:
+            self->m_unk3C = 6;
+            break;
+        }
+        func_0019CEAC(self, pad);
+        break;
+    }
+    case 6:
+        func_001311BC(&self->m_magSys->m_scene, 0xF, 7, 0);
+        func_0013511C(&D_006E9840.m_scene, self->m_unk1580, 0xF, 0, 0x80);
+        func_001C5240(&D_007812C0, 5, 0xF);
+        func_001C5240(&D_007812C0, 4, 0xF);
+        self->m_unk3C = 7;
+        break;
+    case 7: {
+        bool ok = func_00131550(&self->m_magSys->m_scene) >= 5;
+        if (ok == 1) {
+            D_007B205C->m_unk54 = 6;
+            MagScene *scene = &D_006E9840.m_scene;
+            self->m_rpk.m_active = 0;
+            func_00135594((int)scene, self->m_unk1580);
+            func_001348B0((int)scene, self->m_unk1580);
+            func_001C5094((int)&D_007812C0, 5, 0, 0);
+            func_001C5094((int)&D_007812C0, 4, 0, 0);
+            self->m_unk3C = 8;
+            break;
+        }
+        return done;
+    }
+    case 8:
+    default:
+        done = 1;
+        D_007B2060->m_flags &= ~0x40000000;
+        func_0018F0B4(&self->m_rpk);
+        self->m_unk3C = 0;
+        self->m_unk44 = 0;
+        break;
+    }
+    return done;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/unk/MnuDiary", func_0019A824);
+#endif
 
 extern "C" int func_0019AE20(MnuStock *self)
 {
@@ -1333,7 +1485,7 @@ INCLUDE_ASM("asm/nonmatchings/unk/MnuDiary", func_0019AFB0);
 extern char D_002A4300[] __attribute__((aligned(8)));
 extern char D_002A42F0[];
 extern char D_002F8470[];
-extern char D_002999B0[], D_002999A0[];
+extern int D_002999B0[], D_002999A0[];
 struct DiaryB020Text { char text[29]; } __attribute__((packed));
 struct DiaryB020Item { int m_unq,m_oid; unsigned short m_uid,m_num; int m_unk0c; };
 struct DiaryB020Node { DiaryB020Node *prev,*next; int pad[2]; DiaryB020Item data; };
@@ -1983,8 +2135,9 @@ extern "C" void func_0019C630(MnuStock *self, int direction)
     }
 }
 
-extern "C" int func_0019CEAC(MnuStock *arg0)
+extern "C" int func_0019CEAC(MnuStock *arg0, BedPad *arg1)
 {
+    (void)arg1;
     func_0018C068(&arg0->m_rpk);
     func_001874AC((int)arg0->m_msgs);
     bool ok = func_00131550(&arg0->m_magSys->m_scene) >= 5;
