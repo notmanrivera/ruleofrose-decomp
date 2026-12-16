@@ -28,12 +28,17 @@ extern "C" void func_001831F8(MsgQueue *, const char *, int);
 extern "C" void func_001C6CCC(GamMan *, int, void *);
 extern "C" int func_001C9C1C(GamMan *, unsigned int, int);
 extern "C" int func_00249DE0();
+extern "C" void func_00244028(int, int);
 extern "C" void func_0024A508();
 extern "C" void func_0024A8C8();
 extern "C" void func_0024A958();
 extern "C" void func_0024AE60(int (*)(), int, int, int);
 extern "C" int rxFileClose(int);
 extern "C" int rxFilePauseStr(int, int);
+extern "C" int rxFileGetStrBufferSize(int);
+extern "C" int rxFileGetStrLeft(int);
+extern "C" void *rxFileGetStrPtr(int);
+extern "C" int rxFileGetStrPtrOffset(int);
 extern "C" int rxSndAdpcmOpen(int, int, void *, int, int, int);
 extern "C" int rxSndPcmOpen(int, void *, int);
 extern "C" int rxSndSeGetStatus(int);
@@ -48,6 +53,7 @@ extern "C" int rxThAddBgFunc(void (*)(), int, int, int);
 extern "C" void sceIpuRestartDMA(IpuDmaEnv *);
 extern "C" void sceIpuStopDMA(IpuDmaEnv *);
 extern "C" int sceMpegDelete(SceMpeg *);
+extern "C" int sceMpegDemuxPss(SceMpeg *, void *, int);
 extern "C" int sceMpegGetPicture(SceMpeg *, void *, int);
 extern "C" int sceMpegInit();
 extern "C" int sceMpegReset(SceMpeg *);
@@ -59,6 +65,7 @@ extern "C" void func_0018185C(int arg0);
 extern "C" void func_001818B4(int arg0);
 extern "C" void func_00181998(int arg0);
 extern "C" void func_00181A70(int arg0);
+extern "C" void func_00181AB4(int arg0);
 extern "C" void func_00181CE4();
 extern "C" void func_0018210C(int arg0);
 extern "C" void func_00182154();
@@ -1041,7 +1048,67 @@ extern "C" int func_00182BFC()
 }
 
 
+// NON_MATCHING: 97/184 differ, 18 relocs differ (size 0x2E0, game 0x2EC), 39 edits
+#ifdef NON_MATCHING
+extern "C" void func_00182C08()
+{
+    int count;
+    int size;
+
+    func_00182148(0);
+    if (D_00298F04 >= 0 && (D_00298F48 != 0 || rxFileGetStrLeft(D_00298F04) > 0x2FFFF)) {
+        D_00298F3C = 1;
+        if (D_00298F38 != 1) {
+            rxFilePauseStr(D_00298F04, 1);
+            return;
+        }
+        count = 0;
+loop:
+        size = rxFileGetStrLeft(D_00298F04) < 0x4000 ? rxFileGetStrLeft(D_00298F04) : 0x4000;
+        size = size < rxFileGetStrBufferSize(D_00298F04) - rxFileGetStrPtrOffset(D_00298F04)
+            ? size
+            : rxFileGetStrBufferSize(D_00298F04) - rxFileGetStrPtrOffset(D_00298F04);
+        size = sceMpegDemuxPss(&D_006E9200, rxFileGetStrPtr(D_00298F04), size);
+        func_00244028(D_00298F04, size);
+        if (size > 0) {
+            func_00182148(1);
+        }
+        count++;
+        D_00298F08 -= size;
+        if (size > 0) {
+            if (count < 2) {
+                goto loop;
+            }
+        }
+        if (D_00298F48 == 0 && D_006E9280 < 2) {
+            func_00181920(0);
+            D_00298F48 = 1;
+        }
+        if (D_00298F38 == 1 && D_00298F48 != 0) {
+            int *remain = &D_00298F08;
+            if (*remain < 0x2800) {
+                D_00298F54 = D_00298F38;
+            }
+            if (D_006E926C == 0 && D_00298F14 == 0) {
+                D_00298F1C += 1;
+                if (D_006E9280 < 2) {
+                    D_006E9280 += 1;
+                    D_006E927C = (D_006E927C + 3) % 2;
+                    D_006E9274 = D_00298F38;
+                    D_006E9270 = 0;
+                } else {
+                    D_00298F18 |= *remain < 5;
+                }
+            }
+            D_006E926C ^= 1;
+            D_006E9270 ^= 1;
+            func_00181AB4(0);
+        }
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/snd/rxmpeg", func_00182C08);
+#endif
 
 extern "C" int func_00182EF4()
 {
