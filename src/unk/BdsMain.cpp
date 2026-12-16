@@ -150,12 +150,30 @@ extern "C" int func_001693EC(EmyOut *, int, int, int);
 extern "C" int func_001694CC(EmyOut *, int);
 extern "C" int func_0016968C(void *, int);
 extern "C" int func_00169BAC(float, float, int, void *, void *);
+extern "C" int func_00169F94(unsigned int, unsigned short, unsigned int, float);
 extern "C" int func_0016A7AC(void *);
 extern "C" int func_00180EEC(void *, int, int);
 extern "C" int func_001DA228(void *, int, void *);
 extern "C" int func_001F13A8(int, int, int, int, float, float, float);
 extern "C" int func_001F603C(int, int, int, int, float, float, int);
+extern "C" void func_001FAC60(unsigned int, void *, int, int, int, unsigned int, int);
 extern "C" float func_0026CB00(float, float);
+
+static inline unsigned int BdsInRange(int n, int lo, int hi)
+{
+    if (n < lo) return 0;
+    if (n > hi) return 0;
+    return 1;
+}
+
+static inline int BdsAnimDone(EmyOut *self)
+{
+    int r = func_001D19A8(&D_007812C0, (unsigned int)self->m_id);
+    if (r != 0) {
+        self->m_owner->m_actionDone = 1;
+    }
+    return r;
+}
 
 extern int D_007B2580;
 
@@ -674,7 +692,90 @@ void BdsOutAtk::enter()
     func_001694CC(self, 0xB);
 }
 
-INCLUDE_ASM("asm/nonmatchings/unk/BdsMain", BdsOutAtk__vfunc_03);
+extern "C" int BdsOutAtk__vfunc_03(BdsOutAtk *self)
+{
+    switch (self->m_step) {
+    case 0:
+        if (func_00169BAC(150.0f, 1.0471974909305573f, 1, (void *)self->m_targetOid, (void *)self->m_objStat) != 0) {
+            self->m_owner->m_moveTask->stop();
+            int anim;
+            if (func_0010423C(0, 0x63) < 0x42) {
+                self->m_step = 1;
+                anim = 0x20;
+            } else {
+                anim = 0x21;
+                self->m_step = 2;
+            }
+            func_001680A0(self, anim, 0);
+            self->m_owner->setThinkEnable(0);
+        }
+        break;
+    case 1:
+        self->m_unk38++;
+        if ((float)BdsInRange(self->m_unk38, 0xC, 0x10) != 0.0f) {
+            if (self->m_unk3C == 0 && D_006E9840.func_00118FEC() != 9) {
+                register unsigned int pcOid PS2_REG("$6") = (D_007A3350 != 0) ? D_007A3350->m_oid : 0;
+                unsigned int target = pcOid;
+                if (func_00169F94((unsigned int)self->m_id, 3, pcOid, 20.0f) != 0) {
+                    self->m_unk3C = 1;
+                    func_001FAC60(0xBU, (void *)self->m_id, 0, 0, 0x1D, target, 0);
+                    func_001694CC(self, 1);
+                }
+            }
+            if (self->m_unk40 == 0 && D_006E9840.func_00119090() != 0xA && D_006E9840.func_00119090() != 0xD) {
+                register unsigned int dogOid PS2_REG("$6") = (D_007A3354 != 0) ? D_007A3354->m_oid : 0;
+                unsigned int target = dogOid;
+                if (func_00169F94((unsigned int)self->m_id, 3, dogOid, 20.0f) != 0) {
+                    self->m_unk40 = 1;
+                    func_001FAC60(0xBU, (void *)self->m_id, 0, 0, 0x1D, target, 0);
+                    func_001694CC(self, 1);
+                }
+            }
+        }
+        if (self->m_unk38 == 0x10) {
+            self->m_step = 3;
+        }
+        break;
+    case 2:
+        self->m_unk38++;
+        if ((float)BdsInRange(self->m_unk38, 0xC, 0x10) != 0.0f ||
+            (float)BdsInRange(self->m_unk38, 0x20, 0x23) != 0.0f ||
+            (float)BdsInRange(self->m_unk38, 0x35, 0x38) != 0.0f) {
+            if (self->m_unk3C == 0 && D_006E9840.func_00118FEC() != 9) {
+                register unsigned int pcOid PS2_REG("$6") = (D_007A3350 != 0) ? D_007A3350->m_oid : 0;
+                unsigned int target = pcOid;
+                if (func_00169F94((unsigned int)self->m_id, 3, pcOid, 20.0f) != 0) {
+                    self->m_unk3C = 1;
+                    func_001FAC60(0xBU, (void *)self->m_id, 0, 0, 0x1E, target, 0);
+                    func_001694CC(self, 1);
+                }
+            }
+            if (self->m_unk40 == 0 && D_006E9840.func_00119090() != 0xA && D_006E9840.func_00119090() != 0xD) {
+                unsigned int target = (D_007A3354 != 0) ? D_007A3354->m_oid : 0;
+                if (func_00169F94((unsigned int)self->m_id, 3, target, 20.0f) != 0) {
+                    self->m_unk40 = 1;
+                    func_001FAC60(0xBU, (void *)self->m_id, 0, 0, 0x1E, target, 0);
+                    func_001694CC(self, 1);
+                }
+            }
+        }
+        if (self->m_unk38 == 0x38) {
+            self->m_step = 3;
+        }
+        break;
+    case 3:
+        if (BdsAnimDone(self) != 0) {
+            self->m_unk40 = 0;
+            self->m_unk3C = 0;
+            self->m_owner->setThinkEnable(1);
+            self->m_step = 0;
+            func_00166F50(self, self->m_targetOid, 75.0f);
+            self->m_unk38 = 0;
+        }
+        break;
+    }
+    return -1;
+}
 
 void BdsOutAtk::exit()
 {
