@@ -1,5 +1,9 @@
 #include "include_asm.h"
 #include "unk/TskCamera.h"
+#include "mag/magsystem.h"
+#include "sdk/libvu0.h"
+extern MagScene D_006FBD80;
+extern "C" int rand(void);
 
 struct TskCameraParam0 {
     int m_unk00;                        // +0x00
@@ -96,7 +100,45 @@ int TskCamera::exec(int, int, void *)
     return (this->*m_func)();
 }
 
-INCLUDE_ASM("asm/nonmatchings/unk/TskCamera", func_001FC210);
+extern "C" int func_001FC210(TskCamera *self)
+{
+    sceVu0FVECTOR v0;
+    sceVu0FVECTOR v1;
+    MagSystem *sys = &D_006E9840;
+    BedPad *pad = &sys->m_pad[0];
+    float dy = pad->getLeftY() * self->m_unk10;
+    float dx = pad->getLeftX() * self->m_unk10;
+    float x = self->m_unk50 - dy;
+    float y;
+
+    self->m_unk50 = (x < self->m_vec30.f[0]) ? self->m_vec30.f[0]
+                  : (self->m_vec40.f[0] < x) ? self->m_vec40.f[0] : x;
+
+    y = self->m_unk54[0] + dx;
+    self->m_unk54[0] = (y < self->m_vec30.f[1]) ? self->m_vec30.f[1]
+                     : (self->m_vec40.f[1] < y) ? self->m_vec40.f[1] : y;
+
+    self->m_vec70.f[0] += ((float)rand() / 2147483520.0f - 0.5f) * 0.01f;
+    self->m_vec70.f[1] += ((float)rand() / 2147483520.0f - 0.5f) * 0.01f;
+
+    sceVu0ScaleVectorXYZ(self->m_vec70.f, self->m_vec70.f, 0.9f);
+    sceVu0ScaleVectorXYZ(v0, self->m_vec80.f, 0.85f);
+    sceVu0ScaleVectorXYZ(v1, self->m_vec70.f, 0.1f);
+    sceVu0AddVector(self->m_vec80.f, v0, v1);
+    sceVu0ScaleVectorXYZ(v0, &self->m_unk54[3], 0.9f);
+    sceVu0ScaleVectorXYZ(v1, &self->m_unk50, 0.1f);
+    sceVu0AddVector(&self->m_unk54[3], v0, v1);
+    sceVu0AddVector(v0, self->m_vec20.f, &self->m_unk54[3]);
+    sceVu0AddVector(v0, v0, self->m_vec80.f);
+
+    DogEntityEx *sound = (DogEntityEx *)D_006FBD80.getCamera();
+    sound->m_rot.m_x = v0[0];
+    sound->m_rot.m_y = v0[1];
+    sound->m_rot.m_z = v0[2];
+    sound->normalizeRot();
+    sound->m_dirty = 1;
+    return 0;
+}
 
 extern "C" int func_001FC46C()
 {
