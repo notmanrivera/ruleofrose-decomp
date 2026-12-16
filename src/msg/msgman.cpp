@@ -1231,7 +1231,7 @@ extern "C" int func_00184128(MsgWin *arg0, MagMsgReq *arg1)
 
     memset(arg1->m_buf, 0, arg1->m_size);
     for (;;) {
-        int c = func_00184710(arg0, arg1->m_source + i);
+        int c = func_00184710(arg0, (char *)arg1->m_source + i);
         if (c == 0x29) {
             arg1->m_buf[o++] = arg1->m_source[i++];
         } else {
