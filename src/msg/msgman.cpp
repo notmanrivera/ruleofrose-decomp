@@ -222,6 +222,15 @@ extern MsgWin::Command D_002F71B0;
 extern MsgWin::Parser D_002F71B8;
 #include "sdk/string.h"
 #include "sdk/stdio.h"
+struct SndMan;
+extern "C" int func_001800D0(SndMan *, int);
+extern "C" void func_0013569C(MagScene *, int, int);
+extern "C" void func_001848C4(MsgWin *, const char *, int *);
+extern "C" void func_001856FC(MsgWin *);
+extern "C" void func_002155F4(const char *file, int line, const char *expr);
+extern const char D_002F71C0[], D_002F71D0[];
+static inline unsigned int padTriggerU(const BedPad *p) { return p->m_trigger; }
+static inline int padTriggerI(const BedPad *p) { return p->m_trigger; }
 static inline S2dMes *messageSprites(MagScene *scene) { return &scene->m_s2dMes; }
 static inline void *uniqueObjects(GamMan *game) { return game->m_unq; }
 static inline void *getGamSnd(GamMan *game) { return game->m_snd; }
@@ -1504,7 +1513,129 @@ extern "C" void func_001848C4(MsgWin *self, const char *str, int *outLen)
 INCLUDE_ASM("asm/nonmatchings/msg/msgman", func_001848C4);
 #endif
 
-INCLUDE_ASM("asm/nonmatchings/msg/msgman", func_00184A94);
+extern "C" int func_00184A94(MsgWin *self)
+{
+    int cont = 1;
+    if (self->m_open == 0) {
+        for (;;) {
+        }
+    }
+    if (self->m_id != -1) {
+        int id = func_001800D0((SndMan *)&D_007B2580, self->m_id);
+        if (id == -1) {
+            self->m_id = id;
+        }
+    }
+    if (self->m_unk04 == 1) {
+        return 0;
+    }
+    if (self->m_str == 0) {
+        func_002155F4(D_002F71C0, 0x4B9, D_002F71D0);
+    }
+    MagSystemPad *pad = &self->m_system->m_pad_ref[0];
+    if (self->m_unk20 == 1) {
+        return 0;
+    }
+    if (self->m_pos == 0) {
+        self->m_unk2C = 0;
+        func_00185850(self);
+        func_001856F4(self, self->m_unk24);
+        func_001856FC(self);
+        self->m_unk2C = 1;
+    }
+    func_00185348(self);
+    func_001854AC(self);
+    func_00185670(self);
+    if (self->m_unk94 == 1) {
+        self->m_unk98--;
+        if (self->m_unk98 > 0) {
+            return 0;
+        }
+        self->m_unk94 = 0;
+    }
+    if (self->m_unkC0 == 1) {
+        if ((padTriggerU(pad->m_pad) >> BEDPAD_BIT_CROSS) & 1) {
+            self->m_unkC0 = 0;
+            func_00185268(self, 0);
+            func_001853CC(self, 0);
+        }
+        return 0;
+    }
+    if (self->m_unkE0 == 1) {
+        int diff;
+        cont = 0;
+        if (self->m_unkF8 < self->m_unkE4) {
+            self->m_unkF8++;
+            diff = (int)(self->m_unkEC * (float)self->m_unkF8 - (float)self->m_unkF0);
+            self->m_unkF0 += diff;
+        } else {
+            self->m_unkE0 = 0;
+            diff = self->m_unkF4 - self->m_unkF0;
+            self->m_unkF0 = self->m_unkF4;
+        }
+        func_0013569C(&self->m_system->m_scene, self->m_no, -diff);
+    }
+    while (cont) {
+        if (self->m_str104 == 0) {
+            int cmd = func_00184710(self, self->m_str + self->m_pos);
+            if (cmd != 0x29) {
+                self->m_pos += strlen(func_001847BC(self, cmd));
+                switch (cmd) {
+                case 0:
+                case 38:
+                case 40:
+                    self->m_no = -1;
+                    self->m_unk04 = 1;
+                    return 0;
+                case 2:
+                default:
+                    if ((self->*self->m_commands[cmd])() != 0) {
+                        cont = 0;
+                    }
+                    break;
+                }
+                func_00185348(self);
+                func_001854AC(self);
+                func_00185670(self);
+            } else {
+                if (self->m_unkA8 == 1 && ((padTriggerI(pad->m_pad) >> BEDPAD_BIT_CROSS) & 1)) {
+                    self->m_unkA4 = 1;
+                }
+                if (self->m_unkA4 == 0 && self->m_unkA0 == 1) {
+                    self->m_unkAC--;
+                    if (self->m_unkAC > 0) {
+                        return 0;
+                    }
+                    self->m_unkAC = (self->m_unkB4 == 1) ? self->m_unkBC : self->m_unkB0;
+                }
+                func_001848C4(self, self->m_str + self->m_pos, &self->m_pos);
+                func_00185348(self);
+                func_001854AC(self);
+                func_00185670(self);
+            }
+        } else {
+            if (self->m_unkA8 == 1 && ((padTriggerI(pad->m_pad) >> BEDPAD_BIT_CROSS) & 1)) {
+                self->m_unkA4 = 1;
+            }
+            if (self->m_unkA4 == 0 && self->m_unkA0 == 1) {
+                self->m_unkAC--;
+                if (self->m_unkAC > 0) {
+                    return 0;
+                }
+                self->m_unkAC = (self->m_unkB4 == 1) ? self->m_unkBC : self->m_unkB0;
+            }
+            func_001848C4(self, self->m_str104 + self->m_unkFC, &self->m_unkFC);
+            if (self->m_str104[self->m_unkFC] == 0) {
+                self->m_str104 = 0;
+                self->m_unkFC = 0;
+            }
+            func_00185348(self);
+            func_001854AC(self);
+            func_00185670(self);
+        }
+    }
+    return 0;
+}
 
 // NON_MATCHING: 5/116 differ, 6 edits
 #ifdef NON_MATCHING
