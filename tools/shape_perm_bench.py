@@ -58,7 +58,7 @@ def list_pairs(repo):
 def export(repo, rev, dest):
     dest.mkdir(parents=True, exist_ok=True)
     tar = subprocess.run(["git", "-C", str(repo), "archive", rev, "src", "include"], capture_output=True, check=True).stdout
-    subprocess.run(["tar", "x", "-C", str(dest)], input=tar, check=True)
+    subprocess.run(["tar", "x", "-C", dest.as_posix()], input=tar, check=True)
 
 
 def prepare(repo, row, out):
