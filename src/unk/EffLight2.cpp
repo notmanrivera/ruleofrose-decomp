@@ -55,6 +55,8 @@ extern "C" float func_00174D14(EffGeneric1 *, EffGenericTrack *);
 extern "C" void func_0017653C(char *);
 extern "C" int func_00176CC8(EffMan *, Eff0Arg *);
 extern "C" int func_0022AAB8(EffRetSub **);
+extern "C" void *func_0022B0E8(char *, int);
+extern "C" void **func_0022AC08(void *);
 extern "C" int X_func_0022AAD0(EffRetSub **, int) asm("func_0022AAD0");
 extern "C" void X_func_0021AB30(int, EffVec4 *) asm("func_0021AB30");
 extern "C" void func_00237408(EffVec4A8 *, EffVec4A8 *, float *);
@@ -606,7 +608,135 @@ INCLUDE_RODATA("asm/nonmatchings/unk/EffLight2", D_002F2870);
 
 INCLUDE_RODATA("asm/nonmatchings/unk/EffLight2", D_002F2880);
 
+// NON_MATCHING: 22/306 differ, 21 edits
+#ifdef NON_MATCHING
+#include "sdk/string.h"
+struct tag_I3mPosture_s;
+extern const EffVec4A8 D_002F2870;
+extern const EffVec4A8 D_002F2880;
+extern "C" void func_001749FC(EffGeneric1 *, EffGenericTrack *, float *);
+extern "C" void func_00174A60(EffGeneric1 *, EffGenericTrack *, float *);
+extern "C" void func_00174AD8(EffGeneric1 *, EffGenericTrack *, float *);
+extern "C" void func_00174B3C(EffGeneric1 *, EffGenericTrack *, float *);
+extern "C" void func_00174BB0(EffGeneric1 *, EffGenericChunk *);
+extern "C" void func_00174BD8(EffGeneric1 *, EffUvTrack *);
+extern "C" void func_00174C44(EffGeneric1 *, EffGenericChunk *);
+extern "C" void func_0022E960(void *, tag_I3mPosture_s *, int, float);
+extern "C" void func_0022F7A0(tag_I3mPosture_s *, void *, short *);
+extern "C" void func_0021A760(void *, const void *, const void *);
+extern "C" int func_0022B0D0(void *);
+extern "C" void func_00237340(float (*)[4]);
+extern "C" void func_002373D8(float *, const float *, const float *);
+extern "C" void func_002378B0(void *, void *, const void *);
+extern "C" void func_00237438(float *, const float *, const float *);
+extern "C" void func_002373A8(void *, void *, void *);
+int i3dCallLocked(void *, void *, void *, void *, void *);
+extern "C" void renderPreMain__11EffGeneric1PQ24Eff011RENDERPARAM(EffGeneric1 *self, EffRenderParam *param)
+{
+    int i = 0;
+    char *chunk = reinterpret_cast<char *>(self->m_data + 1);
+    EffVec4A8 pos;
+    EffVec4A8 rot;
+    EffVec4A8 scale;
+    EffVec4A8 col;
+    EffMat4 mat;
+    void *savedUser[16];
+    EffGenericMatUser user;
+    EffGenericMatUser tmp;
+
+    memset(&pos, 0, sizeof(pos));
+    pos.w = 1.0f;
+    memset(&rot, 0, sizeof(rot));
+    scale = D_002F2870;
+    col = D_002F2880;
+
+    if (self->m_data->m_chunkCount != 0) {
+        do {
+            EffGenericChunk *c = (EffGenericChunk *)chunk;
+            switch (c->m_type) {
+            case 0:
+                func_001749FC(self, (EffGenericTrack *)c, &pos.x);
+                break;
+            case 1:
+                func_00174A60(self, (EffGenericTrack *)c, &rot.x);
+                break;
+            case 2:
+                func_00174AD8(self, (EffGenericTrack *)c, &scale.x);
+                break;
+            case 3:
+                func_00174B3C(self, (EffGenericTrack *)c, &col.x);
+                break;
+            case 4:
+                func_00174BB0(self, c);
+                break;
+            case 5:
+                func_00174BD8(self, (EffUvTrack *)c);
+                break;
+            case 6:
+                func_00174C44(self, c);
+                break;
+            }
+            i++;
+            chunk += c->m_size;
+        } while (i < (int)self->m_data->m_chunkCount);
+    }
+
+    if (self->m_unk28 != 0) {
+        func_0022E960((void *)self->m_unk28, (tag_I3mPosture_s *)self->m_buf2C, 0x111, (float)self->m_curFrame / 60.0f);
+        func_0022F7A0((tag_I3mPosture_s *)self->m_buf2C, self->m_unk30, (short *)self->m_buf38);
+        func_0021A760(self->m_buf24, self->m_unk34, self->m_unk30);
+    } else if (self->m_data->m_flags & 4) {
+        func_0021A760(self->m_buf24, self->m_unk34, self->m_unk30);
+    }
+
+    char *item = (char *)((EffGenericI3rRoot *)self->m_buf24)->m_itemData;
+    int count = func_0022B0D0(item);
+    func_00237340(mat.m);
+    func_002373D8(&rot.x, &self->m_rot.x, &rot.x);
+    func_002378B0(mat.m, mat.m, &rot.x);
+    func_00237438(&scale.x, &self->m_scale.x, &scale.x);
+    func_00237A40(mat.m, mat.m, &scale.x);
+    func_002373D8(mat.m[3], &self->m_pos.x, &pos.x);
+    mat.m[3][3] = 1.0f;
+
+    if (self->m_data->m_flags & 4) {
+        EffMat4 *m = (EffMat4 *)self->m_unk34;
+        EffCamView *cam = (EffCamView *)(D_00298E08 + 0x2AB70);
+        cam->transform();
+        for (int j = 0; j < count; j++, m++) {
+            func_002373A8(&pos, &mat, m->m[3]);
+            *m = cam->m_mat;
+            func_00237A40(m, m, &scale);
+            *(EffVec4A8 *)m->m[3] = pos;
+        }
+        func_00237340(mat.m);
+    }
+
+    memset(&tmp, 0, 0x10);
+    tmp.m_color[0] = self->m_color.x * col.x;
+    tmp.m_color[1] = self->m_color.y * col.y;
+    tmp.m_color[2] = self->m_color.z * col.z;
+    tmp.m_color[3] = self->m_color.w * col.w;
+    tmp.m_unk20 = 1000.0f;
+    tmp.m_unk24 = 1;
+    tmp.m_unk25 = 1;
+    user = tmp;
+
+    for (i = 1; i < count; i++) {
+        void **p = func_0022AC08(func_0022B0E8(item, i));
+        savedUser[i] = *p;
+        *p = &user;
+    }
+
+    i3dCallLocked((void *)param->m_unk08, self->m_buf24, self->m_unk34, &mat, 0);
+
+    for (i = 1; i < count; i++) {
+        *func_0022AC08(func_0022B0E8(item, i)) = savedUser[i];
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/unk/EffLight2", renderPreMain__11EffGeneric1PQ24Eff011RENDERPARAM);
+#endif
 
 extern "C" void func_001749FC(EffGeneric1 *self, EffGenericTrack *track, float *out)
 {
@@ -696,7 +826,7 @@ extern "C" void func_00174BD8(EffGeneric1 *self, EffUvTrack *track)
     }
 }
 
-extern "C" void func_00174C44(void)
+extern "C" void func_00174C44(EffGeneric1 *, EffGenericChunk *)
 {
 }
 
@@ -1014,8 +1144,6 @@ struct EffSceneObj_17653C {
     char *f11C;
 };
 extern "C" int X_17653C_22B3D8(char *, char *) asm("func_0022B3D8");
-extern "C" void *func_0022B0E8(char *, int);
-extern "C" void **func_0022AC08(void *);
 extern "C" void func_0017653C(char *arg0)
 {
     char buf[0x20];

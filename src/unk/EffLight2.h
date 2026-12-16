@@ -132,6 +132,22 @@ struct EffGenericData {
     unsigned char m_pad04[0x0C];        // +0x04
 };
 
+struct EffGenericI3rRoot {
+    char m_idString[8];                 // +0x00
+    unsigned int m_version;             // +0x08
+    int m_unk0C;                        // +0x0C
+    unsigned char m_itemData[1];        // +0x10
+};
+
+struct EffGenericMatUser {
+    unsigned char m_pad00[0x10];        // +0x00
+    float m_color[4];                   // +0x10
+    float m_unk20;                      // +0x20
+    unsigned char m_unk24;              // +0x24
+    unsigned char m_unk25;              // +0x25
+    unsigned char m_pad26[0x0A];        // +0x26
+} __attribute__((aligned(8)));
+
 struct EffUvKey {
     unsigned short m_frame;             // +0x00
     unsigned short m_pad02;             // +0x02
@@ -163,6 +179,14 @@ struct EffGeneric1 : public Eff0 {
     EffGenericData *m_data;             // +0x40
     unsigned short m_curFrame;          // +0x44
     unsigned short m_maxFrame;          // +0x46
+    unsigned char m_pad48[0x08];        // +0x48..+0x4F
+    EffVec3 m_pos;                      // +0x50..+0x5B
+    float m_posW;                       // +0x5C
+    EffVec3 m_rot;                      // +0x60..+0x6B
+    int m_rotW;                         // +0x6C
+    EffVec3 m_scale;                    // +0x70..+0x7B
+    float m_scaleW;                     // +0x7C
+    EffVec4 m_color;                    // +0x80..+0x8F
 };
 
 struct EffLight1Arg {
