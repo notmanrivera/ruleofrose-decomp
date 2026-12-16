@@ -95,7 +95,7 @@ struct MsgQueue {
 // Text substitution request consumed by func_00184128.
 struct MagMsgReq {
     int m_param[16];                   // +0x00
-    const char *m_source;                     // +0x40
+    char *m_source;                     // +0x40
     char *m_buf;                       // +0x44
     int m_size;                     // +0x48
 };

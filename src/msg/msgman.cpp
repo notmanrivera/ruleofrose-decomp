@@ -47,7 +47,8 @@ extern "C" int func_00184578(MsgWin *self, const char *theStr, int *theOut);
 extern "C" int func_00184600(MsgWin *self, const char *theStr, int *theOut);
 extern "C" int func_00184698(MsgWin *self, const char *theStr, char *theOut);
 extern "C" int func_00184710(MsgWin *arg0, char *arg1);
-extern "C" char *func_001847BC(MsgWin *arg0, int theId);
+extern "C" char *func_001847BC(MsgWin *arg0, int theId) ASM_NOTHROW;
+extern "C" int func_00186DF4(MsgWin *self, const char *arg1, int *arg2, int arg3);
 extern "C" int func_00184820(MsgWin *arg0, signed char arg1);
 extern "C" void func_00185268(MsgWin *self, int arg1);
 extern "C" void func_00185348(MsgWin *self);
@@ -1216,7 +1217,126 @@ INCLUDE_RODATA("asm/nonmatchings/msg/msgman", D_002F71F0);
 
 INCLUDE_RODATA("asm/nonmatchings/msg/msgman", D_002F7200);
 
+// NON_MATCHING: 207/230 differ, 21 relocs differ (size 0x398, game 0x39C), 7 edits
+#ifdef NON_MATCHING
+extern "C" int func_00184128(MsgWin *arg0, MagMsgReq *arg1)
+{
+    int i = 0;
+    int o = 0;
+    int cnt = 0;
+    int len;
+    int v;
+    int n;
+    char buf[16];
+
+    memset(arg1->m_buf, 0, arg1->m_size);
+    for (;;) {
+        int c = func_00184710(arg0, arg1->m_source + i);
+        if (c == 0x29) {
+            arg1->m_buf[o++] = arg1->m_source[i++];
+        } else {
+            len = strlen(func_001847BC(arg0, c));
+            switch (c) {
+            case 0x19: {
+                char *s;
+                int sl;
+                i += len;
+                if (arg1->m_source[i] == 'g') {
+                    i++;
+                    n = func_00184578(arg0, arg1->m_source + i, &v);
+                    if (n <= 0) {
+                        return i + 1;
+                    }
+                    v = D_007B205C[v];
+                } else {
+                    n = func_00184578(arg0, arg1->m_source + i, &v);
+                }
+                if (n <= 0) {
+                    return i + 1;
+                }
+                if (v >= 0x10) {
+                    return i + 1;
+                }
+                i += n;
+                s = func_00184048(arg0, arg1->m_param[v]);
+                sl = strlen(s) + 1;
+                if (o + sl < arg1->m_size) {
+                    strcpy(arg1->m_buf + o, s);
+                    o += strlen(s);
+                } else {
+                    strncpy(arg1->m_buf + o, s, arg1->m_size - o);
+                    arg1->m_buf[arg1->m_size - 1] = 0;
+                    o = arg1->m_size;
+                }
+                break;
+            }
+            case 0:
+            case 0x28:
+                arg1->m_buf[o++] = arg1->m_source[i++];
+                if (o >= arg1->m_size) {
+                    return 0;
+                }
+                arg1->m_buf[o] = arg1->m_source[i];
+                return 0;
+            case 0x1C: {
+                int sl;
+                i += len;
+                if (arg1->m_source[i] == 'g') {
+                    i++;
+                    n = func_00184578(arg0, arg1->m_source + i, &v);
+                    if (n <= 0) {
+                        return i + 1;
+                    }
+                    v = D_007B205C[v];
+                } else {
+                    n = func_00184578(arg0, arg1->m_source + i, &v);
+                }
+                if (n <= 0) {
+                    return i + 1;
+                }
+                if (v >= 0x10) {
+                    return i + 1;
+                }
+                i += n;
+                sprintf(buf, D_002F7200, arg1->m_param[v]);
+                sl = strlen(buf) + 1;
+                if (o + sl < arg1->m_size) {
+                    strcpy(arg1->m_buf + o, buf);
+                    o += strlen(buf);
+                } else {
+                    strncpy(arg1->m_buf + o, buf, arg1->m_size - o);
+                    arg1->m_buf[arg1->m_size - 1] = 0;
+                    o = arg1->m_size;
+                }
+                continue;
+            }
+            case 1:
+                cnt++;
+                i += len;
+                arg1->m_buf[o++] = '\n';
+                continue;
+            case 6:
+                i += len;
+                arg1->m_buf[o++] = 0x11;
+                continue;
+            case 0x1E:
+                i += 2;
+                func_00186DF4(arg0, arg1->m_source + i, &len, cnt);
+                o += len;
+                continue;
+            default:
+                arg1->m_buf[o++] = arg1->m_source[i++];
+            }
+        }
+        if (o >= arg1->m_size) {
+            break;
+        }
+    }
+    return 0;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/msg/msgman", func_00184128);
+#endif
 
 extern "C" int func_001844C4(MsgWin *arg0, const char *arg1, const char *arg2)
 {
