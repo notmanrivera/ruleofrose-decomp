@@ -8,6 +8,7 @@
 #include "unk/TskMsgMan.h"
 #include "sdk/stddef.h"
 #include "sdk/math.h"
+#include "sdk/string.h"
 extern "C" ObjStat *func_001D2D00(GamMan *, unsigned int) ASM_NOTHROW;
 extern "C" int func_001330F4(MagScene *, int) ASM_NOTHROW;
 extern "C" void func_001C7D04(GamMan *, int) ASM_NOTHROW;
@@ -412,7 +413,173 @@ extern "C" float func_001D4AEC(GamMan *arg0, unsigned int arg1, int *arg2)
 
 INCLUDE_RODATA("asm/nonmatchings/unk/001D3B44", D_002FC178);
 
+extern const char D_002FC178[];
+extern "C" int func_001F5558(unsigned int, float *, const char *);
+
+// NON_MATCHING: 187/324 differ, 5 relocs differ (size 0x510, game 0x50C), 121 edits
+#ifdef NON_MATCHING
+extern "C" int func_001DE8AC(GamTrgMan *, const float *, Vec2_4730 **);
+extern "C" int func_001D4B9C(GamMan *arg0, unsigned int arg1, HitOut50A8 *arg2)
+{
+    float box[4];
+    float pos[4];
+    int type;
+    float rad;
+    float r = func_001D4A3C(arg0, arg1, &type);
+
+    if (arg2 != 0) {
+        memset(arg2, 0, 0x20);
+    }
+
+    switch (type) {
+    case 2:
+        if (func_001F5558(arg1, pos, D_002FC178) == 0) {
+            if (func_001D05F4(arg0, arg1, pos) == 0) {
+                return 0;
+            }
+        }
+        rad = r + arg0->m_unk225A0;
+        box[2] = pos[0] + rad;
+        box[3] = pos[2] + rad;
+        box[0] = pos[0] - rad;
+        box[1] = pos[2] - rad;
+        break;
+    case 3:
+        if (func_001F5558(arg1, pos, D_002FC178) == 0) {
+            if (func_001D05F4(arg0, arg1, pos) == 0) {
+                return 0;
+            }
+        } else {
+            if (func_001D05F4(arg0, arg1, pos) == 0) {
+                return 0;
+            }
+        }
+        rad = r * 3.0f + arg0->m_unk225A0;
+        box[3] = pos[2] + rad;
+        box[2] = pos[0] + rad;
+        box[1] = pos[2] - rad;
+        box[0] = pos[0] - rad;
+        break;
+    default:
+        if (func_001D05F4(arg0, arg1, pos) == 0) {
+            return 0;
+        }
+        rad = r + arg0->m_unk225A0;
+        box[2] = pos[0] + rad;
+        box[3] = pos[2] + rad;
+        box[0] = pos[0] - rad;
+        box[1] = pos[2] - rad;
+        break;
+    }
+
+    float dy = arg0->m_unk225B0[1] - pos[1];
+    if ((dy < 0.0f ? -dy : dy) >= 150.0f) {
+        return 0;
+    }
+
+    float px = arg0->m_unk225B0[0];
+    if (!((box[0] <= px) && (px <= box[2]))) {
+        return 0;
+    }
+
+    float pz = arg0->m_unk225B0[2];
+    if (!((box[1] <= pz) && (pz <= box[3]))) {
+        return 0;
+    }
+
+    switch (type) {
+    case 1: {
+        Vec2_4730 *ptrs[6];
+        Vec2_4730 pts[4];
+        func_001D1C80(arg0, arg1, 0x1003, pts);
+        ptrs[1] = &pts[1];
+        ptrs[2] = &pts[2];
+        ptrs[3] = &pts[3];
+        ptrs[4] = &pts[0];
+        ptrs[0] = &pts[0];
+        ptrs[5] = 0;
+        if (func_001DE8AC((GamTrgMan *)arg0->m_trg, arg0->m_unk225B0, ptrs) != 0) {
+            if (arg2 != 0) {
+                arg2->m_unk10 = arg1;
+                arg2->m_unk14 = 10.0f;
+                arg2->m_unk18 = 0;
+            }
+            return 1;
+        }
+        return 0;
+    }
+    case 2: {
+        float dx = pos[0] - px;
+        float dz = pos[2] - pz;
+        float d = sqrtf(dx * dx + dz * dz);
+        if (d < r + arg0->m_unk225A0) {
+            if (arg2 != 0) {
+                arg2->m_unk10 = arg1;
+                arg2->m_unk14 = r - d;
+                arg2->m_unk18 = 0;
+            }
+            return 1;
+        }
+        return 0;
+    }
+    case 3: {
+        float dx = pos[0] - px;
+        float dz = pos[2] - pz;
+        float d = sqrtf(dx * dx + dz * dz);
+        if (d < r + arg0->m_unk225A0) {
+            if (arg2 != 0) {
+                arg2->m_unk10 = arg1;
+                arg2->m_unk14 = r - d;
+                arg2->m_unk18 = 0;
+            }
+            return 1;
+        }
+        if (func_001F5558(arg1, pos, "Bip01 Neck") != 0) {
+            float pz2 = pos[2];
+            float tx = arg0->m_unk225B0[0];
+            dx = pos[0] - tx;
+            dz = pz2 - arg0->m_unk225B0[2];
+            d = sqrtf(dx * dx + dz * dz);
+            if (d < r + arg0->m_unk225A0) {
+                if (arg2 != 0) {
+                    arg2->m_unk10 = arg1;
+                    arg2->m_unk14 = r - d;
+                    arg2->m_unk18 = 1;
+                }
+                return 1;
+            }
+        }
+        return 0;
+    }
+    case 4: {
+        float dx = pos[0] - px;
+        float dz = pos[2] - pz;
+        float d = sqrtf(dx * dx + dz * dz);
+        if (r < d) {
+            float py = pos[1];
+            float d2 = d * d;
+            float dy2 = py - arg0->m_unk225B0[1];
+            float d3 = sqrtf(d2 + dy2 * dy2);
+            if (d3 < r) {
+                if (arg2 != 0) {
+                    arg2->m_unk10 = arg1;
+                    arg2->m_unk14 = r - d3;
+                    arg2->m_unk18 = 0;
+                }
+                return 1;
+            }
+        }
+        return 0;
+    }
+    case 5:
+    case 6:
+        return 0;
+    }
+    return 0;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/unk/001D3B44", func_001D4B9C);
+#endif
 
 // NON_MATCHING: 180/194 differ, 4 relocs differ (size 0x308, game 0x39C), 184 edits
 #ifdef NON_MATCHING
@@ -524,12 +691,10 @@ INCLUDE_ASM("asm/nonmatchings/unk/001D3B44", func_001D50A8);
 extern "C" void func_001D5444(void) {
 }
 
-extern const char D_002FC178[];
 extern const GamCb225D0 D_002FC1D8;
 // GamMan::getACHRstat through its mangled name: a nothrow declaration (as
 // for an asm function) is what makes func_001D544C below match.
 extern "C" ObjStat *getACHRstat__6GamManUi(GamMan *, unsigned int) ASM_NOTHROW;
-extern "C" int func_001F5558(unsigned int, float *, const char *);
 extern "C" int func_001D7C20(GamMan *, int *, unsigned int, StatOut544C *, void *);
 extern "C" int func_001E7D7C(GamTaskMan *, int);
 extern "C" void func_001EF184(void *, unsigned int, StatOut544C *, int, int, int, int);
