@@ -322,7 +322,118 @@ INCLUDE_RODATA("asm/nonmatchings/mnu/mnusvld", D_002F9118);
 
 INCLUDE_RODATA("asm/nonmatchings/mnu/mnusvld", D_002F9120);
 
+// NON_MATCHING: 39/268 differ, 2 relocs differ (size 0x430, game 0x434), 9 edits
+#ifdef NON_MATCHING
+extern "C" int func_00134730(MagScene *, int, int, int, int);
+extern "C" void func_00134CD0(MagScene *, int, int, int, int, int);
+extern "C" void func_00135494(MagScene *, int, int);
+extern "C" void func_00135418(MagScene *, int, int);
+extern "C" void func_001874F4(MnuMsgWin *, int, const char *, int);
+static inline unsigned int padTriggerU(const BedPad *p) { return p->m_trigger; }
+static inline unsigned int padRepeatU(const BedPad *p) { return p->m_repeat; }
+extern "C" int func_001A5584(void *rawArg0, int rawArg1)
+{
+    MnuDlg *arg0 = (MnuDlg *)rawArg0;
+    const BedPad *arg1 = (const BedPad *)rawArg1;
+    int dirty = 0;
+
+    switch (arg0->m_subStep) {
+    case 0:
+        arg0->m_subStep = 1;
+        break;
+    case 1:
+        if (arg0->m_active == 1) {
+            arg0->m_subStep = 3;
+            arg0->m_winId = func_00134730(&((MagSystem *)arg0->m_sys)->m_scene, 0x100, 0x100, 0, -1);
+            ((MagSystem *)arg0->m_sys)->func_00118980(arg0->m_winId, arg0->m_arg3, arg0->m_arg4, 0x7FFF, 0x100, 0x100);
+            func_00134CD0(&((MagSystem *)arg0->m_sys)->m_scene, arg0->m_winId, 0, 0, 0x100, 0x100);
+            func_00135494(&((MagSystem *)arg0->m_sys)->m_scene, arg0->m_winId, 1);
+            func_00135418(&((MagSystem *)arg0->m_sys)->m_scene, arg0->m_winId, 0);
+            func_00135594(&((MagSystem *)arg0->m_sys)->m_scene, arg0->m_winId);
+            for (int i = 0; i < arg0->m_max[0]; i++) {
+                func_001874F4((MnuMsgWin *)arg0->m_msgWin, arg0->m_winId, arg0->m_titleLines[i], 0);
+                func_001874AC(arg0->m_msgWin);
+            }
+            arg0->m_cursor[0] = 0;
+            dirty = 1;
+            func_001351B0(&((MagSystem *)arg0->m_sys)->m_scene, arg0->m_winId, 0);
+        }
+        break;
+    case 3:
+        break;
+    case 4:
+        func_001351B0(&((MagSystem *)arg0->m_sys)->m_scene, arg0->m_winId, 1);
+        func_001348B0(&((MagSystem *)arg0->m_sys)->m_scene, arg0->m_winId);
+        arg0->m_winId = -1;
+        arg0->m_subStep = 1;
+        arg0->m_active = 0;
+        break;
+    }
+
+    if (arg0->m_active == 0) {
+        return 0;
+    }
+    dirty |= (padRepeatU(arg1) >> BEDPAD_BIT_UP) & 1;
+    dirty |= (padRepeatU(arg1) >> BEDPAD_BIT_DOWN) & 1;
+    if ((padRepeatU(arg1) >> BEDPAD_BIT_LEFT) & 1) {
+        int *cur = &arg0->m_cursor[1];
+        dirty |= 1;
+        if (*cur > 0) {
+            (*cur)--;
+        } else {
+            *cur = arg0->m_max[1] - 1;
+        }
+    }
+    if ((padRepeatU(arg1) >> BEDPAD_BIT_RIGHT) & 1) {
+        int *cur = &arg0->m_cursor[1];
+        dirty |= 1;
+        if (*cur < arg0->m_max[1] - 1) {
+            (*cur)++;
+        } else {
+            *cur = 0;
+        }
+    }
+    if ((arg0->m_pad7EC[0] & 7) == 4) {
+        dirty |= 1;
+        arg0->m_pad7EC[1] = (arg0->m_pad7EC[1] == 0);
+    }
+    if ((padTriggerU(arg1) >> BEDPAD_BIT_CROSS) & 1) {
+        arg0->m_result = arg0->m_cursor[1];
+    }
+    if (dirty != 0 && (dirty & 7)) {
+        if (dirty & 1) {
+            arg0->m_pad7EC[0] = 0;
+            func_00135594(&((MagSystem *)arg0->m_sys)->m_scene, arg0->m_winId);
+            for (int i = 0; i < arg0->m_max[0]; i++) {
+                func_001874F4((MnuMsgWin *)arg0->m_msgWin, arg0->m_winId, arg0->m_titleLines[i], 0);
+                func_001874AC(arg0->m_msgWin);
+            }
+            int x = 0;
+            for (int i = 0; i < arg0->m_max[1]; i++) {
+                int nextX = x + strlen(arg0->m_bodyLines[i]);
+                if (i == arg0->m_cursor[1]) {
+                    if (arg0->m_pad7EC[1] != 0) {
+                        ((MagSystem *)arg0->m_sys)->func_001189BC(arg0->m_winId, arg0->m_arg5 + x * 8, arg0->m_arg6, (int)arg0->m_bodyLines[i], 0xF);
+                    }
+                } else {
+                    ((MagSystem *)arg0->m_sys)->func_001189BC(arg0->m_winId, arg0->m_arg5 + x * 8, arg0->m_arg6, (int)arg0->m_bodyLines[i], 0xF);
+                }
+                x = nextX + 1;
+                int maxIdx = 1;
+                int *pMax = &arg0->m_max[maxIdx];
+                if (i != *pMax - 1) {
+                    ((MagSystem *)arg0->m_sys)->func_001189BC(arg0->m_winId, arg0->m_arg5 + x * 8, arg0->m_arg6, (int)" / ", 0xF);
+                    x += 4;
+                }
+            }
+        }
+    }
+    arg0->m_pad7EC[0]++;
+    return 0;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/mnu/mnusvld", func_001A5584);
+#endif
 
 MnuSvld::MnuSvld()
 {
