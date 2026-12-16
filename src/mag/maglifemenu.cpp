@@ -2,11 +2,16 @@
 #include "include_asm.h"
 #include "bed/bedpad.h"
 #include "unk/MnuDiary.h"
+#define MAGLIFE_EXTERNAL_RTTI
+#include "mag/magscene.h"
 #ifdef TARGET_PS2
 inline void *operator new(unsigned int, void *p) { return p; }
 #else
 #include <new>
 #endif
+extern "C" void func_00131184(MagScene *, int, int, int);
+extern "C" void func_001311BC(MagScene *, int, int, int);
+extern "C" int func_00131550(MagScene *);
 struct MagPBookMenu {
     int m_unk00;
     int m_unk04;
@@ -68,7 +73,9 @@ struct MagLifeMenuBoard3D {
 };
 extern "C" void MagLifeMenuBoard3D__vfunc_10(int);
 extern void *_vt$18MagLifeMenuBoard3D[];
+#ifndef TARGET_PS2
 extern void *_vt$8MagLife0[];
+#endif
 struct m2c_v10C_28_i { char pad[268]; virtual void v1(); virtual void v2(); virtual void v3(); virtual void v4(); virtual int call(); };
 struct m2c_v10C_30_i { char pad[268]; virtual void v1(); virtual void v2(); virtual void v3(); virtual void v4(); virtual void v5(); virtual int call(); };
 #define M2C_FIELD(expr, type, offset) (*(type)((char *)(expr) + (offset)))
@@ -438,7 +445,7 @@ extern "C" void MagLifeMenuBoard3D__vfunc_01(MagLifeMenuBoard3D *self, int arg1)
 {
     self->m_vtable = _vt$18MagLifeMenuBoard3D;
     MagLifeMenuBoard3D__vfunc_10((int)self);
-    self->m_vtable = _vt$8MagLife0;
+    self->m_vtable = (void *)_vt$8MagLife0;
     if (arg1 & 1) {
         return __builtin_delete(self);
     }
@@ -493,7 +500,65 @@ extern "C" int MagLifeMenuBoard3D__vfunc_12(MagLifeMenuBoard3D *self, BedPad *pa
 
 INCLUDE_RODATA("asm/nonmatchings/mag/maglifemenu", D_002ECEB8);
 
-INCLUDE_ASM("asm/nonmatchings/mag/maglifemenu", MagLifeMenuBoard3D__vfunc_06);
+extern "C" void MagLifeMenuBoard3D__vfunc_06(MagLifeMenuBoard3D *self, void *theRenderStage)
+{
+    if (theRenderStage == 0) {
+        ror_assert(D_002ECE90, 0x32A, "theRenderStage");
+    }
+    if (self->m_unk30 != 0 && self->m_unk50 >= 0) {
+        DogActor *actor = ((MagScene *)self->m_unk30)->getActor(self->m_unk50);
+        if (actor == 0) {
+            ror_assert(D_002ECE90, 0x334, "actor");
+        }
+        int *p = &self->m_unk40;
+        switch (p[0]) {
+        case 2:
+        case 4:
+            break;
+        case 0: {
+            float zero = 0.0f;
+            DogEntityEx *cam = &((MagScene *)self->m_unk30)->m_soundTransform;
+            cam->m_pos.m_y = -200.0f;
+            cam->m_pos.m_z = 500.0f;
+            cam->m_pos.m_x = zero;
+            cam->m_dirty = 1;
+            cam->setRot(-0.099999996f, DOG_PI, zero);
+            actor->m_pos.m_x = zero;
+            actor->m_pos.m_y = zero;
+            actor->m_pos.m_z = zero;
+            actor->m_dirty = 1;
+            actor->setRot(zero, zero, zero);
+            actor->transform();
+            p[1] = -1;
+            p[0] = 1;
+            func_00131184((MagScene *)self->m_unk30, 0x1E, 7, 0);
+            break;
+        }
+        case 1:
+            if (func_00131550((MagScene *)self->m_unk30) >= 5) {
+                register int mode PS2_REG("$2") = 2;
+                register int step PS2_REG("$3") = -1;
+                p[1] = step;
+                p[0] = mode;
+            }
+            break;
+        case 3:
+            if (self->m_unk44 <= 0) {
+                func_001311BC((MagScene *)self->m_unk30, 0x1E, 7, 0);
+                self->m_unk44 = 1;
+            }
+            if (func_00131550((MagScene *)self->m_unk30) >= 5) {
+                register int mode PS2_REG("$2") = 4;
+                register int step PS2_REG("$3") = -1;
+                p[1] = step;
+                p[0] = mode;
+                func_00131184((MagScene *)self->m_unk30, 0x1E, 7, 0);
+            }
+            break;
+        }
+        actor->vfunc19(theRenderStage, 0, 0);
+    }
+}
 
 INCLUDE_RODATA("asm/nonmatchings/mag/maglifemenu", D_002ECEF8);
 INCLUDE_RODATA("asm/nonmatchings/mag/maglifemenu", D_002ECF08);
