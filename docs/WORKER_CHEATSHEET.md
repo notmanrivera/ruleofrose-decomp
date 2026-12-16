@@ -105,12 +105,12 @@ not), `align` (the function matches, only the `.rodata` alignment differs),
 Never push. Never commit `asm/`, `build/`, `disc/` or `.s` files.
 
 <!-- techniques:begin (tools/techniques.py --refresh-docs) -->
-### Last 14 days, all files (469 matches; regenerated nightly):
-- width / type (86): e.g. "two things were left. (1) The end block writes the rpk pointer"
-- statement order (72): e.g. "early <= 0.0f check, evaluate func_0010A650 before DogVector(0,0,-1,1), use set(0,0,0)"
-- loop shape (63): e.g. "the slot search is a for loop that tests i == 0x40 first and"
-- first draft / twin (55): e.g. "adapt func_001A30CC twin with m_cursor[3] and m_cursor[3]/m_result/m_subStep store order"
-- inline helper (41): e.g. "HfmInRange/HfmAnimDone helpers, m_unk80/m_unk7C store order, and PS2_REG($6) for targetPc"
-- other (37): e.g. "Passed the game manager address directly and pinned the scene argument to reproduce the fade-call setup."
-Still blocking: sched 132, regs 47, size 20, bnel 16.
+### Last 14 days, all files (360 matches; regenerated nightly):
+- statement order (62): e.g. "early <= 0.0f check, evaluate func_0010A650 before DogVector(0,0,-1,1), use set(0,0,0)"
+- loop shape (61): e.g. "the slot search is a for loop that tests i == 0x40 first and"
+- width / type (56): e.g. "two things were left. (1) The end block writes the rpk pointer"
+- inline helper (46): e.g. "ternary clamps, 2147483520.0f rand divisor, sys pointer and getCamera() for separate %hi/%lo"
+- switch shape (25): e.g. "switch for {0,0x1C,0x32,0x33} guard, case 8 first in case 4, cursor/result/subStep order for cross-jumping"
+- register hint (23): e.g. "reused the matched packet store order with the ST register layout and primitive"
+Still blocking: sched 132, regs 47, size 20, bnel 15.
 <!-- techniques:end -->
