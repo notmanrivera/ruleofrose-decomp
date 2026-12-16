@@ -129,7 +129,31 @@ struct EffGenericChunk {
 struct EffGenericData {
     unsigned short m_flags;             // +0x00
     unsigned short m_chunkCount;        // +0x02
-    unsigned char m_pad04[0x0C];        // +0x04
+    union {
+        unsigned char m_pad04[0x0C];    // +0x04
+        struct {
+            unsigned short m_maxFrame;  // +0x04
+            unsigned char m_pad06[0x0A];
+        };
+    };
+};
+
+struct EffGeneric1Res {
+    unsigned char m_pad00[0x28];        // +0x00
+    void *m_pfhTop;                     // +0x28
+    int m_unk2C;                        // +0x2C
+    int m_unk30[8];                     // +0x30
+    int m_unk50;                        // +0x50
+    int m_unk54;                        // +0x54
+    int m_unk58;                        // +0x58
+};
+
+struct EffGeneric1Arg : public Eff0Arg {
+    unsigned char m_pad10[0x0C];        // +0x10..+0x1B
+    EffVec3 m_pos;                      // +0x1C..+0x27
+    EffVec3 m_rot;                      // +0x28..+0x33
+    EffVec3 m_scale;                    // +0x34..+0x3F
+    EffVec4 m_color;                    // +0x40..+0x4F
 };
 
 struct EffGenericI3rRoot {

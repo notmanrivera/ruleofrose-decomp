@@ -5,6 +5,8 @@ struct EffMan;
 #include "unk/EffLight2.h"
 #include "bed/bedmemory.h"
 #include "dog/doglightpool.h"
+#include "bed/bedpfh.h"
+#include "sdk/string.h"
 
 struct EffRetSub {
     unsigned char m_pad0[8];
@@ -581,7 +583,94 @@ INCLUDE_RODATA("asm/nonmatchings/unk/EffLight2", D_002F2810);
 
 INCLUDE_RODATA("asm/nonmatchings/unk/EffLight2", D_002F2820);
 
+// NON_MATCHING: 284/320 differ, 43 relocs differ (size 0x500, game 0x4FC), 20 edits
+#ifdef NON_MATCHING
+extern "C" int strcasecmp(const char *, const char *);
+extern "C" int func_0022B350(tag_I3rRoot_s *);
+extern "C" short *func_0016FFEC(void *, void *);
+extern "C" int EffGeneric1__vfunc_02(EffGeneric1 *selfArg, EffGeneric1Arg *arg)
+{
+    register EffGeneric1 *self PS2_REG("$17") = selfArg;
+    register int result PS2_REG("$2") = X_init__4Eff0P7Eff0Arg(self, arg);
+    if (result != 0) {
+        BedPfh pfh;
+        DogTexInfo *tex = (DogTexInfo *)(D_00298E08 + 0x29520);
+        pfh.setTop(((EffGeneric1Res *)arg->m_parent)->m_pfhTop);
+
+        int count = pfh.getFileSize(0);
+        self->m_buf24 = (char *)D_006E9800.alloc(count, -1);
+        func_0022B350((tag_I3rRoot_s *)pfh.getFileTop(0));
+        memcpy(self->m_buf24, pfh.getFileTop(0), count);
+        func_0022B330((tag_I3rRoot_s *)self->m_buf24);
+
+        EffGeneric1Res *res = (EffGeneric1Res *)arg->m_parent;
+        if (res->m_unk54 > 0) {
+            self->m_unk28 = res->m_unk30[res->m_unk50];
+        }
+        func_0021A5B0((tag_I3rRoot_s *)self->m_buf24, tex->m_tex_info, tex->m_num_tex);
+
+        res = (EffGeneric1Res *)arg->m_parent;
+        int index = res->m_unk50 + res->m_unk54 + res->m_unk58;
+        if (strcasecmp(pfh.getName(index), "eff") == 0) {
+            count = pfh.getFileSize(index);
+            self->m_data = (EffGenericData *)D_006E9800.alloc(count, -1);
+            memcpy(self->m_data, pfh.getFileTop(index), count);
+        } else {
+            self->m_data = (EffGenericData *)D_006E9800.alloc(0x10, -1);
+            memset(self->m_data, 0, 0x10);
+            self->m_data->m_flags = 7;
+        }
+
+        if (self->m_unk28 != 0) {
+            self->m_buf38 = func_0016FFEC(self->m_buf24, (void *)self->m_unk28);
+            self->m_maxFrame = (unsigned short)(func_0022E958((void *)self->m_unk28) * 60.0f);
+        } else {
+            self->m_maxFrame = self->m_data->m_maxFrame;
+        }
+        self->m_curFrame = 0;
+
+        if (self->m_unk28 != 0) {
+            count = func_0022B370((tag_I3rRoot_s *)self->m_buf24);
+            char *buf = (char *)D_006E9800.alloc(count * 0xB0, -1);
+            self->m_buf2C = buf;
+            EffMat4 *mats = (EffMat4 *)(buf + count * 0x30);
+            self->m_unk30 = mats;
+            self->m_unk34 = mats + count;
+            func_0021A700((tag_I3rRoot_s *)self->m_buf24, self->m_unk30);
+        } else if (self->m_data->m_flags & 4) {
+            count = func_0022B370((tag_I3rRoot_s *)self->m_buf24);
+            EffMat4 *mats = (EffMat4 *)D_006E9800.alloc(count * sizeof(EffMat4) * 2, -1);
+            self->m_buf2C = mats;
+            self->m_unk34 = mats + count;
+            self->m_unk30 = mats;
+            func_0021A700((tag_I3rRoot_s *)self->m_buf24, self->m_unk30);
+        }
+
+        count = func_0022AEC0(((EffGenericI3rRoot *)self->m_buf24)->m_itemData);
+        if (count > 0) {
+            self->m_uvList = (EffVec4 *)D_006E9800.alloc(count * sizeof(EffVec4), -1);
+            for (int n = 0; n < count; n++) {
+                self->m_uvList[n].x = self->m_uvList[n].y = 0.0f;
+                self->m_uvList[n].z = self->m_uvList[n].w = 1.0f;
+            }
+        } else {
+            self->m_uvList = 0;
+        }
+
+        self->m_pos = arg->m_pos;
+        self->m_posW = 1.0f;
+        self->m_rot = arg->m_rot;
+        self->m_rotW = 0;
+        self->m_scale = arg->m_scale;
+        self->m_scaleW = 1.0f;
+        self->m_color = arg->m_color;
+        result = 1;
+    }
+    return result;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/unk/EffLight2", EffGeneric1__vfunc_02);
+#endif
 
 extern "C" int liveExec__11EffGeneric1(EffGeneric1 *self)
 {
@@ -610,7 +699,6 @@ INCLUDE_RODATA("asm/nonmatchings/unk/EffLight2", D_002F2880);
 
 // NON_MATCHING: 22/306 differ, 21 edits
 #ifdef NON_MATCHING
-#include "sdk/string.h"
 struct tag_I3mPosture_s;
 extern const EffVec4A8 D_002F2870;
 extern const EffVec4A8 D_002F2880;
