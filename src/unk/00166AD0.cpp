@@ -28,6 +28,9 @@ extern char D_006FE6A0 [];
 extern int D_007A3D80;
 extern char D_006FBD80[];
 extern char D_002F19E0[],D_002F19F0[],D_002F1A00[],D_002F1A10[];
+extern char D_002F1C10[],D_002F1C18[];
+extern "C" void func_001D89C4(ObjStat *, float *);
+extern "C" void func_001D8A8C(ObjStat *, float *);
 extern "C" int func_001E7D7C(void *, int);
 extern "C" int func_001D046C(GamMan *,unsigned int);
 extern "C" int func_001CBE38(GamMan *, unsigned int);
@@ -46,6 +49,16 @@ inline float *cGetBone(const char *name,float *mat,cModel *model) {
     return mat+12;
 }
 inline void cCopy(void *d,const float *s) { ((float *)d)[0]=s[0]; ((float *)d)[1]=s[1]; ((float *)d)[2]=s[2]; }
+static inline int actorGetNodeIndexByName(DogActor *a, const char *p)
+{
+    if (!a->m_i3r_root) {
+        ror_assert(D_002F19F0, 305, D_002F1A00);
+    }
+    if (!p) {
+        ror_assert(D_002F19F0, 305, D_002F1A10);
+    }
+    return func_0022B3D8(a->m_i3r_root, p);
+}
 static inline float wrap_angle(float a)
 {
     if (a < -3.14159265358979323846) {
@@ -855,13 +868,62 @@ extern "C" void func_001689E8(EmyOutView *arg0)
 }
 
 
-INCLUDE_ASM("asm/nonmatchings/unk/00166AD0", func_00168A30);
+INCLUDE_RODATA("asm/nonmatchings/unk/00166AD0", D_002F1C10);
+
+INCLUDE_RODATA("asm/nonmatchings/unk/00166AD0", D_002F1C18);
+
+extern "C" int func_00168A30(EmyOutView *arg0, int *arg1, int *arg2, int *arg3, int arg4)
+{
+    float mat[4][4];
+    float pos[4];
+    float delta[4];
+    float targetRot[4];
+    float rot[4];
+    float rotOffset;
+    int ret;
+
+    int actorIdx = func_001CBE38(&D_007812C0, arg0->m_targetOid);
+    if (*arg2 == 0) {
+        *arg1 = actorGetNodeIndexByName(((MagScene *)D_006FBD80)->getActor(actorIdx), D_002F1C10);
+        rotOffset = -3.14159255f;
+    } else {
+        *arg1 = actorGetNodeIndexByName(((MagScene *)D_006FBD80)->getActor(actorIdx), D_002F1C18);
+        rotOffset = 0.0f;
+    }
+    ((MagScene *)D_006FBD80)->getActor(actorIdx)->vfunc17(mat, *arg1);
+    (*arg3)++;
+    if (*arg3 == arg4) {
+        float zero = 0.0f;
+        ret = 1;
+        pos[0] = pos[1] = pos[2] = pos[3] = zero;
+        rot[0] = rot[1] = rot[2] = rot[3] = zero;
+    } else {
+        float t = 1.0f / (float)(arg4 - *arg3);
+        ret = 0;
+        func_00166B74(arg0, pos);
+        delta[0] = mat[3][0] - pos[0];
+        delta[1] = mat[3][1] - pos[1];
+        delta[2] = mat[3][2] - pos[2];
+        pos[0] += delta[0] * t;
+        pos[1] += delta[1] * t;
+        pos[2] += delta[2] * t;
+        targetRot[1] = func_0010A650__8DogActor(((MagScene *)D_006FBD80)->getActor(actorIdx));
+        targetRot[1] = wrap_angle(targetRot[1] + rotOffset);
+        int myIdx = func_001CBE38(&D_007812C0, arg0->m_oid);
+        float zero = 0.0f;
+        rot[2] = zero;
+        rot[0] = zero;
+        rot[1] = func_0010A650__8DogActor(((MagScene *)D_006FBD80)->getActor(myIdx));
+        float diff = wrap_angle(targetRot[1] - rot[1]);
+        rot[1] = wrap_angle(rot[1] + diff * t);
+    }
+    func_001D89C4((ObjStat *)arg0->m_achr, pos);
+    func_001D8A8C((ObjStat *)arg0->m_achr, rot);
+    return ret;
+}
 
 // NON_MATCHING: 5/167 differ, 1 reloc differs, 12 edits
 #ifdef NON_MATCHING
-extern char D_002F1C10[], D_002F1C18[];
-extern "C" void func_001D89C4(ObjStat *, float *);
-extern "C" void func_001D8A8C(ObjStat *, float *);
 extern "C" void func_00168EA0(EmyOutView *arg0, int *arg1, int *arg2)
 {
     float mat[16];
@@ -912,26 +974,6 @@ extern "C" void func_00168EA0(EmyOutView *arg0, int *arg1, int *arg2)
 #else
 INCLUDE_ASM("asm/nonmatchings/unk/00166AD0", func_00168EA0);
 #endif
-
-INCLUDE_RODATA("asm/nonmatchings/unk/00166AD0", D_002F1C10);
-
-INCLUDE_RODATA("asm/nonmatchings/unk/00166AD0", D_002F1C18);
-
-INCLUDE_RODATA("asm/nonmatchings/unk/00166AD0", D_002F1C20);
-
-INCLUDE_RODATA("asm/nonmatchings/unk/00166AD0", D_002F1C28);
-
-INCLUDE_RODATA("asm/nonmatchings/unk/00166AD0", D_002F1C30);
-
-INCLUDE_RODATA("asm/nonmatchings/unk/00166AD0", D_002F1C38);
-
-INCLUDE_RODATA("asm/nonmatchings/unk/00166AD0", D_002F1C40);
-
-INCLUDE_RODATA("asm/nonmatchings/unk/00166AD0", D_002F1C48);
-
-INCLUDE_RODATA("asm/nonmatchings/unk/00166AD0", D_002F1C50);
-
-INCLUDE_RODATA("asm/nonmatchings/unk/00166AD0", D_002F1C58);
 
 INCLUDE_RODATA("asm/nonmatchings/unk/00166AD0", D_002F1C60);
 
