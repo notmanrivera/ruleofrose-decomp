@@ -216,6 +216,14 @@ else
       echo "configure.py failed again after the undo: run tools/dock python3 tools/configure.py by hand"
   }
   BEFORE="$(git rev-parse HEAD)"; P0="$(progress)"; SYMCHG=""
+  # What main already breaks in these files (an outside change left a file
+  # over its baseline): the rules gate below refuses only what the merge
+  # adds, so one bad file on main does not stall every worker touching it
+  # (2026-12-15: task 23's split move left maglifebwnctrl over its baseline
+  # and both loops stopped on it). The "(through ...)" part is dropped: it
+  # names whichever touched file led to the row.
+  # shellcheck disable=SC2086
+  PREWORSE="$("$PY" tools/rules_check.py $FILES $HDRS 2>&1 | grep '^WORSE' | sed 's/ (through [^)]*)//' || true)"
   # shellcheck disable=SC2086
   # --empty=drop: a function another route (twin sweep, permuter) already
   # matched leaves the worker's commit empty
@@ -287,9 +295,16 @@ else
   # shellcheck disable=SC2086
   # The touched headers too: a changed prototype can make another file's
   # declaration of the symbol disagree (rules_check.py checks those files).
-  if ! oc=$("$PY" tools/rules_check.py $FILES $HDRS 2>&1); then
+  oc="$("$PY" tools/rules_check.py $FILES $HDRS 2>&1 || true)"
+  newworse="$(echo "$oc" | grep '^WORSE' | sed 's/ (through [^)]*)//' | grep -vxF -e "${PREWORSE:-@@none@@}" || true)"
+  if [ -n "$PREWORSE" ]; then
+    echo "note: main is already over its rules_check baseline (not this merge's doing):"; echo "$PREWORSE" | head -4
+  fi
+  echo "$oc" | grep -q "^rules check:" || newworse="${newworse:-rules_check.py did not finish: $(echo "$oc" | tail -1)}"
+  if [ -n "$newworse" ]; then
+    oc="$newworse"
     undo_merge
-    echo "refusing: new raw offsets, bad declarations or permuter leftovers in matched code (CLAUDE.md, tools/rules_check.py):"; echo "$oc" | grep WORSE | head -12
+    echo "refusing: new raw offsets, bad declarations or permuter leftovers in matched code (CLAUDE.md, tools/rules_check.py):"; echo "$oc" | head -12
     exit 1
   fi
   # A file the merge completed (its last INCLUDE_ASM gone) gets its .data and
