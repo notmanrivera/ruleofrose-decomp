@@ -136,7 +136,7 @@ struct MnuItem {
     int m_unk54;                        // +0x0054
     int m_unk58;                        // +0x0058
     int m_unk5C;                        // +0x005C
-    unsigned char m_pad60[0x38];        // +0x0060
+    int m_prevState[14];                // +0x0060..+0x0097
     MnuRpk m_rpk[3];                    // +0x0098..0x1B5B (0x98, 0x984, 0x1270)
     int m_unk1B5C;                      // +0x1B5C
     int m_scene;                        // +0x1B60

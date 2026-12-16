@@ -120,6 +120,15 @@ extern "C" int func_001DC48C(void *, unsigned short, int, void *);
 extern "C" void func_001C6CCC(GamMan *, int, void *);
 extern "C" void func_0018C190(MnuRpk *, MnuRpkInitEnt *);
 extern "C" void func_001AF928(MnuItem *);
+struct MnuItemView;
+extern MnuFixedVec3 D_002B6E88[];
+extern MnuFixedVec3 D_002B6EA0[];
+extern "C" void func_001BC790(MnuItemView *, int);
+extern "C" void func_001C7A4C(GamMan *, unsigned short);
+extern "C" int func_001B070C(MnuItemView *, int, int);
+extern "C" void func_001B05EC(MnuItem *, int);
+extern "C" void func_0018F0EC(MnuRpk *, int, int, int);
+extern "C" void func_0018F3E0(MnuRpk *, int);
 extern int D_002ACB10;
 extern MnuRpkInitEnt D_002B6F40[];
 extern "C" void func_001AE7F8(MnuNow *);
@@ -139,7 +148,7 @@ extern "C" int func_001814AC(RxMpegPlayer *, const char *, int, int);
 extern RxMpegPlayer D_007B40C0;
 static inline unsigned int padTriggerU(const BedPad *p) { return p->m_trigger; }
 extern "C" int func_001B1CD4(MnuItem *);
-extern "C" void func_001B2F64(MnuItem *);
+extern "C" int func_001B2F64(MnuItem *, const BedPad *);
 extern "C" void func_001B3534(MnuItem *);
 extern "C" int func_001B3E20(MnuItem *);
 extern "C" void func_001B3E28(MnuItem *);
@@ -3208,11 +3217,9 @@ extern "C" void func_001AF578(MnuItem *arg0, int arg1)
 
 // NON_MATCHING: 147/198 differ, 11 relocs differ (size 0x318, game 0x348), 97 edits
 #ifdef NON_MATCHING
-extern MnuFixedVec3 D_002B6E88[];
 extern MnuColor D_002B8838;
 extern char D_002B88F8[12][3];
 extern const char D_002FAEB0[];
-extern "C" int func_001B070C(MnuItem *, int, int);
 extern "C" void func_001AF5E0(MnuItem *menu)
 {
     register MnuItem *self PS2_REG("$18") = menu;
@@ -3279,7 +3286,7 @@ extern "C" void func_001AF5E0(MnuItem *menu)
         GamItem **entry;
         const char *format;
         unsigned int uid;
-        if (func_001B070C(self, slot, 0x20000) == 1) {
+        if (func_001B070C((MnuItemView *)self, slot, 0x20000) == 1) {
             text = (char *)D_002B88F8 + textOffset;
             format = D_002FAEB0;
             text[0] = 0;
@@ -3448,7 +3455,7 @@ extern "C" int func_001B1B98()
 }
 
 
-extern "C" int func_001B1BA0(MnuItem *arg0)
+extern "C" int func_001B1BA0(MnuItem *arg0, const BedPad *arg1)
 {
     int ret;
 
@@ -3460,7 +3467,7 @@ extern "C" int func_001B1BA0(MnuItem *arg0)
         }
         break;
     case 1:
-        func_001B2F64(arg0);
+        func_001B2F64(arg0, arg1);
         break;
     case 2:
         func_001B3534(arg0);
@@ -3515,7 +3522,179 @@ extern "C" int func_001B1BA0(MnuItem *arg0)
 
 INCLUDE_ASM("asm/nonmatchings/unk/001A6830", func_001B1CD4);
 
+// NON_MATCHING: 167/369 differ, 17 relocs differ (size 0x5C4, game 0x5D0), 62 edits
+#ifdef NON_MATCHING
+extern "C" int func_001B2F64(MnuItem *arg0, const BedPad *arg1)
+{
+    int dirty = 0;
+
+    switch (arg0->m_unk5C) {
+    case 0:
+    case 1:
+        {
+            MnuRpk *rpk = &arg0->m_rpk[0];
+            arg0->m_unk5C = 6;
+            rpk->m_sprTbl[0x51].m_vis10 = 1;
+            dirty = 1;
+            func_0018C4D8(rpk, 0x51, 1);
+            rpk->m_sprTbl[0x51].m_vis0C = 1;
+            MnuFixedVec3 *pos = &D_002B6EA0[arg0->m_cursor[2]];
+            rpk->m_sprTbl[0x51].m_basePos[0] = pos->x;
+            rpk->m_sprTbl[0x51].m_basePos[1] = pos->y;
+            rpk->m_sprTbl[0x51].m_basePos[2] = pos->z;
+            func_0018F0EC(rpk, 0x2C, 0, -1);
+            func_001B05EC(arg0, 0x10000);
+        }
+        break;
+    case 6:
+        break;
+    case 12:
+        {
+            int *cursor = &arg0->m_cursor[2];
+            MnuRpk *rpk = &arg0->m_rpk[0];
+            arg0->m_unk5C = 0;
+            arg0->m_unk58 = arg0->m_prevState[arg0->m_unk58];
+            func_0018C4D8(rpk, *cursor + 0x30, 0);
+            int spr = *cursor + 0x30;
+            rpk->m_sprTbl[spr].m_vis0C = 1;
+            func_0018F3E0(rpk, 0x2C);
+            func_001B05EC(arg0, 0x10008);
+        }
+        break;
+    }
+
+    int dpad = arg1->m_dpadRepeat;
+    if (dpad & 0x10) {
+        goto move_sfx;
+    }
+    if (dpad & 0x40) {
+        goto move_sfx;
+    }
+    if (dpad & 0x80) {
+        goto move_sfx;
+    }
+    if (dpad & 0x20) {
+    move_sfx:
+        func_0017F8FC(&D_007B2580, 1);
+        int *cursor = &arg0->m_cursor[2];
+        MnuRpk *rpk = &arg0->m_rpk[0];
+        func_0018C4D8(rpk, *cursor + 0x30, 0);
+        int spr = *cursor + 0x30;
+        rpk->m_sprTbl[spr].m_vis0C = 1;
+    }
+
+    if (arg1->m_dpadRepeat & 0x10) {
+        int *cursor = &arg0->m_cursor[2];
+        dirty |= 1;
+        if (*cursor >= 4) {
+            *cursor -= 4;
+        }
+    }
+
+    if (arg1->m_dpadRepeat & 0x40) {
+        int *cursor = &arg0->m_cursor[2];
+        dirty |= 1;
+        if (*cursor < 8) {
+            *cursor += 4;
+        } else {
+            arg0->m_unk58 = 3;
+            arg0->m_prevState[3] = 1;
+            arg0->m_unk5C = 0;
+            arg0->m_rpk[0].m_sprTbl[0x51].m_vis10 = 0;
+        }
+    }
+
+    if (arg1->m_dpadRepeat & 0x80) {
+        int *cursor = &arg0->m_cursor[2];
+        if ((*cursor & 3) == 0) {
+            arg0->m_unk58 = 3;
+            arg0->m_prevState[3] = 1;
+            arg0->m_unk5C = 0;
+            arg0->m_rpk[0].m_sprTbl[0x51].m_vis10 = 0;
+        } else {
+            dirty |= 1;
+            *cursor -= 1;
+        }
+    }
+
+    if (arg1->m_dpadRepeat & 0x20) {
+        int *cursor = &arg0->m_cursor[2];
+        if ((*cursor % 4) == 3) {
+            arg0->m_unk58 = 3;
+            arg0->m_prevState[3] = 1;
+            arg0->m_unk5C = 0;
+            arg0->m_rpk[0].m_sprTbl[0x51].m_vis10 = 0;
+        } else {
+            dirty |= 1;
+            *cursor += 1;
+        }
+    }
+
+    if ((unsigned short)((arg1->m_trigger >> 14) & 1)) {
+        int *cursor = &arg0->m_cursor[2];
+        if (arg0->m_equipIdx != *cursor) {
+            if (func_001B070C((MnuItemView *)arg0, *cursor, 0x10000) == 1) {
+                func_0017F8FC(&D_007B2580, 4);
+                dirty |= 2;
+                arg0->m_equipIdx = *cursor;
+                func_001C7A4C(&D_007812C0, arg0->m_slots[arg0->m_equipIdx]->m_uid);
+                arg0->m_unk5C = 12;
+            } else {
+                func_0017F8FC(&D_007B2580, 3);
+            }
+        }
+    }
+
+    if ((unsigned short)((arg1->m_trigger >> 13) & 1)) {
+        arg0->m_unk5C = 12;
+        func_0017F8FC(&D_007B2580, 2);
+    }
+
+    if (dirty != 0) {
+        if (dirty & 1) {
+            int *cursor = &arg0->m_cursor[2];
+            MnuRpk *rpk = &arg0->m_rpk[0];
+            func_001BC790((MnuItemView *)arg0, *cursor);
+            func_0018C4D8(rpk, *cursor + 0x30, 1);
+            int spr = *cursor + 0x30;
+            rpk->m_sprTbl[spr].m_vis0C = 1;
+            rpk->m_sprTbl[0x51].m_layer = 2;
+            func_0018C4D8(rpk, 0x51, 1);
+            rpk->m_sprTbl[0x51].m_vis0C = 1;
+            MnuFixedVec3 *pos = &D_002B6EA0[*cursor];
+            rpk->m_sprTbl[0x51].m_basePos[0] = pos->x;
+            rpk->m_sprTbl[0x51].m_basePos[1] = pos->y;
+            rpk->m_sprTbl[0x51].m_basePos[2] = pos->z;
+        }
+        if (dirty & 2) {
+            MnuRpk *rpk = &arg0->m_rpk[0];
+            func_0018C448(rpk, 0x49, func_001AF4D0(arg0, arg0->m_slots[arg0->m_equipIdx]->m_uid));
+            rpk->m_sprTbl[0x49].m_iconId = func_001AF4FC(arg0, arg0->m_slots[arg0->m_equipIdx]->m_uid);
+            rpk->m_sprTbl[0x49].m_vis0C = 1;
+            rpk->m_sprTbl[0x49].m_vis10 = 1;
+            if (arg0->m_equipIdx == arg0->m_weaponIdx) {
+                func_0018C4D8(rpk, 0x50, 1);
+            } else {
+                func_0018C4D8(rpk, 0x50, 0);
+            }
+            rpk->m_sprTbl[0x50].m_vis0C = 1;
+            rpk->m_sprTbl[0x4F].m_layer = 2;
+            rpk->m_sprTbl[0x4F].m_vis10 = 1;
+            func_0018C4D8(rpk, 0x4F, 1);
+            rpk->m_sprTbl[0x4F].m_vis0C = 1;
+            MnuFixedVec3 *base = D_002B6E88;
+            MnuFixedVec3 *pos = &base[arg0->m_cursor[2] + 2];
+            rpk->m_sprTbl[0x4F].m_basePos[0] = pos->x;
+            rpk->m_sprTbl[0x4F].m_basePos[1] = pos->y;
+            rpk->m_sprTbl[0x4F].m_basePos[2] = pos->z;
+        }
+    }
+
+    return 0;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/unk/001A6830", func_001B2F64);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/unk/001A6830", func_001B3534);
 
