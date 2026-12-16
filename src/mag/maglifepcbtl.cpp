@@ -1,6 +1,7 @@
 #include "include_asm.h"
 #include "mag/maglifepc.h"
 #include "mag/maglifebwn.h"
+#include "mag/magscene.h"
 
 struct PcTarget {
     DogVector m_pos;
@@ -165,7 +166,85 @@ extern "C" float func_0012BC20(MagLifePC *arg0, DogVector *arg1)
     return arg0->m_actor->m_rot.m_y;
 }
 
+// NON_MATCHING: MATCH in .text (0x244), blocked by .rodata split (D_002EC900..D_002EC938 inside func_0012BC98.s; .rodata 0x906 vs 0x948)
+#ifdef NON_MATCHING
+extern "C" int func_0011CE50(MagLifePC *);
+extern const char *D_00298208[8];
+
+extern "C" float func_0012BC98(MagLifePC *arg0, DogVector *arg1, int arg2, unsigned int arg3)
+{
+    if (arg0->m_unk1B0 >= 0) {
+        return 0.0f;
+    }
+
+    int type = arg2 & 0xFFFF;
+    int equipchrid = func_0011CE50(arg0);
+    float ret;
+    const char *p;
+
+    if (type == 4) {
+        equipchrid = -1;
+        ret = 50.0f;
+        p = "Bip01 R Toe0";
+    } else if (arg0->m_weapon == 1) {
+        if (equipchrid < 0) {
+            return 0.0f;
+        }
+        ret = 1.0f;
+        p = "gun_mazzle";
+        if (equipchrid < 0) {
+            ror_assert(D_002EC8B0, 0x130, "equipchrid >= 0");
+        }
+    } else if (arg0->m_weapon == 2 || arg0->m_weapon == 3) {
+        if (equipchrid < 0) {
+            return 0.0f;
+        }
+        if (arg3 >= 8U) {
+            ror_assert(D_002EC8B0, 0x13C, "theHitNo >= 0 && theHitNo < MAX_WEAPON_NODE");
+        }
+        ret = 5.0f;
+        p = D_00298208[arg3];
+    } else if (type == 2) {
+        if (arg3 != 0) {
+            p = "Bip01 R Toe0";
+        } else {
+            p = "Bip01 R Calf";
+        }
+        if (equipchrid >= 0) {
+            ror_assert(D_002EC8B0, 0x14D, "equipchrid < 0");
+        }
+        ret = 10.0f;
+    } else {
+        if (equipchrid >= 0) {
+            return 0.0f;
+        }
+        ret = 10.0f;
+        p = "b_fg_r";
+    }
+
+    DogActor *actor;
+    if ((unsigned int)equipchrid >= 0x80U) {
+        actor = arg0->m_actor;
+    } else {
+        actor = arg0->m_scene->getActor(equipchrid);
+    }
+    if (actor == 0) {
+        ror_assert(D_002EC8B0, 0x16A, "actor");
+    }
+
+    float mat[4][4];
+    int node = actor->getNodeIndexByName(p);
+    if (node >= 0) {
+        actor->vfunc17(mat, node);
+    } else {
+        return 0.0f;
+    }
+    *(u_long128 *)arg1 = *(u_long128 *)mat[3];
+    return ret;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/mag/maglifepcbtl", func_0012BC98);
+#endif
 
 extern "C" float func_0012BEDC(MagLifePC *arg0, float *theYaw, float *thePitch, const DogVector *thePos)
 {
