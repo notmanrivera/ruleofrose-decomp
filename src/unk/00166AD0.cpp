@@ -46,6 +46,17 @@ inline float *cGetBone(const char *name,float *mat,cModel *model) {
     return mat+12;
 }
 inline void cCopy(void *d,const float *s) { ((float *)d)[0]=s[0]; ((float *)d)[1]=s[1]; ((float *)d)[2]=s[2]; }
+static inline float wrap_angle(float a)
+{
+    if (a < -3.14159265358979323846) {
+        a += 2.0 * 3.14159265358979323846;
+    }
+    if (a > 3.14159265358979323846) {
+        a -= 2.0 * 3.14159265358979323846;
+    }
+    return a;
+}
+#define ABS_F(x) ((x) < 0.0f ? -(x) : (x))
 extern "C" void func_00168844(EmyOutView *);
 extern "C" int func_001442DC(int);
 // Translated mechanically from m2c drafts: only what matches byte for byte.
@@ -324,7 +335,35 @@ extern "C" void func_00167230(EmyOutView *arg0, int arg1, float fparg0)
 INCLUDE_ASM("asm/nonmatchings/unk/00166AD0", func_00167230);
 #endif
 
+// NON_MATCHING: 92/237 differ, 16 relocs differ (size 0x3B4, game 0x3A4), 29 edits
+#ifdef NON_MATCHING
+extern "C" int func_001672E8(EmyOutView *arg0, unsigned int arg1, float fparg0)
+{
+    const char *bone = D_002F19E0;
+    float pos2[4];
+    float pos1[4];
+    float mat[16];
+    int ret = 0;
+    int idx = func_001CBE38(&D_007812C0, arg1);
+    cGetBone(bone, mat, (cModel *)cActor(idx));
+    pos1[0] = mat[12];
+    pos1[2] = mat[14];
+    pos1[1] = mat[13];
+    idx = func_001CBE38(&D_007812C0, arg0->m_oid);
+    cGetBone(bone, mat, (cModel *)cActor(idx));
+    pos2[0] = mat[12];
+    pos2[1] = mat[13];
+    pos2[2] = mat[14];
+    float yaw = func_0026CB00(pos1[0] - pos2[0], pos1[2] - pos2[2]);
+    float rot = func_0010A650__8DogActor((void *)cActor(func_001CBE38(&D_007812C0, arg0->m_oid)));
+    if (ABS_F(wrap_angle(yaw - rot)) < fparg0) {
+        ret = 1;
+    }
+    return ret;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/unk/00166AD0", func_001672E8);
+#endif
 
 extern "C" int func_0016768C(EmyOutView *arg0, unsigned int arg1)
 {
@@ -480,18 +519,6 @@ extern "C" void func_00167D88(EmyOutView *arg0, float *arg1, float fparg0)
     arg1[0] = x;
     arg1[2] += cosf(rot[1]) * fparg0;
 }
-
-static inline float wrap_angle(float a)
-{
-    if (a < -3.14159265358979323846) {
-        a += 2.0 * 3.14159265358979323846;
-    }
-    if (a > 3.14159265358979323846) {
-        a -= 2.0 * 3.14159265358979323846;
-    }
-    return a;
-}
-#define ABS_F(x) ((x) < 0.0f ? -(x) : (x))
 
 struct EmyOut;
 extern "C" float func_00167E38(EmyOut *rawArg0)
