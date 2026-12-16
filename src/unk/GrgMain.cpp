@@ -28,6 +28,7 @@ extern "C" int func_00154D78(GrgOutDisappear *);
 struct GrgOutWalk;
 extern const float D_002F01D0[][4][4];
 extern const signed char D_002F0410[][3];
+extern "C" int func_00155498(GrgOutWalk *);
 extern "C" int func_00155648(GrgOutWalk *);
 extern "C" int func_0015582C(GrgOutWalk *);
 extern "C" int func_00155BB4(GrgOutWalk *);
@@ -166,11 +167,16 @@ extern "C" int func_001680A0(EmyOut *, int, int);
 extern "C" int func_0016968C(void *, int);
 extern "C" int func_00169BAC(float, float, int, void *, void *);
 extern "C" int func_001C6CCC(void *, int, void *);
+extern "C" int func_001CBE38(int, unsigned int);
 extern "C" int func_001D19A8(void *, int);
-extern "C" int func_001D23F8(void *, int, int);
+extern "C" void func_001D23F8(GamMan *, unsigned int, int);
 extern "C" void func_001DA228(ACHRstat *, int, void *);
 extern "C" void func_001DA740(ACHRstat *, int, void *);
+extern "C" void func_00133144(MagScene *, int, int, int, int, int, float);
+extern "C" void func_001F13A8(int, int, int, int, float, float, float);
+extern "C" float func_0026CB00(float, float);
 
+extern MagScene D_006FBD80;
 extern GamTaskMan D_007A3D80;
 extern GrgGlobalB *D_007B205C;
 
@@ -181,6 +187,33 @@ static inline int GrgAnimDone(void *world, EmyOut *obj)
         obj->m_owner->m_actionDone = 1;
     }
     return r;
+}
+
+static inline int GrgMoveDone(EmyOut *obj)
+{
+    int r = func_001E7D7C(&D_007A3D80, ((ACHRstat *)obj->m_objStat)->m_moveTaskID);
+    int done = 0;
+    if (r == 0) {
+        done = 1;
+        obj->m_owner->m_actionDone = done;
+    }
+    return done;
+}
+
+static inline MagScene *GrgGetScene(MagSystem *sys)
+{
+    return &sys->m_scene;
+}
+
+static inline float GrgWrapAngle(float a)
+{
+    if (a < -3.14159265358979323846) {
+        a += 6.28318530717958647692;
+    }
+    if (a > 3.14159265358979323846) {
+        a -= 6.28318530717958647692;
+    }
+    return a;
 }
 
 // NON_MATCHING: 16/124 differ, 2 edits
@@ -777,7 +810,76 @@ INCLUDE_RODATA("asm/nonmatchings/unk/GrgMain", D_002EFC98);
 
 INCLUDE_RODATA("asm/nonmatchings/unk/GrgMain", D_002F0118);
 
-INCLUDE_ASM("asm/nonmatchings/unk/GrgMain", GrgOutWalk__vfunc_03);
+extern "C" int GrgOutWalk__vfunc_03(GrgOutWalk *self)
+{
+    float targetRot[4];
+    float pos[4];
+    float target[4];
+    float rot[4];
+    int ret = -1;
+
+    switch (self->m_step) {
+    case 0:
+        if (GrgMoveDone(self) != 0) {
+            self->m_step = func_00155498(self);
+        }
+        break;
+    case 1:
+        if (GrgMoveDone(self) != 0) {
+            func_001DB71C(D_007812C0.getObjStat(self->m_unk3C), target);
+            func_001D890C((ObjStat *)self->m_objStat, pos);
+            float yaw = func_0026CB00(target[0] - pos[0], target[2] - pos[2]);
+            rot[1] = D_006FBD80.getActor(func_001CBE38((int)&D_007812C0, self->m_id))->func_0010A650();
+            float diff = GrgWrapAngle(yaw - rot[1]);
+            int dir = (diff < 0.0f) ? 3 : 4;
+            func_001F13A8(self->m_id, dir, 0, 1, (diff < 0.0f) ? -diff : diff, 1.0f, 32769.0f);
+            self->m_step = 2;
+        }
+        break;
+    case 2:
+        if (GrgMoveDone(self) != 0) {
+            targetRot[1] = D_006FBD80.getActor(func_001CBE38((int)&D_007812C0, self->m_unk3C))->func_0010A650();
+            rot[1] = D_006FBD80.getActor(func_001CBE38((int)&D_007812C0, self->m_id))->func_0010A650();
+            float diff = GrgWrapAngle(targetRot[1] - rot[1]);
+            int anim;
+            if (diff > -1.5707963267948966 && diff < 1.5707963267948966) {
+                anim = 0x21;
+            } else {
+                anim = 0x23;
+            }
+            func_001680A0(self, anim, 0);
+            int chrNo = func_001CBE38((int)&D_007812C0, self->m_unk3C);
+            func_00133144(GrgGetScene(&D_006E9840), chrNo, 1, 0, 0, self->m_unk3C, 0.016666694f);
+            self->m_step = 3;
+        }
+        break;
+    case 3:
+        if (GrgAnimDone(&D_007812C0, self)) {
+            ret = 3;
+            func_001D23F8(&D_007812C0, self->m_id, 1);
+            self->m_step = 6;
+        }
+        break;
+    case 4:
+        if (GrgAnimDone(&D_007812C0, self)) {
+            if (--self->m_unk39 != 0) {
+                func_001680A0(self, func_0010423C(0x2A, 0x2B), 0);
+            } else {
+                func_001680A0(self, 0x29, 0);
+                self->m_step = 5;
+            }
+        }
+        break;
+    case 5:
+        if (GrgAnimDone(&D_007812C0, self)) {
+            self->m_step = func_00155498(self);
+        }
+        break;
+    case 6:
+        break;
+    }
+    return ret;
+}
 
 extern "C" int func_00155498(GrgOutWalk *self)
 {
@@ -800,26 +902,6 @@ extern "C" int func_00155498(GrgOutWalk *self)
     }
     return func_00155BB4(self);
 }
-
-INCLUDE_RODATA("asm/nonmatchings/unk/GrgMain", D_002F0150);
-
-INCLUDE_RODATA("asm/nonmatchings/unk/GrgMain", D_002F0158);
-
-INCLUDE_RODATA("asm/nonmatchings/unk/GrgMain", D_002F0160);
-
-INCLUDE_RODATA("asm/nonmatchings/unk/GrgMain", D_002F0168);
-
-INCLUDE_RODATA("asm/nonmatchings/unk/GrgMain", D_002F0170);
-
-INCLUDE_RODATA("asm/nonmatchings/unk/GrgMain", D_002F0178);
-
-INCLUDE_RODATA("asm/nonmatchings/unk/GrgMain", D_002F0180);
-
-INCLUDE_RODATA("asm/nonmatchings/unk/GrgMain", D_002F0188);
-
-INCLUDE_RODATA("asm/nonmatchings/unk/GrgMain", D_002F0190);
-
-INCLUDE_RODATA("asm/nonmatchings/unk/GrgMain", D_002F0198);
 
 extern "C" short func_0015558C(GrgOutWalk *self)
 {
