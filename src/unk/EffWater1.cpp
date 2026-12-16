@@ -732,7 +732,77 @@ extern "C" int liveExec__13EffSteam2Prim(EffSteam2Prim *arg0)
     return 1;
 }
 
+// NON_MATCHING: 139/250 differ, 4 relocs differ (size 0x3E8, game 0x3EC), 41 edits
+#ifdef NON_MATCHING
+struct Steam2Alphas {
+    float m_v[6];
+};
+
+extern EffMat4 D_002F2ED0;
+extern Steam2Alphas D_002F2F10;
+extern EffMat4 D_002F2F30;
+extern EffMat4 D_002F2F70;
+
+void effApplyAmbient(float *);
+extern "C" void func_0016AE00(EffVec3 *, float);
+extern "C" void *func_0021DB18(void *, const float (*)[4][4], int, const float (*)[4], const float (*)[4], const float (*)[4], const unsigned char *);
+
+extern "C" void *EffSteam2Prim__vfunc_08(EffSteam2Prim *arg0, EffRenderParam *arg1, int arg2, int arg3)
+{
+    EffMat4 mat;
+    EffVec4A8 scale;
+    EffVec4A8 v;
+    EffVec4A8 colors[4];
+    Steam2Alphas alphas;
+    EffMat4 verts;
+    EffMat4 uvs;
+
+    int pkt = func_0021B5A0(func_0021B550(arg3, 0x42, 0x44), arg1->m_unk08);
+    pkt = func_0021B4F8(pkt, func_0021B260(arg2, 0));
+
+    MfCam *cam = (MfCam *)(D_00298E08 + 0x2AB70);
+    cam->transform();
+    mat = cam->m_mat;
+
+    v.y = arg0->m_scale;
+    v.w = 1.0f;
+    v.x = arg0->m_scale;
+    v.z = 1.0f;
+    scale = v;
+    func_0016FD4C(&mat, ((float)arg0->m_age + arg0->m_alpha * 100.0f) * 0.005235987f);
+    func_00237A40(&mat, &mat, &scale);
+
+    *(EffVec4A8 *)mat.m[3] = *(EffVec4A8 *)&arg0->m_pos;
+
+    *(EffMat4 *)colors = D_002F2ED0;
+    func_0016AE00((EffVec3 *)colors, arg0->m_zDepth);
+    effApplyAmbient((float *)colors);
+
+    colors[3] = colors[2] = colors[1] = colors[0];
+
+    alphas = D_002F2F10;
+    unsigned char age = arg0->m_age;
+    int baseIdx = (unsigned char)(age / 20U);
+    float frac = (float)(age % 20U) / 20.0f;
+    float alpha = arg0->m_alpha;
+    if (age < 15) {
+        alpha *= (float)age / 15.0f;
+    } else if (age >= 136) {
+        alpha *= (float)(150 - age) / 15.0f;
+    }
+
+    for (int i = 0; i < 4; i++) {
+        int idx = (baseIdx + i) % 5;
+        colors[i].w = (alphas.m_v[idx] + (alphas.m_v[idx + 1] - alphas.m_v[idx]) * frac) * alpha;
+    }
+
+    verts = D_002F2F30;
+    uvs = D_002F2F70;
+    return func_0021DB18((void *)pkt, (const float (*)[4][4])&mat, 4, (const float (*)[4])&uvs, (const float (*)[4])colors, (const float (*)[4])&verts, 0);
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/unk/EffWater1", EffSteam2Prim__vfunc_08);
+#endif
 
 extern "C" void updateZDepth__13EffSteam2Prim(EffSteam2Prim *arg0)
 {
