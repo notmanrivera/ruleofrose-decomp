@@ -4464,8 +4464,6 @@ extern "C" int func_001CBE38(int arg0, unsigned int arg1)
     return -1;
 }
 
-// NON_MATCHING: 2/28 differ, 2 edits
-#ifdef NON_MATCHING
 extern "C" unsigned short func_001CBEDC(GamMan *self, unsigned int oid)
 {
     register ObjStat *object PS2_REG("$2");
@@ -4484,14 +4482,11 @@ extern "C" unsigned short func_001CBEDC(GamMan *self, unsigned int oid)
     }
 
 found:
-    if (object == 0) {
-        return 0xFFFF;
+    if (object != 0) {
+        return object->m_uid;
     }
-    return object->m_uid;
+    return 0xFFFF;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/gamman", func_001CBEDC);
-#endif
 
 extern "C" int func_001CBF4C(int arg0, unsigned int arg1)
 {
