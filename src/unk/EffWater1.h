@@ -175,12 +175,18 @@ struct EffWater3Entry {
     EffVec4 m_ripples[4];               // +0x90..+0xCF
 }; // size 0xD0
 
+struct EffWater3Arg : public Eff0Arg {
+    EffVec3 m_pos0;                     // +0x10..+0x1B
+    EffVec3 m_pos1;                     // +0x1C..+0x27
+    int m_type;                         // +0x28
+}; // size 0x2C
+
 struct EffWater3 : public Eff0 {
     EffWater3Entry *m_entries;          // +0x24
     int m_count;                        // +0x28
-    unsigned char m_pad2C[0x4];         // +0x2C..+0x2F
+    float m_minY;                       // +0x2C
     float m_maxY;                       // +0x30
-    unsigned char m_pad34[0x4];         // +0x34..+0x37
+    float m_unk34;                      // +0x34
     float m_speedY;                     // +0x38
     float m_unk3C;                      // +0x3C
     float m_unk40;                      // +0x40

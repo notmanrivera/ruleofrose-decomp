@@ -1231,7 +1231,151 @@ EffWater3::~EffWater3()
     dtor_4Eff0(this, 0);
 }
 
+// NON_MATCHING: 96/334 differ, 3 relocs differ (size 0x538, game 0x53C), 75 edits
+#ifdef NON_MATCHING
+struct Water3Rect {
+    float f[8];
+} __attribute__((aligned(8)));
+
+extern "C" void func_00143EEC(void *, float *, int);
+
+extern "C" int EffWater3__vfunc_02(EffWater3 *arg0, EffWater3Arg *arg1)
+{
+    float bounds[4];
+    Water3Rect rect;
+    float cellSize;
+
+    if (!init__4Eff0P7Eff0Arg(arg0, arg1)) {
+        return 0;
+    }
+
+    if (arg1->m_type == 0) {
+        arg0->m_unk34 = 100.0f;
+        arg0->m_speedY = 30.0f;
+        arg0->m_unk40 = 60.0f;
+        arg0->m_unk48 = 0.19999999f;
+        arg0->m_unk44 = 0.5f;
+        arg0->m_unk50 = 15.0f;
+        arg0->m_unk54 = 1.5f;
+        arg0->m_unk58 = 1.0f;
+        arg0->m_unk5C = 1.75f;
+        arg0->m_unk3C = 1.0f;
+        cellSize = 500.0f;
+        arg0->m_unk4C = 0.0f;
+    } else {
+        arg0->m_speedY = 60.0f;
+        arg0->m_unk3C = 2.0f;
+        arg0->m_unk50 = 15.0f;
+        arg0->m_unk48 = 0.19999999f;
+        arg0->m_unk54 = 1.5f;
+        arg0->m_unk5C = 1.75f;
+        arg0->m_unk40 = 120.0f;
+        arg0->m_unk34 = 120.0f;
+        arg0->m_unk58 = 1.0f;
+        arg0->m_unk44 = 1.0f;
+        arg0->m_unk4C = 1.0f;
+        cellSize = 200.0f;
+    }
+
+    if (arg1->m_pos0.x <= arg1->m_pos1.x) {
+        bounds[0] = arg1->m_pos0.x;
+        bounds[2] = arg1->m_pos1.x;
+    } else {
+        bounds[0] = arg1->m_pos1.x;
+        bounds[2] = arg1->m_pos0.x;
+    }
+
+    if (arg1->m_pos0.z <= arg1->m_pos1.z) {
+        bounds[1] = arg1->m_pos0.z;
+        bounds[3] = arg1->m_pos1.z;
+    } else {
+        bounds[1] = arg1->m_pos1.z;
+        bounds[3] = arg1->m_pos0.z;
+    }
+
+    if (arg1->m_pos0.y <= arg1->m_pos1.y) {
+        arg0->m_minY = arg1->m_pos0.y;
+        arg0->m_maxY = arg1->m_pos1.y;
+    } else {
+        arg0->m_minY = arg1->m_pos1.y;
+        arg0->m_maxY = arg1->m_pos0.y;
+    }
+
+    float twoCell = 2.0f * cellSize;
+    int nx = 1;
+    float dx = bounds[2] - bounds[0];
+    float dz = bounds[3] - bounds[1];
+    if (!(dx < twoCell)) {
+        nx = (int)(dx / cellSize);
+    }
+    int nz = 1;
+    if (!(dz < twoCell)) {
+        nz = (int)(dz / cellSize);
+    }
+
+    int count = nx * nz;
+    arg0->m_count = count;
+    EffWater3Entry *entries = (EffWater3Entry *)D_006E9800.alloc(count * sizeof(EffWater3Entry), -1);
+    arg0->m_entries = entries;
+
+    for (int iz = 0; iz < nz; iz++) {
+        for (int ix = 0; ix < nx; ix++) {
+            entries->m_header.x = bounds[0] + (dx * (float)ix) / (float)nx;
+            entries->m_header.y = bounds[1] + (dz * (float)iz) / (float)nz;
+            entries->m_header.z = bounds[0] + (dx * (float)(ix + 1)) / (float)nx;
+            entries->m_header.w = bounds[1] + (dz * (float)(iz + 1)) / (float)nz;
+            EffVec4 *drop = entries->m_drops;
+            for (int i = 0; i < 8; i++, drop++) {
+                func_0017B7CC((const float *)arg0, (float *)drop, (const float *)entries);
+                drop->y += (float)i * (arg0->m_maxY - arg0->m_minY) * 0.125f;
+            }
+            EffVec4 *ripple = entries->m_ripples;
+            for (int i = 0; i < 4; i++, ripple++) {
+                func_0017B918((const char *)arg0, (float *)ripple, (const float *)entries);
+                ripple->y += (float)i * -3.0f * 0.25f;
+            }
+            entries++;
+        }
+    }
+
+    if (D_00298E1C == 0) {
+        Water3Rect *p = (Water3Rect *)(D_00298E08 + 0x2AB40);
+        rect = *p;
+        float c0;
+        float c2;
+        float target4;
+        float target6;
+        float target7;
+        if (arg1->m_type == 0) {
+            c0 = 0.149999995f;
+            rect.f[3] = 0.0f;
+            c2 = c0 - rect.f[2];
+            target4 = 200.0f;
+            target6 = 400.0f;
+            target7 = 0.39999998f - rect.f[7];
+        } else {
+            c0 = 0.149999995f;
+            rect.f[3] = 0.0f;
+            c2 = c0 - rect.f[2];
+            target4 = 600.0f;
+            target7 = 0.5f - rect.f[7];
+            target6 = 1500.0f;
+        }
+        rect.f[2] = c2;
+        rect.f[4] = target4 - rect.f[4];
+        rect.f[5] = rect.f[3] - rect.f[5];
+        rect.f[6] = target6 - rect.f[6];
+        rect.f[7] = target7;
+        rect.f[0] = c0 - rect.f[0];
+        rect.f[1] = c0 - rect.f[1];
+        func_00143EEC((void *)D_00298E08, rect.f, 0);
+    }
+    D_00298E1C++;
+    return 1;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/unk/EffWater1", EffWater3__vfunc_02);
+#endif
 
 extern "C" int liveExec__9EffWater3(EffWater3 *arg0)
 {
