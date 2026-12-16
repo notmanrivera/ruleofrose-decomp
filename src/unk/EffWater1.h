@@ -182,9 +182,18 @@ struct EffWater3 : public Eff0 {
     float m_maxY;                       // +0x30
     unsigned char m_pad34[0x4];         // +0x34..+0x37
     float m_speedY;                     // +0x38
+    float m_unk3C;                      // +0x3C
+    float m_unk40;                      // +0x40
+    float m_unk44;                      // +0x44
+    float m_unk48;                      // +0x48
+    float m_unk4C;                      // +0x4C
+    float m_unk50;                      // +0x50
+    float m_unk54;                      // +0x54
+    float m_unk58;                      // +0x58
+    float m_unk5C;                      // +0x5C
 
     ~EffWater3();
-}; // size 0x3C
+}; // size 0x60
 
 typedef char EffMuzzleFlash1_size_check[sizeof(EffMuzzleFlash1) == 0x68 ? 1 : -1];
 typedef char EffReload1_size_check[sizeof(EffReload1) == 0x88 ? 1 : -1];
@@ -195,6 +204,6 @@ typedef char EffSteam2Prim_size_check[sizeof(EffSteam2Prim) == 0x4C ? 1 : -1];
 typedef char EffCloud1_size_check[sizeof(EffCloud1) == 0x7C ? 1 : -1];
 typedef char EffWater1_size_check[sizeof(EffWater1) == 0x88 ? 1 : -1];
 typedef char EffWater3Entry_size_check[sizeof(EffWater3Entry) == 0xD0 ? 1 : -1];
-typedef char EffWater3_size_check[sizeof(EffWater3) == 0x3C ? 1 : -1];
+typedef char EffWater3_size_check[sizeof(EffWater3) == 0x60 ? 1 : -1];
 
 #endif

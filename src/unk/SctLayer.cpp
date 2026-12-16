@@ -1,5 +1,7 @@
 #include "include_asm.h"
 #include "unk/WrdSrv.h"
+#include "unk/EffWater1.h"
+#include "mag/magscene.h"
 #include "sdk/string.h"
 #include "bed/bedmemory.h"
 int effRand();                        // unk/Eff0.cpp
@@ -99,7 +101,144 @@ extern "C" int func_0017BA54(const SctCell *arg0, const float *arg1, int arg2)
     return (unsigned int)(func_002268B0(arg2, mat) - 1) < 2;
 }
 
+// NON_MATCHING: 51/360 differ, 53 edits
+#ifdef NON_MATCHING
+extern int D_00298E08;
+extern "C" const EffVec4A8 D_002F3070;
+
+void effApplyAmbient(float *);        // unk/Eff0.cpp
+extern "C" void func_0016FC74(float *);
+extern "C" void func_00237818(float (*)[4], float (*)[4], float);
+extern "C" int func_0021E428(int, void *);
+extern "C" int func_0021E488(int, void *);
+extern "C" int func_0021E690(int, void *, void *);
+
+extern "C" int func_0017BB50(EffWater3 *arg0, int arg1, EffWater3Entry *arg2)
+{
+    EffVec4A8 color = { arg0->m_unk44, arg0->m_unk44, arg0->m_unk44, arg0->m_unk48 };
+    effApplyAmbient(&color.x);
+
+    DogEntityEx *cam = &((MagScene *)D_00298E08)->m_soundTransform;
+    cam->transform();
+
+    EffMat4 mat = *(EffMat4 *)cam->m_mat;
+    func_0016FC74((float *)&mat);
+
+    EffVec4A8 scale = { arg0->m_unk3C, arg0->m_unk40, 1.0f, 1.0f };
+    func_00237A40(mat.m, mat.m, &scale.x);
+
+    EffVec4A8 uv = D_002F3070;
+    int idx = -1;
+    EffVec4 *drop = arg2->m_drops;
+    for (register int i PS2_REG("$21") = 7; i >= 0; i--, drop++) {
+        register float rx PS2_REG("$f0") = drop->x;
+        rx += arg2->m_header.x;
+        mat.m[3][0] = rx;
+        register float ry PS2_REG("$f0") = drop->y;
+        ry += arg0->m_unk40 * 0.5f;
+        mat.m[3][1] = ry;
+        register float rz PS2_REG("$f0") = drop->z;
+        rz += arg2->m_header.y;
+        mat.m[3][2] = rz;
+        while (mat.m[3][2] < arg2->m_header.w) {
+            while (mat.m[3][0] < arg2->m_header.z) {
+                idx++;
+                if ((idx & 0x1F) == 0) {
+                    uv.x = 0.5f;
+                    uv.z = 1.0f;
+                    arg1 = func_0021E488(arg1, &uv.x);
+                }
+                arg1 = func_0021E690(func_0021E428(arg1, mat.m), mat.m[3], &color.x);
+                mat.m[3][0] += drop->w;
+            }
+            register float x2 PS2_REG("$f0") = mat.m[3][0];
+            x2 -= arg2->m_header.z - arg2->m_header.x;
+            mat.m[3][0] = x2;
+            register float step PS2_REG("$f0") = drop->w;
+            mat.m[3][2] += step;
+        }
+    }
+
+    if (arg0->m_unk4C > 0.0f) {
+        color.w = arg0->m_unk4C;
+        uv.x = 0.0f;
+        uv.y = 0.0f;
+        uv.z = 1.0f;
+        uv.w = 0.125f;
+        arg1 = func_0021E488(arg1, &uv.x);
+
+        register EffVec4 *ripple PS2_REG("$18") = arg2->m_ripples;
+        for (int i = 3; i >= 0; i--, ripple++) {
+            func_00237340(mat.m);
+            func_00237818(mat.m, mat.m, 1.57079615f);
+            scale.x = scale.y = (arg0->m_unk50 * ripple->y) / -3.0f;
+            func_00237A40(mat.m, mat.m, &scale.x);
+            register float rx PS2_REG("$f0") = ripple->x;
+            rx += arg2->m_header.x;
+            mat.m[3][0] = rx;
+            register float ry PS2_REG("$f0") = ripple->y;
+            ry += arg0->m_maxY;
+            mat.m[3][1] = ry;
+            register float rz PS2_REG("$f0") = ripple->z;
+            rz += arg2->m_header.y;
+            mat.m[3][2] = rz;
+            while (mat.m[3][2] < arg2->m_header.w) {
+                while (mat.m[3][0] < arg2->m_header.z) {
+                    arg1 = func_0021E690(func_0021E428(arg1, mat.m), mat.m[3], &color.x);
+                    mat.m[3][0] += ripple->w;
+                }
+                register float x2 PS2_REG("$f0") = mat.m[3][0];
+                x2 -= arg2->m_header.z - arg2->m_header.x;
+                mat.m[3][0] = x2;
+                register float step PS2_REG("$f0") = ripple->w;
+                mat.m[3][2] += step;
+            }
+        }
+    }
+
+    if (arg0->m_unk58 > 0.0f) {
+        color.w = arg0->m_unk58;
+        uv.x = 0.0f;
+        uv.y = 0.125f;
+        uv.z = 1.0f;
+        uv.w = 0.25f;
+        arg1 = func_0021E488(arg1, &uv.x);
+
+        EffVec4 *ripple = arg2->m_ripples;
+        for (int i = 3; i >= 0; i--, ripple++) {
+            scale.x = scale.y = (arg0->m_unk5C * arg0->m_unk50 * ripple->y) / -3.0f;
+            DogEntityEx *cam2 = &((MagScene *)D_00298E08)->m_soundTransform;
+            cam2->transform();
+            func_00237A40(mat.m, cam2->m_mat, &scale.x);
+            register float rx PS2_REG("$f0") = ripple->x;
+            rx += arg2->m_header.x;
+            mat.m[3][0] = rx;
+            register float ry PS2_REG("$f0") = ripple->y;
+            ry += arg0->m_maxY;
+            ry -= 1.0f;
+            mat.m[3][1] = ry;
+            register float rz PS2_REG("$f0") = ripple->z;
+            rz += arg2->m_header.y;
+            mat.m[3][2] = rz;
+            while (mat.m[3][2] < arg2->m_header.w) {
+                while (mat.m[3][0] < arg2->m_header.z) {
+                    arg1 = func_0021E690(func_0021E428(arg1, mat.m), mat.m[3], &color.x);
+                    mat.m[3][0] += ripple->w;
+                }
+                register float x2 PS2_REG("$f0") = mat.m[3][0];
+                x2 -= arg2->m_header.z - arg2->m_header.x;
+                mat.m[3][0] = x2;
+                register float step PS2_REG("$f0") = ripple->w;
+                mat.m[3][2] += step;
+            }
+        }
+    }
+
+    return arg1;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/unk/SctLayer", func_0017BB50);
+#endif
 
 // SctMap's constructor, release and calcSize keep extern "C" under their GCC 2
 // mangled names, as in round 3 of the Duet renames (where member declarations
