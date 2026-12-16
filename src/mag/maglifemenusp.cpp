@@ -2,6 +2,12 @@
 #include "include_asm.h"
 #include "bed/bedpad.h"
 #include "dog/dogactor.h"
+struct MagScene;
+extern "C" void func_00131184(MagScene *, int, int, int);
+extern "C" void func_001311BC(MagScene *, int, int, int);
+extern "C" int func_00131550(MagScene *);
+extern const char D_002ED0B0[];
+extern const char D_002ED0C0[];
 extern void *_vt$8MagLife0[];
 struct Tbl4s_v09 {
     short m_a[4];
@@ -15,6 +21,8 @@ struct MagSceneSp {
     unsigned char m_pad00[0x2920];
     DogActor m_actor[0x80];         // +0x2920
     int m_unk29120[0x100];          // +0x29120
+    unsigned char m_pad29520[0x1650];
+    DogEntityEx m_soundTransform;   // +0x2AB70
 
     DogActor *getActor(int n) { return &m_actor[n]; }
 };
@@ -237,7 +245,122 @@ INCLUDE_RODATA("asm/nonmatchings/mag/maglifemenusp", D_002ED0B0);
 
 INCLUDE_RODATA("asm/nonmatchings/mag/maglifemenusp", D_002ED0C0);
 
-INCLUDE_ASM("asm/nonmatchings/mag/maglifemenusp", MagLifeMenuSpecial__vfunc_06);
+extern "C" void MagLifeMenuSpecial__vfunc_06(MagMenuSp1 *self, void *theRenderStage)
+{
+    DogActor *actor[5];
+    int i;
+
+#line 189
+    ASSERT_S(theRenderStage, D_002ED0B0);
+    if (self->m_scene != 0 && self->m_chara[4] >= 0) {
+        for (i = 0; i < 5; i++) {
+            actor[i] = ((MagSceneSp *)self->m_scene)->getActor(self->m_chara[i]);
+#line 202
+            ASSERT_S(actor[i], D_002ED0C0);
+        }
+
+        switch (self->m_mode) {
+        case 0: {
+            float zero = 0.0f;
+            DogEntityEx *cam = &((MagSceneSp *)self->m_scene)->m_soundTransform;
+            cam->m_pos.m_y = -60.0f;
+            cam->m_pos.m_z = 200.0f;
+            cam->m_dirty = 1;
+            cam->m_pos.m_x = zero;
+            cam->setRot(-0.099999996f, DOG_PI, zero);
+            for (i = 0; i < 5; i++) {
+                float z = 0.0f;
+                DogActor *a = actor[i];
+                a->m_dirty = 1;
+                a->m_pos.m_y = z;
+                a->m_pos.m_z = z;
+                a->m_pos.m_x = z;
+                actor[i]->setRot(z, z, z);
+                actor[i]->transform();
+            }
+            actor[0]->setHide(true);
+            self->setMode(1);
+            func_00131184((MagScene *)self->m_scene, 0x1E, 7, 0);
+            break;
+        }
+        case 1:
+            if (func_00131550((MagScene *)self->m_scene) >= 5) {
+                self->setMode(2);
+            }
+            break;
+        case 3: {
+            int moved = 0;
+            for (i = 0; i < 3; i++) {
+                int diff = self->m_unk64[i] - self->m_unk58[i];
+                if (diff < -0x4000) {
+                    diff += 0x8000;
+                }
+                if (diff >= 0x4000) {
+                    diff -= 0x8000;
+                }
+                if (diff != 0) {
+                    moved++;
+                    if (diff > 0) {
+                        self->m_unk58[i] += 0x100;
+                    }
+                    if (diff < 0) {
+                        self->m_unk58[i] -= 0x100;
+                    }
+                } else {
+                    if (self->m_unk58[i] < -0x4000) {
+                        self->m_unk58[i] += 0x8000;
+                    }
+                    if (self->m_unk58[i] >= 0x4000) {
+                        self->m_unk58[i] -= 0x8000;
+                    }
+                }
+                actor[i + 1]->setRot((float)self->m_unk58[i] * DOG_PI2 / 32768.0f, 0.0f, 0.0f);
+            }
+            if (moved == 0) {
+                self->setMode(2);
+            }
+            break;
+        }
+        case 4:
+            if (self->m_unk04 <= 0) {
+                self->m_unk70 = 2;
+                for (i = 0; i < 4; i++) {
+                    actor[i]->setHide(true);
+                }
+                ((MagSceneSp *)self->m_scene)->m_unk29120[self->m_chara[0]] = 8;
+                actor[0]->setHide(false);
+                actor[0]->func_0010AF18(0, 0, 0.016666694f, -1, -1);
+                self->m_unk04 = 1;
+                return;
+            }
+            if (actor[0]->func_0010A834() == 0) {
+                self->setMode(6);
+            }
+            break;
+        case 5:
+            if (self->m_unk04 <= 0) {
+                DogActor *a;
+                int *p = &self->m_chara[4];
+                int j;
+                for (j = 0; j < 3; j++) {
+                    a = ((MagSceneSp *)self->m_scene)->getActor(p[j]);
+#line 303
+                    ASSERT_S(a, D_002ED0A8);
+                    a->m_attention = -1;
+                }
+                func_001311BC((MagScene *)self->m_scene, 0x1E, 7, 0);
+                self->m_unk04 = 1;
+            }
+            if (func_00131550((MagScene *)self->m_scene) >= 5) {
+                self->setMode(6);
+                func_00131184((MagScene *)self->m_scene, 0x1E, 7, 0);
+            }
+            break;
+        case 6:
+            break;
+        }
+    }
+}
 
 extern "C" void func_0012E23C(MagMenuSp1 *self)
 {
