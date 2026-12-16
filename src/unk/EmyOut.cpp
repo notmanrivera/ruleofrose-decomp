@@ -7,6 +7,28 @@
 #include "game/gamtrg.h"
 #include "mag/magsystem.h"
 #include "unk/TskEnemyTurn.h"
+static inline bool isEmyMotionId(const int &id)
+{
+    return id < 0xF;
+}
+extern int D_002F16B8[];
+extern int D_002F16C8[];
+extern int D_002F16D0[];
+extern int D_002F16E0[];
+extern int D_002F16F0[];
+extern int D_002F16F8[];
+extern int D_002F1700[];
+extern int D_002F1708[];
+extern int D_002F1710[];
+extern int D_002F1718[];
+extern int D_002F171C[];
+extern int D_002F1720[];
+extern int D_002F1728[];
+extern int D_002F1730[];
+extern int D_002F1738[];
+extern int D_002F1740[];
+extern int D_002F1748[];
+extern int D_002F1750[];
 extern "C" int func_00144244();
 extern "C" void func_0016A7AC(float *);
 extern EmyManager D_007B2140;
@@ -572,7 +594,162 @@ INCLUDE_RODATA("asm/nonmatchings/unk/EmyOut", D_002F15E0);
 
 INCLUDE_RODATA("asm/nonmatchings/unk/EmyOut", D_002F15E8);
 
-INCLUDE_ASM("asm/nonmatchings/unk/EmyOut", func_001665B8);
+extern "C" int func_001665B8(EmyMain *self, int arg1)
+{
+    int over = !isEmyMotionId(arg1);
+    if (over) {
+        return D_002F171C[arg1];
+    }
+
+    int ret = 0;
+    int type = ((EmyMainVtbl3 *)self)->getType();
+
+    switch (arg1) {
+    case 0:
+        ret = 0x0C000368;
+        break;
+    case 1:
+        ret = 0x0C000369;
+        break;
+    case 2:
+        ret = 0x0C000376;
+        break;
+    case 5:
+        ret = 0x0C00037C;
+        break;
+    case 12:
+        switch (type) {
+        case 0:
+            ret = 0x0C00037B;
+            break;
+        case 1:
+            ret = D_002F16B8[self->m_variant];
+            break;
+        case 2:
+            ret = self->selectByVariant(D_002F16C8);
+            break;
+        case 3:
+            ret = D_002F16D0[self->m_variant];
+            break;
+        case 4:
+            ret = D_002F16E0[self->m_variant];
+            break;
+        case 5:
+            ret = 0x0C0204BF;
+            break;
+        }
+        break;
+    case 6:
+        ret = self->selectByVariant(D_002F16F0);
+        break;
+    case 7:
+        ret = self->selectByVariant(D_002F16F8);
+        break;
+    case 9:
+        switch (type) {
+        case 0:
+            ret = self->selectByVariant(D_002F1700);
+            break;
+        case 1:
+            ret = 0x0C000394;
+            break;
+        case 2:
+            ret = self->selectByVariant(D_002F1708);
+            break;
+        case 4:
+            ret = 0x0C010467;
+            break;
+        case 5:
+            ret = 0x0C01046E;
+            break;
+        case 3:
+            ret = 0x0C0204C4;
+            break;
+        }
+        break;
+    case 10:
+        ret = self->selectByVariant(D_002F1710);
+        break;
+    case 11:
+        switch (type) {
+        case 0:
+            ret = self->selectByVariant(D_002F1718);
+            break;
+        case 1:
+            ret = 0x0C000398;
+            break;
+        case 2:
+            ret = self->selectByVariant(D_002F1720);
+            break;
+        case 4:
+            ret = 0x0C01046A;
+            break;
+        case 5:
+            ret = 0x0C010471;
+            break;
+        case 3:
+            ret = 0x0C0204C8;
+            break;
+        }
+        break;
+    case 13:
+        switch (type) {
+        case 0:
+            ret = self->selectByVariant(D_002F1728);
+            break;
+        case 1:
+            ret = 0x0C000395;
+            break;
+        case 2:
+            ret = self->selectByVariant(D_002F1730);
+            break;
+        case 4:
+            ret = 0x0C010468;
+            break;
+        case 5:
+            ret = 0x0C01046F;
+            break;
+        case 3:
+            ret = 0x0C0204C5;
+            break;
+        }
+        break;
+    case 8:
+        switch (type) {
+        case 0:
+            ret = self->selectByVariant(D_002F1738);
+            break;
+        case 1:
+            ret = 0x0C000393;
+            break;
+        case 2:
+            ret = self->selectByVariant(D_002F1740);
+            break;
+        case 3:
+            ret = 0x0C0204C2;
+            break;
+        }
+        break;
+    case 14:
+        switch (type) {
+        case 0:
+            ret = self->selectByVariant(D_002F1748);
+            break;
+        case 1:
+            ret = 0x0C000396;
+            break;
+        case 2:
+            ret = self->selectByVariant(D_002F1750);
+            break;
+        case 3:
+            ret = 0x0C0204C6;
+            break;
+        }
+        break;
+    }
+
+    return ret;
+}
 
 extern "C" void *func_001669A4(EmyMain *self)
 {
