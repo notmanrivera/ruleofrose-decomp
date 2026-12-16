@@ -102,7 +102,10 @@ struct FshOutAtk : EmyOut {
     int m_unk3C;                        // +0x3C
     unsigned short m_unk40;             // +0x40
     unsigned short m_unk42;             // +0x42
-    unsigned char m_pad44[0x10];        // +0x44..+0x53
+    int m_unk44;                        // +0x44
+    int m_unk48;                        // +0x48
+    int m_unk4C;                        // +0x4C
+    int m_unk50;                        // +0x50
     int m_unk54;                        // +0x54
     int m_unk58;                        // +0x58
 
@@ -196,6 +199,7 @@ extern "C" void func_001DA228(ACHRstat *, int, void *);
 extern "C" int func_001442A4(void);
 extern "C" int func_00144244(void);
 extern "C" int func_001693EC(EmyOut *, int, int, int);
+extern "C" void func_001570FC(FshOutAtk *self);
 extern "C" int func_00157230(FshOutAtk *, int, void *);
 extern "C" int func_00165280(FshMain *, void *);
 extern "C" int func_00165398(EmyMain *, int, int, int);
@@ -219,6 +223,8 @@ extern "C" int func_001694CC(EmyOut *, int);
 extern "C" int func_0016968C(void *, int);
 extern "C" int func_00169A98(void *, void *, float);
 extern "C" int func_0016A6B4(void *);
+struct SndMan;
+extern "C" int func_00180CA8(SndMan *, int);
 extern "C" int func_00180EEC(void *, int, int);
 extern "C" int func_001D19A8(void *, int);
 extern "C" int func_001D23F8(void *, int, int);
@@ -229,7 +235,18 @@ extern "C" int func_001FAC60(unsigned int, int, int, int, int, unsigned int, int
 extern FshGlobalB *D_007B205C;
 extern int D_007B2580;
 extern const int D_002F0BF8[];
+extern const int D_002F0C08[];
+extern const int D_002F0C18[];
 extern const unsigned short D_002F0C78[];
+
+static inline int FshAnimDone(EmyOut *self)
+{
+    int r = func_001D19A8(&D_007812C0, self->m_id);
+    if (r != 0) {
+        self->m_owner->m_actionDone = 1;
+    }
+    return r;
+}
 
 FshMain::~FshMain()
 {
@@ -845,7 +862,144 @@ void FshOutAtk::enter()
     self->m_unk58 = 0;
 }
 
+// NON_MATCHING: 215/314 differ, 30 relocs differ (size 0x4E8, game 0x4E0), 16 edits
+#ifdef NON_MATCHING
+extern "C" int FshOutAtk__vfunc_03(FshOutAtk *self)
+{
+    switch (self->m_step) {
+    case 0:
+        self->m_unk3C++;
+        if ((unsigned int)self->m_unk3C < (unsigned int)self->m_unk38) {
+            func_001570FC(self);
+        } else {
+            self->m_unk3C = 0;
+            if (func_0010423C(0, 0x63) < 0x1E) {
+                func_001680A0(self, D_002F0C08[self->m_unk40], 0);
+                self->m_voiceHandle = func_001694CC(self, 0xB);
+                self->m_step = 1;
+            } else {
+                if (func_00180CA8((SndMan *)&D_007B2580, self->m_voiceHandle) == -1) {
+                    self->m_voiceHandle = func_001694CC(self, 0xC);
+                }
+                self->m_unk40 = func_0010423C(0, 3);
+                self->m_unk38 = func_0010423C(0x1E, 0x96);
+                if (self->m_unk42 != 0) {
+                    if (self->m_unk40 == 0) {
+                        func_001680A0(self, 0x22, 0);
+                        self->m_unk42 = 0;
+                        goto turn0;
+                    }
+                } else if (self->m_unk40 != 0) {
+                    func_001680A0(self, 0x23, 0);
+                    self->m_unk42 = 1;
+                    goto turn0;
+                }
+                func_001680A0(self, D_002F0C18[self->m_unk40], 0x100);
+                self->m_step = 2;
+                break;
+            turn0:
+                self->m_unk48 = D_002F0C18[self->m_unk40];
+                self->m_unk44 = 2;
+                self->m_step = 3;
+                self->m_unk50 = 0xC;
+                self->m_unk4C = 0x100;
+            }
+        }
+        break;
+    case 1:
+        if (!FshAnimDone(self)) {
+            func_001570FC(self);
+        } else {
+            self->m_unk3C = 0;
+            self->m_unk40 = func_0010423C(0, 3);
+            self->m_unk38 = func_0010423C(0x1E, 0x3C);
+            if (self->m_unk42 != 0) {
+                if (self->m_unk40 == 0) {
+                    func_001680A0(self, 0x22, 0);
+                    self->m_unk42 = 0;
+                    goto turn1;
+                }
+            } else if (self->m_unk40 != 0) {
+                func_001680A0(self, 0x23, 0);
+                self->m_unk42 = 1;
+                goto turn1;
+            }
+            func_001680A0(self, D_002F0C18[self->m_unk40], 0x100);
+            self->m_step = 2;
+            break;
+        turn1:
+            self->m_step = 3;
+            if (func_00180CA8((SndMan *)&D_007B2580, self->m_voiceHandle) == -1) {
+                self->m_voiceHandle = func_001694CC(self, 0xC);
+            }
+            self->m_unk48 = D_002F0C18[self->m_unk40];
+            self->m_unk44 = 2;
+            self->m_unk50 = 0xC;
+            self->m_unk4C = 0x100;
+        }
+        break;
+    case 2:
+        self->m_unk3C++;
+        if ((unsigned int)self->m_unk3C >= (unsigned int)self->m_unk38) {
+            int nextAnim;
+            int nextStep;
+
+            self->m_unk40 = func_0010423C(0, 3);
+            if (func_0010423C(0, 0x63) < 0x1E) {
+                self->m_unk4C = 0;
+                nextAnim = D_002F0C08[self->m_unk40];
+                nextStep = 1;
+            } else {
+                self->m_unk4C = 0x100;
+                nextStep = 0;
+                self->m_unk3C = 0;
+                nextAnim = D_002F0BF8[self->m_unk40];
+            }
+            self->m_unk38 = func_0010423C(0x32, 0x50);
+            if (self->m_unk42 != 0) {
+                if (self->m_unk40 == 0) {
+                    func_001680A0(self, 0x22, 0);
+                    self->m_unk42 = 0;
+                    goto turn2;
+                }
+            } else if (self->m_unk40 != 0) {
+                func_001680A0(self, 0x23, 0);
+                self->m_unk42 = 1;
+                goto turn2;
+            }
+            if (nextStep == 1) {
+                func_001680A0(self, nextAnim, 0);
+            } else {
+                func_001680A0(self, nextAnim, 0x100);
+            }
+            self->m_step = nextStep;
+            self->m_voiceHandle = func_001694CC(self, 0xB);
+            break;
+        turn2:
+            self->m_step = 3;
+            if (func_00180CA8((SndMan *)&D_007B2580, self->m_voiceHandle) == -1) {
+                self->m_voiceHandle = func_001694CC(self, 0xC);
+            }
+            self->m_unk44 = nextStep;
+            self->m_unk48 = nextAnim;
+            self->m_unk50 = 0xB;
+        }
+        break;
+    case 3:
+        if (FshAnimDone(self)) {
+            func_001680A0(self, self->m_unk48, self->m_unk4C);
+            if (func_00180CA8((SndMan *)&D_007B2580, self->m_voiceHandle) == -1) {
+                self->m_voiceHandle = func_001694CC(self, self->m_unk50);
+            }
+            self->m_step = self->m_unk44;
+        }
+        break;
+    }
+    return -1;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/unk/FshMain", FshOutAtk__vfunc_03);
+#endif
 
 void FshOutAtk::exit()
 {
@@ -973,15 +1127,6 @@ extern "C" void func_001577F8(FshOutWalk *, int);
 extern "C" void func_001670DC(FshOutWalk *, float *, float);
 extern "C" int func_0016976C(const float *, const float *);
 extern "C" float func_001D7DE4(void *, float *);
-
-static inline int FshAnimDone(EmyOut *self)
-{
-    int r = func_001D19A8(&D_007812C0, self->m_id);
-    if (r != 0) {
-        self->m_owner->m_actionDone = 1;
-    }
-    return r;
-}
 
 extern "C" int FshOutWalk__vfunc_03(FshOutWalk *self)
 {
