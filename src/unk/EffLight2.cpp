@@ -19,6 +19,12 @@ extern "C" const char D_002F2730[];
 extern "C" const char D_002F28D0[];
 extern "C" const char D_002F28E8[];
 extern "C" const char D_002F2910[];
+extern "C" const char D_002F2930[];
+extern "C" const char D_002F2958[];
+extern "C" const char D_002F2978[];
+extern "C" const char D_002F29A0[];
+extern "C" const char D_002F29C0[];
+extern "C" const char D_002F29E0[];
 extern "C" void ror_assert(const char *file, int line, const char *expr);
 
 // DogLightPool::getAmbient, with the assert strings this file's .rodata
@@ -28,6 +34,44 @@ static inline DogLightAmbient *getAmbient(DogLightPool *pool, int n)
     if (!(n >= 0 && n < pool->m_num[0])) ror_assert(D_002F28D0, 0x81, D_002F28E8);
     if (!pool->m_light[0]) ror_assert(D_002F28D0, 0x81, D_002F2910);
     return &((DogLightAmbient *)pool->m_light[0])[n];
+}
+
+static inline DogLightDirect *getDirect(DogLightPool *pool, int n)
+{
+    if (!(n >= 0 && n < pool->m_num[1])) ror_assert(D_002F28D0, 0x82, D_002F2930);
+    if (!pool->m_light[1]) ror_assert(D_002F28D0, 0x82, D_002F2958);
+    return &((DogLightDirect *)pool->m_light[1])[n];
+}
+
+static inline DogLightPoint *getPoint(DogLightPool *pool, int n)
+{
+    if (!(n >= 0 && n < pool->m_num[2])) ror_assert(D_002F28D0, 0x83, D_002F2978);
+    if (!pool->m_light[2]) ror_assert(D_002F28D0, 0x83, D_002F29A0);
+    return &((DogLightPoint *)pool->m_light[2])[n];
+}
+
+static inline DogLightSpot *getSpot(DogLightPool *pool, int n)
+{
+    if (!(n >= 0 && n < pool->m_num[3])) ror_assert(D_002F28D0, 0x84, D_002F29C0);
+    if (!pool->m_light[3]) ror_assert(D_002F28D0, 0x84, D_002F29E0);
+    return &((DogLightSpot *)pool->m_light[3])[n];
+}
+
+static inline void copyLights(EffLight3 *self, DogLightPool *pool, int group)
+{
+    if (group == 1) {
+        for (int i = 0; self->m_entries[group][i][0] != -1; i++) {
+            *getDirect(pool, self->m_entries[group][i][1]) = *getDirect(pool, self->m_entries[group][i][0]);
+        }
+    } else if (group == 2) {
+        for (int i = 0; self->m_entries[group][i][0] != -1; i++) {
+            *getPoint(pool, self->m_entries[group][i][1]) = *getPoint(pool, self->m_entries[group][i][0]);
+        }
+    } else if (group == 3) {
+        for (int i = 0; self->m_entries[group][i][0] != -1; i++) {
+            *getSpot(pool, self->m_entries[group][i][1]) = *getSpot(pool, self->m_entries[group][i][0]);
+        }
+    }
 }
 
 extern "C" int X_init__4Eff0P7Eff0Arg(void *, void *) asm("init__4Eff0P7Eff0Arg");
@@ -54,7 +98,9 @@ extern "C" int func_0010BCC8__8DogActoriff(DogActor *, int, float, float);
 extern "C" void func_00173948(void *, DogActor *, const char *, EffFoot2State *);
 extern "C" void func_00174C4C(EffGeneric1 *, float *, float, float);
 extern "C" float func_00174D14(EffGeneric1 *, EffGenericTrack *);
+extern "C" void func_00176430(EffLight3 *, int);
 extern "C" void func_0017653C(char *);
+int effRand();                        // unk/Eff0.cpp
 extern "C" int func_00176CC8(EffMan *, Eff0Arg *);
 extern "C" int func_0022AAB8(EffRetSub **);
 extern "C" void *func_0022B0E8(char *, int);
@@ -1178,7 +1224,51 @@ extern "C" void EffLight3_dtor(EffLight3 *self, int flags)
     }
 }
 
+// NON_MATCHING: 139/368 differ, 20 relocs differ, 50 edits
+#ifdef NON_MATCHING
+extern "C" int EffLight3__vfunc_02(EffLight3 *self, EffLight3Arg *arg)
+{
+    if (!X_init__4Eff0P7Eff0Arg(self, arg)) {
+        return 0;
+    }
+
+    self->m_unk390 = arg->m_unk10;
+    self->m_f360 = self->m_f340[0] = self->m_f340[1] = self->m_f340[2] = self->m_f340[3] = 0.0f;
+    self->m_f350[0] = self->m_f350[1] = self->m_f350[2] = self->m_f350[3] = 1.0f;
+    self->m_f365 = self->m_f364 = 1;
+
+    DogLightPool *pool = (DogLightPool *)(D_00298E08 + 0x2050);
+    *(DogLightAmbient *)self->m_ambColor = *getAmbient(pool, 0);
+    memset(self->m_entries, -1, sizeof(self->m_entries));
+
+    if (self->m_unk390 == 0) {
+        func_00176430(self, 1);
+        func_00176430(self, 2);
+        func_00176430(self, 3);
+
+        copyLights(self, pool, 1);
+        copyLights(self, pool, 2);
+        copyLights(self, pool, 3);
+
+        self->m_unk380 = 0.9f;
+        self->m_unk384 = 0.3f;
+    } else {
+        self->m_unk380 = 1.0f;
+        self->m_unk384 = 2.0f;
+    }
+
+    self->m_unk388 = 0x58;
+    self->m_unk38C = 0x5A;
+    self->m_unk37C = 0;
+    self->m_unk378 = 0;
+    ((Eff0Render *)self)->v4();
+    self->m_unk388 = 0x10;
+    self->m_unk38C = self->m_unk388 + (effRand() * 0x78) / 255;
+    return 1;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/unk/EffLight2", EffLight3__vfunc_02);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/unk/EffLight2", EffLight3__vfunc_05);
 

@@ -36,12 +36,12 @@ struct DogLightAmbient {            // 0x10; copied 8 bytes at a time
 struct DogLightDirect {             // 0x20
     float m_dir[4];
     float m_color[4];
-};
+} __attribute__((aligned(8)));
 
 struct DogLightPoint {              // 0x20
     float m_pos[4];
     float m_color[4];
-};
+} __attribute__((aligned(8)));
 
 struct DogLightSpot {               // 0x40
     float m_pos[4];
@@ -49,7 +49,7 @@ struct DogLightSpot {               // 0x40
     float m_color[4];
     float m_angle[2];               // radians
     float m_unk38[2];
-};
+} __attribute__((aligned(8)));
 struct DogLightHemi;               // both defined below the getters
 struct DogLightDist;
 // The light list i3d draws with (func_0021AC80 clears it).

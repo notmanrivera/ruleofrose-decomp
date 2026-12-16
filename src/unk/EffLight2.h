@@ -274,10 +274,20 @@ struct EffLight3 : public Eff0 {
     float m_f360;                       // +0x360
     unsigned char m_f364;               // +0x364
     unsigned char m_f365;               // +0x365
-    unsigned char m_pad366[0x2A];       // +0x366..0x38F
+    unsigned char m_pad366[0x12];       // +0x366..0x377
+    int m_unk378;                       // +0x378
+    int m_unk37C;                       // +0x37C
+    float m_unk380;                     // +0x380
+    float m_unk384;                     // +0x384
+    int m_unk388;                       // +0x388
+    int m_unk38C;                       // +0x38C
     int m_unk390;                       // +0x390
 
     void applyAmbient(float theScale);
+};
+
+struct EffLight3Arg : public Eff0Arg {
+    int m_unk10;                        // +0x10
 };
 
 struct EffFindItem1Arg {
