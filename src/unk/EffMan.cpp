@@ -542,4 +542,93 @@ extern "C" int func_0017820C(EffMan *self, int arg1, const char *arg2, void *arg
     return idx;
 }
 
+// NON_MATCHING: 34/313 differ, 34 edits
+#ifdef NON_MATCHING
+#include "bed/bedpfh.h"
+#include "dog/dogtexinfo.h"
+#include "mag/magscene.h"
+#include "mw/i3d.h"
+extern "C" int func_001782CC(EffMan *selfArg, EffLoadInfo *infoArg)
+{
+    register EffMan *self PS2_REG("$18") = selfArg;
+    register EffLoadInfo *info PS2_REG("$19") = infoArg;
+    int idx;
+    int size;
+    DogTexInfo *texInfo;
+    void **res;
+    int numFile;
+    int i;
+
+    info->entry->m_refCount = 0;
+    info->entry->m_unk24 = info->arg3;
+    info->entry->m_active = info->arg1;
+    info->entry->m_nameBuf = *(EffManName *)info->name;
+
+    BedPfh pfh;
+    pfh.setTop(self->m_effBinBuf);
+    idx = pfh.getIndex(info->name);
+    size = pfh.getFileSize(idx);
+
+    info->entry->m_buf = X_alloc__9BedMemoryii(&D_006E9800, size, -1);
+    self->m_req.m_unk14 = 0;
+    self->m_req.m_offset = pfh.getFileOffset(idx);
+    self->m_req.m_size = size;
+    self->m_req.m_buf = info->entry->m_buf;
+    X_func_001BE524__10FileReaderP11FileReadReqi(self->m_reader, &self->m_req, 0);
+
+    texInfo = &((MagScene *)self->m_scene)->m_tex_info;
+    res = info->entry->m_res;
+    pfh.setTop(info->entry->m_buf);
+    numFile = pfh.getNumFile();
+    i = 0;
+    EffManEntry *entry = info->entry;
+    entry->m_numTm2 = 0;
+    entry->m_numI3m = 0;
+    entry->m_numBin = 0;
+
+    while (i < numFile) {
+        void *file = pfh.getFileTop(i);
+        if (memcmp(file, "I3D_BIN", 7) != 0) {
+            break;
+        }
+        i++;
+        func_0022B330((tag_I3rRoot_s *)file);
+        *res++ = file;
+        info->entry->m_numBin++;
+    }
+
+    while (i < numFile) {
+        void *file = pfh.getFileTop(i);
+        if (memcmp(file, "I3D_I3M", 7) != 0) {
+            break;
+        }
+        i++;
+        func_0022B518(file);
+        *res++ = file;
+        info->entry->m_numI3m++;
+    }
+
+    while (i < numFile) {
+        if (memcmp(pfh.getFileTop(i), "TIM2", 4) != 0) {
+            break;
+        }
+        const char *name = pfh.getName(i);
+        void *file = pfh.getFileTop(i);
+        i++;
+        *res++ = (void *)texInfo->loadTM2(name, file, 0, -1);
+        info->entry->m_numTm2++;
+    }
+
+    if (info->entry->m_numTm2 > 0) {
+        texInfo->func_0011756C((void *)D_00298E0C);
+    }
+
+    for (i = 0; i < info->entry->m_numBin; i++) {
+        func_0021A5B0((tag_I3rRoot_s *)info->entry->m_res[i], texInfo->m_tex_info, texInfo->m_num_tex);
+    }
+
+    return 1;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/unk/EffMan", func_001782CC);
+#endif

@@ -6,9 +6,24 @@
 
 #include "unk/Eff0.h"
 
+struct EffManName {
+    char m_str[0x20];
+};
+
 struct EffManEntry {
     int m_active;                       // +0x00
-    char m_name[0x5C];                  // +0x04..+0x5F
+    union {
+        char m_name[0x20];              // +0x04..+0x23
+        EffManName m_nameBuf;
+    };
+    void *m_unk24;                      // +0x24
+    void *m_buf;                        // +0x28
+    int m_refCount;                     // +0x2C
+    void *m_res[8];                     // +0x30..+0x4F
+    int m_numBin;                       // +0x50
+    int m_numI3m;                       // +0x54
+    int m_numTm2;                       // +0x58
+    int m_unk5C;                        // +0x5C
 }; // size 0x60
 
 struct EffFileReadReq {
