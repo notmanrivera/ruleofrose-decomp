@@ -115,7 +115,6 @@ VU0/COP0 functions are in `notes/IMPOSSIBLE.md` instead.
 | 8 | `mw/i3d` | func_0021A5B0 | sched: the outer group-loop reload is placed before the epilogue and the root pointer spil | attempt.py: 8 tries |
 | 8 | `mw/i3d` | func_0021AF50 | sched: the second quadword copy moves across the first angle comparison, and the minimum-a | attempt.py: 8 tries |
 | 8 | `mw/i3d` | func_0021B550 | sched: GIF stores and call setup are reordered | Blocker commit |
-| 8 | `mw/i3d` | func_00220B58 | sched: three instruction pairs differ in loop setup, packet-field loading, and the call de | attempt.py: 8 tries |
 | 8 | `mw/i3d` | func_00223AD8 | sched: callback and DMA address stores are reordered | Blocker commit |
 | 8 | `mw/i3d` | func_002364F0 | sched: the upper-bound constant load and final range checks use different delay slots | attempt.py: 8 tries |
 | 8 | `mw/i3d` | func_00237240 | size: memcmp call replaces the inline pcpyud comparison | attempt.py: 8 tries |
@@ -317,5 +316,6 @@ VU0/COP0 functions are in `notes/IMPOSSIBLE.md` instead.
 | ? | `task/tsk_bg_load` | func_001FCC20 |  | Sektor lead 320->225: build/perm_off/task/tsk_bg_load/func_001FCC20/out/output-225-1/source.c |
 | ? | `unk/00166AD0` | func_00167230 | regs?: the game copies the ID from $a0 to $v0 before storing it; we store | Blocker commit |
 | ? | `unk/0020ED9C` | func_0020F98C | other?: the first three branches take the other delay-slot fill. The | attempt.py: 4 tries without gain |
+| asm | `unk/DwfMain` | func_0015DD74 |  | attempt.py: 4 tries without gain |
 | ? | `unk/EventTestTask` | func_00216AD0 | sched: 48 edits (69/481 differ, 0x784 vs 0x790); pcPos/pcRot lq/sq interleaves in v0/v1 in | attempt.py: 4 tries without gain |
 | ? | `unk/MrtMain` | MrtMain__vfunc_05 | bnel: game clamps st with branch-likely (beql/bltzl) where we get movn/movz; also lw a0/sw | attempt.py: 4 tries without gain |
