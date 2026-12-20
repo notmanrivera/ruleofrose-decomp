@@ -3,6 +3,7 @@
 #include "unk/TskEnemyMoveClass.h"
 #include "unk/DwfMain.h"
 #include "game/gamman.h"
+#include "game/gamsnd.h"
 #include "game/gamtrg.h"
 #include "unk/001D1BEC.h"
 #include "sdk/stddef.h"
@@ -150,6 +151,7 @@ extern const int D_002F1000[];
 extern const int D_002F0F10[];
 extern const int D_002F0F20[];
 struct EmyOutView;
+extern GamTaskMan D_007A3D80;
 extern int D_007A3208;
 
 extern "C" void X_dtor_7EmyMain(void *, int) asm("_$_7EmyMain");
@@ -1830,7 +1832,111 @@ int DwfOutAtkNear::exec()
     return var_a2;
 }
 
-INCLUDE_ASM("asm/nonmatchings/unk/DwfMain", func_0015F37C);
+static inline int DwfGetMot6(DwfOutAtkNear *self)
+{
+    if (self->m_type == 2) {
+        int held;
+        func_001DA228((ACHRstat *)self->m_objStat, 0x67, &held);
+        if (DwfHasItemA2E(held)) {
+            return 0xC;
+        }
+    }
+    return 6;
+}
+
+extern "C" int func_0015F37C(DwfOutAtkNear *self)
+{
+    switch (self->m_step) {
+    case 0:
+        if (self->m_moveResult != 0) {
+            self->m_owner->m_moveTask->stop();
+            if (self->m_moveResult == 1) {
+                if (func_0015F744(self) != 0) {
+                    self->m_step = 1;
+                } else {
+                    return D_002F1000[self->m_type];
+                }
+            } else {
+                return D_002F1000[self->m_type];
+            }
+        }
+        break;
+    case 1:
+        if (func_001E7D7C(&D_007A3D80, ((DwfObjStatView *)self->m_objStat)->m_unk3E0) == 0) {
+            self->m_owner->setThinkEnable(1);
+            int r = func_0010423C(0, 99);
+            if (self->m_hitCount <= 0 && r < 60) {
+                if (func_0015F744(self) != 0) {
+                    self->m_step = 1;
+                } else {
+                    return D_002F1000[self->m_type];
+                }
+            } else {
+                self->m_hitCount = 0;
+                if (r <= 100) {
+                    if (func_0010423C(0, 99) < 20) {
+                        if (self->m_type == 2) {
+                            func_00168844(self);
+                        } else {
+                            func_001683E8((EmyOutView *)self);
+                        }
+                        self->m_step = 2;
+                    } else {
+                        self->m_step = 0;
+                        func_00166EB4((EmyOutView *)self, 100);
+                        DwfMoveRandRange(self, self->m_targetOid, self->m_range);
+                    }
+                } else {
+                    func_001687BC(self, DwfGetMot6(self), 0);
+                    self->m_step = 3;
+                }
+            }
+        }
+        break;
+    case 2: {
+        register float range PS2_REG("$f12") = self->m_range;
+        register float angle PS2_REG("$f13") = 0.7853981405496597f;
+        if (func_00169BAC(1, self->m_targetOid, (void *)self->m_objStat, range, angle) != 0) {
+            if (func_0015F744(self) != 0) {
+                self->m_step = 1;
+            } else {
+                return D_002F1000[self->m_type];
+            }
+        } else if (DwfAnimDone(&D_007812C0, self)) {
+            if (self->m_unk4C < 3 && func_0010423C(0, 99) < 5) {
+                if (self->m_type == 2) {
+                    func_00168844(self);
+                } else {
+                    func_001683E8((EmyOutView *)self);
+                }
+                self->m_unk4C++;
+            } else {
+                self->m_step = 0;
+                func_00166EB4((EmyOutView *)self, 100);
+                DwfMoveRandRange(self, self->m_targetOid, self->m_range);
+                self->m_unk4C = 0;
+            }
+        }
+        break;
+    }
+    case 3:
+        if (DwfAnimDone(&D_007812C0, self)) {
+            int r = func_0010423C(0, 99);
+            if (self->m_unk40 == 0 && r < 20) {
+                func_001687BC(self, 6, 0);
+                self->m_step = 3;
+                self->m_unk40++;
+            } else {
+                self->m_step = 0;
+                func_00166EB4((EmyOutView *)self, 100);
+                DwfMoveRandRange(self, self->m_targetOid, self->m_range);
+                self->m_unk40 = 0;
+            }
+        }
+        break;
+    }
+    return -1;
+}
 
 // NON_MATCHING: 81/85 differ (size 0x154, game 0x168), 29 edits
 #ifdef NON_MATCHING
