@@ -1654,7 +1654,6 @@ def branch_likely_shapes(lines):
     return out
 
 
-
 IDX_ACCESS = re.compile(r"(?<![\w.])([A-Za-z_]\w*(?:(?:->|\.)\w+)*)\s*\[([^\[\]]+)\]")
 
 
@@ -1988,6 +1987,35 @@ PRIOR = {"order": 0.8, "expr": 0.45, "temp": 0.45, "signed": 0.5, "cf": 0.65, "n
          "paramtype": 0.3, "loop": 0.35, "movn": 0.4, "switch": 0.3, "inline": 0.45, "hi16": 0.3, "float": 0.3,
          "pin": 0.75, "member": 0.5}
 
+# P(improve | shape, family), smoothed (m=5) from the 53 dev pairs' move-stats
+# at budget 50 (1940 rows / 1754 compiled, 2026-12-20); FAMILY_P is the fallback.
+LEARNED = {
+    'S-addu-order': {'order': 0.0029, 'expr': 0.0009, 'temp': 0.0185, 'loop': 0.2394, 'pin': 0.0012, 'member': 0.0164},
+    'S-args': {'order': 0.0204, 'expr': 0.0471, 'temp': 0.0449, 'signed': 0.0024, 'cf': 0.0997, 'nothrow': 0.089, 'rettype': 0.0058, 'paramtype': 0.2306, 'loop': 0.1032, 'pin': 0.0284},
+    'S-assert': {'order': 0.0064, 'expr': 0.002, 'temp': 0.0045, 'signed': 0.0071, 'cf': 0.0128, 'nothrow': 0.0175, 'rettype': 0.0101, 'pin': 0.002},
+    'S-blocks': {'order': 0.007, 'expr': 0.0036, 'signed': 0.0089, 'cf': 0.1704, 'loop': 0.0343},
+    'S-compare': {'order': 0.0104, 'temp': 0.0068, 'signed': 0.0067, 'cf': 0.0077, 'pin': 0.003},
+    'S-copy': {'expr': 0.0019, 'temp': 0.0012, 'loop': 0.2675, 'member': 0.012},
+    'S-frame': {'order': 0.0744, 'expr': 0.0018, 'temp': 0.0176, 'signed': 0.0089, 'cf': 0.0662, 'nothrow': 0.0136, 'rettype': 0.0092, 'paramtype': 0.1053, 'loop': 0.3032, 'pin': 0.001, 'member': 0.0138},
+    'S-imm': {'order': 0.0038, 'expr': 0.002, 'temp': 0.003, 'signed': 0.0052, 'cf': 0.0745, 'nothrow': 0.0175, 'rettype': 0.0101, 'pin': 0.001},
+    'S-inline': {'signed': 0.0067, 'cf': 0.0214, 'paramtype': 0.1842},
+    'S-likely': {'order': 0.0031, 'expr': 0.0013, 'temp': 0.0013, 'signed': 0.0071, 'cf': 0.0225, 'nothrow': 0.1014, 'rettype': 0.0074, 'paramtype': 0.0766, 'loop': 0.1819, 'pin': 0.0045, 'member': 0.0164},
+    'S-loop': {'order': 0.0056, 'expr': 0.0027, 'temp': 0.0045, 'signed': 0.0074, 'cf': 0.0071, 'nothrow': 0.1132, 'rettype': 0.0139, 'paramtype': 0.1053, 'loop': 0.0322, 'pin': 0.0045},
+    'S-read-order': {'order': 0.0214, 'expr': 0.0133, 'temp': 0.0089, 'signed': 0.0024, 'cf': 0.0392, 'nothrow': 0.0356, 'rettype': 0.0794, 'paramtype': 0.2549, 'loop': 0.1423, 'movn': 0.0015, 'float': 0.0008, 'pin': 0.0215, 'member': 0.0086},
+    'S-regs': {'order': 0.0336, 'expr': 0.0004, 'temp': 0.0146, 'signed': 0.0418, 'cf': 0.0676, 'nothrow': 0.0429, 'rettype': 0.0252, 'paramtype': 0.2306, 'loop': 0.1419, 'movn': 0.0008, 'float': 0.0009, 'pin': 0.0128, 'member': 0.0737},
+    'S-store-order': {'order': 0.0159, 'expr': 0.0015, 'temp': 0.0094, 'signed': 0.0041, 'cf': 0.0662, 'nothrow': 0.1038, 'paramtype': 0.3725, 'loop': 0.2774, 'float': 0.0008, 'pin': 0.001, 'member': 0.0075},
+    'S-tailcall': {'signed': 0.0067, 'cf': 0.0214, 'paramtype': 0.1842},
+    'S-width': {'order': 0.0637, 'expr': 0.003, 'temp': 0.0017, 'signed': 0.0046, 'cf': 0.1491, 'rettype': 0.0092, 'loop': 0.1548, 'pin': 0.0581},
+    'W-call': {'order': 0.0052, 'expr': 0.0019, 'temp': 0.001, 'loop': 0.2394, 'float': 0.0011, 'pin': 0.0035, 'member': 0.012},
+    'W-nothrow': {'expr': 0.0044, 'cf': 0.0214},
+}
+FAMILY_P = {
+    'order': 0.0167, 'expr': 0.0071, 'temp': 0.0108, 'signed': 0.0268, 'cf': 0.0385,
+    'nothrow': 0.0491, 'rettype': 0.0222, 'paramtype': 0.1685, 'loop': 0.1096, 'movn': 0.0024,
+    'switch': 0.0144, 'inline': 0.0217, 'hi16': 0.0217, 'float': 0.002, 'pin': 0.009,
+    'member': 0.036,
+}
+
 
 @dataclass
 class Move:
@@ -2101,6 +2129,21 @@ def header_inlines(comp, name):
         match.ROOT = saved
 
 
+def move_stat(name, fn, mv, parent_score, r, parent, depth, compiles):
+    """One JSONL row per evaluated move for fitting the family/ shape ranker."""
+    shapes = [f.sid for f in parent.get("found", [])]
+    return {
+        "name": name, "fn": fn, "family": mv.family, "move": mv.desc,
+        "parent": parent_score, "score": r.score[0] if r is not None else None,
+        "delta": (r.score[0] - parent_score) if r is not None else None,
+        "improved": bool(r is not None and r.score[0] < parent_score),
+        "compiled": r is not None,
+        "exact": bool(r is not None and r.score[0] == 0),
+        "shape": shapes[0] if shapes else "", "shapes": shapes,
+        "depth": depth, "compiles": compiles,
+    }
+
+
 class Search:
     """Best-first over states: a state's moves are queued with the state's
     edits, minus the move's bonus (how much the shapes of its difference
@@ -2112,9 +2155,10 @@ class Search:
 
     def __init__(self, ctx, target, *, budget=600, minutes=None, jobs=4, guide=True, locality=True,
                  decls=True, slack=2, worse=3, root_share=4, log=None, stats=None, stop_stale=None,
-                 only_moves=None, disable_moves=None, staged=True):
+                 only_moves=None, disable_moves=None, staged=True, ranker=None):
         self.ctx, self.target = ctx, target
-        self.stats_path = stats
+        self.stats_path = stats if stats is not None else os.environ.get("ROR_MOVE_STATS")
+        self.ranker = (ranker or os.environ.get("ROR_RANKER") or "affinity").lower()
         self.stop_stale = stop_stale
         self.since_gain = 0
         self.only_moves = only_moves
@@ -2144,6 +2188,16 @@ class Search:
         if not self.guide or res is None or res.game is None:
             return w, []
         found = self.target.analyse(res)
+        if self.ranker == "learned" and found:
+            acc = {}
+            for f in found:
+                row = LEARNED.get(f.sid, {})
+                wt = min(f.score, 4.0) / 3.0
+                for fam, p in FAMILY_P.items():
+                    acc[fam] = acc.get(fam, 0.0) + wt * row.get(fam, p)
+            if acc:
+                top = max(acc.values()) or 1.0
+                return {k: v / top for k, v in acc.items()}, found
         for f in found:
             for fam, a in AFFINITY.get(f.sid, {}).items():
                 w[fam] = w.get(fam, 0) + min(f.score, 4.0) * a / 3.0
@@ -2255,13 +2309,9 @@ class Search:
                     if stats_f is not None:
                         parent_score = nodes[pid]["res"].score[0]
                         try:
-                            stats_f.write(json.dumps({
-                                "name": self.ctx.name, "fn": self.ctx.fn, "family": mv.family, "move": mv.desc,
-                                "parent": parent_score, "score": r.score[0] if r is not None else None,
-                                "delta": (r.score[0] - parent_score) if r is not None else None,
-                                "compiled": r is not None,
-                                "exact": bool(r is not None and r.score[0] == 0),
-                                "depth": len(child.moves), "compiles": self.compiles}) + "\n")
+                            stats_f.write(json.dumps(move_stat(
+                                self.ctx.name, self.ctx.fn, mv, parent_score, r, parent,
+                                len(child.moves), self.compiles)) + "\n")
                         except Exception:
                             pass
                     if r is None or r.key in self.seen_asm:
@@ -2609,6 +2659,8 @@ def main():
     ap.add_argument("--disable-moves", help="comma list of body move generators to skip")
     ap.add_argument("--no-staged", dest="staged", action="store_false", default=True,
                     help="do not deprioritise the new move batch behind the base moves")
+    ap.add_argument("--ranker", choices=("affinity", "learned"),
+                    help="family ordering: hand AFFINITY or learned move-stats table (default: env ROR_RANKER or affinity)")
     a = ap.parse_args()
     name = a.name.removeprefix("src/").removesuffix(".cpp")
     fn = a.function
@@ -2656,7 +2708,8 @@ def main():
     srch = Search(ctx, target, budget=a.budget, minutes=a.minutes, jobs=a.jobs,
                   guide=not a.no_guide, decls=not a.no_decls, log=log,
                   stats=a.move_stats or os.environ.get("ROR_MOVE_STATS"),
-                  stop_stale=a.stop_stale, only_moves=only, disable_moves=disable, staged=a.staged)
+                  stop_stale=a.stop_stale, only_moves=only, disable_moves=disable, staged=a.staged,
+                  ranker=a.ranker)
     try:
         r = srch.run(start)
         st = r.pop("state")

@@ -1217,6 +1217,45 @@ def shape_perm_body_moves():
 
 
 @case
+def shape_perm_move_stats_and_ranker_env():
+    import shape_perm as sp
+    import os
+    from types import SimpleNamespace
+    mv = SimpleNamespace(family="cf", desc="branch_likely_shapes")
+    parent = {"found": [SimpleNamespace(sid="S-likely")]}
+    row = sp.move_stat("game/gamman", "f", mv, 4, sp.Result((2, 1), "k"), parent, 2, 7)
+    assert row["shape"] == "S-likely" and row["shapes"] == ["S-likely"], row
+    assert row["improved"] and row["delta"] == -2 and not row["exact"], row
+    row0 = sp.move_stat("game/gamman", "f", mv, 1, sp.Result((0, 0), "k"), parent, 1, 3)
+    assert row0["exact"] and row0["improved"], row0
+    old = {k: os.environ.get(k) for k in ("ROR_MOVE_STATS", "ROR_RANKER")}
+    try:
+        os.environ["ROR_MOVE_STATS"] = "build/x.jsonl"
+        os.environ["ROR_RANKER"] = "learned"
+        sp.LEARNED.clear()
+        sp.LEARNED["S-likely"] = {"cf": 0.2}
+        sp.FAMILY_P.clear()
+        sp.FAMILY_P.update({"cf": 0.1, "order": 0.05})
+        s = sp.Search(None, None)
+        assert s.stats_path == "build/x.jsonl" and s.ranker == "learned", (s.stats_path, s.ranker)
+
+        class T:
+            def analyse(self, res):
+                return [SimpleNamespace(sid="S-likely", score=3)]
+        s.target = T()
+        w, found = s.weights(sp.Result((2, 1), "k", game=[1], ours=[2]))
+        assert found and w["cf"] == 1.0 and w["order"] < w["cf"], w
+    finally:
+        sp.LEARNED.clear()
+        sp.FAMILY_P.clear()
+        for k, v in old.items():
+            if v is None:
+                os.environ.pop(k, None)
+            else:
+                os.environ[k] = v
+
+
+@case
 def shape_perm_branch_likely_shapes():
     import shape_perm as sp
     lines = ["int f(int a, int b)", "{",
@@ -1231,7 +1270,6 @@ def shape_perm_branch_likely_shapes():
     assert any("    if (a == 0 || b == 0) return 1;" in o for o in out), out
     assert any("    if (a < 2) return 2;" in o and "    if (b > 5) return 2;" in o for o in out), out
     assert any("    if (a > 3) {" in o and "        if (b < 4) return 3;" in o for o in out), out
-
 
 
 @case
