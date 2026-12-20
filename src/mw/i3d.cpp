@@ -11800,8 +11800,6 @@ INCLUDE_ASM("asm/nonmatchings/mw/i3d", func_00237A78);
 
 INCLUDE_RODATA("asm/nonmatchings/mw/i3d", D_00303C10);
 
-// NON_MATCHING: missing 8 bytes of .rodata padding after D_00303C54
-#ifdef NON_MATCHING
 extern void func_002373A8(I3dVector, const I3dMatrix, const I3dVector);
 extern void func_00237390(I3dVector, const I3dVector, float);
 void func_00237AB0(int theOut[4], const I3dMatrix theMatrix, const I3dVector thePoint,
@@ -11843,9 +11841,10 @@ void func_00237AB0(int theOut[4], const I3dMatrix theMatrix, const I3dVector the
             break;
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/mw/i3d", func_00237AB0);
-#endif
+
+// The game has eight zero bytes after func_00237AB0's float constants
+// (splat groups them into D_00303C54) before the D_00303C60 matrix.
+extern const unsigned int D_00303C58_pad[2] ALIGNED(8) = { 0, 0 };
 
 void func_00237BA0(I3dMatrix theOut, const I3dVector thePosition,
                    const I3dVector theDirection, const I3dVector theUp)
