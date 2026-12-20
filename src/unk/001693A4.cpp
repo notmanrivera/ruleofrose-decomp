@@ -52,7 +52,6 @@ extern "C" int func_00180CA8(SndMan *, int);
 extern "C" int func_00180EA8(SndMan *, int);
 extern "C" int func_001D8778(GamTrg0 *, int);
 
-extern "C" void func_001DA228(ACHRstat *, int, void *);
 extern int D_002F1DF0[];
 extern "C" int func_001693A4(EmyOut *arg0)
 {

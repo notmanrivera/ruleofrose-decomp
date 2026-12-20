@@ -14,7 +14,6 @@ static inline unsigned int HfmInRange(int n, int lo, int hi)
     return 1;
 }
 void *operator new(unsigned int size);
-extern "C" int func_001DA228(void *objStat, int kind, void *param);
 extern "C" void func_001DA740(ACHRstat *obj, int kind, void *param);
 extern int _vt$10HfmOutWalk;
 extern int _vt$10HfmOutSlap;
@@ -677,7 +676,7 @@ extern "C" void func_00145020(HfmMain *self) {
     out->m_vtbl = &_vt$10HfmOutTest;
     self->m_outs[9] = out;
 
-    func_001DA228(self->m_objStat, 0x18, &param);
+    func_001DA228((ACHRstat *)self->m_objStat, 0x18, &param);
     param.m_unk04 = 2;
     func_001DA740((ACHRstat *)self->m_objStat, 0x18, &param);
     self->m_waitCnt = 0;
@@ -699,10 +698,10 @@ extern "C" void func_001452FC(HfmMain *self)
         int sp4;
     } stack;
 
-    func_001DA228(self->m_objStat, 0x67, &stack.sp4);
+    func_001DA228((ACHRstat *)self->m_objStat, 0x67, &stack.sp4);
     if (stack.sp4 != 0) {
         char *base;
-        func_001DA228(self->m_objStat, 0x66, &stack.sp0);
+        func_001DA228((ACHRstat *)self->m_objStat, 0x66, &stack.sp0);
         base = (char *)&D_007812C0;
         func_001DC48C(base + 0x22220, stack.sp0, 0xF, &stack.sp2);
         if (stack.sp2 != 0xFFFF) {
@@ -865,7 +864,7 @@ extern "C" void func_00145788(HfmMain *self)
     float f;
     int v;
 
-    func_001DA228(self->m_objStat, 0x5F, &f);
+    func_001DA228((ACHRstat *)self->m_objStat, 0x5F, &f);
     v = 0;
     if (D_007A3350 != 0) {
         v = D_007A3350->m_oid;
@@ -965,7 +964,6 @@ int HfmOutWalk::exec()
 
 // NON_MATCHING: 94/169 differ, 3 relocs differ (size 0x2A4, game 0x2B8), 41 edits
 #ifdef NON_MATCHING
-extern "C" int func_001DA228(void *obj, int kind, void *out);
 extern "C" float func_001044B8(float minVal, float maxVal);
 static inline void HfmCopyVec4(float *dst, const float *src) { int n = 4; while (n--) *dst++ = *src++; }
 extern "C" void func_00145A10(HfmOutWalk *self, float *out)
@@ -986,7 +984,7 @@ extern "C" void func_00145A10(HfmOutWalk *self, float *out)
     func_00166B74(self, pSelfPos);
     minR = -574.99994f;
     maxR = 574.99994f;
-    func_001DA228((void *)self->m_objStat, 0x59, pos);
+    func_001DA228((ACHRstat *)self->m_objStat, 0x59, pos);
     rx[0] = func_001044B8(minR, maxR);
     rz[0] = func_001044B8(minR, maxR);
     pScales = scales;
@@ -1324,7 +1322,7 @@ extern "C" void func_00146628(HfmOutWalk2 *self, float *out)
     func_00166B74(self, pSelfPos);
     minR = -574.99994f;
     maxR = 574.99994f;
-    func_001DA228((void *)self->m_objStat, 0x59, pos);
+    func_001DA228((ACHRstat *)self->m_objStat, 0x59, pos);
     rx[0] = func_001044B8(minR, maxR);
     rz[0] = func_001044B8(minR, maxR);
     pScales = scales;
@@ -2219,7 +2217,7 @@ void HfmOutDead::enter()
     HfmVec4 vec;
     HfmEffParam param;
 
-    func_001DA228((void *)self->m_objStat, 5, &vec);
+    func_001DA228((ACHRstat *)self->m_objStat, 5, &vec);
     {
         float f1 = -1.0f;
         register int z PS2_REG("$6") = vec.z;

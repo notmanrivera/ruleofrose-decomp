@@ -13,7 +13,6 @@ extern "C" void func_001DA740(ACHRstat *, int, void *);
 #include "emy/emy.h"
 #include "unk/TskEnemyMoveClass.h"
 #include "snd/sndman.h"
-extern "C" void func_001DA228(ACHRstat *, int, void *);
 extern "C" void func_00133144(int, int, int, int, int, unsigned int, float);
 static inline int bigOffset844(char *p) { return (int)(p + 0x12540); }
 extern "C" int *func_001D7F48(GamMan *, float *, int);

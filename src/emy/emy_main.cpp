@@ -3,6 +3,7 @@
 #include "unk/TskEnemyMoveClass.h"
 #include "bed/bedmemory.h"
 #include "game/gamman.h"
+#include "game/gamtrg.h"
 struct EmyBrainParam {
     unsigned char m_rows;
     unsigned char m_cols;
@@ -49,7 +50,6 @@ extern "C" void func_00162C88(int, int, unsigned short, int, int, int, int, int,
 extern "C" EmyMain *X_func_001636A4(...) asm("func_001636A4");
 extern "C" EmyMain *X_func_001636A4_ii(EmyManager *, int) asm("func_001636A4");
 extern "C" void attachActor__9MagSystemiii(void *, int, int, int);
-extern "C" void func_001DA228(ACHRstat *, int, void *);
 extern "C" void func_001DA740(ACHRstat *, int, void *);
 extern "C" void func_001E7724(void *, int);
 extern "C" int func_001E7D7C(void *, int);

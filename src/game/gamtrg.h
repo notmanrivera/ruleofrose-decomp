@@ -350,6 +350,9 @@ STATIC_ASSERT(sizeof(ACHRstat) == 0x480, ACHRstat_size);
 
 extern "C" void func_001D9908(ACHRstat *, int);
 extern "C" void func_001D9B2C(ACHRstat *);
+// Reads property theId (a getter slot below 0x22, else a fixed field such as
+// 0x1100..0x1103) into *theOut.
+extern "C" void func_001DA228(ACHRstat *theStat, int theId, void *theOut);
 
 inline ACHRstat::ACHRstat(int theStat, int theOID, int theChrID, unsigned short theUID)
     : ObjStat(theStat, theOID, theChrID, theUID, 0x40)

@@ -152,7 +152,6 @@ extern "C" int func_0013FB3C(...);
 extern "C" int func_001D0EFC(...);
 extern "C" int getObjStat__6GamManUi(...);
 extern "C" int func_001D9F08(...);
-extern "C" int func_001DA228(...);
 extern "C" int func_001DA740(...);
 extern "C" int func_001DB17C(...);
 extern "C" int func_001DB520(...);

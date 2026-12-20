@@ -25,7 +25,6 @@ extern int (TskMtnMove2::* const D_002FDA68)();
 extern int (TskMtnMove2::* const D_002FDA70)();
 
 extern "C" float func_00133440(void *, int);
-extern "C" void func_001DA228(ACHRstat *, int, void *);
 extern "C" void func_001DA740(ACHRstat *, int, void *);
 
 static inline void *getMtnMoveSys(char *base)

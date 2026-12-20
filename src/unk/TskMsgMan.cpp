@@ -25,7 +25,6 @@ extern "C" void func_00183B24(MsgWin *, int);
 extern "C" void func_001311F4(MagScene *, int *);
 extern "C" void func_001CB57C(GamMan *, float *);
 extern "C" void func_001CFE78(GamMan *, unsigned int, float *);
-extern "C" void func_001DA228(ACHRstat *, int, void *);
 extern "C" int func_001EAFB0(int, float);
 extern "C" float func_001EA5EC(int);
 extern "C" void func_001ED1D0(TskMoveSectaFindPath *);

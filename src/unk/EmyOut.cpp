@@ -30,7 +30,6 @@ extern int D_002F1740[];
 extern int D_002F1748[];
 extern int D_002F1750[];
 extern "C" int func_00144244();
-extern "C" void func_001DA228(void *, int, void *);
 extern "C" void func_001DA740(void *, int, ...);
 extern "C" void func_001D89C4(void *, float *);
 extern "C" void func_001D23F8(GamMan *, int, int);
@@ -285,7 +284,7 @@ extern "C" int func_00165734(EmyMain *self)
         return 0;
     }
     func_001DA228(D_007A3350, 8, &a);
-    func_001DA228(self->m_objStat, 8, &b);
+    func_001DA228((ACHRstat *)self->m_objStat, 8, &b);
     return a == b;
 }
 
@@ -448,7 +447,7 @@ extern "C" void func_0016621C(EmyMain *self)
     unsigned short sp2;
     int sp4;
 
-    func_001DA228(self->m_objStat, 0x66, &sp0);
+    func_001DA228((ACHRstat *)self->m_objStat, 0x66, &sp0);
     if (sp0 == 0xA00) {
         sp0 = 0;
         sp4 = 0;
@@ -463,7 +462,7 @@ extern "C" void func_0016621C(EmyMain *self)
         func_001DA740(self->m_objStat, 0x66, &sp0);
         return;
     }
-    func_001DA228(self->m_objStat, 0x66, &sp0);
+    func_001DA228((ACHRstat *)self->m_objStat, 0x66, &sp0);
     func_001DC48C(D_007812C0.m_unq, sp0, 0xF, &sp2);
     if (sp2 != 0xFFFF) {
         func_001CA8E8(&D_007812C0, sp2, sp4, sp0, 0, -1, 1);

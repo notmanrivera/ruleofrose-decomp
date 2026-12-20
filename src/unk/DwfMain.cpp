@@ -177,7 +177,6 @@ extern "C" void func_00166AD0(EmyOut *);
 extern "C" int func_00166F50(EmyOut *, int, float);
 extern "C" void func_001682B0(EmyOut *);
 extern "C" float func_001D7DE4(GamMan *, float *);
-extern "C" void func_001DA228(ACHRstat *, int, void *);
 extern "C" void func_001DA740(ACHRstat *, int, void *);
 extern "C" void func_001DB520(FCHRstat *, int, void *);
 extern "C" void func_001DC48C(void *, int, int, void *);

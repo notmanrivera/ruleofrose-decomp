@@ -11,7 +11,6 @@ void func_001D89C4(ObjStat *, float *);
 void func_001D8A8C(ObjStat *, float *);
 float func_001D8C50(ObjStat *);
 void func_001D9F08(ACHRstat *);
-void func_001DA228(ACHRstat *, int, void *);
 void func_001DA740(ACHRstat *, int, void *);
 void func_001DAC8C(ACHRstat *, int, int);
 int func_001DB17C(ObjStat *, int);

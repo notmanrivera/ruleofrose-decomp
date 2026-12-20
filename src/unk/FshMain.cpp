@@ -176,7 +176,6 @@ void *operator new(unsigned int size);
 extern "C" int X_dtor_7EmyMain(EmyMain *, int) asm("_$_7EmyMain");
 extern "C" int func_0010423C(int, int);
 extern "C" float func_001044B8(float, float);
-extern "C" void func_001DA228(ACHRstat *, int, void *);
 extern "C" int func_001442A4(void);
 extern "C" int func_00144244(void);
 extern "C" void func_001570FC(FshOutAtk *self);
