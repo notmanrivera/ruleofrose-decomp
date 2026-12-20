@@ -22,9 +22,7 @@ extern "C" int func_0016A424(float (*)[3], int, unsigned int, float);
 extern "C" void func_001FAC60(unsigned int, void *, int, int, int, unsigned int, int);
 extern "C" float func_001D4A3C(GamMan *, unsigned int, int *);
 extern "C" int func_00169B0C(const float *, const float *, float);
-extern const char D_002EF950[];
-extern const char D_002EF960[];
-extern const char D_002EF970[];
+extern int D_00298DD0;
 
 struct ClrVtblEntry {
     short m_delta;
@@ -130,7 +128,8 @@ struct ClrOutMove : public EmyOut {
 }; // size 0x100
 
 struct ClrOutAtk : public EmyOut {
-    unsigned char m_pad38[0x140];       // +0x38
+    float m_effPos[10][4];              // +0x38..+0xD7
+    float m_effDir[10][4];              // +0xD8..+0x177
     int m_unk178;                       // +0x178
     int m_unk17C;                       // +0x17C
     int m_unk180;                       // +0x180
@@ -1296,15 +1295,82 @@ select_atk:
 INCLUDE_ASM("asm/nonmatchings/unk/ClrMain", func_0014FEBC);
 #endif
 
-INCLUDE_ASM("asm/nonmatchings/unk/ClrMain", func_00150290);
+extern "C" void func_00150290(ClrOutAtk *self)
+{
+    float mat0[4][4];
+    float mat1[4][4];
+    ClrEffParamA param0;
+    ClrEffParamC param1;
 
-INCLUDE_RODATA("asm/nonmatchings/unk/ClrMain", D_002EF950);
+    int actorId = ((EmyObjStatView *)self->m_objStat)->m_actorId;
+    if (actorId < 0) {
+        return;
+    }
 
-INCLUDE_RODATA("asm/nonmatchings/unk/ClrMain", D_002EF960);
+    if (D_00298DD0 < 8) {
+        D_00298DD0++;
+    } else {
+        D_00298DD0 = 0;
+    }
 
-INCLUDE_RODATA("asm/nonmatchings/unk/ClrMain", D_002EF970);
+    MagScene *scene = (MagScene *)D_006FBD80;
+    DogActor *actor = scene->getActor(actorId);
+    int node = actor->getNodeIndexByName("p_eff");
+    if (node >= 0) {
+        actor->vfunc17(mat0, node);
+        self->m_effPos[D_00298DD0][0] = mat0[3][0];
+        self->m_effPos[D_00298DD0][1] = mat0[3][1];
+        self->m_effPos[D_00298DD0][2] = mat0[3][2];
+        self->m_effPos[D_00298DD0][3] = mat0[3][3];
+        self->m_effDir[D_00298DD0][0] = mat0[2][0];
+        self->m_effDir[D_00298DD0][1] = mat0[2][1];
+        self->m_effDir[D_00298DD0][2] = mat0[2][2];
+        self->m_effDir[D_00298DD0][3] = mat0[2][3];
+        memset(&param0, 0, sizeof(param0));
+        param0.m_kind = 0xA;
+        param0.m_p0 = self->m_effPos[D_00298DD0];
+        param0.m_p1 = self->m_effDir[D_00298DD0];
+        param0.m_f18 = 0.5f;
+        param0.m_unk08 = 0;
+        param0.m_f1C = 1.0f;
+        param0.m_f20 = 1.0f;
+        param0.m_f24 = 1.0f;
+        param0.m_f28 = 1.0f;
+        param0.m_f2C = 1.0f;
+        param0.m_f30 = 1.0f;
+        param0.m_i34 = 8;
+        if (D_00298DD0 == 0 || D_00298DD0 == 4) {
+            func_00176CC8(scene->getEffMan(), &param0);
+        }
+    }
 
-INCLUDE_RODATA("asm/nonmatchings/unk/ClrMain", D_002EF978);
+    if (D_00298DD0 == 1 || D_00298DD0 == 4 || D_00298DD0 == 7) {
+        int node2 = ((MagScene *)D_006FBD80)->getActor(actorId)->getNodeIndexByName("p_gero3");
+        if (node2 >= 0) {
+            float y = -3.0f;
+            float g = 1.0f;
+            float b = 1.0f;
+            float r = 1.0f;
+            actor->vfunc17(mat1, node2);
+            if (mat1[3][0] > -380.0f && mat1[3][0] < -190.0f && mat1[3][2] > -15.0f && mat1[3][2] < 15.0f) {
+                y = -65.0f;
+            }
+            param1.m_kind = 0xC;
+            param1.m_unk08 = 0xA;
+            param1.m_pos[0] = mat1[3][0];
+            param1.m_pos[1] = y;
+            param1.m_pos[2] = mat1[3][2];
+            param1.m_col[0] = r;
+            param1.m_col[1] = g;
+            param1.m_col[2] = b;
+            param1.m_col[3] = 0.5f;
+            param1.m_unk1C = 100.0f;
+            param1.m_dur = 0xC8;
+            func_00176CC8(((MagScene *)D_006FBD80)->getEffMan(), &param1);
+            func_0014E3D0((ClrMain *)self->m_owner, param1.m_pos, param1.m_unk08, param1.m_dur, 0, 80.0f);
+        }
+    }
+}
 
 extern "C" int func_001506A0(ClrOutAtk *self)
 {
@@ -1335,20 +1401,13 @@ extern "C" int func_001506A0(ClrOutAtk *self)
     return ret;
 }
 
-static inline int ClrGetNodeIndexByName(DogActor *self, const char *p)
-{
-    if (!self->m_i3r_root) ror_assert(D_002EF950, 0x131, D_002EF960);
-    if (!p) ror_assert(D_002EF950, 0x131, D_002EF970);
-    return func_0022B3D8(self->m_i3r_root, p);
-}
-
 static inline void ClrGetBonePos(unsigned int id, const char *name, float *out)
 {
     float mat[4][4];
     int idx = func_001CBE38(&D_007812C0, id);
     MagScene *scene = (MagScene *)D_006FBD80;
     DogActor *actor = scene->getActor(idx);
-    actor->vfunc17(mat, ClrGetNodeIndexByName(actor, name));
+    actor->vfunc17(mat, actor->getNodeIndexByName(name));
     out[0] = mat[3][0];
     out[1] = mat[3][1];
     out[2] = mat[3][2];
