@@ -6,7 +6,7 @@ as NON_MATCHING with a `Blocker:` line; still not matched. Closest first: the
 top rows are for a stronger model, a second model family or the permuters.
 VU0/COP0 functions are in `notes/IMPOSSIBLE.md` instead.
 
-309 functions.
+308 functions.
 
 | edits | file | function | blocker | why here |
 |---:|---|---|---|---|
@@ -76,7 +76,6 @@ VU0/COP0 functions are in `notes/IMPOSSIBLE.md` instead.
 | 5 | `mag/maglifefadekey` | MagLifeFader__vfunc_02 | regs: next/-1 constants swapped ($v1/$v0); sltiu from int compare temp fixed | Sektor lead 225->25: build/perm_off/mag/maglifefadekey/MagLifeFader__vfunc_02/out/output-25-1/source.c; Sektor lead 225->25: build/perm_off/mag/maglifefadekey/MagLifeFader__vfunc_02/out/output-25-1/source.c |
 | 5 | `mw/i3d` | func_0021B320 | sched: The final self-link store and floating-point store are scheduled differently, and o | attempt.py: 7 tries |
 | 5 | `mw/i3d` | func_0021CFB0 | regs: setup address uses t4 instead of t7 | Blocker commit |
-| 5 | `mw/i3d` | func_0021F6A0 | sched: division and multiply scheduling differs with five edits | attempt.py: 4 tries without gain |
 | 5 | `mw/i3d` | func_00223AA8 | sched: entry and byte-count stores are reordered | Blocker commit |
 | 5 | `mw/i3d` | func_00223BE0 | sched: GCC advances the packet pointer before the byte count update and uses t4 instead of | attempt.py: 4 tries without gain |
 | 5 | `snd/sndman` | func_001801C8 | regs: p->m_adpcm.m_fileHandle and state constant 7 allocate to  instead of  (5/26 differ,  | attempt.py: 4 tries without gain |

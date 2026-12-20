@@ -3269,15 +3269,13 @@ int func_0021F338(I3dTextureCache *theCaches)
 
 INCLUDE_ASM("asm/nonmatchings/mw/i3d", func_0021F370);
 
-// NON_MATCHING: 11/47 differ, 5 edits
-#ifdef NON_MATCHING
 int func_0021F6A0(I3dDraw *theDraw)
 {
     register unsigned int index PS2_REG("$13") = theDraw->m_unkE8;
     register unsigned int size PS2_REG("$14") = theDraw->m_unkF0;
-    register unsigned int nextIndex PS2_REG("$10") = index + 1;
+    unsigned int nextIndex = index + 1;
     register unsigned int count PS2_REG("$12") = theDraw->m_unkE4;
-    register unsigned int product PS2_REG("$13") = size * index;
+    unsigned int product = size * index;
     register unsigned int frame PS2_REG("$15") = theDraw->m_unk114;
     register int hasNext PS2_REG("$9") = nextIndex < count;
     register unsigned int offset PS2_REG("$13");
@@ -3293,8 +3291,8 @@ int func_0021F6A0(I3dDraw *theDraw)
     start = (unsigned int)(__SIZE_TYPE__)(buffer + offset);
     aligned = start + 0x7FU;
     theDraw->m_unkF4 = start;
-    theDraw->m_unkE8 = nextIndex;
     theDraw->m_unkF8 = buffer + nextProduct / count;
+    theDraw->m_unkE8 = nextIndex;
     aligned &= ~0x7FU;
     theDraw->m_unkF4 = ((aligned << 4) >> 4) | 0x30000000U;
     if (!hasNext) {
@@ -3304,9 +3302,6 @@ int func_0021F6A0(I3dDraw *theDraw)
     theDraw->m_unkE0 = func_0021F850(theDraw, 1, 1, 0);
     return 0;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/mw/i3d", func_0021F6A0);
-#endif
 
 int func_0021F760(I3dDraw *theDraw)
 {
