@@ -56,25 +56,7 @@ struct FshObjStatView {
 };
 
 struct FshMain : EmyMain {
-    int m_unk204;                       // +0x204
-    int m_unk208;                       // +0x208
-    int m_unk20C;                       // +0x20C
-    int m_unk210;                       // +0x210
-    int m_unk214;                       // +0x214
-    int m_unk218;                       // +0x218
-    int m_unk21C;                       // +0x21C
-    int m_unk220;                       // +0x220
-    int m_unk224;                       // +0x224
-    int m_unk228;                       // +0x228
-    int m_unk22C;                       // +0x22C
-    int m_unk230;                       // +0x230
-    int m_unk234;                       // +0x234
-    int m_unk238;                       // +0x238
-    int m_unk23C;                       // +0x23C
-    int m_unk240;                       // +0x240
-    int m_unk244;                       // +0x244
-    int m_unk248;                       // +0x248
-    int m_unk24C;                       // +0x24C
+    int m_condFlags[19];                // +0x204..+0x24F (set per state from the state table)
     unsigned char m_pad250[8];          // +0x250..+0x257
     signed char m_unk258;               // +0x258
     unsigned char m_unk259;             // +0x259
@@ -256,51 +238,51 @@ extern "C" void FshMain__vfunc_04(FshMain *self)
     int temp_v1;
 
     if ((self->m_thinkEnable != 0) && (self->m_actionDone != 0) && (self->m_nextState == -1)) {
-        if ((self->m_unk24C != 0) && (func_0015660C(self) != 0)) {
+        if ((self->m_condFlags[18] != 0) && (func_0015660C(self) != 0)) {
             self->m_nextState = 0x12;
         }
-        if ((self->m_unk248 != 0) && (func_001565E0(self) != 0)) {
+        if ((self->m_condFlags[17] != 0) && (func_001565E0(self) != 0)) {
             self->m_nextState = 0x11;
         }
-        if ((self->m_unk244 != 0) && (func_001565B4(self) != 0)) {
+        if ((self->m_condFlags[16] != 0) && (func_001565B4(self) != 0)) {
             self->m_nextState = 0x10;
         }
-        if ((self->m_unk240 != 0) && (func_001565A4(self) != 0)) {
+        if ((self->m_condFlags[15] != 0) && (func_001565A4(self) != 0)) {
             self->m_nextState = 0xF;
         }
-        if ((self->m_unk23C != 0) && (func_00156578(self) != 0)) {
+        if ((self->m_condFlags[14] != 0) && (func_00156578(self) != 0)) {
             self->m_nextState = 0xE;
         }
-        if ((self->m_unk238 != 0) && (func_0015654C(self) != 0)) {
+        if ((self->m_condFlags[13] != 0) && (func_0015654C(self) != 0)) {
             self->m_nextState = 0xD;
         }
-        if ((self->m_unk234 != 0) && (func_00156538(self) != 0)) {
+        if ((self->m_condFlags[12] != 0) && (func_00156538(self) != 0)) {
             self->m_nextState = 0xC;
         }
-        if ((self->m_unk230 != 0) && (func_00156524(self) != 0)) {
+        if ((self->m_condFlags[11] != 0) && (func_00156524(self) != 0)) {
             self->m_nextState = 0xB;
         }
         temp_v1 = func_001562AC(self);
         if (self->m_unk259 != 0) {
             temp_v0 = (unsigned char)(self->m_unk259 = temp_v1);
             if (temp_v0 == 0) {
-                if (self->m_unk218 != 0) {
+                if (self->m_condFlags[5] != 0) {
                     self->m_nextState = 5;
                 }
             } else {
-                if ((self->m_unk22C != 0) && (func_00156510(self) != 0)) {
+                if ((self->m_condFlags[10] != 0) && (func_00156510(self) != 0)) {
                     self->m_nextState = 0xA;
                 }
-                if ((self->m_unk228 != 0) && (func_001564FC(self) != 0)) {
+                if ((self->m_condFlags[9] != 0) && (func_001564FC(self) != 0)) {
                     self->m_nextState = 9;
                 }
-                if ((self->m_unk224 != 0) && (func_001564E8(self) != 0)) {
+                if ((self->m_condFlags[8] != 0) && (func_001564E8(self) != 0)) {
                     self->m_nextState = 8;
                 }
-                if ((self->m_unk220 != 0) && (func_001564D4(self) != 0)) {
+                if ((self->m_condFlags[7] != 0) && (func_001564D4(self) != 0)) {
                     self->m_nextState = 7;
                 }
-                if (self->m_unk21C != 0) {
+                if (self->m_condFlags[6] != 0) {
                     if (func_001564C0(self) != 0) {
                         self->m_nextState = 6;
                     }
@@ -309,18 +291,18 @@ extern "C" void FshMain__vfunc_04(FshMain *self)
         } else {
             temp_v0 = (unsigned char)(self->m_unk259 = temp_v1);
             if (temp_v0 != 0) {
-                if (self->m_unk214 != 0) {
+                if (self->m_condFlags[4] != 0) {
                     self->m_nextState = 4;
                 }
             }
         }
-        if ((self->m_unk210 != 0) && (func_0015640C(self) != 0)) {
+        if ((self->m_condFlags[3] != 0) && (func_0015640C(self) != 0)) {
             self->m_nextState = 3;
         }
-        if ((self->m_unk20C != 0) && (self->m_flags30 & 1)) {
+        if ((self->m_condFlags[2] != 0) && (self->m_flags30 & 1)) {
             self->m_nextState = 2;
         }
-        if ((self->m_unk208 != 0) && (func_00156298(self) != 0)) {
+        if ((self->m_condFlags[1] != 0) && (func_00156298(self) != 0)) {
             self->m_nextState = 1;
         }
     }
@@ -409,13 +391,12 @@ int FshMain::enterState()
     register signed char *base PS2_REG("$7");
     register int v2 PS2_REG("$2");
     int i;
-    int *dst;
 
     v = self->m_curState;
     if (v != 0) {
         if (v >= 0) {
             if (v < 0xD) {
-                obj = ((EmyOut **)self->m_outs)[v];
+                obj = self->m_outs[v];
                 self->m_curOut = obj;
                 vt = (FshVtblEntry *)&((EmyOutVtbl *)obj->m_vtbl)->m_enter;
                 ((void (*)(void *))vt->m_fn)((char *)obj + vt->m_delta);
@@ -428,11 +409,10 @@ int FshMain::enterState()
     v2 = self->m_curState;
     base = tbl->m_table + (v2 * count);
     for (; i < count; i++) {
-        dst = (int *)((char *)self + 4);
         if (base[i] != 0) {
-            *(int *)((char *)(dst + i) + 0x200) = 1;
+            self->m_condFlags[i] = 1;
         } else {
-            *(int *)((char *)(dst + i) + 0x200) = 0;
+            self->m_condFlags[i] = 0;
         }
     }
     return 0;
