@@ -15,6 +15,7 @@
 #include "game/gamtrg.h"
 #include "unk/S2dMan.h"
 struct SndMan;
+extern SndMan D_007B2580;
 extern "C" int func_001EAF00(TskMoveTypeGen *);
 extern "C" int func_001EE7F0(unsigned int, unsigned short, float, float, int *, int, float);
 extern "C" void func_001F1298(unsigned int, float, int, float);
@@ -30,7 +31,7 @@ extern "C" int func_001EAFB0(int, float);
 extern "C" float func_001EA5EC(int);
 extern "C" void func_001ED1D0(TskMoveSectaFindPath *);
 extern "C" float func_001E9CB4(TskMoveTypeGen *);
-extern "C" void func_001F0434(int, unsigned int, int, int, float, float, float, int, int);
+extern "C" void func_001F0434(void *, unsigned int, int, int, float, float, float, int, int);
 extern "C" void func_001C6A40(GamMan *, unsigned int);
 extern "C" void func_001C65E8(GamMan *, int);
 extern "C" int func_001A074C(MnuSub104 *);
@@ -59,7 +60,7 @@ extern "C" int func_00191F44(S2dMes *, int);
 extern "C" int func_00191E58(S2dMes *, int, int);
 extern "C" float func_001F6C14(int, float);
 extern "C" int func_001F6B8C(float, float);
-extern "C" void func_001F6308(int, int, int, int, unsigned int, int, float);
+extern "C" void func_001F6308(int, int, int, int, unsigned int, float, const char *);
 extern "C" float func_001D4A3C(GamMan *, unsigned int, int *);
 extern "C" void func_00135494(MagScene *, int, int);
 extern "C" void func_00135418(MagScene *, int, int);
@@ -83,87 +84,55 @@ extern "C" void func_0018761C(MsgWin *, int);
 extern "C" const char D_002FDBF0[];
 extern "C" float func_002180E4(float *outLen, float x, float y);
 struct Ecbe0Targets { char pad[0x10]; int targets[128]; };
-static inline void pause_v2(unsigned int no, char *base)
+static inline void pause_v2(unsigned int no, MagSystem *sys)
 {
-    func_001351B0((MagScene *)(int)(base + 0x12540), no, 1);
-    int s = (int)(base + 0x550F0);
-    func_00191F44((S2dMes *)s, 0);
-    func_00191F44((S2dMes *)s, 2);
-    func_00191F44((S2dMes *)s, 1);
-    func_00191F44((S2dMes *)s, 3);
-    func_00191F44((S2dMes *)s, 5);
-    func_00191F44((S2dMes *)s, 4);
-    func_00191F44((S2dMes *)s, 6);
-    func_00191F44((S2dMes *)s, 7);
-    func_00191F44((S2dMes *)s, 8);
-    func_00191F44((S2dMes *)s, 9);
-    func_00191F44((S2dMes *)s, 0xA);
-    func_00191F44((S2dMes *)s, 0xB);
-    func_00191F44((S2dMes *)s, 0xC);
-    func_00191F44((S2dMes *)s, 0xD);
+    func_001351B0(&sys->m_scene, no, 1);
+    S2dMes *s = &sys->m_scene.m_s2dMes;
+    func_00191F44(s, 0);
+    func_00191F44(s, 2);
+    func_00191F44(s, 1);
+    func_00191F44(s, 3);
+    func_00191F44(s, 5);
+    func_00191F44(s, 4);
+    func_00191F44(s, 6);
+    func_00191F44(s, 7);
+    func_00191F44(s, 8);
+    func_00191F44(s, 9);
+    func_00191F44(s, 0xA);
+    func_00191F44(s, 0xB);
+    func_00191F44(s, 0xC);
+    func_00191F44(s, 0xD);
 }
-static inline void resume_v2(unsigned int no, char *base)
+static inline void resume_v2(unsigned int no, MagSystem *sys)
 {
-    func_001351B0((MagScene *)(int)(base + 0x12540), no, 0);
-    int s = (int)(base + 0x550F0);
-    func_00191F98((S2dMes *)s, 0);
-    func_00191F98((S2dMes *)s, 2);
-    func_00191F98((S2dMes *)s, 1);
-    func_00191F98((S2dMes *)s, 3);
-    func_00191F98((S2dMes *)s, 5);
-    func_00191F98((S2dMes *)s, 4);
-    func_00191F98((S2dMes *)s, 6);
-    func_00191F98((S2dMes *)s, 7);
-    func_00191F98((S2dMes *)s, 8);
-    func_00191F98((S2dMes *)s, 9);
-    func_00191F98((S2dMes *)s, 0xA);
-    func_00191F98((S2dMes *)s, 0xB);
-    func_00191F98((S2dMes *)s, 0xC);
-    func_00191F98((S2dMes *)s, 0xD);
+    func_001351B0(&sys->m_scene, no, 0);
+    S2dMes *s = &sys->m_scene.m_s2dMes;
+    func_00191F98(s, 0);
+    func_00191F98(s, 2);
+    func_00191F98(s, 1);
+    func_00191F98(s, 3);
+    func_00191F98(s, 5);
+    func_00191F98(s, 4);
+    func_00191F98(s, 6);
+    func_00191F98(s, 7);
+    func_00191F98(s, 8);
+    func_00191F98(s, 9);
+    func_00191F98(s, 0xA);
+    func_00191F98(s, 0xB);
+    func_00191F98(s, 0xC);
+    func_00191F98(s, 0xD);
 }
-struct TskVec4_ee954 {
-    float f[4];
-};
-extern "C" int X_func_00118E6C_ee954(void *, int, float, float, TskVec4_ee954 *, float *, TskVec4_ee954 *) asm("func_00118E6C__9MagSystemiffR9DogVectorPfP9DogVector");
 extern "C" void func_001874F4(int, int, int, int);
-extern "C" int X_func_00135594_50b8(int, unsigned int) asm("func_00135594");
-extern "C" int X_func_00118E6C__9MagSystemiffR9DogVectorPfP9DogVector(
-    void *, int, float, float, TskVec4 *, float *, TskVec4 *) asm("func_00118E6C__9MagSystemiffR9DogVectorPfP9DogVector");
+extern "C" void func_00135594(MagScene *, int);
 extern "C" int func_00143D7C(int, float *, int);
-extern int D_006FE6A0;
-extern "C" int Xiiiii_func_001311BC_loc(int, int, int, int) asm("func_001311BC");
-struct DogVtblEntry {
-    short delta;
-    short unk2;
-    void (*fn)(void *, float *, int);
-};
+extern DogActor D_006FE6A0[];
 extern const char D_002FE698[];
 extern const char D_002FE6A8[];
 extern const char D_002FE6B8[];
 extern int D_002FDFB0;
-struct DogActorStub {
-    char pad0[0x40];
-    float unk40[3];
-    char pad4C[4];
-    float unk50[3];
-    char pad5C[0x10];
-    float unk6C;
-    char pad70[0x20];
-    int unk90;
-    char *vtbl94;
-    char pad98[0x84];
-    int unk11C;
-    char pad120[0xB8];
-    int unk1D8;
-    char pad1DC[0x4D0 - 0x1DC];
-};
-struct DogManStub {
-    char pad0[0x2920];
-    struct DogActorStub actors[1];
-};
-static inline struct DogActorStub *getDogActor(void *base, int idx)
+static inline DogActor *getDogActor(MagScene *scene, int idx)
 {
-    return (struct DogActorStub *)(((char *)base + idx * 0x4D0) + 0x2920);
+    return &scene->m_actor[idx];
 }
 extern "C" void Xv_func_001E6734(int, int, int, int, int, int) asm("func_001E6734");
 struct GamHitInfo {
@@ -178,7 +147,6 @@ struct GamHitInfo {
     GamHitInfo() { unk10 = 0; }
 };
 extern "C" char vtbl_TskMsgMan[] asm("_vt$9TskMsgMan");
-extern "C" int Xiiu_func_00135594(int, unsigned int) asm("func_00135594");
 extern int D_002FE590;
 extern "C" char vtbl_TskMovie[] asm("_vt$8TskMovie");
 // u_long128: include/target.h
@@ -201,13 +169,15 @@ extern int D_002FE5E0;
 extern int D_002FE5E8;
 extern "C" char vtbl_TskSeqEvent[] asm("_vt$11TskSeqEvent");
 extern "C" char vtbl_TskGenFrameFunc[] asm("_vt$15TskGenFrameFunc");
+#ifdef NON_MATCHING
+// m2c's field access, for the drafts below only.
 #define M2C_FIELD(expr, type, offset) (*(type)((char *)(expr) + (offset)))
+#endif
 // Translated mechanically from m2c drafts: only what matches byte for byte.
 extern "C" void func_00131184(MagScene *, int, int, int);
 extern MagScene D_006FBD80;
 extern int D_0073E91C;
 extern GamTaskMan D_007A3D80;
-extern int D_007B2580;
 
 // declarations from the code that moved to unk/TskMtnMove:
 
@@ -247,13 +217,13 @@ extern "C" void func_001E9A3C(TskMoveTypeGen *param0, unsigned int arg1, int par
     if (arg0->m_obj->checkFlg(0x400000)) arg0->m_flg |= 1;
     register float *rot PS2_REG("$5") = arg0->m_rot.f;
     register float *pos PS2_REG("$4") = arg0->m_pos.f;
-    DogActorStub *d = getDogActor(&D_006FBD80, arg0->m_chrID);
-    rot[0] = d->unk50[0]; rot[1] = d->unk50[1]; rot[2] = d->unk50[2];
+    DogActor *d = getDogActor(&D_006FBD80, arg0->m_chrID);
+    rot[0] = d->m_rot.m_x; rot[1] = d->m_rot.m_y; rot[2] = d->m_rot.m_z;
     d = getDogActor(&D_006FBD80, arg0->m_chrID);
-    pos[0] = d->unk40[0]; pos[1] = d->unk40[1]; pos[2] = d->unk40[2];
+    pos[0] = d->m_pos.m_x; pos[1] = d->m_pos.m_y; pos[2] = d->m_pos.m_z;
     d = getDogActor(&D_006FBD80, arg0->m_chrID);
     *(int *)rot = 0;
-    float yaw = ((DogActor *)d)->func_0010A650();
+    float yaw = d->func_0010A650();
     arg0->m_rot.f[2] = 0.0f;
     arg0->m_rot.f[1] = yaw;
     func_001EAFB0((int)arg0, func_001E9CB4((TskMoveTypeGen *)arg0));
@@ -344,7 +314,7 @@ extern "C" float func_001EA5EC(int arg0) {
             M2C_FIELD(arg0, float *, 0x54) = zero;
             M2C_FIELD(arg0, float *, 0x50) = x * M2C_FIELD(arg0, float *, 0x14);
             M2C_FIELD(arg0, float *, 0x58) = cosf(angle) * M2C_FIELD(arg0, float *, 0x14);
-            func_001F6308(M2C_FIELD(arg0, int *, 0xC), M2C_FIELD(arg0, int *, 0x70), 0, 0x100, M2C_FIELD(arg0, int *, 8), 0, M2C_FIELD(arg0, float *, 0x74));
+            func_001F6308(M2C_FIELD(arg0, int *, 0xC), M2C_FIELD(arg0, int *, 0x70), 0, 0x100, M2C_FIELD(arg0, int *, 8), M2C_FIELD(arg0, float *, 0x74), 0);
         }
         int m = M2C_FIELD(arg0, int *, 0x1C);
         if (m == 4 || m == 12) M2C_FIELD(arg0, int *, 0x60) = M2C_FIELD(arg0, int *, 0x68);
@@ -373,20 +343,20 @@ extern "C" int func_001EAA38(TskMoveTypeGen *arg0)
     }
     arg0->m_unk84 = 0;
     {
-        struct DogActorStub *d = getDogActor(&D_006FBD80, arg0->m_chrID);
+        DogActor *d = getDogActor(&D_006FBD80, arg0->m_chrID);
         float *p30 = arg0->m_pos.f;
-        p30[0] = d->unk40[0];
-        p30[1] = d->unk40[1];
-        p30[2] = d->unk40[2];
+        p30[0] = d->m_pos.m_x;
+        p30[1] = d->m_pos.m_y;
+        p30[2] = d->m_pos.m_z;
     }
     {
-        struct DogActorStub *d = getDogActor(&D_006FBD80, arg0->m_chrID);
+        DogActor *d = getDogActor(&D_006FBD80, arg0->m_chrID);
         float *p40 = arg0->m_rot.f;
-        p40[0] = d->unk50[0];
-        p40[1] = d->unk50[1];
-        p40[2] = d->unk50[2];
+        p40[0] = d->m_rot.m_x;
+        p40[1] = d->m_rot.m_y;
+        p40[2] = d->m_rot.m_z;
     }
-    arg0->m_rot.f[1] = ((DogActor *)getDogActor(&D_006FBD80, arg0->m_chrID))->func_0010A650();
+    arg0->m_rot.f[1] = (getDogActor(&D_006FBD80, arg0->m_chrID))->func_0010A650();
     float f = func_001E9CB4((TskMoveTypeGen *)arg0);
     if (arg0->m_type < 8) {
         func_001F0F9C(arg0->m_oid, f, arg0->m_unk78);
@@ -465,11 +435,11 @@ extern "C" int func_001EACB8(TskMoveTypeGen *arg0)
     }
     if (arg0->m_cnt < arg0->m_halfCnt) {
         {
-            struct DogActorStub *d = getDogActor(&D_006FBD80, arg0->m_chrID);
+            DogActor *d = getDogActor(&D_006FBD80, arg0->m_chrID);
             float *p30 = arg0->m_pos.f;
-            p30[0] = d->unk40[0];
-            p30[1] = d->unk40[1];
-            p30[2] = d->unk40[2];
+            p30[0] = d->m_pos.m_x;
+            p30[1] = d->m_pos.m_y;
+            p30[2] = d->m_pos.m_z;
         }
         ang = func_002180E4(&dist, arg0->m_targetPos.f[0] - arg0->m_pos.f[0], arg0->m_targetPos.f[2] - arg0->m_pos.f[2]);
         arg0->m_cnt = func_001EE7F0(
@@ -481,11 +451,11 @@ extern "C" int func_001EACB8(TskMoveTypeGen *arg0)
             arg0->m_unk70,
             arg0->m_unk74);
         {
-            struct DogActorStub *d = getDogActor(&D_006FBD80, arg0->m_chrID);
+            DogActor *d = getDogActor(&D_006FBD80, arg0->m_chrID);
             float *p40 = arg0->m_rot.f;
-            p40[0] = d->unk50[0];
-            p40[1] = d->unk50[1];
-            p40[2] = d->unk50[2];
+            p40[0] = d->m_rot.m_x;
+            p40[1] = d->m_rot.m_y;
+            p40[2] = d->m_rot.m_z;
         }
         func_001F11A0(arg0->m_oid, arg0->m_rot.f[1], ang, 1.0f);
         cnt = arg0->m_cnt;
@@ -601,7 +571,7 @@ extern "C" void func_001EB63C(int arg0, int arg1, int arg2, int arg3, int arg4, 
         M2C_FIELD(arg0, float *, 0x38) = M2C_FIELD(arg3, float *, 8);
         M2C_FIELD(arg0, RoundFnB63 *, 0x60) = roundFn1B63;
 move:
-        func_001F6308(M2C_FIELD(arg0, int *, 0xC), arg4, 0, 0x100, arg1, 0, f2);
+        func_001F6308(M2C_FIELD(arg0, int *, 0xC), arg4, 0, 0x100, arg1, f2, 0);
         break;
     case 2:
         M2C_FIELD(arg0, int *, 0x10) = arg3;
@@ -812,11 +782,11 @@ extern "C" void func_001EBB80(TskMoveTypeRound *arg0) {
     arg0->m_rot.f[1] = angle;
     if (arg0->m_mode == 3) {
         float *pos = arg0->m_pos.f;
-        ((TskMtnMove *)arg0->m_unk68)->m_unk6C = angle;
-        DogActorStub *actor = (DogActorStub *)((char *)&D_006FE6A0 + arg0->m_chrID * 0x4D0);
-        pos[0] = actor->unk40[0];
-        pos[1] = actor->unk40[1];
-        pos[2] = actor->unk40[2];
+        arg0->m_mtnTask->m_unk6C = angle;
+        DogActor *actor = &D_006FE6A0[arg0->m_chrID];
+        pos[0] = actor->m_pos.m_x;
+        pos[1] = actor->m_pos.m_y;
+        pos[2] = actor->m_pos.m_z;
         arg0->m_pos.f[0] -= x;
         arg0->m_pos.f[2] -= z;
         return;
@@ -856,10 +826,10 @@ angle_part:
     angle = M2C_FIELD(arg0, float *, 0x24) < 0.0f ? angle + 1.57079632679489661923 : angle - 1.57079632679489661923;
     int addr = M2C_FIELD(arg0, int *, 0xC) * 0x4D0 + manBase;
     addr += 0x2920;
-    DogActorStub *other = (DogActorStub *)addr;
-    float pz = other->unk40[2] + z;
-    float px = other->unk40[0] + x;
-    predicted[1] = other->unk40[1];
+    DogActor *other = (DogActor *)addr;
+    float pz = other->m_pos.m_z + z;
+    float px = other->m_pos.m_x + x;
+    predicted[1] = other->m_pos.m_y;
     predicted[2] = pz;
     predicted[0] = px;
     if(angle < -3.14159265358979323846) angle += 6.28318530717958647692;
@@ -876,10 +846,10 @@ angle_part:
     float *out = (float *)(arg0 + 0x40);
     addr = M2C_FIELD(arg0, int *, 0xC) * 0x4D0 + manBase;
     addr += 0x2920;
-    other = (DogActorStub *)addr;
-    out[0] = other->unk40[0];
-    out[1] = other->unk40[1];
-    out[2] = other->unk40[2];
+    other = (DogActor *)addr;
+    out[0] = other->m_pos.m_x;
+    out[1] = other->m_pos.m_y;
+    out[2] = other->m_pos.m_z;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/unk/TskMsgMan", func_001EBDE8);
@@ -926,10 +896,10 @@ INCLUDE_RODATA("asm/nonmatchings/unk/TskMsgMan", D_002FDD28);
 extern "C" void func_001EC0E4(TskMoveTypeRound *arg0) {
     float dist;
     float *pos = arg0->m_targetPos.f;
-    DogActorStub *actor = (DogActorStub *)((char *)&D_006FE6A0 + arg0->m_targetChrID * 0x4D0);
-    pos[0] = actor->unk40[0];
-    pos[1] = actor->unk40[1];
-    pos[2] = actor->unk40[2];
+    DogActor *actor = &D_006FE6A0[arg0->m_targetChrID];
+    pos[0] = actor->m_pos.m_x;
+    pos[1] = actor->m_pos.m_y;
+    pos[2] = actor->m_pos.m_z;
     float angle = func_002180E4(&dist, pos[0] - arg0->m_pos.f[0], arg0->m_targetPos.f[2] - arg0->m_pos.f[2]);
     float x, z;
     if (dist < arg0->m_unk1C - 10.0f) {
@@ -968,7 +938,7 @@ extern "C" void func_001EC344(TskMovePointPath *arg0, int arg1, unsigned int arg
     float *p40;
     float *p50;
     ObjStat *temp_v0;
-    struct DogActorStub *d;
+    DogActor *d;
 
     *(void **)arg0 = vtbl_TskMovePointPath;
     arg0->m_oid = arg1;
@@ -987,13 +957,13 @@ extern "C" void func_001EC344(TskMovePointPath *arg0, int arg1, unsigned int arg
     d = getDogActor(&D_006FBD80, temp_a1);
     arg0->m_pointIdx = 0;
     arg0->m_unk78 = 0;
-    p40[0] = d->unk40[0];
-    p40[1] = d->unk40[1];
-    p40[2] = d->unk40[2];
+    p40[0] = d->m_pos.m_x;
+    p40[1] = d->m_pos.m_y;
+    p40[2] = d->m_pos.m_z;
     d = getDogActor(&D_006FBD80, arg0->m_unk14);
-    p50[0] = d->unk50[0];
-    p50[1] = d->unk50[1];
-    p50[2] = d->unk50[2];
+    p50[0] = d->m_rot.m_x;
+    p50[1] = d->m_rot.m_y;
+    p50[2] = d->m_rot.m_z;
     temp_v1 = (unsigned int)arg0->m_unk30;
     switch (temp_v1) {
     case 0:
@@ -1018,7 +988,7 @@ extern "C" void func_001EC344(TskMovePointPath *arg0, int arg1, unsigned int arg
         break;
     }
     if (arg0->m_unk30 < 4) {
-        func_001F6308(arg0->m_unk14, arg0->m_unk7C, 0, 0x100, arg1, 0, arg0->m_unk80);
+        func_001F6308(arg0->m_unk14, arg0->m_unk7C, 0, 0x100, arg1, arg0->m_unk80, 0);
     }
     return func_001EC834((TskMovePointPath *)arg0);
 }
@@ -1220,15 +1190,14 @@ extern "C" int func_001ECBE0(TskMoveSectaFindPath *arg0)
         arg0->m_cnt = 2;
     } else {
         arg0->m_unk294 = 0;
-        DogActorStub *d = getDogActor(&D_006FBD80, arg0->m_chrID);
+        DogActor *d = getDogActor(&D_006FBD80, arg0->m_chrID);
         float *pos = arg0->m_pos.f;
-        pos[0] = d->unk40[0]; pos[1] = d->unk40[1]; pos[2] = d->unk40[2];
+        pos[0] = d->m_pos.m_x; pos[1] = d->m_pos.m_y; pos[2] = d->m_pos.m_z;
         arg0->m_rot.f[0] = 0.0f;
-        arg0->m_rot.f[1] = ((DogActor *)getDogActor(&D_006FBD80, arg0->m_chrID))->func_0010A650();
+        arg0->m_rot.f[1] = (getDogActor(&D_006FBD80, arg0->m_chrID))->func_0010A650();
         arg0->m_rot.f[2] = 0.0f;
-        register int slot PS2_REG("$2") = (int)arg0;
-        slot += arg0->m_unk218 * sizeof(TskPathWaypoint *);
-        TskPathWaypoint *target = *(TskPathWaypoint **)(slot + offsetof(TskMoveSectaFindPath, m_waypoints));
+        TskPathWaypoint **list = arg0->m_waypoints;
+        TskPathWaypoint *target = list[arg0->m_unk218];
         angle = func_002180E4(&dist, target->m_x - pos[0], target->m_z - arg0->m_pos.f[2]);
         if (arg0->m_unk298 <= 0) {
             float speed0 = arg0->m_unk230.f[0];
@@ -1241,7 +1210,7 @@ extern "C" int func_001ECBE0(TskMoveSectaFindPath *arg0)
             float frames = dist / arg0->m_unk230.f[0];
             arg0->m_vel.f[2] = cs;
             arg0->m_cnt = (int)frames;
-            func_001F6308(arg0->m_chrID, arg0->m_unk29C, 0, 0x100, arg0->m_oid, 0, arg0->m_unk2A0);
+            func_001F6308(arg0->m_chrID, arg0->m_unk29C, 0, 0x100, arg0->m_oid, arg0->m_unk2A0, 0);
         } else {
             arg0->m_cnt = func_001EE7F0(arg0->m_oid, (unsigned short)arg0->m_chrID, angle, dist, &arg0->m_unk294, arg0->m_unk29C, arg0->m_unk2A0);
         }
@@ -1322,11 +1291,11 @@ extern "C" int func_001ECF3C(TskMoveSectaFindPath *arg0)
     }
     if (arg0->m_cnt < arg0->m_halfCnt) {
         {
-            struct DogActorStub *d = getDogActor(&D_006FBD80, arg0->m_chrID);
+            DogActor *d = getDogActor(&D_006FBD80, arg0->m_chrID);
             float *p = arg0->m_pos.f;
-            p[0] = d->unk40[0];
-            p[1] = d->unk40[1];
-            p[2] = d->unk40[2];
+            p[0] = d->m_pos.m_x;
+            p[1] = d->m_pos.m_y;
+            p[2] = d->m_pos.m_z;
         }
         ang = func_002180E4(&dist, arg0->m_targetPos.f[0] - arg0->m_pos.f[0], arg0->m_targetPos.f[2] - arg0->m_pos.f[2]);
         arg0->m_cnt = func_001EE7F0(
@@ -1338,11 +1307,11 @@ extern "C" int func_001ECF3C(TskMoveSectaFindPath *arg0)
             arg0->m_unk29C,
             arg0->m_unk2A0);
         {
-            struct DogActorStub *d = getDogActor(&D_006FBD80, arg0->m_chrID);
+            DogActor *d = getDogActor(&D_006FBD80, arg0->m_chrID);
             float *p = arg0->m_rot.f;
-            p[0] = d->unk50[0];
-            p[1] = d->unk50[1];
-            p[2] = d->unk50[2];
+            p[0] = d->m_rot.m_x;
+            p[1] = d->m_rot.m_y;
+            p[2] = d->m_rot.m_z;
         }
         func_001F11A0(arg0->m_oid, arg0->m_rot.f[1], ang, 1.0f);
         cnt = arg0->m_cnt;
@@ -1531,8 +1500,8 @@ TskMoveSecta::~TskMoveSecta()
 void TskMoveSecta::term()
 {
     TskMoveSecta *arg0 = this;
-    if (func_001E7D7C(&D_007A3D80, *(int *)arg0->m_unk10) != 0) {
-        func_001E7724(&D_007A3D80, *(int *)arg0->m_unk10);
+    if (func_001E7D7C(&D_007A3D80, *arg0->m_taskSlot) != 0) {
+        func_001E7724(&D_007A3D80, *arg0->m_taskSlot);
     }
 }
 
@@ -1728,10 +1697,6 @@ void TskMoveAdj::term()
 {
 }
 
-static inline char *getDogBase(void *base, int idx)
-{
-    return (char *)base + idx * 0x4D0;
-}
 
 int TskMoveAdj::exec(int, int, void *)
 {
@@ -1741,27 +1706,27 @@ int TskMoveAdj::exec(int, int, void *)
     int steps = arg0->m_unk30;
     if (steps >= 0) {
         sp[0] = 0.0f;
-        int val = ((DogActor *)((char *)getDogBase(&D_006FBD80, arg0->m_unk20) + offsetof(MagScene, m_actor)))->m_interpolation;
+        int val = getDogActor(&D_006FBD80, arg0->m_unk20)->m_interpolation;
         arg0->m_unk2C = val;
         float h = arg0->m_unk28[2];
         sp[2] = 0.0f;
         sp[1] = h * ((float)steps / (float)val) - 7.5f;
         sceVu0AddVector((float *)sp, (float *)sp, (const float *)p10);
-        struct DogActorStub *d = getDogActor(&D_006FBD80, arg0->m_unk20);
-        d->unk40[0] = sp[0];
-        d->unk40[1] = sp[1];
-        d->unk40[2] = sp[2];
-        d->unk90 = 1;
+        DogActor *d = getDogActor(&D_006FBD80, arg0->m_unk20);
+        d->m_pos.m_x = sp[0];
+        d->m_pos.m_y = sp[1];
+        d->m_pos.m_z = sp[2];
+        d->m_dirty = 1;
         arg0->m_unk30--;
         return 0;
     }
     sceVu0AddVector((float *)sp, (float *)sp, (const float *)p10);
     int idx = arg0->m_unk20;
-    struct DogActorStub *d = getDogActor(&D_006FBD80, idx);
-    d->unk40[0] = p10[0];
-    d->unk40[1] = p10[1];
-    d->unk40[2] = p10[2];
-    d->unk90 = 1;
+    DogActor *d = getDogActor(&D_006FBD80, idx);
+    d->m_pos.m_x = p10[0];
+    d->m_pos.m_y = p10[1];
+    d->m_pos.m_z = p10[2];
+    d->m_dirty = 1;
     return 1;
 }
 
@@ -1791,10 +1756,10 @@ extern "C" void func_001EE4A8(TskRotAdj *arg0, int arg1, int arg2, float fparg0)
     }
     arg0->m_unk08 = var_f20;
     rot = arg0->m_rot.f;
-    DogActorStub *actor = (DogActorStub *)((char *)&D_006FE6A0 + (arg1 * 0x4D0));
-    rot[0] = actor->unk50[0];
-    rot[1] = actor->unk50[1];
-    rot[2] = actor->unk50[2];
+    DogActor *actor = &D_006FE6A0[arg1];
+    rot[0] = actor->m_rot.m_x;
+    rot[1] = actor->m_rot.m_y;
+    rot[2] = actor->m_rot.m_z;
     if (arg2 <= 0) {
         arg0->m_rot.f[1] += fparg0;
         var_f20_2 = arg0->m_rot.f[1];
@@ -1854,14 +1819,14 @@ extern "C" int func_001EE7F0(unsigned int arg0, unsigned short arg1, float f0, f
     float dist;
     float speed;
     float ratio;
-    char *sys;
+    MagSystem *sys;
 
     if (*arg2 == 0) {
         *arg2 = (int)func_001F59B4(arg0, arg3, -1, 0x100, 0, f2, f0);
     }
-    sys = (char *)&D_006E9840;
-    time = func_001333E4((MagScene *)(int)(sys + 0x12540), arg1, arg3);
-    X_func_00118E6C__9MagSystemiffR9DogVectorPfP9DogVector(sys, arg1, 0.0f, time * 50.0f, &vec, &f0, 0);
+    sys = &D_006E9840;
+    time = func_001333E4(&sys->m_scene, arg1, arg3);
+    sys->func_00118E6C(arg1, 0.0f, time * 50.0f, *(DogVector *)&vec, &f0, 0);
     dist = sqrtf(vec.f[0] * vec.f[0] + vec.f[2] * vec.f[2]);
     speed = dist * (f2 / 0.016666666f);
     if (speed <= 0.0f) {
@@ -1874,18 +1839,17 @@ extern "C" int func_001EE7F0(unsigned int arg0, unsigned short arg1, float f0, f
 
 extern "C" void func_001EE954(unsigned int arg0, unsigned short arg1, int *arg2, int arg3, int arg4, float f0, float f1)
 {
-    TskVec4_ee954 vec;
-    int off = 0x12540;
-    char *sys = (char *)&D_006E9840;
-    int scene = (int)(sys + off);
+    float vec[4];
+    MagSystem *sys = &D_006E9840;
+    MagScene *scene = &sys->m_scene;
     float time;
     float dist;
     float ratio;
 
-    time = func_001333E4((MagScene *)scene, arg1, arg3);
-    func_001331F4((MagScene *)scene, arg1, arg3, 0, 0x100, 0, 0.016666694f);
-    X_func_00118E6C_ee954(sys, arg1, 0.0f, time * 50.0f, &vec, &f0, 0);
-    dist = sqrtf(vec.f[0] * vec.f[0] + vec.f[2] * vec.f[2]);
+    time = func_001333E4(scene, arg1, arg3);
+    func_001331F4(scene, arg1, arg3, 0, 0x100, 0, 0.016666694f);
+    sys->func_00118E6C(arg1, 0.0f, time * 50.0f, *(DogVector *)vec, &f0, 0);
+    dist = sqrtf(vec[0] * vec[0] + vec[2] * vec[2]);
     if (dist <= 0.0f || arg4 == 0) {
         dist = 0.0f;
     } else {
@@ -1912,18 +1876,18 @@ extern "C" void func_001EEAEC(TskMovePhysic *arg0, unsigned int arg1)
         break;
     }
     {
-        struct DogActorStub *d = getDogActor(&D_006FBD80, arg0->m_chrID);
+        DogActor *d = getDogActor(&D_006FBD80, arg0->m_chrID);
         float *p20 = arg0->m_pos.f;
-        p20[0] = d->unk40[0];
-        p20[1] = d->unk40[1];
-        p20[2] = d->unk40[2];
+        p20[0] = d->m_pos.m_x;
+        p20[1] = d->m_pos.m_y;
+        p20[2] = d->m_pos.m_z;
     }
     {
-        struct DogActorStub *d = getDogActor(&D_006FBD80, arg0->m_chrID);
+        DogActor *d = getDogActor(&D_006FBD80, arg0->m_chrID);
         float *p30 = arg0->m_vel.f;
-        p30[0] = d->unk50[0];
-        p30[1] = d->unk50[1];
-        p30[2] = d->unk50[2];
+        p30[0] = d->m_rot.m_x;
+        p30[1] = d->m_rot.m_y;
+        p30[2] = d->m_rot.m_z;
     }
     float s = sinf(arg0->m_vel.f[1]);
     arg0->m_acc.f[1] = 1.0f;
@@ -2581,7 +2545,8 @@ extern const double cF0434_2FE190 asm("D_002FE190");
 extern const double cF0434_2FE198 asm("D_002FE198");
 extern const double cF0434_2FE1A0 asm("D_002FE1A0");
 extern const double cF0434_2FE1A8 asm("D_002FE1A8");
-extern "C" void func_001F0434(int arg0, unsigned int arg1, int arg2, int arg3, float f0, float f1, float f2, int arg4, int unused) {
+extern "C" void func_001F0434(void *theTask, unsigned int arg1, int arg2, int arg3, float f0, float f1, float f2, int arg4, int unused) {
+    int arg0 = (int)theTask;
     int manager = (int)&D_007812C0;
     int actors = (int)&D_006FBD80;
     float angle = f0;
@@ -2814,9 +2779,9 @@ extern "C" int func_001F090C(TskChrRot *arg0) {
         if (angle > 3.14159265358979323846) angle -= 6.28318530717958647692;
         arg0->m_rot.f[1] = angle;
         func_001CFE78(&D_007812C0, arg0->m_oid, arg0->m_rot.f);
-        int *id = (int *)(arg0->m_unk54 + 0x3DC);
+        int *id = &arg0->m_achr->m_mtnTaskID;
         if (func_001E7D7C(&D_007A3D80, *id)) {
-        arg0->m_unk4C = (int)func_001E79C0(&D_007A3D80, *id);
+        arg0->m_mtnTask = (TskMtnMove *)func_001E79C0(&D_007A3D80, *id);
         if (arg0->m_rot.f[1] < -3.14159265358979323846 || arg0->m_rot.f[1] > 3.14159265358979323846) {
             float a = arg0->m_rot.f[1];
             if (a < -3.14159265358979323846) a += 6.28318530717958647692;
@@ -2824,7 +2789,7 @@ extern "C" int func_001F090C(TskChrRot *arg0) {
             arg0->m_rot.f[1] = a;
             if (a < -3.14159265358979323846 || a > 3.14159265358979323846) arg0->m_rot.f[1] = 0.0f;
         }
-        ((TskMtnMove *)arg0->m_unk4C)->m_unk6C = arg0->m_rot.f[1];
+        arg0->m_mtnTask->m_unk6C = arg0->m_rot.f[1];
         }
         return 0;
     }
@@ -2868,7 +2833,7 @@ extern "C" int func_001F0E14(TskChrRot *arg0)
     float temp_f1;
     int var_v0;
 
-    temp_f1 = ((DogActor *)arg0->m_unk50)->func_0010A650() - arg0->m_unk30;
+    temp_f1 = arg0->m_actor->func_0010A650() - arg0->m_unk30;
     var_v0 = 0;
     if (temp_f1 < 0.0f) {
         if (!(temp_f1 >= -0.09999999590218067f)) {
@@ -2886,17 +2851,17 @@ block_4:
 extern "C" void func_001F0E90(unsigned int arg0, float fparg0, int arg1)
 {
     int *slot;
-    int temp_v0_2;
+    void *task;
 
-    slot = (int *)((char *)D_007812C0.getACHRstat(arg0) + 0x3D8);
+    slot = &D_007812C0.getACHRstat(arg0)->m_rotTaskID;
     if (func_001E7D7C(&D_007A3D80, *slot) != 0) {
         func_001E7724(&D_007A3D80, *slot);
         *slot = -1;
     }
     if (fparg0 != 0.0f) {
-        temp_v0_2 = (int)operator new(0x80);
-        func_001F0434(temp_v0_2, arg0, arg1, -1, fparg0, 32769.0f, 1.0f, 1, 1);
-        func_001E71FC(&D_007A3D80, 1, -1, 1, 0, reinterpret_cast<CmnITask *>(temp_v0_2), 0, slot, 0x11);
+        task = operator new(0x80);
+        func_001F0434(task, arg0, arg1, -1, fparg0, 32769.0f, 1.0f, 1, 1);
+        func_001E71FC(&D_007A3D80, 1, -1, 1, 0, (CmnITask *)task, 0, slot, 0x11);
     }
 }
 
@@ -2971,34 +2936,34 @@ extern "C" void func_001F11A0(int arg0, float fparg0, float fparg1, float fparg2
 extern "C" void func_001F1298(unsigned int arg0, float fparg0, int arg1, float fparg1)
 {
     int *slot;
-    int temp_v0_2;
+    void *task;
 
-    slot = (int *)((char *)D_007812C0.getACHRstat(arg0) + 0x3D8);
+    slot = &D_007812C0.getACHRstat(arg0)->m_rotTaskID;
     if (func_001E7D7C(&D_007A3D80, *slot) != 0) {
         func_001E7724(&D_007A3D80, *slot);
         *slot = -1;
     }
     if (fparg0 != 0.0f) {
-        temp_v0_2 = (int)operator new(0x80);
-        func_001F0434(temp_v0_2, arg0, arg1, -1, fparg0, fparg1, 1.0f, 1, 1);
-        func_001E71FC(&D_007A3D80, 1, -1, 1, 0, reinterpret_cast<CmnITask *>(temp_v0_2), 0, slot, 0x11);
+        task = operator new(0x80);
+        func_001F0434(task, arg0, arg1, -1, fparg0, fparg1, 1.0f, 1, 1);
+        func_001E71FC(&D_007A3D80, 1, -1, 1, 0, (CmnITask *)task, 0, slot, 0x11);
     }
 }
 
 extern "C" void func_001F13A8(unsigned int arg0, int arg1, int arg2, float fparg0, float fparg1, float fparg2)
 {
     int *slot;
-    int temp_v0_2;
+    void *task;
 
-    slot = (int *)((char *)D_007812C0.getACHRstat(arg0) + 0x3D8);
+    slot = &D_007812C0.getACHRstat(arg0)->m_rotTaskID;
     if (func_001E7D7C(&D_007A3D80, *slot) != 0) {
         func_001E7724(&D_007A3D80, *slot);
         *slot = -1;
     }
     if (fparg0 != 0.0f) {
-        temp_v0_2 = (int)operator new(0x80);
-        func_001F0434(temp_v0_2, arg0, 0, arg1, fparg0, fparg2, fparg1, arg2, 1);
-        func_001E71FC(&D_007A3D80, 1, -1, 1, 0, reinterpret_cast<CmnITask *>(temp_v0_2), 0, slot, 0x11);
+        task = operator new(0x80);
+        func_001F0434(task, arg0, 0, arg1, fparg0, fparg2, fparg1, arg2, 1);
+        func_001E71FC(&D_007A3D80, 1, -1, 1, 0, (CmnITask *)task, 0, slot, 0x11);
     }
 }
 
@@ -3006,8 +2971,8 @@ extern "C" void func_001F13A8(unsigned int arg0, int arg1, int arg2, float fparg
 #ifdef NON_MATCHING
 extern "C" void func_001F14CC(unsigned int arg0, int arg1, int arg2, int arg3, float fparg0, float fparg1, float fparg2)
 {
-    int *slot = (int *)((char *)D_007812C0.getACHRstat(arg0) + 0x3D8);
-    int task;
+    int *slot = &D_007812C0.getACHRstat(arg0)->m_rotTaskID;
+    void *task;
 
     if (func_001E7D7C(&D_007A3D80, *slot) != 0) {
         func_001E7724(&D_007A3D80, *slot);
@@ -3015,13 +2980,13 @@ extern "C" void func_001F14CC(unsigned int arg0, int arg1, int arg2, int arg3, f
     }
     if (fparg0 != 0.0f) {
         if (fparg0 < 0.0f) {
-            task = (int)operator new(0x80);
+            task = operator new(0x80);
             func_001F0434(task, arg0, 0, arg1, fparg0, fparg2, fparg1, arg3, 1);
-            func_001E71FC(&D_007A3D80, 1, -1, 1, 0, reinterpret_cast<CmnITask *>(task), 0, slot, 0x11);
+            func_001E71FC(&D_007A3D80, 1, -1, 1, 0, (CmnITask *)task, 0, slot, 0x11);
         } else {
-            task = (int)operator new(0x80);
+            task = operator new(0x80);
             func_001F0434(task, arg0, 0, arg2, fparg0, fparg2, fparg1, arg3, 1);
-            func_001E71FC(&D_007A3D80, 1, -1, 1, 0, reinterpret_cast<CmnITask *>(task), 0, slot, 0x11);
+            func_001E71FC(&D_007A3D80, 1, -1, 1, 0, (CmnITask *)task, 0, slot, 0x11);
         }
     }
 }
@@ -3034,9 +2999,9 @@ extern "C" void func_001F1670(unsigned int arg0, int arg1, int arg2, float fparg
     TskVec4 rot;
     int *slot;
     float diff;
-    int task;
+    void *task;
 
-    slot = (int *)((char *)D_007812C0.getACHRstat(arg0) + 0x3D8);
+    slot = &D_007812C0.getACHRstat(arg0)->m_rotTaskID;
     if (func_001E7D7C(&D_007A3D80, *slot) != 0) {
         func_001E7724(&D_007A3D80, *slot);
         *slot = -1;
@@ -3053,9 +3018,9 @@ extern "C" void func_001F1670(unsigned int arg0, int arg1, int arg2, float fparg
         diff -= 2.0 * 3.14159265358979323846;
     }
     if (diff != 0.0f) {
-        task = (int)operator new(0x80);
+        task = operator new(0x80);
         func_001F0434(task, arg0, 0, arg1, diff, fparg2, fparg1, arg2, 1);
-        func_001E71FC(&D_007A3D80, 1, -1, 1, 0, reinterpret_cast<CmnITask *>(task), 0, slot, 0x11);
+        func_001E71FC(&D_007A3D80, 1, -1, 1, 0, (CmnITask *)task, 0, slot, 0x11);
     }
 }
 
@@ -3080,18 +3045,18 @@ TskFrameFunc::~TskFrameFunc()
 void TskFrameFunc::term()
 {
     TskFrameFunc *arg0 = this;
-    void *temp_v0;
-    void *temp_v0_2;
+    MnuSub104 *temp_v0;
+    MnuSub104 *temp_v0_2;
 
     if (arg0->m_type == 8) {
-        temp_v0 = arg0->m_unk18;
+        temp_v0 = arg0->m_mnuSub;
         if (temp_v0 != 0) {
-            func_001A074C((MnuSub104 *)temp_v0);
-            temp_v0_2 = arg0->m_unk18;
+            func_001A074C(temp_v0);
+            temp_v0_2 = arg0->m_mnuSub;
             if (temp_v0_2 != 0) {
-                func_001A0684((MnuSub104 *)temp_v0_2, 3);
+                func_001A0684(temp_v0_2, 3);
             }
-            arg0->m_unk18 = 0;
+            arg0->m_mnuSub = 0;
         }
     }
 }
@@ -3103,7 +3068,7 @@ int TskFrameFunc::exec(int, int, void *)
     return (arg0->*(arg0->m_func))();
 }
 
-extern "C" int Xiiiii_func_001311BC(int, int, int, int) asm("func_001311BC");
+extern "C" void func_001311BC(MagScene *, int, int, int);
 extern "C" int func_001F27E0(TskFrameFunc *arg0)
 {
     int arr[8];
@@ -3112,9 +3077,8 @@ extern "C" int func_001F27E0(TskFrameFunc *arg0)
     case 0:
     {
         int t = arg0->m_param.i[0] / 2;
-        int off = 0x12540;
         arg0->m_cnt = t;
-        Xiiiii_func_001311BC((int)&D_006E9840 + off, t, 7, 0);
+        func_001311BC(D_006E9840.getScene(), t, 7, 0);
         arg0->m_step++;
         break;
     }
@@ -3122,15 +3086,14 @@ extern "C" int func_001F27E0(TskFrameFunc *arg0)
         if (--arg0->m_cnt != -1) {
             return 0;
         } else {
-            int off = 0x12540;
-            int p = (int)&D_006E9840 + off;
-            func_00131184((MagScene *)p, 0, 7, 0);
+            MagScene *p = D_006E9840.getScene();
+            func_00131184(p, 0, 7, 0);
             int t = arg0->m_param.i[0] / 2;
             arr[0] = 1;
             arr[2] = t;
             arr[1] = 2;
             arg0->m_cnt = t;
-            func_001311F4((MagScene *)p, (int *)arr);
+            func_001311F4(p, (int *)arr);
             arg0->m_step = 0x63;
         }
         break;
@@ -3148,12 +3111,11 @@ extern "C" int func_001F2920(TskFrameFunc *arg0)
     case 0:
     {
         int t = arg0->m_param.i[0] / 4;
-        int off = 0x12540;
         arr[2] = t;
         arr[0] = 1;
         arr[1] = 6;
-        int p = (int)&D_006E9840 + off;
-        func_001311F4((MagScene *)p, (int *)arr);
+        MagScene *p = D_006E9840.getScene();
+        func_001311F4(p, (int *)arr);
         arg0->m_step++;
         arg0->m_cnt = arg0->m_param.i[0] / 2;
         break;
@@ -3162,14 +3124,13 @@ extern "C" int func_001F2920(TskFrameFunc *arg0)
         if (arg0->m_cnt-- > 0) {
             return 0;
         } else {
-            int off = 0x12540;
-            int p = (int)&D_006E9840 + off;
+            MagScene *p = D_006E9840.getScene();
             arg0->m_cnt = arg0->m_param.i[0] / 2;
             arr[0] = 1;
             arr[1] = 0;
             arr[2] = 0;
-            func_001311F4((MagScene *)p, (int *)arr);
-            func_00131184((MagScene *)p, arg0->m_cnt, 7, 0);
+            func_001311F4(p, (int *)arr);
+            func_00131184(p, arg0->m_cnt, 7, 0);
             arg0->m_step = 0x63;
         }
         break;
@@ -3186,9 +3147,8 @@ extern "C" int func_001F2A84(TskFrameFunc *arg0)
     case 0:
     {
         int t = arg0->m_param.i[0] / 2;
-        int off = 0x12540;
         arg0->m_cnt = t;
-        Xiiiii_func_001311BC_loc((int)&D_006E9840 + off, t, 7, 0);
+        func_001311BC(D_006E9840.getScene(), t, 7, 0);
         arg0->m_step++;
         break;
     }
@@ -3196,15 +3156,14 @@ extern "C" int func_001F2A84(TskFrameFunc *arg0)
         if (arg0->m_cnt-- > 0) {
             return 0;
         } else {
-            int off = 0x12540;
-            int p = (int)&D_006E9840 + off;
-            func_00131184((MagScene *)p, 0, 7, 0);
+            MagScene *p = D_006E9840.getScene();
+            func_00131184(p, 0, 7, 0);
             int t = arg0->m_param.i[0] / 2;
             arr[0] = 2;
             arr[1] = 2;
             arg0->m_cnt = t;
             arr[2] = t;
-            func_001311F4((MagScene *)p, (int *)arr);
+            func_001311F4(p, (int *)arr);
             arg0->m_step = 0x63;
         }
         break;
@@ -3224,9 +3183,8 @@ extern "C" int func_001F2BCC(TskFrameFunc *arg0)
         arr[0] = 2;
         arr[1] = 6;
         arr[2] = t;
-        int offset = offsetof(MagSystem, m_scene);
-        int scene = (int)&D_006E9840 + offset;
-        func_001311F4((MagScene *)scene, arr);
+        MagScene *scene = D_006E9840.getScene();
+        func_001311F4(scene, arr);
         arg0->m_step++;
         arg0->m_cnt = arg0->m_param.i[0] / 2;
         break;
@@ -3235,14 +3193,13 @@ extern "C" int func_001F2BCC(TskFrameFunc *arg0)
         if (arg0->m_cnt-- > 0) {
             return 0;
         } else {
-            int offset = offsetof(MagSystem, m_scene);
-            int scene = (int)&D_006E9840 + offset;
+            MagScene *scene = D_006E9840.getScene();
             arg0->m_cnt = arg0->m_param.i[0] / 2;
             arr[0] = 2;
             arr[1] = 0;
             arr[2] = 0;
-            func_001311F4((MagScene *)scene, arr);
-            func_00131184((MagScene *)scene, arg0->m_cnt, 7, 0);
+            func_001311F4(scene, arr);
+            func_00131184(scene, arg0->m_cnt, 7, 0);
             arg0->m_step = 0x63;
         }
         break;
@@ -3602,9 +3559,9 @@ INCLUDE_ASM("asm/nonmatchings/unk/TskMsgMan", func_001F34C8);
 
 extern "C" int func_001F370C(TskFrameFunc *arg0)
 {
-    if (func_001A06D4((MnuSub104 *)arg0->m_unk18,
+    if (func_001A06D4(arg0->m_mnuSub,
                           (int)MagSystem::m_current_system + 0x40) != 0) {
-        D_007B205C->m_unkB4 = func_001A0BA0((MnuSub104 *)arg0->m_unk18);
+        D_007B205C->m_unkB4 = func_001A0BA0(arg0->m_mnuSub);
         return 1;
     }
     return 0;
@@ -3793,8 +3750,7 @@ extern "C" int func_001F3C44(TskFrameFunc *arg0)
         stack[5] = f5;
         stack[6] = f6;
         stack[7] = f7;
-        int off = 0x12540;
-        func_00143D7C((int)&D_006E9840 + off, stack, 0);
+        func_00143D7C((int)D_006E9840.getScene(), stack, 0);
         arg0->m_cnt++;
         return 0;
     }
@@ -3898,7 +3854,7 @@ int TskGenFrameFunc::exec(int, int, void *)
 
 extern "C" int func_001F415C(TskGenFrameFunc *arg0)
 {
-    func_0017F8FC((SndMan *)&D_007B2580, arg0->m_param);
+    func_0017F8FC(&D_007B2580, arg0->m_param);
     return 1;
 }
 
@@ -3950,16 +3906,15 @@ int TskSysFunc::exec(int, int, void *)
 
 extern "C" int func_001F42C4(TskSysFunc *arg0)
 {
-    int new_var;
+    int level;
     switch (arg0->m_step) {
     case 0x64: {
-        char *base = (char *)&D_006FBD80;
-        char *p = base + 0x42BB0;
-        *(volatile int *)(p + 0x93C) = arg0->m_unk18;
-        new_var = arg0->m_unk1C;
-        if (*(volatile int *)(p + 0x944) == 0) {
-            *(volatile int *)(p + 0x94C) = new_var;
-            *(volatile int *)(p + 0x944) = 1;
+        volatile S2dMes *mes = D_006FBD80.getS2dMes();
+        mes->m_unk93C = arg0->m_unk18;
+        level = arg0->m_unk1C;
+        if (mes->m_unk944 == 0) {
+            mes->m_unk94C = level;
+            mes->m_unk944 = 1;
         }
         arg0->m_step = 0x65;
         arg0->m_cnt = arg0->m_unk24;
@@ -3968,18 +3923,17 @@ extern "C" int func_001F42C4(TskSysFunc *arg0)
     case 0x65:
         if (arg0->m_cnt-- <= 0) {
             unsigned int val = arg0->m_unk20;
-            char *base = (char *)&D_006FBD80;
-            char *p = base + 0x42BB0;
-            if (*(volatile int *)(p + 0x944) == 1) {
-                *(volatile int *)(p + 0x94C) = val;
-                *(volatile int *)(p + 0x944) = 0;
+            volatile S2dMes *mes = D_006FBD80.getS2dMes();
+            if (mes->m_unk944 == 1) {
+                mes->m_unk94C = val;
+                mes->m_unk944 = 0;
             }
             return 1;
         }
         break;
     }
-    new_var = 0;
-    return new_var;
+    level = 0;
+    return level;
 }
 
 extern "C" void func_001F438C(TskMovie *arg0, const char *arg1)
@@ -3988,16 +3942,16 @@ extern "C" void func_001F438C(TskMovie *arg0, const char *arg1)
     int v = 1;
     *(void **)arg0 = vtbl_TskMovie;
     Xv_func_001E6734((int)&D_007812C0 + off, 0x1D, 1, 0x40, 0, -1);
-    func_0017F5E8((SndMan *)&D_007B2580, 8);
+    func_0017F5E8(&D_007B2580, 8);
     arg0->m_unk04 = 0;
     char *s = arg0->m_fileName;
     strncpy(s, arg1, 0x40);
-    char *base = (char *)&D_006FBD80;
-    func_00191E58((S2dMes *)(int)(base + 0x42BB0), 3, 0x1E);
+    MagScene *scene = &D_006FBD80;
+    func_00191E58(&scene->m_s2dMes, 3, 0x1E);
     arg0->m_step = 0x64;
     int *p = &D_007B2060->m_flags;
     *p |= 0x08000000;
-    ((S2dMan *)(int)(base + 0x84AA8))->playMovie((const char *)s);
+    scene->getS2dMan()->playMovie((const char *)s);
     MagSystem::m_v_rate = v;
 }
 
@@ -4012,8 +3966,7 @@ void TskMovie::term()
 
     *p &= 0xF7FFFFFF;
     func_001CF95C(&D_007812C0);
-    char *base = (char *)&D_006FBD80;
-    ((S2dMan *)(int)(base + 0x84AA8))->closeMovie();
+    D_006FBD80.getS2dMan()->closeMovie();
     int v = 2;
     MagSystem::m_v_rate = v;
 }
@@ -4130,20 +4083,6 @@ extern "C" int func_001F4910()
 }
 
 
-struct __attribute__((aligned(8))) TskSeq48 {
-    int unk0;
-    int unk4;
-    long long unk8;
-    float unk10;
-    int unk14;
-    long long unk18;
-    long long unk20;
-    long long unk28;
-};
-static inline void setSeq48(int ptr, struct TskSeq48 val)
-{
-    *(struct TskSeq48 *)(ptr + 0x150) = val;
-}
 extern "C" int func_001F4918(TskSeqEvent *arg0)
 {
     int prev = arg0->m_frameCnt++;
@@ -4151,11 +4090,11 @@ extern "C" int func_001F4918(TskSeqEvent *arg0)
         if (func_001D046C(&D_007812C0, arg0->m_obj->getOID()) != 0) {
             float ratio = (float)arg0->m_frameCnt / (float)arg0->m_frameMax;
             arg0->m_unk4C = ratio;
-            struct TskSeq48 s;
-            s.unk0 = 2;
-            s.unk4 = 4;
-            s.unk10 = arg0->m_colScaleDist * ratio;
-            setSeq48((int)arg0->m_obj, s);
+            tagColParam::Quad col;
+            col.m_type = 2;
+            col.m_count = 4;
+            col.m_size = arg0->m_colScaleDist * ratio;
+            arg0->m_obj->setColPrmImdy(*(tagColParam *)&col);
             return 0;
         }
     }
@@ -4180,9 +4119,8 @@ extern "C" void func_001F4A24(TskMsgMan *arg0, const char *arg1, int arg2, GamMs
     int temp_v0_2;
     register int var_s1 PS2_REG("$17");
     char *text;
-    register int temp_s0_2 PS2_REG("$16");
+    register MagScene *scene PS2_REG("$16");
 
-    int off = 0x12540;
     var_s1 = 1;
     sub0 = arg0->m_sub;
     cur = sub0;
@@ -4201,25 +4139,25 @@ extern "C" void func_001F4A24(TskMsgMan *arg0, const char *arg1, int arg2, GamMs
     strncpy(arg0->m_text + strlen(text), arg1, 0x200);
     arg0->m_rect = *arg3;
     arg0->m_msgPtr = text;
-    temp_s0_2 = (int)&D_006E9840 + off;
+    scene = D_006E9840.getScene();
     arg0->m_mode = arg5;
     arg0->m_cnt = 0;
-    temp_v0_2 = func_00134730((MagScene *)temp_s0_2, arg3->m_h, arg3->m_unk10, arg3->m_unk18, -1);
+    temp_v0_2 = func_00134730(scene, arg3->m_h, arg3->m_unk10, arg3->m_unk18, -1);
     arg0->m_time = arg6;
     arg0->m_window_no = temp_v0_2;
     arg0->m_cnt = 0;
     arg3->m_w = 0x8001;
     D_006E9840.func_00118980(arg0->m_window_no, arg3->m_x, arg3->m_y, 0x8001, arg3->m_h, arg3->m_unk10);
-    func_00134CD0((MagScene *)temp_s0_2, arg0->m_window_no, 0, 0, arg3->m_h, arg3->m_unk10);
+    func_00134CD0(scene, arg0->m_window_no, 0, 0, arg3->m_h, arg3->m_unk10);
     temp_a1 = arg0->m_window_no;
     if (arg4 != 0) {
-        func_00135494((MagScene *)temp_s0_2, temp_a1, 1);
-        func_00135418((MagScene *)temp_s0_2, arg0->m_window_no, 0);
+        func_00135494(scene, temp_a1, 1);
+        func_00135418(scene, arg0->m_window_no, 0);
     } else {
-        func_00135494((MagScene *)temp_s0_2, temp_a1, 0);
-        func_00135418((MagScene *)temp_s0_2, arg0->m_window_no, 1);
+        func_00135494(scene, temp_a1, 0);
+        func_00135418(scene, arg0->m_window_no, 1);
     }
-    X_func_00135594_50b8((int)&D_006E9840 + off, arg0->m_window_no);
+    func_00135594(D_006E9840.getScene(), arg0->m_window_no);
     func_0018741C(sub0);
     func_001874F4((int)sub0, arg0->m_window_no, (int)arg0->m_msgPtr, arg3->m_unk14);
     print4a((int) "TskMsgMan::TskMsgMan \n");
@@ -4256,13 +4194,13 @@ extern "C" void dtor_9TskMsgMan(TskMsgMan *arg0, int arg1)
 void TskMsgMan::term()
 {
     TskMsgMan *arg0 = this;
-    char *base = (char *)&D_006E9840;
+    MagSystem *sys = &D_006E9840;
 
     func_00187464(arg0->m_sub);
-    char *scene = base + 0x12540;
-    func_001351B0((MagScene *)scene, (unsigned int)arg0->m_window_no, 1);
-    Xiiu_func_00135594((int)scene, (unsigned int)arg0->m_window_no);
-    func_001348B0((MagScene *)scene, (unsigned int)arg0->m_window_no);
+    MagScene *scene = &sys->m_scene;
+    func_001351B0(scene, (unsigned int)arg0->m_window_no, 1);
+    func_00135594(scene, (unsigned int)arg0->m_window_no);
+    func_001348B0(scene, (unsigned int)arg0->m_window_no);
     arg0->m_mode = 0;
 }
 
@@ -4271,10 +4209,10 @@ void TskMsgMan::pause(bool arg1)
     TskMsgMan *arg0 = this;
     unsigned int no = (unsigned int)arg0->m_window_no;
     if (arg1 != 0) {
-        pause_v2(no, (char *)&D_006E9840);
+        pause_v2(no, &D_006E9840);
         return;
     }
-    resume_v2(no, (char *)&D_006E9840);
+    resume_v2(no, &D_006E9840);
 }
 
 static inline unsigned int padTrigU_04(int p) { return ((const BedPad *)p)->m_trigger; }
@@ -4325,31 +4263,30 @@ int TskMsgMan::exec(int, int, void *)
 extern "C" void func_001F50B8(TskMsgMan *arg0, const char *arg1, int arg2, int arg3, int arg4)
 {
     MsgWin *sub = arg0->m_sub;
-    int off = 0x12540;
-    int scene;
+    MagScene *scene;
     unsigned int no;
 
     strncpy(arg0->m_text, arg1, 0x200);
     arg0->m_msgPtr = arg1;
     arg0->m_unk208 = arg2;
     func_00187464(sub);
-    scene = (int)&D_006E9840 + off;
-    func_001351B0((MagScene *)scene, (unsigned int)arg0->m_window_no, 1);
-    X_func_00135594_50b8(scene, (unsigned int)arg0->m_window_no);
-    func_001348B0((MagScene *)scene, (unsigned int)arg0->m_window_no);
+    scene = D_006E9840.getScene();
+    func_001351B0(scene, (unsigned int)arg0->m_window_no, 1);
+    func_00135594(scene, (unsigned int)arg0->m_window_no);
+    func_001348B0(scene, (unsigned int)arg0->m_window_no);
     arg0->m_rect.m_w = 0x8001;
-    no = func_00134730((MagScene *)scene, arg0->m_rect.m_h, arg0->m_rect.m_unk10, arg0->m_rect.m_unk18, -1);
+    no = func_00134730(scene, arg0->m_rect.m_h, arg0->m_rect.m_unk10, arg0->m_rect.m_unk18, -1);
     arg0->m_window_no = no;
     D_006E9840.func_00118980(no, arg0->m_rect.m_x, arg0->m_rect.m_y, arg0->m_rect.m_w, arg0->m_rect.m_h, arg0->m_rect.m_unk10);
-    func_00134CD0((MagScene *)scene, (unsigned int)arg0->m_window_no, 0, 0, arg0->m_rect.m_h, arg0->m_rect.m_unk10);
+    func_00134CD0(scene, (unsigned int)arg0->m_window_no, 0, 0, arg0->m_rect.m_h, arg0->m_rect.m_unk10);
     if (arg4 != 0) {
-        func_00135494((MagScene *)scene, (unsigned int)arg0->m_window_no, 1);
-        func_00135418((MagScene *)scene, (unsigned int)arg0->m_window_no, 0);
+        func_00135494(scene, (unsigned int)arg0->m_window_no, 1);
+        func_00135418(scene, (unsigned int)arg0->m_window_no, 0);
     } else {
-        func_00135494((MagScene *)scene, (unsigned int)arg0->m_window_no, 0);
-        func_00135418((MagScene *)scene, (unsigned int)arg0->m_window_no, 1);
+        func_00135494(scene, (unsigned int)arg0->m_window_no, 0);
+        func_00135418(scene, (unsigned int)arg0->m_window_no, 1);
     }
-    X_func_00135594_50b8((int)&D_006E9840 + off, (unsigned int)arg0->m_window_no);
+    func_00135594(D_006E9840.getScene(), (unsigned int)arg0->m_window_no);
     func_0018741C(sub);
     func_001874F4((int)sub, 0, (int)arg0->m_msgPtr, arg0->m_rect.m_unk14);
 }
@@ -4414,19 +4351,18 @@ extern "C" int func_001F5410(unsigned int arg0, unsigned int arg1, int arg2, flo
     TskVec4 pos0;
     TskVec4 pos1;
     UtlHitLine hit;
-    DogActorStub *actor = (DogActorStub *)((char *)&D_006FE6A0 + func_001CBE38(&D_007812C0, arg0) * 0x4D0);
+    DogActor *actor = &D_006FE6A0[func_001CBE38(&D_007812C0, arg0)];
 
-    if (actor->unk11C == 0) {
+    if (actor->m_i3r_root == 0) {
         ror_assert(D_002FE698, 0x131, D_002FE6A8);
     }
     if (arg2 == 0) {
         ror_assert(D_002FE698, 0x131, D_002FE6B8);
     }
-    int idx = func_0022B3D8((void *)actor->unk11C, (const char *)arg2);
+    int idx = func_0022B3D8(actor->m_i3r_root, (const char *)arg2);
     pos0.f[0] = pos0.f[1] = pos0.f[2] = 0.0f;
     pos0.f[3] = 1.0f;
-    struct DogVtblEntry *vt = (struct DogVtblEntry *)(actor->vtbl94 + 0x90);
-    vt->fn((void *)((char *)actor + vt->delta), pos0.f, idx);
+    actor->vfunc18(*(DogVector *)&pos0, idx);
     func_001D05F4(&D_007812C0, arg1, (float *)&pos1);
     pos1.f[3] = 50.0f;
     pos0.f[3] = fparg0;
@@ -4440,28 +4376,27 @@ extern "C" int func_001F5410(unsigned int arg0, unsigned int arg1, int arg2, flo
 
 extern "C" int func_001F5558(unsigned int arg0, float *arg1, int arg2)
 {
-    DogActorStub *actor = (DogActorStub *)func_001CBDB8(&D_007812C0, arg0);
+    DogActor *actor = (DogActor *)func_001CBDB8(&D_007812C0, arg0);
     if (actor == 0) {
         return 0;
     }
     if (D_007812C0.m_sysFlg2 & 0x3000) {
         return 0;
     }
-    if (actor->unk11C == 0) {
+    if (actor->m_i3r_root == 0) {
         ror_assert(D_002FE698, 0x131, D_002FE6A8);
     }
     if (arg2 == 0) {
         ror_assert(D_002FE698, 0x131, D_002FE6B8);
     }
-    int idx = func_0022B3D8((void *)actor->unk11C, (const char *)arg2);
+    int idx = func_0022B3D8(actor->m_i3r_root, (const char *)arg2);
     if (idx < 0) {
         return 0;
     }
     float vec[4];
     vec[0] = vec[1] = vec[2] = 0.0f;
     vec[3] = 1.0f;
-    struct DogVtblEntry *vt = (struct DogVtblEntry *)(actor->vtbl94 + 0x90);
-    vt->fn((void *)((char *)actor + vt->delta), vec, idx);
+    actor->vfunc18(*(DogVector *)vec, idx);
     arg1[0] = vec[0];
     arg1[1] = vec[1];
     arg1[2] = vec[2];

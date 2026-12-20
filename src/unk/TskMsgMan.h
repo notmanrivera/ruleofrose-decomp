@@ -15,6 +15,11 @@
 //   tools/layouts.py. Exact original member names: m_window_no (printf in
 //   func_001F4A24), m_colScaleDist (set_col_scale_dist__11TskSeqEventf),
 //   m_step (ret_step__8TskMovie). Other names are ours.
+// - Pointer members typed by their uses in unk/TskMsgMan.cpp (task 25):
+//   m_mtnTask (TskMoveTypeRound, TskChrRot) is the TskMtnMove whose m_unk6C
+//   they set, m_taskSlot (TskMoveSecta) points at ACHRstat::m_unk3E0,
+//   TskChrRot::m_achr's m_mtnTaskID gives m_mtnTask, TskFrameFunc::m_mnuSub
+//   is the MnuSub104 its type-8 step drives.
 // - Object sizes: __builtin_new call sites across asm/ (all multiples of 0x40).
 #ifndef UNK_TSKMSGMAN_H
 #define UNK_TSKMSGMAN_H
@@ -23,6 +28,11 @@
 #include "game/gamtrg.h"
 #include "game/gamman.h"
 #include "msg/msgman.h"
+
+class TskMtnMove;
+class DogActor;
+class ACHRstat;
+struct MnuSub104;
 
 #ifdef TARGET_PS2
 #pragma interface
@@ -93,7 +103,7 @@ public:
     TskVec4 m_pos;                      // +0x40
     TskVec4 m_rot;                      // +0x50
     int (TskMoveTypeRound::*m_func)();  // +0x60
-    int m_unk68;                        // +0x68
+    TskMtnMove *m_mtnTask;              // +0x68: the actor's motion task (its yaw is set here)
     unsigned char m_pad6C[0x4];
     TskVec4 m_prevPos;                  // +0x70
 
@@ -187,7 +197,7 @@ public:
     ObjStat *m_obj;                     // +0x04
     unsigned int m_oid;                 // +0x08
     int m_unk0C;                        // +0x0C
-    int m_unk10;                        // +0x10
+    int *m_taskSlot;                    // +0x10: &ACHRstat::m_unk3E0, the task ID term() stops
     int m_unk14;                        // +0x14
     int m_unk18;                        // +0x18
     int m_unk1C;                        // +0x1C
@@ -325,9 +335,9 @@ public:
     int m_unk40;                        // +0x40
     int m_unk44;                        // +0x44
     float m_unk48;                      // +0x48
-    int m_unk4C;                        // +0x4C
-    int m_unk50;                        // +0x50
-    int m_unk54;                        // +0x54
+    TskMtnMove *m_mtnTask;              // +0x4C: the actor's motion task (ACHRstat::m_mtnTaskID)
+    DogActor *m_actor;                  // +0x50
+    ACHRstat *m_achr;                   // +0x54
     int (TskChrRot::*m_func)();         // +0x58
     unsigned char m_pad60[0x20];
 
@@ -345,7 +355,7 @@ public:
     int (TskFrameFunc::*m_func)();      // +0x08
     int m_step;                         // +0x10
     int m_cnt;                          // +0x14
-    void *m_unk18;                      // +0x18
+    MnuSub104 *m_mnuSub;                // +0x18: type 8 only; term() closes it
     unsigned char m_pad1C[0x4];
     union {
         int i[17];
