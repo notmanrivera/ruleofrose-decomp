@@ -2976,8 +2976,6 @@ unsigned long long *func_0021E8F8(unsigned long long *thePacket, I3dRenderStage 
     return func_0021E1D8(thePacket, theStage, (const I3dMatrix *)theMatrix, 16, theColor, (const I3dVector *)points, D_00302AA8);
 }
 
-// NON_MATCHING: function MATCH, object .rodata 0x1E40 bytes vs 0x1E38
-#ifdef NON_MATCHING
 extern void func_00236990(I3dMatrix, const I3dMatrix);
 unsigned long long *func_0021E9F8(unsigned long long *thePacket, I3dRenderStage *theStage,
                                   const I3dMatrix theLocalMatrix, const I3dMatrix theWorldMatrix,
@@ -3026,9 +3024,6 @@ unsigned long long *func_0021E9F8(unsigned long long *thePacket, I3dRenderStage 
     return func_0021E1D8(thePacket, theStage, (const I3dMatrix *)matrix,
                          16, theColor, (const I3dVector *)points, D_00302AA8);
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/mw/i3d", func_0021E9F8);
-#endif
 
 INCLUDE_ASM("asm/nonmatchings/mw/i3d", func_0021EB28);
 
@@ -5036,7 +5031,14 @@ int func_00224EC0(const struct Tm2Picture *thePicture)
     return thePicture->MipMapTextures == 0;
 }
 
-INCLUDE_RODATA("asm/nonmatchings/mw/i3d", D_00302AD0);
+// Splat's D_00302AD0 starts with func_0021E9F8's 1.0f literal and its
+// alignment padding; the rest is this read-only table.
+extern const unsigned int D_00302AD0_table[38] ALIGNED(8) = {
+    0x20, 0x130, 0x130, 0x1E, 0x38, 0x38, 0x6, 0x18, 0x8, 0x20,
+    0x20, 0x20, 0x20, 0x40, 0x40, 0x40, 0x40, 0x20, 0x4D0, 0x3B0,
+    0x80, 0xA0, 0x8, 0x44, 0x18, 0x20, 0x12168, 0x12168, 0x10, 0x18,
+    0x60, 0x400, 0x400, 0x18, 0x20, 0x38, 0x0, 0x0
+};
 
 INCLUDE_RODATA("asm/nonmatchings/mw/i3d", D_00302B70);
 
