@@ -6,6 +6,9 @@
 #include "game/gamtrg.h"
 #include "game/gamman.h"
 #include "mag/magscene.h"
+#include "game/gamsnd.h"
+extern "C" int func_0016A424(float (*)[3], int, unsigned int, float);
+extern "C" void func_001FAC60(unsigned int, void *, int, int, int, unsigned int, int);
 extern "C" float func_001D4A3C(GamMan *, unsigned int, int *);
 extern "C" int func_00169B0C(const float *, const float *, float);
 extern const char D_002EF950[];
@@ -580,7 +583,51 @@ extern "C" int func_0014E3D0(ClrMain *self, float *pos, int delay, int duration,
     return ret;
 }
 
-INCLUDE_ASM("asm/nonmatchings/unk/ClrMain", func_0014E4D4);
+extern "C" int func_0014E4D4(ClrMain *self)
+{
+    int ret = 0;
+    unsigned int pcOid = D_007812C0.getPCPtr() ? D_007812C0.getPCPtr()->getOID() : 0;
+    unsigned int dogOid = D_007812C0.getDogPtr() ? D_007812C0.getDogPtr()->getOID() : 0;
+
+    for (int i = 0; i < 64; i++) {
+        if (self->m_dmgList[i].m_active != 0) {
+            if (self->m_dmgList[i].m_delay == 1) {
+                if (self->m_dmgList[i].m_kind == 0) {
+                    if (i % 20 == 0) {
+                        func_001E4EBC(D_007812C0.getGamSnd(), 0x1F010594, 0, 0, 0);
+                    }
+                } else {
+                    func_001E4EBC(D_007812C0.getGamSnd(), 0x1F010594, 0, 0, 0);
+                }
+            }
+            if (self->m_dmgList[i].m_delay > 0) {
+                self->m_dmgList[i].m_delay--;
+            } else {
+                if (self->m_dmgList[i].m_duration <= 0) {
+                    self->m_dmgList[i].m_active = 0;
+                } else {
+                    self->m_dmgList[i].m_duration--;
+                }
+                if (func_0016A424(&self->m_dmgList[i].m_pos, 1, pcOid, self->m_dmgList[i].m_radius) == 1) {
+                    ret = 1;
+                    self->m_dmgList[i].m_active = 0;
+                }
+                if (func_0016A424(&self->m_dmgList[i].m_pos, 1, dogOid, self->m_dmgList[i].m_radius) == 1) {
+                    ret = 2;
+                    self->m_dmgList[i].m_active = 0;
+                }
+            }
+        }
+    }
+
+    if (ret & 1) {
+        func_001FAC60(0xB, (void *)self->m_id, 0, 0, 0x32, pcOid, 0);
+    }
+    if (ret & 2) {
+        func_001FAC60(0xB, (void *)self->m_id, 0, 0, 0x32, dogOid, 0);
+    }
+    return ret;
+}
 
 void ClrOutUp::enter()
 {
