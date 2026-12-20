@@ -115,7 +115,8 @@ def main():
     ap.add_argument("--jobs", type=int, default=4)
     ap.add_argument("--only", help="files (or file prefixes), comma-separated")
     ap.add_argument("--budget", type=int, default=0, help="compiles per function (0: shape_perm default)")
-    ap.add_argument("--stop-stale", type=int, default=70, help="stop after this many compiles without improvement (0: off)")
+    ap.add_argument("--stop-stale", type=int, default=140,
+                    help="stop after this many compiles without improvement (0: off); 11 of the 12 past exacts came within 133 compiles")
     ap.add_argument("--list", action="store_true", help="only list the queue")
     ap.add_argument("--merge", action="store_true", help="merge verified winners in the coordinator checkout")
     a = ap.parse_args()
