@@ -73,13 +73,7 @@ struct HfmGlobalFbdSub {
 };
 
 struct HfmMain : EmyMain {
-    int m_unk204;                       // +0x204
-    int m_unk208;                       // +0x208
-    int m_unk20C;                       // +0x20C
-    int m_unk210;                       // +0x210
-    int m_unk214;                       // +0x214
-    int m_unk218;                       // +0x218
-    int m_unk21C;                       // +0x21C
+    int m_condFlags[7];                 // +0x204..+0x21F (set per state from the state table)
     unsigned char m_pad220[8];          // +0x220..+0x227
     unsigned char m_unk228;             // +0x228
     unsigned char m_pad229;             // +0x229
@@ -719,12 +713,12 @@ extern "C" void HfmMain__vfunc_04(HfmMain *self)
     int seen;
 
     if ((self->m_thinkEnable != 0) && (next = self->m_nextState, (next == -1))) {
-        if ((self->m_unk208 != 0) && (func_001442DC(self->m_id) != next)) {
+        if ((self->m_condFlags[1] != 0) && (func_001442DC(self->m_id) != next)) {
             self->m_nextState = 1;
             self->m_unk234 = func_0010423C(0x3C, 0x78);
             return;
         }
-        if ((self->m_unk20C != 0) && ((self->m_flags30 & 0x11) == 1)) {
+        if ((self->m_condFlags[2] != 0) && ((self->m_flags30 & 0x11) == 1)) {
             self->m_unk22A = self->m_unk22A + 1;
             const int tbl[6] = { 0, 10, 30, 50, 70, 100 };
             if (func_0010423C(0, 0x63) < tbl[self->m_unk22A]) {
@@ -738,21 +732,21 @@ extern "C" void HfmMain__vfunc_04(HfmMain *self)
             if (self->m_unk228 != 0) {
                 if (seen == 0) {
                     self->m_unk228 = 0;
-                    if (self->m_unk214 != 0) {
+                    if (self->m_condFlags[4] != 0) {
                         self->m_nextState = 4;
                         return;
                     }
                 }
             } else if (seen != 0) {
                 self->m_unk228 = 1;
-                if (self->m_unk210 != 0) {
+                if (self->m_condFlags[3] != 0) {
                     self->m_nextState = 3;
                     return;
                 }
             }
-            if ((self->m_unk218 != 0) && (self->isHpBelowQuarter() != 0)) {
+            if ((self->m_condFlags[5] != 0) && (self->isHpBelowQuarter() != 0)) {
                 self->m_nextState = 5;
-            } else if ((self->m_unk21C != 0) && (func_00145760(self) != 0)) {
+            } else if ((self->m_condFlags[6] != 0) && (func_00145760(self) != 0)) {
                 self->m_nextState = 6;
             }
         }
@@ -810,8 +804,6 @@ void HfmMain::execState()
 }
 
 static inline bool HfmStateBelowLimit(int state) { return state < 0xA; }
-static inline void HfmWriteFlag(char *slot, int value) { *(int *)(slot + 0x200) = value; }
-static inline void HfmWriteStateFlag(int self, int index, int value) { char *slot = (char *)((index * 4) + self); HfmWriteFlag(slot, value); }
 
 int HfmMain::enterState()
 {
@@ -836,9 +828,9 @@ int HfmMain::enterState()
     base += self->m_curState * count;
     for (int i = 0; i < count; ++i) {
         if (base[i] != 0) {
-            HfmWriteStateFlag((int)((char *)self + 4), i, 1);
+            self->m_condFlags[i] = 1;
         } else {
-            HfmWriteStateFlag((int)((char *)self + 4), i, 0);
+            self->m_condFlags[i] = 0;
         }
     }
     return 0;
