@@ -1625,5 +1625,28 @@ def permuter_real_verification_requires_the_target_function():
     assert not object_ok(result, "f")
 
 
+@case
+def orca_batch_moves_after_one_empty_merge_and_stops_after_two():
+    import shutil
+    import subprocess
+    script = Path(__file__).resolve().parent.parent / "tools/orca/next_batch.sh"
+    if not script.exists() or not shutil.which("sh"):
+        return  # operations files are also distributed in the private repo
+    text = script.read_text(encoding="utf8")
+    busy = text[text.index("busy_default() {"):text.index("\nbusy_default\n")]
+    policy = text[text.index('  # Log skipped functions before dropping'):text.index('\nfi\n\n# 3. Pick')]
+    setup = "NAME=antigravity; AGENT=gemini; BUSY='esc to cancel'; busy_default; "
+    r = subprocess.run(["sh", "-c", busy + "\n" + setup + "printf '%s\\n' '· 2 task(s)' | grep -E \"$BUSY\""],
+                       capture_output=True, text=True)
+    assert r.returncode == 0, r.stderr
+    for zero in (0, 1):
+        setup = f"save() {{ :; }}; ZERO={zero}; STATUS=idle; ncommit=0; ROUND=1; drop_file=1; FILE=unk/t; DROPPED=; FZERO=1; NAME=test;\n"
+        r = subprocess.run(["sh", "-c", setup + policy + '\nprintf "%s %s %s\\n" "$ZERO" "$DROPPED" "$FILE"'],
+                           capture_output=True, text=True)
+        assert r.returncode == (0 if zero == 0 else 6), r.stderr
+        if zero == 0:
+            assert r.stdout.strip() == "1 unk/t"
+
+
 if __name__ == "__main__":
     sys.exit(1 if FAILS else 0)
