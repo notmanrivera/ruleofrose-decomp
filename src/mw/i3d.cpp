@@ -6678,8 +6678,6 @@ INCLUDE_ASM("asm/nonmatchings/mw/i3d", func_0022A050);
 
 INCLUDE_ASM("asm/nonmatchings/mw/i3d", func_0022A448);
 
-// NON_MATCHING: missing 8 bytes of .rodata padding after jtbl_00303938
-#ifdef NON_MATCHING
 unsigned long long *func_0022A638(unsigned long long *thePacket, const I3rRenderItemInfo *theInfo)
 {
     unsigned int mode = theInfo->m_unk24;
@@ -6747,9 +6745,10 @@ void func_0022A6C0(I3rItemPointerList *theList)
         theList->m_unk08 = (void *)((__SIZE_TYPE__)theList->m_unk08 - (__SIZE_TYPE__)theList);
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/mw/i3d", func_0022A638);
-#endif
+
+// The game's switch table for func_0022A638 is followed by eight zero bytes
+// before D_003039D0 (two unused table words; splat includes them in jtbl_00303938).
+extern const unsigned int jtbl_00303938_pad[2] ALIGNED(8) = { 0, 0 };
 
 void func_0022A730(I3rItemPointerList *theList)
 {
