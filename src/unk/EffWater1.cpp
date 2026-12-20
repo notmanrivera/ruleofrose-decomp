@@ -893,8 +893,9 @@ extern "C" int liveExec__9EffCloud1(EffCloud1 *arg0)
     return 1;
 }
 
-// NON_MATCHING: 16/187 differ, 1 reloc differs, 16 edits
+// NON_MATCHING: 6/187 differ, 6 edits
 #ifdef NON_MATCHING
+#include "mag/magscene.h"
 struct EffCloudFog {
     unsigned char m_pad00[0x10];
     float m_near;
@@ -911,8 +912,8 @@ extern "C" int EffCloud1__vfunc_08(EffCloud1 *arg0, EffRenderParam *arg1, int ar
         return arg3;
     }
     EffVec4A8 color = *(EffVec4A8 *)&arg0->m_color;
-    float dist = func_0016FF18(D_00298E08 + 0x2AB70, &arg0->m_pos);
-    EffCloudFog *fog = (EffCloudFog *)(D_00298E08 + 0x2AAE0);
+    float dist = func_0016FF18((int)&((MagScene *)D_00298E08)->m_soundTransform, &arg0->m_pos);
+    EffCloudFog *fog = (EffCloudFog *)(((MagScene *)D_00298E08)->m_unk2AA90 + 0x50);
     if (fog->m_far <= dist) {
         color.w = 0.0f;
     } else if (fog->m_near < dist) {
@@ -926,15 +927,19 @@ extern "C" int EffCloud1__vfunc_08(EffCloud1 *arg0, EffRenderParam *arg1, int ar
     EffMat4 mat;
     arg3 = func_0021B5A0(func_0021B550(arg3, 0x42, 0x44), arg1->m_unk08);
     arg3 = func_0021B4F8(arg3, func_0021B260(arg2, 0));
+    int q = arg1->m_unk08;
     v = D_002F2EB0;
-    arg3 = func_0021E488(func_0021E5A0(arg3, arg1->m_unk08, 1), &v);
-    MfCam *cam = (MfCam *)(D_00298E08 + 0x2AB70);
+    arg3 = func_0021E488(func_0021E5A0(arg3, q, 1), &v);
+    DogEntityEx *cam = &((MagScene *)D_00298E08)->m_soundTransform;
     cam->transform();
-    mat = cam->m_mat;
+    mat = *(EffMat4 *)cam->m_mat;
     EffVec4A8 scale;
-    scale.x = scale.y = arg0->m_radius;
-    scale.z = scale.w = 1.0f;
-    v = scale;
+    scale.y = scale.x = arg0->m_radius;
+    scale.w = scale.z = 1.0f;
+    long long high = *(long long *)&scale.z;
+    long long low = *(long long *)&scale.x;
+    *(long long *)&v.z = high;
+    *(long long *)&v.x = low;
     func_0016FD4C(&mat, effWrapAngle((float)(arg0->m_tick + arg0->m_seed) * 0.0034906578f));
     func_00237A40(&mat, &mat, &v);
     float alpha = color.w;
