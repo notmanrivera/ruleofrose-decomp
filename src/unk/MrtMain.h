@@ -124,9 +124,7 @@ int func_00165A68(EmyMain *);
 int func_00165AA8(EmyMain *);
 int func_00165D7C(EmyMain *);
 void func_00166AD0(EmyOut *);
-void func_00166DA4(EmyOut *, int);
 int func_00166F50(EmyOut *, int, float);
-int func_001679B4(EmyOut *, int, int, float, float);
 void func_001680A0(EmyOut *, int, int);
 int func_0017F8FC(SndMan *, int);
 

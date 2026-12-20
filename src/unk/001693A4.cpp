@@ -49,7 +49,6 @@ extern "C" void func_001D859C(GamTrg0 *, int);
 extern "C" int func_0010423C(int theMin, int theMax);
 extern "C" int func_00180CA8(SndMan *, int);
 extern "C" int func_00180EA8(SndMan *, int);
-extern "C" void func_00166B74(EmyOutView *, float *);
 extern "C" int func_001665B8(EmyMain *, int);
 extern "C" int func_001D8778(GamTrg0 *, int);
 extern SndMan D_007B2580;
@@ -108,7 +107,7 @@ void EmyOut::setVoiceWait(int theWait)
 extern "C" int func_001694CC(EmyOut *arg0, int arg1)
 {
     EffVec4 pos;
-    func_00166B74((EmyOutView *)arg0, &pos.x);
+    func_00166B74((EmyOut *)((EmyOutView *)arg0), &pos.x);
     EmyMain *owner = arg0->m_owner;
     pos.w = 0.0f;
     int oid = func_001665B8(owner, arg1);

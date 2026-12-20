@@ -4,7 +4,6 @@
 #include "mag/magsystem.h"
 #include "game/gamtrg.h"
 #include "game/gamman.h"
-extern "C" void func_00166B74(EmyOut *, float *);
 extern "C" float func_0026CB00(float, float);
 static inline float fshWrapAngle(float a)
 {
@@ -210,13 +209,9 @@ extern "C" int func_00165D7C(...);
 extern "C" int func_00166004(...);
 extern "C" int func_00166198(...);
 extern "C" int func_00166AD0(...);
-extern "C" int func_00166DA4(EmyOut *, int);
 extern "C" int func_00166F50(EmyOut *, int, float);
-extern "C" int func_00167230(EmyOut *, int, float);
-extern "C" int func_001679B4(EmyOut *, int, int, float, float);
 extern "C" int func_001680A0(EmyOut *, int, int);
 extern "C" int func_001682B0(...);
-extern "C" int func_001689E8(EmyOut *);
 struct SndMan;
 extern "C" int func_00180CA8(SndMan *, int);
 extern "C" int func_00180EEC(void *, int, int);
@@ -1111,7 +1106,6 @@ void FshOutWalk::enter()
 // NON_MATCHING: 96/161 differ, 14 relocs differ (size 0x284, game 0x294), 23 edits
 #ifdef NON_MATCHING
 extern "C" void func_001577F8(FshOutWalk *, int);
-extern "C" void func_001670DC(FshOutWalk *, float *, float);
 extern "C" float func_001D7DE4(void *, float *);
 
 extern "C" int FshOutWalk__vfunc_03(FshOutWalk *self)

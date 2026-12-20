@@ -29,11 +29,7 @@ extern int D_007B2580;
 
 extern "C" void func_00165570(EmyMain *);
 extern "C" void func_00166AD0(...);
-extern "C" void func_00166DA4(EmyOut *, int);
-extern "C" void func_00167230(EmyOut *, int, float);
-extern "C" int func_001679B4(EmyOut *, int, int, float, float);
 extern "C" void func_001680A0(EmyOut *, int, int);
-extern "C" void func_001687BC(EmyOut *, int, int);
 extern "C" void func_00176CC8(void *, void *);
 extern "C" int func_00180EEC(int, int, int);
 extern "C" void func_001DA228(ACHRstat *, int, void *);

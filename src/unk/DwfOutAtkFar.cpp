@@ -11,7 +11,6 @@ struct EmyOutView;
 extern GamTaskMan D_007A3D80;
 extern "C" void func_00160998(DwfOutAtkFar *, int *);
 extern "C" void func_001DA740(ACHRstat *, int, void *);
-extern "C" void func_001683E8(EmyOutView *);
 static inline int DwfAnimDone(GamMan *world, EmyOut *obj)
 {
     int r = func_001D19A8(world, obj->m_id);
@@ -21,7 +20,6 @@ static inline int DwfAnimDone(GamMan *world, EmyOut *obj)
     return r;
 }
 #include "unk/TskAttack.h"
-extern "C" void func_00167230(EmyOut *, int, float);
 extern const unsigned short D_002F1068[];
 
 struct DwfAtkFarParam {
@@ -40,11 +38,8 @@ extern "C" float func_001044B8(float, float);
 extern "C" void func_00160D94(DwfOutWin *);
 extern "C" void func_00160E44(DwfOutWin *);
 extern "C" void func_00166AD0(...);
-extern "C" void func_00166DA4(EmyOut *, int);
-extern "C" void func_00166EB4(EmyOut *, int);
 extern "C" int func_00166F50(EmyOut *, int, float);
 extern "C" void func_001680A0(EmyOut *, int, int);
-extern "C" void func_001687BC(EmyOut *, int, int);
 extern "C" void func_00180EEC(void *, int, int);
 extern "C" void func_001DA228(ACHRstat *, int, void *);
 
@@ -114,7 +109,7 @@ extern "C" int DwfOutAtkFar__vfunc_03(DwfOutAtkFar *self)
                     func_00166F50(self, self->m_targetOid, 150.0f);
                     self->m_unk3C = 0;
                 } else {
-                    func_001683E8((EmyOutView *)self);
+                    func_001683E8((EmyOut *)((EmyOutView *)self));
                     self->m_unk3C++;
                 }
             }

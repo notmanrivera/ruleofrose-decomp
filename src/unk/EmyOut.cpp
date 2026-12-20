@@ -84,8 +84,6 @@ extern "C" int func_001442D4();
 extern "C" void func_00165280(EmyMain *, float *);
 extern "C" void func_00165570(EmyMain *);
 extern "C" void func_00166AD0(EmyOut *);
-extern "C" void func_00168478(EmyOut *);
-extern "C" void func_00168520(EmyOut *);
 extern "C" void func_0016913C(EmyOut *);
 extern "C" float func_0026CB00(float, float);
 extern "C" void func_001DA130(void *, int, int);

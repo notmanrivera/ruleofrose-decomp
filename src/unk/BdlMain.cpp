@@ -13,7 +13,6 @@ extern int _vt$10BdlOutDead;
 struct BdlOutWalk;
 extern "C" int func_0010423C(int, int);
 extern "C" void func_0014BAF8(BdlOutWalk *, float *);
-extern "C" void func_001670DC(BdlOutWalk *, float *, float);
 extern "C" void func_0014BDBC(BdlOutWalk *, int);
 
 struct BdlVtblEntry {
@@ -100,10 +99,7 @@ extern "C" int func_0014C0A4(BdlOutStared *, float *, float);
 extern "C" int func_00165734(...);
 extern "C" int func_00165794(...);
 extern "C" int func_00166AD0(...);
-extern "C" int func_00166B74(EmyOut *, void *);
-extern "C" int func_00166DA4(EmyOut *, int);
 extern "C" int func_00166F50(EmyOut *, int, float);
-extern "C" int func_001679B4(EmyOut *, int, int, float, float);
 extern "C" int func_001680A0(EmyOut *, int, int);
 extern "C" void func_001DA228(ACHRstat *, int, void *);
 extern "C" int func_001F13A8(int, int, int, int, float, float, float);

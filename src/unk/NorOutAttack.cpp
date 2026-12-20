@@ -16,7 +16,6 @@ static inline DogActor *NorGetActor(int base, int idx)
 }
 extern "C" int func_001E5250(void *, int, int, float *, int, int);
 extern "C" int func_001513EC(EmyMain *);
-extern "C" void func_00166C8C(EmyOut *, float *);
 extern "C" void func_001D89C4(void *, float *);
 extern const int D_002EFA60[];
 extern int *D_00298DD8[];
@@ -43,6 +42,9 @@ extern "C" int func_00151448(EmyMain *);
 extern "C" void func_001517E0(NorOutAttack *);
 extern "C" void func_0015195C(NorOutAttack *);
 extern "C" int func_001519B8(NorOutAttack *);
+// func_00151F1C compiles as in the game only with func_00166B74 declared
+// to return int (one load-delay nop more); emy/emy.h has it as defined, void.
+extern "C" int func_00166B74_int(EmyOut *, float *) asm("func_00166B74");
 extern "C" int func_00151F1C(NorOutAttack *);
 extern "C" int func_001520CC(NorOutAttack *);
 extern "C" void func_0015246C(NorOutAttack *);
@@ -57,12 +59,7 @@ extern "C" void func_00152E90(NorOutAttack *);
 extern "C" void func_00152F3C(NorOutAttack *);
 extern "C" int func_001536CC(void);
 extern "C" int func_00166AD0(...);
-extern "C" int func_00166B74(EmyOut *, float *);
-extern "C" int func_00166DA4(EmyOut *, int);
 extern "C" int func_00166F50(EmyOut *, int, float);
-extern "C" int func_001670DC(EmyOut *, float *, float);
-extern "C" int func_00167230(EmyOut *, int, float);
-extern "C" int func_00167D88(EmyOut *, void *, float);
 extern "C" float func_00167E38(EmyOut *);
 extern "C" int func_001680A0(EmyOut *, int, int);
 extern "C" int func_001682B0(EmyOut *);
@@ -375,7 +372,7 @@ extern "C" int func_00151F1C(NorOutAttack *self)
         if (self->m_unk28 != 0) {
             int off = 0x18E00;
             ((EmyOut *)self->m_owner->m_turnTask)->m_step = 0;
-            func_00166B74(self, pos);
+            func_00166B74_int(self, pos);
             func_001E5250((void *)((int)&D_007812C0 + off), 0x3B8, 1, pos, 0, 0);
             func_001680A0(self, 0x12, 0);
             D_007B205C->m_unk650 = 1;
@@ -543,7 +540,7 @@ extern "C" int func_00152544(NorOutAttack *self)
                 self->m_owner->m_moveTask->stop();
                 unsigned int arrived_2 = (unsigned int)self->m_moveResult;
                 if (arrived_2 == 1) {
-                    func_00167D88(self, &stack, 63.0f);
+                    func_00167D88(self, (float *)&stack, 63.0f);
                     char * tmp = (char *)&D_006FBD80;
                     func_0017C340(tmp + 0x8542C, &stack, &stack.sp10, 0, 40.0f, 0.0f);
                     if (!stack.sp14) {

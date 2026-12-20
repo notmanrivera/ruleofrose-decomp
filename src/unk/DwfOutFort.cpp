@@ -7,7 +7,6 @@ struct EmyOut;
 extern int D_002F11A8[];
 extern "C" float func_00161DA8(void);
 extern "C" int func_00161F28(DwfOutIrritate *self);
-extern "C" int func_001679B4(EmyOut *self, unsigned int, int, float, float);
 
 
 
@@ -17,9 +16,7 @@ extern unsigned short D_007A34CC;
 
 extern "C" float func_0010A650__8DogActor(void *);
 extern "C" void func_00166AD0(EmyOut *);
-extern "C" void func_00167230(EmyOut *, int, float);
 extern "C" float func_00167E38(EmyOut *);
-extern "C" void func_001687BC(EmyOut *, int, int);
 extern "C" void func_0016913C(EmyOut *);
 extern "C" float X_sinf(float) asm("sinf");
 extern "C" float X_cosf(float) asm("cosf");
@@ -208,8 +205,6 @@ INCLUDE_ASM("asm/nonmatchings/unk/DwfOutFort", func_00161E74);
 // NON_MATCHING: 64/125 differ, 2 relocs differ (size 0x1F4, game 0x1F0), 27 edits
 #ifdef NON_MATCHING
 extern int D_002F11B8[];
-extern "C" void func_00166B74(EmyOut *, float *);
-extern "C" void func_001687BC(EmyOut *, int, int);
 extern "C" int func_00166F50(EmyOut *, int, float);
 extern "C" int func_0010423C(int, int);
 extern "C" int func_00161F28(DwfOutIrritate *self)
@@ -293,7 +288,6 @@ extern "C" float func_001D7DE4(void *, float *);
 extern "C" int func_00176CC8(void *, void *);
 extern "C" void func_0016913C(EmyOut *);
 extern "C" void func_00165570(EmyMain *);
-extern "C" void func_001687BC(EmyOut *theOut, int theMtn, int theFlg);
 extern "C" void func_001DA228(ACHRstat *, int, void *);
 extern "C" int func_001042EC(int, int, int);
 extern "C" void func_001DA740(ACHRstat *, int, void *);
@@ -404,8 +398,6 @@ INCLUDE_RODATA("asm/nonmatchings/unk/DwfOutFort", D_002F11B8);
 extern int D_002F11F8[];
 extern int *D_007B205C;
 extern "C" void func_001DA740(ACHRstat *obj, int kind, void *val);
-extern "C" void func_001687BC(EmyOut *out, int mtn, int flg);
-extern "C" void func_001689E8(EmyOut *out);
 extern "C" int DwfOutDead__vfunc_03(DwfOutDead *self)
 {
     int ret = -1;

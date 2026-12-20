@@ -81,7 +81,6 @@ extern "C" int func_00166004(PigMain *);
 extern "C" int func_00166128(PigMain *);
 extern "C" int func_00166198(PigMain *);
 extern "C" int func_00166AD0(...);
-extern "C" int func_00166EB4(void *, int);
 extern "C" int func_00166F50(EmyOut *, int, float);
 extern "C" void func_001680A0(EmyOut *, int, int);
 extern "C" int func_0015ACA0(PigMain *);

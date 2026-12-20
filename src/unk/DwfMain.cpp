@@ -182,15 +182,8 @@ extern "C" int func_00166004(DwfMain *);
 extern "C" int func_00166128(DwfMain *);
 extern "C" int func_00166198(DwfMain *);
 extern "C" void func_00166AD0(EmyOut *);
-extern "C" void func_00166B74(EmyOutView *, float *);
-extern "C" void func_00166DA4(EmyOut *, int);
-extern "C" void func_00166EB4(EmyOutView *, int);
 extern "C" int func_00166F50(EmyOut *, int, float);
-extern "C" int func_001679B4(EmyOut *, int, int, float, float);
 extern "C" void func_001682B0(EmyOut *);
-extern "C" void func_001683E8(EmyOutView *);
-extern "C" void func_001687BC(EmyOut *, int, int);
-extern "C" void func_00168844(EmyOut *);
 extern "C" float func_001D7DE4(GamMan *, float *);
 extern "C" void func_001DA228(ACHRstat *, int, void *);
 extern "C" void func_001DA740(ACHRstat *, int, void *);
@@ -1540,7 +1533,7 @@ extern "C" int DwfOutWalk__vfunc_03(DwfOutWalk *self)
         targetPos[1] = func_001D7DE4(&D_007812C0, basePos);
         int ok;
         if (func_0016976C(basePos, targetPos) != 0) {
-            func_00166B74((EmyOutView *)self, curPos);
+            func_00166B74(self, curPos);
             float dx = curPos[0] - targetPos[0];
             if ((dx < 0.0f ? -dx : dx) > 100.0f) {
                 float dz = curPos[2] - targetPos[2];
@@ -1556,7 +1549,7 @@ extern "C" int DwfOutWalk__vfunc_03(DwfOutWalk *self)
             ok = 0;
         }
         if (ok) {
-            func_001670DC((EmyOutView *)self, targetPos, 0.0f);
+            func_001670DC(self, targetPos, 0.0f);
             func_0015EAA8(self, 1);
         } else {
             if (self->m_type == 2) {
@@ -1896,7 +1889,7 @@ extern "C" void DwfOutAtkNear__vfunc_02(DwfOutAtkNear *self)
     self->m_unk40 = 0;
     self->m_hitCount = 0;
     self->m_unk5C = 0;
-    func_00166EB4((EmyOutView *)self, 0x64);
+    func_00166EB4(self, 0x64);
 
     func_001DA228((ACHRstat *)self->m_objStat, 0x6A, &maxHitsVal);
     if (maxHitsVal == 0) {
@@ -2027,12 +2020,12 @@ extern "C" int func_0015F37C(DwfOutAtkNear *self)
                         if (self->m_type == 2) {
                             func_00168844(self);
                         } else {
-                            func_001683E8((EmyOutView *)self);
+                            func_001683E8(self);
                         }
                         self->m_step = 2;
                     } else {
                         self->m_step = 0;
-                        func_00166EB4((EmyOutView *)self, 100);
+                        func_00166EB4(self, 100);
                         DwfMoveRandRange(self, self->m_targetOid, self->m_range);
                     }
                 } else {
@@ -2056,12 +2049,12 @@ extern "C" int func_0015F37C(DwfOutAtkNear *self)
                 if (self->m_type == 2) {
                     func_00168844(self);
                 } else {
-                    func_001683E8((EmyOutView *)self);
+                    func_001683E8(self);
                 }
                 self->m_unk4C++;
             } else {
                 self->m_step = 0;
-                func_00166EB4((EmyOutView *)self, 100);
+                func_00166EB4(self, 100);
                 DwfMoveRandRange(self, self->m_targetOid, self->m_range);
                 self->m_unk4C = 0;
             }
@@ -2077,7 +2070,7 @@ extern "C" int func_0015F37C(DwfOutAtkNear *self)
                 self->m_unk40++;
             } else {
                 self->m_step = 0;
-                func_00166EB4((EmyOutView *)self, 100);
+                func_00166EB4(self, 100);
                 DwfMoveRandRange(self, self->m_targetOid, self->m_range);
                 self->m_unk40 = 0;
             }

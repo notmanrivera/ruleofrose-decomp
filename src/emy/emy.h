@@ -187,6 +187,34 @@ extern "C" void func_0016A594(unsigned int theOid, float *theOut);
 extern "C" void func_0016A6B4(float *theOut);
 extern "C" void func_0016A7AC(float *theOut);
 
+// EmyOut helpers defined in unk/00166AD0.cpp (which reads the object
+// through its own EmyOutView).
+extern "C" void func_00166B74(EmyOut *theOut, float *);
+extern "C" void func_00166C8C(EmyOut *theOut, float *);
+extern "C" void func_00166DA4(EmyOut *theOut, int);
+extern "C" void func_00166EB4(EmyOut *theOut, int);
+extern "C" void func_001670DC(EmyOut *theOut, float *, float);
+extern "C" void func_00167230(EmyOut *theOut, int, float);
+extern "C" int func_001672E8(EmyOut *theOut, unsigned int, float);
+extern "C" int func_0016768C(EmyOut *theOut, unsigned int);
+extern "C" int func_001677D0(EmyOut *theOut, int *, int *);
+extern "C" int func_001679B4(EmyOut *theOut, unsigned int, int, float, float);
+extern "C" int func_00167A64(EmyOut *theOut, float *, float *);
+extern "C" int func_00167CA0(EmyOut *theOut, float *, int, float, float, float);
+extern "C" void func_00167D88(EmyOut *theOut, float *, float);
+extern "C" void func_001681C8(EmyOut *theOut, int, int, float);
+extern "C" void func_0016834C(EmyOut *theOut);
+extern "C" void func_001683E8(EmyOut *theOut);
+extern "C" void func_00168478(EmyOut *theOut);
+extern "C" void func_00168520(EmyOut *theOut);
+extern "C" void func_001685C0(EmyOut *theOut, int, int);
+extern "C" void func_001687BC(EmyOut *theOut, int, int);
+extern "C" void func_00168844(EmyOut *theOut);
+extern "C" int func_001689A8(EmyOut *theOut);
+extern "C" void func_001689E8(EmyOut *theOut);
+extern "C" int func_00168A30(EmyOut *theOut, int *, int *, int *, int);
+extern "C" void func_00168EA0(EmyOut *theOut, int *, int *);
+
 struct EmyOut3C : public EmyOut {
     int m_unk38;                        // +0x38
     int m_unk3C;                        // +0x3C

@@ -55,7 +55,6 @@ extern "C" int func_00166004(GotMain *);
 extern "C" int func_00166128(GotMain *);
 extern "C" int func_00166198(GotMain *);
 extern "C" int func_00166AD0(...);
-extern "C" int func_001685C0(EmyOut *, int, int);
 extern "C" void func_001DA228(ACHRstat *, int, void *);
 extern "C" int func_001DC48C(void *, unsigned short, int, void *);
 extern "C" int func_0010423C(int, int);

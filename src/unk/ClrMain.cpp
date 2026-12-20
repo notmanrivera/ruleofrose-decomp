@@ -12,7 +12,6 @@ struct EmyOutView;
 extern SndMan D_007B2580;
 extern const int D_002EF898[];
 extern const int D_002EF8B0[];
-extern "C" void func_00166C8C(EmyOutView *, float *);
 extern "C" int func_00180EA8(SndMan *, int);
 extern "C" void func_001F627C(unsigned int, int, int, int, float, float, const char *);
 extern "C" void func_001FAC60(unsigned int, void *, int, int, int, unsigned int, int);
@@ -222,10 +221,7 @@ extern "C" int func_00165A68(ClrMain *);
 extern "C" int func_00165AA8(EmyMain *);
 extern "C" int func_00165D7C(EmyMain *);
 extern "C" void func_00166AD0(void);
-extern "C" void func_00166B74(EmyOut *, float *);
-extern "C" void func_00166DA4(EmyOut *, int);
 extern "C" int func_00166F50(EmyOut *, int, float);
-extern "C" int func_001679B4(EmyOut *, int, int, float, float);
 extern "C" void func_001680A0(EmyOut *, int, int);
 extern "C" void func_00176CC8(void *, void *);
 extern "C" void func_001D89C4(void *, float *);
@@ -874,7 +870,7 @@ extern "C" int ClrOutMove__vfunc_03(ClrOutMove *self)
             self->m_pos[0] = func_001044B8(-340.0f, 340.0f);
             self->m_pos[2] = func_001044B8(-340.0f, 340.0f);
         } else {
-            func_00166C8C((EmyOutView *)self, pcPos);
+            func_00166C8C((EmyOut *)((EmyOutView *)self), pcPos);
             func_001D890C((ObjStat *)D_007812C0.getPCPtr(), pcPos);
             func_001D890C((ObjStat *)self->m_objStat, self->m_pos);
             self->m_pos[0] = pcPos[0] + func_001044B8(-60.0f, 60.0f);

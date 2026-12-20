@@ -19,8 +19,6 @@ extern "C" int *func_001D7F48(GamMan *, float *, int);
 extern "C" int func_001F603C(int, int, int, int, float, float, int);
 extern "C" float sinf(float);
 extern "C" float cosf(float);
-extern "C" void func_00166DA4(EmyOutView *, int);
-extern "C" void func_001685C0(EmyOutView *, int, int);
 extern char D_006FE6A0 [];
 extern int D_007A3D80;
 extern char D_006FBD80[];
@@ -30,7 +28,6 @@ extern "C" void func_001D89C4(ObjStat *, float *);
 extern "C" void func_001D8A8C(ObjStat *, float *);
 extern "C" int func_001E7D7C(void *, int);
 extern "C" void func_001DA07C(ACHRstat *);
-extern "C" void func_00166B74(EmyOutView *,float*);
 extern "C" void cSub(float*,float*,float*) asm("sceVu0SubVector");
 extern "C" float func_0026CB00(float,float);
 extern "C" float func_0010A650__8DogActor(void *);
@@ -65,7 +62,6 @@ static inline float wrap_angle(float a)
     return a;
 }
 #define ABS_F(x) ((x) < 0.0f ? -(x) : (x))
-extern "C" void func_00168844(EmyOutView *);
 extern "C" int func_001442DC(int);
 // Translated mechanically from m2c drafts: only what matches byte for byte.
 extern "C" int func_00162B14(...);
@@ -73,8 +69,9 @@ extern "C" int X_func_001680A0(...) asm("func_001680A0");
 extern "C" int func_00180EA8(...);
 extern int D_007B2580;
 
-extern "C" void func_00166AD0(EmyOutView *arg0)
+extern "C" void func_00166AD0(EmyOut *theOut)
 {
+    EmyOutView *arg0 = (EmyOutView *)theOut;
     int temp_v0;
 
     ((EmyMain *)arg0->m_owner)->setThinkEnable(1);
@@ -93,7 +90,9 @@ extern "C" void func_00166AD0(EmyOutView *arg0)
 }
 
 
-extern "C" void func_00166B74(EmyOutView *arg0, float *arg1) {
+extern "C" void func_00166B74(EmyOut *theOut, float *arg1)
+{
+    EmyOutView *arg0 = (EmyOutView *)theOut;
     float sp[4];
     float mat[16];
     float *temp_s3 = (float *)D_007812C0.getACHRstat(arg0->m_oid);
@@ -102,7 +101,9 @@ extern "C" void func_00166B74(EmyOutView *arg0, float *arg1) {
     arg1[1] = sp[1];
 }
 
-extern "C" void func_00166C8C(EmyOutView *arg0, float *arg1) {
+extern "C" void func_00166C8C(EmyOut *theOut, float *arg1)
+{
+    EmyOutView *arg0 = (EmyOutView *)theOut;
     float sp[4];
     float mat[16];
     float *temp_s3 = (float *)D_007812C0.getACHRstat(arg0->m_targetOid);
@@ -112,8 +113,9 @@ extern "C" void func_00166C8C(EmyOutView *arg0, float *arg1) {
 }
 
 extern "C" int func_0010423C(int, int);
-extern "C" void func_00166DA4(EmyOutView *arg0, int arg1)
+extern "C" void func_00166DA4(EmyOut *theOut, int arg1)
 {
+    EmyOutView *arg0 = (EmyOutView *)theOut;
     register EmyOutView *self PS2_REG("$16") = arg0;
     register GamMan *g PS2_REG("$3") = &D_007812C0;
     register int one PS2_REG("$20") = 1;
@@ -137,14 +139,15 @@ extern "C" void func_00166DA4(EmyOutView *arg0, int arg1)
     self->m_targetKind = 0;
 }
 
-extern "C" void func_00166EB4(EmyOutView *arg0, int arg1)
+extern "C" void func_00166EB4(EmyOut *theOut, int arg1)
 {
+    EmyOutView *arg0 = (EmyOutView *)theOut;
     float a[4];
     float b[4];
     float c[4];
     float dx1, dz1, dx2, dz2;
 
-    func_00166B74(arg0, c);
+    func_00166B74(theOut, c);
     func_0016A6B4(a);
     func_0016A7AC(b);
     dx1 = a[0] - c[0];
@@ -154,7 +157,7 @@ extern "C" void func_00166EB4(EmyOutView *arg0, int arg1)
     if ((dx1 * dx1 + dz1 * dz1) < (dx2 * dx2 + dz2 * dz2)) {
         arg1 = 0x64;
     }
-    func_00166DA4(arg0, arg1);
+    func_00166DA4(theOut, arg1);
 }
 
 // NON_MATCHING: 37/99 differ, 1 reloc differs, 42 edits
@@ -167,8 +170,9 @@ extern Tbl1D80f X6F50_1D80[] asm("D_002F1D80");
 extern Tbl1C90f X6F50_1C90[] asm("D_002F1C90");
 extern "C" Ret1669A4f *X6F50_func_001669A4(EmyMainView *) asm("func_001669A4");
 extern "C" void X6F50_func_00200700(void *, void *) asm("func_00200700");
-extern "C" void func_00166F50(EmyOutView *arg0, int arg1, float fparg0)
+extern "C" void func_00166F50(EmyOut *theOut, int arg1, float fparg0)
 {
+    EmyOutView *arg0 = (EmyOutView *)theOut;
     unsigned int sp0;
     struct {
         int unk00;
@@ -246,8 +250,9 @@ extern Tbl1D80 D_002F1D80[];
 extern Tbl1C90 D_002F1C90[];
 extern "C" Ret1669A4 *Xp_func_001669A4(EmyMainView *) asm("func_001669A4");
 extern "C" void Xvp_func_00200700(void *, void *) asm("func_00200700");
-extern "C" void func_001670DC(EmyOutView *arg0, float *arg1, float fparg0)
+extern "C" void func_001670DC(EmyOut *theOut, float *arg1, float fparg0)
 {
+    EmyOutView *arg0 = (EmyOutView *)theOut;
     struct {
         int unk00;
         int unk04;
@@ -315,8 +320,9 @@ INCLUDE_ASM("asm/nonmatchings/unk/00166AD0", func_001670DC);
 // the object ID from $a0 to $v0 before storing it, we store $a0 directly.
 #ifdef NON_MATCHING
 extern "C" void Xvp_func_0020350C(void *, void *) asm("func_0020350C");
-extern "C" void func_00167230(EmyOutView *arg0, int arg1, float fparg0)
+extern "C" void func_00167230(EmyOut *theOut, int arg1, float fparg0)
 {
+    EmyOutView *arg0 = (EmyOutView *)theOut;
     struct {
         int unk0;
         int unk4;
@@ -343,8 +349,9 @@ INCLUDE_ASM("asm/nonmatchings/unk/00166AD0", func_00167230);
 
 // NON_MATCHING: 92/237 differ, 16 relocs differ (size 0x3B4, game 0x3A4), 29 edits
 #ifdef NON_MATCHING
-extern "C" int func_001672E8(EmyOutView *arg0, unsigned int arg1, float fparg0)
+extern "C" int func_001672E8(EmyOut *theOut, unsigned int arg1, float fparg0)
 {
+    EmyOutView *arg0 = (EmyOutView *)theOut;
     const char *bone = D_002F19E0;
     float pos2[4];
     float pos1[4];
@@ -371,13 +378,14 @@ extern "C" int func_001672E8(EmyOutView *arg0, unsigned int arg1, float fparg0)
 INCLUDE_ASM("asm/nonmatchings/unk/00166AD0", func_001672E8);
 #endif
 
-extern "C" int func_0016768C(EmyOutView *arg0, unsigned int arg1)
+extern "C" int func_0016768C(EmyOut *theOut, unsigned int arg1)
 {
+    EmyOutView *arg0 = (EmyOutView *)theOut;
     float pos1[4];
     float pos2[4];
     float mat[16];
 
-    func_00166B74(arg0, pos1);
+    func_00166B74(theOut, pos1);
     cCopy(pos2, cGetBone(D_002F19E0, mat, (cModel *)(D_006FE6A0 + func_001CBE38(&D_007812C0, arg1) * 0x4D0)));
     int *a = func_001D7F48(&D_007812C0, pos1, 0);
     int *b = func_001D7F48(&D_007812C0, pos2, 0);
@@ -397,7 +405,9 @@ inline int oneFlag(EmyOutView *a) { return a->m_owner->m_mot[5]; }
 inline EmyMainView *objGet(EmyOutView *p) { return p->m_owner; }
 inline int bigOffset(char *p) { return (int)(p+0x12540); }
 extern int D_002F1DE0[];
-extern "C" int func_001677D0(EmyOutView *arg0, int *arg1, int *arg2) {
+extern "C" int func_001677D0(EmyOut *theOut, int *arg1, int *arg2)
+{
+    EmyOutView *arg0 = (EmyOutView *)theOut;
     unsigned int sp0, sp4;
     int result;
     register int *out1 PS2_REG("$20") = arg1;
@@ -432,8 +442,9 @@ extern "C" int func_001677D0(EmyOutView *arg0, int *arg1, int *arg2) {
     return result;
 }
 
-extern "C" int func_001679B4(EmyOutView *arg0, unsigned int arg1, int arg2, float fparg0, float fparg1)
+extern "C" int func_001679B4(EmyOut *theOut, unsigned int arg1, int arg2, float fparg0, float fparg1)
 {
+    EmyOutView *arg0 = (EmyOutView *)theOut;
     if (!func_001D046C(&D_007812C0, arg1) || arg0->m_unk24 == 2) {
         ((EmyMain *)arg0->m_owner)->m_moveTask->stop();
         return 2;
@@ -458,7 +469,9 @@ INCLUDE_RODATA("asm/nonmatchings/unk/00166AD0", D_002F1A40);
 INCLUDE_RODATA("asm/nonmatchings/unk/00166AD0", D_002F1A48);
 INCLUDE_RODATA("asm/nonmatchings/unk/00166AD0", D_002F1A50);
 
-extern "C" int func_00167A64(EmyOutView *arg0,float *arg1,float *arg2) {
+extern "C" int func_00167A64(EmyOut *theOut, float *arg1, float *arg2)
+{
+    EmyOutView *arg0 = (EmyOutView *)theOut;
     float origin[4], pos[4], mat[16];
     if (!func_001E7D7C((void *)&D_007A3D80,arg0->m_achr->m_moveTaskID) ||
         !func_001D046C(&D_007812C0,arg0->m_targetOid)) {
@@ -466,7 +479,7 @@ extern "C" int func_00167A64(EmyOutView *arg0,float *arg1,float *arg2) {
         return 2;
     }
     cCopy(pos,cGetBone(D_002F19E0,mat,(cModel *)cActor(func_001CBE38(&D_007812C0,arg0->m_targetOid))));
-    func_00166B74(arg0,origin);
+    func_00166B74(theOut,origin);
     cSub(arg1,pos,origin);
     float angle=func_0026CB00(arg1[0],arg1[2]);
     float yaw=func_0010A650__8DogActor((void *)cActor(func_001CBE38(&D_007812C0,arg0->m_oid)));
@@ -482,8 +495,9 @@ static inline bool flag1_7CA0(EmyOutView *p) {
     unsigned int flag = (*(unsigned int *)p->m_achr->m_damageFlg) & 1;
     return (unsigned long long)flag != 0;
 }
-extern "C" int func_00167CA0(EmyOutView *arg0, float *arg1, int arg2, float fparg0, float fparg1, float fparg2)
+extern "C" int func_00167CA0(EmyOut *theOut, float *arg1, int arg2, float fparg0, float fparg1, float fparg2)
 {
+    EmyOutView *arg0 = (EmyOutView *)theOut;
     float x = arg1[0];
     if (x < 0.0f ? (fparg1 <= -x) : (fparg1 <= x)) {
         return 0;
@@ -515,11 +529,12 @@ extern "C" int func_00167CA0(EmyOutView *arg0, float *arg1, int arg2, float fpar
     return 0;
 }
 
-extern "C" void func_00167D88(EmyOutView *arg0, float *arg1, float fparg0)
+extern "C" void func_00167D88(EmyOut *theOut, float *arg1, float fparg0)
 {
+    EmyOutView *arg0 = (EmyOutView *)theOut;
     float rot[4];
     rot[1] = func_0010A650__8DogActor((void *)(D_006FE6A0 + func_001CBE38(&D_007812C0, arg0->m_oid) * 0x4d0));
-    func_00166B74(arg0, arg1);
+    func_00166B74(theOut, arg1);
     float x = arg1[0] + sinf(rot[1]) * fparg0;
     arg1[1] += 0.0f;
     arg1[0] = x;
@@ -542,14 +557,15 @@ extern "C" float func_00167E38(EmyOut *rawArg0)
         func_0016A7AC(targetPos);
         break;
     }
-    func_00166B74(arg0, selfPos);
+    func_00166B74(rawArg0, selfPos);
     float yaw = func_0026CB00(selfPos[0] - targetPos[0], selfPos[2] - targetPos[2]);
     rot[1] = func_0010A650__8DogActor(D_006FE6A0 + (func_001CBE38(&D_007812C0, arg0->m_targetOid) & 0xFFFF) * sizeof(DogActor));
     return ABS_F(wrap_angle(yaw - rot[1]));
 }
 
-extern "C" void func_001680A0(EmyOutView *arg0, int arg1, int arg2)
+extern "C" void func_001680A0(EmyOut *theOut, int arg1, int arg2)
 {
+    EmyOutView *arg0 = (EmyOutView *)theOut;
     if (arg2 == 0) {
         arg0->m_owner->m_unk2C = 0;
     }
@@ -568,8 +584,9 @@ extern "C" void func_001680A0(EmyOutView *arg0, int arg1, int arg2)
     func_001F603C(arg0->m_oid, arg1, -1, arg2, rate, 32769.0f, 1);
 }
 
-extern "C" void func_001681C8(EmyOutView *arg0, int arg1, int arg2, float fparg0)
+extern "C" void func_001681C8(EmyOut *theOut, int arg1, int arg2, float fparg0)
 {
+    EmyOutView *arg0 = (EmyOutView *)theOut;
     float yaw[4];
     if (arg2 == 0) {
         arg0->m_owner->m_unk2C = 0;
@@ -584,8 +601,9 @@ extern "C" void func_001681C8(EmyOutView *arg0, int arg1, int arg2, float fparg0
     }
 }
 
-extern "C" void func_001682B0(EmyOutView *arg0)
+extern "C" void func_001682B0(EmyOut *theOut)
 {
+    EmyOutView *arg0 = (EmyOutView *)theOut;
     int temp_v0 = arg0->achrFlags3EC();
     int var_a1;
     if (temp_v0 & 8) {
@@ -607,8 +625,9 @@ extern "C" void func_001682B0(EmyOutView *arg0)
     func_001F603C(arg0->m_oid, var_a1, -1, 0x100, var_f12, 32769.0f, 1);
 }
 
-extern "C" void func_0016834C(EmyOutView *arg0)
+extern "C" void func_0016834C(EmyOut *theOut)
 {
+    EmyOutView *arg0 = (EmyOutView *)theOut;
     int temp_v0 = arg0->achrFlags3EC();
     int var_a1;
     if (temp_v0 & 8) {
@@ -630,8 +649,9 @@ extern "C" void func_0016834C(EmyOutView *arg0)
     func_001F603C(arg0->m_oid, var_a1, -1, 0x100, var_f12, 32769.0f, 1);
 }
 
-extern "C" void func_001683E8(EmyOutView *arg0)
+extern "C" void func_001683E8(EmyOut *theOut)
 {
+    EmyOutView *arg0 = (EmyOutView *)theOut;
     int temp_v0 = arg0->achrFlags3EC();
     int var_a1;
     if (temp_v0 & 8) {
@@ -652,8 +672,9 @@ call:
     func_001F603C(arg0->m_oid, var_a1, -1, 0, var_f12, 32769.0f, 1);
 }
 
-extern "C" void func_00168478(EmyOutView *arg0)
+extern "C" void func_00168478(EmyOut *theOut)
 {
+    EmyOutView *arg0 = (EmyOutView *)theOut;
     int temp_v0;
     int var_a1;
     ACHRstat *temp_v1;
@@ -665,7 +686,7 @@ extern "C" void func_00168478(EmyOutView *arg0)
             if ((temp_v0 != 1) && ((temp_v0 >= 2) || (var_a1 = 8, (temp_v0 != 0)))) {
                 var_a1 = 0xA;
             }
-            func_001680A0(arg0, arg0->m_owner->m_mot[var_a1], 0x100);
+            func_001680A0(theOut, arg0->m_owner->m_mot[var_a1], 0x100);
             temp_v1 = arg0->m_achr;
             temp_v1->m_flg |= 0x400;
         }
@@ -707,8 +728,9 @@ extern "C" void func_00168478(EmyOutView *arg0)
 
 
 
-extern "C" void func_00168520(EmyOutView *arg0)
+extern "C" void func_00168520(EmyOut *theOut)
 {
+    EmyOutView *arg0 = (EmyOutView *)theOut;
     unsigned int temp_v0_2;
     EmyMainView *temp_v1;
 
@@ -720,10 +742,10 @@ extern "C" void func_00168520(EmyOutView *arg0)
         case 0:
         case 1:
         case 3:
-            func_0016834C(arg0);
+            func_0016834C(theOut);
             break;
         case 2:
-            func_00168844(arg0);
+            func_00168844(theOut);
             break;
         case 4:
         case 5:
@@ -732,7 +754,7 @@ extern "C" void func_00168520(EmyOutView *arg0)
         case 8:
         case 9:
         case 10:
-            func_001682B0(arg0);
+            func_001682B0(theOut);
             break;
         }
     }
@@ -743,7 +765,9 @@ extern int D_007A3D80;
 extern char D_006FE6A0[];
 inline int bOffset(char *p) { return (int)(p+0x12540); }
 inline void bSetYaw(void *out,float v) { ((float *)out)[1] = v; }
-extern "C" void func_001685C0(EmyOutView *arg0,int arg1,int arg2) {
+extern "C" void func_001685C0(EmyOut *theOut, int arg1, int arg2)
+{
+    EmyOutView *arg0 = (EmyOutView *)theOut;
     register EmyOutView *self PS2_REG("$16") = arg0;
     int motion = arg1;
     register int flags PS2_REG("$17") = arg2;
@@ -788,18 +812,20 @@ extern "C" void func_001685C0(EmyOutView *arg0,int arg1,int arg2) {
     }
 }
 
-extern "C" void func_001687BC(EmyOutView *arg0, int arg1, int arg2)
+extern "C" void func_001687BC(EmyOut *theOut, int arg1, int arg2)
 {
+    EmyOutView *arg0 = (EmyOutView *)theOut;
     EmyMainView *temp_v1 = arg0->m_owner;
     if (temp_v1->getType() == 2) {
-        func_001685C0(arg0, arg1, arg2);
+        func_001685C0(theOut, arg1, arg2);
         return;
     }
-    func_001680A0(arg0, arg1, arg2);
+    func_001680A0(theOut, arg1, arg2);
 }
 
-extern "C" void func_00168844(EmyOutView *arg0)
+extern "C" void func_00168844(EmyOut *theOut)
 {
+    EmyOutView *arg0 = (EmyOutView *)theOut;
     unsigned int sp0, sp4;
     ACHRstat *p8 = arg0->m_achr;
     int flags = *(int *)p8->m_damageFlg;
@@ -836,8 +862,9 @@ extern "C" void func_0016898C()
 }
 
 
-extern "C" int func_001689A8(EmyOutView *arg0)
+extern "C" int func_001689A8(EmyOut *theOut)
 {
+    EmyOutView *arg0 = (EmyOutView *)theOut;
     int r = func_001D19A8(&D_007812C0, arg0->m_oid);
     if (r) {
         arg0->m_owner->m_unk2C = 1;
@@ -845,8 +872,9 @@ extern "C" int func_001689A8(EmyOutView *arg0)
     return r;
 }
 
-extern "C" void func_001689E8(EmyOutView *arg0)
+extern "C" void func_001689E8(EmyOut *theOut)
 {
+    EmyOutView *arg0 = (EmyOutView *)theOut;
     int temp_v0_2;
     int *temp_s0;
     EmyMainView *temp_v0;
@@ -865,8 +893,9 @@ INCLUDE_RODATA("asm/nonmatchings/unk/00166AD0", D_002F1C10);
 
 INCLUDE_RODATA("asm/nonmatchings/unk/00166AD0", D_002F1C18);
 
-extern "C" int func_00168A30(EmyOutView *arg0, int *arg1, int *arg2, int *arg3, int arg4)
+extern "C" int func_00168A30(EmyOut *theOut, int *arg1, int *arg2, int *arg3, int arg4)
 {
+    EmyOutView *arg0 = (EmyOutView *)theOut;
     float mat[4][4];
     float pos[4];
     float delta[4];
@@ -893,7 +922,7 @@ extern "C" int func_00168A30(EmyOutView *arg0, int *arg1, int *arg2, int *arg3, 
     } else {
         float t = 1.0f / (float)(arg4 - *arg3);
         ret = 0;
-        func_00166B74(arg0, pos);
+        func_00166B74(theOut, pos);
         delta[0] = mat[3][0] - pos[0];
         delta[1] = mat[3][1] - pos[1];
         delta[2] = mat[3][2] - pos[2];
@@ -917,8 +946,9 @@ extern "C" int func_00168A30(EmyOutView *arg0, int *arg1, int *arg2, int *arg3, 
 
 // NON_MATCHING: 5/167 differ, 1 reloc differs, 12 edits
 #ifdef NON_MATCHING
-extern "C" void func_00168EA0(EmyOutView *arg0, int *arg1, int *arg2)
+extern "C" void func_00168EA0(EmyOut *theOut, int *arg1, int *arg2)
 {
+    EmyOutView *arg0 = (EmyOutView *)theOut;
     float mat[16];
     float pos[4];
     float rot[4];

@@ -31,7 +31,6 @@ extern "C" int func_001FAC60(unsigned int kind, int oid, int a, int b, int c, un
 struct HfmOutRide;
 extern "C" int func_001442DC(int id);
 extern "C" int func_00144308(int v);
-extern "C" int func_00167D88(EmyOut *out, float *pos, float dist);
 extern "C" int func_0017C340(void *map, float *pos, void *cells, int mode, float r, float h);
 extern "C" int func_001680A0(EmyOut *out, int mtn, int flg);
 extern "C" void func_00147A28(HfmOutRide *self);
@@ -259,12 +258,7 @@ extern "C" void func_00148CB4(HfmOutRide *);
 extern "C" void func_00165570(EmyMain *);
 extern "C" int func_00165734(...);
 extern "C" int func_00166AD0(...);
-extern "C" int func_00166B74(EmyOut *, float *);
-extern "C" int func_00166C8C(EmyOut *, float *);
-extern "C" int func_00166DA4(EmyOut *, int);
 extern "C" void func_00166F50(EmyOut *, int, float);
-extern "C" void func_001670DC(EmyOut *, float *, float);
-extern "C" int func_00167D88(EmyOut *, float *, float);
 extern "C" float func_00167E38(EmyOut *);
 extern "C" int func_001680A0(EmyOut *, int, int);
 extern "C" int func_001682B0(EmyOut *);
@@ -984,7 +978,6 @@ int HfmOutWalk::exec()
 
 // NON_MATCHING: 94/169 differ, 3 relocs differ (size 0x2A4, game 0x2B8), 41 edits
 #ifdef NON_MATCHING
-extern "C" int func_00166B74(EmyOut *out, float *pos);
 extern "C" int func_001DA228(void *obj, int kind, void *out);
 extern "C" float func_001044B8(float minVal, float maxVal);
 static inline void HfmCopyVec4(float *dst, const float *src) { int n = 4; while (n--) *dst++ = *src++; }
@@ -1317,7 +1310,6 @@ int HfmOutWalk2::exec()
 
 // NON_MATCHING: 2/174 differ, 5 edits
 #ifdef NON_MATCHING
-extern "C" int func_00166B74(EmyOut *self, float *pos);
 extern "C" float func_001044B8(float a, float b);
 
 static inline void HfmWalk2CopyVec4(float *dst, const float *src)

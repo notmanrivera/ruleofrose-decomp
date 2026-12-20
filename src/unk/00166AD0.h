@@ -60,6 +60,4 @@ struct EmyOutView {
 STATIC_ASSERT(sizeof(EmyMainView) == 0x204, EmyMainView_size);
 STATIC_ASSERT(sizeof(EmyOutView) == 0x38, EmyOutView_size);
 
-extern "C" void func_001670DC(EmyOutView *arg0, float *arg1, float fparg0);
-
 #endif // UNK_00166AD0_H
