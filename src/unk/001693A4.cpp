@@ -204,7 +204,7 @@ extern "C" int func_001696FC(int arg0, int arg1)
     return func_001D8778(v, arg1);
 }
 
-extern "C" int func_0016976C(int arg0, int arg1)
+extern "C" int func_0016976C(const float *arg0, const float *arg1)
 {
     int *p0 = func_001D7F48(&D_007812C0, (float *)arg0, 0);
     int *p1 = func_001D7F48(&D_007812C0, (float *)arg1, 0);

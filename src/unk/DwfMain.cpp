@@ -142,7 +142,6 @@ extern float D_002F0FD0[];
 extern const int D_002F0F10[];
 extern const int D_002F0F20[];
 extern int D_007A3208;
-extern EmyManager D_007B2140;
 
 extern "C" void X_dtor_7EmyMain(void *, int) asm("_$_7EmyMain");
 extern "C" int func_0010423C(int, int);
@@ -175,7 +174,6 @@ extern "C" int func_001696FC(void *, int);
 extern "C" int func_0016976C(const float *, const float *);
 extern "C" int func_00169810(unsigned int, unsigned int);
 extern "C" int func_00169BAC(int, int, void *, float, float);
-extern "C" void func_001D23F8(void *, int, int);
 extern "C" void func_001DA228(ACHRstat *, int, void *);
 extern "C" void func_001DA740(ACHRstat *, int, void *);
 extern "C" void func_001DB520(FCHRstat *, int, void *);
