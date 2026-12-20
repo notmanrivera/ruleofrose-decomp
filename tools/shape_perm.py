@@ -54,7 +54,9 @@ import heapq
 import itertools
 import json
 import os
+import posixpath
 import re
+import shlex
 import shutil
 import subprocess
 import sys
@@ -193,8 +195,9 @@ def score_of(target, ours):
 # ================================================================ compiling
 
 class LocalCompiler:
-    """ee-gcc 2.96 -S on PATH (ee-cc, docker/ee-cc), in private copies of
-    src/ and include/ (one per job), so a variant can change any header."""
+    """Compile in private copies of src/ and include/ (one per job). On a
+    host without ee-cc, keep the copies on a persistent container's native
+    filesystem, syncing only changed files before each compile."""
 
     def __init__(self, root, jobs, compiler=None, cflags=None):
         self.root = Path(root)
@@ -211,6 +214,22 @@ class LocalCompiler:
             self.slots.append(d)
             self.free.append(d)
         self.compiles = 0
+        self.container = None
+        self.remote_changes = {}
+        if not shutil.which("ee-cc"):
+            import match
+            self.docker = match.docker()
+            try:
+                r = subprocess.run([self.docker, "run", "-d", "--rm", "--platform", "linux/amd64",
+                                    "-v", f"{match.volume_path(self.tmp)}:/bench:ro", "ror-build",
+                                    "sleep", "infinity"], capture_output=True, text=True, check=True)
+                self.container = r.stdout.strip()
+                subprocess.run([self.docker, "exec", self.container, "sh", "-c",
+                                "mkdir -p /tmp/bench && cp -r /bench/. /tmp/bench/"],
+                               capture_output=True, text=True, check=True)
+            except BaseException:
+                self.close()
+                raise
 
     def read(self, rel):
         return (self.root / rel).read_text(encoding="utf8", errors="replace")
@@ -228,6 +247,21 @@ class LocalCompiler:
         with self.cv:
             self.free.append(d)
             self.cv.notify()
+
+    def remote_compile(self, d, cmd, files):
+        remote = f"/tmp/bench/{d.name}"
+        changes = set(files) | self.remote_changes.get(d, set())
+        self.remote_changes[d] = set(files)
+        script = []
+        for rel in sorted(changes):
+            dst = shlex.quote(f"{remote}/{rel}")
+            if (d / rel).exists():
+                script.append(f"cp {shlex.quote(f'/bench/{d.name}/{rel}')} {dst}")
+            else:
+                script.append(f"rm -f {dst}")
+        script += [f"cd {remote}/src", shlex.join(cmd[:-1] + [f"{remote}/out.s"]), f"cat {remote}/out.s"]
+        return subprocess.run([self.docker, "exec", self.container, "sh", "-c", " && ".join(script)],
+                              capture_output=True, text=True, errors="replace")
 
     def compile(self, name, files, g=False):
         """-S text of src/<name>.cpp with files ({rel: text}) in place of the
@@ -252,9 +286,12 @@ class LocalCompiler:
                     cflags = cflags or CFLAGS
             cmd = ["ee-cc", compiler, *cflags.split(), *(["-g"] if g else []),
                    "-S", f"{name}.cpp", "-o", str(out)]
-            r = subprocess.run(cmd, cwd=d / "src", capture_output=True, text=True, errors="replace")
+            r = (self.remote_compile(d, cmd, files) if self.container else
+                 subprocess.run(cmd, cwd=d / "src", capture_output=True, text=True, errors="replace"))
             with self.lock:
                 self.compiles += 1
+            if self.container:
+                return (None if r.returncode else r.stdout), r.stderr
             if r.returncode or not out.exists():
                 return None, r.stderr
             s = out.read_text(errors="replace")
@@ -270,6 +307,9 @@ class LocalCompiler:
             self._give(d)
 
     def close(self):
+        if self.container:
+            subprocess.run([self.docker, "rm", "-f", self.container], capture_output=True)
+            self.container = None
         shutil.rmtree(self.tmp, ignore_errors=True)
 
 
@@ -399,8 +439,8 @@ def include_closure(comp, main, text):
     def resolve(frm, inc, quote):
         cands = []
         if quote:
-            cands.append(os.path.normpath(os.path.join(os.path.dirname(frm), inc)))
-        cands += [os.path.normpath(os.path.join("src", inc)), os.path.normpath(os.path.join("include", inc))]
+            cands.append(posixpath.normpath(posixpath.join(posixpath.dirname(frm), inc)))
+        cands += [posixpath.normpath(posixpath.join("src", inc)), posixpath.normpath(posixpath.join("include", inc))]
         for c in cands:
             if comp.exists(c):
                 return c

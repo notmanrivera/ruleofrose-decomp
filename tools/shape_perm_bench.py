@@ -200,6 +200,20 @@ def run_smoke(d, info, ctx, target, start, comp, budget, jobs, seed):
 
 
 def run_one(d, policy, budget, jobs, seed):
+    if policy == "smoke" and not shutil.which("ee-cc"):
+        # The Linux-only Smoke binary and its compiler run in the image;
+        # git history/export stays on the host (linked worktree gitdirs are
+        # not available inside the image).
+        import match
+        command = ("import json,sys; from pathlib import Path; "
+                   "sys.path.insert(0, '/work/tools'); import shape_perm_bench as b; "
+                   "print(json.dumps(b.run_one(Path('/pair'), 'smoke', *map(int, sys.argv[1:]))))")
+        r = subprocess.run([match.docker(), "run", "--rm", "--platform", "linux/amd64",
+                            "-v", f"{match.volume_path(ROOT)}:/work:ro",
+                            "-v", f"{match.volume_path(d.resolve())}:/pair:ro", "-w", "/work", "ror-build",
+                            "python3", "-c", command, str(budget), str(jobs), str(seed)],
+                           capture_output=True, text=True, check=True)
+        return json.loads(r.stdout.splitlines()[-1])
     info, ctx, target, start, comp = setup(d, jobs)
     try:
         if policy == "smoke":

@@ -33,13 +33,13 @@ import shutil
 import subprocess
 import sys
 from concurrent.futures import ThreadPoolExecutor
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import configure  # noqa: E402
 
 ROOT = configure.ROOT
-OUT = Path("/tmp/heap_canary")        # not under /work: see the docstring
+OUT = PurePosixPath("/tmp/heap_canary")        # container path, even on the Windows host
 # Files whose functions moved with a pad or a rename under the stock compiler
 FILES = ["unk/TskMtnMove", "unk/001693A4", "unk/001A6830", "game/gamman", "system/sysnowloading",
          "unk/MnuDiary", "mcd/mcdman", "mnu/mnuSelectLanguage", "utl/utlgame", "unk/TskMsgMan"]
@@ -92,11 +92,12 @@ def main():
     a = ap.parse_args()
     files = game_files() if a.all else [f.removeprefix("src/").removesuffix(".cpp") for f in a.files] or FILES
 
-    shutil.rmtree(OUT, ignore_errors=True)
-    OUT.mkdir(parents=True)
+    out_dir = Path(OUT)  # main runs inside the Linux image
+    shutil.rmtree(out_dir, ignore_errors=True)
+    out_dir.mkdir(parents=True)
     pads = {}
     for s in a.pads:
-        pads[s] = OUT / f"pad_{s}.h"
+        pads[s] = out_dir / f"pad_{s}.h"
         pads[s].write_text(pad(s))
     jobs = []
     for f in files:
@@ -104,7 +105,7 @@ def main():
             for s in [None, *a.pads]:
                 extra = flag + (f" -include {pads[s]}" if s is not None else "")
                 tag = "base" if s is None else f"p{s:03d}"   # same length: the -o path is interned too
-                jobs.append((f, mode, tag, OUT / mode / tag / f"{f.replace('/', '__')}.s", extra))
+                jobs.append((f, mode, tag, out_dir / mode / tag / f"{f.replace('/', '__')}.s", extra))
     for *_, out, _ in jobs:
         out.parent.mkdir(parents=True, exist_ok=True)
     with ThreadPoolExecutor(a.jobs) as ex:

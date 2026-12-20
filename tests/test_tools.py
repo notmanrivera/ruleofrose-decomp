@@ -1667,5 +1667,26 @@ def rules_check_accepts_newly_visible_debt_but_refuses_added_sites():
     assert rc.merge_violations(split_before, split_after, rc.scan_text(split_after))
 
 
+@case
+def shape_perm_host_compiler_syncs_previous_slot_edits():
+    import tempfile
+    from unittest.mock import patch
+    import shape_perm as sp
+    comp = sp.LocalCompiler.__new__(sp.LocalCompiler)
+    comp.container, comp.docker, comp.remote_changes = "test-container", "docker", {}
+    with tempfile.TemporaryDirectory() as tmp:
+        slot = Path(tmp) / "s0"
+        (slot / "src").mkdir(parents=True)
+        (slot / "src/h.h").write_text("old")
+        with patch.object(sp.subprocess, "run") as run:
+            comp.remote_compile(slot, ["ee-cc", "ee-gcc2.96", "-S", "t.cpp", "-o", "host.s"], {"src/h.h": "new"})
+            assert "cp /bench/s0/src/h.h /tmp/bench/s0/src/h.h" in run.call_args.args[0][-1]
+            comp.remote_compile(slot, ["ee-cc", "ee-gcc2.96", "-S", "t.cpp", "-o", "host.s"], {})
+            script = run.call_args.args[0][-1]
+            assert "cp /bench/s0/src/h.h /tmp/bench/s0/src/h.h" in script and "host.s" not in script
+            comp.remote_compile(slot, ["ee-cc", "ee-gcc2.96", "-S", "t.cpp", "-o", "host.s"], {})
+            assert "cp /bench/" not in run.call_args.args[0][-1]
+
+
 if __name__ == "__main__":
     sys.exit(1 if FAILS else 0)
