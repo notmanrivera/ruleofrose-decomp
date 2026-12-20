@@ -106,3 +106,14 @@ a `ran-ok` draft with such a call never reached it at boot.
 
 Rerun: `ROR_ISO=<your disc image> tools/.venv/Scripts/python.exe tools/nm_boot.py [files]`
 (needs PCSX2 with EnablePINE; results in `build/nm/boot.tsv`).
+
+## 2026-12-20 rerun of the 15 `breaks-boot` drafts
+
+After the `weaken_globals` fix in `tools/nm_overlay.py`, the same 15 drafts
+were rerun against the matching ELF with the USA disc image. The harness
+alone booted to the intro end, and the 15-draft overlay batch also booted
+through the intro (no crash, base and batch boots ok): **13 ran-ok, 2
+not-run** at the title screen (`spr/sprtexture func_00190618` and
+`unk/0020ED9C func_0020F4FC`, both 0 calls). The 13 called drafts cover the
+previous 15 with counters from 1 to 14,449 calls. No draft still breaks the
+boot. Results are in the local `build/nm/boot.tsv`.
