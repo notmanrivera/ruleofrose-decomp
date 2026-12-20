@@ -1217,6 +1217,24 @@ def shape_perm_body_moves():
 
 
 @case
+def shape_perm_branch_likely_shapes():
+    import shape_perm as sp
+    lines = ["int f(int a, int b)", "{",
+             "    if (a == 0) return 1;",
+             "    if (b == 0) return 1;",
+             "    if (a < 2 || b > 5) return 2;",
+             "    if (a > 3 && b < 4) return 3;",
+             "}"]
+    out = sp.branch_likely_shapes(lines)
+    assert any("    bool perm_b0 = (a == 0);" in "\n".join(o) and "    if (perm_b0) return 1;" in "\n".join(o)
+               for o in out), out
+    assert any("    if (a == 0 || b == 0) return 1;" in o for o in out), out
+    assert any("    if (a < 2) return 2;" in o and "    if (b > 5) return 2;" in o for o in out), out
+    assert any("    if (a > 3) {" in o and "        if (b < 4) return 3;" in o for o in out), out
+
+
+
+@case
 def shape_perm_normalizes_labels_and_tables():
     import shape_perm as sp
     s = ("\t.text\n\t.globl\tf\n\t.ent\tf\nf:\n\tbeq\t$4,$0,$L5\n\tlw\t$2,$L9($3)\n$L5:\n"

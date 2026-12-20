@@ -1591,6 +1591,70 @@ def branch_likely_toggle(lines):
     return out
 
 
+def top_level_ops(s, op):
+    """Slices of s split at each top-level `op` (parentheses respected)."""
+    out, depth = [], 0
+    for i in range(len(s) - 1):
+        c = s[i]
+        if c == "(":
+            depth += 1
+        elif c == ")":
+            depth -= 1
+        elif depth == 0 and s[i:i + 2] == op:
+            out.append((s[:i].strip(), s[i + 2:].strip()))
+    return out
+
+
+JUMP_GUARD = re.compile(r"^(\s*)if \((.+)\)\s+((?:return|goto|break|continue)\b[^;{}]*;)\s*$")
+
+
+def branch_likely_shapes(lines):
+    """Branch-likely cues from the bnel history: a bool local for an if
+    condition, and split or merged short-circuit guards around a jump
+    statement (if (a || b) return; splits into two guards; two guards with
+    the same return merge into ||; && splits into nested ifs)."""
+    out = []
+    text = "\n".join(lines)
+    # A bool local instead of the condition directly.
+    for i in cyrax.body(lines):
+        ln = lines[i]
+        if ln.lstrip().startswith(("else", "//", "/*", "#")):
+            continue
+        m = re.match(r"^(\s*)if \((.+)\)(\s*(?:\{|[^;{}]*;)\s*)$", ln)
+        if not m:
+            continue
+        ind, cond, rest = m.groups()
+        if cond.count("(") != cond.count(")") or any(c in cond for c in ";{}"):
+            continue
+        n = 0
+        while re.search(rf"\bperm_b{n}\b", text):
+            n += 1
+        new = list(lines)
+        new[i:i + 1] = [f"{ind}bool perm_b{n} = ({cond});", f"{ind}if (perm_b{n}){rest}"]
+        out.append(new)
+    # Split if (a || b) <jump> into one guard per condition; && into nested.
+    for i in cyrax.body(lines):
+        m = JUMP_GUARD.match(lines[i])
+        if not m:
+            continue
+        ind, cond, stmt = m.groups()
+        for left, right in top_level_ops(cond, "||"):
+            out.append(lines[:i] + [f"{ind}if ({left}) {stmt}", f"{ind}if ({right}) {stmt}"] + lines[i + 1:])
+        for left, right in top_level_ops(cond, "&&"):
+            out.append(lines[:i] + [f"{ind}if ({left}) {{", f"{ind}    if ({right}) {stmt}", f"{ind}}}"] + lines[i + 1:])
+    # Merge two adjacent guards with the same jump statement into ||.
+    for i in cyrax.body(lines):
+        if i + 1 >= len(lines):
+            continue
+        a, b = JUMP_GUARD.match(lines[i]), JUMP_GUARD.match(lines[i + 1])
+        if not a or not b or a.group(1) != b.group(1) or a.group(3) != b.group(3):
+            continue
+        ind, ca, stmt = a.groups()
+        out.append(lines[:i] + [f"{ind}if ({ca} || {b.group(2)}) {stmt}"] + lines[i + 2:])
+    return out
+
+
+
 IDX_ACCESS = re.compile(r"(?<![\w.])([A-Za-z_]\w*(?:(?:->|\.)\w+)*)\s*\[([^\[\]]+)\]")
 
 
@@ -1615,7 +1679,7 @@ BODY = [  # (family, generator) for moves inside the function
     ("order", rotate_stores), ("order", move_stmts), ("order", permute_stores3), ("loop", do_while_zero),
     ("expr", name_constants), ("temp", reuse_local), ("cf", nested_and_ifs),
     ("expr", and_or_swap), ("signed", range_fold_split), ("signed", div_pow2_signed),
-    ("cf", branch_likely_toggle), ("expr", break_cse_index),
+    ("cf", branch_likely_toggle), ("cf", branch_likely_shapes), ("expr", break_cse_index),
     ("expr", cyrax.commutes), ("expr", cyrax.wide_commutes), ("expr", cyrax.term_swaps),
     ("expr", cyrax.compares), ("expr", cyrax.ands), ("expr", cyrax.subscripts),
     ("signed", cyrax.signedness), ("signed", local_types), ("signed", own_params), ("signed", cyrax.retypes),
@@ -1664,7 +1728,7 @@ AFFINITY = {
 }
 NEW_MOVES = {"rotate_stores", "move_stmts", "permute_stores3", "do_while_zero", "range_fold_split",
              "and_or_swap", "div_pow2_signed", "name_constants", "reuse_local", "nested_and_ifs",
-             "branch_likely_toggle", "break_cse_index"}
+             "branch_likely_toggle", "branch_likely_shapes", "break_cse_index"}
 # Held-out @50 ablation (2026-12-18, 59 pairs): base 13/59. Only these two
 # pay without losing exactas: do_while_zero +1 (80fe83fe8d), reuse_local +1
 # (e7adf0fff3). move_stmts loses 2, rotate_stores/permute_stores3 lose 1;
