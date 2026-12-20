@@ -1154,7 +1154,147 @@ INCLUDE_RODATA("asm/nonmatchings/unk/ClrMain", D_002EF8E8);
 
 INCLUDE_RODATA("asm/nonmatchings/unk/ClrMain", D_002EF8F0);
 
+// NON_MATCHING: 8/245 differ, 8 edits
+#ifdef NON_MATCHING
+#include "unk/TskAttack.h"
+extern "C" int func_001506A0(ClrOutAtk *);
+
+extern "C" int func_0014FEBC(ClrOutAtk *self, int flag)
+{
+    TskAttackParam param;
+    int prob;
+
+    self->m_unk194 = 0;
+    self->m_unk190 = 0;
+    int mode = ((ClrMain *)self->m_owner)->m_unk24C;
+    if (mode >= 2) {
+        prob = 90;
+    } else if (mode != 0) {
+        prob = 70;
+    } else if (flag != 0) {
+        goto select_atk;
+    } else {
+        prob = 40;
+    }
+    if (func_0010423C(0, 99) < prob) {
+        self->m_owner->setThinkEnable(0);
+        func_001D10D0(&D_007812C0, self->m_id, 0x400);
+        self->m_unk184 = -1;
+        return 0xD;
+    }
+
+select_atk:
+    int r = func_0010423C(0, 99);
+    int atk;
+    if (r < 40) {
+        atk = 20;
+    } else if (r < 80) {
+        atk = 18;
+    } else {
+        atk = 19;
+    }
+    if (self->m_unk184 >= 0 && self->m_unk184 != 20) {
+        atk = 20;
+    }
+    if (self->m_owner->m_unk14 != 0) {
+        if (func_0010423C(0, 99) < 80) {
+            int dir = func_001506A0(self);
+            if (dir == 2) {
+                atk = 4;
+            } else if (dir == 1) {
+                atk = 3;
+            }
+        }
+    }
+    self->m_unk180 = atk;
+    switch (atk) {
+    case 18: {
+        param.m_kind = 0x2F;
+        param.m_mtnNo = 0x12;
+        {
+            register int unk1C PS2_REG("$6") = 0xF;
+            param.m_unk1C = unk1C;
+        }
+        param.m_unk28 = 25.0f;
+        param.m_unk20 = 1;
+        param.m_unk24 = 5;
+        param.m_targetOid = self->m_targetOid;
+        TskAttack::create(self->m_id, &param);
+        self->m_unk178 = 0xA;
+        self->m_unk17C = 0x78;
+        self->m_step = 2;
+        self->m_owner->setThinkEnable(0);
+        func_001D10D0(&D_007812C0, self->m_id, 0x400);
+        break;
+    }
+    case 19: {
+        param.m_kind = 0x30;
+        param.m_mtnNo = 0x13;
+        {
+            register int unk1C PS2_REG("$6") = 0xF;
+            param.m_unk1C = unk1C;
+        }
+        param.m_unk28 = 25.0f;
+        param.m_unk20 = 1;
+        param.m_unk24 = 5;
+        param.m_targetOid = self->m_targetOid;
+        TskAttack::create(self->m_id, &param);
+        self->m_unk178 = 0xA;
+        self->m_unk17C = 0x12C;
+        self->m_step = 2;
+        self->m_owner->setThinkEnable(0);
+        func_001D10D0(&D_007812C0, self->m_id, 0x400);
+        break;
+    }
+    case 20: {
+        self->m_owner->setThinkEnable(1);
+        func_001D1410(&D_007812C0, self->m_id, 0x400);
+        register int kind PS2_REG("$7") = 0x2E;
+        param.m_kind = kind;
+        {
+            register int mtnNo PS2_REG("$6") = 0x14;
+            param.m_mtnNo = mtnNo;
+        }
+        param.m_targetOid = self->m_targetOid;
+        param.m_unk28 = 80.0f;
+        param.m_unk1C = 0xA;
+        param.m_unk24 = 5;
+        param.m_unk20 = 1;
+        TskAttack::create(self->m_id, &param);
+        func_001E4EBC(D_007812C0.getGamSnd(), 0x1F0105AC, 0, 0, 0);
+        self->m_unk178 = 0;
+        self->m_step = 1;
+        break;
+    }
+    case 4:
+        self->m_unk198 = 0;
+        self->m_step = 5;
+        func_001680A0(self, atk, 0);
+        self->m_yawSpeed = 0.095199775f;
+        func_001D1410(&D_007812C0, self->m_id, 0x40);
+        func_001D10D0(&D_007812C0, self->m_id, 0x10000000);
+        func_001D10D0(&D_007812C0, self->m_id, 0x400);
+        break;
+    case 3:
+        self->m_unk198 = 1;
+        self->m_step = 5;
+        func_001680A0(self, atk, 0);
+        self->m_yawSpeed = -0.095199775f;
+        func_001D1410(&D_007812C0, self->m_id, 0x40);
+        func_001D10D0(&D_007812C0, self->m_id, 0x10000000);
+        func_001D10D0(&D_007812C0, self->m_id, 0x400);
+        break;
+    default:
+        break;
+    }
+    self->m_owner->setThinkEnable(1);
+    func_001D1410(&D_007812C0, self->m_id, 0x400);
+    self->m_unk184 = self->m_unk180;
+    return -1;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/unk/ClrMain", func_0014FEBC);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/unk/ClrMain", func_00150290);
 

@@ -21,7 +21,9 @@ struct TskAttackParam {
     float m_unk10;                      // +0x10
     unsigned int m_unk14;               // +0x14
     int m_mtnNo;                        // +0x18
-    unsigned char m_pad1C[0xC];         // +0x1C..+0x27
+    int m_unk1C;                        // +0x1C
+    int m_unk20;                        // +0x20
+    int m_unk24;                        // +0x24
     float m_unk28;                      // +0x28
 };
 
