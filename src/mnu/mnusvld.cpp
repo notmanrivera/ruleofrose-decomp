@@ -5,13 +5,20 @@
 #include "sdk/string.h"
 #include "game/gamman.h"
 #include "mag/magsystem.h"
+#include "bed/bedmemory.h"
+#include "game/gamflags.h"
+struct SndMan;
+struct MnuDlgObj;
 extern "C" void func_0018C4D8(MnuRpk *, int, int);
 extern "C" void func_001A1C08(MnuMcd *, const char *, int, void *, int, void *);
 extern "C" void func_001A7498(MnuSvld *, int, unsigned int);
 extern "C" int func_001A1658(MnuMcd *, int);
 extern "C" int func_0018C6C4(MnuRpk *, int, int);
-extern "C" int func_0018741C(void *);
+extern "C" int func_0018741C(MsgWin *);
+#ifdef NON_MATCHING
+// m2c's field access, for the drafts below only.
 #define M2C_FIELD(expr, type, offset) (*(type)((char *)(expr) + (offset)))
+#endif
 extern "C" void func_001A5BF4(MnuSvld *);
 extern "C" void func_001A5C80(MnuSvld *);
 extern "C" int func_001A5D04(MnuSvld *);
@@ -20,39 +27,38 @@ extern "C" int func_001A65F0(MnuSvld *);
 extern "C" void func_001A6BF8(MnuSvld *);
 extern "C" void func_001A6C90(MnuSvld *, int, int);
 extern "C" void func_001A6FE8(MnuSvld *);
-extern "C" void func_0018C190(void *, void *);
-extern "C" void func_001A4E34(void *, void *, int);
-extern "C" int func_001A4DB8(void *, void *, int, int);
+extern "C" void func_0018C190(MnuRpk *, MnuRpkInitEnt *);
+extern "C" void func_001A4E34(MnuDlgObj *, char **, int);
+extern "C" void func_001A4DB8(MnuDlgObj *, char **, int, int);
 extern "C" int func_001A5584(void *, int);
 extern "C" int func_001A557C(void *, int);
-extern "C" void *X_alloc__9BedMemoryiPCciii(void *, int, const char *, int, int, int) asm("alloc__9BedMemoryiPCciii");
-extern "C" int func_00131550(void *);
-extern "C" void func_001348B0(void *, int);
-extern "C" void func_00135088(void *, int, int, int, int);
-extern "C" void func_0013511C(void *, int, int, int, int);
-extern "C" void func_001351B0(void *, int, int);
-extern "C" void func_00135594(void *, int);
-extern "C" void func_0017F8FC(void *, int);
-extern "C" void func_00187464(void *);
-extern "C" void func_001874AC(void *);
-extern "C" void func_0018BCC0(void *, int);
-extern "C" void func_0018BD94(void *);
-extern "C" void func_0018C068(void *);
-extern "C" void func_0018C130(void *);
-extern "C" void func_0018C2E4(void *, const char *, int);
-extern "C" void func_001A1514(void *, void *);
+extern "C" int func_00131550(MagScene *);
+extern "C" void func_001348B0(MagScene *, int);
+extern "C" void func_00135088(MagScene *, int, int, int, int);
+extern "C" void func_0013511C(MagScene *, int, int, int, int);
+extern "C" void func_001351B0(MagScene *, int, int);
+extern "C" void func_00135594(MagScene *, int);
+extern "C" int func_0017F8FC(SndMan *, int);
+extern "C" int func_00187464(MsgWin *);
+extern "C" int func_001874AC(MsgWin *);
+extern "C" int func_0018BCC0(MnuRpk *, int);
+extern "C" int func_0018BD94(MnuRpk *);
+extern "C" int func_0018C068(MnuRpk *);
+extern "C" int func_0018C130(MnuRpk *);
+extern "C" int func_0018C2E4(MnuRpk *, const char *, int);
+extern "C" void func_001A1514(MnuMcd *, unsigned char *);
 extern "C" int func_001A5ED0(...);
-extern "C" void func_001C5094(void *, int, int, int);
-extern "C" void func_001C51E0(void *, int, int);
-extern "C" void func_001C5240(void *, int, int);
-extern "C" void func_001D6078(void *, void *);
-extern "C" void func_001D68A0(void *, void *);
+extern "C" void func_001C5094(int, int, int, int);
+extern "C" void func_001C51E0(int, int, int);
+extern "C" void func_001C5240(GamMan *, int, int);
+extern "C" int func_001D6078(GamMan *, void *);
+extern "C" int func_001D68A0(GamMan *, void *);
 extern "C" void func_002155F4(const char *, int, const char *);
-extern "C" void X_heapFree__FPv(void *) asm("heapFree__FPv");
+void heapFree(void *thePtr);
 extern "C" int func_001A1C8C(MnuMcd *);
 extern int D_002A4530;
 extern int D_002A45C0;
-extern int D_002A64E0;
+extern MnuRpkInitEnt D_002A64E0[];
 extern int _9MagSystem$m_current_system;
 extern const char D_002F9118[];
 extern const char D_002F9120[];
@@ -63,11 +69,10 @@ extern const char D_002F9268[];
 extern const char D_002F9278[];
 extern int D_002F9428;
 extern int D_002F9430;
-extern int D_006E9800;
-extern int D_007B2060;
-extern int D_007B2580;
+extern BedMemory D_006E9800;
+extern SndMan D_007B2580;
 
-static inline unsigned int padTrigU_F40(int p) { return *(unsigned short *)((char *)p + 0x7A); }
+static inline unsigned int padTrigU_F40(int p) { return ((const BedPad *)p)->m_trigger; }
 
 // func_001A4E88 .. func_001A4FF0 were game/mnudlg's: config/splits_manual.tsv
 extern "C" int func_001A4E88(MnuDlg *arg0, int arg1)
@@ -128,14 +133,14 @@ extern "C" int func_001A4F60(MnuDlg *arg0)
 
 extern "C" void func_001A4FF0(MnuDlg *arg0)
 {
-    func_001A4DB8(arg0, arg0->m_titleLines, 0x10, 0x100);
-    func_001A4DB8(arg0, arg0->m_bodyLines, 0x10, 0x100);
+    func_001A4DB8((MnuDlgObj *)arg0, arg0->m_titleLines, 0x10, 0x100);
+    func_001A4DB8((MnuDlgObj *)arg0, arg0->m_bodyLines, 0x10, 0x100);
 }
 
 extern "C" void func_001A5034(MnuDlg *arg0)
 {
-    func_001A4E34(arg0, arg0->m_titleLines, 0x10);
-    func_001A4E34(arg0, arg0->m_bodyLines, 0x10);
+    func_001A4E34((MnuDlgObj *)arg0, arg0->m_titleLines, 0x10);
+    func_001A4E34((MnuDlgObj *)arg0, arg0->m_bodyLines, 0x10);
 }
 
 // NON_MATCHING: 178/180 differ, 20 relocs differ (size 0x2D0, game 0x2F8), 208 edits
@@ -352,7 +357,7 @@ extern "C" int func_001A5584(void *rawArg0, int rawArg1)
             func_00135594(&((MagSystem *)arg0->m_sys)->m_scene, arg0->m_winId);
             for (int i = 0; i < arg0->m_max[0]; i++) {
                 func_001874F4((MnuMsgWin *)arg0->m_msgWin, arg0->m_winId, arg0->m_titleLines[i], 0);
-                func_001874AC(arg0->m_msgWin);
+                func_001874AC((MsgWin *)arg0->m_msgWin);
             }
             arg0->m_cursor[0] = 0;
             dirty = 1;
@@ -406,7 +411,7 @@ extern "C" int func_001A5584(void *rawArg0, int rawArg1)
             func_00135594(&((MagSystem *)arg0->m_sys)->m_scene, arg0->m_winId);
             for (int i = 0; i < arg0->m_max[0]; i++) {
                 func_001874F4((MnuMsgWin *)arg0->m_msgWin, arg0->m_winId, arg0->m_titleLines[i], 0);
-                func_001874AC(arg0->m_msgWin);
+                func_001874AC((MsgWin *)arg0->m_msgWin);
             }
             int x = 0;
             for (int i = 0; i < arg0->m_max[1]; i++) {
@@ -487,7 +492,7 @@ extern "C" void func_001A5AF4(MnuSvld *arg0, int arg1)
     arg0->m_active = 1;
     arg0->m_result = 0;
     if (arg0->m_saveBuf == 0) {
-        arg0->m_saveBuf = X_alloc__9BedMemoryiPCciii(&D_006E9800, 0x3000, D_002F91E8, 0x86, 0, 2);
+        arg0->m_saveBuf = D_006E9800.alloc(0x3000, D_002F91E8, 0x86, 0, 2);
         if (arg0->m_saveBuf == 0) {
             func_002155F4(D_002F91E8, 0x87, D_002F91F8);
         }
@@ -499,13 +504,13 @@ extern "C" void func_001A5BF4(MnuSvld *arg0)
 {
     if (arg0->m_active != 0) {
         func_0018C130(&arg0->m_rpk);
-        register char *base PS2_REG("$16") = (char *)&D_006E9840;
+        register MagSystem *sys PS2_REG("$16") = &D_006E9840;
         func_001A5D74(arg0);
-        char *sc = base + 0x12540;
+        MagScene *sc = sys->getScene();
         func_00135594(sc, arg0->m_winId);
         func_001348B0(sc, arg0->m_winId);
         func_00187464(arg0->m_msgWin);
-        X_heapFree__FPv(arg0->m_saveBuf);
+        heapFree(arg0->m_saveBuf);
         arg0->m_saveBuf = 0;
         arg0->m_active = 0;
     }
@@ -588,20 +593,20 @@ extern "C" void func_001A5DA0(MnuSvld *arg0, int show)
 {
     if (show != 0) {
         if (arg0->m_winShown == 0) {
-            register char *base PS2_REG("$16") = (char *)&D_006E9840;
-            char *sc = base + 0x12540;
+            register MagSystem *sys PS2_REG("$16") = &D_006E9840;
+            MagScene *sc = sys->getScene();
             func_001351B0(sc, arg0->m_winId, 0);
-            func_001C5094(&D_007812C0, 5, 1, 0);
-            func_001C5094(&D_007812C0, 4, 1, 0);
+            func_001C5094((int)&D_007812C0, 5, 1, 0);
+            func_001C5094((int)&D_007812C0, 4, 1, 0);
             func_00135088(sc, arg0->m_winId, 0xF, 0, 0x80);
-            func_001C51E0(&D_007812C0, 5, 0xF);
-            func_001C51E0(&D_007812C0, 4, 0xF);
+            func_001C51E0((int)&D_007812C0, 5, 0xF);
+            func_001C51E0((int)&D_007812C0, 4, 0xF);
             arg0->m_winShown = 1;
         }
     } else {
         if (arg0->m_winShown != 0) {
-            register char *base PS2_REG("$4") = (char *)&D_006E9840;
-            char *sc = base + 0x12540;
+            register MagSystem *sys PS2_REG("$4") = &D_006E9840;
+            MagScene *sc = sys->getScene();
             func_0013511C(sc, arg0->m_winId, 0xF, 0, 0x80);
             func_001C5240(&D_007812C0, 5, 0xF);
             func_001C5240(&D_007812C0, 4, 0xF);
@@ -632,7 +637,7 @@ extern "C" void func_001A665C(MnuSvld *arg0)
     MnuRpk *rpk = &arg0->m_rpk;
     arg0->m_sys = _9MagSystem$m_current_system;
     rpk->setTbl(&D_002A45C0);
-    func_0018C190(rpk, &D_002A64E0);
+    func_0018C190(rpk, D_002A64E0);
     int v = arg0->m_isLoad;
     if (v != 0) {
         if (v == 1) {
@@ -648,9 +653,9 @@ extern "C" int func_001A66F0(MnuSvld *arg0)
 {
     func_001874AC(arg0->m_msgWin);
     func_0018C068(&arg0->m_rpk);
-    bool ok = func_00131550((char *)arg0->m_sys + 0x12540) >= 5;
+    bool ok = func_00131550(((MagSystem *)arg0->m_sys)->getScene()) >= 5;
     if (ok == 1) {
-        int *p = (int *)(*(char **)&D_007B2060 + 4);
+        int *p = &D_007B2060->m_flags;
         *p |= 0x40000000;
     }
     return 0;
@@ -663,7 +668,7 @@ extern "C" void *func_001A6764(MnuSvld *arg0)
     }
     memset(arg0->m_saveBuf, 0, 0x3000);
     func_001D6078(&D_007812C0, arg0->m_saveBuf);
-    func_001A1514(arg0, arg0->m_saveBuf);
+    func_001A1514(&arg0->m_mcd, (unsigned char *)arg0->m_saveBuf);
     return arg0->m_saveBuf;
 }
 
@@ -709,11 +714,6 @@ extern "C" void func_001A68E0(MnuSvld *arg0, int arg1, char *arg2)
 
 // NON_MATCHING: 4/84 differ, 4 edits
 #ifdef NON_MATCHING
-struct SvldGameFlags {
-    int m_unk00;
-    int m_unk04[7];
-    int m_unk20;
-};
 extern "C" void func_001C6CCC(void *, int, void *);
 extern "C" void func_001A6968(MnuSvld *arg0, int arg1, char *arg2)
 {
@@ -738,13 +738,12 @@ extern "C" void func_001A6968(MnuSvld *arg0, int arg1, char *arg2)
         hrs = (hrs < 0) ? 0 : hrs;
         mins = (mins >= 60) ? 59 : mins;
     }
-    SvldGameFlags *flags = *(SvldGameFlags **)&D_007B2060;
-    if (flags->m_unk20 & 0x1000) {
+    if (D_007B2060->m_words[8] & 0x1000) {
         chapter = 0;
         hrs = 0;
         mins = 0;
     } else {
-        if (flags->m_unk00 < 0) {
+        if (D_007B2060->m_unk00 < 0) {
             clearFlg = 1;
         } else {
             clearFlg = 0;
@@ -1061,18 +1060,18 @@ INCLUDE_ASM("asm/nonmatchings/mnu/mnusvld", func_001A7088);
 
 extern "C" void func_001A7418(MnuSvld *arg0, int type)
 {
-  MnuRpk *new_var;
-  int new_var2;
+  MnuRpk *rpk0;
+  int one;
   int row = arg0->m_cursor[1] - arg0->m_cursor[2];
-  new_var2 = 1;
+  one = 1;
   switch (type)
   {
     case 0:
     {
       MnuRpk *rpk = &arg0->m_rpk;
-      func_0018C6C4(rpk, new_var2, row);
-      new_var = rpk;
-      ((MnuRpk *)((MnuRpk *) new_var))->setSpr08(1, 5);
+      func_0018C6C4(rpk, one, row);
+      rpk0 = rpk;
+      rpk0->setSpr08(1, 5);
       break;
     }
 
@@ -1080,7 +1079,7 @@ extern "C" void func_001A7418(MnuSvld *arg0, int type)
     {
       MnuRpk *rpk = &arg0->m_rpk;
       func_0018C6C4(rpk, type, row);
-      ((MnuRpk *)((MnuRpk *) rpk))->setSpr08(new_var2, 5);
+      rpk->setSpr08(one, 5);
       break;
     }
 
@@ -1374,7 +1373,7 @@ extern "C" int func_001A891C(int arg0)
     switch (temp_v1) {
     case 0:
         M2C_FIELD(arg0, unsigned int *, 0x1454) = 1U;
-        M2C_FIELD((*(int *)&D_007B2060), int *, 8) = (int) (M2C_FIELD((*(int *)&D_007B2060), int *, 8) & 0xFFFEFFFF);
+        D_007B2060->m_words[2] &= 0xFFFEFFFF;
         X891C_5DA0(arg0, 0);
     default:
 block_21:
@@ -1440,7 +1439,7 @@ block_15:
         if (var_a0 != 1) {
             goto block_15;
         }
-        M2C_FIELD((*(int *)&D_007B2060), int *, 8) = (int) (M2C_FIELD((*(int *)&D_007B2060), int *, 8) | 0x10000);
+        D_007B2060->m_words[2] |= 0x10000;
         M2C_FIELD(arg0, unsigned int *, 0x1454) = 0x11U;
         break;
     case 17:
