@@ -7236,8 +7236,6 @@ int func_0022B1B0(const char *const *theNames, unsigned int theCount, const char
     return -1;
 }
 
-// NON_MATCHING: D_003039D0 also contains the adjacent .rodata table.
-#ifdef NON_MATCHING
 int I3rRoot__CheckIdString(I3rRoot *theRoot)
 {
     int comparison = __builtin_memcmp(theRoot->m_idString, "I3D_BIN", sizeof(theRoot->m_idString));
@@ -7248,9 +7246,15 @@ int I3rRoot__CheckIdString(I3rRoot *theRoot)
     }
     return result;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/mw/i3d", I3rRoot__CheckIdString);
-#endif
+
+// Splat's D_003039D0 starts with the "I3D_BIN" string literal above; the
+// rest is the adjacent read-only table (starting with " ").
+extern const unsigned int D_003039D0_table[36] ALIGNED(8) = {
+    0x20, 0x130, 0x130, 0x1E, 0x38, 0x38, 0x6, 0x18, 0x8, 0x20,
+    0x20, 0x20, 0x20, 0x40, 0x40, 0x40, 0x40, 0x20, 0x4D0, 0x3B0,
+    0x80, 0xA0, 0x8, 0x44, 0x18, 0x20, 0x12168, 0x12168, 0x10, 0x18,
+    0x60, 0x400, 0x400, 0x18, 0x20, 0x38
+};
 
 int func_0022B280(I3rRoot *theRoot, int theMode)
 {
