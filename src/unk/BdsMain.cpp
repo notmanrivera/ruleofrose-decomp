@@ -24,7 +24,7 @@ struct BdsOutDead : EmyOut {
     int exec();
     void exit();
 };
-extern char D_006FBD80[];
+extern MagScene D_006FBD80;
 extern "C" int func_00176CC8(void *, void *);
 extern int _vt$10BdsOutWalk;
 extern int _vt$12BdsOutSearch;
@@ -46,26 +46,11 @@ struct BdsStateTable {
     signed char *m_table;
 };
 
-struct BdsDogSlot {
-    unsigned char m_pad00[0x4D0];
-};
-STATIC_ASSERT(sizeof(BdsDogSlot) == 0x4D0, BdsDogSlot_size);
-
-struct BdsMagSystem {
-    unsigned char m_pad00[0x14E60];
-    BdsDogSlot m_actors[1];
-};
-
 struct BdsMain : EmyMain {
     unsigned char m_unk204;             // +0x204
     unsigned char m_unk205;             // +0x205
     unsigned char m_pad206[2];          // +0x206..+0x207
-    int m_unk208;                       // +0x208
-    int m_unk20C;                       // +0x20C
-    int m_unk210;                       // +0x210
-    int m_unk214;                       // +0x214
-    int m_unk218;                       // +0x218
-    int m_unk21C;                       // +0x21C
+    int m_condFlags[6];                 // +0x208..+0x21F (set per state from the state table)
 
     ~BdsMain();
     void updateState();
@@ -119,7 +104,6 @@ struct BdsOutWin : EmyOut {
 STATIC_ASSERT(sizeof(BdsOutWin) == 0x3C, BdsOutWin_size);
 
 extern int _vt$7BdsMain;
-extern BdsMagSystem *g_magSystem asm("_9MagSystem$m_current_system");
 
 extern "C" int X_dtor_7EmyMain(EmyMain *, int) asm("_$_7EmyMain");
 extern "C" int func_0010423C(int, int);
@@ -170,17 +154,17 @@ extern "C" void func_00149D18(BdsMain *self)
     register int three PS2_REG("$5") = 3;
     EmyOut *out;
 
-    ((int *)self->m_padEC)[7] = c20;
-    ((int *)self->m_padEC)[2] = three;
-    ((int *)self->m_padEC)[3] = three;
-    ((int *)self->m_padEC)[4] = three;
-    ((int *)self->m_padEC)[5] = three;
+    self->m_stateModes[7] = c20;
+    self->m_stateModes[2] = three;
+    self->m_stateModes[3] = three;
+    self->m_stateModes[4] = three;
+    self->m_stateModes[5] = three;
     self->m_unk204 = 0;
     self->m_unk205 = 0;
-    ((int *)self->m_padEC)[0] = one;
-    ((int *)self->m_padEC)[1] = one;
-    ((int *)self->m_padEC)[8] = one;
-    ((int *)self->m_padEC)[9] = one;
+    self->m_stateModes[0] = one;
+    self->m_stateModes[1] = one;
+    self->m_stateModes[8] = one;
+    self->m_stateModes[9] = one;
     self->m_stateFlags[5] = one;
     self->m_stateFlags[3] = one;
     self->m_stateFlags[2] = one;
@@ -228,7 +212,7 @@ BdsMain::~BdsMain()
 extern "C" void BdsMain__vfunc_04(BdsMain *self)
 {
     if (self->m_thinkEnable && self->m_actionDone && self->m_nextState == -1) {
-        if (self->m_unk208) {
+        if (self->m_condFlags[0]) {
             if (!func_0014A21C(self)) {
                 if (self->m_unk205) {
                     self->m_nextState = 0;
@@ -238,30 +222,30 @@ extern "C" void BdsMain__vfunc_04(BdsMain *self)
             }
             self->m_unk205 = 1;
         }
-        if (self->m_unk20C && func_0014A230(self)) {
+        if (self->m_condFlags[1] && func_0014A230(self)) {
             self->m_nextState = 1;
-        } else if (self->m_unk210 && (self->m_flags30 & 1)) {
+        } else if (self->m_condFlags[2] && (self->m_flags30 & 1)) {
             self->m_nextState = 2;
         } else {
             int result = func_0014A268(self);
             if (self->m_unk204) {
                 if (!result) {
                     self->m_unk204 = 0;
-                    if (self->m_unk218) {
+                    if (self->m_condFlags[4]) {
                         self->m_nextState = 4;
                         return;
                     }
                 }
             } else if (result) {
                 self->m_unk204 = 1;
-                if (self->m_unk214) {
+                if (self->m_condFlags[3]) {
                     self->m_nextState = 3;
                     return;
                 }
                 goto fallback;
             }
 fallback:
-            if (self->m_unk21C && func_0014A240(self)) {
+            if (self->m_condFlags[5] && func_0014A240(self)) {
                 self->m_nextState = 5;
             } else {
                 return;
@@ -317,8 +301,6 @@ void BdsMain::execState()
 }
 
 static inline bool BdsStateBelowLimit(int state) { return state < 7; }
-static inline void BdsWriteFlag(char *slot, int value) { *(int *)(slot + 0x200) = value; }
-static inline void BdsWriteStateFlag(int self, int index, int value) { char *slot = (char *)((index * 4) + self); BdsWriteFlag(slot, value); }
 
 int BdsMain::enterState()
 {
@@ -332,7 +314,7 @@ int BdsMain::enterState()
 
     cur = self->m_curState;
     if (BdsStateBelowLimit(cur) && (cur > 0)) {
-        obj = ((EmyOut **)self->m_outs)[cur];
+        obj = self->m_outs[cur];
         self->m_curOut = obj;
         vt = (BdsVtblEntry *)&((EmyOutVtbl *)obj->m_vtbl)->m_enter;
         ((void (*)(void *))vt->m_fn)((char *)obj + vt->m_delta);
@@ -343,9 +325,9 @@ int BdsMain::enterState()
     base += self->m_curState * count;
     for (int i = 0; i < count; ++i) {
         if (base[i] != 0) {
-            BdsWriteStateFlag((int)((char *)self + 8), i, 1);
+            self->m_condFlags[i] = 1;
         } else {
-            BdsWriteStateFlag((int)((char *)self + 8), i, 0);
+            self->m_condFlags[i] = 0;
         }
     }
     return 0;
@@ -607,7 +589,7 @@ extern "C" int func_0014A9E8(BdsOutStared *self, float *outAngle, float limit)
 
     func_00166B74(self, posA);
     func_0016A7AC(posB);
-    yaw = func_0010A650__8DogActor(&g_magSystem->m_actors[((EmyObjStatView *)self->m_objStat)->m_actorId]);
+    yaw = func_0010A650__8DogActor(&MagSystem::m_current_system->m_scene.m_actor[((EmyObjStatView *)self->m_objStat)->m_actorId]);
     ang = func_0026CB00(posB[0] - posA[0], posB[2] - posA[2]) - yaw;
     if (ang < -3.14159265358979323846) {
         ang += 6.28318530717958647692;
@@ -799,7 +781,6 @@ void BdsOutDead::enter()
     BdsOutDead *self = this;
     BdsDeadVec4 vec;
     BdsDeadEffParam param;
-    int off = 0x837E0;
 
     func_001DA228((void *)self->m_objStat, 5, &vec);
     {
@@ -820,7 +801,7 @@ void BdsOutDead::enter()
     param.m_pos.w = 0;
     param.m_rot[1] = 0.0f;
     param.m_unk08 = 0;
-    func_00176CC8(D_006FBD80 + off, &param);
+    func_00176CC8(D_006FBD80.getEffMan(), &param);
     self->m_owner->m_unk0C = 0;
     func_001D1410(&D_007812C0, (unsigned int)self->m_id, 0x40);
     func_001D10D0(&D_007812C0, (unsigned int)self->m_id, 0x10000000);
