@@ -16,7 +16,6 @@ extern "C" void func_00166C8C(EmyOutView *, float *);
 extern "C" int func_001694CC(EmyOut *, int);
 extern "C" int func_001693EC(int, int, int, int);
 extern "C" int func_00180EA8(SndMan *, int);
-extern "C" int func_001D19A8(int, unsigned int);
 extern "C" void func_001F627C(unsigned int, int, int, int, float, float, const char *);
 extern "C" int func_0016A424(float (*)[3], int, unsigned int, float);
 extern "C" void func_001FAC60(unsigned int, void *, int, int, int, unsigned int, int);
@@ -236,7 +235,6 @@ extern "C" int func_0016968C(void *, int);
 extern "C" int func_00169BAC(int, int, void *, float, float);
 extern "C" void func_0016A6B4(float *);
 extern "C" void func_00176CC8(void *, void *);
-extern "C" int func_001CBE38(void *, int);
 extern "C" void func_001D89C4(void *, float *);
 extern "C" void func_001D8A8C(void *, float *);
 extern "C" float func_0026CB00(float, float);
@@ -684,7 +682,7 @@ void ClrOutUp::exit()
 
 static inline int ClrAnimDone(GamMan *world, EmyOut *obj)
 {
-    int r = func_001D19A8((int)world, obj->m_id);
+    int r = func_001D19A8(world, obj->m_id);
     if (r) {
         obj->m_owner->m_actionDone = 1;
     }

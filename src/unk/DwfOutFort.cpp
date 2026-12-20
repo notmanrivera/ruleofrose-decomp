@@ -8,7 +8,6 @@ extern int D_002F11A8[];
 extern "C" float func_00161DA8(void);
 extern "C" int func_00161F28(DwfOutIrritate *self);
 extern "C" int func_001679B4(EmyOut *self, unsigned int, int, float, float);
-extern "C" int func_001D19A8(void *world, unsigned int oid);
 
 
 
@@ -24,7 +23,6 @@ extern "C" void func_001687BC(EmyOut *, int, int);
 extern "C" void func_0016913C(EmyOut *);
 extern "C" void func_001694CC(EmyOut *, int);
 extern "C" int func_00169BAC(int, int, void *, float, float);
-extern "C" int func_001CBE38(void *, int);
 extern "C" float X_sinf(float) asm("sinf");
 extern "C" float X_cosf(float) asm("cosf");
 
@@ -97,7 +95,7 @@ extern "C" void DwfOutIrritate__vfunc_02(DwfOutIrritate *self)
     self->m_unk3C = 0;
 }
 
-static inline int DwfAnimDone(void *world, EmyOut *obj)
+static inline int DwfAnimDone(GamMan *world, EmyOut *obj)
 {
     int r = func_001D19A8(world, obj->m_id);
     if (r) {

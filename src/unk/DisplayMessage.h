@@ -39,14 +39,9 @@ float func_00217F10(float, float);
 
 void func_001331F4(MagScene *, int, int, int, int, int, float);
 int func_001C6FE0(GamMan *, int, int, int);
-void func_001CA604(GamMan *, int);
 int func_001CA72C(GamMan *, int, int, int, int, int, int, int);
-int func_001CBE38(GamMan *, unsigned int);
 void func_001CC250(GamMan *, int, int, int, int, int);
-void func_001CFBE4(GamMan *, int, int);
 void func_001CFE78(GamMan *, int, int);
-int func_001D046C(GamMan *, unsigned int);
-int func_001D05F4(GamMan *, unsigned int, float *);
 void func_001D1D5C(GamMan *, int, int, void *);
 int func_001D5A0C(GamMan *, float *, unsigned int, int, int, void *);
 int func_001D8ADC(ACHRstat *, float *);

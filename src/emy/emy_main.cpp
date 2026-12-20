@@ -59,7 +59,6 @@ extern "C" void func_00166378(EmyMain *, int);
 extern "C" void func_00166518(EmyMain *);
 extern "C" int func_001665B8(EmyMain *, int);
 extern "C" int func_0016968C(void *, int);
-extern "C" int func_001CBE38(void *, unsigned int);
 extern "C" void attachActor__9MagSystemiii(void *, int, int, int);
 extern "C" void func_001CCC30(void *, unsigned int);
 extern "C" void func_001DA228(ACHRstat *, int, void *);

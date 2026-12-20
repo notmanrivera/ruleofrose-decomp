@@ -385,4 +385,40 @@ extern "C" int func_001D10D0(GamMan *self, unsigned int oid, int flags);
 extern "C" int func_001D1410(GamMan *self, unsigned int oid, int flags);
 extern "C" int func_001D1720(GamMan *self, unsigned int oid, int flags);
 
+// gamman.cpp functions that take the GamMan as their first argument. Many of
+// them were written with an int for it; callers outside gamman.cpp use these
+// declarations instead of their own.
+extern "C" void func_001C5094(GamMan *self, int, int, int);
+extern "C" void func_001C5168(GamMan *self, int, int, int);
+extern "C" void func_001C51E0(GamMan *self, int, int);
+extern "C" void func_001C8414(GamMan *self, int);
+extern "C" int func_001C8A28(GamMan *self, int, int);
+extern "C" void func_001C8E1C(GamMan *self, int);
+extern "C" void func_001C8EB4(GamMan *self, int, int);
+extern "C" void func_001CA598(GamMan *self, int, unsigned int);
+extern "C" const char *func_001CA604(GamMan *self, int);
+extern "C" int func_001CA8E8(GamMan *self, unsigned short, unsigned int, unsigned short, int, int, int);
+extern "C" int func_001CAD88(GamMan *self, int, int, int, int);
+extern "C" int func_001CAF78(GamMan *self, unsigned short, int);
+extern "C" void func_001CB8E4(GamMan *self, int, int, int);
+extern "C" void func_001CB970(GamMan *self, void *, int, float *);
+extern "C" int func_001CBDB8(GamMan *self, int);
+extern "C" int func_001CBE38(GamMan *self, unsigned int oid);
+extern "C" int func_001CBF4C(GamMan *self, unsigned int oid);
+extern "C" void func_001CD224(GamMan *self);
+extern "C" float func_001CFB48(GamMan *self, unsigned int oid, unsigned int other);
+extern "C" int func_001CFBE4(GamMan *self, unsigned int oid, float *pos);
+extern "C" void func_001CFDA4(GamMan *self, unsigned int oid, int);
+extern "C" void func_001CFE1C(GamMan *self, unsigned int oid);
+extern "C" void func_001D024C(GamMan *self, unsigned int oid, float angle);
+extern "C" int func_001D046C(GamMan *self, unsigned int oid);
+extern "C" int func_001D05F4(GamMan *self, unsigned int oid, float *out);
+extern "C" int func_001D06B8(GamMan *self, unsigned int oid, float *out);
+extern "C" int func_001D0758(GamMan *self, unsigned int oid, float *);
+extern "C" void func_001D080C(GamMan *self, unsigned int oid, int);
+extern "C" int func_001D17C8(GamMan *self, unsigned int oid, unsigned int);
+extern "C" int func_001D1958(GamMan *self, unsigned int oid);
+extern "C" int func_001D19A8(GamMan *self, unsigned int oid);
+extern "C" int func_001D19F8(GamMan *self, unsigned int oid);
+
 #endif

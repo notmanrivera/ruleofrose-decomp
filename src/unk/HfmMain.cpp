@@ -279,17 +279,14 @@ extern "C" int func_00169BAC(float, float, int, int, void *);
 extern "C" int func_00176CC8(void *, void *);
 extern "C" int func_0017C340(void *, float *, void *, int, float, float);
 extern "C" int func_00180EA8(void *, int);
-extern "C" int func_001CA8E8(void *, unsigned short, int, unsigned short, int, int, int);
 extern "C" int func_001CC250(void *, int, int, unsigned short, int, int, int);
-extern "C" int func_001CBE38(int, unsigned int);
-extern "C" int func_001D19A8(void *, int);
 extern "C" int func_001D89C4(void *, float *);
 extern "C" int func_001DA228(void *, int, void *);
 extern "C" int func_001DC48C(void *, unsigned short, int, void *);
 extern "C" int func_001F603C(int, int, int, int, float, float, int);
 extern "C" int func_001FAC60(unsigned int, int, int, int, int, unsigned int, int);
 
-static inline int HfmAnimDone(EmyOut *self, void *world)
+static inline int HfmAnimDone(EmyOut *self, GamMan *world)
 {
     int ret = func_001D19A8(world, self->m_id);
     if (ret != 0) {
@@ -736,7 +733,7 @@ extern "C" void func_001452FC(HfmMain *self)
         base = (char *)&D_007812C0;
         func_001DC48C(base + 0x22220, stack.sp0, 0xF, &stack.sp2);
         if (stack.sp2 != 0xFFFF) {
-            func_001CA8E8(base, stack.sp2, stack.sp4, stack.sp0, 0, -1, 1);
+            func_001CA8E8((GamMan *)base, stack.sp2, stack.sp4, stack.sp0, 0, -1, 1);
         } else {
             func_001CC250(base, -1, stack.sp4, stack.sp0, 0, 0, 1);
         }
@@ -1790,8 +1787,8 @@ extern "C" void func_00147A28(HfmOutRide *self)
                 func_001D1410(&D_007812C0, (unsigned int)self->m_id, 0x40);
                 func_001D10D0(&D_007812C0, (unsigned int)self->m_id, 0x10000000);
                 func_001D10D0(&D_007812C0, (unsigned int)self->m_id, 0x04000000);
-                self->m_unk94 = scene->m_actor[func_001CBE38((int)&D_007812C0, (unsigned int)self->m_id)].func_0010A650();
-                func_001CBE38((int)&D_007812C0, (unsigned int)self->m_targetOid);
+                self->m_unk94 = scene->m_actor[func_001CBE38(&D_007812C0, (unsigned int)self->m_id)].func_0010A650();
+                func_001CBE38(&D_007812C0, (unsigned int)self->m_targetOid);
                 int side = (double)func_00167E38(self) >= 1.57079632679489661923;
                 self->m_unk60 = side;
                 ((HfmMain *)self->m_owner)->m_unk23C = side;
@@ -2109,13 +2106,13 @@ extern "C" void func_00148620(HfmOutRide *self)
                     func_001D10D0(&D_007812C0, (unsigned int)self->m_id, 0x04000000);
                     self->m_unk68 = func_0010423C(0x14, 0x28);
                     self->m_owner->m_unk150 = 2;
-                    DogActor *actor = &scene->m_actor[func_001CBE38((int)&D_007812C0, (unsigned int)self->m_targetOid)];
+                    DogActor *actor = &scene->m_actor[func_001CBE38(&D_007812C0, (unsigned int)self->m_targetOid)];
                     func_00167D88(self, vec, 26.5f);
                     actor->m_pos.m_x = vec[0];
                     actor->m_pos.m_y = vec[1];
                     actor->m_pos.m_z = vec[2];
                     actor->m_dirty = 1;
-                    self->m_unk94 = scene->m_actor[func_001CBE38((int)&D_007812C0, (unsigned int)self->m_id)].func_0010A650();
+                    self->m_unk94 = scene->m_actor[func_001CBE38(&D_007812C0, (unsigned int)self->m_id)].func_0010A650();
                     self->m_unk60 = ((double)func_00167E38(self) < 1.57079632679489661923) ^ 1;
                     ((HfmMain *)self->m_owner)->m_unk23C = self->m_unk60;
                     if (self->m_unk60 == 0) {

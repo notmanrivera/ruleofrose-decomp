@@ -118,10 +118,7 @@ extern "C" void func_001DC48C(void *theObj, int theId, int theA, void *theOut);
 extern "C" void func_001DD00C(void *theObj, int theA, int theB);
 extern "C" void func_001DCD38(void *theObj, int theA, int theB);
 static inline void *gamSub22220() { GamMan *g = &D_007812C0; return (char *)g + 0x22220; }
-extern "C" int func_001CBE38(int arg0, int arg1);
 extern "C" void func_001C6CCC(int arg0, int arg1, void *theOut);
-extern "C" void func_001C8E1C(int arg0, int arg1);
-extern "C" void func_001D046C(void *theSnd, int arg0);
 struct GameFlags {
     int m_unk00;
     int m_flags;
@@ -142,7 +139,6 @@ extern "C" void func_001E4EBC(void *theSnd, int theOID, int theA, int theB, int 
 extern "C" int func_001E5E58(void *theSnd, int theOID, int theA, int theB);
 extern "C" void func_001F97C8(int theOID, int theFade);
 extern "C" int func_0010423C(int theMin, int theMax);
-extern "C" void func_001D05F4(void *theGame, int theA, void *theOut);
 extern "C" void func_00163A10(void *theA, int theOID);
 extern "C" void func_00163770(void *theA, int theOID);
 extern "C" int func_0010315C(void *theOut, int theA);
@@ -307,7 +303,7 @@ extern "C" void func_001029C4(int theA, int theB, int theC, int theD)
 
 extern "C" void func_00102AB8(void *theOut, int theA)
 {
-    func_001D05F4(&D_007812C0, theA, theOut);
+    func_001D05F4(&D_007812C0, theA, (float *)theOut);
 }
 
 
@@ -549,10 +545,10 @@ extern "C" void func_001033F0(unsigned short theA)
 
 extern "C" void func_00103428(int theA)
 {
-    func_001C8E1C((int)&D_007812C0, theA);
+    func_001C8E1C(&D_007812C0, theA);
 }
 
-extern "C" void func_0010344C(int arg0)
+extern "C" int func_0010344C(int arg0)
 {
     return func_001D046C(&D_007812C0, arg0);
 }
@@ -583,12 +579,12 @@ extern "C" int func_001034B8()
 
 extern "C" short func_001034E4(int theA)
 {
-    return func_001CBE38((int)&D_007812C0, theA);
+    return func_001CBE38(&D_007812C0, theA);
 }
 
 extern "C" float func_00103510(void *theOut, int theId, int theFlag)
 {
-    int id = (short)func_001CBE38((int)&D_007812C0, theId);
+    int id = (short)func_001CBE38(&D_007812C0, theId);
     float r = 0.0f;
     if ((unsigned int)id < 0x80U) {
         DogActorStub_3510 *actor = &D_006FE6A0[id];

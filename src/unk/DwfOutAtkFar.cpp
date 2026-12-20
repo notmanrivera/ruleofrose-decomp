@@ -11,12 +11,11 @@ struct EmyOutView;
 extern GamTaskMan D_007A3D80;
 extern "C" void func_00160998(DwfOutAtkFar *, int *);
 extern "C" int func_00169BAC(int, int, void *, float, float);
-extern "C" int func_001D19A8(int, unsigned int);
 extern "C" void func_001DA740(ACHRstat *, int, void *);
 extern "C" void func_001683E8(EmyOutView *);
 static inline int DwfAnimDone(GamMan *world, EmyOut *obj)
 {
-    int r = func_001D19A8((int)world, obj->m_id);
+    int r = func_001D19A8(world, obj->m_id);
     if (r) {
         obj->m_owner->m_actionDone = 1;
     }

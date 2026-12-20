@@ -138,7 +138,6 @@ extern "C" void func_0014A78C(BdsOutWalk *, int);
 extern "C" void func_0014A814(BdsOutWalk *, int);
 extern "C" int func_0014A9E8(BdsOutStared *, float *, float);
 extern "C" void func_001670DC(BdsOutWalk *, float *, float);
-extern "C" int func_001D19A8(void *, unsigned int);
 extern "C" int func_00165734(...);
 extern "C" int func_00166AD0(...);
 extern "C" int func_00166B74(EmyOut *, void *);

@@ -68,7 +68,6 @@ extern "C" void func_001D35AC(void *, float *, void *, int, int, int, float);
 extern "C" void func_001DDDAC(GamTrgMan *);
 extern "C" void func_001DDC80(GamTrgMan *);
 extern "C" void func_002113DC(ScrMan *, unsigned int, int, int, int, int, int, const char *);
-extern "C" int func_001D05F4(void *, unsigned int, float *);
 extern "C" int func_001E0C2C(GamTrgMan *, int, int, unsigned int);
 extern "C" void func_001D7EB8(GamMan *, int);
 extern "C" int func_001D8D28(ObjStat *, int *);
@@ -91,8 +90,6 @@ extern "C" GamUnq200 *func_001DBFA0(GamUnqMan *, unsigned short);
 extern "C" int X_func_001D966C_v(...) asm("func_001D966C");
 extern "C" void func_001D9044(ObjStat *, int, void *);
 extern "C" void func_001D932C(ObjStat *, int, void *);
-extern "C" int func_001D046C(int, unsigned int);
-extern "C" int func_001CBE38(int, unsigned int);
 
 extern unsigned int D_007A3DD8;
 extern char D_00298EE0[];
@@ -2729,17 +2726,17 @@ extern "C" void func_001DE104(GamTrgMan *arg0, GamTrgElem arg1)
         arg1.m_unk38[2] = D_007A3DD8 + arg1.m_unk24[1];
     }
     if (arg1.m_flg & 0x82C00) {
-        if (func_001D046C((int)&D_007812C0, arg1.m_unk44) == 0) {
+        if (func_001D046C(&D_007812C0, arg1.m_unk44) == 0) {
             return;
         }
-        arg1.m_unk48[1] = func_001CBE38((int)&D_007812C0, arg1.m_unk44);
-        arg1.m_unk48[2] = func_001CBE38((int)&D_007812C0, arg1.m_unk48[0]);
+        arg1.m_unk48[1] = func_001CBE38(&D_007812C0, arg1.m_unk44);
+        arg1.m_unk48[2] = func_001CBE38(&D_007812C0, arg1.m_unk48[0]);
     }
     if (arg1.m_flg & 0x5000) {
-        if (func_001D046C((int)&D_007812C0, arg1.m_unk44) == 0) {
+        if (func_001D046C(&D_007812C0, arg1.m_unk44) == 0) {
             arg1.m_unk48[1] = (unsigned int)-1;
         } else {
-            arg1.m_unk48[1] = func_001CBE38((int)&D_007812C0, arg1.m_unk44);
+            arg1.m_unk48[1] = func_001CBE38(&D_007812C0, arg1.m_unk44);
         }
     }
     if (arg1.m_flg & 0x80002) {

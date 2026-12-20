@@ -9,8 +9,7 @@
 extern "C" float func_001D4A3C(void *, unsigned int, int);
 extern "C" int func_00169A98(const float *, const float *, float);
 extern "C" void ror_assert(const char *, int, const char *);
-extern "C" void func_001D05F4(void *, unsigned int, float *);
-extern "C" int func_001CBE38(void *, unsigned int) throw();
+extern "C" int func_001CBE38(GamMan *, unsigned int oid) throw(); // nothrow here: see ASM_NOTHROW in ror.h
 extern "C" int func_0022B3D8(void *, const char *) throw();
 extern char D_002F1E10[];
 extern char D_002F1E20[];
@@ -55,7 +54,6 @@ extern MagSceneStub_169F94 D_006FBD80;
 extern const char *D_00298DE8[];
 extern "C" int func_00169B0C(const float *, const float *, float);
 extern int D_007B2140;
-extern "C" int func_001D046C(void *, unsigned int);
 extern "C" void func_001DB520(void *, int, float *);
 extern "C" void attachActor__9MagSystemiii(void *, int, int, int);
 extern "C" void func_00133144(void *, int, int, int, int, unsigned int, float);

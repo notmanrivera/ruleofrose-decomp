@@ -66,7 +66,6 @@ extern "C" void func_001CB01C(GamMan *, int);
 extern "C" void func_001CB24C(GamMan *, int);
 extern "C" int func_001CB384(GamMan *, int);
 extern "C" void func_001CB424(GamMan *, int);
-extern "C" int func_001CBE38(int, unsigned int);
 extern "C" void func_001CC044(GamMan *, int, unsigned int, int, unsigned short, void *);
 extern "C" void func_001CC250(GamMan *, int, int, int, int, int);
 extern "C" void func_001CC970(GamMan *, int);
@@ -77,8 +76,6 @@ extern "C" void func_001CF7D0(GamMan *, const GamMsgRect *);
 extern "C" void func_001CF854(GamMan *, int, int, int);
 extern "C" void func_001CF95C(GamMan *);
 extern "C" void func_001CFA5C(GamMan *, int, int, int, int, int);
-extern "C" float func_001CFB48(int, unsigned int, unsigned int);
-extern "C" int func_001D046C(int, unsigned int);
 extern "C" int func_001D1C80(GamMan *, unsigned int, int, void *);
 extern "C" void func_001D2724(GamMan *, unsigned int, int);
 extern "C" ObjStat *func_001D2D00(GamMan *, unsigned int);
@@ -424,9 +421,9 @@ extern "C" int func_00205570(unsigned int arg0, unsigned int arg1, int arg2)
         return (X_func_001CB1C0((int)&D_007812C0) == 0) ? 0 : 0xCCCCCCCC;
     case 2:
         base = (int)&D_007812C0;
-        var_v0 = func_001D046C(base, arg1);
+        var_v0 = func_001D046C((GamMan *)base, arg1);
         if (var_v0 != 0) {
-            id = func_001CBE38(base, arg1);
+            id = func_001CBE38((GamMan *)base, arg1);
             base4 = (int)&D_006E9840;
             return ((X_func_001330F4(base4 + 0x12540, id) ^ arg2) != 0) ? 0 : 0xCCCCCCCC;
         }
@@ -439,7 +436,7 @@ extern "C" int func_00205570(unsigned int arg0, unsigned int arg1, int arg2)
         return (X_func_00213D00((int)&D_007A4440, arg1, 0) == 0) ? 0 : 0xCCCCCCCC;
     case 5:
         base = (int)&D_007812C0;
-        var_v0 = func_001D046C(base, arg1);
+        var_v0 = func_001D046C((GamMan *)base, arg1);
         if (var_v0 != 0) {
             return (~M2C_FIELD(((GamMan *)base)->getACHRstat(arg1), int *, 0x3E0) == 0) ? 0 : 0xCCCCCCCC;
         }
@@ -468,7 +465,7 @@ extern "C" int func_00205570(unsigned int arg0, unsigned int arg1, int arg2)
         return (func_001E7D7C(&D_007A3D80, (*(int *)&D_007A3574)) == 0) ? 0 : 0xCCCCCCCC;
     case 12:
         base = (int)&D_007812C0;
-        var_v0 = func_001D046C(base, arg1);
+        var_v0 = func_001D046C((GamMan *)base, arg1);
         if (var_v0 != 0) {
             return (~M2C_FIELD(((GamMan *)base)->getACHRstat(arg1), int *, 0x3D8) == 0) ? 0 : 0xCCCCCCCC;
         }
@@ -485,9 +482,9 @@ extern "C" int func_00205570(unsigned int arg0, unsigned int arg1, int arg2)
         return (X_func_00213E78((int)&D_007A4440, arg1) == 0) ? 0 : 0xCCCCCCCC;
     case 17:
         base = (int)&D_007812C0;
-        var_v0 = func_001D046C(base, arg1);
+        var_v0 = func_001D046C((GamMan *)base, arg1);
         if (var_v0 != 0) {
-            return (X_func_0010A834__8DogActor((int)&D_006FE6A0 + (func_001CBE38(base, arg1) * 0x4D0)) == 0) ? 0 : 0xCCCCCCCC;
+            return (X_func_0010A834__8DogActor((int)&D_006FE6A0 + (func_001CBE38((GamMan *)base, arg1) * 0x4D0)) == 0) ? 0 : 0xCCCCCCCC;
         }
         
         return var_v0;
@@ -682,7 +679,7 @@ extern "C" int func_00206640(unsigned int arg0, int arg1, int arg2)
         break;
     case 0x8:
         temp_s0 = (int)&D_007812C0;
-        ((GamMan *)temp_s0)->m_cameraTarget = func_001CBE38(temp_s0, (unsigned int) arg1);
+        ((GamMan *)temp_s0)->m_cameraTarget = func_001CBE38((GamMan *)temp_s0, (unsigned int) arg1);
         break;
     case 0xA:
         var_a2 = 0;
@@ -1287,12 +1284,9 @@ extern "C" int X_func_001C4F38(...) asm("func_001C4F38");
 extern "C" int X_func_001CA0D4(...) asm("func_001CA0D4");
 extern "C" int X_func_001CA0DC(...) asm("func_001CA0DC");
 extern "C" int X_func_001CA72C(...) asm("func_001CA72C");
-extern "C" int X_func_001CA8E8(...) asm("func_001CA8E8");
-extern "C" int X_func_001CAD88(...) asm("func_001CAD88");
 extern "C" void loading8640Set(int, int, int, int, int, int, int, int, float, int, int, int, int) asm("func_001CC560");
 extern "C" int X_func_001CD7C0(...) asm("func_001CD7C0");
 void printFreeMem();                    // unk/TskCamera.cpp
-extern "C" void loading8640Value(int, int, float) asm("func_001D024C");
 extern "C" int func_00208640(unsigned int arg0, unsigned int arg1, unsigned int arg2, unsigned int arg3, unsigned int arg4, unsigned int arg5)
 {
     unsigned int saved0 = arg0;
@@ -1333,7 +1327,7 @@ extern "C" int func_00208640(unsigned int arg0, unsigned int arg1, unsigned int 
         var_a1 = saved1 & 0xFFFF;
         var_a2 = saved2;
         var_a3 = 0xFFFF;
-        var_a4 = 0; var_a5 = -1U; X_func_001CA8E8(base, var_a1, var_a2, var_a3, var_a4, (int)var_a5, 1); break;
+        var_a4 = 0; var_a5 = -1U; func_001CA8E8((GamMan *)base, var_a1, var_a2, var_a3, var_a4, (int)var_a5, 1); break;
     case 0x4:
         base = (int)&D_007812C0;
         saved1 = saved1 & 0xFFFF;
@@ -1342,7 +1336,7 @@ extern "C" int func_00208640(unsigned int arg0, unsigned int arg1, unsigned int 
             var_a1 = stack.sp20;
             var_a2 = saved2;
             var_a3 = saved1;
-            var_a4 = 0; var_a5 = -1U; X_func_001CA8E8(base, var_a1, var_a2, var_a3, var_a4, (int)var_a5, 1); break;
+            var_a4 = 0; var_a5 = -1U; func_001CA8E8((GamMan *)base, var_a1, var_a2, var_a3, var_a4, (int)var_a5, 1); break;
         }
         var_a3_2 = saved1;
         var_a4_2 = 0;
@@ -1356,7 +1350,7 @@ extern "C" int func_00208640(unsigned int arg0, unsigned int arg1, unsigned int 
             var_a2 = saved2;
             var_a3 = saved1;
             var_a4 = saved3;
-            var_a5 = -1U; X_func_001CA8E8(base, var_a1, var_a2, var_a3, var_a4, (int)var_a5, 1); break;
+            var_a5 = -1U; func_001CA8E8((GamMan *)base, var_a1, var_a2, var_a3, var_a4, (int)var_a5, 1); break;
         }
         var_a3_2 = saved1;
         var_a4_2 = saved3;
@@ -1374,7 +1368,7 @@ extern "C" int func_00208640(unsigned int arg0, unsigned int arg1, unsigned int 
             var_a3 = saved1;
             var_a4 = saved4;
             var_a5 = saved3;
-            X_func_001CA8E8(base, var_a1, var_a2, var_a3, var_a4, (int)var_a5, 1); break;
+            func_001CA8E8((GamMan *)base, var_a1, var_a2, var_a3, var_a4, (int)var_a5, 1); break;
         }
         var_a3_3 = saved1;
         var_a4_3 = saved4;
@@ -1390,7 +1384,7 @@ extern "C" int func_00208640(unsigned int arg0, unsigned int arg1, unsigned int 
             var_a3 = saved1;
             var_a4 = saved5;
             var_a5 = saved4;
-            X_func_001CA8E8(base, var_a1, var_a2, var_a3, var_a4, (int)var_a5, 1); break;
+            func_001CA8E8((GamMan *)base, var_a1, var_a2, var_a3, var_a4, (int)var_a5, 1); break;
         }
         var_a3_3 = saved1;
         var_a4_3 = saved5;
@@ -1423,12 +1417,12 @@ extern "C" int func_00208640(unsigned int arg0, unsigned int arg1, unsigned int 
         var_a1_3 = saved1 & 0xFFFF;
         var_a2_3 = saved2;
         var_a3_5 = saved3;
-        X_func_001CAD88((int)&D_007812C0, var_a1_3, var_a2_3, var_a3_5, 1); break;
+        func_001CAD88(&D_007812C0, var_a1_3, var_a2_3, var_a3_5, 1); break;
     case 0xF:
         var_a1_3 = saved1 & 0xFFFF;
         var_a3_5 = saved2;
         var_a2_3 = 0;
-        X_func_001CAD88((int)&D_007812C0, var_a1_3, var_a2_3, var_a3_5, 1);
+        func_001CAD88(&D_007812C0, var_a1_3, var_a2_3, var_a3_5, 1);
         break;
     case 0x14:
         X_func_001C4F38((int)&D_007812C0, saved1);
@@ -1450,7 +1444,7 @@ extern "C" int func_00208640(unsigned int arg0, unsigned int arg1, unsigned int 
         var_a5 = D_007B205C->m_unkB8;
         var_a3 = saved1;
         var_a4 = saved4;
-        X_func_001CA8E8(base, var_a1, var_a2, var_a3, var_a4, (int)var_a5, 1); break;
+        func_001CA8E8((GamMan *)base, var_a1, var_a2, var_a3, var_a4, (int)var_a5, 1); break;
     case 0x32:
         base = (int)&D_007812C0;
         var_a1 = saved1 & 0xFFFF;
@@ -1458,7 +1452,7 @@ extern "C" int func_00208640(unsigned int arg0, unsigned int arg1, unsigned int 
         var_a3 = saved3 & 0xFFFF;
         var_a4 = 0;
         var_a5 = -1U;
-        X_func_001CA8E8(base, var_a1, var_a2, var_a3, var_a4, (int) var_a5, 1);
+        func_001CA8E8((GamMan *)base, var_a1, var_a2, var_a3, var_a4, (int) var_a5, 1);
         break;
     case 0x64:
         base = (int)&D_007812C0;
@@ -1471,7 +1465,7 @@ extern "C" int func_00208640(unsigned int arg0, unsigned int arg1, unsigned int 
         temp_v0 = X_func_001CA72C(base, saved1 & 0xFFFF, saved2, saved1 >> 0xA, 0U, 0xFFFF, saved3, -1);
         D_007B205C->m_unk188 = temp_v0;
         if (saved4 != 0) {
-            loading8640Value(base, temp_v0, (*(float *)saved4));
+            func_001D024C((GamMan *)base, temp_v0, (*(float *)saved4));
         }
         break;
     case 0:
@@ -2339,7 +2333,6 @@ extern "C" int X_func_0010AA5C__8DogActorPCc(...) asm("func_0010AA5C__8DogActorP
 extern "C" int loadingActorState(...) asm("func_001330F4");
 extern "C" void X_func_00133144(int, int, int, int, int, int, float) asm("func_00133144");
 extern "C" void X_func_00133324(int, int, int, int, int, int, float) asm("func_00133324");
-extern "C" int X_func_001D0758(...) asm("func_001D0758");
 extern "C" int X_func_001F59B4(int, int, int, int, int, float, float) asm("func_001F59B4");
 extern "C" int X_func_001F5BDC(int, int, int, int, int, float, float) asm("func_001F5BDC");
 extern "C" int X_func_001F5D90(int, int, int, int, float, float) asm("func_001F5D90");
@@ -2363,9 +2356,9 @@ extern "C" int func_00209528(unsigned int arg0, unsigned int arg1, int arg2, int
     register int mode PS2_REG("$20") = arg3;
     register int weight PS2_REG("$19") = arg4;
     register int flags PS2_REG("$21");
-    var_v0 = func_001D046C(base, arg1);
+    var_v0 = func_001D046C((GamMan *)base, arg1);
     if (var_v0 != 0) {
-        temp_s1 = func_001CBE38(base, arg1);
+        temp_s1 = func_001CBE38((GamMan *)base, arg1);
         flags = (arg5 << 7) & 0x100;
         switch (arg0) {
         case 2:
@@ -2376,7 +2369,7 @@ extern "C" int func_00209528(unsigned int arg0, unsigned int arg1, int arg2, int
             break;
         case 4:
             if (((arg1 >> 0x1C) & 3) == 1) {
-                X_func_001D0758((int)&D_007812C0, arg1, (int)&stack);
+                func_001D0758(&D_007812C0, arg1, (float *)&stack);
                 X_func_001F59B4(arg1, data, mode, flags, 0, (*(float *)weight), stack.sp0);
             } else {
                 goto block_16;
@@ -2387,7 +2380,7 @@ extern "C" int func_00209528(unsigned int arg0, unsigned int arg1, int arg2, int
             break;
         case 6:
             if (((arg1 >> 0x1C) & 3) == 1) {
-                X_func_001D0758((int)&D_007812C0, arg1, (int)&stack);
+                func_001D0758(&D_007812C0, arg1, (float *)&stack);
                 X_func_001F59B4(arg1, 0, mode, flags, data, (*(float *)weight), stack.sp0);
             } else {
                 X_func_001F61EC(arg1);
@@ -2397,11 +2390,11 @@ extern "C" int func_00209528(unsigned int arg0, unsigned int arg1, int arg2, int
             }
             break;
         case 7:
-            X_func_001D0758((int)&D_007812C0, arg1, (int)&stack);
+            func_001D0758(&D_007812C0, arg1, (float *)&stack);
             X_func_001F5D90(arg1, data, mode, flags, (*(float *)weight), stack.sp0);
             break;
         case 8:
-            temp_v0 = func_001CBE38((int)&D_007812C0, arg1);
+            temp_v0 = func_001CBE38(&D_007812C0, arg1);
             var_a0 = 0;
             if (temp_v0 != -1) {
                 var_a0 = X_func_0010AA5C__8DogActorPCc((int)&loadingActors + (temp_v0 * 0x4D0), data);
@@ -2409,7 +2402,7 @@ extern "C" int func_00209528(unsigned int arg0, unsigned int arg1, int arg2, int
             return var_a0;
         case 9:
             if (((arg1 >> 0x1C) & 3) == 1) {
-                X_func_001D0758((int)&D_007812C0, arg1, (int)&stack);
+                func_001D0758(&D_007812C0, arg1, (float *)&stack);
                 X_func_001F5BDC(arg1, data, mode, flags, 0, (*(float *)weight), stack.sp0);
             } else {
                 goto block_16;
@@ -2485,7 +2478,7 @@ extern "C" int func_002098D8()
 
 extern "C" int func_002098E0(unsigned int arg0, int arg1, float *arg2)
 {
-    if (func_001D046C((int)&D_007812C0, arg1) == 0) {
+    if (func_001D046C(&D_007812C0, arg1) == 0) {
         return 0;
     }
     ACHRstat *obj = (ACHRstat *)D_007812C0.getACHRstat(arg1);
@@ -2842,11 +2835,7 @@ extern "C" int func_00209D44()
 #ifdef NON_MATCHING
 struct Loading9DData { float x; int mode; float z, width, height, depth, angle, pad; };
 extern int loading9DActors asm("D_006FE6A0");
-extern "C" void loading9D_func_001CFBE4(...) asm("func_001CFBE4");
-extern "C" void loading9D_func_001CFDA4(...) asm("func_001CFDA4");
 extern "C" void loading9D_func_001CFE78(...) asm("func_001CFE78");
-extern "C" void loading9D_func_001D024C(int, unsigned int, float) asm("func_001D024C");
-extern "C" void loading9D_func_001D080C(...) asm("func_001D080C");
 extern "C" void loading9D_func_001D091C(...) asm("func_001D091C");
 extern "C" void loading9D_func_001D0C64(...) asm("func_001D0C64");
 extern "C" void loading9D_func_001D1838(...) asm("func_001D1838");
@@ -2898,12 +2887,12 @@ extern "C" int func_00209D4C(unsigned int arg0, int arg1, int arg2, int arg3, in
 
     stack.sp0 = arg1;
     stack.sp4 = arg2;
-    var_v0 = func_001D046C((int)&D_007812C0, arg5);
+    var_v0 = func_001D046C(&D_007812C0, arg5);
     if (var_v0 == 0) return var_v0;
     switch (arg0) {
         case 0x1:
         case 0x6:
-            loading9D_func_001CFBE4((int)&D_007812C0, arg5, stack.sp0);
+            func_001CFBE4(&D_007812C0, arg5, (float *)stack.sp0);
             break;
         case 0x2:
             loading9D_func_001CFE78((int)&D_007812C0, arg5, stack.sp0);
@@ -2912,7 +2901,7 @@ extern "C" int func_00209D4C(unsigned int arg0, int arg1, int arg2, int arg3, in
             loading9D_func_001D1E88((int)&D_007812C0, arg5, *(float *)&stack.sp0);
             break;
         case 0x5:
-            loading9D_func_001D024C((int)&D_007812C0, arg5, M2C_FIELD(stack.sp0, float *, 0));
+            func_001D024C(&D_007812C0, arg5, M2C_FIELD(stack.sp0, float *, 0));
             break;
         case 0xA:
             loading9D_func_001D1D5C((int)&D_007812C0, arg5, stack.sp0, stack.sp4);
@@ -2957,7 +2946,7 @@ extern "C" int func_00209D4C(unsigned int arg0, int arg1, int arg2, int arg3, in
             loading9D_func_001D18C4((int)&D_007812C0, arg5, stack.sp0);
             break;
         case 0x14:
-            loading9D_func_001CFDA4((int)&D_007812C0, arg5, stack.sp0);
+            func_001CFDA4(&D_007812C0, arg5, stack.sp0);
             break;
         case 0x19:
             loading9D_func_001D1FD8((int)&D_007812C0, (unsigned short) stack.sp0, stack.sp4, 1);
@@ -2983,7 +2972,7 @@ extern "C" int func_00209D4C(unsigned int arg0, int arg1, int arg2, int arg3, in
             loading9D_func_001D2428((int)&D_007812C0, arg5, stack.sp0);
             break;
         case 0x2A:
-            loading9D_setBillboard__8DogModeli((int)&loading9DActors + (func_001CBE38((int)&D_007812C0, arg5) * 0x4D0), stack.sp0);
+            loading9D_setBillboard__8DogModeli((int)&loading9DActors + (func_001CBE38(&D_007812C0, arg5) * 0x4D0), stack.sp0);
             break;
         case 0x32:
             temp_s0 = (int)&D_007812C0;
@@ -3042,14 +3031,14 @@ extern "C" int func_00209D4C(unsigned int arg0, int arg1, int arg2, int arg3, in
             stack.points[6] = temp_f2 + temp_f1 + temp_f9;
             stack.points[7] = temp_f5 + temp_f6 + temp_f8;
             loading9D_func_001D1D5C(temp_s0_4, arg5, (int)0x1003, &stack.points[0]);
-            loading9D_func_001CFBE4(temp_s0_4, arg5, &stack.data.x);
+            func_001CFBE4((GamMan *)temp_s0_4, arg5, &stack.data.x);
             loading9D_func_001D5BC8(temp_s0_4, 0, arg5);
             break;
         case 0x36:
             M2C_FIELD(stack.sp0, float *, 0) = loading9D_func_001D4A3C((int)&D_007812C0, arg5, 0);
             break;
         case 0x37:
-            loading9D_func_001D080C((int)&D_007812C0, arg5, stack.sp0);
+            func_001D080C(&D_007812C0, arg5, stack.sp0);
             break;
         case 0x38:
             loading9D_func_001D091C((int)&D_007812C0, arg5, stack.sp0);
@@ -3101,7 +3090,6 @@ extern double D_00301078;
 extern double D_00301080;
 extern double D_00301088;
 extern "C" int A368_func_001D1720(...) asm("func_001D1720");
-extern "C" int A368_func_001D17C8(...) asm("func_001D17C8");
 extern "C" int A368_func_001D1A5C(...) asm("func_001D1A5C");
 extern "C" int A368_detachActor(...) asm("detachActor__6GamManUiUi");
 extern "C" int A368_func_001D217C(...) asm("func_001D217C");
@@ -3145,9 +3133,9 @@ extern "C" int func_0020A368(unsigned int arg0, int arg1, int arg2, int arg3, in
     stack.sp0 = arg2;
     stack.sp4 = arg3;
     if ((unsigned int) (arg0 - 0x19) >= 2U) {
-        var_v0 = func_001D046C((int)&D_007812C0, arg5);
+        var_v0 = func_001D046C(&D_007812C0, arg5);
         if (var_v0 != 0) {
-            var_a0 = func_001CBE38((int)&D_007812C0, arg5);
+            var_a0 = func_001CBE38(&D_007812C0, arg5);
             goto block_3;
         }
         /* Duplicate return node #28. Try simplifying control flow for better match */
@@ -3218,7 +3206,7 @@ block_27:
     case 21:
         return A368_func_001D1720((int)&D_007812C0, arg5, arg1);
     case 22:
-        return A368_func_001D17C8((int)&D_007812C0, arg5, stack.sp0);
+        return func_001D17C8(&D_007812C0, arg5, stack.sp0);
     case 25:
         base4 = (int)&D_007812C0;
         func_001DC48C((void *)(base4 + 0x22220), arg5 & 0xFFFF, arg1, (void *)(stack.sp0));
@@ -3696,7 +3684,7 @@ extern "C" int func_0020B3B8()
 
 extern "C" int func_0020B3C0(unsigned int arg0, int arg1, float *arg2, float *arg3)
 {
-    if (func_001D046C((int)&D_007812C0, arg1) == 0) {
+    if (func_001D046C(&D_007812C0, arg1) == 0) {
         return 0;
     }
     switch (arg0) {
@@ -3718,10 +3706,10 @@ extern "C" int func_0020B3C0(unsigned int arg0, int arg1, float *arg2, float *ar
         func_001F10A4(arg1, *arg2, (int)arg3);
         break;
     case 6:
-        func_001F0F9C(arg1, func_001CFB48((int)&D_007812C0, arg1, (unsigned int)arg2), *arg3);
+        func_001F0F9C(arg1, func_001CFB48(&D_007812C0, arg1, (unsigned int)arg2), *arg3);
         break;
     case 7:
-        func_001F10A4(arg1, func_001CFB48((int)&D_007812C0, arg1, (unsigned int)arg2), (int)arg3);
+        func_001F10A4(arg1, func_001CFB48(&D_007812C0, arg1, (unsigned int)arg2), (int)arg3);
         break;
     case 0:
     default:

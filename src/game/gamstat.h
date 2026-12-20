@@ -122,7 +122,6 @@ int func_001C6C98(GamMan *);
 void func_001C845C(GamMan *);
 void func_001CC044(GamMan *, int, unsigned int, int, unsigned short, void *);
 void func_001CEA44(GamMan *, int);
-int func_001D046C(GamMan *, unsigned int);
 ObjStat *func_001D2D00(GamMan *, unsigned int);
 float func_001D4A3C(GamMan *, unsigned int, int);
 void func_001D8DC4(ObjStat *);

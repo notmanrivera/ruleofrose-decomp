@@ -242,7 +242,7 @@ extern "C" int func_001F6578(unsigned short arg0, int arg1, int arg2)
         func_001CC250(&D_007812C0, -1, 0, arg0, 0, 0);
     }
     if (arg1 != 0) {
-        func_001CFBE4(&D_007812C0, ret, arg1);
+        func_001CFBE4(&D_007812C0, ret, (float *)arg1);
     }
     if (arg2 != 0) {
         func_001CFE78(&D_007812C0, ret, arg2);
@@ -279,7 +279,7 @@ extern "C" int func_001F6694(unsigned short arg0, int arg1, int arg2, int arg3)
     int r = func_001C6FE0(&D_007812C0, type, arg1, -1);
     func_001CC250(&D_007812C0, model, r, (unsigned short)arg1, 0, 0);
     if (arg2 != 0) {
-        func_001CFBE4(&D_007812C0, r, arg2);
+        func_001CFBE4(&D_007812C0, r, (float *)arg2);
     }
     if (arg3 != 0) {
         func_001CFE78(&D_007812C0, r, arg3);
@@ -292,7 +292,7 @@ extern "C" int func_001F67A0(int arg0, int arg1, short arg2, float fparg0)
     int r = func_001C6FE0(&D_007812C0, 2, 6, -1);
     func_001CC250(&D_007812C0, -1, r, 0xFFFF, 0, 0);
     if (arg0 != 0) {
-        func_001CFBE4(&D_007812C0, r, arg0);
+        func_001CFBE4(&D_007812C0, r, (float *)arg0);
     }
     if (arg1 != 0) {
         func_001CFE78(&D_007812C0, r, arg1);

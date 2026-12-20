@@ -15,7 +15,6 @@ extern "C" int func_0010423C(int, int);
 extern "C" void func_0014BAF8(BdlOutWalk *, float *);
 extern "C" void func_001670DC(BdlOutWalk *, float *, float);
 extern "C" void func_0014BDBC(BdlOutWalk *, int);
-extern "C" int func_001D19A8(void *, unsigned int);
 
 struct BdlVtblEntry {
     short m_delta;

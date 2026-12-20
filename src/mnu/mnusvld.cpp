@@ -48,8 +48,6 @@ extern "C" int func_0018C130(MnuRpk *);
 extern "C" int func_0018C2E4(MnuRpk *, const char *, int);
 extern "C" void func_001A1514(MnuMcd *, unsigned char *);
 extern "C" int func_001A5ED0(...);
-extern "C" void func_001C5094(int, int, int, int);
-extern "C" void func_001C51E0(int, int, int);
 extern "C" void func_001C5240(GamMan *, int, int);
 extern "C" int func_001D6078(GamMan *, void *);
 extern "C" int func_001D68A0(GamMan *, void *);
@@ -596,11 +594,11 @@ extern "C" void func_001A5DA0(MnuSvld *arg0, int show)
             register MagSystem *sys PS2_REG("$16") = &D_006E9840;
             MagScene *sc = sys->getScene();
             func_001351B0(sc, arg0->m_winId, 0);
-            func_001C5094((int)&D_007812C0, 5, 1, 0);
-            func_001C5094((int)&D_007812C0, 4, 1, 0);
+            func_001C5094(&D_007812C0, 5, 1, 0);
+            func_001C5094(&D_007812C0, 4, 1, 0);
             func_00135088(sc, arg0->m_winId, 0xF, 0, 0x80);
-            func_001C51E0((int)&D_007812C0, 5, 0xF);
-            func_001C51E0((int)&D_007812C0, 4, 0xF);
+            func_001C51E0(&D_007812C0, 5, 0xF);
+            func_001C51E0(&D_007812C0, 4, 0xF);
             arg0->m_winShown = 1;
         }
     } else {

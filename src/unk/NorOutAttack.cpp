@@ -74,8 +74,6 @@ extern "C" int func_00169BAC(int, int, void *, float, float);
 extern "C" int func_00169F94(unsigned int, int, unsigned int, float);
 extern "C" int func_0016A1DC(unsigned int, int, unsigned int, float);
 extern "C" int func_0017C340(void *, void *, void *, int, float, float);
-extern "C" int func_001CBE38(void *, unsigned int);
-extern "C" int func_001D19A8(void *, unsigned int);
 extern "C" float func_001D7DE4(void *, void *);
 extern "C" int func_001FAC60(unsigned int, int, int, int, int, unsigned int, int);
 
@@ -88,7 +86,7 @@ static inline unsigned int NorInRange(int n, int lo, int hi)
     return 1;
 }
 
-static inline int NorAnimDone(void *world, EmyOut *obj)
+static inline int NorAnimDone(GamMan *world, EmyOut *obj)
 {
     int r = func_001D19A8(world, (unsigned int)obj->m_id);
     if (r) {

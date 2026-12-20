@@ -332,7 +332,6 @@ extern "C" void func_001357B0(MagScene *, int, int);
 extern "C" void func_001C6CCC(GamMan *, int, void *);
 extern "C" int func_001C9C1C(GamMan *, unsigned int, int);
 extern "C" void func_001CD044(GamMan *, int, int, int, int, int);
-extern "C" int func_001C8A28(GamMan *, int, int);
 extern "C" int func_001C7E40(GamMan *, int, int);
 extern "C" void func_001C82F8(GamMan *, unsigned short, int);
 extern "C" void func_001C6A40(GamMan *, unsigned int);

@@ -5,8 +5,6 @@
 
 extern "C" {
 void func_00130DE0(void *, int);
-int func_001CBE38(GamMan *, unsigned int);
-int func_001D046C(GamMan *, unsigned int);
 void func_001D0EFC(GamMan *, ObjStat *, float, int);
 float func_001D4A3C(GamMan *, unsigned int, int);
 void func_001D89C4(ObjStat *, float *);

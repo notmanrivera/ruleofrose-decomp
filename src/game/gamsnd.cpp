@@ -29,7 +29,6 @@ int abs(int);
 int snprintf(char *, unsigned int, const char *, ...);
 void func_001C6A40(GamMan *, unsigned int);
 int func_001C6C28(GamMan *);
-int func_001CBE38(GamMan *, unsigned int);
 GamTrgMapInfo *func_0017EA44(void *, int);
 void func_001DBA3C(GamMapObj *, unsigned int, float *, int);
 int func_0017F5E8(SndMan *, int);
@@ -877,7 +876,6 @@ extern "C" void func_001E386C(GamSndMan *self, GamSnd3D *item)
 
 // NON_MATCHING: 263/314 differ, 12 relocs differ (size 0x4E8, game 0x4FC), 120 edits
 #ifdef NON_MATCHING
-extern "C" int func_001D05F4(GamMan *, int, float *);
 extern "C" void func_001E3C24(GamSndMan *self, EffVec3 *position)
 {
     GamSnd3D *nearest[4];

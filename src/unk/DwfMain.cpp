@@ -167,7 +167,6 @@ extern "C" int func_0016968C(void *, int);
 extern "C" int func_001696FC(void *, int);
 extern "C" int func_00169BAC(int, int, void *, float, float);
 extern "C" unsigned short func_001CBEDC(GamMan *, unsigned int);
-extern "C" int func_001D19A8(void *, int);
 extern "C" void func_001D23F8(void *, int, int);
 extern "C" void func_001DA228(ACHRstat *, int, void *);
 extern "C" void func_001DA740(ACHRstat *, int, void *);
@@ -191,7 +190,7 @@ extern "C" int func_0015D890(DwfMain *self);
 extern "C" int func_0015D948(DwfMain *self);
 extern "C" int func_0015DA00(DwfMain *self);
 
-static inline int DwfAnimDone(void *world, EmyOut *obj)
+static inline int DwfAnimDone(GamMan *world, EmyOut *obj)
 {
     int r = func_001D19A8(world, obj->m_id);
     if (r) {

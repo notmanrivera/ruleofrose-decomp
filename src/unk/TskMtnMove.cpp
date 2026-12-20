@@ -13,7 +13,6 @@ struct GamStatOut;
 extern "C" int func_001D5A0C(GamMan *, const u_long128 *, unsigned int, unsigned int, int, GamStatOut *);
 extern "C" int func_001D8B5C(ObjStat *, float *);
 inline void *operator new(unsigned int, void *p) { return p; }
-extern "C" int func_001CBDB8(int, int);
 extern "C" int func_001330F4(MagScene *, int);
 extern "C" void func_001333C0(MagScene *, int, float);
 extern "C" float func_001333E4(MagScene *, int, int);
@@ -24,7 +23,6 @@ extern int (TskMtnMove::* const D_002FD950)();
 extern int (TskMtnMove2::* const D_002FDA60)();
 extern int (TskMtnMove2::* const D_002FDA68)();
 extern int (TskMtnMove2::* const D_002FDA70)();
-extern "C" int func_001CBE38(int, unsigned int);
 
 extern "C" float func_00133440(void *, int);
 extern "C" void func_001DA228(ACHRstat *, int, void *);
@@ -130,7 +128,7 @@ extern "C" void func_001E7F28(TskMtnMove *self, int arg1, int arg2, int arg3, in
     unsigned int oid = self->m_oid;
     if (((oid >> 28) & 3) == 1) {
         self->m_obj = D_007812C0.getACHRstat(oid);
-        self->m_actor = (DogActor *)func_001CBDB8((int)&D_007812C0, self->m_oid);
+        self->m_actor = (DogActor *)func_001CBDB8(&D_007812C0, self->m_oid);
     } else {
         self->m_obj = 0;
         self->m_actor = 0;
@@ -216,7 +214,7 @@ extern "C" int func_001E85D0(TskMtnMove *self)
         goto ret0;
     }
 
-    self->m_chrID = func_001CBE38((int)&D_007812C0, self->m_oid);
+    self->m_chrID = func_001CBE38(&D_007812C0, self->m_oid);
     if (self->m_chrID == -1) {
         return 1;
     }
@@ -250,7 +248,7 @@ extern "C" int func_001E89C0(TskMtnMove *self)
     if (time < 0.001f || (self->m_flags & 2) || (spd < 0.0f ? spd >= -0.0000001f : spd <= 0.0000001f)) {
         self->m_unk6C = self->m_actor->func_0010A650();
     } else if (time < self->m_unk74 && !(self->m_flags & 1)) {
-        self->m_chrID = func_001CBE38((int)&D_007812C0, self->m_oid);
+        self->m_chrID = func_001CBE38(&D_007812C0, self->m_oid);
         if (self->m_chrID != -1) {
             if (D_006E9840.func_00118E6C(self->m_chrID, time, time + self->m_unk7C * 2.0f, *(DogVector *)&self->m_vec40, &sp0, (DogVector *)&self->m_vec30) != 0) {
                 self->m_vec40.f[1] = 0.0f;
@@ -317,7 +315,7 @@ extern "C" void func_001E8FC4(TskMtnMove2 *self, int arg1, int arg2, int arg3, i
 
     if (((arg5 >> 28) & 3) == 1) {
         self->m_obj = D_007812C0.getACHRstat(arg5);
-        self->m_actor = (DogActor *)func_001CBDB8((int)&D_007812C0, self->m_oid);
+        self->m_actor = (DogActor *)func_001CBDB8(&D_007812C0, self->m_oid);
     } else {
         self->m_obj = 0;
         self->m_actor = 0;
@@ -410,7 +408,7 @@ extern "C" int func_001E93EC(TskMtnMove2 *self)
             self->m_actor->func_0010A038(zero, self->m_unk30.m_y, turn);
         }
     } else if (time < self->m_unk64) {
-        self->m_chrID = func_001CBE38((int)&D_007812C0, self->m_oid);
+        self->m_chrID = func_001CBE38(&D_007812C0, self->m_oid);
         if (self->m_chrID == -1) {
             return 1;
         }
@@ -466,7 +464,7 @@ extern "C" int func_001E9614(TskMtnMove2 *self)
     if (time < 0.0f || (self->m_flags & 2) || (spd < 0.0f ? spd >= -0.0000001f : spd <= 0.0000001f)) {
         self->m_unk5C = self->m_actor->func_0010A650();
     } else if (time < self->m_unk64 && !(self->m_flags & 1)) {
-        self->m_chrID = func_001CBE38((int)&D_007812C0, self->m_oid);
+        self->m_chrID = func_001CBE38(&D_007812C0, self->m_oid);
         if (self->m_chrID != -1) {
             if (self->m_actor->func_00109348(time, time + self->m_unk6C * 2.0f, self->m_unk40, &sp30, &self->m_unk30) != 0) {
                 func_001D890C((ObjStat *)self->m_obj, self->m_vec70.f);

@@ -6,8 +6,6 @@
 #include "mag/magsystem.h"
 #include "sdk/stddef.h"
 extern "C" int func_0010423C(int, int);
-extern "C" int func_001CBE38(int, unsigned int);
-extern "C" int func_001D06B8(int, unsigned int, int);
 extern "C" int func_001D1C80(GamMan *, unsigned int, int, void *);
 extern "C" int func_001DC48C(void *, unsigned short, int, void *);
 extern "C" void func_00133144(MagScene *, int, int, int, int, int, float);
@@ -55,7 +53,7 @@ extern "C" void func_001F98C0(TskAttack *arg0, int arg1, int arg2)
     arg0->m_chrID = obj->m_chrID;
     arg0->m_unk3C = param->m_kind;
     arg0->m_targetOid = param->m_targetOid;
-    func_001D06B8((int)&D_007812C0, arg0->m_oid, (int)rot);
+    func_001D06B8(&D_007812C0, arg0->m_oid, rot);
 
     switch (arg0->m_unk3C) {
     case 46:
@@ -107,7 +105,7 @@ extern "C" void func_001F98C0(TskAttack *arg0, int arg1, int arg2)
         arg0->m_unk44 = 0x1C;
         arg0->m_unk48 = 0x21;
         arg0->m_unk50 = param->m_unk14;
-        int chrId = func_001CBE38((int)&D_007812C0, arg0->m_unk50);
+        int chrId = func_001CBE38(&D_007812C0, arg0->m_unk50);
         char *sys = (char *)&D_006E9840;
         func_00133144((MagScene *)(sys + (int)offsetof(MagSystem, m_scene)), chrId, 9, 0, 0, arg0->m_unk50, 0.016666694f);
         arg0->m_func = D_002FEAA8;
@@ -118,7 +116,7 @@ extern "C" void func_001F98C0(TskAttack *arg0, int arg1, int arg2)
         arg0->m_unk44 = 0x20;
         arg0->m_unk48 = 0x26;
         arg0->m_unk50 = param->m_unk14;
-        int chrId = func_001CBE38((int)&D_007812C0, arg0->m_unk50);
+        int chrId = func_001CBE38(&D_007812C0, arg0->m_unk50);
         char *sys = (char *)&D_006E9840;
         func_00133144((MagScene *)(sys + (int)offsetof(MagSystem, m_scene)), chrId, 10, 0, 0, arg0->m_unk50, 0.016666694f);
         arg0->m_func = D_002FEAA8;

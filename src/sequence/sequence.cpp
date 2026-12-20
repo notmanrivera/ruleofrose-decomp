@@ -578,11 +578,9 @@ extern "C" int func_0020DEA8(int, int *, int *);
 extern "C" void func_00140B20(MagScene *, int);
 extern "C" void func_00140D94(MagScene *, int, float, float, int);
 extern "C" float func_00140E60(MagScene *, MagSceneFocusLerp *, float, float, int);
-extern "C" int func_001CBDB8(GamMan *, int);
 extern "C" int func_00176CC8(void *, void *);
 extern "C" void func_001CBA0C(GamMan *, void *, int);
 extern "C" int func_001CBAFC(GamMan *, int);
-extern "C" void func_001CB8E4(GamMan *, int, int, int);
 extern "C" void func_001CBB80(GamMan *, int);
 struct SeqEff0VCall {
     unsigned short m_flags;             // +0x00

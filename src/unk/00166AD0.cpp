@@ -5,7 +5,6 @@
 #include "mag/magsystem.h"
 #include "game/gamtrg.h"
 extern "C" float func_001D7DE4(GamMan *, float *);
-extern "C" int func_001CFBE4(int, unsigned int, int);
 extern "C" int func_001C8DC8(GamMan *, unsigned int);
 extern "C" void func_001DA740(ACHRstat *, int, void *);
 #include "emy/emy.h"
@@ -23,7 +22,6 @@ extern "C" void func_0016A6B4(float *);
 extern "C" void func_0016A7AC(float *);
 extern "C" void func_00166DA4(EmyOutView *, int);
 extern "C" void func_001685C0(EmyOutView *, int, int);
-extern "C" int func_001D19A8(GamMan *, unsigned int);
 extern char D_006FE6A0 [];
 extern int D_007A3D80;
 extern char D_006FBD80[];
@@ -32,8 +30,6 @@ extern char D_002F1C10[],D_002F1C18[];
 extern "C" void func_001D89C4(ObjStat *, float *);
 extern "C" void func_001D8A8C(ObjStat *, float *);
 extern "C" int func_001E7D7C(void *, int);
-extern "C" int func_001D046C(GamMan *,unsigned int);
-extern "C" int func_001CBE38(GamMan *, unsigned int);
 extern "C" void func_001DA07C(ACHRstat *);
 extern "C" void func_00166B74(EmyOutView *,float*);
 extern "C" void cSub(float*,float*,float*) asm("sceVu0SubVector");
@@ -1017,7 +1013,7 @@ extern "C" void func_0016913C(EmyOut *rawArg0)
         pos[0] = mat[12] + offset[0];
         pos[2] = mat[14] + offset[2];
         pos[1] = func_001D7DE4(&D_007812C0, pos) + offset[1];
-        func_001CFBE4((int)&D_007812C0, sp4, (int)pos);
+        func_001CFBE4(&D_007812C0, sp4, pos);
         int uid = func_001CBEDC(&D_007812C0, sp4);
         sp0 = uid;
         if (uid == 0xA2E) {

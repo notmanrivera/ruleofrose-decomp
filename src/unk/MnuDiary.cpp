@@ -33,9 +33,6 @@ extern "C" void func_001C812C(void *, int, GamItem *);
 extern "C" void func_0019B020(MnuStock *, int);
 extern "C" void func_0019B384(MnuStock *, int);
 extern "C" void func_0019BD6C(MnuStock *);
-extern "C" int func_001C51E0(int, int, int);
-extern "C" int func_001C5094(int, int, int, int);
-extern "C" int func_001C5168(int, int, int, int);
 extern "C" int func_00134730(int, int, int, int, int);
 extern "C" int func_001351B0(int, unsigned int, int);
 extern "C" int func_00135418(int, unsigned int, int);
@@ -467,9 +464,9 @@ extern "C" void func_00198EB4(MnuDiary *arg0)
     func_001351B0(arg0->m_scene, (unsigned int) arg0->m_msgId, 0);
     func_00135594(arg0->m_scene, (unsigned int) arg0->m_msgId);
     func_0019A3C0(arg0, arg0->m_curPage);
-    func_001C5168((int)&D_007812C0, (int) 4, 0xDC, 0x198);
-    func_001C51E0((int)&D_007812C0, (int) 4, 0);
-    func_001C5094((int)&D_007812C0, (int) 4, 0, 0);
+    func_001C5168(&D_007812C0, (int) 4, 0xDC, 0x198);
+    func_001C51E0(&D_007812C0, (int) 4, 0);
+    func_001C5094(&D_007812C0, (int) 4, 0, 0);
     func_0018741C(temp_s2);
     temp_v0_3 = func_00134730(arg0->m_scene, 0x40, 0x20, 0, -1);
     arg0->m_unk130 = temp_v0_3;
@@ -575,7 +572,7 @@ extern "C" int MnuDiary__vfunc_05(MnuDiary *arg0, BedPad *arg1)
         if (diaryV5Xiii_func_0019946C((int)arg0, (int)arg1) == 0) {
             diaryV5Xiiiii_func_001311BC((int) arg0->m_scene, 0xF, 7, 0);
             func_0017F8FC((int)&diaryV5Sound, 2);
-            func_001C5094((int)&D_007812C0, (int) 4, 0, 0);
+            func_001C5094(&D_007812C0, (int) 4, 0, 0);
             func_001351B0((int) arg0->m_scene, (unsigned int)arg0->m_unk130, 1);
             arg0->m_state = 4U;
         }
@@ -617,7 +614,7 @@ extern "C" int func_0019946C(MnuDiary *arg0, BedPad *arg1)
     unsigned int temp_a1;
 
     if (arg0->m_flags & 0x40000) {
-        func_001C5094((int)&D_007812C0, (int) 4, 1, 0);
+        func_001C5094(&D_007812C0, (int) 4, 1, 0);
         func_001351B0(arg0->m_scene, (unsigned int)arg0->m_unk130, 0);
     }
     temp_v0 = arg0->m_unk120;
@@ -1305,12 +1302,12 @@ extern "C" int func_0019A824(MnuStock *self, BedPad *pad)
         self->m_magSys = MagSystem::m_current_system;
         func_00131184(&self->m_magSys->m_scene, 0xF, 7, 0);
         func_00135088(&D_006E9840.m_scene, self->m_unk1580, 0xF, 0, 0x80);
-        func_001C5094((int)&D_007812C0, 5, 1, 0);
-        func_001C5094((int)&D_007812C0, 4, 1, 0);
-        func_001C5168((int)&D_007812C0, 5, 0x11C, 0x19A);
-        func_001C5168((int)&D_007812C0, 4, 0x194, 0x19A);
-        func_001C51E0((int)&D_007812C0, 5, 0xF);
-        func_001C51E0((int)&D_007812C0, 4, 0xF);
+        func_001C5094(&D_007812C0, 5, 1, 0);
+        func_001C5094(&D_007812C0, 4, 1, 0);
+        func_001C5168(&D_007812C0, 5, 0x11C, 0x19A);
+        func_001C5168(&D_007812C0, 4, 0x194, 0x19A);
+        func_001C51E0(&D_007812C0, 5, 0xF);
+        func_001C51E0(&D_007812C0, 4, 0xF);
         func_0018F09C(rpk);
         func_0018F060();
         func_0017F8FC((int)&D_007B2580, 5);
@@ -1354,8 +1351,8 @@ extern "C" int func_0019A824(MnuStock *self, BedPad *pad)
             self->m_rpk.m_active = 0;
             func_00135594((int)scene, self->m_unk1580);
             func_001348B0((int)scene, self->m_unk1580);
-            func_001C5094((int)&D_007812C0, 5, 0, 0);
-            func_001C5094((int)&D_007812C0, 4, 0, 0);
+            func_001C5094(&D_007812C0, 5, 0, 0);
+            func_001C5094(&D_007812C0, 4, 0, 0);
             self->m_unk3C = 8;
             break;
         }

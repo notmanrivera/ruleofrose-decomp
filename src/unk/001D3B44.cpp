@@ -259,7 +259,6 @@ extern "C" void func_001D4730(GamMan *arg0, Vec2_4730 *arg1)
     arg1[2] = tmp;
 }
 
-extern "C" int func_001D05F4(GamMan *, unsigned int, float *);
 extern "C" int func_001CFBE4(GamMan *, unsigned int, float *) ASM_NOTHROW;
 extern "C" void func_001D480C(GamMan *arg0, unsigned int arg1)
 {

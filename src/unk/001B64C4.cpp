@@ -11,7 +11,6 @@ extern "C" void func_0017756C(void *, int);
 extern "C" void func_001C7A4C(GamMan *, unsigned short);
 extern "C" void func_001C9784(GamMan *, unsigned short);
 extern "C" int func_001DBFA0(void *, unsigned short);
-extern "C" int func_001C8A28(void *, int, int);
 extern "C" int func_001BFFCC(int, int);
 extern "C" int func_001C020C(int, int);
 extern "C" int func_001BE084(int);
@@ -22,7 +21,6 @@ extern "C" void func_0017762C(void *);
 extern "C" int func_00143D7C(char *, char *, int);
 extern "C" int func_001C6FE0(GamMan *, int, int, int);
 extern "C" void func_001CC250(GamMan *, int, int, int, int, int);
-extern "C" int func_001CFBE4(int, unsigned int, int);
 extern "C" int func_0017EA44(void *, int);
 extern "C" int func_001DB8E8(char *, int, int);
 extern int D_00298EE0;
@@ -82,8 +80,6 @@ extern "C" int func_0017F8FC(int,int);
 extern "C" void func_0013511C(MagScene *, int, int, int, int);
 extern "C" void func_001351B0(MagScene *, int, int);
 extern "C" void func_00135088(MagScene *, int, int, int, int);
-extern "C" void func_001C5094(int, int, int, int);
-extern "C" void func_001C51E0(int, int, int);
 extern "C" int func_001B070C(MnuItemView *, int, int);
 extern "C" void func_001C8214(GamMan *, int);
 extern "C" int c64_func_001AF5E0(MnuItemView *) ASM_NOTHROW asm("func_001AF5E0");
@@ -152,10 +148,10 @@ extern "C" int func_001B64C4(MnuItemView *arg0, const BedPad *arg1) {
                     func_0013511C(scene, arg0->m_texHandle, 0, 0, 0x80);
                     func_001351B0(scene, arg0->m_texHandle, 0);
                     func_00135088(scene, arg0->m_texHandle, 0xF, 0, 0x80);
-                    func_001C5094((int)&D_007812C0, 8, 1, 0);
-                    func_001C5094((int)&D_007812C0, 4, 1, 0);
-                    func_001C51E0((int)&D_007812C0, 8, 0xF);
-                    func_001C51E0((int)&D_007812C0, 4, 0xF);
+                    func_001C5094(&D_007812C0, 8, 1, 0);
+                    func_001C5094(&D_007812C0, 4, 1, 0);
+                    func_001C51E0(&D_007812C0, 8, 0xF);
+                    func_001C51E0(&D_007812C0, 4, 0xF);
                     arg0->m_unk246C = temp_s2;
                 }
             }
@@ -266,9 +262,6 @@ extern "C" int ba3_func_0013511C(...) asm("func_0013511C");
 extern "C" int ba3_func_001C5240(...) asm("func_001C5240");
 extern "C" int ba3_func_0018FEBC(...) asm("func_0018FEBC");
 extern "C" int ba3_func_00131184(...) asm("func_00131184");
-extern "C" int ba3_func_001C5094(...) asm("func_001C5094");
-extern "C" int ba3_func_001C5168(...) asm("func_001C5168");
-extern "C" int ba3_func_001C51E0(...) asm("func_001C51E0");
 extern "C" int ba3_func_0018C190(...) asm("func_0018C190");
 extern "C" int ba3_func_001CF854(...) asm("func_001CF854");
 extern "C" int ba3_func_0018C068(...) asm("func_0018C068");
@@ -331,9 +324,9 @@ extern "C" int func_001BA3A0(MnuItemView *arg0, const BedPad *arg1) {
         temp_s2 = &arg0->m_rpk2;
         if (ba3_func_0018FEBC(&arg0->m_rpk2.m_loader) != 0) {
             ba3_func_00131184((int) ((int)&D_006E9840 + 0x12540), 0xA, 7, 0);
-            ba3_func_001C5094((int) (int)&D_007812C0, 2, 1, 3);
-            ba3_func_001C5168((int) (int)&D_007812C0, 2, 0x100, 0x180);
-            ba3_func_001C51E0((int) (int)&D_007812C0, 2, 0xA);
+            func_001C5094(&D_007812C0, 2, 1, 3);
+            func_001C5168(&D_007812C0, 2, 0x100, 0x180);
+            func_001C51E0(&D_007812C0, 2, 0xA);
             arg0->m_subState = 2U;
             temp_s2->m_tbl = (void *)boardTable;
             ba3_func_0018C190(temp_s2, (int)boardItems);
@@ -368,15 +361,15 @@ extern "C" int func_001BA3A0(MnuItemView *arg0, const BedPad *arg1) {
         arg0->m_fadeTimer = temp_v1_3 - 1;
         if (temp_v1_3 <= 0) {
             temp_s0_3 = (int)&D_006E9840 + 0x12540;
-            ba3_func_001C5094((int) (int)&D_007812C0, 2, 0, 0);
+            func_001C5094(&D_007812C0, 2, 0, 0);
             ba3_func_00131184((int) temp_s0_3, 0xA, 7, 0);
             ba3_func_00135088((int) temp_s0_3, arg0->m_texHandle, 0xA, 0, 0x80);
             if (!(D_007B2060[1] & 0x10000000) || (arg0->m_unk246C == 1)) {
-                ba3_func_001C5094((int) (int)&D_007812C0, 8, 1, 0);
-                ba3_func_001C5094((int) (int)&D_007812C0, 4, 1, 0);
+                func_001C5094(&D_007812C0, 8, 1, 0);
+                func_001C5094(&D_007812C0, 4, 1, 0);
             }
-            ba3_func_001C51E0((int) (int)&D_007812C0, 8, 0xA);
-            ba3_func_001C51E0((int) (int)&D_007812C0, 4, 0xA);
+            func_001C51E0(&D_007812C0, 8, 0xA);
+            func_001C51E0(&D_007812C0, 4, 0xA);
             ba3_func_0018C130(temp_s2_2);
             temp_v1_4 = &arg0->m_rpk0;
             temp_v1_4->m_sprTbl[0x6F].m_vis10 = 1;

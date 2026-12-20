@@ -408,7 +408,6 @@ extern "C" int func_0011CE50(MagLifePC *self)
 
 INCLUDE_RODATA("asm/nonmatchings/mag/maglifepc2", D_002EA280);
 
-extern "C" int func_001CBE38(GamMan *theGamMan, int theId);
 extern "C" float func_001638FC(void *theEmy, int theId);
 extern "C" float func_00163958(void *theEmy, int theId);
 extern const char D_002EA280[];

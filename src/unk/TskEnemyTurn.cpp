@@ -29,7 +29,6 @@ extern "C" int func_0010A834__8DogActor(void *);
 extern "C" int func_0010B1B0__8DogActoriifii(void *, int, int, float, int, int);
 extern "C" void func_0016A594(int, float *);
 extern "C" void func_00180EA8(void *, int);
-extern "C" int func_001D046C(void *, int);
 extern "C" void func_00203684(TskEnemyTurn *, float *);
 extern "C" void func_00203828(TskEnemyTurn *, float *);
 extern "C" void func_00203A28(TskEnemyTurn *, float *);

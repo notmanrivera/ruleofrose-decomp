@@ -226,7 +226,6 @@ extern "C" int func_0016A6B4(void *);
 struct SndMan;
 extern "C" int func_00180CA8(SndMan *, int);
 extern "C" int func_00180EEC(void *, int, int);
-extern "C" int func_001D19A8(void *, int);
 extern "C" int func_001D23F8(void *, int, int);
 extern "C" float func_001D4A3C(void *, int, int);
 extern "C" void func_001DA740(ACHRstat *, int, void *);
@@ -1041,7 +1040,6 @@ INCLUDE_RODATA("asm/nonmatchings/unk/FshMain", D_002F0BA0);
 #ifdef NON_MATCHING
 #include "sdk/math.h"
 extern char D_006FBD80[];
-extern "C" int func_001CBE38(GamMan *, unsigned int);
 extern "C" void func_001442CC(void *);
 
 #define FSH_OFFSET_POS(dst, src, dx, dy, dz) \

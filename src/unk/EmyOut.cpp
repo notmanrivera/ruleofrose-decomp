@@ -40,7 +40,6 @@ extern "C" void func_00162B50(EmyManager *, int);
 extern "C" void func_001F5680(int, unsigned int);
 extern "C" int func_001C6FE0(GamMan *, int, unsigned int, int);
 extern "C" int func_001DC48C(void *, int, int, unsigned short *);
-extern "C" int func_001CA8E8(GamMan *, unsigned short, int, unsigned short, int, int, int);
 extern "C" void func_001CC250(GamMan *, int, unsigned int, unsigned short, int, int);
 extern "C" void func_00169810(int, unsigned int);
 extern "C" int func_001E5E58(void *, int, int, void *);
@@ -181,7 +180,6 @@ extern "C" int func_00165074(EmyMain *self, float angle)
 }
 
 extern DogActor D_006FE6A0[];
-extern "C" int func_001CBE38(void *, unsigned int);
 
 static inline float *getBone_5280(const char *name, float (*mat)[4], DogActor *actor)
 {

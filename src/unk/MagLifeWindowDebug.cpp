@@ -14,10 +14,9 @@ struct HfmObj3 {
 extern int D_002EF418[];
 struct HfmRect { float f[8]; } __attribute__((aligned(8)));
 struct HfmObj { char pad[0x2AB40]; HfmRect rect; };
-extern "C" int func_001D19A8(...);
 static inline int check_001D19A8(int arg0, int d)
 {
-    int ret = func_001D19A8(d, (*(int *)(arg0 + 0)));
+    int ret = func_001D19A8((GamMan *)d, (*(int *)(arg0 + 0)));
     if (ret != 0) {
         (*(int *)((*(int *)(arg0 + 0xC)) + 0x2C)) = 1;
     }
