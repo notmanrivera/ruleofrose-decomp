@@ -980,7 +980,94 @@ extern "C" int func_0014F23C(ClrOutMove *self, int)
     return 0;
 }
 
+// NON_MATCHING: 3/243 differ, 3 edits
+#ifdef NON_MATCHING
+extern "C" int func_001F5350(unsigned int, unsigned int, float);
+extern "C" int func_0014F360(ClrOutMove *self, int reset)
+{
+    int ret = 0;
+
+    if (reset == 1) {
+        self->m_step = 0;
+    }
+    switch (self->m_step) {
+    case 0: {
+        self->m_unk90 = 0;
+        self->m_step = 1;
+        ClrMain *owner = (ClrMain *)self->m_owner;
+        switch (owner->m_heightMode) {
+        case 0:
+            self->m_targetY = 0.0f;
+            break;
+        case 1:
+            self->m_targetY = -52.652984619140625f;
+            break;
+        case 2:
+            self->m_targetY = -97.345977783203125f;
+            break;
+        }
+        owner->m_unk268 = 4;
+        func_001D890C((ObjStat *)self->m_objStat, self->m_basePos);
+        self->m_timer = 0.0f;
+        self->m_hit0 = 0;
+        self->m_hit1 = 0;
+        func_001F627C(self->m_effId, 2, -1, 0, 0.016666666f, 32769.0f, 0);
+        break;
+    }
+    case 1: {
+        func_001D890C((ObjStat *)self->m_objStat, self->m_pos);
+        float t = self->m_timer;
+        float a = t * 0.8f;
+        self->m_pos[1] = self->m_basePos[1] + a * a + t + 1.0f;
+        self->m_timer += 1.0f;
+        if ((int)self->m_timer % 3 == 0) {
+            func_001F627C(self->m_effId, 2, -1, 0, 0.016666666f, 32769.0f, 0);
+        }
+        if ((int)self->m_timer % 10 == 0) {
+            func_001E4EBC(D_007812C0.getGamSnd(), 0x1F010597, 0, 0, 0);
+        }
+        if (self->m_pos[1] >= self->m_targetY) {
+            self->m_pos[1] = self->m_targetY;
+            func_001680A0(self, 9, 0);
+            self->m_step = 2;
+            self->m_timer = 0.0f;
+        }
+        func_001D89C4((void *)self->m_objStat, self->m_pos);
+        if (self->m_hit0 == 0) {
+            register unsigned int pcOid PS2_REG("$5") = D_007812C0.getPCPtr() ? D_007812C0.getPCPtr()->getOID() : 0;
+            unsigned int target = pcOid;
+            if (func_001F5350(self->m_id, pcOid, 60.0f) != 0) {
+                func_001FAC60(0xB, (void *)self->m_id, 0, 0, 0x31, target, 0);
+                self->m_hit0 = 1;
+                func_001E4EBC(D_007812C0.getGamSnd(), 0x1F0105AC, 0, 0, 0);
+            }
+        }
+        if (self->m_hit1 == 0) {
+            unsigned int dogOid = D_007A3354 ? D_007A3354->getOID() : 0;
+            if (func_001F5350(self->m_id, dogOid, 60.0f) != 0) {
+                func_001FAC60(0xB, (void *)self->m_id, 0, 0, 0x31, dogOid, 0);
+                self->m_hit1 = 1;
+            }
+        }
+        break;
+    }
+    case 2:
+        if (ClrAnimDone(&D_007812C0, self)) {
+            self->m_hit0 = 0;
+            self->m_step = 9999;
+            ret = 1;
+            func_001680A0(self, 1, 0x100);
+        }
+        break;
+    case 9999:
+        ret = 1;
+        break;
+    }
+    return ret;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/unk/ClrMain", func_0014F360);
+#endif
 
 // NON_MATCHING: 19/88 differ (size 0x160 == game 0x160, store scheduling), 15 edits
 #ifdef NON_MATCHING
