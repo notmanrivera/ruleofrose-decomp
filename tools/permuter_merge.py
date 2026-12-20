@@ -14,7 +14,19 @@ def run(root, *args):
 def object_ok(result, fn):
     return (result.returncode == 0 and any(line.startswith(("OK: object matches", "OK: whole object matches"))
                                          for line in result.stdout.splitlines())
-            and re.search(rf"^  0x[0-9A-F]+ {re.escape(fn)}\s+0x[0-9a-f]+\s+MATCH\s*$", result.stdout, re.M))
+            and bool(re.search(rf"^  0x[0-9A-F]+ {re.escape(fn)}\s+0x[0-9a-f]+\s+MATCH\s*$", result.stdout, re.M)))
+
+
+def verify_sources(root, name, fn, files):
+    """Recheck a candidate in real source paths and restore them afterwards."""
+    saved = {rel: (root / rel).read_bytes() for rel in files}
+    try:
+        for rel, text in files.items():
+            (root / rel).write_text(text, encoding="utf8", newline="\n")
+        return object_ok(run(root, sys.executable, "tools/match.py", name, "--all"), fn)
+    finally:
+        for rel, data in saved.items():
+            (root / rel).write_bytes(data)
 
 
 def patch_paths(patch):

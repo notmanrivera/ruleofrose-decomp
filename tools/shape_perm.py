@@ -2544,8 +2544,14 @@ def main():
     print(f"{r['compiles']} compiles in {r['seconds'] / 60:.1f} min: {r['start']} -> {r['score']} edits"
           + (f" via {' + '.join(r['moves'])}" if r["moves"] else ""))
     if r["score"] == 0:
-        print(f"MATCH: {where} (git apply it, then tools/match.py {name} and tools/work.py's usual --done checks;"
-              " a header change can move other functions of the files that include it: run tools/check.py)")
+        if a.backend == "game":
+            import permuter_merge as pm
+            if pm.verify_sources(ROOT, name, fn, files):
+                print(f"MATCH: {where} (verified in src; header includers still need checking)")
+            else:
+                print(f"score-zero candidate: {where} (real-source object verification failed)")
+        else:
+            print(f"reference score zero: {where}")
     elif r["score"] < r["start"]:
         print(f"closer: {where}")
 

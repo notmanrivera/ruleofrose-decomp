@@ -229,7 +229,7 @@ def main():
             continue
         d = subprocess.run([py, "tools/work.py", name, fn, "--done"], cwd=ROOT, capture_output=True, text=True)
         if d.returncode != 0:
-            print(f"{name} {fn}: MATCH, but work.py --done refused it:\n{d.stdout}{d.stderr}")
+            print(f"{name} {fn}: candidate refused by work.py --done:\n{d.stdout}{d.stderr}")
             continue
         subprocess.run(["git", "commit", "-q", "-m", f"{name}: {fn} (twin)", "--", f"src/{name}.cpp"], cwd=ROOT)
         done += 1

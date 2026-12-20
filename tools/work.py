@@ -388,7 +388,19 @@ def main():
     if a.done:
         if not (good and ok):
             sys.exit("not written: it does not match")
-        (ROOT / f"src/{name}.cpp").write_text(assemble(name, a.function, path), encoding="utf8", newline="\n")
+        src = ROOT / f"src/{name}.cpp"
+        prior = src.read_bytes()
+        import permuter_merge as pm
+        accepted = False
+        try:
+            src.write_text(assemble(name, a.function, path), encoding="utf8", newline="\n")
+            result = pm.run(ROOT, sys.executable, "tools/match.py", name, "--all")
+            accepted = pm.object_ok(result, a.function)
+            if not accepted:
+                sys.exit("not written: real-source verification failed\n" + result.stdout + result.stderr)
+        finally:
+            if not accepted:
+                src.write_bytes(prior)
         path.rename(path.with_suffix(".done.cpp"))
         if (ROOT / ".git").is_file():   # a worker's worktree: the coordinator builds
             # a header changed on the way: every file including it must

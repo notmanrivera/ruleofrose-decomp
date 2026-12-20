@@ -1209,7 +1209,7 @@ def apply_output(name, fn, out_dir, note=""):
                                                           "it does not compile: " + (err.group(0)[:120] if err else "?"))
     dn = subprocess.run([sys.executable, "tools/work.py", name, fn, "--done"], cwd=ROOT, capture_output=True, text=True)
     if dn.returncode:
-        return "no match", "MATCH, but work.py --done refused it"
+        return "no match", "score-zero candidate, but work.py --done refused it"
     # a Technique line like the workers' (tools/techniques.py learns from them):
     # what the permuter changed, from the diff of the function it wrote
     tech = f"Technique: decomp-permuter (Sektor){', ' + note if note else ''}; weighted passes, PS2_REG pins, PERM_IGNORE"

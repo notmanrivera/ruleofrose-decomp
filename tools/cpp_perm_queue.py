@@ -14,6 +14,7 @@ tried (build/cpp_perm/<function>/permuter_out exists) are skipped unless
 --retry. Log: build/workers/cpp-perm.log.
 """
 import argparse
+import difflib
 import os
 import re
 import subprocess
@@ -25,11 +26,10 @@ os.environ.setdefault("ROR_QUIET_HI16", "1")
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "tools"))
 import match  # noqa: E402
-import rules_check  # noqa: E402
 import regalloc_triage  # noqa: E402
+import permuter_merge as pm  # noqa: E402
 
 LOG = ROOT / "build" / "workers" / "cpp-perm.log"
-LOCK = ROOT / "build" / "workers" / "merge.lock"
 
 
 def log(msg):
@@ -113,51 +113,27 @@ def apply_match(name, fn, outs=None):
     if not outs:
         return False
     src = ROOT / "src" / f"{name}.cpp"
-    while LOCK.exists() or subprocess.run(["sh", "-c", "pgrep -f 'ninja|merge_worker'"], capture_output=True).returncode == 0:
-        time.sleep(15)
-    LOCK.mkdir()
-    try:
-        if git("status", "--porcelain", "--", "src").stdout.strip():
-            log(f"  {fn}: src/ has uncommitted changes, not applying")
-            return False
-        text = src.read_text(encoding="utf8")
-        m = next((m for m in regalloc_triage.NM.finditer(text) if m.group(2) == fn), None)
-        if not m:
-            log(f"  {fn}: its NON_MATCHING block is gone (matched meanwhile?)")
-            return False
-        pre, suf = text[:m.start()], text[m.end():]
-        for out in outs:
-            cand = (out / "source.cpp").read_text(encoding="utf8")
-            if not (cand.startswith(pre) and cand.endswith(suf)):
-                log(f"  {fn}: {out.name} was made from an older file, skipped")
-                continue
-            ok, rep = match.compare(name, source=str(out / "source.cpp"))
-            if not ok:
-                log(f"  {fn}: {out.name} scores 0 but match.py says: {rep[-1] if rep else '?'}")
-                continue
-            src.write_text(cand, encoding="utf8", newline="\n")
-            why = rules_check.worse(name)
-            if why:
-                # CLAUDE.md readability rules: such a match waits for typing
-                log(f"  {fn}: MATCH in {out.name} but {why}; not merged, clean it first")
-                src.write_text(text, encoding="utf8", newline="\n")
-                return False
-            (ROOT / "build" / "ok").unlink(missing_ok=True)
-            subprocess.run(["sh", str(ROOT / "tools/dock"), "ninja"], cwd=ROOT, capture_output=True)
-            if not (ROOT / "build" / "ok").exists():
-                log(f"  {fn}: full build failed, put back")
-                src.write_text(text, encoding="utf8", newline="\n")
-                subprocess.run(["sh", str(ROOT / "tools/dock"), "ninja"], cwd=ROOT, capture_output=True)
-                return False
-            git("add", str(src))
-            git("commit", "-q", "-m", f"{name}: match {fn} (cpp_permuter)\n\n"
-                "Found by tools/cpp_perm_queue.py; checked with match.py and the full build.\n\n"
-                "Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>")
+    text = src.read_text(encoding="utf8")
+    m = next((m for m in regalloc_triage.NM.finditer(text) if m.group(2) == fn), None)
+    if not m:
+        log(f"  {fn}: its NON_MATCHING block is gone (matched meanwhile?)")
+        return False
+    pre, suf = text[:m.start()], text[m.end():]
+    rel = f"src/{name}.cpp"
+    for out in outs:
+        cand = (out / "source.cpp").read_text(encoding="utf8")
+        if cand == text or not (cand.startswith(pre) and cand.endswith(suf)):
+            log(f"  {fn}: {out.name} is unchanged or was made from an older file, skipped")
+            continue
+        patch = out / "winner.patch"
+        patch.write_text("".join(difflib.unified_diff(text.splitlines(True), cand.splitlines(True),
+                                                      f"a/{rel}", f"b/{rel}")), encoding="utf8", newline="\n")
+        result = pm.merge(ROOT, patch, name, fn, out.name, "Smoke (tools/cpp_perm.py)")
+        if result == "merged":
             log(f"  {fn}: MATCH merged ({git('log', '--oneline', '-1').stdout.strip()})")
             return True
-        return False
-    finally:
-        LOCK.rmdir()
+        log(f"  {fn}: {out.name}: {result}")
+    return False
 
 
 LEADS = ROOT / "build" / "cpp_perm" / "leads.tsv"
@@ -179,7 +155,7 @@ def measure_near(name, fn, edits_now):
         except Exception as e:             # a candidate that does not compile
             continue
         if ok:
-            log(f"  {fn}: {out.name} (score {out.name.split('-')[1]}) is a full MATCH by match.py")
+            log(f"  {fn}: {out.name} (score {out.name.split('-')[1]}) is a candidate for real-source verification")
             return out, 0
         line = next((ln for ln in rep if fn in ln), "")
         m = re.search(r"(\d+) edits", line)

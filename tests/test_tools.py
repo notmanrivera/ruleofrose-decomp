@@ -1613,5 +1613,17 @@ def permuter_merge_checks_real_source_and_rolls_back():
         assert not any(a[:2] == ("git", "commit") for a in calls)
 
 
+@case
+def permuter_real_verification_requires_the_target_function():
+    from types import SimpleNamespace
+    from permuter_merge import object_ok
+    result = SimpleNamespace(returncode=0, stdout="  0x00100000 f 0x4  asm\nOK: object matches\n")
+    assert not object_ok(result, "f")
+    result.stdout = result.stdout.replace("asm", "MATCH")
+    assert object_ok(result, "f")
+    result.returncode = 1
+    assert not object_ok(result, "f")
+
+
 if __name__ == "__main__":
     sys.exit(1 if FAILS else 0)

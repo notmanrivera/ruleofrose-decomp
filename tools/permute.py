@@ -1002,7 +1002,7 @@ def main():
         scratch.write_text(text, encoding="utf8", newline="\n")
         best_file.write_text("// best: MATCH\n" + text, encoding="utf8", newline="\n")
         near_file.unlink(missing_ok=True)
-        print(f"MATCH, written to {scratch.relative_to(work.ROOT)}: tools/work.py {name} {fn} --done")
+        print(f"score-zero candidate, written to {scratch.relative_to(work.ROOT)}: tools/work.py {name} {fn} --done")
 
 
 if __name__ == "__main__":

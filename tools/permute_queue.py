@@ -170,7 +170,7 @@ def main():
                                        cwd=main_dir, capture_output=True, text=True)
                     print("  " + m.stdout.strip().replace("\n", "\n  "), flush=True)
             else:
-                print("  the permuter's MATCH did not pass work.py --done:\n" + d.stdout + d.stderr)
+                print("  the permuter's score-zero candidate did not pass work.py --done:\n" + d.stdout + d.stderr)
 
 
 if __name__ == "__main__":
