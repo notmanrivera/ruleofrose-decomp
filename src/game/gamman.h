@@ -24,6 +24,8 @@ class FCHRstat;
 class DogActor;
 class GamSndMan;
 struct GamUnqMan;
+struct GamTrgMan;
+struct GamSndBgm;
 struct DOOR_OBJ_HEAD;
 struct DOOR_OBJ;
 
@@ -342,6 +344,10 @@ public:
     GamSndMan *getGamSnd() { return reinterpret_cast<GamSndMan *>(m_snd); }
     // The unique-object table (game/gamtrg.h), still raw bytes here. Ours.
     GamUnqMan *getUnqMan() { return reinterpret_cast<GamUnqMan *>(m_unq); }
+    // The trigger manager (game/gamtrg.h) and the BGM request
+    // (game/gamsnd.h), raw bytes here. Ours.
+    GamTrgMan *getTrgMan() { return reinterpret_cast<GamTrgMan *>(m_trg); }
+    const GamSndBgm *getBgm() { return reinterpret_cast<const GamSndBgm *>(m_unk22A5C); }
     void *getMapObjPtr() { return m_mapObj; }
     GamList<ACHRstat *> *getAchrListPtr() { return &m_achrList; }
     GamList<FCHRstat *> *getFchrListPtr() { return &m_fchrList; }
