@@ -19,13 +19,14 @@ walk over variants no worse than the current one, back to the best after
 server (tools/match.py --server start) and scored by tools/work.py's score
 (match.py's aligned edits).
 
-Only a MATCH is trusted (the bytes prove it does what the game does): it is
-written to the scratch file, ready for work.py --done, and as the best
-version. A closer non-match is saved apart, in build/work/.best/<file>/
-<function>.perm.cpp, since a rewrite may change what the code means.
+The best candidate, full source, patch and score summary live in
+build/permute/<file>/<function>/. A score-zero candidate is verified in the
+real source before being reported as a match.
 """
 import argparse
+import difflib
 import hashlib
+import json
 import os
 
 os.environ.setdefault("ROR_QUIET_HI16", "1")   # before match imports fix_hi16
@@ -805,15 +806,8 @@ MUTATIONS = [swaps, commutes, compares, ands, signedness, invert_ifs, loops, tem
 
 
 def stats_path():
-    """build/workers/cyrax-stats.tsv of the main checkout (shared by every
-    worktree Cyrax runs in)."""
-    import subprocess
-    try:
-        common = subprocess.run(["git", "rev-parse", "--path-format=absolute", "--git-common-dir"],
-                                cwd=match.ROOT, capture_output=True, text=True, check=True).stdout.strip()
-        return Path(common).parent / "build" / "workers" / "cyrax-stats.tsv"
-    except (OSError, subprocess.CalledProcessError):
-        return match.ROOT / "build" / "workers" / "cyrax-stats.tsv"
+    """Keep learned rewrite counts in the checkout running Cyrax."""
+    return match.ROOT / "build" / "permute" / "cyrax-stats.tsv"
 
 
 def load_stats():
@@ -845,6 +839,17 @@ def save_stats(run_stats):
 def split(work_text):
     head, func = work_text.split(work.FUNC, 1)
     return head + work.FUNC + "\n", func.strip("\n")
+
+
+def save_result(root, name, fn, text, start, score, tries, moves):
+    """A durable scratch-format source and summary, independent of build/work."""
+    out = root / "build/permute" / name / fn
+    out.mkdir(parents=True, exist_ok=True)
+    (out / "best.cpp").write_text(text, encoding="utf8", newline="\n")
+    (out / "summary.json").write_text(json.dumps(dict(file=name, function=fn, start=start, score=score,
+                                                        compiles=tries, moves=list(moves)), indent=2) + "\n",
+                                      encoding="utf8")
+    return out
 
 
 def status_of(name, fn, path, slot, sync):
@@ -912,13 +917,16 @@ def main():
     if st is None:
         sys.exit("the starting version does not compile")
     best, best_score = base, work.score(st)
+    start_score = best_score
+    best_moves = ()
+    save_result(match.ROOT, name, fn, head + "\n".join(best) + "\n", start_score, best_score, 1, best_moves)
     cur, cur_score = base, best_score
     print(f"start: {st}")
     tries = since = 0
     t0 = time.time()
     end = t0 + a.minutes * 60
-    # What each rewrite has done over all runs (build/workers/cyrax-stats.tsv
-    # in the main checkout): the ones that improve near misses more often are
+    # What each rewrite has done in this checkout (build/permute/cyrax-stats.tsv):
+    # the ones that improve near misses more often are
     # tried first and picked more often in the random chains.
     stats = load_stats()
     weight = {m.__name__: (stats.get(m.__name__, [0, 0, 0])[1] + 1) / (stats.get(m.__name__, [0, 0, 0])[0] + 20)
@@ -966,6 +974,7 @@ def main():
                     cur, cur_score = lines, s
                 if s < best_score:
                     best, best_score, since = lines, s, 0
+                    best_moves = names
                     for n in set(names):
                         run_stats[n][1] += 1
                         run_stats[n][2] += s == 0
@@ -973,6 +982,7 @@ def main():
                     near_file.parent.mkdir(parents=True, exist_ok=True)
                     near_file.write_text(f"// best: {st}\n" + head + "\n".join(best) + "\n",
                                          encoding="utf8", newline="\n")
+                    save_result(match.ROOT, name, fn, head + "\n".join(best) + "\n", start_score, best_score, tries + 1, best_moves)
             if since >= 300:                      # stuck: back to the best
                 cur, cur_score, since = best, best_score, 0
     save_stats(run_stats)
@@ -981,28 +991,23 @@ def main():
             q.unlink(missing_ok=True)
     why = "" if time.time() >= end or best_score == 0 else " (no rewrite left to try)"
     print(f"{tries} tries in {(time.time() - t0) / 60:.1f} min{why}; best: {best_score} off")
+    out = save_result(match.ROOT, name, fn, head + "\n".join(best) + "\n", start_score, best_score, tries + 1, best_moves)
+    candidate = toggled(work.assemble(name, fn, out / "best.cpp"))
+    candidate = re.sub(rf"^\s*{re.escape(MARK)}\w+\s*\n", "", candidate, flags=re.M)
+    src = match.ROOT / "src" / f"{name}.cpp"
+    original = src.read_text(encoding="utf8")
     if best_score == 0:
-        marks = [ln for ln in best if ln.strip().startswith(MARK)]
-        if marks:
-            # the match needs those declarations toggled in the file itself:
-            # done here, in the worktree's src/ (work.py --done checks it with
-            # them), and the marks leave the function
-            src = match.ROOT / "src" / f"{name}.cpp"
-            src.write_text(toggled("\n".join(marks) + "\n" + src.read_text(encoding="utf8"))
-                           .split("\n", len(marks))[len(marks)], encoding="utf8", newline="\n")
-            # and in the scratch file itself: its declarations and the lines
-            # above the function's signature (work.py copies there those of
-            # the attempt's NON_MATCHING block)
-            head = toggled("\n".join(marks) + "\n" + head).split("\n", len(marks))[len(marks)]
-            best = toggled("\n".join(best)).split("\n")
-            best = [ln for ln in best if not ln.strip().startswith(MARK)]
-            print("declarations toggled in src/: " + ", ".join(m.strip()[len(MARK):] for m in marks))
-        text = head + "\n".join(best) + "\n"
-        scratch.parent.mkdir(parents=True, exist_ok=True)
-        scratch.write_text(text, encoding="utf8", newline="\n")
-        best_file.write_text("// best: MATCH\n" + text, encoding="utf8", newline="\n")
-        near_file.unlink(missing_ok=True)
-        print(f"score-zero candidate, written to {scratch.relative_to(work.ROOT)}: tools/work.py {name} {fn} --done")
+        import permuter_merge as pm
+        from shape_perm import cleanup_winner
+        candidate = cleanup_winner(candidate, original, lambda text: pm.verify_sources(match.ROOT, name, fn, {f"src/{name}.cpp": text}))
+        if pm.verify_sources(match.ROOT, name, fn, {f"src/{name}.cpp": candidate}):
+            print(f"MATCH verified in src: {out / 'best.patch'}")
+        else:
+            print(f"score-zero candidate failed real-source verification: {out / 'best.patch'}")
+    rel = f"src/{name}.cpp"
+    (out / "source.cpp").write_text(candidate, encoding="utf8", newline="\n")
+    (out / "best.patch").write_text("".join(difflib.unified_diff(original.splitlines(True), candidate.splitlines(True),
+                                                                  f"a/{rel}", f"b/{rel}")), encoding="utf8", newline="\n")
 
 
 if __name__ == "__main__":

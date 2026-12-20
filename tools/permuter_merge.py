@@ -42,7 +42,10 @@ def merge(root, patch, name, fn, moves, finder="Triborg (tools/shape_perm.py)"):
     against real source in root; any failure restores the affected files.
     A stale patch or dirty coordinator checkout is left for review."""
     root, patch = Path(root), Path(patch).resolve()
-    paths = patch_paths(patch)
+    try:
+        paths = patch_paths(patch)
+    except ValueError as e:
+        return str(e)
     main = f"src/{name}.cpp"
     if main not in paths:
         return "patch lacks target source"

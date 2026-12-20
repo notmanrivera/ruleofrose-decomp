@@ -15,6 +15,7 @@ runs work.py --done, commits "<file>: <function> (permuter)" and, with
 --merge, runs the main checkout's merge_worker.sh perm --defer.
 """
 import argparse
+import json
 import re
 import subprocess
 import sys
@@ -23,9 +24,10 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import backlog  # noqa: E402
 import work  # noqa: E402
+import permuter_merge as pm  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
-LOG = ROOT / "build/work/.permuted"
+LOG = ROOT / "build/permute/.permuted"
 NOTE = re.compile(r"^// NON_MATCHING: (.*)$")
 
 
@@ -155,22 +157,20 @@ def main():
         if work.score(st.group(1).strip()) > a.max_off:
             print(f"  {st.group(1).strip()}: further off than --max-off; next")
             continue
-        subprocess.run([py, "tools/permute.py", name, fn, "--minutes", str(a.minutes), "--jobs", str(a.jobs)], cwd=ROOT)
+        result = subprocess.run([py, "tools/permute.py", name, fn, "--minutes", str(a.minutes), "--jobs", str(a.jobs)], cwd=ROOT)
         LOG.parent.mkdir(parents=True, exist_ok=True)
         with open(LOG, "a") as log:
             log.write(f"{name} {fn} {a.minutes}\n")
-        best = work.BEST / name / f"{fn}.cpp"
-        if best.exists() and best.read_text(encoding="utf8").startswith("// best: MATCH"):
-            d = subprocess.run([py, "tools/work.py", name, fn, "--done"], cwd=ROOT, capture_output=True, text=True)
-            if d.returncode == 0:
-                git("commit", "-qam", f"{name}: {fn} (permuter)")
-                print(f"  MATCH committed: {name}: {fn}", flush=True)
-                if a.merge:
-                    m = subprocess.run(["sh", str(main_dir / "tools/merge_worker.sh"), "perm", "--defer"],
-                                       cwd=main_dir, capture_output=True, text=True)
-                    print("  " + m.stdout.strip().replace("\n", "\n  "), flush=True)
-            else:
-                print("  the permuter's score-zero candidate did not pass work.py --done:\n" + d.stdout + d.stderr)
+        out = ROOT / "build/permute" / name / fn
+        if result.returncode or not (out / "summary.json").exists():
+            continue
+        summary = json.loads((out / "summary.json").read_text(encoding="utf8"))
+        if summary["score"] == 0:
+            verdict = pm.merge(main_dir if a.merge else ROOT, out / "best.patch", name, fn,
+                               " + ".join(summary["moves"]), "Cyrax (tools/permute.py)")
+            summary["merge"] = verdict
+            (out / "summary.json").write_text(json.dumps(summary, indent=2) + "\n", encoding="utf8")
+            print(f"  {name} {fn}: {verdict}", flush=True)
 
 
 if __name__ == "__main__":

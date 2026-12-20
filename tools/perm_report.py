@@ -5,7 +5,7 @@ to improve next.
     tools/.venv/Scripts/python.exe tools/perm_report.py        # prints, and writes build/workers/perm-report.md
 
 - Cyrax (tools/permute.py): which rewrites improve or match near misses,
-  from build/workers/cyrax-stats.tsv (permute.py also weighs its choices by
+  from build/permute/cyrax-stats.tsv (permute.py also weighs its choices by
   it) and the "via" of each improvement in build/workers/perm-loop.log.
 - Sektor (tools/perm_official.py): why near misses could not be prepared
   (the converter's next fix), from build/workers/perm-official.log; and
@@ -25,7 +25,9 @@ WORKERS = ROOT / "build" / "workers"
 
 def cyrax():
     out = ["## Cyrax: rewrites that work", ""]
-    p = WORKERS / "cyrax-stats.tsv"
+    p = ROOT / "build/permute/cyrax-stats.tsv"
+    if not p.exists():
+        p = WORKERS / "cyrax-stats.tsv"  # older runs
     rows = []
     if p.exists():
         for ln in p.read_text().splitlines()[1:]:

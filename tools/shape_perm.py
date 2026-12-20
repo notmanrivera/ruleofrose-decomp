@@ -42,8 +42,8 @@ How it differs from tools/permute.py (Cyrax), tools/perm_official.py
 
 Only an exact match is trusted. In the game backend it is then confirmed
 with match.py's own compare (bytes and relocations); the winner is written
-to build/work/<file>/<function>.shape.cpp with the header edits as a patch
-(build/work/<file>/<function>.shape.patch), and nothing in src/ changes.
+to build/shape_perm/<file>/<function>.shape.cpp with the header edits as a patch
+(build/shape_perm/<file>/<function>.shape.patch), and nothing in src/ changes.
 """
 import argparse
 import collections
@@ -2528,7 +2528,7 @@ def main():
         marked = splice_attempt(text, name, fn) or mark_defined(text, fn)
         origin = main_rel
         regs = target_regs(target.raw)
-        out_dir = Path(a.root) / "build" / "work" / name
+        out_dir = Path(a.root) / "build" / "shape_perm" / name
     else:
         import match
         if not match.server_up():
@@ -2539,7 +2539,7 @@ def main():
         asm = target.match.ROOT / "asm" / "nonmatchings" / name / f"{fn}.s"
         regs = target_regs(asm.read_text(errors="replace")) if asm.exists() else []
         marked, origin = pick_start(target, game_starts(target, name, fn), name, fn, regs, log)
-        out_dir = target.work.WORK / name
+        out_dir = ROOT / "build" / "shape_perm" / name
     if not marked:
         sys.exit(f"no attempt of {fn} to start from (tools/work.py {name} {fn} makes one)")
     main_rel = f"src/{name}.cpp"
@@ -2577,6 +2577,7 @@ def main():
             patch += difflib.unified_diff(old.splitlines(True), files[rel].splitlines(True), f"a/{rel}", f"b/{rel}")
     (out_dir / f"{fn}.shape.patch").write_text("".join(patch), encoding="utf8", newline="\n")
     r.update(name=name, fn=fn, origin=origin, trace=[list(t[:3]) + [list(t[3])] for t in r["trace"]])
+    (out_dir / f"{fn}.summary.json").write_text(json.dumps(r, indent=2) + "\n", encoding="utf8")
     if a.json:
         with open(a.json, "a", encoding="utf8") as f:
             f.write(json.dumps(r) + "\n")

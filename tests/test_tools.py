@@ -1688,5 +1688,22 @@ def shape_perm_host_compiler_syncs_previous_slot_edits():
             assert "cp /bench/" not in run.call_args.args[0][-1]
 
 
+@case
+def cyrax_results_survive_scratch_cleanup():
+    import json
+    import tempfile
+    import shutil
+    import permute as cyrax
+    with tempfile.TemporaryDirectory() as tmp:
+        root = Path(tmp)
+        scratch = root / "build/work"
+        scratch.mkdir(parents=True)
+        out = cyrax.save_result(root, "unk/t", "f", "source\n", 10, 2, 31, ("swaps",))
+        shutil.rmtree(scratch)
+        assert (out / "best.cpp").read_text() == "source\n"
+        row = json.loads((out / "summary.json").read_text())
+        assert row["score"] == 2 and row["start"] == 10 and row["moves"] == ["swaps"]
+
+
 if __name__ == "__main__":
     sys.exit(1 if FAILS else 0)

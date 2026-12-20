@@ -153,7 +153,7 @@ def main():
             continue
         row.update(start=res["start"], end=res["score"], compiles=res["compiles"],
                    minutes=round(res["seconds"] / 60, 1), moves=" + ".join(res["moves"]))
-        patch = work.WORK / name / f"{fn}.shape.patch"
+        patch = d / f"{fn}.shape.patch"
         if patch.exists() and (res["score"] == 0 or res["score"] < res["start"]):
             shutil.copy(patch, d / f"{fn}.patch")
         if res["score"] == 0:

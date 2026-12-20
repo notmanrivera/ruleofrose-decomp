@@ -28,6 +28,7 @@ object); only then work.py --done and a commit "<file>: <fn> (permuter)".
 Progress: build/workers/perm-official.log (tools/orca/bars.py).
 """
 import argparse
+import json
 import re
 import shutil
 import subprocess
@@ -1102,6 +1103,8 @@ def run(name, fn, minutes, jobs):
     """(status, best) after a permuter run; status "MATCH" when work.py agrees."""
     d, why = prepare(name, fn)
     if d is None:
+        (WORK / name / fn / "summary.json").write_text(json.dumps(dict(file=name, function=fn, result="skipped", reason=why)) + "\n",
+                                                       encoding="utf8")
         return "skipped", why
     rel = d.relative_to(ROOT).as_posix()
     # run in the container's own filesystem (the Windows mount is slow and
@@ -1121,6 +1124,10 @@ def run(name, fn, minutes, jobs):
     outs = sorted((d / "out").glob("output-*"), key=lambda p: int(p.name.split("-")[1]) if p.name.split("-")[1].isdigit() else 1 << 30)
     best = f"base {base.group(1) if base else '?'}" + (f", best {min(scores)}" if scores else "")
     zero = [p for p in outs if p.name.startswith("output-0-")]
+    def report(status, detail):
+        (d / "summary.json").write_text(json.dumps(dict(file=name, function=fn, result=status, detail=detail,
+                                                       outputs=[p.name for p in outs]), indent=2) + "\n", encoding="utf8")
+        return status, detail
     if not zero:
         # the best variant is a lead for a human or a model (R28: Codex's hand
         # match of func_001420F8 was Smoke's best output); tools/hard.py shows it
@@ -1128,9 +1135,9 @@ def run(name, fn, minutes, jobs):
             with open(LEADS, "a", encoding="utf8", newline="\n") as f:
                 f.write(f"{time.strftime('%Y-%m-%d %H:%M')}\t{name}\t{fn}\t{base.group(1)}\t{min(scores)}\t"
                         f"{outs[0].relative_to(ROOT).as_posix()}/source.c\n")
-        return "no match", best
+        return report("no match", best)
     status, why = apply_output(name, fn, zero[0], best)
-    return status, best + (f" ({why})" if why else "")
+    return report(status, best + (f" ({why})" if why else ""))
 
 
 def apply_output(name, fn, out_dir, note=""):

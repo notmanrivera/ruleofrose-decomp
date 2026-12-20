@@ -14,6 +14,7 @@ build/cpp_perm/<function>/ (permuter_out/output-<score>-<n>/). A score of 0
 is a lead, not a match: apply it and check with match.py.
 """
 import argparse
+import json
 import re
 import shlex
 import subprocess
@@ -106,9 +107,24 @@ cp {dest}/attempt.cpp /tmp/cp/src/{rel}
 cd /tmp/cp/src && ee-cc {compiler} {flags}{extra_def} -c {rel} -o /tmp/cp/base.o
 echo "base: $(python3 /work/tools/cpp_perm_score.py /tmp/cp/base.o /tmp/cp/target.o {a.function})"
 cd /tmp/cp/out
-rc=0; timeout {int(a.minutes * 60)} {' '.join(shlex.quote(x) for x in perm)} || rc=$?
+# Keep a copy on the host throughout the run, including when a queue is
+# stopped before the timeout finishes. The compiler still works in /tmp.
+sync_outputs() {{
+    if [ -d /tmp/cp/out/permuter_out ]; then
+        mkdir -p {dest}/permuter_out
+        cp -r /tmp/cp/out/permuter_out/. {dest}/permuter_out/
+    fi
+}}
+(while :; do sleep 5; sync_outputs; done) &
+sync_pid=$!
+finish() {{ kill "$sync_pid" 2>/dev/null || true; sync_outputs; }}
+trap finish EXIT
+trap 'exit 130' INT
+trap 'exit 143' TERM
+rc=0; timeout {int(a.minutes * 60)} {' '.join(shlex.quote(x) for x in perm)} > {dest}/permuter.log 2>&1 || rc=$?
+cat {dest}/permuter.log
 echo "cpp_permuter exit $rc"
-rm -rf {dest}/permuter_out; [ -d permuter_out ] && cp -r permuter_out {dest}/ || true
+sync_outputs
 """
     (out / "run.sh").write_text(script, encoding="utf8", newline="\n")
     run_sh = f"/work/build/cpp_perm/{a.function}/run.sh"
@@ -116,6 +132,11 @@ rm -rf {dest}/permuter_out; [ -d permuter_out ] && cp -r permuter_out {dest}/ ||
         r = subprocess.run(["sh", run_sh], cwd=ROOT)          # native container (no docker inside)
     else:
         r = subprocess.run(["sh", str(ROOT / "tools/dock"), "sh", run_sh], cwd=ROOT)
+    scores = [int(p.name.split("-")[1]) for p in (out / "permuter_out").glob("output-*-*")
+              if p.name.split("-")[1].isdigit() and (p / "source.cpp").is_file()]
+    (out / "summary.json").write_text(json.dumps(dict(file=a.name, function=a.function, returncode=r.returncode,
+                                                      best=min(scores, default=None), outputs=len(scores)), indent=2) + "\n",
+                                    encoding="utf8")
     sys.exit(r.returncode)
 
 
