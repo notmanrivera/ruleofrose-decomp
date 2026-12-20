@@ -165,12 +165,17 @@ def main():
         if result.returncode or not (out / "summary.json").exists():
             continue
         summary = json.loads((out / "summary.json").read_text(encoding="utf8"))
+        verdict = ""
         if summary["score"] == 0:
             verdict = pm.merge(main_dir if a.merge else ROOT, out / "best.patch", name, fn,
                                " + ".join(summary["moves"]), "Cyrax (tools/permute.py)")
             summary["merge"] = verdict
             (out / "summary.json").write_text(json.dumps(summary, indent=2) + "\n", encoding="utf8")
             print(f"  {name} {fn}: {verdict}", flush=True)
+        import permuter_runs
+        permuter_runs.log(main_dir, "Cyrax", name, fn, start=work.score(st.group(1).strip()), end=summary["score"],
+                          compiles=summary.get("compiles", ""), seconds=round(a.minutes * 60),
+                          exact=int(summary["score"] == 0), verdict=verdict, note=f"{a.minutes} min")
 
 
 if __name__ == "__main__":

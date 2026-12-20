@@ -1563,8 +1563,16 @@ def nm_recheck_resumes_and_verifies_promotions():
             rows = nr.check_file("t", src, b"v1", [], False)
             assert [r["result"] for r in rows] == ["object matches", "object verification failed"]
             assert src.read_text(encoding="utf8") == text and mock.call_count == 3
-            nr.check_file("t", src, b"v1", rows, True)
-            assert src.read_text(encoding="utf8") == nr.promote(text, {"f"})
+            # --apply never writes src/ itself: permuter_merge does (lock,
+            # checks, full build, commit), here faked.
+            def fake_merge(root_, patch_, name, fn, moves, finder):
+                assert "+++ b/src/t.cpp" in patch_.read_text(encoding="utf8")
+                src.write_text(nr.promote(src.read_text(encoding="utf8"), {fn}), encoding="utf8")
+                return "merged"
+            with patch.object(nr.pm, "merge", side_effect=fake_merge) as merge:
+                rows = nr.check_file("t", src, b"v1", rows, True)
+            assert merge.call_count == 1 and src.read_text(encoding="utf8") == nr.promote(text, {"f"})
+            assert [r["result"] for r in rows] == ["promoted", "object verification failed"]
             assert mock.call_count == 5
 
 
@@ -1840,6 +1848,97 @@ def smoke_summary_uses_only_copied_candidate_sources():
         assert row["best"] == 3 and row["outputs"] == 1 and row["returncode"] == 124
         with patch.object(queue, "ROOT", Path(tmp)):
             assert [p.name for p in queue.outputs("f")] == ["output-3-1"]
+
+
+@case
+def merge_lock_is_taken_over_from_a_dead_holder_only():
+    import tempfile
+    from unittest.mock import patch
+    import permuter_merge as pm
+    with tempfile.TemporaryDirectory() as tmp:
+        lock = Path(tmp) / "build/workers/merge.lock"
+        lock.mkdir(parents=True)
+        (lock / "owner").write_text("gemini pid 99999 since 2026-12-20 10:00:00\n")
+        logs = []
+        with patch.object(pm, "pid_alive", return_value=False):
+            assert pm.acquire(lock, "test", log=logs.append)
+        assert "test pid" in (lock / "owner").read_text() and logs and "taken over" in logs[0]
+        pm.release(lock)
+        assert not lock.exists()
+        # A live holder is waited for; stopping() ends the wait.
+        lock.mkdir()
+        (lock / "owner").write_text("codex pid 1 since x\n")
+        with patch.object(pm, "pid_alive", return_value=True), patch.object(pm.time, "sleep"):
+            n = iter(range(3))
+            assert not pm.acquire(lock, "test", stopping=lambda: next(n, 9) == 9)
+        assert "codex" in (lock / "owner").read_text()
+    assert pm.pid_alive("no pid here") is None
+    assert pm.pid_alive(f"me process {__import__('os').getpid()}") is True
+
+
+@case
+def permuter_verification_holds_the_merge_lock():
+    import tempfile
+    from types import SimpleNamespace
+    from unittest.mock import patch
+    import permuter_merge as pm
+    with tempfile.TemporaryDirectory() as tmp:
+        root = Path(tmp)
+        (root / "src").mkdir()
+        (root / "src/t.cpp").write_text("old")
+        def run(cwd, *args):
+            assert (root / "build/workers/merge.lock").is_dir() and (root / "src/t.cpp").read_text() == "new"
+            return SimpleNamespace(returncode=0, stdout="  0x00100000 f 0x4  MATCH\nOK: object matches\n")
+        with patch.object(pm, "run", side_effect=run):
+            assert pm.verify_sources(root, "t", "f", {"src/t.cpp": "new"})
+        assert (root / "src/t.cpp").read_text() == "old" and not (root / "build/workers/merge.lock").exists()
+
+
+@case
+def permuter_merge_accepts_inherited_debt_like_merge_worker():
+    import tempfile
+    from types import SimpleNamespace
+    from unittest.mock import patch
+    import permuter_merge as pm
+    with tempfile.TemporaryDirectory() as tmp:
+        root = Path(tmp)
+        (root / "src").mkdir()
+        (root / "src/t.cpp").write_text("old")
+        p = root / "winner.patch"
+        p.write_text("--- a/src/t.cpp\n+++ b/src/t.cpp\n")
+        seen = []
+        def run(cwd, *args):
+            seen.append(args)
+            if "--all" in args:
+                return SimpleNamespace(returncode=0, stdout="  0x00100000 f 0x4  MATCH\nOK: object matches\n")
+            if args[:2] == ("git", "rev-parse"):
+                return SimpleNamespace(returncode=0, stdout="abc123\n")
+            return SimpleNamespace(returncode=int("tools/host_check.py" in args), stdout="")
+        with patch.object(pm, "run", side_effect=run):
+            pm.merge(root, p, "t", "f", "swap")
+        rules = next(a for a in seen if "tools/rules_check.py" in a)
+        assert "--merge-from" in rules and "abc123" in rules and "--update" in rules
+
+
+@case
+def permuter_runs_logs_publishes_and_counts_false_positives():
+    import tempfile
+    import permuter_runs as pr
+    assert pr.verdict_flags("merged") == (1, 0)
+    assert pr.verdict_flags("object verification failed") == (0, 1)
+    assert pr.verdict_flags("full build failed") == (0, 0) and pr.verdict_flags("") == (0, 0)
+    with tempfile.TemporaryDirectory() as tmp:
+        root = Path(tmp)
+        (root / "notes").mkdir()
+        pr.log(root, "Smoke", "unk/EffMan", "f1", start=34, end=0, seconds=180, exact=1,
+               verdict="object verification failed")
+        pr.log(root, "Smoke", "unk/a", "f2", start=5, end=0, seconds=180, exact=1, verdict="merged")
+        pr.log(root, "Triborg", "unk/b", "f3", start=9, end=4, compiles=70, seconds=150, exact=0)
+        assert pr.publish(root) == 3 and pr.publish(root) == 0
+        rows = pr.read(root / "notes/permuter_runs_summary.tsv")
+        smoke = next(r for r in rows if r["tool"] == "Smoke")
+        assert (smoke["functions"], smoke["exact"], smoke["landed"], smoke["false_positive"]) == ("2", "2", "1", "1")
+        assert smoke["hours"] == "0.10"
 
 
 if __name__ == "__main__":

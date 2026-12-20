@@ -65,7 +65,13 @@ if [ "$CHECK" != "--check" ]; then
     # A holder that no longer runs (its loop was killed mid-build) left it.
     owner=$(cat "$L/owner" 2>/dev/null || true)
     pid=$(echo "$owner" | sed -n 's/.* pid \([0-9]*\) .*/\1/p')
-    if [ -n "$pid" ] && ! ps -p "$pid" >/dev/null 2>&1; then
+    # A Python holder (tools/permuter_merge.py) writes its Windows pid and
+    # "(windows)": Git Bash's ps -p only knows its own pids, ps -W lists all.
+    case "$owner" in
+      *"(windows)"*) gone() { ! ps -W 2>/dev/null | awk '{print $4}' | grep -qx "$1"; } ;;
+      *) gone() { ! ps -p "$1" >/dev/null 2>&1; } ;;
+    esac
+    if [ -n "$pid" ] && gone "$pid"; then
       # Two waiters can both see the dead holder: rename (atomic) instead of
       # rm -rf, and put the lock back if what moved is no longer the dead
       # holder's (the other waiter already took it) (2026-12-11 review).
@@ -275,6 +281,12 @@ else
       # Include the derived baseline in the last cherry-picked merge commit.
       git commit --amend --no-edit --only -- config/rules_check.tsv || { undo_merge; exit 1; }
     fi
+  fi
+  # notes/HARD.md lists the functions that resisted workers; a merge that
+  # changes the set of guarded attempts makes it stale (2026-12-20 review:
+  # it still listed functions matched days before). Regenerated in the merge.
+  if [ "$(git rev-parse HEAD)" != "$BEFORE" ] && git diff --name-only "$BEFORE" HEAD -- src | grep -q .      && "$PY" tools/hard.py >/dev/null 2>&1 && ! git diff --quiet -- notes/HARD.md; then
+    git commit --amend --no-edit --only -- notes/HARD.md || git checkout -- notes/HARD.md
   fi
   # A file the merge completed (its last INCLUDE_ASM gone) gets its .data and
   # .bss from the C object now: configure.py must say so before the full

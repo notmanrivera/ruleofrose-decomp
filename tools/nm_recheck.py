@@ -6,6 +6,7 @@ the normal build of the real source file passes match.py. Results are saved
 after each file; --retry invalidates the discovery cache.
 """
 import argparse
+import difflib
 import csv
 import hashlib
 import re
@@ -13,6 +14,7 @@ import subprocess
 from pathlib import Path
 
 import match
+import permuter_merge as pm
 from regalloc_triage import NM
 
 ROOT = match.ROOT
@@ -81,23 +83,31 @@ def check_file(name, src, stamp, cached, apply=False):
         row = rows[fn]
         if row["status"] not in ("MATCH", "compile error", "bulk inconclusive") or (not apply and row["result"] == "object matches"):
             continue
-        prior = src.read_bytes()
         accepted = False
+        before = src.read_text(encoding="utf8")
+        after = promote(before, {fn})
         try:
-            dst = src if apply else trial
-            dst.parent.mkdir(parents=True, exist_ok=True)
-            dst.write_text(promote(src.read_text(encoding="utf8"), {fn}), encoding="utf8", newline="\n")
-            ok, report = match.compare(name, source=None if apply else trial)
+            # Always proven on a private copy: src/ is written only by
+            # permuter_merge (lock, whole object, rules/host check, full
+            # build, commit, rollback), like every other permuter route.
+            trial.parent.mkdir(parents=True, exist_ok=True)
+            trial.write_text(after, encoding="utf8", newline="\n")
+            ok, report = match.compare(name, source=trial)
             row["status"] = next((m.group(2) for line in report if (m := ROW.match(line)) and m.group(1) == fn), "missing")
             accepted = ok and row["status"] == "MATCH"
-            row["result"] = ("promoted" if apply else "object matches") if accepted else "object verification failed"
+            row["result"] = "object matches" if accepted else "object verification failed"
         except match.CompileError:
             row["status"] = "compile error"
             row["result"] = "object compile failed"
         finally:
-            if apply and not accepted:
-                src.write_bytes(prior)
             trial.unlink(missing_ok=True)
+        if apply and accepted:
+            rel = f"src/{name}.cpp"
+            patch = ROOT / "build/nm_recheck" / f"{name.replace('/', '_')}.{fn}.patch"
+            patch.write_text("".join(difflib.unified_diff(before.splitlines(True), after.splitlines(True),
+                                                          f"a/{rel}", f"b/{rel}")), encoding="utf8", newline="\n")
+            verdict = pm.merge(ROOT, patch, name, fn, "saved attempt recheck", "nm_recheck (tools/nm_recheck.py)")
+            row["result"] = "promoted" if verdict == "merged" else f"not promoted: {verdict}"
     return [rows[fn] for fn in sorted(symbols)]
 
 

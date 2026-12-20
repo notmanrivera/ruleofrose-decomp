@@ -36,6 +36,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import permute_queue as pq  # noqa: E402
 import work  # noqa: E402
 import permuter_merge as pm  # noqa: E402
+import permuter_runs  # noqa: E402
+import backlog  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "build" / "shape_perm"
@@ -103,12 +105,17 @@ def record(row):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    ap.add_argument("--minutes", type=float, default=8, help="per function")
-    ap.add_argument("--max-off", type=int, default=12, help="only attempts this close")
+    # 2026-12-20 review: the bench found nothing new between 200 and 400
+    # compiles, and the campaign closed drafts 13-23 edits off. A short triage
+    # pass with a stale stop, then a long pass only for the ones it moved.
+    ap.add_argument("--minutes", type=float, default=2.5, help="per function, first pass")
+    ap.add_argument("--second-minutes", type=float, default=8,
+                    help="second pass, only for functions the first pass got closer (0: none)")
+    ap.add_argument("--max-off", type=int, default=25, help="only attempts this close")
     ap.add_argument("--jobs", type=int, default=4)
     ap.add_argument("--only", help="files (or file prefixes), comma-separated")
     ap.add_argument("--budget", type=int, default=0, help="compiles per function (0: shape_perm default)")
-    ap.add_argument("--stop-stale", type=int, default=0, help="stop after this many compiles without improvement (0: off)")
+    ap.add_argument("--stop-stale", type=int, default=70, help="stop after this many compiles without improvement (0: off)")
     ap.add_argument("--list", action="store_true", help="only list the queue")
     ap.add_argument("--merge", action="store_true", help="merge verified winners in the coordinator checkout")
     a = ap.parse_args()
@@ -118,15 +125,39 @@ def main():
     only = tuple(a.only.split(",")) if a.only else None
     queue = [q for q in pq.near_misses(a.max_off, pq.held_files(main_dir))
              if (not only or q[1].startswith(only)) and (q[1], q[2]) not in done()]
+    # Bytes, not closeness, are the goal: big functions a few edits off first.
+    def worth(q):
+        off, name, fn = q[0], q[1], q[2]
+        return -(backlog.insns(name, fn) or 1) / ((off if off is not None else 12) + 1)
+    queue.sort(key=worth)
     for off, name, fn, status in queue:
-        print(f"{off:4} off  {name} {fn}  ({status})")
+        print(f"{off if off is not None else '?':>4} off  {name} {fn}  ({status})")
     if a.list:
         return
     py = sys.executable
     subprocess.run([py, "tools/match.py", "--server", "start"], cwd=ROOT, check=True)
+    closer = []
     for off, name, fn, status in queue:
+        res = run_one(a, py, main_dir, name, fn, status, a.minutes)
+        if res == "stop":
+            return
+        if res and 0 < res["score"] < res["start"]:
+            closer.append((name, fn, status))
+        if res == "stop":
+            return
+    if a.second_minutes:
+        for name, fn, status in closer:
+            if run_one(a, py, main_dir, name, fn, status + "; second pass", a.second_minutes, stale=0) == "stop":
+                return
+
+
+def run_one(a, py, main_dir, name, fn, status, minutes, stale=None):
+    """One shape_perm run on one function; its row goes to results.tsv and
+    the telemetry. Returns shape_perm's result, None, or "stop"."""
+    stale = a.stop_stale if stale is None else stale
+    if True:
         if os.environ.get("ROR_PERMUTERS_MANAGED") and (main_dir / "build/workers/PERMUTERS_OFF").exists():
-            break
+            return "stop"
         if git("status", "--porcelain", "--untracked-files=no", "--", "src", "include").stdout.strip():
             sys.exit("src/ or include/ has changes: put them away first (the search writes headers there)")
         print(f"\n== {name} {fn}: {status}", flush=True)
@@ -136,16 +167,16 @@ def main():
         if not st:
             print("  does not compile as it is; next")
             record(row)
-            continue
+            return None
         d = OUT / name
         d.mkdir(parents=True, exist_ok=True)
         js = d / f"{fn}.json"
         js.unlink(missing_ok=True)
         extra = []
         if a.budget: extra += ["--budget", str(a.budget)]
-        if a.stop_stale: extra += ["--stop-stale", str(a.stop_stale)]
+        if stale: extra += ["--stop-stale", str(stale)]
         with open(d / f"{fn}.log", "w", encoding="utf8") as log:
-            subprocess.run([py, "tools/shape_perm.py", name, fn, "--minutes", str(a.minutes),
+            subprocess.run([py, "tools/shape_perm.py", name, fn, "--minutes", str(minutes),
                             "--jobs", str(a.jobs), "--json", str(js),
                             "--move-stats", str(OUT / "move-stats.jsonl"), *extra], cwd=ROOT, stdout=log, stderr=subprocess.STDOUT)
         try:
@@ -153,7 +184,7 @@ def main():
         except (OSError, IndexError, ValueError):
             row["start"] = "error (see the log)"
             record(row)
-            continue
+            return None
         row.update(start=res["start"], end=res["score"], compiles=res["compiles"],
                    minutes=round(res["seconds"] / 60, 1), moves=" + ".join(res["moves"]))
         patch = d / f"{fn}.shape.patch"
@@ -178,7 +209,15 @@ def main():
                 if a.merge and row["file_after_patch"] in ("object matches", "object matches; includers ok"):
                     row["file_after_patch"] += "; " + pm.merge(main_dir, patch, name, fn, row["moves"])
         record(row)
+        verdict = row.get("file_after_patch", "")
+        permuter_runs.log(main_dir, "Triborg", name, fn, version=VERSION, start=res["start"], end=res["score"],
+                          compiles=res["compiles"], seconds=round(res["seconds"]), exact=int(res["score"] == 0),
+                          verdict=("merged" if verdict.endswith("; merged") else
+                                   "object verification failed" if "verification failed" in verdict else
+                                   verdict if res["score"] == 0 else ""),
+                          note=f"{minutes} min, stale {stale}")
         print(f"  {row}", flush=True)
+        return res
 
 
 if __name__ == "__main__":

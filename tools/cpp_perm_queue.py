@@ -27,6 +27,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "tools"))
 import match  # noqa: E402
 import regalloc_triage  # noqa: E402
+import permuter_runs  # noqa: E402
 import permuter_merge as pm  # noqa: E402
 
 LOG = ROOT / "build" / "workers" / "cpp-perm.log"
@@ -113,6 +114,9 @@ def outputs(fn, pattern="output-*-*"):
                   if (p / "source.cpp").is_file() and p.name.split("-")[1].isdigit())
 
 
+LAST_VERDICT = {}
+
+
 def apply_match(name, fn, outs=None):
     """Apply a matching output (score 0, or outs: outputs match.py already
     found to match although cpp_permuter scored them 1-3)."""
@@ -136,6 +140,7 @@ def apply_match(name, fn, outs=None):
         patch.write_text("".join(difflib.unified_diff(text.splitlines(True), cand.splitlines(True),
                                                       f"a/{rel}", f"b/{rel}")), encoding="utf8", newline="\n")
         result = pm.merge(ROOT, patch, name, fn, out.name, "Smoke (tools/cpp_perm.py)")
+        LAST_VERDICT[fn] = result
         if result == "merged":
             log(f"  {fn}: MATCH merged ({git('log', '--oneline', '-1').stdout.strip()})")
             return True
@@ -211,6 +216,7 @@ def main():
         if not any(m.group(2) == fn for m in regalloc_triage.NM.finditer(text)):
             continue
         log(f"[{i}/{len(todo)}] {name} {fn} ({e} edits)")
+        t0 = time.time()
         r = subprocess.run([sys.executable, str(ROOT / "tools/cpp_perm.py"), name, fn, "--minutes", str(a.minutes),
                             "--jobs", str(a.jobs)], cwd=ROOT, capture_output=True, text=True)
         out = r.stdout + r.stderr
@@ -218,6 +224,7 @@ def main():
         best = sorted(int(p.name.split("-")[1]) for p in outputs(fn))
         err = re.search(r"^error: .*", out, re.M)
         log(f"  base {base.group(1) if base else '?'}, best {best[0] if best else 'none'}" + (f"; {err.group(0)[:100]}" if err else ""))
+        near = None
         if best and best[0] == 0 and apply_match(name, fn):
             found += 1
         elif best and best[0] <= 3:
@@ -226,6 +233,11 @@ def main():
             # relocation addends and .rodata): a full MATCH is applied too
             if near and near[1] == 0 and apply_match(name, fn, [near[0]]):
                 found += 1
+        # A score-0 output the real source refutes is a false positive.
+        permuter_runs.log(ROOT, "Smoke", name, fn, start=e, end=(near[1] if near else best[0] if best else ""),
+                          seconds=round(time.time() - t0), exact=int(bool(best) and best[0] == 0),
+                          verdict=LAST_VERDICT.pop(fn, "") if best and best[0] == 0 or near and near[1] == 0 else "",
+                          note=f"{a.minutes} min")
     log(f"== queue done: {found} merged")
 
 
