@@ -2330,6 +2330,71 @@ def patch_text(ctx, start, st):
     return "".join(out)
 
 
+def cleanup_winner(text, original, verify):
+    """Try removing search scaffolding from a winning source. Keep each
+    change only if the compiler still gives the winning score. Existing
+    source lines and intentional assertion line numbers are preserved."""
+    def attempt(candidate):
+        nonlocal text
+        if candidate != text and verify(candidate):
+            text = candidate
+
+    # Only declarations and directives introduced by the splice/search.
+    old_lines = set(original.splitlines())
+    alias = re.compile(r'^\s*extern\b.*?\b(\w+)\s*(?:\([^;]*\))?\s*asm\("(\w+)"\)\s*;\s*$')
+    for line in text.splitlines():
+        if line in old_lines:
+            continue
+        if re.fullmatch(r"\s*#line \d+\s*", line) or re.match(r"\s*#define M2C_FIELD\b", line):
+            attempt(text.replace(line + "\n", "", 1))
+        m = alias.match(line)
+        if m and m.group(1) != m.group(2):
+            candidate = text.replace(line + "\n", "", 1)
+            # If a real declaration already exists, use it. Otherwise the
+            # compiler will reject the change and the rules gate flags it.
+            attempt(re.sub(rf"\b{re.escape(m.group(1))}\b", m.group(2), candidate))
+            if line in text and "(...)" not in line:
+                decl = re.sub(r'\s*asm\("\w+"\)', '', line)
+                attempt(re.sub(rf"\b{re.escape(m.group(1))}\b", m.group(2), text.replace(line, decl, 1)))
+
+    # Resolve simple typeof expressions from a declared operand, literal or
+    # comparison. Complex types remain for a human if the type is unknown.
+    for m in list(re.finditer(r"__typeof__\(([^()]+)\)\s*(\*?\s*perm_\w+)", text)):
+        expr = m.group(1).strip()
+        if m.group(0) in original:
+            continue
+        typ = None
+        if re.fullmatch(r"\w+", expr):
+            decl = re.search(r"\b((?:unsigned |signed )?\w+(?:\s*\*)*)\s+" + re.escape(expr)
+                             + r"\s*(?=[=,;)])", text)
+            if decl and decl.group(1) not in ("return", "goto", "else"):
+                typ = decl.group(1)
+        if re.fullmatch(r"-?(?:0x[0-9a-fA-F]+|\d+)", expr):
+            typ = "int"
+        elif re.fullmatch(r"-?\d+\.\d+f", expr):
+            typ = "float"
+        elif re.search(r"==|!=|<=|>=|&&|\|\|", expr):
+            typ = "bool"
+        if typ:
+            attempt(text.replace(m.group(0), typ + " " + m.group(2), 1))
+
+    names = {"ret": "done", "t": "test", "g": "globalPtr", "c": "condition",
+             "k": "constant", "f": "factor", "e": "argument", "a": "value"}
+    for var in sorted(set(re.findall(r"\bperm_\w+\b", text))):
+        if re.search(rf"\b{var}\b", original):
+            continue
+        m = re.fullmatch(r"perm_([a-z]+)(\d*)", var)
+        if not m or m.group(1) not in names:
+            continue
+        name = names[m.group(1)] + m.group(2)
+        if m.group(1) == "t" and m.group(2):
+            name = "value" + m.group(2)
+        while re.search(rf"\b{name}\b", text):
+            name += "_"
+        attempt(re.sub(rf"\b{var}\b", name, text))
+    return text
+
+
 # =================================================================== main
 
 def game_starts(target, name, fn):
@@ -2451,12 +2516,17 @@ def main():
                   stop_stale=a.stop_stale, only_moves=only, disable_moves=disable, staged=a.staged)
     try:
         r = srch.run(start)
+        st = r.pop("state")
+        files = render(ctx, st)
+        if r["score"] == 0:
+            def verify(candidate):
+                result = target.evaluate({**files, main_rel: candidate})
+                return result is not None and result.score[0] == 0
+            files[main_rel] = cleanup_winner(files[main_rel], tree.read(main_rel), verify)
     finally:
         if comp is not None:
             comp.close()
-    st = r.pop("state")
     out_dir.mkdir(parents=True, exist_ok=True)
-    files = render(ctx, st)
     (out_dir / f"{fn}.shape.cpp").write_text(files[main_rel], encoding="utf8", newline="\n")
     # the patch is against the tree as it is: src/<name>.cpp (with its
     # INCLUDE_ASM or attempt) and the headers

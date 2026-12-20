@@ -34,6 +34,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import permute_queue as pq  # noqa: E402
 import work  # noqa: E402
+import permuter_merge as pm  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "build" / "shape_perm"
@@ -108,6 +109,7 @@ def main():
     ap.add_argument("--budget", type=int, default=0, help="compiles per function (0: shape_perm default)")
     ap.add_argument("--stop-stale", type=int, default=0, help="stop after this many compiles without improvement (0: off)")
     ap.add_argument("--list", action="store_true", help="only list the queue")
+    ap.add_argument("--merge", action="store_true", help="merge verified winners in the coordinator checkout")
     a = ap.parse_args()
     main_dir = pq.main_checkout()
     if main_dir == ROOT and not a.list:
@@ -152,24 +154,26 @@ def main():
         row.update(start=res["start"], end=res["score"], compiles=res["compiles"],
                    minutes=round(res["seconds"] / 60, 1), moves=" + ".join(res["moves"]))
         patch = work.WORK / name / f"{fn}.shape.patch"
-        if patch.exists() and res["score"] < res["start"]:
+        if patch.exists() and (res["score"] == 0 or res["score"] < res["start"]):
             shutil.copy(patch, d / f"{fn}.patch")
         if res["score"] == 0:
             ap_ = git("apply", str(patch))
             if ap_.returncode:
                 row["file_after_patch"] = "patch does not apply"
             else:
-                m = subprocess.run([py, "tools/match.py", name, "--all"], cwd=ROOT, capture_output=True, text=True)
-                text = m.stdout + m.stderr
-                (d / f"{fn}.match.txt").write_text(text, encoding="utf8")
-                fn_ok = re.search(rf"^  0x[0-9A-F]+ {re.escape(fn)}\s+0x[0-9a-f]+\s+MATCH", text, re.M) is not None
-                row["file_after_patch"] = ("object matches" if "OK:" in text else
-                                           "function matches, object does not" if fn_ok else "function does not match")
-                touched_h = re.findall(r"^\+\+\+ b/((?:src|include)/.*\.h)$", patch.read_text(encoding="utf8"), re.M)
-                if touched_h and row["file_after_patch"] == "object matches":
-                    inc = subprocess.run([py, "tools/includers_check.py", *touched_h], cwd=ROOT, capture_output=True, text=True)
-                    row["file_after_patch"] += "; includers ok" if inc.returncode == 0 else "; INCLUDERS FAIL"
-                git("checkout", "--", "src", "include")
+                try:
+                    m = subprocess.run([py, "tools/match.py", name, "--all"], cwd=ROOT, capture_output=True, text=True)
+                    text = m.stdout + m.stderr
+                    (d / f"{fn}.match.txt").write_text(text, encoding="utf8")
+                    row["file_after_patch"] = "object matches" if pm.object_ok(m, fn) else "object verification failed"
+                    touched_h = [p for p in pm.patch_paths(patch) if p.endswith(".h")]
+                    if touched_h and row["file_after_patch"] == "object matches":
+                        inc = subprocess.run([py, "tools/includers_check.py", *touched_h], cwd=ROOT, capture_output=True, text=True)
+                        row["file_after_patch"] += "; includers ok" if inc.returncode == 0 else "; INCLUDERS FAIL"
+                finally:
+                    git("apply", "-R", str(patch)).check_returncode()
+                if a.merge and row["file_after_patch"] in ("object matches", "object matches; includers ok"):
+                    row["file_after_patch"] += "; " + pm.merge(main_dir, patch, name, fn, row["moves"])
         record(row)
         print(f"  {row}", flush=True)
 

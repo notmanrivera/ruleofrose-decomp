@@ -1568,5 +1568,50 @@ def nm_recheck_resumes_and_verifies_promotions():
             assert mock.call_count == 5
 
 
+@case
+def shape_perm_clean_winner_rechecks_every_change():
+    import shape_perm as sp
+    original = 'extern "C" int foo(int);\n'
+    text = original + ('extern "C" int X_foo(...) asm("foo");\n#define M2C_FIELD(a,b,c) a\n'
+                       '#line 54\nint f(int x) {\n    __typeof__(x) perm_t1 = X_foo(x);\n'
+                       '    goto perm_ret;\nperm_ret:\n    return perm_t1;\n}\n')
+    seen = []
+    def verify(candidate):
+        seen.append(candidate)
+        return "#line 54" in candidate  # the line directive is necessary
+    cleaned = sp.cleanup_winner(text, original, verify)
+    assert cleaned.startswith(original) and "X_foo" not in cleaned and "M2C_FIELD" not in cleaned
+    assert "int value1 = foo(x);" in cleaned and "goto done;" in cleaned and "#line 54" in cleaned, cleaned
+    assert len(seen) >= 5
+
+
+@case
+def permuter_merge_checks_real_source_and_rolls_back():
+    import tempfile
+    from types import SimpleNamespace
+    from unittest.mock import patch
+    import permuter_merge as pm
+    with tempfile.TemporaryDirectory() as tmp:
+        root = Path(tmp)
+        src = root / "src/t.cpp"
+        src.parent.mkdir()
+        src.write_text("old")
+        p = root / "winner.patch"
+        p.write_text("--- a/src/t.cpp\n+++ b/src/t.cpp\n")
+        calls = []
+        def run(cwd, *args):
+            calls.append(args)
+            if args[:2] == ("git", "apply") and "--check" not in args:
+                src.write_text("new")
+            if "tools/match.py" in args and "--all" in args:
+                assert src.read_text() == "new" and "--src" not in args
+                return SimpleNamespace(returncode=0, stdout="  0x00100000 f 0x4  MATCH\nOK: object matches\n")
+            return SimpleNamespace(returncode=int("tools/host_check.py" in args), stdout="")
+        with patch.object(pm, "run", side_effect=run):
+            assert pm.merge(root, p, "t", "f", "swap stores") == "host_check.py failed"
+        assert src.read_text() == "old" and not (root / "build/workers/merge.lock").exists()
+        assert not any(a[:2] == ("git", "commit") for a in calls)
+
+
 if __name__ == "__main__":
     sys.exit(1 if FAILS else 0)
