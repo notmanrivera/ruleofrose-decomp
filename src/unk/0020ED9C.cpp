@@ -42,7 +42,6 @@ extern int D_007B4DD0;
 extern "C" int func_001E0C2C(void *, int, int, int);
 extern "C" void func_001C4168(GamMan *);
 extern "C" void func_001C43F0(GamMan *);
-extern "C" void func_001C6A40(GamMan *, int);
 extern "C" void func_001CD25C(GamMan *);
 extern "C" void func_0020F428(ScrMan *, ScrCtx *);
 extern "C" void func_0020F4FC(ScrMan *) ASM_NOTHROW;

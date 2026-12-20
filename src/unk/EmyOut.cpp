@@ -38,7 +38,6 @@ extern "C" void func_001D89C4(void *, float *);
 extern "C" void func_001D23F8(GamMan *, int, int);
 extern "C" void func_00162B50(EmyManager *, int);
 extern "C" void func_001F5680(int, unsigned int);
-extern "C" int func_001C6FE0(GamMan *, int, unsigned int, int);
 extern "C" int func_001DC48C(void *, int, int, unsigned short *);
 extern "C" void func_001CC250(GamMan *, int, unsigned int, unsigned short, int, int);
 extern "C" void func_00169810(int, unsigned int);
@@ -95,7 +94,6 @@ extern "C" void func_0016913C(EmyOut *);
 extern "C" int func_00169A98(void *, void *, float);
 extern "C" void func_0016A6B4(void *);
 extern "C" float func_0026CB00(float, float);
-extern "C" int func_001CBEDC(void *, int);
 extern "C" void func_001DA130(void *, int, int);
 
 extern "C" void func_00165010(EmyMain *self)

@@ -110,7 +110,6 @@ extern const char D_002E57B8[];
 extern "C" int X_func_001033F0(int theA) asm("func_001033F0");
 extern "C" unsigned long long X_func_0010315C(float *theOut, int theA) asm("func_0010315C");
 extern "C" int func_001D1A48(int arg0);
-extern "C" void func_001C6A40(void *theGamMan, int theA);
 extern "C" void func_001D1C80(GamMan *theGamMan, int theA, int theB, int *theOut);
 extern "C" void func_001C7E40(GamMan *theGamMan, int theA, int theB);
 extern "C" void func_001CCC30(GamMan *theGamMan, int theA);
@@ -118,7 +117,6 @@ extern "C" void func_001DC48C(void *theObj, int theId, int theA, void *theOut);
 extern "C" void func_001DD00C(void *theObj, int theA, int theB);
 extern "C" void func_001DCD38(void *theObj, int theA, int theB);
 static inline void *gamSub22220() { GamMan *g = &D_007812C0; return (char *)g + 0x22220; }
-extern "C" void func_001C6CCC(int arg0, int arg1, void *theOut);
 struct GameFlags {
     int m_unk00;
     int m_flags;
@@ -565,7 +563,7 @@ extern "C" int func_00103484()
 {
     int v = 0;
 
-    func_001C6CCC((int)&D_007812C0, 0x12, &v);
+    func_001C6CCC(&D_007812C0, 0x12, &v);
     return v != 0;
 }
 
@@ -573,7 +571,7 @@ extern "C" int func_001034B8()
 {
     int v;
 
-    func_001C6CCC((int)&D_007812C0, 5, &v);
+    func_001C6CCC(&D_007812C0, 5, &v);
     return v;
 }
 

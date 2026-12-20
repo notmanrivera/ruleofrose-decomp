@@ -60,7 +60,6 @@ extern "C" int func_0016968C(void *, int);
 extern "C" int func_001696FC(void *, int);
 extern "C" int func_0016976C(const float *, const float *);
 extern "C" int func_00169BAC(int, int, void *, float, float);
-extern "C" unsigned short func_001CBEDC(GamMan *, unsigned int);
 extern "C" void func_001DA228(ACHRstat *, int, void *);
 extern "C" int func_001DC48C(void *, unsigned short, int, void *);
 extern "C" int func_0010423C(int, int);

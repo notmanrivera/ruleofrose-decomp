@@ -184,7 +184,6 @@ void DwfOutStared::enter()
 #ifdef NON_MATCHING
 struct DwfAchrView { unsigned char m_pad[0x3EC]; int m_unk3EC; };
 extern const int D_002F1070[];
-extern "C" int func_001CBEDC(void *, unsigned int);
 extern "C" int func_001693EC(EmyOut *, int, int, int);
 extern "C" int func_00144244(void);
 extern "C" int DwfOutStared__vfunc_03(DwfOutStared *self)

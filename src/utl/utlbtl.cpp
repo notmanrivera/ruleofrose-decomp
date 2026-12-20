@@ -20,8 +20,6 @@ extern const char D_002E75F8[];     // "utl/utlbtl.cpp"
 
 // Still in other (asm) files.
 extern "C" {
-void func_001CB5D8(GamMan *g, int kind, int *value);
-void func_001CB490(GamMan *g, int kind, int *value);
 int func_00163FF4(void *obj, int a);
 void func_00163F1C(void *obj, int a);
 int func_00163B20(void *obj, int a);

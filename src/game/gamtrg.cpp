@@ -62,7 +62,9 @@ static inline void getActorRot(DogActor *theActor, float *theOut)
 
 extern "C" char vtbl_7ObjStat[] asm("_vt$7ObjStat");
 
-extern "C" int func_001C6FE0(void *, int, int);
+// func_001DD5E8 calls func_001C6FE0 with three arguments and leaves the
+// fourth ($a3) as it is; game/gamman.h declares all four.
+extern "C" int func_001C6FE0_3(GamMan *, int, int) asm("func_001C6FE0");
 extern "C" void func_001DE104(GamTrgMan *, GamTrgElem);
 extern "C" void func_001D35AC(void *, float *, void *, int, int, int, float);
 extern "C" void func_001DDDAC(GamTrgMan *);
@@ -2410,7 +2412,7 @@ extern "C" void func_001DD5E8(GamTrgMan *arg0, GamTrgElem *arg1, int arg2)
         arg1->m_flg |= 0x400000;
     }
     if (arg2 != 0) {
-        arg1->m_id = func_001C6FE0(&D_007812C0, 0, 0xD);
+        arg1->m_id = func_001C6FE0_3(&D_007812C0, 0, 0xD);
     }
     it = arg0->m_list0.begin();
     last = arg0->m_list0.end();

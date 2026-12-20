@@ -421,4 +421,23 @@ extern "C" int func_001D1958(GamMan *self, unsigned int oid);
 extern "C" int func_001D19A8(GamMan *self, unsigned int oid);
 extern "C" int func_001D19F8(GamMan *self, unsigned int oid);
 
+// gamman.cpp functions that already took a GamMan *, declared once here for
+// the files that had their own declarations.
+extern "C" int func_001C6FE0(GamMan *self, int, int, int);
+extern "C" void func_001CB4F0(GamMan *self, int kind, void *data);
+extern "C" void func_001CB460(GamMan *self, int kind, void *data);
+extern "C" int func_001C89E4(GamMan *self);
+extern "C" int func_001C8CA4(GamMan *self, unsigned int theOID, unsigned short theUID);
+extern "C" void func_001C6CCC(GamMan *self, int, void *);
+extern "C" void func_001C5F70(GamMan *self, int);
+extern "C" int func_001C97C8(GamMan *self);
+extern "C" int func_001C97F0(GamMan *self);
+extern "C" unsigned short func_001CBEDC(GamMan *self, unsigned int oid);
+extern "C" void func_001C526C(GamMan *self);
+extern "C" void func_001C6A40(GamMan *self, unsigned int flags);
+extern "C" void func_001CB490(GamMan *self, int kind, void *data);
+extern "C" void func_001C8214(GamMan *self, int);
+extern "C" int func_001C94D8(GamMan *self, unsigned short theUID, int theOne);
+extern "C" void func_001CB5D8(GamMan *self, int kind, void *data);
+
 #endif

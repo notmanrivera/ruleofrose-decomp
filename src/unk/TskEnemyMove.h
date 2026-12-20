@@ -136,7 +136,6 @@ int func_00180CA8(SndMan *, int);
 void func_00180EA8(SndMan *, int);
 
 // GamMan / ObjStat / ACHRstat / GamUnqMan.
-unsigned short func_001CBEDC(GamMan *, unsigned int);
 void func_001CFE78(GamMan *, unsigned int, float *);
 void func_001D1C80(GamMan *, unsigned int, int, void *);
 float func_001D4A3C(GamMan *, unsigned int, int);

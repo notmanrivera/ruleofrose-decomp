@@ -32,10 +32,6 @@ extern "C" int func_0011CAF8(MagLifePC *self, int theA);
 extern char D_007B2140;
 extern unsigned short D_007A34CC;
 extern short D_007A32CC;
-extern "C" void func_001CB4F0(GamMan *, int, int *);
-extern "C" void func_001CB460(GamMan *, int, int *);
-extern "C" void func_001C89E4(GamMan *);
-extern "C" int func_001C8CA4(GamMan *, int, int);
 extern "C" int func_001C898C(GamMan *);
 extern "C" void func_001C899C(GamMan *);
 extern "C" int func_001C8604(GamMan *, int);
@@ -313,7 +309,7 @@ extern "C" int func_0011CB70(MagLifePC *self, int theA)
     return r;
 }
 
-extern "C" void func_0011CBD0()
+extern "C" int func_0011CBD0()
 {
     return func_001C89E4(&D_007812C0);
 }

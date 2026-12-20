@@ -25,7 +25,6 @@ extern "C" void func_00183194(MsgQueue *);
 extern "C" int func_001831C4(MsgQueue *);
 extern "C" int func_001831CC(MsgQueue *);
 extern "C" void func_001831F8(MsgQueue *, const char *, int);
-extern "C" void func_001C6CCC(GamMan *, int, void *);
 extern "C" int func_001C9C1C(GamMan *, unsigned int, int);
 extern "C" int func_00249DE0();
 extern "C" void func_00244028(int, int);

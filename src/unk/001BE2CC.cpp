@@ -41,7 +41,6 @@ extern "C" void func_0018BC18(MnuRpk *, int);
 extern "C" void func_00183B24(MnuMsgWin *, int);
 extern "C" void func_0017762C(EffMan *);
 extern "C" void func_00143D7C(HfmObj3 *, HfmRect3 *, int);
-extern "C" int func_001C6FE0(GamMan *, int, int, int);
 extern "C" void func_001CC250(GamMan *, int, int, int, int, int);
 extern "C" WrdRoom *func_0017EA44(WrdSrv *, int);
 extern "C" int func_001DB8E8(GamMapObj *, unsigned int, int);

@@ -32,7 +32,6 @@ void func_0018C190(MnuRpk *theRpk, MnuRpkInitEnt *theInit);
 void func_0018F060(MnuRpk *theRpk);
 void func_0018F09C(MnuRpk *theRpk);
 void func_0018F0B4(MnuRpk *theRpk);
-void func_001C6CCC(GamMan *theGam, int theA, int *theOut);
 int func_001C9C1C(GamMan *theGam, unsigned int theA, int theB);
 void func_001E107C(GamSndMan *theSnd);
 }

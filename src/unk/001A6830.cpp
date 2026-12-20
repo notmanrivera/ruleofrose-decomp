@@ -112,9 +112,7 @@ extern "C" void func_001AF21C(MnuItem *, int);
 extern "C" int func_001AF3F0(MnuItem *, unsigned short);
 extern "C" void func_001AF44C(MnuItem *, int);
 extern "C" void func_001AF5E0(MnuItem *);
-extern "C" void func_001C8214(GamMan *, int);
 extern "C" int func_001DC48C(void *, unsigned short, int, void *);
-extern "C" void func_001C6CCC(GamMan *, int, void *);
 extern "C" void func_0018C190(MnuRpk *, MnuRpkInitEnt *);
 extern "C" void func_001AF928(MnuItem *);
 extern "C" void func_001AFF5C(MnuItem *, int);
@@ -159,8 +157,6 @@ extern "C" int func_001BB12C(MnuItem *);
 extern "C" int func_001BB4F0(MnuItem *);
 extern "C" void func_001BBCFC(MnuItem *);
 extern "C" int func_001BC370(MnuItem *);
-extern "C" void func_001CB460(GamMan *, int, void *);
-extern "C" void func_001CB490(GamMan *, int, void *);
 extern "C" void func_001AF024(MnuItem *);
 extern "C" int func_0018741C(MsgWin *);
 struct Sub1B64_AE9F4 {

@@ -9,7 +9,6 @@
 #include "unk/TskMsgMan.h"
 #include "sdk/stddef.h"
 #include "unk/0020ED9C.h"
-extern "C" unsigned short func_001CBEDC(GamMan *, unsigned int);
 extern "C" int func_001DC48C(void *, int, int, void *);
 extern "C" void func_001FAE14(unsigned int, int);
 extern "C" void func_001FB084(unsigned int, int);
@@ -35,7 +34,6 @@ static inline void *getEffMan(MagScene *s)
 }
 
 extern "C" void func_001F9E58(TskDamage *, int, void *, int *, int);
-extern "C" void func_001CB460(GamMan *, int, void *);
 extern "C" int func_001FB624(int, int, int);
 extern "C" int func_00163E10(void *, int, int);
 extern "C" void func_00163C24(EmyManager *, int);
@@ -51,7 +49,6 @@ extern "C" float func_00217F10(float, float);
 extern "C" int func_0010423C(int, int);
 extern "C" int func_0010426C(int, int, int);
 extern "C" int func_00104438(int, int, int, int);
-extern "C" void func_001CB4F0(GamMan *, int, void *);
 extern "C" float func_0026CB00(float, float);
 extern "C" void func_00131690(MagScene *, int, int);
 extern "C" int func_00163F44(EmyManager *, unsigned int);

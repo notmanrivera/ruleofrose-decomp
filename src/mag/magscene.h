@@ -242,7 +242,7 @@ public:
     void func_0013F07C(int theA = 0) asm("func_0013F07C");
     void func_0013F09C() asm("func_0013F09C");
     int func_0013F0C0() asm("func_0013F0C0");
-    void func_0013F114() asm("func_0013F114");
+    int func_0013F114() asm("func_0013F114");
     void func_0013F130() asm("func_0013F130");
     int func_0013F144() asm("func_0013F144");
     int func_0013F194() asm("func_0013F194");

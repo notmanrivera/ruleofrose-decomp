@@ -38,8 +38,6 @@ extern "C" int func_001C6C28(GamMan *);
 extern "C" GamTrgMapInfo *func_0017EA44(void *, int);
 extern "C" void func_0017EB3C(void *, float *, int, const float *);
 extern "C" int func_00144388();
-extern "C" void func_001CB460(GamMan *, int, unsigned short *);
-extern "C" void func_001CB490(GamMan *, int, unsigned short *);
 static inline unsigned int padRepeatU(const BedPad *p) { return p->m_repeat; }
 
 extern "C" void func_00216828(EventTestTask *self)
@@ -329,12 +327,10 @@ INCLUDE_RODATA("asm/nonmatchings/unk/EventTestTask", D_00301C10);
 extern void *nagaLoadFile(const char *theName);
 extern void heapFree(void *);
 extern "C" void func_001357B0(MagScene *, int, int);
-extern "C" void func_001C6CCC(GamMan *, int, void *);
 extern "C" int func_001C9C1C(GamMan *, unsigned int, int);
 extern "C" void func_001CD044(GamMan *, int, int, int, int, int);
 extern "C" int func_001C7E40(GamMan *, int, int);
 extern "C" void func_001C82F8(GamMan *, unsigned short, int);
-extern "C" void func_001C6A40(GamMan *, unsigned int);
 extern "C" void func_00217BEC(EventTestTask *self, int arg1);
 extern "C" void func_00217CAC(EventTestTask *self, int arg1, int arg2, int arg3);
 extern "C" int func_00217DA4(EventTestTask *self, int arg1, int arg2);

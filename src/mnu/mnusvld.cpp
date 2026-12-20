@@ -712,7 +712,6 @@ extern "C" void func_001A68E0(MnuSvld *arg0, int arg1, char *arg2)
 
 // NON_MATCHING: 4/84 differ, 4 edits
 #ifdef NON_MATCHING
-extern "C" void func_001C6CCC(void *, int, void *);
 extern "C" void func_001A6968(MnuSvld *arg0, int arg1, char *arg2)
 {
     int secs = 0;

@@ -16,9 +16,6 @@ struct MagGameGlobals {
 };
 
 extern "C" void func_001C5E1C(void *theGame);
-extern "C" void func_001C5F70(void *theGame, int theA);
-extern "C" int func_001C97C8(void *theGame);
-extern "C" void func_001C97F0(void *theGame);
 extern "C" int func_00134730(MagScene *theScene, int theW, int theH, int theA, int theB);
 extern "C" void func_001348B0(MagScene *theScene, int theNo);
 extern "C" void func_00134A00(MagScene *theScene, int theNo, int theX, int theY, int theZ);
@@ -129,7 +126,7 @@ int MagScene::func_0013F0C0()
     }
     return r;
 }
-void MagScene::func_0013F114()
+int MagScene::func_0013F114()
 {
     return func_001C97F0(&D_007812C0);
 }

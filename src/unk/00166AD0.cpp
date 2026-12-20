@@ -4,13 +4,15 @@
 #include "game/gamman.h"
 #include "mag/magsystem.h"
 #include "game/gamtrg.h"
+// This file's callers read func_001CBEDC's result as a full int (no
+// 0xFFFF mask); game/gamman.h declares it unsigned short as defined.
+extern "C" int func_001CBEDC_int(GamMan *, unsigned int) asm("func_001CBEDC");
 extern "C" float func_001D7DE4(GamMan *, float *);
 extern "C" int func_001C8DC8(GamMan *, unsigned int);
 extern "C" void func_001DA740(ACHRstat *, int, void *);
 #include "emy/emy.h"
 #include "unk/TskEnemyMoveClass.h"
 extern "C" void func_001DA228(ACHRstat *, int, void *);
-extern "C" int func_001CBEDC(GamMan *, unsigned int);
 extern "C" void func_00133144(int, int, int, int, int, unsigned int, float);
 static inline int bigOffset844(char *p) { return (int)(p + 0x12540); }
 extern "C" int *func_001D7F48(GamMan *, float *, int);
@@ -205,7 +207,7 @@ extern "C" void func_00166F50(EmyOutView *arg0, int arg1, float fparg0)
     sp.unk24 = 0;
     if (mode == 2) {
         func_001DA228(arg0->m_achr, 0x67, &sp0);
-        if (sp0 != 0 && func_001CBEDC(&D_007812C0, sp0) == 0xA2E) {
+        if (sp0 != 0 && func_001CBEDC_int(&D_007812C0, sp0) == 0xA2E) {
             sp.unk24 = 1;
         }
     }
@@ -419,7 +421,7 @@ extern "C" int func_001677D0(EmyOutView *arg0, int *arg1, int *arg2) {
             n = n >= 3 ? 0 : n;
             result = D_002F1DE0[n];
             func_001DA228(arg0->m_achr,0x67,&sp0);
-            if ((func_001CBEDC(&D_007812C0,sp0) ^ 0xa2e) == 0) {
+            if ((func_001CBEDC_int(&D_007812C0,sp0) ^ 0xa2e) == 0) {
                 func_001DA228(arg0->m_achr,0x67,&sp4);
                 int sound = func_001CBE38(&D_007812C0,sp4);
                 func_00133144(bigOffset((char *)&D_006E9840),sound,4,0,0x100,sp4,0.016666694f);
@@ -765,7 +767,7 @@ extern "C" void func_001685C0(EmyOutView *arg0,int arg1,int arg2) {
         func_001F603C(handle,motion,-1,flags,rate,angle,1);
     } else func_001F603C(self->m_oid,motion,-1,flags,rate,32769.0f,1);
     func_001DA228(self->m_achr,0x67,&sp10);
-    if ((func_001CBEDC(&D_007812C0,sp10)^0xa2e)==0) {
+    if ((func_001CBEDC_int(&D_007812C0,sp10)^0xa2e)==0) {
         switch(motion) {
         case 11: mode=4; break;
         case 10: mode=3; break;
@@ -814,7 +816,7 @@ extern "C" void func_00168844(EmyOutView *arg0)
         }
     }
     func_001DA228(p8, 0x67, &sp0);
-    if ((func_001CBEDC(&D_007812C0, sp0) ^ 0xA2E) == 0) {
+    if ((func_001CBEDC_int(&D_007812C0, sp0) ^ 0xA2E) == 0) {
         var_s1 = 0xA;
         func_001DA228(arg0->m_achr, 0x67, &sp4);
         int id = func_001CBE38(&D_007812C0, sp4);
@@ -1014,7 +1016,7 @@ extern "C" void func_0016913C(EmyOut *rawArg0)
         pos[2] = mat[14] + offset[2];
         pos[1] = func_001D7DE4(&D_007812C0, pos) + offset[1];
         func_001CFBE4(&D_007812C0, sp4, pos);
-        int uid = func_001CBEDC(&D_007812C0, sp4);
+        int uid = func_001CBEDC_int(&D_007812C0, sp4);
         sp0 = uid;
         if (uid == 0xA2E) {
             arg0->m_owner->m_mot[0] = 1;

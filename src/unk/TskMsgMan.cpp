@@ -31,7 +31,6 @@ extern "C" float func_001EA5EC(int);
 extern "C" void func_001ED1D0(TskMoveSectaFindPath *);
 extern "C" float func_001E9CB4(TskMoveTypeGen *);
 extern "C" void func_001F0434(void *, unsigned int, int, int, float, float, float, int, int);
-extern "C" void func_001C6A40(GamMan *, unsigned int);
 extern "C" void func_001C65E8(GamMan *, int);
 extern "C" int func_001A074C(MnuSub104 *);
 extern "C" void func_001A0684(MnuSub104 *, int);

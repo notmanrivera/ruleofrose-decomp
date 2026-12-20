@@ -27,7 +27,6 @@ extern "C" {
 int atoi(const char *);
 int abs(int);
 int snprintf(char *, unsigned int, const char *, ...);
-void func_001C6A40(GamMan *, unsigned int);
 int func_001C6C28(GamMan *);
 GamTrgMapInfo *func_0017EA44(void *, int);
 void func_001DBA3C(GamMapObj *, unsigned int, float *, int);

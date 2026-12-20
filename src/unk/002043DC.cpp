@@ -31,7 +31,6 @@ extern "C" int sceGsPutDrawEnv(sceGifTag *);
 extern "C" void func_00203EA8(GamTaskBase *);
 extern "C" void func_00204014(GamTaskBase *);
 extern "C" void func_0020F98C(void *);
-extern "C" void func_001C526C(void *);
 extern "C" void func_001E7A20(GamTaskMan *);
 extern "C" void update__9MagSystem(void *);
 extern "C" void func_001C53D8(void *);

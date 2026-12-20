@@ -27,8 +27,6 @@ extern "C" int func_001D83D0(GamMan *, int, int, int);
 extern "C" void *func_00194588(int);
 extern "C" void func_0019397C(void *, const char *, int, int);
 extern "C" int func_001C9198(void *, GamItem);
-extern "C" void func_001C8214(void *, int);
-extern "C" void func_001C94D8(void *, int, int);
 extern "C" void func_001C812C(void *, int, GamItem *);
 extern "C" void func_0019B020(MnuStock *, int);
 extern "C" void func_0019B384(MnuStock *, int);

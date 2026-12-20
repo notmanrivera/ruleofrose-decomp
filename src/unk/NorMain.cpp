@@ -12,7 +12,6 @@ extern "C" int func_00151314(NorMain *);
 extern "C" int func_00151328(NorMain *);
 extern "C" void func_001DA228(ACHRstat *, int, void *);
 extern "C" int func_00169BAC(float, float, int, int, void *);
-extern "C" void func_001CB460(void *, int, unsigned short *);
 struct NorStateTable {
     unsigned char m_unk00;
     unsigned char m_count;

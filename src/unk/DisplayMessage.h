@@ -38,7 +38,6 @@ void sceVu0AddVector(float *, float *, const float *);
 float func_00217F10(float, float);
 
 void func_001331F4(MagScene *, int, int, int, int, int, float);
-int func_001C6FE0(GamMan *, int, int, int);
 int func_001CA72C(GamMan *, int, int, int, int, int, int, int);
 void func_001CC250(GamMan *, int, int, int, int, int);
 void func_001CFE78(GamMan *, int, int);
