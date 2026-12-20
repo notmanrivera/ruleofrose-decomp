@@ -238,19 +238,19 @@ extern "C" void func_0015C304(DwfMain *self)
     register int two PS2_REG("$7") = 2;
     register int ten PS2_REG("$2") = 10;
 
-    *(int *)(self->m_padEC + 0x08) = three;
-    *(int *)(self->m_padEC + 0x20) = mode46;
-    *(int *)(self->m_padEC + 0x24) = mode36;
-    *(int *)(self->m_padEC + 0x2C) = eight;
-    *(int *)(self->m_padEC + 0x30) = nine;
-    *(int *)(self->m_padEC + 0x34) = fourteen;
-    *(int *)(self->m_padEC + 0x38) = fifteen;
-    *(int *)(self->m_padEC + 0x0C) = seven;
-    *(int *)(self->m_padEC + 0x10) = eleven;
-    *(int *)(self->m_padEC + 0x18) = two;
-    *(int *)(self->m_padEC + 0x04) = ten;
-    *(int *)(self->m_padEC + 0x00) = one;
-    *(int *)(self->m_padEC + 0x28) = one;
+    self->m_stateModes[2] = three;
+    self->m_stateModes[8] = mode46;
+    self->m_stateModes[9] = mode36;
+    self->m_stateModes[11] = eight;
+    self->m_stateModes[12] = nine;
+    self->m_stateModes[13] = fourteen;
+    self->m_stateModes[14] = fifteen;
+    self->m_stateModes[3] = seven;
+    self->m_stateModes[4] = eleven;
+    self->m_stateModes[6] = two;
+    self->m_stateModes[1] = ten;
+    self->m_stateModes[0] = one;
+    self->m_stateModes[10] = one;
     self->m_stateFlags[0] = one;
     self->m_stateFlags[2] = one;
     self->m_stateFlags[7] = one;
@@ -274,77 +274,77 @@ extern "C" void func_0015C304(DwfMain *self)
     out = (EmyOut *)__builtin_new(0x38);
     __6EmyOutiPvP7EmyMain(out, self->m_id, self->m_objStat, self);
     out->m_vtbl = &_vt$15DwfOutDisappear;
-    ((EmyOut **)self->m_outs)[1] = out;
+    self->m_outs[1] = out;
 
     out = (EmyOut *)__builtin_new(0x38);
     __6EmyOutiPvP7EmyMain(out, self->m_id, self->m_objStat, self);
     out->m_vtbl = &_vt$12DwfOutAppear;
-    ((EmyOut **)self->m_outs)[2] = out;
+    self->m_outs[2] = out;
 
     out = (EmyOut *)__builtin_new(0x84);
     __6EmyOutiPvP7EmyMain(out, self->m_id, self->m_objStat, self);
     out->m_vtbl = &_vt$13DwfOutAtkNear;
-    ((EmyOut **)self->m_outs)[3] = out;
+    self->m_outs[3] = out;
 
     out = (EmyOut *)__builtin_new(0x40);
     __6EmyOutiPvP7EmyMain(out, self->m_id, self->m_objStat, self);
     out->m_vtbl = &_vt$10DwfOutDead;
-    ((EmyOut **)self->m_outs)[4] = out;
+    self->m_outs[4] = out;
 
     out = (EmyOut *)__builtin_new(0x48);
     __6EmyOutiPvP7EmyMain(out, self->m_id, self->m_objStat, self);
     out->m_vtbl = &_vt$12DwfOutStared;
-    ((EmyOut **)self->m_outs)[5] = out;
+    self->m_outs[5] = out;
 
     out = (EmyOut *)__builtin_new(0x40);
     __6EmyOutiPvP7EmyMain(out, self->m_id, self->m_objStat, self);
     out->m_vtbl = &_vt$9DwfOutWin;
-    ((EmyOut **)self->m_outs)[6] = out;
+    self->m_outs[6] = out;
 
     out = (EmyOut *)__builtin_new(0x38);
     __6EmyOutiPvP7EmyMain(out, self->m_id, self->m_objStat, self);
     out->m_vtbl = &_vt$11DwfOutSerch;
-    ((EmyOut **)self->m_outs)[7] = out;
+    self->m_outs[7] = out;
 
     out = (EmyOut *)__builtin_new(0x50);
     __6EmyOutiPvP7EmyMain(out, self->m_id, self->m_objStat, self);
     out->m_vtbl = &_vt$10DwfOutWalk;
-    ((EmyOut **)self->m_outs)[8] = out;
+    self->m_outs[8] = out;
 
     out = (EmyOut *)__builtin_new(0x38);
     __6EmyOutiPvP7EmyMain(out, self->m_id, self->m_objStat, self);
     out->m_vtbl = &_vt$10DwfOutWait;
-    ((EmyOut **)self->m_outs)[9] = out;
+    self->m_outs[9] = out;
 
     out = (EmyOut *)__builtin_new(0x40);
     __6EmyOutiPvP7EmyMain(out, self->m_id, self->m_objStat, self);
     out->m_vtbl = &_vt$12DwfOutAtkFar;
-    ((EmyOut **)self->m_outs)[10] = out;
+    self->m_outs[10] = out;
 
     out = (EmyOut *)__builtin_new(0x40);
     __6EmyOutiPvP7EmyMain(out, self->m_id, self->m_objStat, self);
     out->m_vtbl = &_vt$12DwfOutPickup;
-    ((EmyOut **)self->m_outs)[11] = out;
+    self->m_outs[11] = out;
 
     out = (EmyOut *)__builtin_new(0x3C);
     __6EmyOutiPvP7EmyMain(out, self->m_id, self->m_objStat, self);
     out->m_vtbl = &_vt$11DwfOutParts;
-    ((EmyOut **)self->m_outs)[12] = out;
+    self->m_outs[12] = out;
 
     out = (EmyOut *)__builtin_new(0x68);
     __6EmyOutiPvP7EmyMain(out, self->m_id, self->m_objStat, self);
     out->m_vtbl = &_vt$10DwfOutFort;
-    ((EmyOut **)self->m_outs)[13] = out;
+    self->m_outs[13] = out;
 
     out = (EmyOut *)__builtin_new(0x44);
     __6EmyOutiPvP7EmyMain(out, self->m_id, self->m_objStat, self);
     out->m_vtbl = &_vt$14DwfOutIrritate;
-    ((EmyOut **)self->m_outs)[14] = out;
+    self->m_outs[14] = out;
 
     out = (EmyOut *)__builtin_new(0x38);
     __6EmyOutiPvP7EmyMain(out, self->m_id, self->m_objStat, self);
     out->m_vtbl = &_vt$10DwfOutTest;
-    ((EmyOut **)self->m_outs)[15] = out;
+    self->m_outs[15] = out;
 
     func_001DA228((ACHRstat *)self->m_objStat, 0x18, &stack);
     {
@@ -613,14 +613,12 @@ int DwfMain::enterState()
     register signed char *base PS2_REG("$7");
     register int v2 PS2_REG("$2");
     int i;
-    int *dst;
 
     v = self->m_curState;
     if (v != 0) {
         if (v >= 0) {
             if (v < 0x10) {
-                char *slot = (char *)((v * 4) + (int)self);
-                obj = ((EmyOut **)(slot + 0x48))[0];
+                obj = self->m_outs[v];
                 self->m_curOut = obj;
                 vt = (DwfVtblEntry *)&((EmyOutVtbl *)obj->m_vtbl)->m_enter;
                 ((void (*)(char *))vt->m_fn)((char *)obj + vt->m_delta);
@@ -633,11 +631,10 @@ int DwfMain::enterState()
     v2 = self->m_curState;
     base = e8->m_flags + (v2 * count);
     for (; i < count; i++) {
-        dst = (int *)((char *)self + 4);
         if (base[i] != 0) {
-            ((int *)((char *)(dst + i) + 0x200))[0] = 1;
+            self->m_condFlags[i] = 1;
         } else {
-            ((int *)((char *)(dst + i) + 0x200))[0] = 0;
+            self->m_condFlags[i] = 0;
         }
     }
     return 0;
