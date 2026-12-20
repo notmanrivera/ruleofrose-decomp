@@ -9,6 +9,7 @@ import argparse
 import csv
 import hashlib
 import re
+import subprocess
 from pathlib import Path
 
 import match
@@ -28,10 +29,21 @@ def fingerprint():
     # without changing its source. Hash them once for the entire sweep.
     h = hashlib.sha256()
     for folder, pattern in (("src", "*.h"), ("include", "*"), ("config", "*"),
-                            ("docker", "*"), ("tools", "*.py")):
+                            ("docker", "*"), ("symbols", "*")):
         for p in sorted((ROOT / folder).rglob(pattern)):
             if p.is_file():
                 h.update(p.relative_to(ROOT).as_posix().encode() + b"\0" + p.read_bytes())
+    for rel in ("tools/match.py", "tools/configure.py", "tools/fix_hi16.py", "tools/nm_recheck.py"):
+        h.update((ROOT / rel).read_bytes())
+    for rel in ("build/SLUS_214.48.rom", "build/SLUS_214.48.map"):
+        p = ROOT / rel
+        if p.exists():
+            h.update(str(p.stat().st_mtime_ns).encode())
+    # A compiler rebuild may change the image without a source revision.
+    image = subprocess.run([match.docker(), "inspect", "-f", "{{.Image}}", match.SERVER], capture_output=True)
+    if image.returncode:
+        image = subprocess.run([match.docker(), "image", "inspect", "-f", "{{.Id}}", "ror-build"], capture_output=True)
+    h.update(image.stdout)
     return h.digest()
 
 
@@ -104,7 +116,11 @@ def main():
         if not NM.search(src.read_text(encoding="utf8")):
             continue
         current = check_file(name, src, stamp, [r for r in rows if r["file"] == name], a.apply)
-        rows = [r for r in rows if r["file"] != name] + current
+        # Keep already-promoted results when later runs revisit the file's
+        # remaining guarded attempts.
+        functions = {r["function"] for r in current}
+        rows = [r for r in rows if r["file"] != name or
+                (r["result"] == "promoted" and r["function"] not in functions)] + current
         tmp = out.with_suffix(".tmp")
         with tmp.open("w", encoding="utf8", newline="") as f:
             writer = csv.DictWriter(f, COLS, delimiter="\t", lineterminator="\n")

@@ -2370,13 +2370,62 @@ def patch_text(ctx, start, st):
     return "".join(out)
 
 
-def cleanup_winner(text, original, verify):
+def expression_type(expr, declarations):
+    """Infer types only where the expression or existing declarations say
+    what they are. Ambiguous member names and overloads are left alone."""
+    simple_type = r"(?:const\s+)?(?:(?:unsigned|signed)\s+)?(?:long\s+long|[A-Za-z_]\w*)(?:\s*\*+)?"
+    expr = expr.strip()
+    if re.fullmatch(r"-?(?:0x[\da-fA-F]+|\d+)", expr):
+        return "int"
+    if re.fullmatch(r"-?\d+\.\d+f", expr):
+        return "float"
+    if re.search(r"==|!=|<=|>=|&&|\|\|", expr):
+        return "bool"
+    member = re.fullmatch(r"\w+(?:->|\.)(\w+)", expr)
+    call = re.fullmatch(r"(\w+)\s*\(.*\)", expr)
+    name = member.group(1) if member else call.group(1) if call else expr
+    if re.fullmatch(r"\w+", name):
+        suffix = r"\s*\(" if call else r"\s*(?=[=,;)])"
+        types = {m.group(1).strip() for m in re.finditer(r"\b(" + simple_type + r")(?:\s+|(?<=\*))" + re.escape(name) + suffix, declarations)
+                 if m.group(1) not in ("return", "goto", "else", "case", "sizeof")}
+        return next(iter(types)) if len(types) == 1 else None
+    arithmetic = re.fullmatch(r"(\w+)\s*([+*/%&|^\-])\s*(\w+)", expr)
+    if arithmetic:
+        left, op, right = arithmetic.groups()
+        a, b = expression_type(left, declarations), expression_type(right, declarations)
+        if a in ("int", "short", "unsigned short", "char", "unsigned char", "signed char", "bool") and b in ("int", "short", "unsigned short", "char", "unsigned char", "signed char", "bool"):
+            return "int"
+        if a == b and a in ("unsigned int", "float", "double", "long", "long long"):
+            return a
+        if op in ("+", "-") and a and a.endswith("*") and b == "int":
+            return a
+    return None
+
+
+def cleanup_winner(text, original, verify, headers=()):
     """Try removing search scaffolding from a winning source. Keep each
     change only if the compiler still gives the winning score. Existing
     source lines and intentional assertion line numbers are preserved."""
+    import ctext
+    from regalloc_triage import NM
+    # Keep unrelated guarded drafts byte-for-byte, but treat the promoted
+    # draft's scaffolding as new code even if it existed under its guard.
+    hidden = {}
+    def hide(m):
+        key = f"// @shape_cleanup_guard_{len(hidden)}@\n"
+        hidden[key] = m.group()
+        return key
+    text = NM.sub(hide, text)
+    original = NM.sub("", original)
+
+    def restore(value):
+        for key, block in hidden.items():
+            value = value.replace(key, block)
+        return value
+
     def attempt(candidate):
         nonlocal text
-        if candidate != text and verify(candidate):
+        if candidate != text and verify(restore(candidate)):
             text = candidate
 
     # Only declarations and directives introduced by the splice/search.
@@ -2392,29 +2441,19 @@ def cleanup_winner(text, original, verify):
             candidate = text.replace(line + "\n", "", 1)
             # If a real declaration already exists, use it. Otherwise the
             # compiler will reject the change and the rules gate flags it.
-            attempt(re.sub(rf"\b{re.escape(m.group(1))}\b", m.group(2), candidate))
+            attempt(ctext.code_sub(rf"\b{re.escape(m.group(1))}\b", m.group(2), candidate))
             if line in text and "(...)" not in line:
                 decl = re.sub(r'\s*asm\("\w+"\)', '', line)
-                attempt(re.sub(rf"\b{re.escape(m.group(1))}\b", m.group(2), text.replace(line, decl, 1)))
+                attempt(ctext.code_sub(rf"\b{re.escape(m.group(1))}\b", m.group(2), text.replace(line, decl, 1)))
 
     # Resolve simple typeof expressions from a declared operand, literal or
     # comparison. Complex types remain for a human if the type is unknown.
-    for m in list(re.finditer(r"__typeof__\(([^()]+)\)\s*(\*?\s*perm_\w+)", text)):
+    declarations = "\n".join((text, *headers))
+    for m in list(re.finditer(r"__typeof__\(((?:[^()]|\([^()]*\))+)\)\s*(\*?\s*perm_\w+)", text)):
         expr = m.group(1).strip()
         if m.group(0) in original:
             continue
-        typ = None
-        if re.fullmatch(r"\w+", expr):
-            decl = re.search(r"\b((?:unsigned |signed )?\w+(?:\s*\*)*)\s+" + re.escape(expr)
-                             + r"\s*(?=[=,;)])", text)
-            if decl and decl.group(1) not in ("return", "goto", "else"):
-                typ = decl.group(1)
-        if re.fullmatch(r"-?(?:0x[0-9a-fA-F]+|\d+)", expr):
-            typ = "int"
-        elif re.fullmatch(r"-?\d+\.\d+f", expr):
-            typ = "float"
-        elif re.search(r"==|!=|<=|>=|&&|\|\|", expr):
-            typ = "bool"
+        typ = expression_type(expr, declarations)
         if typ:
             attempt(text.replace(m.group(0), typ + " " + m.group(2), 1))
 
@@ -2431,8 +2470,8 @@ def cleanup_winner(text, original, verify):
             name = "value" + m.group(2)
         while re.search(rf"\b{name}\b", text):
             name += "_"
-        attempt(re.sub(rf"\b{var}\b", name, text))
-    return text
+        attempt(ctext.code_sub(rf"\b{var}\b", name, text))
+    return restore(text)
 
 
 # =================================================================== main
@@ -2560,9 +2599,15 @@ def main():
         files = render(ctx, st)
         if r["score"] == 0:
             def verify(candidate):
-                result = target.evaluate({**files, main_rel: candidate})
+                changed = {**files, main_rel: candidate}
+                if a.backend == "game":
+                    report = target._report(changed)
+                    return (target.status(report) == "MATCH" and
+                            any(line.startswith(("OK: object matches", "OK: whole object matches")) for line in report)) if report else False
+                result = target.evaluate(changed)
                 return result is not None and result.score[0] == 0
-            files[main_rel] = cleanup_winner(files[main_rel], tree.read(main_rel), verify)
+            header_texts = [files[h] if h in files else tree.read(h) for h in ctx.headers]
+            files[main_rel] = cleanup_winner(files[main_rel], tree.read(main_rel), verify, header_texts)
     finally:
         if comp is not None:
             comp.close()

@@ -395,19 +395,21 @@ def main():
         try:
             src.write_text(assemble(name, a.function, path), encoding="utf8", newline="\n")
             result = pm.run(ROOT, sys.executable, "tools/match.py", name, "--all")
-            accepted = pm.object_ok(result, a.function)
-            if not accepted:
+            if not pm.object_ok(result, a.function):
                 sys.exit("not written: real-source verification failed\n" + result.stdout + result.stderr)
+            if (ROOT / ".git").is_file():
+                import includers_check
+                headers = includers_check.changed_headers()
+                if headers:
+                    result = pm.run(ROOT, sys.executable, "tools/includers_check.py", *headers)
+                    if result.returncode:
+                        sys.exit("not ready to commit: fix the files above first\n" + result.stdout + result.stderr)
+            accepted = True
         finally:
             if not accepted:
                 src.write_bytes(prior)
         path.rename(path.with_suffix(".done.cpp"))
         if (ROOT / ".git").is_file():   # a worker's worktree: the coordinator builds
-            # a header changed on the way: every file including it must
-            # still match, or the merge refuses the whole batch
-            import includers_check
-            if includers_check.changed_headers() and includers_check.main() != 0:
-                sys.exit("not ready to commit: fix the files above first (tools/includers_check.py)")
             print(f'src/{name}.cpp updated. Commit it: git commit -am "{name}: {a.function}"')
         else:
             print(f"src/{name}.cpp updated. Before committing: tools/dock ninja (build/ok)")

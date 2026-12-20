@@ -259,7 +259,9 @@ else
   # Derive the baseline from the pre-merge revision, never trust a worker's
   # counts. Existing statements can become visible when a guard is removed;
   # the checker refuses new offending statements, including duplicates.
-  git show "$BEFORE:config/rules_check.tsv" > config/rules_check.tsv
+  if ! git show "$BEFORE:config/rules_check.tsv" > config/rules_check.tsv; then
+    undo_merge; echo "could not read pre-merge rules baseline"; exit 1
+  fi
   # shellcheck disable=SC2086
   if ! oc=$("$PY" tools/rules_check.py --merge-from "$BEFORE" --update $FILES $HDRS 2>&1); then
     undo_merge
@@ -316,7 +318,13 @@ fi
 [ "$CHECK" = "--check" ] && exit 0
 # Reset only when nothing would be lost: a clean tree and no commit that
 # arrived while this ran.
-if [ -n "$(git cherry "$BRANCH" "wt/$NAME" | grep '^+' || true)" ]; then
+# A verified cherry-pick amended with the derived baseline has a different
+# patch ID. Ignore the original IDs from this successful transaction only.
+remaining=""
+for c in $(git cherry "$BRANCH" "wt/$NAME" | sed -n 's/^+ //p'); do
+  case " $COMMITS " in *" $c "*) ;; *) remaining="$remaining $c" ;; esac
+done
+if [ -n "$remaining" ]; then
   echo "wt/$NAME has commits made meanwhile; left as is (run again)"
 elif [ -z "$(git -C "$WT" status --porcelain --untracked-files=no)" ]; then
   OLDWT="$(git -C "$WT" rev-parse HEAD)"

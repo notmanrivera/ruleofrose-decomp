@@ -1755,5 +1755,68 @@ def permuter_launcher_starts_once_and_stops_managed_processes():
         assert not (state / "permuters.lock").exists()
 
 
+@case
+def shape_perm_cleanup_types_promoted_draft_and_leaves_other_drafts_alone():
+    import shape_perm as sp
+    function = ('int f(A *p) {\n    __typeof__(p->m_count) perm_t0 = p->m_count;\n'
+                '    return perm_t0;\n}\n')
+    other = ('#ifdef NON_MATCHING\nint g(int a) { return a; /* perm_t0 */ }\n'
+             '#else\nINCLUDE_ASM("asm/nonmatchings/t", g);\n#endif\n')
+    original = '#ifdef NON_MATCHING\n' + function + '#else\nINCLUDE_ASM("asm/nonmatchings/t", f);\n#endif\n' + other
+    cleaned = sp.cleanup_winner(function + other, original, lambda _: True, ["class A { unsigned short m_count; };"])
+    assert "unsigned short value0 = p->m_count;" in cleaned and cleaned.endswith(other), cleaned
+    assert sp.expression_type("foo(a)", "extern int *foo(int);") == "int *"
+    assert sp.expression_type("a + b", "int a; short b;") == "int"
+
+
+@case
+def permuter_merge_requires_fresh_build_and_commits_only_after_success():
+    import tempfile
+    import subprocess
+    from types import SimpleNamespace
+    from unittest.mock import patch
+    import permuter_merge as pm
+    with tempfile.TemporaryDirectory() as tmp:
+        root = Path(tmp)
+        src = root / "src/t.cpp"
+        src.parent.mkdir()
+        src.write_text("old\n")
+        def git(*args):
+            return subprocess.check_output(["git", *args], cwd=root, text=True, stderr=subprocess.STDOUT)
+        git("init", "-q")
+        git("config", "user.name", "Tool Test")
+        git("config", "user.email", "test@example.invalid")
+        git("add", "src/t.cpp")
+        git("commit", "-qm", "before")
+        before = git("rev-parse", "HEAD").strip()
+        patch_path = root / "candidate.patch"
+        patch_path.write_text("--- a/src/t.cpp\n+++ b/src/t.cpp\n@@ -1 +1 @@\n-old\n+new\n", encoding="utf8", newline="\n")
+        build = root / "build/ok"
+        build.parent.mkdir()
+        build.touch()
+        good_build = False
+        def run(cwd, *args):
+            if args[0] == "git":
+                return subprocess.run(args, cwd=cwd, capture_output=True, text=True)
+            if args[0] == "sh":
+                assert not build.exists(), "stale build/ok was not removed"
+                if good_build or src.read_text() == "old\n":
+                    build.touch()
+                    return SimpleNamespace(returncode=0, stdout="")
+                return SimpleNamespace(returncode=1, stdout="")
+            if "--all" in args:
+                assert src.read_text() == "new\n"
+                return SimpleNamespace(returncode=0, stdout="  0x00100000 f 0x4  MATCH\nOK: object matches\n")
+            return SimpleNamespace(returncode=0, stdout="")
+        with patch.object(pm, "run", side_effect=run):
+            assert pm.merge(root, patch_path, "t", "f", "swap") == "full build failed"
+            assert src.read_text() == "old\n" and build.exists() and git("rev-parse", "HEAD").strip() == before
+            good_build = True
+            assert pm.merge(root, patch_path, "t", "f", "swap") == "merged"
+        assert src.read_text() == "new\n" and build.exists()
+        message = git("log", "-1", "--format=%B")
+        assert "t: f" in message and "Technique: swap" in message and "Found by Triborg" in message
+
+
 if __name__ == "__main__":
     sys.exit(1 if FAILS else 0)

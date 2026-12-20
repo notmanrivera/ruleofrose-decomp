@@ -30,9 +30,12 @@ def verify_sources(root, name, fn, files):
 
 
 def patch_paths(patch):
-    paths = re.findall(r"^\+\+\+ b/([^\n]+)$", patch.read_text(encoding="utf8"), re.M)
-    if not paths or any(not re.fullmatch(r"(?:src|include)/[\w./-]+\.(?:cpp|h)", p)
-                        or ".." in Path(p).parts for p in paths):
+    text = patch.read_text(encoding="utf8")
+    paths = re.findall(r"^\+\+\+ b/([^\n]+)$", text, re.M)
+    before = re.findall(r"^--- a/([^\n]+)$", text, re.M)
+    if (not paths or before != paths or re.search(r"^(?:---|\+\+\+) /dev/null$", text, re.M)
+            or any(not re.fullmatch(r"(?:src|include)/[\w./-]+\.(?:cpp|h)", p)
+                   or ".." in Path(p).parts for p in paths)):
         raise ValueError("patch contains unsupported paths")
     return sorted(set(paths))
 
