@@ -3,6 +3,8 @@
 #include "unk/TskEnemyMoveClass.h"
 #include "unk/DwfMain.h"
 #include "game/gamman.h"
+#include "game/gamtrg.h"
+#include "unk/001D1BEC.h"
 #include "unk/TskAttack.h"
 #include "mag/magsystem.h"
 
@@ -137,15 +139,17 @@ extern int _vt$9DwfOutWin;
 extern float D_002F0FC0[];
 extern float D_002F0FD0[];
 extern int D_007A3208;
+extern EmyManager D_007B2140;
 
 extern "C" void X_dtor_7EmyMain(void *, int) asm("_$_7EmyMain");
 extern "C" int func_0010423C(int, int);
 extern "C" int func_00118FEC__9MagSystem(void *);
-extern "C" int func_0015DAA8(void *);
+extern "C" int func_0015DAA8(ObjStat *);
 extern "C" int func_0015DD74(void *);
 extern "C" int func_0015F37C(DwfOutAtkNear *);
 extern "C" int func_0015F8AC(DwfOutAtkNear *);
 extern "C" int func_0015FF54(DwfOutAtkNear *);
+extern "C" int func_001637CC(EmyManager *, int);
 extern "C" int func_00165734(void);
 extern "C" int func_00165794(DwfMain *);
 extern "C" int func_00165A68(DwfMain *);
@@ -162,9 +166,10 @@ extern "C" int func_001679B4(EmyOut *, int, int, float, float);
 extern "C" void func_001682B0(EmyOut *);
 extern "C" void func_001687BC(EmyOut *, int, int);
 extern "C" void func_00168844(EmyOut *);
-extern "C" void func_001694CC(EmyOut *, int);
+extern "C" int func_001694CC(EmyOut *, int);
 extern "C" int func_0016968C(void *, int);
 extern "C" int func_001696FC(void *, int);
+extern "C" int func_0016976C(const float *, const float *);
 extern "C" int func_00169BAC(int, int, void *, float, float);
 extern "C" void func_001D23F8(void *, int, int);
 extern "C" void func_001DA228(ACHRstat *, int, void *);
@@ -342,7 +347,7 @@ extern "C" void func_0015C304(DwfMain *self)
     }
     self->m_variant = func_0010423C(0, 2);
     self->m_unk07 = func_0010423C(0, 3);
-    self->m_unk26C = func_0015DAA8(self->m_objStat);
+    self->m_unk26C = func_0015DAA8((ObjStat *)self->m_objStat);
     self->m_unk270 = func_0015DD74(self->m_objStat);
 }
 
@@ -366,7 +371,7 @@ extern "C" void DwfMain__vfunc_04(DwfMain *self)
     int temp_v1;
 
     if (D_007A3208 & 0x40000) {
-        self->m_unk26C = func_0015DAA8(self->m_objStat);
+        self->m_unk26C = func_0015DAA8((ObjStat *)self->m_objStat);
         self->m_unk270 = func_0015DD74(self->m_objStat);
     }
     if ((self->m_thinkEnable != 0) && (self->m_actionDone != 0) && (self->m_nextState == -1)) {
@@ -1212,7 +1217,55 @@ extern "C" int func_0015DA00(DwfMain *self)
     return func_00166198(self);
 }
 
-INCLUDE_ASM("asm/nonmatchings/unk/DwfMain", func_0015DAA8);
+extern "C" int func_0015DAA8(ObjStat *obj)
+{
+    GamVec3 origin __attribute__((aligned(16)));
+    GamVec3 bestDelta __attribute__((aligned(16)));
+    GamVec3 delta __attribute__((aligned(16)));
+    GamDynPool<ObjStat *> list(0x40);
+    int result = 0;
+    GamDynPool<ObjStat *>::iterator it;
+    GamDynPool<ObjStat *>::iterator end;
+
+    register float range PS2_REG("$f20") = 700.0f;
+    func_001D890C(obj, &origin.x);
+    register GamList<ObjStat *> *candidates PS2_REG("$6") = &list;
+    register GamVec3 *center PS2_REG("$5") = &origin;
+    register GamMan *game PS2_REG("$4") = &D_007812C0;
+    register float queryRange PS2_REG("$f12") = range;
+    func_001D35AC(game, center, candidates, 5, 0x800000U, 0x04000000U, queryRange);
+    bestDelta.z = range;
+    bestDelta.x = range;
+
+    it = list.begin();
+    end = list.end();
+    for (; it != end; it++) {
+        int oid = (*it)->m_oid;
+        if (oid == 0 || func_001D1720(&D_007812C0, oid, 1)) {
+            continue;
+        }
+        if (func_001637CC(&D_007B2140, oid) != 0) {
+            continue;
+        }
+
+        func_001DB71C(*it, &delta.x);
+        delta.x -= origin.x;
+        delta.z -= origin.z;
+        float bx = bestDelta.x < 0.0f ? -bestDelta.x : bestDelta.x;
+        float dx = delta.x < 0.0f ? -delta.x : delta.x;
+        float dz = delta.z;
+        float distance = dz < 0.0f ? dx - dz : dx + dz;
+        float bz = bestDelta.z;
+        if (distance < (bz < 0.0f ? bx - bz : bx + bz)) {
+            if (func_0016976C(&origin.x, &delta.x) != 0) {
+                result = oid;
+                bestDelta.x = delta.x;
+                bestDelta.z = delta.z;
+            }
+        }
+    }
+    return result;
+}
 
 INCLUDE_ASM("asm/nonmatchings/unk/DwfMain", func_0015DD74);
 
