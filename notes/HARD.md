@@ -162,7 +162,7 @@ VU0/COP0 functions are in `notes/IMPOSSIBLE.md` instead.
 | 15 | `unk/ClrMain` | func_0014F72C |  | Sektor lead 245->120: build/perm_off/unk/ClrMain/func_0014F72C/out/output-120-1/source.c; Sektor lead 245->120: build/perm_off/unk/ClrMain/func_0014F72C/out/output-120-1/source.c |
 | 15 | `unk/MnuDiary` | func_0019A054 | sched: typed calls preserve the page tests, but the final texture check uses an extra inst | Sektor lead 660->650: build/perm_off/unk/MnuDiary/func_0019A054/out/output-650-1/source.c; Sektor lead 660->650: build/perm_off/unk/MnuDiary/func_0019A054/out/output-650-1/source.c |
 | 16 | `mag/maglifebwnctrl` | func_00126928 | size: branch 4 message(7,0,(void*)4) not tail-merged with branch 5 | Blocker commit |
-| 16 | `unk/EffWater1` | EffWater3__vfunc_02 | sched: sixteen instruction edits and one relocation difference remain in the fog delta sub | Blocker commit |
+| 16 | `unk/EffWater1` | EffWater3__vfunc_02 | sched: sixteen instruction edits and one relocation difference remain in the fog delta sub | skipped by 2 |
 | 16 | `unk/TskMsgMan` | func_001EAB54 |  | Sektor lead 1200->1000: build/perm_off/unk/TskMsgMan/func_001EAB54/out/output-1000-1/source.c; Sektor lead 1200->845: build/perm_off/unk/TskMsgMan/func_001EAB54/out/output-845-1/source.c |
 | 17 | `game/gamman` | func_001C845C |  | skipped by 2; Sektor lead 545->325: build/perm_off/game/gamman/func_001C845C/out/output-325-1/source.c |
 | 17 | `mag/magscenefocus` | func_00141184 | sched: 17 edits (23/262 differ, exact 0x418); sched2 interleaves colTmp swc1 into paired l | attempt.py: 4 tries without gain |
@@ -181,7 +181,7 @@ VU0/COP0 functions are in `notes/IMPOSSIBLE.md` instead.
 | 20 | `unk/0020ED9C` | func_00214BCC | size: 0x48 vs 0x58 (-4 insns); game emits 4 chained daddu copies of &D_007B4920[arg0] with | attempt.py: 4 tries without gain; Sektor lead 535->270: build/perm_off/unk/0020ED9C/func_00214BCC/out/output-270-1/source.c |
 | 20 | `unk/EffFire1` | EffFog2__vfunc_05 |  | Sektor lead 155->95: build/perm_off/unk/EffFire1/EffFog2__vfunc_05/out/output-95-1/source.c; Sektor lead 155->95: build/perm_off/unk/EffFire1/EffFog2__vfunc_05/out/output-95-1/source.c |
 | 20 | `unk/EffLight2` | EffGeneric1__vfunc_02 | bnel: first BedPfh::getFileTop(0) m_top check emits bnel with lh 0xE(v0) instead of bnez w | Blocker commit |
-| 20 | `unk/EffLight2` | EffLight1__vfunc_08 | regs: arg3 register assignment ( vs ) and scale/flags regalloc | Blocker commit |
+| 20 | `unk/EffLight2` | EffLight1__vfunc_08 | regs: arg3 register assignment ( vs ) and scale/flags regalloc | attempt.py: 4 tries without gain |
 | 20 | `unk/FshMain` | func_001562AC | bnel: ours picks bnel with the switch's lui in the delay slot where the game has a plain b | attempt.py: 4 tries without gain |
 | 20 | `unk/TskMsgMan` | func_001EF184 |  | Sektor lead 1175->905: build/perm_off/unk/TskMsgMan/func_001EF184/out/output-905-1/source.c; Sektor lead 1175->875: build/perm_off/unk/TskMsgMan/func_001EF184/out/output-875-1/source.c |
 | 20 | `unk/WrdSrv` | func_0017DD5C |  | Sektor lead 875->590: build/perm_off/unk/WrdSrv/func_0017DD5C/out/output-590-1/source.c |
@@ -208,6 +208,7 @@ VU0/COP0 functions are in `notes/IMPOSSIBLE.md` instead.
 | 27 | `game/gamman` | func_001C8A28 | size: The typed stock iterator path omits temporaries that the target stores on the stack. | Blocker commit |
 | 27 | `game/gamsnd` | func_001E1FA4 | other?: reset-loop addressing and pool cleanup | Blocker commit |
 | 27 | `unk/DwfOutFort` | func_00161F28 | size: stack frame -0x50 vs -0x60, func_00161DA8 call arg, and r<0xA movn | attempt.py: 5 tries; Sektor lead 740->440: build/perm_off/unk/DwfOutFort/func_00161F28/out/output-440-1/source.c |
+| 27 | `unk/TskMsgMan` | TskMoveTypeRound__vfunc_04 | sched: m_func delta/D_007812C0 hoisting, bnel at func_001D8ADC, and addiu+sq at m_pos | attempt.py: 4 tries without gain |
 | 28 | `utl/utlgame` | func_0010376C | regs: p keeps 8 refs (prio 0.73 vs 0.44) so p/oid/&unk40 stay in $s2/$s3/$s4; game also st | Blocker commit |
 | 29 | `game/gamman` | func_001C9920 | sched: case 16 address CSE with m_unk04 | Blocker commit |
 | 29 | `game/gamman` | func_001CCC30 | sched: Saved-register setup and actor-list traversal still schedule differently. | attempt.py: 8 tries |
@@ -255,11 +256,10 @@ VU0/COP0 functions are in `notes/IMPOSSIBLE.md` instead.
 | 50 | `unk/001A6830` | func_001AB04C | size: The menu mask loop emits seven fewer instructions, and the page-selection switch sti | attempt.py: 8 tries |
 | 50 | `unk/EffLight2` | EffLight3__vfunc_02 | sched: 70 edits (exact 0x5c0 size); copyLights(group) inline leaves extra else-if(group==3 | Blocker commit |
 | 51 | `unk/001A6830` | func_001B05EC | other?: first if-arm strength-reduces (i + 0x30) * 0x154 | Blocker commit |
-| 52 | `unk/EffLight2` | func_001733CC | sched: mat/color/scale/v scheduling and float register order | Blocker commit |
+| 52 | `unk/EffLight2` | func_001733CC | sched: mat/color/scale/v scheduling and float register order | attempt.py: 4 tries without gain |
 | 53 | `game/gamman` | func_001C812C | sched: The item copy uses a stack temporary and the target uses aligned half-record loads. | Blocker commit |
 | 53 | `unk/SctLayer` | func_0017BB50 | sched: 53 edits (51/360 differ, exact 0x5a0 size, 0 relocs differ); float scheduling inter | Blocker commit |
 | 54 | `unk/FshMain` | func_00157230 | sched: s6/s7 swap between D_007812C0 and 0x4D0, f0/f20 loop dist scheduling around sinf/co | attempt.py: 4 tries without gain |
-| 54 | `unk/TskMsgMan` | TskMoveTypeRound__vfunc_04 |  | attempt.py: 4 tries without gain |
 | 56 | `mag/maglifebwnctrl` | MagLifeBwnCtrlModeFind__vfunc_01 | sched: func_00102DC0 tail merge and m_unk26/27 store order (+0xC bytes); short m_unk24 in  | Blocker commit |
 | 56 | `mag/maglifebwnctrl` | MagLifeBwnCtrlModeFollow__vfunc_02 | regs: s2/s3 swap and case 3/4 tail scheduling (+4 bytes) | Blocker commit |
 | 56 | `unk/0018BD94` | func_0018ED44 | regs?: The typed Shift-JIS text renderer remains 56 edits and eight bytes short; canvas lifetime  | Blocker commit |

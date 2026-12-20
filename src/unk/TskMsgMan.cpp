@@ -598,54 +598,52 @@ void TskMoveTypeRound::term()
 {
 }
 
-// NON_MATCHING: 96/125 differ, 4 relocs differ (size 0x1F4, game 0x200), 54 edits
+// NON_MATCHING: 114/125 differ, 7 relocs differ (size 0x1F4, game 0x200), 27 edits
 #ifdef NON_MATCHING
-
-extern "C" int roundCheck(int, unsigned int, int *, int) asm("func_001D544C");
-extern "C" void roundSet(int, int) asm("func_001D8A8C");
-extern "C" void roundPrint(const char *, int) asm("scePrintf");
-extern "C" int TskMoveTypeRound__vfunc_04(TskMoveTypeRound *obj)
+extern "C" int func_001D544C(GamMan *, unsigned int, void *, int);
+extern "C" void func_001D8A8C(ObjStat *, float *);
+extern "C" int scePrintf(const char *, ...);
+extern "C" int TskMoveTypeRound__vfunc_04(TskMoveTypeRound *arg0)
 {
     int out[8];
-    int arg0 = (int)obj;
-    u_long128 *pos = (u_long128 *)(arg0+0x40);
-    (obj->*(obj->m_func))();
-    int base = (int)&D_007812C0;
-    u_long128 *old = (u_long128 *)(arg0+0x70);
-    int ok = roundCheck(base, M2C_FIELD(arg0, unsigned int *, 8), out, 0);
-    int actor = M2C_FIELD(arg0, int *, 4);
-    int rot = arg0+0x50;
-    if (((ok != 0) && (M2C_FIELD(actor, int *, 0x120) & 0x40)) || func_001D8ADC((ObjStat *)actor, (float *)pos) == 0) {
-        roundPrint(D_002FDBF0, out[4]);
-        if ((M2C_FIELD(arg0, volatile int *, 0x18) ^ 1) & 1) {
-            int a = M2C_FIELD(arg0, int *, 4);
-            M2C_FIELD(a, int *, 0x120) |= 0x1000;
+
+    (arg0->*(arg0->m_func))();
+    float *pos = arg0->m_pos.f;
+    int hit = func_001D544C(&D_007812C0, arg0->m_oid, out, 0);
+    u_long128 *prev = (u_long128 *)&arg0->m_prevPos;
+    ObjStat *obj = arg0->m_obj;
+    float *rot = arg0->m_rot.f;
+    if ((hit != 0 && obj->checkFlg(0x40)) ||
+        func_001D8ADC(obj, pos) == 0) {
+        scePrintf(D_002FDBF0, out[4]);
+        if (!(arg0->m_unk18 & 1)) {
+            arg0->m_obj->setFlg(0x1000);
         }
-        M2C_FIELD(arg0, volatile int *, 0x18) |= 1;
-        *(u_long128 *)(arg0+0x40) = *old;
-        int flags = M2C_FIELD(arg0, volatile int *, 0x18);
-        if (!(flags & 2)) {
-            M2C_FIELD(arg0, volatile int *, 0x18) = flags | 2;
-            int a = M2C_FIELD(arg0, int *, 4);
-            M2C_FIELD(arg0, float *, 0x24) = -M2C_FIELD(arg0, float *, 0x24);
-            M2C_FIELD(a, int *, 0x120) &= ~0x1000;
-        } else {
-            unsigned int period = 60;
-            if (M2C_FIELD(base, unsigned int *, 0x21F60) % period == 0) {
-                M2C_FIELD(arg0, volatile int *, 0x18) = flags & ~2;
-            }
+        arg0->m_unk18 |= 1;
+        {
+            register u_long128 *dst PS2_REG("$3") = (u_long128 *)&arg0->m_pos;
+            register u_long128 tmp PS2_REG("$6") = *prev;
+            *dst = tmp;
+        }
+        if (!(arg0->m_unk18 & 2)) {
+            arg0->m_unk18 |= 2;
+            arg0->m_unk24 = -arg0->m_unk24;
+            arg0->m_obj->unsetFlg(0x1000);
+        } else if (D_007812C0.getVCount() % 60 == 0) {
+            arg0->m_unk18 &= ~2;
         }
     } else {
-        *old = *pos;
-        int a = M2C_FIELD(arg0, int *, 4);
-        M2C_FIELD(a, int *, 0x120) &= ~0x1000;
-        if (M2C_FIELD(arg0, volatile int *, 0x18) & 1) {
-            int b = M2C_FIELD(arg0, int *, 4);
-            M2C_FIELD(b, int *, 0x120) &= ~0x1000;
+        {
+            register u_long128 tmp PS2_REG("$6") = *(u_long128 *)pos;
+            *prev = tmp;
         }
-        M2C_FIELD(arg0, volatile int *, 0x18) &= ~1;
+        arg0->m_obj->unsetFlg(0x1000);
+        if (arg0->m_unk18 & 1) {
+            arg0->m_obj->unsetFlg(0x1000);
+        }
+        arg0->m_unk18 &= ~1;
     }
-    roundSet(M2C_FIELD(arg0, int *, 4), rot);
+    func_001D8A8C(arg0->m_obj, rot);
     return 0;
 }
 #else
