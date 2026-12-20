@@ -257,7 +257,113 @@ INCLUDE_RODATA("asm/nonmatchings/mag/maglifepcmove", D_002EA9C0);
 
 INCLUDE_RODATA("asm/nonmatchings/mag/maglifepcmove", D_002EA9E8);
 
-INCLUDE_ASM("asm/nonmatchings/mag/maglifepcmove", func_0011E4C4);
+extern "C" float func_0011E4C4(MagLifePC *self, DogVector *origin, DogVector *move, DogVector *out, float radius, float offset)
+{
+    DogVector end(*origin);
+    end.m_x += move->m_x;
+    end.m_y += move->m_y;
+    end.m_z += move->m_z;
+    end.m_w = 1.0f;
+    if (func_0011CCD4(self, (const u_long128 *)&end, 0)) {
+        return 1.0f;
+    }
+    float distance = radius - offset;
+    if (distance <= 0.1f) {
+        distance = 10.0f;
+    }
+    DogVector dir(*move);
+    DogVector *direction = &dir;
+    float length = vecLength(&direction->m_x);
+    dir.m_x /= length;
+    dir.m_y = 0.0f;
+    dir.m_z /= length;
+
+    DogVector ray(dir.m_x * radius, dir.m_y, dir.m_z * radius, 1.0f);
+    DogVector left(dir);
+    DogVector *leftPtr = &left;
+    vecTurnY(&leftPtr->m_x, 1.5707963f);
+    leftPtr->m_x *= distance;
+    left.m_w = 1.0f;
+    left.m_y = 0.0f;
+    left.m_z *= distance;
+
+    DogVector right(dir);
+    DogVector *rightPtr = &right;
+    vecTurnY(&rightPtr->m_x, -1.5707963f);
+    rightPtr->m_x *= distance;
+    right.m_y = 0.0f;
+    right.m_w = 1.0f;
+    right.m_z *= distance;
+
+    DogVector leftPos(*origin);
+    DogVector *leftPosPtr = &leftPos;
+    leftPosPtr->m_x += leftPtr->m_x;
+    leftPos.m_w = 1.0f;
+    leftPos.m_y += left.m_y;
+    leftPos.m_z += left.m_z;
+    leftPos.m_y -= 50.0f;
+
+    DogVector rightPos(*origin);
+    DogVector *rightPosPtr = &rightPos;
+    rightPosPtr->m_x += rightPtr->m_x;
+    rightPos.m_w = 1.0f;
+    rightPos.m_y += right.m_y;
+    rightPos.m_z += right.m_z;
+    rightPos.m_y -= 50.0f;
+
+    DogModelHit leftHit;
+    DogModelHit rightHit;
+    if (!self->m_scene) {
+        ror_assert(D_002EA9C0, 0x123, D_002EA9E8);
+    }
+    float leftDist = func_00133454(self->m_scene, &leftHit, leftPosPtr, &ray, -1);
+    float rightDist = func_00133454(self->m_scene, &rightHit, rightPosPtr, &ray, -1);
+
+    int hit = 0;
+    if (leftDist >= 0.0f && leftDist <= 1.0f) {
+        hit = 1;
+    }
+    if (rightDist >= 0.0f && rightDist <= 1.0f) {
+        hit |= 2;
+    }
+    if (hit == 3) {
+        hit = rightDist < leftDist ? 2 : 1;
+    }
+
+    switch (hit) {
+    case 0:
+        return -1.0f;
+    case 1:
+        rightPtr->m_x /= distance;
+        right.m_w = 1.0f;
+        right.m_y /= distance;
+        right.m_z /= distance;
+        rightPtr->m_x *= length;
+        right.m_w = 1.0f;
+        right.m_y *= length;
+        right.m_z *= length;
+        if (out) {
+            *out = right;
+        }
+        return 0.0f;
+    case 2:
+        leftPtr->m_x /= distance;
+        left.m_w = 1.0f;
+        left.m_y /= distance;
+        left.m_z /= distance;
+        leftPtr->m_x *= length;
+        left.m_w = 1.0f;
+        left.m_y *= length;
+        left.m_z *= length;
+        if (out) {
+            *out = left;
+        }
+        return 0.0f;
+    default:
+        ror_assert(D_002EA9C0, 0x15D, "0");
+        return 1.0f;
+    }
+}
 
 extern "C" float func_0011EA04(MagLifePC *self, DogVector *origin, DogVector *move, DogVector *out, float radius, float offset)
 {
