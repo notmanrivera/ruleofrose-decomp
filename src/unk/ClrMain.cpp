@@ -7,6 +7,15 @@
 #include "game/gamman.h"
 #include "mag/magscene.h"
 #include "game/gamsnd.h"
+#include "snd/sndman.h"
+struct EmyOutView;
+extern SndMan D_007B2580;
+extern const int D_002EF898[];
+extern const int D_002EF8B0[];
+extern "C" void func_00166C8C(EmyOutView *, float *);
+extern "C" int func_001694CC(EmyOut *, int);
+extern "C" int func_001693EC(int, int, int, int);
+extern "C" int func_00180EA8(SndMan *, int);
 extern "C" int func_001D19A8(int, unsigned int);
 extern "C" void func_001F627C(unsigned int, int, int, int, float, float, const char *);
 extern "C" int func_0016A424(float (*)[3], int, unsigned int, float);
@@ -852,14 +861,103 @@ void ClrOutMove::enter()
 
 INCLUDE_RODATA("asm/nonmatchings/unk/ClrMain", D_002EF828);
 
-INCLUDE_ASM("asm/nonmatchings/unk/ClrMain", ClrOutMove__vfunc_03);
+extern "C" int func_0014F23C(ClrOutMove *, int);
+extern "C" int func_0014F360(ClrOutMove *, int);
+extern "C" void func_0014F72C(ClrOutMove *);
+
+extern "C" int ClrOutMove__vfunc_03(ClrOutMove *self)
+{
+    int ret = -1;
+
+    switch (((ClrMain *)self->m_owner)->m_phase) {
+    case 0: {
+        float pcPos[4];
+        self->m_owner->setThinkEnable(1);
+        func_001D1410(&D_007812C0, self->m_id, 0x400);
+        ((ClrMain *)self->m_owner)->m_unk248 = 1;
+        if (func_0010423C(0, 100) < 50) {
+            func_001D890C((ObjStat *)self->m_objStat, self->m_pos);
+            self->m_pos[0] = func_001044B8(-340.0f, 340.0f);
+            self->m_pos[2] = func_001044B8(-340.0f, 340.0f);
+        } else {
+            func_00166C8C((EmyOutView *)self, pcPos);
+            func_001D890C((ObjStat *)D_007812C0.getPCPtr(), pcPos);
+            func_001D890C((ObjStat *)self->m_objStat, self->m_pos);
+            self->m_pos[0] = pcPos[0] + func_001044B8(-60.0f, 60.0f);
+            self->m_pos[2] = pcPos[2] + func_001044B8(-60.0f, 60.0f);
+            if (self->m_pos[0] < -340.0f) {
+                self->m_pos[0] = -340.0f;
+            } else if (self->m_pos[0] > 340.0f) {
+                self->m_pos[0] = 340.0f;
+            }
+            if (self->m_pos[2] < -340.0f) {
+                self->m_pos[2] = -340.0f;
+            } else if (self->m_pos[2] > 340.0f) {
+                self->m_pos[2] = 340.0f;
+            }
+        }
+        func_001D89C4((void *)self->m_objStat, self->m_pos);
+        self->m_rot[1] = 0.0f;
+        func_001D8A8C((void *)self->m_objStat, self->m_rot);
+        func_0014F23C(self, 1);
+        self->m_waitTimer = func_0010423C(0x3C, 0x96);
+        ((ClrMain *)self->m_owner)->m_phase = 1;
+        break;
+    }
+    case 1:
+        self->m_waitTimer--;
+        if (self->m_waitTimer == 10) {
+            self->stopVoice();
+            self->m_seHandle = func_001694CC(self, D_002EF8B0[func_0010423C(0, 3)]);
+        } else if (self->m_waitTimer > 10) {
+            func_001693EC((int)self, 4, 20, D_002EF898[func_0010423C(0, 5)]);
+        }
+        if (self->m_waitTimer < 0) {
+            ((ClrMain *)self->m_owner)->m_phase = 2;
+            self->m_timer = 10.0f;
+            func_0014F72C(self);
+        }
+        break;
+    case 2:
+        self->m_timer -= 1.0f;
+        if (self->m_timer < 0.0f) {
+            self->m_timer = 0.0f;
+            ((ClrMain *)self->m_owner)->m_phase = 3;
+            ((ClrMain *)self->m_owner)->m_heightMode = 1;
+        }
+        break;
+    case 3:
+        func_0014F360(self, 1);
+        ((ClrMain *)self->m_owner)->m_phase = 4;
+        break;
+    case 4:
+        if (func_0014F360(self, 0) == 1) {
+            ((ClrMain *)self->m_owner)->m_phase = 5;
+        }
+        break;
+    case 5:
+        func_00180EA8(&D_007B2580, self->m_seHandle);
+        ret = 0xD;
+        break;
+    case 6:
+    case 7:
+        break;
+    case 8:
+        ((ClrMain *)self->m_owner)->m_phase = 5;
+        ret = 0xD;
+        break;
+    default:
+        break;
+    }
+    return ret;
+}
 
 void ClrOutMove::exit()
 {
     func_00166AD0();
 }
 
-extern "C" int func_0014F23C(ClrOutMove *self)
+extern "C" int func_0014F23C(ClrOutMove *self, int)
 {
     float targetPos[4];
     float selfPos[4];
