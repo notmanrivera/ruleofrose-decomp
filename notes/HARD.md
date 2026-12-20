@@ -47,7 +47,7 @@ VU0/COP0 functions are in `notes/IMPOSSIBLE.md` instead.
 | 3 | `mw/i3d` | func_00236400 | regs: the 0.5f constant address uses t7 instead of t6 | attempt.py: 4 tries without gain |
 | 3 | `mw/i3d` | func_00236960 | size: extra por before the quadword store | attempt.py: 4 tries without gain |
 | 3 | `snd/sndman` | func_0017FA90 | size: game hoists sllv  and puts redundant daddu ,, in beqz delay slot (size 0x30 vs 0x34, | attempt.py: 4 tries without gain; Sektor lead 1000->655: build/perm_off/snd/sndman/func_0017FA90/out/output-655-1/source.c |
-| 3 | `unk/ClrMain` | func_0014F360 | regs: m_hit0 pcOid allocates to s1 with daddu a1,s1 in func_001F5350 delay slot instead of | attempt.py: 4 tries without gain |
+| 3 | `unk/ClrMain` | func_0014F360 | regs: m_hit0 pcOid allocates to s1 with daddu a1,s1 in func_001F5350 delay slot instead of | attempt.py: 4 tries without gain; skipped by 2 |
 | 3 | `unk/DwfMain` | func_0015D680 |  | attempt.py: 6 tries; Sektor lead 210->120: build/perm_off/unk/DwfMain/func_0015D680/out/output-120-1/source.c |
 | 3 | `unk/DwfMain` | func_0015D738 |  | attempt.py: 6 tries; Sektor lead 210->120: build/perm_off/unk/DwfMain/func_0015D738/out/output-120-1/source.c |
 | 3 | `unk/DwfMain` | func_0015FEE8 | sched?: the delay slot of the branch on (flags & 8). The game fills it from | Blocker commit |
@@ -120,7 +120,7 @@ VU0/COP0 functions are in `notes/IMPOSSIBLE.md` instead.
 | 8 | `mw/i3d` | func_002364F0 | sched: the upper-bound constant load and final range checks use different delay slots | attempt.py: 8 tries |
 | 8 | `mw/i3d` | func_00237240 | size: memcmp call replaces the inline pcpyud comparison | attempt.py: 8 tries |
 | 8 | `unk/001A6830` | func_001AA7D0 | regs: Eight instructions differ in cursor-pointer and mask register allocation and the fin | attempt.py: 7 tries |
-| 8 | `unk/ClrMain` | func_0014FEBC | sched: TskAttackParam sw a2 0x1C(sp) scheduled before sw v0/v1 0x8/0x18(sp) in cases 18/19 | attempt.py: 4 tries without gain |
+| 8 | `unk/ClrMain` | func_0014FEBC | sched: TskAttackParam sw a2 0x1C(sp) scheduled before sw v0/v1 0x8/0x18(sp) in cases 18/19 | attempt.py: 4 tries without gain; skipped by 2 |
 | 8 | `unk/GotMain` | func_00159AF8 | sched: the eligibility checks use different branch delay slots and emit two fewer instruct | Blocker commit |
 | 9 | `game/gamman` | func_001C8598 | sched: The item list base folds into a shorter load sequence and GCC schedules the index i | skipped by 2 |
 | 9 | `mnu/mnusvld` | func_001A5584 | size: addiu s0,s1,0x24 vs addiu v0,zero,0x24 + addu s0,s1,v0 for &arg0->m_max[1] (39/268 d | Blocker commit |

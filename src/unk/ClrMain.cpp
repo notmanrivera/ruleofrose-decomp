@@ -211,6 +211,7 @@ extern char D_006FBD80[];
 extern char D_006FE6A0[];
 extern int D_00724EA0[];
 extern ClrGlobal7B205C *D_007B205C;
+extern GamTaskMan D_007A3D80;
 
 extern "C" void X_dtor_7EmyMain(void *, int) asm("_$_7EmyMain");
 extern "C" int func_0010423C(int, int);
@@ -219,6 +220,9 @@ extern "C" float func_0010A650__8DogActor(void *);
 extern "C" int func_0014E4D4(ClrMain *);
 extern "C" int func_0014E850(ClrOutUp *, int);
 extern "C" int func_0014FEBC(ClrOutAtk *, int);
+extern "C" void func_00150290(ClrOutAtk *);
+extern "C" int func_00150804(ClrOutAtk *, unsigned int);
+extern "C" int func_00150A1C(ClrOutAtk *, int);
 extern "C" int func_00165A68(ClrMain *);
 extern "C" int func_00165AA8(EmyMain *);
 extern "C" int func_00165D7C(EmyMain *);
@@ -1143,15 +1147,126 @@ INCLUDE_RODATA("asm/nonmatchings/unk/ClrMain", D_002EF898);
 
 INCLUDE_RODATA("asm/nonmatchings/unk/ClrMain", D_002EF8B0);
 
-INCLUDE_ASM("asm/nonmatchings/unk/ClrMain", ClrOutAtk__vfunc_03);
+static inline float ClrInFrame(int cur, int start, int end)
+{
+    return (unsigned int)(cur >= start && cur <= end);
+}
 
-INCLUDE_RODATA("asm/nonmatchings/unk/ClrMain", D_002EF8D8);
+extern "C" int ClrOutAtk__vfunc_03(ClrOutAtk *self)
+{
+    int ret = -1;
 
-INCLUDE_RODATA("asm/nonmatchings/unk/ClrMain", D_002EF8E0);
-
-INCLUDE_RODATA("asm/nonmatchings/unk/ClrMain", D_002EF8E8);
-
-INCLUDE_RODATA("asm/nonmatchings/unk/ClrMain", D_002EF8F0);
+    switch (self->m_step) {
+    case 1:
+        if (((ClrMain *)self->m_owner)->m_unk24C > 0) {
+            self->m_owner->setThinkEnable(0);
+            func_001D10D0(&D_007812C0, self->m_id, 0x400);
+        }
+        if (func_001E7D7C(&D_007A3D80, ((ACHRstat *)self->m_objStat)->m_unk3E0) == 0) {
+            self->m_owner->setThinkEnable(0);
+            func_001D10D0(&D_007812C0, self->m_id, 0x400);
+            ret = func_0014FEBC(self, 0);
+        }
+        break;
+    case 2:
+        self->m_unk178--;
+        if (self->m_unk178 <= 0) {
+            self->m_step = 3;
+            self->m_unk178 = 0;
+            self->m_owner->setThinkEnable(1);
+            func_001D1410(&D_007812C0, self->m_id, 0x400);
+            func_001E4EBC(D_007812C0.getGamSnd(), 0x1F0105A7, 0, 0, 0);
+        }
+        if (func_001E7D7C(&D_007A3D80, ((ACHRstat *)self->m_objStat)->m_unk3E0) == 0) {
+            self->m_owner->setThinkEnable(0);
+            func_001D10D0(&D_007812C0, self->m_id, 0x400);
+            ret = func_0014FEBC(self, 0);
+        }
+        if (self->m_owner->m_flags30 & 1) {
+            self->m_owner->setThinkEnable(0);
+            func_001D10D0(&D_007812C0, self->m_id, 0x400);
+            ret = func_0014FEBC(self, 0);
+            self->m_unk184 = self->m_unk180;
+        }
+        break;
+    case 3:
+        if (((ClrMain *)self->m_owner)->m_unk24C > 0) {
+            self->m_owner->setThinkEnable(0);
+            func_001D10D0(&D_007812C0, self->m_id, 0x400);
+        }
+        self->m_unk17C--;
+        if (self->m_unk17C <= 0) {
+            self->m_step = 4;
+        }
+        if (func_001E7D7C(&D_007A3D80, ((ACHRstat *)self->m_objStat)->m_unk3E0) == 0) {
+            self->m_owner->setThinkEnable(0);
+            func_001D10D0(&D_007812C0, self->m_id, 0x400);
+            ret = func_0014FEBC(self, 0);
+        } else {
+            self->m_unk178++;
+            func_00150290(self);
+        }
+        break;
+    case 4:
+        if (((ClrMain *)self->m_owner)->m_unk24C > 0) {
+            self->m_owner->setThinkEnable(0);
+            func_001D10D0(&D_007812C0, self->m_id, 0x400);
+        }
+        if (func_001E7D7C(&D_007A3D80, ((ACHRstat *)self->m_objStat)->m_unk3E0) == 0) {
+            ret = func_0014FEBC(self, 0);
+        } else if (ClrAnimDone(&D_007812C0, self)) {
+            ret = func_0014FEBC(self, 0);
+        }
+        break;
+    case 5: {
+        float rot[4];
+        DogActor *actor = &((DogActor *)D_006FE6A0)[func_001CBE38(&D_007812C0, self->m_id)];
+        rot[0] = rot[2] = 0.0f;
+        rot[1] = func_0010A650__8DogActor(actor);
+        float yaw = rot[1] + self->m_yawSpeed;
+        if ((double)yaw < -3.14159265358979323846) {
+            yaw = (float)((double)yaw + 6.28318530717958647692);
+        }
+        if ((double)yaw > 3.14159265358979323846) {
+            yaw = (float)((double)yaw - 6.28318530717958647692);
+        }
+        rot[1] = yaw;
+        func_001D8A8C((void *)self->m_objStat, rot);
+        self->m_unk18C++;
+        self->m_owner->setThinkEnable(0);
+        func_001D10D0(&D_007812C0, self->m_id, 0x400);
+        if (ClrInFrame(self->m_unk18C, 11, 28) != 0.0f) {
+            if (self->m_unk190 == 0) {
+                if (func_00150804(self, D_007812C0.getPCPtr() ? D_007812C0.getPCPtr()->getOID() : 0) != 0) {
+                    self->m_unk190 = 1;
+                    func_001694CC(self, 7);
+                    func_001FAC60(0xB, (void *)self->m_id, 0, 0, 0x33, D_007812C0.getPCPtr() ? D_007812C0.getPCPtr()->getOID() : 0, 0);
+                }
+            }
+            if (self->m_unk194 == 0) {
+                if (func_00150804(self, D_007812C0.getDogPtr() ? D_007812C0.getDogPtr()->getOID() : 0) != 0) {
+                    self->m_unk190 = 1;
+                    func_001694CC(self, 7);
+                    func_001FAC60(0xB, (void *)self->m_id, 0, 0, 0x33, D_007812C0.getDogPtr() ? D_007812C0.getDogPtr()->getOID() : 0, 0);
+                }
+            }
+        }
+        if (ClrAnimDone(&D_007812C0, self)) {
+            self->m_owner->setThinkEnable(1);
+            func_001D1410(&D_007812C0, self->m_id, 0x400);
+            func_001D10D0(&D_007812C0, self->m_id, 0x40);
+            func_001D1410(&D_007812C0, self->m_id, 0x10000000);
+            func_001D1410(&D_007812C0, self->m_id, 0x400);
+            ret = func_0014FEBC(self, 0);
+        }
+        break;
+    }
+    default:
+        break;
+    }
+    func_00150A1C(self, 1);
+    return ret;
+}
 
 // NON_MATCHING: 8/245 differ, 8 edits
 #ifdef NON_MATCHING
@@ -1430,7 +1545,7 @@ extern "C" int func_00150804(ClrOutAtk *self, unsigned int target)
     return func_00169B0C(pos2, pos1, radius) != 0;
 }
 
-extern "C" int func_00150A1C(void)
+extern "C" int func_00150A1C(ClrOutAtk *self, int)
 {
     return 0;
 }
