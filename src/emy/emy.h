@@ -136,6 +136,26 @@ struct EmyMainVtbl3 {
     virtual int getType();
 };
 
+// The hand-written g++ 2.96 vtables the enemy state machines call through
+// (EmyOut::m_vtbl, EmyMain::m_vtbl): 8-byte entries after an 8-byte head.
+// A state object's are enter (+0x10), exec (+0x18, returns the next state)
+// and exit (+0x20), the names its *Out classes give those functions; the
+// controller's +0x18 is getType (see EmyMainVtbl3) and +0x10 is called after
+// every state change.
+struct EmyOutVtbl {
+    EmyMemFn m_head;                    // +0x00
+    EmyMemFn m_vfunc1;                  // +0x08
+    EmyMemFn m_enter;                   // +0x10
+    EmyMemFn m_exec;                    // +0x18
+    EmyMemFn m_exit;                    // +0x20
+};
+struct EmyMainVtbl {
+    EmyMemFn m_head;                    // +0x00
+    EmyMemFn m_vfunc1;                  // +0x08
+    EmyMemFn m_vfunc2;                  // +0x10
+    EmyMemFn m_getType;                 // +0x18
+};
+
 // Base enemy state/output handler (size 0x38, vtable at +0x34).
 struct EmyOut {
     int m_id;                           // +0x00

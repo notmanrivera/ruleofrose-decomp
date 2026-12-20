@@ -14,7 +14,7 @@ static inline unsigned int HfmInRange(int n, int lo, int hi)
 }
 void *operator new(unsigned int size);
 extern "C" int func_001DA228(void *objStat, int kind, void *param);
-extern "C" void func_001DA740(void *obj, int kind, void *param);
+extern "C" void func_001DA740(ACHRstat *obj, int kind, void *param);
 extern int _vt$10HfmOutWalk;
 extern int _vt$10HfmOutSlap;
 extern int _vt$12HfmOutBitten;
@@ -216,10 +216,11 @@ struct HfmOutTest : EmyOut {
 extern int _vt$7HfmMain;
 
 extern int D_002EF418[];
-extern int D_006FBD80;
+extern MagScene D_006FBD80;
 extern int D_00727AE4;
 extern int D_00727B1C;
-extern int D_007B2580;
+struct SndMan;
+extern SndMan D_007B2580;
 
 extern "C" int X_dtor_7EmyMain(EmyMain *, int) asm("_$_7EmyMain");
 extern "C" int func_00103DE4(void);
@@ -231,7 +232,7 @@ extern "C" int func_0012A7CC(void *);
 extern "C" int func_00131184(void *, int, int, int);
 extern "C" int func_001311BC(void *, int, int, int);
 extern "C" int func_0013166C(void *, int, int);
-extern "C" void func_001357B0(void *, int, int);
+extern "C" void func_001357B0(MagScene *, int, int);
 extern "C" int func_0013F528__8MagScenePii(void *, int *, int);
 extern "C" int func_001442DC(int);
 extern "C" int func_00145760(HfmMain *);
@@ -260,14 +261,11 @@ extern "C" int func_00165734(...);
 extern "C" int func_00166AD0(...);
 extern "C" void func_00166F50(EmyOut *, int, float);
 extern "C" float func_00167E38(EmyOut *);
-extern "C" int func_001680A0(EmyOut *, int, int);
 extern "C" int func_001682B0(EmyOut *);
 extern "C" int func_00176CC8(void *, void *);
-extern "C" int func_0017C340(void *, float *, void *, int, float, float);
-extern "C" int func_00180EA8(void *, int);
+extern "C" int func_00180EA8(SndMan *, int);
 extern "C" int func_001CC250(void *, int, int, unsigned short, int, int, int);
 extern "C" int func_001D89C4(void *, float *);
-extern "C" int func_001DA228(void *, int, void *);
 extern "C" int func_001DC48C(void *, unsigned short, int, void *);
 extern "C" int func_001F603C(int, int, int, int, float, float, int);
 extern "C" int func_001FAC60(unsigned int, int, int, int, int, unsigned int, int);
@@ -325,14 +323,12 @@ extern "C" int func_001446B8(HfmCmdArg *arg0)
     }
     for (i = 0; i < 26; i += 2) {
         if (tbl[i] == arg0->m_arg1) {
-            int off = 0x12540;
-            func_001357B0((char *)&D_006E9840 + off, tbl[i + 1], arg0->m_arg2);
+            func_001357B0(D_006E9840.getScene(), tbl[i + 1], arg0->m_arg2);
             return 0;
         }
     }
     {
-        int off = 0x12540;
-        func_001357B0((char *)&D_006E9840 + off, 0x1000B, arg0->m_arg2);
+        func_001357B0(D_006E9840.getScene(), 0x1000B, arg0->m_arg2);
     }
     return 0;
 }
@@ -384,24 +380,21 @@ INCLUDE_ASM("asm/nonmatchings/unk/HfmMain", func_00144820);
 
 extern "C" int func_00144924(HfmCmdArg *arg0)
 {
-    int off = 0x12540;
 
-    func_00131184((char *)&D_006E9840 + off, arg0->m_arg1, 7, 1);
+    func_00131184(D_006E9840.getScene(), arg0->m_arg1, 7, 1);
     return 0;
 }
 
 extern "C" int func_00144960(HfmCmdArg *arg0)
 {
-    int off = 0x12540;
 
-    func_001311BC((char *)&D_006E9840 + off, arg0->m_arg1, 7, 1);
+    func_001311BC(D_006E9840.getScene(), arg0->m_arg1, 7, 1);
     return 0;
 }
 
 extern "C" int func_0014499C(HfmCmdArg *arg0)
 {
     int arr[8];
-    int off = 0x12540;
     register int a PS2_REG("$7") = arg0->m_arg2;
     register int b PS2_REG("$3") = arg0->m_arg3;
     int c = arg0->m_arg4;
@@ -412,7 +405,7 @@ extern "C" int func_0014499C(HfmCmdArg *arg0)
     arr[3] = 0;
     arr[4] = 0;
     arr[5] = 0;
-    func_0013F528__8MagScenePii((char *)&D_006E9840 + off, arr, arg0->m_arg1);
+    func_0013F528__8MagScenePii(D_006E9840.getScene(), arr, arg0->m_arg1);
     return 0;
 }
 
@@ -429,8 +422,7 @@ extern "C" int func_00144A34(void)
 
 extern "C" int func_00144A40(void)
 {
-    int off = 0x2BD20;
-    HfmGlobalFbdSub *p = (HfmGlobalFbdSub *)((char *)&D_006FBD80 + off);
+    HfmGlobalFbdSub *p = (HfmGlobalFbdSub *)D_006FBD80.getBwnCtrl();
     int v;
 
     v = 0;
@@ -447,17 +439,14 @@ extern "C" int func_00144A6C(void)
 
 extern "C" int func_00144A78(void)
 {
-    int off = 0x2BD20;
-
-    func_0012A7CC((char *)&D_006FBD80 + off);
+    func_0012A7CC(D_006FBD80.getBwnCtrl());
     return 0;
 }
 
 extern "C" int func_00144AA8(void)
 {
-    int off = 0x12540;
 
-    func_0013166C((char *)&D_006E9840 + off, 0x14, 0);
+    func_0013166C(D_006E9840.getScene(), 0x14, 0);
     return 0;
 }
 
@@ -552,7 +541,7 @@ extern "C" int func_00144AE0(HfmCmdArg *arg0)
         if (arg0->m_arg1 == 0x4F4E || arg0->m_arg1 == 0x6F6E || arg0->m_arg1 == 1) {
             on = 1;
         }
-        ((MagScene *)&D_006FBD80)->m_unk022CC = on;
+        D_006FBD80.m_unk022CC = on;
         break;
     }
     case 0x73657063: {
@@ -568,7 +557,7 @@ extern "C" int func_00144AE0(HfmCmdArg *arg0)
         if (c >= 0x100) {
             c = 0xFF;
         }
-        ((MagScene *)&D_006FBD80)->m_tex_info.func_0011626C(a, b, c);
+        D_006FBD80.m_tex_info.func_0011626C(a, b, c);
         break;
     }
     case 0x616D7362: {
@@ -576,7 +565,7 @@ extern "C" int func_00144AE0(HfmCmdArg *arg0)
         if (idx < 0) {
             idx = 0;
         }
-        ((MagScene *)&D_006FBD80)->m_actor[idx].func_0010B620(arg0->m_arg2, (const char *)arg0->m_arg3, (const char **)arg0->m_arg4);
+        D_006FBD80.m_actor[idx].func_0010B620(arg0->m_arg2, (const char *)arg0->m_arg3, (const char **)arg0->m_arg4);
         break;
     }
     case 0x73706D6E:
@@ -590,7 +579,7 @@ extern "C" int func_00144AE0(HfmCmdArg *arg0)
     case 0x7768746F:
         return func_00144960(arg0);
     case 0x676D6E72:
-        return ((MagScene *)&D_006FBD80)->m_menu_ret;
+        return D_006FBD80.m_menu_ret;
     case 0x61646C74:
         return func_001449FC(arg0);
     case 0x67667273:
@@ -622,19 +611,19 @@ extern "C" void func_00145020(HfmMain *self) {
     EmyOut *out;
     tagColParam param;
 
-    ((int *)self->m_padEC)[3] = c7;
-    ((int *)self->m_padEC)[10] = c32;
-    ((int *)self->m_padEC)[2] = three;
-    ((int *)self->m_padEC)[4] = three;
-    ((int *)self->m_padEC)[5] = three;
-    ((int *)self->m_padEC)[7] = c14;
-    ((int *)self->m_padEC)[9] = cD;
+    self->m_stateModes[3] = c7;
+    self->m_stateModes[10] = c32;
+    self->m_stateModes[2] = three;
+    self->m_stateModes[4] = three;
+    self->m_stateModes[5] = three;
+    self->m_stateModes[7] = c14;
+    self->m_stateModes[9] = cD;
     self->m_unk228 = 0;
     self->m_pad229 = 0;
     self->m_unk22A = 0;
-    ((int *)self->m_padEC)[0] = one;
-    ((int *)self->m_padEC)[1] = one;
-    ((int *)self->m_padEC)[8] = one;
+    self->m_stateModes[0] = one;
+    self->m_stateModes[1] = one;
+    self->m_stateModes[8] = one;
     self->m_stateFlags[1] = one;
     self->m_stateFlags[2] = one;
     self->m_stateFlags[3] = one;
@@ -692,7 +681,7 @@ extern "C" void func_00145020(HfmMain *self) {
 
     func_001DA228(self->m_objStat, 0x18, &param);
     param.m_unk04 = 2;
-    func_001DA740(self->m_objStat, 0x18, &param);
+    func_001DA740((ACHRstat *)self->m_objStat, 0x18, &param);
     self->m_waitCnt = 0;
     self->m_waitLen = 0;
     self->m_unk238 = 0;
@@ -813,13 +802,13 @@ void HfmMain::execState()
 
     if (self->m_stateChanged != 0) {
         curOut = self->m_curOut;
-        vt = (HfmVtblEntry *)((char *)curOut->m_vtbl + 0x20);
+        vt = (HfmVtblEntry *)&((EmyOutVtbl *)curOut->m_vtbl)->m_exit;
         ((void (*)(void *))vt->m_fn)((char *)curOut + vt->m_delta);
-        vt = (HfmVtblEntry *)((char *)self->m_vtbl + 0x10);
+        vt = (HfmVtblEntry *)&((EmyMainVtbl *)self->m_vtbl)->m_vfunc2;
         ((void (*)(void *))vt->m_fn)((char *)self + vt->m_delta);
     }
     curOut = self->m_curOut;
-    vt = (HfmVtblEntry *)((char *)curOut->m_vtbl + 0x18);
+    vt = (HfmVtblEntry *)&((EmyOutVtbl *)curOut->m_vtbl)->m_exec;
     self->m_nextState = ((int (*)(void *))vt->m_fn)((char *)curOut + vt->m_delta);
 }
 
@@ -839,9 +828,9 @@ int HfmMain::enterState()
 
     cur = self->m_curState;
     if (HfmStateBelowLimit(cur) && (cur > 0)) {
-        obj = ((EmyOut **)self->m_outs)[cur];
+        obj = self->m_outs[cur];
         self->m_curOut = obj;
-        vt = (HfmVtblEntry *)((char *)obj->m_vtbl + 0x10);
+        vt = (HfmVtblEntry *)&((EmyOutVtbl *)obj->m_vtbl)->m_enter;
         ((void (*)(void *))vt->m_fn)((char *)obj + vt->m_delta);
     }
     tbl = (HfmStateTable *)self->m_stateTable;
@@ -1455,7 +1444,6 @@ void HfmOutRide::exit()
 
 extern "C" void func_00146AE4(HfmOutRide *self)
 {
-    int off = 0x12540;
     int r;
     int t0;
     int t1;
@@ -1466,7 +1454,7 @@ extern "C" void func_00146AE4(HfmOutRide *self)
     self->m_unk58 = 0;
     self->m_unk5C = func_0010423C(0x3C, 0x5A);
     r = func_0010423C(0, 0x63);
-    if (func_0013166C((char *)&D_006E9840 + off, 0x16, 0) != 0) {
+    if (func_0013166C(D_006E9840.getScene(), 0x16, 0) != 0) {
         t0 = 0xA;
         t1 = 0x4B;
     } else {
@@ -1523,19 +1511,19 @@ extern "C" void func_00146C8C(HfmOutRide *self, float dist)
         int sp10;
         int sp14;
     } stack;
-    char *base;
-    char *s1;
+    MagSystem *sys;
+    MagScene *scene;
 
     func_00166B74(self, stack.vec);
     stack.vec[3] = self->m_unk94;
     func_00167D88(self, stack.vec, dist);
-    base = (char *)&D_006E9840;
-    s1 = base + 0x12540;
-    if (func_0013166C(s1, 0x15, (int)stack.vec) == 0) {
+    sys = &D_006E9840;
+    scene = sys->getScene();
+    if (func_0013166C(scene, 0x15, (int)stack.vec) == 0) {
         func_00167D88(self, stack.vec, 30.0f);
-        if (func_0013166C(s1, 0x15, (int)stack.vec) == 0) {
+        if (func_0013166C(scene, 0x15, (int)stack.vec) == 0) {
             func_00166C8C(self, stack.vec);
-            func_0017C340(base + 0x9796C, stack.vec, &stack.sp10, 0, 40.0f, 0.0f);
+            func_0017C340(&sys->getScene()->m_sctMap, stack.vec, &stack.sp10, 0, 40.0f, 0.0f);
             if (stack.sp14 != 0) {
                 func_001D89C4((void *)self->m_objStat, stack.vec);
             }
@@ -1638,14 +1626,13 @@ extern "C" int func_001473E4(HfmOutRide *self)
 
 extern "C" void func_00147760(HfmOutRide *self)
 {
-    int off = 0x12540;
 
     self->stopVoice();
     self->m_owner->m_unk150 = 0;
     if (self->m_unk60 == 0) {
-        func_0013166C((char *)&D_006E9840 + off, 6, 0);
+        func_0013166C(D_006E9840.getScene(), 6, 0);
     } else {
-        func_0013166C((char *)&D_006E9840 + off, 9, 0);
+        func_0013166C(D_006E9840.getScene(), 9, 0);
     }
     func_001680A0(self, 0x2F, 0);
     ((HfmMain *)self->m_owner)->m_unk238 = 1;
@@ -1665,7 +1652,6 @@ extern "C" int func_00147840(HfmOutRide *self)
 {
     float vec[4];
     int cells[2];
-    int off = 0x8542C;
     unsigned int state = self->m_step;
 
     if (state == 4 || state == 9 || state == 10) {
@@ -1683,7 +1669,7 @@ extern "C" int func_00147840(HfmOutRide *self)
                 return 8;
             }
             func_00167D88(self, vec, 150.0f);
-            func_0017C340((char *)&D_006FBD80 + off, vec, cells, 0, 40.0f, 0.0f);
+            func_0017C340(D_006FBD80.getSctMap(), vec, cells, 0, 40.0f, 0.0f);
             if (cells[1] == 0) {
                 func_00146BF0(self);
             } else {
@@ -1750,8 +1736,7 @@ extern "C" void func_00147A28(HfmOutRide *self)
         if (func_00169BAC(60.0f, 0.78539814f, 1, self->m_targetOid, (ACHRstat *)self->m_objStat) == 0) {
             return;
         }
-        int off = 0x12540;
-        MagScene *scene = (MagScene *)((char *)&D_006E9840 + off);
+        MagScene *scene = (MagScene *)(D_006E9840.getScene());
         if (func_0013166C(scene, 0x16, 0) != 0) {
             return;
         }
@@ -2022,7 +2007,6 @@ extern "C" int func_001484EC(HfmOutRide *self)
         int sp10;
         int sp14;
     } stack;
-    int off = 0x8542C;
 
     switch (self->m_step) {
         case 0:
@@ -2032,7 +2016,7 @@ extern "C" int func_001484EC(HfmOutRide *self)
                     return 8;
                 }
                 func_00167D88(self, stack.vec, 98.0f);
-                func_0017C340((char *)&D_006FBD80 + off, stack.vec, &stack.sp10, 0, 40.0f, 0.0f);
+                func_0017C340(D_006FBD80.getSctMap(), stack.vec, &stack.sp10, 0, 40.0f, 0.0f);
                 if (stack.sp14 == 0) {
                     func_00146BF0(self);
                 } else {
@@ -2077,8 +2061,7 @@ extern "C" void func_00148620(HfmOutRide *self)
     if (HfmAnimDone(self, &D_007812C0) == 0) {
         if ((float)HfmInRange(self->m_unk48, 0xF, 0x13) != 0.0f &&
             func_00169BAC(90.4999924f, 0.78539814f, 1, self->m_targetOid, (ACHRstat *)self->m_objStat) != 0) {
-            int off = 0x12540;
-            MagScene *scene = (MagScene *)((char *)&D_006E9840 + off);
+            MagScene *scene = (MagScene *)(D_006E9840.getScene());
             if (!(bool)func_0013166C(scene, 0x16, 0) && !D_007812C0.chkSysFlg(0x2000)) {
                 if (D_007812C0.chkSysFlg(4)) {
                     self->m_owner->setThinkEnable(0);
@@ -2133,13 +2116,12 @@ INCLUDE_ASM("asm/nonmatchings/unk/HfmMain", func_00148620);
 
 extern "C" void func_00148A00(HfmOutRide *self)
 {
-    int off = 0x12540;
 
     self->m_owner->m_unk150 = 0;
     if (self->m_unk60 == 0) {
-        func_0013166C((char *)&D_006E9840 + off, 0xB, 0);
+        func_0013166C(D_006E9840.getScene(), 0xB, 0);
     } else {
-        func_0013166C((char *)&D_006E9840 + off, 0xD, 0);
+        func_0013166C(D_006E9840.getScene(), 0xD, 0);
     }
     func_001680A0(self, 0x19, 0);
     func_001694CC(self, 0x37);
@@ -2238,7 +2220,6 @@ void HfmOutDead::enter()
     HfmOutDead *self = this;
     HfmVec4 vec;
     HfmEffParam param;
-    int off = 0x837E0;
 
     func_001DA228((void *)self->m_objStat, 5, &vec);
     {
@@ -2259,7 +2240,7 @@ void HfmOutDead::enter()
     param.m_pos.w = 0;
     param.m_rot[1] = 0.0f;
     param.m_unk08 = 0;
-    func_00176CC8((char *)&D_006FBD80 + off, &param);
+    func_00176CC8(D_006FBD80.getEffMan(), &param);
     self->m_owner->m_unk0C = 0;
     func_001D1410(&D_007812C0, (unsigned int)self->m_id, 0x40);
     func_001D10D0(&D_007812C0, (unsigned int)self->m_id, 0x10000000);

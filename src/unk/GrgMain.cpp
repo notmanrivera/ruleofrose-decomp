@@ -366,13 +366,13 @@ void GrgMain::execState()
     ((GrgGlobalA *)&D_007A4440)->m_unkDC1C->m_unk154 = neg1;
     if (self->m_stateChanged != 0) {
         curOut = self->m_curOut;
-        vt = (GrgVtblEntry *)((char *)curOut->m_vtbl + 0x20);
+        vt = (GrgVtblEntry *)&((EmyOutVtbl *)curOut->m_vtbl)->m_exit;
         ((void (*)(void *))vt->m_fn)((char *)curOut + vt->m_delta);
-        vt = (GrgVtblEntry *)((char *)self->m_vtbl + 0x10);
+        vt = (GrgVtblEntry *)&((EmyMainVtbl *)self->m_vtbl)->m_vfunc2;
         ((void (*)(void *))vt->m_fn)((char *)self + vt->m_delta);
     }
     curOut = self->m_curOut;
-    vt = (GrgVtblEntry *)((char *)curOut->m_vtbl + 0x18);
+    vt = (GrgVtblEntry *)&((EmyOutVtbl *)curOut->m_vtbl)->m_exec;
     self->m_nextState = ((int (*)(void *))vt->m_fn)((char *)curOut + vt->m_delta);
 }
 
@@ -395,7 +395,7 @@ int GrgMain::enterState()
             if (v < 7) {
                 obj = ((EmyOut **)self->m_outs)[v];
                 self->m_curOut = obj;
-                vt = (GrgVtblEntry *)((char *)obj->m_vtbl + 0x10);
+                vt = (GrgVtblEntry *)&((EmyOutVtbl *)obj->m_vtbl)->m_enter;
                 ((void (*)(void *))vt->m_fn)((char *)obj + vt->m_delta);
             }
         }

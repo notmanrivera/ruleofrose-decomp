@@ -464,13 +464,13 @@ void PigMain::execState()
 
     if (self->m_stateChanged != 0) {
         curOut = self->m_curOut;
-        vt = (PigVtblEntry *)((char *)curOut->m_vtbl + 0x20);
+        vt = (PigVtblEntry *)&((EmyOutVtbl *)curOut->m_vtbl)->m_exit;
         ((void (*)(void *))vt->m_fn)((char *)curOut + vt->m_delta);
-        vt = (PigVtblEntry *)((char *)self->m_vtbl + 0x10);
+        vt = (PigVtblEntry *)&((EmyMainVtbl *)self->m_vtbl)->m_vfunc2;
         ((void (*)(void *))vt->m_fn)((char *)self + vt->m_delta);
     }
     curOut = self->m_curOut;
-    vt = (PigVtblEntry *)((char *)curOut->m_vtbl + 0x18);
+    vt = (PigVtblEntry *)&((EmyOutVtbl *)curOut->m_vtbl)->m_exec;
     self->m_nextState = ((int (*)(void *))vt->m_fn)((char *)curOut + vt->m_delta);
 }
 
@@ -493,7 +493,7 @@ int PigMain::enterState()
             if (v < 0x11) {
                 obj = ((EmyOut **)self->m_outs)[v];
                 self->m_curOut = obj;
-                vt = (PigVtblEntry *)((char *)obj->m_vtbl + 0x10);
+                vt = (PigVtblEntry *)&((EmyOutVtbl *)obj->m_vtbl)->m_enter;
                 ((void (*)(void *))vt->m_fn)((char *)obj + vt->m_delta);
             }
         }

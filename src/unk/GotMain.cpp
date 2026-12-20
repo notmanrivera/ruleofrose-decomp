@@ -411,13 +411,13 @@ void GotMain::execState()
 
     if (self->m_stateChanged != 0) {
         curOut = self->m_curOut;
-        vt = (GotVtblEntry *)((char *)curOut->m_vtbl + 0x20);
+        vt = (GotVtblEntry *)&((EmyOutVtbl *)curOut->m_vtbl)->m_exit;
         ((void (*)(void *))vt->m_fn)((char *)curOut + vt->m_delta);
-        vt = (GotVtblEntry *)((char *)self->m_vtbl + 0x10);
+        vt = (GotVtblEntry *)&((EmyMainVtbl *)self->m_vtbl)->m_vfunc2;
         ((void (*)(void *))vt->m_fn)((char *)self + vt->m_delta);
     }
     curOut = self->m_curOut;
-    vt = (GotVtblEntry *)((char *)curOut->m_vtbl + 0x18);
+    vt = (GotVtblEntry *)&((EmyOutVtbl *)curOut->m_vtbl)->m_exec;
     self->m_nextState = ((int (*)(void *))vt->m_fn)((char *)curOut + vt->m_delta);
 }
 
@@ -440,7 +440,7 @@ int GotMain::enterState()
             if (v < 0x10) {
                 obj = ((EmyOut **)self->m_outs)[v];
                 self->m_curOut = obj;
-                vt = (GotVtblEntry *)((char *)obj->m_vtbl + 0x10);
+                vt = (GotVtblEntry *)&((EmyOutVtbl *)obj->m_vtbl)->m_enter;
                 ((void (*)(void *))vt->m_fn)((char *)obj + vt->m_delta);
             }
         }

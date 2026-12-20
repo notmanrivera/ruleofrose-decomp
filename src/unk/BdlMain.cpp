@@ -250,13 +250,13 @@ void BdlMain::execState()
 
     if (self->m_stateChanged != 0) {
         curOut = self->m_curOut;
-        vt = (BdlVtblEntry *)((char *)curOut->m_vtbl + 0x20);
+        vt = (BdlVtblEntry *)&((EmyOutVtbl *)curOut->m_vtbl)->m_exit;
         ((void (*)(void *))vt->m_fn)((char *)curOut + vt->m_delta);
-        vt = (BdlVtblEntry *)((char *)self->m_vtbl + 0x10);
+        vt = (BdlVtblEntry *)&((EmyMainVtbl *)self->m_vtbl)->m_vfunc2;
         ((void (*)(void *))vt->m_fn)((char *)self + vt->m_delta);
     }
     curOut = self->m_curOut;
-    vt = (BdlVtblEntry *)((char *)curOut->m_vtbl + 0x18);
+    vt = (BdlVtblEntry *)&((EmyOutVtbl *)curOut->m_vtbl)->m_exec;
     self->m_nextState = ((int (*)(void *))vt->m_fn)((char *)curOut + vt->m_delta);
 }
 
@@ -278,7 +278,7 @@ int BdlMain::enterState()
     if (BdlStateBelowLimit(cur) && (cur > 0)) {
         obj = ((EmyOut **)self->m_outs)[cur];
         self->m_curOut = obj;
-        vt = (BdlVtblEntry *)((char *)obj->m_vtbl + 0x10);
+        vt = (BdlVtblEntry *)&((EmyOutVtbl *)obj->m_vtbl)->m_enter;
         ((void (*)(void *))vt->m_fn)((char *)obj + vt->m_delta);
     }
     tbl = (BdlStateTable *)self->m_stateTable;
@@ -485,7 +485,7 @@ void BdlOutStared::enter()
     BdlVtblEntry *vt;
 
     self->m_step = 0;
-    vt = (BdlVtblEntry *)((char *)self->m_vtbl + 0x18);
+    vt = (BdlVtblEntry *)&((EmyOutVtbl *)self->m_vtbl)->m_exec;
     ((int (*)(void *))vt->m_fn)((char *)self + vt->m_delta);
 }
 

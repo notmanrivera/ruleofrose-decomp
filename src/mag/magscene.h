@@ -11,6 +11,7 @@
 class DogCamera;
 struct S2dMan;
 struct EffMan;
+struct MagLifeBwnCtrl;
 #include "dog/dogtexinfo.h"
 #include "sdk/libgraph.h"
 #include "bed/bedsubmode.h"
@@ -419,6 +420,7 @@ public:
     S2dMes *getS2dMes() { return &m_s2dMes; }
     S2dMan *getS2dMan() { return (S2dMan *)m_s2d_man; }
     EffMan *getEffMan() { return (EffMan *)m_eff_man; }
+    MagLifeBwnCtrl *getBwnCtrl() { return (MagLifeBwnCtrl *)&m_bwn_ctrl; }
     MagUnk29890 *getUnk29890(int n) { return &m_map_data[n]; }
     void setModelFlag(int n, int f) { m_unk29120[n] |= f; }
     void func_00131840();

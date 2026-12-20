@@ -397,13 +397,13 @@ void FshMain::execState()
 
     if (self->m_stateChanged != 0) {
         curOut = self->m_curOut;
-        vt = (FshVtblEntry *)((char *)curOut->m_vtbl + 0x20);
+        vt = (FshVtblEntry *)&((EmyOutVtbl *)curOut->m_vtbl)->m_exit;
         ((void (*)(void *))vt->m_fn)((char *)curOut + vt->m_delta);
-        vt = (FshVtblEntry *)((char *)self->m_vtbl + 0x10);
+        vt = (FshVtblEntry *)&((EmyMainVtbl *)self->m_vtbl)->m_vfunc2;
         ((void (*)(void *))vt->m_fn)((char *)self + vt->m_delta);
     }
     curOut = self->m_curOut;
-    vt = (FshVtblEntry *)((char *)curOut->m_vtbl + 0x18);
+    vt = (FshVtblEntry *)&((EmyOutVtbl *)curOut->m_vtbl)->m_exec;
     self->m_nextState = ((int (*)(void *))vt->m_fn)((char *)curOut + vt->m_delta);
 }
 
@@ -426,7 +426,7 @@ int FshMain::enterState()
             if (v < 0xD) {
                 obj = ((EmyOut **)self->m_outs)[v];
                 self->m_curOut = obj;
-                vt = (FshVtblEntry *)((char *)obj->m_vtbl + 0x10);
+                vt = (FshVtblEntry *)&((EmyOutVtbl *)obj->m_vtbl)->m_enter;
                 ((void (*)(void *))vt->m_fn)((char *)obj + vt->m_delta);
             }
         }

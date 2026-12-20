@@ -630,7 +630,7 @@ int DwfMain::enterState()
                 char *slot = (char *)((v * 4) + (int)self);
                 obj = ((EmyOut **)(slot + 0x48))[0];
                 self->m_curOut = obj;
-                vt = (DwfVtblEntry *)((char *)obj->m_vtbl + 0x10);
+                vt = (DwfVtblEntry *)&((EmyOutVtbl *)obj->m_vtbl)->m_enter;
                 ((void (*)(char *))vt->m_fn)((char *)obj + vt->m_delta);
             }
         }
