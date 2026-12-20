@@ -168,7 +168,7 @@ extern "C" void func_001F61EC(unsigned int arg0)
     }
 }
 
-extern "C" void func_001F627C(unsigned int arg0, int arg1, int arg2, int arg3, float fparg0, const char *arg4)
+extern "C" void func_001F627C(unsigned int arg0, int arg1, int arg2, int arg3, float fparg0, float unused, const char *arg4)
 {
     func_001F6308(func_001CBE38(&D_007812C0, arg0), arg1, arg2, arg3, arg0, fparg0, arg4);
 }
