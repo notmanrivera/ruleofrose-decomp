@@ -8,6 +8,7 @@
 #include "unk/001D1BEC.h"
 #include "sdk/stddef.h"
 #include "unk/TskAttack.h"
+#include "unk/00166AD0.h"
 #include "mag/magsystem.h"
 
 struct DwfVtblEntry {
@@ -182,7 +183,6 @@ extern "C" void func_00166B74(EmyOutView *, float *);
 extern "C" void func_00166DA4(EmyOut *, int);
 extern "C" void func_00166EB4(EmyOutView *, int);
 extern "C" int func_00166F50(EmyOut *, int, float);
-extern "C" void func_001670DC(EmyOutView *, float *, float);
 extern "C" int func_001679B4(EmyOut *, int, int, float, float);
 extern "C" void func_001682B0(EmyOut *);
 extern "C" void func_001683E8(EmyOutView *);
