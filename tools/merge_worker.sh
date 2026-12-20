@@ -8,7 +8,7 @@
 # 1. Lists the worker's commits not yet in the current branch (by patch, so
 #    commits already cherry-picked are skipped) and refuses any that touch
 #    something other than src/**.cpp, src/**.h, include/**.h, docs/**.md,
-#    config/rules_check.tsv (whose baselines may only go down) or
+#    config/rules_check.tsv (derived from verified source) or
 #    config/symbol_addrs_manual.txt (renames: the asm is split again, see 3);
 #    a header change also checks every .cpp that includes it.
 #    Commits that add inline assembly statements with instructions in them
@@ -21,7 +21,7 @@
 #    INCLUDE_ASM or NON_MATCHING are fine, a mismatching compiled function
 #    is not).
 # 3. Cherry-picks them, checks the touched files with tools/rules_check.py
-#    (no new raw offsets, bad declarations or permuter leftovers in matched code) and tools/host_check.py
+#    (no added raw offsets, bad declarations or permuter leftovers in matched code) and tools/host_check.py
 #    (no file may have more errors for a PC compiler than its baseline),
 #    runs the full build and requires build/ok; on any
 #    failure the branch goes back to where it was.
@@ -183,17 +183,6 @@ else
       git notes --ref=worker add -f -m "$NAME ${m:-?}" "$c" 2>/dev/null || true
     done
   }
-  # Lower the merged files' baselines in config/rules_check.tsv to what they
-  # are now (a merge never raises one: rules_check refused that above), so no
-  # slack is left for a later change to spend unnoticed; committed at once,
-  # since an uncommitted config/ change would stall the next merge.
-  tighten() {
-    # shellcheck disable=SC2086
-    "$PY" tools/rules_check.py --update $FILES >/dev/null 2>&1 || return 0
-    if ! git diff --quiet -- config/rules_check.tsv; then
-      git commit -q -m "rules_check: baselines of $NAME's merged files down to their counts" -- config/rules_check.tsv         && echo "rules_check baselines tightened"
-    fi
-  }
   # --keep refuses when an uncommitted edit in the main checkout clashes with
   # the merge; save that edit before --hard would drop it (2026-12-11 review).
   undo_merge() {
@@ -216,15 +205,6 @@ else
       echo "configure.py failed again after the undo: run tools/dock python3 tools/configure.py by hand"
   }
   BEFORE="$(git rev-parse HEAD)"; P0="$(progress)"; SYMCHG=""
-  # What main already breaks in these files (an outside change left a file
-  # over its baseline): the rules gate below refuses only what the merge
-  # adds, so one bad file on main does not stall every worker touching it
-  # (2026-12-15: task 23's split move left maglifebwnctrl over its baseline
-  # and both loops stopped on it). The "(through ...)" part is dropped: it
-  # names whichever touched file led to the row.
-  # shellcheck disable=SC2086
-  PREWORSE="$("$PY" tools/rules_check.py $FILES $HDRS 2>&1 | grep '^WORSE' | sed 's/ (through [^)]*)//' || true)"
-  # shellcheck disable=SC2086
   # --empty=drop: a function another route (twin sweep, permuter) already
   # matched leaves the worker's commit empty
   # A conflict only in config/rules_check.tsv (two workers paying debt in
@@ -276,36 +256,23 @@ else
     echo "refusing: inline assembly in the compiled code:"; echo "$ia" | grep -v "^inline asm check:" | head -6
     exit 1
   fi
-  # A worker may lower its files' baselines (rules_check.py --update after
-  # paying debt down) but never raise one or add a row.
-  if ! git diff --quiet "$BEFORE" HEAD -- config/rules_check.tsv; then
-    up="$(git show "$BEFORE:config/rules_check.tsv" | awk -F'	' 'NR==FNR {o[$1]=$2" "$3" "$4; next}
-      /^#/ {next} !($1 in o) {print "new row: " $0; next}
-      {split(o[$1], v, " "); if ($2+0 > v[1]+0 || $3+0 > v[2]+0 || $4+0 > v[3]+0)
-        print "raised: " $1 " " o[$1] " -> " $2 " " $3 " " $4+0}' - config/rules_check.tsv)"
-    if [ -n "$up" ]; then
-      undo_merge
-      echo "refusing: config/rules_check.tsv baselines raised or added:"; echo "$up" | head -12
-      exit 1
-    fi
-  fi
-  # Readability rules (CLAUDE.md): no file may get more raw offsets, bad
-  # declarations or permuter leftovers in matched code than its baseline in
-  # config/rules_check.tsv.
+  # Derive the baseline from the pre-merge revision, never trust a worker's
+  # counts. Existing statements can become visible when a guard is removed;
+  # the checker refuses new offending statements, including duplicates.
+  git show "$BEFORE:config/rules_check.tsv" > config/rules_check.tsv
   # shellcheck disable=SC2086
-  # The touched headers too: a changed prototype can make another file's
-  # declaration of the symbol disagree (rules_check.py checks those files).
-  oc="$("$PY" tools/rules_check.py $FILES $HDRS 2>&1 || true)"
-  newworse="$(echo "$oc" | grep '^WORSE' | sed 's/ (through [^)]*)//' | grep -vxF -e "${PREWORSE:-@@none@@}" || true)"
-  if [ -n "$PREWORSE" ]; then
-    echo "note: main is already over its rules_check baseline (not this merge's doing):"; echo "$PREWORSE" | head -4
-  fi
-  echo "$oc" | grep -q "^rules check:" || newworse="${newworse:-rules_check.py did not finish: $(echo "$oc" | tail -1)}"
-  if [ -n "$newworse" ]; then
-    oc="$newworse"
+  if ! oc=$("$PY" tools/rules_check.py --merge-from "$BEFORE" --update $FILES $HDRS 2>&1); then
     undo_merge
-    echo "refusing: new raw offsets, bad declarations or permuter leftovers in matched code (CLAUDE.md, tools/rules_check.py):"; echo "$oc" | head -12
-    exit 1
+    echo "refusing: new rule violations:"; echo "$oc" | head -12; exit 1
+  fi
+  echo "$oc"
+  if ! git diff --quiet -- config/rules_check.tsv; then
+    if [ "$(git rev-parse HEAD)" = "$BEFORE" ]; then
+      git checkout -- config/rules_check.tsv
+    else
+      # Include the derived baseline in the last cherry-picked merge commit.
+      git commit --amend --no-edit --only -- config/rules_check.tsv || { undo_merge; exit 1; }
+    fi
   fi
   # A file the merge completed (its last INCLUDE_ASM gone) gets its .data and
   # .bss from the C object now: configure.py must say so before the full
@@ -332,7 +299,6 @@ else
     note_merged
     echo "merged range: $BEFORE..$(git rev-parse HEAD)"
     echo "merged (full build in the background); progress $P0 -> $(progress)"
-    tighten
   else
     rm -f build/ok
     if ! tools/dock ninja >build/ninja-merge.log 2>&1 || [ ! -e build/ok ]; then
@@ -344,7 +310,6 @@ else
     note_merged
     echo "merged range: $BEFORE..$(git rev-parse HEAD)"
     echo "merged, build/ok; progress $P0 -> $(progress)"
-    tighten
   fi
 fi
 

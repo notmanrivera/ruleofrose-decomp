@@ -88,8 +88,9 @@ go down; after paying some down, `--update <file>`.
 """
 import argparse
 import re
+import subprocess
 import sys
-from collections import defaultdict
+from collections import Counter, defaultdict
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -635,24 +636,83 @@ def neighbours(names, headers=()):
     return sorted(out)
 
 
+def existing_lines(before, after):
+    """Lines belonging to statements already present in the old file,
+    including the drafts that were hidden by a NON_MATCHING guard. Match
+    whole statements (including continuation lines) and consume each old
+    occurrence once, so a newly added duplicate cannot borrow its credit."""
+    visible = re.sub(r"^\s*#(?:ifdef\s+NON_MATCHING|if\s+defined\(NON_MATCHING\))\s*$", "#if 1", before, flags=re.M)
+    available = Counter(u.text for u in units(visible))
+    unchanged = set()
+    for unit in units(after):
+        if available[unit.text]:
+            available[unit.text] -= 1
+            unchanged.update(line for _, line in unit.starts)
+    return unchanged
+
+
+def merge_violations(before, after, counts):
+    present = existing_lines(before, after)
+    return [(metric, line, desc) for metric, items in zip(METRICS, counts)
+            for line, desc in items if line not in present]
+
+
+def check_merge(revision, names, headers, base, update=False):
+    """Use the pre-merge tree as the authority for inherited debt."""
+    names = sorted(set(names) | set(neighbours(names, headers)))
+    bad = []
+    updated = dict(base)
+    for name in names:
+        path = f"src/{name}.cpp"
+        old = subprocess.run(["git", "show", f"{revision}:{path}"], cwd=ROOT, capture_output=True,
+                             text=True, encoding="utf8", errors="replace")
+        if old.returncode and not subprocess.run(["git", "cat-file", "-e", revision], cwd=ROOT).returncode:
+            before = ""  # new file
+        elif old.returncode:
+            raise RuntimeError(f"cannot read pre-merge revision {revision}")
+        else:
+            before = old.stdout
+        counts = scan(name)
+        new = merge_violations(before, (ROOT / path).read_text(encoding="utf8"), counts)
+        for metric, line, desc in new:
+            bad.append(name)
+            print(f"WORSE {name}:{line}: added {metric}: {desc}")
+        current = tuple(len(c) for c in counts)
+        for metric, now, was in zip(METRICS, current, base.get(name, (0,) * len(METRICS))):
+            if now > was and not new:
+                print(f"newly visible {name}: {now - was} {metric} (existing code)")
+        updated[name] = current
+    print(f"rules check: {len(names)} files; " + (f"{len(set(bad))} worse" if bad else "none worse"))
+    if update and not bad:
+        write_baseline(updated)
+    return not bad
+
+
+def write_baseline(base):
+    lines = ["# file\t" + "\t".join(METRICS) + ", in matched code (tools/rules_check.py --update)"]
+    lines += [f + "".join(f"\t{v}" for v in vals) for f, vals in sorted(base.items()) if any(vals)]
+    BASELINE.write_text("\n".join(lines) + "\n", encoding="utf8", newline="\n")
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("files", nargs="*", help="src/ paths without .cpp (default: all); a header (src/ or "
                     "include/ path) only adds the files that declare its symbols")
     ap.add_argument("--update", action="store_true", help="write these counts as the baseline")
     ap.add_argument("--list", action="store_true", help="print each counted item")
+    ap.add_argument("--merge-from", help="pre-merge revision; accept inherited lines, reject added debt")
     a = ap.parse_args()
     names = [f[4:] if f.startswith("src/") else f for f in a.files] or all_names()
     names = [n[:-4] if n.endswith(".cpp") else n for n in names]
     headers = [f for f in a.files if f.endswith(".h") and (ROOT / f).exists()]
     names = [n for n in names if (SRC / f"{n}.cpp").exists()]
-    counts = {n: scan(n) for n in names}
     base = load_baseline()
+    if a.merge_from:
+        sys.exit(0 if check_merge(a.merge_from, names, headers, base, a.update) else 1)
+    counts = {n: scan(n) for n in names}
     if a.update:
         base.update({n: tuple(len(x) for x in c) for n, c in counts.items()})
-        lines = ["# file\t" + "\t".join(METRICS) + ", in matched code (tools/rules_check.py --update)"]
-        lines += [f + "".join(f"\t{v}" for v in vals) for f, vals in sorted(base.items()) if any(vals)]
-        BASELINE.write_text("\n".join(lines) + "\n", encoding="utf8", newline="\n")
+        write_baseline(base)
         print("baseline: " + ", ".join(f"{sum(v[k] for v in base.values())} {m}" for k, m in enumerate(METRICS)))
         return
     bad = []

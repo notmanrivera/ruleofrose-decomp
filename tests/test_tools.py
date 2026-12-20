@@ -1648,5 +1648,24 @@ def orca_batch_moves_after_one_empty_merge_and_stops_after_two():
             assert r.stdout.strip() == "1 unk/t"
 
 
+@case
+def rules_check_accepts_newly_visible_debt_but_refuses_added_sites():
+    import rules_check as rc
+    line = "    int a = M2C_FIELD(p, int *, 0x58);\n"
+    draft = "int f(void *p) {\n" + line + "    return a;\n}\n"
+    before = '#ifdef NON_MATCHING\n' + draft + '#else\nINCLUDE_ASM("asm/nonmatchings/t", f);\n#endif\n'
+    counts = rc.scan_text(draft)
+    assert len(counts[0]) == 1 and not rc.merge_violations(before, draft, counts)
+    added = draft.replace("    return a;", line + "    return a;")
+    assert len(rc.merge_violations(before, added, rc.scan_text(added))) == 1
+    changed = draft.replace("0x58", "0x60")
+    assert len(rc.merge_violations(before, changed, rc.scan_text(changed))) == 1
+    # An unchanged first line cannot hide a newly added offset on the next.
+    split = draft.replace("M2C_FIELD(p, int *, 0x58)", "M2C_FIELD(p,\n        int *, 0x58)")
+    split_before = before.replace(draft, split)
+    split_after = split.replace("0x58", "0x64")
+    assert rc.merge_violations(split_before, split_after, rc.scan_text(split_after))
+
+
 if __name__ == "__main__":
     sys.exit(1 if FAILS else 0)
