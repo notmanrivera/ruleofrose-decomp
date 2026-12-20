@@ -6,7 +6,7 @@ dog/dogactor	5	0	0
 dog/dogmotionblend	0	2	0
 dog/dogtexinfo	0	2	0
 emy/emy_main	8	15	0
-game/gamman	2	38	0
+game/gamman	2	37	0
 game/gamsnd	4	13	0
 game/gamtrg	0	14	0
 mag/maglife	1	4	0
@@ -55,7 +55,7 @@ unk/00166AD0	17	14	0
 unk/001693A4	0	1	0
 unk/0018BD94	1	11	3
 unk/001A6830	5	18	0
-unk/001B64C4	4	45	0
+unk/001B64C4	0	3	0
 unk/001BE2CC	4	15	0
 unk/001D1BEC	0	6	0
 unk/001D3B44	8	15	0
@@ -83,8 +83,8 @@ unk/GrgMain	2	7	0
 unk/HfmMain	0	15	0
 unk/MagLifeBwnModeSit	1	20	0
 unk/MagLifeWindowDebug	11	14	0
-unk/MnuDiary	3	25	0
-unk/MnuPBook	6	35	0
+unk/MnuDiary	3	23	0
+unk/MnuPBook	6	32	0
 unk/MrtMain	5	0	0
 unk/NorMain	3	2	0
 unk/NorOutAttack	4	14	0
