@@ -35,8 +35,10 @@ LOG = ROOT / "build" / "workers" / "cpp-perm.log"
 def log(msg):
     line = f"{time.strftime('%H:%M')} {msg}"
     print(line, flush=True)
-    with open(LOG, "a", encoding="utf8") as f:
-        f.write(line + "\n")
+    if not os.environ.get("ROR_PERMUTERS_MANAGED"):
+        LOG.parent.mkdir(parents=True, exist_ok=True)
+        with open(LOG, "a", encoding="utf8") as f:
+            f.write(line + "\n")
 
 
 def raw_offsets(name, fn):
@@ -198,6 +200,8 @@ def main():
     log(f"== cpp_permuter queue: {len(todo)} functions, {a.minutes} min each")
     found = 0
     for i, (e, name, fn) in enumerate(todo, 1):
+        if os.environ.get("ROR_PERMUTERS_MANAGED") and (LOG.parent / "PERMUTERS_OFF").exists():
+            break
         text = (ROOT / "src" / f"{name}.cpp").read_text(encoding="utf8")
         if not any(m.group(2) == fn for m in regalloc_triage.NM.finditer(text)):
             continue

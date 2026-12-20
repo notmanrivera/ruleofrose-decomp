@@ -51,7 +51,11 @@ def merge(root, patch, name, fn, moves, finder="Triborg (tools/shape_perm.py)"):
         return "patch lacks target source"
     lock = root / "build/workers/merge.lock"
     lock.parent.mkdir(parents=True, exist_ok=True)
+    def stopping():
+        return os.environ.get("ROR_PERMUTERS_MANAGED") and (lock.parent / "PERMUTERS_OFF").exists()
     while True:
+        if stopping():
+            return "permuters stopped"
         try:
             lock.mkdir()
             break
@@ -61,6 +65,8 @@ def merge(root, patch, name, fn, moves, finder="Triborg (tools/shape_perm.py)"):
     committed = built = False
     try:
         (lock / "owner").write_text(f"{finder} process {os.getpid()}\n", encoding="utf8")
+        if stopping() or (lock.parent / "BUILD_FAILED").exists():
+            return "permuters stopped or a previous build failed"
         status = run(root, "git", "status", "--porcelain", "--untracked-files=no")
         if status.returncode or status.stdout.strip():
             return "coordinator checkout is dirty"

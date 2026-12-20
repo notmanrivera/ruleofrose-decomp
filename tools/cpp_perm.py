@@ -15,6 +15,7 @@ is a lead, not a match: apply it and check with match.py.
 """
 import argparse
 import json
+import os
 import re
 import shlex
 import subprocess
@@ -130,6 +131,10 @@ sync_outputs
     run_sh = f"/work/build/cpp_perm/{a.function}/run.sh"
     if ROOT == Path("/work") and Path("/work/tools/cpp_perm.py").exists():
         r = subprocess.run(["sh", run_sh], cwd=ROOT)          # native container (no docker inside)
+    elif os.environ.get("ROR_SMOKE_CONTAINER"):
+        import match
+        r = subprocess.run([match.docker(), "run", "--rm", "--name", os.environ["ROR_SMOKE_CONTAINER"],
+                            *match.image_args(), "sh", run_sh], cwd=ROOT)
     else:
         r = subprocess.run(["sh", str(ROOT / "tools/dock"), "sh", run_sh], cwd=ROOT)
     scores = [int(p.name.split("-")[1]) for p in (out / "permuter_out").glob("output-*-*")

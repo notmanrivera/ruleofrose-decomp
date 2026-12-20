@@ -25,6 +25,7 @@ and whether the whole object still did.
 import argparse
 import hashlib
 import json
+import os
 import re
 import shutil
 import subprocess
@@ -124,6 +125,8 @@ def main():
     py = sys.executable
     subprocess.run([py, "tools/match.py", "--server", "start"], cwd=ROOT, check=True)
     for off, name, fn, status in queue:
+        if os.environ.get("ROR_PERMUTERS_MANAGED") and (main_dir / "build/workers/PERMUTERS_OFF").exists():
+            break
         if git("status", "--porcelain", "--untracked-files=no", "--", "src", "include").stdout.strip():
             sys.exit("src/ or include/ has changes: put them away first (the search writes headers there)")
         print(f"\n== {name} {fn}: {status}", flush=True)

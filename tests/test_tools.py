@@ -1705,5 +1705,55 @@ def cyrax_results_survive_scratch_cleanup():
         assert row["score"] == 2 and row["start"] == 10 and row["moves"] == ["swaps"]
 
 
+@case
+def permuter_launcher_respects_idle_gate_and_pid_identity():
+    import json
+    import tempfile
+    from unittest.mock import patch
+    from orca import permuters as p
+    with tempfile.TemporaryDirectory() as tmp:
+        state = Path(tmp)
+        (state / "triborg-queue.pid").write_text(json.dumps({"pid": 123, "created": "before"}))
+        snapshot = {123: ("python shape_perm_queue.py --merge", "before")}
+        assert p.queue_pids(state, snapshot) == {"triborg-queue": 123}
+        assert not p.queue_pids(state, {123: ("python shape_perm_queue.py", "later")})
+        assert not p.queue_pids(state, {123: ("python unrelated.py", "before")})
+        with patch.object(p, "any_running", return_value=False), patch.object(p, "cpu_percent", return_value=49) as cpu:
+            assert p.idle(state)
+            for marker in ("PERMUTERS_OFF", "BUILD_FAILED", "merge.lock"):
+                (state / marker).touch()
+                assert not p.idle(state)
+                (state / marker).unlink()
+            cpu.return_value = 50
+            assert not p.idle(state)
+            assert cpu.call_count == 2
+        with patch.object(p, "any_running", return_value=True), patch.object(p, "cpu_percent") as cpu:
+            assert not p.idle(state) and not cpu.called
+
+
+@case
+def permuter_launcher_starts_once_and_stops_managed_processes():
+    import tempfile
+    from unittest.mock import patch
+    from orca import permuters as p
+    with tempfile.TemporaryDirectory() as tmp:
+        main = Path(tmp) / "main"
+        main.mkdir()
+        triborg = main.parent / "ror-wt-triborg"
+        triborg.mkdir()
+        state = main / "build/workers"
+        with patch.object(p, "processes", return_value={}), patch.object(p, "launch") as launch:
+            p.control(main, "start")
+            assert [c.args[2:] for c in launch.call_args_list] == [("triborg-queue", triborg, ["--merge"]), ("cpp-perm", main, [])]
+        with patch.object(p, "processes", return_value={1: ("python shape_perm_queue.py", "a"), 2: ("python cpp_perm_queue.py", "b")}), patch.object(p, "launch") as launch:
+            p.control(main, "start")
+            assert not launch.called
+        with patch.object(p, "queue_pids", return_value={"triborg-queue": 1, "cpp-perm": 2}), patch.object(p, "stop_process") as stop, patch.object(p.subprocess, "run"):
+            p.control(main, "stop")
+            assert [c.args[0] for c in stop.call_args_list] == [1, 2]
+            assert (state / "PERMUTERS_OFF").exists()
+        assert not (state / "permuters.lock").exists()
+
+
 if __name__ == "__main__":
     sys.exit(1 if FAILS else 0)
