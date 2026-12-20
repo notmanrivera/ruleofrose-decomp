@@ -136,6 +136,14 @@ def main():
     if a.list:
         return
     py = sys.executable
+    # A queue killed mid-search (stopped, restarted) leaves the header or
+    # source it was splicing; this worktree is the queue's own, so put it
+    # back instead of refusing every function (2026-12-20: a stop left
+    # src/game/gamsnd.h edited and the restarted queue exited).
+    left = git("status", "--porcelain", "--untracked-files=no", "--", "src", "include").stdout.strip()
+    if left:
+        print(f"restoring what an interrupted search left: {left}", flush=True)
+        git("checkout", "--", "src", "include")
     subprocess.run([py, "tools/match.py", "--server", "start"], cwd=ROOT, check=True)
     closer = []
     for off, name, fn, status in queue:
