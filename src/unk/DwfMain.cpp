@@ -139,6 +139,8 @@ extern int _vt$9DwfOutWin;
 
 extern float D_002F0FC0[];
 extern float D_002F0FD0[];
+extern const int D_002F0F10[];
+extern const int D_002F0F20[];
 extern int D_007A3208;
 extern EmyManager D_007B2140;
 
@@ -171,10 +173,12 @@ extern "C" int func_001694CC(EmyOut *, int);
 extern "C" int func_0016968C(void *, int);
 extern "C" int func_001696FC(void *, int);
 extern "C" int func_0016976C(const float *, const float *);
+extern "C" int func_00169810(unsigned int, unsigned int);
 extern "C" int func_00169BAC(int, int, void *, float, float);
 extern "C" void func_001D23F8(void *, int, int);
 extern "C" void func_001DA228(ACHRstat *, int, void *);
 extern "C" void func_001DA740(ACHRstat *, int, void *);
+extern "C" void func_001DB520(FCHRstat *, int, void *);
 extern "C" void func_001DC48C(void *, int, int, void *);
 
 extern "C" int func_0015CE88(DwfMain *self);
@@ -1568,7 +1572,112 @@ INCLUDE_RODATA("asm/nonmatchings/unk/DwfMain", D_002F0EC0);
 
 INCLUDE_RODATA("asm/nonmatchings/unk/DwfMain", D_002F0ED0);
 
-INCLUDE_ASM("asm/nonmatchings/unk/DwfMain", DwfOutPickup__vfunc_03);
+static inline int DwfHasPartObj(const DwfObjStatView *s, int mask)
+{
+    return (s->m_partsFlags & mask) != 0;
+}
+
+static inline int DwfHasItemA2E(int oid)
+{
+    return func_001CBEDC(&D_007812C0, oid) == 0xA2E;
+}
+
+extern "C" int DwfOutPickup__vfunc_03(DwfOutPickup *self)
+{
+    unsigned short uid;
+    int held;
+    float zero[4];
+    int held2;
+    int ret = -1;
+
+    switch (self->m_step) {
+    case 0:
+        if (!DwfAnimDone(&D_007812C0, self)) {
+            break;
+        }
+    case 1: {
+        func_001DA228((ACHRstat *)self->m_objStat, 0x67, &held);
+        if (held == 0) {
+            DwfObjStatView *obj = (DwfObjStatView *)self->m_objStat;
+            if (!(obj->m_partsFlags & 2) && !DwfHasBit0(obj) &&
+                !(DwfHasPartObj(obj, 8) && DwfHasPartObj(obj, 0x10))) {
+                self->m_targetId = func_0015DAA8((ObjStat *)obj);
+                if (self->m_targetId != 0) {
+                    func_00166F50(self, self->m_targetId, 20.0f);
+                    self->m_step = 2;
+                    break;
+                }
+            }
+        }
+        int mot;
+        if (DwfHasPartObj((DwfObjStatView *)self->m_objStat, 8) &&
+            DwfHasPartObj((DwfObjStatView *)self->m_objStat, 0x10)) {
+            mot = 0xA;
+        } else if (DwfHasPartObj((DwfObjStatView *)self->m_objStat, 8) ||
+                   DwfHasPartObj((DwfObjStatView *)self->m_objStat, 0x10)) {
+            mot = 1;
+        } else {
+            if (self->m_type == 2) {
+                func_001DA228((ACHRstat *)self->m_objStat, 0x67, &held2);
+                if (DwfHasItemA2E(held2)) {
+                    mot = 0x4F;
+                    goto play;
+                }
+            }
+            mot = 0x14;
+        }
+    play:
+        func_001687BC(self, mot, 0);
+        self->m_step = 6;
+        break;
+    }
+    case 2:
+        if (self->m_moveResult != 0) {
+            self->m_owner->m_moveTask->stop();
+            if (self->m_moveResult == 1) {
+                func_001687BC(self, 0x19, 0);
+                self->m_step = 3;
+            } else {
+                ret = D_002F0F10[self->m_type];
+            }
+        }
+        break;
+    case 3:
+        if (DwfAnimDone(&D_007812C0, self)) {
+            if (func_00169810(self->m_id, self->m_targetId) != 0) {
+                uid = func_001CBEDC(&D_007812C0, self->m_targetId);
+                func_001DA740((ACHRstat *)self->m_objStat, 0x66, &uid);
+                func_001DA740((ACHRstat *)self->m_objStat, 0x67, &self->m_targetId);
+                self->m_step = 4;
+            } else {
+                self->m_step = 6;
+            }
+            func_001687BC(self, 0x1A, 0);
+        }
+        break;
+    case 4: {
+        ObjStat *obj = D_007812C0.getObjStat(self->m_targetId);
+        zero[0] = zero[1] = zero[2] = zero[3] = 0.0f;
+        func_001DB520((FCHRstat *)obj, 5, zero);
+        func_001DB520((FCHRstat *)obj, 6, zero);
+        self->m_step = 5;
+        break;
+    }
+    case 5:
+        if (DwfAnimDone(&D_007812C0, self)) {
+            ret = D_002F0F20[self->m_type];
+        }
+        break;
+    case 6:
+        if (DwfAnimDone(&D_007812C0, self)) {
+            ret = D_002F0F10[self->m_type];
+        }
+        break;
+    default:
+        break;
+    }
+    return ret;
+}
 
 void DwfOutPickup::exit()
 {
