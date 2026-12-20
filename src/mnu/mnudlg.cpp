@@ -447,8 +447,6 @@ extern "C" int func_001A17DC(MnuMcd *arg0)
     return func_001A1684(arg0, arg0->m_port) != 0;
 }
 
-// NON_MATCHING: 2/204 differ, 2 edits
-#ifdef NON_MATCHING
 extern "C" int func_001A17FC(MnuMcd *arg0, BedPad *arg1)
 {
     int ok = 0;
@@ -478,9 +476,9 @@ extern "C" int func_001A17FC(MnuMcd *arg0, BedPad *arg1)
         break;
     case 4: {
         int next = arg0->m_mode;
-        arg0->m_mode = 4;
-        arg0->m_unk2C = arg0->m_reqCmd;
         arg0->m_step = next;
+        arg0->m_unk2C = arg0->m_reqCmd;
+        arg0->m_mode = 4;
         break;
     }
     case 2:
@@ -581,9 +579,6 @@ extern "C" int func_001A17FC(MnuMcd *arg0, BedPad *arg1)
 
     return ok;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/mnu/mnudlg", func_001A17FC);
-#endif
 
 extern "C" int func_001A1B2C(MnuMcd *arg0)
 {

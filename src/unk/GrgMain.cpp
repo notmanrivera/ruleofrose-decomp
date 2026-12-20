@@ -678,29 +678,28 @@ void GrgOutDisappear::enter()
     self->m_unk40 = res;
 }
 
-// NON_MATCHING: 11/104 differ, 17 edits
-#ifdef NON_MATCHING
 extern "C" int GrgOutDisappear__vfunc_03(GrgOutDisappear *self)
 {
     int area[4];
     float pos[4];
     float rot[4];
 
-    switch (self->m_step) {
+    int step = self->m_step;
+    switch (step) {
     case 0:
         self->m_unk3C++;
         func_001C6CCC(&D_007812C0, 5, area);
-        if (self->m_unk48 != 0 || area[0] != self->m_unk44) {
+        if (self->m_unk48 != step || area[0] != self->m_unk44) {
             self->m_unk48 = 0;
             self->m_unk40 = func_00154E20(self);
         }
         if (self->m_unk3C > self->m_unk40) {
             int a = func_00154D78(self);
-            int idx = self->m_unk48;
+            int idx;
             pos[3] = 0.0f;
-            pos[0] = D_002EFC98[a][idx][0];
-            pos[1] = D_002EFC98[a][idx][1];
-            pos[2] = D_002EFC98[a][idx][2];
+            pos[0] = D_002EFC98[a][(self->m_unk48)][0];
+            pos[1] = D_002EFC98[a][(self->m_unk48)][1];
+            pos[2] = D_002EFC98[a][(self->m_unk48)][2];
             func_001DA740((ACHRstat *)self->m_objStat, 5, pos);
             rot[0] = rot[2] = rot[3] = 0.0f;
             rot[1] = D_002EFC98[a][0][3];
@@ -718,9 +717,6 @@ extern "C" int GrgOutDisappear__vfunc_03(GrgOutDisappear *self)
     }
     return -1;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/unk/GrgMain", GrgOutDisappear__vfunc_03);
-#endif
 
 // D_002EFBC8..D_002EFC48: the end of unk/NorOutAttack's .rodata now (config/splits_manual.tsv)
 

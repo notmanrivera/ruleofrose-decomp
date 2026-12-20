@@ -1810,8 +1810,6 @@ extern "C" void func_001C5A5C(GamMan *self, int arg1)
     }
 }
 
-// NON_MATCHING: 18/69 differ, 2 relocs differ, 20 edits
-#ifdef NON_MATCHING
 extern "C" void func_001E17B4(GamSndMan *, int);
 struct GamPausedTaskTypes {
     int m_types[2];
@@ -1821,7 +1819,7 @@ extern const GamPausedTaskTypes D_002FB930;
 extern "C" void func_001C5BF4(GamMan *self, int mode) throw()
 {
     func_001E17B4(self->getGamSnd(), 0);
-    self->unsetSysFlg2(8);
+    self->m_sysFlg2 &= ~(8);
     GamPausedTaskTypes types = D_002FB930;
     func_001E747C(&D_007A3D80, types.m_types, 1);
     self->setSysFlg2(0x100000);
@@ -1834,9 +1832,6 @@ extern "C" void func_001C5BF4(GamMan *self, int mode) throw()
         break;
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/gamman", func_001C5BF4);
-#endif
 
 extern "C" void func_001C5D08(GamMan *arg0, int arg1)
 {

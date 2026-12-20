@@ -567,8 +567,6 @@ extern "C" void func_001E2350(GamSndMan *, GamSnd3D *item, const TskVec4 *point,
     *(u_long128 *)&item->m_relativePosition = copy;
 }
 
-// NON_MATCHING: 22/218 differ, 23 edits
-#ifdef NON_MATCHING
 extern "C" void func_001E239C(GamSndMan *self, unsigned int id, EffVec3 *position, int scene, int flags)
 {
     if (scene == -1) scene = func_001C6C28(&D_007812C0);
@@ -595,7 +593,7 @@ extern "C" void func_001E239C(GamSndMan *self, unsigned int id, EffVec3 *positio
                 item.flags |= 0x200;
                 item.handle = func_001E4EBC(self, item.id, 0, (EffVec4 *)position, 0x80);
             }
-            register GamList<GamSnd3D> *queue PS2_REG("$4") = &self->m_queue;
+            GamList<GamSnd3D> *queue = &self->m_queue;
             GamList<GamSnd3D>::iterator it;
             GamList<GamSnd3D>::iterator last;
             it = queue->begin();
@@ -611,9 +609,6 @@ extern "C" void func_001E239C(GamSndMan *self, unsigned int id, EffVec3 *positio
         }
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/gamsnd", func_001E239C);
-#endif
 
 extern "C" void func_001E2704(GamSndMan *self, unsigned int id, int key, int flags)
 {

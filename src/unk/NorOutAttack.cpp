@@ -794,8 +794,6 @@ void NorOutBitten::enter()
     self->m_unk40 = 0;
 }
 
-// NON_MATCHING: 93/178 differ, 13 relocs differ (size 0x2C8, game 0x2D8), 23 edits
-#ifdef NON_MATCHING
 extern "C" int NorOutBitten__vfunc_03(NorOutBitten *self)
 {
     float inRange;
@@ -823,7 +821,7 @@ extern "C" int NorOutBitten__vfunc_03(NorOutBitten *self)
                 func_001D10D0(&D_007812C0, (unsigned int)self->m_id, 0x400);
                 self->m_step = 1;
             }
-            return ret;
+            goto done;
         case 1:
             frame = self->m_unk3C + 1;
             self->m_unk3C = frame;
@@ -852,14 +850,12 @@ extern "C" int NorOutBitten__vfunc_03(NorOutBitten *self)
                 self->m_owner->setThinkEnable(1);
                 func_001D1410(&D_007812C0, (unsigned int)self->m_id, 0x400);
             }
-            return ret;
+            goto done;
         default:
+done:
             return ret;
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/unk/NorOutAttack", NorOutBitten__vfunc_03);
-#endif
 
 void NorOutBitten::exit()
 {

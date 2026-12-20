@@ -227,8 +227,6 @@ extern "C" int func_0016976C(int arg0, int arg1)
 
 INCLUDE_RODATA("asm/nonmatchings/unk/001693A4", D_002F1DF0);
 
-// NON_MATCHING: 2/129 differ, 2 edits
-#ifdef NON_MATCHING
 extern "C" int func_00169810(unsigned int arg0, unsigned int arg1)
 {
     if (func_001D046C(&D_007812C0, arg1) != 0) {
@@ -241,7 +239,7 @@ extern "C" int func_00169810(unsigned int arg0, unsigned int arg1)
             func_001DB520(obj, 6, vec);
             int idx0 = func_001CBE38(&D_007812C0, arg0);
             const char *bone = "p_hn_r";
-            unsigned int actorAddr = idx0 * sizeof(DogActorStub_16A594) + (unsigned int)&D_006FBD80;
+            register unsigned int actorAddr PS2_REG("$2") = idx0 * sizeof(DogActorStub_16A594) + (unsigned int)&D_006FBD80;
             actorAddr += offsetof(MagSceneStub_169F94, m_actors);
             DogActorStub_16A594 *actor0 = (DogActorStub_16A594 *)actorAddr;
             int node = actor0->getNodeIndexByName(bone);
@@ -261,9 +259,6 @@ extern "C" int func_00169810(unsigned int arg0, unsigned int arg1)
     }
     return 0;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/unk/001693A4", func_00169810);
-#endif
 
 float emyVecLength3(float *v)
 {

@@ -210,8 +210,6 @@ INCLUDE_RODATA("asm/nonmatchings/mag/maglifepcmode", D_002EAD10);
 
 INCLUDE_RODATA("asm/nonmatchings/mag/maglifepcmode", D_002EAD28);
 
-// NON_MATCHING: 40/136 differ, 5 relocs differ (size 0x220, game 0x210), 18 edits
-#ifdef NON_MATCHING
 extern "C" void func_0011B07C(MagLifePC *);
 extern const int D_002973CC[][5];
 extern "C" int pad__17MagLifePCModeWaitR9MagLifePCRC6BedPad(MagLifePCModeWait *arg0, MagLifePC *arg1, const BedPad *arg2)
@@ -264,7 +262,9 @@ extern "C" int pad__17MagLifePCModeWaitR9MagLifePCRC6BedPad(MagLifePCModeWait *a
     }
 
     if (mag > 0.0f) {
-        if (turn != 0 || health >= 2) {
+        if (!(turn != 0 || health >= 2)) {
+            func_0011C1E8(arg1, 4, 0U, 0);
+        } else {
             if (arg1->m_unkE0 == 1) {
                 func_0011C1E8(arg1, 2, 0U, 0);
             } else if (arg1->m_unkE0 == 2) {
@@ -272,17 +272,12 @@ extern "C" int pad__17MagLifePCModeWaitR9MagLifePCRC6BedPad(MagLifePCModeWait *a
             } else {
                 ror_assert(D_002EAD28, 0x1F4, D_002EAD60);
             }
-        } else {
-            func_0011C1E8(arg1, 4, 0U, 0);
         }
         return 2;
     }
     func_00120A54(arg0, arg1);
     return 0;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/mag/maglifepcmode", pad__17MagLifePCModeWaitR9MagLifePCRC6BedPad);
-#endif
 
 extern "C" void func_00120DEC(MagLifePCMode *arg0, MagLifePC *arg1, const BedPad *arg2)
 {

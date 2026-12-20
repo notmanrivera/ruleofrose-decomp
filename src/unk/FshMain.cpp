@@ -862,8 +862,6 @@ void FshOutAtk::enter()
     self->m_unk58 = 0;
 }
 
-// NON_MATCHING: 215/314 differ, 30 relocs differ (size 0x4E8, game 0x4E0), 16 edits
-#ifdef NON_MATCHING
 extern "C" int FshOutAtk__vfunc_03(FshOutAtk *self)
 {
     switch (self->m_step) {
@@ -898,9 +896,9 @@ extern "C" int FshOutAtk__vfunc_03(FshOutAtk *self)
                 self->m_step = 2;
                 break;
             turn0:
-                self->m_unk48 = D_002F0C18[self->m_unk40];
                 self->m_unk44 = 2;
                 self->m_step = 3;
+                self->m_unk48 = D_002F0C18[self->m_unk40];
                 self->m_unk50 = 0xC;
                 self->m_unk4C = 0x100;
             }
@@ -997,9 +995,6 @@ extern "C" int FshOutAtk__vfunc_03(FshOutAtk *self)
     }
     return -1;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/unk/FshMain", FshOutAtk__vfunc_03);
-#endif
 
 void FshOutAtk::exit()
 {
