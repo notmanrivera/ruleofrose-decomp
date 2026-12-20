@@ -5,6 +5,7 @@
 #include "game/gamman.h"
 #include "game/gamtrg.h"
 #include "unk/001D1BEC.h"
+#include "sdk/stddef.h"
 #include "unk/TskAttack.h"
 #include "mag/magsystem.h"
 
@@ -145,7 +146,7 @@ extern "C" void X_dtor_7EmyMain(void *, int) asm("_$_7EmyMain");
 extern "C" int func_0010423C(int, int);
 extern "C" int func_00118FEC__9MagSystem(void *);
 extern "C" int func_0015DAA8(ObjStat *);
-extern "C" int func_0015DD74(void *);
+extern "C" int func_0015DD74(ACHRstat *);
 extern "C" int func_0015F37C(DwfOutAtkNear *);
 extern "C" int func_0015F8AC(DwfOutAtkNear *);
 extern "C" int func_0015FF54(DwfOutAtkNear *);
@@ -348,7 +349,7 @@ extern "C" void func_0015C304(DwfMain *self)
     self->m_variant = func_0010423C(0, 2);
     self->m_unk07 = func_0010423C(0, 3);
     self->m_unk26C = func_0015DAA8((ObjStat *)self->m_objStat);
-    self->m_unk270 = func_0015DD74(self->m_objStat);
+    self->m_unk270 = func_0015DD74((ACHRstat *)self->m_objStat);
 }
 
 extern "C" void DwfMain__vfunc_04(DwfMain *self)
@@ -372,7 +373,7 @@ extern "C" void DwfMain__vfunc_04(DwfMain *self)
 
     if (D_007A3208 & 0x40000) {
         self->m_unk26C = func_0015DAA8((ObjStat *)self->m_objStat);
-        self->m_unk270 = func_0015DD74(self->m_objStat);
+        self->m_unk270 = func_0015DD74((ACHRstat *)self->m_objStat);
     }
     if ((self->m_thinkEnable != 0) && (self->m_actionDone != 0) && (self->m_nextState == -1)) {
         if ((self->m_condFlags[21] != 0) && (func_0015DA00(self) != 0)) {
@@ -1267,7 +1268,113 @@ extern "C" int func_0015DAA8(ObjStat *obj)
     return result;
 }
 
+// NON_MATCHING: 224/293 differ, 21 relocs differ (size 0x494, game 0x4A0), 7 edits
+#ifdef NON_MATCHING
+static inline int DwfHasPart(const ACHRstat *stat, unsigned int flg)
+{
+    return (stat->m_unk3EC[flg >> 24] & (flg & 0xFFFFFF)) != 0;
+}
+
+static inline int DwfHasBit0(ACHRstat *s)
+{
+    int v = s->m_unk3EC[0] & 1;
+    return v != 0;
+}
+
+extern "C" int func_0015DD74(ACHRstat *stat)
+{
+    struct {
+        int oid;
+        unsigned short firstUid;
+        unsigned short secondUid;
+    } lookup;
+    GamVec3 origin __attribute__((aligned(16)));
+    GamVec3 position __attribute__((aligned(16)));
+    GamDynPool<ObjStat *> list(0x40);
+    GamDynPool<ObjStat *>::iterator it;
+    GamDynPool<ObjStat *>::iterator end;
+
+    func_001DA228(stat, 0x67, &lookup.oid);
+    if (lookup.oid != 0) {
+        goto unavailable;
+    }
+    if (DwfHasPart(stat, 2) && DwfHasPart(stat, 4)) {
+        goto unavailable;
+    }
+    if (DwfHasPart(stat, 8) && DwfHasPart(stat, 0x10)) {
+        goto unavailable;
+    }
+    goto search;
+unavailable:
+    return 0;
+
+search:
+
+    float bestZ = 490000.0f;
+    func_001D890C(stat, &origin.x);
+    int result = 0;
+    func_001D35AC(&D_007812C0, &origin, &list, 5, 0, 0, 700.0f);
+    float bestX = bestZ;
+
+    it = list.begin();
+    end = list.end();
+    for (; it != end; it++) {
+        lookup.oid = (*it)->getOID();
+        if (lookup.oid == 0 || func_001637CC(&D_007B2140, lookup.oid) != 0) {
+            continue;
+        }
+        register int uid PS2_REG("$18") = (*it)->getUID();
+        if (uid == 0xBBF && DwfHasBit0(stat)) {
+            char *base = reinterpret_cast<char *>(&D_007812C0);
+            void *unq = base + offsetof(GamMan, m_unq);
+            func_001DC48C(unq, stat->getUID(), 0x4F, &lookup.firstUid);
+            func_001DC48C(unq, stat->getUID(), 0x50, &lookup.secondUid);
+        } else if (uid == 0xBC3 && __builtin_expect(stat->m_unk3EC[0] & 2, 0)) {
+            char *base = reinterpret_cast<char *>(&D_007812C0);
+            void *unq = base + offsetof(GamMan, m_unq);
+            func_001DC48C(unq, stat->getUID(), 0x51, &lookup.firstUid);
+            func_001DC48C(unq, stat->getUID(), 0x52, &lookup.secondUid);
+        } else if (uid == 0xBC1 && __builtin_expect(stat->m_unk3EC[0] & 4, 0)) {
+            char *base = reinterpret_cast<char *>(&D_007812C0);
+            void *unq = base + offsetof(GamMan, m_unq);
+            func_001DC48C(unq, stat->getUID(), 0x53, &lookup.firstUid);
+            func_001DC48C(unq, stat->getUID(), 0x54, &lookup.secondUid);
+        } else if (uid == 0xBC2 && __builtin_expect(stat->m_unk3EC[0] & 8, 0)) {
+            char *base = reinterpret_cast<char *>(&D_007812C0);
+            void *unq = base + offsetof(GamMan, m_unq);
+            func_001DC48C(unq, stat->getUID(), 0x55, &lookup.firstUid);
+            func_001DC48C(unq, stat->getUID(), 0x56, &lookup.secondUid);
+        } else if (uid == 0xBC0 && __builtin_expect(stat->m_unk3EC[0] & 0x10, 0)) {
+            char *base = reinterpret_cast<char *>(&D_007812C0);
+            void *unq = base + offsetof(GamMan, m_unq);
+            func_001DC48C(unq, stat->getUID(), 0x57, &lookup.firstUid);
+            func_001DC48C(unq, stat->getUID(), 0x58, &lookup.secondUid);
+        } else {
+            continue;
+        }
+        if (lookup.firstUid == uid || lookup.secondUid == uid) {
+            func_001DB71C(*it, &position.x);
+            if (func_0016976C(&origin.x, &position.x) != 0) {
+                register float originZ PS2_REG("$f0") = origin.z;
+                register float dx PS2_REG("$f3") = position.x;
+                register float originX PS2_REG("$f1") = origin.x;
+                register float dz PS2_REG("$f2") = position.z - originZ;
+                dx -= originX;
+                dx *= dx;
+                dz *= dz;
+                if (dx + dz < bestX + bestZ) {
+                    result = lookup.oid;
+                    bestX = dx;
+                    bestZ = dz;
+                }
+            }
+        }
+    }
+    return result;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/unk/DwfMain", func_0015DD74);
+#endif
 
 void DwfOutDisappear::enter()
 {
