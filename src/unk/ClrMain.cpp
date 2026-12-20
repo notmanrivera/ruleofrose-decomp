@@ -7,6 +7,8 @@
 #include "game/gamman.h"
 #include "mag/magscene.h"
 #include "game/gamsnd.h"
+extern "C" int func_001D19A8(int, unsigned int);
+extern "C" void func_001F627C(unsigned int, int, int, int, float, float, const char *);
 extern "C" int func_0016A424(float (*)[3], int, unsigned int, float);
 extern "C" void func_001FAC60(unsigned int, void *, int, int, int, unsigned int, int);
 extern "C" float func_001D4A3C(GamMan *, unsigned int, int *);
@@ -210,7 +212,7 @@ extern "C" int func_0014E4D4(ClrMain *);
 extern "C" int func_0014E850(ClrOutUp *, int);
 extern "C" int func_0014FEBC(ClrOutAtk *, int);
 extern "C" int func_00165A68(ClrMain *);
-extern "C" int func_00165AA8(ClrMain *);
+extern "C" int func_00165AA8(EmyMain *);
 extern "C" int func_00165D7C(EmyMain *);
 extern "C" void func_00166AD0(void);
 extern "C" void func_00166B74(EmyOut *, float *);
@@ -668,7 +670,82 @@ void ClrOutUp::exit()
     func_00166AD0();
 }
 
-INCLUDE_ASM("asm/nonmatchings/unk/ClrMain", func_0014E850);
+static inline int ClrAnimDone(GamMan *world, EmyOut *obj)
+{
+    int r = func_001D19A8((int)world, obj->m_id);
+    if (r) {
+        obj->m_owner->m_actionDone = 1;
+    }
+    return r;
+}
+
+extern "C" int func_0014E850(ClrOutUp *self, int reset)
+{
+    int ret = 0;
+
+    self->m_owner->setThinkEnable(0);
+    func_001D10D0(&D_007812C0, self->m_id, 0x400);
+    if (reset == 1) {
+        self->m_step = 0;
+    }
+    switch (self->m_step) {
+    case 0:
+        self->m_step = 1;
+        self->m_unkA8 = 0;
+        self->m_unk90 = 0;
+        func_001680A0(self, 0xA, 0x100);
+        self->m_timer = 0.0f;
+    case 1:
+        if (ClrAnimDone(&D_007812C0, self)) {
+            func_001680A0(self, 0xA, 0x100);
+        }
+        func_001D890C((ObjStat *)self->m_objStat, self->m_pos);
+        self->m_timer += 1.0f;
+        if (((int)self->m_timer & 3) == 0) {
+            func_001F627C(self->m_effId, 2, -1, 0, 0.016666666f, 32769.0f, 0);
+        }
+        if ((int)self->m_timer % 20 == 0) {
+            func_001E4EBC(D_007812C0.getGamSnd(), 0x1F010596, 0, 0, 0);
+        }
+        self->m_pos[1] -= 4.0f;
+        if (self->m_pos[1] <= -347.345977783203125f) {
+            self->m_pos[0] = -800.0f;
+            self->m_pos[1] = -347.345977783203125f;
+            self->m_pos[2] = -800.0f;
+            func_001680A0(self, 1, 0x100);
+            self->m_step = 2;
+            self->m_timer = 0.0f;
+            ret = 1;
+        }
+        func_001D89C4((void *)self->m_objStat, self->m_pos);
+        break;
+    case 2:
+        if ((int)self->m_timer % 3 == 0) {
+            func_001F627C(self->m_effId, 2, -1, 0, 0.016666666f, 32769.0f, 0);
+        }
+        if ((int)self->m_timer >= 121) {
+            self->m_step = 3;
+        }
+        self->m_timer += 1.0f;
+        break;
+    case 3:
+        self->m_step = 9999;
+        break;
+    case 9999:
+        ret = 1;
+        break;
+    }
+    if (self->m_unkA8 == 1) {
+        self->m_owner->setThinkEnable(0);
+        func_001D10D0(&D_007812C0, self->m_id, 0x400);
+    }
+    if (self->m_unkA8 == 0) {
+        if (self->m_owner->m_flags30 & 1) {
+            self->m_unkA8 = 1;
+        }
+    }
+    return ret;
+}
 
 void ClrOutDeathUp::enter()
 {
