@@ -157,7 +157,8 @@ public:
     float m_rotParam[4];            // +0x1A0: getRotParam
     int m_unk1B0[0x10];             // +0x1B0..+0x1EF: func_001DB17C/18C/19C
     float m_keepPos[4];             // +0x1F0: getKeepPosPtr, setKeepPos; func_001D8D28 copies 4 floats
-    unsigned char m_unk200[0x20];
+    unsigned char m_unk200[0x10];
+    char m_unk210[0x10];            // +0x210: a 16-character name (parameter 0x1004)
     tagColParam m_colPrmKeep;       // +0x220: getColPrmKeep, setColPrm (which also sets m_colPrm)
     float m_tmp2;                   // +0x250: getTmp2, setTmp2
     int m_attachID;                 // +0x254: get_attach_id, set_attach_id
@@ -165,6 +166,10 @@ public:
 
     // Vtable pointer at +0x258: GamMan's func_001CC7C8 deletes one through
     // it (slot 1, the destructor at 0x001D88C8). Two slots. Tail-padded to 0x280.
+    // The vtable pointer as g++ 2.96 lays it out, after the last member
+    // (+0x258). Only for the constructor and destructor that game/gamtrg.cpp
+    // writes as functions (PS2 layout; on a PC the vptr is at +0x00).
+    void setPS2Vtbl(void *theVtbl) { *(void **)(&m_attachID + 1) = theVtbl; }
     ObjStat() {}
     ObjStat(int theStat, int theOID, int theChrID, unsigned short theUID, int thePoolMax) asm("func_001D87F4");
     virtual ~ObjStat();
@@ -360,17 +365,38 @@ inline ACHRstat::ACHRstat(int theStat, int theOID, int theChrID, unsigned short 
 }
 
 // A field object / item / prop. sizeof 0x2C0 (from __builtin_new in game/gamman.s).
+// 16 bytes that FCHRstat's parameter 0x43 copies with ldl/ldr (aligned to 1).
+struct FCHRstatParam16 {
+    long64 m_data[2];
+} __attribute__((packed));
+
 class FCHRstat : public ObjStat {
 public:
     GamUnq200 *m_unq;                   // +0x280: GamUnqMan entry pointer
     void *m_unk284;                     // +0x284: points to m_unq->m_sub80
     GamUnq200 *m_unk288;                // +0x288
-    int m_unk28C;                       // +0x28C
-    short m_unk290;                     // +0x290
-    short m_unk292;                     // +0x292
-    int m_unk294;                       // +0x294
-    int m_unk298;                       // +0x298
-    unsigned char m_pad29C[0x24];       // -> 0x2C0
+    // +0x28C..+0x2A3: values func_001DB408 reads and func_001DB520 writes
+    // by parameter number, each in its own type.
+    union {
+        int m_unk28C;                   // +0x28C: params 0x20, 0x36, 0x41
+        unsigned short m_unk28C_u16;    // +0x28C: param 0x32
+    };
+    union {
+        struct {
+            short m_unk290;             // +0x290: param 0x21
+            short m_unk292;             // +0x292
+        };
+        float m_unk290_f;               // +0x290: param 0x33
+        int m_unk290_i;                 // +0x290: params 0x37, 0x3C
+    };
+    union {
+        struct {
+            int m_unk294;               // +0x294: params 0x34, 0x38, 0x3F
+            int m_unk298;               // +0x298: params 0x35, 0x3A
+        };
+        FCHRstatParam16 m_unk294_16;    // +0x294: param 0x43 (16 bytes)
+    };
+    unsigned char m_pad2A4[0x1C];       // -> 0x2C0
 
     inline FCHRstat(int theStat, int theOID, int theChrID, unsigned short theUID);
     virtual ~FCHRstat();

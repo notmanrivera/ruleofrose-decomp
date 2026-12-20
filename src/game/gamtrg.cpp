@@ -6,41 +6,20 @@
 #include "sdk/libvu0.h"
 #include "mag/magsystem.h"
 #include "unk/0020ED9C.h"
+#include "game/gamsnd.h"
+#include "bed/bedmemory.h"
 struct ScrMan;
 
+#ifdef NON_MATCHING
+// m2c's field access, for the drafts below only.
 #define M2C_FIELD(expr, type, offset) (*(type)((char *)(expr) + (offset)))
-
-struct GamTrgDogActor {
-    unsigned char pad0[0x40];
-    float pos[4];
-    float rot[4];
-    unsigned char pad60[0x30];
-    int m_dirty;                        // +0x90
-    unsigned char pad94[0x4D0 - 0x94];
-
-    void getPos(float *out)
-    {
-        out[0] = pos[0];
-        out[1] = pos[1];
-        out[2] = pos[2];
-    }
-    void getRot(float *out)
-    {
-        out[0] = rot[0];
-        out[1] = rot[1];
-        out[2] = rot[2];
-    }
-};
+#endif
 
 struct GamTrgCopy64 {
     long64 m_data[0xB0 / 8];
 };
 STATIC_ASSERT(sizeof(GamTrgCopy64) == 0xB0, GamTrgCopy64_size);
 
-struct GamTrgCopy16 {
-    long64 m_data[2];
-} __attribute__((packed));
-STATIC_ASSERT(sizeof(GamTrgCopy16) == 0x10, GamTrgCopy16_size);
 
 struct GamTrgVec2 {
     float x, y;
@@ -58,15 +37,27 @@ struct GamTrgSecta {
 
 struct GamTrgUnqHeader {
     unsigned int m_unk00[4];
-    int m_off[10];                      // +0x10..+0x37
+    int m_off[10];                      // +0x10..+0x37: each table's start
+    unsigned int m_unk38[2];
+    char m_tables[4];                   // +0x40: the tables, m_off[0] first
 };
 
-extern int D_006FBD80;
-extern GamTrgDogActor D_006FE6A0[];
+extern MagScene D_006FBD80;
+extern DogActor D_006FE6A0[];
 
-static inline GamTrgDogActor *getDogActor(void *base, int idx)
+// The position and rotation that DogActor keeps (DogEntity::m_pos, m_rot),
+// three floats each.
+static inline void getActorPos(DogActor *theActor, float *theOut)
 {
-    return (GamTrgDogActor *)(((char *)base + idx * 0x4D0) + 0x2920);
+    theOut[0] = theActor->m_pos.m_x;
+    theOut[1] = theActor->m_pos.m_y;
+    theOut[2] = theActor->m_pos.m_z;
+}
+static inline void getActorRot(DogActor *theActor, float *theOut)
+{
+    theOut[0] = theActor->m_rot.m_x;
+    theOut[1] = theActor->m_rot.m_y;
+    theOut[2] = theActor->m_rot.m_z;
 }
 
 extern "C" char vtbl_7ObjStat[] asm("_vt$7ObjStat");
@@ -83,21 +74,16 @@ extern "C" void func_001D7EB8(GamMan *, int);
 extern "C" int func_001D8D28(ObjStat *, int *);
 extern "C" int *func_001D7F48(void *, float *, int);
 extern "C" int func_001F6878(unsigned int);
-extern "C" void *X_alloc__9BedMemory(void *, int, const char *, int, int, int) asm("alloc__9BedMemoryiPCciii");
-extern "C" int X_heapFree(void *) asm("heapFree__FPv");
+void heapFree(void *thePtr);
 extern "C" int *func_001D811C(void *, int, void *, int);
-extern "C" int func_001333C0(void *, int, float);
-extern "C" void X___builtin_delete(void *) asm("__builtin_delete");
+extern "C" void func_001333C0(MagScene *, int, float);
 extern "C" int func_001D5BC8(void *, int *, int);
-extern "C" int func_001E7724(void *, int);
-extern "C" int func_001E7D7C(void *, int);
-extern "C" int func_001E7414(void *, int, int);
+extern "C" void func_001E7414(GamTaskMan *, int, int);
 extern "C" float func_001D817C(void *, int *, float *, int);
 extern "C" int func_001C6C28(GamMan *);
 extern "C" void func_001DA07C(ACHRstat *);
 extern "C" GamTrgMapInfo *func_0017EA44(void *, int);
 extern "C" void func_001D89C4(ObjStat *, float *);
-extern "C" int X_setActorRot(void *, int, const float *) asm("setActorRot__9MagSystemiPCf");
 extern "C" int *func_001D8064(void *, float *, int *, int);
 extern "C" void func_0017EB3C(void *, void *, int, int);
 extern "C" void func_0017EBAC(void *, void *, int, int);
@@ -108,11 +94,11 @@ extern "C" void func_001D932C(ObjStat *, int, void *);
 extern "C" int func_001D046C(int, unsigned int);
 extern "C" int func_001CBE38(int, unsigned int);
 
-extern int D_006E9800;
 extern unsigned int D_007A3DD8;
 extern char D_00298EE0[];
 extern int D_002D8F60;
-extern int D_007A3D80;
+extern GamTaskMan D_007A3D80;
+extern BedMemory D_006E9800;
 extern const char D_002FD640[];
 
 extern ACHRstat::GetterSlot D_002FC418;
@@ -150,10 +136,10 @@ extern ACHRstat::GetterSlot D_002FC510;
 
 extern "C" void func_001D859C(GamTrg0 *arg0, int arg1)
 {
-    X_heapFree(arg0->m_keys);
-    X_heapFree(arg0->m_vals);
+    heapFree(arg0->m_keys);
+    heapFree(arg0->m_vals);
     if (arg1 & 1) {
-        return X___builtin_delete(arg0);
+        return operator delete(arg0);
     }
 }
 
@@ -213,7 +199,7 @@ extern "C" int func_001D8778(GamTrg0 *arg0, int arg1)
 
 extern "C" void func_001D87F4(ObjStat *arg0, int arg1, int arg2, int arg3, unsigned short arg4)
 {
-    *(void **)((char *)arg0 + 0x258) = vtbl_7ObjStat;
+    arg0->setPS2Vtbl(vtbl_7ObjStat);
     arg0->m_pool.init();
     arg0->m_oid = arg2;
     arg0->m_uid = arg4;
@@ -228,9 +214,9 @@ extern "C" void func_001D87F4(ObjStat *arg0, int arg1, int arg2, int arg3, unsig
 extern "C" void Xv_ObjStatDtor(ObjStat *arg0, int arg1) asm("_$_7ObjStat");
 extern "C" void Xv_ObjStatDtor(ObjStat *arg0, int arg1)
 {
-    *(void **)((char *)arg0 + 0x258) = vtbl_7ObjStat;
+    arg0->setPS2Vtbl(vtbl_7ObjStat);
     if (arg1 & 1) {
-        return X___builtin_delete(arg0);
+        return operator delete(arg0);
     }
 }
 
@@ -250,10 +236,10 @@ extern "C" void func_001D890C(ObjStat *arg0, float *arg1)
         arg1[2] = arg0->m_posParam[2];
         return;
     }
-    GamTrgDogActor *actor = &D_006FE6A0[chrID];
-    arg1[0] = actor->pos[0];
-    arg1[1] = actor->pos[1];
-    arg1[2] = actor->pos[2];
+    DogActor *actor = &D_006FE6A0[chrID];
+    arg1[0] = actor->m_pos.m_x;
+    arg1[1] = actor->m_pos.m_y;
+    arg1[2] = actor->m_pos.m_z;
 }
 
 extern "C" void func_001D8964(ObjStat *arg0, float *arg1)
@@ -265,10 +251,10 @@ extern "C" void func_001D8964(ObjStat *arg0, float *arg1)
         arg1[2] = arg0->m_rotParam[2];
         return;
     }
-    GamTrgDogActor *actor = &D_006FE6A0[chrID];
-    arg1[0] = actor->rot[0];
-    arg1[1] = actor->rot[1];
-    arg1[2] = actor->rot[2];
+    DogActor *actor = &D_006FE6A0[chrID];
+    arg1[0] = actor->m_rot.m_x;
+    arg1[1] = actor->m_rot.m_y;
+    arg1[2] = actor->m_rot.m_z;
 }
 
 extern "C" int func_001D89BC()
@@ -284,10 +270,10 @@ extern "C" void func_001D89C4(ObjStat *arg0, float *arg1)
     float *pos = arg0->m_posParam;
     int chrID = arg0->m_chrID;
     if (chrID != -1) {
-        GamTrgDogActor *actor = &D_006FE6A0[chrID];
-        actor->pos[0] = pos[0];
-        actor->pos[1] = pos[1];
-        actor->pos[2] = pos[2];
+        DogActor *actor = &D_006FE6A0[chrID];
+        actor->m_pos.m_x = pos[0];
+        actor->m_pos.m_y = pos[1];
+        actor->m_pos.m_z = pos[2];
         actor->m_dirty = 1;
         int *secta = arg0->m_secta;
         if (secta == 0 || (arg0->m_flg & 0x40)) {
@@ -303,7 +289,7 @@ extern "C" void func_001D8A8C(ObjStat *arg0, float *arg1)
     arg0->m_rotParam[1] = arg1[1];
     arg0->m_rotParam[2] = arg1[2];
     if (chrID != -1) {
-        X_setActorRot(&D_006E9840, chrID, arg0->m_rotParam);
+        D_006E9840.setActorRot(chrID, arg0->m_rotParam);
     }
 }
 
@@ -382,13 +368,13 @@ extern "C" void func_001D8DC4(ObjStat *arg0)
 {
     float *pos = arg0->m_posParam;
     int chrID = arg0->m_chrID;
-    GamTrgDogActor *actor;
+    DogActor *actor;
     float x;
     float z;
     GamTrgSecta *secta;
     int *newSecta;
 
-    if ((chrID != -1) && ((actor = &D_006FE6A0[chrID], x = actor->pos[0], arg0->m_posParam[0] = x, pos[1] = actor->pos[1], pos[2] = actor->pos[2], secta = (GamTrgSecta *)arg0->m_secta, (secta == 0)) || !(secta->m_minX <= x) || !(x <= secta->m_maxX) || (z = arg0->m_posParam[2], !(secta->m_minZ <= z)) || !(z <= secta->m_maxZ))) {
+    if ((chrID != -1) && ((actor = &D_006FE6A0[chrID], x = actor->m_pos.m_x, arg0->m_posParam[0] = x, pos[1] = actor->m_pos.m_y, pos[2] = actor->m_pos.m_z, secta = (GamTrgSecta *)arg0->m_secta, (secta == 0)) || !(secta->m_minX <= x) || !(x <= secta->m_maxX) || (z = arg0->m_posParam[2], !(secta->m_minZ <= z)) || !(z <= secta->m_maxZ))) {
         newSecta = func_001D8064(&D_007812C0, pos, (int *)secta, (((unsigned int)arg0->m_oid >> 0x17) & 0x1F) == 2);
         if (newSecta != 0) {
             func_001D8D28(arg0, newSecta);
@@ -409,12 +395,12 @@ extern "C" void func_001D8EA8(ObjStat *arg0)
 #ifdef NON_MATCHING
 extern "C" void func_001D8F04(ObjStat *arg0, u_long128 *arg1)
 {
-    GamTrgDogActor *actor = &D_006FE6A0[arg0->m_chrID];
+    DogActor *actor = &D_006FE6A0[arg0->m_chrID];
     float *pos = arg0->m_posParam;
     do {
-        pos[0] = actor->pos[0];
-        pos[1] = actor->pos[1];
-        pos[2] = actor->pos[2];
+        pos[0] = actor->m_pos.m_x;
+        pos[1] = actor->m_pos.m_y;
+        pos[2] = actor->m_pos.m_z;
         register u_long128 tmp PS2_REG("$6") = *(u_long128 *)pos;
         *arg1 = tmp;
     } while (0);
@@ -491,7 +477,7 @@ extern "C" void func_001D9044(ObjStat *arg0, int arg1, void *arg2)
         arg0->getColPrm(arg2);
         break;
     case 0x1004:
-        strncpy((char *)arg2, (const char *)&arg0->m_unk200[0x10], 0x10);
+        strncpy((char *)arg2, arg0->m_unk210, 0x10);
         break;
     case 0x1000:
         *(int *)arg2 = arg0->m_unk148;
@@ -560,7 +546,7 @@ extern "C" void func_001D932C(ObjStat *arg0, int arg1, void *arg2)
         memcpy(arg0->m_keepPos, arg2, 0x20);
         break;
     case 0x1004:
-        strncpy((char *)&arg0->m_unk200[0x10], (const char *)arg2, 0x10);
+        strncpy(arg0->m_unk210, (const char *)arg2, 0x10);
         break;
     case 0x1000:
         arg0->m_unk148 = *(int *)arg2;
@@ -620,8 +606,8 @@ extern "C" void func_001D96E0(ObjStat *arg0)
 extern "C" int func_001D96EC(ObjStat *arg0, ObjStatSave *arg1)
 {
     if (arg0->m_chrID != -1) {
-        getDogActor(&D_006FBD80, arg0->m_chrID)->getPos(arg0->m_posParam);
-        getDogActor(&D_006FBD80, arg0->m_chrID)->getRot(arg0->m_rotParam);
+        getActorPos(D_006FBD80.getActor(arg0->m_chrID), arg0->m_posParam);
+        getActorRot(D_006FBD80.getActor(arg0->m_chrID), arg0->m_rotParam);
     }
     *arg1 = *(ObjStatSave *)&arg0->m_oid;
     return 0xB0;
@@ -638,11 +624,6 @@ extern "C" int func_001D9830(ObjStat *arg0, const ObjStatSave *arg1)
 
 // NON_MATCHING: 9/137 differ, 4 edits
 #ifdef NON_MATCHING
-static inline GamUnqMan *gamSub22220_d9908()
-{
-    void *p = (void *)&D_007812C0;
-    return (GamUnqMan *)((char *)p + 0x22220);
-}
 
 extern "C" void func_001D9908(ACHRstat *arg0, int arg1)
 {
@@ -666,7 +647,7 @@ extern "C" void func_001D9908(ACHRstat *arg0, int arg1)
 
     switch (id >> 9) {
     case 0: {
-        GamUnqA0 *p = (GamUnqA0 *)func_001DBFA0(gamSub22220_d9908(), id);
+        GamUnqA0 *p = (GamUnqA0 *)func_001DBFA0(D_007812C0.getUnqMan(), id);
         arg0->m_unk424 = &p->m_common;
         if (p != 0) {
             arg0->m_unqInfo = &p->m_common;
@@ -683,7 +664,7 @@ extern "C" void func_001D9908(ACHRstat *arg0, int arg1)
         break;
     }
     case 2: {
-        GamUnqA0 *p = (GamUnqA0 *)func_001DBFA0(gamSub22220_d9908(), id);
+        GamUnqA0 *p = (GamUnqA0 *)func_001DBFA0(D_007812C0.getUnqMan(), id);
         arg0->m_unk424 = &p->m_common;
         if (p != 0) {
             arg0->m_unqInfo = &p->m_common;
@@ -698,7 +679,7 @@ extern "C" void func_001D9908(ACHRstat *arg0, int arg1)
     }
     case 1:
     case 3: {
-        GamUnqA0 *p = (GamUnqA0 *)func_001DBFA0(gamSub22220_d9908(), id);
+        GamUnqA0 *p = (GamUnqA0 *)func_001DBFA0(D_007812C0.getUnqMan(), id);
         arg0->m_unk424 = &p->m_common;
         if (p != 0) {
             arg0->m_unqInfo = &p->m_common;
@@ -792,11 +773,10 @@ extern "C" int func_001D9F40(ACHRstat *arg0)
     return 0;
 }
 
-extern "C" float func_00133440(void *, int);
-extern "C" int X_func_0010A834__8DogActor(GamTrgDogActor *) asm("func_0010A834__8DogActor");
+extern "C" float func_00133440(MagScene *, int);
 extern "C" int func_001D9F84(ACHRstat *arg0)
 {
-    int temp_s2 = X_func_0010A834__8DogActor(getDogActor(&D_006FBD80, arg0->m_chrID)) == 0;
+    int temp_s2 = D_006FBD80.getActor(arg0->m_chrID)->func_0010A834() == 0;
     if (arg0->m_flg & 0x100) {
         if (func_00133440(&D_006FBD80, arg0->m_chrID) < 0.0f) {
             if (func_00133440(&D_006FBD80, arg0->m_chrID) >= -0.0000001f) {
@@ -1494,13 +1474,10 @@ extern "C" void func_001DB19C(ObjStat *arg0, int arg1, int arg2)
 
 extern "C" void func_001DB1B8(ACHRstat *arg0, float fparg0)
 {
-    int off = 0x12540;
-
     arg0->m_unk418 = fparg0;
-    func_001333C0((char *)&D_006E9840 + off, arg0->m_chrID, fparg0);
+    func_001333C0(D_006E9840.getScene(), arg0->m_chrID, fparg0);
 }
 
-static inline GamUnqMan *gamSub22220_db1f0() { void *p = (void *)&D_007812C0; return (GamUnqMan *)((char *)p + 0x22220); }
 extern "C" void func_001DB1F0(FCHRstat *arg0, int arg1)
 {
     unsigned short id = arg1;
@@ -1524,7 +1501,7 @@ extern "C" void func_001DB1F0(FCHRstat *arg0, int arg1)
         arg0->m_flg = 0;
         break;
     case 5: {
-        GamUnq200 *p = func_001DBFA0(gamSub22220_db1f0(), id);
+        GamUnq200 *p = func_001DBFA0(D_007812C0.getUnqMan(), id);
         arg0->m_unk134 = 0;
         arg0->m_unk288 = p;
         register void *sub PS2_REG("$5") = p->m_sub80;
@@ -1592,13 +1569,13 @@ extern "C" void func_001DB31C(ObjStat *arg0, int arg1, void *arg2)
         *(int *)arg2 = fchr->m_unk134;
         break;
     case 0x43:
-        *(GamTrgCopy16 *)arg2 = *(GamTrgCopy16 *)&fchr->m_unk294;
+        *(FCHRstatParam16 *)arg2 = fchr->m_unk294_16;
         break;
     case 0x32:
-        *(unsigned short *)arg2 = *(unsigned short *)&fchr->m_unk28C;
+        *(unsigned short *)arg2 = fchr->m_unk28C_u16;
         break;
     case 0x33:
-        *(float *)arg2 = *(float *)&fchr->m_unk290;
+        *(float *)arg2 = fchr->m_unk290_f;
         break;
     case 0x35:
     case 0x3A:
@@ -1610,7 +1587,7 @@ extern "C" void func_001DB31C(ObjStat *arg0, int arg1, void *arg2)
         break;
     case 0x37:
     case 0x3C:
-        *(int *)arg2 = *(int *)&fchr->m_unk290;
+        *(int *)arg2 = fchr->m_unk290_i;
         break;
     case 0x34:
     case 0x38:
@@ -1656,10 +1633,10 @@ extern "C" void func_001DB520(FCHRstat *arg0, int arg1, void *arg2)
         memcpy(&arg0->m_unk294, arg2, 0x10);
         break;
     case 0x32:
-        *(unsigned short *)&arg0->m_unk28C = *(unsigned short *)arg2;
+        arg0->m_unk28C_u16 = *(unsigned short *)arg2;
         break;
     case 0x33:
-        *(float *)&arg0->m_unk290 = *(float *)arg2;
+        arg0->m_unk290_f = *(float *)arg2;
         break;
     case 0x20:
     case 0x36:
@@ -1672,7 +1649,7 @@ extern "C" void func_001DB520(FCHRstat *arg0, int arg1, void *arg2)
         break;
     case 0x37:
     case 0x3C:
-        *(int *)&arg0->m_unk290 = *(int *)arg2;
+        arg0->m_unk290_i = *(int *)arg2;
         break;
     case 0x34:
     case 0x38:
@@ -1693,10 +1670,10 @@ extern "C" void func_001DB71C(ObjStat *arg0, float *arg1)
         arg1[2] = arg0->m_posParam[2];
         return;
     }
-    GamTrgDogActor *actor = &D_006FE6A0[chrID];
-    arg1[0] = actor->pos[0];
-    arg1[1] = actor->pos[1];
-    arg1[2] = actor->pos[2];
+    DogActor *actor = &D_006FE6A0[chrID];
+    arg1[0] = actor->m_pos.m_x;
+    arg1[1] = actor->m_pos.m_y;
+    arg1[2] = actor->m_pos.m_z;
 }
 
 extern "C" void func_001DB774(ObjStat *arg0, float *arg1)
@@ -1708,10 +1685,10 @@ extern "C" void func_001DB774(ObjStat *arg0, float *arg1)
         arg1[2] = arg0->m_rotParam[2];
         return;
     }
-    GamTrgDogActor *actor = &D_006FE6A0[chrID];
-    arg1[0] = actor->rot[0];
-    arg1[1] = actor->rot[1];
-    arg1[2] = actor->rot[2];
+    DogActor *actor = &D_006FE6A0[chrID];
+    arg1[0] = actor->m_rot.m_x;
+    arg1[1] = actor->m_rot.m_y;
+    arg1[2] = actor->m_rot.m_z;
 }
 
 extern "C" void func_001DB7CC(ObjStat *arg0, float *arg1)
@@ -1722,10 +1699,10 @@ extern "C" void func_001DB7CC(ObjStat *arg0, float *arg1)
     float *pos = arg0->m_posParam;
     int chrID = arg0->m_chrID;
     if (chrID != -1) {
-        GamTrgDogActor *actor = &D_006FE6A0[chrID];
-        actor->pos[0] = pos[0];
-        actor->pos[1] = pos[1];
-        actor->pos[2] = pos[2];
+        DogActor *actor = &D_006FE6A0[chrID];
+        actor->m_pos.m_x = pos[0];
+        actor->m_pos.m_y = pos[1];
+        actor->m_pos.m_z = pos[2];
         actor->m_dirty = 1;
     }
     int *secta = arg0->m_secta;
@@ -1741,7 +1718,7 @@ extern "C" void func_001DB898(ObjStat *arg0, float *arg1)
     arg0->m_rotParam[1] = arg1[1];
     arg0->m_rotParam[2] = arg1[2];
     if (chrID != -1) {
-        X_setActorRot(&D_006E9840, chrID, arg0->m_rotParam);
+        D_006E9840.setActorRot(chrID, arg0->m_rotParam);
     }
 }
 
@@ -1963,7 +1940,7 @@ extern "C" void func_001DBEF8(GamUnqMan *arg0, GamTrgUnqHeader *arg1)
 {
     arg0->m_raw = arg1;
     int *off = arg1->m_off;
-    char *base = (char *)arg1 + 0x40;
+    char *base = arg1->m_tables;
     int off0 = arg1->m_off[0];
     arg0->m_a0 = (GamUnqA0 *)base;
     arg0->m_a1 = (GamUnqA0 *)(base + (off[1] - off0));
@@ -2382,7 +2359,7 @@ extern "C" int func_001DD194(GamUnqMan *arg0, unsigned short arg1, int arg2, int
     hi = arg1 >> 9;
     idx = arg1 & 0x1FF;
     if (hi == 2) {
-        GamUnqC0_90 *p = (GamUnqC0_90 *)((char *)arg0->m_a2 + idx * 0xC0);
+        GamUnqC0_90 *p = arg0->m_a2 + idx;
         return (p->m_flg94 & arg3) != 0;
     }
     return 0;
@@ -2405,7 +2382,7 @@ extern "C" void func_001DD1E8(GamTrgMan *arg0)
 extern "C" void func_001DD3EC(GamTrgMan *arg0, int arg1)
 {
     if (arg1 & 1) {
-        return X___builtin_delete(arg0);
+        return operator delete(arg0);
     }
 }
 
@@ -2423,7 +2400,7 @@ extern const char trgSourceFile[] ALIGNED(16) = "game/gamtrg.cpp";
 
 extern "C" GamTrgCopy64 *func_001DD558(GamTrgMan *arg0, const GamTrgCopy64 *arg1)
 {
-    GamTrgCopy64 *p = (GamTrgCopy64 *)X_alloc__9BedMemory(&D_006E9800, 0xB0, trgSourceFile, 0x62, 0, 1);
+    GamTrgCopy64 *p = (GamTrgCopy64 *)D_006E9800.alloc(0xB0, trgSourceFile, 0x62, 0, 1);
     *p = *arg1;
     return p;
 }
