@@ -6,7 +6,7 @@ as NON_MATCHING with a `Blocker:` line; still not matched. Closest first: the
 top rows are for a stronger model, a second model family or the permuters.
 VU0/COP0 functions are in `notes/IMPOSSIBLE.md` instead.
 
-308 functions.
+310 functions.
 
 | edits | file | function | blocker | why here |
 |---:|---|---|---|---|
@@ -248,6 +248,7 @@ VU0/COP0 functions are in `notes/IMPOSSIBLE.md` instead.
 | 43 | `game/gamman` | func_001C4FC0 | size: GCC allocates a smaller stack frame and removes several iterator spills. | Blocker commit |
 | 43 | `game/gamman` | func_001CBA0C | size: The typed pool insertion omits the original iterator traversal and stack temporaries | Blocker commit |
 | 44 | `mag/magscenecamera` | func_0013DFE0 | sched?: loop vector stores/scheduling and branch delay slots differ | Blocker commit |
+| 45 | `mag/magscene2` | _$_8MagScene | other: 45 instruction edits and 14 relocation differences remain; destructor size is 0x5DC | Blocker commit |
 | 48 | `game/gamsnd` | func_001E6E00 | other?: listener vector copies and distance calculation | Blocker commit |
 | 49 | `game/gamsnd` | func_001E2178 | regs?: list unlink scheduling and register allocation | Blocker commit |
 | 50 | `game/gamman` | func_001C3A48 | bnel: BedPfh asserts jump-threaded and s1/s2 swapped | Blocker commit |
@@ -259,6 +260,7 @@ VU0/COP0 functions are in `notes/IMPOSSIBLE.md` instead.
 | 53 | `game/gamman` | func_001C812C | sched: The item copy uses a stack temporary and the target uses aligned half-record loads. | Blocker commit |
 | 53 | `unk/SctLayer` | func_0017BB50 | sched: 53 edits (51/360 differ, exact 0x5a0 size, 0 relocs differ); float scheduling inter | Blocker commit |
 | 54 | `unk/FshMain` | func_00157230 | sched: s6/s7 swap between D_007812C0 and 0x4D0, f0/f20 loop dist scheduling around sinf/co | attempt.py: 4 tries without gain |
+| 54 | `unk/TskMsgMan` | TskMoveTypeRound__vfunc_04 |  | attempt.py: 4 tries without gain |
 | 56 | `mag/maglifebwnctrl` | MagLifeBwnCtrlModeFind__vfunc_01 | sched: func_00102DC0 tail merge and m_unk26/27 store order (+0xC bytes); short m_unk24 in  | Blocker commit |
 | 56 | `mag/maglifebwnctrl` | MagLifeBwnCtrlModeFollow__vfunc_02 | regs: s2/s3 swap and case 3/4 tail scheduling (+4 bytes) | Blocker commit |
 | 56 | `unk/0018BD94` | func_0018ED44 | regs?: The typed Shift-JIS text renderer remains 56 edits and eight bytes short; canvas lifetime  | Blocker commit |

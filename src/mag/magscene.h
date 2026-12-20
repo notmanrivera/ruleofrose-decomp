@@ -111,6 +111,7 @@ struct MagSceneMapPrefix {
     ~MagSceneMapPrefix();
     operator unsigned char *() { return (unsigned char *)this; }
     operator MagSceneFocusObj *() { return (MagSceneFocusObj *)this; }
+    unsigned char *operator+(int n) { return m_data + n; }
     unsigned char &operator[](int n) { return ((unsigned char *)this)[n]; }
 };
 STATIC_ASSERT(sizeof(MagSceneMapPrefix) == 0x350, MagSceneMapPrefix_size);
