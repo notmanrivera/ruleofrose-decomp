@@ -1541,5 +1541,32 @@ def shape_perm_game_starts_from_the_closest_version():
     assert sp.pick_start(Stub(), [], "unk/t", "f", [], logs.append) == (None, None)
 
 
+@case
+def nm_recheck_resumes_and_verifies_promotions():
+    import tempfile
+    from unittest.mock import patch
+    import nm_recheck as nr
+    block = lambda fn: (f'// NON_MATCHING: 2 edits\n#ifdef NON_MATCHING\nint {fn}() {{ return 1; }}\n'
+                        f'#else\nINCLUDE_ASM("asm/nonmatchings/t", {fn});\n#endif\n')
+    text = block("f") + block("g")
+    with tempfile.TemporaryDirectory() as tmp:
+        root = Path(tmp)
+        src = root / "t.cpp"
+        src.write_text(text, encoding="utf8")
+        with patch.object(nr, "ROOT", root), patch.object(nr.match, "compare") as mock:
+            # Only f passes the individual verification.
+            def check(name, source=None):
+                data = (source or src).read_text(encoding="utf8")
+                ok = 'INCLUDE_ASM("asm/nonmatchings/t", g)' in data
+                return ok, ["  0x00100000 f 0x8  MATCH", "  0x00100008 g 0x8  MATCH"]
+            mock.side_effect = check
+            rows = nr.check_file("t", src, b"v1", [], False)
+            assert [r["result"] for r in rows] == ["object matches", "object verification failed"]
+            assert src.read_text(encoding="utf8") == text and mock.call_count == 3
+            nr.check_file("t", src, b"v1", rows, True)
+            assert src.read_text(encoding="utf8") == nr.promote(text, {"f"})
+            assert mock.call_count == 5
+
+
 if __name__ == "__main__":
     sys.exit(1 if FAILS else 0)
