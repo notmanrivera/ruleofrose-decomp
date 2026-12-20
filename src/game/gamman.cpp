@@ -22,7 +22,6 @@
 #include "sdk/stdio.h"
 #include "mag/magsystem.h"
 struct SndMan;
-class EmyManager;
 extern "C" void func_00135B78(MagScene *);
 extern "C" void func_001E1FA4(GamSndMan *);
 extern "C" void func_001DDC80(GamTrgMan *);
@@ -286,7 +285,7 @@ extern "C" void func_001634D4(EmyManager *, int);
 extern "C" int func_001C7494(GamMan *);
 extern "C" void func_00118880__9MagSystemii(void *, int, int, int *);
 extern "C" void func_0013D52C(MagScene *, float);
-extern "C" void func_00162B68(void *, int, int, int, int, int, const float *, float);
+extern "C" void func_00162B68(EmyManager *, int, int, int, int, int, const float *, float);
 extern "C" unsigned int func_00162C2C(void *, unsigned short, unsigned short, ACHRstat *, unsigned int, int, const float *, unsigned int, int);
 extern "C" int func_001C8604(GamMan *, int *);
 extern "C" void func_001D89C4(ObjStat *, float *);
@@ -366,7 +365,6 @@ extern int D_002B8A10;
 extern int D_002B8BF0;
 extern int D_002B8F50;
 extern GamTaskMan D_007A3D80;
-extern EmyManager D_007B2140;
 extern SndMan D_007B2580;
 // Translated mechanically from m2c drafts: only what matches byte for byte.
 

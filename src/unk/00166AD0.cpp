@@ -74,7 +74,6 @@ extern "C" int func_001442DC(int);
 extern "C" int func_00162B14(...);
 extern "C" int X_func_001680A0(...) asm("func_001680A0");
 extern "C" int func_00180EA8(...);
-extern int D_007B2140;
 extern int D_007B2580;
 
 extern "C" void func_00166AD0(EmyOutView *arg0)

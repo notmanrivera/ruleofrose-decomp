@@ -69,7 +69,6 @@ extern int D_002B8A10;
 extern int D_002B8BF0;
 extern int D_002B8F50;
 extern int D_007A3D80;
-extern int D_007B2140;
 extern int D_007B2580;
 // Translated mechanically from m2c drafts: only what matches byte for byte.
 

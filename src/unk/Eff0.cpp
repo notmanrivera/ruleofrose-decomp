@@ -157,12 +157,11 @@ extern "C" char _vt$13EffBloodStay3[];
 // Translated mechanically from m2c drafts: only what matches byte for byte.
 extern MagScene *D_00298E08;
 extern int D_00308050;
-extern int D_007B2140;
 extern int D_008282A0[];
 extern int D_00828378;
 extern float D_002F1ED0;
 extern "C" void func_0016A594(int, float *);
-extern "C" int func_00163EA0(void *, int, int);
+extern "C" int func_00163EA0(EmyManager *, int, int);
 extern "C" int func_001E4EBC(void *, int, int, float *, int);
 extern "C" void func_00223228(int, int);
 extern "C" int func_00223298(int, float);

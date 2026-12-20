@@ -29,7 +29,6 @@ extern "C" void func_001DC48C(void *theObj, int theId, int theA, int *theOut);
 // where `D_007812C0.m_unq` folds into the symbol's address.
 static inline void *gamSub22220() { GamMan *g = &D_007812C0; return g->m_unq; }
 extern "C" int func_0011CAF8(MagLifePC *self, int theA);
-extern char D_007B2140;
 extern unsigned short D_007A34CC;
 extern short D_007A32CC;
 extern "C" int func_001C898C(GamMan *);

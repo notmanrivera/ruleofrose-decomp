@@ -53,11 +53,10 @@ struct MagSceneStub_169F94 {
 extern MagSceneStub_169F94 D_006FBD80;
 extern const char *D_00298DE8[];
 extern "C" int func_00169B0C(const float *, const float *, float);
-extern int D_007B2140;
 extern "C" void func_001DB520(void *, int, float *);
 extern "C" void attachActor__9MagSystemiii(void *, int, int, int);
 extern "C" void func_00133144(void *, int, int, int, int, unsigned int, float);
-extern "C" EmyMain *func_001636A4(void *, unsigned int);
+extern "C" EmyMain *func_001636A4(EmyManager *, int);
 extern "C" int *func_001D7F48(void *, float *, int);
 extern "C" int func_001D81C4(void *, int, int, int, int, int, int);
 extern "C" void func_001D859C(void *, int);

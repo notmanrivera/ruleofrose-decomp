@@ -42,7 +42,6 @@ extern "C" int func_00163E48(...);
 extern "C" int func_00163E74(...);
 extern "C" int func_001DA074(...);
 extern "C" void func_001DA07C(void *);
-extern EmyManager D_007B2140;
 extern GamTaskMan D_007A3D80;
 extern "C" void func_0014426C(int, int);
 extern "C" float func_00217F10(float, float);

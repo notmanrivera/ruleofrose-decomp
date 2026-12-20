@@ -129,7 +129,6 @@ struct TblSound {
     const char *m_name;
 };
 extern TblSound tbl_sound[] asm("D_002E6978");
-extern char D_007B2140;
 extern "C" void func_001026B0(int theN, int theFade, int theA);
 extern "C" int func_001025C0(unsigned int theN);
 static inline char *getSnd(GamMan *g) { return (char *)g + 0x18E00; }

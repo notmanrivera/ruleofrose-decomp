@@ -32,7 +32,6 @@
 extern BedMemory D_006E9800;
 extern DogActor D_006FE6A0[];
 extern GamTaskMan D_007A3D80;
-extern int D_007B2140;
 extern SndMan D_007B2580;
 extern int D_007B40C0;
 

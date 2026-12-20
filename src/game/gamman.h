@@ -28,6 +28,7 @@ struct GamTrgMan;
 struct GamSndBgm;
 struct DOOR_OBJ_HEAD;
 struct DOOR_OBJ;
+struct EmyManager;
 
 // An item the player carries. 16 bytes, copied with ldl/ldr (aligned to 4).
 struct GamItem {
@@ -373,6 +374,9 @@ STATIC_ASSERT(sizeof(GamMan) == 0x22AC0, GamMan_size);
 
 // The game manager, constructed by the main file's static initialiser.
 extern GamMan D_007812C0;
+// The enemy manager task (emy/emy.h); GamMan creates and removes enemies
+// through it.
+extern EmyManager D_007B2140;
 
 // Still asm (game/gamman.cpp).
 extern "C" int func_001C6C38(GamMan *theGamMan);    // 0-2 or -1: which sound-id column is in use

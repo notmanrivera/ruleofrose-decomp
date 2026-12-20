@@ -27,9 +27,8 @@ struct EffFog3Res {
 };
 
 extern Fog3Entry *X_Fog3_D_00298E18 asm("D_00298E18");
-extern char D_007B2140[];
 extern "C" int func_00163BE4(void *, int);
-extern "C" int func_00163B20(void *, int);
+extern "C" int func_00163B20(EmyManager *, int);
 extern "C" int func_0021B260(int, int);
 extern "C" int func_0021B4F8(int, int);
 extern "C" int func_0021B550(int, int, int);
@@ -562,22 +561,22 @@ extern "C" int func_001726B4()
     for (GamList<ACHRstat *>::iterator it = list->begin(); it != last; ++it) {
         int oid = (*it)->getOID();
         if (((unsigned int)oid >> 23 & 0x1F) == 2) {
-            switch (func_00163BE4(D_007B2140, oid)) {
+            switch (func_00163BE4(&D_007B2140, oid)) {
             case 0:
             case 1:
             case 2:
             case 3:
-                if (func_00163B20(D_007B2140, oid) != 4) {
+                if (func_00163B20(&D_007B2140, oid) != 4) {
                     return 1;
                 }
                 break;
             case 4:
-                if (func_00163B20(D_007B2140, oid) != 6) {
+                if (func_00163B20(&D_007B2140, oid) != 6) {
                     return 1;
                 }
                 break;
             case 5:
-                if (func_00163B20(D_007B2140, oid) != 6) {
+                if (func_00163B20(&D_007B2140, oid) != 6) {
                     return 1;
                 }
                 break;
@@ -605,30 +604,30 @@ extern "C" int func_001727EC()
     for (GamList<ACHRstat *>::iterator it = list->begin(); it != last; ++it) {
         int oid = (*it)->getOID();
         if (((unsigned int)oid >> 23 & 0x1F) == 2) {
-            switch (func_00163BE4(D_007B2140, oid)) {
+            switch (func_00163BE4(&D_007B2140, oid)) {
             case 0:
-                if (func_00163B20(D_007B2140, oid) != 4) {
+                if (func_00163B20(&D_007B2140, oid) != 4) {
                     return 0;
                 }
                 break;
             case 1:
-                if (func_00163B20(D_007B2140, oid) != 4) {
+                if (func_00163B20(&D_007B2140, oid) != 4) {
                     return 0;
                 }
                 break;
             case 2:
-                if (func_00163B20(D_007B2140, oid) != 4) {
+                if (func_00163B20(&D_007B2140, oid) != 4) {
                     return 0;
                 }
                 break;
             case 3:
-                if (func_00163B20(D_007B2140, oid) != 4) {
+                if (func_00163B20(&D_007B2140, oid) != 4) {
                     return 0;
                 }
                 break;
             case 4:
             case 5:
-                if (func_00163B20(D_007B2140, oid) != 6) {
+                if (func_00163B20(&D_007B2140, oid) != 6) {
                     return 0;
                 }
                 break;

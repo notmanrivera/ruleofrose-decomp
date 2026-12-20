@@ -126,7 +126,6 @@ extern void *D_002D90A8[];
 extern int D_002D90E8;
 extern BedMemory D_006E9800;
 extern int D_00725410;
-extern EmyManager D_007B2140;
 
 extern "C" void func_00204BF8()
 {

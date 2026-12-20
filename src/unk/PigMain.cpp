@@ -7,7 +7,6 @@
 #include "sdk/stddef.h"
 #include "unk/001D1BEC.h"
 
-extern EmyManager D_007B2140;
 extern int D_007A3208;
 extern "C" int func_001637CC(EmyManager *, int);
 extern "C" int func_0016976C(const float *, const float *);

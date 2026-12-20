@@ -97,7 +97,6 @@ extern "C" int func_00247F10();
 extern int D_002B8A10[];
 extern MnuRpkInitEnt D_002B8BF0[];
 extern int D_002B8F50;
-extern int D_007B2140;
 extern int D_007B2580;
 // Translated mechanically from m2c drafts: only what matches byte for byte.
 

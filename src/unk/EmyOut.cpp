@@ -31,7 +31,6 @@ extern int D_002F1748[];
 extern int D_002F1750[];
 extern "C" int func_00144244();
 extern "C" void func_0016A7AC(float *);
-extern EmyManager D_007B2140;
 extern "C" void func_001DA228(void *, int, void *);
 extern "C" void func_001DA740(void *, int, ...);
 extern "C" void func_001D89C4(void *, float *);

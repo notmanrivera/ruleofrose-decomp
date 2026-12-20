@@ -22,7 +22,7 @@ extern const char D_002E75F8[];     // "utl/utlbtl.cpp"
 extern "C" {
 int func_00163FF4(void *obj, int a);
 void func_00163F1C(void *obj, int a);
-int func_00163B20(void *obj, int a);
+int func_00163B20(EmyManager *obj, int a);
 void func_001D49D0(GamMan *g, int oid);
 void func_001D5A0C(GamMan *g, float *vec, int oid, int a, int b, int *out);
 void func_001D4A3C(GamMan *g, int oid, int a);
@@ -36,7 +36,6 @@ void func_00234D40(float *origin, float *target);
 void sceVu0SubVector(float *dst, float *a, float *b);
 float func_0026CAD0(float x);
 }
-extern char D_007B2140[];
 
 extern unsigned int D_00308484;     // the random number state
 #define sSeed D_00308484
@@ -67,25 +66,25 @@ extern "C" int func_00103F38()
 // 0x00103F68
 extern "C" int func_00103F68(int a)
 {
-    return func_00163FF4(D_007B2140, a);
+    return func_00163FF4(&D_007B2140, a);
 }
 
 // 0x00103F88
 extern "C" void func_00103F88(int a)
 {
-    func_00163F1C(D_007B2140, a);
+    func_00163F1C(&D_007B2140, a);
 }
 
 // 0x00103FAC
 extern "C" int func_00103FAC(int a)
 {
-    return func_00163B20(D_007B2140, a) == 7;
+    return func_00163B20(&D_007B2140, a) == 7;
 }
 
 // 0x00103FD8
 extern "C" int func_00103FD8(int a)
 {
-    return func_00163B20(D_007B2140, a) == 4;
+    return func_00163B20(&D_007B2140, a) == 4;
 }
 
 // The player's object ID, or 0 (an inline method of GamMan in the game).

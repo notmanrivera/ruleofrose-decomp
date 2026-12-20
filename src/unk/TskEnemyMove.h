@@ -96,7 +96,6 @@ STATIC_ASSERT(sizeof(TskEnemyMoveParam) == 0x60, TskEnemyMoveParam_size);
 extern MagScene D_006FBD80;
 extern DogActor D_006FE6A0[];
 extern GamTaskMan D_007A3D80;
-extern EmyManager D_007B2140;
 extern SndMan D_007B2580;
 extern float D_006E97D8[];
 

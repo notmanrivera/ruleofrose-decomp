@@ -44,7 +44,7 @@ extern int _vt$11GotOutParts;
 extern int _vt$10GotOutTest;
 
 extern "C" int X_dtor_7EmyMain(EmyMain *, int) asm("_$_7EmyMain");
-extern "C" int func_001637CC(void *, int);
+extern "C" int func_001637CC(EmyManager *, int);
 extern "C" int func_00165734(...);
 extern "C" int func_00165794(GotMain *);
 extern "C" int func_00165A68(GotMain *);
@@ -84,7 +84,6 @@ extern "C" int func_00159800(GotObjStatView *);
 extern "C" int func_00159AF8(ACHRstat *);
 
 extern int D_007A3208;
-extern int D_007B2140;
 
 inline GotOutTest::GotOutTest(GotMain *owner)
 {
