@@ -1007,8 +1007,6 @@ INCLUDE_RODATA("asm/nonmatchings/unk/EffWater1", D_002F2FE8);
 
 INCLUDE_RODATA("asm/nonmatchings/unk/EffWater1", D_002F2FF8);
 
-// NON_MATCHING: 12/165 differ, 12 edits
-#ifdef NON_MATCHING
 #include "bed/bedpfh.h"
 #include "utl/filereader.h"
 #include "mag/magscene.h"
@@ -1027,6 +1025,8 @@ struct EffWater1Arg : public Eff0Arg {
 extern int D_00298E0C;
 extern "C" int func_001BE768(const char *);
 
+inline void *operator new(size_t, void *p) { return p; }
+
 extern "C" int EffWater1__vfunc_02(EffWater1 *arg0, EffWater1Arg *arg1)
 {
     if (init__4Eff0P7Eff0Arg(arg0, arg1) == 0) {
@@ -1034,6 +1034,7 @@ extern "C" int EffWater1__vfunc_02(EffWater1 *arg0, EffWater1Arg *arg1)
     }
     {
         FileReader reader;
+        unsigned char reqStorage[sizeof(FileReadReq)] ALIGNED(16);
         BedPfh pfh;
         char path[0x40];
         DogTexInfo *texInfo = &((MagScene *)D_00298E08)->m_tex_info;
@@ -1041,7 +1042,7 @@ extern "C" int EffWater1__vfunc_02(EffWater1 *arg0, EffWater1Arg *arg1)
         int packSize = func_001BE768(path);
         void *packBuf = D_006E9800.alloc(packSize, -1);
         memset(packBuf, 0, packSize);
-        FileReadReq req;
+        FileReadReq &req = *new (reqStorage) FileReadReq;
         req.m_name = path;
         req.m_size = packSize;
         req.m_unk08 = 1;
@@ -1075,9 +1076,6 @@ extern "C" int EffWater1__vfunc_02(EffWater1 *arg0, EffWater1Arg *arg1)
     }
     return 1;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/unk/EffWater1", EffWater1__vfunc_02);
-#endif
 
 extern "C" int liveExec__9EffWater1(EffWater1 *arg0)
 {
