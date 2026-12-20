@@ -30,7 +30,6 @@ extern int D_002F1740[];
 extern int D_002F1748[];
 extern int D_002F1750[];
 extern "C" int func_00144244();
-extern "C" void func_0016A7AC(float *);
 extern "C" void func_001DA228(void *, int, void *);
 extern "C" void func_001DA740(void *, int, ...);
 extern "C" void func_001D89C4(void *, float *);
@@ -39,11 +38,9 @@ extern "C" void func_00162B50(EmyManager *, int);
 extern "C" void func_001F5680(int, unsigned int);
 extern "C" int func_001DC48C(void *, int, int, unsigned short *);
 extern "C" void func_001CC250(GamMan *, int, unsigned int, unsigned short, int, int);
-extern "C" void func_00169810(int, unsigned int);
 extern "C" int func_001E5E58(void *, int, int, void *);
 extern "C" int func_001E5660(void *, int, int, void *);
 static inline void *getGamSnd(GamMan *g) { return g->m_snd; }
-extern "C" int func_00169BAC(int, int, void *, float, float);
 extern "C" void func_001DA130(void *, int, int);
 extern "C" int func_00104394(int, int, int);
 static inline float wrap_angle(float a)
@@ -90,8 +87,6 @@ extern "C" void func_00166AD0(EmyOut *);
 extern "C" void func_00168478(EmyOut *);
 extern "C" void func_00168520(EmyOut *);
 extern "C" void func_0016913C(EmyOut *);
-extern "C" int func_00169A98(void *, void *, float);
-extern "C" void func_0016A6B4(void *);
 extern "C" float func_0026CB00(float, float);
 extern "C" void func_001DA130(void *, int, int);
 
@@ -401,14 +396,14 @@ extern "C" void func_00166004(EmyMain *self)
 
     func_00165280(self, (float *)&stack);
     func_0016A6B4(&stack.sp10);
-    func_00169A98(&stack, &stack.sp10, 60.0f);
+    func_00169A98((const float *)&stack, &stack.sp10, 60.0f);
 }
 
 int EmyMain::isPlayerOrDogNear()
 {
     int pcOid = D_007812C0.m_pc ? D_007812C0.m_pc->m_oid : 0;
-    int r1 = func_00169BAC(0, pcOid, m_objStat, 60.0f, 6.2831853f);
-    int r2 = func_00169BAC(0, D_007812C0.m_dog->m_oid, m_objStat, 60.0f, 6.2831853f);
+    int r1 = func_00169BAC(60.0f, 6.2831853f, 0, pcOid, (ACHRstat *)m_objStat);
+    int r2 = func_00169BAC(60.0f, 6.2831853f, 0, D_007812C0.m_dog->m_oid, (ACHRstat *)m_objStat);
     return (r1 != 0) | (r2 != 0);
 }
 

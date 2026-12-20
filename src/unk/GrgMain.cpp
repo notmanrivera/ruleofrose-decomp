@@ -154,7 +154,6 @@ extern "C" int X_dtor_7EmyMain(EmyMain *, int) asm("_$_7EmyMain");
 extern "C" int func_0010423C(int, int);
 extern "C" int func_00118FEC__9MagSystem(void *);
 extern "C" int func_001679B4(EmyOut *, int, int, float, float);
-extern "C" int func_0016976C(const float *, const float *);
 extern "C" int *func_001D7F48(void *, float *, int);
 extern "C" void func_001E9A3C(void *, int, int, float *, int, float, float);
 extern "C" int func_00154408(GrgMain *);
@@ -164,8 +163,6 @@ extern "C" int func_00166AD0(...);
 extern "C" int func_00166DA4(EmyOut *, int);
 extern "C" int func_00166F50(EmyOut *, int, float);
 extern "C" int func_001680A0(EmyOut *, int, int);
-extern "C" int func_0016968C(void *, int);
-extern "C" int func_00169BAC(float, float, int, void *, void *);
 extern "C" void func_001D23F8(GamMan *, unsigned int, int);
 extern "C" void func_001DA228(ACHRstat *, int, void *);
 extern "C" void func_001DA740(ACHRstat *, int, void *);
@@ -494,7 +491,7 @@ extern "C" int func_00154584(GrgMain *self)
         if (self->m_unk238 == 1) {
             func_001DA228((ACHRstat *)self->m_objStat, 0x5F, &dist);
             obj = (((GrgWrdGlobal *)&D_007812C0)->m_unk22090 != 0) ? ((GrgWrdGlobal *)&D_007812C0)->m_unk22090->m_objStat100 : 0;
-            if (func_00169BAC(dist, 3.1415926218032837f, 1, obj, self->m_objStat) != 0) {
+            if (func_00169BAC(dist, 3.1415926218032837f, 1, (unsigned int)obj, (ACHRstat *)self->m_objStat) != 0) {
                 self->m_unk234 = 0;
                 return 1;
             }
@@ -519,9 +516,9 @@ extern "C" int func_00154668(GrgMain *self)
     }
     func_001DA228((ACHRstat *)self->m_objStat, 0x5F, &dist);
     obj0 = (((GrgWrdGlobal *)&D_007812C0)->m_unk22090 != 0) ? ((GrgWrdGlobal *)&D_007812C0)->m_unk22090->m_objStat100 : 0;
-    r0 = func_00169BAC(dist, 3.1415926218032837f, 1, obj0, self->m_objStat);
+    r0 = func_00169BAC(dist, 3.1415926218032837f, 1, (unsigned int)obj0, (ACHRstat *)self->m_objStat);
     obj1 = (((GrgWrdGlobal *)&D_007812C0)->m_unk22094 != 0) ? ((GrgWrdGlobal *)&D_007812C0)->m_unk22094->m_objStat100 : 0;
-    r1 = func_00169BAC(dist, 3.1415926218032837f, 1, obj1, self->m_objStat);
+    r1 = func_00169BAC(dist, 3.1415926218032837f, 1, (unsigned int)obj1, (ACHRstat *)self->m_objStat);
     return (r0 != 0) | (r1 != 0);
 }
 
@@ -577,7 +574,7 @@ int GrgOutCatch::exec()
             } else {
                 anim = 0xD;
             }
-            if (func_00169BAC(50.0f, 0.7853981405496597f, 0, (void *)self->m_targetOid, (void *)self->m_objStat) != 0) {
+            if (func_00169BAC(50.0f, 0.7853981405496597f, 0, self->m_targetOid, (ACHRstat *)self->m_objStat) != 0) {
                 func_001680A0(self, anim, 0);
                 ret = 9;
                 self->m_step = 1;

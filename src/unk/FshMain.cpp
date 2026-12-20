@@ -194,11 +194,9 @@ void *operator new(unsigned int size);
 extern "C" int X_dtor_7EmyMain(EmyMain *, int) asm("_$_7EmyMain");
 extern "C" int func_0010423C(int, int);
 extern "C" float func_001044B8(float, float);
-extern "C" int func_00169BAC(int, int, void *, float, float);
 extern "C" void func_001DA228(ACHRstat *, int, void *);
 extern "C" int func_001442A4(void);
 extern "C" int func_00144244(void);
-extern "C" int func_001693EC(EmyOut *, int, int, int);
 extern "C" void func_001570FC(FshOutAtk *self);
 extern "C" int func_00157230(FshOutAtk *, int, void *);
 extern "C" int func_00165280(FshMain *, void *);
@@ -219,10 +217,6 @@ extern "C" int func_001679B4(EmyOut *, int, int, float, float);
 extern "C" int func_001680A0(EmyOut *, int, int);
 extern "C" int func_001682B0(...);
 extern "C" int func_001689E8(EmyOut *);
-extern "C" int func_001694CC(EmyOut *, int);
-extern "C" int func_0016968C(void *, int);
-extern "C" int func_00169A98(void *, void *, float);
-extern "C" int func_0016A6B4(void *);
 struct SndMan;
 extern "C" int func_00180CA8(SndMan *, int);
 extern "C" int func_00180EEC(void *, int, int);
@@ -523,7 +517,7 @@ call_trg:
     }
     {
         register float pi1 PS2_REG("$f13") = 3.1415926218032837f;
-        r1 = func_00169BAC(mode, oid, self->m_objStat, dist, pi1);
+        r1 = func_00169BAC(dist, pi1, mode, oid, (ACHRstat *)self->m_objStat);
     }
     oid = 0;
     if (((FshWrdGlobal *)&D_007812C0)->m_dog != 0) {
@@ -531,7 +525,7 @@ call_trg:
     }
     {
         register float pi2 PS2_REG("$f13") = 3.1415926218032837f;
-        r2 = func_00169BAC(mode, oid, self->m_objStat, dist, pi2);
+        r2 = func_00169BAC(dist, pi2, mode, oid, (ACHRstat *)self->m_objStat);
     }
     return (r1 != 0) | (r2 != 0);
 }
@@ -554,7 +548,7 @@ extern "C" int func_0015640C(FshMain *self)
     radius = func_001D4A3C(&D_007812C0, self->m_id, 0);
     pc = ((FshWrdGlobal *)&D_007812C0)->m_pc;
     target = (pc != 0) ? (int)pc->m_objStat100 : 0;
-    return func_00169A98(&stack, &stack.sp10, radius + func_001D4A3C(&D_007812C0, target, 0) + 10.0f);
+    return func_00169A98((const float *)&stack, &stack.sp10, radius + func_001D4A3C(&D_007812C0, target, 0) + 10.0f);
 }
 
 extern "C" int func_001564C0(FshMain *self)
@@ -1118,7 +1112,6 @@ void FshOutWalk::enter()
 #ifdef NON_MATCHING
 extern "C" void func_001577F8(FshOutWalk *, int);
 extern "C" void func_001670DC(FshOutWalk *, float *, float);
-extern "C" int func_0016976C(const float *, const float *);
 extern "C" float func_001D7DE4(void *, float *);
 
 extern "C" int FshOutWalk__vfunc_03(FshOutWalk *self)

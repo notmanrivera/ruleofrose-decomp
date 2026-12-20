@@ -11,7 +11,6 @@ extern "C" int func_0015130C(NorMain *);
 extern "C" int func_00151314(NorMain *);
 extern "C" int func_00151328(NorMain *);
 extern "C" void func_001DA228(ACHRstat *, int, void *);
-extern "C" int func_00169BAC(float, float, int, int, void *);
 struct NorStateTable {
     unsigned char m_unk00;
     unsigned char m_count;
@@ -70,7 +69,6 @@ void *operator new(unsigned int size);
 extern "C" void func_001DA740(ACHRstat *, int, void *);
 extern "C" void X_dtor_7EmyMain(EmyMain *, int) asm("_$_7EmyMain");
 extern "C" int func_00166198(...);
-extern "C" int func_0016968C(void *, int);
 extern "C" int func_0022B3D8(void *, const char *);
 
 extern "C" void func_00150B24(NorMain *self, const NorInitParam *arg1)
@@ -349,13 +347,13 @@ extern "C" int func_00151328(NorMain *self)
     } else {
         oid = 0;
     }
-    r1 = func_00169BAC(dist, 3.1415926f, 1, oid, self->m_objStat);
+    r1 = func_00169BAC(dist, 3.1415926f, 1, oid, (ACHRstat *)self->m_objStat);
     if (D_007812C0.m_dog != 0) {
         oid = D_007812C0.m_dog->m_oid;
     } else {
         oid = 0;
     }
-    r2 = func_00169BAC(dist, 3.1415926f, 1, oid, self->m_objStat);
+    r2 = func_00169BAC(dist, 3.1415926f, 1, oid, (ACHRstat *)self->m_objStat);
     return (r1 != 0) | (r2 != 0);
 }
 

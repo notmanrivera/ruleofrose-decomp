@@ -167,6 +167,26 @@ extern "C" int __6EmyOutiPvP7EmyMain(EmyOut *self, int theId, void *theObjStat, 
 // Length of a 3-vector (unk/001693A4.cpp; name: Duet 2026-12).
 float emyVecLength3(float *theVec);
 
+// Helpers shared by the enemy files, defined in unk/001693A4.cpp.
+struct ACHRstat;
+extern "C" int func_001693A4(EmyOut *theOut);
+extern "C" int func_001693EC(EmyOut *theOut, int theWaitMin, int theWaitMax, int theVoice);
+extern "C" int func_001694CC(EmyOut *theOut, int theVoice);
+extern "C" int func_0016968C(EmyBrain *theBrain, int theInput);
+extern "C" int func_001696FC(EmyBrain *theBrain, int theInput);
+extern "C" int func_0016976C(const float *thePos1, const float *thePos2);
+extern "C" int func_00169810(unsigned int theOid, unsigned int theObjOid);
+extern "C" void func_00169A68(float *theA, float *theB);
+extern "C" int func_00169A98(const float *thePos1, const float *thePos2, float theDist);
+extern "C" int func_00169B0C(const float *thePos1, const float *thePos2, float theDist);
+extern "C" int func_00169BAC(float theDist, float theAngle, int theCheckAngle, unsigned int theOid, ACHRstat *theStat);
+extern "C" int func_00169F94(unsigned int theOid, int theNum, unsigned int theTargetOid, float theDist);
+extern "C" int func_0016A1DC(unsigned int theOid, int theNum, unsigned int theTargetOid, float theDist);
+extern "C" int func_0016A424(float (*thePoints)[3], int theNum, unsigned int theTargetOid, float theDist);
+extern "C" void func_0016A594(unsigned int theOid, float *theOut);
+extern "C" void func_0016A6B4(float *theOut);
+extern "C" void func_0016A7AC(float *theOut);
+
 struct EmyOut3C : public EmyOut {
     int m_unk38;                        // +0x38
     int m_unk3C;                        // +0x3C

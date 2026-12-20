@@ -7,6 +7,7 @@
 #include "mag/magscene.h"
 #include "game/gamman.h"
 #include "sdk/string.h"
+#include "emy/emy.h"
 extern "C" void func_00174BB0(EffGeneric1 *, EffGenericChunk *);
 extern "C" void func_00174BD8(EffGeneric1 *, EffUvTrack *);
 struct EffBg1TexTrack;
@@ -160,7 +161,6 @@ extern int D_00308050;
 extern int D_008282A0[];
 extern int D_00828378;
 extern float D_002F1ED0;
-extern "C" void func_0016A594(int, float *);
 extern "C" int func_00163EA0(EmyManager *, int, int);
 extern "C" int func_001E4EBC(void *, int, int, float *, int);
 extern "C" void func_00223228(int, int);

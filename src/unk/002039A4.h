@@ -54,8 +54,6 @@ void func_0020E63C(void *, int);
 int func_00180CA8(SndMan *, int);
 int func_00180EA8(SndMan *, int);
 int func_0010423C(int, int);
-int func_00169A98(const float *, const float *, float);
-void func_0016A594(int, float *);
 void func_001C0D44(GamMan *);
 void func_001C0D70(GamMan *);
 void func_0020E664(void *);

@@ -6,7 +6,6 @@
 #include "mag/magsystem.h"
 extern "C" int func_00118FEC__9MagSystem(void *sys);
 extern "C" int func_00119090__9MagSystem(void *sys);
-extern "C" int func_00169F94(unsigned int oid, int hitType, unsigned int targetOid, float range);
 static inline unsigned int HfmInRange(int n, int lo, int hi)
 {
     if (n < lo) return 0;
@@ -27,7 +26,6 @@ extern int _vt$9HfmOutWin;
 extern int _vt$10HfmOutTest;
 struct HfmMain;
 struct HfmOutBitten;
-extern "C" int func_001693EC(EmyOut *out, int a, int b, int c);
 extern "C" int func_00145814(HfmMain *self);
 extern "C" int func_001FAC60(unsigned int kind, int oid, int a, int b, int c, unsigned int target, int d);
 struct HfmOutRide;
@@ -35,7 +33,6 @@ extern "C" int func_001442DC(int id);
 extern "C" int func_00144308(int v);
 extern "C" int func_00167D88(EmyOut *out, float *pos, float dist);
 extern "C" int func_0017C340(void *map, float *pos, void *cells, int mode, float r, float h);
-extern "C" int func_001694CC(EmyOut *out, int snd);
 extern "C" int func_001680A0(EmyOut *out, int mtn, int flg);
 extern "C" void func_00147A28(HfmOutRide *self);
 extern "C" void func_00147E04(HfmOutRide *self);
@@ -271,11 +268,6 @@ extern "C" int func_00167D88(EmyOut *, float *, float);
 extern "C" float func_00167E38(EmyOut *);
 extern "C" int func_001680A0(EmyOut *, int, int);
 extern "C" int func_001682B0(EmyOut *);
-extern "C" int func_001693EC(EmyOut *, int, int, int);
-extern "C" int func_001694CC(EmyOut *, int);
-extern "C" int func_0016968C(void *, int);
-extern "C" void func_00169810(int, unsigned int);
-extern "C" int func_00169BAC(float, float, int, int, void *);
 extern "C" int func_00176CC8(void *, void *);
 extern "C" int func_0017C340(void *, float *, void *, int, float, float);
 extern "C" int func_00180EA8(void *, int);
@@ -897,7 +889,7 @@ extern "C" void func_00145788(HfmMain *self)
     if (D_007A3350 != 0) {
         v = D_007A3350->m_oid;
     }
-    func_00169BAC(f, 3.14159265f, 1, v, self->m_objStat);
+    func_00169BAC(f, 3.14159265f, 1, v, (ACHRstat *)self->m_objStat);
 }
 
 extern "C" int HfmMain__vfunc_07(void)
@@ -962,7 +954,7 @@ int HfmOutWalk::exec()
                 if (D_007A3350 != 0) {
                     v = D_007A3350->m_oid;
                 }
-                if (func_00169BAC(114.9999924f, 6.283185124397278f, 0, v, (void *)self->m_objStat) == 0) {
+                if (func_00169BAC(114.9999924f, 6.283185124397278f, 0, v, (ACHRstat *)self->m_objStat) == 0) {
                     func_001670DC(self, sp, 0.0f);
                     self->setStep(1);
                     break;
@@ -995,7 +987,6 @@ int HfmOutWalk::exec()
 extern "C" int func_00166B74(EmyOut *out, float *pos);
 extern "C" int func_001DA228(void *obj, int kind, void *out);
 extern "C" float func_001044B8(float minVal, float maxVal);
-extern "C" int func_0016976C(const float *a, const float *b);
 static inline void HfmCopyVec4(float *dst, const float *src) { int n = 4; while (n--) *dst++ = *src++; }
 extern "C" void func_00145A10(HfmOutWalk *self, float *out)
 {
@@ -1190,7 +1181,7 @@ extern "C" int HfmOutSlap__vfunc_03(HfmOutSlap *self)
     }
     case 2:
         if (HfmAnimDone(self, &D_007812C0) != 0) {
-            if (func_00169BAC(91.99999237060547f, 1.0471974611282349f, 1, self->m_targetOid, (void *)self->m_objStat) != 0 &&
+            if (func_00169BAC(91.99999237060547f, 1.0471974611282349f, 1, self->m_targetOid, (ACHRstat *)self->m_objStat) != 0 &&
                 func_0010423C(0, 0x63) < 0x32) {
                 self->m_unk38++;
                 if (self->m_unk40 == 0x15) {
@@ -1328,7 +1319,6 @@ int HfmOutWalk2::exec()
 #ifdef NON_MATCHING
 extern "C" int func_00166B74(EmyOut *self, float *pos);
 extern "C" float func_001044B8(float a, float b);
-extern "C" int func_0016976C(const float *p1, const float *p2);
 
 static inline void HfmWalk2CopyVec4(float *dst, const float *src)
 {
@@ -1765,7 +1755,7 @@ extern "C" void func_00147A28(HfmOutRide *self)
         if ((float)HfmInRange(self->m_unk48, 0x1B, 0x20) == 0.0f) {
             return;
         }
-        if (func_00169BAC(60.0f, 0.78539814f, 1, self->m_targetOid, (void *)self->m_objStat) == 0) {
+        if (func_00169BAC(60.0f, 0.78539814f, 1, self->m_targetOid, (ACHRstat *)self->m_objStat) == 0) {
             return;
         }
         int off = 0x12540;
@@ -2094,7 +2084,7 @@ extern "C" void func_00148620(HfmOutRide *self)
 
     if (HfmAnimDone(self, &D_007812C0) == 0) {
         if ((float)HfmInRange(self->m_unk48, 0xF, 0x13) != 0.0f &&
-            func_00169BAC(90.4999924f, 0.78539814f, 1, self->m_targetOid, (void *)self->m_objStat) != 0) {
+            func_00169BAC(90.4999924f, 0.78539814f, 1, self->m_targetOid, (ACHRstat *)self->m_objStat) != 0) {
             int off = 0x12540;
             MagScene *scene = (MagScene *)((char *)&D_006E9840 + off);
             if (!(bool)func_0013166C(scene, 0x16, 0) && !D_007812C0.chkSysFlg(0x2000)) {

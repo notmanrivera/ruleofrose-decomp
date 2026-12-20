@@ -9,7 +9,6 @@
 
 extern int D_007A3208;
 extern "C" int func_001637CC(EmyManager *, int);
-extern "C" int func_0016976C(const float *, const float *);
 extern "C" int func_0010423C(int, int);
 extern "C" void func_001DA228(ACHRstat *, int, void *);
 
@@ -84,8 +83,6 @@ extern "C" int func_00166198(PigMain *);
 extern "C" int func_00166AD0(...);
 extern "C" int func_00166EB4(void *, int);
 extern "C" int func_00166F50(EmyOut *, int, float);
-extern "C" int func_0016968C(void *, int);
-extern "C" int func_001696FC(void *, int);
 extern "C" void func_001680A0(EmyOut *, int, int);
 extern "C" int func_0015ACA0(PigMain *);
 extern "C" int func_0015AD18(PigMain *);
@@ -539,7 +536,6 @@ extern "C" int func_0015ACA0(PigMain *self)
 #ifdef NON_MATCHING
 #define M2C_FIELD(expr, type, offset) (*(type)((char *)(expr) + (offset)))
 extern "C" int Xiiii_func_001680A0(int, int, int) asm("func_001680A0");
-extern "C" int func_00169BAC(int, int, void *, float, float);
 static inline int PigHasBit0(PigObjStatView *s)
 {
     int v = s->m_partsFlags & 1;
@@ -576,8 +572,8 @@ extern "C" int func_0015AD18(PigMain *self)
     }
     mode = 0;
 call_trg:
-    int r1 = func_00169BAC(mode, D_007812C0.m_pc ? D_007812C0.m_pc->m_oid : 0, self->m_objStat, dist, 3.1415926218032837f);
-    int r2 = func_00169BAC(mode, D_007812C0.m_dog ? D_007812C0.m_dog->m_oid : 0, self->m_objStat, dist, 3.1415926218032837f);
+    int r1 = func_00169BAC(dist, 3.1415926218032837f, mode, D_007812C0.m_pc ? D_007812C0.m_pc->m_oid : 0, (ACHRstat *)self->m_objStat);
+    int r2 = func_00169BAC(dist, 3.1415926218032837f, mode, D_007812C0.m_dog ? D_007812C0.m_dog->m_oid : 0, (ACHRstat *)self->m_objStat);
     return (r1 != 0) | (r2 != 0);
 }
 #else
@@ -947,8 +943,6 @@ static inline int PigAnimDone(EmyOut *self)
 // NON_MATCHING: 97/206 differ, 11 relocs differ (size 0x338, game 0x33C), 34 edits
 #ifdef NON_MATCHING
 class TskEnemyMove;
-extern "C" int func_001694CC(EmyOut *, int);
-extern "C" int func_00169F94(unsigned int, int, unsigned int, float);
 extern "C" void func_001FAC60(unsigned int, void *, int, int, int, unsigned int, int);
 extern "C" int PigOutTackle__vfunc_03(PigOutTackle *self)
 {

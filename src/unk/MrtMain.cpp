@@ -248,7 +248,7 @@ extern "C" int func_0014D384(MrtMain *self)
     if (D_007A3350 != 0) {
         target = D_007A3350->m_oid;
     }
-    return func_00169BAC(1, target, self->m_objStat, 10.0f, 6.283185124397278f);
+    return func_00169BAC(10.0f, 6.283185124397278f, 1, target, (ACHRstat *)self->m_objStat);
 }
 
 void MrtOutYyy::enter()

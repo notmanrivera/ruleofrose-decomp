@@ -19,9 +19,6 @@ extern "C" int *func_001D7F48(GamMan *, float *, int);
 extern "C" int func_001F603C(int, int, int, int, float, float, int);
 extern "C" float sinf(float);
 extern "C" float cosf(float);
-extern "C" int Xiffii_func_00169BAC(int, float, float, int, ACHRstat *) asm("func_00169BAC");
-extern "C" void func_0016A6B4(float *);
-extern "C" void func_0016A7AC(float *);
 extern "C" void func_00166DA4(EmyOutView *, int);
 extern "C" void func_001685C0(EmyOutView *, int, int);
 extern char D_006FE6A0 [];
@@ -114,7 +111,6 @@ extern "C" void func_00166C8C(EmyOutView *arg0, float *arg1) {
     arg1[1] = sp[1];
 }
 
-extern "C" int Xffiii_func_00169BAC(float, float, int, int, ACHRstat *) asm("func_00169BAC");
 extern "C" int func_0010423C(int, int);
 extern "C" void func_00166DA4(EmyOutView *arg0, int arg1)
 {
@@ -128,8 +124,8 @@ extern "C" void func_00166DA4(EmyOutView *arg0, int arg1)
     if (rate < 0x63) {
         register float f60 PS2_REG("$f21") = 60.0f;
         register float f2pi PS2_REG("$f20") = 6.283185124397278f;
-        if (Xffiii_func_00169BAC(f60, f2pi, 0, pc, temp_a2) == 0) {
-            if (Xffiii_func_00169BAC(f60, f2pi, 0, dog, self->m_achr) != 0 ||
+        if (func_00169BAC(f60, f2pi, 0, pc, temp_a2) == 0) {
+            if (func_00169BAC(f60, f2pi, 0, dog, self->m_achr) != 0 ||
                 func_0010423C(0, 0x63) >= rate) {
                 self->m_targetKind = one;
                 self->m_targetOid = dog;
@@ -442,7 +438,7 @@ extern "C" int func_001679B4(EmyOutView *arg0, unsigned int arg1, int arg2, floa
         ((EmyMain *)arg0->m_owner)->m_moveTask->stop();
         return 2;
     }
-    if (Xiffii_func_00169BAC(arg2, fparg0, fparg1, arg1, arg0->m_achr) != 0) {
+    if (func_00169BAC(fparg0, fparg1, arg2, arg1, arg0->m_achr) != 0) {
         ((EmyMain *)arg0->m_owner)->m_moveTask->stop();
         return 1;
     }

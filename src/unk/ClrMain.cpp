@@ -13,14 +13,10 @@ extern SndMan D_007B2580;
 extern const int D_002EF898[];
 extern const int D_002EF8B0[];
 extern "C" void func_00166C8C(EmyOutView *, float *);
-extern "C" int func_001694CC(EmyOut *, int);
-extern "C" int func_001693EC(int, int, int, int);
 extern "C" int func_00180EA8(SndMan *, int);
 extern "C" void func_001F627C(unsigned int, int, int, int, float, float, const char *);
-extern "C" int func_0016A424(float (*)[3], int, unsigned int, float);
 extern "C" void func_001FAC60(unsigned int, void *, int, int, int, unsigned int, int);
 extern "C" float func_001D4A3C(GamMan *, unsigned int, int *);
-extern "C" int func_00169B0C(const float *, const float *, float);
 extern int D_00298DD0;
 
 struct ClrVtblEntry {
@@ -231,9 +227,6 @@ extern "C" void func_00166DA4(EmyOut *, int);
 extern "C" int func_00166F50(EmyOut *, int, float);
 extern "C" int func_001679B4(EmyOut *, int, int, float, float);
 extern "C" void func_001680A0(EmyOut *, int, int);
-extern "C" int func_0016968C(void *, int);
-extern "C" int func_00169BAC(int, int, void *, float, float);
-extern "C" void func_0016A6B4(float *);
 extern "C" void func_00176CC8(void *, void *);
 extern "C" void func_001D89C4(void *, float *);
 extern "C" void func_001D8A8C(void *, float *);
@@ -553,7 +546,7 @@ extern "C" int func_0014E38C(ClrMain *self)
     if (D_007A3350 != 0) {
         var_a1 = D_007A3350->m_oid;
     }
-    return func_00169BAC(1, var_a1, self->m_objStat, 0.0f, 2.356194317340851f);
+    return func_00169BAC(0.0f, 2.356194317340851f, 1, var_a1, (ACHRstat *)self->m_objStat);
 }
 
 extern "C" int func_0014E3D0(ClrMain *self, float *pos, int delay, int duration, int kind, float radius)
@@ -911,7 +904,7 @@ extern "C" int ClrOutMove__vfunc_03(ClrOutMove *self)
             self->stopVoice();
             self->m_seHandle = func_001694CC(self, D_002EF8B0[func_0010423C(0, 3)]);
         } else if (self->m_waitTimer > 10) {
-            func_001693EC((int)self, 4, 20, D_002EF898[func_0010423C(0, 5)]);
+            func_001693EC(self, 4, 20, D_002EF898[func_0010423C(0, 5)]);
         }
         if (self->m_waitTimer < 0) {
             ((ClrMain *)self->m_owner)->m_phase = 2;

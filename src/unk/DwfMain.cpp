@@ -191,13 +191,6 @@ extern "C" void func_001682B0(EmyOut *);
 extern "C" void func_001683E8(EmyOutView *);
 extern "C" void func_001687BC(EmyOut *, int, int);
 extern "C" void func_00168844(EmyOut *);
-extern "C" int func_001694CC(EmyOut *, int);
-extern "C" int func_0016968C(void *, int);
-extern "C" int func_001696FC(void *, int);
-extern "C" int func_0016976C(const float *, const float *);
-extern "C" int func_00169810(unsigned int, unsigned int);
-extern "C" int func_00169BAC(int, int, void *, float, float);
-extern "C" int func_00169F94(unsigned int, unsigned short, unsigned int, float);
 extern "C" float func_001D7DE4(GamMan *, float *);
 extern "C" void func_001DA228(ACHRstat *, int, void *);
 extern "C" void func_001DA740(ACHRstat *, int, void *);
@@ -763,7 +756,7 @@ extern "C" int func_0015CF30(DwfMain *self)
     }
     {
         register float pi1 PS2_REG("$f13") = 3.1415926218032837f;
-        r1 = func_00169BAC(mode, targetId, self->m_objStat, sp0, pi1);
+        r1 = func_00169BAC(sp0, pi1, mode, targetId, (ACHRstat *)self->m_objStat);
     }
     targetId = 0;
     p = *(DwfActorPtr **)((char *)&D_007812C0 + 0x22094);
@@ -772,7 +765,7 @@ extern "C" int func_0015CF30(DwfMain *self)
     }
     {
         register float pi2 PS2_REG("$f13") = 3.1415926218032837f;
-        r2 = func_00169BAC(mode, targetId, self->m_objStat, sp0, pi2);
+        r2 = func_00169BAC(sp0, pi2, mode, targetId, (ACHRstat *)self->m_objStat);
     }
     return (r1 != 0) | (r2 != 0);
 }
@@ -2052,7 +2045,7 @@ extern "C" int func_0015F37C(DwfOutAtkNear *self)
     case 2: {
         register float range PS2_REG("$f12") = self->m_range;
         register float angle PS2_REG("$f13") = 0.7853981405496597f;
-        if (func_00169BAC(1, self->m_targetOid, (void *)self->m_objStat, range, angle) != 0) {
+        if (func_00169BAC(range, angle, 1, self->m_targetOid, (ACHRstat *)self->m_objStat) != 0) {
             if (func_0015F744(self) != 0) {
                 self->m_step = 1;
             } else {

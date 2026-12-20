@@ -56,10 +56,6 @@ extern "C" int func_00166128(GotMain *);
 extern "C" int func_00166198(GotMain *);
 extern "C" int func_00166AD0(...);
 extern "C" int func_001685C0(EmyOut *, int, int);
-extern "C" int func_0016968C(void *, int);
-extern "C" int func_001696FC(void *, int);
-extern "C" int func_0016976C(const float *, const float *);
-extern "C" int func_00169BAC(int, int, void *, float, float);
 extern "C" void func_001DA228(ACHRstat *, int, void *);
 extern "C" int func_001DC48C(void *, unsigned short, int, void *);
 extern "C" int func_0010423C(int, int);
@@ -531,13 +527,13 @@ call_trg:
     } else {
         oid = 0;
     }
-    r1 = func_00169BAC(mode, oid, self->m_objStat, dist, 3.1415926218032837f);
+    r1 = func_00169BAC(dist, 3.1415926218032837f, mode, oid, (ACHRstat *)self->m_objStat);
     if (D_007812C0.m_dog != 0) {
         oid = D_007812C0.m_dog->m_oid;
     } else {
         oid = 0;
     }
-    r2 = func_00169BAC(mode, oid, self->m_objStat, dist, 3.1415926218032837f);
+    r2 = func_00169BAC(dist, 3.1415926218032837f, mode, oid, (ACHRstat *)self->m_objStat);
     return (r1 != 0) | (r2 != 0);
 }
 #else

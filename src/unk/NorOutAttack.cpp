@@ -14,7 +14,6 @@ static inline DogActor *NorGetActor(int base, int idx)
 {
     return &((NorActorSlot *)(idx * 0x4D0 + base))->m_actor;
 }
-extern "C" int func_00169A98(const float *, const float *, float);
 extern "C" int func_001E5250(void *, int, int, float *, int, int);
 extern "C" int func_001513EC(EmyMain *);
 extern "C" void func_00166C8C(EmyOut *, float *);
@@ -67,12 +66,6 @@ extern "C" int func_00167D88(EmyOut *, void *, float);
 extern "C" float func_00167E38(EmyOut *);
 extern "C" int func_001680A0(EmyOut *, int, int);
 extern "C" int func_001682B0(EmyOut *);
-extern "C" int func_001693EC(EmyOut *, int, int, int);
-extern "C" int func_001694CC(EmyOut *, int);
-extern "C" int func_0016976C(void *, void *);
-extern "C" int func_00169BAC(int, int, void *, float, float);
-extern "C" int func_00169F94(unsigned int, int, unsigned int, float);
-extern "C" int func_0016A1DC(unsigned int, int, unsigned int, float);
 extern "C" int func_0017C340(void *, void *, void *, int, float, float);
 extern "C" float func_001D7DE4(void *, void *);
 extern "C" int func_001FAC60(unsigned int, int, int, int, int, unsigned int, int);
@@ -617,7 +610,7 @@ extern "C" void func_00152748(NorOutAttack *incoming)
     }
     if (!NorAnimDone(&D_007812C0, self)) {
         float active = (float)NorInRange(self->m_unk48, 21, 25);
-        if (active != 0.0f && func_00169BAC(1, self->m_targetOid, (void *)self->m_objStat, 80.0f, 0.7853981633974483f)) {
+        if (active != 0.0f && func_00169BAC(80.0f, 0.7853981633974483f, 1, self->m_targetOid, (ACHRstat *)self->m_objStat)) {
             int motion = (int)&D_006E9840 + 0x12540;
             unsigned int worldFlags = *(unsigned int *)((char *)&D_007812C0 + 0x21F48);
             if (!(bool)func_0013166C(motion, 22, 0) && !(worldFlags & 0x2000) && (worldFlags & 4)) {

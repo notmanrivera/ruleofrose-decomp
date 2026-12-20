@@ -145,12 +145,6 @@ extern "C" int func_00166DA4(EmyOut *, int);
 extern "C" int func_00166F50(EmyOut *, int, float);
 extern "C" int func_001679B4(EmyOut *, int, int, float, float);
 extern "C" int func_001680A0(EmyOut *, int, int);
-extern "C" int func_001693EC(EmyOut *, int, int, int);
-extern "C" int func_001694CC(EmyOut *, int);
-extern "C" int func_0016968C(void *, int);
-extern "C" int func_00169BAC(float, float, int, void *, void *);
-extern "C" int func_00169F94(unsigned int, unsigned short, unsigned int, float);
-extern "C" int func_0016A7AC(void *);
 extern "C" int func_00180EEC(void *, int, int);
 extern "C" int func_001DA228(void *, int, void *);
 extern "C" int func_001F13A8(int, int, int, int, float, float, float);
@@ -388,7 +382,7 @@ extern "C" int func_0014A268(BdsMain *self)
 
     func_001DA228(self->m_objStat, 0x5F, &dist);
     obj = (D_007A3350 != 0) ? (void *)D_007A3350->m_oid : 0;
-    return func_00169BAC(dist, 3.1415926218032837f, 1, obj, self->m_objStat);
+    return func_00169BAC(dist, 3.1415926218032837f, 1, (unsigned int)obj, (ACHRstat *)self->m_objStat);
 }
 
 void BdsOutWalk::enter()
@@ -459,7 +453,6 @@ INCLUDE_RODATA("asm/nonmatchings/unk/BdsMain", D_002EF598);
 // NON_MATCHING: 2/172 differ, 5 edits
 #ifdef NON_MATCHING
 extern "C" float func_001044B8(float, float);
-extern "C" int func_0016976C(const float *, const float *);
 static inline void BdsCopyVec4(float *dst, const float *src) { int n = 4; while (n--) *dst++ = *src++; }
 extern "C" void func_0014A450(BdsOutWalk *self, float *out)
 {
@@ -695,7 +688,7 @@ extern "C" int BdsOutAtk__vfunc_03(BdsOutAtk *self)
 {
     switch (self->m_step) {
     case 0:
-        if (func_00169BAC(150.0f, 1.0471974909305573f, 1, (void *)self->m_targetOid, (void *)self->m_objStat) != 0) {
+        if (func_00169BAC(150.0f, 1.0471974909305573f, 1, self->m_targetOid, (ACHRstat *)self->m_objStat) != 0) {
             self->m_owner->m_moveTask->stop();
             int anim;
             if (func_0010423C(0, 0x63) < 0x42) {

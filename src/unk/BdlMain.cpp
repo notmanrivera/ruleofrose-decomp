@@ -105,10 +105,6 @@ extern "C" int func_00166DA4(EmyOut *, int);
 extern "C" int func_00166F50(EmyOut *, int, float);
 extern "C" int func_001679B4(EmyOut *, int, int, float, float);
 extern "C" int func_001680A0(EmyOut *, int, int);
-extern "C" int func_001693EC(EmyOut *, int, int, int);
-extern "C" int func_0016968C(void *, int);
-extern "C" int func_00169BAC(float, float, int, void *, void *);
-extern "C" int func_0016A7AC(void *);
 extern "C" void func_001DA228(ACHRstat *, int, void *);
 extern "C" int func_001F13A8(int, int, int, int, float, float, float);
 extern "C" int func_001F603C(int, int, int, int, float, float, int);
@@ -325,7 +321,7 @@ extern "C" int func_0014B910(BdlMain *self)
 
     func_001DA228((ACHRstat *)self->m_objStat, 0x5F, &dist);
     obj = (D_007A3350 != 0) ? (void *)D_007A3350->m_oid : 0;
-    return func_00169BAC(dist, 3.1415926218032837f, 1, obj, self->m_objStat);
+    return func_00169BAC(dist, 3.1415926218032837f, 1, (unsigned int)obj, (ACHRstat *)self->m_objStat);
 }
 
 void BdlOutWalk::enter()
@@ -394,7 +390,6 @@ INCLUDE_RODATA("asm/nonmatchings/unk/BdlMain", D_002EF640);
 // NON_MATCHING: 8/177 differ, 11 edits
 #ifdef NON_MATCHING
 extern "C" float func_001044B8(float, float);
-extern "C" int func_0016976C(const float *, const float *);
 static inline void BdlCopyVec4(float *dst, const float *src) { int n = 3; do { *dst++ = *src++; } while (n-- != 0); }
 extern "C" void func_0014BAF8(BdlOutWalk *self, float *out)
 {

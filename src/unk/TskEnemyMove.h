@@ -122,9 +122,6 @@ void func_00163EE4(EmyManager *, unsigned int, int);
 void func_0016404C(EmyManager *, unsigned int);
 void func_001640AC(EmyManager *, unsigned int, int);
 int func_001640E8(EmyManager *);
-int func_00169A98(const float *, const float *, float);
-int func_00169F94(unsigned int, unsigned short, unsigned int, float);
-void func_0016A594(unsigned int, float *);
 
 // SctMap / SctLayer navigation.
 void func_0017C340(SctMap *, float *, SctCell **, int, float, float);

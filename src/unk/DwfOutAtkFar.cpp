@@ -10,7 +10,6 @@ extern "C" void func_001D89C4(ObjStat *, float *);
 struct EmyOutView;
 extern GamTaskMan D_007A3D80;
 extern "C" void func_00160998(DwfOutAtkFar *, int *);
-extern "C" int func_00169BAC(int, int, void *, float, float);
 extern "C" void func_001DA740(ACHRstat *, int, void *);
 extern "C" void func_001683E8(EmyOutView *);
 static inline int DwfAnimDone(GamMan *world, EmyOut *obj)
@@ -46,7 +45,6 @@ extern "C" void func_00166EB4(EmyOut *, int);
 extern "C" int func_00166F50(EmyOut *, int, float);
 extern "C" void func_001680A0(EmyOut *, int, int);
 extern "C" void func_001687BC(EmyOut *, int, int);
-extern "C" int func_001694CC(EmyOut *, int);
 extern "C" void func_00180EEC(void *, int, int);
 extern "C" void func_001DA228(ACHRstat *, int, void *);
 
@@ -107,7 +105,7 @@ extern "C" int DwfOutAtkFar__vfunc_03(DwfOutAtkFar *self)
             register float dist PS2_REG("$f12") = 150.0f;
             register int mode PS2_REG("$4") = 1;
             register float angle PS2_REG("$f13") = 0.39269906282424927f;
-            if (func_00169BAC(mode, self->m_targetOid, (void *)self->m_objStat, dist, angle) != 0) {
+            if (func_00169BAC(dist, angle, mode, self->m_targetOid, (ACHRstat *)self->m_objStat) != 0) {
                 func_00160998(self, &ret);
             } else if (DwfAnimDone(&D_007812C0, self)) {
                 if (self->m_unk3C >= 3 || func_0010423C(0, 0x63) >= 0x28) {
@@ -184,7 +182,6 @@ void DwfOutStared::enter()
 #ifdef NON_MATCHING
 struct DwfAchrView { unsigned char m_pad[0x3EC]; int m_unk3EC; };
 extern const int D_002F1070[];
-extern "C" int func_001693EC(EmyOut *, int, int, int);
 extern "C" int func_00144244(void);
 extern "C" int DwfOutStared__vfunc_03(DwfOutStared *self)
 {
