@@ -169,9 +169,9 @@ extern "C" int func_0015FF54(DwfOutAtkNear *);
 extern "C" int func_001636E4(EmyManager *, int);
 extern "C" int func_001637CC(EmyManager *, int);
 extern "C" int func_00165734(void);
-extern "C" int func_00165794(DwfMain *);
+extern "C" int func_00165794(EmyMain *);
 extern "C" int func_00165A68(DwfMain *);
-extern "C" int func_00165AA8(DwfMain *);
+extern "C" int func_00165AA8(EmyMain *);
 extern "C" int func_00165D38(DwfMain *);
 extern "C" int func_00165D7C(EmyMain *);
 extern "C" int func_00166004(DwfMain *);
@@ -182,6 +182,7 @@ extern "C" void func_00166B74(EmyOutView *, float *);
 extern "C" void func_00166DA4(EmyOut *, int);
 extern "C" void func_00166EB4(EmyOutView *, int);
 extern "C" int func_00166F50(EmyOut *, int, float);
+extern "C" void func_001670DC(EmyOutView *, float *, float);
 extern "C" int func_001679B4(EmyOut *, int, int, float, float);
 extern "C" void func_001682B0(EmyOut *);
 extern "C" void func_001683E8(EmyOutView *);
@@ -702,6 +703,16 @@ static inline int DwfHasBit0(DwfObjStatView *s)
 {
     int v = s->m_partsFlags & 1;
     return v != 0;
+}
+
+static inline int DwfHasPartObj(const DwfObjStatView *s, int mask)
+{
+    return (s->m_partsFlags & mask) != 0;
+}
+
+static inline int DwfHasItemA2E(int oid)
+{
+    return func_001CBEDC(&D_007812C0, oid) == 0xA2E;
 }
 
 // NON_MATCHING: 68/83 differ (size 0x14C, game 0x15C), 23 edits
@@ -1511,7 +1522,157 @@ INCLUDE_RODATA("asm/nonmatchings/unk/DwfMain", D_002F0E80);
 
 INCLUDE_RODATA("asm/nonmatchings/unk/DwfMain", D_002F0E90);
 
-INCLUDE_ASM("asm/nonmatchings/unk/DwfMain", DwfOutWalk__vfunc_03);
+extern "C" int DwfOutWalk__vfunc_03(DwfOutWalk *self)
+{
+    float basePos[4];
+    float curPos[4];
+    float targetPos[4];
+    int held;
+
+    self->m_timer++;
+    switch (self->m_step) {
+    case 0: {
+        func_001DA228((ACHRstat *)self->m_objStat, 0x59, basePos);
+        targetPos[0] = basePos[0] + (float)func_0010423C(-500, 500);
+        {
+            int rz = func_0010423C(-500, 500);
+            targetPos[1] = basePos[1];
+            targetPos[2] = basePos[2] + (float)rz;
+        }
+        targetPos[1] = func_001D7DE4(&D_007812C0, basePos);
+        int ok;
+        if (func_0016976C(basePos, targetPos) != 0) {
+            func_00166B74((EmyOutView *)self, curPos);
+            float dx = curPos[0] - targetPos[0];
+            if ((dx < 0.0f ? -dx : dx) > 100.0f) {
+                float dz = curPos[2] - targetPos[2];
+                if ((dz < 0.0f ? -dz : dz) > 100.0f) {
+                    ok = 1;
+                } else {
+                    ok = 0;
+                }
+            } else {
+                ok = 0;
+            }
+        } else {
+            ok = 0;
+        }
+        if (ok) {
+            func_001670DC((EmyOutView *)self, targetPos, 0.0f);
+            func_0015EAA8(self, 1);
+        } else {
+            if (self->m_type == 2) {
+                func_00168844(self);
+            } else {
+                func_001682B0(self);
+            }
+            func_0015EAA8(self, 2);
+        }
+        break;
+    }
+    case 1:
+        if (self->m_moveResult != 0) {
+            self->m_owner->m_moveTask->stop();
+            func_0015EAA8(self, 0);
+            if (self->m_type == 2) {
+                func_00168844(self);
+            } else {
+                func_001682B0(self);
+            }
+        }
+        break;
+    case 2:
+        if (self->m_timer >= 20) {
+            int r = func_0010423C(0, 99);
+            if (r < 50) {
+                func_0015EAA8(self, 0);
+            } else if (r < 60) {
+                int mot;
+                if (DwfHasPartObj((DwfObjStatView *)self->m_objStat, 8) &&
+                    DwfHasPartObj((DwfObjStatView *)self->m_objStat, 0x10)) {
+                    mot = 0xA;
+                } else {
+                    if (self->m_type == 2) {
+                        func_001DA228((ACHRstat *)self->m_objStat, 0x67, &held);
+                        if (DwfHasItemA2E(held)) {
+                            mot = 0x4F;
+                            goto play2;
+                        }
+                    }
+                    mot = 0x14;
+                }
+            play2:
+                func_001687BC(self, mot, 0);
+                func_0015EAA8(self, 3);
+            } else {
+                self->m_timer = 10;
+            }
+        }
+        break;
+    case 3:
+        if (DwfAnimDone(&D_007812C0, self)) {
+            func_0015EAA8(self, 0);
+            if (self->m_type == 2) {
+                func_00168844(self);
+            } else {
+                func_001682B0(self);
+            }
+        }
+        break;
+    case 4:
+        if (DwfAnimDone(&D_007812C0, self)) {
+            int mot;
+            func_0015EAA8(self, 5);
+            if (DwfHasPartObj((DwfObjStatView *)self->m_objStat, 8) &&
+                DwfHasPartObj((DwfObjStatView *)self->m_objStat, 0x10)) {
+                mot = 0xA;
+            } else {
+                if (self->m_type == 2) {
+                    func_001DA228((ACHRstat *)self->m_objStat, 0x67, &held);
+                    if (DwfHasItemA2E(held)) {
+                        mot = 0x4D;
+                        goto play4;
+                    }
+                }
+                mot = 0x17;
+            }
+        play4:
+            func_001687BC(self, mot, 0x100);
+        }
+        break;
+    case 5:
+        if (self->m_timer >= 60) {
+            if (func_0010423C(0, 99) < 30) {
+                int mot;
+                func_0015EAA8(self, 6);
+                if (self->m_type == 2) {
+                    func_001DA228((ACHRstat *)self->m_objStat, 0x67, &held);
+                    if (DwfHasItemA2E(held)) {
+                        mot = 0x4E;
+                        goto play5;
+                    }
+                }
+                mot = 0x18;
+            play5:
+                func_001687BC(self, mot, 0);
+            } else {
+                self->m_timer = 0;
+            }
+        }
+        break;
+    case 6:
+        if (DwfAnimDone(&D_007812C0, self)) {
+            func_0015EAA8(self, 0);
+            if (self->m_type == 2) {
+                func_00168844(self);
+            } else {
+                func_001682B0(self);
+            }
+        }
+        break;
+    }
+    return -1;
+}
 
 void DwfOutWalk::exit()
 {
@@ -1589,16 +1750,6 @@ void DwfOutPickup::enter()
 INCLUDE_RODATA("asm/nonmatchings/unk/DwfMain", D_002F0EC0);
 
 INCLUDE_RODATA("asm/nonmatchings/unk/DwfMain", D_002F0ED0);
-
-static inline int DwfHasPartObj(const DwfObjStatView *s, int mask)
-{
-    return (s->m_partsFlags & mask) != 0;
-}
-
-static inline int DwfHasItemA2E(int oid)
-{
-    return func_001CBEDC(&D_007812C0, oid) == 0xA2E;
-}
 
 extern "C" int DwfOutPickup__vfunc_03(DwfOutPickup *self)
 {
