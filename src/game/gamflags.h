@@ -2,7 +2,9 @@
 #define GAME_GAMFLAGS_H
 
 struct MagGameState {
-    unsigned char m_unk00[0x54];
+    unsigned char m_unk00[0x44];
+    int m_unk44;
+    unsigned char m_unk48[0x0C];
     int m_unk54;
     unsigned char m_unk58[0x04];
     int m_unk5C;

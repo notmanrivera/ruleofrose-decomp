@@ -47,7 +47,6 @@ extern const char D_002F8A90[];
 extern const char D_002F8AB8[];
 extern const char D_002F8AE8[];
 
-extern "C" int func_0017F8FC(SndMan *, int);
 extern "C" int func_001A1430(MnuMcd *);
 extern "C" int func_001A1468(MnuMcd *);
 extern "C" int func_001A1574(MnuMcd *, unsigned char *) ASM_NOTHROW;

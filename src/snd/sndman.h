@@ -55,6 +55,7 @@ struct SndMan {
 STATIC_ASSERT(sizeof(SndMan) == 0x1B40, SndMan_size);
 
 extern "C" SndSlot *func_0017F584(SndMan *, int);
+extern "C" int func_0017F8FC(SndMan *theMan, int theId);
 extern "C" int func_0017F9AC(SndMan *, int);
 extern "C" void func_0017FA90(SndMan *, int);
 extern "C" SndSlot *func_0017FB5C(SndMan *);

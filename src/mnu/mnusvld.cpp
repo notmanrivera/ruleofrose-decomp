@@ -39,7 +39,6 @@ extern "C" void func_00135088(MagScene *, int, int, int, int);
 extern "C" void func_0013511C(MagScene *, int, int, int, int);
 extern "C" void func_001351B0(MagScene *, int, int);
 extern "C" void func_00135594(MagScene *, int);
-extern "C" int func_0017F8FC(SndMan *, int);
 extern "C" int func_00187464(MsgWin *);
 extern "C" int func_001874AC(MsgWin *);
 extern "C" int func_0018BCC0(MnuRpk *, int);

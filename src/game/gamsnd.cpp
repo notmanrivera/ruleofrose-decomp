@@ -30,7 +30,6 @@ int func_001C6C28(GamMan *);
 GamTrgMapInfo *func_0017EA44(void *, int);
 void func_001DBA3C(GamMapObj *, unsigned int, float *, int);
 int func_0017F5E8(SndMan *, int);
-int func_0017F8FC(SndMan *, int);
 int func_0017FD58(SndMan *, char *, int, int, int);
 int func_0017FF58(SndMan *, float, int, int, int, int);
 void func_00180078(SndMan *, int, int);

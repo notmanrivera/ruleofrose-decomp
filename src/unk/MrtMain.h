@@ -122,7 +122,6 @@ void _$_7EmyMain(EmyMain *, int);
 void func_00166AD0(EmyOut *);
 int func_00166F50(EmyOut *, int, float);
 void func_001680A0(EmyOut *, int, int);
-int func_0017F8FC(SndMan *, int);
 
 
 void func_001E9A3C(void *, unsigned int, int, float *, int, float, float);

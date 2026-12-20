@@ -1,4 +1,5 @@
 #include "include_asm.h"
+#include "snd/sndman.h"
 #include "unk/mnuBase.h"
 #include "bed/bedpfh.h"
 #include "bed/bedpad.h"
@@ -35,12 +36,10 @@ extern "C" int func_00134CD0(int, unsigned int, int, int, int, int);
 extern int D_002F80F0;
 struct PBookPageLabel { char text[3]; };
 extern "C" int func_001874AC(int);
-extern "C" int func_0017F8FC(int, int);
 extern "C" int func_00198318(int, int);
 extern "C" void func_00197F18(MnuPBook *, int, int);
 extern "C" void func_001985B0(int, unsigned int);
 extern "C" int func_001351B0(int, unsigned int, int);
-extern int D_007B2580;
 static inline int PBookButton(unsigned int buttons, int bit)
 {
     return (buttons >> bit) & 1;
@@ -1064,7 +1063,7 @@ extern "C" int exec__6MnuMapP6BedPad(MnuMap *arg0, BedPad *arg1)
                 func_00194FA4(arg0);
                 func_00131184(arg0->m_scene, 0xF, 7, 0);
                 arg0->m_unk134 = 0;
-                func_0017F8FC((int)&D_007B2580, 5);
+                func_0017F8FC(&D_007B2580, 5);
                 arg0->m_state = 2;
                 break;
             }
@@ -1097,7 +1096,7 @@ extern "C" int exec__6MnuMapP6BedPad(MnuMap *arg0, BedPad *arg1)
     case 4:
         if (func_00195430(arg0, arg1) == 0) {
             func_001311BC(arg0->m_scene, 0xF, 7, 0);
-            func_0017F8FC((int)&D_007B2580, 2);
+            func_0017F8FC(&D_007B2580, 2);
             func_001351B0(arg0->m_scene, (unsigned int)arg0->m_unk144, 1);
             func_00195B78(arg0, 0);
             arg0->m_state = 5;
@@ -1190,8 +1189,7 @@ extern "C" int Xii_func_00195A34(MnuMap *) asm("func_00195A34");
 extern "C" int Xii_func_00196760(MnuMap *) asm("func_00196760");
 extern "C" int Xiii_func_0019586C(MnuMap *, void *) asm("func_0019586C");
 extern MnuMapEntry D_0029BFB8[];
-extern "C" void PBookMoveSoundC(int, int) asm("func_0017F8FC");
-static inline void PBookMoveSound(int sound, int code) { PBookMoveSoundC(sound, code); }
+static inline void PBookMoveSound(SndMan *sound, int code) { func_0017F8FC(sound, code); }
 extern "C" int func_00195430(MnuMap *arg0, BedPad *arg1)
 {
     struct { float sp0; float sp4; } stack;
@@ -1239,7 +1237,7 @@ extern "C" int func_00195430(MnuMap *arg0, BedPad *arg1)
 turn:
         arg0->m_state = 6;
         arg0->m_flags = temp_a1 | var_v0;
-        PBookMoveSound((int)&D_007B2580, 4);
+        PBookMoveSound(&D_007B2580, 4);
         goto update;
         } else {
             if ((temp_v1 >> 15) != 0) {
@@ -1270,13 +1268,13 @@ turn:
                 arg0->m_state = 6;
                 arg0->m_flags = temp_a0_2 | 0x200002;
 confirm:
-                PBookMoveSound((int)&D_007B2580, 4);
+                PBookMoveSound(&D_007B2580, 4);
                 goto update;
             }
             goto movement;
             {
 fail:
-                PBookMoveSound((int)&D_007B2580, 3);
+                PBookMoveSound(&D_007B2580, 3);
                 goto update;
             }
         }
@@ -1932,7 +1930,6 @@ extern "C" void func_00197D28(MnuPBook *);
 extern "C" int func_001D44E4(int);
 extern "C" int func_00197A74(MnuPBook *, BedPad *);
 static inline bool PBookStateReady(int object) { return func_00131550(object) >= 5; }
-extern int D_007B2580;
 static inline PBookSaveData *PBookStateObject1(PBookSysWork *game) { return game->m_save1; }
 static inline unsigned int *PBookStateObject2(PBookSysWork *game) { return game->m_save2; }
 static inline void PBookStateSetPage(PBookSaveData *object, int value) { object->m_page = value; }
@@ -1998,7 +1995,7 @@ extern "C" int exec__8MnuPBookP6BedPad(MnuPBook *arg0, BedPad *arg1)
     case 3:
         if (func_00197A74(arg0, arg1) == 0) {
             func_001311BC(arg0->m_scene, 0xF, 7, 0);
-            func_0017F8FC((int)&D_007B2580, 2);
+            func_0017F8FC(&D_007B2580, 2);
             func_001C5094(&D_007812C0, 4, 0, 0);
             func_001351B0(arg0->m_scene, (unsigned int)arg0->m_unk134, 1);
             arg0->m_state = 4;
@@ -2072,7 +2069,7 @@ extern "C" int func_00197A74(MnuPBook *arg0, BedPad *arg1)
                 }
                 func_00197F18(arg0, var_a1_2, 1);
                 arg0->m_flags |= 0x100002;
-                func_0017F8FC((int)&D_007B2580, 8);
+                func_0017F8FC(&D_007B2580, 8);
                 func_001985B0((int)arg0, -0x63U);
             } else if ((((arg1->m_press >> 7) & 1 & 0xFFFF) || arg1->getLeftX() <= -0.75f) && func_00198318((int)arg0, 0)) {
                 temp_v1_2 = (unsigned int)arg0->m_curPage;
@@ -2084,7 +2081,7 @@ extern "C" int func_00197A74(MnuPBook *arg0, BedPad *arg1)
                 func_00197F18(arg0, var_a1, 0);
                 arg0->m_curPage -= 2;
                 arg0->m_flags |= 0x80002;
-                func_0017F8FC((int)&D_007B2580, 8);
+                func_0017F8FC(&D_007B2580, 8);
                 func_001985B0((int)arg0, -0x63U);
             }
         }

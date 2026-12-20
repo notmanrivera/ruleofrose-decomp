@@ -18,7 +18,6 @@ void func_00134A00(MagScene *theScene, unsigned int theWin, int theX, int theY, 
 void func_00134AB8(MagScene *theScene, unsigned int theWin, int theW, int theH);
 void func_001351B0(MagScene *theScene, unsigned int theWin, int theFlag);
 void func_00135594(MagScene *theScene, unsigned int theWin);
-int func_0017F8FC(SndMan *theSnd, int theId);
 void func_0018741C(MnuMsgWin *theWin);
 void func_00187464(MnuMsgWin *theWin);
 void func_001874AC(MnuMsgWin *theWin);

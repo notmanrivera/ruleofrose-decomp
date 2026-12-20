@@ -5,75 +5,16 @@
 #include "unk/001B64C4.h"
 #include "unk/0020ED9C.h"
 #include "mag/magsystem.h"
-extern "C" void func_001D5DA0(GamMan *, int);
-extern "C" void func_001D3588(GamMan *);
-extern "C" void func_0017756C(void *, int);
-extern "C" void func_001C7A4C(GamMan *, unsigned short);
-extern "C" void func_001C9784(GamMan *, unsigned short);
-extern "C" int func_001DBFA0(void *, unsigned short);
-extern "C" int func_001BFFCC(int, int);
-extern "C" int func_001C020C(int, int);
-extern "C" int func_001BE084(int);
-extern "C" void func_001BDC54(int);
-extern "C" void func_0018BC18(char *, int);
-extern "C" void func_00183B24(char *, int);
-extern "C" void func_0017762C(void *);
-extern "C" int func_00143D7C(char *, char *, int);
-extern "C" void func_001CC250(GamMan *, int, int, int, int, int);
-extern "C" int func_0017EA44(void *, int);
-extern "C" int func_001DB8E8(char *, int, int);
-extern int D_00298EE0;
-extern int D_006E9640;
-extern "C" int func_001D2B10(int, unsigned int);
-extern "C" int func_001D89C4(int, int);
-extern "C" int func_001DB7CC(int, int);
-extern "C" void func_001331F4(void *, int, int, int, int, int, float);
-extern "C" void GamSndMan__vfunc_01(void *, int);
-extern "C" void func_001DD3EC(void *, int);
-extern "C" float func_0010A650__8DogActor(void *);
-extern "C" void *bsearch(const void *, const void *, unsigned int, unsigned int, int (*)(const void *, const void *));
-extern "C" int func_001C0534(int, unsigned int);
+#include "snd/sndman.h"
+#include "game/gamflags.h"
 int cmpU16(unsigned short *, unsigned short *);   // unk/001BE2CC.cpp
-extern "C" int func_001D966C(int);
-extern "C" int func_001C0148(int, int);
-extern "C" void func_00176CC8(void *, void *);
-extern "C" void func_001CBA0C(GamMan *, void *, int);
-extern int D_002B8C90;
-extern "C" void func_001348B0(void *, int);
-extern "C" void func_00135594(void *, int);
-extern "C" void func_00191D20(void *, int, int);
-extern "C" void func_00191D74(void *, int, int);
-extern "C" int func_001E7D7C(void *, int);
-extern "C" int isWindowOpen__8MagScenei(void *, int);
 extern "C" int func_001DC48C(void *, int, int, int *);
-extern "C" int func_001DD00C(void *, int, int);
+extern "C" int func_001DD00C(GamUnqMan *, unsigned short, unsigned int);
 extern int D_002B8870;
-extern "C" void func_00191BA8(char *, int, int, int);
-extern "C" void func_00191C64(char *, int, int, int);
-extern "C" void setActorLight__9MagSystemii(void *, int, int);
-extern "C" void ror_assert(const char *, int, const char *);
-extern "C" void func_001CB01C(GamMan *, int);
-extern "C" void func_001CDF5C(GamMan *, int, int);
-extern "C" void func_0018BD94(char *);
-extern int D_006FE6A0;
-extern char *D_007B205C;
-extern char D_006FBD80[];
-extern "C" float func_00217F10(float, float);
-extern const char D_002FB330[];
-extern const char D_002FB350[];
-extern int D_002B89E0;
-extern int D_006FE04C;
-extern int D_00727BD0;
-extern int D_002B8A10;
-extern int D_002B8BF0;
-extern int D_002B8F50;
-extern int D_007A3D80;
-extern int D_007B2580;
 // Translated mechanically from m2c drafts: only what matches byte for byte.
 
 extern "C" int func_001C9198(GamMan *, GamItemStock);
 extern "C" void func_0018F0EC(MnuRpk *, int, int, int);
-extern "C" int func_0017F8FC(int,int);
 extern "C" void func_0013511C(MagScene *, int, int, int, int);
 extern "C" void func_001351B0(MagScene *, int, int);
 extern "C" void func_00135088(MagScene *, int, int, int, int);
@@ -115,12 +56,12 @@ extern "C" int func_001B64C4(MnuItemView *arg0, const BedPad *arg1) {
     case 6:
         if ((arg1->m_dpadRepeat & 0x10) && ((choice = &arg0->m_choice0, *choice) == 1)) {
             var_s3 = 1;
-            func_0017F8FC((int)&D_007B2580, 1);
+            func_0017F8FC(&D_007B2580, 1);
             *choice = 0;
         }
         if ((arg1->m_dpadRepeat & 0x40) && ((choice = &arg0->m_choice0, *choice) == 0)) {
             var_s3 |= 2;
-            func_0017F8FC((int)&D_007B2580, 1);
+            func_0017F8FC(&D_007B2580, 1);
             *choice = 1;
         }
         temp_a1 = arg1->m_trigger;
@@ -151,11 +92,11 @@ extern "C" int func_001B64C4(MnuItemView *arg0, const BedPad *arg1) {
                     arg0->m_unk246C = temp_s2;
                 }
             }
-            func_0017F8FC((int)&D_007B2580, 4);
+            func_0017F8FC(&D_007B2580, 4);
             arg0->m_subState = 7U;
         }
         if (var_s3 & 8) {
-            func_0017F8FC((int)&D_007B2580, 3);
+            func_0017F8FC(&D_007B2580, 3);
             goto block_35;
         }
         break;
@@ -242,7 +183,6 @@ extern char boardName[] asm("D_002B8878");
 extern char boardPack[] asm("D_002B8598");
 extern char boardTable[] asm("D_002B8810");
 extern char boardItems[] asm("D_002B8740");
-extern int *D_007B2060;
 extern "C" int ba3_func_001CF7D0(...) asm("func_001CF7D0");
 extern "C" int ba3_func_001AEE8C(...) asm("func_001AEE8C");
 extern "C" int ba3_func_0018BCC0(...) asm("func_0018BCC0");
@@ -333,7 +273,7 @@ extern "C" int func_001BA3A0(MnuItemView *arg0, const BedPad *arg1) {
     case 2:
         arg0->m_subState = 3U;
         temp_s1 = (int)&D_007812C0 + 0x22220;
-        ba3_func_00131184(arg0->m_unk1B5C + 0x12540, *(int *)(D_007B205C + 0x164), 7, 0);
+        ba3_func_00131184(arg0->m_unk1B5C + 0x12540, D_007B205C->m_unk164, 7, 0);
         temp_s0_2 = ba3_func_001B1B34(arg0, arg0->m_curSlot) & 0xFFFF;
         ba3_func_001DC48C(temp_s1, temp_s0_2, 0x42, (int)&sp0);
         ba3_func_001DC48C(temp_s1, temp_s0_2, 0x25, (int)&sp4);
@@ -360,7 +300,7 @@ extern "C" int func_001BA3A0(MnuItemView *arg0, const BedPad *arg1) {
             func_001C5094(&D_007812C0, 2, 0, 0);
             ba3_func_00131184((int) temp_s0_3, 0xA, 7, 0);
             ba3_func_00135088((int) temp_s0_3, arg0->m_texHandle, 0xA, 0, 0x80);
-            if (!(D_007B2060[1] & 0x10000000) || (arg0->m_unk246C == 1)) {
+            if (!(D_007B2060->m_flags & 0x10000000) || (arg0->m_unk246C == 1)) {
                 func_001C5094(&D_007812C0, 8, 1, 0);
                 func_001C5094(&D_007812C0, 4, 1, 0);
             }
@@ -390,7 +330,6 @@ INCLUDE_ASM("asm/nonmatchings/unk/001B64C4", func_001BA8E4);
 #include "msg/msgman.h"
 #include "sdk/stdio.h"
 extern "C" int func_001D83D0(GamMan *, int, int, int);
-extern int *D_007B2060; //
 extern "C" void func_001BAFF4(MnuItemView *self)
 {
     int i;
@@ -401,7 +340,9 @@ extern "C" void func_001BAFF4(MnuItemView *self)
     for (i = 0; func_001D83D0(&D_007812C0, 0x63, i, 0) != -1; i++) {
         unsigned int bit = func_001D83D0(&D_007812C0, 0x63, i, 3);
         if (bit != (unsigned int)-1) {
-            int mask = D_007B2060[bit >> 5] & (1 << (bit & 0x1F));
+            // m_words[bit >> 5], written as pointer + index: the indexed form
+            // swaps the operands of the add.
+            int mask = *(D_007B2060->m_words + (bit >> 5)) & (1 << (bit & 0x1F));
             int ok = mask != 0;
             int cond = (i != 0) ? ok : 1;
             if (cond) {
@@ -418,7 +359,6 @@ extern "C" void func_001BAFF4(MnuItemView *self)
 
 // NON_MATCHING: 220/226 differ, 29 relocs differ (size 0x388, game 0x3C4), 86 edits
 #ifdef NON_MATCHING
-extern "C" void b12_func_0017F8FC(int,int) asm("func_0017F8FC");
 extern "C" void b12_func_0018F1F4(MnuRpk *,int,int,int,int,int,int,int) asm("func_0018F1F4");
 extern "C" void b12_func_0018F41C(MnuRpk *,int,int) asm("func_0018F41C");
 extern "C" void b12_func_0018F4A0(MnuRpk *,int,int,int,int) asm("func_0018F4A0");
@@ -508,7 +448,7 @@ extern "C" int func_001BB12C(MnuItemView *arg0, int arg1)
             if (temp_v0 == -3) {
                 var_a1_3 = 2;
 block_16:
-                b12_func_0017F8FC((int)&D_007B2580, var_a1_3);
+                func_0017F8FC(&D_007B2580, var_a1_3);
                 arg0->m_subState = 0xC;
                 goto block_22;
             }
@@ -562,7 +502,6 @@ INCLUDE_ASM("asm/nonmatchings/unk/001B64C4", func_001BBCFC);
 
 // NON_MATCHING: 232/238 differ, 25 relocs differ (size 0x3B8, game 0x3F0), 102 edits
 #ifdef NON_MATCHING
-extern "C" void c370_func_0017F8FC(int,int) asm("func_0017F8FC");
 extern "C" void c370_func_0018F0EC(MnuRpk *,int,int,int) asm("func_0018F0EC");
 extern "C" void c370_func_0018F41C(MnuRpk *,int,int) asm("func_0018F41C");
 extern "C" int c370_func_001B1B34(MnuItemView *,int) asm("func_001B1B34");
@@ -599,12 +538,12 @@ extern "C" int func_001BC370(MnuItemView *arg0, const BedPad *arg1)
     case 6:
         if ((arg1->m_dpadRepeat & 0x10) && (arg0->m_choice1 == 1)) {
             var_s3 = 1;
-            c370_func_0017F8FC((int)&D_007B2580, 1);
+            func_0017F8FC(&D_007B2580, 1);
             arg0->m_choice1 = 0;
         }
         if ((arg1->m_dpadRepeat & 0x40) && (arg0->m_choice1 == 0)) {
             var_s3 |= 2;
-            c370_func_0017F8FC((int)&D_007B2580, 1);
+            func_0017F8FC(&D_007B2580, 1);
             arg0->m_choice1 = 1;
         }
         temp_a1 = arg1->m_trigger;
@@ -630,11 +569,11 @@ block_16:
             arg0->m_choice1 = 1;
         }
         if (var_s3 & 4) {
-            c370_func_0017F8FC((int)&D_007B2580, 4);
+            func_0017F8FC(&D_007B2580, 4);
             arg0->m_subState = 7U;
         }
         if (var_s3 & 8) {
-            c370_func_0017F8FC((int)&D_007B2580, 3);
+            func_0017F8FC(&D_007B2580, 3);
         case 10:
             arg0->m_subState = 0xCU;
         }
@@ -705,8 +644,8 @@ extern "C" int func_001BC760()
 {
     int r = -1;
 
-    if (*(int *)(D_007B205C + 0x54) == 2) {
-        r = *(int *)(D_007B205C + 0x44);
+    if (D_007B205C->m_unk54 == 2) {
+        r = D_007B205C->m_unk44;
         if (r == 0xA00) {
             r = -1;
         }
@@ -760,7 +699,7 @@ extern "C" void func_001BC790(MnuItemView *self, int arg1)
     }
 }
 
-static inline int BC8F8_game(char *p) { return (int)(p + 0x22220); }
+static inline int BC8F8_game(GamMan *p) { return (int)p->getUnqMan(); }
 extern int D_002B8848;
 extern int D_002B8850;
 extern int D_002B8920;
@@ -787,7 +726,7 @@ extern "C" void func_001BC8F8(MnuItemView *arg0, int arg1, int arg2)
         else if (arg1==13) var_a2=arg0->m_item13;
         if (var_a2 != 0xA00) {
             temp_s0 = var_a2 & 0xFFFF;
-            temp_s1 = BC8F8_game((char *)&D_007812C0);
+            temp_s1 = BC8F8_game(&D_007812C0);
             func_001DC48C((void *)temp_s1, temp_s0, 0xB, (int *)&stack);
             if (stack.sp0 == 0) {
                 stack.sp0 = (*(char **)&D_002B8848);
@@ -833,15 +772,14 @@ extern "C" void func_001BC8F8(MnuItemView *arg0, int arg1, int arg2)
     }
 }
 
-static inline void *gamSub22220() {
-    void *p = (void *)&D_007812C0;
-    return (char *)p + 0x22220;
+static inline GamUnqMan *gamSub22220() {
+    return D_007812C0.getUnqMan();
 }
 
 extern "C" int func_001BCB84(int unused, unsigned int arg1)
 {
     int sp0;
-    void *temp_s0 = gamSub22220();
+    GamUnqMan *temp_s0 = gamSub22220();
     unsigned short temp_s1 = arg1 & 0xFFFF;
     sp0 = 0;
     if (func_001DD00C(temp_s0, temp_s1, 4) != 0) {

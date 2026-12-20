@@ -1,4 +1,5 @@
 #include "include_asm.h"
+#include "snd/sndman.h"
 #include "unk/MnuDiary.h"
 #include <sdk/string.h>
 #include "bed/bedpad.h"
@@ -45,7 +46,6 @@ extern "C" int func_0018741C(int);
 extern "C" int func_001874AC(int);
 extern "C" int func_0018BCC0(MnuRpk *, int);
 extern "C" int func_00131550(MagScene *);
-extern "C" int func_0017F8FC(int, int);
 extern "C" void func_00183B24(MnuMsgWin *, int);
 extern "C" int func_0019A054(MnuDiary *, int);
 extern "C" int func_0019A1D0(MnuDiary *);
@@ -483,7 +483,6 @@ INCLUDE_RODATA("asm/nonmatchings/unk/MnuDiary", D_002F8228);
 // NON_MATCHING: 44/238 differ, 1 reloc differs (size 0x3B8, game 0x3BC), 33 edits
 #ifdef NON_MATCHING
 
-extern int diaryV5Sound asm("D_007B2580");
 extern "C" int diaryV5Xii_func_00193A1C(int) asm("func_00193A1C");
 extern "C" int diaryV5Xii_func_00198B54(int) asm("func_00198B54");
 extern "C" int diaryV5Xii_func_00198CA8(int) asm("func_00198CA8");
@@ -569,7 +568,7 @@ extern "C" int MnuDiary__vfunc_05(MnuDiary *arg0, BedPad *arg1)
     case 3:
         if (diaryV5Xiii_func_0019946C((int)arg0, (int)arg1) == 0) {
             diaryV5Xiiiii_func_001311BC((int) arg0->m_scene, 0xF, 7, 0);
-            func_0017F8FC((int)&diaryV5Sound, 2);
+            func_0017F8FC(&D_007B2580, 2);
             func_001C5094(&D_007812C0, (int) 4, 0, 0);
             func_001351B0((int) arg0->m_scene, (unsigned int)arg0->m_unk130, 1);
             arg0->m_state = 4U;
@@ -603,7 +602,6 @@ INCLUDE_ASM("asm/nonmatchings/unk/MnuDiary", MnuDiary__vfunc_05);
 
 inline int diaryPressed(unsigned int bits) { return (bits >> 13) & 1; }
 inline void diaryTick(unsigned int *counter) { *counter = (*counter + 1) % 300U; }
-extern int D_007B2580;
 extern "C" int func_0019946C(MnuDiary *arg0, BedPad *arg1)
 {
     int temp_v0;
@@ -644,13 +642,13 @@ extern "C" int func_0019946C(MnuDiary *arg0, BedPad *arg1)
                 arg0->m_curPage = (int) (temp_v0_3 + 2);
                 func_00199B3C(arg0, ((int) (temp_a1 + (temp_a1 >> 0x1F)) >> 1) - 1, 1);
                 arg0->m_flags = (int) (arg0->m_flags | 0x100002);
-                func_0017F8FC((int)&D_007B2580, 8);
+                func_0017F8FC(&D_007B2580, 8);
                 func_0019A3C0(arg0, -1);
             } else if ((((arg1->m_press >> 7) & 1 & 0xFFFF) || (arg1->getLeftX() <= -0.75f)) && (func_0019A054(arg0, 0) != 0)) {
                 func_00199B3C(arg0, ((int) (arg0->m_curPage + 1) / 2) - 1, 0);
                 arg0->m_curPage = (int) (arg0->m_curPage - 2);
                 arg0->m_flags = (int) (arg0->m_flags | 0x80002);
-                func_0017F8FC((int)&D_007B2580, 8);
+                func_0017F8FC(&D_007B2580, 8);
                 func_0019A3C0(arg0, -1);
             }
         }
@@ -1308,7 +1306,7 @@ extern "C" int func_0019A824(MnuStock *self, BedPad *pad)
         func_001C51E0(&D_007812C0, 4, 0xF);
         func_0018F09C(rpk);
         func_0018F060();
-        func_0017F8FC((int)&D_007B2580, 5);
+        func_0017F8FC(&D_007B2580, 5);
         break;
     }
     case 4: {

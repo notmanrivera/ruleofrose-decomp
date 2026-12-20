@@ -33,7 +33,6 @@ struct SndMan;
 extern int D_00299990[];
 extern int D_002999B0[];
 extern "C" void func_0017F5E8(SndMan *, int);
-extern "C" int func_0017F8FC(SndMan *, int);
 extern "C" int func_0018C4D8(MnuRpk *, int, int);
 extern "C" void func_0018F1F4(MnuRpk *, int, int, int, int, int, int *, int *);
 extern "C" void func_0018F41C(MnuRpk *, int, int);
