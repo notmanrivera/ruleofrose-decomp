@@ -499,6 +499,14 @@ struct SteamV4yz { int x; float y; float z; int w; } __attribute__((aligned(8)))
 struct EffSteam1Param : EffSteam1PrimArg { int m_pad[17]; };
 extern "C" void func_00237900(float (*)[4], float (*)[4], const float *);
 
+static inline float steamFadeAtLeast(float fade, float minimum)
+{
+    if (!(fade < minimum)) {
+        minimum = fade;
+    }
+    return minimum;
+}
+
 extern "C" int EffSteam1__vfunc_05(EffSteam1 *arg0)
 {
     if (arg0->m_flags & 4) {
@@ -533,17 +541,12 @@ extern "C" int EffSteam1__vfunc_05(EffSteam1 *arg0)
             *(m2c_block12 *)&param.m_dirX = *(m2c_block12 *)mat.m[2];
             {
                 float rnd = ((float)effRand() * 0.34999990463256836f) / 255.0f;
-                float half = 0.5f;
-                float f = half;
                 param.m_scale = arg0->m_unk70;
-                register float fade PS2_REG("$f4") = 1.0f - ((float)(t * t) * 0.0009999999310821295f);
+                float fade = 1.0f - ((float)(t * t) * 0.0009999999310821295f);
                 param.m_speed = arg0->m_unk74 * (rnd + 0.75f);
                 *(m2c_block16 *)&param.m_color = *(m2c_block16 *)&arg0->m_color;
                 param.m_fadeSpeed = fade;
-                if (!(fade < half)) {
-                    f = fade;
-                }
-                param.m_fadeSpeed = f;
+                param.m_fadeSpeed = steamFadeAtLeast(fade, 0.5f);
             }
             func_00176CC8(((MagScene *)D_00298E08)->m_eff_man, &param);
         }
