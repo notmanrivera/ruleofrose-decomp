@@ -112,7 +112,6 @@ extern "C" unsigned long long X_func_0010315C(float *theOut, int theA) asm("func
 extern "C" int func_001D1A48(int arg0);
 extern "C" void func_001D1C80(GamMan *theGamMan, int theA, int theB, int *theOut);
 extern "C" void func_001C7E40(GamMan *theGamMan, int theA, int theB);
-extern "C" void func_001CCC30(GamMan *theGamMan, int theA);
 extern "C" void func_001DC48C(void *theObj, int theId, int theA, void *theOut);
 extern "C" void func_001DD00C(void *theObj, int theA, int theB);
 extern "C" void func_001DCD38(void *theObj, int theA, int theB);

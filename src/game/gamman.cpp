@@ -300,7 +300,6 @@ extern "C" void *bsearch(const void *, const void *, unsigned int, unsigned int,
 extern "C" int func_001C0534(int, unsigned int);
 int cmpU16(unsigned short *, unsigned short *);   // unk/001BE2CC.cpp
 extern "C" ObjStat *func_001D2D00(GamMan *, unsigned int);
-extern "C" void func_001CCC30(GamMan *, int);
 extern "C" int func_001C0148(int, int);
 
 struct PcEffParam {
