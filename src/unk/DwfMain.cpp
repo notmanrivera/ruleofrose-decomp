@@ -32,11 +32,6 @@ struct DwfGlobals7812C0 {
     unsigned char m_itemDb[4];          // +0x22220
 };
 
-struct DwfAppearEntry {
-    int m_anim;                         // +0x00
-    unsigned char m_pad04[0x38];        // +0x04
-}; // size 0x3C
-
 
 struct DwfMain : public EmyMain {
     int m_condFlags[22];                // +0x204..+0x25B
@@ -142,7 +137,6 @@ extern int _vt$9DwfOutWin;
 extern float D_002F0FC0[];
 extern float D_002F0FD0[];
 extern int D_007A3208;
-extern DwfAppearEntry D_007B2294[];
 
 extern "C" void X_dtor_7EmyMain(void *, int) asm("_$_7EmyMain");
 extern "C" int func_0010423C(int, int);
