@@ -81,7 +81,8 @@ struct DwfOutAtkNear : public EmyOut {
     int m_unk4C;                        // +0x4C
     unsigned char m_pad50[0x0C];        // +0x50
     int m_unk5C;                        // +0x5C
-    unsigned char m_pad60[0x08];        // +0x60
+    int m_unk60;                        // +0x60
+    int m_unk64;                        // +0x64
     float m_range;                      // +0x68
     unsigned char m_pad6C[0x10];        // +0x6C
     int m_unk7C;                        // +0x7C
@@ -149,6 +150,7 @@ extern float D_002F0FD0[];
 extern float D_002F0FE0[];
 extern float D_002F0FF0[];
 extern const int D_002F1000[];
+extern const int D_002F1010[];
 extern const int D_002F0F10[];
 extern const int D_002F0F20[];
 struct EmyOutView;
@@ -166,6 +168,7 @@ extern "C" void func_0015EAA8(DwfOutWalk *, int);
 extern "C" int func_0015F37C(DwfOutAtkNear *);
 extern "C" int func_0015F744(DwfOutAtkNear *);
 extern "C" int func_0015F8AC(DwfOutAtkNear *);
+extern "C" int func_0015FEE8(DwfOutAtkNear *);
 extern "C" int func_0015FF54(DwfOutAtkNear *);
 extern "C" int func_001636E4(EmyManager *, int);
 extern "C" int func_001637CC(EmyManager *, int);
@@ -194,11 +197,13 @@ extern "C" int func_001696FC(void *, int);
 extern "C" int func_0016976C(const float *, const float *);
 extern "C" int func_00169810(unsigned int, unsigned int);
 extern "C" int func_00169BAC(int, int, void *, float, float);
+extern "C" int func_00169F94(unsigned int, unsigned short, unsigned int, float);
 extern "C" float func_001D7DE4(GamMan *, float *);
 extern "C" void func_001DA228(ACHRstat *, int, void *);
 extern "C" void func_001DA740(ACHRstat *, int, void *);
 extern "C" void func_001DB520(FCHRstat *, int, void *);
 extern "C" void func_001DC48C(void *, int, int, void *);
+extern "C" void func_001FAC60(unsigned int, void *, int, int, int, unsigned int, int);
 
 extern "C" int func_0015CE88(DwfMain *self);
 extern "C" int func_0015CF30(DwfMain *self);
@@ -2156,7 +2161,167 @@ INCLUDE_RODATA("asm/nonmatchings/unk/DwfMain", D_002F0F10);
 
 INCLUDE_RODATA("asm/nonmatchings/unk/DwfMain", D_002F0F20);
 
-INCLUDE_ASM("asm/nonmatchings/unk/DwfMain", func_0015F8AC);
+static inline unsigned int DwfInRange(int n, int lo, int hi)
+{
+    if (n < lo) return 0;
+    if (n > hi) return 0;
+    return 1;
+}
+
+static inline int DwfPartMot(DwfObjStatView *s, int bothMot, int otherMot)
+{
+    if (DwfHasPartObj(s, 8) && DwfHasPartObj(s, 0x10)) {
+        return bothMot;
+    }
+    return otherMot;
+}
+
+extern "C" int func_0015F8AC(DwfOutAtkNear *self)
+{
+    switch (self->m_step) {
+    case 0:
+        if (self->m_moveResult != 0) {
+            self->m_owner->m_moveTask->stop();
+            if (self->m_moveResult == 1) {
+                if (func_0015FEE8(self) != 0) {
+                    self->m_step = 1;
+                } else {
+                    return D_002F1000[self->m_type];
+                }
+            } else {
+                return D_002F1000[self->m_type];
+            }
+        }
+        break;
+    case 1:
+        if (DwfAnimDone(&D_007812C0, self)) {
+            int mot;
+            if (DwfHasPartObj((DwfObjStatView *)self->m_objStat, 8) &&
+                DwfHasPartObj((DwfObjStatView *)self->m_objStat, 0x10)) {
+                mot = 0x3D;
+            } else {
+                mot = 0x40;
+            }
+            func_001687BC(self, mot, 0);
+            self->m_unk64 = 0;
+            self->m_step = 2;
+        }
+        break;
+    case 2:
+        self->m_unk64++;
+        if ((float)DwfInRange(self->m_unk64, 5, 15) != 0.0f) {
+            if (self->m_unk7C == 0 && D_006E9840.func_00118FEC() != 9) {
+                register unsigned int pcOid PS2_REG("$6") = (D_007A3350 != 0) ? D_007A3350->m_oid : 0;
+                if (func_00169F94((unsigned int)self->m_id, 1, pcOid, 12.0f) != 0) {
+                    func_001694CC(self, 5);
+                    self->m_unk7C = 1;
+                    self->m_hitCount++;
+                    int dmg = 0xD;
+                    if (DwfHasPartObj((DwfObjStatView *)self->m_objStat, 8) &&
+                        DwfHasPartObj((DwfObjStatView *)self->m_objStat, 0x10)) {
+                        self->m_hitCount = self->m_maxHits;
+                        dmg = 0x11;
+                    }
+                    func_001FAC60(0xB, (void *)self->m_id, 0, 0, dmg, self->m_targetOid, 0);
+                }
+            }
+            if (self->m_unk80 == 0 &&
+                D_006E9840.func_00119090() != 0xA &&
+                D_006E9840.func_00119090() != 0xD) {
+                register unsigned int dogOid PS2_REG("$6") = (D_007A3354 != 0) ? D_007A3354->m_oid : 0;
+                if (func_00169F94((unsigned int)self->m_id, 1, dogOid, 12.0f) != 0) {
+                    func_001694CC(self, 5);
+                    self->m_unk80 = 1;
+                    func_001FAC60(0xB, (void *)self->m_id, 0, 0, 0xD, self->m_targetOid, 0);
+                }
+            }
+        }
+        if (DwfAnimDone(&D_007812C0, self)) {
+            if (self->m_unk64 >= 15 && self->m_unk7C == 0) {
+                self->m_hitCount = self->m_maxHits;
+            }
+            int mot;
+            if (self->m_hitCount >= self->m_maxHits) {
+                mot = DwfPartMot((DwfObjStatView *)self->m_objStat, 0x3E, 0x41);
+                self->m_step = 3;
+            } else {
+                self->m_unk80 = 0;
+                self->m_unk7C = 0;
+                mot = DwfPartMot((DwfObjStatView *)self->m_objStat, 0x3D, 0x40);
+                func_001694CC(self, 0xB);
+                self->m_unk64 = 0;
+            }
+            func_001687BC(self, mot, 0);
+        }
+        break;
+    case 3:
+        if (DwfAnimDone(&D_007812C0, self)) {
+            self->m_hitCount = 0;
+            int r = func_0010423C(0, 99);
+            if (r < 50) {
+                return D_002F1010[self->m_type];
+            } else if (r < 70 &&
+                       !DwfHasPartObj((DwfObjStatView *)self->m_objStat, 8) &&
+                       DwfHasPartObj((DwfObjStatView *)self->m_objStat, 0x10)) {
+                func_001687BC(self, 6, 0);
+                self->m_step = 5;
+            } else {
+                func_001683E8((EmyOutView *)self);
+                self->m_unk4C++;
+                self->m_step = 4;
+            }
+        }
+        break;
+    case 4: {
+        register float dist PS2_REG("$f12") = 60.0f;
+        register float angle PS2_REG("$f13") = 0.7853981405496597f;
+        if (func_00169BAC(1, self->m_targetOid, (void *)self->m_objStat, dist, angle) != 0) {
+            if (func_0015FEE8(self) != 0) {
+                self->m_step = 1;
+            } else {
+                return D_002F1000[self->m_type];
+            }
+        } else if (DwfAnimDone(&D_007812C0, self)) {
+            if (self->m_unk4C < 3 && func_0010423C(0, 99) < 10) {
+                func_001683E8((EmyOutView *)self);
+                self->m_unk4C++;
+            } else {
+                func_00166EB4((EmyOutView *)self, 100);
+                DwfMoveRandRange(self, self->m_targetOid, D_002F0FE0[self->m_type]);
+                self->m_step = 0;
+                self->m_unk4C = 0;
+            }
+        }
+        break;
+    }
+    case 5:
+        if (DwfAnimDone(&D_007812C0, self)) {
+            register float dist PS2_REG("$f12") = 60.0f;
+            register float angle PS2_REG("$f13") = 0.7853981405496597f;
+            if (func_00169BAC(1, self->m_targetOid, (void *)self->m_objStat, dist, angle) != 0) {
+                if (func_0015FEE8(self) != 0) {
+                    self->m_step = 1;
+                } else {
+                    return D_002F1000[self->m_type];
+                }
+            } else {
+                int r = func_0010423C(0, 99);
+                if (self->m_unk40 == 0 && r < 20) {
+                    func_001687BC(self, 6, 0);
+                    self->m_step = 5;
+                    self->m_unk40++;
+                } else {
+                    func_00166EB4((EmyOutView *)self, 100);
+                    DwfMoveRandRange(self, self->m_targetOid, D_002F0FE0[self->m_type]);
+                    self->m_step = 0;
+                    self->m_unk40 = 0;
+                }
+            }
+        }
+        break;
+    }
+    return -1;
+}
 
 // NON_MATCHING: 3 edits (size 0x68, game 0x6C). Only the delay slot of the
 // branch on (flags & 8) differs: the game steals the 0x3F store from the
