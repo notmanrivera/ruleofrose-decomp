@@ -77,8 +77,13 @@ struct DwfOutAtkNear : public EmyOut {
     int m_hitCount;                     // +0x44
     int m_maxHits;                      // +0x48
     int m_unk4C;                        // +0x4C
-    unsigned char m_pad50[0x18];        // +0x50
+    unsigned char m_pad50[0x0C];        // +0x50
+    int m_unk5C;                        // +0x5C
+    unsigned char m_pad60[0x08];        // +0x60
     float m_range;                      // +0x68
+    unsigned char m_pad6C[0x10];        // +0x6C
+    int m_unk7C;                        // +0x7C
+    int m_unk80;                        // +0x80
 
     void exit();
     int exec();
@@ -139,18 +144,27 @@ extern int _vt$9DwfOutWin;
 
 extern float D_002F0FC0[];
 extern float D_002F0FD0[];
+extern float D_002F0FE0[];
+extern float D_002F0FF0[];
+extern const int D_002F1000[];
 extern const int D_002F0F10[];
 extern const int D_002F0F20[];
+struct EmyOutView;
 extern int D_007A3208;
 
 extern "C" void X_dtor_7EmyMain(void *, int) asm("_$_7EmyMain");
 extern "C" int func_0010423C(int, int);
+extern "C" int func_00104394(int, int, int);
+extern "C" float func_001044B8(float, float);
 extern "C" int func_00118FEC__9MagSystem(void *);
 extern "C" int func_0015DAA8(ObjStat *);
 extern "C" int func_0015DD74(ACHRstat *);
+extern "C" void func_0015EAA8(DwfOutWalk *, int);
 extern "C" int func_0015F37C(DwfOutAtkNear *);
+extern "C" int func_0015F744(DwfOutAtkNear *);
 extern "C" int func_0015F8AC(DwfOutAtkNear *);
 extern "C" int func_0015FF54(DwfOutAtkNear *);
+extern "C" int func_001636E4(EmyManager *, int);
 extern "C" int func_001637CC(EmyManager *, int);
 extern "C" int func_00165734(void);
 extern "C" int func_00165794(DwfMain *);
@@ -162,10 +176,13 @@ extern "C" int func_00166004(DwfMain *);
 extern "C" int func_00166128(DwfMain *);
 extern "C" int func_00166198(DwfMain *);
 extern "C" void func_00166AD0(EmyOut *);
+extern "C" void func_00166B74(EmyOutView *, float *);
 extern "C" void func_00166DA4(EmyOut *, int);
+extern "C" void func_00166EB4(EmyOutView *, int);
 extern "C" int func_00166F50(EmyOut *, int, float);
 extern "C" int func_001679B4(EmyOut *, int, int, float, float);
 extern "C" void func_001682B0(EmyOut *);
+extern "C" void func_001683E8(EmyOutView *);
 extern "C" void func_001687BC(EmyOut *, int, int);
 extern "C" void func_00168844(EmyOut *);
 extern "C" int func_001694CC(EmyOut *, int);
@@ -174,6 +191,7 @@ extern "C" int func_001696FC(void *, int);
 extern "C" int func_0016976C(const float *, const float *);
 extern "C" int func_00169810(unsigned int, unsigned int);
 extern "C" int func_00169BAC(int, int, void *, float, float);
+extern "C" float func_001D7DE4(GamMan *, float *);
 extern "C" void func_001DA228(ACHRstat *, int, void *);
 extern "C" void func_001DA740(ACHRstat *, int, void *);
 extern "C" void func_001DB520(FCHRstat *, int, void *);
@@ -1689,7 +1707,109 @@ void DwfOutAtkNear::exit()
     func_00166AD0(self);
 }
 
-INCLUDE_ASM("asm/nonmatchings/unk/DwfMain", DwfOutAtkNear__vfunc_02);
+static inline int DwfHasFlags2Bit0(DwfObjStatView *s)
+{
+    int v = s->m_partsFlags2 & 1;
+    return v != 0;
+}
+
+static inline void DwfMoveRandRange(EmyOut *self, int target, float range)
+{
+    func_00166F50(self, target, func_001044B8(range * 0.7999999672174454f, range));
+}
+
+extern "C" void DwfOutAtkNear__vfunc_02(DwfOutAtkNear *self)
+{
+    unsigned short attr1B;
+    unsigned short attr28;
+    unsigned short maxHitsVal;
+    int heldOid;
+    int type;
+
+    type = ((DwfMainVtbl *)self->m_owner)->v3();
+    switch ((unsigned int)type) {
+    case 1:
+        self->m_type = type;
+        break;
+    case 0:
+        self->m_type = 0;
+        break;
+    case 2:
+        self->m_type = type;
+        break;
+    default:
+        break;
+    }
+
+    self->m_unk4C = 0;
+    self->m_unk40 = 0;
+    self->m_hitCount = 0;
+    self->m_unk5C = 0;
+    func_00166EB4((EmyOutView *)self, 0x64);
+
+    func_001DA228((ACHRstat *)self->m_objStat, 0x6A, &maxHitsVal);
+    if (maxHitsVal == 0) {
+        self->m_maxHits = 2;
+    } else {
+        self->m_maxHits = func_00104394(1, maxHitsVal, 4);
+    }
+
+    func_001DA228((ACHRstat *)self->m_objStat, 0x67, &heldOid);
+    if (heldOid != 0) {
+        int itemUid = func_001CBEDC(&D_007812C0, heldOid);
+        void *unq = D_007812C0.getUnqMan();
+        func_001DC48C(unq, itemUid, 0x1B, &attr1B);
+        func_001DC48C(unq, itemUid, 0x28, &attr28);
+
+        float baseRange;
+        if (attr28 == 4) {
+            baseRange = D_002F0FC0[self->m_type];
+        } else {
+            baseRange = D_002F0FD0[self->m_type];
+        }
+
+        if (self->m_type == 2) {
+            if (itemUid == 0xA2E) {
+                self->m_range = 197.0f;
+            } else if (attr1B == 3) {
+                self->m_range = baseRange + 70.0f;
+            } else if (attr1B == 2) {
+                self->m_range = baseRange + 50.0f;
+            } else {
+                self->m_range = baseRange + 20.0f;
+            }
+        } else {
+            if (attr1B == 3) {
+                self->m_range = baseRange + 70.0f;
+            } else if (attr1B == 2) {
+                self->m_range = baseRange + 50.0f;
+            } else {
+                self->m_range = baseRange + 20.0f;
+            }
+        }
+
+        DwfMoveRandRange(self, self->m_targetOid, self->m_range);
+        self->m_subMode = 0;
+        self->m_step = 0;
+        return;
+    }
+
+    if (!(func_001636E4(&D_007B2140, 0) != 0 && func_001636E4(&D_007B2140, 0) != 0) &&
+        self->m_targetKind == 0 &&
+        ((func_0010423C(0, 99) < 50 && (((DwfObjStatView *)self->m_objStat)->m_partsFlags & 0x800000)) ||
+         DwfHasFlags2Bit0((DwfObjStatView *)self->m_objStat))) {
+        DwfMoveRandRange(self, self->m_targetOid, D_002F0FF0[self->m_type]);
+        self->m_subMode = 2;
+        self->m_step = 0;
+        return;
+    }
+
+    DwfMoveRandRange(self, self->m_targetOid, D_002F0FE0[self->m_type]);
+    self->m_unk80 = 0;
+    self->m_unk7C = 0;
+    self->m_subMode = 1;
+    self->m_step = 0;
+}
 
 int DwfOutAtkNear::exec()
 {
