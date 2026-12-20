@@ -35,7 +35,7 @@ struct EmyMainView {
     virtual void v2();
     virtual int getType();              // vtable at +0x200, slot 3 (+0x18)
 
-    inline int &flags3EC(ACHRstat *a) { return *(int *)a->m_unk3EC; }
+    inline int &flags3EC(ACHRstat *a) { return *(int *)a->m_damageFlg; }
 }; // size 0x204
 
 struct EmyOutView {
@@ -54,7 +54,7 @@ struct EmyOutView {
     int m_unk30;                        // +0x30
     void *m_vtbl;                       // +0x34
 
-    inline int achrFlags3EC() const { return *(int *)m_achr->m_unk3EC; }
+    inline int achrFlags3EC() const { return *(int *)m_achr->m_damageFlg; }
 }; // size 0x38
 
 STATIC_ASSERT(sizeof(EmyMainView) == 0x204, EmyMainView_size);

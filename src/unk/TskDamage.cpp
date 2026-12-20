@@ -136,7 +136,7 @@ extern "C" int func_001FA768(TskDamage *task, unsigned int kind, int *part)
     register EmyManager *manager PS2_REG("$4");
     switch (kind) {
     case 0: {
-        int flags = self->m_obj->m_unk3EC[0];
+        int flags = self->m_obj->m_damageFlg[0];
         if (__builtin_expect(flags & 8, 0) == 0) {
             goto checkHit;
         }
@@ -274,8 +274,8 @@ extern "C" int func_001FAA70(TskDamage *self)
     }
     unsigned int val = arr[func_0010423C(0, count - 1)];
     self->m_unk44 = val;
-    self->m_obj->m_unk3EC[val >> 24] |= (val & mask);
-    unsigned int f = self->m_obj->m_unk3EC[0];
+    self->m_obj->m_damageFlg[val >> 24] |= (val & mask);
+    unsigned int f = self->m_obj->m_damageFlg[0];
     if ((f & 7) == 7 || (f & 0x1E) == 0x1E || (f & 0x19) == 0x19) {
         return 1;
     }

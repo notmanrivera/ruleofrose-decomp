@@ -123,7 +123,7 @@ extern "C" void func_00166DA4(EmyOutView *arg0, int arg1)
     register int one PS2_REG("$20") = 1;
     ACHRstat *temp_a2 = self->m_achr;
     register int pc PS2_REG("$17") = g->m_pc->m_oid;
-    register int rate PS2_REG("$19") = ((*(int *)temp_a2->m_unk3EC) & 1) ? 0x64 : arg1;
+    register int rate PS2_REG("$19") = ((*(int *)temp_a2->m_damageFlg) & 1) ? 0x64 : arg1;
     register int dog PS2_REG("$18") = g->m_dog->m_oid;
     if (rate < 0x63) {
         register float f60 PS2_REG("$f21") = 60.0f;
@@ -395,8 +395,8 @@ extern "C" int func_0016768C(EmyOutView *arg0, unsigned int arg1)
     return 0;
 }
 
-inline int flag8(ACHRstat *p) { return (*(int *)p->m_unk3EC) & 8; }
-inline int flag16(ACHRstat *p) { return (*(int *)p->m_unk3EC) & 16; }
+inline int flag8(ACHRstat *p) { return (*(int *)p->m_damageFlg) & 8; }
+inline int flag16(ACHRstat *p) { return (*(int *)p->m_damageFlg) & 16; }
 inline int oneFlag(EmyOutView *a) { return a->m_owner->m_mot[5]; }
 inline EmyMainView *objGet(EmyOutView *p) { return p->m_owner; }
 inline int bigOffset(char *p) { return (int)(p+0x12540); }
@@ -483,7 +483,7 @@ extern "C" int func_00167A64(EmyOutView *arg0,float *arg1,float *arg2) {
 }
 
 static inline bool flag1_7CA0(EmyOutView *p) {
-    unsigned int flag = (*(unsigned int *)p->m_achr->m_unk3EC) & 1;
+    unsigned int flag = (*(unsigned int *)p->m_achr->m_damageFlg) & 1;
     return (unsigned long long)flag != 0;
 }
 extern "C" int func_00167CA0(EmyOutView *arg0, float *arg1, int arg2, float fparg0, float fparg1, float fparg2)
@@ -806,7 +806,7 @@ extern "C" void func_00168844(EmyOutView *arg0)
 {
     unsigned int sp0, sp4;
     ACHRstat *p8 = arg0->m_achr;
-    int flags = *(int *)p8->m_unk3EC;
+    int flags = *(int *)p8->m_damageFlg;
     int var_s1;
     if (flags & 8) {
         if (flags & 0x10) {

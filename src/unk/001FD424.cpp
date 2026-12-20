@@ -254,7 +254,7 @@ extern "C" int func_001FDF8C(TskEnemyAct *arg0)
 
 static inline int chkFlag3EC(const ACHRstat *obj, int mask)
 {
-    return (obj->m_unk3EC[0] & mask) ? 1 : 0;
+    return (obj->m_damageFlg[0] & mask) ? 1 : 0;
 }
 
 extern "C" int func_001FE160(TskEnemyAct *arg0)
@@ -274,7 +274,7 @@ block_6:
             arg0->m_mtnNo = 0x27;
             func_001F97C8(func_00163C74(&D_007B2140, arg0->m_oid, 3), 0);
             int prob = 80;
-            int f = arg0->m_obj->m_unk3EC[0];
+            int f = arg0->m_obj->m_damageFlg[0];
             if (!(f & 0x800)) {
                 prob = (f & 0x400) ? 40 : 10;
             }
@@ -450,7 +450,7 @@ extern "C" void func_001FE87C(ACHRstat *arg0, unsigned int arg1, int arg2, unsig
 
     func_001DA228(arg0, 0x67, &itemOid);
     if (itemOid != 0) {
-        int flags = arg0->m_unk3EC[0];
+        int flags = arg0->m_damageFlg[0];
         int drop = 0;
         if (flags & 8) {
             if (flags & 0x10) {
@@ -545,7 +545,7 @@ extern "C" void func_001FEB38(TskEnemyAct *arg0, ACHRstat *arg1, int arg2)
 
     float *efxPos = arg0->m_unk58;
     float *efxDir = arg0->m_unk68;
-    int *flags = arg1->m_unk3EC;
+    int *flags = arg1->m_damageFlg;
 
     switch (arg2) {
     case 1:

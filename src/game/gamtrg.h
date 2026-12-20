@@ -256,7 +256,7 @@ public:
     int m_unk3E0;                       // +0x3E0: task ID cleared in func_001DA07C / 1DA1B4
     int m_unk3E4;                       // +0x3E4: task ID cleared in func_001D9E9C
     int m_unk3E8;                       // +0x3E8: task ID cleared in func_001D9E9C
-    int m_unk3EC[4];                    // +0x3EC..+0x3FB
+    int m_damageFlg[4];                 // +0x3EC..+0x3FB: flag words; a flag is word (f >> 24), bits (f & 0xFFFFFF): hasDamageFlag, func_001D1838 sets them, TskDamage too
     float m_offsetRot;                  // +0x3FC: get_a_offset_rot
     GamUnqCommon *m_unqInfo;            // +0x400: get_o_name_jpn..get_o_node_name
     ACHRUnqStat *m_unqStat;             // +0x404: get_a_max_lp..get_a_neck_rot_range
@@ -333,7 +333,7 @@ public:
 
     bool hasDamageFlag(unsigned int flag) const
     {
-        return (m_unk3EC[flag >> 24] & (flag & 0xFFFFFF)) != 0;
+        return (m_damageFlg[flag >> 24] & (flag & 0xFFFFFF)) != 0;
     }
 
     inline ACHRstat(int theStat, int theOID, int theChrID, unsigned short theUID);

@@ -153,7 +153,7 @@ extern "C" void func_001E747C(GamTaskMan *, int *, int);
 extern "C" void func_001E7414(GamTaskMan *, int, int);
 extern "C" void func_0013166C(MagScene *, int, int);
 extern "C" void func_001DA228(ACHRstat *, int, void *);
-static inline int &flg3F4_C5A5C(ACHRstat *p) { return p->m_unk3EC[2]; }
+static inline int &flg3F4_C5A5C(ACHRstat *p) { return p->m_damageFlg[2]; }
 static inline bool chk3F4_C5A5C(ACHRstat *p, unsigned int f) { return (flg3F4_C5A5C(p) & f) != 0; }
 extern char D_002FBB78[];
 extern char D_002FBB88[];
@@ -6175,7 +6175,7 @@ extern "C" int func_001D17C8(GamMan *arg0, unsigned int arg1, unsigned int arg2)
 {
     switch ((arg1 >> 0x1C) & 3) {
     case 1:
-        return (reinterpret_cast<ACHRstat *>(arg0->getACHRstat(arg1))->m_unk3EC[arg2 >> 24] & arg2 & 0xFFFFFF) != 0;
+        return (reinterpret_cast<ACHRstat *>(arg0->getACHRstat(arg1))->m_damageFlg[arg2 >> 24] & arg2 & 0xFFFFFF) != 0;
     case 2:
         return 0;
     default:

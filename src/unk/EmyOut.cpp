@@ -338,7 +338,7 @@ extern "C" int func_00165AA8(EmyMain *self)
 {
     float targetPos[4];
     float selfPos[4];
-    int bit = ((ACHRstat *)self->m_objStat)->m_unk3EC[0] & 1;
+    int bit = ((ACHRstat *)self->m_objStat)->m_damageFlg[0] & 1;
 
     if (bit == 1) {
         return 0;
@@ -370,7 +370,7 @@ extern "C" int func_00165D7C(EmyMain *self)
 {
     float targetPos[4];
     float selfPos[4];
-    int bit = ((ACHRstat *)self->m_objStat)->m_unk3EC[0] & 1;
+    int bit = ((ACHRstat *)self->m_objStat)->m_damageFlg[0] & 1;
 
     if (bit == 1) {
         return 0;
