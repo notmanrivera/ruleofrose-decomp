@@ -30,6 +30,7 @@ import argparse
 import collections
 import json
 import re
+import time
 import sys
 from pathlib import Path
 
@@ -61,12 +62,17 @@ def impossible():
     return s
 
 
+STALE_DAYS = 7
+
+
 def last_auto_runs():
     """{file: Counter(status)} from each file's last auto_m2c run, and
     {file: assembler error count}."""
     log = ROOT / "build/auto/log.jsonl"
     rows = collections.defaultdict(list)
-    if log.exists():
+    # Old runs describe code that changed since: a warning from them sends
+    # people after problems that may be gone (2026-12-20: 3-week-old rows).
+    if log.exists() and time.time() - log.stat().st_mtime < STALE_DAYS * 86400:
         for ln in log.read_text(encoding="utf8", errors="replace").splitlines():
             try:
                 r = json.loads(ln)
@@ -82,7 +88,11 @@ def last_auto_runs():
 
 
 def sektor():
+    """Sektor (decomp-permuter) is retired: its preparation failures are
+    no longer worth a warning, unless run again recently."""
     p = ROOT / "build/research/R35/prepare.tsv"
+    if not p.exists() or time.time() - p.stat().st_mtime > STALE_DAYS * 86400:
+        return {}
     per = collections.defaultdict(lambda: [0, 0])
     if p.exists():
         for ln in p.read_text(encoding="utf8", errors="replace").splitlines():
