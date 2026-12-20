@@ -652,7 +652,7 @@ extern "C" int func_0011FF10(MagLifePC *self, BedPad *pad)
         vecDirToRot(&dir.m_x, &rot.m_x);
         float yaw = rot.m_y;
         DogEntityEx *camera = &self->m_scene->m_soundTransform;
-        const float *axis = camera->m_unk00[2];
+        const float *axis = camera->m_mat[2];
         camera->transform();
         DogVector front;
         front.set(axis);
@@ -682,11 +682,11 @@ extern "C" int func_0011FF10(MagLifePC *self, BedPad *pad)
             ror_assert(D_002EA9C0, 0x70A, D_002EABA8);
         }
         py = ((py + 1) / 2) & 7;
-        float tmpry = self->m_actor->m_unk50.m_y;
+        float tmpry = self->m_actor->m_rot.m_y;
         if (!(-DOG_PI <= tmpry && tmpry < DOG_PI)) {
             ror_assert(D_002EA9C0, 0x70F, "-DOG_PI <= tmpry && tmpry < DOG_PI");
         }
-        yyy = self->m_actor->m_unk50.m_y + DOG_PI;
+        yyy = self->m_actor->m_rot.m_y + DOG_PI;
         if (!(yyy >= 0.0f && yyy < DOG_PI2)) {
             ror_assert(D_002EA9C0, 0x711, D_002EAB88);
         }
