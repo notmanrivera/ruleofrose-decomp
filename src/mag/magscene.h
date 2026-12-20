@@ -9,6 +9,7 @@
 #include "ror.h"
 #include "dog/dogactor.h"
 class DogCamera;
+struct S2dMan;
 #include "dog/dogtexinfo.h"
 #include "sdk/libgraph.h"
 #include "bed/bedsubmode.h"
@@ -208,6 +209,8 @@ public:
     DogActor *getActor(int n) { return &m_actor[n]; }
     DogCamera *getCamera() { return (DogCamera *)&m_soundTransform; }
     SctMap *getSctMap() { return &m_sctMap; }
+    S2dMes *getS2dMes() { return &m_s2dMes; }
+    S2dMan *getS2dMan() { return (S2dMan *)m_s2d_man; }
     MagUnk29890 *getUnk29890(int n) { return &m_map_data[n]; }
     void setModelFlag(int n, int f) { m_unk29120[n] |= f; }
     void func_00131840();

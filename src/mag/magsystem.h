@@ -68,6 +68,9 @@ public:
     static int m_v_sema;            // signalled every m_v_rate vsyncs
 
     BedPad *getPad(int n) { ASSERT(n >= 0 && n < 2); return m_pad_ref[n].m_pad; }
+    // The scene, as a call: code that takes it this way adds its offset to
+    // the object's address at run time instead of folding it into one symbol.
+    MagScene *getScene() { return &m_scene; }
 
     MagSystem();
     ~MagSystem();
