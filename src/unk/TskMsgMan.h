@@ -158,9 +158,9 @@ public:
     unsigned int m_oid;                     // +0x008
     int m_chrID;                            // +0x00C
     TskPathWaypoint *m_waypoints[0x7F];       // +0x010
-    int m_unk20C;                           // +0x20C
+    int m_waypointNum;                      // +0x20C: waypoints in m_waypoints; exec() ends after the last
     unsigned char m_pad210[0x8];
-    int m_unk218;                           // +0x218
+    int m_waypointIdx;                      // +0x218: the waypoint walked to (func_001ECBE0 turns toward it)
     int m_cnt;                              // +0x21C
     int m_halfCnt;                          // +0x220
     int m_unk224;                           // +0x224

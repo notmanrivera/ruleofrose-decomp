@@ -1190,7 +1190,7 @@ extern "C" int func_001ECBE0(TskMoveSectaFindPath *arg0)
         arg0->m_rot.f[1] = (getDogActor(&D_006FBD80, arg0->m_chrID))->func_0010A650();
         arg0->m_rot.f[2] = 0.0f;
         TskPathWaypoint **list = arg0->m_waypoints;
-        TskPathWaypoint *target = list[arg0->m_unk218];
+        TskPathWaypoint *target = list[arg0->m_waypointIdx];
         angle = func_002180E4(&dist, target->m_x - pos[0], target->m_z - arg0->m_pos.f[2]);
         if (arg0->m_unk298 <= 0) {
             float speed0 = arg0->m_unk230.f[0];
@@ -1324,7 +1324,7 @@ int TskMoveSectaFindPath::exec(int, int, void *)
     if (arg0->m_cnt > 0) {
         return (arg0->*(arg0->m_func))();
     }
-    if (arg0->m_unk218++ >= arg0->m_unk20C - 1) {
+    if (arg0->m_waypointIdx++ >= arg0->m_waypointNum - 1) {
         if (arg0->m_unk290 != 0) {
             *arg0->m_unk290 |= 2;
         }
