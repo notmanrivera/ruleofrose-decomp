@@ -5,6 +5,12 @@
 #include "sdk/string.h"
 #include "game/gamtrg.h"
 #include "game/gamman.h"
+#include "mag/magscene.h"
+extern "C" float func_001D4A3C(GamMan *, unsigned int, int *);
+extern "C" int func_00169B0C(const float *, const float *, float);
+extern const char D_002EF950[];
+extern const char D_002EF960[];
+extern const char D_002EF970[];
 
 struct ClrVtblEntry {
     short m_delta;
@@ -880,7 +886,41 @@ extern "C" int func_001506A0(ClrOutAtk *self)
     return ret;
 }
 
-INCLUDE_ASM("asm/nonmatchings/unk/ClrMain", func_00150804);
+static inline int ClrGetNodeIndexByName(DogActor *self, const char *p)
+{
+    if (!self->m_i3r_root) ror_assert(D_002EF950, 0x131, D_002EF960);
+    if (!p) ror_assert(D_002EF950, 0x131, D_002EF970);
+    return func_0022B3D8(self->m_i3r_root, p);
+}
+
+static inline void ClrGetBonePos(unsigned int id, const char *name, float *out)
+{
+    float mat[4][4];
+    int idx = func_001CBE38(&D_007812C0, id);
+    MagScene *scene = (MagScene *)D_006FBD80;
+    DogActor *actor = scene->getActor(idx);
+    actor->vfunc17(mat, ClrGetNodeIndexByName(actor, name));
+    out[0] = mat[3][0];
+    out[1] = mat[3][1];
+    out[2] = mat[3][2];
+}
+
+extern "C" int func_00150804(ClrOutAtk *self, unsigned int target)
+{
+    float pos1[4];
+    float pos2[4];
+
+    ClrGetBonePos(target, "Bip01 Spine1", pos1);
+    float radius = func_001D4A3C(&D_007812C0, target, 0) + 32.0f;
+
+    if (self->m_unk198 != 0) {
+        ClrGetBonePos(self->m_id, "nodel_p_arm_r", pos2);
+    } else {
+        ClrGetBonePos(self->m_id, "nodel_p_arm_l", pos2);
+    }
+
+    return func_00169B0C(pos2, pos1, radius) != 0;
+}
 
 extern "C" int func_00150A1C(void)
 {
