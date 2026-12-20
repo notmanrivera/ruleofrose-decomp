@@ -86,7 +86,7 @@ def candidates(a):
             continue
         if not a.loose and raw_offsets(name, fn):
             continue
-        if not a.retry and (ROOT / "build" / "cpp_perm" / fn / "permuter_out").exists():
+        if not a.retry and outputs(fn):
             continue
         if a.oracle_same and (name, fn) not in oracle_same():
             continue
@@ -108,10 +108,15 @@ def git(*args):
     return subprocess.run(["git", *args], cwd=ROOT, capture_output=True, text=True)
 
 
+def outputs(fn, pattern="output-*-*"):
+    return sorted(p for p in (ROOT / "build/cpp_perm" / fn / "permuter_out").glob(pattern)
+                  if (p / "source.cpp").is_file() and p.name.split("-")[1].isdigit())
+
+
 def apply_match(name, fn, outs=None):
     """Apply a matching output (score 0, or outs: outputs match.py already
     found to match although cpp_permuter scored them 1-3)."""
-    outs = outs or sorted((ROOT / "build" / "cpp_perm" / fn / "permuter_out").glob("output-0-*"))
+    outs = outs or outputs(fn, "output-0-*")
     if not outs:
         return False
     src = ROOT / "src" / f"{name}.cpp"
@@ -148,7 +153,7 @@ def measure_near(name, fn, edits_now):
     than the attempt in src/ becomes a lead in build/cpp_perm/leads.tsv
     (function, file, edits now -> edits, output dir) for a worker to start
     from. Nothing in src/ changes."""
-    outs = sorted((ROOT / "build" / "cpp_perm" / fn / "permuter_out").glob("output-[123]-*"),
+    outs = sorted(outputs(fn, "output-[123]-*"),
                   key=lambda p: int(p.name.split("-")[1]))[:12]
     best = None
     for out in outs:
@@ -210,7 +215,7 @@ def main():
                             "--jobs", str(a.jobs)], cwd=ROOT, capture_output=True, text=True)
         out = r.stdout + r.stderr
         base = re.search(r"^base: score (\d+)", out, re.M)
-        best = sorted(int(p.name.split("-")[1]) for p in (ROOT / "build" / "cpp_perm" / fn / "permuter_out").glob("output-*"))
+        best = sorted(int(p.name.split("-")[1]) for p in outputs(fn))
         err = re.search(r"^error: .*", out, re.M)
         log(f"  base {base.group(1) if base else '?'}, best {best[0] if best else 'none'}" + (f"; {err.group(0)[:100]}" if err else ""))
         if best and best[0] == 0 and apply_match(name, fn):

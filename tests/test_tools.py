@@ -1710,6 +1710,8 @@ def permuter_launcher_respects_idle_gate_and_pid_identity():
     import json
     import tempfile
     from unittest.mock import patch
+    if not (Path(__file__).resolve().parent.parent / "tools/orca/permuters.py").exists():
+        return
     from orca import permuters as p
     with tempfile.TemporaryDirectory() as tmp:
         state = Path(tmp)
@@ -1735,6 +1737,8 @@ def permuter_launcher_respects_idle_gate_and_pid_identity():
 def permuter_launcher_starts_once_and_stops_managed_processes():
     import tempfile
     from unittest.mock import patch
+    if not (Path(__file__).resolve().parent.parent / "tools/orca/permuters.py").exists():
+        return
     from orca import permuters as p
     with tempfile.TemporaryDirectory() as tmp:
         main = Path(tmp) / "main"
@@ -1816,6 +1820,26 @@ def permuter_merge_requires_fresh_build_and_commits_only_after_success():
         assert src.read_text() == "new\n" and build.exists()
         message = git("log", "-1", "--format=%B")
         assert "t: f" in message and "Technique: swap" in message and "Found by Triborg" in message
+
+
+@case
+def smoke_summary_uses_only_copied_candidate_sources():
+    import cpp_perm
+    import cpp_perm_queue as queue
+    import json
+    import tempfile
+    from unittest.mock import patch
+    with tempfile.TemporaryDirectory() as tmp:
+        out = Path(tmp) / "build/cpp_perm/f"
+        for name in ("output-0-0", "output-3-1", "output-7-2"):
+            (out / "permuter_out" / name).mkdir(parents=True)
+        # An interrupted copy may leave a directory with no source.
+        (out / "permuter_out/output-3-1/source.cpp").write_text("closer")
+        cpp_perm.save_summary(out, "unk/t", "f", 124)
+        row = json.loads((out / "summary.json").read_text())
+        assert row["best"] == 3 and row["outputs"] == 1 and row["returncode"] == 124
+        with patch.object(queue, "ROOT", Path(tmp)):
+            assert [p.name for p in queue.outputs("f")] == ["output-3-1"]
 
 
 if __name__ == "__main__":

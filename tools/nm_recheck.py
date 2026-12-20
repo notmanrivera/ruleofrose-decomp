@@ -60,6 +60,11 @@ def check_file(name, src, stamp, cached, apply=False):
         try:
             _, report = match.compare(name, source=trial)
             statuses = {m.group(1): m.group(2) for line in report if (m := ROW.match(line))}
+            original = match.original_functions(name)
+            if original is not None and len(original) != len(statuses):
+                # An extra helper changes match.py's positional mapping. Do
+                # not let that hide a matching draft later in the object.
+                statuses = dict.fromkeys(symbols, "bulk inconclusive")
         except match.CompileError as e:
             print(f"{name}: bulk compile failed: {str(e)[:200]}")
             statuses = dict.fromkeys(symbols, "compile error")
@@ -74,7 +79,7 @@ def check_file(name, src, stamp, cached, apply=False):
     trial = ROOT / "build/nm_recheck" / f"{name}.cpp"
     for fn in sorted(symbols):
         row = rows[fn]
-        if row["status"] not in ("MATCH", "compile error") or (not apply and row["result"] == "object matches"):
+        if row["status"] not in ("MATCH", "compile error", "bulk inconclusive") or (not apply and row["result"] == "object matches"):
             continue
         prior = src.read_bytes()
         accepted = False
@@ -108,6 +113,8 @@ def main():
     if out.exists() and not a.retry:
         with out.open(encoding="utf8", newline="") as f:
             rows = list(csv.DictReader(f, delimiter="\t"))
+    if not match.server_up():
+        match.server("start")
     stamp = fingerprint()
     for src in sorted((ROOT / "src").rglob("*.cpp")):
         name = src.relative_to(ROOT / "src").with_suffix("").as_posix()

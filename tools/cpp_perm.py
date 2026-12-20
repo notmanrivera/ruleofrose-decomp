@@ -37,6 +37,14 @@ WEIGHTS = {"remove_stmt": 0,
                              "inline_local", "sink_decl", "hoist_decl", "chain_assign")}}
 
 
+def save_summary(out, name, fn, returncode=None):
+    scores = [int(p.name.split("-")[1]) for p in (out / "permuter_out").glob("output-*-*")
+              if p.name.split("-")[1].isdigit() and (p / "source.cpp").is_file()]
+    (out / "summary.json").write_text(json.dumps(dict(file=name, function=fn, returncode=returncode,
+                                                      best=min(scores, default=None), outputs=len(scores)), indent=2) + "\n",
+                                    encoding="utf8")
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("name")
@@ -116,7 +124,7 @@ sync_outputs() {{
         cp -r /tmp/cp/out/permuter_out/. {dest}/permuter_out/
     fi
 }}
-(while :; do sleep 5; sync_outputs; done) &
+(while :; do sleep 5; sync_outputs || true; done) &
 sync_pid=$!
 finish() {{ kill "$sync_pid" 2>/dev/null || true; sync_outputs; }}
 trap finish EXIT
@@ -128,6 +136,7 @@ echo "cpp_permuter exit $rc"
 sync_outputs
 """
     (out / "run.sh").write_text(script, encoding="utf8", newline="\n")
+    save_summary(out, a.name, a.function)
     run_sh = f"/work/build/cpp_perm/{a.function}/run.sh"
     if ROOT == Path("/work") and Path("/work/tools/cpp_perm.py").exists():
         r = subprocess.run(["sh", run_sh], cwd=ROOT)          # native container (no docker inside)
@@ -137,11 +146,7 @@ sync_outputs
                             *match.image_args(), "sh", run_sh], cwd=ROOT)
     else:
         r = subprocess.run(["sh", str(ROOT / "tools/dock"), "sh", run_sh], cwd=ROOT)
-    scores = [int(p.name.split("-")[1]) for p in (out / "permuter_out").glob("output-*-*")
-              if p.name.split("-")[1].isdigit() and (p / "source.cpp").is_file()]
-    (out / "summary.json").write_text(json.dumps(dict(file=a.name, function=a.function, returncode=r.returncode,
-                                                      best=min(scores, default=None), outputs=len(scores)), indent=2) + "\n",
-                                    encoding="utf8")
+    save_summary(out, a.name, a.function, r.returncode)
     sys.exit(r.returncode)
 
 
