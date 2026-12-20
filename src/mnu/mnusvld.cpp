@@ -7,6 +7,7 @@
 #include "mag/magsystem.h"
 #include "bed/bedmemory.h"
 #include "game/gamflags.h"
+#include "snd/sndman.h"
 struct SndMan;
 struct MnuDlgObj;
 extern "C" void func_0018C4D8(MnuRpk *, int, int);
@@ -68,7 +69,6 @@ extern const char D_002F9278[];
 extern int D_002F9428;
 extern int D_002F9430;
 extern BedMemory D_006E9800;
-extern SndMan D_007B2580;
 
 static inline unsigned int padTrigU_F40(int p) { return ((const BedPad *)p)->m_trigger; }
 

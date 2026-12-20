@@ -4,6 +4,7 @@
 #include "emy/emy.h"
 #include "unk/TskEnemyMoveClass.h"
 #include "mag/magsystem.h"
+#include "snd/sndman.h"
 extern "C" int func_00118FEC__9MagSystem(void *sys);
 extern "C" int func_00119090__9MagSystem(void *sys);
 static inline unsigned int HfmInRange(int n, int lo, int hi)
@@ -220,7 +221,6 @@ extern MagScene D_006FBD80;
 extern int D_00727AE4;
 extern int D_00727B1C;
 struct SndMan;
-extern SndMan D_007B2580;
 
 extern "C" int X_dtor_7EmyMain(EmyMain *, int) asm("_$_7EmyMain");
 extern "C" int func_00103DE4(void);

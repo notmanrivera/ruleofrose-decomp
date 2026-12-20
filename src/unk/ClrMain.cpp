@@ -9,7 +9,6 @@
 #include "game/gamsnd.h"
 #include "snd/sndman.h"
 struct EmyOutView;
-extern SndMan D_007B2580;
 extern const int D_002EF898[];
 extern const int D_002EF8B0[];
 extern "C" int func_00180EA8(SndMan *, int);

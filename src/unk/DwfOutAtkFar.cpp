@@ -5,6 +5,7 @@
 #include "game/gamman.h"
 #include "unk/DwfMain.h"
 #include "game/gamsnd.h"
+#include "snd/sndman.h"
 extern float D_002F1090[];
 extern "C" void func_001D89C4(ObjStat *, float *);
 struct EmyOutView;
@@ -31,7 +32,6 @@ struct DwfAtkFarParam {
     unsigned char m_pad14[0x1C];        // +0x14..+0x2F
 };
 
-extern int D_007B2580;
 
 extern "C" int func_0010423C(int, int);
 extern "C" float func_001044B8(float, float);
@@ -40,7 +40,6 @@ extern "C" void func_00160E44(DwfOutWin *);
 extern "C" void func_00166AD0(...);
 extern "C" int func_00166F50(EmyOut *, int, float);
 extern "C" void func_001680A0(EmyOut *, int, int);
-extern "C" void func_00180EEC(void *, int, int);
 extern "C" void func_001DA228(ACHRstat *, int, void *);
 
 #ifdef NON_MATCHING

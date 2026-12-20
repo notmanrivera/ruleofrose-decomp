@@ -64,7 +64,6 @@ extern "C" int X_sceMcInit(...) asm("sceMcInit");
 extern "C" int X_scePad2End(...) asm("scePad2End");
 extern "C" int X_scePad2Init(...) asm("scePad2Init");
 extern GamTaskMan D_007A3D80;
-extern SndMan D_007B2580;
 extern int D_007B45C0;
 
 extern "C" int func_002043DC(int argc, char **argv)

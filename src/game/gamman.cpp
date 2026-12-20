@@ -21,6 +21,7 @@
 #include "sdk/stddef.h"
 #include "sdk/stdio.h"
 #include "mag/magsystem.h"
+#include "snd/sndman.h"
 struct SndMan;
 extern "C" void func_00135B78(MagScene *);
 extern "C" void func_001E1FA4(GamSndMan *);
@@ -364,7 +365,6 @@ extern int D_002B8A10;
 extern int D_002B8BF0;
 extern int D_002B8F50;
 extern GamTaskMan D_007A3D80;
-extern SndMan D_007B2580;
 // Translated mechanically from m2c drafts: only what matches byte for byte.
 
 static inline void *gamSub22220() {

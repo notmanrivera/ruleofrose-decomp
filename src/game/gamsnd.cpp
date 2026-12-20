@@ -15,7 +15,6 @@
 void heapFree(void *);
 void *operator new(unsigned int);
 void operator delete(void *);
-extern SndMan D_007B2580;
 extern GamTaskMan D_007A3D80;
 extern unsigned int D_007A320C;
 extern BedMemory D_006E9800;
@@ -38,7 +37,6 @@ void func_00180078(SndMan *, int, int);
 int func_001800D0(SndMan *, int);
 int func_00180108(SndMan *, int);
 int func_00180168(SndMan *, int);
-int func_00180EEC(SndMan *, int, GamSndMessage *);
 void func_001801C8(SndMan *, int);
 int func_001809D8(SndMan *, int, void *, int);
 int func_00180B30(SndMan *, int);
@@ -1814,7 +1812,7 @@ block_26:
             temp_a1_5 = var_s3 * 0x28;
             temp_v1_4 = channelAt(var_s1, temp_a1_5);
             temp_v1_4->flags |= 0x10;
-            func_00180EEC(&D_007B2580, channelAt(var_s1, temp_a1_5)->m_hnd, arg3);
+            func_00180EEC(&D_007B2580, channelAt(var_s1, temp_a1_5)->m_hnd, (int)arg3);
             goto block_31;
         case 33:
             temp_v1_5 = channelAt(var_s1, var_s3 * 0x28);

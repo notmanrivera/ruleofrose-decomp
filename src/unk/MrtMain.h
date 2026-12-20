@@ -102,7 +102,6 @@ extern int _vt$9MrtOutAtk;
 extern int _vt$9MrtOutWin;
 extern MrtPadBits D_006E98FA;
 extern GamTaskMan D_007A3D80;
-extern SndMan D_007B2580;
 
 extern "C" {
 

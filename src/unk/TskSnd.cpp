@@ -3,6 +3,7 @@
 #include "game/gamman.h"
 #include "game/gamsnd.h"
 #include "sdk/string.h"
+#include "snd/sndman.h"
 extern int (TskSnd::* const D_002FEA00)();
 extern int (TskSnd::* const D_002FEA08)(int, int);
 extern int (TskSnd::* const D_002FEA10)(int, int);
@@ -16,7 +17,6 @@ extern int (TskSnd::* const D_002FEA48)(int, int);
 #include "unk/TskMsgMan.h"
 extern GamTaskMan D_007A3D80;
 struct SndMan;
-extern SndMan D_007B2580;
 extern "C" int func_001800D0(SndMan *, int);
 extern "C" void func_001801C8(SndMan *, int);
 extern "C" int func_0017FD58(SndMan *, char *, int, int, int);

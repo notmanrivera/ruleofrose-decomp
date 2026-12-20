@@ -4,6 +4,7 @@
 #include "mag/magsystem.h"
 #include "game/gamtrg.h"
 #include "game/gamman.h"
+#include "snd/sndman.h"
 extern "C" float func_0026CB00(float, float);
 static inline float fshWrapAngle(float a)
 {
@@ -187,14 +188,12 @@ extern "C" int func_001680A0(EmyOut *, int, int);
 extern "C" int func_001682B0(...);
 struct SndMan;
 extern "C" int func_00180CA8(SndMan *, int);
-extern "C" int func_00180EEC(void *, int, int);
 extern "C" int func_001D23F8(void *, int, int);
 extern "C" float func_001D4A3C(void *, int, int);
 extern "C" void func_001DA740(ACHRstat *, int, void *);
 extern "C" int func_001FAC60(unsigned int, int, int, int, int, unsigned int, int);
 
 extern FshGlobalB *D_007B205C;
-extern int D_007B2580;
 extern const int D_002F0BF8[];
 extern const int D_002F0C08[];
 extern const int D_002F0C18[];

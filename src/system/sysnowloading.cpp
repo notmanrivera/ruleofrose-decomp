@@ -14,6 +14,7 @@
 #include "unk/0020ED9C.h"
 #include "unk/TskMsgMan.h"
 #include "unk/DwfMain.h"
+#include "snd/sndman.h"
 
 struct EmyManager;
 struct SndMan;
@@ -4054,7 +4055,6 @@ extern "C" int func_0020C6F4()
 INCLUDE_ASM("asm/nonmatchings/system/sysnowloading", func_0020C6FC);
 
 
-extern SndMan D_007B2580;
 extern "C" int func_0020D428(unsigned int arg0, int arg1)
 {
   BedMemoryInfo info;

@@ -9,6 +9,7 @@
 #include "sdk/string.h"
 #include "sdk/libvu0.h"
 #include "game/gamsnd.h"
+#include "snd/sndman.h"
 
 struct SndMan;
 struct EmyOutView;
@@ -50,7 +51,6 @@ extern "C" int func_0010423C(int theMin, int theMax);
 extern "C" int func_00180CA8(SndMan *, int);
 extern "C" int func_00180EA8(SndMan *, int);
 extern "C" int func_001D8778(GamTrg0 *, int);
-extern SndMan D_007B2580;
 
 extern "C" void func_001DA228(ACHRstat *, int, void *);
 extern int D_002F1DF0[];

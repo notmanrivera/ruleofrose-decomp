@@ -3,6 +3,7 @@
 #include "emy/emy.h"
 #include "unk/TskEnemyMoveClass.h"
 #include "game/gamman.h"
+#include "snd/sndman.h"
 
 struct BdlPos {
     unsigned long long xy;
@@ -25,12 +26,10 @@ struct BdlDeadEffParam {
 };
 
 extern int D_006FBD80;
-extern int D_007B2580;
 
 extern "C" void func_00166AD0(...);
 extern "C" void func_001680A0(EmyOut *, int, int);
 extern "C" void func_00176CC8(void *, void *);
-extern "C" int func_00180EEC(int, int, int);
 extern "C" void func_001DA228(ACHRstat *, int, void *);
 
 void BdlOutAtk::enter()
@@ -63,7 +62,7 @@ void BdlOutWin::enter()
     func_001680A0(self, 0x15, 0x100);
     int snd = func_001694CC(self, 0xD);
     self->m_voiceHandle = snd;
-    func_00180EEC((int)&D_007B2580, snd, 1);
+    func_00180EEC(&D_007B2580, snd, 1);
     self->m_step = 1;
 }
 

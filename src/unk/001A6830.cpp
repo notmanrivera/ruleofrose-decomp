@@ -11,6 +11,7 @@
 #include "spr/sprtexture.h"
 #include "unk/0020ED9C.h"
 #include "unk/S2dMan.h"
+#include "snd/sndman.h"
 
 extern "C" int func_00134730(MagScene *, int, int, int, int);
 extern "C" void func_00135088(MagScene *, int, int, int, int);
@@ -29,7 +30,6 @@ extern "C" int func_001A1414(MnuMcd *, const BedPad *);
 extern "C" int func_001A1658(MnuMcd *, int);
 
 struct SndMan;
-extern SndMan D_007B2580;
 extern int D_00299990[];
 extern int D_002999B0[];
 extern "C" void func_0017F5E8(SndMan *, int);

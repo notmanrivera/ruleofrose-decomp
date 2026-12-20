@@ -12,6 +12,7 @@ extern "C" int func_001C8DC8(GamMan *, unsigned int);
 extern "C" void func_001DA740(ACHRstat *, int, void *);
 #include "emy/emy.h"
 #include "unk/TskEnemyMoveClass.h"
+#include "snd/sndman.h"
 extern "C" void func_001DA228(ACHRstat *, int, void *);
 extern "C" void func_00133144(int, int, int, int, int, unsigned int, float);
 static inline int bigOffset844(char *p) { return (int)(p + 0x12540); }
@@ -67,7 +68,6 @@ extern "C" int func_001442DC(int);
 extern "C" int func_00162B14(...);
 extern "C" int X_func_001680A0(...) asm("func_001680A0");
 extern "C" int func_00180EA8(...);
-extern int D_007B2580;
 
 extern "C" void func_00166AD0(EmyOut *theOut)
 {

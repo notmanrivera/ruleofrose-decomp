@@ -34,7 +34,6 @@ extern "C" void func_001A4FF0(void *);
 extern "C" void func_001A5034(void *);
 extern "C" void X_heapFree__FPv(void *) asm("heapFree__FPv");
 extern int D_006E9800;
-extern SndMan D_007B2580;
 extern const char D_002F88E0[];
 extern const char D_002F8910[];
 extern const char D_002F8940[];

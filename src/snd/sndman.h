@@ -58,5 +58,10 @@ extern "C" SndSlot *func_0017F584(SndMan *, int);
 extern "C" int func_0017F9AC(SndMan *, int);
 extern "C" void func_0017FA90(SndMan *, int);
 extern "C" SndSlot *func_0017FB5C(SndMan *);
+// Turns a playing slot's flag at +0x0C on (theOn != 0) or off; -1 when the
+// handle is not a playing slot.
+extern "C" int func_00180EEC(SndMan *theMan, int theHandle, int theOn);
+
+extern SndMan D_007B2580;
 
 #endif

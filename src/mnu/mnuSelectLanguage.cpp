@@ -4,6 +4,7 @@
 #include "game/gamman.h"
 #include "mag/magsystem.h"
 #include "spr/sprtexture.h"
+#include "snd/sndman.h"
 
 struct SndMan;
 class GamSndMan;
@@ -44,7 +45,6 @@ extern const char D_002FB330[];
 extern const char D_002FB350[];
 extern MagScene D_006FBD80;
 extern int D_006FE04C;
-extern SndMan D_007B2580;
 
 static inline unsigned int padTriggerU(const BedPad *p) { return p->m_trigger; }
 static inline int isSceneFadeEnd(MagScene *scene) { return func_00131550(scene) >= 5; }

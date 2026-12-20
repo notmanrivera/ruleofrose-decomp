@@ -3,6 +3,7 @@
 #include "task/cmnitask.h"
 #include "game/gamman.h"
 #include "emy/emy.h"
+#include "snd/sndman.h"
 
 struct TskEnemyTurnParam {
     int m_oid;                          // +0x00
@@ -41,7 +42,6 @@ struct TskEnemyTurnScene {
 
 extern TskEnemyTurnActor D_006FE6A0[];
 extern TskEnemyTurnScene D_006FBD80;
-extern int D_007B2580;
 
 void TskEnemyTurn::term()
 {

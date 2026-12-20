@@ -14,8 +14,8 @@
 #include "game/gamman.h"
 #include "game/gamtrg.h"
 #include "unk/S2dMan.h"
+#include "snd/sndman.h"
 struct SndMan;
-extern SndMan D_007B2580;
 extern "C" int func_001EAF00(TskMoveTypeGen *);
 extern "C" int func_001EE7F0(unsigned int, unsigned short, float, float, int *, int, float);
 extern "C" void func_001F1298(unsigned int, float, int, float);

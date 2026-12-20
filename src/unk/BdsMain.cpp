@@ -4,6 +4,7 @@
 #include "game/gamtrg.h"
 #include "game/gamman.h"
 #include "mag/magsystem.h"
+#include "snd/sndman.h"
 struct BdsDeadVec4 {
     long long xy;
     int z;
@@ -122,7 +123,6 @@ extern "C" int func_0014A9E8(BdsOutStared *, float *, float);
 extern "C" int func_00166AD0(...);
 extern "C" int func_00166F50(EmyOut *, int, float);
 extern "C" int func_001680A0(EmyOut *, int, int);
-extern "C" int func_00180EEC(void *, int, int);
 extern "C" int func_001DA228(void *, int, void *);
 extern "C" int func_001F13A8(int, int, int, int, float, float, float);
 extern "C" int func_001F603C(int, int, int, int, float, float, int);
@@ -145,7 +145,6 @@ static inline int BdsAnimDone(EmyOut *self)
     return r;
 }
 
-extern int D_007B2580;
 
 extern "C" void func_00149D18(BdsMain *self)
 {
