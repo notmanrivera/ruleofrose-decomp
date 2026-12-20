@@ -2240,7 +2240,7 @@ extern "C" int func_0015F8AC(DwfOutAtkNear *self)
                 func_001687BC(self, 6, 0);
                 self->m_step = 5;
             } else {
-                func_001683E8((EmyOutView *)self);
+                func_001683E8(self);
                 self->m_unk4C++;
                 self->m_step = 4;
             }
@@ -2249,7 +2249,7 @@ extern "C" int func_0015F8AC(DwfOutAtkNear *self)
     case 4: {
         register float dist PS2_REG("$f12") = 60.0f;
         register float angle PS2_REG("$f13") = 0.7853981405496597f;
-        if (func_00169BAC(1, self->m_targetOid, (void *)self->m_objStat, dist, angle) != 0) {
+        if (func_00169BAC(dist, angle, 1, self->m_targetOid, (ACHRstat *)self->m_objStat) != 0) {
             if (func_0015FEE8(self) != 0) {
                 self->m_step = 1;
             } else {
@@ -2257,10 +2257,10 @@ extern "C" int func_0015F8AC(DwfOutAtkNear *self)
             }
         } else if (DwfAnimDone(&D_007812C0, self)) {
             if (self->m_unk4C < 3 && func_0010423C(0, 99) < 10) {
-                func_001683E8((EmyOutView *)self);
+                func_001683E8(self);
                 self->m_unk4C++;
             } else {
-                func_00166EB4((EmyOutView *)self, 100);
+                func_00166EB4(self, 100);
                 DwfMoveRandRange(self, self->m_targetOid, D_002F0FE0[self->m_type]);
                 self->m_step = 0;
                 self->m_unk4C = 0;
@@ -2272,7 +2272,7 @@ extern "C" int func_0015F8AC(DwfOutAtkNear *self)
         if (DwfAnimDone(&D_007812C0, self)) {
             register float dist PS2_REG("$f12") = 60.0f;
             register float angle PS2_REG("$f13") = 0.7853981405496597f;
-            if (func_00169BAC(1, self->m_targetOid, (void *)self->m_objStat, dist, angle) != 0) {
+            if (func_00169BAC(dist, angle, 1, self->m_targetOid, (ACHRstat *)self->m_objStat) != 0) {
                 if (func_0015FEE8(self) != 0) {
                     self->m_step = 1;
                 } else {
@@ -2285,7 +2285,7 @@ extern "C" int func_0015F8AC(DwfOutAtkNear *self)
                     self->m_step = 5;
                     self->m_unk40++;
                 } else {
-                    func_00166EB4((EmyOutView *)self, 100);
+                    func_00166EB4(self, 100);
                     DwfMoveRandRange(self, self->m_targetOid, D_002F0FE0[self->m_type]);
                     self->m_step = 0;
                     self->m_unk40 = 0;
