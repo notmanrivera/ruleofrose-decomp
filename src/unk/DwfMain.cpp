@@ -172,15 +172,7 @@ extern "C" int func_0015FEE8(DwfOutAtkNear *);
 extern "C" int func_0015FF54(DwfOutAtkNear *);
 extern "C" int func_001636E4(EmyManager *, int);
 extern "C" int func_001637CC(EmyManager *, int);
-extern "C" int func_00165734(void);
-extern "C" int func_00165794(EmyMain *);
-extern "C" int func_00165A68(DwfMain *);
-extern "C" int func_00165AA8(EmyMain *);
-extern "C" int func_00165D38(DwfMain *);
-extern "C" int func_00165D7C(EmyMain *);
 extern "C" int func_00166004(DwfMain *);
-extern "C" int func_00166128(DwfMain *);
-extern "C" int func_00166198(DwfMain *);
 extern "C" void func_00166AD0(EmyOut *);
 extern "C" int func_00166F50(EmyOut *, int, float);
 extern "C" void func_001682B0(EmyOut *);
@@ -651,9 +643,9 @@ int DwfMain::enterState()
     return 0;
 }
 
-extern "C" int func_0015CE74(void)
+extern "C" int func_0015CE74(DwfMain *self)
 {
-    return func_00165734();
+    return func_00165734(self);
 }
 
 extern "C" int func_0015CE88(DwfMain *self)

@@ -235,6 +235,40 @@ extern "C" void func_001689E8(EmyOut *theOut);
 extern "C" int func_00168A30(EmyOut *theOut, int *, int *, int *, int);
 extern "C" void func_00168EA0(EmyOut *theOut, int *, int *);
 
+// EmyMain helpers defined in unk/EmyOut.cpp. The enemy controllers' vtables
+// point at one-line wrappers that pass their own object straight through.
+// func_00166004 stays declared where it is used: it is void, and the
+// wrappers that call it return whatever it leaves in $v0. func_00165074's
+// one caller passes a different argument list from its definition.
+extern "C" void func_00165010(EmyMain *theMain);
+extern "C" void func_00165038(EmyMain *theMain);
+extern "C" void func_00165060(EmyMain *theMain);
+extern "C" void func_00165280(EmyMain *theMain, float *thePos);
+extern "C" void func_00165398(EmyMain *theMain, int, int, int);
+extern "C" void func_00165404(EmyMain *theMain, int, int, int);
+extern "C" void func_00165498(EmyMain *theMain, int);
+extern "C" void func_00165570(EmyMain *theMain);
+extern "C" void func_00165638(EmyMain *theMain, int);
+extern "C" int func_001656B4(EmyMain *theMain);
+extern "C" int func_00165710(EmyMain *theMain);
+extern "C" int func_00165734(EmyMain *theMain);
+extern "C" int func_00165794(EmyMain *theMain);
+extern "C" int func_00165A68(EmyMain *theMain);
+extern "C" int func_00165AA8(EmyMain *theMain);
+extern "C" int func_00165D38(EmyMain *theMain);
+extern "C" int func_00165D7C(EmyMain *theMain);
+extern "C" int func_00166128(EmyMain *theMain);
+extern "C" int func_00166198(EmyMain *theMain);
+extern "C" void func_001661DC(EmyMain *theMain, int theFlag);
+extern "C" void func_0016621C(EmyMain *theMain);
+extern "C" void func_00166378(EmyMain *theMain, int);
+extern "C" int func_0016640C(EmyMain *theMain);
+extern "C" void func_00166434(EmyMain *theMain);
+extern "C" void func_00166518(EmyMain *theMain);
+extern "C" void func_00166534(EmyMain *theMain);
+extern "C" int func_001665B8(EmyMain *theMain, int);
+extern "C" void *func_001669A4(EmyMain *theMain);
+
 struct EmyOut3C : public EmyOut {
     int m_unk38;                        // +0x38
     int m_unk3C;                        // +0x3C

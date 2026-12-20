@@ -81,8 +81,6 @@ extern "C" int func_0010423C(int, int);
 extern "C" int func_00104394(int, int, int);
 extern "C" int func_00118FEC__9MagSystem(void *sys);
 extern "C" int func_001442D4();
-extern "C" void func_00165280(EmyMain *, float *);
-extern "C" void func_00165570(EmyMain *);
 extern "C" void func_00166AD0(EmyOut *);
 extern "C" void func_0016913C(EmyOut *);
 extern "C" float func_0026CB00(float, float);
@@ -319,7 +317,7 @@ extern "C" int func_00165794(EmyMain *self)
     return 0;
 }
 
-extern "C" int func_00165A68()
+extern "C" int func_00165A68(EmyMain *self)
 {
     if (!(func_00118FEC__9MagSystem(&D_006E9840) != 1) || !(func_001442D4() != 0)) {
         return 1;
@@ -349,7 +347,7 @@ extern "C" int func_00165AA8(EmyMain *self)
     return 0;
 }
 
-extern "C" int func_00165D38()
+extern "C" int func_00165D38(EmyMain *self)
 {
     if (!(func_00118FEC__9MagSystem(&D_006E9840) != 2) || !(func_001442D4() != 1)) {
         return 1;
@@ -423,7 +421,7 @@ int EmyMain::isHpBelowHalf()
     return ((EmyObjStatView *)m_objStat)->m_hp < (unsigned int)((unsigned short)m_maxHp >> 1);
 }
 
-extern "C" int func_00166198()
+extern "C" int func_00166198(EmyMain *self)
 {
     if (!(func_00118FEC__9MagSystem(&D_006E9840) != 4) || !(func_001442D4() != 2)) {
         return 1;

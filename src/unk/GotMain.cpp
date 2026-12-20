@@ -45,15 +45,7 @@ extern int _vt$10GotOutTest;
 
 extern "C" int X_dtor_7EmyMain(EmyMain *, int) asm("_$_7EmyMain");
 extern "C" int func_001637CC(EmyManager *, int);
-extern "C" int func_00165734(...);
-extern "C" int func_00165794(GotMain *);
-extern "C" int func_00165A68(GotMain *);
-extern "C" int func_00165AA8(GotMain *);
-extern "C" int func_00165D38(GotMain *);
-extern "C" int func_00165D7C(EmyMain *);
 extern "C" int func_00166004(GotMain *);
-extern "C" int func_00166128(GotMain *);
-extern "C" int func_00166198(GotMain *);
 extern "C" int func_00166AD0(...);
 extern "C" void func_001DA228(ACHRstat *, int, void *);
 extern "C" int func_001DC48C(void *, unsigned short, int, void *);
@@ -461,9 +453,9 @@ int GotMain::enterState()
     return 0;
 }
 
-extern "C" int func_00158EA0(void)
+extern "C" int func_00158EA0(GotMain *self)
 {
-    return func_00165734();
+    return func_00165734(self);
 }
 
 extern "C" int func_00158EB4(GotMain *self)
@@ -486,7 +478,7 @@ static inline int GotHasBit0(ACHRstat *s)
 #ifdef NON_MATCHING
 extern "C" int func_00158F2C(GotMain *self)
 {
-    if (func_00158EA0() == 0) {
+    if (func_00158EA0(self) == 0) {
         return 0;
     }
     float dist;

@@ -49,7 +49,6 @@ extern "C" void func_001D859C(GamTrg0 *, int);
 extern "C" int func_0010423C(int theMin, int theMax);
 extern "C" int func_00180CA8(SndMan *, int);
 extern "C" int func_00180EA8(SndMan *, int);
-extern "C" int func_001665B8(EmyMain *, int);
 extern "C" int func_001D8778(GamTrg0 *, int);
 extern SndMan D_007B2580;
 

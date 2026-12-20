@@ -120,9 +120,6 @@ int func_0014D51C(EmyOut *);
 int func_0014D598(EmyOut *);
 
 void _$_7EmyMain(EmyMain *, int);
-int func_00165A68(EmyMain *);
-int func_00165AA8(EmyMain *);
-int func_00165D7C(EmyMain *);
 void func_00166AD0(EmyOut *);
 int func_00166F50(EmyOut *, int, float);
 void func_001680A0(EmyOut *, int, int);

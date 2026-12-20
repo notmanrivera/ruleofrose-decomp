@@ -71,15 +71,7 @@ struct PigOutTest : EmyOut {
 extern int _vt$7PigMain;
 
 extern "C" int X_dtor_7EmyMain(void *, int) asm("_$_7EmyMain");
-extern "C" int func_00165734(...);
-extern "C" int func_00165794(PigMain *);
-extern "C" int func_00165A68(PigMain *);
-extern "C" int func_00165AA8(PigMain *);
-extern "C" int func_00165D38(PigMain *);
-extern "C" int func_00165D7C(EmyMain *);
 extern "C" int func_00166004(PigMain *);
-extern "C" int func_00166128(PigMain *);
-extern "C" int func_00166198(PigMain *);
 extern "C" int func_00166AD0(...);
 extern "C" int func_00166F50(EmyOut *, int, float);
 extern "C" void func_001680A0(EmyOut *, int, int);
@@ -514,9 +506,9 @@ int PigMain::enterState()
     return 0;
 }
 
-extern "C" int func_0015AC8C(void)
+extern "C" int func_0015AC8C(PigMain *self)
 {
-    return func_00165734();
+    return func_00165734(self);
 }
 
 extern "C" int func_0015ACA0(PigMain *self)
@@ -543,7 +535,7 @@ static inline int PigHasBit0(PigObjStatView *s)
 
 extern "C" int func_0015AD18(PigMain *self)
 {
-    if (func_0015AC8C() == 0) {
+    if (func_0015AC8C(self) == 0) {
         return 0;
     }
     float dist;

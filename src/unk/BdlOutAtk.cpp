@@ -27,7 +27,6 @@ struct BdlDeadEffParam {
 extern int D_006FBD80;
 extern int D_007B2580;
 
-extern "C" void func_00165570(EmyMain *);
 extern "C" void func_00166AD0(...);
 extern "C" void func_001680A0(EmyOut *, int, int);
 extern "C" void func_00176CC8(void *, void *);

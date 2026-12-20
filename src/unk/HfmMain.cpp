@@ -256,8 +256,6 @@ extern "C" void func_00148A00(HfmOutRide *);
 extern "C" void func_00148AF0(HfmOutRide *);
 extern "C" void func_00148BD0(HfmOutRide *);
 extern "C" void func_00148CB4(HfmOutRide *);
-extern "C" void func_00165570(EmyMain *);
-extern "C" int func_00165734(...);
 extern "C" int func_00166AD0(...);
 extern "C" void func_00166F50(EmyOut *, int, float);
 extern "C" float func_00167E38(EmyOut *);
@@ -847,9 +845,9 @@ int HfmMain::enterState()
     return 0;
 }
 
-extern "C" int func_00145744(void)
+extern "C" int func_00145744(HfmMain *self)
 {
-    return func_00165734();
+    return func_00165734(self);
 }
 
 extern "C" int func_00145758(void)

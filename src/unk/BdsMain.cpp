@@ -26,7 +26,6 @@ struct BdsOutDead : EmyOut {
 };
 extern char D_006FBD80[];
 extern "C" int func_00176CC8(void *, void *);
-extern "C" void func_00165570(void *);
 extern int _vt$10BdsOutWalk;
 extern int _vt$12BdsOutSearch;
 extern int _vt$9BdsOutAtk;
@@ -136,7 +135,6 @@ extern "C" void func_0014A700(BdsOutWalk *, int);
 extern "C" void func_0014A78C(BdsOutWalk *, int);
 extern "C" void func_0014A814(BdsOutWalk *, int);
 extern "C" int func_0014A9E8(BdsOutStared *, float *, float);
-extern "C" int func_00165734(...);
 extern "C" int func_00166AD0(...);
 extern "C" int func_00166F50(EmyOut *, int, float);
 extern "C" int func_001680A0(EmyOut *, int, int);
@@ -353,9 +351,9 @@ int BdsMain::enterState()
     return 0;
 }
 
-extern "C" int func_0014A21C(BdsMain *)
+extern "C" int func_0014A21C(BdsMain *self)
 {
-    return func_00165734();
+    return func_00165734(self);
 }
 
 extern "C" int func_0014A230(BdsMain *)

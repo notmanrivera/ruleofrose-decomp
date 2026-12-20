@@ -68,7 +68,6 @@ struct NorInitParam {
 void *operator new(unsigned int size);
 extern "C" void func_001DA740(ACHRstat *, int, void *);
 extern "C" void X_dtor_7EmyMain(EmyMain *, int) asm("_$_7EmyMain");
-extern "C" int func_00166198(...);
 extern "C" int func_0022B3D8(void *, const char *);
 
 extern "C" void func_00150B24(NorMain *self, const NorInitParam *arg1)
@@ -329,9 +328,9 @@ extern "C" int func_0015130C(NorMain *)
     return 0;
 }
 
-extern "C" int func_00151314(NorMain *)
+extern "C" int func_00151314(NorMain *self)
 {
-    return func_00166198();
+    return func_00166198(self);
 }
 
 extern "C" int func_00151328(NorMain *self)

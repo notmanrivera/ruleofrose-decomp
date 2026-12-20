@@ -198,16 +198,7 @@ extern "C" int func_001442A4(void);
 extern "C" int func_00144244(void);
 extern "C" void func_001570FC(FshOutAtk *self);
 extern "C" int func_00157230(FshOutAtk *, int, void *);
-extern "C" int func_00165280(FshMain *, void *);
-extern "C" int func_00165398(EmyMain *, int, int, int);
-extern "C" int func_00165734(...);
-extern "C" int func_00165794(...);
-extern "C" int func_00165A68(...);
-extern "C" int func_00165AA8(...);
-extern "C" int func_00165D38(...);
-extern "C" int func_00165D7C(...);
 extern "C" int func_00166004(...);
-extern "C" int func_00166198(...);
 extern "C" int func_00166AD0(...);
 extern "C" int func_00166F50(EmyOut *, int, float);
 extern "C" int func_001680A0(EmyOut *, int, int);
@@ -257,7 +248,7 @@ extern "C" int func_00156578(FshMain *self);
 extern "C" int func_001565A4(FshMain *self);
 extern "C" int func_001565B4(FshMain *self);
 extern "C" int func_001565E0(FshMain *self);
-extern "C" int func_0015660C(void);
+extern "C" int func_0015660C(FshMain *);
 
 extern "C" void FshMain__vfunc_04(FshMain *self)
 {
@@ -265,7 +256,7 @@ extern "C" void FshMain__vfunc_04(FshMain *self)
     int temp_v1;
 
     if ((self->m_thinkEnable != 0) && (self->m_actionDone != 0) && (self->m_nextState == -1)) {
-        if ((self->m_unk24C != 0) && (func_0015660C() != 0)) {
+        if ((self->m_unk24C != 0) && (func_0015660C(self) != 0)) {
             self->m_nextState = 0x12;
         }
         if ((self->m_unk248 != 0) && (func_001565E0(self) != 0)) {
@@ -447,14 +438,14 @@ int FshMain::enterState()
     return 0;
 }
 
-extern "C" int func_00156284(void)
+extern "C" int func_00156284(FshMain *self)
 {
-    return func_00165734();
+    return func_00165734(self);
 }
 
 extern "C" int func_00156298(FshMain *self)
 {
-    return func_00165794();
+    return func_00165794(self);
 }
 
 static inline int FshHasBit0(FshObjStatView *s)
@@ -476,7 +467,7 @@ extern "C" int func_001562AC(FshMain *self)
     int r1;
     int r2;
 
-    if (func_00156284() == 0) {
+    if (func_00156284(self) == 0) {
         return 0;
     }
     if (FshHasBit0((FshObjStatView *)self->m_objStat)) {
@@ -538,7 +529,7 @@ extern "C" int func_0015640C(FshMain *self)
     int target;
     FshActorPtr *pc;
 
-    func_00165280(self, &stack);
+    func_00165280(self, (float *)&stack);
     func_0016A6B4(&stack.sp10);
     radius = func_001D4A3C(&D_007812C0, self->m_id, 0);
     pc = ((FshWrdGlobal *)&D_007812C0)->m_pc;
@@ -548,22 +539,22 @@ extern "C" int func_0015640C(FshMain *self)
 
 extern "C" int func_001564C0(FshMain *self)
 {
-    return func_00165A68();
+    return func_00165A68(self);
 }
 
 extern "C" int func_001564D4(FshMain *self)
 {
-    return func_00165AA8();
+    return func_00165AA8(self);
 }
 
 extern "C" int func_001564E8(FshMain *self)
 {
-    return func_00165D38();
+    return func_00165D38(self);
 }
 
 extern "C" int func_001564FC(FshMain *self)
 {
-    return func_00165D7C();
+    return func_00165D7C(self);
 }
 
 extern "C" int func_00156510(FshMain *self)
@@ -630,9 +621,9 @@ extern "C" int func_001565E0(FshMain *self)
     return 1;
 }
 
-extern "C" int func_0015660C(void)
+extern "C" int func_0015660C(FshMain *self)
 {
-    return func_00166198();
+    return func_00166198(self);
 }
 
 // NON_MATCHING: 16/203 differ, 6 edits
@@ -1516,7 +1507,6 @@ struct FshDeadEffParam { int m_kind; int m_unk04; int m_unk08; int m_unk0C; floa
 extern char D_006FBD80[];
 extern "C" float func_001D7DE4(void *, float *);
 extern "C" int func_00176CC8(void *, void *);
-extern "C" void func_00165570(void *);
 extern "C" int func_001042EC(int, int, int);
 extern "C" void FshOutDead__vfunc_02(FshOutDead *self)
 {

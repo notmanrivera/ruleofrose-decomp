@@ -96,8 +96,6 @@ extern "C" int func_0014B910(BdlMain *);
 extern "C" void func_0014BE48(BdlOutWalk *, int);
 extern "C" void func_0014BED0(BdlOutWalk *, int);
 extern "C" int func_0014C0A4(BdlOutStared *, float *, float);
-extern "C" int func_00165734(...);
-extern "C" int func_00165794(...);
 extern "C" int func_00166AD0(...);
 extern "C" int func_00166F50(EmyOut *, int, float);
 extern "C" int func_001680A0(EmyOut *, int, int);
@@ -295,14 +293,14 @@ int BdlMain::enterState()
     return 0;
 }
 
-extern "C" int func_0014B8C0(BdlMain *)
+extern "C" int func_0014B8C0(BdlMain *self)
 {
-    return func_00165734();
+    return func_00165734(self);
 }
 
-extern "C" int func_0014B8D4(BdlMain *)
+extern "C" int func_0014B8D4(BdlMain *self)
 {
-    return func_00165794();
+    return func_00165794(self);
 }
 
 extern "C" int func_0014B8E8(BdlMain *)
