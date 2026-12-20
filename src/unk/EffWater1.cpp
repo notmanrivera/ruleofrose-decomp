@@ -1254,7 +1254,7 @@ EffWater3::~EffWater3()
     dtor_4Eff0(this, 0);
 }
 
-// NON_MATCHING: 96/334 differ, 3 relocs differ (size 0x538, game 0x53C), 75 edits
+// NON_MATCHING: 19/335 differ, 1 reloc differs, 16 edits
 #ifdef NON_MATCHING
 struct Water3Rect {
     float f[8];
@@ -1266,37 +1266,54 @@ extern "C" int EffWater3__vfunc_02(EffWater3 *arg0, EffWater3Arg *arg1)
 {
     float bounds[4];
     Water3Rect rect;
-    float cellSize;
+    register float cellSize PS2_REG("$f4");
 
     if (!init__4Eff0P7Eff0Arg(arg0, arg1)) {
         return 0;
     }
 
     if (arg1->m_type == 0) {
-        arg0->m_unk34 = 100.0f;
-        arg0->m_speedY = 30.0f;
-        arg0->m_unk40 = 60.0f;
-        arg0->m_unk48 = 0.19999999f;
-        arg0->m_unk44 = 0.5f;
-        arg0->m_unk50 = 15.0f;
-        arg0->m_unk54 = 1.5f;
-        arg0->m_unk58 = 1.0f;
-        arg0->m_unk5C = 1.75f;
-        arg0->m_unk3C = 1.0f;
+        register float one PS2_REG("$f8") = 1.0f;
+        register float rainAlpha PS2_REG("$f4") = 0.19999999f;
+        register float size PS2_REG("$f0") = 100.0f;
+        register float speed PS2_REG("$f1") = 30.0f;
+        register float radius PS2_REG("$f2") = 60.0f;
+        register float rippleAlpha PS2_REG("$f3") = 0.5f;
+        register float rippleSize PS2_REG("$f5") = 15.0f;
+        register float scale PS2_REG("$f6") = 1.5f;
+        register float spread PS2_REG("$f7") = 1.75f;
+        arg0->m_unk48 = rainAlpha;
+        arg0->m_unk34 = size;
+        arg0->m_speedY = speed;
+        arg0->m_unk40 = radius;
+        arg0->m_unk44 = rippleAlpha;
+        arg0->m_unk50 = rippleSize;
+        arg0->m_unk54 = scale;
+        arg0->m_unk3C = one;
+        arg0->m_unk58 = one;
+        arg0->m_unk5C = spread;
         cellSize = 500.0f;
         arg0->m_unk4C = 0.0f;
     } else {
-        arg0->m_speedY = 60.0f;
-        arg0->m_unk3C = 2.0f;
-        arg0->m_unk50 = 15.0f;
-        arg0->m_unk48 = 0.19999999f;
-        arg0->m_unk54 = 1.5f;
-        arg0->m_unk5C = 1.75f;
-        arg0->m_unk40 = 120.0f;
-        arg0->m_unk34 = 120.0f;
-        arg0->m_unk58 = 1.0f;
-        arg0->m_unk44 = 1.0f;
-        arg0->m_unk4C = 1.0f;
+        register float one PS2_REG("$f0") = 1.0f;
+        register float size PS2_REG("$f7") = 120.0f;
+        register float rippleSize PS2_REG("$f4") = 15.0f;
+        register float speed PS2_REG("$f1") = 60.0f;
+        register float density PS2_REG("$f2") = 2.0f;
+        register float rainAlpha PS2_REG("$f3") = 0.19999999f;
+        register float scale PS2_REG("$f5") = 1.5f;
+        register float spread PS2_REG("$f6") = 1.75f;
+        arg0->m_unk50 = rippleSize;
+        arg0->m_speedY = speed;
+        arg0->m_unk3C = density;
+        arg0->m_unk34 = size;
+        arg0->m_unk40 = size;
+        arg0->m_unk48 = rainAlpha;
+        arg0->m_unk44 = one;
+        arg0->m_unk54 = scale;
+        arg0->m_unk4C = one;
+        arg0->m_unk58 = one;
+        arg0->m_unk5C = spread;
         cellSize = 200.0f;
     }
 
@@ -1324,7 +1341,7 @@ extern "C" int EffWater3__vfunc_02(EffWater3 *arg0, EffWater3Arg *arg1)
         arg0->m_maxY = arg1->m_pos0.y;
     }
 
-    float twoCell = 2.0f * cellSize;
+    register float twoCell PS2_REG("$f3") = 2.0f * cellSize;
     int nx = 1;
     float dx = bounds[2] - bounds[0];
     float dz = bounds[3] - bounds[1];
@@ -1333,13 +1350,15 @@ extern "C" int EffWater3__vfunc_02(EffWater3 *arg0, EffWater3Arg *arg1)
     }
     int nz = 1;
     if (!(dz < twoCell)) {
-        nz = (int)(dz / cellSize);
+        register float quotient PS2_REG("$f0") = dz / cellSize;
+        nz = (int)quotient;
     }
 
     int count = nx * nz;
     arg0->m_count = count;
-    EffWater3Entry *entries = (EffWater3Entry *)D_006E9800.alloc(count * sizeof(EffWater3Entry), -1);
-    arg0->m_entries = entries;
+    register EffWater3Entry *allocated PS2_REG("$2") = (EffWater3Entry *)D_006E9800.alloc(count * sizeof(EffWater3Entry), -1);
+    arg0->m_entries = allocated;
+    EffWater3Entry *entries = allocated;
 
     for (int iz = 0; iz < nz; iz++) {
         for (int ix = 0; ix < nx; ix++) {
@@ -1364,33 +1383,45 @@ extern "C" int EffWater3__vfunc_02(EffWater3 *arg0, EffWater3Arg *arg1)
     if (D_00298E1C == 0) {
         Water3Rect *p = (Water3Rect *)(D_00298E08 + 0x2AB40);
         rect = *p;
-        float c0;
-        float c2;
-        float target4;
-        float target6;
-        float target7;
+        register float old0 PS2_REG("$f10") = rect.f[0];
+        register float old1 PS2_REG("$f11") = rect.f[1];
+        register float old2 PS2_REG("$f0") = rect.f[2];
+        register float old4 PS2_REG("$f6") = rect.f[4];
+        register float old5 PS2_REG("$f7") = rect.f[5];
+        register float old6 PS2_REG("$f8") = rect.f[6];
+        register float old7 PS2_REG("$f9") = rect.f[7];
+        register float c0 PS2_REG("$f3");
+        register float c2 PS2_REG("$f5");
+        register float target4 PS2_REG("$f1");
+        register float target5 PS2_REG("$f4");
+        register float target6 PS2_REG("$f2");
+        register float target7 PS2_REG("$f0");
         if (arg1->m_type == 0) {
             c0 = 0.149999995f;
             rect.f[3] = 0.0f;
-            c2 = c0 - rect.f[2];
+            c2 = c0 - old2;
+            target7 = 0.39999998f;
             target4 = 200.0f;
             target6 = 400.0f;
-            target7 = 0.39999998f - rect.f[7];
+            target5 = rect.f[3];
+            target7 -= old7;
         } else {
             c0 = 0.149999995f;
             rect.f[3] = 0.0f;
-            c2 = c0 - rect.f[2];
+            c2 = c0 - old2;
+            target7 = 0.5f;
             target4 = 600.0f;
-            target7 = 0.5f - rect.f[7];
+            target5 = rect.f[3];
             target6 = 1500.0f;
+            target7 -= old7;
         }
         rect.f[2] = c2;
-        rect.f[4] = target4 - rect.f[4];
-        rect.f[5] = rect.f[3] - rect.f[5];
-        rect.f[6] = target6 - rect.f[6];
         rect.f[7] = target7;
-        rect.f[0] = c0 - rect.f[0];
-        rect.f[1] = c0 - rect.f[1];
+        rect.f[4] = target4 - old4;
+        rect.f[5] = target5 - old5;
+        rect.f[6] = target6 - old6;
+        rect.f[1] = c0 - old1;
+        rect.f[0] = c0 - old0;
         func_00143EEC((void *)D_00298E08, rect.f, 0);
     }
     D_00298E1C++;
