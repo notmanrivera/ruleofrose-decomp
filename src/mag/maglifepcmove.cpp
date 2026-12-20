@@ -2,6 +2,9 @@
 #include "mag/maglifepc.h"
 #include "mag/magscene.h"
 #include "sdk/math.h"
+extern float D_00297380;
+extern const char *D_00297388[8];
+extern const float D_002EAC38[8];
 extern float D_002973A8;
 extern const char *D_002973B0[8];
 extern const float D_002EACC0[8];
@@ -611,7 +614,117 @@ extern "C" void func_0011F884(MagLifePC *arg0, const char *theMotion, float theR
     func_0011EE00(arg0, &move, rot, turn);
 }
 
-INCLUDE_ASM("asm/nonmatchings/mag/maglifepcmove", func_0011F9F8);
+extern "C" int func_0011F9F8(MagLifePC *self, BedPad *pad)
+{
+    if (self->m_unkDC != 0) {
+        ror_assert(D_002EA9C0, 0x4D5, "m_attack_stat == ATK_STAT_NONE");
+    }
+    float x, y;
+    pad->getStick(&x, &y);
+    if (self->m_unk114 > self->m_unk20C) {
+        DogVector dir;
+        dir.m_y = 0.0f;
+        dir.m_x = x;
+        dir.m_w = 1.0f;
+        dir.m_z = -y;
+        DogVector rot;
+        vecDirToRot(&dir.m_x, &rot.m_x);
+        float yaw = rot.m_y;
+        DogEntityEx *camera = &self->m_scene->m_soundTransform;
+        const float *axis = camera->m_mat[2];
+        camera->transform();
+        DogVector front;
+        front.set(axis);
+        front.m_y = 0.0f;
+        vecNormalize(&front.m_x);
+        DogVector cameraRot;
+        vecDirToRot(&front.m_x, &cameraRot.m_x);
+        D_00297380 = yaw + cameraRot.m_y;
+        if (D_00297380 < -DOG_PI) {
+            D_00297380 += DOG_PI2;
+        }
+        if (D_00297380 >= DOG_PI) {
+            D_00297380 -= DOG_PI2;
+        }
+    }
+
+    float dt = func_0011D720(self);
+    if (self->m_unkE0 == 0) {
+        ror_assert(D_002EA9C0, 0x525, D_002EA9F8);
+    }
+    if (self->m_unkDC == 0) {
+        int index, startIndex;
+        const char *turnMotion;
+        if (self->m_unkE0 == 1) {
+            index = self->m_health_stat;
+            startIndex = index;
+            if (self->m_prev_move_input == 0) {
+                turnMotion = "turn_r180";
+            } else {
+                turnMotion = "walk_turn_r180";
+            }
+        } else {
+            if (self->m_unkE0 != 2) {
+                ror_assert(D_002EA9C0, 0x53C, D_002EAA18);
+            }
+            startIndex = -1;
+            index = self->m_health_stat + 5;
+            if (index >= 7) {
+                index = 6;
+            }
+            turnMotion = "run_turn_r180";
+            if (self->m_prev_move_input == 0) {
+                startIndex = index;
+            }
+        }
+        const char *startMotion;
+        if (startIndex >= 0) {
+            startMotion = D_00297240[startIndex].m_startForward;
+        } else {
+            startMotion = 0;
+        }
+        register DogActor *actor PS2_REG("$2") = self->m_actor;
+        register float rotY PS2_REG("$f12") = D_00297380;
+        register float plyY PS2_REG("$f13") = actor->m_rot.m_y;
+        register const char *forward PS2_REG("$6") = D_00297240[index].m_forward;
+        func_0011F4A8(self, startMotion, forward, turnMotion, rotY, plyY, dt);
+    } else {
+        float yyy = D_00297380 + DOG_PI;
+        if (!(yyy >= 0.0f && yyy < DOG_PI2)) {
+            ror_assert(D_002EA9C0, 0x55D, D_002EAB88);
+        }
+        int py = (int)(yyy * 8.0f / DOG_PI);
+        if (!(py >= 0 && py < 8 * 2)) {
+            ror_assert(D_002EA9C0, 0x560, D_002EABA8);
+        }
+        py = ((py + 1) / 2) & 7;
+        yyy = self->m_actor->m_rot.m_y + DOG_PI;
+        if (!(yyy >= 0.0f && yyy < DOG_PI2)) {
+            ror_assert(D_002EA9C0, 0x565, D_002EAB88);
+        }
+        int ay = (int)(yyy * 8.0f / DOG_PI);
+        if (!(ay >= 0 && ay < 8 * 2)) {
+            ror_assert(D_002EA9C0, 0x568, D_002EABC0);
+        }
+        ay = ((ay + 1) / 2) & 7;
+        int index = (py - ay) & 7;
+        const char *motion = D_00297388[index];
+        float ppp = D_00297380 - D_002EAC38[index];
+        if (ppp < -DOG_PI) {
+            ppp += DOG_PI2;
+        }
+        if (ppp >= DOG_PI) {
+            ppp -= DOG_PI2;
+        }
+        if (!(ppp >= -DOG_PI && ppp < DOG_PI)) {
+            ror_assert(D_002EA9C0, 0x57C, D_002EAC58);
+        }
+        register float rotY PS2_REG("$f12") = ppp;
+        register float plyY PS2_REG("$f13") = rotY;
+        func_0011F4A8(self, 0, motion, 0, rotY, plyY, dt);
+    }
+    return 1;
+}
 
 INCLUDE_RODATA("asm/nonmatchings/mag/maglifepcmove", D_002EAB88);
 
