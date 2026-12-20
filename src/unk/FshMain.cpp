@@ -4,6 +4,8 @@
 #include "mag/magsystem.h"
 #include "game/gamtrg.h"
 #include "game/gamman.h"
+#include "game/gamstat.h"
+#include "unk/001D1BEC.h"
 #include "snd/sndman.h"
 extern "C" float func_0026CB00(float, float);
 static inline float fshWrapAngle(float a)
@@ -42,10 +44,6 @@ struct FshWrdGlobal {
     FshActorPtr *m_dog;                 // +0x22094 (GamMan::m_dog)
 };
 
-struct FshGlobalB {
-    int m_unk00[0x33];
-    int m_killCounts[1];                // +0xCC
-};
 
 struct FshObjStatView {
     unsigned char m_pad00[0x120];
@@ -187,12 +185,9 @@ extern "C" int func_001680A0(EmyOut *, int, int);
 extern "C" int func_001682B0(...);
 struct SndMan;
 extern "C" int func_00180CA8(SndMan *, int);
-extern "C" int func_001D23F8(void *, int, int);
-extern "C" float func_001D4A3C(void *, int, int);
 extern "C" void func_001DA740(ACHRstat *, int, void *);
 extern "C" int func_001FAC60(unsigned int, int, int, int, int, unsigned int, int);
 
-extern FshGlobalB *D_007B205C;
 extern const int D_002F0BF8[];
 extern const int D_002F0C08[];
 extern const int D_002F0C18[];
@@ -997,7 +992,6 @@ INCLUDE_RODATA("asm/nonmatchings/unk/FshMain", D_002F0BA0);
 // NON_MATCHING: 93/172 differ, 6 relocs differ (size 0x2B0, game 0x2B4), 54 edits
 #ifdef NON_MATCHING
 #include "sdk/math.h"
-extern char D_006FBD80[];
 extern "C" void func_001442CC(void *);
 
 #define FSH_OFFSET_POS(dst, src, dx, dy, dz) \
@@ -1019,7 +1013,7 @@ extern "C" int func_00157230(FshOutAtk *self, int arg1, void *arg2)
     int hit2;
     int i;
     int idx = func_001CBE38(&D_007812C0, (unsigned int)arg2);
-    MagScene *scene = (MagScene *)D_006FBD80;
+    MagScene *scene = &D_006FBD80;
     DogActor *targetActor = &scene->m_actor[idx];
     int node = targetActor->getNodeIndexByName(nodeName);
 
@@ -1075,7 +1069,6 @@ void FshOutWalk::enter()
 // NON_MATCHING: 96/161 differ, 14 relocs differ (size 0x284, game 0x294), 23 edits
 #ifdef NON_MATCHING
 extern "C" void func_001577F8(FshOutWalk *, int);
-extern "C" float func_001D7DE4(void *, float *);
 
 extern "C" int FshOutWalk__vfunc_03(FshOutWalk *self)
 {
@@ -1462,6 +1455,8 @@ int FshOutDead::exec()
         case 1:
             func_001689E8(self);
             {
+                // m_killCounts[m_unk04], indexed from the struct's start
+                // (0xCC / 4 = 0x33) as the matched code does.
                 unsigned int idx = self->m_owner->m_unk04 + 0x33;
                 ((int *)D_007B205C)[idx]++;
             }
@@ -1482,8 +1477,6 @@ void FshOutDead::exit()
 }
 
 struct FshDeadEffParam { int m_kind; int m_unk04; int m_unk08; int m_unk0C; float m_pos[3]; int m_posW; float m_rot[3]; int m_num; int m_pad[20]; };
-extern char D_006FBD80[];
-extern "C" float func_001D7DE4(void *, float *);
 extern "C" int func_00176CC8(void *, void *);
 extern "C" int func_001042EC(int, int, int);
 extern "C" void FshOutDead__vfunc_02(FshOutDead *self)
@@ -1491,7 +1484,6 @@ extern "C" void FshOutDead__vfunc_02(FshOutDead *self)
     unsigned short sp0;
     float pos[4];
     FshDeadEffParam param;
-    int off = 0x837E0;
 
     func_001D890C((ObjStat *)self->m_objStat, pos);
     {
@@ -1507,7 +1499,7 @@ extern "C" void FshOutDead__vfunc_02(FshOutDead *self)
         param.m_kind = 3;
         param.m_unk08 = 0;
     }
-    func_00176CC8(D_006FBD80 + off, &param);
+    func_00176CC8(D_006FBD80.getEffMan(), &param);
     self->m_owner->m_unk0C = 0;
     func_001D1410(&D_007812C0, self->m_id, 0x40);
     func_001D10D0(&D_007812C0, self->m_id, 0x10000000);

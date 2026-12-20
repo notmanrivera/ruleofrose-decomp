@@ -9,7 +9,9 @@ struct MagGameState {
     unsigned char m_unk60[0x54];
     int m_unkB4;
     unsigned int m_unkB8;
-    unsigned char m_unkBC[0xA8];
+    unsigned char m_unkBC[0x10];
+    int m_killCounts[0x26];         // +0xCC: one counter per enemy kind
+                                    // (EmyMain::m_unk04), bumped on its death
     int m_unk164;
     int m_unk168;
     int m_unk16C;
