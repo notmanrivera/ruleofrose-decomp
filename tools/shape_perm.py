@@ -1482,6 +1482,31 @@ def reuse_local(lines):
     return out
 
 
+SCOPE_DECL = re.compile(r"^(\s+)(?!(?:return|goto|if|else|for|while|do|switch|case|default)\b)"
+                        r"((?:(?:const|unsigned|signed|register|struct|class)\s+)*[A-Za-z_]\w*(?:\s*[*&]+)?)"
+                        r"\s+([A-Za-z_]\w*)\s*(?:\[[^\]]*\])?\s*(?:=[^;{}]+)?;\s*$")
+
+
+def block_scope(lines):
+    """Wrap a local declaration and the lines through its last use in a
+    nested { } block, shortening the live ranges inside it (regalloc)."""
+    out = []
+    for i in cyrax.body(lines):
+        m = SCOPE_DECL.match(lines[i])
+        if not m:
+            continue
+        ind, var = m.group(1), m.group(3)
+        last = None
+        for k in range(i + 1, len(lines) - 1):
+            if re.search(rf"\b{re.escape(var)}\b", lines[k]):
+                last = k
+        if last is None:
+            continue
+        new = lines[:i] + [f"{ind}{{"] + lines[i:last + 1] + [f"{ind}}}"] + lines[last + 1:]
+        out.append(new)
+    return out
+
+
 def nested_and_ifs(lines):
     """'if (A && B) { ... }' -> two nested ifs (the game keeps the branches
     nested instead of one fused test)."""
@@ -1676,7 +1701,7 @@ def break_cse_index(lines):
 BODY = [  # (family, generator) for moves inside the function
     ("order", cyrax.swaps), ("order", cyrax.decl_swaps), ("order", init_moves),
     ("order", rotate_stores), ("order", move_stmts), ("order", permute_stores3), ("loop", do_while_zero),
-    ("expr", name_constants), ("temp", reuse_local), ("cf", nested_and_ifs),
+    ("expr", name_constants), ("temp", reuse_local), ("temp", block_scope), ("cf", nested_and_ifs),
     ("expr", and_or_swap), ("signed", range_fold_split), ("signed", div_pow2_signed),
     ("cf", branch_likely_toggle), ("cf", branch_likely_shapes), ("expr", break_cse_index),
     ("expr", cyrax.commutes), ("expr", cyrax.wide_commutes), ("expr", cyrax.term_swaps),
@@ -1726,13 +1751,15 @@ AFFINITY = {
     "W-foreign": {},
 }
 NEW_MOVES = {"rotate_stores", "move_stmts", "permute_stores3", "do_while_zero", "range_fold_split",
-             "and_or_swap", "div_pow2_signed", "name_constants", "reuse_local", "nested_and_ifs",
+             "and_or_swap", "div_pow2_signed", "name_constants", "reuse_local", "block_scope", "nested_and_ifs",
              "branch_likely_toggle", "branch_likely_shapes", "break_cse_index"}
 # Held-out @50 ablation (2026-12-18, 59 pairs): base 13/59. Only these two
 # pay without losing exactas: do_while_zero +1 (80fe83fe8d), reuse_local +1
 # (e7adf0fff3). move_stmts loses 2, rotate_stores/permute_stores3 lose 1;
 # the rest tie. The others stay available via --only-moves for experiments.
-ACTIVE_NEW = {"do_while_zero", "reuse_local"}
+# 2026-12-20: with those two active the base is 15/59 (312 compiles to exact);
+# block_scope keeps 15/59 and cuts it to 290, with no pair gained or lost.
+ACTIVE_NEW = {"do_while_zero", "reuse_local", "block_scope"}
 FAMILIES = sorted({f for f, _ in BODY} | {"nothrow", "rettype", "paramtype"})
 
 

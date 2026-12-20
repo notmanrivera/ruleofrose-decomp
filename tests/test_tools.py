@@ -1256,6 +1256,15 @@ def shape_perm_move_stats_and_ranker_env():
 
 
 @case
+def shape_perm_block_scope():
+    import shape_perm as sp
+    lines = ["int f(int a)", "{", "    int x = a + 1;", "    use(x);", "    return 0;", "}"]
+    out = sp.block_scope(lines)
+    assert len(out) == 1 and "\n".join(out[0]) == "\n".join(
+        ["int f(int a)", "{", "    {", "    int x = a + 1;", "    use(x);", "    }", "    return 0;", "}"]), out
+
+
+@case
 def shape_perm_branch_likely_shapes():
     import shape_perm as sp
     lines = ["int f(int a, int b)", "{",
