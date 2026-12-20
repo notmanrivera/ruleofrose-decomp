@@ -735,77 +735,94 @@ extern "C" int liveExec__13EffSteam2Prim(EffSteam2Prim *arg0)
     return 1;
 }
 
-// NON_MATCHING: 139/250 differ, 4 relocs differ (size 0x3E8, game 0x3EC), 41 edits
-#ifdef NON_MATCHING
-struct Steam2Alphas {
-    float m_v[6];
+#include "mag/magscene.h"
+
+struct EffSteamQuad {
+    EffVec4A8 m_vertices[4];
 };
 
-extern EffMat4 D_002F2ED0;
-extern Steam2Alphas D_002F2F10;
-extern EffMat4 D_002F2F30;
-extern EffMat4 D_002F2F70;
+struct EffSteamAlphaTable {
+    float m_alpha[6];
+};
 
-void effApplyAmbient(float *);
+extern const EffSteamQuad D_002F2ED0;
+extern const EffSteamAlphaTable D_002F2F10;
+extern const EffSteamQuad D_002F2F30;
+extern const EffSteamQuad D_002F2F70;
 extern "C" void func_0016AE00(EffVec3 *, float);
-extern "C" void *func_0021DB18(void *, const float (*)[4][4], int, const float (*)[4], const float (*)[4], const float (*)[4], const unsigned char *);
+void effApplyAmbient(float *);
+extern "C" void *func_0021DB18(void *, const EffMat4 *, int, const EffVec4A8 *,
+                               const EffVec4A8 *, const EffVec4A8 *, const unsigned char *);
 
-extern "C" void *EffSteam2Prim__vfunc_08(EffSteam2Prim *arg0, EffRenderParam *arg1, int arg2, int arg3)
+extern "C" void EffSteam2Prim__vfunc_08(EffSteam2Prim *arg0, EffRenderParam *arg1, int arg2, int arg3)
 {
     EffMat4 mat;
-    EffVec4A8 scale;
     EffVec4A8 v;
-    EffVec4A8 colors[4];
-    Steam2Alphas alphas;
-    EffMat4 verts;
-    EffMat4 uvs;
+    EffVec4A8 scale;
+    EffSteamQuad colors;
+    EffSteamAlphaTable alphaTable;
+    EffSteamQuad positions;
+    EffSteamQuad texCoords;
 
-    int pkt = func_0021B5A0(func_0021B550(arg3, 0x42, 0x44), arg1->m_unk08);
-    pkt = func_0021B4F8(pkt, func_0021B260(arg2, 0));
-
-    MfCam *cam = (MfCam *)(D_00298E08 + 0x2AB70);
+    int packet = func_0021B5A0(func_0021B550(arg3, 0x42, 0x44), arg1->m_unk08);
+    packet = func_0021B4F8(packet, func_0021B260(arg2, 0));
+    DogEntityEx *cam = &((MagScene *)D_00298E08)->m_soundTransform;
     cam->transform();
-    mat = cam->m_mat;
-
-    v.y = arg0->m_scale;
-    v.w = 1.0f;
-    v.x = arg0->m_scale;
-    v.z = 1.0f;
-    scale = v;
+    *(long long *)&mat.m[0][0] = *(long long *)&cam->m_mat[0][0];
+    *(long long *)&mat.m[0][2] = *(long long *)&cam->m_mat[0][2];
+    *(long long *)&mat.m[1][0] = *(long long *)&cam->m_mat[1][0];
+    *(long long *)&mat.m[1][2] = *(long long *)&cam->m_mat[1][2];
+    *(long long *)&mat.m[2][0] = *(long long *)&cam->m_mat[2][0];
+    *(long long *)&mat.m[2][2] = *(long long *)&cam->m_mat[2][2];
+    *(long long *)&mat.m[3][0] = *(long long *)&cam->m_mat[3][0];
+    register long long last PS2_REG("$2") = *(long long *)&cam->m_mat[3][2];
+    *(long long *)&mat.m[3][2] = last;
+    scale.y = scale.x = arg0->m_scale;
+    scale.w = scale.z = 1.0f;
+    register long long scaleHigh PS2_REG("$3") = *(long long *)&scale.z;
+    register long long scaleLow PS2_REG("$2") = *(long long *)&scale.x;
+    *(long long *)&v.z = scaleHigh;
+    *(long long *)&v.x = scaleLow;
     func_0016FD4C(&mat, ((float)arg0->m_age + arg0->m_alpha * 100.0f) * 0.005235987f);
-    func_00237A40(&mat, &mat, &scale);
+    func_00237A40(&mat, &mat, &v);
 
     *(EffVec4A8 *)mat.m[3] = *(EffVec4A8 *)&arg0->m_pos;
-
-    *(EffMat4 *)colors = D_002F2ED0;
-    func_0016AE00((EffVec3 *)colors, arg0->m_zDepth);
-    effApplyAmbient((float *)colors);
-
-    colors[3] = colors[2] = colors[1] = colors[0];
-
-    alphas = D_002F2F10;
-    unsigned char age = arg0->m_age;
-    int baseIdx = (unsigned char)(age / 20U);
-    float frac = (float)(age % 20U) / 20.0f;
-    float alpha = arg0->m_alpha;
-    if (age < 15) {
-        alpha *= (float)age / 15.0f;
-    } else if (age >= 136) {
-        alpha *= (float)(150 - age) / 15.0f;
+    colors = D_002F2ED0;
+    func_0016AE00((EffVec3 *)&colors.m_vertices[0], arg0->m_zDepth);
+    effApplyAmbient(&colors.m_vertices[0].x);
+    register long long colorLow PS2_REG("$2") = *(long long *)&colors.m_vertices[0].x;
+    register long long colorHigh PS2_REG("$3") = *(long long *)&colors.m_vertices[0].z;
+    *(long long *)&colors.m_vertices[2].x = colorLow;
+    *(long long *)&colors.m_vertices[3].z = colorHigh;
+    *(long long *)&colors.m_vertices[2].z = colorHigh;
+    *(long long *)&colors.m_vertices[1].x = colorLow;
+    *(long long *)&colors.m_vertices[3].x = colorLow;
+    *(long long *)&colors.m_vertices[1].z = colorHigh;
+    alphaTable = D_002F2F10;
+    register unsigned char age PS2_REG("$10") = arg0->m_age;
+    register unsigned int fadeAge PS2_REG("$11") = age;
+    float phase = (float)(int)(age % 20U) / 20.0f;
+    unsigned char frame = age / 20U;
+    register float alpha PS2_REG("$f2") = arg0->m_alpha;
+    if (fadeAge < 15) {
+        alpha = ((float)age / 15.0f) * alpha;
+    } else {
+        register int beforeFade PS2_REG("$2") = fadeAge < 136;
+        if (!beforeFade) {
+            alpha = ((float)(150 - age) / 15.0f) * alpha;
+        }
     }
-
     for (int i = 0; i < 4; i++) {
-        int idx = (baseIdx + i) % 5;
-        colors[i].w = (alphas.m_v[idx] + (alphas.m_v[idx + 1] - alphas.m_v[idx]) * frac) * alpha;
+        int frameIndex = (frame + i) % 5;
+        float a = alphaTable.m_alpha[frameIndex];
+        float b = alphaTable.m_alpha[frameIndex + 1];
+        colors.m_vertices[i].w = (a + (b - a) * phase) * alpha;
     }
-
-    verts = D_002F2F30;
-    uvs = D_002F2F70;
-    return func_0021DB18((void *)pkt, (const float (*)[4][4])&mat, 4, (const float (*)[4])&uvs, (const float (*)[4])colors, (const float (*)[4])&verts, 0);
+    positions = D_002F2F30;
+    texCoords = D_002F2F70;
+    func_0021DB18((void *)packet, &mat, 4, texCoords.m_vertices, colors.m_vertices,
+                  positions.m_vertices, 0);
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/unk/EffWater1", EffSteam2Prim__vfunc_08);
-#endif
 
 extern "C" void updateZDepth__13EffSteam2Prim(EffSteam2Prim *arg0)
 {

@@ -6,7 +6,7 @@ as NON_MATCHING with a `Blocker:` line; still not matched. Closest first: the
 top rows are for a stronger model, a second model family or the permuters.
 VU0/COP0 functions are in `notes/IMPOSSIBLE.md` instead.
 
-310 functions.
+308 functions.
 
 | edits | file | function | blocker | why here |
 |---:|---|---|---|---|
@@ -98,6 +98,7 @@ VU0/COP0 functions are in `notes/IMPOSSIBLE.md` instead.
 | 6 | `unk/0018BD94` | func_0018F0EC | regs?: Six edits remain around the second animation branch and table-store register allocation; r | Blocker commit |
 | 6 | `unk/001A6830` | func_001A92A0 | sched: Three instructions around the func_001C6CCC volume lookup differ in argument setup  | attempt.py: 8 tries |
 | 6 | `unk/001D3B44` | func_001D4370 | sched?: D_006FBD80+0x2920 folded before m_dogChrNo*0x4D0 | Blocker commit |
+| 6 | `unk/EffWater1` | EffCloud1__vfunc_08 | sched: six instructions differ in the last matrix store and the two scale-vector loads and | attempt.py: 4 tries without gain |
 | 6 | `unk/FshMain` | func_00156620 | sched: m_stateFlags[8] store floats before m_stateModes[9] and param float stores m_bottom | Blocker commit |
 | 6 | `unk/GotMain` | func_00158F2C | bnel: GotHasBit0 emits bnel with hoisted lui instead of bnez + addiu 1 | Blocker commit |
 | 7 | `game/gamstat` | func_001D68A0 | sched: 14/1176 differ (7 edits, exact size 0x1260): empty stride-4 loop initial constant 0 | attempt.py: 4 tries without gain |
@@ -142,7 +143,6 @@ VU0/COP0 functions are in `notes/IMPOSSIBLE.md` instead.
 | 12 | `mw/i3d` | func_00223808 | sched: packet link stores, sort key, and register restores interleave differently | attempt.py: 8 tries |
 | 12 | `mw/i3d` | func_0022F070 | regs: the times base spills while the rates base remains in fp, shifting the loop schedule | attempt.py: 8 tries |
 | 12 | `unk/00166AD0` | func_00168EA0 | sched: exact size 0x29C and 5/167 edits; lw a2,0(s2) and D_006FE6A0 lui/addiu/addu schedul | Blocker commit |
-| 12 | `unk/EffWater1` | EffWater1__vfunc_02 | other: FileReadReq stack slot at 0x10($sp) before BedPfh(0x40) and path(0x60) while ctor r | Blocker commit |
 | 12 | `unk/MnuDiary` | func_0019BD6C | sched?: the constant 4 is set after i = 0 in the game, the slot address | Blocker commit |
 | 12 | `unk/TskMsgMan` | func_001F2D38 |  | Sektor lead 360->200: build/perm_off/unk/TskMsgMan/func_001F2D38/out/output-200-1/source.c |
 | 13 | `game/gamman` | func_001CDBF0 | sched: The item branch is branch-likely and the diagnostic and sound calls have different  | attempt.py: 8 tries |
@@ -156,13 +156,12 @@ VU0/COP0 functions are in `notes/IMPOSSIBLE.md` instead.
 | 13 | `unk/MnuDiary` | func_0019AFB0 | bnel: GCC lays out the cursor direction switch differently. | Sektor lead 875->575: build/perm_off/unk/MnuDiary/func_0019AFB0/out/output-575-1/source.c; Sektor lead 875->420: build/perm_off/unk/MnuDiary/func_0019AFB0/out/output-420-1/source.c |
 | 14 | `mw/i3d` | func_0021C428 | sched: GIF layout load and packet stores are reordered | Blocker commit |
 | 14 | `mw/i3d` | func_00224798 | sched: packet cursor update folds the argument move and the final DMA link stores are reor | attempt.py: 4 tries without gain |
-| 14 | `unk/EffWater1` | EffSteam1__vfunc_05 | regs: fade clamp 0.5f loads into f7 instead of f2+mov.s f7,f2 and swaps f4/f5 with 1.0f/0. | Blocker commit |
+| 14 | `unk/EffWater1` | EffSteam1__vfunc_05 | sched: fade clamp uses f5 and f7 directly instead of f4 and a move from f2; 14 instruction | attempt.py: 4 tries without gain |
 | 15 | `game/gamman` | func_001C5FFC | sched: Typed camera and scene access preserve the prior score, with differences in camera  | Blocker commit |
 | 15 | `mw/i3d` | func_0021C4B0 | sched: GCC reorders the stack prologue, GIF layout load, and packet stores and allocates d | attempt.py: 8 tries |
 | 15 | `unk/ClrMain` | func_0014F72C |  | Sektor lead 245->120: build/perm_off/unk/ClrMain/func_0014F72C/out/output-120-1/source.c; Sektor lead 245->120: build/perm_off/unk/ClrMain/func_0014F72C/out/output-120-1/source.c |
 | 15 | `unk/MnuDiary` | func_0019A054 | sched: typed calls preserve the page tests, but the final texture check uses an extra inst | Sektor lead 660->650: build/perm_off/unk/MnuDiary/func_0019A054/out/output-650-1/source.c; Sektor lead 660->650: build/perm_off/unk/MnuDiary/func_0019A054/out/output-650-1/source.c |
 | 16 | `mag/maglifebwnctrl` | func_00126928 | size: branch 4 message(7,0,(void*)4) not tail-merged with branch 5 | Blocker commit |
-| 16 | `unk/EffWater1` | EffCloud1__vfunc_08 | sched: D_002F2EB0 load/arg setup around func_0021E5A0 and EffVec4A8 scale copy around func | Blocker commit |
 | 16 | `unk/TskMsgMan` | func_001EAB54 |  | Sektor lead 1200->1000: build/perm_off/unk/TskMsgMan/func_001EAB54/out/output-1000-1/source.c; Sektor lead 1200->845: build/perm_off/unk/TskMsgMan/func_001EAB54/out/output-845-1/source.c |
 | 17 | `game/gamman` | func_001C845C |  | skipped by 2; Sektor lead 545->325: build/perm_off/game/gamman/func_001C845C/out/output-325-1/source.c |
 | 17 | `mag/magscenefocus` | func_00141184 | sched: 17 edits (23/262 differ, exact 0x418); sched2 interleaves colTmp swc1 into paired l | attempt.py: 4 tries without gain |
@@ -243,7 +242,6 @@ VU0/COP0 functions are in `notes/IMPOSSIBLE.md` instead.
 | 39 | `game/gamman` | func_001D091C | sched: Floating-point collision corner calculations and stores still issue in a different  | attempt.py: 8 tries |
 | 39 | `snd/rxmpeg` | func_00182C08 | sched: register allocation (s4/s5 swap), delayed store/addiu ordering and post-loop addres | Blocker commit |
 | 40 | `mw/i3d` | func_00225498 | sched: output pointer setup moves into the prologue, and the branch and store schedules st | attempt.py: 8 tries |
-| 41 | `unk/EffWater1` | EffSteam2Prim__vfunc_08 | sched: age div/mod hoisting, scale store order, and i*16 loop strength reduction differ (4 | Blocker commit |
 | 41 | `unk/HfmMain` | func_00145A10 | regs: HfmCopyVec4 with PS2_REG mutates s1 instead of using a1 | attempt.py: 5 tries; Sektor lead 2245->150: build/perm_off/unk/HfmMain/func_00145A10/out/output-150-1/source.c |
 | 43 | `game/gamman` | func_001C4FC0 | size: GCC allocates a smaller stack frame and removes several iterator spills. | Blocker commit |
 | 43 | `game/gamman` | func_001CBA0C | size: The typed pool insertion omits the original iterator traversal and stack temporaries | Blocker commit |
