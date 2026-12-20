@@ -11,7 +11,7 @@ game/gamsnd	4	14	0
 game/gamtrg	0	14	0
 mag/maglife	2	4	0
 mag/maglifebwn	0	4	0
-mag/maglifebwnctrl	0	11	0
+mag/maglifebwnctrl	0	10	0
 mag/maglifebwnmode	0	9	0
 mag/maglifefadekey	1	6	3
 mag/maglifemenu	30	31	0
@@ -66,7 +66,7 @@ unk/BdlMain	18	16	0
 unk/BdlOutAtk	0	9	0
 unk/BdsMain	18	22	0
 unk/ClrMain	3	13	0
-unk/DwfMain	30	20	0
+unk/DwfMain	30	18	0
 unk/DwfOutAtkFar	1	8	0
 unk/DwfOutFort	1	9	0
 unk/Eff0	4	31	6
@@ -78,8 +78,8 @@ unk/EffWater1	4	17	0
 unk/EmyOut	0	18	0
 unk/EventTestTask	0	3	0
 unk/FshMain	6	33	0
-unk/GotMain	6	15	0
-unk/GrgMain	6	12	0
+unk/GotMain	6	14	0
+unk/GrgMain	6	11	0
 unk/HfmMain	27	40	0
 unk/MagLifeBwnModeSit	1	20	0
 unk/MagLifeWindowDebug	11	14	0
@@ -88,7 +88,7 @@ unk/MnuPBook	6	35	0
 unk/MrtMain	5	0	0
 unk/NorMain	3	5	0
 unk/NorOutAttack	4	22	0
-unk/PigMain	6	15	0
+unk/PigMain	6	14	0
 unk/SctLayer	2	6	0
 unk/TskAttack	0	4	0
 unk/TskCamera	0	3	0
