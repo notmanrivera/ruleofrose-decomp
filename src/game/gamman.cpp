@@ -496,8 +496,8 @@ extern "C" void func_001C1378(GamMan *arg0)
     }
     func_001D84B0(arg0);
     arg0->m_pcType = 0;
-    arg0->m_unk22004 = 0;
-    arg0->m_unk22008 = 0;
+    arg0->m_emyOid1 = 0;
+    arg0->m_emyOid2 = 0;
     (*(int *)&arg0->m_vcount) = 0;
 }
 
@@ -573,14 +573,14 @@ extern "C" void func_001C143C(GamMan *self)
     self->m_unk2236C[3][0] = 0;
     self->m_msgMode = 0;
     self->m_pcType = 0;
-    self->m_unk22004 = 0;
-    self->m_unk22008 = 0;
+    self->m_emyOid1 = 0;
+    self->m_emyOid2 = 0;
     self->m_unk21F54 = 0;
     self->m_unk1F244 = 0;
     memset(params, 0, 0x180);
 
     self->m_unk225E4 = 0;
-    self->m_unk225E8 = 0;
+    self->m_p_keep_buf = 0;
     self->m_unk225F0 = 0;
     func_001D3588(self);
     func_001C845C(self);
@@ -2025,11 +2025,11 @@ extern "C" void func_001C687C(GamMan *self, unsigned int theOID)
             setMagSceneActorHide(D_006FBD80, func_001CBE38(self, attach), 0);
         }
         if (((theOID >> 23) & 0x1F) == 0) {
-            if (self->m_unk22004 != 0 && func_001D046C(self, self->m_unk22004) != 0) {
-                setMagSceneActorHide(D_006FBD80, func_001CBE38(self, self->m_unk22004), 0);
+            if (self->m_emyOid1 != 0 && func_001D046C(self, self->m_emyOid1) != 0) {
+                setMagSceneActorHide(D_006FBD80, func_001CBE38(self, self->m_emyOid1), 0);
             }
-            if (self->m_unk22008 != 0 && func_001D046C(self, self->m_unk22008) != 0) {
-                setMagSceneActorHide(D_006FBD80, func_001CBE38(self, self->m_unk22008), 0);
+            if (self->m_emyOid2 != 0 && func_001D046C(self, self->m_emyOid2) != 0) {
+                setMagSceneActorHide(D_006FBD80, func_001CBE38(self, self->m_emyOid2), 0);
             }
         }
     }
@@ -2037,7 +2037,7 @@ extern "C" void func_001C687C(GamMan *self, unsigned int theOID)
 
 extern "C" void func_001C6A04(GamMan *arg0)
 {
-    func_00163AB8(&D_007B2140, &arg0->m_unk22004, &arg0->m_unk22008);
+    func_00163AB8(&D_007B2140, &arg0->m_emyOid1, &arg0->m_emyOid2);
 }
 
 extern "C" void func_001C6A40(GamMan *self, unsigned int flags)
@@ -3685,7 +3685,7 @@ extern "C" void func_001CA0DC(GamMan *arg0, const char *arg1, int arg2, int arg3
         reader.func_001BE524(&req, 0);
     }
     func_001CA38C(arg0, (unsigned short)idx, (char *)p, arg3);
-    arg0->m_unk225E8 = (int)p;
+    arg0->m_p_keep_buf = (int)p;
     arg0->m_mapModelNo = elem.m_unk04[1];
     func_001C9E20(arg0, arg3);
 }
@@ -3991,9 +3991,9 @@ extern "C" void func_001CB01C(GamMan *self, int unused)
         dropped = 1;
     }
     if (dropped) {
-        dbgPrintf("dropMap : m_p_keep_buf %x \n", self->m_unk225E8);
-        heapFree((void *)self->m_unk225E8);
-        self->m_unk225E8 = 0;
+        dbgPrintf("dropMap : m_p_keep_buf %x \n", self->m_p_keep_buf);
+        heapFree((void *)self->m_p_keep_buf);
+        self->m_p_keep_buf = 0;
     }
 }
 #else
@@ -4728,7 +4728,7 @@ extern "C" void func_001CD044(GamMan *arg0, int arg1, int arg2, int arg3, int ar
         } else {
             arg0->m_unk2221C = 3;
         block_9:
-            *(int *)arg0->m_pad21F44 = arg0->m_curStat;
+            arg0->m_prevStat = arg0->m_curStat;
             (*(int *)&arg0->m_sysFlg2) |= 2;
             arg0->m_prevMapNo = arg0->m_mapNo;
             arg0->m_unk21F88 = arg0->m_unk21F80;
@@ -5039,7 +5039,7 @@ extern "C" void func_001CDBF0(GamMan *self)
         *flags &= keepFourth;
     }
 
-    int keepBuf = self->m_unk225E8;
+    int keepBuf = self->m_p_keep_buf;
     dbgPrintf("drop_stat() : m_p_keep_buf %x \n", keepBuf);
     SndMan *sound = &D_007B2580;
     int firstChannel = 1;

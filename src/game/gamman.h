@@ -182,7 +182,7 @@ public:
     FCHRstat *m_fchrTbl[0x200];                     // +0x21540: delete_fchr_core: [oid & 0x1FF]; the size is a guess (0x40 + 0x180 + 0x40 list nodes)
     unsigned char m_pad21D40[0x200];
     int m_curStat;                                  // +0x21F40: getCurStat
-    unsigned char m_pad21F44[0x4];
+    int m_prevStat;                                 // +0x21F44: m_curStat before the last change (func_001CD044)
     unsigned int m_sysFlg;                          // +0x21F48: getSysFlg, chkSysFlg, isOneSec (bit 0), setExistMenu (0x400)
     unsigned int m_sysFlg2;                         // +0x21F4C: chkSysFlg2, setSysFlg2, unsetSysFlg2
     int m_chapter;                                  // +0x21F50: getChapter
@@ -225,8 +225,8 @@ public:
     int m_pcCostume2;                               // +0x21FF8: setPcCostume, second argument
     float m_unk21FFC;                               // +0x21FFC
     float m_unk22000;                               // +0x22000
-    int m_unk22004;                                 // +0x22004
-    int m_unk22008;                                 // +0x22008
+    int m_emyOid1;                                  // +0x22004: two object ids func_001C6A04 copies from the enemy manager
+    int m_emyOid2;                                  // +0x22008: (EmyManager +0x138/+0x13C); func_001C687C shows their actors
     int m_pcEquipItemChrID;                         // +0x2200C: getPcEquipItemChrID
     int m_inuTask;                                  // +0x22010: get_inu_task, set_inu_task
     unsigned char m_pad22014[0xC];
@@ -292,7 +292,7 @@ public:
     unsigned int m_realMemSize;                     // +0x225DC: get_real_mem_size, reveal_mem_size
     unsigned char m_pad225E0[0x4];
     int m_unk225E4;                                 // +0x225E4
-    int m_unk225E8;                                 // +0x225E8
+    int m_p_keep_buf;                               // +0x225E8: original name (dropMap, drop_stat debug strings); heapFree'd by dropMap
     unsigned char m_pad225EC[0x4];
     int m_unk225F0;                                 // +0x225F0
     int m_unk225F4[26];                             // +0x225F4: func_001C0D70 sets them one by one
