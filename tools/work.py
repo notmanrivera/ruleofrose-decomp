@@ -28,6 +28,7 @@ starts from it. A function that already has a NON_MATCHING attempt starts
 from that attempt, and --done replaces the whole #ifdef block.
 """
 import argparse
+import hashlib
 import re
 import sys
 import time
@@ -42,6 +43,44 @@ ROOT = Path(__file__).resolve().parent.parent
 WORK = ROOT / "build/work"
 BEST = WORK / ".best"                 # apart from the scratch files: workers delete those
 DECL, FUNC = "// ---- declarations", "// ---- function"
+
+
+def src_hash(name, fn):
+    """Hash of the source file as it is now: a scratch/best from an older
+    source (a copied worktree, a changed attempt) is stale and never reused."""
+    try:
+        text = (ROOT / f"src/{name}.cpp").read_text(encoding="utf8", errors="replace")
+    except OSError:
+        return ""
+    # Only this function's attempt (or its INCLUDE_ASM line): a merge of another
+    # function in the same file must not throw away a worker's best version.
+    blk = nm_block(text, name, fn)
+    if blk is not None:
+        text = blk.group(0)
+    else:
+        line = f'INCLUDE_ASM("asm/nonmatchings/{name}", {fn});'
+        text = line if line in text else text
+    return hashlib.sha1((fn + "\0" + text).encode("utf8", "replace")).hexdigest()
+
+
+def stamp_path(name, fn):
+    return WORK / name / f"{fn}.srcstamp"
+
+
+def cache_valid(name, fn):
+    sp = stamp_path(name, fn)
+    if not sp.exists():
+        return False
+    try:
+        return sp.read_text(encoding="utf8", errors="replace").strip() == src_hash(name, fn)
+    except OSError:
+        return False
+
+
+def mark_valid(name, fn):
+    sp = stamp_path(name, fn)
+    sp.parent.mkdir(parents=True, exist_ok=True)
+    sp.write_text(src_hash(name, fn), encoding="utf8")
 
 
 def nm_block(text, name, fn):
@@ -115,6 +154,8 @@ def start(name, fn, path):
             comment += f"// (no mechanical translation: {e})\n"
     if old:                               # an earlier attempt beats m2c's draft
         text = old.group(1)
+        pre = []                          # auto_m2c's file-level prototypes belong to its own draft;
+                                          # they conflict with the real src/ headers (e.g. globals)
         comment += "// The function below is the NON_MATCHING attempt already in src/: go on from it.\n"
         print("starting from the NON_MATCHING attempt in src/")
     twin = twins.twin_of(name, fn)
@@ -143,6 +184,7 @@ def start(name, fn, path):
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(f"// {name}, {fn}: m2c's draft\n{comment}\n{DECL}\n" + "".join(d + "\n" for d in pre)
                     + f"\n{FUNC}\n{text}", encoding="utf8", newline="\n")
+    mark_valid(name, fn)
     print(f"wrote {path.relative_to(ROOT)}")
 
 
@@ -332,6 +374,12 @@ def main():
         return
     if not match.server_up():
         print("compile server down (tools/match.py --server start): each check takes a minute on Windows")
+    if path.exists() and not cache_valid(name, a.function):
+        print("stale scratch (src changed since it was written): regenerating from the current attempt")
+        path.rename(path.with_suffix(".stale.cpp")) if not path.with_suffix(".stale.cpp").exists() else None
+        path.unlink(missing_ok=True)
+        for stale in (BEST / name / f"{a.function}.cpp", BEST / name / f"{a.function}.perm.cpp"):
+            stale.unlink(missing_ok=True)
     if not path.exists():
         start(name, a.function, path)
     global FULL

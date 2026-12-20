@@ -51,6 +51,7 @@ import concurrent.futures
 import difflib
 import hashlib
 import heapq
+import itertools
 import json
 import os
 import re
@@ -195,7 +196,7 @@ class LocalCompiler:
     """ee-gcc 2.96 -S on PATH (ee-cc, docker/ee-cc), in private copies of
     src/ and include/ (one per job), so a variant can change any header."""
 
-    def __init__(self, root, jobs, compiler=COMPILER, cflags=CFLAGS):
+    def __init__(self, root, jobs, compiler=None, cflags=None):
         self.root = Path(root)
         self.tmp = Path(tempfile.mkdtemp(prefix="shape_perm."))
         self.slots = []
@@ -239,7 +240,17 @@ class LocalCompiler:
                 saved[rel] = p.read_bytes() if p.exists() else None
                 p.write_text(text, encoding="utf8", newline="\n")
             out = d / f"out{os.getpid()}.s"
-            cmd = ["ee-cc", self.compiler, *self.cflags.split(), *(["-g"] if g else []),
+            compiler, cflags = self.compiler, self.cflags
+            if compiler is None or cflags is None:
+                try:
+                    import configure
+                    c0, f0 = configure.toolchain(name)
+                    compiler = compiler or c0
+                    cflags = cflags or f0
+                except Exception:
+                    compiler = compiler or COMPILER
+                    cflags = cflags or CFLAGS
+            cmd = ["ee-cc", compiler, *cflags.split(), *(["-g"] if g else []),
                    "-S", f"{name}.cpp", "-o", str(out)]
             r = subprocess.run(cmd, cwd=d / "src", capture_output=True, text=True, errors="replace")
             with self.lock:
@@ -1184,8 +1195,387 @@ def float_const_pins(lines):
     return out
 
 
+
+# ---- cheap new moves (doc permutadores-que-hacer 2026-12-17, batches 3.1/3.3/3.4)
+
+STORE_LINE = re.compile(r"^(\s*)([^;={}#/]+(?:\[[^\]]*\])?(?:(?:->|\.)\w+)*)\s*=\s*([^;]+);\s*$")
+
+
+def rotate_stores(lines):
+    """A run of 3-8 consecutive plain assignments of one indent rotated left
+    or right by one (constant-store runs the scheduler rotates)."""
+    out = []
+    runs, cur = [], []
+    for i in cyrax.body(lines):
+        ln = lines[i]
+        m = STORE_LINE.match(ln)
+        if m and not cyrax.CONTROL.match(ln) and not cyrax.DECL.match(ln) and "{" not in ln and "}" not in ln:
+            ind = m.group(1)
+            if cur and ind != cur[-1][0]:
+                if len(cur) >= 3: runs.append([x[1] for x in cur])
+                cur = []
+            cur.append((ind, i))
+        else:
+            if len(cur) >= 3: runs.append([x[1] for x in cur])
+            cur = []
+    if len(cur) >= 3: runs.append([x[1] for x in cur])
+    for run in runs:
+        groups = [[run[0]]]
+        for i in run[1:]:
+            if i == groups[-1][-1] + 1: groups[-1].append(i)
+            else: groups.append([i])
+        for g in groups:
+            if len(g) < 3: continue
+            for k in range(3, min(len(g), 8) + 1):
+                for st in range(0, len(g) - k + 1):
+                    seg = g[st:st+k]
+                    vals = [lines[i] for i in seg]
+                    for rot in (vals[1:] + vals[:1], vals[-1:] + vals[:-1]):
+                        new = list(lines)
+                        for i, v in zip(seg, rot): new[i] = v
+                        out.append(new)
+    return out
+
+
+def move_stmts(lines):
+    """A simple statement moved 2-4 lines up or down in the same block (the
+    long store reorders Cyrax's adjacent swap cannot reach)."""
+    out = []
+    idx = list(cyrax.body(lines))
+    for i in idx:
+        ln = lines[i]
+        if not cyrax.SIMPLE.match(ln) or cyrax.CONTROL.match(ln) or cyrax.DECL.match(ln):
+            continue
+        ind = re.match(r"\s*", ln).group(0)
+        for d in (-4, 4, -3, 3, -2, 2):
+            j = i + d
+            if j not in idx: continue
+            lo, hi = min(i, j), max(i, j)
+            if any(re.match(r"^\s*\}", lines[k]) or lines[k].lstrip().startswith("#")
+                   or (re.match(r"^\s*[A-Za-z_]\w*:\s*$", lines[k])) for k in range(lo, hi)):
+                continue
+            if not re.match(rf"^{re.escape(ind)}\S", lines[j]):
+                continue
+            new = list(lines)
+            if d > 0:
+                seg = new[i+1:j+1]
+                new[i:j+1] = seg + [ln]
+            else:
+                seg = new[j:i]
+                new[j:i+1] = [ln] + seg
+            out.append(new)
+    return out
+
+
+NUM = r"(0x[0-9A-Fa-f]+|\d+)"
+RVAR = r"([A-Za-z_]\w*(?:(?:->|\.)\w+|\[[^\[\]]+\])*)"
+
+
+def _iv(s):
+    try: return int(s, 0)
+    except ValueError: return None
+
+
+def range_fold_split(lines):
+    """'x >= C && x < D' <-> '(unsigned)(x - C) < (D - C)' (sltiu range fold)."""
+    out = []
+    pats = [
+        re.compile(rf"{RVAR}\s*>=\s*{NUM}\s*&&\s*\1\s*<\s*{NUM}"),
+        re.compile(rf"{RVAR}\s*<\s*{NUM}\s*&&\s*\1\s*>=\s*{NUM}"),
+        re.compile(rf"{RVAR}\s*>\s*{NUM}\s*&&\s*\1\s*<=\s*{NUM}"),
+    ]
+    rev = re.compile(rf"\(?\s*\(\s*(?:unsigned|u32|u_int|unsigned\s+int)\s*\)\s*\(\s*{RVAR}\s*-\s*{NUM}\s*\)\s*<\s*{NUM}\s*\)?")
+    for i in cyrax.body(lines):
+        ln = lines[i]
+        for k, pat in enumerate(pats):
+            for m in pat.finditer(ln):
+                x = m.group(1)
+                if k == 0:
+                    c, dd = _iv(m.group(2)), _iv(m.group(3))
+                elif k == 1:
+                    dd, c = _iv(m.group(2)), _iv(m.group(3))
+                    # pattern x < D && x >= C has groups x,D,C but backref numbering:
+                else:
+                    c0, d0 = _iv(m.group(2)), _iv(m.group(3))
+                    c, dd = (None if c0 is None or d0 is None else c0 + 1), d0
+                if c is None or dd is None or dd <= c:
+                    continue
+                repl = f"((unsigned)({x} - {c}) < {dd - c})"
+                new = list(lines); new[i] = ln[:m.start()] + repl + ln[m.end():]
+                out.append(new)
+        # fix the x < D && x >= C case separately (its two numbers are D and C)
+        pat1 = re.compile(rf"{RVAR}\s*<\s*{NUM}\s*&&\s*\1\s*>=\s*{NUM}")
+        for m in pat1.finditer(ln):
+            x, d_s, c_s = m.group(1), m.group(2), m.group(3)
+            d0, c = _iv(d_s), _iv(c_s)
+            if d0 is None or c is None or d0 <= c: continue
+            repl = f"((unsigned)({x} - {c}) < {d0 - c})"
+            new = list(lines); new[i] = ln[:m.start()] + repl + ln[m.end():]
+            out.append(new)
+        for m in rev.finditer(ln):
+            x, c_s, n_s = m.group(1), m.group(2), m.group(3)
+            c, n = _iv(c_s), _iv(n_s)
+            if c is None or n is None or n <= 0: continue
+            repl = f"({x} >= {c} && {x} < {c + n})"
+            new = list(lines); new[i] = ln[:m.start()] + repl + ln[m.end():]
+            out.append(new)
+    return out
+
+
+def and_or_swap(lines):
+    """'A && B' -> 'A & B', 'A || B' -> 'A | B' and back in conditions: both
+    sides evaluated (load unconditional in the game) or short-circuit."""
+    out = []
+    for i in cyrax.body(lines):
+        ln = lines[i]
+        if ln.lstrip().startswith(("//", "/*")) or preprocish(ln):
+            continue
+        for op, alt in (("&&", "&"), ("||", "|")):
+            if op in ln:
+                new = list(lines); new[i] = ln.replace(op, alt, 1)
+                out.append(new)
+        m = re.match(r"^(\s*(?:\}\s*else\s+)?(?:if|while|for)\s*\()(.*)(\).*)$", ln)
+        if m:
+            cond = m.group(2)
+            for op, alt in ((" & ", " && "), (" | ", " || ")):
+                if op in cond and alt.strip() not in cond:
+                    new = list(lines)
+                    new[i] = m.group(1) + cond.replace(op, alt, 1) + m.group(3)
+                    out.append(new)
+    return out
+
+
+DIVPOW = re.compile(r"\b([A-Za-z_]\w*(?:(?:->|\.)\w+|\[[^\[\]]+\])*)\s*/\s*(2|4|8|16|32|64|128|256)\b")
+
+
+def div_pow2_signed(lines):
+    """'x / 2^k' -> '((x + (((unsigned int)(x)) >> 31)) >> k)' for a signed
+    integer local (the sra/shift sign pattern)."""
+    out = []
+    for i in cyrax.body(lines):
+        ln = lines[i]
+        for m in DIVPOW.finditer(ln):
+            x, k = m.group(1), int(m.group(2))
+            sh = k.bit_length() - 1
+            repl = f"(({x} + (((unsigned int)({x})) >> 31)) >> {sh})"
+            new = list(lines); new[i] = ln[:m.start()] + repl + ln[m.end():]
+            out.append(new)
+    return out
+
+
+def preprocish(ln):
+    return ln.lstrip().startswith("#")
+
+
+
+def do_while_zero(lines):
+    """Wrap the body in 'do { ... } while (0);' or unwrap a single one
+    (the do/while(0) macro shape)."""
+    idx = list(cyrax.body(lines))
+    if not idx:
+        return []
+    start, end = idx[0], idx[-1] + 1
+    body = lines[start:end]
+    if not body:
+        return []
+    ind = re.match(r"\s*", body[0]).group(0) or "    "
+    out = []
+    if body[0].strip() == "do {" and re.match(r"^\s*\}\s*while\s*\(\s*0\s*\)\s*;\s*$", body[-1]):
+        out.append(lines[:start] + body[1:-1] + lines[end:])
+    wrapped = [f"{ind}do {{"] + [("    " + l if l.strip() else l) for l in body] + [f"{ind}}} while (0);"]
+    out.append(lines[:start] + wrapped + lines[end:])
+    return out
+
+
+
+def name_constants(lines):
+    """Name an integer literal used twice or more in the body
+    ('const int perm_kN = LIT;'), replacing its occurrences."""
+    out = []
+    idx = list(cyrax.body(lines))
+    if not idx: return []
+    body = "\n".join(lines[i] for i in idx if not lines[i].lstrip().startswith(("#", "//", "/*")) and '"' not in lines[i])
+    lits = collections.Counter(re.findall(r"(?<![\w.])(?:0x[0-9A-Fa-f]+|[2-9]|[1-9]\d+)(?![\w.])", body))
+    ind = re.match(r"\s*", lines[idx[0]]).group(0) or "    "
+    for n, (lit, cnt) in enumerate(lits.items()):
+        if cnt < 2: continue
+        var = f"perm_k{n}"
+        new = list(lines)
+        new.insert(idx[0], f"{ind}const int {var} = {lit};")
+        for i in range(idx[0] + 1, len(new)):
+            ln = new[i]
+            if ln.lstrip().startswith(("#", "//", "/*")) or '"' in ln: continue
+            new[i] = re.sub(rf"(?<![\w.]){re.escape(lit)}(?![\w.])", var, ln)
+        out.append(new)
+    return out
+
+
+DECL_SCALAR = re.compile(r"^(\s*)((?:(?:unsigned|signed|const)\s+)*)(int|short|char|long|float|double)\s+([A-Za-z_]\w*)\s*(=\s*[^;]+)?;\s*$")
+
+
+def reuse_local(lines):
+    """Carry a second scalar local's uses into an earlier local of the same
+    type and drop its declaration (reusing one local for two live ranges)."""
+    out = []
+    idx = list(cyrax.body(lines))
+    decls = []
+    for i in idx:
+        m = DECL_SCALAR.match(lines[i])
+        if m and not cyrax.CONTROL.match(lines[i]):
+            decls.append((i, m.group(1), m.group(2), m.group(3), m.group(4), m.group(5) or ""))
+    for a in range(len(decls)):
+        for b in range(a + 1, min(a + 6, len(decls))):
+            i1, ind1, q1, t1, v1, init1 = decls[a]
+            i2, ind2, q2, t2, v2, init2 = decls[b]
+            if q1 != q2 or t1 != t2 or v1 == v2:
+                continue
+            new = list(lines)
+            for k in range(i2 + 1, len(new)):
+                if new[k].lstrip().startswith(("#", "//", "/*")):
+                    continue
+                new[k] = re.sub(rf"(?<![\w.>]){re.escape(v2)}\b", v1, new[k])
+            if init2:
+                new[i2] = f"{ind2}{v1} = {init2.lstrip('= ')};"
+            else:
+                new.pop(i2)
+            out.append(new)
+    return out
+
+
+def nested_and_ifs(lines):
+    """'if (A && B) { ... }' -> two nested ifs (the game keeps the branches
+    nested instead of one fused test)."""
+    out = []
+    text = "\n".join(lines)
+    for m in re.finditer(r"^(\s*)if \(([^;\n]*?)\s*&&\s*([^;\n]*?)\) \{\n", text, re.M):
+        open_pos = m.end() - 2
+        end = block_end(text, open_pos)
+        if end is None:
+            continue
+        ind, a, b = m.group(1), m.group(2), m.group(3)
+        body = text[m.end():end]
+        new = (text[:m.start()] + f"{ind}if ({a}) {{\n{ind}    if ({b}) {{\n" + body
+               + f"{ind}    }}\n{ind}}}" + text[end + 1:])
+        out.append(new.split("\n"))
+    return out
+
+
+
+DECL_KEY = re.compile(r"^\s*(?:(?:const|unsigned|signed|register|volatile|static)\s+)*(?:int|short|char|long|float|double|void|bool|u8|u16|u32|s8|s16|s32)\b")
+
+
+def permute_stores3(lines):
+    """All permutations of a run of 3-4 independent plain assignments in
+    the same block (the 3-store cycle that closed func_001A17FC by hand)."""
+    out = []
+    idx = list(cyrax.body(lines))
+    runs, cur = [], []
+    for i in idx:
+        ln = lines[i]
+        m = STORE_LINE.match(ln)
+        ok = (m and not cyrax.CONTROL.match(ln) and not cyrax.DECL.match(ln)
+              and not DECL_KEY.match(ln) and "{" not in ln and "}" not in ln)
+        if ok:
+            ind = m.group(1)
+            if cur and ind != cur[-1][0]:
+                if len(cur) >= 3: runs.append([x[1] for x in cur])
+                cur = []
+            cur.append((ind, i))
+        else:
+            if len(cur) >= 3: runs.append([x[1] for x in cur])
+            cur = []
+    if len(cur) >= 3: runs.append([x[1] for x in cur])
+    for run in runs:
+        groups = [[run[0]]]
+        for i in run[1:]:
+            if i == groups[-1][-1] + 1: groups[-1].append(i)
+            else: groups.append([i])
+        for g in groups:
+            if len(g) < 3: continue
+            for k in (3, 4):
+                if len(g) < k: continue
+                for st in range(0, len(g) - k + 1):
+                    seg = g[st:st + k]
+                    vals = [lines[i] for i in seg]
+                    # all permutations that differ from the original
+                    for perm in itertools.permutations(range(k)):
+                        if perm == tuple(range(k)): continue
+                        # pairwise independence (or all share only arg0 object)
+                        if any(not cyrax.independent(vals[perm[a]].strip(), vals[perm[b]].strip())
+                               for a in range(k) for b in range(a + 1, k)):
+                            continue
+                        new = list(lines)
+                        for i, a in zip(seg, perm): new[i] = vals[a]
+                        out.append(new)
+    return out
+
+
+
+def branch_likely_toggle(lines):
+    """Shape changes that flip bnel/beql against plain branches:
+    - 'if (c) { goto L; } ... L: return X;' -> 'if (c) return X;'
+    - condition truthiness: if (x != 0) <-> if (x), if (!x) <-> if (x == 0)."""
+    out = []
+    text = "\n".join(lines)
+    for m in re.finditer(r"(?ms)^(\s*)if \(([^\n]+)\) \{\n\s*goto (\w+);\n\1\}\n", text):
+        lbl = m.group(3)
+        pat = re.compile(rf"(?m)^{re.escape(lbl)}:\n\s*return ([^;]+);\n")
+        tail = pat.search(text, m.end())
+        if tail and len(re.findall(rf"\bgoto\s+{re.escape(lbl)}\b", text)) == 1:
+            new = (text[:m.start()] + f"{m.group(1)}if ({m.group(2)}) return {tail.group(1)};\n"
+                   + text[m.end():tail.start()] + text[tail.end():])
+            out.append(new.split("\n"))
+    for m in re.finditer(r"(?m)^(\s*)if \(([^\n]+)\) goto (\w+);\n", text):
+        lbl = m.group(3)
+        pat = re.compile(rf"(?m)^{re.escape(lbl)}:\n\s*return ([^;]+);\n")
+        tail = pat.search(text, m.end())
+        if tail and len(re.findall(rf"\bgoto\s+{re.escape(lbl)}\b", text)) == 1:
+            new = (text[:m.start()] + f"{m.group(1)}if ({m.group(2)}) return {tail.group(1)};\n"
+                   + text[m.end():tail.start()] + text[tail.end():])
+            out.append(new.split("\n"))
+    for i in cyrax.body(lines):
+        ln = lines[i]
+        m = re.match(r"^(\s*(?:\}\s*else\s+)?(?:if|while)\s*\()(.*)(\).*)$", ln)
+        if not m or m.group(2).count("(") != m.group(2).count(")"):
+            continue
+        c = m.group(2).strip()
+        alts = []
+        if re.search(r"!=\s*0\s*$", c):
+            alts.append(re.sub(r"\s*!=\s*0\s*$", "", c))
+        elif re.search(r"==\s*0\s*$", c):
+            alts.append("!(" + re.sub(r"\s*==\s*0\s*$", "", c) + ")")
+        if c.startswith("!") and re.fullmatch(r"![A-Za-z_][\w\->.\[\]]*", c):
+            alts.append(c[1:] + " == 0")
+        for a in alts:
+            out.append(lines[:i] + [m.group(1) + a + m.group(3)] + lines[i + 1:])
+    return out
+
+
+IDX_ACCESS = re.compile(r"(?<![\w.])([A-Za-z_]\w*(?:(?:->|\.)\w+)*)\s*\[([^\[\]]+)\]")
+
+
+def break_cse_index(lines):
+    """Rewrite an array subscript a[i] as *(a + (i)) (or with an unsigned
+    cast on the index) so the compiler rematerialises the index instead of
+    copying a CSE register (the sll vs daddu case of func_002107AC)."""
+    out = []
+    for i in cyrax.body(lines):
+        ln = lines[i]
+        if cyrax.CONTROL.match(ln) or ln.lstrip().startswith(("//", "/*")):
+            continue
+        for m in list(IDX_ACCESS.finditer(ln))[:2]:
+            base, idx = m.group(1), m.group(2)
+            for repl in (f"*({base} + ({idx}))", f"*({base} + (unsigned int)({idx}))"):
+                out.append(lines[:i] + [ln[:m.start()] + repl + ln[m.end():]] + lines[i + 1:])
+    return out
+
+
 BODY = [  # (family, generator) for moves inside the function
     ("order", cyrax.swaps), ("order", cyrax.decl_swaps), ("order", init_moves),
+    ("order", rotate_stores), ("order", move_stmts), ("order", permute_stores3), ("loop", do_while_zero),
+    ("expr", name_constants), ("temp", reuse_local), ("cf", nested_and_ifs),
+    ("expr", and_or_swap), ("signed", range_fold_split), ("signed", div_pow2_signed),
+    ("cf", branch_likely_toggle), ("expr", break_cse_index),
     ("expr", cyrax.commutes), ("expr", cyrax.wide_commutes), ("expr", cyrax.term_swaps),
     ("expr", cyrax.compares), ("expr", cyrax.ands), ("expr", cyrax.subscripts),
     ("signed", cyrax.signedness), ("signed", local_types), ("signed", own_params), ("signed", cyrax.retypes),
@@ -1232,6 +1622,14 @@ AFFINITY = {
     "W-size": {},
     "W-foreign": {},
 }
+NEW_MOVES = {"rotate_stores", "move_stmts", "permute_stores3", "do_while_zero", "range_fold_split",
+             "and_or_swap", "div_pow2_signed", "name_constants", "reuse_local", "nested_and_ifs",
+             "branch_likely_toggle", "break_cse_index"}
+# Held-out @50 ablation (2026-12-18, 59 pairs): base 13/59. Only these two
+# pay without losing exactas: do_while_zero +1 (80fe83fe8d), reuse_local +1
+# (e7adf0fff3). move_stmts loses 2, rotate_stores/permute_stores3 lose 1;
+# the rest tie. The others stay available via --only-moves for experiments.
+ACTIVE_NEW = {"do_while_zero", "reuse_local"}
 FAMILIES = sorted({f for f, _ in BODY} | {"nothrow", "rettype", "paramtype"})
 
 
@@ -1411,7 +1809,9 @@ class GameTarget:
         # what was compiled, as text: the status and our column (the relocation
         # labels included), so two variants with the same code count once
         key = hashlib.sha1("\n".join([st] + [i.raw for i in ours]).encode()).hexdigest()
-        return Result((n, 0), key, game, ours, diff_indexes([form(i) for i in game], [form(i) for i in ours]))
+        pos = (sum(1 for x, y in zip(game, ours) if form(x) != form(y))
+               + abs(len(game) - len(ours)))
+        return Result((n, pos), key, game, ours, diff_indexes([form(i) for i in game], [form(i) for i in ours]))
 
     def rows(self, report):
         """The function's part of match.py's --diff report: its status line,
@@ -1476,9 +1876,13 @@ class GameTarget:
 
 # ================================================================= search
 
-PRIOR = {"order": 0.6, "expr": 0.5, "temp": 0.6, "signed": 0.5, "cf": 0.6, "nothrow": 0.6, "rettype": 0.4,
-         "paramtype": 0.3, "loop": 0.3, "movn": 0.4, "switch": 0.3, "inline": 0.3, "hi16": 0.3, "float": 0.3,
-         "pin": 0.6, "member": 0.5}
+# Reweighted from the 402-function sweep traces (2026-12-17): swaps/order
+# (77 improvement events, max -175), pins (12, 1 exact), cf (invert_ifs/
+# shared_returns), inline_calls (1 exact) paid; temp-heavy families crowded
+# the budget, so temp/expr come down a little.
+PRIOR = {"order": 0.8, "expr": 0.45, "temp": 0.45, "signed": 0.5, "cf": 0.65, "nothrow": 0.6, "rettype": 0.4,
+         "paramtype": 0.3, "loop": 0.35, "movn": 0.4, "switch": 0.3, "inline": 0.45, "hi16": 0.3, "float": 0.3,
+         "pin": 0.75, "member": 0.5}
 
 
 @dataclass
@@ -1515,9 +1919,10 @@ def with_cyrax_globals(ctx, fn):
         cyrax.INLINE.update(saved[1])
 
 
-def all_moves(ctx, st, families=None, decls=True):
+def all_moves(ctx, st, families=None, decls=True, only=None, disable=None):
     """Every move from st: body rewrites (Cyrax's and ours) and declaration
-    changes, deduped by result."""
+    changes, deduped by result. only/disable select body move generators by
+    name (for per-move held-out ablations)."""
     lines = st.fn_lines()
     out, seen = [], {"\n".join(lines)}
 
@@ -1525,6 +1930,13 @@ def all_moves(ctx, st, families=None, decls=True):
         for fam, gen in BODY:
             if families and fam not in families:
                 continue
+            if only is not None and gen.__name__ not in only:
+                continue
+            if disable and gen.__name__ in disable:
+                continue
+            if gen.__name__ in NEW_MOVES and gen.__name__ not in ACTIVE_NEW:
+                if not only or gen.__name__ not in only:
+                    continue
             try:
                 cands = gen(lines)
             except Exception:
@@ -1595,8 +2007,15 @@ class Search:
     help together is found that way."""
 
     def __init__(self, ctx, target, *, budget=600, minutes=None, jobs=4, guide=True, locality=True,
-                 decls=True, slack=2, worse=3, root_share=4, log=None):
+                 decls=True, slack=2, worse=3, root_share=4, log=None, stats=None, stop_stale=None,
+                 only_moves=None, disable_moves=None, staged=True):
         self.ctx, self.target = ctx, target
+        self.stats_path = stats
+        self.stop_stale = stop_stale
+        self.since_gain = 0
+        self.only_moves = only_moves
+        self.disable_moves = disable_moves
+        self.staged = staged
         self.budget, self.minutes, self.jobs = budget, minutes, jobs
         self.guide, self.locality, self.decls = guide, locality, decls
         self.slack, self.worse = slack, worse
@@ -1663,13 +2082,15 @@ class Search:
         w, found = self.weights(res)
         node["found"] = found
         hot = node.get("hot", frozenset())
-        moves = all_moves(self.ctx, st, decls=self.decls)
+        moves = all_moves(self.ctx, st, decls=self.decls, only=self.only_moves, disable=self.disable_moves)
         per_family = collections.Counter()
         scored = []
         for mv in moves:
             bonus = 2.0 * w.get(mv.family, 0.3)
             if hot and mv.touched & hot:
                 bonus += 1.0
+            if self.staged and mv.desc in NEW_MOVES:
+                bonus -= 0.6                 # base moves first; new moves only with spare budget
             scored.append((bonus, mv))
         scored.sort(key=lambda x: -x[0])
         for bonus, mv in scored:
@@ -1701,6 +2122,10 @@ class Search:
             return self.finish(t0)
         self.push_moves(root)
         pool = concurrent.futures.ThreadPoolExecutor(self.jobs)
+        stats_f = None
+        if self.stats_path:
+            Path(self.stats_path).parent.mkdir(parents=True, exist_ok=True)
+            stats_f = open(self.stats_path, "a", encoding="utf8")
         try:
             while (self.heap or self.root_heap) and self.compiles < self.budget and self.best["res"].score[0] > 0:
                 if deadline and time.time() > deadline:
@@ -1721,7 +2146,20 @@ class Search:
                     break
                 results = list(pool.map(lambda b: self.target.evaluate(render(self.ctx, b[2])), batch))
                 self.compiles += len(batch)
+                self.since_gain += len(batch)
                 for (pid, mv, child), r in zip(batch, results):
+                    if stats_f is not None:
+                        parent_score = nodes[pid]["res"].score[0]
+                        try:
+                            stats_f.write(json.dumps({
+                                "name": self.ctx.name, "fn": self.ctx.fn, "family": mv.family, "move": mv.desc,
+                                "parent": parent_score, "score": r.score[0] if r is not None else None,
+                                "delta": (r.score[0] - parent_score) if r is not None else None,
+                                "compiled": r is not None,
+                                "exact": bool(r is not None and r.score[0] == 0),
+                                "depth": len(child.moves), "compiles": self.compiles}) + "\n")
+                        except Exception:
+                            pass
                     if r is None or r.key in self.seen_asm:
                         continue
                     self.seen_asm.add(r.key)
@@ -1733,6 +2171,7 @@ class Search:
                     nodes[node["id"]] = node
                     if improved:
                         self.best = node
+                        self.since_gain = 0
                         self.trace.append((self.compiles, round(time.time() - t0, 1), r.score[0], child.moves))
                         self.log(f"{self.compiles:5} compiles  {r.score[0]} edits  via {' + '.join(child.moves)}")
                         if r.score[0] == 0:
@@ -1756,8 +2195,12 @@ class Search:
                 if len(self.heap) > 200000:
                     self.heap = heapq.nsmallest(100000, self.heap)
                     heapq.heapify(self.heap)
+                if self.stop_stale and self.since_gain >= self.stop_stale:
+                    break
         finally:
             pool.shutdown(wait=False, cancel_futures=True)
+            if stats_f is not None:
+                stats_f.close()
         return self.finish(t0)
 
     def finish(self, t0):
@@ -1897,8 +2340,13 @@ def game_starts(target, name, fn):
     out = []
     best = work.BEST / name / f"{fn}.cpp"
     scratch = work.WORK / name / f"{fn}.cpp"
+    valid = True
+    try:
+        valid = work.cache_valid(name, fn)
+    except Exception:
+        valid = True
     for path, skip in ((best, True), (scratch, False)):
-        if not path.exists():
+        if not valid or not path.exists():
             continue
         tmp = work.WORK / name / f"{fn}.sp_start.cpp"
         text = path.read_text(encoding="utf8")
@@ -1947,6 +2395,12 @@ def main():
     ap.add_argument("--no-guide", action="store_true", help="no shapes or line guidance (moves by family prior)")
     ap.add_argument("--no-decls", action="store_true", help="no declaration or header moves")
     ap.add_argument("--json", help="append a one-line summary here")
+    ap.add_argument("--move-stats", help="append one JSONL line per evaluated move here")
+    ap.add_argument("--stop-stale", type=int, default=None, help="stop after this many compiles without a new best")
+    ap.add_argument("--only-moves", help="comma list of body move generators to allow (held-out ablation)")
+    ap.add_argument("--disable-moves", help="comma list of body move generators to skip")
+    ap.add_argument("--no-staged", dest="staged", action="store_false", default=True,
+                    help="do not deprioritise the new move batch behind the base moves")
     a = ap.parse_args()
     name = a.name.removeprefix("src/").removesuffix(".cpp")
     fn = a.function
@@ -1989,8 +2443,12 @@ def main():
     ctx = Ctx(tree, name, fn, start, regs)
     ctx.inlines = header_inlines(tree, name)
     log(f"{name} {fn}: from {origin}; {len(ctx.headers)} headers in reach")
+    only = {x for x in a.only_moves.split(",") if x} if a.only_moves else None
+    disable = {x for x in a.disable_moves.split(",") if x} if a.disable_moves else None
     srch = Search(ctx, target, budget=a.budget, minutes=a.minutes, jobs=a.jobs,
-                  guide=not a.no_guide, decls=not a.no_decls, log=log)
+                  guide=not a.no_guide, decls=not a.no_decls, log=log,
+                  stats=a.move_stats or os.environ.get("ROR_MOVE_STATS"),
+                  stop_stale=a.stop_stale, only_moves=only, disable_moves=disable, staged=a.staged)
     try:
         r = srch.run(start)
     finally:

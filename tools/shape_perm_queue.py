@@ -23,6 +23,7 @@ Send back build/shape_perm/ (zip it): results.tsv says which patches match
 and whether the whole object still did.
 """
 import argparse
+import hashlib
 import json
 import re
 import shutil
@@ -36,7 +37,22 @@ import work  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "build" / "shape_perm"
-COLS = ["file", "function", "start_workpy", "start", "end", "compiles", "minutes", "file_after_patch", "moves"]
+COLS = ["file", "function", "start_workpy", "start", "end", "compiles", "minutes", "file_after_patch", "moves", "version"]
+
+
+def version():
+    """Hash of the move set and prior: a results.tsv row is only final for
+    the same version; closers (0 < end < start) are requeued."""
+    h = hashlib.sha1()
+    for f in ("shape_perm.py", "shapes.py", "permute.py"):
+        try:
+            h.update((ROOT / "tools" / f).read_bytes())
+        except OSError:
+            pass
+    return h.hexdigest()[:10]
+
+
+VERSION = version()
 
 
 def git(*args):
@@ -44,15 +60,38 @@ def git(*args):
 
 
 def done():
+    """Rows already settled: same move/prior version and matched or not closer.
+    A closer or a row from an older version is run again."""
     p = OUT / "results.tsv"
     if not p.exists():
         return set()
-    return {tuple(ln.split("\t")[:2]) for ln in p.read_text(encoding="utf8").splitlines()[1:]}
+    lines = p.read_text(encoding="utf8").splitlines()
+    if not lines:
+        return set()
+    header = lines[0].split("\t")
+    out = set()
+    for ln in lines[1:]:
+        if not ln.strip():
+            continue
+        w = dict(zip(header, ln.split("\t")))
+        key = (w.get("file", ""), w.get("function", ""))
+        if w.get("version") != VERSION:
+            continue
+        try:
+            start, end = int(w.get("start", "")), int(w.get("end", ""))
+        except ValueError:
+            out.add(key)
+            continue
+        if end == 0 or end >= start:
+            out.add(key)
+    return out
 
 
 def record(row):
     p = OUT / "results.tsv"
     OUT.mkdir(parents=True, exist_ok=True)
+    row = dict(row)
+    row.setdefault("version", VERSION)
     new = not p.exists()
     with p.open("a", encoding="utf8", newline="\n") as f:
         if new:
@@ -66,6 +105,8 @@ def main():
     ap.add_argument("--max-off", type=int, default=12, help="only attempts this close")
     ap.add_argument("--jobs", type=int, default=4)
     ap.add_argument("--only", help="files (or file prefixes), comma-separated")
+    ap.add_argument("--budget", type=int, default=0, help="compiles per function (0: shape_perm default)")
+    ap.add_argument("--stop-stale", type=int, default=0, help="stop after this many compiles without improvement (0: off)")
     ap.add_argument("--list", action="store_true", help="only list the queue")
     a = ap.parse_args()
     main_dir = pq.main_checkout()
@@ -95,9 +136,13 @@ def main():
         d.mkdir(parents=True, exist_ok=True)
         js = d / f"{fn}.json"
         js.unlink(missing_ok=True)
+        extra = []
+        if a.budget: extra += ["--budget", str(a.budget)]
+        if a.stop_stale: extra += ["--stop-stale", str(a.stop_stale)]
         with open(d / f"{fn}.log", "w", encoding="utf8") as log:
             subprocess.run([py, "tools/shape_perm.py", name, fn, "--minutes", str(a.minutes),
-                            "--jobs", str(a.jobs), "--json", str(js)], cwd=ROOT, stdout=log, stderr=subprocess.STDOUT)
+                            "--jobs", str(a.jobs), "--json", str(js),
+                            "--move-stats", str(OUT / "move-stats.jsonl"), *extra], cwd=ROOT, stdout=log, stderr=subprocess.STDOUT)
         try:
             res = json.loads(js.read_text(encoding="utf8").splitlines()[-1])
         except (OSError, IndexError, ValueError):
@@ -120,6 +165,10 @@ def main():
                 fn_ok = re.search(rf"^  0x[0-9A-F]+ {re.escape(fn)}\s+0x[0-9a-f]+\s+MATCH", text, re.M) is not None
                 row["file_after_patch"] = ("object matches" if "OK:" in text else
                                            "function matches, object does not" if fn_ok else "function does not match")
+                touched_h = re.findall(r"^\+\+\+ b/((?:src|include)/.*\.h)$", patch.read_text(encoding="utf8"), re.M)
+                if touched_h and row["file_after_patch"] == "object matches":
+                    inc = subprocess.run([py, "tools/includers_check.py", *touched_h], cwd=ROOT, capture_output=True, text=True)
+                    row["file_after_patch"] += "; includers ok" if inc.returncode == 0 else "; INCLUDERS FAIL"
                 git("checkout", "--", "src", "include")
         record(row)
         print(f"  {row}", flush=True)

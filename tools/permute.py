@@ -876,9 +876,14 @@ def main():
     best_file = work.BEST / name / f"{fn}.cpp"
     near_file = work.BEST / name / f"{fn}.perm.cpp"
     scratch = work.WORK / name / f"{fn}.cpp"
-    if best_file.exists():
+    valid = True
+    try:
+        valid = work.cache_valid(name, fn)
+    except Exception:
+        valid = True
+    if valid and best_file.exists():
         start = best_file.read_text(encoding="utf8").split("\n", 1)[1]
-    elif scratch.exists():
+    elif valid and scratch.exists():
         start = scratch.read_text(encoding="utf8")
     else:
         sys.exit(f"nothing to start from: run tools/work.py {name} {fn} first")

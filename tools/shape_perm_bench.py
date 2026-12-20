@@ -209,6 +209,13 @@ def run_one(d, policy, budget, jobs, seed):
         else:
             opts = {"shape": {}, "noguide": {"guide": False}, "nolocal": {"locality": False},
                     "nodecl": {"decls": False}}[policy]
+            opts = dict(opts)
+            if os.environ.get("ROR_ONLY_MOVES"):
+                opts["only_moves"] = {x for x in os.environ["ROR_ONLY_MOVES"].split(",") if x}
+            if os.environ.get("ROR_DISABLE_MOVES"):
+                opts["disable_moves"] = {x for x in os.environ["ROR_DISABLE_MOVES"].split(",") if x}
+            if os.environ.get("ROR_NO_STAGED"):
+                opts["staged"] = False
             r = sp.Search(ctx, target, budget=budget, jobs=jobs, **opts).run(start)
             st = r.pop("state")
             if r["score"] == 0:

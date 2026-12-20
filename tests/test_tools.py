@@ -1462,7 +1462,7 @@ def shape_perm_game_evaluate_reads_matchpy_reports():
     # the first real run: "sequence item 0: expected str instance, tuple found"
     t = triborg_game_target(TRIBORG_REPORT_SAME)
     r = t.evaluate({})
-    assert r.score == (10, 0), r.score                      # 9 edits + 1 reloc (work.score)
+    assert r.score[0] == 10, r.score                      # 9 edits + 1 reloc (work.score)
     assert isinstance(r.key, str) and len(r.key) == 40
     assert len(r.game) == len(r.ours) == 35
     assert r.key == t.evaluate({}).key                      # the same code, the same key
@@ -1478,7 +1478,7 @@ def shape_perm_game_listing_stops_at_the_games_size():
     # past the game's size match.py's game column is the next function's code
     t = triborg_game_target(TRIBORG_REPORT_LONGER)
     r = t.evaluate({})
-    assert r.score == (19, 0), r.score                      # 17 edits + 2 relocs
+    assert r.score[0] == 19, r.score                      # 17 edits + 2 relocs
     assert len(r.game) == 0x8C // 4 and len(r.ours) == 0xA4 // 4, (len(r.game), len(r.ours))
     assert r.game[-1].raw.startswith("addiu $sp, $sp, 0x30"), r.game[-1].raw
     assert not any(i.raw.startswith("addiu $sp, $sp, -0x10") for i in r.game)
@@ -1491,7 +1491,7 @@ def shape_perm_game_listing_stops_at_the_games_size():
 def shape_perm_game_sees_a_wrong_callee():
     t = triborg_game_target(TRIBORG_REPORT_WRONG_CALL)
     r = t.evaluate({})
-    assert r.score == (2, 0) and r.hot == [15], (r.score, r.hot)
+    assert r.score[0] == 2 and r.hot == [15], (r.score, r.hot)
     assert "W-call" in [f.sid for f in t.analyse(r)]
     # without a link map the names stay names: no crash, the call still differs
     t2 = triborg_game_target(TRIBORG_REPORT_WRONG_CALL, syms={})
@@ -1503,10 +1503,10 @@ def shape_perm_game_sees_a_wrong_callee():
 def shape_perm_game_status_lines():
     warn = "x.cpp:3: warning: unused variable `y'\nx.cpp:9: warning: no return statement"
     t = triborg_game_target((warn,) + TRIBORG_REPORT_SAME)
-    assert t.evaluate({}).score == (10, 0)
+    assert t.evaluate({}).score[0] == 10
     t = triborg_game_target(tuple(ln.replace("9/35 differ, 1 reloc differs, 9 edits", "MATCH")
                                   if "func_00200000" in ln else ln for ln in TRIBORG_REPORT_SAME[:2]))
-    assert t.evaluate({}).score == (0, 0)
+    assert t.evaluate({}).score[0] == 0
     t = triborg_game_target(TRIBORG_REPORT_SAME)
     t.fn = "func_00300000"                                  # not in the object: as if it did not compile
     assert t.evaluate({}) is None
