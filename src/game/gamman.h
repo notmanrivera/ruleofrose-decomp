@@ -23,6 +23,7 @@ class ACHRstat;
 class FCHRstat;
 class DogActor;
 class GamSndMan;
+struct GamUnqMan;
 struct DOOR_OBJ_HEAD;
 struct DOOR_OBJ;
 
@@ -339,6 +340,8 @@ public:
     GamItemHave *getItemHavePtr() { return &m_itemHave; }
     GamPool<GamItemStock, 0x14E> *getItemStockPtr() { return &m_itemStock; }
     GamSndMan *getGamSnd() { return reinterpret_cast<GamSndMan *>(m_snd); }
+    // The unique-object table (game/gamtrg.h), still raw bytes here. Ours.
+    GamUnqMan *getUnqMan() { return reinterpret_cast<GamUnqMan *>(m_unq); }
     void *getMapObjPtr() { return m_mapObj; }
     GamList<ACHRstat *> *getAchrListPtr() { return &m_achrList; }
     GamList<FCHRstat *> *getFchrListPtr() { return &m_fchrList; }
