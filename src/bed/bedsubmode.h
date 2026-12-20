@@ -13,7 +13,15 @@ class BedSubMode {
 public:
     enum { MAX_STACK = 4 };
 
-    u_long128 m_cur;                 // +0x00
+    union {
+        u_long128 m_cur;             // +0x00: the current state, copied whole
+        struct {                     // (laid out as DogSubMode)
+            int m_mode;              // +0x00
+            int m_step;              // +0x04
+            int m_unk08;             // +0x08
+            int m_unk0C;             // +0x0C
+        };
+    };
     u_long128 m_stack[MAX_STACK];    // +0x10
     int m_depth;                     // +0x50
 

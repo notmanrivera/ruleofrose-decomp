@@ -611,7 +611,7 @@ void MagLifeControlChara::func_0011A738(int *theSounds)
             sndid = q->m_unk48;
     }
     if (sndid < 0) {
-        sndid = ((int *)m_scene->m_unk85498)[3];
+        sndid = m_scene->m_defaultSndId;
         if (sndid < 0)
             return;
     }

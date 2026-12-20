@@ -351,7 +351,8 @@ public:
     unsigned char m_unk2AA50[0x10];
     float m_unk2AA60;               // +0x2AA60
     float m_unk2AA64;               // +0x2AA64
-    unsigned char m_unk2AA68[0x1C];
+    unsigned char m_unk2AA68[0x18];
+    float m_unk2AA80;               // +0x2AA80
     int m_unk2AA84;                 // +0x2AA84
     unsigned char m_unk2AA88[0x8];
     unsigned char m_unk2AA90[0xE0];
@@ -406,7 +407,12 @@ public:
     int m_focus_state[0x1C];        // +0x853BC..+0x8542B: focus state
     SctMap m_sctMap;                // +0x8542C
     int m_unk85494;                 // +0x85494
-    unsigned char m_unk85498[0x48]; // +0x85498
+    float m_unk85498;               // +0x85498: a coordinate on axis m_unk85494; magscenerender
+                                    // compares actor and listener positions with it
+    int m_unk8549C;                 // +0x8549C
+    int m_unk854A0;                 // +0x854A0
+    int m_defaultSndId;             // +0x854A4: sound id when the map cell's group has none
+    unsigned char m_unk854A8[0x38]; // +0x854A8
     MagScene *m_unk854E0;           // +0x854E0
     int m_unk854E4;                 // +0x854E4
     MagScene *m_unk854E8;           // +0x854E8

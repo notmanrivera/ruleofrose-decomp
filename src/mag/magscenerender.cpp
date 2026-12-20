@@ -92,7 +92,7 @@ extern "C" void func_00139590(int arg0, int arg1, int arg2)
 
 extern "C" int func_0013963C(MagScene *scene)
 {
-    int mode = *(int *)&scene->m_sub_mode.m_cur;
+    int mode = scene->m_sub_mode.m_mode;
     if (mode == 8) {
         return 0;
     }
@@ -529,9 +529,9 @@ extern "C" void func_0013B870(MagScene *scene, DogActor *actor, void *arg2)
     int ax = tbl[scene->m_unk85494];
     scene->getCamera()->transform();
 
-    if (!(pPos[ax] > *(float *)scene->m_unk85498
-              ? scene->m_soundTransform.m_mat[3][ax] < *(float *)scene->m_unk85498
-              : scene->m_soundTransform.m_mat[3][ax] > *(float *)scene->m_unk85498)) {
+    if (!(pPos[ax] > scene->m_unk85498
+              ? scene->m_soundTransform.m_mat[3][ax] < scene->m_unk85498
+              : scene->m_soundTransform.m_mat[3][ax] > scene->m_unk85498)) {
         DogEntityEx *root = actor;
         while (root->getParent() != 0) {
             root = root->getParent();
@@ -552,7 +552,7 @@ extern "C" void func_0013B870(MagScene *scene, DogActor *actor, void *arg2)
 
         if (scene->m_unk85494 != 2) {
             pPos[3] = pPos[ax];
-            pPos[ax] -= 2.0f * (pPos[ax] - *(float *)scene->m_unk85498);
+            pPos[ax] -= 2.0f * (pPos[ax] - scene->m_unk85498);
             root->m_pos.m_x = pPos[0];
             root->m_pos.m_y = pPos[1];
             root->m_pos.m_z = pPos[2];
@@ -598,7 +598,7 @@ extern "C" void func_0013B870(MagScene *scene, DogActor *actor, void *arg2)
         } else {
             root->transform();
             pPos[3] = pPos[ax];
-            pPos[ax] -= 2.0f * (root->m_mat[3][ax] - *(float *)scene->m_unk85498);
+            pPos[ax] -= 2.0f * (root->m_mat[3][ax] - scene->m_unk85498);
             root->m_pos.m_x = pPos[0];
             root->m_pos.m_y = pPos[1];
             root->m_pos.m_z = pPos[2];
