@@ -739,7 +739,7 @@ void DogTexInfo::func_001173D4(const char *theTo, const char *theFrom)
     m_tex_info[fn].pPicture = m_tex_info[en].pPicture;
     m_tex_info[fn].pUnk08 = m_tex_info[en].pUnk08;
     m_tex_info[fn].nUnk0C = m_tex_info[en].nUnk0C;
-    func_00219A98(m_tex_info[fn].pPicture, &m_tex_info[fn]);
+    func_00219A98(m_tex_info[fn].pPicture);
     m_dirty = 1;
 }
 

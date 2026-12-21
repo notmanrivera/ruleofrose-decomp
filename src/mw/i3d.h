@@ -66,7 +66,7 @@ int func_0022B428(tag_I3rRoot_s *theRoot);               // number of textures
 const char *func_0022B438(tag_I3rRoot_s *theRoot, int theTex);   // texture name
 int func_002193F0(void *thePicture, void *theTM2, int, int);  // loads a TM2 picture
 void func_002197C8(void *thePicture, void *theSrc);      // copies theSrc
-void func_00219A98(void *thePicture, tag_I3dTexInfo_s *theInfo);
+int func_00219A98(void *thePicture);     // func_00227C60 on its resource
 int func_00219AB0(void *theClut, void *theTM2, int, int);   // loads a TM2 palette
 void func_00219D80(void *thePicture, int theTcc);
 void func_00219DA8(void *thePicture, int);

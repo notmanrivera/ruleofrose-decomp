@@ -65,9 +65,9 @@ extern const char D_002ED570[];
 extern const char D_002ED580[];
 extern "C" void func_001331F4(MagScene *self, int theNo, int theID, int theA, int theB, int theC, float theD);
 extern "C" void func_0013F07C(MagScene *self);
-// mw/i3d.h:76 declares func_00219A98 with 2 args for dog/dogtexinfo.cpp:742,
-// while mw/i3d.cpp:178 and mag/magscene.cpp pass 1 arg (pPicture).
-extern "C" void updatePicture(void *thePicture) asm("func_00219A98");
+// func_00219A98 (mw/i3d.h) takes just the picture; the alias updatePicture
+// that stood here was this file's own name for it.
+
 
 MagLifeTest::MagLifeTest()
 {
@@ -1608,7 +1608,7 @@ void MagScene::func_00135234(int winNo, int theB, int theC, int str, int theE)
 #line 2381
         ASSERT(pti);
         ASSERT(pti->pPicture);
-        updatePicture(pti->pPicture);
+        func_00219A98(pti->pPicture);
     }
 }
 
@@ -1619,7 +1619,7 @@ extern "C" void func_00135364(MagScene *self, int winNo, int theA, int theB)
     if (self->m_window[winNo]) {
         func_001305EC(self->m_window[winNo], (const char *)theA, theB);
         tag_I3dTexInfo_s *tab = self->m_tex_info.m_tex_info;
-        updatePicture(tab[self->m_font_tex[winNo]].pPicture);
+        func_00219A98(tab[self->m_font_tex[winNo]].pPicture);
     }
 }
 
@@ -1659,7 +1659,7 @@ extern "C" void func_00135594(MagScene *self, int winNo)
     ASSERT_S(winNo >= 0 && winNo < MAX_WINDOW, D_002ED680);
     clear__9FntCanvas(&self->m_fnt_man[winNo].m_canvas);
     tag_I3dTexInfo_s *tab = self->m_tex_info.m_tex_info;
-    updatePicture(tab[self->m_font_tex[winNo]].pPicture);
+    func_00219A98(tab[self->m_font_tex[winNo]].pPicture);
 }
 
 
@@ -1668,7 +1668,7 @@ extern "C" void func_00135628(MagScene *self, int winNo)
 #line 2469
     ASSERT_S(winNo >= 0 && winNo < MAX_WINDOW, D_002ED680);
     tag_I3dTexInfo_s *tab = self->m_tex_info.m_tex_info;
-    updatePicture(tab[self->m_font_tex[winNo]].pPicture);
+    func_00219A98(tab[self->m_font_tex[winNo]].pPicture);
 }
 
 
@@ -1678,7 +1678,7 @@ extern "C" void func_0013569C(MagScene *self, int theN, int theA)
     ASSERT_S(theN >= 0 && theN < MAX_WINDOW, D_002ED6A8);
     func_001BFE30(&self->m_fnt_man[theN].m_canvas, theA);
     tag_I3dTexInfo_s *tab = self->m_tex_info.m_tex_info;
-    updatePicture(tab[self->m_font_tex[theN]].pPicture);
+    func_00219A98(tab[self->m_font_tex[theN]].pPicture);
 }
 
 
