@@ -751,7 +751,6 @@ extern "C" void func_001947A4(MnuMap *arg0)
 }
 
 extern "C" void term__6MnuMap(MnuMap *);
-extern "C" void X___builtin_delete_vm(void *) asm("__builtin_delete");
 
 
 extern int vtbl_MnuMap_v1 asm("_vt$6MnuMap");
@@ -772,7 +771,7 @@ extern "C" void dtor_6MnuMap(char *arg0, int arg1)
     }
     dtor_7mnuBase((MnuBase *)arg0, 0);
     if (arg1 & 1) {
-        return X___builtin_delete_vm(arg0);
+        return __builtin_delete(arg0);
     }
 }
 
@@ -966,6 +965,8 @@ extern "C" void func_00194FA4(MnuMap *arg0) throw()
 extern "C" void func_00193A1C(MnuBase *);
 extern "C" void func_00193DFC(MnuBase *);
 extern "C" void func_00194FA4(MnuMap *) throw();
+// func_001943D8 again by an asm label: called by its own name (defined above),
+// the first test below compiles to beq where the game has beql.
 extern "C" int Map05_Xiii_func_001943D8(MnuMap *, int) asm("func_001943D8");
 extern "C" int func_00195A34(MnuMap *);
 extern "C" int func_00196760(MnuMap *);
@@ -1591,7 +1592,7 @@ extern "C" void dtor_8MnuPBook(char *arg0, int arg1)
     }
     dtor_7mnuBase((MnuBase *)arg0, 0);
     if (arg1 & 1) {
-        return X___builtin_delete_vm(arg0);
+        return __builtin_delete(arg0);
     }
 }
 
@@ -1860,7 +1861,8 @@ extern "C" void func_001973FC(MnuPBook *arg0)
         row->m_len *= 2;
     }
     for (; var_s0 < arg0->m_pageNum; var_s0++) {
-        MnuAnimSlot *row = (MnuAnimSlot *)((var_s0 << 5) + (int)arg0->m_animSlots + 0x10);
+        // Each page has two animation slots; this is the second.
+        MnuAnimSlot *row = (MnuAnimSlot *)((var_s0 << 5) + (int)arg0->m_animSlots) + 1;
         row->m_len *= 2;
     }
     temp_v1_6 = arg0->m_textBuf;
