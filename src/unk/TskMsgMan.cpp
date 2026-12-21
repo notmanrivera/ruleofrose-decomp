@@ -4187,7 +4187,7 @@ int TskMsgMan::exec(int, int, void *)
 {
     TskMsgMan *arg0 = this;
     int var_s1 = 0;
-    int off = 0x97A40;
+    int off = offsetof(MagSystem, m_pad_ref);
     int *pad = (int *)((char *)&D_006E9840 + off);
     switch ((unsigned int)arg0->m_mode) {
     case 0:
@@ -4381,63 +4381,63 @@ INCLUDE_RODATA("asm/nonmatchings/unk/TskMsgMan", D_002FE6B8);
 #ifdef NON_MATCHING
 extern "C" void X_func_0010EBA0__8DogActorif(int, int, float) asm("func_0010EBA0__8DogActorif");
 extern "C" int func_001F5680(int arg0, unsigned int arg1) {
-    int obj = (int)D_007812C0.getACHRstat(arg0);
-    int id = M2C_FIELD(obj, int *, 0x108);
-    int *flags = (int *)(obj + 0x3EC);
+    ACHRstat *obj = D_007812C0.getACHRstat(arg0);
+    int id = obj->m_chrID;
+    int *flags = obj->m_damageFlg;
     int node = -1;
     switch (arg1) {
     case 0: {
         if (!bool(*flags & 1)) return 0;
         int name = (int) "Bip01 Neck";
-        int actor = (int)&D_006FE6A0 + id * 0x4D0;
-        if (!M2C_FIELD(actor, int *, 0x11C)) ror_assert(D_002FE698, 0x131, D_002FE6A8);
+        DogActor *actor = &D_006FE6A0[id];
+        if (!actor->m_i3r_root) ror_assert(D_002FE698, 0x131, D_002FE6A8);
         if (!name) ror_assert(D_002FE698, 0x131, D_002FE6B8);
-        node = func_0022B3D8((void *)(M2C_FIELD(actor, int *, 0x11C)), (const char *)name);
+        node = func_0022B3D8(actor->m_i3r_root, (const char *)name);
         *flags &= ~1;
         break;
     }
     case 1: {
         if (!(*flags & 2)) return 0;
         int name = (int) "Bip01 R UpperArm";
-        int actor = (int)&D_006FE6A0 + id * 0x4D0;
-        if (!M2C_FIELD(actor, int *, 0x11C)) ror_assert(D_002FE698, 0x131, D_002FE6A8);
+        DogActor *actor = &D_006FE6A0[id];
+        if (!actor->m_i3r_root) ror_assert(D_002FE698, 0x131, D_002FE6A8);
         if (!name) ror_assert(D_002FE698, 0x131, D_002FE6B8);
-        node = func_0022B3D8((void *)(M2C_FIELD(actor, int *, 0x11C)), (const char *)name);
+        node = func_0022B3D8(actor->m_i3r_root, (const char *)name);
         *flags &= ~2;
         break;
     }
     case 2: {
         if (!(*flags & 4)) return 0;
         int name = (int) "Bip01 L UpperArm";
-        int actor = (int)&D_006FE6A0 + id * 0x4D0;
-        if (!M2C_FIELD(actor, int *, 0x11C)) ror_assert(D_002FE698, 0x131, D_002FE6A8);
+        DogActor *actor = &D_006FE6A0[id];
+        if (!actor->m_i3r_root) ror_assert(D_002FE698, 0x131, D_002FE6A8);
         if (!name) ror_assert(D_002FE698, 0x131, D_002FE6B8);
-        node = func_0022B3D8((void *)(M2C_FIELD(actor, int *, 0x11C)), (const char *)name);
+        node = func_0022B3D8(actor->m_i3r_root, (const char *)name);
         *flags &= ~4;
         break;
     }
     case 3: {
         if (!(*flags & 8)) return 0;
         int name = (int) "Bip01 R Thigh";
-        int actor = (int)&D_006FE6A0 + id * 0x4D0;
-        if (!M2C_FIELD(actor, int *, 0x11C)) ror_assert(D_002FE698, 0x131, D_002FE6A8);
+        DogActor *actor = &D_006FE6A0[id];
+        if (!actor->m_i3r_root) ror_assert(D_002FE698, 0x131, D_002FE6A8);
         if (!name) ror_assert(D_002FE698, 0x131, D_002FE6B8);
-        node = func_0022B3D8((void *)(M2C_FIELD(actor, int *, 0x11C)), (const char *)name);
+        node = func_0022B3D8(actor->m_i3r_root, (const char *)name);
         *flags &= ~8;
         break;
     }
     case 4: {
         if (!(*flags & 16)) return 0;
         int name = (int) "Bip01 L Thigh";
-        int actor = (int)&D_006FE6A0 + id * 0x4D0;
-        if (!M2C_FIELD(actor, int *, 0x11C)) ror_assert(D_002FE698, 0x131, D_002FE6A8);
+        DogActor *actor = &D_006FE6A0[id];
+        if (!actor->m_i3r_root) ror_assert(D_002FE698, 0x131, D_002FE6A8);
         if (!name) ror_assert(D_002FE698, 0x131, D_002FE6B8);
-        node = func_0022B3D8((void *)(M2C_FIELD(actor, int *, 0x11C)), (const char *)name);
+        node = func_0022B3D8(actor->m_i3r_root, (const char *)name);
         *flags &= ~16;
         break;
     }
     }
-    X_func_0010EBA0__8DogActorif((int)&D_006FE6A0 + id * 0x4D0, node, 1.0f);
+    X_func_0010EBA0__8DogActorif((int)&D_006FE6A0[id], node, 1.0f);
     return 1;
 }
 #else
