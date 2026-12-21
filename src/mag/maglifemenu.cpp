@@ -339,7 +339,7 @@ extern "C" void render__14MagLifeMenuMcdP20tag_I3dRenderStage_s(MagLifeMenuMcd *
 
 
 extern void *_vt$16MagLifeMenuPBook[];
-extern "C" void func_0012D398(MagLifeMenuPBook *self)
+extern "C" void __16MagLifeMenuPBook(MagLifeMenuPBook *self)
 {
     self->m_vtable = _vt$16MagLifeMenuPBook;
     self->m_hide = 0;
@@ -404,7 +404,7 @@ extern "C" void render__14MagLifeMenuNowP20tag_I3dRenderStage_s(MagLifeMenuNow *
 }
 
 
-extern "C" void func_0012D58C(MagLifeMenuBoard3D *self)
+extern "C" void __18MagLifeMenuBoard3D(MagLifeMenuBoard3D *self)
 {
 #ifdef TARGET_PS2
     *(u_long128 *)&self->m_mode = 0;

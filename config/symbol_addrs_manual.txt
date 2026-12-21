@@ -1978,3 +1978,6 @@ pad__22MagLifePCModeAtkMove2DR9MagLifePCRC6BedPad = 0x00121898; // type:func siz
 init__22MagLifePCModeAttackingR9MagLifePC = 0x001218FC; // type:func size:0x38
 live__22MagLifePCModeAttackingR9MagLifePC = 0x00121934; // type:func size:0x330
 pad__22MagLifePCModeAttackingR9MagLifePCRC6BedPad = 0x00121C64; // type:func size:0x74
+// constructors with no arguments: each stores its class's own vtable (Duet 2026-12)
+__16MagLifeMenuPBook = 0x0012D398; // type:func size:0x68
+__18MagLifeMenuBoard3D = 0x0012D58C; // type:func size:0x54
