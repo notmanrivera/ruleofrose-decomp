@@ -2125,7 +2125,7 @@ extern "C" void func_0019DBC8(MnuStock *arg0, int arg1, int arg2)
     }
 }
 
-// NON_MATCHING: 118/120 differ, 4 relocs differ (size 0x1E0, game 0x220), 95 edits
+// NON_MATCHING: 80/123 differ, 1 reloc differs (size 0x1EC, game 0x220), 76 edits
 #ifdef NON_MATCHING
 inline int diaryDiv(int n,int d) { return n/d; }
 inline int diaryMod(int n,int d) { return n%d; }
@@ -2138,36 +2138,39 @@ extern "C" void func_0019DCBC(MnuStock *self, int spr, int buf, int idx) {
     const int hundred = 100;
     const int ten = 10;
     int temp_lo_2;
-    unsigned short num;
-    char *s;
-    MnuRpk *rpk = &self->m_rpk;
+    int num;
 
     if (idx >= self->m_listCount) {
-        s = D_006E9408[buf];
-        s[0] = ' ';
-        s[1] = ' ';
-        s[2] = ' ';
-        s[3] = 0;
+        MnuRpk *rpk;
+        D_006E9408[buf][2] = ' ';
+        D_006E9408[buf][1] = ' ';
+        D_006E9408[buf][0] = ' ';
+        D_006E9408[buf][3] = 0;
+        rpk = &self->m_rpk;
         rpk->m_sprTbl[spr].m_unk144 = 0;
         rpk->m_sprTbl[spr].m_unk148 = 0;
-        rpk->m_sprTbl[spr].m_text = s;
+        rpk->m_sprTbl[spr].m_text = D_006E9408[buf];
         return;
     }
     if (idx != 0) {
         GamItem *item = self->m_stockItems[idx];
+        MnuRpk *rpk;
         num = item->m_num;
-        num = (func_001DD00C(gamUnq(), item->m_uid, 0x20000) == 0) ? 0 : num;
-        num = ((int)num >= 100) ? 99 : num;
-        temp_hi = diaryMod(num, hundred);
+        if (func_001DD00C(gamUnq(), item->m_uid, 0x20000) == 0) {
+            num = 0;
+        }
+        if (num >= 100) {
+            num = 99;
+        }
         temp_lo = diaryDiv(num, hundred);
-        s = D_006E9408[buf];
-        s[0] = 0;
-        s[1] = 0;
-        s[2] = 0;
-        s[3] = 0;
+        temp_hi = diaryMod(num, hundred);
+        D_006E9408[buf][0] = 0;
+        D_006E9408[buf][1] = 0;
+        D_006E9408[buf][2] = 0;
+        D_006E9408[buf][3] = 0;
         temp_hi_2 = diaryMod(num, ten);
         temp_lo_2 = diaryDiv(temp_hi, ten);
-        s[0] = ' ';
+        D_006E9408[buf][0] = ' ';
         if (temp_lo_2 == 0) {
             if (temp_lo == 0) {
                 D_006E9408[buf][0] = ' ';
@@ -2180,13 +2183,13 @@ extern "C" void func_0019DCBC(MnuStock *self, int spr, int buf, int idx) {
                 D_006E9408[buf][0] = '0';
             }
         } else {
-            s = D_006E9408[buf];
-            s[0] = temp_lo_2 + '0';
-            s[1] = temp_hi_2 + '0';
+            D_006E9408[buf][0] = temp_lo_2 + '0';
+            D_006E9408[buf][1] = temp_hi_2 + '0';
         }
+        rpk = &self->m_rpk;
         rpk->m_sprTbl[spr].m_unk144 = 0;
         rpk->m_sprTbl[spr].m_unk148 = 0;
-        rpk->m_sprTbl[spr].m_text = D_006E9408[buf];
+        rpk->m_sprTbl[spr].m_text = (&D_006E9408[0] + buf)[0];
     }
 }
 #else
