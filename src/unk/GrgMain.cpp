@@ -79,7 +79,7 @@ struct GrgAreaInfo {
 };
 
 struct GrgMain : EmyMain {
-    int m_unk204[0x0C];                 // +0x204..+0x233
+    int m_condFlags[0x0C];              // +0x204..+0x233: the state table's row
     unsigned char m_unk234;             // +0x234
     unsigned char m_unk235;             // +0x235
     unsigned char m_unk236;             // +0x236
@@ -288,37 +288,37 @@ extern "C" void GrgMain__vfunc_04(GrgMain *self)
     if (self->m_thinkEnable == 0 || self->m_actionDone == 0 || self->m_nextState != -1) {
         return;
     }
-    if (self->m_unk204[8] != 0 && self->m_unk240 != 0) {
+    if (self->m_condFlags[8] != 0 && self->m_unk240 != 0) {
         self->m_unk240 = 0;
         self->m_nextState = 8;
     }
-    if (self->m_unk204[7] != 0 && func_001544C8(self) != 0) {
+    if (self->m_condFlags[7] != 0 && func_001544C8(self) != 0) {
         self->m_nextState = 7;
     }
     int r = func_00154668(self);
     if (self->m_unk236 != 0) {
         self->m_unk236 = r;
-        if (self->m_unk236 == 0 && self->m_unk204[6] != 0) {
+        if (self->m_unk236 == 0 && self->m_condFlags[6] != 0) {
             self->m_nextState = 6;
         }
     } else {
         self->m_unk236 = r;
-        if (self->m_unk236 != 0 && self->m_unk204[5] != 0) {
+        if (self->m_unk236 != 0 && self->m_condFlags[5] != 0) {
             self->m_nextState = 5;
         }
     }
     if (func_00154474(self) == 0) {
-        if (self->m_unk235 != 0 && self->m_unk204[4] != 0) {
+        if (self->m_unk235 != 0 && self->m_condFlags[4] != 0) {
             self->m_unk235 = 0;
             self->m_nextState = 4;
         }
     } else if (self->m_unk235 == 0) {
         self->m_unk235 = 1;
     }
-    if (self->m_unk204[1] != 0 && func_001544D0(self) != 0) {
+    if (self->m_condFlags[1] != 0 && func_001544D0(self) != 0) {
         self->m_nextState = 1;
     }
-    if (self->m_unk204[0] != 0 && func_00154584(self) != 0) {
+    if (self->m_condFlags[0] != 0 && func_00154584(self) != 0) {
         ((EmyObjStatView *)self->m_objStat)->m_flags &= ~0x10000000;
         ((EmyObjStatView *)self->m_objStat)->m_flags &= ~0x80;
         self->m_nextState = 0;
@@ -383,13 +383,12 @@ int GrgMain::enterState()
     register signed char *base PS2_REG("$7");
     register int v2 PS2_REG("$2");
     int i;
-    int *dst;
 
     v = self->m_curState;
     if (v != 0) {
         if (v >= 0) {
             if (v < 7) {
-                obj = ((EmyOut **)self->m_outs)[v];
+                obj = self->m_outs[v];
                 self->m_curOut = obj;
                 vt = (GrgVtblEntry *)&((EmyOutVtbl *)obj->m_vtbl)->m_enter;
                 ((void (*)(void *))vt->m_fn)((char *)obj + vt->m_delta);
@@ -402,11 +401,10 @@ int GrgMain::enterState()
     v2 = self->m_curState;
     base = tbl->m_table + (v2 * count);
     for (; i < count; i++) {
-        dst = (int *)((char *)self + 4);
         if (base[i] != 0) {
-            *(int *)((char *)(dst + i) + 0x200) = 1;
+            self->m_condFlags[i] = 1;
         } else {
-            *(int *)((char *)(dst + i) + 0x200) = 0;
+            self->m_condFlags[i] = 0;
         }
     }
     return 0;

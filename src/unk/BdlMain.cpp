@@ -35,12 +35,7 @@ struct BdlMain : EmyMain {
     unsigned char m_unk204;             // +0x204
     unsigned char m_unk205;             // +0x205
     unsigned char m_pad206[2];          // +0x206..+0x207
-    int m_unk208;                       // +0x208
-    int m_unk20C;                       // +0x20C
-    int m_unk210;                       // +0x210
-    int m_unk214;                       // +0x214
-    int m_unk218;                       // +0x218
-    int m_unk21C;                       // +0x21C
+    int m_condFlags[6];                 // +0x208..+0x21F: the state table's row
 
     ~BdlMain();
     void updateState();
@@ -157,7 +152,7 @@ BdlMain::~BdlMain()
 extern "C" void BdlMain__vfunc_04(BdlMain *self)
 {
     if (self->m_thinkEnable && self->m_actionDone && self->m_nextState == -1) {
-        if (self->m_unk208) {
+        if (self->m_condFlags[0]) {
             if (!func_0014B8C0(self)) {
                 if (self->m_unk205) {
                     self->m_nextState = 0;
@@ -167,30 +162,30 @@ extern "C" void BdlMain__vfunc_04(BdlMain *self)
             }
             self->m_unk205 = 1;
         }
-        if (self->m_unk20C && func_0014B8D4(self)) {
+        if (self->m_condFlags[1] && func_0014B8D4(self)) {
             self->m_nextState = 1;
-        } else if (self->m_unk210 && (self->m_flags30 & 1)) {
+        } else if (self->m_condFlags[2] && (self->m_flags30 & 1)) {
             self->m_nextState = 2;
         } else {
             int result = func_0014B910(self);
             if (self->m_unk204) {
                 if (!result) {
                     self->m_unk204 = 0;
-                    if (self->m_unk218) {
+                    if (self->m_condFlags[4]) {
                         self->m_nextState = 4;
                         return;
                     }
                 }
             } else if (result) {
                 self->m_unk204 = 1;
-                if (self->m_unk214) {
+                if (self->m_condFlags[3]) {
                     self->m_nextState = 3;
                     return;
                 }
                 goto fallback;
             }
 fallback:
-            if (self->m_unk21C && func_0014B8E8(self)) {
+            if (self->m_condFlags[5] && func_0014B8E8(self)) {
                 self->m_nextState = 5;
             } else {
                 return;
@@ -246,8 +241,6 @@ void BdlMain::execState()
 }
 
 static inline bool BdlStateBelowLimit(int state) { return state < 7; }
-static inline void BdlWriteFlag(char *slot, int value) { *(int *)(slot + 0x200) = value; }
-static inline void BdlWriteStateFlag(int self, int index, int value) { char *slot = (char *)((index * 4) + self); BdlWriteFlag(slot, value); }
 
 int BdlMain::enterState()
 {
@@ -272,9 +265,9 @@ int BdlMain::enterState()
     base += self->m_curState * count;
     for (int i = 0; i < count; ++i) {
         if (base[i] != 0) {
-            BdlWriteStateFlag((int)((char *)self + 8), i, 1);
+            self->m_condFlags[i] = 1;
         } else {
-            BdlWriteStateFlag((int)((char *)self + 8), i, 0);
+            self->m_condFlags[i] = 0;
         }
     }
     return 0;

@@ -170,7 +170,7 @@ int MrtMain::enterState()
     if (v != 0) {
         if (v >= 0) {
             if (v < 5) {
-                EmyOut *obj = ((EmyOut **)self->m_outs)[v];
+                EmyOut *obj = self->m_outs[v];
                 self->m_curOut = obj;
                 MrtVtblEntry *vt = (MrtVtblEntry *)obj->m_vtbl + 2;
                 ((void (*)(char *))vt->m_fn)((char *)obj + vt->m_delta);

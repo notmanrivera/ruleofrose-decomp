@@ -432,7 +432,6 @@ int ClrMain::enterState()
     register signed char *base PS2_REG("$7");
     register int v2 PS2_REG("$2");
     int i;
-    int *dst;
 
     v = self->m_curState;
     if (v != 0) {
@@ -452,11 +451,10 @@ int ClrMain::enterState()
     v2 = self->m_curState;
     base = e8->m_flags + (v2 * count);
     for (; i < count; i++) {
-        dst = (int *)((char *)self + 8);
         if (base[i] != 0) {
-            ((int *)((char *)(dst + i) + 0x200))[0] = 1;
+            self->m_condFlags[i] = 1;
         } else {
-            ((int *)((char *)(dst + i) + 0x200))[0] = 0;
+            self->m_condFlags[i] = 0;
         }
     }
     return 0;
