@@ -3200,7 +3200,7 @@ extern "C" void func_001AF578(MnuItem *arg0, int arg1)
     func_001AF5E0((MnuItem *)arg0);
 }
 
-// NON_MATCHING: 147/198 differ, 11 relocs differ (size 0x318, game 0x348), 97 edits
+// NON_MATCHING: 2/210 differ, 2 edits
 #ifdef NON_MATCHING
 extern MnuColor D_002B8838;
 extern char D_002B88F8[12][3];
@@ -3211,9 +3211,6 @@ extern "C" void func_001AF5E0(MnuItem *menu)
     MnuRpkInitEnt init[2];
     int slot = 0;
     int frame = 0x3D;
-    register int frameOffset PS2_REG("$20") = 0x3D * sizeof(MnuSprElem);
-    register int textOffset PS2_REG("$23") = 0;
-    register int positionOffset PS2_REG("$30") = 2 * sizeof(MnuFixedVec3);
     do {
         GamItem *item = self->m_slots[slot];
         MnuSpriteTrack *tracks;
@@ -3225,21 +3222,16 @@ extern "C" void func_001AF5E0(MnuItem *menu)
         init[1].m_id = -1;
         int sprite = slot + 0x30;
         init[0].m_id = sprite;
-        item = self->m_slots[slot];
-        if (item->m_uid == 0xA00) {
+        register GamItem *item2 PS2_REG("$4") = self->m_slots[slot];
+        if (item2->m_uid == 0xA00) {
             init[0].m_iconId = func_001AF4FC(self, 0xB3B);
         } else {
-            init[0].m_iconId = func_001AF4FC(self, item->m_uid);
+            init[0].m_iconId = func_001AF4FC(self, item2->m_uid);
         }
-        const MnuFixedVec3 *position =
-            (const MnuFixedVec3 *)((const char *)D_002B6E88 + positionOffset);
-        int x = position->x;
-        int y = position->y;
-        int z = position->z;
         init[0].m_unk08 = 2;
-        init[0].m_position.x = x;
-        init[0].m_position.y = y;
-        init[0].m_position.z = z;
+        init[0].m_position.x = D_002B6E88[slot + 2].x;
+        init[0].m_position.y = D_002B6E88[slot + 2].y;
+        init[0].m_position.z = D_002B6E88[slot + 2].z;
         init[0].m_unk0C = 0;
         init[0].m_unk10 = 0;
         init[0].m_frame = 0;
@@ -3250,12 +3242,12 @@ extern "C" void func_001AF5E0(MnuItem *menu)
             init[0].m_vis0C = 0;
             init[0].m_vis10 = 0;
             func_0018C4D8(rpk, frame, 0);
-            ((MnuSprElem *)((char *)rpk->m_sprTbl + frameOffset))->m_vis0C = 0;
-            ((MnuSprElem *)((char *)rpk->m_sprTbl + frameOffset))->m_vis10 = 0;
+            rpk->m_sprTbl[frame].m_vis0C = 0;
+            rpk->m_sprTbl[frame].m_vis10 = 0;
         } else {
             init[0].m_tracks = tracks;
-            init[0].m_vis10 = 1;
             init[0].m_vis0C = 1;
+            init[0].m_vis10 = 1;
         }
         MnuRpk *rpk = &self->m_rpk[0];
         func_0018C190(rpk, init);
@@ -3263,44 +3255,35 @@ extern "C" void func_001AF5E0(MnuItem *menu)
         rpk->m_sprTbl[sprite].m_rgba[1] = 0x80;
         rpk->m_sprTbl[sprite].m_rgba[2] = 0x80;
         rpk->m_sprTbl[sprite].m_rgba[3] = 0x80;
-        ((MnuSprElem *)((char *)rpk->m_sprTbl + frameOffset))->m_basePos[0] = position->x;
-        ((MnuSprElem *)((char *)rpk->m_sprTbl + frameOffset))->m_basePos[1] = position->y;
-        ((MnuSprElem *)((char *)rpk->m_sprTbl + frameOffset))->m_basePos[2] = position->z;
-        ((MnuSprElem *)((char *)rpk->m_sprTbl + frameOffset))->m_color = &D_002B8838;
-        char *text;
-        GamItem **entry;
-        const char *format;
-        unsigned int uid;
+        int x = D_002B6E88[slot + 2].x;
+        int y = D_002B6E88[slot + 2].y;
+        int z = D_002B6E88[slot + 2].z;
+        rpk->m_sprTbl[frame].m_basePos[0] = x;
+        rpk->m_sprTbl[frame].m_basePos[1] = y;
+        rpk->m_sprTbl[frame].m_basePos[2] = z;
+        rpk->m_sprTbl[frame].m_color = &D_002B8838;
         if (func_001B070C((MnuItemView *)self, slot, 0x20000) == 1) {
-            text = (char *)D_002B88F8 + textOffset;
-            format = D_002FAEB0;
-            text[0] = 0;
-            text[1] = 0;
-            text[2] = 0;
-            item = self->m_slots[slot];
-            goto format;
+            D_002B88F8[slot][0] = 0;
+            D_002B88F8[slot][1] = 0;
+            D_002B88F8[slot][2] = 0;
+            sprintf(D_002B88F8[slot], D_002FAEB0, self->m_slots[slot]->m_num);
+            rpk->m_sprTbl[frame].m_unk144 = 0;
+            rpk->m_sprTbl[frame].m_unk148 = 0;
+            rpk->m_sprTbl[frame].m_text = D_002B88F8[slot];
         } else {
-            entry = &self->m_slots[slot];
-            uid = (*entry)->m_uid;
+            unsigned short uid = self->m_slots[slot]->m_uid;
             if (uid == 0xA3E || uid == 0xA43) {
-                text = (char *)D_002B88F8 + textOffset;
-                format = D_002FAEB0;
-                text[0] = 0;
-                text[1] = 0;
-                text[2] = 0;
-                item = *entry;
-format:
-                sprintf(text, format, item->m_num);
-                ((MnuSprElem *)((char *)rpk->m_sprTbl + frameOffset))->m_unk144 = 0;
-                ((MnuSprElem *)((char *)rpk->m_sprTbl + frameOffset))->m_unk148 = 0;
-                ((MnuSprElem *)((char *)rpk->m_sprTbl + frameOffset))->m_text = text;
+                D_002B88F8[slot][0] = 0;
+                D_002B88F8[slot][1] = 0;
+                D_002B88F8[slot][2] = 0;
+                sprintf(D_002B88F8[slot], D_002FAEB0, self->m_slots[slot]->m_num);
+                rpk->m_sprTbl[frame].m_unk144 = 0;
+                rpk->m_sprTbl[frame].m_unk148 = 0;
+                rpk->m_sprTbl[frame].m_text = D_002B88F8[slot];
             }
         }
-        frameOffset += sizeof(MnuSprElem);
-        positionOffset += sizeof(MnuFixedVec3);
-        textOffset += sizeof(D_002B88F8[0]);
-        slot++;
         frame++;
+        slot++;
     } while (slot < 12);
 }
 #else
