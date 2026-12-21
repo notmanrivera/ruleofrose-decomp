@@ -79,9 +79,10 @@ extern "C" void func_001FBC6C(TskCamera *self, void *arg1)
     self->m_unk50 = self->m_unk54[0] = self->m_unk54[1] = self->m_unk54[2] = self->m_unk54[3] = self->m_unk54[4] = self->m_unk54[5] = self->m_unk54[6] = 0.0f;
 }
 
-// NON_MATCHING: 83/270 differ, 2 relocs differ, 103 edits
-#ifdef NON_MATCHING
+INCLUDE_RODATA("asm/nonmatchings/unk/TskCamera", D_002FEFB0);
+
 #include "game/gamman.h"
+#include "mag/magscenecamera.h"
 #include "sdk/math.h"
 #include "sdk/string.h"
 
@@ -92,7 +93,6 @@ struct TskCameraParam1 {
 };
 
 extern "C" void func_001C7210(GamMan *, unsigned int, unsigned short, int);
-extern "C" float func_00133454(MagScene *, DogModelHit *, DogVector *, DogVector *, int);
 extern "C" float func_0026CB00(float, float);
 
 extern "C" void func_001FBD2C(TskCamera *, void *arg1)
@@ -107,8 +107,8 @@ extern "C" void func_001FBD2C(TskCamera *, void *arg1)
     sceVu0FVECTOR v7;
     TskCameraParam1 *param = (TskCameraParam1 *)arg1;
     unsigned int oid0 = param->m_oid0;
-    int flag = param->m_flag;
     unsigned int oid1 = param->m_oid1;
+    int flag = param->m_flag;
 
     func_001D05F4(&D_007812C0, oid0, v3);
     func_001D05F4(&D_007812C0, oid1, v4);
@@ -146,8 +146,8 @@ extern "C" void func_001FBD2C(TskCamera *, void *arg1)
 
     DogModelHit hit;
     hit.m_node = -1;
-    DogVector from(v8[0], v8[1], v8[2], v8[3]);
-    DogVector to(v1[0], v1[1], v1[2], v1[3]);
+    DogVector from(v8);
+    DogVector to(v1);
     MagSystem *sys = &D_006E9840;
     float r = func_00133454(&sys->m_scene, &hit, &from, &to, 0);
     if (r >= 0.0f && r <= 1.0f) {
@@ -157,20 +157,10 @@ extern "C" void func_001FBD2C(TskCamera *, void *arg1)
     }
 
     DogEntityEx *sound = (DogEntityEx *)D_006FBD80.getCamera();
-    sound->m_pos.m_x = v8[0];
-    sound->m_pos.m_y = v8[1];
-    sound->m_pos.m_z = v8[2];
-    sound->m_dirty = 1;
+    sound->setPos(v8);
     v7[1] = func_0026CB00(v2[0], v2[2]);
-    sound->m_rot.m_x = v7[0];
-    sound->m_rot.m_y = v7[1];
-    sound->m_rot.m_z = v7[2];
-    sound->normalizeRot();
-    sound->m_dirty = 1;
+    sound->setRot(v7);
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/unk/TskCamera", func_001FBD2C);
-#endif
 
 void TskCamera::init()
 {
@@ -240,9 +230,5 @@ extern "C" int func_001FC474()
 {
     return 0;
 }
-
-INCLUDE_RODATA("asm/nonmatchings/unk/TskCamera", D_002FEFB0);
-
-INCLUDE_RODATA("asm/nonmatchings/unk/TskCamera", D_002FEFC0);
 
 INCLUDE_RODATA("asm/nonmatchings/unk/TskCamera", D_002FEFD0);

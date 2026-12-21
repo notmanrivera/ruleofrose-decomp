@@ -47,6 +47,13 @@ public:
         m_z = z;
         m_w = w;
     }
+    DogVector(const float *p)
+    {
+        m_x = p[0];
+        m_y = p[1];
+        m_z = p[2];
+        m_w = p[3];
+    }
     // A point (MagSystem::setActorRot).
     void set(float x, float y, float z)
     {
@@ -159,6 +166,21 @@ public:
         m_dirty = 1;
     }
     void setRot(float x, float y, float z);
+    void setPos(const float *p)
+    {
+        m_pos.m_x = p[0];
+        m_pos.m_y = p[1];
+        m_pos.m_z = p[2];
+        m_dirty = 1;
+    }
+    void setRot(const float *p)
+    {
+        m_rot.m_x = p[0];
+        m_rot.m_y = p[1];
+        m_rot.m_z = p[2];
+        normalizeRot();
+        m_dirty = 1;
+    }
     void setRotOffsetY(float theRot);
     int makeMatrix(float (*theMat)[4]);
     void normalizeRot();
