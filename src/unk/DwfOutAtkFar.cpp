@@ -174,7 +174,6 @@ void DwfOutStared::enter()
 
 // NON_MATCHING: 80/100 differ, 9 relocs differ (size 0x190, game 0x194), 18 edits
 #ifdef NON_MATCHING
-struct DwfAchrView { unsigned char m_pad[0x3EC]; int m_unk3EC; };
 extern const int D_002F1070[];
 extern "C" int func_00144244(void);
 extern "C" int DwfOutStared__vfunc_03(DwfOutStared *self)
@@ -185,8 +184,8 @@ extern "C" int DwfOutStared__vfunc_03(DwfOutStared *self)
     case 0:
         if (self->m_unk28 != 0) {
             self->m_owner->m_turnTask->m_active = 0;
-            DwfAchrView *achr = (DwfAchrView *)self->m_objStat;
-            int flags = achr->m_unk3EC;
+            ACHRstat *achr = (ACHRstat *)self->m_objStat;
+            int flags = achr->m_damageFlg[0];
             int motion;
             if (flags & 8) {
                 if (flags & 0x10) {
