@@ -177,6 +177,7 @@ struct EmyOut {
 
     void stopVoice();
     void setVoiceWait(int theWait);
+    ~EmyOut();                          // _$_6EmyOut (unk/EmyOut.cpp)
 };
 STATIC_ASSERT(sizeof(EmyOut) == 0x38, EmyOut_size);
 

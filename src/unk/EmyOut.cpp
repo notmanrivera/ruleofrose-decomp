@@ -760,14 +760,10 @@ extern "C" int __6EmyOutiPvP7EmyMain(EmyOut *self, int theId, void *theObjStat, 
     self->m_voiceWait = func_0010423C(8, 0x18);
 }
 
-extern "C" void dtor_6EmyOut(EmyOut *self, int flags) asm("_$_6EmyOut");
-extern "C" void dtor_6EmyOut(EmyOut *self, int flags)
+EmyOut::~EmyOut()
 {
-    self->m_vtbl = &_vt$6EmyOut;
-    func_00166AD0(self);
-    if (flags & 1) {
-        return ::operator delete(self);
-    }
+    m_vtbl = &_vt$6EmyOut;
+    func_00166AD0(this);
 }
 
 INCLUDE_RODATA("asm/nonmatchings/unk/EmyOut", D_002F16A8);
