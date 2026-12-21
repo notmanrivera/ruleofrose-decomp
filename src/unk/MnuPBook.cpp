@@ -677,15 +677,13 @@ extern "C" void func_00194688(char *arg0)
     int v;
     PBookHeapEnt *p;
 
-    i = 0;
     p = (PBookHeapEnt *)D_0029BFB4;
-    v = *(volatile int *)&p->flags;
-    while ((v & 3) != 3 || p->top != arg0) {
+    i = 0;
+    while (((v = p->flags) & 3) != 3 || p->top != arg0) {
         i += 1;
         if (i >= 0x80)
             return;
         p++;
-        v = p->flags;
     }
     p->flags = v & -3;
 }
