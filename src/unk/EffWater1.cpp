@@ -100,7 +100,6 @@ extern "C" int func_00223290(int);
 extern "C" void __4Eff0(Eff0 *);      // unk/Eff0.cpp
 extern "C" float func_0016FF18(int, void *);
 extern "C" int init__4Eff0P7Eff0Arg(Eff0 *, Eff0Arg *);
-extern "C" void func_002378B0(void *, void *, void *);
 extern "C" void func_0017A410(EffCloud1 *);
 extern "C" void func_0016FD4C(void *, float);
 extern "C" void func_00237A40(void *, void *, void *);
@@ -111,8 +110,6 @@ extern "C" void func_0017B7CC(const float *, float *, const float *);
 extern "C" void func_0017B918(const char *, float *, const float *);
 extern "C" int func_0017BA54(const SctCell *, const float *, int);
 extern "C" int func_0017BB50(EffWater3 *, int, EffWater3Entry *);
-extern "C" void func_00237360(float *, float *, float);
-extern "C" void func_002373D8(float *, float *, float *);
 struct MfArg1;
 extern "C" void func_00178EEC(EffMuzzleFlash1 *, MfArg1 *);
 int i3dCallLocked(void *, void *, void *, void *, void *);
@@ -422,7 +419,7 @@ extern "C" int init__10EffReload1P7Eff0Arg(EffReload1 *arg0, EffReload1Arg *arg1
     stack.x = fx;
     stack.z = fz;
     stack.w = 0;
-    func_002378B0(temp_s2, temp_s2, &stack);
+    func_002378B0((float (*)[4])temp_s2, (float (*)[4])temp_s2, (const float *)&stack);
     arg0->m_mat.m[3][0] = arg1->m_posX;
     arg0->m_mat.m[3][1] = arg1->m_posY;
     arg0->m_mat.m[3][2] = arg1->m_posZ;
@@ -484,7 +481,7 @@ extern "C" int init__9EffSteam1P7Eff0Arg(EffSteam1 *arg0, EffSteam1Arg *arg1)
         v.y = fy;
         *(long long *)&w.x = *(long long *)&v.x;
         func_00237340((float (*)[4])temp_s2);
-        func_002378B0(temp_s2, temp_s2, &w);
+        func_002378B0((float (*)[4])temp_s2, (float (*)[4])temp_s2, (const float *)&w);
         *(m2c_block12 *)arg0->m_mat.m[3] = *(m2c_block12 *)&arg1->m_pos;
         *(m2c_block16 *)&arg0->m_color = *(m2c_block16 *)&arg1->m_color;
         return 1;

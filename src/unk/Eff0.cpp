@@ -84,10 +84,6 @@ extern const char D_002F21F0[];
 struct Obj_E65C;
 extern "C" int func_0016E65C(Obj_E65C *);
 extern "C" void func_0016E438(char *);
-extern "C" void func_00237360(EffVec4 *, EffVec4 *, float);
-extern "C" void func_002373D8(EffVec4 *, EffVec4 *, EffVec4 *);
-extern "C" void func_00237560(EffVec4 *, EffVec4 *, EffVec4 *);
-extern "C" void func_002375D8(EffVec4 *, EffVec4 *);
 struct Param_D8E8 {
     int m_kind;
     int m_unk04;
@@ -827,7 +823,7 @@ extern "C" void func_0016BEDC(EffBloodSpray2 *obj)
     tmp.z = srcDir[2];
     tmp.w = 0.0f;
     dir = tmp;
-    func_002375D8((EffVec4 *)&dir, (EffVec4 *)&dir);
+    func_002375D8((float *)&dir, (const float *)&dir);
     if (effVecLength3(&dir.x) <= 0.9f) {
         dir.x = 0.0f;
         dir.y = -1.0f;
@@ -1243,8 +1239,6 @@ extern "C" int init__13EffBloodStay2P7Eff0Arg(EffBloodStay2 *arg0, EffBloodStay2
   return 1;
 }
 
-extern "C" void func_00237408(void *, void *, void *);
-extern "C" float func_00237580(void *, void *);
 extern "C" double cos(double);
 extern "C" void func_0016D3E4(EffBloodStay2 *, EffVec4 *, EffVec4 *, EffVec4 *);
 extern "C" int liveExec__13EffBloodStay2(EffBloodStay2 *obj)
@@ -1263,10 +1257,10 @@ extern "C" int liveExec__13EffBloodStay2(EffBloodStay2 *obj)
     do {
         EffVec4A8 *prev = (EffVec4A8 *)obj->m_4D0;
         again = 0;
-        func_00237408(&stack.delta, &stack.pos, prev);
+        func_00237408((float *)&stack.delta, (const float *)&stack.pos, (const float *)prev);
         float len = effVecLength3(&stack.delta.x);
         if (len > 0.0f) {
-            func_002375D8((EffVec4 *)&stack.dir, (EffVec4 *)&stack.delta);
+            func_002375D8((float *)&stack.dir, (const float *)&stack.delta);
         } else {
             stack.dir = *(EffVec4A8 *)obj->m_4E0;
         }
@@ -1291,7 +1285,7 @@ extern "C" int liveExec__13EffBloodStay2(EffBloodStay2 *obj)
                 *(EffVec4A8 *)obj->m_4D0 = stack.pos;
                 *(EffVec4A8 *)obj->m_4E0 = stack.dir;
                 obj->m_4C4 = obj->m_4C0;
-            } else if ((double)func_00237580(&stack.dir, obj->m_4E0) < cos((double)(((90.0f - len * 90.0f / obj->m_4BC) * 3.14159265f) / 180.0f))) {
+            } else if ((double)func_00237580((const float *)&stack.dir, obj->m_4E0) < cos((double)(((90.0f - len * 90.0f / obj->m_4BC) * 3.14159265f) / 180.0f))) {
                 again = 1;
                 obj->m_4C8++;
                 *(EffVec4A8 *)obj->m_4D0 = stack.pos;
@@ -1312,17 +1306,17 @@ extern "C" int liveExec__13EffBloodStay2(EffBloodStay2 *obj)
 extern "C" void func_0016D3E4(EffBloodStay2 *arg0, EffVec4 *arg1, EffVec4 *arg2, EffVec4 *arg3)
 {
     EffVec4 side;
-    func_00237560(&side, arg2, arg3);
-    func_002375D8(&side, &side);
+    func_00237560((float *)&side, (const float *)arg2, (const float *)arg3);
+    func_002375D8((float *)&side, (const float *)&side);
     EffStay2Pair *pair = &arg0->m_30[arg0->m_4C8];
     EffVec4 *b = &pair->b;
     EffVec4 *a = &pair->a;
     b->w = 1.0f;
     a->w = 1.0f;
-    func_00237360(a, &side, arg0->m_4B8 * 0.5f);
-    func_002373D8(a, a, arg1);
-    func_00237360(b, &side, -arg0->m_4B8 * 0.5f);
-    func_002373D8(b, b, arg1);
+    func_00237360((float *)a, (const float *)&side, arg0->m_4B8 * 0.5f);
+    func_002373D8((float *)a, (const float *)a, (const float *)arg1);
+    func_00237360((float *)b, (const float *)&side, -arg0->m_4B8 * 0.5f);
+    func_002373D8((float *)b, (const float *)b, (const float *)arg1);
 }
 
 struct EffQuadA8 { EffVec4A8 v[4]; };
@@ -1778,7 +1772,6 @@ extern "C" void updateZDepth__10EffBreath1(EffBreath1 *arg0)
 // NON_MATCHING: 2/137 differ, 2 edits
 #ifdef NON_MATCHING
 extern "C" void func_002373A8(void *, void *, void *);
-extern "C" void func_00237408(void *, void *, void *);
 float effVecLength3(const float *);   // unk/EffBreath2Prim.cpp
 static inline double e438Abs(double x) { if (x < 0.0) x = 0.0 - x; return x; }
 extern "C" void func_0016E438(char *arg0)
@@ -1803,7 +1796,7 @@ extern "C" void func_0016E438(char *arg0)
     }
     int next = (index + 1) % 8;
     *(EffVec4A8 *)&obj->m_points[next].m_unk00 = pos;
-    func_00237408(&pos, &pos, &obj->m_points[obj->m_unk180].m_unk00);
+    func_00237408((float *)&pos, (const float *)&pos, (const float *)&obj->m_points[obj->m_unk180].m_unk00);
     obj->m_points[next].m_unk10.x = effVecLength3(&pos.x);
     obj->m_unk180 = next;
 }

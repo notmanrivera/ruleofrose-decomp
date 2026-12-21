@@ -71,7 +71,6 @@ static inline EffVec4A8 MakeEffVec4A8(float x, float y, float z, float w)
 }
 
 extern "C" void X_Fire2_func_00237340(void *) asm("func_00237340");
-extern "C" void func_002378B0(void *, void *, void *);
 extern "C" void func_00237A40(void *, void *, void *);
 struct m2c_block32 { int w[8]; };
 int effRand();                        // unk/Eff0.cpp
@@ -349,7 +348,7 @@ extern "C" int init__8EffFire2P7Eff0Arg(EffFire2 *arg0, EffFire2Arg *arg1)
     if (var_v0 != 0) {
         EffVec4A8 v = MakeEffVec4A8(arg1->m_rotX, arg1->m_rotY, arg1->m_rotZ, 0.0f);
         X_Fire2_func_00237340(mat);
-        func_002378B0(mat, mat, &v);
+        func_002378B0((float (*)[4])mat, (float (*)[4])mat, (const float *)&v);
         float s = arg1->m_scale;
         v.w = 1.0f;
         v.z = 1.0f;

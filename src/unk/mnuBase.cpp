@@ -34,7 +34,6 @@ extern "C" int func_0021E690(int, const float *, const float *);
 
 int i3dCallLocked(void *, void *, void *, void *, void *);
 extern "C" void func_0019368C(MnuBase *, int, float (*)[4], int, int, int);
-extern "C" void func_002378B0(float (*)[4], float (*)[4], const float *);
 extern "C" void func_00237A40(float (*)[4], float (*)[4], const float *);
 extern "C" void func_00131618(MagScene *, float);
 extern "C" void func_001C621C(GamMan *);

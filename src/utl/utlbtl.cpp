@@ -6,6 +6,7 @@
 // Names are func_<address> because other files call them that way.
 #include "ror.h"
 #include "game/gamman.h"
+#include "mw/i3d.h"
 #include "game/gamtrg.h"
 #include "sdk/math.h"
 #include "sdk/libvu0.h"
@@ -27,8 +28,6 @@ void func_001D49D0(GamMan *g, int oid);
 void func_001D5A0C(GamMan *g, float *vec, int oid, int a, int b, int *out);
 void func_001D4A3C(GamMan *g, int oid, int a);
 void func_001D1C80(GamMan *g, int a, int b, int *value);
-void func_002375D8(float *, int);
-void func_00237390(float *dst, float ang, float *src);
 void func_00235608(float *target, float *v, float *origin, float *q);
 void func_00234DC0(float *target, float *origin, float *q);
 void func_00234ED0(float *origin, float *target, float *v);
@@ -252,8 +251,8 @@ extern "C" void func_0010456C(UtlHitLine *theHitCheck)
     ASSERT(theHitCheck->m_target_pos);
     if (theHitCheck->m_rotate) {
         float q[4];
-        func_002375D8(q, theHitCheck->m_rotate);
-        func_00237390(q, theHitCheck->m_angle, q);
+        func_002375D8(q, (const float *)theHitCheck->m_rotate);
+        func_00237390(q, q, theHitCheck->m_angle);
         if (theHitCheck->m_scale == 0.0f) {
             func_00234DC0(theHitCheck->m_target_pos, theHitCheck->m_origin_pos, q);
         } else {

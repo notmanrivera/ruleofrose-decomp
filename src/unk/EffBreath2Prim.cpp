@@ -4,6 +4,7 @@
 #include "sdk/math.h"
 #include "sdk/string.h"
 #include "bed/bedmemory.h"
+#include "mw/i3d.h"
 struct EffCamAnimFrame {
     float x, y, z;
     float rx, ry, rz;
@@ -16,10 +17,10 @@ extern "C" void func_00176CC8(void *, void *);
 
 struct Param_f55c { float *sp10; float sp14; float sp18; float sp1C; int sp20; int sp24; int sp28; };
 extern const EffVec4A8 D_002F2230;
-extern "C" void func_00237340(void *) throw();
+
 extern "C" void func_00237A40(void *, void *, void *) throw();
-extern "C" void func_00237818(void *, void *, float) throw();
-extern "C" void func_00237830(void *, void *, float) throw();
+
+
 void effApplyAmbient(float *);        // unk/Eff0.cpp
 extern "C" void func_0016AE00(void *, float) throw();
 extern "C" int func_0021E428(int, void *) throw();
@@ -64,28 +65,13 @@ class MagScene;
 extern "C" int func_0013D5AC__8MagScenePi(MagScene *, int *);
 extern "C" void func_0013CAF0__8MagSceneii(MagScene *, int, int, int *);
 extern "C" void func_0016F80C(EffCameraAnim1 *, int);
-extern "C" void func_00237560(float *, float *, float *);
-extern "C" void func_00237390(float *, float *, float);
-extern "C" int func_0022B3D8(void *, int);
-extern "C" int func_0022B6F8(void *);
-extern "C" int func_0022B730(void *, int);
 extern BedMemory D_006E9800;
 extern "C" int Xii_strlen(int) asm("strlen");
-extern "C" int func_0022AEC0(void *);
-extern "C" void *func_0022AED8(void *, int);
-extern "C" const char *func_0022AF08(void *, int);
 extern "C" int Xiii_init__4Eff0P7Eff0Arg(Eff0 *, Eff0Arg *) asm("init__4Eff0P7Eff0Arg");
 int effRand();                        // unk/Eff0.cpp
-extern "C" void func_00237360(float *, float *, float);
-extern "C" void func_002373D8(int, float *, int);
-extern "C" void func_00237408(void *, const void *, const void *);
-extern "C" void func_002375D8(float *, float *);
-extern "C" void func_00237848(float *, float *, float);
-extern "C" void func_002377D0(int, int, float *);
 extern "C" float Xii_func_0016FF18(int, void *) asm("func_0016FF18");
 extern int D_00298E08;
 struct m2c_v94_10_i { char pad[148]; virtual void v1(); virtual int call(); };
-extern "C" int func_00237580(...);
 
 extern "C" int init__10EffBreath2P7Eff0Arg(EffBreath2 *arg0, EffBreath2Arg *arg1)
 {
@@ -124,7 +110,7 @@ extern "C" int EffBreath2__vfunc_05(EffBreath2 *arg0)
         dir = tmp;
         func_00237340(mat);
         func_00237818(mat, mat, rx);
-        func_00237848(mat[0], mat[0], ry);
+        func_00237848((float (*)[4])mat[0], (float (*)[4])mat[0], ry);
         func_002373A8(&tmp, mat, &dir);
         param.m_kind = 0xB;
         param.m_delay = 0;
@@ -516,9 +502,9 @@ extern "C" void func_0016FC74(float *arg0)
 extern "C" void func_0016FD4C(int arg0, float fparg0)
 {
     float mat[16];
-    func_00237340(mat);
-    func_00237848(mat, mat, fparg0);
-    func_002377D0(arg0, arg0, mat);
+    func_00237340((float (*)[4])mat);
+    func_00237848((float (*)[4])mat, (float (*)[4])mat, fparg0);
+    func_002377D0((float (*)[4])arg0, (float (*)[4])arg0, (float (*)[4])mat);
 }
 
 extern "C" void func_0016FDA0(Mat4_fda0 *arg0, const EffVec4A8 *arg1)
@@ -558,17 +544,17 @@ extern "C" void func_0016FF18(int arg0, int arg1)
     struct { char pad0[16]; } stack;
 
     ((m2c_v94_10_i *)(arg0))->call();
-    func_00237408(&stack, (const void *)arg1, (const void *)(arg0 + 0x30));
-    func_00237580(arg0 + 0x20, (int)&stack);
+    func_00237408((float *)&stack, (const float *)arg1, (const float *)((const void *)(arg0 + 0x30)));
+    func_00237580((const float *)(arg0 + 0x20), (const float *)&stack);
 }
 
 extern "C" void func_0016FF78(int arg0, int arg1, int arg2, float fparg0)
 {
     float v[4];
-    func_00237408(v, (const void *)arg2, (const void *)arg1);
+    func_00237408(v, (const float *)arg2, (const float *)arg1);
     func_002375D8(v, v);
     func_00237360(v, v, fparg0);
-    func_002373D8(arg0, v, arg1);
+    func_002373D8((float *)arg0, v, (const float *)arg1);
 }
 
 extern "C" short *func_0016FFEC(void *arg0, void *arg1)

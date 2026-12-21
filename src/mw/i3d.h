@@ -112,6 +112,13 @@ void func_00231198(float *theQuat, const float *theRot);  // quaternion from ang
 void func_00230470(float *theOut, const float *a, const float *b);  // quaternion product
 void func_00230660(float *theOut, const float *theIn);   // normalized quaternion
 void func_00237390(float *theOut, const float *theIn, float theScale);  // scaled vector
+// 4-float vectors (mw/i3d.cpp calls them with I3dVector).
+void func_00237360(float *theOut, const float *theIn, float theScale);
+void func_002373D8(float *theOut, const float *a, const float *b);         // sum
+void func_00237408(float *theOut, const float *a, const float *b);         // difference a - b
+void func_00237560(float *theOut, const float *a, const float *b);
+float func_00237580(const float *a, const float *b);
+void func_002375D8(float *theOut, const float *theIn);                     // normalized
 // 4x4 float matrices (rows: x, y, z axes and the position).
 void func_002372F0(float (*theOut)[4], float (*theIn)[4]);                 // copy
 void func_00237340(float (*theMat)[4]);                                     // unit matrix
@@ -151,6 +158,7 @@ void func_00237830_t4_r(void *theOut, void *theIn, float theRot) asm("func_00237
     } while (0)
 void func_00237848(float (*theOut)[4], float (*theIn)[4], float theRot);   // rotated around Z
 void func_00237A78(float (*theOut)[4], float (*theIn)[4], const float *theScale);  // scaled
+void func_002378B0(float (*theOut)[4], float (*theIn)[4], const float *theAngles);  // rotated by X, Y, Z angles
 float func_0022E958(void *theRoot);                      // length in frames
 void func_0022E960(void *theRoot, tag_I3mPosture_s *theOut, int theFlags, float theTime);
 // Blends motion theA at theTimeA with theB at theTimeB by theRate into theOut.

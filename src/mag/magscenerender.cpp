@@ -22,7 +22,6 @@ extern "C" void func_0013B20C(MagScene *, void *);
 float vecDist(const float *, const float *);
 extern "C" void func_0021AC80(void *);
 extern "C" void func_002372D0(float *, const float *);
-extern "C" void func_00237408(void *, const void *, const void *);
 extern "C" void func_00237BA0(float (*)[4], const float *, const float *, const float *);
 extern const float D_002EDFB0[4];
 extern const float D_002EDFC0[4];

@@ -108,7 +108,6 @@ extern "C" void *func_0022B0E8(char *, int);
 extern "C" void **func_0022AC08(void *);
 extern "C" int X_func_0022AAD0(EffRetSub **, int) asm("func_0022AAD0");
 extern "C" void X_func_0021AB30(int, EffVec4 *) asm("func_0021AB30");
-extern "C" void func_00237408(EffVec4A8 *, EffVec4A8 *, float *);
 extern "C" float X_modff(float, float *) asm("modff");
 extern "C" void X_render__4Eff0PQ24Eff011RENDERPARAM(...) asm("render__4Eff0PQ24Eff011RENDERPARAM");
 extern "C" int func_0021B260(int, int);
@@ -1177,7 +1176,7 @@ extern "C" void render__9EffLight2PQ24Eff011RENDERPARAM(EffLight2Render *self, E
         cam->transform();
         EffMat4 mat = cam->m_mat;
         EffVec4A8 vec;
-        func_00237408(&vec, &self->m_pos, mat.m[3]);
+        func_00237408((float *)&vec, (const float *)&self->m_pos, mat.m[3]);
         float dist = effVecLength3(&vec.x);
         self->m_dist = dist;
         if (!(self->m_unk68 <= dist)) {

@@ -45,10 +45,6 @@ int func_00180EA8(SndMan *, int);
 void func_001F8FC0(TskSnd *, unsigned int, GamSndMessage *);
 void func_0023A080(int);
 void rxSndReverbSetDepth(int, int);
-void func_002378B0(void *, void *, const void *);
-void func_00237408(void *, const void *, const void *);
-void func_002375D8(void *, void *);
-float func_00237580(void *, void *);
 }
 #define M2C_FIELD(expr, type, offset) (*(type)((char *)(expr) + (offset)))
 
@@ -2128,10 +2124,10 @@ extern "C" float func_001E6D54(GamSndPan *arg0)
 
     func_00237340(mat);
     func_00237830(mat, mat, arg0->m_angle);
-    func_002378B0(mat, mat, arg0->m_direction);
-    func_00237408(vec, arg0->m_source, arg0->m_position);
-    func_002375D8(vec, vec);
-    return ((func_00237580(mat[2], vec) + 1.0f) * 0.5f * 0.7f) + 0.3f;
+    func_002378B0(mat, mat, (const float *)arg0->m_direction);
+    func_00237408((float *)vec, (const float *)arg0->m_source, (const float *)arg0->m_position);
+    func_002375D8((float *)vec, (const float *)vec);
+    return ((func_00237580(mat[2], (const float *)vec) + 1.0f) * 0.5f * 0.7f) + 0.3f;
 }
 
 // NON_MATCHING: 100/160 differ, 4 relocs differ (size 0x280, game 0x294), 48 edits
@@ -2167,7 +2163,7 @@ extern "C" void func_001E6E00(int mode, void *src, SND_PARAM *info, int *left, i
         *(u_long128 *)tmp = copy;
         memcpy(&dir, &delta, sizeof(EffVec3));
     }
-    func_00237408(&delta, source, &pos);
+    func_00237408((float *)&delta, (const float *)source, (const float *)&pos);
     float distance = sqrtf(delta.f[0]*delta.f[0] + delta.f[1]*delta.f[1] + delta.f[2]*delta.f[2]);
     register float volume PS2_REG("$f20") = farVol;
     if (!(nearDist <= distance)) {
