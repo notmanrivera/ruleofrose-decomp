@@ -93,8 +93,6 @@ struct MnuTexCtx {
 extern "C" void func_00193F74(int, int);
 // Translated mechanically from m2c drafts: only what matches byte for byte.
 extern "C" void func_0022B350(int);
-extern "C" int X_func_0022B6F8(int, int, int) asm("func_0022B6F8");
-extern "C" int X_func_0022B730(int, int) asm("func_0022B730");
 extern int D_0029BFB4;
 extern int D_0029C0F8;
 
@@ -385,13 +383,13 @@ extern "C" void func_00193FEC(MnuBase *arg0, int arg1, int arg2)
     temp_a2 = arg2 << 4;
     temp_s3 = (MnuAnimSlot *)((char *)arg0->m_animSlots + temp_a2);
     temp_s1 = (MnuModelSlot *)((char *)arg0->m_models + temp_a1);
-    temp_v0 = X_func_0022B6F8(temp_s3->m_unk00, temp_a1, temp_a2);
+    temp_v0 = func_0022B6F8((void *)temp_s3->m_unk00);
     *(short *)temp_s1->m_unk10 = temp_v0;
     if (temp_v0 > 0) {
         do {
             short *out;
             temp_a0 = func_0022B3D8(temp_s1->m_data,
-                                      (const char *)X_func_0022B730(temp_s3->m_unk00, var_s2 & 0xFFFF));
+                                      func_0022B730((void *)temp_s3->m_unk00, var_s2));
             out = (short *)(var_s2 * 2 + temp_s1->m_unk10 + 2);
             var_s2++;
             if (temp_a0 >= 0) {
