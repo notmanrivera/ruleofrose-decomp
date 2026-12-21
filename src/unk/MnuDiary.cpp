@@ -1073,14 +1073,12 @@ extern "C" void func_0019A650(MnuStock *arg0, int arg1)
 
 extern "C" void func_0019A6B8(MnuStock *arg0)
 {
-    int temp_s0;
-
     if (arg0->m_active != 0) {
         func_0018C130(&arg0->m_rpk);
-        temp_s0 = (int)&D_006E9840;
-        temp_s0 += 0x12540;
-        func_00135594((MagScene *)temp_s0, (unsigned int)arg0->m_unk1580);
-        func_001348B0((MagScene *)temp_s0, (unsigned int)arg0->m_unk1580);
+        MagSystem *sys = &D_006E9840;
+        MagScene *scene = &sys->m_scene;
+        func_00135594(scene, (unsigned int)arg0->m_unk1580);
+        func_001348B0(scene, (unsigned int)arg0->m_unk1580);
         func_00187464((MsgWin *)arg0->m_msgs);
         func_0019A7D8(arg0);
         arg0->m_active = 0;
