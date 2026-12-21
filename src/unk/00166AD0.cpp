@@ -16,7 +16,7 @@ extern "C" void func_001DA740(ACHRstat *, int, void *);
 extern "C" void func_00133144(int, int, int, int, int, unsigned int, float);
 static inline int bigOffset844(char *p) { return (int)(p + 0x12540); }
 extern "C" int *func_001D7F48(GamMan *, float *, int);
-extern "C" int func_001F603C(int, int, int, int, float, float, int);
+extern "C" void *func_001F603C(int, int, int, int, float, float, int);   // unk/DisplayMessage.cpp
 extern "C" float sinf(float);
 extern "C" float cosf(float);
 extern char D_006FE6A0 [];

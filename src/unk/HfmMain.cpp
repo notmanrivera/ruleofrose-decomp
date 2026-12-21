@@ -254,7 +254,7 @@ extern "C" float func_00167E38(EmyOut *);
 extern "C" int func_001682B0(EmyOut *);
 extern "C" int func_00180EA8(SndMan *, int);
 extern "C" int func_001CC250(void *, int, int, unsigned short, int, int, int);
-extern "C" int func_001F603C(int, int, int, int, float, float, int);
+extern "C" void *func_001F603C(int, int, int, int, float, float, int);   // unk/DisplayMessage.cpp
 extern "C" int func_001FAC60(unsigned int, int, int, int, int, unsigned int, int);
 
 static inline int HfmAnimDone(EmyOut *self, GamMan *world)

@@ -121,7 +121,9 @@ extern "C" void *func_001F5E48(int arg0, int arg1, int arg2, int arg3, float fpa
     return 0;
 }
 
-extern "C" void *func_001F603C(int arg0, int arg1, int arg2, int arg3, float fparg0)
+// Starts motion arg1 on the character arg0 names and returns its task. The
+// callers also pass a second float and an int, which it does not read.
+extern "C" void *func_001F603C(int arg0, int arg1, int arg2, int arg3, float fparg0, float theUnused, int theUnused2)
 {
     int temp_fp = (arg0 >> 0x1C) & 3;
     if (temp_fp == 1) {
