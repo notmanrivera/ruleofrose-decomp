@@ -6,7 +6,7 @@ as NON_MATCHING with a `Blocker:` line; still not matched. Closest first: the
 top rows are for a stronger model, a second model family or the permuters.
 VU0/COP0 functions are in `notes/IMPOSSIBLE.md` instead.
 
-287 functions.
+286 functions.
 
 | edits | file | function | blocker | why here |
 |---:|---|---|---|---|
@@ -126,7 +126,7 @@ VU0/COP0 functions are in `notes/IMPOSSIBLE.md` instead.
 | 9 | `snd/sndman` | func_00180168 | regs: p->m_adpcm.m_fileHandle and state constant 6 allocate to  instead of , omitting redu | attempt.py: 4 tries without gain |
 | 9 | `spr/sprman` | func_0018BB8C |  | Sektor lead 340->45: build/perm_off/spr/sprman/func_0018BB8C/out/output-45-1/source.c |
 | 10 | `game/gamman` | func_001CB01C | sched: The scene call uses its typed receiver, but GCC swaps the neighbor loads and iterat | Blocker commit |
-| 10 | `game/gamsnd` | func_001E6E00 | sched: mode 0 D_007812C0 m_pcRot address calculation and lq/ld/lw schedule (10/165 differ, | attempt.py: 4 tries without gain |
+| 10 | `game/gamsnd` | func_001E6E00 | sched: mode 0 D_007812C0 m_pcRot address calculation and lq/ld/lw schedule (10/165 differ, | attempt.py: 4 tries without gain; skipped by 2 |
 | 10 | `mag/maglifewindow` | func_00130258 | bnel: 12/229 differ (10 edits, exact 0x394 size); two loop latches emit bnel instead of bn | attempt.py: 4 tries without gain |
 | 10 | `mag/magscene` | func_00133D10 | sched: 6/97 differ (10 edits, exact size 0x184) — theHit () arg-setup ordered after theFro | attempt.py: 4 tries without gain |
 | 10 | `mw/i3d` | func_00224440 | sched: DMA tag and cursor writes use a different instruction schedule | attempt.py: 4 tries without gain |
@@ -174,7 +174,7 @@ VU0/COP0 functions are in `notes/IMPOSSIBLE.md` instead.
 | 18 | `unk/DwfOutFort` | func_00161F28 | size: frame is 0x50 instead of 0x60 and r<10 motion selection remains a branch instead of  | attempt.py: 5 tries; attempt.py: 4 tries without gain; skipped by 2; Sektor lead 740->440: build/perm_off/unk/DwfOutFort/func_00161F28/out/output-440-1/source.c |
 | 18 | `unk/EffBreath2Prim` | EffBreath2Prim__vfunc_08 | regs: exact size 0x1EC and 18/123 edits; arg0..arg3 allocate to s2,s3,s4,s1 instead of s1, | Blocker commit |
 | 19 | `game/gamman` | func_001C7A4C | sched: &D_006E9840 not hoisted into s0 before getNodeIndexByName | Sektor lead 1550->495: build/perm_off/game/gamman/func_001C7A4C/out/output-495-1/source.c |
-| 19 | `game/gamsnd` | func_001E5660 | regs: $s0// permutation across case 19/27 cross-jump plus lwc1 $f12 scheduling in case 5/1 | Blocker commit |
+| 19 | `game/gamsnd` | func_001E5660 | regs: $s0// permutation across case 19/27 cross-jump plus lwc1 $f12 scheduling in case 5/1 | skipped by 2 |
 | 19 | `mw/i3d` | func_0021F0D8 | sched: packet cursor increments and 128-bit stores are ordered differently, and the stack  | attempt.py: 8 tries |
 | 19 | `mw/i3d` | func_00224A30 | sched: packet allocation, callback setup, and register restores are scheduled differently; | attempt.py: 8 tries |
 | 19 | `mw/i3d` | func_00230160 | sched: the unit constant loads and channel-mask update differ in placement and register us | attempt.py: 8 tries |
@@ -264,7 +264,6 @@ VU0/COP0 functions are in `notes/IMPOSSIBLE.md` instead.
 | 77 | `unk/001B64C4` | func_001BB12C | regs: Try 10 (107 edits, 77 non-reloc) keeps m_selItems as 0x26A4 instead of 0x26A0 + 4 in | skipped by 2 |
 | 80 | `game/gamman` | func_001CA38C | size: 80 edits and 10 reloc differences remain; the 0xB0 stack frame and debug break 0 can | attempt.py: 4 tries without gain; skipped by 2 |
 | 83 | `mw/i3d` | func_0021A270 | size: GCC folds the incremental packet cursor updates into base-relative stores and schedu | attempt.py: 4 tries without gain |
-| 96 | `game/gamsnd` | func_001E5E58 | sched?: command dispatch load and store scheduling | Blocker commit |
 | 96 | `mnu/mnusvld` | func_001A8E84 | size: compiler eliminates empty 2-iter loops (and dirty mask) and case 1 in m_subStep swit | skipped by 2 |
 | 97 | `unk/001A6830` | func_001AF5E0 | size: The sprite initialization and quantity formatting loop emits 12 fewer instructions,  | attempt.py: 8 tries |
 | 99 | `game/gamsnd` | func_001E1920 | other?: fade message setup and snapshot addressing | Blocker commit |
