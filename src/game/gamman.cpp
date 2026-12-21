@@ -5987,8 +5987,6 @@ extern "C" int func_001D10D0(GamMan *self, unsigned int oid, int flags)
     }
 }
 
-// NON_MATCHING: 131/194 differ, 15 relocs differ (size 0x308, game 0x310), 21 edits
-#ifdef NON_MATCHING
 extern "C" int func_001D1410(GamMan *self, unsigned int oid, int flags)
 {
     int found = func_001D046C(self, oid);
@@ -6010,17 +6008,14 @@ extern "C" int func_001D1410(GamMan *self, unsigned int oid, int flags)
         if (flags & 1) {
             func_001D95C4(actor, 0);
             if (oid == (unsigned int)self->m_pcOid) {
-                register int equipChrID PS2_REG("$5") = self->m_pcEquipItemChrID;
+                int equipChrID = self->m_pcEquipItemChrID;
                 if (equipChrID != -1 && !self->chkSysFlg2(0x04000000)) {
-                    register DogActor *equipped PS2_REG("$4") = &D_006FE6A0[equipChrID];
-                    equipped->setHide(false);
+                    setMagSceneActorHide(D_006FBD80, equipChrID, false);
                 }
             }
             int attachID = actor->get_attach_id();
             if (attachID != -1 && func_001D046C(self, attachID) != 0) {
-                int chrID = func_001CBE38(self, attachID);
-                register DogActor *attached PS2_REG("$4") = &D_006FE6A0[chrID];
-                attached->setHide(false);
+                setMagSceneActorHide(D_006FBD80, func_001CBE38(self, attachID), false);
             }
         }
         if (flags & 0x10) {
@@ -6068,9 +6063,6 @@ extern "C" int func_001D1410(GamMan *self, unsigned int oid, int flags)
         return 0;
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/gamman", func_001D1410);
-#endif
 
 extern "C" int func_001D1720(GamMan *arg0, unsigned int arg1, int arg2)
 {
