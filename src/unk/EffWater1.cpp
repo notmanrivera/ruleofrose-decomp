@@ -99,7 +99,6 @@ extern "C" int func_0021E688(int);
 extern "C" int func_00223290(int);
 extern "C" void __4Eff0(Eff0 *);      // unk/Eff0.cpp
 extern "C" void func_0017A410(EffCloud1 *);
-extern "C" void func_00237A40(void *, void *, void *);
 extern "C" int func_0021E428(int, void *);
 extern "C" int func_0021E690(int, void *, void *);
 struct SctCell;
@@ -324,7 +323,7 @@ extern "C" void func_00178EEC(EffMuzzleFlash1 *arg0, MfArg1 *arg1)
     EffVec4A8 scale = { p0->m_size, p0->m_size, 1.0f, 1.0f };
     EffVec4A8 color = { 1.0f, 1.0f, 1.0f, (float)p0->m_alpha * (1.0f / 32768.0f) };
     func_0016FD4C((float (*)[4])&mat, p0->m_angle);
-    func_00237A40(&mat, &mat, &scale);
+    func_00237A40((float (*)[4])&mat, (float (*)[4])&mat, (const float *)&scale);
 
     *(EffVec4A8 *)mat.m[3] = arg0->m_pos;
     mat.m[3][0] += mat.m[2][0] * arg1->unk10;
@@ -622,7 +621,6 @@ extern "C" int X_9998_func_0021E488(int, void *) asm("func_0021E488");
 extern "C" int X_9998_func_0021E5A0(int, int, int) asm("func_0021E5A0");
 extern "C" void X_9998_func_0021E688(int) asm("func_0021E688");
 extern "C" int X_9998_func_0021E690(int, void *, void *) asm("func_0021E690");
-extern "C" void X_9998_func_00237A40(void *, void *, void *) asm("func_00237A40");
 void effApplyAmbient(float *);        // unk/Eff0.cpp
 
 extern "C" void EffSteam1Prim__vfunc_08(EffSteam1Prim *arg0, EffRenderParam *arg1, int arg2, int arg3)
@@ -646,7 +644,7 @@ extern "C" void EffSteam1Prim__vfunc_08(EffSteam1Prim *arg0, EffRenderParam *arg
     };
     v = D_002F2EC0;
     v.x = v.y = arg0->m_size * arg0->m_scale;
-    X_9998_func_00237A40(&mat, &mat, &v);
+    func_00237A40((float (*)[4])&mat, (float (*)[4])&mat, (const float *)&v);
     effApplyAmbient(&color.x);
     X_9998_func_0021E688(X_9998_func_0021E690(X_9998_func_0021E428(s3, &mat), &arg0->m_pos, &color));
 }
@@ -776,7 +774,7 @@ extern "C" void EffSteam2Prim__vfunc_08(EffSteam2Prim *arg0, EffRenderParam *arg
     *(long long *)&v.z = scaleHigh;
     *(long long *)&v.x = scaleLow;
     func_0016FD4C((float (*)[4])&mat, ((float)arg0->m_age + arg0->m_alpha * 100.0f) * 0.005235987f);
-    func_00237A40(&mat, &mat, &v);
+    func_00237A40((float (*)[4])&mat, (float (*)[4])&mat, (const float *)&v);
 
     *(EffVec4A8 *)mat.m[3] = *(EffVec4A8 *)&arg0->m_pos;
     colors = D_002F2ED0;
@@ -950,7 +948,7 @@ extern "C" int EffCloud1__vfunc_08(EffCloud1 *arg0, EffRenderParam *arg1, int ar
     *(long long *)&v.z = high;
     *(long long *)&v.x = low;
     func_0016FD4C((float (*)[4])&mat, effWrapAngle((float)(arg0->m_tick + arg0->m_seed) * 0.0034906578f));
-    func_00237A40(&mat, &mat, &v);
+    func_00237A40((float (*)[4])&mat, (float (*)[4])&mat, (const float *)&v);
     float alpha = color.w;
     if (arg0->m_moveDur - 60 < arg0->m_tick) {
         alpha *= (float)(arg0->m_moveDur - arg0->m_tick) / 60.0f;
@@ -1170,7 +1168,6 @@ extern "C" void *X_AE04_memset(void *, int, int) asm("memset");
 extern "C" int X_AE04_func_0022B0D0(void *) asm("func_0022B0D0");
 extern "C" int X_AE04_func_0022B0E8(void *, int) asm("func_0022B0E8");
 extern "C" int *X_AE04_func_0022AC08(int) asm("func_0022AC08");
-extern "C" void X_AE04_func_00237A40(void *, void *, void *) asm("func_00237A40");
 
 extern "C" void renderPreMain__9EffWater1PQ24Eff011RENDERPARAM(EffWater1 *arg0, EffRenderParam *arg1)
 {
@@ -1213,7 +1210,7 @@ extern "C" void renderPreMain__9EffWater1PQ24Eff011RENDERPARAM(EffWater1 *arg0, 
         WaterMat4 mat;
         func_00237340((float (*)[4])&mat);
         func_00237830((float (*)[4])&mat, (float (*)[4])&mat, arg0->m_rotY);
-        X_AE04_func_00237A40(&mat, &mat, &scale);
+        func_00237A40((float (*)[4])&mat, (float (*)[4])&mat, (const float *)&scale);
         mat.row[3] = arg0->m_pos;
         i3dCallLocked((void *)arg1->m_unk08, (void *)arg0->m_modelBuf, 0, &mat, 0);
     }

@@ -8,6 +8,7 @@ struct EffMan;
 #include "dog/doglightpool.h"
 #include "bed/bedpfh.h"
 #include "sdk/string.h"
+#include "mw/i3d.h"
 // mag/magscene.h's inline asserts name this file's D_002F2720; the code
 // before the EffMan part below still asserts with __FILE__.
 #undef ASSERT_FILE
@@ -123,7 +124,6 @@ extern "C" int func_0021E488(int, void *);
 extern "C" int func_0021E5A0(int, int, int);
 extern "C" int func_0021E688(int);
 extern "C" int func_0021E690(int, void *, void *);
-extern "C" void func_00237A40(void *, void *, void *);
 extern "C" void func_0016FDA0(void *, void *);
 void effApplyAmbient(float *);        // unk/Eff0.cpp
 extern "C" float func_0026CB30(float, float);
@@ -412,7 +412,7 @@ extern "C" int func_001733CC(EffFoot1Prim *self, EffRenderParam *arg1, int arg2,
     scale.x = size;
     v.y = vY - half;
     func_0016FF78(&v.x, &v.x, mat.m[3], distance);
-    func_00237A40(&mat, &mat, &scale);
+    func_00237A40(mat.m, mat.m, &scale.x);
     *(EffVec4A8 *)mat.m[3] = v;
     effApplyAmbient(&color.x);
     return func_0021E688(func_0021E690(func_0021E428(s4, &mat), mat.m[3], &color));
@@ -595,7 +595,7 @@ extern "C" int renderMain__12EffFoot2PrimPQ24Eff011RENDERPARAMPC20tag_I3dPacketE
     vec.w = 1.0f;
     vec.z = 1.0f;
     vec.y = self->m_unk44 * f20;
-    func_00237A40(&mat, &mat, &vec);
+    func_00237A40(mat.m, mat.m, &vec.x);
     *(EffVec4A8 *)mat.m[3] = *(EffVec4A8 *)&self->m_pos;
     float dist = func_0016FF18(&D_00298E08->m_soundTransform, &self->m_pos);
     effApplyAmbient(&color.x);
@@ -876,7 +876,7 @@ extern "C" void renderPreMain__11EffGeneric1PQ24Eff011RENDERPARAM(EffGeneric1 *s
         for (i = 0; i < count; i++, m++) {
             func_002373A8(&pos, &mat, m->m[3]);
             *m = cam->m_mat;
-            func_00237A40(m, m, &scale);
+            func_00237A40((float (*)[4])m, (float (*)[4])m, &scale.x);
             *(EffVec4A8 *)m->m[3] = pos;
         }
         func_00237340(mat.m);
@@ -1109,7 +1109,7 @@ extern "C" int EffLight1__vfunc_08(EffLight1 *self, EffRenderParam *arg1, int ar
         func_0016AE00((EffVec3 *)&color, func_0016FF18(&((MagScene *)D_00298E08)->m_soundTransform, &self->m_pos));
     }
     func_0016FF78((float *)&vec, (const float *)&self->m_pos, mat.m[3], self->m_unk60);
-    func_00237A40(&mat, &mat, &scale);
+    func_00237A40(mat.m, mat.m, &scale.x);
     return func_0021E688(func_0021E690(func_0021E428(s3, &mat), &vec, &color));
 }
 #else
@@ -1195,7 +1195,7 @@ extern "C" int renderMain__9EffLight2PQ24Eff011RENDERPARAMPC20tag_I3dPacketEntry
     EffCamView *cam = (EffCamView *)(&D_00298E08->m_soundTransform);
     cam->transform();
     EffMat4 mat = cam->m_mat;
-    func_00237A40(&mat, &mat, &self->m_unk40);
+    func_00237A40(mat.m, mat.m, &self->m_unk40);
     vec = *(EffVec4A8 *)&self->m_color;
     float alpha = ((float)(((unsigned int)self->m_frame >> 2) & 1) * 0.024999998975545168f + 0.5f) * self->m_alpha;
     if (!(self->m_dist <= self->m_unk64)) {
@@ -1474,7 +1474,7 @@ extern "C" int EffFindItem1__vfunc_08(EffFindItem1 *self, EffRenderParam *arg1, 
     *(long long *)&mat.m[3][2] = pair;
     *(long long *)&scale.z = scaleHigh;
     func_0016FF78((float *)out, (const float *)&effect->m_pos, mat.m[3], bias);
-    func_00237A40(&mat, &mat, &scale);
+    func_00237A40(mat.m, mat.m, &scale.x);
     EffVec4A8 color = D_002F2A70;
     return func_0021E688(func_0021E690(func_0021E428(s3, &mat), &vec, &color));
 }

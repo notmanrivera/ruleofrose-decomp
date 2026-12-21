@@ -67,12 +67,12 @@ unk/ClrMain	2	5	0
 unk/DwfMain	0	2	0
 unk/DwfOutAtkFar	1	0	0
 unk/DwfOutFort	1	4	0
-unk/Eff0	4	17	6
-unk/EffBreath2Prim	1	11	0
-unk/EffFire1	1	21	0
-unk/EffLight2	4	26	0
+unk/Eff0	4	16	6
+unk/EffBreath2Prim	1	10	0
+unk/EffFire1	1	20	0
+unk/EffLight2	4	25	0
 unk/EffMan	1	17	0
-unk/EffWater1	4	10	0
+unk/EffWater1	4	9	0
 unk/EmyOut	0	7	0
 unk/EventTestTask	0	2	0
 unk/FshMain	0	5	0
@@ -87,7 +87,7 @@ unk/MrtMain	5	0	0
 unk/NorMain	3	2	0
 unk/NorOutAttack	4	8	0
 unk/PigMain	2	2	0
-unk/SctLayer	2	6	0
+unk/SctLayer	2	5	0
 unk/TskAttack	0	3	0
 unk/TskCamera	0	3	0
 unk/TskDamage	1	2	0
@@ -97,7 +97,7 @@ unk/TskMtnMove	1	1	0
 unk/TskSnd	0	3	0
 unk/VoiceManager	4	9	0
 unk/WrdSrv	4	3	0
-unk/mnuBase	2	24	0
+unk/mnuBase	2	23	0
 utl/utlbtl	0	4	0
 utl/utlfind	0	1	0
 utl/utlgame	4	13	0

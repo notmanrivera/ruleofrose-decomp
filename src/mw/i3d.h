@@ -157,6 +157,7 @@ void func_00237830_t4_r(void *theOut, void *theIn, float theRot) asm("func_00237
         func_00237830_t4_r(a0reg, a1reg, f12reg); \
     } while (0)
 void func_00237848(float (*theOut)[4], float (*theIn)[4], float theRot);   // rotated around Z
+void func_00237A40(float (*theOut)[4], float (*theIn)[4], const float *theScale);  // theIn scaled by theScale
 void func_00237A78(float (*theOut)[4], float (*theIn)[4], const float *theScale);  // scaled
 void func_002378B0(float (*theOut)[4], float (*theIn)[4], const float *theAngles);  // rotated by X, Y, Z angles
 float func_0022E958(void *theRoot);                      // length in frames

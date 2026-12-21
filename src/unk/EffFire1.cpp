@@ -6,6 +6,7 @@
 #include "game/gamman.h"
 #include "bed/bedpfh.h"
 #include "unk/EffMan.h"
+#include "mw/i3d.h"
 
 extern "C" int func_00170624(EffDust2 *, int);
 extern int D_007A3210;
@@ -72,7 +73,6 @@ static inline EffVec4A8 MakeEffVec4A8(float x, float y, float z, float w)
 }
 
 extern "C" void X_Fire2_func_00237340(void *) asm("func_00237340");
-extern "C" void func_00237A40(void *, void *, void *);
 struct m2c_block32 { int w[8]; };
 int effRand();                        // unk/Eff0.cpp
 float effWrapAngle(float);             // unk/EffBreath2Prim.cpp
@@ -351,7 +351,7 @@ extern "C" int init__8EffFire2P7Eff0Arg(EffFire2 *arg0, EffFire2Arg *arg1)
         v.z = 1.0f;
         v.y = s;
         v.x = s;
-        func_00237A40(mat, mat, &v);
+        func_00237A40((float (*)[4])mat, (float (*)[4])mat, &v.x);
         *(m2c_block12 *)arg0->m_mat.m[3] = *(m2c_block12 *)&arg1->m_pos;
         var_v0 = 1;
         arg0->m_alpha = arg1->m_alpha;

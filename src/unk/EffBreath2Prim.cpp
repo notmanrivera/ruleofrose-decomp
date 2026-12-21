@@ -19,7 +19,6 @@ extern "C" void func_002373A8(void *, void *, void *);
 struct Param_f55c { float *sp10; float sp14; float sp18; float sp1C; int sp20; int sp24; int sp28; };
 extern const EffVec4A8 D_002F2230;
 
-extern "C" void func_00237A40(void *, void *, void *) throw();
 
 
 void effApplyAmbient(float *);        // unk/Eff0.cpp
@@ -207,7 +206,7 @@ extern "C" void EffBreath2Prim__vfunc_08(EffBreath2Prim *arg0, EffRenderParam *a
         tmp.w = 1.0f;
         vec = tmp;
     }
-    func_00237A40(&mat, &mat, &vec);
+    func_00237A40(mat.m, mat.m, &vec.x);
     effApplyAmbient(&color.x);
     func_0016AE00((EffVec3 *)&color, arg0->m_zDepth);
     func_0021E688(func_0021E690(func_0021E428(pkt, &mat), &arg0->m_pos, &color));
@@ -319,7 +318,7 @@ extern "C" int func_0016F55C(EffBreath2Ground *arg0, Param_f55c *arg1)
     float s = arg0->m_scale * arg1->sp18 * var_f3;
     scale.y = s;
     scale.x = s;
-    func_00237A40(mat, mat, &scale);
+    func_00237A40(mat, mat, &scale.x);
     func_00237818(mat, mat, -1.5707962f);
     func_00237830(mat, mat, arg1->sp10[2]);
     float *pos = arg1->sp10;

@@ -4,9 +4,9 @@
 #include "mag/magscene.h"
 #include "sdk/string.h"
 #include "bed/bedmemory.h"
+#include "mw/i3d.h"
 int effRand();                        // unk/Eff0.cpp
 extern "C" void func_00237340(float (*)[4]);
-extern "C" void func_00237A40(float (*)[4], float (*)[4], float *);
 extern "C" int func_002268B0(int, float (*)[4]);
 struct Vec4_17BA54 { float v[4]; } ALIGNED(8);
 extern "C" SctCell *func_0017C994(SctLayer *, void *, SctCell *, float, float);

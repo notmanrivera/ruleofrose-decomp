@@ -4,6 +4,7 @@
 #include "mag/magscenefocus.h"
 #include "bed/bedmemory.h"
 #include "dog/dogcamera.h"
+#include "mw/i3d.h"
 extern "C" int func_0021B148(int, void *);
 extern "C" void func_00223240(int, int);
 extern "C" int func_00226C58(int, void *, float (*)[4]);
@@ -333,7 +334,6 @@ extern "C" void *func_0021B260(int, int);
 extern "C" void *func_0021B4F8(void *, void *);
 extern "C" void *func_0021E5A0(void *, int, int);
 extern "C" void *func_0021E488(void *, const float *);
-extern "C" void func_00237A40(float (*)[4], float (*)[4], const float *);
 extern "C" void *func_0021E428(void *, float (*)[4]);
 extern "C" void *func_0021E690(void *, const float *, const float *);
 extern "C" void *func_0021E688(void *);

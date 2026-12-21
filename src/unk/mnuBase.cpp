@@ -11,6 +11,7 @@
 #include "game/gamtrg.h"
 #include "unk/00106658.h"
 #include "unk/WrdSrv.h"
+#include "mw/i3d.h"
 extern "C" GamTrgMapInfo *func_0017EA44(void *, int);
 inline void *operator new(size_t, void *p) { return p; }
 
@@ -28,7 +29,6 @@ extern "C" int func_0021E690(int, const float *, const float *);
 
 int i3dCallLocked(void *, void *, void *, void *, void *);
 extern "C" void func_0019368C(MnuBase *, int, float (*)[4], int, int, int);
-extern "C" void func_00237A40(float (*)[4], float (*)[4], const float *);
 extern "C" void func_00131618(MagScene *, float);
 extern "C" void func_001C621C(GamMan *);
 extern "C" void func_001C5FFC(GamMan *);

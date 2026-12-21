@@ -10,6 +10,7 @@
 #include "emy/emy.h"
 #include "unk/EffMan.h"
 #include "game/gamsnd.h"
+#include "mw/i3d.h"
 extern "C" void func_00174BB0(EffGeneric1 *, EffGenericChunk *);
 extern "C" void func_00174BD8(EffGeneric1 *, EffUvTrack *);
 struct EffBg1TexTrack;
@@ -179,7 +180,6 @@ extern "C" int func_0021E488(int, void *);
 extern "C" int func_0021E5A0(int, int, int);
 extern "C" int func_0021E688(int);
 extern "C" int func_0021E690(int, void *, void *);
-extern "C" void func_00237A40(void *, void *, void *);
 
 int emyPlaySound(unsigned int arg0, int arg1)
 {
@@ -757,7 +757,7 @@ extern "C" int renderMain__14EffBloodSpray1PQ24Eff011RENDERPARAMPC20tag_I3dPacke
         matrix = *(EffMat4 *)camera->m_mat;
         func_0016FF78(matrix.m[3], (const float *)part, matrix.m[3], 20.0f);
         scale.x = scale.y = part->m_rot;
-        func_00237A40(&matrix, &matrix, &scale);
+        func_00237A40(matrix.m, matrix.m, &scale.x);
         j = (out->index >= 5) ? 1 : 0;
         if (j != best) {
             packet = func_0021B4F8(packet, func_0021B260(state, j));
@@ -964,7 +964,7 @@ extern "C" int renderMain__14EffBloodSpray2PQ24Eff011RENDERPARAMPC20tag_I3dPacke
         matrix = *(EffMat4 *)camera->m_mat;
         *(EffVec4A8 *)matrix.m[3] = *(EffVec4A8 *)&part->m_pos;
         scale.x = scale.y = part->m_rot;
-        func_00237A40(&matrix, &matrix, &scale);
+        func_00237A40(matrix.m, matrix.m, &scale.x);
         int mode = (short)part->m_unk30;
         if (mode != best) {
             packet = func_0021B4F8(packet, func_0021B260(state, mode));
@@ -1153,7 +1153,7 @@ extern "C" int func_0016CCB8(EffBloodStay1 *obj, void *inParam)
     float amount = (float)(sin((double)((((ratio * 45.0f) + 45.0f) * 3.14159265f) / 180.0f)) * (double)param->m_radius);
     scale.y = amount;
     scale.x = amount;
-    func_00237A40(&matrix, &matrix, &scale);
+    func_00237A40(matrix.m, matrix.m, &scale.x);
     temp.x = 1.0f;
     temp.y = 1.0f;
     temp.z = 1.0f;
@@ -1553,7 +1553,7 @@ extern "C" void renderMain__17EffBloodStay3PrimPQ24Eff011RENDERPARAMPC20tag_I3dP
   temp.x = size;
   temp.w = 1.0f;
   temp.z = 1.0f;
-  func_00237A40(matrix, matrix, &temp);
+  func_00237A40((float (*)[4])matrix, (float (*)[4])matrix, &temp.x);
   func_0021E688(func_0021E690(func_0021E428(cmd, matrix), &obj->m_pos, new_var));
 }
 
@@ -1739,7 +1739,7 @@ extern "C" int EffBreath1__vfunc_08(EffBreath1 *obj, EffRenderParam *render, int
                     vec = D_002F2230;
                     float s = (obj->m_unk18C + (float)((best * best + best) / 2) * 0.015f) * obj->m_unk3C;
                     vec.x = vec.y = s;
-                    func_00237A40(&matrix, &matrix, &vec);
+                    func_00237A40(matrix.m, matrix.m, &vec.x);
                     packet = func_0021E428(packet, &matrix);
                     vec = *(EffVec4A8 *)&obj->m_unk40;
                     if (best != 0) {
