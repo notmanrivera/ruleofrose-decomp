@@ -5,12 +5,11 @@
 #include "utl/filereader.h"
 #include "sdk/string.h"
 #include "sdk/stdio.h"
-struct SctCellQueueHalf {
-    int m_cells[8];
+struct SctCellIds {
+    int m_cells[16];
 };
 struct SctCellQueue {
-    SctCellQueueHalf m_lo;
-    SctCellQueueHalf m_hi;
+    SctCellIds m_ids;
     int m_count;
 };
 struct SctCellSearchState {
@@ -432,8 +431,10 @@ extern "C" int func_0017D298(SctLayer *self, SctPathReq *req)
     return 1;
 }
 
-// NON_MATCHING: 54/179 differ (size 0x2CC, game 0x2D0), 34 edits
-#ifdef NON_MATCHING
+INCLUDE_RODATA("asm/nonmatchings/unk/WrdSrv", D_002F3080);
+
+INCLUDE_RODATA("asm/nonmatchings/unk/WrdSrv", D_002F3090);
+
 extern "C" int func_0017D62C(SctLayer *self, SctCellSearchState *state);
 extern "C" int func_0017D9AC(SctLayer *self, SctCellSearchState *state);
 extern "C" void func_0017DFF0(SctLayer *self, SctGroupPath *path);
@@ -457,7 +458,7 @@ extern "C" void func_0017D35C(SctLayer *self, SctCellSearchArg *arg)
     self->m_cells[arg->m_startCellId].m_edgeOrder = edgeOrder;
     state.m_in.m_count = 1;
     SctGroup **gp = &arg->m_groupPath->m_groups[1];
-    state.m_in.m_lo.m_cells[0] = arg->m_startCellId;
+    state.m_in.m_ids.m_cells[0] = arg->m_startCellId;
 
     int found = 1;
     int i = 1;
@@ -469,8 +470,7 @@ extern "C" void func_0017D35C(SctLayer *self, SctCellSearchArg *arg)
             found = 0;
             break;
         }
-        state.m_in.m_lo = state.m_out.m_lo;
-        state.m_in.m_hi = state.m_out.m_hi;
+        state.m_in.m_ids = state.m_out.m_ids;
         state.m_in.m_count = state.m_out.m_count;
     }
 
@@ -480,26 +480,17 @@ extern "C" void func_0017D35C(SctLayer *self, SctCellSearchArg *arg)
     }
 
     arg->m_outPath->m_num = 1;
-    register int cellId PS2_REG("$3") = state.m_endCellId;
     SctCell *cell;
-    goto count_check;
-    do {
+    for (cell = &self->m_cells[state.m_endCellId]; cell->m_id != arg->m_startCellId; cell = &self->m_cells[cell->m_prev]) {
         arg->m_outPath->m_num++;
-        cellId = cell->m_prev;
-count_check:
-        cell = &self->m_cells[cellId];
-    } while (cell->m_id != arg->m_startCellId);
+    }
 
-    i = arg->m_outPath->m_num - 1;
     cell = &self->m_cells[state.m_endCellId];
-    for (; i >= 0; i--) {
+    for (i = arg->m_outPath->m_num - 1; i >= 0; i--) {
         arg->m_outPath->m_cells[i] = cell;
         cell = &self->m_cells[cell->m_prev];
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/unk/WrdSrv", func_0017D35C);
-#endif
 
 extern "C" int func_0017D62C(SctLayer *self, SctCellSearchState *state)
 {
@@ -539,7 +530,7 @@ extern "C" int func_0017D62C(SctLayer *self, SctCellSearchState *state)
                                     } else {
                                         if (group == state->m_groupId) {
                                             if (visited == 0) {
-                                                state->m_out.m_lo.m_cells[state->m_out.m_count++] = other->m_id;
+                                                state->m_out.m_ids.m_cells[state->m_out.m_count++] = other->m_id;
                                             }
                                             goto update_node;
                                         }
@@ -681,10 +672,10 @@ extern "C" int func_0017D9AC(SctLayer *self, SctCellSearchState *state)
         register int n PS2_REG("$12") = 1;
         int count = state->m_in.m_count;
         SctCell *cells = self->m_cells;
-        SctCell *selected = &cells[state->m_in.m_lo.m_cells[0]];
+        SctCell *selected = &cells[state->m_in.m_ids.m_cells[0]];
         if (n < count) {
             do {
-                SctCell *candidate = &cells[state->m_in.m_lo.m_cells[n]];
+                SctCell *candidate = &cells[state->m_in.m_ids.m_cells[n]];
                 n++;
                 if (candidate->m_dist < selected->m_dist) {
                     selected = candidate;
@@ -905,12 +896,6 @@ extern "C" void func_0017E4D0(SctLayer *self, const char *name, int mask)
         }
     }
 }
-
-INCLUDE_RODATA("asm/nonmatchings/unk/WrdSrv", D_002F3080);
-
-INCLUDE_RODATA("asm/nonmatchings/unk/WrdSrv", D_002F3090);
-
-INCLUDE_RODATA("asm/nonmatchings/unk/WrdSrv", D_002F30A0);
 
 extern "C" void __6WrdSrv(WrdSrv *self)
 {
