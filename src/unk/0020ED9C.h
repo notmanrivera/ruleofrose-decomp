@@ -373,5 +373,12 @@ STATIC_ASSERT(sizeof(ScrVarSaveAW) == 0x544, ScrVarSaveAW_size);
 STATIC_ASSERT(sizeof(ScrVarSaveB) == 0x400, ScrVarSaveB_size);
 
 extern "C" void func_0020EFAC(ScrMan *self, int arg1, ScrBlock30000 *arg2);
+// ScrMan teardown (sequence/sequence.cpp, unk/0020ED9C.cpp): func_0020E664
+// runs func_0020F37C then func_0020E690; func_0020E63C frees the ScrMan when
+// bit 0 of theFlags is set.
+extern "C" void func_0020E63C(ScrMan *self, int theFlags);
+extern "C" void func_0020E664(ScrMan *self);
+extern "C" void func_0020E690(ScrMan *self);
+extern "C" void func_0020F37C(ScrMan *self);
 
 #endif // UNK_0020ED9C_H

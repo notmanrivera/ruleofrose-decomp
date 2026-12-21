@@ -2,16 +2,12 @@
 #include "include_asm.h"
 #include "mag/magscene.h"
 #include "unk/0020ED9C.h"
+#include "sdk/stdio.h"
 extern MagScene D_006FBD80;
 extern "C" void func_0017C45C(SctMap *self, int arg1, int arg2, int arg3);
 extern "C" void func_0017C4F4(SctMap *self, int arg1, int arg2, int arg3);
-extern "C" int snprintf(char *, unsigned int, const char *, ...);
-extern "C" int Xii___builtin_delete(int) asm("__builtin_delete");
-extern "C" void Xv___builtin_delete(void *) asm("__builtin_delete");
-extern "C" void Xv_ObjStatDtor(int arg0, int arg1) asm("_$_7ObjStat");
-extern "C" int func_0020E690(...);
-extern "C" int func_0020F37C(...);
-extern int D_002D9910;
+// The sequence folder name ("SEQ"), func_0020E3D8.
+extern char D_002D9910[0x40];
 
 extern "C" int func_0020D624() { return 0; }
 
@@ -727,19 +723,19 @@ INCLUDE_ASM("asm/nonmatchings/sequence/sequence", func_0020DF98);
 extern "C" int func_0020E3D8(int arg0, int arg1)
 {
     if (1) {
-        return snprintf((char *)&D_002D9910, 0x40, "SEQ");
+        return snprintf(D_002D9910, 0x40, "SEQ");
     } else {
-        snprintf((char *)&D_002D9910, 0x40, "seq");
-        snprintf((char *)&D_002D9910, 0x40, "SEQ_ENG");
-        snprintf((char *)&D_002D9910, 0x40, "SEQ_FRE");
-        snprintf((char *)&D_002D9910, 0x40, "SEQ_GER");
-        snprintf((char *)&D_002D9910, 0x40, "SEQ_SPA");
-        snprintf((char *)&D_002D9910, 0x40, "SEQ_ITA");
-        snprintf((char *)&D_002D9910, 0x40, "seq_eng");
-        snprintf((char *)&D_002D9910, 0x40, "seq_fre");
-        snprintf((char *)&D_002D9910, 0x40, "seq_ger");
-        snprintf((char *)&D_002D9910, 0x40, "seq_spa");
-        snprintf((char *)&D_002D9910, 0x40, "seq_ita");
+        snprintf(D_002D9910, 0x40, "seq");
+        snprintf(D_002D9910, 0x40, "SEQ_ENG");
+        snprintf(D_002D9910, 0x40, "SEQ_FRE");
+        snprintf(D_002D9910, 0x40, "SEQ_GER");
+        snprintf(D_002D9910, 0x40, "SEQ_SPA");
+        snprintf(D_002D9910, 0x40, "SEQ_ITA");
+        snprintf(D_002D9910, 0x40, "seq_eng");
+        snprintf(D_002D9910, 0x40, "seq_fre");
+        snprintf(D_002D9910, 0x40, "seq_ger");
+        snprintf(D_002D9910, 0x40, "seq_spa");
+        snprintf(D_002D9910, 0x40, "seq_ita");
         return 0;
     }
 }
@@ -767,16 +763,16 @@ extern "C" void func_0020E454(ScrMan *arg0)
     arg0->m_hookPool.init();
 }
 
-extern "C" void func_0020E63C(void *arg0, int arg1)
+extern "C" void func_0020E63C(ScrMan *arg0, int arg1)
 {
     if (arg1 & 1) {
-        return Xv___builtin_delete(arg0);
+        return ::operator delete(arg0);
     }
 }
 
-extern "C" void func_0020E664(int arg0)
+extern "C" void func_0020E664(ScrMan *arg0)
 {
-    func_0020F37C();
+    func_0020F37C(arg0);
     func_0020E690(arg0);
 }
 

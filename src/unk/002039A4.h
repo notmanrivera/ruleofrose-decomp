@@ -49,13 +49,10 @@ void _$_6GamMan(GamMan *, int);
 void func_0017F13C(SndMan *, int);
 void func_00181128(void *, int);
 void func_001E70DC(GamTaskMan *, int);
-void func_0020E63C(void *, int);
 int func_00180CA8(SndMan *, int);
 int func_0010423C(int, int);
 void func_001C0D44(GamMan *);
 void func_001C0D70(GamMan *);
-void func_0020E664(void *);
-void func_0020E690(void *);
 void rxGsVSync(int);
 int LoadExecPS2(const char *, int, char **);
 
