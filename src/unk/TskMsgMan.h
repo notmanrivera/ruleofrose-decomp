@@ -94,11 +94,11 @@ public:
     int m_chrID;                        // +0x0C
     unsigned int m_targetOid;           // +0x10
     int m_targetChrID;                  // +0x14
-    int m_unk18;                        // +0x18
-    float m_unk1C;                      // +0x1C
+    int m_flg;                          // +0x18: 1 blocked, 2 m_dir just flipped (cleared on a 60-frame tick), 4 a timed hold
+    float m_radius;                     // +0x1C: the distance it keeps from the target (within 10)
     int m_unk20;                        // +0x20
-    float m_unk24;                      // +0x24
-    float m_unk28;                      // +0x28
+    float m_dir;                        // +0x24: 1 or -1, which way round
+    float m_speed;                      // +0x28: distance per step
     int m_mode;                         // +0x2C
     TskVec4 m_targetPos;                // +0x30
     TskVec4 m_pos;                      // +0x40

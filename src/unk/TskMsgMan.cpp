@@ -553,10 +553,10 @@ extern "C" void func_001EB63C(TskMoveTypeRound *arg0, int arg1, int arg2, int ar
     float *pos = &arg0->m_pos.f[0];
     float *rot = &arg0->m_rot.f[0];
     int id = obj->m_chrID;
-    arg0->m_unk1C = f0;
+    arg0->m_radius = f0;
     arg0->m_chrID = id;
-    arg0->m_unk28 = f1;
-    arg0->m_unk24 = one;
+    arg0->m_speed = f1;
+    arg0->m_dir = one;
     arg0->m_mode = arg2;
     DogActor *actor = getDogActor(&D_006FBD80, id);
     pos[0] = actor->m_pos.m_x;
@@ -641,21 +641,21 @@ extern "C" int TskMoveTypeRound__vfunc_04(TskMoveTypeRound *arg0)
     if ((hit != 0 && obj->checkFlg(0x40)) ||
         func_001D8ADC(obj, pos) == 0) {
         scePrintf(D_002FDBF0, out.m_oid);
-        if (!(arg0->m_unk18 & 1)) {
+        if (!(arg0->m_flg & 1)) {
             arg0->m_obj->setFlg(0x1000);
         }
-        arg0->m_unk18 |= 1;
+        arg0->m_flg |= 1;
         {
             register u_long128 *dst PS2_REG("$3") = (u_long128 *)&arg0->m_pos;
             register u_long128 tmp PS2_REG("$6") = *prev;
             *dst = tmp;
         }
-        if (!(arg0->m_unk18 & 2)) {
-            arg0->m_unk18 |= 2;
-            arg0->m_unk24 = -arg0->m_unk24;
+        if (!(arg0->m_flg & 2)) {
+            arg0->m_flg |= 2;
+            arg0->m_dir = -arg0->m_dir;
             arg0->m_obj->unsetFlg(0x1000);
         } else if (D_007812C0.getVCount() % 60 == 0) {
-            arg0->m_unk18 &= ~2;
+            arg0->m_flg &= ~2;
         }
     } else {
         {
@@ -663,10 +663,10 @@ extern "C" int TskMoveTypeRound__vfunc_04(TskMoveTypeRound *arg0)
             *prev = tmp;
         }
         arg0->m_obj->unsetFlg(0x1000);
-        if (arg0->m_unk18 & 1) {
+        if (arg0->m_flg & 1) {
             arg0->m_obj->unsetFlg(0x1000);
         }
-        arg0->m_unk18 &= ~1;
+        arg0->m_flg &= ~1;
     }
     func_001D8A8C(arg0->m_obj, rot);
     return 0;
@@ -781,16 +781,16 @@ extern "C" void func_001EBB80(TskMoveTypeRound *arg0) {
     float dist;
     float angle = func_002180E4(&dist, arg0->m_targetPos.f[0] - arg0->m_pos.f[0], arg0->m_targetPos.f[2] - arg0->m_pos.f[2]);
     float x, z;
-    if (dist < arg0->m_unk1C - 10.0f) {
-        x = sinf(angle) * arg0->m_unk28;
-        z = cosf(angle) * arg0->m_unk28;
-    } else if (arg0->m_unk1C + 10.0f < dist) {
-        x = -sinf(angle) * arg0->m_unk28;
-        z = -cosf(angle) * arg0->m_unk28;
+    if (dist < arg0->m_radius - 10.0f) {
+        x = sinf(angle) * arg0->m_speed;
+        z = cosf(angle) * arg0->m_speed;
+    } else if (arg0->m_radius + 10.0f < dist) {
+        x = -sinf(angle) * arg0->m_speed;
+        z = -cosf(angle) * arg0->m_speed;
     } else {
         x = z = 0.0f;
     }
-    angle = arg0->m_unk24 < 0.0f ? angle + 1.57079632679489661923 : angle - 1.57079632679489661923;
+    angle = arg0->m_dir < 0.0f ? angle + 1.57079632679489661923 : angle - 1.57079632679489661923;
     if(angle < -3.14159265358979323846) angle += 6.28318530717958647692;
     if(angle > 3.14159265358979323846) angle -= 6.28318530717958647692;
     arg0->m_rot.f[1] = angle;
@@ -805,8 +805,8 @@ extern "C" void func_001EBB80(TskMoveTypeRound *arg0) {
         arg0->m_pos.f[2] -= z;
         return;
     }
-    arg0->m_pos.f[0] += sinf(angle) * arg0->m_unk28;
-    arg0->m_pos.f[2] += cosf(angle) * arg0->m_unk28;
+    arg0->m_pos.f[0] += sinf(angle) * arg0->m_speed;
+    arg0->m_pos.f[2] += cosf(angle) * arg0->m_speed;
     arg0->m_pos.f[0] += x;
     arg0->m_pos.f[2] += z;
 }
@@ -826,17 +826,17 @@ extern "C" void func_001EBDE8(TskMoveTypeRound *arg0) {
     float angle = func_002180E4(&dist, pos[0] - arg0->m_pos.f[0], arg0->m_targetPos.f[2] - arg0->m_pos.f[2]);
     float x, z;
     float c;
-    if (dist < arg0->m_unk1C - 10.0f) {
-        x = -sinf(angle) * arg0->m_unk28;
-        z = -cosf(angle) * arg0->m_unk28;
-    } else if (arg0->m_unk1C + 10.0f < dist) {
-        x = sinf(angle) * arg0->m_unk28;
-        z = cosf(angle) * arg0->m_unk28;
+    if (dist < arg0->m_radius - 10.0f) {
+        x = -sinf(angle) * arg0->m_speed;
+        z = -cosf(angle) * arg0->m_speed;
+    } else if (arg0->m_radius + 10.0f < dist) {
+        x = sinf(angle) * arg0->m_speed;
+        z = cosf(angle) * arg0->m_speed;
     } else {
         x = z = 0.0f;
     }
 angle_part:
-    angle = arg0->m_unk24 < 0.0f ? angle + 1.57079632679489661923 : angle - 1.57079632679489661923;
+    angle = arg0->m_dir < 0.0f ? angle + 1.57079632679489661923 : angle - 1.57079632679489661923;
     DogActor *other = getDogActor(scene, arg0->m_chrID);
     float pz = other->m_pos.m_z + z;
     float px = other->m_pos.m_x + x;
@@ -845,12 +845,12 @@ angle_part:
     predicted[0] = px;
     if(angle < -3.14159265358979323846) angle += 6.28318530717958647692;
     if(angle > 3.14159265358979323846) angle -= 6.28318530717958647692;
-    if((x != 0.0f || z != 0.0f) && !(arg0->m_unk18 & 4)) {
+    if((x != 0.0f || z != 0.0f) && !(arg0->m_flg & 4)) {
         angle = func_00217F10(arg0->m_targetPos.f[0] - px, arg0->m_targetPos.f[2] - pz);
-        arg0->m_unk18 |= 4;
+        arg0->m_flg |= 4;
     } else {
         unsigned int period = 180;
-        if((*(unsigned int *)&tickBDE8 % period) == 0) arg0->m_unk18 &= ~4;
+        if((*(unsigned int *)&tickBDE8 % period) == 0) arg0->m_flg &= ~4;
     }
     arg0->m_rot.f[1] = angle;
     arg0->m_mtnTask->m_unk6C = angle;
@@ -911,21 +911,21 @@ extern "C" void func_001EC0E4(TskMoveTypeRound *arg0) {
     pos[2] = actor->m_pos.m_z;
     float angle = func_002180E4(&dist, pos[0] - arg0->m_pos.f[0], arg0->m_targetPos.f[2] - arg0->m_pos.f[2]);
     float x, z;
-    if (dist < arg0->m_unk1C - 10.0f) {
-        x = -sinf(angle) * arg0->m_unk28;
-        z = -cosf(angle) * arg0->m_unk28;
-    } else if (arg0->m_unk1C + 10.0f < dist) {
-        x = sinf(angle) * arg0->m_unk28;
-        z = cosf(angle) * arg0->m_unk28;
+    if (dist < arg0->m_radius - 10.0f) {
+        x = -sinf(angle) * arg0->m_speed;
+        z = -cosf(angle) * arg0->m_speed;
+    } else if (arg0->m_radius + 10.0f < dist) {
+        x = sinf(angle) * arg0->m_speed;
+        z = cosf(angle) * arg0->m_speed;
     } else {
         x = z = 0.0f;
     }
-    angle = arg0->m_unk24 < 0.0f ? angle + 1.57079632679489661923 : angle - 1.57079632679489661923;
+    angle = arg0->m_dir < 0.0f ? angle + 1.57079632679489661923 : angle - 1.57079632679489661923;
     if(angle < -3.14159265358979323846) angle += 6.28318530717958647692;
     if(angle > 3.14159265358979323846) angle -= 6.28318530717958647692;
     arg0->m_rot.f[1] = angle;
-    arg0->m_pos.f[0] += sinf(angle) * arg0->m_unk28 + x;
-    arg0->m_pos.f[2] += cosf(angle) * arg0->m_unk28 + z;
+    arg0->m_pos.f[0] += sinf(angle) * arg0->m_speed + x;
+    arg0->m_pos.f[2] += cosf(angle) * arg0->m_speed + z;
     if(x != 0.0f && z != 0.0f) arg0->m_rot.f[1] = func_00217F10(arg0->m_targetPos.f[0] - arg0->m_pos.f[0], arg0->m_targetPos.f[2] - arg0->m_pos.f[2]);
 }
 
