@@ -229,6 +229,40 @@ decomp-compat-kit `docs/MATCHING-PLAYBOOK.md`.
   `unk/TskMsgMan::func_001EC344` — duplicating `case 0..3` into `case 4..7` grew
   the function from `0x258` to `0x2A8` instead of merging back.
 
+## Learning log: near misses closed by hand (2026-12-21)
+
+What closed 16 drafts in one day, most useful first. Each was tried on real
+drafts; the commit named has the case.
+
+- **Remove the register pins first.** A sweep over the 158 drafts with
+  `PS2_REG` matched one outright and brought 21 closer (func_001AF5E0,
+  EffGeneric1__vfunc_02). A pin added early hides the real cause.
+- **Rewrite m2c output as plain code**: one call per case, no shared
+  temporaries, no `goto`; the compiler merges equal tails itself
+  (func_002076CC 49 edits -> match, func_00208640, func_001ED998).
+- **Two parameters in each other's `$sN`: look for a tie** in
+  `tools/regalloc.py`. The parameter copied later has the shorter life and
+  wins, so moving a `float` between two `int` parameters swaps them. The
+  calling convention does not show where the floats go (func_001ED998,
+  func_001F14CC, func_001E5660).
+- **`sltu $v, $zero, $v` after an `andi`** is a `bool` getter: use
+  `checkFlg()` instead of `m_flg & N` (func_001C96C8).
+- **Address computed before the range test** (`sll; addu; slt; bnez; addiu;
+  move 0`): the getter is `if (i >= n) return 0; return p[i];`, not `?:` nor
+  a default value (func_001A3568).
+- **`this + 4` (or + 8) with every offset 4 lower**: the member is read
+  through a second base or sub-object. A reference taken before the test, or
+  inside the loop body, gives the game's code; a pointer adds a null check
+  (`movz`/`movn`) (func_001BB12C).
+- **Four floats stored and copied in one block**: an aggregate initializer
+  `{x, y, 1.0f, 1.0f}`; two such copies through the same four registers are
+  one struct copy (EffLight1__vfunc_08).
+- **Only the order of a constructor's stores left**: hill-climb the order
+  (about 100 compiles) instead of guessing (func_001ED998).
+- **Tried without gain**: `do {} while (0)` to stop constant sharing,
+  `__builtin_trap()` for `break 0` (not supported), copying a parameter to a
+  local or pinning the copy (the compiler removes it).
+
 ## What closed each blocker kind (commit log, 2026-11-24 to 12-13)
 
 Compiled by a read-only Sonnet pass over the `Technique:` (889) and
