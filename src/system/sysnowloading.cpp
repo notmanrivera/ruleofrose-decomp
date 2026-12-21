@@ -1679,56 +1679,58 @@ extern "C" int func_00208B10(unsigned int arg0, int arg1)
     return 0;
 }
 
-// NON_MATCHING: 118/132 differ, 13 relocs differ (size 0x210, game 0x21C), 64 edits
+// NON_MATCHING: 113/133 differ, 11 relocs differ (size 0x214, game 0x21C), 54 edits
 #ifdef NON_MATCHING
-extern "C" int X_func_001CD044(...) asm("func_001CD044");
+extern "C" void func_001CD044(GamMan *, int, int, int, int, int);
 extern "C" int func_00208B98(unsigned int arg0, int arg1, int arg2)
 {
-    struct { unsigned int sp10; int sp14; int sp18; int sp1C; } stack;
-    int temp_v0;
-    int var_a1;
-    int base;
+    int params[4];
+    GamMan *gam;
+    unsigned int *p;
+
     switch (arg0) {
     case 1:
-        base = (int)&D_007812C0;
-        if (!(M2C_FIELD(base, int *, 0x21F48) & 0x800) ||
-            func_001E7D7C(&D_007A3D80, M2C_FIELD(base, int *, 0x222BC)) == 0) {
-            var_a1 = (int)&D_007812C0 + 0x222DC;
-            if (M2C_FIELD(var_a1, int *, 4)) {
-                stack.sp10 = M2C_FIELD(var_a1, unsigned int *, 0);
-                stack.sp14 = M2C_FIELD(var_a1, int *, 4);
-                stack.sp18 = arg1;
-                stack.sp1C = 0xCCCCCCCC;
+        if (!D_007812C0.chkSysFlg(0x800) ||
+            func_001E7D7C(&D_007A3D80, D_007812C0.m_bgLoadTaskID) == 0) {
+            gam = &D_007812C0;
+            p = gam->m_jumpAreaAct;
+            if (p[1] != 0) {
+                params[0] = p[0];
+                params[1] = p[1];
+                params[2] = arg1;
+                params[3] = 0xCCCCCCCC;
                 goto create;
             }
-            X_func_001CD044((int)&D_007812C0, 2, arg1, 0, -1, 0xCCCCCCCC);
+            func_001CD044(gam, 2, arg1, 0, -1, 0xCCCCCCCC);
             break;
         }
         return 0xCCCCCCCC;
     case 2:
-        base = (int)&D_007812C0;
-        if (!(M2C_FIELD(base, int *, 0x21F48) & 0x800) ||
-            func_001E7D7C(&D_007A3D80, M2C_FIELD(base, int *, 0x222BC)) == 0) {
-            var_a1 = (int)&D_007812C0 + 0x222DC;
-            if (M2C_FIELD(var_a1, int *, 4)) {
-                stack.sp10 = M2C_FIELD(var_a1, unsigned int *, 0);
-                stack.sp14 = M2C_FIELD(var_a1, int *, 4);
-                stack.sp18 = arg1;
-                stack.sp1C = arg2;
+        if (!D_007812C0.chkSysFlg(0x800) ||
+            func_001E7D7C(&D_007A3D80, D_007812C0.m_bgLoadTaskID) == 0) {
+            gam = &D_007812C0;
+            p = gam->m_jumpAreaAct;
+            if (p[1] != 0) {
+                params[0] = p[0];
+                params[1] = p[1];
+                params[2] = arg1;
+                params[3] = arg2;
 create:
-                temp_v0 = (int)operator new(0x80);
-                func_001F184C((TskFrameFunc *)temp_v0, 0xB, &stack.sp10, 0);
-                func_001E71FC(&D_007A3D80, 1, -1, 1, 0, (CmnITask *)temp_v0, 0, 0, 1);
+                TskFrameFunc *task = (TskFrameFunc *)operator new(sizeof(TskFrameFunc));
+                func_001F184C(task, 0xB, params, 0);
+                func_001E71FC(&D_007A3D80, 1, -1, 1, 0, task, 0, 0, 1);
             } else {
-                X_func_001CD044((int)&D_007812C0, 2, arg1, 0, -1, arg2);
+                func_001CD044(gam, 2, arg1, 0, -1, arg2);
             }
             break;
         }
         return 0xCCCCCCCC;
     case 10:
-        X_func_001CD044((int)&D_007812C0, 1, -1, -1, arg1, 0xCCCCCCCC);
+        func_001CD044(&D_007812C0, 1, -1, -1, arg1, 0xCCCCCCCC);
         break;
-    case 0: default: break;
+    case 0:
+    default:
+        break;
     }
     return 0xCCCCCCCA;
 }
