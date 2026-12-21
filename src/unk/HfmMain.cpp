@@ -221,7 +221,6 @@ extern int D_00727AE4;
 extern int D_00727B1C;
 struct SndMan;
 
-extern "C" int X_dtor_7EmyMain(EmyMain *, int) asm("_$_7EmyMain");
 extern "C" int func_00103DE4(void);
 extern "C" int func_0010423C(int, int);
 extern "C" int func_00104394(int, int, int);
@@ -677,7 +676,6 @@ extern "C" void func_00145020(HfmMain *self) {
 HfmMain::~HfmMain()
 {
     m_vtbl = &_vt$7HfmMain;
-    X_dtor_7EmyMain(this, 0);
 }
 
 extern "C" void func_001452FC(HfmMain *self)

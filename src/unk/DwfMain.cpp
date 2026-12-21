@@ -157,7 +157,6 @@ struct EmyOutView;
 extern GamTaskMan D_007A3D80;
 extern int D_007A3208;
 
-extern "C" void X_dtor_7EmyMain(void *, int) asm("_$_7EmyMain");
 extern "C" int func_0010423C(int, int);
 extern "C" int func_00104394(int, int, int);
 extern "C" float func_001044B8(float, float);
@@ -209,7 +208,6 @@ static inline int DwfAnimDone(GamMan *world, EmyOut *obj)
 DwfMain::~DwfMain()
 {
     m_vtbl = &_vt$7DwfMain;
-    X_dtor_7EmyMain(this, 0);
 }
 
 extern "C" void func_0015C304(DwfMain *self)

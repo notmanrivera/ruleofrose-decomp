@@ -107,7 +107,6 @@ STATIC_ASSERT(sizeof(BdsOutWin) == 0x3C, BdsOutWin_size);
 
 extern int _vt$7BdsMain;
 
-extern "C" int X_dtor_7EmyMain(EmyMain *, int) asm("_$_7EmyMain");
 extern "C" int func_0010423C(int, int);
 extern "C" float func_0010A650__8DogActor(void *);
 extern "C" int func_00118FEC__9MagSystem(void *);
@@ -203,7 +202,6 @@ extern "C" void func_00149D18(BdsMain *self)
 BdsMain::~BdsMain()
 {
     m_vtbl = &_vt$7BdsMain;
-    X_dtor_7EmyMain(this, 0);
 }
 
 extern "C" void BdsMain__vfunc_04(BdsMain *self)

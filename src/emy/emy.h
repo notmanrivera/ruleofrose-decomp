@@ -123,6 +123,8 @@ struct EmyMain {
     void pause(int theOn);
     int selectByVariant(int *theTable);
     int isFlag30Bit0();
+
+    ~EmyMain();                         // _$_7EmyMain (emy/emy_main.cpp)
 };
 STATIC_ASSERT(sizeof(EmyMain) == 0x204, EmyMain_size);
 

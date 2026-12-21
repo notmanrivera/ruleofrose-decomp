@@ -66,7 +66,6 @@ struct NorInitParam {
 
 void *operator new(unsigned int size);
 extern "C" void func_001DA740(ACHRstat *, int, void *);
-extern "C" void X_dtor_7EmyMain(EmyMain *, int) asm("_$_7EmyMain");
 extern "C" int func_0022B3D8(void *, const char *);
 
 extern "C" void func_00150B24(NorMain *self, const NorInitParam *arg1)
@@ -171,7 +170,6 @@ INCLUDE_RODATA("asm/nonmatchings/unk/NorMain", D_002EFA00);
 NorMain::~NorMain()
 {
     m_vtbl = &_vt$7NorMain;
-    X_dtor_7EmyMain(this, 0);
 }
 
 extern "C" void NorMain__vfunc_04(NorMain *self)

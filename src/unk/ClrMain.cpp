@@ -203,7 +203,6 @@ extern DogActor D_006FE6A0[];
 extern int D_00724EA0[];
 extern GamTaskMan D_007A3D80;
 
-extern "C" void X_dtor_7EmyMain(void *, int) asm("_$_7EmyMain");
 extern "C" int func_0010423C(int, int);
 extern "C" float func_001044B8(float, float);
 extern "C" float func_0010A650__8DogActor(void *);
@@ -299,7 +298,6 @@ INCLUDE_ASM("asm/nonmatchings/unk/ClrMain", ClrMain__vfunc_07);
 ClrMain::~ClrMain()
 {
     m_vtbl = &_vt$7ClrMain;
-    X_dtor_7EmyMain(this, 0);
 }
 
 extern "C" void ClrMain__vfunc_04(ClrMain *self)

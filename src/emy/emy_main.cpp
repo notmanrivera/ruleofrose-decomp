@@ -782,39 +782,35 @@ extern "C" void *func_00164118(EmyMain *self, int id, int arg2, void *objStat, i
     return memset(self->m_outs, 0, sizeof(self->m_outs));
 }
 
-// EmyMain's destructor (vtable slot 1), named through an asm label (GCC 2.96
-// cannot compile a definition whose name starts with _$_)
-extern "C" void dtor_7EmyMain(EmyMain *self, int flags) asm("_$_7EmyMain");
-extern "C" void dtor_7EmyMain(EmyMain *self, int flags)
+// EmyMain's destructor (vtable slot 1); the derived controllers' destructors
+// run it last.
+EmyMain::~EmyMain()
 {
     unsigned int sp0;
-    self->m_vtbl = &_vt$7EmyMain;
-    func_001DA228((ACHRstat *)self->m_objStat, 0x67, &sp0);
+    m_vtbl = &_vt$7EmyMain;
+    func_001DA228((ACHRstat *)m_objStat, 0x67, &sp0);
     if (sp0 != 0) {
         attachActor__9MagSystemiii(&D_006E9840, func_001CBE38(&D_007812C0, sp0), -1, 0);
         func_001CCC30(&D_007812C0, sp0);
         sp0 = 0;
-        func_001DA740((ACHRstat *)self->m_objStat, 0x67, &sp0);
+        func_001DA740((ACHRstat *)m_objStat, 0x67, &sp0);
     }
-    if (self->m_brain != 0) {
-        delete self->m_brain;
-        self->m_brain = 0;
+    if (m_brain != 0) {
+        delete m_brain;
+        m_brain = 0;
     }
     for (int i = 0; i < 0x28; i++) {
-        EmyOut *out = self->m_outs[i];
+        EmyOut *out = m_outs[i];
         if (out != 0) {
             EmyVtblEntry *entry = (EmyVtblEntry *)out->m_vtbl + 1;
             ((void (*)(char *, int))entry->m_fn)((char *)out + entry->m_delta, 3);
         }
     }
-    if (func_001E7D7C(&D_007A3D80, self->m_unk1F4) != 0) {
-        func_001E7724(&D_007A3D80, self->m_unk1F4);
+    if (func_001E7D7C(&D_007A3D80, m_unk1F4) != 0) {
+        func_001E7724(&D_007A3D80, m_unk1F4);
     }
-    if (func_001E7D7C(&D_007A3D80, self->m_unk1FC) != 0) {
-        func_001E7724(&D_007A3D80, self->m_unk1FC);
-    }
-    if (flags & 1) {
-        __builtin_delete(self);
+    if (func_001E7D7C(&D_007A3D80, m_unk1FC) != 0) {
+        func_001E7724(&D_007A3D80, m_unk1FC);
     }
 }
 

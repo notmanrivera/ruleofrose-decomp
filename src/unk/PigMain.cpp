@@ -70,7 +70,6 @@ struct PigOutTest : EmyOut {
 
 extern int _vt$7PigMain;
 
-extern "C" int X_dtor_7EmyMain(void *, int) asm("_$_7EmyMain");
 extern "C" int func_00166004(PigMain *);
 extern "C" int func_00166F50(EmyOut *, int, float);
 extern "C" int func_0015ACA0(PigMain *);
@@ -260,7 +259,6 @@ extern "C" void func_0015A17C(PigMain *self)
 PigMain::~PigMain()
 {
     m_vtbl = &_vt$7PigMain;
-    X_dtor_7EmyMain(this, 0);
 }
 
 extern "C" void PigMain__vfunc_04(PigMain *self)

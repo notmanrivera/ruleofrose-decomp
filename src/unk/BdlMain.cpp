@@ -76,7 +76,6 @@ struct BdlOutSearch : EmyOut {
 
 extern int _vt$7BdlMain;
 
-extern "C" int X_dtor_7EmyMain(EmyMain *, int) asm("_$_7EmyMain");
 extern "C" int func_0010423C(int, int);
 extern "C" float func_0010A650__8DogActor(void *);
 extern "C" int func_00118FEC__9MagSystem(void *);
@@ -153,7 +152,6 @@ extern "C" void func_0014B3BC(BdlMain *self)
 BdlMain::~BdlMain()
 {
     m_vtbl = &_vt$7BdlMain;
-    X_dtor_7EmyMain(this, 0);
 }
 
 extern "C" void BdlMain__vfunc_04(BdlMain *self)

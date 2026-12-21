@@ -173,7 +173,6 @@ extern int _vt$10FshOutWait;
 extern int _vt$10FshOutTest;
 void *operator new(unsigned int size);
 
-extern "C" int X_dtor_7EmyMain(EmyMain *, int) asm("_$_7EmyMain");
 extern "C" int func_0010423C(int, int);
 extern "C" float func_001044B8(float, float);
 extern "C" int func_001442A4(void);
@@ -208,7 +207,6 @@ static inline int FshAnimDone(EmyOut *self)
 FshMain::~FshMain()
 {
     m_vtbl = &_vt$7FshMain;
-    X_dtor_7EmyMain(this, 0);
 }
 
 extern "C" int func_00156298(FshMain *self);

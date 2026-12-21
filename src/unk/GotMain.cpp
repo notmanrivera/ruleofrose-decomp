@@ -44,7 +44,6 @@ extern int _vt$14DwfOutIrritate;
 extern int _vt$11GotOutParts;
 extern int _vt$10GotOutTest;
 
-extern "C" int X_dtor_7EmyMain(EmyMain *, int) asm("_$_7EmyMain");
 extern "C" int func_001637CC(EmyManager *, int);
 extern "C" int func_00166004(GotMain *);
 extern "C" int func_0010423C(int, int);
@@ -214,7 +213,6 @@ extern "C" void func_001583D4(GotMain *self)
 GotMain::~GotMain()
 {
     m_vtbl = &_vt$7GotMain;
-    X_dtor_7EmyMain(this, 0);
 }
 
 extern "C" void GotMain__vfunc_04(GotMain *self)

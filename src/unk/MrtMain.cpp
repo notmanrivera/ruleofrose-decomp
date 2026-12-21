@@ -38,7 +38,6 @@ extern "C" void func_0014CDE4(MrtMain *self)
 MrtMain::~MrtMain()
 {
     m_vtbl = &_vt$7MrtMain;
-    _$_7EmyMain(this, 0);
 }
 
 extern "C" void MrtMain__vfunc_04(MrtMain *self)

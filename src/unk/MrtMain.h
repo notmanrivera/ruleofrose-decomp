@@ -117,7 +117,6 @@ int func_0014D384(MrtMain *);
 int func_0014D51C(EmyOut *);
 int func_0014D598(EmyOut *);
 
-void _$_7EmyMain(EmyMain *, int);
 int func_00166F50(EmyOut *, int, float);
 
 
