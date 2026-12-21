@@ -30,6 +30,7 @@ struct HitOut50A8 {
     int m_unk10;
     float m_unk14;
     int m_unk18;
+    int m_unk1C;
 };
 extern const Tbl2_4370 D_002FC130;
 extern MagScene D_006FBD80;
@@ -379,22 +380,28 @@ INCLUDE_RODATA("asm/nonmatchings/unk/001D3B44", D_002FC178);
 
 extern const char D_002FC178[];
 
-// NON_MATCHING: 187/324 differ, 5 relocs differ (size 0x510, game 0x50C), 121 edits
-#ifdef NON_MATCHING
-extern "C" int func_001DE8AC(GamTrgMan *, const float *, Vec2_4730 **);
+struct GamTrgVec2;
+extern "C" bool func_001DE8AC(GamTrgMan *, const float *, const GamTrgVec2 *const *);
 extern "C" int func_001D4B9C(GamMan *arg0, unsigned int arg1, HitOut50A8 *arg2)
 {
     float box[4];
     float pos[4];
-    int type;
-    float rad;
-    float r = func_001D4A3C(arg0, arg1, &type);
+    // The query type shares its stack slot with the closing polygon vertex.
+    union {
+        Vec2_4730 *ptrs[6];
+        struct {
+            Vec2_4730 *corners[4];
+            int type;
+        } query;
+    } work;
+    register float rad PS2_REG("$f0");
+    float r = func_001D4A3C(arg0, arg1, &work.query.type);
 
     if (arg2 != 0) {
-        memset(arg2, 0, 0x20);
+        memset(arg2, 0, sizeof(*arg2));
     }
 
-    switch (type) {
+    switch (work.query.type) {
     case 2:
         if (func_001F5558(arg1, pos, D_002FC178) == 0) {
             if (func_001D05F4(arg0, arg1, pos) == 0) {
@@ -402,10 +409,10 @@ extern "C" int func_001D4B9C(GamMan *arg0, unsigned int arg1, HitOut50A8 *arg2)
             }
         }
         rad = r + arg0->m_statRadius;
-        box[2] = pos[0] + rad;
-        box[3] = pos[2] + rad;
         box[0] = pos[0] - rad;
         box[1] = pos[2] - rad;
+        box[2] = pos[0] + rad;
+        box[3] = pos[2] + rad;
         break;
     case 3:
         if (func_001F5558(arg1, pos, D_002FC178) == 0) {
@@ -418,63 +425,64 @@ extern "C" int func_001D4B9C(GamMan *arg0, unsigned int arg1, HitOut50A8 *arg2)
             }
         }
         rad = r * 3.0f + arg0->m_statRadius;
-        box[3] = pos[2] + rad;
-        box[2] = pos[0] + rad;
-        box[1] = pos[2] - rad;
         box[0] = pos[0] - rad;
+        box[1] = pos[2] - rad;
+        box[2] = pos[0] + rad;
+        box[3] = pos[2] + rad;
         break;
     default:
         if (func_001D05F4(arg0, arg1, pos) == 0) {
             return 0;
         }
         rad = r + arg0->m_statRadius;
-        box[2] = pos[0] + rad;
-        box[3] = pos[2] + rad;
         box[0] = pos[0] - rad;
         box[1] = pos[2] - rad;
+        box[2] = pos[0] + rad;
+        box[3] = pos[2] + rad;
         break;
     }
 
     float dy = arg0->m_unk225B0[1] - pos[1];
-    if ((dy < 0.0f ? -dy : dy) >= 150.0f) {
+    if (dy < 0.0f ? dy <= -150.0f : dy >= 150.0f) {
         return 0;
     }
 
-    float px = arg0->m_unk225B0[0];
-    if (!((box[0] <= px) && (px <= box[2]))) {
-        return 0;
-    }
+    float minX = box[0];
+    register float px PS2_REG("$f3") = arg0->m_unk225B0[0];
+    if (!(minX <= px && px <= box[2])) return 0;
+    float minZ = box[1];
+    register float pz PS2_REG("$f2") = arg0->m_unk225B0[2];
+    if (!(minZ <= pz)) return 0;
+    if (!(pz <= box[3])) return 0;
 
-    float pz = arg0->m_unk225B0[2];
-    if (!((box[1] <= pz) && (pz <= box[3]))) {
-        return 0;
-    }
-
-    switch (type) {
+    switch (work.query.type) {
     case 1: {
-        Vec2_4730 *ptrs[6];
         Vec2_4730 pts[4];
         func_001D1C80(arg0, arg1, 0x1003, pts);
-        ptrs[1] = &pts[1];
-        ptrs[2] = &pts[2];
-        ptrs[3] = &pts[3];
-        ptrs[4] = &pts[0];
-        ptrs[0] = &pts[0];
-        ptrs[5] = 0;
-        if (func_001DE8AC((GamTrgMan *)arg0->m_trg, arg0->m_unk225B0, ptrs) != 0) {
-            if (arg2 != 0) {
-                arg2->m_unk10 = arg1;
-                arg2->m_unk14 = 10.0f;
-                arg2->m_unk18 = 0;
-            }
-            return 1;
+        work.ptrs[1] = &pts[1];
+        work.ptrs[2] = &pts[2];
+        work.ptrs[3] = &pts[3];
+        work.ptrs[0] = &pts[0];
+        work.ptrs[4] = &pts[0];
+        work.ptrs[5] = 0;
+        if (!func_001DE8AC(arg0->getTrgMan(), arg0->m_unk225B0, reinterpret_cast<const GamTrgVec2 *const *>(work.ptrs))) {
+            goto fail;
         }
-        return 0;
+        if (arg2 != 0) {
+            arg2->m_unk10 = arg1;
+            arg2->m_unk14 = 10.0f;
+            arg2->m_unk18 = 0;
+        }
+        return 1;
     }
     case 2: {
-        float dx = pos[0] - px;
-        float dz = pos[2] - pz;
-        float d = sqrtf(dx * dx + dz * dz);
+        register float x PS2_REG("$f0") = pos[0];
+        register float z PS2_REG("$f1") = pos[2];
+        px = x - px;
+        register float dz PS2_REG("$f0") = z - pz;
+        register float xx PS2_REG("$f1") = px * px;
+        float zz = dz * dz;
+        float d = sqrtf(xx + zz);
         if (d < r + arg0->m_statRadius) {
             if (arg2 != 0) {
                 arg2->m_unk10 = arg1;
@@ -486,9 +494,13 @@ extern "C" int func_001D4B9C(GamMan *arg0, unsigned int arg1, HitOut50A8 *arg2)
         return 0;
     }
     case 3: {
-        float dx = pos[0] - px;
-        float dz = pos[2] - pz;
-        float d = sqrtf(dx * dx + dz * dz);
+        register float x PS2_REG("$f0") = pos[0];
+        register float z PS2_REG("$f1") = pos[2];
+        px = x - px;
+        register float dz PS2_REG("$f0") = z - pz;
+        register float xx PS2_REG("$f1") = px * px;
+        float zz = dz * dz;
+        float d = sqrtf(xx + zz);
         if (d < r + arg0->m_statRadius) {
             if (arg2 != 0) {
                 arg2->m_unk10 = arg1;
@@ -497,16 +509,22 @@ extern "C" int func_001D4B9C(GamMan *arg0, unsigned int arg1, HitOut50A8 *arg2)
             }
             return 1;
         }
-        if (func_001F5558(arg1, pos, "Bip01 Neck") != 0) {
-            float pz2 = pos[2];
-            float tx = arg0->m_unk225B0[0];
-            dx = pos[0] - tx;
-            dz = pz2 - arg0->m_unk225B0[2];
-            d = sqrtf(dx * dx + dz * dz);
-            if (d < r + arg0->m_statRadius) {
+        if (func_001F5558(arg1, pos, "Bip01 Neck") == 0) {
+            return 0;
+        }
+        {
+            register float pz2 PS2_REG("$f2") = pos[2];
+            register float tx PS2_REG("$f1") = arg0->m_unk225B0[0];
+            register float px2 PS2_REG("$f3") = pos[0];
+            register float tz PS2_REG("$f0") = arg0->m_unk225B0[2];
+            px2 = px2 - tx;
+            float dz2 = pz2 - tz;
+            register float dxSq PS2_REG("$f1") = px2 * px2;
+            float d2 = sqrtf(dxSq + dz2 * dz2);
+            if (d2 < r + arg0->m_statRadius) {
                 if (arg2 != 0) {
                     arg2->m_unk10 = arg1;
-                    arg2->m_unk14 = r - d;
+                    arg2->m_unk14 = r - d2;
                     arg2->m_unk18 = 1;
                 }
                 return 1;
@@ -515,14 +533,20 @@ extern "C" int func_001D4B9C(GamMan *arg0, unsigned int arg1, HitOut50A8 *arg2)
         return 0;
     }
     case 4: {
-        float dx = pos[0] - px;
-        float dz = pos[2] - pz;
-        float d = sqrtf(dx * dx + dz * dz);
+        register float x PS2_REG("$f0") = pos[0];
+        register float z PS2_REG("$f1") = pos[2];
+        px = x - px;
+        register float dz PS2_REG("$f0") = z - pz;
+        register float xx PS2_REG("$f1") = px * px;
+        float zz = dz * dz;
+        register float d PS2_REG("$f2") = sqrtf(xx + zz);
         if (r < d) {
-            float py = pos[1];
+            register float py PS2_REG("$f0") = pos[1];
             float d2 = d * d;
-            float dy2 = py - arg0->m_unk225B0[1];
-            float d3 = sqrtf(d2 + dy2 * dy2);
+            register float centerY PS2_REG("$f1") = arg0->m_unk225B0[1];
+            register float dy2 PS2_REG("$f3") = py - centerY;
+            register float dySq PS2_REG("$f0") = dy2 * dy2;
+            float d3 = sqrtf(d2 + dySq);
             if (d3 < r) {
                 if (arg2 != 0) {
                     arg2->m_unk10 = arg1;
@@ -536,13 +560,12 @@ extern "C" int func_001D4B9C(GamMan *arg0, unsigned int arg1, HitOut50A8 *arg2)
     }
     case 5:
     case 6:
-        return 0;
+    default:
+        goto fail;
     }
+fail:
     return 0;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/unk/001D3B44", func_001D4B9C);
-#endif
 
 // NON_MATCHING: 108/211 differ, 3 relocs differ (size 0x34C, game 0x39C), 80 edits
 #ifdef NON_MATCHING
