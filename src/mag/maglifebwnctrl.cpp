@@ -1352,7 +1352,7 @@ extern "C" int func_0012AB10(MagLifeBwnCtrl *arg0)
     return arg0->m_unk80;
 }
 
-extern "C" void func_0012AB18(void) {
+extern "C" void func_0012AB18(MagLifeBwnCtrl *) {
 }
 
 // NON_MATCHING: 3/179 differ, 2 edits

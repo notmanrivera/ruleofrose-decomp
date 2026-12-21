@@ -3,28 +3,12 @@
 #include "mag/magsystem.h"
 #include "mag/maglifebwn.h"
 #include "unk/MagLifeWindowDebug.h"
-extern int D_002EF418[];
-struct HfmRect { float f[8]; } __attribute__((aligned(8)));
-struct HfmObj { char pad[0x2AB40]; HfmRect rect; };
-static inline int check_001D19A8(int arg0, int d)
-{
-    int ret = func_001D19A8((GamMan *)d, (*(int *)(arg0 + 0)));
-    if (ret != 0) {
-        (*(int *)((*(int *)(arg0 + 0xC)) + 0x2C)) = 1;
-    }
-    return ret;
-}
-extern int _vt$7HfmMain;
 struct HfmSub { u_long64 a; u_long64 b; };
 struct HfmLocal { HfmSub sub; float f[4]; };
-struct m2c_v200_10_i { char pad[512]; virtual void v1(); virtual int call(); };
-struct m2c_v34_18_i { char pad[52]; virtual void v1(); virtual void v2(); virtual int call(); };
-struct m2c_v34_20_i { char pad[52]; virtual void v1(); virtual void v2(); virtual void v3(); virtual int call(); };
 extern "C" int func_001308BC(int);
 extern int _vt$18MagLifeWindowDebug;
 #define M2C_FIELD(expr, type, offset) (*(type)((char *)(expr) + (offset)))
 // Translated mechanically from m2c drafts: only what matches byte for byte.
-extern "C" int func_0012AB18(...);
 extern "C" int func_0012BA54(MagLifePC *self);
 extern "C" void func_00215BB4(float *theVec);
 extern MagScene D_006FBD80;
@@ -68,9 +52,9 @@ extern "C" void func_00143D7C(HfmObj3 *arg0, HfmRect3 *arg1, int arg2)
     arg0->unk60 = 0;
 }
 
-extern "C" void func_00143EEC(HfmObj *arg0, float *arg1, int arg2)
+extern "C" void func_00143EEC(HfmObj3 *arg0, float *arg1, int arg2)
 {
-    HfmRect local = arg0->rect;
+    HfmRect3 local = arg0->rect;
     local.f[0] += arg1[0];
     local.f[1] += arg1[1];
     local.f[2] += arg1[2];
@@ -79,7 +63,7 @@ extern "C" void func_00143EEC(HfmObj *arg0, float *arg1, int arg2)
     local.f[5] += arg1[5];
     local.f[6] += arg1[6];
     local.f[7] += arg1[7];
-    func_00143D7C((HfmObj3 *)arg0, (HfmRect3 *)&local, arg2);
+    func_00143D7C(arg0, &local, arg2);
 }
 
 extern "C" void func_00143FD0(HfmObj3 *arg0)

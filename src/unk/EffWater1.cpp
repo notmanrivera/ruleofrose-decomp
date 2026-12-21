@@ -1,4 +1,5 @@
 #include "include_asm.h"
+#include "unk/MagLifeWindowDebug.h"
 #include "mag/magscene.h"
 #include "m2c.h"
 #include "unk/EffWater1.h"
@@ -1231,7 +1232,6 @@ struct Water3Rect {
     float f[8];
 } __attribute__((aligned(8)));
 
-extern "C" void func_00143EEC(void *, float *, int);
 
 extern "C" int EffWater3__vfunc_02(EffWater3 *arg0, EffWater3Arg *arg1)
 {
@@ -1393,7 +1393,7 @@ extern "C" int EffWater3__vfunc_02(EffWater3 *arg0, EffWater3Arg *arg1)
         rect.f[6] = target6 - old6;
         rect.f[1] = c0 - old1;
         rect.f[0] = c0 - old0;
-        func_00143EEC((void *)D_00298E08, rect.f, 0);
+        func_00143EEC((HfmObj3 *)D_00298E08, rect.f, 0);
     }
     D_00298E1C++;
     return 1;

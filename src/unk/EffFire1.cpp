@@ -1,4 +1,5 @@
 #include "include_asm.h"
+#include "unk/MagLifeWindowDebug.h"
 #include "mag/magscene.h"
 #include "m2c.h"
 #include "unk/EffFire1.h"
@@ -644,7 +645,6 @@ struct FogHolder2934 {
 class MagSystem;
 extern MagSystem D_006E9840;
 extern FogHolder2934 X_2934_D_006FBD80 asm("D_006FBD80");
-extern "C" void X_2934_func_00143EEC(void *, void *, int) asm("func_00143EEC");
 
 extern "C" void func_00172934(int arg0, int arg1)
 {
@@ -680,7 +680,7 @@ extern "C" void func_00172934(int arg0, int arg1)
         dst.a = src.a - dst.a;
     }
     unsigned int off2 = 0x12540;
-    X_2934_func_00143EEC((char *)&D_006E9840 + off2, &dst, arg1);
+    func_00143EEC((HfmObj3 *)((char *)&D_006E9840 + off2), (float *)&dst, arg1);
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/unk/EffFire1", func_00172934);

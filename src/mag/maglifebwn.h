@@ -214,5 +214,7 @@ extern "C" void func_0012A89C(MagLifeBwnCtrl *self, MagBwnVec4 *theVec);
 extern "C" void func_0012A974(MagLifeBwnCtrl *self, MagBwnVec4 *theOut);
 extern "C" void func_0012A9EC(MagLifeBwnCtrl *self, MagBwnVec4 *theOut);
 extern "C" void func_0012B7CC(MagLifeBwnCtrl *self, int theLevel);
+// Does nothing; the scene (mag/magscene2.cpp) and the debug window call it.
+extern "C" void func_0012AB18(MagLifeBwnCtrl *self);
 
 #endif

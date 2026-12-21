@@ -4,9 +4,10 @@
 #ifndef UNK_MAGLIFEWINDOWDEBUG_H
 #define UNK_MAGLIFEWINDOWDEBUG_H
 
-// The scene's view rectangles as func_00143D7C and func_00143FD0 see them:
-// a MagScene (from +0x2AAE0) whose rect moves to a new value, at once or over
-// unk64 frames (unk60 counts them).
+// The scene's fog as func_00143D7C, func_00143EEC and func_00143FD0 see it:
+// a MagScene (from +0x2AAE0) whose fog moves to a new value, at once or over
+// unk64 frames (unk60 counts them). The 8 floats are four fog distances,
+// then r, g, b, a (unk/EffFire1.cpp's FogParam2934 builds one).
 struct HfmRect3 { float f[8]; } __attribute__((aligned(8)));
 struct HfmObj3 {
     char pad[0x2AAE0];
@@ -18,9 +19,12 @@ struct HfmObj3 {
     int unk64;                      // +0x2AB64
 };
 
-// Sets theScene's rect to *theRect: at once when theFrames <= 0, otherwise
+// Sets theScene's fog to *theRect: at once when theFrames <= 0, otherwise
 // from the current one over theFrames frames.
 extern "C" void func_00143D7C(HfmObj3 *theScene, HfmRect3 *theRect, int theFrames);
+
+// func_00143D7C with the current fog plus theDelta's 8 floats.
+extern "C" void func_00143EEC(HfmObj3 *theScene, float *theDelta, int theFrames);
 
 // func_0012A71C
 extern "C" void func_00144308(int theArg);

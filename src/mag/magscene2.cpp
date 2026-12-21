@@ -31,7 +31,6 @@ static inline int pfhGetSize(const BedPfh *pfh)
     return pfh->m_top->m_size;
 }
 extern "C" void reset4MapJump__10MagLifeBwn(MagLifeBwn *theBwn);
-extern "C" void func_0012AB18(void *theCtrl);
 extern BedMemory D_006E9800;
 extern "C" void release__6SctMap(SctMap *self);
 extern "C" int func_00138CE8(MagScene *self, I3dDraw *theDraw, int theID, void *thePtr, int theA);
@@ -67,7 +66,7 @@ extern "C" void func_00135FA4(MagScene *self)
     }
     self->m_pc.reset4MapJump();
     reset4MapJump__10MagLifeBwn(&self->m_bwn);
-    func_0012AB18(&self->m_bwn_ctrl);
+    func_0012AB18(self->getBwnCtrl());
 }
 
 void MagScene::func_0013604C()
