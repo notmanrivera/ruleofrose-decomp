@@ -77,6 +77,7 @@ unsigned long long *func_00223298(I3dRenderStage *theStage, float theDepth);
 unsigned long long *func_00223378(I3dRenderStage *theStage);
 int func_00223398(I3dRenderStage *theStage, unsigned long long *thePacketEnd);
 unsigned long long *func_002233E8(I3dRenderStage *theStage);
+int func_00223408(I3dRenderStage *theStage, unsigned long long *thePacketEnd);   // closes it
 I3dFogState *func_0021A158(I3dDraw *theDraw, const void *theFog);
 // Where the box theBox (a matrix that maps the unit cube) lies against the
 // view: the game's callers take 1 and 2 as visible.
