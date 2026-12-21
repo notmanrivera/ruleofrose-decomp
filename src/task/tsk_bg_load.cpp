@@ -2,11 +2,10 @@
 #include "include_asm.h"
 #include "task/tsk_bg_load.h"
 #include "utl/filereader.h"
-#define M2C_FIELD(expr, type, offset) (*(type)((char *)(expr) + (offset)))
 #include "sdk/string.h"
 #include "task/naga_chunk.h"
 extern "C" void __11FileReadReq(FileReadReq *);
-extern int D_002D8FF4;
+extern const char *D_002D8FF4;     // the map file name
 class TskBGLoadMap : public TskBGLoad {
 public:
     int m_step;
@@ -75,10 +74,10 @@ extern "C" int func_001FCC68(BgIter *self, const int *theName)
 
 extern "C" void func_001FCCF4(BgIter *self, const char *theName)
 {
-  unsigned char new_var;
+  unsigned char zero;
   int name[2];
-  new_var = 0;
-  memset(name, new_var, 8);
+  zero = 0;
+  memset(name, zero, 8);
   strncpy((char *) name, theName, 8);
   func_001FCC68(self, name);
 }
@@ -109,24 +108,24 @@ extern "C" char *func_001FCDA4(BgIter *self)
 
 extern "C" char *func_001FCDB8(BgIter *self)
 {
-  int new_var;
-  return self->m_buf + (*((int *) ((self->m_buf + (new_var = self->m_no * 0x10)) + 8)));
+  int entryOffset;
+  return self->m_buf + (*((int *) ((self->m_buf + (entryOffset = self->m_no * 0x10)) + 8)));
 }
 
 
 extern "C" int func_001FCDD4(BgIter *self)
 {
-  char *new_var;
-  new_var = (self->m_buf + (self->m_no * 0x10)) + 8;
-  return *((int *) (self->m_buf + (*((int *) new_var))));
+  char *entry;
+  entry = (self->m_buf + (self->m_no * 0x10)) + 8;
+  return *((int *) (self->m_buf + (*((int *) entry))));
 }
 
 
 extern "C" int func_001FCDF4(BgIter *self)
 {
-  char *new_var;
-  new_var = self->m_buf + (self->m_no * 0x10);
-  return *((int *) (new_var + 0xC));
+  char *entry;
+  entry = self->m_buf + (self->m_no * 0x10);
+  return *((int *) (entry + 0xC));
 }
 
 
@@ -144,25 +143,25 @@ int TskBGLoad::exec(int, int, void *)
 }
 
 
-extern "C" int func_001FCE40(int arg0, int arg1, int arg2, int arg3, int arg4, int arg5)
+extern "C" int func_001FCE40(TskBGLoad *arg0, const char *arg1, void *arg2, int arg3, int arg4, int arg5)
 {
     FileReadReq *temp_s0;
 
-    temp_s0 = (FileReadReq *)(arg0 + 0xC);
-    M2C_FIELD(arg0, int *, 0x30) = 0;
+    temp_s0 = (FileReadReq *)&arg0->m_req;
+    arg0->m_unk30 = 0;
     __11FileReadReq(temp_s0);
     if (arg5 != 0) {
-        M2C_FIELD(arg0, int *, 0x18) = arg1;
-        M2C_FIELD(arg0, int *, 0x14) = 1;
+        arg0->m_req.m_name = arg1;
+        arg0->m_req.m_unk08 = 1;
     } else {
-        M2C_FIELD(arg0, int *, 0x14) = 0;
+        arg0->m_req.m_unk08 = 0;
     }
-    M2C_FIELD(arg0, int *, 0x1C) = arg4;
-    M2C_FIELD(arg0, int *, 0x28) = arg3;
-    M2C_FIELD(arg0, int *, 0x24) = arg2;
-    M2C_FIELD(arg0, int *, 0x2C) = 1;
-    M2C_FIELD(arg0, int *, 0x20) = 0;
-    ((FileReader *)(arg0 + 4))->func_001BE524(temp_s0, 1);
+    arg0->m_req.m_offset = arg4;
+    arg0->m_req.m_size = arg3;
+    arg0->m_req.m_buf = arg2;
+    arg0->m_req.m_unk20 = 1;
+    arg0->m_req.m_unk14 = 0;
+    arg0->m_reader.func_001BE524(temp_s0, 1);
     return 0;
 }
 
@@ -177,7 +176,7 @@ void TskBGLoadArea::vfunc_07(const char *theName, int arg2, int arg3)
     func_0021838C(m_fileName, theName, 0x100);
     m_step = 0;
     m_unk984 = arg2;
-    func_001FCE40((int)this, (int)m_fileName, (int)&m_buf[0x40 - ((int)m_buf % 0x40)], 0x800, 0, 1);
+    func_001FCE40(this, m_fileName, &m_buf[0x40 - ((int)m_buf % 0x40)], 0x800, 0, 1);
     m_step = 1;
 }
 
@@ -192,7 +191,7 @@ void TskBGLoadMap::vfunc_07(int arg1, void **arg2)
 {
     m_outBuf = arg2;
     m_step = 0;
-    func_001FCE40((int)this, D_002D8FF4, (int)&m_buf[0x40 - ((int)m_buf % 0x40)], 0x800, 0, 1);
+    func_001FCE40(this, D_002D8FF4, &m_buf[0x40 - ((int)m_buf % 0x40)], 0x800, 0, 1);
     m_step = 1;
 }
 
