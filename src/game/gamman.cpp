@@ -230,7 +230,7 @@ struct Item1A6C0 {
     int unkC;
     Item1A6C0(void *sub, unsigned short id);
 };
-extern "C" void func_001C7A4C(GamMan *, unsigned short);
+extern "C" void func_001C7A4C(GamMan *, unsigned short) ASM_NOTHROW;
 extern "C" void func_001C9784(GamMan *, unsigned short);
 extern "C" GamUnq200 *func_001DBFA0(GamUnqMan *, unsigned short);
 inline Item1A6C0::Item1A6C0(void *sub, unsigned short id)
@@ -4912,7 +4912,7 @@ extern "C" void func_001CD954(GamMan *arg0)
     reinterpret_cast<GamSysWork4440 *>(D_007A4440.m_varBufA)->m_unk148 = c2;
 }
 
-// NON_MATCHING: 9/219 differ, 3 relocs differ, 13 edits
+// NON_MATCHING: 8/219 differ, 3 relocs differ, 12 edits
 #ifdef NON_MATCHING
 extern "C" void func_001CDBF0(GamMan *self)
 {
@@ -4938,12 +4938,11 @@ extern "C" void func_001CDBF0(GamMan *self)
 
     ScrVarBufB *vars = reinterpret_cast<ScrVarBufB *>(D_007A4440.m_varBufB);
     if (static_cast<int>(vars->m_words[7]) >= 0) {
-        int noActor = -1;
         if ((vars->m_words[2] & 0x8000) == 0) {
             func_001C7A4C(self, 0xA00);
             self->m_findTargetItem = 0xA00;
         } else {
-            self->m_pcEquipItemChrID = noActor;
+            self->m_pcEquipItemChrID = -1;
         }
         func_001C7DEC(self);
         register ScrMan *script PS2_REG("$5") = &D_007A4440;
@@ -4963,14 +4962,11 @@ extern "C" void func_001CDBF0(GamMan *self)
         *flags &= keepFourth;
     }
 
-    int keepBuf = self->m_p_keep_buf;
-    dbgPrintf("drop_stat() : m_p_keep_buf %x \n", keepBuf);
-    SndMan *sound = &D_007B2580;
-    int firstChannel = 1;
-    GamTrgMan *triggers = reinterpret_cast<GamTrgMan *>(self->m_trg);
-    int effectChannel = 8;
-    func_0017F5E8(sound, firstChannel);
-    func_0017F5E8(sound, effectChannel);
+    dbgPrintf("drop_stat() : m_p_keep_buf %x \n", self->m_p_keep_buf);
+    register SndMan *sound PS2_REG("$16") = &D_007B2580;
+    register GamTrgMan *triggers PS2_REG("$17") = self->getTrgMan();
+    func_0017F5E8(sound, 1);
+    func_0017F5E8(sound, 8);
     func_001E1FA4(reinterpret_cast<GamSndMan *>(self->m_snd));
 
     self->m_callBackMenu[0] = 0;
