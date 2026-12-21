@@ -744,8 +744,8 @@ extern "C" void *func_0016BE14(EffBloodSpray2 *arg0)
     arg0->m_unk38 = 1.0f;
     arg0->m_unk28 = 0;
     arg0->m_unk2C = 0;
-    arg0->m_unk30 = 0;
-    arg0->m_unk34 = 0;
+    arg0->m_pos = 0;
+    arg0->m_dir = 0;
     return memset(arg0->m_particles, 0, sizeof(arg0->m_particles));
 }
 
@@ -755,8 +755,8 @@ extern "C" int init__14EffBloodSpray2P7Eff0Arg(EffBloodSpray2 *arg0, EffBloodSpr
 
     var_v0 = init__4Eff0P7Eff0Arg(arg0, arg1);
     if (var_v0 != 0) {
-        arg0->m_unk30 = (int) arg1->m_unk10;
-        arg0->m_unk34 = (int) arg1->m_unk14;
+        arg0->m_pos = arg1->m_pos;
+        arg0->m_dir = arg1->m_dir;
         arg0->m_unk38 = (float) arg1->m_unk18;
         arg0->m_unk28 = (int) arg1->m_unk1C;
         arg0->m_unk2C = effRand();
@@ -776,7 +776,7 @@ extern "C" void func_0016BEDC(EffBloodSpray2 *obj)
     float matrix[4][4];
     EffVec4A8 dir;
     float *ang = angles.a[obj->m_unk2C % 9];
-    float *srcDir = (float *)obj->m_unk34;
+    float *srcDir = obj->m_dir;
     EffVec4A8 tmp;
     tmp.x = srcDir[0];
     tmp.y = srcDir[1];
@@ -806,9 +806,9 @@ extern "C" void func_0016BEDC(EffBloodSpray2 *obj)
     p->m_age = 0;
     p->m_fade = 0;
     p->m_fadeAcc = (int)((float)(step * 256) / base) + 0x500;
-    p->m_pos.x = ((float *)obj->m_unk30)[0];
-    p->m_pos.y = ((float *)obj->m_unk30)[1];
-    p->m_pos.z = ((float *)obj->m_unk30)[2];
+    p->m_pos.x = obj->m_pos[0];
+    p->m_pos.y = obj->m_pos[1];
+    p->m_pos.z = obj->m_pos[2];
     p->m_unk0C = 1.0f;
     func_00237340(matrix);
     func_00237818(matrix, matrix, ang[0]);
@@ -942,7 +942,7 @@ extern "C" void updateZDepth__14EffBloodSpray2(EffBloodSpray2 *arg0)
 {
     EffVec4A8 pos;
     EffVec4A8 tmp;
-    register float *p PS2_REG("$2") = reinterpret_cast<float *>(arg0->m_unk30);
+    register float *p PS2_REG("$2") = arg0->m_pos;
 
     tmp.x = p[0];
     tmp.y = p[1];

@@ -128,16 +128,16 @@ struct EffBloodSpray2 : public Eff0 {
     unsigned int m_unk24;               // +0x24
     unsigned int m_unk28;               // +0x28
     int m_unk2C;                        // +0x2C
-    int m_unk30;                        // +0x30
-    int m_unk34;                        // +0x34
+    float *m_pos;                       // +0x30: EffBloodSpray2Arg::m_pos
+    float *m_dir;                       // +0x34: EffBloodSpray2Arg::m_dir
     float m_unk38;                      // +0x38
     unsigned char m_pad3C[0x04];        // +0x3C
     EffBloodSpray2Particle m_particles[17]; // +0x40
 };
 
 struct EffBloodSpray2Arg : public Eff0Arg {
-    int m_unk10;                        // +0x10
-    int m_unk14;                        // +0x14
+    float *m_pos;                       // +0x10: where the spray starts
+    float *m_dir;                       // +0x14: its direction
     float m_unk18;                      // +0x18
     unsigned int m_unk1C;               // +0x1C
 };
