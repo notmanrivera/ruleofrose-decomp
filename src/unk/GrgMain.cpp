@@ -284,7 +284,7 @@ GrgMain::~GrgMain()
     m_vtbl = &_vt$7GrgMain;
 }
 
-extern "C" void GrgMain__vfunc_04(GrgMain *self)
+extern "C" void think__7GrgMain(GrgMain *self)
 {
     if (self->m_thinkEnable == 0 || self->m_actionDone == 0 || self->m_nextState != -1) {
         return;

@@ -2034,3 +2034,5 @@ think__7DwfMain = 0x0015C710; // type:func size:0x574
 think__7FshMain = 0x00155DB4; // type:func size:0x294
 // name: Duet 2026-12 (ours; EmyMain slot 4: picks m_nextState while m_thinkEnable is set)
 think__7GotMain = 0x001587F8; // type:func size:0x4AC
+// name: Duet 2026-12 (ours; EmyMain slot 4: picks m_nextState while m_thinkEnable is set)
+think__7GrgMain = 0x00154090; // type:func size:0x178
