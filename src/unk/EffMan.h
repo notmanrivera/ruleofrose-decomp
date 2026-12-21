@@ -5,6 +5,7 @@
 #define UNK_EFFMAN_H
 
 #include "unk/Eff0.h"
+#include "utl/filereader.h"
 
 struct EffManName {
     char m_str[0x20];
@@ -50,7 +51,7 @@ struct EffMan {
     EffManEntry m_entries[16];          // +0x0C94..+0x1293
     int m_unk1294;                      // +0x1294
     int m_unk1298;                      // +0x1298
-    int m_reader[2];                    // +0x129C..+0x12A3
+    FileReader m_reader;                // +0x129C..+0x12A3
     EffFileReadReq m_req;               // +0x12A4..+0x12C7
 
     EffMan();

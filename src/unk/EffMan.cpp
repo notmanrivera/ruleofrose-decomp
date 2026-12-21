@@ -59,8 +59,6 @@ struct EffLoadInfo {
 extern "C" void *memmove(void *, const void *, unsigned int);
 extern "C" int memcmp(const void *, const void *, unsigned int);
 
-extern "C" void X___10FileReader(void *) asm("__10FileReader");
-extern "C" void X_dtor_10FileReader(void *, int) asm("_$_10FileReader");
 extern "C" void X___11FileReadReq(EffFileReadReq *) asm("__11FileReadReq");
 
 extern "C" void func_0016AC84();   // unk/Eff0.cpp
@@ -84,7 +82,6 @@ extern "C" void func_00176A34(void) {
 
 EffMan::EffMan()
 {
-    X___10FileReader(m_reader);
     m_scene = 0;
     m_nextIdx = 0;
     m_activeCount = 0;
@@ -98,7 +95,6 @@ EffMan::EffMan()
 EffMan::~EffMan()
 {
     func_00176C50(this);
-    X_dtor_10FileReader(m_reader, 2);
 }
 
 extern "C" int func_00176AFC(EffMan *self, I3dDraw *theDraw, MagScene *theScene)
@@ -142,7 +138,7 @@ extern "C" void func_00176C50(EffMan *self)
     }
     self->m_req.m_buf = 0;
     self->m_req.m_unk20 = 1;
-    ((FileReader *)self->m_reader)->func_001BE524((FileReadReq *)&self->m_req, 0);
+    self->m_reader.func_001BE524((FileReadReq *)&self->m_req, 0);
     self->m_scene = 0;
     D_00298E08 = 0;
 }
@@ -481,7 +477,7 @@ extern "C" void func_001780C0(EffMan *self)
     self->m_req.m_unk14 = 0;
     self->m_req.m_offset = 0;
     self->m_req.m_unk20 = 0;
-    ((FileReader *)self->m_reader)->func_001BE524((FileReadReq *)&self->m_req, 0);
+    self->m_reader.func_001BE524((FileReadReq *)&self->m_req, 0);
     self->m_req.m_buf = 0;
 }
 
@@ -560,7 +556,7 @@ extern "C" int func_001782CC(EffMan *selfArg, EffLoadInfo *infoArg)
     self->m_req.m_offset = pfh.getFileOffset(idx);
     self->m_req.m_size = size;
     self->m_req.m_buf = info->entry->m_buf;
-    ((FileReader *)self->m_reader)->func_001BE524((FileReadReq *)&self->m_req, 0);
+    self->m_reader.func_001BE524((FileReadReq *)&self->m_req, 0);
 
     texInfo = &((MagScene *)self->m_scene)->m_tex_info;
     res = info->entry->m_res;
