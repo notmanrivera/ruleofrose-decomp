@@ -175,4 +175,7 @@ struct WrdSrv {
 // The game's one WrdSrv (rooms, areas and paths of the current world).
 extern WrdSrv D_00298EE0;
 
+// Finds the cells under thePos on each layer of the map, into theCells (unk/SctLayer.cpp).
+extern "C" void func_0017C340(SctMap *self, float *thePos, SctCell **theCells, int theFlag, float theRange, float theB);
+
 #endif

@@ -114,7 +114,6 @@ extern const int D_002FC1F8[][8];
 extern "C" {
 
 // External functions called by game/gamstat.cpp (declared once with real types).
-void func_0017C340(SctMap *, float *, SctCell **, int, float, float);
 int func_0017D298(SctLayer *, SctPathReq *);
 float func_0017DD5C(float, SctLayer *, int, float *);
 int func_0017DED0(SctLayer *, int, float *, float);

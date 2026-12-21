@@ -9,6 +9,7 @@
 #include "unk/00166AD0.h"
 #include "mag/magscenewin.h"
 #include "game/gamsnd.h"
+#include "unk/WrdSrv.h"
 struct NorActorSlot {
     unsigned char m_pad[0x2920];
     DogActor m_actor;
@@ -62,7 +63,6 @@ extern "C" int func_00166F50(EmyOut *, int, float);
 extern "C" float func_00167E38(EmyOut *);
 extern "C" int func_001680A0(EmyOut *, int, int);
 extern "C" int func_001682B0(EmyOut *);
-extern "C" int func_0017C340(void *, void *, void *, int, float, float);
 extern "C" float func_001D7DE4(GamMan *, float *);
 extern "C" int func_001FAC60(unsigned int, int, int, int, int, unsigned int, int);
 
@@ -541,7 +541,7 @@ extern "C" int func_00152544(NorOutAttack *self)
                 if (arrived_2 == 1) {
                     func_00167D88(self, (float *)&stack, 63.0f);
                     char * tmp = (char *)&D_006FBD80;
-                    func_0017C340(tmp + 0x8542C, &stack, &stack.sp10, 0, 40.0f, 0.0f);
+                    func_0017C340((SctMap *)(tmp + 0x8542C), (float *)&stack, (SctCell **)&stack.sp10, 0, 40.0f, 0.0f);
                     if (!stack.sp14) {
                         func_0015195C(self);
                     } else {
@@ -762,7 +762,7 @@ extern "C" void func_00152F3C(NorOutAttack *self)
         func_00167D88(self, stack.vec, -30.0f);
         if (func_0013166C((MagScene *)s1, 0x15, (int)stack.vec) == 0) {
             func_00166C8C(self, stack.vec);
-            func_0017C340((void *)(base + 0x9796C), stack.vec, &stack.sp10, 0, 40.0f, 0.0f);
+            func_0017C340((SctMap *)(base + 0x9796C), stack.vec, (SctCell **)&stack.sp10, 0, 40.0f, 0.0f);
             if (stack.sp14 != 0) {
                 func_001D89C4((ObjStat *)self->m_objStat, stack.vec);
             }

@@ -3,6 +3,7 @@
 #include "mag/maglife.h"
 #include "mag/magscene.h"
 #include "sdk/string.h"
+#include "unk/WrdSrv.h"
 
 #undef ASSERT_FILE
 #define ASSERT_FILE D_002E9598
@@ -11,7 +12,6 @@ extern const char D_002E9598[];     // "mag/maglife.cpp"
 extern const char D_002E95E8[];     // "m_actor"
 extern const char D_002E95F0[];     // "theState >= 0"
 
-extern "C" void func_0017C340(float, float, SctMap *, DogVector *, void *, int);
 extern "C" float func_0017DD5C(float, SctLayer *, int, DogVector *);
 extern "C" float func_00133454(MagScene *, DogModelHit *, DogVector *,
                                DogVector *, int);
@@ -70,8 +70,8 @@ extern "C" int func_00119B60(MagLifeControlChara *self, DogVector *theOut,
     int sct[4];
     memset(sct, 0, sizeof(sct));
     sct[0] = self->m_sctPos[0];
-    func_0017C340(180.0f, 0.0f, &self->m_scene->m_sctMap, &v, sct,
-                  sct[0] != 0);
+    func_0017C340(&self->m_scene->m_sctMap, (float *)&v, (SctCell **)sct,
+                  sct[0] != 0, 180.0f, 0.0f);
 
     if (sct[0]) {
         SctCell *sector = (SctCell *)sct[0];
@@ -116,8 +116,8 @@ extern "C" int func_00119CEC(MagLifeControlChara *self, DogVector *theOut,
     int sct[4];
     memset(sct, 0, sizeof(sct));
     sct[0] = self->m_sctPos[0];
-    func_0017C340(40.0f, 0.0f, &self->m_scene->m_sctMap, &v, sct,
-                  sct[0] != 0);
+    func_0017C340(&self->m_scene->m_sctMap, (float *)&v, (SctCell **)sct,
+                  sct[0] != 0, 40.0f, 0.0f);
 
     int ret = -1;
     if (sct[0]) {
@@ -565,8 +565,8 @@ extern "C" int *func_0011A64C(MagLifeControlChara *self)
 {
     if (self->m_sctPos[0] == 0) {
         DogVector v = self->m_actor->m_pos;
-        func_0017C340(40.0f, 0.0f, &self->m_scene->m_sctMap,
-                      &v, self->m_sctPos, 0);
+        func_0017C340(&self->m_scene->m_sctMap,
+                      (float *)&v, (SctCell **)self->m_sctPos, 0, 40.0f, 0.0f);
     }
     return self->m_sctPos;
 }
@@ -574,8 +574,8 @@ extern "C" int *func_0011A64C(MagLifeControlChara *self)
 extern "C" void func_0011A6B0(MagLifeControlChara *self)
 {
     DogVector v = self->m_actor->m_pos;
-    func_0017C340(40.0f, 0.0f, &self->m_scene->m_sctMap,
-                  &v, self->m_sctPos, self->m_sctPos[0] != 0);
+    func_0017C340(&self->m_scene->m_sctMap,
+                  (float *)&v, (SctCell **)self->m_sctPos, self->m_sctPos[0] != 0, 40.0f, 0.0f);
 }
 
 extern "C" void func_0011A704(MagLifeControlChara *self, int theSound)

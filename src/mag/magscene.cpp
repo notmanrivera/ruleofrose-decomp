@@ -12,6 +12,7 @@
 #include "mag/maglifepc.h"
 #include "spr/sprtexture.h"
 #include "unk/EffMan.h"
+#include "unk/WrdSrv.h"
 struct MagLifePC;
 extern "C" float func_002337E0(const float *, const float *, const float *, float *);
 void vecNormalize(float *v);
@@ -565,7 +566,6 @@ extern "C" void func_0013233C(MagScene *self)
     }
 }
 
-extern "C" void func_0017C340(float, float, SctMap *, DogVector *, SctCell **, int);
 extern "C" int func_0010254C(int, DogVector *);
 
 static inline SctGroup *getSctGroup(SctLayer *layer, int idx)
@@ -593,7 +593,7 @@ extern "C" void func_00132430(MagScene *self, int theNo)
     if (actor->func_0010BCC8(-1, f, f + spd) & 1) {
         DogVector pos = actor->m_pos;
         SctCell *cell;
-        func_0017C340(40.0f, 0.0f, &self->m_sctMap, &pos, &cell, 0);
+        func_0017C340(&self->m_sctMap, (float *)&pos, &cell, 0, 40.0f, 0.0f);
         int sndid = -1;
         if (cell) {
             SctGroup *g = getSctGroup(&self->m_sctMap.m_layers[0], cell->m_groupId);

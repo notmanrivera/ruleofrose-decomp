@@ -308,7 +308,7 @@ extern "C" void release__6SctMap(SctMap *self)
     self->m_flags = 0;
 }
 
-extern "C" void func_0017C340(SctMap *self, void *arg1, SctCell **arg2, int arg3, float fparg0, float fparg1)
+extern "C" void func_0017C340(SctMap *self, float *thePos, SctCell **arg2, int arg3, float fparg0, float fparg1)
 {
     int i;
     if (arg3 == 0) {
@@ -317,7 +317,7 @@ extern "C" void func_0017C340(SctMap *self, void *arg1, SctCell **arg2, int arg3
         }
     }
     for (i = 0; i < 4; i++) {
-        arg2[i] = func_0017C994(&self->m_layers[i], arg1, arg2[i], fparg0, fparg1);
+        arg2[i] = func_0017C994(&self->m_layers[i], thePos, arg2[i], fparg0, fparg1);
     }
 }
 

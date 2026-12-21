@@ -31,7 +31,6 @@ extern const char D_002EC380[];
 extern const char D_002EC388[];
 extern const char D_002EC390[];
 extern const char D_002EC398[];
-extern "C" void func_0017C340(void *, DogVector *, void **, int, float, float);
 float vecYaw(const float *);
 extern "C" int func_0012B19C(MagLifeBwnCtrl *);
 extern "C" int func_0010423C(int, int);
@@ -1444,7 +1443,7 @@ extern "C" int func_0012ADEC(MagLifeBwnCtrl *arg0)
             pp->m_y += pos.m_y;
             pp->m_z += pos.m_z;
             void *hit;
-            func_0017C340(&arg0->m_scene->m_unk437DC[0x41C50], pp, &hit, 0, 100.0f, 0.0f);
+            func_0017C340(&arg0->m_scene->m_sctMap, (float *)pp, (SctCell **)&hit, 0, 100.0f, 0.0f);
             if (hit == 0) {
                 break;
             }

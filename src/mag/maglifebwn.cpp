@@ -2,13 +2,13 @@
 #include "include_asm.h"
 #include "mag/maglifebwn.h"
 #include "mag/magscene.h"
+#include "unk/WrdSrv.h"
 extern "C" float func_0026CB00(float, float);
 void vecDirToRot(float *theDir, float *theRot);
 float vecLength(float *v);
 extern const char *D_00298108[];
 extern const char *D_0029812C[];
 struct SctCell;
-extern "C" void func_0017C340(SctMap *, void *, SctCell **, int, float, float);
 void vecTurnY(float *theVec, float theAngle);
 extern "C" float func_00133658(MagScene *, DogModelHit *, const float *, float);
 extern "C" int func_00123BB8(MagLifeBwn *);
@@ -378,7 +378,7 @@ extern "C" int func_0012349C(MagLifeBwn *arg0, MagBwnVec4 *arg1)
     DogVector curPos;
     self->func_00119F88(&curPos);
     self->m_unkC9C = vecDist(&curPos.m_x, &arg1->x);
-    func_0017C340(self->m_scene->getSctMap(), arg1, self->m_endCells, 0, 100.0f, 0.0f);
+    func_0017C340(self->m_scene->getSctMap(), (float *)arg1, self->m_endCells, 0, 100.0f, 0.0f);
     if (self->m_endCells[0] == 0) {
         return -3;
     }
@@ -515,7 +515,7 @@ extern "C" int func_00123BB8(MagLifeBwn *arg0)
                 *dst++ = (SctCell *)*src++;
                 n--;
             } while (n != -1);
-            func_0017C340(arg0->m_scene->getSctMap(), &pos, cells, arg0->m_sctPos[0] != 0, 100.0f, 0.0f);
+            func_0017C340(arg0->m_scene->getSctMap(), (float *)&pos, cells, arg0->m_sctPos[0] != 0, 100.0f, 0.0f);
             if (cells[0] != 0 && func_00123F78(arg0, &dir) == 0) {
                 DogActor *actor2 = arg0->m_actor;
                 DogVector *actorPos = &actor2->m_pos;
@@ -559,7 +559,7 @@ extern "C" int func_00123BB8(MagLifeBwn *arg0)
         *dst++ = (SctCell *)*src++;
         n--;
     } while (n != -1);
-    func_0017C340(arg0->m_scene->getSctMap(), &pos, cells, arg0->m_sctPos[0] != 0, 100.0f, 0.0f);
+    func_0017C340(arg0->m_scene->getSctMap(), (float *)&pos, cells, arg0->m_sctPos[0] != 0, 100.0f, 0.0f);
 
     if (cells[0] != 0) {
         if (func_00123F78(arg0, &dir) != 0) {
@@ -996,7 +996,7 @@ extern "C" void func_00125368(MagLifeBwn *arg0)
 {
     DogVector pos = arg0->m_actor->m_pos;
     if (arg0->m_unkCD0 < 0) {
-        func_0017C340(arg0->m_scene->getSctMap(), &pos, (SctCell **)arg0->m_sctPos, 0, 100.0f, 0.0f);
+        func_0017C340(arg0->m_scene->getSctMap(), (float *)&pos, (SctCell **)arg0->m_sctPos, 0, 100.0f, 0.0f);
         arg0->m_unkCD0 = 0;
     }
 
@@ -1034,14 +1034,14 @@ extern "C" void func_00125368(MagLifeBwn *arg0)
         pos.m_w = 1.0f;
 
         SctCell *cell;
-        func_0017C340(arg0->m_scene->getSctMap(), &pos, &cell, 0, 100.0f, 0.0f);
+        func_0017C340(arg0->m_scene->getSctMap(), (float *)&pos, &cell, 0, 100.0f, 0.0f);
         if (cell == 0) {
             arg0->m_unkCD0++;
         } else {
             arg0->m_unkCD0 = (dir + 1) << 16;
         }
     } else if (hi < 5) {
-        func_0017C340(arg0->m_scene->getSctMap(), &pos, (SctCell **)arg0->m_sctPos, 0, 100.0f, 0.0f);
+        func_0017C340(arg0->m_scene->getSctMap(), (float *)&pos, (SctCell **)arg0->m_sctPos, 0, 100.0f, 0.0f);
         if (arg0->m_sctPos[0] != 0) {
             arg0->m_unkCD0 = 0;
         } else {

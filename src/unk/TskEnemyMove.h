@@ -118,7 +118,6 @@ void func_001640AC(EmyManager *, unsigned int, int);
 int func_001640E8(EmyManager *);
 
 // SctMap / SctLayer navigation.
-void func_0017C340(SctMap *, float *, SctCell **, int, float, float);
 int func_0017D298(SctLayer *, SctPathReq *);
 
 // SndMan.

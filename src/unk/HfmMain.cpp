@@ -8,6 +8,7 @@
 #include "unk/EffMan.h"
 #include "unk/00166AD0.h"
 #include "mag/magscenewin.h"
+#include "unk/WrdSrv.h"
 extern "C" int func_00118FEC__9MagSystem(void *sys);
 extern "C" int func_00119090__9MagSystem(void *sys);
 static inline unsigned int HfmInRange(int n, int lo, int hi)
@@ -34,7 +35,6 @@ extern "C" int func_001FAC60(unsigned int kind, int oid, int a, int b, int c, un
 struct HfmOutRide;
 extern "C" int func_001442DC(int id);
 extern "C" int func_00144308(int v);
-extern "C" int func_0017C340(void *map, float *pos, void *cells, int mode, float r, float h);
 extern "C" int func_001680A0(EmyOut *out, int mtn, int flg);
 extern "C" void func_00147A28(HfmOutRide *self);
 extern "C" void func_00147E04(HfmOutRide *self);
@@ -1507,7 +1507,7 @@ extern "C" void func_00146C8C(HfmOutRide *self, float dist)
         func_00167D88(self, stack.vec, 30.0f);
         if (func_0013166C(scene, 0x15, (int)stack.vec) == 0) {
             func_00166C8C(self, stack.vec);
-            func_0017C340(&sys->getScene()->m_sctMap, stack.vec, &stack.sp10, 0, 40.0f, 0.0f);
+            func_0017C340(&sys->getScene()->m_sctMap, stack.vec, (SctCell **)&stack.sp10, 0, 40.0f, 0.0f);
             if (stack.sp14 != 0) {
                 func_001D89C4((ObjStat *)self->m_objStat, stack.vec);
             }
@@ -1653,7 +1653,7 @@ extern "C" int func_00147840(HfmOutRide *self)
                 return 8;
             }
             func_00167D88(self, vec, 150.0f);
-            func_0017C340(D_006FBD80.getSctMap(), vec, cells, 0, 40.0f, 0.0f);
+            func_0017C340(D_006FBD80.getSctMap(), vec, (SctCell **)cells, 0, 40.0f, 0.0f);
             if (cells[1] == 0) {
                 func_00146BF0(self);
             } else {
@@ -2000,7 +2000,7 @@ extern "C" int func_001484EC(HfmOutRide *self)
                     return 8;
                 }
                 func_00167D88(self, stack.vec, 98.0f);
-                func_0017C340(D_006FBD80.getSctMap(), stack.vec, &stack.sp10, 0, 40.0f, 0.0f);
+                func_0017C340(D_006FBD80.getSctMap(), stack.vec, (SctCell **)&stack.sp10, 0, 40.0f, 0.0f);
                 if (stack.sp14 == 0) {
                     func_00146BF0(self);
                 } else {
