@@ -172,7 +172,7 @@ NorMain::~NorMain()
     m_vtbl = &_vt$7NorMain;
 }
 
-extern "C" void NorMain__vfunc_04(NorMain *self)
+extern "C" void think__7NorMain(NorMain *self)
 {
     if (self->m_thinkEnable != 0 && self->m_nextState == -1) {
         if (self->m_unk218 != 0 && func_0015122C(self) != 0) {
