@@ -103,9 +103,6 @@ extern float D_002D9900[3];
 extern int D_007A3580;
 extern int D_007A3898;
 extern GamTaskMan D_007A3D80;
-#ifdef NON_MATCHING
-#define M2C_FIELD(expr, type, offset) (*(type)((char *)expr + (offset)))
-#endif
 // Translated mechanically from m2c drafts: only what matches byte for byte.
 extern const float D_002FF8F0[4];
 extern const float D_002FF900[4];

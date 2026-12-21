@@ -11,10 +11,6 @@
 #include "unk/WrdSrv.h"
 struct ScrMan;
 
-#ifdef NON_MATCHING
-// m2c's field access, for the drafts below only.
-#define M2C_FIELD(expr, type, offset) (*(type)((char *)(expr) + (offset)))
-#endif
 
 struct GamTrgCopy64 {
     long64 m_data[0xB0 / 8];

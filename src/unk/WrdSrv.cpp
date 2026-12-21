@@ -21,8 +21,6 @@ struct SctCellSearchState {
 };
 extern const int D_00298E20[8][6];
 
-#define M2C_FIELD(expr, type, offset) (*(type)((char *)(expr) + (offset)))
-
 extern BedMemory D_006E9800;
 extern void *_vt$6WrdSrv[];
 extern "C" int memcmp(const void *, const void *, unsigned int);

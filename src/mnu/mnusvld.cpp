@@ -22,10 +22,6 @@ extern "C" void func_001A6968(MnuSvld *, int, char *);
 extern "C" void func_001A6AB8(MnuSvld *, int, char *);
 extern "C" int func_001A1658(MnuMcd *, int);
 extern "C" int func_0018C6C4(MnuRpk *, int, int);
-#ifdef NON_MATCHING
-// m2c's field access, for the drafts below only.
-#define M2C_FIELD(expr, type, offset) (*(type)((char *)(expr) + (offset)))
-#endif
 extern "C" void func_001A5BF4(MnuSvld *);
 extern "C" void func_001A5C80(MnuSvld *);
 extern "C" int func_001A5D04(MnuSvld *);

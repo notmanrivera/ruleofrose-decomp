@@ -193,10 +193,6 @@ extern int D_002FE5E0;
 extern int D_002FE5E8;
 extern "C" char vtbl_TskSeqEvent[] asm("_vt$11TskSeqEvent");
 extern "C" char vtbl_TskGenFrameFunc[] asm("_vt$15TskGenFrameFunc");
-#ifdef NON_MATCHING
-// m2c's field access, for the drafts below only.
-#define M2C_FIELD(expr, type, offset) (*(type)((char *)(expr) + (offset)))
-#endif
 // Translated mechanically from m2c drafts: only what matches byte for byte.
 extern MagScene D_006FBD80;
 extern int D_0073E91C;
