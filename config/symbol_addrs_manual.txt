@@ -1920,3 +1920,34 @@ live__14MagLifeBwnCtrl = 0x0012A61C; // type:func size:0x84
 render__18MagLifeFadeKeyHoleP20tag_I3dRenderStage_s = 0x0012F95C; // type:func size:0x324
 live__18MagLifeFadeKeyHole = 0x0012F84C; // type:func size:0x110
 render__12MagLifeFaderP20tag_I3dRenderStage_s = 0x0012F128; // type:func size:0x170
+// MagLifeMenuBase slots 9-12 are init(DogTexInfo *), term(), isInit(), processPad(const BedPad &)
+// (init__18MagLifeMenuBoard2DP10DogTexInfo ... processPad__18MagLifeMenuBoard2DRC6BedPad); the
+// definitions keep their BedPad * parameter, which passes the same way.
+init__18MagLifeMenuSelLangP10DogTexInfo = 0x0012CFE0; // type:func size:0x2C
+processPad__18MagLifeMenuSelLangRC6BedPad = 0x0012D00C; // type:func size:0x18
+init__15MagLifeMenuItemP10DogTexInfo = 0x0012D040; // type:func size:0x2C
+processPad__15MagLifeMenuItemRC6BedPad = 0x0012D06C; // type:func size:0x18
+init__14MagLifeMenuMapP10DogTexInfo = 0x0012D0A0; // type:func size:0x2C
+processPad__14MagLifeMenuMapRC6BedPad = 0x0012D0CC; // type:func size:0x18
+init__16MagLifeMenuStockP10DogTexInfo = 0x0012D100; // type:func size:0x2C
+processPad__16MagLifeMenuStockRC6BedPad = 0x0012D12C; // type:func size:0x18
+init__15MagLifeMenuSaveP10DogTexInfo = 0x0012D160; // type:func size:0x2C
+processPad__15MagLifeMenuSaveRC6BedPad = 0x0012D18C; // type:func size:0x1C
+init__15MagLifeMenuLoadP10DogTexInfo = 0x0012D1C4; // type:func size:0x2C
+processPad__15MagLifeMenuLoadRC6BedPad = 0x0012D1F0; // type:func size:0x1C
+init__14MagLifeMenuOptP10DogTexInfo = 0x0012D228; // type:func size:0x2C
+processPad__14MagLifeMenuOptRC6BedPad = 0x0012D254; // type:func size:0x18
+init__16MagLifeMenuMovieP10DogTexInfo = 0x0012D288; // type:func size:0x2C
+processPad__16MagLifeMenuMovieRC6BedPad = 0x0012D2B4; // type:func size:0x18
+init__16MagLifeMenuTitleP10DogTexInfo = 0x0012D2E8; // type:func size:0x2C
+processPad__16MagLifeMenuTitleRC6BedPad = 0x0012D314; // type:func size:0x18
+init__14MagLifeMenuMcdP10DogTexInfo = 0x0012D348; // type:func size:0x1C
+processPad__14MagLifeMenuMcdRC6BedPad = 0x0012D364; // type:func size:0x18
+init__16MagLifeMenuPBookP10DogTexInfo = 0x0012D400; // type:func size:0xCC
+processPad__16MagLifeMenuPBookRC6BedPad = 0x0012D4CC; // type:func size:0x30
+init__14MagLifeMenuNowP10DogTexInfo = 0x0012D52C; // type:func size:0x2C
+processPad__14MagLifeMenuNowRC6BedPad = 0x0012D558; // type:func size:0x18
+init__18MagLifeMenuBoard3DP10DogTexInfo = 0x0012D648; // type:func size:0x78
+term__18MagLifeMenuBoard3D = 0x0012D6C0; // type:func size:0x6C
+isInit__18MagLifeMenuBoard3D = 0x0012D72C; // type:func size:0x10
+processPad__18MagLifeMenuBoard3DRC6BedPad = 0x0012D73C; // type:func size:0x4C

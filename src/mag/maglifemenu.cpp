@@ -78,7 +78,7 @@ struct MagLifeMenuBoard3D {
     int m_unk4C;                        // +0x4C
     int m_unk50;                        // +0x50
 };
-extern "C" void MagLifeMenuBoard3D__vfunc_10(MagLifeMenuBoard3D *);
+extern "C" void term__18MagLifeMenuBoard3D(MagLifeMenuBoard3D *);
 extern void *_vt$18MagLifeMenuBoard3D[];
 #ifndef TARGET_PS2
 extern void *_vt$8MagLife0[];
@@ -140,7 +140,7 @@ extern "C" int func_0012CF3C(MagLifeMenuBoard3D *self) ASM_NOTHROW
 INCLUDE_ASM("asm/nonmatchings/mag/maglifemenu", func_0012CF3C);
 #endif
 
-extern "C" void MagLifeMenuSelLang__vfunc_09(MagLifeMenuSelLang *self, DogTexInfo *theTexInfo)
+extern "C" void init__18MagLifeMenuSelLangP10DogTexInfo(MagLifeMenuSelLang *self, DogTexInfo *theTexInfo)
 {
     MnuSelectLanguage *menu = self->getMenu();
     menu->m_scene = self->m_menuScene;
@@ -148,7 +148,7 @@ extern "C" void MagLifeMenuSelLang__vfunc_09(MagLifeMenuSelLang *self, DogTexInf
 }
 
 
-extern "C" int MagLifeMenuSelLang__vfunc_12(MagLifeMenuSelLang *self, BedPad *pad)
+extern "C" int processPad__18MagLifeMenuSelLangRC6BedPad(MagLifeMenuSelLang *self, BedPad *pad)
 {
     return func_001BDE58(self->getMenu(), pad);
 }
@@ -160,7 +160,7 @@ extern "C" void render__18MagLifeMenuSelLangP20tag_I3dRenderStage_s(MagLifeMenuS
 }
 
 
-extern "C" void MagLifeMenuItem__vfunc_09(MagLifeMenuItem *self, int arg1)
+extern "C" void init__15MagLifeMenuItemP10DogTexInfo(MagLifeMenuItem *self, int arg1)
 {
     MnuItem *menu = self->getMenu();
     menu->m_scene = (int)self->m_menuScene;
@@ -168,7 +168,7 @@ extern "C" void MagLifeMenuItem__vfunc_09(MagLifeMenuItem *self, int arg1)
 }
 
 
-extern "C" int MagLifeMenuItem__vfunc_12(MagLifeMenuItem *self, BedPad *pad)
+extern "C" int processPad__15MagLifeMenuItemRC6BedPad(MagLifeMenuItem *self, BedPad *pad)
 {
     return func_001B099C(self->getMenu(), pad);
 }
@@ -180,7 +180,7 @@ extern "C" void render__15MagLifeMenuItemP20tag_I3dRenderStage_s(MagLifeMenuItem
 }
 
 
-extern "C" void MagLifeMenuMap__vfunc_09(MagLifeMenuMap *self, int arg1)
+extern "C" void init__14MagLifeMenuMapP10DogTexInfo(MagLifeMenuMap *self, int arg1)
 {
     MnuMap *menu = self->getMenu();
     menu->m_scene = (int)self->m_menuScene;
@@ -188,7 +188,7 @@ extern "C" void MagLifeMenuMap__vfunc_09(MagLifeMenuMap *self, int arg1)
 }
 
 
-extern "C" int MagLifeMenuMap__vfunc_12(MagLifeMenuMap *self, BedPad *pad)
+extern "C" int processPad__14MagLifeMenuMapRC6BedPad(MagLifeMenuMap *self, BedPad *pad)
 {
     return exec__6MnuMapP6BedPad(self->getMenu(), pad);
 }
@@ -200,7 +200,7 @@ extern "C" void render__14MagLifeMenuMapP20tag_I3dRenderStage_s(MagLifeMenuMap *
 }
 
 
-extern "C" void MagLifeMenuStock__vfunc_09(MagLifeMenuStock *self, int arg1)
+extern "C" void init__16MagLifeMenuStockP10DogTexInfo(MagLifeMenuStock *self, int arg1)
 {
     MnuStock *menu = self->getMenu();
     menu->m_scene = (int)self->m_menuScene;
@@ -208,7 +208,7 @@ extern "C" void MagLifeMenuStock__vfunc_09(MagLifeMenuStock *self, int arg1)
 }
 
 
-extern "C" int MagLifeMenuStock__vfunc_12(MagLifeMenuStock *self, BedPad *pad)
+extern "C" int processPad__16MagLifeMenuStockRC6BedPad(MagLifeMenuStock *self, BedPad *pad)
 {
     return func_0019A740(self->getMenu(), pad);
 }
@@ -220,7 +220,7 @@ extern "C" void render__16MagLifeMenuStockP20tag_I3dRenderStage_s(MagLifeMenuSto
 }
 
 
-extern "C" void MagLifeMenuSave__vfunc_09(MagLifeMenuSave *self, int arg1)
+extern "C" void init__15MagLifeMenuSaveP10DogTexInfo(MagLifeMenuSave *self, int arg1)
 {
     MnuSvld *menu = self->getMenu();
     menu->m_scene = (int)self->m_menuScene;
@@ -228,7 +228,7 @@ extern "C" void MagLifeMenuSave__vfunc_09(MagLifeMenuSave *self, int arg1)
 }
 
 
-extern "C" void MagLifeMenuSave__vfunc_12(MagLifeMenuSave *self, BedPad *pad)
+extern "C" void processPad__15MagLifeMenuSaveRC6BedPad(MagLifeMenuSave *self, BedPad *pad)
 {
     func_001A5CC4(self->getMenu(), pad);
 }
@@ -240,7 +240,7 @@ extern "C" void render__15MagLifeMenuSaveP20tag_I3dRenderStage_s(MagLifeMenuSave
 }
 
 
-extern "C" void MagLifeMenuLoad__vfunc_09(MagLifeMenuLoad *self, int arg1)
+extern "C" void init__15MagLifeMenuLoadP10DogTexInfo(MagLifeMenuLoad *self, int arg1)
 {
     MnuSvld *menu = self->getMenu();
     menu->m_scene = (int)self->m_menuScene;
@@ -248,7 +248,7 @@ extern "C" void MagLifeMenuLoad__vfunc_09(MagLifeMenuLoad *self, int arg1)
 }
 
 
-extern "C" void MagLifeMenuLoad__vfunc_12(MagLifeMenuLoad *self, BedPad *pad)
+extern "C" void processPad__15MagLifeMenuLoadRC6BedPad(MagLifeMenuLoad *self, BedPad *pad)
 {
     func_001A5CC4(self->getMenu(), pad);
 }
@@ -260,7 +260,7 @@ extern "C" void render__15MagLifeMenuLoadP20tag_I3dRenderStage_s(MagLifeMenuLoad
 }
 
 
-extern "C" void MagLifeMenuOpt__vfunc_09(MagLifeMenuOpt *self, int arg1)
+extern "C" void init__14MagLifeMenuOptP10DogTexInfo(MagLifeMenuOpt *self, int arg1)
 {
     MnuOpt *menu = self->getMenu();
     menu->m_scene = (int)self->m_menuScene;
@@ -268,7 +268,7 @@ extern "C" void MagLifeMenuOpt__vfunc_09(MagLifeMenuOpt *self, int arg1)
 }
 
 
-extern "C" int MagLifeMenuOpt__vfunc_12(MagLifeMenuOpt *self, BedPad *pad)
+extern "C" int processPad__14MagLifeMenuOptRC6BedPad(MagLifeMenuOpt *self, BedPad *pad)
 {
     return func_001AB66C(self->getMenu(), pad);
 }
@@ -280,7 +280,7 @@ extern "C" void render__14MagLifeMenuOptP20tag_I3dRenderStage_s(MagLifeMenuOpt *
 }
 
 
-extern "C" void MagLifeMenuMovie__vfunc_09(MagLifeMenuMovie *self)
+extern "C" void init__16MagLifeMenuMovieP10DogTexInfo(MagLifeMenuMovie *self)
 {
     MnuMovie *menu = self->getMenu();
     menu->m_scene = (int)self->m_menuScene;
@@ -288,7 +288,7 @@ extern "C" void MagLifeMenuMovie__vfunc_09(MagLifeMenuMovie *self)
 }
 
 
-extern "C" int MagLifeMenuMovie__vfunc_12(MagLifeMenuMovie *self, BedPad *pad)
+extern "C" int processPad__16MagLifeMenuMovieRC6BedPad(MagLifeMenuMovie *self, BedPad *pad)
 {
     return func_001AE02C(self->getMenu(), pad);
 }
@@ -300,7 +300,7 @@ extern "C" void render__16MagLifeMenuMovieP20tag_I3dRenderStage_s(MagLifeMenuMov
 }
 
 
-extern "C" void MagLifeMenuTitle__vfunc_09(MagLifeMenuTitle *self, int arg1)
+extern "C" void init__16MagLifeMenuTitleP10DogTexInfo(MagLifeMenuTitle *self, int arg1)
 {
     MnuTitle *menu = self->getMenu();
     menu->m_scene = (int)self->m_menuScene;
@@ -308,7 +308,7 @@ extern "C" void MagLifeMenuTitle__vfunc_09(MagLifeMenuTitle *self, int arg1)
 }
 
 
-extern "C" int MagLifeMenuTitle__vfunc_12(MagLifeMenuTitle *self, BedPad *pad)
+extern "C" int processPad__16MagLifeMenuTitleRC6BedPad(MagLifeMenuTitle *self, BedPad *pad)
 {
     return func_001A92A0(self->getMenu(), pad);
 }
@@ -320,13 +320,13 @@ extern "C" void render__16MagLifeMenuTitleP20tag_I3dRenderStage_s(MagLifeMenuTit
 }
 
 
-extern "C" void MagLifeMenuMcd__vfunc_09(MagLifeMenuMcd *self)
+extern "C" void init__14MagLifeMenuMcdP10DogTexInfo(MagLifeMenuMcd *self)
 {
     func_001A134C(self->getMenu());
 }
 
 
-extern "C" int MagLifeMenuMcd__vfunc_12(MagLifeMenuMcd *self, BedPad *pad)
+extern "C" int processPad__14MagLifeMenuMcdRC6BedPad(MagLifeMenuMcd *self, BedPad *pad)
 {
     return func_001A1414(self->getMenu(), pad);
 }
@@ -358,7 +358,7 @@ extern "C" void func_0012D398(MagLifeMenuPBook *self)
     self->m_unk40 = 0;
 }
 
-extern "C" void MagLifeMenuPBook__vfunc_09(MagLifeMenuPBook *self, int arg1)
+extern "C" void init__16MagLifeMenuPBookP10DogTexInfo(MagLifeMenuPBook *self, int arg1)
 {
     MagPBookMenu *pbook = (MagPBookMenu *)self->m_pbook;
     MagPBookMenu *diary = (MagPBookMenu *)self->m_diary;
@@ -374,7 +374,7 @@ extern "C" void MagLifeMenuPBook__vfunc_09(MagLifeMenuPBook *self, int arg1)
     self->m_unk40->vfunc02(arg1);
 }
 
-extern "C" void MagLifeMenuPBook__vfunc_12(MagLifeMenuPBook *self)
+extern "C" void processPad__16MagLifeMenuPBookRC6BedPad(MagLifeMenuPBook *self)
 {
     self->m_unk40->vfunc05();
 }
@@ -384,7 +384,7 @@ extern "C" void render__16MagLifeMenuPBookP20tag_I3dRenderStage_s(MagLifeMenuPBo
     self->m_unk40->vfunc06();
 }
 
-extern "C" void MagLifeMenuNow__vfunc_09(MagLifeMenuNow *self, int arg1)
+extern "C" void init__14MagLifeMenuNowP10DogTexInfo(MagLifeMenuNow *self, int arg1)
 {
     MnuNow *menu = self->getMenu();
     menu->m_scene = (int)self->m_menuScene;
@@ -392,7 +392,7 @@ extern "C" void MagLifeMenuNow__vfunc_09(MagLifeMenuNow *self, int arg1)
 }
 
 
-extern "C" int MagLifeMenuNow__vfunc_12(MagLifeMenuNow *self, BedPad *pad)
+extern "C" int processPad__14MagLifeMenuNowRC6BedPad(MagLifeMenuNow *self, BedPad *pad)
 {
     return func_001AE600(self->getMenu(), (int)pad);
 }
@@ -434,14 +434,14 @@ extern "C" void func_0012D58C(MagLifeMenuBoard3D *self)
 extern "C" void MagLifeMenuBoard3D__vfunc_01(MagLifeMenuBoard3D *self, int arg1)
 {
     self->m_vtable = _vt$18MagLifeMenuBoard3D;
-    MagLifeMenuBoard3D__vfunc_10(self);
+    term__18MagLifeMenuBoard3D(self);
     self->m_vtable = (void *)_vt$8MagLife0;
     if (arg1 & 1) {
         return __builtin_delete(self);
     }
 }
 
-extern "C" void MagLifeMenuBoard3D__vfunc_09(MagLifeMenuBoard3D *self)
+extern "C" void init__18MagLifeMenuBoard3DP10DogTexInfo(MagLifeMenuBoard3D *self)
 {
     if (self->m_unk30 == 0) {
         ror_assert(D_002ECE90, 0x2E4, D_002ECEB8);
@@ -453,7 +453,7 @@ extern "C" void MagLifeMenuBoard3D__vfunc_09(MagLifeMenuBoard3D *self)
     p[1] = -1;
 }
 
-extern "C" void MagLifeMenuBoard3D__vfunc_10(MagLifeMenuBoard3D *self)
+extern "C" void term__18MagLifeMenuBoard3D(MagLifeMenuBoard3D *self)
 {
     if (self->m_unk50 >= 0) {
         if (self->m_unk30 == 0) {
@@ -466,13 +466,13 @@ extern "C" void MagLifeMenuBoard3D__vfunc_10(MagLifeMenuBoard3D *self)
 }
 
 
-extern "C" int MagLifeMenuBoard3D__vfunc_11(MagLifeMenuBoard3D *self)
+extern "C" int isInit__18MagLifeMenuBoard3D(MagLifeMenuBoard3D *self)
 {
     return (unsigned int) ~self->m_unk50 >> 0x1F;
 }
 
 
-extern "C" int MagLifeMenuBoard3D__vfunc_12(MagLifeMenuBoard3D *self, BedPad *pad)
+extern "C" int processPad__18MagLifeMenuBoard3DRC6BedPad(MagLifeMenuBoard3D *self, BedPad *pad)
 {
     int *p = &self->m_unk40;
     if (p[0] == 4) {
