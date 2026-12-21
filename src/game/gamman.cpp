@@ -2045,25 +2045,20 @@ extern "C" int func_001C6C28(GamMan *arg0)
 #ifdef NON_MATCHING
 extern "C" int func_001C6C38(GamMan *self)
 {
-    register int map PS2_REG("$5") = self->m_mapNo;
+    int map = self->m_mapNo;
     register int missing PS2_REG("$2") = -1;
     if (map == missing) {
         return missing;
     }
-    register unsigned int flags PS2_REG("$2") = self->m_sysFlg2;
-    flags &= 0x2000;
+    register unsigned int flags PS2_REG("$2") = self->m_sysFlg2 & 0x2000;
     if (flags != 0) {
-        goto unavailable;
+        return -1;
     }
-    {
-        register WrdRoom *info PS2_REG("$3") =
-            func_0017EA44(&D_00298EE0, map);
-        if (info != 0) {
-            return info->m_unk18[1];
-        }
+    WrdRoom *info = func_0017EA44(&D_00298EE0, map);
+    if (info == 0) {
+        return -1;
     }
-unavailable:
-    return -1;
+    return info->m_unk18[1];
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/game/gamman", func_001C6C38);

@@ -6,13 +6,13 @@ as NON_MATCHING with a `Blocker:` line; still not matched. Closest first: the
 top rows are for a stronger model, a second model family or the permuters.
 VU0/COP0 functions are in `notes/IMPOSSIBLE.md` instead.
 
-300 functions.
+299 functions.
 
 | edits | file | function | blocker | why here |
 |---:|---|---|---|---|
 | 1 | `unk/0020ED9C` | func_002107AC | sched: 1 edit; ee-gcc CSEs arg0<<2 across arg1!=1 branches into daddu v0,v1,0 instead of s | attempt.py: 4 tries without gain; Sektor lead 200->35: build/perm_off/unk/0020ED9C/func_002107AC/out/output-35-1/source.c; Sektor lead 200->75: build/perm_off/unk/0020ED9C/func_002107AC/out/output-75-1/source.c |
-| 2 | `game/gamman` | func_001C6C38 | bnel: The first early return uses a plain branch and the flags check lands one instruction | attempt.py: 4 tries without gain; skipped by 2 |
-| 2 | `game/gamman` | func_001CB520 | sched: GCC loads the quadword before forming the destination address. | skipped by 2 |
+| 2 | `game/gamman` | func_001C6C38 | regs: andi/bnez puts flags & 0x2000 in $v1 instead of $v0 (in-place & 0x2000 drops beql) | attempt.py: 4 tries without gain; attempt.py: 4 tries without gain; skipped by 2 |
+| 2 | `game/gamman` | func_001CB520 | sched: GCC loads the quadword before forming the destination address (2 edits) | skipped by 2 |
 | 2 | `game/gamman` | func_001CB57C | sched: GCC loads the quadword before forming the rotation destination address. | skipped by 2 |
 | 2 | `game/gamtrg` | func_001D8F04 |  | Sektor lead 500->400: build/perm_off/game/gamtrg/func_001D8F04/out/output-400-1/source.c |
 | 2 | `mag/maglifebwnctrl` | func_0012AB20 | sched: exact size 0x2CC and all relocations match; only the final target position and OID/ | attempt.py: 4 tries without gain; skipped by 2 |
@@ -113,7 +113,6 @@ VU0/COP0 functions are in `notes/IMPOSSIBLE.md` instead.
 | 7 | `unk/DwfMain` | func_0015DD74 | bnel: early m_unk3EC flags check folds 0x3EC(s1) without addiu a0,s1,0x3EC, omitting bnel+ | attempt.py: 4 tries without gain; skipped by 2 |
 | 7 | `unk/MnuPBook` | MnuPBook__vfunc_06 | sched?: the scheduler still moves the sp18 store ahead of sp20, and | Blocker commit |
 | 7 | `unk/WrdSrv` | func_0017CF0C | sched: 7 edits (5/227 differ): memset a0/a1 swap and node idx load in a2 vs v0 | attempt.py: 4 tries without gain; skipped by 2 |
-| 8 | `game/gamman` | func_001C574C | bnel: GCC folds the scene-mode comparisons into a shorter branch sequence. | skipped by 2 |
 | 8 | `mnu/mnudlg` | func_001A3568 | bnel: McdMan::getName inline branch and schedule differ | Blocker commit |
 | 8 | `mw/i3d` | func_0021A5B0 | sched: the outer group-loop reload is placed before the epilogue and the root pointer spil | attempt.py: 8 tries |
 | 8 | `mw/i3d` | func_0021AF50 | sched: the second quadword copy moves across the first angle comparison, and the minimum-a | attempt.py: 8 tries |
