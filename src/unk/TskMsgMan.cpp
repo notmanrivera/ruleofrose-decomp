@@ -3955,7 +3955,7 @@ INCLUDE_RODATA("asm/nonmatchings/unk/TskMsgMan", D_002FE588);
 
 INCLUDE_RODATA("asm/nonmatchings/unk/TskMsgMan", D_002FE590);
 
-// NON_MATCHING: 21/169 differ, 4 relocs differ, 15 edits
+// NON_MATCHING: 21/169 differ, 4 relocs differ, 16 edits (without the $17 pin: 60 with it)
 #ifdef NON_MATCHING
 extern "C" int movieReady04(int) asm("func_001928B8");
 extern "C" int movieEnd04(int) asm("func_00181780");
@@ -3965,7 +3965,7 @@ extern int D_0079A0C0;
 extern "C" int movieParam04(int, int, int, int, int, int) asm("func_001E6734");
 extern "C" int TskMovie__vfunc_04(TskMovie *arg0) {
     // The game keeps these member offsets in registers; offsetof keeps that.
-    register int movieOff PS2_REG("$17") = offsetof(MagScene, m_s2d_man);
+    int movieOff = offsetof(MagScene, m_s2d_man);
     int sceneOff = offsetof(MagSystem, m_scene);
     int actorOff = offsetof(GamMan, m_snd);
     int padOff = offsetof(MagSystem, m_pad_ref);
