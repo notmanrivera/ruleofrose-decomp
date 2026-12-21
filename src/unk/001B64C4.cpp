@@ -352,8 +352,6 @@ extern "C" void func_001BAFF4(MnuItemView *self)
 }
 #line 427
 
-// NON_MATCHING: 235/239 differ, 30 relocs differ (size 0x3BC, game 0x3C4), 77 edits
-#ifdef NON_MATCHING
 extern "C" void func_0018F1F4(MnuRpk *, int, int, int, int, int, int *, int *);
 extern "C" void func_0018F4A0(MnuRpk *, int, int, int *, int *);
 extern "C" int func_001A06D4(MnuSub104 *, int);
@@ -367,32 +365,29 @@ extern int D_00299970[];
 extern int D_002B6D70[];
 extern int D_002B6D90[];
 extern ScrMan D_007A4440;
-extern "C" int func_001BB12C(MnuItemView *arg0, int arg1)
+extern "C" int func_001BB12C(MnuItemView *self, int pad)
 {
-    register MnuItemView *self PS2_REG("$17") = arg0;
-    register int pad PS2_REG("$19") = arg1;
-    register int result PS2_REG("$20") = 0;
-    int res;
-    int i;
-    int buttons;
-    MnuSub104 *sel;
-    MnuRpk *rpk;
+    int result = 0;
 
     switch ((int)self->m_subState) {
-    case 0:
+    case 0: {
         self->m_subState = 1;
         self->m_selRes = -1;
-        sel = &self->m_select;
+        MnuSub104 *sel = &self->m_select;
         func_001A06E8(sel);
         func_001BAFF4(self);
-        buttons = 0;
-        for (i = 0; self->m_selItems[i] != -1; i++) {
+        int buttons = 0;
+        for (int i = 0;; i++) {
+            const MnuItemViewBase2 &items = *self;
+            if (items.m_selItems[i] == -1) {
+                break;
+            }
             buttons |= 1 << i;
         }
         sel->m_unk54 = 0x82;
         sel->m_unk58 = 0x64;
         sel->m_unk5C = 0x7FF8;
-        rpk = &self->m_rpk0;
+        MnuRpk *rpk = &self->m_rpk0;
         func_001A09B8(sel, (const char *)self->m_selLines, buttons | 0x40000);
         rpk->m_sprTbl[0x73].m_rgba[0] = 0;
         rpk->m_sprTbl[0x73].m_rgba[1] = 0;
@@ -403,17 +398,18 @@ extern "C" int func_001BB12C(MnuItemView *arg0, int arg1)
         func_0018F1F4(rpk, 0x75, 1, 0xA, 1, -1, D_002B6D70, D_002B6D90);
         func_0018F1F4(rpk, 0x76, 1, 0xA, 2, -1, D_002B6D70, D_002B6D90);
         func_0018F1F4(rpk, 0x77, 1, 0xA, 3, -1, D_002B6D70, D_002B6D90);
-        rpk->m_sprTbl[0x10].m_vis0C = 2;
-        rpk->m_sprTbl[0x0F].m_vis0C = 2;
-        rpk->m_sprTbl[0x52].m_vis0C = 2;
+        rpk->setSprVis0C(0x10, 2);
+        rpk->setSprVis0C(0x0F, 2);
+        rpk->setSprVis0C(0x52, 2);
         break;
+    }
     case 1:
         self->m_subState = 6;
         break;
-    case 6:
-        sel = &self->m_select;
+    case 6: {
+        MnuSub104 *sel = &self->m_select;
         func_001A06D4(sel, pad);
-        res = func_001A0BA0(sel);
+        int res = func_001A0BA0(sel);
         self->m_selRes = res;
         if (res >= 0) {
             func_0017F8FC(&D_007B2580, 4);
@@ -423,10 +419,12 @@ extern "C" int func_001BB12C(MnuItemView *arg0, int arg1)
             self->m_subState = 0xC;
         }
         break;
-    case 12:
-        res = self->m_selRes;
+    }
+    case 12: {
+        const MnuItemViewBase2 &view = *self;
+        int res = self->m_selRes;
         if (res >= 0) {
-            ((GamSysWork *)D_007A4440.m_varBufA)->m_unk44 = func_001D83D0(&D_007812C0, 0x63, self->m_selItems[res], 2);
+            ((GamSysWork *)D_007A4440.m_varBufA)->m_unk44 = func_001D83D0(&D_007812C0, 0x63, view.m_selItems[res], 2);
             ((GamSysWork *)D_007A4440.m_varBufA)->m_unk54 = 3;
             ((GamSysWork *)D_007A4440.m_varBufA)->m_unk58 = 1;
             result = 1;
@@ -435,8 +433,8 @@ extern "C" int func_001BB12C(MnuItemView *arg0, int arg1)
             self->m_subState = 1;
             self->m_state = prev;
         }
-        sel = &self->m_select;
-        rpk = &self->m_rpk0;
+        MnuSub104 *sel = &self->m_select;
+        MnuRpk *rpk = &self->m_rpk0;
         func_001A0BB8(sel);
         func_001A06D4(sel, pad);
         func_001A074C(sel);
@@ -445,16 +443,14 @@ extern "C" int func_001BB12C(MnuItemView *arg0, int arg1)
         func_0018F41C(rpk, 0x75, 6);
         func_0018F41C(rpk, 0x76, 6);
         func_0018F41C(rpk, 0x77, 6);
-        rpk->m_sprTbl[0x10].m_vis0C = 1;
-        rpk->m_sprTbl[0x0F].m_vis0C = 1;
-        rpk->m_sprTbl[0x52].m_vis0C = 1;
+        rpk->setSprVis0C(0x10, 1);
+        rpk->setSprVis0C(0x0F, 1);
+        rpk->setSprVis0C(0x52, 1);
         break;
+    }
     }
     return result;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/unk/001B64C4", func_001BB12C);
-#endif
 
 INCLUDE_ASM("asm/nonmatchings/unk/001B64C4", func_001BB4F0);
 

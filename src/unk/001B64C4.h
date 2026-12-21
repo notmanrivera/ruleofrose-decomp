@@ -9,43 +9,52 @@
 
 struct GamItemStock;
 
-struct MnuItemView {
+struct MnuItemViewBase1 {
     int m_unk00;                        // +0x0000
-    int m_unk04;                        // +0x0004
-    int m_curSlot;                      // +0x0008
-    int m_pad0C[2];                     // +0x000C..+0x0013
-    int m_choice0;                      // +0x0014
-    int m_pad18[2];                     // +0x0018..+0x001F
-    int m_selRes;                       // +0x0020
-    int m_unk24;                        // +0x0024
-    int m_choice1;                      // +0x0028
-    unsigned char m_pad2C[0x2C];        // +0x002C..+0x0057
-    int m_state;                        // +0x0058
-    unsigned int m_subState;            // +0x005C
-    int m_prevState[14];                // +0x0060..+0x0097
-    MnuRpk m_rpk0;                      // +0x0098..+0x0983
-    MnuRpk m_rpk1;                      // +0x0984..+0x126F
-    MnuRpk m_rpk2;                      // +0x1270..+0x1B5B
-    int m_unk1B5C;                      // +0x1B5C
-    int m_unk1B60;                      // +0x1B60
-    MnuSub104 m_select;                 // +0x1B64..+0x1C67
-    unsigned char m_pad1C68[0x778];     // +0x1C68..+0x23DF
-    int m_unk23E0;                      // +0x23E0
-    int m_pad23E4[13];                  // +0x23E4..+0x2417
-    int m_unk2418;                      // +0x2418
-    int m_pad241C[4];                   // +0x241C..+0x242B
-    int m_item13;                       // +0x242C
-    int m_item12;                       // +0x2430
-    GamItemStock *m_slotPtrs[14];            // +0x2434..+0x246B
-    int m_unk246C;                      // +0x246C
-    int m_unk2470;                      // +0x2470
-    int m_pad2474[6];                   // +0x2474..+0x248B
-    int m_unk248C;                      // +0x248C
-    int m_pad2490[5];                   // +0x2490..+0x24A3
-    unsigned char m_selLines[0x200];    // +0x24A4..+0x26A3
-    int m_selItems[23];                 // +0x26A4..+0x26FF
-    unsigned int m_texHandle;           // +0x2700
-    int m_fadeTimer;                    // +0x2704
+}; // size 0x4
+
+// The view proper, 4 bytes into MnuItemView: func_001BB12C reads m_selItems
+// through this base (this + 4). Offsets are from the base: add 4 for the
+// offset in MnuItemView.
+struct MnuItemViewBase2 {
+    int m_unk04;                        // +0x0000
+    int m_curSlot;                      // +0x0004
+    int m_pad0C[2];                     // +0x0008..+0x000F
+    int m_choice0;                      // +0x0010
+    int m_pad18[2];                     // +0x0014..+0x001B
+    int m_selRes;                       // +0x001C
+    int m_unk24;                        // +0x0020
+    int m_choice1;                      // +0x0024
+    unsigned char m_pad2C[0x2C];        // +0x0028..+0x0053
+    int m_state;                        // +0x0054
+    unsigned int m_subState;            // +0x0058
+    int m_prevState[14];                // +0x005C..+0x0093
+    MnuRpk m_rpk0;                      // +0x0094..+0x097F
+    MnuRpk m_rpk1;                      // +0x0980..+0x126B
+    MnuRpk m_rpk2;                      // +0x126C..+0x1B57
+    int m_unk1B5C;                      // +0x1B58
+    int m_unk1B60;                      // +0x1B5C
+    MnuSub104 m_select;                 // +0x1B60..+0x1C63
+    unsigned char m_pad1C68[0x778];     // +0x1C64..+0x23DB
+    int m_unk23E0;                      // +0x23DC
+    int m_pad23E4[13];                  // +0x23E0..+0x2413
+    int m_unk2418;                      // +0x2414
+    int m_pad241C[4];                   // +0x2418..+0x2427
+    int m_item13;                       // +0x2428
+    int m_item12;                       // +0x242C
+    GamItemStock *m_slotPtrs[14];            // +0x2430..+0x2467
+    int m_unk246C;                      // +0x2468
+    int m_unk2470;                      // +0x246C
+    int m_pad2474[6];                   // +0x2470..+0x2487
+    int m_unk248C;                      // +0x2488
+    int m_pad2490[5];                   // +0x248C..+0x249F
+    unsigned char m_selLines[0x200];    // +0x24A0..+0x269F
+    int m_selItems[23];                 // +0x26A0..+0x26FB
+    unsigned int m_texHandle;           // +0x26FC
+    int m_fadeTimer;                    // +0x2700
+}; // size 0x2704
+
+struct MnuItemView : public MnuItemViewBase1, public MnuItemViewBase2 {
 }; // size 0x2708
 
 STATIC_ASSERT(sizeof(MnuItemView) == 0x2708, MnuItemView_size);
