@@ -275,9 +275,9 @@ public:
     TskVec4 m_acc;                      // +0x40
     unsigned char m_pad50[0x8];
     int m_unk58;                        // +0x58
-    int m_unk5C;                        // +0x5C
-    float m_unk60;                      // +0x60
-    int m_unk64;                        // +0x64
+    int m_flg;                          // +0x5C
+    float m_lastStep;                   // +0x60: the last horizontal step (kept when the next is under 16)
+    int m_frame;                        // +0x64: frames since the start; the time is m_frame / 30
     unsigned char m_pad68[0x8];
     int (TskMovePhysic::*m_func)();     // +0x70
     unsigned char m_pad78[0x8];

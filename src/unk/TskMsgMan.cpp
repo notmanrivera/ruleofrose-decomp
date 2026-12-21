@@ -1892,7 +1892,7 @@ extern "C" void func_001EEAEC(TskMovePhysic *arg0, unsigned int arg1)
     arg0->m_acc.f[1] = 1.0f;
     arg0->m_acc.f[0] = s;
     arg0->m_acc.f[2] = cosf(arg0->m_vel.f[1]);
-    arg0->m_unk5C |= 1;
+    arg0->m_flg |= 1;
 }
 
 TskMovePhysic::~TskMovePhysic()
@@ -1956,9 +1956,9 @@ extern "C" int func_001EEC4C(TskMovePhysic *arg0) {
         var_v1 += 4;
     } while (var_a0 != -1);
     temp_s2 = &arg0->m_pos.f[0];
-    arg0->m_unk64 = (int) (arg0->m_unk64 + 1);
+    arg0->m_frame = (int) (arg0->m_frame + 1);
     func_001D05F4(&D_007812C0, arg0->m_oid, (float *)temp_s2);
-    temp_f21 = (float) arg0->m_unk64 / 30.0f;
+    temp_f21 = (float) arg0->m_frame / 30.0f;
     if (temp_f21 > 0.5f) {
         temp_f20 = ee_001EF0D8((int)arg0, temp_f21);
         var_f23 = temp_f20 - ee_001EF0D8((int)arg0, temp_f21 - 0.5f);
@@ -1972,10 +1972,10 @@ extern "C" int func_001EEC4C(TskMovePhysic *arg0) {
         var_f20 = ee_001EF100((int)arg0, temp_f21);
     }
     if (var_f20 < 16.0f) {
-        var_f20 = arg0->m_unk60;
+        var_f20 = arg0->m_lastStep;
     }
     temp_f22 = -var_f23;
-    arg0->m_unk60 = var_f20;
+    arg0->m_lastStep = var_f20;
     sp[0] = arg0->m_acc.f[0] * var_f20;
     sp[1] = arg0->m_acc.f[1] * temp_f22;
     sp[2] = arg0->m_acc.f[2] * var_f20;
@@ -2020,7 +2020,7 @@ extern "C" int func_001EEC4C(TskMovePhysic *arg0) {
         }
     }
     ee_001DB7CC((int)arg0->m_obj, temp_s2);
-    if (arg0->m_unk5C & 1) {
+    if (arg0->m_flg & 1) {
         var_a1 = 0;
         if (D_007812C0.m_pc != 0) {
             var_a1 = D_007812C0.m_pc->m_oid;
@@ -2037,7 +2037,7 @@ extern "C" int func_001EEC4C(TskMovePhysic *arg0) {
         if (ee_001F5350(arg0->m_oid, var_a1_2, 100.0f) != 0) {
 block_27:
             ee_001FAC60(var_a0_2, arg0->m_oid, 0, 0, 0x15, 0, 0);
-            arg0->m_unk5C = (int) (arg0->m_unk5C & ~1);
+            arg0->m_flg = (int) (arg0->m_flg & ~1);
         }
     }
     temp_v0 = ee_001D7F48(&D_007812C0, temp_s2, 0);
