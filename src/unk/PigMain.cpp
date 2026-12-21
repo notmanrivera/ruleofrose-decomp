@@ -477,11 +477,6 @@ extern "C" int func_0015ACA0(PigMain *self)
 
 // D_002F0D68..D_002F0D88: the end of unk/GotMain's .rodata now (config/splits_manual.tsv)
 
-// NON_MATCHING: 5/88 differ: the game loads the constant 1 before m_curState
-// (so the 1 fills the branch delay slot), and its first func_00169BAC call
-// loads dist before m_objStat.
-#ifdef NON_MATCHING
-extern "C" int Xiiii_func_001680A0(int, int, int) asm("func_001680A0");
 static inline int PigHasBit0(ACHRstat *s)
 {
     int v = s->m_damageFlg[0] & 1;
@@ -495,36 +490,34 @@ extern "C" int func_0015AD18(PigMain *self)
     }
     float dist;
     int mode;
-    int state = self->m_curState;
-    if (!PigHasBit0((ACHRstat *)self->m_objStat) && state != 1) {
+    int one = 1;
+    if (!PigHasBit0((ACHRstat *)self->m_objStat) && one != self->m_curState) {
         func_001DA228(static_cast<ACHRstat *>(self->m_objStat), 0x5F, &dist);
         mode = 1;
-        goto call_trg;
+    } else {
+        switch (D_006E9840.func_00118FEC()) {
+        case 2:
+        case 3:
+        case 7:
+            dist = 200.0f;
+            break;
+        case 6:
+            dist = 100.0f;
+            break;
+        case 0:
+        case 12:
+        default:
+            dist = 60.0f;
+            break;
+        }
+        mode = 0;
     }
-    switch (D_006E9840.func_00118FEC()) {
-    case 2:
-    case 3:
-    case 7:
-        dist = 200.0f;
-        break;
-    case 6:
-        dist = 100.0f;
-        break;
-    case 0:
-    case 12:
-    default:
-        dist = 60.0f;
-        break;
-    }
-    mode = 0;
-call_trg:
-    int r1 = func_00169BAC(dist, 3.1415926218032837f, mode, D_007812C0.m_pc ? D_007812C0.m_pc->m_oid : 0, (ACHRstat *)self->m_objStat);
-    int r2 = func_00169BAC(dist, 3.1415926218032837f, mode, D_007812C0.m_dog ? D_007812C0.m_dog->m_oid : 0, (ACHRstat *)self->m_objStat);
+    int pcOid = D_007812C0.m_pc ? D_007812C0.m_pc->m_oid : 0;
+    int r1 = func_00169BAC(dist, 3.1415926218032837f, mode, pcOid, (ACHRstat *)self->m_objStat);
+    int dogOid = D_007812C0.m_dog ? D_007812C0.m_dog->m_oid : 0;
+    int r2 = func_00169BAC(dist, 3.1415926218032837f, mode, dogOid, (ACHRstat *)self->m_objStat);
     return (r1 != 0) | (r2 != 0);
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/unk/PigMain", func_0015AD18);
-#endif
 
 extern "C" int func_0015AE78(PigMain *self)
 {
