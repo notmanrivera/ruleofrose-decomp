@@ -11,8 +11,8 @@
 extern "C" {
 float func_0022E958(void *theRoot);        // the motion's length in frames
 int func_0022B6F8(void *theRoot);           // its number of nodes
-void func_0022E960(void *theRoot, I3mPosture *theOut, int theFlags, float theTime);
-void func_0022F610(I3mPosture *theOut, I3mPosture *a, I3mPosture *b, float theRatio);
+void func_0022E960(void *theRoot, tag_I3mPosture_s *theOut, int theFlags, float theTime);   // as mw/i3d.h
+void func_0022F610(tag_I3mPosture_s *theOut, tag_I3mPosture_s *a, tag_I3mPosture_s *b, float theRatio);
 }
 
 // 0x0010737C: drops the motions whose data is gone; everything when the
