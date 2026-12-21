@@ -1,5 +1,6 @@
 #include "include_asm.h"
 #include "emy/emy.h"
+#include "unk/BdlMain.h"
 #include "unk/TskEnemyMoveClass.h"
 #include "game/gamtrg.h"
 #include "game/gamman.h"
@@ -28,21 +29,6 @@ struct BdlStateTable {
     unsigned char m_pad02[0xA];
     signed char *m_table;
 };
-
-
-
-struct BdlMain : EmyMain {
-    unsigned char m_unk204;             // +0x204
-    unsigned char m_unk205;             // +0x205
-    unsigned char m_pad206[2];          // +0x206..+0x207
-    int m_condFlags[6];                 // +0x208..+0x21F: the state table's row
-
-    ~BdlMain();
-    void updateState();
-    void execState();
-    int enterState();
-};
-STATIC_ASSERT(sizeof(BdlMain) == 0x220, BdlMain_size);
 
 struct BdlOutWalk : EmyOut {
     int m_unk38;                        // +0x38
