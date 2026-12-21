@@ -25,6 +25,7 @@
 #include "unk/EffMan.h"
 #include "unk/001D1BEC.h"
 #include "unk/0018BD94.h"
+#include "unk/001BE2CC.h"
 struct SndMan;
 extern "C" void func_00135B78(MagScene *);
 extern "C" void func_001E1FA4(GamSndMan *);
@@ -254,8 +255,6 @@ extern "C" int func_00191D20(S2dMes *, int, int);
 extern "C" int func_00191DC8(S2dMes *, int, int);
 extern "C" int func_00191ED0(S2dMes *, int);
 extern "C" int func_00191F98(S2dMes *, int);
-extern "C" int func_001BFFCC(int, int);
-extern "C" int func_001C020C(int, int);
 extern "C" int func_001BE084(int);
 extern "C" void func_001BDC54(int);
 extern "C" void func_0018BC18(char *, int);
@@ -293,10 +292,8 @@ extern "C" void GamSndMan__vfunc_01(void *, int);
 extern "C" void func_001DD3EC(GamTrgMan *, int);
 extern "C" void func_001E4540(GamSndMan *, char *, int);
 extern "C" void *bsearch(const void *, const void *, unsigned int, unsigned int, int (*)(const void *, const void *));
-extern "C" int func_001C0534(int, unsigned int);
 int cmpU16(unsigned short *, unsigned short *);   // unk/001BE2CC.cpp
 extern "C" ObjStat *func_001D2D00(GamMan *, unsigned int);
-extern "C" int func_001C0148(int, int);
 
 struct PcEffParam {
     int m_kind;

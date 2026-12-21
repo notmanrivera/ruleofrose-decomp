@@ -8,6 +8,7 @@
 #include "mw/i3dpacket.h"
 #include "bed/bedmemory.h"
 #include "sdk/stddef.h"
+#include "unk/001BE2CC.h"
 
 void heapFree(void *);
 
@@ -30,7 +31,6 @@ void func_001D3AC8(GamMan *, int);
 void func_001BEBEC(FntCanvas *, FntDataHdr *);
 int func_001BEDC0(FntCanvas *, unsigned char *, int, int, int);
 int func_001BEF24(FntCanvas *, int, int, int, int);
-int func_001BFFCC(FntCanvas *, int);
 }
 
 extern "C" int func_0018BD94(MnuRpk *arg0)
@@ -1144,7 +1144,6 @@ extern "C" int func_0018EC58(MnuRpk *arg0, unsigned char *arg1)
 // NON_MATCHING: 78/125 differ, 5 relocs differ (size 0x1F4, game 0x1FC), 56 edits
 #ifdef NON_MATCHING
 extern "C" void func_001BFF64(FntCanvas *, int);
-extern "C" int func_001C020C(FntCanvas *, int);
 extern "C" int func_001BF024(FntCanvas *, int, int, int);
 extern "C" void func_0018ED44(MnuRpk *arg0, MnuSprElem *arg1, unsigned char *arg2, int arg3, int arg4)
 {
