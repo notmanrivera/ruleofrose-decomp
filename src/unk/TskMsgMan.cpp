@@ -15,6 +15,55 @@
 #include "game/gamtrg.h"
 #include "unk/S2dMan.h"
 #include "snd/sndman.h"
+extern "C" int func_001913C4(S2dBg *, int, const char *);
+extern "C" void func_0019143C(S2dBg *, int, int);
+extern "C" void func_00191478(S2dBg *, int, int);
+static inline S2dBg *getS2dBg(MagScene *scene)
+{
+    return &scene->m_unk418C0.m_bg;
+}
+static inline int s2dBgStart(S2dBg *p)
+{
+    int ret;
+    if (p->m_loadState == 0) {
+        p->m_loadState = 1;
+        ret = 1;
+    } else {
+        ret = 0;
+    }
+    return ret;
+}
+static inline int s2dBgNext(S2dBg *p)
+{
+    int ret;
+    if (p->m_loadState == 2) {
+        p->m_loadState = 3;
+        ret = 1;
+    } else {
+        ret = 0;
+    }
+    return ret;
+}
+static inline bool s2dBgIsState(S2dBg *p, unsigned int v)
+{
+    return p->m_loadState == v;
+}
+static inline bool isState5(int v)
+{
+    return v == 5;
+}
+static inline void s2dBgFinish(S2dBg *p)
+{
+    if (p->m_loadState == 5) {
+        p->m_loadState = 6;
+    }
+}
+static inline void s2dBgFinishWait(S2dBg *p)
+{
+    if (p->m_loadState == 6) {
+        p->m_loadState = 7;
+    }
+}
 struct SndMan;
 extern "C" int func_001EAF00(TskMoveTypeGen *);
 extern "C" int func_001EE7F0(unsigned int, unsigned short, float, float, int *, int, float);
@@ -125,7 +174,6 @@ static inline DogActor *getDogActor(MagScene *scene, int idx)
 {
     return &scene->m_actor[idx];
 }
-extern "C" void Xv_func_001E6734(int, int, int, int, int, int) asm("func_001E6734");
 struct GamHitInfo {
     int unk00;
     int unk04;
@@ -3492,59 +3540,52 @@ block_43: return 0;
 INCLUDE_ASM("asm/nonmatchings/unk/TskMsgMan", func_001F2F0C);
 #endif
 
-// NON_MATCHING: 132/141 differ, 10 relocs differ (size 0x234, game 0x244), 58 edits
-#ifdef NON_MATCHING
-struct MsgState34 { char pad[0x93C]; int state; };
-struct MsgOwner34 { char pad[0x42260]; MsgState34 msg; };
-extern MsgOwner34 owner34 asm("D_006FBD80");
-extern "C" void msgStart34(MsgState34 *, int, int) asm("func_001913C4");
-extern "C" void msgEnd34(MsgState34 *, int, int) asm("func_0019143C");
-extern "C" void msgWait34(MsgState34 *, int, int) asm("func_00191478");
-static inline int start34(MsgState34 *p) { int r; if(p->state != 0) { r = 0; } else { r = 1; p->state = 1; } return r; }
-static inline int next34(MsgState34 *p) { int r; if(p->state != 2) { r = 0; } else { r = 1; p->state = 3; } return r; }
-static inline MsgState34 *get34(MsgOwner34 *p) { return &p->msg; }
-static inline int check34(MsgState34 *p, int v) { return (p->state ^ v) == 0; }
-static inline void finish34(MsgState34 *p) { if(p->state == 5) p->state = 6; }
-static inline void finishWait34(MsgState34 *p) { if(p->state == 6) p->state = 7; }
-extern "C" int func_001F34C8(int arg0) {
-    switch (M2C_FIELD(arg0, int *, 0x10)) {
-    case 202: break;
+extern "C" int func_001F34C8(TskFrameFunc *arg0)
+{
+    switch (arg0->m_step) {
     case 100:
-        if(start34(get34(&owner34)) == 1) M2C_FIELD(arg0, int *, 0x10) = 101;
+        if (s2dBgStart(getS2dBg(&D_006FBD80)) == 1) {
+            arg0->m_step = 101;
+        }
         break;
     case 101:
-        if (check34(get34(&owner34), 2)) {
-            msgStart34(get34(&owner34), 0, arg0 + 0x20);
-            M2C_FIELD(arg0, int *, 0x10) = 102;
+        if (s2dBgIsState(getS2dBg(&D_006FBD80), 2)) {
+            func_001913C4(getS2dBg(&D_006FBD80), 0, (const char *)arg0->m_param.i);
+            arg0->m_step = 102;
         }
         break;
     case 102:
-        if(next34(get34(&owner34)) == 1) M2C_FIELD(arg0, int *, 0x10) = 103;
+        if (s2dBgNext(getS2dBg(&D_006FBD80)) == 1) {
+            arg0->m_step = 103;
+        }
         break;
     case 103:
-        if ((D_0073E91C ^ 5) == 0) M2C_FIELD(arg0, int *, 0x10) = 104;
+        if (isState5(D_0073E91C)) {
+            arg0->m_step = 104;
+        }
         break;
     case 104:
-        finish34(get34(&owner34));
-        msgEnd34(get34(&owner34), 0, M2C_FIELD(arg0, int *, 0x44));
+        s2dBgFinish(getS2dBg(&D_006FBD80));
+        func_0019143C(getS2dBg(&D_006FBD80), 0, arg0->m_param.i[9]);
         return 1;
+    case 105:
+        break;
     case 200:
-        msgWait34(get34(&owner34), 0, M2C_FIELD(arg0, int *, 0x44));
-        M2C_FIELD(arg0, int *, 0x10) = 201;
-        M2C_FIELD(arg0, int *, 0x14) = M2C_FIELD(arg0, int *, 0x44);
+        func_00191478(getS2dBg(&D_006FBD80), 0, arg0->m_param.i[9]);
+        arg0->m_cnt = arg0->m_param.i[9];
+        arg0->m_step = 201;
         break;
     case 201:
-        if(M2C_FIELD(arg0, int *, 0x14)-- <= 0) {
-            finishWait34(get34(&owner34));
+        if (arg0->m_cnt-- <= 0) {
+            s2dBgFinishWait(getS2dBg(&D_006FBD80));
             return 1;
         }
+        break;
+    case 202:
         break;
     }
     return 0;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/unk/TskMsgMan", func_001F34C8);
-#endif
 
 extern "C" int func_001F370C(TskFrameFunc *arg0)
 {
@@ -3930,7 +3971,7 @@ extern "C" void func_001F438C(TskMovie *arg0, const char *arg1)
     int off = 0x18E00;
     int v = 1;
     *(void **)arg0 = vtbl_TskMovie;
-    Xv_func_001E6734((int)&D_007812C0 + off, 0x1D, 1, 0x40, 0, -1);
+    func_001E6734((GamSndMan *)((int)&D_007812C0 + off), 0x1D, 1, 0x40, 0, -1);
     func_0017F5E8(&D_007B2580, 8);
     arg0->m_unk04 = 0;
     char *s = arg0->m_fileName;
