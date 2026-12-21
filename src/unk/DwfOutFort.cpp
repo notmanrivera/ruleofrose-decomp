@@ -272,7 +272,7 @@ extern "C" int func_00161F28(DwfOutIrritate *self)
 INCLUDE_ASM("asm/nonmatchings/unk/DwfOutFort", func_00161F28);
 #endif
 
-// NON_MATCHING: 138/156 differ, 15 relocs differ (size 0x270, game 0x27C), 30 edits
+// NON_MATCHING: 135/156 differ, 15 relocs differ (size 0x270, game 0x27C), 29 edits
 #ifdef NON_MATCHING
 extern char D_006FBD80[];
 struct DwfDeadEffParam {
@@ -303,12 +303,17 @@ extern "C" void DwfOutDead__vfunc_02(DwfOutDead *self)
     int off = 0x837E0;
 
     int type = ((EmyMainVtbl3 *)self->m_owner)->getType();
-    if (type == 1) {
-        self->m_unk38 = type;
-    } else if (type == 0) {
-        self->m_unk38 = 0;
-    } else if (type == 2) {
-        self->m_unk38 = type;
+    if (type != 1) {
+        bool isZero = type == 0;
+        if (!isZero) {
+            if (type == 2) {
+                self->m_unk38 = type;
+            }
+        } else {
+            self->m_unk38 = 0;
+        }
+    } else {
+        self->m_unk38 = 1;
     }
     func_001D890C((ACHRstat *)self->m_objStat, pos);
     float y = func_001D7DE4(&D_007812C0, pos);
