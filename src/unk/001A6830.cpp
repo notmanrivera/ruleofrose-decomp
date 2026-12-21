@@ -55,8 +55,6 @@ extern "C" int func_0018FBB0(SprTexture *, int);
 extern "C" int func_0018FEBC(SprTexture *);
 extern "C" int func_001A066C(MnuSub104 *);
 extern "C" void func_001A0684(MnuSub104 *, int);
-extern "C" void func_001A1244();
-extern "C" void func_001A12A8(MnuMcd *, int);
 extern "C" void func_001A59B8(MnuSvld *);
 extern "C" void func_001A5A34(MnuSvld *, int);
 extern "C" void func_001A5AF4(MnuSvld *, int);
@@ -219,7 +217,7 @@ extern "C" void func_001A90EC(MnuTitle *arg0)
 {
     MnuSvld *svld = &arg0->m_svld;
 
-    func_001A1244();
+    func_001A1244(&arg0->m_mcd);
     func_001A59B8((MnuSvld *)svld);
     svld->m_isLoad = 0;
     func_001AB474((MnuOpt *)&arg0->m_opt);
@@ -241,7 +239,7 @@ extern "C" void func_001A9150(MnuTitle *arg0, int arg1)
     func_001A0684((MnuSub104 *)&arg0->m_sub4C68, 2);
     func_001AB4E0((MnuOpt *)&arg0->m_opt, 2);
     func_001A5A34((MnuSvld *)&arg0->m_svld, 2);
-    func_001A12A8((MnuMcd *)arg0, 2);
+    func_001A12A8(&arg0->m_mcd, 2);
     if (arg1 & 1) {
         return operator delete(arg0);
     }

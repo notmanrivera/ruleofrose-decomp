@@ -73,6 +73,11 @@ struct MnuMcd : public MnuMcdBase1, public MnuMcdBase2 {
     ~MnuMcd() asm("func_001A12A8");
 }; // size 0x1400
 
+// The same constructor and destructor called as plain functions, by code that
+// builds or tears down an MnuMcd by hand (theFlags: gcc 2.96's delete flags).
+extern "C" void func_001A1244(MnuMcd *self);
+extern "C" void func_001A12A8(MnuMcd *self, int theFlags);
+
 struct MnuDlgObjBase1 {
     int m_open;                         // +0x000
     unsigned char m_pad04[0x38];        // +0x004..0x03B

@@ -1,11 +1,9 @@
 #include "include_asm.h"
+#include "mnu/mnudlg.h"
 // Translated mechanically from m2c drafts: only what matches byte for byte.
-extern "C" int func_001A1244(...);
-extern "C" int func_001A12A8(...);
 extern "C" void func_00215998(int, int);
-extern "C" int X_func_00260110(...) asm("scePrintf");
-extern "C" int X_s(...) asm("s");
-extern int D_002D9E80;
+// The memory card menu object that func_00215998 builds and tears down.
+extern MnuMcd D_002D9E80;
 
 INCLUDE_RODATA("asm/nonmatchings/unk/002155F4", D_00301720);
 
@@ -45,10 +43,10 @@ extern "C" void func_00215998(int arg0, int arg1)
 {
     if (arg1 == 0xFFFF) {
         if (arg0 == 1) {
-            func_001A1244((int)&D_002D9E80);
+            func_001A1244(&D_002D9E80);
         }
         if (arg0 == 0) {
-            func_001A12A8((int)&D_002D9E80, 2);
+            func_001A12A8(&D_002D9E80, 2);
         }
     }
 }
