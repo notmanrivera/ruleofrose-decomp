@@ -2014,3 +2014,5 @@ __11PLScenePlay = 0x001F8F70; // type:func size:0x14
 __10MagLifeBwn = 0x00125AA4; // type:func size:0x130
 // constructors with no arguments: each stores its class's own vtable (Duet 2026-12)
 __12MagLifeNoise = 0x00130DA4; // type:func size:0x3C
+// constructors with no arguments: each stores its class's own vtable (Duet 2026-12)
+__11MagLifeTest = 0x0013114C; // type:func size:0x38

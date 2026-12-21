@@ -36,7 +36,7 @@ struct MagLifeBase {
 struct MagLifeTest : public MagLifeBase {
     int m_unk80;
     int m_unk84;
-    MagLifeTest() asm("func_0013114C");
+    MagLifeTest();
 };
 extern "C" void func_0011A888(MagLifeTest *);
 extern "C" char _vt$11MagLifeTest[];
