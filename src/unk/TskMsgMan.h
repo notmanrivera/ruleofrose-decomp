@@ -69,7 +69,7 @@ public:
     void (TskMoveTypeGen::*m_func)();   // +0x7C
     int m_unk84;                        // +0x84
     unsigned char m_pad88[0x8];
-    TskVec4 m_unk90;                    // +0x90
+    TskVec4 m_lastPos;                  // +0x90: the last position that passed the hit test (func_001EAB54)
     float m_unkA0;                      // +0xA0
     int m_unkA4;                        // +0xA4
     unsigned int m_flg;                 // +0xA8
