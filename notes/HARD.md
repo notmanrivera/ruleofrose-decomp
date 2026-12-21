@@ -166,13 +166,12 @@ VU0/COP0 functions are in `notes/IMPOSSIBLE.md` instead.
 | 15 | `unk/ClrMain` | func_0014F72C |  | Sektor lead 245->120: build/perm_off/unk/ClrMain/func_0014F72C/out/output-120-1/source.c; Sektor lead 245->120: build/perm_off/unk/ClrMain/func_0014F72C/out/output-120-1/source.c |
 | 15 | `unk/MnuDiary` | func_0019A054 | sched: typed calls preserve the page tests, but the final texture check uses an extra inst | Sektor lead 660->650: build/perm_off/unk/MnuDiary/func_0019A054/out/output-650-1/source.c; Sektor lead 660->650: build/perm_off/unk/MnuDiary/func_0019A054/out/output-650-1/source.c |
 | 16 | `unk/EffWater1` | EffWater3__vfunc_02 | sched: sixteen instruction edits and one relocation difference remain in the fog delta sub | skipped by 2 |
-| 16 | `unk/PigMain` | func_0015B8B8 | size: early m_damageFlg check omits lw v1, 0(a0) before & 8 and reloads at & 16, and PigHa | attempt.py: 8 tries; attempt.py: 4 tries without gain |
+| 16 | `unk/PigMain` | func_0015B8B8 | size: early m_damageFlg check omits lw v1, 0(a0) before & 8 and reloads at & 16, and PigHa | attempt.py: 8 tries; attempt.py: 4 tries without gain; skipped by 2 |
 | 16 | `unk/TskMsgMan` | func_001EAB54 |  | Sektor lead 1200->1000: build/perm_off/unk/TskMsgMan/func_001EAB54/out/output-1000-1/source.c; Sektor lead 1200->845: build/perm_off/unk/TskMsgMan/func_001EAB54/out/output-845-1/source.c |
 | 17 | `game/gamman` | func_001C845C |  | skipped by 2; Sektor lead 545->325: build/perm_off/game/gamman/func_001C845C/out/output-325-1/source.c |
 | 17 | `mag/maglifebwn` | func_00123BB8 | regs: saved register allocation for the cell arrays and their copy loops differs, adding a | attempt.py: 4 tries without gain; skipped by 2 |
 | 17 | `mag/magscenefocus` | func_00141184 | sched: 17 edits (23/262 differ, exact 0x418); sched2 interleaves colTmp swc1 into paired l | attempt.py: 4 tries without gain |
 | 17 | `mcd/mcdman` | func_00187788 |  | Sektor lead 1390->1045: build/perm_off/mcd/mcdman/func_00187788/out/output-1045-1/source.c; Sektor lead 1390->485: build/perm_off/mcd/mcdman/func_00187788/out/output-485-1/source.c |
-| 17 | `mnu/mnusvld` | func_001A8730 |  | Sektor lead 520->280: build/perm_off/mnu/mnusvld/func_001A8730/out/output-280-1/source.c |
 | 17 | `mw/i3d` | func_0021DB90 | sched: The clip-test call, axis calculation, and coordinate loads are scheduled differentl | attempt.py: 7 tries |
 | 18 | `mnu/mnudlg` | func_001A1574 |  | Sektor lead 1335->385: build/perm_off/mnu/mnudlg/func_001A1574/out/output-385-1/source.c |
 | 18 | `unk/DwfOutAtkFar` | DwfOutStared__vfunc_03 | bnel?: beql/beqz delay slot, xori 0xA2E, divu reg swap | Sektor lead 635->375: build/perm_off/unk/DwfOutAtkFar/DwfOutStared__vfunc_03/out/output-375-1/source.c; Sektor lead 635->375: build/perm_off/unk/DwfOutAtkFar/DwfOutStared__vfunc_03/out/output-375-1/source.c |
@@ -210,7 +209,7 @@ VU0/COP0 functions are in `notes/IMPOSSIBLE.md` instead.
 | 26 | `unk/MnuDiary` | MnuDiary__vfunc_06 |  | Sektor lead 445->175: build/perm_off/unk/MnuDiary/MnuDiary__vfunc_06/out/output-175-1/source.c |
 | 27 | `game/gamman` | func_001C8A28 | size: The typed stock iterator path omits temporaries that the target stores on the stack. | Blocker commit |
 | 27 | `game/gamsnd` | func_001E1FA4 | other?: reset-loop addressing and pool cleanup | Blocker commit |
-| 27 | `unk/PigMain` | PigOutTackle__vfunc_03 | regs: constant 1 allocates to s2 instead of s0 because m_unk38 = 1 uses hoisted 1 instead  | attempt.py: 8 tries; attempt.py: 4 tries without gain |
+| 27 | `unk/PigMain` | PigOutTackle__vfunc_03 | regs: constant 1 allocates to s2 instead of s0 because m_unk38 = 1 uses hoisted 1 instead  | attempt.py: 8 tries; attempt.py: 4 tries without gain; skipped by 2 |
 | 27 | `unk/TskMsgMan` | TskMoveTypeRound__vfunc_04 | sched: m_func delta/D_007812C0 hoisting, bnel at func_001D8ADC, and addiu+sq at m_pos | attempt.py: 4 tries without gain; skipped by 2 |
 | 28 | `unk/001693A4` | func_00169BAC | regs: exact size; eight instruction positions differ in the target vector address register | skipped by 2 |
 | 28 | `utl/utlgame` | func_0010376C | regs: p keeps 8 refs (prio 0.73 vs 0.44) so p/oid/&unk40 stay in $s2/$s3/$s4; game also st | Blocker commit |
@@ -276,6 +275,7 @@ VU0/COP0 functions are in `notes/IMPOSSIBLE.md` instead.
 | 95 | `unk/MnuDiary` | func_0019DCBC | size: quantity formatting and its blank-text branches compile shorter than the original. | Blocker commit |
 | 96 | `game/gamsnd` | func_001E5E58 | sched?: command dispatch load and store scheduling | Blocker commit |
 | 96 | `game/gamsnd` | func_001E7A20 | other?: current-task stack storage without volatile | Blocker commit |
+| 96 | `mnu/mnusvld` | func_001A8E84 | size: compiler eliminates empty 2-iter loops (and dirty mask) and case 1 in m_subStep swit | Blocker commit |
 | 97 | `game/gamman` | func_001CA38C | size: missing break 0 trap and -0xB0 stack frame | Blocker commit |
 | 97 | `unk/001A6830` | func_001AF5E0 | size: The sprite initialization and quantity formatting loop emits 12 fewer instructions,  | attempt.py: 8 tries |
 | 99 | `game/gamsnd` | func_001E1920 | other?: fade message setup and snapshot addressing | Blocker commit |

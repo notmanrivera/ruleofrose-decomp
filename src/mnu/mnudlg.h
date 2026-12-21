@@ -106,4 +106,6 @@ struct MnuDlgObj : public MnuDlgObjBase1, public MnuDlgObjBase2 {
 typedef char MnuMcd_size_check[sizeof(MnuMcd) == 0x1400 ? 1 : -1];
 typedef char MnuDlgObj_size_check[sizeof(MnuDlgObj) == 0x874 ? 1 : -1];
 
+extern "C" void func_001A1B8C(MnuMcd *arg0, const char *dir, const char *file, int size, void *buf, int, void *);
+
 #endif

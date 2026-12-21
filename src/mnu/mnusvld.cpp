@@ -16,7 +16,6 @@ extern "C" void func_001A1C08(MnuMcd *, const char *, int, void *, int, void *);
 extern "C" void func_001A7498(MnuSvld *, int, unsigned int) ASM_NOTHROW;
 extern "C" void func_001A6968(MnuSvld *, int, char *);
 extern "C" void func_001A6AB8(MnuSvld *, int, char *);
-extern "C" void func_001A1B8C(MnuMcd *, const char *, const char *, int, void *, int, void *);
 extern "C" int func_001A1658(MnuMcd *, int);
 extern "C" int func_0018C6C4(MnuRpk *, int, int);
 #ifdef NON_MATCHING

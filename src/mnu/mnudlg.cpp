@@ -584,7 +584,7 @@ extern "C" int func_001A1B54(MnuMcd *arg0, BedPad *arg1)
     return 0;
 }
 
-extern "C" void func_001A1B8C(MnuMcd *arg0, const char *dir, const char *file, int size, int buf)
+extern "C" void func_001A1B8C(MnuMcd *arg0, const char *dir, const char *file, int size, void *buf, int, void *)
 {
     if (dir == 0) {
         arg0->m_dirName[0] = 0;
@@ -597,7 +597,7 @@ extern "C" void func_001A1B8C(MnuMcd *arg0, const char *dir, const char *file, i
         strcpy(arg0->m_fileName, file);
     }
     arg0->m_saveSize = size;
-    arg0->m_saveBuf = buf;
+    arg0->m_saveBuf = (int)buf;
 }
 
 extern "C" void func_001A1C08(MnuMcd *arg0, const char *dir, int size, int buf)
