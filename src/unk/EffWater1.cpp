@@ -1365,7 +1365,7 @@ extern "C" int EffWater3__vfunc_02(EffWater3 *arg0, EffWater3Arg *arg1)
         rect.m_far = target6 - old6;
         rect.m_color[1] = c0 - old1;
         rect.m_color[0] = c0 - old0;
-        func_00143EEC((HfmObj3 *)D_00298E08, (float *)&rect, 0);
+        func_00143EEC(D_00298E08, (float *)&rect, 0);
     }
     D_00298E1C++;
     return 1;

@@ -616,56 +616,43 @@ extern "C" int func_001727EC()
 
 // NON_MATCHING: 93/98 differ, 3 relocs differ (size 0x188, game 0x194), 33 edits
 #ifdef NON_MATCHING
-struct FogParam2934 {
-    float r, g, b, a;
-    float unk10, unk14, unk18, unk1C;
-} __attribute__((aligned(8)));
-struct FogHolder2934 {
-    char pad[0x2AB00];
-    FogParam2934 fog;
-};
-// MagSystem D_006E9840 is declared in mag/magsystem.h, which this file
-// cannot include yet: its local copies of DogVector and DogActor collide
-// with the real ones. Same type as the header's declaration.
-class MagSystem;
-extern MagSystem D_006E9840;
-extern FogHolder2934 X_2934_D_006FBD80 asm("D_006FBD80");
+extern MagScene D_006FBD80;
 
 extern "C" void func_00172934(int arg0, int arg1)
 {
-    FogParam2934 src = X_2934_D_006FBD80.fog;
+    MagFogParam src = D_006FBD80.m_fogBlock.m_base;
     Fog3Entry *e = D_00298E18;
-    FogParam2934 dst;
-    dst.unk10 = src.unk10 * e->unk04;
-    float d = src.unk1C - src.unk14;
-    dst.unk14 = src.unk14 + d * e->unk08;
-    dst.unk18 = src.unk18 * e->unk04;
-    dst.unk1C = src.unk1C * e->unk10;
-    dst.r = (float)e->r / 255.0f;
-    dst.g = (float)e->g / 255.0f;
-    dst.b = (float)e->b / 255.0f;
-    dst.a = 0.0f;
+    MagFogParam dst;
+    dst.m_near = src.m_near * e->unk04;
+    float d = src.m_max - src.m_min;
+    dst.m_min = src.m_min + d * e->unk08;
+    dst.m_far = src.m_far * e->unk04;
+    dst.m_max = src.m_max * e->unk10;
+    dst.m_color[0] = (float)e->r / 255.0f;
+    dst.m_color[1] = (float)e->g / 255.0f;
+    dst.m_color[2] = (float)e->b / 255.0f;
+    dst.m_color[3] = 0.0f;
     if (arg0 != 0) {
-        dst.unk10 -= src.unk10;
-        dst.unk14 -= src.unk14;
-        dst.unk18 -= src.unk18;
-        dst.unk1C -= src.unk1C;
-        dst.r -= src.r;
-        dst.g -= src.g;
-        dst.b -= src.b;
-        dst.a -= src.a;
+        dst.m_near -= src.m_near;
+        dst.m_min -= src.m_min;
+        dst.m_far -= src.m_far;
+        dst.m_max -= src.m_max;
+        dst.m_color[0] -= src.m_color[0];
+        dst.m_color[1] -= src.m_color[1];
+        dst.m_color[2] -= src.m_color[2];
+        dst.m_color[3] -= src.m_color[3];
     } else {
-        dst.unk10 = src.unk10 - dst.unk10;
-        dst.unk14 = src.unk14 - dst.unk14;
-        dst.unk18 = src.unk18 - dst.unk18;
-        dst.unk1C = src.unk1C - dst.unk1C;
-        dst.r = src.r - dst.r;
-        dst.g = src.g - dst.g;
-        dst.b = src.b - dst.b;
-        dst.a = src.a - dst.a;
+        dst.m_near = src.m_near - dst.m_near;
+        dst.m_min = src.m_min - dst.m_min;
+        dst.m_far = src.m_far - dst.m_far;
+        dst.m_max = src.m_max - dst.m_max;
+        dst.m_color[0] = src.m_color[0] - dst.m_color[0];
+        dst.m_color[1] = src.m_color[1] - dst.m_color[1];
+        dst.m_color[2] = src.m_color[2] - dst.m_color[2];
+        dst.m_color[3] = src.m_color[3] - dst.m_color[3];
     }
     unsigned int off2 = offsetof(MagSystem, m_scene);
-    func_00143EEC((HfmObj3 *)((char *)&D_006E9840 + off2), (float *)&dst, arg1);
+    func_00143EEC((MagScene *)((char *)&D_006E9840 + off2), (float *)&dst, arg1);
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/unk/EffFire1", func_00172934);

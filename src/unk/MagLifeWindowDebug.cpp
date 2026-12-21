@@ -3,8 +3,6 @@
 #include "mag/magsystem.h"
 #include "mag/maglifebwn.h"
 #include "unk/MagLifeWindowDebug.h"
-struct HfmSub { u_long64 a; u_long64 b; };
-struct HfmLocal { HfmSub sub; float f[4]; };
 extern "C" int __13MagLifeWindow(int);
 extern int _vt$18MagLifeWindowDebug;
 #define M2C_FIELD(expr, type, offset) (*(type)((char *)(expr) + (offset)))
@@ -23,65 +21,66 @@ extern int D_00727AE4;
 extern int D_00727B0C;
 extern int D_00727B1C;
 
-extern "C" void func_00143D3C(int arg0, HfmSub *arg1, int arg2, float f0, float f1, float f2, float f3)
+extern "C" void func_00143D3C(int arg0, const MagFogParam *arg1, int arg2, float f0, float f1, float f2, float f3)
 {
-    HfmLocal local;
+    MagFogParam local;
 
-    local.sub = *arg1;
-    local.f[0] = f0;
-    local.f[1] = f1;
-    local.f[2] = f2;
-    local.f[3] = f3;
-    func_00143D7C((HfmObj3 *)arg0, (HfmRect3 *)&local, arg2);
+    local.m_w[0] = arg1->m_w[0];
+    local.m_w[1] = arg1->m_w[1];
+    local.m_near = f0;
+    local.m_min = f1;
+    local.m_far = f2;
+    local.m_max = f3;
+    func_00143D7C((MagScene *)arg0, &local, arg2);
 }
 
-extern "C" void func_00143D7C(HfmObj3 *arg0, HfmRect3 *arg1, int arg2)
+extern "C" void func_00143D7C(MagScene *arg0, MagFogParam *arg1, int arg2)
 {
-    HfmRect3 *p = &arg0->rect;
+    MagFogParam *p = &arg0->m_fogBlock.m_to;
 
     if (arg2 > 0) {
-        arg0->saved = arg0->prev;
-        arg0->rect = *arg1;
-        arg0->unk64 = arg2;
-        arg0->unk60 = 0;
+        arg0->m_fogBlock.m_from = arg0->m_fogBlock.m_cur;
+        arg0->m_fogBlock.m_to = *arg1;
+        arg0->m_fogBlock.m_frames = arg2;
+        arg0->m_fogBlock.m_frame = 0;
         return;
     }
-    arg0->rect = *arg1;
-    arg0->prev = *p;
-    arg0->unk64 = 0;
-    arg0->unk60 = 0;
+    arg0->m_fogBlock.m_to = *arg1;
+    arg0->m_fogBlock.m_cur = *p;
+    arg0->m_fogBlock.m_frames = 0;
+    arg0->m_fogBlock.m_frame = 0;
 }
 
-extern "C" void func_00143EEC(HfmObj3 *arg0, float *arg1, int arg2)
+extern "C" void func_00143EEC(MagScene *arg0, float *arg1, int arg2)
 {
-    HfmRect3 local = arg0->rect;
-    local.f[0] += arg1[0];
-    local.f[1] += arg1[1];
-    local.f[2] += arg1[2];
-    local.f[3] += arg1[3];
-    local.f[4] += arg1[4];
-    local.f[5] += arg1[5];
-    local.f[6] += arg1[6];
-    local.f[7] += arg1[7];
+    MagFogParam local = arg0->m_fogBlock.m_to;
+    local.m_color[0] += arg1[0];
+    local.m_color[1] += arg1[1];
+    local.m_color[2] += arg1[2];
+    local.m_color[3] += arg1[3];
+    local.m_near += arg1[4];
+    local.m_min += arg1[5];
+    local.m_far += arg1[6];
+    local.m_max += arg1[7];
     func_00143D7C(arg0, &local, arg2);
 }
 
-extern "C" void func_00143FD0(HfmObj3 *arg0)
+extern "C" void func_00143FD0(MagScene *arg0)
 {
-    if (arg0->unk60 < arg0->unk64) {
-        arg0->unk60++;
-        if (arg0->unk60 < arg0->unk64) {
-            float t = (float)arg0->unk60 / (float)arg0->unk64;
-            arg0->prev.f[0] = arg0->saved.f[0] + (arg0->rect.f[0] - arg0->saved.f[0]) * t;
-            arg0->prev.f[1] = arg0->saved.f[1] + (arg0->rect.f[1] - arg0->saved.f[1]) * t;
-            arg0->prev.f[2] = arg0->saved.f[2] + (arg0->rect.f[2] - arg0->saved.f[2]) * t;
-            arg0->prev.f[3] = arg0->saved.f[3] + (arg0->rect.f[3] - arg0->saved.f[3]) * t;
-            arg0->prev.f[5] = arg0->saved.f[5] + (arg0->rect.f[5] - arg0->saved.f[5]) * t;
-            arg0->prev.f[4] = arg0->saved.f[4] + (arg0->rect.f[4] - arg0->saved.f[4]) * t;
-            arg0->prev.f[7] = arg0->saved.f[7] + (arg0->rect.f[7] - arg0->saved.f[7]) * t;
-            arg0->prev.f[6] = arg0->saved.f[6] + (arg0->rect.f[6] - arg0->saved.f[6]) * t;
+    if (arg0->m_fogBlock.m_frame < arg0->m_fogBlock.m_frames) {
+        arg0->m_fogBlock.m_frame++;
+        if (arg0->m_fogBlock.m_frame < arg0->m_fogBlock.m_frames) {
+            float t = (float)arg0->m_fogBlock.m_frame / (float)arg0->m_fogBlock.m_frames;
+            arg0->m_fogBlock.m_cur.m_color[0] = arg0->m_fogBlock.m_from.m_color[0] + (arg0->m_fogBlock.m_to.m_color[0] - arg0->m_fogBlock.m_from.m_color[0]) * t;
+            arg0->m_fogBlock.m_cur.m_color[1] = arg0->m_fogBlock.m_from.m_color[1] + (arg0->m_fogBlock.m_to.m_color[1] - arg0->m_fogBlock.m_from.m_color[1]) * t;
+            arg0->m_fogBlock.m_cur.m_color[2] = arg0->m_fogBlock.m_from.m_color[2] + (arg0->m_fogBlock.m_to.m_color[2] - arg0->m_fogBlock.m_from.m_color[2]) * t;
+            arg0->m_fogBlock.m_cur.m_color[3] = arg0->m_fogBlock.m_from.m_color[3] + (arg0->m_fogBlock.m_to.m_color[3] - arg0->m_fogBlock.m_from.m_color[3]) * t;
+            arg0->m_fogBlock.m_cur.m_min = arg0->m_fogBlock.m_from.m_min + (arg0->m_fogBlock.m_to.m_min - arg0->m_fogBlock.m_from.m_min) * t;
+            arg0->m_fogBlock.m_cur.m_near = arg0->m_fogBlock.m_from.m_near + (arg0->m_fogBlock.m_to.m_near - arg0->m_fogBlock.m_from.m_near) * t;
+            arg0->m_fogBlock.m_cur.m_max = arg0->m_fogBlock.m_from.m_max + (arg0->m_fogBlock.m_to.m_max - arg0->m_fogBlock.m_from.m_max) * t;
+            arg0->m_fogBlock.m_cur.m_far = arg0->m_fogBlock.m_from.m_far + (arg0->m_fogBlock.m_to.m_far - arg0->m_fogBlock.m_from.m_far) * t;
         } else {
-            arg0->prev = arg0->rect;
+            arg0->m_fogBlock.m_cur = arg0->m_fogBlock.m_to;
         }
     }
 }

@@ -3727,7 +3727,7 @@ extern "C" int func_001F3C44(TskFrameFunc *arg0)
         stack[5] = f5;
         stack[6] = f6;
         stack[7] = f7;
-        func_00143D7C((HfmObj3 *)D_006E9840.getScene(), (HfmRect3 *)stack, 0);
+        func_00143D7C(D_006E9840.getScene(), (MagFogParam *)stack, 0);
         arg0->m_cnt++;
         return 0;
     }

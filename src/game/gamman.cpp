@@ -1909,8 +1909,8 @@ extern "C" void func_001C651C(GamMan *arg0)
         char *target = base + i * (int)sizeof(GamElem22540);
         i = i * (int)sizeof(GamElem22540) + off;
         target += off;
-        func_00143D7C((HfmObj3 *)(p + (int)offsetof(MagSystem, m_scene)), (HfmRect3 *)target, 0);
-        reinterpret_cast<GamElem22540 *>(base + i)->m_val = -1.0f;
+        func_00143D7C((MagScene *)(p + (int)offsetof(MagSystem, m_scene)), (MagFogParam *)target, 0);
+        reinterpret_cast<MagFogParam *>(base + i)->m_color[0] = -1.0f;
     }
 }
 
