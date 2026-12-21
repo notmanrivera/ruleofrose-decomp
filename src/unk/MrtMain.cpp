@@ -40,7 +40,7 @@ MrtMain::~MrtMain()
     m_vtbl = &_vt$7MrtMain;
 }
 
-extern "C" void MrtMain__vfunc_04(MrtMain *self)
+extern "C" void think__7MrtMain(MrtMain *self)
 {
     if (self->m_thinkEnable == 0) {
         return;
