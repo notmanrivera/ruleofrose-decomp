@@ -71,6 +71,7 @@ VU0/COP0 functions are in `notes/IMPOSSIBLE.md` instead.
 | 4 | `mw/i3d` | func_0022BAE8 | sched: loop entry branches differently and offset addition uses a different destination re | attempt.py: 4 tries without gain |
 | 4 | `mw/i3d` | func_0022E840 | sched: the second keyframe lookup delay slot uses the node move instead of the time-table  | attempt.py: 4 tries without gain |
 | 4 | `unk/Eff0` | EffBg1__vfunc_02 | sched: sll ,,4 vs addiu ,-0x6800 delay slot on D_006E9800.alloc (improved 10->4 edits, exa | attempt.py: 4 tries without gain |
+| 4 | `unk/EffLight2` | EffFindItem1__vfunc_08 | sched: the output pointer move and position pointer addiu around the second matrix load ar | attempt.py: 4 tries without gain |
 | 4 | `unk/EffWater1` | renderPreMain__9EffWater1PQ24Eff011RENDERPARAM | regs?: the color's x and y loads get each other's float registers. All 576 | Blocker commit |
 | 4 | `unk/HfmMain` | func_00148620 | sched: self->m_step = 2 scheduled after jal func_001694CC using $v1 instead of before jal  | Blocker commit |
 | 5 | `mag/maglifefadekey` | MagLifeFader__vfunc_02 | regs: next/-1 constants swapped ($v1/$v0); sltiu from int compare temp fixed | Sektor lead 225->25: build/perm_off/mag/maglifefadekey/MagLifeFader__vfunc_02/out/output-25-1/source.c; Sektor lead 225->25: build/perm_off/mag/maglifefadekey/MagLifeFader__vfunc_02/out/output-25-1/source.c |
@@ -176,25 +177,25 @@ VU0/COP0 functions are in `notes/IMPOSSIBLE.md` instead.
 | 19 | `mw/i3d` | func_0021F0D8 | sched: packet cursor increments and 128-bit stores are ordered differently, and the stack  | attempt.py: 8 tries |
 | 19 | `mw/i3d` | func_00224A30 | sched: packet allocation, callback setup, and register restores are scheduled differently; | attempt.py: 8 tries |
 | 19 | `mw/i3d` | func_00230160 | sched: the unit constant loads and channel-mask update differ in placement and register us | attempt.py: 8 tries |
+| 19 | `unk/EffLight2` | EffLight1__vfunc_08 | regs: the entry packet argument remains in a3 rather than s3, leaving one instruction miss | attempt.py: 4 tries without gain |
 | 20 | `unk/001A6830` | func_001AA248 | sched: The confirmation switch and sound call still differ in branch scheduling, with regi | attempt.py: 8 tries |
 | 20 | `unk/001A6830` | func_001ADCD8 | bnel?: D_007B2060 + 4 uses register addu and case 4 branch uses beql | Blocker commit |
 | 20 | `unk/0020ED9C` | func_00214BCC | size: 0x48 vs 0x58 (-4 insns); game emits 4 chained daddu copies of &D_007B4920[arg0] with | attempt.py: 4 tries without gain; Sektor lead 535->270: build/perm_off/unk/0020ED9C/func_00214BCC/out/output-270-1/source.c |
 | 20 | `unk/EffFire1` | EffFog2__vfunc_05 |  | Sektor lead 155->95: build/perm_off/unk/EffFire1/EffFog2__vfunc_05/out/output-95-1/source.c; Sektor lead 155->95: build/perm_off/unk/EffFire1/EffFog2__vfunc_05/out/output-95-1/source.c |
 | 20 | `unk/EffLight2` | EffGeneric1__vfunc_02 | bnel: first BedPfh::getFileTop(0) m_top check emits bnel with lh 0xE(v0) instead of bnez w | Blocker commit |
-| 20 | `unk/EffLight2` | EffLight1__vfunc_08 | regs: arg3 register assignment ( vs ) and scale/flags regalloc | attempt.py: 4 tries without gain |
 | 20 | `unk/FshMain` | func_001562AC | bnel: ours picks bnel with the switch's lui in the delay slot where the game has a plain b | attempt.py: 4 tries without gain |
 | 20 | `unk/TskMsgMan` | func_001EF184 |  | Sektor lead 1175->905: build/perm_off/unk/TskMsgMan/func_001EF184/out/output-905-1/source.c; Sektor lead 1175->875: build/perm_off/unk/TskMsgMan/func_001EF184/out/output-875-1/source.c |
 | 20 | `unk/WrdSrv` | func_0017DD5C |  | Sektor lead 875->590: build/perm_off/unk/WrdSrv/func_0017DD5C/out/output-590-1/source.c |
 | 21 | `game/gamman` | func_001D1410 | size: both setHide calls fold the actor address into one addition, leaving the function 8  | attempt.py: 8 tries; attempt.py: 4 tries without gain |
 | 21 | `mag/maglifebwnctrl` | func_0012AB20 | regs: &pos hoisted to fp instead of loop-local s7 and return block order | Blocker commit |
 | 21 | `unk/001BE2CC` | func_001C02F8 |  | Sektor lead 445->275: build/perm_off/unk/001BE2CC/func_001C02F8/out/output-275-1/source.c |
-| 21 | `unk/EffLight2` | EffFindItem1__vfunc_08 | regs: arg3 uses a0 across loop instead of s3, shifting regs and causing bnel | Blocker commit |
 | 21 | `unk/EffLight2` | renderPreMain__11EffGeneric1PQ24Eff011RENDERPARAM | regs: exact size 0x4C8 and 21 edits (22/306 differ); loop counter i gets s1 instead of s4  | Blocker commit |
 | 22 | `mag/maglifebwn` | func_00125014 | regs?: actorPos base in s1, sub/load schedule | Blocker commit |
 | 22 | `mag/maglifemenu` | func_0012CF3C | hi16?: %hi(D_00298318) hoisted to s1 across ror_assert | Blocker commit |
 | 22 | `mw/i3d` | func_00218D40 | other: compiler does not emit plzcw | Blocker commit |
 | 22 | `mw/i3d` | func_0022C328 | sched: GCC reorders the header loads and offset stores and reuses two stack loads from the | attempt.py: 8 tries |
 | 22 | `unk/TskMtnMove` | func_001E9614 | regs: exact size 0x420 (20/264 differ, 22 edits); s4/s5 swap between sp60 and sp40 pointer | Blocker commit |
+| 23 | `unk/EffLight2` | func_001733CC | sched: 23 instruction edits and a relocation difference remain in the matrix and color cop | attempt.py: 4 tries without gain |
 | 23 | `unk/EventTestTask` | func_00217260 | sched: 20/611 differ (23 edits, exact 0x98C); case 1 flag-bit toggle allocates $a1/$v1/$a0 | attempt.py: 4 tries without gain |
 | 23 | `unk/FshMain` | FshOutWalk__vfunc_03 | bnel: case 0 ABS_F x/z distance check emits direct branch instead of v0 boolean materializ | attempt.py: 4 tries without gain |
 | 23 | `unk/TskMsgMan` | func_001EC940 |  | Sektor lead 180->60: build/perm_off/unk/TskMsgMan/func_001EC940/out/output-60-1/source.c |
@@ -256,7 +257,6 @@ VU0/COP0 functions are in `notes/IMPOSSIBLE.md` instead.
 | 50 | `unk/001A6830` | func_001AB04C | size: The menu mask loop emits seven fewer instructions, and the page-selection switch sti | attempt.py: 8 tries |
 | 50 | `unk/EffLight2` | EffLight3__vfunc_02 | sched: 70 edits (exact 0x5c0 size); copyLights(group) inline leaves extra else-if(group==3 | Blocker commit |
 | 51 | `unk/001A6830` | func_001B05EC | other?: first if-arm strength-reduces (i + 0x30) * 0x154 | Blocker commit |
-| 52 | `unk/EffLight2` | func_001733CC | sched: mat/color/scale/v scheduling and float register order | attempt.py: 4 tries without gain |
 | 53 | `game/gamman` | func_001C812C | sched: The item copy uses a stack temporary and the target uses aligned half-record loads. | Blocker commit |
 | 53 | `unk/SctLayer` | func_0017BB50 | sched: 53 edits (51/360 differ, exact 0x5a0 size, 0 relocs differ); float scheduling inter | Blocker commit |
 | 54 | `unk/FshMain` | func_00157230 | sched: s6/s7 swap between D_007812C0 and 0x4D0, f0/f20 loop dist scheduling around sinf/co | attempt.py: 4 tries without gain |

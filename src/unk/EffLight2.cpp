@@ -1425,28 +1425,61 @@ extern "C" void render__12EffFindItem1PQ24Eff011RENDERPARAM(EffFindItem1 *self)
     }
 }
 
-// NON_MATCHING: 105/165 differ, 12 relocs differ (size 0x294, game 0x298), 21 edits
+// NON_MATCHING: 2/166 differ, 4 edits
 #ifdef NON_MATCHING
+struct EffFindItemTable {
+    int m_values[8];
+};
+
+extern const EffFindItemTable D_002F2A18;
+extern const EffFindItemTable D_002F2A38;
+
 extern "C" int EffFindItem1__vfunc_08(EffFindItem1 *self, EffRenderParam *arg1, int arg2, int arg3)
 {
-    int i;
-    const unsigned int tbl1[8] = { 2, 3, 4, 8, 10, 12, 14, 0 };
-    const int tbl2[8] = { 0, 1, 2, 3, 2, 1, 0, -1 };
-    for (i = 0; tbl2[i] != -1; i++) {
-        if (tbl1[i] >= self->m_phase) {
+    register int startPacket PS2_REG("$19") = arg3;
+    register int i PS2_REG("$16");
+    const EffFindItemTable tbl1 = D_002F2A18;
+    const EffFindItemTable tbl2 = D_002F2A38;
+    register EffFindItem1 *effect PS2_REG("$20") = self;
+    for (i = 0; tbl2.m_values[i] != -1; i++) {
+        if ((unsigned int)tbl1.m_values[i] >= effect->m_phase) {
             break;
         }
     }
-    int s3 = func_0021B5A0(func_0021B550(arg3, 0x42, 0x48), arg1->m_unk08);
-    s3 = func_0021B4F8(s3, func_0021B260(arg2, tbl2[i]));
+    int s3 = func_0021B5A0(func_0021B550(startPacket, 0x42, 0x48), arg1->m_unk08);
+    register const int *selected PS2_REG("$2") = &tbl2.m_values[i];
+    s3 = func_0021B4F8(s3, func_0021B260(arg2, *selected));
     int q = arg1->m_unk08;
     EffVec4A8 vec = D_002F28C0;
     s3 = func_0021E488(func_0021E5A0(s3, q, 1), &vec);
-    EffCamView *cam = (EffCamView *)(D_00298E08 + 0x2AB70);
+    DogEntityEx *cam = &((MagScene *)D_00298E08)->m_soundTransform;
     cam->transform();
-    EffMat4 mat = cam->m_mat;
-    EffVec4A8 scale = D_002F2A60;
-    func_0016FF78(&vec, &self->m_pos, mat.m[3], self->m_zBias);
+    EffMat4 mat;
+    EffVec4A8 scale;
+    register long long firstPair PS2_REG("$3") = *(long long *)&cam->m_mat[0][0];
+    register float bias PS2_REG("$f12") = effect->m_zBias;
+    register const EffVec4A8 *scaleSource PS2_REG("$2") = &D_002F2A60;
+    *(long long *)&mat.m[0][0] = firstPair;
+    firstPair = *(long long *)&cam->m_mat[0][2];
+    register EffVec4A8 *out PS2_REG("$4") = &vec;
+    register long long scaleLow PS2_REG("$7") = *(const long long *)&scaleSource->x;
+    register long long scaleHigh PS2_REG("$8") = *(const long long *)&scaleSource->z;
+    *(long long *)&mat.m[0][2] = firstPair;
+    register long long pair PS2_REG("$2") = *(long long *)&cam->m_mat[1][0];
+    *(long long *)&mat.m[1][0] = pair;
+    pair = *(long long *)&cam->m_mat[1][2];
+    *(long long *)&mat.m[1][2] = pair;
+    pair = *(long long *)&cam->m_mat[2][0];
+    *(long long *)&mat.m[2][0] = pair;
+    pair = *(long long *)&cam->m_mat[2][2];
+    *(long long *)&mat.m[2][2] = pair;
+    pair = *(long long *)&cam->m_mat[3][0];
+    *(long long *)&mat.m[3][0] = pair;
+    pair = *(long long *)&cam->m_mat[3][2];
+    *(long long *)&scale.x = scaleLow;
+    *(long long *)&mat.m[3][2] = pair;
+    *(long long *)&scale.z = scaleHigh;
+    func_0016FF78(out, &effect->m_pos, mat.m[3], bias);
     func_00237A40(&mat, &mat, &scale);
     EffVec4A8 color = D_002F2A70;
     return func_0021E688(func_0021E690(func_0021E428(s3, &mat), &vec, &color));
