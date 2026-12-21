@@ -455,8 +455,6 @@ extern "C" void func_001BEBC4(void *self, int theFlags)
     }
 }
 
-// NON_MATCHING: 18/113 differ, 18 edits
-#ifdef NON_MATCHING
 extern "C" void func_001BEBEC(FntCanvas *arg0, FntDataHdr *arg1)
 {
     if (arg1 == 0) {
@@ -476,6 +474,7 @@ extern "C" void func_001BEBEC(FntCanvas *arg0, FntDataHdr *arg1)
     if (p->m_flagBytes[3] & 4) {
         arg0->m_glyphCount = arg0->m_glyphCount - 0xDE0;
     }
+    long off;
     arg0->m_codeTbl = 0;
     arg0->m_metricTbl = 0;
     arg0->m_bmpTbl = 0;
@@ -483,18 +482,24 @@ extern "C" void func_001BEBEC(FntCanvas *arg0, FntDataHdr *arg1)
     arg0->m_hasMetrics = 0;
 
     if (p->m_codeTblOff != 0) {
-        register long off PS2_REG("$5") = p->m_codeTblOff;
-        arg0->m_codeTbl = (int)(off + (int)arg0->m_fnt + 4);
+        off = p->m_codeTblOff;
+        off += (int)arg0->m_fnt;
+        off += 4;
+        arg0->m_codeTbl = (int)off;
     }
     if (p->m_metricTblOff != 0) {
-        register long off PS2_REG("$5") = p->m_metricTblOff;
-        arg0->m_metricTbl = (int)(off + (int)arg0->m_fnt + 4);
+        off = p->m_metricTblOff;
+        off += (int)arg0->m_fnt;
+        off += 4;
+        arg0->m_metricTbl = (int)off;
         arg0->m_useProp = 1;
         arg0->m_hasMetrics = 1;
     }
     if (p->m_bmpTblOff != 0) {
-        register long off PS2_REG("$5") = p->m_bmpTblOff;
-        arg0->m_bmpTbl = (int)(off + (int)arg0->m_fnt + 4);
+        off = p->m_bmpTblOff;
+        off += (int)arg0->m_fnt;
+        off += 4;
+        arg0->m_bmpTbl = (int)off;
     }
 
     int a = 0;
@@ -512,9 +517,6 @@ extern "C" void func_001BEBEC(FntCanvas *arg0, FntDataHdr *arg1)
     arg0->m_glyphBytes = glyphSize;
     arg0->m_totalBmpSize = glyphSize * count;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/unk/001BE2CC", func_001BEBEC);
-#endif
 
 extern "C" int func_001BEDB0()
 {
