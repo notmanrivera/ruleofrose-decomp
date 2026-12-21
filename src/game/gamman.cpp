@@ -4047,22 +4047,18 @@ extern "C" void func_001CB520(GamMan *self, float *position)
 INCLUDE_ASM("asm/nonmatchings/game/gamman", func_001CB520);
 #endif
 
-// NON_MATCHING: 4/23 differ, 2 edits
-#ifdef NON_MATCHING
 extern "C" void func_001CB57C(GamMan *self, float *rotation)
 {
     ACHRstat *actor = self->m_pc;
     if (actor != 0) {
         func_001D8A8C(actor, rotation);
-        register unsigned int address PS2_REG("$2") = offsetof(GamMan, m_pcRot);
-        address += reinterpret_cast<unsigned int>(self);
-        register u_long128 data PS2_REG("$6") = *reinterpret_cast<u_long128 *>(rotation);
-        *reinterpret_cast<u_long128 *>(address) = data;
+        register u_long128 *dst PS2_REG("$2") = (u_long128 *)self->m_pcRot;
+        do {
+            register u_long128 tmp PS2_REG("$6") = *(u_long128 *)rotation;
+            *dst = tmp;
+        } while (0);
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/gamman", func_001CB57C);
-#endif
 
 extern "C" void func_001CB5D8(GamMan *arg0, int kind, void *data)
 {
