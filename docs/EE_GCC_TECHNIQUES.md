@@ -263,6 +263,29 @@ drafts; the commit named has the case.
   `__builtin_trap()` for `break 0` (not supported), copying a parameter to a
   local or pinning the copy (the compiler removes it).
 
+Second round, same day (GamMan aligned to 64, then the drafts it moved):
+
+- **Class alignment shows in member addresses.** The game reads
+  `m_unk22470[i].m_unk04` as `(this + 0x34) + (0x22440 + i * 0x30)`: the array
+  offset is cut at a multiple of the class's alignment (0x22440 = 64 * 0x891)
+  and the rest goes to the base. An odd "one element earlier" base is a hint
+  to try `ALIGNED(64)` (or 16) on the class, not raw offsets. After such a
+  change, measure every draft of the includers again: several fell from 13-20
+  edits to 2-9 with no other work.
+- Destination computed before a float call (`a[i].f = g();`): put the call in
+  an inline getter that stores the result in a local and returns it.
+- `a = b = c = 0.0f` keeps 0.0 in a float register; separate stores of 0.0f
+  use `$zero`.
+- Early `if (x != 7) return 0;` against `if (x == 7) { ... return 1; }
+  return 0;`: same test, different layout of the last `return`.
+- One `long` for the function, updated in steps (`off = p->x; off += base;
+  off += 4;`), separates the 64-bit sum from its truncation.
+- An argument with a ternary goes in its own local before the call.
+- A constant in a local before `a && b` is loaded ahead of `b`'s field.
+- A clamp or min that needs a register of its own: an inline function.
+- When a function that held `double` constants becomes C++, delete its
+  `INCLUDE_RODATA` lines, or match.py reports `.rodata` too long.
+
 ## What closed each blocker kind (commit log, 2026-11-24 to 12-13)
 
 Compiled by a read-only Sonnet pass over the `Technique:` (889) and
