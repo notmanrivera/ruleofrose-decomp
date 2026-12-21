@@ -36,12 +36,6 @@ extern int _vt$9BdsOutWin;
 extern int _vt$12BdsOutStared;
 extern int _vt$10BdsOutDead;
 
-struct BdsVtblEntry {
-    short m_delta;
-    short m_pad;
-    int m_fn;
-};
-
 struct BdsStateTable {
     unsigned char m_unk00;
     unsigned char m_count;
@@ -268,18 +262,18 @@ void BdsMain::execState()
 {
     BdsMain *self = this;
     EmyOut *curOut;
-    BdsVtblEntry *vt;
+    EmyMemFn *vt;
 
     if (self->m_stateChanged != 0) {
         curOut = self->m_curOut;
-        vt = (BdsVtblEntry *)&((EmyOutVtbl *)curOut->m_vtbl)->m_exit;
-        ((void (*)(void *))vt->m_fn)((char *)curOut + vt->m_delta);
-        vt = (BdsVtblEntry *)&((EmyMainVtbl *)self->m_vtbl)->m_vfunc2;
-        ((void (*)(void *))vt->m_fn)((char *)self + vt->m_delta);
+        vt = (EmyMemFn *)&((EmyOutVtbl *)curOut->m_vtbl)->m_exit;
+        ((void (*)(void *))vt->m_pfn)((char *)curOut + vt->m_delta);
+        vt = (EmyMemFn *)&((EmyMainVtbl *)self->m_vtbl)->m_vfunc2;
+        ((void (*)(void *))vt->m_pfn)((char *)self + vt->m_delta);
     }
     curOut = self->m_curOut;
-    vt = (BdsVtblEntry *)&((EmyOutVtbl *)curOut->m_vtbl)->m_exec;
-    self->m_nextState = ((int (*)(void *))vt->m_fn)((char *)curOut + vt->m_delta);
+    vt = (EmyMemFn *)&((EmyOutVtbl *)curOut->m_vtbl)->m_exec;
+    self->m_nextState = ((int (*)(void *))vt->m_pfn)((char *)curOut + vt->m_delta);
 }
 
 static inline bool BdsStateBelowLimit(int state) { return state < 7; }
@@ -289,7 +283,7 @@ int BdsMain::enterState()
     BdsMain *self = this;
     int cur;
     EmyOut *obj;
-    BdsVtblEntry *vt;
+    EmyMemFn *vt;
     BdsStateTable *tbl;
     unsigned char count;
     register signed char *base PS2_REG("$7");
@@ -298,8 +292,8 @@ int BdsMain::enterState()
     if (BdsStateBelowLimit(cur) && (cur > 0)) {
         obj = self->m_outs[cur];
         self->m_curOut = obj;
-        vt = (BdsVtblEntry *)&((EmyOutVtbl *)obj->m_vtbl)->m_enter;
-        ((void (*)(void *))vt->m_fn)((char *)obj + vt->m_delta);
+        vt = (EmyMemFn *)&((EmyOutVtbl *)obj->m_vtbl)->m_enter;
+        ((void (*)(void *))vt->m_pfn)((char *)obj + vt->m_delta);
     }
     tbl = (BdsStateTable *)self->m_stateTable;
     count = tbl->m_count;
@@ -500,11 +494,11 @@ extern "C" void func_0014A814(BdsOutWalk *self, int state)
 void BdsOutStared::enter()
 {
     BdsOutStared *self = this;
-    BdsVtblEntry *vt;
+    EmyMemFn *vt;
 
     self->m_step = 0;
-    vt = (BdsVtblEntry *)&((EmyOutVtbl *)self->m_vtbl)->m_exec;
-    ((int (*)(void *))vt->m_fn)((char *)self + vt->m_delta);
+    vt = (EmyMemFn *)&((EmyOutVtbl *)self->m_vtbl)->m_exec;
+    ((int (*)(void *))vt->m_pfn)((char *)self + vt->m_delta);
 }
 
 int BdsOutStared::exec()

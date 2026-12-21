@@ -29,12 +29,6 @@ extern "C" int func_00155648(GrgOutWalk *);
 extern "C" int func_0015582C(GrgOutWalk *);
 extern "C" int func_00155BB4(GrgOutWalk *);
 
-struct GrgVtblEntry {
-    short m_delta;
-    short m_pad;
-    int m_fn;
-};
-
 struct GrgStateTable {
     unsigned char m_unk00;
     unsigned char m_count;
@@ -306,7 +300,7 @@ void GrgMain::execState()
     int pos[4];
     int neg1;
     EmyOut *curOut;
-    GrgVtblEntry *vt;
+    EmyMemFn *vt;
 
     func_001DA228((ACHRstat *)self->m_objStat, 8, &val);
     ((GamSysWork *)D_007A4440.m_varBufA)->m_unk150 = val;
@@ -315,14 +309,14 @@ void GrgMain::execState()
     ((GamSysWork *)D_007A4440.m_varBufA)->m_unk154 = neg1;
     if (self->m_stateChanged != 0) {
         curOut = self->m_curOut;
-        vt = (GrgVtblEntry *)&((EmyOutVtbl *)curOut->m_vtbl)->m_exit;
-        ((void (*)(void *))vt->m_fn)((char *)curOut + vt->m_delta);
-        vt = (GrgVtblEntry *)&((EmyMainVtbl *)self->m_vtbl)->m_vfunc2;
-        ((void (*)(void *))vt->m_fn)((char *)self + vt->m_delta);
+        vt = (EmyMemFn *)&((EmyOutVtbl *)curOut->m_vtbl)->m_exit;
+        ((void (*)(void *))vt->m_pfn)((char *)curOut + vt->m_delta);
+        vt = (EmyMemFn *)&((EmyMainVtbl *)self->m_vtbl)->m_vfunc2;
+        ((void (*)(void *))vt->m_pfn)((char *)self + vt->m_delta);
     }
     curOut = self->m_curOut;
-    vt = (GrgVtblEntry *)&((EmyOutVtbl *)curOut->m_vtbl)->m_exec;
-    self->m_nextState = ((int (*)(void *))vt->m_fn)((char *)curOut + vt->m_delta);
+    vt = (EmyMemFn *)&((EmyOutVtbl *)curOut->m_vtbl)->m_exec;
+    self->m_nextState = ((int (*)(void *))vt->m_pfn)((char *)curOut + vt->m_delta);
 }
 
 int GrgMain::enterState()
@@ -330,7 +324,7 @@ int GrgMain::enterState()
     GrgMain *self = this;
     int v;
     EmyOut *obj;
-    GrgVtblEntry *vt;
+    EmyMemFn *vt;
     register GrgStateTable *tbl PS2_REG("$3");
     int count;
     register signed char *base PS2_REG("$7");
@@ -343,8 +337,8 @@ int GrgMain::enterState()
             if (v < 7) {
                 obj = self->m_outs[v];
                 self->m_curOut = obj;
-                vt = (GrgVtblEntry *)&((EmyOutVtbl *)obj->m_vtbl)->m_enter;
-                ((void (*)(void *))vt->m_fn)((char *)obj + vt->m_delta);
+                vt = (EmyMemFn *)&((EmyOutVtbl *)obj->m_vtbl)->m_enter;
+                ((void (*)(void *))vt->m_pfn)((char *)obj + vt->m_delta);
             }
         }
     }

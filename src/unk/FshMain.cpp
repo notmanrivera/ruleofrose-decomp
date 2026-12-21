@@ -24,12 +24,6 @@ static inline float fshWrapAngle(float a)
 }
 #define ABS_F(x) ((x) < 0.0f ? -(x) : (x))
 
-struct FshVtblEntry {
-    short m_delta;
-    short m_pad;
-    int m_fn;
-};
-
 struct FshStateTable {
     unsigned char m_unk00;
     unsigned char m_count;
@@ -329,18 +323,18 @@ void FshMain::execState()
 {
     FshMain *self = this;
     EmyOut *curOut;
-    FshVtblEntry *vt;
+    EmyMemFn *vt;
 
     if (self->m_stateChanged != 0) {
         curOut = self->m_curOut;
-        vt = (FshVtblEntry *)&((EmyOutVtbl *)curOut->m_vtbl)->m_exit;
-        ((void (*)(void *))vt->m_fn)((char *)curOut + vt->m_delta);
-        vt = (FshVtblEntry *)&((EmyMainVtbl *)self->m_vtbl)->m_vfunc2;
-        ((void (*)(void *))vt->m_fn)((char *)self + vt->m_delta);
+        vt = (EmyMemFn *)&((EmyOutVtbl *)curOut->m_vtbl)->m_exit;
+        ((void (*)(void *))vt->m_pfn)((char *)curOut + vt->m_delta);
+        vt = (EmyMemFn *)&((EmyMainVtbl *)self->m_vtbl)->m_vfunc2;
+        ((void (*)(void *))vt->m_pfn)((char *)self + vt->m_delta);
     }
     curOut = self->m_curOut;
-    vt = (FshVtblEntry *)&((EmyOutVtbl *)curOut->m_vtbl)->m_exec;
-    self->m_nextState = ((int (*)(void *))vt->m_fn)((char *)curOut + vt->m_delta);
+    vt = (EmyMemFn *)&((EmyOutVtbl *)curOut->m_vtbl)->m_exec;
+    self->m_nextState = ((int (*)(void *))vt->m_pfn)((char *)curOut + vt->m_delta);
 }
 
 int FshMain::enterState()
@@ -348,7 +342,7 @@ int FshMain::enterState()
     FshMain *self = this;
     int v;
     EmyOut *obj;
-    FshVtblEntry *vt;
+    EmyMemFn *vt;
     register FshStateTable *tbl PS2_REG("$3");
     int count;
     register signed char *base PS2_REG("$7");
@@ -361,8 +355,8 @@ int FshMain::enterState()
             if (v < 0xD) {
                 obj = self->m_outs[v];
                 self->m_curOut = obj;
-                vt = (FshVtblEntry *)&((EmyOutVtbl *)obj->m_vtbl)->m_enter;
-                ((void (*)(void *))vt->m_fn)((char *)obj + vt->m_delta);
+                vt = (EmyMemFn *)&((EmyOutVtbl *)obj->m_vtbl)->m_enter;
+                ((void (*)(void *))vt->m_pfn)((char *)obj + vt->m_delta);
             }
         }
     }

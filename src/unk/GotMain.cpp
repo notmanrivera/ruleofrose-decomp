@@ -7,12 +7,6 @@
 #include "unk/001D1BEC.h"
 #include "unk/00166AD0.h"
 
-struct GotVtblEntry {
-    short m_delta;
-    short m_pad;
-    int m_fn;
-};
-
 struct GotStateTable {
     unsigned char m_unk00;
     unsigned char m_count;
@@ -390,18 +384,18 @@ void GotMain::execState()
 {
     GotMain *self = this;
     EmyOut *curOut;
-    GotVtblEntry *vt;
+    EmyMemFn *vt;
 
     if (self->m_stateChanged != 0) {
         curOut = self->m_curOut;
-        vt = (GotVtblEntry *)&((EmyOutVtbl *)curOut->m_vtbl)->m_exit;
-        ((void (*)(void *))vt->m_fn)((char *)curOut + vt->m_delta);
-        vt = (GotVtblEntry *)&((EmyMainVtbl *)self->m_vtbl)->m_vfunc2;
-        ((void (*)(void *))vt->m_fn)((char *)self + vt->m_delta);
+        vt = (EmyMemFn *)&((EmyOutVtbl *)curOut->m_vtbl)->m_exit;
+        ((void (*)(void *))vt->m_pfn)((char *)curOut + vt->m_delta);
+        vt = (EmyMemFn *)&((EmyMainVtbl *)self->m_vtbl)->m_vfunc2;
+        ((void (*)(void *))vt->m_pfn)((char *)self + vt->m_delta);
     }
     curOut = self->m_curOut;
-    vt = (GotVtblEntry *)&((EmyOutVtbl *)curOut->m_vtbl)->m_exec;
-    self->m_nextState = ((int (*)(void *))vt->m_fn)((char *)curOut + vt->m_delta);
+    vt = (EmyMemFn *)&((EmyOutVtbl *)curOut->m_vtbl)->m_exec;
+    self->m_nextState = ((int (*)(void *))vt->m_pfn)((char *)curOut + vt->m_delta);
 }
 
 int GotMain::enterState()
@@ -409,7 +403,7 @@ int GotMain::enterState()
     GotMain *self = this;
     int v;
     EmyOut *obj;
-    GotVtblEntry *vt;
+    EmyMemFn *vt;
     register GotStateTable *tbl PS2_REG("$3");
     int count;
     register signed char *base PS2_REG("$7");
@@ -422,8 +416,8 @@ int GotMain::enterState()
             if (v < 0x10) {
                 obj = self->m_outs[v];
                 self->m_curOut = obj;
-                vt = (GotVtblEntry *)&((EmyOutVtbl *)obj->m_vtbl)->m_enter;
-                ((void (*)(void *))vt->m_fn)((char *)obj + vt->m_delta);
+                vt = (EmyMemFn *)&((EmyOutVtbl *)obj->m_vtbl)->m_enter;
+                ((void (*)(void *))vt->m_pfn)((char *)obj + vt->m_delta);
             }
         }
     }

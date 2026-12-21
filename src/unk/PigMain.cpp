@@ -13,12 +13,6 @@ extern int D_007A3208;
 extern "C" int func_001637CC(EmyManager *, int);
 extern "C" int func_0010423C(int, int);
 
-struct PigVtblEntry {
-    short m_delta;
-    short m_pad;
-    int m_fn;
-};
-
 struct PigStateTable {
     unsigned char m_unk00;
     unsigned char m_count;
@@ -423,18 +417,18 @@ void PigMain::execState()
 {
     PigMain *self = this;
     EmyOut *curOut;
-    PigVtblEntry *vt;
+    EmyMemFn *vt;
 
     if (self->m_stateChanged != 0) {
         curOut = self->m_curOut;
-        vt = (PigVtblEntry *)&((EmyOutVtbl *)curOut->m_vtbl)->m_exit;
-        ((void (*)(void *))vt->m_fn)((char *)curOut + vt->m_delta);
-        vt = (PigVtblEntry *)&((EmyMainVtbl *)self->m_vtbl)->m_vfunc2;
-        ((void (*)(void *))vt->m_fn)((char *)self + vt->m_delta);
+        vt = (EmyMemFn *)&((EmyOutVtbl *)curOut->m_vtbl)->m_exit;
+        ((void (*)(void *))vt->m_pfn)((char *)curOut + vt->m_delta);
+        vt = (EmyMemFn *)&((EmyMainVtbl *)self->m_vtbl)->m_vfunc2;
+        ((void (*)(void *))vt->m_pfn)((char *)self + vt->m_delta);
     }
     curOut = self->m_curOut;
-    vt = (PigVtblEntry *)&((EmyOutVtbl *)curOut->m_vtbl)->m_exec;
-    self->m_nextState = ((int (*)(void *))vt->m_fn)((char *)curOut + vt->m_delta);
+    vt = (EmyMemFn *)&((EmyOutVtbl *)curOut->m_vtbl)->m_exec;
+    self->m_nextState = ((int (*)(void *))vt->m_pfn)((char *)curOut + vt->m_delta);
 }
 
 int PigMain::enterState()
@@ -442,7 +436,7 @@ int PigMain::enterState()
     PigMain *self = this;
     int v;
     EmyOut *obj;
-    PigVtblEntry *vt;
+    EmyMemFn *vt;
     register PigStateTable *tbl PS2_REG("$3");
     int count;
     register signed char *base PS2_REG("$7");
@@ -455,8 +449,8 @@ int PigMain::enterState()
             if (v < 0x11) {
                 obj = self->m_outs[v];
                 self->m_curOut = obj;
-                vt = (PigVtblEntry *)&((EmyOutVtbl *)obj->m_vtbl)->m_enter;
-                ((void (*)(void *))vt->m_fn)((char *)obj + vt->m_delta);
+                vt = (EmyMemFn *)&((EmyOutVtbl *)obj->m_vtbl)->m_enter;
+                ((void (*)(void *))vt->m_pfn)((char *)obj + vt->m_delta);
             }
         }
     }

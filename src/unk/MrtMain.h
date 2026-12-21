@@ -57,12 +57,6 @@ struct MrtOutWin : public EmyOut {
 };
 STATIC_ASSERT(sizeof(MrtOutWin) == 0x3C, MrtOutWin_size);
 
-struct MrtVtblEntry {
-    short m_delta;
-    short m_index;
-    void *m_fn;
-};
-
 struct MrtStateTable {
     unsigned char m_unk00;              // +0x00
     unsigned char m_count;              // +0x01

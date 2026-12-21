@@ -20,12 +20,6 @@ extern "C" void func_001F627C(unsigned int, int, int, int, float, float, const c
 extern "C" float func_001D4A3C(GamMan *, unsigned int, int *);
 extern int D_00298DD0;
 
-struct ClrVtblEntry {
-    short m_delta;
-    short m_index;
-    void *m_fn;
-};
-
 struct ClrStateTable {
     unsigned char m_unk00;
     unsigned char m_count;
@@ -383,7 +377,7 @@ int ClrMain::enterState()
     ClrMain *self = this;
     int v;
     EmyOut *obj;
-    ClrVtblEntry *vt;
+    EmyMemFn *vt;
     register ClrStateTable *e8 PS2_REG("$3");
     int count;
     register signed char *base PS2_REG("$7");
@@ -397,8 +391,8 @@ int ClrMain::enterState()
                 char *slot = (char *)((v * 4) + (int)self);
                 obj = ((EmyOut **)(slot + 0x48))[0];
                 self->m_curOut = obj;
-                vt = (ClrVtblEntry *)&((EmyOutVtbl *)obj->m_vtbl)->m_enter;
-                ((void (*)(char *))vt->m_fn)((char *)obj + vt->m_delta);
+                vt = (EmyMemFn *)&((EmyOutVtbl *)obj->m_vtbl)->m_enter;
+                ((void (*)(char *))vt->m_pfn)((char *)obj + vt->m_delta);
             }
         }
     }

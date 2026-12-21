@@ -49,12 +49,6 @@ extern "C" void func_0014827C(HfmOutRide *self);
 extern "C" void func_00148304(HfmOutRide *self);
 extern "C" void func_0014837C(HfmOutRide *self);
 
-struct HfmVtblEntry {
-    short m_delta;
-    short m_pad;
-    int m_fn;
-};
-
 struct HfmStateTable {
     unsigned char m_unk00;
     unsigned char m_count;
@@ -753,18 +747,18 @@ void HfmMain::execState()
 {
     HfmMain *self = this;
     EmyOut *curOut;
-    HfmVtblEntry *vt;
+    EmyMemFn *vt;
 
     if (self->m_stateChanged != 0) {
         curOut = self->m_curOut;
-        vt = (HfmVtblEntry *)&((EmyOutVtbl *)curOut->m_vtbl)->m_exit;
-        ((void (*)(void *))vt->m_fn)((char *)curOut + vt->m_delta);
-        vt = (HfmVtblEntry *)&((EmyMainVtbl *)self->m_vtbl)->m_vfunc2;
-        ((void (*)(void *))vt->m_fn)((char *)self + vt->m_delta);
+        vt = (EmyMemFn *)&((EmyOutVtbl *)curOut->m_vtbl)->m_exit;
+        ((void (*)(void *))vt->m_pfn)((char *)curOut + vt->m_delta);
+        vt = (EmyMemFn *)&((EmyMainVtbl *)self->m_vtbl)->m_vfunc2;
+        ((void (*)(void *))vt->m_pfn)((char *)self + vt->m_delta);
     }
     curOut = self->m_curOut;
-    vt = (HfmVtblEntry *)&((EmyOutVtbl *)curOut->m_vtbl)->m_exec;
-    self->m_nextState = ((int (*)(void *))vt->m_fn)((char *)curOut + vt->m_delta);
+    vt = (EmyMemFn *)&((EmyOutVtbl *)curOut->m_vtbl)->m_exec;
+    self->m_nextState = ((int (*)(void *))vt->m_pfn)((char *)curOut + vt->m_delta);
 }
 
 static inline bool HfmStateBelowLimit(int state) { return state < 0xA; }
@@ -774,7 +768,7 @@ int HfmMain::enterState()
     HfmMain *self = this;
     int cur;
     EmyOut *obj;
-    HfmVtblEntry *vt;
+    EmyMemFn *vt;
     HfmStateTable *tbl;
     unsigned char count;
     register signed char *base PS2_REG("$7");
@@ -783,8 +777,8 @@ int HfmMain::enterState()
     if (HfmStateBelowLimit(cur) && (cur > 0)) {
         obj = self->m_outs[cur];
         self->m_curOut = obj;
-        vt = (HfmVtblEntry *)&((EmyOutVtbl *)obj->m_vtbl)->m_enter;
-        ((void (*)(void *))vt->m_fn)((char *)obj + vt->m_delta);
+        vt = (EmyMemFn *)&((EmyOutVtbl *)obj->m_vtbl)->m_enter;
+        ((void (*)(void *))vt->m_pfn)((char *)obj + vt->m_delta);
     }
     tbl = (HfmStateTable *)self->m_stateTable;
     count = tbl->m_count;
