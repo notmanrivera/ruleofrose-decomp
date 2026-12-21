@@ -118,6 +118,11 @@ extern "C" void func_001874F4(MsgWin *theWins, int theWinNo, const char *theText
 extern "C" int func_0018741C(MsgWin *theWins);
 extern "C" int func_00187464(MsgWin *theWins);
 
+// Of the two windows theWins[2], the one numbered theWinNo (mcd/mcdman.cpp):
+// bit 0 set when its m_unk04 is 0, bit 1 when its m_unk20 is 1; 0 when
+// neither window has that number or theWinNo < 0.
+extern "C" int func_001875C0(MsgWin *theWins, int theWinNo);
+
 // Calls func_00184008 on both message windows of theWins[2] (msg/msgman.cpp).
 extern "C" int func_001874AC(MsgWin *theWins);
 

@@ -108,7 +108,6 @@ extern "C" int func_001D8B5C(ObjStat *, float *);
 extern "C" void func_001D8B9C(ObjStat *, float *);
 extern "C" float func_00217F10(float, float);
 extern "C" void func_001F61EC(unsigned int);
-extern "C" int func_001875C0(MsgWin *, int);
 extern "C" void func_0018761C(MsgWin *, int);
 extern "C" const char D_002FDBF0[];
 extern "C" float func_002180E4(float *outLen, float x, float y);
