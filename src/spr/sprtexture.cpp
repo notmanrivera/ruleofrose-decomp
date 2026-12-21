@@ -13,7 +13,7 @@ int func_0018C130(MnuRpk *);
 int func_0018C190(MnuRpk *, const void *);
 void func_0018D7EC(MnuRpk *, int, int, int, const void *, const void *);
 void func_0018F1F4(MnuRpk *, int, int, int, int, int, const void *, const void *);
-void func_0018F41C(MnuRpk *);
+void func_0018F41C(MnuRpk *, int, int);
 int func_001916C4(S2dMes *);
 int func_001916F8(S2dMes *);
 int func_00191718(S2dMes *);
@@ -43,7 +43,7 @@ int func_00191278(S2dBg *arg0);
 int func_001912A0(S2dBg *arg0);
 int func_001913C4(S2dBg *arg0, int arg1, const char *arg2);
 void func_0019143C(S2dBg *arg0, int arg1, int arg2);
-void func_00191478(S2dBg *arg0);
+void func_00191478(S2dBg *arg0, int arg1, int arg2);
 int func_00191588(S2dMes *arg0, DogTexInfo *arg1);
 void func_001915F8(S2dMes *arg0);
 int func_00191638(S2dMes *arg0);
@@ -967,9 +967,9 @@ extern "C" void func_0019143C(S2dBg *arg0, int arg1, int arg2)
     func_0018F1F4(&arg0->m_rpk, arg1, 1, arg2, 0, -1, &D_002999B0, &D_00299990);
 }
 
-extern "C" void func_00191478(S2dBg *arg0)
+extern "C" void func_00191478(S2dBg *arg0, int arg1, int arg2)
 {
-    func_0018F41C(&arg0->m_rpk);
+    func_0018F41C(&arg0->m_rpk, arg1, arg2);
 }
 
 
