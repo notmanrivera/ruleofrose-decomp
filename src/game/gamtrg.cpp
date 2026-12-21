@@ -28,13 +28,6 @@ struct GamTrgVec2 {
 
 
 
-struct GamTrgSecta {
-    unsigned char m_unk00[0x1C];
-    float m_minX;                       // +0x1C
-    float m_minZ;                       // +0x20
-    float m_maxX;                       // +0x24
-    float m_maxZ;                       // +0x28
-};
 
 struct GamTrgUnqHeader {
     unsigned int m_unk00[4];
@@ -359,11 +352,11 @@ extern "C" void func_001D8DC4(ObjStat *arg0)
     DogActor *actor;
     float x;
     float z;
-    GamTrgSecta *secta;
+    SctCell *secta;
     SctCell *newSecta;
 
-    if ((chrID != -1) && ((actor = &D_006FE6A0[chrID], x = actor->m_pos.m_x, arg0->m_posParam[0] = x, pos[1] = actor->m_pos.m_y, pos[2] = actor->m_pos.m_z, secta = (GamTrgSecta *)arg0->m_secta, (secta == 0)) || !(secta->m_minX <= x) || !(x <= secta->m_maxX) || (z = arg0->m_posParam[2], !(secta->m_minZ <= z)) || !(z <= secta->m_maxZ))) {
-        newSecta = func_001D8064(&D_007812C0, pos, (SctCell *)secta, (((unsigned int)arg0->m_oid >> 0x17) & 0x1F) == 2);
+    if ((chrID != -1) && ((actor = &D_006FE6A0[chrID], x = actor->m_pos.m_x, arg0->m_posParam[0] = x, pos[1] = actor->m_pos.m_y, pos[2] = actor->m_pos.m_z, secta = arg0->m_secta, (secta == 0)) || !(secta->m_rect[0] <= x) || !(x <= secta->m_rect[2]) || (z = arg0->m_posParam[2], !(secta->m_rect[1] <= z)) || !(z <= secta->m_rect[3]))) {
+        newSecta = func_001D8064(&D_007812C0, pos, secta, (((unsigned int)arg0->m_oid >> 0x17) & 0x1F) == 2);
         if (newSecta != 0) {
             func_001D8D28(arg0, newSecta);
         }
@@ -392,11 +385,11 @@ extern "C" void func_001D8F04(ObjStat *arg0, u_long128 *arg1)
         register u_long128 tmp PS2_REG("$6") = *(u_long128 *)pos;
         *arg1 = tmp;
     } while (0);
-    GamTrgSecta *secta = (GamTrgSecta *)arg0->m_secta;
+    SctCell *secta = arg0->m_secta;
     float x;
     float z;
-    if ((secta == 0) || (x = pos[0], !(secta->m_minX <= x)) || !(x <= secta->m_maxX) || (z = arg0->m_posParam[2], !(secta->m_minZ <= z)) || !(z <= secta->m_maxZ)) {
-        SctCell *newSecta = func_001D8064(&D_007812C0, pos, (SctCell *)secta, (((unsigned int)arg0->m_oid >> 0x17) & 0x1F) == 2);
+    if ((secta == 0) || (x = pos[0], !(secta->m_rect[0] <= x)) || !(x <= secta->m_rect[2]) || (z = arg0->m_posParam[2], !(secta->m_rect[1] <= z)) || !(z <= secta->m_rect[3])) {
+        SctCell *newSecta = func_001D8064(&D_007812C0, pos, secta, (((unsigned int)arg0->m_oid >> 0x17) & 0x1F) == 2);
         if (newSecta != 0) {
             func_001D8D28(arg0, newSecta);
         }
