@@ -435,7 +435,6 @@ static inline int FshHasBit0(FshObjStatView *s)
 // Blocker: game has a plain `bnez` with `addiu $v1,$0,1` in the delay slot;
 // ours picks `bnel` with the switch's `lui $a0` there, and keeps the full
 // D_007812C0 base in $s3 where the game keeps only %hi and re-adds %lo.
-#ifdef NON_MATCHING
 extern "C" int func_001562AC(FshMain *self)
 {
     float dist;
@@ -447,16 +446,12 @@ extern "C" int func_001562AC(FshMain *self)
     if (func_00156284(self) == 0) {
         return 0;
     }
-    if (FshHasBit0((FshObjStatView *)self->m_objStat)) {
-        goto do_switch;
+    register int one PS2_REG("$3") = 1;
+    if (!FshHasBit0((FshObjStatView *)self->m_objStat) && self->m_curState != one) {
+        func_001DA228((ACHRstat *)self->m_objStat, 0x5F, &dist);
+        mode = 1;
+        goto call_trg;
     }
-    if (self->m_curState == 1) {
-        goto do_switch;
-    }
-    func_001DA228((ACHRstat *)self->m_objStat, 0x5F, &dist);
-    mode = 1;
-    goto call_trg;
-do_switch:
     switch (D_006E9840.func_00118FEC()) {
     case 2:
     case 3:
@@ -474,27 +469,12 @@ do_switch:
     }
     mode = 0;
 call_trg:
-    oid = 0;
-    if (((FshWrdGlobal *)&D_007812C0)->m_pc != 0) {
-        oid = (int)((FshWrdGlobal *)&D_007812C0)->m_pc->m_objStat100;
-    }
-    {
-        register float pi1 PS2_REG("$f13") = 3.1415926218032837f;
-        r1 = func_00169BAC(dist, pi1, mode, oid, (ACHRstat *)self->m_objStat);
-    }
-    oid = 0;
-    if (((FshWrdGlobal *)&D_007812C0)->m_dog != 0) {
-        oid = (int)((FshWrdGlobal *)&D_007812C0)->m_dog->m_objStat100;
-    }
-    {
-        register float pi2 PS2_REG("$f13") = 3.1415926218032837f;
-        r2 = func_00169BAC(dist, pi2, mode, oid, (ACHRstat *)self->m_objStat);
-    }
+    oid = D_007812C0.m_pc ? D_007812C0.m_pc->m_oid : 0;
+    r1 = func_00169BAC(dist, 3.1415926218032837f, mode, oid, (ACHRstat *)self->m_objStat);
+    oid = D_007812C0.m_dog ? D_007812C0.m_dog->m_oid : 0;
+    r2 = func_00169BAC(dist, 3.1415926218032837f, mode, oid, (ACHRstat *)self->m_objStat);
     return (r1 != 0) | (r2 != 0);
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/unk/FshMain", func_001562AC);
-#endif
 
 extern "C" int func_0015640C(FshMain *self)
 {
