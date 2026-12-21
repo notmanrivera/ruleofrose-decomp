@@ -400,4 +400,13 @@ extern "C" void func_0016404C(EmyManager *self, int id);
 // returns m_unk38's old value (emy/emy_main.cpp).
 extern "C" int func_00162B14(EmyManager *self, int theGroup);
 
+// Enemy-specific calls EmyManager makes on an enemy it looked up by id
+// (emy/emy_main.cpp): HfmMain's +0x234 counter minus theDelta, floored at 0
+// (unk/HfmMain.cpp), and GrgMain's reset of its object's flags
+// (unk/GrgMain.cpp).
+struct HfmMain;
+struct GrgMain;
+extern "C" void func_0014582C(HfmMain *self, int theDelta);
+extern "C" void func_00154748(GrgMain *self);
+
 #endif // EMY_EMY_H

@@ -40,12 +40,10 @@ extern int _vt$10EmyManager;
 
 extern "C" void *X_memset(void *, int, int) asm("memset");
 extern "C" void X_memset_v(void *, int, int) asm("memset");
-extern "C" void func_0014582C(EmyMain *, int);
 extern "C" int func_00154734(EmyMain *);
-extern "C" void func_00154748(EmyMain *);
-extern "C" void func_0016278C(...);
+extern "C" void func_0016278C();
 extern "C" void func_001629C0(EmyManager *);
-extern "C" void func_00162C88(int, int, unsigned short, int, int, int, int, int, int, int, int);
+extern "C" unsigned int func_00162C88(EmyManager *, int, unsigned short, ACHRstat *, unsigned int, int, const float *, unsigned int, int, int, int);
 extern "C" EmyMain *func_001636A4(EmyManager *self, int id);
 extern "C" void attachActor__9MagSystemiii(void *, int, int, int);
 extern "C" void func_001DA740(ACHRstat *, int, void *);
@@ -178,14 +176,14 @@ extern "C" void func_00162B68(EmyManager *self, int idx, int arg2, int arg3, int
     }
 }
 
-extern "C" void func_00162C2C(int a0, int a1, unsigned short a2, int a3, int a4, int a5, int a6, int a7, int a8)
+extern "C" unsigned int func_00162C2C(EmyManager *a0, int a1, unsigned short a2, ACHRstat *a3, unsigned int a4, int a5, const float *a6, unsigned int a7, int a8)
 {
-    func_00162C88(a0, a1, a2, a3, a4, a5, a6, a7, a8, 1, 0);
+    return func_00162C88(a0, a1, a2, a3, a4, a5, a6, a7, a8, 1, 0);
 }
 
-extern "C" void func_00162C5C(int a0, int a1, unsigned short a2, int a3, int a4, int a5, int a6, int a7, int a8)
+extern "C" unsigned int func_00162C5C(EmyManager *a0, int a1, unsigned short a2, ACHRstat *a3, unsigned int a4, int a5, const float *a6, unsigned int a7, int a8)
 {
-    func_00162C88(a0, a1, a2, a3, a4, a5, a6, a7, 0, 0, a8);
+    return func_00162C88(a0, a1, a2, a3, a4, a5, a6, a7, 0, 0, a8);
 }
 
 INCLUDE_ASM("asm/nonmatchings/emy/emy_main", func_00162C88);
@@ -528,7 +526,7 @@ extern "C" void func_00163BB8(EmyManager *self, int id)
 {
     EmyMain *p = func_001636A4(self, id);
     if (p != 0) {
-        func_00154748(p);
+        func_00154748((GrgMain *)p);
     }
 }
 
@@ -655,7 +653,7 @@ extern "C" void func_00163EE4(EmyManager *self, int id, int arg2)
     (void)id;
     EmyMain *p = func_001636A4(self, id);
     if (p != 0) {
-        func_0014582C(p, arg2);
+        func_0014582C((HfmMain *)p, arg2);
     }
 }
 

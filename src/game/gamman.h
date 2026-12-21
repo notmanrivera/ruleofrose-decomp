@@ -495,4 +495,11 @@ extern MapModelHide D_00725410[];
 // the window m_unk22280 for theTime frames (most callers pass 0xB4).
 extern "C" void func_001CF854(GamMan *self, const char *theText, int theArg, int theTime);
 
+// EmyManager's calls that GamMan makes (emy/emy_main.cpp): spawn an enemy
+// (func_00162C2C returns its object id), set up spawn group theIdx, and read
+// the two object ids it keeps at +0x138 / +0x13C (m_emyOid1 / m_emyOid2).
+extern "C" unsigned int func_00162C2C(EmyManager *self, int theType, unsigned short theUid, ACHRstat *theChr, unsigned int theParam, int theA, const float *thePos, unsigned int theB, int theC);
+extern "C" void func_00162B68(EmyManager *self, int theIdx, int theA, int theB, int theC, int theD, const float *thePos, float theE);
+extern "C" void func_00163AB8(EmyManager *self, int *theOid1, int *theOid2);
+
 #endif
