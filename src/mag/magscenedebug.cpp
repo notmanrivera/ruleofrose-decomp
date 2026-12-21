@@ -1,8 +1,8 @@
 // mag/magscenedebug.cpp: MagScene's debug windows, one per level.
 #include "mag/magscene.h"
 #include "mag/maglifewindow.h"
+#include "unk/001BE2CC.h"
 
-extern "C" void func_001BEBEC(void *thePage, void *theArg);
 #line 12
 
 MagLifeWindow *MagScene::func_00143114(int theLevel)
@@ -50,8 +50,8 @@ int MagScene::func_0014324C(int theLevel)
 
     ASSERT(m_window[n]);
     m_window[n]->func_0012FE30(0x200, 0x100);
-    func_001BEBEC(&m_fnt_man[n], m_unk02908);
-    m_window[n]->func_00130778((MagFntMan *)&m_fnt_man[n]);
+    func_001BEBEC(&m_fnt_man[n].m_canvas, m_fnt_data);
+    m_window[n]->func_00130778(&m_fnt_man[n].m_canvas);
     m_window[n]->m_font_tex = m_font_tex[n];
     m_life_man.add(m_window[n], 0x8000);
     func_00135494(this, n, 1);

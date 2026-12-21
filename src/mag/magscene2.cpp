@@ -243,11 +243,6 @@ inline MagSceneMapPrefix::~MagSceneMapPrefix()
     }
 }
 
-inline MagWindowPage::~MagWindowPage()
-{
-    ((FntCanvas *)this)->~FntCanvas();
-}
-
 inline MagSceneLightPoolStorage::~MagSceneLightPoolStorage()
 {
     ((DogLightPool *)m_data)->release();
@@ -445,12 +440,12 @@ extern "C" int func_00137330(MagScene *self)
     int filelen = pfh_head.getFileSize(filePackIdx);
     (filelen > 0 ? (void)0 : ror_assert(ASSERT_FILE, 0x138, D_002EDCB0));
     int size = (filelen + 0x7FF) / 0x800 * 0x800;
-    self->m_unk02908 = D_006E9800.alloc(size, ASSERT_FILE, 0x13B, 0, 1);
-    (self->m_unk02908 != __null ? (void)0 : ror_assert(ASSERT_FILE, 0x13C, D_002EDCC0));
+    self->m_fnt_data = (FntDataHdr *)D_006E9800.alloc(size, ASSERT_FILE, 0x13B, 0, 1);
+    (self->m_fnt_data != __null ? (void)0 : ror_assert(ASSERT_FILE, 0x13C, D_002EDCC0));
 
     req.m_offset = pfh_head.getFileOffset(filePackIdx);
     req.m_unk14 = 0;
-    req.m_buf = self->m_unk02908;
+    req.m_buf = self->m_fnt_data;
     req.m_size = size;
     reader.func_001BE524(&req, 0);
 
@@ -458,7 +453,7 @@ extern "C" int func_00137330(MagScene *self)
     (filelen > 0 ? (void)0 : ror_assert(ASSERT_FILE, 0x14A, D_002EDCB0));
     size = (filelen + 0x7FF) / 0x800 * 0x800;
     ((void **)self->m_unk0290C)[2] = D_006E9800.alloc(size, ASSERT_FILE, 0x14D, 0, 1);
-    (self->m_unk02908 != __null ? (void)0 : ror_assert(ASSERT_FILE, 0x14E, D_002EDCC0));
+    (self->m_fnt_data != __null ? (void)0 : ror_assert(ASSERT_FILE, 0x14E, D_002EDCC0));
 
     req.m_offset = pfh_head.getFileOffset(0);
     req.m_unk14 = 0;

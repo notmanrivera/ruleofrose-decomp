@@ -22,6 +22,7 @@ struct MagLifeBwnCtrl;
 #include "unk/WrdSrv.h"
 #include "mag/magloader.h"
 #include "mag/magscenewin.h"
+#include "utl/fntcanvas.h"
 
 class BedPad;
 class MagLifeWindow;
@@ -35,9 +36,9 @@ public:
 };
 
 // The 0x6C bytes MagScene keeps per window; func_001BEBEC fills them.
+// A window's text page (MagScene::m_fnt_man).
 struct MagWindowPage {
-    unsigned char m_unk00[0x6C];
-    ~MagWindowPage();
+    FntCanvas m_canvas;
 };
 
 // One line of a parameter text, split by txtParse (unk/001056E8.cpp).
@@ -344,7 +345,7 @@ public:
     MagWindowPage m_fnt_man[4];     // +0x02744
     int m_font_tex[4];              // +0x028F4
     int m_unk02904;                 // +0x02904
-    void *m_unk02908;               // +0x02908
+    FntDataHdr *m_fnt_data;         // +0x02908: the font file m_fnt_man[] draw with
     unsigned char m_unk0290C[0x14];
     DogActor m_actor[MAG_MAX_ACTOR]; // +0x02920
     int m_unk29120[0x100];          // +0x29120: per model (func_00138ED0's result)

@@ -467,7 +467,6 @@ extern "C" void func_001BEBC4(void *self, int theFlags)
 
 // NON_MATCHING: 18/113 differ, 18 edits
 #ifdef NON_MATCHING
-extern "C" void X_func_001C0078(FntCanvas *, int, int *, int *, int *) asm("func_001C0078");
 extern "C" void func_001BEBEC(FntCanvas *arg0, FntDataHdr *arg1)
 {
     if (arg1 == 0) {
@@ -511,10 +510,10 @@ extern "C" void func_001BEBEC(FntCanvas *arg0, FntDataHdr *arg1)
     int a = 0;
     int b = 0;
     int c = 0;
-    X_func_001C0078(arg0, 'A', &a, &b, &c);
-    X_func_001C0078(arg0, 'Z', &a, &b, &c);
-    X_func_001C0078(arg0, 'a', &a, &b, &c);
-    X_func_001C0078(arg0, 'z', &a, &b, &c);
+    func_001C0078(arg0, 'A', &a, &b, &c);
+    func_001C0078(arg0, 'Z', &a, &b, &c);
+    func_001C0078(arg0, 'a', &a, &b, &c);
+    func_001C0078(arg0, 'z', &a, &b, &c);
 
     int bits = arg0->m_cellW * arg0->m_fntBpp;
     int stride = (bits >> 3) + ((bits & 7) != 0);

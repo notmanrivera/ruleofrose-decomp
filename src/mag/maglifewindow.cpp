@@ -2,6 +2,7 @@
 #include "include_asm.h"
 #include "mag/maglifewindow.h"
 #include "mw/i3dpacket.h"
+#include "unk/001BE2CC.h"
 extern "C" void *func_00223558(tag_I3dRenderStage_s *, Arg223558 *);
 extern "C" void func_00223228(tag_I3dRenderStage_s *, void *);
 extern "C" void *func_00223298(tag_I3dRenderStage_s *, float);
@@ -13,9 +14,6 @@ extern "C" unsigned long long func_0021C940(int, int, int);
 extern "C" unsigned long long func_0021C928(int, int);
 extern "C" unsigned long long func_0021C8C8(int, int, int, int, float);
 extern "C" void *func_0021C1A0(void *, unsigned long long, unsigned long long, unsigned long long, unsigned long long, unsigned long long);
-extern "C" void func_001BF024(MagFntMan *theMan, int x, int y, int ch);
-extern "C" void func_001BFE30(MagFntMan *theMan, int y);
-extern "C" void func_001BFF64(MagFntMan *theMan, int a);
 
 #undef ASSERT_FILE
 #define ASSERT_FILE D_002ED328
@@ -24,8 +22,6 @@ extern "C" void func_001BFF64(MagFntMan *theMan, int a);
 extern const char D_002ED328[];     // "mag/maglifewindow.cpp"
 extern const char D_002ED340[];     // "m_fntman"
 
-extern "C" void func_001C0078(MagFntMan *theMan, int ch, int *outA, int *outB, int *outC);
-extern "C" void func_001C047C(MagFntMan *theMan, const char *theStr);
 
 extern "C" void func_0012F7F4(MagLifeFadeKeyHole *self, int theMode, int theCount)
 {
@@ -196,7 +192,7 @@ extern "C" void func_0012FD30(MagLifeWindow *self, int a)
 {
 #line 49
     ASSERT_S(self->m_fntman, FNTMAN);
-    self->m_fntman->m_unk28 = a != 0;
+    self->m_fntman->m_useProp = a != 0;
 }
 
 
@@ -204,7 +200,7 @@ extern "C" void func_0012FD88(MagLifeWindow *self, int a)
 {
 #line 55
     ASSERT_S(self->m_fntman, FNTMAN);
-    self->m_fntman->m_unk30 = a;
+    self->m_fntman->m_fixedStep = a;
 }
 
 
@@ -212,7 +208,7 @@ extern "C" void func_0012FDDC(MagLifeWindow *self, int a)
 {
 #line 61
     ASSERT_S(self->m_fntman, FNTMAN);
-    self->m_fntman->m_unk34 = a;
+    self->m_fntman->m_propStep = a;
 }
 
 
@@ -531,21 +527,21 @@ extern "C" void func_001305EC(MagLifeWindow *self, const char *theStr, int arg2)
     self->m_unkDC = y;
 }
 
-void MagLifeWindow::func_00130778(MagFntMan *thefontManager)
+void MagLifeWindow::func_00130778(FntCanvas *thefontManager)
 {
 #line 578
     ASSERT(thefontManager);
     m_fntman = thefontManager;
-    m_ch_w = thefontManager->m_ch_w;
+    m_ch_w = thefontManager->m_cellW;
 #line 582
     ASSERT(m_ch_w);
-    m_ch_h = thefontManager->m_ch_h;
+    m_ch_h = thefontManager->m_cellH;
 #line 585
     ASSERT(m_ch_h);
-    m_buf_w = thefontManager->m_buf_w;
+    m_buf_w = thefontManager->m_width;
 #line 588
     ASSERT(m_buf_w);
-    m_buf_h = thefontManager->m_buf_h;
+    m_buf_h = thefontManager->m_height;
 #line 591
     ASSERT(m_buf_h);
     m_unk8C = m_buf_w;
@@ -555,10 +551,10 @@ void MagLifeWindow::func_00130778(MagFntMan *thefontManager)
 }
 
 
-extern "C" void func_0013086C(MagLifeWindow *self, const char *theStr)
+extern "C" int func_0013086C(MagLifeWindow *self, const char *theStr)
 {
 #line 608
     ASSERT(theStr);
-    return func_001C047C(self->m_fntman, theStr);
+    return func_001C047C(self->m_fntman, (const unsigned char *)theStr);
 }
 

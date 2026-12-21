@@ -7,6 +7,7 @@
 #include "mag/maglife.h"
 #include "dog/dogentity.h"
 #include "mag/magfadereq.h"
+#include "utl/fntcanvas.h"
 
 class BedPad;
 
@@ -29,21 +30,6 @@ public:
     virtual void render(tag_I3dRenderStage_s *theStage);
 };
 STATIC_ASSERT(sizeof(MagLifeFadeKeyHole) == 0x58, MagLifeFadeKeyHole_size);
-
-// The window's text buffer (a character grid). The name is from the assert
-// string m_fntman; the fields from MagLifeWindow::func_00130778.
-struct MagFntMan {
-    unsigned char m_unk00[0x10];
-    int m_buf_w;                    // +0x10
-    int m_buf_h;                    // +0x14
-    unsigned char m_unk18[0x10];
-    int m_unk28;                    // +0x28
-    int m_unk2C;
-    int m_unk30;                    // +0x30
-    int m_unk34;                    // +0x34
-    int m_ch_w;                     // +0x38
-    int m_ch_h;                     // +0x3C
-};
 
 class MagLifePos : public MagLife {
 public:
@@ -85,7 +71,7 @@ public:
     float m_unkB8;                  // +0xB8
     float m_unkBC;                  // +0xBC
     int m_font_tex;                 // +0xC0
-    MagFntMan *m_fntman;            // +0xC4
+    FntCanvas *m_fntman;            // +0xC4
     int m_ch_w;                     // +0xC8
     int m_ch_h;                     // +0xCC
     int m_buf_w;                    // +0xD0
@@ -98,7 +84,7 @@ public:
     virtual int processPad(const BedPad &thePad0, const BedPad &thePad1);
     void setSize(int theW, int theH) { m_h = theH; m_w = theW; }
     void func_0012FE30(int theW, int theH) asm("func_0012FE30");
-    void func_00130778(MagFntMan *thefontManager) asm("func_00130778");
+    void func_00130778(FntCanvas *thefontManager) asm("func_00130778");
 };
 
 class MagLifeWindowDebug : public MagLifeWindow {
