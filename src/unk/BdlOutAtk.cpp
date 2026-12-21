@@ -7,6 +7,7 @@
 #include "snd/sndman.h"
 #include "unk/EffMan.h"
 #include "unk/00166AD0.h"
+#include "game/gamstat.h"
 
 struct BdlPos {
     unsigned long long xy;
@@ -28,7 +29,6 @@ struct BdlDeadEffParam {
     unsigned char m_pad30[0x50];        // +0x30..+0x7F
 };
 
-extern int D_006FBD80;
 
 
 void BdlOutAtk::enter()
@@ -95,8 +95,7 @@ extern "C" void BdlOutDead__vfunc_02(EmyOut *self)
     param.m_unk1C = 0.0f;
     param.m_unk24 = 0.0f;
     param.m_unk08 = 0;
-    register char *sc PS2_REG("$4") = (char *)&D_006FBD80;
-    func_00176CC8((EffMan *)(sc + 0x837E0), (Eff0Arg *)&param);
+    func_00176CC8(D_006FBD80.getEffMan(), (Eff0Arg *)&param);
     self->m_owner->m_unk0C = 0;
     func_001D1410(&D_007812C0, self->m_id, 0x40);
     func_001D10D0(&D_007812C0, self->m_id, 0x10000000);
