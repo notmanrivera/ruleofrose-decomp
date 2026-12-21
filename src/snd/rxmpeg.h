@@ -78,6 +78,8 @@ extern RxMpegPlayer D_007B40C0;
 extern "C" int func_0018154C(RxMpegPlayer *self, const char *theName, int theW, int theH);
 // The player's state (func_00182BFC); the RxMpegPlayer is not read.
 extern "C" int func_0018176C(RxMpegPlayer *self);
+// Whether the movie has ended (TskMovie); snd/rxmpeg.cpp.
+extern "C" int func_00181780(RxMpegPlayer *self);
 
 // Called by MagSystem every frame with the field (m_frame & 1).
 extern "C" void func_00181204(RxMpegPlayer *self, int theField);

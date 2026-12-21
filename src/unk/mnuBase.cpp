@@ -724,7 +724,7 @@ void S2dMan::playMovieSized(const char *arg1, int arg2, int arg3)
     return (void)func_0018154C(base, p, arg2, arg3);
 }
 
-extern "C" int func_001928B8()
+extern "C" int func_001928B8(S2dMan *self)
 {
     return func_0018176C(&D_007B40C0);
 }

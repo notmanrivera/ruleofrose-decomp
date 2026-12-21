@@ -15,6 +15,7 @@
 #include "game/gamtrg.h"
 #include "unk/S2dMan.h"
 #include "snd/sndman.h"
+#include "snd/rxmpeg.h"
 #include "msg/msgman.h"
 #include "unk/001D3B44.h"
 #include "unk/MagLifeWindowDebug.h"
@@ -3950,14 +3951,7 @@ INCLUDE_RODATA("asm/nonmatchings/unk/TskMsgMan", D_002FE588);
 
 INCLUDE_RODATA("asm/nonmatchings/unk/TskMsgMan", D_002FE590);
 
-// NON_MATCHING: 21/169 differ, 4 relocs differ, 16 edits (without the $17 pin: 60 with it)
-#ifdef NON_MATCHING
-extern "C" int movieReady04(int) asm("func_001928B8");
-extern "C" int movieEnd04(int) asm("func_00181780");
-
-extern "C" int movieSkip04(int, int, int, int) asm("func_001311BC");
 extern int D_0079A0C0;
-extern "C" int movieParam04(int, int, int, int, int, int) asm("func_001E6734");
 extern "C" int TskMovie__vfunc_04(TskMovie *arg0) {
     // The game keeps these member offsets in registers; offsetof keeps that.
     int movieOff = offsetof(MagScene, m_s2d_man);
@@ -3966,7 +3960,7 @@ extern "C" int TskMovie__vfunc_04(TskMovie *arg0) {
     int padOff = offsetof(MagSystem, m_pad_ref);
     switch(arg0->m_step) {
     case 100:
-        if(movieReady04((int)&D_006FBD80 + movieOff) == 1) arg0->m_step = 101;
+        if(func_001928B8((S2dMan *)((int)&D_006FBD80 + movieOff)) == 1) arg0->m_step = 101;
         break;
     case 101:
         if(((S2dMan *)((int)&D_006FBD80 + movieOff))->startMovie() >= 0) {
@@ -3984,9 +3978,9 @@ extern "C" int TskMovie__vfunc_04(TskMovie *arg0) {
         int one = 1;
         BedPad **pad = (BedPad **)((char *)&D_006E9840 + padOff);
         if(!(~(*pad)->m_press & 8)) {
-            movieSkip04((int)&D_006E9840 + sceneOff, 0, 7, 0);
+            func_001311BC((MagScene *)((int)&D_006E9840 + sceneOff), 0, 7, 0);
             arg0->m_step = 104;
-        } else if(movieEnd04((int)&D_007B40C0) == one) {
+        } else if(func_00181780(&D_007B40C0) == one) {
             arg0->m_step = 104;
         }
         break;
@@ -3995,7 +3989,7 @@ extern "C" int TskMovie__vfunc_04(TskMovie *arg0) {
         GamSndMan *p = (GamSndMan *)&D_0079A0C0;
         arg0->m_savedVolL = p->m_masterLeft;
         arg0->m_savedVolR = p->m_masterRight;
-        movieParam04((int)p, 13, 0, 0, 20, -1);
+        func_001E6734(p, 13, 0, 0, 20, -1);
         arg0->m_cnt = 0;
         arg0->m_step = 105;
         break;
@@ -4003,15 +3997,16 @@ extern "C" int TskMovie__vfunc_04(TskMovie *arg0) {
     case 105:
         if(arg0->m_cnt++ >= 31) {
             int *flags = &D_007B2060->m_flags;
-            if(*flags >= 0) func_00131184((MagScene *)((int)&D_006E9840 + sceneOff), 30, 7, 0);
+            // __builtin_expect: the game branches with bltz here, not bltzl.
+            if(__builtin_expect(*flags >= 0, 0)) func_00131184((MagScene *)((int)&D_006E9840 + sceneOff), 30, 7, 0);
             else *flags &= 0x7FFFFFFF;
-            int actor = (int)&D_007812C0 + actorOff;
-            int rate = 2;
             ((S2dMan *)((int)&D_006FBD80 + movieOff))->closeMovie();
+            int rate = 2;
             MagSystem::m_v_rate = rate;
             arg0->m_step = 106;
-            movieParam04(actor, 13, arg0->m_savedVolL, arg0->m_savedVolR, 10, -1);
-            movieParam04(actor, 30, 1, 64, 0, -1);
+            GamSndMan *actor = (GamSndMan *)((int)&D_007812C0 + actorOff);
+            func_001E6734(actor, 13, arg0->m_savedVolL, arg0->m_savedVolR, 10, -1);
+            func_001E6734(actor, 30, 1, 64, 0, -1);
         }
         break;
     case 106:
@@ -4021,9 +4016,6 @@ extern "C" int TskMovie__vfunc_04(TskMovie *arg0) {
     }
     return 0;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/unk/TskMsgMan", TskMovie__vfunc_04);
-#endif
 
 extern "C" void func_001F47F0(TskSeqEvent *arg0, int arg1, int arg2, const TskSeqEvent::Params *params)
 {
