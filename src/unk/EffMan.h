@@ -82,4 +82,12 @@ class MagScene;
 // D_00298E08.
 extern "C" int func_00176AFC(EffMan *self, I3dDraw *theDraw, MagScene *theScene);
 
+struct tag_I3dRenderStage_s;
+// A render stage of theDraw at theDepth, with the scene's lights, fog and
+// view.
+extern "C" tag_I3dRenderStage_s *func_00177D20(EffMan *self, I3dDraw *theDraw, float theDepth);
+// EffMan's render: every live effect into two stages of theDraw, at depths
+// 850 and 855.
+extern "C" void func_00177830(EffMan *self, I3dDraw *theDraw);
+
 #endif

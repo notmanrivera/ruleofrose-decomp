@@ -671,7 +671,7 @@ extern "C" void func_0013AD24(MagScene *, void *);
 extern "C" void func_0013A57C(MagScene *, void *);
 extern "C" void func_001406B8(MagScene *, int);
 extern "C" void func_00140E88(MagScene *, int, int);
-extern "C" void func_00177830(EffMan *, int);
+#include "unk/EffMan.h"
 extern "C" void func_0019241C(S2dMan *, int, int, int);
 extern "C" void func_001924E0(S2dMan *, int, int, int);
 void MagScene::func_0013BCC0(I3dDraw *theDraw, sceGsDBuff *theDb, int theFrame)
@@ -786,7 +786,7 @@ void MagScene::func_0013BCC0(I3dDraw *theDraw, sceGsDBuff *theDb, int theFrame)
         } else {
             func_0013A924(this, theDraw, (int)theDb, theFrame);
         }
-        func_00177830((EffMan *)m_eff_man, (int)theDraw);
+        func_00177830((EffMan *)m_eff_man, theDraw);
     }
 
     func_0019241C((S2dMan *)m_s2d_man, (int)theDraw, pLightStatus, pViewStatus);

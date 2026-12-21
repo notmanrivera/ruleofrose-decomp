@@ -2,6 +2,9 @@
 #include "mag/magscene.h"
 #include "unk/EffMan.h"
 #include "sdk/string.h"
+#include "mw/i3dbuild.h"
+#include "dog/doglightpool.h"
+#include "dog/dogcamera.h"
 
 struct EffNameTable {
     const char *names[54];
@@ -23,7 +26,7 @@ struct Eff0Poly {
     virtual void vfunc_18();            // +0x18 (term)
     virtual int vfunc_20();             // +0x20 (exec)
     virtual void vfunc_28();            // +0x28 (liveExec)
-    virtual void vfunc_30(int *);       // +0x30 (render)
+    virtual void vfunc_30(EffRenderParam *); // +0x30 (render)
     virtual void vfunc_38();            // +0x38
     virtual void vfunc_40();            // +0x40
     virtual void vfunc_48();            // +0x48
@@ -66,7 +69,6 @@ extern "C" int func_001776C4(EffMan *);
 extern "C" int func_001779B8(EffMan *);
 extern "C" int func_00177A8C(EffMan *);
 extern "C" void func_00177C00(EffMan *, int);
-extern "C" int X_func_00177D20(EffMan *, int, float) asm("func_00177D20");
 extern "C" void func_00177EF8(EffMan *, int);
 extern "C" void func_00177F54(int, char *, const char *);
 extern "C" void func_001780C0(EffMan *);
@@ -74,17 +76,6 @@ extern "C" int func_0017820C(EffMan *, int, const char *, void *);
 extern "C" int func_001782CC(EffMan *, EffLoadInfo *);
 extern "C" int func_00178894(EffMan *, int);
 
-extern "C" int func_0021A158(int, void *);
-extern "C" int func_0021B550(int, int, unsigned long);
-extern "C" int func_0021F7E0(int);
-extern "C" void func_00223240(int, int);
-extern "C" void func_00223250(int, int);
-extern "C" void func_00223260(int, int);
-extern "C" int func_00223378(int);
-extern "C" void func_00223398(int, int);
-extern "C" int func_00226C58(int, void *, int);
-extern "C" int X_getViewMatrix__9DogCamera(void *) asm("getViewMatrix__9DogCamera");
-extern "C" int X_apply__C12DogLightPoolPvifi(void *, int, int, float, int) asm("apply__C12DogLightPoolPvifi");
 
 extern int D_00298E0C;
 extern int D_006E9800;
@@ -250,17 +241,17 @@ extern "C" void func_0017772C(EffMan *self)
     }
 }
 
-extern "C" void func_00177830(EffMan *self, int arg1)
+extern "C" void func_00177830(EffMan *self, I3dDraw *arg1)
 {
-    int sp[2];
+    EffRenderParam param;
     if (self->m_activeCount != 0) {
         int i;
         Eff0 **ptrs = self->m_ptrs;
         Eff0 **p = ptrs;
-        sp[0] = X_func_00177D20(self, arg1, 850.0f);
-        func_00223398(sp[0], func_0021B550(func_0021B550(func_00223378(sp[0]), 8, 0), 0x47, 0x5000DUL));
-        sp[1] = X_func_00177D20(self, arg1, 855.0f);
-        func_00223398(sp[1], func_0021B550(func_0021B550(func_00223378(sp[1]), 8, 0), 0x47, 0x3000DUL));
+        param.m_unk00 = func_00177D20(self, arg1, 850.0f);
+        func_00223398(param.m_unk00, func_0021B550(func_0021B550(func_00223378(param.m_unk00), 8, 0), 0x47, 0x5000D));
+        param.m_unk04 = func_00177D20(self, arg1, 855.0f);
+        func_00223398(param.m_unk04, func_0021B550(func_0021B550(func_00223378(param.m_unk04), 8, 0), 0x47, 0x3000D));
         for (i = 0; i < 0x110; i++, p++) {
             if (*p != 0) {
                 ((Eff0Poly *)*p)->vfunc_60();
@@ -269,7 +260,7 @@ extern "C" void func_00177830(EffMan *self, int arg1)
         int n = func_001779B8(self);
         func_0016ADD8();
         for (i = 0; i < n; i++) {
-            ((Eff0Poly *)self->m_ptrs[self->m_sortList[i]])->vfunc_30(sp);
+            ((Eff0Poly *)self->m_ptrs[self->m_sortList[i]])->vfunc_30(&param);
         }
     }
 }
@@ -345,20 +336,20 @@ extern "C" void func_00177C00(EffMan *self, int arg1)
     self->m_sortList[lo] = idx;
 }
 
-extern "C" int func_00177D20(EffMan *self, int arg1)
+extern "C" I3dRenderStage *func_00177D20(EffMan *self, I3dDraw *arg1, float theDepth)
 {
-    int temp_s2;
+    I3dRenderStage *temp_s2;
     EffSceneStub *scene;
 
-    temp_s2 = func_0021F7E0(arg1);
-    func_00223240(temp_s2, X_apply__C12DogLightPoolPvifi(((EffSceneStub *)self->m_scene)->m_lightPool, arg1, 0, 1.0f, 0));
+    temp_s2 = func_0021F7E0(arg1, theDepth);
+    func_00223240(temp_s2, ((const DogLightPool *)((EffSceneStub *)self->m_scene)->m_lightPool)->apply(arg1, 0, 1.0f, 0));
     scene = (EffSceneStub *)self->m_scene;
     if (scene->m_fogFlag != 0) {
         func_00223250(temp_s2, func_0021A158(arg1, scene->m_fogParam));
     }
     int temp_a0 = (int)self->m_scene;
     int p = temp_a0 + 0x2AA10;
-    func_00223260(temp_s2, func_00226C58(arg1, (void *)p, X_getViewMatrix__9DogCamera((void *)(temp_a0 + 0x2AB70))));
+    func_00223260(temp_s2, func_00226C58(arg1, (void *)p, ((DogCamera *)(temp_a0 + 0x2AB70))->getViewMatrix()));
     return temp_s2;
 }
 
