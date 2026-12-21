@@ -27,7 +27,7 @@ struct tagColParam {
         float m_bottom;
         float m_top;
         float m_size;
-        int m_unk14;
+        float m_unk14;
         int m_edge[4];
         int m_unk28[2];
     } __attribute__((aligned(8)));

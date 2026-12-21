@@ -333,8 +333,6 @@ extern "C" int func_00165D38(EmyMain *self)
     return 0;
 }
 
-// NON_MATCHING: 12/160 differ (size 0x280, game 0x288), 13 edits
-#ifdef NON_MATCHING
 extern "C" int func_00165D7C(EmyMain *self)
 {
     float targetPos[4];
@@ -345,21 +343,17 @@ extern "C" int func_00165D7C(EmyMain *self)
         return 0;
     }
     MagSystem *sys = &D_006E9840;
-    if (sys->func_00118FEC() != 7) {
-        return 0;
-    }
-    func_00165280(self, selfPos);
-    func_0016A6B4(targetPos);
-    float diff = func_0026CB00(targetPos[0] - selfPos[0], targetPos[2] - selfPos[2]) -
-                 sys->m_scene.m_actor[func_001CBE38(&D_007812C0, (unsigned int)self->m_id)].func_0010A650();
-    if (ABS_F(wrap_angle(diff)) > 0.0) {
-        return 1;
+    if (sys->func_00118FEC() == 7) {
+        func_00165280(self, selfPos);
+        func_0016A6B4(targetPos);
+        float diff = func_0026CB00(targetPos[0] - selfPos[0], targetPos[2] - selfPos[2]) -
+                     sys->m_scene.m_actor[func_001CBE38(&D_007812C0, (unsigned int)self->m_id)].func_0010A650();
+        if (ABS_F(wrap_angle(diff)) > 0.0) {
+            return 1;
+        }
     }
     return 0;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/unk/EmyOut", func_00165D7C);
-#endif
 
 extern "C" void func_00166004(EmyMain *self)
 {
@@ -547,22 +541,6 @@ int EmyMain::selectByVariant(int *tbl)
     }
     return tbl[idx];
 }
-
-INCLUDE_RODATA("asm/nonmatchings/unk/EmyOut", D_002F15B0);
-
-INCLUDE_RODATA("asm/nonmatchings/unk/EmyOut", D_002F15B8);
-
-INCLUDE_RODATA("asm/nonmatchings/unk/EmyOut", D_002F15C0);
-
-INCLUDE_RODATA("asm/nonmatchings/unk/EmyOut", D_002F15C8);
-
-INCLUDE_RODATA("asm/nonmatchings/unk/EmyOut", D_002F15D0);
-
-INCLUDE_RODATA("asm/nonmatchings/unk/EmyOut", D_002F15D8);
-
-INCLUDE_RODATA("asm/nonmatchings/unk/EmyOut", D_002F15E0);
-
-INCLUDE_RODATA("asm/nonmatchings/unk/EmyOut", D_002F15E8);
 
 extern "C" int func_001665B8(EmyMain *self, int arg1)
 {

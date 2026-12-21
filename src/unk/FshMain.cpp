@@ -536,58 +536,40 @@ extern "C" int func_0015660C(FshMain *self)
     return func_00166198(self);
 }
 
-// NON_MATCHING: 2/203 differ, 2 edits
-#ifdef NON_MATCHING
 extern "C" void func_00156620(FshMain *self)
 {
-    register float fzero PS2_REG("$f0") = 0.0f;
-    register float ften PS2_REG("$f1") = 10.0f;
-    register int one PS2_REG("$2") = 1;
-    register int c18 PS2_REG("$5") = 0x18;
     EmyOut *out;
     tagColParam::Quad param;
 
-    {
-        register int c3 PS2_REG("$3") = 3;
-        register int c8 PS2_REG("$7") = 8;
-        register int c9 PS2_REG("$8") = 9;
-        self->m_stateModes[8] = 0x28;
-        self->m_stateModes[2] = c3;
-        self->m_stateModes[11] = c8;
-        self->m_stateModes[9] = c18;
-        self->m_stateModes[12] = c9;
-    }
-    self->m_stateModes[0] = one;
-    self->m_stateModes[1] = one;
-    self->m_stateModes[3] = one;
-    self->m_stateModes[4] = one;
-    self->m_stateModes[5] = one;
-    self->m_stateModes[6] = one;
-    self->m_stateModes[7] = one;
-    self->m_stateModes[10] = one;
-    self->m_stateFlags[0] = one;
-    self->m_stateFlags[2] = one;
+    self->m_stateModes[0] = 1;
+    self->m_stateModes[1] = 1;
+    self->m_stateModes[2] = 3;
+    self->m_stateModes[3] = 1;
+    self->m_stateModes[4] = 1;
+    self->m_stateModes[5] = 1;
+    self->m_stateModes[6] = 1;
+    self->m_stateModes[7] = 1;
+    self->m_stateModes[8] = 40;
+    self->m_stateModes[9] = 24;
+    self->m_stateModes[10] = 1;
+    self->m_stateModes[11] = 8;
+    self->m_stateModes[12] = 9;
+    self->m_stateFlags[0] = 1;
+    self->m_stateFlags[2] = 1;
+    self->m_stateFlags[8] = 1;
+    self->m_stateFlags[5] = 1;
     self->m_unk259 = 0;
     self->m_unk258 = 0;
-    self->m_stateFlags[8] = one;
-    self->m_stateFlags[5] = one;
     self->m_stateFlags[1] = 0;
     self->m_stateFlags[10] = 0;
     self->m_stateFlags[11] = 0;
     self->m_stateFlags[4] = 0;
     self->m_stateFlags[7] = 0;
     self->m_stateFlags[12] = 0;
-
-    {
-        register int c2 PS2_REG("$7") = 2;
-        register int c4 PS2_REG("$3") = 4;
-        param.m_type = c2;
-        param.m_count = c4;
-        param.m_size = ften;
-        *(float *)&param.m_unk14 = fzero;
-        param.m_top = fzero;
-        param.m_bottom = fzero;
-    }
+    param.m_type = 2;
+    param.m_count = 4;
+    param.m_size = 10.0f;
+    param.m_bottom = param.m_top = param.m_unk14 = 0.0f;
     func_001DA740((ACHRstat *)self->m_objStat, self->m_stateModes[9], &param);
 
     self->m_variant = func_0010423C(0, 2);
@@ -652,9 +634,6 @@ extern "C" void func_00156620(FshMain *self)
     out->m_vtbl = &_vt$10FshOutTest;
     self->m_outs[12] = out;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/unk/FshMain", func_00156620);
-#endif
 
 void FshOutDisappear::enter()
 {
