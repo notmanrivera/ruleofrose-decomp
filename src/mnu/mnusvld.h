@@ -90,7 +90,8 @@ struct MnuSvld : public MnuSvldBase1, public MnuSvldBase2 {
     int m_unk2500;                      // +0x2500
     int m_unk2504;                      // +0x2504
     MnuSvldSlot m_slots[12];            // +0x2508..0x2717
-    unsigned char m_pad2718[0x1C];      // +0x2718..0x2733
+    unsigned char m_pad2718[0x18];      // +0x2718..0x272F
+    int m_scene;                        // +0x2730 (set by MagLifeMenuSave/Load)
     int m_active;                       // +0x2734
     int m_pad2738[2];                   // +0x2738..0x273F
     void *m_saveBuf;                    // +0x2740

@@ -93,7 +93,7 @@ struct MnuStock {
     int m_unk10C4[9];                   // +0x10C4..+0x10E7
     int m_unk10E8;                      // +0x10E8
     int m_unk10EC[8];                   // +0x10EC..+0x110B
-    int m_unk110C;                      // +0x110C
+    int m_scene;                        // +0x110C (set by MagLifeMenuStock)
     GamItem *m_stockItems[0x100];       // +0x1110..+0x150F
     GamItem *m_haveItems[0xC];          // +0x1510..+0x153F
     int m_active;                       // +0x1540

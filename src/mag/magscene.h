@@ -123,7 +123,19 @@ struct ALIGNED(16) MagSceneMapDataStorage {
     const MagUnk29890 &operator[](int n) const { return ((const MagUnk29890 *)m_data)[n]; }
 };
 
-// The scene's menu life objects own their menu implementation at +0x40.
+// The scene's menu life objects own their menu implementation at +0x40
+// (m_menu, reached through getMenu()); vfunc_09 in mag/maglifemenu.cpp
+// hands it m_menuScene.
+struct MnuItem;
+struct MnuMap;
+struct MnuStock;
+struct MnuSvld;
+struct MnuTitle;
+struct MnuOpt;
+struct MnuMovie;
+struct MnuMcd;
+struct MnuNow;
+struct MnuSelectLanguage;
 class MagLifeMenuBase : public MagLife {
 public:
     MagScene *m_menuScene;
@@ -136,6 +148,7 @@ public:
 class MagLifeMenuItem : public MagLifeMenuBase {
 public:
     unsigned char m_menu[0x2710];
+    MnuItem *getMenu() { return reinterpret_cast<MnuItem *>(m_menu); }
     virtual ~MagLifeMenuItem();
     virtual void vfunc09();
 };
@@ -143,6 +156,7 @@ public:
 class MagLifeMenuMap : public MagLifeMenuBase {
 public:
     unsigned char m_menu[0x8E0];
+    MnuMap *getMenu() { return reinterpret_cast<MnuMap *>(m_menu); }
     virtual ~MagLifeMenuMap();
     virtual void vfunc09();
 };
@@ -150,6 +164,7 @@ public:
 class MagLifeMenuStock : public MagLifeMenuBase {
 public:
     unsigned char m_menu[0x15B0];
+    MnuStock *getMenu() { return reinterpret_cast<MnuStock *>(m_menu); }
     virtual ~MagLifeMenuStock();
     virtual void vfunc09();
 };
@@ -157,6 +172,7 @@ public:
 class MagLifeMenuSave : public MagLifeMenuBase {
 public:
     unsigned char m_menu[0x2780];
+    MnuSvld *getMenu() { return reinterpret_cast<MnuSvld *>(m_menu); }
     virtual ~MagLifeMenuSave();
     virtual void vfunc09();
 };
@@ -164,6 +180,7 @@ public:
 class MagLifeMenuLoad : public MagLifeMenuBase {
 public:
     unsigned char m_menu[0x2780];
+    MnuSvld *getMenu() { return reinterpret_cast<MnuSvld *>(m_menu); }
     virtual ~MagLifeMenuLoad();
     virtual void vfunc09();
 };
@@ -171,6 +188,7 @@ public:
 class MagLifeMenuTitle : public MagLifeMenuBase {
 public:
     unsigned char m_menu[0x5700];
+    MnuTitle *getMenu() { return reinterpret_cast<MnuTitle *>(m_menu); }
     virtual ~MagLifeMenuTitle();
     virtual void vfunc09();
 };
@@ -178,6 +196,7 @@ public:
 class MagLifeMenuOpt : public MagLifeMenuBase {
 public:
     unsigned char m_menu[0x10F0];
+    MnuOpt *getMenu() { return reinterpret_cast<MnuOpt *>(m_menu); }
     virtual ~MagLifeMenuOpt();
     virtual void vfunc09();
 };
@@ -185,6 +204,7 @@ public:
 class MagLifeMenuMovie : public MagLifeMenuBase {
 public:
     unsigned char m_menu[0x990];
+    MnuMovie *getMenu() { return reinterpret_cast<MnuMovie *>(m_menu); }
     virtual ~MagLifeMenuMovie();
     virtual void vfunc09();
 };
@@ -192,6 +212,7 @@ public:
 class MagLifeMenuMcd : public MagLifeMenuBase {
 public:
     unsigned char m_menu[0x1400];
+    MnuMcd *getMenu() { return reinterpret_cast<MnuMcd *>(m_menu); }
     virtual ~MagLifeMenuMcd();
     virtual void vfunc09();
 };
@@ -199,6 +220,7 @@ public:
 class MagLifeMenuNow : public MagLifeMenuBase {
 public:
     unsigned char m_menu[0x920];
+    MnuNow *getMenu() { return reinterpret_cast<MnuNow *>(m_menu); }
     virtual ~MagLifeMenuNow();
     virtual void vfunc09();
 };
@@ -213,6 +235,7 @@ public:
 class MagLifeMenuSelLang : public MagLifeMenuBase {
 public:
     unsigned char m_menu[0x1090];
+    MnuSelectLanguage *getMenu() { return reinterpret_cast<MnuSelectLanguage *>(m_menu); }
     virtual ~MagLifeMenuSelLang();
     virtual void vfunc09();
 };

@@ -529,9 +529,9 @@ extern "C" void func_001A5C80(MnuSvld *arg0)
     } while (func_0018FEBC(&arg0->m_rpk.m_loader) == 0);
 }
 
-extern "C" int func_001A5CC4()
+extern "C" int func_001A5CC4(MnuSvld *self, const BedPad *pad)
 {
-    return func_001A5ED0();
+    return func_001A5ED0(self, pad);
 }
 
 extern "C" void func_001A5CD8(MnuSvld *arg0, int arg1)

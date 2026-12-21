@@ -263,7 +263,7 @@ extern "C" int func_001A1414(MnuMcd *arg0, BedPad *arg1)
     return func_001A17FC(arg0, arg1);
 }
 
-extern "C" void func_001A1428(void)
+extern "C" void func_001A1428(MnuMcd *self)
 {
 }
 

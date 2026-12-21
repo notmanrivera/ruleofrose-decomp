@@ -2,6 +2,10 @@
 #include "include_asm.h"
 #include "bed/bedpad.h"
 #include "unk/MnuDiary.h"
+#include "unk/mnuBase.h"
+#include "unk/001A6830.h"
+#include "mnu/mnudlg.h"
+#include "mnu/mnuSelectLanguage.h"
 #define MAGLIFE_EXTERNAL_RTTI
 #include "mag/magscene.h"
 #ifdef TARGET_PS2
@@ -19,6 +23,10 @@ struct MagPBookMenu {
     unsigned char m_pad0C[0x100];
     virtual void vfunc01();
     virtual void vfunc02(int);
+    virtual void vfunc03();
+    virtual void vfunc04();
+    virtual int vfunc05();
+    virtual int vfunc06();
 };
 struct MagLifeMenuPBook {
     int m_mode;                         // +0x00
@@ -42,12 +50,12 @@ struct MagLifeMenuPBook {
     unsigned char m_pbook[0x8C0];       // +0x50..+0x90F
     unsigned char m_diary[0x8BC];       // +0x910..+0x11CB
 };
-extern "C" int func_00196E54(void *, int);
-extern "C" int func_00198B04(void *, int);
+extern "C" int func_00196E54(MnuPBook *, int);
+extern "C" int func_00198B04(MnuDiary *, int);
 struct MagLifeMenuBoard3D;
 extern "C" const char *func_0012CF3C(MagLifeMenuBoard3D *) ASM_NOTHROW;
 extern "C" int func_00138ED0__8MagSceneP7I3dDrawiPCc(void *, void *, const char *, int);
-extern "C" void func_0013C930(void *);
+extern "C" void func_0013C930(MagScene *);
 struct MagLifeMenuBoard3D {
     int m_mode;                         // +0x00
     int m_unk04;                        // +0x04
@@ -71,50 +79,42 @@ struct MagLifeMenuBoard3D {
     int m_unk4C;                        // +0x4C
     int m_unk50;                        // +0x50
 };
-extern "C" void MagLifeMenuBoard3D__vfunc_10(int);
+extern "C" void MagLifeMenuBoard3D__vfunc_10(MagLifeMenuBoard3D *);
 extern void *_vt$18MagLifeMenuBoard3D[];
 #ifndef TARGET_PS2
 extern void *_vt$8MagLife0[];
 #endif
-struct m2c_v10C_28_i { char pad[268]; virtual void v1(); virtual void v2(); virtual void v3(); virtual void v4(); virtual int call(); };
-struct m2c_v10C_30_i { char pad[268]; virtual void v1(); virtual void v2(); virtual void v3(); virtual void v4(); virtual void v5(); virtual int call(); };
-#define M2C_FIELD(expr, type, offset) (*(type)((char *)(expr) + (offset)))
-extern "C" int func_00139010(...);
-extern "C" int func_0013CA10(...);
-extern "C" int X_ror_assert(...) asm("ror_assert");
+extern "C" void func_00139010(MagScene *theScene, int theN);
+extern "C" void func_0013CA10(MagScene *theScene);
 extern const char D_002ECE90[];
 extern const char D_002ECEB8[];
-struct MnuMap;
 extern "C" void init__6MnuMapi(MnuMap *, int);
 extern "C" int exec__6MnuMapP6BedPad(MnuMap *, BedPad *);
-extern "C" void MnuMap__vfunc_06(char *theMenu);
-extern "C" void func_0019A650(char *theMenu);
-extern "C" void func_0019A740(char *theMenu);
-extern "C" void func_0019A754(char *theMenu);
-extern "C" void func_001A134C(char *theMenu);
-extern "C" void func_001A1414(char *theMenu);
-extern "C" void func_001A1428(char *theMenu);
-extern "C" void func_001A5AF4(char *theMenu);
-extern "C" void func_001A5CC4(char *theMenu);
-extern "C" void func_001A5CD8(char *theMenu);
-extern "C" void func_001A91F4(char *theMenu);
-extern "C" void func_001A92A0(char *theMenu);
-extern "C" void func_001A972C(char *theMenu);
-extern "C" void func_001AB598(char *theMenu);
-extern "C" void func_001AB66C(char *theMenu);
-extern "C" void func_001AB680(char *theMenu);
-extern "C" void func_001ADFB0(char *theMenu);
-extern "C" void func_001AE02C(char *theMenu);
-extern "C" void func_001AE040(char *theMenu);
-extern "C" void func_001AE520(char *theMenu);
-extern "C" void func_001AE600(char *theMenu);
-extern "C" void func_001AE614(char *theMenu);
-extern "C" void func_001AEACC(char *theMenu);
-extern "C" void func_001AED08(char *theMenu);
-extern "C" void func_001B099C(char *theMenu);
-extern "C" void func_001BDC00(char *theMenu);
-extern "C" void func_001BDE58(char *theMenu);
-extern "C" void func_001BDFE0(char *theMenu);
+extern "C" void MnuMap__vfunc_06(MnuMap *theMenu);
+extern "C" void func_0019A650(MnuStock *, int);
+extern "C" int func_0019A740(MnuStock *, BedPad *);
+extern "C" void func_0019A754(MnuStock *, int);
+extern "C" void func_001A134C(MnuMcd *);
+extern "C" int func_001A1414(MnuMcd *, BedPad *);
+extern "C" void func_001A1428(MnuMcd *);
+extern "C" void func_001A5AF4(MnuSvld *, int);
+extern "C" int func_001A5CC4(MnuSvld *, const BedPad *);
+extern "C" void func_001A5CD8(MnuSvld *, int);
+extern "C" void func_001A91F4(MnuTitle *, int);
+extern "C" int func_001A92A0(MnuTitle *, const BedPad *);
+extern "C" void func_001A972C(MnuTitle *, int);
+extern "C" void func_001AB598(MnuOpt *, int);
+extern "C" int func_001AB66C(MnuOpt *, const BedPad *);
+extern "C" void func_001AB680(MnuOpt *, int);
+extern "C" void func_001ADFB0(MnuMovie *);
+extern "C" int func_001AE02C(MnuMovie *, const BedPad *);
+extern "C" void func_001AE040(MnuMovie *, int);
+extern "C" void func_001AE520(MnuNow *, int);
+extern "C" int func_001AE600(MnuNow *, int);
+extern "C" void func_001AE614(MnuNow *, int);
+extern "C" void func_001AEACC(MnuItem *, int);
+extern "C" void func_001AED08(MnuItem *, int);
+extern "C" int func_001B099C(MnuItem *, BedPad *);
 
 INCLUDE_RODATA("asm/nonmatchings/mag/maglifemenu", D_002ECE90);
 
@@ -142,201 +142,201 @@ extern "C" const char *func_0012CF3C(MagLifeMenuBoard3D *self) ASM_NOTHROW
 INCLUDE_ASM("asm/nonmatchings/mag/maglifemenu", func_0012CF3C);
 #endif
 
-extern "C" void MagLifeMenuSelLang__vfunc_09(char *self)
+extern "C" void MagLifeMenuSelLang__vfunc_09(MagLifeMenuSelLang *self, DogTexInfo *theTexInfo)
 {
-    char *menu = self + 0x40;
-    *(int *)(menu + 0x1078) = *(int *)(self + 0x30);
-    func_001BDC00(menu);
+    MnuSelectLanguage *menu = self->getMenu();
+    menu->m_scene = self->m_menuScene;
+    func_001BDC00(menu, theTexInfo);
 }
 
 
-extern "C" void MagLifeMenuSelLang__vfunc_12(char *self)
+extern "C" int MagLifeMenuSelLang__vfunc_12(MagLifeMenuSelLang *self, BedPad *pad)
 {
-    return func_001BDE58(self + 0x40);
+    return func_001BDE58(self->getMenu(), pad);
 }
 
 
-extern "C" void MagLifeMenuSelLang__vfunc_06(char *self)
+extern "C" void MagLifeMenuSelLang__vfunc_06(MagLifeMenuSelLang *self, void *theRenderCtx)
 {
-    func_001BDFE0(self + 0x40);
+    func_001BDFE0(self->getMenu(), theRenderCtx);
 }
 
 
-extern "C" void MagLifeMenuItem__vfunc_09(char *self)
+extern "C" void MagLifeMenuItem__vfunc_09(MagLifeMenuItem *self, int arg1)
 {
-    char *menu = self + 0x40;
-    *(int *)(menu + 0x1B60) = *(int *)(self + 0x30);
-    func_001AEACC(menu);
+    MnuItem *menu = self->getMenu();
+    menu->m_scene = (int)self->m_menuScene;
+    func_001AEACC(menu, arg1);
 }
 
 
-extern "C" void MagLifeMenuItem__vfunc_12(char *self)
+extern "C" int MagLifeMenuItem__vfunc_12(MagLifeMenuItem *self, BedPad *pad)
 {
-    return func_001B099C(self + 0x40);
+    return func_001B099C(self->getMenu(), pad);
 }
 
 
-extern "C" void MagLifeMenuItem__vfunc_06(char *self)
+extern "C" void MagLifeMenuItem__vfunc_06(MagLifeMenuItem *self, int arg1)
 {
-    func_001AED08(self + 0x40);
+    func_001AED08(self->getMenu(), arg1);
 }
 
 
-extern "C" void MagLifeMenuMap__vfunc_09(char *self, int arg1)
+extern "C" void MagLifeMenuMap__vfunc_09(MagLifeMenuMap *self, int arg1)
 {
-    char *menu = self + 0x40;
-    *(int *)(menu + 0x8) = *(int *)(self + 0x30);
-    init__6MnuMapi((MnuMap *)menu, arg1);
+    MnuMap *menu = self->getMenu();
+    menu->m_scene = (int)self->m_menuScene;
+    init__6MnuMapi(menu, arg1);
 }
 
 
-extern "C" int MagLifeMenuMap__vfunc_12(char *self, BedPad *pad)
+extern "C" int MagLifeMenuMap__vfunc_12(MagLifeMenuMap *self, BedPad *pad)
 {
-    return exec__6MnuMapP6BedPad((MnuMap *)(self + 0x40), pad);
+    return exec__6MnuMapP6BedPad(self->getMenu(), pad);
 }
 
 
-extern "C" void MagLifeMenuMap__vfunc_06(char *self)
+extern "C" void MagLifeMenuMap__vfunc_06(MagLifeMenuMap *self)
 {
-    MnuMap__vfunc_06(self + 0x40);
+    MnuMap__vfunc_06(self->getMenu());
 }
 
 
-extern "C" void MagLifeMenuStock__vfunc_09(char *self)
+extern "C" void MagLifeMenuStock__vfunc_09(MagLifeMenuStock *self, int arg1)
 {
-    char *menu = self + 0x40;
-    *(int *)(menu + 0x110C) = *(int *)(self + 0x30);
-    func_0019A650(menu);
+    MnuStock *menu = self->getMenu();
+    menu->m_scene = (int)self->m_menuScene;
+    func_0019A650(menu, arg1);
 }
 
 
-extern "C" void MagLifeMenuStock__vfunc_12(char *self)
+extern "C" int MagLifeMenuStock__vfunc_12(MagLifeMenuStock *self, BedPad *pad)
 {
-    return func_0019A740(self + 0x40);
+    return func_0019A740(self->getMenu(), pad);
 }
 
 
-extern "C" void MagLifeMenuStock__vfunc_06(char *self)
+extern "C" void MagLifeMenuStock__vfunc_06(MagLifeMenuStock *self, int arg1)
 {
-    func_0019A754(self + 0x40);
+    func_0019A754(self->getMenu(), arg1);
 }
 
 
-extern "C" void MagLifeMenuSave__vfunc_09(char *self)
+extern "C" void MagLifeMenuSave__vfunc_09(MagLifeMenuSave *self, int arg1)
 {
-    char *menu = self + 0x40;
-    *(int *)(menu + 0x2730) = *(int *)(self + 0x30);
-    func_001A5AF4(menu);
+    MnuSvld *menu = self->getMenu();
+    menu->m_scene = (int)self->m_menuScene;
+    func_001A5AF4(menu, arg1);
 }
 
 
-extern "C" void MagLifeMenuSave__vfunc_12(char *self)
+extern "C" void MagLifeMenuSave__vfunc_12(MagLifeMenuSave *self, BedPad *pad)
 {
-    func_001A5CC4(self + 0x40);
+    func_001A5CC4(self->getMenu(), pad);
 }
 
 
-extern "C" void MagLifeMenuSave__vfunc_06(char *self)
+extern "C" void MagLifeMenuSave__vfunc_06(MagLifeMenuSave *self, int arg1)
 {
-    func_001A5CD8(self + 0x40);
+    func_001A5CD8(self->getMenu(), arg1);
 }
 
 
-extern "C" void MagLifeMenuLoad__vfunc_09(char *self)
+extern "C" void MagLifeMenuLoad__vfunc_09(MagLifeMenuLoad *self, int arg1)
 {
-    char *menu = self + 0x40;
-    *(int *)(menu + 0x2730) = *(int *)(self + 0x30);
-    func_001A5AF4(menu);
+    MnuSvld *menu = self->getMenu();
+    menu->m_scene = (int)self->m_menuScene;
+    func_001A5AF4(menu, arg1);
 }
 
 
-extern "C" void MagLifeMenuLoad__vfunc_12(char *self)
+extern "C" void MagLifeMenuLoad__vfunc_12(MagLifeMenuLoad *self, BedPad *pad)
 {
-    func_001A5CC4(self + 0x40);
+    func_001A5CC4(self->getMenu(), pad);
 }
 
 
-extern "C" void MagLifeMenuLoad__vfunc_06(char *self)
+extern "C" void MagLifeMenuLoad__vfunc_06(MagLifeMenuLoad *self, int arg1)
 {
-    func_001A5CD8(self + 0x40);
+    func_001A5CD8(self->getMenu(), arg1);
 }
 
 
-extern "C" void MagLifeMenuOpt__vfunc_09(char *self)
+extern "C" void MagLifeMenuOpt__vfunc_09(MagLifeMenuOpt *self, int arg1)
 {
-    char *menu = self + 0x40;
-    *(int *)(menu + 0x10C8) = *(int *)(self + 0x30);
-    func_001AB598(menu);
+    MnuOpt *menu = self->getMenu();
+    menu->m_scene = (int)self->m_menuScene;
+    func_001AB598(menu, arg1);
 }
 
 
-extern "C" void MagLifeMenuOpt__vfunc_12(char *self)
+extern "C" int MagLifeMenuOpt__vfunc_12(MagLifeMenuOpt *self, BedPad *pad)
 {
-    return func_001AB66C(self + 0x40);
+    return func_001AB66C(self->getMenu(), pad);
 }
 
 
-extern "C" void MagLifeMenuOpt__vfunc_06(char *self)
+extern "C" void MagLifeMenuOpt__vfunc_06(MagLifeMenuOpt *self, int arg1)
 {
-    func_001AB680(self + 0x40);
+    func_001AB680(self->getMenu(), arg1);
 }
 
 
-extern "C" void MagLifeMenuMovie__vfunc_09(char *self)
+extern "C" void MagLifeMenuMovie__vfunc_09(MagLifeMenuMovie *self)
 {
-    char *menu = self + 0x40;
-    *(int *)(menu + 0x968) = *(int *)(self + 0x30);
+    MnuMovie *menu = self->getMenu();
+    menu->m_scene = (int)self->m_menuScene;
     func_001ADFB0(menu);
 }
 
 
-extern "C" void MagLifeMenuMovie__vfunc_12(char *self)
+extern "C" int MagLifeMenuMovie__vfunc_12(MagLifeMenuMovie *self, BedPad *pad)
 {
-    return func_001AE02C(self + 0x40);
+    return func_001AE02C(self->getMenu(), pad);
 }
 
 
-extern "C" void MagLifeMenuMovie__vfunc_06(char *self)
+extern "C" void MagLifeMenuMovie__vfunc_06(MagLifeMenuMovie *self, int arg1)
 {
-    func_001AE040(self + 0x40);
+    func_001AE040(self->getMenu(), arg1);
 }
 
 
-extern "C" void MagLifeMenuTitle__vfunc_09(char *self)
+extern "C" void MagLifeMenuTitle__vfunc_09(MagLifeMenuTitle *self, int arg1)
 {
-    char *menu = self + 0x40;
-    *(int *)(menu + 0x56F0) = *(int *)(self + 0x30);
-    func_001A91F4(menu);
+    MnuTitle *menu = self->getMenu();
+    menu->m_scene = (int)self->m_menuScene;
+    func_001A91F4(menu, arg1);
 }
 
 
-extern "C" void MagLifeMenuTitle__vfunc_12(char *self)
+extern "C" int MagLifeMenuTitle__vfunc_12(MagLifeMenuTitle *self, BedPad *pad)
 {
-    return func_001A92A0(self + 0x40);
+    return func_001A92A0(self->getMenu(), pad);
 }
 
 
-extern "C" void MagLifeMenuTitle__vfunc_06(char *self)
+extern "C" void MagLifeMenuTitle__vfunc_06(MagLifeMenuTitle *self, int arg1)
 {
-    func_001A972C(self + 0x40);
+    func_001A972C(self->getMenu(), arg1);
 }
 
 
-extern "C" void MagLifeMenuMcd__vfunc_09(char *self)
+extern "C" void MagLifeMenuMcd__vfunc_09(MagLifeMenuMcd *self)
 {
-    func_001A134C(self + 0x40);
+    func_001A134C(self->getMenu());
 }
 
 
-extern "C" void MagLifeMenuMcd__vfunc_12(char *self)
+extern "C" int MagLifeMenuMcd__vfunc_12(MagLifeMenuMcd *self, BedPad *pad)
 {
-    return func_001A1414(self + 0x40);
+    return func_001A1414(self->getMenu(), pad);
 }
 
 
-extern "C" void MagLifeMenuMcd__vfunc_06(char *self)
+extern "C" void MagLifeMenuMcd__vfunc_06(MagLifeMenuMcd *self)
 {
-    func_001A1428(self + 0x40);
+    func_001A1428(self->getMenu());
 }
 
 
@@ -365,9 +365,9 @@ extern "C" void MagLifeMenuPBook__vfunc_09(MagLifeMenuPBook *self, int arg1)
     MagPBookMenu *pbook = (MagPBookMenu *)self->m_pbook;
     MagPBookMenu *diary = (MagPBookMenu *)self->m_diary;
     int type = (int)func_0012CF3C((MagLifeMenuBoard3D *)self);
-    if (func_00196E54(pbook, type) != 0) {
+    if (func_00196E54((MnuPBook *)pbook, type) != 0) {
         self->m_unk40 = pbook;
-    } else if (func_00198B04(diary, type) != 0) {
+    } else if (func_00198B04((MnuDiary *)diary, type) != 0) {
         self->m_unk40 = diary;
     } else {
         ror_assert(D_002ECE90, 0x298, "0");
@@ -376,41 +376,33 @@ extern "C" void MagLifeMenuPBook__vfunc_09(MagLifeMenuPBook *self, int arg1)
     self->m_unk40->vfunc02(arg1);
 }
 
-extern "C" void MagLifeMenuPBook__vfunc_12(int arg0)
+extern "C" void MagLifeMenuPBook__vfunc_12(MagLifeMenuPBook *self)
 {
-    int temp_v0;
-    int temp_v1;
-
-    temp_v1 = M2C_FIELD(arg0, int *, 0x40);
-    ((m2c_v10C_28_i *)(temp_v1))->call();
+    self->m_unk40->vfunc05();
 }
 
-extern "C" void MagLifeMenuPBook__vfunc_06(int arg0)
+extern "C" void MagLifeMenuPBook__vfunc_06(MagLifeMenuPBook *self)
 {
-    int temp_v0;
-    int temp_v1;
-
-    temp_v1 = M2C_FIELD(arg0, int *, 0x40);
-    ((m2c_v10C_30_i *)(temp_v1))->call();
+    self->m_unk40->vfunc06();
 }
 
-extern "C" void MagLifeMenuNow__vfunc_09(char *self)
+extern "C" void MagLifeMenuNow__vfunc_09(MagLifeMenuNow *self, int arg1)
 {
-    char *menu = self + 0x40;
-    *(int *)(menu + 0x90C) = *(int *)(self + 0x30);
-    func_001AE520(menu);
+    MnuNow *menu = self->getMenu();
+    menu->m_scene = (int)self->m_menuScene;
+    func_001AE520(menu, arg1);
 }
 
 
-extern "C" void MagLifeMenuNow__vfunc_12(char *self)
+extern "C" int MagLifeMenuNow__vfunc_12(MagLifeMenuNow *self, BedPad *pad)
 {
-    return func_001AE600(self + 0x40);
+    return func_001AE600(self->getMenu(), (int)pad);
 }
 
 
-extern "C" void MagLifeMenuNow__vfunc_06(char *self)
+extern "C" void MagLifeMenuNow__vfunc_06(MagLifeMenuNow *self, int arg1)
 {
-    func_001AE614(self + 0x40);
+    func_001AE614(self->getMenu(), arg1);
 }
 
 
@@ -444,7 +436,7 @@ extern "C" void func_0012D58C(MagLifeMenuBoard3D *self)
 extern "C" void MagLifeMenuBoard3D__vfunc_01(MagLifeMenuBoard3D *self, int arg1)
 {
     self->m_vtable = _vt$18MagLifeMenuBoard3D;
-    MagLifeMenuBoard3D__vfunc_10((int)self);
+    MagLifeMenuBoard3D__vfunc_10(self);
     self->m_vtable = (void *)_vt$8MagLife0;
     if (arg1 & 1) {
         return __builtin_delete(self);
@@ -457,28 +449,28 @@ extern "C" void MagLifeMenuBoard3D__vfunc_09(MagLifeMenuBoard3D *self)
         ror_assert(D_002ECE90, 0x2E4, D_002ECEB8);
     }
     self->m_unk50 = func_00138ED0__8MagSceneP7I3dDrawiPCc(self->m_unk30, 0, func_0012CF3C(self), 0);
-    func_0013C930(self->m_unk30);
+    func_0013C930((MagScene *)self->m_unk30);
     int *p = &self->m_unk40;
     p[0] = 0;
     p[1] = -1;
 }
 
-extern "C" void MagLifeMenuBoard3D__vfunc_10(int arg0)
+extern "C" void MagLifeMenuBoard3D__vfunc_10(MagLifeMenuBoard3D *self)
 {
-    if ((*(int *)(int *)((char *)(arg0) + 0x50)) >= 0) {
-        if ((*(int *)(int *)((char *)(arg0) + 0x30)) == 0) {
-            X_ror_assert(D_002ECE90, 0x300, D_002ECEB8);
+    if (self->m_unk50 >= 0) {
+        if (self->m_unk30 == 0) {
+            ror_assert(D_002ECE90, 0x300, D_002ECEB8);
         }
-        func_00139010((*(int *)(int *)((char *)(arg0) + 0x30)), (*(int *)(int *)((char *)(arg0) + 0x50)));
-        func_0013CA10((*(int *)(int *)((char *)(arg0) + 0x30)));
-        (*(int *)(int *)((char *)(arg0) + 0x50)) = -1;
+        func_00139010((MagScene *)self->m_unk30, self->m_unk50);
+        func_0013CA10((MagScene *)self->m_unk30);
+        self->m_unk50 = -1;
     }
 }
 
 
-extern "C" int MagLifeMenuBoard3D__vfunc_11(int arg0)
+extern "C" int MagLifeMenuBoard3D__vfunc_11(MagLifeMenuBoard3D *self)
 {
-    return (unsigned int) ~(*(int *)(int *)((char *)(arg0) + 0x50)) >> 0x1F;
+    return (unsigned int) ~self->m_unk50 >> 0x1F;
 }
 
 
