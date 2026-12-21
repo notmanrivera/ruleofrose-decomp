@@ -619,17 +619,15 @@ extern "C" int func_001D9830(ObjStat *arg0, const ObjStatSave *arg1)
     return 0xB0;
 }
 
-// NON_MATCHING: 9/137 differ, 4 edits
+// NON_MATCHING: 8/137 differ, 4 edits
 #ifdef NON_MATCHING
-
 extern "C" void func_001D9908(ACHRstat *arg0, int arg1)
 {
     unsigned short id = arg1;
     arg0->m_colPrm.m_unk00 = 2;
     arg0->m_colPrm.m_unk04 = 2;
     arg0->m_colPrmKeep = arg0->m_colPrm;
-    arg0->m_unk418 = 1.0f;
-    arg0->m_unk41C = 1.0f;
+    arg0->m_unk41C = arg0->m_unk418 = 1.0f;
     arg0->m_unk420 = 3.1415926f;
     arg0->m_attachID = -1;
     arg0->m_secta = 0;
@@ -637,8 +635,7 @@ extern "C" void func_001D9908(ACHRstat *arg0, int arg1)
     arg0->m_unk13C = -1;
     arg0->m_inuFunc = -1;
     arg0->m_unk40C = 2;
-    arg0->m_unk410 = -1;
-    arg0->m_unk414 = -1;
+    arg0->m_unk410 = arg0->m_unk414 = -1;
     arg0->m_unqInfo = 0;
     arg0->m_unqStat = 0;
 
