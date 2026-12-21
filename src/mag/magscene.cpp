@@ -992,7 +992,7 @@ extern "C" float func_001333E4(MagScene *self, int theNo, int theID)
 
 extern "C" float func_00133440(MagScene *self, int theNo)
 {
-    return *(float *)((char *)&self->m_actor[theNo] + 0x1E8);
+    return self->m_actor[theNo].m_motion_now.m_main.m_speed;
 }
 
 

@@ -24,13 +24,9 @@ extern int (TskMtnMove2::* const D_002FDA60)();
 extern int (TskMtnMove2::* const D_002FDA68)();
 extern int (TskMtnMove2::* const D_002FDA70)();
 
-extern "C" float func_00133440(void *, int);
+extern "C" float func_00133440(MagScene *, int);
 extern "C" void func_001DA740(ACHRstat *, int, void *);
 
-static inline void *getMtnMoveSys(char *base)
-{
-    return base + 0x12540;
-}
 
 static inline float normMtnAngle(float a)
 {
@@ -70,7 +66,7 @@ extern "C" void func_001E7F28(TskMtnMove *self, int arg1, int arg2, int arg3, in
     }
 
     int kind = (arg5 >> 23) & 0x1F;
-    MagScene *scene = (MagScene *)getMtnMoveSys((char *)&D_006E9840);
+    MagScene *scene = D_006E9840.getScene();
     if (self->m_unk10 != func_001330F4(scene, arg1)) {
         DogActor *act = &scene->m_actor[self->m_chrID];
         if (kind != 2) {
@@ -80,7 +76,7 @@ extern "C" void func_001E7F28(TskMtnMove *self, int arg1, int arg2, int arg3, in
         }
     }
 
-    MagScene *scene2 = (MagScene *)getMtnMoveSys((char *)&D_006E9840);
+    MagScene *scene2 = D_006E9840.getScene();
     float spd = fparg0 / 0.016666666f;
     self->m_unk7C = spd;
     func_001333C0(scene2, self->m_chrID, spd);
@@ -164,7 +160,7 @@ void TskMtnMove::pause(bool paused)
         return;
     }
     if (paused) {
-        sp0 = func_00133440(getMtnMoveSys((char *)&D_006E9840), m_chrID);
+        sp0 = func_00133440(D_006E9840.getScene(), m_chrID);
         if (!(m_flags & 2)) {
             if (m_actor != 0) {
                 m_actor->m_motion_now.m_main.m_speed = 9.999999583953922e-08f;
@@ -205,7 +201,7 @@ static inline float wrapMtnAngle(float a)
 extern "C" int func_001E85D0(TskMtnMove *self)
 {
     float sp0;
-    MagScene *scene = (MagScene *)getMtnMoveSys((char *)&D_006E9840);
+    MagScene *scene = D_006E9840.getScene();
     float spd = func_00133440(scene, self->m_chrID);
     float time = scene->m_actor[self->m_chrID].func_0010DA80();
 
@@ -320,7 +316,7 @@ extern "C" void func_001E8FC4(TskMtnMove2 *self, int arg1, int arg2, int arg3, i
         self->m_actor = 0;
     }
 
-    MagScene *scene = (MagScene *)getMtnMoveSys((char *)&D_006E9840);
+    MagScene *scene = D_006E9840.getScene();
     if (self->m_unk10 != func_001330F4(scene, self->m_chrID)) {
         self->m_actor->func_0010B1B0(self->m_unk10, arg4 >> 8, fparg0, arg4 & 0xFF, arg3);
         self->m_flags |= 4;
@@ -364,7 +360,7 @@ void TskMtnMove2::pause(bool paused)
         return;
     }
     if (paused) {
-        sp0 = func_00133440(getMtnMoveSys((char *)&D_006E9840), m_chrID);
+        sp0 = func_00133440(D_006E9840.getScene(), m_chrID);
         if (!(m_flags & 2)) {
             if (m_actor != 0) {
                 m_actor->m_motion_now.m_main.m_speed = 9.999999583953922e-08f;
@@ -398,7 +394,7 @@ extern "C" int func_001E93EC(TskMtnMove2 *self)
     zero.m_y = 0.0f;
     zero.m_z = 0.0f;
 
-    MagScene *scene = (MagScene *)getMtnMoveSys((char *)&D_006E9840);
+    MagScene *scene = D_006E9840.getScene();
     float spd = func_00133440(scene, self->m_chrID);
     float time = scene->m_actor[self->m_chrID].func_0010DA80();
 
@@ -452,7 +448,7 @@ extern "C" int func_001E9614(TskMtnMove2 *self)
     sceVu0FMATRIX mat;
     register int hit PS2_REG("$22") = 0;
 
-    MagScene *scene = (MagScene *)getMtnMoveSys((char *)&D_006E9840);
+    MagScene *scene = D_006E9840.getScene();
     sp60.m_y = 0.0f;
     sp60.m_z = 0.0f;
     float spd = func_00133440(scene, self->m_chrID);
