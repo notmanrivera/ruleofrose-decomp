@@ -73,7 +73,6 @@ struct EmyEntry24 {
 extern EmyEntry24 D_002F18B8[];
 extern int _vt$6EmyOut;
 
-extern "C" void X___builtin_delete(void *) asm("__builtin_delete");
 extern "C" int func_0010423C(int, int);
 extern "C" int func_00104394(int, int, int);
 extern "C" int func_00118FEC__9MagSystem(void *sys);
@@ -767,7 +766,7 @@ extern "C" void dtor_6EmyOut(EmyOut *self, int flags)
     self->m_vtbl = &_vt$6EmyOut;
     func_00166AD0(self);
     if (flags & 1) {
-        return X___builtin_delete(self);
+        return ::operator delete(self);
     }
 }
 
