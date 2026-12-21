@@ -115,6 +115,34 @@ def sh(cmd):
     subprocess.run(cmd, check=True)
 
 
+SYMBOL_LINE = re.compile(r"^\s*([A-Za-z_.$][\w.$]*)\s*=\s*(0x[0-9A-Fa-f]+)\s*;")
+
+
+def duplicate_symbols(path=ROOT / "config/symbol_addrs_manual.txt"):
+    """Error lines for config/symbol_addrs_manual.txt collisions: a name given
+    two addresses, or an address given two names. A `merge=union` of two
+    appended series can leave either (splat then resolves to whichever entry
+    comes last); refuse it here before the build reads the list."""
+    if not path.exists():
+        return []
+    by_name, by_addr = {}, {}
+    for line in path.read_text(encoding="utf8", errors="replace").splitlines():
+        m = SYMBOL_LINE.match(line)
+        if not m:
+            continue
+        n, a = m.group(1), int(m.group(2), 16)
+        by_name.setdefault(n, []).append(a)
+        by_addr.setdefault(a, []).append(n)
+    out = []
+    for n, addrs in sorted(by_name.items()):
+        if len(set(addrs)) > 1:
+            out.append(f"{n}: addresses " + ", ".join(f"0x{a:X}" for a in addrs))
+    for a, names in sorted(by_addr.items()):
+        if len(set(names)) > 1:
+            out.append(f"0x{a:X}: names " + ", ".join(sorted(set(names))))
+    return out
+
+
 def extract_rom():
     ROM.parent.mkdir(exist_ok=True)
     objcopy = shutil.which("mips-linux-gnu-objcopy")
@@ -590,6 +618,10 @@ def main():
     ap.add_argument("--new", action="append", default=[], metavar="FILE",
                     help="start decompiling FILE (e.g. bed/bedpad): write src/FILE.cpp with INCLUDE_ASM")
     a = ap.parse_args()
+    dupes = duplicate_symbols()
+    if dupes:
+        sys.exit("config/symbol_addrs_manual.txt has duplicate addresses or names "
+                 "(a union merge conflict?):\n" + "\n".join(dupes))
     if a.new and a.no_split:
         sys.exit("--new needs splat: drop --no-split")
     known = {row[4] for row in load_splits()}

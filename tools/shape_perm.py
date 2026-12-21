@@ -1700,16 +1700,67 @@ def break_cse_index(lines):
     return out
 
 
+MEMBER_IDX = re.compile(r"(&?)([A-Za-z_]\w*(?:(?:->|\.)\w+)*)->(\w+)\[([^\[\]]+)\]")
+GLOBAL_IDX = re.compile(r"\b([A-Za-z_]\w*)\[([^\[\]]+)\]\.(\w+)\b")
+
+
+def addr_forms(lines):
+    """The address forms of a member-array access or a global array's member:
+    the order ee-gcc builds base + offsetof(member) + index*sizeof(T). For
+    X->m[i] / &X->m[i]: (&X->m[0])[i], *(X->m + (i)), X->m + (i) and
+    (&X->m[0]) + (i); for a global array D[i].f: (&D[0] + (i))->f and
+    (&D[i])->f."""
+    out = []
+    for i in cyrax.body(lines):
+        ln = lines[i]
+        if cyrax.DECL.match(ln) or ln.lstrip().startswith(("#", "//", "/*")):
+            continue
+        for m in MEMBER_IDX.finditer(ln):
+            amp, base, member, idx = m.groups()
+            if amp:
+                repls = (f"{base}->{member} + ({idx})", f"(&{base}->{member}[0]) + ({idx})")
+            else:
+                repls = (f"(&{base}->{member}[0])[{idx}]", f"*({base}->{member} + ({idx}))")
+            for repl in repls:
+                out.append(lines[:i] + [ln[:m.start()] + repl + ln[m.end():]] + lines[i + 1:])
+        for m in GLOBAL_IDX.finditer(ln):
+            base, idx, member = m.groups()
+            for repl in (f"(&{base}[0] + ({idx}))->{member}", f"(&{base}[{idx}])->{member}"):
+                out.append(lines[:i] + [ln[:m.start()] + repl + ln[m.end():]] + lines[i + 1:])
+    return out
+
+
+WIDEN_TYPES = ("unsigned long", "long", "long long", "u_long")
+
+
+def widen_temp(lines):
+    """One copied local widened to a 64-bit type: ee-gcc 2.96 moves a long
+    with 'daddu x,y,zero', which the game's 4-8-byte-larger functions keep in
+    a branch delay slot (snd/sndman func_0017FA90)."""
+    out = []
+    for i in cyrax.body(lines):
+        m = LOCAL_DECL.match(lines[i])
+        if not m:
+            continue
+        cur = canon(m.group(3))
+        for alt in WIDEN_TYPES:
+            if alt == cur:
+                continue
+            out.append(lines[:i] + [m.group(1) + m.group(2) + alt + m.group(4)] + lines[i + 1:])
+    return out
+
+
 BODY = [  # (family, generator) for moves inside the function
     ("order", cyrax.swaps), ("order", cyrax.decl_swaps), ("order", init_moves),
     ("order", rotate_stores), ("order", move_stmts), ("order", permute_stores3), ("loop", do_while_zero),
     ("expr", name_constants), ("temp", reuse_local), ("temp", block_scope), ("cf", nested_and_ifs),
     ("expr", and_or_swap), ("signed", range_fold_split), ("signed", div_pow2_signed),
     ("cf", branch_likely_toggle), ("cf", branch_likely_shapes), ("expr", break_cse_index),
+    ("expr", addr_forms),
     ("expr", cyrax.commutes), ("expr", cyrax.wide_commutes), ("expr", cyrax.term_swaps),
     ("expr", cyrax.compares), ("expr", cyrax.ands), ("expr", cyrax.subscripts),
     ("signed", cyrax.signedness), ("signed", local_types), ("signed", own_params), ("signed", cyrax.retypes),
-    ("signed", cyrax.unsigned_switches),
+    ("signed", cyrax.unsigned_switches), ("signed", widen_temp),
     ("temp", cyrax.temps), ("temp", cyrax.inlines), ("temp", cyrax.extracts), ("temp", cyrax.assign_temps),
     ("temp", cyrax.split_adds), ("temp", uncse), ("hi16", global_ptrs),
     ("cf", cyrax.invert_ifs), ("cf", cyrax.early_returns), ("cf", cyrax.shared_returns), ("cf", cyrax.expects),
@@ -1726,7 +1777,7 @@ BODY = [  # (family, generator) for moves inside the function
 # How strongly each shape (tools/shapes.py) points at each move family: the
 # catalog's "Fix" lines and R23's dataset, by hand. 0 where unrelated.
 AFFINITY = {
-    "S-store-order": {"order": 3, "temp": 1, "cf": 0.5, "member": 1.5},
+    "S-store-order": {"order": 3, "temp": 1, "cf": 0.5, "member": 1.5, "expr": 1.5},
     "S-read-order": {"order": 2, "temp": 2, "expr": 1, "inline": 1},
     "S-regs": {"temp": 2, "order": 1.5, "pin": 2, "rettype": 1.5, "expr": 1, "signed": 0.5, "nothrow": 0.5, "member": 1},
     "S-addu-order": {"expr": 3, "temp": 1.5, "order": 0.5},
@@ -1754,13 +1805,14 @@ AFFINITY = {
 }
 NEW_MOVES = {"rotate_stores", "move_stmts", "permute_stores3", "do_while_zero", "range_fold_split",
              "and_or_swap", "div_pow2_signed", "name_constants", "reuse_local", "block_scope", "nested_and_ifs",
-             "branch_likely_toggle", "branch_likely_shapes", "break_cse_index"}
+             "branch_likely_toggle", "branch_likely_shapes", "break_cse_index", "addr_forms", "widen_temp"}
 # Held-out @50 ablation (2026-12-18, 59 pairs): base 13/59. Only these two
 # pay without losing exactas: do_while_zero +1 (80fe83fe8d), reuse_local +1
 # (e7adf0fff3). move_stmts loses 2, rotate_stores/permute_stores3 lose 1;
 # the rest tie. The others stay available via --only-moves for experiments.
 # 2026-12-20: with those two active the base is 15/59 (312 compiles to exact);
 # block_scope keeps 15/59 and cuts it to 290, with no pair gained or lost.
+# addr_forms and widen_temp (2026-12-21) are not measured yet: --only-moves.
 ACTIVE_NEW = {"do_while_zero", "reuse_local", "block_scope"}
 FAMILIES = sorted({f for f, _ in BODY} | {"nothrow", "rettype", "paramtype"})
 

@@ -1244,6 +1244,72 @@ def shape_perm_body_moves():
 
 
 @case
+def shape_perm_addr_forms_and_widen_temp():
+    # addr_forms: the four rewrites of X->m[i] / &X->m[i] and the two of
+    # D[i].f (review task 32, "address forms"); widen_temp: a copied local
+    # widened to a 64-bit type (the daddu x,y,zero copy of func_0017FA90).
+    import shape_perm as sp
+    src = ["void f(S *p, D *g, int i)", "{",
+           "    p->pts[i] = 1;", "    q = &p->pts[i];", "    g[i].x = 2;", "}"]
+    texts = ["\n".join(c) for c in sp.addr_forms(src)]
+    for want in ("(&p->pts[0])[i]", "*(p->pts + (i))", "p->pts + (i)",
+                 "(&p->pts[0]) + (i)", "(&g[0] + (i))->x", "(&g[i])->x"):
+        assert any(want in t for t in texts), (want, texts)
+    wid = ["void f(int a, int b)", "{", "    unsigned int m = 1 << a;", "    b |= m;", "}"]
+    wtexts = ["\n".join(c) for c in sp.widen_temp(wid)]
+    assert any("unsigned long m = 1 << a;" in t for t in wtexts), wtexts
+    assert any("u_long m = 1 << a;" in t for t in wtexts), wtexts
+    # only the local's type changes, not the function's signature or other lines
+    assert all("void f(int a, int b)" in t and "b |= m;" in t for t in wtexts), wtexts
+
+
+@case
+def configure_refuses_duplicate_symbol_addresses_and_names():
+    # a union merge of two appended series can leave one name with two
+    # addresses or one address with two names; configure.py must refuse
+    # before splat resolves the last one silently.
+    import tempfile
+    from pathlib import Path
+    import configure
+    with tempfile.TemporaryDirectory() as d:
+        p = Path(d) / "symbols.txt"
+        p.write_text("foo = 0x100;\nbar = 0x200;\nfoo = 0x300;\nbaz = 0x200;\n", encoding="utf8")
+        got = configure.duplicate_symbols(p)
+        assert "foo: addresses 0x100, 0x300" in got, got
+        assert "0x200: names bar, baz" in got, got
+        ok = Path(d) / "ok.txt"
+        ok.write_text("foo = 0x100;\nbar = 0x200;\n", encoding="utf8")
+        assert configure.duplicate_symbols(ok) == []
+
+
+@case
+def rename_check_core_maps_and_applies_renames():
+    # a rename-only series changes symbol names, not code: rename_check's
+    # pure core builds the address-keyed map and applies it to the base .s.
+    import rename_check as rc
+    base = rc.parse_symbols("func_00100000 = 0x00100000;\nfunc_00100040 = 0x00100040;\n")
+    head = rc.parse_symbols("I3dAppend = 0x00100000;\nfunc_00100040 = 0x00100040;\n")
+    renames, errors = rc.rename_map(base, head)
+    assert renames == {"func_00100000": "I3dAppend"} and not errors, (renames, errors)
+    s = ("glabel func_00100000\n"
+         "    lui $t7, %hi(func_00100000)\n"
+         "    addiu $t7, %lo(func_00100000)\n"
+         "glabel func_00100040\n")
+    got = rc.apply_renames(s, renames)
+    assert "glabel I3dAppend" in got and "%hi(I3dAppend)" in got, got
+    # the untouched neighbour keeps its name, and no partial match
+    assert "func_00100040" in got, got
+    ok, _ = rc.same_after_rename(s, got, renames)
+    assert ok
+    # an extra instruction in the head .s is a rename that changed code
+    ok2, diff = rc.same_after_rename(s, got + "    nop\n", renames)
+    assert not ok2 and diff
+    # one address with two names on a side is a collision, not a rename
+    renames2, errs = rc.rename_map(base, rc.parse_symbols("a = 0x00100000;\nb = 0x00100000;\n"))
+    assert errs and not renames2, (renames2, errs)
+
+
+@case
 def shape_perm_move_stats_and_ranker_env():
     import shape_perm as sp
     import os

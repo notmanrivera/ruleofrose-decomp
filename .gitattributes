@@ -3,3 +3,8 @@
 * text=auto eol=lf
 *.png binary
 *.bin binary
+# The symbol list is append-only: two series both appending at its end must
+# merge without a conflict (tools/merge_worker.sh cherry-picks across them).
+# tools/configure.py refuses the one thing union can get wrong (a duplicate
+# address or name).
+config/symbol_addrs_manual.txt merge=union
