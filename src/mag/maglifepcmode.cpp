@@ -33,7 +33,6 @@ extern "C" int func_0010423C(int theMin, int theMax);
 extern "C" int func_001034B8();
 extern "C" float func_0011D720(MagLifePC *);
 void vecTurnY(float *, float);
-extern "C" void func_00102AB8(void *theOut, int theA);
 extern "C" int func_0011BE30(MagLifePC *);
 extern const int D_002EAD68[];
 extern const int D_002EAD78[];

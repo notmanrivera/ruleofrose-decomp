@@ -283,7 +283,7 @@ extern "C" void func_001029C4(int theA, int theB, int theC, int theD)
 }
 
 
-extern "C" void func_00102AB8(void *theOut, int theA)
+extern "C" void func_00102AB8(DogVector *theOut, int theA)
 {
     func_001D05F4(&D_007812C0, theA, (float *)theOut);
 }

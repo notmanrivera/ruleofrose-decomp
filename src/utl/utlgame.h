@@ -4,6 +4,7 @@
 
 class ObjStat;
 struct EffVec4;
+class DogVector;
 
 extern "C" {
 int func_00102B6C(int x, int *uid, int num);
@@ -13,6 +14,8 @@ int func_001033F0(unsigned short uid);       // fills uid with the objects for k
 // Plays sound theN: at thePos when given, else faded in over theFade frames
 // when theFade > 0, else plainly.
 void func_001026B0(int theN, int theFade, EffVec4 *thePos);
+// Object theOid's position into *theOut (func_001D05F4).
+void func_00102AB8(DogVector *theOut, int theOid);
 }
 
 #endif

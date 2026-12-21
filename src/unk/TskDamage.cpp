@@ -610,12 +610,12 @@ rearReaction:
 INCLUDE_ASM("asm/nonmatchings/unk/TskDamage", func_001FB084);
 #endif
 
-extern "C" void func_001FB5D4(int arg0, int arg1)
+extern "C" int func_001FB5D4(int arg0, int arg1)
 {
     int info[4];
 
     func_001CB460(&D_007812C0, 1, info);
-    func_001FB624(info[0], arg0, arg1);
+    return func_001FB624(info[0], arg0, arg1);
 }
 
 #ifndef TSKDAMAGE_FB084_LITERAL_ANGLES

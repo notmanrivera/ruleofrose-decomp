@@ -6,6 +6,8 @@
 #include "unk/0020ED9C.h"
 #include "unk/EffMan.h"
 #include "emy/emy.h"
+#include "utl/utlgame.h"
+#include "unk/001D1BEC.h"
 extern const unsigned short D_002EA340[][4];
 extern const int D_002EA378[][2];
 extern "C" int func_00163BE4(void *theEmy);
@@ -33,7 +35,7 @@ extern unsigned short D_007A34CC;
 extern short D_007A32CC;
 extern "C" int func_001C898C(GamMan *);
 extern "C" void func_001C899C(GamMan *);
-extern "C" int func_001D56F4(GamMan *, u_long128 *, int *);
+extern "C" int func_001D56F4(GamMan *, const u_long128 *, GamStatOut *);   // game/gamstat.h
 
 extern "C" int func_0011C464(MagLifePC *self)
 {
@@ -106,7 +108,6 @@ extern "C" int func_0011C52C(MagLifePC *self, char *thePos, int theMax)
 INCLUDE_RODATA("asm/nonmatchings/mag/maglifepc2", D_002EA208);
 
 void vecTurnY(float *theVec, float theAngle);
-extern "C" void func_001D35AC(GamMan *theGamMan, DogVector *thePos, void *theList, int theKind, int theMask1, int theMask2, float theRange);
 
 template <class T> class GamPoolList {
 public:
@@ -213,7 +214,7 @@ extern "C" int func_0011C64C(MagLifePC *self, MagPCItemData *theData, int theMax
     vecTurnY(&op->m_x, rot);
     addVec(&pos, op);
 
-    func_001D35AC(&D_007812C0, &pos, &list, 5, 0x100000, 0x04008001, theRange);
+    func_001D35AC(&D_007812C0, (GamVec3 *)&pos, (GamList<ObjStat *> *)&list, 5, 0x100000, 0x04008001, theRange);
 
     GamPoolList<ObjStat *>::iterator last = list.end();
     GamPoolList<ObjStat *>::iterator it = list.begin();
@@ -322,7 +323,6 @@ extern "C" int func_0011CBF4(MagLifePC *self, int theA)
 }
 
 
-extern "C" void func_001D1C80(GamMan *theGamMan, int theA, int theB, int *theOut);
 extern "C" void func_001D4540(GamMan *theGamMan);
 // The pointer at +0xDC1C of the object at D_007A4440, reached the way an
 // inline method would (see gamSub22220).
@@ -348,17 +348,16 @@ extern "C" int func_0011CC14(MagLifePC *self, int theA)
 
 extern "C" int func_0011CCD4(MagLifePC *self, const u_long128 *thePos, int *theOut)
 {
-    int out[8];
+    GamStatOut out;
     DogVector pos(*(const DogVector *)thePos);
-    int r = func_001D56F4(&D_007812C0, (u_long128 *)&pos, out);
+    int r = func_001D56F4(&D_007812C0, (const u_long128 *)&pos, &out);
     if (theOut) {
-        *theOut = out[4];
+        *theOut = out.m_oid;
     }
     return r;
 }
 
 
-extern "C" void func_00102AB8(DogVector *theOut, int theA);
 void vecNormalize(float *v);
 float vecDot(float *a, float *b);
 float vecLength(float *v);
