@@ -18,11 +18,10 @@ extern "C" int func_001A36C4(MnuMcd *, BedPad *);
 extern "C" int func_001A3B80(MnuMcd *, BedPad *);
 extern "C" int func_001A3C4C(MnuMcd *, BedPad *);
 extern "C" int func_001A44FC(MnuMcd *, BedPad *);
-extern "C" int func_001A1CE4(...);
+extern "C" int func_001A1CE4(MnuMcd *self);
 extern "C" int func_001875C0(MsgWin *, int);
 extern "C" int func_0018BB28(char *);
 extern "C" void func_001A47F0(MnuMcd *);
-extern "C" int func_001A4E88(...);
 extern BedMemory D_006E9800;
 extern const char D_002F88E0[];
 extern const char D_002F8910[];
@@ -1591,9 +1590,9 @@ MnuDlgObj::~MnuDlgObj()
     func_001A4D38(this);
 }
 
-extern "C" int func_001A4CC8()
+extern "C" int func_001A4CC8(MnuDlgObj *self, int theArg)
 {
-    return func_001A4E88();
+    return func_001A4E88((MnuDlg *)self, theArg);
 }
 
 extern "C" int func_001A4CDC(MnuDlgObj *arg0)

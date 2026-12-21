@@ -115,4 +115,7 @@ extern "C" int func_001A4F60(MnuDlg *self);
 extern "C" void func_001A4FF0(MnuDlg *self);
 extern "C" void func_001A5034(MnuDlg *self);
 
+// MnuDlg's per-frame step (mnu/mnusvld.cpp); -1 when it is not open.
+extern "C" int func_001A4E88(MnuDlg *self, int theArg);
+
 #endif
