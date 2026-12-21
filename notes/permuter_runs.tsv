@@ -291,3 +291,14 @@ date	tool	version	file	function	start	end	compiles	seconds	exact	landed	false_po
 2026-12-20 23:39	Triborg	2b8b09d1a7	unk/EffLight2	EffLight1__vfunc_08	35	19	2209	480	0	0	0	8 min, stale 0
 2026-12-20 23:47	Triborg	2b8b09d1a7	unk/EffLight2	EffFindItem1__vfunc_08	33	21	1865	481	0	0	0	8 min, stale 0
 2026-12-20 23:56	Triborg	2b8b09d1a7	unk/TskMsgMan	func_001EBDE8	37	28	717	483	0	0	0	8 min, stale 0
+2026-12-21 00:04	Triborg	2b8b09d1a7	mw/i3d	func_002364F0	9	5	721	482	0	0	0	8 min, stale 0
+2026-12-21 00:12	Triborg	2b8b09d1a7	mw/i3d	func_002289F8	12	3	689	482	0	0	0	8 min, stale 0
+2026-12-21 00:20	Triborg	2b8b09d1a7	mw/i3d	func_00235688	7	2	761	480	0	0	0	8 min, stale 0
+2026-12-21 00:37	Triborg	2b8b09d1a7	mnu/mnusvld	func_001A8D44	16	10	2633	481	0	0	0	8 min, stale 0
+2026-12-21 00:45	Triborg	2b8b09d1a7	unk/NorOutAttack	NorOutCounter__vfunc_03	44	18	1933	480	0	0	0	8 min, stale 0
+2026-12-21 00:53	Triborg	2b8b09d1a7	unk/EffBreath2Prim	EffBreath2Prim__vfunc_08	18	3	3409	480	0	0	0	8 min, stale 0
+2026-12-21 01:01	Triborg	2b8b09d1a7	unk/TskMsgMan	func_001EC940	25	10	841	482	0	0	0	8 min, stale 0
+2026-12-21 01:09	Triborg	2b8b09d1a7	game/gamman	func_001D0EFC	28	21	337	487	0	0	0	8 min, stale 0
+2026-12-21 01:17	Triborg	2b8b09d1a7	unk/DwfOutAtkFar	DwfOutStared__vfunc_03	27	11	1897	482	0	0	0	8 min, stale 0
+2026-12-21 01:25	Triborg	2b8b09d1a7	mag/maglifefadekey	MagLifeFader__vfunc_02	5	2	4081	480	0	0	0	8 min, stale 0
+2026-12-21 01:34	Triborg	2b8b09d1a7	mw/i3d	func_0021DB90	18	15	689	480	0	0	0	8 min, stale 0
