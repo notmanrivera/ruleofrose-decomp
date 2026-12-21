@@ -39,7 +39,7 @@ extern "C" void func_00125A90(MagLifeBwn *arg0)
     arg0->m_no = -1;
 }
 
-extern "C" void func_00125AA4(MagLifeBwn *arg0)
+extern "C" void __10MagLifeBwn(MagLifeBwn *arg0)
 {
     arg0->func_0011A888();
     *(void **)((char *)arg0 + 0x14) = vtbl_MagLifeBwn;

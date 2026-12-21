@@ -7,7 +7,7 @@
 //
 // Evidence:
 // - RTTI hierarchy in notes/class_hierarchy.txt and mag/maglife.h.
-// - MagLifeBwn ctor func_00125AA4 in unk/MagLifeBwnModeSit.cpp initializes all 10
+// - MagLifeBwn ctor __10MagLifeBwn in unk/MagLifeBwnModeSit.cpp initializes all 10
 //   MagLifeBwnMode* vptrs at +0xCF0..+0xD30.
 // - Mode structs keep explicit void *m_vtbl (no C++ virtuals) so embedding them
 //   does not emit duplicate RTTI strings into .rodata; MagLifeBwn and MagLifeBwnCtrl
