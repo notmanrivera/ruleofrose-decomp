@@ -404,10 +404,10 @@ public:
     int (TskSysFunc::*m_func)();        // +0x08
     int m_step;                         // +0x10
     int m_cnt;                          // +0x14
-    int m_unk18;                        // +0x18
-    int m_unk1C;                        // +0x1C
-    int m_unk20;                        // +0x20
-    int m_unk24;                        // +0x24
+    int m_mesParam;                     // +0x18: stored in S2dMes +0x93C when the step starts
+    int m_startLevel;                   // +0x1C: S2dMes +0x94C at the start (30)
+    int m_endLevel;                     // +0x20: S2dMes +0x94C at the end (15)
+    int m_waitCnt;                      // +0x24: frames between the two (27)
     unsigned char m_pad28[0x58];
 
     virtual int get_task_type() { return 0x17; }

@@ -3850,11 +3850,11 @@ extern "C" void func_001F4184(TskSysFunc *arg0, int arg1, int arg2, int arg3)
     if (arg1 < 0) {
         return;
     }
-    arg0->m_unk18 = arg3;
+    arg0->m_mesParam = arg3;
     arg0->m_step = 0x64;
-    arg0->m_unk1C = 0x1E;
-    arg0->m_unk20 = 0xF;
-    arg0->m_unk24 = 0x1B;
+    arg0->m_startLevel = 0x1E;
+    arg0->m_endLevel = 0xF;
+    arg0->m_waitCnt = 0x1B;
     *(m2c_block8 *)&arg0->m_func = *(m2c_block8 *)&D_002FE590;
 }
 
@@ -3890,19 +3890,19 @@ extern "C" int func_001F42C4(TskSysFunc *arg0)
     switch (arg0->m_step) {
     case 0x64: {
         volatile S2dMes *mes = D_006FBD80.getS2dMes();
-        mes->m_unk93C = arg0->m_unk18;
-        level = arg0->m_unk1C;
+        mes->m_unk93C = arg0->m_mesParam;
+        level = arg0->m_startLevel;
         if (mes->m_unk944 == 0) {
             mes->m_unk94C = level;
             mes->m_unk944 = 1;
         }
         arg0->m_step = 0x65;
-        arg0->m_cnt = arg0->m_unk24;
+        arg0->m_cnt = arg0->m_waitCnt;
         break;
     }
     case 0x65:
         if (arg0->m_cnt-- <= 0) {
-            unsigned int val = arg0->m_unk20;
+            unsigned int val = arg0->m_endLevel;
             volatile S2dMes *mes = D_006FBD80.getS2dMes();
             if (mes->m_unk944 == 1) {
                 mes->m_unk94C = val;
