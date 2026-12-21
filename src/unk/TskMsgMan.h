@@ -75,7 +75,7 @@ public:
     unsigned int m_flg;                 // +0xA8
     int m_turnMtnPos;                   // +0xAC: the turn motion for a turn of 0 or more (property 0x1101)
     int m_turnMtnNeg;                   // +0xB0: the turn motion for a negative turn (property 0x1102)
-    float m_unkB4;                      // +0xB4
+    float m_unkB4;                      // +0xB4: property 0x1105 (ACHRstat::m_unk420); copied, not used here
     unsigned char m_padB8[0x8];
 
     virtual int get_task_type() { return 8; }
@@ -184,7 +184,7 @@ public:
     int m_unk2A8;                           // +0x2A8
     int m_turnMtnPos;                       // +0x2AC: the turn motion for a turn of 0 or more (property 0x1101)
     int m_turnMtnNeg;                       // +0x2B0: the turn motion for a negative turn (property 0x1102)
-    float m_unk2B4;                         // +0x2B4
+    float m_unk2B4;                         // +0x2B4: property 0x1105 (ACHRstat::m_unk420); copied, not used here
     int (TskMoveSectaFindPath::*m_func)();  // +0x2B8
 
     virtual int get_task_type() { return 0xB; }

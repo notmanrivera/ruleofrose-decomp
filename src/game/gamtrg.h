@@ -267,7 +267,7 @@ public:
     int m_turnMtnNeg;                   // +0x414: property 0x1102, the turn motion for a negative turn (-1 at first)
     float m_walkMtnSpeed;               // +0x418: property 0x1103, the motion's frame step (func_001DB1B8 sets it and the scene's)
     float m_rotSpeed;                   // +0x41C: property 0x1104, turn rate
-    float m_unk420;                     // +0x420
+    float m_unk420;                     // +0x420: property 0x1105 (pi at first)
     GamUnqCommon *m_unk424;             // +0x424: GamUnqMan entry pointer
     unsigned short m_unk428;            // +0x428
     unsigned short m_unk42A;            // +0x42A
