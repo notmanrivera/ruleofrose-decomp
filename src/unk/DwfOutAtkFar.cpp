@@ -64,8 +64,9 @@ extern "C" void DwfOutAtkFar__vfunc_02(DwfOutAtkFar *self)
 INCLUDE_ASM("asm/nonmatchings/unk/DwfOutAtkFar", DwfOutAtkFar__vfunc_02);
 #endif
 
-extern "C" int DwfOutAtkFar__vfunc_03(DwfOutAtkFar *self)
+int DwfOutAtkFar::exec()
 {
+    DwfOutAtkFar *self = this;
     unsigned short s;
     int ret = -1;
 

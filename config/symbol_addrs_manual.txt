@@ -924,6 +924,8 @@ exec__10BdlOutDead = 0x0014CDC0; // type:func size:0x8
 // name: Duet 2026-12 (slot 4 of EmyOut)
 exit__10BdlOutDead = 0x0014CDC8; // type:func size:0x1C
 
+// name: Duet 2026-12 (slot 3 of EmyOut)
+exec__12DwfOutAtkFar = 0x00160784; // type:func size:0x1F8
 // name: Duet 2026-12 (slot 4 of EmyOut)
 exit__12DwfOutAtkFar = 0x0016097C; // type:func size:0x1C
 // name: Duet 2026-12 (slot 2 of EmyOut)
