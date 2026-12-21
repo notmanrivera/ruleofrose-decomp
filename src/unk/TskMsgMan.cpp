@@ -2537,75 +2537,74 @@ extern const double cF0434_2FE198 asm("D_002FE198");
 extern const double cF0434_2FE1A0 asm("D_002FE1A0");
 extern const double cF0434_2FE1A8 asm("D_002FE1A8");
 extern "C" void func_001F0434(void *theTask, unsigned int arg1, int arg2, int arg3, float f0, float f1, float f2, int arg4, int unused) {
-    int arg0 = (int)theTask;
-    int manager = (int)&D_007812C0;
-    int actors = (int)&D_006FBD80;
+    TskChrRot *arg0 = (TskChrRot *)theTask;
+    GamMan *manager = &D_007812C0;
     float angle = f0;
-    M2C_FIELD(arg0, void **, 0) = vtbl_TskChrRot;
-    M2C_FIELD(arg0, unsigned int *, 0x20) = arg1;
-    M2C_FIELD(arg0, int *, 0x24) = func_001CBE38((GamMan *)manager, arg1);
-    unsigned int actorId = M2C_FIELD(arg0, unsigned int *, 0x20);
+    *(void **)arg0 = vtbl_TskChrRot;
+    arg0->m_oid = arg1;
+    arg0->m_chrID = func_001CBE38(manager, arg1);
+    unsigned int actorId = arg0->m_oid;
     if (angle < cF0434_2FE148) angle += cF0434_2FE150;
     register double maxAngle PS2_REG("$23") = cF0434_2FE158;
     if (angle > maxAngle) angle -= cF0434_2FE160;
-    M2C_FIELD(arg0, float *, 0x30) = angle;
-    M2C_FIELD(arg0, int *, 0x40) = arg4;
-    int obj = (int)((GamMan *)manager)->getACHRstat(actorId);
-    M2C_FIELD(arg0, int *, 0x44) = arg3;
-    M2C_FIELD(arg0, int *, 0x54) = obj;
-    M2C_FIELD(arg0, int *, 0x4C) = 0;
-    M2C_FIELD(arg0, int *, 0x50) = M2C_FIELD(arg0, int *, 0x24) * 0x4D0 + actors + 0x2920;
-    bool special = (M2C_FIELD(obj, int *, 0x120) & 0x80000) != 0;
-    double a = M2C_FIELD(arg0, float *, 0x30);
+    arg0->m_unk30 = angle;
+    arg0->m_unk40 = arg4;
+    ACHRstat *obj = manager->getACHRstat(actorId);
+    arg0->m_unk44 = arg3;
+    arg0->m_achr = obj;
+    arg0->m_mtnTask = 0;
+    arg0->m_actor = getDogActor(&D_006FBD80, arg0->m_chrID);
+    bool special = (obj->m_flg & 0x80000) != 0;
+    double a = arg0->m_unk30;
     if (a < cF0434_2FE168 || a > maxAngle) {
-        M2C_FIELD(arg0, float *, 0x30) = 0.0f;
+        arg0->m_unk30 = 0.0f;
         arg2 = 0;
     }
     if (!(f1 >= 32769.0f)) {
-        M2C_FIELD(arg0, float *, 0x14) = f1;
-        M2C_FIELD(arg0, int *, 0x10) = 0;
-        M2C_FIELD(arg0, int *, 0x18) = 0;
+        arg0->m_rot.f[1] = f1;
+        arg0->m_rot.f[0] = 0.0f;
+        arg0->m_rot.f[2] = 0.0f;
     } else {
-        M2C_FIELD(arg0, int *, 0x10) = 0;
-        float y = ((DogActor *)M2C_FIELD(arg0, int *, 0x50))->func_0010A650();
-        M2C_FIELD(arg0, int *, 0x18) = 0;
-        M2C_FIELD(arg0, float *, 0x14) = y;
+        arg0->m_rot.f[0] = 0.0f;
+        float y = arg0->m_actor->func_0010A650();
+        arg0->m_rot.f[2] = 0.0f;
+        arg0->m_rot.f[1] = y;
     }
-    M2C_FIELD(arg0, int *, 0x1C) = 0;
+    arg0->m_rot.f[3] = 0.0f;
     if (special) {
-        if (f0 < 0.0f) func_001DA228((ACHRstat *)M2C_FIELD(arg0, int *, 0x54), 0x1102, (void *)(arg0 + 0x44));
-        else func_001DA228((ACHRstat *)M2C_FIELD(arg0, int *, 0x54), 0x1101, (void *)(arg0 + 0x44));
+        if (f0 < 0.0f) func_001DA228(arg0->m_achr, 0x1102, (void *)&arg0->m_unk44);
+        else func_001DA228(arg0->m_achr, 0x1101, (void *)&arg0->m_unk44);
     }
-    int mode = M2C_FIELD(arg0, int *, 0x44);
-    float delta = M2C_FIELD(arg0, float *, 0x30);
+    int mode = arg0->m_unk44;
+    float delta = arg0->m_unk30;
     if (mode != -1) {
-        float yaw = M2C_FIELD(arg0, float *, 0x14);
+        float yaw = arg0->m_rot.f[1];
         float speed = f2 * 0.016666667f;
         angle = yaw + delta;
-        M2C_FIELD(arg0, float *, 0x48) = speed;
+        arg0->m_unk48 = speed;
         if (angle < cF0434_2FE170) angle += cF0434_2FE178;
         if (angle > cF0434_2FE180) angle -= cF0434_2FE188;
-        M2C_FIELD(arg0, float *, 0x34) = 0.0f;
-        M2C_FIELD(arg0, float *, 0x30) = angle;
-        M2C_FIELD(arg0, int *, 0x4C) = (int)func_001F5BDC(arg1, mode, 0, 0x100, 0, speed, yaw);
-        M2C_FIELD(arg0, CopyF0434 *, 0x58) = cbF0434a;
+        arg0->m_unk34 = 0.0f;
+        arg0->m_unk30 = angle;
+        *(int *)&arg0->m_mtnTask = (int)func_001F5BDC(arg1, mode, 0, 0x100, 0, speed, yaw);
+        *(CopyF0434 *)&arg0->m_func = cbF0434a;
         return;
     }
     if (arg2 <= 0) {
-        angle = M2C_FIELD(arg0, float *, 0x14) + delta;
+        angle = arg0->m_rot.f[1] + delta;
         if (angle < cF0434_2FE190) angle += cF0434_2FE198;
         if (angle > cF0434_2FE1A0) angle -= cF0434_2FE1A8;
-        M2C_FIELD(arg0, float *, 0x14) = angle;
-        D_006E9840.setActorRot(M2C_FIELD(arg0, int *, 0x24), (float *)(arg0 + 0x10));
-        M2C_FIELD(arg0, float *, 0x34) = 0.0f;
-        M2C_FIELD(arg0, int *, 0x3C) = 0;
-        M2C_FIELD(arg0, int *, 0x38) = 0;
+        arg0->m_rot.f[1] = angle;
+        D_006E9840.setActorRot(arg0->m_chrID, &arg0->m_rot.f[0]);
+        arg0->m_unk34 = 0.0f;
+        arg0->m_unk3C = 0;
+        arg0->m_unk38 = 0;
     } else {
-        M2C_FIELD(arg0, int *, 0x3C) = arg2 - 1;
-        M2C_FIELD(arg0, int *, 0x38) = arg2 - 1;
-        M2C_FIELD(arg0, float *, 0x34) = delta / (float)arg2;
+        arg0->m_unk3C = arg2 - 1;
+        arg0->m_unk38 = arg2 - 1;
+        arg0->m_unk34 = delta / (float)arg2;
     }
-    M2C_FIELD(arg0, CopyF0434 *, 0x58) = cbF0434b;
+    *(CopyF0434 *)&arg0->m_func = cbF0434b;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/unk/TskMsgMan", func_001F0434);
@@ -2790,26 +2789,26 @@ extern "C" int func_001F090C(TskChrRot *arg0) {
 // NON_MATCHING: 122/176 differ, 24 relocs differ (size 0x2C0, game 0x2C4), 15 edits
 #ifdef NON_MATCHING
 static inline float wrap0B50(float a) { if(a < -3.14159265358979323846) a += 6.28318530717958647692; if(a > 3.14159265358979323846) a -= 6.28318530717958647692; return a; }
-extern "C" int func_001F0B50(int arg0) {
-    float yaw = ((DogActor *)M2C_FIELD(arg0, int *, 0x50))->func_0010A650();
-    float diff = yaw - M2C_FIELD(arg0, float *, 0x30);
+extern "C" int func_001F0B50(TskChrRot *arg0) {
+    float yaw = arg0->m_actor->func_0010A650();
+    float diff = yaw - arg0->m_unk30;
     if(wrap0B50(diff) < 0.0f) {
         if(!(wrap0B50(diff) >= -0.1f)) return 0;
         goto ready;
     }
     if(wrap0B50(diff) <= 0.1f) {
 ready:
-        if(M2C_FIELD(arg0, int *, 0x40)) func_001F5BDC(M2C_FIELD(arg0, unsigned int *, 0x20), 1, 0, 0, 0, 1.0f / 60.0f, 32769.0f);
-        int *slot = (int *)(M2C_FIELD(arg0, int *, 0x54) + 0x3DC);
+        if(arg0->m_unk40) func_001F5BDC(arg0->m_oid, 1, 0, 0, 0, 1.0f / 60.0f, 32769.0f);
+        int *slot = &arg0->m_achr->m_mtnTaskID;
         if(func_001E7D7C(&D_007A3D80, *slot)) {
             func_001E7724(&D_007A3D80, *slot);
             *slot = -1;
         }
-        M2C_FIELD(arg0, float *, 0x14) = yaw;
-        M2C_FIELD(arg0, float *, 0x1C) = 1.0f;
-        M2C_FIELD(arg0, int *, 0x10) = 0;
-        M2C_FIELD(arg0, int *, 0x18) = 0;
-        func_001CFE78(&D_007812C0, M2C_FIELD(arg0, unsigned int *, 0x20), (float *)(arg0 + 0x10));
+        arg0->m_rot.f[1] = yaw;
+        arg0->m_rot.f[3] = 1.0f;
+        arg0->m_rot.f[0] = 0.0f;
+        arg0->m_rot.f[2] = 0.0f;
+        func_001CFE78(&D_007812C0, arg0->m_oid, &arg0->m_rot.f[0]);
         return 1;
     }
     return 0;
