@@ -448,4 +448,8 @@ extern "C" void func_001C8214(GamMan *self, int);
 extern "C" int func_001C94D8(GamMan *self, unsigned short theUID, int theOne);
 extern "C" void func_001CB5D8(GamMan *self, int kind, void *data);
 
+// 1 when the picture-book (ehon) callback is registered, MagGameState's
+// +0x190 and +0x194 agree and m_sysFlg's 0x8000 is clear (unk/001D3B44.cpp).
+extern "C" int func_001D44E4(GamMan *self);
+
 #endif

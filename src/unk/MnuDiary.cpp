@@ -460,7 +460,6 @@ extern "C" int diaryV5Xii_func_00198B54(int) asm("func_00198B54");
 extern "C" int diaryV5Xii_func_00198CA8(int) asm("func_00198CA8");
 extern "C" int diaryV5Xii_func_00198EB4(int) asm("func_00198EB4");
 extern "C" int diaryV5Xii_func_00199714(int) asm("func_00199714");
-extern "C" int diaryV5Xii_func_001D44E4(int) asm("func_001D44E4");
 extern "C" int diaryV5Xiii_func_0019946C(int, int) asm("func_0019946C");
 extern "C" int diaryV5Xiiiii_func_00131184(int, int, int, int) asm("func_00131184");
 extern "C" int diaryV5Xiiiii_func_001311BC(int, int, int, int) asm("func_001311BC");
@@ -555,7 +554,7 @@ extern "C" int MnuDiary__vfunc_05(MnuDiary *arg0, BedPad *arg1)
         M2C_FIELD(diaryV5SlotA((char *)&D_007A4440), int *, 0x44) = func_001D83D0(&D_007812C0, 1, arg0->m_diaryId, 2);
         M2C_FIELD(diaryV5SlotA((char *)&D_007A4440), int *, 0x194) = (int) arg0->m_unk118;
         diaryV5Clear((int *)(diaryV5SlotB((char *)&D_007A4440)+4), 0x04000000);
-        if (diaryV5Xii_func_001D44E4((int)&D_007812C0) != 0) {
+        if (func_001D44E4(&D_007812C0) != 0) {
             diaryV5Set((int *)(diaryV5SlotB((char *)&D_007A4440)+4), 0x02000000);
         }
         temp_v0_3 = func_001D83D0(&D_007812C0, 1, arg0->m_diaryId, 6);

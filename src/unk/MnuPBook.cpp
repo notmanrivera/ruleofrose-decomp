@@ -1888,7 +1888,6 @@ extern "C" void func_00196EFC(MnuPBook *);
 extern "C" void func_0019722C(MnuPBook *);
 extern "C" void func_001973FC(MnuPBook *);
 extern "C" void func_00197D28(MnuPBook *);
-extern "C" int func_001D44E4(int);
 extern "C" int func_00197A74(MnuPBook *, BedPad *);
 static inline bool PBookStateReady(int object) { return func_00131550((MagScene *)object) >= 5; }
 static inline PBookSaveData *PBookStateObject1(PBookSysWork *game) { return game->m_save1; }
@@ -1972,7 +1971,7 @@ extern "C" int exec__8MnuPBookP6BedPad(MnuPBook *arg0, BedPad *arg1)
         int page = arg0->m_unk118;
         PBookStateSetPage(PBookStateObject1((PBookSysWork *)&D_007A4440), page);
         PBookStateClear(PBookStateObject2((PBookSysWork *)&D_007A4440) + 1, 0x04000000);
-        if (func_001D44E4((int)&D_007812C0) != 0) {
+        if (func_001D44E4(&D_007812C0) != 0) {
             PBookStateSet(PBookStateObject2((PBookSysWork *)&D_007A4440) + 1, 0x02000000);
         }
         temp_v0_3 = func_001D83D0(&D_007812C0, 1, arg0->m_unk114, 6);

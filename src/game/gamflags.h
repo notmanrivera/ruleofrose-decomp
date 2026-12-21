@@ -23,6 +23,9 @@ struct MagGameState {
     unsigned int m_unk174;
     unsigned char m_unk178[0x10];
     unsigned int m_unk188;
+    int m_unk18C;
+    int m_unk190;                   // +0x190: func_001D44E4 compares these two
+    int m_unk194;                   // +0x194
 };
 
 extern MagGameState *D_007B205C;

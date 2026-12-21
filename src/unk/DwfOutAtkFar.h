@@ -5,7 +5,7 @@
 #include "game/gamflags.h"
 
 struct DwfGameStateView : public MagGameState {
-    unsigned char m_pad18C[0x440];      // +0x18C..+0x5CB
+    unsigned char m_pad198[0x434];      // +0x198..+0x5CB
     int m_unk5CC;                       // +0x5CC
     int m_unk5D0;                       // +0x5D0
 };
