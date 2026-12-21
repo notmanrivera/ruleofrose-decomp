@@ -73,15 +73,7 @@ extern "C" void func_001DDC80(GamTrgMan *);
 extern "C" void func_002113DC(ScrMan *, unsigned int, int, int, int, int, int, const char *);
 extern "C" int func_001E0C2C(GamTrgMan *, int, int, unsigned int);
 extern "C" int func_001D8D28(ObjStat *, SctCell *);
-// As game/gamstat.h declares them (gamstat.h itself can't be included here
-// until its prototypes of func_001D96EC, func_001D9830 and func_001DB520
-// take gamtrg's types).
-extern "C" SctCell *func_001D7F48(GamMan *, float *, int);
-extern "C" SctCell *func_001D8064(GamMan *, float *, SctCell *, int);
-extern "C" SctCell *func_001D811C(GamMan *, int, float *, int);
-extern "C" float func_001D817C(GamMan *, SctCell *, float *, int);
-extern "C" void func_001D5BC8(GamMan *, int, unsigned int);
-extern "C" void func_001D7EB8(GamMan *, int);
+#include "game/gamstat.h"
 extern "C" int func_001F6878(unsigned int);
 extern "C" void func_001333C0(MagScene *, int, float);
 extern "C" void func_001E7414(GamTaskMan *, int, int);
@@ -89,7 +81,6 @@ extern "C" int func_001C6C28(GamMan *);
 extern "C" void func_001DA07C(ACHRstat *);
 extern "C" void func_0017EB3C(void *, void *, int, int);
 extern "C" void func_0017EBAC(void *, void *, int, int);
-extern "C" GamUnq200 *func_001DBFA0(GamUnqMan *, unsigned short);
 extern "C" int X_func_001D966C_v(...) asm("func_001D966C");
 extern "C" void func_001D9044(ObjStat *, int, void *);
 extern "C" void func_001D932C(ObjStat *, int, void *);

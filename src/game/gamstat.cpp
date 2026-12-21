@@ -273,8 +273,8 @@ extern "C" int func_001D6078(GamMan *arg0, void *arg1)
     arg1 = (unsigned char *)arg1 + func_00214E98(&D_007A4440, arg1);
     arg1 = (unsigned char *)arg1 + func_002150B0(&D_007A4440, arg1);
     arg1 = (unsigned char *)arg1 + 8;
-    arg1 = (unsigned char *)arg1 + func_001D96EC(arg0->m_pc, arg1);
-    arg1 = (unsigned char *)arg1 + func_001D96EC(arg0->m_dog, arg1);
+    arg1 = (unsigned char *)arg1 + func_001D96EC(arg0->m_pc, (ObjStatSave *)arg1);
+    arg1 = (unsigned char *)arg1 + func_001D96EC(arg0->m_dog, (ObjStatSave *)arg1);
 
     unsigned char *p = (unsigned char *)arg1;
     {
@@ -426,10 +426,10 @@ extern "C" int func_001D68A0(GamMan *arg0, void *arg1)
     arg0->m_unk21F80 = -1;
 
     memcpy(arg0->m_pcSave, p, 0xB0);
-    p += func_001D9830(arg0->m_pc, p);
+    p += func_001D9830(arg0->m_pc, (const ObjStatSave *)p);
 
     memcpy(arg0->m_dogSave, p, 0xB0);
-    p += func_001D9830(arg0->m_dog, p);
+    p += func_001D9830(arg0->m_dog, (const ObjStatSave *)p);
 
     arg0->m_sysFlg2 |= 0x40;
     arg0->m_pc->getPosParam(arg0->m_pcPosSave);
@@ -557,9 +557,9 @@ extern "C" int func_001D68A0(GamMan *arg0, void *arg1)
             } else {
                 obj->unsetFlg(0x80);
             }
-            func_001DB520(obj, 3, &tmp);
-            func_001DB520(obj, 0x1000, &vf->m_unk0C);
-            func_001DB520(obj, 0x43, vf->m_pos);
+            func_001DB520((FCHRstat *)obj, 3, &tmp);
+            func_001DB520((FCHRstat *)obj, 0x1000, &vf->m_unk0C);
+            func_001DB520((FCHRstat *)obj, 0x43, vf->m_pos);
             if (func_001DD00C((GamUnqMan *)arg0->m_unq, vf->m_uid, 0x200000) != 0) {
                 obj->setFlg(1);
             }
