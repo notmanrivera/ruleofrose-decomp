@@ -146,8 +146,8 @@ extern "C" int func_00165074(EmyMain *self, int theUnused, const float *thePos, 
             for (i = 0; i < 5; i++) {
                 func_001F5680(self->m_id, i);
             }
-            ((EmyObjStatView *)self->m_objStat)->m_flags |= 0x2000;
-            ((EmyObjStatView *)self->m_objStat)->m_flags |= 0x400;
+            ((ACHRstat *)self->m_objStat)->m_flg |= 0x2000;
+            ((ACHRstat *)self->m_objStat)->m_flg |= 0x400;
             func_001DA740((ACHRstat *)self->m_objStat, 0x1B, &self->m_maxHp);
             self->m_unk1CC = 1;
         }
@@ -403,7 +403,7 @@ int EmyMain::isHpBelowQuarter()
     float v[4];
     (void)v;
 
-    return ((EmyObjStatView *)m_objStat)->m_hp < (unsigned int)((unsigned short)m_maxHp >> 2);
+    return ((ACHRstat *)m_objStat)->m_lp < (unsigned int)((unsigned short)m_maxHp >> 2);
 }
 
 extern "C" int func_00166128(EmyMain *self)
@@ -419,7 +419,7 @@ int EmyMain::isHpBelowHalf()
     float v[4];
     (void)v;
 
-    return ((EmyObjStatView *)m_objStat)->m_hp < (unsigned int)((unsigned short)m_maxHp >> 1);
+    return ((ACHRstat *)m_objStat)->m_lp < (unsigned int)((unsigned short)m_maxHp >> 1);
 }
 
 extern "C" int func_00166198(EmyMain *self)
@@ -488,12 +488,12 @@ extern "C" void func_00166378(EmyMain *self, int arg1)
     if (arg1 == 0) {
         func_001DA130((ACHRstat *)self->m_objStat, arg1, 1);
         self->pause(1);
-        ((EmyObjStatView *)self->m_objStat)->m_flags |= 0x400;
-        ((EmyObjStatView *)self->m_objStat)->m_flags |= 0x2000;
+        ((ACHRstat *)self->m_objStat)->m_flg |= 0x400;
+        ((ACHRstat *)self->m_objStat)->m_flg |= 0x2000;
     } else {
         self->pause(0);
-        ((EmyObjStatView *)self->m_objStat)->m_flags &= ~0x400;
-        ((EmyObjStatView *)self->m_objStat)->m_flags &= ~0x2000;
+        ((ACHRstat *)self->m_objStat)->m_flg &= ~0x400;
+        ((ACHRstat *)self->m_objStat)->m_flg &= ~0x2000;
     }
 }
 
@@ -550,7 +550,7 @@ extern "C" void func_00166534(EmyMain *self)
     self->m_flag400Timer = v;
     if (v <= 0) {
         self->m_flag400Timer = 0;
-        ((EmyObjStatView *)self->m_objStat)->m_flags &= ~0x400;
+        ((ACHRstat *)self->m_objStat)->m_flg &= ~0x400;
     }
 }
 

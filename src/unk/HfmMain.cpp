@@ -2212,8 +2212,8 @@ void HfmOutDead::enter()
     func_001680A0_v0(self, 0x31, 0x100);
     func_00165570(self->m_owner);
     self->m_owner->m_unk150 = 0;
-    ((EmyObjStatView *)self->m_objStat)->m_flags |= 0x400;
-    ((EmyObjStatView *)self->m_objStat)->m_flags |= 0x2000;
+    ((ACHRstat *)self->m_objStat)->m_flg |= 0x400;
+    ((ACHRstat *)self->m_objStat)->m_flg |= 0x2000;
 }
 
 int HfmOutDead::exec()

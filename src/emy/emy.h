@@ -45,16 +45,6 @@ struct EmyBrain {
 };
 STATIC_ASSERT(sizeof(EmyBrain) == 0xA8, EmyBrain_size);
 
-// Minimal view of the ACHRstat / ObjStat pointed to by EmyMain::m_objStat (+0x20).
-struct EmyObjStatView {
-    unsigned char m_pad00[0x108];       // +0x00..+0x107
-    int m_actorId;                      // +0x108
-    unsigned char m_pad10C[0x14];       // +0x10C..+0x11F
-    int m_flags;                        // +0x120
-    unsigned short m_unk124;            // +0x124
-    unsigned short m_hp;                // +0x126
-};
-
 class TskEnemyMove;                     // unk/TskEnemyMove.h
 class TskEnemyTurn;                     // unk/TskEnemyTurn.h
 
@@ -79,7 +69,7 @@ struct EmyMain {
     int m_unk14;                        // +0x14
     int m_unk18;                        // +0x18
     EmyBrain *m_brain;                  // +0x1C
-    void *m_objStat;                    // +0x20 (EmyObjStatView * / ACHRstat *)
+    void *m_objStat;                    // +0x20: the enemy's ACHRstat
     int m_nextState;                    // +0x24 (-1 = none)
     int m_thinkEnable;                  // +0x28
     int m_actionDone;                        // +0x2C

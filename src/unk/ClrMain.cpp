@@ -1392,7 +1392,7 @@ extern "C" void func_00150290(ClrOutAtk *self)
     ClrEffParamA param0;
     ClrEffParamC param1;
 
-    int actorId = ((EmyObjStatView *)self->m_objStat)->m_actorId;
+    int actorId = ((ACHRstat *)self->m_objStat)->m_chrID;
     if (actorId < 0) {
         return;
     }

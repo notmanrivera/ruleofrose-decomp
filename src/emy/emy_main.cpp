@@ -192,7 +192,7 @@ extern "C" void func_001629C0(EmyManager *self)
             }
         }
         if (e->m_active != 0) {
-            if (((EmyObjStatView *)e->m_objStat)->m_flags & 0x200) {
+            if (((ACHRstat *)e->m_objStat)->m_flg & 0x200) {
                 func_00165060(e);
             } else {
                 if (e->m_flag400Timer > 0) {
@@ -516,7 +516,7 @@ extern "C" int func_00163A10(EmyManager *self, int id)
     if (p == 0) {
         return 0;
     }
-    int v = ((EmyObjStatView *)p->m_objStat)->m_flags & 0x200;
+    int v = ((ACHRstat *)p->m_objStat)->m_flg & 0x200;
     return v != 0;
 }
 
@@ -524,8 +524,8 @@ extern "C" void func_00163A44(EmyManager *self, int id)
 {
     EmyMain *p = func_001636A4(self, id);
     if (p != 0) {
-        EmyObjStatView *st = (EmyObjStatView *)p->m_objStat;
-        st->m_flags &= ~0x400;
+        ACHRstat *st = (ACHRstat *)p->m_objStat;
+        st->m_flg &= ~0x400;
     }
 }
 

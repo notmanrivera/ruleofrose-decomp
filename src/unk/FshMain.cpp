@@ -36,16 +36,6 @@ struct FshStateTable {
     signed char *m_table;
 };
 
-
-struct FshObjStatView {
-    unsigned char m_pad00[0x120];
-    int m_flags;                        // +0x120
-    unsigned char m_pad124[0x18];
-    int m_unk13C;                       // +0x13C
-    unsigned char m_pad140[0x2AC];
-    int m_partsFlags;                   // +0x3EC
-};
-
 struct FshMain : EmyMain {
     int m_condFlags[19];                // +0x204..+0x24F (set per state from the state table)
     unsigned char m_pad250[8];          // +0x250..+0x257
@@ -414,9 +404,9 @@ extern "C" int func_00156298(FshMain *self)
     return func_00165794(self);
 }
 
-static inline int FshHasBit0(FshObjStatView *s)
+static inline int FshHasBit0(ACHRstat *s)
 {
-    int v = s->m_partsFlags & 1;
+    int v = s->m_damageFlg[0] & 1;
     return v != 0;
 }
 
@@ -436,7 +426,7 @@ extern "C" int func_001562AC(FshMain *self)
         return 0;
     }
     register int one PS2_REG("$3") = 1;
-    if (!FshHasBit0((FshObjStatView *)self->m_objStat) && self->m_curState != one) {
+    if (!FshHasBit0((ACHRstat *)self->m_objStat) && self->m_curState != one) {
         func_001DA228((ACHRstat *)self->m_objStat, 0x5F, &dist);
         mode = 1;
         goto call_trg;
@@ -520,7 +510,7 @@ extern "C" int func_00156538(FshMain *self)
 
 extern "C" int func_0015654C(FshMain *self)
 {
-    int f = ((FshObjStatView *)self->m_objStat)->m_partsFlags;
+    int f = ((ACHRstat *)self->m_objStat)->m_damageFlg[0];
     if (f & 8) {
         if (f & 0x10) {
             return 1;
@@ -531,7 +521,7 @@ extern "C" int func_0015654C(FshMain *self)
 
 extern "C" int func_00156578(FshMain *self)
 {
-    int f = ((FshObjStatView *)self->m_objStat)->m_partsFlags;
+    int f = ((ACHRstat *)self->m_objStat)->m_damageFlg[0];
     if (f & 2) {
         if (f & 4) {
             return 1;
@@ -542,12 +532,12 @@ extern "C" int func_00156578(FshMain *self)
 
 extern "C" int func_001565A4(FshMain *self)
 {
-    return ((FshObjStatView *)self->m_objStat)->m_partsFlags & 1;
+    return ((ACHRstat *)self->m_objStat)->m_damageFlg[0] & 1;
 }
 
 extern "C" int func_001565B4(FshMain *self)
 {
-    int f = ((FshObjStatView *)self->m_objStat)->m_partsFlags;
+    int f = ((ACHRstat *)self->m_objStat)->m_damageFlg[0];
     if (!(f & 2)) {
         if (!(f & 4)) {
             return 0;
@@ -558,7 +548,7 @@ extern "C" int func_001565B4(FshMain *self)
 
 extern "C" int func_001565E0(FshMain *self)
 {
-    int f = ((FshObjStatView *)self->m_objStat)->m_partsFlags;
+    int f = ((ACHRstat *)self->m_objStat)->m_damageFlg[0];
     if (!(f & 8)) {
         if (!(f & 0x10)) {
             return 0;
@@ -718,11 +708,11 @@ void FshOutDisappear::exit()
 void FshOutAppear::enter()
 {
     FshOutAppear *self = this;
-    FshObjStatView *stat;
+    ACHRstat *stat;
 
     self->m_owner->m_unk0C = 0;
-    stat = (FshObjStatView *)self->m_objStat;
-    stat->m_flags |= 0x400;
+    stat = (ACHRstat *)self->m_objStat;
+    stat->m_flg |= 0x400;
     self->m_step = 0;
 }
 
@@ -751,7 +741,7 @@ extern "C" int FshOutAppear__vfunc_03(FshOutAppear *self)
                 if (res != 0) {
                     ret = 0x13;
                     self->m_owner->m_unk0C = state;
-                    ((FshObjStatView *)self->m_objStat)->m_flags &= ~0x400;
+                    ((ACHRstat *)self->m_objStat)->m_flg &= ~0x400;
                 }
             }
             break;
@@ -772,7 +762,7 @@ void FshOutAtk::enter()
 
     self->m_unk38 = func_0010423C(0x32, 0x50);
     self->m_unk3C = 0;
-    val = ((FshObjStatView *)self->m_objStat)->m_unk13C;
+    val = ((ACHRstat *)self->m_objStat)->m_unk13C;
     if (val == 0x20 || val == 0x23 || val == 0x1C || val == 0x20 || val == 0x1E || val == 0x2A || val == 0x2B) {
         self->m_unk42 = 1;
         self->m_unk40 = 1;
@@ -1224,7 +1214,7 @@ int FshOutStared::exec()
     int ret = -1;
     int state = self->m_step;
     int sel;
-    FshObjStatView *stat;
+    ACHRstat *stat;
     register unsigned short n PS2_REG("$16");
 
     switch (state) {
@@ -1233,10 +1223,10 @@ int FshOutStared::exec()
             goto done;
         }
         self->m_owner->m_turnTask->m_active = 0;
-        stat = (FshObjStatView *)self->m_objStat;
+        stat = (ACHRstat *)self->m_objStat;
         sel = 0x63;
-        if (__builtin_expect(stat->m_partsFlags & 8, 0)) {
-            if (stat->m_partsFlags & 0x10) {
+        if (__builtin_expect(stat->m_damageFlg[0] & 8, 0)) {
+            if (stat->m_damageFlg[0] & 0x10) {
                 sel = 0x1A;
                 goto play;
             }
@@ -1438,11 +1428,11 @@ int FshOutDead::exec()
         case 0:
             if (--self->m_unk38 == 0) {
                 ret = 0x13;
-                ((FshObjStatView *)self->m_objStat)->m_flags &= ~0x400;
+                ((ACHRstat *)self->m_objStat)->m_flg &= ~0x400;
                 buf[0] = self->m_owner->m_maxHp;
                 func_001DA740((ACHRstat *)self->m_objStat, 0x1B, buf);
                 self->m_owner->m_unk0C = 1;
-                ((FshObjStatView *)self->m_objStat)->m_flags &= ~0x2000;
+                ((ACHRstat *)self->m_objStat)->m_flg &= ~0x2000;
                 func_001D10D0(&D_007812C0, self->m_id, 0x40);
                 func_001D1410(&D_007812C0, self->m_id, 0x10000000);
                 func_001D1410(&D_007812C0, self->m_id, 0x400);
@@ -1466,8 +1456,8 @@ int FshOutDead::exec()
 void FshOutDead::exit()
 {
     FshOutDead *self = this;
-    FshObjStatView *stat = (FshObjStatView *)self->m_objStat;
-    stat->m_flags &= ~0x400;
+    ACHRstat *stat = (ACHRstat *)self->m_objStat;
+    stat->m_flg &= ~0x400;
     func_00166AD0(self);
 }
 
@@ -1501,8 +1491,8 @@ void FshOutDead::enter()
     func_001D10D0(&D_007812C0, self->m_id, 0x400);
     self->m_unk38 = 0;
     func_00165570(self->m_owner);
-    ((FshObjStatView *)self->m_objStat)->m_flags |= 0x400;
-    ((FshObjStatView *)self->m_objStat)->m_flags |= 0x2000;
+    ((ACHRstat *)self->m_objStat)->m_flg |= 0x400;
+    ((ACHRstat *)self->m_objStat)->m_flg |= 0x2000;
     func_001680A0_v0(self, (self->m_owner->m_unk18 != 0) ? 0xB : 0xA, 0x100);
     func_001DA228((ACHRstat *)self->m_objStat, 0x5E, &sp0);
     if (sp0 != 0 && self->m_owner->m_groupNo == 0) {

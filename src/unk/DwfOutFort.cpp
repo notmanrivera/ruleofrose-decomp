@@ -103,7 +103,7 @@ static inline int DwfAnimDone(GamMan *world, EmyOut *obj)
 int DwfOutIrritate::exec()
 {
     DwfOutIrritate *self = this;
-    int flags = ((DwfObjStatView *)self->m_objStat)->m_partsFlags;
+    int flags = ((ACHRstat *)self->m_objStat)->m_damageFlg[0];
     if (flags & 8) {
         return D_002F11A8[self->m_unk38];
     }
@@ -333,12 +333,12 @@ extern "C" void DwfOutDead__vfunc_02(DwfOutDead *self)
     func_001D10D0(&D_007812C0, (unsigned int)self->m_id, 0x400);
     self->m_unk3C = 0;
     func_00165570(self->m_owner);
-    ((EmyObjStatView *)self->m_objStat)->m_flags |= 0x400;
-    ((EmyObjStatView *)self->m_objStat)->m_flags |= 0x2000;
+    ((ACHRstat *)self->m_objStat)->m_flg |= 0x400;
+    ((ACHRstat *)self->m_objStat)->m_flg |= 0x2000;
     func_001687BC(self, (self->m_owner->m_unk18 != 0) ? 0x12 : 0x13, 0x100);
     func_001DA228((ACHRstat *)self->m_objStat, 0x5E, &sp0);
     if (sp0 != 0 && self->m_owner->m_groupNo == 0) {
-        int flags = ((DwfObjStatView *)self->m_objStat)->m_partsFlags;
+        int flags = ((ACHRstat *)self->m_objStat)->m_damageFlg[0];
         if (flags & 2) {
             if (flags & 4) {
                 if (DwfHasBit0Val(flags)) {
@@ -411,7 +411,7 @@ extern "C" int DwfOutDead__vfunc_03(DwfOutDead *self)
     case 0:
         if (self->m_unk3C-- == 1) {
             int val;
-            ((EmyObjStatView *)self->m_objStat)->m_flags &= ~0x2000;
+            ((ACHRstat *)self->m_objStat)->m_flg &= ~0x2000;
             val = self->m_owner->m_maxHp;
             func_001DA740((ACHRstat *)self->m_objStat, 0x1B, &val);
             EmyMain *owner = self->m_owner;
@@ -420,11 +420,11 @@ extern "C" int DwfOutDead__vfunc_03(DwfOutDead *self)
                 motion = 0x34;
                 goto set_state;
             }
-            flags = ((DwfObjStatView *)self->m_objStat)->m_partsFlags;
+            flags = ((ACHRstat *)self->m_objStat)->m_damageFlg[0];
             if (flags & 8) {
                 if (flags & 0x10) {
                     owner->m_unk0C = 1;
-                    ((EmyObjStatView *)self->m_objStat)->m_flags &= ~0x400;
+                    ((ACHRstat *)self->m_objStat)->m_flg &= ~0x400;
                     func_001D10D0(&D_007812C0, (unsigned int)self->m_id, 0x40);
                     func_001D1410(&D_007812C0, (unsigned int)self->m_id, 0x10000000);
                     func_001D1410(&D_007812C0, (unsigned int)self->m_id, 0x400);
@@ -438,11 +438,11 @@ extern "C" int DwfOutDead__vfunc_03(DwfOutDead *self)
         break;
     case 1:
         if (DwfAnimDone(&D_007812C0, self)) {
-            flags = ((DwfObjStatView *)self->m_objStat)->m_partsFlags;
+            flags = ((ACHRstat *)self->m_objStat)->m_damageFlg[0];
             if (flags & 8) {
                 if (flags & 0x10) {
                     self->m_owner->m_unk0C = 1;
-                    ((EmyObjStatView *)self->m_objStat)->m_flags &= ~0x400;
+                    ((ACHRstat *)self->m_objStat)->m_flg &= ~0x400;
                     func_001D10D0(&D_007812C0, (unsigned int)self->m_id, 0x40);
                     func_001D1410(&D_007812C0, (unsigned int)self->m_id, 0x10000000);
                     func_001D1410(&D_007812C0, (unsigned int)self->m_id, 0x400);
@@ -463,7 +463,7 @@ extern "C" int DwfOutDead__vfunc_03(DwfOutDead *self)
     case 2:
         if (DwfAnimDone(&D_007812C0, self)) {
             self->m_owner->m_unk0C = 1;
-            ((EmyObjStatView *)self->m_objStat)->m_flags &= ~0x400;
+            ((ACHRstat *)self->m_objStat)->m_flg &= ~0x400;
             func_001D10D0(&D_007812C0, (unsigned int)self->m_id, 0x40);
             func_001D1410(&D_007812C0, (unsigned int)self->m_id, 0x10000000);
             func_001D1410(&D_007812C0, (unsigned int)self->m_id, 0x400);
@@ -486,7 +486,7 @@ INCLUDE_ASM("asm/nonmatchings/unk/DwfOutFort", DwfOutDead__vfunc_03);
 void DwfOutDead::exit()
 {
     DwfOutDead *self = this;
-    ((EmyObjStatView *)self->m_objStat)->m_flags &= ~0x400;
+    ((ACHRstat *)self->m_objStat)->m_flg &= ~0x400;
     func_00166AD0(self);
 }
 

@@ -373,7 +373,7 @@ extern "C" int func_00151F1C(NorOutAttack *self)
             self->m_owner->setThinkEnable(1);
             func_001D1410(&D_007812C0, (unsigned int)self->m_id, 0x400);
             self->m_owner->setThinkEnable(1);
-            ((EmyObjStatView *)self->m_objStat)->m_flags |= 0x400;
+            ((ACHRstat *)self->m_objStat)->m_flg |= 0x400;
             self->m_owner->m_flag400Timer = 6;
             D_007B205C->m_unk650 = 0;
             func_001517E0(self);
@@ -998,13 +998,13 @@ void NorOutWalk::exit()
 void NorOutDead::enter()
 {
     NorOutDead *self = this;
-    EmyObjStatView *stat0;
-    EmyObjStatView *stat1;
+    ACHRstat *stat0;
+    ACHRstat *stat1;
 
-    stat0 = (EmyObjStatView *)self->m_objStat;
-    stat0->m_flags |= 0x400;
-    stat1 = (EmyObjStatView *)self->m_objStat;
-    stat1->m_flags |= 0x2000;
+    stat0 = (ACHRstat *)self->m_objStat;
+    stat0->m_flg |= 0x400;
+    stat1 = (ACHRstat *)self->m_objStat;
+    stat1->m_flg |= 0x2000;
     func_001680A0(self, 1, 0x100);
 }
 

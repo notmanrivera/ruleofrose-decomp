@@ -289,8 +289,8 @@ extern "C" void think__7GrgMain(GrgMain *self)
         self->m_nextState = 1;
     }
     if (self->m_condFlags[0] != 0 && func_00154584(self) != 0) {
-        ((EmyObjStatView *)self->m_objStat)->m_flags &= ~0x10000000;
-        ((EmyObjStatView *)self->m_objStat)->m_flags &= ~0x80;
+        ((ACHRstat *)self->m_objStat)->m_flg &= ~0x10000000;
+        ((ACHRstat *)self->m_objStat)->m_flg &= ~0x80;
         self->m_nextState = 0;
     }
 }
@@ -491,13 +491,13 @@ extern "C" int func_00154734(EmyMain *self)
 
 extern "C" void func_00154748(GrgMain *self)
 {
-    EmyObjStatView *stat0;
-    EmyObjStatView *stat1;
+    ACHRstat *stat0;
+    ACHRstat *stat1;
 
-    stat0 = (EmyObjStatView *)self->m_objStat;
-    stat0->m_flags &= 0xEFFFFFFF;
-    stat1 = (EmyObjStatView *)self->m_objStat;
-    stat1->m_flags &= ~0x80;
+    stat0 = (ACHRstat *)self->m_objStat;
+    stat0->m_flg &= 0xEFFFFFFF;
+    stat1 = (ACHRstat *)self->m_objStat;
+    stat1->m_flg &= ~0x80;
     self->m_unk240 = 1;
 }
 

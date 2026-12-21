@@ -20,11 +20,6 @@ struct GotStateTable {
     signed char *m_table;
 };
 
-struct GotObjStatView {
-    unsigned char m_pad00[0x3EC];
-    int m_partsFlags;                   // +0x3EC
-};
-
 STATIC_ASSERT(sizeof(GotMain) == 0x270, GotMain_size);
 
 extern int _vt$7GotMain;
@@ -64,7 +59,7 @@ extern "C" int func_001595F0(GotMain *);
 extern "C" int func_00159668(GotMain *);
 extern "C" int func_001596F8(GotMain *);
 extern "C" int func_00159788(GotMain *);
-extern "C" int func_00159800(GotObjStatView *);
+extern "C" int func_00159800(ACHRstat *);
 extern "C" int func_00159AF8(ACHRstat *);
 
 extern int D_007A3208;
@@ -205,7 +200,7 @@ extern "C" void func_001583D4(GotMain *self)
 
     self->m_outs[15] = new GotOutTest(self);
 
-    self->m_unk268 = func_00159800(static_cast<GotObjStatView *>(self->m_objStat));
+    self->m_unk268 = func_00159800(static_cast<ACHRstat *>(self->m_objStat));
     self->m_unk26C = func_00159AF8(static_cast<ACHRstat *>(self->m_objStat));
     self->m_variant = func_0010423C(0, 2);
 }
@@ -218,7 +213,7 @@ GotMain::~GotMain()
 extern "C" void think__7GotMain(GotMain *self)
 {
     if (D_007A3208 & 0x40000) {
-        self->m_unk268 = func_00159800(static_cast<GotObjStatView *>(self->m_objStat));
+        self->m_unk268 = func_00159800(static_cast<ACHRstat *>(self->m_objStat));
         self->m_unk26C = func_00159AF8(static_cast<ACHRstat *>(self->m_objStat));
     }
     if (self->m_thinkEnable != 0 && self->m_actionDone != 0 && self->m_nextState == -1) {
@@ -602,7 +597,7 @@ extern "C" int func_001594D0(GotMain *self)
     if (GotCheckBlocked(self, 0x10) != 0) {
         return 0;
     }
-    int f = ((GotObjStatView *)self->m_objStat)->m_partsFlags;
+    int f = ((ACHRstat *)self->m_objStat)->m_damageFlg[0];
     if (f & 8) {
         if (f & 0x10) {
             return 1;
@@ -616,7 +611,7 @@ extern "C" int func_00159560(GotMain *self)
     if (GotCheckBlocked(self, 0x11) != 0) {
         return 0;
     }
-    int f = ((GotObjStatView *)self->m_objStat)->m_partsFlags;
+    int f = ((ACHRstat *)self->m_objStat)->m_damageFlg[0];
     if (f & 2) {
         if (f & 4) {
             return 1;
@@ -630,7 +625,7 @@ extern "C" int func_001595F0(GotMain *self)
     if (GotCheckBlocked(self, 0x12) != 0) {
         return 0;
     }
-    return ((GotObjStatView *)self->m_objStat)->m_partsFlags & 1;
+    return ((ACHRstat *)self->m_objStat)->m_damageFlg[0] & 1;
 }
 
 extern "C" int func_00159668(GotMain *self)
@@ -638,7 +633,7 @@ extern "C" int func_00159668(GotMain *self)
     if (GotCheckBlocked(self, 0x13) != 0) {
         return 0;
     }
-    int f = ((GotObjStatView *)self->m_objStat)->m_partsFlags;
+    int f = ((ACHRstat *)self->m_objStat)->m_damageFlg[0];
     if (!(f & 2)) {
         if (!(f & 4)) {
             return 0;
@@ -652,7 +647,7 @@ extern "C" int func_001596F8(GotMain *self)
     if (GotCheckBlocked(self, 0x14) != 0) {
         return 0;
     }
-    int f = ((GotObjStatView *)self->m_objStat)->m_partsFlags;
+    int f = ((ACHRstat *)self->m_objStat)->m_damageFlg[0];
     if (!(f & 8)) {
         if (!(f & 0x10)) {
             return 0;
@@ -671,7 +666,7 @@ extern "C" int func_00159788(GotMain *self)
 
 // NON_MATCHING: 4/190 differ, 3 edits
 #ifdef NON_MATCHING
-extern "C" int func_00159800(GotObjStatView *arg0)
+extern "C" int func_00159800(ACHRstat *arg0)
 {
     float selfPos[4];
     float bestDelta[4];
@@ -697,7 +692,7 @@ extern "C" int func_00159800(GotObjStatView *arg0)
             continue;
         }
         if (func_001CBEDC(&D_007812C0, oid) == 0xA2E) {
-            int f = arg0->m_partsFlags;
+            int f = arg0->m_damageFlg[0];
             if (!(f & 2)) {
                 if (!(f & 4)) {
                     continue;
@@ -821,13 +816,13 @@ void GotOutParts::enter()
 {
     GotOutParts *self = this;
     unsigned short anim;
-    GotObjStatView *stat = (GotObjStatView *)self->m_objStat;
+    ACHRstat *stat = (ACHRstat *)self->m_objStat;
 
-    int& cached1 = ((GotObjStatView *)self->m_objStat)->m_partsFlags;
+    int& cached1 = ((ACHRstat *)self->m_objStat)->m_damageFlg[0];
     unsigned int cached = cached1;
-    if ((cached & 8) != 0 && (stat->m_partsFlags & 0x10) != 0) {
+    if ((cached & 8) != 0 && (stat->m_damageFlg[0] & 0x10) != 0) {
         anim = 0xA;
-    } else if ((((GotObjStatView *)self->m_objStat)->m_partsFlags & 8) != 0 || (stat->m_partsFlags & 0x10) != 0) {
+    } else if ((((ACHRstat *)self->m_objStat)->m_damageFlg[0] & 8) != 0 || (stat->m_damageFlg[0] & 0x10) != 0) {
         anim = 1;
     } else {
         int val;

@@ -307,7 +307,7 @@ extern "C" int func_0015122C(NorMain *self)
     register int max PS2_REG("$2") = self->m_unk234;
     int half = max >> 1;
     if ((int)sp0 < half || self->m_unk1E8 >= 0xE11 || self->m_unk23C >= 4) {
-        ((EmyObjStatView *)self->m_objStat)->m_flags |= 0x400;
+        ((ACHRstat *)self->m_objStat)->m_flg |= 0x400;
         self->m_flag400Timer = 6;
         self->m_unk230 = 1;
         ret = 1;
@@ -415,7 +415,7 @@ extern "C" int NorMain__vfunc_07(NorMain *self)
 extern "C" void func_00151508(NorMain *self)
 {
     struct { char pad0[64]; } stack;
-    int actorId = ((EmyObjStatView *)self->m_objStat)->m_actorId;
+    int actorId = ((ACHRstat *)self->m_objStat)->m_chrID;
     if (actorId >= 0) {
         DogActor *actor = &D_006FE6A0[actorId];
         int idx = actor->getNodeIndexByName("p_hit");

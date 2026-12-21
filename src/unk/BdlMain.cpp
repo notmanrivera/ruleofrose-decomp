@@ -530,7 +530,7 @@ extern "C" int func_0014C0A4(BdlOutStared *self, float *outAngle, float limit)
 
     func_00166B74(self, posA);
     func_0016A7AC(posB);
-    yaw = func_0010A650__8DogActor(&MagSystem::m_current_system->m_scene.m_actor[((EmyObjStatView *)self->m_objStat)->m_actorId]);
+    yaw = func_0010A650__8DogActor(&MagSystem::m_current_system->m_scene.m_actor[((ACHRstat *)self->m_objStat)->m_chrID]);
     ang = func_0026CB00(posB[0] - posA[0], posB[2] - posA[2]) - yaw;
     if (ang < -3.14159265358979323846) {
         ang += 6.28318530717958647692;

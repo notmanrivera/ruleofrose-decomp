@@ -48,7 +48,7 @@ extern "C" void DwfOutAtkFar__vfunc_02(DwfOutAtkFar *self)
     self->m_unk38 = func_0010423C(0x5A, 0x96);
     func_00166EB4(self, 0x64);
     func_001DA228((ACHRstat *)self->m_objStat, 0x67, &val);
-    int f = *(int *)((char *)self->m_objStat + 0x3EC);
+    int f = ((ACHRstat *)self->m_objStat)->m_damageFlg[0];
     int b1 = f & 0x10;
     int b0 = f & 8;
     if (b0 && b1) {
@@ -82,7 +82,7 @@ int DwfOutAtkFar::exec()
         }
         break;
     case 1:
-        if (func_001E7D7C(&D_007A3D80, ((DwfObjStatView *)self->m_objStat)->m_unk3E0) == 0) {
+        if (func_001E7D7C(&D_007A3D80, ((ACHRstat *)self->m_objStat)->m_actionTaskID) == 0) {
             int val;
             func_001DA228((ACHRstat *)self->m_objStat, 0x67, &val);
             func_001D1410(&D_007812C0, (unsigned int)val, 0x04000000);
@@ -344,7 +344,7 @@ extern "C" void func_00160E44(DwfOutWin *self)
     case 2:
         DwfWinClearFlags(self);
         {
-            int taskId = ((DwfObjStatView *)self->m_objStat)->m_unk3E0;
+            int taskId = ((ACHRstat *)self->m_objStat)->m_actionTaskID;
             if (func_001E7D7C(&D_007A3D80, taskId) == 0) {
             func_001DA228((ACHRstat *)self->m_objStat, 0x67, &val);
             func_001D1410(&D_007812C0, (unsigned int)val, 0x04000000);
@@ -371,14 +371,14 @@ void DwfOutWin::exit()
 #ifdef NON_MATCHING
 extern "C" void DwfOutParts__vfunc_02(EmyOut *self)
 {
-    int f = *(int *)((char *)self->m_objStat + 0x3EC);
+    int f = ((ACHRstat *)self->m_objStat)->m_damageFlg[0];
     int b1 = f & 0x10;
     int b0 = f & 8;
     int motion;
     if (b0 && b1) {
         motion = 0xA;
     } else {
-        int f2 = *(int *)((char *)self->m_objStat + 0x3EC);
+        int f2 = ((ACHRstat *)self->m_objStat)->m_damageFlg[0];
         int b3 = f2 & 0x10;
         int b2 = f2 & 8;
         if (b2 || b3) {

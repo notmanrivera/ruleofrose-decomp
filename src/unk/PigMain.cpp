@@ -25,11 +25,6 @@ struct PigStateTable {
     signed char *m_table;
 };
 
-struct PigObjStatView {
-    unsigned char m_pad00[0x3EC];
-    int m_partsFlags;                   // +0x3EC
-};
-
 struct PigMain : EmyMain {
     int m_condFlags[22];                // +0x204..+0x25B
     unsigned char m_pad25C[8];          // +0x25C..+0x263
@@ -517,9 +512,9 @@ extern "C" int func_0015ACA0(PigMain *self)
 #ifdef NON_MATCHING
 #define M2C_FIELD(expr, type, offset) (*(type)((char *)(expr) + (offset)))
 extern "C" int Xiiii_func_001680A0(int, int, int) asm("func_001680A0");
-static inline int PigHasBit0(PigObjStatView *s)
+static inline int PigHasBit0(ACHRstat *s)
 {
-    int v = s->m_partsFlags & 1;
+    int v = s->m_damageFlg[0] & 1;
     return v != 0;
 }
 
@@ -531,7 +526,7 @@ extern "C" int func_0015AD18(PigMain *self)
     float dist;
     int mode;
     int state = self->m_curState;
-    if (!PigHasBit0((PigObjStatView *)self->m_objStat) && state != 1) {
+    if (!PigHasBit0((ACHRstat *)self->m_objStat) && state != 1) {
         func_001DA228(static_cast<ACHRstat *>(self->m_objStat), 0x5F, &dist);
         mode = 1;
         goto call_trg;
@@ -638,7 +633,7 @@ extern "C" int func_0015B2BC(PigMain *self)
     if (PigCheckBlocked(self, 0x10) != 0) {
         return 0;
     }
-    int f = ((PigObjStatView *)self->m_objStat)->m_partsFlags;
+    int f = ((ACHRstat *)self->m_objStat)->m_damageFlg[0];
     if (f & 8) {
         if (f & 0x10) {
             return 1;
@@ -652,7 +647,7 @@ extern "C" int func_0015B34C(PigMain *self)
     if (PigCheckBlocked(self, 0x11) != 0) {
         return 0;
     }
-    int f = ((PigObjStatView *)self->m_objStat)->m_partsFlags;
+    int f = ((ACHRstat *)self->m_objStat)->m_damageFlg[0];
     if (f & 2) {
         if (f & 4) {
             return 1;
@@ -666,7 +661,7 @@ extern "C" int func_0015B3DC(PigMain *self)
     if (PigCheckBlocked(self, 0x12) != 0) {
         return 0;
     }
-    return ((PigObjStatView *)self->m_objStat)->m_partsFlags & 1;
+    return ((ACHRstat *)self->m_objStat)->m_damageFlg[0] & 1;
 }
 
 extern "C" int func_0015B454(PigMain *self)
@@ -674,7 +669,7 @@ extern "C" int func_0015B454(PigMain *self)
     if (PigCheckBlocked(self, 0x13) != 0) {
         return 0;
     }
-    int f = ((PigObjStatView *)self->m_objStat)->m_partsFlags;
+    int f = ((ACHRstat *)self->m_objStat)->m_damageFlg[0];
     if (!(f & 2)) {
         if (!(f & 4)) {
             return 0;
@@ -688,7 +683,7 @@ extern "C" int func_0015B4E4(PigMain *self)
     if (PigCheckBlocked(self, 0x14) != 0) {
         return 0;
     }
-    int f = ((PigObjStatView *)self->m_objStat)->m_partsFlags;
+    int f = ((ACHRstat *)self->m_objStat)->m_damageFlg[0];
     if (!(f & 8)) {
         if (!(f & 0x10)) {
             return 0;
@@ -869,19 +864,19 @@ INCLUDE_ASM("asm/nonmatchings/unk/PigMain", func_0015B8B8);
 void PigOutParts::enter()
 {
     PigOutParts *self = this;
-  PigObjStatView *stat = (PigObjStatView *) self->m_objStat;
+  ACHRstat *stat = (ACHRstat *) self->m_objStat;
   int motion;
-  if (stat->m_partsFlags & 8)
+  if (stat->m_damageFlg[0] & 8)
   {
-    if (((PigObjStatView *) self->m_objStat)->m_partsFlags & 0x10)
+    if (((ACHRstat *)self->m_objStat)->m_damageFlg[0] & 0x10)
     {
       motion = 0xA;
       goto done;
     }
   }
-  if (!(((PigObjStatView *) self->m_objStat)->m_partsFlags & 8))
+  if (!(((ACHRstat *)self->m_objStat)->m_damageFlg[0] & 8))
   {
-    if ((((PigObjStatView *) self->m_objStat)->m_partsFlags & 0x10) == 0)
+    if ((((ACHRstat *)self->m_objStat)->m_damageFlg[0] & 0x10) == 0)
     {
       motion = 0x14;
       goto done;

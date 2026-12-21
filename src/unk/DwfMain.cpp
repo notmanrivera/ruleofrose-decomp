@@ -405,7 +405,7 @@ extern "C" void think__7DwfMain(DwfMain *self)
                         var_a0 = 1;
                     } else if (temp_v0_2 == 0xE) {
                         var_a0 = 0;
-                        temp_v1_2 = ((DwfObjStatView *)self->m_objStat)->m_partsFlags;
+                        temp_v1_2 = ((ACHRstat *)self->m_objStat)->m_damageFlg[0];
                         if (temp_v1_2 & 8) {
                             var_a0 = 1;
                             if (!(temp_v1_2 & 0x10)) {
@@ -451,7 +451,7 @@ extern "C" void think__7DwfMain(DwfMain *self)
                     var_a0_2 = 1;
                 } else if (temp_v0_3 == 0xE) {
                     var_a0_2 = 0;
-                    temp_v1_3 = ((DwfObjStatView *)self->m_objStat)->m_partsFlags;
+                    temp_v1_3 = ((ACHRstat *)self->m_objStat)->m_damageFlg[0];
                     if (temp_v1_3 & 8) {
                         var_a0_2 = 1;
                         if (!(temp_v1_3 & 0x10)) {
@@ -474,7 +474,7 @@ extern "C" void think__7DwfMain(DwfMain *self)
                 var_a0_3 = 1;
             } else if (temp_v0_4 == 0xE) {
                 var_a0_3 = 0;
-                temp_v1_4 = ((DwfObjStatView *)self->m_objStat)->m_partsFlags;
+                temp_v1_4 = ((ACHRstat *)self->m_objStat)->m_damageFlg[0];
                 if (temp_v1_4 & 8) {
                     var_a0_3 = 1;
                     if (!(temp_v1_4 & 0x10)) {
@@ -498,7 +498,7 @@ extern "C" void think__7DwfMain(DwfMain *self)
                     var_a0_4 = 1;
                 } else if (temp_v1_3 == 0xE) {
                     var_a0_4 = 0;
-                    temp_v1_5 = ((DwfObjStatView *)self->m_objStat)->m_partsFlags;
+                    temp_v1_5 = ((ACHRstat *)self->m_objStat)->m_damageFlg[0];
                     if (temp_v1_5 & 8) {
                         var_a0_4 = 1;
                         if (!(temp_v1_5 & 0x10)) {
@@ -521,7 +521,7 @@ extern "C" void think__7DwfMain(DwfMain *self)
                 var_a0_5 = 1;
             } else if (temp_v0_6 == 0xE) {
                 var_a0_5 = 0;
-                temp_v1_6 = ((DwfObjStatView *)self->m_objStat)->m_partsFlags;
+                temp_v1_6 = ((ACHRstat *)self->m_objStat)->m_damageFlg[0];
                 if (temp_v1_6 & 8) {
                     var_a0_5 = 1;
                     if (!(temp_v1_6 & 0x10)) {
@@ -641,7 +641,7 @@ extern "C" int func_0015CE88(DwfMain *self)
         var_a0 = 1;
     } else if (temp_v0 == 0xE) {
         var_a0 = 0;
-        temp_v1 = ((DwfObjStatView *)self->m_objStat)->m_partsFlags;
+        temp_v1 = ((ACHRstat *)self->m_objStat)->m_damageFlg[0];
         if (temp_v1 & 8) {
             var_a0 = 1;
             if (!(temp_v1 & 0x10)) {
@@ -662,15 +662,15 @@ extern "C" int func_0015CE88(DwfMain *self)
 // D_002F0DF8: the end of unk/PigMain's .rodata now (config/splits_manual.tsv)
 // D_002F0E08: the end of unk/PigMain's .rodata now (config/splits_manual.tsv)
 
-static inline int DwfHasBit0(DwfObjStatView *s)
+static inline int DwfHasBit0(ACHRstat *s)
 {
-    int v = s->m_partsFlags & 1;
+    int v = s->m_damageFlg[0] & 1;
     return v != 0;
 }
 
-static inline int DwfHasPartObj(const DwfObjStatView *s, int mask)
+static inline int DwfHasPartObj(const ACHRstat *s, int mask)
 {
-    return (s->m_partsFlags & mask) != 0;
+    return (s->m_damageFlg[0] & mask) != 0;
 }
 
 static inline int DwfHasItemA2E(int oid)
@@ -691,7 +691,7 @@ extern "C" int func_0015CF30(DwfMain *self)
     ACHRstat *p;
 
     func_001DA228((ACHRstat *)self->m_objStat, 0x5F, &sp0);
-    if (DwfHasBit0((DwfObjStatView *)self->m_objStat) || (self->m_curState == 1)) {
+    if (DwfHasBit0((ACHRstat *)self->m_objStat) || (self->m_curState == 1)) {
         switch (func_00118FEC__9MagSystem(&D_006E9840)) {
         case 2:
         case 3:
@@ -751,7 +751,7 @@ extern "C" int func_0015D08C(DwfMain *self)
         var_a0 = 1;
     } else if (temp_v0 == 0xE) {
         var_a0 = 0;
-        temp_v1 = ((DwfObjStatView *)self->m_objStat)->m_partsFlags;
+        temp_v1 = ((ACHRstat *)self->m_objStat)->m_damageFlg[0];
         if (temp_v1 & 8) {
             var_a0 = 1;
             if (!(temp_v1 & 0x10)) {
@@ -780,7 +780,7 @@ extern "C" int func_0015D134(DwfMain *self)
         var_a0 = 1;
     } else if (temp_v0 == 0xE) {
         var_a0 = 0;
-        temp_v1 = ((DwfObjStatView *)self->m_objStat)->m_partsFlags;
+        temp_v1 = ((ACHRstat *)self->m_objStat)->m_damageFlg[0];
         if (temp_v1 & 8) {
             var_a0 = 1;
             if (!(temp_v1 & 0x10)) {
@@ -809,7 +809,7 @@ extern "C" int func_0015D1DC(DwfMain *self)
         var_a0 = 1;
     } else if (temp_v0 == 0xE) {
         var_a0 = 0;
-        temp_v1 = ((DwfObjStatView *)self->m_objStat)->m_partsFlags;
+        temp_v1 = ((ACHRstat *)self->m_objStat)->m_damageFlg[0];
         if (temp_v1 & 8) {
             var_a0 = 1;
             if (!(temp_v1 & 0x10)) {
@@ -838,7 +838,7 @@ extern "C" int func_0015D284(DwfMain *self)
         var_a0 = 1;
     } else if (temp_v0 == 0xE) {
         var_a0 = 0;
-        temp_v1 = ((DwfObjStatView *)self->m_objStat)->m_partsFlags;
+        temp_v1 = ((ACHRstat *)self->m_objStat)->m_damageFlg[0];
         if (temp_v1 & 8) {
             var_a0 = 1;
             if (!(temp_v1 & 0x10)) {
@@ -868,7 +868,7 @@ extern "C" int func_0015D32C(DwfMain *self)
         var_a0 = 1;
     } else if (temp_v0 == 0xE) {
         var_a0 = 0;
-        temp_v1 = ((DwfObjStatView *)self->m_objStat)->m_partsFlags;
+        temp_v1 = ((ACHRstat *)self->m_objStat)->m_damageFlg[0];
         if (temp_v1 & 8) {
             var_a0 = 1;
             if (!(temp_v1 & 0x10)) {
@@ -897,7 +897,7 @@ extern "C" int func_0015D3E0(DwfMain *self)
         var_a0 = 1;
     } else if (temp_v0 == 0xE) {
         var_a0 = 0;
-        temp_v1 = ((DwfObjStatView *)self->m_objStat)->m_partsFlags;
+        temp_v1 = ((ACHRstat *)self->m_objStat)->m_damageFlg[0];
         if (temp_v1 & 8) {
             var_a0 = 1;
             if (!(temp_v1 & 0x10)) {
@@ -926,7 +926,7 @@ extern "C" int func_0015D488(DwfMain *self)
         var_a0 = 1;
     } else if (temp_v0 == 0xE) {
         var_a0 = 0;
-        temp_v1 = ((DwfObjStatView *)self->m_objStat)->m_partsFlags;
+        temp_v1 = ((ACHRstat *)self->m_objStat)->m_damageFlg[0];
         if (temp_v1 & 8) {
             var_a0 = 1;
             if (!(temp_v1 & 0x10)) {
@@ -955,7 +955,7 @@ extern "C" int func_0015D530(DwfMain *self)
         var_a0 = 1;
     } else if (temp_v0 == 0xE) {
         var_a0 = 0;
-        temp_v1 = ((DwfObjStatView *)self->m_objStat)->m_partsFlags;
+        temp_v1 = ((ACHRstat *)self->m_objStat)->m_damageFlg[0];
         if (temp_v1 & 8) {
             var_a0 = 1;
             if (!(temp_v1 & 0x10)) {
@@ -984,7 +984,7 @@ extern "C" int func_0015D5D8(DwfMain *self)
         var_a0 = 1;
     } else if (temp_v0 == 0xE) {
         var_a0 = 0;
-        temp_v1 = ((DwfObjStatView *)self->m_objStat)->m_partsFlags;
+        temp_v1 = ((ACHRstat *)self->m_objStat)->m_damageFlg[0];
         if (temp_v1 & 8) {
             var_a0 = 1;
             if (!(temp_v1 & 0x10)) {
@@ -1015,7 +1015,7 @@ extern "C" int func_0015D680(DwfMain *self)
         var_a0 = 1;
     } else if (temp_v0 == 0xE) {
         var_a0 = 0;
-        temp_v1 = ((DwfObjStatView *)self->m_objStat)->m_partsFlags;
+        temp_v1 = ((ACHRstat *)self->m_objStat)->m_damageFlg[0];
         if (temp_v1 & 8) {
             var_a0 = 1;
             if (!(temp_v1 & 0x10)) {
@@ -1026,8 +1026,8 @@ extern "C" int func_0015D680(DwfMain *self)
         var_a0 = 0;
     }
     if (var_a0 == 0) {
-        register DwfObjStatView *obj20 PS2_REG("$2") = (DwfObjStatView *)self->m_objStat;
-        register int f PS2_REG("$3") = obj20->m_partsFlags;
+        register ACHRstat *obj20 PS2_REG("$2") = (ACHRstat *)self->m_objStat;
+        register int f PS2_REG("$3") = obj20->m_damageFlg[0];
         if (!(f & 8)) {
             return 0;
         }
@@ -1056,7 +1056,7 @@ extern "C" int func_0015D738(DwfMain *self)
         var_a0 = 1;
     } else if (temp_v0 == 0xE) {
         var_a0 = 0;
-        temp_v1 = ((DwfObjStatView *)self->m_objStat)->m_partsFlags;
+        temp_v1 = ((ACHRstat *)self->m_objStat)->m_damageFlg[0];
         if (temp_v1 & 8) {
             var_a0 = 1;
             if (!(temp_v1 & 0x10)) {
@@ -1067,8 +1067,8 @@ extern "C" int func_0015D738(DwfMain *self)
         var_a0 = 0;
     }
     if (var_a0 == 0) {
-        register DwfObjStatView *obj20 PS2_REG("$2") = (DwfObjStatView *)self->m_objStat;
-        register int f PS2_REG("$3") = obj20->m_partsFlags;
+        register ACHRstat *obj20 PS2_REG("$2") = (ACHRstat *)self->m_objStat;
+        register int f PS2_REG("$3") = obj20->m_damageFlg[0];
         if (!(f & 2)) {
             return 0;
         }
@@ -1096,7 +1096,7 @@ extern "C" int func_0015D7F0(DwfMain *self)
         var_a0 = 1;
     } else if (temp_v0 == 0xE) {
         var_a0 = 0;
-        temp_v1 = ((DwfObjStatView *)self->m_objStat)->m_partsFlags;
+        temp_v1 = ((ACHRstat *)self->m_objStat)->m_damageFlg[0];
         if (temp_v1 & 8) {
             var_a0 = 1;
             if (!(temp_v1 & 0x10)) {
@@ -1108,7 +1108,7 @@ extern "C" int func_0015D7F0(DwfMain *self)
     }
     var_v0 = 0;
     if (var_a0 == 0) {
-        var_v0 = ((DwfObjStatView *)self->m_objStat)->m_partsFlags & 1;
+        var_v0 = ((ACHRstat *)self->m_objStat)->m_damageFlg[0] & 1;
     }
     return var_v0;
 }
@@ -1126,7 +1126,7 @@ extern "C" int func_0015D890(DwfMain *self)
         var_a0 = 1;
     } else if (temp_v0 == 0xE) {
         var_a0 = 0;
-        temp_v1 = ((DwfObjStatView *)self->m_objStat)->m_partsFlags;
+        temp_v1 = ((ACHRstat *)self->m_objStat)->m_damageFlg[0];
         if (temp_v1 & 8) {
             var_a0 = 1;
             if (!(temp_v1 & 0x10)) {
@@ -1137,8 +1137,8 @@ extern "C" int func_0015D890(DwfMain *self)
         var_a0 = 0;
     }
     if (var_a0 == 0) {
-        register DwfObjStatView *obj20 PS2_REG("$2") = (DwfObjStatView *)self->m_objStat;
-        register int temp_v1_2 PS2_REG("$3") = obj20->m_partsFlags;
+        register ACHRstat *obj20 PS2_REG("$2") = (ACHRstat *)self->m_objStat;
+        register int temp_v1_2 PS2_REG("$3") = obj20->m_damageFlg[0];
         if (!(temp_v1_2 & 2)) {
             if (!(temp_v1_2 & 4)) {
                 return 0;
@@ -1162,7 +1162,7 @@ extern "C" int func_0015D948(DwfMain *self)
         var_a0 = 1;
     } else if (temp_v0 == 0xE) {
         var_a0 = 0;
-        temp_v1 = ((DwfObjStatView *)self->m_objStat)->m_partsFlags;
+        temp_v1 = ((ACHRstat *)self->m_objStat)->m_damageFlg[0];
         if (temp_v1 & 8) {
             var_a0 = 1;
             if (!(temp_v1 & 0x10)) {
@@ -1173,8 +1173,8 @@ extern "C" int func_0015D948(DwfMain *self)
         var_a0 = 0;
     }
     if (var_a0 == 0) {
-        register DwfObjStatView *obj20 PS2_REG("$2") = (DwfObjStatView *)self->m_objStat;
-        register int temp_v1_2 PS2_REG("$3") = obj20->m_partsFlags;
+        register ACHRstat *obj20 PS2_REG("$2") = (ACHRstat *)self->m_objStat;
+        register int temp_v1_2 PS2_REG("$3") = obj20->m_damageFlg[0];
         if (!(temp_v1_2 & 8)) {
             if (!(temp_v1_2 & 0x10)) {
                 return 0;
@@ -1198,7 +1198,7 @@ extern "C" int func_0015DA00(DwfMain *self)
         var_a0 = 1;
     } else if (temp_v0 == 0xE) {
         var_a0 = 0;
-        temp_v1 = ((DwfObjStatView *)self->m_objStat)->m_partsFlags;
+        temp_v1 = ((ACHRstat *)self->m_objStat)->m_damageFlg[0];
         if (temp_v1 & 8) {
             var_a0 = 1;
             if (!(temp_v1 & 0x10)) {
@@ -1269,12 +1269,6 @@ extern "C" int func_0015DAA8(ObjStat *obj)
 static inline int DwfHasPart(const ACHRstat *stat, unsigned int flg)
 {
     return (stat->m_damageFlg[flg >> 24] & (flg & 0xFFFFFF)) != 0;
-}
-
-static inline int DwfHasBit0(ACHRstat *s)
-{
-    int v = s->m_damageFlg[0] & 1;
-    return v != 0;
 }
 
 extern "C" int func_0015DD74(ACHRstat *stat)
@@ -1393,11 +1387,11 @@ void DwfOutDisappear::exit()
 void DwfOutAppear::enter()
 {
     EmyOut *self = this;
-    EmyObjStatView *objStat;
+    ACHRstat *objStat;
 
     self->m_owner->m_unk0C = 0;
-    objStat = (EmyObjStatView *)self->m_objStat;
-    objStat->m_flags |= 0x400;
+    objStat = (ACHRstat *)self->m_objStat;
+    objStat->m_flg |= 0x400;
     self->m_step = 0;
 }
 
@@ -1422,8 +1416,8 @@ int DwfOutAppear::exec()
             func_001D1410(&D_007812C0, self->m_id, 0x10000000);
             func_001D1410(&D_007812C0, self->m_id, 0x400);
             self->m_owner->m_unk0C = 1;
-            ((EmyObjStatView *)self->m_objStat)->m_flags &= ~0x400;
-            ((EmyObjStatView *)self->m_objStat)->m_flags &= ~0x2000;
+            ((ACHRstat *)self->m_objStat)->m_flg &= ~0x400;
+            ((ACHRstat *)self->m_objStat)->m_flg &= ~0x2000;
         }
         break;
     }
@@ -1547,8 +1541,8 @@ int DwfOutWalk::exec()
                 func_0015EAA8(self, 0);
             } else if (r < 60) {
                 int mot;
-                if (DwfHasPartObj((DwfObjStatView *)self->m_objStat, 8) &&
-                    DwfHasPartObj((DwfObjStatView *)self->m_objStat, 0x10)) {
+                if (DwfHasPartObj((ACHRstat *)self->m_objStat, 8) &&
+                    DwfHasPartObj((ACHRstat *)self->m_objStat, 0x10)) {
                     mot = 0xA;
                 } else {
                     if (self->m_type == 2) {
@@ -1582,8 +1576,8 @@ int DwfOutWalk::exec()
         if (DwfAnimDone(&D_007812C0, self)) {
             int mot;
             func_0015EAA8(self, 5);
-            if (DwfHasPartObj((DwfObjStatView *)self->m_objStat, 8) &&
-                DwfHasPartObj((DwfObjStatView *)self->m_objStat, 0x10)) {
+            if (DwfHasPartObj((ACHRstat *)self->m_objStat, 8) &&
+                DwfHasPartObj((ACHRstat *)self->m_objStat, 0x10)) {
                 mot = 0xA;
             } else {
                 if (self->m_type == 2) {
@@ -1727,8 +1721,8 @@ int DwfOutPickup::exec()
     case 1: {
         func_001DA228((ACHRstat *)self->m_objStat, 0x67, &held);
         if (held == 0) {
-            DwfObjStatView *obj = (DwfObjStatView *)self->m_objStat;
-            if (!(obj->m_partsFlags & 2) && !DwfHasBit0(obj) &&
+            ACHRstat *obj = (ACHRstat *)self->m_objStat;
+            if (!(obj->m_damageFlg[0] & 2) && !DwfHasBit0(obj) &&
                 !(DwfHasPartObj(obj, 8) && DwfHasPartObj(obj, 0x10))) {
                 self->m_targetId = func_0015DAA8((ObjStat *)obj);
                 if (self->m_targetId != 0) {
@@ -1739,11 +1733,11 @@ int DwfOutPickup::exec()
             }
         }
         int mot;
-        if (DwfHasPartObj((DwfObjStatView *)self->m_objStat, 8) &&
-            DwfHasPartObj((DwfObjStatView *)self->m_objStat, 0x10)) {
+        if (DwfHasPartObj((ACHRstat *)self->m_objStat, 8) &&
+            DwfHasPartObj((ACHRstat *)self->m_objStat, 0x10)) {
             mot = 0xA;
-        } else if (DwfHasPartObj((DwfObjStatView *)self->m_objStat, 8) ||
-                   DwfHasPartObj((DwfObjStatView *)self->m_objStat, 0x10)) {
+        } else if (DwfHasPartObj((ACHRstat *)self->m_objStat, 8) ||
+                   DwfHasPartObj((ACHRstat *)self->m_objStat, 0x10)) {
             mot = 1;
         } else {
             if (self->m_type == 2) {
@@ -1820,9 +1814,9 @@ void DwfOutAtkNear::exit()
     func_00166AD0(self);
 }
 
-static inline int DwfHasFlags2Bit0(DwfObjStatView *s)
+static inline int DwfHasFlags2Bit0(ACHRstat *s)
 {
-    int v = s->m_partsFlags2 & 1;
+    int v = s->m_damageFlg[1] & 1;
     return v != 0;
 }
 
@@ -1910,8 +1904,8 @@ void DwfOutAtkNear::enter()
 
     if (!(func_001636E4(&D_007B2140, 0) != 0 && func_001636E4(&D_007B2140, 0) != 0) &&
         self->m_targetKind == 0 &&
-        ((func_0010423C(0, 99) < 50 && (((DwfObjStatView *)self->m_objStat)->m_partsFlags & 0x800000)) ||
-         DwfHasFlags2Bit0((DwfObjStatView *)self->m_objStat))) {
+        ((func_0010423C(0, 99) < 50 && (((ACHRstat *)self->m_objStat)->m_damageFlg[0] & 0x800000)) ||
+         DwfHasFlags2Bit0((ACHRstat *)self->m_objStat))) {
         DwfMoveRandRange(self, self->m_targetOid, D_002F0FF0[self->m_type]);
         self->m_subMode = 2;
         self->m_step = 0;
@@ -1974,7 +1968,7 @@ extern "C" int func_0015F37C(DwfOutAtkNear *self)
         }
         break;
     case 1:
-        if (func_001E7D7C(&D_007A3D80, ((DwfObjStatView *)self->m_objStat)->m_unk3E0) == 0) {
+        if (func_001E7D7C(&D_007A3D80, ((ACHRstat *)self->m_objStat)->m_actionTaskID) == 0) {
             self->m_owner->setThinkEnable(1);
             int r = func_0010423C(0, 99);
             if (self->m_hitCount <= 0 && r < 60) {
@@ -2124,7 +2118,7 @@ static inline unsigned int DwfInRange(int n, int lo, int hi)
     return 1;
 }
 
-static inline int DwfPartMot(DwfObjStatView *s, int bothMot, int otherMot)
+static inline int DwfPartMot(ACHRstat *s, int bothMot, int otherMot)
 {
     if (DwfHasPartObj(s, 8) && DwfHasPartObj(s, 0x10)) {
         return bothMot;
@@ -2152,8 +2146,8 @@ extern "C" int func_0015F8AC(DwfOutAtkNear *self)
     case 1:
         if (DwfAnimDone(&D_007812C0, self)) {
             int mot;
-            if (DwfHasPartObj((DwfObjStatView *)self->m_objStat, 8) &&
-                DwfHasPartObj((DwfObjStatView *)self->m_objStat, 0x10)) {
+            if (DwfHasPartObj((ACHRstat *)self->m_objStat, 8) &&
+                DwfHasPartObj((ACHRstat *)self->m_objStat, 0x10)) {
                 mot = 0x3D;
             } else {
                 mot = 0x40;
@@ -2173,8 +2167,8 @@ extern "C" int func_0015F8AC(DwfOutAtkNear *self)
                     self->m_unk7C = 1;
                     self->m_hitCount++;
                     int dmg = 0xD;
-                    if (DwfHasPartObj((DwfObjStatView *)self->m_objStat, 8) &&
-                        DwfHasPartObj((DwfObjStatView *)self->m_objStat, 0x10)) {
+                    if (DwfHasPartObj((ACHRstat *)self->m_objStat, 8) &&
+                        DwfHasPartObj((ACHRstat *)self->m_objStat, 0x10)) {
                         self->m_hitCount = self->m_maxHits;
                         dmg = 0x11;
                     }
@@ -2198,12 +2192,12 @@ extern "C" int func_0015F8AC(DwfOutAtkNear *self)
             }
             int mot;
             if (self->m_hitCount >= self->m_maxHits) {
-                mot = DwfPartMot((DwfObjStatView *)self->m_objStat, 0x3E, 0x41);
+                mot = DwfPartMot((ACHRstat *)self->m_objStat, 0x3E, 0x41);
                 self->m_step = 3;
             } else {
                 self->m_unk80 = 0;
                 self->m_unk7C = 0;
-                mot = DwfPartMot((DwfObjStatView *)self->m_objStat, 0x3D, 0x40);
+                mot = DwfPartMot((ACHRstat *)self->m_objStat, 0x3D, 0x40);
                 func_001694CC(self, 0xB);
                 self->m_unk64 = 0;
             }
@@ -2217,8 +2211,8 @@ extern "C" int func_0015F8AC(DwfOutAtkNear *self)
             if (r < 50) {
                 return D_002F1010[self->m_type];
             } else if (r < 70 &&
-                       !DwfHasPartObj((DwfObjStatView *)self->m_objStat, 8) &&
-                       DwfHasPartObj((DwfObjStatView *)self->m_objStat, 0x10)) {
+                       !DwfHasPartObj((ACHRstat *)self->m_objStat, 8) &&
+                       DwfHasPartObj((ACHRstat *)self->m_objStat, 0x10)) {
                 func_001687BC(self, 6, 0);
                 self->m_step = 5;
             } else {
@@ -2285,9 +2279,9 @@ extern "C" int func_0015F8AC(DwfOutAtkNear *self)
 #ifdef NON_MATCHING
 extern "C" int func_0015FEE8(DwfOutAtkNear *self)
 {
-    int f = ((DwfObjStatView *)self->m_objStat)->m_partsFlags;
+    int f = ((ACHRstat *)self->m_objStat)->m_damageFlg[0];
 
-    if (DwfHasBit0((DwfObjStatView *)self->m_objStat)) {
+    if (DwfHasBit0((ACHRstat *)self->m_objStat)) {
         return 0;
     }
     int anim;
