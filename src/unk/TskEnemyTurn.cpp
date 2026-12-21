@@ -5,6 +5,7 @@
 #include "emy/emy.h"
 #include "snd/sndman.h"
 #include "snd/rxmpeg.h"
+#include "mag/magscene.h"
 
 struct TskEnemyTurnParam {
     int m_oid;                          // +0x00
@@ -20,11 +21,6 @@ struct TskEnemyTurnObj {
     int m_chrID;                        // +0x108
 };
 
-struct TskEnemyTurnActor {
-    unsigned char m_pad00[0x1E8];
-    float m_mtnSpeed;                   // +0x1E8
-    unsigned char m_pad1EC[0x4D0 - 0x1EC];
-}; // size 0x4D0
 
 extern "C" int func_0010423C(int, int);
 extern "C" float func_0010A650__8DogActor(void *);
@@ -32,16 +28,11 @@ extern "C" int func_0010A834__8DogActor(void *);
 extern "C" int func_0010B1B0__8DogActoriifii(void *, int, int, float, int, int);
 extern "C" void func_00203684(TskEnemyTurn *, float *);
 extern "C" void func_00203828(TskEnemyTurn *, float *);
-extern "C" void func_00203A28(TskEnemyTurn *, float *);
+extern "C" void func_00203A28(TskEnemyTurn *, const float *);
 extern "C" void func_00203B44(TskEnemyTurn *, int, float *);
 extern "C" float func_0026CB00(float, float);
-struct TskEnemyTurnScene {
-    unsigned char m_pad00[0x2920];
-    TskEnemyTurnActor m_actors[1];      // +0x2920
-};
-
-extern TskEnemyTurnActor D_006FE6A0[];
-extern TskEnemyTurnScene D_006FBD80;
+extern DogActor D_006FE6A0[];
+extern MagScene D_006FBD80;
 
 void TskEnemyTurn::term()
 {
@@ -78,7 +69,7 @@ extern "C" void func_0020350C(TskEnemyTurn *self, TskEnemyTurnParam *arg1)
     self->m_oid = oid;
     int chrId = ((TskEnemyTurnObj *)D_007812C0.getACHRstat(oid))->m_chrID;
     self->m_chrID = chrId;
-    self->m_actor = (DogActor *)&D_006FE6A0[chrId];
+    self->m_actor = &D_006FE6A0[chrId];
     int *done = arg1->m_donePtr;
     self->m_donePtr = done;
     *done = 0;
@@ -116,10 +107,6 @@ int TskEnemyTurn::exec(int, int, void *)
     return 0;
 }
 
-static inline TskEnemyTurnActor *getTurnActor(void *base, int idx)
-{
-    return (TskEnemyTurnActor *)(((char *)base + idx * 0x4D0) + 0x2920);
-}
 
 static inline float absF(float v)
 {
@@ -156,7 +143,7 @@ extern "C" void func_00203684(TskEnemyTurn *self, float *pos)
             func_00203828(self, pos);
         }
     }
-    if (func_0010A834__8DogActor(getTurnActor(&D_006FBD80, self->m_chrID)) == 0) {
+    if (func_0010A834__8DogActor(D_006FBD80.getActor(self->m_chrID)) == 0) {
         func_00203828(self, pos);
     }
     if (absF(diff) < self->m_stopAngle) {
@@ -198,13 +185,13 @@ void TskEnemyTurn::pause(bool arg1)
 {
     TskEnemyTurn *self = this;
     if (self->m_active != 0) {
-        TskEnemyTurnActor *actor = (TskEnemyTurnActor *)self->m_actor;
+        DogActor *actor = self->m_actor;
         if (arg1 != 0) {
             if (actor != 0) {
-                actor->m_mtnSpeed = 9.999999583953922e-08f;
+                actor->m_motion_now.setMainSpeed(9.999999583953922e-08f);
             }
         } else if (actor != 0) {
-            actor->m_mtnSpeed = self->m_mtnSpeed;
+            actor->m_motion_now.setMainSpeed(self->m_mtnSpeed);
         }
     }
 }
