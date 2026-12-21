@@ -860,4 +860,25 @@ void dbgPrintf(const char *arg0, ...)
 extern "C" void func_002184B8(void) {
 }
 
+// NON_MATCHING: 8/16 differ (size 0x40, game 0x3C), 8 edits
+#ifdef NON_MATCHING
+extern "C" void func_002184C0(unsigned char *dst, unsigned int idx, unsigned int val)
+{
+    register unsigned int v PS2_REG("$14") = val & 0xF;
+
+    if ((idx & 1) == 0) {
+        register unsigned char *p PS2_REG("$13") = dst + (idx >> 1);
+        register unsigned int b PS2_REG("$15") = *p;
+        b = (b & 0xF0) | v;
+        *p = b;
+    } else {
+        register unsigned char *p PS2_REG("$13") = dst + (idx >> 1);
+        register unsigned int s PS2_REG("$6") = v << 4;
+        register unsigned int b PS2_REG("$15") = *p;
+        b = (b & 0xF) | s;
+        *p = b;
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/unk/EventTestTask", func_002184C0);
+#endif
