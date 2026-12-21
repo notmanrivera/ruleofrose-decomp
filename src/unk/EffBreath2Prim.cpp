@@ -8,8 +8,17 @@
 #include "mw/i3d.h"
 #include "unk/EffMan.h"
 #include "mw/i3dbuild.h"
-struct EffCamStub;
-extern "C" void setRot__9DogEntityfff(EffCamStub *, float, float, float);
+#include "dog/dogcamera.h"
+
+// Moves the camera, as an inline would: the values are read before the stores.
+static inline void effCamSetPos(DogCamera *cam, float x, float y, float z)
+{
+    cam->m_pos.m_x = x;
+    cam->m_pos.m_y = y;
+    cam->m_pos.m_z = z;
+    cam->m_dirty = 1;
+}
+
 extern "C" void func_002373A8(void *, void *, void *);
 
 struct Param_f55c { float *sp10; float sp14; float sp18; float sp1C; int sp20; int sp24; unsigned long long *sp28; };
@@ -27,21 +36,6 @@ extern const int D_002F2298[4];
 extern "C" unsigned long long *func_0016F55C(EffBreath2Ground *, Param_f55c *);
 
 
-struct EffCamStub {
-    unsigned char m_pad0[0x40];
-    float m_posX;                       // +0x40
-    float m_posY;                       // +0x44
-    float m_posZ;                       // +0x48
-    unsigned char m_pad4C[0x4];
-    float m_rotX;                       // +0x50
-    float m_rotY;                       // +0x54
-    float m_rotZ;                       // +0x58
-    unsigned char m_pad5C[0x34];
-    int m_dirty;                        // +0x90
-    unsigned char m_pad94[0xAC];
-    float m_fov;                        // +0x140
-    void setPos(float x, float y, float z) { m_posX = x; m_posY = y; m_posZ = z; m_dirty = 1; }
-};
 
 struct Mat4_fda0 { EffVec4A8 x, y, z, w; };
 
@@ -162,16 +156,15 @@ INCLUDE_ASM("asm/nonmatchings/unk/EffBreath2Prim", EffBreath2Prim__vfunc_05);
 
 // NON_MATCHING: 18/123 differ, 18 edits
 #ifdef NON_MATCHING
-class EffCamView { public: EffMat4 m_mat; char m_pad40[0x54]; virtual void vfunc0(); virtual void transform(); };
 extern "C" void EffBreath2Prim__vfunc_08(EffBreath2Prim *arg0, EffRenderParam *arg1, I3dRenderNode *arg2, unsigned long long *arg3)
 {
     register unsigned long long *pkt PS2_REG("$20") = arg3;
     EffMat4 mat;
     EffVec4A8 color;
     EffVec4A8 vec;
-    EffCamView *cam = (EffCamView *)(&D_00298E08->m_soundTransform);
+    DogCamera *cam = D_00298E08->getCamera();
     cam->transform();
-    mat = cam->m_mat;
+    mat = *(EffMat4 *)cam->m_mat;
     color = *(EffVec4A8 *)&arg0->m_color;
     pkt = func_0021B550(func_0021B5A0(pkt, arg1->m_unk08), 0x42, 0x44);
     unsigned long long *cmd = func_0021B4F8(pkt, func_0021B260(arg2, 0));
@@ -329,7 +322,7 @@ extern "C" unsigned long long *func_0016F55C(EffBreath2Ground *arg0, Param_f55c 
 
 extern "C" int init__14EffCameraAnim1P7Eff0Arg(EffCameraAnim1 *arg0, EffCameraAnim1Arg *arg1)
 {
-    EffCamStub *cam;
+    DogCamera *cam;
     EffCameraAnimData *data;
 
     if (!init__4Eff0P7Eff0Arg(arg0, arg1)) {
@@ -339,14 +332,14 @@ extern "C" int init__14EffCameraAnim1P7Eff0Arg(EffCameraAnim1 *arg0, EffCameraAn
     if (data->m_magic != 1) {
         return 0;
     }
-    cam = (EffCamStub *)(&D_00298E08->m_soundTransform);
+    cam = D_00298E08->getCamera();
     arg0->m_savedCamId = func_0013D5AC__8MagScenePi((MagScene *)D_00298E08, 0);
-    arg0->m_savedPosX = cam->m_posX;
-    arg0->m_savedPosY = cam->m_posY;
-    arg0->m_savedPosZ = cam->m_posZ;
-    arg0->m_savedRotX = cam->m_rotX;
-    arg0->m_savedRotY = cam->m_rotY;
-    arg0->m_savedRotZ = cam->m_rotZ;
+    arg0->m_savedPosX = cam->m_pos.m_x;
+    arg0->m_savedPosY = cam->m_pos.m_y;
+    arg0->m_savedPosZ = cam->m_pos.m_z;
+    arg0->m_savedRotX = cam->m_rot.m_x;
+    arg0->m_savedRotY = cam->m_rot.m_y;
+    arg0->m_savedRotZ = cam->m_rot.m_z;
     arg0->m_savedFov = cam->m_fov;
     arg0->m_frame = 0;
     arg0->m_frameCount = data->m_frameCount;
@@ -387,16 +380,16 @@ extern "C" void func_0016F80C(EffCameraAnim1 *arg0, EffCamAnimFrame *frame)
     while (rot.z >= 3.14159255f) {
         rot.z -= 6.2831851f;
     }
-    EffCamStub *cam = (EffCamStub *)(&D_00298E08->m_soundTransform);
-    cam->setPos(frame->x, frame->y, frame->z);
-    setRot__9DogEntityfff(cam, rot.x, rot.y, rot.z);
+    DogCamera *cam = D_00298E08->getCamera();
+    effCamSetPos(cam, frame->x, frame->y, frame->z);
+    cam->setRot(rot.x, rot.y, rot.z);
     cam->m_fov = (frame->fov * 3.141593f) / 180.0f;
 }
 
 extern "C" int liveExec__14EffCameraAnim1(EffCameraAnim1 *arg0)
 {
     int temp_v0;
-    EffCamStub *cam;
+    DogCamera *cam;
     EffCamAnimFrame *next;
 
     temp_v0 = arg0->m_frame + 1;
@@ -407,9 +400,9 @@ extern "C" int liveExec__14EffCameraAnim1(EffCameraAnim1 *arg0)
         func_0016F80C(arg0, next);
         return 1;
     }
-    cam = (EffCamStub *)(&D_00298E08->m_soundTransform);
-    cam->setPos(arg0->m_savedPosX, arg0->m_savedPosY, arg0->m_savedPosZ);
-    setRot__9DogEntityfff(cam, arg0->m_savedRotX, arg0->m_savedRotY, arg0->m_savedRotZ);
+    cam = D_00298E08->getCamera();
+    effCamSetPos(cam, arg0->m_savedPosX, arg0->m_savedPosY, arg0->m_savedPosZ);
+    cam->setRot(arg0->m_savedRotX, arg0->m_savedRotY, arg0->m_savedRotZ);
     cam->m_fov = arg0->m_savedFov;
     func_0013CAF0__8MagSceneii((MagScene *)D_00298E08, arg0->m_savedCamId, 0, 0);
     return 0;
