@@ -133,13 +133,18 @@ struct GamTaskMan {
     int arr[0x80];                      // +0x84
     int *end;                          // +0x284
     int m_history[0x100];               // +0x288
-    GamTaskNode *popReady()
+    void popReady(GamTaskNode **out)
     {
         GamTaskNode *p = head0;
-        if (p == 0 || (unsigned int)m_base.m_prio < p->prio) return 0;
-        head0 = p->next;
-        p->next = 0;
-        return p;
+        if (p != 0) {
+            if ((unsigned int)m_base.m_prio >= p->prio) {
+                head0 = p->next;
+                p->next = 0;
+                *out = p;
+                return;
+            }
+        }
+        *out = 0;
     }
     GamTaskMan() asm("func_001E7094");
     ~GamTaskMan() asm("func_001E70DC");
