@@ -210,7 +210,7 @@ extern "C" void func_001E9A3C(TskMoveTypeGen *param0, unsigned int arg1, int par
     int arg2 = param2;
     int arg3 = param3;
     int arg4 = param4;
-    float *rate = &arg0->m_unk74;
+    float *rate = &arg0->m_mtnSpeed;
     arg0->m_oid = arg1;
     *(void **)arg0 = vtbl_TskMoveTypeGen;
     ObjStat *actor = D_007812C0.getACHRstat(arg1);
@@ -218,25 +218,25 @@ extern "C" void func_001E9A3C(TskMoveTypeGen *param0, unsigned int arg1, int par
     int no = actor->getChrID();
     arg0->m_type = arg2;
     arg0->m_chrID = no;
-    arg0->m_unk6C = arg3;
-    arg0->m_unkA0 = fparg0;
+    arg0->m_targetOid = arg3;
+    arg0->m_baseSpeed = fparg0;
     arg0->m_unkA4 = arg4;
     arg0->m_unk84 = 0;
     memset(&arg0->m_func, 0, 8);
     arg0->m_flg = 0;
-    arg0->m_unk68 = 0;
-    func_001DA228(static_cast<ACHRstat *>(arg0->m_obj), 0x1100, &arg0->m_unk70);
+    arg0->m_fixedCnt = 0;
+    func_001DA228(static_cast<ACHRstat *>(arg0->m_obj), 0x1100, &arg0->m_mtn);
     func_001DA228(static_cast<ACHRstat *>(arg0->m_obj), 0x1103, rate);
     func_001DA228(static_cast<ACHRstat *>(arg0->m_obj), 0x1101, &arg0->m_unkAC);
     func_001DA228(static_cast<ACHRstat *>(arg0->m_obj), 0x1102, &arg0->m_unkB0);
     func_001DA228(static_cast<ACHRstat *>(arg0->m_obj), 0x1105, &arg0->m_unkB4);
-    func_001DA228(static_cast<ACHRstat *>(arg0->m_obj), 0x1104, &arg0->m_unk78);
+    func_001DA228(static_cast<ACHRstat *>(arg0->m_obj), 0x1104, &arg0->m_rotSpeed);
     float r = *rate * (1.0f/60.0f);
     *rate = r;
     register int threshold PS2_REG("$3") = 5;
     register int flag PS2_REG("$4") = 0;
     if (threshold < arg0->m_type && (!(r > 0.0001f) || !(r < 1.0f))) flag = 1;
-    if (flag) arg0->m_unk74 = (1.0f/60.0f);
+    if (flag) arg0->m_mtnSpeed = (1.0f/60.0f);
     if (arg0->m_obj->checkFlg(0x400000)) arg0->m_flg |= 1;
     register float *rot PS2_REG("$5") = arg0->m_rot.f;
     register float *pos PS2_REG("$4") = arg0->m_pos.f;
@@ -310,35 +310,35 @@ extern "C" float func_001EA5EC(TskMoveTypeGen *arg0) {
     *saved = *(u_long128 *)pos;
     int mode = arg0->m_type;
     if (mode >= 3 && (mode < 5 || (mode < 13 && mode >= 11))) {
-        unsigned int id = arg0->m_unk6C;
-        arg0->m_unk10 = id;
-        arg0->m_unk14 = arg0->m_unkA0;
+        unsigned int id = arg0->m_targetOid;
+        arg0->m_curTargetOid = id;
+        arg0->m_speed = arg0->m_baseSpeed;
         func_001D05F4(&D_007812C0, id, &arg0->m_targetPos.f[0]);
         angle = func_002180E4(&distance, arg0->m_targetPos.f[0] - pos[0], arg0->m_targetPos.f[2] - arg0->m_pos.f[2]);
-        float speed = arg0->m_unk14;
+        float speed = arg0->m_speed;
         if (speed < 0.0f) angle += cA5ec_2FDBA8;
         if (angle < cA5ec_2FDBB0) angle += cA5ec_2FDBB8;
         if (angle > cA5ec_2FDBC0) angle -= cA5ec_2FDBC8;
         arg0->m_unk84 = 0;
         bool specialMode = arg0->m_type >= 8;
         if (specialMode) {
-            int count = func_001EE7F0(arg0->m_oid, *(unsigned short *)&arg0->m_chrID, 32769.0f, distance, &arg0->m_unk84, arg0->m_unk70, arg0->m_unk74);
+            int count = func_001EE7F0(arg0->m_oid, *(unsigned short *)&arg0->m_chrID, 32769.0f, distance, &arg0->m_unk84, arg0->m_mtn, arg0->m_mtnSpeed);
             arg0->m_cnt = count;
             arg0->m_halfCnt = count / 2;
         } else {
             float zero = 0.0f;
-            if (speed == zero) arg0->m_unk14 = 1.0f;
-            arg0->m_cnt = (int)(distance / arg0->m_unk14);
+            if (speed == zero) arg0->m_speed = 1.0f;
+            arg0->m_cnt = (int)(distance / arg0->m_speed);
             if (angle < cA5ec_2FDBD0) angle += cA5ec_2FDBD8;
             if (angle > cA5ec_2FDBE0) angle -= cA5ec_2FDBE8;
             float x = sinf(angle);
             arg0->m_vel.f[1] = zero;
-            arg0->m_vel.f[0] = x * arg0->m_unk14;
-            arg0->m_vel.f[2] = cosf(angle) * arg0->m_unk14;
-            func_001F6308(arg0->m_chrID, arg0->m_unk70, 0, 0x100, arg0->m_oid, arg0->m_unk74, 0);
+            arg0->m_vel.f[0] = x * arg0->m_speed;
+            arg0->m_vel.f[2] = cosf(angle) * arg0->m_speed;
+            func_001F6308(arg0->m_chrID, arg0->m_mtn, 0, 0x100, arg0->m_oid, arg0->m_mtnSpeed, 0);
         }
         int m = arg0->m_type;
-        if (m == 4 || m == 12) arg0->m_cnt = arg0->m_unk68;
+        if (m == 4 || m == 12) arg0->m_cnt = arg0->m_fixedCnt;
     }
     bool specialMode = arg0->m_type >= 8;
     if (specialMode) {
@@ -380,9 +380,9 @@ extern "C" int func_001EAA38(TskMoveTypeGen *arg0)
     arg0->m_rot.f[1] = (getDogActor(&D_006FBD80, arg0->m_chrID))->func_0010A650();
     float f = func_001E9CB4((TskMoveTypeGen *)arg0);
     if (arg0->m_type < 8) {
-        func_001F0F9C(arg0->m_oid, f, arg0->m_unk78);
+        func_001F0F9C(arg0->m_oid, f, arg0->m_rotSpeed);
     } else {
-        func_001F11A0(arg0->m_oid, arg0->m_rot.f[1], f, arg0->m_unk78);
+        func_001F11A0(arg0->m_oid, arg0->m_rot.f[1], f, arg0->m_rotSpeed);
     }
     return 0;
 }
@@ -468,8 +468,8 @@ extern "C" int func_001EACB8(TskMoveTypeGen *arg0)
             ang,
             dist,
             &arg0->m_unk84,
-            arg0->m_unk70,
-            arg0->m_unk74);
+            arg0->m_mtn,
+            arg0->m_mtnSpeed);
         {
             DogActor *d = getDogActor(&D_006FBD80, arg0->m_chrID);
             float *p40 = arg0->m_rot.f;
@@ -520,7 +520,7 @@ extern "C" int func_001EAF00(TskMoveTypeGen *arg0)
         arg0->m_chrID = arg0->m_obj->getChrID();
     }
     func_001EAFB0((int)arg0, func_001EA5EC(arg0));
-    temp_v0 = arg0->m_unk68;
+    temp_v0 = arg0->m_fixedCnt;
     if (temp_v0 > 0) {
         arg0->m_cnt = temp_v0;
     }

@@ -51,8 +51,8 @@ public:
     ObjStat *m_obj;                     // +0x04
     unsigned int m_oid;                 // +0x08
     int m_chrID;                        // +0x0C
-    unsigned int m_unk10;               // +0x10
-    float m_unk14;                      // +0x14
+    unsigned int m_curTargetOid;        // +0x10: the object it is heading for now (from m_targetOid)
+    float m_speed;                      // +0x14: distance per step (m_cnt = distance / m_speed)
     float m_unk18;                      // +0x18
     int m_type;                         // +0x1C
     TskVec4 m_targetPos;                // +0x20
@@ -61,16 +61,16 @@ public:
     TskVec4 m_vel;                      // +0x50
     int m_cnt;                          // +0x60
     int m_halfCnt;                      // +0x64
-    int m_unk68;                        // +0x68
-    unsigned int m_unk6C;               // +0x6C
-    int m_unk70;                        // +0x70
-    float m_unk74;                      // +0x74
-    float m_unk78;                      // +0x78
+    int m_fixedCnt;                     // +0x68: the step count that types 4 and 12 use
+    unsigned int m_targetOid;           // +0x6C: the object to move to (func_001D05F4 gives its position)
+    int m_mtn;                          // +0x70: the walk motion (ACHRstat property 0x1100; func_001F6308)
+    float m_mtnSpeed;                   // +0x74: its frame step (property 0x1103 times 1/60)
+    float m_rotSpeed;                   // +0x78: turn rate (property 0x1104; func_001F0F9C)
     void (TskMoveTypeGen::*m_func)();   // +0x7C
     int m_unk84;                        // +0x84
     unsigned char m_pad88[0x8];
     TskVec4 m_lastPos;                  // +0x90: the last position that passed the hit test (func_001EAB54)
-    float m_unkA0;                      // +0xA0
+    float m_baseSpeed;                  // +0xA0: the set-up's speed, copied to m_speed
     int m_unkA4;                        // +0xA4
     unsigned int m_flg;                 // +0xA8
     int m_unkAC;                        // +0xAC
