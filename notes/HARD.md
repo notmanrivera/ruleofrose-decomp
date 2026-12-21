@@ -6,7 +6,7 @@ as NON_MATCHING with a `Blocker:` line; still not matched. Closest first: the
 top rows are for a stronger model, a second model family or the permuters.
 VU0/COP0 functions are in `notes/IMPOSSIBLE.md` instead.
 
-301 functions.
+300 functions.
 
 | edits | file | function | blocker | why here |
 |---:|---|---|---|---|
@@ -54,7 +54,6 @@ VU0/COP0 functions are in `notes/IMPOSSIBLE.md` instead.
 | 3 | `unk/DwfMain` | func_0015D738 |  | attempt.py: 6 tries; Sektor lead 210->120: build/perm_off/unk/DwfMain/func_0015D738/out/output-120-1/source.c |
 | 3 | `unk/DwfMain` | func_0015FEE8 | sched?: the delay slot of the branch on (flags & 8). The game fills it from | Blocker commit |
 | 3 | `unk/GotMain` | func_00159800 | sched: mov.s f12,f20 and a3/t0/t1 order at func_001D35AC | Blocker commit |
-| 3 | `unk/PigMain` | PigMain__vfunc_04 | regs: the alert-byte load and branch use a0 in place of v0, and the load is scheduled befo | attempt.py: 8 tries |
 | 3 | `unk/TskDamage` | func_001FAE14 | regs: the HP protection mask and its two branches use v1 instead of v0. | Blocker commit |
 | 3 | `unk/mnuBase` | func_00191DC8 | hi16: extern D_0029BB70[arg1] expands as macro lw before jal func_0018C4D8 with nop delay  | attempt.py: 4 tries without gain; Sektor lead 160->120: build/perm_off/unk/mnuBase/func_00191DC8/out/output-120-1/source.c |
 | 4 | `game/gamtrg` | func_001D9908 | sched: m_unk410 and m_unk418 stores scheduled ahead of m_attachID..m_unk40C (4 edits, exac | Blocker commit |
@@ -167,6 +166,7 @@ VU0/COP0 functions are in `notes/IMPOSSIBLE.md` instead.
 | 15 | `unk/ClrMain` | func_0014F72C |  | Sektor lead 245->120: build/perm_off/unk/ClrMain/func_0014F72C/out/output-120-1/source.c; Sektor lead 245->120: build/perm_off/unk/ClrMain/func_0014F72C/out/output-120-1/source.c |
 | 15 | `unk/MnuDiary` | func_0019A054 | sched: typed calls preserve the page tests, but the final texture check uses an extra inst | Sektor lead 660->650: build/perm_off/unk/MnuDiary/func_0019A054/out/output-650-1/source.c; Sektor lead 660->650: build/perm_off/unk/MnuDiary/func_0019A054/out/output-650-1/source.c |
 | 16 | `unk/EffWater1` | EffWater3__vfunc_02 | sched: sixteen instruction edits and one relocation difference remain in the fog delta sub | skipped by 2 |
+| 16 | `unk/PigMain` | func_0015B8B8 | size: early m_damageFlg check omits lw v1, 0(a0) before & 8 and reloads at & 16, and PigHa | attempt.py: 8 tries; attempt.py: 4 tries without gain |
 | 16 | `unk/TskMsgMan` | func_001EAB54 |  | Sektor lead 1200->1000: build/perm_off/unk/TskMsgMan/func_001EAB54/out/output-1000-1/source.c; Sektor lead 1200->845: build/perm_off/unk/TskMsgMan/func_001EAB54/out/output-845-1/source.c |
 | 17 | `game/gamman` | func_001C845C |  | skipped by 2; Sektor lead 545->325: build/perm_off/game/gamman/func_001C845C/out/output-325-1/source.c |
 | 17 | `mag/maglifebwn` | func_00123BB8 | regs: saved register allocation for the cell arrays and their copy loops differs, adding a | attempt.py: 4 tries without gain; skipped by 2 |
@@ -183,7 +183,7 @@ VU0/COP0 functions are in `notes/IMPOSSIBLE.md` instead.
 | 19 | `mw/i3d` | func_00224A30 | sched: packet allocation, callback setup, and register restores are scheduled differently; | attempt.py: 8 tries |
 | 19 | `mw/i3d` | func_00230160 | sched: the unit constant loads and channel-mask update differ in placement and register us | attempt.py: 8 tries |
 | 19 | `unk/EffLight2` | EffLight1__vfunc_08 | regs: the entry packet argument remains in a3 rather than s3, leaving one instruction miss | attempt.py: 4 tries without gain; skipped by 2 |
-| 20 | `unk/001693A4` | func_00169F94 | hi16: typed scene actor indexing reduces differences but the compiler retains the full sce | attempt.py: 4 tries without gain |
+| 20 | `unk/001693A4` | func_00169F94 | hi16: typed scene actor indexing reduces differences but the compiler retains the full sce | attempt.py: 4 tries without gain; skipped by 2 |
 | 20 | `unk/001A6830` | func_001AA248 | sched: The confirmation switch and sound call still differ in branch scheduling, with regi | attempt.py: 8 tries |
 | 20 | `unk/001A6830` | func_001ADCD8 | bnel?: D_007B2060 + 4 uses register addu and case 4 branch uses beql | Blocker commit |
 | 20 | `unk/0020ED9C` | func_00214BCC | size: 0x48 vs 0x58 (-4 insns); game emits 4 chained daddu copies of &D_007B4920[arg0] with | attempt.py: 4 tries without gain; Sektor lead 535->270: build/perm_off/unk/0020ED9C/func_00214BCC/out/output-270-1/source.c |
@@ -210,8 +210,9 @@ VU0/COP0 functions are in `notes/IMPOSSIBLE.md` instead.
 | 26 | `unk/MnuDiary` | MnuDiary__vfunc_06 |  | Sektor lead 445->175: build/perm_off/unk/MnuDiary/MnuDiary__vfunc_06/out/output-175-1/source.c |
 | 27 | `game/gamman` | func_001C8A28 | size: The typed stock iterator path omits temporaries that the target stores on the stack. | Blocker commit |
 | 27 | `game/gamsnd` | func_001E1FA4 | other?: reset-loop addressing and pool cleanup | Blocker commit |
+| 27 | `unk/PigMain` | PigOutTackle__vfunc_03 | regs: constant 1 allocates to s2 instead of s0 because m_unk38 = 1 uses hoisted 1 instead  | attempt.py: 8 tries; attempt.py: 4 tries without gain |
 | 27 | `unk/TskMsgMan` | TskMoveTypeRound__vfunc_04 | sched: m_func delta/D_007812C0 hoisting, bnel at func_001D8ADC, and addiu+sq at m_pos | attempt.py: 4 tries without gain; skipped by 2 |
-| 28 | `unk/001693A4` | func_00169BAC | regs: exact size; eight instruction positions differ in the target vector address register | Blocker commit |
+| 28 | `unk/001693A4` | func_00169BAC | regs: exact size; eight instruction positions differ in the target vector address register | skipped by 2 |
 | 28 | `utl/utlgame` | func_0010376C | regs: p keeps 8 refs (prio 0.73 vs 0.44) so p/oid/&unk40 stay in $s2/$s3/$s4; game also st | Blocker commit |
 | 29 | `game/gamman` | func_001C9920 | sched: case 16 address CSE with m_unk04 | Blocker commit |
 | 29 | `game/gamman` | func_001CCC30 | sched: Saved-register setup and actor-list traversal still schedule differently. | attempt.py: 8 tries |
@@ -232,10 +233,8 @@ VU0/COP0 functions are in `notes/IMPOSSIBLE.md` instead.
 | 33 | `mw/i3d` | func_002283E8 | sched: cache traversal folds a branch in the backward scan and schedules accumulator updat | attempt.py: 4 tries without gain |
 | 33 | `unk/001693A4` | func_0016A1DC | hi16: D_006FBD80+0x2920 folded into D_006FE6A0 instead of hoisting %hi | Blocker commit |
 | 33 | `unk/EffFire1` | func_00172934 |  | Sektor lead 920->395: build/perm_off/unk/EffFire1/func_00172934/out/output-395-1/source.c |
-| 33 | `unk/PigMain` | func_0015B8B8 | bnel: the early parts tests and first UID check still use different branches and delay slo | attempt.py: 8 tries; attempt.py: 4 tries without gain |
 | 34 | `mnu/mnusvld` | func_001A5368 | regs?: s4/s6 register rotation and 1-insn daddu s4, a3 difference | Sektor lead 510->420: build/perm_off/mnu/mnusvld/func_001A5368/out/output-420-1/source.c |
 | 34 | `unk/EffMan` | func_001782CC | regs: pfh.getFileOffset(idx) allocates m_file_offset in $v1 vs $a0 and i/res swap $s1/$s2 | Blocker commit |
-| 34 | `unk/PigMain` | PigOutTackle__vfunc_03 | regs: state constants and target IDs occupy different registers, shortening the player hit | attempt.py: 8 tries; attempt.py: 4 tries without gain |
 | 34 | `unk/WrdSrv` | func_0017D35C | regs: m_in.m_hi uses t0-t2/v0 vs v0-a1 and count_check cellId pin forces a1/a2 on outPath/ | attempt.py: 4 tries without gain; skipped by 2 |
 | 35 | `game/gamman` | func_001C870C | sched: func_001C8214 tail merge | Blocker commit |
 | 35 | `unk/MnuDiary` | func_00198318 | sched: page bounds and animation checks use different delay slots. | Blocker commit |

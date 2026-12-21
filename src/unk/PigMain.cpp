@@ -759,7 +759,7 @@ extern "C" int func_0015B5EC(ObjStat *obj)
     return result;
 }
 
-// NON_MATCHING: 221/291 differ, 19 relocs differ (size 0x48C, game 0x4A0), 33 edits
+// NON_MATCHING: 221/293 differ, 21 relocs differ (size 0x494, game 0x4A0), 16 edits
 #ifdef NON_MATCHING
 static inline int PigHasPartZero(ACHRstat *stat)
 {
@@ -785,19 +785,24 @@ extern "C" int func_0015B8B8(ObjStat *obj)
         goto unavailable;
     }
     {
-        int *flags = stat->m_damageFlg;
-        if (*flags & 2) {
-            if (*flags & 4) {
+        register const int *flags PS2_REG("$4") = stat->m_damageFlg;
+        register int state PS2_REG("$3") = *flags;
+        register int partEight PS2_REG("$2");
+        if (state & 2) {
+            if (state & 4) {
                 goto unavailable;
             }
+            partEight = *flags & 8;
+        } else {
+            partEight = state & 8;
         }
-        if (*flags & 8) {
-            if (*flags & 0x10) {
-                goto unavailable;
-            }
+        if (partEight == 0) {
+            goto search;
+        }
+        if ((*flags & 0x10) == 0) {
+            goto search;
         }
     }
-    goto search;
 unavailable:
     return 0;
 
@@ -849,14 +854,17 @@ search:
         if (lookup.firstUid == uid || lookup.secondUid == uid) {
             func_001DB71C(*it, &position.x);
             if (func_0016976C(&origin.x, &position.x) != 0) {
-                float dx = position.x - origin.x;
-                float dz = position.z - origin.z;
-                float dxSquared = dx * dx;
-                float dzSquared = dz * dz;
-                if (dxSquared + dzSquared < bestX + bestZ) {
+                register float originZ PS2_REG("$f0") = origin.z;
+                register float dx PS2_REG("$f3") = position.x;
+                register float originX PS2_REG("$f1") = origin.x;
+                register float dz PS2_REG("$f2") = position.z - originZ;
+                dx -= originX;
+                dx *= dx;
+                dz *= dz;
+                if (dx + dz < bestX + bestZ) {
                     result = lookup.oid;
-                    bestX = dxSquared;
-                    bestZ = dzSquared;
+                    bestX = dx;
+                    bestZ = dz;
                 }
             }
         }
