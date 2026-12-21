@@ -541,19 +541,6 @@ extern "C" void func_001D932C(ObjStat *arg0, int arg1, void *arg2)
 // NON_MATCHING: 18/41 differ, 1 reloc differs (size 0xA4, game 0xA8), 11 edits
 #ifdef NON_MATCHING
 extern "C" void X_func_001D5DA0(void *, int) asm("func_001D5DA0");
-struct DogEntityStub_d95c4 {
-    char pad0[0x94];
-    virtual void vf1();
-    virtual void vf2();
-    virtual void vf3();
-    virtual void vf4();
-    virtual void vf5();
-    virtual void vf6();
-    virtual void vf7();
-    virtual void vf8(bool);
-    char pad98[0x4D0 - 0x98];
-};
-extern DogEntityStub_d95c4 X_D_006FE6A0_d95c4[] asm("D_006FE6A0");
 extern "C" void func_001D95C4(ObjStat *arg0, int arg1)
 {
     int idx;
@@ -569,7 +556,8 @@ extern "C" void func_001D95C4(ObjStat *arg0, int arg1)
     }
     idx = arg0->m_chrID;
     if (idx != -1) {
-        X_D_006FE6A0_d95c4[idx].vf8(arg1 != 0);
+        DogActor *actor = &D_006FE6A0[idx];
+        actor->setHide(arg1 != 0);
     }
 }
 #else
@@ -2856,11 +2844,6 @@ extern "C" void func_001DEC14(GamTrgMan *arg0)
 
 // NON_MATCHING: 42/68 differ (size 0x110, game 0x108), 23 edits
 #ifdef NON_MATCHING
-struct BedPad_ded70 {
-    unsigned char pad0[0x78];
-    unsigned short m_press;
-    unsigned short m_trigger;
-};
 extern "C" int Xii_func_00118FEC__9MagSystem(void *) asm("func_00118FEC__9MagSystem");
 extern "C" int func_001DED70(GamTrgMan *arg0, int arg1, int *arg2)
 {
@@ -2874,7 +2857,7 @@ extern "C" int func_001DED70(GamTrgMan *arg0, int arg1, int *arg2)
     if (func_001E7D7C(&D_007A3D80, D_007812C0.m_itemUseTaskID) != 0) {
         return 0;
     }
-    BedPad_ded70 *pad = *(BedPad_ded70 **)(ms + 0x97A40);
+    BedPad *pad = ((MagSystem *)ms)->m_pad_ref[0].m_pad;
     if ((pad->m_trigger ^ 0x4000) != 0) {
         return 0;
     }
