@@ -244,7 +244,25 @@ extern "C" void func_00169A68(float *arg0, float *arg1)
     emyVecLength3(diff);
 }
 
-INCLUDE_ASM("asm/nonmatchings/unk/001693A4", func_00169A98);
+extern "C" int func_00169A98(const float *arg0, const float *arg1, float fparg0)
+{
+    int ret = 0;
+    float dx = arg0[0] - arg1[0];
+    if (dx < 0.0f) {
+        dx = -dx;
+    }
+    float dz = arg0[2] - arg1[2];
+    if (dz < 0.0f) {
+        dz = -dz;
+    }
+    if (dx < fparg0 && dz < fparg0) {
+        fparg0 *= fparg0;
+        if ((dx * dx + dz * dz) < fparg0) {
+            ret = 1;
+        }
+    }
+    return ret;
+}
 
 extern "C" int func_00169B0C(const float *arg0, const float *arg1, float fparg0)
 {
