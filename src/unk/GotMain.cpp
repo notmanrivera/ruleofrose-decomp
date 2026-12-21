@@ -726,7 +726,7 @@ extern "C" int func_00159800(GotObjStatView *arg0)
 INCLUDE_ASM("asm/nonmatchings/unk/GotMain", func_00159800);
 #endif
 
-// NON_MATCHING: 225/294 differ, 21 relocs differ (size 0x498, game 0x4A0), 8 edits
+// NON_MATCHING: 224/293 differ, 21 relocs differ (size 0x494, game 0x4A0), 7 edits
 #ifdef NON_MATCHING
 extern "C" int func_00159AF8(ACHRstat *stat)
 {
@@ -745,25 +745,13 @@ extern "C" int func_00159AF8(ACHRstat *stat)
     if (lookup.oid != 0) {
         goto unavailable;
     }
-    {
-        register const int *flags PS2_REG("$4") = stat->m_damageFlg;
-        register int state PS2_REG("$3") = *flags;
-        register int partEight PS2_REG("$2");
-        if (state & 2) {
-            if (state & 4) {
-                goto unavailable;
-            }
-            partEight = *flags & 8;
-        } else {
-            partEight = state & 8;
-        }
-        if (partEight == 0) {
-            goto search;
-        }
-        if ((*flags & 0x10) == 0) {
-            goto search;
-        }
+    if (stat->hasDamageFlag(2) && stat->hasDamageFlag(4)) {
+        goto unavailable;
     }
+    if (stat->hasDamageFlag(8) && stat->hasDamageFlag(0x10)) {
+        goto unavailable;
+    }
+    goto search;
 unavailable:
     return 0;
 

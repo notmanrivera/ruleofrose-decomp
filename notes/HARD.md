@@ -111,6 +111,7 @@ VU0/COP0 functions are in `notes/IMPOSSIBLE.md` instead.
 | 7 | `mw/i3d` | func_00225018 | bnel: the floating-point search exit uses a plain branch and the scalar evaluator block or | attempt.py: 4 tries without gain |
 | 7 | `mw/i3d` | func_002289F8 | regs: the entry array and loop bound use s4 and s5 in the opposite allocation | attempt.py: 4 tries without gain |
 | 7 | `unk/DwfMain` | func_0015DD74 | bnel: early m_unk3EC flags check folds 0x3EC(s1) without addiu a0,s1,0x3EC, omitting bnel+ | attempt.py: 4 tries without gain; skipped by 2 |
+| 7 | `unk/GotMain` | func_00159AF8 | bnel: early m_damageFlg check folds 0x3EC(s1) and omits bnel + reload before & 8 (7 edits, | attempt.py: 4 tries without gain |
 | 7 | `unk/MnuPBook` | MnuPBook__vfunc_06 | sched?: the scheduler still moves the sp18 store ahead of sp20, and | Blocker commit |
 | 7 | `unk/WrdSrv` | func_0017CF0C | sched: 7 edits (5/227 differ): memset a0/a1 swap and node idx load in a2 vs v0 | attempt.py: 4 tries without gain; skipped by 2 |
 | 8 | `mnu/mnudlg` | func_001A3568 | bnel: McdMan::getName inline branch and schedule differ | Blocker commit |
@@ -121,7 +122,6 @@ VU0/COP0 functions are in `notes/IMPOSSIBLE.md` instead.
 | 8 | `mw/i3d` | func_002364F0 | sched: the upper-bound constant load and final range checks use different delay slots | attempt.py: 8 tries |
 | 8 | `mw/i3d` | func_00237240 | size: memcmp call replaces the inline pcpyud comparison | attempt.py: 8 tries |
 | 8 | `unk/ClrMain` | func_0014FEBC | sched: TskAttackParam sw a2 0x1C(sp) scheduled before sw v0/v1 0x8/0x18(sp) in cases 18/19 | attempt.py: 4 tries without gain; skipped by 2 |
-| 8 | `unk/GotMain` | func_00159AF8 | sched: the eligibility checks use different branch delay slots and emit two fewer instruct | attempt.py: 4 tries without gain |
 | 9 | `mnu/mnusvld` | func_001A5584 | size: addiu s0,s1,0x24 vs addiu v0,zero,0x24 + addu s0,s1,v0 for &arg0->m_max[1] (39/268 d | Blocker commit |
 | 9 | `snd/sndman` | func_00180108 | regs: p->m_adpcm.m_fileHandle and state constant 4 allocate to  instead of , omitting redu | attempt.py: 4 tries without gain |
 | 9 | `snd/sndman` | func_00180168 | regs: p->m_adpcm.m_fileHandle and state constant 6 allocate to  instead of , omitting redu | attempt.py: 4 tries without gain |
@@ -261,7 +261,7 @@ VU0/COP0 functions are in `notes/IMPOSSIBLE.md` instead.
 | 76 | `unk/MnuDiary` | func_0019DCBC | size: Try 2 (77 edits, 0x1EC vs 0x220) matches blank-branch layout and movz/slti clamping, | attempt.py: 4 tries without gain; skipped by 2 |
 | 77 | `unk/001B64C4` | func_001BB12C | regs: Try 10 (107 edits, 77 non-reloc) keeps m_selItems as 0x26A4 instead of 0x26A0 + 4 in | skipped by 2 |
 | 80 | `game/gamman` | func_001CA38C | size: 80 edits and 10 reloc differences remain; the 0xB0 stack frame and debug break 0 can | attempt.py: 4 tries without gain; skipped by 2 |
-| 80 | `unk/001D3B44` | func_001D50A8 | size: the bounds arrays and initial stack layout now match, but GCC merges the separate sq | attempt.py: 12 tries |
+| 80 | `unk/001D3B44` | func_001D50A8 | size: the bounds arrays and initial stack layout now match, but GCC merges the separate sq | attempt.py: 12 tries; skipped by 2 |
 | 83 | `mw/i3d` | func_0021A270 | size: GCC folds the incremental packet cursor updates into base-relative stores and schedu | attempt.py: 4 tries without gain |
 | 96 | `mnu/mnusvld` | func_001A8E84 | size: compiler eliminates empty 2-iter loops (and dirty mask) and case 1 in m_subStep swit | skipped by 2 |
 | 99 | `game/gamsnd` | func_001E1920 | other?: fade message setup and snapshot addressing | Blocker commit |
