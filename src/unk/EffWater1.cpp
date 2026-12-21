@@ -332,9 +332,9 @@ extern "C" void updateZDepth__15EffMuzzleFlash1(EffMuzzleFlash1 *arg0)
     arg0->m_zDepth = func_0016FF18(&D_00298E08->m_soundTransform, &arg0->m_pos);
 }
 
-extern "C" void func_001790E4(EffReload1 *);
+extern "C" void __10EffReload1(EffReload1 *);
 struct EffReload1Ctor_1790E4 : EffReload1 {
-    EffReload1Ctor_1790E4() asm("func_001790E4");
+    EffReload1Ctor_1790E4() asm("__10EffReload1");
 };
 
 EffReload1Ctor_1790E4::EffReload1Ctor_1790E4()
@@ -1194,9 +1194,9 @@ extern "C" void renderPreMain__9EffWater1PQ24Eff011RENDERPARAM(EffWater1 *arg0, 
 INCLUDE_ASM("asm/nonmatchings/unk/EffWater1", renderPreMain__9EffWater1PQ24Eff011RENDERPARAM);
 #endif
 
-extern "C" void func_0017AFD8(EffWater3 *);
+extern "C" void __9EffWater3(EffWater3 *);
 struct EffWater3Ctor_17AFD8 : EffWater3 {
-    EffWater3Ctor_17AFD8() asm("func_0017AFD8");
+    EffWater3Ctor_17AFD8() asm("__9EffWater3");
 };
 
 EffWater3Ctor_17AFD8::EffWater3Ctor_17AFD8()
