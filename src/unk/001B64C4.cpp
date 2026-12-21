@@ -359,7 +359,6 @@ extern "C" void func_0018F4A0(MnuRpk *, int, int, int *, int *);
 extern "C" int func_001A06D4(MnuSub104 *, int);
 extern "C" int func_001A06E8(MnuSub104 *);
 extern "C" int func_001A074C(MnuSub104 *);
-extern "C" void func_001A09B8(MnuSub104 *, const char *, int);
 extern "C" int func_001A0BA0(MnuSub104 *);
 extern "C" void func_001A0BB8(MnuSub104 *);
 extern "C" void func_001BAFF4(MnuItemView *);

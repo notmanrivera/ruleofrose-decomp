@@ -66,11 +66,9 @@ extern "C" void func_001A0950(MnuSub104 *arg0)
 
 // NON_MATCHING: 123/124 differ, 3 relocs differ (size 0x1F0, game 0x1E8), 106 edits
 #ifdef NON_MATCHING
-#define M2C_FIELD(expr, type, offset) (*(type)((char *)(expr) + (offset)))
-extern "C" int Xiiii_strncmp(int, int, int) asm("strncmp");
-extern "C" void func_001A09B8(int arg0, int arg1, int arg2)
+extern "C" void func_001A09B8(MnuSub104 *arg0, const char *arg1, int arg2)
 {
-    int temp_s4;
+    const char *temp_s4;
     int temp_v0_2;
     int temp_v0_3;
     int temp_v1_2;
@@ -78,101 +76,102 @@ extern "C" void func_001A09B8(int arg0, int arg1, int arg2)
     int var_a1;
     int var_a3;
     int var_s3;
-    int var_s1;
+    const char *var_s1;
     signed char var_v0;
-    int temp_v0;
+    char *temp_v0;
     unsigned char temp_a0;
     unsigned char temp_v1;
-    int temp_s2;
+    void **lines;
 
-    
     var_s1 = arg1;
     var_s3 = 0;
-    if (M2C_FIELD(arg0, int *, 0) == 0) {
+    if (arg0->m_open == 0) {
         goto block_20;
     }
-    if (M2C_FIELD(arg0, int *, 0x70) == 1) {
+    if (arg0->m_active == 1) {
         goto block_20;
     }
-    M2C_FIELD(arg0, int *, 0x74) = (int) ((arg2 >> 0x12) & 1);
-    M2C_FIELD(arg0, int *, 0x68) = (int) ((arg2 >> 0x10) & 1);
-    M2C_FIELD(arg0, int *, 0x70) = 1;
-    M2C_FIELD(arg0, int *, 0x64) = -1;
-    M2C_FIELD(arg0, int *, 0x6C) = arg2;
-    M2C_FIELD(arg0, int *, 0x78) = 0;
-    M2C_FIELD(arg0, int *, 0x20) = 0;
-    var_v0 = M2C_FIELD(var_s1, signed char *, 0);
+    arg0->m_unk74 = (int) ((arg2 >> 0x12) & 1);
+    arg0->m_unk68 = (int) ((arg2 >> 0x10) & 1);
+    arg0->m_active = 1;
+    arg0->m_result = -1;
+    arg0->m_unk6C = arg2;
+    arg0->m_lineNum = 0;
+    arg0->m_max[0] = 0;
+    var_v0 = *(const signed char *)var_s1;
     if (var_v0 != 0x23) {
         goto block_13;
     }
-    temp_v1 = M2C_FIELD(var_s1, unsigned char *, 1);
+    temp_v1 = (unsigned char)var_s1[1];
     var_s1 += 2;
     if ((unsigned int) (temp_v1 - 0x30) >= 0xAU) {
         goto block_12;
     }
-    M2C_FIELD(arg0, int *, 4) = (int) ((signed char) temp_v1 - 0x30);
+    arg0->m_cursor[0] = (int) ((signed char) temp_v1 - 0x30);
     goto block_12;
 block_5:
     var_s1 += 4;
     var_s3 = 0;
-    (*(signed char *)M2C_FIELD(((temp_v1_2 * 4) + temp_s2), int *, 0x80)) = 0;
+    *(signed char *)lines[temp_v1_2] = 0;
     goto block_12;
 block_6:
-    temp_a0 = (unsigned char) (*(signed char *)(var_s1));
+    temp_a0 = (unsigned char) (*(const signed char *)(var_s1));
     var_s1 += 1;
-    temp_v0 = M2C_FIELD(((temp_v1_3 * 4) + temp_s2), int *, 0x80) + var_s3;
+    temp_v0 = (char *)lines[temp_v1_3] + var_s3;
     var_s3 += 1;
     (*(unsigned char *)(temp_v0)) = temp_a0;
     if (var_s3 < 0x1F) {
         goto block_12;
     }
-    *(int *)(M2C_FIELD(((M2C_FIELD(arg0, int *, 0x78) * 4) + temp_s2), int *, 0x80) + var_s3) = 0;
+    *(int *)((char *)lines[arg0->m_lineNum] + var_s3) = 0;
 loop_8:
-    if ((*(signed char *)(var_s1)) == 0) {
+    if ((*(const signed char *)(var_s1)) == 0) {
         goto block_16;
     }
-    if (Xiiii_strncmp(temp_s4, var_s1, 4) == 0) {
+    if (strncmp(temp_s4, var_s1, 4) == 0) {
         goto block_11;
     }
     var_s1 += 1;
     goto loop_8;
 block_11:
 block_12:
-    var_v0 = (*(signed char *)(var_s1));
+    var_v0 = (*(const signed char *)(var_s1));
 block_13:
-    temp_s2 = arg0 + 4;
+    // The game forms this as arg0 + 4 and reads the lines at +0x80 from it,
+    // as if m_cursor..m_lines were one 0x100-byte object after m_open.
+    lines = arg0->m_lines;
     if (var_v0 == 0) {
         goto block_16;
     }
-    temp_s4 = (int) "#0#0";
-    temp_v1_3 = M2C_FIELD(arg0, int *, 0x78);
-    if (Xiiii_strncmp(temp_s4, var_s1, 4) != 0) {
+    temp_s4 = "#0#0";
+    temp_v1_3 = arg0->m_lineNum;
+    if (strncmp(temp_s4, var_s1, 4) != 0) {
         goto block_6;
     }
-    *(int *)(M2C_FIELD(((temp_v1_3 * 4) + temp_s2), int *, 0x80) + var_s3) = 0;
-    temp_v1_2 = M2C_FIELD(arg0, int *, 0x78) + 1;
-    M2C_FIELD(arg0, int *, 0x78) = temp_v1_2;
+    *(int *)((char *)lines[temp_v1_3] + var_s3) = 0;
+    temp_v1_2 = arg0->m_lineNum + 1;
+    arg0->m_lineNum = temp_v1_2;
     if (temp_v1_2 < 0x20) {
         goto block_5;
     }
 block_16:
     var_a1 = 0;
     var_a3 = 0;
-    *(int *)(M2C_FIELD(((M2C_FIELD(arg0, int *, 0x78) * 4) + arg0), int *, 0x84) + var_s3) = 0;
-    temp_v0_2 = M2C_FIELD(arg0, int *, 0x78) + 1;
-    M2C_FIELD(arg0, int *, 0x78) = temp_v0_2;
+    *(int *)((char *)arg0->m_lines[arg0->m_lineNum] + var_s3) = 0;
+    temp_v0_2 = arg0->m_lineNum + 1;
+    arg0->m_lineNum = temp_v0_2;
     if (temp_v0_2 <= 0) {
         goto block_19;
     }
 loop_18:
-    temp_v0_3 = (int) M2C_FIELD(arg0, int *, 0x6C) >> var_a1;
+    temp_v0_3 = arg0->m_unk6C >> var_a1;
     var_a1 += 1;
     var_a3 += temp_v0_3 & 1;
     if (var_a1 < temp_v0_2) {
         goto loop_18;
     }
 block_19:
-    M2C_FIELD(arg0, int *, 0x20) = var_a3;
+    arg0->m_max[0] = var_a3;
 block_20:
     return;
 }

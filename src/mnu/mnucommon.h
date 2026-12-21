@@ -183,9 +183,15 @@ struct MnuSub104 : public MnuSub104Base {
     int m_unk68;                        // +0x068
     int m_unk6C;                        // +0x06C
     int m_active;                       // +0x070
-    unsigned char m_pad74[0x10];        // +0x074..0x083
+    int m_unk74;                        // +0x074: bit 18 of the open flags
+    int m_lineNum;                      // +0x078: lines split from the text
+    unsigned char m_pad7C[0x08];        // +0x07C..0x083
     void *m_lines[32];                  // +0x084..0x103 (rel +0x80)
 }; // size 0x104
+
+// Opens the selection menu on a text whose lines "#0#0" separates
+// (mnu/mnudlg.cpp).
+extern "C" void func_001A09B8(MnuSub104 *self, const char *theText, int theFlags);
 
 // The selection menu's empty step hook (mnu/mnudlg.cpp): always 0.
 extern "C" int func_001A0BDC(MnuSub104 *self, int theArg);
