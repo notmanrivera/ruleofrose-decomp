@@ -140,7 +140,7 @@ struct MnuRpk {
     unsigned long long *m_packet;       // +0x4D8
     I3dRenderNode *m_packetByCtx[2];    // +0x4DC..+0x4E3
     FntDataHdr *m_font;                 // +0x4E4 (constructor initializes one font)
-    unsigned char m_pad4E8[0x400];      // +0x4E8..+0x8E7
+    char m_textBuf[8][0x80];            // +0x4E8..+0x8E7: texts the sprites point at
     int m_unk8E8;                       // +0x8E8
 
     MnuRpk() asm("func_0018BB8C");
