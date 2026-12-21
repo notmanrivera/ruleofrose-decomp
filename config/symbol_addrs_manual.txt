@@ -993,6 +993,8 @@ exec__10HfmOutWalk = 0x00145894; // type:func size:0x17C
 exit__10HfmOutWalk = 0x00145D28; // type:func size:0x1C
 // name: Duet 2026-12 (slot 2 of EmyOut)
 enter__10HfmOutSlap = 0x00145D60; // type:func size:0x60
+// name: Duet 2026-12 (slot 3 of EmyOut)
+exec__10HfmOutSlap = 0x00145DC0; // type:func size:0x59C
 // name: Duet 2026-12 (slot 4 of EmyOut)
 exit__10HfmOutSlap = 0x0014635C; // type:func size:0x1C
 // name: Duet 2026-12 (slot 2 of EmyOut)

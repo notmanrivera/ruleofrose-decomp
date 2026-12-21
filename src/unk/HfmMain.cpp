@@ -124,6 +124,7 @@ struct HfmOutSlap : EmyOut {
     int m_unk64;                        // +0x64
 
     void enter();
+    int exec();
     void exit();
 };
 STATIC_ASSERT(sizeof(HfmOutSlap) == 0x68, HfmOutSlap_size);
@@ -1046,8 +1047,9 @@ void HfmOutSlap::enter()
     self->m_step = 0;
 }
 
-extern "C" int HfmOutSlap__vfunc_03(HfmOutSlap *self)
+int HfmOutSlap::exec()
 {
+    HfmOutSlap *self = this;
     int ret = -1;
 
     switch (self->m_step) {
