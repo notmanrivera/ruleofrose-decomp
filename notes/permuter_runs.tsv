@@ -560,3 +560,14 @@ date	tool	version	file	function	start	end	compiles	seconds	exact	landed	false_po
 2026-12-21 13:58	Triborg	2b8b09d1a7	unk/001FD424	func_001FEB38	345	102	697	487	0	0	0	8 min, stale 0
 2026-12-21 14:06	Triborg	2b8b09d1a7	msg/msgman	func_001848C4	27	16	1277	480	0	0	0	8 min, stale 0
 2026-12-21 14:14	Triborg	2b8b09d1a7	msg/msgman	func_001874F4	12	10	1569	480	0	0	0	8 min, stale 0
+2026-12-21 14:35	Triborg	2b8b09d1a7	game/gamstat	func_001D68A0	8	8	141	147	0	0	0	2.5 min, stale 140
+2026-12-21 14:36	Triborg	2b8b09d1a7	mnu/mnudlg	func_001A2B14	2	2	141	58	0	0	0	2.5 min, stale 140
+2026-12-21 14:36	Smoke		mag/magloader	func_00142908	3			251	0	0	0	3 min
+2026-12-21 14:37	Triborg	2b8b09d1a7	unk/PigMain	PigMain__vfunc_04	3	3	141	34	0	0	0	2.5 min, stale 140
+2026-12-21 14:38	Triborg	2b8b09d1a7	mag/magscenecamera	func_0013CAF0__8MagSceneii	6	6	141	44	0	0	0	2.5 min, stale 140
+2026-12-21 14:38	Triborg	2b8b09d1a7	mag/maglifemenusp	MagLifeMenuSpecial2__vfunc_12	2	2	141	39	0	0	0	2.5 min, stale 140
+2026-12-21 14:40	Triborg	2b8b09d1a7	unk/TskMsgMan	func_001EC344	2	2	157	116	0	0	0	2.5 min, stale 140
+2026-12-21 14:41	Smoke		unk/Eff0	func_0016E92C	5			248	0	0	0	3 min
+2026-12-21 14:41	Triborg	2b8b09d1a7	unk/HfmMain	func_00148620	5	5	141	49	0	0	0	2.5 min, stale 140
+2026-12-21 14:43	Triborg	2b8b09d1a7	unk/MnuPBook	func_00193A1C	2	2	141	72	0	0	0	2.5 min, stale 140
+2026-12-21 14:44	Triborg	2b8b09d1a7	unk/GotMain	func_00159800	3	3	141	42	0	0	0	2.5 min, stale 140
