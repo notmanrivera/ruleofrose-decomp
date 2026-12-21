@@ -135,7 +135,7 @@ INCLUDE_ASM("asm/nonmatchings/mag/maglifefadekey", MagLifeFader__vfunc_02);
 
 // D_002ED170: the end of mag/maglifemenusp's .rodata now (config/splits_manual.tsv)
 
-extern "C" void MagLifeFader__vfunc_06(MagFader *self, I3dRenderStage *renderStage)
+extern "C" void render__12MagLifeFaderP20tag_I3dRenderStage_s(MagFader *self, I3dRenderStage *renderStage)
 {
     int alpha = 0;
     switch (self->m_mode) {

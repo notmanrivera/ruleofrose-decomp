@@ -1919,3 +1919,4 @@ render__18MagLifeMenuSpecialP20tag_I3dRenderStage_s = 0x0012DDA4; // type:func s
 live__14MagLifeBwnCtrl = 0x0012A61C; // type:func size:0x84
 render__18MagLifeFadeKeyHoleP20tag_I3dRenderStage_s = 0x0012F95C; // type:func size:0x324
 live__18MagLifeFadeKeyHole = 0x0012F84C; // type:func size:0x110
+render__12MagLifeFaderP20tag_I3dRenderStage_s = 0x0012F128; // type:func size:0x170
