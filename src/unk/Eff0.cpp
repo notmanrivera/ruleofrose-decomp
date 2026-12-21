@@ -736,7 +736,7 @@ extern "C" void updateZDepth__14EffBloodSpray1(EffBloodSpray1 *arg0)
     arg0->m_zDepth = func_0016FF18(&D_00298E08->m_soundTransform, &arg0->m_origin);
 }
 
-extern "C" void *func_0016BE14(EffBloodSpray2 *arg0)
+extern "C" void *__14EffBloodSpray2(EffBloodSpray2 *arg0)
 {
     __4Eff0(arg0);
     arg0->m_unk24 = 0;
