@@ -94,36 +94,7 @@ public:
 };
 extern "C" void func_0017C14C(SctMap *, int);
 class MagLifeMenuBoard3D;
-struct MagPBookMenu {
-    int m_unk00;
-    int m_unk04;
-    void *m_scene;
-    unsigned char m_pad0C[0x100];
-    virtual void vfunc01();
-    virtual void vfunc02(int);
-};
-struct MagLifeMenuPBook {
-    int m_mode;                         // +0x00
-    int m_unk04;                        // +0x04
-    int m_unk08;                        // +0x08
-    int m_unk0C;                        // +0x0C
-    int m_unk10;                        // +0x10
-    void *m_vtable;                     // +0x14
-    int m_unk18;                        // +0x18
-    int m_unk1C;                        // +0x1C
-    void *m_scene20;                    // +0x20
-    int m_hide;                         // +0x24
-    int m_unk28;                        // +0x28
-    int m_unk2C;                        // +0x2C
-    void *m_unk30;                      // +0x30
-    int m_unk34;                        // +0x34
-    int m_unk38;                        // +0x38
-    int m_unk3C;                        // +0x3C
-    MagPBookMenu *m_unk40;              // +0x40
-    unsigned char m_unk44[0xC];         // +0x44..+0x4F
-    unsigned char m_pbook[0x8C0];       // +0x50..+0x90F
-    unsigned char m_diary[0x8BC];       // +0x910..+0x11CB
-};
+#include "mag/maglifemenupbook.h"
 extern "C" void MagLifeMenuBoard3D__vfunc_01(MagLifeMenuBoard3D *, int);
 struct MnuDiary;
 struct MnuPBook;

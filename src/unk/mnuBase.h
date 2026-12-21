@@ -118,11 +118,11 @@ struct MnuBase {
     float m_projH;                      // +0x104
     float m_savedFov;                   // +0x108
     virtual void vfunc01();             // +0x10C vtable (slot 1: dtor)
-    virtual void vfunc02();             // slot 2
+    virtual void init(DogTexInfo *theTexInfo); // slot 2
     virtual void vfunc03();             // slot 3
     virtual void vfunc04();             // slot 4 (isInit)
-    virtual void vfunc05();             // slot 5
-    virtual void vfunc06();             // slot 6
+    virtual void exec();                // slot 5
+    virtual void draw();                // slot 6
     virtual void vfunc07(int);          // slot 7 (setupTex)
     virtual void vfunc08();             // slot 8 (getType)
     virtual void vfunc09();             // slot 9 (getFlags)

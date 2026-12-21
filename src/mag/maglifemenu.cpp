@@ -13,40 +13,7 @@ inline void *operator new(unsigned int, void *p) { return p; }
 #else
 #include <new>
 #endif
-struct MagPBookMenu {
-    int m_unk00;
-    int m_unk04;
-    void *m_scene;
-    unsigned char m_pad0C[0x100];
-    virtual void vfunc01();
-    virtual void vfunc02(int);
-    virtual void vfunc03();
-    virtual void vfunc04();
-    virtual int vfunc05();
-    virtual int vfunc06();
-};
-struct MagLifeMenuPBook {
-    int m_mode;                         // +0x00
-    int m_unk04;                        // +0x04
-    int m_unk08;                        // +0x08
-    int m_unk0C;                        // +0x0C
-    int m_unk10;                        // +0x10
-    void *m_vtable;                     // +0x14
-    int m_unk18;                        // +0x18
-    int m_unk1C;                        // +0x1C
-    void *m_scene20;                    // +0x20
-    int m_hide;                         // +0x24
-    int m_unk28;                        // +0x28
-    int m_unk2C;                        // +0x2C
-    void *m_unk30;                      // +0x30
-    int m_type;                         // +0x34 (an assert names it)
-    int m_unk38;                        // +0x38
-    int m_unk3C;                        // +0x3C
-    MagPBookMenu *m_unk40;              // +0x40
-    unsigned char m_unk44[0xC];         // +0x44..+0x4F
-    unsigned char m_pbook[0x8C0];       // +0x50..+0x90F
-    unsigned char m_diary[0x8BC];       // +0x910..+0x11CB
-};
+#include "mag/maglifemenupbook.h"
 extern "C" int func_00196E54(MnuPBook *, int);
 extern "C" int func_00198B04(MnuDiary *, int);
 struct MagLifeMenuBoard3D;
@@ -355,33 +322,33 @@ extern "C" void __16MagLifeMenuPBook(MagLifeMenuPBook *self)
     self->m_unk30 = 0;
     new (self->m_pbook) MnuPBook;
     new (self->m_diary) MnuDiary;
-    self->m_unk40 = 0;
+    self->m_menu = 0;
 }
 
 extern "C" void init__16MagLifeMenuPBookP10DogTexInfo(MagLifeMenuPBook *self, int arg1)
 {
-    MagPBookMenu *pbook = (MagPBookMenu *)self->m_pbook;
-    MagPBookMenu *diary = (MagPBookMenu *)self->m_diary;
+    MnuBase *pbook = (MnuBase *)self->m_pbook;
+    MnuBase *diary = (MnuBase *)self->m_diary;
     int type = func_0012CF3C((MagLifeMenuBoard3D *)self);
     if (func_00196E54((MnuPBook *)pbook, type) != 0) {
-        self->m_unk40 = pbook;
+        self->m_menu = pbook;
     } else if (func_00198B04((MnuDiary *)diary, type) != 0) {
-        self->m_unk40 = diary;
+        self->m_menu = diary;
     } else {
         ror_assert(D_002ECE90, 0x298, "0");
     }
-    self->m_unk40->m_scene = self->m_unk30;
-    self->m_unk40->vfunc02(arg1);
+    self->m_menu->m_scene = (int)self->m_unk30;
+    self->m_menu->init((DogTexInfo *)arg1);
 }
 
 extern "C" void processPad__16MagLifeMenuPBookRC6BedPad(MagLifeMenuPBook *self)
 {
-    self->m_unk40->vfunc05();
+    self->m_menu->exec();
 }
 
 extern "C" void render__16MagLifeMenuPBookP20tag_I3dRenderStage_s(MagLifeMenuPBook *self)
 {
-    self->m_unk40->vfunc06();
+    self->m_menu->draw();
 }
 
 extern "C" void init__14MagLifeMenuNowP10DogTexInfo(MagLifeMenuNow *self, int arg1)
