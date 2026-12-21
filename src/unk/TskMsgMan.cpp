@@ -3203,13 +3203,12 @@ extern "C" int func_001F2BCC(TskFrameFunc *arg0)
 extern "C" int X_func_001CF9D4_2d38(void *) asm("func_001CF9D4");
 extern "C" int func_001F2D38(TskFrameFunc *arg0)
 {
-    int off = 0x12540;
     int cmd;
     register void *gm PS2_REG("$16");
     switch (arg0->m_step) {
     case 0x64:
         gm = &D_007812C0;
-        func_00131184((MagScene *)((int)&D_006E9840 + off), 0xA, 7, 0);
+        func_00131184(D_006E9840.getScene(), 0xA, 7, 0);
         cmd = 0xD;
     start_ev:
         func_001CFA5C((GamMan *)gm, cmd, -1, -1, -1, -1);
@@ -3224,7 +3223,7 @@ extern "C" int func_001F2D38(TskFrameFunc *arg0)
         return 1;
     case 0xC8:
         gm = &D_007812C0;
-        func_00131184((MagScene *)((int)&D_006E9840 + off), 0xA, 7, 0);
+        func_00131184(D_006E9840.getScene(), 0xA, 7, 0);
         cmd = 0xE;
         goto start_ev;
     case 0x65:
@@ -3334,8 +3333,8 @@ extern "C" void death001311BC(int,int,int,int) asm("func_001311BC");
 extern "C" void death00140B20(int,int) asm("func_00140B20");
 
 extern "C" void death001F438C(int,char *) asm("func_001F438C");
-extern "C" int func_001F2F0C(int input) {
-    register int arg0 PS2_REG("$18") = input;
+extern "C" int func_001F2F0C(TskFrameFunc *input) {
+    register TskFrameFunc *arg0 PS2_REG("$18") = input;
     float sp10[4] __attribute__((aligned(16)));
     float sp20[4] __attribute__((aligned(16)));
     float sp30[4] __attribute__((aligned(16)));
@@ -3365,27 +3364,27 @@ extern "C" int func_001F2F0C(int input) {
     register int temp_s1 PS2_REG("$17");
     int temp_v0_7;
     int var_a0;
-    int sceneOffset = 0x12540;
-    int padOffset = 0x837E0;
+    int sceneOffset = offsetof(MagSystem, m_scene);
+    int padOffset = offsetof(MagScene, m_eff_man);
 
-switch (M2C_FIELD(arg0, int *, 0x10)) {
+switch (arg0->m_step) {
 case 100: var_s0 = 101;
                 func_001C6A40(&D_007812C0, 0x100000);
-                M2C_FIELD(arg0, int *, 0x14) = 1;
+                arg0->m_cnt = 1;
                 var_a0 = (int)&D_006E9840 + sceneOffset;
                 var_a1 = 0x78;
                 goto block_39;
 
 case 101:
-            M2C_FIELD(arg0, int *, 0x14) = 0x77;
-            M2C_FIELD(arg0, int *, 0x10) = 0x66;
-            temp_s1 = M2C_FIELD((int)&D_007812C0, int *, 0x22090);
-            if ((temp_s1 != 0) && (M2C_FIELD(arg0, int *, 0x28) != 0xB)) {
-                *(u_long128 *)sp30 = M2C_FIELD((int)&D_007812C0, u_long128 *, 0x22030);
-                *(u_long128 *)sp10 = M2C_FIELD((int)&D_007812C0, u_long128 *, 0x22020);
+            arg0->m_cnt = 0x77;
+            arg0->m_step = 0x66;
+            temp_s1 = (int)D_007812C0.m_pc;
+            if ((temp_s1 != 0) && (arg0->m_param.i[2] != 0xB)) {
+                *(u_long128 *)sp30 = *(u_long128 *)&D_007812C0.m_pcRot[0];
+                *(u_long128 *)sp10 = *(u_long128 *)&D_007812C0.m_pcPos[0];
                 var_a0_2 = 0;
-                if (M2C_FIELD((int)&D_007812C0, int *, 0x22090) != 0) {
-                    var_a0_2 = M2C_FIELD(M2C_FIELD((int)&D_007812C0, int *, 0x22090), int *, 0x100);
+                if (D_007812C0.m_pc != 0) {
+                    var_a0_2 = D_007812C0.m_pc->m_oid;
                 }
                 death001F5BDC(var_a0_2, 0x2C, 0x1E, 0, 0, 0.016666667f, 32769.0f);
                 var_f22 = sp30[1];
@@ -3417,8 +3416,8 @@ loop_22:
                             sp20[2] = sp10[2] + (cosf(var_f21) * 140.0f);
                             if (func_001D8B5C((ObjStat *)temp_s1, (float *)sp20) != 0) {
                                 var_a0_3 = 0;
-                                if (M2C_FIELD((int)&D_007812C0, int *, 0x22090) != 0) {
-                                    var_a0_3 = M2C_FIELD(M2C_FIELD((int)&D_007812C0, int *, 0x22090), int *, 0x100);
+                                if (D_007812C0.m_pc != 0) {
+                                    var_a0_3 = D_007812C0.m_pc->m_oid;
                                 }
                                 func_001F0F9C(var_a0_3, var_f21, 1.0f);
                                 goto block_43;
@@ -3437,45 +3436,45 @@ loop_22:
             goto block_43;
 
 case 102:
-                    temp_v0_3 = M2C_FIELD(arg0, int *, 0x14)--;
+                    temp_v0_3 = arg0->m_cnt--;
                     if (temp_v0_3 <= 0) {
                         death001E7544((int)&D_007A3D80, 1);
                         death0017762C((int)&D_006FBD80 + padOffset);
                         death001CB638((int)&D_007812C0);
-                        M2C_FIELD(arg0, int *, 0x14) = 0;
+                        arg0->m_cnt = 0;
                         var_v0_2 = 0x67;
                         goto block_42;
                     }
                     goto block_43;
 
 case 103:
-    temp_v0_6 = M2C_FIELD(arg0, int *, 0x14)--;
+    temp_v0_6 = arg0->m_cnt--;
     if (temp_v0_6 <= 0) {
-        M2C_FIELD(arg0, int *, 0x14) = 0x28;
+        arg0->m_cnt = 0x28;
         temp_s0 = (int)&D_006E9840 + sceneOffset;
         death00140B20(temp_s0, 0);
-        func_00131184((MagScene *)temp_s0, M2C_FIELD(arg0, int *, 0x14), 7, 0);
+        func_00131184((MagScene *)temp_s0, arg0->m_cnt, 7, 0);
         temp_v0_7 = (int)operator new(0x80);
         death001F438C(temp_v0_7, sp40);
-        func_001E71FC(&D_007A3D80, 1, -1, 1, 0, reinterpret_cast<CmnITask *>(temp_v0_7), 0, reinterpret_cast<int *>(arg0 + 0x20), 0x11);
+        func_001E71FC(&D_007A3D80, 1, -1, 1, 0, reinterpret_cast<CmnITask *>(temp_v0_7), 0, arg0->m_param.i, 0x11);
         var_v0_2 = 0x68;
 block_42:
-        M2C_FIELD(arg0, int *, 0x10) = var_v0_2;
+        arg0->m_step = var_v0_2;
     }
 goto block_43;
 case 104: var_s0 = 105;
 var_v0 = 0;
-if (func_001E7D7C(&D_007A3D80, M2C_FIELD(arg0, int *, 0x20)) == 0) {
- M2C_FIELD(arg0, int *, 0x14) = 0x3C;
+if (func_001E7D7C(&D_007A3D80, arg0->m_param.i[0]) == 0) {
+ arg0->m_cnt = 0x3C;
  var_a0 = (int)&D_006E9840 + sceneOffset; var_a1 = 0x3C;
 block_39:
  death001311BC(var_a0, var_a1, 7, 0);
- M2C_FIELD(arg0, int *, 0x10) = var_s0;
+ arg0->m_step = var_s0;
 }
 return 0;
 
 case 105:
-temp_a0_2 = M2C_FIELD(arg0, int *, 0x14)--;
+temp_a0_2 = arg0->m_cnt--;
 if (temp_a0_2 > 0) {
  func_001CD044(&D_007812C0, 1, -1, -1, 0x63, 0xCCCCCCCC);
  var_v0_2 = 0x3E7; goto block_42;
@@ -3589,7 +3588,7 @@ extern "C" int X_func_00191ED0(...) asm("func_00191ED0");
 extern "C" int X_func_001C574C(...) asm("func_001C574C");
 // Kept: this draft calls it unprototyped; the shared prototype changes its code.
 extern "C" int X_func_001F5BDC(...) asm("func_001F5BDC");
-extern "C" int func_001F3824(int arg0)
+extern "C" int func_001F3824(TskFrameFunc *arg0)
 {
     struct { char pad0[64]; } stack;
     int var_v0;
@@ -3598,20 +3597,20 @@ extern "C" int func_001F3824(int arg0)
     unsigned int temp_v1;
     int temp_s0;
 
-    temp_v1 = M2C_FIELD(arg0, unsigned int *, 0x10);
+    temp_v1 = arg0->m_step;
     switch (temp_v1) {
     case 0:
-        if (!(M2C_FIELD((int)&D_007812C0, int *, 0x21F4C) & 0x80000)) {
+        if (!(D_007812C0.m_sysFlg2 & 0x80000)) {
             return 1;
         }
         if ((unsigned int) (X_func_00118FEC__9MagSystem((int)&D_006E9840) - 5) < 3U) {
-            M2C_FIELD(arg0, unsigned int *, 0x10) = 1U;
+            arg0->m_step = 1U;
 block_24:
         default:
             return 0;
         }
 block_9:
-        M2C_FIELD((int)&D_007812C0, int *, 0x21F4C) = (int) (M2C_FIELD((int)&D_007812C0, int *, 0x21F4C) & 0xFFF7FFFF & 0xFFFBFFFF);
+        D_007812C0.m_sysFlg2 = (int) (D_007812C0.m_sysFlg2 & 0xFFF7FFFF & 0xFFFBFFFF);
         return 1;
     case 1:
         if (X_func_001C574C((int)&D_007812C0) == 0) {
@@ -3620,46 +3619,46 @@ block_9:
             }
             func_001C6A40(&D_007812C0, 0x100000);
             var_v0 = 0;
-            if (M2C_FIELD((int)&D_007812C0, int *, 0x22090) != 0) {
-                var_v0 = M2C_FIELD(M2C_FIELD((int)&D_007812C0, int *, 0x22090), int *, 0x100);
+            if (D_007812C0.m_pc != 0) {
+                var_v0 = D_007812C0.m_pc->m_oid;
             }
             X_func_001F5BDC(var_v0, 1, 0x1E, 0, 0, 0.016666666138917208f, 32769.0f);
             memset(&stack, 0, 0x40);
-            if (M2C_FIELD((int)&D_007812C0, int *, 0x21F4C) & 0x40000) {
+            if (D_007812C0.m_sysFlg2 & 0x40000) {
                 var_a1 = 0x16;
             } else {
                 var_a1 = 0xB;
             }
-            M2C_FIELD(arg0, int *, 0x28) = X_func_0013F280((int)&D_006E9840 + 0x12540, var_a1, (int)&stack, 1);
-            M2C_FIELD((int)&D_007812C0, int *, 0x21F4C) = (int) (M2C_FIELD((int)&D_007812C0, int *, 0x21F4C) & 0xFFF7FFFF & 0xFFFBFFFF);
-            M2C_FIELD(arg0, unsigned int *, 0x10) = 3U;
-            M2C_FIELD(arg0, int *, 0x14) = 1;
+            arg0->m_param.i[2] = X_func_0013F280((int)D_006E9840.getScene(), var_a1, (int)&stack, 1);
+            D_007812C0.m_sysFlg2 = (int) (D_007812C0.m_sysFlg2 & 0xFFF7FFFF & 0xFFFBFFFF);
+            arg0->m_step = 3U;
+            arg0->m_cnt = 1;
             goto block_24;
         }
         goto block_24;
     case 2:
-        if (X_isWindowOpen((int)&D_006E9840 + 0x12540, M2C_FIELD(arg0, int *, 0x28)) != 0) {
-            M2C_FIELD(arg0, unsigned int *, 0x10) = 3U;
+        if (X_isWindowOpen((int)D_006E9840.getScene(), arg0->m_param.i[2]) != 0) {
+            arg0->m_step = 3U;
         }
         goto block_24;
     case 3:
-        temp_v1_2 = M2C_FIELD(arg0, int *, 0x14);
-        M2C_FIELD(arg0, int *, 0x14) = (int) (temp_v1_2 - 1);
+        temp_v1_2 = arg0->m_cnt;
+        arg0->m_cnt = (int) (temp_v1_2 - 1);
         if (temp_v1_2 > 0) {
-            temp_s0 = (int)&D_006FBD80 + 0x42BB0;
+            temp_s0 = (int)&D_006FBD80.m_s2dMes;
             func_00191F98((S2dMes *)temp_s0, 2);
             X_func_00191ED0(temp_s0, 2);
             X_func_00191D20(temp_s0, 2, 1);
             X_func_00191D74(temp_s0, 2, 1);
             X_func_00191DC8(temp_s0, 2, 2);
         }
-        if (X_isWindowOpen((int)&D_006E9840 + 0x12540, M2C_FIELD(arg0, int *, 0x28)) == 0) {
-            M2C_FIELD(arg0, unsigned int *, 0x10) = 4U;
+        if (X_isWindowOpen((int)D_006E9840.getScene(), arg0->m_param.i[2]) == 0) {
+            arg0->m_step = 4U;
         }
         
         return 0;
     case 4:
-        if (!(M2C_FIELD((int)&D_007812C0, int *, 0x21F4C) & 8)) {
+        if (!(D_007812C0.m_sysFlg2 & 8)) {
             func_001CF95C(&D_007812C0);
             func_001C65E8(&D_007812C0, 0x100000);
             return 1;
@@ -3752,56 +3751,57 @@ extern "C" int sceneEvent3d(int, int, int *, int) asm("func_0013F280");
 extern "C" int sceneBusy3d(int, int) asm("isWindowOpen__8MagScenei");
 extern "C" int fade3d(int, int) asm("func_00190E98");
 extern "C" int flags3d(int, int, int, int) asm("func_001357B0");
-extern "C" int func_001F3D98(int arg0) {
+extern "C" int func_001F3D98(TskFrameFunc *arg0) {
     int data[16];
-    int sceneOff = 0x12540;
-    int actorOff = 0x18E00;
-    int fadeOff = 0x53E70;
-    switch(M2C_FIELD(arg0, int *, 0x10)) {
+    int sceneOff = offsetof(MagSystem, m_scene);
+    int actorOff = offsetof(GamMan, m_snd);
+    int fadeOff = offsetof(MagSystem, m_scene) + offsetof(MagScene, m_unk418C0)
+        + offsetof(MagSceneSpriteStorage, m_cineSco);
+    switch(arg0->m_step) {
     case 100:
         memset(data, 0, 0x40);
         actorEvent3d((int)&D_007812C0 + actorOff, 17, 0, 0, 0);
-        data[0] = M2C_FIELD(arg0, unsigned short *, 0x20);
+        data[0] = arg0->m_param.us[0];
         data[1] = 1;
-        M2C_FIELD(arg0, int *, 0x28) = sceneEvent3d((int)&D_006E9840 + sceneOff, 17, data, 1);
-        M2C_FIELD(arg0, int *, 0x10) = 101;
+        arg0->m_param.i[2] = sceneEvent3d((int)&D_006E9840 + sceneOff, 17, data, 1);
+        arg0->m_step = 101;
         break;
     case 101:
-        if(sceneBusy3d((int)&D_006E9840 + sceneOff, M2C_FIELD(arg0, int *, 0x28)) != 0) return 0;
+        if(sceneBusy3d((int)&D_006E9840 + sceneOff, arg0->m_param.i[2]) != 0) return 0;
     case 150:
-        func_001C7E40(&D_007812C0, M2C_FIELD(arg0, unsigned short *, 0x20), 0);
+        func_001C7E40(&D_007812C0, arg0->m_param.us[0], 0);
         return 1;
     case 200:
         memset(data, 0, 0x40);
         actorEvent3d((int)&D_007812C0 + actorOff, 17, 0, 0, 0);
-        data[0] = M2C_FIELD(arg0, unsigned short *, 0x20);
-        M2C_FIELD(arg0, int *, 0x28) = sceneEvent3d((int)&D_006E9840 + sceneOff, 19, data, 1);
-        M2C_FIELD(arg0, int *, 0x10) = 201;
+        data[0] = arg0->m_param.us[0];
+        arg0->m_param.i[2] = sceneEvent3d((int)&D_006E9840 + sceneOff, 19, data, 1);
+        arg0->m_step = 201;
         break;
     case 201: {
         int base = (int)&D_006E9840;
         int scene = base + sceneOff;
-        if(sceneBusy3d(scene, M2C_FIELD(arg0, int *, 0x28)) == 0) {
+        if(sceneBusy3d(scene, arg0->m_param.i[2]) == 0) {
             fade3d(base + fadeOff, 0);
-            char *owner = (char *)&D_007A4440;
-            int *flags = (int *)(M2C_FIELD(owner, int *, 0xDC20) + 4);
+            ScrMan *owner = &D_007A4440;
+            int *flags = (int *)(owner->m_varBufB + 4);
             *flags |= 0x10000000;
             flags3d(scene, 0x10000, 0, 0x10000000);
-            M2C_FIELD(owner, int *, 0xDC24) |= 1;
-            M2C_FIELD(arg0, int *, 0x10) = 202;
+            owner->m_flags |= 1;
+            arg0->m_step = 202;
         }
         break;
     }
     case 202: {
         int r = D_007812C0.func_001D1A48();
-        if(r) { M2C_FIELD(arg0, int *, 0x10) = 203; return 0; }
+        if(r) { arg0->m_step = 203; return 0; }
         return r;
     }
     case 203:
         if(!D_007812C0.func_001D1A48()) {
-            char *owner = (char *)&D_007A4440;
-            M2C_FIELD(owner, int *, 0xDC24) &= ~1;
-            func_001C7E40(&D_007812C0, M2C_FIELD(arg0, unsigned short *, 0x20), 0);
+            ScrMan *owner = &D_007A4440;
+            owner->m_flags &= ~1;
+            func_001C7E40(&D_007812C0, arg0->m_param.us[0], 0);
             return 1;
         }
         break;
