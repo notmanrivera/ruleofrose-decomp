@@ -214,6 +214,7 @@ void func_001985B0(MnuPBook *self, int thePage);
 // MnuBase helpers defined in unk/MnuPBook.cpp.
 extern "C" {
 void func_0019397C(MnuBase *self, char *theName, int theA, int theB);
+int func_00194148(MnuBase *self, int theDst, int theSrc); // copies a model slot
 int func_00194404(MnuBase *self, int theA, int theB);
 char *func_00194588(unsigned int theSize);      // from the menu heap
 void func_00194688(char *thePtr);                // back to the menu heap

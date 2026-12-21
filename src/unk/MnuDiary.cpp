@@ -351,7 +351,6 @@ extern "C" void func_00198B54(MnuDiary *arg0)
 
 extern "C" void func_00192E94(MnuBase *, float, float);
 extern "C" void func_0019381C(MnuBase *);
-extern "C" void func_00194148(MnuBase *, int, int);
 extern "C" void func_00198CA8(MnuDiary *arg0)
 {
     int temp_s0_2;

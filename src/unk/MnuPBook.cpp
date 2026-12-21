@@ -20,10 +20,6 @@ extern "C" void func_0019381C(MnuBase *);
 extern "C" void func_00192BA4(MnuBase *, int, int, int, int, int);
 extern "C" int func_001D83D0(GamMan *, int, int, int);
 
-// still used by func_00193A1C and func_00194148 (their typed versions do not match yet)
-#ifdef NON_MATCHING
-#define M2C_FIELD(expr, type, offset) (*(type)((char *)(expr) + (offset)))
-#endif
 extern int D_002F80F0;
 struct PBookPageLabel { char text[3]; };
 extern "C" void func_00197F18(MnuPBook *, int, int);
@@ -436,47 +432,47 @@ extern "C" int func_001940A4(MnuBase *arg0, int arg1, int arg2)
 }
 
 #ifdef NON_MATCHING
-extern "C" int func_00194148(int arg0, int arg1, int arg2)
+extern "C" int func_00194148(MnuBase *arg0, int arg1, int arg2)
 {
-    register int self PS2_REG("$20");
+    register MnuBase *self PS2_REG("$20");
     register int temp_s0 PS2_REG("$16");
     register int temp_s1 PS2_REG("$17");
-    register int temp_s2 PS2_REG("$18");
-    register int temp_s3 PS2_REG("$19");
-    int base;
+    register MnuModelSlot *temp_s2 PS2_REG("$18");
+    register MnuModelSlot *temp_s3 PS2_REG("$19");
+    MnuModelSlot *base;
     int n;
     int p;
 
     self = arg0;
     temp_s0 = arg1;
     temp_s1 = arg2 << 5;
-    if (M2C_FIELD(M2C_FIELD(self, int *, 0x94) + temp_s1, int *, 0) == 0) {
+    if (((MnuModelSlot *)((char *)self->m_models + temp_s1))->m_data == 0) {
         return 0;
     }
-    if (func_001940A4((MnuBase *)self, temp_s0, temp_s0) != temp_s0) {
+    if (func_001940A4(self, temp_s0, temp_s0) != temp_s0) {
         return 0;
     }
-    base = M2C_FIELD(self, int *, 0x94);
-    temp_s3 = base + temp_s1;
-    temp_s2 = base + (temp_s0 << 5);
-    func_0022B350(M2C_FIELD(temp_s3, int *, 0));
-    n = (int)func_00194588(M2C_FIELD(temp_s3, int *, 0x14));
-    M2C_FIELD(temp_s2, int *, 0) = n;
-    memcpy((void *)n, (const void *)M2C_FIELD(temp_s3, int *, 0), (unsigned int)M2C_FIELD(temp_s3, int *, 0x14));
-    func_0022B330((tag_I3rRoot_s *)M2C_FIELD(temp_s2, int *, 0));
-    M2C_FIELD(temp_s2, int *, 0x14) = M2C_FIELD(temp_s3, int *, 0x14);
-    n = func_0022B370((tag_I3rRoot_s *)M2C_FIELD(temp_s2, int *, 0));
+    base = self->m_models;
+    temp_s3 = (MnuModelSlot *)((char *)base + temp_s1);
+    temp_s2 = (MnuModelSlot *)((char *)base + (temp_s0 << 5));
+    func_0022B350((int)temp_s3->m_data);
+    n = (int)func_00194588(temp_s3->m_size);
+    temp_s2->m_data = (char *)n;
+    memcpy((void *)n, temp_s3->m_data, (unsigned int)temp_s3->m_size);
+    func_0022B330((tag_I3rRoot_s *)temp_s2->m_data);
+    temp_s2->m_size = temp_s3->m_size;
+    n = func_0022B370((tag_I3rRoot_s *)temp_s2->m_data);
     p = (int)func_00194588((n * 89) << 1);
-    M2C_FIELD(temp_s2, int *, 4) = p;
+    temp_s2->m_unk04 = p;
     p = p + n * 48;
-    M2C_FIELD(temp_s2, int *, 8) = p;
+    temp_s2->m_unk08 = p;
     p = p + n * 64;
-    M2C_FIELD(temp_s2, int *, 0xC) = p;
+    temp_s2->m_unk0C = p;
     p = p + n * 64;
-    M2C_FIELD(temp_s2, int *, 0x10) = p;
-    func_0021A5B0((tag_I3rRoot_s *)M2C_FIELD(temp_s2, int *, 0), (const tag_I3dTexInfo_s *)M2C_FIELD(M2C_FIELD(self, int *, 0xC), int *, 8), M2C_FIELD(M2C_FIELD(self, int *, 0xC), int *, 4));
-    func_0021A700((tag_I3rRoot_s *)M2C_FIELD(temp_s2, int *, 0), (void *)M2C_FIELD(temp_s2, int *, 8));
-    func_0022B330((tag_I3rRoot_s *)M2C_FIELD(temp_s3, int *, 0));
+    temp_s2->m_unk10 = p;
+    func_0021A5B0((tag_I3rRoot_s *)temp_s2->m_data, self->m_texInfo->m_tex_info, self->m_texInfo->m_num_tex);
+    func_0021A700((tag_I3rRoot_s *)temp_s2->m_data, (void *)temp_s2->m_unk08);
+    func_0022B330((tag_I3rRoot_s *)temp_s3->m_data);
     return 1;
 }
 #else
@@ -825,9 +821,9 @@ extern "C" void MapInitDraw(int, int, int, int, int, int) asm("func_00135234__8M
 extern "C" void MapInitUpdate(MnuMap *) asm("func_00195A34");
 extern MnuMapEntry MapInitEntries[] asm("D_0029BFB8");
 struct MapInitMessage { char text[14]; };
-static inline void MapInitPlayer(int game, u_long128 *dst) { *dst = *(u_long128 *)((char *)game + 0x22020); }
-static inline void MapInitTarget(int game, u_long128 *dst) { *dst = *(u_long128 *)((char *)game + 0x22040); }
-static inline void MapInitRotation(int game, u_long128 *dst) { *dst = *(u_long128 *)((char *)game + 0x22030); }
+static inline void MapInitPlayer(int game, u_long128 *dst) { *dst = *(u_long128 *)((GamMan *)game)->m_pcPos; }
+static inline void MapInitTarget(int game, u_long128 *dst) { *dst = *(u_long128 *)((GamMan *)game)->m_dogPos; }
+static inline void MapInitRotation(int game, u_long128 *dst) { *dst = *(u_long128 *)((GamMan *)game)->m_pcRot; }
 static inline int MapInitEmpty(int scene, int x, int y, int mode, int res, MapInitMessage *text, int *height) { *text = *(MapInitMessage *)"N O     M A P"; *height = 0; return MapInitAlloc(scene, x, y, mode, res); }
 extern "C" void func_001949BC(MnuMap *self)
 {
