@@ -55,7 +55,7 @@ VU0/COP0 functions are in `notes/IMPOSSIBLE.md` instead.
 | 3 | `unk/DwfMain` | func_0015FEE8 | sched?: the delay slot of the branch on (flags & 8). The game fills it from | Blocker commit |
 | 3 | `unk/GotMain` | func_00159800 | sched: mov.s f12,f20 and a3/t0/t1 order at func_001D35AC | Blocker commit |
 | 3 | `unk/TskDamage` | func_001FAE14 | regs: gcse hoists flags & 0x400 before beqz $v0, conflicting with damage < hp in $v0 and a | attempt.py: 4 tries without gain; skipped by 2 |
-| 3 | `unk/mnuBase` | func_00191DC8 | hi16: extern D_0029BB70[arg1] expands as macro lw before jal func_0018C4D8 with nop delay  | attempt.py: 4 tries without gain; Sektor lead 160->120: build/perm_off/unk/mnuBase/func_00191DC8/out/output-120-1/source.c |
+| 3 | `unk/mnuBase` | func_00191DC8 | hi16: D_0029BB70[arg1] expands as macro lw before jal func_0018C4D8 with nop delay instead | attempt.py: 4 tries without gain; attempt.py: 4 tries without gain; Sektor lead 160->120: build/perm_off/unk/mnuBase/func_00191DC8/out/output-120-1/source.c |
 | 4 | `game/gamman` | func_001C5FFC | sched: 4 edits (2/136 instructions differ, exact size and no relocation differences); the  | attempt.py: 4 tries without gain; skipped by 2 |
 | 4 | `game/gamtrg` | func_001D9908 | sched: 8/137 differ (4 edits, exact size 0x224); chained m_unk41C=m_unk418=1.0f and m_unk4 | attempt.py: 4 tries without gain; skipped by 2 |
 | 4 | `mag/maglifebwn` | func_00125368 | sched: four instructions differ in the first vector addition, with y and z loads and adds  | attempt.py: 4 tries without gain; skipped by 2 |

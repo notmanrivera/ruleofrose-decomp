@@ -344,14 +344,12 @@ extern "C" int func_00191D74(S2dMes *arg0, int arg1, int arg2)
 #ifdef NON_MATCHING
 extern "C" int func_00191DC8(S2dMes *arg0, int arg1, int arg2)
 {
-    int var_v0 = 0;
-
-    if (arg1 < 0xE) {
-        register int id PS2_REG("$5") = D_0029BB70[arg1];
-        func_0018C4D8(&arg0->m_rpk, id, arg2);
-        var_v0 = 1;
+    if (arg1 >= 0xE) {
+        return 0;
     }
-    return var_v0;
+    int id = D_0029BB70[arg1];
+    func_0018C4D8(&arg0->m_rpk, id, arg2);
+    return 1;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/unk/mnuBase", func_00191DC8);
