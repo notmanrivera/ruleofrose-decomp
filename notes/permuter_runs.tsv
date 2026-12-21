@@ -548,3 +548,5 @@ date	tool	version	file	function	start	end	compiles	seconds	exact	landed	false_po
 2026-12-21 12:20	Triborg	2b8b09d1a7	mw/i3d	func_00235688	7	2	801	482	0	0	0	8 min, stale 0
 2026-12-21 12:28	Triborg	2b8b09d1a7	mnu/mnusvld	func_001A8730	25	22	2397	481	0	0	0	8 min, stale 0
 2026-12-21 12:36	Triborg	2b8b09d1a7	mnu/mnusvld	func_001A8D44	16	10	2553	480	0	0	0	8 min, stale 0
+2026-12-21 12:44	Triborg	2b8b09d1a7	unk/NorOutAttack	NorOutCounter__vfunc_03	44	18	1941	480	0	0	0	8 min, stale 0
+2026-12-21 12:52	Triborg	2b8b09d1a7	unk/EffBreath2Prim	EffBreath2Prim__vfunc_08	18	3	3177	480	0	0	0	8 min, stale 0
