@@ -10,6 +10,7 @@
 #include "game/gamtrg.h"
 #include "sdk/stdio.h"
 #include "sdk/stddef.h"
+#include "msg/msgman.h"
 
 struct DiaryRGB { signed char r,g,b; };
 
@@ -23,7 +24,6 @@ static inline void *gamUnq()
 }
 
 // Unmangled game functions, now declared under their own names.
-extern "C" int func_001874F4(int, int, int, int);
 extern "C" void func_00192BA4(MnuBase *, int, int, int, int, int);
 extern "C" int func_001D83D0(GamMan *, int, int, int);
 extern "C" int func_001C9198(void *, GamItem);
@@ -214,7 +214,7 @@ extern "C" void func_001985B0(MnuPBook *arg0, int arg1) {
         char *dst = arg0->m_textBuf + strlen(arg0->m_textBuf);
         memcpy(dst, s2, strlen(s2));
     }
-    func_001874F4((int)arg0->m_msgWin, arg0->m_msgId, (int)arg0->m_textBuf, 0);
+    func_001874F4((MsgWin *)arg0->m_msgWin, arg0->m_msgId, arg0->m_textBuf, 0);
 }
 
 MnuDiary::MnuDiary()
@@ -452,7 +452,7 @@ extern "C" void func_00198EB4(MnuDiary *arg0)
     func_001351B0((MagScene *)arg0->m_scene, (unsigned int) arg0->m_unk130, 1);
     func_00135594((MagScene *)arg0->m_scene, (unsigned int) arg0->m_unk130);
     int texture = (int)func_001832E8(0x1AU);
-    func_001874F4(temp_s2, arg0->m_unk130, texture, 0);
+    func_001874F4((MsgWin *)temp_s2, arg0->m_unk130, (const char *)texture, 0);
 }
 
 INCLUDE_RODATA("asm/nonmatchings/unk/MnuDiary", D_002F8228);
@@ -1030,7 +1030,7 @@ extern "C" void func_0019A3C0(MnuDiary *arg0, int arg1)
             memcpy(dst, s2, strlen(s2));
         }
     }
-    func_001874F4((int)arg0->m_msgs, arg0->m_msgId, (int)arg0->m_textBuf, 0);
+    func_001874F4((MsgWin *)arg0->m_msgs, arg0->m_msgId, arg0->m_textBuf, 0);
 }
 
 extern "C" void func_0019A52C(MnuStock *arg0)
@@ -1222,7 +1222,7 @@ extern "C" int func_0019A824(MnuStock *self, BedPad *pad)
         func_00135594(scene, win);
         sys->func_00118980(self->m_unk1580, 0x90, 0x1A0, 0x8001, 0x200, 0xE0);
         func_001351B0(scene, self->m_unk1580, 0);
-        func_001874F4((int)self->m_msgs, self->m_unk1580, (int)func_001832E8(0x1B), 0);
+        func_001874F4((MsgWin *)self->m_msgs, self->m_unk1580, func_001832E8(0x1B), 0);
         if (D_007812C0.m_cursolInitFlgStock != 0) {
             for (int i = 0; i < 7; i++) {
                 self->m_cursor[i] = 0;

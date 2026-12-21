@@ -12,9 +12,9 @@
 #include "unk/0020ED9C.h"
 #include "unk/S2dMan.h"
 #include "snd/sndman.h"
+#include "msg/msgman.h"
 
 extern "C" const char *func_001832E8(unsigned int);
-extern "C" void func_001874F4(MsgWin *, int, const char *, int);
 extern "C" void func_001ABA98(MnuOpt *);
 extern "C" int func_001ABB24(MnuOpt *, const BedPad *);
 extern "C" int func_001AC5B0(MnuOpt *, const BedPad *);

@@ -13,6 +13,7 @@
 #include "unk/0020ED9C.h"
 #include "game/gamstat.h"
 #include "unk/WrdSrv.h"
+#include "msg/msgman.h"
 extern "C" void func_00192E94(MnuBase *, float, float);
 extern "C" void func_0019381C(MnuBase *);
 extern "C" void func_00192BA4(MnuBase *, int, int, int, int, int);
@@ -21,7 +22,6 @@ extern "C" int func_001D83D0(GamMan *, int, int, int);
 // still used by func_00193A1C and func_00194148 (their typed versions do not match yet)
 #define M2C_FIELD(expr, type, offset) (*(type)((char *)(expr) + (offset)))
 extern "C" int func_0018741C(int);
-extern "C" void func_001874F4(int, int, int, int);
 extern int D_002F80F0;
 struct PBookPageLabel { char text[3]; };
 extern "C" int func_001874AC(int);
@@ -1475,7 +1475,8 @@ extern "C" void func_00195B78(MnuMap *arg0, int arg1)
         func_001351B0((MagScene *)arg0->m_scene, (unsigned int)arg0->m_unk148, 0);
         temp_s0 = arg0->m_unk148;
         int texture = (int)func_001832E8(0x18U);
-        return func_001874F4(ctrl, temp_s0, texture, 0);
+        func_001874F4((MsgWin *)ctrl, temp_s0, (const char *)texture, 0);
+        return;
     }
     func_001C5094(&D_007812C0, 7, 0, 0);
     func_001C5094(&D_007812C0, 6, 0, 0);
@@ -1896,7 +1897,7 @@ extern "C" void func_001973FC(MnuPBook *arg0)
     func_001351B0((MagScene *)arg0->m_scene, (unsigned int)arg0->m_unk134, 1);
     func_00135594((MagScene *)arg0->m_scene, (unsigned int)arg0->m_unk134);
     int texture = (int)func_001832E8(0x1AU);
-    func_001874F4(temp_s1, arg0->m_unk134, texture, 0);
+    func_001874F4((MsgWin *)temp_s1, arg0->m_unk134, (const char *)texture, 0);
 }
 
 INCLUDE_RODATA("asm/nonmatchings/unk/MnuPBook", D_002F80D0);

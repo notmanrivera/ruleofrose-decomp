@@ -107,4 +107,8 @@ STATIC_ASSERT(sizeof(MsgWin::Command) == 8, MsgWin_Command_size);
 STATIC_ASSERT(sizeof(MsgWin::Parser) == 8, MsgWin_Parser_size);
 STATIC_ASSERT(sizeof(MsgWin) == 0x3BC, MsgWin_size);
 extern "C" const char *func_001832E8(unsigned int);
+
+// Shows theText in the first free window of theWins[2] as window theWinNo, unless one already is (msg/msgman.cpp). Every matched caller passes the fourth argument.
+extern "C" void func_001874F4(MsgWin *theWins, int theWinNo, const char *theText, int theFlag);
+
 #endif

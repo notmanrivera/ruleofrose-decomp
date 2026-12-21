@@ -15,6 +15,7 @@
 #include "game/gamtrg.h"
 #include "unk/S2dMan.h"
 #include "snd/sndman.h"
+#include "msg/msgman.h"
 extern "C" int func_001913C4(S2dBg *, int, const char *);
 extern "C" void func_0019143C(S2dBg *, int, int);
 extern "C" void func_00191478(S2dBg *, int, int);
@@ -154,7 +155,6 @@ static inline void resume_v2(unsigned int no, MagSystem *sys)
     func_00191F98(s, 0xC);
     func_00191F98(s, 0xD);
 }
-extern "C" void func_001874F4(int, int, int, int);
 extern "C" int func_00143D7C(int, float *, int);
 extern DogActor D_006FE6A0[];
 extern const char D_002FE698[];
@@ -4168,7 +4168,7 @@ extern "C" int func_001F4A24(TskMsgMan *arg0, const char *arg1, int arg2, GamMsg
     }
     func_00135594(D_006E9840.getScene(), arg0->m_window_no);
     func_0018741C(arg0->m_sub);
-    func_001874F4((int)arg0->m_sub, arg0->m_window_no, (int)arg0->m_msgPtr, arg3->m_unk14);
+    func_001874F4(arg0->m_sub, arg0->m_window_no, arg0->m_msgPtr, arg3->m_unk14);
     scePrintf("TskMsgMan::TskMsgMan \n");
     scePrintf("m_window_no : %d %s \n", arg0->m_window_no, (int)arg0->m_msgPtr);
     return scePrintf("======= ======= ======= ======= ======= ======= ======= ======= ======= \n");
@@ -4294,7 +4294,7 @@ extern "C" void func_001F50B8(TskMsgMan *arg0, const char *arg1, int arg2, int a
     }
     func_00135594(D_006E9840.getScene(), (unsigned int)arg0->m_window_no);
     func_0018741C(sub);
-    func_001874F4((int)sub, 0, (int)arg0->m_msgPtr, arg0->m_rect.m_unk14);
+    func_001874F4((MsgWin *)sub, 0, arg0->m_msgPtr, arg0->m_rect.m_unk14);
 }
 
 struct TskAttachCtor {

@@ -8,6 +8,7 @@
 #include "bed/bedmemory.h"
 #include "game/gamflags.h"
 #include "snd/sndman.h"
+#include "msg/msgman.h"
 struct SndMan;
 struct MnuDlgObj;
 extern "C" void func_0018C4D8(MnuRpk *, int, int);
@@ -320,7 +321,6 @@ INCLUDE_RODATA("asm/nonmatchings/mnu/mnusvld", D_002F9120);
 
 // NON_MATCHING: 39/268 differ, 2 relocs differ (size 0x430, game 0x434), 9 edits
 #ifdef NON_MATCHING
-extern "C" void func_001874F4(MnuMsgWin *, int, const char *, int);
 static inline unsigned int padTriggerU(const BedPad *p) { return p->m_trigger; }
 static inline unsigned int padRepeatU(const BedPad *p) { return p->m_repeat; }
 extern "C" int func_001A5584(void *rawArg0, int rawArg1)

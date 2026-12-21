@@ -2904,7 +2904,7 @@ extern "C" int func_001874AC(MsgWin *windows)
 // NON_MATCHING: 37/50 differ, 1 reloc differs (size 0xC8, game 0xCC), 11 edits
 #ifdef NON_MATCHING
 extern "C" void func_00183DB0(MsgWin *, int, char *);
-extern "C" void func_001874F4(MsgWin *windows, int id, char *text)
+extern "C" void func_001874F4(MsgWin *windows, int id, const char *text, int theFlag)
 {
     if (id >= 0) {
         int slot = 0x378;
@@ -2917,7 +2917,7 @@ extern "C" void func_001874F4(MsgWin *windows, int id, char *text)
                 break;
             }
         }
-        if (slot != 0x378) func_00183DB0(&windows[slot], id, text);
+        if (slot != 0x378) func_00183DB0(&windows[slot], id, (char *)text);
     }
 }
 

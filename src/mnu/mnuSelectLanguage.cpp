@@ -5,6 +5,7 @@
 #include "mag/magsystem.h"
 #include "spr/sprtexture.h"
 #include "snd/sndman.h"
+#include "msg/msgman.h"
 
 struct SndMan;
 class GamSndMan;
@@ -13,7 +14,6 @@ extern "C" {
 void func_0018741C(MnuMsgWin *theWin);
 void func_00187464(MnuMsgWin *theWin);
 void func_001874AC(MnuMsgWin *theWin);
-void func_001874F4(MnuMsgWin *theWin, int theWinNo, const char *theText, int theFlag);
 int func_001875C0(MnuMsgWin *theWin, int theWinNo);
 int func_0018BCC0(MnuRpk *theRpk, int theN);
 void func_0018BC18(MnuRpk *theRpk, int theFlags);

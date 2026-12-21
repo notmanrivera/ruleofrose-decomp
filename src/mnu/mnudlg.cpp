@@ -4,6 +4,7 @@
 #include "mag/magsystem.h"
 #include "sdk/string.h"
 #include "snd/sndman.h"
+#include "msg/msgman.h"
 
 extern "C" void *X_alloc__9BedMemoryiPCciii(void *, int, const char *, int, int, int) asm("alloc__9BedMemoryiPCciii");
 extern "C" void func_0018741C(void *);
@@ -20,7 +21,6 @@ extern "C" int func_001A3C4C(MnuMcd *, BedPad *);
 extern "C" int func_001A44FC(MnuMcd *, BedPad *);
 extern "C" int func_001A1CE4(...);
 extern "C" int func_001874AC(MsgWin *);
-extern "C" void func_001874F4(MnuMsgWin *, int, const char *, int);
 extern "C" int func_001875C0(MsgWin *, int);
 extern "C" int func_0018BB28(char *);
 extern "C" void func_001A47F0(MnuMcd *);
