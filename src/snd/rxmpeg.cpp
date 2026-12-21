@@ -135,7 +135,6 @@ extern int D_006E9278;
 extern int D_006E927C;
 extern int D_006E9280;
 extern RxMpegAudioStream D_006E9288[];
-extern int D_006E9800;
 
 static inline int rxBad(const int &n) { return n >= 0x41; }
 static inline int &rxAt(int s, const int &n) { return *(int *)(n * 4 + s + 0x20); }

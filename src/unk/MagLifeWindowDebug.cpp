@@ -51,7 +51,6 @@ extern int D_006FBD80;
 extern int D_00727AE4;
 extern int D_00727B0C;
 extern int D_00727B1C;
-extern int D_007B2580;
 
 extern "C" void func_00143D3C(int arg0, HfmSub *arg1, int arg2, float f0, float f1, float f2, float f3)
 {

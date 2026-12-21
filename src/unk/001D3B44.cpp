@@ -145,7 +145,6 @@ struct Obj2B10 {
 };
 extern "C" int func_001D1C80(GamMan *, unsigned int, int, void *) ASM_NOTHROW;
 extern "C" int func_001D1D5C(GamMan *, unsigned int, int, void *) ASM_NOTHROW;
-extern "C" float func_001D8C50(int);
 #define M2C_FIELD(expr, type, offset) (*(type)((char *)(expr) + (offset)))
 // Translated mechanically from m2c drafts: only what matches byte for byte.
 extern "C" int func_0013FB3C(...);
@@ -155,8 +154,6 @@ extern "C" int func_001D9F08(...);
 extern "C" int func_001DA740(...);
 extern "C" int func_001DB17C(...);
 extern "C" int func_001DB520(...);
-extern int D_006FE6A0;
-extern int D_00724EA0;
 extern int D_007B205C;
 
 
