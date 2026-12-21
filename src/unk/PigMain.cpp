@@ -1,5 +1,6 @@
 #include "include_asm.h"
 #include "emy/emy.h"
+#include "unk/PigMain.h"
 #include "unk/TskEnemyMoveClass.h"
 #include "game/gamman.h"
 #include "game/gamtrg.h"
@@ -24,23 +25,6 @@ struct PigStateTable {
     unsigned char m_pad02[0xA];
     signed char *m_table;
 };
-
-struct PigMain : EmyMain {
-    int m_condFlags[22];                // +0x204..+0x25B
-    unsigned char m_pad25C[8];          // +0x25C..+0x263
-    signed char m_unk264;               // +0x264
-    signed char m_unk265;               // +0x265
-    unsigned char m_unk266;             // +0x266
-    unsigned char m_pad267;             // +0x267
-    int m_unk268;                       // +0x268
-    int m_unk26C;                       // +0x26C
-
-    ~PigMain();
-    void updateState();
-    void execState();
-    int enterState();
-};
-STATIC_ASSERT(sizeof(PigMain) == 0x270, PigMain_size);
 
 struct PigOutParts : EmyOut {
     void enter();
