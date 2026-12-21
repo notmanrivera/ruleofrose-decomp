@@ -562,118 +562,153 @@ extern "C" void func_0013B650(MagScene *scene, MagSceneSortItem *theArray, int t
     } while (--i != 0);
 }
 
-// NON_MATCHING: 268/275 differ, 2 relocs differ (size 0x44C, game 0x448), 121 edits
+// NON_MATCHING: 8/274 differ, 7 edits
 #ifdef NON_MATCHING
-extern "C" void func_0013B870(MagScene *scene, DogActor *actor, void *arg2)
+struct MagSceneReflectionAxes {
+    int axis[4];
+};
+extern const MagSceneReflectionAxes D_002EE258;
+
+extern "C" void func_0013B870(MagScene *arg0, DogActor *arg1, void *arg2)
 {
-    const int tbl[4] = { 0, 2, 1, 0 };
+    register MagScene *scene PS2_REG("$20") = arg0;
+    register DogActor *actor PS2_REG("$22") = arg1;
+    register int mode PS2_REG("$3") = scene->m_unk85494;
+    register const MagSceneReflectionAxes *axes PS2_REG("$8") = &D_002EE258;
+    const MagSceneReflectionAxes tbl = *axes;
     float pos[4];
     float rot[4];
     float scale[4];
     float *pPos = pos;
 
-    pPos[0] = actor->m_pos.m_x;
-    pPos[1] = actor->m_pos.m_y;
-    pPos[2] = actor->m_pos.m_z;
-    int ax = tbl[scene->m_unk85494];
-    scene->getCamera()->transform();
+    register float x PS2_REG("$f0") = actor->m_pos.m_x;
+    register const int *entry PS2_REG("$3") = &tbl.axis[mode];
+    register float y PS2_REG("$f1") = actor->m_pos.m_y;
+    register float z PS2_REG("$f2") = actor->m_pos.m_z;
+    int ax;
+    {
+        register int axisValue PS2_REG("$3") = *entry;
+        ax = axisValue;
+    }
+    pPos[0] = x;
+    pos[1] = y;
+    pos[2] = z;
+    DogEntityEx *camera = &scene->m_soundTransform;
+    camera->transform();
+    float *camTranslation = scene->m_soundTransform.m_mat[3];
 
-    if (!(pPos[ax] > scene->m_unk85498
-              ? scene->m_soundTransform.m_mat[3][ax] < scene->m_unk85498
-              : scene->m_soundTransform.m_mat[3][ax] > scene->m_unk85498)) {
+    float *axisPos = pPos + ax;
+    if (!(*axisPos > scene->m_unk85498
+              ? camTranslation[ax] < scene->m_unk85498
+              : camTranslation[ax] > scene->m_unk85498)) {
         DogEntityEx *root = actor;
         while (root->getParent() != 0) {
             root = root->getParent();
         }
 
         float *pScale = scale;
+        int currentMode = scene->m_unk85494;
         DogVector *camPos = &scene->m_soundTransform.m_pos;
         DogVector *camRot = &scene->m_soundTransform.m_rot;
         pPos[0] = root->m_pos.m_x;
-        pPos[1] = root->m_pos.m_y;
-        pPos[2] = root->m_pos.m_z;
+        pos[1] = root->m_pos.m_y;
+        pos[2] = root->m_pos.m_z;
         rot[0] = root->m_rot.m_x;
         rot[1] = root->m_rot.m_y;
         rot[2] = root->m_rot.m_z;
         pScale[0] = root->m_scale.m_x;
-        pScale[1] = root->m_scale.m_y;
-        pScale[2] = root->m_scale.m_z;
+        scale[1] = root->m_scale.m_y;
+        scale[2] = root->m_scale.m_z;
 
-        if (scene->m_unk85494 != 2) {
-            pPos[3] = pPos[ax];
-            pPos[ax] -= 2.0f * (pPos[ax] - scene->m_unk85498);
+        if (currentMode != 2) {
+            float *axisPos = pPos + ax;
+            float *axisScale = pScale + ax;
+            float distance = *axisPos - scene->m_unk85498;
+            pos[3] = *axisPos;
+            *axisPos -= 2.0f * distance;
             root->m_pos.m_x = pPos[0];
-            root->m_pos.m_y = pPos[1];
-            root->m_pos.m_z = pPos[2];
+            root->m_pos.m_y = pos[1];
+            root->m_pos.m_z = pos[2];
             root->m_dirty = 1;
 
-            float tmpRot = rot[1];
-            rot[3] = tmpRot;
-            rot[1] = -tmpRot;
-            root->m_rot.m_x = rot[0];
+            register float rotation PS2_REG("$f0") = rot[1];
+            rot[3] = rotation;
+            rot[1] = -rotation;
+            rotation = rot[0];
+            root->m_rot.m_x = rotation;
             root->m_rot.m_y = rot[1];
             root->m_rot.m_z = rot[2];
             root->normalizeRot();
             root->m_dirty = 1;
 
-            float tmpScale = pScale[ax];
-            pScale[3] = tmpScale;
-            pScale[ax] = -tmpScale;
+            float tmpScale = *axisScale;
+            scale[3] = tmpScale;
+            *axisScale = -tmpScale;
             root->m_scale.m_x = pScale[0];
-            root->m_scale.m_y = pScale[1];
-            root->m_scale.m_z = pScale[2];
+            root->m_scale.m_y = scale[1];
+            root->m_scale.m_z = scale[2];
             root->m_dirty = 1;
 
             actor->vfunc12(arg2, camRot, camPos);
 
-            pPos[ax] = pPos[3];
+            *axisPos = pos[3];
             root->m_pos.m_x = pPos[0];
-            root->m_pos.m_y = pPos[1];
-            root->m_pos.m_z = pPos[2];
+            root->m_pos.m_y = pos[1];
+            root->m_pos.m_z = pos[2];
             root->m_dirty = 1;
 
-            rot[1] = rot[3];
-            root->m_rot.m_x = rot[0];
+            rotation = rot[3];
+            rot[1] = rotation;
+            rotation = rot[0];
+            root->m_rot.m_x = rotation;
             root->m_rot.m_y = rot[1];
             root->m_rot.m_z = rot[2];
             root->normalizeRot();
             root->m_dirty = 1;
 
-            pScale[ax] = pScale[3];
+            *axisScale = scale[3];
             root->m_scale.m_x = pScale[0];
-            root->m_scale.m_y = pScale[1];
-            root->m_scale.m_z = pScale[2];
+            root->m_scale.m_y = scale[1];
+            root->m_scale.m_z = scale[2];
             root->m_dirty = 1;
         } else {
+            float *axisPos = pPos + ax;
+            float *axisScale = pScale + ax;
             root->transform();
-            pPos[3] = pPos[ax];
-            pPos[ax] -= 2.0f * (root->m_mat[3][ax] - scene->m_unk85498);
+            float saved = *axisPos;
+            float plane = scene->m_unk85498;
+            pos[3] = saved;
+            float *translation = root->m_mat[3];
+            float distance = translation[ax] - plane;
+            *axisPos -= 2.0f * distance;
             root->m_pos.m_x = pPos[0];
-            root->m_pos.m_y = pPos[1];
-            root->m_pos.m_z = pPos[2];
+            root->m_pos.m_y = pos[1];
+            root->m_pos.m_z = pos[2];
             root->m_dirty = 1;
 
-            float tmpScale = pScale[ax];
-            pScale[3] = tmpScale;
-            pScale[ax] = -tmpScale;
+            float tmpScale = *axisScale;
+            scale[3] = tmpScale;
+            *axisScale = -tmpScale;
             root->m_scale.m_x = pScale[0];
-            root->m_scale.m_y = pScale[1];
-            root->m_scale.m_z = pScale[2];
+            root->m_scale.m_y = scale[1];
+            root->m_scale.m_z = scale[2];
             root->m_dirty = 1;
 
             actor->vfunc12(arg2, camRot, camPos);
 
-            pPos[ax] = pPos[3];
+            *axisPos = pos[3];
             root->m_pos.m_x = pPos[0];
-            root->m_pos.m_y = pPos[1];
-            root->m_pos.m_z = pPos[2];
+            root->m_pos.m_y = pos[1];
+            float posZ = pos[2];
             root->m_dirty = 1;
+            root->m_pos.m_z = posZ;
 
-            pScale[ax] = pScale[3];
+            *axisScale = scale[3];
             root->m_scale.m_x = pScale[0];
-            root->m_scale.m_y = pScale[1];
-            root->m_scale.m_z = pScale[2];
+            root->m_scale.m_y = scale[1];
+            float scaleZ = scale[2];
             root->m_dirty = 1;
+            root->m_scale.m_z = scaleZ;
         }
     }
 }
