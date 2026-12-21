@@ -73,7 +73,6 @@ extern int _vt$7PigMain;
 extern "C" int X_dtor_7EmyMain(void *, int) asm("_$_7EmyMain");
 extern "C" int func_00166004(PigMain *);
 extern "C" int func_00166F50(EmyOut *, int, float);
-extern "C" void func_001680A0(EmyOut *, int, int);
 extern "C" int func_0015ACA0(PigMain *);
 extern "C" int func_0015AD18(PigMain *);
 extern "C" int func_0015AE78(PigMain *);

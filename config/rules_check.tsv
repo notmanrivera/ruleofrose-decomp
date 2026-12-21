@@ -59,9 +59,9 @@ unk/001D3B44	8	11	0
 unk/002043DC	0	10	0
 unk/0020ED9C	0	3	0
 unk/002155F4	0	4	0
-unk/BdlMain	13	4	0
+unk/BdlMain	13	3	0
 unk/BdlOutAtk	0	1	0
-unk/BdsMain	0	3	0
+unk/BdsMain	0	2	0
 unk/ClrMain	2	5	0
 unk/DwfMain	0	2	0
 unk/DwfOutAtkFar	1	0	0
@@ -76,7 +76,7 @@ unk/EmyOut	0	7	0
 unk/EventTestTask	0	2	0
 unk/FshMain	0	5	0
 unk/GotMain	2	2	0
-unk/GrgMain	2	6	0
+unk/GrgMain	2	5	0
 unk/HfmMain	0	8	0
 unk/MagLifeBwnModeSit	1	11	0
 unk/MagLifeWindowDebug	11	13	0
@@ -84,7 +84,7 @@ unk/MnuDiary	3	9	0
 unk/MnuPBook	6	16	0
 unk/MrtMain	5	0	0
 unk/NorMain	3	2	0
-unk/NorOutAttack	4	8	0
+unk/NorOutAttack	4	6	0
 unk/PigMain	2	2	0
 unk/SctLayer	2	5	0
 unk/TskAttack	0	3	0

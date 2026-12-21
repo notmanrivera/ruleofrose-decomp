@@ -30,7 +30,6 @@ struct BdlDeadEffParam {
 
 extern int D_006FBD80;
 
-extern "C" void func_001680A0(EmyOut *, int, int);
 
 void BdlOutAtk::enter()
 {

@@ -65,4 +65,8 @@ struct EmyOut;
 // itself.
 extern "C" void func_00166AD0(EmyOut *theOut);
 
+// EmyOut's motion change, and its reset.
+extern "C" void func_001680A0(EmyOut *theOut, int theMotion, int theFlag);
+extern "C" void func_001682B0(EmyOut *theOut);
+
 #endif // UNK_00166AD0_H

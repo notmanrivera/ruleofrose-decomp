@@ -219,7 +219,6 @@ extern "C" void func_00150290(ClrOutAtk *);
 extern "C" int func_00150804(ClrOutAtk *, unsigned int);
 extern "C" int func_00150A1C(ClrOutAtk *, int);
 extern "C" int func_00166F50(EmyOut *, int, float);
-extern "C" void func_001680A0(EmyOut *, int, int);
 extern "C" void func_001D8A8C(void *, float *);
 extern "C" float func_0026CB00(float, float);
 

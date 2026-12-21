@@ -39,7 +39,6 @@ extern "C" float func_001044B8(float, float);
 extern "C" void func_00160D94(DwfOutWin *);
 extern "C" void func_00160E44(DwfOutWin *);
 extern "C" int func_00166F50(EmyOut *, int, float);
-extern "C" void func_001680A0(EmyOut *, int, int);
 
 #ifdef NON_MATCHING
 extern "C" void DwfOutAtkFar__vfunc_02(DwfOutAtkFar *self)
