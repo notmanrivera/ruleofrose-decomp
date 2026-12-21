@@ -6,7 +6,7 @@ as NON_MATCHING with a `Blocker:` line; still not matched. Closest first: the
 top rows are for a stronger model, a second model family or the permuters.
 VU0/COP0 functions are in `notes/IMPOSSIBLE.md` instead.
 
-290 functions.
+289 functions.
 
 | edits | file | function | blocker | why here |
 |---:|---|---|---|---|
@@ -134,7 +134,6 @@ VU0/COP0 functions are in `notes/IMPOSSIBLE.md` instead.
 | 11 | `mag/magscenerender` | func_0013AD24 | sched: 11 edits (13/314 instructions differ, exact 0x4E8 size and no relocation difference | attempt.py: 4 tries without gain; skipped by 2 |
 | 11 | `mag/magscenerender` | func_0013B2AC | bnel: transparency flag selection folds two normalized comparisons to a single bnel, leavi | attempt.py: 4 tries without gain; skipped by 2 |
 | 11 | `mnu/mnusvld` | func_001A6AB8 | hi16?: 0x30 loaded inline as immediate instead of hoisted into s3 | Blocker commit |
-| 11 | `mw/i3d` | func_0021C7B0 | sched: color store and call setup differ | Blocker commit |
 | 11 | `task/tsk_scene` | func_001F8034 | other?: strcpy data/ emits lw/lh via path instead of lhu/lw via self | Blocker commit |
 | 11 | `unk/0018BD94` | func_0018D640 | bnel?: Eleven edits remain: the shared key-stride calculation changes the branch-likely delay slo | Blocker commit |
 | 11 | `unk/BdlMain` | func_0014BAF8 | regs: exact size 0x2C4 (8/177 differ, 11 edits); BdlCopyVec4(cand, pos) schedules addiu a0 | Blocker commit |
