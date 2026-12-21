@@ -8,6 +8,7 @@ struct EffMan;
 #include "dog/doglightpool.h"
 #include "bed/bedpfh.h"
 #include "sdk/string.h"
+#include "sdk/math.h"
 #include "mw/i3d.h"
 #include "mw/i3dbuild.h"
 // mag/magscene.h's inline asserts name this file's D_002F2720; the code
@@ -86,9 +87,6 @@ static inline void copyLights(EffLight3 *self, DogLightPool *pool, int group)
 
 extern "C" void __4Eff0(Eff0 *);      // unk/Eff0.cpp
 extern "C" void X__$_4Eff0(void *, int) asm("_$_4Eff0");
-extern "C" void X___builtin_delete(void *) asm("__builtin_delete");
-extern "C" void X_freeID__12DogLightPoolii(void *, int, int) asm("freeID__12DogLightPoolii");
-extern "C" int X_I3rRoot__CheckIdString(int) asm("I3rRoot__CheckIdString");
 float effVecLength3(const float *);   // unk/EffBreath2Prim.cpp
 extern "C" int func_001702E4(EffFoot1CheckArg *);
 extern "C" void func_001703C0(EffFoot1CheckArg *);
@@ -112,10 +110,6 @@ extern "C" int func_00176CC8(EffMan *, Eff0Arg *);
 extern "C" int func_0022AAB8(EffRetSub **);
 extern "C" void *func_0022B0E8(char *, int);
 extern "C" void **func_0022AC08(void *);
-extern "C" int X_func_0022AAD0(EffRetSub **, int) asm("func_0022AAD0");
-extern "C" void X_func_0021AB30(int, EffVec4 *) asm("func_0021AB30");
-extern "C" float X_modff(float, float *) asm("modff");
-extern "C" void X_render__4Eff0PQ24Eff011RENDERPARAM(...) asm("render__4Eff0PQ24Eff011RENDERPARAM");
 extern "C" void func_0016FDA0(void *, void *);
 void effApplyAmbient(float *);        // unk/Eff0.cpp
 extern "C" float func_0026CB30(float, float);
@@ -143,7 +137,7 @@ struct EffActorView : public EffEntityView {
     char m_pad98[0x84];
     int m_i3r_root;
     int hasRoot() {
-        if (m_i3r_root != 0 && X_I3rRoot__CheckIdString(m_i3r_root) != 0) {
+        if (m_i3r_root != 0 && I3rRoot__CheckIdString((tag_I3rRoot_s *)m_i3r_root) != 0) {
             ror_assert(D_002F2720, 0xF8, D_002F2730);
         }
         return m_i3r_root != 0;
@@ -645,7 +639,7 @@ extern "C" void EffGeneric1_dtor(EffGeneric1 *self, int flags)
     }
     X__$_4Eff0(self, 0);
     if (flags & 1) {
-        return X___builtin_delete(self);
+        return __builtin_delete(self);
     }
 }
 
@@ -763,8 +757,8 @@ extern "C" int liveExec__11EffGeneric1(EffGeneric1 *self)
         if (c->m_type == 4) {
             c->m_u += c->m_du / 60.0f;
             c->m_v += c->m_dv / 60.0f;
-            c->m_u = X_modff(c->m_u, &ipart);
-            c->m_v = X_modff(c->m_v, &ipart);
+            c->m_u = modff(c->m_u, &ipart);
+            c->m_v = modff(c->m_v, &ipart);
         }
         p += c->m_size;
     }
@@ -999,7 +993,7 @@ extern "C" void func_00174C4C(EffGeneric1 *self, float *tag, float u, float v)
         item->y = v;
         int n = func_0022AAB8(p);
         for (idx = 0; idx < n; idx++) {
-            X_func_0021AB30(X_func_0022AAD0(p, idx), item);
+            func_0021AB30(func_0022AAD0(p, idx), &item->x);
         }
         (*p)->m_count++;
     }
@@ -1244,16 +1238,16 @@ extern "C" void EffLight3_dtor(EffLight3 *self, int flags)
         self->m_f350[0] = self->m_f350[1] = self->m_f350[2] = self->m_f350[3] = 1.0f;
         func_0017653C((char *)self);
         self->applyAmbient(1.0f);
-        void *pool = (void *)(&D_00298E08->m_light_pool);
+        DogLightPool *pool = D_00298E08->m_light_pool;
         for (int i = 0; i < 6; i++) {
             for (int j = 0; self->m_entries[i][j][1] != -1; j++) {
-                X_freeID__12DogLightPoolii(pool, i, self->m_entries[i][j][1]);
+                pool->freeID(i, self->m_entries[i][j][1]);
             }
         }
     }
     X__$_4Eff0(self, 0);
     if (flags & 1) {
-        return X___builtin_delete(self);
+        return __builtin_delete(self);
     }
 }
 
@@ -1354,7 +1348,6 @@ struct EffSceneObj_17653C {
     char pad0[0x11C];
     char *f11C;
 };
-extern "C" int X_17653C_22B3D8(char *, char *) asm("func_0022B3D8");
 extern "C" void func_0017653C(char *arg0)
 {
     char buf[0x20];
@@ -1365,7 +1358,7 @@ extern "C" void func_0017653C(char *arg0)
             char *sub = obj + 0x10;
             for (int i = 0; ; i++) {
                 sprintf(buf, "light3_%02d", i);
-                int idx = X_17653C_22B3D8(obj, buf);
+                int idx = func_0022B3D8(obj, buf);
                 if (idx < 0) {
                     break;
                 }
@@ -1404,10 +1397,10 @@ extern "C" int liveExec__12EffFindItem1(EffFindItem1 *self)
     return 1;
 }
 
-extern "C" void render__12EffFindItem1PQ24Eff011RENDERPARAM(EffFindItem1 *self)
+extern "C" void render__12EffFindItem1PQ24Eff011RENDERPARAM(EffFindItem1 *self, EffRenderParam *param)
 {
     if (self->m_phase < 0xFU) {
-        X_render__4Eff0PQ24Eff011RENDERPARAM();
+        render__4Eff0PQ24Eff011RENDERPARAM(self, param);
     }
 }
 

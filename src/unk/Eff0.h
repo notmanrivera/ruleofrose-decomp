@@ -75,6 +75,7 @@ class DogEntityEx;
 // unk/EffBreath2Prim.cpp).
 extern "C" {
 int init__4Eff0P7Eff0Arg(Eff0 *self, Eff0Arg *theArg);    // Eff0::init
+void render__4Eff0PQ24Eff011RENDERPARAM(Eff0 *self, EffRenderParam *theParam);   // Eff0::render
 void func_0016AE00(EffVec3 *theColor, float theDepth);      // the scene's fog applied to theColor at theDepth
 void func_0016FD4C(float (*theMat)[4], float theRot);       // theMat rotated around Z
 float func_0016FF18(DogEntityEx *theCamera, const void *thePos);   // depth of thePos along theCamera's view
