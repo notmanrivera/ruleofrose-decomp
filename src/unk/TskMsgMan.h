@@ -442,8 +442,11 @@ STATIC_ASSERT(sizeof(TskMovie) == 0x80, TskMovie_size);
 class TskSeqEvent : public CmnITask {
 public:
     struct Params {
-        int m_frameMax;
-        float m_colScaleDist;
+        int m_frameMax;                 // +0x00
+        float m_colScaleDist;           // +0x04
+        int m_unk08[2];                 // +0x08
+        tagColParam m_col;              // +0x10: func_001D0EFC fills it; type 0 reads
+                                        // only the two above
     };
 
     int (TskSeqEvent::*m_func)();       // +0x04

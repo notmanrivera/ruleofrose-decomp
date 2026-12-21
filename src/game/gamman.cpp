@@ -5969,7 +5969,6 @@ extern "C" void func_001D0C64(GamMan *arg0, unsigned int arg1, GamColliQuad *arg
 
 // NON_MATCHING: 96/116 differ, 9 relocs differ (size 0x1D0, game 0x1D4), 19 edits
 #ifdef NON_MATCHING
-struct ColTaskParam_D0EFC { int unk00; float unk04; int unk08[2]; tagColParam col; };
 static inline void getColPrm_D0EFC(ObjStat *o, void *theOut) { *(tagColParam *)theOut = o->m_colPrm; }
 extern "C" void func_001F47F0(TskSeqEvent *, int, int, const TskSeqEvent::Params *);
 extern "C" void func_001D0EFC(GamMan *arg0, ACHRstat *arg1, float fparg0, int arg2) {
@@ -5977,27 +5976,27 @@ extern "C" void func_001D0EFC(GamMan *arg0, ACHRstat *arg1, float fparg0, int ar
     int *s2 = &arg1->m_unk3E4;
     func_001D544C(arg0, arg1->m_oid, &sp10, 1);
     if (!arg1->checkFlg(0x08000000)) {
-        tagColParam sp30;
+        tagColParam::Quad sp30;
         getColPrm_D0EFC(arg1, &sp30);
         int flag = 0;
-        if (*(int *)&sp30 != 2 || func_001E7D7C((GamTaskMan *)&D_007A3D80, *s2) != 0) {
+        if (sp30.m_type != 2 || func_001E7D7C((GamTaskMan *)&D_007A3D80, *s2) != 0) {
             flag = 1;
         }
         if (flag == 0) {
-            ((int *)&sp30)[4] = 0;
-            ((int *)&sp30)[1] = 4;
-            arg1->m_colPrm = sp30;
-            ColTaskParam_D0EFC sp60;
-            sp60.unk00 = 0x3C;
-            sp60.unk04 = fparg0;
-            sp60.col = sp30;
+            sp30.m_size = 0.0f;
+            sp30.m_count = 4;
+            arg1->m_colPrm = *(tagColParam *)&sp30;
+            TskSeqEvent::Params sp60;
+            sp60.m_frameMax = 0x3C;
+            sp60.m_colScaleDist = fparg0;
+            sp60.m_col = *(tagColParam *)&sp30;
             if (func_001E7D7C((GamTaskMan *)&D_007A3D80, *s2) != 0) {
                 if (arg2 == 0) {
                     static_cast<TskSeqEvent *>(func_001E79C0(&D_007A3D80, *s2))->set_col_scale_dist(fparg0);
                 }
             } else if (func_001E7D7C((GamTaskMan *)&D_007A3D80, *s2) == 0) {
                 TskSeqEvent *obj = static_cast<TskSeqEvent *>(operator new(sizeof(TskSeqEvent)));
-                func_001F47F0(obj, arg1->m_oid, 0, reinterpret_cast<const TskSeqEvent::Params *>(&sp60));
+                func_001F47F0(obj, arg1->m_oid, 0, &sp60);
                 func_001E71FC(&D_007A3D80, 1, -1, 1, 0, obj, 0, s2, 0x11);
             }
         }
