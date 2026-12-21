@@ -3,6 +3,7 @@
 
 #include "task/cmnitask.h"
 #include "unk/VoiceManager.h"
+#include "unk/SeManager.h"
 
 struct SceneEffParam {
     int m_kind;                 // +0x00
@@ -50,8 +51,8 @@ struct ScenePlay {
     int m_imd_load_chr_num;             // +0x10C
     char m_unk110[0x20];                // +0x110
     unsigned char m_pad130[0x80];
-    unsigned char m_displayMessage[0x90]; // +0x1B0
-    unsigned char m_seManager[0x308];     // +0x240
+    DisplayMessage m_displayMessage;      // +0x1B0
+    SeManager m_seManager;                // +0x240
     VoiceManager m_voiceManager;          // +0x548
     unsigned char m_pad558[0x30];         // +0x558
 

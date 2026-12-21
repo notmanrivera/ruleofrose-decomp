@@ -2,6 +2,7 @@
 #include "unk/DisplayMessage.h"
 #include "sdk/string.h"
 #include "sdk/math.h"
+#include "sdk/libvu0.h"
 // Translated mechanically from m2c drafts: only what matches byte for byte.
 
 int D_002D8F68 = 0;

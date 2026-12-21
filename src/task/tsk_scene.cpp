@@ -31,8 +31,6 @@ extern "C" int func_001BE768(const char *);
 extern MagScene D_006FBD80;
 void printFreeMem();                    // unk/TskCamera.cpp
 extern "C" void func_00139010(MagScene *, int);
-struct DisplayMessage;
-extern "C" void func_001F6DFC(DisplayMessage *, int, int);
 static inline MagScene *getMagScene(MagSystem *s) { return &s->m_scene; }
 static inline void *getEffMan(MagScene *s) { return s->m_eff_man; }
 extern "C" void func_001F764C(ScenePlaySingle *, int, ScenePlayCmd *);
@@ -44,16 +42,6 @@ static inline ScenePlaySingle *make_single(int arg1, ScenePlayCmd *arg2)
 }
 extern "C" int func_001F7788(ScenePlaySingle *, int);
 static inline GamSndMan *getSnd(GamMan *g) { return (GamSndMan *)g->m_snd; }
-extern "C" void func_001F6CB8(DisplayMessage *);
-struct SeManager;
-// From unk/SeManager.h, which can't be included here: its DisplayMessage.h
-// declares sceVu0AddVector differently from sdk/libvu0.h.
-extern "C" void func_001F723C(SeManager *);
-extern "C" void func_001F71B8(SeManager *);
-extern "C" void dtor_9SeManager(SeManager *, int) asm("_$_9SeManager");
-extern "C" void dtor_14DisplayMessage(DisplayMessage *, int) asm("_$_14DisplayMessage");
-extern "C" void __14DisplayMessage(DisplayMessage *);
-extern "C" void __9SeManager(SeManager *);
 extern void *_vt$9ScenePlay[];
 // Not sdk/stdio.h: with it ee-gcc 2.96 segfaulted compiling ~PLScenePlay
 // (2026-12-07; it still did with any one of its declarations removed). The
@@ -170,8 +158,8 @@ extern "C" void func_001F7C0C(ScenePlaySingle *self)
 extern "C" void func_001F7D54(ScenePlay *self, int arg1)
 {
     self->m_vtable = _vt$9ScenePlay;
-    __14DisplayMessage((DisplayMessage *)self->m_displayMessage);
-    __9SeManager((SeManager *)self->m_seManager);
+    __14DisplayMessage(&self->m_displayMessage);
+    __9SeManager(&self->m_seManager);
     func_001F73D4(&self->m_voiceManager);
     self->init();
     self->m_unk3C = arg1;
@@ -188,8 +176,6 @@ ScenePlay::~ScenePlay()
     self->m_vtable = _vt$9ScenePlay;
     self->term();
     VoiceManager__vfunc_01(&self->m_voiceManager, 2);
-    dtor_9SeManager((SeManager *)self->m_seManager, 2);
-    dtor_14DisplayMessage((DisplayMessage *)self->m_displayMessage, 2);
 }
 
 void ScenePlay::init()
@@ -199,7 +185,7 @@ void ScenePlay::init()
 void ScenePlay::term()
 {
     ScenePlay *self = this;
-    func_001F723C((SeManager *)self->m_seManager);
+    func_001F723C(&self->m_seManager);
     printFreeMem();
     for (int i = 0; i < self->m_imd_load_chr_num; i++) {
         func_00139010(getMagScene(&D_006E9840), self->m_imd_load_chr_id[i]);
@@ -213,7 +199,7 @@ void ScenePlay::term()
         func_0017756C((EffMan *)(getEffMan(&D_006FBD80)), self->m_camera_eff_id);
         self->m_camera_eff_id = -1;
     }
-    func_001F6DFC((DisplayMessage *)self->m_displayMessage, -1, 0);
+    func_001F6DFC(&self->m_displayMessage, -1, 0);
 }
 
 extern "C" void func_001F7F68(ScenePlay *self, int arg1, ScenePlayCmd *arg2, int arg3)
@@ -303,8 +289,8 @@ int ScenePlay::exec(int, int, void *)
     if (--self->m_unk34 <= 0) {
         return 1;
     }
-    func_001F6CB8((DisplayMessage *)self->m_displayMessage);
-    func_001F71B8((SeManager *)self->m_seManager);
+    func_001F6CB8(&self->m_displayMessage);
+    func_001F71B8(&self->m_seManager);
     func_001F7610(&self->m_voiceManager);
     return 0;
 }

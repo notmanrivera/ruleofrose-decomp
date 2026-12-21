@@ -35,7 +35,6 @@ extern int _vt$14DisplayMessage;
 extern "C" {
 
 int rand(void);
-void sceVu0AddVector(float *, float *, const float *);
 float func_00217F10(float, float);
 
 void func_001331F4(MagScene *, int, int, int, int, int, float);
