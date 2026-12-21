@@ -102,7 +102,6 @@ extern "C" {
 
 // External functions called by game/gamstat.cpp (declared once with real types).
 int func_0017D298(SctLayer *, SctPathReq *);
-float func_0017DD5C(float, SctLayer *, int, float *);
 int func_0017DED0(SctLayer *, int, float *, float);
 int func_001C6C98(GamMan *);
 void func_001C845C(GamMan *);

@@ -39,7 +39,6 @@ extern "C" int func_0017CCE8(SctLayer *self, int cellId, const float *pos, float
 extern "C" int func_0017CE74(SctLayer *self, const float *pos, int startGroup, float margin);
 extern "C" int func_0017CF0C(SctLayer *self, int startGroup, int endGroup, SctGroupPath *outPath);
 extern "C" void func_0017D35C(SctLayer *self, SctCellSearchArg *arg);
-extern "C" float func_0017DD5C(SctLayer *self, int cellId, const float *pos, float margin);
 extern "C" SctArea *func_0017E3D8(SctLayer *self, const char *name);
 extern "C" void func_0017E540(WrdSrv *self);
 extern "C" int func_0017E798(WrdSrv *self, WrdHeader *hdr, int copy);
@@ -247,7 +246,7 @@ extern "C" SctCell *func_0017CB50(SctLayer *self, int groupId, const float *pos,
 
 extern "C" int func_0017CC68(SctLayer *self, SctCell *cell, const float *pos, float tolY, float margin)
 {
-    float h = func_0017DD5C(self, cell->m_id, pos, margin);
+    float h = func_0017DD5C(margin, self, cell->m_id, pos);
     if (h == 100000.0f) {
         return 0;
     }
@@ -743,7 +742,7 @@ static inline float sctCellHeight(const SctCell *cell, const float *pos)
     return y;
 }
 
-extern "C" float func_0017DD5C(SctLayer *self, int cellId, const float *pos, float margin)
+extern "C" float func_0017DD5C(float margin, SctLayer *self, int cellId, const float *pos)
 {
     if (func_0017CCE8(self, cellId, pos, margin) == 0) {
         return 100000.0f;

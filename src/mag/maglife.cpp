@@ -13,7 +13,7 @@ extern const char D_002E9598[];     // "mag/maglife.cpp"
 extern const char D_002E95E8[];     // "m_actor"
 extern const char D_002E95F0[];     // "theState >= 0"
 
-extern "C" float func_0017DD5C(float, SctLayer *, int, DogVector *);
+// (func_0017DD5C comes from unk/WrdSrv.h; this line keeps the __LINE__s.)
 extern "C" float func_00133454(MagScene *, DogModelHit *, DogVector *,
                                DogVector *, int);
 void vecDirToRot(float *, float *);
@@ -78,7 +78,7 @@ extern "C" int func_00119B60(MagLifeControlChara *self, DogVector *theOut,
         if (sector->m_flags & 0x20000) {
             float h = func_0017DD5C(0.0f,
                                     &self->m_scene->m_sctMap.m_layers[0],
-                                    sector->m_id, &v);
+                                    sector->m_id, (const float *)&v);
             float diff = h - v.m_y;
             if (diff > 10.0f)
                 return 3;
