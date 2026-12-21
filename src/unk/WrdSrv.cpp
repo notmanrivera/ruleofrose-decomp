@@ -5,6 +5,21 @@
 #include "utl/filereader.h"
 #include "sdk/string.h"
 #include "sdk/stdio.h"
+struct SctCellQueueHalf {
+    int m_cells[8];
+};
+struct SctCellQueue {
+    SctCellQueueHalf m_lo;
+    SctCellQueueHalf m_hi;
+    int m_count;
+};
+struct SctCellSearchState {
+    int m_groupId;
+    int m_endCellId;
+    SctCellQueue m_in;
+    SctCellQueue m_out;
+};
+extern const int D_00298E20[8][6];
 
 #define M2C_FIELD(expr, type, offset) (*(type)((char *)(expr) + (offset)))
 
@@ -449,24 +464,7 @@ extern "C" int func_0017D298(SctLayer *self, SctPathReq *req)
 
 // NON_MATCHING: 54/179 differ (size 0x2CC, game 0x2D0), 34 edits
 #ifdef NON_MATCHING
-struct SctCellQueueHalf {
-    int m_cells[8];
-};
-
-struct SctCellQueue {
-    SctCellQueueHalf m_lo;
-    SctCellQueueHalf m_hi;
-    int m_count;
-};
-
-struct SctCellSearchState {
-    int m_groupId;
-    int m_endCellId;
-    SctCellQueue m_in;
-    SctCellQueue m_out;
-};
-
-extern "C" int func_0017D62C(int, int);
+extern "C" int func_0017D62C(SctLayer *self, SctCellSearchState *state);
 extern "C" int func_0017D9AC(int, int);
 extern "C" void func_0017DFF0(SctLayer *self, SctGroupPath *path);
 
@@ -497,7 +495,7 @@ extern "C" void func_0017D35C(SctLayer *self, SctCellSearchArg *arg)
         i++;
         state.m_groupId = (*gp)->m_id;
         gp++;
-        if (func_0017D62C((int)self, (int)&state) == 0) {
+        if (func_0017D62C(self, &state) == 0) {
             found = 0;
             break;
         }
@@ -533,75 +531,71 @@ count_check:
 INCLUDE_ASM("asm/nonmatchings/unk/WrdSrv", func_0017D35C);
 #endif
 
-// NON_MATCHING: 162/221 differ, 1 reloc differs (size 0x374, game 0x380), 110 edits
-#ifdef NON_MATCHING
-struct NeighborD62C { int data[6]; };
-extern NeighborD62C D_00298E20[];
-extern "C" void *D62C_set(void *, int, unsigned int) asm("memset");
-extern "C" void *D62C_copy(void *, const void *, unsigned int) asm("memcpy");
-extern "C" int func_0017D62C(int object, int state)
+extern "C" int func_0017D62C(SctLayer *self, SctCellSearchState *state)
 {
-    register int arg0 PS2_REG("$19") = object;
-    register int arg1 PS2_REG("$17") = state;
     int lists[2][32];
     int counts[2];
-    register int *count PS2_REG("$16") = counts;
-    register int best PS2_REG("$18") = 0;
-    D62C_set(count, 0, 8);
-    D62C_copy(lists, (void *)(arg1 + 8), M2C_FIELD(arg1, int *, 0x48) * 4);
-    M2C_FIELD(arg1, int *, 0x8C) = 0;
-    count[0] = M2C_FIELD(arg1, int *, 0x48);
+    int *count = counts;
+    SctCell *best = 0;
+
+    memset(count, 0, sizeof(counts));
+    memcpy(lists, &state->m_in, state->m_in.m_count * 4);
+    count[0] = state->m_in.m_count;
+    state->m_out.m_count = 0;
+
     int current = 0;
     do {
         int n = 0;
-        if (count[current] > 0) {
+        if (counts[current] > 0) {
             do {
-                int node = M2C_FIELD(arg0, int *, 0xC) + lists[current][n] * 0x90;
-                int *edges = M2C_FIELD(node, int **, 0x88);
+                SctCell *node = &self->m_cells[lists[current][n]];
+                const int *edges = node->m_edgeOrder;
                 if (*edges != -1) {
                     do {
-                        int bounds = node + 0xC;
                         int edge = *edges;
-                        int next = M2C_FIELD(bounds + edge * 4, int *, 0x30);
+                        int next = node->m_neighbor[edge];
                         if (next != -1) {
-                            int other = M2C_FIELD(arg0, int *, 0xC) + next * 0x90;
-                            int group = M2C_FIELD(other, int *, 4);
-                            if (group == M2C_FIELD(node, int *, 4) || group == M2C_FIELD(arg1, int *, 0)) {
-                                int flags = M2C_FIELD(other, int *, 0x7C);
+                            SctCell *other = &self->m_cells[next];
+                            int group = other->m_groupId;
+                            if (group == node->m_groupId || group == state->m_groupId) {
+                                int flags = other->m_searchFlg;
                                 int visited = flags & 0x80000000;
-                                if (visited == 0 || !(M2C_FIELD(other, float *, 0x80) <= M2C_FIELD(node, float *, 0x80) + M2C_FIELD(bounds + edge * 4, float *, 0x50))) {
-                                    if (M2C_FIELD(other, int *, 8) & 4) {
-                                        M2C_FIELD(other, int *, 0x7C) = flags | 0x80000000;
-                                        if (best == 0 || M2C_FIELD(node, float *, 0x80) < M2C_FIELD(best, float *, 0x80)) best = node;
+                                if (visited == 0 || !(other->m_dist <= node->m_dist + node->m_edgeCost[edge])) {
+                                    if (other->m_flags & 4) {
+                                        other->m_searchFlg = flags | 0x80000000;
+                                        if (best == 0 || node->m_dist < best->m_dist) {
+                                            best = node;
+                                        }
                                     } else {
-                                        int alternate;
-                                        if (group == M2C_FIELD(arg1, int *, 0)) {
+                                        if (group == state->m_groupId) {
                                             if (visited == 0) {
-                                                int count = M2C_FIELD(arg1, int *, 0x8C);
-                                                M2C_FIELD(arg1 + count * 4, int *, 0x4C) = M2C_FIELD(other, int *, 0);
-                                                M2C_FIELD(arg1, int *, 0x8C) = count + 1;
+                                                state->m_out.m_lo.m_cells[state->m_out.m_count++] = other->m_id;
                                             }
                                             goto update_node;
                                         }
                                         int i;
-                                        for (i = 0; i < count[current]; i++) {
-                                            if (lists[current][i] == M2C_FIELD(other, int *, 0)) break;
+                                        for (i = 0; i < counts[current]; i++) {
+                                            if (lists[current][i] == other->m_id) {
+                                                break;
+                                            }
                                         }
-                                        if (i >= count[current]) {
-                                            alternate = current ^ 1;
-                                            for (i = 0; i < count[alternate]; i++) {
-                                                if (lists[alternate][i] == M2C_FIELD(other, int *, 0)) break;
+                                        if (i >= counts[current]) {
+                                            current ^= 1;
+                                            for (i = 0; i < counts[current]; i++) {
+                                                if (lists[current][i] == other->m_id) {
+                                                    break;
+                                                }
                                             }
-                                            if (i == count[alternate]) {
-                                                lists[alternate][i] = M2C_FIELD(other, int *, 0);
-                                                count[alternate] = i + 1;
+                                            if (i == counts[current]) {
+                                                lists[current][i] = other->m_id;
+                                                counts[current] = i + 1;
                                             }
-                                            current = alternate ^ 1;
+                                            current ^= 1;
 update_node:
-                                            M2C_FIELD(other, int *, 0x7C) = M2C_FIELD(other, int *, 0x7C) | 0x80000000;
-                                            M2C_FIELD(other, float *, 0x80) = M2C_FIELD(node, float *, 0x80) + M2C_FIELD(bounds + *edges * 4, float *, 0x50);
-                                            M2C_FIELD(other, int *, 0x84) = M2C_FIELD(node, int *, 0);
-                                            M2C_FIELD(other, NeighborD62C **, 0x88) = &D_00298E20[*edges];
+                                            other->m_searchFlg |= 0x80000000;
+                                            other->m_dist = node->m_dist + node->m_edgeCost[*edges];
+                                            other->m_prev = node->m_id;
+                                            other->m_edgeOrder = D_00298E20[*edges];
                                         }
                                     }
                                 }
@@ -611,22 +605,18 @@ update_node:
                     } while (*edges != -1);
                 }
                 n++;
-            } while (n < count[current]);
+            } while (n < counts[current]);
         }
-        int previous = current;
+        counts[current] = 0;
         current ^= 1;
-        count[previous] = 0;
-    } while (count[current] > 0);
-    int result = 1;
-    if (M2C_FIELD(arg1, int *, 0x8C) <= 0) {
-        result = 0;
-        M2C_FIELD(arg1, int *, 4) = M2C_FIELD(best, int *, 0);
+    } while (counts[current] > 0);
+
+    if (state->m_out.m_count > 0) {
+        return 1;
     }
-    return result;
+    state->m_endCellId = best->m_id;
+    return 0;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/unk/WrdSrv", func_0017D62C);
-#endif
 
 // NON_MATCHING: 161/230 differ (size 0x398, game 0x3B0), 141 edits
 #ifdef NON_MATCHING
