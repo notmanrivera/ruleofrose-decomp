@@ -3197,14 +3197,12 @@ extern "C" void func_001AF578(MnuItem *arg0, int arg1)
     func_001AF5E0((MnuItem *)arg0);
 }
 
-// NON_MATCHING: 2/210 differ, 2 edits
-#ifdef NON_MATCHING
 extern MnuColor D_002B8838;
 extern char D_002B88F8[12][3];
 extern const char D_002FAEB0[];
 extern "C" void func_001AF5E0(MnuItem *menu)
 {
-    register MnuItem *self PS2_REG("$18") = menu;
+    MnuItem *self = menu;
     MnuRpkInitEnt init[2];
     int slot = 0;
     int frame = 0x3D;
@@ -3219,7 +3217,7 @@ extern "C" void func_001AF5E0(MnuItem *menu)
         init[1].m_id = -1;
         int sprite = slot + 0x30;
         init[0].m_id = sprite;
-        register GamItem *item2 PS2_REG("$4") = self->m_slots[slot];
+        GamItem *item2 = self->m_slots[slot];
         if (item2->m_uid == 0xA00) {
             init[0].m_iconId = func_001AF4FC(self, 0xB3B);
         } else {
@@ -3283,9 +3281,6 @@ extern "C" void func_001AF5E0(MnuItem *menu)
         slot++;
     } while (slot < 12);
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/unk/001A6830", func_001AF5E0);
-#endif
 
 // NON_MATCHING: 368/391 differ, 38 relocs differ (size 0x61C, game 0x634), 120 edits
 #ifdef NON_MATCHING
