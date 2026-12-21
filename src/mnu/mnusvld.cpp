@@ -928,14 +928,14 @@ extern "C" int func_001A7060(int arg0)
 }
 
 
-// NON_MATCHING: 155/229 differ, 14 relocs differ (size 0x394, game 0x390), 37 edits
+// NON_MATCHING: 160/229 differ, 14 relocs differ (size 0x394, game 0x390), 27 edits
 #ifdef NON_MATCHING
 static inline int svldYear(const McdMan *card, int idx) { unsigned short ret = 0; if (idx < card->m_dirCount) { ret = card->m_dir[idx]._Modify.Year; } return ret; }
-static inline unsigned char svldMonth(const McdMan *card, int idx) { unsigned char ret = 0; if (idx < card->m_dirCount) { ret = card->m_dir[idx]._Modify.Month; } return ret; }
-static inline unsigned char svldDay(const McdMan *card, int idx) { unsigned char ret = 0; if (idx < card->m_dirCount) { ret = card->m_dir[idx]._Modify.Day; } return ret; }
-static inline unsigned char svldHour(const McdMan *card, int idx) { unsigned char ret = 0; if (idx < card->m_dirCount) { ret = card->m_dir[idx]._Modify.Hour; } return ret; }
-static inline unsigned char svldMin(const McdMan *card, int idx) { unsigned char ret = 0; if (idx < card->m_dirCount) { ret = card->m_dir[idx]._Modify.Min; } return ret; }
-static inline unsigned char svldSec(const McdMan *card, int idx) { unsigned char ret = 0; if (idx < card->m_dirCount) { ret = card->m_dir[idx]._Modify.Sec; } return ret; }
+static inline unsigned char svldMonth(const McdMan *card, int idx) { if (idx >= card->m_dirCount) { return 0; } return card->m_dir[idx]._Modify.Month; }
+static inline unsigned char svldDay(const McdMan *card, int idx) { if (idx >= card->m_dirCount) { return 0; } return card->m_dir[idx]._Modify.Day; }
+static inline unsigned char svldHour(const McdMan *card, int idx) { if (idx >= card->m_dirCount) { return 0; } return card->m_dir[idx]._Modify.Hour; }
+static inline unsigned char svldMin(const McdMan *card, int idx) { if (idx >= card->m_dirCount) { return 0; } return card->m_dir[idx]._Modify.Min; }
+static inline unsigned char svldSec(const McdMan *card, int idx) { if (idx >= card->m_dirCount) { return 0; } return card->m_dir[idx]._Modify.Sec; }
 struct SvldClock { unsigned char stat, second, minute, hour, pad, day, month, year; };
 extern "C" int atoi(const char *);
 extern "C" void sceScfGetLocalTimefromRTC(SvldClock *);
