@@ -2735,30 +2735,16 @@ extern "C" int func_001C854C(GamMan *self)
     return -1;
 }
 
-// NON_MATCHING: 18/25 differ (size 0x64, game 0x6C), 9 edits
-#ifdef NON_MATCHING
 extern "C" void func_001C8598(GamMan *self, unsigned short uid, int)
 {
     self->m_equipItemP = 0;
-    int index = 0;
-    do {
-        register unsigned int address PS2_REG("$7") = offsetof(GamMan, m_itemHave);
-        address += reinterpret_cast<unsigned int>(self);
-        register int stride PS2_REG("$8") = index * sizeof(GamItem);
-        register GamItem *first PS2_REG("$2") = reinterpret_cast<GamItemHave *>(address)->m_begin;
-        ++index;
-        register GamItem *item PS2_REG("$3") =
-            reinterpret_cast<GamItem *>(reinterpret_cast<char *>(first) + stride);
-        if (item->m_uid == uid) {
-            self->m_equipItemP = item;
-            register GamItem *selected PS2_REG("$2") = item;
-            self->m_equipNum = selected->m_num;
+    for (int i = 0; i < 12; i++) {
+        if (itemAt_8AE8(self->getItemHavePtr()->m_begin, i * sizeof(GamItem))->m_uid == uid) {
+            self->m_equipItemP = itemAt_8AE8(self->getItemHavePtr()->m_begin, i * sizeof(GamItem));
+            self->m_equipNum = itemAt_8AE8(self->getItemHavePtr()->m_begin, i * sizeof(GamItem))->m_num;
         }
-    } while (index < 12);
+    }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/gamman", func_001C8598);
-#endif
 
 // NON_MATCHING: 53/53 differ (size 0xD4, game 0x108), 107 edits
 #ifdef NON_MATCHING
