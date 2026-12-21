@@ -7,8 +7,10 @@
 struct FntDataHdr {
     int m_unk00;                        // +0x00
     int m_unk04;                        // +0x04
-    unsigned char m_unk08[3];           // +0x08..+0x0A
-    unsigned char m_flags0B;            // +0x0B
+    union {                             // +0x08: read as a word (func_001BFFCC) and
+        unsigned int m_flags;           // its top byte alone (func_001BEBEC)
+        unsigned char m_flagBytes[4];
+    };
     unsigned short m_glyphCount;        // +0x0C
     unsigned char m_cellW;              // +0x0E
     unsigned char m_cellH;              // +0x0F

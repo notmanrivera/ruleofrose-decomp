@@ -472,11 +472,11 @@ extern "C" void func_001BEBEC(FntCanvas *arg0, FntDataHdr *arg1)
     arg0->m_fntBpp = arg1->m_bpp;
     int count = arg1->m_glyphCount;
     arg0->m_glyphCount = count;
-    if (arg1->m_flags0B & 2) {
+    if (arg1->m_flagBytes[3] & 2) {
         arg0->m_glyphCount = count - 0x1130;
     }
     FntDataHdr *p = arg0->m_fnt;
-    if (p->m_flags0B & 4) {
+    if (p->m_flagBytes[3] & 4) {
         arg0->m_glyphCount = arg0->m_glyphCount - 0xDE0;
     }
     arg0->m_codeTbl = 0;
@@ -928,7 +928,7 @@ extern "C" int func_001BFFCC(FntCanvas *arg0, int arg1)
 {
     short key = arg1;
 
-    if (*(int *)&arg0->m_fnt->m_unk08[0] & 0x06000000) {
+    if (arg0->m_fnt->m_flags & 0x06000000) {
         if ((unsigned short)arg1 > 0x813F) {
             int ret = func_001C0534(arg0, (unsigned short)arg1);
             if (ret >= 0) {
