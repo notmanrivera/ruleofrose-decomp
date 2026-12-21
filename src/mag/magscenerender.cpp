@@ -388,6 +388,12 @@ INCLUDE_RODATA("asm/nonmatchings/mag/magscenerender", D_002EE1D0);
 
 // NON_MATCHING: 112/174 differ, 1 reloc differs (size 0x2B8, game 0x2D4), 11 edits
 #ifdef NON_MATCHING
+static inline bool skipsTransparency(int flag, int trans)
+{
+    if ((flag >> 3) & 1) return trans == 0;
+    return trans != 0;
+}
+
 extern "C" int func_0013B2AC(MagScene *scene, int *theNumChild, MagSceneSortItem *theArray, int theMax, int theTransparent)
 {
     ((theArray) ? (void)0 : ror_assert(D_002EDFD0, 0x6E6, D_002EE1D0));
@@ -400,10 +406,7 @@ extern "C" int func_0013B2AC(MagScene *scene, int *theNumChild, MagSceneSortItem
     for (; i < 128; i++, flg++) {
         DogActor *actor = scene->getActor(i);
         if (isAliveModel2EE(actor)) {
-            bool skip = ((*flg >> 3) & 1) ? !trans : trans;
-            if (skip) {
-                continue;
-            }
+            if (skipsTransparency(*flg, trans)) continue;
             {
                 DogEntityEx *parent = actor->getParent();
                 if (parent && ((DogActor *)parent)->isHide()) {
@@ -427,7 +430,8 @@ extern "C" int func_0013B2AC(MagScene *scene, int *theNumChild, MagSceneSortItem
                         if (dist < 0.0f) {
                             dist = 0.0f;
                         }
-                        theArray[count].m_key |= (unsigned short)(int)(65535.0f - dist);
+                        unsigned short depth = (int)(65535.0f - dist);
+                        theArray[count].m_key |= depth;
                     } else {
                         theArray[count].m_key = 0;
                     }
