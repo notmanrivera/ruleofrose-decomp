@@ -1,0 +1,1 @@
+Near miss func_002107AC (1 edit): arg0<<2 is CSE'd across the arg1 != 1 branches; recompute the shift in each branch from a copy declared inside it (int k = arg0;), or write arg0 * 4 in one branch only.

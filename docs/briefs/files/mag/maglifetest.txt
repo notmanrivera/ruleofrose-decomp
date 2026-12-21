@@ -1,0 +1,1 @@
+Near miss MagLifeNoise__vfunc_06 (4 edits): the zero stores come after the q stores; move the initialisations.

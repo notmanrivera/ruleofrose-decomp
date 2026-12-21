@@ -1,0 +1,1 @@
+Near miss func_00156620 (2 edits): a word store and a byte store are swapped; reorder them, or write the byte first through a char * alias.

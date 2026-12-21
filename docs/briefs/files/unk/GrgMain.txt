@@ -1,0 +1,1 @@
+Near miss func_00153E40 (2 edits): placement of the sb m_unk234 = 1 store; move it among its neighbours.

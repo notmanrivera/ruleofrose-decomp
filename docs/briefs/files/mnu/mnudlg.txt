@@ -1,0 +1,1 @@
+Near miss func_001A2B14 (2 edits): addiu step=1 and lw *cursor are swapped; put the step constant in a local declared before the cursor read.

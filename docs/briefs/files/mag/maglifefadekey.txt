@@ -1,0 +1,1 @@
+Near miss MagLifeFader__vfunc_02 (5 edits): the next/-1 constants are swapped; try which constant is named first.

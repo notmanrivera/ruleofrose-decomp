@@ -1,0 +1,1 @@
+Near miss func_0012AB20 (2 edits, exact size and relocations): the last two stores are swapped; reorder them, or write them through a struct copy.

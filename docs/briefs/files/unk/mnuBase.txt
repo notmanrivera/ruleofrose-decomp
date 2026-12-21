@@ -1,0 +1,1 @@
+Near miss func_00191DC8 (3 edits): the D_0029BB70[arg1] hi16 load comes before the jal; load the entry into a local before the call, and try the extern as an array vs a pointer.

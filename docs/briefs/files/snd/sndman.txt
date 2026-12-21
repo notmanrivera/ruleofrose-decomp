@@ -1,0 +1,1 @@
+Near misses func_0017FA90 (3 edits) and func_0017FAC4 (6): the game is 4-8 bytes larger, a redundant daddu x,y,zero in the beqz delay slot: ee-gcc 2.96 emits that to copy a 64-bit value, so make the copied local unsigned long (64-bit on the EE) or pass it through u_long.

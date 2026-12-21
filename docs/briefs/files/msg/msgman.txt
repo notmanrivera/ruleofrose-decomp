@@ -1,0 +1,1 @@
+Near miss func_00184F2C (2 edits): the second-byte load comes after the pointer advance; read both bytes before p++ (c0 = p[0]; c1 = p[1]; p += 2;), or the reverse, *p++ twice.

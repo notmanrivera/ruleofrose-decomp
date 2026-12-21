@@ -219,7 +219,7 @@ typedef struct I3mRoot {
     unsigned short m_unk12;
     unsigned short m_nodeCount;
     unsigned short m_unk16;
-    float m_unk18; /* Length in frames. */
+    float m_unk18; /* Length in seconds: the last key's time (docs/formats/i3m.md). */
     I3mNode *m_nodes;
     unsigned int m_unk20;
     const float *m_unk24;

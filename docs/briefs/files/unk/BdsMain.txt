@@ -1,0 +1,1 @@
+Near miss func_0014A450: Address-form pattern (Duet's review 2026-12-21): when the diff is the order ee-gcc builds base + offsetof(member) + index * size, try (&X->m[0])[i], a T *m = X->m; hoisted before the first use, or *(T *)((char *)X + offsetof(S, m) + i * sizeof(T)) with the two terms in either order; for a global array D[i].f try (&D[0] + i)->f or (&D[i])->f.

@@ -1,0 +1,1 @@
+Near miss processPad__19MagLifeMenuSpecial2RC6BedPad (2 edits): mfhi/negu for the middle digit lands in a3 not a1; drop the $7 pin and compute the digits in the order hundreds, units, tens.
