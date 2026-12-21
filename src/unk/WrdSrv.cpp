@@ -457,7 +457,7 @@ extern "C" int func_0017D298(SctLayer *self, SctPathReq *req)
 // NON_MATCHING: 54/179 differ (size 0x2CC, game 0x2D0), 34 edits
 #ifdef NON_MATCHING
 extern "C" int func_0017D62C(SctLayer *self, SctCellSearchState *state);
-extern "C" int func_0017D9AC(int, int);
+extern "C" int func_0017D9AC(SctLayer *self, SctCellSearchState *state);
 extern "C" void func_0017DFF0(SctLayer *self, SctGroupPath *path);
 
 extern "C" void func_0017D35C(SctLayer *self, SctCellSearchArg *arg)
@@ -498,7 +498,7 @@ extern "C" void func_0017D35C(SctLayer *self, SctCellSearchArg *arg)
 
     if (found != 0) {
         state.m_endCellId = arg->m_endCellId;
-        func_0017D9AC((int)self, (int)&state);
+        func_0017D9AC(self, &state);
     }
 
     arg->m_outPath->m_count = 1;
@@ -610,67 +610,73 @@ update_node:
     return 0;
 }
 
-// NON_MATCHING: 161/230 differ (size 0x398, game 0x3B0), 141 edits
+// NON_MATCHING: 181/237 differ, 1 reloc differs (size 0x3B4, game 0x3B0), 32 edits
 #ifdef NON_MATCHING
-struct NeighborD9AC { int data[6]; };
-extern NeighborD9AC D9AC_neighbors[] asm("D_00298E20");
-extern "C" void *D9AC_zero(void *, int, unsigned int) asm("memset");
-extern "C" void *D9AC_copy(void *, const void *, unsigned int) asm("memcpy");
-extern "C" int func_0017D9AC(int arg0, int arg1)
+extern "C" int func_0017D9AC(SctLayer *self, SctCellSearchState *state)
 {
-    int lists[64];
+    int lists[2][32];
     int counts[2];
-    register int *countPtr PS2_REG("$16") = counts;
-    int *starts = (int *)(arg1 + 8);
-    D9AC_zero(countPtr, 0, 8);
-    D9AC_copy(lists, starts, M2C_FIELD(arg1, int *, 0x48) * 4);
-    M2C_FIELD(arg1, int *, 0x8C) = 0;
-    register int best PS2_REG("$14") = 0;
-    countPtr[0] = M2C_FIELD(arg1, int *, 0x48);
-    register int current PS2_REG("$9") = 0;
-    register int reached PS2_REG("$15") = 0;
+    int *count = counts;
+
+    memset(count, 0, sizeof(counts));
+    memcpy(lists, &state->m_in, state->m_in.m_count * 4);
+    count[0] = state->m_in.m_count;
+    state->m_out.m_count = 0;
+    register SctCell *best PS2_REG("$14") = 0;
+
+    int current = 0;
+    int reached = 0;
     do {
         register int n PS2_REG("$12") = 0;
-        if (countPtr[current] > 0) {
+        if (counts[current] > 0) {
             do {
-                int node = M2C_FIELD(arg0, int *, 0xC) + lists[(current << 5) + n] * 0x90;
-                if (M2C_FIELD(node, int *, 0) == M2C_FIELD(arg1, int *, 4)) reached = 1;
-                else {
-                    int *edges = M2C_FIELD(node, int **, 0x88);
+                register SctCell *node PS2_REG("$7") = &self->m_cells[lists[current][n]];
+                if (node->m_id == state->m_endCellId) {
+                    reached = 1;
+                } else {
+                    const int *edges = node->m_edgeOrder;
                     while (*edges != -1) {
-                        int bounds = node + 0xC;
                         int edge = *edges;
-                        int next = M2C_FIELD(bounds + edge * 4, int *, 0x30);
+                        int next = node->m_neighbor[edge];
                         if (next != -1) {
-                            int other = M2C_FIELD(arg0, int *, 0xC) + next * 0x90;
-                            if (M2C_FIELD(other, int *, 4) == M2C_FIELD(node, int *, 4)) {
-                                int flags = M2C_FIELD(other, int *, 0x7C);
-                                if (flags >= 0 || !(M2C_FIELD(other, float *, 0x80) <= M2C_FIELD(node, float *, 0x80) + M2C_FIELD(bounds + edge * 4, float *, 0x50))) {
-                                    M2C_FIELD(other, int *, 0x7C) = flags | 0x80000000;
-                                    int id = M2C_FIELD(other, int *, 0);
-                                    M2C_FIELD(other, float *, 0x80) = M2C_FIELD(node, float *, 0x80) + M2C_FIELD(bounds + *edges * 4, float *, 0x50);
-                                    M2C_FIELD(other, int *, 0x84) = M2C_FIELD(node, int *, 0);
-                                    M2C_FIELD(other, NeighborD9AC **, 0x88) = &D9AC_neighbors[*edges];
-                                    int target = M2C_FIELD(arg1, int *, 4);
-                                    if (M2C_FIELD(other, int *, 8) & 4) {
-                                        if (best == 0 || M2C_FIELD(node, float *, 0x80) < M2C_FIELD(best, float *, 0x80)) best = node;
-                                        if (id == target) break;
-                                    } else {
-                                        if (id == target) { reached = 1; break; }
-                                        int i;
-                                        for (i = 0; i < countPtr[current]; i++) {
-                                            if (lists[(current << 5) + i] == id) break;
+                            SctCell *other = &self->m_cells[next];
+                            if (other->m_groupId == node->m_groupId) {
+                                int flags = other->m_searchFlg;
+                                if (flags >= 0 || !(other->m_dist <= node->m_dist + node->m_edgeCost[edge])) {
+                                    other->m_searchFlg = flags | 0x80000000;
+                                    other->m_dist = node->m_dist + node->m_edgeCost[*edges];
+                                    other->m_prev = node->m_id;
+                                    other->m_edgeOrder = D_00298E20[*edges];
+                                    if (other->m_flags & 4) {
+                                        if (best == 0 || node->m_dist < best->m_dist) {
+                                            best = node;
                                         }
-                                        if (i >= countPtr[current]) {
-                                            int alternate = current ^ 1;
-                                            for (i = 0; i < countPtr[alternate]; i++) {
-                                                if (lists[(alternate << 5) + i] == M2C_FIELD(other, int *, 0)) break;
+                                        if (other->m_id == state->m_endCellId) {
+                                            break;
+                                        }
+                                    } else {
+                                        if (other->m_id == state->m_endCellId) {
+                                            reached = 1;
+                                            break;
+                                        }
+                                        int i;
+                                        for (i = 0; i < counts[current]; i++) {
+                                            if (lists[current][i] == other->m_id) {
+                                                break;
                                             }
-                                            if (i == countPtr[alternate]) {
-                                                lists[(alternate << 5) + i] = M2C_FIELD(other, int *, 0);
-                                                countPtr[alternate] = i + 1;
+                                        }
+                                        if (i >= counts[current]) {
+                                            current ^= 1;
+                                            for (i = 0; i < counts[current]; i++) {
+                                                if (lists[current][i] == other->m_id) {
+                                                    break;
+                                                }
                                             }
-                                            current = alternate ^ 1;
+                                            if (i == counts[current]) {
+                                                lists[current][i] = other->m_id;
+                                                counts[current] = i + 1;
+                                            }
+                                            current ^= 1;
                                         }
                                     }
                                 }
@@ -680,33 +686,37 @@ extern "C" int func_0017D9AC(int arg0, int arg1)
                     }
                 }
                 n++;
-            } while (n < countPtr[current]);
+            } while (n < counts[current]);
         }
-        int previous = current;
+        counts[current] = 0;
         current ^= 1;
-        countPtr[previous] = 0;
-    } while (countPtr[current] > 0);
-    int result = 1;
-    if (reached == 0) {
-        int id;
-        if (best == 0) {
-            int n = 1;
-            int count = M2C_FIELD(arg1, int *, 0x48);
-            int base = M2C_FIELD(arg0, int *, 0xC);
-            int selected = base + M2C_FIELD(arg1, int *, 8) * 0x90;
-            if (count > 1) {
-                do {
-                    int candidate = starts[n] * 0x90 + base;
-                    n++;
-                    if (M2C_FIELD(candidate, float *, 0x80) < M2C_FIELD(selected, float *, 0x80)) selected = candidate;
-                } while (n < count);
-            }
-            id = M2C_FIELD(selected, int *, 0);
-        } else id = M2C_FIELD(best, int *, 0);
-        M2C_FIELD(arg1, int *, 4) = id;
-        result = 0;
+    } while (counts[current] > 0);
+
+    if (reached != 0) {
+        return 1;
     }
-    return result;
+
+    register int id PS2_REG("$2");
+    if (best != 0) {
+        id = best->m_id;
+    } else {
+        register int n PS2_REG("$12") = 1;
+        int count = state->m_in.m_count;
+        SctCell *cells = self->m_cells;
+        SctCell *selected = &cells[state->m_in.m_lo.m_cells[0]];
+        if (n < count) {
+            do {
+                SctCell *candidate = &cells[state->m_in.m_lo.m_cells[n]];
+                n++;
+                if (candidate->m_dist < selected->m_dist) {
+                    selected = candidate;
+                }
+            } while (n < count);
+        }
+        id = selected->m_id;
+    }
+    state->m_endCellId = id;
+    return 0;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/unk/WrdSrv", func_0017D9AC);
