@@ -187,6 +187,9 @@ struct MnuSub104 : public MnuSub104Base {
     void *m_lines[32];                  // +0x084..0x103 (rel +0x80)
 }; // size 0x104
 
+// The selection menu's empty step hook (mnu/mnudlg.cpp): always 0.
+extern "C" int func_001A0BDC(MnuSub104 *self, int theArg);
+
 typedef char MnuRpkEntry_size_check[sizeof(MnuRpkEntry) == 0x18 ? 1 : -1];
 typedef char MnuSprElem_size_check[sizeof(MnuSprElem) == 0x154 ? 1 : -1];
 typedef char MnuSpriteKey_size_check[sizeof(MnuSpriteKey) == 0x1C ? 1 : -1];

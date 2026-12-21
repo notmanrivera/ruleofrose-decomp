@@ -196,7 +196,7 @@ extern "C" void func_001A0BB8(MnuSub104 *arg0)
     }
 }
 
-extern "C" int func_001A0BDC()
+extern "C" int func_001A0BDC(MnuSub104 *self, int theArg)
 {
     return 0;
 }

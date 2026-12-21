@@ -1,16 +1,15 @@
 #include "ror.h"
 #include "include_asm.h"
 #include "mnu/mnucommon.h"
+#include "bed/bedmemory.h"
+#include "game/gamstat.h"
 
 extern "C" int func_001A074C(MnuSub104 *self);
 extern "C" int func_001A0788(MnuSub104 *self, int arg1);
 extern "C" int func_001A0860(MnuSub104 *self);
 extern "C" void func_001A08D4(MnuSub104 *self);
 extern "C" void func_001A0950(MnuSub104 *self);
-extern "C" void func_001A0BDC(MnuSub104 *self, int arg1);
 extern "C" int func_001A0BE4(MnuSub104 *self, int arg1);
-extern "C" void *alloc__9BedMemoryiPCciii(void *, int, const char *, int, int, int);
-extern char D_006E9800[];
 
 extern "C" int func_001A066C(MnuSub104 *self)
 {
@@ -133,7 +132,7 @@ extern "C" void func_001A08D4(MnuSub104 *self)
 {
     if (self->m_lines[0] == 0) {
         for (int i = 0; i < 32; i++) {
-            self->m_lines[i] = alloc__9BedMemoryiPCciii(D_006E9800, 0x20, "mnu/mnuselect.cpp", 0xB5, 0, 2);
+            self->m_lines[i] = D_006E9800.alloc(0x20, "mnu/mnuselect.cpp", 0xB5, 0, 2);
         }
     }
 }
