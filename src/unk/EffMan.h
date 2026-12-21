@@ -90,4 +90,11 @@ extern "C" tag_I3dRenderStage_s *func_00177D20(EffMan *self, I3dDraw *theDraw, f
 // 850 and 855.
 extern "C" void func_00177830(EffMan *self, I3dDraw *theDraw);
 
+// Frees the resources of entry theIdx (unk/EffWater1.cpp); an entry with
+// bit 0 of its +0x24 set is kept unless theForce != 0.
+extern "C" void func_001787B0(EffMan *self, int theIdx, int theForce);
+
+// func_001787B0 on all 16 entries.
+extern "C" void func_00178894(EffMan *self, int theForce);
+
 #endif

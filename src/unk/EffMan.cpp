@@ -2,6 +2,9 @@
 #include "mag/magscene.h"
 #include "unk/EffMan.h"
 #include "sdk/string.h"
+#include "bed/bedmemory.h"
+#include "utl/filereader.h"
+extern BedMemory D_006E9800;
 #include "mw/i3dbuild.h"
 #include "dog/doglightpool.h"
 #include "dog/dogcamera.h"
@@ -59,11 +62,8 @@ extern "C" int memcmp(const void *, const void *, unsigned int);
 extern "C" void X___10FileReader(void *) asm("__10FileReader");
 extern "C" void X_dtor_10FileReader(void *, int) asm("_$_10FileReader");
 extern "C" void X___11FileReadReq(EffFileReadReq *) asm("__11FileReadReq");
-extern "C" void *X_alloc__9BedMemoryii(void *, int, int) asm("alloc__9BedMemoryii");
-extern "C" void X_free__9BedMemoryPv(void *, void *) asm("free__9BedMemoryPv");
-extern "C" int X_func_001BE524__10FileReaderP11FileReadReqi(int *, EffFileReadReq *, int) asm("func_001BE524__10FileReaderP11FileReadReqi");
 
-extern "C" int func_0016AC84();
+extern "C" void func_0016AC84();   // unk/Eff0.cpp
 extern "C" void func_0016ADD8();
 extern "C" int func_001776C4(EffMan *);
 extern "C" int func_001779B8(EffMan *);
@@ -74,11 +74,9 @@ extern "C" void func_00177F54(int, char *, const char *);
 extern "C" void func_001780C0(EffMan *);
 extern "C" int func_0017820C(EffMan *, int, const char *, void *);
 extern "C" int func_001782CC(EffMan *, EffLoadInfo *);
-extern "C" int func_00178894(EffMan *, int);
 
 
 extern int D_00298E0C;
-extern int D_006E9800;
 
 
 extern "C" void func_00176A34(void) {
@@ -139,12 +137,12 @@ extern "C" void func_00176C50(EffMan *self)
     func_00178894(self, 1);
     buf = self->m_effBinBuf;
     if (buf != 0) {
-        X_free__9BedMemoryPv(&D_006E9800, buf);
+        D_006E9800.free(buf);
         self->m_effBinBuf = 0;
     }
     self->m_req.m_buf = 0;
     self->m_req.m_unk20 = 1;
-    X_func_001BE524__10FileReaderP11FileReadReqi(self->m_reader, &self->m_req, 0);
+    ((FileReader *)self->m_reader)->func_001BE524((FileReadReq *)&self->m_req, 0);
     self->m_scene = 0;
     D_00298E08 = 0;
 }
@@ -475,7 +473,7 @@ INCLUDE_RODATA("asm/nonmatchings/unk/EffMan", D_002F2CD0);
 
 extern "C" void func_001780C0(EffMan *self)
 {
-    self->m_effBinBuf = X_alloc__9BedMemoryii(&D_006E9800, 0x800, -1);
+    self->m_effBinBuf = D_006E9800.alloc(0x800, -1);
     X___11FileReadReq(&self->m_req);
     self->m_req.m_name = "data/eff/eff.bin";
     self->m_req.m_size = 0x800;
@@ -483,7 +481,7 @@ extern "C" void func_001780C0(EffMan *self)
     self->m_req.m_unk14 = 0;
     self->m_req.m_offset = 0;
     self->m_req.m_unk20 = 0;
-    X_func_001BE524__10FileReaderP11FileReadReqi(self->m_reader, &self->m_req, 0);
+    ((FileReader *)self->m_reader)->func_001BE524((FileReadReq *)&self->m_req, 0);
     self->m_req.m_buf = 0;
 }
 
@@ -557,12 +555,12 @@ extern "C" int func_001782CC(EffMan *selfArg, EffLoadInfo *infoArg)
     idx = pfh.getIndex(info->name);
     size = pfh.getFileSize(idx);
 
-    info->entry->m_buf = X_alloc__9BedMemoryii(&D_006E9800, size, -1);
+    info->entry->m_buf = D_006E9800.alloc(size, -1);
     self->m_req.m_unk14 = 0;
     self->m_req.m_offset = pfh.getFileOffset(idx);
     self->m_req.m_size = size;
     self->m_req.m_buf = info->entry->m_buf;
-    X_func_001BE524__10FileReaderP11FileReadReqi(self->m_reader, &self->m_req, 0);
+    ((FileReader *)self->m_reader)->func_001BE524((FileReadReq *)&self->m_req, 0);
 
     texInfo = &((MagScene *)self->m_scene)->m_tex_info;
     res = info->entry->m_res;

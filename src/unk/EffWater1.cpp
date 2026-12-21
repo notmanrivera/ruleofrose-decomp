@@ -112,16 +112,14 @@ extern BedMemory D_006E9800;
 extern int D_00298E1C;
 extern "C" void dtor_4Eff0(Eff0 *, int) asm("_$_4Eff0");
 
-extern "C" void func_001787B0(int arg0, int arg1, int arg2)
+extern "C" void func_001787B0(EffMan *arg0, int arg1, int arg2)
 {
     int *var_s1;
     int temp_s3;
     int var_s2;
-    int temp_a1;
     EffResEntry *temp_s0;
 
-    temp_a1 = arg0 + (arg1 * 0x60);
-    temp_s0 = (EffResEntry *)(temp_a1 + 0xC94);
+    temp_s0 = (EffResEntry *)&arg0->m_entries[arg1];
     if (temp_s0->unk00 == 0) {
         return;
     }
@@ -130,7 +128,7 @@ extern "C" void func_001787B0(int arg0, int arg1, int arg2)
     }
     var_s1 = temp_s0->unk30;
     var_s2 = 0;
-    temp_s3 = (*(int *)(arg0)) + 0x29520;
+    temp_s3 = (int)&((MagScene *)arg0->m_scene)->m_tex_info;
     temp_s0->unk50 = 0;
     temp_s0->unk54 = 0;
     if (temp_s0->unk58 > 0) {
@@ -150,7 +148,7 @@ extern "C" void func_001787B0(int arg0, int arg1, int arg2)
     temp_s0->unk2C = 0;
 }
 
-extern "C" void func_00178894(int arg0, int arg1)
+extern "C" void func_00178894(EffMan *arg0, int arg1)
 {
     int i;
 
