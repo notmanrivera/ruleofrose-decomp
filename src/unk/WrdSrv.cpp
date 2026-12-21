@@ -60,7 +60,7 @@ extern "C" int func_0017C60C(SctLayer *self, SctLayerHeader *hdr, int copy)
         self->m_layer = hdr;
     }
 
-    self->m_groups = (SctGroup *)((char *)self->m_layer + 0x10);
+    self->m_groups = (SctGroup *)(self->m_layer + 1);   // right after the header
     for (i = 0; i < self->m_layer->m_groupNum; i++) {
         self->m_groups[i].relocate();
     }
@@ -1025,9 +1025,9 @@ extern "C" int func_0017E798(WrdSrv *self, WrdHeader *hdr, int copy)
     }
 
     WrdHeader *data = self->m_data;
-    WrdRoom **idTable = (WrdRoom **)((char *)data + 0x10);
+    WrdRoom **idTable = (WrdRoom **)(data + 1);         // right after the header
     self->m_idTable = idTable;
-    self->m_rooms = (WrdRoom *)((char *)idTable + ((data->m_idTableNum + 3) / 4) * 0x10);
+    self->m_rooms = (WrdRoom *)(idTable + ((data->m_idTableNum + 3) / 4) * 4);   // the table padded to 4 entries
 
     if (data->m_flags & 1) {
         data->m_flags &= 0xFFFE;
