@@ -28,6 +28,7 @@ extern "C" int func_001A65F0(MnuSvld *);
 extern "C" void func_001A6BF8(MnuSvld *);
 extern "C" void func_001A6C90(MnuSvld *, int, int);
 extern "C" void func_001A6FE8(MnuSvld *);
+extern "C" void func_001A7088(MnuSvld *) ASM_NOTHROW;
 extern "C" void func_0018C190(MnuRpk *, MnuRpkInitEnt *);
 extern "C" void func_001A4E34(MnuDlgObj *, char **, int);
 extern "C" void func_001A4DB8(MnuDlgObj *, char **, int, int);
@@ -940,9 +941,9 @@ extern "C" int F7088_atoi(const char *) asm("atoi");
 extern "C" int F7088_bcd(int) asm("func_001A7060");
 extern "C" int F7088_decimal(unsigned char) asm("func_001A7040");
 extern "C" void F7088_local(void *) asm("sceScfGetLocalTimefromRTC");
-extern "C" void func_001A7088(int object)
+extern "C" void func_001A7088(MnuSvld *object)
 {
-    register int arg0 PS2_REG("$22") = object;
+    register int arg0 PS2_REG("$22") = (int)object;
     int values[5];
     char digits[3];
     unsigned char rtc[8];
@@ -1232,103 +1233,79 @@ extern "C" int func_001A7F40(MnuSvld *arg0, int arg1)
 
 INCLUDE_ASM("asm/nonmatchings/mnu/mnusvld", func_001A8000);
 
-// NON_MATCHING: 85/125 differ, 8 relocs differ (size 0x1F4, game 0x1EC), 17 edits
-#ifdef NON_MATCHING
-extern "C" int Xii_func_001A6FE8(int) asm("func_001A6FE8");
-extern "C" int Xii_func_001A7088(int) asm("func_001A7088");
-extern "C" int Xiii_func_001A1658(int, int) asm("func_001A1658");
-extern "C" int Xiii_func_001A5DA0(int, int) asm("func_001A5DA0");
-extern "C" int Xiiiu_func_001A7498(int, int, unsigned int) asm("func_001A7498");
-extern "C" int func_001A8730(int arg0)
+extern "C" int func_001A8730(MnuSvld *arg0)
 {
-    int temp_s1;
-    int var_s1;
-    int var_s2;
-    unsigned int temp_v1;
-    unsigned int var_v0;
-    int temp_s0;
-    int temp_v1_2;
+    int ret = 0;
 
-    temp_v1 = M2C_FIELD(arg0, unsigned int *, 0x1454);
-    var_s2 = 0;
-    switch (temp_v1) {                              
-    case 0:                                         
-        temp_v1_2 = arg0 + 0x1474;
-        M2C_FIELD(arg0, unsigned int *, 0x1454) = 1U;
-        M2C_FIELD(M2C_FIELD(temp_v1_2, int *, 0x4AC), int *, 0x4FC0) = 0;
-        M2C_FIELD(M2C_FIELD(temp_v1_2, int *, 0x4AC), int *, 0x5114) = 0;
-        Xiiiu_func_001A7498(arg0, 0xC, 3U);
-        Xiii_func_001A5DA0(arg0, 0);
-        
-    case 1:                                         
-        temp_s1 = M2C_FIELD(arg0, int *, 0x24E8);
-        switch (temp_s1) {                          
-        case 1:                                     
-            if (Xiii_func_001A1658(arg0, 2) == temp_s1) {
-                var_v0 = 2;
-block_25:
-                M2C_FIELD(arg0, unsigned int *, 0x1454) = var_v0;
+    switch (arg0->m_subStep) {
+    case 0:
+        arg0->m_subStep = 1;
+        arg0->m_rpk.setSprVis10(0x3C, 0);
+        arg0->m_rpk.setSprVis10(0x3D, 0);
+        func_001A7498(arg0, 0xC, 3U);
+        func_001A5DA0(arg0, 0);
+        /* fallthrough */
+    case 1:
+        switch (arg0->m_isLoad) {
+        case 1:
+            if (func_001A1658(&arg0->m_mcd, 2) == 1) {
+                arg0->m_subStep = 2;
             }
-        default:                                    
             break;
-        case 0:                                     
-            if (Xiii_func_001A1658(arg0, 3) == 1) {
-                var_v0 = 2;
-                goto block_25;
+        case 0:
+            if (func_001A1658(&arg0->m_mcd, 3) == 1) {
+                arg0->m_subStep = 2;
             }
             break;
         }
         break;
-    case 2:                                         
-        var_s1 = 0;
-        if (M2C_FIELD(arg0, int *, 0x24) == 4) {
-            var_s1 = M2C_FIELD(arg0, int *, 0x1390);
+    case 2: {
+        int res = 0;
+        if (arg0->m_mcd.m_step == 4) {
+            res = arg0->m_mcd.m_result;
         }
-        M2C_FIELD(arg0, int *, 0x24E0) = var_s1;
-        switch (var_s1) {                           
-        case 0:                                     
-            func_001A6BF8((MnuSvld *)arg0);
-            Xii_func_001A6FE8(arg0);
+        arg0->m_mcdRes = res;
+        switch (res) {
+        case 0:
+            func_001A6BF8(arg0);
+            func_001A6FE8(arg0);
             break;
-        case 1:                                     
-            if (M2C_FIELD(arg0, int *, 0x2754) != var_s1) {
-                Xiii_func_001A5DA0(arg0, 1);
+        case 1:
+            if (arg0->m_result != 1) {
+                func_001A5DA0(arg0, 1);
             }
-            M2C_FIELD(arg0, int *, 0x274C) = var_s1;
-            Xii_func_001A7088(arg0);
-            Xii_func_001A6FE8(arg0);
-            M2C_FIELD(arg0, int *, 0x1450) = 0;
-            M2C_FIELD(arg0, unsigned int *, 0x1454) = 0U;
+            arg0->m_doneFlag = 1;
+            func_001A7088(arg0);
+            func_001A6FE8(arg0);
+            arg0->m_mode = 0;
+            arg0->m_subStep = 0;
             break;
-        case 2:                                     
-            M2C_FIELD(arg0, unsigned int *, 0x1454) = 0U;
-            M2C_FIELD(arg0, int *, 0x144C) = 6;
+        case 2:
+            arg0->m_subStep = 0;
+            arg0->m_step = 6;
             break;
         }
         break;
-    case 13: break;
-    case 17:                                        
-        var_s2 = 1;
-        Xiiiu_func_001A7498(arg0, 0xC, 4U);
-        M2C_FIELD(arg0, int *, 0x1450) = 0;
-        var_v0 = 0xD;
-        goto block_25;
     }
-    var_s1 = M2C_FIELD(arg0, int *, 0x13BC);
-    temp_s0 = arg0 + 0x1474;
-    if (var_s1 == 1) {
-        func_0018C4D8((MnuRpk *)temp_s0, 0x45, 0);
-        M2C_FIELD(M2C_FIELD(temp_s0, int *, 0x4AC), int *, 0x5BB0) = var_s1;
-        M2C_FIELD(M2C_FIELD(temp_s0, int *, 0x4AC), int *, 0x5BB4) = var_s1;
+    case 13:
+        break;
+    case 17:
+        ret = 1;
+        func_001A7498(arg0, 0xC, 4U);
+        arg0->m_mode = 0;
+        arg0->m_subStep = 0xD;
+        break;
+    }
+    if (arg0->m_mcd.m_busy == 1) {
+        func_0018C4D8(&arg0->m_rpk, 0x45, 0);
+        arg0->m_rpk.setSprVis0C(0x45, 1);
+        arg0->m_rpk.setSprVis10(0x45, 1);
     } else {
-        M2C_FIELD(M2C_FIELD(temp_s0, int *, 0x4AC), int *, 0x5BB0) = 0;
-        M2C_FIELD(M2C_FIELD(temp_s0, int *, 0x4AC), int *, 0x5BB4) = 0;
+        arg0->m_rpk.setSprVis0C(0x45, 0);
+        arg0->m_rpk.setSprVis10(0x45, 0);
     }
-    return var_s2;
+    return ret;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/mnu/mnusvld", func_001A8730);
-#endif
 
 // NON_MATCHING: 137/148 differ, 11 relocs differ (size 0x250, game 0x260), 79 edits
 #ifdef NON_MATCHING
