@@ -1355,15 +1355,22 @@ extern "C" int func_0012AB10(MagLifeBwnCtrl *arg0)
 extern "C" void func_0012AB18(void) {
 }
 
-// NON_MATCHING: 171/181 differ, 14 relocs differ (size 0x2D4, game 0x2CC), 21 edits
+// NON_MATCHING: 3/179 differ, 2 edits
 #ifdef NON_MATCHING
-struct BwnTargetList;
+struct UtlEnemyInfo2;
 float vecDot(float *a, float *b);
-extern "C" int func_00103CCC(BwnTargetList *theOut, int theFlg);
+extern "C" int func_00103CCC(UtlEnemyInfo2 *theOut, int theFlg);
+static inline void subtractPosition(DogVector *dst, const DogVector *src)
+{
+    dst->m_x -= src->m_x;
+    dst->m_w = 1.0f;
+    dst->m_y -= src->m_y;
+    dst->m_z -= src->m_z;
+}
 extern "C" int func_0012AB20(MagLifeBwnCtrl *arg0)
 {
     BwnTargetList list;
-    int num = func_00103CCC(&list, 1);
+    int num = func_00103CCC((UtlEnemyInfo2 *)list.m_item, 1);
     if (num <= 0) {
         return 0;
     }
@@ -1388,11 +1395,7 @@ extern "C" int func_0012AB20(MagLifeBwnCtrl *arg0)
         }
         DogVector *pDir = &dir;
         *pDir = t->m_pos;
-        register DogVector *pPos PS2_REG("$23") = &pos;
-        pDir->m_x -= pPos->m_x;
-        dir.m_w = 1.0f;
-        dir.m_y -= pos.m_y;
-        dir.m_z -= pos.m_z;
+        subtractPosition(pDir, &pos);
         vecNormalize(&pDir->m_x);
         float dv = vecDot(&pDir->m_x, &pFwd->m_x);
         if (dv < 0.7f) {
@@ -1401,7 +1404,7 @@ extern "C" int func_0012AB20(MagLifeBwnCtrl *arg0)
         if (!(dv > 0.0f && dv <= 1.0f)) {
             ror_assert(D_002EBE28, 0xDD0, "dv > 0.0f && dv <= 1.0f");
         }
-        float dist = vecDist(&t->m_pos.m_x, &pPos->m_x);
+        float dist = vecDist(&t->m_pos.m_x, &pos.m_x);
         t->m_unk30 = dist;
         float score = dist / dv;
         if (score < bestScore) {
@@ -1412,9 +1415,11 @@ extern "C" int func_0012AB20(MagLifeBwnCtrl *arg0)
     register int ret PS2_REG("$2") = 0;
     if (best >= 0) {
         ret = 1;
-        *(u_long128 *)&arg0->m_targetPos = *(u_long128 *)&list.m_item[best].m_pos;
-        arg0->m_unk64 = list.m_item[best].m_id;
-        arg0->m_unk68 = list.m_item[best].m_unk24;
+        *(DogVector *)&arg0->m_targetPos = list.m_item[best].m_pos;
+        int oid = list.m_item[best].m_id;
+        int uid = list.m_item[best].m_unk24;
+        arg0->m_unk64 = oid;
+        arg0->m_unk68 = uid;
     }
     return ret;
 }
