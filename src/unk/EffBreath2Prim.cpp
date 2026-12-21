@@ -7,6 +7,7 @@
 #include "bed/bedmemory.h"
 #include "mw/i3d.h"
 #include "unk/EffMan.h"
+#include "mw/i3dbuild.h"
 struct EffCamAnimFrame {
     float x, y, z;
     float rx, ry, rz;
@@ -16,28 +17,19 @@ struct EffCamStub;
 extern "C" void setRot__9DogEntityfff(EffCamStub *, float, float, float);
 extern "C" void func_002373A8(void *, void *, void *);
 
-struct Param_f55c { float *sp10; float sp14; float sp18; float sp1C; int sp20; int sp24; int sp28; };
+struct Param_f55c { float *sp10; float sp14; float sp18; float sp1C; int sp20; int sp24; unsigned long long *sp28; };
 extern const EffVec4A8 D_002F2230;
 
 
 
 void effApplyAmbient(float *);        // unk/Eff0.cpp
-extern "C" int func_0021E428(int, void *) throw();
-extern "C" int func_0021E690(int, void *, void *) throw();
 
 struct Bg8Pair { long long a, b; };
 extern const int D_002F2200;
 extern const float D_002F2278[4];
 extern const float D_002F2288[4];
 extern const int D_002F2298[4];
-extern "C" int func_0021B260(int, int);
-extern "C" int func_0021B4F8(int, int);
-extern "C" int func_0021B550(int, int, unsigned long long);
-extern "C" int func_0021B5A0(int, int);
-extern "C" int func_0021E488(int, void *);
-extern "C" int func_0021E5A0(int, int, int);
-extern "C" int func_0021E688(int);
-extern "C" int func_0016F55C(EffBreath2Ground *, Param_f55c *);
+extern "C" unsigned long long *func_0016F55C(EffBreath2Ground *, Param_f55c *);
 
 
 struct EffCamStub {
@@ -177,9 +169,9 @@ INCLUDE_ASM("asm/nonmatchings/unk/EffBreath2Prim", EffBreath2Prim__vfunc_05);
 // NON_MATCHING: 18/123 differ, 18 edits
 #ifdef NON_MATCHING
 class EffCamView { public: EffMat4 m_mat; char m_pad40[0x54]; virtual void vfunc0(); virtual void transform(); };
-extern "C" void EffBreath2Prim__vfunc_08(EffBreath2Prim *arg0, EffRenderParam *arg1, int arg2, int arg3)
+extern "C" void EffBreath2Prim__vfunc_08(EffBreath2Prim *arg0, EffRenderParam *arg1, I3dRenderNode *arg2, unsigned long long *arg3)
 {
-    register int pkt PS2_REG("$20") = arg3;
+    register unsigned long long *pkt PS2_REG("$20") = arg3;
     EffMat4 mat;
     EffVec4A8 color;
     EffVec4A8 vec;
@@ -187,8 +179,8 @@ extern "C" void EffBreath2Prim__vfunc_08(EffBreath2Prim *arg0, EffRenderParam *a
     cam->transform();
     mat = cam->m_mat;
     color = *(EffVec4A8 *)&arg0->m_color;
-    pkt = func_0021B550(func_0021B5A0(pkt, arg1->m_unk08), 0x42, 0x44);
-    int cmd = func_0021B4F8(pkt, func_0021B260(arg2, 0));
+    pkt = func_0021B550(func_0021B5A0(pkt, (const I3dRenderStage *)arg1->m_unk08), 0x42, 0x44);
+    unsigned long long *cmd = func_0021B4F8(pkt, func_0021B260(arg2, 0));
     {
         EffVec4A8 tmp;
         tmp.x = (float)arg0->m_unk70 * 0.5f;
@@ -197,7 +189,7 @@ extern "C" void EffBreath2Prim__vfunc_08(EffBreath2Prim *arg0, EffRenderParam *a
         tmp.w = 1.0f;
         vec = tmp;
     }
-    pkt = func_0021E488(func_0021E5A0(cmd, arg1->m_unk08, 1), &vec);
+    pkt = func_0021E488(func_0021E5A0(cmd, (I3dRenderStage *)arg1->m_unk08, 1), &vec.x);
     {
         EffVec4A8 tmp;
         tmp.x = arg0->m_size;
@@ -209,7 +201,7 @@ extern "C" void EffBreath2Prim__vfunc_08(EffBreath2Prim *arg0, EffRenderParam *a
     func_00237A40(mat.m, mat.m, &vec.x);
     effApplyAmbient(&color.x);
     func_0016AE00((EffVec3 *)&color, arg0->m_zDepth);
-    func_0021E688(func_0021E690(func_0021E428(pkt, &mat), &arg0->m_pos, &color));
+    func_0021E688(func_0021E690(func_0021E428(pkt, mat.m), (const u_long128 *)&arg0->m_pos, (const u_long128 *)&color));
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/unk/EffBreath2Prim", EffBreath2Prim__vfunc_08);
@@ -269,19 +261,19 @@ extern "C" int liveExec__16EffBreath2Ground(EffBreath2Ground *arg0)
     return 1;
 }
 
-extern "C" void renderMain__16EffBreath2GroundPQ24Eff011RENDERPARAMPC20tag_I3dPacketEntry_sP17tag_I3dUnion128_t(EffBreath2Ground *arg0, EffRenderParam *arg1, int arg2, int arg3)
+extern "C" void renderMain__16EffBreath2GroundPQ24Eff011RENDERPARAMPC20tag_I3dPacketEntry_sP17tag_I3dUnion128_t(EffBreath2Ground *arg0, EffRenderParam *arg1, I3dRenderNode *arg2, unsigned long long *arg3)
 {
-    struct { int sp0[4]; EffVec4 *sp10; float sp14; float sp18; float sp1C; int sp20; EffRenderParam *sp24; int sp28; } stack;
+    struct { int sp0[4]; EffVec4 *sp10; float sp14; float sp18; float sp1C; int sp20; EffRenderParam *sp24; unsigned long long *sp28; } stack;
     int var_s4;
-    int temp_s0;
-    int temp_v0;
+    unsigned long long *temp_s0;
+    unsigned long long *temp_v0;
 
     var_s4 = 0;
-    temp_s0 = func_0021B550(func_0021B5A0(arg3, arg1->m_unk08), 0x42, 0x44);
+    temp_s0 = func_0021B550(func_0021B5A0(arg3, (const I3dRenderStage *)arg1->m_unk08), 0x42, 0x44);
     temp_v0 = func_0021B550(func_0021B4F8(temp_s0, func_0021B260(arg2, 1)), 0x47, 0x51001);
     int texture = arg1->m_unk08;
     *(Bg8Pair *)&stack.sp0 = *(const Bg8Pair *)&D_002F2200;
-    temp_v0 = func_0021E488(func_0021E5A0(temp_v0, texture, 1), &stack);
+    temp_v0 = func_0021E488(func_0021E5A0(temp_v0, (I3dRenderStage *)texture, 1), (const float *)&stack);
     stack.sp24 = arg1;
     stack.sp10 = arg0->m_parts;
     stack.sp28 = temp_v0;
@@ -302,7 +294,7 @@ extern "C" void renderMain__16EffBreath2GroundPQ24Eff011RENDERPARAMPC20tag_I3dPa
     func_0021B550(func_0021E688(stack.sp28), 0x47, 0x5000D);
 }
 
-extern "C" int func_0016F55C(EffBreath2Ground *arg0, Param_f55c *arg1)
+extern "C" unsigned long long *func_0016F55C(EffBreath2Ground *arg0, Param_f55c *arg1)
 {
     float mat[4][4] __attribute__((aligned(8)));
     EffVec4A8 scale;
@@ -336,9 +328,9 @@ extern "C" int func_0016F55C(EffBreath2Ground *arg0, Param_f55c *arg1)
     color.w *= var_f2 * arg1->sp1C;
     effApplyAmbient(&color.x);
     func_0016AE00((EffVec3 *)&color, arg1->sp14);
-    int pkt = func_0021E428(arg1->sp28, mat);
+    unsigned long long *pkt = func_0021E428(arg1->sp28, mat);
     arg1->sp28 = pkt;
-    return func_0021E690(pkt, mat[3], &color);
+    return func_0021E690(pkt, (const u_long128 *)mat[3], (const u_long128 *)&color);
 }
 
 extern "C" int init__14EffCameraAnim1P7Eff0Arg(EffCameraAnim1 *arg0, EffCameraAnim1Arg *arg1)
