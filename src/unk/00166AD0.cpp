@@ -932,8 +932,6 @@ extern "C" int func_00168A30(EmyOut *theOut, int *arg1, int *arg2, int *arg3, in
     return ret;
 }
 
-// NON_MATCHING: 5/167 differ, 1 reloc differs, 12 edits
-#ifdef NON_MATCHING
 extern "C" void func_00168EA0(EmyOut *theOut, int *arg1, int *arg2)
 {
     EmyOutView *arg0 = (EmyOutView *)theOut;
@@ -967,7 +965,7 @@ extern "C" void func_00168EA0(EmyOut *theOut, int *arg1, int *arg2)
         *arg1 = func_0022B3D8(model->m_i3r_root, name);
     }
     int node = *arg1;
-    DogActor *actor = &D_006FE6A0[actorIdx];
+    DogActor *actor = D_006FBD80.getActor(actorIdx);
     actor->vfunc17((float (*)[4])mat, node);
     pos[0] = mat[12];
     pos[1] = mat[13];
@@ -982,17 +980,6 @@ extern "C" void func_00168EA0(EmyOut *theOut, int *arg1, int *arg2)
     rot[1] = wrap_angle((float)((double)(yaw + rotOffset) + 3.14159265358979323846));
     func_001D8A8C((ObjStat *)arg0->m_achr, rot);
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/unk/00166AD0", func_00168EA0);
-#endif
-
-INCLUDE_RODATA("asm/nonmatchings/unk/00166AD0", D_002F1C60);
-
-INCLUDE_RODATA("asm/nonmatchings/unk/00166AD0", D_002F1C68);
-
-INCLUDE_RODATA("asm/nonmatchings/unk/00166AD0", D_002F1C70);
-
-INCLUDE_RODATA("asm/nonmatchings/unk/00166AD0", D_002F1C78);
 
 struct EmyOut;
 extern "C" void func_0016913C(EmyOut *rawArg0)
