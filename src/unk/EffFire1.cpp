@@ -31,7 +31,7 @@ struct EffFog3Res {
     int m_cnt2;                         // +0x58
 };
 
-extern Fog3Entry *X_Fog3_D_00298E18 asm("D_00298E18");
+extern Fog3Entry *D_00298E18;   // the fog table entry in use (EffFog3)
 extern "C" int func_00163BE4(void *, int);
 extern "C" int func_00163B20(EmyManager *, int);
 
@@ -65,15 +65,14 @@ static inline EffVec4A8 MakeEffVec4A8(float x, float y, float z, float w)
     return r;
 }
 
-extern "C" void X_Fire2_func_00237340(void *) asm("func_00237340");
 struct m2c_block32 { int w[8]; };
 int effRand();                        // unk/Eff0.cpp
 float effWrapAngle(float);             // unk/EffBreath2Prim.cpp
 extern MagScene D_006FBD80;
-extern "C" int Xiii_func_00172934(int, int) asm("func_00172934");
+// Moves the scene fog to this EffFog3's entry (theOn) or back, over theFrames.
+extern "C" void func_00172934(int theOn, int theFrames);
 extern "C" int func_00170158(void *, int, const char *);
 extern int D_00298E14;
-extern int D_00298E18;
 extern "C" char vtbl_7EffFog3[] asm("_vt$7EffFog3");
 extern "C" void X_dtor_4Eff0(Eff0 *, int) asm("_$_4Eff0");
 extern "C" void dtor_7EffFog3(EffFog3 *, int) asm("_$_7EffFog3");
@@ -308,7 +307,7 @@ INCLUDE_RODATA("asm/nonmatchings/unk/EffFire1", D_002F2400);
 
 #include "dog/dogactor.h"
 
-extern "C" void X_updateZDepth__8EffFire1(EffFire1 *) asm("updateZDepth__8EffFire1");
+extern "C" void updateZDepth__8EffFire1(EffFire1 *self);   // still asm
 extern "C" void updateZDepth__10EffFire1Ex(EffFire1Ex *arg0)
 {
     DogVector pos;
@@ -323,7 +322,7 @@ extern "C" void updateZDepth__10EffFire1Ex(EffFire1Ex *arg0)
     arg0->m_pos.x = x;
     arg0->m_pos.y = y;
     arg0->m_pos.z = z;
-    X_updateZDepth__8EffFire1(arg0);
+    updateZDepth__8EffFire1(arg0);
 }
 
 extern "C" int init__8EffFire2P7Eff0Arg(EffFire2 *arg0, EffFire2Arg *arg1)
@@ -334,7 +333,7 @@ extern "C" int init__8EffFire2P7Eff0Arg(EffFire2 *arg0, EffFire2Arg *arg1)
     var_v0 = init__4Eff0P7Eff0Arg(arg0, arg1);
     if (var_v0 != 0) {
         EffVec4A8 v = MakeEffVec4A8(arg1->m_rotX, arg1->m_rotY, arg1->m_rotZ, 0.0f);
-        X_Fire2_func_00237340(mat);
+        func_00237340((float (*)[4])mat);
         func_002378B0((float (*)[4])mat, (float (*)[4])mat, (const float *)&v);
         float s = arg1->m_scale;
         v.w = 1.0f;
@@ -446,7 +445,6 @@ extern "C" int init__7EffFog2P7Eff0Arg(EffFog2 *arg0, EffFog2Arg *arg1)
 
 // NON_MATCHING: 29/101 differ, 1 reloc differs, 20 edits
 #ifdef NON_MATCHING
-extern "C" void X_Fog2_func_00237830(void *, void *, float) asm("func_00237830");
 struct EffFog2Mat {
     float x, y, z, w;
     float m[12];
@@ -471,8 +469,8 @@ extern "C" int EffFog2__vfunc_05(EffFog2 *arg0)
     if ((t % 30) == 0) {
         EffFog2Mat mat;
         float r = (float)((effRand() + arg0->m_tick) % 255) / 255.0f - 0.5f;
-        X_Fire2_func_00237340(&mat);
-        X_Fog2_func_00237830(&mat, &mat, arg0->m_angle);
+        func_00237340((float (*)[4])&mat);
+        func_00237830((float (*)[4])&mat, (float (*)[4])&mat, arg0->m_angle);
         float ang = arg0->m_angle + (r * 90.0f * 3.1415926f) / 180.0f;
         float f = arg0->m_radius;
         float mx = mat.x;
@@ -649,7 +647,7 @@ extern FogHolder2934 X_2934_D_006FBD80 asm("D_006FBD80");
 extern "C" void func_00172934(int arg0, int arg1)
 {
     FogParam2934 src = X_2934_D_006FBD80.fog;
-    Fog3Entry *e = X_Fog3_D_00298E18;
+    Fog3Entry *e = D_00298E18;
     FogParam2934 dst;
     dst.unk10 = src.unk10 * e->unk04;
     float d = src.unk1C - src.unk14;
@@ -705,16 +703,16 @@ extern "C" int init__7EffFog3P7Eff0Arg(EffFog3 *arg0, Eff0Arg *arg1)
     int target = D_007A3210;
     pfh.setTop(((EffFog3Res *)arg0->m_parent)->m_pfhTop);
     EffFog3Res *res = (EffFog3Res *)arg0->m_parent;
-    X_Fog3_D_00298E18 = (Fog3Entry *)pfh.getFileTop(res->m_cnt0 + res->m_cnt1 + res->m_cnt2);
-    while (X_Fog3_D_00298E18->id != -1 && X_Fog3_D_00298E18->id != target) {
-        X_Fog3_D_00298E18++;
+    D_00298E18 = (Fog3Entry *)pfh.getFileTop(res->m_cnt0 + res->m_cnt1 + res->m_cnt2);
+    while (D_00298E18->id != -1 && D_00298E18->id != target) {
+        D_00298E18++;
     }
     D_00298E14 = 0;
     arg0->m_interval = 0x1E;
     arg0->m_tick = 0;
     if (func_001726B4()) {
         D_00298E14 |= 1;
-        Xiii_func_00172934(1, 0);
+        func_00172934(1, 0);
     }
     return 1;
 }
@@ -758,7 +756,7 @@ extern "C" int init__11EffFog3DarkP7Eff0Arg(Eff0 *arg0, Eff0Arg *arg1)
     }
     if (!(D_00298E14 & 1)) {
         D_00298E14 |= 1;
-        Xiii_func_00172934(1, 0x1E);
+        func_00172934(1, 0x1E);
     }
     return 1;
 }
@@ -773,7 +771,7 @@ extern "C" int liveExec__13EffFog3WeakUp()
 {
     if ((*(int *)&D_00298E14) & 1) {
         (*(int *)&D_00298E14) &= ~1;
-        Xiii_func_00172934(0, 0x5A);
+        func_00172934(0, 0x5A);
     }
     return 0;
 }
