@@ -351,140 +351,106 @@ extern "C" void func_001BAFF4(MnuItemView *self)
 }
 #line 427
 
-// NON_MATCHING: 220/226 differ, 29 relocs differ (size 0x388, game 0x3C4), 86 edits
+// NON_MATCHING: 235/239 differ, 30 relocs differ (size 0x3BC, game 0x3C4), 77 edits
 #ifdef NON_MATCHING
-extern "C" void b12_func_0018F1F4(MnuRpk *,int,int,int,int,int,int,int) asm("func_0018F1F4");
-extern "C" void b12_func_0018F41C(MnuRpk *,int,int) asm("func_0018F41C");
-extern "C" void b12_func_0018F4A0(MnuRpk *,int,int,int,int) asm("func_0018F4A0");
-extern "C" void b12_func_001A06D4(MnuSub104 *) asm("func_001A06D4");
-extern "C" void b12_func_001A06E8(MnuSub104 *) asm("func_001A06E8");
-extern "C" void b12_func_001A074C(MnuSub104 *) asm("func_001A074C");
-extern "C" void b12_func_001A09B8(MnuSub104 *,unsigned char *,int,int) asm("func_001A09B8");
-extern "C" int b12_func_001A0BA0(MnuSub104 *) asm("func_001A0BA0");
-extern "C" void b12_func_001A0BB8(MnuSub104 *) asm("func_001A0BB8");
-extern "C" void b12_func_001BAFF4(MnuItemView *) asm("func_001BAFF4");
-extern "C" int b12_func_001D83D0(int,int,int,int) asm("func_001D83D0");
-extern int D_00299950;
-extern int D_00299970;
-extern int D_002B6D70;
-extern int D_002B6D90;
+extern "C" void func_0018F1F4(MnuRpk *, int, int, int, int, int, int *, int *);
+extern "C" void func_0018F4A0(MnuRpk *, int, int, int *, int *);
+extern "C" int func_001A06D4(MnuSub104 *, int);
+extern "C" int func_001A06E8(MnuSub104 *);
+extern "C" int func_001A074C(MnuSub104 *);
+extern "C" void func_001A09B8(MnuSub104 *, const char *, int);
+extern "C" int func_001A0BA0(MnuSub104 *);
+extern "C" void func_001A0BB8(MnuSub104 *);
+extern "C" void func_001BAFF4(MnuItemView *);
+extern int D_00299950[];
+extern int D_00299970[];
+extern int D_002B6D70[];
+extern int D_002B6D90[];
 extern ScrMan D_007A4440;
 extern "C" int func_001BB12C(MnuItemView *arg0, int arg1)
 {
-    int var_a1_3;
-    int temp_s3;
-    int temp_v0;
-    int temp_v0_2;
-    unsigned int temp_v1;
-    int var_a1;
-    int var_a2;
-    int var_a3;
-    int var_s4;
-    int var_v0;
-    int var_v1;
-    MnuRpk *temp_s0;
-    MnuSub104 *temp_s0_2;
-    MnuSub104 *temp_s0_3;
-    MnuRpk *temp_s1;
-    MnuSub104 *temp_s2;
-    MnuSprElem *var_v0_2;
+    register MnuItemView *self PS2_REG("$17") = arg0;
+    register int pad PS2_REG("$19") = arg1;
+    register int result PS2_REG("$20") = 0;
+    int res;
+    int i;
+    int buttons;
+    MnuSub104 *sel;
+    MnuRpk *rpk;
 
-    var_a1 = arg1;
-    temp_s3 = var_a1;
-    temp_v1 = arg0->m_subState;
-    var_s4 = 0;
-    switch (temp_v1) {
+    switch ((int)self->m_subState) {
     case 0:
-            arg0->m_subState = 1;
-            arg0->m_selRes = -1;
-            temp_s2 = &arg0->m_select;
-            b12_func_001A06E8(temp_s2);
-            b12_func_001BAFF4(arg0);
-            var_a3 = 0;
-            var_a2 = 0;
-            if (arg0->m_selItems[0] != -1) {
-                int *p = &arg0->m_selItems[0];
-                do {
-                    p++;
-                    var_a3 |= 1 << var_a2;
-                    var_a2 += 1;
-                } while (*p != -1);
-            }
-            temp_s2->m_unk58 = 0x64;
-            temp_s2->m_unk54 = 0x82;
-            temp_s2->m_unk5C = 0x7FF8;
-            temp_s0 = &arg0->m_rpk0;
-            b12_func_001A09B8(temp_s2, arg0->m_selLines, var_a3 | 0x40000, var_a3);
-            temp_s0->m_sprTbl[0x73].m_offsetPos[2] = 0;
-            temp_s0->m_sprTbl[0x73].m_currentPos[0] = 0.0f;
-            temp_s0->m_sprTbl[0x73].m_currentPos[1] = 0.0f;
-            temp_s0->m_sprTbl[0x73].m_currentPos[2] = 0.0f;
-            b12_func_0018F1F4(temp_s0, 0x73, 1, 0xA, 0, -1, (int)&D_00299950, (int)&D_00299970);
-            b12_func_0018F1F4(temp_s0, 0x74, 1, 0xA, 0, -1, (int)&D_002B6D70, (int)&D_002B6D90);
-            b12_func_0018F1F4(temp_s0, 0x75, 1, 0xA, 1, -1, (int)&D_002B6D70, (int)&D_002B6D90);
-            b12_func_0018F1F4(temp_s0, 0x76, 1, 0xA, 2, -1, (int)&D_002B6D70, (int)&D_002B6D90);
-            b12_func_0018F1F4(temp_s0, 0x77, 1, 0xA, 3, -1, (int)&D_002B6D70, (int)&D_002B6D90);
-            var_v1 = 2;
-            temp_s0->m_sprTbl[0x10].m_vis10 = 2;
-            temp_s0->m_sprTbl[0x0F].m_vis10 = 2;
-            var_v0_2 = temp_s0->m_sprTbl;
-            goto block_21;
-        case 6:
-            temp_s0_2 = &arg0->m_select;
-            b12_func_001A06D4(temp_s0_2);
-            temp_v0 = b12_func_001A0BA0(temp_s0_2);
-            arg0->m_selRes = temp_v0;
-            if (temp_v0 >= 0) {
-                var_a1_3 = 4;
-                goto block_16;
-            }
-            var_v0 = 0;
-            if (temp_v0 == -3) {
-                var_a1_3 = 2;
-block_16:
-                func_0017F8FC(&D_007B2580, var_a1_3);
-                arg0->m_subState = 0xC;
-                goto block_22;
-            }
-            
-            return var_s4;
-        case 12:
-            temp_v0_2 = arg0->m_selRes;
-            if (temp_v0_2 >= 0) {
-                var_s4 = 1;
-                var_a1 = 3;
-                ((int *)D_007A4440.m_varBufA)[0x11] = b12_func_001D83D0((int)&D_007812C0, 0x63, arg0->m_selItems[temp_v0_2], 2);
-                ((int *)D_007A4440.m_varBufA)[0x15] = 3;
-                ((int *)D_007A4440.m_varBufA)[0x16] = 1;
-            } else {
-                arg0->m_subState = 1;
-                arg0->m_state = arg0->m_prevState[arg0->m_state];
-            }
-            temp_s0_3 = &arg0->m_select;
-            temp_s1 = &arg0->m_rpk0;
-            b12_func_001A0BB8(temp_s0_3);
-            b12_func_001A06D4(temp_s0_3);
-            b12_func_001A074C(temp_s0_3);
-            b12_func_0018F4A0(temp_s1, 0x73, 6, (int)&D_00299950, (int)&D_00299970);
-            b12_func_0018F41C(temp_s1, 0x74, 6);
-            b12_func_0018F41C(temp_s1, 0x75, 6);
-            b12_func_0018F41C(temp_s1, 0x76, 6);
-            b12_func_0018F41C(temp_s1, 0x77, 6);
-            var_v1 = 1;
-            temp_s1->m_sprTbl[0x10].m_vis10 = 1;
-            temp_s1->m_sprTbl[0x0F].m_vis10 = 1;
-            var_v0_2 = temp_s1->m_sprTbl;
-block_21:
-            var_v0_2[0x52].m_vis10 = var_v1;
-            goto block_22;
-    case 1:
-        arg0->m_subState = 6;
+        self->m_subState = 1;
+        self->m_selRes = -1;
+        sel = &self->m_select;
+        func_001A06E8(sel);
+        func_001BAFF4(self);
+        buttons = 0;
+        for (i = 0; self->m_selItems[i] != -1; i++) {
+            buttons |= 1 << i;
+        }
+        sel->m_unk54 = 0x82;
+        sel->m_unk58 = 0x64;
+        sel->m_unk5C = 0x7FF8;
+        rpk = &self->m_rpk0;
+        func_001A09B8(sel, (const char *)self->m_selLines, buttons | 0x40000);
+        rpk->m_sprTbl[0x73].m_rgba[0] = 0;
+        rpk->m_sprTbl[0x73].m_rgba[1] = 0;
+        rpk->m_sprTbl[0x73].m_rgba[2] = 0;
+        rpk->m_sprTbl[0x73].m_rgba[3] = 0;
+        func_0018F1F4(rpk, 0x73, 1, 0xA, 0, -1, D_00299950, D_00299970);
+        func_0018F1F4(rpk, 0x74, 1, 0xA, 0, -1, D_002B6D70, D_002B6D90);
+        func_0018F1F4(rpk, 0x75, 1, 0xA, 1, -1, D_002B6D70, D_002B6D90);
+        func_0018F1F4(rpk, 0x76, 1, 0xA, 2, -1, D_002B6D70, D_002B6D90);
+        func_0018F1F4(rpk, 0x77, 1, 0xA, 3, -1, D_002B6D70, D_002B6D90);
+        rpk->m_sprTbl[0x10].m_vis0C = 2;
+        rpk->m_sprTbl[0x0F].m_vis0C = 2;
+        rpk->m_sprTbl[0x52].m_vis0C = 2;
         break;
-    default:
+    case 1:
+        self->m_subState = 6;
+        break;
+    case 6:
+        sel = &self->m_select;
+        func_001A06D4(sel, pad);
+        res = func_001A0BA0(sel);
+        self->m_selRes = res;
+        if (res >= 0) {
+            func_0017F8FC(&D_007B2580, 4);
+            self->m_subState = 0xC;
+        } else if (res == -3) {
+            func_0017F8FC(&D_007B2580, 2);
+            self->m_subState = 0xC;
+        }
+        break;
+    case 12:
+        res = self->m_selRes;
+        if (res >= 0) {
+            ((int *)D_007A4440.m_varBufA)[0x11] = func_001D83D0(&D_007812C0, 0x63, self->m_selItems[res], 2);
+            ((int *)D_007A4440.m_varBufA)[0x15] = 3;
+            ((int *)D_007A4440.m_varBufA)[0x16] = 1;
+            result = 1;
+        } else {
+            int prev = self->m_prevState[self->m_state];
+            self->m_subState = 1;
+            self->m_state = prev;
+        }
+        sel = &self->m_select;
+        rpk = &self->m_rpk0;
+        func_001A0BB8(sel);
+        func_001A06D4(sel, pad);
+        func_001A074C(sel);
+        func_0018F4A0(rpk, 0x73, 6, D_00299950, D_00299970);
+        func_0018F41C(rpk, 0x74, 6);
+        func_0018F41C(rpk, 0x75, 6);
+        func_0018F41C(rpk, 0x76, 6);
+        func_0018F41C(rpk, 0x77, 6);
+        rpk->m_sprTbl[0x10].m_vis0C = 1;
+        rpk->m_sprTbl[0x0F].m_vis0C = 1;
+        rpk->m_sprTbl[0x52].m_vis0C = 1;
         break;
     }
-block_22:
-    return var_s4;
+    return result;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/unk/001B64C4", func_001BB12C);
