@@ -77,11 +77,18 @@ struct EffBreath2Ground : public Eff0 {
     int m_life;                         // +0xA4
 }; // size 0xA8
 
+// One camera key: position, rotation (radians) and field of view (degrees).
+struct EffCamAnimFrame {
+    float x, y, z;                      // +0x00..+0x0B
+    float rx, ry, rz;                   // +0x0C..+0x17
+    float fov;                          // +0x18
+}; // size 0x1C
+
 struct EffCameraAnimData {
     int m_magic;                        // +0x00 (must be 1)
     int m_frameCount;                   // +0x04
     unsigned char m_pad08[0x8];         // +0x08..+0x0F
-    unsigned char m_frames[1];          // +0x10 (stride 0x1C)
+    EffCamAnimFrame m_frames[1];        // +0x10
 };
 
 struct EffCameraAnim1Arg : public Eff0Arg {
@@ -91,7 +98,7 @@ struct EffCameraAnim1Arg : public Eff0Arg {
 struct EffCameraAnim1 : public Eff0 {
     int m_frame;                        // +0x24
     int m_frameCount;                   // +0x28
-    int m_curFramePtr;                  // +0x2C
+    EffCamAnimFrame *m_curFrame;        // +0x2C
     int m_savedCamId;                   // +0x30
     float m_savedPosX;                  // +0x34
     float m_savedPosY;                  // +0x38

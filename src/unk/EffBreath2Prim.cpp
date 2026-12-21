@@ -8,11 +8,6 @@
 #include "mw/i3d.h"
 #include "unk/EffMan.h"
 #include "mw/i3dbuild.h"
-struct EffCamAnimFrame {
-    float x, y, z;
-    float rx, ry, rz;
-    float fov;
-};
 struct EffCamStub;
 extern "C" void setRot__9DogEntityfff(EffCamStub *, float, float, float);
 extern "C" void func_002373A8(void *, void *, void *);
@@ -55,9 +50,8 @@ class MagScene;
 // local i3d declarations in this file.
 extern "C" int func_0013D5AC__8MagScenePi(MagScene *, int *);
 extern "C" void func_0013CAF0__8MagSceneii(MagScene *, int, int, int *);
-extern "C" void func_0016F80C(EffCameraAnim1 *, int);
+extern "C" void func_0016F80C(EffCameraAnim1 *, EffCamAnimFrame *);
 extern BedMemory D_006E9800;
-extern "C" int Xii_strlen(int) asm("strlen");
 int effRand();                        // unk/Eff0.cpp
 
 extern "C" int init__10EffBreath2P7Eff0Arg(EffBreath2 *arg0, EffBreath2Arg *arg1)
@@ -356,15 +350,14 @@ extern "C" int init__14EffCameraAnim1P7Eff0Arg(EffCameraAnim1 *arg0, EffCameraAn
     arg0->m_savedFov = cam->m_fov;
     arg0->m_frame = 0;
     arg0->m_frameCount = data->m_frameCount;
-    arg0->m_curFramePtr = (int)data + 0x10;
+    arg0->m_curFrame = data->m_frames;
     func_0013CAF0__8MagSceneii((MagScene *)D_00298E08, 0, 0, 0);
-    func_0016F80C(arg0, arg0->m_curFramePtr);
+    func_0016F80C(arg0, arg0->m_curFrame);
     return 1;
 }
 
-extern "C" void func_0016F80C(EffCameraAnim1 *arg0, int arg1)
+extern "C" void func_0016F80C(EffCameraAnim1 *arg0, EffCamAnimFrame *frame)
 {
-    EffCamAnimFrame *frame = (EffCamAnimFrame *)arg1;
     if (func_0013D5AC__8MagScenePi((MagScene *)D_00298E08, 0) != 0) {
         func_0013CAF0__8MagSceneii((MagScene *)D_00298E08, 0, 0, 0);
     }
@@ -400,61 +393,61 @@ extern "C" void func_0016F80C(EffCameraAnim1 *arg0, int arg1)
     cam->m_fov = (frame->fov * 3.141593f) / 180.0f;
 }
 
-extern "C" void Xiifff_setRot__9DogEntityfff(EffCamStub *, float, float, float) asm("setRot__9DogEntityfff");
 extern "C" int liveExec__14EffCameraAnim1(EffCameraAnim1 *arg0)
 {
     int temp_v0;
     EffCamStub *cam;
-    int temp_v0_2;
+    EffCamAnimFrame *next;
 
     temp_v0 = arg0->m_frame + 1;
     arg0->m_frame = temp_v0;
     if (temp_v0 < arg0->m_frameCount) {
-        temp_v0_2 = arg0->m_curFramePtr + 0x1C;
-        arg0->m_curFramePtr = temp_v0_2;
-        func_0016F80C(arg0, temp_v0_2);
+        next = arg0->m_curFrame + 1;
+        arg0->m_curFrame = next;
+        func_0016F80C(arg0, next);
         return 1;
     }
     cam = (EffCamStub *)(&D_00298E08->m_soundTransform);
     cam->setPos(arg0->m_savedPosX, arg0->m_savedPosY, arg0->m_savedPosZ);
-    Xiifff_setRot__9DogEntityfff(cam, arg0->m_savedRotX, arg0->m_savedRotY, arg0->m_savedRotZ);
+    setRot__9DogEntityfff(cam, arg0->m_savedRotX, arg0->m_savedRotY, arg0->m_savedRotZ);
     cam->m_fov = arg0->m_savedFov;
     func_0013CAF0__8MagSceneii((MagScene *)D_00298E08, arg0->m_savedCamId, 0, 0);
     return 0;
 }
 
-extern "C" int func_0016FB70(int arg0, int arg1)
+// The index of the first theNeedle in theStr, or -1.
+extern "C" int func_0016FB70(const char *theStr, const char *theNeedle)
 {
-    int temp_a1;
-    int temp_s1;
-    int var_a2;
-    int var_a3;
-    int var_a0;
+    int needleLen;
+    int strLen;
+    int matched;
+    int at;
+    const char *p;
 
-    temp_s1 = Xii_strlen((int) arg0);
-    var_a3 = 0;
-    temp_a1 = Xii_strlen(arg1);
-    if (temp_s1 > 0) {
+    strLen = strlen(theStr);
+    at = 0;
+    needleLen = strlen(theNeedle);
+    if (strLen > 0) {
 loop_1:
-        var_a2 = 0;
-        if (temp_a1 > 0) {
-            var_a0 = arg0 + var_a3;
-            if ((*(signed char *)(var_a0)) == (*(signed char *)(arg1))) {
+        matched = 0;
+        if (needleLen > 0) {
+            p = theStr + at;
+            if (*p == *theNeedle) {
 loop_3:
-                var_a2 += 1;
-                var_a0 += 1;
-                if (var_a2 < temp_a1) {
-                    if ((*(signed char *)(var_a0)) == ((signed char *)(arg1))[var_a2]) {
+                matched += 1;
+                p += 1;
+                if (matched < needleLen) {
+                    if (*p == theNeedle[matched]) {
                         goto loop_3;
                     }
                 }
             }
         }
-        if (var_a2 == temp_a1) {
-            return var_a3;
+        if (matched == needleLen) {
+            return at;
         }
-        var_a3 += 1;
-        if (var_a3 < temp_s1) {
+        at += 1;
+        if (at < strLen) {
             goto loop_1;
         }
     }
