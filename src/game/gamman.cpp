@@ -1933,7 +1933,7 @@ extern "C" void func_001C65E8(GamMan *arg0, int arg1)
             setPlayer__9MagSystemii(&D_006E9840, arg0->m_pcChrNo, arg0->m_pcType);
             func_001D9F10((ACHRstat *)arg0->m_pc, 1);
             if (!arg0->chkSysFlg2(0x1000)) {
-                StatOut544C sp;
+                GamStatOut sp;
                 func_001D544C((GamMan *)arg0, arg0->m_pcOid, &sp, 1);
             }
         }
@@ -5890,7 +5890,7 @@ struct ColTaskParam_D0EFC { int unk00; float unk04; int unk08[2]; tagColParam co
 static inline void getColPrm_D0EFC(ObjStat *o, void *theOut) { *(tagColParam *)theOut = o->m_colPrm; }
 extern "C" void func_001F47F0(TskSeqEvent *, int, int, const TskSeqEvent::Params *);
 extern "C" void func_001D0EFC(GamMan *arg0, ACHRstat *arg1, float fparg0, int arg2) {
-    StatOut544C sp10;
+    GamStatOut sp10;
     int *s2 = &arg1->m_unk3E4;
     func_001D544C(arg0, arg1->m_oid, &sp10, 1);
     if (!arg1->checkFlg(0x08000000)) {

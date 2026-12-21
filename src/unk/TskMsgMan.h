@@ -501,4 +501,8 @@ extern "C" void func_001F10A4(unsigned int, float, int);
 // theUnused is never read. Returns scePrintf's result.
 extern "C" int func_001F4A24(TskMsgMan *self, const char *theText, int theUnused, GamMsgRect *theRect, int theShow, int theMode, int theTime);
 
+// The position of object theOid's model node theNode (e.g. "Bip01 Spine1")
+// into theOut; 0 when theOid has no actor or the node is not found.
+extern "C" int func_001F5558(unsigned int theOid, float *theOut, const char *theNode);
+
 #endif

@@ -442,7 +442,6 @@ INCLUDE_RODATA("asm/nonmatchings/unk/TskMtnMove", D_002FDA70);
 struct GamStatOut;
 extern GamTaskMan D_007A3D80;
 extern "C" int func_001D5A0C(GamMan *, const u_long128 *, unsigned int, unsigned int, int, GamStatOut *);
-extern "C" int func_001F5558(unsigned int, float *, int);
 extern "C" int func_001D8B5C(ObjStat *, float *);
 extern "C" int func_001E9614(TskMtnMove2 *self)
 {
@@ -469,7 +468,7 @@ extern "C" int func_001E9614(TskMtnMove2 *self)
                 func_001D890C((ObjStat *)self->m_obj, self->m_vec70.f);
                 self->m_unk40.m_y = 0.0f;
                 self->m_unk40.m_w = 1.0f;
-                if (func_001F5558(self->m_oid, self->m_vec20.f, (int)"Bip01 Spine1") == 0) {
+                if (func_001F5558(self->m_oid, self->m_vec20.f, "Bip01 Spine1") == 0) {
                     func_001D890C((ObjStat *)self->m_obj, self->m_vec20.f);
                 }
                 self->m_vec20.f[0] += self->m_unk40.m_x;
@@ -510,7 +509,7 @@ extern "C" int func_001E9614(TskMtnMove2 *self)
                 }
 
                 if (hit != 0) {
-                    if (func_001F5558(self->m_oid, self->m_vec20.f, (int)"Bip01 Spine1") == 0) {
+                    if (func_001F5558(self->m_oid, self->m_vec20.f, "Bip01 Spine1") == 0) {
                         func_001D890C((ObjStat *)self->m_obj, self->m_vec20.f);
                     }
                     if (func_001D5A0C(&D_007812C0, (const u_long128 *)self->m_vec20.f, self->m_oid, 0, 1, (GamStatOut *)sp40) != 0

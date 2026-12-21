@@ -30,19 +30,6 @@
 #include "unk/WrdSrv.h"
 #include "unk/TskMsgMan.h"
 
-// Collision/status hit output (0x20 bytes, 8-byte aligned) written by
-// func_001D7C20 callbacks and copied to callers of func_001D5A0C / func_001D56F4.
-struct GamStatOut {
-    int m_unk00;                    // +0x00
-    int m_unk04;                    // +0x04
-    int m_unk08;                    // +0x08
-    int m_unk0C;                    // +0x0C
-    unsigned int m_oid;             // +0x10
-    int m_unk14;                    // +0x14
-    int m_unk18;                    // +0x18
-    int m_unk1C;                    // +0x1C
-} ALIGNED(8);
-
 // Save-data record layouts serialized by func_001D6078 and loaded by func_001D68A0.
 struct GamSaveHeader {
     char m_magic[8];                // +0x00 ("FEB_SAVE")

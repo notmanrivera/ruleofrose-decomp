@@ -137,12 +137,6 @@ extern "C" int func_001D1C80(GamMan *, unsigned int, int, void *) ASM_NOTHROW;
 extern "C" int func_001D1D5C(GamMan *, unsigned int, int, void *) ASM_NOTHROW;
 #define M2C_FIELD(expr, type, offset) (*(type)((char *)(expr) + (offset)))
 // Translated mechanically from m2c drafts: only what matches byte for byte.
-extern "C" int func_0013FB3C(...);
-extern "C" int getObjStat__6GamManUi(...);
-extern "C" int func_001D9F08(...);
-extern "C" int func_001DA740(...);
-extern "C" int func_001DB17C(...);
-extern "C" int func_001DB520(...);
 #include "game/gamflags.h"
 
 
@@ -398,7 +392,6 @@ extern "C" float func_001D4AEC(GamMan *arg0, unsigned int arg1, int *arg2)
 INCLUDE_RODATA("asm/nonmatchings/unk/001D3B44", D_002FC178);
 
 extern const char D_002FC178[];
-extern "C" int func_001F5558(unsigned int, float *, const char *);
 
 // NON_MATCHING: 187/324 differ, 5 relocs differ (size 0x510, game 0x50C), 121 edits
 #ifdef NON_MATCHING
@@ -679,10 +672,10 @@ extern const GamCb225D0 D_002FC1D8;
 // GamMan::getACHRstat through its mangled name: a nothrow declaration (as
 // for an asm function) is what makes func_001D544C below match.
 extern "C" ObjStat *getACHRstat__6GamManUi(GamMan *, unsigned int) ASM_NOTHROW;
-extern "C" int func_001D7C20(GamMan *, void *, unsigned int, StatOut544C *, void *);
+extern "C" int func_001D7C20(GamMan *, void *, unsigned int, GamStatOut *, unsigned int);   // game/gamstat.h
 extern "C" int func_001E7D7C(GamTaskMan *, int);
-extern "C" void func_001EF184(void *, unsigned int, StatOut544C *, int, int, int, int);
-extern "C" int func_001D544C(GamMan *arg0, unsigned int arg1, StatOut544C *arg2, int arg3)
+extern "C" void func_001EF184(void *, unsigned int, GamStatOut *, int, int, int, int);
+extern "C" int func_001D544C(GamMan *arg0, unsigned int arg1, GamStatOut *arg2, int arg3)
 {
     ObjStat *obj = getACHRstat__6GamManUi(arg0, arg1);
     SctCell *secta = obj->m_secta;
@@ -699,11 +692,11 @@ extern "C" int func_001D544C(GamMan *arg0, unsigned int arg1, StatOut544C *arg2,
 
     int ret = func_001D7C20(arg0, secta, arg1, arg2, 0);
     if (ret != 0 && arg2 != 0) {
-        unsigned int oid = arg2->m_unk10;
+        unsigned int oid = arg2->m_oid;
         if (arg3 == 0) {
             if (((oid >> 23) & 0x1F) == 2) {
                 ACHRstat *chr = (ACHRstat *)getACHRstat__6GamManUi(arg0, oid);
-                arg2->m_unk10 = arg1;
+                arg2->m_oid = arg1;
                 int *slot = &chr->m_unk3E8;
                 if (func_001E7D7C(&D_007A3D80, *slot) == 0) {
                     void *buf = (void *)new BufC0_544C;

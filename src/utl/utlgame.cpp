@@ -108,8 +108,7 @@ struct UtlEnemyInfoBuf {
 extern const char D_002E57B8[];
 extern "C" int X_func_001033F0(int theA) asm("func_001033F0");
 extern "C" unsigned long long X_func_0010315C(float *theOut, int theA) asm("func_0010315C");
-extern "C" int func_001D1A48(int arg0);
-extern "C" void func_001D1C80(GamMan *theGamMan, int theA, int theB, int *theOut);
+extern "C" int func_001D1C80(GamMan *, unsigned int, int, void *);   // unk/001D1BEC.h
 static inline GamUnqMan *gamSub22220() { GamMan *g = &D_007812C0; return g->getUnqMan(); }
 #include "game/gamflags.h"
 struct TblSound {
@@ -801,7 +800,7 @@ extern "C" int func_00103DE4()
 {
     GamMan *g = &D_007812C0;
 
-    if (func_001D1A48((int)g)) {
+    if (g->func_001D1A48()) {
         return 0;
     }
     func_001C6A40(g, 0x100000);

@@ -127,6 +127,20 @@ struct GamStatElem {
     int m_unk0C;
 };
 
+// Collision/status hit output (0x20 bytes, 8-byte aligned) written by
+// func_001D7C20 callbacks and copied to callers of func_001D5A0C / func_001D56F4;
+// func_001D544C (unk/001D3B44.cpp) fills one too, and its callers print m_oid.
+struct GamStatOut {
+    int m_unk00;                    // +0x00
+    int m_unk04;                    // +0x04
+    int m_unk08;                    // +0x08
+    int m_unk0C;                    // +0x0C
+    unsigned int m_oid;             // +0x10
+    int m_unk14;                    // +0x14
+    int m_unk18;                    // +0x18
+    int m_unk1C;                    // +0x1C
+} ALIGNED(8);
+
 // m_unk225D0's 8-byte callback/entry (ldl/ldr aligned to 4).
 struct GamCb225D0 {
     int m_w0;

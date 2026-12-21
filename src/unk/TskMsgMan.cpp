@@ -397,7 +397,7 @@ extern "C" int X_func_00260110(const char *, ...) asm("scePrintf");
 
 extern "C" int func_001EAB54(int arg0)
 {
-    StatOut544C out;
+    GamStatOut out;
     int temp_s1;
 
     temp_s1 = arg0 + 0x30;
@@ -408,7 +408,7 @@ extern "C" int func_001EAB54(int arg0)
     }
     if (func_001D544C(&D_007812C0, M2C_FIELD(arg0, unsigned int *, 8), &out, 0) != 0) {
         *(u_long128 *)temp_s1 = *(u_long128 *)(arg0 + 0x90);
-        X_func_00260110(D_002FDBF0, out.m_unk10);
+        X_func_00260110(D_002FDBF0, out.m_oid);
         return 0;
     }
     sceVu0AddVector((float *)temp_s1, (float *)temp_s1, (const float *)(arg0 + 0x50));
@@ -637,7 +637,7 @@ extern "C" void func_001D8A8C(ObjStat *, float *);
 extern "C" int scePrintf(const char *, ...);
 extern "C" int TskMoveTypeRound__vfunc_04(TskMoveTypeRound *arg0)
 {
-    StatOut544C out;
+    GamStatOut out;
 
     (arg0->*(arg0->m_func))();
     float *pos = arg0->m_pos.f;
@@ -647,7 +647,7 @@ extern "C" int TskMoveTypeRound__vfunc_04(TskMoveTypeRound *arg0)
     float *rot = arg0->m_rot.f;
     if ((hit != 0 && obj->checkFlg(0x40)) ||
         func_001D8ADC(obj, pos) == 0) {
-        scePrintf(D_002FDBF0, out.m_unk10);
+        scePrintf(D_002FDBF0, out.m_oid);
         if (!(arg0->m_unk18 & 1)) {
             arg0->m_obj->setFlg(0x1000);
         }
@@ -1249,7 +1249,7 @@ extern "C" int X_func_00260110(const char *fmt, ...) asm("scePrintf");
 extern "C" int func_001ECDD4(TskMoveSectaFindPath *arg0)
 {
 
-    StatOut544C out;
+    GamStatOut out;
     TskVec4 *pos = &arg0->m_pos;
 
     if ((arg0->m_unk2A8 & 1) != 0) {
@@ -1259,7 +1259,7 @@ extern "C" int func_001ECDD4(TskMoveSectaFindPath *arg0)
     }
     if (func_001D544C(&D_007812C0, arg0->m_oid, &out, 0) != 0) {
         *pos = arg0->m_prevPos;
-        X_func_00260110(D_002FDBF0, out.m_unk10);
+        X_func_00260110(D_002FDBF0, out.m_oid);
         return 0;
     }
     sceVu0AddVector((float *)pos, (float *)pos, (const float *)&arg0->m_vel);
@@ -2096,7 +2096,6 @@ int TskMovePhysic::exec(int, int, void *)
 extern "C" int X_func_001EFAB8(...) asm("func_001EFAB8");
 extern "C" int X_func_001EFEB8(...) asm("func_001EFEB8");
 extern "C" int X_func_001F0288(...) asm("func_001F0288");
-extern "C" int X_func_001F5558(...) asm("func_001F5558");
 extern const char avoidSpine184[] asm("D_002FDFE0");
 extern int D_002FDFD8;
 extern int D_002FDFF0;
@@ -2137,7 +2136,7 @@ extern "C" void func_001EF184(int arg0, unsigned int arg1, int arg2, int arg3, i
         *(AvoidCopy184 *)((char *)(arg0) + 124) = *(AvoidCopy184 *)((char *)(&D_002FDFD8) + 0);
         return;
     }
-    if (X_func_001F5558(M2C_FIELD(arg0, unsigned int *, 0xC), temp_s2, (int) avoidSpine184) == 0) {
+    if (func_001F5558(M2C_FIELD(arg0, unsigned int *, 0xC), (float *)temp_s2, avoidSpine184) == 0) {
         func_001D890C((ObjStat *)(M2C_FIELD(arg0, int *, 4)), (float *)temp_s2);
     }
     if (arg2 != 0) {
@@ -2272,7 +2271,6 @@ INCLUDE_ASM("asm/nonmatchings/unk/TskMsgMan", func_001EF498);
 // NON_MATCHING: 78/82 differ, 8 relocs differ (size 0x148, game 0x144), 44 edits
 #ifdef NON_MATCHING
 extern "C" int Xiiiiii_func_001D5A0C(void *, void *, unsigned int, int, int, void *) asm("func_001D5A0C");
-extern "C" int Xiuii_func_001F5558(unsigned int, int, int) asm("func_001F5558");
 extern const char D_002FDFE0[];
 extern "C" int func_001EF888(int arg0)
 {
@@ -2289,7 +2287,7 @@ extern "C" int func_001EF888(int arg0)
     sp20.sp30 = 0;
     func_001D890C((ObjStat *)(M2C_FIELD(arg0, int *, 4)), (float *)temp_s3);
     p10 = &sp10;
-    if (Xiuii_func_001F5558(M2C_FIELD(arg0, unsigned int *, 0xC), (int)p10, (int)D_002FDFE0) == 0) {
+    if (func_001F5558(M2C_FIELD(arg0, unsigned int *, 0xC), (float *)p10, D_002FDFE0) == 0) {
         *p10 = M2C_FIELD(arg0, u_long128 *, 0x20);
     }
     sceVu0AddVector((float *)&sp0, (float *)p10, (const float *)(void *)(arg0 + 0x30));
@@ -2349,7 +2347,6 @@ extern "C" int func_001EFAB0()
 
 // NON_MATCHING: 96/256 differ, 26 relocs differ, 66 edits
 #ifdef NON_MATCHING
-extern "C" int spineFab8(unsigned int, float *, const char *) asm("func_001F5558");
 extern const char spineNameFab8[] asm("D_002FDFE0");
 extern const double cFab8_2FE060 asm("D_002FE060");
 extern const double cFab8_2FE068 asm("D_002FE068");
@@ -2368,7 +2365,7 @@ extern "C" void func_001EFAB8(int arg0, unsigned int arg1, float *arg2, int arg3
     M2C_FIELD(arg0, unsigned int *, 0x10) = arg1;
     func_001D4A3C(&D_007812C0, arg1, 0);
     func_001D4A3C(&D_007812C0, M2C_FIELD(arg0, unsigned int *, 0xC), 0);
-    if (!spineFab8(arg1, point, spineNameFab8)) func_001D05F4(&D_007812C0, arg1, (float *)point);
+    if (!func_001F5558(arg1, point, spineNameFab8)) func_001D05F4(&D_007812C0, arg1, (float *)point);
     float angle = func_002180E4(&distance, arg2[0] - point[0], arg2[2] - point[2]);
     float length = distance;
     M2C_FIELD(arg0, float *, 0x74) = angle;
@@ -2431,7 +2428,6 @@ INCLUDE_ASM("asm/nonmatchings/unk/TskMsgMan", func_001EFAB8);
 
 // NON_MATCHING: 169/242 differ, 40 relocs differ (size 0x3C8, game 0x3D0), 89 edits
 #ifdef NON_MATCHING
-extern "C" int spineEfeb8(unsigned int, float *, const char *) asm("func_001F5558");
 extern "C" float sinf(float);
 extern "C" float cosf(float);
 extern const char spineNameEfeb8[] asm("D_002FDFE0");
@@ -2452,7 +2448,7 @@ extern "C" void func_001EFEB8(int arg0, unsigned int arg1, float *arg2, int arg3
     M2C_FIELD(arg0, unsigned int *, 0x10) = arg1;
     func_001D4A3C(&D_007812C0, arg1, 0);
     func_001D4A3C(&D_007812C0, M2C_FIELD(arg0, unsigned int *, 0xC), 0);
-    if (!spineEfeb8(arg1, point, spineNameEfeb8)) func_001D05F4(&D_007812C0, arg1, (float *)point);
+    if (!func_001F5558(arg1, point, spineNameEfeb8)) func_001D05F4(&D_007812C0, arg1, (float *)point);
     float angle = func_002180E4(&distance, arg2[0] - point[0], arg2[2] - point[2]);
     float used = distance;
     float radius = func_001D4A3C(&D_007812C0, arg1, 0);
@@ -3780,7 +3776,6 @@ extern "C" int func_001F3D90()
 extern "C" int actorEvent3d(int, int, int, int, int) asm("func_001E4EBC");
 extern "C" int sceneEvent3d(int, int, int *, int) asm("func_0013F280");
 extern "C" int sceneBusy3d(int, int) asm("isWindowOpen__8MagScenei");
-extern "C" int actorBusy3d(int) asm("func_001D1A48");
 extern "C" int fade3d(int, int) asm("func_00190E98");
 extern "C" int flags3d(int, int, int, int) asm("func_001357B0");
 extern "C" int func_001F3D98(int arg0) {
@@ -3824,12 +3819,12 @@ extern "C" int func_001F3D98(int arg0) {
         break;
     }
     case 202: {
-        int r = actorBusy3d((int)&D_007812C0);
+        int r = D_007812C0.func_001D1A48();
         if(r) { M2C_FIELD(arg0, int *, 0x10) = 203; return 0; }
         return r;
     }
     case 203:
-        if(!actorBusy3d((int)&D_007812C0)) {
+        if(!D_007812C0.func_001D1A48()) {
             char *owner = (char *)&D_007A4440;
             M2C_FIELD(owner, int *, 0xDC24) &= ~1;
             func_001C7E40(&D_007812C0, M2C_FIELD(arg0, unsigned short *, 0x20), 0);
@@ -4372,7 +4367,7 @@ extern "C" int func_001F5410(unsigned int arg0, unsigned int arg1, int arg2, flo
     return func_0010456C((UtlHitLine *)&hit) != 0;
 }
 
-extern "C" int func_001F5558(unsigned int arg0, float *arg1, int arg2)
+extern "C" int func_001F5558(unsigned int arg0, float *arg1, const char *arg2)
 {
     DogActor *actor = (DogActor *)func_001CBDB8(&D_007812C0, arg0);
     if (actor == 0) {
@@ -4387,7 +4382,7 @@ extern "C" int func_001F5558(unsigned int arg0, float *arg1, int arg2)
     if (arg2 == 0) {
         ror_assert(D_002FE698, 0x131, D_002FE6B8);
     }
-    int idx = func_0022B3D8(actor->m_i3r_root, (const char *)arg2);
+    int idx = func_0022B3D8(actor->m_i3r_root, arg2);
     if (idx < 0) {
         return 0;
     }
