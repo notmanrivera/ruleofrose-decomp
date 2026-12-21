@@ -24,21 +24,20 @@ struct PairF {
 
 extern "C" int func_00103654(PcTargetList *theList, float theAngle);
 extern "C" int func_0010376C(PcTargetList *theList, DogVector *theA, float theD, int theB, int theC, float theE);
-extern "C" void func_00119F88(...);
-extern "C" DogVector *func_00119FA4(MagLifePC *);
-extern "C" float func_00119FB0(MagLifePC *);
+extern "C" DogVector *func_00119FA4(MagLifeControlChara *);   // mag/maglife.cpp
+extern "C" float func_00119FB0(MagLifeControlChara *);   // mag/maglife.cpp
 extern "C" float func_0011CE5C(MagLifePC *, DogVector *, int, int);
 extern "C" int func_0011D15C(MagLifePC *);
 extern "C" int func_0011D1B0(MagLifePC *, int);
-extern "C" int func_0011D1CC(MagLifePC *, unsigned int, unsigned int, int);
+extern "C" int func_0011D1CC(MagLifePC *, int, int, int);   // mag/maglifepc2.cpp
 extern "C" int func_0011D3D0(MagLifePC *, int, float);
 extern "C" int func_0011D7C0(MagLifePC *, const char *, int, const char *, int, float);
-extern "C" int func_0011DFD0(MagLifePC *);
+extern "C" void func_0011DFD0(MagLifePC *);   // mag/maglifepcmove.cpp
 extern "C" float func_0012BC20(MagLifePC *arg0, DogVector *arg1);
 extern "C" const char *func_0012C104(MagLifePC *arg0, unsigned int theWeapon, unsigned int theHeight, unsigned int theCombo);
 extern "C" int func_0012CAA4(MagLifePC *arg0, const float *arg1, int arg2);
 extern "C" void ror_assert(const char *, int, const char *);
-extern "C" float Xf_vecDistXZ__FPCfT0(const float *, const float *) asm("vecDistXZ__FPCfT0");
+float vecDistXZ(const float *, const float *);
 void vecDirToRot(float *theDir, float *theRot);
 
 extern const char *D_00298228[4][5][3];
@@ -449,7 +448,7 @@ extern "C" int func_0012CAA4(MagLifePC *arg0, const float *arg1, int arg2)
 {
     DogVector vec;
     func_0012BC20(arg0, &vec);
-    float dist = Xf_vecDistXZ__FPCfT0(&vec.m_x, arg1);
+    float dist = vecDistXZ(&vec.m_x, arg1);
     if (func_0011D1B0(arg0, arg2) == 0 && dist <= 80.0f) {
         return 4;
     }
