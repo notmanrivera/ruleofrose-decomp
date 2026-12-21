@@ -557,3 +557,6 @@ date	tool	version	file	function	start	end	compiles	seconds	exact	landed	false_po
 2026-12-21 13:33	Triborg	2b8b09d1a7	mag/maglifebwnctrl	func_0012AF70	21	15	1509	483	0	0	0	8 min, stale 0
 2026-12-21 13:41	Triborg	2b8b09d1a7	mag/maglifepcmode	live__22MagLifePCModeAtkWait2DR9MagLifePC	15	7	2586	480	0	0	0	8 min, stale 0
 2026-12-21 13:49	Triborg	2b8b09d1a7	mw/i3d	func_0021C140	4	2	887	480	0	0	0	8 min, stale 0
+2026-12-21 13:58	Triborg	2b8b09d1a7	unk/001FD424	func_001FEB38	345	102	697	487	0	0	0	8 min, stale 0
+2026-12-21 14:06	Triborg	2b8b09d1a7	msg/msgman	func_001848C4	27	16	1277	480	0	0	0	8 min, stale 0
+2026-12-21 14:14	Triborg	2b8b09d1a7	msg/msgman	func_001874F4	12	10	1569	480	0	0	0	8 min, stale 0
