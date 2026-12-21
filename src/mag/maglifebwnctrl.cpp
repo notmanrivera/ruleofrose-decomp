@@ -48,13 +48,13 @@ extern "C" void func_0012A394(MagLifeBwnCtrl *);
 extern "C" void func_00125980(MagLifeBwn *);
 extern "C" void func_001258A4(MagLifeBwn *);
 struct MagLifeBwnCtrlModeV2 {
-    virtual void vfunc01(MagLifeBwnCtrl *);
-    virtual void vfunc02(MagLifeBwnCtrl *);
+    virtual void init(MagLifeBwnCtrl *);
+    virtual void live(MagLifeBwnCtrl *);
 };
 extern "C" int func_001267F4(int, MagLifeBwnCtrl *, float);
 struct MagLifeBwnCtrlModeV {
-    virtual void vfunc01();
-    virtual void vfunc02();
+    virtual void init();
+    virtual void live();
 };
 
 extern "C" void ror_assert(const char *, int, const char *);
@@ -157,14 +157,14 @@ extern "C" void func_00126928(MagLifeBwnCtrlMode *arg0, MagLifeBwnCtrl *arg1)
     }
 }
 
-extern "C" void MagLifeBwnCtrlModeNull__vfunc_01(MagLifeBwnCtrlMode *arg0, MagLifeBwnCtrl *arg1)
+extern "C" void init__22MagLifeBwnCtrlModeNullR14MagLifeBwnCtrl(MagLifeBwnCtrlMode *arg0, MagLifeBwnCtrl *arg1)
 {
     if (arg1->m_bwn != 0) {
-        ((MagLifeBwnCtrlModeV *)arg0)->vfunc02();
+        ((MagLifeBwnCtrlModeV *)arg0)->live();
     }
 }
 
-extern "C" void MagLifeBwnCtrlModeNull__vfunc_02(int arg0, MagLifeBwnCtrl *arg1)
+extern "C" void live__22MagLifeBwnCtrlModeNullR14MagLifeBwnCtrl(int arg0, MagLifeBwnCtrl *arg1)
 {
     if (arg1->m_unk6C != 0) {
         return;
@@ -185,7 +185,7 @@ extern "C" void MagLifeBwnCtrlModeNull__vfunc_02(int arg0, MagLifeBwnCtrl *arg1)
     }
 }
 
-extern "C" void MagLifeBwnCtrlModeWait__vfunc_01(int arg0, MagLifeBwnCtrl *arg1)
+extern "C" void init__22MagLifeBwnCtrlModeWaitR14MagLifeBwnCtrl(int arg0, MagLifeBwnCtrl *arg1)
 {
     MagLifeBwn *bwn = arg1->m_bwn;
     MagBwnVec4 v0;
@@ -232,7 +232,7 @@ extern "C" void MagLifeBwnCtrlModeWait__vfunc_01(int arg0, MagLifeBwnCtrl *arg1)
     }
 }
 
-extern "C" void MagLifeBwnCtrlModeWait__vfunc_02(int arg0, MagLifeBwnCtrl *arg1)
+extern "C" void live__22MagLifeBwnCtrlModeWaitR14MagLifeBwnCtrl(int arg0, MagLifeBwnCtrl *arg1)
 {
     if (arg1->m_pc == 0) {
         return;
@@ -289,7 +289,7 @@ extern "C" void MagLifeBwnCtrlModeWait__vfunc_02(int arg0, MagLifeBwnCtrl *arg1)
     }
 }
 
-extern "C" void MagLifeBwnCtrlModeFollow__vfunc_01(MagLifeBwnCtrlModeFollow *arg0, MagLifeBwnCtrl *arg1)
+extern "C" void init__24MagLifeBwnCtrlModeFollowR14MagLifeBwnCtrl(MagLifeBwnCtrlModeFollow *arg0, MagLifeBwnCtrl *arg1)
 {
     MagLifeBwn *bwn = arg1->m_bwn;
     if (bwn != 0) {
@@ -305,7 +305,7 @@ extern "C" void MagLifeBwnCtrlModeFollow__vfunc_01(MagLifeBwnCtrlModeFollow *arg
 float vecDistXZ(const float *, const float *);
 extern "C" int func_0017E0A8(SctLayer *, const float *, const float *, float);
 extern "C" void func_00127558(MagLifeBwnCtrlModeFollow *, MagLifeBwnCtrl *);
-extern "C" void MagLifeBwnCtrlModeFollow__vfunc_02(MagLifeBwnCtrlModeFollow *arg0, MagLifeBwnCtrl *arg1)
+extern "C" void live__24MagLifeBwnCtrlModeFollowR14MagLifeBwnCtrl(MagLifeBwnCtrlModeFollow *arg0, MagLifeBwnCtrl *arg1)
 {
     DogVector pos1;
     DogVector pos2;
@@ -408,7 +408,7 @@ extern "C" void MagLifeBwnCtrlModeFollow__vfunc_02(MagLifeBwnCtrlModeFollow *arg
     }
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/mag/maglifebwnctrl", MagLifeBwnCtrlModeFollow__vfunc_02);
+INCLUDE_ASM("asm/nonmatchings/mag/maglifebwnctrl", live__24MagLifeBwnCtrlModeFollowR14MagLifeBwnCtrl);
 #endif
 
 // NON_MATCHING: 11/327 differ, 11 edits
@@ -513,7 +513,7 @@ extern "C" void func_00127558(MagLifeBwnCtrlModeFollow *arg0, MagLifeBwnCtrl *ar
 INCLUDE_ASM("asm/nonmatchings/mag/maglifebwnctrl", func_00127558);
 #endif
 
-extern "C" void MagLifeBwnCtrlModeStay__vfunc_01(MagLifeBwnCtrlMode *arg0, MagLifeBwnCtrl *arg1)
+extern "C" void init__22MagLifeBwnCtrlModeStayR14MagLifeBwnCtrl(MagLifeBwnCtrlMode *arg0, MagLifeBwnCtrl *arg1)
 {
     arg1->m_data = 0;
     if (arg1->m_bwn != 0) {
@@ -521,7 +521,7 @@ extern "C" void MagLifeBwnCtrlModeStay__vfunc_01(MagLifeBwnCtrlMode *arg0, MagLi
     }
 }
 
-extern "C" void MagLifeBwnCtrlModeStay__vfunc_02(MagLifeBwnCtrlMode *arg0, MagLifeBwnCtrl *arg1)
+extern "C" void live__22MagLifeBwnCtrlModeStayR14MagLifeBwnCtrl(MagLifeBwnCtrlMode *arg0, MagLifeBwnCtrl *arg1)
 {
     int &step = arg1->m_data;
     if (arg1->m_bwn != 0) {
@@ -574,7 +574,7 @@ extern "C" int func_001034B8();
 extern "C" void func_0017EB3C(WrdSrv *, float *, int, const float *);
 extern "C" int func_0017EC1C(WrdSrv *, int, int, WrdRoomPath *);
 extern "C" int func_00102DC0(UtlFindInfo *, int, int, const float *);
-extern "C" void MagLifeBwnCtrlModeFind__vfunc_01(MagLifeBwnCtrlModeFind *arg0, MagLifeBwnCtrl *arg1)
+extern "C" void init__22MagLifeBwnCtrlModeFindR14MagLifeBwnCtrl(MagLifeBwnCtrlModeFind *arg0, MagLifeBwnCtrl *arg1)
 {
     arg1->m_unk78 = 1;
     arg1->m_unk7C = 0;
@@ -667,7 +667,7 @@ extern "C" void MagLifeBwnCtrlModeFind__vfunc_01(MagLifeBwnCtrlModeFind *arg0, M
     step = 0xC;
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/mag/maglifebwnctrl", MagLifeBwnCtrlModeFind__vfunc_01);
+INCLUDE_ASM("asm/nonmatchings/mag/maglifebwnctrl", init__22MagLifeBwnCtrlModeFindR14MagLifeBwnCtrl);
 #endif
 
 INCLUDE_RODATA("asm/nonmatchings/mag/maglifebwnctrl", D_002EBEA8);
@@ -686,7 +686,7 @@ INCLUDE_RODATA("asm/nonmatchings/mag/maglifebwnctrl", D_002EC000);
 
 INCLUDE_RODATA("asm/nonmatchings/mag/maglifebwnctrl", D_002EC028);
 
-INCLUDE_ASM("asm/nonmatchings/mag/maglifebwnctrl", MagLifeBwnCtrlModeFind__vfunc_02);
+INCLUDE_ASM("asm/nonmatchings/mag/maglifebwnctrl", live__22MagLifeBwnCtrlModeFindR14MagLifeBwnCtrl);
 
 extern "C" int func_00128724(MagLifeBwnCtrlModeFind *arg0, DogVector *arg1)
 {
@@ -733,7 +733,7 @@ extern "C" int func_00128854(MagLifeBwnCtrlModeFind *arg0, MagLifeBwnCtrl *arg1,
     return func_0012349C(arg1->m_bwn, arg2);
 }
 
-extern "C" void MagLifeBwnCtrlModeFindEnd__vfunc_01(MagLifeBwnCtrlMode *arg0, MagLifeBwnCtrl *arg1)
+extern "C" void init__25MagLifeBwnCtrlModeFindEndR14MagLifeBwnCtrl(MagLifeBwnCtrlMode *arg0, MagLifeBwnCtrl *arg1)
 {
     arg1->m_unk78 = 0;
     if (func_0010344C(arg1->m_unk64) != 0) {
@@ -746,7 +746,7 @@ extern "C" void MagLifeBwnCtrlModeFindEnd__vfunc_01(MagLifeBwnCtrlMode *arg0, Ma
     Xiiiii_func_0012A56C(arg1, 1, 0, 0);
 }
 
-extern "C" void MagLifeBwnCtrlModeFindEnd__vfunc_02(MagLifeBwnCtrlMode *arg0, MagLifeBwnCtrl *arg1)
+extern "C" void live__25MagLifeBwnCtrlModeFindEndR14MagLifeBwnCtrl(MagLifeBwnCtrlMode *arg0, MagLifeBwnCtrl *arg1)
 {
     int &step = arg1->m_data;
     switch (step) {
@@ -789,7 +789,7 @@ extern "C" void MagLifeBwnCtrlModeFindEnd__vfunc_02(MagLifeBwnCtrlMode *arg0, Ma
     }
 }
 
-extern "C" void MagLifeBwnCtrlModeMove__vfunc_01(MagLifeBwnCtrlMode *arg0, MagLifeBwnCtrl *arg1)
+extern "C" void init__22MagLifeBwnCtrlModeMoveR14MagLifeBwnCtrl(MagLifeBwnCtrlMode *arg0, MagLifeBwnCtrl *arg1)
 {
     arg1->m_unk80 = 0;
     if (func_0012349C(arg1->m_bwn, &arg1->m_targetPos) >= 0) {
@@ -799,7 +799,7 @@ extern "C" void MagLifeBwnCtrlModeMove__vfunc_01(MagLifeBwnCtrlMode *arg0, MagLi
     }
 }
 
-extern "C" int MagLifeBwnCtrlModeMove__vfunc_02(MagLifeBwnCtrlMode *arg0, MagLifeBwnCtrl *arg1)
+extern "C" int live__22MagLifeBwnCtrlModeMoveR14MagLifeBwnCtrl(MagLifeBwnCtrlMode *arg0, MagLifeBwnCtrl *arg1)
 {
     MagLifeBwn *bwn = arg1->m_bwn;
     if (bwn->m_unkCC0 != 0) {
@@ -810,36 +810,36 @@ extern "C" int MagLifeBwnCtrlModeMove__vfunc_02(MagLifeBwnCtrlMode *arg0, MagLif
     }
 }
 
-extern "C" void MagLifeBwnCtrlModeMoveEnd__vfunc_01(MagLifeBwnCtrlMode *arg0, MagLifeBwnCtrl *arg1)
+extern "C" void init__25MagLifeBwnCtrlModeMoveEndR14MagLifeBwnCtrl(MagLifeBwnCtrlMode *arg0, MagLifeBwnCtrl *arg1)
 {
     arg1->m_unk80 = 1;
     Xiiiii_func_0012A56C(arg1, 0, 0, 0);
 }
 
-extern "C" void MagLifeBwnCtrlModeMoveEnd__vfunc_02(void) {
+extern "C" void live__25MagLifeBwnCtrlModeMoveEndR14MagLifeBwnCtrl(void) {
 }
 
-extern "C" void MagLifeBwnCtrlModeRot__vfunc_01(MagLifeBwnCtrlMode *arg0, MagLifeBwnCtrl *arg1)
+extern "C" void init__21MagLifeBwnCtrlModeRotR14MagLifeBwnCtrl(MagLifeBwnCtrlMode *arg0, MagLifeBwnCtrl *arg1)
 {
     arg1->m_unk80 = 0;
     arg1->m_data = 0;
 }
 
-extern "C" void MagLifeBwnCtrlModeRot__vfunc_02(MagLifeBwnCtrlMode *arg0, MagLifeBwnCtrl *arg1)
+extern "C" void live__21MagLifeBwnCtrlModeRotR14MagLifeBwnCtrl(MagLifeBwnCtrlMode *arg0, MagLifeBwnCtrl *arg1)
 {
     func_00126928(arg0, arg1);
 }
 
-extern "C" void MagLifeBwnCtrlModeRotEnd__vfunc_01(MagLifeBwnCtrlMode *arg0, MagLifeBwnCtrl *arg1)
+extern "C" void init__24MagLifeBwnCtrlModeRotEndR14MagLifeBwnCtrl(MagLifeBwnCtrlMode *arg0, MagLifeBwnCtrl *arg1)
 {
     arg1->m_unk80 = 1;
     Xiiiii_func_0012A56C(arg1, 0, 0, 0);
 }
 
-extern "C" void MagLifeBwnCtrlModeRotEnd__vfunc_02(void) {
+extern "C" void live__24MagLifeBwnCtrlModeRotEndR14MagLifeBwnCtrl(void) {
 }
 
-extern "C" void MagLifeBwnCtrlModeDamage__vfunc_01(MagLifeBwnCtrlMode *arg0, MagLifeBwnCtrl *arg1)
+extern "C" void init__24MagLifeBwnCtrlModeDamageR14MagLifeBwnCtrl(MagLifeBwnCtrlMode *arg0, MagLifeBwnCtrl *arg1)
 {
     int var_s1 = 0;
     switch ((unsigned int)arg1->m_data) {
@@ -865,7 +865,7 @@ extern "C" void MagLifeBwnCtrlModeDamage__vfunc_01(MagLifeBwnCtrlMode *arg0, Mag
     arg1->m_bwn->message(1, var_s1, (void *)1);
 }
 
-extern "C" void MagLifeBwnCtrlModeDamage__vfunc_02(MagLifeBwnCtrlMode *arg0, MagLifeBwnCtrl *arg1)
+extern "C" void live__24MagLifeBwnCtrlModeDamageR14MagLifeBwnCtrl(MagLifeBwnCtrlMode *arg0, MagLifeBwnCtrl *arg1)
 {
     MagLifeBwn *bwn = arg1->m_bwn;
     if (bwn->m_unkCC0 != 0) {
@@ -877,7 +877,7 @@ extern "C" void MagLifeBwnCtrlModeDamage__vfunc_02(MagLifeBwnCtrlMode *arg0, Mag
     }
 }
 
-extern "C" void MagLifeBwnCtrlModeBark__vfunc_01(MagLifeBwnCtrlModeBark *arg0, MagLifeBwnCtrl *arg1)
+extern "C" void init__22MagLifeBwnCtrlModeBarkR14MagLifeBwnCtrl(MagLifeBwnCtrlModeBark *arg0, MagLifeBwnCtrl *arg1)
 {
     int &step = arg1->m_data;
     arg0->m_unk24 = 0;
@@ -980,7 +980,7 @@ INCLUDE_RODATA("asm/nonmatchings/mag/maglifebwnctrl", D_002EC220);
 
 INCLUDE_RODATA("asm/nonmatchings/mag/maglifebwnctrl", D_002EC230);
 
-INCLUDE_ASM("asm/nonmatchings/mag/maglifebwnctrl", MagLifeBwnCtrlModeBark__vfunc_02);
+INCLUDE_ASM("asm/nonmatchings/mag/maglifebwnctrl", live__22MagLifeBwnCtrlModeBarkR14MagLifeBwnCtrl);
 
 extern "C" int func_00129F50(MagLifeBwnCtrlModeBark *arg0, MagLifeBwnCtrl *arg1, int arg2)
 {
@@ -996,13 +996,13 @@ extern "C" void func_00129F78(MagLifeBwnCtrlMode *arg0, MagLifeBwnCtrl *arg1, in
     arg1->m_data = 0xC;
 }
 
-extern "C" void MagLifeBwnCtrlModeSitOut__vfunc_01(void) {
+extern "C" void init__24MagLifeBwnCtrlModeSitOutR14MagLifeBwnCtrl(void) {
 }
 
-extern "C" void MagLifeBwnCtrlModeSitOut__vfunc_02(void) {
+extern "C" void live__24MagLifeBwnCtrlModeSitOutR14MagLifeBwnCtrl(void) {
 }
 
-extern "C" void MagLifeBwnCtrlModeHug__vfunc_01(MagLifeBwnCtrlModeHug *arg0, MagLifeBwnCtrl *arg1)
+extern "C" void init__21MagLifeBwnCtrlModeHugR14MagLifeBwnCtrl(MagLifeBwnCtrlModeHug *arg0, MagLifeBwnCtrl *arg1)
 {
     int &unk04 = arg0->m_unk04;
     if (unk04 == 1 || unk04 == 2) {
@@ -1017,7 +1017,7 @@ extern "C" void MagLifeBwnCtrlModeHug__vfunc_01(MagLifeBwnCtrlModeHug *arg0, Mag
     arg1->m_unk78 = 4;
 }
 
-extern "C" void MagLifeBwnCtrlModeHug__vfunc_02(MagLifeBwnCtrlModeHug *arg0, MagLifeBwnCtrl *arg1)
+extern "C" void live__21MagLifeBwnCtrlModeHugR14MagLifeBwnCtrl(MagLifeBwnCtrlModeHug *arg0, MagLifeBwnCtrl *arg1)
 {
     int unk04 = arg0->m_unk04;
     if (unk04 == 0) {
@@ -1059,7 +1059,7 @@ extern "C" void MagLifeBwnCtrlModeHug__vfunc_02(MagLifeBwnCtrlModeHug *arg0, Mag
     }
 }
 
-extern "C" void MagLifeBwnCtrlModeWound__vfunc_01(MagLifeBwnCtrlMode *arg0, MagLifeBwnCtrl *arg1)
+extern "C" void init__23MagLifeBwnCtrlModeWoundR14MagLifeBwnCtrl(MagLifeBwnCtrlMode *arg0, MagLifeBwnCtrl *arg1)
 {
     DogActor *actor = arg1->m_bwn->getActor();
     if (actor == 0) {
@@ -1075,7 +1075,7 @@ extern "C" void MagLifeBwnCtrlModeWound__vfunc_01(MagLifeBwnCtrlMode *arg0, MagL
     arg1->m_data = 0;
 }
 
-extern "C" void MagLifeBwnCtrlModeWound__vfunc_02(MagLifeBwnCtrlMode *arg0, MagLifeBwnCtrl *arg1)
+extern "C" void live__23MagLifeBwnCtrlModeWoundR14MagLifeBwnCtrl(MagLifeBwnCtrlMode *arg0, MagLifeBwnCtrl *arg1)
 {
     int &step = arg1->m_data;
     MagLifeBwn *bwn = arg1->m_bwn;
@@ -1183,7 +1183,7 @@ extern "C" void func_0012A394(MagLifeBwnCtrl *arg0)
         } else {
             arg0->m_bwn->setSitMode(0);
         }
-        ((MagLifeBwnCtrlModeV2 *)arg0->m_unk88)->vfunc01(arg0);
+        ((MagLifeBwnCtrlModeV2 *)arg0->m_unk88)->init(arg0);
     }
 }
 
@@ -1211,7 +1211,7 @@ extern "C" void live__14MagLifeBwnCtrl(MagLifeBwnCtrl *arg0)
             }
         }
         arg0->m_unk84++;
-        ((MagLifeBwnCtrlModeV2 *)arg0->m_unk88)->vfunc02(arg0);
+        ((MagLifeBwnCtrlModeV2 *)arg0->m_unk88)->live(arg0);
     }
 }
 
