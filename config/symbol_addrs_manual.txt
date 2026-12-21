@@ -1991,3 +1991,5 @@ __18MagLifeFadeKeyHole = 0x0012F298; // type:func size:0x58
 __10EmyManager = 0x0016265C; // type:func size:0x3C
 // constructors with no arguments: each stores its class's own vtable (Duet 2026-12)
 __14EffBloodSpray2 = 0x0016BE14; // type:func size:0x5C
+// constructors with no arguments: each stores its class's own vtable (Duet 2026-12)
+__9EffLight3 = 0x0017562C; // type:func size:0x38

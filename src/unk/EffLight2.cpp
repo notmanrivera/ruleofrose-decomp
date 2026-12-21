@@ -1204,9 +1204,9 @@ extern "C" void liveActivateExec__9EffLight2(EffLight2 *self)
     }
 }
 
-extern "C" void func_0017562C(EffLight3 *);
+extern "C" void __9EffLight3(EffLight3 *);
 struct EffLight3Ctor_17562C : EffLight3 {
-    EffLight3Ctor_17562C() asm("func_0017562C");
+    EffLight3Ctor_17562C() asm("__9EffLight3");
 };
 
 EffLight3Ctor_17562C::EffLight3Ctor_17562C()
