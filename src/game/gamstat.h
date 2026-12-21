@@ -71,7 +71,12 @@ struct GamSaveVFchr2 {
 
 // Script system work block pointed to by D_007A4440.m_varBufA.
 struct GamSysWork {
-    unsigned char m_pad00[0x7C];
+    unsigned char m_pad00[0x44];
+    int m_unk44;                    // +0x44
+    unsigned char m_pad48[0xC];
+    int m_unk54;                    // +0x54
+    int m_unk58;                    // +0x58
+    unsigned char m_pad5C[0x20];
     int m_unk7C;                    // +0x7C
     unsigned char m_pad80[0x18];
     int m_chapter;                  // +0x98
