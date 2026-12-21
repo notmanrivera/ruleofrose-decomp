@@ -104,7 +104,7 @@ extern "C" void func_00165060(EmyMain *self)
     }
 }
 
-extern "C" int func_00165074(EmyMain *self, float angle)
+extern "C" int func_00165074(EmyMain *self, int theUnused, const float *theUnusedPos, float angle)
 {
     int ret = 0;
     float rot[4];
