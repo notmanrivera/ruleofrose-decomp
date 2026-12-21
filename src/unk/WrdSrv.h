@@ -9,7 +9,7 @@
 //   - SctLayer::getGroup(int i) -> +0x08 (m_groups[i], stride 0x80)
 //   - SctLayer::getCell(int i)  -> +0x0C (m_cells[i],  stride 0x90)
 // - SctLayer/SctGroup/SctCell/SctArea layouts from func_0017C60C..0017E4D0.
-// - WrdSrv/WrdHeader/WrdRoom/WrdRoomState layouts from func_0017E540..0017F0B0.
+// - WrdSrv/WrdHeader/WrdRoom/WrdRoomState layouts from 0x0017E540..0x0017F0B0.
 #ifndef UNK_WRDSRV_H
 #define UNK_WRDSRV_H
 

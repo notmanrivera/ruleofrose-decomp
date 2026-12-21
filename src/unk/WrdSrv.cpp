@@ -40,7 +40,7 @@ extern "C" int func_0017CE74(SctLayer *self, const float *pos, int startGroup, f
 extern "C" int func_0017CF0C(SctLayer *self, int startGroup, int endGroup, SctGroupPath *outPath);
 extern "C" void func_0017D35C(SctLayer *self, SctCellSearchArg *arg);
 extern "C" SctArea *func_0017E3D8(SctLayer *self, const char *name);
-extern "C" void func_0017E540(WrdSrv *self);
+extern "C" void __6WrdSrv(WrdSrv *self);
 extern "C" int func_0017E798(WrdSrv *self, WrdHeader *hdr, int copy);
 extern "C" void func_0017E9D0(WrdSrv *self);
 extern "C" void func_0017F038(int init, int prio);
@@ -934,7 +934,7 @@ INCLUDE_RODATA("asm/nonmatchings/unk/WrdSrv", D_002F3090);
 
 INCLUDE_RODATA("asm/nonmatchings/unk/WrdSrv", D_002F30A0);
 
-extern "C" void func_0017E540(WrdSrv *self)
+extern "C" void __6WrdSrv(WrdSrv *self)
 {
     self->m_vtbl = _vt$6WrdSrv;
     self->m_flags = 0;
@@ -1257,7 +1257,7 @@ extern "C" void func_0017F038(int init, int prio)
 {
     if (prio == 0xFFFF) {
         if (init == 1) {
-            func_0017E540(&D_00298EE0);
+            __6WrdSrv(&D_00298EE0);
         }
         if (init == 0) {
             D_00298EE0.~WrdSrv();
