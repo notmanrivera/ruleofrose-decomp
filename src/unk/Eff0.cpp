@@ -1191,7 +1191,7 @@ extern "C" int func_0016CEBC(EffBloodStay1 *arg0, void *arg1)
 
 extern "C" int init__13EffBloodStay2P7Eff0Arg(EffBloodStay2 *arg0, EffBloodStay2Arg *arg1)
 {
-  float new_var;
+  float vy;
   if (!init__4Eff0P7Eff0Arg(arg0, arg1))
   {
     return 0;
@@ -1206,7 +1206,7 @@ extern "C" int init__13EffBloodStay2P7Eff0Arg(EffBloodStay2 *arg0, EffBloodStay2
   arg0->m_4C4 = z;
   arg0->m_4C0 = z;
   arg0->m_4D0[0] = v[0];
-  arg0->m_4D0[1] = (new_var = v[1]);
+  arg0->m_4D0[1] = (vy = v[1]);
   float vz = v[2];
   arg0->m_4D0[3] = one;
   arg0->m_4E0[1] = (arg0->m_4E0[2] = (arg0->m_4E0[3] = z));
@@ -1443,7 +1443,7 @@ extern "C" void renderMain__17EffBloodStay3PrimPQ24Eff011RENDERPARAMPC20tag_I3dP
 {
   Prim08Vec uv;
   Prim08Vec color;
-  Prim08Vec *new_var;
+  Prim08Vec *colorPtr;
   Prim08Vec temp;
   long long matrix[8];
   float size = 0.0f;
@@ -1489,10 +1489,10 @@ extern "C" void renderMain__17EffBloodStay3PrimPQ24Eff011RENDERPARAMPC20tag_I3dP
   temp.w = obj->m_unk44;
   temp.x = 1.0f;
   temp.y = 1.0f;
-  new_var = &color;
+  colorPtr = &color;
   temp.z = 1.0f;
   color = temp;
-  effApplyAmbient(&new_var->x);
+  effApplyAmbient(&colorPtr->x);
   int age = obj->m_age;
   register float fade PS2_REG("$f0");
   register float alpha PS2_REG("$f1");
@@ -1532,7 +1532,7 @@ extern "C" void renderMain__17EffBloodStay3PrimPQ24Eff011RENDERPARAMPC20tag_I3dP
   temp.w = 1.0f;
   temp.z = 1.0f;
   func_00237A40((float (*)[4])matrix, (float (*)[4])matrix, &temp.x);
-  func_0021E688(func_0021E690(func_0021E428(cmd, (const float (*)[4])matrix), (const u_long128 *)&obj->m_pos, (const u_long128 *)new_var));
+  func_0021E688(func_0021E690(func_0021E428(cmd, (const float (*)[4])matrix), (const u_long128 *)&obj->m_pos, (const u_long128 *)colorPtr));
 }
 
 INCLUDE_RODATA("asm/nonmatchings/unk/Eff0", D_002F1F90);
