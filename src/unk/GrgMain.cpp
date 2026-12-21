@@ -1,5 +1,6 @@
 #include "include_asm.h"
 #include "emy/emy.h"
+#include "unk/GrgMain.h"
 #include "sdk/math.h"
 #include "game/gamtrg.h"
 #include "game/gamsnd.h"
@@ -12,7 +13,6 @@
 #include "unk/001D1BEC.h"
 extern const signed char D_002F08B0[][64];
 extern const float D_002F0430[][8][4];
-struct GrgMain;
 extern "C" int func_00154474(GrgMain *);
 extern "C" int func_001544C8(GrgMain *);
 extern "C" int func_001544D0(GrgMain *);
@@ -48,23 +48,6 @@ struct GrgAreaInfo {
     float m_unk18;
     int m_unk1C;
 };
-
-struct GrgMain : EmyMain {
-    int m_condFlags[0x0C];              // +0x204..+0x233: the state table's row
-    unsigned char m_unk234;             // +0x234
-    unsigned char m_unk235;             // +0x235
-    unsigned char m_unk236;             // +0x236
-    unsigned char m_unk237;             // +0x237
-    int m_unk238;                       // +0x238
-    int m_unk23C;                       // +0x23C
-    int m_unk240;                       // +0x240
-
-    ~GrgMain();
-    void updateState();
-    void execState();
-    int enterState();
-};
-STATIC_ASSERT(sizeof(GrgMain) == 0x244, GrgMain_size);
 
 struct GrgOutCatch : EmyOut {
     void enter();
