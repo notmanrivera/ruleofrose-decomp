@@ -441,6 +441,16 @@ struct GamUnqMan {
     void *m_raw;                        // +0x58: raw unq data header
 };
 
+// The unique-object table's property accessors (game/gamtrg.cpp). theUid's
+// top bits pick the record list (m_a0..m_a9), its low 9 bits the record;
+// theKind picks the field. func_001DC070 writes the field from *theValue,
+// func_001DC48C (still asm) reads it into *theValue: its callers all pass
+// (table, uid, kind, pointer) and none uses a result. Its uid is declared
+// int: callers hand it values that are not zero-extended yet, and an
+// unsigned short parameter adds an andi to matched callers (utlgame).
+extern "C" void func_001DC070(GamUnqMan *theMan, unsigned short theUid, int theKind, void *theValue);
+extern "C" void func_001DC48C(GamUnqMan *theMan, int theUid, int theKind, void *theValue);
+
 struct GamTrgMapInfo {
     int m_unk00;
     int m_unk04;

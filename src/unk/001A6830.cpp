@@ -105,7 +105,6 @@ extern "C" void func_001AF21C(MnuItem *, int);
 extern "C" int func_001AF3F0(MnuItem *, unsigned short);
 extern "C" void func_001AF44C(MnuItem *, int);
 extern "C" void func_001AF5E0(MnuItem *);
-extern "C" int func_001DC48C(void *, unsigned short, int, void *);
 extern "C" void func_0018C190(MnuRpk *, MnuRpkInitEnt *);
 extern "C" void func_001AF928(MnuItem *);
 extern "C" void func_001AFF5C(MnuItem *, int);
@@ -3182,7 +3181,7 @@ extern "C" int func_001AF4FC(MnuItem *, int arg1)
         return 0;
     }
     char *base = (char *)&D_007812C0;
-    func_001DC48C((void *)(int)(base + 0x22220), arg1 & 0xFFFF, 0xD, (void *)&stack);
+    func_001DC48C((GamUnqMan *)((base + 0x22220)), arg1 & 0xFFFF, 0xD, (void *)&stack);
     if (stack.sp0 != 0) {
         stack.sp0 += 0xFFFF;
     }

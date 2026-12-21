@@ -47,7 +47,6 @@ extern "C" int X_dtor_7EmyMain(EmyMain *, int) asm("_$_7EmyMain");
 extern "C" int func_001637CC(EmyManager *, int);
 extern "C" int func_00166004(GotMain *);
 extern "C" int func_00166AD0(...);
-extern "C" int func_001DC48C(void *, unsigned short, int, void *);
 extern "C" int func_0010423C(int, int);
 extern "C" int func_00158EB4(GotMain *);
 extern "C" int func_00158F2C(GotMain *);
@@ -790,28 +789,28 @@ search:
         if (uid == 0xBCE && GotHasBit0(stat)) {
             char *base = reinterpret_cast<char *>(&D_007812C0);
             void *unq = base + offsetof(GamMan, m_unq);
-            func_001DC48C(unq, stat->getUID(), 0x4F, &lookup.firstUid);
-            func_001DC48C(unq, stat->getUID(), 0x50, &lookup.secondUid);
+            func_001DC48C((GamUnqMan *)unq, stat->getUID(), 0x4F, &lookup.firstUid);
+            func_001DC48C((GamUnqMan *)unq, stat->getUID(), 0x50, &lookup.secondUid);
         } else if (uid == 0xBD2 && __builtin_expect(stat->m_damageFlg[0] & 2, 0)) {
             char *base = reinterpret_cast<char *>(&D_007812C0);
             void *unq = base + offsetof(GamMan, m_unq);
-            func_001DC48C(unq, stat->getUID(), 0x51, &lookup.firstUid);
-            func_001DC48C(unq, stat->getUID(), 0x52, &lookup.secondUid);
+            func_001DC48C((GamUnqMan *)unq, stat->getUID(), 0x51, &lookup.firstUid);
+            func_001DC48C((GamUnqMan *)unq, stat->getUID(), 0x52, &lookup.secondUid);
         } else if (uid == 0xBD0 && __builtin_expect(stat->m_damageFlg[0] & 4, 0)) {
             char *base = reinterpret_cast<char *>(&D_007812C0);
             void *unq = base + offsetof(GamMan, m_unq);
-            func_001DC48C(unq, stat->getUID(), 0x53, &lookup.firstUid);
-            func_001DC48C(unq, stat->getUID(), 0x54, &lookup.secondUid);
+            func_001DC48C((GamUnqMan *)unq, stat->getUID(), 0x53, &lookup.firstUid);
+            func_001DC48C((GamUnqMan *)unq, stat->getUID(), 0x54, &lookup.secondUid);
         } else if (uid == 0xBD1 && __builtin_expect(stat->m_damageFlg[0] & 8, 0)) {
             char *base = reinterpret_cast<char *>(&D_007812C0);
             void *unq = base + offsetof(GamMan, m_unq);
-            func_001DC48C(unq, stat->getUID(), 0x55, &lookup.firstUid);
-            func_001DC48C(unq, stat->getUID(), 0x56, &lookup.secondUid);
+            func_001DC48C((GamUnqMan *)unq, stat->getUID(), 0x55, &lookup.firstUid);
+            func_001DC48C((GamUnqMan *)unq, stat->getUID(), 0x56, &lookup.secondUid);
         } else if (uid == 0xBCF && __builtin_expect(stat->m_damageFlg[0] & 0x10, 0)) {
             char *base = reinterpret_cast<char *>(&D_007812C0);
             void *unq = base + offsetof(GamMan, m_unq);
-            func_001DC48C(unq, stat->getUID(), 0x57, &lookup.firstUid);
-            func_001DC48C(unq, stat->getUID(), 0x58, &lookup.secondUid);
+            func_001DC48C((GamUnqMan *)unq, stat->getUID(), 0x57, &lookup.firstUid);
+            func_001DC48C((GamUnqMan *)unq, stat->getUID(), 0x58, &lookup.secondUid);
         } else {
             continue;
         }

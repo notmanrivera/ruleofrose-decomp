@@ -23,7 +23,6 @@ struct EffKind27Param { int m_kind; int m_unk04; int m_unk08; int m_unk0C; float
 extern "C" int func_001FB5D4(int theA, int theB);
 extern "C" void func_001FAC60(int theKind, int theOwner, int theB, DogVector *thePos, int theC, int theD, int theE);
 extern const char D_002EA208[];
-extern "C" void func_001DC48C(void *theObj, int theId, int theA, int *theOut);
 // The object at +0x22220 of the game manager. Through a pointer, as an inline
 // method of GamMan would reach it: the game adds the offset at run time,
 // where `D_007812C0.m_unq` folds into the symbol's address.
@@ -278,7 +277,7 @@ extern "C" int func_0011CAF8(MagLifePC *self, int theId)
         return 2;
     }
     int attack_type = 0;
-    func_001DC48C(gamSub22220(), theId & 0xFFFF, 0x27, &attack_type);
+    func_001DC48C((GamUnqMan *)(gamSub22220()), theId & 0xFFFF, 0x27, &attack_type);
     if (!(attack_type >= 0 && attack_type < 0x10000)) ror_assert(D_002EA208, 0x14E, "attack_type >= 0 && attack_type < 0x10000");
     return attack_type;
 }

@@ -1,6 +1,7 @@
 #include "msg/msgman.h"
 #include "mag/magsystem.h"
 #include "game/gamman.h"
+#include "game/gamtrg.h"
 #include "spr/sprtexture.h"
 #include "include_asm.h"
 extern "C" void func_00134FA0(MagScene *, int, int);
@@ -16,7 +17,6 @@ extern "C" int func_00191E58(S2dMes *, int, int);
 extern "C" int func_00191ED0(S2dMes *, int);
 extern "C" int func_00191F98(S2dMes *, int);
 extern "C" int func_001E5250(void *, int, int, int, int, int);
-extern "C" int func_001DC48C(void *, int, int, int *);
 extern "C" void func_001801C8(void *, int);
 extern "C" long long strtol(const char *, int, int);
 extern "C" int func_00183BB8(MsgWin *);
@@ -543,7 +543,7 @@ extern "C" char *func_00184048(MsgWin *arg0, int arg1)
 {
     void *unq = uniqueObjects(&D_007812C0);
     int v = 0;
-    func_001DC48C(unq, arg1 & 0xFFFF, 0xC, &v);
+    func_001DC48C((GamUnqMan *)unq, arg1 & 0xFFFF, 0xC, &v);
     if (!v) {
         return D_002F71F0;
     }

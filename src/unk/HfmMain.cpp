@@ -255,7 +255,6 @@ extern "C" int func_00176CC8(void *, void *);
 extern "C" int func_00180EA8(SndMan *, int);
 extern "C" int func_001CC250(void *, int, int, unsigned short, int, int, int);
 extern "C" int func_001D89C4(void *, float *);
-extern "C" int func_001DC48C(void *, unsigned short, int, void *);
 extern "C" int func_001F603C(int, int, int, int, float, float, int);
 extern "C" int func_001FAC60(unsigned int, int, int, int, int, unsigned int, int);
 
@@ -695,7 +694,7 @@ extern "C" void func_001452FC(HfmMain *self)
         char *base;
         func_001DA228((ACHRstat *)self->m_objStat, 0x66, &stack.sp0);
         base = (char *)&D_007812C0;
-        func_001DC48C(base + 0x22220, stack.sp0, 0xF, &stack.sp2);
+        func_001DC48C((GamUnqMan *)(base + 0x22220), stack.sp0, 0xF, &stack.sp2);
         if (stack.sp2 != 0xFFFF) {
             func_001CA8E8((GamMan *)base, stack.sp2, stack.sp4, stack.sp0, 0, -1, 1);
         } else {

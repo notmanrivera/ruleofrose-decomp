@@ -8,7 +8,6 @@
 #include "snd/sndman.h"
 #include "game/gamflags.h"
 int cmpU16(unsigned short *, unsigned short *);   // unk/001BE2CC.cpp
-extern "C" int func_001DC48C(void *, int, int, int *);
 extern "C" int func_001DD00C(GamUnqMan *, unsigned short, unsigned int);
 extern int D_002B8870;
 // Translated mechanically from m2c drafts: only what matches byte for byte.
@@ -675,12 +674,12 @@ extern "C" void func_001BC790(MnuItemView *self, int arg1)
         if (item != 0xA00) {
             int id = item & 0xFFFF;
             void *unq = gamUnq_BC790((char *)&D_007812C0);
-            func_001DC48C(unq, id, 0xB, (int *)&str);
+            func_001DC48C((GamUnqMan *)unq, id, 0xB, (int *)&str);
             if (str == 0) {
                 str = *(char **)&D_002B8848;
             }
             func_0018EC58(rpk, str);
-            func_001DC48C(unq, id, 0xC, (int *)&str);
+            func_001DC48C((GamUnqMan *)unq, id, 0xC, (int *)&str);
             if (str == 0) {
                 str = *(char **)&D_002B8848;
             }
@@ -724,12 +723,12 @@ extern "C" void func_001BC8F8(MnuItemView *arg0, int arg1, int arg2)
         if (var_a2 != 0xA00) {
             temp_s0 = var_a2 & 0xFFFF;
             temp_s1 = BC8F8_game(&D_007812C0);
-            func_001DC48C((void *)temp_s1, temp_s0, 0xB, (int *)&stack);
+            func_001DC48C((GamUnqMan *)temp_s1, temp_s0, 0xB, (int *)&stack);
             if (stack.sp0 == 0) {
                 stack.sp0 = (*(char **)&D_002B8848);
             }
             func_0018EC58(temp_s4, stack.sp0);
-            func_001DC48C((void *)temp_s1, temp_s0, 0xC, (int *)&stack);
+            func_001DC48C((GamUnqMan *)temp_s1, temp_s0, 0xC, (int *)&stack);
             if (stack.sp0 == 0) {
                 stack.sp0 = (*(char **)&D_002B8848);
             }
@@ -740,7 +739,7 @@ extern "C" void func_001BC8F8(MnuItemView *arg0, int arg1, int arg2)
             temp_s4->m_sprTbl[0x5C].m_text = value;
             func_0018C4D8(temp_s4, 0x5C, 0);
             temp_s4->m_sprTbl[0x5C].m_vis0C = 1;
-            func_001DC48C((void *)temp_s1, temp_s0, 0x25, (int *)&stack);
+            func_001DC48C((GamUnqMan *)temp_s1, temp_s0, 0x25, (int *)&stack);
             if (stack.sp0 == 0) {
                 stack.sp0 = (*(char **)&D_002B8848);
             }

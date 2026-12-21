@@ -112,7 +112,6 @@ extern "C" unsigned long long X_func_0010315C(float *theOut, int theA) asm("func
 extern "C" int func_001D1A48(int arg0);
 extern "C" void func_001D1C80(GamMan *theGamMan, int theA, int theB, int *theOut);
 extern "C" void func_001C7E40(GamMan *theGamMan, int theA, int theB);
-extern "C" void func_001DC48C(void *theObj, int theId, int theA, void *theOut);
 extern "C" void func_001DD00C(void *theObj, int theA, int theB);
 extern "C" void func_001DCD38(void *theObj, int theA, int theB);
 static inline void *gamSub22220() { GamMan *g = &D_007812C0; return (char *)g + 0x22220; }
@@ -144,7 +143,7 @@ extern "C" int func_00102490(unsigned short theA)
 {
     int v;
 
-    func_001DC48C(gamSub22220(), theA, 0xF, &v);
+    func_001DC48C((GamUnqMan *)(gamSub22220()), theA, 0xF, &v);
     return (unsigned short)v;
 }
 
@@ -494,11 +493,11 @@ extern "C" int func_00103240(int *theOut, int theMax, int theA)
 #line 797
     ASSERT_S(theMax >= 4, D_002E57B8);
 
-    func_001DC48C(gamSub22220(), id, 0x10, &v);
+    func_001DC48C((GamUnqMan *)(gamSub22220()), id, 0x10, &v);
     theOut[0] = v;
-    func_001DC48C(gamSub22220(), id, 0x11, &v);
+    func_001DC48C((GamUnqMan *)(gamSub22220()), id, 0x11, &v);
     theOut[1] = v;
-    func_001DC48C(gamSub22220(), id, 0x12, &v);
+    func_001DC48C((GamUnqMan *)(gamSub22220()), id, 0x12, &v);
     theOut[2] = v;
 
     if ((theA >> 9) != 6) {

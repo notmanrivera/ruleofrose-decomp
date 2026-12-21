@@ -232,8 +232,8 @@ extern "C" int func_001F6578(unsigned short arg0, int arg1, int arg2)
     int ret;
     GamMan *p = &D_007812C0;
 
-    func_001DC48C(p->m_unq, arg0, 0xF, &sp0);
-    func_001DC48C(p->m_unq, arg0, 0xB, &sp4);
+    func_001DC48C((GamUnqMan *)p->m_unq, arg0, 0xF, &sp0);
+    func_001DC48C((GamUnqMan *)p->m_unq, arg0, 0xB, &sp4);
     func_001CA604(&D_007812C0, sp0 >> 0xA);
     if (sp0 != 0xFFFF) {
         ret = func_001CA72C(&D_007812C0, sp0, sp4, 5, 0, 0xFFFF, 0, -1);

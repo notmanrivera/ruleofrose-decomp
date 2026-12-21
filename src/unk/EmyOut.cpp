@@ -35,7 +35,6 @@ extern "C" void func_001D89C4(void *, float *);
 extern "C" void func_001D23F8(GamMan *, int, int);
 extern "C" void func_00162B50(EmyManager *, int);
 extern "C" void func_001F5680(int, unsigned int);
-extern "C" int func_001DC48C(void *, int, int, unsigned short *);
 extern "C" void func_001CC250(GamMan *, int, unsigned int, unsigned short, int, int);
 extern "C" int func_001E5E58(void *, int, int, void *);
 extern "C" int func_001E5660(void *, int, int, void *);
@@ -463,7 +462,7 @@ extern "C" void func_0016621C(EmyMain *self)
         return;
     }
     func_001DA228((ACHRstat *)self->m_objStat, 0x66, &sp0);
-    func_001DC48C(D_007812C0.m_unq, sp0, 0xF, &sp2);
+    func_001DC48C(D_007812C0.getUnqMan(), sp0, 0xF, &sp2);
     if (sp2 != 0xFFFF) {
         func_001CA8E8(&D_007812C0, sp2, sp4, sp0, 0, -1, 1);
     } else {
@@ -740,7 +739,7 @@ extern "C" void *func_001669A4(EmyMain *self)
 {
     unsigned short idx;
 
-    func_001DC48C(D_007812C0.m_unq, func_001CBEDC(&D_007812C0, self->m_id), 0x20, &idx);
+    func_001DC48C((GamUnqMan *)D_007812C0.m_unq, func_001CBEDC(&D_007812C0, self->m_id), 0x20, &idx);
     return &D_002F18B8[idx];
 }
 

@@ -179,7 +179,6 @@ extern "C" void func_001682B0(EmyOut *);
 extern "C" float func_001D7DE4(GamMan *, float *);
 extern "C" void func_001DA740(ACHRstat *, int, void *);
 extern "C" void func_001DB520(FCHRstat *, int, void *);
-extern "C" void func_001DC48C(void *, int, int, void *);
 extern "C" void func_001FAC60(unsigned int, void *, int, int, int, unsigned int, int);
 
 extern "C" int func_0015CE88(DwfMain *self);
@@ -1339,28 +1338,28 @@ search:
         if (uid == 0xBBF && DwfHasBit0(stat)) {
             char *base = reinterpret_cast<char *>(&D_007812C0);
             void *unq = base + offsetof(GamMan, m_unq);
-            func_001DC48C(unq, stat->getUID(), 0x4F, &lookup.firstUid);
-            func_001DC48C(unq, stat->getUID(), 0x50, &lookup.secondUid);
+            func_001DC48C((GamUnqMan *)unq, stat->getUID(), 0x4F, &lookup.firstUid);
+            func_001DC48C((GamUnqMan *)unq, stat->getUID(), 0x50, &lookup.secondUid);
         } else if (uid == 0xBC3 && __builtin_expect(stat->m_damageFlg[0] & 2, 0)) {
             char *base = reinterpret_cast<char *>(&D_007812C0);
             void *unq = base + offsetof(GamMan, m_unq);
-            func_001DC48C(unq, stat->getUID(), 0x51, &lookup.firstUid);
-            func_001DC48C(unq, stat->getUID(), 0x52, &lookup.secondUid);
+            func_001DC48C((GamUnqMan *)unq, stat->getUID(), 0x51, &lookup.firstUid);
+            func_001DC48C((GamUnqMan *)unq, stat->getUID(), 0x52, &lookup.secondUid);
         } else if (uid == 0xBC1 && __builtin_expect(stat->m_damageFlg[0] & 4, 0)) {
             char *base = reinterpret_cast<char *>(&D_007812C0);
             void *unq = base + offsetof(GamMan, m_unq);
-            func_001DC48C(unq, stat->getUID(), 0x53, &lookup.firstUid);
-            func_001DC48C(unq, stat->getUID(), 0x54, &lookup.secondUid);
+            func_001DC48C((GamUnqMan *)unq, stat->getUID(), 0x53, &lookup.firstUid);
+            func_001DC48C((GamUnqMan *)unq, stat->getUID(), 0x54, &lookup.secondUid);
         } else if (uid == 0xBC2 && __builtin_expect(stat->m_damageFlg[0] & 8, 0)) {
             char *base = reinterpret_cast<char *>(&D_007812C0);
             void *unq = base + offsetof(GamMan, m_unq);
-            func_001DC48C(unq, stat->getUID(), 0x55, &lookup.firstUid);
-            func_001DC48C(unq, stat->getUID(), 0x56, &lookup.secondUid);
+            func_001DC48C((GamUnqMan *)unq, stat->getUID(), 0x55, &lookup.firstUid);
+            func_001DC48C((GamUnqMan *)unq, stat->getUID(), 0x56, &lookup.secondUid);
         } else if (uid == 0xBC0 && __builtin_expect(stat->m_damageFlg[0] & 0x10, 0)) {
             char *base = reinterpret_cast<char *>(&D_007812C0);
             void *unq = base + offsetof(GamMan, m_unq);
-            func_001DC48C(unq, stat->getUID(), 0x57, &lookup.firstUid);
-            func_001DC48C(unq, stat->getUID(), 0x58, &lookup.secondUid);
+            func_001DC48C((GamUnqMan *)unq, stat->getUID(), 0x57, &lookup.firstUid);
+            func_001DC48C((GamUnqMan *)unq, stat->getUID(), 0x58, &lookup.secondUid);
         } else {
             continue;
         }
@@ -1890,8 +1889,8 @@ extern "C" void DwfOutAtkNear__vfunc_02(DwfOutAtkNear *self)
     if (heldOid != 0) {
         int itemUid = func_001CBEDC(&D_007812C0, heldOid);
         void *unq = D_007812C0.getUnqMan();
-        func_001DC48C(unq, itemUid, 0x1B, &attr1B);
-        func_001DC48C(unq, itemUid, 0x28, &attr28);
+        func_001DC48C((GamUnqMan *)unq, itemUid, 0x1B, &attr1B);
+        func_001DC48C((GamUnqMan *)unq, itemUid, 0x28, &attr28);
 
         float baseRange;
         if (attr28 == 4) {
@@ -2113,7 +2112,7 @@ extern "C" int func_0015F744(DwfOutAtkNear *self)
             stack.sp38 = self->m_range;
         } else {
             stack.sp18 = 0x12;
-            func_001DC48C(((DwfGlobals7812C0 *)&D_007812C0)->m_itemDb, itemId, 0x28, &stack.sp40);
+            func_001DC48C((GamUnqMan *)(((DwfGlobals7812C0 *)&D_007812C0)->m_itemDb), itemId, 0x28, &stack.sp40);
             if (stack.sp40 == 4) {
                 stack.sp38 = D_002F0FC0[self->m_type];
             } else {

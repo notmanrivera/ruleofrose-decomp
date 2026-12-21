@@ -7,6 +7,7 @@
 #include "unk/0020ED9C.h"
 #include "game/gamflags.h"
 #include "mag/magsystem.h"
+#include "game/gamtrg.h"
 #include "sdk/stdio.h"
 #include "sdk/stddef.h"
 
@@ -52,7 +53,6 @@ extern "C" int func_0019AE20(MnuStock *);
 extern "C" void func_0019C0E4(MnuStock *, int);
 extern "C" void func_0019DBC8(MnuStock *, int, int);
 extern "C" int func_001DD00C(void *, int, int);
-extern "C" int func_001DC48C(void *, unsigned short, int, void *);
 extern "C" void func_00199B3C(MnuDiary *, int, int);
 extern "C" void *func_0022AED8(void *, int);
 extern "C" void func_00193868(MnuBase *);
@@ -1414,7 +1414,7 @@ extern "C" int func_0019AF34(MnuStock *arg0, int arg1)
     if ((arg1 == 0xA00) || (arg1 == 0xB3B)) {
         return 0;
     }
-    func_001DC48C(gamUnq(), arg1 & 0xFFFF, 0xD, &stack);
+    func_001DC48C((GamUnqMan *)(gamUnq()), arg1 & 0xFFFF, 0xD, &stack);
     if (stack.sp0 != 0) {
         stack.sp0 += 0xFFFF;
     }
@@ -2140,7 +2140,7 @@ extern "C" void func_0019DBC8(MnuStock *arg0, int arg1, int arg2)
         if (arg2 == 0) {
             str = (char *)arg0->m_stockItems[0]->m_unq;
         } else {
-            func_001DC48C(gamUnq(), arg0->m_stockItems[arg2]->m_uid, 0xC, &str);
+            func_001DC48C((GamUnqMan *)(gamUnq()), arg0->m_stockItems[arg2]->m_uid, 0xC, &str);
         }
         spr->setText(arg1, str);
     }
@@ -2220,7 +2220,7 @@ extern "C" char *func_0019DEDC(MnuStock *arg0, unsigned short arg1)
     void *base = gamUnq();
     (void)arg0;
     if (func_001DD00C(base, arg1, 4) != 0) {
-        func_001DC48C(base, arg1, 0xC, &p);
+        func_001DC48C((GamUnqMan *)base, arg1, 0xC, &p);
     } else {
         p = D_002A42E0;
     }
@@ -2285,7 +2285,7 @@ extern "C" void func_0019E010(char *arg0, char *arg1) {
     if (arg1 != 0) {
         temp_v0 = diaryEId(arg1);
         if (temp_v0 != 0xA00) {
-            func_001DC48C(diaryEUnq((char *)&D_007812C0), (int) temp_v0, 0x25, &sp4);
+            func_001DC48C((GamUnqMan *)(diaryEUnq((char *)&D_007812C0)), (int) temp_v0, 0x25, &sp4);
             one = 1;
             memset(sp10, 0, 0x100);
             temp_s5 = arg0 + 0xE38;
@@ -2295,7 +2295,7 @@ extern "C" void func_0019E010(char *arg0, char *arg1) {
             diaryE_func_0018EBA4((int) temp_s4, (char *) sp10, arg0 + 0xCB8, 0);
             diaryE_func_0018EBA4((int) temp_s4, (char *) sp10, arg0 + 0xD38, 1);
             diaryE_func_0018EBA4((int) temp_s4, (char *) sp10, arg0 + 0xDB8, 2);
-            func_001DC48C(diaryEUnq((char *)&D_007812C0), (int) diaryEId(arg1), 0x10, &sp0);
+            func_001DC48C((GamUnqMan *)(diaryEUnq((char *)&D_007812C0)), (int) diaryEId(arg1), 0x10, &sp0);
             if (((MnuStock *)arg0)->m_flg2B == one) {
                 if (sp0 != 0xA00) {
                     temp_v0_2 = func_0019DEDC((MnuStock *)arg0, (unsigned short)sp0);
@@ -2304,7 +2304,7 @@ extern "C" void func_0019E010(char *arg0, char *arg1) {
                 } else {
                     diaryE_func_0018EBA4((int)temp_s4, (char *)" ", temp_s5, 0);
                 }
-                func_001DC48C(diaryEUnq((char *)&D_007812C0), (int) diaryEId(arg1), 17, &sp0);
+                func_001DC48C((GamUnqMan *)(diaryEUnq((char *)&D_007812C0)), (int) diaryEId(arg1), 17, &sp0);
                 if (sp0 != 0xA00) {
                     temp_v0_3 = func_0019DEDC((MnuStock *)arg0, (unsigned short)sp0);
                     sp4 = temp_v0_3;
@@ -2312,7 +2312,7 @@ extern "C" void func_0019E010(char *arg0, char *arg1) {
                 } else {
                     diaryE_func_0018EBA4((int)temp_s4, (char *)" ", temp_s6, 0);
                 }
-                func_001DC48C(diaryEUnq((char *)&D_007812C0), (int) diaryEId(arg1), 18, &sp0);
+                func_001DC48C((GamUnqMan *)(diaryEUnq((char *)&D_007812C0)), (int) diaryEId(arg1), 18, &sp0);
                 temp_s0 = diaryESub(arg0);
                 if (sp0 != 0xA00) {
                     temp_v0_4 = func_0019DEDC((MnuStock *)arg0, (unsigned short)sp0);
@@ -2337,7 +2337,7 @@ extern "C" void func_0019E010(char *arg0, char *arg1) {
             ((MnuRpk *)temp_s0)->m_sprTbl[0x40].m_unk144 = 0;
             ((MnuRpk *)temp_s0)->m_sprTbl[0x40].m_unk148 = 0;
             ((MnuRpk *)temp_s0)->m_sprTbl[0x40].m_text = (char *) (arg0 + 0xF38);
-            func_001DC48C(diaryEUnq((char *)&D_007812C0), (int) diaryEId(arg1), 0xC, &sp4);
+            func_001DC48C((GamUnqMan *)(diaryEUnq((char *)&D_007812C0)), (int) diaryEId(arg1), 0xC, &sp4);
             diaryE_func_0018EC58((int) temp_s0, (char *) sp4);
             ((MnuRpk *)temp_s0)->m_sprTbl[0x42].m_unk144 = 0;
             ((MnuRpk *)temp_s0)->m_sprTbl[0x42].m_unk148 = 0;

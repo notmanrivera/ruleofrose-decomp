@@ -9,7 +9,6 @@
 #include "unk/TskMsgMan.h"
 #include "sdk/stddef.h"
 #include "unk/0020ED9C.h"
-extern "C" int func_001DC48C(void *, int, int, void *);
 extern "C" void func_001FAE14(unsigned int, int);
 extern "C" void func_001FB084(unsigned int, int);
 
@@ -310,7 +309,7 @@ extern "C" void func_001FAC60(unsigned int arg0, void *arg1, int arg2, int arg3,
             arg0 = 3;
             break;
         case 2:
-            func_001DC48C(D_007812C0.m_unq, func_001CBEDC(&D_007812C0, arg5), 0x72, &val);
+            func_001DC48C((GamUnqMan *)D_007812C0.m_unq, func_001CBEDC(&D_007812C0, arg5), 0x72, &val);
             arg0 = 0;
             switch ((unsigned short)val) {
             case 3:
@@ -680,15 +679,15 @@ extern "C" int func_001FB624(int attacker, int target, int hit)
 weaponStats:
         {
             void *unq = game->m_unq;
-            func_001DC48C(unq, values.weaponUid, 0x2A, &values.bonus);
-            func_001DC48C(unq, values.weaponUid, 0x2B, &values.multiplier);
+            func_001DC48C((GamUnqMan *)unq, values.weaponUid, 0x2A, &values.bonus);
+            func_001DC48C((GamUnqMan *)unq, values.weaponUid, 0x2B, &values.multiplier);
         }
         goto calculate;
     } else if (kind == 5) {
         func_001D1C80(game, attacker, 2, &values.weaponUid);
         void *unq = game->m_unq;
-        func_001DC48C(unq, values.weaponUid, 0x2A, &values.bonus);
-        func_001DC48C(unq, values.weaponUid, 0x2B, &values.multiplier);
+        func_001DC48C((GamUnqMan *)unq, values.weaponUid, 0x2A, &values.bonus);
+        func_001DC48C((GamUnqMan *)unq, values.weaponUid, 0x2B, &values.multiplier);
         int factor = func_0010423C(70, 100);
         return static_cast<int>(values.multiplier * factor / 100.0f) * values.bonus;
     } else {
@@ -700,7 +699,7 @@ unarmed:
 
 calculate:
     char *base = reinterpret_cast<char *>(&D_007812C0);
-    func_001DC48C(base + offsetof(GamMan, m_unq), values.targetUid, 0x1E, &values.defense);
+    func_001DC48C((GamUnqMan *)(base + offsetof(GamMan, m_unq)), values.targetUid, 0x1E, &values.defense);
     float defense = values.defense * static_cast<float>(func_0010423C(90, 110)) / 100.0f;
     float factor;
     switch (hit) {

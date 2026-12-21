@@ -317,7 +317,6 @@ extern "C" void func_001CBA0C(GamMan *, void *, int);
 extern int D_002B8C90;
 extern "C" int func_00191D74(S2dMes *, int, int);
 extern "C" int isWindowOpen__8MagScenei(void *, int);
-extern "C" int func_001DC48C(void *, int, int, int *);
 extern "C" int func_001DD00C(GamUnqMan *, unsigned short, unsigned int);
 extern int D_002B8870;
 extern "C" int func_00191BA8(S2dMes *, int, int, int);
@@ -3115,7 +3114,7 @@ extern "C" void func_001C8EB4(GamMan *arg0, int arg1, int arg2)
 {
     int sp0;
     unsigned short temp_s3 = arg1 & 0xFFFF;
-    func_001DC48C(arg0->m_unq, temp_s3, 0xF, &sp0);
+    func_001DC48C((GamUnqMan *)arg0->m_unq, temp_s3, 0xF, &sp0);
     int temp_s2 = loadModel__9MagSystemii(&D_006E9840, (unsigned short)sp0, -1);
     int temp_v0 = func_001C6FE0(arg0, 2, 5, -1);
     func_001CC250(&D_007812C0, temp_s2, temp_v0, temp_s3, 0, 0);
@@ -4485,7 +4484,7 @@ extern "C" void func_001CC250(GamMan *arg0, int arg1, int arg2, int arg3, int ar
         }
         arg0->m_achrList.push_back(chr);
         if ((((unsigned int)arg2 >> 23) & 0x1F) == 2) {
-            func_001DC48C(arg0->m_unq, uid, 0x72, &sp18);
+            func_001DC48C((GamUnqMan *)arg0->m_unq, uid, 0x72, &sp18);
             func_00162C2C(&D_007B2140, (unsigned short)sp18, uid, chr, arg0->m_emyParam, arg0->m_unk222E4[arg5], (const float *)arg4, arg2, 0);
             if (arg4 != 0) {
                 func_001CFBE4(arg0, arg2, (float *)arg4);
@@ -4511,12 +4510,12 @@ extern "C" void func_001CC560(GamMan *arg0, unsigned short arg1, int arg2, int a
     int sp18;
     unsigned short uid = arg10 & 0xFFFF;
 
-    func_001DC48C(arg0->m_unq, uid, 0x72, &sp18);
+    func_001DC48C((GamUnqMan *)arg0->m_unq, uid, 0x72, &sp18);
     func_00162B68(&D_007B2140, arg3, arg4, arg5, arg6, arg7, arg11, fparg0);
     if (arg6 > 0) {
         int i = arg6;
         do {
-            func_001DC48C(gamSub22220(), uid, 0xF, (int *)&sp10);
+            func_001DC48C((GamUnqMan *)(gamSub22220()), uid, 0xF, (int *)&sp10);
             int chrID = func_001CA8E8(arg0, sp10, 0U, uid, (int)arg11, arg12, 0);
             chr = new ACHRstat(0, 0, chrID, uid);
             unsigned int oid = func_00162C2C(&D_007B2140, (unsigned short)sp18, uid, chr, arg0->m_emyParam, arg0->m_unk222E4[arg12], arg11, 0U, arg3);

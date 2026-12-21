@@ -66,7 +66,6 @@ extern "C" int func_00191D20(S2dMes *, int, int);
 extern "C" int func_00191D74(S2dMes *, int, int);
 extern "C" int func_001E7D7C(GamTaskMan *, int);
 extern "C" int isWindowOpen__8MagScenei(void *, int);
-extern "C" void func_001DC48C(void *, int, int, int *);
 extern "C" int func_001DD00C(GamUnqMan *, int, int);
 extern int D_002B8870;
 extern "C" int func_00191BA8(S2dMes *, int, int, int);
