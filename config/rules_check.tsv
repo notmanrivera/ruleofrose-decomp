@@ -9,8 +9,8 @@ game/gamtrg	0	2	0
 mag/maglife	1	1	0
 mag/maglifebwnctrl	0	1	0
 mag/maglifemenusp	1	0	0
-mag/maglifepc2	0	4	0
-mag/magscene	1	1	0
+mag/maglifepc2	0	3	0
+mag/magscene	1	0	0
 mag/magscene2	1	0	0
 mag/magscenetenkyu	1	0	0
 mag/magsystem	0	1	0
@@ -25,7 +25,6 @@ unk/0018BD94	1	0	0
 unk/001A6830	0	5	0
 unk/001B64C4	0	1	0
 unk/001BE2CC	2	2	0
-unk/002043DC	0	1	0
 unk/DwfMain	0	1	0
 unk/DwfOutFort	0	1	0
 unk/EffFire1	0	1	0
