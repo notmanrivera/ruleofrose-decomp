@@ -9,6 +9,7 @@
 #include "unk/EffMan.h"
 #include "mw/i3dbuild.h"
 #include "dog/dogcamera.h"
+#include "dog/doglightpool.h"
 
 extern "C" int func_0013FE64__8MagSceneii(int, int, int);
 int effRand();                        // unk/Eff0.cpp
@@ -29,23 +30,16 @@ extern char D_002F2E28[];
 extern char D_002F2E50[];
 void ror_assert(const char *file, int line, const char *expr);
 void func_00178C54(EffMuzzleFlash1 *arg0, EffMuzzleFlashLayer *arg1, short arg2, float fparg0);
-void X_freeID__12DogLightPoolii(void *, int, int) asm("freeID__12DogLightPoolii");
 }
 
-struct MfLightPoint {
-    float m_pos[4];
-    float m_color[4];
-};
-class MfLightPool {
-public:
-    void *m_light[6];
-    int m_num[6];
-    MfLightPoint *getPoint(int n) {
-        ((n >= 0 && n < m_num[2]) ? (void)0 : ror_assert(D_002F2E10, 0x83, D_002F2E28));
-        ((m_light[2]) ? (void)0 : ror_assert(D_002F2E10, 0x83, D_002F2E50));
-        return &((MfLightPoint *)m_light[2])[n];
-    }
-};
+// DogLightPool::getPoint (line 0x83 of dog/doglightpool.h), with the
+// assert strings this file's .rodata holds.
+static inline DogLightPoint *effGetPoint(DogLightPool *pool, int n)
+{
+    ((n >= 0 && n < pool->m_num[2]) ? (void)0 : ror_assert(D_002F2E10, 0x83, D_002F2E28));
+    ((pool->m_light[2]) ? (void)0 : ror_assert(D_002F2E10, 0x83, D_002F2E50));
+    return &((DogLightPoint *)pool->m_light[2])[n];
+}
 
 struct EffResEntry {
     int unk00;                          // +0x00
@@ -163,8 +157,7 @@ extern "C" int init__15EffMuzzleFlash1P7Eff0Arg(EffMuzzleFlash1 *arg0, EffMuzzle
     arg0->m_smoke.m_angle = ((float)(rnd * 20) * 3.14159265f) / 180.0f;
     int id = func_0013FE64__8MagSceneii((int)D_00298E08, 2, 3);
     arg0->m_lightId = id;
-    MfLightPool *pool = (MfLightPool *)(&D_00298E08->m_light_pool);
-    MfLightPoint *pt = pool->getPoint(id);
+    DogLightPoint *pt = effGetPoint(D_00298E08->m_light_pool, id);
     *(MfVec *)pt->m_pos = *(MfVec *)&arg0->m_pos;
     pt->m_color[0] = pt->m_color[1] = pt->m_color[2] = pt->m_color[3] = 0.0f;
     return 1;
@@ -174,15 +167,14 @@ extern "C" int liveExec__15EffMuzzleFlash1(EffMuzzleFlash1 *arg0)
 {
     if (arg0->m_flash.m_alpha >= 0x100) {
         func_00178C54(arg0, &arg0->m_flash, -0x180, 20.0f);
-        MfLightPool *pool = (MfLightPool *)(&D_00298E08->m_light_pool);
-        MfLightPoint *pt = pool->getPoint(arg0->m_lightId);
+        DogLightPoint *pt = effGetPoint(D_00298E08->m_light_pool, arg0->m_lightId);
         float c = (float)arg0->m_flash.m_alpha * 150.0f * (1.0f / 32768.0f);
         pt->m_color[3] = 0.0f;
         pt->m_color[0] = pt->m_color[1] = pt->m_color[2] = c;
     } else {
         int id = arg0->m_lightId;
         if (id != -1) {
-            X_freeID__12DogLightPoolii((void *)(&D_00298E08->m_light_pool), 2, id);
+            ((DogLightPool *)D_00298E08->m_light_pool)->freeID(2, id);
             arg0->m_lightId = -1;
         }
     }
@@ -551,14 +543,6 @@ extern "C" int liveExec__13EffSteam1Prim(EffSteam1Prim *arg0)
 
 // NON_MATCHING: 34/113 differ, 1 reloc differs, 30 edits
 #ifdef NON_MATCHING
-class SteamCam {
-public:
-    EffMat4 m_mat;
-    char pad40[0x54];
-    virtual void vfunc0();
-    virtual void transform();
-};
-
 extern EffVec4A8 D_002F2EB0;
 extern EffVec4A8 D_002F2EC0;
 
@@ -573,9 +557,9 @@ extern "C" void EffSteam1Prim__vfunc_08(EffSteam1Prim *arg0, EffRenderParam *arg
     I3dRenderStage *q = arg1->m_unk08;
     v = D_002F2EB0;
     unsigned long long *s3 = func_0021E488(func_0021E5A0(s0, q, 1), &v.x);
-    SteamCam *cam = (SteamCam *)(&D_00298E08->m_soundTransform);
+    DogCamera *cam = D_00298E08->getCamera();
     cam->transform();
-    mat = cam->m_mat;
+    mat = *(EffMat4 *)cam->m_mat;
     float alpha = arg0->m_color.w * arg0->m_alpha;
     EffVec4A8 color = {
         arg0->m_color.x,
