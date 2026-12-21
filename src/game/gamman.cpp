@@ -3459,72 +3459,52 @@ extern "C" int func_001C9920(GamMan *arg0, int arg1, int arg2, void *arg3, void 
 INCLUDE_ASM("asm/nonmatchings/game/gamman", func_001C9920);
 #endif
 
-// NON_MATCHING: 2/129 differ, 2 edits
-#ifdef NON_MATCHING
 extern int D_00780D04;
 extern int D_006E9848;
 extern "C" void rxSndSetOutputMode(int);
 extern "C" void func_001D3A38(GamMan *, int);
-static inline void setMasterVolume(int level, int bias) { D_00780D04 = level + bias; }
+static inline int clampLevel(int v)
+{
+    v = v < 0 ? 0 : v;
+    v = v < 9 ? v : 8;
+    return v;
+}
+
 extern "C" int func_001C9C1C(GamMan *self, unsigned int mode, int value)
 {
     int pair[2];
-    register GamSndMan *sound PS2_REG("$3");
-    register GamSndMan *receiver PS2_REG("$4");
-    register int left PS2_REG("$2");
-    register int right PS2_REG("$3");
-    register int channel PS2_REG("$5");
-    register int zero PS2_REG("$8");
-    register int unused PS2_REG("$9");
     switch (mode) {
     case 0: {
-        register int level PS2_REG("$4") = value < 0 ? 0 : value;
+        int level = value < 0 ? 0 : value;
         level = level < 9 ? level : 8;
-        register int scaled PS2_REG("$2") = (int)((float)level * 0.125f * 192.0f);
-        D_00780D04 = scaled + 32;
+        level = (int)((float)level * 0.125f * 192.0f) + 32;
+        D_00780D04 = level;
         break;
     }
     case 1: {
-        register int upper PS2_REG("$4") = 8;
-        value = value < 0 ? 0 : value;
-        register int level PS2_REG("$2") = value;
-        level = level < 9 ? level : upper;
+        int level = clampLevel(value);
         self->m_noiseScale = (int)((float)level * 0.125f * 192.0f + 32.0f);
         func_001D3A38(self, self->m_noiseLevel);
         break;
     }
     case 2: {
         value = value < 0 ? 0 : value;
-        sound = self->getGamSnd();
-        receiver = sound;
-        channel = 8;
-        value = value < 9 ? value : channel;
+        value = value < 9 ? value : 8;
         self->m_optAdpcmVol = value;
-        channel = 15;
-        zero = 0;
-        unused = -1;
-        left = sound->m_adpcmLeft;
-        right = sound->m_adpcmRight;
-        pair[0] = left;
-        pair[1] = right;
-        func_001E6734(receiver, channel, left, right, zero, unused);
+        GamSndMan *snd = self->getGamSnd();
+        pair[0] = snd->m_adpcmLeft;
+        pair[1] = snd->m_adpcmRight;
+        func_001E6734(snd, 15, pair[0], pair[1], 0, -1);
         break;
     }
     case 3: {
         value = value < 0 ? 0 : value;
-        sound = self->getGamSnd();
-        receiver = sound;
-        channel = 8;
-        value = value < 9 ? value : channel;
+        value = value < 9 ? value : 8;
         self->m_optSeVol = value;
-        channel = 14;
-        zero = 0;
-        unused = -1;
-        left = sound->m_seLeft;
-        right = sound->m_seRight;
-        pair[0] = left;
-        pair[1] = right;
-        func_001E6734(receiver, channel, left, right, zero, unused);
+        GamSndMan *snd = self->getGamSnd();
+        pair[0] = snd->m_seLeft;
+        pair[1] = snd->m_seRight;
+        func_001E6734(snd, 14, pair[0], pair[1], 0, -1);
         break;
     }
     case 4:
@@ -3545,9 +3525,6 @@ extern "C" int func_001C9C1C(GamMan *self, unsigned int mode, int value)
     }
     return -1;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/gamman", func_001C9C1C);
-#endif
 
 extern "C" void func_001C9E20(GamMan *self, int theStat)
 {
