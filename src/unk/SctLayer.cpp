@@ -127,15 +127,15 @@ extern "C" unsigned long long *func_0017BB50(EffWater3 *arg0, unsigned long long
     int idx = -1;
     EffVec4 *drop = arg2->m_drops;
     for (register int i PS2_REG("$21") = 7; i >= 0; i--, drop++) {
-        register float rx PS2_REG("$f0") = drop->x;
-        rx += arg2->m_header.x;
-        mat.m[3][0] = rx;
-        register float ry PS2_REG("$f0") = drop->y;
-        ry += arg0->m_unk40 * 0.5f;
-        mat.m[3][1] = ry;
-        register float rz PS2_REG("$f0") = drop->z;
-        rz += arg2->m_header.y;
-        mat.m[3][2] = rz;
+        register float coord PS2_REG("$f0") = drop->x;
+        coord += arg2->m_header.x;
+        mat.m[3][0] = coord;
+        coord = drop->y;
+        coord += arg0->m_unk40 * 0.5f;
+        mat.m[3][1] = coord;
+        coord = drop->z;
+        coord += arg2->m_header.y;
+        mat.m[3][2] = coord;
         while (mat.m[3][2] < arg2->m_header.w) {
             while (mat.m[3][0] < arg2->m_header.z) {
                 idx++;
@@ -147,11 +147,11 @@ extern "C" unsigned long long *func_0017BB50(EffWater3 *arg0, unsigned long long
                 arg1 = func_0021E690(func_0021E428(arg1, mat.m), (const u_long128 *)mat.m[3], (const u_long128 *)&color.x);
                 mat.m[3][0] += drop->w;
             }
-            register float x2 PS2_REG("$f0") = mat.m[3][0];
-            x2 -= arg2->m_header.z - arg2->m_header.x;
-            mat.m[3][0] = x2;
-            register float step PS2_REG("$f0") = drop->w;
-            mat.m[3][2] += step;
+            coord = mat.m[3][0];
+            coord -= arg2->m_header.z - arg2->m_header.x;
+            mat.m[3][0] = coord;
+            coord = drop->w;
+            mat.m[3][2] += coord;
         }
     }
 
@@ -169,25 +169,25 @@ extern "C" unsigned long long *func_0017BB50(EffWater3 *arg0, unsigned long long
             func_00237818(mat.m, mat.m, 1.57079615f);
             scale.x = scale.y = (arg0->m_unk50 * ripple->y) / -3.0f;
             func_00237A40(mat.m, mat.m, &scale.x);
-            register float rx PS2_REG("$f0") = ripple->x;
-            rx += arg2->m_header.x;
-            mat.m[3][0] = rx;
-            register float ry PS2_REG("$f0") = ripple->y;
-            ry += arg0->m_maxY;
-            mat.m[3][1] = ry;
-            register float rz PS2_REG("$f0") = ripple->z;
-            rz += arg2->m_header.y;
-            mat.m[3][2] = rz;
+            register float coord PS2_REG("$f0") = ripple->x;
+            coord += arg2->m_header.x;
+            mat.m[3][0] = coord;
+            coord = ripple->y;
+            coord += arg0->m_maxY;
+            mat.m[3][1] = coord;
+            coord = ripple->z;
+            coord += arg2->m_header.y;
+            mat.m[3][2] = coord;
             while (mat.m[3][2] < arg2->m_header.w) {
                 while (mat.m[3][0] < arg2->m_header.z) {
                     arg1 = func_0021E690(func_0021E428(arg1, mat.m), (const u_long128 *)mat.m[3], (const u_long128 *)&color.x);
                     mat.m[3][0] += ripple->w;
                 }
-                register float x2 PS2_REG("$f0") = mat.m[3][0];
-                x2 -= arg2->m_header.z - arg2->m_header.x;
-                mat.m[3][0] = x2;
-                register float step PS2_REG("$f0") = ripple->w;
-                mat.m[3][2] += step;
+                coord = mat.m[3][0];
+                coord -= arg2->m_header.z - arg2->m_header.x;
+                mat.m[3][0] = coord;
+                coord = ripple->w;
+                mat.m[3][2] += coord;
             }
         }
     }
@@ -206,26 +206,26 @@ extern "C" unsigned long long *func_0017BB50(EffWater3 *arg0, unsigned long long
             DogEntityEx *cam2 = &D_00298E08->m_soundTransform;
             cam2->transform();
             func_00237A40(mat.m, cam2->m_mat, &scale.x);
-            register float rx PS2_REG("$f0") = ripple->x;
-            rx += arg2->m_header.x;
-            mat.m[3][0] = rx;
-            register float ry PS2_REG("$f0") = ripple->y;
-            ry += arg0->m_maxY;
-            ry -= 1.0f;
-            mat.m[3][1] = ry;
-            register float rz PS2_REG("$f0") = ripple->z;
-            rz += arg2->m_header.y;
-            mat.m[3][2] = rz;
+            register float coord PS2_REG("$f0") = ripple->x;
+            coord += arg2->m_header.x;
+            mat.m[3][0] = coord;
+            coord = ripple->y;
+            coord += arg0->m_maxY;
+            coord -= 1.0f;
+            mat.m[3][1] = coord;
+            coord = ripple->z;
+            coord += arg2->m_header.y;
+            mat.m[3][2] = coord;
             while (mat.m[3][2] < arg2->m_header.w) {
                 while (mat.m[3][0] < arg2->m_header.z) {
                     arg1 = func_0021E690(func_0021E428(arg1, mat.m), (const u_long128 *)mat.m[3], (const u_long128 *)&color.x);
                     mat.m[3][0] += ripple->w;
                 }
-                register float x2 PS2_REG("$f0") = mat.m[3][0];
-                x2 -= arg2->m_header.z - arg2->m_header.x;
-                mat.m[3][0] = x2;
-                register float step PS2_REG("$f0") = ripple->w;
-                mat.m[3][2] += step;
+                coord = mat.m[3][0];
+                coord -= arg2->m_header.z - arg2->m_header.x;
+                mat.m[3][0] = coord;
+                coord = ripple->w;
+                mat.m[3][2] += coord;
             }
         }
     }
