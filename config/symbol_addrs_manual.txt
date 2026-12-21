@@ -1900,3 +1900,17 @@ render__5S2dBgP20tag_I3dRenderStage_s = 0x00191100; // type:func size:0x24
 _$_6S2dMes = 0x001914FC; // type:func size:0x8C
 live__6S2dMes = 0x00191684; // type:func size:0x1C
 render__6S2dMesP20tag_I3dRenderStage_s = 0x001916A0; // type:func size:0x24
+// MagLife slot 6 is render(tag_I3dRenderStage_s *) (mag/maglife.h; render__13MagLifeWindow...)
+render__18MagLifeMenuSelLangP20tag_I3dRenderStage_s = 0x0012D024; // type:func size:0x1C
+render__15MagLifeMenuItemP20tag_I3dRenderStage_s = 0x0012D084; // type:func size:0x1C
+render__14MagLifeMenuMapP20tag_I3dRenderStage_s = 0x0012D0E4; // type:func size:0x1C
+render__16MagLifeMenuStockP20tag_I3dRenderStage_s = 0x0012D144; // type:func size:0x1C
+render__15MagLifeMenuSaveP20tag_I3dRenderStage_s = 0x0012D1A8; // type:func size:0x1C
+render__15MagLifeMenuLoadP20tag_I3dRenderStage_s = 0x0012D20C; // type:func size:0x1C
+render__14MagLifeMenuOptP20tag_I3dRenderStage_s = 0x0012D26C; // type:func size:0x1C
+render__16MagLifeMenuMovieP20tag_I3dRenderStage_s = 0x0012D2CC; // type:func size:0x1C
+render__16MagLifeMenuTitleP20tag_I3dRenderStage_s = 0x0012D32C; // type:func size:0x1C
+render__14MagLifeMenuMcdP20tag_I3dRenderStage_s = 0x0012D37C; // type:func size:0x1C
+render__16MagLifeMenuPBookP20tag_I3dRenderStage_s = 0x0012D4FC; // type:func size:0x30
+render__14MagLifeMenuNowP20tag_I3dRenderStage_s = 0x0012D570; // type:func size:0x1C
+render__18MagLifeMenuBoard3DP20tag_I3dRenderStage_s = 0x0012D788; // type:func size:0x240
