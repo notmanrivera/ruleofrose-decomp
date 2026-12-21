@@ -130,7 +130,6 @@ extern "C" int func_001873FC();
 extern "C" int func_00187404();
 extern "C" int func_0018740C();
 extern "C" int func_00187414();
-extern "C" int func_001874AC(MsgWin *arg0);
 
 
 extern MsgWin::Command D_002F6F40;

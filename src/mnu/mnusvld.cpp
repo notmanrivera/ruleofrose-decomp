@@ -33,7 +33,6 @@ extern "C" void func_001A4E34(MnuDlgObj *, char **, int);
 extern "C" void func_001A4DB8(MnuDlgObj *, char **, int, int);
 extern "C" int func_001A5584(void *, int);
 extern "C" int func_001A557C(void *, int);
-extern "C" int func_001874AC(MsgWin *);
 extern "C" int func_0018BCC0(MnuRpk *, int);
 extern "C" int func_0018BD94(MnuRpk *);
 extern "C" int func_0018C068(MnuRpk *);

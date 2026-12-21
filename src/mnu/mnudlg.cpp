@@ -19,7 +19,6 @@ extern "C" int func_001A3B80(MnuMcd *, BedPad *);
 extern "C" int func_001A3C4C(MnuMcd *, BedPad *);
 extern "C" int func_001A44FC(MnuMcd *, BedPad *);
 extern "C" int func_001A1CE4(...);
-extern "C" int func_001874AC(MsgWin *);
 extern "C" int func_001875C0(MsgWin *, int);
 extern "C" int func_0018BB28(char *);
 extern "C" void func_001A47F0(MnuMcd *);

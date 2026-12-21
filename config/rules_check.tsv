@@ -32,7 +32,7 @@ mag/magsceneoption	1	1	0
 mag/magscenerender	3	3	0
 mag/magscenetenkyu	3	0	0
 mag/magsystem	0	5	0
-mnu/mnuSelectLanguage	0	3	0
+mnu/mnuSelectLanguage	0	2	0
 mnu/mnudlg	0	5	0
 mnu/mnuselect	0	2	0
 mnu/mnusvld	0	3	0
@@ -80,8 +80,8 @@ unk/GrgMain	2	5	0
 unk/HfmMain	0	8	0
 unk/MagLifeBwnModeSit	1	11	0
 unk/MagLifeWindowDebug	11	13	0
-unk/MnuDiary	3	4	0
-unk/MnuPBook	6	11	0
+unk/MnuDiary	3	2	0
+unk/MnuPBook	6	9	0
 unk/MrtMain	5	0	0
 unk/NorMain	3	2	0
 unk/NorOutAttack	4	6	0
@@ -91,7 +91,7 @@ unk/TskAttack	0	3	0
 unk/TskCamera	0	3	0
 unk/TskDamage	1	2	0
 unk/TskEnemyTurn	4	4	0
-unk/TskMsgMan	0	21	0
+unk/TskMsgMan	0	20	0
 unk/TskMtnMove	1	1	0
 unk/TskSnd	0	3	0
 unk/VoiceManager	4	9	0

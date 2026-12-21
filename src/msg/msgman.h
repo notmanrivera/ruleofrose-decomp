@@ -118,4 +118,10 @@ extern "C" void func_001874F4(MsgWin *theWins, int theWinNo, const char *theText
 extern "C" int func_0018741C(MsgWin *theWins);
 extern "C" int func_00187464(MsgWin *theWins);
 
+// Calls func_00184008 on both message windows of theWins[2] (msg/msgman.cpp).
+extern "C" int func_001874AC(MsgWin *theWins);
+
+// MsgWin's destructor (~MsgWin above) by its C name, for the array delete loops.
+extern "C" void func_00183B24(MsgWin *self, int theFlags);
+
 #endif

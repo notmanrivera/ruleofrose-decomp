@@ -24,7 +24,6 @@ extern "C" int func_001D83D0(GamMan *, int, int, int);
 #define M2C_FIELD(expr, type, offset) (*(type)((char *)(expr) + (offset)))
 extern int D_002F80F0;
 struct PBookPageLabel { char text[3]; };
-extern "C" int func_001874AC(int);
 extern "C" void func_00197F18(MnuPBook *, int, int);
 #line 43
 static inline int PBookButton(unsigned int buttons, int bit)
@@ -756,7 +755,6 @@ extern "C" void func_001947A4(MnuMap *arg0)
 
 extern "C" void term__6MnuMap(MnuMap *);
 extern "C" void X___builtin_delete_vm(void *) asm("__builtin_delete");
-extern "C" void func_00183B24(char *, int);
 
 
 extern int vtbl_MnuMap_v1 asm("_vt$6MnuMap");
@@ -771,7 +769,7 @@ extern "C" void dtor_6MnuMap(char *arg0, int arg1)
         if (start != p) {
             do {
                 p -= 0x3BC;
-                func_00183B24(p, 2);
+                func_00183B24((MsgWin *)p, 2);
             } while (start != p);
         }
     }
@@ -1196,7 +1194,7 @@ extern "C" int func_00195430(MnuMap *arg0, BedPad *arg1)
     MnuMapEntry *temp_a0;
     MnuMapEntry *temp_v0;
 
-    func_001874AC((int)arg0->m_msgWin);
+    func_001874AC((MsgWin *)arg0->m_msgWin);
     temp_a1 = arg0->m_flags;
     if (!(temp_a1 & 2)) {
         temp_v1 = arg1->m_trigger;
@@ -1591,7 +1589,7 @@ extern "C" void dtor_8MnuPBook(char *arg0, int arg1)
         if (start != p) {
             do {
                 p -= 0x3BC;
-                func_00183B24(p, 2);
+                func_00183B24((MsgWin *)p, 2);
             } while (start != p);
         }
     }
@@ -2031,7 +2029,7 @@ extern "C" int func_00197A74(MnuPBook *arg0, BedPad *arg1)
             }
         }
     }
-    func_001874AC((int)arg0->m_msgWin);
+    func_001874AC((MsgWin *)arg0->m_msgWin);
     temp_v1 = arg0->m_flags;
     if (!(temp_v1 & 2)) {
         if (PBookButton(arg1->m_trigger, 13) && (temp_v1 & 0x40000)) {

@@ -31,9 +31,7 @@ extern "C" void func_001C812C(void *, int, GamItem *);
 extern "C" void func_0019B020(MnuStock *, int);
 extern "C" void func_0019B384(MnuStock *, int);
 extern "C" void func_0019BD6C(MnuStock *);
-extern "C" int func_001874AC(int);
 extern "C" int func_0018BCC0(MnuRpk *, int);
-extern "C" void func_00183B24(MnuMsgWin *, int);
 extern "C" int func_0019A054(MnuDiary *, int);
 extern "C" int func_0019A1D0(MnuDiary *);
 extern "C" int func_0019A20C(MnuDiary *, int);
@@ -601,7 +599,7 @@ extern "C" int func_0019946C(MnuDiary *arg0, BedPad *arg1)
             }
         }
     }
-    func_001874AC((int)arg0->m_msgs);
+    func_001874AC((MsgWin *)arg0->m_msgs);
     temp_v1 = arg0->m_flags;
     if (temp_v1 & 2) goto tick;
     {
@@ -2103,7 +2101,7 @@ extern "C" int func_0019CEAC(MnuStock *arg0, BedPad *arg1)
 {
     (void)arg1;
     func_0018C068(&arg0->m_rpk);
-    func_001874AC((int)arg0->m_msgs);
+    func_001874AC((MsgWin *)arg0->m_msgs);
     bool ok = func_00131550(&arg0->m_magSys->m_scene) >= 5;
     if (ok == 1) {
         int *p = &D_007B2060->m_flags;

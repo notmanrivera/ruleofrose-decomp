@@ -46,7 +46,6 @@ extern "C" int func_001CB384(GamMan *, int);
 extern "C" void func_001D8A8C(ObjStat *, float *);
 extern "C" void func_001DB898(ObjStat *, float *);
 extern "C" void func_001D95C4(ObjStat *, int);
-extern "C" int func_001874AC(MsgWin *);
 extern "C" int func_001875C0(MsgWin *, int);
 extern "C" void sceVu0AddVector(float *, float *, const float *);
 extern "C" int func_001D9F84(ACHRstat *);

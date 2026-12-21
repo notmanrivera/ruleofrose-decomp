@@ -44,7 +44,6 @@ extern "C" void func_00131184(MagScene *, int, int, int) ASM_NOTHROW;
 extern "C" void func_001311BC(MagScene *, int, int, int) ASM_NOTHROW;
 extern "C" int func_00131550(MagScene *) ASM_NOTHROW;
 extern "C" void func_0018330C(MnuMsgWin *);
-extern "C" int func_001874AC(MsgWin *);
 extern "C" void func_0018BB8C(MnuRpk *);
 extern "C" void func_0018BC18(MnuRpk *, int);
 extern "C" int func_0018BCC0(MnuRpk *, int);
