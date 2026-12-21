@@ -17,6 +17,8 @@ void func_001026B0(int theN, int theFade, EffVec4 *thePos);
 // Plays sound theOID at *thePos, or without a position when thePos is 0
 // (returns nothing useful).
 int func_0010254C(int theOID, EffVec4 *thePos);
+// GamMan func_001C8E1C on D_007812C0 with theA.
+void func_00103428(int theA);
 // Object theOid's position into *theOut (func_001D05F4).
 void func_00102AB8(DogVector *theOut, int theOid);
 }

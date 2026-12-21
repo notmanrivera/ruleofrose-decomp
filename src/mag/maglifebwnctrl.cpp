@@ -1,6 +1,7 @@
 #include "include_asm.h"
 #include "mag/maglifebwn.h"
 #include "utl/utlfind.h"
+#include "utl/utlgame.h"
 #include "mag/magscene.h"
 #include "dog/dogactor.h"
 #include "unk/WrdSrv.h"
@@ -70,10 +71,7 @@ struct MagLifeBwnCtrlModeV {
     virtual void vfunc02();
 };
 
-extern "C" int Xii_getMainMotionNo__C14DogMotionBlend(const DogMotionBlend *) asm("getMainMotionNo__C14DogMotionBlend");
-extern "C" int Xiii_func_0010AA5C__8DogActorPCc(DogActor *, const char *) asm("func_0010AA5C__8DogActorPCc");
 extern "C" void ror_assert(const char *, int, const char *);
-extern "C" int func_00103428(int);
 extern "C" int func_0010344C(int);
 extern "C" void func_00104150(int);
 extern "C" int Xiiiii_func_0012A56C(MagLifeBwnCtrl *, int, int, int) asm("func_0012A56C");
@@ -1083,8 +1081,8 @@ extern "C" void MagLifeBwnCtrlModeWound__vfunc_01(MagLifeBwnCtrlMode *arg0, MagL
     if (actor == 0) {
         ror_assert(D_002EBE28, 0xB73, "actor");
     }
-    int motion = Xiii_func_0010AA5C__8DogActorPCc(actor, "dmgl_wait");
-    if (motion != Xii_getMainMotionNo__C14DogMotionBlend(&actor->m_motion_now)) {
+    int motion = actor->func_0010AA5C("dmgl_wait");
+    if (motion != actor->m_motion_now.getMainMotionNo()) {
         MagLifeBwn *bwn = arg1->m_bwn;
         bwn->m_frame = -1;
         bwn->m_no = -1;
