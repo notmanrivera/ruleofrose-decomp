@@ -21,7 +21,6 @@ extern "C" int func_001D83D0(GamMan *, int, int, int);
 
 // still used by func_00193A1C and func_00194148 (their typed versions do not match yet)
 #define M2C_FIELD(expr, type, offset) (*(type)((char *)(expr) + (offset)))
-extern "C" int func_0018741C(int);
 extern int D_002F80F0;
 struct PBookPageLabel { char text[3]; };
 extern "C" int func_001874AC(int);
@@ -44,7 +43,6 @@ static inline int PBookMapObject(int game)
 extern "C" void func_00197E68(MnuPBook *, int, int, int);
 extern "C" int func_001943D8(MnuBase *, int);
 extern "C" void func_00193868(MnuBase *);
-extern "C" void func_00187464(int);
 struct __attribute__((aligned(4))) PBookMnuMapName {
     char m_pad[0x24];
     char m_name[0x17];
@@ -801,7 +799,7 @@ extern "C" void term__6MnuMap(MnuMap *arg0)
         arg0->m_unk144 = -1;
     }
     func_00193868(reinterpret_cast<MnuBase *>(arg0));
-    func_00187464((int)arg0->m_msgWin);
+    func_00187464((MsgWin *)arg0->m_msgWin);
     term__7mnuBase(arg0);
 }
 
@@ -1068,7 +1066,7 @@ extern "C" int exec__6MnuMapP6BedPad(MnuMap *arg0, BedPad *arg1)
     case 3:
         if (arg0->m_unk13C == 0) {
             func_001351B0((MagScene *)arg0->m_scene, (unsigned int)arg0->m_unk144, 0);
-            func_0018741C((int)arg0->m_msgWin);
+            func_0018741C((MsgWin *)arg0->m_msgWin);
             func_00195B78(arg0, 1);
             int flags = arg0->m_flags & ~2;
             arg0->m_state = 4;
@@ -1670,7 +1668,7 @@ extern "C" void term__8MnuPBook(MnuPBook *arg0)
         func_001348B0((MagScene *)arg0->m_scene, temp_a1);
         arg0->m_msgId = -1;
     }
-    func_00187464((int)arg0->m_msgWin);
+    func_00187464((MsgWin *)arg0->m_msgWin);
     arg0->m_info = 0;
     arg0->m_unk114 = -1;
     arg0->m_unk118 = -1;
@@ -1874,7 +1872,7 @@ extern "C" void func_001973FC(MnuPBook *arg0)
     temp_v1_6 = arg0->m_textBuf;
     temp_s1 = (int)arg0->m_msgWin;
     *(PBookPageLabel *)temp_v1_6 = *(PBookPageLabel *)&D_002F80F0;
-    func_0018741C(temp_s1);
+    func_0018741C((MsgWin *)temp_s1);
     temp_v0 = func_00134730((MagScene *)arg0->m_scene, 0x200, 0x100, 0, -1);
     arg0->m_msgId = temp_v0;
     func_00134A00((MagScene *)arg0->m_scene, (unsigned int)temp_v0, 0, 0x20, 0x7FFF);
@@ -1887,7 +1885,7 @@ extern "C" void func_001973FC(MnuPBook *arg0)
     func_001C5168(&D_007812C0, 4, 0xDC, 0x198);
     func_001C51E0(&D_007812C0, 4, 0);
     func_001C5094(&D_007812C0, 4, 0, 0);
-    func_0018741C(temp_s1);
+    func_0018741C((MsgWin *)temp_s1);
     temp_v0_2 = func_00134730((MagScene *)arg0->m_scene, 0x40, 0x20, 0, -1);
     arg0->m_unk134 = temp_v0_2;
     func_00134A00((MagScene *)arg0->m_scene, (unsigned int)temp_v0_2, 0xF6, 0x19A, 0x7FFF);

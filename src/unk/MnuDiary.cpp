@@ -31,8 +31,6 @@ extern "C" void func_001C812C(void *, int, GamItem *);
 extern "C" void func_0019B020(MnuStock *, int);
 extern "C" void func_0019B384(MnuStock *, int);
 extern "C" void func_0019BD6C(MnuStock *);
-extern "C" void func_00187464(void *);
-extern "C" int func_0018741C(int);
 extern "C" int func_001874AC(int);
 extern "C" int func_0018BCC0(MnuRpk *, int);
 extern "C" void func_00183B24(MnuMsgWin *, int);
@@ -305,7 +303,7 @@ void MnuDiary::term()
         func_001348B0((MagScene *)arg0->m_scene, arg0->m_msgId);
         arg0->m_msgId = -1;
     }
-    func_00187464(arg0->m_msgs);
+    func_00187464((MsgWin *)arg0->m_msgs);
     arg0->m_info = 0;
     arg0->m_diaryId = -1;
     arg0->m_unk118 = -1;
@@ -428,7 +426,7 @@ extern "C" void func_00198EB4(MnuDiary *arg0)
     temp_s2 = (int)arg0->m_msgs;
     temp_v0 = (int)arg0->m_textBuf;
     *(DiaryRGB *)temp_v0 = *(DiaryRGB *)&D_002F8228;
-    func_0018741C(temp_s2);
+    func_0018741C((MsgWin *)temp_s2);
     temp_v0_2 = func_00134730((MagScene *)arg0->m_scene, 0x200, 0x100, 0, -1);
     arg0->m_msgId = temp_v0_2;
     func_00134A00((MagScene *)arg0->m_scene, (unsigned int) temp_v0_2, 0, 0x20, 0x7FFF);
@@ -442,7 +440,7 @@ extern "C" void func_00198EB4(MnuDiary *arg0)
     func_001C5168(&D_007812C0, (int) 4, 0xDC, 0x198);
     func_001C51E0(&D_007812C0, (int) 4, 0);
     func_001C5094(&D_007812C0, (int) 4, 0, 0);
-    func_0018741C(temp_s2);
+    func_0018741C((MsgWin *)temp_s2);
     temp_v0_3 = func_00134730((MagScene *)arg0->m_scene, 0x40, 0x20, 0, -1);
     arg0->m_unk130 = temp_v0_3;
     func_00134A00((MagScene *)arg0->m_scene, (unsigned int) temp_v0_3, 0xF6, 0x19A, 0x7FFF);
@@ -1086,7 +1084,7 @@ extern "C" void func_0019A6B8(MnuStock *arg0)
         temp_s0 += 0x12540;
         func_00135594((MagScene *)temp_s0, (unsigned int)arg0->m_unk1580);
         func_001348B0((MagScene *)temp_s0, (unsigned int)arg0->m_unk1580);
-        func_00187464(arg0->m_msgs);
+        func_00187464((MsgWin *)arg0->m_msgs);
         func_0019A7D8(arg0);
         arg0->m_active = 0;
     }
@@ -1130,7 +1128,7 @@ extern "C" int func_0019A780(MnuStock *arg0)
     arg0->m_unk44 = 0;
     arg0->m_equipIdx = -1;
     arg0->m_findIdx = -1;
-    func_0018741C((int)arg0->m_msgs);
+    func_0018741C((MsgWin *)arg0->m_msgs);
     return 0;
 }
 

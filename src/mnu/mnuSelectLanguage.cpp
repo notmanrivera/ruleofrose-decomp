@@ -11,8 +11,6 @@ struct SndMan;
 class GamSndMan;
 
 extern "C" {
-void func_0018741C(MnuMsgWin *theWin);
-void func_00187464(MnuMsgWin *theWin);
 void func_001874AC(MnuMsgWin *theWin);
 int func_001875C0(MnuMsgWin *theWin, int theWinNo);
 int func_0018BCC0(MnuRpk *theRpk, int theN);

@@ -44,7 +44,6 @@ extern "C" void func_00131184(MagScene *, int, int, int) ASM_NOTHROW;
 extern "C" void func_001311BC(MagScene *, int, int, int) ASM_NOTHROW;
 extern "C" int func_00131550(MagScene *) ASM_NOTHROW;
 extern "C" void func_0018330C(MnuMsgWin *);
-extern "C" int func_00187464(MsgWin *);
 extern "C" int func_001874AC(MsgWin *);
 extern "C" void func_0018BB8C(MnuRpk *);
 extern "C" void func_0018BC18(MnuRpk *, int);
@@ -145,7 +144,6 @@ extern "C" int func_001BB4F0(MnuItem *);
 extern "C" void func_001BBCFC(MnuItem *);
 extern "C" int func_001BC370(MnuItem *);
 extern "C" void func_001AF024(MnuItem *);
-extern "C" int func_0018741C(MsgWin *);
 struct Sub1B64_AE9F4 {
     unsigned char m_unk[0x104];
     ~Sub1B64_AE9F4() asm("func_001A0684");

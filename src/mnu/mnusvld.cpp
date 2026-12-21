@@ -16,7 +16,6 @@ extern "C" void func_001A1C08(MnuMcd *, const char *, int, void *, int, void *);
 extern "C" void func_001A7498(MnuSvld *, int, unsigned int);
 extern "C" int func_001A1658(MnuMcd *, int);
 extern "C" int func_0018C6C4(MnuRpk *, int, int);
-extern "C" int func_0018741C(MsgWin *);
 #ifdef NON_MATCHING
 // m2c's field access, for the drafts below only.
 #define M2C_FIELD(expr, type, offset) (*(type)((char *)(expr) + (offset)))
@@ -34,7 +33,6 @@ extern "C" void func_001A4E34(MnuDlgObj *, char **, int);
 extern "C" void func_001A4DB8(MnuDlgObj *, char **, int, int);
 extern "C" int func_001A5584(void *, int);
 extern "C" int func_001A557C(void *, int);
-extern "C" int func_00187464(MsgWin *);
 extern "C" int func_001874AC(MsgWin *);
 extern "C" int func_0018BCC0(MnuRpk *, int);
 extern "C" int func_0018BD94(MnuRpk *);

@@ -7,8 +7,6 @@
 #include "msg/msgman.h"
 
 extern "C" void *X_alloc__9BedMemoryiPCciii(void *, int, const char *, int, int, int) asm("alloc__9BedMemoryiPCciii");
-extern "C" void func_0018741C(void *);
-extern "C" void func_00187464(void *);
 extern "C" int func_001A17FC(MnuMcd *, BedPad *);
 extern "C" int func_001A1B54(MnuMcd *, BedPad *);
 extern "C" int func_001A239C(MnuMcd *, BedPad *);
