@@ -120,7 +120,7 @@ extern "C" int func_001E0D70(GamList<GamTrgElem> *arg0, int arg1)
     return 0;
 }
 
-extern "C" void func_001E0DF0(GamSndMan *arg0)
+extern "C" void __9GamSndMan(GamSndMan *arg0)
 {
     GamSndChannels *r;
 

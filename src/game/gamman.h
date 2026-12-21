@@ -171,7 +171,7 @@ public:
     DOOR_OBJ *m_doorObj;                            // +0x18BD0: getDoorObj
     unsigned char m_pad18BD4[0x2C];
     unsigned char m_mapObj[0x200];                  // +0x18C00: getMapObjPtr (getMapName, cnvPosW2L: func_001DB8E8, func_001DBA3C); the ctor clears +0x1C4 and +0x1C8
-    unsigned char m_snd[0x1880];                    // +0x18E00: GamSndMan (game/gamsnd.cpp: ctor func_001E0DF0). +0x0 setSnd3DCnt, +0x1500 getSndFileName, +0x1540 getSndParam, +0x1588 getMstVol, +0x1598 getMstVolStr; real size unknown
+    unsigned char m_snd[0x1880];                    // +0x18E00: GamSndMan (game/gamsnd.cpp: ctor __9GamSndMan). +0x0 setSnd3DCnt, +0x1500 getSndFileName, +0x1540 getSndParam, +0x1588 getMstVol, +0x1598 getMstVolStr; real size unknown
     int m_entryPoints;                              // +0x1A680
     int m_placement;                                // +0x1A684
     unsigned char m_pad1A688[0x38];
