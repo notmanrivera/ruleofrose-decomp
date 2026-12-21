@@ -152,7 +152,7 @@ extern "C" int func_00191718(S2dMes *arg0)
     return var_s2;
 }
 
-extern "C" int func_0019183C()
+extern "C" int func_0019183C(S2dMes *)
 {
     return 0;
 }

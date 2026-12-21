@@ -7,12 +7,12 @@
 #include "sdk/string.h"
 extern "C" {
 int func_0018BCC0(MnuRpk *, int);
-void func_0018BD94(MnuRpk *);
+int func_0018BD94(MnuRpk *);
 int func_0018C068(MnuRpk *);
 int func_0018C130(MnuRpk *);
-int func_0018C190(MnuRpk *, const void *);
-void func_0018D7EC(MnuRpk *, int, int, int, const void *, const void *);
-void func_0018F1F4(MnuRpk *, int, int, int, int, int, const void *, const void *);
+void func_0018C190(MnuRpk *, MnuRpkInitEnt *);
+void func_0018D7EC(MnuRpk *, int, int, int, int *, int *);
+void func_0018F1F4(MnuRpk *, int, int, int, int, int, int *, int *);
 void func_0018F41C(MnuRpk *, int, int);
 int func_001916C4(S2dMes *);
 int func_001916F8(S2dMes *);
@@ -661,7 +661,7 @@ extern "C" void func_00190D20(S2dCineSco *arg0)
     temp_s0 = &arg0->m_rpk;
     arg0->m_system = MagSystem::m_current_system;
     temp_s0->m_tbl = &D_002999D8;
-    func_0018C190(temp_s0, &D_00299B90);
+    func_0018C190(temp_s0, (MnuRpkInitEnt *)&D_00299B90);
     temp_s0->m_active = 1;
 }
 
@@ -926,7 +926,7 @@ extern "C" int func_001912A0(S2dBg *arg0)
         temp_s1 = &arg0->m_rpk;
         if (func_0018FEBC((SprTexture *)&arg0->m_rpk.m_loader) != 0) {
             temp_s1->m_tbl = &D_00299D20;
-            func_0018C190(temp_s1, &D_00299FE0);
+            func_0018C190(temp_s1, (MnuRpkInitEnt *)&D_00299FE0);
             temp_s1->m_active = 1;
             arg0->m_loadState = 5U;
         }
