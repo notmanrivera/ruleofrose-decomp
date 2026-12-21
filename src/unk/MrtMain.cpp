@@ -4,11 +4,11 @@
 
 extern "C" void func_0014CDE4(MrtMain *self)
 {
-    ((int *)self->m_padEC)[0] = 1;
-    ((int *)self->m_padEC)[1] = 1;
-    ((int *)self->m_padEC)[3] = 7;
-    ((int *)self->m_padEC)[7] = 7;
-    ((int *)self->m_padEC)[2] = 3;
+    self->m_stateModes[0] = 1;
+    self->m_stateModes[1] = 1;
+    self->m_stateModes[3] = 7;
+    self->m_stateModes[7] = 7;
+    self->m_stateModes[2] = 3;
     self->m_unk204 = 0;
 
     EmyOut *o1 = (EmyOut *)::operator new(sizeof(MrtOutSerch));

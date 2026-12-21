@@ -56,7 +56,7 @@ unk/001D3B44	3	10	0
 unk/002043DC	0	10	0
 unk/0020ED9C	0	3	0
 unk/002155F4	0	4	0
-unk/BdlMain	13	3	0
+unk/BdlMain	3	2	0
 unk/BdlOutAtk	0	1	0
 unk/BdsMain	0	2	0
 unk/ClrMain	2	5	0
@@ -78,7 +78,7 @@ unk/MagLifeBwnModeSit	1	11	0
 unk/MagLifeWindowDebug	5	2	0
 unk/MnuDiary	2	1	0
 unk/MnuPBook	5	5	0
-unk/MrtMain	5	0	0
+unk/MrtMain	1	0	0
 unk/NorMain	3	2	0
 unk/NorOutAttack	4	6	0
 unk/PigMain	2	2	0

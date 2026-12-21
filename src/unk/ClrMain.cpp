@@ -244,16 +244,16 @@ extern "C" void ClrMain__vfunc_07(ClrMain *self)
     int i;
     EmyOut *out;
 
-    *(int *)(self->m_padEC + 0x08) = 6;
-    *(int *)(self->m_padEC + 0x28) = 0xC;
+    self->m_stateModes[2] = 6;
+    self->m_stateModes[10] = 0xC;
     self->m_phase = 5;
-    *(int *)(self->m_padEC + 0x04) = 5;
-    *(int *)(self->m_padEC + 0x24) = 0xC;
-    *(int *)(self->m_padEC + 0x1C) = 0x12;
+    self->m_stateModes[1] = 5;
+    self->m_stateModes[9] = 0xC;
+    self->m_stateModes[7] = 0x12;
     self->m_heightMode = 1;
     self->m_unk204 = 0;
     self->m_unk244 = 0;
-    *(int *)(self->m_padEC + 0x00) = 1;
+    self->m_stateModes[0] = 1;
     self->m_stateFlags[0] = 0;
     self->m_stateFlags[1] = 1;
     self->m_stateFlags[2] = 1;

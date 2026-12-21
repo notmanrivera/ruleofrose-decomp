@@ -29,15 +29,7 @@ struct BdlStateTable {
     signed char *m_table;
 };
 
-struct BdlDogSlot {
-    unsigned char m_pad00[0x4D0];
-};
-STATIC_ASSERT(sizeof(BdlDogSlot) == 0x4D0, BdlDogSlot_size);
 
-struct BdlMagSystem {
-    unsigned char m_pad00[0x14E60];
-    BdlDogSlot m_actors[1];
-};
 
 struct BdlMain : EmyMain {
     unsigned char m_unk204;             // +0x204
@@ -83,7 +75,6 @@ struct BdlOutSearch : EmyOut {
 };
 
 extern int _vt$7BdlMain;
-extern BdlMagSystem *g_magSystem asm("_9MagSystem$m_current_system");
 
 extern "C" int X_dtor_7EmyMain(EmyMain *, int) asm("_$_7EmyMain");
 extern "C" int func_0010423C(int, int);
@@ -110,17 +101,17 @@ extern "C" void func_0014B3BC(BdlMain *self)
     register int three PS2_REG("$5") = 3;
     EmyOut *out;
 
-    ((int *)self->m_padEC)[7] = c20;
-    ((int *)self->m_padEC)[2] = three;
-    ((int *)self->m_padEC)[3] = three;
-    ((int *)self->m_padEC)[4] = three;
-    ((int *)self->m_padEC)[5] = three;
+    self->m_stateModes[7] = c20;
+    self->m_stateModes[2] = three;
+    self->m_stateModes[3] = three;
+    self->m_stateModes[4] = three;
+    self->m_stateModes[5] = three;
     self->m_unk204 = 0;
     self->m_unk205 = 0;
-    ((int *)self->m_padEC)[0] = one;
-    ((int *)self->m_padEC)[1] = one;
-    ((int *)self->m_padEC)[8] = one;
-    ((int *)self->m_padEC)[9] = one;
+    self->m_stateModes[0] = one;
+    self->m_stateModes[1] = one;
+    self->m_stateModes[8] = one;
+    self->m_stateModes[9] = one;
     self->m_stateFlags[5] = one;
     self->m_stateFlags[3] = one;
     self->m_stateFlags[2] = one;
@@ -272,7 +263,7 @@ int BdlMain::enterState()
 
     cur = self->m_curState;
     if (BdlStateBelowLimit(cur) && (cur > 0)) {
-        obj = ((EmyOut **)self->m_outs)[cur];
+        obj = self->m_outs[cur];
         self->m_curOut = obj;
         vt = (BdlVtblEntry *)&((EmyOutVtbl *)obj->m_vtbl)->m_enter;
         ((void (*)(void *))vt->m_fn)((char *)obj + vt->m_delta);
@@ -546,7 +537,7 @@ extern "C" int func_0014C0A4(BdlOutStared *self, float *outAngle, float limit)
 
     func_00166B74(self, posA);
     func_0016A7AC(posB);
-    yaw = func_0010A650__8DogActor(&g_magSystem->m_actors[((EmyObjStatView *)self->m_objStat)->m_actorId]);
+    yaw = func_0010A650__8DogActor(&MagSystem::m_current_system->m_scene.m_actor[((EmyObjStatView *)self->m_objStat)->m_actorId]);
     ang = func_0026CB00(posB[0] - posA[0], posB[2] - posA[2]) - yaw;
     if (ang < -3.14159265358979323846) {
         ang += 6.28318530717958647692;
