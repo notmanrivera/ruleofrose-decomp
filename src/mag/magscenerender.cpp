@@ -3,6 +3,7 @@
 #include "mag/magscene.h"
 #include "dog/dogcamera.h"
 #include "mw/i3dbuild.h"
+#include "unk/Eff0.h"
 extern "C" void func_00139664(MagScene *, I3dDraw *, DogActor *, DogEntity *);
 extern "C" void func_00139B4C(MagScene *, int, void *, DogActor *, void *);
 extern "C" int func_0021A8E0(tag_I3rRoot_s *);
@@ -201,7 +202,72 @@ extern "C" void func_0013A464(MagScene *scene, I3dDraw *arg1, int arg2, int arg3
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/mag/magscenerender", func_0013A57C);
+extern "C" float func_00133454(MagScene *, DogModelHit *, DogVector *, DogVector *, int);
+extern "C" void *func_0021DB18(void *, const EffMat4 *, int, const EffVec4A8 *,
+                               const EffVec4A8 *, const EffVec4A8 *, const unsigned char *);
+extern I3dVector D_00298D00[4];
+extern I3dVector D_00298D40[4];
+
+static inline int nodeIndexForShadow(const DogModel *model, const char *p)
+{
+    ((model->m_i3r_root) ? (void)0 : ror_assert(D_002EE000, 0x131, "m_i3r_root"));
+    ((p) ? (void)0 : ror_assert(D_002EE000, 0x131, "p"));
+    return func_0022B3D8(model->m_i3r_root, p);
+}
+
+extern "C" void func_0013A57C(MagScene *scene, I3dRenderStage *stage)
+{
+    Arg223558 q = { 1.0f, &scene->m_common_tex[0], 1, 0, 0, 0 };
+    I3dRenderNode *tex = func_00223558(stage, &q);
+    func_00223228(stage, tex);
+    unsigned long long *pkt = func_0021B550(func_00223298(stage, 0.0f), 0x42, 0x44ULL);
+    pkt = func_0021B4F8(pkt, func_0021B260(tex, 0));
+    int *flg = scene->m_unk29120;
+    for (int i = 0; i < 128; i++, flg++) {
+        if (isAliveModel2EE(scene->getActor(i))) {
+            DogActor *actor = scene->getActor(i);
+            if (!actor->isHide() && (*flg & 0x60) == 0x20) {
+                int node = nodeIndexForShadow(actor, "Bip01");
+                DogVector pos;
+                if (node >= 0) {
+                    actor->vfunc18(pos, node);
+                } else {
+                    float *out = &pos.m_x;
+                    out[0] = actor->m_pos.m_x;
+                    out[1] = actor->m_pos.m_y;
+                    out[2] = actor->m_pos.m_z;
+                }
+                DogVector ray(0.0f, 1.0f, 0.0f, 1.0f);
+                DogModelHit hit;
+                hit.m_node = -1;
+                float dist = func_00133454(scene, &hit, &pos, &ray, -1);
+                if (dist >= 0.0f) {
+                    pos.m_y += dist;
+                } else {
+                    pos.m_y = 0.0f;
+                }
+                pos.m_y -= 1.0f;
+                float radius = scene->getActor(i)->getClipRadius();
+                float plus = radius * 0.5f;
+                float minus = -radius * 0.5f;
+                D_00298D00[3][0] = plus;
+                D_00298D00[1][2] = plus;
+                D_00298D00[1][0] = plus;
+                D_00298D00[3][2] = minus;
+                D_00298D00[0][2] = plus;
+                D_00298D00[2][2] = minus;
+                D_00298D00[2][0] = minus;
+                D_00298D00[0][0] = minus;
+                I3dMatrix mat;
+                func_00237340(mat);
+                func_00237640(mat, mat, &pos.m_x);
+                pkt = (unsigned long long *)func_0021DB18(pkt, (const EffMat4 *)&mat, 4, (const EffVec4A8 *)D_00298D40,
+                                                     0, (const EffVec4A8 *)D_00298D00, 0);
+            }
+        }
+    }
+    func_002232F0(stage, pkt);
+}
 
 extern "C" void func_0013A924(MagScene *scene, I3dDraw *arg1, int arg2, int arg3)
 {
@@ -250,7 +316,6 @@ extern "C" void func_0013AB30(MagScene *scene, int theChara, int theCount, I3dDr
 
 // NON_MATCHING: 25/314 differ, 1 reloc differs (exact size 0x4E8), 25 edits
 #ifdef NON_MATCHING
-extern "C" void *func_0021DB18(void *, float (*)[4], int, const void *, int, int, void *);
 extern "C" void *func_0021DD10(void *, void *, float (*)[4], int, const void *, int, int, void *);
 extern "C" void *func_0021E1D8(void *, void *, float (*)[4], int, const void *, const void *, void *);
 extern "C" void func_00134698(MagScene *, int);
@@ -302,7 +367,9 @@ extern "C" void func_0013AD24(MagScene *scene, I3dRenderStage *arg1)
             switch (scene->m_strip[i].m_sub.m_unk0E) {
             case 0:
                 ((scene->m_strip[i].m_sub.m_count > 0) ? (void)0 : ror_assert(D_002EDFD0, 0x62A, "m_strip[i].m_count > 0"));
-                pkt = func_0021DB18(pkt, mat, scene->m_strip[i].m_sub.m_count, 0, scene->m_strip[i].m_unk00_i, scene->m_strip[i].m_sub.m_unk00, 0);
+                pkt = func_0021DB18(pkt, (const EffMat4 *)&mat, scene->m_strip[i].m_sub.m_count, 0,
+                                   (const EffVec4A8 *)scene->m_strip[i].m_unk00_i,
+                                   (const EffVec4A8 *)scene->m_strip[i].m_sub.m_unk00, 0);
                 break;
             case 1:
                 ((scene->m_strip[i].m_sub.m_count > 0) ? (void)0 : ror_assert(D_002EDFD0, 0x636, "m_strip[i].m_count > 0"));
@@ -634,7 +701,6 @@ extern "C" I3dLightState *apply__C12DogLightPoolPvifi(const void *, void *, int,
 extern "C" int func_0013B2AC(MagScene *, int *, MagSceneSortItem *, int, int);
 extern "C" void func_0013B650(MagScene *, MagSceneSortItem *, int, I3dRenderStage **, int, int);
 extern "C" void func_0013AD24(MagScene *, I3dRenderStage *);
-extern "C" void func_0013A57C(MagScene *, I3dRenderStage *);
 extern "C" void func_001406B8(MagScene *, I3dDraw *);
 extern "C" void func_00140E88(MagScene *, I3dDraw *, int);
 #include "unk/EffMan.h"
