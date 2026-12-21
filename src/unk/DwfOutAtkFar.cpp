@@ -276,12 +276,12 @@ extern "C" void func_00160D94(DwfOutWin *self)
     if (self->m_step == 0 && self->m_moveResult != 0) {
         self->m_owner->m_moveTask->stop();
         register EmyOut *receiver PS2_REG("$4") = self;
-        char *obj = (char *)self->m_objStat;
+        ACHRstat *obj = (ACHRstat *)self->m_objStat;
         register int animFlags PS2_REG("$6") = 0x100;
         int f;
         int b1;
         do {
-            f = *(int *)(obj + 0x3EC);
+            f = obj->m_damageFlg[0];
             b1 = f & 0x10;
         } while (0);
         int b0 = f & 8;
