@@ -389,11 +389,6 @@ extern const MagViewParam D_002ED538;
 extern "C" int func_00191588(S2dMes *, DogTexInfo *);
 void pbookHeapCreate();                  // unk/MnuPBook.cpp
 
-struct MagLife418F0 : public MagLife {
-    int m_unk30;
-    int m_unk34;
-};
-
 int MagScene::func_00131B90(I3dDraw *theDraw)
 {
     m_view = D_002ED538;
@@ -411,9 +406,9 @@ int MagScene::func_00131B90(I3dDraw *theDraw)
     func_00191068((S2dBg *)s1, &m_tex_info);
     s1->m_mask = 7;
     m_life_man.add(s1, 0x8000);
-    MagLife418F0 *s418F0 = (MagLife418F0 *)&m_sprites.m_noise;
-    s418F0->m_unk34 = m_common_tex[1];   // the noise texture
-    m_life_man.add(s418F0, 0x8004);
+    MagLifeNoise *noise = &m_sprites.m_noise;
+    noise->m_tex = m_common_tex[1];
+    m_life_man.add(noise, 0x8004);
     MagLife *s3 = &m_sprites.m_cineSco;
     func_00190B70((S2dCineSco *)s3, &m_tex_info);
     s3->m_mask = 7;

@@ -2,6 +2,7 @@
 #define MAGLIFE_EXTERNAL_RTTI
 #include "mag/maglife.h"
 #include "mag/maglifewindow.h"
+#include "mag/maglifenoise.h"
 #include "bed/bedpad.h"
 #include "mw/i3dpacket.h"
 #include "mag/magscenefocus.h"
@@ -17,20 +18,11 @@ struct NoiseDrawParam {
     int unk14;
     int unk18;
 };
-class MagLifeNoise;
 extern "C" unsigned long long *func_00130C34(MagLifeNoise *, unsigned long long *, NoiseDrawParam *);
 class MagLifeTest : public MagLifeControlChara {
 public:
     int m_unk80;                    // +0x80
     float m_unk84;                  // +0x84
-};
-class MagLifeNoise : public MagLife {
-public:
-    int m_level;                    // +0x30: noise strength; drawn only while nonzero (func_00130DE0 sets it)
-    int m_unk34;                    // +0x34
-    MagLifeNoise();
-    virtual ~MagLifeNoise() {}
-    virtual void render(tag_I3dRenderStage_s *theStage);
 };
 static inline unsigned int padTriggerU(const BedPad *p) { return p->m_trigger; }
 // Translated mechanically from m2c drafts: only what matches byte for byte.
@@ -117,7 +109,7 @@ extern "C" unsigned long long *func_00130C34(MagLifeNoise *self, unsigned long l
 
 MagLifeNoise::MagLifeNoise()
 {
-    m_unk34 = m_level = 0;
+    m_tex = m_level = 0;
 }
 
 extern "C" void func_00130DE0(MagLifeNoise *arg0, int arg1)
@@ -141,7 +133,7 @@ extern "C" void MagLifeNoise__vfunc_06(MagLifeNoise *self, I3dRenderStage *theSt
         param.unk08 = 0;
         param.unk0C = 0;
         q.unk00 = 1.0f;
-        q.unk04 = &self->m_unk34;
+        q.unk04 = &self->m_tex;
         q.unk08 = 1;
         q.unk0C = 0;
         q.unk10 = 0;

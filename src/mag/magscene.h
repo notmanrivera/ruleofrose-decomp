@@ -18,6 +18,7 @@ struct MagLifeBwnCtrl;
 #include "bed/bedsubmode.h"
 #include "mag/maglifeman.h"
 #include "mag/maglifefader.h"
+#include "mag/maglifenoise.h"
 #include "mag/maglifepc.h"
 #include "mag/maglifebwn.h"
 #include "spr/sprtexture.h"
@@ -280,8 +281,8 @@ struct MagSceneMenuStorage {
 STATIC_ASSERT(sizeof(MagSceneMenuStorage) == 0x159F0, MagSceneMenuStorage_size);
 
 struct MagSceneSpriteStorage {
-    MagLife m_noise;                // +0x000
-    unsigned char m_pad30[0x10];
+    MagLifeNoise m_noise;           // +0x000
+    unsigned char m_pad38[8];
     S2dCineSco m_cineSco;           // +0x040
     unsigned char m_pad96C[4];
     S2dBg m_bg;                     // +0x970
