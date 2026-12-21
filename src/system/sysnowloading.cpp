@@ -3012,7 +3012,6 @@ INCLUDE_ASM("asm/nonmatchings/system/sysnowloading", func_00209D4C);
 
 // NON_MATCHING: 146/272 differ, 26 relocs differ (size 0x440, game 0x458), 93 edits
 #ifdef NON_MATCHING
-extern int A368_actors asm("D_006FE6A0");
 extern double D_00301070;
 extern double D_00301078;
 extern double D_00301080;
@@ -3050,13 +3049,14 @@ extern "C" int func_0020A368(unsigned int arg0, int arg1, int arg2, int arg3, in
     int var_a0;
     int var_v0;
     double temp_s2;
-    int temp_v0;
-    int temp_v0_2;
-    int temp_v0_3;
-    int temp_v0_4;
-    int temp_v0_7;
-    int temp_v0_8;
+    DogActor *temp_v0;
+    DogActor *temp_v0_2;
+    DogActor *temp_v0_3;
+    DogActor *temp_v0_4;
+    DogActor *temp_v0_7;
+    DogActor *temp_v0_8;
 
+    float *out = (float *)arg1;
     var_a0 = 0;
     stack.sp0 = arg2;
     stack.sp4 = arg3;
@@ -3073,10 +3073,10 @@ block_3:
     var_v0 = 0;
     switch (arg0) {
     case 1:
-        temp_v0 = (int)&A368_actors + (var_a0 * 0x4D0);
-        M2C_FIELD(arg1, float *, 0) = (float) M2C_FIELD(temp_v0, float *, 0x40);
-        M2C_FIELD(arg1, float *, 4) = (float) M2C_FIELD(temp_v0, float *, 0x44);
-        M2C_FIELD(arg1, float *, 8) = (float) M2C_FIELD(temp_v0, float *, 0x48);
+        temp_v0 = &D_006FE6A0[var_a0];
+        out[0] = (float) temp_v0->m_pos.m_x;
+        out[1] = (float) temp_v0->m_pos.m_y;
+        out[2] = (float) temp_v0->m_pos.m_z;
     case 0:
     case 4:
     case 5:
@@ -3117,16 +3117,16 @@ block_27:
     default:
         break;
     case 2:
-        temp_v0_2 = (int)&A368_actors + (var_a0 * 0x4D0);
-        M2C_FIELD(arg1, float *, 0) = (float) M2C_FIELD(temp_v0_2, float *, 0x50);
-        M2C_FIELD(arg1, float *, 4) = (float) M2C_FIELD(temp_v0_2, float *, 0x54);
-        M2C_FIELD(arg1, float *, 8) = (float) M2C_FIELD(temp_v0_2, float *, 0x58);
+        temp_v0_2 = &D_006FE6A0[var_a0];
+        out[0] = (float) temp_v0_2->m_rot.m_x;
+        out[1] = (float) temp_v0_2->m_rot.m_y;
+        out[2] = (float) temp_v0_2->m_rot.m_z;
         break;
     case 3:
-        temp_v0_3 = (int)&A368_actors + (arg5 * 0x4D0);
-        M2C_FIELD(arg1, float *, 0) = (float) M2C_FIELD(temp_v0_3, float *, 0x60);
-        M2C_FIELD(arg1, float *, 4) = (float) M2C_FIELD(temp_v0_3, float *, 0x64);
-        M2C_FIELD(arg1, float *, 8) = (float) M2C_FIELD(temp_v0_3, float *, 0x68);
+        temp_v0_3 = &D_006FE6A0[arg5];
+        out[0] = (float) temp_v0_3->m_scale.m_x;
+        out[1] = (float) temp_v0_3->m_scale.m_y;
+        out[2] = (float) temp_v0_3->m_scale.m_z;
         break;
     case 20:
         func_001D1C80(&D_007812C0, arg5, arg1, (void *)stack.sp0);
@@ -3151,10 +3151,10 @@ block_27:
         return A368_func_001D217C((int)&D_007812C0, arg5, arg1);
     case 40:
         temp_s2 = D_00301070;
-        temp_v0_4 = (int)&A368_actors + (var_a0 * 0x4D0);
-        temp_f0 = M2C_FIELD(temp_v0_4, float *, 0x40);
-        temp_f1 = M2C_FIELD(temp_v0_4, float *, 0x44);
-        temp_f2 = M2C_FIELD(temp_v0_4, float *, 0x48);
+        temp_v0_4 = &D_006FE6A0[var_a0];
+        temp_f0 = temp_v0_4->m_pos.m_x;
+        temp_f1 = temp_v0_4->m_pos.m_y;
+        temp_f2 = temp_v0_4->m_pos.m_z;
         vec[0] = temp_f0;
         vec2[0] = temp_f0;
         vec2[2] = temp_f2;
@@ -3172,18 +3172,18 @@ block_27:
         }
         vec2[1] = var_f20;
         vecMoveByYaw(&vec[0], var_f20, *(float *)&stack.sp0);
-        M2C_FIELD(arg1, float *, 4) = vec[1];
-        M2C_FIELD(arg1, float *, 0) = vec[0];
-        M2C_FIELD(arg1, float *, 0xC) = 1.0f;
-        M2C_FIELD(arg1, float *, 8) = vec[2];
+        out[1] = vec[1];
+        out[0] = vec[0];
+        out[3] = 1.0f;
+        out[2] = vec[2];
         break;
     case 41:
-        temp_v0_7 = (int)&A368_actors + (var_a0 * 0x4D0);
-        temp_f1_2 = M2C_FIELD(temp_v0_7, float *, 0x40);
-        temp_f0_2 = M2C_FIELD(temp_v0_7, float *, 0x44);
+        temp_v0_7 = &D_006FE6A0[var_a0];
+        temp_f1_2 = temp_v0_7->m_pos.m_x;
+        temp_f0_2 = temp_v0_7->m_pos.m_y;
         vec[0] = temp_f1_2;
         var_f12 = temp_f0_2;
-        temp_f2_2 = M2C_FIELD(temp_v0_7, float *, 0x48);
+        temp_f2_2 = temp_v0_7->m_pos.m_z;
         var_f13 = *(float *)&stack.sp0;
         vec2[0] = temp_f1_2;
         vec2[2] = temp_f2_2;
@@ -3192,18 +3192,18 @@ block_27:
         vec2[1] = temp_f0_2;
 block_23:
         vecMoveByYaw(&vec[0], var_f12, var_f13);
-        M2C_FIELD(arg1, float *, 4) = vec[1];
-        M2C_FIELD(arg1, float *, 0xC) = 1.0f;
-        M2C_FIELD(arg1, float *, 0) = vec[0];
-        M2C_FIELD(arg1, float *, 8) = vec[2];
+        out[1] = vec[1];
+        out[3] = 1.0f;
+        out[0] = vec[0];
+        out[2] = vec[2];
         break;
     case 42:
-        temp_v0_8 = (int)&A368_actors + (var_a0 * 0x4D0);
-        vec[0] = M2C_FIELD(temp_v0_8, float *, 0x40);
+        temp_v0_8 = &D_006FE6A0[var_a0];
+        vec[0] = temp_v0_8->m_pos.m_x;
         var_f12 = *(float *)&stack.sp0;
         var_f13 = *(float *)&stack.sp4;
-        vec[1] = M2C_FIELD(temp_v0_8, float *, 0x44);
-        vec[2] = M2C_FIELD(temp_v0_8, float *, 0x48);
+        vec[1] = temp_v0_8->m_pos.m_y;
+        vec[2] = temp_v0_8->m_pos.m_z;
         goto block_23;
     case 43:
         A368_func_001D1A5C((int)&D_007812C0, arg5, arg1, stack.sp0);
