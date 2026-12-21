@@ -11,9 +11,12 @@
 #include "msg/msgman.h"
 struct SndMan;
 struct MnuDlgObj;
-extern "C" void func_0018C4D8(MnuRpk *, int, int);
+extern "C" int func_0018C4D8(MnuRpk *, int, int);
 extern "C" void func_001A1C08(MnuMcd *, const char *, int, void *, int, void *);
-extern "C" void func_001A7498(MnuSvld *, int, unsigned int);
+extern "C" void func_001A7498(MnuSvld *, int, unsigned int) ASM_NOTHROW;
+extern "C" void func_001A6968(MnuSvld *, int, char *);
+extern "C" void func_001A6AB8(MnuSvld *, int, char *);
+extern "C" void func_001A1B8C(MnuMcd *, const char *, const char *, int, void *, int, void *);
 extern "C" int func_001A1658(MnuMcd *, int);
 extern "C" int func_0018C6C4(MnuRpk *, int, int);
 #ifdef NON_MATCHING
@@ -1307,115 +1310,105 @@ extern "C" int func_001A8730(MnuSvld *arg0)
     return ret;
 }
 
-// NON_MATCHING: 137/148 differ, 11 relocs differ (size 0x250, game 0x260), 79 edits
-#ifdef NON_MATCHING
-extern "C" int Xii_func_001A6764(int) asm("func_001A6764");
-extern "C" int X891C_1658(int, int) asm("func_001A1658");
-extern "C" int X891C_5DA0(int, int) asm("func_001A5DA0");
-extern "C" int Xiiii_func_001A6968(int, int, int) asm("func_001A6968");
-extern "C" int Xiiii_func_001A6AB8(int, int, int) asm("func_001A6AB8");
-extern "C" int X891C_1B8C(int, int, int, int, int, int, int) asm("func_001A1B8C");
-extern "C" int X891C_7498(int, int, unsigned int) asm("func_001A7498");
-extern "C" int func_001A891C(int arg0)
+extern "C" int func_001A891C(MnuSvld *arg0)
 {
-    struct { char pad0[64]; char sp40[64]; } stack;
-    int *index = (int *)(arg0 + 0x1408);
-    int var_a0;
-    int var_s3;
-    int var_v0;
-    unsigned int temp_v1;
-    int temp_s0;
-    int temp_s0_2;
+    char buf1[64];
+    char buf2[64];
+    int res;
+    int ret = 0;
 
-    temp_v1 = M2C_FIELD(arg0, unsigned int *, 0x1454);
-    var_s3 = 0;
-    switch (temp_v1) {
+    switch (arg0->m_subStep) {
     case 0:
-        M2C_FIELD(arg0, unsigned int *, 0x1454) = 1U;
-        D_007B2060->m_words[2] &= 0xFFFEFFFF;
-        X891C_5DA0(arg0, 0);
-    default:
-block_21:
-        var_v0 = var_s3;
+        arg0->m_subStep = 1;
+        {
+            unsigned int *p = &D_007B2060->m_words[2];
+            *p &= 0xFFFEFFFF;
+        }
+        func_001A5DA0(arg0, 0);
         break;
     case 1:
-        temp_s0 = arg0 + 0x1474;
-        func_0018C4D8((MnuRpk *)temp_s0, 0x45, 0);
-        M2C_FIELD(M2C_FIELD(temp_s0, int *, 0x4AC), int *, 0x5BB0) = 1;
-        M2C_FIELD(M2C_FIELD(temp_s0, int *, 0x4AC), int *, 0x5BB4) = 1;
-        Xiiii_func_001A6AB8(arg0, (*index), (int)&stack);
-        Xiiii_func_001A6968((int) arg0, (*index), (int)&stack.sp40);
-        Xii_func_001A6764(arg0);
-        X891C_1B8C(arg0, (int)&stack.sp40, (int)&stack, 0x3000, M2C_FIELD(arg0, int *, 0x2740), 0x3000, M2C_FIELD(arg0, int *, 0x2740));
-        X891C_7498(arg0, 0xC, 3U);
-        M2C_FIELD(arg0, unsigned int *, 0x1454) = 0xDU;
+        {
+            MnuRpk *rpk = &arg0->m_rpk;
+            func_0018C4D8(rpk, 0x45, 0);
+            rpk->setSprVis0C(0x45, 1);
+            rpk->setSprVis10(0x45, 1);
+            int *index = &arg0->m_cursor[1];
+            func_001A6AB8(arg0, *index, buf1);
+            func_001A6968(arg0, *index, buf2);
+            func_001A6764(arg0);
+            func_001A1B8C(&arg0->m_mcd, buf2, buf1, 0x3000, arg0->m_saveBuf, 0x3000, arg0->m_saveBuf);
+            func_001A7498(arg0, 0xC, 3U);
+            arg0->m_subStep = 0xD;
+        }
         break;
     case 2:
-        var_v0 = var_s3;
-        if (X891C_1658(arg0, 4) == 1) {
-            X891C_7498(arg0, 0xC, 4U);
-            M2C_FIELD(arg0, unsigned int *, 0x1454) = 3U;
-            break;
+        if (func_001A1658(&arg0->m_mcd, 4) == 1) {
+            func_001A7498(arg0, 0xC, 4U);
+            arg0->m_subStep = 3;
         }
-        
         break;
     case 3:
-        var_a0 = 0;
-        if (M2C_FIELD(arg0, int *, 0x24) == 4) {
-            var_a0 = M2C_FIELD(arg0, int *, 0x1390);
+        res = 0;
+        if (arg0->m_mcd.m_step == 4) {
+            res = arg0->m_mcd.m_result;
         }
-        M2C_FIELD(arg0, int *, 0x24E0) = var_a0;
-        if (var_a0 == 1) {
-            M2C_FIELD(arg0, int *, 0x274C) = var_a0;
-            M2C_FIELD(arg0, unsigned int *, 0x1454) = 2U;
+        arg0->m_mcdRes = res;
+        switch (res) {
+        case 0:
+            break;
+        case 1:
+            arg0->m_doneFlag = 1;
+            arg0->m_subStep = 2;
+            break;
+        case 2:
+            arg0->m_subStep = 0x11;
+            break;
+        case 3:
             break;
         }
-block_15:
-        var_v0 = var_s3;
-        if (var_a0 >= 2) {
-            if (var_a0 != 2) {
-                break;
-            }
-            M2C_FIELD(arg0, unsigned int *, 0x1454) = 0x11U;
-            break;
-        }
-        
         break;
     case 13:
-        var_v0 = var_s3;
-        if (X891C_1658(arg0, 5) == 1) {
-            M2C_FIELD(arg0, unsigned int *, 0x1454) = 0xEU;
-            break;
+        if (func_001A1658(&arg0->m_mcd, 5) == 1) {
+            arg0->m_subStep = 0xE;
         }
-        
         break;
     case 14:
-        var_a0 = 0;
-        if (M2C_FIELD(arg0, int *, 0x24) == 4) {
-            var_a0 = M2C_FIELD(arg0, int *, 0x1390);
+        res = 0;
+        if (arg0->m_mcd.m_step == 4) {
+            res = arg0->m_mcd.m_result;
         }
-        M2C_FIELD(arg0, int *, 0x24E0) = var_a0;
-        if (var_a0 != 1) {
-            goto block_15;
+        arg0->m_mcdRes = res;
+        switch (res) {
+        case 0:
+            break;
+        case 1:
+            {
+                unsigned int *p = &D_007B2060->m_words[2];
+                *p |= 0x10000;
+            }
+            arg0->m_subStep = 0x11;
+            break;
+        case 2:
+            arg0->m_subStep = 0x11;
+            break;
+        case 3:
+            break;
         }
-        D_007B2060->m_words[2] |= 0x10000;
-        M2C_FIELD(arg0, unsigned int *, 0x1454) = 0x11U;
         break;
     case 17:
-        temp_s0_2 = arg0 + 0x1474;
-        func_0018C4D8((MnuRpk *)temp_s0_2, 0x45, 0);
-        var_s3 = 1;
-        M2C_FIELD(M2C_FIELD(temp_s0_2, int *, 0x4AC), int *, 0x5BB0) = 0;
-        M2C_FIELD(M2C_FIELD(temp_s0_2, int *, 0x4AC), int *, 0x5BB4) = 0;
-        M2C_FIELD(arg0, unsigned int *, 0x1454) = 0U;
-        M2C_FIELD(arg0, int *, 0x1450) = 0;
+        {
+            MnuRpk *rpk = &arg0->m_rpk;
+            func_0018C4D8(rpk, 0x45, 0);
+            ret = 1;
+            rpk->setSprVis0C(0x45, 0);
+            rpk->setSprVis10(0x45, 0);
+            arg0->m_mode = 0;
+            arg0->m_subStep = 0;
+        }
         break;
     }
-    return var_s3;
+    return ret;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/mnu/mnusvld", func_001A891C);
-#endif
 
 extern "C" int func_001A8B7C(MnuSvld *arg0)
 {
