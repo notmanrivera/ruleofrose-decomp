@@ -1705,8 +1705,6 @@ extern "C" int func_00147840(HfmOutRide *self)
     return -1;
 }
 
-// NON_MATCHING: 237/251 differ, 42 relocs differ (size 0x3EC, game 0x3DC), 32 edits
-#ifdef NON_MATCHING
 extern "C" void func_00147A28(HfmOutRide *self)
 {
     self->m_unk48++;
@@ -1727,7 +1725,7 @@ extern "C" void func_00147A28(HfmOutRide *self)
             return;
         }
         MagScene *scene = (MagScene *)(D_006E9840.getScene());
-        if (func_0013166C(scene, 0x16, 0) != 0) {
+        if ((bool)func_0013166C(scene, 0x16, 0)) {
             return;
         }
         if (D_007812C0.chkSysFlg(0x2000)) {
@@ -1746,7 +1744,7 @@ extern "C" void func_00147A28(HfmOutRide *self)
                 func_001D10D0(&D_007812C0, (unsigned int)self->m_id, 0x04000000);
                 self->m_unk94 = scene->m_actor[func_001CBE38(&D_007812C0, (unsigned int)self->m_id)].func_0010A650();
                 func_001CBE38(&D_007812C0, (unsigned int)self->m_targetOid);
-                int side = (double)func_00167E38(self) >= 1.57079632679489661923;
+                int side = ((double)func_00167E38(self) < 1.57079632679489661923) ^ 1;
                 self->m_unk60 = side;
                 ((HfmMain *)self->m_owner)->m_unk23C = side;
                 if (self->m_unk60 == 0) {
@@ -1783,9 +1781,6 @@ extern "C" void func_00147A28(HfmOutRide *self)
         func_001694CC(self, 0x39);
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/unk/HfmMain", func_00147A28);
-#endif
 
 extern "C" void func_00147E04(HfmOutRide *self)
 {
@@ -1977,16 +1972,6 @@ extern "C" int func_00148450(HfmOutRide *self)
         self->m_unk68 = 0x4B;
     }
 }
-
-INCLUDE_RODATA("asm/nonmatchings/unk/HfmMain", D_002EF3F0);
-
-INCLUDE_RODATA("asm/nonmatchings/unk/HfmMain", D_002EF3F8);
-
-INCLUDE_RODATA("asm/nonmatchings/unk/HfmMain", D_002EF400);
-
-INCLUDE_RODATA("asm/nonmatchings/unk/HfmMain", D_002EF408);
-
-INCLUDE_RODATA("asm/nonmatchings/unk/HfmMain", D_002EF410);
 
 INCLUDE_RODATA("asm/nonmatchings/unk/HfmMain", D_002EF418);
 
