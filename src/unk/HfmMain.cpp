@@ -952,13 +952,12 @@ int HfmOutWalk::exec()
     return -1;
 }
 
-// NON_MATCHING: 94/169 differ, 3 relocs differ (size 0x2A4, game 0x2B8), 41 edits
+// NON_MATCHING: 2/174 differ, 5 edits
 #ifdef NON_MATCHING
 extern "C" float func_001044B8(float minVal, float maxVal);
-static inline void HfmCopyVec4(float *dst, const float *src) { int n = 4; while (n--) *dst++ = *src++; }
+static inline void HfmCopyVec4(float *dst, const float *src) { int n = 3; do { *dst++ = *src++; } while (n-- != 0); }
 extern "C" void func_00145A10(HfmOutWalk *self, float *out)
 {
-    register float *pOut PS2_REG("$17") = out;
     float scales[4] = { 1.0f, 0.7f, 0.39999998f, 0.099999994f };
     float pos[4];
     float selfPos[4];
@@ -981,31 +980,36 @@ extern "C" void func_00145A10(HfmOutWalk *self, float *out)
     for (i = 0; i < 4; i++) {
         rx[1] = rx[0] * *pScales;
         rz[1] = rz[0] * *pScales;
-        HfmCopyVec4(cand, pos);
+        float *dst = cand;
+        int n = 4;
+        const float *src = pos;
+        while (n--) {
+            *dst++ = *src++;
+        }
         cand[0] += rx[1];
         cand[2] += rz[1];
         if (func_0016976C(pSelfPos, cand) != 0) {
-            HfmCopyVec4(pOut, cand);
+            HfmCopyVec4(out, cand);
             return;
         }
         cand[0] = pos[0] - rx[1];
         if (func_0016976C(pSelfPos, cand) != 0) {
-            HfmCopyVec4(pOut, cand);
+            HfmCopyVec4(out, cand);
             return;
         }
         cand[2] = pos[2] - rz[1];
         if (func_0016976C(pSelfPos, cand) != 0) {
-            HfmCopyVec4(pOut, cand);
+            HfmCopyVec4(out, cand);
             return;
         }
         cand[0] = pos[0] + rx[1];
         if (func_0016976C(pSelfPos, cand) != 0) {
-            HfmCopyVec4(pOut, cand);
+            HfmCopyVec4(out, cand);
             return;
         }
         pScales++;
     }
-    HfmCopyVec4(pOut, pos);
+    HfmCopyVec4(out, pos);
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/unk/HfmMain", func_00145A10);
