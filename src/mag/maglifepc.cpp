@@ -93,7 +93,7 @@ int func_0011C4C0(MagLifePC *self);
 int func_0011C520(MagLifePC *self);
 int func_0011C64C(MagLifePC *self, MagPCItemData *theData, int theNum, float theRange);
 int func_0011CB70(MagLifePC *self, int theA);
-unsigned int func_0011CE50(MagLifePC *self);
+int func_0011CE50(MagLifePC *self);
 int func_0011D044(MagLifePC *self);
 void func_0011DD40(MagLifePC *self);
 int func_0011E0AC(MagLifePC *self);

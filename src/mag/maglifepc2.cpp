@@ -439,7 +439,7 @@ extern "C" float func_0011D028(MagLifePC *self, int theId)
 }
 
 
-extern "C" int func_0011D044()
+extern "C" int func_0011D044(MagLifePC *)
 {
     return func_001C8604(&D_007812C0, 0) != 0;
 }

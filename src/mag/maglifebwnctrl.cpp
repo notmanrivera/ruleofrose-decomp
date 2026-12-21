@@ -1570,7 +1570,7 @@ extern "C" int func_0012B3D0(MagLifeBwnCtrl *arg0)
     return 0;
 }
 
-extern "C" void func_0012B4A0(MagLifeBwnCtrl *arg0)
+extern "C" void func_0012B4A0(MagLifeBwnCtrl *arg0, int)
 {
     MagLifeBwn *bwn = arg0->m_bwn;
     if (bwn != 0 && bwn->m_unkCB8 < 4) {
@@ -1596,7 +1596,7 @@ extern "C" void func_0012B4A0(MagLifeBwnCtrl *arg0)
     }
 }
 
-extern "C" void func_0012B5F8(MagLifeBwnCtrl *arg0)
+extern "C" void func_0012B5F8(MagLifeBwnCtrl *arg0, int)
 {
     MagLifeBwn *bwn = arg0->m_bwn;
     if (bwn != 0 && bwn->m_unkCB8 < 4) {
@@ -1606,7 +1606,7 @@ extern "C" void func_0012B5F8(MagLifeBwnCtrl *arg0)
     }
 }
 
-extern "C" int func_0012B65C(MagLifeBwnCtrl *arg0)
+extern "C" int func_0012B65C(MagLifeBwnCtrl *arg0, int)
 {
     register int ret PS2_REG("$2") = 0;
     MagLifeBwn *bwn = arg0->m_bwn;
