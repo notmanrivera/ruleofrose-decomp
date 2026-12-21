@@ -124,8 +124,6 @@ extern "C" int func_001268B4(int arg0, MagLifeBwnCtrl *arg1)
     return 0;
 }
 
-// NON_MATCHING: 54/164 differ, 1 reloc differs (size 0x290, game 0x278), 16 edits
-#ifdef NON_MATCHING
 extern "C" void func_00126928(MagLifeBwnCtrlMode *arg0, MagLifeBwnCtrl *arg1)
 {
     if (arg1->m_bwn != 0) {
@@ -142,19 +140,29 @@ extern "C" void func_00126928(MagLifeBwnCtrlMode *arg0, MagLifeBwnCtrl *arg1)
             }
             if (diff > -1.0471976f && diff < 0.0f) {
                 arg1->m_bwn->message(7, 0, (void *)0);
+                arg1->m_data = 1;
+                return;
             } else if (diff > -2.0943952f && diff < 0.0f) {
                 arg1->m_bwn->message(7, 0, (void *)1);
+                arg1->m_data = 1;
+                return;
             } else if (diff < 0.0f) {
                 arg1->m_bwn->message(7, 0, (void *)2);
+                arg1->m_data = 1;
+                return;
             } else if (diff > 0.0f && diff < 1.0471976f) {
                 arg1->m_bwn->message(7, 0, (void *)3);
+                arg1->m_data = 1;
+                return;
             } else if (diff > 0.0f && diff < 2.0943952f) {
                 arg1->m_bwn->message(7, 0, (void *)4);
+                arg1->m_data = 1;
+                return;
             } else {
                 arg1->m_bwn->message(7, 0, (void *)5);
+                arg1->m_data = 1;
+                return;
             }
-            arg1->m_data = 1;
-            return;
         } else if (arg1->m_data == 1) {
             if (diff > -0.03490659f && diff < 0.03490659f) {
                 func_0012A56C(arg1, 9, 0, 0);
@@ -166,9 +174,6 @@ extern "C" void func_00126928(MagLifeBwnCtrlMode *arg0, MagLifeBwnCtrl *arg1)
         }
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/mag/maglifebwnctrl", func_00126928);
-#endif
 
 extern "C" void MagLifeBwnCtrlModeNull__vfunc_01(MagLifeBwnCtrlMode *arg0, MagLifeBwnCtrl *arg1)
 {
