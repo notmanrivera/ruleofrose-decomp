@@ -746,15 +746,14 @@ INCLUDE_RODATA("asm/nonmatchings/mnu/mnusvld", D_002F9268);
 
 INCLUDE_RODATA("asm/nonmatchings/mnu/mnusvld", D_002F9278);
 
-// NON_MATCHING: 15/80 differ, 3 relocs differ, 11 edits
-#ifdef NON_MATCHING
 extern "C" void func_001A6AB8(MnuSvld *arg0, int arg1, char *arg2)
 {
-    int zero = '0';
     int d1 = arg1 / 10;
     int d0 = arg1 % 10;
-    char c1 = d1 + zero;
-    int c0 = d0 + zero;
+    char c1 = '0';
+    char c0 = '0';
+    c1 += d1;
+    c0 += d0;
     *arg2 = 0;
     sprintf(arg2, "%s/%s%d%d________", D_002F9268, D_002F9278, d1, d0);
     if (func_001A1C8C(&arg0->m_mcd) > 0) {
@@ -768,9 +767,6 @@ extern "C" void func_001A6AB8(MnuSvld *arg0, int arg1, char *arg2)
         }
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/mnu/mnusvld", func_001A6AB8);
-#endif
 
 extern "C" void func_001A6BF8(MnuSvld *arg0)
 {
