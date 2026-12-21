@@ -203,7 +203,7 @@ BdsMain::~BdsMain()
     m_vtbl = &_vt$7BdsMain;
 }
 
-extern "C" void BdsMain__vfunc_04(BdsMain *self)
+extern "C" void think__7BdsMain(BdsMain *self)
 {
     if (self->m_thinkEnable && self->m_actionDone && self->m_nextState == -1) {
         if (self->m_condFlags[0]) {
