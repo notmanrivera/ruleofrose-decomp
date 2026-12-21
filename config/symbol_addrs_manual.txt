@@ -2008,3 +2008,5 @@ __9GamSndMan = 0x001E0DF0; // type:func size:0xC8
 __12VoiceManager = 0x001F73D4; // type:func size:0x14
 // constructors with no arguments: each stores its class's own vtable (Duet 2026-12)
 __13EventTestTask = 0x00216828; // type:func size:0x94
+// constructors with no arguments: each stores its class's own vtable (Duet 2026-12)
+__11PLScenePlay = 0x001F8F70; // type:func size:0x14

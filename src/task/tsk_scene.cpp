@@ -322,13 +322,13 @@ INCLUDE_ASM("asm/nonmatchings/task/tsk_scene", func_001F83F4);
 
 INCLUDE_ASM("asm/nonmatchings/task/tsk_scene", func_001F8CEC);
 
-extern "C" void func_001F8F70(ScenePlay *arg0)
+extern "C" void __11PLScenePlay(ScenePlay *arg0)
 {
     arg0->m_unk04[0] = 0;
     arg0->m_vtable = _vt$11PLScenePlay;
 }
 
-// PLScenePlay (_vt$11PLScenePlay): only what its constructor (func_001F8F70,
+// PLScenePlay (_vt$11PLScenePlay): only what its constructor (__11PLScenePlay,
 // above) and destructor touch.
 struct PLScenePlay {
     void *m_vtable;     // +0x00
