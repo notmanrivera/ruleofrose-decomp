@@ -19,6 +19,11 @@ unsigned long long *func_0021B4F8(unsigned long long *thePacket, const unsigned 
 // long, but the game's callers load it with li, not dli: their declaration
 // had it as an int.
 unsigned long long *func_0021B550(unsigned long long *thePacket, int theRegister, unsigned long long theValue);
+// The same function, as some effect files (EffWater1, EffFire1) call it: their
+// matched code loads the value with li, as a 32-bit int, where the rest load it
+// as 64 bits.
+unsigned long long *func_0021B550_i32(unsigned long long *thePacket, int theRegister, int theValue)
+    asm("func_0021B550");
 unsigned long long *func_0021B5A0(unsigned long long *thePacket, const I3dRenderStage *theStage);
 unsigned long long *func_0021B5D0(unsigned long long *thePacket, const I3dRenderStage *theStage);
 unsigned long long *func_0021E428(unsigned long long *thePacket, const I3dMatrix theMatrix);

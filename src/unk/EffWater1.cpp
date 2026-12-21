@@ -6,6 +6,7 @@
 #include "bed/bedmemory.h"
 #include "dog/dogtexinfo.h"
 #include "unk/EffMan.h"
+#include "mw/i3dbuild.h"
 
 extern "C" int func_0013FE64__8MagSceneii(int, int, int);
 int effRand();                        // unk/Eff0.cpp
@@ -14,7 +15,7 @@ struct Steam2Param {
     int unk00;
     int unk04;
     int unk08;
-    int unk0C;
+    unsigned long long *unk0C;
     float pos[4];
     float unk20;
     char pad24[0x5C];
@@ -74,8 +75,8 @@ struct SteamV4 { float x; float y; int z; int w; } __attribute__((aligned(8)));
 struct Stack8DD8 {
     EffMuzzleFlashLayer *unk00;
     int unk04;
-    int unk08;
-    int unk0C;
+    I3dRenderNode *unk08;
+    unsigned long long *unk0C;
     float unk10;
     short unk14;
 };
@@ -83,34 +84,25 @@ struct Stack8DD8 {
 struct Stack8E68 {
     EffMuzzleFlashLayer *unk00;
     int unk04;
-    int unk08;
-    int unk0C;
+    I3dRenderNode *unk08;
+    unsigned long long *unk0C;
     int unk10;
     short unk14;
 };
 
-extern "C" int func_0021E488(int, void *);
-extern "C" int func_0021E5A0(int, int, int);
-extern "C" int func_0021B260(int, int);
-extern "C" int func_0021B4F8(int, int);
-extern "C" int func_0021B5A0(int, int);
-extern "C" int func_0021B550(int, int, int);
-extern "C" int func_0021E688(int);
 extern "C" int func_00223290(int);
 extern "C" void __4Eff0(Eff0 *);      // unk/Eff0.cpp
 extern "C" void func_0017A410(EffCloud1 *);
-extern "C" int func_0021E428(int, void *);
-extern "C" int func_0021E690(int, void *, void *);
 struct SctCell;
 extern "C" void func_0017B7CC(const float *, float *, const float *);
 extern "C" void func_0017B918(const char *, float *, const float *);
 extern "C" int func_0017BA54(const SctCell *, const float *, int);
-extern "C" int func_0017BB50(EffWater3 *, int, EffWater3Entry *);
+extern "C" unsigned long long *func_0017BB50(EffWater3 *, unsigned long long *, EffWater3Entry *);
 struct MfArg1;
 extern "C" void func_00178EEC(EffMuzzleFlash1 *, MfArg1 *);
 int i3dCallLocked(void *, void *, void *, void *, void *);
-extern "C" int func_00178DD8(EffMuzzleFlash1 *, EffRenderParam *, int, int);
-extern "C" int func_00178E68(EffMuzzleFlash1 *, EffRenderParam *, int, int);
+extern "C" unsigned long long *func_00178DD8(EffMuzzleFlash1 *, EffRenderParam *, I3dRenderNode *, unsigned long long *);
+extern "C" unsigned long long *func_00178E68(EffMuzzleFlash1 *, EffRenderParam *, I3dRenderNode *, unsigned long long *);
 extern MfVec D_002F2E70;
 extern float D_002F2FB0;
 extern "C" char _vt$9EffWater1[];
@@ -230,18 +222,18 @@ extern "C" void func_00178C54(EffMuzzleFlash1 *arg0, EffMuzzleFlashLayer *arg1, 
     arg1->m_size = arg1->m_size + fparg0;
 }
 
-extern "C" void renderMain__15EffMuzzleFlash1PQ24Eff011RENDERPARAMPC20tag_I3dPacketEntry_sP17tag_I3dUnion128_t(EffMuzzleFlash1 *arg0, EffRenderParam *arg1, int arg2, int arg3)
+extern "C" void renderMain__15EffMuzzleFlash1PQ24Eff011RENDERPARAMPC20tag_I3dPacketEntry_sP17tag_I3dUnion128_t(EffMuzzleFlash1 *arg0, EffRenderParam *arg1, I3dRenderNode *arg2, unsigned long long *arg3)
 {
     MfVec v;
     float f20;
     float f0;
-    int x;
-    int t;
+    unsigned long long *x;
+    unsigned long long *t;
 
-    t = func_0021B5A0(arg3, arg1->m_unk08);
-    int q = arg1->m_unk08;
+    t = func_0021B5A0(arg3, (const I3dRenderStage *)arg1->m_unk08);
+    I3dRenderStage *q = (I3dRenderStage *)arg1->m_unk08;
     v = D_002F2E70;
-    x = func_0021E488(func_0021E5A0(t, q, 1), &v);
+    x = func_0021E488(func_0021E5A0(t, (I3dRenderStage *)q, 1), (const float *)&v);
     long long lo = ((long long *)&arg0->m_pos)[0];
     long long hi = ((long long *)&arg0->m_pos)[1];
     ((long long *)&v)[0] = lo;
@@ -259,7 +251,7 @@ extern "C" void renderMain__15EffMuzzleFlash1PQ24Eff011RENDERPARAMPC20tag_I3dPac
     func_0021E688(x);
 }
 
-extern "C" int func_00178DD8(EffMuzzleFlash1 *arg0, EffRenderParam *arg1, int arg2, int arg3)
+extern "C" unsigned long long *func_00178DD8(EffMuzzleFlash1 *arg0, EffRenderParam *arg1, I3dRenderNode *arg2, unsigned long long *arg3)
 {
     Stack8DD8 stack;
 
@@ -268,7 +260,7 @@ extern "C" int func_00178DD8(EffMuzzleFlash1 *arg0, EffRenderParam *arg1, int ar
     }
     stack.unk08 = arg2;
     stack.unk04 = (int)&D_00298E08->m_soundTransform;
-    stack.unk0C = func_0021B550(arg3, 0x42, 0x44);
+    stack.unk0C = func_0021B550_i32(arg3, 0x42, 0x44);
     stack.unk00 = &arg0->m_smoke;
     stack.unk10 = 1.0f;
     stack.unk14 = 1;
@@ -276,7 +268,7 @@ extern "C" int func_00178DD8(EffMuzzleFlash1 *arg0, EffRenderParam *arg1, int ar
     return stack.unk0C;
 }
 
-extern "C" int func_00178E68(EffMuzzleFlash1 *arg0, EffRenderParam *arg1, int arg2, int arg3)
+extern "C" unsigned long long *func_00178E68(EffMuzzleFlash1 *arg0, EffRenderParam *arg1, I3dRenderNode *arg2, unsigned long long *arg3)
 {
     Stack8E68 stack;
 
@@ -285,7 +277,7 @@ extern "C" int func_00178E68(EffMuzzleFlash1 *arg0, EffRenderParam *arg1, int ar
     }
     stack.unk08 = arg2;
     stack.unk04 = (int)&D_00298E08->m_soundTransform;
-    stack.unk0C = func_0021B550(arg3, 0x42, 0x48);
+    stack.unk0C = func_0021B550_i32(arg3, 0x42, 0x48);
     stack.unk00 = &arg0->m_flash;
     stack.unk10 = 0;
     stack.unk14 = 0;
@@ -304,8 +296,8 @@ public:
 struct MfArg1 {
     EffMuzzleFlashLayer *unk00;
     MfCam *unk04;
-    int unk08;
-    int unk0C;
+    I3dRenderNode *unk08;
+    unsigned long long *unk0C;
     float unk10;
     short unk14;
 };
@@ -314,7 +306,7 @@ extern "C" void func_00178EEC(EffMuzzleFlash1 *arg0, MfArg1 *arg1)
 {
     EffMat4 mat;
     MfCam *cam = arg1->unk04;
-    int ctx = arg1->unk0C;
+    unsigned long long *ctx = arg1->unk0C;
 
     cam->transform();
     mat = cam->m_mat;
@@ -322,8 +314,8 @@ extern "C" void func_00178EEC(EffMuzzleFlash1 *arg0, MfArg1 *arg1)
     EffMuzzleFlashLayer *p0 = arg1->unk00;
     EffVec4A8 scale = { p0->m_size, p0->m_size, 1.0f, 1.0f };
     EffVec4A8 color = { 1.0f, 1.0f, 1.0f, (float)p0->m_alpha * (1.0f / 32768.0f) };
-    func_0016FD4C((float (*)[4])&mat, p0->m_angle);
-    func_00237A40((float (*)[4])&mat, (float (*)[4])&mat, (const float *)&scale);
+    func_0016FD4C(mat.m, p0->m_angle);
+    func_00237A40(mat.m, mat.m, &scale.x);
 
     *(EffVec4A8 *)mat.m[3] = arg0->m_pos;
     mat.m[3][0] += mat.m[2][0] * arg1->unk10;
@@ -333,9 +325,9 @@ extern "C" void func_00178EEC(EffMuzzleFlash1 *arg0, MfArg1 *arg1)
     arg1->unk0C = func_0021E690(
         func_0021E428(
             func_0021B4F8(ctx, func_0021B260(arg1->unk08, arg1->unk14)),
-            &mat),
-        mat.m[3],
-        &color);
+            mat.m),
+        (const u_long128 *)mat.m[3],
+        (const u_long128 *)&color);
 }
 
 extern "C" void updateZDepth__15EffMuzzleFlash1(EffMuzzleFlash1 *arg0)
@@ -414,7 +406,7 @@ extern "C" int init__10EffReload1P7Eff0Arg(EffReload1 *arg0, EffReload1Arg *arg1
     stack.x = fx;
     stack.z = fz;
     stack.w = 0;
-    func_002378B0((float (*)[4])temp_s2, (float (*)[4])temp_s2, (const float *)&stack);
+    func_002378B0((float (*)[4])temp_s2, (float (*)[4])temp_s2, &stack.x);
     arg0->m_mat.m[3][0] = arg1->m_posX;
     arg0->m_mat.m[3][1] = arg1->m_posY;
     arg0->m_mat.m[3][2] = arg1->m_posZ;
@@ -476,7 +468,7 @@ extern "C" int init__9EffSteam1P7Eff0Arg(EffSteam1 *arg0, EffSteam1Arg *arg1)
         v.y = fy;
         *(long long *)&w.x = *(long long *)&v.x;
         func_00237340((float (*)[4])temp_s2);
-        func_002378B0((float (*)[4])temp_s2, (float (*)[4])temp_s2, (const float *)&w);
+        func_002378B0((float (*)[4])temp_s2, (float (*)[4])temp_s2, &w.x);
         *(m2c_block12 *)arg0->m_mat.m[3] = *(m2c_block12 *)&arg1->m_pos;
         *(m2c_block16 *)&arg0->m_color = *(m2c_block16 *)&arg1->m_color;
         return 1;
@@ -612,26 +604,17 @@ public:
 extern EffVec4A8 D_002F2EB0;
 extern EffVec4A8 D_002F2EC0;
 
-extern "C" int X_9998_func_0021B260(int, int) asm("func_0021B260");
-extern "C" int X_9998_func_0021B4F8(int, int) asm("func_0021B4F8");
-extern "C" int X_9998_func_0021B550(int, int, int) asm("func_0021B550");
-extern "C" int X_9998_func_0021B5A0(int, int) asm("func_0021B5A0");
-extern "C" int X_9998_func_0021E428(int, void *) asm("func_0021E428");
-extern "C" int X_9998_func_0021E488(int, void *) asm("func_0021E488");
-extern "C" int X_9998_func_0021E5A0(int, int, int) asm("func_0021E5A0");
-extern "C" void X_9998_func_0021E688(int) asm("func_0021E688");
-extern "C" int X_9998_func_0021E690(int, void *, void *) asm("func_0021E690");
 void effApplyAmbient(float *);        // unk/Eff0.cpp
 
-extern "C" void EffSteam1Prim__vfunc_08(EffSteam1Prim *arg0, EffRenderParam *arg1, int arg2, int arg3)
+extern "C" void EffSteam1Prim__vfunc_08(EffSteam1Prim *arg0, EffRenderParam *arg1, I3dRenderNode *arg2, unsigned long long *arg3)
 {
     EffVec4A8 v;
     EffMat4 mat;
-    int s0 = X_9998_func_0021B5A0(X_9998_func_0021B550(arg3, 0x42, 0x44), arg1->m_unk08);
-    s0 = X_9998_func_0021B4F8(s0, X_9998_func_0021B260(arg2, 0));
-    int q = arg1->m_unk08;
+    unsigned long long *s0 = func_0021B5A0(func_0021B550_i32(arg3, 0x42, 0x44), (const I3dRenderStage *)arg1->m_unk08);
+    s0 = func_0021B4F8(s0, func_0021B260(arg2, 0));
+    I3dRenderStage *q = (I3dRenderStage *)arg1->m_unk08;
     v = D_002F2EB0;
-    int s3 = X_9998_func_0021E488(X_9998_func_0021E5A0(s0, q, 1), &v);
+    unsigned long long *s3 = func_0021E488(func_0021E5A0(s0, q, 1), &v.x);
     SteamCam *cam = (SteamCam *)(&D_00298E08->m_soundTransform);
     cam->transform();
     mat = cam->m_mat;
@@ -644,9 +627,9 @@ extern "C" void EffSteam1Prim__vfunc_08(EffSteam1Prim *arg0, EffRenderParam *arg
     };
     v = D_002F2EC0;
     v.x = v.y = arg0->m_size * arg0->m_scale;
-    func_00237A40((float (*)[4])&mat, (float (*)[4])&mat, (const float *)&v);
+    func_00237A40(mat.m, mat.m, &v.x);
     effApplyAmbient(&color.x);
-    X_9998_func_0021E688(X_9998_func_0021E690(X_9998_func_0021E428(s3, &mat), &arg0->m_pos, &color));
+    func_0021E688(func_0021E690(func_0021E428(s3, mat.m), (const u_long128 *)&arg0->m_pos, (const u_long128 *)&color));
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/unk/EffWater1", EffSteam1Prim__vfunc_08);
@@ -744,7 +727,7 @@ void effApplyAmbient(float *);
 extern "C" void *func_0021DB18(void *, const EffMat4 *, int, const EffVec4A8 *,
                                const EffVec4A8 *, const EffVec4A8 *, const unsigned char *);
 
-extern "C" void EffSteam2Prim__vfunc_08(EffSteam2Prim *arg0, EffRenderParam *arg1, int arg2, int arg3)
+extern "C" void EffSteam2Prim__vfunc_08(EffSteam2Prim *arg0, EffRenderParam *arg1, I3dRenderNode *arg2, unsigned long long *arg3)
 {
     EffMat4 mat;
     EffVec4A8 v;
@@ -754,7 +737,7 @@ extern "C" void EffSteam2Prim__vfunc_08(EffSteam2Prim *arg0, EffRenderParam *arg
     EffSteamQuad positions;
     EffSteamQuad texCoords;
 
-    int packet = func_0021B5A0(func_0021B550(arg3, 0x42, 0x44), arg1->m_unk08);
+    unsigned long long *packet = func_0021B5A0(func_0021B550_i32(arg3, 0x42, 0x44), (const I3dRenderStage *)arg1->m_unk08);
     packet = func_0021B4F8(packet, func_0021B260(arg2, 0));
     DogEntityEx *cam = &D_00298E08->m_soundTransform;
     cam->transform();
@@ -773,8 +756,8 @@ extern "C" void EffSteam2Prim__vfunc_08(EffSteam2Prim *arg0, EffRenderParam *arg
     register long long scaleLow PS2_REG("$2") = *(long long *)&scale.x;
     *(long long *)&v.z = scaleHigh;
     *(long long *)&v.x = scaleLow;
-    func_0016FD4C((float (*)[4])&mat, ((float)arg0->m_age + arg0->m_alpha * 100.0f) * 0.005235987f);
-    func_00237A40((float (*)[4])&mat, (float (*)[4])&mat, (const float *)&v);
+    func_0016FD4C(mat.m, ((float)arg0->m_age + arg0->m_alpha * 100.0f) * 0.005235987f);
+    func_00237A40(mat.m, mat.m, &v.x);
 
     *(EffVec4A8 *)mat.m[3] = *(EffVec4A8 *)&arg0->m_pos;
     colors = D_002F2ED0;
@@ -913,7 +896,7 @@ struct EffCloudFog {
 extern EffVec4A8 D_002F2EB0;
 float effWrapAngle(float);     // unk/EffBreath2Prim.cpp
 
-extern "C" int EffCloud1__vfunc_08(EffCloud1 *arg0, EffRenderParam *arg1, int arg2, int arg3)
+extern "C" unsigned long long *EffCloud1__vfunc_08(EffCloud1 *arg0, EffRenderParam *arg1, I3dRenderNode *arg2, unsigned long long *arg3)
 {
     if (arg0->m_unk08 != 0) {
         return arg3;
@@ -932,11 +915,11 @@ extern "C" int EffCloud1__vfunc_08(EffCloud1 *arg0, EffRenderParam *arg1, int ar
     }
     EffVec4A8 v;
     EffMat4 mat;
-    arg3 = func_0021B5A0(func_0021B550(arg3, 0x42, 0x44), arg1->m_unk08);
+    arg3 = func_0021B5A0(func_0021B550_i32(arg3, 0x42, 0x44), (const I3dRenderStage *)arg1->m_unk08);
     arg3 = func_0021B4F8(arg3, func_0021B260(arg2, 0));
-    int q = arg1->m_unk08;
+    I3dRenderStage *q = (I3dRenderStage *)arg1->m_unk08;
     v = D_002F2EB0;
-    arg3 = func_0021E488(func_0021E5A0(arg3, q, 1), &v);
+    arg3 = func_0021E488(func_0021E5A0(arg3, (I3dRenderStage *)q, 1), &v.x);
     DogEntityEx *cam = &D_00298E08->m_soundTransform;
     cam->transform();
     mat = *(EffMat4 *)cam->m_mat;
@@ -947,8 +930,8 @@ extern "C" int EffCloud1__vfunc_08(EffCloud1 *arg0, EffRenderParam *arg1, int ar
     long long low = *(long long *)&scale.x;
     *(long long *)&v.z = high;
     *(long long *)&v.x = low;
-    func_0016FD4C((float (*)[4])&mat, effWrapAngle((float)(arg0->m_tick + arg0->m_seed) * 0.0034906578f));
-    func_00237A40((float (*)[4])&mat, (float (*)[4])&mat, (const float *)&v);
+    func_0016FD4C(mat.m, effWrapAngle((float)(arg0->m_tick + arg0->m_seed) * 0.0034906578f));
+    func_00237A40(mat.m, mat.m, &v.x);
     float alpha = color.w;
     if (arg0->m_moveDur - 60 < arg0->m_tick) {
         alpha *= (float)(arg0->m_moveDur - arg0->m_tick) / 60.0f;
@@ -956,7 +939,7 @@ extern "C" int EffCloud1__vfunc_08(EffCloud1 *arg0, EffRenderParam *arg1, int ar
         alpha *= (float)arg0->m_tick / 60.0f;
     }
     color.w = alpha;
-    return func_0021E688(func_0021E690(func_0021E428(arg3, &mat), &arg0->m_pos, &color));
+    return func_0021E688(func_0021E690(func_0021E428(arg3, mat.m), (const u_long128 *)&arg0->m_pos, (const u_long128 *)&color));
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/unk/EffWater1", EffCloud1__vfunc_08);
@@ -1210,7 +1193,7 @@ extern "C" void renderPreMain__9EffWater1PQ24Eff011RENDERPARAM(EffWater1 *arg0, 
         WaterMat4 mat;
         func_00237340((float (*)[4])&mat);
         func_00237830((float (*)[4])&mat, (float (*)[4])&mat, arg0->m_rotY);
-        func_00237A40((float (*)[4])&mat, (float (*)[4])&mat, (const float *)&scale);
+        func_00237A40((float (*)[4])&mat, (float (*)[4])&mat, &scale.x);
         mat.row[3] = arg0->m_pos;
         i3dCallLocked((void *)arg1->m_unk08, (void *)arg0->m_modelBuf, 0, &mat, 0);
     }
@@ -1452,16 +1435,16 @@ extern "C" int liveExec__9EffWater3(EffWater3 *arg0)
     return 1;
 }
 
-extern "C" int renderMain__9EffWater3PQ24Eff011RENDERPARAMPC20tag_I3dPacketEntry_sP17tag_I3dUnion128_t(EffWater3 *arg0, EffRenderParam *arg1, int arg2, int arg3)
+extern "C" unsigned long long *renderMain__9EffWater3PQ24Eff011RENDERPARAMPC20tag_I3dPacketEntry_sP17tag_I3dUnion128_t(EffWater3 *arg0, EffRenderParam *arg1, I3dRenderNode *arg2, unsigned long long *arg3)
 {
     int temp_s1;
-    int var_s2;
+    unsigned long long *var_s2;
     int var_s4;
     EffWater3Entry *var_s0;
 
     var_s4 = 0;
-    var_s2 = func_0021B5A0(func_0021B550(arg3, 0x42, 0x44), arg1->m_unk08);
-    var_s2 = func_0021E5A0(func_0021B4F8(var_s2, func_0021B260(arg2, 0)), arg1->m_unk08, 1);
+    var_s2 = func_0021B5A0(func_0021B550_i32(arg3, 0x42, 0x44), (const I3dRenderStage *)arg1->m_unk08);
+    var_s2 = func_0021E5A0(func_0021B4F8(var_s2, func_0021B260(arg2, 0)), (I3dRenderStage *)arg1->m_unk08, 1);
     temp_s1 = func_00223290(arg1->m_unk08);
     var_s0 = arg0->m_entries;
     if (arg0->m_count > 0) {

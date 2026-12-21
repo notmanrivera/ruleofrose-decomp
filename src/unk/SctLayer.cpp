@@ -5,6 +5,7 @@
 #include "sdk/string.h"
 #include "bed/bedmemory.h"
 #include "mw/i3d.h"
+#include "mw/i3dbuild.h"
 int effRand();                        // unk/Eff0.cpp
 extern "C" void func_00237340(float (*)[4]);
 extern "C" int func_002268B0(int, float (*)[4]);
@@ -108,11 +109,8 @@ extern "C" const EffVec4A8 D_002F3070;
 void effApplyAmbient(float *);        // unk/Eff0.cpp
 extern "C" void func_0016FC74(float *);
 extern "C" void func_00237818(float (*)[4], float (*)[4], float);
-extern "C" int func_0021E428(int, void *);
-extern "C" int func_0021E488(int, void *);
-extern "C" int func_0021E690(int, void *, void *);
 
-extern "C" int func_0017BB50(EffWater3 *arg0, int arg1, EffWater3Entry *arg2)
+extern "C" unsigned long long *func_0017BB50(EffWater3 *arg0, unsigned long long *arg1, EffWater3Entry *arg2)
 {
     EffVec4A8 color = { arg0->m_unk44, arg0->m_unk44, arg0->m_unk44, arg0->m_unk48 };
     effApplyAmbient(&color.x);
@@ -147,7 +145,7 @@ extern "C" int func_0017BB50(EffWater3 *arg0, int arg1, EffWater3Entry *arg2)
                     uv.z = 1.0f;
                     arg1 = func_0021E488(arg1, &uv.x);
                 }
-                arg1 = func_0021E690(func_0021E428(arg1, mat.m), mat.m[3], &color.x);
+                arg1 = func_0021E690(func_0021E428(arg1, mat.m), (const u_long128 *)mat.m[3], (const u_long128 *)&color.x);
                 mat.m[3][0] += drop->w;
             }
             register float x2 PS2_REG("$f0") = mat.m[3][0];
@@ -183,7 +181,7 @@ extern "C" int func_0017BB50(EffWater3 *arg0, int arg1, EffWater3Entry *arg2)
             mat.m[3][2] = rz;
             while (mat.m[3][2] < arg2->m_header.w) {
                 while (mat.m[3][0] < arg2->m_header.z) {
-                    arg1 = func_0021E690(func_0021E428(arg1, mat.m), mat.m[3], &color.x);
+                    arg1 = func_0021E690(func_0021E428(arg1, mat.m), (const u_long128 *)mat.m[3], (const u_long128 *)&color.x);
                     mat.m[3][0] += ripple->w;
                 }
                 register float x2 PS2_REG("$f0") = mat.m[3][0];
@@ -221,7 +219,7 @@ extern "C" int func_0017BB50(EffWater3 *arg0, int arg1, EffWater3Entry *arg2)
             mat.m[3][2] = rz;
             while (mat.m[3][2] < arg2->m_header.w) {
                 while (mat.m[3][0] < arg2->m_header.z) {
-                    arg1 = func_0021E690(func_0021E428(arg1, mat.m), mat.m[3], &color.x);
+                    arg1 = func_0021E690(func_0021E428(arg1, mat.m), (const u_long128 *)mat.m[3], (const u_long128 *)&color.x);
                     mat.m[3][0] += ripple->w;
                 }
                 register float x2 PS2_REG("$f0") = mat.m[3][0];
