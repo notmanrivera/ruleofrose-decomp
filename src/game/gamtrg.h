@@ -532,4 +532,8 @@ extern "C" void func_001D89C4(ObjStat *self, float *thePos);
 // GamTrg0's add (game/gamtrg.cpp): theKey and theVal into the first free slot.
 extern "C" void func_001D85F8(GamTrg0 *self, unsigned short theKey, unsigned short theVal);
 
+// Whether the unique object theUid has any of theFlags set (game/gamtrg.cpp).
+// game/gamstat.h declares it too, for gamstat.cpp.
+extern "C" int func_001DD00C(GamUnqMan *self, unsigned short theUid, unsigned int theFlags);
+
 #endif

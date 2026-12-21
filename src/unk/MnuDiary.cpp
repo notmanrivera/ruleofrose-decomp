@@ -16,11 +16,11 @@ struct DiaryRGB { signed char r,g,b; };
 
 static inline int *sysWork() { return (int *)D_007A4440.m_varBufA; }
 static inline MagGameFlags *scriptFlags() { return (MagGameFlags *)D_007A4440.m_varBufB; }
-static inline void *gamUnq()
+static inline GamUnqMan *gamUnq()
 {
     int offset = offsetof(GamMan, m_unq);
     int address = reinterpret_cast<int>(&D_007812C0) + offset;
-    return reinterpret_cast<void *>(address);
+    return reinterpret_cast<GamUnqMan *>(address);
 }
 
 // Unmangled game functions, now declared under their own names.
@@ -48,7 +48,6 @@ extern "C" int func_0019A824(MnuStock *, BedPad *);
 extern "C" int func_0019AE20(MnuStock *);
 extern "C" void func_0019C0E4(MnuStock *, int);
 extern "C" void func_0019DBC8(MnuStock *, int, int);
-extern "C" int func_001DD00C(void *, int, int);
 extern "C" void func_00199B3C(MnuDiary *, int, int);
 extern "C" void *func_0022AED8(void *, int);
 extern "C" void func_00193868(MnuBase *);
@@ -2204,10 +2203,10 @@ INCLUDE_ASM("asm/nonmatchings/unk/MnuDiary", func_0019DCBC);
 extern "C" char *func_0019DEDC(MnuStock *arg0, unsigned short arg1)
 {
     char *p = 0;
-    void *base = gamUnq();
+    GamUnqMan *base = gamUnq();
     (void)arg0;
     if (func_001DD00C(base, arg1, 4) != 0) {
-        func_001DC48C((GamUnqMan *)base, arg1, 0xC, &p);
+        func_001DC48C(base, arg1, 0xC, &p);
     } else {
         p = D_002A42E0;
     }

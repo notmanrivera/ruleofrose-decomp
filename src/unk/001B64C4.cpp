@@ -8,7 +8,6 @@
 #include "snd/sndman.h"
 #include "game/gamflags.h"
 int cmpU16(unsigned short *, unsigned short *);   // unk/001BE2CC.cpp
-extern "C" int func_001DD00C(GamUnqMan *, unsigned short, unsigned int);
 extern int D_002B8870;
 // Translated mechanically from m2c drafts: only what matches byte for byte.
 

@@ -128,7 +128,7 @@ int func_001D96EC(ObjStat *, void *);
 int func_001D9830(ObjStat *, const void *);
 void func_001DB520(ObjStat *, int, void *);
 GamUnq200 *func_001DBFA0(GamUnqMan *, unsigned short);
-int func_001DD00C(GamUnqMan *, int, int);
+int func_001DD00C(GamUnqMan *, unsigned short, unsigned int);
 void func_0020F1A8(ScrMan *);
 int func_00214E98(ScrMan *, void *);
 int func_002150B0(ScrMan *, void *);

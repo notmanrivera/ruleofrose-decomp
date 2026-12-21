@@ -112,9 +112,8 @@ extern "C" unsigned long long X_func_0010315C(float *theOut, int theA) asm("func
 extern "C" int func_001D1A48(int arg0);
 extern "C" void func_001D1C80(GamMan *theGamMan, int theA, int theB, int *theOut);
 extern "C" void func_001C7E40(GamMan *theGamMan, int theA, int theB);
-extern "C" void func_001DD00C(void *theObj, int theA, int theB);
 extern "C" void func_001DCD38(void *theObj, int theA, int theB);
-static inline void *gamSub22220() { GamMan *g = &D_007812C0; return (char *)g + 0x22220; }
+static inline GamUnqMan *gamSub22220() { GamMan *g = &D_007812C0; return (GamUnqMan *)((char *)g + 0x22220); }
 struct GameFlags {
     int m_unk00;
     int m_flags;

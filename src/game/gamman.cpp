@@ -300,7 +300,6 @@ struct PcEffParam {
 extern "C" void func_001CBA0C(GamMan *, void *, int);
 extern "C" int func_00191D74(S2dMes *, int, int);
 extern "C" int isWindowOpen__8MagScenei(void *, int);
-extern "C" int func_001DD00C(GamUnqMan *, unsigned short, unsigned int);
 extern int D_002B8870;
 extern "C" int func_00191BA8(S2dMes *, int, int, int);
 extern "C" int func_00191C64(S2dMes *, int, int, int);
