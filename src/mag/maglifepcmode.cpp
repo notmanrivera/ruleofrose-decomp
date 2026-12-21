@@ -564,27 +564,9 @@ extern "C" void MagLifePCModeAttacking__vfunc_01(MagLifePCModeAttacking *arg0, M
 
 // NON_MATCHING: 4/204 differ, 6 edits
 #ifdef NON_MATCHING
-struct UtlEnemyInfo {
-    DogVector m_pos;                // +0x00
-    DogVector m_model_pos;          // +0x10
-    int m_oid;                      // +0x20
-    int m_uid;                      // +0x24
-    int m_chrID;                    // +0x28
-    float m_unk2C;                  // +0x2C
-    float m_dist;                   // +0x30
-    float m_ang;                    // +0x34
-    int m_unk38;                    // +0x38
-    int m_flg;                      // +0x3C
-};
-struct UtlEnemyInfoBuf {
-    enum { MAX_INFO = 0x20 };
-    UtlEnemyInfo m_info[MAX_INFO];
-    int m_count;
-    UtlEnemyInfoBuf() { m_count = 0; }
-};
+#include "utl/utlenemy.h"
 extern "C" void func_0012C014(MagLifePC *, float *, float *);
 extern "C" float func_0012BC98(MagLifePC *, DogVector *, int, unsigned int);
-extern "C" int func_00103A90(UtlEnemyInfoBuf *, int);
 extern "C" int func_00102ADC(int);
 extern "C" void func_00215BB4(float *);
 float vecDist(const float *, const float *);
@@ -629,14 +611,14 @@ extern "C" void MagLifePCModeAttacking__vfunc_02(MagLifePCModeAttacking *arg0, M
     for (int i = 0; i < 8; i++) {
         rad[i] = func_0012BC98(arg1, &pos[i], arg0->m_unk0C, i);
     }
-    UtlEnemyInfoBuf eib;
+    UtlEnemyList eib;
     int num = func_00103A90(&eib, 0);
     if (num > 0) {
         for (int i = 0; i < num; i++) {
-            if (eib.m_info[i].m_oid == 0) {
+            if (eib.m_info[i].m_obj_id == 0) {
                 ror_assert(D_002EAD28, 0x489, "eib.m_info[i].m_obj_id != 0");
             }
-            if (func_00102ADC(eib.m_info[i].m_oid) != 0) {
+            if (func_00102ADC(eib.m_info[i].m_obj_id) != 0) {
                 continue;
             }
             func_00215BB4(&eib.m_info[i].m_pos.m_x);
@@ -645,7 +627,7 @@ extern "C" void MagLifePCModeAttacking__vfunc_02(MagLifePCModeAttacking *arg0, M
                     break;
                 }
                 if (vecDist(&eib.m_info[i].m_pos.m_x, &pos[j].m_x) < eib.m_info[i].m_unk2C + rad[j]) {
-                    func_0011C974(arg1, eib.m_info[i].m_oid, arg0->m_unk04, 0);
+                    func_0011C974(arg1, eib.m_info[i].m_obj_id, arg0->m_unk04, 0);
                     int snd = func_0011D1CC(arg1, (unsigned short)arg0->m_unk0C, arg0->m_unk04, 1);
                     if (snd > 0) {
                         func_001026B0(snd, 0, 0);

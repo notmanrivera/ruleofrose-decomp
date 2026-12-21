@@ -40,21 +40,7 @@ extern "C" int func_0012ADEC(MagLifeBwnCtrl *) ASM_NOTHROW;
 extern "C" int func_0012AF70(MagLifeBwnCtrl *) ASM_NOTHROW;
 extern "C" void func_0012A56C(MagLifeBwnCtrl *, int, int, int);
 float vecDist(const float *, const float *);
-struct BwnTarget {
-    DogVector m_pos;
-    DogVector m_unk10;
-    int m_id;
-    int m_unk24;
-    int m_unk28[2];
-    float m_unk30;
-    int m_unk34[3];
-};
-struct BwnTargetList {
-    BwnTarget m_item[32];
-    int m_num;
-    BwnTargetList() { m_num = 0; }
-};
-extern "C" int func_0010376C(BwnTargetList *, DogVector *, float, int, int, float);
+#include "utl/utlenemy.h"
 void vecTurnY(float *, float);
 extern "C" int func_0012349C(MagLifeBwn *, MagBwnVec4 *);
 extern "C" void func_00104150(int);
@@ -97,7 +83,7 @@ extern "C" int func_001267F4(int arg0, MagLifeBwnCtrl *arg1, float arg2)
     if (arg1->m_bwn->m_unkCB8 < 3) {
         DogVector pos;
         arg1->m_bwn->func_00119F88(&pos);
-        BwnTargetList list;
+        UtlEnemyList list;
         ret = func_0010376C(&list, &pos, 0.0f, 0, 1, arg2);
     }
     return ret;
@@ -904,7 +890,7 @@ extern "C" void MagLifeBwnCtrlModeBark__vfunc_01(MagLifeBwnCtrlModeBark *arg0, M
     }
 }
 
-extern "C" int func_00128E6C(int arg0, MagLifeBwnCtrl *arg1, BwnTargetList *arg2, int arg3)
+extern "C" int func_00128E6C(int arg0, MagLifeBwnCtrl *arg1, UtlEnemyList *arg2, int arg3)
 {
     register int ret PS2_REG("$2") = 0;
     MagLifeControlChara *ch = arg1->m_unk74;
@@ -943,8 +929,8 @@ extern "C" int func_00128E6C(int arg0, MagLifeBwnCtrl *arg1, BwnTargetList *arg2
                     int best = -1;
                     float minDist = 100000.0f;
                     for (int i = 0; i < n; i++) {
-                        if (arg2->m_item[i].m_unk30 < minDist) {
-                            minDist = arg2->m_item[i].m_unk30;
+                        if (arg2->m_info[i].m_dist < minDist) {
+                            minDist = arg2->m_info[i].m_dist;
                             best = i;
                         }
                     }
@@ -1353,9 +1339,9 @@ extern "C" void func_0012AB18(MagLifeBwnCtrl *) {
 
 // NON_MATCHING: 3/179 differ, 2 edits
 #ifdef NON_MATCHING
-struct UtlEnemyInfo2;
 float vecDot(float *a, float *b);
-extern "C" int func_00103CCC(UtlEnemyInfo2 *theOut, int theFlg);
+// (func_00103CCC comes from utl/utlenemy.h.)
+
 static inline void subtractPosition(DogVector *dst, const DogVector *src)
 {
     dst->m_x -= src->m_x;
@@ -1365,8 +1351,8 @@ static inline void subtractPosition(DogVector *dst, const DogVector *src)
 }
 extern "C" int func_0012AB20(MagLifeBwnCtrl *arg0)
 {
-    BwnTargetList list;
-    int num = func_00103CCC((UtlEnemyInfo2 *)list.m_item, 1);
+    UtlEnemyList list;
+    int num = func_00103CCC(list.m_info, 1);
     if (num <= 0) {
         return 0;
     }
@@ -1384,7 +1370,7 @@ extern "C" int func_0012AB20(MagLifeBwnCtrl *arg0)
     vecTurnY(&pFwd->m_x, rot);
     for (; i < num; i++) {
         DogVector dir;
-        BwnTarget *t = &list.m_item[i];
+        UtlEnemyInfo *t = &list.m_info[i];
         float dy = t->m_pos.m_y - pos.m_y;
         if (dy <= -100.0f || dy >= 100.0f) {
             continue;
@@ -1401,7 +1387,7 @@ extern "C" int func_0012AB20(MagLifeBwnCtrl *arg0)
             ror_assert(D_002EBE28, 0xDD0, "dv > 0.0f && dv <= 1.0f");
         }
         float dist = vecDist(&t->m_pos.m_x, &pos.m_x);
-        t->m_unk30 = dist;
+        t->m_dist = dist;
         float score = dist / dv;
         if (score < bestScore) {
             bestScore = score;
@@ -1411,9 +1397,9 @@ extern "C" int func_0012AB20(MagLifeBwnCtrl *arg0)
     register int ret PS2_REG("$2") = 0;
     if (best >= 0) {
         ret = 1;
-        *(DogVector *)&arg0->m_targetPos = list.m_item[best].m_pos;
-        int oid = list.m_item[best].m_id;
-        int uid = list.m_item[best].m_unk24;
+        *(DogVector *)&arg0->m_targetPos = list.m_info[best].m_pos;
+        int oid = list.m_info[best].m_obj_id;
+        int uid = list.m_info[best].m_uid;
         arg0->m_unk64 = oid;
         arg0->m_unk68 = uid;
     }
@@ -1469,7 +1455,7 @@ extern "C" int func_0012AF70(MagLifeBwnCtrl *arg0)
     MagLifeBwn *bwn = arg0->m_bwn;
     if (bwn != 0 && bwn->m_unkCB8 < 3) {
         DogVector pos;
-        BwnTargetList list;
+        UtlEnemyList list;
         if (arg0->m_unk74 != 0) {
             arg0->m_unk74->func_00119F88(&pos);
             float rot = arg0->m_unk74->func_00119FB0();
@@ -1498,7 +1484,7 @@ extern "C" int func_0012B0D0(MagLifeBwnCtrl *arg0)
         if (ch != 0) {
             DogVector pos;
             ch->func_00119F88(&pos);
-            BwnTargetList list;
+            UtlEnemyList list;
             ret = func_0010376C(&list, &pos, 0.0f, 0, 1, 500.0f) > 0;
         }
     }

@@ -63,24 +63,7 @@ static inline int getNodeIndexByName_3510(DogActor *self, const char *p)
 }
 extern const char D_002E5808[];
 extern const char D_002E5830[];
-struct UtlEnemyInfo {
-    DogVector m_pos;                // +0x00: the spine node's position (vfunc18)
-    DogVector m_model_pos;          // +0x10: the model's position
-    int m_oid;                      // +0x20
-    int m_uid;                      // +0x24
-    int m_chrID;                    // +0x28
-    float m_unk2C;                  // +0x2C
-    float m_dist;                   // +0x30
-    float m_ang;                    // +0x34
-    int m_unk38;                    // +0x38
-    int m_flg;                      // +0x3C
-};
-STATIC_ASSERT(sizeof(UtlEnemyInfo) == 0x40, UtlEnemyInfo_size);
-struct UtlEnemyInfoBuf {
-    enum { MAX_INFO = 0x20 };
-    UtlEnemyInfo m_info[MAX_INFO];
-    int m_count;
-};
+#include "utl/utlenemy.h"
 extern const char D_002E57B8[];
 extern "C" int X_func_001033F0(int theA) asm("func_001033F0");
 extern "C" unsigned long long X_func_0010315C(float *theOut, int theA) asm("func_0010315C");
@@ -600,7 +583,7 @@ extern "C" int func_00103654(UtlEnemyInfoBuf &theInfo, float theR)
 #ifdef NON_MATCHING
 extern "C" float vecDistYaw__FPCfPfT0(const float *, float *, const float *);
 struct UtlEnemyInfoTail {
-    int m_oid;                      // +0x00 (UtlEnemyInfo +0x20)
+    int m_obj_id;                   // +0x00 (UtlEnemyInfo +0x20)
     int m_uid;                      // +0x04 (UtlEnemyInfo +0x24)
     int m_chrID;                    // +0x08 (UtlEnemyInfo +0x28)
     float m_unk2C;                  // +0x0C (UtlEnemyInfo +0x2C)
@@ -618,8 +601,8 @@ static inline int nodeIndexByName_376C(DogActor *self, const char *p)
     return func_0022B3D8(self->m_i3r_root, p);
 }
 
-extern "C" int func_0010376C(UtlEnemyInfoBuf *theOut, const float *thePos, float theAng,
-                             float theDist, int theMode, int theFlg)
+extern "C" int func_0010376C(UtlEnemyInfoBuf *theOut, const DogVector *thePos, float theAng,
+                             int theMode, int theFlg, float theDist)
 {
     GamList<ACHRstat *> *list = D_007812C0.getAchrListPtr();
     int count = 0;
@@ -629,7 +612,7 @@ extern "C" int func_0010376C(UtlEnemyInfoBuf *theOut, const float *thePos, float
     GamList<ACHRstat *>::iterator it = list->begin();
     if (it != end) {
         UtlEnemyInfo *p = theOut->m_info;
-        UtlEnemyInfoTail *q = (UtlEnemyInfoTail *)&p->m_oid;
+        UtlEnemyInfoTail *q = (UtlEnemyInfoTail *)&p->m_obj_id;
         for (; it != end; it++) {
             int oid = (*it)->getOID();
             if ((((unsigned int)oid >> 0x17) & 0x1F) == 2) {
@@ -643,7 +626,7 @@ extern "C" int func_0010376C(UtlEnemyInfoBuf *theOut, const float *thePos, float
                 }
                 q->m_flg = flg;
                 unsigned int uid = (*it)->getUID();
-                q->m_oid = oid;
+                q->m_obj_id = oid;
                 q->m_uid = uid;
                 int chrID = (*it)->getChrID();
                 q->m_chrID = chrID;
@@ -664,7 +647,7 @@ extern "C" int func_0010376C(UtlEnemyInfoBuf *theOut, const float *thePos, float
                         q->m_unk2C = func_00163958(&D_007B2140, oid);
                     }
                 }
-                q->m_dist = vecDistYaw__FPCfPfT0(thePos, &p->m_ang, &p->m_pos.m_x);
+                q->m_dist = vecDistYaw__FPCfPfT0(&thePos->m_x, &p->m_ang, &p->m_pos.m_x);
                 q->m_ang -= theAng;
                 if (q->m_ang < -3.141593f) {
                     q->m_ang += 6.283186f;
@@ -714,7 +697,7 @@ extern "C" int func_00103A90(UtlEnemyInfoBuf *theOut, int theFlg)
                 }
                 UtlEnemyInfo *p = &theOut->m_info[count];
                 p->m_flg = flg;
-                p->m_oid = oid;
+                p->m_obj_id = oid;
                 p->m_uid = chr->getUID();
                 int chrID = chr->getChrID();
                 p->m_chrID = chrID;
@@ -743,27 +726,27 @@ extern "C" int func_00103A90(UtlEnemyInfoBuf *theOut, int theFlg)
 INCLUDE_ASM("asm/nonmatchings/utl/utlgame", func_00103A90);
 #endif
 
-struct UtlEnemySub { int m_oid; int m_uid; };
-struct UtlEnemyInfo2 { float m_pos[4]; unsigned char m_unk10[0x10]; UtlEnemySub m_sub; unsigned char m_unk28[0x18]; };
-extern "C" int func_00103CCC(UtlEnemyInfo2 *theOut, int theFlg)
+// The ids, at m_obj_id, are reached through a pointer of their own.
+struct UtlEnemySub { int m_obj_id; int m_uid; };
+extern "C" int func_00103CCC(UtlEnemyInfo *theOut, int theFlg)
 {
     int count = 0;
     GamList<ObjStat *> *list = D_007812C0.getAVFchrListPtr();
     GamList<ObjStat *>::iterator end = list->end();
     GamList<ObjStat *>::iterator it = list->begin();
     if (it != end) {
-        UtlEnemySub *sub = &theOut->m_sub;
-        UtlEnemyInfo2 *p = theOut;
+        UtlEnemySub *sub = (UtlEnemySub *)&theOut->m_obj_id;
+        UtlEnemyInfo *p = theOut;
         for (; it != end; it++) {
             if (theFlg && (*it)->checkFlg(0x20)) {
                 continue;
             }
             sub->m_uid = (*it)->getUID();
-            sub->m_oid = (*it)->getOID();
-            func_001DB71C(*it, p->m_pos);
+            sub->m_obj_id = (*it)->getOID();
+            func_001DB71C(*it, &p->m_pos.m_x);
             count++;
             p++;
-            sub = (UtlEnemySub *)((char *)sub + sizeof(UtlEnemyInfo2));
+            sub = (UtlEnemySub *)((char *)sub + sizeof(UtlEnemyInfo));
             if (count >= 0x20) {
                 break;
             }

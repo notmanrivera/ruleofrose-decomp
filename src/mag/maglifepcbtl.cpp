@@ -4,26 +4,13 @@
 #include "mag/magscene.h"
 #include "utl/utlgame.h"
 
-struct PcTarget {
-    DogVector m_pos;
-    DogVector m_unk10;
-    int m_id;
-    int m_unk24;
-    int m_unk28[6];
-};
-
-struct PcTargetList {
-    PcTarget m_item[32];
-    int m_num;
-};
+#include "utl/utlenemy.h"
 
 struct PairF {
     float a;
     float b;
 };
 
-extern "C" int func_00103654(PcTargetList *theList, float theAngle);
-extern "C" int func_0010376C(PcTargetList *theList, DogVector *theA, float theD, int theB, int theC, float theE);
 extern "C" DogVector *func_00119FA4(MagLifeControlChara *);   // mag/maglife.cpp
 extern "C" float func_00119FB0(MagLifeControlChara *);   // mag/maglife.cpp
 extern "C" float func_0011CE5C(MagLifePC *, DogVector *, int, int);
@@ -465,15 +452,15 @@ extern "C" void func_0012CB50(MagLifePC *arg0)
     }
     arg0->m_target_id = 0;
     arg0->m_target_unk = -1;
-    PcTargetList list;
-    list.m_num = 0;
+    UtlEnemyInfoBuf list;
+    list.m_count = 0;
     DogVector *a = func_00119FA4(arg0);
     if (func_0010376C(&list, a, func_00119FB0(arg0), 0, 1, 500.0f) > 0) {
-        int i = func_00103654(&list, 1.5707965f);
+        int i = func_00103654(list, 1.5707965f);
         if (i >= 0) {
-            int id = list.m_item[i].m_id;
-            int u = list.m_item[i].m_unk24;
-            arg0->m_target_position = list.m_item[i].m_pos;
+            int id = list.m_info[i].m_obj_id;
+            int u = list.m_info[i].m_uid;
+            arg0->m_target_position = list.m_info[i].m_pos;
             arg0->m_target_id = id;
             arg0->m_target_unk = u;
         } else {
