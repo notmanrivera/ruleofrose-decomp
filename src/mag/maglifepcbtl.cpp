@@ -151,8 +151,6 @@ extern "C" float func_0012BC20(MagLifePC *arg0, DogVector *arg1)
     return arg0->m_actor->m_rot.m_y;
 }
 
-// NON_MATCHING: MATCH in .text (0x244), blocked by .rodata split (D_002EC900..D_002EC938 inside func_0012BC98.s; .rodata 0x906 vs 0x948)
-#ifdef NON_MATCHING
 extern "C" int func_0011CE50(MagLifePC *);
 extern const char *D_00298208[8];
 
@@ -181,6 +179,19 @@ extern "C" float func_0012BC98(MagLifePC *arg0, DogVector *arg1, int arg2, unsig
             ror_assert(D_002EC8B0, 0x130, "equipchrid >= 0");
         }
     } else if (arg0->m_weapon == 2 || arg0->m_weapon == 3) {
+        // D_002EC900..D_002EC938: the weapon-node names the asm .data table
+        // D_00298208 points at. The compiler's local-static pool places them
+        // between "equipchrid >= 0" and the assert string below, where the
+        // game keeps them; build/cpp_syms.ld defines the eight labels for
+        // the .data relocations the partial file still keeps in asm.
+        static const char p_hit0[8] = "p_hit";
+        static const char p_hit1[8] = "p_hit1";
+        static const char p_hit2[8] = "p_hit2";
+        static const char p_hit3[8] = "p_hit3";
+        static const char p_hit4[8] = "p_hit4";
+        static const char p_hit5[8] = "p_hit5";
+        static const char p_hit6[8] = "p_hit6";
+        static const char p_hit7[8] = "p_hit7";
         if (equipchrid < 0) {
             return 0.0f;
         }
@@ -227,9 +238,6 @@ extern "C" float func_0012BC98(MagLifePC *arg0, DogVector *arg1, int arg2, unsig
     *(u_long128 *)arg1 = *(u_long128 *)mat[3];
     return ret;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/mag/maglifepcbtl", func_0012BC98);
-#endif
 
 extern "C" float func_0012BEDC(MagLifePC *arg0, float *theYaw, float *thePitch, const DogVector *thePos)
 {

@@ -473,6 +473,16 @@ Things that changed codegen so far:
   with its `D_` symbol, `ASSERT_FILE` for the path. A literal of the same text
   makes a second copy and `.rodata` comes out too big. Strings used only by
   C++ can stay literals, and asm finds them through `build/cpp_syms.ld`.
+- A string an asm `.data` table points at (`.word D_002EC900`) whose bytes
+  live inside one function's own `.rodata` is not an `INCLUDE_RODATA` piece:
+  `match.py` can say MATCH while the full link fails on the undefined
+  symbol. Emit the strings in the function's literal pool with plain
+  function-scope statics (`static const char p_hit1[8] = "p_hit1";`):
+  `build/cpp_syms.ld` then defines the labels the asm `.data` uses, so
+  no `asm` names or `.globl` are needed (merge_worker refuses inline asm).
+  `mag/maglifepcbtl`'s weapon-node names `D_002EC900..D_002EC938`
+  (2026-12-21): MATCH alone is not enough when asm
+  `.data` points into your `.rodata`.
 - Inline methods of a header that assert: if asm of the file uses their
   strings too, write the assert out with the `D_` symbols
   (`actorAlive` in `mag/magscene2`).
