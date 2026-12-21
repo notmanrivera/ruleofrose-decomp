@@ -1389,14 +1389,12 @@ extern "C" void func_001AB598(MnuOpt *arg0, int arg1)
 
 extern "C" void func_001AB5E4(MnuOpt *arg0)
 {
-    int temp_s0;
-
     if (arg0->m_active != 0) {
         func_0018C130((MnuRpk *)&arg0->m_rpk);
-        temp_s0 = (int)&D_006E9840;
-        temp_s0 += 0x12540;
-        func_00135594((MagScene *)temp_s0, arg0->m_winId);
-        func_001348B0((MagScene *)temp_s0, arg0->m_winId);
+        MagSystem *sys = &D_006E9840;
+        MagScene *scene = &sys->m_scene;
+        func_00135594(scene, arg0->m_winId);
+        func_001348B0(scene, arg0->m_winId);
         func_00187464((MsgWin *)&arg0->m_msgWin[0]);
         func_001AB6F4((MnuOpt *)arg0);
         arg0->m_active = 0;
@@ -2312,7 +2310,7 @@ extern "C" int func_001ADC6C(MnuBoard *arg0, const BedPad *)
     bool ok;
 
     func_0018C068((MnuRpk *)&arg0->m_rpk);
-    ok = !(func_00131550((MagScene *)(arg0->m_sys + 0x12540)) < 5);
+    ok = !(func_00131550(&((MagSystem *)arg0->m_sys)->m_scene) < 5);
     if (ok == 1) {
         p = &D_007B2060->m_flags;
         *p = *p | 0x40000000;
@@ -2880,16 +2878,14 @@ extern "C" void func_001AEB7C(MnuItem *arg0)
 
 extern "C" void func_001AEBC8(MnuItem *arg0)
 {
-    int temp_s0;
-
     if (arg0->m_active != 0) {
         arg0->m_unk2490 = 0;
         arg0->m_unk249C = 0;
         func_0018C130((MnuRpk *)&arg0->m_rpk[0]);
-        char *base = (char *)&D_006E9840;
-        temp_s0 = (int)(base + 0x12540);
-        func_00135594((MagScene *)temp_s0, arg0->m_winId);
-        func_001348B0((MagScene *)temp_s0, arg0->m_winId);
+        MagSystem *sys = &D_006E9840;
+        MagScene *scene = &sys->m_scene;
+        func_00135594(scene, arg0->m_winId);
+        func_001348B0(scene, arg0->m_winId);
         func_00187464((MsgWin *)&arg0->m_msgWin[0]);
         func_001AEE50((MnuItem *)arg0);
         arg0->m_active = 0;
