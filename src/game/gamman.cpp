@@ -5650,7 +5650,7 @@ extern "C" void func_001D080C(GamMan *arg0, unsigned int arg1, int arg2)
     }
 }
 
-// NON_MATCHING: 39/210 differ, 39 edits
+// NON_MATCHING: 40/210 differ, 31 edits
 #ifdef NON_MATCHING
 extern "C" void func_001D091C(GamMan *self, unsigned int oid, float *box)
 {
@@ -5715,21 +5715,22 @@ extern "C" void func_001D091C(GamMan *self, unsigned int oid, float *box)
         widthZ += nearZ;
         depthOppositeX = widthOppositeX + depthOppositeX;
         widthOppositeX += depthX;
+        corners[1][1] = widthOppositeZ += centerZ;
+        corners[0][1] = widthZ += centerZ;
+        corners[0][0] = widthOppositeX += centerX;
+        corners[1][0] = widthX += centerX;
+        corners[2][0] = farX += centerX;
+        corners[3][0] = depthOppositeX += centerX;
+        corners[2][1] = nextZ += centerZ;
+        corners[3][1] = lastZ += centerZ;
+
+        p1[0] = corners[0][0];
         p1[1] = edgeBottom;
         edgeBottom -= height;
-        p2[2] = widthOppositeZ += centerZ;
-        p1[2] = widthZ += centerZ;
-        corners[2][0] = farX += centerX;
-        p1[0] = widthOppositeX += centerX;
-        corners[0][0] = widthOppositeX;
-        corners[3][0] = depthOppositeX += centerX;
-        corners[0][1] = widthZ;
-        corners[1][1] = widthOppositeZ;
-        corners[2][1] = nextZ += centerZ;
-        p2[0] = widthX += centerX;
-        corners[3][1] = lastZ += centerZ;
+        p1[2] = corners[0][1];
+        p2[0] = corners[1][0];
         p2[1] = edgeBottom -= margin;
-        corners[1][0] = widthX;
+        p2[2] = corners[1][1];
         col.m_edge[0] = func_00135E20(colli, p1, p2);
 
         register float edgeY PS2_REG("$f5") = box[1];
