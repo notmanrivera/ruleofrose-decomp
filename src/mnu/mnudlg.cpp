@@ -5,6 +5,7 @@
 #include "sdk/string.h"
 #include "snd/sndman.h"
 #include "msg/msgman.h"
+#include "mnu/mnusvld.h"
 
 extern "C" void *X_alloc__9BedMemoryiPCciii(void *, int, const char *, int, int, int) asm("alloc__9BedMemoryiPCciii");
 extern "C" int func_001A17FC(MnuMcd *, BedPad *);
@@ -23,9 +24,6 @@ extern "C" int func_001875C0(MsgWin *, int);
 extern "C" int func_0018BB28(char *);
 extern "C" void func_001A47F0(MnuMcd *);
 extern "C" int func_001A4E88(...);
-extern "C" int func_001A4F60(void *);
-extern "C" void func_001A4FF0(void *);
-extern "C" void func_001A5034(void *);
 extern "C" void X_heapFree__FPv(void *) asm("heapFree__FPv");
 extern int D_006E9800;
 extern const char D_002F88E0[];
@@ -1587,7 +1585,7 @@ extern "C" void func_001A47F0(MnuMcd *arg0)
 MnuDlgObj::MnuDlgObj()
 {
     m_open = 0;
-    func_001A4F60(this);
+    func_001A4F60((MnuDlg *)this);
 }
 
 MnuDlgObj::~MnuDlgObj()
@@ -1611,7 +1609,7 @@ extern "C" int func_001A4CDC(MnuDlgObj *arg0)
     arg0->m_step = 0;
     arg0->m_mode = 0;
     arg0->m_subStep = 0;
-    func_001A4FF0(arg0);
+    func_001A4FF0((MnuDlg *)arg0);
     func_0018741C(arg0->m_msgWin);
     return 0;
 }
@@ -1621,7 +1619,7 @@ extern "C" int func_001A4D38(MnuDlgObj *arg0)
     if (arg0->m_open == 0) {
         return -1;
     }
-    func_001A5034(arg0);
+    func_001A5034((MnuDlg *)arg0);
     func_00187464(arg0->m_msgWin);
     if (arg0->m_winId >= 0) {
         func_001351B0(&((MagSystem *)arg0->m_sys)->m_scene, arg0->m_winId, 1);

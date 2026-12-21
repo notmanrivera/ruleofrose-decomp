@@ -14,6 +14,7 @@
 #include "game/gamstat.h"
 #include "unk/WrdSrv.h"
 #include "msg/msgman.h"
+#include "utl/filereader.h"
 extern "C" void func_00192E94(MnuBase *, float, float);
 extern "C" void func_0019381C(MnuBase *);
 extern "C" void func_00192BA4(MnuBase *, int, int, int, int, int);
@@ -131,7 +132,6 @@ extern "C" void func_0019397C(MnuBase *arg0, char *arg1, int arg2, int arg3)
 #include "sdk/stdlib.h"
 extern "C" void *memmove(void *, const void *, size_t);
 extern "C" void func_00193E20(MnuBase *, int);
-extern "C" int func_001BE564(FileReader *, int);
 extern "C" void func_00193A1C(MnuBase *arg0)
 {
     char *first;

@@ -110,4 +110,9 @@ struct MnuSvld : public MnuSvldBase1, public MnuSvldBase2 {
 
 typedef char MnuSvld_size_check[sizeof(MnuSvld) == 0x2780 ? 1 : -1];
 
+// MnuDlg's reset and its two line-table helpers (mnu/mnusvld.cpp).
+extern "C" int func_001A4F60(MnuDlg *self);
+extern "C" void func_001A4FF0(MnuDlg *self);
+extern "C" void func_001A5034(MnuDlg *self);
+
 #endif

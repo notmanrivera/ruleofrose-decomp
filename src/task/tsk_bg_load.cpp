@@ -1,6 +1,7 @@
 #include "ror.h"
 #include "include_asm.h"
 #include "task/tsk_bg_load.h"
+#include "utl/filereader.h"
 #define M2C_FIELD(expr, type, offset) (*(type)((char *)(expr) + (offset)))
 #include "sdk/string.h"
 #include "task/naga_chunk.h"
@@ -32,7 +33,6 @@ public:
 };
 extern "C" char *strncpy(char *, const char *, unsigned int);
 extern "C" int func_001FCC68(BgIter *self, const int *theName);
-extern "C" int func_001BE564(void *theReader, int theA);
 
 // NON_MATCHING: close, not identical yet.
 #ifdef NON_MATCHING

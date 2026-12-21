@@ -12,6 +12,7 @@
 #include "mnu/mnucommon.h"
 #include "unk/EffMan.h"
 #include "unk/0018BD94.h"
+#include "utl/filereader.h"
 class EffMan;
 class GamUnq200;
 class GamUnqMan;
@@ -65,7 +66,6 @@ extern "C" void func_001CB01C(GamMan *, int);
 extern "C" void func_001CDF5C(GamMan *, int, int);
 extern "C" int rxFileSeek(int, int, int);
 void operator delete(void *);
-extern "C" int func_001BE564(FileReader *, int);
 extern "C" float func_00217F10(float, float);
 extern const char D_002FB330[];
 extern const char D_002FB350[];
