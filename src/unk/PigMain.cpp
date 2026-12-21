@@ -263,8 +263,6 @@ PigMain::~PigMain()
     X_dtor_7EmyMain(this, 0);
 }
 
-// NON_MATCHING: 3/299 differ, 3 edits
-#ifdef NON_MATCHING
 extern "C" void PigMain__vfunc_04(PigMain *self)
 {
     if (D_007A3208 & 0x40000) {
@@ -299,17 +297,18 @@ extern "C" void PigMain__vfunc_04(PigMain *self)
         if ((self->m_condFlags[13] != 0) && (func_0015B154(self) != 0)) {
             self->m_nextState = 0xD;
         }
-        register int alert PS2_REG("$3") = func_0015AD18(self);
-        unsigned char alertByte = alert;
+        int result = func_0015AD18(self);
+        int next;
         if (self->m_unk266 != 0) {
-            self->m_unk266 = alertByte;
-            if (alertByte == 0) {
+            next = result;
+            self->m_unk266 = next;
+            if ((result & 0xFF) == 0) {
                 if (self->m_condFlags[6] != 0) {
-                    int targetState = func_001696FC(self->m_brain, 6);
+                    int next = func_001696FC(self->m_brain, 6);
                     int blocked;
-                    if ((targetState == 0xB) && (self->m_unk268 == 0)) {
+                    if (next == 0xB && self->m_unk268 == 0) {
                         blocked = 1;
-                    } else if ((targetState == 0xC) && (self->m_unk26C == 0)) {
+                    } else if (next == 0xC && self->m_unk26C == 0) {
                         blocked = 1;
                     } else {
                         blocked = 0;
@@ -341,13 +340,13 @@ extern "C" void PigMain__vfunc_04(PigMain *self)
                 }
             }
         } else {
-            self->m_unk266 = alertByte;
-            if ((alertByte != 0) && (self->m_condFlags[5] != 0)) {
-                int targetState = func_001696FC(self->m_brain, 5);
+            self->m_unk266 = result;
+            if ((result & 0xFF) != 0 && self->m_condFlags[5] != 0) {
+                next = func_001696FC(self->m_brain, 5);
                 int blocked;
-                if ((targetState == 0xB) && (self->m_unk268 == 0)) {
+                if (next == 0xB && self->m_unk268 == 0) {
                     blocked = 1;
-                } else if ((targetState == 0xC) && (self->m_unk26C == 0)) {
+                } else if (next == 0xC && self->m_unk26C == 0) {
                     blocked = 1;
                 } else {
                     blocked = 0;
@@ -406,9 +405,6 @@ extern "C" void PigMain__vfunc_04(PigMain *self)
         }
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/unk/PigMain", PigMain__vfunc_04);
-#endif
 
 void PigMain::updateState()
 {
