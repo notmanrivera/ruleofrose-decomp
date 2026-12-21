@@ -7,13 +7,6 @@
 #include "unk/001D1BEC.h"
 #include "unk/00166AD0.h"
 
-struct GotStateTable {
-    unsigned char m_unk00;
-    unsigned char m_count;
-    unsigned char m_pad02[0xA];
-    signed char *m_table;
-};
-
 STATIC_ASSERT(sizeof(GotMain) == 0x270, GotMain_size);
 
 extern int _vt$7GotMain;
@@ -404,7 +397,7 @@ int GotMain::enterState()
     int v;
     EmyOut *obj;
     EmyMemFn *vt;
-    register GotStateTable *tbl PS2_REG("$3");
+    register const _tagEnemyTransition *tbl PS2_REG("$3");
     int count;
     register signed char *base PS2_REG("$7");
     register int v2 PS2_REG("$2");
@@ -422,7 +415,7 @@ int GotMain::enterState()
         }
     }
     i = 0;
-    tbl = (GotStateTable *)self->m_stateTable;
+    tbl = self->m_stateTable;
     count = tbl->m_count;
     v2 = self->m_curState;
     base = tbl->m_table + (v2 * count);

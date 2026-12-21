@@ -820,7 +820,7 @@ extern "C" int func_001640E8(EmyManager *self)
     return count;
 }
 
-extern "C" void *func_00164118(EmyMain *self, int id, int arg2, void *objStat, int arg4, int arg5, int arg6)
+extern "C" void *func_00164118(EmyMain *self, int id, int arg2, void *objStat, int arg4, const _tagEnemyTransition *arg5, int arg6)
 {
     (void)arg2;
     (void)arg4;

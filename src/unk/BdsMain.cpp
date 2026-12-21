@@ -36,13 +36,6 @@ extern int _vt$9BdsOutWin;
 extern int _vt$12BdsOutStared;
 extern int _vt$10BdsOutDead;
 
-struct BdsStateTable {
-    unsigned char m_unk00;
-    unsigned char m_count;
-    unsigned char m_pad02[0xA];
-    signed char *m_table;
-};
-
 struct BdsOutWalk : EmyOut {
     int m_unk38;                        // +0x38
 
@@ -284,7 +277,7 @@ int BdsMain::enterState()
     int cur;
     EmyOut *obj;
     EmyMemFn *vt;
-    BdsStateTable *tbl;
+    const _tagEnemyTransition *tbl;
     unsigned char count;
     register signed char *base PS2_REG("$7");
 
@@ -295,7 +288,7 @@ int BdsMain::enterState()
         vt = (EmyMemFn *)&((EmyOutVtbl *)obj->m_vtbl)->m_enter;
         ((void (*)(void *))vt->m_pfn)((char *)obj + vt->m_delta);
     }
-    tbl = (BdsStateTable *)self->m_stateTable;
+    tbl = self->m_stateTable;
     count = tbl->m_count;
     base = tbl->m_table;
     base += self->m_curState * count;

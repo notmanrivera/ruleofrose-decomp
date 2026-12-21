@@ -20,13 +20,6 @@ extern "C" void func_001F627C(unsigned int, int, int, int, float, float, const c
 extern "C" float func_001D4A3C(GamMan *, unsigned int, int *);
 extern int D_00298DD0;
 
-struct ClrStateTable {
-    unsigned char m_unk00;
-    unsigned char m_count;
-    unsigned char m_pad02[0xA];
-    signed char *m_flags;
-};
-
 struct ClrOutUp : public EmyOut {
     unsigned char m_pad38[0x08];        // +0x38
     float m_pos[4];                     // +0x40
@@ -378,7 +371,7 @@ int ClrMain::enterState()
     int v;
     EmyOut *obj;
     EmyMemFn *vt;
-    register ClrStateTable *e8 PS2_REG("$3");
+    register const _tagEnemyTransition *e8 PS2_REG("$3");
     int count;
     register signed char *base PS2_REG("$7");
     register int v2 PS2_REG("$2");
@@ -397,10 +390,10 @@ int ClrMain::enterState()
         }
     }
     i = 0;
-    e8 = (ClrStateTable *)self->m_stateTable;
+    e8 = self->m_stateTable;
     count = e8->m_count;
     v2 = self->m_curState;
-    base = e8->m_flags + (v2 * count);
+    base = e8->m_table + (v2 * count);
     for (; i < count; i++) {
         if (base[i] != 0) {
             self->m_condFlags[i] = 1;

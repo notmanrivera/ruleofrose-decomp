@@ -29,13 +29,6 @@ extern "C" int func_00155648(GrgOutWalk *);
 extern "C" int func_0015582C(GrgOutWalk *);
 extern "C" int func_00155BB4(GrgOutWalk *);
 
-struct GrgStateTable {
-    unsigned char m_unk00;
-    unsigned char m_count;
-    unsigned char m_pad02[0xA];
-    signed char *m_table;
-};
-
 struct GrgAreaInfo {
     int m_id;
     int m_unk04[5];
@@ -325,7 +318,7 @@ int GrgMain::enterState()
     int v;
     EmyOut *obj;
     EmyMemFn *vt;
-    register GrgStateTable *tbl PS2_REG("$3");
+    register const _tagEnemyTransition *tbl PS2_REG("$3");
     int count;
     register signed char *base PS2_REG("$7");
     register int v2 PS2_REG("$2");
@@ -343,7 +336,7 @@ int GrgMain::enterState()
         }
     }
     i = 0;
-    tbl = (GrgStateTable *)self->m_stateTable;
+    tbl = self->m_stateTable;
     count = tbl->m_count;
     v2 = self->m_curState;
     base = tbl->m_table + (v2 * count);

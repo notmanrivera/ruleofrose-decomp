@@ -178,10 +178,10 @@ int MrtMain::enterState()
         }
     }
     int i = 0;
-    register MrtStateTable *e8 PS2_REG("$3") = (MrtStateTable *)self->m_stateTable;
+    register const _tagEnemyTransition *e8 PS2_REG("$3") = self->m_stateTable;
     int count = e8->m_count;
     register int v2 PS2_REG("$2") = self->m_curState;
-    register signed char *base PS2_REG("$7") = e8->m_matrix + (v2 * count);
+    register signed char *base PS2_REG("$7") = e8->m_table + (v2 * count);
     for (; i < count; i++) {
         if (base[i] != 0) {
             self->m_stateActive[i] = 1;

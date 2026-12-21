@@ -11,13 +11,6 @@
 #include "unk/00166AD0.h"
 #include "mag/magsystem.h"
 
-struct DwfStateTable {
-    unsigned char m_unk00;
-    unsigned char m_count;
-    unsigned char m_pad02[0xA];
-    signed char *m_flags;
-};
-
 struct DwfOutWalk : public EmyOut {
     int m_type;                         // +0x38
     int m_timer;                        // +0x3C
@@ -551,7 +544,7 @@ int DwfMain::enterState()
     int v;
     EmyOut *obj;
     EmyMemFn *vt;
-    register DwfStateTable *e8 PS2_REG("$3");
+    register const _tagEnemyTransition *e8 PS2_REG("$3");
     int count;
     register signed char *base PS2_REG("$7");
     register int v2 PS2_REG("$2");
@@ -569,10 +562,10 @@ int DwfMain::enterState()
         }
     }
     i = 0;
-    e8 = (DwfStateTable *)self->m_stateTable;
+    e8 = self->m_stateTable;
     count = e8->m_count;
     v2 = self->m_curState;
-    base = e8->m_flags + (v2 * count);
+    base = e8->m_table + (v2 * count);
     for (; i < count; i++) {
         if (base[i] != 0) {
             self->m_condFlags[i] = 1;

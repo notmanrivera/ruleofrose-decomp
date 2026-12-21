@@ -17,13 +17,6 @@ extern "C" int func_0010423C(int, int);
 extern "C" void func_0014BAF8(BdlOutWalk *, float *);
 extern "C" void func_0014BDBC(BdlOutWalk *, int);
 
-struct BdlStateTable {
-    unsigned char m_unk00;
-    unsigned char m_count;
-    unsigned char m_pad02[0xA];
-    signed char *m_table;
-};
-
 struct BdlOutWalk : EmyOut {
     int m_unk38;                        // +0x38
 
@@ -227,7 +220,7 @@ int BdlMain::enterState()
     int cur;
     EmyOut *obj;
     EmyMemFn *vt;
-    BdlStateTable *tbl;
+    const _tagEnemyTransition *tbl;
     unsigned char count;
     register signed char *base PS2_REG("$7");
 
@@ -238,7 +231,7 @@ int BdlMain::enterState()
         vt = (EmyMemFn *)&((EmyOutVtbl *)obj->m_vtbl)->m_enter;
         ((void (*)(void *))vt->m_pfn)((char *)obj + vt->m_delta);
     }
-    tbl = (BdlStateTable *)self->m_stateTable;
+    tbl = self->m_stateTable;
     count = tbl->m_count;
     base = tbl->m_table;
     base += self->m_curState * count;

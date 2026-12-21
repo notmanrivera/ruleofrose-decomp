@@ -10,13 +10,6 @@ extern "C" int func_0015122C(NorMain *);
 extern "C" int func_0015130C(NorMain *);
 extern "C" int func_00151314(NorMain *);
 extern "C" int func_00151328(NorMain *);
-struct NorStateTable {
-    unsigned char m_unk00;
-    unsigned char m_count;
-    unsigned char m_pad02[10];
-    signed char *m_table;
-};
-
 struct NorActorVtbl17 {
     unsigned char m_pad[0x94];
     virtual void v1(); virtual void v2(); virtual void v3(); virtual void v4();
@@ -240,12 +233,12 @@ int NorMain::enterState()
 {
     NorMain *self = this;
 
-    NorStateTable *tbl;
+    const _tagEnemyTransition *tbl;
     unsigned char count;
     signed char *base;
     int cur;
 
-    tbl = (NorStateTable *)self->m_stateTable;
+    tbl = self->m_stateTable;
     count = tbl->m_count;
     base = tbl->m_table;
     base += self->m_curState * count;

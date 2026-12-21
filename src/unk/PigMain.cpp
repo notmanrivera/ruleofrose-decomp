@@ -13,13 +13,6 @@ extern int D_007A3208;
 extern "C" int func_001637CC(EmyManager *, int);
 extern "C" int func_0010423C(int, int);
 
-struct PigStateTable {
-    unsigned char m_unk00;
-    unsigned char m_count;
-    unsigned char m_pad02[0xA];
-    signed char *m_table;
-};
-
 struct PigOutParts : EmyOut {
     void enter();
     int exec();
@@ -437,7 +430,7 @@ int PigMain::enterState()
     int v;
     EmyOut *obj;
     EmyMemFn *vt;
-    register PigStateTable *tbl PS2_REG("$3");
+    register const _tagEnemyTransition *tbl PS2_REG("$3");
     int count;
     register signed char *base PS2_REG("$7");
     register int v2 PS2_REG("$2");
@@ -455,7 +448,7 @@ int PigMain::enterState()
         }
     }
     i = 0;
-    tbl = (PigStateTable *)self->m_stateTable;
+    tbl = self->m_stateTable;
     count = tbl->m_count;
     v2 = self->m_curState;
     base = tbl->m_table + (v2 * count);

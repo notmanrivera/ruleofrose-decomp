@@ -21,6 +21,18 @@
 
 struct EmyOut;
 
+// An enemy's state transition table: the fifth argument of every enemy
+// controller's constructor (const _tagEnemyTransition *, from the mangled
+// __7HfmMainUiUsP8ACHRstatPC14_tagEnemyParamPC19_tagEnemyTransitionPf and its
+// siblings), kept in EmyMain::m_stateTable. The type name is the game's;
+// the field names are ours. m_table holds m_count entries per state row.
+struct _tagEnemyTransition {
+    unsigned char m_unk00;              // +0x00
+    unsigned char m_count;              // +0x01: entries per row
+    unsigned char m_pad02[0xA];         // +0x02
+    signed char *m_table;               // +0x0C
+};
+
 // 8-byte g++ 2.96 pointer-to-member-function slot (EmyMain +0x1DC).
 struct EmyMemFn {
     short m_delta;                      // +0x00
@@ -93,7 +105,7 @@ struct EmyMain {
     int m_stateChanged;                 // +0x40
     EmyOut *m_curOut;                   // +0x44
     EmyOut *m_outs[0x28];               // +0x48..+0xE7
-    int m_stateTable;                        // +0xE8
+    const _tagEnemyTransition *m_stateTable; // +0xE8: the constructor's transition table
     union {
         int m_stateModes[15];           // +0xEC..+0x127
         unsigned char m_padEC[0x3C];

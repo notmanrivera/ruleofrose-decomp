@@ -57,13 +57,6 @@ struct MrtOutWin : public EmyOut {
 };
 STATIC_ASSERT(sizeof(MrtOutWin) == 0x3C, MrtOutWin_size);
 
-struct MrtStateTable {
-    unsigned char m_unk00;              // +0x00
-    unsigned char m_count;              // +0x01
-    unsigned char m_pad02[0x0A];        // +0x02..+0x0B
-    signed char *m_matrix;              // +0x0C
-};
-
 struct MrtPadBits {
     unsigned short m_pad : 12;
     unsigned short m_b12 : 1;
