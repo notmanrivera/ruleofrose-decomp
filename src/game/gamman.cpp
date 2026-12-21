@@ -3304,41 +3304,23 @@ extern "C" int func_001C94D8(GamMan *self, unsigned short theUID, int theOne)
     return 0;
 }
 
-// NON_MATCHING: 35/42 differ (size 0xA8, game 0xBC), 32 edits
-#ifdef NON_MATCHING
 extern "C" int func_001C96C8(GamMan *self, unsigned int oid)
 {
-    register unsigned int kind PS2_REG("$16") = (oid >> 23) & 0x1F;
-    if (kind - 4 < 2) {
+    unsigned int kind = (oid >> 23) & 0x1F;
+    if (kind == 4 || kind == 5) {
         ObjStat *object = self->getObjStat(oid);
-        if (object->m_chrID != -1) {
-            if (kind == 4) {
-                if (object->m_flg & 1) {
-                    goto checkFlags;
-                }
-                return 1;
-            }
-checkFlags:
-            if (!(object->m_flg & 0x200000)) {
-                if (!(object->m_flg & 1)) {
-                    if (!(object->m_flg & 0x10)) {
-                        if (object->m_flg & 8) {
-                            if (object->m_flg & 2) {
-                                return 1;
-                            }
-                        }
-                        return 0;
-                    }
-                    return 1;
-                }
-            }
+        if (object->m_chrID == -1) {
+            return 0;
+        }
+        if (kind == 4 && !object->checkFlg(1)) {
+            return 1;
+        }
+        if (!object->checkFlg(0x200000) && !object->checkFlg(1) && (object->checkFlg(0x10) || (object->checkFlg(8) && object->checkFlg(2)))) {
+            return 1;
         }
     }
     return 0;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/gamman", func_001C96C8);
-#endif
 
 extern "C" void func_001C9784(GamMan *self, unsigned short theA)
 {
