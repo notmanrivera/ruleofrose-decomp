@@ -1441,95 +1441,106 @@ extern "C" int func_0019AFB0(MnuStock *self, int dir)
 INCLUDE_ASM("asm/nonmatchings/unk/MnuDiary", func_0019AFB0);
 #endif
 
-// NON_MATCHING: 188/194 differ, 17 relocs differ (size 0x308, game 0x364), 156 edits
+// NON_MATCHING: 37/217 differ, 5 relocs differ, 33 edits
 #ifdef NON_MATCHING
-
-extern char D_002A4300[] __attribute__((aligned(8)));
-extern char D_002A42F0[];
+extern GamUnq200 D_002A4300 __attribute__((aligned(8)));
+extern GamItem D_002A42F0;
 extern char D_002F8470[];
 extern int D_002999B0[], D_002999A0[];
-struct DiaryB020Text { char text[29]; } __attribute__((packed));
-struct DiaryB020Item { int m_unq,m_oid; unsigned short m_uid,m_num; int m_unk0c; };
-struct DiaryB020Node { DiaryB020Node *prev,*next; int pad[2]; DiaryB020Item data; };
-struct DiaryB020Iter { DiaryB020Node *p; DiaryB020Iter(DiaryB020Node *n=0):p(n) {} DiaryB020Iter(const DiaryB020Iter &o):p(o.p) {} DiaryB020Iter operator++(int) { DiaryB020Iter old(*this); p=p->next; return old; } };
-extern "C" char *strcpy(char *,const char *);
-inline DiaryB020Node *diaryBFirst(char *base) { return *(DiaryB020Node **)(base+0x1A7F4); }
-inline DiaryB020Node *diaryBHead(char *base) { return (DiaryB020Node *)(base+0x1A7F0); }
-extern "C" int diaryB020_func_0019E43C(int,int,int) asm("func_0019E43C");
-extern "C" int diaryB020_func_0019AFB0(int,int) asm("func_0019AFB0");
-extern "C" int diaryB020_func_0018F41C(int,int,int) asm("func_0018F41C");
-extern "C" int diaryB020_func_0018F1F4(int,int,int,int,int,int,int,int) asm("func_0018F1F4");
-inline void diaryBCopyTitle(char *dst,const char *src) { *(int *)(dst+0x28)=*(const int *)(src+8); *(long long *)(dst+0x20)=*(const long long *)src; }
-inline void diaryBCopySeparator(char *dst,const char *src) { *(long long *)dst=*(const long long *)src; *(long long *)(dst+8)=*(const long long *)(src+8); dst[16]=src[16]; }
-extern "C" void func_0019B020(MnuStock *self,int arg1) {
-    int arg0=(int)self;
-    DiaryB020Iter it, end;
-    it = DiaryB020Iter(diaryBFirst((char *)&D_007812C0));
-    end = DiaryB020Iter(diaryBHead((char *)&D_007812C0));
-    int var_t2 = 1;
-    static const char title[16] __attribute__((aligned(8))) = "Item Change";
-    static const char separator[24] __attribute__((aligned(8))) = "----------------";
-    diaryBCopyTitle(D_002A4300, title);
-    diaryBCopySeparator(D_002A4300, separator);
-    *(DiaryB020Text *)(D_002A4300+0xBA) = *(DiaryB020Text *)D_002F8470;
-    M2C_FIELD(D_002A42F0, short *,8)=0xA00;
-    M2C_FIELD(D_002A42F0,char **,0)=D_002A4300;
-    M2C_FIELD(D_002A42F0,int *,4)=0;
-    self->m_stockItems[0]=(GamItem *)D_002A42F0;
-    DiaryB020Item **out=(DiaryB020Item **)&self->m_stockItems[1];
-    while (it.p != end.p) {
-        *out=0;
-        if (arg1 != 0) {
-            if (arg1 >= 0) {
-                if (arg1 < 7 && arg1 == M2C_FIELD(it.p->data.m_unq, unsigned short *,0xB8)) { *out++=&it.p->data; ++var_t2; }
+extern "C" int func_0019E43C(int, int, int);
+extern "C" int func_0019AFB0(MnuStock *, int) ASM_NOTHROW;
+
+static inline int diaryIsNZ(int v)
+{
+    return (v != 0) ? 1 : 0;
+}
+
+extern "C" void func_0019B020(MnuStock *self, int arg1)
+{
+    GamList<GamItemStock>::iterator it;
+    GamList<GamItemStock>::iterator end;
+    it = D_007812C0.getItemStockPtr()->begin();
+    end = D_007812C0.getItemStockPtr()->end();
+    int count = 1;
+
+    typedef GamUnq200 GamUnq200A8 __attribute__((aligned(8)));
+    GamUnq200A8 *unq = (GamUnq200A8 *)&D_002A4300;
+    strcpy(unq->m_common.m_nameEng, "Item Change");
+    strcpy(unq->m_common.m_nameJpn, "----------------");
+    __builtin_memcpy(&unq->m_unkB4[3], D_002F8470, 29);
+
+    D_002A42F0.m_uid = 0xA00;
+    D_002A42F0.m_unq = (int)unq;
+    D_002A42F0.m_oid = 0;
+
+    self->m_stockItems[0] = &D_002A42F0;
+
+    if (it != end) {
+        GamItem **out = &self->m_stockItems[1];
+        while (it != end) {
+            *out = 0;
+            if (arg1 != 0) {
+                if (arg1 >= 0) {
+                    if (arg1 < 7 && arg1 == ((GamUnq200 *)(*it).m_item.m_unq)->m_unkB4[2]) {
+                        *out = &(*it).m_item;
+                        out++;
+                        count++;
+                    }
+                }
+            } else {
+                count++;
+                *out = &(*it).m_item;
+                out++;
             }
-        } else { ++var_t2; *out++=&it.p->data; }
-        it++;
-    }
-    int temp_v1,temp_a2_2,temp_a0,temp_a1,temp_v1_2,var_v0;
-    char *temp_s0;
-    self->m_listCount = var_t2;
-    self->m_stockCount = var_t2;
-    if (self->m_cursor[1] >= self->m_max[1]) {
-        self->m_cursor[1] = 0;
-    }
-    temp_v1 = self->m_cursor[1];
-    if ((self->m_cursor[3] - temp_v1) < 0) {
-        self->m_cursor[3] = temp_v1;
-    }
-    temp_a2_2 = self->m_cursor[1];
-    temp_a0 = self->m_max[1];
-    temp_a1 = self->m_stockCount;
-    if (temp_a0 >= temp_a1) {
-        self->m_cursor[3] = temp_a2_2;
-        temp_v1_2 = self->m_stockCount;
-        if (self->m_cursor[1] >= temp_v1_2) {
-            self->m_cursor[1] = (int) (temp_v1_2 - 1);
-            var_v0 = self->m_stockCount - 1;
-            goto block_19;
+            it++;
         }
-    } else if ((((self->m_cursor[3] - temp_a2_2) + temp_a0) - 1) >= temp_a1) {
-        var_v0 = temp_a1 + (temp_a2_2 - temp_a0);
-block_19:
-        self->m_cursor[3] = var_v0;
-    }
-    temp_s0 = (char *)&self->m_rpk;
-    M2C_FIELD(M2C_FIELD((int)temp_s0, char **, 0x4AC), int *, 0x4974) = (int) (diaryB020_func_0019E43C((int) arg0, self->m_cursor[3], self->m_stockCount) * 0x10);
-    
-    if (diaryB020_func_0019AFB0(arg0, 0) == 0) {
-        if (M2C_FIELD(M2C_FIELD((int)temp_s0, char **, 0x4AC), int *, 0x4674) != 0) {
-            diaryB020_func_0018F41C((int)temp_s0, 0x35, 0xA);
-        }
-    } else if ((M2C_FIELD(M2C_FIELD((int)temp_s0, char **, 0x4AC), int *, 0x4674) ^ 1) != 0) {
-        diaryB020_func_0018F1F4((int)temp_s0, 0x35, self->m_unk1574, 0xA, 0, -1, (int)&D_002999B0, (int)&D_002999A0);
     }
 
-    if (diaryB020_func_0019AFB0(arg0, 1) == 0) {
-        if (M2C_FIELD(M2C_FIELD((int)temp_s0, char **, 0x4AC), int *, 0x47C8) != 0) {
-            diaryB020_func_0018F41C((int)temp_s0, 0x36, 0xA);
+    int *stockCount = &self->m_stockCount;
+    self->m_listCount = count;
+    *stockCount = count;
+
+    int *max = &self->m_max[1];
+    int *cur = &self->m_cursor[1];
+    int *cursor = self->m_cursor;
+    if (*max <= *cur) {
+        *cur = 0;
+    }
+    int *start = &self->m_cursor[3];
+    if ((*start - *cur) < 0) {
+        *start = *cur;
+    }
+    int endIdx = (*start - *cur) + *max - 1;
+    int curVal = *cur;
+    int maxVal = *max;
+    int countVal = *stockCount;
+    if (maxVal >= countVal) {
+        *start = curVal;
+        if (*stockCount <= *cur) {
+            *cur = *stockCount - 1;
+            *start = *stockCount - 1;
         }
-    } else if ((M2C_FIELD(M2C_FIELD((int)temp_s0, char **, 0x4AC), int *, 0x47C8) ^ 1) != 0) {
-        diaryB020_func_0018F1F4((int)temp_s0, 0x36, self->m_unk1574, 0xA, 0, -1, (int)&D_002999B0, (int)&D_002999A0);
+    } else if (endIdx >= countVal) {
+        *start = countVal + (curVal - maxVal);
+    }
+
+    MnuRpk *rpk = &self->m_rpk;
+    rpk->m_sprTbl[0x37].m_basePos[1] = func_0019E43C((int)self, cursor[3], self->m_stockCount) * 0x10;
+
+    if (func_0019AFB0(self, 0) == 0) {
+        if (diaryIsNZ(rpk->m_sprTbl[0x35].m_vis10)) {
+            func_0018F41C(rpk, 0x35, 0xA);
+        }
+    } else if (diaryIsNZ(rpk->m_sprTbl[0x35].m_vis10 ^ 1)) {
+        func_0018F1F4(rpk, 0x35, self->m_unk1574, 0xA, 0, -1, D_002999B0, D_002999A0);
+    }
+
+    if (func_0019AFB0(self, 1) == 0) {
+        if (diaryIsNZ(rpk->m_sprTbl[0x36].m_vis10)) {
+            func_0018F41C(rpk, 0x36, 0xA);
+        }
+    } else if (diaryIsNZ(rpk->m_sprTbl[0x36].m_vis10 ^ 1)) {
+        func_0018F1F4(rpk, 0x36, self->m_unk1574, 0xA, 0, -1, D_002999B0, D_002999A0);
     }
 }
 #else
