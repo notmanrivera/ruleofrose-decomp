@@ -304,6 +304,36 @@ struct MagSceneFocusLerp {
     int m_unk0C;                    // +0x0C: duration (0 = inactive)
 };
 
+// One fog setting, copied by doublewords: a colour (r, g, b, a) and four
+// distances. func_0021A158 draws with it; Eff0's func_0016AE00 reads
+// m_near and m_far.
+union MagFogParam {
+    long64 m_w[4];
+    struct {
+        float m_color[4];           // +0x00
+        float m_near;               // +0x10
+        float m_min;                // +0x14
+        float m_far;                // +0x18
+        float m_max;                // +0x1C
+    };
+}; // size 0x20
+
+// MagScene's fog block at +0x2AA90 (func_00131840 sets it up;
+// unk/MagLifeWindowDebug.cpp's func_00143D7C and func_00143FD0 fade it).
+struct MagFogBlock {
+    unsigned char m_unk00[0x40];    // +0x00
+    unsigned char m_unk40;          // +0x40
+    unsigned char m_unk41;          // +0x41
+    unsigned char m_unk42[0xE];     // +0x42
+    MagFogParam m_cur;              // +0x50: the fog drawn now
+    MagFogParam m_base;             // +0x70: EffFire1's fog starts from it
+    MagFogParam m_from;             // +0x90: a fade's start
+    MagFogParam m_to;               // +0xB0: a fade's end
+    int m_frame;                    // +0xD0: frames of the fade so far
+    int m_frames;                   // +0xD4: the fade's length (0: none)
+    int m_unkD8[2];                 // +0xD8
+}; // size 0xE0
+
 // MagScene's depth-of-field state at +0x853BC (mag/magscenefocus.cpp).
 struct MagSceneFocusState {
     int m_mode;                     // +0x00: mode flags
@@ -415,7 +445,8 @@ public:
 #endif
     unsigned char m_unk2A7F0[0x1D4]; // +0x2A7F0..+0x2A9C3
     int m_unk2A9C4;                 // +0x2A9C4
-    unsigned char m_unk2A9C8[0x8];
+    int m_unk2A9C8;                 // +0x2A9C8: func_0013BCC0 tests bit 1
+    int m_unk2A9CC;                 // +0x2A9CC
     int m_shadow[4];                // +0x2A9D0
     int m_shadow_direct_on;         // +0x2A9E0
     void *m_shadow_direct;          // +0x2A9E4
@@ -428,7 +459,7 @@ public:
     float m_unk2AA80;               // +0x2AA80
     int m_unk2AA84;                 // +0x2AA84
     unsigned char m_unk2AA88[0x8];
-    unsigned char m_unk2AA90[0xE0];
+    MagFogBlock m_fogBlock;         // +0x2AA90..+0x2AB6F
     DogEntityEx m_soundTransform;   // +0x2AB70 (transform__11DogEntityEx)
     unsigned char m_unk2AC60[0x54];
     float m_opt_zoom_ratio;         // +0x2ACB4

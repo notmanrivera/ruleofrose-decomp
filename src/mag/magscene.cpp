@@ -330,32 +330,19 @@ INCLUDE_RODATA("asm/nonmatchings/mag/magscene", D_002ED500);
 #ifdef NON_MATCHING
 extern "C" void func_0021A120(void *);
 extern unsigned int D_002ED500[];
-struct MagFog32 {
-    long64 m_w[4];
-};
-// Offsets are within the block; it lives at MagScene +0x2AA90 (m_unk2AA90).
-struct MagFogBlock {
-    unsigned char m_unk00[0x40];    // +0x00 (MagScene +0x2AA90)
-    unsigned char m_unk40;          // +0x40 (MagScene +0x2AAD0)
-    unsigned char m_unk41;          // +0x41 (MagScene +0x2AAD1)
-    unsigned char m_unk42[0xE];     // +0x42 (MagScene +0x2AAD2)
-    MagFog32 m_fog[4];              // +0x50 (MagScene +0x2AAE0..+0x2AB5F)
-    int m_unkD0;                    // +0xD0 (MagScene +0x2AB60)
-    int m_unkD4;                    // +0xD4 (MagScene +0x2AB64)
-};
 
 void MagScene::func_00131840()
 {
-    func_0021A120(&((MagFogBlock *)m_unk2AA90)->m_fog[0]);
-    ((MagFogBlock *)m_unk2AA90)->m_fog[1] = ((MagFogBlock *)m_unk2AA90)->m_fog[2] = ((MagFogBlock *)m_unk2AA90)->m_fog[3] = ((MagFogBlock *)m_unk2AA90)->m_fog[0];
-    ((MagFogBlock *)m_unk2AA90)->m_unkD4 = 0;
-    ((MagFogBlock *)m_unk2AA90)->m_unkD0 = 0;
+    func_0021A120(&m_fogBlock.m_cur);
+    m_fogBlock.m_base = m_fogBlock.m_from = m_fogBlock.m_to = m_fogBlock.m_cur;
+    m_fogBlock.m_frames = 0;
+    m_fogBlock.m_frame = 0;
     func_0013F4D0(-1);
     m_life_man.init();
     m_tex_info.create(0x100);
     m_tex_info.func_00116B5C(D_002ED500, "shadow01");
-    ((MagFogBlock *)m_unk2AA90)->m_unk41 = 3;
-    ((MagFogBlock *)m_unk2AA90)->m_unk40 = 1;
+    m_fogBlock.m_unk41 = 3;
+    m_fogBlock.m_unk40 = 1;
     struct MagMapElem {
         int m_unk00;
         int m_unk04;

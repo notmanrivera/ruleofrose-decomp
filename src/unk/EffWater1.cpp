@@ -874,13 +874,6 @@ extern "C" int liveExec__9EffCloud1(EffCloud1 *arg0)
 // NON_MATCHING: 6/187 differ, 6 edits
 #ifdef NON_MATCHING
 #include "mag/magscene.h"
-struct EffCloudFog {
-    unsigned char m_pad00[0x10];
-    float m_near;
-    unsigned char m_pad14[0x4];
-    float m_far;
-};
-
 extern EffVec4A8 D_002F2EB0;
 float effWrapAngle(float);     // unk/EffBreath2Prim.cpp
 
@@ -891,7 +884,7 @@ extern "C" unsigned long long *EffCloud1__vfunc_08(EffCloud1 *arg0, EffRenderPar
     }
     EffVec4A8 color = *(EffVec4A8 *)&arg0->m_color;
     float dist = func_0016FF18(&D_00298E08->m_soundTransform, &arg0->m_pos);
-    EffCloudFog *fog = (EffCloudFog *)(D_00298E08->m_unk2AA90 + 0x50);
+    MagFogParam *fog = &D_00298E08->m_fogBlock.m_cur;
     if (fog->m_far <= dist) {
         color.w = 0.0f;
     } else if (fog->m_near < dist) {
@@ -1211,15 +1204,11 @@ EffWater3::~EffWater3()
 
 // NON_MATCHING: 19/335 differ, 1 reloc differs, 16 edits
 #ifdef NON_MATCHING
-struct Water3Rect {
-    float f[8];
-} __attribute__((aligned(8)));
-
 
 extern "C" int EffWater3__vfunc_02(EffWater3 *arg0, EffWater3Arg *arg1)
 {
     float bounds[4];
-    Water3Rect rect;
+    MagFogParam rect;
     register float cellSize PS2_REG("$f4");
 
     if (!init__4Eff0P7Eff0Arg(arg0, arg1)) {
@@ -1335,15 +1324,15 @@ extern "C" int EffWater3__vfunc_02(EffWater3 *arg0, EffWater3Arg *arg1)
     }
 
     if (D_00298E1C == 0) {
-        Water3Rect *p = (Water3Rect *)((D_00298E08->m_unk2AA90 + 0xB0));
+        MagFogParam *p = &D_00298E08->m_fogBlock.m_to;
         rect = *p;
-        register float old0 PS2_REG("$f10") = rect.f[0];
-        register float old1 PS2_REG("$f11") = rect.f[1];
-        register float old2 PS2_REG("$f0") = rect.f[2];
-        register float old4 PS2_REG("$f6") = rect.f[4];
-        register float old5 PS2_REG("$f7") = rect.f[5];
-        register float old6 PS2_REG("$f8") = rect.f[6];
-        register float old7 PS2_REG("$f9") = rect.f[7];
+        register float old0 PS2_REG("$f10") = rect.m_color[0];
+        register float old1 PS2_REG("$f11") = rect.m_color[1];
+        register float old2 PS2_REG("$f0") = rect.m_color[2];
+        register float old4 PS2_REG("$f6") = rect.m_near;
+        register float old5 PS2_REG("$f7") = rect.m_min;
+        register float old6 PS2_REG("$f8") = rect.m_far;
+        register float old7 PS2_REG("$f9") = rect.m_max;
         register float c0 PS2_REG("$f3");
         register float c2 PS2_REG("$f5");
         register float target4 PS2_REG("$f1");
@@ -1352,31 +1341,31 @@ extern "C" int EffWater3__vfunc_02(EffWater3 *arg0, EffWater3Arg *arg1)
         register float target7 PS2_REG("$f0");
         if (arg1->m_type == 0) {
             c0 = 0.149999995f;
-            rect.f[3] = 0.0f;
+            rect.m_color[3] = 0.0f;
             c2 = c0 - old2;
             target7 = 0.39999998f;
             target4 = 200.0f;
             target6 = 400.0f;
-            target5 = rect.f[3];
+            target5 = rect.m_color[3];
             target7 -= old7;
         } else {
             c0 = 0.149999995f;
-            rect.f[3] = 0.0f;
+            rect.m_color[3] = 0.0f;
             c2 = c0 - old2;
             target7 = 0.5f;
             target4 = 600.0f;
-            target5 = rect.f[3];
+            target5 = rect.m_color[3];
             target6 = 1500.0f;
             target7 -= old7;
         }
-        rect.f[2] = c2;
-        rect.f[7] = target7;
-        rect.f[4] = target4 - old4;
-        rect.f[5] = target5 - old5;
-        rect.f[6] = target6 - old6;
-        rect.f[1] = c0 - old1;
-        rect.f[0] = c0 - old0;
-        func_00143EEC((HfmObj3 *)D_00298E08, rect.f, 0);
+        rect.m_color[2] = c2;
+        rect.m_max = target7;
+        rect.m_near = target4 - old4;
+        rect.m_min = target5 - old5;
+        rect.m_far = target6 - old6;
+        rect.m_color[1] = c0 - old1;
+        rect.m_color[0] = c0 - old0;
+        func_00143EEC((HfmObj3 *)D_00298E08, (float *)&rect, 0);
     }
     D_00298E1C++;
     return 1;
