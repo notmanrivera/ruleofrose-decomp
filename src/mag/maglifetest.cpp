@@ -26,7 +26,7 @@ public:
 };
 class MagLifeNoise : public MagLife {
 public:
-    int m_unk30;                    // +0x30
+    int m_level;                    // +0x30: noise strength; drawn only while nonzero (func_00130DE0 sets it)
     int m_unk34;                    // +0x34
     MagLifeNoise() asm("func_00130DA4");
     virtual ~MagLifeNoise() {}
@@ -117,12 +117,12 @@ extern "C" unsigned long long *func_00130C34(MagLifeNoise *self, unsigned long l
 
 MagLifeNoise::MagLifeNoise()
 {
-    m_unk34 = m_unk30 = 0;
+    m_unk34 = m_level = 0;
 }
 
-extern "C" void func_00130DE0(int arg0, int arg1)
+extern "C" void func_00130DE0(MagLifeNoise *arg0, int arg1)
 {
-    (*(int *)(int *)((char *)(arg0) + 0x30)) = arg1;
+    arg0->m_level = arg1;
 }
 
 
@@ -130,14 +130,14 @@ extern "C" void func_00130DE0(int arg0, int arg1)
 #ifdef NON_MATCHING
 extern "C" void MagLifeNoise__vfunc_06(MagLifeNoise *self, I3dRenderStage *theStage)
 {
-    if (self->m_unk30 != 0) {
+    if (self->m_level != 0) {
         NoiseDrawParam param;
         Arg223558 q;
         param.unk00 = 0x700;
         param.unk04 = 0x720;
         param.unk10 = 0x200;
         param.unk14 = 0x1C0;
-        param.unk18 = self->m_unk30;
+        param.unk18 = self->m_level;
         param.unk08 = 0;
         param.unk0C = 0;
         q.unk00 = 1.0f;

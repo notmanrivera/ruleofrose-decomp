@@ -739,7 +739,7 @@ extern "C" void func_001D9E9C(ACHRstat *arg0)
     }
 }
 
-extern "C" void func_001D9F08(void) {
+extern "C" void func_001D9F08(ACHRstat *) {
 }
 
 extern "C" void func_001D9F10(ACHRstat *arg0, int arg1)

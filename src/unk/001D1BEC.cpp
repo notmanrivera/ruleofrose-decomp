@@ -2,10 +2,11 @@
 #include "unk/001D1BEC.h"
 #include "game/gamman.h"
 #include "game/gamtrg.h"
+class MagLifeNoise;
 
 extern "C" {
-void func_00130DE0(void *, int);
-float func_001D4A3C(GamMan *, unsigned int, int);
+void func_00130DE0(MagLifeNoise *, int);   // mag/maglifetest.cpp
+float func_001D4A3C(GamMan *, unsigned int, int *);   // unk/001D3B44.cpp
 void func_001D8A8C(ObjStat *, float *);
 float func_001D8C50(ObjStat *);
 void func_001D9F08(ACHRstat *);
@@ -14,7 +15,7 @@ void func_001DAC8C(ACHRstat *, int, int);
 int func_001DB17C(ObjStat *, int);
 void func_001DB18C(ObjStat *, int, int);
 void func_001DB19C(ObjStat *, int, int);
-void func_001DB520(ObjStat *, int, void *);
+void func_001DB520(FCHRstat *, int, void *);   // game/gamtrg.cpp
 }
 
 static inline MagScene *getMagScene(MagSystem *sys) { return &sys->m_scene; }
@@ -62,7 +63,7 @@ extern "C" int func_001D1D5C(GamMan *arg0, unsigned int arg1, int arg2, void *ar
     }
     switch ((arg1 >> 0x1C) & 3) {
     case 0:
-        func_001DB520(func_001D2D00(arg0, arg1), arg2, arg3);
+        func_001DB520((FCHRstat *)func_001D2D00(arg0, arg1), arg2, arg3);
         break;
     case 1:
         {
@@ -74,7 +75,7 @@ extern "C" int func_001D1D5C(GamMan *arg0, unsigned int arg1, int arg2, void *ar
         }
         break;
     case 2:
-        func_001DB520(arg0->getObjStat(arg1), arg2, arg3);
+        func_001DB520((FCHRstat *)arg0->getObjStat(arg1), arg2, arg3);
         break;
     }
     return 1;
@@ -684,7 +685,7 @@ extern "C" void func_001D3A38(GamMan *arg0, int arg1)
         int val = arg0->m_noiseScale;
         void *p = getSceneNoiseObj(&D_006FBD80);
         arg0->m_noiseLevel = arg1;
-        func_00130DE0(p, (int)(((float)(arg1 * val) / 255.0f) * 2.0f));
+        func_00130DE0((MagLifeNoise *)p, (int)(((float)(arg1 * val) / 255.0f) * 2.0f));
     }
 }
 

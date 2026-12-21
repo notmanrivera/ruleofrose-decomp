@@ -20,7 +20,6 @@ mag/maglifepc3	0	1	0
 mag/maglifepcbtl	0	2	0
 mag/maglifepcmode	0	3	0
 mag/maglifepcmove	0	1	0
-mag/maglifetest	1	0	0
 mag/magscene	2	2	0
 mag/magscene2	1	0	0
 mag/magscenefocus	2	0	0
@@ -46,7 +45,6 @@ unk/0018BD94	1	0	0
 unk/001A6830	1	5	0
 unk/001B64C4	0	2	0
 unk/001BE2CC	3	2	0
-unk/001D1BEC	0	4	0
 unk/0020ED9C	0	3	0
 unk/002155F4	0	4	0
 unk/BdlMain	3	2	0
