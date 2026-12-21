@@ -65,6 +65,7 @@ I3dRenderStage *func_0021F7E0(I3dDraw *theDraw, float theDepth);
 // The render node (packet entry) for theParams' textures; func_00223228
 // puts it in the stage.
 I3dRenderNode *func_00223558(I3dRenderStage *theStage, const Arg223558 *theParams);
+I3dRenderNode *func_00223270(I3dRenderStage *theStage);    // the stage's own render node
 int func_00223228(I3dRenderStage *theStage, I3dRenderNode *theNode);
 int func_002232F0(I3dRenderStage *theStage, unsigned long long *thePacketEnd);
 // theLight comes from func_0021B148 (dog/doglightpool.h).

@@ -2,25 +2,15 @@
 #include "sdk/math.h"
 #include "mag/magscene.h"
 #include "dog/dogcamera.h"
-extern "C" void func_00139664(MagScene *, void *, DogActor *, DogEntity *);
-extern "C" int func_0021F7E0(void *, float);
+#include "mw/i3dbuild.h"
+extern "C" void func_00139664(MagScene *, I3dDraw *, DogActor *, DogEntity *);
 extern "C" void func_00139B4C(MagScene *, int, void *, DogActor *, void *);
-extern "C" int func_0021B148(void *, void *);
-extern "C" void func_00223240(int, int);
-extern "C" void func_00223260(int, int);
 extern "C" int func_0021A8E0(tag_I3rRoot_s *);
-extern "C" int func_00226C58(void *, void *, float (*)[4]);
-extern "C" void func_0013AB30(MagScene *, int, int, void *, int, int, int);
+extern "C" void func_0013AB30(MagScene *, int, int, I3dDraw *, int, int, I3dViewState *);
 extern "C" void func_0013B870(MagScene *, DogActor *, void *);
-extern "C" void *func_0021B550(void *, int, unsigned long long);
-extern "C" unsigned long long func_0021C940(int, int, int);
-extern "C" unsigned long long func_0021C8C8(int, int, int, int, float);
-extern "C" void *func_0021C140(void *, unsigned long long, unsigned long long, unsigned long long);
-extern "C" void *func_00223378(void *);
-extern "C" void func_00223398(void *, void *);
-extern "C" void func_0013B20C(MagScene *, void *);
+extern "C" void func_0013B20C(MagScene *, I3dRenderStage *);
 float vecDist(const float *, const float *);
-extern "C" void func_0021AC80(void *);
+#include "dog/doglightpool.h"
 extern "C" void func_002372D0(float *, const float *);
 extern "C" void func_00237BA0(float (*)[4], const float *, const float *, const float *);
 extern const float D_002EDFB0[4];
@@ -79,7 +69,7 @@ extern "C" void func_00139568(MagScene *scene, const char *theTo, const char *th
 }
 
 
-extern "C" void func_00139590(int arg0, int arg1, int arg2)
+extern "C" void func_00139590(I3dRenderStage *arg0, int arg1, int arg2)
 {
     int temp_v0;
 
@@ -98,9 +88,9 @@ extern "C" int func_0013963C(MagScene *scene)
     return (mode == 7) ? 0x200 : 0x101;
 }
 
-extern "C" void func_00139664(MagScene *scene, void *arg1, DogActor *actor, DogEntity *arg3)
+extern "C" void func_00139664(MagScene *scene, I3dDraw *arg1, DogActor *actor, DogEntity *arg3)
 {
-    float light[16];
+    I3dLightList light;
     float mat[4][4];
     float sp80[4];
     float sp90[4];
@@ -108,12 +98,12 @@ extern "C" void func_00139664(MagScene *scene, void *arg1, DogActor *actor, DogE
     float tmpB0[4];
     float radius;
 
-    func_0021AC80(light);
-    func_002372D0(light, D_002EDFB0);
-    int renderStage = func_0021F7E0(arg1, 1000.0f);
+    func_0021AC80(&light);
+    func_002372D0(light.m_ambient.m_color, D_002EDFB0);
+    I3dRenderStage *renderStage = func_0021F7E0(arg1, 1000.0f);
     ((renderStage != 0) ? (void)0 : ror_assert(D_002EDFD0, 0xAE, D_002EDFE8));
 
-    void *pkt = func_00223378((void *)renderStage);
+    unsigned long long *pkt = func_00223378(renderStage);
     pkt = func_0021B550(pkt, 0x4C, 0x40118ULL);
     pkt = func_0021B550(pkt, 0x4E, 0x3A000200ULL);
     pkt = func_0021B550(pkt, 0x18, 0ULL);
@@ -122,7 +112,7 @@ extern "C" void func_00139664(MagScene *scene, void *arg1, DogActor *actor, DogE
     unsigned long long p0 = func_0021C940(0, 0, 0);
     unsigned long long p1 = func_0021C940(0x1000, 0x1000, 0);
     unsigned long long p2 = func_0021C8C8(0, 0, 0, 0x80, 1.0f);
-    func_00223398((void *)renderStage, func_0021C140(pkt, p0, p1, p2));
+    func_00223398(renderStage, func_0021C140(pkt, p0, p1, p2));
 
     func_0021A828(actor->m_i3r_root, sp90, &radius);
     float dist = radius * 4.0f;
@@ -145,16 +135,16 @@ extern "C" void func_00139664(MagScene *scene, void *arg1, DogActor *actor, DogE
     q->m_x1 = b;
     q->m_x0 = b;
 
-    func_00223240(renderStage, func_0021B148(arg1, light));
+    func_00223240(renderStage, func_0021B148(arg1, &light));
     func_00223260(renderStage, func_00226C58(arg1, q, mat));
     actor->vfunc19((void *)renderStage, 1, arg3);
 }
 
-extern "C" void func_00139920(MagScene *scene, void *arg1, int arg2, const float *arg3, const float *arg4)
+extern "C" void func_00139920(MagScene *scene, I3dDraw *arg1, I3dLightState *arg2, const float *arg3, const float *arg4)
 {
-    int renderStage = func_0021F7E0(arg1, 1000.0f);
+    I3dRenderStage *renderStage = func_0021F7E0(arg1, 1000.0f);
     ((renderStage != 0) ? (void)0 : ror_assert(D_002EDFD0, 0x127, D_002EDFE8));
-    void *pkt = func_00223378((void *)renderStage);
+    unsigned long long *pkt = func_00223378(renderStage);
     pkt = func_0021B550(pkt, 0x4C, 0x200ULL);
     pkt = func_0021B550(pkt, 0x4E, 0x3A000200ULL);
     pkt = func_0021B550(pkt, 0x18, 0ULL);
@@ -163,7 +153,7 @@ extern "C" void func_00139920(MagScene *scene, void *arg1, int arg2, const float
     unsigned long long p0 = func_0021C940(0, 0, 0);
     unsigned long long p1 = func_0021C940(0, 0, 0);
     unsigned long long p2 = func_0021C8C8(0, 0, 0, 0x80, 1.0f);
-    func_00223398((void *)renderStage, func_0021B550(func_0021C140(pkt, p0, p1, p2), 0x47, 0x70000ULL));
+    func_00223398(renderStage, func_0021B550(func_0021C140(pkt, p0, p1, p2), 0x47, 0x70000ULL));
     func_00223240(renderStage, arg2);
     float mat[4][4];
     func_00237340(mat);
@@ -182,7 +172,7 @@ extern "C" void func_00139920(MagScene *scene, void *arg1, int arg2, const float
     q->m_x1 = b;
     q->m_x0 = b;
     func_00223260(renderStage, func_00226C58(arg1, q, mat));
-    func_0013B20C(scene, (void *)renderStage);
+    func_0013B20C(scene, renderStage);
 }
 
 INCLUDE_RODATA("asm/nonmatchings/mag/magscenerender", D_002EDFB0);
@@ -203,12 +193,12 @@ INCLUDE_ASM("asm/nonmatchings/mag/magscenerender", func_00139B4C);
 
 INCLUDE_RODATA("asm/nonmatchings/mag/magscenerender", D_002EE0B8);
 
-extern "C" void func_0013A464(MagScene *scene, void *arg1, int arg2, int arg3)
+extern "C" void func_0013A464(MagScene *scene, I3dDraw *arg1, int arg2, int arg3)
 {
     if (scene->m_unk2A9C4 >= 0) {
         if (isAliveModel2EE(scene->getActor(scene->m_unk2A9C4))) {
             func_00139664(scene, arg1, scene->getActor(scene->m_unk2A9C4), 0);
-            int renderstage = func_0021F7E0(arg1, 1000.0f);
+            I3dRenderStage *renderstage = func_0021F7E0(arg1, 1000.0f);
             ((0 != renderstage) ? (void)0 : ror_assert(D_002EDFD0, 0x4BB, "__null != renderstage"));
             func_00139590(renderstage, arg2, arg3);
         }
@@ -217,7 +207,7 @@ extern "C" void func_0013A464(MagScene *scene, void *arg1, int arg2, int arg3)
 
 INCLUDE_ASM("asm/nonmatchings/mag/magscenerender", func_0013A57C);
 
-extern "C" void func_0013A924(MagScene *scene, void *arg1, int arg2, int arg3)
+extern "C" void func_0013A924(MagScene *scene, I3dDraw *arg1, int arg2, int arg3)
 {
     int *flg = scene->m_unk29120;
     int count = 0;
@@ -232,7 +222,7 @@ extern "C" void func_0013A924(MagScene *scene, void *arg1, int arg2, int arg3)
                     scene->m_unk2AA64 = scene->m_opt_shadow_offset;
                     scene->m_unk2AA60 = scene->m_opt_shadow_offset * 65530.0f;
                 }
-                int vs = func_00226C58(arg1, &scene->m_unk2AA48, scene->getCamera()->getViewMatrix());
+                I3dViewState *vs = func_00226C58(arg1, &scene->m_unk2AA48, scene->getCamera()->getViewMatrix());
                 ((vs != 0) ? (void)0 : ror_assert(D_002EDFD0, 0x587, "vs != __null"));
                 func_0013AB30(scene, i, count++, arg1, arg2, arg3, vs);
             }
@@ -240,16 +230,16 @@ extern "C" void func_0013A924(MagScene *scene, void *arg1, int arg2, int arg3)
     }
 }
 
-extern "C" void func_0013AB30(MagScene *scene, int theChara, int theCount, void *arg3, int arg4, int arg5, int arg6)
+extern "C" void func_0013AB30(MagScene *scene, int theChara, int theCount, I3dDraw *arg3, int arg4, int arg5, I3dViewState *arg6)
 {
     ((theChara >= 0 && theChara < 128) ? (void)0 : ror_assert(D_002EDFD0, 0x592, "theChara >= 0 && theChara < 128"));
     ((theCount >= 0 && theCount < 10) ? (void)0 : ror_assert(D_002EDFD0, 0x593, D_002EE020));
     if (theChara >= 0) {
         func_00139B4C(scene, theCount, arg3, scene->getActor(theChara), scene->m_unk2AA90);
-        int renderstage = func_0021F7E0(arg3, (float)theCount * 10.0f + 705.0f);
+        I3dRenderStage *renderstage = func_0021F7E0(arg3, (float)theCount * 10.0f + 705.0f);
         ((renderstage != 0) ? (void)0 : ror_assert(D_002EDFD0, 0x5A2, "renderstage != __null"));
         func_00139590(renderstage, arg4, arg5);
-        func_00223240(renderstage, func_0021B148(arg3, scene->m_shadow));
+        func_00223240(renderstage, func_0021B148(arg3, (I3dLightList *)scene->m_shadow));
         func_00223260(renderstage, arg6);
         DogModel *m = &((MagSceneLayerView *)scene)->m_layers[0].m_model[1];
         for (int i = 3; i >= 0; i--, m = (DogModel *)((char *)m + sizeof(MagSceneLayerEntry))) {
@@ -264,10 +254,6 @@ extern "C" void func_0013AB30(MagScene *scene, int theChara, int theCount, void 
 
 // NON_MATCHING: 25/314 differ, 1 reloc differs (exact size 0x4E8), 25 edits
 #ifdef NON_MATCHING
-extern "C" void *func_00223270(void *);
-extern "C" void func_00223228(void *, void *);
-extern "C" void *func_00223298(void *, float);
-extern "C" void func_002232F0(void *, void *);
 extern "C" void *func_0021DB18(void *, float (*)[4], int, const void *, int, int, void *);
 extern "C" void *func_0021DD10(void *, void *, float (*)[4], int, const void *, int, int, void *);
 extern "C" void *func_0021E1D8(void *, void *, float (*)[4], int, const void *, const void *, void *);
@@ -301,7 +287,7 @@ struct MagSceneMapView {
     unsigned char m_pad00[0x29540];
     MagSceneMapEntry m_map[4];
 };
-extern "C" void func_0013AD24(MagScene *scene, void *arg1)
+extern "C" void func_0013AD24(MagScene *scene, I3dRenderStage *arg1)
 {
     int i;
     int found = 0;
@@ -337,7 +323,7 @@ extern "C" void func_0013AD24(MagScene *scene, void *arg1)
                 }
             }
         }
-        func_002232F0(arg1, pkt);
+        func_002232F0(arg1, (unsigned long long *)pkt);
         for (i = 0; i < 0x2000; i++) {
             switch (scene->m_unk437E0[i].m_sub.m_unk0E) {
             case 3:
@@ -376,7 +362,7 @@ extern "C" void func_0013AD24(MagScene *scene, void *arg1)
                 }
             }
         }
-        func_002232F0(arg1, pkt);
+        func_002232F0(arg1, (unsigned long long *)pkt);
         if (*(int *)scene->m_unk022B4 == 1) {
             *(int *)scene->m_unk022B4 = 2;
         }
@@ -386,7 +372,7 @@ extern "C" void func_0013AD24(MagScene *scene, void *arg1)
 INCLUDE_ASM("asm/nonmatchings/mag/magscenerender", func_0013AD24);
 #endif
 
-extern "C" void func_0013B20C(MagScene *scene, void *arg1)
+extern "C" void func_0013B20C(MagScene *scene, I3dRenderStage *arg1)
 {
     MagSceneLayerEntry *p = ((MagSceneLayerView *)scene)->m_layers;
     for (int i = 0; i < 4; i++, p++) {
@@ -480,7 +466,7 @@ extern "C" void func_0013B580(MagScene *scene, MagSceneSortItem *theArray, int t
 
 // NON_MATCHING: 54/135 differ, 6 relocs differ (size 0x21C, game 0x220), 4 edits
 #ifdef NON_MATCHING
-extern "C" void func_0013B650(MagScene *scene, MagSceneSortItem *theArray, int theMaxArray, void **theRenderStage, int theMaxStage, int arg5)
+extern "C" void func_0013B650(MagScene *scene, MagSceneSortItem *theArray, int theMaxArray, I3dRenderStage **theRenderStage, int theMaxStage, int arg5)
 {
     ((theArray) ? (void)0 : ror_assert(D_002EDFD0, 0x75E, D_002EE1D0));
     ((theMaxArray > 0) ? (void)0 : ror_assert(D_002EDFD0, 0x75F, "theMaxArray > 0"));
@@ -662,13 +648,11 @@ struct MagSceneRenderView {
     unsigned char pad2AA88[0x2AAE0 - 0x2AA88];
     unsigned char unk2AAE0[4];
 }; // MagSceneRenderView
-extern "C" int apply__C12DogLightPoolPvifi(const void *, void *, int, float, int);
-extern "C" int func_0021A158(int, void *);
-extern "C" void func_00223250(int, int);
+extern "C" I3dLightState *apply__C12DogLightPoolPvifi(const void *, void *, int, float, int);
 extern "C" int func_0013B2AC(MagScene *, int *, MagSceneSortItem *, int, int);
-extern "C" void func_0013B650(MagScene *, MagSceneSortItem *, int, void **, int, int);
-extern "C" void func_0013AD24(MagScene *, void *);
-extern "C" void func_0013A57C(MagScene *, void *);
+extern "C" void func_0013B650(MagScene *, MagSceneSortItem *, int, I3dRenderStage **, int, int);
+extern "C" void func_0013AD24(MagScene *, I3dRenderStage *);
+extern "C" void func_0013A57C(MagScene *, I3dRenderStage *);
 extern "C" void func_001406B8(MagScene *, I3dDraw *);
 extern "C" void func_00140E88(MagScene *, I3dDraw *, int);
 #include "unk/EffMan.h"
@@ -698,21 +682,21 @@ void MagScene::func_0013BCC0(I3dDraw *theDraw, sceGsDBuff *theDb, int theFrame)
     }
 
     void *pParam = &m_unk2AA10;
-    int pViewStatus = func_00226C58(theDraw, pParam, cam->getViewMatrix());
+    I3dViewState *pViewStatus = func_00226C58(theDraw, pParam, cam->getViewMatrix());
     if (!pViewStatus) {
         ror_assert(D_002EDFD0, 0x8C9, "pViewStatus != __null");
     }
 
-    int pFogStatus = 0;
+    I3dFogState *pFogStatus = 0;
     if (m_unk2AA84) {
-        pFogStatus = func_0021A158((int)theDraw, v->unk2AAE0);
+        pFogStatus = func_0021A158(theDraw, v->unk2AAE0);
         if (!pFogStatus) {
             ror_assert(D_002EDFD0, 0x8D1, "pFogStatus != __null");
         }
     }
 
-    void *renderstage[8];
-    int lightstatus[8];
+    I3dRenderStage *renderstage[8];
+    I3dLightState *lightstatus[8];
     for (int i = 0; i < 8; i++) {
         if (i == 1 || i == 2) {
             lightstatus[i] = apply__C12DogLightPoolPvifi(m_light_pool, theDraw, i, m_opt_ambient_extra, m_unk022CC);
@@ -722,14 +706,14 @@ void MagScene::func_0013BCC0(I3dDraw *theDraw, sceGsDBuff *theDb, int theFrame)
         if (!lightstatus[i]) {
             ror_assert(D_002EDFD0, 0x8EA, "lightstatus[i] != __null");
         }
-        renderstage[i] = (void *)func_0021F7E0(theDraw, 500.0f);
+        renderstage[i] = func_0021F7E0(theDraw, 500.0f);
         if (!renderstage[i]) {
             ror_assert(D_002EDFD0, 0x8EE, "renderstage[i] != __null");
         }
-        func_00223240((int)renderstage[i], lightstatus[i]);
-        func_00223260((int)renderstage[i], pViewStatus);
+        func_00223240(renderstage[i], lightstatus[i]);
+        func_00223260(renderstage[i], pViewStatus);
         if (pFogStatus) {
-            func_00223250((int)renderstage[i], pFogStatus);
+            func_00223250(renderstage[i], pFogStatus);
         }
         func_00223398(
             renderstage[i],
@@ -758,16 +742,16 @@ void MagScene::func_0013BCC0(I3dDraw *theDraw, sceGsDBuff *theDb, int theFrame)
         }
     }
 
-    int pLightStatus = lightstatus[0];
-    void *pStage0 = renderstage[0];
+    I3dLightState *pLightStatus = lightstatus[0];
+    I3dRenderStage *pStage0 = renderstage[0];
     if (res & 1) {
         func_0013AD24(this, pStage0);
         func_001406B8(this, theDraw);
         func_0013B20C(this, pStage0);
-        m_life_man.render((tag_I3dRenderStage_s *)pStage0, 0);
-        m_life_man.render((tag_I3dRenderStage_s *)pStage0, 0x4000);
+        m_life_man.render(pStage0, 0);
+        m_life_man.render(pStage0, 0x4000);
         if (v->unk2A9C8 & 2) {
-            int pStage = func_0021F7E0(theDraw, 800.0f);
+            I3dRenderStage *pStage = func_0021F7E0(theDraw, 800.0f);
             if (!pLightStatus) {
                 ror_assert(D_002EDFD0, 0x9A3, "pLightStatus != __null");
             }
@@ -779,7 +763,7 @@ void MagScene::func_0013BCC0(I3dDraw *theDraw, sceGsDBuff *theDb, int theFrame)
                 ror_assert(D_002EDFD0, 0x9AC, "pViewStatus != __null");
             }
             func_00223260(pStage, pViewStatus);
-            func_0013A57C(this, (void *)pStage);
+            func_0013A57C(this, pStage);
         }
         if (m_unk2A9C4 >= 0) {
             func_0013A464(this, theDraw, (int)theDb, theFrame);
@@ -789,18 +773,18 @@ void MagScene::func_0013BCC0(I3dDraw *theDraw, sceGsDBuff *theDb, int theFrame)
         func_00177830((EffMan *)m_eff_man, theDraw);
     }
 
-    func_0019241C((S2dMan *)m_s2d_man, (int)theDraw, pLightStatus, pViewStatus);
-    int pRenderStage = func_0021F7E0(theDraw, 900.0f);
+    func_0019241C((S2dMan *)m_s2d_man, (int)theDraw, (int)pLightStatus, (int)pViewStatus);
+    I3dRenderStage *pRenderStage = func_0021F7E0(theDraw, 900.0f);
     if (!pRenderStage) {
         ror_assert(D_002EDFD0, 0x9E2, "pRenderStage");
     } else {
         func_00223240(pRenderStage, lightstatus[6]);
         func_00223260(pRenderStage, pViewStatus);
-        func_00223398((void *)pRenderStage, func_0021B550(func_00223378((void *)pRenderStage), 0x47, 0x5000D));
-        m_life_man.render((tag_I3dRenderStage_s *)pRenderStage, 0x8000);
+        func_00223398(pRenderStage, func_0021B550(func_00223378(pRenderStage), 0x47, 0x5000D));
+        m_life_man.render(pRenderStage, 0x8000);
     }
     func_00140E88(this, theDraw, theFrame);
-    func_001924E0((S2dMan *)m_s2d_man, (int)theDraw, pLightStatus, pViewStatus);
+    func_001924E0((S2dMan *)m_s2d_man, (int)theDraw, (int)pLightStatus, (int)pViewStatus);
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/mag/magscenerender", func_0013BCC0__8MagSceneP7I3dDrawP10sceGsDBuffi);
