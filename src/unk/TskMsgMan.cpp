@@ -4135,16 +4135,12 @@ INCLUDE_RODATA("asm/nonmatchings/unk/TskMsgMan", D_002FE5E0);
 
 INCLUDE_RODATA("asm/nonmatchings/unk/TskMsgMan", D_002FE5E8);
 
-// NON_MATCHING: 120/150 differ, 21 relocs differ (size 0x258, game 0x250), 13 edits
-#ifdef NON_MATCHING
-struct MsgCopy4a { int w[8]; };
-extern "C" void ctor4a(int) asm("func_0018330C");
-extern "C" void print4a(int, ...) asm("scePrintf");
-extern "C" char *strcpy(char *, const char *);
-extern "C" void func_001F4A24(TskMsgMan *arg0, const char *arg1, int arg2, GamMsgRect *arg3, int arg4, int arg5, int arg6)
+typedef MsgWin MnuMsgWin;
+extern "C" void func_0018330C(MnuMsgWin *);
+extern "C" int scePrintf(const char *, ...);
+extern "C" int func_001F4A24(TskMsgMan *arg0, const char *arg1, int arg2, GamMsgRect *arg3, int arg4, int arg5, int arg6)
 {
     int temp_a1;
-    MsgWin *sub0;
     MsgWin *cur;
     int temp_v0_2;
     register int var_s1 PS2_REG("$17");
@@ -4152,20 +4148,14 @@ extern "C" void func_001F4A24(TskMsgMan *arg0, const char *arg1, int arg2, GamMs
     register MagScene *scene PS2_REG("$16");
 
     var_s1 = 1;
-    sub0 = arg0->m_sub;
-    cur = sub0;
+    cur = arg0->m_sub;
     *(void **)arg0 = vtbl_TskMsgMan;
-    {
-        MsgWin *p = cur;
-        do {
-            cur++;
-            ctor4a((int)p);
-            var_s1 -= 1;
-            p = cur;
-        } while (var_s1 != -1);
-    }
+    do {
+        func_0018330C((MnuMsgWin *)cur++);
+        var_s1 -= 1;
+    } while (var_s1 != -1);
     text = arg0->m_text;
-    __builtin_memcpy(text, "#C", 3);
+    strcpy(arg0->m_text, "#C");
     strncpy(arg0->m_text + strlen(text), arg1, 0x200);
     arg0->m_rect = *arg3;
     arg0->m_msgPtr = text;
@@ -4188,15 +4178,12 @@ extern "C" void func_001F4A24(TskMsgMan *arg0, const char *arg1, int arg2, GamMs
         func_00135418(scene, arg0->m_window_no, 1);
     }
     func_00135594(D_006E9840.getScene(), arg0->m_window_no);
-    func_0018741C(sub0);
-    func_001874F4((int)sub0, arg0->m_window_no, (int)arg0->m_msgPtr, arg3->m_unk14);
-    print4a((int) "TskMsgMan::TskMsgMan \n");
-    print4a((int) "m_window_no : %d %s \n", arg0->m_window_no, (int)arg0->m_msgPtr);
-    return print4a((int) "======= ======= ======= ======= ======= ======= ======= ======= ======= \n");
+    func_0018741C(arg0->m_sub);
+    func_001874F4((int)arg0->m_sub, arg0->m_window_no, (int)arg0->m_msgPtr, arg3->m_unk14);
+    scePrintf("TskMsgMan::TskMsgMan \n");
+    scePrintf("m_window_no : %d %s \n", arg0->m_window_no, (int)arg0->m_msgPtr);
+    return scePrintf("======= ======= ======= ======= ======= ======= ======= ======= ======= \n");
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/unk/TskMsgMan", func_001F4A24);
-#endif
 
 // Written out as a function: as a real destructor GCC 2.96 destroys m_sub
 // itself, testing this + 0x224 against 0 in another order than the game.
