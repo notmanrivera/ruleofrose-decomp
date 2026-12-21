@@ -818,7 +818,7 @@ extern "C" void func_00192AC0(MnuBase *arg0)
     arg0->m_unk10 = -1;
     arg0->m_flags = 0;
     arg0->m_scene = 0;
-    arg0->m_unk0C = 0;
+    arg0->m_texInfo = 0;
     arg0->m_resSlots = 0;
     arg0->m_resNum = 0;
     arg0->m_resUsed = 0;
@@ -856,7 +856,7 @@ extern "C" void func_00192BA4(MnuBase *arg0, int arg1, int arg2, int arg3, int a
     temp_s6 = arg4 * sizeof(MnuAnimSlot);
 
     int var_a1;
-    arg0->m_unk0C = arg1;
+    arg0->m_texInfo = (DogTexInfo *)arg1;
     temp_s3 = arg3 * sizeof(MnuModelSlot);
     func_001946E4();
     register int sz2 PS2_REG("$2") = arg4 * sizeof(MnuAnimSlot) + arg5 * sizeof(MnuTexSlot);
@@ -942,7 +942,7 @@ extern "C" void term__7mnuBase(MnuBase *arg0)
     arg0->m_resNum = 0;
     arg0->m_resUsed = 0;
     arg0->vfunc11();
-    arg0->m_unk0C = 0;
+    arg0->m_texInfo = 0;
     arg0->m_flags = 0;
     arg0->m_state = -1;
     arg0->m_unk10 = -1;

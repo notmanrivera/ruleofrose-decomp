@@ -17,6 +17,7 @@
 #include "unk/S2dMan.h"
 
 class MagScene;
+class DogTexInfo;
 class MagSystem;
 
 
@@ -34,7 +35,8 @@ struct MnuModelSlot {
     int m_unk08;                // +0x08
     int m_unk0C;                // +0x0C
     int m_unk10;                // +0x10
-    int m_pad14[3];             // +0x14
+    int m_size;                 // +0x14: bytes at m_data
+    int m_pad18[2];             // +0x18
 }; // size 0x20
 
 struct MnuAnimSlot {
@@ -92,7 +94,7 @@ struct MnuBase {
     int m_type;                         // +0x000
     int m_flags;                        // +0x004
     int m_scene;                        // +0x008
-    int m_unk0C;                        // +0x00C
+    DogTexInfo *m_texInfo;              // +0x00C: the textures init receives
     int m_unk10;                        // +0x010
     int m_state;                        // +0x014
     MnuResSlot *m_resSlots;             // +0x018

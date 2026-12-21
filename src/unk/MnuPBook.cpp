@@ -171,7 +171,7 @@ loop_1:
                     temp_s2 = &arg0->m_models[temp_s4->m_slotIdx];
                     temp_s2->m_data = (char *)temp_a0_2;
                     func_0022B330((tag_I3rRoot_s *)temp_a0_2);
-                    temp_s2->m_pad14[0] = (int) temp_s4->m_unk04;
+                    temp_s2->m_size = (int) temp_s4->m_unk04;
                     temp_s1 = func_0022B370((tag_I3rRoot_s *)temp_s2->m_data);
                     temp_s0 = temp_s1 * 0x30;
                     temp_v0 = ((((((temp_s1 * 3) << 2) - temp_s1) << 3) + temp_s1) << 1) + 2;
@@ -190,7 +190,7 @@ loop_1:
 #endif
                     temp_s2->m_unk0C = (int)second;
                     temp_s2->m_unk10 = (int)third;
-                    temp_v0_3 = (DogTexInfo *)arg0->m_unk0C;
+                    temp_v0_3 = arg0->m_texInfo;
                     func_0021A5B0((tag_I3rRoot_s *)temp_s2->m_data, temp_v0_3->m_tex_info, temp_v0_3->m_num_tex);
                     func_0021A700((tag_I3rRoot_s *)temp_s2->m_data, (void *)temp_s2->m_unk08);
                     break;
@@ -203,7 +203,7 @@ loop_1:
                     break;
                 case 4:
                     temp_s0_2 = &arg0->m_texSlots[temp_s4->m_slotIdx];
-                    temp_s0_2->m_texId = ((DogTexInfo *)arg0->m_unk0C)->loadTM2(temp_s4->m_name, (void *)temp_s4->m_unk00, 0, -1);
+                    temp_s0_2->m_texId = arg0->m_texInfo->loadTM2(temp_s4->m_name, (void *)temp_s4->m_unk00, 0, -1);
                     temp_s0_2->m_unk00 = (int) temp_s4->m_unk00;
                     temp_s0_2->m_unk04 = (int) temp_s4->m_unk04;
                     break;
@@ -535,7 +535,7 @@ extern "C" void func_00194370(MnuBase *arg0, int arg1)
 
     if (func_001943D8(arg0, arg1) != 0) {
         temp_s0 = &arg0->m_texSlots[arg1];
-        ((DogTexInfo *)arg0->m_unk0C)->releaseTex(temp_s0->m_texId);
+        arg0->m_texInfo->releaseTex(temp_s0->m_texId);
         func_00193F74((int)arg0, temp_s0->m_unk00);
         temp_s0->m_unk00 = 0;
         temp_s0->m_unk04 = 0;
