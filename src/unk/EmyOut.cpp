@@ -32,7 +32,7 @@ extern int D_002F1740[];
 extern int D_002F1748[];
 extern int D_002F1750[];
 extern "C" int func_00144244();
-extern "C" void func_001DA740(void *, int, ...);
+extern "C" void func_001DA740(ACHRstat *, int, void *);   // game/gamtrg.cpp
 extern "C" void func_001D23F8(GamMan *, unsigned int, int);   // unk/001D1BEC.h
 extern "C" void func_00162B50(EmyManager *, int);
 extern "C" void func_001F5680(int, unsigned int);
@@ -104,7 +104,7 @@ extern "C" void func_00165060(EmyMain *self)
     }
 }
 
-extern "C" int func_00165074(EmyMain *self, int theUnused, const float *theUnusedPos, float angle)
+extern "C" int func_00165074(EmyMain *self, int theUnused, const float *thePos, float angle)
 {
     int ret = 0;
     float rot[4];
@@ -121,14 +121,14 @@ extern "C" int func_00165074(EmyMain *self, int theUnused, const float *theUnuse
         break;
     case 2:
         ret = 1;
-        func_001DA740(self->m_objStat, 5);
+        func_001DA740((ACHRstat *)self->m_objStat, 5, (void *)thePos);
         rot[0] = rot[2] = rot[3] = 0.0f;
         rot[1] = angle;
-        func_001DA740(self->m_objStat, 6, rot);
+        func_001DA740((ACHRstat *)self->m_objStat, 6, rot);
         func_001D10D0(&D_007812C0, (unsigned int)self->m_id, 0x40);
         func_001D1410(&D_007812C0, (unsigned int)self->m_id, 0x10000000);
         func_001D1410(&D_007812C0, (unsigned int)self->m_id, 0x400);
-        func_001DA740(self->m_objStat, 0x1B, &self->m_maxHp);
+        func_001DA740((ACHRstat *)self->m_objStat, 0x1B, &self->m_maxHp);
         self->m_unk1CC = 3;
         self->m_nextState = 0;
         func_00162B50(&D_007B2140, self->m_groupNo);
@@ -147,7 +147,7 @@ extern "C" int func_00165074(EmyMain *self, int theUnused, const float *theUnuse
             }
             ((EmyObjStatView *)self->m_objStat)->m_flags |= 0x2000;
             ((EmyObjStatView *)self->m_objStat)->m_flags |= 0x400;
-            func_001DA740(self->m_objStat, 0x1B, &self->m_maxHp);
+            func_001DA740((ACHRstat *)self->m_objStat, 0x1B, &self->m_maxHp);
             self->m_unk1CC = 1;
         }
         break;
@@ -446,15 +446,15 @@ extern "C" void func_0016621C(EmyMain *self)
     if (sp0 == 0xA00) {
         sp0 = 0;
         sp4 = 0;
-        func_001DA740(self->m_objStat, 0x66, &sp0);
-        func_001DA740(self->m_objStat, 0x67, &sp4);
+        func_001DA740((ACHRstat *)self->m_objStat, 0x66, &sp0);
+        func_001DA740((ACHRstat *)self->m_objStat, 0x67, &sp4);
         return;
     }
     sp4 = func_001C6FE0(&D_007812C0, 2, 5U, -1);
-    func_001DA740(self->m_objStat, 0x67, &sp4);
+    func_001DA740((ACHRstat *)self->m_objStat, 0x67, &sp4);
     if (sp4 == 0) {
         sp0 = 0;
-        func_001DA740(self->m_objStat, 0x66, &sp0);
+        func_001DA740((ACHRstat *)self->m_objStat, 0x66, &sp0);
         return;
     }
     func_001DA228((ACHRstat *)self->m_objStat, 0x66, &sp0);
@@ -494,7 +494,7 @@ extern "C" int func_0016640C(EmyMain *self)
 {
     int r;
 
-    func_001DA740(self->m_objStat, 0x1B, &r);
+    func_001DA740((ACHRstat *)self->m_objStat, 0x1B, &r);
     return r;
 }
 

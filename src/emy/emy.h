@@ -251,9 +251,10 @@ extern "C" void func_001FAC60(unsigned int theKind, unsigned int theOwner, int t
 // point at one-line wrappers that pass their own object straight through.
 // func_00166004 stays declared where it is used: it is void, and the
 // wrappers that call it return whatever it leaves in $v0.
-// func_00165074 steps the enemy's appear/vanish state (m_unk1CC) and faces
-// it theAngle; EmyManager passes its group's two other values, unread.
-extern "C" int func_00165074(EmyMain *theMain, int theUnused, const float *theUnusedPos, float theAngle);
+// func_00165074 steps the enemy's appear/vanish state (m_unk1CC), handing
+// thePos to its object (ACHRstat kind 5) and facing it theAngle; EmyManager
+// passes its group's values. theUnused is not read.
+extern "C" int func_00165074(EmyMain *theMain, int theUnused, const float *thePos, float theAngle);
 extern "C" void func_00165010(EmyMain *theMain);
 extern "C" void func_00165038(EmyMain *theMain);
 extern "C" void func_00165060(EmyMain *theMain);
