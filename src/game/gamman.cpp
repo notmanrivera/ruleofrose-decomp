@@ -3613,10 +3613,14 @@ extern "C" void func_001CA0DC(GamMan *arg0, const char *arg1, int arg2, int arg3
 INCLUDE_ASM("asm/nonmatchings/game/gamman", func_001CA0DC);
 #endif
 
-// NON_MATCHING: 120/131 differ, 11 relocs differ, 97 edits
+// NON_MATCHING: 116/131 differ, 10 relocs differ, 80 edits
 #ifdef NON_MATCHING
-extern "C" void func_001CA38C(GamMan *arg0, unsigned short arg1, char *arg2, int arg3)
+extern "C" void func_001CA38C(GamMan *self, unsigned short id, char *data, int status)
 {
+    register GamMan *arg0 PS2_REG("$19") = self;
+    register unsigned int arg1 PS2_REG("$21") = id;
+    register char *arg2 PS2_REG("$20") = data;
+    register int arg3 PS2_REG("$22") = status;
     GamElem1D240 elem;
     GamList<GamElem1D240>::iterator it;
     GamList<GamElem1D240>::iterator last;
@@ -3625,13 +3629,16 @@ extern "C" void func_001CA38C(GamMan *arg0, unsigned short arg1, char *arg2, int
     GamList<GamElem1D240> *list = &arg0->m_unk1D240;
     it = list->begin();
     last = list->end();
-    while (it != last) {
-        if ((*it).m_unk04[0] == arg1) {
-            func_001C9E20(arg0, arg3);
-            dbgPrintf("loadMapPack no load exit. \n");
-            return;
-        }
-        ++it;
+    if (it != last) {
+        do {
+            if ((*it).m_unk04[0] != arg1) {
+                ++it;
+            } else {
+                func_001C9E20(arg0, arg3);
+                dbgPrintf("loadMapPack no load exit. \n");
+                return;
+            }
+        } while (it != last);
     }
 
     if (arg2[0] != 'R' || arg2[1] != 'T' || arg2[2] != 'P' || arg2[3] != 'K') {
