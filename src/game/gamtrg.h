@@ -432,6 +432,31 @@ struct GamMapObj {
     unsigned char m_unk1D4[0x2C];       // -> 0x200
 };
 
+// One map's world-to-map scale: the table D_002FC748 (game/gamtrg.cpp,
+// mapBoundsR7), one per map, read by func_001DBB74 and func_001DBC5C:
+// map x = m_mapW * -x / m_worldW + m_mapX, map y = m_mapH * z / m_worldD + m_mapY.
+struct GamMapScale {
+    float m_worldW;                     // +0x00
+    float m_worldD;                     // +0x04
+    float m_mapW;                       // +0x08
+    float m_mapH;                       // +0x0C
+    float m_mapX;                       // +0x10
+    float m_mapY;                       // +0x14
+};
+STATIC_ASSERT(sizeof(GamMapScale) == 0x18, GamMapScale_size);
+
+// A marker on the map menu's map: func_001DBDF0 fills two, kind 1 from the
+// player's position and yaw, kind 2 from func_00144418 / func_0014448C;
+// MnuMap reads them (unk/MnuPBook.cpp).
+struct GamMapMarker {
+    int m_unk00;                        // +0x00
+    int m_kind;                         // +0x04
+    int m_unk08;                        // +0x08
+    float m_yaw;                        // +0x0C
+    float m_pos[4] __attribute__((aligned(16))); // +0x10: map coordinates (func_001DBB74)
+};
+STATIC_ASSERT(sizeof(GamMapMarker) == 0x20, GamMapMarker_size);
+
 // Unique-object table manager at GamMan + 0x22220 (size 0x5C).
 // Methods: func_001DBEF8..func_001DD1E0.
 struct GamUnqMan {

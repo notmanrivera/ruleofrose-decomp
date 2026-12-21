@@ -1811,31 +1811,24 @@ INCLUDE_ASM("asm/nonmatchings/game/gamtrg", func_001DBB38);
 // NON_MATCHING: 44/56 differ, 1 reloc differs (size 0xE0, game 0xE8), 30 edits
 #ifdef NON_MATCHING
 typedef float Vec4_dbb74[4] __attribute__((aligned(16)));
-struct MapBounds_dbb74 {
-    float unk0;
-    float unk4;
-    float unk8;
-    float unkC;
-    float unk10;
-    float unk14;
-};
-extern MapBounds_dbb74 X_D_002FC748[] asm("D_002FC748");
+// The maps' GamMapScale table (defined below), for the drafts.
+extern const float mapBoundsR7[26] asm("D_002FC748");
 extern "C" float Xfi_func_001DBA00(GamMapObj *) asm("func_001DBA00");
 extern "C" void func_001DBB74(GamMapObj *arg0, int arg1, const Vec4_dbb74 arg2, Vec4_dbb74 arg3)
 {
     Vec4_dbb74 v;
     float temp_f20;
     float temp_f0;
-    MapBounds_dbb74 *p;
+    const GamMapScale *p;
 
     temp_f20 = func_001DB9C4();
     temp_f0 = Xfi_func_001DBA00(arg0);
     do {
         *(u_long128 *)v = *(const u_long128 *)arg2;
     } while (0);
-    p = &X_D_002FC748[arg1];
-    v[2] = ((p->unkC * (v[2] + temp_f0)) / p->unk4) + p->unk14;
-    v[0] = ((p->unk8 * -(v[0] + temp_f20)) / p->unk0) + p->unk10;
+    p = &((const GamMapScale *)mapBoundsR7)[arg1];
+    v[2] = ((p->m_mapH * (v[2] + temp_f0)) / p->m_worldD) + p->m_mapY;
+    v[0] = ((p->m_mapW * -(v[0] + temp_f20)) / p->m_worldW) + p->m_mapX;
     do {
         *(u_long128 *)arg3 = *(u_long128 *)v;
     } while (0);
@@ -1850,24 +1843,15 @@ union Vec4_dbc5c {
     u_long128 q;
     float f[4];
 };
-struct MapBounds_dbc5c {
-    float unk0;
-    float unk4;
-    float unk8;
-    float unkC;
-    float unk10;
-    float unk14;
-};
-extern MapBounds_dbc5c D_002FC748[];
 extern "C" void func_001DBC5C(GamMapObj *arg0, int arg1, const float *arg2, float *arg3)
 {
     Vec4_dbc5c v;
-    MapBounds_dbc5c *p;
+    const GamMapScale *p;
 
     v.q = *(const u_long128 *)arg2;
-    p = &D_002FC748[arg1];
-    v.f[0] = (p->unk8 * -v.f[0]) / p->unk0 + p->unk10;
-    v.f[2] = (p->unkC * v.f[2]) / p->unk4 + p->unk14;
+    p = &((const GamMapScale *)mapBoundsR7)[arg1];
+    v.f[0] = (p->m_mapW * -v.f[0]) / p->m_worldW + p->m_mapX;
+    v.f[2] = (p->m_mapH * v.f[2]) / p->m_worldD + p->m_mapY;
     *(u_long128 *)arg3 = v.q;
 }
 #else
@@ -1928,16 +1912,9 @@ extern "C" int func_001DBD90(GamMapObj *arg0)
 
 // NON_MATCHING: 61/66 differ, 5 relocs differ (size 0x108, game 0x100), 43 edits
 #ifdef NON_MATCHING
-struct Marker_dbdf0 {
-    int unk00;
-    int unk04;
-    int unk08;
-    float unk0C;
-    float vec[4] __attribute__((aligned(16)));
-};
 extern "C" void Xviiiii_func_001DBB74(GamMapObj *, int, float *, float *) asm("func_001DBB74");
 #include "unk/MagLifeWindowDebug.h"
-extern "C" int func_001DBDF0(GamMapObj *arg0, int arg1, Marker_dbdf0 *arg2)
+extern "C" int func_001DBDF0(GamMapObj *arg0, int arg1, GamMapMarker *arg2)
 {
     int ret = 0;
     float v0[4] __attribute__((aligned(16)));
@@ -1945,17 +1922,17 @@ extern "C" int func_001DBDF0(GamMapObj *arg0, int arg1, Marker_dbdf0 *arg2)
 
     if (!D_007812C0.chkSysFlg2(0x40000)) {
         int s1 = func_001C6C38(&D_007812C0);
-        arg2->unk04 = 1;
+        arg2->m_kind = 1;
         *(u_long128 *)v0 = *(const u_long128 *)D_007812C0.m_pcPos;
         *(u_long128 *)v1 = *(const u_long128 *)D_007812C0.m_pcRot;
-        Xviiiii_func_001DBB74(arg0, s1, v0, arg2->vec);
-        arg2->unk0C = v1[1];
+        Xviiiii_func_001DBB74(arg0, s1, v0, arg2->m_pos);
+        arg2->m_yaw = v1[1];
         arg2++;
-        arg2->unk04 = 2;
+        arg2->m_kind = 2;
         func_00144418(v0);
         func_0014448C(v1);
-        Xviiiii_func_001DBB74(arg0, s1, v0, arg2->vec);
-        arg2->unk0C = v1[1];
+        Xviiiii_func_001DBB74(arg0, s1, v0, arg2->m_pos);
+        arg2->m_yaw = v1[1];
         ret = 2;
     }
     return ret;
