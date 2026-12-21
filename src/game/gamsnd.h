@@ -152,7 +152,7 @@ public:
     TskLogger(int) asm("func_001E7ED8");
     virtual int get_task_type() { return 0x11; }
     virtual void init() {}
-    virtual int exec(int, int, void *) asm("TskLogger__vfunc_04");
+    virtual int exec(int, int, void *);
     virtual void term() {}
     virtual ~TskLogger();
 };
@@ -160,7 +160,7 @@ class TskTest : public CmnITask {
 public:
     virtual int get_task_type() { return 0; }
     virtual void init() {}
-    virtual int exec(int, int, void *) asm("TskTest__vfunc_04");
+    virtual int exec(int, int, void *);
     virtual void term() {}
 };
 

@@ -2075,3 +2075,6 @@ init__21MagLifeBwnCtrlModeHugR14MagLifeBwnCtrl = 0x00129F98; // type:func size:0
 live__21MagLifeBwnCtrlModeHugR14MagLifeBwnCtrl = 0x0012A03C; // type:func size:0x1E0
 init__23MagLifeBwnCtrlModeWoundR14MagLifeBwnCtrl = 0x0012A21C; // type:func size:0xCC
 live__23MagLifeBwnCtrlModeWoundR14MagLifeBwnCtrl = 0x0012A2E8; // type:func size:0xAC
+// name: Duet 2026-12 (slot 4 of CmnITask)
+exec__7TskTestiiPv = 0x001E7ED0; // type:func size:0x8
+exec__9TskLoggeriiPv = 0x001E7F18; // type:func size:0x10
