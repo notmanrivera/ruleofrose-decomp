@@ -798,11 +798,7 @@ extern "C" void term__6MnuMap(MnuMap *arg0)
 
 // NON_MATCHING: 296/383 differ, 33 relocs differ (size 0x5FC, game 0x5E8), 163 edits
 #ifdef NON_MATCHING
-struct MapObjEnt {
-    int m_unk00;
-    int m_kind;
-    int m_pad[6];
-};
+#include "game/gamtrg.h"   // GamMapMarker
 struct MapVec4 {
     union {
         u_long128 q;
@@ -833,7 +829,7 @@ static inline void MapInitRotation(int game, u_long128 *dst) { *dst = *(u_long12
 static inline int MapInitEmpty(int scene, int x, int y, int mode, int res, MapInitMessage *text, int *height) { *text = *(MapInitMessage *)"N O     M A P"; *height = 0; return MapInitAlloc(scene, x, y, mode, res); }
 extern "C" void func_001949BC(MnuMap *self)
 {
-    struct { MapObjEnt list[0x80]; MapVec4 vector; int height; } stack;
+    struct { GamMapMarker list[0x80]; MapVec4 vector; int height; } stack;
     int game = (int)&D_007812C0;
     int mapObj = PBookMapObject(game);
     WrdRoom *info = func_0017EA44(&D_00298EE0, MapInitArea(game));
@@ -872,7 +868,7 @@ scan_next:
     int count = MapInitObjects(mapObj, entry->m_floor, stack.list);
     self->m_unk8DC = self->m_unk8CC = self->m_unk8D0 = self->m_unk8D8 = -100000.0f;
     if (!(self->m_flags & 0x01000000)) {
-        MapObjEnt *object = stack.list;
+        GamMapMarker *object = stack.list;
         for (int i = 0; i < count; ++i, ++object) {
                 int kind = object->m_kind;
                 if (kind == 1) {
