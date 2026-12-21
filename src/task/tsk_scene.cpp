@@ -65,8 +65,8 @@ extern "C" char *strncpy(char *, const char *, size_t);
 extern "C" char vtbl_15ScenePlaySingle[] asm("_vt$15ScenePlaySingle");
 extern "C" char vtbl_11PLScenePlay[] asm("_vt$11PLScenePlay");
 // Translated mechanically from m2c drafts: only what matches byte for byte.
-extern "C" int X_func_001F76E0(...) asm("func_001F76E0");
-extern "C" int X_func_001F7C0C(...) asm("func_001F7C0C");
+extern "C" int func_001F76E0(ScenePlaySingle *self);
+extern "C" void func_001F7C0C(ScenePlaySingle *self);
 
 extern "C" void func_001F7570(SceneVoice *self, int id, int vol, int pan, int arg4)
 {
@@ -118,10 +118,10 @@ extern "C" void ScenePlaySingle__vfunc_01(ScenePlaySingle *arg0, int arg1)
     }
 }
 
-extern "C" int func_001F76B0(int arg0)
+extern "C" int func_001F76B0(ScenePlaySingle *self)
 {
-    X_func_001F76E0();
-    X_func_001F7C0C(arg0);
+    func_001F76E0(self);
+    func_001F7C0C(self);
     return 0;
 }
 
@@ -300,7 +300,7 @@ int ScenePlay::exec(int, int, void *)
 {
     ScenePlay *self = this;
     for (int i = 0; i < self->m_unk30; i++) {
-        func_001F76B0((int)self->m_unk04[i]);
+        func_001F76B0(self->m_unk04[i]);
     }
     if (--self->m_unk34 <= 0) {
         return 1;

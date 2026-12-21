@@ -43,7 +43,7 @@ snd/sndman	0	3	0
 spr/sprtexture	0	7	0
 system/sysnowloading	0	4	0
 task/tsk_bg_load	1	0	0
-task/tsk_scene	0	9	0
+task/tsk_scene	0	7	0
 unk/001056E8	1	0	0
 unk/00106658	0	2	0
 unk/0010F3A4	2	0	0
