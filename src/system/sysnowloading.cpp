@@ -680,27 +680,14 @@ extern "C" int func_00206944()
 
 INCLUDE_ASM("asm/nonmatchings/system/sysnowloading", func_0020694C);
 
-// NON_MATCHING: 165/265 differ, 2 relocs differ (size 0x424, game 0x41C), 49 edits
-#ifdef NON_MATCHING
-extern "C" void loadingGetStick(int, float *, float *) asm("getStick__C6BedPadPfT1");
-extern "C" float loadingRightX(int) asm("getRightX__C6BedPad");
-extern "C" float loadingRightY(int) asm("getRightY__C6BedPad");
-inline unsigned short loadingPadBit(unsigned short value, int bit) { return (value >> bit) & 1; }
+static inline unsigned short loadingPadBit(unsigned short value, int bit) { return (value >> bit) & 1; }
 extern "C" unsigned int func_002076CC(unsigned int arg0, int arg1, int *arg2)
 {
     float x, y;
-    unsigned int result;
-    unsigned short buttonBits;
-    unsigned int fullBits;
-    bool condition;
-    register unsigned int bits PS2_REG("$3");
-    register float f0 PS2_REG("$f0");
-    register float f1 PS2_REG("$f1");
-    register float f2 PS2_REG("$f2");
-    register int base PS2_REG("$2") = (int)&D_006E9840;
-    int *padSlot = (int *)(base + offsetof(MagSystem, m_pad_ref));
-    loadingGetStick(*padSlot, &x, &y);
-    BedPad *pad = (BedPad *)*padSlot;
+    MagSystem *sys = &D_006E9840;
+    MagSystemPad *ref = &sys->m_pad_ref[0];
+    ref->m_pad->getStick(&x, &y);
+    BedPad *pad = ref->m_pad;
     int state = pad->m_dpadRepeat;
     switch (arg0) {
     case 0: return (pad->m_press >> 0) & 1;
@@ -727,102 +714,44 @@ extern "C" unsigned int func_002076CC(unsigned int arg0, int arg1, int *arg2)
     case 29: return (pad->m_repeat >> 14) & 1;
     case 30: return (pad->m_repeat >> 13) & 1;
     case 31: return (pad->m_repeat >> 15) & 1;
-    case 4: f1 = x; goto negative;
-    case 5: condition = y > 0.5f; goto conditionCheck;
-    case 6: condition = x > 0.5f; goto conditionCheck;
-    case 7: f1 = y;
-negative:
-        condition = f1 < -0.5f;
-conditionCheck:
-        result = 1;
-        if (condition) return result;
-        result = 0;
-        break;
+    case 4: return x < -0.5f;
+    case 5: return y > 0.5f;
+    case 6: return x > 0.5f;
+    case 7: return y < -0.5f;
     case 20: return (state >> 4) & 1;
     case 21: return (state >> 5) & 1;
     case 22: return (state >> 6) & 1;
     case 23: return (state >> 7) & 1;
     case 64: return (pad->m_press & arg1) == arg1;
     case 65: return (pad->m_trigger & arg1) == arg1;
-    case 66:
-        buttonBits = pad->m_press;
-        result = 1;
-        if (!loadingPadBit(buttonBits, 0)) {
-            fullBits = buttonBits;
-            result = 1;
-            if (!loadingPadBit(fullBits, 1)) {
-            result = 1;
-            if (!loadingPadBit(fullBits, 2)) {
-            result = 1;
-            if (!loadingPadBit(fullBits, 3)) {
-            result = 1;
-            if (!loadingPadBit(fullBits, 4)) {
-            result = 1;
-            if (!loadingPadBit(fullBits, 5)) {
-            result = 1;
-            if (!loadingPadBit(fullBits, 6)) {
-            result = 1;
-            if (!loadingPadBit(fullBits, 7)) {
-            result = 1;
-            if (!loadingPadBit(fullBits, 8)) {
-            result = 1;
-            if (!loadingPadBit(fullBits, 9)) {
-            result = 1;
-            if (!loadingPadBit(fullBits, 10)) {
-            result = 1;
-            if (!loadingPadBit(fullBits, 11)) {
-            result = 1;
-            if (!loadingPadBit(fullBits, 12)) {
-            result = 1;
-            if (!loadingPadBit(fullBits, 14)) {
-            result = 1;
-            if (!loadingPadBit(fullBits, 13)) {
-                bits = fullBits >> 15;
-                goto boolean;
-            }
-            }
-            }
-            }
-            }
-            }
-            }
-            }
-            }
-            }
-            }
-            }
-            }
-            }
+    case 66: {
+        unsigned short press = pad->m_press;
+        unsigned int bits;
+        if (loadingPadBit(press, 0) || loadingPadBit(bits = press, 1) || loadingPadBit(bits, 2) || loadingPadBit(bits, 3) || loadingPadBit(bits, 4) || loadingPadBit(bits, 5) || loadingPadBit(bits, 6) || loadingPadBit(bits, 7) || loadingPadBit(bits, 8) || loadingPadBit(bits, 9) || loadingPadBit(bits, 10) || loadingPadBit(bits, 11) || loadingPadBit(bits, 12) || loadingPadBit(bits, 14) || loadingPadBit(bits, 13) || loadingPadBit(bits, 15)) {
+            return 1;
         }
-        return result;
+        return 0;
+    }
     case 128:
         if (arg1 == 0) {
-            if (arg2) {
-                f0 = x;
-                f2 = 128.0f;
-                f1 = y;
-                f0 *= f2;
-                f1 *= f2;
-                arg2[0] = (int)f0;
-                arg2[1] = (int)f1;
+            if (arg2 != 0) {
+                register float scale PS2_REG("$f2") = 128.0f;
+                arg2[0] = (int)(x * scale);
+                arg2[1] = (int)(y * scale);
             }
         } else {
-            arg2[0] = (int)loadingRightX((int)pad) << 7;
-            arg2[1] = (int)loadingRightY(*padSlot) << 7;
+            arg2[0] = (int)pad->getRightX() << 7;
+            arg2[1] = (int)ref->m_pad->getRightY() << 7;
         }
-        result = 1; if (arg2[0]) return result;
-        bits = arg2[1];
-boolean:
-        result = 0;
-        if (bits != 0) { result = 1; }
-        break;
-    default: result = 0; break;
+        if (arg2[0] || arg2[1]) {
+            return 1;
+        }
+        return 0;
+    default:
+        return 0;
     }
-    return result;
+    return 0;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/system/sysnowloading", func_002076CC);
-#endif
 
 // NON_MATCHING: 278/404 differ, 11 relocs differ (size 0x650, game 0x624), 142 edits
 #ifdef NON_MATCHING
