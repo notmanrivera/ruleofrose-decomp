@@ -357,7 +357,7 @@ extern "C" void render__18MagLifeMenuSpecialP20tag_I3dRenderStage_s(MagMenuSp1 *
     }
 }
 
-extern "C" void func_0012E23C(MagMenuSp1 *self)
+extern "C" void __18MagLifeMenuSpecial(MagMenuSp1 *self)
 {
     int i;
 
@@ -543,7 +543,7 @@ INCLUDE_RODATA("asm/nonmatchings/mag/maglifemenusp", D_002ED0F8);
 
 INCLUDE_ASM("asm/nonmatchings/mag/maglifemenusp", render__19MagLifeMenuSpecial2P20tag_I3dRenderStage_s);
 
-extern "C" void func_0012EEF0(MagMenuSp2 *self)
+extern "C" void __19MagLifeMenuSpecial2(MagMenuSp2 *self)
 {
     int i;
 

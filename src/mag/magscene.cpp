@@ -1721,11 +1721,11 @@ public:
 
 struct MagMenuSp1 : public MagLifeMenuEx {
     unsigned char m_sp1_pad[0x80 - sizeof(MagLifeMenuEx)];
-    MagMenuSp1() asm("func_0012E23C");
+    MagMenuSp1() asm("__18MagLifeMenuSpecial");
 };
 struct MagMenuSp2 : public MagLifeMenuEx {
     unsigned char m_sp2_pad[0x70 - sizeof(MagLifeMenuEx)];
-    MagMenuSp2() asm("func_0012EEF0");
+    MagMenuSp2() asm("__19MagLifeMenuSpecial2");
 };
 
 extern "C" void func_0013580C(MagScene *self, int theNo)
