@@ -314,40 +314,24 @@ extern "C" void func_0013AB30(MagScene *scene, int theChara, int theCount, I3dDr
     }
 }
 
-// NON_MATCHING: 25/314 differ, 1 reloc differs (exact size 0x4E8), 25 edits
+// NON_MATCHING: 13/314 differ, 11 edits
 #ifdef NON_MATCHING
-extern "C" void *func_0021DD10(void *, void *, float (*)[4], int, const void *, int, int, void *);
-extern "C" void *func_0021E1D8(void *, void *, float (*)[4], int, const void *, const void *, void *);
+#include "mag/magscenecamera.h"
+extern "C" void *func_0021DD10(void *, I3dRenderStage *, const I3dMatrix *, int, const I3dVector *, const I3dVector *, const I3dVector *, const unsigned char *);
+extern "C" unsigned long long *func_0021E1D8(unsigned long long *, I3dRenderStage *, const I3dMatrix *, int, const I3dVector, const I3dVector *, const unsigned char *);
 extern "C" void func_00134698(MagScene *, int);
-extern "C" int func_002230E8(void *, int, const float *, int, void *);
-extern "C" int func_00222F88(void *, const void *, const void *, void *);
-extern "C" int func_00223050(void *, int, const float *, float);
+extern "C" int func_002230E8(I3dRenderStage *, const I3dMatrix, const I3dVector, const I3dVector, const I3dVector);
+extern "C" int func_00222F88(I3dRenderStage *, const I3dVector, const I3dVector, const I3dVector);
+extern "C" int func_00223050(I3dRenderStage *, const I3dMatrix, const I3dVector, float);
 extern const float D_002EE190[4];
 extern const char D_002EE1A0[];
 extern const float D_002EE1C0[4];
 extern float D_006646F0[][256][4];
-struct MagScenePathData {
-    unsigned char m_pos_num;
-    unsigned char m_pad01[0x2F];
-    struct {
-        float m_x;
-        float m_y;
-        float m_z;
-        float m_w;
-    } m_pos[1];
-};
-struct MagSceneMapEntry {
-    unsigned char m_pad00[0x4F0];
-    int m_unk1A0;
-    int m_unk1A4;
-    int m_path_num;
-    MagScenePathData **m_path;
-    unsigned char m_pad500[0x20];
-};
-struct MagSceneMapView {
-    unsigned char m_pad00[0x29540];
-    MagSceneMapEntry m_map[4];
-};
+static inline const DogVector &pathVertex(int byteOffset, const DogVector *vertices)
+{
+    return *(const DogVector *)(byteOffset + (const char *)vertices);
+}
+
 extern "C" void func_0013AD24(MagScene *scene, I3dRenderStage *arg1)
 {
     int i;
@@ -373,11 +357,11 @@ extern "C" void func_0013AD24(MagScene *scene, I3dRenderStage *arg1)
                 break;
             case 1:
                 ((scene->m_strip[i].m_sub.m_count > 0) ? (void)0 : ror_assert(D_002EDFD0, 0x636, "m_strip[i].m_count > 0"));
-                pkt = func_0021DD10(pkt, arg1, mat, scene->m_strip[i].m_sub.m_count, 0, scene->m_strip[i].m_unk00_i, scene->m_strip[i].m_sub.m_unk00, 0);
+                pkt = func_0021DD10(pkt, arg1, &mat, scene->m_strip[i].m_sub.m_count, 0, (const I3dVector *)scene->m_strip[i].m_unk00_i, (const I3dVector *)scene->m_strip[i].m_sub.m_unk00, 0);
                 break;
             case 2:
                 ((scene->m_strip[i].m_sub.m_count > 0) ? (void)0 : ror_assert(D_002EDFD0, 0x642, "m_strip[i].m_count > 0"));
-                pkt = func_0021E1D8(pkt, arg1, mat, scene->m_strip[i].m_sub.m_count, &scene->m_strip[i].m_unk00, (void *)scene->m_strip[i].m_sub.m_unk00, 0);
+                pkt = func_0021E1D8((unsigned long long *)pkt, arg1, &mat, scene->m_strip[i].m_sub.m_count, &scene->m_strip[i].m_unk00, (const I3dVector *)scene->m_strip[i].m_sub.m_unk00, 0);
                 break;
             }
             if (scene->m_strip[i].m_sub.m_unk08 > 0) {
@@ -390,44 +374,45 @@ extern "C" void func_0013AD24(MagScene *scene, I3dRenderStage *arg1)
         for (i = 0; i < 0x2000; i++) {
             switch (scene->m_strip[i].m_sub.m_unk0E) {
             case 3:
-                func_002230E8(arg1, scene->m_strip[i].m_sub.m_unk04, D_002EE190, scene->m_strip[i].m_sub.m_unk00, &scene->m_strip[i]);
+                func_002230E8(arg1, (const float (*)[4])scene->m_strip[i].m_sub.m_unk04, D_002EE190, (const float *)scene->m_strip[i].m_sub.m_unk00, &scene->m_strip[i].m_unk00);
                 break;
             case 4: {
                 float (*v)[4] = (float (*)[4])scene->m_strip[i].m_sub.m_unk00;
-                func_00222F88(arg1, v, v + 1, &scene->m_strip[i]);
+                func_00222F88(arg1, v[0], v[1], &scene->m_strip[i].m_unk00);
                 break;
             }
             case 5:
-                func_00223050(arg1, scene->m_strip[i].m_sub.m_unk04, D_002EE190, scene->m_strip[i].m_unk00);
+                func_00223050(arg1, (const float (*)[4])scene->m_strip[i].m_sub.m_unk04, D_002EE190, scene->m_strip[i].m_unk00);
                 break;
             }
         }
     }
-    if (*(int *)scene->m_unk022B4 != 0) {
+    if (scene->m_unk022B4_i != 0) {
         func_00223228(arg1, func_00223270(arg1));
         void *pkt = func_00223298(arg1, 0.0f);
         for (i = 0; i < 4; i++) {
-            MagSceneMapEntry *e = &((MagSceneMapView *)scene)->m_map[i];
-            if (e->m_unk1A0 >= 0 && e->m_unk1A4 != 0) {
+            MagSceneMapModels *e = &((MagSceneMapGroupArray *)&scene->m_unk29540)->m_groups[i];
+            if (e->m_unk4F0 >= 0 && e->m_unk4F4 != 0) {
                 for (int k = 0; k < e->m_path_num; k++) {
                     ((e->m_path[k] != 0) ? (void)0 : ror_assert(D_002EDFD0, 0x694, D_002EE1A0));
                     if (e->m_path[k]->m_pos_num >= 2) {
-                        if (*(int *)scene->m_unk022B4 == 1) {
+                        if (scene->m_unk022B4_i == 1) {
                             for (int j = 0; j < e->m_path[k]->m_pos_num; j++) {
-                                D_006646F0[k][j][0] = e->m_path[k]->m_pos[j].m_x;
-                                D_006646F0[k][j][1] = e->m_path[k]->m_pos[j].m_y;
-                                D_006646F0[k][j][2] = e->m_path[k]->m_pos[j].m_z;
+                                register int vertexOffset PS2_REG("$5") = j * sizeof(DogVector);
+                                D_006646F0[k][j][0] = pathVertex(vertexOffset, e->m_path[k]->m_pos).m_x;
+                                D_006646F0[k][j][1] = pathVertex(vertexOffset, e->m_path[k]->m_pos).m_y;
+                                D_006646F0[k][j][2] = pathVertex(vertexOffset, e->m_path[k]->m_pos).m_z;
                                 D_006646F0[k][j][3] = 1.0f;
                             }
                         }
-                        pkt = func_0021E1D8(pkt, arg1, 0, e->m_path[k]->m_pos_num, D_002EE1C0, D_006646F0[k], 0);
+                        pkt = func_0021E1D8((unsigned long long *)pkt, arg1, 0, e->m_path[k]->m_pos_num, D_002EE1C0, D_006646F0[k], 0);
                     }
                 }
             }
         }
         func_002232F0(arg1, (unsigned long long *)pkt);
-        if (*(int *)scene->m_unk022B4 == 1) {
-            *(int *)scene->m_unk022B4 = 2;
+        if (scene->m_unk022B4_i == 1) {
+            scene->m_unk022B4_i = 2;
         }
     }
 }

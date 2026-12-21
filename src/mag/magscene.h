@@ -94,12 +94,17 @@ struct MagUnk29890 {
 STATIC_ASSERT(sizeof(MagUnk29890) == 0x520, MagUnk29890_size);
 
 // One complete map entry. The legacy m_map_data view starts at m_model2.
+struct MagCamPathData;
 struct MagSceneMapModels {
     unsigned char m_unk00[0x10];
     DogModel m_model0;
     DogModel m_model1;
     DogModel m_model2;
-    unsigned char m_unk4F0[0x30];
+    int m_unk4F0;                   // +0x4F0
+    int m_unk4F4;                   // +0x4F4
+    int m_path_num;                 // +0x4F8
+    MagCamPathData **m_path;        // +0x4FC
+    unsigned char m_unk500[0x20];
 };
 STATIC_ASSERT(sizeof(MagSceneMapModels) == 0x520, MagSceneMapModels_size);
 
@@ -352,7 +357,10 @@ public:
     float m_opt_ambient_extra;      // +0x022A8
     int m_pc_type;                  // +0x022AC
     float m_shadow_fade;            // +0x022B0
-    unsigned char m_unk022B4[4];
+    union {
+        unsigned char m_unk022B4[4];
+        int m_unk022B4_i;           // +0x022B4
+    };
     int m_unk022B8;                 // +0x022B8
     int m_dbg_window[4];            // +0x022BC
     int m_unk022CC;                 // +0x022CC
