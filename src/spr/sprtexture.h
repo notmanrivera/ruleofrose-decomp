@@ -43,10 +43,10 @@ struct S2dCineSco : public MagLife {
     MagSystem *m_system;               // +0x928
 
     S2dCineSco();
-    virtual ~S2dCineSco() asm("S2dCineSco__vfunc_01");
-    virtual void live() asm("S2dCineSco__vfunc_02");
+    virtual ~S2dCineSco();
+    virtual void live();
     virtual const char *getName() { return 0; }
-    virtual void render(tag_I3dRenderStage_s *) asm("S2dCineSco__vfunc_06");
+    virtual void render(tag_I3dRenderStage_s *);
 };
 
 struct S2dBg : public MagLife {
@@ -62,10 +62,10 @@ struct S2dBg : public MagLife {
     unsigned int m_loadState;          // +0x93C
 
     S2dBg();
-    virtual ~S2dBg() asm("S2dBg__vfunc_01");
-    virtual void live() asm("S2dBg__vfunc_02");
+    virtual ~S2dBg();
+    virtual void live();
     virtual const char *getName() { return 0; }
-    virtual void render(tag_I3dRenderStage_s *) asm("S2dBg__vfunc_06");
+    virtual void render(tag_I3dRenderStage_s *);
 };
 
 struct S2dMes : public MagLife {
@@ -85,9 +85,9 @@ struct S2dMes : public MagLife {
     int m_unk94C;                      // +0x94C
 
     S2dMes();
-    virtual ~S2dMes() asm("S2dMes__vfunc_01");
-    virtual void live() asm("S2dMes__vfunc_02");
-    virtual void render(tag_I3dRenderStage_s *) asm("S2dMes__vfunc_06");
+    virtual ~S2dMes();
+    virtual void live();
+    virtual void render(tag_I3dRenderStage_s *);
     void setMessageSpriteDispOn_(int a, int b, bool c = true);
     void setMessageSpriteStdPoint(int a, int b, int c, int d);
     void setMessageSpriteOffPoint(int a, int b, int c);

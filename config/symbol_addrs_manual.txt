@@ -1888,3 +1888,15 @@ liveExec__10EffBreath2 = 0x0016EB98; // type:func size:0x228
 renderMain__13EffSteam2PrimPQ24Eff011RENDERPARAMPC20tag_I3dPacketEntry_sP17tag_I3dUnion128_t = 0x00179ED0; // type:func size:0x3EC
 // name: Duet 2026-12 (slot 2 of Eff0; parameter type Eff0Arg is ours)
 init__9EffWater1P7Eff0Arg = 0x0017A9C8; // type:func size:0x294
+// S2dCineSco, S2dBg, S2dMes: MagLife slots 1 (destructor), 2 (live) and 6
+// (render), named as in MagLifeWindow (render__13MagLifeWindowP20tag_I3dRenderStage_s)
+// and every MagLife's live
+_$_10S2dCineSco = 0x00190AD4; // type:func size:0x8C
+live__10S2dCineSco = 0x00190C04; // type:func size:0x1C
+render__10S2dCineScoP20tag_I3dRenderStage_s = 0x00190C20; // type:func size:0x24
+_$_5S2dBg = 0x00190FC8; // type:func size:0x8C
+live__5S2dBg = 0x001910D8; // type:func size:0x28
+render__5S2dBgP20tag_I3dRenderStage_s = 0x00191100; // type:func size:0x24
+_$_6S2dMes = 0x001914FC; // type:func size:0x8C
+live__6S2dMes = 0x00191684; // type:func size:0x1C
+render__6S2dMesP20tag_I3dRenderStage_s = 0x001916A0; // type:func size:0x24
