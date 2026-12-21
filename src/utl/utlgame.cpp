@@ -2,7 +2,6 @@
 #include "include_asm.h"
 #include "emy/emy.h"
 #include "game/gamsnd.h"
-extern "C" int X_ror_assert(...) asm("ror_assert");
 extern const char D_002E5728[];
 extern const char D_002E5878[];
 extern int D_007A329C;
@@ -112,12 +111,8 @@ extern "C" unsigned long long X_func_0010315C(float *theOut, int theA) asm("func
 extern "C" int func_001D1A48(int arg0);
 extern "C" void func_001D1C80(GamMan *theGamMan, int theA, int theB, int *theOut);
 extern "C" void func_001C7E40(GamMan *theGamMan, int theA, int theB);
-static inline GamUnqMan *gamSub22220() { GamMan *g = &D_007812C0; return (GamUnqMan *)((char *)g + 0x22220); }
-struct GameFlags {
-    int m_unk00;
-    int m_flags;
-};
-extern GameFlags *D_007B2060;
+static inline GamUnqMan *gamSub22220() { GamMan *g = &D_007812C0; return g->getUnqMan(); }
+#include "game/gamflags.h"
 struct TblSound {
     int m_oid;
     int m_alias;
@@ -127,7 +122,7 @@ struct TblSound {
 extern TblSound tbl_sound[] asm("D_002E6978");
 extern "C" void func_001026B0(int theN, int theFade, EffVec4 *thePos);   // utl/utlgame.h
 extern "C" int func_001025C0(unsigned int theN);
-static inline char *getSnd(GamMan *g) { return (char *)g + 0x18E00; }
+static inline char *getSnd(GamMan *g) { return (char *)g->m_snd; }
 extern "C" void func_001F97C8(int theOID, int theFade);
 extern "C" int func_0010423C(int theMin, int theMax);
 extern "C" int func_0010315C(void *theOut, int theA);
@@ -811,7 +806,7 @@ extern "C" int func_00103DE4()
         return 0;
     }
     func_001C6A40(g, 0x100000);
-    *(int *)((char *)g + 0x21F48) |= 0x400;
+    g->m_sysFlg |= 0x400;
     return 1;
 }
 
@@ -821,7 +816,7 @@ extern "C" int func_00103E4C()
 
     temp_s0 = D_007A32CC;
     if (temp_s0 >= 0x80) {
-        X_ror_assert(D_002E5728, 0x4D9, D_002E5878);
+        ror_assert(D_002E5728, 0x4D9, D_002E5878);
     }
     return temp_s0;
 }
@@ -833,7 +828,7 @@ extern "C" int func_00103E94()
 
     temp_s0 = D_007A329C;
     if (temp_s0 >= 0x80) {
-        X_ror_assert(D_002E5728, 0x4E3, D_002E5878);
+        ror_assert(D_002E5728, 0x4E3, D_002E5878);
     }
     return temp_s0;
 }
