@@ -1914,3 +1914,4 @@ render__14MagLifeMenuMcdP20tag_I3dRenderStage_s = 0x0012D37C; // type:func size:
 render__16MagLifeMenuPBookP20tag_I3dRenderStage_s = 0x0012D4FC; // type:func size:0x30
 render__14MagLifeMenuNowP20tag_I3dRenderStage_s = 0x0012D570; // type:func size:0x1C
 render__18MagLifeMenuBoard3DP20tag_I3dRenderStage_s = 0x0012D788; // type:func size:0x240
+render__18MagLifeMenuSpecialP20tag_I3dRenderStage_s = 0x0012DDA4; // type:func size:0x498

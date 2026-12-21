@@ -240,7 +240,7 @@ INCLUDE_RODATA("asm/nonmatchings/mag/maglifemenusp", D_002ED0B0);
 
 INCLUDE_RODATA("asm/nonmatchings/mag/maglifemenusp", D_002ED0C0);
 
-extern "C" void MagLifeMenuSpecial__vfunc_06(MagMenuSp1 *self, void *theRenderStage)
+extern "C" void render__18MagLifeMenuSpecialP20tag_I3dRenderStage_s(MagMenuSp1 *self, void *theRenderStage)
 {
     DogActor *actor[5];
     int i;
