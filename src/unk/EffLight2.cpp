@@ -411,7 +411,7 @@ extern "C" int func_001733CC(EffFoot1Prim *self, EffRenderParam *arg1, int arg2,
     scale.y = size;
     scale.x = size;
     v.y = vY - half;
-    func_0016FF78(&v, &v, mat.m[3], distance);
+    func_0016FF78(&v.x, &v.x, mat.m[3], distance);
     func_00237A40(&mat, &mat, &scale);
     *(EffVec4A8 *)mat.m[3] = v;
     effApplyAmbient(&color.x);
@@ -675,7 +675,7 @@ extern "C" int func_0022B350(tag_I3rRoot_s *);
 extern "C" int EffGeneric1__vfunc_02(EffGeneric1 *selfArg, EffGeneric1Arg *arg)
 {
     register EffGeneric1 *self PS2_REG("$17") = selfArg;
-    int result = X_init__4Eff0P7Eff0Arg(self, arg);
+    int result = init__4Eff0P7Eff0Arg(self, arg);
     if (result != 0) {
         BedPfh pfh;
         DogTexInfo *tex = (DogTexInfo *)(&D_00298E08->m_tex_info);
@@ -1106,7 +1106,7 @@ extern "C" int EffLight1__vfunc_08(EffLight1 *self, EffRenderParam *arg1, int ar
     }
     color.w *= (float)((((unsigned int)self->m_frame / 3) & 1) * 8 + 0x40) * 0.0078125f;
     if (flags & 0x8000) {
-        func_0016AE00(&color, func_0016FF18((int)&((MagScene *)D_00298E08)->m_soundTransform, &self->m_pos));
+        func_0016AE00((EffVec3 *)&color, func_0016FF18(&((MagScene *)D_00298E08)->m_soundTransform, &self->m_pos));
     }
     func_0016FF78((float *)&vec, (const float *)&self->m_pos, mat.m[3], self->m_unk60);
     func_00237A40(&mat, &mat, &scale);
@@ -1473,7 +1473,7 @@ extern "C" int EffFindItem1__vfunc_08(EffFindItem1 *self, EffRenderParam *arg1, 
     *(long long *)&scale.x = scaleLow;
     *(long long *)&mat.m[3][2] = pair;
     *(long long *)&scale.z = scaleHigh;
-    func_0016FF78(out, &effect->m_pos, mat.m[3], bias);
+    func_0016FF78((float *)out, (const float *)&effect->m_pos, mat.m[3], bias);
     func_00237A40(&mat, &mat, &scale);
     EffVec4A8 color = D_002F2A70;
     return func_0021E688(func_0021E690(func_0021E428(s3, &mat), &vec, &color));
