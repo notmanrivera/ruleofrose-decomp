@@ -1874,3 +1874,5 @@ __13TskBGLoadAreaPCcii = 0x001FCEF8; // type:func size:0x74
 __12TskBGLoadMapiPPv = 0x001FD200; // type:func size:0x64
 // constructor of MnuPBook (unk/MnuPBook.cpp)
 __8MnuPBook = 0x00196A9C; // type:func size:0x90
+// constructor of MnuDiary (unk/MnuDiary.cpp)
+__8MnuDiary = 0x00198720; // type:func size:0x90

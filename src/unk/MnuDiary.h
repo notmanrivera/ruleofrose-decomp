@@ -43,7 +43,7 @@ struct MnuDiary : public MnuBase {
     int *m_texPageMap;                  // +0x8B8 (19 ints)
 
     void vfunc01();
-    MnuDiary() asm("func_00198720");
+    MnuDiary();
     void init(int);
     void term();
 
