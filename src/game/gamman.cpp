@@ -1943,7 +1943,8 @@ extern "C" void func_001C65E8(GamMan *arg0, int arg1)
             }
         }
         if (arg0->m_pcEquipItemChrID != -1) {
-            (D_006FE6A0 + arg0->m_pcEquipItemChrID)->setHide(false);
+            register DogActor *base PS2_REG("$4") = &D_006FE6A0[0];
+            base[arg0->m_pcEquipItemChrID].setHide(false);
         }
         func_001C6A04(arg0);
         func_001C687C(arg0, arg0->m_pcOid);
