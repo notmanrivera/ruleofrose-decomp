@@ -452,4 +452,31 @@ extern "C" void func_001CB5D8(GamMan *self, int kind, void *data);
 // +0x190 and +0x194 agree and m_sysFlg's 0x8000 is clear (unk/001D3B44.cpp).
 extern "C" int func_001D44E4(GamMan *self);
 
+// Called with an item uid and 0 (unk/EventTestTask.cpp, utl/utlgame.cpp).
+extern "C" void func_001C7E40(GamMan *self, int theItemUid, int theFlag);
+
+// 1 + the slot of the held ammo item with the fewest left for the equipped weapon
+// (0xA3E or 0xA43), or 0; *theCount, when given, gets how many slots match.
+extern "C" int func_001C8604(GamMan *self, int *theCount);
+
+extern "C" void func_001D0EFC(GamMan *self, ACHRstat *theActor, float theDist, int theMode);
+
+// func_001D84A8 / func_001D84B0 (game/gamstat.cpp) return 1 / 0 and ignore the GamMan they are given
+extern "C" int func_001D84A8(GamMan *self);
+
+extern "C" int func_001D84B0(GamMan *self);
+
+// Per map model, 0x520 bytes apart: hide is set from the map script's
+// show/hide flags (game/gamman.cpp) and by the loading screen
+// (system/sysnowloading.cpp, model 0).
+struct MapModelHide {
+    int hide;
+    unsigned char m_pad04[0x51C];   // +0x04..+0x51F
+};
+extern MapModelHide D_00725410[];
+
+// Shows theText in a TskMsgMan task (replacing the one in m_msgTaskID) in
+// the window m_unk22280 for theTime frames (most callers pass 0xB4).
+extern "C" void func_001CF854(GamMan *self, const char *theText, int theArg, int theTime);
+
 #endif

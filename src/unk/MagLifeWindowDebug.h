@@ -4,6 +4,24 @@
 #ifndef UNK_MAGLIFEWINDOWDEBUG_H
 #define UNK_MAGLIFEWINDOWDEBUG_H
 
+// The scene's view rectangles as func_00143D7C and func_00143FD0 see them:
+// a MagScene (from +0x2AAE0) whose rect moves to a new value, at once or over
+// unk64 frames (unk60 counts them).
+struct HfmRect3 { float f[8]; } __attribute__((aligned(8)));
+struct HfmObj3 {
+    char pad[0x2AAE0];
+    HfmRect3 prev;                  // +0x2AAE0
+    HfmRect3 pad2;                  // +0x2AB00
+    HfmRect3 saved;                 // +0x2AB20
+    HfmRect3 rect;                  // +0x2AB40
+    int unk60;                      // +0x2AB60
+    int unk64;                      // +0x2AB64
+};
+
+// Sets theScene's rect to *theRect: at once when theFrames <= 0, otherwise
+// from the current one over theFrames frames.
+extern "C" void func_00143D7C(HfmObj3 *theScene, HfmRect3 *theRect, int theFrames);
+
 // func_0012A71C
 extern "C" void func_00144308(int theArg);
 

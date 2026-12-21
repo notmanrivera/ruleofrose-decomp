@@ -65,7 +65,6 @@ extern "C" void func_001CC970(GamMan *, int);
 extern "C" void func_001CEA44(GamMan *, int);
 extern "C" void func_001CF6BC(GamMan *, int, int *);
 extern "C" void func_001CF7D0(GamMan *, const GamMsgRect *);
-extern "C" void func_001CF854(GamMan *, int, int, int);
 extern "C" void func_001CF95C(GamMan *);
 extern "C" void func_001CFA5C(GamMan *, int, int, int, int, int);
 extern "C" int func_001D1C80(GamMan *, unsigned int, int, void *);
@@ -119,7 +118,6 @@ extern const unsigned int D_002FF8C0[4];
 extern void *D_002D90A8[];
 extern int D_002D90E8;
 extern BedMemory D_006E9800;
-extern int D_00725410;
 
 extern "C" void func_00204BF8()
 {
@@ -485,10 +483,10 @@ extern "C" int func_00205928(int arg0, int arg1, int arg2)
             var_v1[0] = 0;
             var_v1[1] = 0;
         }
-        func_001CF854(&D_007812C0, arg1, 0, 0xB4);
+        func_001CF854(&D_007812C0, (const char *)arg1, 0, 0xB4);
         break;
     case 2:
-        func_001CF854(&D_007812C0, arg1, arg2, 0xB4);
+        func_001CF854(&D_007812C0, (const char *)arg1, arg2, 0xB4);
         break;
     case 3:
         func_001CFA5C(&D_007812C0, arg1, -1, -1, -1, -1);
@@ -497,7 +495,7 @@ extern "C" int func_00205928(int arg0, int arg1, int arg2)
         (*(int *)&D_007A3898) = arg1;
         break;
     case 5:
-        func_001CF854(&D_007812C0, arg1, 0, arg2);
+        func_001CF854(&D_007812C0, (const char *)arg1, 0, arg2);
         break;
     case 10:
         func_001CF6BC(&D_007812C0, 1, (int *)arg1);
@@ -568,7 +566,7 @@ extern "C" int func_00206614(int arg0, int arg1)
     case 0:
         break;
     case 1:
-        D_00725410 = (arg1 == 0);
+        D_00725410[0].hide = (arg1 == 0);
         break;
     }
     return 0;

@@ -326,7 +326,6 @@ extern void *nagaLoadFile(const char *theName);
 extern "C" void func_001357B0(MagScene *, int, int);
 extern "C" int func_001C9C1C(GamMan *, unsigned int, int);
 extern "C" void func_001CD044(GamMan *, int, int, int, int, int);
-extern "C" int func_001C7E40(GamMan *, int, int);
 extern "C" void func_001C82F8(GamMan *, unsigned short, int);
 extern "C" void func_00217BEC(EventTestTask *self, int arg1);
 extern "C" void func_00217CAC(EventTestTask *self, int arg1, int arg2, int arg3);

@@ -110,7 +110,6 @@ extern "C" int X_func_001033F0(int theA) asm("func_001033F0");
 extern "C" unsigned long long X_func_0010315C(float *theOut, int theA) asm("func_0010315C");
 extern "C" int func_001D1A48(int arg0);
 extern "C" void func_001D1C80(GamMan *theGamMan, int theA, int theB, int *theOut);
-extern "C" void func_001C7E40(GamMan *theGamMan, int theA, int theB);
 static inline GamUnqMan *gamSub22220() { GamMan *g = &D_007812C0; return g->getUnqMan(); }
 #include "game/gamflags.h"
 struct TblSound {

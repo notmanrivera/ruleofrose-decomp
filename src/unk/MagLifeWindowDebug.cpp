@@ -3,16 +3,6 @@
 #include "mag/magsystem.h"
 #include "mag/maglifebwn.h"
 #include "unk/MagLifeWindowDebug.h"
-struct HfmRect3 { float f[8]; } __attribute__((aligned(8)));
-struct HfmObj3 {
-    char pad[0x2AAE0];
-    HfmRect3 prev;
-    HfmRect3 pad2;
-    HfmRect3 saved;
-    HfmRect3 rect;
-    int unk60;
-    int unk64;
-};
 extern int D_002EF418[];
 struct HfmRect { float f[8]; } __attribute__((aligned(8)));
 struct HfmObj { char pad[0x2AB40]; HfmRect rect; };
@@ -25,7 +15,6 @@ static inline int check_001D19A8(int arg0, int d)
     return ret;
 }
 extern int _vt$7HfmMain;
-extern "C" void func_00143D7C(HfmObj3 *, HfmRect3 *, int);
 struct HfmSub { u_long64 a; u_long64 b; };
 struct HfmLocal { HfmSub sub; float f[4]; };
 struct m2c_v200_10_i { char pad[512]; virtual void v1(); virtual int call(); };
@@ -64,7 +53,7 @@ extern "C" void func_00143D3C(int arg0, HfmSub *arg1, int arg2, float f0, float 
 
 extern "C" void func_00143D7C(HfmObj3 *arg0, HfmRect3 *arg1, int arg2)
 {
-    HfmRect3 *p = (HfmRect3 *)((int)arg0 + 0x2AB40);
+    HfmRect3 *p = &arg0->rect;
 
     if (arg2 > 0) {
         arg0->saved = arg0->prev;

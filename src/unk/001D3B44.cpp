@@ -9,6 +9,7 @@
 #include "sdk/stddef.h"
 #include "sdk/math.h"
 #include "sdk/string.h"
+#include "unk/001D3B44.h"
 extern "C" ObjStat *func_001D2D00(GamMan *, unsigned int) ASM_NOTHROW;
 extern "C" int func_001330F4(MagScene *, int) ASM_NOTHROW;
 extern "C" void func_001C7D04(GamMan *, int) ASM_NOTHROW;
@@ -33,16 +34,6 @@ struct Scene4370 {
 struct Sys4440 {
     unsigned char m_pad00[0xDC24];
     int m_unkDC24;
-};
-struct StatOut544C {
-    int m_unk00;
-    int m_unk04;
-    int m_unk08;
-    int m_unk0C;
-    unsigned int m_unk10;
-    int m_unk14;
-    int m_unk18;
-    int m_unk1C;
 };
 struct BufC0_544C {
     char m_data[0xC0];
@@ -147,7 +138,6 @@ extern "C" int func_001D1D5C(GamMan *, unsigned int, int, void *) ASM_NOTHROW;
 #define M2C_FIELD(expr, type, offset) (*(type)((char *)(expr) + (offset)))
 // Translated mechanically from m2c drafts: only what matches byte for byte.
 extern "C" int func_0013FB3C(...);
-extern "C" int func_001D0EFC(...);
 extern "C" int getObjStat__6GamManUi(...);
 extern "C" int func_001D9F08(...);
 extern "C" int func_001DA740(...);

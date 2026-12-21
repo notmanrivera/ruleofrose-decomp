@@ -33,7 +33,6 @@ extern unsigned short D_007A34CC;
 extern short D_007A32CC;
 extern "C" int func_001C898C(GamMan *);
 extern "C" void func_001C899C(GamMan *);
-extern "C" int func_001C8604(GamMan *, int);
 extern "C" int func_001D56F4(GamMan *, u_long128 *, int *);
 
 extern "C" int func_0011C464(MagLifePC *self)
@@ -324,7 +323,6 @@ extern "C" int func_0011CBF4(MagLifePC *self, int theA)
 
 
 extern "C" void func_001D1C80(GamMan *theGamMan, int theA, int theB, int *theOut);
-extern "C" void func_001C7E40(GamMan *theGamMan, int theA, int theB);
 extern "C" void func_001D4540(GamMan *theGamMan);
 // The pointer at +0xDC1C of the object at D_007A4440, reached the way an
 // inline method would (see gamSub22220).

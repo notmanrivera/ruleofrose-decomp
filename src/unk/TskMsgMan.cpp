@@ -16,6 +16,8 @@
 #include "unk/S2dMan.h"
 #include "snd/sndman.h"
 #include "msg/msgman.h"
+#include "unk/001D3B44.h"
+#include "unk/MagLifeWindowDebug.h"
 extern "C" int func_001913C4(S2dBg *, int, const char *);
 extern "C" void func_0019143C(S2dBg *, int, int);
 extern "C" void func_00191478(S2dBg *, int, int);
@@ -150,7 +152,6 @@ static inline void resume_v2(unsigned int no, MagSystem *sys)
     func_00191F98(s, 0xC);
     func_00191F98(s, 0xD);
 }
-extern "C" int func_00143D7C(int, float *, int);
 extern DogActor D_006FE6A0[];
 extern const char D_002FE698[];
 extern const char D_002FE6A8[];
@@ -393,11 +394,10 @@ extern "C" int func_001EAA38(TskMoveTypeGen *arg0)
 // NON_MATCHING: 33/55 differ, 5 relocs differ (size 0xDC, game 0xE4), 16 edits
 #ifdef NON_MATCHING
 extern "C" int X_func_00260110(const char *, ...) asm("scePrintf");
-extern "C" int Xiiuii_func_001D544C(int, unsigned int, int, int) asm("func_001D544C");
 
 extern "C" int func_001EAB54(int arg0)
 {
-    int out[8];
+    StatOut544C out;
     int temp_s1;
 
     temp_s1 = arg0 + 0x30;
@@ -406,9 +406,9 @@ extern "C" int func_001EAB54(int arg0)
             return 0;
         }
     }
-    if (Xiiuii_func_001D544C((int)&D_007812C0, M2C_FIELD(arg0, unsigned int *, 8), (int)out, 0) != 0) {
+    if (func_001D544C(&D_007812C0, M2C_FIELD(arg0, unsigned int *, 8), &out, 0) != 0) {
         *(u_long128 *)temp_s1 = *(u_long128 *)(arg0 + 0x90);
-        X_func_00260110(D_002FDBF0, out[4]);
+        X_func_00260110(D_002FDBF0, out.m_unk10);
         return 0;
     }
     sceVu0AddVector((float *)temp_s1, (float *)temp_s1, (const float *)(arg0 + 0x50));
@@ -633,22 +633,21 @@ void TskMoveTypeRound::term()
 
 // NON_MATCHING: 114/125 differ, 7 relocs differ (size 0x1F4, game 0x200), 27 edits
 #ifdef NON_MATCHING
-extern "C" int func_001D544C(GamMan *, unsigned int, void *, int);
 extern "C" void func_001D8A8C(ObjStat *, float *);
 extern "C" int scePrintf(const char *, ...);
 extern "C" int TskMoveTypeRound__vfunc_04(TskMoveTypeRound *arg0)
 {
-    int out[8];
+    StatOut544C out;
 
     (arg0->*(arg0->m_func))();
     float *pos = arg0->m_pos.f;
-    int hit = func_001D544C(&D_007812C0, arg0->m_oid, out, 0);
+    int hit = func_001D544C(&D_007812C0, arg0->m_oid, &out, 0);
     u_long128 *prev = (u_long128 *)&arg0->m_prevPos;
     ObjStat *obj = arg0->m_obj;
     float *rot = arg0->m_rot.f;
     if ((hit != 0 && obj->checkFlg(0x40)) ||
         func_001D8ADC(obj, pos) == 0) {
-        scePrintf(D_002FDBF0, out[4]);
+        scePrintf(D_002FDBF0, out.m_unk10);
         if (!(arg0->m_unk18 & 1)) {
             arg0->m_obj->setFlg(0x1000);
         }
@@ -1247,11 +1246,10 @@ extern "C" int func_001ECBE0(TskMoveSectaFindPath *arg0)
 // NON_MATCHING: 39/60 differ, 5 relocs differ (size 0xF0, game 0xE8)
 #ifdef NON_MATCHING
 extern "C" int X_func_00260110(const char *fmt, ...) asm("scePrintf");
-extern "C" int Xiiuii_func_001D544C(int a, unsigned int b, int c, int d) asm("func_001D544C");
 extern "C" int func_001ECDD4(TskMoveSectaFindPath *arg0)
 {
 
-    int out[8];
+    StatOut544C out;
     TskVec4 *pos = &arg0->m_pos;
 
     if ((arg0->m_unk2A8 & 1) != 0) {
@@ -1259,9 +1257,9 @@ extern "C" int func_001ECDD4(TskMoveSectaFindPath *arg0)
             return 0;
         }
     }
-    if (Xiiuii_func_001D544C((int)&D_007812C0, arg0->m_oid, (int)out, 0) != 0) {
+    if (func_001D544C(&D_007812C0, arg0->m_oid, &out, 0) != 0) {
         *pos = arg0->m_prevPos;
-        X_func_00260110(D_002FDBF0, out[4]);
+        X_func_00260110(D_002FDBF0, out.m_unk10);
         return 0;
     }
     sceVu0AddVector((float *)pos, (float *)pos, (const float *)&arg0->m_vel);
@@ -3764,7 +3762,7 @@ extern "C" int func_001F3C44(TskFrameFunc *arg0)
         stack[5] = f5;
         stack[6] = f6;
         stack[7] = f7;
-        func_00143D7C((int)D_006E9840.getScene(), stack, 0);
+        func_00143D7C((HfmObj3 *)D_006E9840.getScene(), (HfmRect3 *)stack, 0);
         arg0->m_cnt++;
         return 0;
     }
@@ -3783,7 +3781,6 @@ extern "C" int actorEvent3d(int, int, int, int, int) asm("func_001E4EBC");
 extern "C" int sceneEvent3d(int, int, int *, int) asm("func_0013F280");
 extern "C" int sceneBusy3d(int, int) asm("isWindowOpen__8MagScenei");
 extern "C" int actorBusy3d(int) asm("func_001D1A48");
-extern "C" int actorUse3d(int, int, int) asm("func_001C7E40");
 extern "C" int fade3d(int, int) asm("func_00190E98");
 extern "C" int flags3d(int, int, int, int) asm("func_001357B0");
 extern "C" int func_001F3D98(int arg0) {
@@ -3803,7 +3800,7 @@ extern "C" int func_001F3D98(int arg0) {
     case 101:
         if(sceneBusy3d((int)&D_006E9840 + sceneOff, M2C_FIELD(arg0, int *, 0x28)) != 0) return 0;
     case 150:
-        actorUse3d((int)&D_007812C0, M2C_FIELD(arg0, unsigned short *, 0x20), 0);
+        func_001C7E40(&D_007812C0, M2C_FIELD(arg0, unsigned short *, 0x20), 0);
         return 1;
     case 200:
         memset(data, 0, 0x40);
@@ -3835,7 +3832,7 @@ extern "C" int func_001F3D98(int arg0) {
         if(!actorBusy3d((int)&D_007812C0)) {
             char *owner = (char *)&D_007A4440;
             M2C_FIELD(owner, int *, 0xDC24) &= ~1;
-            actorUse3d((int)&D_007812C0, M2C_FIELD(arg0, unsigned short *, 0x20), 0);
+            func_001C7E40(&D_007812C0, M2C_FIELD(arg0, unsigned short *, 0x20), 0);
             return 1;
         }
         break;

@@ -911,12 +911,12 @@ extern "C" int func_001D83D0(GamMan *arg0, int arg1, int arg2, int arg3)
     return ret;
 }
 
-extern "C" int func_001D84A8()
+extern "C" int func_001D84A8(GamMan *)
 {
     return 1;
 }
 
-extern "C" int func_001D84B0()
+extern "C" int func_001D84B0(GamMan *)
 {
     return 0;
 }

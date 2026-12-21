@@ -31,6 +31,8 @@
 #include "msg/msgman.h"
 #include "snd/rxmpeg.h"
 #include "unk/MagLifeWindowDebug.h"
+#include "unk/001D3B44.h"
+#include "unk/001D3B44.h"
 struct SndMan;
 extern "C" void func_00135B78(MagScene *);
 extern "C" void func_001E1FA4(GamSndMan *);
@@ -63,7 +65,6 @@ extern "C" int func_001D9830(ObjStat *, const ObjStatSave *);
 extern "C" int func_001C9920(GamMan *, int, int, void *, void *);
 extern "C" int func_001C9C1C(GamMan *, unsigned int, int);
 extern "C" void setPlayer__9MagSystemii(void *, int, int);
-extern "C" int func_001D544C(GamMan *, unsigned int, void *, int);
 extern "C" void func_001C6A04(GamMan *);
 extern "C" void func_001C687C(GamMan *, unsigned int);
 extern "C" int func_0011825C__9MagSystemii(void *, int, int);
@@ -89,13 +90,11 @@ struct GamColliQuad {
 };
 extern "C" void func_001C3D38(GamMan *);
 extern "C" void func_001E15D0(GamSndMan *, const GamSndBgm *);
-extern "C" void func_001D0EFC(GamMan *, ACHRstat *, int, float);
 extern "C" float func_001D4A3C(GamMan *, unsigned int, int *);
 inline void *operator new(unsigned int, void *p) throw() { return p; }
 extern "C" void func_001DB520(FCHRstat *, int, void *);
 extern "C" int func_001D83D0(GamMan *, int, int, int);
 extern "C" int func_001C8C50(GamMan *);
-extern "C" int func_001C7E40(GamMan *, int, int);
 extern "C" void func_001DBCF0(void *, void *);
 extern "C" void func_001DB774(ObjStat *, float *);
 extern "C" void func_001D9044(ObjStat *, int, void *);
@@ -177,11 +176,6 @@ static inline GamItem *itemAt_8AE8(GamItem *base, int off)
 }
 extern "C" void func_001C5BF4(GamMan *, int) throw();
 extern "C" void func_001C7210(GamMan *, unsigned int, unsigned short, int);
-struct MapModelHide {
-    int hide;
-    char pad[0x520 - 4];
-};
-extern MapModelHide D_00725410[];
 extern "C" int func_001D1C80(GamMan *, unsigned int, int, void *);
 extern "C" void func_001D88FC(ObjStat *);
 extern "C" void func_001E7544(GamTaskMan *, int);
@@ -252,11 +246,9 @@ extern "C" int func_00191D20(S2dMes *, int, int);
 extern "C" int func_00191DC8(S2dMes *, int, int);
 extern "C" int func_00191ED0(S2dMes *, int);
 extern "C" int func_00191F98(S2dMes *, int);
-extern "C" int func_00143D7C(char *, char *, int);
 extern "C" void func_001CC250(GamMan *, int, int, int, int, int);
 extern "C" int func_001DB8E8(GamMapObj *, unsigned int, int);
 extern "C" void func_001CF7D0(GamMan *, const GamMsgRect *);
-extern "C" void func_001CF854(GamMan *, int, int, int);
 extern char D_006E9640[];   // a text buffer: sprintf writes it
 struct Entry1F84 {
     int data[12];
@@ -273,10 +265,7 @@ extern "C" void func_00118880__9MagSystemii(void *, int, int, int *);
 extern "C" void func_0013D52C(MagScene *, float);
 extern "C" void func_00162B68(EmyManager *, int, int, int, int, int, const float *, float);
 extern "C" unsigned int func_00162C2C(void *, unsigned short, unsigned short, ACHRstat *, unsigned int, int, const float *, unsigned int, int);
-extern "C" int func_001C8604(GamMan *, int *);
 extern "C" void func_001DB7CC(ObjStat *, float *);
-extern "C" int func_001D84B0(GamMan *);
-extern "C" int func_001D84A8(GamMan *);
 extern "C" void func_001331F4(MagScene *, int, int, int, int, int, float);
 extern "C" void GamSndMan__vfunc_01(void *, int);
 extern "C" void func_001DD3EC(GamTrgMan *, int);
@@ -320,7 +309,6 @@ extern "C" int sceGsSyncPath(int, unsigned short);
 extern "C" void func_001D8DC4(ObjStat *);
 extern "C" void func_001D8EA8(ObjStat *);
 extern "C" int func_001D9F40(ACHRstat *);
-extern "C" int func_001F4A24(int, int, int, int, int, int, int);
 extern "C" float func_00217F10(float, float);
 extern const char D_002FB330[];
 extern const char D_002FB350[];
@@ -1400,7 +1388,7 @@ extern "C" void func_001C46FC(GamMan *arg0)
         param.m_unk14 = 0;
         param.m_unk18 = 0;
         func_001CF7D0(arg0, &param);
-        func_001CF854(arg0, (int)D_006E9640, 0, 0xB4);
+        func_001CF854(arg0, D_006E9640, 0, 0xB4);
     }
 }
 
@@ -1922,7 +1910,7 @@ extern "C" void func_001C651C(GamMan *arg0)
         char *target = base + i * (int)sizeof(GamElem22540);
         i = i * (int)sizeof(GamElem22540) + off;
         target += off;
-        func_00143D7C(p + (int)offsetof(MagSystem, m_scene), target, 0);
+        func_00143D7C((HfmObj3 *)(p + (int)offsetof(MagSystem, m_scene)), (HfmRect3 *)target, 0);
         reinterpret_cast<GamElem22540 *>(base + i)->m_val = -1.0f;
     }
 }
@@ -1946,8 +1934,8 @@ extern "C" void func_001C65E8(GamMan *arg0, int arg1)
             setPlayer__9MagSystemii(&D_006E9840, arg0->m_pcChrNo, arg0->m_pcType);
             func_001D9F10((ACHRstat *)arg0->m_pc, 1);
             if (!arg0->chkSysFlg2(0x1000)) {
-                char sp[32];
-                func_001D544C((GamMan *)arg0, arg0->m_pcOid, (void *)sp, 1);
+                StatOut544C sp;
+                func_001D544C((GamMan *)arg0, arg0->m_pcOid, &sp, 1);
             }
         }
         if (arg0->m_pcEquipItemChrID != -1) {
@@ -5296,17 +5284,17 @@ extern "C" void func_001CF7D0(GamMan *arg0, const GamMsgRect *arg1)
     arg0->m_unk22280 = *arg1;
 }
 
-extern "C" void func_001CF854(GamMan *arg0, int arg1, int arg2, int arg3)
+extern "C" void func_001CF854(GamMan *arg0, const char *arg1, int arg2, int arg3)
 {
-    int temp_v0;
+    TskMsgMan *temp_v0;
 
     if (func_001E7D7C((GamTaskMan *)&D_007A3D80, arg0->m_msgTaskID) != 0) {
         func_001E7724((GamTaskMan *)&D_007A3D80, arg0->m_msgTaskID);
         arg0->m_msgTaskID = -1;
     }
-    temp_v0 = (int)__builtin_new(0x9C0);
-    func_001F4A24(temp_v0, arg1, arg2, (int)&arg0->m_unk22280, 1, arg0->m_msgMode, arg3);
-    func_001E71FC((GamTaskMan *)&D_007A3D80, 1, -1, 1, 0, (CmnITask *)temp_v0, 0, (int *)&arg0->m_msgTaskID, 0x11);
+    temp_v0 = (TskMsgMan *)__builtin_new(sizeof(TskMsgMan));
+    func_001F4A24(temp_v0, arg1, arg2, &arg0->m_unk22280, 1, arg0->m_msgMode, arg3);
+    func_001E71FC((GamTaskMan *)&D_007A3D80, 1, -1, 1, 0, temp_v0, 0, (int *)&arg0->m_msgTaskID, 0x11);
 }
 
 extern "C" void func_001CF95C(GamMan *arg0)
@@ -5902,10 +5890,10 @@ extern "C" void func_001D0C64(GamMan *arg0, unsigned int arg1, GamColliQuad *arg
 struct ColTaskParam_D0EFC { int unk00; float unk04; int unk08[2]; tagColParam col; };
 static inline void getColPrm_D0EFC(ObjStat *o, void *theOut) { *(tagColParam *)theOut = o->m_colPrm; }
 extern "C" void func_001F47F0(TskSeqEvent *, int, int, const TskSeqEvent::Params *);
-extern "C" void func_001D0EFC(GamMan *arg0, ACHRstat *arg1, int arg2, float fparg0) {
-    char sp10[32];
+extern "C" void func_001D0EFC(GamMan *arg0, ACHRstat *arg1, float fparg0, int arg2) {
+    StatOut544C sp10;
     int *s2 = &arg1->m_unk3E4;
-    func_001D544C(arg0, arg1->m_oid, (void *)sp10, 1);
+    func_001D544C(arg0, arg1->m_oid, &sp10, 1);
     if (!arg1->checkFlg(0x08000000)) {
         tagColParam sp30;
         getColPrm_D0EFC(arg1, &sp30);
@@ -5956,7 +5944,7 @@ extern "C" int func_001D10D0(GamMan *self, unsigned int oid, int flags)
                 register GamMan *manager PS2_REG("$4") = self;
                 register ACHRstat *target PS2_REG("$5") = actor;
                 register float distance PS2_REG("$f12") = height;
-                func_001D0EFC(manager, target, 1, distance);
+                func_001D0EFC(manager, target, distance, 1);
             }
         }
         if (flags & 0x10000000) {

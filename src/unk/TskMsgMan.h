@@ -496,4 +496,9 @@ public:
 extern "C" void func_001F0E90(unsigned int, float, int);
 extern "C" void func_001F10A4(unsigned int, float, int);
 
+// TskMsgMan's constructor: "#C" + theText, a scene window for theRect
+// (shown at once when theShow != 0), m_mode = theMode, m_time = theTime;
+// theUnused is never read. Returns scePrintf's result.
+extern "C" int func_001F4A24(TskMsgMan *self, const char *theText, int theUnused, GamMsgRect *theRect, int theShow, int theMode, int theTime);
+
 #endif
