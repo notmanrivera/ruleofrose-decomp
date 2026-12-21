@@ -8,6 +8,7 @@
 #include "game/gamman.h"
 #include "system/sysnowloading.h"
 #include "unk/0020ED9C.h"
+#include "bed/bedmemory.h"
 struct RegDumpEntry {
     const char *name;   // +0x00
     int base;           // +0x04
@@ -125,7 +126,6 @@ extern int D_002D8FF8;
 void heapInit();
 void *heapAlloc(int);
 void *heapRealloc(void *, int);
-void heapFree(void *);
 static inline char *getSndName(SndMan *s) { return (char *)s->m_unk04; }
 extern "C" int snprintf(char *, size_t, const char *, ...);
 extern "C" void func_00241B20(const char *);

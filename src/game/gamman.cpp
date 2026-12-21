@@ -77,7 +77,6 @@ extern const char D_002FB3C8[];
 extern const char D_002FB418[];
 extern const char D_002FB438[];
 extern "C" void func_001E4458(GamSndMan *, char *, void *, int);
-void heapFree(void *);
 extern "C" void func_001C8598(GamMan *, unsigned short, int);
 extern "C" void func_001C845C(GamMan *);
 extern "C" unsigned int func_001F6578(unsigned short, float *, float *);   // unk/DisplayMessage.h

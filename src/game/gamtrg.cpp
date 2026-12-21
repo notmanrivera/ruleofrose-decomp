@@ -76,7 +76,6 @@ extern "C" void func_001D7EB8(GamMan *, int);
 extern "C" int func_001D8D28(ObjStat *, int *);
 extern "C" int *func_001D7F48(void *, float *, int);
 extern "C" int func_001F6878(unsigned int);
-void heapFree(void *thePtr);
 extern "C" int *func_001D811C(void *, int, void *, int);
 extern "C" void func_001333C0(MagScene *, int, float);
 extern "C" int func_001D5BC8(void *, int *, int);

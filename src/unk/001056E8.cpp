@@ -29,7 +29,6 @@ enum {
 
 void *heapAlloc(int size);
 void *heapAlloc(int size, const char *file, int line, int id);
-void heapFree(void *p);
 
 // 0x001056E8: theOut = theIn in fixed point with 15 fraction bits (VU0
 // vftoi15), in the style of the SDK's sceVu0FTOI4Vector. 0x001056F8: the

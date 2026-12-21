@@ -6,8 +6,8 @@
 #include "snd/sndman.h"
 #include "msg/msgman.h"
 #include "mnu/mnusvld.h"
+#include "bed/bedmemory.h"
 
-extern "C" void *X_alloc__9BedMemoryiPCciii(void *, int, const char *, int, int, int) asm("alloc__9BedMemoryiPCciii");
 extern "C" int func_001A17FC(MnuMcd *, BedPad *);
 extern "C" int func_001A1B54(MnuMcd *, BedPad *);
 extern "C" int func_001A239C(MnuMcd *, BedPad *);
@@ -23,8 +23,7 @@ extern "C" int func_001875C0(MsgWin *, int);
 extern "C" int func_0018BB28(char *);
 extern "C" void func_001A47F0(MnuMcd *);
 extern "C" int func_001A4E88(...);
-extern "C" void X_heapFree__FPv(void *) asm("heapFree__FPv");
-extern int D_006E9800;
+extern BedMemory D_006E9800;
 extern const char D_002F88E0[];
 extern const char D_002F8910[];
 extern const char D_002F8940[];
@@ -61,7 +60,7 @@ extern "C" void func_001A0950(MnuSub104 *arg0)
 {
     if (arg0->m_lines[0] != 0) {
         for (int i = 0; i < 32; i++) {
-            X_heapFree__FPv(arg0->m_lines[i]);
+            heapFree(arg0->m_lines[i]);
             arg0->m_lines[i] = 0;
         }
     }
@@ -1639,7 +1638,7 @@ extern "C" void func_001A4DB8(MnuDlgObj *arg0, char **lines, int count, int size
         int n = count;
         do {
             if (*p == 0) {
-                *p = (char *)X_alloc__9BedMemoryiPCciii(&D_006E9800, size, dlgSourceFile, 0x78, 0, 2);
+                *p = (char *)D_006E9800.alloc(size, dlgSourceFile, 0x78, 0, 2);
             }
             n--;
             p++;
@@ -1655,7 +1654,7 @@ extern "C" void func_001A4E34(MnuDlgObj *arg0, char **lines, int count)
         int n = count;
         do {
             if (*p != 0) {
-                X_heapFree__FPv(*p);
+                heapFree(*p);
             }
             n--;
             *p = 0;

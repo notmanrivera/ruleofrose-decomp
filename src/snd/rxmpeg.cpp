@@ -6,6 +6,7 @@
 #include "msg/msgman.h"
 #include "sdk/string.h"
 #include "snd/sndman.h"
+#include "bed/bedmemory.h"
 
 struct SceMpeg {
     int m_width;
@@ -91,7 +92,6 @@ typedef int (*RxMpegAudioOpen)(int, int, void *, int, int, int);
 extern RxMpegAudioOpen D_00298F68[];
 typedef void (*RxMpegAudioClose)(int);
 extern RxMpegAudioClose D_00298F70[];
-void heapFree(void *);
 
 extern int D_00298F00;
 extern int D_00298F04;

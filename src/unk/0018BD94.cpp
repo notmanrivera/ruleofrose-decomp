@@ -11,7 +11,6 @@
 #include "unk/001BE2CC.h"
 #include "mw/i3dbuild.h"
 
-void heapFree(void *);
 
 extern FntDataHdr *D_006E93D4;
 extern int D_007A34D4;

@@ -19,7 +19,6 @@ int func_001916F8(S2dMes *);
 int func_00191718(S2dMes *);
 int func_0019183C(S2dMes *);
 }
-void heapFree(void *);
 extern "C" {
 int func_00190B60(S2dCineSco *arg0);
 void func_00190BBC(S2dCineSco *arg0);

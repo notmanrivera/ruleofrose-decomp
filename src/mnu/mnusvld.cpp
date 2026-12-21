@@ -44,7 +44,6 @@ extern "C" void func_001C5240(GamMan *, int, int);
 extern "C" int func_001D6078(GamMan *, void *);
 extern "C" int func_001D68A0(GamMan *, void *);
 extern "C" void func_002155F4(const char *, int, const char *);
-void heapFree(void *thePtr);
 extern "C" int func_001A1C8C(MnuMcd *);
 extern int D_002A4530;
 extern int D_002A45C0;

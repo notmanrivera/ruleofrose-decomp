@@ -18,7 +18,6 @@ struct EmyBrainPair {
 };
 extern BedMemory D_006E9800;
 extern const char D_002F14B8[];
-extern "C" void heapFree__FPv(void *);
 extern "C" int func_00165074(EmyMain *, int, const float *, float);
 extern int D_002F13F0[];
 extern int D_002F1400[];
@@ -868,7 +867,7 @@ extern "C" int func_00164364(EmyMain *self, int arg1, const EmyBrainParam *param
         } while (r < rows);
     }
 
-    heapFree__FPv(buf);
+    heapFree(buf);
     return 0;
 }
 

@@ -13,7 +13,6 @@
 #include "unk/WrdSrv.h"
 
 
-void heapFree(void *);
 void *operator new(unsigned int);
 void operator delete(void *);
 extern GamTaskMan D_007A3D80;

@@ -28,7 +28,6 @@ extern const char D_002FE858[];
 extern "C" int snprintf(char *, size_t, const char *, ...);
 extern "C" int func_001BE768(const char *);
 #include "mag/magscenefocus.h"
-void heapFree(void *);
 extern MagScene D_006FBD80;
 extern "C" void func_001F723C(void *);
 void printFreeMem();                    // unk/TskCamera.cpp

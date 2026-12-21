@@ -6,7 +6,6 @@
 #include "task/naga_chunk.h"
 #include "sdk/stdio.h"
 
-void heapFree(void *);
 
 extern "C" {
 int sceLseek(int fd, int offset, int whence);

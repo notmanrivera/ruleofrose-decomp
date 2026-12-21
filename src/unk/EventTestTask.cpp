@@ -324,7 +324,6 @@ INCLUDE_RODATA("asm/nonmatchings/unk/EventTestTask", D_00301C10);
 // NON_MATCHING: 20/611 differ, 23 edits
 #ifdef NON_MATCHING
 extern void *nagaLoadFile(const char *theName);
-extern void heapFree(void *);
 extern "C" void func_001357B0(MagScene *, int, int);
 extern "C" int func_001C9C1C(GamMan *, unsigned int, int);
 extern "C" void func_001CD044(GamMan *, int, int, int, int, int);

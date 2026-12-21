@@ -20,7 +20,6 @@ extern const char D_002F78C8[];
 extern const char D_002F78D8[];
 extern const char D_002F78F8[];
 
-void heapFree(void *);
 
 extern "C" {
 void func_00185268(MsgWin *, int);

@@ -67,4 +67,7 @@ public:
     void getInfo(BedMemoryInfo *theInfo, int theUnused); // every caller passes 0
 };
 
+// Frees thePtr from the game heap D_006E9800 (unk/001056E8.cpp).
+void heapFree(void *thePtr);
+
 #endif
