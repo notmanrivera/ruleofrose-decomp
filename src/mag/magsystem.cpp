@@ -1267,7 +1267,7 @@ void MagSystem::func_001189BC(int theA, int theB, int theC, int theD, int theE)
 }
 
 // 0x001189E4
-void MagSystem::func_001189E4(int theA, int theB, int theC)
+int MagSystem::func_001189E4(int theA, int theB, int theC)
 {
     return m_scene.func_001377F0(&m_draw, theA, theB, theC);
 }

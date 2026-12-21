@@ -37,7 +37,6 @@ extern "C" int func_00138CE8(MagScene *self, I3dDraw *theDraw, int theID, void *
 extern "C" int func_001388E8(MagScene *self, int theID);
 extern "C" int func_0013884C(MagScene *self);
 extern "C" int func_00138AC8(MagScene *self, int theActorNo);
-extern "C" int func_001377F0_0(MagScene *self, I3dDraw *theDraw, int theA, void *thePtr, int theB) asm("func_001377F0__8MagSceneP7I3dDrawiii");
 
 extern "C" void func_001386D4(MagScene *self, int theNo);
 extern "C" void termWorld__9MagLifePC(MagLifePC *self);
@@ -569,7 +568,7 @@ extern "C" int func_0013836C(MagScene *self, I3dDraw *theDraw, int theNo)
     req.m_unk20 = 1;
     req.m_unk14 = 0;
     reader.func_001BE524(&req, 0);
-    return func_001377F0_0(self, theDraw, theNo, p, 0);
+    return self->func_001377F0(theDraw, theNo, (int)p, 0);
 }
 
 extern "C" int func_00138610(MagScene *self, I3dDraw *theDraw, const char *theName)
@@ -579,7 +578,7 @@ extern "C" int func_00138610(MagScene *self, I3dDraw *theDraw, const char *theNa
     void *p = self->m_map_loader.func_00142FD0(theName);
 #line 768
     ASSERT_S(p, D_002EDD80);
-    int no = func_001377F0_0(self, theDraw, 9999, p, 0);
+    int no = self->func_001377F0(theDraw, 9999, (int)p, 0);
     *(void **)((char *)self + no * 0x520 + 0x29540) = p;
     return no;
 }

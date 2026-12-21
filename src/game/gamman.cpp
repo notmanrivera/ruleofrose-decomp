@@ -3637,7 +3637,6 @@ INCLUDE_ASM("asm/nonmatchings/game/gamman", func_001CA0DC);
 
 // NON_MATCHING: 120/131 differ, 11 relocs differ, 97 edits
 #ifdef NON_MATCHING
-extern "C" int func_001189E4__9MagSystemiii(void *, int, void *, int);
 extern "C" void func_001CA38C(GamMan *arg0, unsigned short arg1, char *arg2, int arg3)
 {
     GamElem1D240 elem;
@@ -3662,7 +3661,7 @@ extern "C" void func_001CA38C(GamMan *arg0, unsigned short arg1, char *arg2, int
     }
 
     elem.m_unk04[0] = arg1;
-    elem.m_unk04[1] = func_001189E4__9MagSystemiii(&D_006E9840, arg1, arg2, 0);
+    elem.m_unk04[1] = D_006E9840.func_001189E4(arg1, (int)arg2, 0);
     func_001C4610(arg0);
     elem.m_flg = arg3 << 30;
     arg0->m_unk1D240.push_back(elem);

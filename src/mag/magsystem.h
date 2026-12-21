@@ -104,7 +104,7 @@ public:
     void func_00118960(int *theOut);
     void func_00118980(int theA, int theB, int theC, int theD, int theE, int theF);
     void func_001189BC(int theA, int theB, int theC, int theD, int theE);
-    void func_001189E4(int theA, int theB, int theC);
+    int func_001189E4(int theA, int theB, int theC);
     void attachActor(int theNo, int theParent, int theNode);
     void getActorNodeMatrix(int theNo, tag_I3dMatrixF4x4_s *theOut, int theNode);
     void getActorNodeMatrix(int theNo, float (*theOut)[4], int theNode);
