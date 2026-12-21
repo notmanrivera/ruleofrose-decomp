@@ -508,6 +508,11 @@ public:
     unsigned char m_unk18B60[0x20];     // -> 0x18B80
 };
 
+// game/gamsnd.cpp: on the trigger theId (0: every trigger) of the first
+// list, theOp 1 sets the flags to theFlags, 2 adds them, 3 clears them,
+// 4 tests them, 5 takes flag 0x20000000 back (and tells GamMan 0x8000).
+extern "C" int func_001E0C2C(GamTrgMan *self, int theOp, int theId, unsigned int theFlags);
+
 // Still asm (game/gamtrg.cpp).
 extern "C" {
 void func_001DB31C(ObjStat *obj, int kind, void *value);   // one value by kind (8: the area)

@@ -2,6 +2,7 @@
 #include "ror.h"
 #include "sdk/string.h"
 #include "game/gamman.h"
+#include "game/gamtrg.h"
 #include "unk/0020ED9C.h"
 
 extern const char D_00301710[];
@@ -39,7 +40,6 @@ extern int D_007B4DB0;
 extern int D_007B4DC0;
 extern int D_007B4DD0;
 
-extern "C" int func_001E0C2C(void *, int, int, int);
 extern "C" void func_001C4168(GamMan *);
 extern "C" void func_001C43F0(GamMan *);
 extern "C" void func_001CD25C(GamMan *);
@@ -51,8 +51,8 @@ extern "C" void func_00211E84(ScrMan *, int, int);
 extern "C" void func_002120AC(ScrMan *, int, int, int, int, int, const char *);
 extern "C" void func_002127F4(ScrMan *);
 extern "C" void func_00213450(ScrMan *, int, int);
-extern "C" int func_00213B7C(ScrMan *, const char *, ScrCtxList::iterator, ScrCtxList::iterator, ScrCtxNode **);
-extern "C" int func_00213BFC(ScrMan *, const char *, ScrCtxList::iterator, ScrCtxList::iterator);
+extern "C" int func_00213B7C(ScrMan *self, const char *theName, ScrCtxList::iterator theBegin, ScrCtxList::iterator theEnd, ScrCtxNode **theOut);
+extern "C" int func_00213BFC(ScrMan *self, const char *theName, ScrCtxList::iterator theBegin, ScrCtxList::iterator theEnd);
 extern "C" int func_00213C6C(ScrMan *, unsigned int, ScrCtxNode **, int);
 extern "C" int func_00213D00(ScrMan *, unsigned int, int);
 extern "C" int func_00213D90(ScrMan *, const char *, ScrCtxNode **);
@@ -189,13 +189,12 @@ extern "C" void func_0020F37C(ScrMan *arg0)
     arg0->m_slot2 = 0;
 }
 
-static inline unsigned char *getGamTrg(GamMan *gm) { return gm->m_trg; }
 
 extern "C" void func_0020F428(ScrMan *arg0, ScrCtx *arg1)
 {
     int temp_v0 = arg1->m_trgId;
     if (temp_v0 != 0) {
-        unsigned char *trg = getGamTrg(&D_007812C0);
+        GamTrgMan *trg = D_007812C0.getTrgMan();
         func_001E0C2C(trg, 2, temp_v0, 0x02000000);
         if (func_001E0C2C(trg, 4, arg1->m_trgId, 0x10) != 0) {
             func_001E0C2C(trg, 3, arg1->m_trgId, 0x10000000);
@@ -339,7 +338,7 @@ extern "C" void func_0020F98C(ScrMan *arg0)
                 case 2: arg0->m_slot2->push_back(*data); break;
                 }
                 int id = (*it).m_trgId;
-                if (id) func_001E0C2C(getGamTrg(&D_007812C0), 3, id, 0x02000000);
+                if (id) func_001E0C2C(D_007812C0.getTrgMan(), 3, id, 0x02000000);
             }
             if (active->m_used.m_num != 0 && used->m_num != 0) {
                 active->m_free.m_head.m_prev->m_next = used->m_head.m_next;

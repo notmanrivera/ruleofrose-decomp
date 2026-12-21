@@ -71,7 +71,6 @@ extern "C" void func_001DE104(GamTrgMan *, GamTrgElem);
 extern "C" void func_001DDDAC(GamTrgMan *);
 extern "C" void func_001DDC80(GamTrgMan *);
 extern "C" void func_002113DC(ScrMan *, unsigned int, int, int, int, int, int, const char *);
-extern "C" int func_001E0C2C(GamTrgMan *, int, int, unsigned int);
 extern "C" int func_001D8D28(ObjStat *, SctCell *);
 #include "game/gamstat.h"
 extern "C" int func_001F6878(unsigned int);
