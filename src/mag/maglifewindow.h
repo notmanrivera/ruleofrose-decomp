@@ -55,21 +55,21 @@ public:
 class MagLifeWindow : public MagLifePos {
 public:
     int m_unk80;                    // +0x80
-    int m_unk84;                    // +0x84
-    int m_unk88;                    // +0x88
-    int m_unk8C;                    // +0x8C
-    int m_unk90;                    // +0x90
+    int m_tex_u0;                   // +0x84: the part of the text page drawn
+    int m_tex_v0;                   // +0x88
+    int m_tex_u1;                   // +0x8C
+    int m_tex_v1;                   // +0x90
     int m_w;                        // +0x94
     int m_h;                        // +0x98
-    int m_unk9C;                    // +0x9C
-    int m_unkA0;                    // +0xA0
-    int m_unkA4;                    // +0xA4
-    int m_unkA8;                    // +0xA8
-    int m_unkAC;                    // +0xAC
-    float m_unkB0;                  // +0xB0
-    float m_unkB4;                  // +0xB4
-    float m_unkB8;                  // +0xB8
-    float m_unkBC;                  // +0xBC
+    int m_red;                      // +0x9C: the colour it is drawn with
+    int m_green;                    // +0xA0
+    int m_blue;                     // +0xA4
+    int m_alpha;                    // +0xA8
+    int m_fade_time;                // +0xAC: frames of fade left, -1 when none
+    float m_fade_step;              // +0xB0: alpha change per frame
+    float m_fade_max;               // +0xB4
+    float m_fade_min;               // +0xB8
+    float m_fade_alpha;             // +0xBC: the alpha while fading
     int m_font_tex;                 // +0xC0
     FntCanvas *m_fntman;            // +0xC4
     int m_ch_w;                     // +0xC8

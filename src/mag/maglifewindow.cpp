@@ -215,13 +215,13 @@ extern "C" void func_0012FDDC(MagLifeWindow *self, int a)
 void MagLifeWindow::func_0012FE30(int theW, int theH)
 {
     m_buf_w = 0x200;
-    m_unkB4 = 128.0f;
-    m_unkBC = 128.0f;
+    m_fade_max = 128.0f;
+    m_fade_alpha = 128.0f;
     m_w = theW;
     m_h = theH;
-    m_unkAC = -1;
-    m_unkB8 = 0.0f;
-    m_unkB0 = 0.0f;
+    m_fade_time = -1;
+    m_fade_min = 0.0f;
+    m_fade_step = 0.0f;
     m_buf_h = 0x200;
 }
 
@@ -232,7 +232,7 @@ extern "C" void func_0012FE68(MagLifeWindow *self, int a1, int a2, int a3)
         a1 = 1;
     }
     if (0 > a2) {
-        a2 = self->m_unkA8;
+        a2 = self->m_alpha;
     }
     if (((bool)(a3 <= 0))) {
         a3 = 1;
@@ -246,17 +246,17 @@ extern "C" void func_0012FE68(MagLifeWindow *self, int a1, int a2, int a3)
     if (a2 >= 0x80) {
         a2 = 0x7F;
     }
-    self->m_unkAC = a1;
+    self->m_fade_time = a1;
     if (a3 <= a2) {
         a3 = a2 + 1;
     }
 
     float f1 = (float)a2;
     float f2 = (float)a3;
-    self->m_unkBC = f1;
-    self->m_unkB4 = f2;
-    self->m_unkB8 = f1;
-    self->m_unkB0 = (f2 - f1) / ((float)a1);
+    self->m_fade_alpha = f1;
+    self->m_fade_max = f2;
+    self->m_fade_min = f1;
+    self->m_fade_step = (f2 - f1) / ((float)a1);
 }
 
 extern "C" void func_0012FEF8(MagLifeWindow *self, int a1, int a2, int a3)
@@ -269,7 +269,7 @@ extern "C" void func_0012FEF8(MagLifeWindow *self, int a1, int a2, int a3)
         a1 = 1;
     }
     if (a3 < 0) {
-        a3 = self->m_unkA8;
+        a3 = self->m_alpha;
     }
     if (a3 <= 0) {
         a3 = 1;
@@ -286,11 +286,11 @@ extern "C" void func_0012FEF8(MagLifeWindow *self, int a1, int a2, int a3)
 
     float f1 = (float)a2;
     float f0 = (float)a3;
-    self->m_unkAC = a1;
-    self->m_unkB8 = f1;
-    self->m_unkBC = f0;
-    self->m_unkB4 = f0;
-    self->m_unkB0 = (f1 - f0) / (float)a1;
+    self->m_fade_time = a1;
+    self->m_fade_min = f1;
+    self->m_fade_alpha = f0;
+    self->m_fade_max = f0;
+    self->m_fade_step = (f1 - f0) / (float)a1;
 }
 
 extern "C" void live__13MagLifeWindow(MagLifeWindow *self)
@@ -311,28 +311,28 @@ extern "C" void render__13MagLifeWindowP20tag_I3dRenderStage_s(MagLifeWindow *se
     int y = (int)self->m_pos.m_y;
     int z = (int)self->m_pos.m_z;
 
-    if (self->m_unkAC >= 0) {
-        if (self->m_unkAC == 0) {
+    if (self->m_fade_time >= 0) {
+        if (self->m_fade_time == 0) {
             float v;
-            if (self->m_unkB0 <= 0.0f) {
-                v = self->m_unkB8;
+            if (self->m_fade_step <= 0.0f) {
+                v = self->m_fade_min;
             } else {
-                v = self->m_unkB4;
+                v = self->m_fade_max;
             }
-            self->m_unkA8 = (int)v;
-            self->m_unkBC = v;
-            self->m_unkB0 = 0.0f;
+            self->m_alpha = (int)v;
+            self->m_fade_alpha = v;
+            self->m_fade_step = 0.0f;
         } else {
-            self->m_unkBC += self->m_unkB0;
-            if (self->m_unkBC < self->m_unkB8) {
-                self->m_unkBC = self->m_unkB8;
+            self->m_fade_alpha += self->m_fade_step;
+            if (self->m_fade_alpha < self->m_fade_min) {
+                self->m_fade_alpha = self->m_fade_min;
             }
-            if (self->m_unkB4 < self->m_unkBC) {
-                self->m_unkBC = self->m_unkB4;
+            if (self->m_fade_max < self->m_fade_alpha) {
+                self->m_fade_alpha = self->m_fade_max;
             }
-            self->m_unkA8 = (int)self->m_unkBC;
+            self->m_alpha = (int)self->m_fade_alpha;
         }
-        self->m_unkAC--;
+        self->m_fade_time--;
     }
 
     Arg223558 q;
@@ -352,9 +352,9 @@ extern "C" void render__13MagLifeWindowP20tag_I3dRenderStage_s(MagLifeWindow *se
     int iz = z << 4;
     unsigned long long v0 = func_0021C940((x + 0x700) << 4, (y + 0x720) << 4, iz);
     unsigned long long v1 = func_0021C940((x + self->m_w + 0x700) << 4, (y + self->m_h + 0x720) << 4, iz);
-    unsigned long long uv0 = func_0021C928(self->m_unk84 << 4, self->m_unk88 << 4);
-    unsigned long long uv1 = func_0021C928(self->m_unk8C << 4, self->m_unk90 << 4);
-    unsigned long long rgba = func_0021C8C8(self->m_unk9C, self->m_unkA0, self->m_unkA4, self->m_unkA8, 1.0f);
+    unsigned long long uv0 = func_0021C928(self->m_tex_u0 << 4, self->m_tex_v0 << 4);
+    unsigned long long uv1 = func_0021C928(self->m_tex_u1 << 4, self->m_tex_v1 << 4);
+    unsigned long long rgba = func_0021C8C8(self->m_red, self->m_green, self->m_blue, self->m_alpha, 1.0f);
     func_002232F0(theStage, func_0021C1A0(pkt, v0, v1, uv0, uv1, rgba));
 }
 
@@ -544,10 +544,10 @@ void MagLifeWindow::func_00130778(FntCanvas *thefontManager)
     m_buf_h = thefontManager->m_height;
 #line 591
     ASSERT(m_buf_h);
-    m_unk8C = m_buf_w;
-    m_unk90 = m_buf_h;
-    m_unk88 = 0;
-    m_unk84 = 0;
+    m_tex_u1 = m_buf_w;
+    m_tex_v1 = m_buf_h;
+    m_tex_v0 = 0;
+    m_tex_u0 = 0;
 }
 
 

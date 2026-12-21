@@ -1494,10 +1494,10 @@ extern "C" void func_00134CD0(MagScene *self, int theN, int theX, int theY, int 
     ASSERT_S(theN >= 0 && theN < MAX_WINDOW, D_002ED6A8);
     MagLifeWindow *w = self->m_window[theN];
     if (w) {
-        w->m_unk84 = theX;
-        w->m_unk88 = theY;
-        w->m_unk8C = theW;
-        w->m_unk90 = theH;
+        w->m_tex_u0 = theX;
+        w->m_tex_v0 = theY;
+        w->m_tex_u1 = theW;
+        w->m_tex_v1 = theH;
     }
 }
 
@@ -1508,10 +1508,10 @@ extern "C" void func_00134D6C(MagScene *self, int theN, int *theX, int *theY, in
     ASSERT_S(theN >= 0 && theN < MAX_WINDOW, D_002ED6A8);
     MagLifeWindow *w = self->m_window[theN];
     if (w) {
-        *theX = w->m_unk84;
-        *theY = w->m_unk88;
-        *theW = w->m_unk8C;
-        *theH = w->m_unk90;
+        *theX = w->m_tex_u0;
+        *theY = w->m_tex_v0;
+        *theW = w->m_tex_u1;
+        *theH = w->m_tex_v1;
     }
 }
 
