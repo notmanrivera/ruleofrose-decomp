@@ -900,8 +900,6 @@ extern "C" int func_0014F23C(ClrOutMove *self, int)
     return 0;
 }
 
-// NON_MATCHING: 3/243 differ, 3 edits
-#ifdef NON_MATCHING
 extern "C" int func_001F5350(unsigned int, unsigned int, float);
 extern "C" int func_0014F360(ClrOutMove *self, int reset)
 {
@@ -954,7 +952,7 @@ extern "C" int func_0014F360(ClrOutMove *self, int reset)
         }
         func_001D89C4((ObjStat *)self->m_objStat, self->m_pos);
         if (self->m_hit0 == 0) {
-            register unsigned int pcOid PS2_REG("$5") = D_007812C0.getPCPtr() ? D_007812C0.getPCPtr()->getOID() : 0;
+            register unsigned int pcOid PS2_REG("$5") = ((&D_007812C0)->m_pc) ? D_007812C0.getPCPtr()->getOID() : 0;
             unsigned int target = pcOid;
             if (func_001F5350(self->m_id, pcOid, 60.0f) != 0) {
                 func_001FAC60(0xB, self->m_id, 0, 0, 0x31, target, 0);
@@ -985,9 +983,6 @@ extern "C" int func_0014F360(ClrOutMove *self, int reset)
     }
     return ret;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/unk/ClrMain", func_0014F360);
-#endif
 
 // NON_MATCHING: 19/88 differ (size 0x160 == game 0x160, store scheduling), 15 edits
 #ifdef NON_MATCHING
