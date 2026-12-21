@@ -38,15 +38,6 @@ struct Eff0Poly {
     virtual void vfunc_60();            // +0x60 (updateZDepth)
 };
 
-struct EffSceneStub {
-    char pad0[0x2050];
-    char m_lightPool[0x2AA10 - 0x2050];
-    char m_unk2AA10[0x2AA84 - 0x2AA10];
-    int m_fogFlag;                      // +0x2AA84
-    char pad2AA88[0x2AAE0 - 0x2AA88];
-    char m_fogParam[0x2AB70 - 0x2AAE0];
-    char m_camera[0x10];                // +0x2AB70
-};
 
 struct EffLoadInfo {
     EffManEntry *entry;                 // +0x00
@@ -333,17 +324,17 @@ extern "C" void func_00177C00(EffMan *self, int arg1)
 extern "C" I3dRenderStage *func_00177D20(EffMan *self, I3dDraw *arg1, float theDepth)
 {
     I3dRenderStage *temp_s2;
-    EffSceneStub *scene;
+    MagScene *scene;
 
     temp_s2 = func_0021F7E0(arg1, theDepth);
-    func_00223240(temp_s2, ((const DogLightPool *)((EffSceneStub *)self->m_scene)->m_lightPool)->apply(arg1, 0, 1.0f, 0));
-    scene = (EffSceneStub *)self->m_scene;
-    if (scene->m_fogFlag != 0) {
-        func_00223250(temp_s2, func_0021A158(arg1, scene->m_fogParam));
+    func_00223240(temp_s2, ((const DogLightPool *)((MagScene *)self->m_scene)->m_light_pool)->apply(arg1, 0, 1.0f, 0));
+    scene = (MagScene *)self->m_scene;
+    if (scene->m_unk2AA84 != 0) {
+        func_00223250(temp_s2, func_0021A158(arg1, &scene->m_fogBlock.m_cur));
     }
     int temp_a0 = (int)self->m_scene;
-    int p = temp_a0 + 0x2AA10;
-    func_00223260(temp_s2, func_00226C58(arg1, (void *)p, ((DogCamera *)(temp_a0 + 0x2AB70))->getViewMatrix()));
+    int p = (int)&((MagScene *)temp_a0)->m_view;
+    func_00223260(temp_s2, func_00226C58(arg1, (void *)p, ((DogCamera *)&((MagScene *)temp_a0)->m_soundTransform)->getViewMatrix()));
     return temp_s2;
 }
 
