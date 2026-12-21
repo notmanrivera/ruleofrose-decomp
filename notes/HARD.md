@@ -38,8 +38,8 @@ VU0/COP0 functions are in `notes/IMPOSSIBLE.md` instead.
 | 2 | `unk/Eff0` | func_0016E438 | sched: addiu 0x80 vs addu order on EffBreath1::m_points[index] (improved 4->2 edits, exact | attempt.py: 4 tries without gain; attempt.py: 4 tries without gain |
 | 2 | `unk/FshMain` | func_00156620 | sched: only two instructions differ; the stateModes[9] word store and stateFlags[5] byte s | attempt.py: 4 tries without gain; skipped by 2 |
 | 2 | `unk/GrgMain` | func_00153E40 | sched: sb m_unk234=1 scheduled before m_unk238 instead of after m_unk240 | Blocker commit |
-| 2 | `unk/MnuPBook` | func_00193A1C | sched: the first matrix pointer store and the final buffer address calculation are still r | attempt.py: 4 tries without gain; Sektor lead 630->525: build/perm_off/unk/MnuPBook/func_00193A1C/out/output-525-1/source.c |
-| 2 | `unk/MnuPBook` | func_00195A34 | sched: slt $v1, $zero, $s2 still scheduled before addiu $v0, $s2, -2 in movn block | attempt.py: 4 tries without gain |
+| 2 | `unk/MnuPBook` | func_00193A1C | sched: the first matrix pointer store and the final buffer address calculation are still r | attempt.py: 4 tries without gain; skipped by 2; Sektor lead 630->525: build/perm_off/unk/MnuPBook/func_00193A1C/out/output-525-1/source.c |
+| 2 | `unk/MnuPBook` | func_00195A34 | sched: slt $v1, $zero, $s2 still scheduled before addiu $v0, $s2, -2 in movn block | attempt.py: 4 tries without gain; skipped by 2 |
 | 3 | `mag/maglifepcmode` | init__17MagLifePCModeWaitR9MagLifePC |  | attempt.py: 4 tries without gain |
 | 3 | `mw/i3d` | func_00224ED0 | other: final size rounding emits shifts instead of a mask | attempt.py: 4 tries without gain |
 | 3 | `mw/i3d` | func_0022ED28 | sched: the entry branch delay slot takes the times-B register move instead of the times-A  | attempt.py: 8 tries |
@@ -81,7 +81,7 @@ VU0/COP0 functions are in `notes/IMPOSSIBLE.md` instead.
 | 5 | `unk/BdsMain` | func_0014A450 | sched: addiu a0,3 and daddu v1,s5 swapped at first BdsCopyVec4(cand, pos) (exact size 0x2B | attempt.py: 4 tries without gain |
 | 5 | `unk/Eff0` | func_0016E92C | sched: addiu 0x50 vs addu order on EffBreath1Space::m_unk50[arg1] (5 edits, converted to M | attempt.py: 4 tries without gain; attempt.py: 4 tries without gain |
 | 5 | `unk/HfmMain` | func_00145A10 | sched: exact function size, two exchanged copy-loop setup instructions (5 edits) | attempt.py: 5 tries; attempt.py: 4 tries without gain; skipped by 2; Sektor lead 2245->150: build/perm_off/unk/HfmMain/func_00145A10/out/output-150-1/source.c |
-| 5 | `unk/MnuPBook` | func_00194688 | sched: while loop places addiu 3 before p->flags load inside loop instead of loading p->fl | attempt.py: 4 tries without gain; Sektor lead 220->160: build/perm_off/unk/MnuPBook/func_00194688/out/output-160-1/source.c; Sektor lead 220->160: build/perm_off/unk/MnuPBook/func_00194688/out/output-160-1/source.c |
+| 5 | `unk/MnuPBook` | func_00194688 | sched: while loop places addiu 3 before p->flags load inside loop instead of loading p->fl | attempt.py: 4 tries without gain; skipped by 2; Sektor lead 220->160: build/perm_off/unk/MnuPBook/func_00194688/out/output-160-1/source.c; Sektor lead 220->160: build/perm_off/unk/MnuPBook/func_00194688/out/output-160-1/source.c |
 | 5 | `unk/PigMain` | func_0015AD18 | sched?: the game sets up the constant 1 before loading m_curState, and its | Blocker commit |
 | 6 | `game/gamman` | func_001CED18 | sched: actor.m_node CSEs into a0 vs v1/reload at continue and bltz epilogue delay slot fil | attempt.py: 4 tries without gain; attempt.py: 4 tries without gain; skipped by 2 |
 | 6 | `mag/magscenecamera` | func_0013CAF0__8MagSceneii | regs: case 5 allocates theOpt[0] and theOpt[1] to a1 instead of v1 (6/468 differ, 6 edits; | attempt.py: 4 tries without gain |
@@ -159,6 +159,7 @@ VU0/COP0 functions are in `notes/IMPOSSIBLE.md` instead.
 | 15 | `mw/i3d` | func_0021C4B0 | sched: GCC reorders the stack prologue, GIF layout load, and packet stores and allocates d | attempt.py: 8 tries |
 | 15 | `unk/ClrMain` | func_0014F72C |  | Sektor lead 245->120: build/perm_off/unk/ClrMain/func_0014F72C/out/output-120-1/source.c; Sektor lead 245->120: build/perm_off/unk/ClrMain/func_0014F72C/out/output-120-1/source.c |
 | 15 | `unk/MnuDiary` | func_0019A054 | sched: typed calls preserve the page tests, but the final texture check uses an extra inst | Sektor lead 660->650: build/perm_off/unk/MnuDiary/func_0019A054/out/output-650-1/source.c; Sektor lead 660->650: build/perm_off/unk/MnuDiary/func_0019A054/out/output-650-1/source.c |
+| 16 | `game/gamman` | func_001CA0DC | sched: debug call prologue and iterator load scheduling differ; initial branch is beq inst | Blocker commit |
 | 16 | `unk/EffWater1` | EffWater3__vfunc_02 | sched: sixteen instruction edits and one relocation difference remain in the fog delta sub | skipped by 2 |
 | 16 | `unk/PigMain` | func_0015B8B8 | size: early m_damageFlg check omits lw v1, 0(a0) before & 8 and reloads at & 16, and PigHa | attempt.py: 8 tries; attempt.py: 4 tries without gain; skipped by 2 |
 | 16 | `unk/TskMsgMan` | func_001EAB54 |  | Sektor lead 1200->1000: build/perm_off/unk/TskMsgMan/func_001EAB54/out/output-1000-1/source.c; Sektor lead 1200->845: build/perm_off/unk/TskMsgMan/func_001EAB54/out/output-845-1/source.c |
@@ -198,7 +199,6 @@ VU0/COP0 functions are in `notes/IMPOSSIBLE.md` instead.
 | 24 | `unk/EffBreath2Prim` | EffBreath2Prim__vfunc_05 |  | Sektor lead 595->385: build/perm_off/unk/EffBreath2Prim/EffBreath2Prim__vfunc_05/out/output-385-1/source.c |
 | 25 | `msg/msgman` | func_001848C4 | hi16?: %hi(D_002F72C0) not hoisted/split vs full ptr in s1/s2 | Blocker commit |
 | 25 | `mw/i3d` | func_0021A938 | sched: nested entity traversal has different register allocation and loop scheduling | attempt.py: 8 tries |
-| 26 | `game/gamman` | func_001CA0DC | bnel: GamList loop emits beq+bnel instead of beql+bne and swaps s1/s3 | Blocker commit |
 | 26 | `unk/MnuDiary` | MnuDiary__vfunc_06 |  | Sektor lead 445->175: build/perm_off/unk/MnuDiary/MnuDiary__vfunc_06/out/output-175-1/source.c |
 | 27 | `game/gamman` | func_001C8A28 | size: The typed stock iterator path omits temporaries that the target stores on the stack. | Blocker commit |
 | 27 | `game/gamsnd` | func_001E1FA4 | other?: reset-loop addressing and pool cleanup | Blocker commit |

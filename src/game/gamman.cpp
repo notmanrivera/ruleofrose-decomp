@@ -3567,7 +3567,7 @@ extern "C" void func_001CA0CC(void) {
 extern "C" void func_001CA0D4(void) {
 }
 
-// NON_MATCHING: 159/173 differ, 20 relocs differ (size 0x2B4, game 0x2B0), 26 edits
+// NON_MATCHING: 30/172 differ, 1 reloc differs, 16 edits
 #ifdef NON_MATCHING
 extern "C" void func_001CA0DC(GamMan *arg0, const char *arg1, int arg2, int arg3)
 {
@@ -3580,13 +3580,14 @@ extern "C" void func_001CA0DC(GamMan *arg0, const char *arg1, int arg2, int arg3
     it = list->begin();
     last = list->end();
     if (it != last) {
+        GamList<GamElem1D240>::Node *node;
         do {
-            if ((*it).m_unk04[0] == arg2) {
+            node = it.m_node;
+            if (node->m_data.m_unk04[0] == arg2) {
                 func_001C9E20(arg0, arg3);
                 return;
             }
-            ++it;
-        } while (it != last);
+        } while ((it.m_node = node->m_next) != last.m_node);
     }
 
     func_001CB01C(arg0, 2);
@@ -3594,7 +3595,6 @@ extern "C" void func_001CA0DC(GamMan *arg0, const char *arg1, int arg2, int arg3
     char name[0x40];
     char work[0x1840];
     void *p;
-    int idx;
     {
         FileReader reader;
         FileReadReq req;
@@ -3606,21 +3606,21 @@ extern "C" void func_001CA0DC(GamMan *arg0, const char *arg1, int arg2, int arg3
         BedPfh pfh(req.m_buf);
         strncpy(name, arg1, 0x40);
         *strstr(name, ".") = 0;
-        idx = pfh.getIndex(name);
-        int size = pfh.getFileSize(idx);
+        arg2 = pfh.getIndex(name);
+        int size = pfh.getFileSize(arg2);
         if (size <= 0) {
             return;
         }
         int bytes = (size + 2047) / 2048 * 2048;
         p = D_006E9800.alloc(bytes, D_002FB3C8, 0x19CB, 0, 0x102);
-        req.m_offset = pfh.getFileOffset(idx);
+        req.m_offset = pfh.getFileOffset(arg2);
         req.m_unk14 = 0;
         req.m_buf = p;
         req.m_size = bytes;
         req.m_unk20 = 1;
         reader.func_001BE524(&req, 0);
     }
-    func_001CA38C(arg0, (unsigned short)idx, (char *)p, arg3);
+    func_001CA38C(arg0, (unsigned short)arg2, (char *)p, arg3);
     arg0->m_p_keep_buf = (int)p;
     arg0->m_mapModelNo = elem.m_unk04[1];
     func_001C9E20(arg0, arg3);
