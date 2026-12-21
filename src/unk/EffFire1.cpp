@@ -63,7 +63,7 @@ extern MagScene D_006FBD80;
 extern "C" void func_00172934(int theOn, int theFrames);
 extern "C" int func_00170158(void *, int, const char *);
 extern int D_00298E14;
-extern "C" char vtbl_7EffFog3[] asm("_vt$7EffFog3");
+extern "C" char _vt$7EffFog3[];
 
 extern "C" int func_001702E4(EffFoot1CheckArg *arg0)
 {
@@ -671,7 +671,7 @@ INCLUDE_ASM("asm/nonmatchings/unk/EffFire1", func_00172934);
 
 EffFog3::~EffFog3()
 {
-    m_vtbl = vtbl_7EffFog3;
+    m_vtbl = _vt$7EffFog3;
     D_00298E18 = 0;
 }
 

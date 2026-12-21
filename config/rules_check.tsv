@@ -23,7 +23,7 @@ mnu/mnuSelectLanguage	0	1	0
 mnu/mnusvld	0	1	0
 mw/i3d	3	0	0
 system/sysnowloading	0	2	0
-task/tsk_scene	0	2	0
+task/tsk_scene	0	1	0
 unk/001056E8	1	0	0
 unk/0010F3A4	2	0	0
 unk/00166AD0	0	1	0
@@ -36,7 +36,7 @@ unk/BdlMain	0	1	0
 unk/BdsMain	0	1	0
 unk/DwfMain	0	1	0
 unk/DwfOutFort	0	1	0
-unk/EffFire1	0	2	0
+unk/EffFire1	0	1	0
 unk/EffLight2	3	0	0
 unk/EffMan	0	1	0
 unk/EffWater1	4	0	0
@@ -45,7 +45,7 @@ unk/FshMain	0	4	0
 unk/GotMain	0	1	0
 unk/GrgMain	0	3	0
 unk/HfmMain	0	5	0
-unk/MagLifeBwnModeSit	1	11	0
+unk/MagLifeBwnModeSit	1	1	0
 unk/MagLifeWindowDebug	2	1	0
 unk/MnuDiary	2	1	0
 unk/MnuPBook	5	5	0

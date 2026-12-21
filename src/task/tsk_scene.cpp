@@ -50,7 +50,7 @@ extern void *_vt$9ScenePlay[];
 extern "C" int sprintf(char *, const char *, ...);
 extern "C" char *strncpy(char *, const char *, size_t);
 extern "C" char vtbl_15ScenePlaySingle[] asm("_vt$15ScenePlaySingle");
-extern "C" char vtbl_11PLScenePlay[] asm("_vt$11PLScenePlay");
+extern "C" char _vt$11PLScenePlay[];
 // Translated mechanically from m2c drafts: only what matches byte for byte.
 extern "C" int func_001F76E0(ScenePlaySingle *self);
 extern "C" void func_001F7C0C(ScenePlaySingle *self);
@@ -325,7 +325,7 @@ INCLUDE_ASM("asm/nonmatchings/task/tsk_scene", func_001F8CEC);
 extern "C" void func_001F8F70(ScenePlay *arg0)
 {
     arg0->m_unk04[0] = 0;
-    arg0->m_vtable = vtbl_11PLScenePlay;
+    arg0->m_vtable = _vt$11PLScenePlay;
 }
 
 // PLScenePlay (_vt$11PLScenePlay): only what its constructor (func_001F8F70,
@@ -339,7 +339,7 @@ struct PLScenePlay {
 
 PLScenePlay::~PLScenePlay()
 {
-    m_vtable = vtbl_11PLScenePlay;
+    m_vtable = _vt$11PLScenePlay;
 }
 
 INCLUDE_RODATA("asm/nonmatchings/task/tsk_scene", D_002FE980);

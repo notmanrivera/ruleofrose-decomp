@@ -3,16 +3,16 @@
 #include "mag/maglifebwn.h"
 
 extern "C" char vtbl_MagLifeBwn[] asm("_vt$10MagLifeBwn");
-extern "C" char vtbl_MagLifeBwnModeNull[] asm("_vt$18MagLifeBwnModeNull");
-extern "C" char vtbl_MagLifeBwnModeOne[] asm("_vt$17MagLifeBwnModeOne");
-extern "C" char vtbl_MagLifeBwnModeWait[] asm("_vt$18MagLifeBwnModeWait");
-extern "C" char vtbl_MagLifeBwnModeSit[] asm("_vt$17MagLifeBwnModeSit");
-extern "C" char vtbl_MagLifeBwnModeFuse[] asm("_vt$18MagLifeBwnModeFuse");
-extern "C" char vtbl_MagLifeBwnModeMove[] asm("_vt$18MagLifeBwnModeMove");
-extern "C" char vtbl_MagLifeBwnModePath[] asm("_vt$18MagLifeBwnModePath");
-extern "C" char vtbl_MagLifeBwnModeTurn[] asm("_vt$18MagLifeBwnModeTurn");
-extern "C" char vtbl_MagLifeBwnModeWall[] asm("_vt$18MagLifeBwnModeWall");
-extern "C" char vtbl_MagLifeBwnModeRotate[] asm("_vt$20MagLifeBwnModeRotate");
+extern "C" char _vt$18MagLifeBwnModeNull[];
+extern "C" char _vt$17MagLifeBwnModeOne[];
+extern "C" char _vt$18MagLifeBwnModeWait[];
+extern "C" char _vt$17MagLifeBwnModeSit[];
+extern "C" char _vt$18MagLifeBwnModeFuse[];
+extern "C" char _vt$18MagLifeBwnModeMove[];
+extern "C" char _vt$18MagLifeBwnModePath[];
+extern "C" char _vt$18MagLifeBwnModeTurn[];
+extern "C" char _vt$18MagLifeBwnModeWall[];
+extern "C" char _vt$20MagLifeBwnModeRotate[];
 extern char D_00297418[];
 
 
@@ -62,16 +62,16 @@ extern "C" void func_00125AA4(MagLifeBwn *arg0)
     } while (i != -1);
     arg0->m_unkCDC = -1;
     arg0->m_unkCE0 = 0.0f;
-    arg0->m_modeNull.m_vtbl = vtbl_MagLifeBwnModeNull;
-    arg0->m_modeOne.m_vtbl = vtbl_MagLifeBwnModeOne;
-    arg0->m_modeWait.m_vtbl = vtbl_MagLifeBwnModeWait;
-    arg0->m_modeSit.m_vtbl = vtbl_MagLifeBwnModeSit;
-    arg0->m_modeFuse.m_vtbl = vtbl_MagLifeBwnModeFuse;
-    arg0->m_modeMove.m_vtbl = vtbl_MagLifeBwnModeMove;
-    arg0->m_modePath.m_vtbl = vtbl_MagLifeBwnModePath;
-    arg0->m_modeTurn.m_vtbl = vtbl_MagLifeBwnModeTurn;
-    arg0->m_modeWall.m_vtbl = vtbl_MagLifeBwnModeWall;
-    arg0->m_modeRotate.m_vtbl = vtbl_MagLifeBwnModeRotate;
+    arg0->m_modeNull.m_vtbl = _vt$18MagLifeBwnModeNull;
+    arg0->m_modeOne.m_vtbl = _vt$17MagLifeBwnModeOne;
+    arg0->m_modeWait.m_vtbl = _vt$18MagLifeBwnModeWait;
+    arg0->m_modeSit.m_vtbl = _vt$17MagLifeBwnModeSit;
+    arg0->m_modeFuse.m_vtbl = _vt$18MagLifeBwnModeFuse;
+    arg0->m_modeMove.m_vtbl = _vt$18MagLifeBwnModeMove;
+    arg0->m_modePath.m_vtbl = _vt$18MagLifeBwnModePath;
+    arg0->m_modeTurn.m_vtbl = _vt$18MagLifeBwnModeTurn;
+    arg0->m_modeWall.m_vtbl = _vt$18MagLifeBwnModeWall;
+    arg0->m_modeRotate.m_vtbl = _vt$20MagLifeBwnModeRotate;
     arg0->m_unkCB8 = 0;
     arg0->m_unkCBC = 0;
     arg0->m_unkCD0 = 0;
