@@ -1984,3 +1984,6 @@ __18MagLifeMenuBoard3D = 0x0012D58C; // type:func size:0x54
 // (same evidence)
 __18MagLifeMenuSpecial = 0x0012E23C; // type:func size:0xA8
 __19MagLifeMenuSpecial2 = 0x0012EEF0; // type:func size:0xB0
+// constructors with no arguments: each stores its class's own vtable (Duet 2026-12)
+__12MagLifeFader = 0x0012F008; // type:func size:0x40
+__18MagLifeFadeKeyHole = 0x0012F298; // type:func size:0x58

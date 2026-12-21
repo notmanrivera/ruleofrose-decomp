@@ -44,7 +44,7 @@ struct MagFadeKeyHole : public MagFader {
     float m_unk54;                  // +0x54
 };
 
-extern "C" void func_0012F008(MagFader *self)
+extern "C" void __12MagLifeFader(MagFader *self)
 {
     self->m_vtable = _vt$12MagLifeFader;
 #ifdef TARGET_PS2
@@ -173,7 +173,7 @@ extern "C" void render__12MagLifeFaderP20tag_I3dRenderStage_s(MagFader *self, I3
     func_002232F0(renderStage, func_0021C140(pkt, p0, p1, func_0021C8C8(c, c, c, alpha, 1.0f)));
 }
 
-extern "C" void func_0012F298(MagFadeKeyHole *self)
+extern "C" void __18MagLifeFadeKeyHole(MagFadeKeyHole *self)
 {
 #ifdef TARGET_PS2
     *(u_long128 *)&self->m_mode = 0;
