@@ -35,7 +35,7 @@ VU0/COP0 functions are in `notes/IMPOSSIBLE.md` instead.
 | 2 | `mw/i3d` | func_002249E0 | sched: count load precedes the tail store | Blocker commit |
 | 2 | `mw/i3d` | func_00224AD8 | sched: GCC loads the packet count before storing the new tail, swapping two instructions | attempt.py: 4 tries without gain |
 | 2 | `mw/i3d` | func_0022EB78 | sched: the second node address and output argument setup are scheduled in the opposite ord | attempt.py: 4 tries without gain |
-| 2 | `unk/001A6830` | func_001AF5E0 | regs: second self->m_slots[slot] base pointer uses v0 instead of a0 on addu/lw (2/210 insn | attempt.py: 8 tries; attempt.py: 4 tries without gain |
+| 2 | `unk/001A6830` | func_001AF5E0 | regs: second self->m_slots[slot] base pointer uses v0 instead of a0 on addu/lw (2/210 insn | attempt.py: 8 tries; attempt.py: 4 tries without gain; skipped by 2 |
 | 2 | `unk/Eff0` | func_0016E438 | sched: addiu 0x80 vs addu order on EffBreath1::m_points[index] (improved 4->2 edits, exact | attempt.py: 4 tries without gain; attempt.py: 4 tries without gain |
 | 2 | `unk/FshMain` | func_00156620 | sched: only two instructions differ; the stateModes[9] word store and stateFlags[5] byte s | attempt.py: 4 tries without gain; skipped by 2 |
 | 2 | `unk/GrgMain` | func_00153E40 | sched: sb m_unk234=1 scheduled before m_unk238 instead of after m_unk240 | Blocker commit |
@@ -70,6 +70,7 @@ VU0/COP0 functions are in `notes/IMPOSSIBLE.md` instead.
 | 4 | `mw/i3d` | func_002239D0 | sched: mask setup and tail store are reordered | Blocker commit |
 | 4 | `mw/i3d` | func_0022BAE8 | sched: loop entry branches differently and offset addition uses a different destination re | attempt.py: 4 tries without gain |
 | 4 | `mw/i3d` | func_0022E840 | sched: the second keyframe lookup delay slot uses the node move instead of the time-table  | attempt.py: 4 tries without gain |
+| 4 | `unk/001A6830` | func_001AA7D0 | regs: gcse merges &self->m_cursor[8] across dpad 0x10 and 0x40 branches into s2 instead of | attempt.py: 7 tries; attempt.py: 4 tries without gain |
 | 4 | `unk/Eff0` | EffBg1__vfunc_02 | sched: sll ,,4 vs addiu ,-0x6800 delay slot on D_006E9800.alloc (improved 10->4 edits, exa | attempt.py: 4 tries without gain |
 | 4 | `unk/EffLight2` | EffFindItem1__vfunc_08 | sched: the output pointer move and position pointer addiu around the second matrix load ar | attempt.py: 4 tries without gain; skipped by 2 |
 | 4 | `unk/EffWater1` | renderPreMain__9EffWater1PQ24Eff011RENDERPARAM | regs?: the color's x and y loads get each other's float registers. All 576 | Blocker commit |
@@ -119,7 +120,6 @@ VU0/COP0 functions are in `notes/IMPOSSIBLE.md` instead.
 | 8 | `mw/i3d` | func_00223AD8 | sched: callback and DMA address stores are reordered | Blocker commit |
 | 8 | `mw/i3d` | func_002364F0 | sched: the upper-bound constant load and final range checks use different delay slots | attempt.py: 8 tries |
 | 8 | `mw/i3d` | func_00237240 | size: memcmp call replaces the inline pcpyud comparison | attempt.py: 8 tries |
-| 8 | `unk/001A6830` | func_001AA7D0 | regs: Eight instructions differ in cursor-pointer and mask register allocation and the fin | attempt.py: 7 tries |
 | 8 | `unk/ClrMain` | func_0014FEBC | sched: TskAttackParam sw a2 0x1C(sp) scheduled before sw v0/v1 0x8/0x18(sp) in cases 18/19 | attempt.py: 4 tries without gain; skipped by 2 |
 | 8 | `unk/GotMain` | func_00159AF8 | sched: the eligibility checks use different branch delay slots and emit two fewer instruct | Blocker commit |
 | 9 | `mnu/mnusvld` | func_001A5584 | size: addiu s0,s1,0x24 vs addiu v0,zero,0x24 + addu s0,s1,v0 for &arg0->m_max[1] (39/268 d | Blocker commit |
@@ -243,10 +243,10 @@ VU0/COP0 functions are in `notes/IMPOSSIBLE.md` instead.
 | 43 | `game/gamman` | func_001CBA0C | size: The typed pool insertion omits the original iterator traversal and stack temporaries | Blocker commit |
 | 44 | `mag/magscenecamera` | func_0013DFE0 | sched?: loop vector stores/scheduling and branch delay slots differ | Blocker commit |
 | 45 | `mag/magscene2` | _$_8MagScene | other: 45 instruction edits and 14 relocation differences remain; destructor size is 0x5DC | Blocker commit |
+| 47 | `unk/001A6830` | func_001AB04C | size: case 1 button-mask loop hoists self->m_cursor[5] out of loop instead of reloading vi | attempt.py: 8 tries; attempt.py: 4 tries without gain |
 | 49 | `game/gamsnd` | func_001E2178 | regs?: list unlink scheduling and register allocation | Blocker commit |
 | 50 | `game/gamman` | func_001C3A48 | bnel: BedPfh asserts jump-threaded and s1/s2 swapped | Blocker commit |
 | 50 | `game/gamsnd` | func_001E6734 | other?: master-volume arithmetic and task setup | Blocker commit |
-| 50 | `unk/001A6830` | func_001AB04C | size: The menu mask loop emits seven fewer instructions, and the page-selection switch sti | attempt.py: 8 tries |
 | 50 | `unk/EffLight2` | EffLight3__vfunc_02 | sched: 70 edits (exact 0x5c0 size); copyLights(group) inline leaves extra else-if(group==3 | Blocker commit |
 | 51 | `unk/001A6830` | func_001B05EC | other?: first if-arm strength-reduces (i + 0x30) * 0x154 | Blocker commit |
 | 53 | `game/gamman` | func_001C812C | sched: The item copy uses a stack temporary and the target uses aligned half-record loads. | Blocker commit |

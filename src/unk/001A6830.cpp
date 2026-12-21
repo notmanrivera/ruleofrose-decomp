@@ -1195,7 +1195,7 @@ INCLUDE_RODATA("asm/nonmatchings/unk/001A6830", D_002FA1D8);
 
 INCLUDE_RODATA("asm/nonmatchings/unk/001A6830", D_002FA1F0);
 
-// NON_MATCHING: 224/259 differ, 28 relocs differ (size 0x40C, game 0x428), 50 edits
+// NON_MATCHING: 225/260 differ, 29 relocs differ (size 0x410, game 0x428), 47 edits
 #ifdef NON_MATCHING
 struct MnuMovieSize {
     int m_width;
@@ -1235,16 +1235,13 @@ extern "C" int func_001AB04C(MnuTitle *menu, const BedPad *input)
         func_001A06E8(list);
         int i = 0;
         int buttons = 0;
-        const MnuMoviePage *pages = D_002A8428;
-        int *page = &self->m_cursor[5];
-        while (i < pages[*page].m_count) {
+        while (i < D_002A8428[self->m_cursor[5]].m_count) {
             buttons |= 1 << i;
             i++;
         }
-        const MnuMoviePage *entry = &pages[*page];
+        const char *text = D_002A8428[self->m_cursor[5]].m_menuText;
         int spacing = 0x7D0;
         int width = 0x40;
-        const char *text = entry->m_menuText;
         list->m_unk58 = width;
         list->m_unk5C = spacing;
         list->m_unk54 = width;
