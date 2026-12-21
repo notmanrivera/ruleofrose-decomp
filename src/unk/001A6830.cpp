@@ -129,7 +129,8 @@ extern "C" int func_001B3E20(MnuItem *);
 extern "C" void func_001B3E28(MnuItem *);
 extern "C" void func_001B4488(MnuItem *);
 extern "C" int func_001B5C20(MnuItem *);
-extern "C" int func_001B64C4(MnuItem *);
+struct MnuItemView;   // unk/001B64C4.h: the same menu, as the item view sees it
+extern "C" int func_001B64C4(MnuItemView *, const BedPad *);
 extern "C" int func_001BA3A0(MnuItem *);
 extern "C" int func_001BA8E4(MnuItem *);
 extern "C" int func_001BB12C(MnuItem *);
@@ -3621,7 +3622,7 @@ extern "C" int func_001B1BA0(MnuItem *arg0, const BedPad *arg1)
         }
         break;
     case 7:
-        if (func_001B64C4(arg0) == 1) {
+        if (func_001B64C4((MnuItemView *)arg0, arg1) == 1) {
             arg0->m_unk54 = 6;
         }
         break;
