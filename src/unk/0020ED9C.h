@@ -372,4 +372,6 @@ STATIC_ASSERT(sizeof(ScrVarSaveA) == 0x544, ScrVarSaveA_size);
 STATIC_ASSERT(sizeof(ScrVarSaveAW) == 0x544, ScrVarSaveAW_size);
 STATIC_ASSERT(sizeof(ScrVarSaveB) == 0x400, ScrVarSaveB_size);
 
+extern "C" void func_0020EFAC(ScrMan *self, int arg1, ScrBlock30000 *arg2);
+
 #endif // UNK_0020ED9C_H

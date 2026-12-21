@@ -23,6 +23,8 @@
 #include "mag/magsystem.h"
 #include "snd/sndman.h"
 #include "unk/EffMan.h"
+#include "unk/001D1BEC.h"
+#include "unk/0018BD94.h"
 struct SndMan;
 extern "C" void func_00135B78(MagScene *);
 extern "C" void func_001E1FA4(GamSndMan *);
@@ -95,9 +97,7 @@ extern "C" int func_001D83D0(GamMan *, int, int, int);
 extern "C" void func_001DCD38(GamUnqMan *, unsigned short, unsigned int);
 extern "C" int func_001C8C50(GamMan *);
 extern "C" int func_001C7E40(GamMan *, int, int);
-extern "C" void func_0020EFAC(void *, int, void *);
 extern "C" void func_001DBCF0(void *, void *);
-extern "C" ObjStat *func_001D2C0C(GamMan *, int);
 extern "C" void func_001DB774(ObjStat *, float *);
 extern "C" void func_001D9044(ObjStat *, int, void *);
 extern "C" int loadModel__9MagSystemii(void *, int, int);
@@ -172,7 +172,6 @@ static inline int getActorNodeIndex(DogActor *theActor, const char *p)
 }
 extern "C" void func_001F688C();
 extern "C" void func_001D8F04(void *, float *);
-extern "C" void func_001E100C(void *, float *);
 extern "C" void func_001DEE78(void *, float *, float *);
 static inline GamItem *itemAt_8AE8(GamItem *base, int off)
 {
@@ -235,7 +234,6 @@ struct GamList16 {
 extern "C" void func_001F184C(TskFrameFunc *, int, void *, int);
 extern "C" void func_001D5DA0(GamMan *, unsigned int);
 extern "C" void func_001D3588(GamMan *);
-extern "C" void func_0017756C(void *, int);
 struct Item1A6C0 {
     int unk0;
     int unk4;
@@ -262,7 +260,6 @@ extern "C" int func_001BE084(int);
 extern "C" void func_001BDC54(int);
 extern "C" void func_0018BC18(char *, int);
 extern "C" void func_00183B24(char *, int);
-extern "C" void func_0017762C(void *);
 extern "C" int func_00143D7C(char *, char *, int);
 extern "C" void func_001CC250(GamMan *, int, int, int, int, int);
 extern "C" int func_0017EA44(void *, int);
@@ -279,8 +276,6 @@ struct DstEntry1F84 {
     int pad[8];
 };
 extern "C" int func_001D2B10(GamMan *, int);
-extern "C" int func_001E0D70(void *, unsigned int);
-extern "C" void func_001E7910(void *, const void *, int);
 extern "C" void func_001D9F10(ACHRstat *, int);
 extern "C" void func_001634D4(EmyManager *, int);
 extern "C" int func_001C7494(GamMan *);
@@ -325,7 +320,6 @@ extern "C" void setActorLight__9MagSystemii(void *, int, int);
 extern "C" void ror_assert(const char *, int, const char *);
 extern "C" void func_001CB01C(GamMan *, int);
 extern "C" void func_001CDF5C(GamMan *, int, int);
-extern "C" void func_0018BD94(char *);
 extern DogActor D_006FE6A0[128];
 extern "C" void func_00144500(int);
 extern MagScene D_006FBD80;
@@ -1158,7 +1152,7 @@ extern "C" void func_001C3A48(GamMan *arg0, void *arg1)
     cnt = 1;
     pfh.getFileTop(cnt);
     cnt = (unsigned short)(num - idx - 6) + idx + 2;
-    func_0020EFAC(&D_007A4440, 2, pfh.getFileTop(cnt));
+    func_0020EFAC(&D_007A4440, 2, (ScrBlock30000 *)(pfh.getFileTop(cnt)));
     pfh.getFileTop(cnt + 1);
     func_001DBCF0(arg0->m_mapObj, pfh.getFileTop(cnt + 2));
 }
@@ -1527,7 +1521,7 @@ extern "C" void func_001C526C(GamMan *arg0)
             func_001D8F04(arg0->m_dog, arg0->m_dogPos);
         }
     }
-    func_001E100C(arg0->m_snd, arg0->m_pcPos);
+    func_001E100C((GamSndMan *)arg0->m_snd, (EffVec3 *)arg0->m_pcPos);
     if (arg0->chkSysFlg(2)) {
         func_001DEE78(arg0->m_trg, arg0->m_pcPos, arg0->m_pcRot);
     }
@@ -2283,7 +2277,7 @@ extern "C" int func_001C6FE0(GamMan *arg0, int arg1, int arg2, int arg3)
                 unsigned int val = ((stat & 3) << 30) | ((arg2 & 0x1F) << 23);
                 val |= ((arg0->m_mapNo & 0x7F) << 16);
                 ret = val | arg0->m_unk225F4[3];
-                while (func_001E0D70(arg0->m_trg, ret) != 0) {
+                while (func_001E0D70((GamList<GamTrgElem>  *)arg0->m_trg, ret) != 0) {
                     ret--;
                 }
                 arg0->m_unk225F4[3] = (ret & 0x2FF) - 1;
@@ -4282,7 +4276,7 @@ extern "C" void func_001CBB80(GamMan *self, int theKey)
                 char *v0 = (char *)&D_006FBD80;
                 unsigned int off = 0x837E0;
                 v0 += off;
-                func_0017756C(v0, (*it).m_val);
+                func_0017756C((EffMan *)v0, (*it).m_val);
             }
             it = self->m_unk20B00.erase(it);
         } else {
@@ -4296,7 +4290,7 @@ extern "C" void func_001CBD0C(GamMan *arg0, int arg1)
     char *v0 = (char *)&D_006FBD80;
     unsigned int off = 0x837E0;
     v0 += off;
-    func_0017762C(v0);
+    func_0017762C((EffMan *)v0);
 
     typedef GamList<GamPair> List;
     List::Chain *used = &arg0->m_unk20B00.m_used;
@@ -5235,7 +5229,7 @@ extern "C" void func_001CF2E8(GamMan *self)
     extern const int D_002FBFD0[];
     Tbl3 tbl = *(const Tbl3 *)D_002FBFD0;
 
-    func_001E7910(&D_007A3D80, &tbl, 2);
+    func_001E7910(&D_007A3D80, (int  *)&tbl, 2);
 
     it = self->m_achrList.begin();
     last = self->m_achrList.end();

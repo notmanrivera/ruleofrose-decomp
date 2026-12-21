@@ -70,4 +70,8 @@ typedef char EffMan_size_check[sizeof(EffMan) == 0x12C8 ? 1 : -1];
 // its slot index, which callers keep as the effect's id.
 extern "C" int func_00176CC8(EffMan *theMan, Eff0Arg *theArg);
 
+extern "C" void func_0017756C(EffMan *self, int arg1);
+
+extern "C" void func_0017762C(EffMan *self);
+
 #endif

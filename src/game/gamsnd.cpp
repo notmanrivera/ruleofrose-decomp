@@ -2414,7 +2414,9 @@ extern "C" void func_001E785C(GamTaskMan *arg0)
 extern "C" void func_001E7908(void) {
 }
 
-extern "C" void func_001E7910(GamTaskMan *arg0, int *arg1)
+// Stops (func_001E7724) every task whose type is in arg1, a list ended by
+// -1. Its caller also passes the list's length, which it does not use.
+extern "C" void func_001E7910(GamTaskMan *arg0, int *arg1, int theCount)
 {
     GamTaskNode *node = arg0->head0;
     while (node != 0) {

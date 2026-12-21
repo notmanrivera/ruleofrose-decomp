@@ -1849,7 +1849,6 @@ INCLUDE_RODATA("asm/nonmatchings/unk/Eff0", D_002F2230);
 
 INCLUDE_RODATA("asm/nonmatchings/unk/Eff0", D_002F2240);
 
-extern "C" void func_0017756C(void *, int);
 extern "C" int func_0016E9F4(EffBreath1Space *, DogModel *);
 extern "C" void func_0016E92C(EffBreath1Space *, int);
 
@@ -1865,7 +1864,7 @@ extern "C" int liveExec__15EffBreath1Space(EffBreath1Space *arg0)
             }
         } else {
             if (!m->isAlive()) {
-                func_0017756C(D_00298E08->m_eff_man, arg0->m_unk50[idx]);
+                func_0017756C((EffMan *)D_00298E08->m_eff_man, arg0->m_unk50[idx]);
                 arg0->m_unk50[idx] = -1;
             }
         }

@@ -219,4 +219,12 @@ int func_001E7D7C(GamTaskMan *, int);
 void func_001E7DE8(GamTaskMan *, int);
 void func_001E7E50(GamTaskMan *, int);
 }
+
+extern "C" void func_001E100C(GamSndMan *self, EffVec3 *thePos);
+
+struct GamTrgElem;
+extern "C" int func_001E0D70(GamList<GamTrgElem> *theList, int theIndex);
+
+extern "C" void func_001E7910(GamTaskMan *self, int *theTypes, int theCount);
+
 #endif

@@ -63,8 +63,6 @@ extern "C" int X_func_001BE524__10FileReaderP11FileReadReqi(int *, EffFileReadRe
 extern "C" int func_0016AC84();
 extern "C" void func_0016ADD8();
 extern "C" void func_00176C50(EffMan *);
-extern "C" void func_0017756C(EffMan *, int);
-extern "C" void func_0017762C(EffMan *);
 extern "C" int func_001776C4(EffMan *);
 extern "C" int func_001779B8(EffMan *);
 extern "C" int func_00177A8C(EffMan *);

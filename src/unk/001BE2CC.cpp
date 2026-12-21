@@ -11,6 +11,7 @@
 #include "unk/001D1BEC.h"
 #include "mnu/mnucommon.h"
 #include "unk/EffMan.h"
+#include "unk/0018BD94.h"
 class EffMan;
 class GamUnq200;
 class GamUnqMan;
@@ -28,7 +29,6 @@ class SysNowLoadingCtor;
 extern "C" int func_001BEE8C(FntCanvas *);
 extern int D_002B8DA8[];
 extern "C" void func_001D3588(GamMan *);
-extern "C" void func_0017756C(EffMan *, int);
 extern "C" void func_001C7A4C(GamMan *, unsigned short);
 extern "C" void func_001C9784(GamMan *, unsigned short);
 extern "C" GamUnq200 *func_001DBFA0(GamUnqMan *, unsigned short);
@@ -40,7 +40,6 @@ extern "C" int func_001BE084(MnuSelectLanguage *);
 extern "C" void func_001BDC54(MnuSelectLanguage *);
 extern "C" void func_0018BC18(MnuRpk *, int);
 extern "C" void func_00183B24(MnuMsgWin *, int);
-extern "C" void func_0017762C(EffMan *);
 extern "C" void func_00143D7C(HfmObj3 *, HfmRect3 *, int);
 extern "C" void func_001CC250(GamMan *, int, int, int, int, int);
 extern "C" WrdRoom *func_0017EA44(WrdSrv *, int);
@@ -74,7 +73,6 @@ extern "C" void setActorLight__9MagSystemii(void *, int, int);
 extern "C" void ror_assert(const char *, int, const char *);
 extern "C" void func_001CB01C(GamMan *, int);
 extern "C" void func_001CDF5C(GamMan *, int, int);
-extern "C" int func_0018BD94(MnuRpk *);
 extern "C" int rxFileSeek(int, int, int);
 void operator delete(void *);
 extern "C" int func_001BE564(FileReader *, int);

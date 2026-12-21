@@ -37,7 +37,6 @@ extern MagScene D_006FBD80;
 extern "C" void func_001F723C(void *);
 void printFreeMem();                    // unk/TskCamera.cpp
 extern "C" void func_00139010(MagScene *, int);
-extern "C" void func_0017756C(void *, int);
 struct DisplayMessage;
 extern "C" void func_001F6DFC(DisplayMessage *, int, int);
 static inline MagScene *getMagScene(MagSystem *s) { return &s->m_scene; }
@@ -218,7 +217,7 @@ void ScenePlay::term()
     }
     self->m_unk30 = 0;
     if (self->m_camera_eff_id != -1) {
-        func_0017756C(getEffMan(&D_006FBD80), self->m_camera_eff_id);
+        func_0017756C((EffMan *)(getEffMan(&D_006FBD80)), self->m_camera_eff_id);
         self->m_camera_eff_id = -1;
     }
     func_001F6DFC((DisplayMessage *)self->m_displayMessage, -1, 0);
