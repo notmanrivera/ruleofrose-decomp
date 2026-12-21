@@ -35,11 +35,6 @@ static inline void *getEffMan(MagScene *s)
 
 extern "C" void func_001F9E58(TskDamage *, int, void *, int *, int);
 extern "C" int func_001FB624(int, int, int);
-extern "C" int func_00163E10(void *, int, int);
-extern "C" void func_00163C24(EmyManager *, int);
-extern "C" void func_00163C50(EmyManager *, int);
-extern "C" int func_00163E48(...);
-extern "C" int func_00163E74(...);
 extern "C" int func_001DA074(...);
 extern "C" void func_001DA07C(void *);
 extern GamTaskMan D_007A3D80;
@@ -50,8 +45,6 @@ extern "C" int func_0010426C(int, int, int);
 extern "C" int func_00104438(int, int, int, int);
 extern "C" float func_0026CB00(float, float);
 extern "C" void func_00131690(MagScene *, int, int);
-extern "C" int func_00163F44(EmyManager *, unsigned int);
-extern "C" int func_00163F9C(EmyManager *, unsigned int);
 extern "C" void func_001F184C(TskFrameFunc *, int, void *, int);
 extern "C" const int D_002FEEA0[];
 
@@ -229,7 +222,6 @@ done:
 
 extern "C" void func_001D9F10(ACHRstat *, int);
 extern "C" void func_00212FBC(ScrMan *, int);
-extern "C" void func_00163624(EmyManager *, int, int);
 extern "C" void func_001FA9C4(TskDamage *self)
 {
     self->m_obj->m_flg |= 0x400;
@@ -846,10 +838,10 @@ extern "C" int func_001FBB04(TskDamage *self)
         int temp_v1_2 = self->m_oid;
         if (self->m_damage < 0x2710) {
             func_00163E10(&D_007B2140, temp_v1_2, 0);
-            func_00163E74((int)&D_007B2140, self->m_oid);
+            func_00163E74(&D_007B2140, self->m_oid);
             return 1;
         }
-        func_00163E48((int)&D_007B2140, temp_v1_2);
+        func_00163E48(&D_007B2140, temp_v1_2);
         func_001DA07C(self->m_obj);
         return 1;
     }

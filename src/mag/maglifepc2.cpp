@@ -5,6 +5,7 @@
 #include "mag/magscene.h"
 #include "unk/0020ED9C.h"
 #include "unk/EffMan.h"
+#include "emy/emy.h"
 extern const unsigned short D_002EA340[][4];
 extern const int D_002EA378[][2];
 extern "C" int func_00163BE4(void *theEmy);
@@ -33,8 +34,6 @@ extern short D_007A32CC;
 extern "C" int func_001C898C(GamMan *);
 extern "C" void func_001C899C(GamMan *);
 extern "C" int func_001C8604(GamMan *, int);
-extern "C" void func_001639B4(void *);
-extern "C" void func_0016373C(void *);
 extern "C" int func_001D56F4(GamMan *, u_long128 *, int *);
 
 extern "C" int func_0011C464(MagLifePC *self)
@@ -400,8 +399,6 @@ extern "C" int func_0011CE50(MagLifePC *self)
 
 INCLUDE_RODATA("asm/nonmatchings/mag/maglifepc2", D_002EA280);
 
-extern "C" float func_001638FC(void *theEmy, int theId);
-extern "C" float func_00163958(void *theEmy, int theId);
 extern const char D_002EA280[];
 extern const char D_002EA298[];
 extern const char D_002EA2A8[];
@@ -439,9 +436,9 @@ extern "C" float func_0011CE5C(MagLifePC *self, DogVector *theOut, int theId, in
     return r;
 }
 
-extern "C" void func_0011D028()
+extern "C" float func_0011D028(MagLifePC *self, int theId)
 {
-    return func_001639B4(&D_007B2140);
+    return func_001639B4(&D_007B2140, theId);
 }
 
 
@@ -499,9 +496,9 @@ extern "C" void func_0011D178(MagLifePC *self)
 }
 
 
-extern "C" void func_0011D1B0()
+extern "C" int func_0011D1B0(MagLifePC *self, int theId)
 {
-    return func_0016373C(&D_007B2140);
+    return func_0016373C(&D_007B2140, theId);
 }
 
 

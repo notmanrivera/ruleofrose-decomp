@@ -1,5 +1,6 @@
 #include "ror.h"
 #include "include_asm.h"
+#include "emy/emy.h"
 extern "C" int X_ror_assert(...) asm("ror_assert");
 extern const char D_002E5728[];
 extern const char D_002E5878[];
@@ -78,8 +79,6 @@ extern const char D_002E57D8[];
 extern const char D_002E57E8[];
 extern const char D_002E57F8[];
 extern const char D_002E5800[];
-extern "C" float func_001638FC(void *theEmy, int theId);
-extern "C" float func_00163958(void *theEmy, int theId);
 static inline int getNodeIndexByName_3510(DogActorStub_3510 *self, const char *p)
 {
     if (!self->m_i3r_root) ror_assert(D_002E57D8, 0x131, D_002E57E8);
@@ -134,8 +133,6 @@ extern "C" void func_001E4EBC(void *theSnd, int theOID, int theA, int theB, int 
 extern "C" int func_001E5E58(void *theSnd, int theOID, int theA, int theB);
 extern "C" void func_001F97C8(int theOID, int theFade);
 extern "C" int func_0010423C(int theMin, int theMax);
-extern "C" void func_00163A10(void *theA, int theOID);
-extern "C" void func_00163770(void *theA, int theOID);
 extern "C" int func_0010315C(void *theOut, int theA);
 extern "C" int func_00102BF0(void *theOut, int theA);
 
@@ -302,7 +299,7 @@ extern "C" void func_00102AB8(void *theOut, int theA)
 }
 
 
-extern "C" void func_00102ADC(int theOID)
+extern "C" int func_00102ADC(int theOID)
 {
 #line 575
     ASSERT_S(theOID != 0, D_002E57A8);
@@ -310,7 +307,7 @@ extern "C" void func_00102ADC(int theOID)
 }
 
 
-extern "C" void func_00102B24(int theOID)
+extern "C" int func_00102B24(int theOID)
 {
 #line 584
     ASSERT_S(theOID != 0, D_002E57A8);

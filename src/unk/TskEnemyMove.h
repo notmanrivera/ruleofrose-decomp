@@ -112,12 +112,8 @@ float func_0026CB00(float x, float z);
 void func_001331F4(MagScene *, int, int, int, int, int, float);
 
 // EmyManager / enemy helpers.
-void func_00163ACC(EmyManager *, unsigned int, int);
 int func_00163BE4(EmyManager *, unsigned int);
 int func_00163C74(EmyManager *, unsigned int, int);
-int func_00163DB8(EmyManager *, unsigned int);
-void func_00163EE4(EmyManager *, unsigned int, int);
-void func_0016404C(EmyManager *, unsigned int);
 void func_001640AC(EmyManager *, unsigned int, int);
 int func_001640E8(EmyManager *);
 

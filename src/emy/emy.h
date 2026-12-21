@@ -310,4 +310,90 @@ struct EmyManager {
 };
 STATIC_ASSERT(sizeof(EmyManager) == 0x430, EmyManager_size);
 
+// EmyManager's per-enemy accessors (emy/emy_main.cpp): each looks enemy id up
+// with func_001636A4 and does nothing (or returns 0) when it is not there.
+extern "C" {
+void func_00163624(EmyManager *self, int id, int arg2);
+void func_0016366C(EmyManager *self, int id, int arg2);
+int func_0016373C(EmyManager *self, int id);
+int func_00163770(EmyManager *self, int id);
+int func_001637A4(EmyManager *self, int id);
+float func_001638FC(EmyManager *self, int id);
+float func_00163958(EmyManager *self, int id);
+float func_001639B4(EmyManager *self, int id);
+int func_00163A10(EmyManager *self, int id);
+void func_00163A44(EmyManager *self, int id);
+int func_00163A8C(EmyManager *self, int id);
+void func_00163ACC(EmyManager *self, int id, int val);
+int func_00163AF8(EmyManager *self, int id);
+int func_00163B48(EmyManager *self, int id, int val);
+void func_00163C24(EmyManager *self, int id);
+void func_00163C50(EmyManager *self, int id);
+int func_00163D90(EmyManager *self, int id);
+int func_00163DB8(EmyManager *self, int id);
+void func_00163E10(EmyManager *self, int id, int arg2);
+void func_00163E48(EmyManager *self, int id);
+void func_00163E74(EmyManager *self, int id);
+void func_00163EE4(EmyManager *self, int id, int arg2);
+int func_00163F1C(EmyManager *self, int id);
+int func_00163F44(EmyManager *self, int id);
+int func_00163F9C(EmyManager *self, int id);
+int func_00163FF4(EmyManager *self, int id);
+void func_0016404C(EmyManager *self, int id);
+}
+
+extern "C" void func_00163624(EmyManager *self, int id, int arg2);
+
+extern "C" void func_0016366C(EmyManager *self, int id, int arg2);
+
+extern "C" int func_0016373C(EmyManager *self, int id);
+
+extern "C" int func_00163770(EmyManager *self, int id);
+
+extern "C" int func_001637A4(EmyManager *self, int id);
+
+extern "C" float func_001638FC(EmyManager *self, int id);
+
+extern "C" float func_00163958(EmyManager *self, int id);
+
+extern "C" float func_001639B4(EmyManager *self, int id);
+
+extern "C" int func_00163A10(EmyManager *self, int id);
+
+extern "C" void func_00163A44(EmyManager *self, int id);
+
+extern "C" int func_00163A8C(EmyManager *self, int id);
+
+extern "C" void func_00163ACC(EmyManager *self, int id, int val);
+
+extern "C" int func_00163AF8(EmyManager *self, int id);
+
+extern "C" int func_00163B48(EmyManager *self, int id, int val);
+
+extern "C" void func_00163C24(EmyManager *self, int id);
+
+extern "C" void func_00163C50(EmyManager *self, int id);
+
+extern "C" int func_00163D90(EmyManager *self, int id);
+
+extern "C" int func_00163DB8(EmyManager *self, int id);
+
+extern "C" void func_00163E10(EmyManager *self, int id, int arg2);
+
+extern "C" void func_00163E48(EmyManager *self, int id);
+
+extern "C" void func_00163E74(EmyManager *self, int id);
+
+extern "C" void func_00163EE4(EmyManager *self, int id, int arg2);
+
+extern "C" int func_00163F1C(EmyManager *self, int id);
+
+extern "C" int func_00163F44(EmyManager *self, int id);
+
+extern "C" int func_00163F9C(EmyManager *self, int id);
+
+extern "C" int func_00163FF4(EmyManager *self, int id);
+
+extern "C" void func_0016404C(EmyManager *self, int id);
+
 #endif // EMY_EMY_H

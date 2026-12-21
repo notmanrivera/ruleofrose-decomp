@@ -13,6 +13,7 @@
 #include "sdk/string.h"
 #include "utl/utlbtl.h"
 #include "include_asm.h"
+#include "emy/emy.h"
 
 // The __FILE__ string, shared with the asm functions (INCLUDE_RODATA).
 #undef ASSERT_FILE
@@ -21,8 +22,6 @@ extern const char D_002E75F8[];     // "utl/utlbtl.cpp"
 
 // Still in other (asm) files.
 extern "C" {
-int func_00163FF4(void *obj, int a);
-void func_00163F1C(void *obj, int a);
 int func_00163B20(EmyManager *obj, int a);
 void func_001D49D0(GamMan *g, int oid);
 void func_001D5A0C(GamMan *g, float *vec, int oid, int a, int b, int *out);

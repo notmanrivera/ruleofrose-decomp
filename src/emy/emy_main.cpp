@@ -47,8 +47,7 @@ extern "C" void func_00154748(EmyMain *);
 extern "C" void func_0016278C(...);
 extern "C" void func_001629C0(EmyManager *);
 extern "C" void func_00162C88(int, int, unsigned short, int, int, int, int, int, int, int, int);
-extern "C" EmyMain *X_func_001636A4(...) asm("func_001636A4");
-extern "C" EmyMain *X_func_001636A4_ii(EmyManager *, int) asm("func_001636A4");
+extern "C" EmyMain *func_001636A4(EmyManager *self, int id);
 extern "C" void attachActor__9MagSystemiii(void *, int, int, int);
 extern "C" void func_001DA740(ACHRstat *, int, void *);
 extern "C" void func_001E7724(void *, int);
@@ -240,7 +239,7 @@ extern "C" void func_00163624(EmyManager *self, int id, int arg2)
 {
     (void)self;
     (void)id;
-    EmyMain *e = X_func_001636A4();
+    EmyMain *e = func_001636A4(self, id);
     if (e != 0) {
         func_001661DC(e, arg2);
     }
@@ -255,7 +254,7 @@ extern "C" void func_0016366C(EmyManager *self, int id, int arg2)
 {
     (void)self;
     (void)id;
-    EmyMain *e = X_func_001636A4();
+    EmyMain *e = func_001636A4(self, id);
     if (e != 0) {
         func_00166378(e, arg2);
     }
@@ -302,27 +301,27 @@ extern "C" void func_00163720(EmyManager *self, int idx)
     }
 }
 
-extern "C" int func_0016373C()
+extern "C" int func_0016373C(EmyManager *self, int id)
 {
-    EmyMain *p = X_func_001636A4();
+    EmyMain *p = func_001636A4(self, id);
     if (p == 0) {
         return 0;
     }
     return func_001656B4(p);
 }
 
-extern "C" int func_00163770()
+extern "C" int func_00163770(EmyManager *self, int id)
 {
-    EmyMain *p = X_func_001636A4();
+    EmyMain *p = func_001636A4(self, id);
     if (p == 0) {
         return 0;
     }
     return func_00165710(p);
 }
 
-extern "C" int func_001637A4()
+extern "C" int func_001637A4(EmyManager *self, int id)
 {
-    EmyMain *p = X_func_001636A4();
+    EmyMain *p = func_001636A4(self, id);
     if (p != 0) {
         return p->m_unk0C;
     }
@@ -389,9 +388,9 @@ extern "C" int func_001637CC(EmyManager *self, int arg1)
 
 extern float D_002F1360[];
 
-extern "C" float func_001638FC()
+extern "C" float func_001638FC(EmyManager *self, int id)
 {
-    EmyMain *p = X_func_001636A4();
+    EmyMain *p = func_001636A4(self, id);
     if (p == 0) {
         goto fail;
     }
@@ -407,9 +406,9 @@ fail:
 
 extern float D_002F1390[];
 
-extern "C" float func_00163958()
+extern "C" float func_00163958(EmyManager *self, int id)
 {
-    EmyMain *p = X_func_001636A4();
+    EmyMain *p = func_001636A4(self, id);
     if (p == 0) {
         goto fail;
     }
@@ -425,9 +424,9 @@ fail:
 
 extern float D_002F13C0[];
 
-extern "C" float func_001639B4()
+extern "C" float func_001639B4(EmyManager *self, int id)
 {
-    EmyMain *p = X_func_001636A4();
+    EmyMain *p = func_001636A4(self, id);
     if (p == 0) {
         goto fail;
     }
@@ -441,9 +440,9 @@ fail:
     return 0.0f;
 }
 
-extern "C" int func_00163A10()
+extern "C" int func_00163A10(EmyManager *self, int id)
 {
-    EmyMain *p = X_func_001636A4();
+    EmyMain *p = func_001636A4(self, id);
     if (p == 0) {
         return 0;
     }
@@ -451,9 +450,9 @@ extern "C" int func_00163A10()
     return v != 0;
 }
 
-extern "C" void func_00163A44()
+extern "C" void func_00163A44(EmyManager *self, int id)
 {
-    EmyMain *p = X_func_001636A4();
+    EmyMain *p = func_001636A4(self, id);
     if (p != 0) {
         EmyObjStatView *st = (EmyObjStatView *)p->m_objStat;
         st->m_flags &= ~0x400;
@@ -465,9 +464,9 @@ extern "C" int func_00163A78(EmyManager *self)
     return (self->m_flag134 | self->m_flag135) != 0;
 }
 
-extern "C" int func_00163A8C()
+extern "C" int func_00163A8C(EmyManager *self, int id)
 {
-    EmyMain *p = X_func_001636A4();
+    EmyMain *p = func_001636A4(self, id);
     if (p == 0) {
         return 0;
     }
@@ -484,15 +483,15 @@ extern "C" void func_00163ACC(EmyManager *self, int id, int val)
 {
     (void)self;
     (void)id;
-    EmyMain *p = X_func_001636A4();
+    EmyMain *p = func_001636A4(self, id);
     if (p != 0) {
         p->m_unk10 = val;
     }
 }
 
-extern "C" int func_00163AF8()
+extern "C" int func_00163AF8(EmyManager *self, int id)
 {
-    EmyMain *p = X_func_001636A4();
+    EmyMain *p = func_001636A4(self, id);
     if (p != 0) {
         return p->m_unk14;
     }
@@ -512,7 +511,7 @@ extern "C" int func_00163B48(EmyManager *self, int id, int val)
 {
     (void)self;
     (void)id;
-    EmyMain *p = X_func_001636A4();
+    EmyMain *p = func_001636A4(self, id);
     if (p != 0) {
         *(int *)((char *)p + 0x238) = val;
         return 1;
@@ -537,9 +536,9 @@ extern "C" void func_00163BB8(EmyManager *self, int id)
     }
 }
 
-extern "C" void func_00163BE4()
+extern "C" void func_00163BE4(EmyManager *self, int id)
 {
-    EmyMain *p = X_func_001636A4();
+    EmyMain *p = func_001636A4(self, id);
     if (p == 0) {
         return;
     }
@@ -547,17 +546,17 @@ extern "C" void func_00163BE4()
     ((void (*)(char *))entry->m_fn)((char *)p + entry->m_delta);
 }
 
-extern "C" void func_00163C24()
+extern "C" void func_00163C24(EmyManager *self, int id)
 {
-    EmyMain *p = X_func_001636A4();
+    EmyMain *p = func_001636A4(self, id);
     if (p != 0) {
         p->m_unk18 = 1;
     }
 }
 
-extern "C" void func_00163C50()
+extern "C" void func_00163C50(EmyManager *self, int id)
 {
-    EmyMain *p = X_func_001636A4();
+    EmyMain *p = func_001636A4(self, id);
     if (p != 0) {
         p->m_unk18 = 0;
     }
@@ -565,7 +564,7 @@ extern "C" void func_00163C50()
 
 extern "C" int func_00163C74(EmyManager *self, int id, unsigned int arg2)
 {
-    EmyMain *p = X_func_001636A4_ii(self, id);
+    EmyMain *p = func_001636A4(self, id);
     if (p == 0) {
         return 0;
     }
@@ -596,9 +595,9 @@ extern "C" int func_00163C74(EmyManager *self, int id, unsigned int arg2)
     }
 }
 
-extern "C" int func_00163D90()
+extern "C" int func_00163D90(EmyManager *self, int id)
 {
-    EmyMain *p = X_func_001636A4();
+    EmyMain *p = func_001636A4(self, id);
     if (p != 0) {
         return p->m_maxHp;
     }
@@ -607,9 +606,9 @@ extern "C" int func_00163D90()
 
 extern int D_002F1470[];
 
-extern "C" int func_00163DB8()
+extern "C" int func_00163DB8(EmyManager *self, int id)
 {
-    EmyMain *p = X_func_001636A4();
+    EmyMain *p = func_001636A4(self, id);
     if (p == 0) {
         return 0;
     }
@@ -623,23 +622,23 @@ extern "C" void func_00163E10(EmyManager *self, int id, int arg2)
 {
     (void)self;
     (void)id;
-    EmyMain *p = X_func_001636A4();
+    EmyMain *p = func_001636A4(self, id);
     if (p != 0) {
         p->pause(arg2);
     }
 }
 
-extern "C" void func_00163E48()
+extern "C" void func_00163E48(EmyManager *self, int id)
 {
-    EmyMain *p = X_func_001636A4();
+    EmyMain *p = func_001636A4(self, id);
     if (p != 0) {
         p->m_moveTask->stop();
     }
 }
 
-extern "C" void func_00163E74()
+extern "C" void func_00163E74(EmyManager *self, int id)
 {
-    EmyMain *p = X_func_001636A4();
+    EmyMain *p = func_001636A4(self, id);
     if (p != 0) {
         p->m_flag400Timer = 6;
     }
@@ -647,7 +646,7 @@ extern "C" void func_00163E74()
 
 extern "C" int func_00163EA0(EmyManager *self, int id, int arg2)
 {
-    EmyMain *p = X_func_001636A4_ii(self, id);
+    EmyMain *p = func_001636A4(self, id);
     if (p != 0) {
         return func_001665B8(p, arg2);
     }
@@ -658,24 +657,24 @@ extern "C" void func_00163EE4(EmyManager *self, int id, int arg2)
 {
     (void)self;
     (void)id;
-    EmyMain *p = X_func_001636A4();
+    EmyMain *p = func_001636A4(self, id);
     if (p != 0) {
         func_0014582C(p, arg2);
     }
 }
 
-extern "C" int func_00163F1C()
+extern "C" int func_00163F1C(EmyManager *self, int id)
 {
-    EmyMain *p = X_func_001636A4();
+    EmyMain *p = func_001636A4(self, id);
     if (p != 0) {
         return *(int *)((char *)p + 0x238);
     }
     return 0;
 }
 
-extern "C" int func_00163F44()
+extern "C" int func_00163F44(EmyManager *self, int id)
 {
-    EmyMain *p = X_func_001636A4();
+    EmyMain *p = func_001636A4(self, id);
     if (p == 0) {
         return 0;
     }
@@ -687,9 +686,9 @@ extern "C" int func_00163F44()
     return *(int *)((char *)p + 0x24C);
 }
 
-extern "C" int func_00163F9C()
+extern "C" int func_00163F9C(EmyManager *self, int id)
 {
-    EmyMain *p = X_func_001636A4();
+    EmyMain *p = func_001636A4(self, id);
     if (p == 0) {
         return 0;
     }
@@ -701,9 +700,9 @@ extern "C" int func_00163F9C()
     return *(int *)((char *)p + 0x23C);
 }
 
-extern "C" int func_00163FF4()
+extern "C" int func_00163FF4(EmyManager *self, int id)
 {
-    EmyMain *p = X_func_001636A4();
+    EmyMain *p = func_001636A4(self, id);
     if (p == 0) {
         return 0;
     }
@@ -715,9 +714,9 @@ extern "C" int func_00163FF4()
     return *(int *)((char *)p + 0x248);
 }
 
-extern "C" void func_0016404C()
+extern "C" void func_0016404C(EmyManager *self, int id)
 {
-    EmyMain *p = X_func_001636A4();
+    EmyMain *p = func_001636A4(self, id);
     if (p != 0) {
         func_00166518(p);
     }

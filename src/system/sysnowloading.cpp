@@ -15,6 +15,7 @@
 #include "unk/TskMsgMan.h"
 #include "unk/DwfMain.h"
 #include "snd/sndman.h"
+#include "emy/emy.h"
 
 struct EmyManager;
 struct SndMan;
@@ -32,9 +33,7 @@ extern "C" void func_001333C0(MagScene *, int, float);
 extern "C" void func_0013D240(MagScene *, float);
 extern "C" int func_00144AE0(int *);
 extern "C" void func_00162AFC(EmyManager *, int, int);
-extern "C" void func_0016366C(EmyManager *, int, int);
 extern "C" int func_00163B20(EmyManager *, int);
-extern "C" int func_00163B48(EmyManager *, int, int);
 extern "C" int func_00163B80(EmyManager *, int);
 extern "C" void func_00163BB8(EmyManager *, int);
 extern "C" int func_00164078(EmyManager *, int);
