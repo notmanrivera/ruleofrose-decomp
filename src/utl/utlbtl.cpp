@@ -25,8 +25,8 @@ extern "C" {
 int func_00163B20(EmyManager *obj, int a);
 void func_001D49D0(GamMan *g, int oid);
 void func_001D5A0C(GamMan *g, float *vec, int oid, int a, int b, int *out);
-void func_001D4A3C(GamMan *g, int oid, int a);
-void func_001D1C80(GamMan *g, int a, int b, int *value);
+float func_001D4A3C(GamMan *g, unsigned int oid, int *a);   // unk/001D3B44.cpp
+int func_001D1C80(GamMan *g, unsigned int oid, int kind, void *value);   // unk/001D1BEC.cpp
 void func_00235608(float *target, float *v, float *origin, float *q);
 void func_00234DC0(float *target, float *origin, float *q);
 void func_00234ED0(float *origin, float *target, float *v);
@@ -114,7 +114,7 @@ INCLUDE_ASM("asm/nonmatchings/utl/utlbtl", func_00104004);
 #endif
 
 // 0x001040A0
-extern "C" void func_001040A0()
+extern "C" float func_001040A0()
 {
     int oid = utlPlayerOID(&D_007812C0);
     return func_001D4A3C(&D_007812C0, oid, 0);
