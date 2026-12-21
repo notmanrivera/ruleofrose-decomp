@@ -119,6 +119,7 @@ struct ClrOutMove : public EmyOut {
     unsigned char m_padF8[0x08];        // +0xF8
 
     void enter();
+    int exec();
     void exit();
 }; // size 0x100
 
@@ -136,6 +137,7 @@ struct ClrOutAtk : public EmyOut {
     int m_unk198;                       // +0x198
 
     void enter();
+    int exec();
     void exit();
 }; // size 0x19C
 
@@ -839,8 +841,9 @@ extern "C" int func_0014F23C(ClrOutMove *, int);
 extern "C" int func_0014F360(ClrOutMove *, int);
 extern "C" void func_0014F72C(ClrOutMove *);
 
-extern "C" int ClrOutMove__vfunc_03(ClrOutMove *self)
+int ClrOutMove::exec()
 {
+    ClrOutMove *self = this;
     int ret = -1;
 
     switch (((ClrMain *)self->m_owner)->m_phase) {
@@ -1123,8 +1126,9 @@ static inline float ClrInFrame(int cur, int start, int end)
     return (unsigned int)(cur >= start && cur <= end);
 }
 
-extern "C" int ClrOutAtk__vfunc_03(ClrOutAtk *self)
+int ClrOutAtk::exec()
 {
+    ClrOutAtk *self = this;
     int ret = -1;
 
     switch (self->m_step) {
