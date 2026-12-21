@@ -5,6 +5,8 @@
 #include "unk/DwfMain.h"
 #include "unk/EffMan.h"
 #include "unk/00166AD0.h"
+#include "unk/001D1BEC.h"
+#include "sdk/math.h"
 struct EmyOut;
 extern int D_002F11A8[];
 extern "C" float func_00161DA8(DwfOutIrritate *self);
@@ -13,14 +15,10 @@ extern "C" int func_00161F28(DwfOutIrritate *self);
 
 
 extern float D_002F1148[];
-extern int D_006FE6A0;
 extern unsigned short D_007A34CC;
 
-extern "C" float func_0010A650__8DogActor(void *);
 extern "C" float func_00167E38(EmyOut *);
 extern "C" void func_0016913C(EmyOut *);
-extern "C" float X_sinf(float) asm("sinf");
-extern "C" float X_cosf(float) asm("cosf");
 
 #ifdef NON_MATCHING
 extern "C" void DwfOutFort__vfunc_02(DwfOutFort *self)
@@ -193,9 +191,9 @@ extern "C" float func_00161DA8(DwfOutIrritate *self)
 extern "C" void func_00161E74(EmyOut *self, float *pos, float f1, float f2)
 {
     int actorIdx = func_001CBE38(&D_007812C0, self->m_id);
-    float ang = func_0010A650__8DogActor((char *)&D_006FE6A0 + actorIdx * 0x4D0);
-    float s = X_sinf(ang);
-    float c = X_cosf(ang);
+    float ang = D_006FE6A0[actorIdx].func_0010A650();
+    float s = sinf(ang);
+    float c = cosf(ang);
     pos[0] += f1 * s + f2 * c;
     pos[2] += f1 * c - f2 * s;
 }
@@ -274,7 +272,6 @@ INCLUDE_ASM("asm/nonmatchings/unk/DwfOutFort", func_00161F28);
 
 // NON_MATCHING: 135/156 differ, 15 relocs differ (size 0x270, game 0x27C), 29 edits
 #ifdef NON_MATCHING
-extern char D_006FBD80[];
 struct DwfDeadEffParam {
     int m_kind;
     int m_unk04;
@@ -300,7 +297,6 @@ extern "C" void DwfOutDead__vfunc_02(DwfOutDead *self)
     unsigned short sp0;
     float pos[4];
     DwfDeadEffParam param;
-    int off = 0x837E0;
 
     int type = ((EmyMainVtbl3 *)self->m_owner)->getType();
     if (type != 1) {
@@ -327,7 +323,7 @@ extern "C" void DwfOutDead__vfunc_02(DwfOutDead *self)
     param.m_rot[1] = 0.0f;
     param.m_kind = 3;
     param.m_unk08 = 0;
-    func_00176CC8((EffMan *)(D_006FBD80 + off), (Eff0Arg *)&param);
+    func_00176CC8(D_006FBD80.getEffMan(), (Eff0Arg *)&param);
     func_0016913C(self);
     self->m_owner->m_unk0C = 0;
     func_001D1410(&D_007812C0, (unsigned int)self->m_id, 0x40);
@@ -400,7 +396,6 @@ INCLUDE_RODATA("asm/nonmatchings/unk/DwfOutFort", D_002F11B8);
 // NON_MATCHING: 125/163 differ, 15 relocs differ (size 0x28C, game 0x29C), 32 edits
 #ifdef NON_MATCHING
 extern int D_002F11F8[];
-extern int *D_007B205C;
 extern "C" void func_001DA740(ACHRstat *obj, int kind, void *val);
 extern "C" int DwfOutDead__vfunc_03(DwfOutDead *self)
 {
@@ -475,7 +470,8 @@ extern "C" int DwfOutDead__vfunc_03(DwfOutDead *self)
         break;
     case 3:
         func_001689E8(self);
-        D_007B205C[self->m_owner->m_unk04 + 0x33]++;
+        // m_killCounts[m_unk04] (+0xCC); the field form changes this draft.
+        ((int *)D_007B205C)[self->m_owner->m_unk04 + 0x33]++;
         self->m_step = 4;
         break;
     }
