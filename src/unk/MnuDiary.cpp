@@ -85,9 +85,6 @@ struct Obj_9A598 : public Pad_9A598, public Base_9A598 {
     int m_1540;
     ~Obj_9A598() asm("func_0019A598");
 };
-#ifdef NON_MATCHING
-#define M2C_FIELD(expr, type, offset) (*(type)((char *)(expr) + (offset)))
-#endif
 extern MnuDiaryInfo D_0029C368[];
 extern MnuFixedVec3 D_002A3208[];
 extern MnuSpriteTrack D_002A2DA8[];
@@ -461,8 +458,6 @@ extern "C" int diaryV5Xiii_func_0019946C(int, int) asm("func_0019946C");
 extern "C" int diaryV5Xiiiii_func_00131184(int, int, int, int) asm("func_00131184");
 extern "C" int diaryV5Xiiiii_func_001311BC(int, int, int, int) asm("func_001311BC");
 inline bool diaryV5Ready(int p) { return func_00131550((MagScene *)p) >= 5; }
-inline int diaryV5SlotA(char *p) { return *(int *)(p+0xDC1C); }
-inline int diaryV5SlotB(char *p) { return *(int *)(p+0xDC20); }
 inline void diaryV5Clear(int *p, int mask) { *p &= ~mask; }
 inline void diaryV5Set(int *p, int mask) { *p |= mask; }
 extern "C" int MnuDiary__vfunc_05(MnuDiary *arg0, BedPad *arg1)
@@ -548,14 +543,14 @@ extern "C" int MnuDiary__vfunc_05(MnuDiary *arg0, BedPad *arg1)
         }
         break;
     case 5:
-        M2C_FIELD(diaryV5SlotA((char *)&D_007A4440), int *, 0x44) = func_001D83D0(&D_007812C0, 1, arg0->m_diaryId, 2);
-        M2C_FIELD(diaryV5SlotA((char *)&D_007A4440), int *, 0x194) = (int) arg0->m_unk118;
-        diaryV5Clear((int *)(diaryV5SlotB((char *)&D_007A4440)+4), 0x04000000);
+        sysWork()->m_unk44 = func_001D83D0(&D_007812C0, 1, arg0->m_diaryId, 2);
+        sysWork()->m_unk194 = (int) arg0->m_unk118;
+        diaryV5Clear(&scriptFlags()->m_flags, 0x04000000);
         if (func_001D44E4(&D_007812C0) != 0) {
-            diaryV5Set((int *)(diaryV5SlotB((char *)&D_007A4440)+4), 0x02000000);
+            diaryV5Set(&scriptFlags()->m_flags, 0x02000000);
         }
         temp_v0_3 = func_001D83D0(&D_007812C0, 1, arg0->m_diaryId, 6);
-        temp_a1 = ((temp_v0_3 >> 5) * 4) + diaryV5SlotB((char *)&D_007A4440);
+        temp_a1 = ((temp_v0_3 >> 5) * sizeof(int)) + (int)scriptFlags()->m_words;
         var_s2 = 1;
         (*(int *)(temp_a1)) &= ~(1 << (temp_v0_3 & 0x1F));
         arg0->restoreCamera();
@@ -2256,15 +2251,7 @@ extern "C" void func_0019DF78(char *dst, char *src)
 #ifdef NON_MATCHING
 
 extern char diaryEBlank[] asm("D_002A42D0");
-inline char *diaryEUnq(char *p) { return p+0x22220; }
-extern "C" void diaryE_func_0019DF78(char *,char *) asm("func_0019DF78");
-extern "C" void diaryE_func_0018EBA4(int,char *,char *,int) asm("func_0018EBA4");
-extern "C" char * diaryE_func_0019DEDC(int,int) asm("func_0019DEDC");
-extern "C" void diaryE_func_0018EC58(int,char *) asm("func_0018EC58");
-extern "C" void diaryE_func_0018C4D8(char *,int,int) asm("func_0018C4D8");
-inline char *diaryESub(char *p) { return p+0x7D0; }
-inline unsigned short diaryEId(char *p) { return *(unsigned short *)(p+8); }
-extern "C" void func_0019E010(char *arg0, char *arg1) {
+extern "C" void func_0019E010(MnuStock *arg0, GamItem *arg1) {
     short sp0;
     char *sp4;                                        /* compiler-managed */
     char sp10[256];
@@ -2276,87 +2263,87 @@ extern "C" void func_0019E010(char *arg0, char *arg1) {
     char *temp_s5;
     char *temp_s6;
     char *temp_s7;
-    char *temp_s4;
+    MnuRpk *temp_s4;
     int one;
 
-    temp_s4 = diaryESub(arg0);
-    ((MnuRpk *)temp_s4)->m_sprTbl[0x3E].m_color = diaryEBlank;
-    ((MnuRpk *)temp_s4)->m_sprTbl[0x3F].m_color = diaryEBlank;
-    ((MnuRpk *)temp_s4)->m_sprTbl[0x40].m_color = diaryEBlank;
-    ((MnuRpk *)temp_s4)->m_sprTbl[0x42].m_color = diaryEBlank;
+    temp_s4 = &arg0->m_rpk;
+    temp_s4->m_sprTbl[0x3E].m_color = diaryEBlank;
+    temp_s4->m_sprTbl[0x3F].m_color = diaryEBlank;
+    temp_s4->m_sprTbl[0x40].m_color = diaryEBlank;
+    temp_s4->m_sprTbl[0x42].m_color = diaryEBlank;
     if (arg1 != 0) {
-        temp_v0 = diaryEId(arg1);
+        temp_v0 = arg1->m_uid;
         if (temp_v0 != 0xA00) {
-            func_001DC48C((GamUnqMan *)(diaryEUnq((char *)&D_007812C0)), (int) temp_v0, 0x25, &sp4);
+            func_001DC48C(gamUnq(), (int) temp_v0, 0x25, &sp4);
             one = 1;
             memset(sp10, 0, 0x100);
-            temp_s5 = arg0 + 0xE38;
-            temp_s6 = arg0 + 0xEB8;
-            temp_s7 = arg0 + 0xF38;
+            temp_s5 = arg0->m_rpk.m_textBuf[3];
+            temp_s6 = arg0->m_rpk.m_textBuf[4];
+            temp_s7 = arg0->m_rpk.m_textBuf[5];
             func_0019DF78(sp10, sp4);
-            diaryE_func_0018EBA4((int) temp_s4, (char *) sp10, arg0 + 0xCB8, 0);
-            diaryE_func_0018EBA4((int) temp_s4, (char *) sp10, arg0 + 0xD38, 1);
-            diaryE_func_0018EBA4((int) temp_s4, (char *) sp10, arg0 + 0xDB8, 2);
-            func_001DC48C((GamUnqMan *)(diaryEUnq((char *)&D_007812C0)), (int) diaryEId(arg1), 0x10, &sp0);
-            if (((MnuStock *)arg0)->m_flg2B == one) {
+            func_0018EBA4(temp_s4, (unsigned char *)sp10, (unsigned char *)arg0->m_rpk.m_textBuf[0], 0);
+            func_0018EBA4(temp_s4, (unsigned char *)sp10, (unsigned char *)arg0->m_rpk.m_textBuf[1], 1);
+            func_0018EBA4(temp_s4, (unsigned char *)sp10, (unsigned char *)arg0->m_rpk.m_textBuf[2], 2);
+            func_001DC48C(gamUnq(), (int) arg1->m_uid, 0x10, &sp0);
+            if (arg0->m_flg2B == one) {
                 if (sp0 != 0xA00) {
-                    temp_v0_2 = func_0019DEDC((MnuStock *)arg0, (unsigned short)sp0);
+                    temp_v0_2 = func_0019DEDC(arg0, (unsigned short)sp0);
                     sp4 = temp_v0_2;
-                    diaryE_func_0018EBA4((int)temp_s4, temp_v0_2, temp_s5, 0);
+                    func_0018EBA4(temp_s4, (unsigned char *)temp_v0_2, (unsigned char *)temp_s5, 0);
                 } else {
-                    diaryE_func_0018EBA4((int)temp_s4, (char *)" ", temp_s5, 0);
+                    func_0018EBA4(temp_s4, (unsigned char *)" ", (unsigned char *)temp_s5, 0);
                 }
-                func_001DC48C((GamUnqMan *)(diaryEUnq((char *)&D_007812C0)), (int) diaryEId(arg1), 17, &sp0);
+                func_001DC48C(gamUnq(), (int) arg1->m_uid, 17, &sp0);
                 if (sp0 != 0xA00) {
-                    temp_v0_3 = func_0019DEDC((MnuStock *)arg0, (unsigned short)sp0);
+                    temp_v0_3 = func_0019DEDC(arg0, (unsigned short)sp0);
                     sp4 = temp_v0_3;
-                    diaryE_func_0018EBA4((int)temp_s4, temp_v0_3, temp_s6, 0);
+                    func_0018EBA4(temp_s4, (unsigned char *)temp_v0_3, (unsigned char *)temp_s6, 0);
                 } else {
-                    diaryE_func_0018EBA4((int)temp_s4, (char *)" ", temp_s6, 0);
+                    func_0018EBA4(temp_s4, (unsigned char *)" ", (unsigned char *)temp_s6, 0);
                 }
-                func_001DC48C((GamUnqMan *)(diaryEUnq((char *)&D_007812C0)), (int) diaryEId(arg1), 18, &sp0);
-                temp_s0 = diaryESub(arg0);
+                func_001DC48C(gamUnq(), (int) arg1->m_uid, 18, &sp0);
+                temp_s0 = (char *)&arg0->m_rpk;
                 if (sp0 != 0xA00) {
-                    temp_v0_4 = func_0019DEDC((MnuStock *)arg0, (unsigned short)sp0);
+                    temp_v0_4 = func_0019DEDC(arg0, (unsigned short)sp0);
                     sp4 = temp_v0_4;
-                    diaryE_func_0018EBA4((int)temp_s0, temp_v0_4, temp_s7, 0);
+                    func_0018EBA4((MnuRpk *)temp_s0, (unsigned char *)temp_v0_4, (unsigned char *)temp_s7, 0);
                 } else {
-                    diaryE_func_0018EBA4((int)temp_s0, (char *)" ", temp_s7, 0);
+                    func_0018EBA4((MnuRpk *)temp_s0, (unsigned char *)" ", (unsigned char *)temp_s7, 0);
                 }
             } else {
                 temp_s0 = (char *)" ";
-                diaryE_func_0018EBA4((int)temp_s4, temp_s0, temp_s5, 0);
-                diaryE_func_0018EBA4((int)temp_s4, temp_s0, temp_s6, 0);
-                diaryE_func_0018EBA4((int)temp_s4, temp_s0, temp_s7, 0);
+                func_0018EBA4(temp_s4, (unsigned char *)temp_s0, (unsigned char *)temp_s5, 0);
+                func_0018EBA4(temp_s4, (unsigned char *)temp_s0, (unsigned char *)temp_s6, 0);
+                func_0018EBA4(temp_s4, (unsigned char *)temp_s0, (unsigned char *)temp_s7, 0);
             }
-            temp_s0 = diaryESub(arg0);
+            temp_s0 = (char *)&arg0->m_rpk;
             ((MnuRpk *)temp_s0)->m_sprTbl[0x3E].m_unk144 = 0;
             ((MnuRpk *)temp_s0)->m_sprTbl[0x3E].m_unk148 = 0;
-            ((MnuRpk *)temp_s0)->m_sprTbl[0x3E].m_text = (char *) (arg0 + 0xE38);
+            ((MnuRpk *)temp_s0)->m_sprTbl[0x3E].m_text = arg0->m_rpk.m_textBuf[3];
             ((MnuRpk *)temp_s0)->m_sprTbl[0x3F].m_unk144 = 0;
             ((MnuRpk *)temp_s0)->m_sprTbl[0x3F].m_unk148 = 0;
-            ((MnuRpk *)temp_s0)->m_sprTbl[0x3F].m_text = (char *) (arg0 + 0xEB8);
+            ((MnuRpk *)temp_s0)->m_sprTbl[0x3F].m_text = arg0->m_rpk.m_textBuf[4];
             ((MnuRpk *)temp_s0)->m_sprTbl[0x40].m_unk144 = 0;
             ((MnuRpk *)temp_s0)->m_sprTbl[0x40].m_unk148 = 0;
-            ((MnuRpk *)temp_s0)->m_sprTbl[0x40].m_text = (char *) (arg0 + 0xF38);
-            func_001DC48C((GamUnqMan *)(diaryEUnq((char *)&D_007812C0)), (int) diaryEId(arg1), 0xC, &sp4);
-            diaryE_func_0018EC58((int) temp_s0, (char *) sp4);
+            ((MnuRpk *)temp_s0)->m_sprTbl[0x40].m_text = arg0->m_rpk.m_textBuf[5];
+            func_001DC48C(gamUnq(), (int) arg1->m_uid, 0xC, &sp4);
+            func_0018EC58((MnuRpk *)temp_s0, sp4);
             ((MnuRpk *)temp_s0)->m_sprTbl[0x42].m_unk144 = 0;
             ((MnuRpk *)temp_s0)->m_sprTbl[0x42].m_unk148 = 0;
             ((MnuRpk *)temp_s0)->m_sprTbl[0x42].m_text = sp4;
-            diaryE_func_0018C4D8(temp_s0, 0x43, 0);
+            func_0018C4D8((MnuRpk *)temp_s0, 0x43, 0);
             ((MnuRpk *)temp_s0)->m_sprTbl[0x43].m_vis0C = one;
-            diaryE_func_0018C4D8(temp_s0, 0x44, 0);
+            func_0018C4D8((MnuRpk *)temp_s0, 0x44, 0);
             ((MnuRpk *)temp_s0)->m_sprTbl[0x44].m_vis0C = one;
-            diaryE_func_0018C4D8(temp_s0, 0x45, 0);
+            func_0018C4D8((MnuRpk *)temp_s0, 0x45, 0);
             ((MnuRpk *)temp_s0)->m_sprTbl[0x45].m_vis0C = one;
-            diaryE_func_0018C4D8(temp_s0, 0x3E, 0);
+            func_0018C4D8((MnuRpk *)temp_s0, 0x3E, 0);
             ((MnuRpk *)temp_s0)->m_sprTbl[0x3E].m_vis0C = one;
-            diaryE_func_0018C4D8(temp_s0, 0x3F, 0);
+            func_0018C4D8((MnuRpk *)temp_s0, 0x3F, 0);
             ((MnuRpk *)temp_s0)->m_sprTbl[0x3F].m_vis0C = one;
-            diaryE_func_0018C4D8(temp_s0, 0x40, 0);
+            func_0018C4D8((MnuRpk *)temp_s0, 0x40, 0);
             ((MnuRpk *)temp_s0)->m_sprTbl[0x40].m_vis0C = one;
-            diaryE_func_0018C4D8(temp_s0, 0x42, 0);
+            func_0018C4D8((MnuRpk *)temp_s0, 0x42, 0);
             ((MnuRpk *)temp_s0)->m_sprTbl[0x42].m_vis0C = one;
         }
     }
