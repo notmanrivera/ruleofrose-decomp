@@ -552,3 +552,8 @@ date	tool	version	file	function	start	end	compiles	seconds	exact	landed	false_po
 2026-12-21 12:52	Triborg	2b8b09d1a7	unk/EffBreath2Prim	EffBreath2Prim__vfunc_08	18	3	3177	480	0	0	0	8 min, stale 0
 2026-12-21 13:00	Triborg	2b8b09d1a7	unk/TskMsgMan	func_001EC940	25	10	901	482	0	0	0	8 min, stale 0
 2026-12-21 13:09	Triborg	2b8b09d1a7	unk/DwfOutAtkFar	DwfOutStared__vfunc_03	27	11	1725	480	0	0	0	8 min, stale 0
+2026-12-21 13:17	Triborg	2b8b09d1a7	mag/maglifefadekey	MagLifeFader__vfunc_02	5	2	3829	480	0	0	0	8 min, stale 0
+2026-12-21 13:25	Triborg	2b8b09d1a7	mw/i3d	func_0021DB90	18	15	605	482	0	0	0	8 min, stale 0
+2026-12-21 13:33	Triborg	2b8b09d1a7	mag/maglifebwnctrl	func_0012AF70	21	15	1509	483	0	0	0	8 min, stale 0
+2026-12-21 13:41	Triborg	2b8b09d1a7	mag/maglifepcmode	live__22MagLifePCModeAtkWait2DR9MagLifePC	15	7	2586	480	0	0	0	8 min, stale 0
+2026-12-21 13:49	Triborg	2b8b09d1a7	mw/i3d	func_0021C140	4	2	887	480	0	0	0	8 min, stale 0
