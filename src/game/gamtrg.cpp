@@ -602,15 +602,15 @@ extern "C" void func_001D9908(ACHRstat *arg0, int arg1)
     arg0->m_colPrm.m_unk00 = 2;
     arg0->m_colPrm.m_unk04 = 2;
     arg0->m_colPrmKeep = arg0->m_colPrm;
-    arg0->m_unk41C = arg0->m_unk418 = 1.0f;
+    arg0->m_rotSpeed = arg0->m_walkMtnSpeed = 1.0f;
     arg0->m_unk420 = 3.1415926f;
     arg0->m_attachID = -1;
     arg0->m_secta = 0;
     arg0->m_unk110 = 0;
     arg0->m_unk13C = -1;
     arg0->m_inuFunc = -1;
-    arg0->m_unk40C = 2;
-    arg0->m_unk410 = arg0->m_unk414 = -1;
+    arg0->m_walkMtn = 2;
+    arg0->m_turnMtnPos = arg0->m_turnMtnNeg = -1;
     arg0->m_unqInfo = 0;
     arg0->m_unqStat = 0;
 
@@ -829,19 +829,19 @@ extern "C" void func_001DA228(ACHRstat *arg0, int arg1, void *arg2)
             func_001D9044(arg0, arg1, arg2);
             break;
         case 0x1100:
-            *(int *)arg2 = arg0->m_unk40C;
+            *(int *)arg2 = arg0->m_walkMtn;
             break;
         case 0x1101:
-            *(int *)arg2 = arg0->m_unk410;
+            *(int *)arg2 = arg0->m_turnMtnPos;
             break;
         case 0x1102:
-            *(int *)arg2 = arg0->m_unk414;
+            *(int *)arg2 = arg0->m_turnMtnNeg;
             break;
         case 0x1103:
-            *(float *)arg2 = arg0->m_unk418;
+            *(float *)arg2 = arg0->m_walkMtnSpeed;
             break;
         case 0x1104:
-            *(float *)arg2 = arg0->m_unk41C;
+            *(float *)arg2 = arg0->m_rotSpeed;
             break;
         case 0x1105:
             *(float *)arg2 = arg0->m_unk420;
@@ -1048,19 +1048,19 @@ extern "C" void func_001DA740(ACHRstat *arg0, int arg1, void *arg2)
         arg0->m_unk408 = *(float *)arg2;
         break;
     case 0x1100:
-        arg0->m_unk40C = *(int *)arg2;
+        arg0->m_walkMtn = *(int *)arg2;
         break;
     case 0x1101:
-        arg0->m_unk410 = *(int *)arg2;
+        arg0->m_turnMtnPos = *(int *)arg2;
         break;
     case 0x1102:
-        arg0->m_unk414 = *(int *)arg2;
+        arg0->m_turnMtnNeg = *(int *)arg2;
         break;
     case 0x1103:
-        arg0->m_unk418 = *(float *)arg2;
+        arg0->m_walkMtnSpeed = *(float *)arg2;
         break;
     case 0x1104:
-        arg0->m_unk41C = *(float *)arg2;
+        arg0->m_rotSpeed = *(float *)arg2;
         break;
     case 0x1105:
         arg0->m_unk420 = *(float *)arg2;
@@ -1443,7 +1443,7 @@ extern "C" void func_001DB19C(ObjStat *arg0, int arg1, int arg2)
 
 extern "C" void func_001DB1B8(ACHRstat *arg0, float fparg0)
 {
-    arg0->m_unk418 = fparg0;
+    arg0->m_walkMtnSpeed = fparg0;
     func_001333C0(D_006E9840.getScene(), arg0->m_chrID, fparg0);
 }
 

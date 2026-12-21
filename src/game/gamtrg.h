@@ -262,11 +262,11 @@ public:
     GamUnqCommon *m_unqInfo;            // +0x400: get_o_name_jpn..get_o_node_name
     ACHRUnqStat *m_unqStat;             // +0x404: get_a_max_lp..get_a_neck_rot_range
     float m_unk408;                     // +0x408
-    int m_unk40C;                       // +0x40C
-    int m_unk410;                       // +0x410
-    int m_unk414;                       // +0x414
-    float m_unk418;                     // +0x418: func_001DB1B8
-    float m_unk41C;                     // +0x41C
+    int m_walkMtn;                      // +0x40C: property 0x1100, the walk motion move tasks start (2 at first)
+    int m_turnMtnPos;                   // +0x410: property 0x1101, the turn motion for a turn of 0 or more (-1 at first)
+    int m_turnMtnNeg;                   // +0x414: property 0x1102, the turn motion for a negative turn (-1 at first)
+    float m_walkMtnSpeed;               // +0x418: property 0x1103, the motion's frame step (func_001DB1B8 sets it and the scene's)
+    float m_rotSpeed;                   // +0x41C: property 0x1104, turn rate
     float m_unk420;                     // +0x420
     GamUnqCommon *m_unk424;             // +0x424: GamUnqMan entry pointer
     unsigned short m_unk428;            // +0x428
