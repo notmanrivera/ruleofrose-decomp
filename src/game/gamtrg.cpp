@@ -78,7 +78,6 @@ extern "C" int func_001F6878(unsigned int);
 extern "C" void func_001333C0(MagScene *, int, float);
 extern "C" void func_001E7414(GamTaskMan *, int, int);
 extern "C" int func_001C6C28(GamMan *);
-extern "C" void func_001DA07C(ACHRstat *);
 extern "C" void func_001D9044(ObjStat *, int, void *);
 extern "C" void func_001D932C(ObjStat *, int, void *);
 
@@ -798,15 +797,15 @@ extern "C" void func_001DA07C(ACHRstat *arg0)
     if (func_001E7D7C(&D_007A3D80, arg0->m_moveTaskID) != 0) {
         func_001E7724(&D_007A3D80, arg0->m_moveTaskID);
     }
-    if (func_001E7D7C(&D_007A3D80, arg0->m_unk3E0) != 0) {
-        func_001E7724(&D_007A3D80, arg0->m_unk3E0);
+    if (func_001E7D7C(&D_007A3D80, arg0->m_actionTaskID) != 0) {
+        func_001E7724(&D_007A3D80, arg0->m_actionTaskID);
     }
     if (func_001E7D7C(&D_007A3D80, arg0->m_rotTaskID) != 0) {
         func_001E7724(&D_007A3D80, arg0->m_rotTaskID);
     }
     arg0->m_mtnTaskID = -1;
     arg0->m_moveTaskID = -1;
-    arg0->m_unk3E0 = -1;
+    arg0->m_actionTaskID = -1;
     arg0->m_rotTaskID = -1;
 }
 
@@ -816,7 +815,7 @@ extern "C" void func_001DA130(ACHRstat *arg0, int arg1, int arg2)
         func_001E7414(&D_007A3D80, arg0->m_mtnTaskID, arg1);
     }
     func_001E7414(&D_007A3D80, arg0->m_moveTaskID, arg1);
-    func_001E7414(&D_007A3D80, arg0->m_unk3E0, arg1);
+    func_001E7414(&D_007A3D80, arg0->m_actionTaskID, arg1);
     func_001E7414(&D_007A3D80, arg0->m_rotTaskID, arg1);
 }
 
@@ -825,11 +824,11 @@ extern "C" void func_001DA1B4(ACHRstat *arg0)
     if (func_001E7D7C(&D_007A3D80, arg0->m_moveTaskID) != 0) {
         func_001E7724(&D_007A3D80, arg0->m_moveTaskID);
     }
-    if (func_001E7D7C(&D_007A3D80, arg0->m_unk3E0) != 0) {
-        func_001E7724(&D_007A3D80, arg0->m_unk3E0);
+    if (func_001E7D7C(&D_007A3D80, arg0->m_actionTaskID) != 0) {
+        func_001E7724(&D_007A3D80, arg0->m_actionTaskID);
     }
     arg0->m_moveTaskID = -1;
-    arg0->m_unk3E0 = -1;
+    arg0->m_actionTaskID = -1;
 }
 
 extern "C" void func_001DA228(ACHRstat *arg0, int arg1, void *arg2)

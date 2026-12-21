@@ -26,7 +26,6 @@ extern "C" float cosf(float);
 extern char D_002F19E0[],D_002F19F0[],D_002F1A00[],D_002F1A10[];
 extern char D_002F1C10[],D_002F1C18[];
 extern "C" void func_001D8A8C(ObjStat *, float *);
-extern "C" void func_001DA07C(ACHRstat *);
 #include "sdk/libvu0.h"
 extern "C" float func_0026CB00(float,float);
 extern "C" float func_0010A650__8DogActor(void *);

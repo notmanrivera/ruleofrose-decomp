@@ -17,7 +17,7 @@
 //   m_step (ret_step__8TskMovie). Other names are ours.
 // - Pointer members typed by their uses in unk/TskMsgMan.cpp (task 25):
 //   m_mtnTask (TskMoveTypeRound, TskChrRot) is the TskMtnMove whose m_unk6C
-//   they set, m_taskSlot (TskMoveSecta) points at ACHRstat::m_unk3E0,
+//   they set, m_taskSlot (TskMoveSecta) points at ACHRstat::m_actionTaskID,
 //   TskChrRot::m_achr's m_mtnTaskID gives m_mtnTask, TskFrameFunc::m_mnuSub
 //   is the MnuSub104 its type-8 step drives.
 // - Object sizes: __builtin_new call sites across asm/ (all multiples of 0x40).
@@ -197,7 +197,7 @@ public:
     ObjStat *m_obj;                     // +0x04
     unsigned int m_oid;                 // +0x08
     int m_unk0C;                        // +0x0C
-    int *m_taskSlot;                    // +0x10: &ACHRstat::m_unk3E0, the task ID term() stops
+    int *m_taskSlot;                    // +0x10: &ACHRstat::m_actionTaskID, the task ID term() stops
     int m_unk14;                        // +0x14
     int m_unk18;                        // +0x18
     int m_unk1C;                        // +0x1C

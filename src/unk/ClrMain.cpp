@@ -1138,7 +1138,7 @@ extern "C" int ClrOutAtk__vfunc_03(ClrOutAtk *self)
             self->m_owner->setThinkEnable(0);
             func_001D10D0(&D_007812C0, self->m_id, 0x400);
         }
-        if (func_001E7D7C(&D_007A3D80, ((ACHRstat *)self->m_objStat)->m_unk3E0) == 0) {
+        if (func_001E7D7C(&D_007A3D80, ((ACHRstat *)self->m_objStat)->m_actionTaskID) == 0) {
             self->m_owner->setThinkEnable(0);
             func_001D10D0(&D_007812C0, self->m_id, 0x400);
             ret = func_0014FEBC(self, 0);
@@ -1153,7 +1153,7 @@ extern "C" int ClrOutAtk__vfunc_03(ClrOutAtk *self)
             func_001D1410(&D_007812C0, self->m_id, 0x400);
             func_001E4EBC(D_007812C0.getGamSnd(), 0x1F0105A7, 0, 0, 0);
         }
-        if (func_001E7D7C(&D_007A3D80, ((ACHRstat *)self->m_objStat)->m_unk3E0) == 0) {
+        if (func_001E7D7C(&D_007A3D80, ((ACHRstat *)self->m_objStat)->m_actionTaskID) == 0) {
             self->m_owner->setThinkEnable(0);
             func_001D10D0(&D_007812C0, self->m_id, 0x400);
             ret = func_0014FEBC(self, 0);
@@ -1174,7 +1174,7 @@ extern "C" int ClrOutAtk__vfunc_03(ClrOutAtk *self)
         if (self->m_unk17C <= 0) {
             self->m_step = 4;
         }
-        if (func_001E7D7C(&D_007A3D80, ((ACHRstat *)self->m_objStat)->m_unk3E0) == 0) {
+        if (func_001E7D7C(&D_007A3D80, ((ACHRstat *)self->m_objStat)->m_actionTaskID) == 0) {
             self->m_owner->setThinkEnable(0);
             func_001D10D0(&D_007812C0, self->m_id, 0x400);
             ret = func_0014FEBC(self, 0);
@@ -1188,7 +1188,7 @@ extern "C" int ClrOutAtk__vfunc_03(ClrOutAtk *self)
             self->m_owner->setThinkEnable(0);
             func_001D10D0(&D_007812C0, self->m_id, 0x400);
         }
-        if (func_001E7D7C(&D_007A3D80, ((ACHRstat *)self->m_objStat)->m_unk3E0) == 0) {
+        if (func_001E7D7C(&D_007A3D80, ((ACHRstat *)self->m_objStat)->m_actionTaskID) == 0) {
             ret = func_0014FEBC(self, 0);
         } else if (ClrAnimDone(&D_007812C0, self)) {
             ret = func_0014FEBC(self, 0);

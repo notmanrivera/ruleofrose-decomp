@@ -254,7 +254,7 @@ public:
     int m_moveTaskID;                   // +0x3D4: get_a_move_type; task ID cleared in func_001DA07C
     int m_rotTaskID;                    // +0x3D8: task ID checked in func_001DA05C / cleared in 1DA07C
     int m_mtnTaskID;                    // +0x3DC: task ID checked in func_001D9F40 / cleared in 1DA07C
-    int m_unk3E0;                       // +0x3E0: task ID cleared in func_001DA07C / 1DA1B4
+    int m_actionTaskID;                 // +0x3E0: task ID of TskAttack, TskDamage or TskMoveSecta; cleared in func_001DA07C / 1DA1B4
     int m_unk3E4;                       // +0x3E4: task ID cleared in func_001D9E9C
     int m_unk3E8;                       // +0x3E8: task ID cleared in func_001D9E9C
     int m_damageFlg[4];                 // +0x3EC..+0x3FB: flag words; a flag is word (f >> 24), bits (f & 0xFFFFFF): hasDamageFlag, func_001D1838 sets them, TskDamage too
@@ -351,6 +351,8 @@ STATIC_ASSERT(sizeof(ACHRstat) == 0x480, ACHRstat_size);
 
 extern "C" void func_001D9908(ACHRstat *, int);
 extern "C" void func_001D9B2C(ACHRstat *);
+// Ends the actor's motion, move, action and rotation tasks.
+extern "C" void func_001DA07C(ACHRstat *theStat);
 // Reads property theId (a getter slot below 0x22, else a fixed field such as
 // 0x1100..0x1103) into *theOut.
 extern "C" void func_001DA228(ACHRstat *theStat, int theId, void *theOut);
@@ -364,7 +366,7 @@ inline ACHRstat::ACHRstat(int theStat, int theOID, int theChrID, unsigned short 
     m_moveTaskID = -1;
     m_rotTaskID = -1;
     m_mtnTaskID = -1;
-    m_unk3E0 = -1;
+    m_actionTaskID = -1;
     m_unk3E4 = -1;
     m_unk3E8 = -1;
     func_001D9908(this, theUID);

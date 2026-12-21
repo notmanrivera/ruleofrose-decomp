@@ -6,6 +6,8 @@
 #include "mag/magsystem.h"
 #include "sdk/stddef.h"
 #include "mag/magscene.h"
+#include "game/gamsnd.h"
+#include "game/gamstat.h"
 extern "C" int func_0010423C(int, int);
 extern "C" int func_001D1C80(GamMan *, unsigned int, int, void *);
 typedef int (TskAttack::*TskAttackFunc)();
@@ -16,10 +18,7 @@ extern TskAttackFunc D_002FEAA8;
 extern TskAttackFunc D_002FEAB0;
 extern TskAttackFunc D_002FEAB8;
 
-extern "C" void func_001DA07C(void *);
-extern "C" int func_001E71FC(int, int, int, int, int, int, int, int, int);
 extern "C" void func_001F98C0(TskAttack *, int, int);
-extern int D_007A3D80;
 
 TskAttack::TskAttack(int theOid, void *theParam)
 {
@@ -186,11 +185,11 @@ int TskAttack::tickTimer()
 
 void TskAttack::create(int theOid, void *theParam)
 {
-    char *obj = (char *)D_007812C0.getACHRstat(theOid);
+    ACHRstat *obj = D_007812C0.getACHRstat(theOid);
     func_001DA07C(obj);
-    obj += 0x3E0;
+    int *slot = &obj->m_actionTaskID;
     TskAttack *tsk = new TskAttack(theOid, theParam);
-    func_001E71FC((int)&D_007A3D80, 1, -1, 1, 0, (int)tsk, 0, (int)obj, 0x11);
+    func_001E71FC(&D_007A3D80, 1, -1, 1, 0, tsk, 0, slot, 0x11);
 }
 
 INCLUDE_RODATA("asm/nonmatchings/unk/TskAttack", D_002FEB40);

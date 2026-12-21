@@ -405,7 +405,7 @@ extern "C" int func_00205570(unsigned int arg0, unsigned int arg1, int arg2)
         return (func_00213D00(&D_007A4440, arg1, 0) == 0) ? 0 : 0xCCCCCCCC;
     case 5:
         if (func_001D046C(&D_007812C0, arg1) != 0) {
-            if (D_007812C0.getACHRstat(arg1)->m_unk3E0 == -1) {
+            if (D_007812C0.getACHRstat(arg1)->m_actionTaskID == -1) {
                 return 0;
             }
             return 0xCCCCCCCC;

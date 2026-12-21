@@ -37,7 +37,6 @@ static inline void *getEffMan(MagScene *s)
 extern "C" void func_001F9E58(TskDamage *, int, void *, int *, int);
 extern "C" int func_001FB624(int, int, int);
 extern "C" int func_001DA074(...);
-extern "C" void func_001DA07C(void *);
 extern GamTaskMan D_007A3D80;
 extern "C" void func_0014426C(int, int);
 extern "C" float func_00217F10(float, float);
@@ -95,15 +94,15 @@ extern "C" void func_001FA5BC(int arg0, void *arg1, int *arg2, int arg3)
 {
     ACHRstat *obj = D_007812C0.getACHRstat((unsigned int)arg0);
     if (!(obj->m_flg & 0x400)) {
-        int *unk3E0 = &obj->m_unk3E0;
+        int *slot = &obj->m_actionTaskID;
         func_00163E10(&D_007B2140, arg0, 1);
         GamTaskMan *taskMan = &D_007A3D80;
-        if (func_001E7D7C(taskMan, *unk3E0) != 0) {
-            func_001E7724(taskMan, *unk3E0);
-            *unk3E0 = -1;
+        if (func_001E7D7C(taskMan, *slot) != 0) {
+            func_001E7724(taskMan, *slot);
+            *slot = -1;
         }
         TskDamage *task = new TskDamage(arg0, arg1, arg2, arg3);
-        func_001E71FC(taskMan, 1, -1, 1, 0, task, 0, unk3E0, 0x11);
+        func_001E71FC(taskMan, 1, -1, 1, 0, task, 0, slot, 0x11);
         float pos[4];
         TskDamageEffParam param;
         func_001D890C(obj, pos);
