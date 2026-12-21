@@ -145,8 +145,6 @@ static inline float GrgWrapAngle(float a)
     return a;
 }
 
-// NON_MATCHING: 16/124 differ, 2 edits
-#ifdef NON_MATCHING
 extern "C" void func_00153E40(GrgMain *self)
 {
     int val = -1;
@@ -157,32 +155,31 @@ extern "C" void func_00153E40(GrgMain *self)
     self->m_unk235 = 0;
     self->m_unk236 = 0;
     func_001DA740((ACHRstat *)self->m_objStat, 8, &val);
-    register int one PS2_REG("$2") = 1;
-    self->m_unk238 = one;
-    self->m_stateModes[0] = one;
-    self->m_stateModes[1] = one;
+    self->m_stateModes[0] = 1;
+    self->m_stateModes[1] = 1;
     self->m_stateModes[2] = 2;
     self->m_stateModes[3] = 5;
-    self->m_stateModes[4] = one;
-    self->m_stateModes[5] = one;
-    self->m_stateModes[6] = one;
+    self->m_stateModes[4] = 1;
+    self->m_stateModes[5] = 1;
+    self->m_stateModes[6] = 1;
     self->m_stateModes[7] = 0xD;
-    self->m_stateModes[8] = one;
+    self->m_stateModes[8] = 1;
     self->m_stateModes[9] = 0x15;
     self->m_stateModes[10] = 0x13;
-    self->m_stateFlags[0] = one;
-    self->m_stateFlags[1] = one;
+    self->m_stateFlags[0] = 1;
+    self->m_stateFlags[1] = 1;
     self->m_stateFlags[2] = 0;
-    self->m_stateFlags[3] = one;
+    self->m_stateFlags[3] = 1;
     self->m_stateFlags[4] = 0;
     self->m_stateFlags[5] = 0;
     self->m_stateFlags[6] = 0;
     self->m_unk240 = 0;
-    self->m_unk234 = one;
+    self->m_unk234 = 1;
     self->m_unk235 = 0;
     self->m_unk236 = 0;
     self->m_unk237 = 0;
     self->m_unk23C = 0;
+    self->m_unk238 = 1;
 
     out = (EmyOut *)operator new(0x38);
     __6EmyOutiPvP7EmyMain(out, self->m_id, self->m_objStat, self);
@@ -214,9 +211,6 @@ extern "C" void func_00153E40(GrgMain *self)
     out->m_vtbl = &_vt$10GrgOutTest;
     self->m_outs[6] = out;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/unk/GrgMain", func_00153E40);
-#endif
 
 GrgMain::~GrgMain()
 {
