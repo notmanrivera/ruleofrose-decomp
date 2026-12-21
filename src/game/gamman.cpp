@@ -2485,8 +2485,6 @@ extern "C" void func_001C772C(GamMan *self, unsigned short item, int useEquipped
     heapFree(buffer);
 }
 
-// NON_MATCHING: 67/173 differ, 7 relocs differ (size 0x2B4, game 0x2B8), 19 edits
-#ifdef NON_MATCHING
 extern "C" void func_001C7A4C(GamMan *arg0, unsigned short arg1)
 {
     if (arg1 == 0xA3E || arg1 == 0xA43) {
@@ -2511,11 +2509,21 @@ extern "C" void func_001C7A4C(GamMan *arg0, unsigned short arg1)
         }
     } else {
         arg0->m_pcEquipItemOID = func_001F6578(arg1, pos, pos);
-        arg0->m_pcEquipItemChrID = func_001CBE38(&D_007812C0, arg0->m_pcEquipItemOID);
+        int chrID = func_001CBE38(&D_007812C0, arg0->m_pcEquipItemOID);
+        int pcChrNo = arg0->m_pcChrNo;
         MagScene *scene = &D_006FBD80;
-        int node = getActorNodeIndex(&scene->m_actor[arg0->m_pcChrNo], "p_hn_r");
-        func_001331F4(scene, arg0->m_pcEquipItemChrID, 2, 0, 0, 0, 0.016666694f);
-        attachActor__9MagSystemiii(&D_006E9840, arg0->m_pcEquipItemChrID, arg0->m_pcChrNo, node);
+        DogActor *actor = &scene->m_actor[pcChrNo];
+        arg0->m_pcEquipItemChrID = chrID;
+        const char *p = "p_hn_r";
+        if (!actor->m_i3r_root) ror_assert(D_002FBB78, 0x131, D_002FBB88);
+        if (!p) ror_assert(D_002FBB78, 0x131, D_002FBB98);
+        tag_I3rRoot_s *root = actor->m_i3r_root;
+        MagSystem *sys = &D_006E9840;
+        int node = func_0022B3D8(root, p);
+        register int equipNo PS2_REG("$5") = arg0->m_pcEquipItemChrID;
+        register float duration PS2_REG("$f12") = 0.016666694f;
+        func_001331F4(scene, equipNo, 2, 0, 0, 0, duration);
+        sys->attachActor(arg0->m_pcEquipItemChrID, arg0->m_pcChrNo, node);
         if (arg0->m_pcEquipItem == 0xA3E || arg0->m_pcEquipItem == 0xA43) {
             arg0->m_equipNum = func_001C8508(arg0, arg0->m_pcEquipItem);
         }
@@ -2524,9 +2532,6 @@ extern "C" void func_001C7A4C(GamMan *arg0, unsigned short arg1)
         func_001C772C((GamMan *)arg0, arg1, 0);
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/gamman", func_001C7A4C);
-#endif
 
 extern "C" void func_001C7D04(GamMan *arg0, int arg1)
 {
