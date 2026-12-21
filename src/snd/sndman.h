@@ -75,7 +75,7 @@ extern "C" void func_0017F5E8(SndMan *theMan, int theId);
 extern "C" int func_0017FD58(SndMan *theMan, const char *theName, int theA, int theB, int theC);
 // Sets an ADPCM slot's left and right volume, pitch and reverb; -0x400 (and
 // -1024.0f) leave one as it is. The pitch comes first: gamsnd's calls order it so.
-extern "C" int func_0017FF58(SndMan *theMan, float thePitch, int theHandle, int theLeft, int theRight, int theReverb);
+extern "C" int func_0017FF58(SndMan *theMan, int theHandle, int theLeft, int theRight, float thePitch, int theReverb);
 extern "C" int func_00180078(SndMan *theMan, int theA, int theB);
 extern "C" int func_001801C8(SndMan *theMan, int theHandle);
 

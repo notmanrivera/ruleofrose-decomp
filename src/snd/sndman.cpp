@@ -570,7 +570,7 @@ extern "C" int func_0017FD58(SndMan *arg0, const char *arg1, int arg2, int arg3,
     return slotId;
 }
 
-extern "C" int func_0017FF58(SndMan *arg0, float fparg0, int arg1, int arg2, int arg3, int arg4)
+extern "C" int func_0017FF58(SndMan *arg0, int arg1, int arg2, int arg3, float fparg0, int arg4)
 {
     SndSlot *p = func_0017F584(arg0, arg1);
     if (p == 0) {

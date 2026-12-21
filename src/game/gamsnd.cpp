@@ -1352,7 +1352,7 @@ extern "C" int func_001E5250(GamSndMan *arg0, int arg1, int arg2, EffVec4 *arg3,
         func_001E6E00(arg0->m_mode, &v, sp48, &sp40, &sp44, 100.0f);
         s1 = func_0017FD58(&D_007B2580, buf, arg1 > 0x1869F, arg2, (arg5 >> 8) & 1);
         func_00180078(&D_007B2580, s1, 0);
-        func_0017FF58(&D_007B2580, -1024.0f, s1, sp40, sp44, 0);
+        func_0017FF58(&D_007B2580, s1, sp40, sp44, -1024.0f, 0);
     } else {
         s1 = func_0017FD58(&D_007B2580, buf, arg1 > 0x1869F, arg2, (arg5 >> 8) & 1);
         sp40 = 0x80;
@@ -1371,7 +1371,7 @@ extern "C" int func_001E5250(GamSndMan *arg0, int arg1, int arg2, EffVec4 *arg3,
 extern "C" int func_001E5428(GamSndMan *arg0, int arg1, int arg2, int arg3, int arg4, int arg5, int arg6, float fparg0)
 {
     int idx = func_001E5250(arg0, arg1, arg5, 0, 0, arg6);
-    func_0017FF58(&D_007B2580, fparg0, idx, arg2, arg3, 0);
+    func_0017FF58(&D_007B2580, idx, arg2, arg3, fparg0, 0);
     func_00180078(&D_007B2580, idx, arg4);
     GamSndChannels *sub = &arg0->m_channels;
     int off = idx * sizeof(GamSndChannel);
@@ -1403,16 +1403,12 @@ extern "C" void func_001E5540(GamSndMan *arg0, int arg1, int arg2, int arg3, int
     func_001E4B48(arg0, arg1, &tmp);
 }
 
-// NON_MATCHING: 15/320 differ, 19 edits
-#ifdef NON_MATCHING
 static inline GamSndChannel *channelPtr(GamSndChannel *begin, int idx)
 {
     return (GamSndChannel *)((char *)begin + idx * sizeof(GamSndChannel));
 }
-extern "C" int func_001E5660(GamSndMan *in0, unsigned int in1, int arg2, GamSndMessage *arg3)
+extern "C" int func_001E5660(GamSndMan *arg0, unsigned int arg1, int arg2, GamSndMessage *arg3)
 {
-    register GamSndMan *arg0 PS2_REG("$23") = in0;
-    register unsigned int arg1 PS2_REG("$21") = in1;
     for (int i = 0; i < 0x30; i++) {
         GamSndChannels *channels = &arg0->m_channels;
         GamSndChannel *begin = channels->m_begin;
@@ -1436,7 +1432,7 @@ extern "C" int func_001E5660(GamSndMan *in0, unsigned int in1, int arg2, GamSndM
                 return 0;
             default:
             {
-                register GamSndChannels *chans PS2_REG("$19") = &arg0->m_channels;
+                GamSndChannels *chans = &arg0->m_channels;
                 GamSndChannel *begin2 = chans->m_begin;
                 GamSndChannel *ch2 = channelPtr(begin2, i);
                 if (ch2->m_strId == (int)arg1) {
@@ -1464,7 +1460,7 @@ extern "C" int func_001E5660(GamSndMan *in0, unsigned int in1, int arg2, GamSndM
                             }
                             channelAt(channels, i * sizeof(GamSndChannel))->m_right = arg3->m_u00;
                             channelAt(channels, i * sizeof(GamSndChannel))->m_left = arg3->m_unk04;
-                            func_0017FF58(&D_007B2580, -1024.0f, channelAt(channels, i * sizeof(GamSndChannel))->m_hnd, arg3->m_u00, arg3->m_unk04, 0);
+                            func_0017FF58(&D_007B2580, channelAt(channels, i * sizeof(GamSndChannel))->m_hnd, arg3->m_u00, arg3->m_unk04, -1024.0f, 0);
                             if (arg2 == 2) {
                                 return 0;
                             }
@@ -1474,7 +1470,7 @@ extern "C" int func_001E5660(GamSndMan *in0, unsigned int in1, int arg2, GamSndM
                             if (arg3 == 0) {
                                 return 0;
                             }
-                            func_0017FF58(&D_007B2580, arg3->m_f00, channelAt(channels, i * sizeof(GamSndChannel))->m_hnd, -0x400U, -0x400, 0);
+                            func_0017FF58(&D_007B2580, channelAt(channels, i * sizeof(GamSndChannel))->m_hnd, -0x400U, -0x400, arg3->m_f00, 0);
                             if (arg2 == 3) {
                                 return 0;
                             }
@@ -1486,7 +1482,7 @@ extern "C" int func_001E5660(GamSndMan *in0, unsigned int in1, int arg2, GamSndM
                             }
                             channelAt(channels, i * sizeof(GamSndChannel))->m_right = arg3->m_u00;
                             channelAt(channels, i * sizeof(GamSndChannel))->m_left = arg3->m_unk04;
-                            func_0017FF58(&D_007B2580, arg3->m_f08, channelAt(channels, i * sizeof(GamSndChannel))->m_hnd, arg3->m_u00, arg3->m_unk04, 0);
+                            func_0017FF58(&D_007B2580, channelAt(channels, i * sizeof(GamSndChannel))->m_hnd, arg3->m_u00, arg3->m_unk04, arg3->m_f08, 0);
                             if (arg2 == 5) {
                                 return 0;
                             }
@@ -1550,9 +1546,6 @@ extern "C" int func_001E5660(GamSndMan *in0, unsigned int in1, int arg2, GamSndM
     }
     return 0;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/gamsnd", func_001E5660);
-#endif
 
 extern "C" int func_001E5B60(GamSndMan *arg0, int arg1, int arg2)
 {
@@ -1595,7 +1588,7 @@ extern "C" int func_001E5C40(GamSndMan *arg0, int arg1, int arg2, int arg3, int 
     }
     ((GamSndChannel *)((char *)sub->m_begin + off))->m_left = arg3;
     ((GamSndChannel *)((char *)sub->m_begin + off))->m_right = arg4;
-    func_0017FF58(&D_007B2580, -1024.0f, arg2, arg3, arg4, 0);
+    func_0017FF58(&D_007B2580, arg2, arg3, arg4, -1024.0f, 0);
     return 1;
 }
 
