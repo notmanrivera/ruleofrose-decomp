@@ -1146,9 +1146,6 @@ struct WaterMat4 {
 };
 
 extern "C" void *X_AE04_memset(void *, int, int) asm("memset");
-extern "C" int X_AE04_func_0022B0D0(void *) asm("func_0022B0D0");
-extern "C" int X_AE04_func_0022B0E8(void *, int) asm("func_0022B0E8");
-extern "C" int *X_AE04_func_0022AC08(int) asm("func_0022AC08");
 
 extern "C" void renderPreMain__9EffWater1PQ24Eff011RENDERPARAM(EffWater1 *arg0, EffRenderParam *arg1)
 {
@@ -1173,9 +1170,9 @@ extern "C" void renderPreMain__9EffWater1PQ24Eff011RENDERPARAM(EffWater1 *arg0, 
         }
 
         void *model = (char *)arg0->m_modelBuf + 0x10;
-        int n = X_AE04_func_0022B0D0(model);
+        int n = func_0022B0D0(model);
         for (; i < n; i++) {
-            *X_AE04_func_0022AC08(X_AE04_func_0022B0E8(model, i)) = (int)&dst;
+            *func_0022AC08(func_0022B0E8(model, i)) = (int)&dst;
         }
 
         EffVec4A8 scale;

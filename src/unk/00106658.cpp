@@ -4,6 +4,7 @@
 // ours.
 
 #include "ror.h"
+#include "mw/i3d.h"
 #include "game/gamman.h"
 #include "sdk/libvu0.h"
 #include "sdk/math.h"
@@ -75,9 +76,6 @@ int gSndIdTable[][3] = {
 // Still asm (mw/i3d, and the interrupt switch in mw/sound).
 extern "C" {
 int func_0021FE68(void *a, void *b, void *c, void *d, void *e);
-int func_0022B0D0(void *theModel);
-void *func_0022B0E8(void *theModel, int theNo);
-int *func_0022AC08(void *theNode);
 void func_0024A8C8();
 void func_0024A958();
 }

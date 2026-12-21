@@ -88,8 +88,6 @@ static inline void copyLights(EffLight3 *self, DogLightPool *pool, int group)
 extern "C" void __4Eff0(Eff0 *);      // unk/Eff0.cpp
 extern "C" void X__$_4Eff0(void *, int) asm("_$_4Eff0");
 float effVecLength3(const float *);   // unk/EffBreath2Prim.cpp
-extern "C" int func_001702E4(EffFoot1CheckArg *);
-extern "C" void func_001703C0(EffFoot1CheckArg *);
 extern "C" void func_001730D4(EffFoot1 *, void *);
 extern "C" int func_00173380(EffFoot1Prim *);
 extern "C" unsigned long long *func_001733CC(EffFoot1Prim *, EffRenderParam *, I3dRenderNode *, unsigned long long *);
@@ -104,13 +102,9 @@ extern "C" void func_00173948(void *, DogActor *, const char *, EffFoot2State *)
 extern "C" void func_00174C4C(EffGeneric1 *, float *, float, float);
 extern "C" float func_00174D14(EffGeneric1 *, EffGenericTrack *);
 extern "C" void func_00176430(EffLight3 *, int);
-extern "C" void func_0017653C(char *);
+extern "C" void func_0017653C(EffLight3 *);
 int effRand();                        // unk/Eff0.cpp
 extern "C" int func_00176CC8(EffMan *, Eff0Arg *);
-extern "C" int func_0022AAB8(EffRetSub **);
-extern "C" void *func_0022B0E8(char *, int);
-extern "C" void **func_0022AC08(void *);
-extern "C" void func_0016FDA0(void *, void *);
 void effApplyAmbient(float *);        // unk/Eff0.cpp
 extern "C" float func_0026CB30(float, float);
 extern const EffVec4A8 D_002F2760;
@@ -575,7 +569,7 @@ extern "C" unsigned long long *renderMain__12EffFoot2PrimPQ24Eff011RENDERPARAMPC
     s2 = func_0021E488(func_0021E5A0(s2, arg1->m_unk08, 1), &vec.x);
     vec.x = vec.z = vec.w = 0.0f;
     vec.y = 1.0f;
-    func_0016FDA0(&mat, &vec);
+    func_0016FDA0((Mat4_fda0 *)&mat, (const EffVec4A8 *)&vec);
     func_00237830(mat.m, mat.m, self->m_unk40);
     vec.x = self->m_unk44;
     vec.w = 1.0f;
@@ -879,7 +873,7 @@ extern "C" void renderPreMain__11EffGeneric1PQ24Eff011RENDERPARAM(EffGeneric1 *s
     user = tmp;
 
     for (i = 1; i < count; i++) {
-        void **p = func_0022AC08(func_0022B0E8(item, i));
+        void **p = (void **)func_0022AC08(func_0022B0E8(item, i));
         savedUser[i] = *p;
         *p = &user;
     }
@@ -887,7 +881,7 @@ extern "C" void renderPreMain__11EffGeneric1PQ24Eff011RENDERPARAM(EffGeneric1 *s
     i3dCallLocked((void *)param->m_unk08, self->m_buf24, self->m_unk34, &mat, 0);
 
     for (i = 1; i < count; i++) {
-        *func_0022AC08(func_0022B0E8(item, i)) = savedUser[i];
+        *(void **)func_0022AC08(func_0022B0E8(item, i)) = savedUser[i];
     }
 }
 
@@ -1236,7 +1230,7 @@ extern "C" void EffLight3_dtor(EffLight3 *self, int flags)
         self->m_f365 = self->m_f364 = 1;
         self->m_f360 = self->m_f340[0] = self->m_f340[1] = self->m_f340[2] = self->m_f340[3] = 0.0f;
         self->m_f350[0] = self->m_f350[1] = self->m_f350[2] = self->m_f350[3] = 1.0f;
-        func_0017653C((char *)self);
+        func_0017653C(self);
         self->applyAmbient(1.0f);
         DogLightPool *pool = D_00298E08->m_light_pool;
         for (int i = 0; i < 6; i++) {
@@ -1348,7 +1342,7 @@ struct EffSceneObj_17653C {
     char pad0[0x11C];
     char *f11C;
 };
-extern "C" void func_0017653C(char *arg0)
+extern "C" void func_0017653C(EffLight3 *arg0)
 {
     char buf[0x20];
     EffSceneObj_17653C *p = (EffSceneObj_17653C *)((D_00298E08->m_unk29540 + 0x10));
@@ -1362,7 +1356,7 @@ extern "C" void func_0017653C(char *arg0)
                 if (idx < 0) {
                     break;
                 }
-                *func_0022AC08(func_0022B0E8(sub, idx)) = arg0 + 0x340;
+                *func_0022AC08(func_0022B0E8(sub, idx)) = (int)arg0->m_f340;
             }
         }
     }

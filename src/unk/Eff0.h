@@ -286,4 +286,9 @@ struct EffBreath1Space : public Eff0 {
 
 typedef char Eff0_size_check[sizeof(Eff0) == 0x24 ? 1 : -1];
 
+// A 4x4 matrix whose z row is *theDir and whose x and y rows are built
+// from it by cross products (unk/EffBreath2Prim.cpp); w is (0, 0, 0, 1).
+struct Mat4_fda0;
+extern "C" void func_0016FDA0(Mat4_fda0 *theOut, const EffVec4A8 *theDir);
+
 #endif

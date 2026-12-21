@@ -31,21 +31,7 @@ struct Model_DCC8 {
 struct Scale4_CEBC {
     float v[4];
 };
-struct CollCheck_CEBC {
-    unsigned int m_flags;               // +0x00
-    void *m_actor;                      // +0x04
-    float m_cx;                         // +0x08
-    float m_cy;                         // +0x0C
-    float m_cz;                         // +0x10
-    float m_r1;                         // +0x14
-    float m_hy;                         // +0x18
-    float m_unk1C;                      // +0x1C
-    float m_r2;                         // +0x20
-    unsigned char m_pad24[0x3C];        // +0x24
-};
 extern const Scale4_CEBC D_002F20E0;
-extern "C" int func_001702E4(CollCheck_CEBC *);
-extern "C" void func_001703C0(CollCheck_CEBC *);
 struct EffBg1TexKey {
     unsigned short m_frame;             // +0x00
     unsigned char m_pad02[0x02];        // +0x02
@@ -63,7 +49,6 @@ struct EffBg1MatItem {
     unsigned char m_pad00[0x18];        // +0x00
     const char *m_name;                 // +0x18
 };
-extern "C" int func_0022AAB8(void *);
 extern "C" int strcasecmp(const char *, const char *);
 extern "C" void func_00139568(MagScene *, const char *, const char *);
 struct FogParam_AE00 {
@@ -103,7 +88,6 @@ struct EffMgr_D8E8 {
 };
 extern "C" float modff(float, float *);
 struct ALIGNED(8) Stay02Vec { float x,y,z,w; };
-extern "C" void func_0016FDA0(void *, void *);
 struct Eff0VCall {
     unsigned short m_flags;             // +0x00
     unsigned short m_pad02;             // +0x02
@@ -992,7 +976,7 @@ extern "C" int init__13EffBloodStay1P7Eff0Arg(EffBloodStay1 *arg0, EffBloodStay1
         long long hi=*((long long *)&stack.temp+1);
         *(long long *)&stack.copy=lo;
         *((long long *)&stack.copy+1)=hi;
-        func_0016FDA0(arg0->m_matrix, &stack.copy);
+        func_0016FDA0((Mat4_fda0 *)arg0->m_matrix, (const EffVec4A8 *)&stack.copy);
         temp_f5 = arg1->m_origin.x;
         arg0->m_origin.x = temp_f5;
         temp_f4 = arg1->m_origin.y;
@@ -1159,7 +1143,7 @@ extern "C" unsigned long long *func_0016CCB8(EffBloodStay1 *obj, void *inParam)
 
 extern "C" int func_0016CEBC(EffBloodStay1 *arg0, void *arg1)
 {
-    CollCheck_CEBC chk;
+    EffFoot1CheckArg chk;
     EffVec4 *pt = (EffVec4 *)arg0->m_points;
     chk.m_actor = arg1;
     chk.m_cx = arg0->m_origin.x + pt->x;
@@ -1525,7 +1509,7 @@ extern "C" void renderMain__17EffBloodStay3PrimPQ24Eff011RENDERPARAMPC20tag_I3dP
   }
   memset(&temp, 0, 16);
   temp.y = -1.0f;
-  func_0016FDA0(matrix, &temp);
+  func_0016FDA0((Mat4_fda0 *)matrix, (const EffVec4A8 *)&temp);
   func_00237830((float (*)[4])matrix, (float (*)[4])matrix, obj->m_unk40);
   temp.y = size;
   temp.x = size;

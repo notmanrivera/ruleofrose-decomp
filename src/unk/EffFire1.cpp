@@ -3,6 +3,7 @@
 #include "mag/magscene.h"
 #include "m2c.h"
 #include "unk/EffFire1.h"
+#include "unk/EffLight2.h"
 #include "game/gamtrg.h"
 #include "game/gamman.h"
 #include "bed/bedpfh.h"
@@ -44,17 +45,6 @@ struct EffSpawnParam {
 extern "C" int func_001726B4();
 extern "C" int func_001727EC();
 
-struct Fire1702E4Sub {
-    char pad0[0x40];
-    EffVec3 pos;
-};
-struct Fire1702E4Arg {
-    int unk00;
-    Fire1702E4Sub *sub;
-    float cx, cy, cz;
-    float r1, hy, unk1C, r2;
-};
-
 static inline EffVec4A8 MakeEffVec4A8(float x, float y, float z, float w)
 {
     EffVec4A8 r;
@@ -77,37 +67,37 @@ extern "C" char vtbl_7EffFog3[] asm("_vt$7EffFog3");
 extern "C" void X_dtor_4Eff0(Eff0 *, int) asm("_$_4Eff0");
 extern "C" void dtor_7EffFog3(EffFog3 *, int) asm("_$_7EffFog3");
 
-extern "C" int func_001702E4(Fire1702E4Arg *arg0)
+extern "C" int func_001702E4(EffFoot1CheckArg *arg0)
 {
-    Fire1702E4Sub *p = arg0->sub;
-    float r = arg0->r1 + arg0->r2;
+    DogActor *p = (DogActor *)arg0->m_actor;
+    float r = arg0->m_r1 + arg0->m_r2;
     EffVec3 pos;
-    pos.x = p->pos.x;
-    pos.y = p->pos.y;
-    pos.z = p->pos.z;
-    EffVec3 half = { r, arg0->hy, r };
-    float cx = arg0->cx;
+    pos.x = p->m_pos.m_x;
+    pos.y = p->m_pos.m_y;
+    pos.z = p->m_pos.m_z;
+    EffVec3 half = { r, arg0->m_hy, r };
+    float cx = arg0->m_cx;
     if (pos.x < cx - half.x || cx + half.x < pos.x) {
         return 0;
     }
-    float cz = arg0->cz;
+    float cz = arg0->m_cz;
     if (pos.z < cz - half.z || cz + half.z < pos.z) {
         return 0;
     }
-    float cy = arg0->cy;
+    float cy = arg0->m_cy;
     if (pos.y < cy - half.y || cy + half.y < pos.y) {
         return 0;
     }
     return 1;
 }
 
-extern "C" void func_001703C0(Fire1702E4Arg *arg0)
+extern "C" void func_001703C0(EffFoot1CheckArg *arg0)
 {
     float temp_f0;
     DogActor *temp_s0;
     int temp_v0;
 
-    temp_s0 = (DogActor *)arg0->sub;
+    temp_s0 = (DogActor *)arg0->m_actor;
     temp_f0 = temp_s0->func_0010DA4C();
     if (temp_f0 >= 0.0f) {
         temp_v0 = temp_s0->func_0010BCC8(-1, temp_f0, temp_f0 + 1.0f);

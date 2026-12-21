@@ -104,7 +104,11 @@ int func_0022B3D8(void *theRoot, const char *theName);   // model node index by 
 int func_0022AEC0(void *theList);                        // number of materials
 void *func_0022AED8(void *theList, int theN);            // material
 const char *func_0022AF08(void *theList, int theN);      // material name
+int func_0022AAB8(void *theMaterial);                    // its number of textures
 int func_0022AAD0(void *theMaterial, int theN);          // its texture
+int func_0022B0D0(void *theModel);                       // number of nodes of a model
+void *func_0022B0E8(void *theModel, int theNo);          // its node theNo
+int *func_0022AC08(void *theNode);                       // the node's user word
 void func_0021AB30(int theTex, float *theRect);          // sets a texture's rectangle
 void func_0021A760(void *theRoot, const void *theModel, const void *theLocal);   // model matrices from local ones
 void func_0022F7A0(tag_I3mPosture_s *thePosture, void *theLocal, short *theAssign);  // local matrices from a pose
