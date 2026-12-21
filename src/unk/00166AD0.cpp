@@ -60,7 +60,6 @@ static inline float wrap_angle(float a)
 #define ABS_F(x) ((x) < 0.0f ? -(x) : (x))
 extern "C" int func_001442DC(int);
 // Translated mechanically from m2c drafts: only what matches byte for byte.
-extern "C" int X_func_001680A0(...) asm("func_001680A0");
 
 extern "C" void func_00166AD0(EmyOut *theOut)
 {
@@ -845,9 +844,9 @@ play:
     func_001F603C(arg0->m_oid, var_s1, -1, 0x100, var_f12, 32769.0f, 1);
 }
 
-extern "C" void func_0016898C()
+extern "C" void func_0016898C(EmyOut *theOut, int theMotion, int theFlag)
 {
-    X_func_001680A0();
+    func_001680A0(theOut, theMotion, theFlag);
 }
 
 
