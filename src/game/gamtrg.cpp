@@ -1895,7 +1895,34 @@ extern "C" int func_001DBD54(GamMapObj *arg0)
     return D_007812C0.m_diffPlace;
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/gamtrg", func_001DBD90);
+static inline bool chkGameFlag(unsigned int flags, unsigned int mask)
+{
+    return (flags & mask) != 0;
+}
+
+extern "C" int func_001DBD90(GamMapObj *arg0)
+{
+    int ret;
+
+    if (D_007812C0.chkSysFlg2(0x40000)) {
+        ret = 1;
+    } else {
+        unsigned int flags = D_007B2060->m_words[6];
+        if (chkGameFlag(flags, 1)) {
+            ret = 1;
+        } else if (chkGameFlag(flags, 2)) {
+            ret = 2;
+        } else if (chkGameFlag(flags, 4)) {
+            ret = 3;
+        } else {
+            ret = arg0->m_unk1D0;
+        }
+    }
+    if (arg0->m_unk1D0 == 4) {
+        return 4;
+    }
+    return ret;
+}
 
 // NON_MATCHING: 61/66 differ, 5 relocs differ (size 0x108, game 0x100), 43 edits
 #ifdef NON_MATCHING
