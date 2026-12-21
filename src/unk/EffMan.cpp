@@ -524,8 +524,6 @@ extern "C" int func_0017820C(EffMan *self, int arg1, const char *arg2, void *arg
     return idx;
 }
 
-// NON_MATCHING: 34/313 differ, 34 edits
-#ifdef NON_MATCHING
 #include "bed/bedpfh.h"
 #include "dog/dogtexinfo.h"
 #include "mag/magscene.h"
@@ -537,7 +535,7 @@ extern "C" int func_001782CC(EffMan *selfArg, EffLoadInfo *infoArg)
     int idx;
     int size;
     DogTexInfo *texInfo;
-    void **res;
+    register void **res PS2_REG("$18");
     int numFile;
     int i;
 
@@ -553,14 +551,16 @@ extern "C" int func_001782CC(EffMan *selfArg, EffLoadInfo *infoArg)
 
     info->entry->m_buf = D_006E9800.alloc(size, -1);
     self->m_req.m_unk14 = 0;
-    self->m_req.m_offset = pfh.getFileOffset(idx);
+    register int *fileOffsets PS2_REG("$4") = pfh.m_file_offset;
+    self->m_req.m_offset = fileOffsets ? fileOffsets[idx] : -1;
     self->m_req.m_size = size;
     self->m_req.m_buf = info->entry->m_buf;
     self->m_reader.func_001BE524((FileReadReq *)&self->m_req, 0);
 
     texInfo = &((MagScene *)self->m_scene)->m_tex_info;
-    res = info->entry->m_res;
-    pfh.setTop(info->entry->m_buf);
+    register EffManEntry *loadedEntry PS2_REG("$2") = info->entry;
+    res = loadedEntry->m_res;
+    pfh.setTop(loadedEntry->m_buf);
     numFile = pfh.getNumFile();
     i = 0;
     EffManEntry *entry = info->entry;
@@ -611,6 +611,3 @@ extern "C" int func_001782CC(EffMan *selfArg, EffLoadInfo *infoArg)
 
     return 1;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/unk/EffMan", func_001782CC);
-#endif
