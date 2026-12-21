@@ -396,4 +396,8 @@ extern "C" int func_00163FF4(EmyManager *self, int id);
 
 extern "C" void func_0016404C(EmyManager *self, int id);
 
+// Adds one to group theGroup's m_unk38 and takes one from its m_unk30;
+// returns m_unk38's old value (emy/emy_main.cpp).
+extern "C" int func_00162B14(EmyManager *self, int theGroup);
+
 #endif // EMY_EMY_H

@@ -27,6 +27,7 @@
 #include "game/gamsnd.h"
 #include "snd/sndman.h"
 #include "unk/0020ED9C.h"
+#include "snd/rxmpeg.h"
 
 
 extern BedMemory D_006E9800;
@@ -51,7 +52,6 @@ void func_00181128(void *, int);
 void func_001E70DC(GamTaskMan *, int);
 void func_0020E63C(void *, int);
 int func_00180CA8(SndMan *, int);
-int func_00180EA8(SndMan *, int);
 int func_0010423C(int, int);
 void func_001C0D44(GamMan *);
 void func_001C0D70(GamMan *);

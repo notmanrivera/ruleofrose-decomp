@@ -10,6 +10,7 @@
 #include "mag/magscenewin.h"
 #include "unk/WrdSrv.h"
 #include "unk/MagLifeWindowDebug.h"
+#include "snd/rxmpeg.h"
 extern "C" int func_00118FEC__9MagSystem(void *sys);
 extern "C" int func_00119090__9MagSystem(void *sys);
 static inline unsigned int HfmInRange(int n, int lo, int hi)
@@ -254,7 +255,6 @@ extern "C" void func_00148CB4(HfmOutRide *);
 extern "C" void func_00166F50(EmyOut *, int, float);
 extern "C" float func_00167E38(EmyOut *);
 extern "C" int func_001682B0_v0(EmyOut *) asm("func_001682B0");
-extern "C" int func_00180EA8(SndMan *, int);
 extern "C" int func_001CC250(void *, int, int, unsigned short, int, int, int);
 extern "C" void *func_001F603C(int, int, int, int, float, float, int);   // unk/DisplayMessage.cpp
 extern "C" int func_001FAC60(unsigned int, int, int, int, int, unsigned int, int);

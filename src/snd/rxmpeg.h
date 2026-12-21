@@ -67,4 +67,8 @@ extern "C" int func_00180B30(SndMan *theMan, int theNo);
 // The same for an MPEG slot (snd/rxmpeg.cpp).
 extern "C" int func_00180CE0(SndMan *theMan, int theHandle, int theLeft, int theRight, float thePitch, int theReverb);
 
+// Puts the MPEG slot theHandle in state 7; -1 when it is not an MPEG slot
+// (snd/rxmpeg.cpp).
+extern "C" int func_00180EA8(SndMan *theMan, int theHandle);
+
 #endif

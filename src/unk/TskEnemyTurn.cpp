@@ -4,6 +4,7 @@
 #include "game/gamman.h"
 #include "emy/emy.h"
 #include "snd/sndman.h"
+#include "snd/rxmpeg.h"
 
 struct TskEnemyTurnParam {
     int m_oid;                          // +0x00
@@ -29,7 +30,6 @@ extern "C" int func_0010423C(int, int);
 extern "C" float func_0010A650__8DogActor(void *);
 extern "C" int func_0010A834__8DogActor(void *);
 extern "C" int func_0010B1B0__8DogActoriifii(void *, int, int, float, int, int);
-extern "C" void func_00180EA8(void *, int);
 extern "C" void func_00203684(TskEnemyTurn *, float *);
 extern "C" void func_00203828(TskEnemyTurn *, float *);
 extern "C" void func_00203A28(TskEnemyTurn *, float *);

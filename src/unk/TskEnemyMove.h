@@ -29,6 +29,7 @@
 #include "unk/WrdSrv.h"
 #include "unk/TskMsgMan.h"
 #include "unk/TskEnemyMoveClass.h"
+#include "snd/rxmpeg.h"
 
 struct TskEnemyMoveParam {
     unsigned int m_oid;                 // +0x00
@@ -122,7 +123,6 @@ int func_0017D298(SctLayer *, SctPathReq *);
 
 // SndMan.
 int func_00180CA8(SndMan *, int);
-void func_00180EA8(SndMan *, int);
 
 // GamMan / ObjStat / ACHRstat / GamUnqMan.
 void func_001D1C80(GamMan *, unsigned int, int, void *);

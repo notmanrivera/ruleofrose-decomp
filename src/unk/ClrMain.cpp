@@ -10,10 +10,10 @@
 #include "snd/sndman.h"
 #include "unk/EffMan.h"
 #include "unk/00166AD0.h"
+#include "snd/rxmpeg.h"
 struct EmyOutView;
 extern const int D_002EF898[];
 extern const int D_002EF8B0[];
-extern "C" int func_00180EA8(SndMan *, int);
 extern "C" void func_001F627C(unsigned int, int, int, int, float, float, const char *);
 extern "C" void func_001FAC60(unsigned int, void *, int, int, int, unsigned int, int);
 extern "C" float func_001D4A3C(GamMan *, unsigned int, int *);

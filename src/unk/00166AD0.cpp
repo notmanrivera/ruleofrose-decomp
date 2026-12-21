@@ -7,6 +7,7 @@
 #include "game/gamstat.h"
 #include "game/gamsnd.h"
 #include "mag/magscene.h"
+#include "snd/rxmpeg.h"
 // This file's callers read func_001CBEDC's result as a full int (no
 // 0xFFFF mask); game/gamman.h declares it unsigned short as defined.
 extern "C" int func_001CBEDC_int(GamMan *, unsigned int) asm("func_001CBEDC");
@@ -16,28 +17,27 @@ extern "C" void func_001DA740(ACHRstat *, int, void *);
 #include "emy/emy.h"
 #include "unk/TskEnemyMoveClass.h"
 #include "snd/sndman.h"
-static inline int bigOffset844(char *p) { return (int)(p + 0x12540); }
+#include "unk/001D1BEC.h"
+// The system's scene, through MagSystem (the game adds 0x12540 to the system).
+static inline MagScene *sysScene() { MagSystem *sys = &D_006E9840; return &sys->m_scene; }
 extern "C" void *func_001F603C(int, int, int, int, float, float, int);   // unk/DisplayMessage.cpp
 extern "C" float sinf(float);
 extern "C" float cosf(float);
-extern char D_006FE6A0 [];
 extern char D_002F19E0[],D_002F19F0[],D_002F1A00[],D_002F1A10[];
 extern char D_002F1C10[],D_002F1C18[];
 extern "C" void func_001D8A8C(ObjStat *, float *);
 extern "C" void func_001DA07C(ACHRstat *);
-extern "C" void cSub(float*,float*,float*) asm("sceVu0SubVector");
+#include "sdk/libvu0.h"
 extern "C" float func_0026CB00(float,float);
 extern "C" float func_0010A650__8DogActor(void *);
-struct cModel { char pad[0x94]; virtual void pad1(); virtual void pad2(); virtual void pad3(); virtual void pad4(); virtual void pad5(); virtual void pad6(); virtual void pad7(); virtual void pad8(); virtual void pad9(); virtual void pad10(); virtual void pad11(); virtual void pad12(); virtual void pad13(); virtual void pad14(); virtual void pad15(); virtual void pad16(); virtual void X__vfunc_136(float*,int); float *getBone(float*,const char*); };
-inline int cAdd(int p) { return p+0x2920; }
-inline int cActor(int n) { return cAdd((int)&D_006FBD80+n*0x4d0); }
-inline float *cGetBone(const char *name,float *mat,cModel *model) {
-    if (!(*(int *)((char *)model+0x11c))) ror_assert(D_002F19F0,305,D_002F1A00);
+inline DogActor *cActor(int n) { MagScene *s = &D_006FBD80; return &s->m_actor[n]; }
+inline float *cGetBone(const char *name,float *mat,DogActor *actor) {
+    if (!actor->m_i3r_root) ror_assert(D_002F19F0,305,D_002F1A00);
     if (!name) ror_assert(D_002F19F0,305,D_002F1A10);
-    model->X__vfunc_136(mat,func_0022B3D8((void *)*(int *)((char *)model+0x11c),name));
+    actor->vfunc17((float (*)[4])mat,func_0022B3D8(actor->m_i3r_root,name));
     return mat+12;
 }
-inline void cCopy(void *d,const float *s) { ((float *)d)[0]=s[0]; ((float *)d)[1]=s[1]; ((float *)d)[2]=s[2]; }
+inline void cCopy(float *d,const float *s) { d[0]=s[0]; d[1]=s[1]; d[2]=s[2]; }
 static inline int actorGetNodeIndexByName(DogActor *a, const char *p)
 {
     if (!a->m_i3r_root) {
@@ -61,9 +61,7 @@ static inline float wrap_angle(float a)
 #define ABS_F(x) ((x) < 0.0f ? -(x) : (x))
 extern "C" int func_001442DC(int);
 // Translated mechanically from m2c drafts: only what matches byte for byte.
-extern "C" int func_00162B14(...);
 extern "C" int X_func_001680A0(...) asm("func_001680A0");
-extern "C" int func_00180EA8(...);
 
 extern "C" void func_00166AD0(EmyOut *theOut)
 {
@@ -80,7 +78,7 @@ extern "C" void func_00166AD0(EmyOut *theOut)
     arg0->m_owner->m_unk10 = 0;
     temp_v0 = arg0->m_sndHandle;
     if (temp_v0 >= 0) {
-        func_00180EA8((int)&D_007B2580, temp_v0);
+        func_00180EA8(&D_007B2580, temp_v0);
         arg0->m_sndHandle = -1;
     }
 }
@@ -92,7 +90,7 @@ extern "C" void func_00166B74(EmyOut *theOut, float *arg1)
     float sp[4];
     float mat[16];
     float *temp_s3 = (float *)D_007812C0.getACHRstat(arg0->m_oid);
-    cCopy(arg1, cGetBone(D_002F19E0, mat, (cModel *)(D_006FE6A0 + func_001CBE38(&D_007812C0, arg0->m_oid) * 0x4d0)));
+    cCopy(arg1, cGetBone(D_002F19E0, mat, &D_006FE6A0[func_001CBE38(&D_007812C0, arg0->m_oid)]));
     func_001D890C((ObjStat *)temp_s3, sp);
     arg1[1] = sp[1];
 }
@@ -103,7 +101,7 @@ extern "C" void func_00166C8C(EmyOut *theOut, float *arg1)
     float sp[4];
     float mat[16];
     float *temp_s3 = (float *)D_007812C0.getACHRstat(arg0->m_targetOid);
-    cCopy(arg1, cGetBone(D_002F19E0, mat, (cModel *)(D_006FE6A0 + func_001CBE38(&D_007812C0, arg0->m_targetOid) * 0x4d0)));
+    cCopy(arg1, cGetBone(D_002F19E0, mat, &D_006FE6A0[func_001CBE38(&D_007812C0, arg0->m_targetOid)]));
     func_001D890C((ObjStat *)temp_s3, sp);
     arg1[1] = sp[1];
 }
@@ -354,17 +352,17 @@ extern "C" int func_001672E8(EmyOut *theOut, unsigned int arg1, float fparg0)
     float mat[16];
     int ret = 0;
     int idx = func_001CBE38(&D_007812C0, arg1);
-    cGetBone(bone, mat, (cModel *)cActor(idx));
+    cGetBone(bone, mat, cActor(idx));
     pos1[0] = mat[12];
     pos1[2] = mat[14];
     pos1[1] = mat[13];
     idx = func_001CBE38(&D_007812C0, arg0->m_oid);
-    cGetBone(bone, mat, (cModel *)cActor(idx));
+    cGetBone(bone, mat, cActor(idx));
     pos2[0] = mat[12];
     pos2[1] = mat[13];
     pos2[2] = mat[14];
     float yaw = func_0026CB00(pos1[0] - pos2[0], pos1[2] - pos2[2]);
-    float rot = func_0010A650__8DogActor((void *)cActor(func_001CBE38(&D_007812C0, arg0->m_oid)));
+    float rot = func_0010A650__8DogActor(cActor(func_001CBE38(&D_007812C0, arg0->m_oid)));
     if (ABS_F(wrap_angle(yaw - rot)) < fparg0) {
         ret = 1;
     }
@@ -382,7 +380,7 @@ extern "C" int func_0016768C(EmyOut *theOut, unsigned int arg1)
     float mat[16];
 
     func_00166B74(theOut, pos1);
-    cCopy(pos2, cGetBone(D_002F19E0, mat, (cModel *)(D_006FE6A0 + func_001CBE38(&D_007812C0, arg1) * 0x4D0)));
+    cCopy(pos2, cGetBone(D_002F19E0, mat, &D_006FE6A0[func_001CBE38(&D_007812C0, arg1)]));
     SctCell *a = func_001D7F48(&D_007812C0, pos1, 0);
     SctCell *b = func_001D7F48(&D_007812C0, pos2, 0);
     if (a != 0) {
@@ -399,7 +397,6 @@ inline int flag8(ACHRstat *p) { return (*(int *)p->m_damageFlg) & 8; }
 inline int flag16(ACHRstat *p) { return (*(int *)p->m_damageFlg) & 16; }
 inline int oneFlag(EmyOutView *a) { return a->m_owner->m_mot[5]; }
 inline EmyMainView *objGet(EmyOutView *p) { return p->m_owner; }
-inline int bigOffset(char *p) { return (int)(p+0x12540); }
 extern int D_002F1DE0[];
 extern "C" int func_001677D0(EmyOut *theOut, int *arg1, int *arg2)
 {
@@ -425,7 +422,7 @@ extern "C" int func_001677D0(EmyOut *theOut, int *arg1, int *arg2)
             if ((func_001CBEDC_int(&D_007812C0,sp0) ^ 0xa2e) == 0) {
                 func_001DA228(arg0->m_achr,0x67,&sp4);
                 int sound = func_001CBE38(&D_007812C0,sp4);
-                func_00133144((MagScene *)bigOffset((char *)&D_006E9840),sound,4,0,0x100,sp4,0.016666694f);
+                func_00133144(sysScene(),sound,4,0,0x100,sp4,0.016666694f);
             }
         } else result = arg0->m_owner->m_mot[2];
         *out1 = arg0->m_owner->m_mot[11];
@@ -474,11 +471,11 @@ extern "C" int func_00167A64(EmyOut *theOut, float *arg1, float *arg2)
         func_001DA07C(arg0->m_achr);
         return 2;
     }
-    cCopy(pos,cGetBone(D_002F19E0,mat,(cModel *)cActor(func_001CBE38(&D_007812C0,arg0->m_targetOid))));
+    cCopy(pos,cGetBone(D_002F19E0,mat,cActor(func_001CBE38(&D_007812C0,arg0->m_targetOid))));
     func_00166B74(theOut,origin);
-    cSub(arg1,pos,origin);
+    sceVu0SubVector(arg1,pos,origin);
     float angle=func_0026CB00(arg1[0],arg1[2]);
-    float yaw=func_0010A650__8DogActor((void *)cActor(func_001CBE38(&D_007812C0,arg0->m_oid)));
+    float yaw=func_0010A650__8DogActor(cActor(func_001CBE38(&D_007812C0,arg0->m_oid)));
     angle=angle-yaw;
     mat[1]=yaw;
     if (angle < -3.14159265358979323846) angle += 6.28318530717958647692;
@@ -529,7 +526,7 @@ extern "C" void func_00167D88(EmyOut *theOut, float *arg1, float fparg0)
 {
     EmyOutView *arg0 = (EmyOutView *)theOut;
     float rot[4];
-    rot[1] = func_0010A650__8DogActor((void *)(D_006FE6A0 + func_001CBE38(&D_007812C0, arg0->m_oid) * 0x4d0));
+    rot[1] = func_0010A650__8DogActor(&D_006FE6A0[func_001CBE38(&D_007812C0, arg0->m_oid)]);
     func_00166B74(theOut, arg1);
     float x = arg1[0] + sinf(rot[1]) * fparg0;
     arg1[1] += 0.0f;
@@ -555,7 +552,7 @@ extern "C" float func_00167E38(EmyOut *rawArg0)
     }
     func_00166B74(rawArg0, selfPos);
     float yaw = func_0026CB00(selfPos[0] - targetPos[0], selfPos[2] - targetPos[2]);
-    rot[1] = func_0010A650__8DogActor(D_006FE6A0 + (func_001CBE38(&D_007812C0, arg0->m_targetOid) & 0xFFFF) * sizeof(DogActor));
+    rot[1] = func_0010A650__8DogActor(&D_006FE6A0[func_001CBE38(&D_007812C0, arg0->m_targetOid) & 0xFFFF]);
     return ABS_F(wrap_angle(yaw - rot[1]));
 }
 
@@ -573,7 +570,7 @@ extern "C" void func_001680A0(EmyOut *theOut, int arg1, int arg2)
         rate = 0.016666666f;
     }
     if (func_001E7D7C(&D_007A3D80, arg0->m_achr->m_mtnTaskID) == 0) {
-        float angle = func_0010A650__8DogActor((void *)(D_006FE6A0 + func_001CBE38(&D_007812C0, arg0->m_oid) * 0x4D0));
+        float angle = func_0010A650__8DogActor(&D_006FE6A0[func_001CBE38(&D_007812C0, arg0->m_oid)]);
         func_001F603C(arg0->m_oid, arg1, -1, arg2, rate, angle, 1);
         return;
     }
@@ -588,7 +585,7 @@ extern "C" void func_001681C8(EmyOut *theOut, int arg1, int arg2, float fparg0)
         arg0->m_owner->m_unk2C = 0;
     }
     if (func_001E7D7C(&D_007A3D80, arg0->m_achr->m_mtnTaskID) == 0) {
-        float angle = func_0010A650__8DogActor((void *)(D_006FE6A0 + func_001CBE38(&D_007812C0, arg0->m_oid) * 0x4D0));
+        float angle = func_0010A650__8DogActor(&D_006FE6A0[func_001CBE38(&D_007812C0, arg0->m_oid)]);
         int handle = arg0->m_oid;
         yaw[1] = angle;
         func_001F603C(handle, arg1, -1, arg2, fparg0, angle, 1);
@@ -757,9 +754,7 @@ extern "C" void func_00168520(EmyOut *theOut)
     arg0->m_unk18 = 0;
 }
 
-extern char D_006FE6A0[];
-inline int bOffset(char *p) { return (int)(p+0x12540); }
-inline void bSetYaw(void *out,float v) { ((float *)out)[1] = v; }
+inline void bSetYaw(float *out,float v) { out[1] = v; }
 extern "C" void func_001685C0(EmyOut *theOut, int arg1, int arg2)
 {
     EmyOutView *arg0 = (EmyOutView *)theOut;
@@ -775,7 +770,7 @@ extern "C" void func_001685C0(EmyOut *theOut, int arg1, int arg2)
     if (v != 0.0f) rate=v*0.016666666f;
     else rate=0.016666666f;
     if (func_001E7D7C(&D_007A3D80,self->m_achr->m_mtnTaskID) == 0) {
-        float angle=func_0010A650__8DogActor((void *)((int)D_006FE6A0+func_001CBE38(&D_007812C0,self->m_oid)*0x4d0));
+        float angle=func_0010A650__8DogActor(&D_006FE6A0[func_001CBE38(&D_007812C0,self->m_oid)]);
         int handle=self->m_oid;
         bSetYaw(yaw,angle);
         func_001F603C(handle,motion,-1,flags,rate,angle,1);
@@ -803,7 +798,7 @@ extern "C" void func_001685C0(EmyOut *theOut, int arg1, int arg2)
         }
         func_001DA228(self->m_achr,0x67,&sp14);
         int id=func_001CBE38(&D_007812C0,sp14);
-        func_00133144((MagScene *)bOffset((char *)&D_006E9840),id,mode,0,0x100,sp14,0.016666694f);
+        func_00133144(sysScene(),id,mode,0,0x100,sp14,0.016666694f);
     }
 }
 
@@ -836,7 +831,7 @@ extern "C" void func_00168844(EmyOut *theOut)
         var_s1 = 0xA;
         func_001DA228(arg0->m_achr, 0x67, &sp4);
         int id = func_001CBE38(&D_007812C0, sp4);
-        func_00133144((MagScene *)bigOffset844((char *)&D_006E9840), id, 3, 0, 0x100, sp4, 0.016666694f);
+        func_00133144(sysScene(), id, 3, 0, 0x100, sp4, 0.016666694f);
     } else {
         var_s1 = arg0->m_owner->m_mot[0];
     }
@@ -879,7 +874,7 @@ extern "C" void func_001689E8(EmyOut *theOut)
     temp_v0_2 = temp_v0->m_unk1C8;
     if (temp_v0_2 != 0) {
         temp_s0[1] = 5;
-        temp_s0[3] = func_00162B14((int)&D_007B2140, temp_v0_2);
+        temp_s0[3] = func_00162B14(&D_007B2140, temp_v0_2);
     }
 }
 
@@ -951,31 +946,31 @@ extern "C" void func_00168EA0(EmyOut *theOut, int *arg1, int *arg2)
 
     int actorIdx = func_001CBE38(&D_007812C0, arg0->m_targetOid);
     if (*arg2 == 0) {
-        cModel *model = (cModel *)cActor(actorIdx);
+        DogActor *model = cActor(actorIdx);
         const char *name = D_002F1C10;
-        if (!((DogModel *)model)->m_i3r_root) {
+        if (!model->m_i3r_root) {
             ror_assert(D_002F19F0, 305, D_002F1A00);
         }
         if (!name) {
             ror_assert(D_002F19F0, 305, D_002F1A10);
         }
         rotOffset = 0.0f;
-        *arg1 = func_0022B3D8(((DogModel *)model)->m_i3r_root, name);
+        *arg1 = func_0022B3D8(model->m_i3r_root, name);
     } else {
-        cModel *model = (cModel *)cActor(actorIdx);
+        DogActor *model = cActor(actorIdx);
         const char *name = D_002F1C18;
-        if (!((DogModel *)model)->m_i3r_root) {
+        if (!model->m_i3r_root) {
             ror_assert(D_002F19F0, 305, D_002F1A00);
         }
         if (!name) {
             ror_assert(D_002F19F0, 305, D_002F1A10);
         }
         rotOffset = 3.14159255f;
-        *arg1 = func_0022B3D8(((DogModel *)model)->m_i3r_root, name);
+        *arg1 = func_0022B3D8(model->m_i3r_root, name);
     }
     int node = *arg1;
-    cModel *actor = (cModel *)(D_006FE6A0 + actorIdx * sizeof(DogActor));
-    actor->X__vfunc_136(mat, node);
+    DogActor *actor = &D_006FE6A0[actorIdx];
+    actor->vfunc17((float (*)[4])mat, node);
     pos[0] = mat[12];
     pos[1] = mat[13];
     pos[2] = mat[14];
@@ -1014,15 +1009,15 @@ extern "C" void func_0016913C(EmyOut *rawArg0)
     int actorIdx = func_001CBE38(&D_007812C0, arg0->m_oid);
     func_001DA228(arg0->m_achr, 0x67, &sp4);
     if (sp4 != 0) {
-        cModel *model = (cModel *)cActor(actorIdx);
+        DogActor *model = cActor(actorIdx);
         const char *name = "p_hn_r";
-        if (!((DogModel *)model)->m_i3r_root) {
+        if (!model->m_i3r_root) {
             ror_assert(D_002F19F0, 305, D_002F1A00);
         }
         if (!name) {
             ror_assert(D_002F19F0, 305, D_002F1A10);
         }
-        int node = func_0022B3D8(((DogModel *)model)->m_i3r_root, name);
+        int node = func_0022B3D8(model->m_i3r_root, name);
         func_001D1410(&D_007812C0, sp4, 0x04000000);
         int childIdx = func_001CBE38(&D_007812C0, sp4) & 0xFFFF;
         D_006E9840.attachActor(childIdx, -1, 0);
@@ -1030,7 +1025,7 @@ extern "C" void func_0016913C(EmyOut *rawArg0)
         offset[0] = 0.0f;
         offset[1] = 0.0f;
         offset[2] = 0.0f;
-        model->X__vfunc_136(mat, node);
+        model->vfunc17((float (*)[4])mat, node);
         pos[1] = mat[13];
         pos[0] = mat[12] + offset[0];
         pos[2] = mat[14] + offset[2];

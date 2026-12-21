@@ -33,7 +33,6 @@ int func_00180108(SndMan *, int);
 int func_00180168(SndMan *, int);
 int func_001809D8(SndMan *, int, void *, int);
 int func_00180CA8(SndMan *, int);
-int func_00180EA8(SndMan *, int);
 void func_001F8FC0(TskSnd *, unsigned int, GamSndMessage *);
 void func_0023A080(int);
 void rxSndReverbSetDepth(int, int);

@@ -11,6 +11,7 @@
 #include "game/gamsnd.h"
 #include "snd/sndman.h"
 #include "mag/magscene.h"
+#include "snd/rxmpeg.h"
 
 struct SndMan;
 struct EmyOutView;
@@ -49,7 +50,6 @@ extern "C" void func_001D859C(GamTrg0 *, int);
 // Translated mechanically from m2c drafts: only what matches byte for byte.
 extern "C" int func_0010423C(int theMin, int theMax);
 extern "C" int func_00180CA8(SndMan *, int);
-extern "C" int func_00180EA8(SndMan *, int);
 extern "C" int func_001D8778(GamTrg0 *, int);
 
 extern int D_002F1DF0[];

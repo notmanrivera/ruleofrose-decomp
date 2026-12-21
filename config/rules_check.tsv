@@ -45,7 +45,7 @@ unk/001056E8	1	0	0
 unk/00106658	0	2	0
 unk/0010F3A4	2	0	0
 unk/0013E2EC	2	1	0
-unk/00166AD0	17	7	0
+unk/00166AD0	0	2	0
 unk/001693A4	0	1	0
 unk/0018BD94	1	0	0
 unk/001A6830	1	8	0
@@ -86,7 +86,7 @@ unk/SctLayer	2	5	0
 unk/TskAttack	0	3	0
 unk/TskCamera	0	3	0
 unk/TskDamage	1	2	0
-unk/TskEnemyTurn	4	4	0
+unk/TskEnemyTurn	4	3	0
 unk/TskMsgMan	0	20	0
 unk/TskMtnMove	1	1	0
 unk/WrdSrv	4	3	0
