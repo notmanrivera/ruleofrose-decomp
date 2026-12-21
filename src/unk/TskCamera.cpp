@@ -2,6 +2,8 @@
 #include "unk/TskCamera.h"
 #include "mag/magsystem.h"
 #include "sdk/libvu0.h"
+#include "bed/bedmemory.h"
+#include "game/gamstat.h"
 extern MagScene D_006FBD80;
 extern "C" int rand(void);
 
@@ -21,24 +23,22 @@ extern "C" void func_001FBD2C(TskCamera *, void *);
 extern "C" int func_001FC210(TskCamera *);
 extern "C" int func_001FC46C();
 void dbgPrintf(const char *, ...);      // unk/EventTestTask.h
-extern "C" int Xiii_getInfo__9BedMemoryP13BedMemoryInfoi(int, int, int) asm("getInfo__9BedMemoryP13BedMemoryInfoi");
-extern int D_006E9800;
 
 int getFreeMem()
 {
-    int info[4];
+    BedMemoryInfo info;
 
-    Xiii_getInfo__9BedMemoryP13BedMemoryInfoi((int)&D_006E9800, (int)info, 0);
-    return info[0];
+    D_006E9800.getInfo(&info, 0);
+    return info.m_maxFree;
 }
 
 void printFreeMem()
 {
     static const char msg[0x30] = "free mem   max/total/size   = %d/%d \n";
-    int info[4];
+    BedMemoryInfo info;
 
-    Xiii_getInfo__9BedMemoryP13BedMemoryInfoi((int)&D_006E9800, (int)info, 0);
-    dbgPrintf(msg, info[0], info[1]);
+    D_006E9800.getInfo(&info, 0);
+    dbgPrintf(msg, info.m_maxFree, info.m_totalFree);
 }
 
 extern "C" int func_001FBC0C(TskCamera *self, int mode, void *param)
