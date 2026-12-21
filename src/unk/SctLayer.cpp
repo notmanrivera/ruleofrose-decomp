@@ -27,62 +27,62 @@ extern "C" int calcSize__6SctMapP12SctMapHeader(SctMapHeader *);
 extern "C" int func_0017C60C(SctLayer *, SctLayerHeader *, int);   // unk/WrdSrv.cpp
 extern "C" void func_0017C754(SctLayer *);
 
-extern "C" void func_0017B7CC(const float *arg0, float *arg1, const float *arg2)
+extern "C" void func_0017B7CC(const EffWater3 *arg0, EffVec4 *arg1, const EffWater3Entry *arg2)
 {
-    arg1[0] = arg0[0x34 / 4] * ((float)effRand() / 255.0f);
-    arg1[1] = arg0[0x2C / 4] - arg0[0x40 / 4];
-    arg1[2] = arg0[0x34 / 4] * ((float)effRand() / 255.0f);
-    arg1[3] = arg0[0x34 / 4] + arg0[0x34 / 4] * 0.5f * ((float)effRand() / 255.0f);
-    float x = arg1[0];
-    register float w PS2_REG("$f0") = arg2[2] - arg2[0];
+    arg1->x = arg0->m_unk34 * ((float)effRand() / 255.0f);
+    arg1->y = arg0->m_minY - arg0->m_unk40;
+    arg1->z = arg0->m_unk34 * ((float)effRand() / 255.0f);
+    arg1->w = arg0->m_unk34 + arg0->m_unk34 * 0.5f * ((float)effRand() / 255.0f);
+    float x = arg1->x;
+    register float w PS2_REG("$f0") = arg2->m_header.z - arg2->m_header.x;
     if (w <= x) {
         float nx;
         do {
             nx = x - w;
             x = nx;
         } while (w <= nx);
-        arg1[0] = nx;
+        arg1->x = nx;
     }
-    float z = arg1[2];
-    float h = arg2[3] - arg2[1];
+    float z = arg1->z;
+    float h = arg2->m_header.w - arg2->m_header.y;
     if (h <= z) {
         float nz;
         do {
             nz = z - h;
             z = nz;
         } while (h <= nz);
-        arg1[2] = nz;
+        arg1->z = nz;
     }
 }
 
-extern "C" void func_0017B918(const char *arg0, float *arg1, const float *arg2)
+extern "C" void func_0017B918(const EffWater3 *arg0, EffVec4 *arg1, const EffWater3Entry *arg2)
 {
     register float c PS2_REG("$f20") = 255.0f;
-    float s = *(const float *)(arg0 + 0x34) * *(const float *)(arg0 + 0x54);
+    float s = arg0->m_unk34 * arg0->m_unk54;
     float r0 = (float)effRand();
-    *(int *)(arg1 + 1) = 0;
-    arg1[0] = s * (r0 / c);
-    arg1[2] = s * ((float)effRand() / c);
-    arg1[3] = s + s * 0.5f * ((float)effRand() / c);
-    float x = arg1[0];
-    s = arg2[2] - arg2[0];
+    *(int *)&arg1->y = 0;
+    arg1->x = s * (r0 / c);
+    arg1->z = s * ((float)effRand() / c);
+    arg1->w = s + s * 0.5f * ((float)effRand() / c);
+    float x = arg1->x;
+    s = arg2->m_header.z - arg2->m_header.x;
     if (s <= x) {
         float nx;
         do {
             nx = x - s;
             x = nx;
         } while (s <= nx);
-        arg1[0] = nx;
+        arg1->x = nx;
     }
-    float z = arg1[2];
-    s = arg2[3] - arg2[1];
-    if ((arg2[3] - arg2[1]) <= z) {
+    float z = arg1->z;
+    s = arg2->m_header.w - arg2->m_header.y;
+    if ((arg2->m_header.w - arg2->m_header.y) <= z) {
         float nz;
         do {
             nz = z - s;
             z = nz;
         } while (s <= nz);
-        arg1[2] = nz;
+        arg1->z = nz;
     }
 }
 

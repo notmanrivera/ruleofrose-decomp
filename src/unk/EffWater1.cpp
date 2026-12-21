@@ -94,8 +94,8 @@ struct Stack8E68 {
 extern "C" void __4Eff0(Eff0 *);      // unk/Eff0.cpp
 extern "C" void func_0017A410(EffCloud1 *);
 struct SctCell;
-extern "C" void func_0017B7CC(const float *, float *, const float *);
-extern "C" void func_0017B918(const char *, float *, const float *);
+extern "C" void func_0017B7CC(const EffWater3 *, EffVec4 *, const EffWater3Entry *);   // unk/SctLayer.cpp
+extern "C" void func_0017B918(const EffWater3 *, EffVec4 *, const EffWater3Entry *);   // unk/SctLayer.cpp
 extern "C" int func_0017BA54(const SctCell *, const float *, I3dViewState *);
 extern "C" unsigned long long *func_0017BB50(EffWater3 *, unsigned long long *, EffWater3Entry *);
 struct MfArg1;
@@ -1330,12 +1330,12 @@ extern "C" int EffWater3__vfunc_02(EffWater3 *arg0, EffWater3Arg *arg1)
             entries->m_header.w = bounds[1] + (dz * (float)(iz + 1)) / (float)nz;
             EffVec4 *drop = entries->m_drops;
             for (int i = 0; i < 8; i++, drop++) {
-                func_0017B7CC((const float *)arg0, (float *)drop, (const float *)entries);
+                func_0017B7CC(arg0, drop, entries);
                 drop->y += (float)i * (arg0->m_maxY - arg0->m_minY) * 0.125f;
             }
             EffVec4 *ripple = entries->m_ripples;
             for (int i = 0; i < 4; i++, ripple++) {
-                func_0017B918((const char *)arg0, (float *)ripple, (const float *)entries);
+                func_0017B918(arg0, ripple, entries);
                 ripple->y += (float)i * -3.0f * 0.25f;
             }
             entries++;
@@ -1408,14 +1408,14 @@ extern "C" int liveExec__9EffWater3(EffWater3 *arg0)
             for (var_s2 = 7; var_s2 >= 0; var_s2--, var_s0++) {
                 var_s0->y += arg0->m_speedY;
                 if (arg0->m_maxY < var_s0->y) {
-                    func_0017B7CC((const float *)arg0, (float *)var_s0, (const float *)var_s3);
+                    func_0017B7CC(arg0, var_s0, var_s3);
                 }
             }
             var_s0 = var_s3->m_ripples;
             for (var_s2 = 3; var_s2 >= 0; var_s2--, var_s0++) {
                 var_s0->y += -0.5f;
                 if (var_s0->y < -3.0f) {
-                    func_0017B918((const char *)arg0, (float *)var_s0, (const float *)var_s3);
+                    func_0017B918(arg0, var_s0, var_s3);
                 }
             }
             var_s4 += 1;
