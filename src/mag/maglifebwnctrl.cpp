@@ -75,22 +75,20 @@ extern "C" void ror_assert(const char *, int, const char *);
 extern "C" int func_0010344C(int);
 extern "C" void func_00104150(int);
 extern "C" int Xiiiii_func_0012A56C(MagLifeBwnCtrl *, int, int, int) asm("func_0012A56C");
-extern "C" void X_func_00126928(...) asm("func_00126928");
 extern "C" int func_00129F50(MagLifeBwnCtrlModeBark *, MagLifeBwnCtrl *, int);
 extern "C" void func_00129F78(MagLifeBwnCtrlMode *, MagLifeBwnCtrl *, int);
-extern "C" int X_utlFindIsTarget__FP7UtlFindi(...) asm("utlFindIsTarget__FP7UtlFindi");
-extern "C" int X_utlFindNearest__FP7UtlFindPfi(...) asm("utlFindNearest__FP7UtlFindPfi");
 extern const char D_002EBE28[];
 extern const char D_002EBE40[];
 
+// Find callbacks: they hand on the registers they get, in another order.
 extern "C" int func_001267C0(int arg0, int arg1, int arg2)
 {
-    return X_utlFindIsTarget__FP7UtlFindi(arg2);
+    return utlFindIsTarget((UtlFind *)arg2, arg1);
 }
 
 extern "C" int func_001267D8(int arg0, int arg1, int arg2, int arg3)
 {
-    return X_utlFindNearest__FP7UtlFindPfi(arg1, arg3);
+    return (int)utlFindNearest((UtlFind *)arg1, (float *)arg3, arg2);
 }
 
 extern "C" int func_001267F4(int arg0, MagLifeBwnCtrl *arg1, float arg2)
@@ -841,9 +839,9 @@ extern "C" void MagLifeBwnCtrlModeRot__vfunc_01(MagLifeBwnCtrlMode *arg0, MagLif
     arg1->m_data = 0;
 }
 
-extern "C" void MagLifeBwnCtrlModeRot__vfunc_02()
+extern "C" void MagLifeBwnCtrlModeRot__vfunc_02(MagLifeBwnCtrlMode *arg0, MagLifeBwnCtrl *arg1)
 {
-    X_func_00126928();
+    func_00126928(arg0, arg1);
 }
 
 extern "C" void MagLifeBwnCtrlModeRotEnd__vfunc_01(MagLifeBwnCtrlMode *arg0, MagLifeBwnCtrl *arg1)
