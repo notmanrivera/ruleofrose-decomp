@@ -723,7 +723,7 @@ void effApplyAmbient(float *);
 extern "C" void *func_0021DB18(void *, const EffMat4 *, int, const EffVec4A8 *,
                                const EffVec4A8 *, const EffVec4A8 *, const unsigned char *);
 
-extern "C" void EffSteam2Prim__vfunc_08(EffSteam2Prim *arg0, EffRenderParam *arg1, I3dRenderNode *arg2, unsigned long long *arg3)
+extern "C" void renderMain__13EffSteam2PrimPQ24Eff011RENDERPARAMPC20tag_I3dPacketEntry_sP17tag_I3dUnion128_t(EffSteam2Prim *arg0, EffRenderParam *arg1, I3dRenderNode *arg2, unsigned long long *arg3)
 {
     EffMat4 mat;
     EffVec4A8 v;
@@ -1017,7 +1017,7 @@ extern "C" int func_001BE768(const char *);
 
 inline void *operator new(size_t, void *p) { return p; }
 
-extern "C" int EffWater1__vfunc_02(EffWater1 *arg0, EffWater1Arg *arg1)
+extern "C" int init__9EffWater1P7Eff0Arg(EffWater1 *arg0, EffWater1Arg *arg1)
 {
     if (init__4Eff0P7Eff0Arg(arg0, arg1) == 0) {
         return 0;

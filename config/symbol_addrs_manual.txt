@@ -1884,3 +1884,7 @@ _$_12TskEnemyMove = 0x002006CC; // type:func size:0x34
 __11EffGeneric1 = 0x00173DF8; // type:func size:0x50
 // name: Duet 2026-12 (slot 5 of Eff0)
 liveExec__10EffBreath2 = 0x0016EB98; // type:func size:0x228
+// name: Duet 2026-12 (slot 8 of Eff0)
+renderMain__13EffSteam2PrimPQ24Eff011RENDERPARAMPC20tag_I3dPacketEntry_sP17tag_I3dUnion128_t = 0x00179ED0; // type:func size:0x3EC
+// name: Duet 2026-12 (slot 2 of Eff0; parameter type Eff0Arg is ours)
+init__9EffWater1P7Eff0Arg = 0x0017A9C8; // type:func size:0x294
