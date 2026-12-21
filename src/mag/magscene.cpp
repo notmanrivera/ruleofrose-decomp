@@ -681,10 +681,10 @@ extern "C" int func_0013F114(MagScene *);
 
 class MagLifeMenuPad : public MagLife {
 public:
-    virtual void vfunc09(DogTexInfo *);
-    virtual void vfunc10();
-    virtual int vfunc11();
-    virtual int vfunc12(BedPad *);
+    virtual void init(DogTexInfo *);
+    virtual void term();
+    virtual int isInit();
+    virtual int processPad(const BedPad &);
 };
 
 static inline void setEntityPos(DogEntity *e, float x, float y, float z)
@@ -821,7 +821,7 @@ void MagScene::func_001327DC(BedPad *thePad0, BedPad *thePad1)
 #line 1350
         ASSERT_S(m_pMenuBase, "m_pMenuBase");
         if (m_pMenuBase) {
-            m_menu_ret = ((MagLifeMenuPad *)m_pMenuBase)->vfunc12(thePad0);
+            m_menu_ret = ((MagLifeMenuPad *)m_pMenuBase)->processPad(*thePad0);
             if (!func_00135B64(this)) {
                 func_00135B78(this);
                 if (m_menu_no != 0x10007) {
@@ -1709,9 +1709,9 @@ public:
     int m_unk34;                    // +0x34
     int m_unk38;                    // +0x38
 
-    virtual void vfunc09(DogTexInfo *theTex);
-    virtual void vfunc10();
-    virtual int vfunc11();
+    virtual void init(DogTexInfo *theTex);
+    virtual void term();
+    virtual int isInit();
 
     void setSceneParam(MagScene *theScene, int theParam) {
         m_menu_scene = theScene;
@@ -1798,9 +1798,9 @@ extern "C" void func_0013580C(MagScene *self, int theNo)
         }
         break;
     }
-    if (((MagLifeMenuEx *)self->m_pMenuBase)->vfunc11() == 0) {
+    if (((MagLifeMenuEx *)self->m_pMenuBase)->isInit() == 0) {
         ((MagLifeMenuEx *)self->m_pMenuBase)->setSceneParam(self, self->m_menu_param);
-        ((MagLifeMenuEx *)self->m_pMenuBase)->vfunc09(&self->m_tex_info);
+        ((MagLifeMenuEx *)self->m_pMenuBase)->init(&self->m_tex_info);
     }
     self->m_life_man.add(self->m_pMenuBase, 0x8002);
     self->m_menu_no = theNo;
@@ -1818,7 +1818,7 @@ extern "C" void func_00135B78(MagScene *self)
     if (self->m_pMenuBase) {
         int kind = self->m_menu_no;
         if (kind != 0x10000) {
-            self->m_pMenuBase->vfunc10();
+            self->m_pMenuBase->term();
         }
         self->m_life_man.remove(self->m_pMenuBase);
         if (self->m_menu_no >= 0x1000B && self->m_menu_no <= 0x1000F) {
