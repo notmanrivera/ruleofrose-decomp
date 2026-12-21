@@ -659,12 +659,12 @@ extern "C" int func_00206640(unsigned int arg0, int arg1, int arg2)
         temp_v0_4 = (int)operator new(0xC0);
         func_001FBC0C((TskCamera *)temp_v0_4, arg2, (void *)arg1);
         base11 = (int)&D_007812C0;
-        base11 += 0x222B8;
+        base11 += offsetof(GamMan, m_camTaskID);
         func_001E71FC(&D_007A3D80, 1, -1, 1, 0, (CmnITask *)temp_v0_4, 0, (int *)base11, 0x11);
         break;
     case 0x33:
         temp_v0 = (int)&D_007812C0;
-        field = (int *)(temp_v0 + 0x222B8);
+        field = &((GamMan *)temp_v0)->m_camTaskID;
         if (func_001E7D7C(&D_007A3D80, *field) != 0) {
             func_001E7724(&D_007A3D80, *field);
             *field = -1;
@@ -1777,11 +1777,11 @@ extern "C" int func_00208E24(unsigned int arg0, int arg1)
         break;
     case 6:
         base4 = (int)&D_006FBD80;
-        func_00190D90((S2dCineSco *)(base4 + 0x41930), arg1);
+        func_00190D90(&((MagScene *)base4)->m_unk418C0.m_cineSco, arg1);
         break;
     case 7:
         base4 = (int)&D_006FBD80;
-        func_00190E98((S2dCineSco *)(base4 + 0x41930), arg1);
+        func_00190E98(&((MagScene *)base4)->m_unk418C0.m_cineSco, arg1);
         break;
     case 10:
         stack.sp10 = arg1;
@@ -2846,26 +2846,26 @@ extern "C" int func_00209D4C(unsigned int arg0, int arg1, int arg2, int arg3, in
             break;
         case 0xF:
             base4 = (int)&D_007812C0;
-            loading9D_func_001DC070(base4 + 0x22220, arg5 & 0xFFFF, stack.sp0, stack.sp4);
+            loading9D_func_001DC070((int)((GamMan *)base4)->getUnqMan(), arg5 & 0xFFFF, stack.sp0, stack.sp4);
             break;
         case 0x10:
             temp_a1 = arg5 & 0xFFFF;
             if (stack.sp0 == 0) {
                 base4 = (int)&D_007812C0;
-                loading9D_func_001DCD38(base4 + 0x22220, temp_a1, stack.sp4, stack.sp4);
+                loading9D_func_001DCD38((int)((GamMan *)base4)->getUnqMan(), temp_a1, stack.sp4, stack.sp4);
             } else {
                 base4 = (int)&D_007812C0;
-                loading9D_func_001DD118(base4 + 0x22220, temp_a1, (unsigned short) stack.sp0, stack.sp4);
+                loading9D_func_001DD118((int)((GamMan *)base4)->getUnqMan(), temp_a1, (unsigned short) stack.sp0, stack.sp4);
             }
             break;
         case 0x11:
             temp_a1_2 = arg5 & 0xFFFF;
             if (stack.sp0 == 0) {
                 base4 = (int)&D_007812C0;
-                loading9D_func_001DCE30(base4 + 0x22220, temp_a1_2, stack.sp4, stack.sp4);
+                loading9D_func_001DCE30((int)((GamMan *)base4)->getUnqMan(), temp_a1_2, stack.sp4, stack.sp4);
             } else {
                 base4 = (int)&D_007812C0;
-                loading9D_func_001DD154(base4 + 0x22220, temp_a1_2, (unsigned short) stack.sp0, stack.sp4);
+                loading9D_func_001DD154((int)((GamMan *)base4)->getUnqMan(), temp_a1_2, (unsigned short) stack.sp0, stack.sp4);
             }
             break;
         case 0x12:
@@ -3138,16 +3138,16 @@ block_27:
         return func_001D17C8(&D_007812C0, arg5, stack.sp0);
     case 25:
         base4 = (int)&D_007812C0;
-        func_001DC48C((GamUnqMan *)((base4 + 0x22220)), arg5 & 0xFFFF, arg1, (void *)(stack.sp0));
+        func_001DC48C(((GamMan *)base4)->getUnqMan(), arg5 & 0xFFFF, arg1, (void *)(stack.sp0));
         break;
     case 26:
         temp_a1 = arg5 & 0xFFFF;
         if (arg1 == 0) {
             base4 = (int)&D_007812C0;
-            return A368_func_001DD00C(base4 + 0x22220, temp_a1, stack.sp0, stack.sp0);
+            return A368_func_001DD00C((int)((GamMan *)base4)->getUnqMan(), temp_a1, stack.sp0, stack.sp0);
         }
         base4 = (int)&D_007812C0;
-        return A368_func_001DD194(base4 + 0x22220, temp_a1, (int) arg1 & 0xFFFF, stack.sp0);
+        return A368_func_001DD194((int)((GamMan *)base4)->getUnqMan(), temp_a1, (int) arg1 & 0xFFFF, stack.sp0);
     case 30:
         return A368_func_001D217C((int)&D_007812C0, arg5, arg1);
     case 40:
@@ -3313,7 +3313,7 @@ extern "C" int func_0020A7D0(unsigned int arg0, int arg1, int arg2, int arg3, in
         base20 = (int)&D_007812C0;
         tid = (unsigned short)stack.sp0;
         p14 = (int)&stack.sp14;
-        temp_s0 = base20 + 0x22220;
+        temp_s0 = (int)((GamMan *)base20)->getUnqMan();
         stack.sp10 = value2;
         func_001DC48C((GamUnqMan *)temp_s0, tid, (int)0xF, (void *)p14);
         func_001DC48C((GamUnqMan *)temp_s0, tid, (int)0xB, &stack.spC);
@@ -3333,15 +3333,15 @@ extern "C" int func_0020A7D0(unsigned int arg0, int arg1, int arg2, int arg3, in
         break;
     case 20:
         base4 = (int)&D_007812C0;
-        func_001DBA3C((GamMapObj *)(base4 + 0x18C00), 1, (float *)value2, stack.sp0);
+        func_001DBA3C((GamMapObj *)((GamMan *)base4)->getMapObjPtr(), 1, (float *)value2, stack.sp0);
         break;
     case 21:
         base4 = (int)&D_007812C0;
-        func_001DBA3C((GamMapObj *)(base4 + 0x18C00), 0, (float *)value2, stack.sp0);
+        func_001DBA3C((GamMapObj *)((GamMan *)base4)->getMapObjPtr(), 0, (float *)value2, stack.sp0);
         break;
     case 22:
         base4 = (int)&D_007812C0;
-        func_001DBA3C((GamMapObj *)(base4 + 0x18C00), 2, (float *)(stack.sp0), 0);
+        func_001DBA3C((GamMapObj *)((GamMan *)base4)->getMapObjPtr(), 2, (float *)(stack.sp0), 0);
         break;
     case 23:
         return func_001D2D7C(&D_007812C0, 2, stack.sp0);
