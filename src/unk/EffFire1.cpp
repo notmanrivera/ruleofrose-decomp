@@ -137,10 +137,7 @@ extern "C" int init__8EffDust2P7Eff0Arg(EffDust2 *arg0, EffDust2Arg *arg1)
 extern "C" int liveExec__8EffDust2(EffDust2 *self)
 {
     for (int i = 0; i < 12; i++) {
-        register int entry PS2_REG("$3") = (int)D_00298E08;
-        register int index PS2_REG("$2") = self->m_prims[i] * 4;
-        entry += index;
-        if (*(int *)(entry + 0x837E4) == 0) {
+        if (D_00298E08->getEffMan()->m_ptrs[self->m_prims[i]] == 0) {
             self->m_prims[i] = func_00170624(self, 0);
         }
     }
