@@ -212,9 +212,9 @@ extern "C" int func_00191938(S2dMes *arg0)
         mes->m_unk40 = 6;
         mes->m_text[0] = 0;
         const char *name = 0;
-        GamTrgMapInfo *info = reinterpret_cast<GamTrgMapInfo *>(func_0017EA44(&D_00298EE0, mes->m_unk93C));
+        WrdRoom *info = func_0017EA44(&D_00298EE0, mes->m_unk93C);
         if (info != 0) {
-            name = (const char *)info->m_unk10;
+            name = info->m_strings[2];
         }
         if (name != 0) {
             strcpy(mes->m_text, name);

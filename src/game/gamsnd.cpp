@@ -553,7 +553,7 @@ extern "C" void func_001E2350(GamSndMan *, GamSnd3D *item, const TskVec4 *point,
 extern "C" void func_001E239C(GamSndMan *self, unsigned int id, EffVec3 *position, int scene, int flags)
 {
     if (scene == -1) scene = func_001C6C28(&D_007812C0);
-    GamTrgMapInfo *entry = reinterpret_cast<GamTrgMapInfo *>(func_0017EA44(&D_00298EE0, scene));
+    WrdRoom *entry = func_0017EA44(&D_00298EE0, scene);
     if (entry) {
         GamSnd3D item;
         item.scene = scene;
@@ -564,9 +564,9 @@ extern "C" void func_001E239C(GamSndMan *self, unsigned int id, EffVec3 *positio
         item.zero = 0;
         item.a = 0;
         item.b = 0;
-        item.position.x = position->x + entry->m_unk20;
-        item.position.y = position->y + entry->m_unk24;
-        item.position.z = position->z + entry->m_unk28;
+        item.position.x = position->x + entry->m_origin[0];
+        item.position.y = position->y + entry->m_origin[1];
+        item.position.z = position->z + entry->m_origin[2];
         float horizontal = sqrtf(item.position.x * item.position.x + item.position.z * item.position.z);
         float distance = sqrtf(item.position.y * item.position.y + horizontal * horizontal);
         func_001E4908(self, id, &item.data, 1);
@@ -671,7 +671,7 @@ extern "C" void func_001E2C40(GamSndMan *arg0, int arg1) {
 extern "C" void func_001E2DB4(GamSndMan *self, unsigned int id, EffVec3 *position, int scene, int flags)
 {
     if (scene == -1) scene = func_001C6C28(&D_007812C0);
-    GamTrgMapInfo *entry = reinterpret_cast<GamTrgMapInfo *>(func_0017EA44(&D_00298EE0, scene));
+    WrdRoom *entry = func_0017EA44(&D_00298EE0, scene);
     if (entry) {
         GamSnd3D item;
         item.flags = flags | 1;
@@ -680,9 +680,9 @@ extern "C" void func_001E2DB4(GamSndMan *self, unsigned int id, EffVec3 *positio
         item.handle = -1;
         item.id = id;
         item.zero = 0;
-        item.position.x = position->x + entry->m_unk20;
-        item.position.y = position->y + entry->m_unk24;
-        item.position.z = position->z + entry->m_unk28;
+        item.position.x = position->x + entry->m_origin[0];
+        item.position.y = position->y + entry->m_origin[1];
+        item.position.z = position->z + entry->m_origin[2];
         SND_PARAM *data;
         if (func_001E4C1C(self, id, &data)) item.data = data;
         else item.data = 0;
@@ -867,7 +867,7 @@ extern "C" void func_001E3C24(GamSndMan *self, EffVec3 *position)
     if (self->m_unk1870&1) return;
     if ((int)D_007812C0.m_sysFlg2>=0) {
         int scene=func_001C6C28(&D_007812C0);
-        GamTrgMapInfo *obj=reinterpret_cast<GamTrgMapInfo *>(func_0017EA44(&D_00298EE0,scene));
+        WrdRoom *obj=func_0017EA44(&D_00298EE0,scene);
         if (obj) {
             memset(nearest,0,0x10);
             GamList<GamSnd3D>::iterator it, end;
@@ -884,13 +884,13 @@ extern "C" void func_001E3C24(GamSndMan *self, EffVec3 *position)
                     distance=(v.f[0]-position->x)+(v.f[1]-position->y)+(v.f[2]-position->z);
                     func_001E2350(self,&*it,(const TskVec4 *)&v,0,distance);
                 } else {
-                    float x=(item->position.x-obj->m_unk20)-position->x;
+                    float x=(item->position.x-obj->m_origin[0])-position->x;
                     if(x<0.0f) x=-x;
                     distance=x;
-                    v.f[0]=((*it).position.x-obj->m_unk20)-position->x;
-                    v.f[1]=((*it).position.y-obj->m_unk24)-position->y;
-                    v.f[2]=((*it).position.z-obj->m_unk28)-position->z;
-                    func_001E2350(self,&*it,(const TskVec4 *)&(*it).position,(const EffVec3 *)&obj->m_unk20,x);
+                    v.f[0]=((*it).position.x-obj->m_origin[0])-position->x;
+                    v.f[1]=((*it).position.y-obj->m_origin[1])-position->y;
+                    v.f[2]=((*it).position.z-obj->m_origin[2])-position->z;
+                    func_001E2350(self,&*it,(const TskVec4 *)&(*it).position,(const EffVec3 *)obj->m_origin,x);
                 }
                 float dx=(*it).m_relativePosition.f[0]-position->x;
                 bool far=dx<0.0f ? dx < -15000.0f : dx > 15000.0f;

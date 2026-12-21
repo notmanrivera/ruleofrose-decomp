@@ -1715,25 +1715,25 @@ INCLUDE_RODATA("asm/nonmatchings/game/gamtrg", D_002FC700);
 
 extern "C" int func_001DB8E8(GamMapObj *arg0, unsigned int arg1, int arg2)
 {
-    GamTrgMapInfo *info;
+    WrdRoom *info;
 
     if (func_001C6C28(&D_007812C0) != -1) {
         if (arg2 == -1) {
-            info = reinterpret_cast<GamTrgMapInfo *>(func_0017EA44(&D_00298EE0, func_001C6C28(&D_007812C0)));
+            info = func_0017EA44(&D_00298EE0, func_001C6C28(&D_007812C0));
         } else {
-            info = reinterpret_cast<GamTrgMapInfo *>(func_0017EA44(&D_00298EE0, arg2));
+            info = func_0017EA44(&D_00298EE0, arg2);
         }
         if (info != 0) {
             switch (arg1) {
             case 0:
-                return info->m_unk08;
+                return (int)info->m_strings[0];
             case 2:
-                return info->m_unk10;
+                return (int)info->m_strings[2];
             case 3:
-                return info->m_unk14;
+                return (int)info->m_strings[3];
             case 1:
             case 4:
-                return info->m_unk0C;
+                return (int)info->m_strings[1];
             }
         }
     }
@@ -1743,12 +1743,12 @@ extern "C" int func_001DB8E8(GamMapObj *arg0, unsigned int arg1, int arg2)
 extern "C" float func_001DB9C4()
 {
     float var_f0;
-    GamTrgMapInfo *info;
+    WrdRoom *info;
 
-    info = reinterpret_cast<GamTrgMapInfo *>(func_0017EA44(&D_00298EE0, func_001C6C28(&D_007812C0)));
+    info = func_0017EA44(&D_00298EE0, func_001C6C28(&D_007812C0));
     var_f0 = 0.0f;
     if (info != 0) {
-        var_f0 = info->m_unk20;
+        var_f0 = info->m_origin[0];
     }
     return var_f0;
 }
@@ -1756,19 +1756,19 @@ extern "C" float func_001DB9C4()
 extern "C" float func_001DBA00()
 {
     float var_f0;
-    GamTrgMapInfo *info;
+    WrdRoom *info;
 
-    info = reinterpret_cast<GamTrgMapInfo *>(func_0017EA44(&D_00298EE0, func_001C6C28(&D_007812C0)));
+    info = func_0017EA44(&D_00298EE0, func_001C6C28(&D_007812C0));
     var_f0 = 0.0f;
     if (info != 0) {
-        var_f0 = info->m_unk28;
+        var_f0 = info->m_origin[2];
     }
     return var_f0;
 }
 
 extern "C" void func_001DBA3C(GamMapObj *arg0, unsigned int arg1, float *arg2, int arg3)
 {
-    GamTrgMapInfo *info;
+    WrdRoom *info;
 
     switch (arg1) {
     case 0:
@@ -1778,10 +1778,10 @@ extern "C" void func_001DBA3C(GamMapObj *arg0, unsigned int arg1, float *arg2, i
         func_0017EB3C(&D_00298EE0, arg2, func_001C6C28(&D_007812C0), (const float *)arg3);
         return;
     case 2:
-        info = reinterpret_cast<GamTrgMapInfo *>(func_0017EA44(&D_00298EE0, func_001C6C28(&D_007812C0)));
-        arg2[0] = info->m_unk20;
+        info = func_0017EA44(&D_00298EE0, func_001C6C28(&D_007812C0));
+        arg2[0] = info->m_origin[0];
         arg2[1] = 0.0f;
-        arg2[2] = info->m_unk28;
+        arg2[2] = info->m_origin[2];
         return;
     case 3:
     case 4:
@@ -1859,14 +1859,14 @@ INCLUDE_ASM("asm/nonmatchings/game/gamtrg", func_001DBC5C);
 
 extern "C" void func_001DBCF0(GamMapObj *arg0)
 {
-    GamTrgMapInfo *info =
-        reinterpret_cast<GamTrgMapInfo *>(func_0017EA44(&D_00298EE0, func_001C6C28(&D_007812C0)));
+    WrdRoom *info =
+        func_0017EA44(&D_00298EE0, func_001C6C28(&D_007812C0));
     if (info == 0) {
         arg0->m_unk1D0 = 0;
         return;
     }
-    arg0->m_unk1D0 = info->m_unk18;
-    arg0->m_unk1C0 = info->m_unk1C;
+    arg0->m_unk1D0 = info->m_unk18[0];
+    arg0->m_unk1C0 = info->m_unk18[1];
 }
 
 extern "C" void func_001DBD4C(void) {

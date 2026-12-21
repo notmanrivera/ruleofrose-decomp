@@ -1050,17 +1050,17 @@ extern "C" int func_0017E798(WrdSrv *self, WrdHeader *hdr, int copy)
             if (room->m_name != 0) {
                 room->m_name = (const char *)((int)room->m_name + (int)self->m_data);
             }
-            if (room->m_unk08 != 0) {
-                room->m_unk08 = (void *)((int)room->m_unk08 + (int)self->m_data);
+            if (room->m_strings[0] != 0) {
+                room->m_strings[0] = (const char *)((int)room->m_strings[0] + (int)self->m_data);
             }
-            if (room->m_unk0C != 0) {
-                room->m_unk0C = (void *)((int)room->m_unk0C + (int)self->m_data);
+            if (room->m_strings[1] != 0) {
+                room->m_strings[1] = (const char *)((int)room->m_strings[1] + (int)self->m_data);
             }
-            if (room->m_unk10 != 0) {
-                room->m_unk10 = (void *)((int)room->m_unk10 + (int)self->m_data);
+            if (room->m_strings[2] != 0) {
+                room->m_strings[2] = (const char *)((int)room->m_strings[2] + (int)self->m_data);
             }
-            if (room->m_unk14 != 0) {
-                room->m_unk14 = (void *)((int)room->m_unk14 + (int)self->m_data);
+            if (room->m_strings[3] != 0) {
+                room->m_strings[3] = (const char *)((int)room->m_strings[3] + (int)self->m_data);
             }
             if (room->m_neighbors != 0) {
                 room->m_neighbors = (int *)((int)room->m_neighbors + (int)self->m_data);

@@ -452,20 +452,6 @@ struct GamUnqMan {
 extern "C" void func_001DC070(GamUnqMan *theMan, unsigned short theUid, int theKind, void *theValue);
 extern "C" void func_001DC48C(GamUnqMan *theMan, int theUid, int theKind, void *theValue);
 
-struct GamTrgMapInfo {
-    int m_unk00;
-    int m_unk04;
-    int m_unk08;
-    int m_unk0C;
-    int m_unk10;
-    int m_unk14;
-    int m_unk18;
-    int m_unk1C;
-    float m_unk20;
-    float m_unk24;
-    float m_unk28;
-};
-
 // Trigger entry (0xB0 bytes, aligned 16 -> GamList::Node is 0xC0 bytes).
 struct GamTrgElem {
     float m_minX;                       // +0x00

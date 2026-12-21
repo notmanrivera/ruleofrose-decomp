@@ -2063,10 +2063,10 @@ extern "C" int func_001C6C38(GamMan *self)
         goto unavailable;
     }
     {
-        register GamTrgMapInfo *info PS2_REG("$3") =
-            reinterpret_cast<GamTrgMapInfo *>(func_0017EA44(&D_00298EE0, map));
+        register WrdRoom *info PS2_REG("$3") =
+            func_0017EA44(&D_00298EE0, map);
         if (info != 0) {
-            return info->m_unk1C;
+            return info->m_unk18[1];
         }
     }
 unavailable:
