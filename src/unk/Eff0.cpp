@@ -1743,7 +1743,7 @@ extern "C" void func_0016E438(char *arg0)
     func_002377D0(matrix, model->m_mat, nodeMat);
     func_002373A8(&pos, matrix, &obj->m_unk60);
     int index = obj->m_unk180;
-    EffVec4 *previous = &obj->m_points[index].m_unk00;
+    EffVec4 *previous = &obj->m_points[0].m_unk00 + index * 2;
     if (e438Abs((double)(pos.x - previous->x)) < 3.0) {
         if (e438Abs((double)(pos.z - previous->z)) < 3.0) {
             float y = previous->y;
