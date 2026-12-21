@@ -6213,12 +6213,12 @@ extern "C" void func_001D1838(GamMan *self, unsigned int arg1, unsigned int arg2
         int mask = arg2 & 0x00FFFFFF;
         register int idx PS2_REG("$3") = (arg2 >> 24) << 2;
         idx += (int)ret;
-        idx += 0x3EC;
+        idx += offsetof(ACHRstat, m_damageFlg);
         *(int *)idx |= mask;
         break;
     }
     case 2:
-        *(int *)((char *)self->getObjStat(arg1) + 0x120) |= arg2;
+        self->getObjStat(arg1)->m_flg |= arg2;
         break;
     default:
         break;
@@ -6235,12 +6235,12 @@ extern "C" void func_001D18C4(GamMan *self, unsigned int arg1, unsigned int arg2
         int mask = arg2 & 0x00FFFFFF;
         register int idx PS2_REG("$3") = (arg2 >> 24) << 2;
         idx += (int)ret;
-        idx += 0x3EC;
+        idx += offsetof(ACHRstat, m_damageFlg);
         *(int *)idx &= ~mask;
         break;
     }
     case 2:
-        *(int *)((char *)self->getObjStat(arg1) + 0x120) &= ~arg2;
+        self->getObjStat(arg1)->m_flg &= ~arg2;
         break;
     default:
         break;
