@@ -159,15 +159,6 @@ extern I3dRenderNode *D_008282A0[];
 extern int D_00828378;
 extern float D_002F1ED0;
 extern "C" int func_00163EA0(EmyManager *, int, int);
-struct Arg223558_PE {
-    float unk00;
-    void *unk04;
-    int unk08;
-    int unk0C;
-    int unk10;
-    int unk14;
-};
-extern "C" I3dRenderNode *func_00223558(I3dRenderStage *, Arg223558_PE *);
 extern "C" unsigned long long *func_0016CCB8(EffBloodStay1 *, void *);
 
 int emyPlaySound(unsigned int arg0, int arg1)
@@ -283,7 +274,7 @@ extern "C" void renderPreMain__4Eff0PQ24Eff011RENDERPARAM(Eff0 *self, EffRenderP
 extern "C" I3dRenderNode *createPacketEntry__4Eff0P20tag_I3dRenderStage_s(Eff0 *self, I3dRenderStage *arg1)
 {
   int arr[8];
-  Arg223558_PE q;
+  Arg223558 q;
   I3dRenderNode *ret = 0;
   EffResource *sub = (EffResource *)self->m_parent;
   if (sub->m_unk58 != 0)

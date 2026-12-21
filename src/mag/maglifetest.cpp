@@ -5,6 +5,7 @@
 #include "bed/bedpad.h"
 #include "mw/i3dpacket.h"
 #include "mag/magscenefocus.h"
+#include "mw/i3dbuild.h"
 extern int D_00298B78;
 void vecTurnY(float *, float);
 struct NoiseDrawParam {
@@ -17,13 +18,7 @@ struct NoiseDrawParam {
     int unk18;
 };
 class MagLifeNoise;
-extern "C" int func_00223558(void *, Arg223558 *);
-extern "C" void func_00223228(void *, int);
-extern "C" int func_00223298(void *, float);
-extern "C" void func_002232F0(void *, int);
-extern "C" int func_0021B260(int, int);
-extern "C" int func_0021B4F8(int, int);
-extern "C" int func_00130C34(MagLifeNoise *, int, NoiseDrawParam *);
+extern "C" unsigned long long *func_00130C34(MagLifeNoise *, unsigned long long *, NoiseDrawParam *);
 class MagLifeTest : public MagLifeControlChara {
 public:
     int m_unk80;                    // +0x80
@@ -39,9 +34,7 @@ public:
 };
 static inline unsigned int padTriggerU(const BedPad *p) { return p->m_trigger; }
 // Translated mechanically from m2c drafts: only what matches byte for byte.
-extern "C" int func_00130A2C(MagLifeNoise *, int, NoiseDrawParam *, int, int, int, int);
-extern "C" int func_0021B550(int, int, unsigned long long);
-extern "C" MagSceneFocusGif *func_0021B4D0(void *, int, int, int);
+extern "C" unsigned long long *func_00130A2C(MagLifeNoise *, unsigned long long *, NoiseDrawParam *, int, int, int, int);
 extern "C" int rand(void);
 
 MagLifeWindow::MagLifeWindow()
@@ -72,14 +65,14 @@ MagLifeWindow::MagLifeWindow()
     m_unkDC = 0;
 }
 
-extern "C" int func_00130A2C(MagLifeNoise *self, int prim, NoiseDrawParam *param, int w, int h, int alpha, int flag)
+extern "C" unsigned long long *func_00130A2C(MagLifeNoise *self, unsigned long long *prim, NoiseDrawParam *param, int w, int h, int alpha, int flag)
 {
     if (flag != 0) {
         prim = func_0021B550(prim, 0x42, ((unsigned long long)alpha << 32) | 0x64);
     } else {
         prim = func_0021B550(prim, 0x42, ((unsigned long long)alpha << 32) | 0x61);
     }
-    prim = (int)func_0021B4D0((void *)prim, 4, 0x10, 0);
+    prim = func_0021B4D0(prim, 4, 0x10, 0);
     int u0 = rand() % w;
     int v0 = rand() % h;
     float r = (float)rand() / 2147483520.0f;
@@ -95,7 +88,7 @@ extern "C" int func_00130A2C(MagLifeNoise *self, int prim, NoiseDrawParam *param
     unsigned long long z = 0x7FFE0ULL << 32;
     ((MagSceneFocusGif *)prim)->m_v1 = (unsigned long long)(param->unk00 << 4) | ((unsigned long long)(param->unk04 << 4) << 16) | z;
     ((MagSceneFocusGif *)prim)->m_v3 = (unsigned long long)((param->unk00 + param->unk10) << 4) | ((unsigned long long)((param->unk04 + param->unk14) << 4) << 16) | z;
-    return (int)((MagSceneFocusGif *)prim + 1);
+    return (unsigned long long *)((MagSceneFocusGif *)prim + 1);
 }
 
 static inline int clamp0(int n)
@@ -106,7 +99,7 @@ static inline int clamp0(int n)
     return n;
 }
 
-extern "C" int func_00130C34(MagLifeNoise *self, int prim, NoiseDrawParam *param)
+extern "C" unsigned long long *func_00130C34(MagLifeNoise *self, unsigned long long *prim, NoiseDrawParam *param)
 {
     if (param->unk18 == 0) {
         return prim;
@@ -135,7 +128,7 @@ extern "C" void func_00130DE0(int arg0, int arg1)
 
 // NON_MATCHING: 5/64 differ, 4 edits
 #ifdef NON_MATCHING
-extern "C" void MagLifeNoise__vfunc_06(MagLifeNoise *self, void *theStage)
+extern "C" void MagLifeNoise__vfunc_06(MagLifeNoise *self, I3dRenderStage *theStage)
 {
     if (self->m_unk30 != 0) {
         NoiseDrawParam param;
@@ -153,9 +146,9 @@ extern "C" void MagLifeNoise__vfunc_06(MagLifeNoise *self, void *theStage)
         q.unk0C = 0;
         q.unk10 = 0;
         q.unk14 = 0;
-        int tex = func_00223558(theStage, &q);
+        I3dRenderNode *tex = func_00223558(theStage, &q);
         func_00223228(theStage, tex);
-        int ctx = func_00223298(theStage, 895.0f);
+        unsigned long long *ctx = func_00223298(theStage, 895.0f);
         func_002232F0(theStage, func_00130C34(self, func_0021B4F8(ctx, func_0021B260(tex, 0)), &param));
     }
 }

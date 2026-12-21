@@ -318,7 +318,6 @@ INCLUDE_RODATA("asm/nonmatchings/mag/magscenefocus", D_002EEB58);
 // NON_MATCHING: 23/262 differ, 17 edits
 #ifdef NON_MATCHING
 #include "mw/i3dpacket.h"
-extern "C" I3dRenderNode *func_00223558(I3dRenderStage *, Arg223558 *);
 struct MagSceneFocusVec4 {
     float m_f[4];
 } __attribute__((aligned(8)));

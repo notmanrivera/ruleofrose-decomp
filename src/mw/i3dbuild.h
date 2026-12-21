@@ -5,6 +5,7 @@
 #define MW_I3DBUILD_H
 
 #include "target.h"
+#include "mw/i3dpacket.h"
 
 struct tag_I3dRenderStage_s;
 typedef struct tag_I3dRenderStage_s I3dRenderStage;
@@ -58,6 +59,9 @@ void *func_0021DB40(void *thePacket, const I3dMatrix *theMatrix, int theCount,
 // return unsigned int; the game writes packets there); func_002232F0 and
 // func_00223398 close one at thePacketEnd.
 I3dRenderStage *func_0021F7E0(I3dDraw *theDraw, float theDepth);
+// The render node (packet entry) for theParams' textures; func_00223228
+// puts it in the stage.
+I3dRenderNode *func_00223558(I3dRenderStage *theStage, const Arg223558 *theParams);
 int func_00223228(I3dRenderStage *theStage, I3dRenderNode *theNode);
 int func_002232F0(I3dRenderStage *theStage, unsigned long long *thePacketEnd);
 // theLight comes from func_0021B148 (dog/doglightpool.h).
