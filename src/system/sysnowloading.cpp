@@ -701,35 +701,35 @@ extern "C" unsigned int func_002076CC(unsigned int arg0, int arg1, int *arg2)
     register float f1 PS2_REG("$f1");
     register float f2 PS2_REG("$f2");
     register int base PS2_REG("$2") = (int)&D_006E9840;
-    int *padSlot = (int *)(base + 0x97A40);
+    int *padSlot = (int *)(base + offsetof(MagSystem, m_pad_ref));
     loadingGetStick(*padSlot, &x, &y);
-    int pad = *padSlot;
-    int state = M2C_FIELD(pad, int *, 0x70);
+    BedPad *pad = (BedPad *)*padSlot;
+    int state = pad->m_dpadRepeat;
     switch (arg0) {
-    case 0: return (M2C_FIELD(pad, unsigned short *, 120) >> 0) & 1;
-    case 1: return (M2C_FIELD(pad, unsigned short *, 120) >> 1) & 1;
-    case 2: return (M2C_FIELD(pad, unsigned short *, 120) >> 2) & 1;
-    case 3: return (M2C_FIELD(pad, unsigned short *, 120) >> 3) & 1;
-    case 8: return (M2C_FIELD(pad, unsigned short *, 120) >> 8) & 1;
-    case 9: return (M2C_FIELD(pad, unsigned short *, 120) >> 9) & 1;
-    case 10: return (M2C_FIELD(pad, unsigned short *, 120) >> 10) & 1;
-    case 11: return (M2C_FIELD(pad, unsigned short *, 120) >> 11) & 1;
-    case 12: return (M2C_FIELD(pad, unsigned short *, 120) >> 12) & 1;
-    case 13: return (M2C_FIELD(pad, unsigned short *, 120) >> 14) & 1;
-    case 14: return (M2C_FIELD(pad, unsigned short *, 120) >> 13) & 1;
-    case 15: return (M2C_FIELD(pad, unsigned short *, 120) >> 15) & 1;
-    case 16: return (M2C_FIELD(pad, unsigned short *, 124) >> 0) & 1;
-    case 17: return (M2C_FIELD(pad, unsigned short *, 124) >> 1) & 1;
-    case 18: return (M2C_FIELD(pad, unsigned short *, 124) >> 2) & 1;
-    case 19: return (M2C_FIELD(pad, unsigned short *, 124) >> 3) & 1;
-    case 24: return (M2C_FIELD(pad, unsigned short *, 124) >> 8) & 1;
-    case 25: return (M2C_FIELD(pad, unsigned short *, 124) >> 9) & 1;
-    case 26: return (M2C_FIELD(pad, unsigned short *, 124) >> 10) & 1;
-    case 27: return (M2C_FIELD(pad, unsigned short *, 124) >> 11) & 1;
-    case 28: return (M2C_FIELD(pad, unsigned short *, 124) >> 12) & 1;
-    case 29: return (M2C_FIELD(pad, unsigned short *, 124) >> 14) & 1;
-    case 30: return (M2C_FIELD(pad, unsigned short *, 124) >> 13) & 1;
-    case 31: return (M2C_FIELD(pad, unsigned short *, 124) >> 15) & 1;
+    case 0: return (pad->m_press >> 0) & 1;
+    case 1: return (pad->m_press >> 1) & 1;
+    case 2: return (pad->m_press >> 2) & 1;
+    case 3: return (pad->m_press >> 3) & 1;
+    case 8: return (pad->m_press >> 8) & 1;
+    case 9: return (pad->m_press >> 9) & 1;
+    case 10: return (pad->m_press >> 10) & 1;
+    case 11: return (pad->m_press >> 11) & 1;
+    case 12: return (pad->m_press >> 12) & 1;
+    case 13: return (pad->m_press >> 14) & 1;
+    case 14: return (pad->m_press >> 13) & 1;
+    case 15: return (pad->m_press >> 15) & 1;
+    case 16: return (pad->m_repeat >> 0) & 1;
+    case 17: return (pad->m_repeat >> 1) & 1;
+    case 18: return (pad->m_repeat >> 2) & 1;
+    case 19: return (pad->m_repeat >> 3) & 1;
+    case 24: return (pad->m_repeat >> 8) & 1;
+    case 25: return (pad->m_repeat >> 9) & 1;
+    case 26: return (pad->m_repeat >> 10) & 1;
+    case 27: return (pad->m_repeat >> 11) & 1;
+    case 28: return (pad->m_repeat >> 12) & 1;
+    case 29: return (pad->m_repeat >> 14) & 1;
+    case 30: return (pad->m_repeat >> 13) & 1;
+    case 31: return (pad->m_repeat >> 15) & 1;
     case 4: f1 = x; goto negative;
     case 5: condition = y > 0.5f; goto conditionCheck;
     case 6: condition = x > 0.5f; goto conditionCheck;
@@ -745,10 +745,10 @@ conditionCheck:
     case 21: return (state >> 5) & 1;
     case 22: return (state >> 6) & 1;
     case 23: return (state >> 7) & 1;
-    case 64: return (M2C_FIELD(pad, unsigned short *, 0x78) & arg1) == arg1;
-    case 65: return (M2C_FIELD(pad, unsigned short *, 0x7A) & arg1) == arg1;
+    case 64: return (pad->m_press & arg1) == arg1;
+    case 65: return (pad->m_trigger & arg1) == arg1;
     case 66:
-        buttonBits = M2C_FIELD(pad, unsigned short *, 0x78);
+        buttonBits = pad->m_press;
         result = 1;
         if (!loadingPadBit(buttonBits, 0)) {
             fullBits = buttonBits;
@@ -810,7 +810,7 @@ conditionCheck:
                 arg2[1] = (int)f1;
             }
         } else {
-            arg2[0] = (int)loadingRightX(pad) << 7;
+            arg2[0] = (int)loadingRightX((int)pad) << 7;
             arg2[1] = (int)loadingRightY(*padSlot) << 7;
         }
         result = 1; if (arg2[0]) return result;
