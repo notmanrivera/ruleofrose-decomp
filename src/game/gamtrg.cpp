@@ -1857,7 +1857,7 @@ extern "C" void func_001DBC5C(GamMapObj *arg0, int arg1, const Vec4_dbc5c *arg2,
 INCLUDE_ASM("asm/nonmatchings/game/gamtrg", func_001DBC5C);
 #endif
 
-extern "C" void func_001DBCF0(GamMapObj *arg0)
+extern "C" void func_001DBCF0(GamMapObj *arg0, void *)
 {
     WrdRoom *info =
         func_0017EA44(&D_00298EE0, func_001C6C28(&D_007812C0));

@@ -468,7 +468,9 @@ extern "C" int func_001D84B0(GamMan *self);
 
 // Per map model, 0x520 bytes apart: hide is set from the map script's
 // show/hide flags (game/gamman.cpp) and by the loading screen
-// (system/sysnowloading.cpp, model 0).
+// (system/sysnowloading.cpp, model 0). D_00725410 is D_006FBD80 (MagScene)
+// + 0x29690, so hide is +0x150 in the scene's 0x520-byte per-map entries
+// that start at +0x29540 (as mag/magscene2.cpp indexes them).
 struct MapModelHide {
     int hide;
     unsigned char m_pad04[0x51C];   // +0x04..+0x51F

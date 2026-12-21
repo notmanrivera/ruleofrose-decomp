@@ -526,4 +526,9 @@ extern "C" int func_001DD00C(GamUnqMan *self, unsigned short theUid, unsigned in
 // Sets theFlags on the unique object theUid (game/gamtrg.cpp).
 extern "C" void func_001DCD38(GamUnqMan *self, unsigned short theUid, unsigned int theFlags);
 
+// Sets theMapObj's m_unk1D0 / m_unk1C0 from the current room's WrdRoom
+// (0 when there is none). The map loader (game/gamman.cpp) also passes the
+// map pack's next file, which it does not read.
+extern "C" void func_001DBCF0(GamMapObj *theMapObj, void *theUnused);
+
 #endif

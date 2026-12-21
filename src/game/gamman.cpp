@@ -95,7 +95,6 @@ inline void *operator new(unsigned int, void *p) throw() { return p; }
 extern "C" void func_001DB520(FCHRstat *, int, void *);
 extern "C" int func_001D83D0(GamMan *, int, int, int);
 extern "C" int func_001C8C50(GamMan *);
-extern "C" void func_001DBCF0(void *, void *);
 extern "C" void func_001DB774(ObjStat *, float *);
 extern "C" void func_001D9044(ObjStat *, int, void *);
 extern "C" int loadModel__9MagSystemii(void *, int, int);
@@ -1121,7 +1120,7 @@ extern "C" void func_001C3A48(GamMan *arg0, void *arg1)
     cnt = (unsigned short)(num - idx - 6) + idx + 2;
     func_0020EFAC(&D_007A4440, 2, (ScrBlock30000 *)(pfh.getFileTop(cnt)));
     pfh.getFileTop(cnt + 1);
-    func_001DBCF0(arg0->m_mapObj, pfh.getFileTop(cnt + 2));
+    func_001DBCF0((GamMapObj *)arg0->m_mapObj, pfh.getFileTop(cnt + 2));
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/game/gamman", func_001C3A48);
