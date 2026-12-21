@@ -10,7 +10,7 @@ inline void *operator new(unsigned int, void *p) { return p; }
 extern BedMemory D_006E9800;        // the global heap
 int fileExists(const char *theName);      // unk/001BE2CC.cpp
 int utlStrCaseEqual(const char *theA, const char *theB);
-extern "C" int strncmp(const char *, const char *, unsigned int);
+
 
 void MagNameList::func_00141E44()
 {

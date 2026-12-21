@@ -19,7 +19,6 @@ static inline float calcAngleSpeed(float ang, float crossY, float dur)
         return ang / denom;
     }
 }
-extern "C" int strncmp(const char *, const char *, size_t);
 extern const MagSceneFocusTexName D_002EEB10;
 extern const char D_002EEB40[];
 extern const char D_002EEB58[];
