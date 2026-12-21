@@ -258,3 +258,14 @@ date	tool	version	file	function	start	end	compiles	seconds	exact	landed	false_po
 2026-12-20 19:43	Triborg	2b8b09d1a7	mw/i3d	func_00237AB0	0	0	1	1	1	0	1	2.5 min, stale 140
 2026-12-20 19:43	Triborg	2b8b09d1a7	mw/i3d	func_00236960	3	3	5	4	0	0	0	2.5 min, stale 140
 2026-12-20 19:44	Triborg	2b8b09d1a7	mw/i3d	func_0021F900	0	0	1	1	1	0	1	2.5 min, stale 140
+2026-12-20 19:46	Triborg	2b8b09d1a7	mw/i3d	func_00218D40	22	6	153	153	0	0	0	2.5 min, stale 140
+2026-12-20 19:47	Triborg	2b8b09d1a7	mw/i3d	I3rRoot__CheckIdString	0	0	1	1	1	0	1	2.5 min, stale 140
+2026-12-20 19:55	Triborg	2b8b09d1a7	unk/GotMain	func_00159AF8	29	9	1593	480	0	0	0	8 min, stale 0
+2026-12-20 20:03	Triborg	2b8b09d1a7	unk/FshMain	func_00156620	6	4	1317	482	0	0	0	8 min, stale 0
+2026-12-20 20:11	Triborg	2b8b09d1a7	msg/msgman	func_00184128	28	13	793	481	0	0	0	8 min, stale 0
+2026-12-20 20:19	Triborg	2b8b09d1a7	mnu/mnusvld	func_001A5584	11	7	1529	480	0	0	0	8 min, stale 0
+2026-12-20 20:28	Triborg	2b8b09d1a7	unk/EventTestTask	func_00217260	41	40	1537	480	0	0	0	8 min, stale 0
+2026-12-20 20:36	Triborg	2b8b09d1a7	unk/TskMsgMan	func_001F14CC	5	3	365	481	0	0	0	8 min, stale 0
+2026-12-20 20:44	Triborg	2b8b09d1a7	unk/001A6830	func_001AA248	21	19	905	481	0	0	0	8 min, stale 0
+2026-12-20 20:52	Triborg	2b8b09d1a7	game/gamman	func_001CDBF0	16	14	697	481	0	0	0	8 min, stale 0
+2026-12-20 21:00	Triborg	2b8b09d1a7	mw/i3d	func_0021B320	5	4	593	482	0	0	0	8 min, stale 0
