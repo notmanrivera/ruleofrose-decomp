@@ -232,7 +232,7 @@ extern "C" void func_001357B0(MagScene *, int, int);
 extern "C" int func_0013F528__8MagScenePii(void *, int *, int);
 extern "C" int func_001442DC(int);
 extern "C" int func_00145760(HfmMain *);
-extern "C" int X_func_00145788(HfmMain *) asm("func_00145788");
+extern "C" int func_00145788(HfmMain *);
 extern "C" void func_00145A10(HfmOutWalk *, float *);
 extern "C" void func_00145CC8(HfmOutWalk *, int);
 extern "C" void func_00146628(HfmOutWalk2 *, float *);
@@ -252,7 +252,7 @@ extern "C" void func_00148A00(HfmOutRide *);
 extern "C" void func_00148AF0(HfmOutRide *);
 extern "C" void func_00148BD0(HfmOutRide *);
 extern "C" void func_00148CB4(HfmOutRide *);
-extern "C" void func_00166F50(EmyOut *, int, float);
+extern "C" int func_00166F50(EmyOut *, int, float);
 extern "C" float func_00167E38(EmyOut *);
 extern "C" int func_001682B0_v0(EmyOut *) asm("func_001682B0");
 extern "C" int func_001CC250(void *, int, int, unsigned short, int, int, int);
@@ -724,7 +724,7 @@ extern "C" void HfmMain__vfunc_04(HfmMain *self)
             }
         }
         if (self->m_actionDone != 0) {
-            seen = X_func_00145788(self);
+            seen = func_00145788(self);
             if (self->m_unk228 != 0) {
                 if (seen == 0) {
                     self->m_unk228 = 0;
@@ -847,7 +847,7 @@ extern "C" int func_00145760(HfmMain *)
     return func_00118FEC__9MagSystem(&D_006E9840) == 4;
 }
 
-extern "C" void func_00145788(HfmMain *self)
+extern "C" int func_00145788(HfmMain *self)
 {
     float f;
     int v;
@@ -857,7 +857,7 @@ extern "C" void func_00145788(HfmMain *self)
     if (D_007A3350 != 0) {
         v = D_007A3350->m_oid;
     }
-    func_00169BAC(f, 3.14159265f, 1, v, (ACHRstat *)self->m_objStat);
+    return func_00169BAC(f, 3.14159265f, 1, v, (ACHRstat *)self->m_objStat);
 }
 
 extern "C" int HfmMain__vfunc_07(void)
