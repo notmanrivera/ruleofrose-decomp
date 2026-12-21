@@ -24,25 +24,6 @@ struct DwfStateTable {
     signed char *m_flags;
 };
 
-
-struct DwfMain : public EmyMain {
-    int m_condFlags[22];                // +0x204..+0x25B
-    int m_unk25C;                       // +0x25C
-    int m_unk260;                       // +0x260
-    signed char m_unk264;               // +0x264
-    signed char m_unk265;               // +0x265
-    unsigned char m_unk266;             // +0x266
-    unsigned char m_pad267;
-    int m_unk268;                       // +0x268
-    int m_unk26C;                       // +0x26C
-    int m_unk270;                       // +0x270
-
-    ~DwfMain();
-    void updateState();
-    void execState();
-    int enterState();
-};
-
 struct DwfOutWalk : public EmyOut {
     int m_type;                         // +0x38
     int m_timer;                        // +0x3C
