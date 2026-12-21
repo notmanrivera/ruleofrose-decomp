@@ -41,7 +41,7 @@ extern "C" int func_001FCC20(BgIter *self)
     if (!self->m_end) {
         self->m_no++;
         r = 1;
-        if (*(int *)(self->m_buf + self->m_no * 0x10) == 0) {
+        if (((NagaChunkEntry *)self->m_buf)[self->m_no].m_id[0] == 0) {
             r = 0;
             self->m_end = 1;
         }
@@ -59,12 +59,12 @@ extern "C" int func_001FCC68(BgIter *self, const int *theName)
         return 0;
     }
     self->m_no++;
-    int *p = (int *)(self->m_buf + self->m_no * 0x10);
-    while (*p) {
-        if (p[0] == theName[0] && p[1] == theName[1]) {
+    NagaChunkEntry *p = (NagaChunkEntry *)self->m_buf + self->m_no;
+    while (p->m_id[0]) {
+        if (p->m_id[0] == theName[0] && p->m_id[1] == theName[1]) {
             return 1;
         }
-        p += 4;
+        p++;
         self->m_no++;
     }
     self->m_end = 1;
@@ -74,12 +74,12 @@ extern "C" int func_001FCC68(BgIter *self, const int *theName)
 
 extern "C" void func_001FCCF4(BgIter *self, const char *theName)
 {
-  unsigned char zero;
-  int name[2];
-  zero = 0;
-  memset(name, zero, 8);
-  strncpy((char *) name, theName, 8);
-  func_001FCC68(self, name);
+    unsigned char zero;
+    int name[2];
+    zero = 0;
+    memset(name, zero, 8);
+    strncpy((char *)name, theName, 8);
+    func_001FCC68(self, name);
 }
 
 
@@ -91,41 +91,39 @@ extern "C" void func_001FCD4C(BgIter *self, int theNo)
 
 extern "C" char *func_001FCD54(BgIter *self)
 {
-  char *name;
-  self->m_name2 = 0;
-  self->m_name1 = 0;
-  self->m_name0 = 0;
-  strncpy(self->m_name, self->m_buf + (self->m_no * 0x10), 8);
-  return self->m_name;
+    self->m_name2 = 0;
+    self->m_name1 = 0;
+    self->m_name0 = 0;
+    NagaChunkEntry *entry = (NagaChunkEntry *)self->m_buf + self->m_no;
+    strncpy(self->m_name, (const char *)entry->m_id, 8);
+    return self->m_name;
 }
 
 
 extern "C" char *func_001FCDA4(BgIter *self)
 {
-    return self->m_buf + self->m_no * 0x10;
+    return (char *)((NagaChunkEntry *)self->m_buf + self->m_no);
 }
 
 
 extern "C" char *func_001FCDB8(BgIter *self)
 {
-  int entryOffset;
-  return self->m_buf + (*((int *) ((self->m_buf + (entryOffset = self->m_no * 0x10)) + 8)));
+    NagaChunkEntry *entry = (NagaChunkEntry *)self->m_buf + self->m_no;
+    return self->m_buf + entry->m_offset;
 }
 
 
 extern "C" int func_001FCDD4(BgIter *self)
 {
-  char *entry;
-  entry = (self->m_buf + (self->m_no * 0x10)) + 8;
-  return *((int *) (self->m_buf + (*((int *) entry))));
+    NagaChunkEntry *entry = (NagaChunkEntry *)self->m_buf + self->m_no;
+    return *(int *)(self->m_buf + entry->m_offset);
 }
 
 
 extern "C" int func_001FCDF4(BgIter *self)
 {
-  char *entry;
-  entry = self->m_buf + (self->m_no * 0x10);
-  return *((int *) (entry + 0xC));
+    NagaChunkEntry *entry = (NagaChunkEntry *)self->m_buf + self->m_no;
+    return entry->m_size;
 }
 
 
