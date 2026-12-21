@@ -2018,8 +2018,6 @@ extern "C" int func_001484EC(HfmOutRide *self)
     return -1;
 }
 
-// NON_MATCHING: 5/248 differ, 1 reloc differs, 4 edits
-#ifdef NON_MATCHING
 extern "C" void func_00148620(HfmOutRide *self)
 {
     float vec[4];
@@ -2071,9 +2069,9 @@ extern "C" void func_00148620(HfmOutRide *self)
                     func_00146C8C(self, 15.0f);
                     func_001680A0_v0(self, 0x1A, 0x100);
                     self->m_unk48 = 0;
-                    register int step PS2_REG("$2") = 2;
-                    self->m_step = step;
-                    self->m_voiceHandle = func_001694CC(self, 0x2A);
+                    int voice = func_001694CC(self, 0x2A);
+                    self->m_voiceHandle = voice;
+                    self->m_step = 2;
                 }
             }
         }
@@ -2085,9 +2083,6 @@ extern "C" void func_00148620(HfmOutRide *self)
         func_00146AE4(self);
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/unk/HfmMain", func_00148620);
-#endif
 
 extern "C" void func_00148A00(HfmOutRide *self)
 {
@@ -2397,16 +2392,6 @@ void HfmOutTest::enter()
     func_001680A0_v0(self, 0x10, 0);
     self->m_owner->m_unk150 = 0;
 }
-
-extern const double HfmDead_halfPi asm("D_002EF448") __attribute__((section(".rodata"), aligned(8))) = 1.5707963267948966;
-
-INCLUDE_RODATA("asm/nonmatchings/unk/HfmMain", D_002EF450);
-
-INCLUDE_RODATA("asm/nonmatchings/unk/HfmMain", D_002EF458);
-
-INCLUDE_RODATA("asm/nonmatchings/unk/HfmMain", D_002EF460);
-
-INCLUDE_RODATA("asm/nonmatchings/unk/HfmMain", D_002EF468);
 
 INCLUDE_RODATA("asm/nonmatchings/unk/HfmMain", D_002EF470);
 
