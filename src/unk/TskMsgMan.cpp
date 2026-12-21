@@ -2089,11 +2089,11 @@ extern "C" void func_001EF184(TskAvoidMove *arg0, unsigned int arg1, GamStatOut 
     ACHRstat *obj;
 
     *(void **)arg0 = vtbl_TskAvoidMove;
-    arg0->m_unk6C = arg3;
-    arg0->m_unk68 = arg4;
+    arg0->m_setupSteps = arg3;
+    arg0->m_timeLimit = arg4;
     arg0->m_oid = arg1;
     arg0->m_unk58 = 0;
-    arg0->m_unk70 = 0;
+    arg0->m_time = 0;
     var_v1 = 0;
     if (D_007812C0.m_pc != 0) {
         var_v1 = D_007812C0.m_pc->m_oid;
@@ -2107,7 +2107,7 @@ extern "C" void func_001EF184(TskAvoidMove *arg0, unsigned int arg1, GamStatOut 
         arg0->m_obj = obj;
         arg0->m_chrID = obj->m_chrID;
     }
-    temp_s2 = arg0->m_unk20.f;
+    temp_s2 = arg0->m_pos.f;
     if (D_007812C0.m_sysFlg2 & 0x3000) {
         *(AvoidCopy184 *)&arg0->m_func = *(AvoidCopy184 *)&D_002FDFD8;
         return;
@@ -2127,16 +2127,16 @@ extern "C" void func_001EF184(TskAvoidMove *arg0, unsigned int arg1, GamStatOut 
         }
         if (arg6 != 0) {
             *(AvoidCopy184 *)&arg0->m_func = *(AvoidCopy184 *)&D_002FDFF0;
-            X_func_001EFEB8(arg0, arg2->m_oid, temp_s2, arg0->m_unk6C);
+            X_func_001EFEB8(arg0, arg2->m_oid, temp_s2, arg0->m_setupSteps);
         } else {
             *(AvoidCopy184 *)&arg0->m_func = *(AvoidCopy184 *)&D_002FDFF8;
-            X_func_001EFAB8(arg0, arg2->m_oid, temp_s2, arg0->m_unk6C);
+            X_func_001EFAB8(arg0, arg2->m_oid, temp_s2, arg0->m_setupSteps);
         }
         goto block_22;
     }
     if (arg5 != 0) {
         *(AvoidCopy184 *)&arg0->m_func = *(AvoidCopy184 *)&D_002FE000;
-        X_func_001F0288(arg0, arg0->m_oid, temp_s2, arg5, arg0->m_unk6C);
+        X_func_001F0288(arg0, arg0->m_oid, temp_s2, arg5, arg0->m_setupSteps);
     }
 block_22:
     ObjStat *self = arg0->m_obj;
@@ -2183,23 +2183,23 @@ extern "C" int func_001EF498(TskAvoidMove *arg0) {
     float probeData[4] ALIGNED(16);
     register float *probe PS2_REG("$20") = probeData;
     HitF498 hit;
-    register float *pos PS2_REG("$18") = &arg0->m_unk20.f[0];
-    register float *offset PS2_REG("$21") = &arg0->m_unk40.f[0];
+    register float *pos PS2_REG("$18") = &arg0->m_pos.f[0];
+    register float *offset PS2_REG("$21") = &arg0->m_probe.f[0];
     hit.flag = 0;
     func_001D890C(arg0->m_obj, (float *)pos);
-    sceVu0AddVector((float *)next, (float *)pos, (const float *)&arg0->m_unk30.f[0]);
+    sceVu0AddVector((float *)next, (float *)pos, (const float *)&arg0->m_vel.f[0]);
     sceVu0AddVector((float *)probe, (float *)pos, (const float *)offset);
     if (!func_001D8B5C(arg0->m_obj, (float *)probe)) {
         register int i PS2_REG("$19") = 0;
-        float angle = arg0->m_unk74 + cF498_2FE008;
+        float angle = arg0->m_yaw + cF498_2FE008;
         float a, x;
         goto checkFirst;
         do {
             ++i;
-            x = sinf(angle) * arg0->m_unk78;
-            arg0->m_unk40.f[1] = 0.0f;
-            arg0->m_unk40.f[0] = x * 1.25f;
-            arg0->m_unk40.f[2] = cosf(angle) * arg0->m_unk78 * 1.25f;
+            x = sinf(angle) * arg0->m_speed;
+            arg0->m_probe.f[1] = 0.0f;
+            arg0->m_probe.f[0] = x * 1.25f;
+            arg0->m_probe.f[2] = cosf(angle) * arg0->m_speed * 1.25f;
             sceVu0AddVector((float *)probe, (float *)pos, (const float *)offset);
             a = angle + cF498_2FE010;
             if (a < cF498_2FE018) a += cF498_2FE020;
@@ -2211,34 +2211,34 @@ checkFirst:
             } else break;
         } while (1);
         i = 0;
-        arg0->m_unk78 = func_001D4A3C(&D_007812C0, arg0->m_oid, 0);
+        arg0->m_speed = func_001D4A3C(&D_007812C0, arg0->m_oid, 0);
         while (i < 16 && !func_001D8B5C(arg0->m_obj, (float *)probe)) {
             ++i;
-            x = sinf(angle) * arg0->m_unk78;
-            arg0->m_unk40.f[1] = 0.0f;
-            arg0->m_unk40.f[0] = x * 1.25f;
-            arg0->m_unk40.f[2] = cosf(angle) * arg0->m_unk78 * 1.25f;
-            sceVu0AddVector((float *)probe, &arg0->m_unk20.f[0], (const float *)&arg0->m_unk40.f[0]);
+            x = sinf(angle) * arg0->m_speed;
+            arg0->m_probe.f[1] = 0.0f;
+            arg0->m_probe.f[0] = x * 1.25f;
+            arg0->m_probe.f[2] = cosf(angle) * arg0->m_speed * 1.25f;
+            sceVu0AddVector((float *)probe, &arg0->m_pos.f[0], (const float *)&arg0->m_probe.f[0]);
             a = angle + cF498_2FE038;
             if (a < cF498_2FE040) a += cF498_2FE048;
             angle = a;
             if (a > cF498_2FE050) angle = a - cF498_2FE058;
         }
-        arg0->m_unk60 = arg0->m_unk50 + 1;
+        arg0->m_step = arg0->m_stepNum + 1;
 found:
         x = sinf(angle);
-        arg0->m_unk30.f[1] = 0.0f;
-        arg0->m_unk30.f[0] = x * arg0->m_unk78;
-        arg0->m_unk30.f[2] = cosf(angle) * arg0->m_unk78;
+        arg0->m_vel.f[1] = 0.0f;
+        arg0->m_vel.f[0] = x * arg0->m_speed;
+        arg0->m_vel.f[2] = cosf(angle) * arg0->m_speed;
         if (i >= 16) return 1;
-        arg0->m_unk74 = angle;
+        arg0->m_yaw = angle;
     } else {
         func_001D89C4(arg0->m_obj, (float *)next);
-        if (arg0->m_unk50 < arg0->m_unk60++) {
+        if (arg0->m_stepNum < arg0->m_step++) {
             if (!queryF498((int)&D_007812C0, next, arg0->m_oid, 0, 0, &hit)) return 1;
         }
     }
-    return arg0->m_unk68 < arg0->m_unk70++;
+    return arg0->m_timeLimit < arg0->m_time++;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/unk/TskMsgMan", func_001EF498);
@@ -2259,26 +2259,26 @@ extern "C" int func_001EF888(TskAvoidMove *arg0)
     float *temp_s3;
     u_long128 *p10;
 
-    temp_s3 = arg0->m_unk20.f;
+    temp_s3 = arg0->m_pos.f;
     sp20.sp30 = 0;
     func_001D890C(arg0->m_obj, (float *)temp_s3);
     p10 = &sp10;
     if (func_001F5558(arg0->m_oid, (float *)p10, D_002FDFE0) == 0) {
-        *p10 = *(u_long128 *)arg0->m_unk20.f;
+        *p10 = *(u_long128 *)arg0->m_pos.f;
     }
-    sceVu0AddVector((float *)&sp0, (float *)p10, (const float *)(void *)&arg0->m_unk30);
+    sceVu0AddVector((float *)&sp0, (float *)p10, (const float *)(void *)&arg0->m_vel);
     if (Xiiiiii_func_001D5A0C(&D_007812C0, &sp0, arg0->m_oid, 0, 0, &sp20) == 0) {
         return 1;
     }
-    sceVu0AddVector((float *)&sp0, (float *)temp_s3, (const float *)(void *)&arg0->m_unk30);
+    sceVu0AddVector((float *)&sp0, (float *)temp_s3, (const float *)(void *)&arg0->m_vel);
     func_001D89C4(arg0->m_obj, (float *)&sp0);
-    arg0->m_unk64 = 0;
-    if (arg0->m_unk60++ > arg0->m_unk50) {
+    arg0->m_moveCnt = 0;
+    if (arg0->m_step++ > arg0->m_stepNum) {
         if (Xiiiiii_func_001D5A0C(&D_007812C0, &sp0, arg0->m_oid, 0, 0, &sp20) == 0) {
             return 1;
         }
     }
-    return arg0->m_unk70++ > arg0->m_unk68;
+    return arg0->m_time++ > arg0->m_timeLimit;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/unk/TskMsgMan", func_001EF888);
@@ -2290,21 +2290,21 @@ extern "C" int func_001EF9CC(TskAvoidMove *arg0)
     GamHitInfo info;
     TskVec4 *p20;
 
-    p20 = &arg0->m_unk20;
+    p20 = &arg0->m_pos;
     func_001D890C(arg0->m_obj, (float *)p20);
-    sceVu0AddVector((float *)&pos, (float *)p20, (const float *)&arg0->m_unk30);
+    sceVu0AddVector((float *)&pos, (float *)p20, (const float *)&arg0->m_vel);
     if (func_001D8B5C(arg0->m_obj, (float *)&pos) != 0) {
         func_001D89C4(arg0->m_obj, (float *)&pos);
-        if (arg0->m_unk64++ >= 9) {
+        if (arg0->m_moveCnt++ >= 9) {
             return 1;
         }
     } else {
-        arg0->m_unk64 = 0;
+        arg0->m_moveCnt = 0;
     }
-    if (arg0->m_unk70++ > arg0->m_unk68) {
-        arg0->m_unk30.f[0] *= 1.25f;
-        arg0->m_unk30.f[2] *= 1.25f;
-        arg0->m_unk70 = 0;
+    if (arg0->m_time++ > arg0->m_timeLimit) {
+        arg0->m_vel.f[0] *= 1.25f;
+        arg0->m_vel.f[2] *= 1.25f;
+        arg0->m_time = 0;
     }
     return 0;
 }
@@ -2338,14 +2338,14 @@ extern const double cFab8_2FE0B0 asm("D_002FE0B0");
 extern "C" void func_001EFAB8(TskAvoidMove *arg0, unsigned int arg1, float *arg2, int arg3) {
     float distance;
     float point[4] ALIGNED(16);
-    arg0->m_unk10 = arg1;
+    arg0->m_avoidOid = arg1;
     func_001D4A3C(&D_007812C0, arg1, 0);
     func_001D4A3C(&D_007812C0, arg0->m_oid, 0);
     if (!func_001F5558(arg1, point, spineNameFab8)) func_001D05F4(&D_007812C0, arg1, (float *)point);
     float angle = func_002180E4(&distance, arg2[0] - point[0], arg2[2] - point[2]);
     float length = distance;
-    arg0->m_unk74 = angle;
-    arg0->m_unk78 = length / (float)arg3 * 0.5f;
+    arg0->m_yaw = angle;
+    arg0->m_speed = length / (float)arg3 * 0.5f;
     float x = sinf(angle) * length;
     point[1] = arg2[1];
     point[0] = arg2[0] + x;
@@ -2373,13 +2373,13 @@ convertFirst:
             if (!func_001D8B5C(arg0->m_obj, (float *)point)) goto bodyFirst;
             goto done;
         }
-        arg0->m_unk78 = func_001D4A3C(&D_007812C0, arg0->m_oid, 0);
+        arg0->m_speed = func_001D4A3C(&D_007812C0, arg0->m_oid, 0);
         i = 0;
         while (i++ < 16 && !func_001D8B5C(arg0->m_obj, (float *)point)) {
-            float x = sinf(angle) * arg0->m_unk78;
+            float x = sinf(angle) * arg0->m_speed;
             point[1] = arg2[1];
             point[0] = arg2[0] + x;
-            point[2] = arg2[2] + cosf(angle) * arg0->m_unk78;
+            point[2] = arg2[2] + cosf(angle) * arg0->m_speed;
             angle += cFab8_2FE090;
             if (angle < cFab8_2FE098) angle += cFab8_2FE0A0;
             if (angle > cFab8_2FE0A8) angle -= cFab8_2FE0B0;
@@ -2387,16 +2387,16 @@ convertFirst:
     }
 done:
     float sx = sinf(angle);
-    arg0->m_unk30.f[1] = 0.0f;
-    arg0->m_unk30.f[0] = sx * arg0->m_unk78;
+    arg0->m_vel.f[1] = 0.0f;
+    arg0->m_vel.f[0] = sx * arg0->m_speed;
     float cz = cosf(angle);
-    float z = cz * arg0->m_unk78;
-    arg0->m_unk50 = arg3;
-    arg0->m_unk40.f[1] = 0.0f;
-    arg0->m_unk60 = 0;
-    arg0->m_unk30.f[2] = z;
-    arg0->m_unk40.f[0] = arg0->m_unk30.f[0] * 1.25f;
-    arg0->m_unk40.f[2] = z * 1.25f;
+    float z = cz * arg0->m_speed;
+    arg0->m_stepNum = arg3;
+    arg0->m_probe.f[1] = 0.0f;
+    arg0->m_step = 0;
+    arg0->m_vel.f[2] = z;
+    arg0->m_probe.f[0] = arg0->m_vel.f[0] * 1.25f;
+    arg0->m_probe.f[2] = z * 1.25f;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/unk/TskMsgMan", func_001EFAB8);
@@ -2421,7 +2421,7 @@ extern const double c2FE108 asm("D_002FE108");
 extern "C" void func_001EFEB8(TskAvoidMove *arg0, unsigned int arg1, float *arg2, int arg3) {
     float distance;
     float point[4] ALIGNED(16);
-    arg0->m_unk10 = arg1;
+    arg0->m_avoidOid = arg1;
     func_001D4A3C(&D_007812C0, arg1, 0);
     func_001D4A3C(&D_007812C0, arg0->m_oid, 0);
     if (!func_001F5558(arg1, point, spineNameEfeb8)) func_001D05F4(&D_007812C0, arg1, (float *)point);
@@ -2464,15 +2464,15 @@ convert:
         }
     }
 done:
-    arg0->m_unk74 = angle;
-    arg0->m_unk78 = used / (float)arg3;
+    arg0->m_yaw = angle;
+    arg0->m_speed = used / (float)arg3;
     float sx = sinf(angle);
-    arg0->m_unk30.f[1] = 0.0f;
-    arg0->m_unk30.f[0] = sx * arg0->m_unk78;
+    arg0->m_vel.f[1] = 0.0f;
+    arg0->m_vel.f[0] = sx * arg0->m_speed;
     float cz = cosf(angle);
-    arg0->m_unk50 = arg3;
-    arg0->m_unk60 = 0;
-    arg0->m_unk30.f[2] = cz * arg0->m_unk78;
+    arg0->m_stepNum = arg3;
+    arg0->m_step = 0;
+    arg0->m_vel.f[2] = cz * arg0->m_speed;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/unk/TskMsgMan", func_001EFEB8);
@@ -2484,19 +2484,19 @@ extern "C" void func_001F0288(TskAvoidMove *arg0, int arg1, float *arg2, float *
     float ang;
     float spd;
 
-    arg0->m_unk64 = 0;
+    arg0->m_moveCnt = 0;
     ang = func_002180E4(&dist, arg3[0] - arg2[0], arg3[2] - arg2[2]);
     spd = (dist * 1.5f) / (float) arg4;
     if (spd > (1.0f / 30.0f)) {
         spd = 1.0f / 30.0f;
     }
     float s = sinf(ang);
-    arg0->m_unk30.f[1] = 0.0f;
-    arg0->m_unk30.f[0] = s * spd;
+    arg0->m_vel.f[1] = 0.0f;
+    arg0->m_vel.f[0] = s * spd;
     float c = cosf(ang);
-    arg0->m_unk60 = 0;
-    arg0->m_unk50 = arg4;
-    arg0->m_unk30.f[2] = c * spd;
+    arg0->m_step = 0;
+    arg0->m_stepNum = arg4;
+    arg0->m_vel.f[2] = c * spd;
 }
 
 extern "C" void func_001F0358(TskAvoidMove *arg0, int arg1, float *arg2, int arg3)
@@ -2504,9 +2504,9 @@ extern "C" void func_001F0358(TskAvoidMove *arg0, int arg1, float *arg2, int arg
     float temp_f1;
 
     temp_f1 = (float) arg3;
-    arg0->m_unk30.f[0] = -arg2[0] / temp_f1;
-    arg0->m_unk30.f[1] = 0.0f;
-    arg0->m_unk30.f[2] = -arg2[2] / temp_f1;
+    arg0->m_vel.f[0] = -arg2[0] / temp_f1;
+    arg0->m_vel.f[1] = 0.0f;
+    arg0->m_vel.f[2] = -arg2[2] / temp_f1;
 }
 
 int TskAvoidMove::exec(int, int, void *)

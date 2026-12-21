@@ -297,23 +297,23 @@ public:
     ObjStat *m_obj;                     // +0x04
     unsigned char m_pad08[0x4];
     unsigned int m_oid;                 // +0x0C
-    unsigned int m_unk10;               // +0x10
+    unsigned int m_avoidOid;            // +0x10: the object it steps around (the set-ups' arg1)
     int m_chrID;                        // +0x14
     unsigned char m_pad18[0x8];
-    TskVec4 m_unk20;                    // +0x20
-    TskVec4 m_unk30;                    // +0x30
-    TskVec4 m_unk40;                    // +0x40
-    int m_unk50;                        // +0x50
+    TskVec4 m_pos;                      // +0x20
+    TskVec4 m_vel;                      // +0x30: one step
+    TskVec4 m_probe;                    // +0x40: m_vel * 1.25, the point tested ahead
+    int m_stepNum;                      // +0x50: steps to take
     unsigned char m_pad54[0x4];
     int m_unk58;                        // +0x58
     unsigned char m_pad5C[0x4];
-    int m_unk60;                        // +0x60
-    int m_unk64;                        // +0x64
-    int m_unk68;                        // +0x68
-    int m_unk6C;                        // +0x6C
-    int m_unk70;                        // +0x70
-    float m_unk74;                      // +0x74
-    float m_unk78;                      // +0x78
+    int m_step;                         // +0x60: steps taken
+    int m_moveCnt;                      // +0x64: frames in a row it could move (func_001EF9CC ends at 10)
+    int m_timeLimit;                    // +0x68
+    int m_setupSteps;                   // +0x6C: the step count func_001EF184 hands the set-ups
+    int m_time;                         // +0x70: frames since m_vel last grew (by 1.25 after m_timeLimit)
+    float m_yaw;                        // +0x74: the heading
+    float m_speed;                      // +0x78: distance per step
     int (TskAvoidMove::*m_func)();      // +0x7C
     unsigned char m_pad84[0x3C];
 
