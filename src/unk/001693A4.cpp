@@ -270,11 +270,11 @@ extern "C" int func_00169B0C(const float *arg0, const float *arg1, float fparg0)
     return ret;
 }
 
-// NON_MATCHING: 0x00169BAC func_00169BAC                             0x3e4  147/249 differ, 26 relocs differ (size 0x3E4, game 0x3E8), 26 edits
+// NON_MATCHING: 8/250 differ, 28 edits
 #ifdef NON_MATCHING
 #define ABS_F(x) ((x) < 0.0f ? -(x) : (x))
+#include "unk/00106658.h"
 extern "C" float func_0026CB00(float, float);
-extern "C" float func_0010A650__8DogActor(void *);
 static inline float wrap_angle(float a)
 {
     if (a < -3.14159265358979323846) {
@@ -286,49 +286,58 @@ static inline float wrap_angle(float a)
     return a;
 }
 
-static inline DogActor *dogActorAt(void *base, int idx)
-{
-    return (DogActor *)(((char *)base + idx * 0x4D0) + 0x2920);
-}
-
 extern "C" int func_00169BAC(float farg0, float farg1, int arg2, unsigned int arg3, ACHRstat *arg4)
 {
     const char *bone = D_002F1E38;
-    float pos2[4];
-    float pos1[4];
+    UtlVector pos2;
+    UtlVector pos1;
     int id;
     float mat[4][4];
     int ret = 0;
     int idx = func_001CBE38(&D_007812C0, arg3);
-    DogActor *actor = dogActorAt(&D_006FBD80, idx);
+    MagScene *scene = &D_006FBD80;
+    DogActor *actor = getSceneActor(scene, idx);
     int node = getActorNodeIndex(actor, bone);
     float yaw;
     float rot;
     float ang;
 
     actor->vfunc17(mat, node);
-    pos1[0] = mat[3][0];
-    pos1[2] = mat[3][2];
-    pos1[1] = mat[3][1];
+    register float coord PS2_REG("$f0") = mat[3][0];
+    pos1.x = coord;
+    pos1.z = mat[3][2];
+    coord = mat[3][1];
+    pos1.y = coord;
     func_001DA228(arg4, 1, &id);
     idx = func_001CBE38(&D_007812C0, id);
-    actor = dogActorAt(&D_006FBD80, idx);
+    actor = getSceneActor(scene, idx);
     node = getActorNodeIndex(actor, bone);
     actor->vfunc17(mat, node);
-    pos2[0] = mat[3][0];
-    pos2[1] = mat[3][1];
-    pos2[2] = mat[3][2];
-    if (func_00169A98(pos2, pos1, farg0) == 0) {
-        return ret;
-    }
-    if (arg2 == 0) {
-        ret = 1;
-    } else {
-        yaw = func_0026CB00(pos1[0] - pos2[0], pos1[2] - pos2[2]);
-        rot = func_0010A650__8DogActor(dogActorAt(&D_006FBD80, func_001CBE38(&D_007812C0, id)));
-        ang = ABS_F(wrap_angle(yaw - rot));
-        if (ang < farg1) {
+    const UtlVector &target = pos1;
+    UtlVector *pPos2 = &pos2;
+    register float x PS2_REG("$f2") = mat[3][0];
+    register float y PS2_REG("$f1") = mat[3][1];
+    pPos2->x = x;
+    pos2.y = y;
+    register const float *hitTarget PS2_REG("$5") = &target.x;
+    pos2.z = mat[3][2];
+    register const float *hitPos PS2_REG("$4") = &pPos2->x;
+    if (func_00169A98(hitPos, hitTarget, farg0) != 0) {
+        if (arg2 == 0) {
             ret = 1;
+        } else {
+            register float tx PS2_REG("$f0") = target.x;
+            float sx = pPos2->x;
+            float tz = target.z;
+            float sz = pPos2->z;
+            register float dx PS2_REG("$f12") = tx - sx;
+            register float dz PS2_REG("$f13") = tz - sz;
+            yaw = func_0026CB00(dx, dz);
+            rot = getSceneActor(scene, func_001CBE38(&D_007812C0, id))->func_0010A650();
+            ang = ABS_F(wrap_angle(yaw - rot));
+            if (ang < farg1) {
+                ret = 1;
+            }
         }
     }
     return ret;
