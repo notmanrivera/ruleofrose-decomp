@@ -31,7 +31,7 @@ typedef MagLifePC MagPC;
 //     Called in func_0011B2C4 at 0x0011B2DC..0x0011B2F0 and MagLifePC__vfunc_16 at 0x0011B468..0x0011B480:
 //     lw $v0, 0x0($v1); addiu $v0, $v0, 0x18; lh $a0, 0x0($v0); lw $v0, 0x4($v0); jalr $v0
 // - Total size: 0x04 bytes for base and simple modes (deduced from consecutive placement
-//   inside MagLifePC at +0x138..+0x1AC in func_0011BF0C and jtbl_002EA190 in func_0011C2AC).
+//   inside MagLifePC at +0x138..+0x1AC in __9MagLifePC and jtbl_002EA190 in func_0011C2AC).
 struct MagLifePCMode {
     // void *m_vptr;                // +0x00 (size 0x04) - 0x0011AE9C: lw $v0, 0x0($v1); 0x0011C3F4: lw $v0, 0x0($v1)
 
@@ -79,9 +79,9 @@ struct MagLifePCModeAtkMove2D : public MagLifePCMode {
 
 // Size: 0x10 bytes (placed at MagLifePC + 0x158, next at +0x168; _vt$22MagLifePCModeAttacking at 0x0011C07C)
 struct MagLifePCModeAttacking : public MagLifePCMode {
-    int m_unk04;                    // +0x04 (size 0x04) - 0x0011C084: sw $zero, 0x4($v1) (in func_0011BF0C, $v1 = this + 0x158)
-    int m_next;                     // +0x08 (size 0x04) - 0x0011C088: sw $zero, 0x8($v1) (in func_0011BF0C)
-    int m_unk0C;                    // +0x0C (size 0x04) - 0x0011C080: sw $zero, 0xC($v1) (in func_0011BF0C)
+    int m_unk04;                    // +0x04 (size 0x04) - 0x0011C084: sw $zero, 0x4($v1) (in __9MagLifePC, $v1 = this + 0x158)
+    int m_next;                     // +0x08 (size 0x04) - 0x0011C088: sw $zero, 0x8($v1) (in __9MagLifePC)
+    int m_unk0C;                    // +0x0C (size 0x04) - 0x0011C080: sw $zero, 0xC($v1) (in __9MagLifePC)
     MagLifePCModeAttacking() { m_unk04 = 0; m_next = 0; m_unk0C = 0; }
     virtual void init(MagLifePC &thePC);
 };
@@ -134,7 +134,7 @@ struct MagLifePCModeUnhold : public MagLifePCMode {
 
 // Size: 0x0C bytes (placed at MagLifePC + 0x194, next at +0x1A0; _vt$17MagLifePCModeRide at 0x0011C0B0)
 struct MagLifePCModeRide : public MagLifePCMode {
-    int m_unk04;                    // +0x04 (size 0x04) - 0x0011C0BC: sw $zero, 0x4($s7) (in func_0011BF0C); 0x0011BE94: sw $zero, 0x198($s0) (in reset4MapJump)
+    int m_unk04;                    // +0x04 (size 0x04) - 0x0011C0BC: sw $zero, 0x4($s7) (in __9MagLifePC); 0x0011BE94: sw $zero, 0x198($s0) (in reset4MapJump)
     int m_type;                     // +0x08 (size 0x04) - ride kind 1..4, set in init__17MagLifePCModeRideR9MagLifePC, switched on in live__17MagLifePCModeRideR9MagLifePC
     MagLifePCModeRide() { m_unk04 = 0; }
     virtual void init(MagLifePC &thePC);
@@ -160,7 +160,7 @@ struct MagLifePCModeHug : public MagLifePCMode {
 // ============================================================================
 // - Inheritance: MagLife0 -> MagLife -> MagLifeControlChara (size 0x80) -> MagLifePC (RTTI:
 //   __tf9MagLifePC calls __tf19MagLifeControlChara; MagLifeBillboard is a sibling). The
-//   constructor func_0011BF0C calls MagLifeControlChara's, __19MagLifeControlChara, at 0x0011BF38.
+//   constructor __9MagLifePC calls MagLifeControlChara's, __19MagLifeControlChara, at 0x0011BF38.
 //
 // - Inherited fields from MagLifeControlChara (+0x00..+0x7F) used in maglifepc.s:
 //   * +0x00 (size 0x10): int m_unk00[4] (mode tuple copied to/from +0x30 and pushed/popped to m_submode_stack at +0x90)
@@ -189,7 +189,7 @@ struct MagLifePCModeHug : public MagLifePCMode {
 //     MagLifePC's own slot (MagLifeControlChara has 15; MagLifeBwn and MagLifeTest add theirs)
 //
 // - Total size: 0x220 bytes (544 bytes).
-//   Deduced from constructor func_0011BF0C (0x0011BF0C..0x0011C1E4) initializing up to +0x21C
+//   Deduced from constructor __9MagLifePC (0x0011BF0C..0x0011C1E4) initializing up to +0x21C
 //   (0x0011C178: sw $zero, 0x21C($fp)) and 16-byte alignment required by quadword fields (+0x30, +0x90).
 struct MagLifePCSubMode {
     u_long128 m_val;
@@ -279,7 +279,7 @@ struct MagLifePC : public MagLifeControlChara {
     // Pointer to the active MagLifePCMode subobject selected in func_0011C2AC
     MagLifePCMode *m_current_mode_ptr; // +0x134 (size 0x04) - 0x0011AE80: lw $v1, 0x134($s0); 0x0011B2D0: lw $v1, 0x134($a0)
 
-    // Embedded state-machine mode instances (+0x138..+0x1AB, initialized in func_0011BF0C, selected in func_0011C2AC):
+    // Embedded state-machine mode instances (+0x138..+0x1AB, initialized in __9MagLifePC, selected in func_0011C2AC):
     MagLifePCModeNull m_mode_null;              // +0x138 (size 0x04) - 0x0011C048: sw $a0, 0x138($fp); 0x0011C2EC: addiu $v0, $a0, 0x138
     MagLifePCModeWait m_mode_wait;              // +0x13C (size 0x04) - 0x0011C014: sw $t0, 0x13C($fp); 0x0011C2F8: addiu $v0, $a0, 0x13C
     MagLifePCModeWalk2D m_mode_walk2d;          // +0x140 (size 0x04) - 0x0011C018: sw $t1, 0x140($fp); 0x0011C304: addiu $v0, $a0, 0x140
@@ -339,7 +339,7 @@ struct MagLifePC : public MagLifeControlChara {
 
     // The overrides are still free functions in maglifepc.cpp (live__9MagLifePC,
     // message__9MagLifePCiiPv, ...); getName is inline (returns 0, asm/inline/).
-    MagLifePC() asm("func_0011BF0C");
+    MagLifePC();
     virtual void live();
     virtual const char *getName() { return 0; }
     virtual void setActor(DogActor *theActor, int theA, int theB);
