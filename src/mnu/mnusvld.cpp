@@ -46,7 +46,7 @@ extern "C" int func_0018C068(MnuRpk *);
 extern "C" int func_0018C130(MnuRpk *);
 extern "C" int func_0018C2E4(MnuRpk *, const char *, int);
 extern "C" void func_001A1514(MnuMcd *, unsigned char *);
-extern "C" int func_001A5ED0(...);
+extern "C" int func_001A5ED0(MnuSvld *self, const BedPad *pad);
 extern "C" void func_001C5240(GamMan *, int, int);
 extern "C" int func_001D6078(GamMan *, void *);
 extern "C" int func_001D68A0(GamMan *, void *);
