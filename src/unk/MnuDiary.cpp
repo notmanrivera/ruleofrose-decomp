@@ -73,16 +73,7 @@ struct UnkItem_9AB4 {
     int pad[7];
     int unk1C;
 };
-struct Arg223558_v7 {
-    int unk00;
-    void *unk04;
-    int unk08;
-    int unk0C;
-    int unk10;
-    int unk14;
-};
-extern "C" int func_00223558(int, Arg223558_v7 *);
-extern "C" void func_00223228(int, int);
+#include "mw/i3dbuild.h"
 struct Msg_9A598 {
     unsigned char m_unk[0x3BC];
     ~Msg_9A598() asm("func_00183B24");
@@ -773,7 +764,7 @@ extern "C" void func_00199B3C(MnuDiary *self, int paper, int forward)
 #ifdef NON_MATCHING
 
 struct DiaryV6Pair { long long a,b; };
-extern "C" int X_func_0021B550(...) asm("func_0021B550");
+extern "C" unsigned long long *X_func_0021B550(...) asm("func_0021B550");
 extern "C" int X_func_00237340(...) asm("func_00237340");
 extern "C" int X_func_002378B0(...) asm("func_002378B0");
 extern "C" int Xiii_func_00192F68(int, int) asm("func_00192F68");
@@ -856,13 +847,13 @@ extern "C" void MnuDiary__vfunc_06(MnuDiary *arg0, int arg1)
 INCLUDE_ASM("asm/nonmatchings/unk/MnuDiary", MnuDiary__vfunc_06);
 #endif
 
-extern "C" void MnuDiary__vfunc_07(MnuDiary *arg0, int arg1)
+extern "C" void MnuDiary__vfunc_07(MnuDiary *arg0, I3dRenderStage *arg1)
 {
     int arr[16];
-    Arg223558_v7 q;
+    Arg223558 q;
     MnuTexSlot *p1;
     MnuTexSlot *p2;
-    int v;
+    I3dRenderNode *v;
 
     p1 = arg0->m_texSlots;
     arr[0] = p1[0].m_texId;

@@ -656,8 +656,8 @@ extern "C" void func_0013A57C(MagScene *, I3dRenderStage *);
 extern "C" void func_001406B8(MagScene *, I3dDraw *);
 extern "C" void func_00140E88(MagScene *, I3dDraw *, int);
 #include "unk/EffMan.h"
-extern "C" void func_0019241C(S2dMan *, int, int, int);
-extern "C" void func_001924E0(S2dMan *, int, int, int);
+#include "unk/S2dMan.h"
+
 void MagScene::func_0013BCC0(I3dDraw *theDraw, sceGsDBuff *theDb, int theFrame)
 {
     MagSceneRenderView *v = (MagSceneRenderView *)this;
@@ -773,7 +773,7 @@ void MagScene::func_0013BCC0(I3dDraw *theDraw, sceGsDBuff *theDb, int theFrame)
         func_00177830((EffMan *)m_eff_man, theDraw);
     }
 
-    func_0019241C((S2dMan *)m_s2d_man, (int)theDraw, (int)pLightStatus, (int)pViewStatus);
+    func_0019241C((S2dMan *)m_s2d_man, theDraw, pLightStatus, pViewStatus);
     I3dRenderStage *pRenderStage = func_0021F7E0(theDraw, 900.0f);
     if (!pRenderStage) {
         ror_assert(D_002EDFD0, 0x9E2, "pRenderStage");
@@ -784,7 +784,7 @@ void MagScene::func_0013BCC0(I3dDraw *theDraw, sceGsDBuff *theDb, int theFrame)
         m_life_man.render(pRenderStage, 0x8000);
     }
     func_00140E88(this, theDraw, theFrame);
-    func_001924E0((S2dMan *)m_s2d_man, (int)theDraw, (int)pLightStatus, (int)pViewStatus);
+    func_001924E0((S2dMan *)m_s2d_man, theDraw, pLightStatus, pViewStatus);
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/mag/magscenerender", func_0013BCC0__8MagSceneP7I3dDrawP10sceGsDBuffi);

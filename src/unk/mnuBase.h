@@ -108,8 +108,8 @@ struct MnuBase {
     int m_animSlotNum;                  // +0x0A0: entries in m_animSlots
     MnuTexSlot *m_texSlots;             // +0x0A4
     int m_texSlotNum;                   // +0x0A8
-    int m_unkAC;                        // +0x0AC: id from func_00223558, cleared with m_pkt
-    int m_pkt;                          // +0x0B0: draw packet cursor; each draw call takes it and returns the advanced one
+    I3dRenderNode *m_unkAC;             // +0x0AC: render node from func_00223558, cleared with m_pkt
+    unsigned long long *m_pkt;          // +0x0B0: draw packet cursor; each draw call takes it and returns the advanced one
     unsigned char m_padB4[0x0C];        // +0x0B4
     float m_camMat[4][4];               // +0x0C0..+0x0FF
     float m_projW;                      // +0x100

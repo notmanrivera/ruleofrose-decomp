@@ -38,4 +38,12 @@ struct S2dMan {
     int closeMovie();
 };
 
+struct I3dLightState;
+struct I3dViewState;
+// S2dMan's render passes (unk/mnuBase.cpp): the movie at depth 890, then the
+// sprites at depths 900 and 1000, with the scene's light and view state.
+extern "C" void func_0019241C(S2dMan *self, I3dDraw *theDraw, I3dLightState *theLight, I3dViewState *theView);
+extern "C" void func_001924E0(S2dMan *self, I3dDraw *theDraw, I3dLightState *theLight, I3dViewState *theView);
+extern "C" tag_I3dRenderStage_s *func_001925F0(S2dMan *self, I3dDraw *theDraw, float theDepth);
+
 #endif // UNK_S2DMAN_H

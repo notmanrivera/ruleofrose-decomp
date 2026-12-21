@@ -12,6 +12,7 @@
 #include "unk/00106658.h"
 #include "unk/WrdSrv.h"
 #include "mw/i3d.h"
+#include "mw/i3dbuild.h"
 extern "C" GamTrgMapInfo *func_0017EA44(void *, int);
 inline void *operator new(size_t, void *p) { return p; }
 
@@ -23,9 +24,6 @@ STATIC_ASSERT(sizeof(S2dMesBuf) == 0xB50, S2dMesBuf_size);
 void vecRotateZ(UtlVector *theOut, const UtlVector *theIn, float theAngle);
 float vecLength3(const float *v);
 extern "C" void func_001937C0(MnuBase *arg0, float *arg1, float *arg2);
-extern "C" int func_0021E488(int, const float *);
-extern "C" int func_0021E428(int, float (*)[4]);
-extern "C" int func_0021E690(int, const float *, const float *);
 
 int i3dCallLocked(void *, void *, void *, void *, void *);
 extern "C" void func_0019368C(MnuBase *, int, float (*)[4], int, int, int);
@@ -37,7 +35,6 @@ extern "C" void func_00132784(MagScene *);
 extern "C" void func_00132744(MagScene *);
 extern "C" int func_00192794(S2dMan *);
 extern "C" int func_0018BCC0(MnuRpk *, int);
-extern "C" int func_001925F0(S2dMan *, int, float);
 extern "C" int func_0019280C(S2dMan *);
 extern "C" int func_001927EC(S2dMan *);
 extern "C" void func_0019279C(S2dMan *);
@@ -53,22 +50,12 @@ extern "C" int func_001918C8(S2dMes *);
 extern "C" int func_001918A8(S2dMes *);
 extern "C" void func_00191844(S2dMes *);
 extern "C" void func_001946E4();
-extern "C" int func_0021B5A0(int, int);
-extern "C" int func_0021E5A0(int, int, int);
-extern "C" int func_00223298(int, float);
 extern int D_0029BBA8[14];
 extern int D_0029BBE0[14];
 extern int D_0029BC18[14];
 extern int D_0029BC50[14];
 extern int D_0029BC88[14];
 extern int D_0029BCC0[14];
-extern "C" void func_00223228(int, int);
-extern "C" int func_00223558(int, void *);
-extern "C" int func_0021B550(int, int, unsigned long long);
-extern "C" void func_00223240(int, int);
-extern "C" void func_00223260(int, int);
-extern "C" int func_00223378(int);
-extern "C" void func_00223398(int, int);
 extern "C" void func_001812A8(RxMpegPlayer *, int);
 extern "C" void func_0018154C(RxMpegPlayer *, const char *, int, int);
 extern int D_0029BFB0[];
@@ -83,12 +70,6 @@ extern "C" int func_00181644(RxMpegPlayer *);
 extern "C" int func_001816B0(RxMpegPlayer *);
 extern "C" int func_0018173C(RxMpegPlayer *);
 extern "C" int func_0018176C(RxMpegPlayer *);
-extern "C" int func_0021B260(int, int);
-extern "C" int func_0021B4F8(int, int);
-extern "C" int func_0021E688(int);
-extern "C" int func_0021F7E0(int, float);
-extern "C" void func_002232F0(int, int);
-extern "C" int func_00226C58(int, float *, float (*)[4]);
 extern int D_002999B0;
 extern MnuRpkEntry D_0029BCF8[];
 extern RxMpegPlayer D_007B40C0;
@@ -578,9 +559,9 @@ extern "C" int func_00192408(S2dMan *arg0)
 }
 
 
-extern "C" void func_0019241C(S2dMan *arg0, int arg1, int arg2, int arg3)
+extern "C" void func_0019241C(S2dMan *arg0, I3dDraw *arg1, I3dLightState *arg2, I3dViewState *arg3)
 {
-    int temp_v0;
+    I3dRenderStage *temp_v0;
     RxMpegPlayer *p = &D_007B40C0;
 
     if (p->m_unk04 == 1) {
@@ -589,7 +570,7 @@ extern "C" void func_0019241C(S2dMan *arg0, int arg1, int arg2, int arg3)
             func_00223240(temp_v0, arg2);
             func_00223260(temp_v0, arg3);
             func_00223398(temp_v0, func_0021B550(func_00223378(temp_v0), 0x47, 0x5000D));
-            func_001812A8(p, temp_v0);
+            func_001812A8(p, (int)temp_v0);
         }
     }
 }
@@ -597,11 +578,11 @@ extern "C" void func_0019241C(S2dMan *arg0, int arg1, int arg2, int arg3)
 extern "C" void func_001924D8(void) {
 }
 
-extern "C" void func_001924E0(S2dMan *arg0, int arg1, int arg2, int arg3)
+extern "C" void func_001924E0(S2dMan *arg0, I3dDraw *arg1, I3dLightState *arg2, I3dViewState *arg3)
 {
     MnuRpk *rpk;
-    int temp_s0;
-    int temp_s1;
+    I3dRenderStage *temp_s0;
+    I3dRenderStage *temp_s1;
 
     temp_s1 = func_001925F0(arg0, arg1, 900.0f);
     temp_s0 = func_001925F0(arg0, arg1, 1000.0f);
@@ -613,16 +594,16 @@ extern "C" void func_001924E0(S2dMan *arg0, int arg1, int arg2, int arg3)
         func_00223260(temp_s0, arg3);
         func_00223398(temp_s0, func_0021B550(func_00223378(temp_s0), 0x47, 0x5000D));
         rpk = &arg0->m_rpk;
-        rpk->m_renderCtx[0] = reinterpret_cast<I3dRenderStage *>(temp_s1);
-        rpk->m_renderCtx[1] = reinterpret_cast<I3dRenderStage *>(temp_s0);
+        rpk->m_renderCtx[0] = temp_s1;
+        rpk->m_renderCtx[1] = temp_s0;
         func_0018BD94(rpk);
     }
 }
 
-extern "C" int func_001925F0(S2dMan *arg0, int arg1, float fparg0)
+extern "C" I3dRenderStage *func_001925F0(S2dMan *arg0, I3dDraw *arg1, float fparg0)
 {
     MagScene *scene;
-    int temp_s2;
+    I3dRenderStage *temp_s2;
 
     temp_s2 = func_0021F7E0(arg1, fparg0);
     scene = arg0->m_scene;
@@ -1001,7 +982,7 @@ void MnuBase::restoreCamera()
     func_001C621C(&D_007812C0);
 }
 
-extern "C" void func_00192F68(MnuBase *arg0, int arg1)
+extern "C" void func_00192F68(MnuBase *arg0, I3dRenderStage *arg1)
 {
     struct Mat64 { long long q[8]; };
     union {
@@ -1015,9 +996,9 @@ extern "C" void func_00192F68(MnuBase *arg0, int arg1)
         } s;
     } mat;
     float temp_f2;
-    int temp_v0_3;
-    int temp_v0_4;
-    int temp_v0_5;
+    unsigned long long *temp_v0_3;
+    unsigned long long *temp_v0_4;
+    unsigned long long *temp_v0_5;
     MagScene *scene;
     DogEntityEx *transform;
     float *projection;
@@ -1038,7 +1019,7 @@ extern "C" void func_00192F68(MnuBase *arg0, int arg1)
     float y = projection[1];
     mat.s.r3.f[2] += y;
     func_002377D0(arg0->m_camMat, mat.m, arg0->m_camMat);
-    arg0->vfunc07(arg1);
+    arg0->vfunc07((int)arg1);
     temp_v0_3 = func_00223298(arg1, 0.0f);
     arg0->m_pkt = temp_v0_3;
     temp_v0_4 = func_0021B5A0(temp_v0_3, arg1);
@@ -1048,7 +1029,7 @@ extern "C" void func_00192F68(MnuBase *arg0, int arg1)
     arg0->m_pkt = func_0021E5A0(temp_v0_5, arg1, 1);
 }
 
-extern "C" void func_001930F8(MnuBase *arg0, int arg1)
+extern "C" void func_001930F8(MnuBase *arg0, I3dRenderStage *arg1)
 {
     func_002232F0(arg1, func_0021E688(arg0->m_pkt));
     arg0->m_pkt = 0;
@@ -1056,7 +1037,7 @@ extern "C" void func_001930F8(MnuBase *arg0, int arg1)
 }
 
 
-extern "C" void mnuBase__vfunc_07(MnuBase *arg0, int arg1)
+extern "C" void mnuBase__vfunc_07(MnuBase *arg0, I3dRenderStage *arg1)
 {
     int arr[64];
     struct {
@@ -1086,7 +1067,7 @@ extern "C" void mnuBase__vfunc_07(MnuBase *arg0, int arg1)
     q.unk0C = 0;
     q.unk10 = 0;
     q.unk14 = 0;
-    int v = func_00223558(arg1, &q);
+    I3dRenderNode *v = func_00223558(arg1, (const Arg223558 *)&q);
     arg0->m_unkAC = v;
     func_00223228(arg1, v);
 }
@@ -1119,7 +1100,7 @@ extern "C" void func_00193258(MnuBase *arg0, float x, float y, const MnuQuad *ar
         func_00237A78(mat, mat, &vec.x);
         arg0->m_pkt = func_0021E488(arg0->m_pkt, arg1->m_uv);
         arg0->m_pkt = func_0021E428(arg0->m_pkt, mat);
-        arg0->m_pkt = func_0021E690(arg0->m_pkt, mat[3], arg1->m_color);
+        arg0->m_pkt = func_0021E690(arg0->m_pkt, (const u_long128 *)mat[3], (const u_long128 *)arg1->m_color);
     } else {
         vec.x = arg1->m_w;
         vec.y = 0.0f;
@@ -1155,7 +1136,7 @@ extern "C" void func_00193258(MnuBase *arg0, float x, float y, const MnuQuad *ar
         func_00237A78(mat, mat, &scale.x);
         arg0->m_pkt = func_0021E488(arg0->m_pkt, arg1->m_uv);
         arg0->m_pkt = func_0021E428(arg0->m_pkt, mat);
-        arg0->m_pkt = func_0021E690(arg0->m_pkt, mat[3], arg1->m_color);
+        arg0->m_pkt = func_0021E690(arg0->m_pkt, (const u_long128 *)mat[3], (const u_long128 *)arg1->m_color);
     }
 }
 

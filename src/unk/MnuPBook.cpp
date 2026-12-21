@@ -2159,7 +2159,7 @@ extern "C" void func_00197F18(MnuPBook *arg0, int arg1, int arg2)
 // store before sp20, and var_s0 = 0 lands in the delay slot of the
 // func_001930F8 call instead of the func_0021B550 call.
 #ifdef NON_MATCHING
-extern "C" int X_func_0021B550(...) asm("func_0021B550");
+extern "C" unsigned long long *X_func_0021B550(...) asm("func_0021B550");
 extern "C" int X_func_00237340(...) asm("func_00237340");
 extern "C" int X_func_002378B0(...) asm("func_002378B0");
 extern "C" int Xiii_func_00192F68(MnuPBook *, int) asm("func_00192F68");
@@ -2262,15 +2262,15 @@ extern "C" void MnuPBook__vfunc_06(MnuPBook *arg0, int arg1)
 INCLUDE_ASM("asm/nonmatchings/unk/MnuPBook", MnuPBook__vfunc_06);
 #endif
 
-extern "C" void func_00223228(void *, int);
-extern "C" int func_00223558(int, int);
-extern "C" void MnuPBook__vfunc_07(MnuPBook *arg0, int arg1)
+#include "mw/i3dbuild.h"
+
+extern "C" void MnuPBook__vfunc_07(MnuPBook *arg0, I3dRenderStage *arg1)
 {
     int arr[16];
     int q[6];
     MnuTexSlot *p1;
     MnuTexSlot *p2;
-    int v;
+    I3dRenderNode *v;
     int c;
 
     p1 = arg0->m_texSlots;
@@ -2287,9 +2287,9 @@ extern "C" void MnuPBook__vfunc_07(MnuPBook *arg0, int arg1)
     q[3] = 0;
     q[4] = 0;
     q[5] = 0;
-    v = func_00223558(arg1, (int)q);
+    v = func_00223558(arg1, (const Arg223558 *)q);
     arg0->m_unkAC = v;
-    func_00223228(reinterpret_cast<void *>(arg1), v);
+    func_00223228(arg1, v);
 }
 
 extern const unsigned int D_002F8140[4] __attribute__((aligned(16))) = {
