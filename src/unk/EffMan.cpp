@@ -59,7 +59,7 @@ struct EffLoadInfo {
 extern "C" void *memmove(void *, const void *, unsigned int);
 extern "C" int memcmp(const void *, const void *, unsigned int);
 
-extern "C" void X___11FileReadReq(EffFileReadReq *) asm("__11FileReadReq");
+inline void *operator new(unsigned int, void *p) { return p; }   // as mag/magloader.cpp
 
 extern "C" void func_0016AC84();   // unk/Eff0.cpp
 extern "C" void func_0016ADD8();
@@ -470,7 +470,7 @@ INCLUDE_RODATA("asm/nonmatchings/unk/EffMan", D_002F2CD0);
 extern "C" void func_001780C0(EffMan *self)
 {
     self->m_effBinBuf = D_006E9800.alloc(0x800, -1);
-    X___11FileReadReq(&self->m_req);
+    new (&self->m_req) FileReadReq;   // m_req is a FileReadReq without its constructor
     self->m_req.m_name = "data/eff/eff.bin";
     self->m_req.m_size = 0x800;
     self->m_req.m_buf = self->m_effBinBuf;

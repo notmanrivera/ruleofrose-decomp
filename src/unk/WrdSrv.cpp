@@ -26,7 +26,7 @@ extern const int D_00298E20[8][6];
 extern BedMemory D_006E9800;
 extern void *_vt$6WrdSrv[];
 extern "C" int memcmp(const void *, const void *, unsigned int);
-extern "C" void X_initFileReadReq(FileReadReq *) asm("__11FileReadReq");
+inline void *operator new(unsigned int, void *p) { return p; }   // as mag/magloader.cpp
 
 extern "C" void func_0017C754(SctLayer *self);
 extern "C" int func_0017C7B0(SctLayerHeader *hdr);
@@ -989,7 +989,7 @@ extern "C" int func_0017E5C0(WrdSrv *self, int idx)
     int fileSize = pfh.getFileSize(fileIdx);
     void *data = D_006E9800.alloc(fileSize, -1);
 
-    X_initFileReadReq(&req);
+    new (&req) FileReadReq;
     req.m_name = "data/wrd/WRD.BIN";
     req.m_unk08 = 1;
     req.m_unk14 = 0;
