@@ -227,8 +227,8 @@ extern "C" void func_001E9A3C(TskMoveTypeGen *param0, unsigned int arg1, int par
     arg0->m_fixedCnt = 0;
     func_001DA228(static_cast<ACHRstat *>(arg0->m_obj), 0x1100, &arg0->m_mtn);
     func_001DA228(static_cast<ACHRstat *>(arg0->m_obj), 0x1103, rate);
-    func_001DA228(static_cast<ACHRstat *>(arg0->m_obj), 0x1101, &arg0->m_unkAC);
-    func_001DA228(static_cast<ACHRstat *>(arg0->m_obj), 0x1102, &arg0->m_unkB0);
+    func_001DA228(static_cast<ACHRstat *>(arg0->m_obj), 0x1101, &arg0->m_turnMtnPos);
+    func_001DA228(static_cast<ACHRstat *>(arg0->m_obj), 0x1102, &arg0->m_turnMtnNeg);
     func_001DA228(static_cast<ACHRstat *>(arg0->m_obj), 0x1105, &arg0->m_unkB4);
     func_001DA228(static_cast<ACHRstat *>(arg0->m_obj), 0x1104, &arg0->m_rotSpeed);
     float r = *rate * (1.0f/60.0f);
@@ -1127,12 +1127,12 @@ extern "C" void func_001EC940(TskMoveSectaFindPath *arg0, int arg1, int arg2, in
     obj = D_007812C0.getACHRstat(arg1);
     arg0->m_obj = obj;
     arg0->m_chrID = obj->m_chrID;
-    func_001DA228(obj, 0x1100, (void *)&arg0->m_unk29C);
-    func_001DA228(static_cast<ACHRstat *>(arg0->m_obj), 0x1103, (void *)&arg0->m_unk2A0);
-    func_001DA228(static_cast<ACHRstat *>(arg0->m_obj), 0x1101, (void *)&arg0->m_unk2AC);
-    func_001DA228(static_cast<ACHRstat *>(arg0->m_obj), 0x1102, (void *)&arg0->m_unk2B0);
+    func_001DA228(obj, 0x1100, (void *)&arg0->m_mtn);
+    func_001DA228(static_cast<ACHRstat *>(arg0->m_obj), 0x1103, (void *)&arg0->m_mtnSpeed);
+    func_001DA228(static_cast<ACHRstat *>(arg0->m_obj), 0x1101, (void *)&arg0->m_turnMtnPos);
+    func_001DA228(static_cast<ACHRstat *>(arg0->m_obj), 0x1102, (void *)&arg0->m_turnMtnNeg);
     func_001DA228(static_cast<ACHRstat *>(arg0->m_obj), 0x1105, (void *)&arg0->m_unk2B4);
-    func_001DA228(static_cast<ACHRstat *>(arg0->m_obj), 0x1104, (void *)&arg0->m_unk2A4);
+    func_001DA228(static_cast<ACHRstat *>(arg0->m_obj), 0x1104, (void *)&arg0->m_rotSpeed);
     temp_v0_2 = X_func_001F6878(arg0->m_oid);
     if (temp_v0_2 != 0) {
         arg0->m_unk224 = X_func_001D7B08((int)&D_007812C0, arg0->m_oid, temp_v0_2);
@@ -1140,16 +1140,16 @@ extern "C" void func_001EC940(TskMoveSectaFindPath *arg0, int arg1, int arg2, in
         arg0->m_unk224 = arg0->m_obj->getSectaID();
     }
     arg0->m_unk228 = arg2;
-    temp_f1 = arg0->m_unk2A0 * (1.0f / 60.0f);
+    temp_f1 = arg0->m_mtnSpeed * (1.0f / 60.0f);
     arg0->m_unk230.f[0] = fparg0;
     arg0->m_unk290 = (int *)arg3;
     arg0->m_waypointIdx = 0;
     arg0->m_cnt = 0;
     arg0->m_unk298 = arg5;
     arg0->m_unk294 = 0;
-    arg0->m_unk2A0 = temp_f1;
+    arg0->m_mtnSpeed = temp_f1;
     if ((arg5 > 0) && (!(temp_f1 > 0.0001f) || !(temp_f1 < 1.0f))) {
-        arg0->m_unk2A0 = (1.0f / 60.0f);
+        arg0->m_mtnSpeed = (1.0f / 60.0f);
     }
     X_func_001D81F0((int)&D_007812C0, X_func_001F6878(arg1), arg0->m_unk224, arg0->m_unk228, arg0->m_waypoints);
     if (arg0->m_waypointNum > 0) {
@@ -1210,12 +1210,12 @@ extern "C" int func_001ECBE0(TskMoveSectaFindPath *arg0)
             float frames = dist / arg0->m_unk230.f[0];
             arg0->m_vel.f[2] = cs;
             arg0->m_cnt = (int)frames;
-            func_001F6308(arg0->m_chrID, arg0->m_unk29C, 0, 0x100, arg0->m_oid, arg0->m_unk2A0, 0);
+            func_001F6308(arg0->m_chrID, arg0->m_mtn, 0, 0x100, arg0->m_oid, arg0->m_mtnSpeed, 0);
         } else {
-            arg0->m_cnt = func_001EE7F0(arg0->m_oid, (unsigned short)arg0->m_chrID, angle, dist, &arg0->m_unk294, arg0->m_unk29C, arg0->m_unk2A0);
+            arg0->m_cnt = func_001EE7F0(arg0->m_oid, (unsigned short)arg0->m_chrID, angle, dist, &arg0->m_unk294, arg0->m_mtn, arg0->m_mtnSpeed);
         }
         int actor = arg0->m_oid;
-        float speed = arg0->m_unk2A4;
+        float speed = arg0->m_rotSpeed;
         if (arg0->m_unk298 <= 0) { func_001F0F9C(actor, angle, speed); return 0; }
         else func_001F11A0(actor, arg0->m_rot.f[1], angle, speed);
     }
@@ -1303,8 +1303,8 @@ extern "C" int func_001ECF3C(TskMoveSectaFindPath *arg0)
             ang,
             dist,
             &arg0->m_unk294,
-            arg0->m_unk29C,
-            arg0->m_unk2A0);
+            arg0->m_mtn,
+            arg0->m_mtnSpeed);
         {
             DogActor *d = getDogActor(&D_006FBD80, arg0->m_chrID);
             float *p = arg0->m_rot.f;
@@ -2550,7 +2550,7 @@ extern "C" void func_001F0434(void *theTask, unsigned int arg1, int arg2, int ar
     arg0->m_unk30 = angle;
     arg0->m_unk40 = arg4;
     ACHRstat *obj = manager->getACHRstat(actorId);
-    arg0->m_unk44 = arg3;
+    arg0->m_mtn = arg3;
     arg0->m_achr = obj;
     arg0->m_mtnTask = 0;
     arg0->m_actor = getDogActor(&D_006FBD80, arg0->m_chrID);
@@ -2572,16 +2572,16 @@ extern "C" void func_001F0434(void *theTask, unsigned int arg1, int arg2, int ar
     }
     arg0->m_rot.f[3] = 0.0f;
     if (special) {
-        if (f0 < 0.0f) func_001DA228(arg0->m_achr, 0x1102, (void *)&arg0->m_unk44);
-        else func_001DA228(arg0->m_achr, 0x1101, (void *)&arg0->m_unk44);
+        if (f0 < 0.0f) func_001DA228(arg0->m_achr, 0x1102, (void *)&arg0->m_mtn);
+        else func_001DA228(arg0->m_achr, 0x1101, (void *)&arg0->m_mtn);
     }
-    int mode = arg0->m_unk44;
+    int mode = arg0->m_mtn;
     float delta = arg0->m_unk30;
     if (mode != -1) {
         float yaw = arg0->m_rot.f[1];
         float speed = f2 * 0.016666667f;
         angle = yaw + delta;
-        arg0->m_unk48 = speed;
+        arg0->m_mtnSpeed = speed;
         if (angle < cF0434_2FE170) angle += cF0434_2FE178;
         if (angle > cF0434_2FE180) angle -= cF0434_2FE188;
         arg0->m_unk34 = 0.0f;

@@ -73,8 +73,8 @@ public:
     float m_baseSpeed;                  // +0xA0: the set-up's speed, copied to m_speed
     int m_unkA4;                        // +0xA4
     unsigned int m_flg;                 // +0xA8
-    int m_unkAC;                        // +0xAC
-    int m_unkB0;                        // +0xB0
+    int m_turnMtnPos;                   // +0xAC: the turn motion for a turn of 0 or more (property 0x1101)
+    int m_turnMtnNeg;                   // +0xB0: the turn motion for a negative turn (property 0x1102)
     float m_unkB4;                      // +0xB4
     unsigned char m_padB8[0x8];
 
@@ -178,12 +178,12 @@ public:
     int *m_unk290;                          // +0x290
     int m_unk294;                           // +0x294
     int m_unk298;                           // +0x298
-    int m_unk29C;                           // +0x29C
-    float m_unk2A0;                         // +0x2A0
-    float m_unk2A4;                         // +0x2A4
+    int m_mtn;                              // +0x29C: the walk motion (ACHRstat property 0x1100)
+    float m_mtnSpeed;                       // +0x2A0: its frame step (property 0x1103)
+    float m_rotSpeed;                       // +0x2A4: turn rate (property 0x1104)
     int m_unk2A8;                           // +0x2A8
-    int m_unk2AC;                           // +0x2AC
-    int m_unk2B0;                           // +0x2B0
+    int m_turnMtnPos;                       // +0x2AC: the turn motion for a turn of 0 or more (property 0x1101)
+    int m_turnMtnNeg;                       // +0x2B0: the turn motion for a negative turn (property 0x1102)
     float m_unk2B4;                         // +0x2B4
     int (TskMoveSectaFindPath::*m_func)();  // +0x2B8
 
@@ -340,8 +340,8 @@ public:
     int m_unk38;                        // +0x38
     int m_unk3C;                        // +0x3C
     int m_unk40;                        // +0x40
-    int m_unk44;                        // +0x44
-    float m_unk48;                      // +0x48
+    int m_mtn;                          // +0x44: the turn motion (property 0x1101, 0x1102 for a negative turn; -1: none)
+    float m_mtnSpeed;                   // +0x48: its frame step
     TskMtnMove *m_mtnTask;              // +0x4C: the actor's motion task (ACHRstat::m_mtnTaskID)
     DogActor *m_actor;                  // +0x50
     ACHRstat *m_achr;                   // +0x54
