@@ -17,7 +17,6 @@ extern const char D_002ED200[];
 #include "mw/i3dbuild.h"
 extern void *_vt$18MagLifeFadeKeyHole[];
 extern void *_vt$12MagLifeFader[];
-#define M2C_FIELD(expr, type, offset) (*(type)((char *)(expr) + (offset)))
 extern BedMemory D_006E9800;
 struct MagFader {
     int m_mode;                     // +0x00
@@ -74,12 +73,12 @@ extern "C" void func_0012F048(MagFader *self, int theMode, int theCount)
 
 extern "C" void func_0012F060(MagFader *self, MagFadeReq *theReq)
 {
-  MagFader *new_var;
+  MagFader *fader;
   self->m_mode = theReq->m_mode;
   self->m_unk04 = -1;
-  new_var = self;
+  fader = self;
   self->m_time = 0;
-  new_var->m_count = theReq->m_count;
+  fader->m_count = theReq->m_count;
 }
 
 
