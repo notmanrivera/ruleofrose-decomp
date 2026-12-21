@@ -119,20 +119,6 @@ struct ClrOutWin : public EmyOut {
     void exit();
 };
 
-struct ClrOutVtbl {
-    unsigned char m_pad00[0x34];
-    virtual void v1();
-    virtual void v2();
-    virtual int v3();
-    virtual void v4();
-};
-
-struct ClrMainVtbl {
-    unsigned char m_pad00[0x200];
-    virtual void v1();
-    virtual int v2();
-};
-
 struct ClrEffParamA {
     int m_kind;                         // +0x00
     int m_unk04;                        // +0x04
@@ -386,10 +372,10 @@ void ClrMain::execState()
     D_00724EA0[idx] &= ~0x60;
     func_0014E4D4(self);
     if (self->m_stateChanged != 0) {
-        ((ClrOutVtbl *)self->m_curOut)->v4();
-        ((ClrMainVtbl *)self)->v2();
+        ((EmyOutVCall *)self->m_curOut)->exit();
+        ((EmyMainVCall *)self)->stateChanged();
     }
-    self->m_nextState = ((ClrOutVtbl *)self->m_curOut)->v3();
+    self->m_nextState = ((EmyOutVCall *)self->m_curOut)->exec();
 }
 
 int ClrMain::enterState()

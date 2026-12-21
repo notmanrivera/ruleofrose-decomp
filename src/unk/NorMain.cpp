@@ -17,27 +17,6 @@ struct NorStateTable {
     signed char *m_table;
 };
 
-struct NorMainVtbl2 {
-    unsigned char m_pad[0x200];
-    virtual void v1();
-    virtual int v2();
-};
-
-struct NorOutVtbl3 {
-    unsigned char m_pad[0x34];
-    virtual void v1();
-    virtual void v2();
-    virtual int v3();
-};
-
-struct NorOutVtbl4 {
-    unsigned char m_pad[0x34];
-    virtual void v1();
-    virtual void v2();
-    virtual void v3();
-    virtual int v4();
-};
-
 struct NorActorVtbl17 {
     unsigned char m_pad[0x94];
     virtual void v1(); virtual void v2(); virtual void v3(); virtual void v4();
@@ -251,10 +230,10 @@ void NorMain::execState()
     NorMain *self = this;
 
     if (self->m_stateChanged != 0) {
-        ((NorOutVtbl4 *)self->m_curOut)->v4();
-        ((NorMainVtbl2 *)self)->v2();
+        ((EmyOutVCall *)self->m_curOut)->exit();
+        ((EmyMainVCall *)self)->stateChanged();
     }
-    self->m_nextState = ((NorOutVtbl3 *)self->m_curOut)->v3();
+    self->m_nextState = ((EmyOutVCall *)self->m_curOut)->exec();
 }
 
 int NorMain::enterState()
@@ -283,7 +262,7 @@ int NorMain::enterState()
             if (cur < 9) {
                 EmyOut *obj = self->m_outs[cur];
                 self->m_curOut = obj;
-                ((NorOutVtbl3 *)obj)->v2();
+                ((EmyOutVCall *)obj)->enter();
             }
         }
     }

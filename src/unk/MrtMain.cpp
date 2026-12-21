@@ -157,10 +157,10 @@ void MrtMain::execState()
 {
     MrtMain *self = this;
     if (self->m_stateChanged != 0) {
-        ((MrtOutVtbl4 *)self->m_curOut)->v4();
-        ((MrtMainVtbl2 *)self)->v2();
+        ((EmyOutVCall *)self->m_curOut)->exit();
+        ((EmyMainVCall *)self)->stateChanged();
     }
-    self->m_nextState = ((MrtOutVtbl3 *)self->m_curOut)->v3();
+    self->m_nextState = ((EmyOutVCall *)self->m_curOut)->exec();
 }
 
 int MrtMain::enterState()

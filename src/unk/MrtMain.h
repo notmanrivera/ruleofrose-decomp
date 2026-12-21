@@ -57,27 +57,6 @@ struct MrtOutWin : public EmyOut {
 };
 STATIC_ASSERT(sizeof(MrtOutWin) == 0x3C, MrtOutWin_size);
 
-struct MrtMainVtbl2 {
-    unsigned char m_pad[0x200];
-    virtual void v1();
-    virtual int v2();
-};
-
-struct MrtOutVtbl3 {
-    unsigned char m_pad[0x34];
-    virtual void v1();
-    virtual void v2();
-    virtual int v3();
-};
-
-struct MrtOutVtbl4 {
-    unsigned char m_pad[0x34];
-    virtual void v1();
-    virtual void v2();
-    virtual void v3();
-    virtual int v4();
-};
-
 struct MrtVtblEntry {
     short m_delta;
     short m_index;

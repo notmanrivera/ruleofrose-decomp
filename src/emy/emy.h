@@ -137,21 +137,32 @@ struct EmyMain {
 };
 STATIC_ASSERT(sizeof(EmyMain) == 0x204, EmyMain_size);
 
-// Calls an enemy controller's third virtual function, its type, through
-// the vtable at +0x200. EmyMain has no virtual functions of its own yet,
-// so callers cast to this view: ((EmyMainVtbl3 *)main)->getType().
-struct EmyMainVtbl3 {
+// EmyMain and EmyOut keep their vptrs as plain fields (m_vtbl at +0x200 and
+// +0x34), so callers cast an enemy controller or state object to these
+// views to make a virtual call. The slots are the ones the hand-written
+// vtables below describe: a controller's +0x10 runs after every state
+// change and its +0x18 is getType; a state's +0x10, +0x18 and +0x20 are
+// enter, exec (returns the next state) and exit. Names but getType, enter,
+// exec and exit are ours.
+struct EmyMainVCall {
     unsigned char m_pad[0x200];
-    virtual void v1();
-    virtual void v2();
-    virtual int getType();
+    virtual void vfunc1();              // +0x08
+    virtual int stateChanged();         // +0x10
+    virtual int getType();              // +0x18
+};
+struct EmyOutVCall {
+    unsigned char m_pad[0x34];
+    virtual void vfunc1();              // +0x08
+    virtual void enter();               // +0x10
+    virtual int exec();                 // +0x18
+    virtual void exit();                // +0x20
 };
 
 // The hand-written g++ 2.96 vtables the enemy state machines call through
 // (EmyOut::m_vtbl, EmyMain::m_vtbl): 8-byte entries after an 8-byte head.
 // A state object's are enter (+0x10), exec (+0x18, returns the next state)
 // and exit (+0x20), the names its *Out classes give those functions; the
-// controller's +0x18 is getType (see EmyMainVtbl3) and +0x10 is called after
+// controller's +0x18 is getType (see EmyMainVCall) and +0x10 is called after
 // every state change.
 struct EmyOutVtbl {
     EmyMemFn m_head;                    // +0x00

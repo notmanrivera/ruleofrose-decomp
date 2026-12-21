@@ -238,7 +238,7 @@ extern "C" void func_00165638(EmyMain *self, int arg1)
 
 extern "C" int func_001656B4(EmyMain *self)
 {
-    int r = ((EmyMainVtbl3 *)self)->getType();
+    int r = ((EmyMainVCall *)self)->getType();
 
     if (r == 3 && self->m_curState == r) {
         return 0;
@@ -572,7 +572,7 @@ extern "C" int func_001665B8(EmyMain *self, int arg1)
     }
 
     int ret = 0;
-    int type = ((EmyMainVtbl3 *)self)->getType();
+    int type = ((EmyMainVCall *)self)->getType();
 
     switch (arg1) {
     case 0:

@@ -149,7 +149,7 @@ extern "C" void func_00160998(DwfOutAtkFar *self, int *outState)
 void DwfOutStared::enter()
 {
     DwfOutStared *self = this;
-    switch ((unsigned int)((EmyMainVtbl3 *)self->m_owner)->getType()) {
+    switch ((unsigned int)((EmyMainVCall *)self->m_owner)->getType()) {
     case 0:
         self->m_unk3C = 0;
         self->m_unk40 = 0x56;

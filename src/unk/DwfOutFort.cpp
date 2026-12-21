@@ -24,7 +24,7 @@ extern "C" void func_0016913C(EmyOut *);
 #ifdef NON_MATCHING
 extern "C" void DwfOutFort__vfunc_02(DwfOutFort *self)
 {
-    int type = ((EmyMainVtbl3 *)self->m_owner)->getType();
+    int type = ((EmyMainVCall *)self->m_owner)->getType();
     if (type == 1) {
         self->m_unk38 = 1;
     } else if (type == 0) {
@@ -68,7 +68,7 @@ extern "C" int func_00161AAC(DwfOutFort *self)
 void DwfOutIrritate::enter()
 {
     DwfOutIrritate *self = this;
-    int type = ((EmyMainVtbl3 *)self->m_owner)->getType();
+    int type = ((EmyMainVCall *)self->m_owner)->getType();
     if (type != 1)
     {
         bool cond = type == 0;
@@ -300,7 +300,7 @@ extern "C" void DwfOutDead__vfunc_02(DwfOutDead *self)
     float pos[4];
     DwfDeadEffParam param;
 
-    int type = ((EmyMainVtbl3 *)self->m_owner)->getType();
+    int type = ((EmyMainVCall *)self->m_owner)->getType();
     if (type != 1) {
         bool isZero = type == 0;
         if (!isZero) {

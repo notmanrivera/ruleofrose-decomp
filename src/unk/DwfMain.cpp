@@ -84,21 +84,6 @@ struct DwfOutSerch : public EmyOut {
     void exit();
 };
 
-struct DwfOutVtbl {
-    unsigned char m_pad00[0x34];
-    virtual void v1();
-    virtual void v2();
-    virtual int v3();
-    virtual void v4();
-};
-
-struct DwfMainVtbl {
-    unsigned char m_pad00[0x200];
-    virtual void v1();
-    virtual int v2();
-    virtual int v3();
-};
-
 extern int _vt$7DwfMain;
 extern int _vt$10DwfOutDead;
 extern int _vt$10DwfOutFort;
@@ -560,10 +545,10 @@ void DwfMain::execState()
 {
     DwfMain *self = this;
     if (self->m_stateChanged != 0) {
-        ((DwfOutVtbl *)self->m_curOut)->v4();
-        ((DwfMainVtbl *)self)->v2();
+        ((EmyOutVCall *)self->m_curOut)->exit();
+        ((EmyMainVCall *)self)->stateChanged();
     }
-    self->m_nextState = ((DwfOutVtbl *)self->m_curOut)->v3();
+    self->m_nextState = ((EmyOutVCall *)self->m_curOut)->exec();
 }
 
 int DwfMain::enterState()
@@ -1408,7 +1393,7 @@ int DwfOutAppear::exec()
 void DwfOutWait::enter()
 {
     EmyOut *self = this;
-    if (((DwfMainVtbl *)self->m_owner)->v3() == 2) {
+    if (((EmyMainVCall *)self->m_owner)->getType() == 2) {
         func_00168844(self);
     } else {
         func_001682B0(self);
@@ -1426,7 +1411,7 @@ void DwfOutWalk::enter()
     DwfOutWalk *self = this;
     int type;
 
-    type = ((DwfMainVtbl *)self->m_owner)->v3();
+    type = ((EmyMainVCall *)self->m_owner)->getType();
     switch ((unsigned int)type) {
     case 1:
         self->m_type = type;
@@ -1638,7 +1623,7 @@ int DwfOutSerch::exec()
     if (func_001679B4(self, self->m_targetOid, 0, 200.0f, 3.141592562198639f) == 0) {
         var_s1 = -1;
     } else {
-        type = ((DwfMainVtbl *)self->m_owner)->v3();
+        type = ((EmyMainVCall *)self->m_owner)->getType();
         switch ((unsigned int)type) {
         case 1:
             var_s1 = 0x16;
@@ -1666,7 +1651,7 @@ void DwfOutPickup::enter()
     DwfOutPickup *self = this;
     int type;
 
-    type = ((DwfMainVtbl *)self->m_owner)->v3();
+    type = ((EmyMainVCall *)self->m_owner)->getType();
     switch ((unsigned int)type) {
     case 1:
         self->m_type = type;
@@ -1815,7 +1800,7 @@ void DwfOutAtkNear::enter()
     int heldOid;
     int type;
 
-    type = ((DwfMainVtbl *)self->m_owner)->v3();
+    type = ((EmyMainVCall *)self->m_owner)->getType();
     switch ((unsigned int)type) {
     case 1:
         self->m_type = type;
