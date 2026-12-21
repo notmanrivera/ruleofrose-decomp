@@ -12,7 +12,7 @@ game/gamtrg	0	13	0
 mag/maglife	1	2	0
 mag/maglifebwn	0	4	0
 mag/maglifebwnctrl	0	9	0
-mag/maglifebwnmode	0	9	0
+mag/maglifebwnmode	0	1	0
 mag/maglifefadekey	1	0	3
 mag/maglifemenu	0	1	0
 mag/maglifemenusp	2	7	0
@@ -20,10 +20,10 @@ mag/maglifepc	0	5	0
 mag/maglifepc2	0	11	0
 mag/maglifepc3	0	1	0
 mag/maglifepcbtl	0	9	0
-mag/maglifepcmode	1	11	0
+mag/maglifepcmode	1	10	0
 mag/maglifepcmove	0	1	0
 mag/maglifetest	1	0	0
-mag/magscene	2	9	0
+mag/magscene	2	8	0
 mag/magscene2	12	12	0
 mag/magscenefocus	2	0	0
 mag/magsceneif	7	0	0
@@ -78,7 +78,7 @@ unk/FshMain	0	5	0
 unk/GotMain	2	2	0
 unk/GrgMain	2	6	0
 unk/HfmMain	0	8	0
-unk/MagLifeBwnModeSit	1	20	0
+unk/MagLifeBwnModeSit	1	11	0
 unk/MagLifeWindowDebug	11	13	0
 unk/MnuDiary	3	9	0
 unk/MnuPBook	6	16	0

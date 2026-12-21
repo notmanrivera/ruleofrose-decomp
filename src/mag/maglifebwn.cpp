@@ -11,10 +11,8 @@ extern const char *D_0029812C[];
 struct SctCell;
 void vecTurnY(float *theVec, float theAngle);
 extern "C" float func_00133658(MagScene *, DogModelHit *, const float *, float);
-extern "C" int func_00123BB8(MagLifeBwn *);
 extern const char D_002EBB70[];
 extern "C" void func_001249B4(MagLifeBwn *);
-extern "C" int func_001233F4(MagLifeBwn *, int, int, int);
 extern "C" void func_00125368(MagLifeBwn *);
 extern int D_002EBB40[];
 struct MagLifeBwnModeV {
@@ -836,7 +834,7 @@ extern "C" void func_00124D7C(MagLifeBwn *arg0)
     }
 }
 
-extern "C" void func_00124E18(MagBwn *self)
+extern "C" void func_00124E18(MagLifeBwn *self)
 {
     self->m_actor->func_0010B328(1, -1, 0);
 }
