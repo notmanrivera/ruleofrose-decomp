@@ -38,6 +38,7 @@ VU0/COP0 functions are in `notes/IMPOSSIBLE.md` instead.
 | 2 | `mw/i3d` | func_00224AD8 | sched: GCC loads the packet count before storing the new tail, swapping two instructions | attempt.py: 4 tries without gain |
 | 2 | `mw/i3d` | func_0022EB78 | sched: the second node address and output argument setup are scheduled in the opposite ord | attempt.py: 4 tries without gain |
 | 2 | `unk/Eff0` | func_0016E438 | sched: addiu 0x80 vs addu order on EffBreath1::m_points[index] (improved 4->2 edits, exact | attempt.py: 4 tries without gain; attempt.py: 4 tries without gain |
+| 2 | `unk/FshMain` | func_00156620 | sched: only two instructions differ; the stateModes[9] word store and stateFlags[5] byte s | attempt.py: 4 tries without gain |
 | 2 | `unk/GrgMain` | func_00153E40 | sched: sb m_unk234=1 scheduled before m_unk238 instead of after m_unk240 | Blocker commit |
 | 2 | `unk/MnuPBook` | func_00193A1C | sched: the first matrix pointer store and the final buffer address calculation are still r | Sektor lead 630->525: build/perm_off/unk/MnuPBook/func_00193A1C/out/output-525-1/source.c |
 | 2 | `unk/MnuPBook` | func_00195A34 | sched?: the game computes count - 2 before the count > 0 test; here the | Blocker commit |
@@ -101,7 +102,6 @@ VU0/COP0 functions are in `notes/IMPOSSIBLE.md` instead.
 | 6 | `unk/001A6830` | func_001A92A0 | sched: Three instructions around the func_001C6CCC volume lookup differ in argument setup  | attempt.py: 8 tries |
 | 6 | `unk/001D3B44` | func_001D4370 | sched?: D_006FBD80+0x2920 folded before m_dogChrNo*0x4D0 | Blocker commit |
 | 6 | `unk/EffWater1` | EffCloud1__vfunc_08 | sched: six instructions differ in the last matrix store and the two scale-vector loads and | attempt.py: 4 tries without gain; skipped by 2 |
-| 6 | `unk/FshMain` | func_00156620 | sched: m_stateFlags[8] store floats before m_stateModes[9] and param float stores m_bottom | Blocker commit |
 | 6 | `unk/GotMain` | func_00158F2C | bnel: GotHasBit0 emits bnel with hoisted lui instead of bnez + addiu 1 | Blocker commit |
 | 7 | `game/gamstat` | func_001D68A0 | sched: 14/1176 differ (7 edits, exact size 0x1260): empty stride-4 loop initial constant 0 | attempt.py: 4 tries without gain |
 | 7 | `mag/magscenecamera` | func_0013C664 | sched: 1.0f load (lui/mtc1 0x3F80) scheduled after m_y instead of before addu in pb==0 bra | attempt.py: 4 tries without gain |
@@ -113,7 +113,7 @@ VU0/COP0 functions are in `notes/IMPOSSIBLE.md` instead.
 | 7 | `mw/i3d` | func_002289F8 | regs: the entry array and loop bound use s4 and s5 in the opposite allocation | attempt.py: 4 tries without gain |
 | 7 | `unk/DwfMain` | func_0015DD74 | bnel: early m_unk3EC flags check folds 0x3EC(s1) without addiu a0,s1,0x3EC, omitting bnel+ | attempt.py: 4 tries without gain; skipped by 2 |
 | 7 | `unk/MnuPBook` | MnuPBook__vfunc_06 | sched?: the scheduler still moves the sp18 store ahead of sp20, and | Blocker commit |
-| 7 | `unk/WrdSrv` | func_0017CF0C | sched: 7 edits (5/227 differ): memset a0/a1 swap and node idx load in a2 vs v0 | attempt.py: 4 tries without gain |
+| 7 | `unk/WrdSrv` | func_0017CF0C | sched: 7 edits (5/227 differ): memset a0/a1 swap and node idx load in a2 vs v0 | attempt.py: 4 tries without gain; skipped by 2 |
 | 8 | `game/gamman` | func_001C574C | bnel: GCC folds the scene-mode comparisons into a shorter branch sequence. | skipped by 2 |
 | 8 | `mnu/mnudlg` | func_001A3568 | bnel: McdMan::getName inline branch and schedule differ | Blocker commit |
 | 8 | `mw/i3d` | func_0021A5B0 | sched: the outer group-loop reload is placed before the epilogue and the root pointer spil | attempt.py: 8 tries |
@@ -142,6 +142,7 @@ VU0/COP0 functions are in `notes/IMPOSSIBLE.md` instead.
 | 11 | `task/tsk_scene` | func_001F8034 | other?: strcpy data/ emits lw/lh via path instead of lhu/lw via self | Blocker commit |
 | 11 | `unk/0018BD94` | func_0018D640 | bnel?: Eleven edits remain: the shared key-stride calculation changes the branch-likely delay slo | Blocker commit |
 | 11 | `unk/BdlMain` | func_0014BAF8 | regs: exact size 0x2C4 (8/177 differ, 11 edits); BdlCopyVec4(cand, pos) schedules addiu a0 | Blocker commit |
+| 11 | `unk/FshMain` | func_00157230 | sched: exact size and 11 edits remain, from the actor ID load order and first collision ca | attempt.py: 4 tries without gain; attempt.py: 4 tries without gain |
 | 12 | `game/gamman` | func_001C65E8 | size: D_006FE6A0[idx].setHide(false) folds base+offset once instead of twice | Blocker commit |
 | 12 | `mw/i3d` | func_00223808 | sched: packet link stores, sort key, and register restores interleave differently | attempt.py: 8 tries |
 | 12 | `mw/i3d` | func_0022F070 | regs: the times base spills while the rates base remains in fp, shifting the loop schedule | attempt.py: 8 tries |
@@ -225,7 +226,7 @@ VU0/COP0 functions are in `notes/IMPOSSIBLE.md` instead.
 | 32 | `mw/i3d` | func_00236CE8 | size: scalar transpose lacks the MMI shuffle sequence | Blocker commit |
 | 32 | `mw/i3d` | func_00237788 | other: GCC emits scalar word copies and a stack temporary instead of the pextlw, pextuw, p | attempt.py: 8 tries |
 | 32 | `unk/DwfOutFort` | DwfOutDead__vfunc_03 | sched: case 0 m_unk3C CSE with 0x3EC and delay-slot state=2 hoisting | attempt.py: 5 tries; attempt.py: 4 tries without gain; skipped by 2 |
-| 32 | `unk/WrdSrv` | func_0017D9AC | sched: 33 edits (size 0x3B4 vs 0x3B0): duplicate lui 0x8000 and register differences aroun | Blocker commit |
+| 32 | `unk/WrdSrv` | func_0017D9AC | sched: 33 edits (size 0x3B4 vs 0x3B0): duplicate lui 0x8000 and register differences aroun | skipped by 2 |
 | 33 | `mw/i3d` | func_002244F0 | sched: address conversion and DMA tag stores are scheduled differently around the packet c | attempt.py: 8 tries |
 | 33 | `mw/i3d` | func_002283E8 | sched: cache traversal folds a branch in the backward scan and schedules accumulator updat | attempt.py: 4 tries without gain |
 | 33 | `unk/001693A4` | func_00169F94 | hi16: D_006FBD80+0x2920 folded into D_006FE6A0 instead of hoisting %hi(D_006FBD80) to fp | Blocker commit |
@@ -258,7 +259,6 @@ VU0/COP0 functions are in `notes/IMPOSSIBLE.md` instead.
 | 53 | `game/gamman` | func_001C812C | sched: The item copy uses a stack temporary and the target uses aligned half-record loads. | Blocker commit |
 | 53 | `unk/SctLayer` | func_0017BB50 | sched: 53 edits (51/360 differ, exact 0x5a0 size, 0 relocs differ); float scheduling inter | Blocker commit |
 | 54 | `system/sysnowloading` | func_00208B98 | sched: case 1/2 m_sysFlg beql delay slot and m_jumpAreaAct pointer+new schedule | attempt.py: 4 tries without gain; skipped by 2; Sektor lead 1730->1170: build/perm_off/system/sysnowloading/func_00208B98/out/output-1170-1/source.c |
-| 54 | `unk/FshMain` | func_00157230 | sched: s6/s7 swap between D_007812C0 and 0x4D0, f0/f20 loop dist scheduling around sinf/co | attempt.py: 4 tries without gain; attempt.py: 4 tries without gain |
 | 56 | `mag/maglifebwnctrl` | MagLifeBwnCtrlModeFind__vfunc_01 | sched: func_00102DC0 tail merge and m_unk26/27 store order (+0xC bytes); short m_unk24 in  | attempt.py: 4 tries without gain; skipped by 2 |
 | 56 | `mag/maglifebwnctrl` | MagLifeBwnCtrlModeFollow__vfunc_02 | regs: s2/s3 swap and case 3/4 tail scheduling (+4 bytes) | Blocker commit |
 | 56 | `unk/0018BD94` | func_0018ED44 | regs?: The typed Shift-JIS text renderer remains 56 edits and eight bytes short; canvas lifetime  | Blocker commit |

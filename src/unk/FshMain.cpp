@@ -602,7 +602,7 @@ extern "C" int func_0015660C(FshMain *self)
     return func_00166198(self);
 }
 
-// NON_MATCHING: 16/203 differ, 6 edits
+// NON_MATCHING: 2/203 differ, 2 edits
 #ifdef NON_MATCHING
 extern "C" void func_00156620(FshMain *self)
 {
@@ -620,10 +620,9 @@ extern "C" void func_00156620(FshMain *self)
         self->m_stateModes[8] = 0x28;
         self->m_stateModes[2] = c3;
         self->m_stateModes[11] = c8;
-        self->m_stateModes[12] = c9;
         self->m_stateModes[9] = c18;
+        self->m_stateModes[12] = c9;
     }
-    self->m_stateFlags[5] = one;
     self->m_stateModes[0] = one;
     self->m_stateModes[1] = one;
     self->m_stateModes[3] = one;
@@ -634,9 +633,10 @@ extern "C" void func_00156620(FshMain *self)
     self->m_stateModes[10] = one;
     self->m_stateFlags[0] = one;
     self->m_stateFlags[2] = one;
-    self->m_stateFlags[8] = one;
     self->m_unk259 = 0;
     self->m_unk258 = 0;
+    self->m_stateFlags[8] = one;
+    self->m_stateFlags[5] = one;
     self->m_stateFlags[1] = 0;
     self->m_stateFlags[10] = 0;
     self->m_stateFlags[11] = 0;
@@ -649,12 +649,12 @@ extern "C" void func_00156620(FshMain *self)
         register int c4 PS2_REG("$3") = 4;
         param.m_type = c2;
         param.m_count = c4;
-        param.m_bottom = fzero;
-        *(float *)&param.m_unk14 = fzero;
         param.m_size = ften;
+        *(float *)&param.m_unk14 = fzero;
         param.m_top = fzero;
+        param.m_bottom = fzero;
     }
-    func_001DA740((ACHRstat *)self->m_objStat, c18, &param);
+    func_001DA740((ACHRstat *)self->m_objStat, self->m_stateModes[9], &param);
 
     self->m_variant = func_0010423C(0, 2);
 
