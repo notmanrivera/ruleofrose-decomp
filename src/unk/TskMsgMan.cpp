@@ -544,74 +544,71 @@ struct RoundFnB63 { int w[2]; };
 extern const RoundFnB63 roundFn0B63 asm("D_002FDCB8");
 extern const RoundFnB63 roundFn1B63 asm("D_002FDCC0");
 extern const RoundFnB63 roundFn2B63 asm("D_002FDCC8");
-extern "C" void func_001EB63C(int arg0, int arg1, int arg2, int arg3, int arg4, float f0, float f1, float f2) {
-    M2C_FIELD(arg0, void **, 0) = vtbl_TskMoveTypeRound;
-    M2C_FIELD(arg0, int *, 8) = arg1;
-    register int man PS2_REG("$21") = (int)&D_006FBD80;
-    int obj = (int)D_007812C0.getACHRstat(arg1);
+extern "C" void func_001EB63C(TskMoveTypeRound *arg0, int arg1, int arg2, int arg3, int arg4, float f0, float f1, float f2) {
+    *(void **)arg0 = vtbl_TskMoveTypeRound;
+    arg0->m_oid = arg1;
+    ACHRstat *obj = D_007812C0.getACHRstat(arg1);
     float one = 1.0f;
-    M2C_FIELD(arg0, int *, 4) = obj;
-    register int stride PS2_REG("$22") = 0x4D0;
-    float *pos = (float *)(arg0 + 0x40);
-    float *rot = (float *)(arg0 + 0x50);
-    int id = M2C_FIELD(obj, int *, 0x108);
-    M2C_FIELD(arg0, float *, 0x1C) = f0;
-    M2C_FIELD(arg0, int *, 0xC) = id;
-    M2C_FIELD(arg0, float *, 0x28) = f1;
-    M2C_FIELD(arg0, float *, 0x24) = one;
-    M2C_FIELD(arg0, int *, 0x2C) = arg2;
-    int actor = id * stride + man;
-    actor += 0x2920;
-    pos[0] = M2C_FIELD(actor, float *, 0x40);
-    pos[1] = M2C_FIELD(actor, float *, 0x44);
-    pos[2] = M2C_FIELD(actor, float *, 0x48);
-    actor = M2C_FIELD(arg0, int *, 0xC) * stride + man;
-    actor += 0x2920;
-    rot[0] = M2C_FIELD(actor, float *, 0x50);
-    rot[1] = M2C_FIELD(actor, float *, 0x54);
-    rot[2] = M2C_FIELD(actor, float *, 0x58);
+    arg0->m_obj = obj;
+    float *pos = &arg0->m_pos.f[0];
+    float *rot = &arg0->m_rot.f[0];
+    int id = obj->m_chrID;
+    arg0->m_unk1C = f0;
+    arg0->m_chrID = id;
+    arg0->m_unk28 = f1;
+    arg0->m_unk24 = one;
+    arg0->m_mode = arg2;
+    DogActor *actor = getDogActor(&D_006FBD80, id);
+    pos[0] = actor->m_pos.m_x;
+    pos[1] = actor->m_pos.m_y;
+    pos[2] = actor->m_pos.m_z;
+    actor = getDogActor(&D_006FBD80, arg0->m_chrID);
+    rot[0] = actor->m_rot.m_x;
+    rot[1] = actor->m_rot.m_y;
+    rot[2] = actor->m_rot.m_z;
     int n;
     float *p;
+    const float *v;
     switch(arg2) {
     case 0:
-        M2C_FIELD(arg0, int *, 0x10) = arg3;
+        arg0->m_targetOid = arg3;
         n = func_001CBE38(&D_007812C0, arg3);
-        p = (float *)(arg0 + 0x30);
-        M2C_FIELD(arg0, int *, 0x14) = n;
-        actor = n * stride + man;
-        actor += 0x2920;
-        p[0] = M2C_FIELD(actor, float *, 0x40);
-        p[1] = M2C_FIELD(actor, float *, 0x44);
-        p[2] = M2C_FIELD(actor, float *, 0x48);
-        M2C_FIELD(arg0, RoundFnB63 *, 0x60) = roundFn0B63;
+        p = &arg0->m_targetPos.f[0];
+        arg0->m_targetChrID = n;
+        actor = getDogActor(&D_006FBD80, n);
+        p[0] = actor->m_pos.m_x;
+        p[1] = actor->m_pos.m_y;
+        p[2] = actor->m_pos.m_z;
+        *(RoundFnB63 *)&arg0->m_func = roundFn0B63;
         goto move;
     case 1:
-        M2C_FIELD(arg0, float *, 0x30) = M2C_FIELD(arg3, float *, 0);
-        M2C_FIELD(arg0, float *, 0x34) = M2C_FIELD(arg3, float *, 4);
-        M2C_FIELD(arg0, float *, 0x38) = M2C_FIELD(arg3, float *, 8);
-        M2C_FIELD(arg0, RoundFnB63 *, 0x60) = roundFn1B63;
+        v = (const float *)arg3;
+        arg0->m_targetPos.f[0] = v[0];
+        arg0->m_targetPos.f[1] = v[1];
+        arg0->m_targetPos.f[2] = v[2];
+        *(RoundFnB63 *)&arg0->m_func = roundFn1B63;
 move:
-        func_001F6308(M2C_FIELD(arg0, int *, 0xC), arg4, 0, 0x100, arg1, f2, 0);
+        func_001F6308(arg0->m_chrID, arg4, 0, 0x100, arg1, f2, 0);
         break;
     case 2:
-        M2C_FIELD(arg0, int *, 0x10) = arg3;
+        arg0->m_targetOid = arg3;
         n = func_001CBE38(&D_007812C0, arg3);
-        p = (float *)(arg0 + 0x30);
-        M2C_FIELD(arg0, int *, 0x14) = n;
-        actor = n * stride + man;
-        actor += 0x2920;
-        p[0] = M2C_FIELD(actor, float *, 0x40);
-        p[1] = M2C_FIELD(actor, float *, 0x44);
-        p[2] = M2C_FIELD(actor, float *, 0x48);
-        M2C_FIELD(arg0, RoundFnB63 *, 0x60) = roundFn2B63;
+        p = &arg0->m_targetPos.f[0];
+        arg0->m_targetChrID = n;
+        actor = getDogActor(&D_006FBD80, n);
+        p[0] = actor->m_pos.m_x;
+        p[1] = actor->m_pos.m_y;
+        p[2] = actor->m_pos.m_z;
+        *(RoundFnB63 *)&arg0->m_func = roundFn2B63;
         goto follow;
     case 3:
-        M2C_FIELD(arg0, float *, 0x30) = M2C_FIELD(arg3, float *, 0);
-        M2C_FIELD(arg0, float *, 0x34) = M2C_FIELD(arg3, float *, 4);
-        M2C_FIELD(arg0, float *, 0x38) = M2C_FIELD(arg3, float *, 8);
-        M2C_FIELD(arg0, RoundFnB63 *, 0x60) = roundFn1B63;
+        v = (const float *)arg3;
+        arg0->m_targetPos.f[0] = v[0];
+        arg0->m_targetPos.f[1] = v[1];
+        arg0->m_targetPos.f[2] = v[2];
+        *(RoundFnB63 *)&arg0->m_func = roundFn1B63;
 follow:
-        M2C_FIELD(arg0, int *, 0x68) = (int)func_001F59B4(arg1, arg4, -1, 0x100, 0, f2, 32769.0f);
+        arg0->m_mtnTask = (TskMtnMove *)func_001F59B4(arg1, arg4, -1, 0x100, 0, f2, 32769.0f);
         break;
     }
 }
@@ -817,33 +814,30 @@ extern "C" void func_001EBB80(TskMoveTypeRound *arg0) {
 // NON_MATCHING: 108/190 differ, 14 relocs differ (size 0x2F8, game 0x2FC), 25 edits
 #ifdef NON_MATCHING
 extern unsigned int tickBDE8 asm("D_007A3220");
-static inline int actorAddrBDE8(int base, int n) { return n * 0x4D0 + base + 0x2920; }
-extern "C" void func_001EBDE8(int arg0) {
-    register int manBase PS2_REG("$18") = (int)&D_006FBD80;
+extern "C" void func_001EBDE8(TskMoveTypeRound *arg0) {
+    register MagScene *scene PS2_REG("$18") = &D_006FBD80;
     volatile float predicted[4];
     float dist;
-    float *pos = (float *)(arg0 + 0x30);
-    int actor = (int)&D_006FE6A0 + M2C_FIELD(arg0, int *, 0x14) * 0x4D0;
-    pos[0] = M2C_FIELD(actor, float *, 0x40);
-    pos[1] = M2C_FIELD(actor, float *, 0x44);
-    pos[2] = M2C_FIELD(actor, float *, 0x48);
-    float angle = func_002180E4(&dist, pos[0] - M2C_FIELD(arg0, float *, 0x40), M2C_FIELD(arg0, float *, 0x38) - M2C_FIELD(arg0, float *, 0x48));
+    float *pos = &arg0->m_targetPos.f[0];
+    DogActor *target = &D_006FE6A0[arg0->m_targetChrID];
+    pos[0] = target->m_pos.m_x;
+    pos[1] = target->m_pos.m_y;
+    pos[2] = target->m_pos.m_z;
+    float angle = func_002180E4(&dist, pos[0] - arg0->m_pos.f[0], arg0->m_targetPos.f[2] - arg0->m_pos.f[2]);
     float x, z;
     float c;
-    if (dist < M2C_FIELD(arg0, float *, 0x1C) - 10.0f) {
-        x = -sinf(angle) * M2C_FIELD(arg0, float *, 0x28);
-        z = -cosf(angle) * M2C_FIELD(arg0, float *, 0x28);
-    } else if (M2C_FIELD(arg0, float *, 0x1C) + 10.0f < dist) {
-        x = sinf(angle) * M2C_FIELD(arg0, float *, 0x28);
-        z = cosf(angle) * M2C_FIELD(arg0, float *, 0x28);
+    if (dist < arg0->m_unk1C - 10.0f) {
+        x = -sinf(angle) * arg0->m_unk28;
+        z = -cosf(angle) * arg0->m_unk28;
+    } else if (arg0->m_unk1C + 10.0f < dist) {
+        x = sinf(angle) * arg0->m_unk28;
+        z = cosf(angle) * arg0->m_unk28;
     } else {
         x = z = 0.0f;
     }
 angle_part:
-    angle = M2C_FIELD(arg0, float *, 0x24) < 0.0f ? angle + 1.57079632679489661923 : angle - 1.57079632679489661923;
-    int addr = M2C_FIELD(arg0, int *, 0xC) * 0x4D0 + manBase;
-    addr += 0x2920;
-    DogActor *other = (DogActor *)addr;
+    angle = arg0->m_unk24 < 0.0f ? angle + 1.57079632679489661923 : angle - 1.57079632679489661923;
+    DogActor *other = getDogActor(scene, arg0->m_chrID);
     float pz = other->m_pos.m_z + z;
     float px = other->m_pos.m_x + x;
     predicted[1] = other->m_pos.m_y;
@@ -851,19 +845,17 @@ angle_part:
     predicted[0] = px;
     if(angle < -3.14159265358979323846) angle += 6.28318530717958647692;
     if(angle > 3.14159265358979323846) angle -= 6.28318530717958647692;
-    if((x != 0.0f || z != 0.0f) && !(M2C_FIELD(arg0, int *, 0x18) & 4)) {
-        angle = func_00217F10(M2C_FIELD(arg0, float *, 0x30) - px, M2C_FIELD(arg0, float *, 0x38) - pz);
-        M2C_FIELD(arg0, int *, 0x18) |= 4;
+    if((x != 0.0f || z != 0.0f) && !(arg0->m_unk18 & 4)) {
+        angle = func_00217F10(arg0->m_targetPos.f[0] - px, arg0->m_targetPos.f[2] - pz);
+        arg0->m_unk18 |= 4;
     } else {
         unsigned int period = 180;
-        if((*(unsigned int *)&tickBDE8 % period) == 0) M2C_FIELD(arg0, int *, 0x18) &= ~4;
+        if((*(unsigned int *)&tickBDE8 % period) == 0) arg0->m_unk18 &= ~4;
     }
-    M2C_FIELD(arg0, float *, 0x54) = angle;
-    M2C_FIELD(M2C_FIELD(arg0, int *, 0x68), float *, 0x6C) = angle;
-    float *out = (float *)(arg0 + 0x40);
-    addr = M2C_FIELD(arg0, int *, 0xC) * 0x4D0 + manBase;
-    addr += 0x2920;
-    other = (DogActor *)addr;
+    arg0->m_rot.f[1] = angle;
+    arg0->m_mtnTask->m_unk6C = angle;
+    float *out = &arg0->m_pos.f[0];
+    other = getDogActor(scene, arg0->m_chrID);
     out[0] = other->m_pos.m_x;
     out[1] = other->m_pos.m_y;
     out[2] = other->m_pos.m_z;
