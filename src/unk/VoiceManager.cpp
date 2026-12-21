@@ -21,7 +21,8 @@ extern "C" void EmyManager_vfunc06(int arg0, int arg1) asm("VoiceManager__vfunc_
 extern "C" void X___builtin_delete(void *) asm("__builtin_delete");
 extern "C" void EmyManager_vfunc06(int arg0, int arg1) asm("VoiceManager__vfunc_01");
 extern "C" void X___builtin_delete(void *) asm("__builtin_delete");
-extern "C" void func_001F7644(void);
+struct SceneVoice;
+extern "C" void func_001F7644(SceneVoice *self);
 extern "C" void EmyManager_vfunc06(int arg0, int arg1) asm("VoiceManager__vfunc_01");
 #define M2C_FIELD(expr, type, offset) (*(type)((char *)(expr) + (offset)))
 extern int _vt$12VoiceManager;
@@ -130,7 +131,7 @@ extern "C" void func_001F73D4(int arg0)
 extern "C" void EmyManager_vfunc06(int arg0, int arg1)
 {
     M2C_FIELD(arg0, int *, 12) = (int)&_vt$12VoiceManager;
-    func_001F7644();
+    func_001F7644((SceneVoice *)arg0);
     if (arg1 & 1) {
         return X___builtin_delete((void *)arg0);
     }

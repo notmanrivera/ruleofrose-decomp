@@ -64,10 +64,7 @@ extern "C" int sprintf(char *, const char *, ...);
 extern "C" char *strncpy(char *, const char *, size_t);
 extern "C" char vtbl_15ScenePlaySingle[] asm("_vt$15ScenePlaySingle");
 extern "C" char vtbl_11PLScenePlay[] asm("_vt$11PLScenePlay");
-extern "C" void ScenePlaySingle__vfunc_01(int arg0, int arg1);
-#define M2C_FIELD(expr, type, offset) (*(type)((char *)(expr) + (offset)))
 // Translated mechanically from m2c drafts: only what matches byte for byte.
-extern "C" int X_func_001F7644(...) asm("func_001F7644");
 extern "C" int X_func_001F76E0(...) asm("func_001F76E0");
 extern "C" int X_func_001F7C0C(...) asm("func_001F7C0C");
 
@@ -81,23 +78,25 @@ extern "C" void func_001F7570(SceneVoice *self, int id, int vol, int pan, int ar
     func_001E5428(getSnd(&D_007812C0), id, left, right, 0, 1, 0, 1.0f);
 }
 
-extern "C" void func_001F7610(int arg0)
+extern "C" void func_001F7644(SceneVoice *self);
+
+extern "C" void func_001F7610(SceneVoice *arg0)
 {
     int temp_v0;
     int temp_v1;
 
-    temp_v0 = (*(int *)(int *)((char *)(arg0) + 0x8));
+    temp_v0 = arg0->m_unk08;
     temp_v1 = temp_v0 - 1;
     if (temp_v0 != 0) {
-        (*(int *)(int *)((char *)(arg0) + 0x8)) = temp_v1;
+        arg0->m_unk08 = temp_v1;
         if (temp_v1 == 0) {
-            X_func_001F7644(arg0);
+            func_001F7644(arg0);
         }
     }
 }
 
 
-extern "C" void func_001F7644(void) {
+extern "C" void func_001F7644(SceneVoice *self) {
 }
 
 extern "C" void func_001F764C(ScenePlaySingle *self, int arg1, ScenePlayCmd *arg2)
@@ -111,11 +110,11 @@ extern "C" void func_001F764C(ScenePlaySingle *self, int arg1, ScenePlayCmd *arg
     self->m_oid = -1;
 }
 
-extern "C" void ScenePlaySingle__vfunc_01(int arg0, int arg1)
+extern "C" void ScenePlaySingle__vfunc_01(ScenePlaySingle *arg0, int arg1)
 {
-    M2C_FIELD(arg0, void **, 0x9c) = vtbl_15ScenePlaySingle;
+    *(void **)&arg0->m_pad1C[0x80] = vtbl_15ScenePlaySingle;
     if (arg1 & 1) {
-        return __builtin_delete((void *)arg0);
+        return __builtin_delete(arg0);
     }
 }
 
@@ -227,10 +226,10 @@ extern "C" void func_001F7F68(ScenePlay *self, int arg1, ScenePlayCmd *arg2, int
     self->m_unk30++;
 }
 
-extern "C" void func_001F8028(int arg0, int arg1)
+extern "C" void func_001F8028(ScenePlay *arg0, int arg1)
 {
-    M2C_FIELD(arg0, int *, 0x38) = arg1;
-    M2C_FIELD(arg0, int *, 0x34) = arg1;
+    arg0->m_unk38 = arg1;
+    arg0->m_unk34 = arg1;
 }
 
 // NON_MATCHING: 7/93 differ, 2 relocs differ, 11 edits
@@ -308,7 +307,7 @@ int ScenePlay::exec(int, int, void *)
     }
     func_001F6CB8((DisplayMessage *)self->m_displayMessage);
     func_001F71B8(self->m_seManager);
-    func_001F7610((int)self->m_voiceManager);
+    func_001F7610((SceneVoice *)self->m_voiceManager);
     return 0;
 }
 
@@ -339,10 +338,10 @@ INCLUDE_ASM("asm/nonmatchings/task/tsk_scene", func_001F83F4);
 
 INCLUDE_ASM("asm/nonmatchings/task/tsk_scene", func_001F8CEC);
 
-extern "C" void func_001F8F70(int arg0)
+extern "C" void func_001F8F70(ScenePlay *arg0)
 {
-    M2C_FIELD(arg0, int *, 4) = 0;
-    M2C_FIELD(arg0, void **, 0) = vtbl_11PLScenePlay;
+    arg0->m_unk04[0] = 0;
+    arg0->m_vtable = vtbl_11PLScenePlay;
 }
 
 // PLScenePlay (_vt$11PLScenePlay): only what its constructor (func_001F8F70,
