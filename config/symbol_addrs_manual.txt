@@ -1917,3 +1917,5 @@ render__18MagLifeMenuBoard3DP20tag_I3dRenderStage_s = 0x0012D788; // type:func s
 render__18MagLifeMenuSpecialP20tag_I3dRenderStage_s = 0x0012DDA4; // type:func size:0x498
 // MagLife slot 2 is live() (live__7MagLife, live__13MagLifeWindow...)
 live__14MagLifeBwnCtrl = 0x0012A61C; // type:func size:0x84
+render__18MagLifeFadeKeyHoleP20tag_I3dRenderStage_s = 0x0012F95C; // type:func size:0x324
+live__18MagLifeFadeKeyHole = 0x0012F84C; // type:func size:0x110

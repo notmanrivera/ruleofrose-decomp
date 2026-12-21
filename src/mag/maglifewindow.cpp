@@ -38,7 +38,7 @@ extern "C" void func_0012F824(MagLifeFadeKeyHole *self, MagFadeReq *theReq)
 }
 
 
-extern "C" void MagLifeFadeKeyHole__vfunc_02(MagLifeFadeKeyHole *self)
+extern "C" void live__18MagLifeFadeKeyHole(MagLifeFadeKeyHole *self)
 {
     int mode = self->m_no;
     int done = 0;
@@ -91,7 +91,7 @@ extern "C" void MagLifeFadeKeyHole__vfunc_02(MagLifeFadeKeyHole *self)
     }
 }
 
-extern "C" void MagLifeFadeKeyHole__vfunc_06(MagLifeFadeKeyHole *self, tag_I3dRenderStage_s *theStage)
+extern "C" void render__18MagLifeFadeKeyHoleP20tag_I3dRenderStage_s(MagLifeFadeKeyHole *self, tag_I3dRenderStage_s *theStage)
 {
     int b = 0x80;
     int g = 0x80;
