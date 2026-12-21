@@ -4,6 +4,8 @@
 #include "bed/bedmemory.h"
 #include "game/gamman.h"
 #include "game/gamtrg.h"
+#include "game/gamstat.h"
+#include "game/gamsnd.h"
 struct EmyBrainParam {
     unsigned char m_rows;
     unsigned char m_cols;
@@ -17,8 +19,6 @@ struct EmyBrainPair {
 extern BedMemory D_006E9800;
 extern const char D_002F14B8[];
 extern "C" void heapFree__FPv(void *);
-extern "C" void func_001D84C8(void *, int, int);
-extern "C" void func_001D85F8(void *, unsigned short, unsigned short);
 extern "C" int func_00165074(EmyMain *, int, const float *, float);
 extern int D_002F13F0[];
 extern int D_002F1400[];
@@ -50,8 +50,6 @@ extern "C" void func_00162C88(int, int, unsigned short, int, int, int, int, int,
 extern "C" EmyMain *func_001636A4(EmyManager *self, int id);
 extern "C" void attachActor__9MagSystemiii(void *, int, int, int);
 extern "C" void func_001DA740(ACHRstat *, int, void *);
-extern "C" void func_001E7724(void *, int);
-extern "C" int func_001E7D7C(void *, int);
 
 // MagSystem D_006E9840 is declared in mag/magsystem.h. Including that
 // header here changes this file's code (ee-gcc 2.96's output depends on
@@ -59,7 +57,6 @@ extern "C" int func_001E7D7C(void *, int);
 // keeps a declaration of the same type.
 class MagSystem;
 extern MagSystem D_006E9840;
-extern int D_007A3D80;
 
 extern "C" void func_00162698(EmyManager *self);
 extern "C" void func_00163570(EmyManager *self);
@@ -854,7 +851,7 @@ extern "C" int func_00164364(EmyMain *self, int arg1, const EmyBrainParam *param
                 } while (c < cols);
             }
             if (count != 0) {
-                void *node = __builtin_new(0x20);
+                GamTrg0 *node = (GamTrg0 *)__builtin_new(0x20);
                 func_001D84C8(node, r, count);
                 if (count > 0) {
                     int rem = count;

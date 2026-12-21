@@ -529,4 +529,7 @@ extern "C" void func_001D8964(ObjStat *obj, float *rot);
 
 extern "C" void func_001D89C4(ObjStat *self, float *thePos);
 
+// GamTrg0's add (game/gamtrg.cpp): theKey and theVal into the first free slot.
+extern "C" void func_001D85F8(GamTrg0 *self, unsigned short theKey, unsigned short theVal);
+
 #endif
