@@ -3900,7 +3900,7 @@ extern "C" int func_001CAD88(GamMan *arg0, int arg1, int arg2, int arg3, int arg
             func_001D9044((ObjStat *)var_s3, 0x1004, &stack.sp10);
             var_v0 = strcmp((const char *)arg2, (const char *)&stack.sp10);
             if (var_v0 != 0) {
-                func_001D966C(var_s3);
+                func_001D966C((ObjStat *)var_s3);
                 const char *pack = func_001CA604(arg0, temp_s5 >> 10);
                 MagSystem *sys = &D_006E9840;
                 MagScene *scene = sys->getScene();
@@ -3912,7 +3912,7 @@ extern "C" int func_001CAD88(GamMan *arg0, int arg1, int arg2, int arg3, int arg
             func_001D9044((ObjStat *)var_s3, 0x1000, &stack.sp20);
             var_v0 = 0;
             if (temp_s5 != ((int) (stack.sp20))) {
-                func_001D966C(var_s3);
+                func_001D966C((ObjStat *)var_s3);
                 stack.sp0 = loadModel__9MagSystemii(&D_006E9840, temp_s5, -1);
 block_20:
                 func_001CA598(arg0, stack.sp0, (unsigned int) arg3);
@@ -3932,7 +3932,7 @@ extern "C" int func_001CAF78(GamMan *arg0, unsigned short arg1, int arg2)
 {
     int sp0 = arg1;
     int temp_s0 = reinterpret_cast<int>(arg0->getACHRstat(arg2));
-    func_001D966C(temp_s0);
+    func_001D966C((ObjStat *)temp_s0);
     int sp4 = loadModel__9MagSystemii(&D_006E9840, arg1, -1);
     func_001CA598(arg0, sp4, arg2);
     func_001DA740(reinterpret_cast<ACHRstat *>(temp_s0), 3, &sp4);
@@ -4551,7 +4551,7 @@ extern "C" void func_001CC970(GamMan *self, int theOID)
             if (obj->getOID() == theOID) {
                 if (obj->getChrID() != -1) {
                     func_001D3588(self);
-                    func_001D966C((int)*it);
+                    func_001D966C(*it);
                 }
                 func_001CC004(self, theOID);
                 self->m_vfchrList.erase(it);
@@ -4646,7 +4646,7 @@ extern "C" void func_001CCC30(GamMan *self, int theOID)
             if (((chrOid >> 23) & 0x1F) == 2) {
                 func_001634D4(&D_007B2140, chrOid);
             }
-            func_001D966C((int)chr);
+            func_001D966C(chr);
             self->m_achrTbl[chrOid & 0x1FF] = 0;
             delete *it;
             self->m_achrList.erase(it);
@@ -5065,7 +5065,7 @@ extern "C" void func_001CEA44(GamMan *self, int theKeep)
         int oid = (*it)->getOID();
         func_001DB31C(*it, 8, &area);
         if (chr != -1) {
-            func_001D966C((int)*it);
+            func_001D966C(*it);
         }
         if (theKeep == 0) {
             func_001CC004(self, oid);
@@ -5164,7 +5164,7 @@ extern "C" void func_001CED18(GamMan *self)
         if (((statOid >> 23) & 0x1F) == 2) {
             func_001634D4(&D_007B2140, statOid);
         }
-        func_001D966C((int)stat);
+        func_001D966C(stat);
         self->m_achrTbl[statOid & 0x1FF] = 0;
         delete *actor;
         actor = self->m_achrList.erase(actor);
@@ -5188,7 +5188,7 @@ extern "C" void func_001CED18(GamMan *self)
     object = self->m_avfchrList.begin();
     objectEnd = self->m_avfchrList.end();
     while (object != objectEnd) {
-        func_001D966C((int)*object);
+        func_001D966C(*object);
         ++object;
     }
     if (self->m_avfchrList.size() != 0) {
@@ -5225,7 +5225,7 @@ extern "C" void func_001CF2E8(GamMan *self)
             if ((((unsigned int)oid >> 23) & 0x1F) == kind) {
                 func_001634D4(&D_007B2140, oid);
             }
-            func_001D966C((int)chr);
+            func_001D966C(chr);
             self->m_achrTbl[oid & 0x1FF] = 0;
             delete *it;
             it = self->m_achrList.erase(it);

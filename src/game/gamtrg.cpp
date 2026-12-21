@@ -67,7 +67,7 @@ extern "C" char vtbl_7ObjStat[] asm("_vt$7ObjStat");
 // fourth ($a3) as it is; game/gamman.h declares all four.
 extern "C" int func_001C6FE0_3(GamMan *, int, int) asm("func_001C6FE0");
 extern "C" void func_001DE104(GamTrgMan *, GamTrgElem);
-extern "C" void func_001D35AC(void *, float *, void *, int, int, int, float);
+#include "unk/001D1BEC.h"
 extern "C" void func_001DDDAC(GamTrgMan *);
 extern "C" void func_001DDC80(GamTrgMan *);
 extern "C" void func_002113DC(ScrMan *, unsigned int, int, int, int, int, int, const char *);
@@ -79,7 +79,6 @@ extern "C" void func_001333C0(MagScene *, int, float);
 extern "C" void func_001E7414(GamTaskMan *, int, int);
 extern "C" int func_001C6C28(GamMan *);
 extern "C" void func_001DA07C(ACHRstat *);
-extern "C" int X_func_001D966C_v(...) asm("func_001D966C");
 extern "C" void func_001D9044(ObjStat *, int, void *);
 extern "C" void func_001D932C(ObjStat *, int, void *);
 
@@ -731,7 +730,7 @@ extern "C" void func_001D9B2C(ACHRstat *arg0)
 
 extern "C" void func_001D9E9C(ACHRstat *arg0)
 {
-    X_func_001D966C_v();
+    func_001D966C(arg0);
     if (func_001E7D7C(&D_007A3D80, arg0->m_unk3E8) != 0) {
         func_001E7724(&D_007A3D80, arg0->m_unk3E8);
     }
@@ -2680,7 +2679,7 @@ extern "C" void func_001DDDBC(GamTrgMan *arg0, int arg1)
 extern "C" int func_001DDF48(GamTrgMan *arg0, float *arg1, unsigned short arg2)
 {
     GamDynPool<ObjStat *> list(8);
-    func_001D35AC(&D_007812C0, arg1, &list, 5, 0x8000, 0x04000001, 50.0f);
+    func_001D35AC(&D_007812C0, (GamVec3 *)arg1, &list, 5, 0x8000, 0x04000001, 50.0f);
     if (list.size() != 0) {
         GamDynPool<ObjStat *>::iterator last = list.end();
         int count = 0;

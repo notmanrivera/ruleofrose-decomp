@@ -133,8 +133,9 @@ struct GamCb225D0 {
     int m_w1;
 };
 
-// Still asm (game/gamtrg.cpp); what it returns is not known.
-extern "C" int func_001D966C(int);
+// Still asm (game/gamtrg.cpp); takes the object's ObjStat, what it returns is
+// not known.
+extern "C" int func_001D966C(ObjStat *theStat);
 
 // sizeof 0x22AC0: the next object in .bss, D_007A3D80, starts there.
 // Vtable pointer at +0x22AB4, after the last member (constructor), as g++ 2.96
@@ -362,7 +363,7 @@ public:
 #ifdef GAME_GAMTRG_H
     void delete_fchr_core(FCHRstat *theStat)
     {
-        func_001D966C((int)theStat);
+        func_001D966C(theStat);
         m_fchrTbl[theStat->getOID() & 0x1FF] = 0;
     }
 #endif

@@ -51,7 +51,6 @@ extern "C" void func_001DD3EC(GamTrgMan *, int);
 extern "C" float func_0010A650__8DogActor(void *);
 extern "C" void *bsearch(const void *, const void *, unsigned int, unsigned int, int (*)(const void *, const void *));
 int cmpU16(unsigned short *, unsigned short *);
-extern "C" int func_001D966C(int);
 extern "C" void func_001CBA0C(GamMan *, void *, int);
 extern "C" int func_00191D20(S2dMes *, int, int);
 extern "C" int func_00191D74(S2dMes *, int, int);
