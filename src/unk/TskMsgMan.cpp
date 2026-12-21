@@ -2962,7 +2962,7 @@ extern "C" void func_001F1298(unsigned int arg0, float fparg0, int arg1, float f
     }
 }
 
-extern "C" void func_001F13A8(unsigned int arg0, int arg1, int arg2, float fparg0, float fparg1, float fparg2)
+extern "C" void func_001F13A8(unsigned int arg0, int arg1, int arg2, int arg3, float fparg0, float fparg1, float fparg2)
 {
     int *slot;
     void *task;

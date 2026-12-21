@@ -162,7 +162,6 @@ extern "C" short func_0015558C(GrgOutWalk *);
 extern "C" int func_00166F50(EmyOut *, int, float);
 extern "C" void func_001D23F8(GamMan *, unsigned int, int);
 extern "C" void func_001DA740(ACHRstat *, int, void *);
-extern "C" void func_001F13A8(int, int, int, int, float, float, float);
 extern "C" float func_0026CB00(float, float);
 
 extern MagScene D_006FBD80;

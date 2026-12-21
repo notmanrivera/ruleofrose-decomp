@@ -243,6 +243,9 @@ extern "C" void func_00168EA0(EmyOut *theOut, int *, int *);
 // func_00166004 stays declared where it is used: it is void, and the
 // wrappers that call it return whatever it leaves in $v0. func_00165074's
 // one caller passes a different argument list from its definition.
+// unk/TskMsgMan.cpp: replaces the actor theOid's rotation task with a new one
+// (theAngle; nothing when 0). The enemies pass a fourth int it does not read.
+extern "C" void func_001F13A8(unsigned int theOid, int theA, int theB, int theUnused, float theAngle, float theF1, float theF2);
 extern "C" void func_00165010(EmyMain *theMain);
 extern "C" void func_00165038(EmyMain *theMain);
 extern "C" void func_00165060(EmyMain *theMain);
