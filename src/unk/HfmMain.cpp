@@ -1287,8 +1287,16 @@ int HfmOutWalk2::exec()
     return -1;
 }
 
-// NON_MATCHING: 2/174 differ, 5 edits
-#ifdef NON_MATCHING
+INCLUDE_RODATA("asm/nonmatchings/unk/HfmMain", D_002EF318);
+
+INCLUDE_RODATA("asm/nonmatchings/unk/HfmMain", D_002EF328);
+
+INCLUDE_RODATA("asm/nonmatchings/unk/HfmMain", D_002EF338);
+
+INCLUDE_RODATA("asm/nonmatchings/unk/HfmMain", D_002EF348);
+
+INCLUDE_RODATA("asm/nonmatchings/unk/HfmMain", D_002EF358);
+
 extern "C" float func_001044B8(float a, float b);
 
 static inline void HfmWalk2CopyVec4(float *dst, const float *src)
@@ -1301,7 +1309,7 @@ static inline void HfmWalk2CopyVec4(float *dst, const float *src)
 
 extern "C" void func_00146628(HfmOutWalk2 *self, float *out)
 {
-    float scales[4] = { 1.0f, 0.7f, 0.4f, 0.1f };
+    float scales[4] = { 1.0f, 0.7f, 0.39999998f, 0.0999999940395355224609375f };
     float pos[4];
     float selfPos[4];
     register float *pSelfPos PS2_REG("$19") = selfPos;
@@ -1321,9 +1329,14 @@ extern "C" void func_00146628(HfmOutWalk2 *self, float *out)
     rz[0] = func_001044B8(minR, maxR);
     pScales = scales;
     for (i = 0; i < 4; i++) {
+        float *dst = cand;
+        int n = 3;
         rx[1] = rx[0] * *pScales;
+        const float *src = pos;
         rz[1] = rz[0] * *pScales;
-        HfmWalk2CopyVec4(cand, pos);
+        do {
+            *dst++ = *src++;
+        } while (n-- != 0);
         cand[0] += rx[1];
         cand[2] += rz[1];
         if (func_0016976C(pSelfPos, cand) != 0) {
@@ -1349,9 +1362,6 @@ extern "C" void func_00146628(HfmOutWalk2 *self, float *out)
     }
     HfmWalk2CopyVec4(out, pos);
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/unk/HfmMain", func_00146628);
-#endif
 
 extern "C" void func_001468E0(HfmOutWalk2 *self, int arg1)
 {
@@ -1520,18 +1530,6 @@ extern "C" void func_00146C8C(HfmOutRide *self, float dist)
         }
     }
 }
-
-INCLUDE_RODATA("asm/nonmatchings/unk/HfmMain", D_002EF318);
-
-INCLUDE_RODATA("asm/nonmatchings/unk/HfmMain", D_002EF328);
-
-INCLUDE_RODATA("asm/nonmatchings/unk/HfmMain", D_002EF338);
-
-INCLUDE_RODATA("asm/nonmatchings/unk/HfmMain", D_002EF348);
-
-INCLUDE_RODATA("asm/nonmatchings/unk/HfmMain", D_002EF358);
-
-INCLUDE_RODATA("asm/nonmatchings/unk/HfmMain", D_002EF368);
 
 INCLUDE_RODATA("asm/nonmatchings/unk/HfmMain", D_002EF378);
 

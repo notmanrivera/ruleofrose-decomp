@@ -82,8 +82,7 @@ VU0/COP0 functions are in `notes/IMPOSSIBLE.md` instead.
 | 5 | `snd/sndman` | func_001801C8 | regs: p->m_adpcm.m_fileHandle and state constant 7 allocate to  instead of  (5/26 differ,  | attempt.py: 4 tries without gain |
 | 5 | `unk/BdsMain` | func_0014A450 | sched: addiu a0,3 and daddu v1,s5 swapped at first BdsCopyVec4(cand, pos) (exact size 0x2B | attempt.py: 4 tries without gain |
 | 5 | `unk/Eff0` | func_0016E92C | sched: addiu 0x50 vs addu order on EffBreath1Space::m_unk50[arg1] (5 edits, converted to M | attempt.py: 4 tries without gain; attempt.py: 4 tries without gain |
-| 5 | `unk/HfmMain` | func_00145A10 | sched: exact function size, two exchanged copy-loop setup instructions (5 edits) | attempt.py: 5 tries; attempt.py: 4 tries without gain; Sektor lead 2245->150: build/perm_off/unk/HfmMain/func_00145A10/out/output-150-1/source.c |
-| 5 | `unk/HfmMain` | func_00146628 | sched: addiu 3 and daddu pos swapped at first copy loop | Blocker commit |
+| 5 | `unk/HfmMain` | func_00145A10 | sched: exact function size, two exchanged copy-loop setup instructions (5 edits) | attempt.py: 5 tries; attempt.py: 4 tries without gain; skipped by 2; Sektor lead 2245->150: build/perm_off/unk/HfmMain/func_00145A10/out/output-150-1/source.c |
 | 5 | `unk/MnuPBook` | func_00194688 |  | Sektor lead 220->160: build/perm_off/unk/MnuPBook/func_00194688/out/output-160-1/source.c; Sektor lead 220->160: build/perm_off/unk/MnuPBook/func_00194688/out/output-160-1/source.c |
 | 5 | `unk/PigMain` | func_0015AD18 | sched?: the game sets up the constant 1 before loading m_curState, and its | Blocker commit |
 | 6 | `mag/maglifepcmode` | MagLifePCModeAttacking__vfunc_02 | sched: arg0->m_unk04 store and arg1 ($a0) move swapped before jal func_0012C31C and jal fu | Blocker commit |
@@ -267,6 +266,7 @@ VU0/COP0 functions are in `notes/IMPOSSIBLE.md` instead.
 | 63 | `unk/MnuDiary` | func_00199714 | regs: the page animation loop allocates the counter and page pointer to different register | Blocker commit |
 | 64 | `mag/magscene2` | func_00137330 | regs: exact size 0x4C0 and 0 relocs differ; self allocates to s2 instead of s3, rotating s | Blocker commit |
 | 65 | `game/gamman` | func_001C143C | sched: The typed defaults initialize the same fields but GCC groups the stores and stack s | attempt.py: 4 tries without gain |
+| 67 | `unk/WrdSrv` | func_0017D35C |  | attempt.py: 4 tries without gain |
 | 71 | `unk/TskDamage` | func_001FB084 | sched: position-copy and reaction-call setup differ, and the function is two instructions  | Blocker commit |
 | 73 | `unk/mnuBase` | func_001920C4 | sched: GCSE hoists m_sprTbl load above the flag==2 branch instead of reloading inside both | attempt.py: 4 tries without gain |
 | 75 | `mag/magscenerender` | func_0013BCC0__8MagSceneP7I3dDrawP10sceGsDBuffi | regs: exact size (0x5dc), 0 relocs differ, 75/375 differ only on $s1/$s2 swap (	his vs loo | Blocker commit |
