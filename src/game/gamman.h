@@ -502,4 +502,7 @@ extern "C" unsigned int func_00162C2C(EmyManager *self, int theType, unsigned sh
 extern "C" void func_00162B68(EmyManager *self, int theIdx, int theA, int theB, int theC, int theD, const float *thePos, float theE);
 extern "C" void func_00163AB8(EmyManager *self, int *theOid1, int *theOid2);
 
+// Does nothing; the main loop (unk/002043DC.cpp) calls it on D_007812C0.
+extern "C" void func_001C53D8(GamMan *self);
+
 #endif

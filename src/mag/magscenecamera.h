@@ -39,7 +39,7 @@ extern "C" {
 
 float func_00133454(MagScene *, DogModelHit *, DogVector *, DogVector *, int);
 void func_0013C664(MagScene *, MagCamWork &, MagCamPathData *);
-void func_0013C928(void);
+void func_0013C928(MagScene *);   // does nothing
 void func_0013C930(MagScene *);
 void func_0013CA10(MagScene *);
 void func_0013CAF0__8MagSceneii(MagScene *, int, int, int *);

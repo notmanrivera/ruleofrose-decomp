@@ -50,6 +50,8 @@ STATIC_ASSERT(sizeof(sceMcStDateTime) == 0x08, sceMcStDateTime_size);
 STATIC_ASSERT(sizeof(sceMcTblGetDir) == 0x40, sceMcTblGetDir_size);
 STATIC_ASSERT(sizeof(sceMcIconSys) == 0x3C4, sceMcIconSys_size);
 
+int sceMcInit(void);
+int sceMcEnd(void);
 int sceMcGetInfo(int port, int slot, int *type, int *free, int *format);
 int sceMcOpen(int port, int slot, const char *name, int mode);
 int sceMcClose(int fd);

@@ -1490,7 +1490,7 @@ extern "C" void func_001C526C(GamMan *arg0)
     }
 }
 
-extern "C" void func_001C53D8(void) {
+extern "C" void func_001C53D8(GamMan *) {
 }
 
 extern "C" void func_001C53E0(GamMan *arg0, int arg1)

@@ -1,6 +1,9 @@
 #include "include_asm.h"
 #include "sdk/eekernel.h"
 #include "sdk/libgraph.h"
+#include "sdk/libmc.h"
+#include "sdk/libpad2.h"
+#include "sdk/libdbc.h"
 #include "game/gamsnd.h"
 #include "snd/sndman.h"
 #include "sdk/string.h"
@@ -34,7 +37,6 @@ extern "C" void func_00204014(GamTaskBase *);
 extern "C" void func_0020F98C(void *);
 extern "C" void func_001E7A20(GamTaskMan *);
 extern "C" void update__9MagSystem(void *);
-extern "C" void func_001C53D8(void *);
 static inline GamTaskBase *getTaskBase(GamTaskMan *t) { return &t->m_base; }
 struct SysNowLoadingCtor : public SysNowLoading {
     SysNowLoadingCtor() {
@@ -51,19 +53,12 @@ extern "C" void func_0020491C();
 extern "C" void func_00204148();
 extern "C" void func_002052AC(SysNowLoading *);
 extern "C" void func_0013C928(MagScene *);
-extern "C" void func_0020E3D8(int, int);
+extern "C" int func_0020E3D8(int, int);   // sequence/sequence.cpp
 extern "C" void func_001C1B48(GamMan *);
 extern "C" void func_001C204C(GamMan *, int);
 extern "C" void func_00205394(SysNowLoading *);
 // Translated mechanically from m2c drafts: only what matches byte for byte.
-extern "C" int func_0017F164(...);
 void sysTermDevices();
-extern "C" int X_sceDbcEnd(...) asm("sceDbcEnd");
-extern "C" int X_sceDbcInit(...) asm("sceDbcInit");
-extern "C" int X_sceMcEnd(...) asm("sceMcEnd");
-extern "C" int X_sceMcInit(...) asm("sceMcInit");
-extern "C" int X_scePad2End(...) asm("scePad2End");
-extern "C" int X_scePad2Init(...) asm("scePad2Init");
 extern GamTaskMan D_007A3D80;
 extern int D_007B45C0;
 
@@ -243,18 +238,18 @@ extern "C" void func_0020491C()
 
 void sysInitDevices()
 {
-    func_0017F164((int)&D_007B2580);
-    X_sceDbcInit();
-    X_scePad2Init(0);
-    X_sceMcInit();
+    func_0017F164(&D_007B2580);
+    sceDbcInit();
+    scePad2Init(0);
+    sceMcInit();
 }
 
 
 void sysTermDevices()
 {
-    X_sceMcEnd();
-    X_scePad2End();
-    X_sceDbcEnd();
+    sceMcEnd();
+    scePad2End();
+    sceDbcEnd();
 }
 
 

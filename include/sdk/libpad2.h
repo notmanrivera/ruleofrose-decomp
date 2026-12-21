@@ -14,6 +14,8 @@ struct scePad2SocketParam {
     unsigned char name[16];     // +0x10
 };
 
+int scePad2Init(int mode);
+int scePad2End(void);
 int scePad2CreateSocket(scePad2SocketParam *param, void *dmaBuf);
 int scePad2DeleteSocket(int socket);
 int scePad2GetState(int socket);            // 1: ready to read (BedPad::update)

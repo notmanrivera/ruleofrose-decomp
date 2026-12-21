@@ -66,6 +66,8 @@ extern "C" int func_00180EEC(SndMan *theMan, int theHandle, int theOn);
 extern SndMan D_007B2580;
 
 // SndMan's sound and stream calls (snd/sndman.cpp).
+// Marks the manager started (m_unk00 = 1) and starts the sound driver.
+extern "C" void func_0017F164(SndMan *theMan);
 extern "C" void func_0017F5E8(SndMan *theMan, int theId);
 extern "C" int func_0017FD58(SndMan *theMan, const char *theName, int theA, int theB, int theC);
 // Sets an ADPCM slot's left and right volume, pitch and reverb; -0x400 (and

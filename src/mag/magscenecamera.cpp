@@ -97,7 +97,7 @@ extern "C" void func_0013C664(MagScene *self, MagCamWork &theWork, MagCamPathDat
 INCLUDE_ASM("asm/nonmatchings/mag/magscenecamera", func_0013C664);
 #endif
 
-extern "C" void func_0013C928(void) {
+extern "C" void func_0013C928(MagScene *) {
 }
 
 extern "C" void func_0013C930(MagScene *arg0)
