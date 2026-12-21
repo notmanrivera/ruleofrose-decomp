@@ -22,11 +22,11 @@ mag/maglifepc3	0	1	0
 mag/maglifepcbtl	0	9	0
 mag/maglifepcmode	1	11	0
 mag/maglifepcmove	0	1	0
-mag/maglifetest	1	7	0
+mag/maglifetest	1	8	0
 mag/maglifewindow	0	10	0
 mag/magscene	2	9	0
 mag/magscene2	12	12	0
-mag/magscenefocus	2	10	0
+mag/magscenefocus	2	0	0
 mag/magsceneif	7	0	0
 mag/magscenelight	3	0	0
 mag/magsceneoption	1	1	0

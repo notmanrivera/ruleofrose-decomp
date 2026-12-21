@@ -41,11 +41,6 @@ struct MagSceneFocusAnimInfo {
     int m_num;                      // +0x0C
 };
 
-struct MagSceneFocusLight {
-    float m_ambient[4];
-    int m_unk10[12];
-};
-
 struct MagSceneFocusView {
     float m_unk00[14];
 };

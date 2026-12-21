@@ -5,12 +5,8 @@
 #include "bed/bedmemory.h"
 #include "dog/dogcamera.h"
 #include "mw/i3d.h"
-extern "C" int func_0021B148(int, void *);
-extern "C" void func_00223240(int, int);
-extern "C" int func_00226C58(int, void *, float (*)[4]);
-extern "C" void func_00223260(int, int);
-extern "C" void *func_00223378(int);
-extern "C" void func_00223398(int, void *);
+#include "mw/i3dbuild.h"
+#include "dog/doglightpool.h"
 int i3dCallLocked(void *, void *, void *, void *, void *);
 extern BedMemory D_006E9800;
 extern "C" float func_0026CAD0(float);
@@ -27,17 +23,12 @@ extern "C" int strncmp(const char *, const char *, size_t);
 extern const MagSceneFocusTexName D_002EEB10;
 extern const char D_002EEB40[];
 extern const char D_002EEB58[];
-extern "C" MagSceneFocusGif *func_0021B4D0(void *, int, int, int);
-extern "C" MagSceneFocusGif *func_00140990(void *, int, int, int, int, int, int, int, int, int);
+extern "C" unsigned long long *func_00140990(unsigned long long *, int, int, int, int, int, int, int, int, int);
 extern "C" void func_00140B20(MagScene *, int);
 extern "C" float func_00140D40(MagScene *, MagSceneFocusLerp *);
 extern "C" float func_00140E60(MagScene *, MagSceneFocusLerp *, float, float, int);
-extern "C" void func_00140FDC(MagScene *, int, int);
-extern "C" void func_00141184(MagScene *, int, int, float);
-extern "C" int func_0021F7E0(int, float);
-extern "C" void *func_00223298(int, float);
-extern "C" void *func_0021B550(void *, int, unsigned long long);
-extern "C" void func_002232F0(int, void *);
+extern "C" void func_00140FDC(MagScene *, I3dDraw *, int);
+extern "C" void func_00141184(MagScene *, I3dDraw *, int, float);
 extern "C" void func_0014186C(MagScene *);
 extern "C" int func_001419D8(MagScene *, char *);
 extern "C" char *strlwr(char *);
@@ -101,7 +92,7 @@ extern "C" void func_0014062C(MagScene *arg0)
     }
 }
 
-extern "C" void func_001406B8(MagScene *arg0, int arg1)
+extern "C" void func_001406B8(MagScene *arg0, I3dDraw *arg1)
 {
     MagSceneFocusObj *obj = (MagSceneFocusObj *)arg0->m_unk29540;
     int i;
@@ -114,10 +105,10 @@ extern "C" void func_001406B8(MagScene *arg0, int arg1)
         return;
     }
 
-    int stage = func_0021F7E0(arg1, 490.0f);
-    MagSceneFocusLight light;
+    I3dRenderStage *stage = func_0021F7E0(arg1, 490.0f);
+    I3dLightList light;
     memset(&light, 0, sizeof(light));
-    light.m_ambient[2] = light.m_ambient[1] = light.m_ambient[0] = 1.0f;
+    light.m_ambient.m_color[2] = light.m_ambient.m_color[1] = light.m_ambient.m_color[0] = 1.0f;
     func_00223240(stage, func_0021B148(arg1, &light));
 
     MagSceneFocusView view = *(MagSceneFocusView *)&arg0->m_unk2AA10;
@@ -126,7 +117,7 @@ extern "C" void func_001406B8(MagScene *arg0, int arg1)
     DogCamera *cam = (DogCamera *)&arg0->m_soundTransform;
     func_00223260(stage, func_00226C58(arg1, &view, cam->getViewMatrix()));
 
-    void *pkt = func_00223378(stage);
+    unsigned long long *pkt = func_00223378(stage);
     pkt = func_0021B550(pkt, 0x42, 0x44ULL);
     pkt = func_0021B550(pkt, 0x4A, 0ULL);
     pkt = func_0021B550(pkt, 0x08, 0ULL);
@@ -154,7 +145,7 @@ extern "C" void func_001406B8(MagScene *arg0, int arg1)
     }
 }
 
-extern "C" MagSceneFocusGif *func_00140990(void *arg0, int arg1, int arg2, int arg3, int arg4, int arg5, int arg6, int arg7, int arg8, int arg9)
+extern "C" unsigned long long *func_00140990(unsigned long long *arg0, int arg1, int arg2, int arg3, int arg4, int arg5, int arg6, int arg7, int arg8, int arg9)
 {
     // Pin callee-saved and tag registers so arg8 stays in $s5 (using $fp for arg2)
     // and GIF tag stores match the game's register assignment.
@@ -164,7 +155,7 @@ extern "C" MagSceneFocusGif *func_00140990(void *arg0, int arg1, int arg2, int a
     register int r4 PS2_REG("$22") = arg4;
     register int r6 PS2_REG("$23") = arg6;
     register long long r8 PS2_REG("$21") = arg8;
-    MagSceneFocusGif *q = func_0021B4D0(arg0, 4, 0x10, 0);
+    MagSceneFocusGif *q = (MagSceneFocusGif *)func_0021B4D0(arg0, 4, 0x10, 0);
     long long a9 = (long long)arg9 << 16;
     q->m_prim = ((long long)r1 << 6) | 0x116;
     q->m_v0 = (long long)arg2 | ((long long)arg3 << 16);
@@ -176,7 +167,7 @@ extern "C" MagSceneFocusGif *func_00140990(void *arg0, int arg1, int arg2, int a
     register unsigned long long tag1 PS2_REG("$4") = 0x5353F0ULL;
     q->m_tag0 = tag0;
     q->m_tag1 = tag1;
-    return q + 1;
+    return (unsigned long long *)(q + 1);
 }
 
 extern "C" void func_00140A84(MagScene *arg0)
@@ -273,7 +264,7 @@ extern "C" float func_00140E60(MagScene *arg0, MagSceneFocusLerp *arg1, float fp
     return fparg0;
 }
 
-extern "C" void func_00140E88(MagScene *arg0, int arg1, int arg2)
+extern "C" void func_00140E88(MagScene *arg0, I3dDraw *arg1, int arg2)
 {
     if (MAG_FOCUS_I(arg0, MAG_FOCUS_TEX) != -1) {
         float temp = MAG_FOCUS_F(arg0, MAG_FOCUS_STRENGTH);
@@ -300,11 +291,11 @@ extern "C" void func_00140E88(MagScene *arg0, int arg1, int arg2)
     }
 }
 
-extern "C" void func_00140FDC(MagScene *arg0, int arg1, int arg2)
+extern "C" void func_00140FDC(MagScene *arg0, I3dDraw *arg1, int arg2)
 {
-    int temp_s2 = func_0021F7E0(arg1, MAG_FOCUS_F(arg0, MAG_FOCUS_ZBIAS) + 860.0f);
+    I3dRenderStage *temp_s2 = func_0021F7E0(arg1, MAG_FOCUS_F(arg0, MAG_FOCUS_ZBIAS) + 860.0f);
     MAG_FOCUS_F(arg0, MAG_FOCUS_ZBIAS) += 0.01f;
-    void *p = func_00223298(temp_s2, 0.0f);
+    unsigned long long *p = func_00223298(temp_s2, 0.0f);
     p = func_0021B550(p, 0x4C, 0x40138ULL);
     p = func_0021B550(p, 0x18, 0ULL);
     p = func_0021B550(p, 6, (((unsigned int)(arg2 << 13) >> 8) | 0x24020000U) | ((unsigned long long)0x9000 << 18));
@@ -327,42 +318,33 @@ INCLUDE_RODATA("asm/nonmatchings/mag/magscenefocus", D_002EEB58);
 // NON_MATCHING: 23/262 differ, 17 edits
 #ifdef NON_MATCHING
 #include "mw/i3dpacket.h"
-extern "C" int func_00223558(int, Arg223558 *);
-extern "C" void func_00223228(int, int);
-extern "C" void *func_0021B5A0(void *, int);
-extern "C" void *func_0021B260(int, int);
-extern "C" void *func_0021B4F8(void *, void *);
-extern "C" void *func_0021E5A0(void *, int, int);
-extern "C" void *func_0021E488(void *, const float *);
-extern "C" void *func_0021E428(void *, float (*)[4]);
-extern "C" void *func_0021E690(void *, const float *, const float *);
-extern "C" void *func_0021E688(void *);
+extern "C" I3dRenderNode *func_00223558(I3dRenderStage *, Arg223558 *);
 struct MagSceneFocusVec4 {
     float m_f[4];
 } __attribute__((aligned(8)));
 extern const MagSceneFocusVec4 D_002EEB90;
 extern const MagSceneFocusVec4 D_002EEBA0;
-extern "C" void func_00141184(MagScene *arg0, int arg1, int arg2, float fparg0)
+extern "C" void func_00141184(MagScene *arg0, I3dDraw *arg1, int arg2, float fparg0)
 {
     DogCamera *cam = arg0->getCamera();
     void *viewParam = &arg0->m_unk2AA10;
-    int stage = func_0021F7E0(arg1, MAG_FOCUS_F(arg0, MAG_FOCUS_ZBIAS) + 860.0f);
+    I3dRenderStage *stage = func_0021F7E0(arg1, MAG_FOCUS_F(arg0, MAG_FOCUS_ZBIAS) + 860.0f);
     MAG_FOCUS_F(arg0, MAG_FOCUS_ZBIAS) += 0.01f;
 
-    int view = func_00226C58(arg1, viewParam, cam->getViewMatrix());
+    I3dViewState *view = func_00226C58(arg1, viewParam, cam->getViewMatrix());
     if (!view) {
         ror_assert(D_002EEB40, 0x1F0, "view");
     }
     func_00223260(stage, view);
 
     {
-        MagSceneFocusLight light;
+        I3dLightList light;
         memset(&light, 0, sizeof(light));
-        light.m_ambient[0] = 1.0f;
-        light.m_ambient[1] = 1.0f;
-        light.m_ambient[2] = 1.0f;
-        light.m_ambient[3] = 1.0f;
-        int lstate = func_0021B148(arg1, &light);
+        light.m_ambient.m_color[0] = 1.0f;
+        light.m_ambient.m_color[1] = 1.0f;
+        light.m_ambient.m_color[2] = 1.0f;
+        light.m_ambient.m_color[3] = 1.0f;
+        I3dLightState *lstate = func_0021B148(arg1, &light);
         if (!lstate) {
             ror_assert(D_002EEB40, 0x1FF, "light");
         }
@@ -370,7 +352,7 @@ extern "C" void func_00141184(MagScene *arg0, int arg1, int arg2, float fparg0)
     }
 
     int texId;
-    int node;
+    I3dRenderNode *node;
     {
         Arg223558 q;
         register int t PS2_REG("$2") = MAG_FOCUS_I(arg0, MAG_FOCUS_TEX);
@@ -385,7 +367,7 @@ extern "C" void func_00141184(MagScene *arg0, int arg1, int arg2, float fparg0)
     }
     func_00223228(stage, node);
 
-    void *p = func_00223298(stage, 1.0f);
+    unsigned long long *p = func_00223298(stage, 1.0f);
     p = func_0021B550(p, 0x4C, (unsigned int)(arg2 | 0x80000));
     p = func_0021B550(p, 0x18, 0x720000007000ULL);
     p = func_0021B550(p, 0x3F, 0ULL);
@@ -451,7 +433,7 @@ extern "C" void func_00141184(MagScene *arg0, int arg1, int arg2, float fparg0)
 
     func_00237A40(mat, mat, scale.m_f);
     p = func_0021E428(p, mat);
-    p = func_0021E690(p, pos, col.m_f);
+    p = func_0021E690(p, (const u_long128 *)pos, (const u_long128 *)col.m_f);
     p = func_0021E688(p);
     func_002232F0(stage, p);
 }

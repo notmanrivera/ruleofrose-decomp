@@ -18,6 +18,11 @@ typedef float I3dVector[4];
 
 extern "C" {
 unsigned long long *func_0021B260(I3dRenderNode *theNode, unsigned int theIndex);
+// A DMA tag for theCount quadwords with tag theTag, then the VIF codes that
+// pass them on to the GIF. theCount is unsigned long long in mw/i3d.cpp; the
+// game's callers load it with li, as an int.
+unsigned long long *func_0021B4D0(unsigned long long *thePacket, int theCount, unsigned int theTag,
+                                  const unsigned long long *theNextPacket);
 unsigned long long *func_0021B4F8(unsigned long long *thePacket, const unsigned long long *theNextPacket);
 // theRegister is a GS register number. mw/i3d.cpp defines it unsigned long
 // long, but the game's callers load it with li, not dli: their declaration

@@ -669,8 +669,8 @@ extern "C" int func_0013B2AC(MagScene *, int *, MagSceneSortItem *, int, int);
 extern "C" void func_0013B650(MagScene *, MagSceneSortItem *, int, void **, int, int);
 extern "C" void func_0013AD24(MagScene *, void *);
 extern "C" void func_0013A57C(MagScene *, void *);
-extern "C" void func_001406B8(MagScene *, int);
-extern "C" void func_00140E88(MagScene *, int, int);
+extern "C" void func_001406B8(MagScene *, I3dDraw *);
+extern "C" void func_00140E88(MagScene *, I3dDraw *, int);
 #include "unk/EffMan.h"
 extern "C" void func_0019241C(S2dMan *, int, int, int);
 extern "C" void func_001924E0(S2dMan *, int, int, int);
@@ -762,7 +762,7 @@ void MagScene::func_0013BCC0(I3dDraw *theDraw, sceGsDBuff *theDb, int theFrame)
     void *pStage0 = renderstage[0];
     if (res & 1) {
         func_0013AD24(this, pStage0);
-        func_001406B8(this, (int)theDraw);
+        func_001406B8(this, theDraw);
         func_0013B20C(this, pStage0);
         m_life_man.render((tag_I3dRenderStage_s *)pStage0, 0);
         m_life_man.render((tag_I3dRenderStage_s *)pStage0, 0x4000);
@@ -799,7 +799,7 @@ void MagScene::func_0013BCC0(I3dDraw *theDraw, sceGsDBuff *theDb, int theFrame)
         func_00223398((void *)pRenderStage, func_0021B550(func_00223378((void *)pRenderStage), 0x47, 0x5000D));
         m_life_man.render((tag_I3dRenderStage_s *)pRenderStage, 0x8000);
     }
-    func_00140E88(this, (int)theDraw, theFrame);
+    func_00140E88(this, theDraw, theFrame);
     func_001924E0((S2dMan *)m_s2d_man, (int)theDraw, pLightStatus, pViewStatus);
 }
 #else
