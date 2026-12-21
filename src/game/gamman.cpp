@@ -3392,7 +3392,7 @@ extern "C" int func_001C9920(GamMan *arg0, int arg1, int arg2, void *arg3, void 
 INCLUDE_ASM("asm/nonmatchings/game/gamman", func_001C9920);
 #endif
 
-// NON_MATCHING: 3/129 differ, 3 edits
+// NON_MATCHING: 2/129 differ, 2 edits
 #ifdef NON_MATCHING
 extern int D_00780D04;
 extern int D_006E9848;
@@ -3413,7 +3413,8 @@ extern "C" int func_001C9C1C(GamMan *self, unsigned int mode, int value)
     case 0: {
         register int level PS2_REG("$4") = value < 0 ? 0 : value;
         level = level < 9 ? level : 8;
-        setMasterVolume((int)((float)level * 0.125f * 192.0f), 32);
+        register int scaled PS2_REG("$2") = (int)((float)level * 0.125f * 192.0f);
+        D_00780D04 = scaled + 32;
         break;
     }
     case 1: {
@@ -3425,7 +3426,7 @@ extern "C" int func_001C9C1C(GamMan *self, unsigned int mode, int value)
         func_001D3A38(self, self->m_noiseLevel);
         break;
     }
-    case 2:
+    case 2: {
         value = value < 0 ? 0 : value;
         sound = self->getGamSnd();
         receiver = sound;
@@ -3437,8 +3438,12 @@ extern "C" int func_001C9C1C(GamMan *self, unsigned int mode, int value)
         unused = -1;
         left = sound->m_adpcmLeft;
         right = sound->m_adpcmRight;
-        goto apply;
-    case 3:
+        pair[0] = left;
+        pair[1] = right;
+        func_001E6734(receiver, channel, left, right, zero, unused);
+        break;
+    }
+    case 3: {
         value = value < 0 ? 0 : value;
         sound = self->getGamSnd();
         receiver = sound;
@@ -3450,13 +3455,11 @@ extern "C" int func_001C9C1C(GamMan *self, unsigned int mode, int value)
         unused = -1;
         left = sound->m_seLeft;
         right = sound->m_seRight;
-apply:
-        {
-            register int argLeft PS2_REG("$6") = left;
-            do { pair[0] = left; } while (0);
-            func_001E6734(receiver, channel, argLeft, pair[1] = right, zero, unused);
-        }
+        pair[0] = left;
+        pair[1] = right;
+        func_001E6734(receiver, channel, left, right, zero, unused);
         break;
+    }
     case 4:
         *(int *)value = self->m_optAdpcmVol;
         break;
