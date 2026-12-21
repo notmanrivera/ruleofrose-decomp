@@ -7,6 +7,7 @@
 #define MAG_MAGSCENE_H
 
 #include "ror.h"
+#include "mag/magfog.h"
 #include "dog/dogactor.h"
 class DogCamera;
 struct S2dMan;
@@ -303,20 +304,6 @@ struct MagSceneFocusLerp {
     int m_unk08;                    // +0x08: frame counter
     int m_unk0C;                    // +0x0C: duration (0 = inactive)
 };
-
-// One fog setting, copied by doublewords: a colour (r, g, b, a) and four
-// distances. func_0021A158 draws with it; Eff0's func_0016AE00 reads
-// m_near and m_far.
-union MagFogParam {
-    long64 m_w[4];
-    struct {
-        float m_color[4];           // +0x00
-        float m_near;               // +0x10
-        float m_min;                // +0x14
-        float m_far;                // +0x18
-        float m_max;                // +0x1C
-    };
-}; // size 0x20
 
 // MagScene's fog block at +0x2AA90 (func_00131840 sets it up;
 // unk/MagLifeWindowDebug.cpp's func_00143D7C and func_00143FD0 fade it).

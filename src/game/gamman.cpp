@@ -488,7 +488,7 @@ extern "C" void func_001C143C(GamMan *self)
         self->m_unk22470[i].m_unk00 = -1;
     }
     for (i = 0; i < 3; ++i) {
-        self->m_savedFog[i].m_val = -1.0f;
+        self->m_savedFog[i].m_color[0] = -1.0f;
     }
 
     self->m_unk22530 = 0;
@@ -1861,7 +1861,7 @@ extern "C" void func_001C6470(GamMan *arg0)
 {
     register int i PS2_REG("$5") = 0;
 
-    if (arg0->m_savedFog[0].m_val != -1.0f) {
+    if (arg0->m_savedFog[0].m_color[0] != -1.0f) {
         do {
             i++;
             if (i >= 3) {
@@ -1869,7 +1869,7 @@ extern "C" void func_001C6470(GamMan *arg0)
             }
             register int v0 PS2_REG("$2") = i << 5;
             v0 += (int)arg0;
-            if (reinterpret_cast<GamMan *>(v0)->m_savedFog[0].m_val == -1.0f) {
+            if (reinterpret_cast<GamMan *>(v0)->m_savedFog[0].m_color[0] == -1.0f) {
                 break;
             }
         } while (1);
@@ -1878,11 +1878,11 @@ extern "C" void func_001C6470(GamMan *arg0)
     if (i < 3) {
         register char *dest PS2_REG("$3") = (char *)((i << 5) + (int)arg0);     // &arg0->m_savedFog[i]
         char *v0 = (char *)&D_006FBD80;
-        unsigned int off = 0x2AAE0;
+        unsigned int off = offsetof(MagScene, m_fogBlock.m_cur);
         v0 += off;
-        unsigned int dest_off = 0x22540;
+        unsigned int dest_off = offsetof(GamMan, m_savedFog);
         dest += dest_off;
-        *(GamElem22540 *)dest = *(GamElem22540 *)v0;
+        *(MagFogParam *)dest = *(MagFogParam *)v0;
     }
 }
 
@@ -1891,13 +1891,13 @@ extern "C" void func_001C651C(GamMan *arg0)
     register char *base PS2_REG("$18") = reinterpret_cast<char *>(arg0);
     register int i PS2_REG("$17") = 2;
 
-    if (reinterpret_cast<GamMan *>(base)->m_savedFog[2].m_val == -1.0f) {
+    if (reinterpret_cast<GamMan *>(base)->m_savedFog[2].m_color[0] == -1.0f) {
         do {
             i--;
             if (i < 0) {
                 return;
             }
-            if (reinterpret_cast<GamMan *>(base)->m_savedFog[i].m_val != -1.0f) {
+            if (reinterpret_cast<GamMan *>(base)->m_savedFog[i].m_color[0] != -1.0f) {
                 break;
             }
         } while (1);
@@ -1906,8 +1906,8 @@ extern "C" void func_001C651C(GamMan *arg0)
     if (i >= 0) {
         register unsigned int off PS2_REG("$16") = offsetof(GamMan, m_savedFog);
         char *p = (char *)&D_006E9840;
-        char *target = base + i * (int)sizeof(GamElem22540);
-        i = i * (int)sizeof(GamElem22540) + off;
+        char *target = base + i * (int)sizeof(MagFogParam);
+        i = i * (int)sizeof(MagFogParam) + off;
         target += off;
         func_00143D7C((MagScene *)(p + (int)offsetof(MagSystem, m_scene)), (MagFogParam *)target, 0);
         reinterpret_cast<MagFogParam *>(base + i)->m_color[0] = -1.0f;

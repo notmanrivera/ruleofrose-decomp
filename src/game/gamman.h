@@ -17,6 +17,7 @@
 
 #include "target.h"   // ROR_VPTR_PAD
 #include "game/gamlist.h"
+#include "mag/magfog.h"
 
 class ObjStat;
 class ACHRstat;
@@ -112,12 +113,6 @@ struct GamElem22470 {
     int m_unk2C;                // +0x2C
 };
 
-// m_savedFog's element: a scene fog (the 8 floats of unk/MagLifeWindowDebug.h's
-// HfmRect3), 0x20 bytes copied with ld/sd (aligned to 8).
-struct GamElem22540 {
-    float m_val;                // +0x00
-    char m_unk04[28];
-} __attribute__((aligned(8)));
 
 // m_statList's element, 16 bytes (game/gamstat.cpp: func_001D5BC8, func_001D5DA0,
 // func_001D5EC4, func_001D7C20).
@@ -294,7 +289,7 @@ public:
     unsigned char m_pad22500[0x30];
     int m_unk22530;                                 // +0x22530
     unsigned char m_pad22534[0xC];
-    GamElem22540 m_savedFog[3];                     // +0x22540: func_001C6470 saves the scene fog (D_006FBD80+0x2AAE0) here, func_00143D7C puts it back; m_val -1.0f means unused
+    MagFogParam m_savedFog[3];                      // +0x22540: func_001C6470 saves the scene's fog (m_fogBlock.m_cur) here, func_00143D7C puts it back; m_color[0] -1.0f means unused
     float m_statRadius;                             // +0x225A0: the queried object's radius (func_001D4A3C), set before func_001D7C20
     float m_unk225A4;                               // +0x225A4
     unsigned char m_pad225A8[0x8];
