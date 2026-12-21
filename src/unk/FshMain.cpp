@@ -93,6 +93,7 @@ struct FshOutAtk : EmyOut {
     int m_unk58;                        // +0x58
 
     void enter();
+    int exec();
     void exit();
 };
 STATIC_ASSERT(sizeof(FshOutAtk) == 0x5C, FshOutAtk_size);
@@ -128,6 +129,7 @@ struct FshOutStared : EmyOut {
     int m_unk3C;                        // +0x3C
 
     void enter();
+    int exec();
     void exit();
 };
 STATIC_ASSERT(sizeof(FshOutStared) == 0x40, FshOutStared_size);
@@ -154,6 +156,7 @@ struct FshOutTest : EmyOut {
 struct FshOutDead : EmyOut {
     int m_unk38;                        // +0x38
 
+    void enter();
     int exec();
     void exit();
 };
@@ -815,8 +818,9 @@ void FshOutAtk::enter()
     self->m_unk58 = 0;
 }
 
-extern "C" int FshOutAtk__vfunc_03(FshOutAtk *self)
+int FshOutAtk::exec()
 {
+    FshOutAtk *self = this;
     switch (self->m_step) {
     case 0:
         self->m_unk3C++;
@@ -1245,8 +1249,9 @@ void FshOutStared::enter()
     self->m_unk3A = D_002F0C78[func_0010423C(0, 2)];
 }
 
-extern "C" int FshOutStared__vfunc_03(FshOutStared *self)
+int FshOutStared::exec()
 {
+    FshOutStared *self = this;
     int ret = -1;
     int state = self->m_step;
     int sel;
@@ -1500,8 +1505,9 @@ void FshOutDead::exit()
 
 struct FshDeadEffParam { int m_kind; int m_unk04; int m_unk08; int m_unk0C; float m_pos[3]; int m_posW; float m_rot[3]; int m_num; int m_pad[20]; };
 extern "C" int func_001042EC(int, int, int);
-extern "C" void FshOutDead__vfunc_02(FshOutDead *self)
+void FshOutDead::enter()
 {
+    FshOutDead *self = this;
     unsigned short sp0;
     float pos[4];
     FshDeadEffParam param;
