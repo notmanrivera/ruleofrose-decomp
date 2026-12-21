@@ -70,13 +70,6 @@ struct HfmCmdArg {
     int m_arg4;
 };
 
-struct HfmGlobalFbdSub {
-    unsigned char m_pad00[0x68];
-    int m_unk68;                        // +0x68
-    unsigned char m_pad6C[0x10];
-    int m_unk7C;                        // +0x7C
-};
-
 struct HfmMain : EmyMain {
     int m_condFlags[7];                 // +0x204..+0x21F (set per state from the state table)
     unsigned char m_pad220[8];          // +0x220..+0x227
@@ -409,7 +402,7 @@ extern "C" int func_00144A34(void)
 
 extern "C" int func_00144A40(void)
 {
-    HfmGlobalFbdSub *p = (HfmGlobalFbdSub *)D_006FBD80.getBwnCtrl();
+    MagLifeBwnCtrl *p = D_006FBD80.getBwnCtrl();
     int v;
 
     v = 0;
