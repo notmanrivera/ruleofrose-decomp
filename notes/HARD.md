@@ -6,7 +6,7 @@ as NON_MATCHING with a `Blocker:` line; still not matched. Closest first: the
 top rows are for a stronger model, a second model family or the permuters.
 VU0/COP0 functions are in `notes/IMPOSSIBLE.md` instead.
 
-279 functions.
+278 functions.
 
 | edits | file | function | blocker | why here |
 |---:|---|---|---|---|
@@ -138,7 +138,6 @@ VU0/COP0 functions are in `notes/IMPOSSIBLE.md` instead.
 | 11 | `mnu/mnusvld` | func_001A6AB8 | hi16?: 0x30 loaded inline as immediate instead of hoisted into s3 | Blocker commit |
 | 11 | `task/tsk_scene` | func_001F8034 | other?: strcpy data/ emits lw/lh via path instead of lhu/lw via self | Blocker commit |
 | 11 | `unk/0018BD94` | func_0018D640 | bnel?: Eleven edits remain: the shared key-stride calculation changes the branch-likely delay slo | Blocker commit |
-| 11 | `unk/BdlMain` | func_0014BAF8 | regs: exact size 0x2C4 (8/177 differ, 11 edits); BdlCopyVec4(cand, pos) schedules addiu a0 | Blocker commit |
 | 11 | `unk/FshMain` | func_00157230 | sched: exact size and 11 edits remain, from the actor ID load order and first collision ca | attempt.py: 4 tries without gain; attempt.py: 4 tries without gain; skipped by 2 |
 | 12 | `game/gamman` | func_001C65E8 | size: indexed DogActor virtual call still folds base plus index into one address instead o | attempt.py: 4 tries without gain; skipped by 2 |
 | 12 | `game/gamman` | func_001CDBF0 | sched: D_007B2580 high load hoists above dbgPrintf and m_trg sinks past first func_0017F5E | attempt.py: 8 tries; attempt.py: 4 tries without gain; skipped by 2 |

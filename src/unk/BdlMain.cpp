@@ -356,17 +356,11 @@ int BdlOutWalk::exec()
 
 INCLUDE_RODATA("asm/nonmatchings/unk/BdlMain", D_002EF618);
 
-INCLUDE_RODATA("asm/nonmatchings/unk/BdlMain", D_002EF628);
-
-INCLUDE_RODATA("asm/nonmatchings/unk/BdlMain", D_002EF640);
-
-// NON_MATCHING: 8/177 differ, 11 edits
-#ifdef NON_MATCHING
 extern "C" float func_001044B8(float, float);
 static inline void BdlCopyVec4(float *dst, const float *src) { int n = 3; do { *dst++ = *src++; } while (n-- != 0); }
 extern "C" void func_0014BAF8(BdlOutWalk *self, float *out)
 {
-    float scales[5] = { 1.0f, 0.7f, 0.4f, 0.1f, 0.0f };
+    float scales[5] = { 1.0f, 0.7f, 0.39999998f, 0.0999999940395355224609375f, 0.0f };
     float pos[4];
     float selfPos[4];
     register float *pSelfPos PS2_REG("$19") = selfPos;
@@ -386,9 +380,14 @@ extern "C" void func_0014BAF8(BdlOutWalk *self, float *out)
     if (scales[0] > 0.0f) {
         pScales = scales;
         do {
+            float *dst = cand;
+            int n = 3;
             rx[1] = rx[0] * *pScales;
+            const float *src = pos;
             rz[1] = rz[0] * *pScales;
-            BdlCopyVec4(cand, pos);
+            do {
+                *dst++ = *src++;
+            } while (n-- != 0);
             cand[0] += rx[1];
             cand[2] += rz[1];
             if (func_0016976C(pSelfPos, cand) != 0) {
@@ -413,11 +412,15 @@ extern "C" void func_0014BAF8(BdlOutWalk *self, float *out)
             pScales++;
         } while (*pScales > 0.0f);
     }
-    BdlCopyVec4(out, pos);
+    float *dst = out;
+    int n = 3;
+    const float *src = pos;
+    do {
+        *dst++ = *src++;
+    } while (n-- != 0);
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/unk/BdlMain", func_0014BAF8);
-#endif
+
+INCLUDE_RODATA("asm/nonmatchings/unk/BdlMain", D_002EF640);
 
 extern "C" void func_0014BDBC(BdlOutWalk *self, int arg1)
 {
