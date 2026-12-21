@@ -78,6 +78,7 @@ extern "C" void func_001E7414(GamTaskMan *, int, int);
 extern "C" int func_001C6C28(GamMan *);
 extern "C" void func_001D9044(ObjStat *, int, void *);
 extern "C" void func_001D932C(ObjStat *, int, void *);
+extern "C" void func_001DBC5C(GamMapObj *, int, const float *, float *);
 
 extern unsigned int D_007A3DD8;
 extern int D_002D8F60;
@@ -1786,7 +1787,24 @@ extern "C" void func_001DBA3C(GamMapObj *arg0, unsigned int arg1, float *arg2, i
     }
 }
 
+// NON_MATCHING: 8/15 differ, 1 reloc differs, 5 edits
+#ifdef NON_MATCHING
+static inline const float *getPcPosPtr_tmp(GamMan *m)
+{
+    return m->m_pcPos;
+}
+
+extern "C" void func_001DBB38(GamMapObj *arg0, int arg1, float *arg2)
+{
+    float pos[4] __attribute__((aligned(16)));
+    register float *dst PS2_REG("$7") = arg2;
+    register u_long128 v PS2_REG("$6") = *(const u_long128 *)getPcPosPtr_tmp(&D_007812C0);
+    *(u_long128 *)pos = v;
+    func_001DBC5C(arg0, arg1, pos, dst);
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/gamtrg", func_001DBB38);
+#endif
 
 // NON_MATCHING: 44/56 differ, 1 reloc differs (size 0xE0, game 0xE8), 30 edits
 #ifdef NON_MATCHING
@@ -1839,16 +1857,16 @@ struct MapBounds_dbc5c {
     float unk14;
 };
 extern MapBounds_dbc5c D_002FC748[];
-extern "C" void func_001DBC5C(GamMapObj *arg0, int arg1, const Vec4_dbc5c *arg2, Vec4_dbc5c *arg3)
+extern "C" void func_001DBC5C(GamMapObj *arg0, int arg1, const float *arg2, float *arg3)
 {
     Vec4_dbc5c v;
     MapBounds_dbc5c *p;
 
-    v.q = arg2->q;
+    v.q = *(const u_long128 *)arg2;
     p = &D_002FC748[arg1];
     v.f[0] = (p->unk8 * -v.f[0]) / p->unk0 + p->unk10;
     v.f[2] = (p->unkC * v.f[2]) / p->unk4 + p->unk14;
-    arg3->q = v.q;
+    *(u_long128 *)arg3 = v.q;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/game/gamtrg", func_001DBC5C);
