@@ -381,7 +381,13 @@ extern "C" int func_0017FA5C(SndMan *arg0, int arg1, int arg2)
 #ifdef NON_MATCHING
 extern "C" void func_0017FA90(SndMan *arg0, int arg1)
 {
-    (arg1 < 0x20 ? arg0->m_unk24[0] : arg0->m_unk24[1]) |= (1 << arg1);
+    unsigned int mask = 1 << arg1;
+    if (arg1 < 0x20) {
+        register unsigned int m PS2_REG("$5") = mask;
+        arg0->m_unk24[0] |= m;
+    } else {
+        arg0->m_unk24[1] |= mask;
+    }
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/snd/sndman", func_0017FA90);
