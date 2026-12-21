@@ -2324,7 +2324,7 @@ extern "C" int func_001ADCD8(MnuBoard *arg0, const BedPad *)
         arg0->m_subStep = 3;
         break;
     case 4: {
-        bool ok = !(func_00131550((MagScene *)((char *)arg0->m_sys + 0x12540)) < 5);
+        bool ok = !(func_00131550(&((MagSystem *)arg0->m_sys)->m_scene) < 5);
         if (ok == 1) {
             arg0->m_subStep = 0;
             ret = arg0->m_unk1098;
