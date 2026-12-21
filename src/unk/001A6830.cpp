@@ -822,7 +822,7 @@ confirmed:
 INCLUDE_ASM("asm/nonmatchings/unk/001A6830", func_001AA248);
 #endif
 
-// NON_MATCHING: 8/249 differ, 8 edits
+// NON_MATCHING: 4/249 differ, 4 edits
 #ifdef NON_MATCHING
 extern "C" void func_001C6F08(char *, int, void *);
 extern "C" int func_001AA7D0(MnuTitle *menu, const BedPad *input)
@@ -844,9 +844,10 @@ extern "C" int func_001AA7D0(MnuTitle *menu, const BedPad *input)
         self->m_cursor[8] = 0;
         func_0018F1F4(rpk, 0xC, 1, 0xF, 0, -1, from, to);
         func_0018F1F4(rpk, 0xD, 1, 0xF, 0, -1, from, to);
-        register int lastSprite PS2_REG("$5") = 0xE;
+        register MnuRpk *rpk3 PS2_REG("$4") = rpk;
         changed = 1;
-        func_0018F1F4(rpk, lastSprite, 1, 0xF, 0, -1, from, to);
+        register int lastSprite PS2_REG("$5") = 0xE;
+        func_0018F1F4(rpk3, lastSprite, 1, 0xF, 0, -1, from, to);
         break;
     }
     case 15: {
@@ -938,7 +939,8 @@ extern "C" int func_001AA7D0(MnuTitle *menu, const BedPad *input)
     }
 
     if (changed && (changed & 7)) {
-        if (changed & 1) {
+        register int dirty1 PS2_REG("$2") = changed & 1;
+        if (dirty1) {
             int sprite = previous + 0xC;
             MnuRpk *rpk = &self->m_rpk;
             register int visible PS2_REG("$19") = 1;
