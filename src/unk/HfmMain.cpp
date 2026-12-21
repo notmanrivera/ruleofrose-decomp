@@ -700,7 +700,7 @@ extern "C" void func_001452FC(HfmMain *self)
     }
 }
 
-extern "C" void HfmMain__vfunc_04(HfmMain *self)
+extern "C" void think__7HfmMain(HfmMain *self)
 {
     int next;
     int seen;
