@@ -50,7 +50,7 @@ void func_0018E05C(MnuRpk *, MnuSprElem *, int);
 void func_0018EA9C(MnuRpk *, MnuSprElem *, unsigned char *, int, int);
 int func_0018EB30(MnuRpk *, unsigned char *);
 void func_0018EBA4(MnuRpk *, unsigned char *, unsigned char *, int);
-int func_0018EC58(MnuRpk *, unsigned char *);
+int func_0018EC58(MnuRpk *, const char *theText);   // the text's width in pixels
 void func_0018ED44(MnuRpk *, MnuSprElem *, unsigned char *, int, int);
 int func_0018EF40(MnuRpk *, int);
 void func_0018EFF0(MnuRpk *, int);

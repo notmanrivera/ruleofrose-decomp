@@ -1100,8 +1100,9 @@ extern "C" void func_0018EBA4(MnuRpk *arg0, unsigned char *arg1, unsigned char *
     *arg2 = 0;
 }
 
-extern "C" int func_0018EC58(MnuRpk *arg0, unsigned char *arg1)
+extern "C" int func_0018EC58(MnuRpk *arg0, const char *theText)
 {
+    const unsigned char *arg1 = (const unsigned char *)theText;
     int width = 0;
 
     while (*arg1 != 0) {

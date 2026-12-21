@@ -647,9 +647,8 @@ extern "C" int func_001BC760()
     return r;
 }
 
-static inline void *gamUnq_BC790(char *p) { return (void *)(p + 0x22220); }
 extern "C" int func_0018C4D8(MnuRpk *, int, int);
-extern "C" int func_0018EC58(MnuRpk *, char *);
+extern "C" int func_0018EC58(MnuRpk *, const char *theText);
 extern "C" void func_0018EBA4(MnuRpk *, unsigned char *, unsigned char *, int);
 extern "C" int func_001B1B34(MnuItemView *, int) ASM_NOTHROW;
 extern int D_002B8848;
@@ -671,13 +670,13 @@ extern "C" void func_001BC790(MnuItemView *self, int arg1)
         }
         if (item != 0xA00) {
             int id = item & 0xFFFF;
-            void *unq = gamUnq_BC790((char *)&D_007812C0);
-            func_001DC48C((GamUnqMan *)unq, id, 0xB, (int *)&str);
+            GamUnqMan *unq = D_007812C0.getUnqMan();
+            func_001DC48C(unq, id, 0xB, (int *)&str);
             if (str == 0) {
                 str = *(char **)&D_002B8848;
             }
             func_0018EC58(rpk, str);
-            func_001DC48C((GamUnqMan *)unq, id, 0xC, (int *)&str);
+            func_001DC48C(unq, id, 0xC, (int *)&str);
             if (str == 0) {
                 str = *(char **)&D_002B8848;
             }
