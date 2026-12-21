@@ -111,8 +111,8 @@ ObjStat *utlFindFirst(UtlFind *theFind)
 class WrdSrv;
 #include "unk/WrdSrv.h"
 extern "C" {
-// unk/WrdSrv: thePos in theArea, in world coordinates (theOut).
-void func_0017EB3C(WrdSrv *theWrdSrv, float *theOut, int theArea, float *thePos);
+// func_0017EB3C (thePos in theArea, in world coordinates) is declared in
+// unk/WrdSrv.h.
 // debug/mimu_debug: formats a vector's four numbers (and prints nothing).
 void func_00215BB4(float *v);
 }

@@ -79,8 +79,6 @@ extern "C" void func_001333C0(MagScene *, int, float);
 extern "C" void func_001E7414(GamTaskMan *, int, int);
 extern "C" int func_001C6C28(GamMan *);
 extern "C" void func_001DA07C(ACHRstat *);
-extern "C" void func_0017EB3C(void *, void *, int, int);
-extern "C" void func_0017EBAC(void *, void *, int, int);
 extern "C" int X_func_001D966C_v(...) asm("func_001D966C");
 extern "C" void func_001D9044(ObjStat *, int, void *);
 extern "C" void func_001D932C(ObjStat *, int, void *);
@@ -1775,10 +1773,10 @@ extern "C" void func_001DBA3C(GamMapObj *arg0, unsigned int arg1, float *arg2, i
 
     switch (arg1) {
     case 0:
-        func_0017EBAC(&D_00298EE0, arg2, arg3, func_001C6C28(&D_007812C0));
+        func_0017EBAC(&D_00298EE0, arg2, (const float *)arg3, func_001C6C28(&D_007812C0));
         return;
     case 1:
-        func_0017EB3C(&D_00298EE0, arg2, func_001C6C28(&D_007812C0), arg3);
+        func_0017EB3C(&D_00298EE0, arg2, func_001C6C28(&D_007812C0), (const float *)arg3);
         return;
     case 2:
         info = reinterpret_cast<GamTrgMapInfo *>(func_0017EA44(&D_00298EE0, func_001C6C28(&D_007812C0)));

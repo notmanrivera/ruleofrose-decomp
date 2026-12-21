@@ -35,7 +35,6 @@ extern "C" void func_00216AD0(EventTestTask *self);
 extern "C" void func_00217260(EventTestTask *self);
 extern "C" int func_00279C98(char *, const char *, ...);
 extern "C" int func_001C6C28(GamMan *);
-extern "C" void func_0017EB3C(void *, float *, int, const float *);
 extern "C" int func_00144388();
 static inline unsigned int padRepeatU(const BedPad *p) { return p->m_repeat; }
 

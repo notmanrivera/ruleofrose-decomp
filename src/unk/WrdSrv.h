@@ -181,4 +181,9 @@ extern "C" void func_0017C340(SctMap *self, float *thePos, SctCell **theCells, i
 // The room with the given id, or 0 (unk/WrdSrv.cpp).
 extern "C" WrdRoom *func_0017EA44(WrdSrv *self, int id);
 
+// theOut = theIn plus room theRoomId's origin (func_0017EB3C), or minus it
+// (func_0017EBAC); nothing when no world is loaded (unk/WrdSrv.cpp).
+extern "C" void func_0017EB3C(WrdSrv *self, float *theOut, int theRoomId, const float *theIn);
+extern "C" void func_0017EBAC(WrdSrv *self, float *theOut, const float *theIn, int theRoomId);
+
 #endif

@@ -8,7 +8,7 @@ dog/dogtexinfo	0	2	0
 emy/emy_main	8	8	0
 game/gamman	2	12	0
 game/gamsnd	4	0	0
-game/gamtrg	0	7	0
+game/gamtrg	0	5	0
 mag/maglife	1	2	0
 mag/maglifebwn	0	4	0
 mag/maglifebwnctrl	0	9	0
@@ -71,7 +71,6 @@ unk/EffLight2	4	17	0
 unk/EffMan	1	9	0
 unk/EffWater1	4	1	0
 unk/EmyOut	0	7	0
-unk/EventTestTask	0	1	0
 unk/FshMain	0	5	0
 unk/GotMain	2	2	0
 unk/GrgMain	2	5	0
@@ -94,5 +93,4 @@ unk/TskMtnMove	1	1	0
 unk/WrdSrv	4	3	0
 unk/mnuBase	2	6	0
 utl/utlbtl	0	4	0
-utl/utlfind	0	1	0
 utl/utlgame	4	11	0
