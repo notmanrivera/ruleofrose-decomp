@@ -68,16 +68,13 @@ extern "C" void X_Fire2_func_00237340(void *) asm("func_00237340");
 struct m2c_block32 { int w[8]; };
 int effRand();                        // unk/Eff0.cpp
 float effWrapAngle(float);             // unk/EffBreath2Prim.cpp
-extern char D_006FBD80[];
-extern "C" float Xfi_func_0010DA4C__8DogActor(void *) asm("func_0010DA4C__8DogActor");
+extern MagScene D_006FBD80;
 extern "C" int Xiii_func_00172934(int, int) asm("func_00172934");
-extern "C" int Xiiiff_func_0010BCC8__8DogActoriff(void *, int, float, float) asm("func_0010BCC8__8DogActoriff");
 extern "C" int func_00170158(void *, int, const char *);
 extern int D_00298E14;
 extern int D_00298E18;
 extern "C" char vtbl_7EffFog3[] asm("_vt$7EffFog3");
 extern "C" void X_dtor_4Eff0(Eff0 *, int) asm("_$_4Eff0");
-extern "C" void X___builtin_delete(void *) asm("__builtin_delete");
 extern "C" void dtor_7EffFog3(EffFog3 *, int) asm("_$_7EffFog3");
 
 extern "C" int func_001702E4(Fire1702E4Arg *arg0)
@@ -107,13 +104,13 @@ extern "C" int func_001702E4(Fire1702E4Arg *arg0)
 extern "C" void func_001703C0(Fire1702E4Arg *arg0)
 {
     float temp_f0;
-    void *temp_s0;
+    DogActor *temp_s0;
     int temp_v0;
 
-    temp_s0 = arg0->sub;
-    temp_f0 = Xfi_func_0010DA4C__8DogActor(temp_s0);
+    temp_s0 = (DogActor *)arg0->sub;
+    temp_f0 = temp_s0->func_0010DA4C();
     if (temp_f0 >= 0.0f) {
-        temp_v0 = Xiiiff_func_0010BCC8__8DogActoriff(temp_s0, -1, temp_f0, temp_f0 + 1.0f);
+        temp_v0 = temp_s0->func_0010BCC8(-1, temp_f0, temp_f0 + 1.0f);
         if (temp_v0 & 0x10000000) {
             func_00170158(arg0, 0, "Bip01 L Toe0");
         }
@@ -516,8 +513,8 @@ extern "C" void func_00172678()
     EffSpawnParam param;
     param.unk00 = 0x1A;
     param.unk08 = 0;
-    unsigned int off = 0x837E0;
-    func_00176CC8((EffMan *)(D_006FBD80 + off), (Eff0Arg *)&param);
+    MagScene *scene = &D_006FBD80;
+    func_00176CC8(scene->getEffMan(), (Eff0Arg *)&param);
 }
 
 INCLUDE_RODATA("asm/nonmatchings/unk/EffFire1", D_002F2438);
@@ -695,7 +692,7 @@ extern "C" void dtor_7EffFog3(EffFog3 *arg0, int arg1)
     D_00298E18 = 0;
     X_dtor_4Eff0(arg0, 0);
     if (arg1 & 1) {
-        return X___builtin_delete(arg0);
+        return __builtin_delete(arg0);
     }
 }
 
