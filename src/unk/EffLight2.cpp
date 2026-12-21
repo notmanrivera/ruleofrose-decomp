@@ -3,6 +3,7 @@ class DogActor;
 struct EffMan;
 #include "include_asm.h"
 #include "unk/EffLight2.h"
+#include "mw/i3dmath.h"
 #include "bed/bedmemory.h"
 #include "dog/doglightpool.h"
 #include "bed/bedpfh.h"
@@ -782,8 +783,6 @@ INCLUDE_RODATA("asm/nonmatchings/unk/EffLight2", D_002F2870);
 
 INCLUDE_RODATA("asm/nonmatchings/unk/EffLight2", D_002F2880);
 
-// NON_MATCHING: 22/306 differ, 21 edits
-#ifdef NON_MATCHING
 struct tag_I3mPosture_s;
 extern const EffVec4A8 D_002F2870;
 extern const EffVec4A8 D_002F2880;
@@ -799,8 +798,6 @@ extern "C" void func_0022F7A0(tag_I3mPosture_s *, void *, short *);
 extern "C" void func_0021A760(void *, const void *, const void *);
 extern "C" int func_0022B0D0(void *);
 extern "C" void func_00237340(float (*)[4]);
-extern "C" void func_002373D8(float *, const float *, const float *);
-extern "C" void func_002378B0(void *, void *, const void *);
 extern "C" void func_00237438(float *, const float *, const float *);
 extern "C" void func_002373A8(void *, void *, void *);
 int i3dCallLocked(void *, void *, void *, void *, void *);
@@ -876,7 +873,7 @@ extern "C" void renderPreMain__11EffGeneric1PQ24Eff011RENDERPARAM(EffGeneric1 *s
         EffMat4 *m = (EffMat4 *)self->m_unk34;
         EffCamView *cam = (EffCamView *)(D_00298E08 + 0x2AB70);
         cam->transform();
-        for (int j = 0; j < count; j++, m++) {
+        for (i = 0; i < count; i++, m++) {
             func_002373A8(&pos, &mat, m->m[3]);
             *m = cam->m_mat;
             func_00237A40(m, m, &scale);
@@ -907,9 +904,6 @@ extern "C" void renderPreMain__11EffGeneric1PQ24Eff011RENDERPARAM(EffGeneric1 *s
         *func_0022AC08(func_0022B0E8(item, i)) = savedUser[i];
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/unk/EffLight2", renderPreMain__11EffGeneric1PQ24Eff011RENDERPARAM);
-#endif
 
 extern "C" void func_001749FC(EffGeneric1 *self, EffGenericTrack *track, float *out)
 {
