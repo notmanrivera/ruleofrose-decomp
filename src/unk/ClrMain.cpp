@@ -263,27 +263,27 @@ extern "C" void ClrMain__vfunc_07(ClrMain *self)
     out = (EmyOut *)__builtin_new(0x100);
     __6EmyOutiPvP7EmyMain(out, self->m_id, self->m_objStat, self);
     out->m_vtbl = &_vt$10ClrOutMove;
-    ((EmyOut **)self->m_outs)[1] = out;
+    self->m_outs[1] = out;
 
     out = (EmyOut *)__builtin_new(0x19C);
     __6EmyOutiPvP7EmyMain(out, self->m_id, self->m_objStat, self);
     out->m_vtbl = &_vt$9ClrOutAtk;
-    ((EmyOut **)self->m_outs)[2] = out;
+    self->m_outs[2] = out;
 
     out = (EmyOut *)__builtin_new(0xE0);
     __6EmyOutiPvP7EmyMain(out, self->m_id, self->m_objStat, self);
     out->m_vtbl = &_vt$8ClrOutUp;
-    ((EmyOut **)self->m_outs)[3] = out;
+    self->m_outs[3] = out;
 
     out = (EmyOut *)__builtin_new(0xB0);
     __6EmyOutiPvP7EmyMain(out, self->m_id, self->m_objStat, self);
     out->m_vtbl = &_vt$13ClrOutDeathUp;
-    ((EmyOut **)self->m_outs)[4] = out;
+    self->m_outs[4] = out;
 
     out = (EmyOut *)__builtin_new(0xE0);
     __6EmyOutiPvP7EmyMain(out, self->m_id, self->m_objStat, self);
     out->m_vtbl = &_vt$8ClrOutUp;
-    ((EmyOut **)self->m_outs)[5] = out;
+    self->m_outs[5] = out;
 
     self->m_dmgCursor = 0;
     for (i = 0; i < 0x40; i++) {
