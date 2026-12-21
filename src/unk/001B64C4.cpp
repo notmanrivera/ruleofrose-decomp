@@ -11,7 +11,6 @@ int cmpU16(unsigned short *, unsigned short *);   // unk/001BE2CC.cpp
 extern int D_002B8870;
 // Translated mechanically from m2c drafts: only what matches byte for byte.
 
-extern "C" int func_001C9198(GamMan *, GamItemStock);
 extern "C" void func_0018F0EC(MnuRpk *, int, int, int);
 extern "C" int func_001B070C(MnuItemView *, int, int);
 extern "C" int c64_func_001AF5E0(MnuItemView *) ASM_NOTHROW asm("func_001AF5E0");

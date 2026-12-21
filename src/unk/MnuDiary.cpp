@@ -26,8 +26,9 @@ static inline GamUnqMan *gamUnq()
 // Unmangled game functions, now declared under their own names.
 extern "C" void func_00192BA4(MnuBase *, int, int, int, int, int);
 extern "C" int func_001D83D0(GamMan *, int, int, int);
-extern "C" int func_001C9198(void *, GamItem);
-extern "C" void func_001C812C(void *, int, GamItem *);
+// The real parameter is a GamItemStock (game/gamman.h); a GamItem, which
+// has no operator=, keeps func_0019BEB0's copy as the game has it.
+extern "C" int func_001C9198_item(GamMan *, GamItem) asm("func_001C9198");
 extern "C" void func_0019B020(MnuStock *, int);
 extern "C" void func_0019B384(MnuStock *, int);
 extern "C" void func_0019BD6C(MnuStock *);
@@ -1792,7 +1793,7 @@ extern "C" int func_0019BEB0(MnuStock *arg0, int arg1, int arg2) {
     if (p1110->m_uid == 0xA00) {
         GamItem *p1510 = arg0->m_haveItems[arg1];
         if (p1510->m_uid != 0xA00) {
-            func_001C9198(&D_007812C0, *p1510);
+            func_001C9198_item(&D_007812C0, *p1510);
             ret = 1;
             func_001C8214(&D_007812C0, arg1);
         }
@@ -1801,7 +1802,7 @@ extern "C" int func_0019BEB0(MnuStock *arg0, int arg1, int arg2) {
         GamItem *p1510 = arg0->m_haveItems[arg1];
         if (p1510->m_uid != 0xA00) {
             if (p1110->m_uid != p1510->m_uid) {
-                func_001C9198(&D_007812C0, *p1510);
+                func_001C9198_item(&D_007812C0, *p1510);
                 func_001C8214(&D_007812C0, arg1);
             }
         }

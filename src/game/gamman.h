@@ -466,7 +466,12 @@ extern "C" void func_001C6A40(GamMan *self, unsigned int flags);
 // func_001C5BF4 with 1 or 2 (nothing for -2..0 and 0x10005..0x10007).
 extern "C" void func_001C5E1C(GamMan *self, int theEvent);
 extern "C" void func_001CB490(GamMan *self, int kind, void *data);
+// Puts *item in slot index of the items in hand.
+extern "C" void func_001C812C(GamMan *self, int index, const GamItem *item);
 extern "C" void func_001C8214(GamMan *self, int);
+// Adds theItem to the stock (piled on one with the same uid when its record
+// allows, up to 99); 1 when the stock is full.
+extern "C" int func_001C9198(GamMan *self, GamItemStock theItem);
 extern "C" int func_001C94D8(GamMan *self, unsigned short theUID, int theOne);
 extern "C" void func_001CB5D8(GamMan *self, int kind, void *data);
 
