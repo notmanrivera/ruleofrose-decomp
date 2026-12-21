@@ -135,12 +135,11 @@ extern int _vt$14EffBloodSpray1;
 extern int _vt$14EffBloodSpray2;
 extern int _vt$6EffBg1;
 extern "C" char _vt$13EffBloodStay3[];
-#define M2C_FIELD(expr, type, offset) (*(type)((char *)(expr) + (offset)))
 // Translated mechanically from m2c drafts: only what matches byte for byte.
 extern MagScene *D_00298E08;
 extern int D_00308050;
 extern I3dRenderNode *D_008282A0[];
-extern int D_00828378;
+extern unsigned char D_00828378[256];   // effRand's shuffled byte table
 extern float D_002F1ED0;
 extern "C" int func_00163EA0(EmyManager *, int, int);
 extern "C" unsigned long long *func_0016CCB8(EffBloodStay1 *, void *);
@@ -303,7 +302,7 @@ extern "C" void func_0016AC84()
     do {
         int step = i / 4;
         int r = rand();
-        unsigned char *tbl = (unsigned char *)&D_00828378;
+        unsigned char *tbl = D_00828378;
         pos = (pos + step + r % (i - step * 2)) % i;
         unsigned char *src = &buf[pos];
         *((256 - i) + tbl) = *src;
@@ -311,7 +310,7 @@ extern "C" void func_0016AC84()
         i--;
         memmove(src, src + 1, tail - 1);
     } while (i > 0);
-    ((unsigned char *)&D_00828378)[255] = buf[0];
+    D_00828378[255] = buf[0];
     D_00308050 = 0;
 }
 
@@ -324,7 +323,7 @@ int effRand()
     int d = idx - ((t >> 8) << 8);
 
     *p = d;
-    return ((unsigned char *)&D_00828378)[d];
+    return D_00828378[d];
 }
 
 extern "C" void func_0016ADD8()
