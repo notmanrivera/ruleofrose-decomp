@@ -7,6 +7,7 @@
 #include "bed/bedpfh.h"
 #include "unk/EffMan.h"
 #include "mw/i3d.h"
+#include "mw/i3dbuild.h"
 
 extern "C" int func_00170624(EffDust2 *, int);
 extern int D_007A3210;
@@ -32,15 +33,6 @@ struct EffFog3Res {
 extern Fog3Entry *X_Fog3_D_00298E18 asm("D_00298E18");
 extern "C" int func_00163BE4(void *, int);
 extern "C" int func_00163B20(EmyManager *, int);
-extern "C" int func_0021B260(int, int);
-extern "C" int func_0021B4F8(int, int);
-extern "C" int func_0021B550(int, int, int);
-extern "C" int func_0021B5A0(int, int);
-extern "C" int func_0021E428(int, void *);
-extern "C" int func_0021E488(int, void *);
-extern "C" int func_0021E5A0(int, int, int);
-extern "C" void func_0021E688(int);
-extern "C" int func_0021E690(int, void *, void *);
 
 struct EffSpawnParam {
     int unk00;
@@ -367,11 +359,11 @@ extern "C" int liveExec__8EffFire2(EffFire2 *arg0)
 }
 
 
-extern "C" void renderMain__8EffFire2PQ24Eff011RENDERPARAMPC20tag_I3dPacketEntry_sP17tag_I3dUnion128_t(EffFire2 *arg0, EffRenderParam *arg1, int arg2, int arg3)
+extern "C" void renderMain__8EffFire2PQ24Eff011RENDERPARAMPC20tag_I3dPacketEntry_sP17tag_I3dUnion128_t(EffFire2 *arg0, EffRenderParam *arg1, I3dRenderNode *arg2, unsigned long long *arg3)
 {
-    int s0 = func_0021B5A0(func_0021B550(arg3, 0x42, 0x44), arg1->m_unk08);
+    unsigned long long *s0 = func_0021B5A0(func_0021B550_i32(arg3, 0x42, 0x44), (const I3dRenderStage *)arg1->m_unk08);
     s0 = func_0021B4F8(s0, func_0021B260(arg2, 0));
-    int s1 = func_0021E5A0(s0, arg1->m_unk08, 1);
+    unsigned long long *s1 = func_0021E5A0(s0, (I3dRenderStage *)arg1->m_unk08, 1);
     unsigned int idx = (arg0->m_tick >> 2) & 3;
     unsigned int row = idx / 2;
     unsigned int col = idx - row * 2;
@@ -380,7 +372,7 @@ extern "C" void renderMain__8EffFire2PQ24Eff011RENDERPARAMPC20tag_I3dPacketEntry
     uv.u0 = (float)(int)col * 0.5f;
     uv.v1 = uv.v0 + 0.5f;
     uv.u1 = uv.u0 + 0.5f;
-    int t = func_0021E488(s1, &uv);
+    unsigned long long *t = func_0021E488(s1, &uv.u0);
     struct Color4 {
         float x, y, z, w;
         static inline Color4 make(float x, float y, float z, float w) {
@@ -393,7 +385,7 @@ extern "C" void renderMain__8EffFire2PQ24Eff011RENDERPARAMPC20tag_I3dPacketEntry
         }
     } __attribute__((aligned(8)));
     Color4 color = Color4::make(1.0f, 1.0f, 1.0f, arg0->m_alpha);
-    func_0021E688(func_0021E690(func_0021E428(t, &arg0->m_mat), arg0->m_mat.m[3], &color));
+    func_0021E688(func_0021E690(func_0021E428(t, arg0->m_mat.m), (const u_long128 *)arg0->m_mat.m[3], (const u_long128 *)&color));
 }
 
 extern "C" void updateZDepth__8EffFire2(EffFire2 *arg0)
