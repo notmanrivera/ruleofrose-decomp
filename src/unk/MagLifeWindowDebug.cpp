@@ -1,6 +1,8 @@
 #include "include_asm.h"
 #include "game/gamman.h"
 #include "mag/magsystem.h"
+#include "mag/maglifebwn.h"
+#include "unk/MagLifeWindowDebug.h"
 struct HfmRect3 { float f[8]; } __attribute__((aligned(8)));
 struct HfmObj3 {
     char pad[0x2AAE0];
@@ -22,11 +24,7 @@ static inline int check_001D19A8(int arg0, int d)
     }
     return ret;
 }
-extern "C" int func_0012A974(int, int);
-extern "C" int func_0012A9EC(int, int);
 extern int _vt$7HfmMain;
-struct MagLifeBwnCtrl;
-extern "C" void func_0012B7CC(MagLifeBwnCtrl *, int);
 extern "C" void func_00143D7C(HfmObj3 *, HfmRect3 *, int);
 struct HfmSub { u_long64 a; u_long64 b; };
 struct HfmLocal { HfmSub sub; float f[4]; };
@@ -37,17 +35,17 @@ extern "C" int func_001308BC(int);
 extern int _vt$18MagLifeWindowDebug;
 #define M2C_FIELD(expr, type, offset) (*(type)((char *)(expr) + (offset)))
 // Translated mechanically from m2c drafts: only what matches byte for byte.
-extern "C" int func_0012A6A8(...);
-extern "C" int func_0012A6CC(...);
-extern "C" int func_0012A6DC(...);
-extern "C" int func_0012A71C(...);
-extern "C" int func_0012A758(...);
-extern "C" int func_0012A808(...);
-extern "C" int func_0012A89C(...);
 extern "C" int func_0012AB18(...);
-extern "C" int func_0012BA54(...);
-extern "C" int func_00215BB4(...);
-extern int D_006FBD80;
+extern "C" int func_0012BA54(MagLifePC *self);
+extern "C" void func_00215BB4(float *theVec);
+extern MagScene D_006FBD80;
+
+// The scene's BWN controller, which every debug hook below forwards to.
+static inline MagLifeBwnCtrl *getBwnCtrl()
+{
+    MagScene *scene = &D_006FBD80;
+    return (MagLifeBwnCtrl *)&scene->m_bwn_ctrl;
+}
 extern int D_00727AE4;
 extern int D_00727B0C;
 extern int D_00727B1C;
@@ -126,23 +124,20 @@ extern "C" void __18MagLifeWindowDebug(int arg0)
 
 extern "C" int func_00144244()
 {
-    int off = 0x2BD20;
-
-    return func_0012BA54((int)&D_006FBD80 + off);
+    return func_0012BA54((MagLifePC *)getBwnCtrl());
 }
 
+// func_0012A6A8 takes two arguments, but this hook passes its own second one
+// on as a third ($a2), which the game's code does; hence the alias.
+extern "C" void func_0012A6A8_3(MagLifeBwnCtrl *, int, int) asm("func_0012A6A8");
 extern "C" void func_0014426C(int arg0, int arg1)
 {
-    int off = 0x2BD20;
-
-    func_0012A6A8((int)&D_006FBD80 + off, arg0, arg1);
+    func_0012A6A8_3(getBwnCtrl(), arg0, arg1);
 }
 
 extern "C" int func_001442A4()
 {
-    int off = 0x2BD20;
-
-    return func_0012A6CC((int)&D_006FBD80 + off);
+    return func_0012A6CC(getBwnCtrl());
 }
 
 extern "C" void func_001442CC(void) {
@@ -156,26 +151,20 @@ extern "C" int func_001442D4()
 
 extern "C" int func_001442DC(int arg0)
 {
-    int off = 0x2BD20;
-
-    return func_0012A6DC((int)&D_006FBD80 + off, arg0);
+    return func_0012A6DC(getBwnCtrl(), arg0);
 }
 
-extern "C" int func_00144308(int arg0)
+extern "C" void func_00144308(int arg0)
 {
-    int off = 0x2BD20;
-
-    return func_0012A71C((int)&D_006FBD80 + off, arg0);
+    return func_0012A71C(getBwnCtrl(), arg0);
 }
 
 extern "C" void func_00144334(int arg0)
 {
-    int off = 0x2BD20;
-
     if (arg0 != 0) {
-        return func_0012B7CC((MagLifeBwnCtrl *)((int)&D_006FBD80 + off), 0);
+        return func_0012B7CC(getBwnCtrl(), 0);
     }
-    func_0012B7CC((MagLifeBwnCtrl *)((int)&D_006FBD80 + off), 2);
+    func_0012B7CC(getBwnCtrl(), 2);
 }
 
 extern "C" int func_00144388()
@@ -186,24 +175,19 @@ extern "C" int func_00144388()
 
 extern "C" void func_00144398(int arg0)
 {
-    int off = 0x2BD20;
-
-    func_00215BB4(arg0);
-    func_0012A808((int)&D_006FBD80 + off, arg0);
+    func_00215BB4((float *)arg0);
+    func_0012A808(getBwnCtrl(), (MagBwnVec4 *)arg0);
 }
 
 extern "C" void func_001443D8(int arg0)
 {
-    int off = 0x2BD20;
-
-    func_00215BB4(arg0);
-    func_0012A89C((int)&D_006FBD80 + off, arg0);
+    func_00215BB4((float *)arg0);
+    func_0012A89C(getBwnCtrl(), (MagBwnVec4 *)arg0);
 }
 
-extern "C" void func_00144418(int arg0)
+extern "C" void func_00144418(float *arg0)
 {
-    struct { float sp0; float sp4; float sp8; float spC; } stack;
-    int off = 0x2BD20;
+    MagBwnVec4 stack;
     float zero;
     float a;
     float b;
@@ -211,22 +195,21 @@ extern "C" void func_00144418(int arg0)
 
     if (arg0 != 0) {
         zero = 0.0f;
-        stack.sp0 = stack.sp4 = stack.sp8 = zero;
-        stack.spC = 1.0f;
-        func_0012A974((int)&D_006FBD80 + off, (int)&stack);
-        a = stack.sp0;
-        b = stack.sp4;
-        c = stack.sp8;
-        M2C_FIELD(arg0, float *, 8) = c;
-        M2C_FIELD(arg0, float *, 4) = b;
-        M2C_FIELD(arg0, float *, 0) = a;
+        stack.x = stack.y = stack.z = zero;
+        stack.w = 1.0f;
+        func_0012A974(getBwnCtrl(), &stack);
+        a = stack.x;
+        b = stack.y;
+        c = stack.z;
+        arg0[2] = c;
+        arg0[1] = b;
+        arg0[0] = a;
     }
 }
 
-extern "C" void func_0014448C(int arg0)
+extern "C" void func_0014448C(float *arg0)
 {
-    struct { float sp0; float sp4; float sp8; float spC; } stack;
-    int off = 0x2BD20;
+    MagBwnVec4 stack;
     float zero;
     float a;
     float b;
@@ -234,30 +217,26 @@ extern "C" void func_0014448C(int arg0)
 
     if (arg0 != 0) {
         zero = 0.0f;
-        stack.sp0 = stack.sp4 = stack.sp8 = zero;
-        stack.spC = 1.0f;
-        func_0012A9EC((int)&D_006FBD80 + off, (int)&stack);
-        a = stack.sp0;
-        b = stack.sp4;
-        c = stack.sp8;
-        M2C_FIELD(arg0, float *, 8) = c;
-        M2C_FIELD(arg0, float *, 4) = b;
-        M2C_FIELD(arg0, float *, 0) = a;
+        stack.x = stack.y = stack.z = zero;
+        stack.w = 1.0f;
+        func_0012A9EC(getBwnCtrl(), &stack);
+        a = stack.x;
+        b = stack.y;
+        c = stack.z;
+        arg0[2] = c;
+        arg0[1] = b;
+        arg0[0] = a;
     }
 }
 
 extern "C" void func_00144500(int arg0)
 {
-    int off = 0x2BD20;
-
-    func_0012A758((int)&D_006FBD80 + off, arg0, 0, 0);
+    func_0012A758(getBwnCtrl(), arg0, 0, 0);
 }
 
 extern "C" void func_00144538()
 {
-    int off = 0x2BD20;
-
-    func_0012AB18((int)&D_006FBD80 + off);
+    func_0012AB18(getBwnCtrl());
 }
 
 extern "C" void func_00144564(void) {
@@ -270,13 +249,12 @@ extern "C" float func_0014456C()
 
 extern "C" void func_0014457C(int arg0)
 {
-    int off = 0x2BD20;
-    int addr = (int)&D_006FBD80 + off;
+    MagLifeBwnCtrl *addr = getBwnCtrl();
 
     if (arg0 != 0) {
-        return func_0012B7CC((MagLifeBwnCtrl *)addr, 1);
+        return func_0012B7CC(addr, 1);
     }
-    func_0012B7CC((MagLifeBwnCtrl *)addr, 0);
+    func_0012B7CC(addr, 0);
 }
 
 extern "C" int func_001445C8()

@@ -10,6 +10,7 @@
 #include "mag/magscenewin.h"
 #include "game/gamsnd.h"
 #include "unk/WrdSrv.h"
+#include "unk/MagLifeWindowDebug.h"
 struct NorActorSlot {
     unsigned char m_pad[0x2920];
     DogActor m_actor;
@@ -38,7 +39,6 @@ extern "C" float func_0010A650__8DogActor(void *);
 extern "C" int func_00118FEC__9MagSystem(void *);
 extern "C" int func_00119090__9MagSystem(void *);
 extern "C" int func_001442DC(int);
-extern "C" int func_00144308(int);
 extern "C" int func_00151448(EmyMain *);
 extern "C" void func_001517E0(NorOutAttack *);
 extern "C" void func_0015195C(NorOutAttack *);

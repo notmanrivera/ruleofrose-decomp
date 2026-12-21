@@ -9,6 +9,7 @@
 #include "unk/00166AD0.h"
 #include "mag/magscenewin.h"
 #include "unk/WrdSrv.h"
+#include "unk/MagLifeWindowDebug.h"
 extern "C" int func_00118FEC__9MagSystem(void *sys);
 extern "C" int func_00119090__9MagSystem(void *sys);
 static inline unsigned int HfmInRange(int n, int lo, int hi)
@@ -34,7 +35,6 @@ extern "C" int func_00145814(HfmMain *self);
 extern "C" int func_001FAC60(unsigned int kind, int oid, int a, int b, int c, unsigned int target, int d);
 struct HfmOutRide;
 extern "C" int func_001442DC(int id);
-extern "C" int func_00144308(int v);
 // This file's matched code needs int-returning func_001680A0 and func_001682B0
 // (one caller returns the $v0 they leave); unk/00166AD0.h declares them void.
 extern "C" int func_001680A0_v0(EmyOut *out, int mtn, int flg) asm("func_001680A0");
@@ -443,9 +443,7 @@ extern "C" int func_00144AA8(void)
 #ifdef NON_MATCHING
 struct HfmCmdArg;
 extern "C" short func_001034E4(int);
-extern "C" void func_0012A758(MagLifeBwnCtrl *, int, int, int);
-extern "C" void func_0012A808(MagLifeBwnCtrl *, MagBwnVec4 *);
-extern "C" void func_0012A89C(MagLifeBwnCtrl *, MagBwnVec4 *);
+#include "mag/maglifebwn.h"  // func_0012A758, func_0012A808, func_0012A89C
 extern "C" void func_0012AA70(MagLifeBwnCtrl *, const float *);
 extern "C" void func_0012AAC0(MagLifeBwnCtrl *, float);
 extern "C" void func_0012AAE8(MagLifeBwnCtrl *, float);

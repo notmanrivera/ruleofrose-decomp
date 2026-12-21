@@ -1892,8 +1892,7 @@ struct Marker_dbdf0 {
     float vec[4] __attribute__((aligned(16)));
 };
 extern "C" void Xviiiii_func_001DBB74(GamMapObj *, int, float *, float *) asm("func_001DBB74");
-extern "C" void Xvi_func_00144418(float *) asm("func_00144418");
-extern "C" void Xvi_func_0014448C(float *) asm("func_0014448C");
+#include "unk/MagLifeWindowDebug.h"
 extern "C" int func_001DBDF0(GamMapObj *arg0, int arg1, Marker_dbdf0 *arg2)
 {
     int ret = 0;
@@ -1909,8 +1908,8 @@ extern "C" int func_001DBDF0(GamMapObj *arg0, int arg1, Marker_dbdf0 *arg2)
         arg2->unk0C = v1[1];
         arg2++;
         arg2->unk04 = 2;
-        Xvi_func_00144418(v0);
-        Xvi_func_0014448C(v1);
+        func_00144418(v0);
+        func_0014448C(v1);
         Xviiiii_func_001DBB74(arg0, s1, v0, arg2->vec);
         arg2->unk0C = v1[1];
         ret = 2;

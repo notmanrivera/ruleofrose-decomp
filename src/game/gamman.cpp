@@ -30,6 +30,7 @@
 #include "unk/WrdSrv.h"
 #include "msg/msgman.h"
 #include "snd/rxmpeg.h"
+#include "unk/MagLifeWindowDebug.h"
 struct SndMan;
 extern "C" void func_00135B78(MagScene *);
 extern "C" void func_001E1FA4(GamSndMan *);
@@ -65,9 +66,7 @@ extern "C" void setPlayer__9MagSystemii(void *, int, int);
 extern "C" int func_001D544C(GamMan *, unsigned int, void *, int);
 extern "C" void func_001C6A04(GamMan *);
 extern "C" void func_001C687C(GamMan *, unsigned int);
-extern "C" int func_00144334(int);
 extern "C" int func_0011825C__9MagSystemii(void *, int, int);
-extern "C" void func_0014457C(int);
 extern "C" int func_00135E20(MagPrivateColli *, const float *, const float *);
 extern "C" void func_001D932C(ObjStat *, int, void *);
 extern "C" void func_001D5BC8(GamMan *, int, unsigned int);
@@ -307,7 +306,6 @@ extern "C" void ror_assert(const char *, int, const char *);
 extern "C" void func_001CB01C(GamMan *, int);
 extern "C" void func_001CDF5C(GamMan *, int, int);
 extern DogActor D_006FE6A0[128];
-extern "C" void func_00144500(int);
 extern MagScene D_006FBD80;
 #ifdef NON_MATCHING
 // m2c's field access, for the drafts below only.
@@ -4011,13 +4009,16 @@ extern "C" void func_001CB24C(GamMan *arg0, int arg1)
     }
 }
 
+// func_00144334 returns nothing, but func_001CB384 ends in a jump to it, as a
+// return of its value; the alias keeps that tail call.
+extern "C" int func_00144334_tail(int theOn) asm("func_00144334");
 extern "C" int func_001CB384(GamMan *arg0, int arg1)
 {
     int temp_a1;
     int temp_v0;
 
     if (arg1 == -1) {
-        return func_00144334(0);
+        return func_00144334_tail(0);
     }
     arg0->m_dogOid = arg1;
     temp_v0 = reinterpret_cast<int>(arg0->getACHRstat((unsigned int) arg1));

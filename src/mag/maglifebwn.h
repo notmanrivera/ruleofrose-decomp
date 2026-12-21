@@ -202,4 +202,17 @@ extern "C" void func_0012B788(MagLifeBwnCtrl *self, int theStep);
 extern "C" int func_0012B870(MagLifeBwnCtrl *self, int theStep);
 extern "C" void func_0012BA2C(MagLifeBwnCtrl *self, DogVector *theOut);
 
+// MagLifeBwnCtrl's calls (mag/maglifebwnctrl.cpp) that MagLifeWindowDebug and
+// HfmMain forward to.
+extern "C" void func_0012A6A8(MagLifeBwnCtrl *self, int theArg);
+extern "C" int func_0012A6CC(MagLifeBwnCtrl *self);
+extern "C" int func_0012A6DC(MagLifeBwnCtrl *self, int theArg);
+extern "C" void func_0012A71C(MagLifeBwnCtrl *self, int theArg);
+extern "C" void func_0012A758(MagLifeBwnCtrl *self, int theA, int theB, int theC);
+extern "C" void func_0012A808(MagLifeBwnCtrl *self, MagBwnVec4 *theVec);
+extern "C" void func_0012A89C(MagLifeBwnCtrl *self, MagBwnVec4 *theVec);
+extern "C" void func_0012A974(MagLifeBwnCtrl *self, MagBwnVec4 *theOut);
+extern "C" void func_0012A9EC(MagLifeBwnCtrl *self, MagBwnVec4 *theOut);
+extern "C" void func_0012B7CC(MagLifeBwnCtrl *self, int theLevel);
+
 #endif
