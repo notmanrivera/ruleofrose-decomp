@@ -184,11 +184,11 @@ extern "C" int func_001696FC(EmyBrain *arg0, int arg1)
 
 extern "C" int func_0016976C(const float *arg0, const float *arg1)
 {
-    int *p0 = (int *)func_001D7F48(&D_007812C0, (float *)arg0, 0);
-    int *p1 = (int *)func_001D7F48(&D_007812C0, (float *)arg1, 0);
+    SctCell *p0 = func_001D7F48(&D_007812C0, (float *)arg0, 0);
+    SctCell *p1 = func_001D7F48(&D_007812C0, (float *)arg1, 0);
     if (p1 != 0 && p0 != 0) {
-        int a = *p0;
-        int b = *p1;
+        int a = p0->m_id;
+        int b = p1->m_id;
         if (a == b) {
             return 1;
         }
