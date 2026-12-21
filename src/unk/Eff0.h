@@ -13,6 +13,11 @@
 #ifndef UNK_EFF0_H
 #define UNK_EFF0_H
 
+class MagScene;
+// The scene effects run in: EffMan sets it when it starts (and clears it
+// when it stops); effects read the camera, lights and EffMan through it.
+extern MagScene *D_00298E08;
+
 struct EffVec2 {
     float x, y;
 };
@@ -61,6 +66,19 @@ struct Eff0 {
     ~Eff0();
 #endif
 }; // size 0x24
+
+class DogEntityEx;
+// Helpers every effect calls (defined in unk/Eff0.cpp and
+// unk/EffBreath2Prim.cpp).
+extern "C" {
+int init__4Eff0P7Eff0Arg(Eff0 *self, Eff0Arg *theArg);    // Eff0::init
+void func_0016AE00(EffVec3 *theColor, float theDepth);      // the scene's fog applied to theColor at theDepth
+void func_0016FD4C(float (*theMat)[4], float theRot);       // theMat rotated around Z
+float func_0016FF18(DogEntityEx *theCamera, const void *thePos);   // depth of thePos along theCamera's view
+void func_0016FF78(float *theOut, const float *theFrom, const float *theTo, float theDist);  // theFrom moved theDist towards theTo
+short *func_0016FFEC(void *theRoot, void *theMotion);
+void *func_001700B0(void *theList, const char *theName, int *theIndex);  // first material whose name contains theName
+}
 
 struct EffBloodSpray1Particle {
     EffVec3 m_pos;                      // +0x00

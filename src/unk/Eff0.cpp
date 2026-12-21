@@ -59,7 +59,6 @@ struct EffBg1MatItem {
     unsigned char m_pad00[0x18];        // +0x00
     const char *m_name;                 // +0x18
 };
-extern "C" void *func_001700B0(void *, const void *, int *);
 extern "C" int func_0022AAB8(void *);
 extern "C" int strcasecmp(const char *, const char *);
 extern "C" void func_00139568(MagScene *, const char *, const char *);
@@ -144,7 +143,6 @@ struct Obj_E65C {
     unsigned char pad3C[0x14];
     Sub50_E65C *sub;
 };
-extern "C" float func_0016FF18(void *, void *);
 extern "C" char _vt$4Eff0[];
 extern int _vt$14EffBloodSpray1;
 extern int _vt$14EffBloodSpray2;
@@ -558,7 +556,7 @@ extern "C" void renderPreMain__6EffBg1PQ24Eff011RENDERPARAM(EffGeneric1 *arg0, E
 
 extern "C" void func_0016B50C(EffGeneric1 *self, EffBg1TexTrack *track)
 {
-    void *mat = func_001700B0(self->m_buf24 + 0x10, track->m_tag, 0);
+    void *mat = func_001700B0(self->m_buf24 + 0x10, (const char *)track->m_tag, 0);
     if (mat != 0) {
         unsigned short num = track->m_numKeys;
         int i = num - 1;
@@ -702,7 +700,6 @@ struct Spray08Entry { int index; float distance; };
 extern EffVec4A8 D_002F1FF0;
 extern EffVec4A8 D_002F2000;
 extern EffVec4A8 D_002F2010;
-extern "C" void func_0016FF78(void *, void *, void *, float);
 extern "C" int renderMain__14EffBloodSpray1PQ24Eff011RENDERPARAMPC20tag_I3dPacketEntry_sP17tag_I3dUnion128_t(EffBloodSpray1 *obj, EffRenderParam *render, int state, int packet)
 {
     Spray08Entry entries[9];
@@ -758,7 +755,7 @@ extern "C" int renderMain__14EffBloodSpray1PQ24Eff011RENDERPARAMPC20tag_I3dPacke
         part = &obj->m_particles[out->index];
         color.w = (float)part->m_alpha / 32768.0f;
         matrix = *(EffMat4 *)camera->m_mat;
-        func_0016FF78(matrix.m[3], part, matrix.m[3], 20.0f);
+        func_0016FF78(matrix.m[3], (const float *)part, matrix.m[3], 20.0f);
         scale.x = scale.y = part->m_rot;
         func_00237A40(&matrix, &matrix, &scale);
         j = (out->index >= 5) ? 1 : 0;
@@ -1710,7 +1707,7 @@ extern "C" int EffBreath1__vfunc_08(EffBreath1 *obj, EffRenderParam *render, int
                         j++;
                     } else {
                         int prev = (idx + 7) % 8;
-                        func_0016FF78(&pos[i], &obj->m_points[prev], &obj->m_points[idx], lens[idx] - rem);
+                        func_0016FF78((float *)&pos[i], (const float *)&obj->m_points[prev], (const float *)&obj->m_points[idx], lens[idx] - rem);
                         count++;
                         int t = obj->m_unk70 + i;
                         pos[i].y += (float)((t * t + t) / 2) * -0.0035f;

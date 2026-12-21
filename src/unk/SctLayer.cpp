@@ -103,7 +103,6 @@ extern "C" int func_0017BA54(const SctCell *arg0, const float *arg1, int arg2)
 
 // NON_MATCHING: 51/360 differ, 53 edits
 #ifdef NON_MATCHING
-extern int D_00298E08;
 extern "C" const EffVec4A8 D_002F3070;
 
 void effApplyAmbient(float *);        // unk/Eff0.cpp
@@ -118,7 +117,7 @@ extern "C" int func_0017BB50(EffWater3 *arg0, int arg1, EffWater3Entry *arg2)
     EffVec4A8 color = { arg0->m_unk44, arg0->m_unk44, arg0->m_unk44, arg0->m_unk48 };
     effApplyAmbient(&color.x);
 
-    DogEntityEx *cam = &((MagScene *)D_00298E08)->m_soundTransform;
+    DogEntityEx *cam = &D_00298E08->m_soundTransform;
     cam->transform();
 
     EffMat4 mat = *(EffMat4 *)cam->m_mat;
@@ -207,7 +206,7 @@ extern "C" int func_0017BB50(EffWater3 *arg0, int arg1, EffWater3Entry *arg2)
         EffVec4 *ripple = arg2->m_ripples;
         for (int i = 3; i >= 0; i--, ripple++) {
             scale.x = scale.y = (arg0->m_unk5C * arg0->m_unk50 * ripple->y) / -3.0f;
-            DogEntityEx *cam2 = &((MagScene *)D_00298E08)->m_soundTransform;
+            DogEntityEx *cam2 = &D_00298E08->m_soundTransform;
             cam2->transform();
             func_00237A40(mat.m, cam2->m_mat, &scale.x);
             register float rx PS2_REG("$f0") = ripple->x;

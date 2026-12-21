@@ -1,4 +1,5 @@
 #include "include_asm.h"
+#include "mag/magscene.h"
 #include "unk/EffMan.h"
 #include "sdk/string.h"
 
@@ -88,7 +89,6 @@ extern "C" int func_00226C58(int, void *, int);
 extern "C" int X_getViewMatrix__9DogCamera(void *) asm("getViewMatrix__9DogCamera");
 extern "C" int X_apply__C12DogLightPoolPvifi(void *, int, int, float, int) asm("apply__C12DogLightPoolPvifi");
 
-extern int D_00298E08;
 extern int D_00298E0C;
 extern int D_006E9800;
 
@@ -127,7 +127,7 @@ extern "C" int func_00176AFC(EffMan *self, int arg1, void *arg2)
     self->m_unk1294 = -1;
     self->m_unk1298 = -1;
     self->m_queueCount = 0;
-    D_00298E08 = (int)self->m_scene;
+    D_00298E08 = (MagScene *)self->m_scene;
     D_00298E0C = arg1;
     func_0016AC84();
     func_001780C0(self);

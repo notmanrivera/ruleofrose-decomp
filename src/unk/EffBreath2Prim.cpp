@@ -1,4 +1,5 @@
 #include "include_asm.h"
+#include "mag/magscene.h"
 #include "m2c.h"
 #include "unk/EffBreath2Prim.h"
 #include "sdk/math.h"
@@ -22,7 +23,6 @@ extern "C" void func_00237A40(void *, void *, void *) throw();
 
 
 void effApplyAmbient(float *);        // unk/Eff0.cpp
-extern "C" void func_0016AE00(void *, float) throw();
 extern "C" int func_0021E428(int, void *) throw();
 extern "C" int func_0021E690(int, void *, void *) throw();
 
@@ -67,15 +67,11 @@ extern "C" void func_0013CAF0__8MagSceneii(MagScene *, int, int, int *);
 extern "C" void func_0016F80C(EffCameraAnim1 *, int);
 extern BedMemory D_006E9800;
 extern "C" int Xii_strlen(int) asm("strlen");
-extern "C" int Xiii_init__4Eff0P7Eff0Arg(Eff0 *, Eff0Arg *) asm("init__4Eff0P7Eff0Arg");
 int effRand();                        // unk/Eff0.cpp
-extern "C" float Xii_func_0016FF18(int, void *) asm("func_0016FF18");
-extern int D_00298E08;
-struct m2c_v94_10_i { char pad[148]; virtual void v1(); virtual int call(); };
 
 extern "C" int init__10EffBreath2P7Eff0Arg(EffBreath2 *arg0, EffBreath2Arg *arg1)
 {
-    if (!Xiii_init__4Eff0P7Eff0Arg(arg0, arg1)) {
+    if (!init__4Eff0P7Eff0Arg(arg0, arg1)) {
         return 0;
     }
     arg0->m_unk24 = arg1->m_unk10;
@@ -121,7 +117,7 @@ extern "C" int EffBreath2__vfunc_05(EffBreath2 *arg0)
         *(EffVec3 *)&param.m_dirX = *(EffVec3 *)&tmp;
         param.m_color = arg0->m_color;
         param.m_unk44 = arg0->m_unk48 & 1;
-        func_00176CC8((void *)(D_00298E08 + 0x837E0), &param);
+        func_00176CC8((void *)(D_00298E08->m_eff_man), &param);
     }
     if ((unsigned int)arg0->m_unk48 < (unsigned int)arg0->m_unk4C) {
         if (!(arg0->m_flags & 2)) {
@@ -133,7 +129,7 @@ extern "C" int EffBreath2__vfunc_05(EffBreath2 *arg0)
 
 extern "C" int init__14EffBreath2PrimP7Eff0Arg(EffBreath2Prim *arg0, EffBreath2PrimArg *arg1)
 {
-    if (!Xiii_init__4Eff0P7Eff0Arg(arg0, arg1)) {
+    if (!init__4Eff0P7Eff0Arg(arg0, arg1)) {
         return 0;
     }
     *(m2c_block12 *)&arg0->m_pos = *(m2c_block12 *)&arg1->m_pos;
@@ -188,7 +184,7 @@ extern "C" void EffBreath2Prim__vfunc_08(EffBreath2Prim *arg0, EffRenderParam *a
     EffMat4 mat;
     EffVec4A8 color;
     EffVec4A8 vec;
-    EffCamView *cam = (EffCamView *)(D_00298E08 + 0x2AB70);
+    EffCamView *cam = (EffCamView *)(&D_00298E08->m_soundTransform);
     cam->transform();
     mat = cam->m_mat;
     color = *(EffVec4A8 *)&arg0->m_color;
@@ -213,7 +209,7 @@ extern "C" void EffBreath2Prim__vfunc_08(EffBreath2Prim *arg0, EffRenderParam *a
     }
     func_00237A40(&mat, &mat, &vec);
     effApplyAmbient(&color.x);
-    func_0016AE00(&color, arg0->m_zDepth);
+    func_0016AE00((EffVec3 *)&color, arg0->m_zDepth);
     func_0021E688(func_0021E690(func_0021E428(pkt, &mat), &arg0->m_pos, &color));
 }
 #else
@@ -222,14 +218,14 @@ INCLUDE_ASM("asm/nonmatchings/unk/EffBreath2Prim", EffBreath2Prim__vfunc_08);
 
 extern "C" void updateZDepth__14EffBreath2Prim(EffBreath2Prim *arg0)
 {
-    arg0->m_zDepth = Xii_func_0016FF18(D_00298E08 + 0x2AB70, &arg0->m_pos);
+    arg0->m_zDepth = func_0016FF18(&D_00298E08->m_soundTransform, &arg0->m_pos);
 }
 
 // NON_MATCHING: 62/120 differ, 1 reloc differs, 44 edits
 #ifdef NON_MATCHING
 extern "C" int EffBreath2Ground__vfunc_02(EffBreath2Ground *arg0, EffBreath2GroundArg *arg1)
 {
-    if (!Xiii_init__4Eff0P7Eff0Arg(arg0, arg1)) {
+    if (!init__4Eff0P7Eff0Arg(arg0, arg1)) {
         return 0;
     }
     arg0->m_flags = (unsigned short)(arg0->m_flags | 0x10);
@@ -290,7 +286,7 @@ extern "C" void renderMain__16EffBreath2GroundPQ24Eff011RENDERPARAMPC20tag_I3dPa
     stack.sp24 = arg1;
     stack.sp10 = arg0->m_parts;
     stack.sp28 = temp_v0;
-    stack.sp14 = Xii_func_0016FF18((*(int *)&D_00298E08) + 0x2AB70, &arg0->m_x);
+    stack.sp14 = func_0016FF18(&D_00298E08->m_soundTransform, &arg0->m_x);
     do {
         int temp_v1 = arg0->m_age;
         int thresh = D_002F2298[var_s4];
@@ -340,7 +336,7 @@ extern "C" int func_0016F55C(EffBreath2Ground *arg0, Param_f55c *arg1)
     }
     color.w *= var_f2 * arg1->sp1C;
     effApplyAmbient(&color.x);
-    func_0016AE00(&color, arg1->sp14);
+    func_0016AE00((EffVec3 *)&color, arg1->sp14);
     int pkt = func_0021E428(arg1->sp28, mat);
     arg1->sp28 = pkt;
     return func_0021E690(pkt, mat[3], &color);
@@ -351,15 +347,15 @@ extern "C" int init__14EffCameraAnim1P7Eff0Arg(EffCameraAnim1 *arg0, EffCameraAn
     EffCamStub *cam;
     EffCameraAnimData *data;
 
-    if (!Xiii_init__4Eff0P7Eff0Arg(arg0, arg1)) {
+    if (!init__4Eff0P7Eff0Arg(arg0, arg1)) {
         return 0;
     }
     data = arg1->m_data;
     if (data->m_magic != 1) {
         return 0;
     }
-    cam = (EffCamStub *)((*(int *)&D_00298E08) + 0x2AB70);
-    arg0->m_savedCamId = func_0013D5AC__8MagScenePi((MagScene *)(*(int *)&D_00298E08), 0);
+    cam = (EffCamStub *)(&D_00298E08->m_soundTransform);
+    arg0->m_savedCamId = func_0013D5AC__8MagScenePi((MagScene *)D_00298E08, 0);
     arg0->m_savedPosX = cam->m_posX;
     arg0->m_savedPosY = cam->m_posY;
     arg0->m_savedPosZ = cam->m_posZ;
@@ -370,7 +366,7 @@ extern "C" int init__14EffCameraAnim1P7Eff0Arg(EffCameraAnim1 *arg0, EffCameraAn
     arg0->m_frame = 0;
     arg0->m_frameCount = data->m_frameCount;
     arg0->m_curFramePtr = (int)data + 0x10;
-    func_0013CAF0__8MagSceneii((MagScene *)(*(int *)&D_00298E08), 0, 0, 0);
+    func_0013CAF0__8MagSceneii((MagScene *)D_00298E08, 0, 0, 0);
     func_0016F80C(arg0, arg0->m_curFramePtr);
     return 1;
 }
@@ -378,8 +374,8 @@ extern "C" int init__14EffCameraAnim1P7Eff0Arg(EffCameraAnim1 *arg0, EffCameraAn
 extern "C" void func_0016F80C(EffCameraAnim1 *arg0, int arg1)
 {
     EffCamAnimFrame *frame = (EffCamAnimFrame *)arg1;
-    if (func_0013D5AC__8MagScenePi((MagScene *)(*(int *)&D_00298E08), 0) != 0) {
-        func_0013CAF0__8MagSceneii((MagScene *)(*(int *)&D_00298E08), 0, 0, 0);
+    if (func_0013D5AC__8MagScenePi((MagScene *)D_00298E08, 0) != 0) {
+        func_0013CAF0__8MagSceneii((MagScene *)D_00298E08, 0, 0, 0);
     }
     EffVec3 rot;
     {
@@ -407,7 +403,7 @@ extern "C" void func_0016F80C(EffCameraAnim1 *arg0, int arg1)
     while (rot.z >= 3.14159255f) {
         rot.z -= 6.2831851f;
     }
-    EffCamStub *cam = (EffCamStub *)((*(int *)&D_00298E08) + 0x2AB70);
+    EffCamStub *cam = (EffCamStub *)(&D_00298E08->m_soundTransform);
     cam->setPos(frame->x, frame->y, frame->z);
     setRot__9DogEntityfff(cam, rot.x, rot.y, rot.z);
     cam->m_fov = (frame->fov * 3.141593f) / 180.0f;
@@ -428,11 +424,11 @@ extern "C" int liveExec__14EffCameraAnim1(EffCameraAnim1 *arg0)
         func_0016F80C(arg0, temp_v0_2);
         return 1;
     }
-    cam = (EffCamStub *)((*(int *)&D_00298E08) + 0x2AB70);
+    cam = (EffCamStub *)(&D_00298E08->m_soundTransform);
     cam->setPos(arg0->m_savedPosX, arg0->m_savedPosY, arg0->m_savedPosZ);
     Xiifff_setRot__9DogEntityfff(cam, arg0->m_savedRotX, arg0->m_savedRotY, arg0->m_savedRotZ);
     cam->m_fov = arg0->m_savedFov;
-    func_0013CAF0__8MagSceneii((MagScene *)(*(int *)&D_00298E08), arg0->m_savedCamId, 0, 0);
+    func_0013CAF0__8MagSceneii((MagScene *)D_00298E08, arg0->m_savedCamId, 0, 0);
     return 0;
 }
 
@@ -499,12 +495,12 @@ extern "C" void func_0016FC74(float *arg0)
     func_00237390(temp_s1, temp_s1, f21);
 }
 
-extern "C" void func_0016FD4C(int arg0, float fparg0)
+extern "C" void func_0016FD4C(float (*theMat)[4], float theRot)
 {
-    float mat[16];
-    func_00237340((float (*)[4])mat);
-    func_00237848((float (*)[4])mat, (float (*)[4])mat, fparg0);
-    func_002377D0((float (*)[4])arg0, (float (*)[4])arg0, (float (*)[4])mat);
+    float mat[4][4];
+    func_00237340(mat);
+    func_00237848(mat, mat, theRot);
+    func_002377D0(theMat, theMat, mat);
 }
 
 extern "C" void func_0016FDA0(Mat4_fda0 *arg0, const EffVec4A8 *arg1)
@@ -539,22 +535,22 @@ float effWrapAngle(float fparg0)
     return fparg0;
 }
 
-extern "C" void func_0016FF18(int arg0, int arg1)
-{
-    struct { char pad0[16]; } stack;
-
-    ((m2c_v94_10_i *)(arg0))->call();
-    func_00237408((float *)&stack, (const float *)arg1, (const float *)((const void *)(arg0 + 0x30)));
-    func_00237580((const float *)(arg0 + 0x20), (const float *)&stack);
-}
-
-extern "C" void func_0016FF78(int arg0, int arg1, int arg2, float fparg0)
+extern "C" float func_0016FF18(DogEntityEx *theCamera, const void *thePos)
 {
     float v[4];
-    func_00237408(v, (const float *)arg2, (const float *)arg1);
+
+    theCamera->transform();
+    func_00237408(v, (const float *)thePos, theCamera->m_mat[3]);
+    return func_00237580(theCamera->m_mat[2], v);
+}
+
+extern "C" void func_0016FF78(float *theOut, const float *theFrom, const float *theTo, float theDist)
+{
+    float v[4];
+    func_00237408(v, theTo, theFrom);
     func_002375D8(v, v);
-    func_00237360(v, v, fparg0);
-    func_002373D8((float *)arg0, v, (const float *)arg1);
+    func_00237360(v, v, theDist);
+    func_002373D8(theOut, v, theFrom);
 }
 
 extern "C" short *func_0016FFEC(void *arg0, void *arg1)

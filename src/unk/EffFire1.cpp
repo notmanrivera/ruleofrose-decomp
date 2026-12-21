@@ -1,4 +1,5 @@
 #include "include_asm.h"
+#include "mag/magscene.h"
 #include "m2c.h"
 #include "unk/EffFire1.h"
 #include "game/gamtrg.h"
@@ -76,14 +77,10 @@ struct m2c_block32 { int w[8]; };
 int effRand();                        // unk/Eff0.cpp
 float effWrapAngle(float);             // unk/EffBreath2Prim.cpp
 extern char D_006FBD80[];
-extern "C" float func_0016FF18(int, void *);
-extern "C" int Xiii_init__4Eff0P7Eff0Arg(Eff0 *, Eff0Arg *) asm("init__4Eff0P7Eff0Arg");
 extern "C" float Xfi_func_0010DA4C__8DogActor(void *) asm("func_0010DA4C__8DogActor");
 extern "C" int Xiii_func_00172934(int, int) asm("func_00172934");
 extern "C" int Xiiiff_func_0010BCC8__8DogActoriff(void *, int, float, float) asm("func_0010BCC8__8DogActoriff");
 extern "C" int func_00170158(void *, int, const char *);
-extern "C" int X_init__4Eff0P7Eff0Arg(...) asm("init__4Eff0P7Eff0Arg");
-extern int D_00298E08;
 extern int D_00298E14;
 extern int D_00298E18;
 extern "C" char vtbl_7EffFog3[] asm("_vt$7EffFog3");
@@ -142,7 +139,7 @@ extern "C" void func_001703C0(Fire1702E4Arg *arg0)
 
 extern "C" int init__8EffDust2P7Eff0Arg(EffDust2 *arg0, EffDust2Arg *arg1)
 {
-    if (!Xiii_init__4Eff0P7Eff0Arg(arg0, arg1)) {
+    if (!init__4Eff0P7Eff0Arg(arg0, arg1)) {
         return 0;
     }
     *(m2c_block12 *)&arg0->m_pos = *(m2c_block12 *)&arg1->m_pos;
@@ -163,7 +160,7 @@ extern "C" int init__8EffDust2P7Eff0Arg(EffDust2 *arg0, EffDust2Arg *arg1)
 extern "C" int liveExec__8EffDust2(EffDust2 *self)
 {
     for (int i = 0; i < 12; i++) {
-        register int entry PS2_REG("$3") = D_00298E08;
+        register int entry PS2_REG("$3") = (int)D_00298E08;
         register int index PS2_REG("$2") = self->m_prims[i] * 4;
         entry += index;
         if (*(int *)(entry + 0x837E4) == 0) {
@@ -179,7 +176,7 @@ extern "C" int init__12EffDust2PrimP7Eff0Arg(EffDust2Prim *arg0, EffDust2PrimArg
 {
     int var_v0;
 
-    var_v0 = Xiii_init__4Eff0P7Eff0Arg(arg0, arg1);
+    var_v0 = init__4Eff0P7Eff0Arg(arg0, arg1);
     if (var_v0 != 0) {
         *(m2c_block12 *)&arg0->m_pos = *(m2c_block12 *)&arg1->m_pos;
         var_v0 = 1;
@@ -205,12 +202,12 @@ INCLUDE_ASM("asm/nonmatchings/unk/EffFire1", EffDust2Prim__vfunc_08);
 
 extern "C" void updateZDepth__12EffDust2Prim(EffDust2Prim *arg0)
 {
-    arg0->m_zDepth = func_0016FF18(D_00298E08 + 0x2AB70, &arg0->m_pos);
+    arg0->m_zDepth = func_0016FF18(&D_00298E08->m_soundTransform, &arg0->m_pos);
 }
 
 extern "C" int init__8EffFire1P7Eff0Arg(EffFire1 *arg0, EffFire1Arg *arg1)
 {
-    if (!Xiii_init__4Eff0P7Eff0Arg(arg0, arg1)) {
+    if (!init__4Eff0P7Eff0Arg(arg0, arg1)) {
         return 0;
     }
     arg0->m_pos.x = arg1->m_x;
@@ -263,7 +260,7 @@ extern "C" void updateZDepth__8EffFire1(EffFire1 *arg0)
 {
     EffVec4A8 v = arg0->m_pos;
     v.y += -1.9999999f;
-    arg0->m_zDepth = func_0016FF18(D_00298E08 + 0x2AB70, &v) - (arg0->m_scale + 10.0f);
+    arg0->m_zDepth = func_0016FF18(&D_00298E08->m_soundTransform, &v) - (arg0->m_scale + 10.0f);
 }
 
 extern "C" void liveActivateExec__8EffFire1(EffFire1 *arg0)
@@ -292,7 +289,7 @@ extern "C" void liveActivateExec__8EffFire1(EffFire1 *arg0)
 
 extern "C" int init__10EffFire1ExP7Eff0Arg(EffFire1Ex *arg0, EffFire1ExArg *arg1)
 {
-    if (!Xiii_init__4Eff0P7Eff0Arg(arg0, arg1)) {
+    if (!init__4Eff0P7Eff0Arg(arg0, arg1)) {
         return 0;
     }
     arg0->m_actor = arg1->m_actor;
@@ -344,7 +341,7 @@ extern "C" int init__8EffFire2P7Eff0Arg(EffFire2 *arg0, EffFire2Arg *arg1)
     int var_v0;
 
     void *mat = &arg0->m_mat;
-    var_v0 = Xiii_init__4Eff0P7Eff0Arg(arg0, arg1);
+    var_v0 = init__4Eff0P7Eff0Arg(arg0, arg1);
     if (var_v0 != 0) {
         EffVec4A8 v = MakeEffVec4A8(arg1->m_rotX, arg1->m_rotY, arg1->m_rotZ, 0.0f);
         X_Fire2_func_00237340(mat);
@@ -401,12 +398,12 @@ extern "C" void renderMain__8EffFire2PQ24Eff011RENDERPARAMPC20tag_I3dPacketEntry
 
 extern "C" void updateZDepth__8EffFire2(EffFire2 *arg0)
 {
-    arg0->m_zDepth = func_0016FF18(D_00298E08 + 0x2AB70, arg0->m_mat.m[3]);
+    arg0->m_zDepth = func_0016FF18(&D_00298E08->m_soundTransform, arg0->m_mat.m[3]);
 }
 
 extern "C" int init__7EffFog1P7Eff0Arg(EffFog1 *arg0, EffFog1Arg *arg1)
 {
-    if (!Xiii_init__4Eff0P7Eff0Arg(arg0, arg1)) {
+    if (!init__4Eff0P7Eff0Arg(arg0, arg1)) {
         return 0;
     }
     arg0->m_sizeX = arg1->m_sizeX;
@@ -440,12 +437,12 @@ INCLUDE_ASM("asm/nonmatchings/unk/EffFire1", EffFog1__vfunc_08);
 
 extern "C" void updateZDepth__7EffFog1(EffFog1 *arg0)
 {
-    arg0->m_zDepth = func_0016FF18(D_00298E08 + 0x2AB70, &arg0->m_pos);
+    arg0->m_zDepth = func_0016FF18(&D_00298E08->m_soundTransform, &arg0->m_pos);
 }
 
 extern "C" int init__7EffFog2P7Eff0Arg(EffFog2 *arg0, EffFog2Arg *arg1)
 {
-    if (!Xiii_init__4Eff0P7Eff0Arg(arg0, arg1)) {
+    if (!init__4Eff0P7Eff0Arg(arg0, arg1)) {
         return 0;
     }
     arg0->m_tick = -1;
@@ -503,7 +500,7 @@ extern "C" int EffFog2__vfunc_05(EffFog2 *arg0)
         param.angle = effWrapAngle(ang);
         param.scale = arg0->m_scale;
         param.unk24 = *(m2c_block16 *)&arg0->m_color;
-        func_00176CC8((void *)(D_00298E08 + 0x837E0), &param);
+        func_00176CC8((void *)(D_00298E08->m_eff_man), &param);
     }
     return 1;
 }
@@ -519,7 +516,7 @@ INCLUDE_ASM("asm/nonmatchings/unk/EffFire1", EffFog2Prim__vfunc_08);
 
 extern "C" void updateZDepth__11EffFog2Prim(EffFog2Prim *arg0)
 {
-    arg0->m_zDepth = func_0016FF18(D_00298E08 + 0x2AB70, &arg0->m_pos);
+    arg0->m_zDepth = func_0016FF18(&D_00298E08->m_soundTransform, &arg0->m_pos);
 }
 
 extern "C" void func_00172678()
@@ -712,7 +709,7 @@ extern "C" void dtor_7EffFog3(EffFog3 *arg0, int arg1)
 
 extern "C" int init__7EffFog3P7Eff0Arg(EffFog3 *arg0, Eff0Arg *arg1)
 {
-    if (!Xiii_init__4Eff0P7Eff0Arg(arg0, arg1)) {
+    if (!init__4Eff0P7Eff0Arg(arg0, arg1)) {
         return 0;
     }
     BedPfh pfh;
@@ -746,7 +743,7 @@ extern "C" int liveExec__7EffFog3(EffFog3 *arg0)
             if (func_001727EC()) {
                 param.unk00 = 0x1C;
                 param.unk08 = 0x96;
-                func_00176CC8((void *)(D_00298E08 + 0x837E0), &param);
+                func_00176CC8((void *)(D_00298E08->m_eff_man), &param);
                 var_v0 = 0xB4;
                 goto done;
             }
@@ -754,7 +751,7 @@ extern "C" int liveExec__7EffFog3(EffFog3 *arg0)
             if (func_001726B4()) {
                 param.unk08 = 0;
                 param.unk00 = 0x1B;
-                func_00176CC8((void *)(D_00298E08 + 0x837E0), &param);
+                func_00176CC8((void *)(D_00298E08->m_eff_man), &param);
             }
         }
         var_v0 = 0x1E;
@@ -767,7 +764,7 @@ extern "C" int liveExec__7EffFog3(EffFog3 *arg0)
 
 extern "C" int init__11EffFog3DarkP7Eff0Arg(Eff0 *arg0, Eff0Arg *arg1)
 {
-    if (!Xiii_init__4Eff0P7Eff0Arg(arg0, arg1)) {
+    if (!init__4Eff0P7Eff0Arg(arg0, arg1)) {
         return 0;
     }
     if (!(D_00298E14 & 1)) {
@@ -777,9 +774,9 @@ extern "C" int init__11EffFog3DarkP7Eff0Arg(Eff0 *arg0, Eff0Arg *arg1)
     return 1;
 }
 
-extern "C" int init__13EffFog3WeakUpP7Eff0Arg()
+extern "C" int init__13EffFog3WeakUpP7Eff0Arg(Eff0 *self, Eff0Arg *theArg)
 {
-    return X_init__4Eff0P7Eff0Arg() != 0;
+    return init__4Eff0P7Eff0Arg(self, theArg) != 0;
 }
 
 

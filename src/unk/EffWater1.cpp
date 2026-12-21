@@ -1,4 +1,5 @@
 #include "include_asm.h"
+#include "mag/magscene.h"
 #include "m2c.h"
 #include "unk/EffWater1.h"
 #include "mw/i3d.h"
@@ -88,7 +89,6 @@ struct Stack8E68 {
     short unk14;
 };
 
-extern "C" void *func_0016FFEC(void *, void *);
 extern "C" int func_0021E488(int, void *);
 extern "C" int func_0021E5A0(int, int, int);
 extern "C" int func_0021B260(int, int);
@@ -98,10 +98,7 @@ extern "C" int func_0021B550(int, int, int);
 extern "C" int func_0021E688(int);
 extern "C" int func_00223290(int);
 extern "C" void __4Eff0(Eff0 *);      // unk/Eff0.cpp
-extern "C" float func_0016FF18(int, void *);
-extern "C" int init__4Eff0P7Eff0Arg(Eff0 *, Eff0Arg *);
 extern "C" void func_0017A410(EffCloud1 *);
-extern "C" void func_0016FD4C(void *, float);
 extern "C" void func_00237A40(void *, void *, void *);
 extern "C" int func_0021E428(int, void *);
 extern "C" int func_0021E690(int, void *, void *);
@@ -117,7 +114,6 @@ extern "C" int func_00178DD8(EffMuzzleFlash1 *, EffRenderParam *, int, int);
 extern "C" int func_00178E68(EffMuzzleFlash1 *, EffRenderParam *, int, int);
 extern MfVec D_002F2E70;
 extern float D_002F2FB0;
-extern int D_00298E08;
 extern "C" char _vt$9EffWater1[];
 extern "C" char _vt$10EffReload1[];
 extern "C" char _vt$9EffWater3[];
@@ -190,9 +186,9 @@ extern "C" int init__15EffMuzzleFlash1P7Eff0Arg(EffMuzzleFlash1 *arg0, EffMuzzle
     *(int *)&arg0->m_smoke.m_offsetY = 0;
     arg0->m_flash.m_angle = ((float)(rnd * 17) * 3.14159265f) / 180.0f;
     arg0->m_smoke.m_angle = ((float)(rnd * 20) * 3.14159265f) / 180.0f;
-    int id = func_0013FE64__8MagSceneii(D_00298E08, 2, 3);
+    int id = func_0013FE64__8MagSceneii((int)D_00298E08, 2, 3);
     arg0->m_lightId = id;
-    MfLightPool *pool = (MfLightPool *)(D_00298E08 + 0x2050);
+    MfLightPool *pool = (MfLightPool *)(&D_00298E08->m_light_pool);
     MfLightPoint *pt = pool->getPoint(id);
     *(MfVec *)pt->m_pos = *(MfVec *)&arg0->m_pos;
     pt->m_color[0] = pt->m_color[1] = pt->m_color[2] = pt->m_color[3] = 0.0f;
@@ -203,7 +199,7 @@ extern "C" int liveExec__15EffMuzzleFlash1(EffMuzzleFlash1 *arg0)
 {
     if (arg0->m_flash.m_alpha >= 0x100) {
         func_00178C54(arg0, &arg0->m_flash, -0x180, 20.0f);
-        MfLightPool *pool = (MfLightPool *)(D_00298E08 + 0x2050);
+        MfLightPool *pool = (MfLightPool *)(&D_00298E08->m_light_pool);
         MfLightPoint *pt = pool->getPoint(arg0->m_lightId);
         float c = (float)arg0->m_flash.m_alpha * 150.0f * (1.0f / 32768.0f);
         pt->m_color[3] = 0.0f;
@@ -211,7 +207,7 @@ extern "C" int liveExec__15EffMuzzleFlash1(EffMuzzleFlash1 *arg0)
     } else {
         int id = arg0->m_lightId;
         if (id != -1) {
-            X_freeID__12DogLightPoolii((void *)(D_00298E08 + 0x2050), 2, id);
+            X_freeID__12DogLightPoolii((void *)(&D_00298E08->m_light_pool), 2, id);
             arg0->m_lightId = -1;
         }
     }
@@ -251,9 +247,9 @@ extern "C" void renderMain__15EffMuzzleFlash1PQ24Eff011RENDERPARAMPC20tag_I3dPac
     long long hi = ((long long *)&arg0->m_pos)[1];
     ((long long *)&v)[0] = lo;
     ((long long *)&v)[1] = hi;
-    f20 = func_0016FF18(D_00298E08 + 0x2AB70, &v);
+    f20 = func_0016FF18(&D_00298E08->m_soundTransform, &v);
     ((float *)&v)[1] += arg0->m_smoke.m_offsetY;
-    f0 = func_0016FF18(D_00298E08 + 0x2AB70, &v);
+    f0 = func_0016FF18(&D_00298E08->m_soundTransform, &v);
     if (f20 < f0) {
         x = func_00178DD8(arg0, arg1, arg2, x);
         x = func_00178E68(arg0, arg1, arg2, x);
@@ -272,7 +268,7 @@ extern "C" int func_00178DD8(EffMuzzleFlash1 *arg0, EffRenderParam *arg1, int ar
         return arg3;
     }
     stack.unk08 = arg2;
-    stack.unk04 = (*(int *)&D_00298E08) + 0x2AB70;
+    stack.unk04 = (int)&D_00298E08->m_soundTransform;
     stack.unk0C = func_0021B550(arg3, 0x42, 0x44);
     stack.unk00 = &arg0->m_smoke;
     stack.unk10 = 1.0f;
@@ -289,7 +285,7 @@ extern "C" int func_00178E68(EffMuzzleFlash1 *arg0, EffRenderParam *arg1, int ar
         return arg3;
     }
     stack.unk08 = arg2;
-    stack.unk04 = (*(int *)&D_00298E08) + 0x2AB70;
+    stack.unk04 = (int)&D_00298E08->m_soundTransform;
     stack.unk0C = func_0021B550(arg3, 0x42, 0x48);
     stack.unk00 = &arg0->m_flash;
     stack.unk10 = 0;
@@ -327,7 +323,7 @@ extern "C" void func_00178EEC(EffMuzzleFlash1 *arg0, MfArg1 *arg1)
     EffMuzzleFlashLayer *p0 = arg1->unk00;
     EffVec4A8 scale = { p0->m_size, p0->m_size, 1.0f, 1.0f };
     EffVec4A8 color = { 1.0f, 1.0f, 1.0f, (float)p0->m_alpha * (1.0f / 32768.0f) };
-    func_0016FD4C(&mat, p0->m_angle);
+    func_0016FD4C((float (*)[4])&mat, p0->m_angle);
     func_00237A40(&mat, &mat, &scale);
 
     *(EffVec4A8 *)mat.m[3] = arg0->m_pos;
@@ -345,7 +341,7 @@ extern "C" void func_00178EEC(EffMuzzleFlash1 *arg0, MfArg1 *arg1)
 
 extern "C" void updateZDepth__15EffMuzzleFlash1(EffMuzzleFlash1 *arg0)
 {
-    arg0->m_zDepth = func_0016FF18(D_00298E08 + 0x2AB70, &arg0->m_pos);
+    arg0->m_zDepth = func_0016FF18(&D_00298E08->m_soundTransform, &arg0->m_pos);
 }
 
 extern "C" void func_001790E4(EffReload1 *);
@@ -398,7 +394,7 @@ extern "C" int init__10EffReload1P7Eff0Arg(EffReload1 *arg0, EffReload1Arg *arg1
     }
     temp_s2 = &arg0->m_mat;
     temp_a0 = ((EffResEntry *)arg1->m_parent)->unk30[0];
-    texInfo = (DogTexInfoStub *)((*(int *)&D_00298E08) + 0x29520);
+    texInfo = (DogTexInfoStub *)(&D_00298E08->m_tex_info);
     arg0->m_model = temp_a0;
     res = (EffResEntry *)arg1->m_parent;
     arg0->m_motion = res->unk30[res->unk50 + n - 1];
@@ -545,7 +541,7 @@ extern "C" int EffSteam1__vfunc_05(EffSteam1 *arg0)
                 param.m_fadeSpeed = fade;
                 param.m_fadeSpeed = steamFadeAtLeast(fade, 0.5f);
             }
-            func_00176CC8(((MagScene *)D_00298E08)->m_eff_man, &param);
+            func_00176CC8(D_00298E08->m_eff_man, &param);
         }
     }
     return 1;
@@ -638,7 +634,7 @@ extern "C" void EffSteam1Prim__vfunc_08(EffSteam1Prim *arg0, EffRenderParam *arg
     int q = arg1->m_unk08;
     v = D_002F2EB0;
     int s3 = X_9998_func_0021E488(X_9998_func_0021E5A0(s0, q, 1), &v);
-    SteamCam *cam = (SteamCam *)(D_00298E08 + 0x2AB70);
+    SteamCam *cam = (SteamCam *)(&D_00298E08->m_soundTransform);
     cam->transform();
     mat = cam->m_mat;
     float alpha = arg0->m_color.w * arg0->m_alpha;
@@ -660,7 +656,7 @@ INCLUDE_ASM("asm/nonmatchings/unk/EffWater1", EffSteam1Prim__vfunc_08);
 
 extern "C" void updateZDepth__13EffSteam1Prim(EffSteam1Prim *arg0)
 {
-    arg0->m_zDepth = func_0016FF18(D_00298E08 + 0x2AB70, &arg0->m_pos);
+    arg0->m_zDepth = func_0016FF18(&D_00298E08->m_soundTransform, &arg0->m_pos);
 }
 
 extern "C" int init__9EffSteam2P7Eff0Arg(EffSteam2 *arg0, EffSteam2Arg *arg1)
@@ -695,7 +691,7 @@ extern "C" int liveExec__9EffSteam2(EffSteam2 *arg0)
         param.pos[1] = y;
         int rnd = effRand();
         param.unk20 = arg0->m_alpha * (1.0 - (float)rnd / 510.0f);
-        func_00176CC8((void *)(D_00298E08 + 0x837E0), &param);
+        func_00176CC8((void *)(D_00298E08->m_eff_man), &param);
         arg0->m_wait = (effRand() * 0x1E) / 255 - 0x4C;
     } else {
         arg0->m_wait--;
@@ -746,7 +742,6 @@ extern const EffSteamQuad D_002F2ED0;
 extern const EffSteamAlphaTable D_002F2F10;
 extern const EffSteamQuad D_002F2F30;
 extern const EffSteamQuad D_002F2F70;
-extern "C" void func_0016AE00(EffVec3 *, float);
 void effApplyAmbient(float *);
 extern "C" void *func_0021DB18(void *, const EffMat4 *, int, const EffVec4A8 *,
                                const EffVec4A8 *, const EffVec4A8 *, const unsigned char *);
@@ -763,7 +758,7 @@ extern "C" void EffSteam2Prim__vfunc_08(EffSteam2Prim *arg0, EffRenderParam *arg
 
     int packet = func_0021B5A0(func_0021B550(arg3, 0x42, 0x44), arg1->m_unk08);
     packet = func_0021B4F8(packet, func_0021B260(arg2, 0));
-    DogEntityEx *cam = &((MagScene *)D_00298E08)->m_soundTransform;
+    DogEntityEx *cam = &D_00298E08->m_soundTransform;
     cam->transform();
     *(long long *)&mat.m[0][0] = *(long long *)&cam->m_mat[0][0];
     *(long long *)&mat.m[0][2] = *(long long *)&cam->m_mat[0][2];
@@ -780,7 +775,7 @@ extern "C" void EffSteam2Prim__vfunc_08(EffSteam2Prim *arg0, EffRenderParam *arg
     register long long scaleLow PS2_REG("$2") = *(long long *)&scale.x;
     *(long long *)&v.z = scaleHigh;
     *(long long *)&v.x = scaleLow;
-    func_0016FD4C(&mat, ((float)arg0->m_age + arg0->m_alpha * 100.0f) * 0.005235987f);
+    func_0016FD4C((float (*)[4])&mat, ((float)arg0->m_age + arg0->m_alpha * 100.0f) * 0.005235987f);
     func_00237A40(&mat, &mat, &v);
 
     *(EffVec4A8 *)mat.m[3] = *(EffVec4A8 *)&arg0->m_pos;
@@ -823,7 +818,7 @@ extern "C" void EffSteam2Prim__vfunc_08(EffSteam2Prim *arg0, EffRenderParam *arg
 
 extern "C" void updateZDepth__13EffSteam2Prim(EffSteam2Prim *arg0)
 {
-    arg0->m_zDepth = func_0016FF18(D_00298E08 + 0x2AB70, &arg0->m_pos);
+    arg0->m_zDepth = func_0016FF18(&D_00298E08->m_soundTransform, &arg0->m_pos);
 }
 
 extern "C" int init__9EffCloud1P7Eff0Arg(EffCloud1 *arg0, EffCloud1Arg *arg1)
@@ -926,8 +921,8 @@ extern "C" int EffCloud1__vfunc_08(EffCloud1 *arg0, EffRenderParam *arg1, int ar
         return arg3;
     }
     EffVec4A8 color = *(EffVec4A8 *)&arg0->m_color;
-    float dist = func_0016FF18((int)&((MagScene *)D_00298E08)->m_soundTransform, &arg0->m_pos);
-    EffCloudFog *fog = (EffCloudFog *)(((MagScene *)D_00298E08)->m_unk2AA90 + 0x50);
+    float dist = func_0016FF18(&D_00298E08->m_soundTransform, &arg0->m_pos);
+    EffCloudFog *fog = (EffCloudFog *)(D_00298E08->m_unk2AA90 + 0x50);
     if (fog->m_far <= dist) {
         color.w = 0.0f;
     } else if (fog->m_near < dist) {
@@ -944,7 +939,7 @@ extern "C" int EffCloud1__vfunc_08(EffCloud1 *arg0, EffRenderParam *arg1, int ar
     int q = arg1->m_unk08;
     v = D_002F2EB0;
     arg3 = func_0021E488(func_0021E5A0(arg3, q, 1), &v);
-    DogEntityEx *cam = &((MagScene *)D_00298E08)->m_soundTransform;
+    DogEntityEx *cam = &D_00298E08->m_soundTransform;
     cam->transform();
     mat = *(EffMat4 *)cam->m_mat;
     EffVec4A8 scale;
@@ -954,7 +949,7 @@ extern "C" int EffCloud1__vfunc_08(EffCloud1 *arg0, EffRenderParam *arg1, int ar
     long long low = *(long long *)&scale.x;
     *(long long *)&v.z = high;
     *(long long *)&v.x = low;
-    func_0016FD4C(&mat, effWrapAngle((float)(arg0->m_tick + arg0->m_seed) * 0.0034906578f));
+    func_0016FD4C((float (*)[4])&mat, effWrapAngle((float)(arg0->m_tick + arg0->m_seed) * 0.0034906578f));
     func_00237A40(&mat, &mat, &v);
     float alpha = color.w;
     if (arg0->m_moveDur - 60 < arg0->m_tick) {
@@ -971,7 +966,7 @@ INCLUDE_ASM("asm/nonmatchings/unk/EffWater1", EffCloud1__vfunc_08);
 
 extern "C" void updateZDepth__9EffCloud1(EffCloud1 *arg0)
 {
-    arg0->m_zDepth = func_0016FF18(D_00298E08 + 0x2AB70, &arg0->m_pos);
+    arg0->m_zDepth = func_0016FF18(&D_00298E08->m_soundTransform, &arg0->m_pos);
 }
 
 EffWater1::EffWater1()
@@ -1056,7 +1051,7 @@ extern "C" int EffWater1__vfunc_02(EffWater1 *arg0, EffWater1Arg *arg1)
         unsigned char reqStorage[sizeof(FileReadReq)] ALIGNED(16);
         BedPfh pfh;
         char path[0x40];
-        DogTexInfo *texInfo = &((MagScene *)D_00298E08)->m_tex_info;
+        DogTexInfo *texInfo = &D_00298E08->m_tex_info;
         sprintf(path, "data/eff/EFFWATER1.RPK");
         int packSize = func_001BE768(path);
         void *packBuf = D_006E9800.alloc(packSize, -1);
@@ -1378,7 +1373,7 @@ extern "C" int EffWater3__vfunc_02(EffWater3 *arg0, EffWater3Arg *arg1)
     }
 
     if (D_00298E1C == 0) {
-        Water3Rect *p = (Water3Rect *)(D_00298E08 + 0x2AB40);
+        Water3Rect *p = (Water3Rect *)((D_00298E08->m_unk2AA90 + 0xB0));
         rect = *p;
         register float old0 PS2_REG("$f10") = rect.f[0];
         register float old1 PS2_REG("$f11") = rect.f[1];

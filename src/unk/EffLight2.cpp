@@ -8,6 +8,13 @@ struct EffMan;
 #include "dog/doglightpool.h"
 #include "bed/bedpfh.h"
 #include "sdk/string.h"
+// mag/magscene.h's inline asserts name this file's D_002F2720; the code
+// before the EffMan part below still asserts with __FILE__.
+#undef ASSERT_FILE
+#define ASSERT_FILE D_002F2720
+#include "mag/magscene.h"
+#undef ASSERT_FILE
+#define ASSERT_FILE __FILE__
 
 struct EffRetSub {
     unsigned char m_pad0[8];
@@ -75,15 +82,12 @@ static inline void copyLights(EffLight3 *self, DogLightPool *pool, int group)
     }
 }
 
-extern "C" int X_init__4Eff0P7Eff0Arg(void *, void *) asm("init__4Eff0P7Eff0Arg");
 extern "C" void __4Eff0(Eff0 *);      // unk/Eff0.cpp
 extern "C" void X__$_4Eff0(void *, int) asm("_$_4Eff0");
 extern "C" void X___builtin_delete(void *) asm("__builtin_delete");
 extern "C" void X_freeID__12DogLightPoolii(void *, int, int) asm("freeID__12DogLightPoolii");
 extern "C" int X_I3rRoot__CheckIdString(int) asm("I3rRoot__CheckIdString");
 float effVecLength3(const float *);   // unk/EffBreath2Prim.cpp
-extern "C" float func_0016FF18(int, void *);
-extern "C" EffRetSub **func_001700B0(char *, float *, int *);
 extern "C" int func_001702E4(EffFoot1CheckArg *);
 extern "C" void func_001703C0(EffFoot1CheckArg *);
 extern "C" void func_001730D4(EffFoot1 *, void *);
@@ -122,9 +126,7 @@ extern "C" int func_0021E690(int, void *, void *);
 extern "C" void func_00237A40(void *, void *, void *);
 extern "C" void func_0016FDA0(void *, void *);
 void effApplyAmbient(float *);        // unk/Eff0.cpp
-extern "C" void func_0016AE00(void *, float);
 extern "C" float func_0026CB30(float, float);
-extern "C" void func_0016FF78(void *, void *, void *, float);
 extern const EffVec4A8 D_002F2760;
 extern const EffVec4A8 D_002F2770;
 extern "C" const EffVec4A8 D_002F27E0;
@@ -132,7 +134,6 @@ extern const EffVec4A8 D_002F28C0;
 extern const EffVec4A8 D_002F2A60;
 extern const EffVec4A8 D_002F2A70;
 
-extern int D_00298E08;
 extern BedMemory D_006E9800;
 extern EffFoot2State D_00828618;
 extern EffFoot2State D_00828648;
@@ -211,7 +212,7 @@ public:
 
 extern "C" int init__8EffFoot1P7Eff0Arg(EffFoot1 *self, EffFoot1Arg *arg1)
 {
-    if (X_init__4Eff0P7Eff0Arg(self, arg1) == 0) {
+    if (init__4Eff0P7Eff0Arg(self, (Eff0Arg *)arg1) == 0) {
         return 0;
     }
     for (int i = 0; i < 3; i++) {
@@ -234,7 +235,7 @@ extern "C" int init__8EffFoot1P7Eff0Arg(EffFoot1 *self, EffFoot1Arg *arg1)
 
 extern "C" int liveExec__8EffFoot1(EffFoot1 *self)
 {
-    EffPcHolder *pc = (EffPcHolder *)(D_00298E08 + 0x2ADC0);
+    EffPcHolder *pc = (EffPcHolder *)(&D_00298E08->m_pc);
     EffActorView *pcActor = pc->getActor();
     EffActorView *dog = ((EffSceneView *)D_00298E08)->getCurDog();
     if (pcActor != 0) {
@@ -274,7 +275,7 @@ extern "C" void func_001730D4(EffFoot1 *self, void *actor)
                 param.m_pos[0] = chk.m_pts[i][0];
                 param.m_pos[1] = chk.m_pts[i][1];
                 param.m_pos[2] = chk.m_pts[i][2];
-                func_00176CC8((EffMan *)(D_00298E08 + 0x837E0), (Eff0Arg *)&param);
+                func_00176CC8((EffMan *)(D_00298E08->m_eff_man), (Eff0Arg *)&param);
             }
         }
     }
@@ -282,7 +283,7 @@ extern "C" void func_001730D4(EffFoot1 *self, void *actor)
 
 extern "C" int init__12EffFoot1PrimP7Eff0Arg(EffFoot1Prim *self, EffFoot1PrimArg *arg1)
 {
-    if (X_init__4Eff0P7Eff0Arg(self, arg1) == 0) {
+    if (init__4Eff0P7Eff0Arg(self, (Eff0Arg *)arg1) == 0) {
         return 0;
     }
     self->m_pos.x = arg1->m_x;
@@ -325,7 +326,7 @@ extern "C" int renderMain__12EffFoot1PrimPQ24Eff011RENDERPARAMPC20tag_I3dPacketE
 
 extern "C" void updateZDepth__12EffFoot1Prim(EffFoot1Prim *self)
 {
-    self->m_zDepth = func_0016FF18(D_00298E08 + 0x2AB70, &self->m_pos);
+    self->m_zDepth = func_0016FF18(&D_00298E08->m_soundTransform, &self->m_pos);
 }
 
 extern "C" int func_00173380(EffFoot1Prim *self)
@@ -448,7 +449,7 @@ extern "C" int func_00173628(EffFoot1Prim *arg0, EffRenderParam *arg1, int arg2,
 
 extern "C" int init__8EffFoot2P7Eff0Arg(void *self, void *arg1)
 {
-    if (X_init__4Eff0P7Eff0Arg(self, arg1) == 0) {
+    if (init__4Eff0P7Eff0Arg((Eff0 *)self, (Eff0Arg *)arg1) == 0) {
         return 0;
     }
     D_00828648.m_unk00 = 0;
@@ -463,7 +464,7 @@ extern "C" int init__8EffFoot2P7Eff0Arg(void *self, void *arg1)
 extern "C" int liveExec__8EffFoot2(void *self)
 {
     if (D_00828648.m_unk04 > 0) {
-        EffPcHolder *pc = (EffPcHolder *)(D_00298E08 + 0x2ADC0);
+        EffPcHolder *pc = (EffPcHolder *)(&D_00298E08->m_pc);
         EffActorView *a = pc->getActor();
         if (a != 0) {
             if (a->hasRoot() && a->isInactive() == 0) {
@@ -515,7 +516,6 @@ extern "C" void func_00173840(void *self, DogActor *actor, EffFoot2State *state)
 }
 
 #define ASSERT_FILE D_002F2720
-#include "mag/magscene.h"
 #include "unk/EffMan.h"
 #include "sdk/stdio.h"
 #undef ASSERT_FILE
@@ -536,13 +536,13 @@ extern "C" void func_00173948(void *, DogActor *actor, const char *name, EffFoot
     param.m_unk20 = actor->m_rot.m_y;
     param.m_unk24 = state->m_unk08;
     param.m_delay = 0;
-    func_00176CC8((EffMan *)((MagScene *)D_00298E08)->m_eff_man, &param);
+    func_00176CC8((EffMan *)D_00298E08->m_eff_man, &param);
     --state->m_unk04;
 }
 
 extern "C" int init__12EffFoot2PrimP7Eff0Arg(EffFoot2Prim *self, EffFoot2PrimArg *arg1)
 {
-    if (X_init__4Eff0P7Eff0Arg(self, arg1) == 0) {
+    if (init__4Eff0P7Eff0Arg(self, arg1) == 0) {
         return 0;
     }
     self->m_flags |= 0x10;
@@ -597,9 +597,9 @@ extern "C" int renderMain__12EffFoot2PrimPQ24Eff011RENDERPARAMPC20tag_I3dPacketE
     vec.y = self->m_unk44 * f20;
     func_00237A40(&mat, &mat, &vec);
     *(EffVec4A8 *)mat.m[3] = *(EffVec4A8 *)&self->m_pos;
-    float dist = func_0016FF18(D_00298E08 + 0x2AB70, &self->m_pos);
+    float dist = func_0016FF18(&D_00298E08->m_soundTransform, &self->m_pos);
     effApplyAmbient(&color.x);
-    func_0016AE00(&color, dist);
+    func_0016AE00((EffVec3 *)&color, dist);
     int frame = self->m_frame;
     if (frame < 15) {
         color.w = (float)frame / 15.0f;
@@ -672,14 +672,13 @@ INCLUDE_RODATA("asm/nonmatchings/unk/EffLight2", D_002F2820);
 #ifdef NON_MATCHING
 extern "C" int strcasecmp(const char *, const char *);
 extern "C" int func_0022B350(tag_I3rRoot_s *);
-extern "C" short *func_0016FFEC(void *, void *);
 extern "C" int EffGeneric1__vfunc_02(EffGeneric1 *selfArg, EffGeneric1Arg *arg)
 {
     register EffGeneric1 *self PS2_REG("$17") = selfArg;
     int result = X_init__4Eff0P7Eff0Arg(self, arg);
     if (result != 0) {
         BedPfh pfh;
-        DogTexInfo *tex = (DogTexInfo *)(D_00298E08 + 0x29520);
+        DogTexInfo *tex = (DogTexInfo *)(&D_00298E08->m_tex_info);
         pfh.setTop(((EffGeneric1Res *)arg->m_parent)->m_pfhTop);
 
         int count = pfh.getFileSize(0);
@@ -872,7 +871,7 @@ extern "C" void renderPreMain__11EffGeneric1PQ24Eff011RENDERPARAM(EffGeneric1 *s
 
     if (self->m_data->m_flags & 4) {
         EffMat4 *m = (EffMat4 *)self->m_unk34;
-        EffCamView *cam = (EffCamView *)(D_00298E08 + 0x2AB70);
+        EffCamView *cam = (EffCamView *)(&D_00298E08->m_soundTransform);
         cam->transform();
         for (i = 0; i < count; i++, m++) {
             func_002373A8(&pos, &mat, m->m[3]);
@@ -1001,7 +1000,7 @@ extern "C" void func_00174C44(EffGeneric1 *, EffGenericChunk *)
 extern "C" void func_00174C4C(EffGeneric1 *self, float *tag, float u, float v)
 {
     int idx;
-    EffRetSub **p = func_001700B0(self->m_buf24 + 0x10, tag, &idx);
+    EffRetSub **p = (EffRetSub **)func_001700B0(self->m_buf24 + 0x10, (const char *)tag, &idx);
     if (p != 0) {
         EffVec4 *item = &self->m_uvList[idx];
         item->x = u;
@@ -1042,7 +1041,7 @@ INCLUDE_ASM("asm/nonmatchings/unk/EffLight2", func_00174D14);
 
 extern "C" int init__9EffLight1P7Eff0Arg(EffLight1 *self, EffLight1Arg *arg1)
 {
-    if (X_init__4Eff0P7Eff0Arg(self, arg1) == 0) {
+    if (init__4Eff0P7Eff0Arg(self, (Eff0Arg *)arg1) == 0) {
         return 0;
     }
     self->m_pos = arg1->m_pos;
@@ -1109,7 +1108,7 @@ extern "C" int EffLight1__vfunc_08(EffLight1 *self, EffRenderParam *arg1, int ar
     if (flags & 0x8000) {
         func_0016AE00(&color, func_0016FF18((int)&((MagScene *)D_00298E08)->m_soundTransform, &self->m_pos));
     }
-    func_0016FF78(&vec, &self->m_pos, mat.m[3], self->m_unk60);
+    func_0016FF78((float *)&vec, (const float *)&self->m_pos, mat.m[3], self->m_unk60);
     func_00237A40(&mat, &mat, &scale);
     return func_0021E688(func_0021E690(func_0021E428(s3, &mat), &vec, &color));
 }
@@ -1138,7 +1137,7 @@ extern "C" void liveActivateExec__9EffLight1(EffLight1 *self)
 
 extern "C" int init__9EffLight2P7Eff0Arg(EffLight2 *self, EffLight2Arg *arg1)
 {
-    if (X_init__4Eff0P7Eff0Arg(self, arg1) == 0) {
+    if (init__4Eff0P7Eff0Arg(self, (Eff0Arg *)arg1) == 0) {
         return 0;
     }
     self->m_pos = arg1->m_pos;
@@ -1172,7 +1171,7 @@ extern "C" int liveExec__9EffLight2(EffLight2 *self)
 extern "C" void render__9EffLight2PQ24Eff011RENDERPARAM(EffLight2Render *self, EffRenderParam *arg1)
 {
     if ((self->m_unk1C < 0) && ((self->m_flags & 0xC) != 4)) {
-        EffCamView *cam = (EffCamView *)(D_00298E08 + 0x2AB70);
+        EffCamView *cam = (EffCamView *)(&D_00298E08->m_soundTransform);
         cam->transform();
         EffMat4 mat = cam->m_mat;
         EffVec4A8 vec;
@@ -1193,7 +1192,7 @@ extern "C" int renderMain__9EffLight2PQ24Eff011RENDERPARAMPC20tag_I3dPacketEntry
     int q = arg1->m_unk08;
     EffVec4A8 vec = D_002F28C0;
     s3 = func_0021E488(func_0021E5A0(s3, q, 1), &vec);
-    EffCamView *cam = (EffCamView *)(D_00298E08 + 0x2AB70);
+    EffCamView *cam = (EffCamView *)(&D_00298E08->m_soundTransform);
     cam->transform();
     EffMat4 mat = cam->m_mat;
     func_00237A40(&mat, &mat, &self->m_unk40);
@@ -1204,7 +1203,7 @@ extern "C" int renderMain__9EffLight2PQ24Eff011RENDERPARAMPC20tag_I3dPacketEntry
     }
     vec.w = alpha;
     if (self->m_flags & 0x8000) {
-        func_0016AE00(&vec, func_0016FF18(D_00298E08 + 0x2AB70, &self->m_pos));
+        func_0016AE00((EffVec3 *)&vec, func_0016FF18(&D_00298E08->m_soundTransform, &self->m_pos));
     }
     if (self->m_flags & 8) {
         vec.w = (vec.w * (float)self->m_fade) / 5.0f;
@@ -1253,7 +1252,7 @@ extern "C" void EffLight3_dtor(EffLight3 *self, int flags)
         self->m_f350[0] = self->m_f350[1] = self->m_f350[2] = self->m_f350[3] = 1.0f;
         func_0017653C((char *)self);
         self->applyAmbient(1.0f);
-        void *pool = (void *)(D_00298E08 + 0x2050);
+        void *pool = (void *)(&D_00298E08->m_light_pool);
         for (int i = 0; i < 6; i++) {
             for (int j = 0; self->m_entries[i][j][1] != -1; j++) {
                 X_freeID__12DogLightPoolii(pool, i, self->m_entries[i][j][1]);
@@ -1270,7 +1269,7 @@ extern "C" void EffLight3_dtor(EffLight3 *self, int flags)
 #ifdef NON_MATCHING
 extern "C" int EffLight3__vfunc_02(EffLight3 *self, EffLight3Arg *arg)
 {
-    if (!X_init__4Eff0P7Eff0Arg(self, arg)) {
+    if (!init__4Eff0P7Eff0Arg(self, arg)) {
         return 0;
     }
 
@@ -1279,7 +1278,7 @@ extern "C" int EffLight3__vfunc_02(EffLight3 *self, EffLight3Arg *arg)
     self->m_f350[0] = self->m_f350[1] = self->m_f350[2] = self->m_f350[3] = 1.0f;
     self->m_f365 = self->m_f364 = 1;
 
-    DogLightPool *pool = (DogLightPool *)(D_00298E08 + 0x2050);
+    DogLightPool *pool = (DogLightPool *)(&D_00298E08->m_light_pool);
     *(DogLightAmbient *)self->m_ambColor = *getAmbient(pool, 0);
     memset(self->m_entries, -1, sizeof(self->m_entries));
 
@@ -1319,12 +1318,12 @@ INCLUDE_ASM("asm/nonmatchings/unk/EffLight2", EffLight3__vfunc_05);
 extern "C" void func_00176430(EffLight3 *self, int group)
 {
     unsigned int mask =
-        ((DogLightPool *)((MagScene *)D_00298E08)->m_light_pool)->m_set[1][group];
+        ((DogLightPool *)D_00298E08->m_light_pool)->m_set[1][group];
     int cnt = 0;
     for (int i = 0; i < 16; i++) {
         if (mask & (1 << i)) {
             self->m_entries[group][cnt][0] = i;
-            self->m_entries[group][cnt][1] = ((MagScene *)D_00298E08)->func_0013FE64(group, 2);
+            self->m_entries[group][cnt][1] = D_00298E08->func_0013FE64(group, 2);
             cnt++;
         }
     }
@@ -1367,7 +1366,7 @@ extern "C" int X_17653C_22B3D8(char *, char *) asm("func_0022B3D8");
 extern "C" void func_0017653C(char *arg0)
 {
     char buf[0x20];
-    EffSceneObj_17653C *p = (EffSceneObj_17653C *)(D_00298E08 + 0x29550);
+    EffSceneObj_17653C *p = (EffSceneObj_17653C *)((D_00298E08->m_unk29540 + 0x10));
     if (p != 0) {
         char *obj = p->f11C;
         if (obj != 0) {
@@ -1386,7 +1385,7 @@ extern "C" void func_0017653C(char *arg0)
 
 void EffLight3::applyAmbient(float theScale)
 {
-    DogLightAmbient *amb = getAmbient((DogLightPool *)(D_00298E08 + 0x2050), 0);
+    DogLightAmbient *amb = getAmbient((DogLightPool *)(&D_00298E08->m_light_pool), 0);
     amb->m_color[0] = m_ambColor[0] * theScale;
     amb->m_color[1] = m_ambColor[1] * theScale;
     amb->m_color[2] = m_ambColor[2] * theScale;
@@ -1394,7 +1393,7 @@ void EffLight3::applyAmbient(float theScale)
 
 extern "C" int init__12EffFindItem1P7Eff0Arg(EffFindItem1 *self, EffFindItem1Arg *arg1)
 {
-    int ret = X_init__4Eff0P7Eff0Arg(self, arg1);
+    int ret = init__4Eff0P7Eff0Arg(self, (Eff0Arg *)arg1);
     if (ret != 0) {
         ret = 1;
         self->m_pos.x = arg1->m_x;
@@ -1485,7 +1484,7 @@ INCLUDE_ASM("asm/nonmatchings/unk/EffLight2", EffFindItem1__vfunc_08);
 
 extern "C" void updateZDepth__12EffFindItem1(EffFindItem1 *self)
 {
-    self->m_zDepth = func_0016FF18(D_00298E08 + 0x2AB70, &self->m_pos) - self->m_zBias;
+    self->m_zDepth = func_0016FF18(&D_00298E08->m_soundTransform, &self->m_pos) - self->m_zBias;
 }
 
 INCLUDE_RODATA("asm/nonmatchings/unk/EffLight2", D_002F2A18);
