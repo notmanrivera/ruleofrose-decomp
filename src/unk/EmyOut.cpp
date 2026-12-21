@@ -52,19 +52,6 @@ static inline float wrap_angle(float a)
     return a;
 }
 #define ABS_F(x) ((x) < 0.0f ? -(x) : (x))
-struct EmySlot154 {
-    int m_unk00;
-    int m_unk04;
-    int m_unk08;
-    int m_unk0C;
-    int m_unk10;
-    int m_unk14;
-    int m_unk18;
-};
-struct EmyMain154 {
-    unsigned char m_pad00[0x154];
-    EmySlot154 m_slots[4];
-};
 
 
 struct EmyEntry24 {
@@ -190,23 +177,22 @@ extern "C" void func_00165280(EmyMain *arg0, float *arg1)
 extern "C" void func_00165398(EmyMain *self, int arg1, int arg2, int arg3)
 {
     func_00165570(self);
-    self->m_unk154 = arg1;
-    self->m_unk160 = arg2;
-    self->m_unk164 = 0;
-    self->m_unk168 = 0;
-    self->m_unk16C = func_00104394(1, arg3, 4);
+    self->m_sndSlots[0].m_unk00 = arg1;
+    self->m_sndSlots[0].m_unk0C = arg2;
+    self->m_sndSlots[0].m_unk10 = 0;
+    self->m_sndSlots[0].m_unk14 = 0;
+    self->m_sndSlots[0].m_unk18 = func_00104394(1, arg3, 4);
 }
 
 extern "C" void func_00165404(EmyMain *self, int arg1, int arg2, int arg3)
 {
-    EmyMain154 *m = (EmyMain154 *)self;
     for (int i = 0; i < 4; i++) {
-        if (m->m_slots[i].m_unk00 == 0) {
-            m->m_slots[i].m_unk00 = arg1;
-            m->m_slots[i].m_unk10 = 0;
-            m->m_slots[i].m_unk0C = arg2;
-            m->m_slots[i].m_unk14 = 0;
-            m->m_slots[i].m_unk18 = func_00104394(1, arg3, 4);
+        if (self->m_sndSlots[i].m_unk00 == 0) {
+            self->m_sndSlots[i].m_unk00 = arg1;
+            self->m_sndSlots[i].m_unk10 = 0;
+            self->m_sndSlots[i].m_unk0C = arg2;
+            self->m_sndSlots[i].m_unk14 = 0;
+            self->m_sndSlots[i].m_unk18 = func_00104394(1, arg3, 4);
             return;
         }
     }
@@ -214,41 +200,38 @@ extern "C" void func_00165404(EmyMain *self, int arg1, int arg2, int arg3)
 
 extern "C" void func_00165498(EmyMain *self, int arg1)
 {
-    EmyMain154 *m = (EmyMain154 *)self;
     for (int i = 0; i < 4; i++) {
-        if (m->m_slots[i].m_unk00 == arg1) {
-            if (m->m_slots[i].m_unk0C < 3) {
+        if (self->m_sndSlots[i].m_unk00 == arg1) {
+            if (self->m_sndSlots[i].m_unk0C < 3) {
                 func_001E5E58((GamSndMan *)(getGamSnd(&D_007812C0)), arg1, 8, 0);
             } else {
                 func_001E5660((GamSndMan *)(getGamSnd(&D_007812C0)), arg1, 8, 0);
             }
-            memset(&m->m_slots[i], 0, sizeof(EmySlot154));
+            memset(&self->m_sndSlots[i], 0, sizeof(EmySndSlot));
         }
     }
 }
 
 extern "C" void func_00165570(EmyMain *self)
 {
-    EmyMain154 *m = (EmyMain154 *)self;
     for (int i = 0; i < 4; i++) {
-        int id = m->m_slots[i].m_unk00;
+        int id = self->m_sndSlots[i].m_unk00;
         if (id != 0) {
-            if (m->m_slots[i].m_unk0C < 3) {
+            if (self->m_sndSlots[i].m_unk0C < 3) {
                 func_001E5E58((GamSndMan *)(getGamSnd(&D_007812C0)), id, 8, 0);
             } else {
                 func_001E5660((GamSndMan *)(getGamSnd(&D_007812C0)), id, 8, 0);
             }
-            memset(&m->m_slots[i], 0, sizeof(EmySlot154));
+            memset(&self->m_sndSlots[i], 0, sizeof(EmySndSlot));
         }
     }
 }
 
 extern "C" void func_00165638(EmyMain *self, int arg1)
 {
-    EmyMain154 *m = (EmyMain154 *)self;
     for (int i = 0; i < 4; i++) {
-        if (m->m_slots[i].m_unk0C == arg1) {
-            memset(&m->m_slots[i], 0, sizeof(EmySlot154));
+        if (self->m_sndSlots[i].m_unk0C == arg1) {
+            memset(&self->m_sndSlots[i], 0, sizeof(EmySndSlot));
         }
     }
 }

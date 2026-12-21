@@ -48,6 +48,19 @@ STATIC_ASSERT(sizeof(EmyBrain) == 0xA8, EmyBrain_size);
 class TskEnemyMove;                     // unk/TskEnemyMove.h
 class TskEnemyTurn;                     // unk/TskEnemyTurn.h
 
+// A sound an enemy holds (unk/EmyOut.cpp func_00165398..func_00165638):
+// stopped through GamSndMan by m_unk00, with a different call when
+// m_unk0C is 3 or more.
+struct EmySndSlot {
+    int m_unk00;                        // +0x00
+    int m_unk04;                        // +0x04
+    int m_unk08;                        // +0x08
+    int m_unk0C;                        // +0x0C
+    int m_unk10;                        // +0x10
+    int m_unk14;                        // +0x14
+    int m_unk18;                        // +0x18
+}; // size 0x1C
+
 struct EmyGroupMember {
     int m_groupNo;
     int m_unk1CC;
@@ -87,14 +100,7 @@ struct EmyMain {
     };
     unsigned char m_stateFlags[0x28];   // +0x128..+0x14F
     int m_unk150;                       // +0x150
-    int m_unk154;                       // +0x154..+0x1C3 (0x70 bytes zeroed in ctor)
-    int m_unk158;                       // +0x158
-    int m_unk15C;                       // +0x15C
-    int m_unk160;                       // +0x160
-    int m_unk164;                       // +0x164
-    int m_unk168;                       // +0x168
-    int m_unk16C;                       // +0x16C
-    unsigned char m_pad170[0x54];       // +0x170..+0x1C3
+    EmySndSlot m_sndSlots[4];           // +0x154..+0x1C3 (zeroed in ctor)
     float m_motSpeed;                     // +0x1C4
     union {
         EmyGroupMember m_groupMember;   // +0x1C8

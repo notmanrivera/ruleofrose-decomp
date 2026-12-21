@@ -851,7 +851,7 @@ extern "C" void *func_00164118(EmyMain *self, int id, int arg2, void *objStat, i
     self->m_unk1EC = 0;
     self->m_moveTask = 0;
     self->m_turnTask = 0;
-    memset(&self->m_unk154, 0, 0x70);
+    memset(self->m_sndSlots, 0, sizeof(self->m_sndSlots));
     self->m_objStat = objStat;
     if (arg6 != 0) {
         func_001DA740((ACHRstat *)objStat, 0x59, (void *)arg6);
