@@ -10,7 +10,7 @@ VU0/COP0 functions are in `notes/IMPOSSIBLE.md` instead.
 
 | edits | file | function | blocker | why here |
 |---:|---|---|---|---|
-| 1 | `unk/0020ED9C` | func_002107AC | sched: 1 edit; ee-gcc CSEs arg0<<2 across arg1!=1 branches into daddu v0,v1,0 instead of s | attempt.py: 4 tries without gain; attempt.py: 4 tries without gain; Sektor lead 200->35: build/perm_off/unk/0020ED9C/func_002107AC/out/output-35-1/source.c; Sektor lead 200->75: build/perm_off/unk/0020ED9C/func_002107AC/out/output-75-1/source.c |
+| 1 | `unk/0020ED9C` | func_002107AC | regs: gcse hoists arg0 << 2 across arg1 != 1, causing daddu $v0, $v1, $zero instead of sll | attempt.py: 4 tries without gain; attempt.py: 4 tries without gain; Sektor lead 200->35: build/perm_off/unk/0020ED9C/func_002107AC/out/output-35-1/source.c; Sektor lead 200->75: build/perm_off/unk/0020ED9C/func_002107AC/out/output-75-1/source.c |
 | 2 | `game/gamman` | func_001C6C38 | regs: andi/bnez puts flags & 0x2000 in $v1 instead of $v0 (in-place & 0x2000 drops beql) | attempt.py: 4 tries without gain; attempt.py: 4 tries without gain; skipped by 3 |
 | 2 | `game/gamman` | func_001C9C1C | regs: case 0 master volume addiu and sw use v0 instead of a0 | attempt.py: 4 tries without gain; skipped by 2 |
 | 2 | `game/gamman` | func_001CB520 | sched: GCC loads the quadword before forming the destination address (2 edits) | skipped by 3 |
@@ -180,7 +180,7 @@ VU0/COP0 functions are in `notes/IMPOSSIBLE.md` instead.
 | 20 | `unk/001693A4` | func_00169F94 | hi16: typed scene actor indexing reduces differences but the compiler retains the full sce | attempt.py: 4 tries without gain; skipped by 2 |
 | 20 | `unk/001A6830` | func_001AA248 | sched: The confirmation switch and sound call still differ in branch scheduling, with regi | attempt.py: 8 tries |
 | 20 | `unk/001A6830` | func_001ADCD8 | bnel?: D_007B2060 + 4 uses register addu and case 4 branch uses beql | Blocker commit |
-| 20 | `unk/0020ED9C` | func_00214BCC | size: 0x48 vs 0x58 (-4 insns); game emits 4 chained daddu copies of &D_007B4920[arg0] with | attempt.py: 4 tries without gain; attempt.py: 4 tries without gain; Sektor lead 535->270: build/perm_off/unk/0020ED9C/func_00214BCC/out/output-270-1/source.c |
+| 20 | `unk/0020ED9C` | func_00214BCC | size: typed ScrVmRegs access fixes D_007B4920+0x18 reloc fold but omits the 4 chained dadd | attempt.py: 4 tries without gain; attempt.py: 4 tries without gain; Sektor lead 535->270: build/perm_off/unk/0020ED9C/func_00214BCC/out/output-270-1/source.c |
 | 20 | `unk/EffFire1` | EffFog2__vfunc_05 |  | Sektor lead 155->95: build/perm_off/unk/EffFire1/EffFog2__vfunc_05/out/output-95-1/source.c; Sektor lead 155->95: build/perm_off/unk/EffFire1/EffFog2__vfunc_05/out/output-95-1/source.c |
 | 20 | `unk/FshMain` | func_001562AC | bnel: ours picks bnel with the switch's lui in the delay slot where the game has a plain b | attempt.py: 4 tries without gain |
 | 20 | `unk/TskMsgMan` | func_001EF184 |  | Sektor lead 1175->905: build/perm_off/unk/TskMsgMan/func_001EF184/out/output-905-1/source.c; Sektor lead 1175->875: build/perm_off/unk/TskMsgMan/func_001EF184/out/output-875-1/source.c |
@@ -214,7 +214,7 @@ VU0/COP0 functions are in `notes/IMPOSSIBLE.md` instead.
 | 29 | `unk/00166AD0` | func_001672E8 | sched: callee-saved regs s6/s7 swapped, early &mat hoist and duplicated tail compare (+4 i | attempt.py: 4 tries without gain |
 | 29 | `unk/DwfOutFort` | DwfOutDead__vfunc_02 | bnel: type zero branch improved but the type two join and parts flag tests still schedule  | attempt.py: 5 tries; attempt.py: 4 tries without gain; skipped by 2 |
 | 29 | `unk/TskMsgMan` | func_001F3D98 |  | Sektor lead 995->440: build/perm_off/unk/TskMsgMan/func_001F3D98/out/output-440-1/source.c |
-| 30 | `game/gamman` | func_001C621C | sched: Typed camera and scene access preserve the prior score, but the restore path still  | attempt.py: 4 tries without gain |
+| 30 | `game/gamman` | func_001C621C | sched: Typed camera and scene access preserve the prior score, but the restore path still  | attempt.py: 4 tries without gain; attempt.py: 4 tries without gain |
 | 30 | `snd/sndman` | func_00180230 | size: two identical MAX(0,MIN(avail,func_0023E240)) blocks each omit daddu ,, before jal f | attempt.py: 4 tries without gain |
 | 31 | `game/gamman` | func_001D091C | sched: edgeBottom subtractions and corners[2..3] stores schedule differently around first  | attempt.py: 8 tries; attempt.py: 4 tries without gain; skipped by 2 |
 | 31 | `unk/001BE2CC` | func_001C0534 |  | Sektor lead 1490->900: build/perm_off/unk/001BE2CC/func_001C0534/out/output-900-1/source.c |
@@ -254,13 +254,13 @@ VU0/COP0 functions are in `notes/IMPOSSIBLE.md` instead.
 | 56 | `unk/0018BD94` | func_0018ED44 | regs?: The typed Shift-JIS text renderer remains 56 edits and eight bytes short; canvas lifetime  | Blocker commit |
 | 57 | `game/gamsnd` | func_001E111C | other?: snapshot member-address preparation | Blocker commit |
 | 62 | `unk/001A6830` | func_001B2F64 | regs: arg0+4 subobject m_slots base, eq branch/nop, and D_002B6E88+0x18 reloc fold | Blocker commit |
-| 62 | `unk/0020ED9C` | func_0020F4FC |  | attempt.py: 4 tries without gain; attempt.py: 4 tries without gain |
+| 62 | `unk/0020ED9C` | func_0020F4FC | regs: $a0/ swap (&m_used vs node) and extra cross-jumping of switch cases 0/1 inlined ScrC | attempt.py: 4 tries without gain; attempt.py: 4 tries without gain |
 | 63 | `unk/MnuDiary` | func_00199714 | regs: the page animation loop allocates the counter and page pointer to different register | Blocker commit |
 | 64 | `mag/magscene2` | func_00137330 | regs: exact size 0x4C0 and 0 relocs differ; self allocates to s2 instead of s3, rotating s | Blocker commit |
+| 66 | `unk/0020ED9C` | func_00213F48 | regs: %hi swap between D_007B47D0 ($s6/$t9) and D_007B4800 ($t9/$s6) plus epilogue load/st | attempt.py: 4 tries without gain; attempt.py: 4 tries without gain |
 | 71 | `unk/TskDamage` | func_001FB084 | sched: position-copy and reaction-call setup differ, and the function is two instructions  | Blocker commit |
 | 73 | `unk/mnuBase` | func_001920C4 | sched: GCSE hoists m_sprTbl load above the flag==2 branch instead of reloading inside both | attempt.py: 4 tries without gain |
 | 75 | `mag/magscenerender` | func_0013BCC0__8MagSceneP7I3dDrawP10sceGsDBuffi | regs: exact size (0x5dc), 0 relocs differ, 75/375 differ only on $s1/$s2 swap (	his vs loo | Blocker commit |
-| 81 | `unk/0020ED9C` | func_00213F48 | sched: exact size 0x378 (+0 in all 3 blocks), 73/222 differ; D_007B47D0/D_007B4800 hi16 re | attempt.py: 4 tries without gain; attempt.py: 4 tries without gain |
 | 83 | `mw/i3d` | func_0021A270 | size: GCC folds the incremental packet cursor updates into base-relative stores and schedu | attempt.py: 4 tries without gain |
 | 95 | `unk/MnuDiary` | func_0019DCBC | size: quantity formatting and its blank-text branches compile shorter than the original. | Blocker commit |
 | 96 | `game/gamsnd` | func_001E5E58 | sched?: command dispatch load and store scheduling | Blocker commit |
