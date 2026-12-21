@@ -43,7 +43,7 @@ extern "C" void func_00140390(MagScene *arg0, MagSceneFocusAnimInfo *arg1, void 
     void *buf = D_006E9800.alloc(size, -1);
     tag_I3mPosture_s *posture = (tag_I3mPosture_s *)buf;
     int n = arg1->m_num;
-    float (*localMat)[4][4] = (float (*)[4][4])((char *)posture + n * 0x30);
+    float (*localMat)[4][4] = (float (*)[4][4])(posture + n);
     float (*modelMat)[4][4] = localMat + n;
     short *assign = (short *)(modelMat + n);
     assign[0] = arg1->m_num;
