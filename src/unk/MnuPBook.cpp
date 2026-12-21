@@ -1373,6 +1373,7 @@ extern "C" void func_001959EC(MnuMap *arg0, float *arg1)
 
 // NON_MATCHING: 2/81 differ, 2 edits: the game computes count - 2 before the
 // count > 0 test that picks the third loop's start; here they are swapped.
+// NON_MATCHING: 2/81 differ, 2 edits
 #ifdef NON_MATCHING
 extern "C" float func_00196790(MnuMap *arg0);
 extern "C" int func_00195A34(MnuMap *arg0)
@@ -1399,7 +1400,7 @@ extern "C" int func_00195A34(MnuMap *arg0)
         func_00194370(arg0, i + 2);
         i++;
     }
-    i = (count > 0) ? count - 2 : 0;
+    i = (count <= 0) ? 0 : count - 2;
     /* The game tests limit + 2 on every pass, so this loop is not one that
        the loop optimizer sees (it would move limit + 2 out of the loop). */
     goto test;
