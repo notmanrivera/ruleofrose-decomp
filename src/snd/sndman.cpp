@@ -711,7 +711,7 @@ extern "C" int func_00180168(SndMan *arg0, int arg1)
 INCLUDE_ASM("asm/nonmatchings/snd/sndman", func_00180168);
 #endif
 
-// NON_MATCHING: 5/26 differ, 5 edits
+// NON_MATCHING: 2/26 differ, 2 edits
 #ifdef NON_MATCHING
 extern "C" int func_001801C8(SndMan *arg0, int arg1)
 {
@@ -724,12 +724,14 @@ extern "C" int func_001801C8(SndMan *arg0, int arg1)
     }
     switch (p->m_unk10) {
     case 2:
-    case 5:
+    case 5: {
         if (p->m_adpcm.m_fileHandle < 0) {
             return -1;
         }
-        p->m_unk10 = 7;
+        register int st PS2_REG("$2") = 7;
+        p->m_unk10 = st;
         break;
+    }
     default:
         return -1;
     }
