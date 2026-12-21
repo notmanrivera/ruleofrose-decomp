@@ -2763,7 +2763,6 @@ extern "C" int func_00209D44()
 // NON_MATCHING: 26/391 differ, 27 edits
 #ifdef NON_MATCHING
 struct Loading9DData { float x; int mode; float z, width, height, depth, angle, pad; };
-extern int loading9DActors asm("D_006FE6A0");
 extern "C" void loading9D_func_001CFE78(...) asm("func_001CFE78");
 extern "C" void loading9D_func_001D091C(...) asm("func_001D091C");
 extern "C" void loading9D_func_001D0C64(...) asm("func_001D0C64");
@@ -2830,7 +2829,7 @@ extern "C" int func_00209D4C(unsigned int arg0, int arg1, int arg2, int arg3, in
             loading9D_func_001D1E88((int)&D_007812C0, arg5, *(float *)&stack.sp0);
             break;
         case 0x5:
-            func_001D024C(&D_007812C0, arg5, M2C_FIELD(stack.sp0, float *, 0));
+            func_001D024C(&D_007812C0, arg5, *(float *)stack.sp0);
             break;
         case 0xA:
             loading9D_func_001D1D5C((int)&D_007812C0, arg5, stack.sp0, stack.sp4);
@@ -2901,7 +2900,7 @@ extern "C" int func_00209D4C(unsigned int arg0, int arg1, int arg2, int arg3, in
             loading9D_func_001D2428((int)&D_007812C0, arg5, stack.sp0);
             break;
         case 0x2A:
-            loading9D_setBillboard__8DogModeli((int)&loading9DActors + (func_001CBE38(&D_007812C0, arg5) * 0x4D0), stack.sp0);
+            loading9D_setBillboard__8DogModeli((int)&D_006FE6A0[func_001CBE38(&D_007812C0, arg5)], stack.sp0);
             break;
         case 0x32:
             temp_s0 = (int)&D_007812C0;
@@ -2921,7 +2920,7 @@ extern "C" int func_00209D4C(unsigned int arg0, int arg1, int arg2, int arg3, in
         case 0x34:
             temp_s0_3 = (int)&D_007812C0;
             loading9D_func_001D1D5C(temp_s0_3, arg5, (int)0x18, stack.sp0);
-            if (M2C_FIELD(stack.sp0, int *, 0) == 1) {
+            if (((tagColParam::Quad *)stack.sp0)->m_type == 1) {
                 loading9D_func_001D480C(temp_s0_3, arg5);
             }
             break;
@@ -2929,8 +2928,8 @@ extern "C" int func_00209D4C(unsigned int arg0, int arg1, int arg2, int arg3, in
             output = stack.sp0;
             stack.data = *(Loading9DData *)stack.sp4;
             temp_s0_4 = (int)&D_007812C0;
-            M2C_FIELD(output, int *, 4) = 4;
-            M2C_FIELD(output, float *, 0x10) = (stack.data.width + stack.data.height + stack.data.depth) / 3.0f;
+            ((tagColParam::Quad *)output)->m_count = 4;
+            ((tagColParam::Quad *)output)->m_size = (stack.data.width + stack.data.height + stack.data.depth) / 3.0f;
             half = 0.5f;
             loading9D_func_001D1D5C(temp_s0_4, arg5, 0x18, output);
             temp_f20 = cosf(stack.data.angle);
@@ -2964,7 +2963,7 @@ extern "C" int func_00209D4C(unsigned int arg0, int arg1, int arg2, int arg3, in
             loading9D_func_001D5BC8(temp_s0_4, 0, arg5);
             break;
         case 0x36:
-            M2C_FIELD(stack.sp0, float *, 0) = loading9D_func_001D4A3C((int)&D_007812C0, arg5, 0);
+            *(float *)stack.sp0 = loading9D_func_001D4A3C((int)&D_007812C0, arg5, 0);
             break;
         case 0x37:
             func_001D080C(&D_007812C0, arg5, stack.sp0);
