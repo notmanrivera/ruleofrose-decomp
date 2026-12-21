@@ -261,7 +261,7 @@ PigMain::~PigMain()
     m_vtbl = &_vt$7PigMain;
 }
 
-extern "C" void PigMain__vfunc_04(PigMain *self)
+extern "C" void think__7PigMain(PigMain *self)
 {
     if (D_007A3208 & 0x40000) {
         self->m_unk268 = func_0015B5EC(static_cast<ObjStat *>(self->m_objStat));

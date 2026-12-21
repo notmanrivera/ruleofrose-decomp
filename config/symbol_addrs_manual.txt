@@ -2042,3 +2042,5 @@ think__7HfmMain = 0x001453C0; // type:func size:0x1A0
 think__7MrtMain = 0x0014CF58; // type:func size:0x1E4
 // name: Duet 2026-12 (ours; EmyMain slot 4: picks m_nextState while m_thinkEnable is set)
 think__7NorMain = 0x00150E58; // type:func size:0x1D4
+// name: Duet 2026-12 (ours; EmyMain slot 4: picks m_nextState while m_thinkEnable is set)
+think__7PigMain = 0x0015A5E0; // type:func size:0x4AC
