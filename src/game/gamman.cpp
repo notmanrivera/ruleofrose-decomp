@@ -1997,21 +1997,19 @@ extern "C" int func_001C6C28(GamMan *arg0)
     return arg0->m_mapNo;
 }
 
-// NON_MATCHING: 1/24 differ, 1 edits
+// NON_MATCHING: 1/24 differ, 1 edits (bnel where the game has bnez)
 #ifdef NON_MATCHING
 extern "C" int func_001C6C38(GamMan *self)
 {
-    int map = self->m_mapNo;
-    if (map != -1) {
-        register unsigned int flags PS2_REG("$2") = self->m_sysFlg2 & 0x2000;
-        if (flags != 0) {
-            return -1;
+    if (self->m_mapNo != -1) {
+        if (!(self->m_sysFlg2 & 0x2000)) {
+            WrdRoom *info = func_0017EA44(&D_00298EE0, self->m_mapNo);
+            if (info == 0) {
+                return -1;
+            }
+            return info->m_unk18[1];
         }
-        register WrdRoom *info PS2_REG("$3") = func_0017EA44(&D_00298EE0, map);
-        if (info == 0) {
-            return -1;
-        }
-        return info->m_unk18[1];
+        return -1;
     }
     return -1;
 }
