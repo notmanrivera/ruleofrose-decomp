@@ -42,7 +42,7 @@ struct S2dCineSco : public MagLife {
     MnuRpk m_rpk;                      // +0x03C
     MagSystem *m_system;               // +0x928
 
-    S2dCineSco() asm("func_00190A78");
+    S2dCineSco();
     virtual ~S2dCineSco() asm("S2dCineSco__vfunc_01");
     virtual void live() asm("S2dCineSco__vfunc_02");
     virtual const char *getName() { return 0; }
@@ -61,7 +61,7 @@ struct S2dBg : public MagLife {
     DogTexInfo *m_texInfo;              // +0x938
     unsigned int m_loadState;          // +0x93C
 
-    S2dBg() asm("func_00190F6C");
+    S2dBg();
     virtual ~S2dBg() asm("S2dBg__vfunc_01");
     virtual void live() asm("S2dBg__vfunc_02");
     virtual const char *getName() { return 0; }
@@ -84,7 +84,7 @@ struct S2dMes : public MagLife {
     int m_unk948;                      // +0x948
     int m_unk94C;                      // +0x94C
 
-    S2dMes() asm("func_00191494");
+    S2dMes();
     virtual ~S2dMes() asm("S2dMes__vfunc_01");
     virtual void live() asm("S2dMes__vfunc_02");
     virtual void render(tag_I3dRenderStage_s *) asm("S2dMes__vfunc_06");

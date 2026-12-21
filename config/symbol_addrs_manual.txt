@@ -1858,3 +1858,13 @@ open__10FileReaderPCc = 0x001BE338; // type:func
 read__10FileReaderPvi = 0x001BE38C; // type:func
 // close__10FileReader: -1 without an open file, else closes it and resets m_unk04 to -1 (func_001BE3C4); the destructor calls it
 close__10FileReader = 0x001BE414; // type:func
+
+// Task 32 (names: Duet 2026-12). Constructors and destructors that were bound
+// to their placeholder symbols with asm labels; the class names are the
+// game's own (__tf / _vt$ / linkonce symbols).
+// constructor of S2dCineSco (spr/sprtexture.cpp)
+__10S2dCineSco = 0x00190A78; // type:func size:0x5C
+// constructor of S2dBg
+__5S2dBg = 0x00190F6C; // type:func size:0x5C
+// constructor of S2dMes
+__6S2dMes = 0x00191494; // type:func size:0x68
