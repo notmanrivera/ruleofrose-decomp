@@ -88,15 +88,10 @@ extern "C" void func_0017C754(SctLayer *self)
     self->m_flags = 0;
 }
 
-// NON_MATCHING: 6/25 differ, 8 edits (prologue add/load schedule)
-#ifdef NON_MATCHING
 extern "C" int func_0017C7B0(SctLayerHeader *hdr)
 {
-    int size = sizeof(SctLayerHeader);
-    size += hdr->m_groupNum * sizeof(SctGroup);
-    size += hdr->m_areaNum * sizeof(SctArea);
-    size += hdr->m_cellNum * sizeof(SctCell);
-    SctArea *area = (SctArea *)((char *)hdr + sizeof(SctLayerHeader) + hdr->m_groupNum * sizeof(SctGroup) + hdr->m_cellNum * sizeof(SctCell));
+    int size = sizeof(SctLayerHeader) + hdr->m_groupNum * sizeof(SctGroup) + hdr->m_cellNum * sizeof(SctCell) + hdr->m_areaNum * sizeof(SctArea);
+    SctArea *area = (SctArea *)((char *)hdr + sizeof(SctLayerHeader) + hdr->m_cellNum * sizeof(SctCell) + hdr->m_groupNum * sizeof(SctGroup));
     int i;
 
     for (i = 0; i < hdr->m_areaNum; i++) {
@@ -105,9 +100,6 @@ extern "C" int func_0017C7B0(SctLayerHeader *hdr)
     }
     return size;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/unk/WrdSrv", func_0017C7B0);
-#endif
 
 void SctGroup::relocate()
 {
