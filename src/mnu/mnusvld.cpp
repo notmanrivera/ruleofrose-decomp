@@ -928,50 +928,44 @@ extern "C" int func_001A7060(int arg0)
 }
 
 
-// NON_MATCHING: 197/222 differ, 15 relocs differ (size 0x378, game 0x390), 148 edits
+// NON_MATCHING: 155/229 differ, 14 relocs differ (size 0x394, game 0x390), 37 edits
 #ifdef NON_MATCHING
-extern "C" void F7088_clear(int) asm("func_001A6BF8");
-extern "C" int F7088_count(int) asm("func_001A1C8C");
-extern "C" int F7088_atoi(const char *) asm("atoi");
-extern "C" int F7088_bcd(int) asm("func_001A7060");
-extern "C" int F7088_decimal(unsigned char) asm("func_001A7040");
-extern "C" void F7088_local(void *) asm("sceScfGetLocalTimefromRTC");
-extern "C" void func_001A7088(MnuSvld *object)
+static inline int svldYear(const McdMan *card, int idx) { unsigned short ret = 0; if (idx < card->m_dirCount) { ret = card->m_dir[idx]._Modify.Year; } return ret; }
+static inline unsigned char svldMonth(const McdMan *card, int idx) { unsigned char ret = 0; if (idx < card->m_dirCount) { ret = card->m_dir[idx]._Modify.Month; } return ret; }
+static inline unsigned char svldDay(const McdMan *card, int idx) { unsigned char ret = 0; if (idx < card->m_dirCount) { ret = card->m_dir[idx]._Modify.Day; } return ret; }
+static inline unsigned char svldHour(const McdMan *card, int idx) { unsigned char ret = 0; if (idx < card->m_dirCount) { ret = card->m_dir[idx]._Modify.Hour; } return ret; }
+static inline unsigned char svldMin(const McdMan *card, int idx) { unsigned char ret = 0; if (idx < card->m_dirCount) { ret = card->m_dir[idx]._Modify.Min; } return ret; }
+static inline unsigned char svldSec(const McdMan *card, int idx) { unsigned char ret = 0; if (idx < card->m_dirCount) { ret = card->m_dir[idx]._Modify.Sec; } return ret; }
+struct SvldClock { unsigned char stat, second, minute, hour, pad, day, month, year; };
+extern "C" int atoi(const char *);
+extern "C" void sceScfGetLocalTimefromRTC(SvldClock *);
+extern "C" void func_001A7088(MnuSvld *arg0)
 {
-    register MnuSvld *arg0 PS2_REG("$22") = object;
     int values[5];
     char digits[3];
-    unsigned char rtc[8];
-    F7088_clear((int)arg0);
-    if (F7088_count((int)arg0) > 0) {
-        int i = 0;
-loop_7088:
-        McdMan *card = &arg0->m_mcd.m_card;
-        if (i < F7088_count((int)arg0)) {
-
-            char *name = (char *)card->m_dir[i].EntryName;
-            if (i >= card->m_dirCount) name = 0;
+    SvldClock rtc;
+    func_001A6BF8(arg0);
+    if (func_001A1C8C(&arg0->m_mcd) > 0) {
+        for (int i = 0; i < func_001A1C8C(&arg0->m_mcd); i++) {
+            const char *name = ((const MnuMcd &)arg0->m_mcd).m_card.getName(i);
             if (name[0] == 'd' && name[1] == 't') {
-                char *p = name;
                 int error = 0;
                 int n = 0;
-                int *out = values;
-                do {
-                    char a = p[2];
-                    digits[0] = a;
-                    char b = p[3];
-                    p += 2;
+                for (; n < 5; n++) {
+                    digits[0] = name[n * 2 + 2];
+                    digits[1] = name[n * 2 + 3];
                     digits[2] = 0;
-                    digits[1] = b;
-                    if (a == '_' || b == '_') error = 1;
-                    else {
-                        int value = F7088_atoi(digits);
-                        if (value < 0) { error = 1; break; }
-                        *out = value;
+                    if (digits[0] == '_' || digits[1] == '_') {
+                        error = 1;
+                    } else {
+                        int value = atoi(digits);
+                        if (value < 0) {
+                            error = 1;
+                            break;
+                        }
+                        values[n] = value;
                     }
-                    n++;
-                    out++;
-                } while (n < 5);
+                }
                 if (error != 1 && values[0] >= 0) {
                     if (values[0] < arg0->m_slotMax) {
                         arg0->m_slots[values[0]].m_status = values[1] / 10;
@@ -979,47 +973,29 @@ loop_7088:
                         arg0->m_slots[values[0]].m_chapter = values[2];
                         arg0->m_slots[values[0]].m_hours = values[3];
                         arg0->m_slots[values[0]].m_minutes = values[4];
-                        unsigned short year = 0;
-                        if (i < card->m_dirCount) year = card->m_dir[i]._Modify.Year;
-                        rtc[7] = F7088_bcd(year < 2000 ? year : year - 2000);
-                        unsigned char v0 = 0;
-                        if (i < card->m_dirCount) v0 = card->m_dir[i]._Modify.Month;
-                        rtc[6] = F7088_bcd(v0);
-
-                        unsigned char v1 = 0;
-                        if (i < card->m_dirCount) v1 = card->m_dir[i]._Modify.Day;
-                        rtc[5] = F7088_bcd(v1);
-
-                        unsigned char v2 = 0;
-                        if (i < card->m_dirCount) v2 = card->m_dir[i]._Modify.Hour;
-                        rtc[3] = F7088_bcd(v2);
-
-                        unsigned char v3 = 0;
-                        if (i < card->m_dirCount) v3 = card->m_dir[i]._Modify.Min;
-                        rtc[2] = F7088_bcd(v3);
-
-                        unsigned char v4 = 0;
-                        if (i < card->m_dirCount) v4 = card->m_dir[i]._Modify.Sec;
-                        rtc[1] = F7088_bcd(v4);
-                        F7088_local(rtc);
-                        int y = F7088_decimal(rtc[7]);
-                        int m = F7088_decimal(rtc[6]);
-                        int d = F7088_decimal(rtc[5]);
-                        int h = F7088_decimal(rtc[3]);
-                        int min = F7088_decimal(rtc[2]);
-                        int sec = F7088_decimal(rtc[1]);
-                        MnuSvldSlot *slot = &arg0->m_slots[values[0]];
-                        slot->m_year = y;
-                        slot->m_month = m;
-                        slot->m_day = d;
-                        slot->m_hour = h;
-                        slot->m_min = min;
-                        slot->m_sec = sec;
+                        int y = svldYear(&arg0->m_mcd.m_card, i);
+                        rtc.year = func_001A7060(y < 2000 ? y : y - 2000);
+                        rtc.month = func_001A7060(svldMonth(&arg0->m_mcd.m_card, i));
+                        rtc.day = func_001A7060(svldDay(&arg0->m_mcd.m_card, i));
+                        rtc.hour = func_001A7060(svldHour(&arg0->m_mcd.m_card, i));
+                        rtc.minute = func_001A7060(svldMin(&arg0->m_mcd.m_card, i));
+                        rtc.second = func_001A7060(svldSec(&arg0->m_mcd.m_card, i));
+                        sceScfGetLocalTimefromRTC(&rtc);
+                        int year = func_001A7040(rtc.year);
+                        int month = func_001A7040(rtc.month);
+                        int day = func_001A7040(rtc.day);
+                        int hour = func_001A7040(rtc.hour);
+                        int min = func_001A7040(rtc.minute);
+                        int sec = func_001A7040(rtc.second);
+                        arg0->m_slots[values[0]].m_year = year;
+                        arg0->m_slots[values[0]].m_month = month;
+                        arg0->m_slots[values[0]].m_day = day;
+                        arg0->m_slots[values[0]].m_hour = hour;
+                        arg0->m_slots[values[0]].m_min = min;
+                        arg0->m_slots[values[0]].m_sec = sec;
                     }
                 }
             }
-            i++;
-            goto loop_7088;
         }
     }
 }
