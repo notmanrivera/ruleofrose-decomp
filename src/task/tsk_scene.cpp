@@ -29,7 +29,6 @@ extern "C" int snprintf(char *, size_t, const char *, ...);
 extern "C" int func_001BE768(const char *);
 #include "mag/magscenefocus.h"
 extern MagScene D_006FBD80;
-extern "C" void func_001F723C(void *);
 void printFreeMem();                    // unk/TskCamera.cpp
 extern "C" void func_00139010(MagScene *, int);
 struct DisplayMessage;
@@ -46,14 +45,15 @@ static inline ScenePlaySingle *make_single(int arg1, ScenePlayCmd *arg2)
 extern "C" int func_001F7788(ScenePlaySingle *, int);
 static inline GamSndMan *getSnd(GamMan *g) { return (GamSndMan *)g->m_snd; }
 extern "C" void func_001F6CB8(DisplayMessage *);
-extern "C" void func_001F71B8(void *);
-extern "C" void VoiceManager__vfunc_01(void *, int);
 struct SeManager;
+// From unk/SeManager.h, which can't be included here: its DisplayMessage.h
+// declares sceVu0AddVector differently from sdk/libvu0.h.
+extern "C" void func_001F723C(SeManager *);
+extern "C" void func_001F71B8(SeManager *);
 extern "C" void dtor_9SeManager(SeManager *, int) asm("_$_9SeManager");
 extern "C" void dtor_14DisplayMessage(DisplayMessage *, int) asm("_$_14DisplayMessage");
 extern "C" void __14DisplayMessage(DisplayMessage *);
 extern "C" void __9SeManager(SeManager *);
-extern "C" void func_001F73D4(void *);
 extern void *_vt$9ScenePlay[];
 // Not sdk/stdio.h: with it ee-gcc 2.96 segfaulted compiling ~PLScenePlay
 // (2026-12-07; it still did with any one of its declarations removed). The
@@ -67,27 +67,26 @@ extern "C" char vtbl_11PLScenePlay[] asm("_vt$11PLScenePlay");
 extern "C" int func_001F76E0(ScenePlaySingle *self);
 extern "C" void func_001F7C0C(ScenePlaySingle *self);
 
-extern "C" void func_001F7570(SceneVoice *self, int id, int vol, int pan, int arg4)
+extern "C" void func_001F7570(VoiceManager *self, int id, int vol, int pan, int theTimer)
 {
-    self->m_unk08 = arg4;
-    self->m_unk04 = 0;
-    self->m_unk00 = id;
+    self->m_timer = theTimer;
+    self->m_actorId = 0;
+    self->m_id = id;
     int left = (pan >= 0) ? ((0x3F - pan) * vol) / 64 : vol;
     int right = (pan > 0) ? vol : ((pan + 0x3F) * vol) / 64;
     func_001E5428(getSnd(&D_007812C0), id, left, right, 0, 1, 0, 1.0f);
 }
 
-extern "C" void func_001F7644(SceneVoice *self);
 
-extern "C" void func_001F7610(SceneVoice *arg0)
+extern "C" void func_001F7610(VoiceManager *arg0)
 {
     int temp_v0;
     int temp_v1;
 
-    temp_v0 = arg0->m_unk08;
+    temp_v0 = arg0->m_timer;
     temp_v1 = temp_v0 - 1;
     if (temp_v0 != 0) {
-        arg0->m_unk08 = temp_v1;
+        arg0->m_timer = temp_v1;
         if (temp_v1 == 0) {
             func_001F7644(arg0);
         }
@@ -95,7 +94,7 @@ extern "C" void func_001F7610(SceneVoice *arg0)
 }
 
 
-extern "C" void func_001F7644(SceneVoice *self) {
+extern "C" void func_001F7644(VoiceManager *self) {
 }
 
 extern "C" void func_001F764C(ScenePlaySingle *self, int arg1, ScenePlayCmd *arg2)
@@ -173,7 +172,7 @@ extern "C" void func_001F7D54(ScenePlay *self, int arg1)
     self->m_vtable = _vt$9ScenePlay;
     __14DisplayMessage((DisplayMessage *)self->m_displayMessage);
     __9SeManager((SeManager *)self->m_seManager);
-    func_001F73D4(self->m_voiceManager);
+    func_001F73D4(&self->m_voiceManager);
     self->init();
     self->m_unk3C = arg1;
     self->m_unk30 = 0;
@@ -188,7 +187,7 @@ ScenePlay::~ScenePlay()
     ScenePlay *self = this;
     self->m_vtable = _vt$9ScenePlay;
     self->term();
-    VoiceManager__vfunc_01(self->m_voiceManager, 2);
+    VoiceManager__vfunc_01(&self->m_voiceManager, 2);
     dtor_9SeManager((SeManager *)self->m_seManager, 2);
     dtor_14DisplayMessage((DisplayMessage *)self->m_displayMessage, 2);
 }
@@ -200,7 +199,7 @@ void ScenePlay::init()
 void ScenePlay::term()
 {
     ScenePlay *self = this;
-    func_001F723C(self->m_seManager);
+    func_001F723C((SeManager *)self->m_seManager);
     printFreeMem();
     for (int i = 0; i < self->m_imd_load_chr_num; i++) {
         func_00139010(getMagScene(&D_006E9840), self->m_imd_load_chr_id[i]);
@@ -305,8 +304,8 @@ int ScenePlay::exec(int, int, void *)
         return 1;
     }
     func_001F6CB8((DisplayMessage *)self->m_displayMessage);
-    func_001F71B8(self->m_seManager);
-    func_001F7610((SceneVoice *)self->m_voiceManager);
+    func_001F71B8((SeManager *)self->m_seManager);
+    func_001F7610(&self->m_voiceManager);
     return 0;
 }
 

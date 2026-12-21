@@ -41,7 +41,7 @@ sequence/sequence	0	5	0
 snd/sndman	0	3	0
 spr/sprtexture	0	7	0
 system/sysnowloading	0	4	0
-task/tsk_scene	0	7	0
+task/tsk_scene	0	4	0
 unk/001056E8	1	0	0
 unk/00106658	0	2	0
 unk/0010F3A4	2	0	0
@@ -92,7 +92,6 @@ unk/TskEnemyTurn	4	4	0
 unk/TskMsgMan	0	20	0
 unk/TskMtnMove	1	1	0
 unk/TskSnd	0	3	0
-unk/VoiceManager	4	9	0
 unk/WrdSrv	4	3	0
 unk/mnuBase	2	6	0
 utl/utlbtl	0	4	0

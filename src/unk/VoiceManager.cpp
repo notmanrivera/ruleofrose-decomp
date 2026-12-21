@@ -1,30 +1,10 @@
 #include "include_asm.h"
 #include "game/gamman.h"
 #include "game/gamsnd.h"
+#include "unk/SeManager.h"
+#include "unk/VoiceManager.h"
 static inline void *getGamSnd(GamMan *g) { return g->m_snd; }
-struct VoiceEntry {
-    int m_id;
-    int m_unk04;
-    int m_timer;
-};
-struct VoiceManager {
-    VoiceEntry m_entries[0x40];
-    int m_count;
-};
-extern "C" void func_001F728C(VoiceManager *, int);
-extern "C" int Xii___builtin_delete(int) asm("__builtin_delete");
-extern int _vt$10EmyManager;
-extern "C" void X___builtin_delete(void *) asm("__builtin_delete");
-extern "C" void EmyManager_vfunc06(int arg0, int arg1) asm("VoiceManager__vfunc_01");
-extern "C" void X___builtin_delete(void *) asm("__builtin_delete");
-extern "C" void EmyManager_vfunc06(int arg0, int arg1) asm("VoiceManager__vfunc_01");
-extern "C" void X___builtin_delete(void *) asm("__builtin_delete");
-extern "C" void EmyManager_vfunc06(int arg0, int arg1) asm("VoiceManager__vfunc_01");
-extern "C" void X___builtin_delete(void *) asm("__builtin_delete");
-struct SceneVoice;
-extern "C" void func_001F7644(SceneVoice *self);
-extern "C" void EmyManager_vfunc06(int arg0, int arg1) asm("VoiceManager__vfunc_01");
-#define M2C_FIELD(expr, type, offset) (*(type)((char *)(expr) + (offset)))
+extern "C" void func_001F728C(SeManager *self, int theIdx);
 extern int _vt$12VoiceManager;
 // Translated mechanically from m2c drafts: only what matches byte for byte.
 
@@ -43,7 +23,7 @@ static inline int getNodeIndexByName_F6F4C(DogActor *actor, const char *p)
     return func_0022B3D8(actor->m_i3r_root, p);
 }
 
-extern "C" void func_001F6F4C(VoiceManager *self, int arg1, int arg2, int arg3)
+extern "C" void func_001F6F4C(SeManager *self, int arg1, int arg2, int arg3)
 {
     register int one PS2_REG("$9") = 1;
     float mat[4][4];
@@ -68,7 +48,7 @@ extern "C" void func_001F6F4C(VoiceManager *self, int arg1, int arg2, int arg3)
     self->m_count++;
 }
 
-extern "C" void func_001F70C8(VoiceManager *self, int arg1, int arg2, int arg3, int arg4)
+extern "C" void func_001F70C8(SeManager *self, int arg1, int arg2, int arg3, int arg4)
 {
     int left;
     int right;
@@ -82,7 +62,7 @@ extern "C" void func_001F70C8(VoiceManager *self, int arg1, int arg2, int arg3, 
     self->m_count++;
 }
 
-extern "C" void func_001F71B8(VoiceManager *self)
+extern "C" void func_001F71B8(SeManager *self)
 {
     for (int i = 0; i < self->m_count; i++) {
         if (self->m_entries[i].m_timer != 0) {
@@ -93,7 +73,7 @@ extern "C" void func_001F71B8(VoiceManager *self)
     }
 }
 
-extern "C" void func_001F723C(VoiceManager *self)
+extern "C" void func_001F723C(SeManager *self)
 {
     int n = self->m_count;
     for (int i = 0; i < n; i++) {
@@ -101,7 +81,7 @@ extern "C" void func_001F723C(VoiceManager *self)
     }
 }
 
-extern "C" void func_001F728C(VoiceManager *self, int idx)
+extern "C" void func_001F728C(SeManager *self, int idx)
 {
     if (idx < self->m_count) {
         func_001E5E58((GamSndMan *)(getGamSnd(&D_007812C0)), self->m_entries[idx].m_id, 1, 0);
@@ -112,7 +92,7 @@ extern "C" void func_001F728C(VoiceManager *self, int idx)
     }
 }
 
-extern "C" void func_001F7338(VoiceManager *self, int arg1, int arg2)
+extern "C" void func_001F7338(SeManager *self, int arg1, int arg2)
 {
     for (int i = 0; i < self->m_count; i++) {
         if (self->m_entries[self->m_count].m_unk04 == arg2 &&
@@ -122,18 +102,18 @@ extern "C" void func_001F7338(VoiceManager *self, int arg1, int arg2)
     }
 }
 
-extern "C" void func_001F73D4(int arg0)
+extern "C" void func_001F73D4(VoiceManager *self)
 {
-    M2C_FIELD(arg0, int *, 8) = 0;
-    M2C_FIELD(arg0, int *, 0xC) = (int)&_vt$12VoiceManager;
+    self->m_timer = 0;
+    self->m_vtable = &_vt$12VoiceManager;
 }
 
-extern "C" void EmyManager_vfunc06(int arg0, int arg1)
+extern "C" void VoiceManager__vfunc_01(VoiceManager *self, int theFlags)
 {
-    M2C_FIELD(arg0, int *, 12) = (int)&_vt$12VoiceManager;
-    func_001F7644((SceneVoice *)arg0);
-    if (arg1 & 1) {
-        return X___builtin_delete((void *)arg0);
+    self->m_vtable = &_vt$12VoiceManager;
+    func_001F7644(self);
+    if (theFlags & 1) {
+        return __builtin_delete(self);
     }
 }
 
@@ -144,12 +124,6 @@ extern const char D_002FE7D8[];
 extern const char D_002FE7E0[];
 extern const char D_002FE7F0[];
 extern const char D_002FE800[];
-struct VoiceObj {
-    int m_id;
-    int m_actorId;
-    int m_unk08;
-};
-
 static inline int getNodeIndexByName_S(DogActor *actor, const char *p)
 {
     if (!actor->m_i3r_root) ror_assert(D_002FE7E0, 0x131, D_002FE7F0);
@@ -157,7 +131,7 @@ static inline int getNodeIndexByName_S(DogActor *actor, const char *p)
     return func_0022B3D8(actor->m_i3r_root, p);
 }
 
-extern "C" void func_001F7444(VoiceObj *self, int arg1, int arg2, int arg3)
+extern "C" void func_001F7444(VoiceManager *self, int arg1, int arg2, int arg3)
 {
     register int one PS2_REG("$8") = 1;
     self->m_actorId = arg2;
@@ -165,7 +139,7 @@ extern "C" void func_001F7444(VoiceObj *self, int arg1, int arg2, int arg3)
     float *pos;
 
     DogActor *actor = &D_006FE6A0[arg2];
-    self->m_unk08 = arg3;
+    self->m_timer = arg3;
     self->m_id = arg1;
     *(int *)D_007812C0.m_snd = one;
     unsigned int node = getNodeIndexByName_S(actor, D_002FE7D8);

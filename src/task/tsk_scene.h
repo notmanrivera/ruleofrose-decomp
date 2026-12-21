@@ -2,12 +2,7 @@
 #define TASK_TSK_SCENE_H
 
 #include "task/cmnitask.h"
-
-struct SceneVoice {
-    int m_unk00;                // +0x00
-    int m_unk04;                // +0x04
-    int m_unk08;                // +0x08
-};
+#include "unk/VoiceManager.h"
 
 struct SceneEffParam {
     int m_kind;                 // +0x00
@@ -57,7 +52,8 @@ struct ScenePlay {
     unsigned char m_pad130[0x80];
     unsigned char m_displayMessage[0x90]; // +0x1B0
     unsigned char m_seManager[0x308];     // +0x240
-    unsigned char m_voiceManager[0x40];   // +0x548
+    VoiceManager m_voiceManager;          // +0x548
+    unsigned char m_pad558[0x30];         // +0x558
 
     ~ScenePlay();
     void init();
