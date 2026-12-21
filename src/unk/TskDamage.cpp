@@ -428,11 +428,10 @@ suppressEffect:
     effect = -1;
 applyDamage:
     register int hp PS2_REG("$4") = frame.hp;
-    unsigned int flags = frame.dog->getFlg();
+    register unsigned int invuln PS2_REG("$3") = frame.dog->getFlg() & 0x400;
     register int test PS2_REG("$2") = damage < hp;
     if (test) {
-        test = flags & 0x400;
-        if (test == 0) {
+        if (invuln == 0) {
             frame.hp = hp - damage;
             func_001D1D5C(&D_007812C0, dogOid, 0x1B, &frame.hp);
         }
@@ -446,8 +445,7 @@ applyDamage:
             break;
         }
     } else {
-        test = flags & 0x400;
-        if (test == 0) {
+        if (invuln == 0) {
             frame.hp = 0;
             func_001D1D5C(&D_007812C0, dogOid, 0x1B, &frame.hp);
         }
