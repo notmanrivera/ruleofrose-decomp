@@ -434,7 +434,7 @@ public:
     unsigned char m_unk43500[0x200];
     int m_fade_type;                // +0x43700
     unsigned char m_unk43704[0x14];
-    int m_sys_msg_win;              // +0x43718
+    int m_sys_msg_window;           // +0x43718 (an assert names it)
     TxtToken m_option_bucket[16];   // +0x4371C
     unsigned char m_unk437DC[4];
     MagUnk437E0 m_strip[0x2000];    // +0x437E0 (an assert names it)

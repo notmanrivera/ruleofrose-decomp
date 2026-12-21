@@ -887,10 +887,10 @@ void MagScene::func_001327DC(BedPad *thePad0, BedPad *thePad1)
         m_pc.live();
         func_0013262C(this, 1);
 #line 1445
-        ASSERT_S(m_sys_msg_win >= 0, "m_sys_msg_window >= 0");
+        ASSERT_S(m_sys_msg_window >= 0, "m_sys_msg_window >= 0");
         unsigned int repeat = thePad0->m_repeat;
         if (((repeat >> BEDPAD_BIT_CIRCLE) & 1) || ((repeat >> BEDPAD_BIT_CROSS) & 1)) {
-            func_0013F458(m_sys_msg_win);
+            func_0013F458(m_sys_msg_window);
         }
     } else if (mode == 6) {
         func_00143FD0(this);
