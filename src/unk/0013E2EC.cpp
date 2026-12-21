@@ -41,7 +41,7 @@ extern "C" void func_0013E2EC(MagScene *self, const DogVector *theDir, const flo
     } else {
         a = theRot[0];
     }
-    DogEntity *cam = (DogEntity *)((char *)self + 0x2AB70);
+    DogEntity *cam = (DogEntity *)&self->m_soundTransform;
     cam->m_rot.m_x = a;
     cam->normalizeRot();
     cam->m_dirty = 1;
@@ -50,7 +50,7 @@ extern "C" void func_0013E2EC(MagScene *self, const DogVector *theDir, const flo
     } else {
         a = theRot[1];
     }
-    cam = (DogEntity *)((char *)self + 0x2AB70);
+    cam = (DogEntity *)&self->m_soundTransform;
     cam->m_rot.m_y = a;
     cam->normalizeRot();
     cam->m_dirty = 1;
