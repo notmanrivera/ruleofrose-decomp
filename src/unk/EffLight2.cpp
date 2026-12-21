@@ -9,6 +9,7 @@ struct EffMan;
 #include "bed/bedpfh.h"
 #include "sdk/string.h"
 #include "mw/i3d.h"
+#include "mw/i3dbuild.h"
 // mag/magscene.h's inline asserts name this file's D_002F2720; the code
 // before the EffMan part below still asserts with __FILE__.
 #undef ASSERT_FILE
@@ -93,11 +94,11 @@ extern "C" int func_001702E4(EffFoot1CheckArg *);
 extern "C" void func_001703C0(EffFoot1CheckArg *);
 extern "C" void func_001730D4(EffFoot1 *, void *);
 extern "C" int func_00173380(EffFoot1Prim *);
-extern "C" int func_001733CC(EffFoot1Prim *, EffRenderParam *, int, int);
+extern "C" unsigned long long *func_001733CC(EffFoot1Prim *, EffRenderParam *, I3dRenderNode *, unsigned long long *);
 extern "C" int func_00173610();
-extern "C" int func_00173618(EffFoot1Prim *, EffRenderParam *, int, int);
+extern "C" unsigned long long *func_00173618(EffFoot1Prim *, EffRenderParam *, I3dRenderNode *, unsigned long long *);
 extern "C" int func_00173620();
-extern "C" int func_00173628(EffFoot1Prim *, EffRenderParam *, int, int);
+extern "C" unsigned long long *func_00173628(EffFoot1Prim *, EffRenderParam *, I3dRenderNode *, unsigned long long *);
 extern "C" void func_00173840(void *, DogActor *, EffFoot2State *);
 extern "C" float func_0010DA4C__8DogActor(DogActor *);
 extern "C" int func_0010BCC8__8DogActoriff(DogActor *, int, float, float);
@@ -115,15 +116,6 @@ extern "C" int X_func_0022AAD0(EffRetSub **, int) asm("func_0022AAD0");
 extern "C" void X_func_0021AB30(int, EffVec4 *) asm("func_0021AB30");
 extern "C" float X_modff(float, float *) asm("modff");
 extern "C" void X_render__4Eff0PQ24Eff011RENDERPARAM(...) asm("render__4Eff0PQ24Eff011RENDERPARAM");
-extern "C" int func_0021B260(int, int);
-extern "C" int func_0021B4F8(int, int);
-extern "C" int func_0021B550(int, int, unsigned long long);
-extern "C" int func_0021B5A0(int, int);
-extern "C" int func_0021E428(int, void *);
-extern "C" int func_0021E488(int, void *);
-extern "C" int func_0021E5A0(int, int, int);
-extern "C" int func_0021E688(int);
-extern "C" int func_0021E690(int, void *, void *);
 extern "C" void func_0016FDA0(void *, void *);
 void effApplyAmbient(float *);        // unk/Eff0.cpp
 extern "C" float func_0026CB30(float, float);
@@ -311,7 +303,7 @@ extern "C" int liveExec__12EffFoot1Prim(EffFoot1Prim *self)
     return 0;
 }
 
-extern "C" int renderMain__12EffFoot1PrimPQ24Eff011RENDERPARAMPC20tag_I3dPacketEntry_sP17tag_I3dUnion128_t(EffFoot1Prim *self, EffRenderParam *arg1, int arg2, int arg3)
+extern "C" unsigned long long *renderMain__12EffFoot1PrimPQ24Eff011RENDERPARAMPC20tag_I3dPacketEntry_sP17tag_I3dUnion128_t(EffFoot1Prim *self, EffRenderParam *arg1, I3dRenderNode *arg2, unsigned long long *arg3)
 {
     switch (self->m_mode) {
     case 0:
@@ -346,16 +338,16 @@ extern "C" int func_00173380(EffFoot1Prim *self)
 #include "mag/magscene.h"
 #undef ASSERT_FILE
 
-extern "C" int func_001733CC(EffFoot1Prim *self, EffRenderParam *arg1, int arg2, int arg3)
+extern "C" unsigned long long *func_001733CC(EffFoot1Prim *self, EffRenderParam *arg1, I3dRenderNode *arg2, unsigned long long *arg3)
 {
     EffVec4A8 v;
     EffMat4 mat;
     EffVec4A8 scale;
-    int s0 = func_0021B5A0(func_0021B550(arg3, 0x42, 0x44), arg1->m_unk08);
+    unsigned long long *s0 = func_0021B5A0(func_0021B550(arg3, 0x42, 0x44), (const I3dRenderStage *)arg1->m_unk08);
     s0 = func_0021B4F8(s0, func_0021B260(arg2, self->m_unk40));
     int q = arg1->m_unk08;
     v = D_002F2760;
-    int s4 = func_0021E488(func_0021E5A0(s0, q, 1), &v);
+    unsigned long long *s4 = func_0021E488(func_0021E5A0(s0, (I3dRenderStage *)q, 1), &v.x);
     float f = (float)self->m_frame;
     DogEntityEx *cam = &((MagScene *)D_00298E08)->m_soundTransform;
     cam->transform();
@@ -415,7 +407,7 @@ extern "C" int func_001733CC(EffFoot1Prim *self, EffRenderParam *arg1, int arg2,
     func_00237A40(mat.m, mat.m, &scale.x);
     *(EffVec4A8 *)mat.m[3] = v;
     effApplyAmbient(&color.x);
-    return func_0021E688(func_0021E690(func_0021E428(s4, &mat), mat.m[3], &color));
+    return func_0021E688(func_0021E690(func_0021E428(s4, mat.m), (const u_long128 *)mat.m[3], (const u_long128 *)&color));
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/unk/EffLight2", func_001733CC);
@@ -426,7 +418,7 @@ extern "C" int func_00173610()
     return 0;
 }
 
-extern "C" int func_00173618(EffFoot1Prim *arg0, EffRenderParam *arg1, int arg2, int arg3)
+extern "C" unsigned long long *func_00173618(EffFoot1Prim *arg0, EffRenderParam *arg1, I3dRenderNode *arg2, unsigned long long *arg3)
 {
     (void)arg0;
     (void)arg1;
@@ -439,7 +431,7 @@ extern "C" int func_00173620()
     return 0;
 }
 
-extern "C" int func_00173628(EffFoot1Prim *arg0, EffRenderParam *arg1, int arg2, int arg3)
+extern "C" unsigned long long *func_00173628(EffFoot1Prim *arg0, EffRenderParam *arg1, I3dRenderNode *arg2, unsigned long long *arg3)
 {
     (void)arg0;
     (void)arg1;
@@ -566,12 +558,12 @@ extern "C" int liveExec__12EffFoot2Prim(EffFoot2Prim *self)
     return frame < 0xB4;
 }
 
-extern "C" int renderMain__12EffFoot2PrimPQ24Eff011RENDERPARAMPC20tag_I3dPacketEntry_sP17tag_I3dUnion128_t(EffFoot2Prim *self, EffRenderParam *arg1, int arg2, int arg3)
+extern "C" unsigned long long *renderMain__12EffFoot2PrimPQ24Eff011RENDERPARAMPC20tag_I3dPacketEntry_sP17tag_I3dUnion128_t(EffFoot2Prim *self, EffRenderParam *arg1, I3dRenderNode *arg2, unsigned long long *arg3)
 {
     EffMat4 mat;
     EffVec4A8 color = D_002F27E0;
     EffVec4A8 vec;
-    int s2 = func_0021B550(func_0021B5A0(arg3, arg1->m_unk08), 0x42, 0x44);
+    unsigned long long *s2 = func_0021B550(func_0021B5A0(arg3, (const I3dRenderStage *)arg1->m_unk08), 0x42, 0x44);
     s2 = func_0021B550(func_0021B4F8(s2, func_0021B260(arg2, 0)), 0x47, 0x51001);
     float f20;
     if (self->m_unk24 & 0x10) {
@@ -586,7 +578,7 @@ extern "C" int renderMain__12EffFoot2PrimPQ24Eff011RENDERPARAMPC20tag_I3dPacketE
     int idx = (self->m_unk24 & 0x10) << 4;
     vec.x = (float)idx * 0.015625f;
     vec.z = (float)(idx + 0x10) * 0.015625f;
-    s2 = func_0021E488(func_0021E5A0(s2, arg1->m_unk08, 1), &vec);
+    s2 = func_0021E488(func_0021E5A0(s2, (I3dRenderStage *)arg1->m_unk08, 1), &vec.x);
     vec.x = vec.z = vec.w = 0.0f;
     vec.y = 1.0f;
     func_0016FDA0(&mat, &vec);
@@ -608,7 +600,7 @@ extern "C" int renderMain__12EffFoot2PrimPQ24Eff011RENDERPARAMPC20tag_I3dPacketE
     } else {
         color.w = (float)(180 - frame) / 15.0f;
     }
-    return func_0021B550(func_0021E688(func_0021E690(func_0021E428(s2, &mat), mat.m[3], &color)), 0x47, 0x5000D);
+    return func_0021B550(func_0021E688(func_0021E690(func_0021E428(s2, mat.m), (const u_long128 *)mat.m[3], (const u_long128 *)&color)), 0x47, 0x5000D);
 }
 
 EffGeneric1::EffGeneric1()
@@ -1068,18 +1060,18 @@ extern "C" int liveExec__9EffLight1(EffLight1 *self)
 
 // NON_MATCHING: 153/158 differ, 15 relocs differ (size 0x278, game 0x27C), 19 edits
 #ifdef NON_MATCHING
-extern "C" int EffLight1__vfunc_08(EffLight1 *self, EffRenderParam *arg1, int arg2, int arg3)
+extern "C" unsigned long long *EffLight1__vfunc_08(EffLight1 *self, EffRenderParam *arg1, I3dRenderNode *arg2, unsigned long long *arg3)
 {
-    register int s3 PS2_REG("$19") = arg3;
-    register int ret PS2_REG("$2") = s3;
+    register unsigned long long *s3 PS2_REG("$19") = arg3;
+    register unsigned long long *ret PS2_REG("$2") = s3;
     if ((self->m_flags & 0xC) == 4) {
         return ret;
     }
-    s3 = func_0021B5A0(func_0021B550(s3, 0x42, 0x48), arg1->m_unk08);
-    s3 = func_0021B4F8(s3, func_0021B260(arg2, 0));
+    s3 = func_0021B5A0(func_0021B550((unsigned long long *)s3, 0x42, 0x48), (const I3dRenderStage *)arg1->m_unk08);
+    s3 = func_0021B4F8((unsigned long long *)s3, func_0021B260(arg2, 0));
     int q = arg1->m_unk08;
     EffVec4A8 vec = D_002F28C0;
-    s3 = func_0021E488(func_0021E5A0(s3, q, 1), &vec);
+    s3 = func_0021E488(func_0021E5A0((unsigned long long *)s3, (I3dRenderStage *)q, 1), &vec.x);
     DogEntityEx *cam = &((MagScene *)D_00298E08)->m_soundTransform;
     cam->transform();
     EffMat4 mat = *(EffMat4 *)cam->m_mat;
@@ -1110,7 +1102,7 @@ extern "C" int EffLight1__vfunc_08(EffLight1 *self, EffRenderParam *arg1, int ar
     }
     func_0016FF78((float *)&vec, (const float *)&self->m_pos, mat.m[3], self->m_unk60);
     func_00237A40(mat.m, mat.m, &scale.x);
-    return func_0021E688(func_0021E690(func_0021E428(s3, &mat), &vec, &color));
+    return func_0021E688(func_0021E690(func_0021E428((unsigned long long *)s3, mat.m), (const u_long128 *)&vec, (const u_long128 *)&color));
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/unk/EffLight2", EffLight1__vfunc_08);
@@ -1185,13 +1177,13 @@ extern "C" void render__9EffLight2PQ24Eff011RENDERPARAM(EffLight2Render *self, E
     }
 }
 
-extern "C" int renderMain__9EffLight2PQ24Eff011RENDERPARAMPC20tag_I3dPacketEntry_sP17tag_I3dUnion128_t(EffLight2 *self, EffRenderParam *arg1, int arg2, int arg3)
+extern "C" unsigned long long *renderMain__9EffLight2PQ24Eff011RENDERPARAMPC20tag_I3dPacketEntry_sP17tag_I3dUnion128_t(EffLight2 *self, EffRenderParam *arg1, I3dRenderNode *arg2, unsigned long long *arg3)
 {
-    int s3 = func_0021B5A0(func_0021B550(arg3, 0x42, 0x48), arg1->m_unk08);
+    unsigned long long *s3 = func_0021B5A0(func_0021B550(arg3, 0x42, 0x48), (const I3dRenderStage *)arg1->m_unk08);
     s3 = func_0021B4F8(s3, func_0021B260(arg2, self->m_unk70));
     int q = arg1->m_unk08;
     EffVec4A8 vec = D_002F28C0;
-    s3 = func_0021E488(func_0021E5A0(s3, q, 1), &vec);
+    s3 = func_0021E488(func_0021E5A0(s3, (I3dRenderStage *)q, 1), &vec.x);
     EffCamView *cam = (EffCamView *)(&D_00298E08->m_soundTransform);
     cam->transform();
     EffMat4 mat = cam->m_mat;
@@ -1208,7 +1200,7 @@ extern "C" int renderMain__9EffLight2PQ24Eff011RENDERPARAMPC20tag_I3dPacketEntry
     if (self->m_flags & 8) {
         vec.w = (vec.w * (float)self->m_fade) / 5.0f;
     }
-    return func_0021E688(func_0021E690(func_0021E428(s3, &mat), &self->m_pos, &vec));
+    return func_0021E688(func_0021E690(func_0021E428(s3, mat.m), (const u_long128 *)&self->m_pos, (const u_long128 *)&vec));
 }
 
 extern "C" void liveActivateExec__9EffLight2(EffLight2 *self)
@@ -1428,9 +1420,9 @@ struct EffFindItemTable {
 extern const EffFindItemTable D_002F2A18;
 extern const EffFindItemTable D_002F2A38;
 
-extern "C" int EffFindItem1__vfunc_08(EffFindItem1 *self, EffRenderParam *arg1, int arg2, int arg3)
+extern "C" unsigned long long *EffFindItem1__vfunc_08(EffFindItem1 *self, EffRenderParam *arg1, I3dRenderNode *arg2, unsigned long long *arg3)
 {
-    register int startPacket PS2_REG("$19") = arg3;
+    register unsigned long long *startPacket PS2_REG("$19") = arg3;
     register int i PS2_REG("$16");
     const EffFindItemTable tbl1 = D_002F2A18;
     const EffFindItemTable tbl2 = D_002F2A38;
@@ -1440,12 +1432,12 @@ extern "C" int EffFindItem1__vfunc_08(EffFindItem1 *self, EffRenderParam *arg1, 
             break;
         }
     }
-    int s3 = func_0021B5A0(func_0021B550(startPacket, 0x42, 0x48), arg1->m_unk08);
+    unsigned long long *s3 = func_0021B5A0(func_0021B550((unsigned long long *)startPacket, 0x42, 0x48), (const I3dRenderStage *)arg1->m_unk08);
     register const int *selected PS2_REG("$2") = &tbl2.m_values[i];
-    s3 = func_0021B4F8(s3, func_0021B260(arg2, *selected));
+    s3 = func_0021B4F8((unsigned long long *)s3, func_0021B260(arg2, *selected));
     int q = arg1->m_unk08;
     EffVec4A8 vec = D_002F28C0;
-    s3 = func_0021E488(func_0021E5A0(s3, q, 1), &vec);
+    s3 = func_0021E488(func_0021E5A0((unsigned long long *)s3, (I3dRenderStage *)q, 1), &vec.x);
     DogEntityEx *cam = &((MagScene *)D_00298E08)->m_soundTransform;
     cam->transform();
     EffMat4 mat;
@@ -1476,7 +1468,7 @@ extern "C" int EffFindItem1__vfunc_08(EffFindItem1 *self, EffRenderParam *arg1, 
     func_0016FF78((float *)out, (const float *)&effect->m_pos, mat.m[3], bias);
     func_00237A40(mat.m, mat.m, &scale.x);
     EffVec4A8 color = D_002F2A70;
-    return func_0021E688(func_0021E690(func_0021E428(s3, &mat), &vec, &color));
+    return func_0021E688(func_0021E690(func_0021E428((unsigned long long *)s3, mat.m), (const u_long128 *)&vec, (const u_long128 *)&color));
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/unk/EffLight2", EffFindItem1__vfunc_08);
