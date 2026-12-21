@@ -1201,7 +1201,7 @@ extern "C" void func_0012A56C(MagLifeBwnCtrl *arg0, int theMode, int arg2, int a
     }
 }
 
-extern "C" void MagLifeBwnCtrl__vfunc_02(MagLifeBwnCtrl *arg0)
+extern "C" void live__14MagLifeBwnCtrl(MagLifeBwnCtrl *arg0)
 {
     if (arg0->m_unk6C != 2) {
         if (arg0->m_unk88 == 0) {

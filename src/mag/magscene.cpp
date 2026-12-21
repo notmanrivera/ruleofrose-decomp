@@ -21,7 +21,7 @@ void vecNormalize(float *v);
 extern "C" void func_00130258(MagLifeWindow *w, int a, int b, const char *str, int d);
 extern const char D_002ED4B8[];
 extern "C" void live__10MagLifeBwn(MagLifeBwn *);
-extern "C" void MagLifeBwnCtrl__vfunc_02(void *);
+extern "C" void live__14MagLifeBwnCtrl(MagLifeBwnCtrl *);
 extern "C" float func_00133454(MagScene *, DogModelHit *, DogVector *, DogVector *, int);
 extern BedMemory D_006E9800;
 extern "C" void func_00138804(MagScene *);
@@ -548,7 +548,7 @@ extern "C" void func_0013233C(MagScene *self)
     MagLifeBwn *bwn = &self->m_bwn;
     if (bwn->m_actor) {
         live__10MagLifeBwn(bwn);
-        MagLifeBwnCtrl__vfunc_02(&self->m_bwn_ctrl);
+        live__14MagLifeBwnCtrl(self->getBwnCtrl());
         if (self->m_pc.m_actor) {
             DogVector bwnPos = bwn->m_actor->m_pos;
             DogVector pcPos = self->m_pc.m_actor->m_pos;
