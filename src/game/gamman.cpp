@@ -1594,24 +1594,17 @@ extern "C" void func_001C541C(GamMan *self, int mode)
     }
 }
 
-// NON_MATCHING: 9/18 differ (size 0x48, game 0x54), 8 edits
-#ifdef NON_MATCHING
 extern "C" int func_001C574C() throw()
 {
     MagSystem *system = reinterpret_cast<MagSystem *>(&D_006E9840);
-    register int mode PS2_REG("$3") = func_00131550(&system->m_scene);
-    register int stopped PS2_REG("$4") = 5;
-    if (mode == 0 || mode == stopped) {
-        return 0;
+    int mode = func_00131550(&system->m_scene);
+    if (mode != 0 && mode != 5) {
+        if (mode != 2 && mode != 5) {
+            return 1;
+        }
     }
-    if (mode == 2) {
-        return 0;
-    }
-    return 1;
+    return 0;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/gamman", func_001C574C);
-#endif
 
 extern "C" void func_001C57A0(GamMan *arg0)
 {
