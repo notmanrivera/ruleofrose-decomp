@@ -1174,6 +1174,8 @@ exec__12GrgOutBitten = 0x00154A94; // type:func size:0xB0
 exit__12GrgOutBitten = 0x00154B44; // type:func size:0x1C
 // name: Duet 2026-12 (slot 2 of EmyOut)
 enter__15GrgOutDisappear = 0x00154B60; // type:func size:0x78
+// name: Duet 2026-12 (slot 3 of EmyOut)
+exec__15GrgOutDisappear = 0x00154BD8; // type:func size:0x1A0
 // name: Duet 2026-12 (slot 4 of EmyOut)
 exit__15GrgOutDisappear = 0x00154F1C; // type:func size:0x38
 // name: Duet 2026-12 (slot 2 of EmyOut)
@@ -1182,6 +1184,8 @@ enter__11GrgOutEvent = 0x00154F54; // type:func size:0x34
 exec__11GrgOutEvent = 0x00154F88; // type:func size:0x8
 // name: Duet 2026-12 (slot 2 of EmyOut)
 enter__10GrgOutWalk = 0x00154F90; // type:func size:0x48
+// name: Duet 2026-12 (slot 3 of EmyOut)
+exec__10GrgOutWalk = 0x00154FD8; // type:func size:0x4C0
 // name: Duet 2026-12 (slot 4 of EmyOut)
 exit__10GrgOutWalk = 0x00155BF8; // type:func size:0x1C
 // name: Duet 2026-12 (slot 2 of EmyOut)

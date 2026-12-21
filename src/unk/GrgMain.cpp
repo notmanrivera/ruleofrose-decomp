@@ -119,6 +119,7 @@ struct GrgOutDisappear : EmyOut {
     int m_unk48;                        // +0x48
 
     void enter();
+    int exec();
     void exit();
 };
 STATIC_ASSERT(sizeof(GrgOutDisappear) == 0x4C, GrgOutDisappear_size);
@@ -135,6 +136,7 @@ struct GrgOutWalk : EmyOut {
     int m_unk3C;                        // +0x3C
 
     void enter();
+    int exec();
     void exit();
 };
 STATIC_ASSERT(sizeof(GrgOutWalk) == 0x40, GrgOutWalk_size);
@@ -663,8 +665,9 @@ void GrgOutDisappear::enter()
     self->m_unk40 = res;
 }
 
-extern "C" int GrgOutDisappear__vfunc_03(GrgOutDisappear *self)
+int GrgOutDisappear::exec()
 {
+    GrgOutDisappear *self = this;
     int area[4];
     float pos[4];
     float rot[4];
@@ -791,8 +794,9 @@ INCLUDE_RODATA("asm/nonmatchings/unk/GrgMain", D_002EFC98);
 
 INCLUDE_RODATA("asm/nonmatchings/unk/GrgMain", D_002F0118);
 
-extern "C" int GrgOutWalk__vfunc_03(GrgOutWalk *self)
+int GrgOutWalk::exec()
 {
+    GrgOutWalk *self = this;
     float targetRot[4];
     float pos[4];
     float target[4];
