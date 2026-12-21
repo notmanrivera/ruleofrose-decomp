@@ -8,6 +8,7 @@
 #include "dog/dogtexinfo.h"
 #include "unk/EffMan.h"
 #include "mw/i3dbuild.h"
+#include "dog/dogcamera.h"
 
 extern "C" int func_0013FE64__8MagSceneii(int, int, int);
 int effRand();                        // unk/Eff0.cpp
@@ -67,22 +68,15 @@ struct EffTexWrap {
 struct MfVec { int w[4]; } __attribute__((aligned(8)));
 struct SteamV4 { float x; float y; int z; int w; } __attribute__((aligned(8)));
 
-struct Stack8DD8 {
-    EffMuzzleFlashLayer *unk00;
-    int unk04;
-    I3dRenderNode *unk08;
-    unsigned long long *unk0C;
-    float unk10;
-    short unk14;
-};
-
-struct Stack8E68 {
-    EffMuzzleFlashLayer *unk00;
-    int unk04;
-    I3dRenderNode *unk08;
-    unsigned long long *unk0C;
-    int unk10;
-    short unk14;
+// The argument of func_00178EEC: one layer of a muzzle flash, drawn facing
+// the scene camera.
+struct EffMfDrawArg {
+    EffMuzzleFlashLayer *m_layer;       // +0x00
+    DogCamera *m_camera;                // +0x04
+    I3dRenderNode *m_node;              // +0x08
+    unsigned long long *m_pkt;          // +0x0C: the packet, advanced
+    float m_depth;                      // +0x10: moved along the view's Z
+    short m_nodeNo;                     // +0x14
 };
 
 extern "C" void __4Eff0(Eff0 *);      // unk/Eff0.cpp
@@ -92,8 +86,7 @@ extern "C" void func_0017B7CC(const EffWater3 *, EffVec4 *, const EffWater3Entry
 extern "C" void func_0017B918(const EffWater3 *, EffVec4 *, const EffWater3Entry *);   // unk/SctLayer.cpp
 extern "C" int func_0017BA54(const SctCell *, const float *, I3dViewState *);
 extern "C" unsigned long long *func_0017BB50(EffWater3 *, unsigned long long *, EffWater3Entry *);
-struct MfArg1;
-extern "C" void func_00178EEC(EffMuzzleFlash1 *, MfArg1 *);
+extern "C" void func_00178EEC(EffMuzzleFlash1 *, EffMfDrawArg *);
 int i3dCallLocked(void *, void *, void *, void *, void *);
 extern "C" unsigned long long *func_00178DD8(EffMuzzleFlash1 *, EffRenderParam *, I3dRenderNode *, unsigned long long *);
 extern "C" unsigned long long *func_00178E68(EffMuzzleFlash1 *, EffRenderParam *, I3dRenderNode *, unsigned long long *);
@@ -244,78 +237,61 @@ extern "C" void renderMain__15EffMuzzleFlash1PQ24Eff011RENDERPARAMPC20tag_I3dPac
 
 extern "C" unsigned long long *func_00178DD8(EffMuzzleFlash1 *arg0, EffRenderParam *arg1, I3dRenderNode *arg2, unsigned long long *arg3)
 {
-    Stack8DD8 stack;
+    EffMfDrawArg stack;
 
     if (arg0->m_smoke.m_alpha < 0x100) {
         return arg3;
     }
-    stack.unk08 = arg2;
-    stack.unk04 = (int)&D_00298E08->m_soundTransform;
-    stack.unk0C = func_0021B550_i32(arg3, 0x42, 0x44);
-    stack.unk00 = &arg0->m_smoke;
-    stack.unk10 = 1.0f;
-    stack.unk14 = 1;
-    func_00178EEC(arg0, (MfArg1 *)&stack);
-    return stack.unk0C;
+    stack.m_node = arg2;
+    stack.m_camera = D_00298E08->getCamera();
+    stack.m_pkt = func_0021B550_i32(arg3, 0x42, 0x44);
+    stack.m_layer = &arg0->m_smoke;
+    stack.m_depth = 1.0f;
+    stack.m_nodeNo = 1;
+    func_00178EEC(arg0, &stack);
+    return stack.m_pkt;
 }
 
 extern "C" unsigned long long *func_00178E68(EffMuzzleFlash1 *arg0, EffRenderParam *arg1, I3dRenderNode *arg2, unsigned long long *arg3)
 {
-    Stack8E68 stack;
+    EffMfDrawArg stack;
 
     if (arg0->m_flash.m_alpha < 0x100) {
         return arg3;
     }
-    stack.unk08 = arg2;
-    stack.unk04 = (int)&D_00298E08->m_soundTransform;
-    stack.unk0C = func_0021B550_i32(arg3, 0x42, 0x48);
-    stack.unk00 = &arg0->m_flash;
-    stack.unk10 = 0;
-    stack.unk14 = 0;
-    func_00178EEC(arg0, (MfArg1 *)&stack);
-    return stack.unk0C;
+    stack.m_node = arg2;
+    stack.m_camera = D_00298E08->getCamera();
+    stack.m_pkt = func_0021B550_i32(arg3, 0x42, 0x48);
+    stack.m_layer = &arg0->m_flash;
+    stack.m_depth = 0.0f;
+    stack.m_nodeNo = 0;
+    func_00178EEC(arg0, &stack);
+    return stack.m_pkt;
 }
 
-class MfCam {
-public:
-    EffMat4 m_mat;
-    char pad40[0x54];
-    virtual void vfunc0();
-    virtual void transform();
-};
-
-struct MfArg1 {
-    EffMuzzleFlashLayer *unk00;
-    MfCam *unk04;
-    I3dRenderNode *unk08;
-    unsigned long long *unk0C;
-    float unk10;
-    short unk14;
-};
-
-extern "C" void func_00178EEC(EffMuzzleFlash1 *arg0, MfArg1 *arg1)
+extern "C" void func_00178EEC(EffMuzzleFlash1 *arg0, EffMfDrawArg *arg1)
 {
     EffMat4 mat;
-    MfCam *cam = arg1->unk04;
-    unsigned long long *ctx = arg1->unk0C;
+    DogCamera *cam = arg1->m_camera;
+    unsigned long long *ctx = arg1->m_pkt;
 
     cam->transform();
-    mat = cam->m_mat;
+    mat = *(EffMat4 *)cam->m_mat;
 
-    EffMuzzleFlashLayer *p0 = arg1->unk00;
+    EffMuzzleFlashLayer *p0 = arg1->m_layer;
     EffVec4A8 scale = { p0->m_size, p0->m_size, 1.0f, 1.0f };
     EffVec4A8 color = { 1.0f, 1.0f, 1.0f, (float)p0->m_alpha * (1.0f / 32768.0f) };
     func_0016FD4C(mat.m, p0->m_angle);
     func_00237A40(mat.m, mat.m, &scale.x);
 
     *(EffVec4A8 *)mat.m[3] = arg0->m_pos;
-    mat.m[3][0] += mat.m[2][0] * arg1->unk10;
-    mat.m[3][1] += mat.m[2][1] * arg1->unk10 + arg1->unk00->m_offsetY;
-    mat.m[3][2] += mat.m[2][2] * arg1->unk10;
+    mat.m[3][0] += mat.m[2][0] * arg1->m_depth;
+    mat.m[3][1] += mat.m[2][1] * arg1->m_depth + arg1->m_layer->m_offsetY;
+    mat.m[3][2] += mat.m[2][2] * arg1->m_depth;
 
-    arg1->unk0C = func_0021E690(
+    arg1->m_pkt = func_0021E690(
         func_0021E428(
-            func_0021B4F8(ctx, func_0021B260(arg1->unk08, arg1->unk14)),
+            func_0021B4F8(ctx, func_0021B260(arg1->m_node, arg1->m_nodeNo)),
             mat.m),
         (const u_long128 *)mat.m[3],
         (const u_long128 *)&color);
