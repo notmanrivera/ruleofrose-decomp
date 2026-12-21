@@ -2016,33 +2016,37 @@ PRIOR = {"order": 0.8, "expr": 0.45, "temp": 0.45, "signed": 0.5, "cf": 0.65, "n
          "paramtype": 0.3, "loop": 0.35, "movn": 0.4, "switch": 0.3, "inline": 0.45, "hi16": 0.3, "float": 0.3,
          "pin": 0.75, "member": 0.5}
 
-# P(improve | shape, family), smoothed (m=5) from the 53 dev pairs' move-stats
-# at budget 50 (1940 rows / 1754 compiled, 2026-12-20); FAMILY_P is the fallback.
+# P(improve | shape, family), smoothed (m=5). LEARNED's shape-relative
+# weights come from the 53 dev pairs' move-stats at budget 50 (1,940 rows /
+# 1,754 compiled, 2026-12-20); FAMILY_P and each shape row are re-scaled to
+# the live queue's move-stats (34,689 rows / 31,242 compiled, 2026-12-20,
+# 211 improvements; that telemetry has no shape fields, so only the family
+# rate is fitted from it and the old shape likelihood ratio is kept).
 LEARNED = {
-    'S-addu-order': {'order': 0.0029, 'expr': 0.0009, 'temp': 0.0185, 'loop': 0.2394, 'pin': 0.0012, 'member': 0.0164},
-    'S-args': {'order': 0.0204, 'expr': 0.0471, 'temp': 0.0449, 'signed': 0.0024, 'cf': 0.0997, 'nothrow': 0.089, 'rettype': 0.0058, 'paramtype': 0.2306, 'loop': 0.1032, 'pin': 0.0284},
-    'S-assert': {'order': 0.0064, 'expr': 0.002, 'temp': 0.0045, 'signed': 0.0071, 'cf': 0.0128, 'nothrow': 0.0175, 'rettype': 0.0101, 'pin': 0.002},
-    'S-blocks': {'order': 0.007, 'expr': 0.0036, 'signed': 0.0089, 'cf': 0.1704, 'loop': 0.0343},
-    'S-compare': {'order': 0.0104, 'temp': 0.0068, 'signed': 0.0067, 'cf': 0.0077, 'pin': 0.003},
-    'S-copy': {'expr': 0.0019, 'temp': 0.0012, 'loop': 0.2675, 'member': 0.012},
-    'S-frame': {'order': 0.0744, 'expr': 0.0018, 'temp': 0.0176, 'signed': 0.0089, 'cf': 0.0662, 'nothrow': 0.0136, 'rettype': 0.0092, 'paramtype': 0.1053, 'loop': 0.3032, 'pin': 0.001, 'member': 0.0138},
-    'S-imm': {'order': 0.0038, 'expr': 0.002, 'temp': 0.003, 'signed': 0.0052, 'cf': 0.0745, 'nothrow': 0.0175, 'rettype': 0.0101, 'pin': 0.001},
-    'S-inline': {'signed': 0.0067, 'cf': 0.0214, 'paramtype': 0.1842},
-    'S-likely': {'order': 0.0031, 'expr': 0.0013, 'temp': 0.0013, 'signed': 0.0071, 'cf': 0.0225, 'nothrow': 0.1014, 'rettype': 0.0074, 'paramtype': 0.0766, 'loop': 0.1819, 'pin': 0.0045, 'member': 0.0164},
-    'S-loop': {'order': 0.0056, 'expr': 0.0027, 'temp': 0.0045, 'signed': 0.0074, 'cf': 0.0071, 'nothrow': 0.1132, 'rettype': 0.0139, 'paramtype': 0.1053, 'loop': 0.0322, 'pin': 0.0045},
-    'S-read-order': {'order': 0.0214, 'expr': 0.0133, 'temp': 0.0089, 'signed': 0.0024, 'cf': 0.0392, 'nothrow': 0.0356, 'rettype': 0.0794, 'paramtype': 0.2549, 'loop': 0.1423, 'movn': 0.0015, 'float': 0.0008, 'pin': 0.0215, 'member': 0.0086},
-    'S-regs': {'order': 0.0336, 'expr': 0.0004, 'temp': 0.0146, 'signed': 0.0418, 'cf': 0.0676, 'nothrow': 0.0429, 'rettype': 0.0252, 'paramtype': 0.2306, 'loop': 0.1419, 'movn': 0.0008, 'float': 0.0009, 'pin': 0.0128, 'member': 0.0737},
-    'S-store-order': {'order': 0.0159, 'expr': 0.0015, 'temp': 0.0094, 'signed': 0.0041, 'cf': 0.0662, 'nothrow': 0.1038, 'paramtype': 0.3725, 'loop': 0.2774, 'float': 0.0008, 'pin': 0.001, 'member': 0.0075},
-    'S-tailcall': {'signed': 0.0067, 'cf': 0.0214, 'paramtype': 0.1842},
-    'S-width': {'order': 0.0637, 'expr': 0.003, 'temp': 0.0017, 'signed': 0.0046, 'cf': 0.1491, 'rettype': 0.0092, 'loop': 0.1548, 'pin': 0.0581},
-    'W-call': {'order': 0.0052, 'expr': 0.0019, 'temp': 0.001, 'loop': 0.2394, 'float': 0.0011, 'pin': 0.0035, 'member': 0.012},
-    'W-nothrow': {'expr': 0.0044, 'cf': 0.0214},
+    'S-addu-order': {'order': 0.00111, 'expr': 0.00047, 'temp': 0.00687, 'loop': 0.00668, 'pin': 0.00147, 'member': 0.00015},
+    'S-args': {'order': 0.00781, 'expr': 0.02461, 'temp': 0.01667, 'signed': 0.00036, 'cf': 0.04389, 'nothrow': 0.00598, 'rettype': 0.0006, 'paramtype': 0.00594, 'loop': 0.00288, 'pin': 0.03474},
+    'S-assert': {'order': 0.00245, 'expr': 0.00105, 'temp': 0.00167, 'signed': 0.00106, 'cf': 0.00564, 'nothrow': 0.00118, 'rettype': 0.00104, 'pin': 0.00245},
+    'S-blocks': {'order': 0.00268, 'expr': 0.00188, 'signed': 0.00133, 'cf': 0.07502, 'loop': 0.00096},
+    'S-compare': {'order': 0.00398, 'temp': 0.00252, 'signed': 0.001, 'cf': 0.00339, 'pin': 0.00367},
+    'S-copy': {'expr': 0.00099, 'temp': 0.00045, 'loop': 0.00747, 'member': 0.00011},
+    'S-frame': {'order': 0.02847, 'expr': 0.00094, 'temp': 0.00653, 'signed': 0.00133, 'cf': 0.02915, 'nothrow': 0.00091, 'rettype': 0.00094, 'paramtype': 0.00271, 'loop': 0.00847, 'pin': 0.00122, 'member': 0.00013},
+    'S-imm': {'order': 0.00145, 'expr': 0.00105, 'temp': 0.00111, 'signed': 0.00077, 'cf': 0.0328, 'nothrow': 0.00118, 'rettype': 0.00104, 'pin': 0.00122},
+    'S-inline': {'signed': 0.001, 'cf': 0.00942, 'paramtype': 0.00474},
+    'S-likely': {'order': 0.00119, 'expr': 0.00068, 'temp': 0.00048, 'signed': 0.00106, 'cf': 0.00991, 'nothrow': 0.00682, 'rettype': 0.00076, 'paramtype': 0.00197, 'loop': 0.00508, 'pin': 0.00551, 'member': 0.00015},
+    'S-loop': {'order': 0.00214, 'expr': 0.00141, 'temp': 0.00167, 'signed': 0.0011, 'cf': 0.00313, 'nothrow': 0.00761, 'rettype': 0.00143, 'paramtype': 0.00271, 'loop': 0.0009, 'pin': 0.00551},
+    'S-read-order': {'order': 0.00819, 'expr': 0.00695, 'temp': 0.0033, 'signed': 0.00036, 'cf': 0.01726, 'nothrow': 0.00239, 'rettype': 0.00815, 'paramtype': 0.00657, 'loop': 0.00397, 'movn': 0.00158, 'float': 0.00483, 'pin': 0.0263, 'member': 0.00008},
+    'S-regs': {'order': 0.01286, 'expr': 0.00021, 'temp': 0.00542, 'signed': 0.00622, 'cf': 0.02976, 'nothrow': 0.00288, 'rettype': 0.00259, 'paramtype': 0.00594, 'loop': 0.00396, 'movn': 0.00084, 'float': 0.00543, 'pin': 0.01566, 'member': 0.0007},
+    'S-store-order': {'order': 0.00608, 'expr': 0.00078, 'temp': 0.00349, 'signed': 0.00061, 'cf': 0.02915, 'nothrow': 0.00698, 'paramtype': 0.00959, 'loop': 0.00774, 'float': 0.00483, 'pin': 0.00122, 'member': 0.00007},
+    'S-tailcall': {'signed': 0.001, 'cf': 0.00942, 'paramtype': 0.00474},
+    'S-width': {'order': 0.02437, 'expr': 0.00157, 'temp': 0.00063, 'signed': 0.00068, 'cf': 0.06564, 'rettype': 0.00094, 'loop': 0.00432, 'pin': 0.07108},
+    'W-call': {'order': 0.00199, 'expr': 0.00099, 'temp': 0.00037, 'loop': 0.00668, 'float': 0.00664, 'pin': 0.00428, 'member': 0.00011},
+    'W-nothrow': {'expr': 0.0023, 'cf': 0.00942},
 }
 FAMILY_P = {
-    'order': 0.0167, 'expr': 0.0071, 'temp': 0.0108, 'signed': 0.0268, 'cf': 0.0385,
-    'nothrow': 0.0491, 'rettype': 0.0222, 'paramtype': 0.1685, 'loop': 0.1096, 'movn': 0.0024,
-    'switch': 0.0144, 'inline': 0.0217, 'hi16': 0.0217, 'float': 0.002, 'pin': 0.009,
-    'member': 0.036,
+    'order': 0.00639, 'expr': 0.00371, 'temp': 0.00401, 'signed': 0.00399, 'cf': 0.01695,
+    'nothrow': 0.0033, 'rettype': 0.00228, 'paramtype': 0.00434, 'loop': 0.00306, 'movn': 0.00252,
+    'switch': 0.00042, 'inline': 0.00041, 'hi16': 0.00024, 'float': 0.01207, 'pin': 0.01101,
+    'member': 0.00034,
 }
 
 
@@ -2342,8 +2346,9 @@ class Search:
                 self.compiles += len(batch)
                 self.since_gain += len(batch)
                 for (pid, mv, child), r in zip(batch, results):
+                    parent = nodes[pid]
                     if stats_f is not None:
-                        parent_score = nodes[pid]["res"].score[0]
+                        parent_score = parent["res"].score[0]
                         try:
                             stats_f.write(json.dumps(move_stat(
                                 self.ctx.name, self.ctx.fn, mv, parent_score, r, parent,
@@ -2353,7 +2358,6 @@ class Search:
                     if r is None or r.key in self.seen_asm:
                         continue
                     self.seen_asm.add(r.key)
-                    parent = nodes[pid]
                     d = r.score[0] - parent["res"].score[0]
                     improved = r.score < self.best["res"].score
                     node = {"id": len(nodes), "st": child, "res": r,

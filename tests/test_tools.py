@@ -1256,6 +1256,8 @@ def shape_perm_move_stats_and_ranker_env():
     row0 = sp.move_stat("game/gamman", "f", mv, 1, sp.Result((0, 0), "k"), parent, 1, 3)
     assert row0["exact"] and row0["improved"], row0
     old = {k: os.environ.get(k) for k in ("ROR_MOVE_STATS", "ROR_RANKER")}
+    old_learned = dict(sp.LEARNED)
+    old_family = dict(sp.FAMILY_P)
     try:
         os.environ["ROR_MOVE_STATS"] = "build/x.jsonl"
         os.environ["ROR_RANKER"] = "learned"
@@ -1270,16 +1272,69 @@ def shape_perm_move_stats_and_ranker_env():
             def analyse(self, res):
                 return [SimpleNamespace(sid="S-likely", score=3)]
         s.target = T()
+        # order is not in this shape's row: the family table is the fallback
         w, found = s.weights(sp.Result((2, 1), "k", game=[1], ours=[2]))
-        assert found and w["cf"] == 1.0 and w["order"] < w["cf"], w
+        assert found and w["cf"] == 1.0 and w["order"] == 0.25, w
     finally:
         sp.LEARNED.clear()
+        sp.LEARNED.update(old_learned)
         sp.FAMILY_P.clear()
+        sp.FAMILY_P.update(old_family)
         for k, v in old.items():
             if v is None:
                 os.environ.pop(k, None)
             else:
                 os.environ[k] = v
+
+
+@case
+def shape_perm_ranker_tables_refit():
+    # live queue move-stats have no shape field; FAMILY_P is fitted to them
+    # and the shape rows keep their shape/family ratio at the live rate
+    import shape_perm as sp
+    assert len(sp.FAMILY_P) == 16 and all(p > 0 for p in sp.FAMILY_P.values())
+    assert sp.FAMILY_P["paramtype"] < sp.FAMILY_P["cf"]
+    assert sp.LEARNED["S-args"]["pin"] > 3 * sp.FAMILY_P["pin"]
+    assert all(p > 0 for row in sp.LEARNED.values() for p in row.values())
+
+
+@case
+def shape_perm_stats_row_has_parent_shapes():
+    # the stats writer sits after parent = nodes[pid]; it once referenced
+    # the previous loop's parent (or an unbound name caught by except)
+    import json
+    import tempfile
+    from types import SimpleNamespace
+    from unittest.mock import patch
+    import shape_perm as sp
+    moves = {"START": [sp.Move("order", "to_a", frozenset(), lines=["A"])]}
+    scores = {"START": (2, 0), "A": (1, 0)}
+
+    class Ctx:
+        main, name, fn = "src/x.cpp", "x", "f"
+
+        def clean(self, st):
+            return st
+
+    class Target:
+        def evaluate(self, files):
+            cur = files["src/x.cpp"].split(sp.BEGIN, 1)[1].split(sp.END, 1)[0].strip()
+            return sp.Result(scores[cur], cur)
+
+    class S(sp.Search):
+        def ranked_moves(self, st, res, depth, hot):
+            return ([(res.score[0], 0.0, mv) for mv in moves.get(st.fn_lines()[0], [])],
+                    [SimpleNamespace(sid="S-x")])
+
+    def state(cur):
+        return sp.State({"src/x.cpp": "pre\n" + sp.BEGIN + cur + "\n" + sp.END + "\n"}, "src/x.cpp")
+
+    with tempfile.TemporaryDirectory() as td, \
+            patch.object(sp, "render", lambda ctx, st: {ctx.main: st.files[ctx.main]}):
+        stats = f"{td}/rows.jsonl"
+        S(Ctx(), Target(), budget=2, jobs=1, guide=False, locality=False, stats=stats).run(state("START"))
+        rows = [json.loads(ln) for ln in open(stats, encoding="utf8")]
+    assert len(rows) == 1 and rows[0]["shape"] == "S-x" and rows[0]["shapes"] == ["S-x"], rows
 
 
 @case
