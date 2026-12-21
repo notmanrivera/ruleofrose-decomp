@@ -1800,35 +1800,42 @@ extern "C" void func_001C5FFC(GamMan *arg0)
 INCLUDE_ASM("asm/nonmatchings/game/gamman", func_001C5FFC);
 #endif
 
-// NON_MATCHING: 142/146 differ, 9 relocs differ (size 0x248, game 0x254), 30 edits
+// NON_MATCHING: scratch MATCH, symbolic address formation rejected by rules_check
 #ifdef NON_MATCHING
 extern "C" void func_001C621C(GamMan *arg0)
 {
+    char *firstBase = (char *)arg0 + sizeof(GamElem22470) + offsetof(GamElem22470, m_unk00);
+    char *secondBase = (char *)arg0 + sizeof(GamElem22470) + offsetof(GamElem22470, m_unk04);
     if (arg0->m_unk22530 == 0) {
         return;
     }
 
-    arg0->m_unk22530--;
-    int kind = arg0->m_unk22470[arg0->m_unk22530].m_unk00;
+    register int saveIndex PS2_REG("$3") = --arg0->m_unk22530;
+    unsigned int entryOffset = offsetof(GamMan, m_unk22470) - sizeof(GamElem22470) + saveIndex * sizeof(GamElem22470);
+    int kind = *(int *)(firstBase + entryOffset);
     switch (kind) {
-    case 0:
-    case 1:
-    case 2:
-        func_00118880__9MagSystemii(&D_006E9840, kind, arg0->m_unk22470[arg0->m_unk22530].m_unk08, 0);
-        break;
     case 3:
     case 4:
     case 5:
         {
-            func_001C7494((GamMan *)&D_007812C0);
-            int idx = arg0->m_unk22530;
+            char *thirdBase = (char *)arg0 + sizeof(GamElem22470) + offsetof(GamElem22470, m_unk08);
+            MagSystem *system = &D_006E9840;
+            func_001C7494(&D_007812C0);
+            register int minusOne PS2_REG("$3") = -1;
+            register int idx PS2_REG("$5") = arg0->m_unk22530;
             int sp[3];
-            sp[1] = -1;
-            sp[0] = -1;
-            sp[2] = arg0->m_unk22470[idx].m_unk04;
-            func_00118880__9MagSystemii(&D_006E9840, arg0->m_unk22470[idx].m_unk00, arg0->m_unk22470[idx].m_unk08, sp);
-            func_0013D52C(&reinterpret_cast<MagSystem *>(&D_006E9840)->m_scene, arg0->m_unk22470[arg0->m_unk22530].m_unk28);
+            sp[0] = minusOne;
+            sp[1] = minusOne;
+            unsigned int offset = offsetof(GamMan, m_unk22470) - sizeof(GamElem22470) + idx * sizeof(GamElem22470);
+            sp[2] = *(int *)(secondBase + offset);
+            func_00118880__9MagSystemii(system, *(int *)(firstBase + offset), *(int *)(thirdBase + offset), sp);
+            func_0013D52C(system->getScene(), *(float *)(thirdBase + (arg0->m_unk22530 * sizeof(GamElem22470) + offsetof(GamMan, m_unk22470) - sizeof(GamElem22470) + offsetof(GamElem22470, m_unk28) - offsetof(GamElem22470, m_unk08))));
         }
+        break;
+    case 0:
+    case 1:
+    case 2:
+        func_00118880__9MagSystemii(&D_006E9840, kind, *(int *)(secondBase + entryOffset), 0);
         break;
     default:
         func_00118880__9MagSystemii(&D_006E9840, 1, 0, 0);
@@ -1849,7 +1856,7 @@ extern "C" void func_001C621C(GamMan *arg0)
     cam->m_rot.m_z = rot[2];
     cam->normalizeRot();
     cam->m_dirty = 1;
-    cam->m_fov = arg0->m_unk22470[arg0->m_unk22530].m_unk24;
+    cam->m_fov = *(float *)((char *)arg0 + (arg0->m_unk22530 * sizeof(GamElem22470) + offsetof(GamMan, m_unk22470) + offsetof(GamElem22470, m_unk24)));
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/game/gamman", func_001C621C);
