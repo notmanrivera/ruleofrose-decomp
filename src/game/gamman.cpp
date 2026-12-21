@@ -447,25 +447,18 @@ extern "C" void func_001C1378(GamMan *arg0)
     (*(int *)&arg0->m_vcount) = 0;
 }
 
-// NON_MATCHING: 346/353 differ, 5 relocs differ (size 0x584, game 0x588), 65 edits
+// NON_MATCHING: 113/350 differ, 5 relocs differ (size 0x578, game 0x588), 24 edits
 #ifdef NON_MATCHING
 extern "C" void func_001C143C(GamMan *self)
 {
-    register int noTask PS2_REG("$2") = -1;
-    register unsigned short emptyItem PS2_REG("$5") = 0xA00;
-    register int margin PS2_REG("$6") = 10;
-    register int extent PS2_REG("$7") = 0x100;
-    register int inuMode PS2_REG("$3") = 2;
-    register int fullWidth PS2_REG("$4") = 0xFFFF;
+    int noTask = -1;
+    unsigned short emptyItem = 0xA00;
+    int margin = 10;
+    int extent = 0x100;
 
-    self->m_findTargetItem = emptyItem;
-    self->m_itemUseTaskID = noTask;
-    self->m_inuMode = inuMode;
-    self->m_msgRect.m_y = margin;
-    self->m_msgRect.m_w = fullWidth;
-    self->m_msgRect.m_unk10 = extent;
     self->m_pcEquipItemOID = 0;
-    self->m_pcEquipItem = 0xA00;
+    self->m_pcEquipItem = emptyItem;
+    self->m_findTargetItem = emptyItem;
     self->m_equipNum = 0;
     self->m_inuTask = noTask;
     self->m_sysMsgHND = noTask;
@@ -477,6 +470,8 @@ extern "C" void func_001C143C(GamMan *self)
     self->m_bgLoadTaskID = noTask;
     self->m_camTaskID = noTask;
     self->m_camPathSet = noTask;
+    self->m_itemUseTaskID = noTask;
+    self->m_inuMode = 2;
     self->m_callBackMenu[0] = 0;
     self->m_callBackMenu[1] = 0;
     self->m_callBackEhon[0] = 0;
@@ -485,16 +480,19 @@ extern "C" void func_001C143C(GamMan *self)
     self->m_callBackSeqEvt[1] = 0;
     self->m_jumpAreaAct[0] = 0;
     self->m_jumpAreaAct[1] = 0;
-    self->m_msgRect.m_x = 10;
-    self->m_msgRect.m_h = 0x100;
+    self->m_msgRect.m_x = margin;
+    self->m_msgRect.m_h = extent;
     self->m_msgRect.m_unk18 = 0;
     self->m_msgRect.m_unk14 = 0;
+    self->m_msgRect.m_y = margin;
+    self->m_msgRect.m_w = 0xFFFF;
+    self->m_msgRect.m_unk10 = extent;
 
-    register int remaining PS2_REG("$8") = 3;
-    for (int i = 0; remaining >= 0; ++i, --remaining) {
+    int i;
+    for (i = 0; i < 4; ++i) {
         self->m_unk22470[i].m_unk00 = -1;
     }
-    for (register int i PS2_REG("$8") = 0; i < 3; ++i) {
+    for (i = 0; i < 3; ++i) {
         self->m_savedFog[i].m_val = -1.0f;
     }
 
@@ -507,9 +505,10 @@ extern "C" void func_001C143C(GamMan *self)
 
     func_001E6570(self->getGamSnd(), 0);
     register float distance0 PS2_REG("$f2") = 35.0f;
+    int zero = 0;
     register float distance1 PS2_REG("$f1") = 40.0f;
     register float distance2 PS2_REG("$f0") = 55.0f;
-    register int *params PS2_REG("$4") = self->m_unk1F24C;
+    int *params = self->m_unk1F24C;
     self->m_unk21FBC[0] = distance0;
     self->m_unk21FBC[1] = distance1;
     self->m_unk21FBC[2] = distance2;
@@ -523,7 +522,7 @@ extern "C" void func_001C143C(GamMan *self)
     self->m_emyOid2 = 0;
     self->m_unk21F54 = 0;
     self->m_unk1F244 = 0;
-    memset(params, 0, 0x180);
+    memset(params, zero, 0x180);
 
     self->m_unk225E4 = 0;
     self->m_p_keep_buf = 0;
