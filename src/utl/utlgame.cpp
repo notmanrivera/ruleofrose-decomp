@@ -15,8 +15,8 @@ extern const char D_002E5728[];
 #include "game/gamtrg.h"
 #include "dog/dogentity.h"
 #ifdef NON_MATCHING
-// The drafts below use MagScene and DogActor; the compiled code does not, and
-// this header pulls the whole mag/ chain in (maglifebwn.h), whose text moves
+// The drafts below use MagScene; the compiled code does not, and this header
+// pulls the whole mag/ chain in (maglifebwn.h), whose text moves
 // func_00103510's allocation.
 #include "mag/magscene.h"
 extern MagScene D_006FBD80;
@@ -45,41 +45,17 @@ static inline void wrapAngle_2DC0(float *theAng)
         *theAng -= 6.283186f;
     }
 }
-struct DogEntityStub_3510 {
-    unsigned char m_unk00[0x94];
-    virtual void X__vfunc_01();
-    virtual void X__vfunc_02();
-    virtual void X__vfunc_03();
-    virtual void X__vfunc_04();
-    virtual void X__vfunc_05();
-    virtual void X__vfunc_06();
-    virtual void X__vfunc_07();
-    virtual void X__vfunc_08();
-    virtual void X__vfunc_09();
-    virtual void X__vfunc_10();
-    virtual void X__vfunc_11();
-    virtual void X__vfunc_12();
-    virtual void X__vfunc_13();
-    virtual void X__vfunc_14();
-    virtual void X__vfunc_15();
-    virtual void X__vfunc_16();
-    virtual void X__vfunc_17();
-    virtual void X__vfunc_18(void *theOut, int theNode);
-};
-struct DogActorStub_3510 : public DogEntityStub_3510 {
-    unsigned char m_unk98[0x11C - 0x98];
-    void *m_i3r_root;
-    unsigned char m_unk120[0x4D0 - 0x120];
-};
-STATIC_ASSERT(sizeof(DogActorStub_3510) == 0x4D0, DogActorStub_3510_size);
-extern DogActorStub_3510 D_006FE6A0[];
+#include "dog/dogactor.h"
+extern DogActor D_006FE6A0[];    // unk/001D1BEC.h (whose mag/ chain moves func_00103510)
 extern "C" int func_0022B3D8(void *theRoot, const char *theName);
 extern const char D_002E57C8[];
 extern const char D_002E57D8[];
 extern const char D_002E57E8[];
 extern const char D_002E57F8[];
 extern const char D_002E5800[];
-static inline int getNodeIndexByName_3510(DogActorStub_3510 *self, const char *p)
+// DogModel::getNodeIndexByName (dog/dogmodel.h:305), with this file's copies
+// of its assert strings.
+static inline int getNodeIndexByName_3510(DogActor *self, const char *p)
 {
     if (!self->m_i3r_root) ror_assert(D_002E57D8, 0x131, D_002E57E8);
     if (!p) ror_assert(D_002E57D8, 0x131, D_002E57F8);
@@ -569,11 +545,11 @@ extern "C" float func_00103510(void *theOut, int theId, int theFlag)
     int id = (short)func_001CBE38(&D_007812C0, theId);
     float r = 0.0f;
     if ((unsigned int)id < 0x80U) {
-        DogActorStub_3510 *actor = &D_006FE6A0[id];
+        DogActor *actor = &D_006FE6A0[id];
         int n = getNodeIndexByName_3510(actor, D_002E57C8);
 #line 931
         ASSERT_S(n >= 0, D_002E5800);
-        actor->X__vfunc_18(theOut, n);
+        actor->vfunc18(*(DogVector *)theOut, n);
         if (theFlag) {
             r = func_001638FC(&D_007B2140, theId);
         } else {
