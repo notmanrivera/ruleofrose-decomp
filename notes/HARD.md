@@ -206,7 +206,6 @@ VU0/COP0 functions are in `notes/IMPOSSIBLE.md` instead.
 | 27 | `game/gamsnd` | func_001E1FA4 | other?: reset-loop addressing and pool cleanup | Blocker commit |
 | 27 | `unk/PigMain` | PigOutTackle__vfunc_03 | regs: constant 1 allocates to s2 instead of s0 because m_unk38 = 1 uses hoisted 1 instead  | attempt.py: 8 tries; attempt.py: 4 tries without gain; skipped by 2 |
 | 27 | `unk/TskMsgMan` | TskMoveTypeRound__vfunc_04 | sched: m_func delta/D_007812C0 hoisting, bnel at func_001D8ADC, and addiu+sq at m_pos | attempt.py: 4 tries without gain; skipped by 2 |
-| 28 | `unk/001693A4` | func_00169BAC | regs: exact size; eight instruction positions differ in the target vector address register | skipped by 2 |
 | 28 | `utl/utlgame` | func_0010376C | regs: p keeps 8 refs (prio 0.73 vs 0.44) so p/oid/&unk40 stay in $s2/$s3/$s4; game also st | Blocker commit |
 | 29 | `game/gamman` | func_001C9920 | sched: case 16 address CSE with m_unk04 | Blocker commit |
 | 29 | `game/gamman` | func_001CCC30 | sched: Saved-register setup and actor-list traversal still schedule differently. | attempt.py: 8 tries; attempt.py: 4 tries without gain; skipped by 2 |
@@ -277,7 +276,7 @@ VU0/COP0 functions are in `notes/IMPOSSIBLE.md` instead.
 | 121 | `unk/001D3B44` | func_001D4B9C | size: stack frame -0xA0 vs -0x90 (type at 0x30 overlaps ptrs[6] at 0x20..0x37 in game, shi | Blocker commit |
 | 124 | `unk/MnuDiary` | func_0019B384 | sched: the icon and quantity setup schedules calls and sprite stores differently. | Blocker commit |
 | 147 | `unk/MnuDiary` | func_0019C16C | sched: sprite initialization register allocation and motion calls still differ. | Blocker commit |
-| 184 | `unk/001D3B44` | func_001D50A8 | sched: the 8 box values stay in FP registers instead of spilling to the stack (frame 0x50  | Blocker commit |
+| 184 | `unk/001D3B44` | func_001D50A8 | sched: the 8 box values stay in FP registers instead of spilling to the stack (frame 0x50  | attempt.py: 12 tries |
 | 239 | `game/gamstat` | func_001D6078 | regs: exact size 0x828 and stack frame -0x110, but arg1/start stays in s4 and spills vfchr | Blocker commit |
 | 241 | `game/gamman` | func_001C204C | sched: The typed chapter pack reader changes the request layout and address scheduling acr | Blocker commit |
 | 268 | `unk/0018BD94` | func_0018DAFC | sched?: Color interpolation still differs in switch layout, float lifetimes, and scheduling; the d | Blocker commit |
@@ -292,5 +291,6 @@ VU0/COP0 functions are in `notes/IMPOSSIBLE.md` instead.
 | ? | `spr/sprman` | func_0018BB28 |  | Sektor lead 2075->630: build/perm_off/spr/sprman/func_0018BB28/out/output-630-1/source.c |
 | ? | `task/tsk_bg_load` | func_001FCC20 |  | Sektor lead 320->225: build/perm_off/task/tsk_bg_load/func_001FCC20/out/output-225-1/source.c |
 | ? | `unk/00166AD0` | func_00167230 | regs?: the game copies the ID from $a0 to $v0 before storing it; we store | Blocker commit |
+| asm | `unk/002155F4` | func_002155F4 |  | skipped by 2 |
 | ? | `unk/EventTestTask` | func_00216AD0 | sched: 48 edits (69/481 differ, 0x784 vs 0x790); pcPos/pcRot lq/sq interleaves in v0/v1 in | attempt.py: 4 tries without gain |
 | ? | `unk/MrtMain` | MrtMain__vfunc_05 | bnel: game clamps st with branch-likely (beql/bltzl) where we get movn/movz; also lw a0/sw | attempt.py: 4 tries without gain |

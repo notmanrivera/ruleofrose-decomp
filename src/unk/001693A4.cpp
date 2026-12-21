@@ -232,6 +232,14 @@ extern "C" int func_00169810(unsigned int arg0, unsigned int arg1)
     return 0;
 }
 
+INCLUDE_RODATA("asm/nonmatchings/unk/001693A4", D_002F1E10);
+
+INCLUDE_RODATA("asm/nonmatchings/unk/001693A4", D_002F1E20);
+
+INCLUDE_RODATA("asm/nonmatchings/unk/001693A4", D_002F1E30);
+
+INCLUDE_RODATA("asm/nonmatchings/unk/001693A4", D_002F1E38);
+
 float emyVecLength3(float *v)
 {
     return sqrtf(v[0] * v[0] + v[1] * v[1] + v[2] * v[2]);
@@ -288,8 +296,6 @@ extern "C" int func_00169B0C(const float *arg0, const float *arg1, float fparg0)
     return ret;
 }
 
-// NON_MATCHING: 8/250 differ, 28 edits
-#ifdef NON_MATCHING
 #define ABS_F(x) ((x) < 0.0f ? -(x) : (x))
 #include "unk/00106658.h"
 extern "C" float func_0026CB00(float, float);
@@ -309,6 +315,7 @@ extern "C" int func_00169BAC(float farg0, float farg1, int arg2, unsigned int ar
     const char *bone = D_002F1E38;
     UtlVector pos2;
     UtlVector pos1;
+    const UtlVector &target = pos1;
     int id;
     float mat[4][4];
     int ret = 0;
@@ -331,7 +338,6 @@ extern "C" int func_00169BAC(float farg0, float farg1, int arg2, unsigned int ar
     actor = getSceneActor(scene, idx);
     node = getActorNodeIndex(actor, bone);
     actor->vfunc17(mat, node);
-    const UtlVector &target = pos1;
     UtlVector *pPos2 = &pos2;
     register float x PS2_REG("$f2") = mat[3][0];
     register float y PS2_REG("$f1") = mat[3][1];
@@ -360,9 +366,6 @@ extern "C" int func_00169BAC(float farg0, float farg1, int arg2, unsigned int ar
     }
     return ret;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/unk/001693A4", func_00169BAC);
-#endif
 
 // NON_MATCHING: 76/145 differ, 11 relocs differ (size 0x244, game 0x248), 20 edits
 #ifdef NON_MATCHING
@@ -516,27 +519,3 @@ extern "C" void func_0016A7AC(float *arg0)
     arg0[0] = mat[3][0];
     arg0[2] = mat[3][2];
 }
-
-INCLUDE_RODATA("asm/nonmatchings/unk/001693A4", D_002F1E10);
-
-INCLUDE_RODATA("asm/nonmatchings/unk/001693A4", D_002F1E20);
-
-INCLUDE_RODATA("asm/nonmatchings/unk/001693A4", D_002F1E30);
-
-INCLUDE_RODATA("asm/nonmatchings/unk/001693A4", D_002F1E38);
-
-INCLUDE_RODATA("asm/nonmatchings/unk/001693A4", D_002F1E48);
-
-INCLUDE_RODATA("asm/nonmatchings/unk/001693A4", D_002F1E50);
-
-INCLUDE_RODATA("asm/nonmatchings/unk/001693A4", D_002F1E58);
-
-INCLUDE_RODATA("asm/nonmatchings/unk/001693A4", D_002F1E60);
-
-INCLUDE_RODATA("asm/nonmatchings/unk/001693A4", D_002F1E68);
-
-INCLUDE_RODATA("asm/nonmatchings/unk/001693A4", D_002F1E70);
-
-INCLUDE_RODATA("asm/nonmatchings/unk/001693A4", D_002F1E78);
-
-INCLUDE_RODATA("asm/nonmatchings/unk/001693A4", D_002F1E80);
