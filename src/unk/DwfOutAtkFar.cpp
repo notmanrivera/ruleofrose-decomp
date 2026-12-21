@@ -1,4 +1,5 @@
 #include "include_asm.h"
+#include "unk/TskEnemyTurn.h"
 #include "unk/DwfOutAtkFar.h"
 #include "emy/emy.h"
 #include "unk/TskEnemyMoveClass.h"
@@ -182,7 +183,7 @@ extern "C" int DwfOutStared__vfunc_03(DwfOutStared *self)
     switch (self->m_step) {
     case 0:
         if (self->m_unk28 != 0) {
-            ((EmyOut *)self->m_owner->m_turnTask)->m_step = 0;
+            self->m_owner->m_turnTask->m_active = 0;
             DwfAchrView *achr = (DwfAchrView *)self->m_objStat;
             int flags = achr->m_unk3EC;
             int motion;

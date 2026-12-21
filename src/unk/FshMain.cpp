@@ -1,4 +1,5 @@
 #include "include_asm.h"
+#include "unk/TskEnemyTurn.h"
 #include "emy/emy.h"
 #include "unk/TskEnemyMoveClass.h"
 #include "mag/magsystem.h"
@@ -1258,7 +1259,7 @@ extern "C" int FshOutStared__vfunc_03(FshOutStared *self)
         if (self->m_unk28 == 0) {
             goto done;
         }
-        ((EmyOut *)self->m_owner->m_turnTask)->m_step = 0;
+        self->m_owner->m_turnTask->m_active = 0;
         stat = (FshObjStatView *)self->m_objStat;
         sel = 0x63;
         if (__builtin_expect(stat->m_partsFlags & 8, 0)) {

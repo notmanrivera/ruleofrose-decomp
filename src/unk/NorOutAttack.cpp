@@ -1,4 +1,5 @@
 #include "include_asm.h"
+#include "unk/TskEnemyTurn.h"
 #include "unk/NorMain.h"
 #include "unk/NorOutAttack.h"
 #include "dog/dogactor.h"
@@ -353,7 +354,7 @@ extern "C" int func_00151F1C(NorOutAttack *self)
     case 0:
         if (self->m_unk28 != 0) {
             int off = 0x18E00;
-            ((EmyOut *)self->m_owner->m_turnTask)->m_step = 0;
+            self->m_owner->m_turnTask->m_active = 0;
             func_00166B74_int(self, pos);
             func_001E5250((GamSndMan *)((int)&D_007812C0 + off), 0x3B8, 1, (EffVec4 *)pos, 0, 0);
             func_001680A0(self, 0x12, 0);
@@ -1135,7 +1136,7 @@ int NorOutCoax::exec()
     switch (self->m_step) {
     case 0:
         if (self->m_unk28 != 0) {
-            ((EmyOut *)self->m_owner->m_turnTask)->m_step = 0;
+            self->m_owner->m_turnTask->m_active = 0;
             func_001694CC(self, 0x59);
             func_001680A0(self, 0x12, 0);
             self->m_step = 1;

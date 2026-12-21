@@ -1,4 +1,5 @@
 #include "include_asm.h"
+#include "unk/TskEnemyTurn.h"
 #include "game/gamtrg.h"
 #include "game/gamman.h"
 #include "unk/DwfOutFort.h"
@@ -58,7 +59,7 @@ extern "C" int func_00161AAC(DwfOutFort *self)
         func_001687BC(self, 0x48, 0);
         self->m_unk3C = 0;
         func_0016913C(self);
-        *(int *)((char *)self->m_owner->m_turnTask + 4) = 0;
+        self->m_owner->m_turnTask->m_active = 0;
         return 1;
     }
     return 0;
@@ -111,7 +112,7 @@ int DwfOutIrritate::exec()
     switch (self->m_step) {
     case 0:
         if (self->m_unk28 != 0) {
-            ((EmyOut *)self->m_owner->m_turnTask)->m_step = 0;
+            self->m_owner->m_turnTask->m_active = 0;
             if (func_00161F28(self) == 0) {
                 return D_002F11A8[self->m_unk38];
             }
@@ -121,7 +122,7 @@ int DwfOutIrritate::exec()
         {
             int hit = func_001679B4(self, self->m_targetOid, 1, func_00161DA8(self) + 50.0f, 0.7853981405496597f);
             if (hit != 0) {
-                ((EmyOut *)self->m_owner->m_turnTask)->m_step = 0;
+                self->m_owner->m_turnTask->m_active = 0;
                 if (hit != 1 || func_00161F28(self) == 0) {
                     return D_002F11A8[self->m_unk38];
                 }
