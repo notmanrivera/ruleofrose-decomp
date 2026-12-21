@@ -763,6 +763,8 @@ exec__12NorOutAttack = 0x001516AC; // type:func size:0x98
 exit__12NorOutAttack = 0x00151744; // type:func size:0x9C
 // name: Duet 2026-12 (slot 2 of EmyOut)
 enter__12NorOutBitten = 0x00153030; // type:func size:0x38
+// name: Duet 2026-12 (slot 3 of EmyOut)
+exec__12NorOutBitten = 0x00153068; // type:func size:0x2D8
 // name: Duet 2026-12 (slot 4 of EmyOut)
 exit__12NorOutBitten = 0x00153340; // type:func size:0x1C
 // name: Duet 2026-12 (slot 2 of EmyOut)

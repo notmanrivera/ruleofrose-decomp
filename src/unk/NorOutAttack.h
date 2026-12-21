@@ -33,6 +33,7 @@ struct NorOutBitten : EmyOut {
     int m_unk44;                        // +0x44
 
     void enter();
+    int exec();
     void exit();
 };
 STATIC_ASSERT(sizeof(NorOutBitten) == 0x48, NorOutBitten_size);

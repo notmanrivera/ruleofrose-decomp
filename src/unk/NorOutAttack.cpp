@@ -764,8 +764,9 @@ void NorOutBitten::enter()
     self->m_unk40 = 0;
 }
 
-extern "C" int NorOutBitten__vfunc_03(NorOutBitten *self)
+int NorOutBitten::exec()
 {
+    NorOutBitten *self = this;
     float inRange;
     int frame;
     int ret = -1;
