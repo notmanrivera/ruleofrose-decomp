@@ -1,4 +1,6 @@
 #include "ror.h"
+#include "mag/magfadereq.h"
+#include "utl/utlgame.h"
 #include "include_asm.h"
 #include "mag/magscene.h"
 #include "mag/maglifewindow.h"
@@ -62,8 +64,6 @@ extern "C" void transform__11DogEntityEx(void *theCamera);
 extern const char D_002ED570[];
 extern const char D_002ED580[];
 extern "C" void func_001331F4(MagScene *self, int theNo, int theID, int theA, int theB, int theC, float theD);
-extern "C" void func_0012F790(void *theFader, void *theTexInfo);
-extern "C" void func_0012F518(void *theFader, void *theTexInfo, const char *theName);
 extern "C" void func_0013F07C(MagScene *self);
 // mw/i3d.h:76 declares func_00219A98 with 2 args for dog/dogtexinfo.cpp:742,
 // while mw/i3d.cpp:178 and mag/magscene.cpp pass 1 arg (pPicture).
@@ -103,9 +103,6 @@ INCLUDE_RODATA("asm/nonmatchings/mag/magscene", D_002ED4A0);
 
 INCLUDE_RODATA("asm/nonmatchings/mag/magscene", D_002ED4B8);
 
-extern "C" void func_0012F060(void *, void *);
-extern "C" void func_0012F080(void *);
-extern "C" int func_0012F2F0(void *, DogTexInfo *, int);
 
 struct MagFadeReq24 {
     int m_type;
@@ -144,11 +141,11 @@ extern "C" void func_001311F4(MagScene *self, int *theParam)
         switch (curType) {
         case 0:
         case 4:
-            func_0012F080(&self->m_color_fader);
+            func_0012F080((MagFader *)&self->m_color_fader);
             break;
         case 1:
         case 2:
-            func_0012F790(&self->m_tex_fader, &self->m_tex_info);
+            func_0012F790((MagFader *)&self->m_tex_fader, &self->m_tex_info);
             self->m_life_man.remove(&self->m_tex_fader);
             break;
         default:
@@ -159,7 +156,7 @@ extern "C" void func_001311F4(MagScene *self, int *theParam)
     } else {
         int type = curType;
         if (type >= 0 && type != req->m_type) {
-            func_0012F790(&self->m_tex_fader, &self->m_tex_info);
+            func_0012F790((MagFader *)&self->m_tex_fader, &self->m_tex_info);
             self->m_life_man.remove(&self->m_tex_fader);
             type = -1;
         }
@@ -180,19 +177,19 @@ extern "C" void func_001311F4(MagScene *self, int *theParam)
                 }
                 case 1: {
                     MagLife *f = &self->m_tex_fader;
-                    func_0012F2F0(f, &self->m_tex_info, 0);
+                    func_0012F2F0((MagFader *)f, &self->m_tex_info, 0);
                     f->m_mask = req->m_unk14;
                     break;
                 }
                 case 2: {
                     MagLife *f = &self->m_tex_fader;
-                    func_0012F2F0(f, &self->m_tex_info, 0);
+                    func_0012F2F0((MagFader *)f, &self->m_tex_info, 0);
                     f->m_mask = req->m_unk14;
                     break;
                 }
                 case 3: {
                     MagLife *f = &self->m_tex_fader;
-                    func_0012F2F0(f, &self->m_tex_info, 0);
+                    func_0012F2F0((MagFader *)f, &self->m_tex_info, 0);
                     f->m_mask = req->m_unk14;
                     break;
                 }
@@ -206,7 +203,7 @@ extern "C" void func_001311F4(MagScene *self, int *theParam)
         switch (req->m_type) {
         case 0:
         case 4:
-            func_0012F060(&self->m_color_fader, req);
+            func_0012F060((MagFader *)&self->m_color_fader, (MagFadeReq *)req);
             break;
         case 1:
         case 2:
@@ -565,7 +562,6 @@ extern "C" void func_0013233C(MagScene *self)
     }
 }
 
-extern "C" int func_0010254C(int, DogVector *);
 
 static inline SctGroup *getSctGroup(SctLayer *layer, int idx)
 {
@@ -609,7 +605,7 @@ extern "C" void func_00132430(MagScene *self, int theNo)
             int se = ((int *)self->m_unk29120[theNo + 0x80])[sndid];
             if (se >= 0) {
                 DogVector sePos = self->m_actor[theNo].m_pos;
-                func_0010254C(se, &sePos);
+                func_0010254C(se, (EffVec4 *)&sePos);
             }
         }
     }
@@ -1846,7 +1842,7 @@ extern "C" void func_00135CAC(MagScene *self, const char *theTexName)
 #line 2711
     ASSERT(theTexName);
     MagLife *fader = &self->m_tex_fader;
-    func_0012F518(fader, &self->m_tex_info, theTexName);
+    func_0012F518((MagFader *)fader, &self->m_tex_info, theTexName);
     MagLifeManager *man = &self->m_life_man;
     func_0012F7F4((MagLifeFadeKeyHole *)fader, 5, 0);
     if (man->indexOf(fader) < 0) {
@@ -1867,7 +1863,7 @@ extern "C" void func_00135DCC(MagScene *self)
 {
     MagLife *fader = &self->m_tex_fader;
     self->m_life_man.remove(fader);
-    func_0012F790(fader, &self->m_tex_info);
+    func_0012F790((MagFader *)fader, &self->m_tex_info);
 }
 
 

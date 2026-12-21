@@ -14,6 +14,9 @@ int func_001033F0(unsigned short uid);       // fills uid with the objects for k
 // Plays sound theN: at thePos when given, else faded in over theFade frames
 // when theFade > 0, else plainly.
 void func_001026B0(int theN, int theFade, EffVec4 *thePos);
+// Plays sound theOID at *thePos, or without a position when thePos is 0
+// (returns nothing useful).
+int func_0010254C(int theOID, EffVec4 *thePos);
 // Object theOid's position into *theOut (func_001D05F4).
 void func_00102AB8(DogVector *theOut, int theOid);
 }

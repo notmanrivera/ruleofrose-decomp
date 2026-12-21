@@ -147,10 +147,10 @@ extern "C" const char *func_001024D0(int theN)
 }
 
 
-extern "C" int func_0010254C(int theOID, int theA)
+extern "C" int func_0010254C(int theOID, EffVec4 *thePos)
 {
-    if (theA) {
-        func_001E4EBC((GamSndMan *)(getSnd(&D_007812C0)), theOID, 1, (EffVec4 *)theA, 0);
+    if (thePos) {
+        func_001E4EBC((GamSndMan *)(getSnd(&D_007812C0)), theOID, 1, thePos, 0);
     } else {
         func_001E4EBC((GamSndMan *)(getSnd(&D_007812C0)), theOID, 1, 0, 0);
     }
