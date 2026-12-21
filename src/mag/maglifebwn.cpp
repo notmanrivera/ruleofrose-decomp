@@ -988,7 +988,7 @@ extern "C" int func_001252C4(MagLifeBwn *)
     return var_v0;
 }
 
-// NON_MATCHING: 154/220 differ, 3 relocs differ (size 0x370, game 0x36C), 29 edits
+// NON_MATCHING: 4/219 differ, 4 edits
 #ifdef NON_MATCHING
 extern "C" void func_00125368(MagLifeBwn *arg0)
 {
@@ -1009,27 +1009,31 @@ extern "C" void func_00125368(MagLifeBwn *arg0)
         int dir = cd0 & 3;
         int step = lo >> 2;
         DogVector ofs;
+        DogVector *pOfs = &ofs;
         switch (dir) {
         case 0:
-            ofs.set((float)step, 0.0f, 0.0f);
+            pOfs->set((float)step, 0.0f, 0.0f);
             break;
         case 1:
-            ofs.set((float)-step, 0.0f, 0.0f);
+            pOfs->set((float)-step, 0.0f, 0.0f);
             break;
         case 2:
-            ofs.set(0.0f, 0.0f, (float)step);
+            pOfs->set(0.0f, 0.0f, (float)step);
             break;
         case 3:
-            ofs.set(0.0f, 0.0f, (float)-step);
+            pOfs->set(0.0f, 0.0f, (float)-step);
             break;
         }
-        float dx = ofs.m_x;
+        float dx = pOfs->m_x;
         float dz = ofs.m_z;
         float dy = ofs.m_y;
-        pos.m_x += dx;
-        pos.m_y += dy;
-        pos.m_z += dz;
-        pos.m_w = 1.0f;
+        float x = pos.m_x;
+        float y = pos.m_y;
+        float z = pos.m_z;
+        x += dx;
+        z += dz;
+        y += dy;
+        pos.set(x, y, z);
 
         SctCell *cell;
         func_0017C340(arg0->m_scene->getSctMap(), (float *)&pos, &cell, 0, 100.0f, 0.0f);
@@ -1044,23 +1048,24 @@ extern "C" void func_00125368(MagLifeBwn *arg0)
             arg0->m_unkCD0 = 0;
         } else {
             DogVector ofs;
+            DogVector *pOfs = &ofs;
             switch (hi) {
             case 1:
-                ofs.set(1.0f, 0.0f, 0.0f);
+                pOfs->set(1.0f, 0.0f, 0.0f);
                 break;
             case 2:
-                ofs.set(-1.0f, 0.0f, 0.0f);
+                pOfs->set(-1.0f, 0.0f, 0.0f);
                 break;
             case 3:
-                ofs.set(0.0f, 0.0f, 1.0f);
+                pOfs->set(0.0f, 0.0f, 1.0f);
                 break;
             case 4:
-                ofs.set(0.0f, 0.0f, -1.0f);
+                pOfs->set(0.0f, 0.0f, -1.0f);
                 break;
             }
             DogActor *actor = arg0->m_actor;
             DogVector *actorPos = &actor->m_pos;
-            actorPos->m_x += ofs.m_x;
+            actorPos->m_x += pOfs->m_x;
             actorPos->m_y += ofs.m_y;
             actorPos->m_z += ofs.m_z;
             actorPos->m_w = 1.0f;
@@ -1071,7 +1076,7 @@ extern "C" void func_00125368(MagLifeBwn *arg0)
             }
         }
     } else if (hi != 5) {
-        ror_assert(D_002EB870, 0x767, "0");
+        ror_assert(D_002EB870, 0x767, D_002EBB70);
     }
 }
 #else
