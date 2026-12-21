@@ -462,6 +462,9 @@ extern "C" int func_001C97F0(GamMan *self);
 extern "C" unsigned short func_001CBEDC(GamMan *self, unsigned int oid);
 extern "C" void func_001C526C(GamMan *self);
 extern "C" void func_001C6A40(GamMan *self, unsigned int flags);
+// Sets m_sysFlg2 bit 4, calls func_001C6A40(2), then by theEvent calls
+// func_001C5BF4 with 1 or 2 (nothing for -2..0 and 0x10005..0x10007).
+extern "C" void func_001C5E1C(GamMan *self, int theEvent);
 extern "C" void func_001CB490(GamMan *self, int kind, void *data);
 extern "C" void func_001C8214(GamMan *self, int);
 extern "C" int func_001C94D8(GamMan *self, unsigned short theUID, int theOne);

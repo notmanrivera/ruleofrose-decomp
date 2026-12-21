@@ -15,8 +15,6 @@ struct MagGameGlobals {
     MagGameFlags *m_flags;          // +0xDC20
 };
 
-extern "C" void func_001C5E1C(void *theGame);
-
 static inline float limitAngle(float theTo, float theFrom, float theMax)
 {
     float d = theTo - theFrom;
@@ -104,7 +102,7 @@ INCLUDE_RODATA("asm/nonmatchings/unk/0013E2EC", jtbl_002EE880);
 
 void MagScene::func_0013F07C(int theA)
 {
-    func_001C5E1C(&D_007812C0);
+    func_001C5E1C(&D_007812C0, theA);
 }
 void MagScene::func_0013F09C()
 {
