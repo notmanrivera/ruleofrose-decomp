@@ -33,11 +33,11 @@ extern "C" int func_00103484();             // the vibration option
 
 // Other modules (names ours): the movie player and the sound manager (their
 // global objects), the sequencer and a debug print.
-extern int D_007B40C0[];
-extern int D_007B2580[];
-extern "C" void func_00181204(void *theMovie, int theField);
+#include "snd/rxmpeg.h"    // D_007B40C0 and func_00181204
+#include "snd/sndman.h"    // D_007B2580 and func_0017F200
 extern "C" void func_00182118(int theCount);
-extern "C" void func_0017F200(void *theSound);
+// (These lines replace four local declarations one for one, so the
+// asserts' __LINE__s below stay.)
 extern "C" void rxThVSync(int);
 extern "C" void rxGsVSync(int);
 extern "C" void func_0020E3D8(int theNo, int theA);
@@ -919,9 +919,9 @@ void MagSystem::update()
     }
     m_pad[0].update();
     m_pad[1].update();
-    func_00181204(D_007B40C0, m_frame & 1);
+    func_00181204(&D_007B40C0, m_frame & 1);
     m_scene.func_001327DC(&m_pad[0], &m_pad[1]);
-    func_0017F200(D_007B2580);
+    func_0017F200(&D_007B2580);
     beginDraw();
     m_scene.func_0013BCC0(&m_draw, &m_db, m_frame);
     m_scene.func_0013C29C();
@@ -1189,7 +1189,7 @@ void MagSystem::setPmodeEn2(int theOn)
 // 0x00118754: waits for the vsync and the DMA, then swaps the buffers.
 void MagSystem::waitVSync()
 {
-    if (D_007B40C0[0]) {
+    if (D_007B40C0.m_unk00) {
         rxThVSync(0);
     }
     m_info.m_draw_time = *T0_COUNT;
