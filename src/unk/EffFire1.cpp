@@ -64,8 +64,6 @@ extern "C" void func_00172934(int theOn, int theFrames);
 extern "C" int func_00170158(void *, int, const char *);
 extern int D_00298E14;
 extern "C" char vtbl_7EffFog3[] asm("_vt$7EffFog3");
-extern "C" void X_dtor_4Eff0(Eff0 *, int) asm("_$_4Eff0");
-extern "C" void dtor_7EffFog3(EffFog3 *, int) asm("_$_7EffFog3");
 
 extern "C" int func_001702E4(EffFoot1CheckArg *arg0)
 {
@@ -674,14 +672,10 @@ extern "C" void func_00172934(int arg0, int arg1)
 INCLUDE_ASM("asm/nonmatchings/unk/EffFire1", func_00172934);
 #endif
 
-extern "C" void dtor_7EffFog3(EffFog3 *arg0, int arg1)
+EffFog3::~EffFog3()
 {
-    arg0->m_vtbl = vtbl_7EffFog3;
+    m_vtbl = vtbl_7EffFog3;
     D_00298E18 = 0;
-    X_dtor_4Eff0(arg0, 0);
-    if (arg1 & 1) {
-        return __builtin_delete(arg0);
-    }
 }
 
 extern "C" int init__7EffFog3P7Eff0Arg(EffFog3 *arg0, Eff0Arg *arg1)

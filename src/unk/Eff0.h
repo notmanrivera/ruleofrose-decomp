@@ -65,9 +65,7 @@ struct Eff0 {
     int m_kind;                         // +0x18
     int m_delay;                        // +0x1C
     void *m_vtbl;                       // +0x20
-#ifdef EFF0_DEFINE_DTOR
-    ~Eff0();
-#endif
+    ~Eff0();                            // _$_4Eff0 (unk/Eff0.cpp)
 }; // size 0x24
 
 class DogEntityEx;

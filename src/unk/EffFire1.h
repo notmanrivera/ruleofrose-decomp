@@ -139,6 +139,8 @@ struct EffFog2Prim : public Eff0 {
 struct EffFog3 : public Eff0 {
     unsigned int m_tick;                // +0x24
     unsigned int m_interval;            // +0x28
+
+    ~EffFog3();
 }; // size 0x2C
 
 typedef char EffDust2_size_check[sizeof(EffDust2) == 0xB8 ? 1 : -1];

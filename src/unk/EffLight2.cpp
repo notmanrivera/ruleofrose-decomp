@@ -86,7 +86,6 @@ static inline void copyLights(EffLight3 *self, DogLightPool *pool, int group)
 }
 
 extern "C" void __4Eff0(Eff0 *);      // unk/Eff0.cpp
-extern "C" void X__$_4Eff0(void *, int) asm("_$_4Eff0");
 float effVecLength3(const float *);   // unk/EffBreath2Prim.cpp
 extern "C" void func_001730D4(EffFoot1 *, void *);
 extern "C" int func_00173380(EffFoot1Prim *);
@@ -605,35 +604,30 @@ EffGeneric1::EffGeneric1()
     m_vtbl = &_vt$11EffGeneric1;
 }
 
-extern "C" void EffGeneric1_dtor(EffGeneric1 *self, int flags) asm("_$_11EffGeneric1");
-extern "C" void EffGeneric1_dtor(EffGeneric1 *self, int flags)
+EffGeneric1::~EffGeneric1()
 {
-    self->m_vtbl = &_vt$11EffGeneric1;
-    if (self->m_buf24 != 0) {
-        D_006E9800.free(self->m_buf24);
-        self->m_buf24 = 0;
+    m_vtbl = &_vt$11EffGeneric1;
+    if (m_buf24 != 0) {
+        D_006E9800.free(m_buf24);
+        m_buf24 = 0;
     }
-    if (self->m_buf2C != 0) {
-        D_006E9800.free(self->m_buf2C);
-        self->m_buf2C = 0;
-        self->m_unk30 = 0;
-        self->m_unk34 = 0;
+    if (m_buf2C != 0) {
+        D_006E9800.free(m_buf2C);
+        m_buf2C = 0;
+        m_unk30 = 0;
+        m_unk34 = 0;
     }
-    if (self->m_buf38 != 0) {
-        D_006E9800.free(self->m_buf38);
-        self->m_buf38 = 0;
+    if (m_buf38 != 0) {
+        D_006E9800.free(m_buf38);
+        m_buf38 = 0;
     }
-    if (self->m_uvList != 0) {
-        D_006E9800.free(self->m_uvList);
-        self->m_uvList = 0;
+    if (m_uvList != 0) {
+        D_006E9800.free(m_uvList);
+        m_uvList = 0;
     }
-    if (self->m_data != 0) {
-        D_006E9800.free(self->m_data);
-        self->m_data = 0;
-    }
-    X__$_4Eff0(self, 0);
-    if (flags & 1) {
-        return __builtin_delete(self);
+    if (m_data != 0) {
+        D_006E9800.free(m_data);
+        m_data = 0;
     }
 }
 
@@ -1222,26 +1216,21 @@ EffLight3Ctor_17562C::EffLight3Ctor_17562C()
     m_unk390 = -1;
 }
 
-extern "C" void EffLight3_dtor(EffLight3 *self, int flags) asm("_$_9EffLight3");
-extern "C" void EffLight3_dtor(EffLight3 *self, int flags)
+EffLight3::~EffLight3()
 {
-    self->m_vtbl = &_vt$9EffLight3;
-    if (self->m_unk390 != -1) {
-        self->m_f365 = self->m_f364 = 1;
-        self->m_f360 = self->m_f340[0] = self->m_f340[1] = self->m_f340[2] = self->m_f340[3] = 0.0f;
-        self->m_f350[0] = self->m_f350[1] = self->m_f350[2] = self->m_f350[3] = 1.0f;
-        func_0017653C(self);
-        self->applyAmbient(1.0f);
+    m_vtbl = &_vt$9EffLight3;
+    if (m_unk390 != -1) {
+        m_f365 = m_f364 = 1;
+        m_f360 = m_f340[0] = m_f340[1] = m_f340[2] = m_f340[3] = 0.0f;
+        m_f350[0] = m_f350[1] = m_f350[2] = m_f350[3] = 1.0f;
+        func_0017653C(this);
+        applyAmbient(1.0f);
         DogLightPool *pool = D_00298E08->m_light_pool;
         for (int i = 0; i < 6; i++) {
-            for (int j = 0; self->m_entries[i][j][1] != -1; j++) {
-                pool->freeID(i, self->m_entries[i][j][1]);
+            for (int j = 0; m_entries[i][j][1] != -1; j++) {
+                pool->freeID(i, m_entries[i][j][1]);
             }
         }
-    }
-    X__$_4Eff0(self, 0);
-    if (flags & 1) {
-        return __builtin_delete(self);
     }
 }
 

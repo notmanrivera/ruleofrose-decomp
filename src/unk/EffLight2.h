@@ -190,9 +190,7 @@ struct EffUvTrack {
 
 struct EffGeneric1 : public Eff0 {
     EffGeneric1() asm("func_00173DF8");
-#ifdef EFF0_DEFINE_DTOR
     ~EffGeneric1();
-#endif
     char *m_buf24;                      // +0x24
     int m_unk28;                        // +0x28
     void *m_buf2C;                      // +0x2C
@@ -284,6 +282,7 @@ struct EffLight3 : public Eff0 {
     int m_unk390;                       // +0x390
 
     void applyAmbient(float theScale);
+    ~EffLight3();
 };
 
 struct EffLight3Arg : public Eff0Arg {

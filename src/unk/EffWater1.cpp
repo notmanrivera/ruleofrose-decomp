@@ -110,7 +110,6 @@ extern "C" char _vt$10EffReload1[];
 extern "C" char _vt$9EffWater3[];
 extern BedMemory D_006E9800;
 extern int D_00298E1C;
-extern "C" void dtor_4Eff0(Eff0 *, int) asm("_$_4Eff0");
 
 extern "C" void func_001787B0(EffMan *arg0, int arg1, int arg2)
 {
@@ -355,7 +354,6 @@ EffReload1::~EffReload1()
     if (m_nodeMap != 0) {
         D_006E9800.free(m_nodeMap);
     }
-    dtor_4Eff0(this, 0);
 }
 
 extern "C" int init__10EffReload1P7Eff0Arg(EffReload1 *arg0, EffReload1Arg *arg1)
@@ -961,7 +959,6 @@ EffWater1::~EffWater1()
     if (m_modelBuf != 0) {
         D_006E9800.free(m_modelBuf);
     }
-    dtor_4Eff0(this, 0);
 }
 
 INCLUDE_RODATA("asm/nonmatchings/unk/EffWater1", D_002F2E10);
@@ -1218,7 +1215,6 @@ EffWater3::~EffWater3()
         m_entries = 0;
     }
     D_00298E1C--;
-    dtor_4Eff0(this, 0);
 }
 
 // NON_MATCHING: 19/335 differ, 1 reloc differs, 16 edits
