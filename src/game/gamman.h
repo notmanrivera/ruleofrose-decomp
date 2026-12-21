@@ -448,6 +448,9 @@ extern "C" int func_001D19F8(GamMan *self, unsigned int oid);
 // gamman.cpp functions that already took a GamMan *, declared once here for
 // the files that had their own declarations.
 extern "C" int func_001C6FE0(GamMan *self, int, int, int);
+// Makes an object of kind theCode >> 10 unless theOid names one already,
+// loads the model theName into the scene for it and returns its object id.
+extern "C" unsigned int func_001CA72C(GamMan *self, unsigned short theCode, const char *theName, int theUnused, unsigned int theOid, unsigned short theUid, int theA, int theB);
 extern "C" void func_001CB4F0(GamMan *self, int kind, void *data);
 extern "C" void func_001CB460(GamMan *self, int kind, void *data);
 extern "C" int func_001C89E4(GamMan *self);

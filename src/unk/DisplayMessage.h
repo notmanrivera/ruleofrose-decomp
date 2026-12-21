@@ -7,6 +7,7 @@
 #include "game/gamsnd.h"
 #include "mag/magsystem.h"
 #include "unk/TskMtnMove.h"
+#include "unk/001D1BEC.h"
 
 struct DisplayMessage {
     char *m_lines[0x20];                // +0x00
@@ -38,15 +39,20 @@ void sceVu0AddVector(float *, float *, const float *);
 float func_00217F10(float, float);
 
 void func_001331F4(MagScene *, int, int, int, int, int, float);
-int func_001CA72C(GamMan *, int, int, int, int, int, int, int);
 void func_001CC250(GamMan *, int, int, int, int, int);
-void func_001D1D5C(GamMan *, int, int, void *);
 int func_001D5A0C(GamMan *, float *, unsigned int, int, int, void *);
-int func_001D8ADC(ACHRstat *, float *);
 void func_001E7F28(void *, int, int, int, int, int, float, float);
 void func_001E8FC4(void *, int, int, int, int, unsigned int, float);
 
-void *func_001F5E48(int, int, int, int, float, float);
+// Motion starters for the actor theOid (object id; not an actor, the
+// scene's model instead): motion number theMtn, or the motion named
+// theName when it is not null. theSpeed is the frame step; theYaw sets the
+// actor's yaw first, 32769.0f keeps the current one.
+void *func_001F59B4(int theOid, int theMtn, int theA, int theB, const char *theName, float theSpeed, float theYaw);
+// As func_001F59B4 with the move task; theYaw is not read.
+void *func_001F5BDC(int theOid, int theMtn, int theA, int theB, const char *theName, float theSpeed, float theYaw);
+int func_001F5D90(int theOid, const char *theName, int theA, int theB, float theSpeed, float theYaw);
+void *func_001F5E48(int theOid, int theMtn, int theA, int theB, float theSpeed, float theYaw);
 void func_001F6308(int, int, int, int, unsigned int, float, const char *);
 // DisplayMessage::DisplayMessage() (name: Duet 2026-12): stores the vtable
 // at +0x8C itself, so it stays a function under the ctor's mangled name

@@ -55,7 +55,9 @@ static inline void *init_mtn2(void *p, int idx, int a1, int a2, int a3, unsigned
     func_001E8FC4(p, idx, a1, a2, a3, a0, f0);
     return p;
 }
-extern "C" void *func_001F5BDC(int arg0, int arg1, int arg2, int arg3, const char *arg4, float fparg0)
+// Callers pass a yaw as a seventh argument, as for func_001F59B4; this
+// variant starts the move task (size 0x100) and never reads it.
+extern "C" void *func_001F5BDC(int arg0, int arg1, int arg2, int arg3, const char *arg4, float fparg0, float fparg1)
 {
     void *ret;
     if (((arg0 >> 0x1C) & 3) == 1) {
@@ -230,7 +232,7 @@ extern "C" void func_001F6570(void) {
 extern "C" unsigned int func_001F6578(unsigned short arg0, float *thePos, float *theRot)
 {
     unsigned short sp0;
-    int sp4;
+    const char *sp4;
     int ret;
     GamMan *p = &D_007812C0;
 

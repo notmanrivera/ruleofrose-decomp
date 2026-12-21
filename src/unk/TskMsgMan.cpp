@@ -18,6 +18,7 @@
 #include "msg/msgman.h"
 #include "unk/001D3B44.h"
 #include "unk/MagLifeWindowDebug.h"
+#include "unk/DisplayMessage.h"
 extern "C" int func_001913C4(S2dBg *, int, const char *);
 extern "C" void func_0019143C(S2dBg *, int, int);
 extern "C" void func_00191478(S2dBg *, int, int);
@@ -71,7 +72,6 @@ struct SndMan;
 extern "C" int func_001EAF00(TskMoveTypeGen *);
 extern "C" int func_001EE7F0(unsigned int, unsigned short, float, float, int *, int, float);
 extern "C" void func_001F1298(unsigned int, float, int, float);
-extern "C" void *func_001F59B4(int, int, int, int, const char *, float, float);
 extern "C" int func_0010456C(UtlHitLine *);
 extern "C" void func_001311F4(MagScene *, int *);
 extern "C" void func_001CB57C(GamMan *, float *);
@@ -105,7 +105,6 @@ extern "C" float func_001D4A3C(GamMan *, unsigned int, int *);
 extern "C" float func_001333E4(MagScene *, int, int);
 extern "C" void func_001331F4(MagScene *, int, int, int, int, int, float);
 extern "C" int func_001D8B5C(ObjStat *, float *);
-extern "C" int func_001D8ADC(ObjStat *, float *);
 extern "C" void func_001D8B9C(ObjStat *, float *);
 extern "C" float func_00217F10(float, float);
 extern "C" void func_001F61EC(unsigned int);
@@ -2544,7 +2543,6 @@ int TskAvoidMove::exec(int, int, void *)
 
 // NON_MATCHING: 193/267 differ, 42 relocs differ (size 0x42C, game 0x434), 107 edits
 #ifdef NON_MATCHING
-extern "C" int moveF0434(unsigned int, int, int, int, int, float, float) asm("func_001F5BDC");
 struct CopyF0434 { int words[2]; };
 extern const CopyF0434 cbF0434a asm("D_002FE130");
 extern const CopyF0434 cbF0434b asm("D_002FE140");
@@ -2612,7 +2610,7 @@ extern "C" void func_001F0434(void *theTask, unsigned int arg1, int arg2, int ar
         if (angle > cF0434_2FE180) angle -= cF0434_2FE188;
         M2C_FIELD(arg0, float *, 0x34) = 0.0f;
         M2C_FIELD(arg0, float *, 0x30) = angle;
-        M2C_FIELD(arg0, int *, 0x4C) = moveF0434(arg1, mode, 0, 0x100, 0, speed, yaw);
+        M2C_FIELD(arg0, int *, 0x4C) = (int)func_001F5BDC(arg1, mode, 0, 0x100, 0, speed, yaw);
         M2C_FIELD(arg0, CopyF0434 *, 0x58) = cbF0434a;
         return;
     }
@@ -2815,7 +2813,6 @@ extern "C" int func_001F090C(TskChrRot *arg0) {
 // NON_MATCHING: 122/176 differ, 24 relocs differ (size 0x2C0, game 0x2C4), 15 edits
 #ifdef NON_MATCHING
 static inline float wrap0B50(float a) { if(a < -3.14159265358979323846) a += 6.28318530717958647692; if(a > 3.14159265358979323846) a -= 6.28318530717958647692; return a; }
-extern "C" int stop0B50(unsigned int, int, int, int, int, float, float) asm("func_001F5BDC");
 extern "C" int func_001F0B50(int arg0) {
     float yaw = ((DogActor *)M2C_FIELD(arg0, int *, 0x50))->func_0010A650();
     float diff = yaw - M2C_FIELD(arg0, float *, 0x30);
@@ -2825,7 +2822,7 @@ extern "C" int func_001F0B50(int arg0) {
     }
     if(wrap0B50(diff) <= 0.1f) {
 ready:
-        if(M2C_FIELD(arg0, int *, 0x40)) stop0B50(M2C_FIELD(arg0, unsigned int *, 0x20), 1, 0, 0, 0, 1.0f / 60.0f, 32769.0f);
+        if(M2C_FIELD(arg0, int *, 0x40)) func_001F5BDC(M2C_FIELD(arg0, unsigned int *, 0x20), 1, 0, 0, 0, 1.0f / 60.0f, 32769.0f);
         int *slot = (int *)(M2C_FIELD(arg0, int *, 0x54) + 0x3DC);
         if(func_001E7D7C(&D_007A3D80, *slot)) {
             func_001E7724(&D_007A3D80, *slot);
@@ -3356,6 +3353,7 @@ extern double D_002FE548, D_002FE550, D_002FE558, D_002FE560;
 extern "C" void death001E7544(int,int) asm("func_001E7544");
 extern "C" void death0017762C(int) asm("func_0017762C");
 extern "C" void death001CB638(int) asm("func_001CB638");
+// Kept: func_001F5BDC's shared prototype changes this draft's code.
 extern "C" void death001F5BDC(int,int,int,int,int,float,float) asm("func_001F5BDC");
 extern "C" void death001311BC(int,int,int,int) asm("func_001311BC");
 extern "C" void death00140B20(int,int) asm("func_00140B20");
@@ -3614,6 +3612,7 @@ extern "C" int X_func_00191D74(...) asm("func_00191D74");
 extern "C" int X_func_00191DC8(...) asm("func_00191DC8");
 extern "C" int X_func_00191ED0(...) asm("func_00191ED0");
 extern "C" int X_func_001C574C(...) asm("func_001C574C");
+// Kept: this draft calls it unprototyped; the shared prototype changes its code.
 extern "C" int X_func_001F5BDC(...) asm("func_001F5BDC");
 extern "C" int func_001F3824(int arg0)
 {

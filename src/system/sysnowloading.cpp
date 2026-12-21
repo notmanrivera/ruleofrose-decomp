@@ -14,6 +14,7 @@
 #include "unk/0020ED9C.h"
 #include "unk/TskMsgMan.h"
 #include "unk/DwfMain.h"
+#include "unk/DisplayMessage.h"
 #include "snd/sndman.h"
 #include "emy/emy.h"
 
@@ -2290,9 +2291,6 @@ extern "C" int func_00209520()
 extern "C" void func_00133144(MagScene *, int, int, int, int, int, float);
 extern "C" void func_00133324(MagScene *, int, const char *, int, int, int, float);
 extern "C" float func_001333E4(MagScene *, int, int);
-extern "C" void *func_001F59B4(int, int, int, int, const char *, float, float);
-extern "C" int func_001F5BDC(unsigned int, int, int, int, int, float, float);
-extern "C" int func_001F5D90(int, const char *, int, int, float, float);
 extern "C" void func_001F61EC(unsigned int);
 extern "C" void func_001F6308(int, int, int, int, unsigned int, float, const char *);
 extern "C" int func_00209528(unsigned int arg0, unsigned int arg1, int arg2, int arg3, int arg4, int arg5)

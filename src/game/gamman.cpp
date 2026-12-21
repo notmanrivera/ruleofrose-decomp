@@ -32,7 +32,7 @@
 #include "snd/rxmpeg.h"
 #include "unk/MagLifeWindowDebug.h"
 #include "unk/001D3B44.h"
-#include "unk/001D3B44.h"
+#include "unk/DisplayMessage.h"
 struct SndMan;
 extern "C" void func_00135B78(MagScene *);
 extern "C" void func_001E1FA4(GamSndMan *);
@@ -98,7 +98,6 @@ extern "C" int func_001C8C50(GamMan *);
 extern "C" void func_001DB774(ObjStat *, float *);
 extern "C" void func_001D9044(ObjStat *, int, void *);
 extern "C" int loadModel__9MagSystemii(void *, int, int);
-extern "C" void *func_001F5E48(int, int, int, int, float, float);
 extern "C" void func_001CAA14(GamMan *, unsigned short, unsigned int, int);
 struct GamList_C387C {
     struct Node { Node *m_prev; Node *m_next; ObjStat *m_data; };
@@ -136,7 +135,6 @@ static inline DogActor *getSystemActor(MagSystem *theSystem, int n)
     return &theSystem->m_scene.m_actor[n];
 }
 extern "C" int func_00138BC4__8MagSceneP7I3dDrawiiPCc(void *, void *, const char *, int, const char *);
-extern "C" int func_001D1D5C(GamMan *, unsigned int, int, void *);
 extern "C" void func_0020F0C8(ScrMan *, int);
 extern "C" void func_0020F1FC(ScrMan *);
 extern "C" void func_001DD7BC(void *, int);
