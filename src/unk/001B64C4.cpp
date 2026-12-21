@@ -244,7 +244,7 @@ extern "C" int func_001BA3A0(MnuItemView *arg0, const BedPad *arg1) {
         ba3_strcpy(ba3_strlen((int)boardName) + (int)boardName, ".tm2");
         ba3_func_0018F808(temp_s5, (int)boardPack, "data/mnurpk/mnuboard.rpk", 1);
         arg0->m_subState = 1U;
-        temp_s0 = (int)&D_006E9840 + 0x12540;
+        temp_s0 = (int)&D_006E9840.m_scene;
         ba3_func_001CF95C((int)&D_007812C0);
         ba3_func_001311BC((int) temp_s0, 0xA, 7, 0);
         ba3_func_0013511C((int) temp_s0, arg0->m_texHandle, 0xA, 0, 0x80);
@@ -254,7 +254,7 @@ extern "C" int func_001BA3A0(MnuItemView *arg0, const BedPad *arg1) {
     case 1:
         temp_s2 = &arg0->m_rpk2;
         if (ba3_func_0018FEBC(&arg0->m_rpk2.m_loader) != 0) {
-            ba3_func_00131184((int) ((int)&D_006E9840 + 0x12540), 0xA, 7, 0);
+            ba3_func_00131184((int) ((int)&D_006E9840.m_scene), 0xA, 7, 0);
             func_001C5094(&D_007812C0, 2, 1, 3);
             func_001C5168(&D_007812C0, 2, 0x100, 0x180);
             func_001C51E0(&D_007812C0, 2, 0xA);
@@ -279,7 +279,7 @@ extern "C" int func_001BA3A0(MnuItemView *arg0, const BedPad *arg1) {
         if (((temp_a1 >> 0xD) & 1 & 0xFFFF) || ((temp_a1 >> 0xE) & 1 & 0xFFFF)) {
             arg0->m_subState = 0xCU;
             arg0->m_rpk2.m_sprTbl[0].m_vis10 = 4;
-            ba3_func_001311BC((int) ((int)&D_006E9840 + 0x12540), 0xA, 7, 0);
+            ba3_func_001311BC((int) ((int)&D_006E9840.m_scene), 0xA, 7, 0);
             ba3_func_001C5240((int)&D_007812C0, 2, 10);
             ba3_func_001CF95C((int)&D_007812C0);
             arg0->m_fadeTimer = 0xA;
@@ -291,7 +291,7 @@ extern "C" int func_001BA3A0(MnuItemView *arg0, const BedPad *arg1) {
         temp_v1_3 = arg0->m_fadeTimer;
         arg0->m_fadeTimer = temp_v1_3 - 1;
         if (temp_v1_3 <= 0) {
-            temp_s0_3 = (int)&D_006E9840 + 0x12540;
+            temp_s0_3 = (int)&D_006E9840.m_scene;
             func_001C5094(&D_007812C0, 2, 0, 0);
             ba3_func_00131184((int) temp_s0_3, 0xA, 7, 0);
             ba3_func_00135088((int) temp_s0_3, arg0->m_texHandle, 0xA, 0, 0x80);

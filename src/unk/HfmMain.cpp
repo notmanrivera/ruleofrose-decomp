@@ -518,7 +518,7 @@ extern "C" int func_00144AE0(HfmCmdArg *arg0)
             mode = 0;
             break;
         }
-        func_0012A758((MagLifeBwnCtrl *)((char *)&D_006FBD80 + 0x2BD20), arg0->m_arg1, 1, mode);
+        func_0012A758((MagLifeBwnCtrl *)&D_006FBD80.m_bwn_ctrl, arg0->m_arg1, 1, mode);
         break;
     }
     case 0x7365706F: {
