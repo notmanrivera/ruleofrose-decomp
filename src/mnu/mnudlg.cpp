@@ -19,7 +19,7 @@ extern "C" int func_001A3B80(MnuMcd *, BedPad *);
 extern "C" int func_001A3C4C(MnuMcd *, BedPad *);
 extern "C" int func_001A44FC(MnuMcd *, BedPad *);
 extern "C" int func_001A1CE4(MnuMcd *self);
-extern "C" int func_0018BB28(char *);
+extern "C" int func_0018BB28(McdMan *);
 extern "C" void func_001A47F0(MnuMcd *);
 extern BedMemory D_006E9800;
 extern const char D_002F88E0[];
@@ -893,7 +893,7 @@ extern "C" int func_001A30CC(MnuMcd *arg0, BedPad *arg1)
                 break;
             case 6:
             case 7:
-                r = func_0018BB28((char *)&arg0->m_card);
+                r = func_0018BB28(&arg0->m_card);
                 if (r == 1) {
                     arg0->m_cursor[2] = r;
                     arg0->m_result = r;

@@ -2,21 +2,21 @@
 #include "include_asm.h"
 #include "bed/bedmemory.h"
 #include "unk/0018BD94.h"
+#include "mcd/mcdman.h"
 extern BedMemory D_006E9800;
-#define I(p, off) (*(int *)((char *)(p) + (off)))
 extern "C" int func_0018BCC0(MnuRpk *self, int theN);
 
 // NON_MATCHING: close, not identical yet.
 #ifdef NON_MATCHING
-extern "C" int func_0018BB28(char *self)
+extern "C" int func_0018BB28(McdMan *self)
 {
-    int n = I(self, 0x90);
+    int n = self->m_dirCount;
     int total = 0;
     for (int i = 0; i < n; i++) {
-        total += i < n ? I(self + i * 0x40, 0x1D0) : 0;
+        total += i < n ? (int)self->m_dir[i].FileSizeByte : 0;
     }
     int r = 1;
-    int v = I(self, 0x84);
+    int v = self->m_free;
     if (v < 0xED - total) {
         r = v >= 0xED;
     }
