@@ -324,33 +324,48 @@ extern "C" void func_0020F788(ScrMan *arg0)
     func_002144C4(D_007B4DD0);
 }
 
-// NON_MATCHING: one instruction short (size 0x5A4, game 0x5A8). Every instruction
-// after the first three branches matches the game's; those three pick the other
-// delay-slot fill (game: plain branch that sets $s2 early, then two branch-likelies
-// that take the 0x190 load; ours: branch-likely, then two plain branches).
-#ifdef NON_MATCHING
-extern "C" void func_0020F98C(ScrMan *arg0)
+static inline void initChain(ScrCtxChain *c)
 {
+    c->m_num = 0;
+    c->m_head.m_prev = &c->m_head;
+    c->m_head.m_next = &c->m_head;
+}
+
+static inline void spliceChain(ScrCtxChain *dst, ScrCtxChain &other)
+{
+    if (other.m_num != 0) {
+        dst->m_head.m_prev->m_next = other.m_head.m_next;
+        ScrCtxNode *last = dst->m_head.m_prev;
+        last->m_next->m_prev = last;
+        ScrCtxNode *tail = other.m_head.m_prev;
+        dst->m_head.m_prev = tail;
+        tail->m_next = &dst->m_head;
+        dst->m_num += other.m_num;
+        initChain(&other);
+    }
+}
+
+static inline bool isEmptyCtx(ScrCtxList *list)
+{
+    return list->m_used.m_num == 0;
+}
+
+static inline void clearCtxList(ScrCtxList *list)
+{
+    if (!isEmptyCtx(list)) {
+        spliceChain(&list->m_free, list->m_used);
+    }
+}
+
+extern "C" void func_0020F98C(void *rawArg)
+{
+    ScrMan *arg0 = (ScrMan *)rawArg;
     if (arg0->m_flags & 1) return;
     {
         ScrCtxList *pending = &arg0->m_doneList;
-        if (pending->m_used.m_num != 0) {
+        if (!isEmptyCtx(pending)) {
             func_0020F4FC(arg0);
-            if (pending->m_used.m_num != 0) {
-                ScrCtxChain *used = &arg0->m_doneList.m_used;
-                if (used->m_num != 0) {
-                    pending->m_free.m_head.m_prev->m_next = used->m_head.m_next;
-                    ScrCtxNode *p = pending->m_free.m_head.m_prev;
-                    p->m_next->m_prev = p;
-                    ScrCtxNode *last = used->m_head.m_prev;
-                    pending->m_free.m_head.m_prev = last;
-                    last->m_next = &pending->m_free.m_head;
-                    pending->m_free.m_num += used->m_num;
-                    used->m_num = 0;
-                    used->m_head.m_prev = &used->m_head;
-                    used->m_head.m_next = &used->m_head;
-                }
-            }
+            clearCtxList(pending);
         }
         ScrCtxList *active = &arg0->m_queueList;
         if (active->m_used.m_num != 0) {
@@ -408,9 +423,6 @@ extern "C" void func_0020F98C(ScrMan *arg0)
         func_001CD25C(&D_007812C0);
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/unk/0020ED9C", func_0020F98C);
-#endif
 
 extern "C" void func_0020FF34(int, int, int, int) {
 }
@@ -1702,39 +1714,6 @@ extern "C" void func_00212FBC(ScrMan *self, int arg1)
 }
 
 extern "C" void func_00213448(void) {
-}
-
-static inline void initChain(ScrCtxChain *c)
-{
-    c->m_num = 0;
-    c->m_head.m_prev = &c->m_head;
-    c->m_head.m_next = &c->m_head;
-}
-
-static inline void spliceChain(ScrCtxChain *dst, ScrCtxChain &other)
-{
-    if (other.m_num != 0) {
-        dst->m_head.m_prev->m_next = other.m_head.m_next;
-        ScrCtxNode *last = dst->m_head.m_prev;
-        last->m_next->m_prev = last;
-        ScrCtxNode *tail = other.m_head.m_prev;
-        dst->m_head.m_prev = tail;
-        tail->m_next = &dst->m_head;
-        dst->m_num += other.m_num;
-        initChain(&other);
-    }
-}
-
-static inline bool isEmptyCtx(ScrCtxList *list)
-{
-    return list->m_used.m_num == 0;
-}
-
-static inline void clearCtxList(ScrCtxList *list)
-{
-    if (!isEmptyCtx(list)) {
-        spliceChain(&list->m_free, list->m_used);
-    }
 }
 
 extern "C" void func_00213450(ScrMan *self, int arg1, int)
