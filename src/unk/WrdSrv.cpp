@@ -42,9 +42,6 @@ extern "C" void func_0017D35C(SctLayer *self, SctCellSearchArg *arg);
 extern "C" float func_0017DD5C(SctLayer *self, int cellId, const float *pos, float margin);
 extern "C" SctArea *func_0017E3D8(SctLayer *self, const char *name);
 extern "C" void func_0017E540(WrdSrv *self);
-// WrdSrv's destructor (vtable slot 1); as a real ~WrdSrv() member or a declaration in
-// WrdSrv.h it changes the codegen of files that include that header (ee-gcc 2.96)
-extern "C" void dtor_6WrdSrv(WrdSrv *self, int flags) asm("_$_6WrdSrv");
 extern "C" int func_0017E798(WrdSrv *self, WrdHeader *hdr, int copy);
 extern "C" void func_0017E9D0(WrdSrv *self);
 extern "C" void func_0017F038(int init, int prio);
@@ -957,14 +954,10 @@ extern const SctRayTable c_sctRayTable = {
     }
 };
 
-extern "C" void dtor_6WrdSrv(WrdSrv *self, int flags)
+WrdSrv::~WrdSrv()
 {
-    self->m_vtbl = _vt$6WrdSrv;
-    func_0017E9D0(self);
-    if (flags & 1) {
-        __builtin_delete(self);
-        return;
-    }
+    m_vtbl = _vt$6WrdSrv;
+    func_0017E9D0(this);
 }
 
 INCLUDE_RODATA("asm/nonmatchings/unk/WrdSrv", D_002F3118);
@@ -1268,7 +1261,7 @@ extern "C" void func_0017F038(int init, int prio)
             func_0017E540(&D_00298EE0);
         }
         if (init == 0) {
-            dtor_6WrdSrv(&D_00298EE0, 2);
+            D_00298EE0.~WrdSrv();
         }
     }
 }

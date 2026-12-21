@@ -170,6 +170,8 @@ struct WrdSrv {
     WrdRoom *m_rooms;           // +0x0C
     WrdRoomState *m_states;     // +0x10
     void *m_vtbl;               // +0x14 (_vt$6WrdSrv)
+
+    ~WrdSrv();                  // _$_6WrdSrv (unk/WrdSrv.cpp)
 }; // size 0x18
 
 // The game's one WrdSrv (rooms, areas and paths of the current world).
