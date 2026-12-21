@@ -3975,12 +3975,12 @@ extern "C" int TskMovie__vfunc_04(TskMovie *arg0) {
         break;
     case 101:
         if(((S2dMan *)((int)&D_006FBD80 + movieOff))->startMovie() >= 0) {
-            arg0->m_unk0C = 2;
+            arg0->m_cnt = 2;
             arg0->m_step = 102;
         }
         break;
     case 102:
-        if(arg0->m_unk0C-- <= 0) {
+        if(arg0->m_cnt-- <= 0) {
             func_00131184((MagScene *)((int)&D_006E9840 + sceneOff), 10, 7, 0);
             arg0->m_step = 103;
         }
@@ -3998,15 +3998,15 @@ extern "C" int TskMovie__vfunc_04(TskMovie *arg0) {
     }
     case 104: {
         GamSndMan *p = (GamSndMan *)&D_0079A0C0;
-        arg0->m_unk50 = p->m_masterLeft;
-        arg0->m_unk54 = p->m_masterRight;
+        arg0->m_savedVolL = p->m_masterLeft;
+        arg0->m_savedVolR = p->m_masterRight;
         movieParam04((int)p, 13, 0, 0, 20, -1);
-        arg0->m_unk0C = 0;
+        arg0->m_cnt = 0;
         arg0->m_step = 105;
         break;
     }
     case 105:
-        if(arg0->m_unk0C++ >= 31) {
+        if(arg0->m_cnt++ >= 31) {
             int *flags = &D_007B2060->m_flags;
             if(*flags >= 0) func_00131184((MagScene *)((int)&D_006E9840 + sceneOff), 30, 7, 0);
             else *flags &= 0x7FFFFFFF;
@@ -4015,7 +4015,7 @@ extern "C" int TskMovie__vfunc_04(TskMovie *arg0) {
             ((S2dMan *)((int)&D_006FBD80 + movieOff))->closeMovie();
             MagSystem::m_v_rate = rate;
             arg0->m_step = 106;
-            movieParam04(actor, 13, arg0->m_unk50, arg0->m_unk54, 10, -1);
+            movieParam04(actor, 13, arg0->m_savedVolL, arg0->m_savedVolR, 10, -1);
             movieParam04(actor, 30, 1, 64, 0, -1);
         }
         break;

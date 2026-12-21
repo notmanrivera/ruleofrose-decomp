@@ -423,10 +423,10 @@ class TskMovie : public CmnITask {
 public:
     int m_unk04;                        // +0x04
     int m_step;                         // +0x08: ret_step
-    int m_unk0C;                        // +0x0C
+    int m_cnt;                          // +0x0C: frames to wait in the current step
     char m_fileName[0x40];              // +0x10
-    int m_unk50;                        // +0x50
-    int m_unk54;                        // +0x54
+    int m_savedVolL;                    // +0x50: the master volume the movie replaces, left (GamSndMan; restored at the end)
+    int m_savedVolR;                    // +0x54: the same, right
     unsigned char m_pad58[0x28];
 
     virtual void init() {}
