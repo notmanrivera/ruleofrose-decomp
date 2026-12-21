@@ -3,6 +3,7 @@
 #include "utl/utlfind.h"
 #include "mag/magscene.h"
 #include "dog/dogactor.h"
+#include "unk/WrdSrv.h"
 
 #ifdef NON_MATCHING
 struct UtlFindInfo {
@@ -583,7 +584,6 @@ INCLUDE_RODATA("asm/nonmatchings/mag/maglifebwnctrl", D_002EBE60);
 
 // NON_MATCHING: 94/211 differ, 2 relocs differ (size 0x34C, game 0x340), 56 edits
 #ifdef NON_MATCHING
-extern WrdSrv D_00298EE0;
 extern "C" int func_001034B8();
 extern "C" void func_0017EB3C(WrdSrv *, float *, int, const float *);
 extern "C" int func_0017EC1C(WrdSrv *, int, int, WrdRoomPath *);

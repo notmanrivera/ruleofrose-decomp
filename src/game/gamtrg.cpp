@@ -8,6 +8,7 @@
 #include "unk/0020ED9C.h"
 #include "game/gamsnd.h"
 #include "bed/bedmemory.h"
+#include "unk/WrdSrv.h"
 struct ScrMan;
 
 #ifdef NON_MATCHING
@@ -93,7 +94,6 @@ extern "C" void func_001D9044(ObjStat *, int, void *);
 extern "C" void func_001D932C(ObjStat *, int, void *);
 
 extern unsigned int D_007A3DD8;
-extern char D_00298EE0[];
 extern int D_002D8F60;
 extern GamTaskMan D_007A3D80;
 extern BedMemory D_006E9800;

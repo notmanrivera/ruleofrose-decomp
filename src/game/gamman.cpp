@@ -27,6 +27,7 @@
 #include "unk/0018BD94.h"
 #include "unk/001BE2CC.h"
 #include "mag/magscenewin.h"
+#include "unk/WrdSrv.h"
 struct SndMan;
 extern "C" void func_00135B78(MagScene *);
 extern "C" void func_001E1FA4(GamSndMan *);
@@ -261,7 +262,6 @@ extern "C" int func_0017EA44(void *, int);
 extern "C" int func_001DB8E8(GamMapObj *, unsigned int, int);
 extern "C" void func_001CF7D0(GamMan *, const GamMsgRect *);
 extern "C" void func_001CF854(GamMan *, int, int, int);
-extern int D_00298EE0;
 extern char D_006E9640[];   // a text buffer: sprintf writes it
 struct Entry1F84 {
     int data[12];
@@ -759,7 +759,7 @@ extern "C" void func_001C204C(GamMan *self, int chapter)
     system->func_00117EC0();
     func_001E46B8(sound, 0xC);
     func_001E46B8(sound, 0x1F);
-    func_0017E5C0(reinterpret_cast<WrdSrv *>(&D_00298EE0), chapter);
+    func_0017E5C0(&D_00298EE0, chapter);
     self->m_sysFlg2 |= 0x3800;
     sound->m_mode = 1;
     if (self->m_chapter == 6 && (D_007B2060->m_words[0] & 0x8000)) {

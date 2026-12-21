@@ -10,6 +10,7 @@
 #include "include_asm.h"
 #include "task/cmnitask.h"
 #include "utl/filereader.h"
+#include "unk/WrdSrv.h"
 
 
 void heapFree(void *);
@@ -19,7 +20,6 @@ extern GamTaskMan D_007A3D80;
 extern unsigned int D_007A320C;
 extern BedMemory D_006E9800;
 extern MagScene D_006FBD80;
-extern char D_00298EE0[];
 extern const char D_002FD770[];
 extern int _vt$9GamSndMan;
 extern "C" {
@@ -561,7 +561,7 @@ extern "C" void func_001E2350(GamSndMan *, GamSnd3D *item, const TskVec4 *point,
 extern "C" void func_001E239C(GamSndMan *self, unsigned int id, EffVec3 *position, int scene, int flags)
 {
     if (scene == -1) scene = func_001C6C28(&D_007812C0);
-    GamTrgMapInfo *entry = func_0017EA44(D_00298EE0, scene);
+    GamTrgMapInfo *entry = func_0017EA44(&D_00298EE0, scene);
     if (entry) {
         GamSnd3D item;
         item.scene = scene;
@@ -679,7 +679,7 @@ extern "C" void func_001E2C40(GamSndMan *arg0, int arg1) {
 extern "C" void func_001E2DB4(GamSndMan *self, unsigned int id, EffVec3 *position, int scene, int flags)
 {
     if (scene == -1) scene = func_001C6C28(&D_007812C0);
-    GamTrgMapInfo *entry = func_0017EA44(D_00298EE0, scene);
+    GamTrgMapInfo *entry = func_0017EA44(&D_00298EE0, scene);
     if (entry) {
         GamSnd3D item;
         item.flags = flags | 1;
@@ -875,7 +875,7 @@ extern "C" void func_001E3C24(GamSndMan *self, EffVec3 *position)
     if (self->m_unk1870&1) return;
     if ((int)D_007812C0.m_sysFlg2>=0) {
         int scene=func_001C6C28(&D_007812C0);
-        GamTrgMapInfo *obj=func_0017EA44(D_00298EE0,scene);
+        GamTrgMapInfo *obj=func_0017EA44(&D_00298EE0,scene);
         if (obj) {
             memset(nearest,0,0x10);
             GamList<GamSnd3D>::iterator it, end;

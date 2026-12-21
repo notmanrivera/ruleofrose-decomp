@@ -8,6 +8,7 @@
 #include "game/gamman.h"
 #include "game/gamflags.h"
 #include "game/gamtrg.h"
+#include "unk/WrdSrv.h"
 #define MAGLIFE_EXTERNAL_RTTI
 #include "mag/magsystem.h"
 
@@ -28,7 +29,6 @@ extern int D_007A3208;
 extern BedMemory D_006E9800;
 extern MagScene D_006FBD80;
 extern DogActor D_006FE6A0[];
-extern int D_00298EE0;
 extern int D_002DB2B8;
 extern "C" void func_00131618(MagScene *arg0, float fparg0);
 extern "C" void func_00216AD0(EventTestTask *self);

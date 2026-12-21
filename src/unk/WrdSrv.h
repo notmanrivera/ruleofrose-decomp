@@ -172,4 +172,7 @@ struct WrdSrv {
     void *m_vtbl;               // +0x14 (_vt$6WrdSrv)
 }; // size 0x18
 
+// The game's one WrdSrv (rooms, areas and paths of the current world).
+extern WrdSrv D_00298EE0;
+
 #endif

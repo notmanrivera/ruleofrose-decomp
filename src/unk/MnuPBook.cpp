@@ -12,6 +12,7 @@
 #include "game/gamman.h"
 #include "unk/0020ED9C.h"
 #include "game/gamstat.h"
+#include "unk/WrdSrv.h"
 extern "C" void func_00192E94(MnuBase *, float, float);
 extern "C" void func_0019381C(MnuBase *);
 extern "C" void func_00192BA4(MnuBase *, int, int, int, int, int);
@@ -33,7 +34,6 @@ static inline int PBookButton(unsigned int buttons, int bit)
 struct PBookMapCoords { float v[8]; };
 struct PBookMapTable { PBookMapCoords row[13]; };
 extern PBookMapTable D_002F7DC0;
-extern char D_00298EE0[];
 extern "C" int func_001DBD90(int);
 extern "C" int func_001C6C28(GamMan *);
 extern "C" int func_0017EA44(int, int);

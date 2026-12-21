@@ -10,6 +10,7 @@
 #include "sdk/string.h"
 #include "game/gamtrg.h"
 #include "unk/00106658.h"
+#include "unk/WrdSrv.h"
 extern "C" GamTrgMapInfo *func_0017EA44(void *, int);
 inline void *operator new(size_t, void *p) { return p; }
 
@@ -88,7 +89,6 @@ extern "C" int func_0021E688(int);
 extern "C" int func_0021F7E0(int, float);
 extern "C" void func_002232F0(int, int);
 extern "C" int func_00226C58(int, float *, float (*)[4]);
-extern int D_00298EE0;
 extern int D_002999B0;
 extern MnuRpkEntry D_0029BCF8[];
 extern RxMpegPlayer D_007B40C0;

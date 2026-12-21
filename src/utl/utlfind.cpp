@@ -109,7 +109,7 @@ ObjStat *utlFindFirst(UtlFind *theFind)
 
 // Still asm elsewhere.
 class WrdSrv;
-extern WrdSrv D_00298EE0;       // unk/WrdSrv, in .data
+#include "unk/WrdSrv.h"
 extern "C" {
 // unk/WrdSrv: thePos in theArea, in world coordinates (theOut).
 void func_0017EB3C(WrdSrv *theWrdSrv, float *theOut, int theArea, float *thePos);
