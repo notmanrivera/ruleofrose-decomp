@@ -992,17 +992,16 @@ INCLUDE_RODATA("asm/nonmatchings/unk/FshMain", D_002F0B88);
 
 INCLUDE_RODATA("asm/nonmatchings/unk/FshMain", D_002F0BA0);
 
-// NON_MATCHING: 93/172 differ, 6 relocs differ (size 0x2B0, game 0x2B4), 54 edits
+// NON_MATCHING: 12/173 differ, 1 reloc differs, 11 edits
 #ifdef NON_MATCHING
 #include "sdk/math.h"
+#include "unk/00106658.h"
 extern "C" void func_001442CC(void *);
 
-#define FSH_OFFSET_POS(dst, src, dx, dy, dz) \
-    do { \
-        (dst)[0] = (src)[0] + (dx); \
-        (dst)[1] = (src)[1] + (dy); \
-        (dst)[2] = (src)[2] + (dz); \
-    } while (0)
+static inline int FshCheckHit(const float *pos, const UtlVector &target, unsigned int oid)
+{
+    return func_00169A98(pos, &target.x, func_001D4A3C(&D_007812C0, oid, 0) + 10.0f);
+}
 
 extern "C" int func_00157230(FshOutAtk *self, int arg1, void *arg2)
 {
@@ -1010,12 +1009,13 @@ extern "C" int func_00157230(FshOutAtk *self, int arg1, void *arg2)
     float rot[4];
     float pos[4];
     float selfPos[4];
-    float pos2[4];
+    UtlVector pos2;
     float mat[4][4];
     int hit1;
     int hit2;
     int i;
-    int idx = func_001CBE38(&D_007812C0, (unsigned int)arg2);
+    register GamMan *game PS2_REG("$23") = &D_007812C0;
+    int idx = func_001CBE38(game, (unsigned int)arg2);
     MagScene *scene = &D_006FBD80;
     DogActor *targetActor = &scene->m_actor[idx];
     int node = targetActor->getNodeIndexByName(nodeName);
@@ -1023,23 +1023,44 @@ extern "C" int func_00157230(FshOutAtk *self, int arg1, void *arg2)
     hit1 = 0;
     i = 0;
     targetActor->vfunc17(mat, node);
-    pos2[0] = mat[3][0];
-    pos2[2] = mat[3][2];
-    pos2[1] = mat[3][1];
-    rot[1] = scene->m_actor[func_001CBE38(&D_007812C0, (unsigned int)self->m_id)].func_0010A650();
+    register float coord PS2_REG("$f0") = mat[3][0];
+    pos2.x = coord;
+    register unsigned int id PS2_REG("$5") = self->m_id;
+    pos2.z = mat[3][2];
+    coord = mat[3][1];
+    pos2.y = coord;
+    rot[1] = scene->m_actor[func_001CBE38(game, id)].func_0010A650();
     func_00166B74(self, selfPos);
     do {
-        float dist = (float)(i++) * 20.0f + -30.0f;
-        FSH_OFFSET_POS(pos, selfPos, sinf(rot[1]) * dist, 0.0f, cosf(rot[1]) * dist);
-        hit1 |= func_00169A98(pos, pos2, func_001D4A3C(&D_007812C0, (int)arg2, 0) + 10.0f);
+        register float step PS2_REG("$f0") = (float)i++;
+        register float angle PS2_REG("$f12") = rot[1];
+        step *= 20.0f;
+        float dist = step + -30.0f;
+        float sn = sinf(angle);
+        float x = selfPos[0];
+        float y = selfPos[1];
+        float dx = sn * dist;
+        pos[1] = y + 0.0f;
+        pos[0] = x + dx;
+        pos[2] = selfPos[2] + cosf(rot[1]) * dist;
+        hit1 |= FshCheckHit(pos, pos2, (unsigned int)arg2);
     } while (i < 4);
     hit2 = 0;
     if (arg1 == 1) {
         func_001442CC(mat);
         i = 0;
         do {
-            float dist = (float)(i++) * 20.0f + -30.0f;
-            FSH_OFFSET_POS(pos, selfPos, sinf(rot[1]) * dist, 0.0f, cosf(rot[1]) * dist);
+            register float step PS2_REG("$f0") = (float)i++;
+            register float angle PS2_REG("$f12") = rot[1];
+            step *= 20.0f;
+            float dist = step + -30.0f;
+            float sn = sinf(angle);
+            float x = selfPos[0];
+            float y = selfPos[1];
+            float dx = sn * dist;
+            pos[1] = y + 0.0f;
+            pos[0] = x + dx;
+            pos[2] = selfPos[2] + cosf(rot[1]) * dist;
             hit2 |= func_00169A98(pos, mat[0], mat[0][3] + 10.0f);
         } while (i < 4);
     }
