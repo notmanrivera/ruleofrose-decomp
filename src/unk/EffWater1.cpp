@@ -472,20 +472,10 @@ extern "C" int init__9EffSteam1P7Eff0Arg(EffSteam1 *arg0, EffSteam1Arg *arg1)
     return 0;
 }
 
-// NON_MATCHING: 43/158 differ, 2 relocs differ (size 0x278, game 0x27C), 14 edits
-#ifdef NON_MATCHING
 #include "mag/magscene.h"
 struct SteamV4yz { int x; float y; float z; int w; } __attribute__((aligned(8)));
 struct EffSteam1Param : EffSteam1PrimArg { int m_pad[17]; };
 extern "C" void func_00237900(float (*)[4], float (*)[4], const float *);
-
-static inline float steamFadeAtLeast(float fade, float minimum)
-{
-    if (!(fade < minimum)) {
-        minimum = fade;
-    }
-    return minimum;
-}
 
 extern "C" int EffSteam1__vfunc_05(EffSteam1 *arg0)
 {
@@ -521,21 +511,23 @@ extern "C" int EffSteam1__vfunc_05(EffSteam1 *arg0)
             *(m2c_block12 *)&param.m_dirX = *(m2c_block12 *)mat.m[2];
             {
                 float rnd = ((float)effRand() * 0.34999990463256836f) / 255.0f;
+                register float half PS2_REG("$f2") = 0.5f;
+                float f = half;
                 param.m_scale = arg0->m_unk70;
-                float fade = 1.0f - ((float)(t * t) * 0.0009999999310821295f);
                 param.m_speed = arg0->m_unk74 * (rnd + 0.75f);
+                register float fade PS2_REG("$f4") = 1.0f - ((float)(t * t) * 0.0009999999310821295f);
                 *(m2c_block16 *)&param.m_color = *(m2c_block16 *)&arg0->m_color;
                 param.m_fadeSpeed = fade;
-                param.m_fadeSpeed = steamFadeAtLeast(fade, 0.5f);
+                if (!(fade < half)) {
+                    f = fade;
+                }
+                param.m_fadeSpeed = f;
             }
             func_00176CC8((EffMan *)D_00298E08->m_eff_man, &param);
         }
     }
     return 1;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/unk/EffWater1", EffSteam1__vfunc_05);
-#endif
 
 extern "C" int init__13EffSteam1PrimP7Eff0Arg(EffSteam1Prim *arg0, EffSteam1PrimArg *arg1)
 {
