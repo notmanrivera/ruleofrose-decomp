@@ -18,6 +18,7 @@ struct GotMain : EmyMain {
 };
 
 struct GotOutParts : EmyOut {
+    void enter();
     int exec();
     void exit();
 };

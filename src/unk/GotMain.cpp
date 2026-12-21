@@ -829,8 +829,9 @@ search:
 INCLUDE_ASM("asm/nonmatchings/unk/GotMain", func_00159AF8);
 #endif
 
-extern "C" void GotOutParts__vfunc_02(GotOutParts *self)
+void GotOutParts::enter()
 {
+    GotOutParts *self = this;
     unsigned short anim;
     GotObjStatView *stat = (GotObjStatView *)self->m_objStat;
 
