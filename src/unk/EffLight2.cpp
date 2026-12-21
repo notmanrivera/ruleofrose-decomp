@@ -145,18 +145,14 @@ struct EffPcHolder {
     virtual EffActorView *getActor();
 };
 
-struct EffSceneView {
-    char m_pad0[0x2920];
-    char m_actors[128][0x4D0];
-    char m_pad29120[0x5C294];
-    int m_curdog;
-    EffActorView *getCurDog() {
-        if (m_curdog < 0) {
-            ror_assert(D_002F2700, 0x2C4, D_002F2710);
-        }
-        return (EffActorView *)m_actors[m_curdog];
+// The scene's dog (MagScene::m_bwn_actor_no), asserted to be set.
+static inline EffActorView *getCurDog(MagScene *theScene)
+{
+    if (theScene->m_bwn_actor_no < 0) {
+        ror_assert(D_002F2700, 0x2C4, D_002F2710);
     }
-};
+    return (EffActorView *)&theScene->m_actor[theScene->m_bwn_actor_no];
+}
 
 class EffCamView {
 public:
@@ -216,7 +212,7 @@ extern "C" int liveExec__8EffFoot1(EffFoot1 *self)
 {
     EffPcHolder *pc = (EffPcHolder *)(&D_00298E08->m_pc);
     EffActorView *pcActor = pc->getActor();
-    EffActorView *dog = ((EffSceneView *)D_00298E08)->getCurDog();
+    EffActorView *dog = getCurDog(D_00298E08);
     if (pcActor != 0) {
         if (pcActor->hasRoot() && pcActor->isInactive() == 0) {
             func_001730D4(self, pcActor);
@@ -452,7 +448,7 @@ extern "C" int liveExec__8EffFoot2(void *self)
         }
     }
     if (D_00828618.m_unk04 > 0) {
-        EffActorView *dog = ((EffSceneView *)D_00298E08)->getCurDog();
+        EffActorView *dog = getCurDog(D_00298E08);
         if (dog->hasRoot() && dog->isInactive() == 0) {
             func_00173840(self, (DogActor *)dog, &D_00828618);
         }
