@@ -221,6 +221,13 @@ else
   if ! git cherry-pick --empty=drop $COMMITS >/dev/null 2>&1; then
     while :; do
       cf="$(git diff --name-only --diff-filter=U)"
+      # a commit already on main stops even with --empty=drop (git 2.4x on
+      # Windows, 2026-12-20: Codex's re-sent drafts): skip it, go on
+      if [ -z "$cf" ] && git diff --cached --quiet && git rev-parse -q --verify CHERRY_PICK_HEAD >/dev/null; then
+        echo "  $(git log -1 --format=%s CHERRY_PICK_HEAD): already on main; skipped"
+        git cherry-pick --skip >/dev/null 2>&1 && break
+        continue
+      fi
       [ "$cf" = "config/rules_check.tsv" ] || { git cherry-pick --abort; echo "cherry-pick failed (${cf:-?}); nothing merged"; exit 1; }
       git checkout -q --ours config/rules_check.tsv
       own="$(git diff --cached --name-only -- 'src/*.cpp' | sed 's|^src/||; s|\.cpp$||')"
