@@ -229,7 +229,7 @@ extern "C" int func_001565B4(FshMain *self);
 extern "C" int func_001565E0(FshMain *self);
 extern "C" int func_0015660C(FshMain *);
 
-extern "C" void FshMain__vfunc_04(FshMain *self)
+extern "C" void think__7FshMain(FshMain *self)
 {
     unsigned char temp_v0;
     int temp_v1;
