@@ -1951,3 +1951,13 @@ init__18MagLifeMenuBoard3DP10DogTexInfo = 0x0012D648; // type:func size:0x78
 term__18MagLifeMenuBoard3D = 0x0012D6C0; // type:func size:0x6C
 isInit__18MagLifeMenuBoard3D = 0x0012D72C; // type:func size:0x10
 processPad__18MagLifeMenuBoard3DRC6BedPad = 0x0012D73C; // type:func size:0x4C
+// MagLifeMenuSpecial and MagLifeMenuSpecial2: the same slots 9-12, and Special2's slot 6 render
+init__18MagLifeMenuSpecialP10DogTexInfo = 0x0012D9C8; // type:func size:0xFC
+term__18MagLifeMenuSpecial = 0x0012DAC4; // type:func size:0x90
+isInit__18MagLifeMenuSpecial = 0x0012DB54; // type:func size:0x10
+processPad__18MagLifeMenuSpecialRC6BedPad = 0x0012DB64; // type:func size:0x240
+init__19MagLifeMenuSpecial2P10DogTexInfo = 0x0012E34C; // type:func size:0x14C
+term__19MagLifeMenuSpecial2 = 0x0012E498; // type:func size:0x90
+isInit__19MagLifeMenuSpecial2 = 0x0012E528; // type:func size:0x10
+processPad__19MagLifeMenuSpecial2RC6BedPad = 0x0012E538; // type:func size:0x31C
+render__19MagLifeMenuSpecial2P20tag_I3dRenderStage_s = 0x0012E854; // type:func size:0x69C

@@ -98,7 +98,7 @@ struct MagMenuSp {
 extern "C" void func_00139010(MagScene *theScene, int theN);   // mag/magscene2.cpp
 extern "C" void func_0013CA10(MagScene *theScene);   // mag/magscenecamera.h
 
-extern "C" void MagLifeMenuSpecial__vfunc_09(MagMenuSp1 *self)
+extern "C" void init__18MagLifeMenuSpecialP10DogTexInfo(MagMenuSp1 *self)
 {
     int i;
 
@@ -115,7 +115,7 @@ extern "C" void MagLifeMenuSpecial__vfunc_09(MagMenuSp1 *self)
     self->m_mode = 0;
 }
 
-extern "C" void MagLifeMenuSpecial__vfunc_10(MagMenuSp *self)
+extern "C" void term__18MagLifeMenuSpecial(MagMenuSp *self)
 {
     if (self->m_chara[0] >= 0) {
 #line 76
@@ -131,13 +131,13 @@ extern "C" void MagLifeMenuSpecial__vfunc_10(MagMenuSp *self)
 }
 
 
-extern "C" int MagLifeMenuSpecial__vfunc_11(MagMenuSp *self)
+extern "C" int isInit__18MagLifeMenuSpecial(MagMenuSp *self)
 {
     return self->m_chara[4] >= 0;
 }
 
 
-extern "C" int MagLifeMenuSpecial__vfunc_12(MagMenuSp1 *self, BedPad *pad)
+extern "C" int processPad__18MagLifeMenuSpecialRC6BedPad(MagMenuSp1 *self, BedPad *pad)
 {
     if (self->m_mode == 6) {
         return self->m_unk70;
@@ -391,14 +391,14 @@ extern "C" void func_0012E23C(MagMenuSp1 *self)
 extern "C" void MagLifeMenuSpecial__vfunc_01(MagMenuSp1 *self, int arg1)
 {
     self->m_vtable = _vt$18MagLifeMenuSpecial;
-    MagLifeMenuSpecial__vfunc_10((MagMenuSp *)self);
+    term__18MagLifeMenuSpecial((MagMenuSp *)self);
     self->m_vtable = _vt$8MagLife0;
     if (arg1 & 1) {
         return __builtin_delete(self);
     }
 }
 
-extern "C" void MagLifeMenuSpecial2__vfunc_09(MagMenuSp2 *self)
+extern "C" void init__19MagLifeMenuSpecial2P10DogTexInfo(MagMenuSp2 *self)
 {
     int i;
 
@@ -423,7 +423,7 @@ extern "C" void MagLifeMenuSpecial2__vfunc_09(MagMenuSp2 *self)
     self->m_mode = 0;
 }
 
-extern "C" void MagLifeMenuSpecial2__vfunc_10(MagMenuSp *self)
+extern "C" void term__19MagLifeMenuSpecial2(MagMenuSp *self)
 {
     if (self->m_chara[0] >= 0) {
 #line 430
@@ -440,7 +440,7 @@ extern "C" void MagLifeMenuSpecial2__vfunc_10(MagMenuSp *self)
 }
 
 
-extern "C" int MagLifeMenuSpecial2__vfunc_11(MagMenuSp *self)
+extern "C" int isInit__19MagLifeMenuSpecial2(MagMenuSp *self)
 {
     return self->m_chara[3] >= 0;
 }
@@ -448,7 +448,7 @@ extern "C" int MagLifeMenuSpecial2__vfunc_11(MagMenuSp *self)
 
 // NON_MATCHING: 2/199 differ, 2 edits
 #ifdef NON_MATCHING
-extern "C" int MagLifeMenuSpecial2__vfunc_12(MagMenuSp2 *self, BedPad *pad)
+extern "C" int processPad__19MagLifeMenuSpecial2RC6BedPad(MagMenuSp2 *self, BedPad *pad)
 {
     if (self->m_mode == 8) {
         return self->m_unk6C;
@@ -534,14 +534,14 @@ extern "C" int MagLifeMenuSpecial2__vfunc_12(MagMenuSp2 *self, BedPad *pad)
     return 0;
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/mag/maglifemenusp", MagLifeMenuSpecial2__vfunc_12);
+INCLUDE_ASM("asm/nonmatchings/mag/maglifemenusp", processPad__19MagLifeMenuSpecial2RC6BedPad);
 #endif
 
 INCLUDE_RODATA("asm/nonmatchings/mag/maglifemenusp", D_002ED0F0);
 
 INCLUDE_RODATA("asm/nonmatchings/mag/maglifemenusp", D_002ED0F8);
 
-INCLUDE_ASM("asm/nonmatchings/mag/maglifemenusp", MagLifeMenuSpecial2__vfunc_06);
+INCLUDE_ASM("asm/nonmatchings/mag/maglifemenusp", render__19MagLifeMenuSpecial2P20tag_I3dRenderStage_s);
 
 extern "C" void func_0012EEF0(MagMenuSp2 *self)
 {
@@ -577,7 +577,7 @@ extern "C" void func_0012EEF0(MagMenuSp2 *self)
 extern "C" void MagLifeMenuSpecial2__vfunc_01(MagMenuSp2 *self, int arg1)
 {
     self->m_vtable = _vt$19MagLifeMenuSpecial2;
-    MagLifeMenuSpecial2__vfunc_10((MagMenuSp *)self);
+    term__19MagLifeMenuSpecial2((MagMenuSp *)self);
     self->m_vtable = _vt$8MagLife0;
     if (arg1 & 1) {
         return __builtin_delete(self);
