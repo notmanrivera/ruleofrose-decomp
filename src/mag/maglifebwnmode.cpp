@@ -3,7 +3,7 @@
 
 extern "C" int func_00124150(MagLifeBwn *);
 extern "C" int func_00125014(MagLifeBwn *);
-extern "C" int X_live__14MagLifeBwnModeR10MagLifeBwn(MagLifeBwnMode *, MagLifeBwn *) asm("live__14MagLifeBwnModeR10MagLifeBwn");
+extern "C" int live__14MagLifeBwnModeR10MagLifeBwn(MagLifeBwnMode *, MagLifeBwn *);   // unk/MagLifeBwnModeSit.cpp
 extern "C" void ror_assert(const char *, int, const char *);
 extern const char D_002EBC70[];
 extern "C" void func_001264F8(MagLifeBwnModeRotate *, MagLifeBwn *);
@@ -125,7 +125,7 @@ extern "C" void init__17MagLifeBwnModeOneR10MagLifeBwn(MagLifeBwnModeOne *arg0, 
 extern "C" int live__17MagLifeBwnModeOneR10MagLifeBwn(MagLifeBwnModeOne *arg0, MagLifeBwn *arg1)
 {
     if (arg1->m_unk0C == 0) {
-        return X_live__14MagLifeBwnModeR10MagLifeBwn(arg0, arg1);
+        return live__14MagLifeBwnModeR10MagLifeBwn(arg0, arg1);
     }
     if (arg1->m_unkCC0 == 0) {
         func_00123BB8(arg1);

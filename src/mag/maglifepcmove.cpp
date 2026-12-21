@@ -63,7 +63,6 @@ void vecTurnY(float *, float);
 extern const char D_002EA9C0[];
 extern const char D_002EAA58[];
 
-extern "C" void X_func_0010B328__8DogActoriiPPCc(DogActor *, int, int, const char **) asm("func_0010B328__8DogActoriiPPCc");
 extern const char *D_00297160[];
 extern const char *D_002971A0[];
 extern int D_00297220[];
@@ -78,27 +77,27 @@ extern "C" void func_0011DF7C(MagLifePC *arg0)
     } else {
         tbl = D_00297160;
     }
-    X_func_0010B328__8DogActoriiPPCc(arg0->m_actor, 0, id, tbl);
+    arg0->m_actor->func_0010B328(0, id, tbl);
 }
 
 extern "C" void func_0011DFD0(MagLifePC *arg0)
 {
-    X_func_0010B328__8DogActoriiPPCc(arg0->m_actor, 0, -1, 0);
+    arg0->m_actor->func_0010B328(0, -1, 0);
 }
 
 extern "C" void func_0011DFF8(MagLifePC *arg0, int arg1)
 {
     int wep = arg0->m_weapon;
     if (wep == 3) {
-        return X_func_0010B328__8DogActoriiPPCc(arg0->m_actor, 0, 0xA5, D_002971A0);
+        return (void)arg0->m_actor->func_0010B328(0, 0xA5, D_002971A0);
     }
     if (wep == 0) {
-        return X_func_0010B328__8DogActoriiPPCc(arg0->m_actor, 0, -1, D_00297238);
+        return (void)arg0->m_actor->func_0010B328(0, -1, D_00297238);
     }
     if (arg1 == 0) {
-        return X_func_0010B328__8DogActoriiPPCc(arg0->m_actor, 0, 0x19, D_00297238);
+        return (void)arg0->m_actor->func_0010B328(0, 0x19, D_00297238);
     }
-    X_func_0010B328__8DogActoriiPPCc(arg0->m_actor, 0, -1, D_00297238);
+    arg0->m_actor->func_0010B328(0, -1, D_00297238);
 }
 
 int MagLifePC::func_0011E080()
