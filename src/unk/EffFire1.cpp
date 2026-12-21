@@ -1,4 +1,6 @@
 #include "include_asm.h"
+#include "sdk/stddef.h"
+#include "mag/magsystem.h"
 #include "unk/MagLifeWindowDebug.h"
 #include "mag/magscene.h"
 #include "m2c.h"
@@ -662,7 +664,7 @@ extern "C" void func_00172934(int arg0, int arg1)
         dst.b = src.b - dst.b;
         dst.a = src.a - dst.a;
     }
-    unsigned int off2 = 0x12540;
+    unsigned int off2 = offsetof(MagSystem, m_scene);
     func_00143EEC((HfmObj3 *)((char *)&D_006E9840 + off2), (float *)&dst, arg1);
 }
 #else
