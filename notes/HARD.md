@@ -37,7 +37,7 @@ VU0/COP0 functions are in `notes/IMPOSSIBLE.md` instead.
 | 2 | `mw/i3d` | func_0022EB78 | sched: the second node address and output argument setup are scheduled in the opposite ord | attempt.py: 4 tries without gain |
 | 2 | `snd/sndman` | func_001801C8 | regs: PS2_REG($2) on state 7 closes store order and bltz delay slot, leaving only p->m_adp | attempt.py: 4 tries without gain; attempt.py: 4 tries without gain; skipped by 2 |
 | 2 | `unk/001A6830` | func_001AF5E0 | regs: second self->m_slots[slot] base pointer uses v0 instead of a0 on addu/lw (2/210 insn | attempt.py: 8 tries; attempt.py: 4 tries without gain; skipped by 2 |
-| 2 | `unk/Eff0` | func_0016E438 | sched: addiu 0x80 vs addu order on EffBreath1::m_points[index] (improved 4->2 edits, exact | attempt.py: 4 tries without gain; attempt.py: 4 tries without gain |
+| 2 | `unk/Eff0` | func_0016E438 | sched: addiu 0x80 vs addu order on EffBreath1::m_points[index] (2/137 differ, 2 edits, exa | attempt.py: 4 tries without gain; attempt.py: 4 tries without gain; attempt.py: 4 tries without gain |
 | 2 | `unk/FshMain` | func_00156620 | sched: only two instructions differ; the stateModes[9] word store and stateFlags[5] byte s | attempt.py: 4 tries without gain; skipped by 2 |
 | 2 | `unk/GrgMain` | func_00153E40 | sched: sb m_unk234=1 scheduled before m_unk238 instead of after m_unk240 | Blocker commit |
 | 2 | `unk/MnuPBook` | func_00193A1C | sched: the first matrix pointer store and the final buffer address calculation are still r | attempt.py: 4 tries without gain; skipped by 2; Sektor lead 630->525: build/perm_off/unk/MnuPBook/func_00193A1C/out/output-525-1/source.c |
@@ -48,7 +48,7 @@ VU0/COP0 functions are in `notes/IMPOSSIBLE.md` instead.
 | 3 | `mw/i3d` | func_00236400 | regs: the 0.5f constant address uses t7 instead of t6 | attempt.py: 4 tries without gain |
 | 3 | `mw/i3d` | func_00236960 | size: extra por before the quadword store | attempt.py: 4 tries without gain |
 | 3 | `snd/sndman` | func_0017FA90 | size: game hoists sllv into a2 and puts redundant daddu a1,a2,zero in beqz delay slot; u_l | attempt.py: 4 tries without gain; attempt.py: 4 tries without gain; skipped by 2; Sektor lead 1000->655: build/perm_off/snd/sndman/func_0017FA90/out/output-655-1/source.c |
-| 3 | `snd/sndman` | func_00180168 | regs: PS2_REG($2) on state 6 matches exact size 0x60 and store order, leaving only p->m_ad | attempt.py: 4 tries without gain; attempt.py: 4 tries without gain |
+| 3 | `snd/sndman` | func_00180168 | regs: PS2_REG($2) on state 6 matches exact size 0x60 and store order, leaving only p->m_ad | attempt.py: 4 tries without gain; attempt.py: 4 tries without gain; skipped by 2 |
 | 3 | `unk/ClrMain` | func_0014F360 | regs: m_hit0 pcOid allocates to s1 with daddu a1,s1 in func_001F5350 delay slot instead of | attempt.py: 4 tries without gain; skipped by 2 |
 | 3 | `unk/DwfMain` | func_0015D680 |  | attempt.py: 6 tries; Sektor lead 210->120: build/perm_off/unk/DwfMain/func_0015D680/out/output-120-1/source.c |
 | 3 | `unk/DwfMain` | func_0015D738 |  | attempt.py: 6 tries; Sektor lead 210->120: build/perm_off/unk/DwfMain/func_0015D738/out/output-120-1/source.c |
@@ -74,7 +74,7 @@ VU0/COP0 functions are in `notes/IMPOSSIBLE.md` instead.
 | 4 | `mw/i3d` | func_0022E840 | sched: the second keyframe lookup delay slot uses the node move instead of the time-table  | attempt.py: 4 tries without gain |
 | 4 | `snd/sndman` | func_0017FAC4 | regs: PS2_REG($4) on cond and PS2_REG($6) on s match size 0x3C/4-edit reg split, while sll | attempt.py: 4 tries without gain; skipped by 2; Sektor lead 320->70: build/perm_off/snd/sndman/func_0017FAC4/out/output-70-1/source.c |
 | 4 | `unk/001A6830` | func_001AA7D0 | regs: gcse merges &self->m_cursor[8] across dpad 0x10 and 0x40 branches into s2 instead of | attempt.py: 7 tries; attempt.py: 4 tries without gain; skipped by 2 |
-| 4 | `unk/Eff0` | EffBg1__vfunc_02 | sched: sll ,,4 vs addiu ,-0x6800 delay slot on D_006E9800.alloc (improved 10->4 edits, exa | attempt.py: 4 tries without gain |
+| 4 | `unk/Eff0` | EffBg1__vfunc_02 | sched: sll a1,s0,4 vs addiu a0,-0x6800 delay slot on D_006E9800.alloc(count*16, -1) (2/186 | attempt.py: 4 tries without gain; attempt.py: 4 tries without gain |
 | 4 | `unk/EffLight2` | EffFindItem1__vfunc_08 | sched: the output pointer move and position pointer addiu around the second matrix load ar | attempt.py: 4 tries without gain; skipped by 2 |
 | 4 | `unk/EffWater1` | renderPreMain__9EffWater1PQ24Eff011RENDERPARAM | regs?: the color's x and y loads get each other's float registers. All 576 | Blocker commit |
 | 5 | `game/gamtrg` | func_001DBB38 | sched: exact size 0x3C (6 edits); lui D_007812C0 and daddu a3,a2,zero schedule earlier in  | skipped by 2 |

@@ -447,7 +447,8 @@ extern "C" int EffBg1__vfunc_02(EffGeneric1 *obj, EffBg1Arg *param)
                 int count = func_0022AEC0(obj->m_buf24 + 0x10);
                 if (count > 0) {
                     register int bytes PS2_REG("$5") = count * 16;
-                    obj->m_uvList = (EffVec4 *)D_006E9800.alloc(bytes, -1);
+                    register BedMemory *mem PS2_REG("$4") = &D_006E9800;
+                    obj->m_uvList = (EffVec4 *)mem->alloc(bytes, -1);
                     register int n PS2_REG("$6");
                     for (n = 0; n < count; n++) {
                         obj->m_uvList[n].x = obj->m_uvList[n].y = 0.0f;
