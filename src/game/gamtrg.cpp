@@ -84,7 +84,6 @@ extern "C" void func_001E7414(GamTaskMan *, int, int);
 extern "C" float func_001D817C(void *, int *, float *, int);
 extern "C" int func_001C6C28(GamMan *);
 extern "C" void func_001DA07C(ACHRstat *);
-extern "C" GamTrgMapInfo *func_0017EA44(void *, int);
 extern "C" int *func_001D8064(void *, float *, int *, int);
 extern "C" void func_0017EB3C(void *, void *, int, int);
 extern "C" void func_0017EBAC(void *, void *, int, int);
@@ -1730,9 +1729,9 @@ extern "C" int func_001DB8E8(GamMapObj *arg0, unsigned int arg1, int arg2)
 
     if (func_001C6C28(&D_007812C0) != -1) {
         if (arg2 == -1) {
-            info = func_0017EA44(&D_00298EE0, func_001C6C28(&D_007812C0));
+            info = reinterpret_cast<GamTrgMapInfo *>(func_0017EA44(&D_00298EE0, func_001C6C28(&D_007812C0)));
         } else {
-            info = func_0017EA44(&D_00298EE0, arg2);
+            info = reinterpret_cast<GamTrgMapInfo *>(func_0017EA44(&D_00298EE0, arg2));
         }
         if (info != 0) {
             switch (arg1) {
@@ -1756,7 +1755,7 @@ extern "C" float func_001DB9C4()
     float var_f0;
     GamTrgMapInfo *info;
 
-    info = func_0017EA44(&D_00298EE0, func_001C6C28(&D_007812C0));
+    info = reinterpret_cast<GamTrgMapInfo *>(func_0017EA44(&D_00298EE0, func_001C6C28(&D_007812C0)));
     var_f0 = 0.0f;
     if (info != 0) {
         var_f0 = info->m_unk20;
@@ -1769,7 +1768,7 @@ extern "C" float func_001DBA00()
     float var_f0;
     GamTrgMapInfo *info;
 
-    info = func_0017EA44(&D_00298EE0, func_001C6C28(&D_007812C0));
+    info = reinterpret_cast<GamTrgMapInfo *>(func_0017EA44(&D_00298EE0, func_001C6C28(&D_007812C0)));
     var_f0 = 0.0f;
     if (info != 0) {
         var_f0 = info->m_unk28;
@@ -1789,7 +1788,7 @@ extern "C" void func_001DBA3C(GamMapObj *arg0, unsigned int arg1, float *arg2, i
         func_0017EB3C(&D_00298EE0, arg2, func_001C6C28(&D_007812C0), arg3);
         return;
     case 2:
-        info = func_0017EA44(&D_00298EE0, func_001C6C28(&D_007812C0));
+        info = reinterpret_cast<GamTrgMapInfo *>(func_0017EA44(&D_00298EE0, func_001C6C28(&D_007812C0)));
         arg2[0] = info->m_unk20;
         arg2[1] = 0.0f;
         arg2[2] = info->m_unk28;
@@ -1870,7 +1869,8 @@ INCLUDE_ASM("asm/nonmatchings/game/gamtrg", func_001DBC5C);
 
 extern "C" void func_001DBCF0(GamMapObj *arg0)
 {
-    GamTrgMapInfo *info = func_0017EA44(&D_00298EE0, func_001C6C28(&D_007812C0));
+    GamTrgMapInfo *info =
+        reinterpret_cast<GamTrgMapInfo *>(func_0017EA44(&D_00298EE0, func_001C6C28(&D_007812C0)));
     if (info == 0) {
         arg0->m_unk1D0 = 0;
         return;

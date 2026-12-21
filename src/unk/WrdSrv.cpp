@@ -47,7 +47,6 @@ extern "C" void func_0017E540(WrdSrv *self);
 extern "C" void dtor_6WrdSrv(WrdSrv *self, int flags) asm("_$_6WrdSrv");
 extern "C" int func_0017E798(WrdSrv *self, WrdHeader *hdr, int copy);
 extern "C" void func_0017E9D0(WrdSrv *self);
-extern "C" WrdRoom *func_0017EA44(WrdSrv *self, int id);
 extern "C" void func_0017F038(int init, int prio);
 
 extern "C" int func_0017C60C(SctLayer *self, SctLayerHeader *hdr, int copy)

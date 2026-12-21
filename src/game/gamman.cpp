@@ -256,7 +256,6 @@ extern "C" int func_00191ED0(S2dMes *, int);
 extern "C" int func_00191F98(S2dMes *, int);
 extern "C" int func_00143D7C(char *, char *, int);
 extern "C" void func_001CC250(GamMan *, int, int, int, int, int);
-extern "C" int func_0017EA44(void *, int);
 extern "C" int func_001DB8E8(GamMapObj *, unsigned int, int);
 extern "C" void func_001CF7D0(GamMan *, const GamMsgRect *);
 extern "C" void func_001CF854(GamMan *, int, int, int);

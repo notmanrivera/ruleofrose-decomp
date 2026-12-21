@@ -13,7 +13,6 @@
 #include "unk/WrdSrv.h"
 #include "mw/i3d.h"
 #include "mw/i3dbuild.h"
-extern "C" GamTrgMapInfo *func_0017EA44(void *, int);
 inline void *operator new(size_t, void *p) { return p; }
 
 struct S2dMesBuf : public S2dMes {
@@ -215,7 +214,7 @@ extern "C" int func_00191938(S2dMes *arg0)
         mes->m_unk40 = 6;
         mes->m_text[0] = 0;
         const char *name = 0;
-        GamTrgMapInfo *info = func_0017EA44(&D_00298EE0, mes->m_unk93C);
+        GamTrgMapInfo *info = reinterpret_cast<GamTrgMapInfo *>(func_0017EA44(&D_00298EE0, mes->m_unk93C));
         if (info != 0) {
             name = (const char *)info->m_unk10;
         }

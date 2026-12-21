@@ -178,4 +178,7 @@ extern WrdSrv D_00298EE0;
 // Finds the cells under thePos on each layer of the map, into theCells (unk/SctLayer.cpp).
 extern "C" void func_0017C340(SctMap *self, float *thePos, SctCell **theCells, int theFlag, float theRange, float theB);
 
+// The room with the given id, or 0 (unk/WrdSrv.cpp).
+extern "C" WrdRoom *func_0017EA44(WrdSrv *self, int id);
+
 #endif

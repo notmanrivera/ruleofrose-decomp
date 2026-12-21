@@ -13,6 +13,7 @@
 #include "unk/EffMan.h"
 #include "unk/0018BD94.h"
 #include "utl/filereader.h"
+#include "unk/WrdSrv.h"
 class EffMan;
 class GamUnq200;
 class GamUnqMan;
@@ -39,7 +40,6 @@ extern "C" int func_001BE084(MnuSelectLanguage *);
 extern "C" void func_001BDC54(MnuSelectLanguage *);
 extern "C" void func_00143D7C(HfmObj3 *, HfmRect3 *, int);
 extern "C" void func_001CC250(GamMan *, int, int, int, int, int);
-extern "C" WrdRoom *func_0017EA44(WrdSrv *, int);
 extern "C" int func_001DB8E8(GamMapObj *, unsigned int, int);
 extern char D_006E9640[];
 extern "C" int func_001D2B10(GamMan *, int);

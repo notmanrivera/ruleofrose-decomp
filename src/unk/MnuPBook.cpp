@@ -35,7 +35,6 @@ struct PBookMapTable { PBookMapCoords row[13]; };
 extern PBookMapTable D_002F7DC0;
 extern "C" int func_001DBD90(int);
 extern "C" int func_001C6C28(GamMan *);
-extern "C" int func_0017EA44(int, int);
 static inline int PBookMapObject(int game)
 {
     return game + 0x18C00;
@@ -829,7 +828,6 @@ struct MapVec4 {
     };
 };
 extern "C" int MapInitArea(int) asm("func_001C6C28");
-extern "C" MapAreaInfo *MapInitInfo(int, int) asm("func_0017EA44");
 extern "C" int MapInitFloor(int) asm("func_001DBD90");
 extern "C" int MapInitObjects(int, int, void *) asm("func_001DBDF0");
 extern "C" void MapInitConvert(MnuMap *, void *) asm("func_00196878");
@@ -851,7 +849,7 @@ extern "C" void func_001949BC(MnuMap *self)
     struct { MapObjEnt list[0x80]; MapVec4 vector; int height; } stack;
     int game = (int)&D_007812C0;
     int mapObj = PBookMapObject(game);
-    MapAreaInfo *info = MapInitInfo((int)&D_00298EE0, MapInitArea(game));
+    MapAreaInfo *info = (MapAreaInfo *)func_0017EA44(&D_00298EE0, MapInitArea(game));
     self->m_unk124 = self->m_unk128 = 0.0f;
     int one = 1;
     self->m_animFrame = one;
@@ -1529,7 +1527,7 @@ extern "C" void func_00196878(int arg0, float *arg1)
     int map = func_001C6C38(&D_007812C0);
     int mode = func_001DBD90(mapObj);
     int id = func_001C6C28(reinterpret_cast<GamMan *>(&D_007812C0));
-    PBookRoomOff *obj = (PBookRoomOff *)func_0017EA44((int)&D_00298EE0, id);
+    PBookRoomOff *obj = (PBookRoomOff *)func_0017EA44(&D_00298EE0, id);
     if (map != -1) {
         PBookMapCoords *row = &table.row[map];
         if (map == 0 && mode == 3) {

@@ -27,7 +27,6 @@ int atoi(const char *);
 int abs(int);
 int snprintf(char *, unsigned int, const char *, ...);
 int func_001C6C28(GamMan *);
-GamTrgMapInfo *func_0017EA44(void *, int);
 void func_001DBA3C(GamMapObj *, unsigned int, float *, int);
 int func_0017F5E8(SndMan *, int);
 int func_0017FD58(SndMan *, char *, int, int, int);
@@ -561,7 +560,7 @@ extern "C" void func_001E2350(GamSndMan *, GamSnd3D *item, const TskVec4 *point,
 extern "C" void func_001E239C(GamSndMan *self, unsigned int id, EffVec3 *position, int scene, int flags)
 {
     if (scene == -1) scene = func_001C6C28(&D_007812C0);
-    GamTrgMapInfo *entry = func_0017EA44(&D_00298EE0, scene);
+    GamTrgMapInfo *entry = reinterpret_cast<GamTrgMapInfo *>(func_0017EA44(&D_00298EE0, scene));
     if (entry) {
         GamSnd3D item;
         item.scene = scene;
@@ -679,7 +678,7 @@ extern "C" void func_001E2C40(GamSndMan *arg0, int arg1) {
 extern "C" void func_001E2DB4(GamSndMan *self, unsigned int id, EffVec3 *position, int scene, int flags)
 {
     if (scene == -1) scene = func_001C6C28(&D_007812C0);
-    GamTrgMapInfo *entry = func_0017EA44(&D_00298EE0, scene);
+    GamTrgMapInfo *entry = reinterpret_cast<GamTrgMapInfo *>(func_0017EA44(&D_00298EE0, scene));
     if (entry) {
         GamSnd3D item;
         item.flags = flags | 1;
@@ -875,7 +874,7 @@ extern "C" void func_001E3C24(GamSndMan *self, EffVec3 *position)
     if (self->m_unk1870&1) return;
     if ((int)D_007812C0.m_sysFlg2>=0) {
         int scene=func_001C6C28(&D_007812C0);
-        GamTrgMapInfo *obj=func_0017EA44(&D_00298EE0,scene);
+        GamTrgMapInfo *obj=reinterpret_cast<GamTrgMapInfo *>(func_0017EA44(&D_00298EE0,scene));
         if (obj) {
             memset(nearest,0,0x10);
             GamList<GamSnd3D>::iterator it, end;

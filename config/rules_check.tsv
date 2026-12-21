@@ -6,9 +6,9 @@ dog/dogactor	5	0	0
 dog/dogmotionblend	0	2	0
 dog/dogtexinfo	0	2	0
 emy/emy_main	8	8	0
-game/gamman	2	14	0
-game/gamsnd	4	8	0
-game/gamtrg	0	13	0
+game/gamman	2	13	0
+game/gamsnd	4	7	0
+game/gamtrg	0	12	0
 mag/maglife	1	2	0
 mag/maglifebwn	0	4	0
 mag/maglifebwnctrl	0	9	0
@@ -73,7 +73,7 @@ unk/EffLight2	4	17	0
 unk/EffMan	1	9	0
 unk/EffWater1	4	1	0
 unk/EmyOut	0	7	0
-unk/EventTestTask	0	2	0
+unk/EventTestTask	0	1	0
 unk/FshMain	0	5	0
 unk/GotMain	2	2	0
 unk/GrgMain	2	5	0
@@ -81,7 +81,7 @@ unk/HfmMain	0	8	0
 unk/MagLifeBwnModeSit	1	11	0
 unk/MagLifeWindowDebug	11	13	0
 unk/MnuDiary	3	2	0
-unk/MnuPBook	6	7	0
+unk/MnuPBook	6	6	0
 unk/MrtMain	5	0	0
 unk/NorMain	3	2	0
 unk/NorOutAttack	4	6	0
@@ -96,7 +96,7 @@ unk/TskMtnMove	1	1	0
 unk/TskSnd	0	3	0
 unk/VoiceManager	4	9	0
 unk/WrdSrv	4	3	0
-unk/mnuBase	2	7	0
+unk/mnuBase	2	6	0
 utl/utlbtl	0	4	0
 utl/utlfind	0	1	0
 utl/utlgame	4	13	0
