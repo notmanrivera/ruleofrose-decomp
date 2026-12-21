@@ -214,6 +214,36 @@ extern "C" void func_0020F428(ScrMan *arg0, ScrCtx *arg1)
 
 // NON_MATCHING: 84/145 differ, 1 reloc differs (size 0x244, game 0x28C), 62 edits
 #ifdef NON_MATCHING
+static inline void unlink_node(ScrCtxChain &chain, ScrCtxNode *theNode)
+{
+    if (chain.m_head.m_next == theNode) {
+        ScrCtxNode *next = theNode->m_next;
+        chain.m_head.m_next = next;
+        next->m_prev = &chain.m_head;
+    } else if (chain.m_head.m_prev == theNode) {
+        ScrCtxNode *p = theNode->m_prev;
+        chain.m_head.m_prev = p;
+        p->m_next = &chain.m_head;
+    } else {
+        ScrCtxNode *p = theNode->m_prev;
+        p->m_next = theNode->m_next;
+        ScrCtxNode *prev = theNode->m_prev;
+        p = theNode->m_next;
+        p->m_prev = prev;
+    }
+    --chain.m_num;
+}
+
+static inline ScrCtxList::iterator erase_node(ScrCtxList *list, ScrCtxList::iterator thePos)
+{
+    ScrCtxList::iterator next = thePos;
+    ++next;
+    ScrCtxNode *n = thePos.m_node;
+    unlink_node(list->m_used, n);
+    list->m_free.push_back(n);
+    return next;
+}
+
 extern "C" void func_0020F4FC(ScrMan *self)
 {
     ScrCtxList::iterator it;
@@ -228,9 +258,9 @@ extern "C" void func_0020F4FC(ScrMan *self)
             if ((*it).m_id == 0x44000000) func_001C4168(&D_007812C0);
             if ((*it).m_id == 0x84000000) func_001C43F0(&D_007812C0);
             switch (kind) {
-            case 0: self->m_slot0->erase(found); break;
-            case 1: self->m_slot1->erase(found); break;
-            case 2: self->m_slot2->erase(found); break;
+            case 0: erase_node(self->m_slot0, found); break;
+            case 1: erase_node(self->m_slot1, found); break;
+            case 2: erase_node(self->m_slot2, found); break;
             }
             func_0020F428(self, &*found);
         }
