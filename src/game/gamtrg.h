@@ -537,4 +537,7 @@ extern "C" void func_001D85F8(GamTrg0 *self, unsigned short theKey, unsigned sho
 // game/gamstat.h declares it too, for gamstat.cpp.
 extern "C" int func_001DD00C(GamUnqMan *self, unsigned short theUid, unsigned int theFlags);
 
+// Sets theFlags on the unique object theUid (game/gamtrg.cpp).
+extern "C" void func_001DCD38(GamUnqMan *self, unsigned short theUid, unsigned int theFlags);
+
 #endif

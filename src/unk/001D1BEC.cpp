@@ -16,7 +16,6 @@ int func_001DB17C(ObjStat *, int);
 void func_001DB18C(ObjStat *, int, int);
 void func_001DB19C(ObjStat *, int, int);
 void func_001DB520(ObjStat *, int, void *);
-void func_001DCD38(void *, int, int);
 }
 
 static inline MagScene *getMagScene(MagSystem *sys) { return &sys->m_scene; }
@@ -123,7 +122,7 @@ extern "C" void func_001D1FD8(GamMan *arg0, unsigned int arg1, int arg2, int arg
     unsigned int uid = arg1 & 0xFFFF;
     int kind = (int)(uid >> 9);
 
-    func_001DCD38(arg0->m_unq, uid, arg2);
+    func_001DCD38(arg0->getUnqMan(), uid, arg2);
     switch (kind) {
     case 0:
     case 1:

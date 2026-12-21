@@ -95,7 +95,6 @@ extern "C" float func_001D4A3C(GamMan *, unsigned int, int *);
 inline void *operator new(unsigned int, void *p) throw() { return p; }
 extern "C" void func_001DB520(FCHRstat *, int, void *);
 extern "C" int func_001D83D0(GamMan *, int, int, int);
-extern "C" void func_001DCD38(GamUnqMan *, unsigned short, unsigned int);
 extern "C" int func_001C8C50(GamMan *);
 extern "C" int func_001C7E40(GamMan *, int, int);
 extern "C" void func_001DBCF0(void *, void *);
