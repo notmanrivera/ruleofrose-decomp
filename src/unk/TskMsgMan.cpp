@@ -1753,7 +1753,7 @@ extern "C" void func_001EE4A8(TskRotAdj *arg0, int arg1, int arg2, float fparg0)
     if (temp_v0 > temp_s4) {
         var_f20 = (float)(temp_v0 - 6.28318530717958647692);
     }
-    arg0->m_unk08 = var_f20;
+    arg0->m_turn = var_f20;
     rot = arg0->m_rot.f;
     DogActor *actor = &D_006FE6A0[arg1];
     rot[0] = actor->m_rot.m_x;
@@ -1772,14 +1772,14 @@ extern "C" void func_001EE4A8(TskRotAdj *arg0, int arg1, int arg2, float fparg0)
         }
         arg0->m_rot.f[1] = var_f20_2;
         D_006E9840.setActorRot(arg0->m_chrID, rot);
-        arg0->m_unk0C = 0.0f;
-        arg0->m_unk10 = 0;
-        arg0->m_unk14 = 0;
+        arg0->m_turnStep = 0.0f;
+        arg0->m_frameLeft = 0;
+        arg0->m_frameNum = 0;
         return;
     }
-    arg0->m_unk14 = arg2;
-    arg0->m_unk10 = arg2;
-    arg0->m_unk0C = (float)(fparg0 / (float)arg2);
+    arg0->m_frameNum = arg2;
+    arg0->m_frameLeft = arg2;
+    arg0->m_turnStep = (float)(fparg0 / (float)arg2);
 }
 
 TskRotAdj::~TskRotAdj()
@@ -1795,8 +1795,8 @@ int TskRotAdj::exec(int, int, void *)
     TskRotAdj *arg0 = this;
     float var_f20;
 
-    if (arg0->m_unk10-- >= 0) {
-        arg0->m_rot.f[1] += arg0->m_unk0C;
+    if (arg0->m_frameLeft-- >= 0) {
+        arg0->m_rot.f[1] += arg0->m_turnStep;
         var_f20 = arg0->m_rot.f[1];
         if (var_f20 < -3.14159265358979323846) {
             var_f20 += 2.0 * 3.14159265358979323846;

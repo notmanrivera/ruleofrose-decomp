@@ -247,10 +247,10 @@ public:
 class TskRotAdj : public CmnITask {
 public:
     int m_chrID;                        // +0x04
-    float m_unk08;                      // +0x08
-    float m_unk0C;                      // +0x0C
-    int m_unk10;                        // +0x10
-    int m_unk14;                        // +0x14
+    float m_turn;                       // +0x08: the whole turn, in -pi..pi
+    float m_turnStep;                   // +0x0C: the turn per frame (the given turn / m_frameNum)
+    int m_frameLeft;                    // +0x10: frames left
+    int m_frameNum;                     // +0x14: frames for the whole turn
     unsigned char m_pad18[0x8];
     TskVec4 m_rot;                      // +0x20
     unsigned char m_pad30[0x10];
