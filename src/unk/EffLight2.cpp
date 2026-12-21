@@ -984,55 +984,33 @@ extern "C" int liveExec__9EffLight1(EffLight1 *self)
     return 1;
 }
 
-// NON_MATCHING: 153/158 differ, 15 relocs differ (size 0x278, game 0x27C), 19 edits
-#ifdef NON_MATCHING
 extern "C" unsigned long long *EffLight1__vfunc_08(EffLight1 *self, EffRenderParam *arg1, I3dRenderNode *arg2, unsigned long long *arg3)
 {
-    register unsigned long long *s3 PS2_REG("$19") = arg3;
-    register unsigned long long *ret PS2_REG("$2") = s3;
+    unsigned long long *s3 = arg3;
     if ((self->m_flags & 0xC) == 4) {
-        return ret;
+        return s3;
     }
-    s3 = func_0021B5A0(func_0021B550((unsigned long long *)s3, 0x42, 0x48), arg1->m_unk08);
-    s3 = func_0021B4F8((unsigned long long *)s3, func_0021B260(arg2, 0));
+    s3 = func_0021B5A0(func_0021B550(s3, 0x42, 0x48), arg1->m_unk08);
+    s3 = func_0021B4F8(s3, func_0021B260(arg2, 0));
     I3dRenderStage *q = arg1->m_unk08;
     EffVec4A8 vec = D_002F28C0;
-    s3 = func_0021E488(func_0021E5A0((unsigned long long *)s3, q, 1), &vec.x);
-    DogEntityEx *cam = &((MagScene *)D_00298E08)->m_camera;
+    s3 = func_0021E488(func_0021E5A0(s3, q, 1), &vec.x);
+    DogCamera *cam = D_00298E08->getCamera();
     cam->transform();
     EffMat4 mat = *(EffMat4 *)cam->m_mat;
-    EffVec4A8 scale;
-    EffVec4A8 color;
-    register float one PS2_REG("$f0") = 1.0f;
-    register float x PS2_REG("$f2") = self->m_size.x;
-    register float y PS2_REG("$f1") = self->m_size.y;
-    register unsigned int flags PS2_REG("$7") = self->m_flags;
-    register long long colorLow PS2_REG("$5") = *(long long *)&self->m_color.x;
-    register int doFade PS2_REG("$6") = flags & 8;
-    register long long colorHigh PS2_REG("$4") = *(long long *)&self->m_color.z;
-    color.x = x;
-    color.y = y;
-    color.z = color.w = one;
-    register long long scaleHigh PS2_REG("$3") = *(long long *)&color.z;
-    register long long scaleLow PS2_REG("$2") = *(long long *)&color.x;
-    *(long long *)&scale.z = scaleHigh;
-    *(long long *)&scale.x = scaleLow;
-    *(long long *)&color.x = colorLow;
-    *(long long *)&color.z = colorHigh;
-    if (doFade) {
+    EffVec4A8 scale = {self->m_size.x, self->m_size.y, 1.0f, 1.0f};
+    EffVec4A8 color = *(EffVec4A8 *)&self->m_color;
+    if (self->m_flags & 8) {
         color.w = (float)self->m_fade / 5.0f;
     }
     color.w *= (float)((((unsigned int)self->m_frame / 3) & 1) * 8 + 0x40) * 0.0078125f;
-    if (flags & 0x8000) {
-        func_0016AE00((EffVec3 *)&color, func_0016FF18(&((MagScene *)D_00298E08)->m_camera, &self->m_pos));
+    if (self->m_flags & 0x8000) {
+        func_0016AE00((EffVec3 *)&color, func_0016FF18(D_00298E08->getCamera(), &self->m_pos));
     }
     func_0016FF78((float *)&vec, (const float *)&self->m_pos, mat.m[3], self->m_unk60);
     func_00237A40(mat.m, mat.m, &scale.x);
-    return func_0021E688(func_0021E690(func_0021E428((unsigned long long *)s3, mat.m), (const u_long128 *)&vec, (const u_long128 *)&color));
+    return func_0021E688(func_0021E690(func_0021E428(s3, mat.m), (const u_long128 *)&vec, (const u_long128 *)&color));
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/unk/EffLight2", EffLight1__vfunc_08);
-#endif
 
 extern "C" void liveActivateExec__9EffLight1(EffLight1 *self)
 {
