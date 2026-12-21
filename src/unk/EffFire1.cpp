@@ -178,7 +178,7 @@ INCLUDE_ASM("asm/nonmatchings/unk/EffFire1", EffDust2Prim__vfunc_08);
 
 extern "C" void updateZDepth__12EffDust2Prim(EffDust2Prim *arg0)
 {
-    arg0->m_zDepth = func_0016FF18(&D_00298E08->m_soundTransform, &arg0->m_pos);
+    arg0->m_zDepth = func_0016FF18(&D_00298E08->m_camera, &arg0->m_pos);
 }
 
 extern "C" int init__8EffFire1P7Eff0Arg(EffFire1 *arg0, EffFire1Arg *arg1)
@@ -236,7 +236,7 @@ extern "C" void updateZDepth__8EffFire1(EffFire1 *arg0)
 {
     EffVec4A8 v = arg0->m_pos;
     v.y += -1.9999999f;
-    arg0->m_zDepth = func_0016FF18(&D_00298E08->m_soundTransform, &v) - (arg0->m_scale + 10.0f);
+    arg0->m_zDepth = func_0016FF18(&D_00298E08->m_camera, &v) - (arg0->m_scale + 10.0f);
 }
 
 extern "C" void liveActivateExec__8EffFire1(EffFire1 *arg0)
@@ -374,7 +374,7 @@ extern "C" void renderMain__8EffFire2PQ24Eff011RENDERPARAMPC20tag_I3dPacketEntry
 
 extern "C" void updateZDepth__8EffFire2(EffFire2 *arg0)
 {
-    arg0->m_zDepth = func_0016FF18(&D_00298E08->m_soundTransform, arg0->m_mat.m[3]);
+    arg0->m_zDepth = func_0016FF18(&D_00298E08->m_camera, arg0->m_mat.m[3]);
 }
 
 extern "C" int init__7EffFog1P7Eff0Arg(EffFog1 *arg0, EffFog1Arg *arg1)
@@ -413,7 +413,7 @@ INCLUDE_ASM("asm/nonmatchings/unk/EffFire1", EffFog1__vfunc_08);
 
 extern "C" void updateZDepth__7EffFog1(EffFog1 *arg0)
 {
-    arg0->m_zDepth = func_0016FF18(&D_00298E08->m_soundTransform, &arg0->m_pos);
+    arg0->m_zDepth = func_0016FF18(&D_00298E08->m_camera, &arg0->m_pos);
 }
 
 extern "C" int init__7EffFog2P7Eff0Arg(EffFog2 *arg0, EffFog2Arg *arg1)
@@ -491,7 +491,7 @@ INCLUDE_ASM("asm/nonmatchings/unk/EffFire1", EffFog2Prim__vfunc_08);
 
 extern "C" void updateZDepth__11EffFog2Prim(EffFog2Prim *arg0)
 {
-    arg0->m_zDepth = func_0016FF18(&D_00298E08->m_soundTransform, &arg0->m_pos);
+    arg0->m_zDepth = func_0016FF18(&D_00298E08->m_camera, &arg0->m_pos);
 }
 
 extern "C" void func_00172678()

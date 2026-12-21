@@ -334,7 +334,7 @@ extern "C" I3dRenderStage *func_00177D20(EffMan *self, I3dDraw *arg1, float theD
     }
     int temp_a0 = (int)self->m_scene;
     int p = (int)&((MagScene *)temp_a0)->m_view;
-    func_00223260(temp_s2, func_00226C58(arg1, (void *)p, ((DogCamera *)&((MagScene *)temp_a0)->m_soundTransform)->getViewMatrix()));
+    func_00223260(temp_s2, func_00226C58(arg1, (void *)p, ((MagScene *)temp_a0)->m_camera.getViewMatrix()));
     return temp_s2;
 }
 

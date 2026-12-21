@@ -370,7 +370,7 @@ the 3D world. Main members **[M]** (offsets from the header):
 | `m_window[4]` | +0x2734 | pointers to the open `MagLifeWindow`s |
 | `m_actor[128]` | +0x2920 | `DogActor`: every character model ([section 7](#7-actors-and-models-dog)) |
 | `m_tex_info` | +0x29520 | shared textures |
-| `m_soundTransform` | +0x2AB70 | `DogEntityEx` used as the camera (`getCamera()` returns it) and the sound listener |
+| `m_camera` | +0x2AB70 | `DogCamera`: the scene camera (`getCamera()`), also the sound listener; the scene option ZOOM_RATIO sets its `m_zoom_ratio` |
 | `m_pc` | +0x2ADC0 | `MagLifePC`: the player character |
 | `m_bwn` | +0x2AFE0 | `MagLifeBwn`: the dog companion [I: "Bwn" read as Brown, the dog in the game] |
 | `m_s2dMes` | +0x42BB0 | `S2dMes`, 2D text |

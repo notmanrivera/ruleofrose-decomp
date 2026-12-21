@@ -507,7 +507,7 @@ extern "C" void render__18MagLifeMenuBoard3DP20tag_I3dRenderStage_s(MagLifeMenuB
             break;
         case 0: {
             float zero = 0.0f;
-            DogEntityEx *cam = &((MagScene *)self->m_unk30)->m_soundTransform;
+            DogEntityEx *cam = &((MagScene *)self->m_unk30)->m_camera;
             cam->m_pos.m_y = -200.0f;
             cam->m_pos.m_z = 500.0f;
             cam->m_pos.m_x = zero;

@@ -44,7 +44,7 @@ static inline GamSndChannel *channelAt(GamSndChannels *channels, int byteOffset)
     return (GamSndChannel *)((char *)channels->m_begin + byteOffset);
 }
 static inline void copySoundParam(void *dst, const void *src) { memcpy(dst, src, sizeof(SND_PARAM)); }
-static inline DogEntityEx *soundCamera(MagScene *scene) { return &scene->m_soundTransform; }
+static inline DogEntityEx *soundCamera(MagScene *scene) { return &scene->m_camera; }
 static inline GamMapObj *soundMap(GamMan *game) { return (GamMapObj *)game->m_mapObj; }
 static inline bool soundDisabled(const unsigned int *flags, unsigned int mask) { return (*flags & mask) != 0; }
 extern "C" int func_001E0BB0(GamTrgMan *arg0, int arg1)

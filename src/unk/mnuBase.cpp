@@ -996,7 +996,7 @@ extern "C" void func_00192F68(MnuBase *arg0, I3dRenderStage *arg1)
     MagViewParam *projection;
 
     scene = reinterpret_cast<MagScene *>(arg0->m_scene);
-    transform = &scene->m_soundTransform;
+    transform = &scene->m_camera;
     transform->transform();
     *reinterpret_cast<Mat64 *>(arg0->m_camMat) = *reinterpret_cast<const Mat64 *>(transform->m_mat);
     projection = &reinterpret_cast<MagScene *>(arg0->m_scene)->m_view;

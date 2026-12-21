@@ -658,7 +658,7 @@ void MagLifeBillboard::live()
 
     MagScene *scene = m_scene;
     DogVector axis;
-    scene->m_soundTransform.getAxisZ(&axis);
+    scene->m_camera.getAxisZ(&axis);
 
     DogVector rot;
     vecDirToRot(&axis.m_x, &rot.m_x);
@@ -681,7 +681,7 @@ void MagLifeBillboard::live()
     DogVector a;
     m_actor->func_00114D8C((u_long128 *)&a);
     DogVector b;
-    b = scene->m_soundTransform.m_pos;
+    b = scene->m_camera.m_pos;
     DogVector c;
     sceVu0SubVector(&c, &b, &a);
     vecNormalize(&c.m_x);

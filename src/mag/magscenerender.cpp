@@ -542,7 +542,7 @@ extern "C" void func_0013B650(MagScene *scene, MagSceneSortItem *theArray, int t
         ((pactor) ? (void)0 : ror_assert(D_002EDFD0, 0x781, "pactor"));
         lightsetno = pactor->getLightID();
         ((lightsetno < theMaxStage) ? (void)0 : ror_assert(D_002EDFD0, 0x785, "lightsetno < theMaxStage"));
-        pactor->vfunc12(theRenderStage[lightsetno], &scene->m_soundTransform.m_rot, &scene->m_soundTransform.m_pos);
+        pactor->vfunc12(theRenderStage[lightsetno], &scene->m_camera.m_rot, &scene->m_camera.m_pos);
         p++;
     } while (--i != 0);
 }
@@ -578,9 +578,9 @@ extern "C" void func_0013B870(MagScene *arg0, DogActor *arg1, void *arg2)
     pPos[0] = x;
     pos[1] = y;
     pos[2] = z;
-    DogEntityEx *camera = &scene->m_soundTransform;
+    DogEntityEx *camera = &scene->m_camera;
     camera->transform();
-    float *camTranslation = scene->m_soundTransform.m_mat[3];
+    float *camTranslation = scene->m_camera.m_mat[3];
 
     float *axisPos = pPos + ax;
     if (!(*axisPos > scene->m_unk85498
@@ -593,8 +593,8 @@ extern "C" void func_0013B870(MagScene *arg0, DogActor *arg1, void *arg2)
 
         float *pScale = scale;
         int currentMode = scene->m_unk85494;
-        DogVector *camPos = &scene->m_soundTransform.m_pos;
-        DogVector *camRot = &scene->m_soundTransform.m_rot;
+        DogVector *camPos = &scene->m_camera.m_pos;
+        DogVector *camRot = &scene->m_camera.m_rot;
         pPos[0] = root->m_pos.m_x;
         pos[1] = root->m_pos.m_y;
         pos[2] = root->m_pos.m_z;

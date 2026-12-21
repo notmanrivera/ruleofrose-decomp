@@ -22,7 +22,7 @@ struct MagSceneSp {
     int m_unk29120[0x80];           // +0x29120
     int *m_actor_snd[0x80];         // +0x29320
     unsigned char m_pad29520[0x1650];
-    DogEntityEx m_soundTransform;   // +0x2AB70
+    DogEntityEx m_camera;   // +0x2AB70
 
     DogActor *getActor(int n) { return &m_actor[n]; }
 };
@@ -257,7 +257,7 @@ extern "C" void render__18MagLifeMenuSpecialP20tag_I3dRenderStage_s(MagMenuSp1 *
         switch (self->m_mode) {
         case 0: {
             float zero = 0.0f;
-            DogEntityEx *cam = &((MagSceneSp *)self->m_scene)->m_soundTransform;
+            DogEntityEx *cam = &((MagSceneSp *)self->m_scene)->m_camera;
             cam->m_pos.m_y = -60.0f;
             cam->m_pos.m_z = 200.0f;
             cam->m_dirty = 1;

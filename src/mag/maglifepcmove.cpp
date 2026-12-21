@@ -735,7 +735,7 @@ extern "C" int func_0011F9F8(MagLifePC *self, BedPad *pad)
         DogVector rot;
         vecDirToRot(&dir.m_x, &rot.m_x);
         float yaw = rot.m_y;
-        DogEntityEx *camera = &self->m_scene->m_soundTransform;
+        DogEntityEx *camera = &self->m_scene->m_camera;
         const float *axis = camera->m_mat[2];
         camera->transform();
         DogVector front;
@@ -869,7 +869,7 @@ extern "C" int func_0011FF10(MagLifePC *self, const BedPad *pad)
         DogVector rot;
         vecDirToRot(&dir.m_x, &rot.m_x);
         float yaw = rot.m_y;
-        DogEntityEx *camera = &self->m_scene->m_soundTransform;
+        DogEntityEx *camera = &self->m_scene->m_camera;
         const float *axis = camera->m_mat[2];
         camera->transform();
         DogVector front;

@@ -590,7 +590,7 @@ extern "C" int func_00206640(unsigned int arg0, int arg1, int arg2)
     switch (arg0) {
     case 0x1:
         temp_v0 = (int)&D_006FBD80;
-        temp_v0 += offsetof(MagScene, m_soundTransform);
+        temp_v0 += offsetof(MagScene, m_camera);
         ((DogEntityEx *)temp_v0)->m_pos.m_x = (float) ((SnVec3 *)arg1)->m_x;
         ((DogEntityEx *)temp_v0)->m_pos.m_y = (float) ((SnVec3 *)arg1)->m_y;
         ((DogEntityEx *)temp_v0)->m_pos.m_z = (float) ((SnVec3 *)arg1)->m_z;
@@ -598,7 +598,7 @@ extern "C" int func_00206640(unsigned int arg0, int arg1, int arg2)
         break;
     case 0x2:
         temp_s0 = (int)&D_006FBD80;
-        temp_s0 += offsetof(MagScene, m_soundTransform);
+        temp_s0 += offsetof(MagScene, m_camera);
         ((DogEntityEx *)temp_s0)->m_rot.m_x = (float) ((SnVec3 *)arg1)->m_x;
         ((DogEntityEx *)temp_s0)->m_rot.m_y = (float) ((SnVec3 *)arg1)->m_y;
         ((DogEntityEx *)temp_s0)->m_rot.m_z = (float) ((SnVec3 *)arg1)->m_z;
@@ -607,14 +607,14 @@ extern "C" int func_00206640(unsigned int arg0, int arg1, int arg2)
         break;
     case 0x3:
         temp_v0_2 = (int)&D_006FBD80;
-        temp_v0_2 += offsetof(MagScene, m_soundTransform);
+        temp_v0_2 += offsetof(MagScene, m_camera);
         ((SnVec3 *)arg1)->m_x = (float) ((DogEntityEx *)temp_v0_2)->m_pos.m_x;
         ((SnVec3 *)arg1)->m_y = (float) ((DogEntityEx *)temp_v0_2)->m_pos.m_y;
         ((SnVec3 *)arg1)->m_z = (float) ((DogEntityEx *)temp_v0_2)->m_pos.m_z;
         break;
     case 0x4:
         temp_v0_3 = (int)&D_006FBD80;
-        temp_v0_3 += offsetof(MagScene, m_soundTransform);
+        temp_v0_3 += offsetof(MagScene, m_camera);
         ((SnVec3 *)arg1)->m_x = (float) ((DogEntityEx *)temp_v0_3)->m_rot.m_x;
         ((SnVec3 *)arg1)->m_y = (float) ((DogEntityEx *)temp_v0_3)->m_rot.m_y;
         ((SnVec3 *)arg1)->m_z = (float) ((DogEntityEx *)temp_v0_3)->m_rot.m_z;

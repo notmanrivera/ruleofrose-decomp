@@ -472,7 +472,7 @@ extern "C" void func_00132048(MagScene *self)
         DogModel *model = (DogModel *)&self->m_unk29540[0x10 + i * sizeof(MagUnk29890)];
         if (isAliveModel2048(model)) {
             DogVector dir;
-            self->m_soundTransform.getAxisZ(&dir);
+            self->m_camera.getAxisZ(&dir);
             DogVector rot;
             vecDirToRot(&dir.m_x, &rot.m_x);
             rot.m_x = -rot.m_x;
@@ -633,7 +633,7 @@ extern "C" void func_00132784(MagScene *self)
 extern "C" void func_001327A0(MagScene *self, BedPad *, BedPad *)
 {
     self->m_life_man.live(4);
-    transform__11DogEntityEx(&self->m_soundTransform);
+    transform__11DogEntityEx(&self->m_camera);
 }
 
 
@@ -688,7 +688,7 @@ void MagScene::func_001327DC(BedPad *thePad0, BedPad *thePad1)
         func_0013233C(this);
         func_0013262C(this, 0);
         func_0013E548(this);
-        transform__11DogEntityEx(&m_soundTransform);
+        transform__11DogEntityEx(&m_camera);
         func_00132048(this);
         func_0014062C(this);
         func_00140C68(this);
@@ -755,7 +755,7 @@ void MagScene::func_001327DC(BedPad *thePad0, BedPad *thePad1)
         func_0013233C(this);
         func_0013262C(this, 0);
         func_0013E548(this);
-        transform__11DogEntityEx(&m_soundTransform);
+        transform__11DogEntityEx(&m_camera);
         func_00132048(this);
         func_0014062C(this);
         func_00140C68(this);
@@ -875,15 +875,15 @@ void MagScene::func_001327DC(BedPad *thePad0, BedPad *thePad1)
         int t = func_0011AF10(&m_pc);
         if (t >= 0) {
             if (t == 0) {
-                m_soundTransform.setParent(&m_actor[m_pc_actor_no]);
+                m_camera.setParent(&m_actor[m_pc_actor_no]);
                 m_cam_actor = m_pc_actor_no;
             }
             float ft = (float)t;
-            setEntityPos(&m_soundTransform, 0.0f, -150.0f - ft * 0.5f, 0.0f);
-            m_soundTransform.setRot(-1.5707963f, 0.0f, (ft * DOG_PI2) / 2400.0f - DOG_PI);
+            setEntityPos(&m_camera, 0.0f, -150.0f - ft * 0.5f, 0.0f);
+            m_camera.setRot(-1.5707963f, 0.0f, (ft * DOG_PI2) / 2400.0f - DOG_PI);
         }
         func_0013E548(this);
-        transform__11DogEntityEx(&m_soundTransform);
+        transform__11DogEntityEx(&m_camera);
         func_00132048(this);
         func_0014062C(this);
         func_00140C68(this);

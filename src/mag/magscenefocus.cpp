@@ -113,7 +113,7 @@ extern "C" void func_001406B8(MagScene *arg0, I3dDraw *arg1)
     MagViewParam view = arg0->m_view;
     view.m_unk04 = 100000.0f;
     view.m_unk18 = view.m_unk1C = 0.0f;
-    DogCamera *cam = (DogCamera *)&arg0->m_soundTransform;
+    DogCamera *cam = &arg0->m_camera;
     func_00223260(stage, func_00226C58(arg1, &view, cam->getViewMatrix()));
 
     unsigned long long *pkt = func_00223378(stage);

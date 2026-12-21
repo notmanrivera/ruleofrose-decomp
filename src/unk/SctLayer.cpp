@@ -114,7 +114,7 @@ extern "C" unsigned long long *func_0017BB50(EffWater3 *arg0, unsigned long long
     EffVec4A8 color = { arg0->m_unk44, arg0->m_unk44, arg0->m_unk44, arg0->m_unk48 };
     effApplyAmbient(&color.x);
 
-    DogEntityEx *cam = &D_00298E08->m_soundTransform;
+    DogEntityEx *cam = &D_00298E08->m_camera;
     cam->transform();
 
     EffMat4 mat = *(EffMat4 *)cam->m_mat;
@@ -203,7 +203,7 @@ extern "C" unsigned long long *func_0017BB50(EffWater3 *arg0, unsigned long long
         EffVec4 *ripple = arg2->m_ripples;
         for (int i = 3; i >= 0; i--, ripple++) {
             scale.x = scale.y = (arg0->m_unk5C * arg0->m_unk50 * ripple->y) / -3.0f;
-            DogEntityEx *cam2 = &D_00298E08->m_soundTransform;
+            DogEntityEx *cam2 = &D_00298E08->m_camera;
             cam2->transform();
             func_00237A40(mat.m, cam2->m_mat, &scale.x);
             register float coord PS2_REG("$f0") = ripple->x;

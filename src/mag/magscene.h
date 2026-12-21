@@ -9,7 +9,7 @@
 #include "ror.h"
 #include "mag/magfog.h"
 #include "dog/dogactor.h"
-class DogCamera;
+#include "dog/dogcamera.h"
 struct S2dMan;
 struct EffMan;
 struct MagLifeBwnCtrl;
@@ -448,10 +448,7 @@ public:
     int m_unk2AA84;                 // +0x2AA84
     unsigned char m_unk2AA88[0x8];
     MagFogBlock m_fogBlock;         // +0x2AA90..+0x2AB6F
-    DogEntityEx m_soundTransform;   // +0x2AB70 (transform__11DogEntityEx)
-    unsigned char m_unk2AC60[0x54];
-    float m_opt_zoom_ratio;         // +0x2ACB4
-    unsigned char m_unk2ACB8[0x98];
+    DogCamera m_camera;             // +0x2AB70..+0x2AD4F: the scene camera, also the sound listener
     int m_cam_mode;                 // +0x2AD50
     int m_unk2AD54;                 // +0x2AD54
     int m_cam_actor;                // +0x2AD58
@@ -512,7 +509,7 @@ public:
     MagScene();
     ~MagScene();
     DogActor *getActor(int n) { return &m_actor[n]; }
-    DogCamera *getCamera() { return (DogCamera *)&m_soundTransform; }
+    DogCamera *getCamera() { return &m_camera; }
     SctMap *getSctMap() { return &m_sctMap; }
     S2dMes *getS2dMes() { return &m_s2dMes; }
     S2dMan *getS2dMan() { return (S2dMan *)m_s2d_man; }

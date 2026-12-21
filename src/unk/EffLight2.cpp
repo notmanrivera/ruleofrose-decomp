@@ -278,7 +278,7 @@ extern "C" unsigned long long *renderMain__12EffFoot1PrimPQ24Eff011RENDERPARAMPC
 
 extern "C" void updateZDepth__12EffFoot1Prim(EffFoot1Prim *self)
 {
-    self->m_zDepth = func_0016FF18(&D_00298E08->m_soundTransform, &self->m_pos);
+    self->m_zDepth = func_0016FF18(&D_00298E08->m_camera, &self->m_pos);
 }
 
 extern "C" int func_00173380(EffFoot1Prim *self)
@@ -309,7 +309,7 @@ extern "C" unsigned long long *func_001733CC(EffFoot1Prim *self, EffRenderParam 
     v = D_002F2760;
     unsigned long long *s4 = func_0021E488(func_0021E5A0(s0, q, 1), &v.x);
     float f = (float)self->m_frame;
-    DogEntityEx *cam = &((MagScene *)D_00298E08)->m_soundTransform;
+    DogEntityEx *cam = &((MagScene *)D_00298E08)->m_camera;
     cam->transform();
     EffVec4A8 color;
     EffVec4A8 colorTemp;
@@ -549,7 +549,7 @@ extern "C" unsigned long long *renderMain__12EffFoot2PrimPQ24Eff011RENDERPARAMPC
     vec.y = self->m_unk44 * f20;
     func_00237A40(mat.m, mat.m, &vec.x);
     *(EffVec4A8 *)mat.m[3] = *(EffVec4A8 *)&self->m_pos;
-    float dist = func_0016FF18(&D_00298E08->m_soundTransform, &self->m_pos);
+    float dist = func_0016FF18(&D_00298E08->m_camera, &self->m_pos);
     effApplyAmbient(&color.x);
     func_0016AE00((EffVec3 *)&color, dist);
     int frame = self->m_frame;
@@ -1027,7 +1027,7 @@ extern "C" unsigned long long *EffLight1__vfunc_08(EffLight1 *self, EffRenderPar
     I3dRenderStage *q = arg1->m_unk08;
     EffVec4A8 vec = D_002F28C0;
     s3 = func_0021E488(func_0021E5A0((unsigned long long *)s3, q, 1), &vec.x);
-    DogEntityEx *cam = &((MagScene *)D_00298E08)->m_soundTransform;
+    DogEntityEx *cam = &((MagScene *)D_00298E08)->m_camera;
     cam->transform();
     EffMat4 mat = *(EffMat4 *)cam->m_mat;
     EffVec4A8 scale;
@@ -1053,7 +1053,7 @@ extern "C" unsigned long long *EffLight1__vfunc_08(EffLight1 *self, EffRenderPar
     }
     color.w *= (float)((((unsigned int)self->m_frame / 3) & 1) * 8 + 0x40) * 0.0078125f;
     if (flags & 0x8000) {
-        func_0016AE00((EffVec3 *)&color, func_0016FF18(&((MagScene *)D_00298E08)->m_soundTransform, &self->m_pos));
+        func_0016AE00((EffVec3 *)&color, func_0016FF18(&((MagScene *)D_00298E08)->m_camera, &self->m_pos));
     }
     func_0016FF78((float *)&vec, (const float *)&self->m_pos, mat.m[3], self->m_unk60);
     func_00237A40(mat.m, mat.m, &scale.x);
@@ -1150,7 +1150,7 @@ extern "C" unsigned long long *renderMain__9EffLight2PQ24Eff011RENDERPARAMPC20ta
     }
     vec.w = alpha;
     if (self->m_flags & 0x8000) {
-        func_0016AE00((EffVec3 *)&vec, func_0016FF18(&D_00298E08->m_soundTransform, &self->m_pos));
+        func_0016AE00((EffVec3 *)&vec, func_0016FF18(&D_00298E08->m_camera, &self->m_pos));
     }
     if (self->m_flags & 8) {
         vec.w = (vec.w * (float)self->m_fade) / 5.0f;
@@ -1387,7 +1387,7 @@ extern "C" unsigned long long *EffFindItem1__vfunc_08(EffFindItem1 *self, EffRen
     I3dRenderStage *q = arg1->m_unk08;
     EffVec4A8 vec = D_002F28C0;
     s3 = func_0021E488(func_0021E5A0((unsigned long long *)s3, q, 1), &vec.x);
-    DogEntityEx *cam = &((MagScene *)D_00298E08)->m_soundTransform;
+    DogEntityEx *cam = &((MagScene *)D_00298E08)->m_camera;
     cam->transform();
     EffMat4 mat;
     EffVec4A8 scale;
@@ -1425,7 +1425,7 @@ INCLUDE_ASM("asm/nonmatchings/unk/EffLight2", EffFindItem1__vfunc_08);
 
 extern "C" void updateZDepth__12EffFindItem1(EffFindItem1 *self)
 {
-    self->m_zDepth = func_0016FF18(&D_00298E08->m_soundTransform, &self->m_pos) - self->m_zBias;
+    self->m_zDepth = func_0016FF18(&D_00298E08->m_camera, &self->m_pos) - self->m_zBias;
 }
 
 INCLUDE_RODATA("asm/nonmatchings/unk/EffLight2", D_002F2A18);

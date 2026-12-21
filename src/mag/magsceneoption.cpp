@@ -119,7 +119,7 @@ void MagScene::func_0013C328(char *theText)
             ASSERT(m_option_bucket[i].m_type == UTLVB_TYPE_FLOAT);
             break;
         case 2:
-            m_opt_zoom_ratio = v;
+            m_camera.m_zoom_ratio = v;
             break;
         case 3:
 

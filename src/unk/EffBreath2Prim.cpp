@@ -196,7 +196,7 @@ INCLUDE_ASM("asm/nonmatchings/unk/EffBreath2Prim", EffBreath2Prim__vfunc_08);
 
 extern "C" void updateZDepth__14EffBreath2Prim(EffBreath2Prim *arg0)
 {
-    arg0->m_zDepth = func_0016FF18(&D_00298E08->m_soundTransform, &arg0->m_pos);
+    arg0->m_zDepth = func_0016FF18(&D_00298E08->m_camera, &arg0->m_pos);
 }
 
 // NON_MATCHING: 62/120 differ, 1 reloc differs, 44 edits
@@ -264,7 +264,7 @@ extern "C" void renderMain__16EffBreath2GroundPQ24Eff011RENDERPARAMPC20tag_I3dPa
     stack.sp24 = arg1;
     stack.sp10 = arg0->m_parts;
     stack.sp28 = temp_v0;
-    stack.sp14 = func_0016FF18(&D_00298E08->m_soundTransform, &arg0->m_x);
+    stack.sp14 = func_0016FF18(&D_00298E08->m_camera, &arg0->m_x);
     do {
         int temp_v1 = arg0->m_age;
         int thresh = D_002F2298[var_s4];

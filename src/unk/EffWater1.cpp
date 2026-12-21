@@ -214,9 +214,9 @@ extern "C" void renderMain__15EffMuzzleFlash1PQ24Eff011RENDERPARAMPC20tag_I3dPac
     long long hi = ((long long *)&arg0->m_pos)[1];
     ((long long *)&v)[0] = lo;
     ((long long *)&v)[1] = hi;
-    f20 = func_0016FF18(&D_00298E08->m_soundTransform, &v);
+    f20 = func_0016FF18(&D_00298E08->m_camera, &v);
     ((float *)&v)[1] += arg0->m_smoke.m_offsetY;
-    f0 = func_0016FF18(&D_00298E08->m_soundTransform, &v);
+    f0 = func_0016FF18(&D_00298E08->m_camera, &v);
     if (f20 < f0) {
         x = func_00178DD8(arg0, arg1, arg2, x);
         x = func_00178E68(arg0, arg1, arg2, x);
@@ -291,7 +291,7 @@ extern "C" void func_00178EEC(EffMuzzleFlash1 *arg0, EffMfDrawArg *arg1)
 
 extern "C" void updateZDepth__15EffMuzzleFlash1(EffMuzzleFlash1 *arg0)
 {
-    arg0->m_zDepth = func_0016FF18(&D_00298E08->m_soundTransform, &arg0->m_pos);
+    arg0->m_zDepth = func_0016FF18(&D_00298E08->m_camera, &arg0->m_pos);
 }
 
 extern "C" void __10EffReload1(EffReload1 *);
@@ -579,7 +579,7 @@ INCLUDE_ASM("asm/nonmatchings/unk/EffWater1", EffSteam1Prim__vfunc_08);
 
 extern "C" void updateZDepth__13EffSteam1Prim(EffSteam1Prim *arg0)
 {
-    arg0->m_zDepth = func_0016FF18(&D_00298E08->m_soundTransform, &arg0->m_pos);
+    arg0->m_zDepth = func_0016FF18(&D_00298E08->m_camera, &arg0->m_pos);
 }
 
 extern "C" int init__9EffSteam2P7Eff0Arg(EffSteam2 *arg0, EffSteam2Arg *arg1)
@@ -681,7 +681,7 @@ extern "C" void renderMain__13EffSteam2PrimPQ24Eff011RENDERPARAMPC20tag_I3dPacke
 
     unsigned long long *packet = func_0021B5A0(func_0021B550_i32(arg3, 0x42, 0x44), arg1->m_unk08);
     packet = func_0021B4F8(packet, func_0021B260(arg2, 0));
-    DogEntityEx *cam = &D_00298E08->m_soundTransform;
+    DogEntityEx *cam = &D_00298E08->m_camera;
     cam->transform();
     *(long long *)&mat.m[0][0] = *(long long *)&cam->m_mat[0][0];
     *(long long *)&mat.m[0][2] = *(long long *)&cam->m_mat[0][2];
@@ -741,7 +741,7 @@ extern "C" void renderMain__13EffSteam2PrimPQ24Eff011RENDERPARAMPC20tag_I3dPacke
 
 extern "C" void updateZDepth__13EffSteam2Prim(EffSteam2Prim *arg0)
 {
-    arg0->m_zDepth = func_0016FF18(&D_00298E08->m_soundTransform, &arg0->m_pos);
+    arg0->m_zDepth = func_0016FF18(&D_00298E08->m_camera, &arg0->m_pos);
 }
 
 extern "C" int init__9EffCloud1P7Eff0Arg(EffCloud1 *arg0, EffCloud1Arg *arg1)
@@ -837,7 +837,7 @@ extern "C" unsigned long long *EffCloud1__vfunc_08(EffCloud1 *arg0, EffRenderPar
         return arg3;
     }
     EffVec4A8 color = *(EffVec4A8 *)&arg0->m_color;
-    float dist = func_0016FF18(&D_00298E08->m_soundTransform, &arg0->m_pos);
+    float dist = func_0016FF18(&D_00298E08->m_camera, &arg0->m_pos);
     MagFogParam *fog = &D_00298E08->m_fogBlock.m_cur;
     if (fog->m_far <= dist) {
         color.w = 0.0f;
@@ -855,7 +855,7 @@ extern "C" unsigned long long *EffCloud1__vfunc_08(EffCloud1 *arg0, EffRenderPar
     I3dRenderStage *q = arg1->m_unk08;
     v = D_002F2EB0;
     arg3 = func_0021E488(func_0021E5A0(arg3, q, 1), &v.x);
-    DogEntityEx *cam = &D_00298E08->m_soundTransform;
+    DogEntityEx *cam = &D_00298E08->m_camera;
     cam->transform();
     mat = *(EffMat4 *)cam->m_mat;
     EffVec4A8 scale;
@@ -882,7 +882,7 @@ INCLUDE_ASM("asm/nonmatchings/unk/EffWater1", EffCloud1__vfunc_08);
 
 extern "C" void updateZDepth__9EffCloud1(EffCloud1 *arg0)
 {
-    arg0->m_zDepth = func_0016FF18(&D_00298E08->m_soundTransform, &arg0->m_pos);
+    arg0->m_zDepth = func_0016FF18(&D_00298E08->m_camera, &arg0->m_pos);
 }
 
 EffWater1::EffWater1()

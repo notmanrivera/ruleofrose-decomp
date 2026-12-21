@@ -111,13 +111,13 @@ float DogCamera::func_0010FAC0()
 // 0x0010FBD4
 float DogCamera::func_0010FBD4()
 {
-    return m_fov / m_aspect / 0.9015264f;
+    return m_fov / m_zoom_ratio / 0.9015264f;
 }
 
 // 0x0010FC08: the inverse of func_0010FBD4.
 void DogCamera::func_0010FC08(float theValue)
 {
-    m_fov = theValue * m_aspect * 0.9015264f;
+    m_fov = theValue * m_zoom_ratio * 0.9015264f;
 }
 
 // 0x0010FC28: the angle around Y the camera looks at.

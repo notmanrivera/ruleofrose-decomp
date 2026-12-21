@@ -12,7 +12,7 @@ public:
     float m_view[4][4];             // +0xF0: view matrix (getViewMatrix)
     DogSubMode m_submode;           // +0x130: m_step counts the move's frames
     float m_fov;                    // +0x140: field of view, radians
-    float m_aspect;                 // +0x144
+    float m_zoom_ratio;             // +0x144: the scene option ZOOM_RATIO (mag/magsceneoption.cpp)
     float m_saved_fov;              // +0x148
     DogVector m_saved_pos;          // +0x150
     DogVector m_saved_rot;          // +0x160

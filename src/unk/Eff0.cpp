@@ -664,7 +664,7 @@ extern "C" unsigned long long *renderMain__14EffBloodSpray1PQ24Eff011RENDERPARAM
     EffVec4A8 scale;
     EffVec4A8 color;
     EffVec4A8 uv;
-    DogEntityEx *camera = &D_00298E08->m_soundTransform;
+    DogEntityEx *camera = &D_00298E08->m_camera;
     EffBloodSpray1Particle *part = obj->m_particles;
     int count = 0;
     int i;
@@ -726,7 +726,7 @@ extern "C" unsigned long long *renderMain__14EffBloodSpray1PQ24Eff011RENDERPARAM
 
 extern "C" void updateZDepth__14EffBloodSpray1(EffBloodSpray1 *arg0)
 {
-    arg0->m_zDepth = func_0016FF18(&D_00298E08->m_soundTransform, &arg0->m_origin);
+    arg0->m_zDepth = func_0016FF18(&D_00298E08->m_camera, &arg0->m_origin);
 }
 
 extern "C" void *__14EffBloodSpray2(EffBloodSpray2 *arg0)
@@ -872,7 +872,7 @@ extern "C" unsigned long long *renderMain__14EffBloodSpray2PQ24Eff011RENDERPARAM
     EffVec4A8 scale;
     EffVec4A8 color;
     EffVec4A8 uv;
-    DogEntityEx *camera = &D_00298E08->m_soundTransform;
+    DogEntityEx *camera = &D_00298E08->m_camera;
     EffBloodSpray2Particle *part = obj->m_particles;
     int count = 0;
     int i;
@@ -942,7 +942,7 @@ extern "C" void updateZDepth__14EffBloodSpray2(EffBloodSpray2 *arg0)
     tmp.z = p[2];
     tmp.w = 1.0f;
     pos = tmp;
-    arg0->m_zDepth = func_0016FF18(&D_00298E08->m_soundTransform, &pos);
+    arg0->m_zDepth = func_0016FF18(&D_00298E08->m_camera, &pos);
 }
 
 extern "C" int init__13EffBloodStay1P7Eff0Arg(EffBloodStay1 *arg0, EffBloodStay1Arg *arg1)
@@ -1053,7 +1053,7 @@ extern "C" void renderMain__13EffBloodStay1PQ24Eff011RENDERPARAMPC20tag_I3dPacke
     stack.sp10 = temp_a2;
     stack.sp20 = reinterpret_cast<int>(arg1);
     stack.sp24 = temp_v0;
-    float distance = func_0016FF18(&D_00298E08->m_soundTransform, &arg0->m_origin);
+    float distance = func_0016FF18(&D_00298E08->m_camera, &arg0->m_origin);
     register int count PS2_REG("$4") = arg0->m_count;
     stack.sp14 = distance;
     stack.words = *(Stay08Words *)&D_002F20B0;
@@ -1643,7 +1643,7 @@ extern "C" unsigned long long *EffBreath1__vfunc_08(EffBreath1 *obj, EffRenderPa
         vec = D_002F2200;
         packet = func_0021E5A0(packet, tex, 1);
         packet = func_0021E488(packet, &vec.x);
-        DogEntityEx *camera = &D_00298E08->m_soundTransform;
+        DogEntityEx *camera = &D_00298E08->m_camera;
         int j;
         {
             BreathSteps steps = D_002F2210;
@@ -1717,7 +1717,7 @@ INCLUDE_ASM("asm/nonmatchings/unk/Eff0", EffBreath1__vfunc_08);
 
 extern "C" void updateZDepth__10EffBreath1(EffBreath1 *arg0)
 {
-    arg0->m_zDepth = func_0016FF18(&D_00298E08->m_soundTransform, &arg0->m_points[arg0->m_unk180]);
+    arg0->m_zDepth = func_0016FF18(&D_00298E08->m_camera, &arg0->m_points[arg0->m_unk180]);
 }
 
 // NON_MATCHING: 2/137 differ, 2 edits

@@ -139,7 +139,7 @@ static inline void gamGetPcRot(GamMan *gm, float (&out)[4])
 
 static inline DogEntityEx *scGetSoundTransform(MagScene *sc)
 {
-    return &sc->m_soundTransform;
+    return &sc->m_camera;
 }
 
 static inline void copyEntityPos(float *out, const DogEntity *ent)
