@@ -544,35 +544,52 @@ extern "C" int func_001D4B9C(GamMan *arg0, unsigned int arg1, HitOut50A8 *arg2)
 INCLUDE_ASM("asm/nonmatchings/unk/001D3B44", func_001D4B9C);
 #endif
 
-// NON_MATCHING: 180/194 differ, 4 relocs differ (size 0x308, game 0x39C), 184 edits
+// NON_MATCHING: 108/211 differ, 3 relocs differ (size 0x34C, game 0x39C), 80 edits
 #ifdef NON_MATCHING
 extern "C" int func_001D50A8(GamMan *arg0, unsigned int arg1, HitOut50A8 *arg2)
 {
-    int s2 = 0;
-    int type;
+    float box[4];
+    float otherBox[4];
     float pos[4];
-    float r = func_001D4A3C(arg0, arg1, &type);
+    int type;
+    register int s2 PS2_REG("$18") = 0;
+    register float r PS2_REG("$f20") = func_001D4A3C(arg0, arg1, &type);
     func_001D05F4(arg0, arg1, pos);
 
+    register float radius PS2_REG("$f10") = arg0->m_statRadius;
+    register float otherRadius PS2_REG("$f11") = arg0->m_unk225A4;
     float x = pos[0];
     float z = pos[2];
-    float r0 = r + arg0->m_statRadius;
-    float r1 = r + arg0->m_unk225A4;
-    float C = arg0->m_unk225C0[0];
-    float D = arg0->m_unk225C0[2];
-
-    if ((x - r1 <= C) && (C <= x + r1) && (z - r1 <= D) && (D > z + r1)) {
+    float cx = arg0->m_unk225C0[0];
+    {
+        float r0 = r + arg0->m_statRadius;
+        float r1 = r + arg0->m_unk225A4;
+        box[0] = x - r0;
+        box[1] = z - r0;
+        box[2] = x + r0;
+        box[3] = z + r0;
+        otherBox[0] = x - r1;
+        otherBox[1] = z - r1;
+        otherBox[2] = x + r1;
+        otherBox[3] = z + r1;
+    }
+    if (otherBox[0] <= cx && cx <= otherBox[2] &&
+        otherBox[1] <= arg0->m_unk225C0[2] && arg0->m_unk225C0[2] <= otherBox[3]) {
         s2 = 1;
     }
 
     if (s2 == 0) {
-        float P = arg0->m_unk225B0[0];
-        float Q = arg0->m_unk225B0[2];
-        if (!((x - r0 <= P) && (P <= x + r0) && (z - r0 <= Q) && (Q <= z + r0))) {
-            return 0;
-        }
+        float minX = box[0];
+        float px = arg0->m_unk225B0[0];
+        if (!(minX <= px)) return 0;
+        if (!(px <= box[2])) return 0;
+        float minZ = box[1];
+        float pz = arg0->m_unk225B0[2];
+        if (!(minZ <= pz)) return 0;
+        if (!(pz <= box[3])) return 0;
     }
 
+    float distance;
     switch (type) {
     case 1:
         if (arg2 == 0) {
@@ -584,68 +601,69 @@ extern "C" int func_001D50A8(GamMan *arg0, unsigned int arg1, HitOut50A8 *arg2)
     case 2:
     case 3: {
         float dx, dz;
-        if (s2 == 0) {
-            dx = x - arg0->m_unk225B0[0];
-            dz = z - arg0->m_unk225B0[2];
+        if (s2 != 0) {
+            float cz = arg0->m_unk225C0[2];
+            dx = x - cx;
+            r = r + otherRadius;
+            dz = z - cz;
         } else {
-            r += arg0->m_statRadius;
-            dx = x - C;
-            r += arg0->m_unk225A4;
-            dz = z - D;
+            r = r + radius;
+            float pz = arg0->m_unk225B0[2];
+            float px = arg0->m_unk225B0[0];
+            dz = z - pz;
+            dx = x - px;
         }
-        float d = sqrtf(dx * dx + dz * dz);
-        if (d >= r) {
-            return 0;
-        }
-        if (arg2 == 0) {
-            return 1;
-        }
-        arg2->m_unk10 = arg1;
-        arg2->m_unk14 = r - d;
-        goto set18;
+        distance = sqrtf(dx * dx + dz * dz);
+        break;
     }
-    case 4: {
-        float dx, dz;
-        if (s2 == 0) {
-            dx = x - C;
-            dz = z - D;
+    case 4:
+        if (s2 != 0) {
+            float dx = x - arg0->m_unk225B0[0];
+            float dz = z - arg0->m_unk225B0[2];
+            register float d PS2_REG("$f0") = sqrtf(dx * dx + dz * dz);
+            if (!(r < d)) {
+                return 0;
+            }
+            float dy = pos[1] - arg0->m_unk225B0[1];
+            float horizontalSq = d * d;
+            distance = sqrtf(horizontalSq + dy * dy);
+            break;
         } else {
-            dx = x - arg0->m_unk225B0[0];
-            dz = z - arg0->m_unk225B0[2];
-        }
-        float d = sqrtf(dx * dx + dz * dz);
-        if (r < d) {
-            float dy;
-            if (s2 == 0) {
-                dy = pos[1] - arg0->m_unk225C0[1];
-            } else {
-                dy = pos[1] - arg0->m_unk225B0[1];
+            float dx = x - cx;
+            float dz = z - arg0->m_unk225C0[2];
+            register float d PS2_REG("$f0") = sqrtf(dx * dx + dz * dz);
+            if (!(r < d)) {
+                return 0;
             }
-            float d3 = sqrtf(d * d + dy * dy);
-            if (d3 < r) {
-                if (arg2 == 0) {
-                    return 1;
-                }
-                arg2->m_unk10 = arg1;
-                arg2->m_unk14 = r - d3;
-                goto set18;
-            }
+            float dy = pos[1] - arg0->m_unk225C0[1];
+            float horizontalSq = d * d;
+            distance = sqrtf(horizontalSq + dy * dy);
+            break;
         }
-        return 0;
-    }
     case 5:
     case 6:
     default:
         return 0;
     }
 
+    if (distance < r) {
+        if (arg2 != 0) {
+            arg2->m_unk10 = arg1;
+            arg2->m_unk14 = r - distance;
+            goto set18;
+        }
+        return 1;
+    }
+    return 0;
+
 set18:
     if (s2 == 0) {
         arg2->m_unk18 = 0;
+        return 1;
     } else {
         arg2->m_unk18 = 1;
+        return 1;
     }
-    return 1;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/unk/001D3B44", func_001D50A8);
