@@ -1405,185 +1405,152 @@ extern "C" void func_001E5540(GamSndMan *arg0, int arg1, int arg2, int arg3, int
     func_001E4B48(arg0, arg1, &tmp);
 }
 
-// NON_MATCHING: 302/321 differ, 23 relocs differ (size 0x504, game 0x500), 164 edits
+// NON_MATCHING: 15/320 differ, 19 edits
 #ifdef NON_MATCHING
-extern "C" int func_001E5660(GamSndMan *in0, unsigned int in1, int in2, GamSndMessage *in3) {
+static inline GamSndChannel *channelPtr(GamSndChannel *begin, int idx)
+{
+    return (GamSndChannel *)((char *)begin + idx * sizeof(GamSndChannel));
+}
+extern "C" int func_001E5660(GamSndMan *in0, unsigned int in1, int arg2, GamSndMessage *arg3)
+{
     register GamSndMan *arg0 PS2_REG("$23") = in0;
     register unsigned int arg1 PS2_REG("$21") = in1;
-    register int arg2 PS2_REG("$17") = in2;
-    register GamSndMessage *arg3 PS2_REG("$18") = in3;
-    register GamSndChannels *var_s3 PS2_REG("$19");
-    int temp_a1;
-    int temp_a1_10;
-    int temp_a1_3;
-    int temp_a1_4;
-    int temp_a1_5;
-    int temp_a1_7;
-    int temp_a1_8;
-    int temp_a1_9;
-    int temp_s0;
-    int temp_s4;
-    int temp_v0;
-    int temp_v1;
-    int temp_v1_2;
-    register int var_fp PS2_REG("$30");
-    int var_v0;
-    TskSnd *temp_v0_2;
-    TskSnd *temp_v0_3;
-    GamSndChannel *temp_a1_2;
-    GamSndChannel *temp_a1_6;
-
-    var_fp = 0;
-    var_s3 = &arg0->m_channels;
-loop_1:
-    temp_a1_2 = channelAt(var_s3, var_fp * 0x28);
-    bool free = !((temp_a1_2->flags) & 1);
-    if (!free && (temp_v1 = temp_a1_2->m_strId, (temp_v1 != -1))) {
-        switch (arg2) {
-        case 23:
-            if (temp_v1 == arg1) {
-                temp_a1_3 = temp_a1_2->m_hnd;
-                if (temp_a1_3 != -1) {
-                    func_00180108(&D_007B2580, temp_a1_3);
+    for (int i = 0; i < 0x30; i++) {
+        GamSndChannels *channels = &arg0->m_channels;
+        GamSndChannel *begin = channels->m_begin;
+        GamSndChannel *ch = channelPtr(begin, i);
+        if (!ch->isFree() && ch->m_strId != -1) {
+            switch (arg2) {
+            case 23:
+                if (ch->m_strId == (int)arg1 && ch->m_hnd != -1) {
+                    func_00180108(&D_007B2580, ch->m_hnd);
                 }
-            }
-            goto block_45;
-        case 24:
-            if (temp_v1 == arg1) {
-                temp_a1_4 = temp_a1_2->m_hnd;
-                if (temp_a1_4 != -1) {
-                    func_00180168(&D_007B2580, temp_a1_4);
+                break;
+            case 24:
+                if (ch->m_strId == (int)arg1 && ch->m_hnd != -1) {
+                    func_00180168(&D_007B2580, ch->m_hnd);
                 }
-            }
-            goto block_45;
-        case 4:
-            if (temp_v1 == arg1) {
-                temp_a1_5 = temp_a1_2->m_hnd;
-                if (temp_a1_5 != -1) {
-                    func_00180078(&D_007B2580, temp_a1_5, (int)arg3);
+                break;
+            case 4:
+                if (ch->m_strId == (int)arg1 && ch->m_hnd != -1) {
+                    func_00180078(&D_007B2580, ch->m_hnd, (int)arg3);
                 }
-            }
-            return 0;
-        default:
-            temp_s4 = var_fp * 0x28;
-            temp_a1_6 = channelAt(var_s3, temp_s4);
-            if (temp_a1_6->m_strId == arg1) {
-                temp_a1 = temp_a1_6->m_hnd;
-                if (arg2 == 0x1A) {
-                    return func_001800D0(&D_007B2580, temp_a1) == 5;
-                }
-                temp_v0 = func_001800D0(&D_007B2580, temp_a1);
-                if (temp_v0 != -1) {
-                    switch (arg2) {
-                    case 1:
-                    case 8:
-                        temp_s0 = var_fp * 0x28;
-                        func_001801C8(&D_007B2580, channelAt(var_s3, temp_s0)->m_hnd);
-                        channelAt(var_s3, temp_s0)->m_strId = -1;
-                        channelAt(var_s3, temp_s0)->m_hnd = -1;
-                        if (arg2 == 1) {
-                            goto block_47;
-                        }
-                        goto block_45;
-                    case 2:
-                    case 9:
-                        if (arg3 != 0) {
-                            temp_a1_7 = var_fp * 0x28;
-                            channelAt(var_s3, temp_a1_7)->m_right = (unsigned int) arg3->m_u00;
-                            channelAt(var_s3, temp_a1_7)->m_left = (int) arg3->m_unk04;
-                            func_0017FF58(&D_007B2580, -1024.0f, channelAt(var_s3, temp_a1_7)->m_hnd, arg3->m_u00, arg3->m_unk04, 0);
-                            var_fp += 1;
-                            if (arg2 == 2) {
-                                goto block_47;
-                            }
-                            goto block_46;
-                        }
-                        return 0;
-                    case 3:
-                    case 10:
-                        if (arg3 != 0) {
-                            func_0017FF58(&D_007B2580, arg3->m_f00, channelAt(var_s3, (var_fp * 0x28))->m_hnd, -0x400U, -0x400, 0);
-                            var_fp += 1;
-                            if (arg2 == 3) {
-                                goto block_47;
-                            }
-                            goto block_46;
-                        }
-                        return 0;
-                    case 5:
-                    case 11:
-                        if (arg3 != 0) {
-                            temp_a1_8 = var_fp * 0x28;
-                            channelAt(var_s3, temp_a1_8)->m_right = (unsigned int) arg3->m_u00;
-                            channelAt(var_s3, temp_a1_8)->m_left = (int) arg3->m_unk04;
-                            func_0017FF58(&D_007B2580, arg3->m_f08, channelAt(var_s3, temp_a1_8)->m_hnd, arg3->m_u00, arg3->m_unk04, 0);
-                            var_fp += 1;
-                            if (arg2 == 5) {
-                                goto block_47;
-                            }
-                            goto block_46;
-                        }
-                        return 0;
-                    case 19:
-                        arg3->m_u00 = arg1;
-                        temp_a1_9 = var_fp * 0x28;
-                        arg3->m_unk0C = (int) channelAt(var_s3, temp_a1_9)->m_hnd;
-                        arg3->m_unk20 = (int) channelAt(var_s3, temp_a1_9)->m_left;
-                        var_v0 = channelAt(var_s3, temp_a1_9)->m_right;
-                        arg3->m_unk28 = 0;
-block_40:
-                        arg3->m_unk24 = var_v0;
-                        if (func_001E7D7C(&D_007A3D80, arg0->m_adpcmFadeTask) != 0) {
-                            func_001E7724(&D_007A3D80, arg0->m_adpcmFadeTask);
-                            arg0->m_adpcmFadeTask = -1;
-                        }
-                        temp_v0_2 = (TskSnd *)operator new(0xC0);
-                        func_001F8FC0(temp_v0_2, 1, arg3);
-                        func_001E71FC(&D_007A3D80, 1, -1, 1, 0, (CmnITask *)temp_v0_2, 0, &arg0->m_adpcmFadeTask, 0x11);
-                        return arg0->m_adpcmFadeTask;
-                    case 27:
-                        arg3->m_u00 = arg1;
-                        temp_a1_10 = var_fp * 0x28;
-                        arg3->m_unk0C = (int) channelAt(var_s3, temp_a1_10)->m_hnd;
-                        arg3->m_unk20 = (int) channelAt(var_s3, temp_a1_10)->m_left;
-                        var_v0 = channelAt(var_s3, temp_a1_10)->m_right;
-                        arg3->m_unk28 = 1;
-                        goto block_40;
-                    case 21:
-                        arg3->m_u00 = arg1;
-                        temp_v1_2 = var_fp * 0x28;
-                        arg3->m_unk0C = (int) channelAt(var_s3, temp_v1_2)->m_hnd;
-                        arg3->m_unk20 = (int) channelAt(var_s3, temp_v1_2)->m_left;
-                        arg3->m_unk28 = 1;
-                        arg3->m_unk24 = (int) channelAt(var_s3, temp_v1_2)->m_right;
-                        temp_v0_3 = (TskSnd *)operator new(0xC0);
-                        func_001F8FC0(temp_v0_3, 1, arg3);
-                        func_001E71FC(&D_007A3D80, 1, -1, 1, 0, (CmnITask *)temp_v0_3, 0, 0, 1);
-                        goto block_47;
-                    case 22:
-                        return 1;
+                return 0;
+            default:
+            {
+                register GamSndChannels *chans PS2_REG("$19") = &arg0->m_channels;
+                GamSndChannel *begin2 = chans->m_begin;
+                GamSndChannel *ch2 = channelPtr(begin2, i);
+                if (ch2->m_strId == (int)arg1) {
+                    if (arg2 == 0x1A) {
+                        return func_001800D0(&D_007B2580, ch2->m_hnd) == 5;
                     }
-                } else {
-                    channelAt(var_s3, temp_s4)->m_strId = temp_v0;
-                    goto block_45;
+                    int status = func_001800D0(&D_007B2580, ch2->m_hnd);
+                    if (status == -1) {
+                        channelPtr(channels->m_begin, i)->m_strId = -1;
+                    } else {
+                        switch (arg2) {
+                        case 1:
+                        case 8:
+                            func_001801C8(&D_007B2580, channelAt(channels, i * sizeof(GamSndChannel))->m_hnd);
+                            channelAt(channels, i * sizeof(GamSndChannel))->m_strId = -1;
+                            channelAt(channels, i * sizeof(GamSndChannel))->m_hnd = -1;
+                            if (arg2 == 1) {
+                                return 0;
+                            }
+                            break;
+                        case 2:
+                        case 9:
+                            if (arg3 == 0) {
+                                return 0;
+                            }
+                            channelAt(channels, i * sizeof(GamSndChannel))->m_right = arg3->m_u00;
+                            channelAt(channels, i * sizeof(GamSndChannel))->m_left = arg3->m_unk04;
+                            func_0017FF58(&D_007B2580, -1024.0f, channelAt(channels, i * sizeof(GamSndChannel))->m_hnd, arg3->m_u00, arg3->m_unk04, 0);
+                            if (arg2 == 2) {
+                                return 0;
+                            }
+                            break;
+                        case 3:
+                        case 10:
+                            if (arg3 == 0) {
+                                return 0;
+                            }
+                            func_0017FF58(&D_007B2580, arg3->m_f00, channelAt(channels, i * sizeof(GamSndChannel))->m_hnd, -0x400U, -0x400, 0);
+                            if (arg2 == 3) {
+                                return 0;
+                            }
+                            break;
+                        case 5:
+                        case 11:
+                            if (arg3 == 0) {
+                                return 0;
+                            }
+                            channelAt(channels, i * sizeof(GamSndChannel))->m_right = arg3->m_u00;
+                            channelAt(channels, i * sizeof(GamSndChannel))->m_left = arg3->m_unk04;
+                            func_0017FF58(&D_007B2580, arg3->m_f08, channelAt(channels, i * sizeof(GamSndChannel))->m_hnd, arg3->m_u00, arg3->m_unk04, 0);
+                            if (arg2 == 5) {
+                                return 0;
+                            }
+                            break;
+                        case 19:
+                        {
+                            arg3->m_u00 = arg1;
+                            arg3->m_unk0C = channelAt(channels, i * sizeof(GamSndChannel))->m_hnd;
+                            arg3->m_unk20 = channelAt(channels, i * sizeof(GamSndChannel))->m_left;
+                            int right = channelAt(channels, i * sizeof(GamSndChannel))->m_right;
+                            arg3->m_unk28 = 0;
+                            arg3->m_unk24 = right;
+                            if (func_001E7D7C(&D_007A3D80, arg0->m_adpcmFadeTask) != 0) {
+                                func_001E7724(&D_007A3D80, arg0->m_adpcmFadeTask);
+                                arg0->m_adpcmFadeTask = -1;
+                            }
+                            TskSnd *tsk = (TskSnd *)operator new(0xC0);
+                            func_001F8FC0(tsk, 1, arg3);
+                            func_001E71FC(&D_007A3D80, 1, -1, 1, 0, (CmnITask *)tsk, 0, &arg0->m_adpcmFadeTask, 0x11);
+                            return arg0->m_adpcmFadeTask;
+                        }
+                        case 27:
+                        {
+                            arg3->m_u00 = arg1;
+                            arg3->m_unk0C = channelAt(channels, i * sizeof(GamSndChannel))->m_hnd;
+                            arg3->m_unk20 = channelAt(channels, i * sizeof(GamSndChannel))->m_left;
+                            int right = channelAt(channels, i * sizeof(GamSndChannel))->m_right;
+                            arg3->m_unk28 = 1;
+                            arg3->m_unk24 = right;
+                            if (func_001E7D7C(&D_007A3D80, arg0->m_adpcmFadeTask) != 0) {
+                                func_001E7724(&D_007A3D80, arg0->m_adpcmFadeTask);
+                                arg0->m_adpcmFadeTask = -1;
+                            }
+                            TskSnd *tsk = (TskSnd *)operator new(0xC0);
+                            func_001F8FC0(tsk, 1, arg3);
+                            func_001E71FC(&D_007A3D80, 1, -1, 1, 0, (CmnITask *)tsk, 0, &arg0->m_adpcmFadeTask, 0x11);
+                            return arg0->m_adpcmFadeTask;
+                        }
+                        case 21:
+                        {
+                            arg3->m_u00 = arg1;
+                            arg3->m_unk0C = channelAt(channels, i * sizeof(GamSndChannel))->m_hnd;
+                            arg3->m_unk20 = channelAt(channels, i * sizeof(GamSndChannel))->m_left;
+                            int right = channelAt(channels, i * sizeof(GamSndChannel))->m_right;
+                            arg3->m_unk28 = 1;
+                            arg3->m_unk24 = right;
+                            TskSnd *tsk = (TskSnd *)operator new(0xC0);
+                            func_001F8FC0(tsk, 1, arg3);
+                            func_001E71FC(&D_007A3D80, 1, -1, 1, 0, (CmnITask *)tsk, 0, 0, 1);
+                            return 0;
+                        }
+                        case 22:
+                            return 1;
+                        }
+                    }
                 }
-            } else {
-                goto block_45;
+                break;
             }
-            goto block_45;
+            }
         }
-    } else {
-
-block_45:
-        var_fp += 1;
-block_46:
-        var_s3 = &arg0->m_channels;
-        if (var_fp >= 0x30) {
-block_47:
-            return 0;
-        }
-        goto loop_1;
     }
+    return 0;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/game/gamsnd", func_001E5660);
