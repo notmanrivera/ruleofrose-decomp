@@ -1,5 +1,5 @@
 // mag/maglifenoise.h: MagLifeNoise, the screen noise MagScene draws over
-// the picture (MagSceneSpriteStorage::m_noise). The class name comes from
+// the picture (MagScene::m_noise). The class name comes from
 // its vtable and RTTI; mag/maglifetest.cpp defines its methods. Field
 // names are ours.
 #ifndef MAG_MAGLIFENOISE_H

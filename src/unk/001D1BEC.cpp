@@ -17,7 +17,7 @@ void func_001DB520(FCHRstat *, int, void *);   // game/gamtrg.cpp
 }
 
 static inline MagScene *getMagScene(MagSystem *sys) { return &sys->m_scene; }
-static inline MagLifeNoise *getSceneNoiseObj(MagScene *scene) { return &scene->m_sprites.m_noise; }
+static inline MagLifeNoise *getSceneNoiseObj(MagScene *scene) { return &scene->m_noise; }
 
 // GamMan::detachActor keeps extern "C" under its GCC 2 mangled name: as a
 // fifth member of GamMan (game/gamman.h) it made ee-gcc 2.96 compile the

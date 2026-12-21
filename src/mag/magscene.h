@@ -280,17 +280,6 @@ struct MagSceneMenuStorage {
 };
 STATIC_ASSERT(sizeof(MagSceneMenuStorage) == 0x159F0, MagSceneMenuStorage_size);
 
-struct MagSceneSpriteStorage {
-    MagLifeNoise m_noise;           // +0x000
-    unsigned char m_pad38[8];
-    S2dCineSco m_cineSco;           // +0x040
-    unsigned char m_pad96C[4];
-    S2dBg m_bg;                     // +0x970
-    unsigned char m_pad12B0[0x10];
-    unsigned char &operator[](int n) { return ((unsigned char *)this)[n]; }
-};
-STATIC_ASSERT(sizeof(MagSceneSpriteStorage) == 0x12C0, MagSceneSpriteStorage_size);
-
 struct MagSceneLightPoolStorage {
     unsigned char m_data[0x10C];
     ~MagSceneLightPoolStorage();
@@ -479,7 +468,12 @@ public:
     MagLifeFader m_color_fader;     // +0x41850
     MagLifeFadeKeyHole m_tex_fader; // +0x41890
     unsigned char m_unk418E8[8];    // +0x418E8
-    MagSceneSpriteStorage m_sprites; // +0x418F0
+    MagLifeNoise m_noise;           // +0x418F0: the screen noise
+    unsigned char m_unk41928[8];    // +0x41928
+    S2dCineSco m_cineSco;           // +0x41930
+    unsigned char m_unk4225C[4];    // +0x4225C
+    S2dBg m_bg;                     // +0x42260
+    unsigned char m_unk42BA0[0x10]; // +0x42BA0
     S2dMes m_s2dMes;                 // +0x42BB0: message sprites
     unsigned char m_unk43500[0x200];
     int m_fade_type;                // +0x43700

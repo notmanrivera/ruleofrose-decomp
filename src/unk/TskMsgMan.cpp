@@ -24,7 +24,7 @@ extern "C" void func_0019143C(S2dBg *, int, int);
 extern "C" void func_00191478(S2dBg *, int, int);
 static inline S2dBg *getS2dBg(MagScene *scene)
 {
-    return &scene->m_sprites.m_bg;
+    return &scene->m_bg;
 }
 static inline int s2dBgStart(S2dBg *p)
 {
@@ -3751,8 +3751,7 @@ extern "C" int func_001F3D98(TskFrameFunc *arg0) {
     int data[16];
     int sceneOff = offsetof(MagSystem, m_scene);
     int actorOff = offsetof(GamMan, m_snd);
-    int fadeOff = offsetof(MagSystem, m_scene) + offsetof(MagScene, m_sprites)
-        + offsetof(MagSceneSpriteStorage, m_cineSco);
+    int fadeOff = offsetof(MagSystem, m_scene) + offsetof(MagScene, m_cineSco);
     switch(arg0->m_step) {
     case 100:
         memset(data, 0, 0x40);

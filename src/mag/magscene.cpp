@@ -402,14 +402,14 @@ int MagScene::func_00131B90(I3dDraw *theDraw)
     m_menu_ret = -1;
     m_bwn.m_scene = this;
     ((MagLife *)&m_bwn_ctrl)->m_scene = this;
-    MagLife *s1 = &m_sprites.m_bg;
+    MagLife *s1 = &m_bg;
     func_00191068((S2dBg *)s1, &m_tex_info);
     s1->m_mask = 7;
     m_life_man.add(s1, 0x8000);
-    MagLifeNoise *noise = &m_sprites.m_noise;
+    MagLifeNoise *noise = &m_noise;
     noise->m_tex = m_common_tex[1];
     m_life_man.add(noise, 0x8004);
-    MagLife *s3 = &m_sprites.m_cineSco;
+    MagLife *s3 = &m_cineSco;
     func_00190B70((S2dCineSco *)s3, &m_tex_info);
     s3->m_mask = 7;
     m_life_man.add(s3, 0x8006);

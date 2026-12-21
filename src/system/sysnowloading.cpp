@@ -1774,11 +1774,11 @@ extern "C" int func_00208E24(unsigned int arg0, int arg1)
         break;
     case 6:
         base4 = (int)&D_006FBD80;
-        func_00190D90(&((MagScene *)base4)->m_sprites.m_cineSco, arg1);
+        func_00190D90(&((MagScene *)base4)->m_cineSco, arg1);
         break;
     case 7:
         base4 = (int)&D_006FBD80;
-        func_00190E98(&((MagScene *)base4)->m_sprites.m_cineSco, arg1);
+        func_00190E98(&((MagScene *)base4)->m_cineSco, arg1);
         break;
     case 10:
         stack.sp10 = arg1;
