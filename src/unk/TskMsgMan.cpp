@@ -201,7 +201,7 @@ extern GamTaskMan D_007A3D80;
 
 // declarations from the code that moved to unk/TskMtnMove:
 
-extern "C" void func_001E9A3C(TskMoveTypeGen *param0, unsigned int arg1, int param2, int param3, int param4, float fparg0)
+extern "C" void func_001E9A3C(TskMoveTypeGen *param0, unsigned int arg1, int param2, int param3, int param4, float fparg0, float fparg1)
 {
     register TskMoveTypeGen *arg0 PS2_REG("$20") = param0;
     int arg2 = param2;
@@ -1112,7 +1112,7 @@ extern "C" int X_func_001F6878(...) asm("func_001F6878");
 extern int D_002FDDA0;
 extern int D_002FDDA8;
 extern int D_002FDDB0;
-extern "C" void func_001EC940(TskMoveSectaFindPath *arg0, int arg1, int arg2, int arg3, int arg4, int arg5, float fparg0)
+extern "C" void func_001EC940(TskMoveSectaFindPath *arg0, int arg1, int arg2, int arg3, int arg4, int arg5, int arg6, float fparg0, float fparg1)
 {
     float temp_f1;
     int temp_a0;
@@ -1387,107 +1387,80 @@ INCLUDE_RODATA("asm/nonmatchings/unk/TskMsgMan", D_002FDE50);
 
 INCLUDE_RODATA("asm/nonmatchings/unk/TskMsgMan", D_002FDE58);
 
-// NON_MATCHING: 101/213 differ, 8 relocs differ (size 0x354, game 0x370), 48 edits
-#ifdef NON_MATCHING
-extern "C" void sectaCreateEd998(int, int, int, int, int, int, int, float, float) asm("func_001EC940");
-extern "C" void moveCreateEd998(int, int, int, int, int, float, float) asm("func_001E9A3C");
-extern "C" int sectaFindEd998(int, int, int) asm("func_001D7B08");
-extern "C" int sectaGetEd998(int) asm("func_001F6878");
-extern "C" void func_001ED998(TskMoveSecta *arg0, int arg1, int arg2, int arg3, int a4, int a5, float fparg0, float fparg1) {
-    register int arg4 PS2_REG("$18") = a4;
-    register int arg5 PS2_REG("$17") = a5;
-    int temp_s0;
-    int var_a3;
-    int temp_s4;
-    int temp_s6;
-    int temp_v0_2;
-    int var_a2;
-    int var_a2_2;
-    ACHRstat *obj;
-    int temp_v0_3;
-    int var_a0;
-    int var_a0_2;
-    register int var_s0 PS2_REG("$16");
-    int var_s0_2;
-
-    temp_s6 = arg2 < 6;
-    arg0->m_oid = arg1;
-    temp_s4 = temp_s6 == 0;
+extern "C" void func_001EC940(TskMoveSectaFindPath *arg0, int arg1, int arg2, int arg3, int arg4, int arg5, int arg6, float fparg0, float fparg1);
+extern "C" int func_001F6878(unsigned int);
+extern "C" int func_001D7B08(GamMan *, unsigned int, int);
+extern "C" void func_001ED998(TskMoveSecta *arg0, int oid, int type, int num, int target, float fparg0, int arg5, float fparg1)
+{
+    int isMove = type < 6;
+    int isTurn = !isMove;
+    arg0->m_oid = oid;
     *(void **)arg0 = vtbl_TskMoveSecta;
-    obj = D_007812C0.getACHRstat(arg1);
+    ACHRstat *obj = D_007812C0.getACHRstat(oid);
     arg0->m_obj = obj;
-    arg0->m_unk3C = arg3;
-    arg0->m_chrID = obj->m_chrID;
+    arg0->m_chrID = obj->getChrID();
+    arg0->m_type = type;
+    arg0->m_unk38 = num;
+    arg0->m_unk3C = num;
+    arg0->m_unk0C = 0;
     arg0->m_unk2C = fparg0;
-    arg0->m_unk18 = arg4;
+    arg0->m_unk18 = target;
     arg0->m_unk40 = arg5;
     arg0->m_unk44 = fparg1;
     arg0->m_taskSlot = &obj->m_actionTaskID;
-    arg0->m_unk38 = arg3;
-    arg0->m_type = arg2;
-    arg0->m_unk0C = 0;
-    switch (arg2) {
+    switch (type) {
     case 0:
     case 1:
     case 6:
-    case 7:
-        arg0->m_unk1C = (int ) arg0->m_unk18;
-        var_s0 = (int)operator new(0x2C0);
-        var_a2 = *(int *)arg0->m_unk18;
-        var_a0 = var_s0;
-        var_a3 = (int)&arg0->m_unk0C;
-        sectaCreateEd998(var_a0, arg0->m_oid, var_a2, var_a3, arg0->m_unk40, temp_s4, 0x20, arg0->m_unk2C, arg0->m_unk44);
-        func_001E71FC(&D_007A3D80, 1, -1, 1, 0, reinterpret_cast<CmnITask *>(var_s0), 0, arg0->m_taskSlot, 0x11);
-    default:
+    case 7: {
+        arg0->m_unk1C = arg0->m_unk18;
+        TskMoveSectaFindPath *task = (TskMoveSectaFindPath *)operator new(0x2C0);
+        func_001EC940(task, arg0->m_oid, *(int *)arg0->m_unk18, (int)&arg0->m_unk0C, arg0->m_unk40, isTurn, 0x20, arg0->m_unk2C, arg0->m_unk44);
+        func_001E71FC(&D_007A3D80, 1, -1, 1, 0, reinterpret_cast<CmnITask *>(task), 0, arg0->m_taskSlot, 0x11);
         break;
+    }
     case 2:
     case 3:
     case 8:
-    case 9:
-        arg0->m_unk1C = (int ) arg0->m_unk18;
-        var_s0 = (int)operator new(0x2C0);
-        var_a0 = var_s0;
-        var_a2 = ((int *)arg0->m_unk18)[rand() % arg0->m_unk38];
-        var_a3 = (int)&arg0->m_unk0C;
-        sectaCreateEd998(var_a0, arg0->m_oid, var_a2, var_a3, arg0->m_unk40, temp_s4, 0x20, arg0->m_unk2C, arg0->m_unk44);
-        func_001E71FC(&D_007A3D80, 1, -1, 1, 0, reinterpret_cast<CmnITask *>(var_s0), 0, arg0->m_taskSlot, 0x11);
+    case 9: {
+        arg0->m_unk1C = arg0->m_unk18;
+        TskMoveSectaFindPath *task = (TskMoveSectaFindPath *)operator new(0x2C0);
+        func_001EC940(task, arg0->m_oid, ((int *)arg0->m_unk18)[rand() % arg0->m_unk38], (int)&arg0->m_unk0C, arg0->m_unk40, isTurn, 0x20, arg0->m_unk2C, arg0->m_unk44);
+        func_001E71FC(&D_007A3D80, 1, -1, 1, 0, reinterpret_cast<CmnITask *>(task), 0, arg0->m_taskSlot, 0x11);
         break;
+    }
     case 4:
     case 5:
     case 10:
-    case 11:
-        temp_s0 = (int)&D_007812C0;
-        temp_v0_2 = sectaFindEd998(temp_s0, arg0->m_unk18, sectaGetEd998(arg0->m_oid));
-        if (temp_v0_2 != -1) {
-            if (sectaFindEd998(temp_s0, arg0->m_oid, sectaGetEd998(arg0->m_oid)) == temp_v0_2) {
-                if (temp_s6 != 0) {
-                    var_s0_2 = (int)operator new(0xC0);
-                    moveCreateEd998(var_s0_2, arg0->m_oid, 3, arg0->m_unk18, 0, 1.0f, 0.016666667f);
-                } else {
-                    var_s0_2 = (int)operator new(0xC0);
-                    moveCreateEd998(var_s0_2, arg0->m_oid, 11, arg0->m_unk18, 0, 1.0f, 0.016666667f);
-                }
-                func_001E71FC(&D_007A3D80, 1, -1, 1, 0, reinterpret_cast<CmnITask *>(var_s0_2), 0, arg0->m_taskSlot, 0x11);
+    case 11: {
+        int secta = func_001D7B08(&D_007812C0, arg0->m_unk18, func_001F6878(arg0->m_oid));
+        if (secta == -1) {
+            arg0->m_unk0C |= 4;
+        } else if (func_001D7B08(&D_007812C0, arg0->m_oid, func_001F6878(arg0->m_oid)) == secta) {
+            if (isMove) {
+                TskMoveTypeGen *task = (TskMoveTypeGen *)operator new(0xC0);
+                func_001E9A3C(task, arg0->m_oid, 3, arg0->m_unk18, 0, 1.0f, 1.0f / 60.0f);
+                func_001E71FC(&D_007A3D80, 1, -1, 1, 0, reinterpret_cast<CmnITask *>(task), 0, arg0->m_taskSlot, 0x11);
             } else {
-                temp_v0_3 = (int)operator new(0x2C0);
-                sectaCreateEd998(temp_v0_3, arg0->m_oid, temp_v0_2, (int)&arg0->m_unk0C, arg0->m_unk40, temp_s4, 0x20, arg0->m_unk2C, arg0->m_unk44);
-                func_001E71FC(&D_007A3D80, 1, -1, 1, 0, reinterpret_cast<CmnITask *>(temp_v0_3), 0, arg0->m_taskSlot, 0x11);
+                TskMoveTypeGen *task = (TskMoveTypeGen *)operator new(0xC0);
+                func_001E9A3C(task, arg0->m_oid, 11, arg0->m_unk18, 0, 1.0f, 1.0f / 60.0f);
+                func_001E71FC(&D_007A3D80, 1, -1, 1, 0, reinterpret_cast<CmnITask *>(task), 0, arg0->m_taskSlot, 0x11);
             }
         } else {
-            arg0->m_unk0C = (int) (arg0->m_unk0C | 4);
+            TskMoveSectaFindPath *task = (TskMoveSectaFindPath *)operator new(0x2C0);
+            func_001EC940(task, arg0->m_oid, secta, (int)&arg0->m_unk0C, arg0->m_unk40, isTurn, 0x20, arg0->m_unk2C, arg0->m_unk44);
+            func_001E71FC(&D_007A3D80, 1, -1, 1, 0, reinterpret_cast<CmnITask *>(task), 0, arg0->m_taskSlot, 0x11);
         }
-        if ((arg2 == 5) || (arg2 == 0xB)) {
-            if (arg0->m_unk38 < 0xA) {
-                arg0->m_unk38 = 0xA;
+        if (type == 5 || type == 11) {
+            if (arg0->m_unk38 < 10) {
+                arg0->m_unk38 = 10;
             }
-            arg0->m_unk0C = (int) (arg0->m_unk0C | 8);
+            arg0->m_unk0C |= 8;
         }
         break;
     }
+    }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/unk/TskMsgMan", func_001ED998);
-#endif
 
 TskMoveSecta::~TskMoveSecta()
 {
@@ -2953,9 +2926,7 @@ extern "C" void func_001F13A8(unsigned int arg0, int arg1, int arg2, int arg3, f
     }
 }
 
-// NON_MATCHING: 5/105 differ, 5 edits
-#ifdef NON_MATCHING
-extern "C" void func_001F14CC(unsigned int arg0, int arg1, int arg2, int arg3, float fparg0, float fparg1, float fparg2)
+extern "C" void func_001F14CC(unsigned int arg0, int arg1, int arg2, float fparg0, float fparg1, float fparg2, int arg3)
 {
     int *slot = &D_007812C0.getACHRstat(arg0)->m_rotTaskID;
     void *task;
@@ -2976,9 +2947,6 @@ extern "C" void func_001F14CC(unsigned int arg0, int arg1, int arg2, int arg3, f
         }
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/unk/TskMsgMan", func_001F14CC);
-#endif
 
 extern "C" void func_001F1670(unsigned int arg0, int arg1, int arg2, float fparg0, float fparg1, float fparg2)
 {
