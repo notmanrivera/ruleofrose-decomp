@@ -24,7 +24,7 @@ struct MagTenkyu {
 // from the pool at +0x2050); returns its id, or < 0.
 int MagScene::func_0013FE64(int theType, int theMask)
 {
-    DogLightPool *pool = (DogLightPool *)((char *)this + 0x2050);
+    DogLightPool *pool = m_light_pool;
     int id = pool->allocID(theType);
     if (id >= 0) {
         int bit = 1;
@@ -78,7 +78,7 @@ void MagScene::func_0013FF00(int theNo)
 
 
             ASSERT(psz!=__null);
-            DogTexInfo *tex = (DogTexInfo *)((char *)this + 0x29520);
+            DogTexInfo *tex = &m_tex_info;
             int no = tex->find(psz);
             if (no >= 0) {
                 tex->releaseTex(no);
