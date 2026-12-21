@@ -3666,7 +3666,7 @@ extern "C" void func_001C9F94(GamMan *self)
 extern "C" void func_001CA0CC(void) {
 }
 
-extern "C" void func_001CA0D4(void) {
+extern "C" void func_001CA0D4(GamMan *, int, int) {
 }
 
 // NON_MATCHING: 30/172 differ, 1 reloc differs, 16 edits
@@ -4919,7 +4919,7 @@ extern "C" void func_001CD60C(GamMan *self)
 INCLUDE_ASM("asm/nonmatchings/game/gamman", func_001CD60C);
 #endif
 
-extern "C" void func_001CD7C0(void) {
+extern "C" void func_001CD7C0(GamMan *, int) {
 }
 
 // NON_MATCHING: 22/99 differ, 1 reloc differs, 25 edits

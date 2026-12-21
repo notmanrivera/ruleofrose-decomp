@@ -1235,389 +1235,132 @@ extern "C" int func_00208518(unsigned int arg0, int arg1, int arg2, int arg3, in
     return 0;
 }
 
-// NON_MATCHING: 240/306 differ, 36 relocs differ (size 0x4C8, game 0x4D0), 44 edits
-#ifdef NON_MATCHING
-extern "C" int X_func_001C4F38(...) asm("func_001C4F38");
-extern "C" int X_func_001CA0D4(...) asm("func_001CA0D4");
-extern "C" int X_func_001CA0DC(...) asm("func_001CA0DC");
-extern "C" int X_func_001CA72C(...) asm("func_001CA72C");
-extern "C" void loading8640Set(int, int, int, int, int, int, int, int, float, int, int, int, int) asm("func_001CC560");
-extern "C" int X_func_001CD7C0(...) asm("func_001CD7C0");
 void printFreeMem();                    // unk/TskCamera.cpp
 extern "C" int func_00208640(unsigned int arg0, unsigned int arg1, unsigned int arg2, unsigned int arg3, unsigned int arg4, unsigned int arg5)
 {
-    unsigned int saved0 = arg0;
-    register unsigned int saved1 PS2_REG("$17") = arg1;
-    register unsigned int saved5 PS2_REG("$18") = arg5;
-    register unsigned int saved2 PS2_REG("$19") = arg2;
-    register unsigned int saved3 PS2_REG("$20") = arg3;
-    register unsigned int saved4 PS2_REG("$21") = arg4;
-    struct { unsigned short sp20; } stack;
-    int base;
-    int var_a1_2;
-    int var_a1_3;
-    int var_a3;
-    int var_a3_2;
-    int var_a3_3;
-    int var_a5_3;
-    unsigned short var_a1;
-    unsigned int temp_v0;
-    unsigned int var_a2;
-    unsigned int var_a2_2;
-    unsigned int var_a2_3;
-    unsigned int var_a3_4;
-    unsigned int var_a3_5;
-    unsigned int var_a4;
-    unsigned int var_a4_2;
-    unsigned int var_a4_3;
-    unsigned int var_a5;
-    unsigned int var_a5_2;
-    unsigned int var_a6;
-
     printFreeMem();
-    switch (saved0) {
-    case 0x2:
-        X_func_001CA0D4((int)&D_007812C0, saved1, 2);
+    switch (arg0) {
+    case 2:
+        func_001CA0D4(&D_007812C0, arg1, 2);
         break;
-    case 0x3:
-        base = (int)&D_007812C0;
-        var_a1 = saved1 & 0xFFFF;
-        var_a2 = saved2;
-        var_a3 = 0xFFFF;
-        var_a4 = 0; var_a5 = -1U; func_001CA8E8((GamMan *)base, var_a1, var_a2, var_a3, var_a4, (int)var_a5, 1); break;
-    case 0x4:
-        base = (int)&D_007812C0;
-        saved1 = saved1 & 0xFFFF;
-        func_001DC48C(((GamMan *)base)->getUnqMan(), saved1, (int) 0xF, &stack.sp20);
-        if (stack.sp20 != 0xFFFF) {
-            var_a1 = stack.sp20;
-            var_a2 = saved2;
-            var_a3 = saved1;
-            var_a4 = 0; var_a5 = -1U; func_001CA8E8((GamMan *)base, var_a1, var_a2, var_a3, var_a4, (int)var_a5, 1); break;
-        }
-        var_a3_2 = saved1;
-        var_a4_2 = 0;
-        func_001CC250((GamMan *)base, -1U, saved2, var_a3_2, var_a4_2, 0); break;
-    case 0x5:
-        base = (int)&D_007812C0;
-        saved1 = saved1 & 0xFFFF;
-        func_001DC48C(((GamMan *)base)->getUnqMan(), saved1, (int) 0xF, &stack.sp20);
-        var_a1 = stack.sp20;
-        if (stack.sp20 != 0xFFFF) {
-            var_a2 = saved2;
-            var_a3 = saved1;
-            var_a4 = saved3;
-            var_a5 = -1U; func_001CA8E8((GamMan *)base, var_a1, var_a2, var_a3, var_a4, (int)var_a5, 1); break;
-        }
-        var_a3_2 = saved1;
-        var_a4_2 = saved3;
-        var_a3_3 = var_a3_2;
-        var_a4_3 = var_a4_2;
-        var_a5_2 = 0;
-        func_001CC250((GamMan *)base, -1U, saved2, var_a3_3, var_a4_3, (int)var_a5_2); break;
-    case 0x6:
-        base = (int)&D_007812C0;
-        saved1 = saved1 & 0xFFFF;
-        func_001DC48C(((GamMan *)base)->getUnqMan(), saved1, (int) 0xF, &stack.sp20);
-        if (stack.sp20 != 0xFFFF) {
-            var_a1 = stack.sp20;
-            var_a2 = saved2;
-            var_a3 = saved1;
-            var_a4 = saved4;
-            var_a5 = saved3;
-            func_001CA8E8((GamMan *)base, var_a1, var_a2, var_a3, var_a4, (int)var_a5, 1); break;
-        }
-        var_a3_3 = saved1;
-        var_a4_3 = saved4;
-        var_a5_2 = saved3;
-        func_001CC250((GamMan *)base, -1U, saved2, var_a3_3, var_a4_3, (int)var_a5_2); break;
-    case 0x7:
-        base = (int)&D_007812C0;
-        saved1 = saved1 & 0xFFFF;
-        func_001DC48C(((GamMan *)base)->getUnqMan(), saved1, (int) 0xF, &stack.sp20);
-        if (saved3 != 0xFFFF) {
-            var_a1 = stack.sp20;
-            var_a2 = saved2;
-            var_a3 = saved1;
-            var_a4 = saved5;
-            var_a5 = saved4;
-            func_001CA8E8((GamMan *)base, var_a1, var_a2, var_a3, var_a4, (int)var_a5, 1); break;
-        }
-        var_a3_3 = saved1;
-        var_a4_3 = saved5;
-        var_a5_2 = saved4;
-        func_001CC250((GamMan *)base, -1U, saved2, var_a3_3, var_a4_3, (int) var_a5_2);
+    case 3:
+        func_001CA8E8(&D_007812C0, arg1, arg2, 0xFFFF, 0, -1, 1);
         break;
-    case 0x8:
-        base = (int)&D_007812C0;
-        saved1 = saved1 & 0xFFFF;
-        func_001DC48C(((GamMan *)base)->getUnqMan(), saved1, (int) 0xF, &stack.sp20);
-        loading8640Set(base, stack.sp20, saved2, ((SysNowLoadSpawnArgs *)saved5)->m_args[0], ((SysNowLoadSpawnArgs *)saved5)->m_args[1], ((SysNowLoadSpawnArgs *)saved5)->m_args[2], ((SysNowLoadSpawnArgs *)saved5)->m_args[3], ((SysNowLoadSpawnArgs *)saved5)->m_args[4], (float) ((SysNowLoadSpawnArgs *)saved5)->m_unk1C, ((SysNowLoadSpawnArgs *)saved5)->m_unk18, saved1, (int) saved4, ((SysNowLoadSpawnArgs *)saved5)->m_unk00);
-        break;
-    case 0x9:
-        var_a1_2 = saved1 & 0xFFFF;
-        var_a2_2 = saved2;
-        var_a6 = saved4;
-        var_a3_4 = -1U;
-        var_a5_3 = 0xFFFF;
-        X_func_001CA72C((int)&D_007812C0, var_a1_2, var_a2_2, var_a3_4, saved3, var_a5_3, var_a6, -1); break;
-    case 0xA:
-        X_func_001CA0D4((int)&D_007812C0, saved1, 3);
-        break;
-    case 0xC:
-        X_func_001CA0DC((int)&D_007812C0, saved1, saved2, 2);
-        break;
-    case 0xD:
-        X_func_001CA0DC((int)&D_007812C0, saved1, saved2, 3);
-        break;
-    case 0xE:
-        var_a1_3 = saved1 & 0xFFFF;
-        var_a2_3 = saved2;
-        var_a3_5 = saved3;
-        func_001CAD88(&D_007812C0, var_a1_3, var_a2_3, var_a3_5, 1); break;
-    case 0xF:
-        var_a1_3 = saved1 & 0xFFFF;
-        var_a3_5 = saved2;
-        var_a2_3 = 0;
-        func_001CAD88(&D_007812C0, var_a1_3, var_a2_3, var_a3_5, 1);
-        break;
-    case 0x14:
-        X_func_001C4F38((int)&D_007812C0, saved1);
-        break;
-    case 0x23:
-        var_a1_2 = saved5 & 0xFFFF;
-        var_a2_2 = saved1;
-        var_a5_3 = saved2 & 0xFFFF;
-        var_a3_4 = 9;
-        var_a6 = 0;
-        X_func_001CA72C((int)&D_007812C0, var_a1_2, var_a2_2, var_a3_4, saved3, var_a5_3, var_a6, -1);
-        break;
-    case 0x24:
-        base = (int)&D_007812C0;
-        saved1 = saved2 & 0xFFFF;
-        func_001DC48C(((GamMan *)base)->getUnqMan(), saved1, (int) 0xF, &stack.sp20);
-        var_a1 = stack.sp20;
-        var_a2 = saved3;
-        var_a5 = D_007B205C->m_unkB8;
-        var_a3 = saved1;
-        var_a4 = saved4;
-        func_001CA8E8((GamMan *)base, var_a1, var_a2, var_a3, var_a4, (int)var_a5, 1); break;
-    case 0x32:
-        base = (int)&D_007812C0;
-        var_a1 = saved1 & 0xFFFF;
-        var_a2 = saved2;
-        var_a3 = saved3 & 0xFFFF;
-        var_a4 = 0;
-        var_a5 = -1U;
-        func_001CA8E8((GamMan *)base, var_a1, var_a2, var_a3, var_a4, (int) var_a5, 1);
-        break;
-    case 0x64:
-        base = (int)&D_007812C0;
-        if (func_001E7D7C(&D_007A3D80, ((GamMan *)base)->m_bgLoadTaskID) == 0) {
-            X_func_001CD7C0(base, saved1);
+    case 4: {
+        GamMan *man = &D_007812C0;
+        unsigned int uid = arg1 & 0xFFFF;
+        unsigned short oid;
+        func_001DC48C(man->getUnqMan(), uid, 0xF, &oid);
+        if (oid != 0xFFFF) {
+            func_001CA8E8(man, oid, arg2, uid, 0, -1, 1);
+        } else {
+            func_001CC250(man, -1, arg2, uid, 0, 0);
         }
         break;
-    case 0xC8:
-        base = (int)&D_007812C0;
-        temp_v0 = X_func_001CA72C(base, saved1 & 0xFFFF, saved2, saved1 >> 0xA, 0U, 0xFFFF, saved3, -1);
-        D_007B205C->m_unk188 = temp_v0;
-        if (saved4 != 0) {
-            func_001D024C((GamMan *)base, temp_v0, (*(float *)saved4));
+    }
+    case 5: {
+        GamMan *man = &D_007812C0;
+        unsigned int uid = arg1 & 0xFFFF;
+        unsigned short oid;
+        func_001DC48C(man->getUnqMan(), uid, 0xF, &oid);
+        if (oid != 0xFFFF) {
+            func_001CA8E8(man, oid, arg2, uid, arg3, -1, 1);
+        } else {
+            func_001CC250(man, -1, arg2, uid, arg3, 0);
         }
         break;
+    }
+    case 6: {
+        GamMan *man = &D_007812C0;
+        unsigned int uid = arg1 & 0xFFFF;
+        unsigned short oid;
+        func_001DC48C(man->getUnqMan(), uid, 0xF, &oid);
+        if (oid != 0xFFFF) {
+            func_001CA8E8(man, oid, arg2, uid, arg4, arg3, 1);
+        } else {
+            func_001CC250(man, -1, arg2, uid, arg4, arg3);
+        }
+        break;
+    }
+    case 7: {
+        GamMan *man = &D_007812C0;
+        unsigned int uid = arg1 & 0xFFFF;
+        unsigned short oid;
+        func_001DC48C(man->getUnqMan(), uid, 0xF, &oid);
+        if (arg3 != 0xFFFF) {
+            func_001CA8E8(man, oid, arg2, uid, arg5, arg4, 1);
+        } else {
+            func_001CC250(man, -1, arg2, uid, arg5, arg4);
+        }
+        break;
+    }
+    case 8: {
+        GamMan *man = &D_007812C0;
+        unsigned int uid = arg1 & 0xFFFF;
+        unsigned short oid;
+        SysNowLoadSpawnArgs *args = (SysNowLoadSpawnArgs *)arg5;
+        func_001DC48C(man->getUnqMan(), uid, 0xF, &oid);
+        func_001CC560(man, oid, arg2, args->m_args[0], args->m_args[1], args->m_args[2], args->m_args[3], args->m_args[4], (float)args->m_unk1C, args->m_unk18, uid, (const float *)arg4, args->m_unk00);
+        break;
+    }
+    case 9:
+        func_001CA72C(&D_007812C0, arg1, (const char *)arg2, -1, arg3, 0xFFFF, arg4, -1);
+        break;
+    case 10:
+        func_001CA0D4(&D_007812C0, arg1, 3);
+        break;
+    case 12:
+        func_001CA0DC(&D_007812C0, (const char *)arg1, arg2, 2);
+        break;
+    case 13:
+        func_001CA0DC(&D_007812C0, (const char *)arg1, arg2, 3);
+        break;
+    case 14:
+        func_001CAD88(&D_007812C0, arg1 & 0xFFFF, arg2, arg3, 1);
+        break;
+    case 15:
+        func_001CAD88(&D_007812C0, arg1 & 0xFFFF, 0, arg2, 1);
+        break;
+    case 20:
+        func_001C4F38(&D_007812C0, arg1);
+        break;
+    case 35:
+        func_001CA72C(&D_007812C0, arg5, (const char *)arg1, 9, arg3, arg2, 0, -1);
+        break;
+    case 36: {
+        GamMan *man = &D_007812C0;
+        unsigned int uid = arg2 & 0xFFFF;
+        unsigned short oid;
+        func_001DC48C(man->getUnqMan(), uid, 0xF, &oid);
+        func_001CA8E8(man, oid, arg3, uid, arg4, D_007B205C->m_unkB8, 1);
+        break;
+    }
+    case 50:
+        func_001CA8E8(&D_007812C0, arg1, arg2, arg3, 0, -1, 1);
+        break;
+    case 100: {
+        GamMan *man = &D_007812C0;
+        if (func_001E7D7C(&D_007A3D80, man->m_bgLoadTaskID) == 0) {
+            func_001CD7C0(man, arg1);
+        }
+        break;
+    }
+    case 200: {
+        GamMan *man = &D_007812C0;
+        unsigned int oid = func_001CA72C(man, arg1, (const char *)arg2, arg1 >> 10, 0, 0xFFFF, arg3, -1);
+        D_007B205C->m_unk188 = oid;
+        if (arg4 != 0) {
+            func_001D024C(man, oid, *(float *)arg4);
+        }
+        break;
+    }
     case 0:
-    case 1:
-    case 11:
-    case 16:
-    case 17:
-    case 18:
-    case 19:
-    case 21:
-    case 22:
-    case 23:
-    case 24:
-    case 25:
-    case 26:
-    case 27:
-    case 28:
-    case 29:
-    case 30:
-    case 31:
-    case 32:
-    case 33:
-    case 34:
-    case 37:
-    case 38:
-    case 39:
-    case 40:
-    case 41:
-    case 42:
-    case 43:
-    case 44:
-    case 45:
-    case 46:
-    case 47:
-    case 48:
-    case 49:
-    case 51:
-    case 52:
-    case 53:
-    case 54:
-    case 55:
-    case 56:
-    case 57:
-    case 58:
-    case 59:
-    case 60:
-    case 61:
-    case 62:
-    case 63:
-    case 64:
-    case 65:
-    case 66:
-    case 67:
-    case 68:
-    case 69:
-    case 70:
-    case 71:
-    case 72:
-    case 73:
-    case 74:
-    case 75:
-    case 76:
-    case 77:
-    case 78:
-    case 79:
-    case 80:
-    case 81:
-    case 82:
-    case 83:
-    case 84:
-    case 85:
-    case 86:
-    case 87:
-    case 88:
-    case 89:
-    case 90:
-    case 91:
-    case 92:
-    case 93:
-    case 94:
-    case 95:
-    case 96:
-    case 97:
-    case 98:
-    case 99:
-    case 101:
-    case 102:
-    case 103:
-    case 104:
-    case 105:
-    case 106:
-    case 107:
-    case 108:
-    case 109:
-    case 110:
-    case 111:
-    case 112:
-    case 113:
-    case 114:
-    case 115:
-    case 116:
-    case 117:
-    case 118:
-    case 119:
-    case 120:
-    case 121:
-    case 122:
-    case 123:
-    case 124:
-    case 125:
-    case 126:
-    case 127:
-    case 128:
-    case 129:
-    case 130:
-    case 131:
-    case 132:
-    case 133:
-    case 134:
-    case 135:
-    case 136:
-    case 137:
-    case 138:
-    case 139:
-    case 140:
-    case 141:
-    case 142:
-    case 143:
-    case 144:
-    case 145:
-    case 146:
-    case 147:
-    case 148:
-    case 149:
-    case 150:
-    case 151:
-    case 152:
-    case 153:
-    case 154:
-    case 155:
-    case 156:
-    case 157:
-    case 158:
-    case 159:
-    case 160:
-    case 161:
-    case 162:
-    case 163:
-    case 164:
-    case 165:
-    case 166:
-    case 167:
-    case 168:
-    case 169:
-    case 170:
-    case 171:
-    case 172:
-    case 173:
-    case 174:
-    case 175:
-    case 176:
-    case 177:
-    case 178:
-    case 179:
-    case 180:
-    case 181:
-    case 182:
-    case 183:
-    case 184:
-    case 185:
-    case 186:
-    case 187:
-    case 188:
-    case 189:
-    case 190:
-    case 191:
-    case 192:
-    case 193:
-    case 194:
-    case 195:
-    case 196:
-    case 197:
-    case 198:
-    case 199:
-    case 201:
-    case 202:
-    case 203:
     case 204:
-    default: break;
+    default:
+        return 0;
     }
     return 0;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/system/sysnowloading", func_00208640);
-#endif
 
 extern "C" int func_00208B10(unsigned int arg0, int arg1)
 {
@@ -2757,7 +2500,7 @@ extern "C" int func_00209D44()
 }
 
 
-// NON_MATCHING: 26/391 differ, 27 edits
+// NON_MATCHING: 28/391 differ, 27 edits (only the order of the corner sums)
 #ifdef NON_MATCHING
 struct Loading9DData { float x; int mode; float z, width, height, depth, angle, pad; };
 extern "C" void loading9D_func_001CFE78(...) asm("func_001CFE78");
@@ -2786,19 +2529,9 @@ extern "C" float sinf(float);
 extern "C" int func_00209D4C(unsigned int arg0, int arg1, int arg2, int arg3, int arg4, unsigned int arg5) {
     struct { int sp0, sp4, pad[2]; Loading9DData data; int pad30[4]; float points[8]; } stack;
     int temp_s0, temp_s0_2, temp_s0_3, temp_s0_4;
-    register float temp_f0 PS2_REG("$f0");
     float temp_f0_2;
-    register float temp_f10 PS2_REG("$f10");
-    register float temp_f1 PS2_REG("$f1");
     float temp_f1_2;
-    register float temp_f20 PS2_REG("$f20");
     float temp_f20_2;
-    register float temp_f21 PS2_REG("$f21");
-    register float temp_f2 PS2_REG("$f2");
-    register float temp_f3 PS2_REG("$f3");
-    register float temp_f4 PS2_REG("$f4");
-    register float temp_f5 PS2_REG("$f5");
-    register float temp_f6 PS2_REG("$f6");
     int temp_a1;
     int temp_a1_2;
     int var_v0;
@@ -2806,9 +2539,6 @@ extern "C" int func_00209D4C(unsigned int arg0, int arg1, int arg2, int arg3, in
     register int base4 PS2_REG("$4");
     int output;
     float half;
-    register float temp_f7 PS2_REG("$f7");
-    register float temp_f8 PS2_REG("$f8");
-    register float temp_f9 PS2_REG("$f9");
 
     stack.sp0 = arg1;
     stack.sp4 = arg2;
@@ -2929,32 +2659,21 @@ extern "C" int func_00209D4C(unsigned int arg0, int arg1, int arg2, int arg3, in
             ((tagColParam::Quad *)output)->m_size = (stack.data.width + stack.data.height + stack.data.depth) / 3.0f;
             half = 0.5f;
             loading9D_func_001D1D5C(temp_s0_4, arg5, 0x18, output);
-            temp_f20 = cosf(stack.data.angle);
-            temp_f21 = stack.data.width;
-            temp_f0 = sinf(stack.data.angle);
-            temp_f21 *= half;
-            temp_f1 = stack.data.depth * half;
-            temp_f3 = -temp_f0;
-            temp_f9 = stack.data.x;
-            temp_f8 = stack.data.z;
-            temp_f2 = -temp_f21;
-            temp_f5 = temp_f0 * temp_f21;
-            temp_f4 = -temp_f1;
-            temp_f6 = temp_f20 * temp_f1;
-            temp_f2 = temp_f20 * temp_f2;
-            temp_f1 = temp_f0 * temp_f1;
-            temp_f10 = temp_f20 * temp_f4;
-            temp_f0 = temp_f0 * temp_f4;
-            temp_f3 = temp_f3 * temp_f21;
-            temp_f20 = temp_f20 * temp_f21;
-            stack.points[4] = temp_f20 + temp_f1 + temp_f9;
-            stack.points[5] = temp_f3 + temp_f6 + temp_f8;
-            stack.points[0] = temp_f2 + temp_f0 + temp_f9;
-            stack.points[1] = temp_f5 + temp_f10 + temp_f8;
-            stack.points[2] = temp_f20 + temp_f0 + temp_f9;
-            stack.points[3] = temp_f3 + temp_f10 + temp_f8;
-            stack.points[6] = temp_f2 + temp_f1 + temp_f9;
-            stack.points[7] = temp_f5 + temp_f6 + temp_f8;
+            {
+            float c = cosf(stack.data.angle);
+            float hw = stack.data.width;
+            float s = sinf(stack.data.angle);
+            hw *= half;
+            float hd = stack.data.depth * half;
+            stack.points[0] = c * -hw + s * -hd + stack.data.x;
+            stack.points[1] = -s * -hw + c * -hd + stack.data.z;
+            stack.points[2] = c * hw + s * -hd + stack.data.x;
+            stack.points[3] = -s * hw + c * -hd + stack.data.z;
+            stack.points[6] = c * -hw + s * hd + stack.data.x;
+            stack.points[7] = -s * -hw + c * hd + stack.data.z;
+            stack.points[4] = c * hw + s * hd + stack.data.x;
+            stack.points[5] = -s * hw + c * hd + stack.data.z;
+            }
             loading9D_func_001D1D5C(temp_s0_4, arg5, (int)0x1003, &stack.points[0]);
             func_001CFBE4((GamMan *)temp_s0_4, arg5, &stack.data.x);
             loading9D_func_001D5BC8(temp_s0_4, 0, arg5);

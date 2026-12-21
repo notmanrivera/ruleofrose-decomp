@@ -445,6 +445,11 @@ extern "C" int func_001C6FE0(GamMan *self, int, int, int);
 // Makes an object of kind theCode >> 10 unless theOid names one already,
 // loads the model theName into the scene for it and returns its object id.
 extern "C" unsigned int func_001CA72C(GamMan *self, unsigned short theCode, const char *theName, int theUnused, unsigned int theOid, unsigned short theUid, int theA, int theB);
+extern "C" void func_001C4F38(GamMan *self, int);
+extern "C" void func_001CA0D4(GamMan *self, int, int);     // empty in the game
+extern "C" void func_001CA0DC(GamMan *self, const char *theName, int, int);
+extern "C" void func_001CC560(GamMan *self, unsigned short, int, int, int, int, int, int, float, int, int, const float *, int);
+extern "C" void func_001CD7C0(GamMan *self, int);          // empty in the game
 extern "C" void func_001CB4F0(GamMan *self, int kind, void *data);
 extern "C" void func_001CB460(GamMan *self, int kind, void *data);
 extern "C" int func_001C89E4(GamMan *self);
