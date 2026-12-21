@@ -3,6 +3,7 @@
 #include "mag/magscene.h"
 #include "mag/magsystem.h"
 #include "dog/dogactor.h"
+#include "utl/utlgame.h"
 float vecYaw(const float *);
 extern "C" void func_0012BA2C(void *, DogVector *);
 extern "C" int func_0012B870(void *, int);
@@ -43,7 +44,6 @@ extern "C" int func_0011A028(MagLifePC *);
 extern "C" int func_0011CE50(MagLifePC *);
 extern "C" int func_0011B204(MagLifePC *, float, float);
 
-extern "C" void func_001026B0(int, int, int);
 extern "C" int func_0011A054(MagLifePC *);
 extern "C" void func_0011A320(MagLifePC *, int, short);
 extern "C" void func_0011AF30(MagLifePC *, int, int);

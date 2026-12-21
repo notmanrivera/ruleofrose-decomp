@@ -3,6 +3,7 @@
 #include "bed/bedpad.h"
 #include "dog/dogactor.h"
 #include "mag/magscenewin.h"
+#include "utl/utlgame.h"
 struct MagScene;
 extern const char D_002ED0B0[];
 extern const char D_002ED0C0[];
@@ -30,7 +31,6 @@ struct Tbl5_v09 {
 extern const Tbl5_v09 D_002ED090;
 extern "C" int func_00138ED0__8MagSceneP7I3dDrawiPCc(void *, void *, int, const char *);
 extern "C" void func_0013C930(void *);
-extern "C" void func_001026B0(int theN, int theFade, int theA);
 struct MagMenuSp2 {
     int m_mode;                     // +0x00
     int m_unk04;                    // +0x04

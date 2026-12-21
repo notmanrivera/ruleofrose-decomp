@@ -4,6 +4,7 @@
 #include "mag/magscene.h"
 #include "sdk/string.h"
 #include "unk/WrdSrv.h"
+#include "utl/utlgame.h"
 
 #undef ASSERT_FILE
 #define ASSERT_FILE D_002E9598
@@ -15,7 +16,6 @@ extern const char D_002E95F0[];     // "theState >= 0"
 extern "C" float func_0017DD5C(float, SctLayer *, int, DogVector *);
 extern "C" float func_00133454(MagScene *, DogModelHit *, DogVector *,
                                DogVector *, int);
-extern "C" void func_001026B0(int, int, DogVector *);
 void vecDirToRot(float *, float *);
 void vecNormalize(float *);
 extern "C" void sceVu0SubVector(DogVector *, DogVector *, DogVector *);
@@ -582,7 +582,7 @@ extern "C" void func_0011A704(MagLifeControlChara *self, int theSound)
 {
     if (self->m_actor) {
         DogVector v = self->m_actor->m_pos;
-        func_001026B0(theSound, 0, &v);
+        func_001026B0(theSound, 0, (EffVec4 *)&v);
     }
 }
 

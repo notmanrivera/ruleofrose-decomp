@@ -2,6 +2,7 @@
 #include "mag/maglifepc.h"
 #include "mag/maglifebwn.h"
 #include "mag/magscene.h"
+#include "utl/utlgame.h"
 
 struct PcTarget {
     DogVector m_pos;
@@ -21,7 +22,6 @@ struct PairF {
     float b;
 };
 
-extern "C" void func_001026B0(int, int, int);
 extern "C" int func_00103654(PcTargetList *theList, float theAngle);
 extern "C" int func_0010376C(PcTargetList *theList, DogVector *theA, float theD, int theB, int theC, float theE);
 extern "C" void func_00119F88(...);
