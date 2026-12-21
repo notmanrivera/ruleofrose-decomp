@@ -1,6 +1,5 @@
 #include "ror.h"
 #include "include_asm.h"
-extern "C" int X_func_0010C17C__8DogActorPCcii(...) asm("func_0010C17C__8DogActorPCcii");
 extern const char D_002EDD80[];
 extern const char D_002EDF50[];
 #undef ASSERT_FILE
@@ -33,29 +32,16 @@ static inline int pfhGetSize(const BedPfh *pfh)
 }
 extern "C" void reset4MapJump__10MagLifeBwn(MagLifeBwn *theBwn);
 extern "C" void func_0012AB18(void *theCtrl);
-extern "C" int Xiii_func_001388E8(int, int) asm("func_001388E8");
-extern "C" int Xiii_func_00142B18(int, int) asm("func_00142B18");
-extern "C" int Xiii_func_00142C88(int, int) asm("func_00142C88");
-extern "C" int Xiiu_func_00138AC8(int, unsigned int) asm("func_00138AC8");
-#define M2C_FIELD(expr, type, offset) (*(type)((char *)(expr) + (offset)))
-extern "C" int Xiii_func_00142FD0(int, int) asm("func_00142FD0");
-extern "C" int Xiiii_ror_assert(int, int, int) asm("ror_assert");
-extern "C" int Xiiiiii_func_001377F0__8MagSceneP7I3dDrawiii(int, int, int, int, int) asm("func_001377F0__8MagSceneP7I3dDrawiii");
 extern BedMemory D_006E9800;
-extern "C" void *func_00142FD0(void *theLoader, const char *theName);
-extern "C" int func_00142C88(void *theLoader, int theID);
-extern "C" void *func_00142B18(void *theLoader, int theIndex);
-extern "C" void release__6SctMap(void *theA);
+extern "C" void release__6SctMap(SctMap *self);
 extern "C" int func_00138CE8(MagScene *self, I3dDraw *theDraw, int theID, void *thePtr, int theA);
 extern "C" int func_001388E8(MagScene *self, int theID);
 extern "C" int func_0013884C(MagScene *self);
 extern "C" int func_00138AC8(MagScene *self, int theActorNo);
 extern "C" int func_001377F0_0(MagScene *self, I3dDraw *theDraw, int theA, void *thePtr, int theB) asm("func_001377F0__8MagSceneP7I3dDrawiii");
 
-extern "C" int func_001425DC(void *theLoader);
-extern "C" int func_00142ED8(void *theLoader);
 extern "C" void func_001386D4(MagScene *self, int theNo);
-extern "C" void termWorld__9MagLifePC(void *thePC);
+extern "C" void termWorld__9MagLifePC(MagLifePC *self);
 extern "C" int sceGsSyncPath(int theMode, unsigned short theTimeout);
 struct UtlFind;
 void utlFindClear(UtlFind *theFind);
@@ -86,8 +72,9 @@ extern "C" void func_00135FA4(MagScene *self)
 
 void MagScene::func_0013604C()
 {
-    *(int *)((char *)this + 0x2BD98) = 0;
-    utlFindClear((UtlFind *)((char *)this + 0x2BD68));
+    MagLifeBwnCtrl *ctrl = (MagLifeBwnCtrl *)&m_bwn_ctrl;
+    ctrl->m_unk78 = 0;
+    utlFindClear(&ctrl->m_find);
     termWorld__9MagLifePC(&m_pc);
 }
 
@@ -286,13 +273,13 @@ INCLUDE_ASM("asm/nonmatchings/mag/magscene2", _$_8MagScene);
 
 extern "C" int func_00137300(MagScene *self)
 {
-    return func_001425DC((char *)self + 0x215C);
+    return self->m_chara_loader.func_001425DC();
 }
 
 
 extern "C" int func_00137318(MagScene *self)
 {
-    return func_00142ED8((char *)self + 0x224C);
+    return self->m_map_loader.func_00142ED8();
 }
 
 
@@ -590,7 +577,7 @@ extern "C" int func_00138610(MagScene *self, I3dDraw *theDraw, const char *theNa
 {
 #line 763
     ASSERT_S(theName, D_002EDED0);
-    void *p = func_00142FD0((char *)self + 0x224C, theName);
+    void *p = self->m_map_loader.func_00142FD0(theName);
 #line 768
     ASSERT_S(p, D_002EDD80);
     int no = func_001377F0_0(self, theDraw, 9999, p, 0);
@@ -621,7 +608,7 @@ extern "C" void func_001386D4(MagScene *self, int theNo)
         }
         t[0] = -1;
         self->func_0013FF00(theNo);
-        release__6SctMap((char *)self + 0x8542C);
+        release__6SctMap(&self->m_sctMap);
     }
 }
 #else
@@ -792,11 +779,11 @@ int MagScene::func_00138ED0(I3dDraw *theDraw, int theID, const char *thePack)
     if (no >= 0) {
         return func_00138AC8(this, no);
     }
-    void *loader = (char *)this + 0x215C;
-    no = func_00142C88(loader, theID);
+    MagCharaLoader *loader = &m_chara_loader;
+    no = loader->func_00142C88(theID);
 #line 1302
     ASSERT_S(no >= 0, D_002EDF50);
-    void *p = func_00142B18(loader, no);
+    void *p = loader->func_00142B18(no);
 #line 1304
     ASSERT_S(p, D_002EDD80);
     return func_00138CE8(this, theDraw, theID, p, 0);
@@ -808,18 +795,18 @@ extern "C" void func_00139010(MagScene *self, int theN)
     sceGsSyncPath(0, 0);
 #line 1383
     ASSERT(theN >= 0 && theN < 128);;
-    self->m_actor[theN].release((int)self + 0x29520);
+    self->m_actor[theN].release((int)&self->m_tex_info);
     self->m_unk29120[theN] = 0;
     self->m_unk29120[theN + 0x80] = 0;
-    if (theN == *(int *)((char *)self + 0x853B8)) {
+    if (theN == self->m_pc_actor_no) {
         self->func_001316B8(-1, 0);
     }
 }
 
 
-extern "C" int func_001390D4__8MagSceneiii(int arg0, int arg1, int arg2, int arg3)
+extern "C" int func_001390D4__8MagSceneiii(MagScene *self, int theActor, int theLevel, int theIndex)
 {
-    return X_func_0010C17C__8DogActorPCcii((arg1 * 0x4D0) + arg0 + 0x2920, "data/ch/pc/pc/MOTIONPK.RPK", arg3, arg2);
+    return self->m_actor[theActor].func_0010C17C("data/ch/pc/pc/MOTIONPK.RPK", theIndex, theLevel);
 }
 
 
