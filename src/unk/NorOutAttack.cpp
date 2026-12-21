@@ -1056,8 +1056,6 @@ void NorOutCounter::enter()
     func_00166DA4(self, 0x64);
 }
 
-// NON_MATCHING: 148/169 differ, 21 relocs differ (size 0x2A4, game 0x2B4), 44 edits
-#ifdef NON_MATCHING
 extern "C" int NorOutCounter__vfunc_03(NorOutCounter *self)
 {
     int ret = -1;
@@ -1071,8 +1069,9 @@ extern "C" int NorOutCounter__vfunc_03(NorOutCounter *self)
             func_001D10D0(&D_007812C0, (unsigned int)self->m_id, 0x400);
             if ((float)NorInRange(self->m_unk38, 17, 38) != 0.0f) {
                 if ((self->m_unk3C == 0) && (func_00118FEC__9MagSystem(&D_006E9840) != 9)) {
-                    targetPc = (D_007A3350 != 0) ? D_007A3350->m_oid : 0;
-                    if (func_00169F94((unsigned int)self->m_id, 4, targetPc, 65.0f) != 0) {
+                    register unsigned int pcOid PS2_REG("$6") = (D_007812C0.m_pc != 0) ? D_007812C0.m_pc->m_oid : 0;
+                    targetPc = pcOid;
+                    if (func_00169F94((unsigned int)self->m_id, 4, pcOid, 65.0f) != 0) {
                         NorInc(&((NorMain *)self->m_owner)->m_unk23C);
                         func_001694CC(self, 0x50);
                         self->m_unk3C = 1;
@@ -1092,7 +1091,7 @@ extern "C" int NorOutCounter__vfunc_03(NorOutCounter *self)
             if (self->m_unk38 == 0x26) {
                 self->m_step = 2;
             }
-            return ret;
+            break;
         case 2:
             self->m_unk38++;
             self->m_owner->setThinkEnable(0);
@@ -1102,14 +1101,10 @@ extern "C" int NorOutCounter__vfunc_03(NorOutCounter *self)
                 self->m_owner->setThinkEnable(1);
                 func_001D1410(&D_007812C0, (unsigned int)self->m_id, 0x400);
             }
-            return ret;
-        default:
-            return -1;
+            break;
     }
+    return ret;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/unk/NorOutAttack", NorOutCounter__vfunc_03);
-#endif
 
 void NorOutCounter::exit()
 {
