@@ -53,8 +53,10 @@ import hashlib
 import heapq
 import itertools
 import json
+import math
 import os
 import posixpath
+import random
 import re
 import shlex
 import shutil
@@ -2262,11 +2264,9 @@ class Search:
             idx += 1
         return frozenset(out)
 
-    def push_moves(self, node):
-        st, res, depth = node["st"], node["res"], node["depth"]
+    def ranked_moves(self, st, res, depth, hot):
+        """[(priority, bonus, move)] for st, best first, and the shapes found."""
         w, found = self.weights(res)
-        node["found"] = found
-        hot = node.get("hot", frozenset())
         moves = all_moves(self.ctx, st, decls=self.decls, only=self.only_moves, disable=self.disable_moves)
         per_family = collections.Counter()
         scored = []
@@ -2278,9 +2278,18 @@ class Search:
                 bonus -= 0.6                 # base moves first; new moves only with spare budget
             scored.append((bonus, mv))
         scored.sort(key=lambda x: -x[0])
+        out = []
         for bonus, mv in scored:
             per_family[mv.family] += 1
             prio = res.score[0] + 1.0 * depth - bonus + 0.08 * per_family[mv.family]
+            out.append((prio, bonus, mv))
+        return out, found
+
+    def push_moves(self, node):
+        st, res, depth = node["st"], node["res"], node["depth"]
+        scored, found = self.ranked_moves(st, res, depth, node.get("hot", frozenset()))
+        node["found"] = found
+        for prio, _, mv in scored:
             self.counter += 1
             heapq.heappush(self.heap, (prio, self.counter, node["id"], mv))
             if node["id"] == 0 and self.root_share:
@@ -2389,6 +2398,119 @@ class Search:
         return {"score": b["res"].score[0], "start": self.start_score[0], "compiles": self.compiles,
                 "seconds": round(time.time() - t0, 1), "moves": list(b["st"].moves),
                 "families": list(b["st"].families), "trace": self.trace, "state": b["st"]}
+
+
+class AnnealSearch(Search):
+    """Simulated annealing over Triborg states: each step proposes moves from
+    the current state (weighted by the same shapes/line priorities as the
+    greedy search) and accepts a worse one with exp(-delta/T), T cooling from
+    temp[0] to temp[1] over the compile budget; keeps the best state seen."""
+
+    def __init__(self, ctx, target, *, temp=(1.0, 0.05), seed=0, **kw):
+        super().__init__(ctx, target, **kw)
+        self.temp = temp
+        self.random = random.Random(seed)
+
+    def run(self, start):
+        t0 = time.time()
+        deadline = t0 + self.minutes * 60 if self.minutes else None
+        st = self.ctx.clean(start)
+        res = self.target.evaluate(render(self.ctx, st))
+        self.compiles += 1
+        if res is None:
+            raise SystemExit("the starting version does not compile")
+        self.seen_asm.add(res.key)
+        self.seen_src.add(st.key())
+        root = {"id": 0, "st": st, "res": res, "depth": 0}
+        root["hot"] = self.hot_lines(st, res) if res.score[0] else frozenset()
+        self.best = root
+        self.start_score = res.score
+        self.log(f"start: {res.score[0]} edits")
+        if res.score[0] == 0:
+            return self.finish(t0)
+        cur, nodes = root, {0: root}
+        stats_f = None
+        if self.stats_path:
+            Path(self.stats_path).parent.mkdir(parents=True, exist_ok=True)
+            stats_f = open(self.stats_path, "a", encoding="utf8")
+        pool = concurrent.futures.ThreadPoolExecutor(self.jobs)
+        try:
+            while self.compiles < self.budget and self.best["res"].score[0] > 0:
+                if deadline and time.time() > deadline:
+                    break
+                frac = min(1.0, max(0.0, self.compiles / max(1, self.budget)))
+                hi, lo = self.temp
+                T = hi * ((lo / hi) ** frac) if hi > 0 else lo
+                scored, found = self.ranked_moves(cur["st"], cur["res"], cur["depth"], cur.get("hot", frozenset()))
+                cur["found"] = found
+                if not scored:
+                    break
+                base = scored[0][0]
+                sel = max(T, 0.05)
+                weights = [math.exp(-(p - base) / sel) for p, _, _ in scored]
+                keys = [math.log(max(self.random.random(), 1e-12)) / max(w, 1e-12)
+                        for w in weights]
+                order = sorted(range(len(scored)), key=lambda i: -keys[i])
+                batch = []
+                for i in order:
+                    mv = scored[i][2]
+                    child = apply(cur["st"], mv)
+                    k = child.key()
+                    if k in self.seen_src:
+                        continue
+                    self.seen_src.add(k)
+                    batch.append((mv, child))
+                    if len(batch) >= self.jobs:
+                        break
+                if not batch:
+                    break
+                results = list(pool.map(lambda b: self.target.evaluate(render(self.ctx, b[1])), batch))
+                self.compiles += len(batch)
+                self.since_gain += len(batch)
+                fresh = []
+                for (mv, child), r in zip(batch, results):
+                    if stats_f is not None:
+                        try:
+                            stats_f.write(json.dumps(move_stat(
+                                self.ctx.name, self.ctx.fn, mv, cur["res"].score[0], r, cur,
+                                len(child.moves), self.compiles)) + "\n")
+                        except Exception:
+                            pass
+                    if r is None or r.key in self.seen_asm:
+                        continue
+                    self.seen_asm.add(r.key)
+                    fresh.append((mv, child, r))
+                if not fresh:
+                    if self.stop_stale and self.since_gain >= self.stop_stale:
+                        break
+                    continue
+                mv, child, r = min(fresh, key=lambda x: x[2].score)
+                d = r.score[0] - cur["res"].score[0]
+                accept = d <= 0 or (T > 1e-9 and self.random.random() < math.exp(-d / T))
+                if accept:
+                    improved = r.score < self.best["res"].score
+                    node = {"id": len(nodes), "st": child, "res": r,
+                            "depth": 0 if d < 0 else cur["depth"] + 1, "parent": cur["id"]}
+                    nodes[node["id"]] = node
+                    if improved:
+                        self.best = node
+                        self.since_gain = 0
+                        self.trace.append((self.compiles, round(time.time() - t0, 1), r.score[0], child.moves))
+                        self.log(f"{self.compiles:5} compiles  {r.score[0]} edits  via {' + '.join(child.moves)}")
+                        if r.score[0] == 0:
+                            break
+                        node["hot"] = self.hot_lines(child, r)
+                    else:
+                        node["hot"] = cur.get("hot", frozenset()) if mv.lines is None else \
+                            frozenset(i for i in cur.get("hot", ()) if i < len(child.fn_lines()))
+                    cur = node
+                if self.stop_stale and self.since_gain >= self.stop_stale:
+                    break
+        finally:
+            pool.shutdown(wait=False, cancel_futures=True)
+            if stats_f is not None:
+                stats_f.close()
+        return self.finish(t0)
 
 
 class CyraxSearch:
@@ -2686,6 +2808,11 @@ def main():
     ap.add_argument("--disable-moves", help="comma list of body move generators to skip")
     ap.add_argument("--no-staged", dest="staged", action="store_false", default=True,
                     help="do not deprioritise the new move batch behind the base moves")
+    ap.add_argument("--anneal", action="store_true",
+                    help="simulated annealing search (accept worse moves with a cooling temperature) instead of greedy best-first")
+    ap.add_argument("--anneal-temp", default="1.0,0.05",
+                    help="annealing start,end temperature in edits (default 1.0,0.05)")
+    ap.add_argument("--seed", type=int, default=0, help="annealing random seed")
     ap.add_argument("--ranker", choices=("affinity", "learned"),
                     help="family ordering: hand AFFINITY or learned move-stats table (default: env ROR_RANKER or affinity)")
     a = ap.parse_args()
@@ -2732,11 +2859,16 @@ def main():
     log(f"{name} {fn}: from {origin}; {len(ctx.headers)} headers in reach")
     only = {x for x in a.only_moves.split(",") if x} if a.only_moves else None
     disable = {x for x in a.disable_moves.split(",") if x} if a.disable_moves else None
-    srch = Search(ctx, target, budget=a.budget, minutes=a.minutes, jobs=a.jobs,
+    common = dict(budget=a.budget, minutes=a.minutes, jobs=a.jobs,
                   guide=not a.no_guide, decls=not a.no_decls, log=log,
                   stats=a.move_stats or os.environ.get("ROR_MOVE_STATS"),
                   stop_stale=a.stop_stale, only_moves=only, disable_moves=disable, staged=a.staged,
                   ranker=a.ranker)
+    if a.anneal:
+        temp = tuple(float(x) for x in a.anneal_temp.split(","))
+        srch = AnnealSearch(ctx, target, temp=temp, seed=a.seed, **common)
+    else:
+        srch = Search(ctx, target, **common)
     try:
         r = srch.run(start)
         st = r.pop("state")

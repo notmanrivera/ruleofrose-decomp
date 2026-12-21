@@ -1283,6 +1283,46 @@ def shape_perm_move_stats_and_ranker_env():
 
 
 @case
+def shape_perm_anneal_accepts_worse_only_with_temperature():
+    # simulated annealing: from START (2 edits) the only move goes to A
+    # (3 edits), and only from A is the exact GOAL reachable; with T=0 the
+    # worse move is refused, with a high T it is accepted and GOAL is found
+    import shape_perm as sp
+    from unittest.mock import patch
+    moves = {"START": sp.Move("order", "to_a", frozenset(), lines=["A"]),
+             "A": sp.Move("order", "to_goal", frozenset(), lines=["GOAL"])}
+    scores = {"START": (2, 0), "A": (3, 0), "GOAL": (0, 0)}
+
+    class Ctx:
+        main, name, fn = "src/x.cpp", "x", "f"
+
+        def clean(self, st):
+            return st
+
+    class Target:
+        def evaluate(self, files):
+            cur = files["src/x.cpp"].split(sp.BEGIN, 1)[1].split(sp.END, 1)[0].strip()
+            return sp.Result(scores[cur], cur)
+
+    class S(sp.AnnealSearch):
+        def ranked_moves(self, st, res, depth, hot):
+            mv = moves.get(st.fn_lines()[0])
+            return ([(res.score[0], 0.0, mv)] if mv else []), []
+
+    def state(cur):
+        return sp.State({"src/x.cpp": "pre\n" + sp.BEGIN + cur + "\n" + sp.END + "\n"}, "src/x.cpp")
+
+    with patch.object(sp, "render", lambda ctx, st: {ctx.main: st.files[ctx.main]}):
+        cold = S(Ctx(), Target(), budget=10, jobs=1, guide=False, locality=False,
+                 temp=(0.0, 0.0))
+        assert cold.run(state("START"))["score"] == 2, cold.trace
+        hot = S(Ctx(), Target(), budget=10, jobs=1, guide=False, locality=False,
+                temp=(1e6, 1e6))
+        r = hot.run(state("START"))
+        assert r["score"] == 0 and r["moves"] == ["to_a", "to_goal"], r
+
+
+@case
 def shape_perm_block_scope():
     import shape_perm as sp
     lines = ["int f(int a)", "{", "    int x = a + 1;", "    use(x);", "    return 0;", "}"]

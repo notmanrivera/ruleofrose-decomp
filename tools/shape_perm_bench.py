@@ -220,6 +220,13 @@ def run_one(d, policy, budget, jobs, seed):
             r = run_smoke(d, info, ctx, target, start, comp, budget, jobs, seed)
         elif policy == "cyrax":
             r = sp.CyraxSearch(ctx, target, budget=budget, jobs=jobs, seed=seed).run(start)
+        elif policy == "anneal":
+            env = os.environ.get("ROR_ANNEAL_TEMP", "1.0,0.05")
+            r = sp.AnnealSearch(ctx, target, budget=budget, jobs=jobs, seed=seed,
+                                temp=tuple(float(x) for x in env.split(","))).run(start)
+            st = r.pop("state")
+            if r["score"] == 0:
+                r["patch"] = sp.patch_text(ctx, start, st)
         else:
             opts = {"shape": {}, "noguide": {"guide": False}, "nolocal": {"locality": False},
                     "nodecl": {"decls": False}}[policy]
@@ -250,7 +257,7 @@ def main():
     p.add_argument("--out", default=str(ROOT / "build/sp_bench"))
     p = sub.add_parser("run")
     p.add_argument("bench")
-    p.add_argument("--policy", action="append", choices=["shape", "cyrax", "smoke", "noguide", "nolocal", "nodecl"])
+    p.add_argument("--policy", action="append", choices=["shape", "cyrax", "smoke", "noguide", "nolocal", "nodecl", "anneal"])
     p.add_argument("--budget", type=int, default=400)
     p.add_argument("--jobs", type=int, default=4)
     p.add_argument("--seed", type=int, default=0)
