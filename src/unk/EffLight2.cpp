@@ -16,6 +16,7 @@ struct EffMan;
 #undef ASSERT_FILE
 #define ASSERT_FILE D_002F2720
 #include "mag/magscene.h"
+#include "dog/dogcamera.h"
 #undef ASSERT_FILE
 #define ASSERT_FILE __FILE__
 
@@ -153,14 +154,6 @@ static inline EffActorView *getCurDog(MagScene *theScene)
     }
     return (EffActorView *)&theScene->m_actor[theScene->m_bwn_actor_no];
 }
-
-class EffCamView {
-public:
-    EffMat4 m_mat;
-    char m_pad40[0x54];
-    virtual void vfunc0();
-    virtual void transform();
-};
 
 class Eff0Render {
 public:
@@ -841,11 +834,11 @@ extern "C" void renderPreMain__11EffGeneric1PQ24Eff011RENDERPARAM(EffGeneric1 *s
 
     if (self->m_data->m_flags & 4) {
         EffMat4 *m = (EffMat4 *)self->m_unk34;
-        EffCamView *cam = (EffCamView *)(&D_00298E08->m_soundTransform);
+        DogCamera *cam = D_00298E08->getCamera();
         cam->transform();
         for (i = 0; i < count; i++, m++) {
             func_002373A8(&pos, &mat, m->m[3]);
-            *m = cam->m_mat;
+            *m = *(EffMat4 *)cam->m_mat;
             func_00237A40((float (*)[4])m, (float (*)[4])m, &scale.x);
             *(EffVec4A8 *)m->m[3] = pos;
         }
@@ -1141,9 +1134,9 @@ extern "C" int liveExec__9EffLight2(EffLight2 *self)
 extern "C" void render__9EffLight2PQ24Eff011RENDERPARAM(EffLight2Render *self, EffRenderParam *arg1)
 {
     if ((self->m_unk1C < 0) && ((self->m_flags & 0xC) != 4)) {
-        EffCamView *cam = (EffCamView *)(&D_00298E08->m_soundTransform);
+        DogCamera *cam = D_00298E08->getCamera();
         cam->transform();
-        EffMat4 mat = cam->m_mat;
+        EffMat4 mat = *(EffMat4 *)cam->m_mat;
         EffVec4A8 vec;
         func_00237408((float *)&vec, (const float *)&self->m_pos, mat.m[3]);
         float dist = effVecLength3(&vec.x);
@@ -1162,9 +1155,9 @@ extern "C" unsigned long long *renderMain__9EffLight2PQ24Eff011RENDERPARAMPC20ta
     I3dRenderStage *q = arg1->m_unk08;
     EffVec4A8 vec = D_002F28C0;
     s3 = func_0021E488(func_0021E5A0(s3, q, 1), &vec.x);
-    EffCamView *cam = (EffCamView *)(&D_00298E08->m_soundTransform);
+    DogCamera *cam = D_00298E08->getCamera();
     cam->transform();
-    EffMat4 mat = cam->m_mat;
+    EffMat4 mat = *(EffMat4 *)cam->m_mat;
     func_00237A40(mat.m, mat.m, &self->m_unk40);
     vec = *(EffVec4A8 *)&self->m_color;
     float alpha = ((float)(((unsigned int)self->m_frame >> 2) & 1) * 0.024999998975545168f + 0.5f) * self->m_alpha;
