@@ -1876,3 +1876,7 @@ __12TskBGLoadMapiPPv = 0x001FD200; // type:func size:0x64
 __8MnuPBook = 0x00196A9C; // type:func size:0x90
 // constructor of MnuDiary (unk/MnuDiary.cpp)
 __8MnuDiary = 0x00198720; // type:func size:0x90
+// constructor of TskEnemyMove (unk/TskEnemyMove.cpp)
+__12TskEnemyMove = 0x002006B0; // type:func size:0x1C
+// name: Duet 2026-12 (slot 6 of CmnITask: the destructor)
+_$_12TskEnemyMove = 0x002006CC; // type:func size:0x34

@@ -73,13 +73,13 @@ public:
     int m_sndType;                      // +0xAC0
     int m_paused;                       // +0xAC4
 
-    TskEnemyMove() asm("func_002006B0");
+    TskEnemyMove();
     virtual int get_task_type() { return 0x14; }
     virtual void pause(bool);
     virtual void init();
     virtual int exec(int, int, void *);
     virtual void term();
-    virtual ~TskEnemyMove() asm("TskEnemyMove__vfunc_06");
+    virtual ~TskEnemyMove();
 
     void ActiveMove() { m_active = 1; }
     void stop();
