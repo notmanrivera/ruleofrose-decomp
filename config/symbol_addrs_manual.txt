@@ -450,6 +450,8 @@ _9MagSystem$m_current_system = 0x00296190;
 _9MagSystem$m_v_count = 0x00296194;
 _9MagSystem$m_v_rate = 0x00296198;
 _9MagSystem$m_v_sema = 0x0029619C;
+// utl/utlgame.cpp: tbl_sound is original (assert "tbl_sound[theN].m_tag == theN")
+tbl_sound = 0x002E6978;
 // mag/magsystem.cpp (MagSystem follows the file name; the vsync handlers and
 // method names are ours)
 vsyncHandler__Fi = 0x00117654; // type:func size:0x68

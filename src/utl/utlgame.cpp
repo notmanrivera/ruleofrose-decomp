@@ -76,7 +76,7 @@ struct TblSound {
     int m_tag;
     const char *m_name;
 };
-extern TblSound tbl_sound[] asm("D_002E6978");
+extern TblSound tbl_sound[];
 extern "C" void func_001026B0(int theN, int theFade, EffVec4 *thePos);   // utl/utlgame.h
 extern "C" int func_001025C0(unsigned int theN);
 static inline char *getSnd(GamMan *g) { return (char *)g->m_snd; }
@@ -1191,4 +1191,4 @@ INCLUDE_RODATA("asm/nonmatchings/utl/utlgame", D_002E6950);
 
 INCLUDE_RODATA("asm/nonmatchings/utl/utlgame", D_002E6960);
 
-INCLUDE_RODATA("asm/nonmatchings/utl/utlgame", D_002E6978);
+INCLUDE_RODATA("asm/nonmatchings/utl/utlgame", tbl_sound);
