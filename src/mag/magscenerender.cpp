@@ -52,10 +52,6 @@ struct MagSceneLayerView {
     unsigned char m_pad00[0x29550];
     MagSceneLayerEntry m_layers[4];
 };
-#define M2C_FIELD(expr, type, offset) (*(type)((char *)(expr) + (offset)))
-extern "C" int func_0021B490(...);
-extern "C" int X_func_00223378(...) asm("func_00223378");
-extern "C" int X_func_00223398(...) asm("func_00223398");
 // Translated mechanically from m2c drafts: only what matches byte for byte.
 extern "C" void func_00139540(MagScene *scene, int theN)
 {
@@ -71,12 +67,12 @@ extern "C" void func_00139568(MagScene *scene, const char *theTo, const char *th
 
 extern "C" void func_00139590(I3dRenderStage *arg0, int arg1, int arg2)
 {
-    int temp_v0;
+    unsigned long long *p;
 
-    temp_v0 = func_0021B490(X_func_00223378(), 1, 0x10, 0, 0x11000000, 0x50000001);
-    M2C_FIELD(temp_v0, long *, 0) = (long) (((long) 0x10000000 << 0x20) | 0x8008);
-    M2C_FIELD(temp_v0, long *, 8) = 0xE;
-    X_func_00223398(arg0, func_0021B490(temp_v0 + 0x10, 8, 0x30, (arg2 & 1) ? (arg1 + 0x150) : (arg1 + 0x60), 0, 0x50000008));
+    p = func_0021B490(func_00223378(arg0), 1, 0x10, 0, 0x11000000, 0x50000001);
+    p[0] = ((unsigned long long)0x10000000 << 0x20) | 0x8008;
+    p[1] = 0xE;
+    func_00223398(arg0, func_0021B490(p + 2, 8, 0x30, (arg2 & 1) ? (arg1 + 0x150) : (arg1 + 0x60), 0, 0x50000008));
 }
 
 extern "C" int func_0013963C(MagScene *scene)

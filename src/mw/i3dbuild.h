@@ -24,6 +24,11 @@ unsigned long long *func_0021B260(I3dRenderNode *theNode, unsigned int theIndex)
 // game's callers load it with li, as an int.
 unsigned long long *func_0021B4D0(unsigned long long *thePacket, int theCount, unsigned int theTag,
                                   const unsigned long long *theNextPacket);
+// A DMA tag (theCount quadwords, tag theTag, address theAddress) and two VIF
+// codes. mw/i3d.cpp takes theCount and theVif1 as unsigned long long; the
+// game's callers load them with li, as ints.
+unsigned long long *func_0021B490(unsigned long long *thePacket, int theCount, unsigned int theTag,
+                                  unsigned int theAddress, unsigned int theVif0, int theVif1);
 unsigned long long *func_0021B4F8(unsigned long long *thePacket, const unsigned long long *theNextPacket);
 // theRegister is a GS register number. mw/i3d.cpp defines it unsigned long
 // long, but the game's callers load it with li, not dli: their declaration
