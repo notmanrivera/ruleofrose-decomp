@@ -39,6 +39,15 @@ struct SysNowLoadTex64K {
     u_long64 m_d[0x2000];
 };
 
+// A script command's argument block: func_00208640 (command 8) passes its
+// words on to func_001CC560 (game/gamman.cpp), which makes that many ACHRstats.
+struct SysNowLoadSpawnArgs {
+    int m_unk00;                        // +0x00: func_001CC560's last argument
+    int m_args[5];                      // +0x04: func_001CC560's arg3..arg7 (func_00162B68's)
+    int m_unk18;                        // +0x18: func_001CC560's arg9
+    int m_unk1C;                        // +0x1C: func_001CC560's float argument, as an int
+};
+
 // sizeof 0x2A0.
 struct SysNowLoading {
     sceGsDBuff m_dbuff;             // +0x000 (0x230)

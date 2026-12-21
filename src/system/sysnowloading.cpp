@@ -1291,7 +1291,7 @@ extern "C" int func_00208640(unsigned int arg0, unsigned int arg1, unsigned int 
     case 0x4:
         base = (int)&D_007812C0;
         saved1 = saved1 & 0xFFFF;
-        func_001DC48C((GamUnqMan *)((base + 0x22220)), saved1, (int) 0xF, &stack.sp20);
+        func_001DC48C(((GamMan *)base)->getUnqMan(), saved1, (int) 0xF, &stack.sp20);
         if (stack.sp20 != 0xFFFF) {
             var_a1 = stack.sp20;
             var_a2 = saved2;
@@ -1304,7 +1304,7 @@ extern "C" int func_00208640(unsigned int arg0, unsigned int arg1, unsigned int 
     case 0x5:
         base = (int)&D_007812C0;
         saved1 = saved1 & 0xFFFF;
-        func_001DC48C((GamUnqMan *)((base + 0x22220)), saved1, (int) 0xF, &stack.sp20);
+        func_001DC48C(((GamMan *)base)->getUnqMan(), saved1, (int) 0xF, &stack.sp20);
         var_a1 = stack.sp20;
         if (stack.sp20 != 0xFFFF) {
             var_a2 = saved2;
@@ -1321,7 +1321,7 @@ extern "C" int func_00208640(unsigned int arg0, unsigned int arg1, unsigned int 
     case 0x6:
         base = (int)&D_007812C0;
         saved1 = saved1 & 0xFFFF;
-        func_001DC48C((GamUnqMan *)((base + 0x22220)), saved1, (int) 0xF, &stack.sp20);
+        func_001DC48C(((GamMan *)base)->getUnqMan(), saved1, (int) 0xF, &stack.sp20);
         if (stack.sp20 != 0xFFFF) {
             var_a1 = stack.sp20;
             var_a2 = saved2;
@@ -1337,7 +1337,7 @@ extern "C" int func_00208640(unsigned int arg0, unsigned int arg1, unsigned int 
     case 0x7:
         base = (int)&D_007812C0;
         saved1 = saved1 & 0xFFFF;
-        func_001DC48C((GamUnqMan *)((base + 0x22220)), saved1, (int) 0xF, &stack.sp20);
+        func_001DC48C(((GamMan *)base)->getUnqMan(), saved1, (int) 0xF, &stack.sp20);
         if (saved3 != 0xFFFF) {
             var_a1 = stack.sp20;
             var_a2 = saved2;
@@ -1354,8 +1354,8 @@ extern "C" int func_00208640(unsigned int arg0, unsigned int arg1, unsigned int 
     case 0x8:
         base = (int)&D_007812C0;
         saved1 = saved1 & 0xFFFF;
-        func_001DC48C((GamUnqMan *)((base + 0x22220)), saved1, (int) 0xF, &stack.sp20);
-        loading8640Set(base, stack.sp20, saved2, M2C_FIELD(saved5, int *, 4), M2C_FIELD(saved5, int *, 8), M2C_FIELD(saved5, int *, 0xC), M2C_FIELD(saved5, int *, 0x10), M2C_FIELD(saved5, int *, 0x14), (float) M2C_FIELD(saved5, int *, 0x1C), M2C_FIELD(saved5, int *, 0x18), saved1, (int) saved4, M2C_FIELD(saved5, int *, 0));
+        func_001DC48C(((GamMan *)base)->getUnqMan(), saved1, (int) 0xF, &stack.sp20);
+        loading8640Set(base, stack.sp20, saved2, ((SysNowLoadSpawnArgs *)saved5)->m_args[0], ((SysNowLoadSpawnArgs *)saved5)->m_args[1], ((SysNowLoadSpawnArgs *)saved5)->m_args[2], ((SysNowLoadSpawnArgs *)saved5)->m_args[3], ((SysNowLoadSpawnArgs *)saved5)->m_args[4], (float) ((SysNowLoadSpawnArgs *)saved5)->m_unk1C, ((SysNowLoadSpawnArgs *)saved5)->m_unk18, saved1, (int) saved4, ((SysNowLoadSpawnArgs *)saved5)->m_unk00);
         break;
     case 0x9:
         var_a1_2 = saved1 & 0xFFFF;
@@ -1398,7 +1398,7 @@ extern "C" int func_00208640(unsigned int arg0, unsigned int arg1, unsigned int 
     case 0x24:
         base = (int)&D_007812C0;
         saved1 = saved2 & 0xFFFF;
-        func_001DC48C((GamUnqMan *)((base + 0x22220)), saved1, (int) 0xF, &stack.sp20);
+        func_001DC48C(((GamMan *)base)->getUnqMan(), saved1, (int) 0xF, &stack.sp20);
         var_a1 = stack.sp20;
         var_a2 = saved3;
         var_a5 = D_007B205C->m_unkB8;
@@ -1416,7 +1416,7 @@ extern "C" int func_00208640(unsigned int arg0, unsigned int arg1, unsigned int 
         break;
     case 0x64:
         base = (int)&D_007812C0;
-        if (func_001E7D7C(&D_007A3D80, M2C_FIELD(base, int *, 0x222BC)) == 0) {
+        if (func_001E7D7C(&D_007A3D80, ((GamMan *)base)->m_bgLoadTaskID) == 0) {
             X_func_001CD7C0(base, saved1);
         }
         break;
@@ -2473,7 +2473,7 @@ extern "C" int func_002099BC(unsigned int arg0, unsigned int arg1, unsigned int 
     case 0x4:
         if (arg1 != 0xFFFF) {
             base = (int)&D_007812C0;
-            func_001DC48C((GamUnqMan *)((base + 0x22220)), arg1 & 0xFFFF, (int) 0xF, &stack);
+            func_001DC48C(((GamMan *)base)->getUnqMan(), arg1 & 0xFFFF, (int) 0xF, &stack);
         } else {
             stack.sp0 = -1U;
         }
@@ -3289,7 +3289,7 @@ extern "C" int func_0020A7D0(unsigned int arg0, int arg1, int arg2, int arg3, in
             var_v0 = func_001C98C0((GamMan *)base, value3);
             if (var_v0 != 0) {
                 p8 = (int)&stack.sp8;
-                func_001DC48C((GamUnqMan *)((base + 0x22220)), (int) (unsigned short) stack.sp0, (int)0xF, (void *)p8);
+                func_001DC48C(((GamMan *)base)->getUnqMan(), (int) (unsigned short) stack.sp0, (int)0xF, (void *)p8);
                 if ((int) stack.sp8 == 0xFFFF) {
                     stack.sp8 = 0x800;
                 }
