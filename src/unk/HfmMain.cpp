@@ -2,6 +2,7 @@
 #include "game/gamtrg.h"
 #include "game/gamman.h"
 #include "emy/emy.h"
+#include "unk/HfmMain.h"
 #include "unk/TskEnemyMoveClass.h"
 #include "mag/magsystem.h"
 #include "snd/sndman.h"
@@ -30,7 +31,6 @@ extern int _vt$10HfmOutRide;
 extern int _vt$10HfmOutDead;
 extern int _vt$9HfmOutWin;
 extern int _vt$10HfmOutTest;
-struct HfmMain;
 struct HfmOutBitten;
 extern "C" int func_00145814(HfmMain *self);
 struct HfmOutRide;
@@ -69,28 +69,6 @@ struct HfmCmdArg {
     int m_arg3;
     int m_arg4;
 };
-
-struct HfmMain : EmyMain {
-    int m_condFlags[7];                 // +0x204..+0x21F (set per state from the state table)
-    unsigned char m_pad220[8];          // +0x220..+0x227
-    unsigned char m_unk228;             // +0x228
-    unsigned char m_pad229;             // +0x229
-    unsigned char m_unk22A;             // +0x22A
-    unsigned char m_pad22B;             // +0x22B
-    int m_waitLen;                      // +0x22C: set by setWait
-    int m_waitCnt;                      // +0x230: counted up by tickWait
-    int m_unk234;                       // +0x234
-    int m_unk238;                       // +0x238
-    int m_unk23C;                       // +0x23C
-
-    ~HfmMain();
-    void updateState();
-    void execState();
-    int enterState();
-    int tickWait();
-    void setWait(int theN);
-};
-STATIC_ASSERT(sizeof(HfmMain) == 0x240, HfmMain_size);
 
 struct HfmOutWalk : EmyOut {
     int m_stepTimer;                    // +0x38: frames in the current step, cleared by setStep
