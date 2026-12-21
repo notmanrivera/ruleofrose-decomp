@@ -6,7 +6,7 @@ as NON_MATCHING with a `Blocker:` line; still not matched. Closest first: the
 top rows are for a stronger model, a second model family or the permuters.
 VU0/COP0 functions are in `notes/IMPOSSIBLE.md` instead.
 
-287 functions.
+288 functions.
 
 | edits | file | function | blocker | why here |
 |---:|---|---|---|---|
@@ -138,7 +138,7 @@ VU0/COP0 functions are in `notes/IMPOSSIBLE.md` instead.
 | 11 | `unk/0018BD94` | func_0018D640 | bnel?: Eleven edits remain: the shared key-stride calculation changes the branch-likely delay slo | Blocker commit |
 | 11 | `unk/BdlMain` | func_0014BAF8 | regs: exact size 0x2C4 (8/177 differ, 11 edits); BdlCopyVec4(cand, pos) schedules addiu a0 | Blocker commit |
 | 11 | `unk/FshMain` | func_00157230 | sched: exact size and 11 edits remain, from the actor ID load order and first collision ca | attempt.py: 4 tries without gain; attempt.py: 4 tries without gain; skipped by 2 |
-| 12 | `game/gamman` | func_001C65E8 | size: indexed DogActor virtual call still folds base plus index into one address instead o | attempt.py: 4 tries without gain |
+| 12 | `game/gamman` | func_001C65E8 | size: indexed DogActor virtual call still folds base plus index into one address instead o | attempt.py: 4 tries without gain; skipped by 2 |
 | 12 | `game/gamman` | func_001CDBF0 | sched: D_007B2580 high load hoists above dbgPrintf and m_trg sinks past first func_0017F5E | attempt.py: 8 tries; attempt.py: 4 tries without gain; skipped by 2 |
 | 12 | `mw/i3d` | func_00223808 | sched: packet link stores, sort key, and register restores interleave differently | attempt.py: 8 tries |
 | 12 | `mw/i3d` | func_0022F070 | regs: the times base spills while the rates base remains in fp, shifting the loop schedule | attempt.py: 8 tries |
@@ -159,7 +159,7 @@ VU0/COP0 functions are in `notes/IMPOSSIBLE.md` instead.
 | 15 | `mw/i3d` | func_0021C4B0 | sched: GCC reorders the stack prologue, GIF layout load, and packet stores and allocates d | attempt.py: 8 tries |
 | 15 | `unk/ClrMain` | func_0014F72C |  | Sektor lead 245->120: build/perm_off/unk/ClrMain/func_0014F72C/out/output-120-1/source.c; Sektor lead 245->120: build/perm_off/unk/ClrMain/func_0014F72C/out/output-120-1/source.c |
 | 15 | `unk/MnuDiary` | func_0019A054 | sched: typed calls preserve the page tests, but the final texture check uses an extra inst | Sektor lead 660->650: build/perm_off/unk/MnuDiary/func_0019A054/out/output-650-1/source.c; Sektor lead 660->650: build/perm_off/unk/MnuDiary/func_0019A054/out/output-650-1/source.c |
-| 16 | `game/gamman` | func_001CA0DC | sched: debug call prologue and iterator load scheduling differ; initial branch is beq inst | Blocker commit |
+| 16 | `game/gamman` | func_001CA0DC | sched: debug call prologue and iterator load scheduling differ; initial branch is beq inst | skipped by 2 |
 | 16 | `unk/EffWater1` | EffWater3__vfunc_02 | sched: sixteen instruction edits and one relocation difference remain in the fog delta sub | skipped by 2 |
 | 16 | `unk/PigMain` | func_0015B8B8 | size: early m_damageFlg check omits lw v1, 0(a0) before & 8 and reloads at & 16, and PigHa | attempt.py: 8 tries; attempt.py: 4 tries without gain; skipped by 2 |
 | 16 | `unk/TskMsgMan` | func_001EAB54 |  | Sektor lead 1200->1000: build/perm_off/unk/TskMsgMan/func_001EAB54/out/output-1000-1/source.c; Sektor lead 1200->845: build/perm_off/unk/TskMsgMan/func_001EAB54/out/output-845-1/source.c |
@@ -183,6 +183,7 @@ VU0/COP0 functions are in `notes/IMPOSSIBLE.md` instead.
 | 20 | `unk/0020ED9C` | func_00214BCC | size: typed ScrVmRegs access fixes D_007B4920+0x18 reloc fold but omits the 4 chained dadd | attempt.py: 4 tries without gain; attempt.py: 4 tries without gain; skipped by 2; Sektor lead 535->270: build/perm_off/unk/0020ED9C/func_00214BCC/out/output-270-1/source.c |
 | 20 | `unk/EffFire1` | EffFog2__vfunc_05 |  | Sektor lead 155->95: build/perm_off/unk/EffFire1/EffFog2__vfunc_05/out/output-95-1/source.c; Sektor lead 155->95: build/perm_off/unk/EffFire1/EffFog2__vfunc_05/out/output-95-1/source.c |
 | 20 | `unk/FshMain` | func_001562AC | bnel: ours picks bnel with the switch's lui in the delay slot where the game has a plain b | attempt.py: 4 tries without gain |
+| 20 | `unk/MnuPBook` | func_00195430 | size: two extra andi v0, v0, 0xFFFF on dx and dy (improved 103->22 edits, 2 insns extra) | attempt.py: 4 tries without gain |
 | 20 | `unk/TskMsgMan` | func_001EF184 |  | Sektor lead 1175->905: build/perm_off/unk/TskMsgMan/func_001EF184/out/output-905-1/source.c; Sektor lead 1175->875: build/perm_off/unk/TskMsgMan/func_001EF184/out/output-875-1/source.c |
 | 20 | `unk/WrdSrv` | func_0017DD5C |  | Sektor lead 875->590: build/perm_off/unk/WrdSrv/func_0017DD5C/out/output-590-1/source.c |
 | 21 | `unk/001BE2CC` | func_001C02F8 |  | Sektor lead 445->275: build/perm_off/unk/001BE2CC/func_001C02F8/out/output-275-1/source.c |
@@ -228,7 +229,7 @@ VU0/COP0 functions are in `notes/IMPOSSIBLE.md` instead.
 | 34 | `mnu/mnusvld` | func_001A5368 | regs?: s4/s6 register rotation and 1-insn daddu s4, a3 difference | Sektor lead 510->420: build/perm_off/mnu/mnusvld/func_001A5368/out/output-420-1/source.c |
 | 34 | `unk/EffMan` | func_001782CC | regs: pfh.getFileOffset(idx) allocates m_file_offset in $v1 vs $a0 and i/res swap $s1/$s2 | Blocker commit |
 | 34 | `unk/WrdSrv` | func_0017D35C | regs: m_in.m_hi uses t0-t2/v0 vs v0-a1 and count_check cellId pin forces a1/a2 on outPath/ | attempt.py: 4 tries without gain; skipped by 2 |
-| 35 | `game/gamman` | func_001C870C | sched: func_001C8214 tail merge | Blocker commit |
+| 35 | `game/gamman` | func_001C870C | sched: func_001C8214 tail merge | skipped by 2 |
 | 35 | `unk/MnuDiary` | func_00198318 | sched: page bounds and animation checks use different delay slots. | Blocker commit |
 | 36 | `game/gamstat` | func_001D5EC4 | regs: pure a1/a2 swap between &m_used and erased node inside GamList::erase (23/109 differ | Blocker commit |
 | 38 | `mag/magscene` | func_001327DC__8MagSceneP6BedPadT1 | sched: BedSubMode stores (sub[0]=mode, sub[1]=-1) swap v0/v1 vs case 3 preventing cross-ju | attempt.py: 4 tries without gain |

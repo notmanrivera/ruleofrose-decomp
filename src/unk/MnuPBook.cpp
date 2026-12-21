@@ -1145,157 +1145,125 @@ block_48:
     return var_s2;
 }
 
-// NON_MATCHING: 204/261 differ, 14 relocs differ (size 0x414, game 0x43C), 110 edits
+// NON_MATCHING: 120/273 differ, 2 relocs differ (size 0x444, game 0x43C), 20 edits
 #ifdef NON_MATCHING
-extern "C" float Xfi_getLeftY__C6BedPad(int) asm("getLeftY__C6BedPad");
-extern "C" int Xii_func_00195A34(MnuMap *) asm("func_00195A34");
-extern "C" int Xii_func_00196760(MnuMap *) asm("func_00196760");
-extern "C" int Xiii_func_0019586C(MnuMap *, void *) asm("func_0019586C");
 extern MnuMapEntry D_0029BFB8[];
-static inline void PBookMoveSound(SndMan *sound, int code) { func_0017F8FC(sound, code); }
 extern "C" int func_00195430(MnuMap *arg0, BedPad *arg1)
 {
-    struct { float sp0; float sp4; } stack;
-    float temp_f0;
-    float temp_f2;
-    float temp_f2_2;
-    float temp_f2_3;
-    float temp_f3;
-    float var_f0;
-    float var_f0_2;
-    float var_f1;
-    float var_f1_2;
-    int temp_a0_2;
-    int temp_a1;
-    int temp_v0_2;
-    int temp_v1_3;
+    float sp[2];
+    int flags;
     int var_s2;
-    int var_v0;
-    int var_v0_2;
-    unsigned short temp_a0_3;
-    unsigned short temp_v1;
-    unsigned int temp_v0_3;
-    unsigned int temp_v1_2;
-    MnuMapEntry *temp_a0;
-    MnuMapEntry *temp_v0;
+    unsigned int trig;
 
     func_001874AC((MsgWin *)arg0->m_msgWin);
-    temp_a1 = arg0->m_flags;
-    if (!(temp_a1 & 2)) {
-        temp_v1 = arg1->m_trigger;
-        if (PBookButton(temp_v1, 13) || PBookButton(temp_v1, 0)) {
-            arg0->m_flags = temp_a1 | 2;
+    flags = arg0->m_flags;
+    if (!(flags & 2)) {
+        trig = arg1->m_trigger;
+        if (PBookButton(trig, 13) || PBookButton(trig, 0)) {
+            arg0->m_flags = flags | 2;
             return 0;
         }
-        if (PBookButton(temp_v1, 11)) {
-            temp_v0 = arg0->m_unk110;
-            if (temp_v0[0].m_room != temp_v0[1].m_room || (temp_a1 & 0x01000000)) goto fail;
-            var_v0 = 0x80002;
-            goto turn;
-        }
-        if (PBookButton(temp_v1, 10)) {
-            temp_a0 = arg0->m_unk110;
-            if ((unsigned int)D_0029BFB8 >= (unsigned int)temp_a0 || temp_a0[0].m_room != temp_a0[-1].m_room || (temp_a1 & 0x01000000)) goto fail;
-            var_v0 = 0x100002;
-turn:
-        arg0->m_state = 6;
-        arg0->m_flags = temp_a1 | var_v0;
-        PBookMoveSound(&D_007B2580, 4);
-        goto update;
-        } else {
-            if ((temp_v1 >> 15) != 0) {
-                if (temp_a1 & 0x01000000) goto fail;
-                temp_f2 = arg0->m_unk11C;
-                temp_f3 = arg0->m_unk120;
-                temp_v0_2 = (temp_a1 | 0x20002) ^ 0x10000;
+        if (PBookButton(trig, 11)) {
+            MnuMapEntry *cur = arg0->m_unk110;
+            if (cur[0].m_room == cur[1].m_room && !(flags & 0x01000000)) {
+                arg0->m_state = 6;
+                arg0->m_flags = flags | 0x80002;
+                func_0017F8FC(&D_007B2580, 4);
+            } else {
+                func_0017F8FC(&D_007B2580, 3);
+            }
+        } else if (PBookButton(trig, 10)) {
+            MnuMapEntry *cur = arg0->m_unk110;
+            if ((unsigned int)D_0029BFB8 < (unsigned int)cur && cur[0].m_room == cur[-1].m_room && !(flags & 0x01000000)) {
+                arg0->m_state = 6;
+                arg0->m_flags = flags | 0x100002;
+                func_0017F8FC(&D_007B2580, 4);
+            } else {
+                func_0017F8FC(&D_007B2580, 3);
+            }
+        } else if ((trig >> 15) != 0) {
+            if (!(flags & 0x01000000)) {
+                float x = arg0->m_unk11C;
+                float y = arg0->m_unk120;
+                int newFlags = (flags | 0x20002) ^ 0x10000;
                 arg0->m_animLen = 0x12;
                 arg0->m_animFrame = 0;
-                arg0->m_flags = temp_v0_2;
-                arg0->m_unk124 = temp_f2;
-                arg0->m_unk128 = temp_f3;
-                if (!(temp_v0_2 & 0x10000)) {
-                    var_f0 = -192.0f;
-                    var_f1 = -128.0f;
+                arg0->m_flags = newFlags;
+                arg0->m_unk124 = x;
+                arg0->m_unk128 = y;
+                if (!(newFlags & 0x10000)) {
+                    arg0->m_unk11C = x + -192.0f;
+                    arg0->m_unk120 = y + -128.0f;
                 } else {
-                    var_f0 = 192.0f;
-                    var_f1 = 128.0f;
+                    arg0->m_unk11C = x + 192.0f;
+                    arg0->m_unk120 = y + 128.0f;
                 }
-                arg0->m_unk11C = temp_f2 + var_f0;
-                arg0->m_unk120 = temp_f3 + var_f1;
-                Xiii_func_0019586C(arg0, &arg0->m_unk11C);
-                goto confirm;
-            } else if (PBookButton(temp_v1, 12)) {
-                if (!Xii_func_00196760(arg0)) goto fail;
-                temp_a0_2 = arg0->m_flags;
-                if (temp_a0_2 & 0x01000000) goto fail;
-                arg0->m_state = 6;
-                arg0->m_flags = temp_a0_2 | 0x200002;
-confirm:
-                PBookMoveSound(&D_007B2580, 4);
-                goto update;
+                func_0019586C(arg0, &arg0->m_unk11C);
+                func_0017F8FC(&D_007B2580, 4);
+            } else {
+                func_0017F8FC(&D_007B2580, 3);
             }
-            goto movement;
-            {
-fail:
-                PBookMoveSound(&D_007B2580, 3);
-                goto update;
+        } else if (PBookButton(trig, 12)) {
+            if (func_00196760(arg0) != 0 && !(arg0->m_flags & 0x01000000)) {
+                arg0->m_state = 6;
+                arg0->m_flags |= 0x200002;
+                func_0017F8FC(&D_007B2580, 4);
+            } else {
+                func_0017F8FC(&D_007B2580, 3);
+            }
+        } else {
+            var_s2 = 1;
+            sp[0] = arg1->getLeftX() * 16.0f;
+            sp[1] = arg1->getLeftY() * 16.0f;
+            if (sp[0] == 0.0f && sp[1] == 0.0f) {
+                int dx = ((arg1->m_press >> 5) & 1) != 0;
+                if ((arg1->m_press >> 7) & 1) {
+                    sp[0] = (float)(dx - 1) * 16.0f;
+                } else {
+                    sp[0] = (float)dx * 16.0f;
+                }
+                int dy = ((arg1->m_press >> 6) & 1) != 0;
+                float y1, y2;
+                if ((arg1->m_press >> 4) & 1) {
+                    y1 = 16.0f;
+                    y2 = (float)(dy - 1);
+                } else {
+                    y1 = (float)dy;
+                    y2 = 16.0f;
+                }
+                sp[1] = y1 * y2;
+            }
+            sp[0] += arg0->m_unk11C;
+            sp[1] += arg0->m_unk120;
+            func_0019586C(arg0, sp);
+            float dx = sp[0] - arg0->m_unk11C;
+            if (dx >= 0.5f) {
+                arg0->m_unk11C = sp[0];
+                var_s2 = 0;
+                arg0->m_flags |= 0x400000;
+            } else if (dx <= -0.5f) {
+                arg0->m_unk11C = sp[0];
+                var_s2 = 0;
+                arg0->m_flags &= 0xFFBFFFFF;
+            }
+            float dy = sp[1] - arg0->m_unk120;
+            if (dy >= 0.5f) {
+                arg0->m_unk120 = sp[1];
+                var_s2 = 0;
+                arg0->m_flags |= 0x800000;
+            } else if (dy <= -0.5f) {
+                arg0->m_unk120 = sp[1];
+                var_s2 = 0;
+                arg0->m_flags &= 0xFF7FFFFF;
+            }
+            if (var_s2 != 0) {
+                arg0->m_unk140 = 0;
+            } else {
+                arg0->m_unk140 = (arg0->m_unk140 + 1) % 12;
             }
         }
-movement:
-                var_s2 = 1;
-                stack.sp0 = arg1->getLeftX() * 16.0f;
-                temp_f0 = Xfi_getLeftY__C6BedPad((int)arg1) * 16.0f;
-                stack.sp4 = temp_f0;
-                if ((stack.sp0 == 0.0f) && (temp_f0 == 0.0f)) {
-                    temp_a0_3 = arg1->m_press;
-                    temp_v0_3 = temp_a0_3 & 0xFFFF;
-                    var_v0_2 = PBookButton(temp_v0_3, 5);
-                    if (PBookButton(temp_v0_3, 7)) {
-                        var_v0_2 -= 1;
-                    }
-                    temp_v1_2 = temp_a0_3 & 0xFFFF;
-                    stack.sp0 = (float)var_v0_2 * 16.0f;
-                    temp_v1_3 = PBookButton(temp_v1_2, 6);
-                    if (PBookButton(temp_v1_2, 4)) {
-                        var_f1_2 = 16.0f;
-                        var_f0_2 = (float)(temp_v1_3 - 1);
-                    } else {
-                        var_f1_2 = (float)temp_v1_3;
-                        var_f0_2 = 16.0f;
-                    }
-                    stack.sp4 = var_f1_2 * var_f0_2;
-                }
-                stack.sp0 += arg0->m_unk11C;
-                stack.sp4 += arg0->m_unk120;
-                Xiii_func_0019586C(arg0, &stack);
-                temp_f2_2 = stack.sp0 - arg0->m_unk11C;
-                if (temp_f2_2 >= 0.5f) {
-                    arg0->m_unk11C = stack.sp0;
-                    var_s2 = 0;
-                    arg0->m_flags = arg0->m_flags | 0x400000;
-                } else if (temp_f2_2 <= -0.5f) {
-                    arg0->m_unk11C = stack.sp0;
-                    var_s2 = 0;
-                    arg0->m_flags = arg0->m_flags & 0xFFBFFFFF;
-                }
-                temp_f2_3 = stack.sp4 - arg0->m_unk120;
-                if (temp_f2_3 >= 0.5f) {
-                    arg0->m_unk120 = stack.sp4;
-                    var_s2 = 0;
-                    arg0->m_flags = arg0->m_flags | 0x800000;
-                } else if (temp_f2_3 <= -0.5f) {
-                    arg0->m_unk120 = stack.sp4;
-                    var_s2 = 0;
-                    arg0->m_flags = arg0->m_flags & 0xFF7FFFFF;
-                }
-                if (var_s2 == 0) {
-                    arg0->m_unk140 = (arg0->m_unk140 + 1) % 12;
-                } else {
-                    arg0->m_unk140 = 0;
-                }
     }
-update:
-    Xii_func_00195A34(arg0);
+    func_00195A34(arg0);
     return 1;
 }
 #else
