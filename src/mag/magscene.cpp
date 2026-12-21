@@ -265,9 +265,9 @@ extern "C" int func_00131608(MagScene *self)
 
 extern "C" void func_00131618(MagScene *arg0, float fparg0)
 {
-    arg0->m_unk2AA4C = fparg0;
-    arg0->m_unk2AA48 = arg0->m_unk2AA10;
-    arg0->m_unk2AA14 = fparg0;
+    arg0->m_shadow_view.m_unk04 = fparg0;
+    arg0->m_shadow_view.m_dist = arg0->m_view.m_dist;
+    arg0->m_view.m_unk04 = fparg0;
 }
 
 extern "C" int func_0013164C(MagScene *self)
@@ -401,10 +401,10 @@ void MagScene::func_00131A28()
     m_unk854E8 = this;
 }
 
-struct MagShadowParam {
-    float m_v[14];
-};
-extern const MagShadowParam D_002ED538;
+// (MagViewParam is in mag/magscene.h.)
+
+
+extern const MagViewParam D_002ED538;
 extern "C" int func_00191588(S2dMes *, DogTexInfo *);
 void pbookHeapCreate();                  // unk/MnuPBook.cpp
 
@@ -415,11 +415,11 @@ struct MagLife418F0 : public MagLife {
 
 int MagScene::func_00131B90(I3dDraw *theDraw)
 {
-    *(MagShadowParam *)&m_unk2AA10 = D_002ED538;
-    *(MagShadowParam *)&m_unk2AA48 = D_002ED538;
+    m_view = D_002ED538;
+    m_shadow_view = D_002ED538;
     m_unk2AA80 = -1.0f;
-    m_unk2AA60 = D_002ED538.m_v[6] * m_opt_shadow_offset;
-    m_unk2AA64 = D_002ED538.m_v[7] * m_opt_shadow_offset;
+    m_shadow_view.m_unk18 = D_002ED538.m_unk18 * m_opt_shadow_offset;
+    m_shadow_view.m_unk1C = D_002ED538.m_unk1C * m_opt_shadow_offset;
     func_0013F4D0(-1);
     m_pc.m_scene = this;
     m_menu_no = -1;

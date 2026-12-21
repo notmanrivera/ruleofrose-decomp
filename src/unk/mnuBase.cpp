@@ -601,7 +601,7 @@ extern "C" I3dRenderStage *func_001925F0(S2dMan *arg0, I3dDraw *arg1, float fpar
 
     temp_s2 = func_0021F7E0(arg1, fparg0);
     scene = arg0->m_scene;
-    float *projection = &scene->m_unk2AA10;
+    MagViewParam *projection = &scene->m_view;
     func_00223260(temp_s2, func_00226C58(arg1, projection, scene->getCamera()->getViewMatrix()));
     return temp_s2;
 }
@@ -965,7 +965,7 @@ extern "C" void func_00192E94(MnuBase *arg0, float fparg0, float fparg1)
     cam->setRot(zero, zero, zero);
     cam->m_fov = fparg1;
     scene = reinterpret_cast<MagScene *>(arg0->m_scene);
-    arg0->m_savedFov = scene->m_unk2AA14;
+    arg0->m_savedFov = scene->m_view.m_unk04;
     func_00131618(scene, fparg0);
 }
 
@@ -995,22 +995,22 @@ extern "C" void func_00192F68(MnuBase *arg0, I3dRenderStage *arg1)
     unsigned long long *temp_v0_5;
     MagScene *scene;
     DogEntityEx *transform;
-    float *projection;
+    MagViewParam *projection;
 
     scene = reinterpret_cast<MagScene *>(arg0->m_scene);
     transform = &scene->m_soundTransform;
     transform->transform();
     *reinterpret_cast<Mat64 *>(arg0->m_camMat) = *reinterpret_cast<const Mat64 *>(transform->m_mat);
-    projection = &reinterpret_cast<MagScene *>(arg0->m_scene)->m_unk2AA10;
-    temp_f2 = projection[1] / projection[0];
-    arg0->m_projW = (projection[3] - projection[2]) * temp_f2;
-    arg0->m_projH = (projection[5] - projection[4]) * temp_f2;
+    projection = &reinterpret_cast<MagScene *>(arg0->m_scene)->m_view;
+    temp_f2 = projection->m_unk04 / projection->m_dist;
+    arg0->m_projW = (projection->m_maxX - projection->m_minX) * temp_f2;
+    arg0->m_projH = (projection->m_maxY - projection->m_minY) * temp_f2;
     func_00237340(mat.m);
     long long a = reinterpret_cast<const Mat64 *>(arg0->m_camMat)->q[6];
     long long b = reinterpret_cast<const Mat64 *>(arg0->m_camMat)->q[7];
     mat.s.r3.p[0] = a;
     mat.s.r3.p[1] = b;
-    float y = projection[1];
+    float y = projection->m_unk04;
     mat.s.r3.f[2] += y;
     func_002377D0(arg0->m_camMat, mat.m, arg0->m_camMat);
     arg0->vfunc07((int)arg1);

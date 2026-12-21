@@ -111,9 +111,9 @@ extern "C" void func_001406B8(MagScene *arg0, I3dDraw *arg1)
     light.m_ambient.m_color[2] = light.m_ambient.m_color[1] = light.m_ambient.m_color[0] = 1.0f;
     func_00223240(stage, func_0021B148(arg1, &light));
 
-    MagSceneFocusView view = *(MagSceneFocusView *)&arg0->m_unk2AA10;
-    view.m_unk00[1] = 100000.0f;
-    view.m_unk00[6] = view.m_unk00[7] = 0.0f;
+    MagViewParam view = arg0->m_view;
+    view.m_unk04 = 100000.0f;
+    view.m_unk18 = view.m_unk1C = 0.0f;
     DogCamera *cam = (DogCamera *)&arg0->m_soundTransform;
     func_00223260(stage, func_00226C58(arg1, &view, cam->getViewMatrix()));
 
@@ -326,7 +326,7 @@ extern const MagSceneFocusVec4 D_002EEBA0;
 extern "C" void func_00141184(MagScene *arg0, I3dDraw *arg1, int arg2, float fparg0)
 {
     DogCamera *cam = arg0->getCamera();
-    void *viewParam = &arg0->m_unk2AA10;
+    void *viewParam = &arg0->m_view;
     I3dRenderStage *stage = func_0021F7E0(arg1, MAG_FOCUS_F(arg0, MAG_FOCUS_ZBIAS) + 860.0f);
     MAG_FOCUS_F(arg0, MAG_FOCUS_ZBIAS) += 0.01f;
 
@@ -427,8 +427,8 @@ extern "C" void func_00141184(MagScene *arg0, I3dDraw *arg1, int arg2, float fpa
     func_002373D8(pos, pos, mat[3]);
     pos[3] = 1.0f;
 
-    scale.m_f[0] = ((((MagSceneFocusView *)&arg0->m_unk2AA10)->m_unk00[3] - ((MagSceneFocusView *)&arg0->m_unk2AA10)->m_unk00[2]) * fparg0) / ((MagSceneFocusView *)&arg0->m_unk2AA10)->m_unk00[0];
-    scale.m_f[1] = ((((MagSceneFocusView *)&arg0->m_unk2AA10)->m_unk00[5] - ((MagSceneFocusView *)&arg0->m_unk2AA10)->m_unk00[4]) * fparg0) / ((MagSceneFocusView *)&arg0->m_unk2AA10)->m_unk00[0];
+    scale.m_f[0] = ((arg0->m_view.m_maxX - arg0->m_view.m_minX) * fparg0) / arg0->m_view.m_dist;
+    scale.m_f[1] = ((arg0->m_view.m_maxY - arg0->m_view.m_minY) * fparg0) / arg0->m_view.m_dist;
 
     func_00237A40(mat, mat, scale.m_f);
     p = func_0021E428(p, mat);

@@ -212,13 +212,13 @@ extern "C" void func_0013A924(MagScene *scene, I3dDraw *arg1, int arg2, int arg3
             if (!scene->getActor(i)->isHide() && (*flg & 0x60) == 0x60) {
                 if (scene->m_shadow_fade != 1.0f) {
                     float f = (scene->m_opt_shadow_offset - 1.0f) * scene->m_shadow_fade + 1.0f;
-                    scene->m_unk2AA64 = f;
-                    scene->m_unk2AA60 = f * 65530.0f;
+                    scene->m_shadow_view.m_unk1C = f;
+                    scene->m_shadow_view.m_unk18 = f * 65530.0f;
                 } else {
-                    scene->m_unk2AA64 = scene->m_opt_shadow_offset;
-                    scene->m_unk2AA60 = scene->m_opt_shadow_offset * 65530.0f;
+                    scene->m_shadow_view.m_unk1C = scene->m_opt_shadow_offset;
+                    scene->m_shadow_view.m_unk18 = scene->m_opt_shadow_offset * 65530.0f;
                 }
-                I3dViewState *vs = func_00226C58(arg1, &scene->m_unk2AA48, scene->getCamera()->getViewMatrix());
+                I3dViewState *vs = func_00226C58(arg1, &scene->m_shadow_view, scene->getCamera()->getViewMatrix());
                 ((vs != 0) ? (void)0 : ror_assert(D_002EDFD0, 0x587, "vs != __null"));
                 func_0013AB30(scene, i, count++, arg1, arg2, arg3, vs);
             }
@@ -626,22 +626,7 @@ struct MagSceneSortItem;
 struct MagSceneRenderView {
     unsigned char pad00[0x2A9C8];
     int unk2A9C8;
-    unsigned char pad2A9CC[0x2AA10 - 0x2A9CC];
-    float unk2AA10;
-    float unk2AA14;
-    float unk2AA18;
-    float unk2AA1C;
-    float unk2AA20;
-    float unk2AA24;
-    unsigned char pad2AA28[0x2AA50 - 0x2AA28];
-    float unk2AA50;
-    float unk2AA54;
-    float unk2AA58;
-    float unk2AA5C;
-    unsigned char pad2AA60[0x2AA80 - 0x2AA60];
-    float unk2AA80;
-    int unk2AA84;
-    unsigned char pad2AA88[0x2AAE0 - 0x2AA88];
+    unsigned char pad2A9CC[0x2AAE0 - 0x2A9CC];
     unsigned char unk2AAE0[4];
 }; // MagSceneRenderView
 extern "C" I3dLightState *apply__C12DogLightPoolPvifi(const void *, void *, int, float, int);
@@ -663,21 +648,21 @@ void MagScene::func_0013BCC0(I3dDraw *theDraw, sceGsDBuff *theDb, int theFrame)
     }
 
     DogCamera *cam = getCamera();
-    if (v->unk2AA80 != cam->m_fov) {
-        v->unk2AA80 = cam->m_fov;
-        float h = tanf(cam->func_0010FAC0() * 0.5f) * -0.5f * m_unk2AA10;
+    if (m_unk2AA80 != cam->m_fov) {
+        m_unk2AA80 = cam->m_fov;
+        float h = tanf(cam->func_0010FAC0() * 0.5f) * -0.5f * m_view.m_dist;
         float w = h * 0.75f;
-        v->unk2AA50 = h;
-        v->unk2AA18 = h;
-        v->unk2AA58 = w;
-        v->unk2AA54 = -h;
-        v->unk2AA1C = -h;
-        v->unk2AA20 = w;
-        v->unk2AA5C = -w;
-        v->unk2AA24 = -w;
+        m_shadow_view.m_minX = h;
+        m_view.m_minX = h;
+        m_shadow_view.m_minY = w;
+        m_shadow_view.m_maxX = -h;
+        m_view.m_maxX = -h;
+        m_view.m_minY = w;
+        m_shadow_view.m_maxY = -w;
+        m_view.m_maxY = -w;
     }
 
-    void *pParam = &m_unk2AA10;
+    void *pParam = &m_view;
     I3dViewState *pViewStatus = func_00226C58(theDraw, pParam, cam->getViewMatrix());
     if (!pViewStatus) {
         ror_assert(D_002EDFD0, 0x8C9, "pViewStatus != __null");

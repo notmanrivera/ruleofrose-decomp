@@ -319,6 +319,23 @@ struct I3dDraw;
 // The scene's actors (the characters, the dog...).
 #define MAG_MAX_ACTOR 128
 
+// A view func_00226C58 builds a frame's view state from (names ours; the
+// four bounds as mw/i3ditem.h's I3dViewBounds names them). MagScene keeps
+// one for the scene and one for the shadow pass, both copied from
+// D_002ED538 at start.
+struct MagViewParam {
+    float m_dist;                   // +0x00: the projection distance
+    float m_unk04;                  // +0x04: mnuBase saves it as m_savedFov
+    float m_minX;                   // +0x08: -m_maxX, from the camera's fov
+    float m_maxX;                   // +0x0C
+    float m_minY;                   // +0x10: -m_maxY, 3/4 of the x extent
+    float m_maxY;                   // +0x14
+    float m_unk18;                  // +0x18: shadow pass: 65530 * its offset
+    float m_unk1C;                  // +0x1C: shadow pass: the offset
+    float m_unk20[6];               // +0x20
+};
+STATIC_ASSERT(sizeof(MagViewParam) == 0x38, MagViewParam_size);
+
 class MagScene {
 public:
     MagPrivateColli m_private_colli[256]; // +0x00000
@@ -370,15 +387,8 @@ public:
     int m_shadow_point_on;          // +0x2A9F0
     void *m_shadow_point;           // +0x2A9F4
     unsigned char m_unk2A9F8[0x18];
-    float m_unk2AA10;               // +0x2AA10
-    float m_unk2AA14;               // +0x2AA14
-    unsigned char m_unk2AA18[0x30];
-    float m_unk2AA48;               // +0x2AA48
-    float m_unk2AA4C;               // +0x2AA4C
-    unsigned char m_unk2AA50[0x10];
-    float m_unk2AA60;               // +0x2AA60
-    float m_unk2AA64;               // +0x2AA64
-    unsigned char m_unk2AA68[0x18];
+    MagViewParam m_view;            // +0x2AA10: the scene's
+    MagViewParam m_shadow_view;     // +0x2AA48: the shadow pass's
     float m_unk2AA80;               // +0x2AA80
     int m_unk2AA84;                 // +0x2AA84
     unsigned char m_unk2AA88[0x8];
