@@ -628,43 +628,41 @@ tick:
     return 1;
 }
 
-// NON_MATCHING: 73/189 differ, 63 edits
-#ifdef NON_MATCHING
 extern "C" void func_00194370(MnuBase *, int);
 extern "C" void func_00199714(MnuDiary *self)
 {
-    MnuBookPage *pg = self->m_slots;
-    int n, paper, page, tex, t;
-    if (pg != 0) {
-    for (n = 4; n >= 0; n--, pg++) {
-        bool disabled = !(pg->m_flags & 1);
-        if (!disabled) {
-            int anim = pg->m_animIdx;
-            int frame = pg->m_frame;
-            MnuAnimSlot *a = &self->m_animSlots[anim];
-            if (frame < a->m_len) {
-                pg->m_frame = ++frame;
-                t = a->m_len - frame;
-                if (t == 0) {
-                    if (!(anim & 1)) {
-                        func_00199AB4(self, pg->m_page * 2 + 1, 1);
-                    } else {
-                        func_00199AB4(self, pg->m_page * 2 + 2, 0);
-                    }
-                } else if (t == 4) {
-                    t = func_0019A20C(self, ((anim & 1) ^ 0) != 0 ? pg->m_page - 1 : pg->m_page + 1);
-                    if (t != -1) {
-                        self->m_slots[t].m_flags &= ~3;
-                    }
-                } else if (frame == 4) {
-                    t = func_0019A20C(self, ((anim & 1) ^ 0) != 0 ? pg->m_page + 1 : pg->m_page - 1);
-                    if (t != -1) {
-                        self->m_slots[t].m_flags |= 2;
+    int n, t;
+    if (self->m_slots != 0) {
+        MnuBookPage *pg = self->m_slots;
+        for (n = 4; n >= 0; n--, pg++) {
+            bool disabled = !(pg->m_flags & 1);
+            if (!disabled) {
+                int anim = pg->m_animIdx;
+                int frame = pg->m_frame;
+                MnuAnimSlot *a = &self->m_animSlots[anim];
+                if (frame < a->m_len) {
+                    pg->m_frame = ++frame;
+                    t = a->m_len - frame;
+                    if (t == 0) {
+                        if ((anim & 1) == 0) {
+                            func_00199AB4(self, pg->m_page * 2 + 1, 1);
+                        } else {
+                            func_00199AB4(self, pg->m_page * 2 + 2, 0);
+                        }
+                    } else if (t == 4) {
+                        t = func_0019A20C(self, ((anim & 1) ^ 0) == 0 ? pg->m_page + 1 : pg->m_page - 1);
+                        if (t != -1) {
+                            self->m_slots[t].m_flags &= ~3;
+                        }
+                    } else if (frame == 4) {
+                        t = func_0019A20C(self, ((anim & 1) ^ 0) == 0 ? pg->m_page - 1 : pg->m_page + 1);
+                        if (t != -1) {
+                            self->m_slots[t].m_flags |= 2;
+                        }
                     }
                 }
             }
         }
-    }
     n = (self->m_curPage + 1) / 2 - 2;
     while (n >= -1) {
         int prev = n - 1;
@@ -697,9 +695,6 @@ extern "C" void func_00199714(MnuDiary *self)
     }
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/unk/MnuDiary", func_00199714);
-#endif
 
 extern "C" void func_00199A08(MnuDiary *arg0, int arg1, int arg2, int arg3)
 {
