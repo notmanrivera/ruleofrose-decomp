@@ -3480,7 +3480,7 @@ int DogActor::func_0010DF54(int theStep)
         }
     }
     convertLocalToModel((tag_I3dMatrixF4x4_s *)m_mat_model, (tag_I3dMatrixF4x4_s *)m_mat_local);
-    if (m_unk16C) {
+    if (m_timer) {
         func_00116130();
     }
     if (theStep) {
@@ -3514,7 +3514,7 @@ struct DogDrawParam {
 };
 
 // 0x0010E3AC: draws the model (with node matrices when theUseMatrix); a
-// light makes it pulse, and m_unk16C gives drawing parameters.
+// light makes it pulse, and m_timer gives drawing parameters.
 void DogActor::vfunc19(void *theRenderStage, int theUseMatrix, DogEntity *theParent)
 {
     int user = 0;
@@ -3527,15 +3527,15 @@ void DogActor::vfunc19(void *theRenderStage, int theUseMatrix, DogEntity *thePar
         m_unk4B0[0] = m_unk4B0[1] = m_unk4B0[2] = f * 0.25f + 1.0f;
         i3dSetUser((I3dOwner *)m_i3r_root, (int)m_unk4A0, m_attention);
     }
-    if (m_unk16C) {
+    if (m_timer) {
         DogDrawParam param;
         DogDrawParam tmp;
         tmp.m_flags = 0x1F;
-        tmp.m_value[0] = ((float *)m_unk16C)[3];
-        tmp.m_value[1] = ((float *)m_unk16C)[3];
-        tmp.m_value[2] = ((float *)m_unk16C)[3];
-        tmp.m_value[3] = ((float *)m_unk16C)[3];
-        tmp.m_value[4] = ((float *)m_unk16C)[3];
+        tmp.m_value[0] = m_timer->m_time;
+        tmp.m_value[1] = m_timer->m_time;
+        tmp.m_value[2] = m_timer->m_time;
+        tmp.m_value[3] = m_timer->m_time;
+        tmp.m_value[4] = m_timer->m_time;
         param = tmp;
         i3dCallLocked(theRenderStage, m_i3r_root, 0, theParent ? theParent : this, &param);
     } else {

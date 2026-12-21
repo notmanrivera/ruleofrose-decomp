@@ -15,15 +15,15 @@ void vecNormalize(float *v);
 float vecDot(float *a, float *b);
 void vecDirToRot(float *theDir, float *theRot);
 
-// The timer at DogModel::m_unk16C (names ours).
-struct DogModelTimer {
-    int m_unk00;
-    float m_start;
-    float m_end;
-    float m_time;
-    float m_step;
-    int m_loop;
-};
+// DogModelTimer, the timer at DogModel::m_timer, is in dog/dogmodel.h; the
+// blank lines keep this file's asserts on their lines.
+
+
+
+
+
+
+
 
 // The user values from m_user on, copied as one block (setUser).
 struct DogModelUser {
@@ -595,7 +595,7 @@ void DogModel::init()
     m_light_id = 0;
     m_shadow_light = -1;
     m_shadow_count = 0;
-    m_unk16C = 0;
+    m_timer = 0;
     m_shadow_light_old = -1;
     m_user_scale[0] = m_user_scale[1] = m_user_scale[2] = m_user_scale[3] = 1.0f;
     m_user190 = m_user[0] = m_user[1] = m_user[2] = m_user[3] = 0.0f;
@@ -1667,8 +1667,8 @@ void DogModel::vfunc06(int theForce)
     if (m_mat_local) {
         D_006E9800.free(m_mat_local);
     }
-    if (m_unk16C) {
-        D_006E9800.free(m_unk16C);
+    if (m_timer) {
+        D_006E9800.free(m_timer);
     }
     init();
 }
@@ -1686,23 +1686,23 @@ float DogModel::getClipRadius()
 // 0x001160A8
 void DogModel::func_001160A8()
 {
-    if (!m_unk16C) {
-        m_unk16C = D_006E9800.alloc(sizeof(DogModelTimer), -1);
-        ((DogModelTimer *)m_unk16C)->m_unk00 = 0;
-        ((DogModelTimer *)m_unk16C)->m_loop = 1;
-        ((DogModelTimer *)m_unk16C)->m_end = 5.0f;
-        ((DogModelTimer *)m_unk16C)->m_start = 0.0f;
-        ((DogModelTimer *)m_unk16C)->m_time = 0.0f;
-        ((DogModelTimer *)m_unk16C)->m_step = 0.01f;
+    if (!m_timer) {
+        m_timer = (DogModelTimer *)D_006E9800.alloc(sizeof(DogModelTimer), -1);
+        m_timer->m_unk00 = 0;
+        m_timer->m_loop = 1;
+        m_timer->m_end = 5.0f;
+        m_timer->m_start = 0.0f;
+        m_timer->m_time = 0.0f;
+        m_timer->m_step = 0.01f;
     }
 }
 
 // 0x00116130
 void DogModel::func_00116130()
 {
-    if (m_unk16C) {
-        ((DogModelTimer *)m_unk16C)->m_time += ((DogModelTimer *)m_unk16C)->m_step;
-        DogModelTimer *t = (DogModelTimer *)m_unk16C;
+    if (m_timer) {
+        m_timer->m_time += m_timer->m_step;
+        DogModelTimer *t = m_timer;
         if (t->m_time > t->m_end) {
             if (!t->m_loop) {
                 t->m_time = t->m_end;

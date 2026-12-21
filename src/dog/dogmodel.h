@@ -13,7 +13,7 @@
 
 class BedPfh;
 struct tag_I3rRoot_s;
-
+struct DogModelTimer;               // below DogModel
 // How a DogModel got its data (m_load_flag; names ours but LOAD_NONE).
 enum {
     LOAD_NONE,
@@ -57,7 +57,7 @@ public:
     int m_shadow_light;             // +0x160
     int m_shadow_light_old;         // +0x164
     int m_shadow_count;             // +0x168
-    void *m_unk16C;                 // +0x16C: a timer (func_001160A8)
+    DogModelTimer *m_timer;         // +0x16C: made by func_001160A8, stepped by func_00116130
     float m_user[4];                // +0x170: i3dSetUserAll
     float m_user_scale[4];          // +0x180
     float m_user190;                // +0x190
@@ -318,5 +318,16 @@ public:
 
 };
 STATIC_ASSERT(sizeof(DogModel) == 0x1A0, DogModel_size);
+
+// DogModel::m_timer: a value running from m_start to m_end by m_step,
+// looping when m_loop (names ours). DogActor draws with m_time.
+struct DogModelTimer {
+    int m_unk00;
+    float m_start;
+    float m_end;
+    float m_time;
+    float m_step;
+    int m_loop;
+};
 
 #endif
