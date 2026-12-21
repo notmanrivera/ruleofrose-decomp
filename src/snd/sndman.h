@@ -68,6 +68,9 @@ extern SndMan D_007B2580;
 // SndMan's sound and stream calls (snd/sndman.cpp).
 // Marks the manager started (m_unk00 = 1) and starts the sound driver.
 extern "C" void func_0017F164(SndMan *theMan);
+// SndMan's per-frame update: MagSystem calls it every frame, and loaders
+// (unk/001BE2CC.cpp, spr/sprtexture.cpp) while they wait.
+extern "C" void func_0017F200(SndMan *theMan);
 extern "C" void func_0017F5E8(SndMan *theMan, int theId);
 extern "C" int func_0017FD58(SndMan *theMan, const char *theName, int theA, int theB, int theC);
 // Sets an ADPCM slot's left and right volume, pitch and reverb; -0x400 (and

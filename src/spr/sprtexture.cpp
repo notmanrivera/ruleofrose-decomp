@@ -395,13 +395,12 @@ extern "C" int func_001905B0(SprTexture *self, const char *name, void *arg2, uns
 // NON_MATCHING: 86/153 differ, 14 relocs differ (size 0x264, game 0x26C), 38 edits
 #ifdef NON_MATCHING
 #include "utl/filereader.h"
+#include "snd/sndman.h"
 extern "C" int func_001BE36C(FileReader *, int, void *, unsigned int);
 extern "C" int func_001BE3C4(FileReader *, int);
 extern "C" int func_001BE444(FileReader *, int, int, int);
 extern "C" int func_001BE4C8(FileReader *, int *, int *);
 extern "C" int rxGsVSync(int);
-extern "C" void func_0017F200(void *);
-extern int D_007B2580;
 extern "C" int func_00190618(SprTexture *self)
 {
     int result = 0;

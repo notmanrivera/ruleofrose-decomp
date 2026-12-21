@@ -14,6 +14,7 @@
 #include "unk/0018BD94.h"
 #include "utl/filereader.h"
 #include "unk/WrdSrv.h"
+#include "snd/sndman.h"
 class EffMan;
 class GamUnq200;
 class GamUnqMan;
@@ -34,7 +35,6 @@ extern "C" void func_001D3588(GamMan *);
 extern "C" void func_001C7A4C(GamMan *, unsigned short);
 extern "C" void func_001C9784(GamMan *, unsigned short);
 extern "C" GamUnq200 *func_001DBFA0(GamUnqMan *, unsigned short);
-extern "C" void func_0017F200(void *);
 extern "C" void rxGsVSync(int);
 extern "C" int func_001BE084(MnuSelectLanguage *);
 extern "C" void func_001BDC54(MnuSelectLanguage *);
@@ -79,13 +79,8 @@ extern "C" int func_00247EB8();
 extern "C" int func_00247F00();
 extern "C" int func_00247F10();
 extern int D_002B8F50;
-extern int D_007B2580;
 // Translated mechanically from m2c drafts: only what matches byte for byte.
 
-static inline void *gamSub22220() {
-    void *p = (void *)&D_007812C0;
-    return (char *)p + 0x22220;
-}
 
 extern "C" void __10FileReader(FileReader *arg0)
 {
