@@ -156,7 +156,7 @@ extern "C" float func_0012BC20(MagLifePC *arg0, DogVector *arg1)
 extern "C" int func_0011CE50(MagLifePC *);
 extern const char *D_00298208[8];
 
-extern "C" float func_0012BC98(MagLifePC *arg0, DogVector *arg1, int arg2, unsigned int arg3)
+extern "C" float func_0012BC98(MagLifePC *arg0, DogVector *arg1, int arg2, unsigned int theHitNo)
 {
     if (arg0->m_unk1B0 >= 0) {
         return 0.0f;
@@ -184,13 +184,13 @@ extern "C" float func_0012BC98(MagLifePC *arg0, DogVector *arg1, int arg2, unsig
         if (equipchrid < 0) {
             return 0.0f;
         }
-        if (arg3 >= 8U) {
+        if (theHitNo >= 8U) {
             ror_assert(D_002EC8B0, 0x13C, "theHitNo >= 0 && theHitNo < MAX_WEAPON_NODE");
         }
         ret = 5.0f;
-        p = D_00298208[arg3];
+        p = D_00298208[theHitNo];
     } else if (type == 2) {
-        if (arg3 != 0) {
+        if (theHitNo != 0) {
             p = "Bip01 R Toe0";
         } else {
             p = "Bip01 R Calf";
@@ -389,9 +389,9 @@ INCLUDE_RODATA("asm/nonmatchings/mag/maglifepcbtl", D_002ECD28);
 
 INCLUDE_RODATA("asm/nonmatchings/mag/maglifepcbtl", D_002ECD38);
 
-extern "C" void func_0012C1FC(MagLifePC *arg0, unsigned int arg1, unsigned int arg2, unsigned int arg3)
+extern "C" void func_0012C1FC(MagLifePC *arg0, unsigned int arg1, unsigned int arg2, unsigned int theCombo)
 {
-    if ((unsigned int) (arg3 + 1) >= 4U) {
+    if ((unsigned int) (theCombo + 1) >= 4U) {
         ror_assert(D_002EC8B0, 0x291, "theCombo >= -1 && theCombo < 3");
     }
     if (arg1 >= 4U) {
@@ -402,10 +402,10 @@ extern "C" void func_0012C1FC(MagLifePC *arg0, unsigned int arg1, unsigned int a
     }
     arg0->m_atk_weapon = arg1;
     arg0->m_atk_height = arg2;
-    arg0->m_atk_combo = arg3;
-    func_0011D7C0(arg0, func_0012C104(arg0, arg1, arg2, arg3), 0, 0, -1, 0.01666669361293316f);
+    arg0->m_atk_combo = theCombo;
+    func_0011D7C0(arg0, func_0012C104(arg0, arg1, arg2, theCombo), 0, 0, -1, 0.01666669361293316f);
     func_0011DFD0(arg0);
-    func_001026B0(func_0011D1CC(arg0, arg2, arg3, 0), 0, 0);
+    func_001026B0(func_0011D1CC(arg0, arg2, theCombo, 0), 0, 0);
 }
 
 INCLUDE_ASM("asm/nonmatchings/mag/maglifepcbtl", func_0012C31C);

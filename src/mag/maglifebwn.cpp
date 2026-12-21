@@ -341,15 +341,15 @@ INCLUDE_RODATA("asm/nonmatchings/mag/maglifebwn", D_002EB860);
 
 INCLUDE_RODATA("asm/nonmatchings/mag/maglifebwn", D_002EB870);
 
-extern "C" int func_001233F4(MagLifeBwn *arg0, int arg1, int arg2, int arg3)
+extern "C" int func_001233F4(MagLifeBwn *arg0, int theMode, int arg2, int arg3)
 {
     int var_v0;
 
-    if (arg1 < 0) {
+    if (theMode < 0) {
         ror_assert(D_002EB870, 0x10E, "theMode >= 0");
     }
-    if ((arg0->m_no != arg1) || (var_v0 = 0, (arg1 == 0))) {
-        arg0->vfunc16(arg1, arg2, arg3);
+    if ((arg0->m_no != theMode) || (var_v0 = 0, (theMode == 0))) {
+        arg0->vfunc16(theMode, arg2, arg3);
         func_00125704(arg0, 0);
         var_v0 = 1;
     }

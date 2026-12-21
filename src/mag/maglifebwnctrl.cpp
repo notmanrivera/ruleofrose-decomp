@@ -1187,14 +1187,14 @@ extern "C" void func_0012A394(MagLifeBwnCtrl *arg0)
     }
 }
 
-extern "C" void func_0012A56C(MagLifeBwnCtrl *arg0, int arg1, int arg2, int arg3)
+extern "C" void func_0012A56C(MagLifeBwnCtrl *arg0, int theMode, int arg2, int arg3)
 {
-    if (arg1 < 0) {
+    if (theMode < 0) {
         ror_assert(D_002EBE28, 0xC0B, "theMode >= 0");
     }
     func_00104150(1);
-    if ((arg1 == 0xD || arg0->m_bwn->func_00119CEC(0, 0.0f) <= 0) && (arg0->m_no != arg1 || arg3 != 0)) {
-        arg0->m_no = arg1;
+    if ((theMode == 0xD || arg0->m_bwn->func_00119CEC(0, 0.0f) <= 0) && (arg0->m_no != theMode || arg3 != 0)) {
+        arg0->m_no = theMode;
         arg0->m_data = arg2;
         arg0->m_frame = -1;
         func_0012A394(arg0);

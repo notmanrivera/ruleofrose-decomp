@@ -90,25 +90,25 @@ extern "C" int func_0011D790(MagLifePC *arg0, int arg1, int arg2, int arg3, int 
 
 INCLUDE_RODATA("asm/nonmatchings/mag/maglifepc3", D_002EA7A8);
 
-extern "C" int func_0011D7C0(MagLifePC *arg0, const char *arg1, int arg2, const char *arg3, int arg4, float fparg0)
+extern "C" int func_0011D7C0(MagLifePC *arg0, const char *theMotion, int arg2, const char *arg3, int arg4, float fparg0)
 {
-    if (arg1 == 0) {
+    if (theMotion == 0) {
         ror_assert(D_002EA758, 0xC5, "theMotion");
     }
     if (arg0->m_actor == 0) {
         ror_assert(D_002EA758, 0xC6, D_002EA7C0);
     }
     int var_v0 = -1;
-    if (arg1 != 0 && arg0->m_actor != 0) {
+    if (theMotion != 0 && arg0->m_actor != 0) {
         int var_s0;
         int var_s5 = -1;
         if (arg0->m_unk54 == 2) {
             char *temp_s3 = D_002971D5;
             char *temp_s6 = temp_s3 - 5;
-            strcpy(temp_s3, arg1 + 3);
+            strcpy(temp_s3, theMotion + 3);
             var_s0 = arg0->m_actor->func_0010AB40(temp_s6);
             if (var_s0 < 0) {
-                var_s0 = arg0->m_actor->func_0010AB40(arg1);
+                var_s0 = arg0->m_actor->func_0010AB40(theMotion);
                 if (var_s0 < 0) {
                     var_v0 = var_s0;
                     goto end;
@@ -122,7 +122,7 @@ extern "C" int func_0011D7C0(MagLifePC *arg0, const char *arg1, int arg2, const 
                 }
             }
         } else {
-            var_s0 = arg0->m_actor->func_0010AA5C(arg1);
+            var_s0 = arg0->m_actor->func_0010AA5C(theMotion);
             if (var_s0 < 0) {
                 var_v0 = var_s0;
                 goto end;
@@ -241,28 +241,28 @@ extern "C" void func_0011DD40(MagLifePC *arg0)
 INCLUDE_ASM("asm/nonmatchings/mag/maglifepc3", func_0011DD40);
 #endif
 
-extern "C" int func_0011DDF4(MagLifePC *arg0, int arg1, float fparg0)
+extern "C" int func_0011DDF4(MagLifePC *arg0, int theNo, float fparg0)
 {
-    if (arg1 < 0) {
+    if (theNo < 0) {
         ror_assert(D_002EA758, 0x1E3, "theNo >= 0");
     }
     if (arg0->m_unkF4 < 0) {
-        func_0011D790(arg0, arg1, 0, -1, -1, fparg0);
-        arg0->m_unkF4 = arg1;
+        func_0011D790(arg0, theNo, 0, -1, -1, fparg0);
+        arg0->m_unkF4 = theNo;
     }
     return -1;
 }
 
-extern "C" int func_0011DE78(MagLifePC *arg0, const char *arg1, float fparg0)
+extern "C" int func_0011DE78(MagLifePC *arg0, const char *theMotion, float fparg0)
 {
     int temp_s2;
 
-    if (arg1 == 0) {
+    if (theMotion == 0) {
         ror_assert(D_002EA758, 0x1F6, "theMotion != __null");
     }
-    temp_s2 = arg0->m_actor->func_0010AA9C(arg1);
+    temp_s2 = arg0->m_actor->func_0010AA9C(theMotion);
     if (arg0->m_unkF4 < 0) {
-        func_0011D7C0(arg0, arg1, 0, 0, -1, fparg0);
+        func_0011D7C0(arg0, theMotion, 0, 0, -1, fparg0);
         arg0->m_unkF4 = temp_s2;
     }
     return -1;
