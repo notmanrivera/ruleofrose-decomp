@@ -19,7 +19,8 @@ extern const Tbl3s_v09 D_002ED0F8;
 struct MagSceneSp {
     unsigned char m_pad00[0x2920];
     DogActor m_actor[0x80];         // +0x2920
-    int m_unk29120[0x100];          // +0x29120
+    int m_unk29120[0x80];           // +0x29120
+    int *m_actor_snd[0x80];         // +0x29320
     unsigned char m_pad29520[0x1650];
     DogEntityEx m_soundTransform;   // +0x2AB70
 

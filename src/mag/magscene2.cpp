@@ -701,7 +701,7 @@ extern "C" int func_00138AC8(MagScene *self, int theActorNo)
     DogActor *actor = &self->m_actor[no];
     actor->reset();
     self->m_unk29120[no] = 0;
-    self->m_unk29120[no + 0x80] = 0;
+    self->m_actor_snd[no] = 0;
     return actor->vfunc21(&self->m_actor[theActorNo]) ? -200 : no;
 }
 
@@ -735,7 +735,7 @@ extern "C" int func_00138CE8(MagScene *self, I3dDraw *theDraw, int theID, void *
     DogActor *actor = &self->m_actor[no];
     actor->reset();
     self->m_unk29120[no] = 0;
-    self->m_unk29120[no + 0x80] = 0;
+    self->m_actor_snd[no] = 0;
     if (theID >= 0) {
         int src = func_001388E8(self, theID);
         if (src >= 0) {
@@ -756,7 +756,7 @@ extern "C" int func_00138CE8(MagScene *self, I3dDraw *theDraw, int theID, void *
         return -4;
     }
     self->m_unk29120[no] = 0;
-    self->m_unk29120[no + 0x80] = 0;
+    self->m_actor_snd[no] = 0;
     actor->m_id = theID;
     actor->func_0010BF00(5);
     DogSubMode *sm = actor->getSubMode();
@@ -797,7 +797,7 @@ extern "C" void func_00139010(MagScene *self, int theN)
     ASSERT(theN >= 0 && theN < 128);;
     self->m_actor[theN].release((int)&self->m_tex_info);
     self->m_unk29120[theN] = 0;
-    self->m_unk29120[theN + 0x80] = 0;
+    self->m_actor_snd[theN] = 0;
     if (theN == self->m_pc_actor_no) {
         self->func_001316B8(-1, 0);
     }

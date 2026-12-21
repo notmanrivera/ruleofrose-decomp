@@ -575,7 +575,7 @@ static inline SctGroup *getSctGroup(SctLayer *layer, int idx)
 extern "C" void func_00132430(MagScene *self, int theNo)
 {
 #line 887
-    ASSERT_S(self->m_unk29120[theNo + 0x80], "m_actor_snd[theNo]");
+    ASSERT_S(self->m_actor_snd[theNo], "m_actor_snd[theNo]");
     DogActor *actor = &self->m_actor[theNo];
     float f = actor->func_0010DA4C();
     if (f < 0.0f) {
@@ -602,7 +602,7 @@ extern "C" void func_00132430(MagScene *self, int theNo)
         if (sndid > 0) {
 #line 933
             ASSERT(sndid < 12);
-            int se = ((int *)self->m_unk29120[theNo + 0x80])[sndid];
+            int se = self->m_actor_snd[theNo][sndid];
             if (se >= 0) {
                 DogVector sePos = self->m_actor[theNo].m_pos;
                 func_0010254C(se, (EffVec4 *)&sePos);
@@ -626,7 +626,7 @@ extern "C" void func_0013262C(MagScene *self, int theA)
             if (theA == 0) {
                 if (!(self->m_unk29120[i] & 8)) {
                     self->m_actor[i].func_0010D388();
-                    if (self->m_unk29120[i + 0x80]) {
+                    if (self->m_actor_snd[i]) {
                         func_00132430(self, i);
                     }
                 }

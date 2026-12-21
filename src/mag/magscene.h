@@ -367,7 +367,8 @@ public:
     void *m_common_pack;            // +0x02914: the common texture pack they come from
     unsigned char m_unk02918[8];    // +0x02918..+0x0291F
     DogActor m_actor[MAG_MAX_ACTOR]; // +0x02920
-    int m_unk29120[0x100];          // +0x29120: per model (func_00138ED0's result)
+    int m_unk29120[0x80];           // +0x29120: per model (func_00138ED0's result)
+    int *m_actor_snd[0x80];         // +0x29320: each actor's sound table (an assert names it)
     MagSceneTexInfo m_tex_info;     // +0x29520
 #ifdef NON_MATCHING
     // The complete map array's destruction is still being matched.
