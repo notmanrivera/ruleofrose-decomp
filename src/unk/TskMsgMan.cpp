@@ -1396,7 +1396,7 @@ extern "C" void sectaCreateEd998(int, int, int, int, int, int, int, float, float
 extern "C" void moveCreateEd998(int, int, int, int, int, float, float) asm("func_001E9A3C");
 extern "C" int sectaFindEd998(int, int, int) asm("func_001D7B08");
 extern "C" int sectaGetEd998(int) asm("func_001F6878");
-extern "C" void func_001ED998(int arg0, int arg1, int arg2, int arg3, int a4, int a5, float fparg0, float fparg1) {
+extern "C" void func_001ED998(TskMoveSecta *arg0, int arg1, int arg2, int arg3, int a4, int a5, float fparg0, float fparg1) {
     register int arg4 PS2_REG("$18") = a4;
     register int arg5 PS2_REG("$17") = a5;
     int temp_s0;
@@ -1406,7 +1406,7 @@ extern "C" void func_001ED998(int arg0, int arg1, int arg2, int arg3, int a4, in
     int temp_v0_2;
     int var_a2;
     int var_a2_2;
-    int temp_v0;
+    ACHRstat *obj;
     int temp_v0_3;
     int var_a0;
     int var_a0_2;
@@ -1414,76 +1414,76 @@ extern "C" void func_001ED998(int arg0, int arg1, int arg2, int arg3, int a4, in
     int var_s0_2;
 
     temp_s6 = arg2 < 6;
-    M2C_FIELD(arg0, int *, 8) = arg1;
+    arg0->m_oid = arg1;
     temp_s4 = temp_s6 == 0;
-    M2C_FIELD(arg0, void **, 0) = vtbl_TskMoveSecta;
-    temp_v0 = (int)D_007812C0.getACHRstat(arg1);
-    M2C_FIELD(arg0, int *, 4) = temp_v0;
-    M2C_FIELD(arg0, int *, 0x3C) = arg3;
-    M2C_FIELD(arg0, int *, 0x14) = (int) M2C_FIELD(temp_v0, int *, 0x108);
-    M2C_FIELD(arg0, float *, 0x2C) = fparg0;
-    M2C_FIELD(arg0, int *, 0x18) = arg4;
-    M2C_FIELD(arg0, int *, 0x40) = arg5;
-    M2C_FIELD(arg0, float *, 0x44) = fparg1;
-    M2C_FIELD(arg0, int *, 0x10) = (int ) (temp_v0 + 0x3E0);
-    M2C_FIELD(arg0, int *, 0x38) = arg3;
-    M2C_FIELD(arg0, int *, 0x30) = arg2;
-    M2C_FIELD(arg0, int *, 0xC) = 0;
+    *(void **)arg0 = vtbl_TskMoveSecta;
+    obj = D_007812C0.getACHRstat(arg1);
+    arg0->m_obj = obj;
+    arg0->m_unk3C = arg3;
+    arg0->m_unk14 = obj->m_chrID;
+    arg0->m_unk2C = fparg0;
+    arg0->m_unk18 = arg4;
+    arg0->m_unk40 = arg5;
+    arg0->m_unk44 = fparg1;
+    arg0->m_taskSlot = &obj->m_actionTaskID;
+    arg0->m_unk38 = arg3;
+    arg0->m_unk30 = arg2;
+    arg0->m_unk0C = 0;
     switch (arg2) {
     case 0:
     case 1:
     case 6:
     case 7:
-        M2C_FIELD(arg0, int *, 0x1C) = (int ) M2C_FIELD(arg0, int *, 0x18);
+        arg0->m_unk1C = (int ) arg0->m_unk18;
         var_s0 = (int)operator new(0x2C0);
-        var_a2 = M2C_FIELD(M2C_FIELD(arg0, int *, 0x18), int *, 0);
+        var_a2 = *(int *)arg0->m_unk18;
         var_a0 = var_s0;
-        var_a3 = arg0 + 0xC;
-        sectaCreateEd998(var_a0, M2C_FIELD(arg0, int *, 8), var_a2, var_a3, M2C_FIELD(arg0, int *, 0x40), temp_s4, 0x20, M2C_FIELD(arg0, float *, 0x2C), M2C_FIELD(arg0, float *, 0x44));
-        func_001E71FC(&D_007A3D80, 1, -1, 1, 0, reinterpret_cast<CmnITask *>(var_s0), 0, reinterpret_cast<int *>(M2C_FIELD(arg0, int *, 0x10)), 0x11);
+        var_a3 = (int)&arg0->m_unk0C;
+        sectaCreateEd998(var_a0, arg0->m_oid, var_a2, var_a3, arg0->m_unk40, temp_s4, 0x20, arg0->m_unk2C, arg0->m_unk44);
+        func_001E71FC(&D_007A3D80, 1, -1, 1, 0, reinterpret_cast<CmnITask *>(var_s0), 0, arg0->m_taskSlot, 0x11);
     default:
         break;
     case 2:
     case 3:
     case 8:
     case 9:
-        M2C_FIELD(arg0, int *, 0x1C) = (int ) M2C_FIELD(arg0, int *, 0x18);
+        arg0->m_unk1C = (int ) arg0->m_unk18;
         var_s0 = (int)operator new(0x2C0);
         var_a0 = var_s0;
-        var_a2 = *(int *)(((rand() % M2C_FIELD(arg0, int *, 0x38)) * 4) + M2C_FIELD(arg0, int *, 0x18));
-        var_a3 = arg0 + 0xC;
-        sectaCreateEd998(var_a0, M2C_FIELD(arg0, int *, 8), var_a2, var_a3, M2C_FIELD(arg0, int *, 0x40), temp_s4, 0x20, M2C_FIELD(arg0, float *, 0x2C), M2C_FIELD(arg0, float *, 0x44));
-        func_001E71FC(&D_007A3D80, 1, -1, 1, 0, reinterpret_cast<CmnITask *>(var_s0), 0, reinterpret_cast<int *>(M2C_FIELD(arg0, int *, 0x10)), 0x11);
+        var_a2 = ((int *)arg0->m_unk18)[rand() % arg0->m_unk38];
+        var_a3 = (int)&arg0->m_unk0C;
+        sectaCreateEd998(var_a0, arg0->m_oid, var_a2, var_a3, arg0->m_unk40, temp_s4, 0x20, arg0->m_unk2C, arg0->m_unk44);
+        func_001E71FC(&D_007A3D80, 1, -1, 1, 0, reinterpret_cast<CmnITask *>(var_s0), 0, arg0->m_taskSlot, 0x11);
         break;
     case 4:
     case 5:
     case 10:
     case 11:
         temp_s0 = (int)&D_007812C0;
-        temp_v0_2 = sectaFindEd998(temp_s0, M2C_FIELD(arg0, int *, 0x18), sectaGetEd998(M2C_FIELD(arg0, int *, 8)));
+        temp_v0_2 = sectaFindEd998(temp_s0, arg0->m_unk18, sectaGetEd998(arg0->m_oid));
         if (temp_v0_2 != -1) {
-            if (sectaFindEd998(temp_s0, M2C_FIELD(arg0, int *, 8), sectaGetEd998(M2C_FIELD(arg0, int *, 8))) == temp_v0_2) {
+            if (sectaFindEd998(temp_s0, arg0->m_oid, sectaGetEd998(arg0->m_oid)) == temp_v0_2) {
                 if (temp_s6 != 0) {
                     var_s0_2 = (int)operator new(0xC0);
-                    moveCreateEd998(var_s0_2, M2C_FIELD(arg0, int *, 8), 3, M2C_FIELD(arg0, int *, 0x18), 0, 1.0f, 0.016666667f);
+                    moveCreateEd998(var_s0_2, arg0->m_oid, 3, arg0->m_unk18, 0, 1.0f, 0.016666667f);
                 } else {
                     var_s0_2 = (int)operator new(0xC0);
-                    moveCreateEd998(var_s0_2, M2C_FIELD(arg0, int *, 8), 11, M2C_FIELD(arg0, int *, 0x18), 0, 1.0f, 0.016666667f);
+                    moveCreateEd998(var_s0_2, arg0->m_oid, 11, arg0->m_unk18, 0, 1.0f, 0.016666667f);
                 }
-                func_001E71FC(&D_007A3D80, 1, -1, 1, 0, reinterpret_cast<CmnITask *>(var_s0_2), 0, reinterpret_cast<int *>(M2C_FIELD(arg0, int *, 0x10)), 0x11);
+                func_001E71FC(&D_007A3D80, 1, -1, 1, 0, reinterpret_cast<CmnITask *>(var_s0_2), 0, arg0->m_taskSlot, 0x11);
             } else {
                 temp_v0_3 = (int)operator new(0x2C0);
-                sectaCreateEd998(temp_v0_3, M2C_FIELD(arg0, int *, 8), temp_v0_2, arg0 + 0xC, M2C_FIELD(arg0, int *, 0x40), temp_s4, 0x20, M2C_FIELD(arg0, float *, 0x2C), M2C_FIELD(arg0, float *, 0x44));
-                func_001E71FC(&D_007A3D80, 1, -1, 1, 0, reinterpret_cast<CmnITask *>(temp_v0_3), 0, reinterpret_cast<int *>(M2C_FIELD(arg0, int *, 0x10)), 0x11);
+                sectaCreateEd998(temp_v0_3, arg0->m_oid, temp_v0_2, (int)&arg0->m_unk0C, arg0->m_unk40, temp_s4, 0x20, arg0->m_unk2C, arg0->m_unk44);
+                func_001E71FC(&D_007A3D80, 1, -1, 1, 0, reinterpret_cast<CmnITask *>(temp_v0_3), 0, arg0->m_taskSlot, 0x11);
             }
         } else {
-            M2C_FIELD(arg0, int *, 0xC) = (int) (M2C_FIELD(arg0, int *, 0xC) | 4);
+            arg0->m_unk0C = (int) (arg0->m_unk0C | 4);
         }
         if ((arg2 == 5) || (arg2 == 0xB)) {
-            if (M2C_FIELD(arg0, int *, 0x38) < 0xA) {
-                M2C_FIELD(arg0, int *, 0x38) = 0xA;
+            if (arg0->m_unk38 < 0xA) {
+                arg0->m_unk38 = 0xA;
             }
-            M2C_FIELD(arg0, int *, 0xC) = (int) (M2C_FIELD(arg0, int *, 0xC) | 8);
+            arg0->m_unk0C = (int) (arg0->m_unk0C | 8);
         }
         break;
     }
@@ -1511,7 +1511,7 @@ extern "C" void sCreate(int,int,int,int,int,int,int,float,float) asm("func_001EC
 extern "C" void sMove(int,int,int,int,int,float,float) asm("func_001E9A3C");
 extern "C" int sFind(int,int,int) asm("func_001D7B08");
 extern "C" int sGet(int) asm("func_001F6878");
-extern "C" int TskMoveSecta__vfunc_04(int arg0) {
+extern "C" int TskMoveSecta__vfunc_04(TskMoveSecta *arg0) {
     float var_f12;
     int temp_v0_3;
     int var_a3;
@@ -1532,83 +1532,83 @@ extern "C" int TskMoveSecta__vfunc_04(int arg0) {
     int var_s0;
     int var_s0_2;
 
-    temp_v1 = M2C_FIELD(arg0, int *, 0x30);
+    temp_v1 = arg0->m_unk30;
     temp_s4 = (temp_v1 < 6) == 0;
-    temp_a0 = M2C_FIELD(arg0, int *, 0xC);
+    temp_a0 = arg0->m_unk0C;
     if (temp_a0 != 0) {
         if (temp_a0 & 8) {
-            temp_v0 = M2C_FIELD(arg0, int *, 0x3C)--;
+            temp_v0 = arg0->m_unk3C--;
             if (temp_v0 <= 0) {
-                if (func_001E7D7C(&D_007A3D80, *(int *)M2C_FIELD(arg0, int *, 0x10)) != 0) {
-                    func_001E7724(&D_007A3D80, *(int *)M2C_FIELD(arg0, int *, 0x10));
+                if (func_001E7D7C(&D_007A3D80, *arg0->m_taskSlot) != 0) {
+                    func_001E7724(&D_007A3D80, *arg0->m_taskSlot);
                 }
-                M2C_FIELD(arg0, int *, 0x3C) = (int) M2C_FIELD(arg0, int *, 0x38);
-                var_v0 = (M2C_FIELD(arg0, int *, 0xC) & ~8) | 2;
+                arg0->m_unk3C = (int) arg0->m_unk38;
+                var_v0 = (arg0->m_unk0C & ~8) | 2;
                 goto block_43;
             }
             goto block_44;
         }
         if (temp_a0 & 2) {
-            M2C_FIELD(arg0, int *, 0xC) = (int) ((temp_a0 & ~2) | 1);
+            arg0->m_unk0C = (int) ((temp_a0 & ~2) | 1);
             return 0;
         }
         switch (temp_v1) {
         case 0:
         case 6:
-            temp_v0_2 = M2C_FIELD(arg0, int *, 0x3C) - 1;
-            M2C_FIELD(arg0, int *, 0x3C) = temp_v0_2;
+            temp_v0_2 = arg0->m_unk3C - 1;
+            arg0->m_unk3C = temp_v0_2;
             if (temp_v0_2 > 0) {
-                M2C_FIELD(arg0, int *, 0xC) = 0;
+                arg0->m_unk0C = 0;
                 var_s0 = (int)operator new(0x2C0);
-                temp_v0_3 = M2C_FIELD(arg0, int *, 0x1C);
-                M2C_FIELD(arg0, int *, 0x1C) = (int) (temp_v0_3 + 4);
+                temp_v0_3 = arg0->m_unk1C;
+                arg0->m_unk1C = (int) (temp_v0_3 + 4);
                 var_a0 = var_s0;
-                var_a3 = arg0 + 0xC;
-                var_a2 = M2C_FIELD(M2C_FIELD(arg0, int *, 0x1C), int *, 0);
+                var_a3 = (int)&arg0->m_unk0C;
+                var_a2 = *(int *)arg0->m_unk1C;
 block_21:
-                sCreate(var_a0, M2C_FIELD(arg0, int *, 8), var_a2, var_a3, M2C_FIELD(arg0, int *, 0x40), temp_s4, 0x20, M2C_FIELD(arg0, float *, 0x2C), M2C_FIELD(arg0, float *, 0x44));
-                func_001E71FC(&D_007A3D80, 1, -1, 1, 0, reinterpret_cast<CmnITask *>(var_s0), 0, reinterpret_cast<int *>(M2C_FIELD(arg0, int *, 0x10)), 0x11);
+                sCreate(var_a0, arg0->m_oid, var_a2, var_a3, arg0->m_unk40, temp_s4, 0x20, arg0->m_unk2C, arg0->m_unk44);
+                func_001E71FC(&D_007A3D80, 1, -1, 1, 0, reinterpret_cast<CmnITask *>(var_s0), 0, arg0->m_taskSlot, 0x11);
                 goto block_44;
             }
 block_17:
-            func_001F59B4(M2C_FIELD(arg0, int *, 8), 1, -1, 0x100, 0, M2C_FIELD(arg0, float *, 0x44) * 0.016666666f, 32769.0f);
+            func_001F59B4(arg0->m_oid, 1, -1, 0x100, 0, arg0->m_unk44 * 0.016666666f, 32769.0f);
             return 1;
         case 1:
         case 7:
-            temp_v0_4 = M2C_FIELD(arg0, int *, 0x3C) - 1;
-            M2C_FIELD(arg0, int *, 0x3C) = temp_v0_4;
+            temp_v0_4 = arg0->m_unk3C - 1;
+            arg0->m_unk3C = temp_v0_4;
             if (temp_v0_4 > 0) {
-                M2C_FIELD(arg0, int *, 0x1C) = (int) (M2C_FIELD(arg0, int *, 0x1C) + 4);
+                arg0->m_unk1C = (int) (arg0->m_unk1C + 4);
             } else {
-                M2C_FIELD(arg0, int *, 0x3C) = (int) M2C_FIELD(arg0, int *, 0x38);
-                M2C_FIELD(arg0, int *, 0x1C) = (int) M2C_FIELD(arg0, int *, 0x18);
+                arg0->m_unk3C = (int) arg0->m_unk38;
+                arg0->m_unk1C = (int) arg0->m_unk18;
             }
-            M2C_FIELD(arg0, int *, 0xC) = 0;
+            arg0->m_unk0C = 0;
             var_s0 = (int)operator new(0x2C0);
-            var_a2 = M2C_FIELD(M2C_FIELD(arg0, int *, 0x1C), int *, 0);
+            var_a2 = *(int *)arg0->m_unk1C;
             var_a0 = var_s0;
-            var_a3 = arg0 + 0xC;
+            var_a3 = (int)&arg0->m_unk0C;
             goto block_21;
         case 2:
         case 8:
-            temp_v0_5 = M2C_FIELD(arg0, int *, 0x3C) - 1;
-            M2C_FIELD(arg0, int *, 0x3C) = temp_v0_5;
+            temp_v0_5 = arg0->m_unk3C - 1;
+            arg0->m_unk3C = temp_v0_5;
             if (temp_v0_5 <= 0) {
                 goto block_17;
             }
 block_20:
-            M2C_FIELD(arg0, int *, 0xC) = 0;
+            arg0->m_unk0C = 0;
             var_s0 = (int)operator new(0x2C0);
             var_a0 = var_s0;
-            var_a3 = arg0 + 0xC;
-            var_a2 = *(int *)(((rand() % (int) M2C_FIELD(arg0, int *, 0x38)) * 4) + M2C_FIELD(arg0, int *, 0x18));
+            var_a3 = (int)&arg0->m_unk0C;
+            var_a2 = ((int *)arg0->m_unk18)[rand() % (int) arg0->m_unk38];
             goto block_21;
         case 3:
         case 9:
-            temp_v0_6 = M2C_FIELD(arg0, int *, 0x3C) - 1;
-            M2C_FIELD(arg0, int *, 0x3C) = temp_v0_6;
+            temp_v0_6 = arg0->m_unk3C - 1;
+            arg0->m_unk3C = temp_v0_6;
             if (temp_v0_6 <= 0) {
-                M2C_FIELD(arg0, int *, 0x3C) = (int) M2C_FIELD(arg0, int *, 0x38);
+                arg0->m_unk3C = (int) arg0->m_unk38;
             }
             goto block_20;
         case 4:
@@ -1616,47 +1616,47 @@ block_20:
         case 10:
         case 11:
             if (temp_a0 & 4) {
-                var_f12 = M2C_FIELD(arg0, float *, 0x44) * 0.016666666f;
+                var_f12 = arg0->m_unk44 * 0.016666666f;
                 goto block_28;
             }
-            temp_v0_7 = sFind((int)&D_007812C0, M2C_FIELD(arg0, int *, 0x18), sGet(M2C_FIELD(arg0, int *, 8)));
+            temp_v0_7 = sFind((int)&D_007812C0, arg0->m_unk18, sGet(arg0->m_oid));
             if (temp_v0_7 != -1) {
-                if (func_001E7D7C(&D_007A3D80, *(int *)M2C_FIELD(arg0, int *, 0x10)) != 0) {
-                    func_001E7724(&D_007A3D80, *(int *)M2C_FIELD(arg0, int *, 0x10));
+                if (func_001E7D7C(&D_007A3D80, *arg0->m_taskSlot) != 0) {
+                    func_001E7724(&D_007A3D80, *arg0->m_taskSlot);
                 }
-                if (sFind((int)&D_007812C0, M2C_FIELD(arg0, int *, 8), sGet(M2C_FIELD(arg0, int *, 8))) == temp_v0_7) {
-                    if (sFind((int)&D_007812C0, M2C_FIELD(arg0, int *, 8), sGet(M2C_FIELD(arg0, int *, 8))) == temp_v0_7) {
-                        if (M2C_FIELD(arg0, int *, 0x30) < 6) {
+                if (sFind((int)&D_007812C0, arg0->m_oid, sGet(arg0->m_oid)) == temp_v0_7) {
+                    if (sFind((int)&D_007812C0, arg0->m_oid, sGet(arg0->m_oid)) == temp_v0_7) {
+                        if (arg0->m_unk30 < 6) {
                             var_s0_2 = (int)operator new(0xC0);
-                            sMove(var_s0_2, M2C_FIELD(arg0, int *, 8), 3, M2C_FIELD(arg0, int *, 0x18), M2C_FIELD(arg0, int *, 0x40), 1.0f, M2C_FIELD(arg0, float *, 0x44));
+                            sMove(var_s0_2, arg0->m_oid, 3, arg0->m_unk18, arg0->m_unk40, 1.0f, arg0->m_unk44);
                         } else {
                             var_s0_2 = (int)operator new(0xC0);
-                            sMove(var_s0_2, M2C_FIELD(arg0, int *, 8), 0xB, M2C_FIELD(arg0, int *, 0x18), M2C_FIELD(arg0, int *, 0x40), 1.0f, M2C_FIELD(arg0, float *, 0x44));
+                            sMove(var_s0_2, arg0->m_oid, 0xB, arg0->m_unk18, arg0->m_unk40, 1.0f, arg0->m_unk44);
                         }
                     } else {
                         var_s0_2 = (int)operator new(0x2C0);
-                        sCreate(var_s0_2, M2C_FIELD(arg0, int *, 8), temp_v0_7, arg0 + 0xC, M2C_FIELD(arg0, int *, 0x40), temp_s4, 0x20, M2C_FIELD(arg0, float *, 0x2C), M2C_FIELD(arg0, float *, 0x44));
+                        sCreate(var_s0_2, arg0->m_oid, temp_v0_7, (int)&arg0->m_unk0C, arg0->m_unk40, temp_s4, 0x20, arg0->m_unk2C, arg0->m_unk44);
                     }
-                    func_001E71FC(&D_007A3D80, 1, -1, 1, 0, reinterpret_cast<CmnITask *>(var_s0_2), 0, reinterpret_cast<int *>(M2C_FIELD(arg0, int *, 0x10)), 0x11);
+                    func_001E71FC(&D_007A3D80, 1, -1, 1, 0, reinterpret_cast<CmnITask *>(var_s0_2), 0, arg0->m_taskSlot, 0x11);
                 } else {
                     temp_v0_8 = (int)operator new(0x2C0);
-                    sCreate(temp_v0_8, M2C_FIELD(arg0, int *, 8), temp_v0_7, arg0 + 0xC, M2C_FIELD(arg0, int *, 0x40), temp_s4, 0x20, M2C_FIELD(arg0, float *, 0x2C), M2C_FIELD(arg0, float *, 0x44));
-                    func_001E71FC(&D_007A3D80, 1, -1, 1, 0, reinterpret_cast<CmnITask *>(temp_v0_8), 0, reinterpret_cast<int *>(M2C_FIELD(arg0, int *, 0x10)), 0x11);
+                    sCreate(temp_v0_8, arg0->m_oid, temp_v0_7, (int)&arg0->m_unk0C, arg0->m_unk40, temp_s4, 0x20, arg0->m_unk2C, arg0->m_unk44);
+                    func_001E71FC(&D_007A3D80, 1, -1, 1, 0, reinterpret_cast<CmnITask *>(temp_v0_8), 0, arg0->m_taskSlot, 0x11);
                 }
-                M2C_FIELD(arg0, int *, 0xC) = 0;
+                arg0->m_unk0C = 0;
             } else {
-                var_f12 = M2C_FIELD(arg0, float *, 0x44) * 0.016666666f;
+                var_f12 = arg0->m_unk44 * 0.016666666f;
 block_28:
-                func_001F59B4(M2C_FIELD(arg0, int *, 8), 1, -1, 0x100, 0, var_f12, 32769.0f);
-                M2C_FIELD(arg0, int *, 0x3C) = 0x3C;
-                M2C_FIELD(arg0, int *, 0x38) = 0x3C;
-                M2C_FIELD(arg0, int *, 0xC) = (int) ((M2C_FIELD(arg0, int *, 0xC) & ~4) | 8);
+                func_001F59B4(arg0->m_oid, 1, -1, 0x100, 0, var_f12, 32769.0f);
+                arg0->m_unk3C = 0x3C;
+                arg0->m_unk38 = 0x3C;
+                arg0->m_unk0C = (int) ((arg0->m_unk0C & ~4) | 8);
             }
-            temp_v1_2 = M2C_FIELD(arg0, int *, 0x30);
+            temp_v1_2 = arg0->m_unk30;
             if ((temp_v1_2 == 5) || (temp_v1_2 == 0xB)) {
-                var_v0 = M2C_FIELD(arg0, int *, 0xC) | 8;
+                var_v0 = arg0->m_unk0C | 8;
 block_43:
-                M2C_FIELD(arg0, int *, 0xC) = var_v0;
+                arg0->m_unk0C = var_v0;
             }
             /* Duplicate return node #45. Try simplifying control flow for better match */
             return 0;
