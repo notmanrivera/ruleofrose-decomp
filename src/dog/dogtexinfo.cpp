@@ -14,8 +14,8 @@ void utlStrCopy(char *theDest, int theSize, const char *theSrc);
 int utlIsTcc(const char *theName);
 
 // utl/utltm2 (names ours).
-extern "C" int func_00104E1C(void *theTM2);                 // the TM2's size
-extern "C" void func_0010559C(void *theTM2, int theA, int theB, int theC);
+#include "utl/utltm2.h"
+// func_00104E1C and func_0010559C (one line here keeps the __LINE__s below).
 
 
 
@@ -495,9 +495,9 @@ int DogTexInfo::loadTM2(const char *theTexName, void *theTM2, int theFlags, int 
 
 
     if (theFlags) {
-        int size = func_00104E1C(theTM2);
+        int size = func_00104E1C((Tm2Header *)theTM2);
         void *p;
-        if (func_00104E1C(theTM2) == 0) {
+        if (func_00104E1C((Tm2Header *)theTM2) == 0) {
             p = D_006E9800.alloc(size, __FILE__, __LINE__, place, 0);
         } else {
 
@@ -670,7 +670,7 @@ int DogTexInfo::loadPack(BedPfh *thePfh, tag_I3rRoot_s *theI3r, int theFlags, in
             if (i >= numtex) {
                 return -3;
             }
-            void *tm2 = thePfh->getFileTop(i);
+            Tm2Header *tm2 = (Tm2Header *)thePfh->getFileTop(i);
             if (theTint) {
                 func_0010559C(tm2, m_unk14, m_unk18, m_unk1C);
             }
@@ -681,7 +681,7 @@ int DogTexInfo::loadPack(BedPfh *thePfh, tag_I3rRoot_s *theI3r, int theFlags, in
     } else {
         for (i = 0; i < numtex; i++) {
             name = names[i];
-            void *tm2 = thePfh->getFileTop(i);
+            Tm2Header *tm2 = (Tm2Header *)thePfh->getFileTop(i);
             if (theTint) {
                 func_0010559C(tm2, m_unk14, m_unk18, m_unk1C);
             }

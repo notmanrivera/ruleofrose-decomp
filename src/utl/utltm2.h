@@ -36,4 +36,12 @@ struct Tm2MipMapHeader {
     unsigned int ImageSizes[7];
 };
 
+// utl/utltm2.cpp: the file's size (the offset after its last picture), and
+// tinting its first picture and palette by theR, theG, theB.
+// (C++ only: mw/i3d.cpp, which is C, includes this header too.)
+#ifdef __cplusplus
+extern "C" int func_00104E1C(Tm2Header *h);
+extern "C" void func_0010559C(Tm2Header *h, int theR, int theG, int theB);
+#endif
+
 #endif
