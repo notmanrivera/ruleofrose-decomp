@@ -84,6 +84,7 @@ public:
     virtual void term();
     virtual ~TskMoveTypeGen();
 };
+STATIC_ASSERT(sizeof(TskMoveTypeGen) == 0xC0, TskMoveTypeGen_size);
 
 // sizeof 0x80 (__builtin_new)
 class TskMoveTypeRound : public CmnITask {
@@ -113,6 +114,7 @@ public:
     virtual void term();
     virtual ~TskMoveTypeRound();
 };
+STATIC_ASSERT(sizeof(TskMoveTypeRound) == 0x80, TskMoveTypeRound_size);
 
 // sizeof 0xC0 (__builtin_new)
 class TskMovePointPath : public CmnITask {
@@ -150,6 +152,7 @@ public:
     virtual void term();
     virtual ~TskMovePointPath();
 };
+STATIC_ASSERT(sizeof(TskMovePointPath) == 0xC0, TskMovePointPath_size);
 
 // sizeof 0x2C0 (__builtin_new)
 class TskMoveSectaFindPath : public CmnITask {
@@ -190,6 +193,7 @@ public:
     virtual void term();
     virtual ~TskMoveSectaFindPath();
 };
+STATIC_ASSERT(sizeof(TskMoveSectaFindPath) == 0x2C0, TskMoveSectaFindPath_size);
 
 // sizeof 0x80 (__builtin_new)
 class TskMoveSecta : public CmnITask {
@@ -217,6 +221,7 @@ public:
     virtual void term();
     virtual ~TskMoveSecta();
 };
+STATIC_ASSERT(sizeof(TskMoveSecta) == 0x80, TskMoveSecta_size);
 
 // sizeof 0x40
 class TskMoveAdj : public CmnITask {
@@ -284,6 +289,7 @@ public:
     virtual void term();
     virtual ~TskMovePhysic();
 };
+STATIC_ASSERT(sizeof(TskMovePhysic) == 0x80, TskMovePhysic_size);
 
 // sizeof 0xC0 (__builtin_new)
 class TskAvoidMove : public CmnITask {
@@ -319,6 +325,7 @@ public:
     virtual void term();
     virtual ~TskAvoidMove();
 };
+STATIC_ASSERT(sizeof(TskAvoidMove) == 0xC0, TskAvoidMove_size);
 
 // sizeof 0x80 (__builtin_new)
 class TskChrRot : public CmnITask {
@@ -347,6 +354,7 @@ public:
     virtual void term();
     virtual ~TskChrRot();
 };
+STATIC_ASSERT(sizeof(TskChrRot) == 0x80, TskChrRot_size);
 
 // sizeof 0x80 (__builtin_new)
 class TskFrameFunc : public CmnITask {
@@ -371,6 +379,7 @@ public:
     virtual void term();
     virtual ~TskFrameFunc();
 };
+STATIC_ASSERT(sizeof(TskFrameFunc) == 0x80, TskFrameFunc_size);
 
 // sizeof 0x40 (__builtin_new in unk/TskCamera)
 class TskGenFrameFunc : public CmnITask {
@@ -386,6 +395,7 @@ public:
     virtual void term() {}
     virtual ~TskGenFrameFunc();
 };
+STATIC_ASSERT(sizeof(TskGenFrameFunc) == 0x40, TskGenFrameFunc_size);
 
 // sizeof 0x80 (__builtin_new)
 class TskSysFunc : public CmnITask {
@@ -406,6 +416,7 @@ public:
     virtual void term();
     virtual ~TskSysFunc();
 };
+STATIC_ASSERT(sizeof(TskSysFunc) == 0x80, TskSysFunc_size);
 
 // sizeof 0x80 (__builtin_new in system/sysnowloading, unk/TskMsgMan)
 class TskMovie : public CmnITask {
@@ -425,6 +436,7 @@ public:
 
     int ret_step() { return m_step; }
 };
+STATIC_ASSERT(sizeof(TskMovie) == 0x80, TskMovie_size);
 
 // sizeof 0x80 (__builtin_new)
 class TskSeqEvent : public CmnITask {
@@ -453,6 +465,7 @@ public:
 
     void set_col_scale_dist(float theDist) { m_colScaleDist = theDist; }
 };
+STATIC_ASSERT(sizeof(TskSeqEvent) == 0x80, TskSeqEvent_size);
 
 // sizeof 0x9C0 (__builtin_new in game/gamman)
 class TskMsgMan : public CmnITask {
@@ -477,6 +490,7 @@ public:
     virtual void term();
     virtual ~TskMsgMan();
 };
+STATIC_ASSERT(sizeof(TskMsgMan) == 0x9C0, TskMsgMan_size);
 
 // sizeof 0x40 (__builtin_new in system/sysnowloading)
 class TskAttach : public CmnITask {
@@ -492,6 +506,7 @@ public:
     virtual void term();
     virtual ~TskAttach();
 };
+STATIC_ASSERT(sizeof(TskAttach) == 0x40, TskAttach_size);
 
 extern "C" void func_001F0E90(unsigned int, float, int);
 extern "C" void func_001F10A4(unsigned int, float, int);
