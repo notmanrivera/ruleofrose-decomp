@@ -56,8 +56,8 @@ extern char D_0029A180[];
 extern MnuRpkEntry D_00299C60[];
 extern int D_002999D8;
 extern int D_00299B90;
-extern int D_00299990;
-extern int D_002999B0;
+extern int D_00299990[];
+extern int D_002999B0[];
 extern const char D_002F7A18[];
 extern MnuRpkEntry D_0029A340[];
 extern BedMemory D_006E9800;
@@ -963,7 +963,7 @@ extern "C" int func_001913C4(S2dBg *arg0, int arg1, const char *arg2)
 
 extern "C" void func_0019143C(S2dBg *arg0, int arg1, int arg2)
 {
-    func_0018F1F4(&arg0->m_rpk, arg1, 1, arg2, 0, -1, &D_002999B0, &D_00299990);
+    func_0018F1F4(&arg0->m_rpk, arg1, 1, arg2, 0, -1, D_002999B0, D_00299990);
 }
 
 extern "C" void func_00191478(S2dBg *arg0, int arg1, int arg2)

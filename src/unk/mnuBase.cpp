@@ -62,14 +62,12 @@ extern int D_0029A388;
 extern MnuRpkInitEnt D_0029B7F8[];
 extern int D_0029BD28;
 extern MnuRpkInitEnt D_0029BF10[];
-extern int D_00299990;
 extern int D_0029BB70[14];
 extern "C" void func_00181150(RxMpegPlayer *);
 extern "C" int func_00181644(RxMpegPlayer *);
 extern "C" int func_001816B0(RxMpegPlayer *);
 extern "C" int func_0018173C(RxMpegPlayer *);
 extern "C" int func_0018176C(RxMpegPlayer *);
-extern int D_002999B0;
 extern MnuRpkEntry D_0029BCF8[];
 extern RxMpegPlayer D_007B40C0;
 
@@ -233,7 +231,7 @@ extern "C" int func_00191938(S2dMes *arg0)
         MnuRpk *rpk = &mes->m_rpk;
         rpk->m_sprTbl[2].m_basePos[0] = 0x9C0;
         rpk->m_sprTbl[2].m_basePos[1] = 0x17C0;
-        func_0018F338(rpk, 2, mes->m_unk94C, &D_002999B0, &D_00299990);
+        func_0018F338(rpk, 2, mes->m_unk94C, D_002999B0, D_00299990);
         break;
     }
     case 6:
@@ -243,7 +241,7 @@ extern "C" int func_00191938(S2dMes *arg0)
         break;
     case 15:
         mes->m_unk940 = 0;
-        func_0018F520(&mes->m_rpk, 2, mes->m_unk94C, &D_002999B0, &D_00299990);
+        func_0018F520(&mes->m_rpk, 2, mes->m_unk94C, D_002999B0, D_00299990);
         func_0013511C(&mes->m_system->m_scene, mes->m_unk948, mes->m_unk94C, 0, 0x80);
         mes->m_unk40 = 0xE;
         break;
@@ -368,7 +366,7 @@ extern "C" int func_00191E04(S2dMes *arg0, int arg1, int arg2)
 
     var_v0 = 0;
     if (arg1 < 0xE) {
-        func_0018D7EC(&arg0->m_rpk, D_0029BB70[arg1], 1, arg2, &D_002999B0, &D_00299990);
+        func_0018D7EC(&arg0->m_rpk, D_0029BB70[arg1], 1, arg2, D_002999B0, D_00299990);
         var_v0 = 1;
     }
     return var_v0;
@@ -387,7 +385,7 @@ extern "C" int func_00191E58(S2dMes *arg0, int arg1, int arg2)
     entry = D_0029BB70[arg1];
     idx = entry;
     if (sub->m_sprTbl[idx].m_vis10 != 0) {
-        func_0018F520(sub, entry, arg2, &D_002999B0, &D_00299990);
+        func_0018F520(sub, entry, arg2, D_002999B0, D_00299990);
     }
     return 1;
 }

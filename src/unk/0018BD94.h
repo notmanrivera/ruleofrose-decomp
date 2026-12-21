@@ -94,4 +94,9 @@ static inline void applyAnimationIds(MnuRpk *arg0, int arg1, const int &sprite, 
     arg0->m_sprTbl[arg1].m_vis10 = 1;
 }
 
+// The two colour tables the menus hand to func_0018D7EC and func_0018F1F4
+// as their last two arguments.
+extern int D_002999B0[];
+extern int D_00299990[];
+
 #endif

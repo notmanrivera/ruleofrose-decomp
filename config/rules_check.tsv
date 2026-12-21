@@ -39,7 +39,7 @@ msg/msgman	0	1	0
 mw/i3d	3	0	0
 sequence/sequence	0	5	0
 snd/sndman	0	2	0
-spr/sprtexture	0	7	0
+spr/sprtexture	0	5	0
 system/sysnowloading	0	4	0
 task/tsk_scene	0	4	0
 unk/001056E8	1	0	0
@@ -48,8 +48,8 @@ unk/0010F3A4	2	0	0
 unk/0013E2EC	2	1	0
 unk/00166AD0	17	7	0
 unk/001693A4	0	1	0
-unk/0018BD94	1	2	3
-unk/001A6830	1	10	0
+unk/0018BD94	1	0	0
+unk/001A6830	1	8	0
 unk/001B64C4	0	2	0
 unk/001BE2CC	4	4	0
 unk/001D1BEC	0	5	0
@@ -91,6 +91,6 @@ unk/TskEnemyTurn	4	4	0
 unk/TskMsgMan	0	20	0
 unk/TskMtnMove	1	1	0
 unk/WrdSrv	4	3	0
-unk/mnuBase	2	6	0
+unk/mnuBase	2	4	0
 utl/utlbtl	0	4	0
 utl/utlgame	4	11	0

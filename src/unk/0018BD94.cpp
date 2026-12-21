@@ -14,8 +14,6 @@
 
 extern FntDataHdr *D_006E93D4;
 extern int D_007A34D4;
-extern int D_00299990[];
-extern int D_002999B0[];
 extern "C" {
 void func_001D3AC8(GamMan *, int);
 int func_001BEF24(FntCanvas *, int, int, int, int);
@@ -301,12 +299,12 @@ extern "C" int func_0018C794(MnuRpk *arg0, int arg1, int arg2)
 {
     MnuSprElem *p = &arg0->m_sprTbl[arg1];
     MnuMotionTrack *q = &p->m_motionTracks[p->m_motion];
-    int new_var;
+    int step;
     if (arg2 >= q->m_count) return 1;
     p->m_step = arg2;
-    new_var = arg2;
+    step = arg2;
     MnuMotionKey *frame = q->m_keys;
-    frame += new_var;
+    frame += step;
     p->m_frames = frame->m_frames;
     func_0018D08C(arg0, p);
     return 0;
