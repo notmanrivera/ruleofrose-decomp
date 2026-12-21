@@ -1747,10 +1747,6 @@ extern "C" void func_0019B7F4(MnuStock *stock)
 INCLUDE_ASM("asm/nonmatchings/unk/MnuDiary", func_0019B7F4);
 #endif
 
-// NON_MATCHING: 9/81 differ, 12 edits: the constant 4 kept for m_max[page] is
-// set after i = 0 in the game, the slot address adds the other way round, and
-// the else branch sets up the second call's arguments in another order.
-#ifdef NON_MATCHING
 extern "C" void func_0019DCBC(MnuStock *, int, int, int);
 extern "C" void func_0019BD6C(MnuStock *self)
 {
@@ -1768,34 +1764,20 @@ extern "C" void func_0019BD6C(MnuStock *self)
         }
     }
 
-    register int i PS2_REG("$18") = 0;
-    if (self->m_max[page] > 0) {
-        register int nextIndex PS2_REG("$20") = index + 1;
-        do {
-            int nextRow = i + 1;
-            register int *slot PS2_REG("$16");
-            if (i == 0) {
-                slot = &self->m_unk10C4[0];
-                index = nextIndex;
-                func_0019DBC8(self, *slot, 0);
-                func_0019DCBC(self, *slot + 9, 0, 0);
-            } else {
-                slot = &self->m_unk10C4[i];
-                func_0019DBC8(self, *slot, index);
-                int oldIndex = index;
-                index = nextIndex;
-                func_0019DCBC(self, *slot + 9, i, oldIndex);
-            }
-            i = nextRow;
-            nextIndex = index + 1;
-        } while (i < self->m_max[page]);
+    for (int i = 0; i < self->m_max[page]; i++) {
+        if (i == 0) {
+            func_0019DBC8(self, self->m_unk10C4[i], 0);
+            func_0019DCBC(self, self->m_unk10C4[i] + 9, 0, 0);
+            index++;
+        } else {
+            func_0019DBC8(self, self->m_unk10C4[i], index);
+            func_0019DCBC(self, self->m_unk10C4[i] + 9, i, index);
+            index++;
+        }
     }
 
     func_0019B384(self, -2);
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/unk/MnuDiary", func_0019BD6C);
-#endif
 
 extern "C" int func_0019BEB0(MnuStock *arg0, int arg1, int arg2) {
     int ret = 0;
