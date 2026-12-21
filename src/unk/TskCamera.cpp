@@ -92,7 +92,6 @@ struct TskCameraParam1 {
 };
 
 extern "C" void func_001C7210(GamMan *, unsigned int, unsigned short, int);
-extern "C" void func_001CFE78(GamMan *, unsigned int, float *);
 extern "C" float func_00133454(MagScene *, DogModelHit *, DogVector *, DogVector *, int);
 extern "C" float func_0026CB00(float, float);
 

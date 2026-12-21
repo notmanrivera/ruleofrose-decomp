@@ -77,7 +77,7 @@ extern "C" void func_001E4458(GamSndMan *, char *, void *, int);
 void heapFree(void *);
 extern "C" void func_001C8598(GamMan *, unsigned short, int);
 extern "C" void func_001C845C(GamMan *);
-extern "C" unsigned int func_001F6578(unsigned short, float *, float *);
+extern "C" unsigned int func_001F6578(unsigned short, float *, float *);   // unk/DisplayMessage.h
 extern "C" int func_001C8508(GamMan *, unsigned short);
 extern "C" void func_001C772C(GamMan *, unsigned short, int);
 struct GamColliQuad {
@@ -1168,7 +1168,6 @@ INCLUDE_ASM("asm/nonmatchings/game/gamman", func_001C3A48);
 
 extern "C" void func_001CB520(GamMan *, float *);
 extern "C" void func_001CB57C(GamMan *, float *);
-extern "C" void func_001CFE78(GamMan *, unsigned int, float *);
 
 // Map entry positions. An area of -1 ends the table.
 struct GamMapEntryPoint {

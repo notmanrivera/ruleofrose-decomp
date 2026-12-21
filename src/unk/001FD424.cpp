@@ -1,6 +1,7 @@
 #include "include_asm.h"
 #include "unk/TskEnemyMove.h"
 #include "unk/EffMan.h"
+#include "unk/DisplayMessage.h"
 
 extern float D_002FF230[];
 extern float D_002FF240[];

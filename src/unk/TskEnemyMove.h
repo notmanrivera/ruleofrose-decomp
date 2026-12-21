@@ -130,7 +130,6 @@ int func_00180CA8(SndMan *, int);
 void func_00180EA8(SndMan *, int);
 
 // GamMan / ObjStat / ACHRstat / GamUnqMan.
-void func_001CFE78(GamMan *, unsigned int, float *);
 void func_001D1C80(GamMan *, unsigned int, int, void *);
 float func_001D4A3C(GamMan *, unsigned int, int);
 float func_001D4AEC(GamMan *, unsigned int, int);
@@ -142,7 +141,6 @@ void func_001DA740(ACHRstat *, int, void *);
 void func_001EEAEC(void *, unsigned int, void *);
 int func_001F5410(unsigned int, unsigned int, const char *, float);
 int func_001F5BDC(unsigned int, int, int, int, int, float, float);
-unsigned int func_001F6578(unsigned short, float *, float *);
 void func_001F97C8(int, int);
 int func_001FAC60(unsigned int, unsigned int, int, int, int, unsigned int, int);
 int func_001FBB04(TskEnemyAct *);

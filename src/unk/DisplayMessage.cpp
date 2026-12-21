@@ -225,7 +225,7 @@ extern "C" void func_001F6308(int arg0, int arg1, int arg2, int arg3, unsigned i
 extern "C" void func_001F6570(void) {
 }
 
-extern "C" int func_001F6578(unsigned short arg0, int arg1, int arg2)
+extern "C" unsigned int func_001F6578(unsigned short arg0, float *thePos, float *theRot)
 {
     unsigned short sp0;
     int sp4;
@@ -241,16 +241,16 @@ extern "C" int func_001F6578(unsigned short arg0, int arg1, int arg2)
         ret = 0;
         func_001CC250(&D_007812C0, -1, 0, arg0, 0, 0);
     }
-    if (arg1 != 0) {
-        func_001CFBE4(&D_007812C0, ret, (float *)arg1);
+    if (thePos != 0) {
+        func_001CFBE4(&D_007812C0, ret, thePos);
     }
-    if (arg2 != 0) {
-        func_001CFE78(&D_007812C0, ret, arg2);
+    if (theRot != 0) {
+        func_001CFE78(&D_007812C0, ret, theRot);
     }
     return ret;
 }
 
-extern "C" int func_001F6694(unsigned short arg0, int arg1, int arg2, int arg3)
+extern "C" int func_001F6694(unsigned short arg0, int arg1, float *thePos, float *theRot)
 {
     int type = -1;
     int model;
@@ -278,24 +278,24 @@ extern "C" int func_001F6694(unsigned short arg0, int arg1, int arg2, int arg3)
     }
     int r = func_001C6FE0(&D_007812C0, type, arg1, -1);
     func_001CC250(&D_007812C0, model, r, (unsigned short)arg1, 0, 0);
-    if (arg2 != 0) {
-        func_001CFBE4(&D_007812C0, r, (float *)arg2);
+    if (thePos != 0) {
+        func_001CFBE4(&D_007812C0, r, thePos);
     }
-    if (arg3 != 0) {
-        func_001CFE78(&D_007812C0, r, arg3);
+    if (theRot != 0) {
+        func_001CFE78(&D_007812C0, r, theRot);
     }
     return r;
 }
 
-extern "C" int func_001F67A0(int arg0, int arg1, short arg2, float fparg0)
+extern "C" int func_001F67A0(float *thePos, float *theRot, short arg2, float fparg0)
 {
     int r = func_001C6FE0(&D_007812C0, 2, 6, -1);
     func_001CC250(&D_007812C0, -1, r, 0xFFFF, 0, 0);
-    if (arg0 != 0) {
-        func_001CFBE4(&D_007812C0, r, (float *)arg0);
+    if (thePos != 0) {
+        func_001CFBE4(&D_007812C0, r, thePos);
     }
-    if (arg1 != 0) {
-        func_001CFE78(&D_007812C0, r, arg1);
+    if (theRot != 0) {
+        func_001CFE78(&D_007812C0, r, theRot);
     }
     func_001D1D5C(&D_007812C0, r, 0x32, &arg2);
     func_001D1D5C(&D_007812C0, r, 0x33, &fparg0);

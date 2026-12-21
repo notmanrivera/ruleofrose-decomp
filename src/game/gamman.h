@@ -413,6 +413,7 @@ extern "C" int func_001CBF4C(GamMan *self, unsigned int oid);
 extern "C" void func_001CD224(GamMan *self);
 extern "C" float func_001CFB48(GamMan *self, unsigned int oid, unsigned int other);
 extern "C" int func_001CFBE4(GamMan *self, unsigned int oid, float *pos);
+extern "C" void func_001CFE78(GamMan *self, unsigned int oid, float *rotation);
 extern "C" void func_001CFDA4(GamMan *self, unsigned int oid, int);
 extern "C" void func_001CFE1C(GamMan *self, unsigned int oid);
 extern "C" void func_001D024C(GamMan *self, unsigned int oid, float angle);

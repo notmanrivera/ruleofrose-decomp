@@ -40,7 +40,6 @@ float func_00217F10(float, float);
 void func_001331F4(MagScene *, int, int, int, int, int, float);
 int func_001CA72C(GamMan *, int, int, int, int, int, int, int);
 void func_001CC250(GamMan *, int, int, int, int, int);
-void func_001CFE78(GamMan *, int, int);
 void func_001D1D5C(GamMan *, int, int, void *);
 int func_001D5A0C(GamMan *, float *, unsigned int, int, int, void *);
 int func_001D8ADC(ACHRstat *, float *);
@@ -58,5 +57,8 @@ void __14DisplayMessage(DisplayMessage *);
 
 // Moves thePos (x, y, z) theDist along the ground at yaw theAngle.
 void vecMoveByYaw(float *thePos, float theAngle, float theDist);
+
+// Puts the object theUid names in the world at thePos facing theRot (either may be null) and returns its object id.
+extern "C" unsigned int func_001F6578(unsigned short theUid, float *thePos, float *theRot);
 
 #endif
