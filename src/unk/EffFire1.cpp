@@ -361,9 +361,9 @@ extern "C" int liveExec__8EffFire2(EffFire2 *arg0)
 
 extern "C" void renderMain__8EffFire2PQ24Eff011RENDERPARAMPC20tag_I3dPacketEntry_sP17tag_I3dUnion128_t(EffFire2 *arg0, EffRenderParam *arg1, I3dRenderNode *arg2, unsigned long long *arg3)
 {
-    unsigned long long *s0 = func_0021B5A0(func_0021B550_i32(arg3, 0x42, 0x44), (const I3dRenderStage *)arg1->m_unk08);
+    unsigned long long *s0 = func_0021B5A0(func_0021B550_i32(arg3, 0x42, 0x44), arg1->m_unk08);
     s0 = func_0021B4F8(s0, func_0021B260(arg2, 0));
-    unsigned long long *s1 = func_0021E5A0(s0, (I3dRenderStage *)arg1->m_unk08, 1);
+    unsigned long long *s1 = func_0021E5A0(s0, arg1->m_unk08, 1);
     unsigned int idx = (arg0->m_tick >> 2) & 3;
     unsigned int row = idx / 2;
     unsigned int col = idx - row * 2;

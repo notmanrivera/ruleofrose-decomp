@@ -179,7 +179,7 @@ extern "C" void EffBreath2Prim__vfunc_08(EffBreath2Prim *arg0, EffRenderParam *a
     cam->transform();
     mat = cam->m_mat;
     color = *(EffVec4A8 *)&arg0->m_color;
-    pkt = func_0021B550(func_0021B5A0(pkt, (const I3dRenderStage *)arg1->m_unk08), 0x42, 0x44);
+    pkt = func_0021B550(func_0021B5A0(pkt, arg1->m_unk08), 0x42, 0x44);
     unsigned long long *cmd = func_0021B4F8(pkt, func_0021B260(arg2, 0));
     {
         EffVec4A8 tmp;
@@ -189,7 +189,7 @@ extern "C" void EffBreath2Prim__vfunc_08(EffBreath2Prim *arg0, EffRenderParam *a
         tmp.w = 1.0f;
         vec = tmp;
     }
-    pkt = func_0021E488(func_0021E5A0(cmd, (I3dRenderStage *)arg1->m_unk08, 1), &vec.x);
+    pkt = func_0021E488(func_0021E5A0(cmd, arg1->m_unk08, 1), &vec.x);
     {
         EffVec4A8 tmp;
         tmp.x = arg0->m_size;
@@ -269,11 +269,11 @@ extern "C" void renderMain__16EffBreath2GroundPQ24Eff011RENDERPARAMPC20tag_I3dPa
     unsigned long long *temp_v0;
 
     var_s4 = 0;
-    temp_s0 = func_0021B550(func_0021B5A0(arg3, (const I3dRenderStage *)arg1->m_unk08), 0x42, 0x44);
+    temp_s0 = func_0021B550(func_0021B5A0(arg3, arg1->m_unk08), 0x42, 0x44);
     temp_v0 = func_0021B550(func_0021B4F8(temp_s0, func_0021B260(arg2, 1)), 0x47, 0x51001);
-    int texture = arg1->m_unk08;
+    I3dRenderStage *texture = arg1->m_unk08;
     *(Bg8Pair *)&stack.sp0 = *(const Bg8Pair *)&D_002F2200;
-    temp_v0 = func_0021E488(func_0021E5A0(temp_v0, (I3dRenderStage *)texture, 1), (const float *)&stack);
+    temp_v0 = func_0021E488(func_0021E5A0(temp_v0, texture, 1), (const float *)&stack);
     stack.sp24 = arg1;
     stack.sp10 = arg0->m_parts;
     stack.sp28 = temp_v0;

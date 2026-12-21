@@ -8,7 +8,6 @@
 #include "mw/i3dbuild.h"
 int effRand();                        // unk/Eff0.cpp
 extern "C" void func_00237340(float (*)[4]);
-extern "C" int func_002268B0(int, float (*)[4]);
 struct Vec4_17BA54 { float v[4]; } ALIGNED(8);
 extern "C" SctCell *func_0017C994(SctLayer *, void *, SctCell *, float, float);
 extern "C" void func_0017E4D0(SctLayer *, int, int);
@@ -87,7 +86,7 @@ extern "C" void func_0017B918(const char *arg0, float *arg1, const float *arg2)
     }
 }
 
-extern "C" int func_0017BA54(const SctCell *arg0, const float *arg1, int arg2)
+extern "C" int func_0017BA54(const SctCell *arg0, const float *arg1, I3dViewState *arg2)
 {
     Vec4_17BA54 scale = { { 1.0f, 1.0f, 1.0f, 1.0f } };
     float mat[4][4];

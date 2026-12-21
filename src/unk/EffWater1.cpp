@@ -90,13 +90,12 @@ struct Stack8E68 {
     short unk14;
 };
 
-extern "C" int func_00223290(int);
 extern "C" void __4Eff0(Eff0 *);      // unk/Eff0.cpp
 extern "C" void func_0017A410(EffCloud1 *);
 struct SctCell;
 extern "C" void func_0017B7CC(const float *, float *, const float *);
 extern "C" void func_0017B918(const char *, float *, const float *);
-extern "C" int func_0017BA54(const SctCell *, const float *, int);
+extern "C" int func_0017BA54(const SctCell *, const float *, I3dViewState *);
 extern "C" unsigned long long *func_0017BB50(EffWater3 *, unsigned long long *, EffWater3Entry *);
 struct MfArg1;
 extern "C" void func_00178EEC(EffMuzzleFlash1 *, MfArg1 *);
@@ -230,10 +229,10 @@ extern "C" void renderMain__15EffMuzzleFlash1PQ24Eff011RENDERPARAMPC20tag_I3dPac
     unsigned long long *x;
     unsigned long long *t;
 
-    t = func_0021B5A0(arg3, (const I3dRenderStage *)arg1->m_unk08);
-    I3dRenderStage *q = (I3dRenderStage *)arg1->m_unk08;
+    t = func_0021B5A0(arg3, arg1->m_unk08);
+    I3dRenderStage *q = arg1->m_unk08;
     v = D_002F2E70;
-    x = func_0021E488(func_0021E5A0(t, (I3dRenderStage *)q, 1), (const float *)&v);
+    x = func_0021E488(func_0021E5A0(t, q, 1), (const float *)&v);
     long long lo = ((long long *)&arg0->m_pos)[0];
     long long hi = ((long long *)&arg0->m_pos)[1];
     ((long long *)&v)[0] = lo;
@@ -610,9 +609,9 @@ extern "C" void EffSteam1Prim__vfunc_08(EffSteam1Prim *arg0, EffRenderParam *arg
 {
     EffVec4A8 v;
     EffMat4 mat;
-    unsigned long long *s0 = func_0021B5A0(func_0021B550_i32(arg3, 0x42, 0x44), (const I3dRenderStage *)arg1->m_unk08);
+    unsigned long long *s0 = func_0021B5A0(func_0021B550_i32(arg3, 0x42, 0x44), arg1->m_unk08);
     s0 = func_0021B4F8(s0, func_0021B260(arg2, 0));
-    I3dRenderStage *q = (I3dRenderStage *)arg1->m_unk08;
+    I3dRenderStage *q = arg1->m_unk08;
     v = D_002F2EB0;
     unsigned long long *s3 = func_0021E488(func_0021E5A0(s0, q, 1), &v.x);
     SteamCam *cam = (SteamCam *)(&D_00298E08->m_soundTransform);
@@ -737,7 +736,7 @@ extern "C" void EffSteam2Prim__vfunc_08(EffSteam2Prim *arg0, EffRenderParam *arg
     EffSteamQuad positions;
     EffSteamQuad texCoords;
 
-    unsigned long long *packet = func_0021B5A0(func_0021B550_i32(arg3, 0x42, 0x44), (const I3dRenderStage *)arg1->m_unk08);
+    unsigned long long *packet = func_0021B5A0(func_0021B550_i32(arg3, 0x42, 0x44), arg1->m_unk08);
     packet = func_0021B4F8(packet, func_0021B260(arg2, 0));
     DogEntityEx *cam = &D_00298E08->m_soundTransform;
     cam->transform();
@@ -915,11 +914,11 @@ extern "C" unsigned long long *EffCloud1__vfunc_08(EffCloud1 *arg0, EffRenderPar
     }
     EffVec4A8 v;
     EffMat4 mat;
-    arg3 = func_0021B5A0(func_0021B550_i32(arg3, 0x42, 0x44), (const I3dRenderStage *)arg1->m_unk08);
+    arg3 = func_0021B5A0(func_0021B550_i32(arg3, 0x42, 0x44), arg1->m_unk08);
     arg3 = func_0021B4F8(arg3, func_0021B260(arg2, 0));
-    I3dRenderStage *q = (I3dRenderStage *)arg1->m_unk08;
+    I3dRenderStage *q = arg1->m_unk08;
     v = D_002F2EB0;
-    arg3 = func_0021E488(func_0021E5A0(arg3, (I3dRenderStage *)q, 1), &v.x);
+    arg3 = func_0021E488(func_0021E5A0(arg3, q, 1), &v.x);
     DogEntityEx *cam = &D_00298E08->m_soundTransform;
     cam->transform();
     mat = *(EffMat4 *)cam->m_mat;
@@ -1437,14 +1436,14 @@ extern "C" int liveExec__9EffWater3(EffWater3 *arg0)
 
 extern "C" unsigned long long *renderMain__9EffWater3PQ24Eff011RENDERPARAMPC20tag_I3dPacketEntry_sP17tag_I3dUnion128_t(EffWater3 *arg0, EffRenderParam *arg1, I3dRenderNode *arg2, unsigned long long *arg3)
 {
-    int temp_s1;
+    I3dViewState *temp_s1;
     unsigned long long *var_s2;
     int var_s4;
     EffWater3Entry *var_s0;
 
     var_s4 = 0;
-    var_s2 = func_0021B5A0(func_0021B550_i32(arg3, 0x42, 0x44), (const I3dRenderStage *)arg1->m_unk08);
-    var_s2 = func_0021E5A0(func_0021B4F8(var_s2, func_0021B260(arg2, 0)), (I3dRenderStage *)arg1->m_unk08, 1);
+    var_s2 = func_0021B5A0(func_0021B550_i32(arg3, 0x42, 0x44), arg1->m_unk08);
+    var_s2 = func_0021E5A0(func_0021B4F8(var_s2, func_0021B260(arg2, 0)), arg1->m_unk08, 1);
     temp_s1 = func_00223290(arg1->m_unk08);
     var_s0 = arg0->m_entries;
     if (arg0->m_count > 0) {

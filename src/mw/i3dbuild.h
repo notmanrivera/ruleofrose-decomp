@@ -9,6 +9,10 @@
 struct tag_I3dRenderStage_s;
 typedef struct tag_I3dRenderStage_s I3dRenderStage;
 struct I3dRenderNode;
+struct I3dDraw;
+struct I3dLightState;
+struct I3dFogState;
+struct I3dViewState;
 typedef float I3dMatrix[4][4];
 typedef float I3dVector[4];
 
@@ -42,6 +46,29 @@ unsigned long long func_0021C940(unsigned long long low, int middle, unsigned lo
 void *func_0021DB40(void *thePacket, const I3dMatrix *theMatrix, int theCount,
                     const I3dVector *theTexCoords, const I3dVector *theColor,
                     const I3dVector *thePositions, const unsigned char *theFlags);
+
+// A render stage: a draw's packet lists at one depth, with the light, fog
+// and view state its packets use. func_00223298, func_00223378 and
+// func_002233E8 open one of a stage's packet lists (mw/i3d.cpp has them
+// return unsigned int; the game writes packets there); func_002232F0 and
+// func_00223398 close one at thePacketEnd.
+I3dRenderStage *func_0021F7E0(I3dDraw *theDraw, float theDepth);
+int func_00223228(I3dRenderStage *theStage, I3dRenderNode *theNode);
+int func_002232F0(I3dRenderStage *theStage, unsigned long long *thePacketEnd);
+// theLight comes from func_0021B148 (dog/doglightpool.h).
+int func_00223240(I3dRenderStage *theStage, I3dLightState *theLight);
+int func_00223250(I3dRenderStage *theStage, I3dFogState *theFog);
+int func_00223260(I3dRenderStage *theStage, I3dViewState *theView);
+I3dViewState *func_00223290(I3dRenderStage *theStage);
+unsigned long long *func_00223298(I3dRenderStage *theStage, float theDepth);
+unsigned long long *func_00223378(I3dRenderStage *theStage);
+int func_00223398(I3dRenderStage *theStage, unsigned long long *thePacketEnd);
+unsigned long long *func_002233E8(I3dRenderStage *theStage);
+I3dFogState *func_0021A158(I3dDraw *theDraw, const void *theFog);
+// Where the box theBox (a matrix that maps the unit cube) lies against the
+// view: the game's callers take 1 and 2 as visible.
+int func_002268B0(I3dViewState *theView, float (*theBox)[4]);
+I3dViewState *func_00226C58(I3dDraw *theDraw, const void *theView, float (*theViewMatrix)[4]);
 }
 
 #endif

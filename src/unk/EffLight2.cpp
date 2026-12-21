@@ -343,11 +343,11 @@ extern "C" unsigned long long *func_001733CC(EffFoot1Prim *self, EffRenderParam 
     EffVec4A8 v;
     EffMat4 mat;
     EffVec4A8 scale;
-    unsigned long long *s0 = func_0021B5A0(func_0021B550(arg3, 0x42, 0x44), (const I3dRenderStage *)arg1->m_unk08);
+    unsigned long long *s0 = func_0021B5A0(func_0021B550(arg3, 0x42, 0x44), arg1->m_unk08);
     s0 = func_0021B4F8(s0, func_0021B260(arg2, self->m_unk40));
-    int q = arg1->m_unk08;
+    I3dRenderStage *q = arg1->m_unk08;
     v = D_002F2760;
-    unsigned long long *s4 = func_0021E488(func_0021E5A0(s0, (I3dRenderStage *)q, 1), &v.x);
+    unsigned long long *s4 = func_0021E488(func_0021E5A0(s0, q, 1), &v.x);
     float f = (float)self->m_frame;
     DogEntityEx *cam = &((MagScene *)D_00298E08)->m_soundTransform;
     cam->transform();
@@ -563,7 +563,7 @@ extern "C" unsigned long long *renderMain__12EffFoot2PrimPQ24Eff011RENDERPARAMPC
     EffMat4 mat;
     EffVec4A8 color = D_002F27E0;
     EffVec4A8 vec;
-    unsigned long long *s2 = func_0021B550(func_0021B5A0(arg3, (const I3dRenderStage *)arg1->m_unk08), 0x42, 0x44);
+    unsigned long long *s2 = func_0021B550(func_0021B5A0(arg3, arg1->m_unk08), 0x42, 0x44);
     s2 = func_0021B550(func_0021B4F8(s2, func_0021B260(arg2, 0)), 0x47, 0x51001);
     float f20;
     if (self->m_unk24 & 0x10) {
@@ -578,7 +578,7 @@ extern "C" unsigned long long *renderMain__12EffFoot2PrimPQ24Eff011RENDERPARAMPC
     int idx = (self->m_unk24 & 0x10) << 4;
     vec.x = (float)idx * 0.015625f;
     vec.z = (float)(idx + 0x10) * 0.015625f;
-    s2 = func_0021E488(func_0021E5A0(s2, (I3dRenderStage *)arg1->m_unk08, 1), &vec.x);
+    s2 = func_0021E488(func_0021E5A0(s2, arg1->m_unk08, 1), &vec.x);
     vec.x = vec.z = vec.w = 0.0f;
     vec.y = 1.0f;
     func_0016FDA0(&mat, &vec);
@@ -1067,11 +1067,11 @@ extern "C" unsigned long long *EffLight1__vfunc_08(EffLight1 *self, EffRenderPar
     if ((self->m_flags & 0xC) == 4) {
         return ret;
     }
-    s3 = func_0021B5A0(func_0021B550((unsigned long long *)s3, 0x42, 0x48), (const I3dRenderStage *)arg1->m_unk08);
+    s3 = func_0021B5A0(func_0021B550((unsigned long long *)s3, 0x42, 0x48), arg1->m_unk08);
     s3 = func_0021B4F8((unsigned long long *)s3, func_0021B260(arg2, 0));
-    int q = arg1->m_unk08;
+    I3dRenderStage *q = arg1->m_unk08;
     EffVec4A8 vec = D_002F28C0;
-    s3 = func_0021E488(func_0021E5A0((unsigned long long *)s3, (I3dRenderStage *)q, 1), &vec.x);
+    s3 = func_0021E488(func_0021E5A0((unsigned long long *)s3, q, 1), &vec.x);
     DogEntityEx *cam = &((MagScene *)D_00298E08)->m_soundTransform;
     cam->transform();
     EffMat4 mat = *(EffMat4 *)cam->m_mat;
@@ -1179,11 +1179,11 @@ extern "C" void render__9EffLight2PQ24Eff011RENDERPARAM(EffLight2Render *self, E
 
 extern "C" unsigned long long *renderMain__9EffLight2PQ24Eff011RENDERPARAMPC20tag_I3dPacketEntry_sP17tag_I3dUnion128_t(EffLight2 *self, EffRenderParam *arg1, I3dRenderNode *arg2, unsigned long long *arg3)
 {
-    unsigned long long *s3 = func_0021B5A0(func_0021B550(arg3, 0x42, 0x48), (const I3dRenderStage *)arg1->m_unk08);
+    unsigned long long *s3 = func_0021B5A0(func_0021B550(arg3, 0x42, 0x48), arg1->m_unk08);
     s3 = func_0021B4F8(s3, func_0021B260(arg2, self->m_unk70));
-    int q = arg1->m_unk08;
+    I3dRenderStage *q = arg1->m_unk08;
     EffVec4A8 vec = D_002F28C0;
-    s3 = func_0021E488(func_0021E5A0(s3, (I3dRenderStage *)q, 1), &vec.x);
+    s3 = func_0021E488(func_0021E5A0(s3, q, 1), &vec.x);
     EffCamView *cam = (EffCamView *)(&D_00298E08->m_soundTransform);
     cam->transform();
     EffMat4 mat = cam->m_mat;
@@ -1432,12 +1432,12 @@ extern "C" unsigned long long *EffFindItem1__vfunc_08(EffFindItem1 *self, EffRen
             break;
         }
     }
-    unsigned long long *s3 = func_0021B5A0(func_0021B550((unsigned long long *)startPacket, 0x42, 0x48), (const I3dRenderStage *)arg1->m_unk08);
+    unsigned long long *s3 = func_0021B5A0(func_0021B550((unsigned long long *)startPacket, 0x42, 0x48), arg1->m_unk08);
     register const int *selected PS2_REG("$2") = &tbl2.m_values[i];
     s3 = func_0021B4F8((unsigned long long *)s3, func_0021B260(arg2, *selected));
-    int q = arg1->m_unk08;
+    I3dRenderStage *q = arg1->m_unk08;
     EffVec4A8 vec = D_002F28C0;
-    s3 = func_0021E488(func_0021E5A0((unsigned long long *)s3, (I3dRenderStage *)q, 1), &vec.x);
+    s3 = func_0021E488(func_0021E5A0((unsigned long long *)s3, q, 1), &vec.x);
     DogEntityEx *cam = &((MagScene *)D_00298E08)->m_soundTransform;
     cam->transform();
     EffMat4 mat;

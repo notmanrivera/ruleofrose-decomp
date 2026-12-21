@@ -13,6 +13,9 @@
 #ifndef UNK_EFF0_H
 #define UNK_EFF0_H
 
+struct tag_I3dRenderStage_s;
+typedef struct tag_I3dRenderStage_s I3dRenderStage;
+
 class MagScene;
 // The scene effects run in: EffMan sets it when it starts (and clears it
 // when it stops); effects read the camera, lights and EffMan through it.
@@ -39,9 +42,9 @@ struct EffMat4 {
 } __attribute__((aligned(8)));
 
 struct EffRenderParam {
-    int m_unk00;                        // +0x00
-    int m_unk04;                        // +0x04
-    int m_unk08;                        // +0x08
+    I3dRenderStage *m_unk00;            // +0x00
+    I3dRenderStage *m_unk04;            // +0x04
+    I3dRenderStage *m_unk08;            // +0x08 the stage the effect renders into
 };
 
 struct Eff0Arg {
