@@ -105,7 +105,7 @@ VU0/COP0 functions are in `notes/IMPOSSIBLE.md` instead.
 | 7 | `game/gamstat` | func_001D68A0 | sched: 14/1176 differ (7 edits, exact size 0x1260): empty stride-4 loop initial constant 0 | attempt.py: 4 tries without gain |
 | 7 | `mag/magscenecamera` | func_0013C664 | sched: 1.0f load (lui/mtc1 0x3F80) scheduled after m_y instead of before addu in pb==0 bra | attempt.py: 4 tries without gain |
 | 7 | `mag/magscenerender` | func_0013B870 | sched: 7 edits (8/274 instructions differ, exact 0x448 size and no relocation differences) | attempt.py: 12 tries; skipped by 2 |
-| 7 | `msg/msgman` | func_00184128 | bnel: game beql $s0,$v0 with lw $v0,0x40($s1) in the annul slot against our plain beq with | Blocker commit |
+| 7 | `msg/msgman` | func_00184128 | bnel: game beql , with lw ,0x40() in the annul slot against our plain beq with daddu ,, (7 | attempt.py: 4 tries without gain |
 | 7 | `mw/i3d` | func_00218FA8 | sched: seven instructions differ in transfer-tag register allocation and loop scheduling | attempt.py: 8 tries |
 | 7 | `mw/i3d` | func_0021A888 | bnel: loop branch and item pointer setup differ | Blocker commit |
 | 7 | `mw/i3d` | func_0021BEF8 | sched: the first texture payload address is scheduled before the color scale address and t | attempt.py: 4 tries without gain |
