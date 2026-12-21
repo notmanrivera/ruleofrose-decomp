@@ -61,6 +61,7 @@ struct DwfOutWalk : public EmyOut {
     int m_timer;                        // +0x3C
 
     void enter();
+    int exec();
     void exit();
 };
 
@@ -69,6 +70,7 @@ struct DwfOutPickup : public EmyOut {
     int m_targetId;                     // +0x3C
 
     void enter();
+    int exec();
     void exit();
 };
 
@@ -88,6 +90,7 @@ struct DwfOutAtkNear : public EmyOut {
     int m_unk7C;                        // +0x7C
     int m_unk80;                        // +0x80
 
+    void enter();
     void exit();
     int exec();
 };
@@ -1490,8 +1493,9 @@ INCLUDE_RODATA("asm/nonmatchings/unk/DwfMain", D_002F0E80);
 
 INCLUDE_RODATA("asm/nonmatchings/unk/DwfMain", D_002F0E90);
 
-extern "C" int DwfOutWalk__vfunc_03(DwfOutWalk *self)
+int DwfOutWalk::exec()
 {
+    DwfOutWalk *self = this;
     float basePos[4];
     float curPos[4];
     float targetPos[4];
@@ -1719,8 +1723,9 @@ INCLUDE_RODATA("asm/nonmatchings/unk/DwfMain", D_002F0EC0);
 
 INCLUDE_RODATA("asm/nonmatchings/unk/DwfMain", D_002F0ED0);
 
-extern "C" int DwfOutPickup__vfunc_03(DwfOutPickup *self)
+int DwfOutPickup::exec()
 {
+    DwfOutPickup *self = this;
     unsigned short uid;
     int held;
     float zero[4];
@@ -1839,8 +1844,9 @@ static inline void DwfMoveRandRange(EmyOut *self, int target, float range)
     func_00166F50(self, target, func_001044B8(range * 0.7999999672174454f, range));
 }
 
-extern "C" void DwfOutAtkNear__vfunc_02(DwfOutAtkNear *self)
+void DwfOutAtkNear::enter()
 {
+    DwfOutAtkNear *self = this;
     unsigned short attr1B;
     unsigned short attr28;
     unsigned short maxHitsVal;
