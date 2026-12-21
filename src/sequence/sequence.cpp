@@ -635,11 +635,11 @@ extern "C" int func_0020DF98(unsigned int arg0, int arg1, void *arg2)
         {
             float strength = ((float *)arg2)[0];
             if (strength < 0.0f) {
-                strength = MAG_FOCUS_F(&D_006FBD80, MAG_FOCUS_STRENGTH);
+                strength = D_006FBD80.m_focus.m_strength;
             }
-            MAG_FOCUS_F(&D_006FBD80, MAG_FOCUS_STRENGTH) = func_00140E60(
+            D_006FBD80.m_focus.m_strength = func_00140E60(
                 &D_006FBD80,
-                MAG_FOCUS_LERP(&D_006FBD80, MAG_FOCUS_LERP_STRENGTH),
+                &D_006FBD80.m_focus.m_lerpStrength,
                 strength,
                 ((float *)arg2)[1],
                 ((int *)arg2)[2]);

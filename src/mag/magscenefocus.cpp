@@ -171,52 +171,52 @@ extern "C" unsigned long long *func_00140990(unsigned long long *arg0, int arg1,
 
 extern "C" void func_00140A84(MagScene *arg0)
 {
-    memset(arg0->m_focus_state, 0, sizeof(arg0->m_focus_state));
-    MAG_FOCUS_I(arg0, MAG_FOCUS_TEX) = -1;
-    MAG_FOCUS_F(arg0, MAG_FOCUS_STRENGTH) = 1.0f;
-    MAG_FOCUS_F(arg0, MAG_FOCUS_FAR1) = 300.0f;
-    MAG_FOCUS_F(arg0, MAG_FOCUS_FAR2) = 600.0f;
-    MAG_FOCUS_I(arg0, MAG_FOCUS_SCRIPT_BUF) = 0;
-    MAG_FOCUS_I(arg0, MAG_FOCUS_SCRIPT_POS) = 0;
+    memset(&arg0->m_focus, 0, sizeof(arg0->m_focus));
+    arg0->m_focus.m_tex = -1;
+    arg0->m_focus.m_strength = 1.0f;
+    arg0->m_focus.m_far1 = 300.0f;
+    arg0->m_focus.m_far2 = 600.0f;
+    arg0->m_focus.m_scriptBuf = 0;
+    arg0->m_focus.m_scriptPos = 0;
 }
 
 INCLUDE_RODATA("asm/nonmatchings/mag/magscenefocus", D_002EEB10);
 
 extern "C" void func_00140B20(MagScene *arg0, int arg1) {
-    int tex = MAG_FOCUS_I(arg0, MAG_FOCUS_TEX);
+    int tex = arg0->m_focus.m_tex;
     if (arg1 == 0) {
         if (tex != -1) {
             arg0->m_tex_info.releaseTex(tex);
-            MAG_FOCUS_I(arg0, MAG_FOCUS_TEX) = -1;
+            arg0->m_focus.m_tex = -1;
         }
-        MAG_FOCUS_I(arg0, MAG_FOCUS_MODE) = 0;
-        MAG_FOCUS_I(arg0, MAG_FOCUS_SCRIPT_BUF) = 0;
-        MAG_FOCUS_I(arg0, MAG_FOCUS_SCRIPT_POS) = 0;
+        arg0->m_focus.m_mode = 0;
+        arg0->m_focus.m_scriptBuf = 0;
+        arg0->m_focus.m_scriptPos = 0;
         return;
     }
     if (tex == -1) {
         MagSceneFocusTexName buf = D_002EEB10;
         int idx = arg0->m_tex_info.func_00116B5C(&buf, "efffocus");
-        MAG_FOCUS_I(arg0, MAG_FOCUS_TEX) = idx;
+        arg0->m_focus.m_tex = idx;
         if (idx == tex) {
             ror_assert(D_002EEB40, 0x89, D_002EEB58);
         }
     }
-    MAG_FOCUS_I(arg0, MAG_FOCUS_MODE) = arg1;
+    arg0->m_focus.m_mode = arg1;
 }
 
 extern "C" void func_00140C68(MagScene *arg0)
 {
-    if (MAG_FOCUS_I(arg0, MAG_FOCUS_LERP_STR_MAX) > 0) {
-        MAG_FOCUS_F(arg0, MAG_FOCUS_STRENGTH) = func_00140D40(arg0, MAG_FOCUS_LERP(arg0, MAG_FOCUS_LERP_STRENGTH));
+    if (arg0->m_focus.m_lerpStrength.m_unk0C > 0) {
+        arg0->m_focus.m_strength = func_00140D40(arg0, &arg0->m_focus.m_lerpStrength);
     }
-    if (MAG_FOCUS_I(arg0, MAG_FOCUS_LERP_FAR1_MAX) > 0) {
-        MAG_FOCUS_F(arg0, MAG_FOCUS_FAR1) = func_00140D40(arg0, MAG_FOCUS_LERP(arg0, MAG_FOCUS_LERP_FAR1));
+    if (arg0->m_focus.m_lerpFar1.m_unk0C > 0) {
+        arg0->m_focus.m_far1 = func_00140D40(arg0, &arg0->m_focus.m_lerpFar1);
     }
-    if (MAG_FOCUS_I(arg0, MAG_FOCUS_LERP_FAR2_MAX) > 0) {
-        MAG_FOCUS_F(arg0, MAG_FOCUS_FAR2) = func_00140D40(arg0, MAG_FOCUS_LERP(arg0, MAG_FOCUS_LERP_FAR2));
+    if (arg0->m_focus.m_lerpFar2.m_unk0C > 0) {
+        arg0->m_focus.m_far2 = func_00140D40(arg0, &arg0->m_focus.m_lerpFar2);
     }
-    if (MAG_FOCUS_I(arg0, MAG_FOCUS_SCRIPT_BUF) != 0) {
+    if (arg0->m_focus.m_scriptBuf != 0) {
         func_0014186C(arg0);
     }
 }
@@ -238,12 +238,12 @@ extern "C" void func_00140D94(MagScene *arg0, int arg1, float fparg0, float fpar
 {
     switch (arg1) {
     case 1:
-        MAG_FOCUS_F(arg0, MAG_FOCUS_FAR1) = func_00140E60(arg0, MAG_FOCUS_LERP(arg0, MAG_FOCUS_LERP_FAR1),
-                                                          (fparg0 < 0.0f) ? MAG_FOCUS_F(arg0, MAG_FOCUS_FAR1) : fparg0, fparg1, arg2);
+        arg0->m_focus.m_far1 = func_00140E60(arg0, &arg0->m_focus.m_lerpFar1,
+                                                          (fparg0 < 0.0f) ? arg0->m_focus.m_far1 : fparg0, fparg1, arg2);
         break;
     case 2:
-        MAG_FOCUS_F(arg0, MAG_FOCUS_FAR2) = func_00140E60(arg0, MAG_FOCUS_LERP(arg0, MAG_FOCUS_LERP_FAR2),
-                                                          (fparg0 < 0.0f) ? MAG_FOCUS_F(arg0, MAG_FOCUS_FAR2) : fparg0, fparg1, arg2);
+        arg0->m_focus.m_far2 = func_00140E60(arg0, &arg0->m_focus.m_lerpFar2,
+                                                          (fparg0 < 0.0f) ? arg0->m_focus.m_far2 : fparg0, fparg1, arg2);
         break;
     default:
         break;
@@ -265,35 +265,35 @@ extern "C" float func_00140E60(MagScene *arg0, MagSceneFocusLerp *arg1, float fp
 
 extern "C" void func_00140E88(MagScene *arg0, I3dDraw *arg1, int arg2)
 {
-    if (MAG_FOCUS_I(arg0, MAG_FOCUS_TEX) != -1) {
-        float temp = MAG_FOCUS_F(arg0, MAG_FOCUS_STRENGTH);
+    if (arg0->m_focus.m_tex != -1) {
+        float temp = arg0->m_focus.m_strength;
         int flag = (arg2 & 1) ? 0 : 0x70;
         float f;
-        MAG_FOCUS_F(arg0, MAG_FOCUS_ZBIAS) = 0.0f;
+        arg0->m_focus.m_zbias = 0.0f;
         if (temp <= 0.0f) {
             f = 0.01f;
         } else {
             f = temp;
         }
-        MAG_FOCUS_F(arg0, MAG_FOCUS_STRENGTH) = f;
-        if (MAG_FOCUS_I(arg0, MAG_FOCUS_MODE) & 2) {
+        arg0->m_focus.m_strength = f;
+        if (arg0->m_focus.m_mode & 2) {
             func_00140FDC(arg0, arg1, flag);
-            func_00141184(arg0, arg1, flag, MAG_FOCUS_F(arg0, MAG_FOCUS_FAR2));
+            func_00141184(arg0, arg1, flag, arg0->m_focus.m_far2);
             func_00140FDC(arg0, arg1, flag);
-            func_00141184(arg0, arg1, flag, MAG_FOCUS_F(arg0, MAG_FOCUS_FAR2));
+            func_00141184(arg0, arg1, flag, arg0->m_focus.m_far2);
         }
-        if (MAG_FOCUS_I(arg0, MAG_FOCUS_MODE) & 1) {
+        if (arg0->m_focus.m_mode & 1) {
             func_00140FDC(arg0, arg1, flag);
-            func_00141184(arg0, arg1, flag, MAG_FOCUS_F(arg0, MAG_FOCUS_FAR1));
+            func_00141184(arg0, arg1, flag, arg0->m_focus.m_far1);
         }
-        MAG_FOCUS_F(arg0, MAG_FOCUS_STRENGTH) = temp;
+        arg0->m_focus.m_strength = temp;
     }
 }
 
 extern "C" void func_00140FDC(MagScene *arg0, I3dDraw *arg1, int arg2)
 {
-    I3dRenderStage *temp_s2 = func_0021F7E0(arg1, MAG_FOCUS_F(arg0, MAG_FOCUS_ZBIAS) + 860.0f);
-    MAG_FOCUS_F(arg0, MAG_FOCUS_ZBIAS) += 0.01f;
+    I3dRenderStage *temp_s2 = func_0021F7E0(arg1, arg0->m_focus.m_zbias + 860.0f);
+    arg0->m_focus.m_zbias += 0.01f;
     unsigned long long *p = func_00223298(temp_s2, 0.0f);
     p = func_0021B550(p, 0x4C, 0x40138ULL);
     p = func_0021B550(p, 0x18, 0ULL);
@@ -326,8 +326,8 @@ extern "C" void func_00141184(MagScene *arg0, I3dDraw *arg1, int arg2, float fpa
 {
     DogCamera *cam = arg0->getCamera();
     void *viewParam = &arg0->m_view;
-    I3dRenderStage *stage = func_0021F7E0(arg1, MAG_FOCUS_F(arg0, MAG_FOCUS_ZBIAS) + 860.0f);
-    MAG_FOCUS_F(arg0, MAG_FOCUS_ZBIAS) += 0.01f;
+    I3dRenderStage *stage = func_0021F7E0(arg1, arg0->m_focus.m_zbias + 860.0f);
+    arg0->m_focus.m_zbias += 0.01f;
 
     I3dViewState *view = func_00226C58(arg1, viewParam, cam->getViewMatrix());
     if (!view) {
@@ -353,7 +353,7 @@ extern "C" void func_00141184(MagScene *arg0, I3dDraw *arg1, int arg2, float fpa
     I3dRenderNode *node;
     {
         Arg223558 q;
-        register int t PS2_REG("$2") = MAG_FOCUS_I(arg0, MAG_FOCUS_TEX);
+        register int t PS2_REG("$2") = arg0->m_focus.m_tex;
         q.unk04 = &texId;
         q.unk08 = 1;
         q.unk00 = 1.0f;
@@ -392,7 +392,7 @@ extern "C" void func_00141184(MagScene *arg0, I3dDraw *arg1, int arg2, float fpa
     register long long m0 PS2_REG("$2");
     m1 = ((const long long *)cam->m_mat)[0];
     ((long long *)mat)[0] = m1;
-    float strength = MAG_FOCUS_F(arg0, MAG_FOCUS_STRENGTH);
+    float strength = arg0->m_focus.m_strength;
     register const long long *pScale PS2_REG("$2") = (const long long *)&D_002EEBA0;
     m1 = ((const long long *)cam->m_mat)[1];
     ((long long *)mat)[1] = m1;
@@ -511,19 +511,19 @@ extern "C" void func_001417E4(MagScene *arg0, void *arg1, int arg2)
 {
     if (arg1 != 0) {
         func_00140B20(arg0, 3);
-        MAG_FOCUS_I(arg0, MAG_FOCUS_SCRIPT_BUF) = (int)arg1;
-        MAG_FOCUS_I(arg0, MAG_FOCUS_SCRIPT_SIZE) = arg2;
-        MAG_FOCUS_I(arg0, MAG_FOCUS_SCRIPT_POS) = 0;
-        MAG_FOCUS_I(arg0, MAG_FOCUS_WAIT_COUNT) = -1;
-        MAG_FOCUS_I(arg0, MAG_FOCUS_WAIT_MAX) = -1;
+        arg0->m_focus.m_scriptBuf = (int)arg1;
+        arg0->m_focus.m_scriptSize = arg2;
+        arg0->m_focus.m_scriptPos = 0;
+        arg0->m_focus.m_waitCount = -1;
+        arg0->m_focus.m_waitMax = -1;
     }
 }
 
 extern "C" void func_0014186C(MagScene *arg0)
 {
-    int n = MAG_FOCUS_I(arg0, MAG_FOCUS_WAIT_COUNT) + 1;
-    int max = MAG_FOCUS_I(arg0, MAG_FOCUS_WAIT_MAX);
-    MAG_FOCUS_I(arg0, MAG_FOCUS_WAIT_COUNT) = n;
+    int n = arg0->m_focus.m_waitCount + 1;
+    int max = arg0->m_focus.m_waitMax;
+    arg0->m_focus.m_waitCount = n;
     if (n >= max) {
         int len;
         char buf[0x80];
@@ -533,20 +533,20 @@ extern "C" void func_0014186C(MagScene *arg0)
             if (!func_001419D8(arg0, buf)) {
                 return;
             }
-            MAG_FOCUS_I(arg0, MAG_FOCUS_SCRIPT_POS) += len;
+            arg0->m_focus.m_scriptPos += len;
         next:
             buf[0] = '\r';
             buf[1] = '\n';
             buf[2] = '\0';
-            len = func_0014159C((const char *)(MAG_FOCUS_I(arg0, MAG_FOCUS_SCRIPT_BUF) + MAG_FOCUS_I(arg0, MAG_FOCUS_SCRIPT_POS)), buf);
-            register int off PS2_REG("$5") = MAG_FOCUS_I(arg0, MAG_FOCUS_SCRIPT_POS); // pin $a1 so base+off stays in each branch
-            if (len >= 0 && MAG_FOCUS_I(arg0, MAG_FOCUS_SCRIPT_SIZE) >= off + len) {
-                memcpy(buf, (void *)(MAG_FOCUS_I(arg0, MAG_FOCUS_SCRIPT_BUF) + off), len);
+            len = func_0014159C((const char *)(arg0->m_focus.m_scriptBuf + arg0->m_focus.m_scriptPos), buf);
+            register int off PS2_REG("$5") = arg0->m_focus.m_scriptPos; // pin $a1 so base+off stays in each branch
+            if (len >= 0 && arg0->m_focus.m_scriptSize >= off + len) {
+                memcpy(buf, (void *)(arg0->m_focus.m_scriptBuf + off), len);
                 buf[len] = '\0';
                 len += 2;
             } else {
-                len = MAG_FOCUS_I(arg0, MAG_FOCUS_SCRIPT_SIZE) - off;
-                memcpy(buf, (void *)(MAG_FOCUS_I(arg0, MAG_FOCUS_SCRIPT_BUF) + off), len);
+                len = arg0->m_focus.m_scriptSize - off;
+                memcpy(buf, (void *)(arg0->m_focus.m_scriptBuf + off), len);
                 buf[len] = '\0';
             }
         } while (strlen(buf) != 0);
@@ -563,8 +563,8 @@ extern "C" int func_001419D8(MagScene *arg0, char *arg1)
     }
 
     int val = atoi(buf);
-    if (MAG_FOCUS_I(arg0, MAG_FOCUS_WAIT_COUNT) < val) {
-        MAG_FOCUS_I(arg0, MAG_FOCUS_WAIT_MAX) = val;
+    if (arg0->m_focus.m_waitCount < val) {
+        arg0->m_focus.m_waitMax = val;
         return 0;
     }
 
@@ -589,8 +589,8 @@ extern "C" int func_001419D8(MagScene *arg0, char *arg1)
         f1 = (float)func_00278288(p);
         p += strlen(p) + 1;
         val = atoi(p);
-        MAG_FOCUS_F(arg0, MAG_FOCUS_STRENGTH) = func_00140E60(arg0, MAG_FOCUS_LERP(arg0, MAG_FOCUS_LERP_STRENGTH),
-                                                              (f0 < 0.0f) ? MAG_FOCUS_F(arg0, MAG_FOCUS_STRENGTH) : f0, f1, val);
+        arg0->m_focus.m_strength = func_00140E60(arg0, &arg0->m_focus.m_lerpStrength,
+                                                              (f0 < 0.0f) ? arg0->m_focus.m_strength : f0, f1, val);
     } else if (strcmp(p, "setdist") == 0) {
         if (num < 6) {
             ror_assert(D_002EEB40, 0x39D, "num>=(2+4)");
@@ -612,8 +612,8 @@ extern "C" int func_001419D8(MagScene *arg0, char *arg1)
         f0 = (float)func_00278288(p);
         p += strlen(p) + 1;
         int frames = atoi(p);
-        MAG_FOCUS_F(arg0, MAG_FOCUS_STRENGTH) = func_00140E60(arg0, MAG_FOCUS_LERP(arg0, MAG_FOCUS_LERP_STRENGTH),
-                                                              MAG_FOCUS_F(arg0, MAG_FOCUS_STRENGTH), f0, frames);
+        arg0->m_focus.m_strength = func_00140E60(arg0, &arg0->m_focus.m_lerpStrength,
+                                                              arg0->m_focus.m_strength, f0, frames);
     } else if (strcmp(p, "movedist") == 0) {
         if (num < 5) {
             ror_assert(D_002EEB40, 0x3AD, "num>=(2+3)");

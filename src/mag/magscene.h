@@ -296,6 +296,33 @@ struct MagSceneLightPoolStorage {
     operator const DogLightPool *() const { return (const DogLightPool *)m_data; }
 };
 
+// Interpolation of one focus value (mag/magscenefocus.cpp).
+struct MagSceneFocusLerp {
+    float m_unk00;                  // +0x00: start value
+    float m_unk04;                  // +0x04: end value
+    int m_unk08;                    // +0x08: frame counter
+    int m_unk0C;                    // +0x0C: duration (0 = inactive)
+};
+
+// MagScene's depth-of-field state at +0x853BC (mag/magscenefocus.cpp).
+struct MagSceneFocusState {
+    int m_mode;                     // +0x00: mode flags
+    int m_tex;                      // +0x04: texture index (-1 unloaded)
+    float m_zbias;                  // +0x08
+    float m_strength;               // +0x0C
+    float m_far1;                   // +0x10
+    float m_far2;                   // +0x14
+    int m_scriptBuf;                // +0x18: focus script
+    int m_scriptSize;               // +0x1C
+    int m_scriptPos;                // +0x20
+    int m_waitCount;                // +0x24
+    int m_waitMax;                  // +0x28
+    int m_unk2C[5];                 // +0x2C
+    MagSceneFocusLerp m_lerpStrength; // +0x40
+    MagSceneFocusLerp m_lerpFar1;   // +0x50
+    MagSceneFocusLerp m_lerpFar2;   // +0x60
+}; // size 0x70
+
 struct MagSceneBwnCtrlStorage {
     int m_mode;
     unsigned char m_data[0x12C];
@@ -450,7 +477,7 @@ public:
     unsigned char m_s2d_man[0x90C];   // +0x84AA8
     int m_bwn_actor_no;             // +0x853B4
     int m_pc_actor_no;              // +0x853B8
-    int m_focus_state[0x1C];        // +0x853BC..+0x8542B: focus state
+    MagSceneFocusState m_focus;     // +0x853BC..+0x8542B: depth-of-field state
     SctMap m_sctMap;                // +0x8542C
     int m_unk85494;                 // +0x85494
     float m_unk85498;               // +0x85498: a coordinate on axis m_unk85494; magscenerender
