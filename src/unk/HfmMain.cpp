@@ -35,8 +35,8 @@ struct HfmOutBitten;
 extern "C" int func_00145814(HfmMain *self);
 struct HfmOutRide;
 extern "C" int func_001442DC(int id);
-// This file's matched code needs int-returning func_001680A0 and func_001682B0
-// (one caller returns the $v0 they leave); unk/00166AD0.h declares them void.
+// This file's matched code needs an int-returning func_001680A0 (a void one
+// drops a nop in HfmOutCounter::enter); unk/00166AD0.h declares it void.
 extern "C" int func_001680A0_v0(EmyOut *out, int mtn, int flg) asm("func_001680A0");
 extern "C" void func_00147A28(HfmOutRide *self);
 extern "C" void func_00147E04(HfmOutRide *self);
@@ -252,7 +252,7 @@ extern "C" void func_00148BD0(HfmOutRide *);
 extern "C" void func_00148CB4(HfmOutRide *);
 extern "C" int func_00166F50(EmyOut *, int, float);
 extern "C" float func_00167E38(EmyOut *);
-extern "C" int func_001682B0_v0(EmyOut *) asm("func_001682B0");
+// (func_001682B0 comes from unk/00166AD0.h.)
 extern "C" int func_001CC250(void *, int, int, unsigned short, int, int, int);
 extern "C" void *func_001F603C(int, int, int, int, float, float, int);   // unk/DisplayMessage.cpp
 
@@ -1012,7 +1012,7 @@ INCLUDE_ASM("asm/nonmatchings/unk/HfmMain", func_00145A10);
 extern "C" void func_00145CC8(HfmOutWalk *self, int arg1)
 {
     if (arg1 < 0x5B) {
-        func_001682B0_v0(self);
+        func_001682B0(self);
         return self->setStep(2);
     }
     func_001680A0_v0(self, 0xC, 0);

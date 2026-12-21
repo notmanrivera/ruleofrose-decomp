@@ -182,10 +182,10 @@ extern "C" void func_001570FC(FshOutAtk *self);
 extern "C" int func_00157230(FshOutAtk *, int, void *);
 extern "C" int func_00166004(...);
 extern "C" int func_00166F50(EmyOut *, int, float);
-// This file's matched code needs an int-returning func_001680A0 and an
-// argument-less func_001682B0 call; unk/00166AD0.h declares them void.
+// This file's matched code needs an int-returning func_001680A0;
+// unk/00166AD0.h declares it void.
 extern "C" int func_001680A0_v0(EmyOut *, int, int) asm("func_001680A0");
-extern "C" int func_001682B0_any(...) asm("func_001682B0");
+// (func_001682B0 comes from unk/00166AD0.h: the enter()s pass self.)
 struct SndMan;
 extern "C" int func_00180CA8(SndMan *, int);
 extern "C" void func_001DA740(ACHRstat *, int, void *);
@@ -1071,7 +1071,7 @@ INCLUDE_ASM("asm/nonmatchings/unk/FshMain", func_00157230);
 void FshOutWait::enter()
 {
     FshOutWait *self = this;
-    func_001682B0_any();
+    func_001682B0(self);
     self->m_step = 0;
 }
 
@@ -1083,7 +1083,7 @@ int FshOutWait::exec()
 void FshOutWalk::enter()
 {
     FshOutWalk *self = this;
-    func_001682B0_any();
+    func_001682B0(self);
     func_00166DA4(self, 0x64);
     self->m_step = 0;
 }
@@ -1118,7 +1118,7 @@ extern "C" int FshOutWalk__vfunc_03(FshOutWalk *self)
             func_001670DC(self, target, 0.0f);
             func_001577F8(self, 1);
         } else {
-            func_001682B0_any(self);
+            func_001682B0(self);
             func_001577F8(self, 2);
         }
         break;
@@ -1127,7 +1127,7 @@ extern "C" int FshOutWalk__vfunc_03(FshOutWalk *self)
         if (self->m_moveResult != 0) {
             self->m_owner->m_moveTask->stop();
             func_001577F8(self, 0);
-            func_001682B0_any(self);
+            func_001682B0(self);
         }
         break;
     case 2:
@@ -1142,7 +1142,7 @@ extern "C" int FshOutWalk__vfunc_03(FshOutWalk *self)
     case 3:
         if (FshAnimDone(self) != 0) {
             func_001577F8(self, 0);
-            func_001682B0_any(self);
+            func_001682B0(self);
         }
         break;
     }
