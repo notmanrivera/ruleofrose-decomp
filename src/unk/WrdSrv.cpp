@@ -700,8 +700,6 @@ extern "C" int func_0017D9AC(SctLayer *self, SctCellSearchState *state)
 INCLUDE_ASM("asm/nonmatchings/unk/WrdSrv", func_0017D9AC);
 #endif
 
-// NON_MATCHING: 71/89 differ (size 0x164, game 0x174), 20 edits (duplicate 100000.0f load)
-#ifdef NON_MATCHING
 static inline float sctCellHeight(const SctCell *cell, const float *pos)
 {
     float y = 100000.0f;
@@ -718,8 +716,8 @@ static inline float sctCellHeight(const SctCell *cell, const float *pos)
         y = cell->m_yX + (cell->m_y0 - cell->m_yX) * (pos[0] - cell->m_rect[0]) / (cell->m_rect[2] - cell->m_rect[0]);
         break;
     case 10:
-        y = cell->m_yZ + (cell->m_y0 - cell->m_yZ) * (pos[2] - cell->m_rect[1]) / (cell->m_rect[3] - cell->m_rect[1]) +
-            (cell->m_y0 - cell->m_yX) * (pos[0] - cell->m_rect[0]) / (cell->m_rect[2] - cell->m_rect[0]);
+        y = cell->m_yZ + (cell->m_y0 - cell->m_yZ) * (pos[2] - cell->m_rect[1]) / (cell->m_rect[3] - cell->m_rect[1]);
+        y += (cell->m_y0 - cell->m_yX) * (pos[0] - cell->m_rect[0]) / (cell->m_rect[2] - cell->m_rect[0]);
         break;
     }
     return y;
@@ -732,9 +730,6 @@ extern "C" float func_0017DD5C(float margin, SctLayer *self, int cellId, const f
     }
     return sctCellHeight(&self->m_cells[cellId], pos);
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/unk/WrdSrv", func_0017DD5C);
-#endif
 
 extern "C" int func_0017DED0(SctLayer *self, int cellId, const float *pos, float tolY)
 {
