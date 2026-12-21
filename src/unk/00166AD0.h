@@ -60,4 +60,9 @@ struct EmyOutView {
 STATIC_ASSERT(sizeof(EmyMainView) == 0x204, EmyMainView_size);
 STATIC_ASSERT(sizeof(EmyOutView) == 0x38, EmyOutView_size);
 
+struct EmyOut;
+// The shared tail of the enemy out-states' exit(): each of them calls it on
+// itself.
+extern "C" void func_00166AD0(EmyOut *theOut);
+
 #endif // UNK_00166AD0_H

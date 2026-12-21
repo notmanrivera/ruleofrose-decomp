@@ -4,6 +4,7 @@
 #include "game/gamtrg.h"
 #include "game/gamman.h"
 #include "mag/magsystem.h"
+#include "unk/00166AD0.h"
 extern int _vt$10BdlOutWalk;
 extern int _vt$12BdlOutSearch;
 extern int _vt$9BdlOutAtk;
@@ -96,7 +97,6 @@ extern "C" int func_0014B910(BdlMain *);
 extern "C" void func_0014BE48(BdlOutWalk *, int);
 extern "C" void func_0014BED0(BdlOutWalk *, int);
 extern "C" int func_0014C0A4(BdlOutStared *, float *, float);
-extern "C" int func_00166AD0(...);
 extern "C" int func_00166F50(EmyOut *, int, float);
 extern "C" int func_001680A0(EmyOut *, int, int);
 extern "C" int func_001F13A8(int, int, int, int, float, float, float);
@@ -465,7 +465,7 @@ extern "C" void func_0014BE48(BdlOutWalk *self, int anim)
 
 void BdlOutWalk::exit()
 {
-    func_00166AD0();
+    func_00166AD0(this);
 }
 
 extern "C" void func_0014BED0(BdlOutWalk *self, int state)
@@ -534,7 +534,7 @@ int BdlOutStared::exec()
 
 void BdlOutStared::exit()
 {
-    func_00166AD0();
+    func_00166AD0(this);
 }
 
 extern "C" int func_0014C0A4(BdlOutStared *self, float *outAngle, float limit)
@@ -602,7 +602,7 @@ int BdlOutSearch::exec()
 
 void BdlOutSearch::exit()
 {
-    func_00166AD0();
+    func_00166AD0(this);
 }
 
 INCLUDE_RODATA("asm/nonmatchings/unk/BdlMain", D_002EF670);

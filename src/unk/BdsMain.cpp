@@ -6,6 +6,7 @@
 #include "mag/magsystem.h"
 #include "snd/sndman.h"
 #include "unk/EffMan.h"
+#include "unk/00166AD0.h"
 struct BdsDeadVec4 {
     long long xy;
     int z;
@@ -120,7 +121,6 @@ extern "C" void func_0014A700(BdsOutWalk *, int);
 extern "C" void func_0014A78C(BdsOutWalk *, int);
 extern "C" void func_0014A814(BdsOutWalk *, int);
 extern "C" int func_0014A9E8(BdsOutStared *, float *, float);
-extern "C" int func_00166AD0(...);
 extern "C" int func_00166F50(EmyOut *, int, float);
 extern "C" int func_001680A0(EmyOut *, int, int);
 extern "C" int func_001F13A8(int, int, int, int, float, float, float);
@@ -505,7 +505,7 @@ extern "C" void func_0014A78C(BdsOutWalk *self, int anim)
 
 void BdsOutWalk::exit()
 {
-    func_00166AD0();
+    func_00166AD0(this);
 }
 
 extern "C" void func_0014A814(BdsOutWalk *self, int state)
@@ -574,7 +574,7 @@ int BdsOutStared::exec()
 
 void BdsOutStared::exit()
 {
-    func_00166AD0();
+    func_00166AD0(this);
 }
 
 extern "C" int func_0014A9E8(BdsOutStared *self, float *outAngle, float limit)
@@ -642,7 +642,7 @@ int BdsOutSearch::exec()
 
 void BdsOutSearch::exit()
 {
-    func_00166AD0();
+    func_00166AD0(this);
 }
 
 void BdsOutAtk::enter()
@@ -744,7 +744,7 @@ extern "C" int BdsOutAtk__vfunc_03(BdsOutAtk *self)
 
 void BdsOutAtk::exit()
 {
-    func_00166AD0();
+    func_00166AD0(this);
 }
 
 void BdsOutWin::enter()
@@ -771,7 +771,7 @@ int BdsOutWin::exec()
 
 void BdsOutWin::exit()
 {
-    func_00166AD0();
+    func_00166AD0(this);
 }
 
 void BdsOutDead::enter()
@@ -817,7 +817,7 @@ int BdsOutDead::exec()
 
 void BdsOutDead::exit()
 {
-    func_00166AD0();
+    func_00166AD0(this);
 }
 
 INCLUDE_RODATA("asm/nonmatchings/unk/BdsMain", D_002EF5C8);

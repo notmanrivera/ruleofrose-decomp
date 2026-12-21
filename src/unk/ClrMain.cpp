@@ -9,6 +9,7 @@
 #include "game/gamsnd.h"
 #include "snd/sndman.h"
 #include "unk/EffMan.h"
+#include "unk/00166AD0.h"
 struct EmyOutView;
 extern const int D_002EF898[];
 extern const int D_002EF8B0[];
@@ -217,7 +218,6 @@ extern "C" int func_0014FEBC(ClrOutAtk *, int);
 extern "C" void func_00150290(ClrOutAtk *);
 extern "C" int func_00150804(ClrOutAtk *, unsigned int);
 extern "C" int func_00150A1C(ClrOutAtk *, int);
-extern "C" void func_00166AD0(void);
 extern "C" int func_00166F50(EmyOut *, int, float);
 extern "C" void func_001680A0(EmyOut *, int, int);
 extern "C" void func_001D89C4(void *, float *);
@@ -662,7 +662,7 @@ int ClrOutUp::exec()
 
 void ClrOutUp::exit()
 {
-    func_00166AD0();
+    func_00166AD0(this);
 }
 
 static inline int ClrAnimDone(GamMan *world, EmyOut *obj)
@@ -799,7 +799,7 @@ int ClrOutDeathUp::exec()
 
 void ClrOutDeathUp::exit()
 {
-    func_00166AD0();
+    func_00166AD0(this);
 }
 
 extern "C" int func_0014ED10(ClrOutDeathUp *self, int reset)
@@ -940,7 +940,7 @@ extern "C" int ClrOutMove__vfunc_03(ClrOutMove *self)
 
 void ClrOutMove::exit()
 {
-    func_00166AD0();
+    func_00166AD0(this);
 }
 
 extern "C" int func_0014F23C(ClrOutMove *self, int)
@@ -1535,7 +1535,7 @@ extern "C" int func_00150A1C(ClrOutAtk *self, int)
 
 void ClrOutAtk::exit()
 {
-    func_00166AD0();
+    func_00166AD0(this);
 }
 
 void ClrOutWin::enter()
@@ -1559,5 +1559,5 @@ int ClrOutWin::exec()
 
 void ClrOutWin::exit()
 {
-    func_00166AD0();
+    func_00166AD0(this);
 }

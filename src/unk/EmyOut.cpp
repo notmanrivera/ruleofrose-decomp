@@ -7,6 +7,7 @@
 #include "game/gamtrg.h"
 #include "mag/magsystem.h"
 #include "unk/TskEnemyTurn.h"
+#include "unk/00166AD0.h"
 static inline bool isEmyMotionId(const int &id)
 {
     return id < 0xF;
@@ -79,7 +80,6 @@ extern "C" int func_0010423C(int, int);
 extern "C" int func_00104394(int, int, int);
 extern "C" int func_00118FEC__9MagSystem(void *sys);
 extern "C" int func_001442D4();
-extern "C" void func_00166AD0(EmyOut *);
 extern "C" void func_0016913C(EmyOut *);
 extern "C" float func_0026CB00(float, float);
 extern "C" void func_001DA130(void *, int, int);

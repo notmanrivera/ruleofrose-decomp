@@ -6,6 +6,7 @@
 #include "mag/magsystem.h"
 #include "snd/sndman.h"
 #include "unk/EffMan.h"
+#include "unk/00166AD0.h"
 extern "C" int func_00118FEC__9MagSystem(void *sys);
 extern "C" int func_00119090__9MagSystem(void *sys);
 static inline unsigned int HfmInRange(int n, int lo, int hi)
@@ -248,7 +249,6 @@ extern "C" void func_00148A00(HfmOutRide *);
 extern "C" void func_00148AF0(HfmOutRide *);
 extern "C" void func_00148BD0(HfmOutRide *);
 extern "C" void func_00148CB4(HfmOutRide *);
-extern "C" int func_00166AD0(...);
 extern "C" void func_00166F50(EmyOut *, int, float);
 extern "C" float func_00167E38(EmyOut *);
 extern "C" int func_001682B0(EmyOut *);
@@ -1022,7 +1022,7 @@ extern "C" void func_00145CC8(HfmOutWalk *self, int arg1)
 
 void HfmOutWalk::exit()
 {
-    func_00166AD0();
+    func_00166AD0(this);
 }
 
 void HfmOutWalk::setStep(int theStep)
@@ -1190,7 +1190,7 @@ extern "C" int HfmOutSlap__vfunc_03(HfmOutSlap *self)
 
 void HfmOutSlap::exit()
 {
-    func_00166AD0();
+    func_00166AD0(this);
 }
 
 void HfmOutBreak::enter()
@@ -1225,7 +1225,7 @@ int HfmOutBreak::exec()
 
 void HfmOutBreak::exit()
 {
-    func_00166AD0();
+    func_00166AD0(this);
 }
 
 void HfmOutWalk2::enter()
@@ -1373,7 +1373,7 @@ extern "C" void func_00146944(HfmOutWalk2 *self, int anim)
 
 void HfmOutWalk2::exit()
 {
-    func_00166AD0();
+    func_00166AD0(this);
 }
 
 void HfmOutWalk2::setStep(int theStep)
@@ -1423,7 +1423,7 @@ block_11:
 void HfmOutRide::exit()
 {
     HfmOutRide *self = this;
-    func_00166AD0();
+    func_00166AD0(this);
     ((HfmMain *)self->m_owner)->m_unk238 = 0;
 }
 
@@ -2244,7 +2244,7 @@ int HfmOutDead::exec()
 
 void HfmOutDead::exit()
 {
-    func_00166AD0();
+    func_00166AD0(this);
 }
 
 void HfmOutWin::enter()
@@ -2270,7 +2270,7 @@ int HfmOutWin::exec()
 
 void HfmOutWin::exit()
 {
-    func_00166AD0();
+    func_00166AD0(this);
 }
 
 void HfmOutBitten::enter()
@@ -2325,7 +2325,7 @@ int HfmOutBitten::exec()
 
 void HfmOutBitten::exit()
 {
-    func_00166AD0();
+    func_00166AD0(this);
 }
 
 void HfmOutCounter::enter()
@@ -2397,7 +2397,7 @@ int HfmOutCounter::exec()
 
 void HfmOutCounter::exit()
 {
-    func_00166AD0();
+    func_00166AD0(this);
 }
 
 void HfmOutTest::enter()

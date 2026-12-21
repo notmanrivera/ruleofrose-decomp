@@ -7,6 +7,7 @@
 #include "unk/DwfMain.h"
 #include "game/gamsnd.h"
 #include "snd/sndman.h"
+#include "unk/00166AD0.h"
 extern float D_002F1090[];
 extern "C" void func_001D89C4(ObjStat *, float *);
 struct EmyOutView;
@@ -38,7 +39,6 @@ extern "C" int func_0010423C(int, int);
 extern "C" float func_001044B8(float, float);
 extern "C" void func_00160D94(DwfOutWin *);
 extern "C" void func_00160E44(DwfOutWin *);
-extern "C" void func_00166AD0(...);
 extern "C" int func_00166F50(EmyOut *, int, float);
 extern "C" void func_001680A0(EmyOut *, int, int);
 
@@ -124,7 +124,7 @@ extern "C" int DwfOutAtkFar__vfunc_03(DwfOutAtkFar *self)
 
 void DwfOutAtkFar::exit()
 {
-    func_00166AD0();
+    func_00166AD0(this);
 }
 
 extern "C" void func_00160998(DwfOutAtkFar *self, int *outState)
@@ -241,7 +241,7 @@ INCLUDE_ASM("asm/nonmatchings/unk/DwfOutAtkFar", DwfOutStared__vfunc_03);
 
 void DwfOutStared::exit()
 {
-    func_00166AD0();
+    func_00166AD0(this);
 }
 
 void DwfOutWin::enter()
@@ -365,7 +365,7 @@ extern "C" void func_00160E44(DwfOutWin *self)
 
 void DwfOutWin::exit()
 {
-    func_00166AD0();
+    func_00166AD0(this);
 }
 
 #ifdef NON_MATCHING
@@ -401,7 +401,7 @@ int DwfOutParts::exec()
 
 void DwfOutParts::exit()
 {
-    func_00166AD0();
+    func_00166AD0(this);
 }
 
 void DwfOutTest::enter()

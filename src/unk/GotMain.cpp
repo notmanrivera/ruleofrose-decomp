@@ -5,6 +5,7 @@
 #include "mag/magsystem.h"
 #include "sdk/stddef.h"
 #include "unk/001D1BEC.h"
+#include "unk/00166AD0.h"
 
 struct GotVtblEntry {
     short m_delta;
@@ -46,7 +47,6 @@ extern int _vt$10GotOutTest;
 extern "C" int X_dtor_7EmyMain(EmyMain *, int) asm("_$_7EmyMain");
 extern "C" int func_001637CC(EmyManager *, int);
 extern "C" int func_00166004(GotMain *);
-extern "C" int func_00166AD0(...);
 extern "C" int func_0010423C(int, int);
 extern "C" int func_00158EB4(GotMain *);
 extern "C" int func_00158F2C(GotMain *);
@@ -872,7 +872,7 @@ int GotOutParts::exec()
 
 void GotOutParts::exit()
 {
-    func_00166AD0();
+    func_00166AD0(this);
 }
 
 void GotOutTest::enter()

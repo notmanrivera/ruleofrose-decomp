@@ -6,6 +6,7 @@
 #include "game/gamtrg.h"
 #include "snd/sndman.h"
 #include "unk/EffMan.h"
+#include "unk/00166AD0.h"
 
 struct BdlPos {
     unsigned long long xy;
@@ -29,7 +30,6 @@ struct BdlDeadEffParam {
 
 extern int D_006FBD80;
 
-extern "C" void func_00166AD0(...);
 extern "C" void func_001680A0(EmyOut *, int, int);
 
 void BdlOutAtk::enter()
@@ -53,7 +53,7 @@ INCLUDE_ASM("asm/nonmatchings/unk/BdlOutAtk", BdlOutAtk__vfunc_03);
 
 void BdlOutAtk::exit()
 {
-    func_00166AD0();
+    func_00166AD0(this);
 }
 
 void BdlOutWin::enter()
@@ -78,7 +78,7 @@ int BdlOutWin::exec()
 
 void BdlOutWin::exit()
 {
-    func_00166AD0();
+    func_00166AD0(this);
 }
 
 #ifdef NON_MATCHING
@@ -118,7 +118,7 @@ int BdlOutDead::exec()
 
 void BdlOutDead::exit()
 {
-    func_00166AD0();
+    func_00166AD0(this);
 }
 
 INCLUDE_RODATA("asm/nonmatchings/unk/BdlOutAtk", D_002EF6A8);

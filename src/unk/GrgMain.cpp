@@ -6,6 +6,7 @@
 #include "game/gamman.h"
 #include "mag/magsystem.h"
 #include "unk/0020ED9C.h"
+#include "unk/00166AD0.h"
 extern const signed char D_002F08B0[][64];
 extern const float D_002F0430[][8][4];
 // unk/001D1BEC.h's GamVec3, repeated: including that header conflicts with
@@ -158,7 +159,6 @@ extern "C" void func_001E9A3C(void *, int, int, float *, int, float, float);
 extern "C" int func_00154408(GrgMain *);
 extern "C" int func_00154E20(GrgOutDisappear *);
 extern "C" short func_0015558C(GrgOutWalk *);
-extern "C" int func_00166AD0(...);
 extern "C" int func_00166F50(EmyOut *, int, float);
 extern "C" int func_001680A0(EmyOut *, int, int);
 extern "C" void func_001D23F8(GamMan *, unsigned int, int);
@@ -606,7 +606,7 @@ int GrgOutCatch::exec()
 
 void GrgOutCatch::exit()
 {
-    func_00166AD0();
+    func_00166AD0(this);
 }
 
 void GrgOutBitten::enter()
@@ -651,7 +651,7 @@ int GrgOutBitten::exec()
 
 void GrgOutBitten::exit()
 {
-    func_00166AD0();
+    func_00166AD0(this);
 }
 
 void GrgOutDisappear::enter()
@@ -762,7 +762,7 @@ extern "C" int func_00154E20(GrgOutDisappear *self)
 void GrgOutDisappear::exit()
 {
     GrgOutDisappear *self = this;
-    func_00166AD0();
+    func_00166AD0(this);
     func_001D23F8(&D_007812C0, self->m_id, 0);
 }
 
@@ -1025,7 +1025,7 @@ extern "C" int func_00155BB4(GrgOutWalk *self)
 
 void GrgOutWalk::exit()
 {
-    func_00166AD0();
+    func_00166AD0(this);
 }
 
 void GrgOutTest::enter()

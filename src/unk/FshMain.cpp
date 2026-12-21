@@ -8,6 +8,7 @@
 #include "unk/001D1BEC.h"
 #include "snd/sndman.h"
 #include "unk/EffMan.h"
+#include "unk/00166AD0.h"
 extern "C" float func_0026CB00(float, float);
 static inline float fshWrapAngle(float a)
 {
@@ -180,7 +181,6 @@ extern "C" int func_00144244(void);
 extern "C" void func_001570FC(FshOutAtk *self);
 extern "C" int func_00157230(FshOutAtk *, int, void *);
 extern "C" int func_00166004(...);
-extern "C" int func_00166AD0(...);
 extern "C" int func_00166F50(EmyOut *, int, float);
 extern "C" int func_001680A0(EmyOut *, int, int);
 extern "C" int func_001682B0(...);
@@ -951,7 +951,7 @@ extern "C" int FshOutAtk__vfunc_03(FshOutAtk *self)
 
 void FshOutAtk::exit()
 {
-    func_00166AD0();
+    func_00166AD0(this);
 }
 
 extern "C" void func_001570FC(FshOutAtk *self)
@@ -1133,7 +1133,7 @@ INCLUDE_ASM("asm/nonmatchings/unk/FshMain", FshOutWalk__vfunc_03);
 
 void FshOutWalk::exit()
 {
-    func_00166AD0();
+    func_00166AD0(this);
 }
 
 extern "C" void func_001577F8(FshOutWalk *self, int state)
@@ -1174,7 +1174,7 @@ int FshOutSerch::exec()
 
 void FshOutSerch::exit()
 {
-    func_00166AD0();
+    func_00166AD0(this);
 }
 
 void FshOutRound::enter()
@@ -1211,7 +1211,7 @@ int FshOutRound::exec()
 
 void FshOutRound::exit()
 {
-    func_00166AD0();
+    func_00166AD0(this);
 }
 
 void FshOutStared::enter()
@@ -1281,7 +1281,7 @@ done:
 
 void FshOutStared::exit()
 {
-    func_00166AD0();
+    func_00166AD0(this);
 }
 
 INCLUDE_RODATA("asm/nonmatchings/unk/FshMain", D_002F0BE8);
@@ -1361,7 +1361,7 @@ int FshOutWin::exec()
 
 void FshOutWin::exit()
 {
-    func_00166AD0();
+    func_00166AD0(this);
 }
 
 void FshOutTest::enter()

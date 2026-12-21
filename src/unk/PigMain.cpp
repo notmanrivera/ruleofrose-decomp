@@ -6,6 +6,7 @@
 #include "mag/magsystem.h"
 #include "sdk/stddef.h"
 #include "unk/001D1BEC.h"
+#include "unk/00166AD0.h"
 
 extern int D_007A3208;
 extern "C" int func_001637CC(EmyManager *, int);
@@ -71,7 +72,6 @@ extern int _vt$7PigMain;
 
 extern "C" int X_dtor_7EmyMain(void *, int) asm("_$_7EmyMain");
 extern "C" int func_00166004(PigMain *);
-extern "C" int func_00166AD0(...);
 extern "C" int func_00166F50(EmyOut *, int, float);
 extern "C" void func_001680A0(EmyOut *, int, int);
 extern "C" int func_0015ACA0(PigMain *);
@@ -907,7 +907,7 @@ int PigOutParts::exec()
 
 void PigOutParts::exit()
 {
-    func_00166AD0();
+    func_00166AD0(this);
 }
 
 void PigOutTackle::enter()
@@ -1031,7 +1031,7 @@ INCLUDE_ASM("asm/nonmatchings/unk/PigMain", PigOutTackle__vfunc_03);
 
 void PigOutTackle::exit()
 {
-    func_00166AD0();
+    func_00166AD0(this);
 }
 
 void PigOutTest::enter()

@@ -4,6 +4,7 @@
 #include "unk/DwfOutFort.h"
 #include "unk/DwfMain.h"
 #include "unk/EffMan.h"
+#include "unk/00166AD0.h"
 struct EmyOut;
 extern int D_002F11A8[];
 extern "C" float func_00161DA8(void);
@@ -16,7 +17,6 @@ extern int D_006FE6A0;
 extern unsigned short D_007A34CC;
 
 extern "C" float func_0010A650__8DogActor(void *);
-extern "C" void func_00166AD0(EmyOut *);
 extern "C" float func_00167E38(EmyOut *);
 extern "C" void func_0016913C(EmyOut *);
 extern "C" float X_sinf(float) asm("sinf");

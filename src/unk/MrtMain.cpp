@@ -1,5 +1,6 @@
 #include "include_asm.h"
 #include "unk/MrtMain.h"
+#include "unk/00166AD0.h"
 
 extern "C" void func_0014CDE4(MrtMain *self)
 {

@@ -6,6 +6,7 @@
 #include "game/gamman.h"
 #include "mag/magsystem.h"
 #include "unk/TskEnemyMoveClass.h"
+#include "unk/00166AD0.h"
 struct NorActorSlot {
     unsigned char m_pad[0x2920];
     DogActor m_actor;
@@ -58,7 +59,6 @@ extern "C" void func_00152E40(NorOutAttack *);
 extern "C" void func_00152E90(NorOutAttack *);
 extern "C" void func_00152F3C(NorOutAttack *);
 extern "C" int func_001536CC(void);
-extern "C" int func_00166AD0(...);
 extern "C" int func_00166F50(EmyOut *, int, float);
 extern "C" float func_00167E38(EmyOut *);
 extern "C" int func_001680A0(EmyOut *, int, int);
@@ -162,7 +162,7 @@ block_11:
 void NorOutAttack::exit()
 {
     NorOutAttack *self = this;
-    func_00166AD0();
+    func_00166AD0(this);
     D_007B205C->m_unk650 = 0;
     func_001D1410(&D_007812C0, (unsigned int)self->m_id, 0x04000000);
     func_001D10D0(&D_007812C0, (unsigned int)self->m_id, 0x40);
@@ -847,7 +847,7 @@ done:
 
 void NorOutBitten::exit()
 {
-    func_00166AD0();
+    func_00166AD0(this);
 }
 
 void NorOutWalk::enter()
@@ -1015,7 +1015,7 @@ extern "C" int func_001536D4(void)
 
 void NorOutWalk::exit()
 {
-    func_00166AD0();
+    func_00166AD0(this);
 }
 
 void NorOutDead::enter()
@@ -1038,7 +1038,7 @@ int NorOutDead::exec()
 
 void NorOutDead::exit()
 {
-    func_00166AD0();
+    func_00166AD0(this);
 }
 
 void NorOutBrownEv::enter()
@@ -1130,7 +1130,7 @@ INCLUDE_ASM("asm/nonmatchings/unk/NorOutAttack", NorOutCounter__vfunc_03);
 
 void NorOutCounter::exit()
 {
-    func_00166AD0();
+    func_00166AD0(this);
 }
 
 void NorOutCoax::enter()
