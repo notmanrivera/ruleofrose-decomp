@@ -4,6 +4,8 @@
 #include "game/gamman.h"
 #include "mag/magscene.h"
 #include "unk/0020ED9C.h"
+#include "game/gamflags.h"
+#include "sdk/stddef.h"
 #include "unk/EffMan.h"
 #include "emy/emy.h"
 #include "utl/utlgame.h"
@@ -325,8 +327,8 @@ extern "C" int func_0011CBF4(MagLifePC *self, int theA)
 extern "C" void func_001D4540(GamMan *theGamMan);
 // The pointer at +0xDC1C of the object at D_007A4440, reached the way an
 // inline method would (see gamSub22220).
-static inline int *sysWork() { ScrMan *p = &D_007A4440; return (int *)p->m_varBufA; }
-static inline void setSysWork(int theIdx, int theVal) { sysWork()[theIdx] = theVal; }
+static inline GamSysWork *sysWork() { ScrMan *p = &D_007A4440; return (GamSysWork *)p->m_varBufA; }
+static inline void setSysWork(int theVar, int theVal) { *(sysWork()->m_var + theVar) = theVal; }
 
 extern "C" int func_0011CC14(MagLifePC *self, int theA)
 {
@@ -337,9 +339,9 @@ extern "C" int func_0011CC14(MagLifePC *self, int theA)
     int v = 0;
     func_001D1C80(g, theA, 2, &v);
     func_001C7E40(g, (unsigned short)v, 0);
-    setSysWork(0xA0 / 4, 0x13);
-    setSysWork(0xA4 / 4, v);
-    setSysWork(0xA8 / 4, theA);
+    setSysWork(offsetof(GamSysWork, m_evtKind) / sizeof(int), 0x13);
+    setSysWork(offsetof(GamSysWork, m_evtArg) / sizeof(int), v);
+    setSysWork(offsetof(GamSysWork, m_evtOid) / sizeof(int), theA);
     func_001D4540(g);
     func_001CCC30(g, theA);
     return 0;

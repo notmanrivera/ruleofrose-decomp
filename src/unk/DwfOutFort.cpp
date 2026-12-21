@@ -472,8 +472,8 @@ extern "C" int DwfOutDead__vfunc_03(DwfOutDead *self)
         break;
     case 3:
         func_001689E8(self);
-        // m_killCounts[m_unk04] (+0xCC); the field form changes this draft.
-        ((int *)D_007B205C)[self->m_owner->m_unk04 + 0x33]++;
+        // m_killCounts[m_unk04], counted the way the game indexes it.
+        (*(D_007B205C->m_var + self->m_owner->m_unk04 + GAMVAR_KILLCOUNT))++;
         self->m_step = 4;
         break;
     }

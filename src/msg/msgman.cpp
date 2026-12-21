@@ -237,8 +237,7 @@ extern char *D_002997D0[];
 
 extern const char D_002F7200[];
 extern MagScene D_006FBD80;
-// A message reads script variable v as ((int *)D_007B205C)[v]: the
-// MagGameState block is the script's variables, one int each.
+// A message reads script variable v as *(D_007B205C->m_var + v).
 
 extern MsgNameEnt D_00299738[];
 extern int D_002F73E4;
@@ -1251,7 +1250,7 @@ extern "C" int func_00184128(MsgWin *arg0, MagMsgReq *arg1)
                     if (n <= 0) {
                         return i + 1;
                     }
-                    v = ((int *)D_007B205C)[v];
+                    v = *(D_007B205C->m_var + v);
                 } else {
                     n = func_00184578(arg0, arg1->m_source + i, &v);
                 }
@@ -1291,7 +1290,7 @@ extern "C" int func_00184128(MsgWin *arg0, MagMsgReq *arg1)
                     if (n <= 0) {
                         return i + 1;
                     }
-                    v = ((int *)D_007B205C)[v];
+                    v = *(D_007B205C->m_var + v);
                 } else {
                     n = func_00184578(arg0, arg1->m_source + i, &v);
                 }
@@ -1985,7 +1984,7 @@ extern "C" int func_00185AA4(MsgWin *self)
         if (n <= 0) {
             return 0;
         }
-        v = ((int *)D_007B205C)[v];
+        v = *(D_007B205C->m_var + v);
     } else {
         int n = func_00184600(self, self->m_str + self->m_pos, &v);
         self->m_pos += n;
@@ -2092,7 +2091,7 @@ extern "C" int func_00185D2C(MsgWin *self)
         if (n <= 0) {
             return 0;
         }
-        v = ((int *)D_007B205C)[v];
+        v = *(D_007B205C->m_var + v);
     } else {
         int n = func_00184578(self, self->m_str + self->m_pos, &v);
         self->m_pos += n;
@@ -2117,7 +2116,7 @@ extern "C" int func_00185DEC(MsgWin *self, const unsigned char *theStr, int *the
         if (n <= 0) {
             return 0;
         }
-        v = ((int *)D_007B205C)[v];
+        v = *(D_007B205C->m_var + v);
     } else {
         n = func_00184578(self, (const char *)theStr, &v);
         *theLen = n;
@@ -2818,7 +2817,7 @@ extern "C" int func_001872D4(MsgWin *self)
     if (n < 0) {
         return 0;
     }
-    v = ((int *)D_007B205C)[v];
+    v = *(D_007B205C->m_var + v);
     sprintf(buf, D_002F7200, v);
     self->m_str104 = buf;
     self->m_unkFC = 0;
@@ -2833,7 +2832,7 @@ extern "C" int func_00187368(MsgWin *self, const char *theStr, int *theLen)
     if (n < 0) {
         return 0;
     }
-    v = ((int *)D_007B205C)[v];
+    v = *(D_007B205C->m_var + v);
     sprintf(self->m_buf10C, D_002F7200, v);
     self->m_str108 = self->m_buf10C;
     self->m_unk100 = 0;

@@ -427,9 +427,9 @@ extern "C" int func_001BB12C(MnuItemView *arg0, int arg1)
     case 12:
         res = self->m_selRes;
         if (res >= 0) {
-            ((int *)D_007A4440.m_varBufA)[0x11] = func_001D83D0(&D_007812C0, 0x63, self->m_selItems[res], 2);
-            ((int *)D_007A4440.m_varBufA)[0x15] = 3;
-            ((int *)D_007A4440.m_varBufA)[0x16] = 1;
+            ((GamSysWork *)D_007A4440.m_varBufA)->m_unk44 = func_001D83D0(&D_007812C0, 0x63, self->m_selItems[res], 2);
+            ((GamSysWork *)D_007A4440.m_varBufA)->m_unk54 = 3;
+            ((GamSysWork *)D_007A4440.m_varBufA)->m_unk58 = 1;
             result = 1;
         } else {
             int prev = self->m_prevState[self->m_state];

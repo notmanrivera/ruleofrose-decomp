@@ -1,45 +1,81 @@
 #ifndef GAME_GAMFLAGS_H
 #define GAME_GAMFLAGS_H
 
-struct MagGameState {
-    unsigned char m_unk00[0x44];
-    int m_unk44;
-    unsigned char m_unk48[0x0C];
-    int m_unk54;
-    unsigned char m_unk58[0x04];
-    int m_unk5C;
-    unsigned char m_unk60[0x1C];
-    int m_unk7C;                    // +0x7C: the stage number tsk_scene reads
-    unsigned char m_unk80[0x34];
-    int m_unkB4;
-    unsigned int m_unkB8;
-    unsigned char m_unkBC[0x10];
-    int m_killCounts[0x26];         // +0xCC: one counter per enemy kind
-                                    // (EmyMain::m_unk04), bumped on its death
-    int m_unk164;
-    int m_unk168;
-    int m_unk16C;
-    int m_unk170;
-    unsigned int m_unk174;
-    unsigned char m_unk178[0x10];
-    unsigned int m_unk188;
-    int m_unk18C;
-    int m_unk190;                   // +0x190: func_001D44E4 compares these two
-    int m_unk194;                   // +0x194
-    unsigned char m_unk198[0x434];  // +0x198..+0x5CB
-    int m_unk5CC;                   // +0x5CC: DwfOutAtkFar reads these two
-    int m_unk5D0;                   // +0x5D0
-    unsigned char m_unk5D4[0x78];   // +0x5D4..+0x64B
-    int m_unk64C;                   // +0x64C: NorOutAttack and NorMain set these two
-    int m_unk650;                   // +0x650
-    unsigned char m_unk654[0x134];  // +0x654..+0x787
-    int m_effId;                    // +0x788: ClrMain takes its effect id from here
+// The script's variable block: ScrMan D_007A4440's m_varBufA (+0xDC1C).
+// The script VM and the messages index it by variable number (m_var);
+// game code reads some variables by name. The VM clears 0x800 bytes of it.
+struct GamSysWork {
+    union {
+        int m_var[0x200];
+        struct {
+            int m_unk00;                    // +0x00
+            int m_mapNo;                    // +0x04: GamMan::m_mapNo
+            int m_unk08;                    // +0x08: GamMan::m_unk21F80, -1 in reset mode 2
+            int m_prevMapNo;                // +0x0C: GamMan::m_prevMapNo
+            int m_unk10;                    // +0x10: GamMan::m_unk21F88
+            int m_mapX;                     // +0x14: the map object's x, as an int
+            int m_unk18;                    // +0x18
+            int m_mapZ;                     // +0x1C: and its z
+            int m_unk20;                    // +0x20
+            int m_unk24;                    // +0x24
+            int m_mapYaw;                   // +0x28: a float's bits, the facing
+            unsigned char m_unk2C[0x18];
+            int m_unk44;                    // +0x44
+            unsigned char m_unk48[0x0C];
+            int m_unk54;                    // +0x54
+            int m_unk58;                    // +0x58
+            int m_unk5C;                    // +0x5C: the chapter a load starts
+            unsigned char m_unk60[0x1C];
+            int m_unk7C;                    // +0x7C: the stage number tsk_scene reads
+            unsigned char m_unk80[0x18];
+            int m_chapter;                  // +0x98
+            int m_unk9C;                    // +0x9C: EventTestTask's "Set Step"
+            int m_evtKind;                  // +0xA0: 0x13 after a pickup; -1 when cleared
+            int m_evtArg;                   // +0xA4
+            int m_evtOid;                   // +0xA8: the object the event is about
+            unsigned char m_unkAC[0x08];
+            int m_unkB4;                    // +0xB4
+            unsigned int m_unkB8;           // +0xB8
+            int m_newChapter;               // +0xBC: the chapter a change enters
+            int m_oldChapter;               // +0xC0: and the one it leaves
+            int m_unkC4;                    // +0xC4
+            int m_unkC8;                    // +0xC8
+            int m_killCounts[0x1E];         // +0xCC: variable GAMVAR_KILLCOUNT plus
+                                            // the enemy kind (EmyMain::m_unk04)
+            int m_pcCostume;                // +0x144: GamMan::m_pcCostume
+            int m_pcCostume2;               // +0x148: GamMan::m_pcCostume2
+            int m_unk14C;                   // +0x14C: GrgMain sets it
+            int m_unk150;                   // +0x150
+            int m_unk154;                   // +0x154
+            unsigned char m_unk158[0x0C];
+            int m_unk164;                   // +0x164
+            int m_unk168;                   // +0x168
+            int m_unk16C;                   // +0x16C
+            int m_unk170;                   // +0x170
+            unsigned int m_unk174;          // +0x174
+            unsigned char m_unk178[0x10];
+            unsigned int m_unk188;          // +0x188
+            int m_unk18C;                   // +0x18C
+            int m_unk190;                   // +0x190: func_001D44E4 compares these two
+            int m_unk194;                   // +0x194
+            unsigned char m_unk198[0x434];  // +0x198..+0x5CB
+            int m_unk5CC;                   // +0x5CC: DwfOutAtkFar reads these two
+            int m_unk5D0;                   // +0x5D0
+            unsigned char m_unk5D4[0x78];   // +0x5D4..+0x64B
+            int m_unk64C;                   // +0x64C: NorOutAttack and NorMain set these two
+            int m_unk650;                   // +0x650
+            unsigned char m_unk654[0x134];  // +0x654..+0x787
+            int m_effId;                    // +0x788: ClrMain takes its effect id from here
+        };
+    };
 };
 
-// D_007B205C is ScrMan D_007A4440's m_varBufA (+0xDC1C), the script work
-// block game/gamstat.h also describes as GamSysWork.
+// The first kill counter's variable number: the game indexes m_var with it.
+enum {
+    GAMVAR_KILLCOUNT = 0x33
+};
 
-extern MagGameState *D_007B205C;
+extern GamSysWork *D_007B205C;
 
 // The script VM clears 0x7FC bytes after the first word of the flag bitmap.
 struct MagGameFlags {

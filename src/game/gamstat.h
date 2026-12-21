@@ -69,28 +69,6 @@ struct GamSaveVFchr2 {
     int m_flg;                      // +0x04
 } ALIGNED(8);
 
-// Script system work block pointed to by D_007A4440.m_varBufA.
-struct GamSysWork {
-    unsigned char m_pad00[0x44];
-    int m_unk44;                    // +0x44
-    unsigned char m_pad48[0xC];
-    int m_unk54;                    // +0x54
-    int m_unk58;                    // +0x58
-    unsigned char m_pad5C[0x20];
-    int m_unk7C;                    // +0x7C
-    unsigned char m_pad80[0x18];
-    int m_chapter;                  // +0x98
-    unsigned char m_pad9C[0x28];
-    int m_unkC4;                    // +0xC4
-    int m_unkC8;                    // +0xC8
-    unsigned char m_padCC[0x78];
-    int m_unk144;                   // +0x144
-    int m_unk148;                   // +0x148
-    unsigned char m_pad14C[0x500];
-    int m_unk64C;                   // +0x64C
-    int m_unk650;                   // +0x650
-};
-
 // Global objects accessed by game/gamstat.cpp.
 extern BedMemory D_006E9800;
 extern MagScene D_006FBD80;

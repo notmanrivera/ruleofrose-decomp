@@ -295,7 +295,7 @@ extern "C" void func_00216AD0(EventTestTask *self)
 
     if (D_002DB2A4 > 0) {
         if (D_007A3208 >= 0) {
-            func_00279C98(buf, "%5d", *(int *)(D_007B205C->m_unk58 + 0x44));
+            func_00279C98(buf, "%5d", D_007B205C->m_unk9C);
             func_00279C98(buf, "%s", D_007B4E48);
             for (int i = 0; i < 0x28; i++) {
                 if (D_007B5968[i] != 0) {
@@ -443,7 +443,7 @@ extern "C" void func_00217260(EventTestTask *self)
         func_00217CAC(self, self->m_unk18, 0x11, self->m_unk08->m_count);
         if ((padRepeatU(pad1) >> BEDPAD_BIT_CROSS) & 1) {
             char buf[0x40];
-            *(int *)(D_007B205C->m_unk58 + 0x44) = self->m_unk0C[self->m_unk14].m_id;
+            D_007B205C->m_unk9C = self->m_unk0C[self->m_unk14].m_id;
             func_00279C98(buf, "[Set Step] %s", self->m_unk0C[self->m_unk14].m_name);
         }
         if ((padRepeatU(pad1) >> BEDPAD_BIT_CIRCLE) & 1) {

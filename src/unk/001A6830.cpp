@@ -424,7 +424,7 @@ changeMode:
                 if (selected == 1) {
                     int mode;
                     register int chapter PS2_REG("$2");
-                    register MagGameState *state PS2_REG("$3");
+                    register GamSysWork *state PS2_REG("$3");
                     GamMan *game;
                     switch (self->m_unk56EC) {
                     case 3:

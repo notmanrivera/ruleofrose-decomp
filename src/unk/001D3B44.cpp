@@ -177,9 +177,9 @@ extern "C" void func_001D4540(GamMan *arg0)
     unsigned int b = arg0->m_callBackSeqEvt[1];
     unsigned int tmp;
 
-    register int st PS2_REG("$3") = ((int *)D_007A4440.m_varBufA)[0xA0 / 4];
+    register int st PS2_REG("$3") = ((GamSysWork *)D_007A4440.m_varBufA)->m_evtKind;
     if (st == 0x13) {
-        unsigned int oid = ((int *)D_007A4440.m_varBufA)[0xA8 / 4];
+        unsigned int oid = ((GamSysWork *)D_007A4440.m_varBufA)->m_evtOid;
         ObjStat *obj = func_001D2D00(arg0, oid);
         if (obj != 0) {
             func_001DB31C(obj, 0x40, &tmp);

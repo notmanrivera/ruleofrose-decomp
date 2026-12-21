@@ -1462,10 +1462,9 @@ int FshOutDead::exec()
         case 1:
             func_001689E8(self);
             {
-                // m_killCounts[m_unk04], indexed from the struct's start
-                // (0xCC / 4 = 0x33) as the matched code does.
-                unsigned int idx = self->m_owner->m_unk04 + 0x33;
-                ((int *)D_007B205C)[idx]++;
+                // m_killCounts[m_unk04], counted the way the game indexes it.
+                unsigned int idx = self->m_owner->m_unk04 + GAMVAR_KILLCOUNT;
+                (*(D_007B205C->m_var + idx))++;
             }
             self->m_step = 2;
             break;

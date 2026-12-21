@@ -9,11 +9,6 @@ void vecNormalize(float *);
 float vecPitch(const float *);
 float vecYaw(const float *);
 
-struct MagGameGlobals {
-    unsigned char m_unk0000[0xDC1C];
-    MagGameState *m_state;          // +0xDC1C
-    MagGameFlags *m_flags;          // +0xDC20
-};
 
 static inline float limitAngle(float theTo, float theFrom, float theMax)
 {
@@ -127,23 +122,23 @@ void MagScene::func_0013F130()
 }
 int MagScene::func_0013F144()
 {
-    int flags = ((MagGameGlobals *)&D_007A4440)->m_flags->m_flags;
+    int flags = ((MagGameFlags *)D_007A4440.m_varBufB)->m_flags;
     if (flags & 0x04000000) {
         return 0;
     }
     if (flags & 0x02000000) {
-        return ((MagGameGlobals *)&D_007A4440)->m_state->m_unk170;
+        return ((GamSysWork *)D_007A4440.m_varBufA)->m_unk170;
     }
     return 0xF;
 }
 int MagScene::func_0013F194()
 {
-    int flags = ((MagGameGlobals *)&D_007A4440)->m_flags->m_flags;
+    int flags = ((MagGameFlags *)D_007A4440.m_varBufB)->m_flags;
     if (flags & 0x04000000) {
         return 0;
     }
     if (flags & 0x02000000) {
-        return ((MagGameGlobals *)&D_007A4440)->m_state->m_unk16C;
+        return ((GamSysWork *)D_007A4440.m_varBufA)->m_unk16C;
     }
     return 0xF;
 }

@@ -54,11 +54,6 @@ extern "C" void sceVu0AddVector(float *, float *, const float *);
 extern "C" int func_001D9F84(ACHRstat *);
 extern "C" int func_001DA05C(ACHRstat *);
 extern "C" void func_001D8FEC(ObjStat *, int);
-struct GamSysWork4440 {
-    int m_unk00[0x144 / 4];
-    int m_unk144;
-    int m_unk148;
-};
 extern "C" void func_001C541C(GamMan *, int);
 extern "C" int func_001D9830(ObjStat *, const ObjStatSave *);
 extern "C" int func_001C9920(GamMan *, int, int, void *, void *);
@@ -1696,7 +1691,7 @@ extern "C" void func_001C5D08(GamMan *arg0, int arg1)
     if (arg1 != 0) {
         D_007B205C->m_unk54 = 0;
     }
-    *(int *)(reinterpret_cast<char *>(D_007B205C) + 0xA0) = -1;
+    D_007B205C->m_evtKind = -1;
     func_001C6A40((GamMan *)&D_007812C0, 0x2000);
     D_007812C0.unsetSysFlg2(0x80);
     if ((arg0->chkSysFlg2(0x80000)) && (func_001E7D7C((GamTaskMan *)&D_007A3D80, arg0->m_itemUseTaskID) == 0)) {
@@ -4754,14 +4749,14 @@ done:
 INCLUDE_ASM("asm/nonmatchings/game/gamman", func_001CCC30);
 #endif
 
-static inline int *sysWork_CD044() { return reinterpret_cast<int *>(D_007A4440.m_varBufA); }
+static inline GamSysWork *sysWork() { return reinterpret_cast<GamSysWork *>(D_007A4440.m_varBufA); }
 extern "C" void func_001CD044(GamMan *arg0, int arg1, int arg2, int arg3, int arg4, int arg5) {
     arg0->m_placement = arg5;
     arg0->setSysFlg2(0x80000000);
     if (arg1 == 1) {
         if (arg4 != arg0->m_chapter) {
-            sysWork_CD044()[47] = arg4;             // script variables 47, 48: the new
-            sysWork_CD044()[48] = arg0->m_chapter;  // chapter and the one it leaves
+            sysWork()->m_newChapter = arg4;
+            sysWork()->m_oldChapter = arg0->m_chapter;
             arg0->m_unk2221C = 5;
             arg0->m_chapter = arg4;
             goto block_9;
@@ -4888,16 +4883,16 @@ extern "C" void func_001CD60C(GamMan *self)
 {
     if (self->chkSysFlg(0x20)) {
         self->m_sysFlg |= 0x4000;
-        char *d = reinterpret_cast<char *>(D_007B205C);
+        GamSysWork *d = D_007B205C;
         float vec0[4];
-        vec0[0] = (float)*(int *)(d + 0x14);
-        vec0[2] = (float)*(int *)(d + 0x1C);
+        vec0[0] = (float)d->m_mapX;
+        vec0[2] = (float)d->m_mapZ;
         vec0[1] = 0.0f;
         vec0[3] = 0.0f;
         float vec1[4];
         int angTmp[2];
-        angTmp[0] = *(int *)(d + 0x28);
-        angTmp[1] = *(int *)(d + 0x24);
+        angTmp[0] = d->m_mapYaw;
+        angTmp[1] = d->m_unk24;
         float ang = *(float *)&angTmp[0];
         vec1[0] = sinf(ang) * 50.0f;
         vec1[1] = 0.0f;
@@ -4916,8 +4911,8 @@ extern "C" void func_001CD60C(GamMan *self)
     }
     {
         GamMapObj *map = static_cast<GamMapObj *>(self->getMapObjPtr());
-        sysWork_CD044()[5] = (int)func_001DB9C4(map);
-        sysWork_CD044()[7] = (int)func_001DBA00(map);
+        sysWork()->m_mapX = (int)func_001DB9C4(map);
+        sysWork()->m_mapZ = (int)func_001DBA00(map);
     }
 }
 #else
@@ -4929,7 +4924,6 @@ extern "C" void func_001CD7C0(void) {
 
 // NON_MATCHING: 22/99 differ, 1 reloc differs, 25 edits
 #ifdef NON_MATCHING
-static inline int *sysWork_CD7C8() { return reinterpret_cast<GamSysWork4440 *>(D_007A4440.m_varBufA)->m_unk00; }
 extern "C" void func_001C47C4(GamMan *);
 extern "C" void func_001CD60C(GamMan *);
 void printFreeMem();                    // unk/TskCamera.cpp
@@ -4946,14 +4940,14 @@ extern "C" void func_001CD7C8(GamMan *self)
         func_001C4F30();
     } else if (self->m_curStat == 1) {
         self->m_sysFlg &= ~0x20;
-        sysWork_CD7C8()[5] = 0;
-        sysWork_CD7C8()[7] = 0;
+        sysWork()->m_mapX = 0;
+        sysWork()->m_mapZ = 0;
         func_001C204C(self, self->m_chapter);
     }
-    sysWork_CD7C8()[3] = self->m_prevMapNo;
-    sysWork_CD7C8()[4] = self->m_unk21F88;
-    sysWork_CD7C8()[1] = self->m_mapNo;
-    sysWork_CD7C8()[2] = (self->m_unk2221C != 2) ? self->m_unk21F80 : -1;
+    sysWork()->m_prevMapNo = self->m_prevMapNo;
+    sysWork()->m_unk10 = self->m_unk21F88;
+    sysWork()->m_mapNo = self->m_mapNo;
+    sysWork()->m_unk08 = (self->m_unk2221C != 2) ? self->m_unk21F80 : -1;
     func_001C65E8(self, 2);
     func_001E7544(&D_007A3D80, 0);
 }
@@ -5027,9 +5021,9 @@ extern "C" void func_001CD954(GamMan *arg0)
     default:
         break;
     }
-    reinterpret_cast<GamSysWork4440 *>(D_007A4440.m_varBufA)->m_unk144 = arg0->m_pcCostume;
+    sysWork()->m_pcCostume = arg0->m_pcCostume;
     register int c2 PS2_REG("$3") = arg0->m_pcCostume2;
-    reinterpret_cast<GamSysWork4440 *>(D_007A4440.m_varBufA)->m_unk148 = c2;
+    sysWork()->m_pcCostume2 = c2;
 }
 
 // NON_MATCHING: 8/219 differ, 3 relocs differ, 12 edits

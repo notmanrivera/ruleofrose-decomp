@@ -612,8 +612,8 @@ extern "C" int func_001D68A0(GamMan *arg0, void *arg1)
     if ((((MagGameFlags *)D_007A4440.m_varBufB)->m_words[0] & 0x8000) && unk7C != 1 && unk7C != 5 && unk7C != 7) {
         arg0->m_sysFlg2 |= 0x10000000;
         ((MagGameFlags *)D_007A4440.m_varBufB)->m_words[0] &= ~0x8000;
-        arg0->m_pcCostume = ((GamSysWork *)D_007A4440.m_varBufA)->m_unk144;
-        arg0->m_pcCostume2 = ((GamSysWork *)D_007A4440.m_varBufA)->m_unk148;
+        arg0->m_pcCostume = ((GamSysWork *)D_007A4440.m_varBufA)->m_pcCostume;
+        arg0->m_pcCostume2 = ((GamSysWork *)D_007A4440.m_varBufA)->m_pcCostume2;
     }
 
     return p - start;

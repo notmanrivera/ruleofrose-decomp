@@ -14,7 +14,7 @@
 
 struct DiaryRGB { signed char r,g,b; };
 
-static inline int *sysWork() { return (int *)D_007A4440.m_varBufA; }
+static inline GamSysWork *sysWork() { return (GamSysWork *)D_007A4440.m_varBufA; }
 static inline MagGameFlags *scriptFlags() { return (MagGameFlags *)D_007A4440.m_varBufB; }
 static inline GamUnqMan *gamUnq() { return D_007812C0.getUnqMan(); }
 
@@ -254,10 +254,10 @@ void MnuDiary::init(int arg1)
     MnuDiary *arg0 = this;
     func_00192BA4(arg0, arg1, 0x10, 6, 2, 0x13);
     arg0->m_unk118 = func_001D83D0(&D_007812C0, 1, arg0->m_diaryId, 0);
-    int v = sysWork()[func_001D83D0(&D_007812C0, 1, arg0->m_diaryId, 4)];
+    int v = *(sysWork()->m_var + func_001D83D0(&D_007812C0, 1, arg0->m_diaryId, 4));
     arg0->m_flags |= 0x40000;
     arg0->m_unk11C = v;
-    arg0->m_curPage = sysWork()[func_001D83D0(&D_007812C0, 1, arg0->m_diaryId, 7)] & ~1;
+    arg0->m_curPage = *(sysWork()->m_var + func_001D83D0(&D_007812C0, 1, arg0->m_diaryId, 7)) & ~1;
     arg0->m_texPageMap = (int *)func_00194588(0x4C);
     memset(arg0->m_texPageMap, -1, 0x4C);
     int pages = (arg0->m_info->m_pageCount / 2) + 1;

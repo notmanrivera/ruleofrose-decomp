@@ -8,16 +8,10 @@
 #include "unk/0020ED9C.h"
 #include "unk/00166AD0.h"
 #include "mag/magscene.h"
+#include "game/gamflags.h"
+#include "unk/001D1BEC.h"
 extern const signed char D_002F08B0[][64];
 extern const float D_002F0430[][8][4];
-// unk/001D1BEC.h's GamVec3, repeated: including that header conflicts with
-// this file's own func_001D23F8 / D_007B205C declarations.
-struct GamVec3 {
-    float x;
-    float y;
-    float z;
-};
-extern "C" void func_001D35AC(GamMan *, GamVec3 *, GamList<ObjStat *> *, int, unsigned int, unsigned int, float);
 struct GrgMain;
 extern "C" int func_00154474(GrgMain *);
 extern "C" int func_001544C8(GrgMain *);
@@ -46,18 +40,6 @@ struct GrgStateTable {
     unsigned char m_count;
     unsigned char m_pad02[0xA];
     signed char *m_table;
-};
-
-struct GrgGlobalB {
-    unsigned char m_pad00[0x14C];
-    int m_unk14C;
-    int m_unk150;
-    int m_unk154;
-};
-
-struct GrgGlobalA {
-    unsigned char m_pad00[0xDC1C];
-    GrgGlobalB *m_unkDC1C;
 };
 
 struct GrgWrdActor {
@@ -162,13 +144,11 @@ extern "C" int func_00154408(GrgMain *);
 extern "C" int func_00154E20(GrgOutDisappear *);
 extern "C" short func_0015558C(GrgOutWalk *);
 extern "C" int func_00166F50(EmyOut *, int, float);
-extern "C" void func_001D23F8(GamMan *, unsigned int, int);
 extern "C" void func_001DA740(ACHRstat *, int, void *);
 extern "C" float func_0026CB00(float, float);
 
 extern MagScene D_006FBD80;
 extern GamTaskMan D_007A3D80;
-extern GrgGlobalB *D_007B205C;
 
 static inline int GrgAnimDone(GamMan *world, EmyOut *obj)
 {
@@ -357,10 +337,10 @@ void GrgMain::execState()
     GrgVtblEntry *vt;
 
     func_001DA228((ACHRstat *)self->m_objStat, 8, &val);
-    ((GrgGlobalA *)&D_007A4440)->m_unkDC1C->m_unk150 = val;
+    ((GamSysWork *)D_007A4440.m_varBufA)->m_unk150 = val;
     func_001D890C((ObjStat *)self->m_objStat, (float *)pos);
     neg1 = -1;
-    ((GrgGlobalA *)&D_007A4440)->m_unkDC1C->m_unk154 = neg1;
+    ((GamSysWork *)D_007A4440.m_varBufA)->m_unk154 = neg1;
     if (self->m_stateChanged != 0) {
         curOut = self->m_curOut;
         vt = (GrgVtblEntry *)&((EmyOutVtbl *)curOut->m_vtbl)->m_exit;
