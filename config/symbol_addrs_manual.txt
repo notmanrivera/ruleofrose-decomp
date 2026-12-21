@@ -1880,3 +1880,5 @@ __8MnuDiary = 0x00198720; // type:func size:0x90
 __12TskEnemyMove = 0x002006B0; // type:func size:0x1C
 // name: Duet 2026-12 (slot 6 of CmnITask: the destructor)
 _$_12TskEnemyMove = 0x002006CC; // type:func size:0x34
+// constructor of EffGeneric1 (unk/EffLight2.cpp)
+__11EffGeneric1 = 0x00173DF8; // type:func size:0x50

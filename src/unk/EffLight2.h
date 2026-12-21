@@ -189,7 +189,7 @@ struct EffUvTrack {
 };
 
 struct EffGeneric1 : public Eff0 {
-    EffGeneric1() asm("func_00173DF8");
+    EffGeneric1();
     ~EffGeneric1();
     char *m_buf24;                      // +0x24
     int m_unk28;                        // +0x28
