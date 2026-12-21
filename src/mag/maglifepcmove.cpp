@@ -70,9 +70,9 @@ extern const char *D_00297238[];
 
 extern "C" void func_0011DF7C(MagLifePC *arg0)
 {
-    int id = D_00297220[arg0->m_unkDC];
+    int id = D_00297220[arg0->m_attack_stat];
     const char **tbl;
-    if (arg0->m_unkDC == 4) {
+    if (arg0->m_attack_stat == 4) {
         tbl = D_002971A0;
     } else {
         tbl = D_00297160;
@@ -549,7 +549,7 @@ extern "C" int func_0011F0B4(MagLifePC *self, BedPad *pad)
             motion = D_00297240[index].m_backward;
         }
         forwardOrBackward = 1;
-    } else if (self->m_unkDC == 0) {
+    } else if (self->m_attack_stat == 0) {
         if (x > 0.0f) {
             motion = D_00297240[self->m_health_stat].m_right;
         } else {
@@ -721,7 +721,7 @@ extern "C" void func_0011F884(MagLifePC *arg0, const char *theMotion, float theR
 
 extern "C" int func_0011F9F8(MagLifePC *self, BedPad *pad)
 {
-    if (self->m_unkDC != 0) {
+    if (self->m_attack_stat != 0) {
         ror_assert(D_002EA9C0, 0x4D5, "m_attack_stat == ATK_STAT_NONE");
     }
     float x, y;
@@ -757,7 +757,7 @@ extern "C" int func_0011F9F8(MagLifePC *self, BedPad *pad)
     if (self->m_unkE0 == 0) {
         ror_assert(D_002EA9C0, 0x525, D_002EA9F8);
     }
-    if (self->m_unkDC == 0) {
+    if (self->m_attack_stat == 0) {
         int index, startIndex;
         const char *turnMotion;
         if (self->m_unkE0 == 1) {
@@ -855,7 +855,7 @@ INCLUDE_RODATA("asm/nonmatchings/mag/maglifepcmove", D_002EAC58);
 
 extern "C" int func_0011FF10(MagLifePC *self, const BedPad *pad)
 {
-    if (self->m_unkDC == 0) {
+    if (self->m_attack_stat == 0) {
         ror_assert(D_002EA9C0, 0x681, "m_attack_stat != ATK_STAT_NONE");
     }
     float x, y;
@@ -974,7 +974,7 @@ extern "C" int func_001205DC(MagLifePC *arg0, BedPad *arg1)
 {
     int ret;
     if (arg0->m_unkF4 >= 0) {
-        if (arg0->m_unkDC) {
+        if (arg0->m_attack_stat) {
             ret = func_0011FF10(arg0, arg1);
         } else {
             ret = func_0011F9F8(arg0, arg1);
@@ -985,7 +985,7 @@ extern "C" int func_001205DC(MagLifePC *arg0, BedPad *arg1)
         return ret;
     } else if ((unsigned int)(arg0->m_health_stat - 3) < 2U) {
         ret = func_001203A0(arg0, arg1);
-    } else if (arg0->m_unkDC == 0)
+    } else if (arg0->m_attack_stat == 0)
     {
         ret = func_0011F9F8(arg0, arg1);
     }

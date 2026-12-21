@@ -93,7 +93,7 @@ extern "C" void init__17MagLifePCModeNullR9MagLifePC(MagLifePCModeNull *arg0, Ma
         return;
     }
     {
-        int var_a1 = arg1->m_unkDC;
+        int var_a1 = arg1->m_attack_stat;
         unsigned int var_a2;
         if (arg1->m_unk54 == 1 || arg1->m_unk54 == 3) {
             var_a1 = 7;
@@ -210,7 +210,7 @@ extern "C" int pad__17MagLifePCModeWaitR9MagLifePCRC6BedPad(MagLifePCModeWait *a
     }
 
     int turn = func_0011B204(arg1, arg1->m_actor->m_rot.m_y, func_0011B128(arg1));
-    if (arg1->m_unkDC != 0) {
+    if (arg1->m_attack_stat != 0) {
         func_0011C1E8(arg1, 5, 0U, 0);
         return 2;
     }
@@ -311,7 +311,7 @@ extern "C" void MagLifePCModeWalk2D__vfunc_02(void) {
 
 extern "C" int MagLifePCModeWalk2D__vfunc_03(MagLifePCModeWalk2D *arg0, MagLifePC *arg1, const BedPad *arg2)
 {
-    if (arg1->m_unkDC != 0) {
+    if (arg1->m_attack_stat != 0) {
         func_0011C1E8(arg1, 5, 0U, 0);
         return 2;
     }
@@ -355,7 +355,7 @@ extern "C" void MagLifePCModeRun2D__vfunc_02(MagLifePCModeRun2D *arg0, MagLifePC
 #ifdef NON_MATCHING
 extern "C" int MagLifePCModeRun2D__vfunc_03(MagLifePCModeRun2D *arg0, MagLifePC *arg1, const BedPad *arg2)
 {
-    if (arg1->m_unkDC != 0) {
+    if (arg1->m_attack_stat != 0) {
         func_0011C1E8(arg1, 5, 0U, 0);
         return 2;
     }
@@ -517,7 +517,7 @@ extern "C" int pad__22MagLifePCModeAtkWait2DR9MagLifePCRC6BedPad(MagLifePCModeAt
         func_001207A8(arg0, arg1);
         return 0;
     }
-    if (arg1->m_unkDC == 0) {
+    if (arg1->m_attack_stat == 0) {
         func_0011C1E8(arg1, 0, 0, 0);
         return 2;
     }
@@ -543,7 +543,7 @@ extern "C" void MagLifePCModeAtkMove2D__vfunc_02(void) {
 
 extern "C" int MagLifePCModeAtkMove2D__vfunc_03(MagLifePCModeAtkMove2D *arg0, MagLifePC *arg1, const BedPad *arg2)
 {
-    if (arg1->m_unkDC == 0) {
+    if (arg1->m_attack_stat == 0) {
         func_0011C1E8(arg1, 1, 0, 0);
         return 2;
     }
@@ -761,7 +761,7 @@ extern "C" void live__19MagLifePCModeDamageR9MagLifePC(MagLifePCModeDamage *arg0
 {
     func_001207A8(arg0, arg1);
     if (arg1->func_0011A054() != 0) {
-        int dc = arg1->m_unkDC;
+        int dc = arg1->m_attack_stat;
         if (arg1->m_unk54 == 1 || arg1->m_unk54 == 3) {
             func_0011C1E8(arg1, 7, 0U, 0);
             return;
@@ -1149,7 +1149,7 @@ extern "C" void live__18MagLifePCModeRopedR9MagLifePC(MagLifePCModeRoped *arg0, 
 
 extern "C" int pad__18MagLifePCModeRopedR9MagLifePCRC6BedPad(MagLifePCModeRoped *arg0, MagLifePC *arg1, const BedPad *arg2)
 {
-    if (arg1->m_unkDC != 0) {
+    if (arg1->m_attack_stat != 0) {
         func_0011C1E8(arg1, 5, 0U, 0);
         return 2;
     }

@@ -196,7 +196,7 @@ extern "C" void func_0011DC64(MagLifePC *arg0, int arg1, int arg2)
     arg0->m_actor->func_00109B88(temp_s3);
     int var_s2 = 0;
     if (arg1 < 0) {
-        switch (arg0->m_unkDC) {
+        switch (arg0->m_attack_stat) {
         case 0:
             return;
         case 1:

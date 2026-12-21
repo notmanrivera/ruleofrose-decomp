@@ -450,7 +450,7 @@ extern "C" int func_0012349C(MagLifeBwn *arg0, MagBwnVec4 *arg1)
     }
 
     self->m_unkCC0 = 0;
-    self->m_unkCA0 = self->m_searchCount;
+    self->m_num_search_line = self->m_searchCount;
     self->m_unkCA8 = func_00124008(self, 0, 150.0f);
     return self->m_unkCA4 == 0;
 }
@@ -605,15 +605,15 @@ extern "C" int func_00124008(MagLifeBwn *arg0, int thePosIndex, float theDist)
     int posidx = thePosIndex;
     float dist = theDist;
 
-    if (posidx < 0 || posidx > ((arg0->m_unkCA0 - 1) << 16)) {
+    if (posidx < 0 || posidx > ((arg0->m_num_search_line - 1) << 16)) {
         ror_assert(D_002EB870, 0x2E3, "0 <= thePosIndex && thePosIndex <= ((m_num_search_line-1)<<16)");
     }
 
     do {
-        if (!(0 <= posidx && posidx <= ((arg0->m_unkCA0 - 1) << 16))) {
+        if (!(0 <= posidx && posidx <= ((arg0->m_num_search_line - 1) << 16))) {
             ror_assert(D_002EB870, 0x2E8, "0 <= posidx && posidx <= ((m_num_search_line-1)<<16)");
         }
-        int maxIdx = (arg0->m_unkCA0 - 1) << 16;
+        int maxIdx = (arg0->m_num_search_line - 1) << 16;
         if (posidx >= maxIdx) {
             posidx = maxIdx;
             break;

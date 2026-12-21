@@ -39,7 +39,7 @@ struct MagLifeMenuPBook {
     int m_unk28;                        // +0x28
     int m_unk2C;                        // +0x2C
     void *m_unk30;                      // +0x30
-    int m_unk34;                        // +0x34
+    int m_type;                         // +0x34 (an assert names it)
     int m_unk38;                        // +0x38
     int m_unk3C;                        // +0x3C
     MagPBookMenu *m_unk40;              // +0x40
@@ -50,7 +50,7 @@ struct MagLifeMenuPBook {
 extern "C" int func_00196E54(MnuPBook *, int);
 extern "C" int func_00198B04(MnuDiary *, int);
 struct MagLifeMenuBoard3D;
-// The model id for the menu type m_unk34 (D_00298318, ended by type -1):
+// The model id for the menu type m_type (D_00298318, ended by type -1):
 // the pbook / diary page test and MagScene::func_00138ED0 take it.
 extern "C" int func_0012CF3C(MagLifeMenuBoard3D *) ASM_NOTHROW;
 extern "C" int func_00138ED0__8MagSceneP7I3dDrawiPCc(void *, void *, int, const char *);
@@ -69,7 +69,7 @@ struct MagLifeMenuBoard3D {
     int m_unk28;                        // +0x28
     int m_unk2C;                        // +0x2C
     void *m_unk30;                      // +0x30
-    int m_unk34;                        // +0x34
+    int m_type;                         // +0x34 (an assert names it)
     int m_unk38;                        // +0x38
     int m_unk3C;                        // +0x3C
     int m_unk40;                        // +0x40
@@ -127,11 +127,11 @@ extern "C" int func_0012CF3C(MagLifeMenuBoard3D *self) ASM_NOTHROW
 {
     int i;
     for (i = 0; D_00298318[i].m_type != -1; i++) {
-        if (self->m_unk34 == D_00298318[i].m_type) {
+        if (self->m_type == D_00298318[i].m_type) {
             return D_00298318[i].m_id;
         }
     }
-    if (self->m_unk34 == 0) {
+    if (self->m_type == 0) {
         ror_assert(D_002ECE90, 0x149, "m_type");
     }
     return D_00298318[i].m_id;
@@ -426,7 +426,7 @@ extern "C" void func_0012D58C(MagLifeMenuBoard3D *self)
 #endif
     self->m_unk50 = -1;
     self->m_unk30 = 0;
-    self->m_unk34 = -1;
+    self->m_type = -1;
     p[1] = -1;
     p[0] = 0;
 }

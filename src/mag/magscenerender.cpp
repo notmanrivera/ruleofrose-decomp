@@ -288,7 +288,7 @@ extern "C" void func_0013AD24(MagScene *scene, I3dRenderStage *arg1)
     int i;
     int found = 0;
     for (i = 0; i < 0x2000; i++) {
-        if (scene->m_unk437E0[i].m_sub.m_unk0E != -1) {
+        if (scene->m_strip[i].m_sub.m_unk0E != -1) {
             found = 1;
             break;
         }
@@ -299,39 +299,39 @@ extern "C" void func_0013AD24(MagScene *scene, I3dRenderStage *arg1)
         func_00223228(arg1, func_00223270(arg1));
         void *pkt = func_00223298(arg1, 0.0f);
         for (i = 0; i < 0x2000; i++) {
-            switch (scene->m_unk437E0[i].m_sub.m_unk0E) {
+            switch (scene->m_strip[i].m_sub.m_unk0E) {
             case 0:
-                ((scene->m_unk437E0[i].m_sub.m_unk0C > 0) ? (void)0 : ror_assert(D_002EDFD0, 0x62A, "m_strip[i].m_count > 0"));
-                pkt = func_0021DB18(pkt, mat, scene->m_unk437E0[i].m_sub.m_unk0C, 0, scene->m_unk437E0[i].m_unk00_i, scene->m_unk437E0[i].m_sub.m_unk00, 0);
+                ((scene->m_strip[i].m_sub.m_count > 0) ? (void)0 : ror_assert(D_002EDFD0, 0x62A, "m_strip[i].m_count > 0"));
+                pkt = func_0021DB18(pkt, mat, scene->m_strip[i].m_sub.m_count, 0, scene->m_strip[i].m_unk00_i, scene->m_strip[i].m_sub.m_unk00, 0);
                 break;
             case 1:
-                ((scene->m_unk437E0[i].m_sub.m_unk0C > 0) ? (void)0 : ror_assert(D_002EDFD0, 0x636, "m_strip[i].m_count > 0"));
-                pkt = func_0021DD10(pkt, arg1, mat, scene->m_unk437E0[i].m_sub.m_unk0C, 0, scene->m_unk437E0[i].m_unk00_i, scene->m_unk437E0[i].m_sub.m_unk00, 0);
+                ((scene->m_strip[i].m_sub.m_count > 0) ? (void)0 : ror_assert(D_002EDFD0, 0x636, "m_strip[i].m_count > 0"));
+                pkt = func_0021DD10(pkt, arg1, mat, scene->m_strip[i].m_sub.m_count, 0, scene->m_strip[i].m_unk00_i, scene->m_strip[i].m_sub.m_unk00, 0);
                 break;
             case 2:
-                ((scene->m_unk437E0[i].m_sub.m_unk0C > 0) ? (void)0 : ror_assert(D_002EDFD0, 0x642, "m_strip[i].m_count > 0"));
-                pkt = func_0021E1D8(pkt, arg1, mat, scene->m_unk437E0[i].m_sub.m_unk0C, &scene->m_unk437E0[i].m_unk00, (void *)scene->m_unk437E0[i].m_sub.m_unk00, 0);
+                ((scene->m_strip[i].m_sub.m_count > 0) ? (void)0 : ror_assert(D_002EDFD0, 0x642, "m_strip[i].m_count > 0"));
+                pkt = func_0021E1D8(pkt, arg1, mat, scene->m_strip[i].m_sub.m_count, &scene->m_strip[i].m_unk00, (void *)scene->m_strip[i].m_sub.m_unk00, 0);
                 break;
             }
-            if (scene->m_unk437E0[i].m_sub.m_unk08 > 0) {
-                if (--scene->m_unk437E0[i].m_sub.m_unk08 <= 0) {
+            if (scene->m_strip[i].m_sub.m_unk08 > 0) {
+                if (--scene->m_strip[i].m_sub.m_unk08 <= 0) {
                     func_00134698(scene, i);
                 }
             }
         }
         func_002232F0(arg1, (unsigned long long *)pkt);
         for (i = 0; i < 0x2000; i++) {
-            switch (scene->m_unk437E0[i].m_sub.m_unk0E) {
+            switch (scene->m_strip[i].m_sub.m_unk0E) {
             case 3:
-                func_002230E8(arg1, scene->m_unk437E0[i].m_sub.m_unk04, D_002EE190, scene->m_unk437E0[i].m_sub.m_unk00, &scene->m_unk437E0[i]);
+                func_002230E8(arg1, scene->m_strip[i].m_sub.m_unk04, D_002EE190, scene->m_strip[i].m_sub.m_unk00, &scene->m_strip[i]);
                 break;
             case 4: {
-                float (*v)[4] = (float (*)[4])scene->m_unk437E0[i].m_sub.m_unk00;
-                func_00222F88(arg1, v, v + 1, &scene->m_unk437E0[i]);
+                float (*v)[4] = (float (*)[4])scene->m_strip[i].m_sub.m_unk00;
+                func_00222F88(arg1, v, v + 1, &scene->m_strip[i]);
                 break;
             }
             case 5:
-                func_00223050(arg1, scene->m_unk437E0[i].m_sub.m_unk04, D_002EE190, scene->m_unk437E0[i].m_unk00);
+                func_00223050(arg1, scene->m_strip[i].m_sub.m_unk04, D_002EE190, scene->m_strip[i].m_unk00);
                 break;
             }
         }

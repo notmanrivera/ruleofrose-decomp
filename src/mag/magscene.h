@@ -56,7 +56,7 @@ struct MagUnk437E0Sub {
     int m_unk00;                    // +0x00
     int m_unk04;                    // +0x04
     int m_unk08;                    // +0x08
-    short m_unk0C;                  // +0x0C
+    short m_count;                  // +0x0C (an assert names it)
     short m_unk0E;                  // +0x0E
 }; // size 0x10
 
@@ -141,7 +141,7 @@ struct MnuSelectLanguage;
 class MagLifeMenuBase : public MagLife {
 public:
     MagScene *m_menuScene;
-    int m_unk34;
+    int m_type;                     // +0x34: the menu type (maglifemenu's assert names it)
     int m_unk38;
     int m_unk3C;
     virtual void vfunc09();
@@ -436,7 +436,7 @@ public:
     int m_sys_msg_win;              // +0x43718
     TxtToken m_option_bucket[16];   // +0x4371C
     unsigned char m_unk437DC[4];
-    MagUnk437E0 m_unk437E0[0x2000]; // +0x437E0
+    MagUnk437E0 m_strip[0x2000];    // +0x437E0 (an assert names it)
     unsigned char m_eff_man[0x12C8]; // +0x837E0
     unsigned char m_s2d_man[0x90C];   // +0x84AA8
     int m_bwn_actor_no;             // +0x853B4

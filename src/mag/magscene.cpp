@@ -314,12 +314,12 @@ void MagScene::func_00131790(int theNo, int theType)
         setActor__10MagLifeBwnP8DogActorii(&m_bwn, &m_actor[theNo], theNo, theType);
         MagLifeBwnCtrl *ctrl = (MagLifeBwnCtrl *)&m_bwn_ctrl;
         ctrl->m_bwn = &m_bwn;
-        ctrl->m_unk74 = &m_pc;
+        ctrl->m_pc = &m_pc;
     } else {
         setActor__10MagLifeBwnP8DogActorii(&m_bwn, 0, -1, 0);
         MagLifeBwnCtrl *ctrl = (MagLifeBwnCtrl *)&m_bwn_ctrl;
         ctrl->m_bwn = 0;
-        ctrl->m_unk74 = 0;
+        ctrl->m_pc = 0;
     }
 }
 
@@ -1232,15 +1232,15 @@ INCLUDE_ASM("asm/nonmatchings/mag/magscene", func_00133D10);
 extern "C" int func_00133E94(MagScene *self, int arg1, int arg2, int arg3, int arg4, int arg5)
 {
     for (int i = 0; 0x2000 > i; i++) {
-        switch (self->m_unk437E0[i].m_sub.m_unk0E)
+        switch (self->m_strip[i].m_sub.m_unk0E)
         {
             case -1:
-                self->m_unk437E0[i].m_sub.m_unk04 = arg4;
-                self->m_unk437E0[i].m_sub.m_unk08 = arg5;
-                self->m_unk437E0[i].m_sub.m_unk0C = arg1;
-                self->m_unk437E0[i].m_sub.m_unk00 = arg2;
-                self->m_unk437E0[i].m_sub.m_unk0E = 0;
-                self->m_unk437E0[i].m_unk00_i = arg3;
+                self->m_strip[i].m_sub.m_unk04 = arg4;
+                self->m_strip[i].m_sub.m_unk08 = arg5;
+                self->m_strip[i].m_sub.m_count = arg1;
+                self->m_strip[i].m_sub.m_unk00 = arg2;
+                self->m_strip[i].m_sub.m_unk0E = 0;
+                self->m_strip[i].m_unk00_i = arg3;
                 return i;
         }
     }
@@ -1250,12 +1250,12 @@ extern "C" int func_00133E94(MagScene *self, int arg1, int arg2, int arg3, int a
 extern "C" int func_00133EFC(MagScene *self, int arg1, int arg2, int arg3, int arg4)
 {
     for (int i = 0; i < 0x2000; i++) {
-        if (self->m_unk437E0[i].m_sub.m_unk0E == -1) {
-            self->m_unk437E0[i].m_sub.m_unk0E = 1;
-            self->m_unk437E0[i].m_sub.m_unk0C = arg1;
-            self->m_unk437E0[i].m_sub.m_unk00 = arg2;
-            self->m_unk437E0[i].m_sub.m_unk04 = arg4;
-            self->m_unk437E0[i].m_unk00_i = arg3;
+        if (self->m_strip[i].m_sub.m_unk0E == -1) {
+            self->m_strip[i].m_sub.m_unk0E = 1;
+            self->m_strip[i].m_sub.m_count = arg1;
+            self->m_strip[i].m_sub.m_unk00 = arg2;
+            self->m_strip[i].m_sub.m_unk04 = arg4;
+            self->m_strip[i].m_unk00_i = arg3;
             return i;
         }
     }
@@ -1265,15 +1265,15 @@ extern "C" int func_00133EFC(MagScene *self, int arg1, int arg2, int arg3, int a
 extern "C" int func_00133F68(MagScene *self, int arg1, int arg2, unsigned int arg3, int arg4)
 {
     for (int i = 0; i < 0x2000; i++) {
-        if (self->m_unk437E0[i].m_sub.m_unk0E == -1) {
-            self->m_unk437E0[i].m_sub.m_unk04 = arg4;
-            self->m_unk437E0[i].m_sub.m_unk0C = arg1;
-            self->m_unk437E0[i].m_sub.m_unk00 = arg2;
-            self->m_unk437E0[i].m_sub.m_unk0E = 2;
-            self->m_unk437E0[i].m_unk00 = (float)(arg3 & 0xFF) / 255.0f;
-            self->m_unk437E0[i].m_unk04 = (float)((arg3 >> 8) & 0xFF) / 255.0f;
-            self->m_unk437E0[i].m_unk08 = (float)((arg3 >> 16) & 0xFF) / 255.0f;
-            self->m_unk437E0[i].m_unk0C = (float)((arg3 >> 24) & 0xFF) / 128.0f;
+        if (self->m_strip[i].m_sub.m_unk0E == -1) {
+            self->m_strip[i].m_sub.m_unk04 = arg4;
+            self->m_strip[i].m_sub.m_count = arg1;
+            self->m_strip[i].m_sub.m_unk00 = arg2;
+            self->m_strip[i].m_sub.m_unk0E = 2;
+            self->m_strip[i].m_unk00 = (float)(arg3 & 0xFF) / 255.0f;
+            self->m_strip[i].m_unk04 = (float)((arg3 >> 8) & 0xFF) / 255.0f;
+            self->m_strip[i].m_unk08 = (float)((arg3 >> 16) & 0xFF) / 255.0f;
+            self->m_strip[i].m_unk0C = (float)((arg3 >> 24) & 0xFF) / 128.0f;
             return i;
         }
     }
@@ -1283,14 +1283,14 @@ extern "C" int func_00133F68(MagScene *self, int arg1, int arg2, unsigned int ar
 extern "C" int func_00134114(MagScene *self, int arg1, int arg2, unsigned int arg3)
 {
     for (int i = 0; i < 0x2000; i++) {
-        if (self->m_unk437E0[i].m_sub.m_unk0E == -1) {
-            self->m_unk437E0[i].m_sub.m_unk04 = arg2;
-            self->m_unk437E0[i].m_sub.m_unk00 = arg1;
-            self->m_unk437E0[i].m_sub.m_unk0E = 3;
-            self->m_unk437E0[i].m_unk00 = (float)(arg3 & 0xFF) / 255.0f;
-            self->m_unk437E0[i].m_unk04 = (float)((arg3 >> 8) & 0xFF) / 255.0f;
-            self->m_unk437E0[i].m_unk08 = (float)((arg3 >> 16) & 0xFF) / 255.0f;
-            self->m_unk437E0[i].m_unk0C = (float)((arg3 >> 24) & 0xFF) / 128.0f;
+        if (self->m_strip[i].m_sub.m_unk0E == -1) {
+            self->m_strip[i].m_sub.m_unk04 = arg2;
+            self->m_strip[i].m_sub.m_unk00 = arg1;
+            self->m_strip[i].m_sub.m_unk0E = 3;
+            self->m_strip[i].m_unk00 = (float)(arg3 & 0xFF) / 255.0f;
+            self->m_strip[i].m_unk04 = (float)((arg3 >> 8) & 0xFF) / 255.0f;
+            self->m_strip[i].m_unk08 = (float)((arg3 >> 16) & 0xFF) / 255.0f;
+            self->m_strip[i].m_unk0C = (float)((arg3 >> 24) & 0xFF) / 128.0f;
             return i;
         }
     }
@@ -1300,13 +1300,13 @@ extern "C" int func_00134114(MagScene *self, int arg1, int arg2, unsigned int ar
 extern "C" int func_001342BC(MagScene *self, int arg1, unsigned int arg2)
 {
     for (int i = 0; i < 0x2000; i++) {
-        if (self->m_unk437E0[i].m_sub.m_unk0E == -1) {
-            self->m_unk437E0[i].m_sub.m_unk0E = 4;
-            self->m_unk437E0[i].m_sub.m_unk00 = arg1;
-            self->m_unk437E0[i].m_unk00 = (float)(arg2 & 0xFF) / 255.0f;
-            self->m_unk437E0[i].m_unk04 = (float)((arg2 >> 8) & 0xFF) / 255.0f;
-            self->m_unk437E0[i].m_unk08 = (float)((arg2 >> 16) & 0xFF) / 255.0f;
-            self->m_unk437E0[i].m_unk0C = (float)((arg2 >> 24) & 0xFF) / 128.0f;
+        if (self->m_strip[i].m_sub.m_unk0E == -1) {
+            self->m_strip[i].m_sub.m_unk0E = 4;
+            self->m_strip[i].m_sub.m_unk00 = arg1;
+            self->m_strip[i].m_unk00 = (float)(arg2 & 0xFF) / 255.0f;
+            self->m_strip[i].m_unk04 = (float)((arg2 >> 8) & 0xFF) / 255.0f;
+            self->m_strip[i].m_unk08 = (float)((arg2 >> 16) & 0xFF) / 255.0f;
+            self->m_strip[i].m_unk0C = (float)((arg2 >> 24) & 0xFF) / 128.0f;
             return i;
         }
     }
@@ -1316,10 +1316,10 @@ extern "C" int func_001342BC(MagScene *self, int arg1, unsigned int arg2)
 extern "C" int func_00134460(MagScene *self, int arg1, float fparg0)
 {
     for (int i = 0; i < 0x2000; i++) {
-        if (self->m_unk437E0[i].m_sub.m_unk0E == -1) {
-            self->m_unk437E0[i].m_sub.m_unk0E = 5;
-            self->m_unk437E0[i].m_sub.m_unk04 = arg1;
-            self->m_unk437E0[i].m_unk00 = fparg0;
+        if (self->m_strip[i].m_sub.m_unk0E == -1) {
+            self->m_strip[i].m_sub.m_unk0E = 5;
+            self->m_strip[i].m_sub.m_unk04 = arg1;
+            self->m_strip[i].m_unk00 = fparg0;
             return i;
         }
     }
@@ -1328,18 +1328,18 @@ extern "C" int func_00134460(MagScene *self, int arg1, float fparg0)
 
 extern "C" int func_001344C4(MagScene *self, int arg1, unsigned int arg2)
 {
-    self->m_unk437E0[arg1].m_unk00 = (float)(arg2 & 0xFF) / 255.0f;
-    self->m_unk437E0[arg1].m_unk04 = (float)((arg2 >> 8) & 0xFF) / 255.0f;
-    self->m_unk437E0[arg1].m_unk08 = (float)((arg2 >> 16) & 0xFF) / 255.0f;
-    self->m_unk437E0[arg1].m_unk0C = (float)((arg2 >> 24) & 0xFF) / 128.0f;
+    self->m_strip[arg1].m_unk00 = (float)(arg2 & 0xFF) / 255.0f;
+    self->m_strip[arg1].m_unk04 = (float)((arg2 >> 8) & 0xFF) / 255.0f;
+    self->m_strip[arg1].m_unk08 = (float)((arg2 >> 16) & 0xFF) / 255.0f;
+    self->m_strip[arg1].m_unk0C = (float)((arg2 >> 24) & 0xFF) / 128.0f;
     return 1;
 }
 
 extern "C" int func_00134624(MagScene *self, const MagUnk437E0 *arg1)
 {
     for (int i = 0; i < 0x2000; i++) {
-        if (self->m_unk437E0[i].m_sub.m_unk0E == -1) {
-            self->m_unk437E0[i] = *arg1;
+        if (self->m_strip[i].m_sub.m_unk0E == -1) {
+            self->m_strip[i] = *arg1;
             return i;
         }
     }
@@ -1350,16 +1350,16 @@ extern "C" void func_00134698(MagScene *self, int arg1)
 {
     if (arg1 < 0) {
         for (int i = 0; i < 0x2000; i++) {
-            self->m_unk437E0[i].m_sub.m_unk0E = self->m_unk437E0[i].m_sub.m_unk08 = -1;
-            self->m_unk437E0[i].m_sub.m_unk0C = 0;
-            self->m_unk437E0[i].m_sub.m_unk00 = 0;
-            self->m_unk437E0[i].m_unk00_i = 0;
+            self->m_strip[i].m_sub.m_unk0E = self->m_strip[i].m_sub.m_unk08 = -1;
+            self->m_strip[i].m_sub.m_count = 0;
+            self->m_strip[i].m_sub.m_unk00 = 0;
+            self->m_strip[i].m_unk00_i = 0;
         }
     } else {
-        self->m_unk437E0[arg1].m_sub.m_unk0E = self->m_unk437E0[arg1].m_sub.m_unk08 = -1;
-        self->m_unk437E0[arg1].m_sub.m_unk0C = 0;
-        self->m_unk437E0[arg1].m_sub.m_unk00 = 0;
-        self->m_unk437E0[arg1].m_unk00_i = 0;
+        self->m_strip[arg1].m_sub.m_unk0E = self->m_strip[arg1].m_sub.m_unk08 = -1;
+        self->m_strip[arg1].m_sub.m_count = 0;
+        self->m_strip[arg1].m_sub.m_unk00 = 0;
+        self->m_strip[arg1].m_unk00_i = 0;
     }
 }
 

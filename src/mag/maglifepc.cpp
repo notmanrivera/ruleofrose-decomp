@@ -191,10 +191,10 @@ extern "C" void func_0011AD6C(MagLifePC *self, BedPad *thePad)
     self->m_health_stat = func_0011AB88(self);
     self->m_prev_move_input = self->m_unkE0;
     self->m_unkE0 = func_0011AC24(self, thePad);
-    self->m_prev_aim_input = self->m_unkDC;
-    self->m_unkDC = func_0011ACF4(self, thePad);
-    if (self->m_unkDC < 0) {
-        self->m_unkDC = self->m_prev_aim_input;
+    self->m_prev_aim_input = self->m_attack_stat;
+    self->m_attack_stat = func_0011ACF4(self, thePad);
+    if (self->m_attack_stat < 0) {
+        self->m_attack_stat = self->m_prev_aim_input;
     }
 }
 
@@ -232,7 +232,7 @@ extern "C" void live__9MagLifePC(MagLifePC *self)
 
 extern "C" int func_0011AF04(MagLifePC *self)
 {
-    return self->m_unkDC != 0;
+    return self->m_attack_stat != 0;
 }
 
 
@@ -638,7 +638,7 @@ extern "C" void MagLifePC__vfunc_16(MagLifePC *self, BedPad *thePad)
     }
     self->m_weapon = func_0011CB70(self, func_0011C520(self));
     func_0011AD6C(self, thePad);
-    if (self->m_prev_aim_input != self->m_unkDC) {
+    if (self->m_prev_aim_input != self->m_attack_stat) {
         self->m_unkF4 = -1;
         func_0011DD40(self);
         if (self->m_prev_aim_input == 0) {
@@ -646,7 +646,7 @@ extern "C" void MagLifePC__vfunc_16(MagLifePC *self, BedPad *thePad)
             self->m_data = 0;
             return;
         }
-        if (self->m_unkDC == 0) {
+        if (self->m_attack_stat == 0) {
             func_0011C1E8(self, 0, 0, 0);
             return;
         }
@@ -940,7 +940,7 @@ MagLifePC::MagLifePC()
       m_stamina(1000),
       m_unkD4(0),
       m_submode_level(0),
-      m_unkDC(0),
+      m_attack_stat(0),
       m_unkE0(0),
       m_health_stat(0),
       m_prev_aim_input(0),

@@ -228,8 +228,8 @@ struct MagLifePC : public MagLifeControlChara {
     // "m_submode_level >= 0 && m_submode_level < MAX_SUBMODE_STACK"
     int m_submode_level;            // +0xD8 (size 0x04) - 0x0011BC74: lw $v0, 0xD8($s0); 0x0011BCC8: sw $v0, 0xD8($s0)
 
-    // Proposed name: m_atk_input (current result of func_0011ACF4: 0, -1, or m_weapon + 1 when pad bit 11 is held)
-    int m_unkDC;                    // +0xDC (size 0x04) - 0x0011ADA8: lw $v1, 0xDC($s1); 0x0011AF04: lw $v0, 0xDC($a0)
+    // ATK_STAT_NONE (0) or the attack being aimed (func_0011ACF4: m_weapon + 1 while pad bit 11 is held); asserts name it
+    int m_attack_stat;              // +0xDC (size 0x04) - 0x0011ADA8: lw $v1, 0xDC($s1); 0x0011AF04: lw $v0, 0xDC($a0)
 
     // Proposed name: m_move_input (current result of func_0011AC24: 0 = idle, 1 = walk, 2 = run)
     int m_unkE0;                    // +0xE0 (size 0x04) - 0x0011AD90: lw $v1, 0xE0($s1); 0x0011ADAC: sw $v0, 0xE0($s1)
@@ -237,7 +237,7 @@ struct MagLifePC : public MagLifeControlChara {
     // Current result of func_0011AB88: 0 = normal, 1 = tired (stamina <= 300), 2 = HP <= 30%, 3/4 from m_unk54 == 1/3
     int m_health_stat;              // +0xE4 (size 0x04) - 0x0011AC8C: lw $v1, 0xE4($s1); 0x0011AD94: sw $v0, 0xE4($s1)
 
-    // Previous tick value of m_unkDC, saved in func_0011AD6C
+    // Previous tick value of m_attack_stat, saved in func_0011AD6C
     int m_prev_aim_input;           // +0xE8 (size 0x04) - 0x0011ADB4: sw $v1, 0xE8($s1); 0x0011B370: lw $v1, 0xE8($s0)
 
     // Previous tick value of m_unkE0, saved in func_0011AD6C

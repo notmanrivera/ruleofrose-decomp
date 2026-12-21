@@ -68,7 +68,7 @@ public:
     SctCell *m_searchCells[127];        // +0xA9C..+0xC97
     int m_searchCount;                  // +0xC98..+0xC9B
     float m_unkC9C;                     // +0xC9C
-    int m_unkCA0;                       // +0xCA0
+    int m_num_search_line;              // +0xCA0 (asserts name it)
     int m_unkCA4;                       // +0xCA4
     unsigned int m_unkCA8;              // +0xCA8
     int m_unkCAC;                       // +0xCAC
@@ -164,7 +164,7 @@ public:
     int m_unk68;                        // +0x068
     int m_unk6C;                        // +0x06C
     MagLifeBwn *m_bwn;                  // +0x070
-    MagLifeControlChara *m_unk74;       // +0x074
+    MagLifeControlChara *m_pc;          // +0x074 (an assert names it)
     int m_unk78;                        // +0x078
     int m_unk7C;                        // +0x07C
     int m_unk80;                        // +0x080
