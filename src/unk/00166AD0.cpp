@@ -339,36 +339,46 @@ extern "C" void func_00167230(EmyOut *theOut, int arg1, float fparg0)
 INCLUDE_ASM("asm/nonmatchings/unk/00166AD0", func_00167230);
 #endif
 
-// NON_MATCHING: 92/237 differ, 16 relocs differ (size 0x3B4, game 0x3A4), 29 edits
-#ifdef NON_MATCHING
+INCLUDE_RODATA("asm/nonmatchings/unk/00166AD0", D_002F19E0);
+INCLUDE_RODATA("asm/nonmatchings/unk/00166AD0", D_002F19F0);
+INCLUDE_RODATA("asm/nonmatchings/unk/00166AD0", D_002F1A00);
+INCLUDE_RODATA("asm/nonmatchings/unk/00166AD0", D_002F1A10);
+
 extern "C" int func_001672E8(EmyOut *theOut, unsigned int arg1, float fparg0)
 {
     EmyOutView *arg0 = (EmyOutView *)theOut;
     const char *bone = D_002F19E0;
     float pos2[4];
     float pos1[4];
-    float mat[16];
+    float mat[4][4];
     int ret = 0;
     int idx = func_001CBE38(&D_007812C0, arg1);
-    cGetBone(bone, mat, cActor(idx));
-    pos1[0] = mat[12];
-    pos1[2] = mat[14];
-    pos1[1] = mat[13];
-    idx = func_001CBE38(&D_007812C0, arg0->m_oid);
-    cGetBone(bone, mat, cActor(idx));
-    pos2[0] = mat[12];
-    pos2[1] = mat[13];
-    pos2[2] = mat[14];
+    DogActor *actor = D_006FBD80.getActor(idx);
+    int node = actorGetNodeIndexByName(actor, bone);
+    actor->vfunc17(mat, node);
+    register GamMan *game PS2_REG("$4") = &D_007812C0;
+    register float component PS2_REG("$f0") = mat[3][0];
+    pos1[0] = component;
+    register unsigned int oid PS2_REG("$5") = arg0->m_oid;
+    register float z PS2_REG("$f1") = mat[3][2];
+    component = mat[3][1];
+    pos1[2] = z;
+    pos1[1] = component;
+    idx = func_001CBE38(game, oid);
+    actor = D_006FBD80.getActor(idx);
+    node = actorGetNodeIndexByName(actor, bone);
+    actor->vfunc17(mat, node);
+    pos2[0] = mat[3][0];
+    pos2[1] = mat[3][1];
+    pos2[2] = mat[3][2];
     float yaw = func_0026CB00(pos1[0] - pos2[0], pos1[2] - pos2[2]);
-    float rot = func_0010A650__8DogActor(cActor(func_001CBE38(&D_007812C0, arg0->m_oid)));
-    if (ABS_F(wrap_angle(yaw - rot)) < fparg0) {
+    float rot = func_0010A650__8DogActor(D_006FBD80.getActor(func_001CBE38(&D_007812C0, arg0->m_oid)));
+    float angle = ABS_F(wrap_angle(yaw - rot));
+    if (angle < fparg0) {
         ret = 1;
     }
     return ret;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/unk/00166AD0", func_001672E8);
-#endif
 
 extern "C" int func_0016768C(EmyOut *theOut, unsigned int arg1)
 {
@@ -447,18 +457,6 @@ extern "C" int func_001679B4(EmyOut *theOut, unsigned int arg1, int arg2, float 
     return 0;
 }
 
-INCLUDE_RODATA("asm/nonmatchings/unk/00166AD0", D_002F19E0);
-INCLUDE_RODATA("asm/nonmatchings/unk/00166AD0", D_002F19F0);
-INCLUDE_RODATA("asm/nonmatchings/unk/00166AD0", D_002F1A00);
-INCLUDE_RODATA("asm/nonmatchings/unk/00166AD0", D_002F1A10);
-INCLUDE_RODATA("asm/nonmatchings/unk/00166AD0", D_002F1A18);
-INCLUDE_RODATA("asm/nonmatchings/unk/00166AD0", D_002F1A20);
-INCLUDE_RODATA("asm/nonmatchings/unk/00166AD0", D_002F1A28);
-INCLUDE_RODATA("asm/nonmatchings/unk/00166AD0", D_002F1A30);
-INCLUDE_RODATA("asm/nonmatchings/unk/00166AD0", D_002F1A38);
-INCLUDE_RODATA("asm/nonmatchings/unk/00166AD0", D_002F1A40);
-INCLUDE_RODATA("asm/nonmatchings/unk/00166AD0", D_002F1A48);
-INCLUDE_RODATA("asm/nonmatchings/unk/00166AD0", D_002F1A50);
 
 extern "C" int func_00167A64(EmyOut *theOut, float *arg1, float *arg2)
 {
