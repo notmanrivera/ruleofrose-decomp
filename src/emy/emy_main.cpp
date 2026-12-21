@@ -1,4 +1,5 @@
 #include "include_asm.h"
+#include "sdk/string.h"
 #include "emy/emy.h"
 #include "unk/TskEnemyMoveClass.h"
 #include "bed/bedmemory.h"
@@ -38,8 +39,6 @@ extern EmyMemFn D_002F14B0;
 extern int _vt$7EmyMain;
 extern int _vt$10EmyManager;
 
-extern "C" void *X_memset(void *, int, int) asm("memset");
-extern "C" void X_memset_v(void *, int, int) asm("memset");
 extern "C" int func_00154734(EmyMain *);
 extern "C" void func_0016278C();
 extern "C" void func_001629C0(EmyManager *);
@@ -62,18 +61,18 @@ extern "C" void func_0016265C(EmyManager *self)
 {
     self->m_vtbl = &_vt$10EmyManager;
     func_00162698(self);
-    return X_memset_v(self->m_unk104, 0x64, sizeof(self->m_unk104));
+    return (void)memset(self->m_unk104, 0x64, sizeof(self->m_unk104));
 }
 
 extern "C" void func_00162698(EmyManager *self)
 {
-    X_memset(self->m_emy, 0, sizeof(self->m_emy));
-    X_memset(self->m_slotVal, 0, sizeof(self->m_slotVal));
+    memset(self->m_emy, 0, sizeof(self->m_emy));
+    memset(self->m_slotVal, 0, sizeof(self->m_slotVal));
     self->m_flag134 = 0;
     self->m_flag135 = 0;
     self->m_emyOid1 = 0;
     self->m_emyOid2 = 0;
-    X_memset(self->m_groups, 0, sizeof(self->m_groups));
+    memset(self->m_groups, 0, sizeof(self->m_groups));
     self->m_unk144 = 0;
     self->m_unk140 = 0;
 }
@@ -225,7 +224,7 @@ extern "C" void func_001635E0(EmyManager *self)
     self->m_flag135 = 0;
     self->m_emyOid1 = 0;
     self->m_emyOid2 = 0;
-    X_memset(self->m_groups, 0, sizeof(self->m_groups));
+    memset(self->m_groups, 0, sizeof(self->m_groups));
     self->m_unk144 = 0;
 }
 
@@ -775,12 +774,12 @@ extern "C" void *func_00164118(EmyMain *self, int id, int arg2, void *objStat, i
     self->m_unk1EC = 0;
     self->m_moveTask = 0;
     self->m_turnTask = 0;
-    X_memset(&self->m_unk154, 0, 0x70);
+    memset(&self->m_unk154, 0, 0x70);
     self->m_objStat = objStat;
     if (arg6 != 0) {
         func_001DA740((ACHRstat *)objStat, 0x59, (void *)arg6);
     }
-    return X_memset(self->m_outs, 0, sizeof(self->m_outs));
+    return memset(self->m_outs, 0, sizeof(self->m_outs));
 }
 
 // EmyMain's destructor (vtable slot 1), named through an asm label (GCC 2.96
