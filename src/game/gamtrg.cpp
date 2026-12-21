@@ -29,12 +29,6 @@ struct GamTrgVec2 {
 
 
 
-struct GamTrgUnqHeader {
-    unsigned int m_unk00[4];
-    int m_off[10];                      // +0x10..+0x37: each table's start
-    unsigned int m_unk38[2];
-    char m_tables[4];                   // +0x40: the tables, m_off[0] first
-};
 
 extern MagScene D_006FBD80;
 extern DogActor D_006FE6A0[];

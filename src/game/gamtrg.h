@@ -457,6 +457,14 @@ struct GamMapMarker {
 };
 STATIC_ASSERT(sizeof(GamMapMarker) == 0x20, GamMapMarker_size);
 
+// The unique-object data's header (the pack file func_001DBEF8 is given).
+struct GamTrgUnqHeader {
+    unsigned int m_unk00[4];            // +0x00
+    int m_off[10];                      // +0x10..+0x37: each table's start
+    unsigned int m_unk38[2];            // +0x38
+    char m_tables[4];                   // +0x40: the tables, m_off[0] first
+};
+
 // Unique-object table manager at GamMan + 0x22220 (size 0x5C).
 // Methods: func_001DBEF8..func_001DD1E0.
 struct GamUnqMan {
@@ -471,7 +479,7 @@ struct GamUnqMan {
     GamUnqC0_B0 *m_a8;                  // +0x20: stride 0xC0, flg +0xB0
     GamUnqC0_B0 *m_a9;                  // +0x24: stride 0xC0, flg +0xB0
     unsigned char m_unk28[0x30];
-    void *m_raw;                        // +0x58: raw unq data header
+    GamTrgUnqHeader *m_raw;             // +0x58: the raw unq data (func_001DBEF8)
 };
 
 // The unique-object table's property accessors (game/gamtrg.cpp). theUid's
