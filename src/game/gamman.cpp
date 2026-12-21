@@ -5048,7 +5048,7 @@ extern "C" void func_001CEBF8(GamMan *self)
     }
 }
 
-// NON_MATCHING: 126/370 differ, 5 relocs differ (size 0x5C8, game 0x5D0), 57 edits
+// NON_MATCHING: 20/371 differ, 1 reloc differs (size 0x5CC, game 0x5D0), 6 edits
 #ifdef NON_MATCHING
 extern "C" void func_001CED18(GamMan *self)
 {
@@ -5126,13 +5126,7 @@ extern "C" void func_001CED18(GamMan *self)
     while (object != objectEnd) {
         self->delete_fchr_core(static_cast<FCHRstat *>(*object));
         delete *object;
-        ObjectList::iterator pos = object;
-        ObjectList::iterator next = pos;
-        ++next;
-        ObjectList &fixed = reinterpret_cast<ObjectList &>(self->m_fchrList);
-        fixed.m_used.unlink(pos.m_node);
-        fixed.m_free.push_back(pos.m_node);
-        object = next;
+        object = reinterpret_cast<ObjectList &>(self->m_fchrList).erase(object);
     }
 
     object = self->m_avfchrList.begin();
@@ -5141,12 +5135,12 @@ extern "C" void func_001CED18(GamMan *self)
         func_001D966C(*object);
         ++object;
     }
-    if (self->m_avfchrList.size() != 0) {
-        self->m_avfchrList.clear();
+    self->m_avfchrList.clearUsed();
+    if (static_cast<int>(D_007B2060->m_words[7]) < 0) {
+        goto done;
     }
-    if (static_cast<int>(D_007B2060->m_words[7]) >= 0) {
-        return func_001CEA44(self, 0);
-    }
+    func_001CEA44(self, 0);
+done:;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/game/gamman", func_001CED18);
