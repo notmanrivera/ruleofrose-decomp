@@ -144,7 +144,7 @@ SctCell *func_001D8064(GamMan *, float *, SctCell *, int);
 void func_001D8114(void);
 SctCell *func_001D811C(GamMan *, int, float *, int);
 float func_001D817C(GamMan *, SctCell *, float *, int);
-void func_001D81C4(GamMan *, int, int, int, int, int, int);
+int func_001D81C4(GamMan *, int, int, int, int, int, int);
 int func_001D81F0(GamMan *, int, int, int, SctCellPath *);
 int func_001D836C(GamMan *, int);
 void func_001D83C0(GamMan *, int);

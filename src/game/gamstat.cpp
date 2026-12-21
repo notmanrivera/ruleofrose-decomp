@@ -771,13 +771,13 @@ extern "C" float func_001D817C(GamMan *arg0, SctCell *arg1, float *arg2, int arg
     return ret;
 }
 
-extern "C" void func_001D81C4(GamMan *arg0, int arg1, int arg2, int arg3, int arg4, int arg5, int arg6)
+extern "C" int func_001D81C4(GamMan *arg0, int arg1, int arg2, int arg3, int arg4, int arg5, int arg6)
 {
     SctCellPath stack;
     (void)arg3;
     (void)arg4;
     (void)arg5;
-    func_001D81F0(arg0, arg6, arg1, arg2, &stack);
+    return func_001D81F0(arg0, arg6, arg1, arg2, &stack);
 }
 
 // NON_MATCHING: 28/75 differ, 29 edits

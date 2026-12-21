@@ -45,7 +45,7 @@ extern "C" void func_001DB520(FCHRstat *, int, void *);
 extern "C" void attachActor__9MagSystemiii(void *, int, int, int);
 extern "C" EmyMain *func_001636A4(EmyManager *, int);
 extern "C" SctCell *func_001D7F48(GamMan *, float *, int);
-extern "C" int func_001D81C4(void *, int, int, int, int, int, int);
+extern "C" int func_001D81C4(GamMan *, int, int, int, int, int, int);   // game/gamstat.h
 extern "C" void func_001D859C(GamTrg0 *, int);
 // Translated mechanically from m2c drafts: only what matches byte for byte.
 extern "C" int func_0010423C(int theMin, int theMax);
