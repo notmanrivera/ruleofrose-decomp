@@ -228,11 +228,11 @@ class TskMoveAdj : public CmnITask {
 public:
     unsigned char m_pad04[0xC];
     TskVec4 m_pos;                      // +0x10
-    int m_unk20;                        // +0x20
+    int m_chrID;                        // +0x20
     float m_unk24;                      // +0x24
     float *m_unk28;                     // +0x28
-    int m_unk2C;                        // +0x2C
-    int m_unk30;                        // +0x30
+    int m_interpolation;                // +0x2C: the actor's m_interpolation, read each frame
+    int m_cnt;                          // +0x30: frames left; the height runs from m_unk28[2] down
     int m_unk34;                        // +0x34
     unsigned char m_pad38[0x8];
 

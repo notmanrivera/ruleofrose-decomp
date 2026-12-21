@@ -1676,9 +1676,9 @@ extern "C" u_long128 *func_001EE2FC(TskMoveAdj *arg0, int arg1, int arg2, int ar
     register u_long128 *p PS2_REG("$2");
     register void *vt PS2_REG("$2") = vtbl_TskMoveAdj;
 
-    arg0->m_unk20 = arg1;
+    arg0->m_chrID = arg1;
     *(void **)arg0 = vt;
-    arg0->m_unk30 = arg3;
+    arg0->m_cnt = arg3;
     arg0->m_unk28 = (float *)(arg2 + 0x10);
     arg0->m_unk24 = fparg0;
     arg0->m_unk34 = arg5;
@@ -1702,25 +1702,25 @@ int TskMoveAdj::exec(int, int, void *)
     TskMoveAdj *arg0 = this;
     float sp[4];
     float *p10 = arg0->m_pos.f;
-    int steps = arg0->m_unk30;
+    int steps = arg0->m_cnt;
     if (steps >= 0) {
         sp[0] = 0.0f;
-        int val = getDogActor(&D_006FBD80, arg0->m_unk20)->m_interpolation;
-        arg0->m_unk2C = val;
+        int val = getDogActor(&D_006FBD80, arg0->m_chrID)->m_interpolation;
+        arg0->m_interpolation = val;
         float h = arg0->m_unk28[2];
         sp[2] = 0.0f;
         sp[1] = h * ((float)steps / (float)val) - 7.5f;
         sceVu0AddVector((float *)sp, (float *)sp, (const float *)p10);
-        DogActor *d = getDogActor(&D_006FBD80, arg0->m_unk20);
+        DogActor *d = getDogActor(&D_006FBD80, arg0->m_chrID);
         d->m_pos.m_x = sp[0];
         d->m_pos.m_y = sp[1];
         d->m_pos.m_z = sp[2];
         d->m_dirty = 1;
-        arg0->m_unk30--;
+        arg0->m_cnt--;
         return 0;
     }
     sceVu0AddVector((float *)sp, (float *)sp, (const float *)p10);
-    int idx = arg0->m_unk20;
+    int idx = arg0->m_chrID;
     DogActor *d = getDogActor(&D_006FBD80, idx);
     d->m_pos.m_x = p10[0];
     d->m_pos.m_y = p10[1];
