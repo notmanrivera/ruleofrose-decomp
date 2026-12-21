@@ -298,7 +298,7 @@ extern "C" int func_00177A8C(EffMan *self)
             } else {
                 memcpy(tmp, &self->m_sortList[i], count * 4);
                 memmove(&self->m_sortList[i], &self->m_sortList[j], (0x110 - j) * 4);
-                memcpy((void *)((int)((0x110 - count) * 4 + (int)self) + 0x44C), tmp, count * 4);
+                memcpy(&self->m_sortList[0x110 - count], tmp, count * 4);
             }
         }
     }
