@@ -185,10 +185,10 @@ public:
     void func_0011A6B0() asm("func_0011A6B0");
     void func_0011A704(int theSound) asm("func_0011A704");
     void func_0011A738(int *theSounds) asm("func_0011A738");
-    // The constructor (it stores this class's vtable); a plain method until
-    // its body is written as a real constructor.
-    MagLifeControlChara() asm("func_0011A888");
-    void func_0011A888() asm("func_0011A888");
+    // The constructor (it stores this class's vtable); construct() is the same
+    // function called as a plain method until its body is a real constructor.
+    MagLifeControlChara();
+    void construct() asm("__19MagLifeControlChara");
 };
 
 class MagLifeBillboard : public MagLifeControlChara {

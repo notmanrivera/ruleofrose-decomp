@@ -41,7 +41,7 @@ extern "C" void func_00125A90(MagLifeBwn *arg0)
 
 extern "C" void __10MagLifeBwn(MagLifeBwn *arg0)
 {
-    arg0->func_0011A888();
+    arg0->construct();
     *(void **)((char *)arg0 + 0x14) = vtbl_MagLifeBwn;
 #ifdef TARGET_PS2
     *(u_long128 *)&arg0->m_nextMode[0] = 0;

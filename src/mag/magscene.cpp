@@ -38,7 +38,7 @@ struct MagLifeTest : public MagLifeBase {
     int m_unk84;
     MagLifeTest();
 };
-extern "C" void func_0011A888(MagLifeTest *);
+extern "C" void __19MagLifeControlChara(MagLifeTest *);
 extern "C" char _vt$11MagLifeTest[];
 extern const char D_002ED4A0[];
 extern const char D_002ED680[];
@@ -71,7 +71,7 @@ extern "C" void func_0013F07C(MagScene *self);
 
 MagLifeTest::MagLifeTest()
 {
-    func_0011A888(this);
+    __19MagLifeControlChara(this);
     m_vtbl = _vt$11MagLifeTest;
     m_unk80 = 0;
     m_unk84 = 0;

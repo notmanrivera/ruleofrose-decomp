@@ -160,7 +160,7 @@ struct MagLifePCModeHug : public MagLifePCMode {
 // ============================================================================
 // - Inheritance: MagLife0 -> MagLife -> MagLifeControlChara (size 0x80) -> MagLifePC (RTTI:
 //   __tf9MagLifePC calls __tf19MagLifeControlChara; MagLifeBillboard is a sibling). The
-//   constructor func_0011BF0C calls MagLifeControlChara's, func_0011A888, at 0x0011BF38.
+//   constructor func_0011BF0C calls MagLifeControlChara's, __19MagLifeControlChara, at 0x0011BF38.
 //
 // - Inherited fields from MagLifeControlChara (+0x00..+0x7F) used in maglifepc.s:
 //   * +0x00 (size 0x10): int m_unk00[4] (mode tuple copied to/from +0x30 and pushed/popped to m_submode_stack at +0x90)

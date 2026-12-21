@@ -623,7 +623,7 @@ void MagLifeControlChara::func_0011A738(int *theSounds)
 }
 
 extern "C" char vtbl_MagLifeControlChara[] asm("_vt$19MagLifeControlChara");
-void MagLifeControlChara::func_0011A888()
+void MagLifeControlChara::construct()
 {
 #ifdef TARGET_PS2
     volatile u_long128 *state = (volatile u_long128 *)&m_state;
