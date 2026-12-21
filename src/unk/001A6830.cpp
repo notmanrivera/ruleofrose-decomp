@@ -95,7 +95,7 @@ extern "C" void func_001AEBC8(MnuItem *);
 extern "C" void func_001AEC50(MnuItem *);
 extern "C" int func_001AEE50(MnuItem *);
 extern "C" void func_001AF21C(MnuItem *, int);
-extern "C" int func_001AF3F0(MnuItem *, unsigned short);
+extern "C" int func_001AF3F0(MnuItem *, int);
 extern "C" void func_001AF44C(MnuItem *, int);
 extern "C" void func_001AF5E0(MnuItem *);
 extern "C" void func_0018C190(MnuRpk *, MnuRpkInitEnt *);
@@ -3127,7 +3127,24 @@ extern "C" void func_001AF21C(MnuItem *arg0, int arg1)
   }
 }
 
-INCLUDE_ASM("asm/nonmatchings/unk/001A6830", func_001AF3F0);
+extern "C" int func_001AF3F0(MnuItem *arg0, int arg1)
+{
+    register int ret PS2_REG("$2");
+    if (arg1 == 0xA00) {
+        ret = -1;
+    } else {
+        for (int i = 0; i < 0xC; i++) {
+            if (arg1 == arg0->m_slots[i]->m_uid) {
+                return i;
+            }
+        }
+        if (arg0->m_weaponId == arg1) {
+            return 0xD;
+        }
+        ret = 0xC;
+    }
+    return ret;
+}
 
 extern "C" void func_001AF44C(MnuItem *arg0, int arg1)
 {
