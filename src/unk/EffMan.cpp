@@ -14,29 +14,6 @@ struct EffNameTable {
 };
 extern "C" const EffNameTable D_002F2CD0;
 
-struct Eff0Poly {
-    unsigned short m_flags;             // +0x00
-    unsigned short m_pad02;             // +0x02
-    int m_timer;                        // +0x04
-    int m_unk08;                        // +0x08
-    int m_unk0C;                        // +0x0C
-    float m_zDepth;                     // +0x10
-    void *m_parent;                     // +0x14
-    int m_kind;                         // +0x18
-    int m_delay;                        // +0x1C
-    virtual int vfunc_08(int);          // +0x08 (dtor)
-    virtual void vfunc_10();            // +0x10 (init)
-    virtual void vfunc_18();            // +0x18 (term)
-    virtual int vfunc_20();             // +0x20 (exec)
-    virtual void vfunc_28();            // +0x28 (liveExec)
-    virtual void vfunc_30(EffRenderParam *); // +0x30 (render)
-    virtual void vfunc_38();            // +0x38
-    virtual void vfunc_40();            // +0x40
-    virtual void vfunc_48();            // +0x48
-    virtual void vfunc_50();            // +0x50
-    virtual void vfunc_58();            // +0x58
-    virtual void vfunc_60();            // +0x60 (updateZDepth)
-};
 
 
 struct EffLoadInfo {
@@ -165,7 +142,7 @@ extern "C" void func_0017756C(EffMan *self, int arg1)
             self->removeQueue(arg1);
         }
         if (self->m_ptrs[arg1] != 0) {
-            ((Eff0Poly *)self->m_ptrs[arg1])->vfunc_08(3);
+            ((Eff0VCall *)self->m_ptrs[arg1])->destroy(3);
         }
         self->m_ptrs[arg1] = 0;
         self->m_activeCount--;
@@ -176,7 +153,7 @@ extern "C" void func_0017762C(EffMan *self)
 {
     for (int i = 0; i < 0x110; i++) {
         if (self->m_ptrs[i] != 0) {
-            ((Eff0Poly *)self->m_ptrs[i])->vfunc_08(3);
+            ((Eff0VCall *)self->m_ptrs[i])->destroy(3);
             self->m_ptrs[i] = 0;
         }
     }
@@ -206,9 +183,9 @@ extern "C" void func_0017772C(EffMan *self)
     Eff0 **p = &self->m_ptrs[0x100];
     for (i = 0x100; i < 0x110; i++, p++) {
         if (*p != 0) {
-            if (((Eff0Poly *)*p)->vfunc_20() == 0) {
+            if (((Eff0VCall *)*p)->exec() == 0) {
                 if (self->m_ptrs[i] != 0) {
-                    ((Eff0Poly *)self->m_ptrs[i])->vfunc_08(3);
+                    ((Eff0VCall *)self->m_ptrs[i])->destroy(3);
                 }
                 self->m_ptrs[i] = 0;
             }
@@ -218,7 +195,7 @@ extern "C" void func_0017772C(EffMan *self)
         p = self->m_ptrs;
         for (i = 0; i < 0x100; i++, p++) {
             if (*p != 0) {
-                if (((Eff0Poly *)*p)->vfunc_20() == 0) {
+                if (((Eff0VCall *)*p)->exec() == 0) {
                     func_0017756C(self, i);
                 }
             }
@@ -239,13 +216,13 @@ extern "C" void func_00177830(EffMan *self, I3dDraw *arg1)
         func_00223398(param.m_unk04, func_0021B550(func_0021B550(func_00223378(param.m_unk04), 8, 0), 0x47, 0x3000D));
         for (i = 0; i < 0x110; i++, p++) {
             if (*p != 0) {
-                ((Eff0Poly *)*p)->vfunc_60();
+                ((Eff0VCall *)*p)->updateZDepth();
             }
         }
         int n = func_001779B8(self);
         func_0016ADD8();
         for (i = 0; i < n; i++) {
-            ((Eff0Poly *)self->m_ptrs[self->m_sortList[i]])->vfunc_30(&param);
+            ((Eff0VCall *)self->m_ptrs[self->m_sortList[i]])->render(&param);
         }
     }
 }

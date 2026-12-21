@@ -80,28 +80,6 @@ struct EffMgr_D8E8 {
 };
 extern "C" float modff(float, float *);
 struct ALIGNED(8) Stay02Vec { float x,y,z,w; };
-struct Eff0VCall {
-    unsigned short m_flags;             // +0x00
-    unsigned short m_pad02;             // +0x02
-    int m_timer;                        // +0x04
-    int m_unk08;                        // +0x08
-    int m_unk0C;                        // +0x0C
-    float m_zDepth;                     // +0x10
-    void *m_parent;                     // +0x14
-    int m_kind;                         // +0x18
-    int m_delay;                        // +0x1C
-    virtual void v1();                  // +0x08
-    virtual void v2();                  // +0x10
-    virtual void v3();                  // +0x18
-    virtual void v4();                  // +0x20
-    virtual int liveExec();             // +0x28 (slot 5)
-    virtual void v6();                  // +0x30
-    virtual void renderPreMain(EffRenderParam *); // +0x38 (slot 7)
-    virtual unsigned long long *renderMain(EffRenderParam *, I3dRenderNode *, unsigned long long *); // +0x40 (slot 8)
-    virtual I3dRenderNode *createPacketEntry(I3dRenderStage *); // +0x48 (slot 9)
-    virtual void v10();                 // +0x50
-    virtual void liveActivateExec();    // +0x58 (slot 11)
-};
 struct Vec3_E65C {
     float x;
     float y;

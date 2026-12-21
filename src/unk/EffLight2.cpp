@@ -139,28 +139,6 @@ static inline DogActor *getCurDog(MagScene *theScene)
     return &theScene->m_actor[theScene->m_bwn_actor_no];
 }
 
-class Eff0Render {
-public:
-    unsigned short m_flags;             // +0x00
-    char m_pad02[0x1A];
-    int m_unk1C;                        // +0x1C
-    virtual void v0();
-    virtual void v1();
-    virtual void v2();
-    virtual void v3();
-    virtual void v4();
-    virtual void v5();
-    virtual void v6(EffRenderParam *);
-};
-
-class EffLight2Render : public Eff0Render {
-public:
-    char m_pad24[0x0C];
-    EffVec4A8 m_pos;                    // +0x30
-    char m_pad40[0x28];
-    float m_unk68;                      // +0x68
-    float m_dist;                       // +0x6C
-};
 
 extern "C" int init__8EffFoot1P7Eff0Arg(EffFoot1 *self, EffFoot1Arg *arg1)
 {
@@ -1115,9 +1093,9 @@ extern "C" int liveExec__9EffLight2(EffLight2 *self)
     return 1;
 }
 
-extern "C" void render__9EffLight2PQ24Eff011RENDERPARAM(EffLight2Render *self, EffRenderParam *arg1)
+extern "C" void render__9EffLight2PQ24Eff011RENDERPARAM(EffLight2 *self, EffRenderParam *arg1)
 {
-    if ((self->m_unk1C < 0) && ((self->m_flags & 0xC) != 4)) {
+    if ((self->m_delay < 0) && ((self->m_flags & 0xC) != 4)) {
         DogCamera *cam = D_00298E08->getCamera();
         cam->transform();
         EffMat4 mat = *(EffMat4 *)cam->m_mat;
@@ -1127,7 +1105,7 @@ extern "C" void render__9EffLight2PQ24Eff011RENDERPARAM(EffLight2Render *self, E
         self->m_dist = dist;
         if (!(self->m_unk68 <= dist)) {
             arg1->m_unk08 = arg1->m_unk04;
-            self->v6(arg1);
+            ((Eff0VCall *)self)->renderPreMain(arg1);
         }
     }
 }
@@ -1244,7 +1222,7 @@ extern "C" int EffLight3__vfunc_02(EffLight3 *self, EffLight3Arg *arg)
     self->m_unk38C = 0x5A;
     self->m_unk37C = 0;
     self->m_unk378 = 0;
-    ((Eff0Render *)self)->v4();
+    ((Eff0VCall *)self)->liveExec();
     self->m_unk388 = 0x10;
     self->m_unk38C = self->m_unk388 + (effRand() * 0x78) / 255;
     return 1;

@@ -68,6 +68,37 @@ struct Eff0 {
     ~Eff0();                            // _$_4Eff0 (unk/Eff0.cpp)
 }; // size 0x24
 
+struct I3dRenderNode;
+struct Eff0Arg;
+// Eff0 as seen by a virtual call. Eff0 keeps its vptr as the plain field
+// m_vtbl (see above), so callers cast an effect to this class to call
+// through _vt$4Eff0's slots (named in this file's header comment).
+struct Eff0VCall {
+    unsigned short m_flags;             // +0x00
+    unsigned short m_pad02;             // +0x02
+    int m_timer;                        // +0x04
+    int m_unk08;                        // +0x08
+    int m_unk0C;                        // +0x0C
+    float m_zDepth;                     // +0x10
+    void *m_parent;                     // +0x14
+    int m_kind;                         // +0x18
+    int m_delay;                        // +0x1C
+                                        // +0x20: vptr
+    virtual int destroy(int theFlags);  // +0x08: the destructor
+    virtual void init();                // +0x10
+    virtual void term();                // +0x18
+    virtual int exec();                 // +0x20
+    virtual int liveExec();             // +0x28
+    virtual void render(EffRenderParam *theParam);         // +0x30
+    virtual void renderPreMain(EffRenderParam *theParam);  // +0x38
+    virtual unsigned long long *renderMain(EffRenderParam *theParam, I3dRenderNode *theNode,
+                                           unsigned long long *thePacket); // +0x40
+    virtual I3dRenderNode *createPacketEntry(I3dRenderStage *theStage); // +0x48
+    virtual void setVisible();          // +0x50
+    virtual void liveActivateExec();    // +0x58
+    virtual void updateZDepth();        // +0x60
+};
+
 class DogEntityEx;
 // Helpers every effect calls (defined in unk/Eff0.cpp and
 // unk/EffBreath2Prim.cpp).
