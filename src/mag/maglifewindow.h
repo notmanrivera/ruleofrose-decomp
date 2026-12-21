@@ -79,7 +79,7 @@ public:
     int m_unkD8;                    // +0xD8
     int m_unkDC;                    // +0xDC
 
-    MagLifeWindow() asm("func_001308BC");
+    MagLifeWindow();
 
     virtual int processPad(const BedPad &thePad0, const BedPad &thePad1);
     void setSize(int theW, int theH) { m_h = theH; m_w = theW; }

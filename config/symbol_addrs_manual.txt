@@ -2020,3 +2020,5 @@ __11MagLifeTest = 0x0013114C; // type:func size:0x38
 __19MagLifeControlChara = 0x0011A888; // type:func size:0x6C
 // constructors with no arguments: each stores its class's own vtable (Duet 2026-12)
 __9MagLifePC = 0x0011BF0C; // type:func size:0x2DC
+// constructors with no arguments: each stores its class's own vtable (Duet 2026-12)
+__13MagLifeWindow = 0x001308BC; // type:func size:0x170

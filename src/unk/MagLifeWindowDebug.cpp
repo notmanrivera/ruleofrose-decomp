@@ -5,7 +5,7 @@
 #include "unk/MagLifeWindowDebug.h"
 struct HfmSub { u_long64 a; u_long64 b; };
 struct HfmLocal { HfmSub sub; float f[4]; };
-extern "C" int func_001308BC(int);
+extern "C" int __13MagLifeWindow(int);
 extern int _vt$18MagLifeWindowDebug;
 #define M2C_FIELD(expr, type, offset) (*(type)((char *)(expr) + (offset)))
 // Translated mechanically from m2c drafts: only what matches byte for byte.
@@ -91,7 +91,7 @@ extern "C" void func_00143FD0(HfmObj3 *arg0)
 // pointer by hand after calling the MagLifeWindow constructor.
 extern "C" void __18MagLifeWindowDebug(int arg0)
 {
-    func_001308BC(arg0);
+    __13MagLifeWindow(arg0);
     M2C_FIELD(arg0, int *, 0x14) = (int)&_vt$18MagLifeWindowDebug;
 }
 
