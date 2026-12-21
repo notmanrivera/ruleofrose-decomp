@@ -924,10 +924,18 @@ static inline int PigAnimDone(EmyOut *self)
     return ret;
 }
 
-// NON_MATCHING: 97/206 differ, 11 relocs differ (size 0x338, game 0x33C), 34 edits
+// NON_MATCHING: 96/206 differ, 11 relocs differ (size 0x338, game 0x33C), 27 edits
 #ifdef NON_MATCHING
 class TskEnemyMove;
 extern "C" void func_001FAC60(unsigned int, void *, int, int, int, unsigned int, int);
+static inline void PigTackleHitPlayer(PigOutTackle *self, unsigned int target)
+{
+    if (func_00169F94(self->m_id, 1, target, 50.0f) != 0) {
+        self->m_unk38 = 1;
+        func_001694CC(self, 0);
+        func_001FAC60(0xB, (void *)self->m_id, 0, 0, 0x18, target, 0);
+    }
+}
 extern "C" int PigOutTackle__vfunc_03(PigOutTackle *self)
 {
     int state = self->m_step;
@@ -974,38 +982,26 @@ extern "C" int PigOutTackle__vfunc_03(PigOutTackle *self)
             func_001D1410(game, self->m_id, 0x04000000);
             func_001680A0(self, 0x4E, 0);
             self->m_step = 3;
-            break;
-        }
-        if (!self->m_unk38 && D_006E9840.func_00118FEC() != 9) {
-            register unsigned int target PS2_REG("$6") = 0;
-            if (D_007A3350) {
-                target = D_007A3350->m_oid;
+        } else {
+            if (!self->m_unk38 && D_006E9840.func_00118FEC() != 9) {
+                register unsigned int target PS2_REG("$6") = 0;
+                if (D_007A3350 != 0) {
+                    target = D_007A3350->m_oid;
+                }
+                PigTackleHitPlayer(self, target);
             }
-            register unsigned int player PS2_REG("$16") = target;
-            if (func_00169F94(self->m_id, 1, target, 50.0f)) {
-                register int hit PS2_REG("$2") = 1;
-                self->m_unk38 = hit;
-                func_001694CC(self, 0);
-                func_001FAC60(0xB, (void *)self->m_id, 0, 0, 0x18, player, 0);
-            }
-        }
-        if (self->m_unk3C) {
-            return result;
-        }
-        if (D_006E9840.func_00119090() == 0xA) {
-            return result;
-        }
-        if (D_006E9840.func_00119090() != 0xD) {
-            register unsigned int dog PS2_REG("$16") = 0;
-            if (D_007A3354) {
-                dog = D_007A3354->m_oid;
-            }
-            if (func_00169F94(self->m_id, 1, dog, 50.0f)) {
-                register int hit PS2_REG("$2") = 1;
-                self->m_unk3C = hit;
-                func_001694CC(self, 0);
-                func_001FAC60(0xB, (void *)self->m_id, 0, 0, 0x18, dog, 0);
-                return result;
+            if (!self->m_unk3C) {
+                if (D_006E9840.func_00119090() != 0xA && D_006E9840.func_00119090() != 0xD) {
+                    unsigned int dog = 0;
+                    if (D_007A3354 != 0) {
+                        dog = D_007A3354->m_oid;
+                    }
+                    if (func_00169F94(self->m_id, 1, dog, 50.0f)) {
+                        self->m_unk3C = 1;
+                        func_001694CC(self, 0);
+                        func_001FAC60(0xB, (void *)self->m_id, 0, 0, 0x18, dog, 0);
+                    }
+                }
             }
         }
         break;
