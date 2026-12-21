@@ -29,16 +29,13 @@ extern "C" int func_001252C4(MagLifeBwn *);
 extern const char D_002EB208[];
 extern "C" float func_001040A0();
 extern "C" int func_00104004(DogVector *thePos, unsigned int *theOut, float theA);
-extern "C" int func_00125704(MagLifeBwn *, int);
-extern "C" int Xiiii_ror_assert(int, int, int) asm("ror_assert");
 extern const char D_002EB870[];
 extern "C" int func_00103F08();
 extern "C" int func_00103F38();
-typedef MagLifeBwn MagBwn;
-extern "C" int func_00125704(MagBwn *self, int theA);
-extern "C" void func_00125A90(MagBwn *self);
-extern "C" void func_0011A14C(MagBwn *self);
-extern "C" void func_0012498C(MagBwn *self);
+extern "C" int func_00125704(MagLifeBwn *self, int theA);
+extern "C" void func_00125A90(MagLifeBwn *self);
+extern "C" void func_0011A14C(MagLifeBwn *self);
+extern "C" void func_0012498C(MagLifeBwn *self);
 extern "C" void func_00215BB4(float *);
 extern "C" int func_00124008(MagLifeBwn *, int, float);
 struct MagBwnMotions { const char *m[9]; };
@@ -349,7 +346,7 @@ extern "C" int func_001233F4(MagLifeBwn *arg0, int arg1, int arg2, int arg3)
     int var_v0;
 
     if (arg1 < 0) {
-        Xiiii_ror_assert((int) D_002EB870, 0x10E, (int) "theMode >= 0");
+        ror_assert(D_002EB870, 0x10E, "theMode >= 0");
     }
     if ((arg0->m_no != arg1) || (var_v0 = 0, (arg1 == 0))) {
         arg0->vfunc16(arg1, arg2, arg3);
@@ -722,7 +719,7 @@ extern "C" void func_0012481C(MagLifeBwn *arg0, int theMotion, float theRatio)
     }
 }
 
-extern "C" void func_0012498C(MagBwn *self)
+extern "C" void func_0012498C(MagLifeBwn *self)
 {
     self->m_actor->func_0010B328(0, -1, 0);
 }
@@ -1085,7 +1082,7 @@ extern "C" void func_00125368(MagLifeBwn *arg0)
 INCLUDE_ASM("asm/nonmatchings/mag/maglifebwn", func_00125368);
 #endif
 
-extern "C" void setActor__10MagLifeBwnP8DogActorii(MagBwn *self, DogActor *theActor, int theA, int theB)
+extern "C" void setActor__10MagLifeBwnP8DogActorii(MagLifeBwn *self, DogActor *theActor, int theA, int theB)
 {
     self->m_unk54 = theB;
     self->m_unk50 = theA;
@@ -1120,7 +1117,7 @@ INCLUDE_RODATA("asm/nonmatchings/mag/maglifebwn", D_002EBBB8);
 
 INCLUDE_RODATA("asm/nonmatchings/mag/maglifebwn", D_002EBBC0);
 
-extern "C" int func_00125704(MagBwn *self, int theA)
+extern "C" int func_00125704(MagLifeBwn *self, int theA)
 {
     int *next = self->m_nextMode;
     int mode = next[0];
@@ -1208,7 +1205,7 @@ extern "C" void func_001258A4(MagLifeBwn *arg0)
     arg0->setSitMode(0);
 }
 
-extern "C" void func_00125980(MagBwn *self)
+extern "C" void func_00125980(MagLifeBwn *self)
 {
     self->m_unkCE4 = 0;
     DogActor *actor = self->m_actor;
@@ -1221,7 +1218,7 @@ extern "C" void func_00125980(MagBwn *self)
 }
 
 
-extern "C" void renderPostProcess__10MagLifeBwn(MagBwn *self)
+extern "C" void renderPostProcess__10MagLifeBwn(MagLifeBwn *self)
 {
     if (self->m_actor && self->m_unkCE4 == 0) {
         func_0011A14C(self);

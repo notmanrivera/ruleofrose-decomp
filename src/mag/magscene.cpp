@@ -57,7 +57,7 @@ extern "C" void func_0012FDDC(MagLifeWindow *w, int a);
 extern "C" void func_0012FE68(MagLifeWindow *w, int a, int b, int c);
 extern "C" void func_0012FEF8(MagLifeWindow *w, int a, int b, int c);
 extern "C" void setActor__9MagLifePCP8DogActorii(MagLifePC *, DogActor *, int, int);
-extern "C" void setActor__10MagLifeBwnP8DogActorii(void *theBwn, DogActor *theActor, int theNo, int theType);
+extern "C" void setActor__10MagLifeBwnP8DogActorii(MagLifeBwn *theBwn, DogActor *theActor, int theNo, int theType);
 extern "C" void func_0011DD40(MagLifePC *);
 extern "C" void func_00132430(MagScene *self, int theNo);
 extern "C" void transform__11DogEntityEx(void *theCamera);

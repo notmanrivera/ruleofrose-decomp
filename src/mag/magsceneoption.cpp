@@ -1,7 +1,7 @@
 // mag/magsceneoption.cpp: MagScene's option text.
 #include "mag/magscene.h"
 #include "mag/maglife.h"
-extern "C" void renderPostProcess__10MagLifeBwn(void *);
+extern "C" void renderPostProcess__10MagLifeBwn(MagLifeBwn *);
 #include "sdk/string.h"
 
 enum {
@@ -15,7 +15,7 @@ void MagScene::func_0013C29C()
     if (pc->m_actor) {
         pc->func_0011A14C();
     }
-    renderPostProcess__10MagLifeBwn((char *)this + 0x2AFE0);
+    renderPostProcess__10MagLifeBwn(&m_bwn);
 }
 
 void MagScene::func_0013C2EC(const DogVector &thePos, const DogVector &theDir)
