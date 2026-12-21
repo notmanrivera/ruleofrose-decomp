@@ -17,6 +17,7 @@ struct MagLifeBwnCtrl;
 #include "sdk/libgraph.h"
 #include "bed/bedsubmode.h"
 #include "mag/maglifeman.h"
+#include "mag/maglifefader.h"
 #include "mag/maglifepc.h"
 #include "mag/maglifebwn.h"
 #include "spr/sprtexture.h"
@@ -279,16 +280,15 @@ struct MagSceneMenuStorage {
 STATIC_ASSERT(sizeof(MagSceneMenuStorage) == 0x159F0, MagSceneMenuStorage_size);
 
 struct MagSceneSpriteStorage {
-    unsigned char m_unk00[0x30];
-    MagLife m_noise;
-    unsigned char m_pad60[0x10];
-    S2dCineSco m_cineSco;
-    unsigned char m_pad99C[4];
-    S2dBg m_bg;
-    unsigned char m_pad12E0[0x10];
+    MagLife m_noise;                // +0x000
+    unsigned char m_pad30[0x10];
+    S2dCineSco m_cineSco;           // +0x040
+    unsigned char m_pad96C[4];
+    S2dBg m_bg;                     // +0x970
+    unsigned char m_pad12B0[0x10];
     unsigned char &operator[](int n) { return ((unsigned char *)this)[n]; }
 };
-STATIC_ASSERT(sizeof(MagSceneSpriteStorage) == 0x12F0, MagSceneSpriteStorage_size);
+STATIC_ASSERT(sizeof(MagSceneSpriteStorage) == 0x12C0, MagSceneSpriteStorage_size);
 
 struct MagSceneLightPoolStorage {
     unsigned char m_data[0x10C];
@@ -478,11 +478,10 @@ public:
     int m_menu_ret;                 // +0x2BE58
     MagLifeMenu *m_pMenuBase;       // +0x2BE5C
     MagSceneMenuStorage m_menu_buf; // +0x2BE60: the menus func_0013580C points m_pMenuBase at
-    MagLife m_color_fader;          // +0x41850
-    int m_unk41880;                 // +0x41880
-    unsigned char m_unk41884[0xC];
-    MagLife m_tex_fader;            // +0x41890
-    MagSceneSpriteStorage m_unk418C0;
+    MagLifeFader m_color_fader;     // +0x41850
+    MagLifeFadeKeyHole m_tex_fader; // +0x41890
+    unsigned char m_unk418E8[8];    // +0x418E8
+    MagSceneSpriteStorage m_sprites; // +0x418F0
     S2dMes m_s2dMes;                 // +0x42BB0: message sprites
     unsigned char m_unk43500[0x200];
     int m_fade_type;                // +0x43700

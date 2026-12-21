@@ -113,12 +113,6 @@ struct MagFadeReq24 {
     int m_unk14;
 };
 
-struct MagFaderView : public MagLife {
-    int m_time;
-    int m_count;
-    int m_unk38;
-};
-
 extern "C" void func_001311F4(MagScene *self, int *theParam)
 {
     MagFadeReq24 *req = (MagFadeReq24 *)theParam;
@@ -164,13 +158,13 @@ extern "C" void func_001311F4(MagScene *self, int *theParam)
             if (req->m_type >= 0) {
                 switch (req->m_type) {
                 case 0: {
-                    MagFaderView *f = (MagFaderView *)&self->m_color_fader;
+                    MagLifeFader *f = &self->m_color_fader;
                     f->m_unk38 = 0;
                     f->m_mask = req->m_unk14;
                     break;
                 }
                 case 4: {
-                    MagFaderView *f = (MagFaderView *)&self->m_color_fader;
+                    MagLifeFader *f = &self->m_color_fader;
                     f->m_unk38 = 0xFF;
                     f->m_mask = req->m_unk14;
                     break;
@@ -207,7 +201,7 @@ extern "C" void func_001311F4(MagScene *self, int *theParam)
             break;
         case 1:
         case 2:
-            func_0012F824((MagLifeFadeKeyHole *)&self->m_tex_fader, (MagFadeReq *)req);
+            func_0012F824(&self->m_tex_fader, (MagFadeReq *)req);
             if (self->m_life_man.indexOf(&self->m_tex_fader) < 0) {
                 self->m_life_man.add(&self->m_tex_fader, 0x8003);
             }
@@ -259,7 +253,7 @@ extern "C" int func_00131550(MagScene *self)
 
 extern "C" int func_00131608(MagScene *self)
 {
-    return self->m_unk41880;
+    return self->m_color_fader.m_time;
 }
 
 
@@ -413,14 +407,14 @@ int MagScene::func_00131B90(I3dDraw *theDraw)
     m_menu_ret = -1;
     m_bwn.m_scene = this;
     ((MagLife *)&m_bwn_ctrl)->m_scene = this;
-    MagLife *s1 = (MagLife *)&m_unk418C0[0x9A0];
+    MagLife *s1 = &m_sprites.m_bg;
     func_00191068((S2dBg *)s1, &m_tex_info);
     s1->m_mask = 7;
     m_life_man.add(s1, 0x8000);
-    MagLife418F0 *s418F0 = (MagLife418F0 *)&m_unk418C0[0x30];
+    MagLife418F0 *s418F0 = (MagLife418F0 *)&m_sprites.m_noise;
     s418F0->m_unk34 = m_common_tex[1];   // the noise texture
     m_life_man.add(s418F0, 0x8004);
-    MagLife *s3 = (MagLife *)&m_unk418C0[0x70];
+    MagLife *s3 = &m_sprites.m_cineSco;
     func_00190B70((S2dCineSco *)s3, &m_tex_info);
     s3->m_mask = 7;
     m_life_man.add(s3, 0x8006);
@@ -1842,7 +1836,7 @@ extern "C" void func_00135D58(MagScene *self, float theMagnify, int theA)
 {
 #line 2725
     ASSERT(theMagnify > 0.0f);
-    func_0012FC80((MagLifeFadeKeyHole *)&self->m_tex_fader, theMagnify, theA);
+    func_0012FC80(&self->m_tex_fader, theMagnify, theA);
 }
 
 

@@ -5,31 +5,12 @@
 #define MAG_MAGLIFEWINDOW_H
 
 #include "mag/maglife.h"
+#include "mag/maglifefader.h"
 #include "dog/dogentity.h"
 #include "mag/magfadereq.h"
 #include "utl/fntcanvas.h"
 
 class BedPad;
-
-// Keyhole fade overlay (inherits MagLife; vtable _vt$18MagLifeFadeKeyHole).
-class MagLifeFadeKeyHole : public MagLife {
-public:
-    int m_time;                     // +0x30
-    int m_count;                    // +0x34
-    int m_unk38;                    // +0x38
-    int m_unk3C;                    // +0x3C
-    int m_tex;                      // +0x40
-    float m_ratio0;                 // +0x44
-    float m_ratio1;                 // +0x48
-    float m_ratio2;                 // +0x4C
-    float m_unk50;                  // +0x50
-    float m_unk54;                  // +0x54
-
-    virtual void live();
-    virtual const char *getName();
-    virtual void render(tag_I3dRenderStage_s *theStage);
-};
-STATIC_ASSERT(sizeof(MagLifeFadeKeyHole) == 0x58, MagLifeFadeKeyHole_size);
 
 class MagLifePos : public MagLife {
 public:
