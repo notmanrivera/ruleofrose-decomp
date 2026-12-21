@@ -731,7 +731,7 @@ extern "C" void func_001946E4()
     } while (i < 0x7F);
 }
 
-extern "C" void func_001947A4(MnuMap *arg0)
+extern "C" void __6MnuMap(MnuMap *arg0)
 {
     register MnuMap *self PS2_REG("$16") = arg0;
     register char *p PS2_REG("$17") = (char *)self->m_msgWin;

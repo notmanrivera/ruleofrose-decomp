@@ -2000,3 +2000,5 @@ __9EffWater3 = 0x0017AFD8; // type:func size:0x38
 __8SctLayer = 0x0017C58C; // type:func size:0x24
 // constructors with no arguments: each stores its class's own vtable (Duet 2026-12)
 __6WrdSrv = 0x0017E540; // type:func size:0x24
+// constructors with no arguments: each stores its class's own vtable (Duet 2026-12)
+__6MnuMap = 0x001947A4; // type:func size:0xB4
