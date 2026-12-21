@@ -7,7 +7,7 @@
 #include "unk/00166AD0.h"
 struct EmyOut;
 extern int D_002F11A8[];
-extern "C" float func_00161DA8(void);
+extern "C" float func_00161DA8(DwfOutIrritate *self);
 extern "C" int func_00161F28(DwfOutIrritate *self);
 
 
@@ -121,7 +121,7 @@ int DwfOutIrritate::exec()
         break;
     case 1:
         {
-            int hit = func_001679B4(self, self->m_targetOid, 1, func_00161DA8() + 50.0f, 0.7853981405496597f);
+            int hit = func_001679B4(self, self->m_targetOid, 1, func_00161DA8(self) + 50.0f, 0.7853981405496597f);
             if (hit != 0) {
                 ((EmyOut *)self->m_owner->m_turnTask)->m_step = 0;
                 if (hit != 1 || func_00161F28(self) == 0) {
@@ -156,7 +156,7 @@ void DwfOutIrritate::exit()
     func_00166AD0(self);
 }
 
-extern "C" float func_00161DA8(void)
+extern "C" float func_00161DA8(DwfOutIrritate *self)
 {
     float base;
     switch (D_007A34CC) {
@@ -203,20 +203,20 @@ extern "C" void func_00161E74(EmyOut *self, float *pos, float f1, float f2)
 INCLUDE_ASM("asm/nonmatchings/unk/DwfOutFort", func_00161E74);
 #endif
 
-// NON_MATCHING: 64/125 differ, 2 relocs differ (size 0x1F4, game 0x1F0), 27 edits
+// NON_MATCHING: 53/125 differ, 2 relocs differ (size 0x1F4, game 0x1F0), 18 edits
 #ifdef NON_MATCHING
 extern int D_002F11B8[];
 extern "C" int func_00166F50(EmyOut *, int, float);
 extern "C" int func_0010423C(int, int);
 extern "C" int func_00161F28(DwfOutIrritate *self)
 {
-    float sp0[4] __attribute__((aligned(16)));
-    float sp10[4] __attribute__((aligned(16)));
+    float sp0[4];
+    float sp10[4];
     int state;
 
     func_00166B74(self, sp0);
     func_0016A6B4(sp10);
-    float range = func_00161DA8();
+    float range = func_00161DA8(self);
     int oid = D_007812C0.m_pc ? D_007812C0.m_pc->m_oid : 0;
     if (func_00169BAC(range, 3.1415926f, 0, oid, (ACHRstat *)self->m_objStat) != 0) {
         int i = 0;
@@ -241,9 +241,10 @@ extern "C" int func_00161F28(DwfOutIrritate *self)
         int r = func_0010423C(0, 0x63);
         int motion;
         if (r < 0xA) {
+            int prev = self->m_unk3C;
             motion = 2;
-            if (self->m_unk3C != 0) {
-                motion = self->m_unk3C;
+            if (prev != 0) {
+                motion = prev;
             }
         } else if (r < 0x1E) {
             motion = 2;
