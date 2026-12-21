@@ -1868,3 +1868,7 @@ __10S2dCineSco = 0x00190A78; // type:func size:0x5C
 __5S2dBg = 0x00190F6C; // type:func size:0x5C
 // constructor of S2dMes
 __6S2dMes = 0x00191494; // type:func size:0x68
+// constructor of TskBGLoadArea (task/tsk_bg_load.cpp; the parameter types are ours)
+__13TskBGLoadAreaPCcii = 0x001FCEF8; // type:func size:0x74
+// constructor of TskBGLoadMap
+__12TskBGLoadMapiPPv = 0x001FD200; // type:func size:0x64

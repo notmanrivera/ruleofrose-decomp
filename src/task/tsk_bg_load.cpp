@@ -11,7 +11,7 @@ public:
     int m_step;
     int m_unk884;
     void **m_outBuf;
-    TskBGLoadMap(int arg1, void **arg2) asm("func_001FD200");
+    TskBGLoadMap(int arg1, void **arg2);
     virtual int get_task_type() { return 0x11; }
     virtual void init() {}
     virtual int exec(int, int, void *) asm("TskBGLoadMap__vfunc_04");
@@ -23,7 +23,7 @@ public:
     char m_fileName[0x100];
     int m_step;
     int m_unk984;
-    TskBGLoadArea(const char *theName, int arg2, int arg3) asm("func_001FCEF8");
+    TskBGLoadArea(const char *theName, int arg2, int arg3);
     virtual int get_task_type() { return 0x11; }
     virtual void init() {}
     virtual int exec(int, int, void *) asm("TskBGLoadArea__vfunc_04");
