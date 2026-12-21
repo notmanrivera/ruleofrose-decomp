@@ -18,6 +18,8 @@ and tools/verify_head.sh use: "..." and <...> includes, resolved like the
 compiler does (next to the including file, then src/, then include/), so
 `#include <sdk/string.h>` and `#include "sndman.h"` inside snd/ count too.
 """
+import contextlib
+import io
 import re
 import subprocess
 import sys
@@ -76,6 +78,22 @@ def includers(headers):
     return sorted(users)
 
 
+def verdict(name, compare=None):
+    """(whether the file matches, the report's last line) from tools/match.py's
+    compare(), the same result match.py exits on. Never a scrape of its output:
+    fix_hi16 prints its notes to stderr after the report when it repairs a
+    lui, and the last line of stdout+stderr is then a note, not the verdict."""
+    import match
+    compare = match.compare if compare is None else compare
+    try:
+        with contextlib.redirect_stderr(io.StringIO()):
+            ok, lines = compare(name)
+    except match.CompileError as e:
+        msg = [ln for ln in str(e).strip().splitlines() if ln.strip()]
+        return False, f"compile error: {msg[-1] if msg else type(e).__name__}"
+    return ok, (lines[-1] if lines else "?")
+
+
 def main():
     args = sys.argv[1:]
     if args[:1] == ["--list"]:
@@ -89,11 +107,8 @@ def main():
     print(f"{len(headers)} header(s) changed: {', '.join(headers)}; {len(users)} file(s) include them")
     bad = []
     for name in users:
-        r = subprocess.run([sys.executable, str(ROOT / "tools/match.py"), name], cwd=ROOT,
-                           capture_output=True, text=True)
-        last = (r.stdout + r.stderr).strip().splitlines()[-1:] or ["?"]
-        ok = last[0].startswith("OK")
-        print(f"  {name}: {'OK' if ok else 'MISMATCH: ' + last[0][:100]}")
+        ok, detail = verdict(name)
+        print(f"  {name}: {'OK' if ok else 'MISMATCH: ' + detail[:100]}")
         if not ok:
             bad.append(name)
     if bad:

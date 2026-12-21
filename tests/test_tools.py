@@ -274,6 +274,33 @@ def includers_see_angle_and_local_includes():
 
 
 @case
+def includers_verdict_is_match_pys_not_its_last_output_line():
+    # 2026-12-20: fix_hi16 writes "(as 2.10 bug)" to stderr after the report,
+    # and includers_check read the last line of stdout+stderr as the verdict,
+    # calling matching files (game/gamtrg, ...) mismatches and blocking merges
+    import includers_check as ic
+    import match
+
+    def noisy_ok(name):
+        print(f"{name}: .text+0x4164: 0x8C220000 -> lui $1 (as 2.10 bug)", file=sys.stderr)
+        return True, [f"{name}  (.text at 0x00100000)", "OK: object matches"]
+
+    assert ic.verdict("game/gamtrg", noisy_ok) == (True, "OK: object matches")
+
+    def clean_bad(name):
+        return False, [f"{name}  (.text at 0x00100000)", "  .text size 0x8, original file spans 0xC", "NOT MATCHING"]
+
+    ok, last = ic.verdict("unk/x", clean_bad)
+    assert not ok and last == "NOT MATCHING", (ok, last)
+
+    def broken(name):
+        raise match.CompileError("a.cpp:1: error: bad\n")
+
+    ok, last = ic.verdict("unk/x", broken)
+    assert not ok and last.startswith("compile error:") and "bad" in last, (ok, last)
+
+
+@case
 def inline_asm_counts_statements_not_include_asm():
     # 2026-12-11 review: the diff's text filter missed __asm__ __volatile__ and
     # friends; the -S output marks each asm statement with #APP. INCLUDE_ASM is
