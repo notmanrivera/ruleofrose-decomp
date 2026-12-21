@@ -359,7 +359,7 @@ void MagScene::func_00131840()
 INCLUDE_ASM("asm/nonmatchings/mag/magscene", func_00131840__8MagScene);
 #endif
 
-extern "C" void func_00137330(MagScene *);
+extern "C" int func_00137330(MagScene *);
 extern "C" Tm2Picture *func_00104E64(Tm2Header *h, int theN);
 
 void MagScene::func_00131A28()
