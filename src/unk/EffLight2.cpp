@@ -1072,39 +1072,47 @@ extern "C" int liveExec__9EffLight1(EffLight1 *self)
     return 1;
 }
 
-// NON_MATCHING: 152/158 differ, 15 relocs differ (size 0x278, game 0x27C), 20 edits
+// NON_MATCHING: 153/158 differ, 15 relocs differ (size 0x278, game 0x27C), 19 edits
 #ifdef NON_MATCHING
-static inline EffVec4A8 makeVec4A8_L1(float x, float y, float z, float w)
-{
-    EffVec4A8 r;
-    r.x = x;
-    r.y = y;
-    r.z = z;
-    r.w = w;
-    return r;
-}
-
 extern "C" int EffLight1__vfunc_08(EffLight1 *self, EffRenderParam *arg1, int arg2, int arg3)
 {
+    register int s3 PS2_REG("$19") = arg3;
+    register int ret PS2_REG("$2") = s3;
     if ((self->m_flags & 0xC) == 4) {
-        return arg3;
+        return ret;
     }
-    int s3 = func_0021B5A0(func_0021B550(arg3, 0x42, 0x48), arg1->m_unk08);
+    s3 = func_0021B5A0(func_0021B550(s3, 0x42, 0x48), arg1->m_unk08);
     s3 = func_0021B4F8(s3, func_0021B260(arg2, 0));
     int q = arg1->m_unk08;
     EffVec4A8 vec = D_002F28C0;
     s3 = func_0021E488(func_0021E5A0(s3, q, 1), &vec);
-    EffCamView *cam = (EffCamView *)(D_00298E08 + 0x2AB70);
+    DogEntityEx *cam = &((MagScene *)D_00298E08)->m_soundTransform;
     cam->transform();
-    EffMat4 mat = cam->m_mat;
-    EffVec4A8 scale = makeVec4A8_L1(self->m_size.x, self->m_size.y, 1.0f, 1.0f);
-    EffVec4A8 color = *(EffVec4A8 *)&self->m_color;
-    if (self->m_flags & 8) {
+    EffMat4 mat = *(EffMat4 *)cam->m_mat;
+    EffVec4A8 scale;
+    EffVec4A8 color;
+    register float one PS2_REG("$f0") = 1.0f;
+    register float x PS2_REG("$f2") = self->m_size.x;
+    register float y PS2_REG("$f1") = self->m_size.y;
+    register unsigned int flags PS2_REG("$7") = self->m_flags;
+    register long long colorLow PS2_REG("$5") = *(long long *)&self->m_color.x;
+    register int doFade PS2_REG("$6") = flags & 8;
+    register long long colorHigh PS2_REG("$4") = *(long long *)&self->m_color.z;
+    color.x = x;
+    color.y = y;
+    color.z = color.w = one;
+    register long long scaleHigh PS2_REG("$3") = *(long long *)&color.z;
+    register long long scaleLow PS2_REG("$2") = *(long long *)&color.x;
+    *(long long *)&scale.z = scaleHigh;
+    *(long long *)&scale.x = scaleLow;
+    *(long long *)&color.x = colorLow;
+    *(long long *)&color.z = colorHigh;
+    if (doFade) {
         color.w = (float)self->m_fade / 5.0f;
     }
     color.w *= (float)((((unsigned int)self->m_frame / 3) & 1) * 8 + 0x40) * 0.0078125f;
-    if (self->m_flags & 0x8000) {
-        func_0016AE00(&color, func_0016FF18(D_00298E08 + 0x2AB70, &self->m_pos));
+    if (flags & 0x8000) {
+        func_0016AE00(&color, func_0016FF18((int)&((MagScene *)D_00298E08)->m_soundTransform, &self->m_pos));
     }
     func_0016FF78(&vec, &self->m_pos, mat.m[3], self->m_unk60);
     func_00237A40(&mat, &mat, &scale);
