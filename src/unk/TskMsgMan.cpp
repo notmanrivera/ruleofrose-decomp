@@ -1115,69 +1115,60 @@ extern "C" int X_func_001F6878(...) asm("func_001F6878");
 extern int D_002FDDA0;
 extern int D_002FDDA8;
 extern int D_002FDDB0;
-extern "C" void func_001EC940(int arg0, int arg1, int arg2, int arg3, int arg4, int arg5, float fparg0)
+extern "C" void func_001EC940(TskMoveSectaFindPath *arg0, int arg1, int arg2, int arg3, int arg4, int arg5, float fparg0)
 {
     float temp_f1;
-    int temp_v0_3;
-    int temp_v1;
     int temp_a0;
     int temp_v0_2;
-    int var_v1;
-    int temp_v0;
+    ACHRstat *obj;
 
-    M2C_FIELD(arg0, void **, 0) = vtbl_TskMoveSectaFindPath;
-    M2C_FIELD(arg0, int *, 8) = arg1;
-    temp_v0 = (int)D_007812C0.getACHRstat(arg1);
-    M2C_FIELD(arg0, int *, 4) = temp_v0;
-    M2C_FIELD(arg0, int *, 0xC) = (int) M2C_FIELD(temp_v0, int *, 0x108);
-    func_001DA228((ACHRstat *)temp_v0, 0x1100, (void *)(arg0 + 0x29C));
-    func_001DA228((ACHRstat *)M2C_FIELD(arg0, int *, 4), 0x1103, (void *)(arg0 + 0x2A0));
-    func_001DA228((ACHRstat *)M2C_FIELD(arg0, int *, 4), 0x1101, (void *)(arg0 + 0x2AC));
-    func_001DA228((ACHRstat *)M2C_FIELD(arg0, int *, 4), 0x1102, (void *)(arg0 + 0x2B0));
-    func_001DA228((ACHRstat *)M2C_FIELD(arg0, int *, 4), 0x1105, (void *)(arg0 + 0x2B4));
-    func_001DA228((ACHRstat *)M2C_FIELD(arg0, int *, 4), 0x1104, (void *)(arg0 + 0x2A4));
-    temp_v0_2 = X_func_001F6878(M2C_FIELD(arg0, int *, 8));
+    *(void **)arg0 = vtbl_TskMoveSectaFindPath;
+    arg0->m_oid = arg1;
+    obj = D_007812C0.getACHRstat(arg1);
+    arg0->m_obj = obj;
+    arg0->m_chrID = obj->m_chrID;
+    func_001DA228(obj, 0x1100, (void *)&arg0->m_unk29C);
+    func_001DA228(static_cast<ACHRstat *>(arg0->m_obj), 0x1103, (void *)&arg0->m_unk2A0);
+    func_001DA228(static_cast<ACHRstat *>(arg0->m_obj), 0x1101, (void *)&arg0->m_unk2AC);
+    func_001DA228(static_cast<ACHRstat *>(arg0->m_obj), 0x1102, (void *)&arg0->m_unk2B0);
+    func_001DA228(static_cast<ACHRstat *>(arg0->m_obj), 0x1105, (void *)&arg0->m_unk2B4);
+    func_001DA228(static_cast<ACHRstat *>(arg0->m_obj), 0x1104, (void *)&arg0->m_unk2A4);
+    temp_v0_2 = X_func_001F6878(arg0->m_oid);
     if (temp_v0_2 != 0) {
-        M2C_FIELD(arg0, int *, 0x224) = X_func_001D7B08((int)&D_007812C0, M2C_FIELD(arg0, int *, 8), temp_v0_2);
+        arg0->m_unk224 = X_func_001D7B08((int)&D_007812C0, arg0->m_oid, temp_v0_2);
     } else {
-        temp_v0_3 = M2C_FIELD(M2C_FIELD(arg0, int *, 4), int *, 0x114);
-        var_v1 = -1;
-        if (temp_v0_3 != 0) {
-            var_v1 = (*(int *)(temp_v0_3));
-        }
-        M2C_FIELD(arg0, int *, 0x224) = var_v1;
+        arg0->m_unk224 = arg0->m_obj->getSectaID();
     }
-    M2C_FIELD(arg0, int *, 0x228) = arg2;
-    temp_f1 = M2C_FIELD(arg0, float *, 0x2A0) * (1.0f / 60.0f);
-    M2C_FIELD(arg0, float *, 0x230) = fparg0;
-    M2C_FIELD(arg0, int *, 0x290) = arg3;
-    M2C_FIELD(arg0, int *, 0x218) = 0;
-    M2C_FIELD(arg0, int *, 0x21C) = 0;
-    M2C_FIELD(arg0, int *, 0x298) = arg5;
-    M2C_FIELD(arg0, int *, 0x294) = 0;
-    M2C_FIELD(arg0, float *, 0x2A0) = temp_f1;
+    arg0->m_unk228 = arg2;
+    temp_f1 = arg0->m_unk2A0 * (1.0f / 60.0f);
+    arg0->m_unk230.f[0] = fparg0;
+    arg0->m_unk290 = (int *)arg3;
+    arg0->m_waypointIdx = 0;
+    arg0->m_cnt = 0;
+    arg0->m_unk298 = arg5;
+    arg0->m_unk294 = 0;
+    arg0->m_unk2A0 = temp_f1;
     if ((arg5 > 0) && (!(temp_f1 > 0.0001f) || !(temp_f1 < 1.0f))) {
-        M2C_FIELD(arg0, float *, 0x2A0) = (1.0f / 60.0f);
+        arg0->m_unk2A0 = (1.0f / 60.0f);
     }
-    X_func_001D81F0((int)&D_007812C0, X_func_001F6878(arg1), M2C_FIELD(arg0, int *, 0x224), M2C_FIELD(arg0, int *, 0x228), arg0 + 0x10);
-    if (M2C_FIELD(arg0, int *, 0x20C) > 0) {
-        func_001ED1D0((TskMoveSectaFindPath *)arg0);
+    X_func_001D81F0((int)&D_007812C0, X_func_001F6878(arg1), arg0->m_unk224, arg0->m_unk228, arg0->m_waypoints);
+    if (arg0->m_waypointNum > 0) {
+        func_001ED1D0(arg0);
     } else {
-        temp_v1 = M2C_FIELD(arg0, int *, 0x290);
-        if (temp_v1 != 0) *(int *)temp_v1 = 4;
+        if (arg0->m_unk290 != 0) *arg0->m_unk290 = 4;
     }
-    if (M2C_FIELD(arg0, int *, 0x298) > 0) {
-        *(m2c_block8 *)((char *)(arg0) + 696) = *(m2c_block8 *)((char *)(&D_002FDDA0) + 0);
+    if (arg0->m_unk298 > 0) {
+        *(m2c_block8 *)&arg0->m_func = *(m2c_block8 *)&D_002FDDA0;
         return;
     }
-    temp_a0 = M2C_FIELD(M2C_FIELD(arg0, int *, 4), int *, 0x120);
+    temp_a0 = arg0->m_obj->m_flg;
     bool flag40 = temp_a0 & 0x40;
     bool flag80 = temp_a0 & 0x80;
     if (flag40 && !flag80) {
-        *(m2c_block8 *)((char *)(arg0) + 696) = *(m2c_block8 *)((char *)(&D_002FDDA8) + 0);
+        *(m2c_block8 *)&arg0->m_func = *(m2c_block8 *)&D_002FDDA8;
         return;
     }
-    *(m2c_block8 *)((char *)(arg0) + 696) = *(m2c_block8 *)((char *)(&D_002FDDB0) + 0);
+    *(m2c_block8 *)&arg0->m_func = *(m2c_block8 *)&D_002FDDB0;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/unk/TskMsgMan", func_001EC940);
