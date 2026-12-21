@@ -22,6 +22,7 @@
 #include "sdk/stdio.h"
 #include "mag/magsystem.h"
 #include "snd/sndman.h"
+#include "unk/EffMan.h"
 struct SndMan;
 extern "C" void func_00135B78(MagScene *);
 extern "C" void func_001E1FA4(GamSndMan *);
@@ -312,7 +313,6 @@ struct PcEffParam {
     int m_num;
     int m_pad[20];
 };
-extern "C" int func_00176CC8(void *, void *);
 extern "C" void func_001CBA0C(GamMan *, void *, int);
 extern int D_002B8C90;
 extern "C" int func_00191D74(S2dMes *, int, int);
@@ -4236,7 +4236,7 @@ extern "C" void func_001CB970(GamMan *arg0, void *arg1, int arg2, float *arg3)
         param.m_kind = arg2;
         param.m_pos = pos;
         param.m_unk08 = 0;
-        func_001CBA0C(arg0, arg1, func_00176CC8(D_006FBD80.getEffMan(), &param));
+        func_001CBA0C(arg0, arg1, func_00176CC8(D_006FBD80.getEffMan(), (Eff0Arg *)&param));
     }
 }
 

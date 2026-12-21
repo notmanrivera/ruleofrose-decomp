@@ -4,6 +4,7 @@
 #include "game/gamman.h"
 #include "mag/magscene.h"
 #include "unk/0020ED9C.h"
+#include "unk/EffMan.h"
 extern const unsigned short D_002EA340[][4];
 extern const int D_002EA378[][2];
 extern "C" int func_00163BE4(void *theEmy);
@@ -18,7 +19,6 @@ struct EmyDistTable {
 extern const EmyDistTable D_002EA450;
 extern "C" int func_0011C520(MagLifePC *self);
 extern "C" void func_001C870C(GamMan *theGamMan, int theA);
-extern "C" void func_00176CC8(void *theObj, void *theParam);
 struct EffKind27Param { int m_kind; int m_unk04; int m_unk08; int m_unk0C; float m_pos[3]; float m_rot[3]; int m_num; int m_pad[21]; };
 extern "C" int func_001FB5D4(int theA, int theB);
 extern "C" void func_001FAC60(int theKind, int theOwner, int theB, DogVector *thePos, int theC, int theD, int theE);
@@ -476,7 +476,7 @@ extern "C" void func_0011D06C(MagLifePC *self)
         param.m_rot[1] = actor->m_rot.m_y;
         param.m_rot[2] = actor->m_rot.m_z;
         param.m_num = self->m_unk118;
-        func_00176CC8(self->m_scene->m_eff_man, &param);
+        func_00176CC8((EffMan *)self->m_scene->m_eff_man, (Eff0Arg *)&param);
     }
     self->m_unk118 = 0;
     int id = func_0011CE50(self);

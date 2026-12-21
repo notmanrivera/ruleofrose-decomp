@@ -5,6 +5,7 @@
 #include "game/gamman.h"
 #include "mag/magsystem.h"
 #include "snd/sndman.h"
+#include "unk/EffMan.h"
 struct BdsDeadVec4 {
     long long xy;
     int z;
@@ -26,7 +27,6 @@ struct BdsOutDead : EmyOut {
     void exit();
 };
 extern MagScene D_006FBD80;
-extern "C" int func_00176CC8(void *, void *);
 extern int _vt$10BdsOutWalk;
 extern int _vt$12BdsOutSearch;
 extern int _vt$9BdsOutAtk;
@@ -799,7 +799,7 @@ void BdsOutDead::enter()
     param.m_pos.w = 0;
     param.m_rot[1] = 0.0f;
     param.m_unk08 = 0;
-    func_00176CC8(D_006FBD80.getEffMan(), &param);
+    func_00176CC8(D_006FBD80.getEffMan(), (Eff0Arg *)&param);
     self->m_owner->m_unk0C = 0;
     func_001D1410(&D_007812C0, (unsigned int)self->m_id, 0x40);
     func_001D10D0(&D_007812C0, (unsigned int)self->m_id, 0x10000000);

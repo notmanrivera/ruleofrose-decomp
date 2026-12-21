@@ -10,6 +10,7 @@
 #include "dog/dogactor.h"
 #include "mag/magscene.h"
 #include "sdk/libvu0.h"
+#include "unk/EffMan.h"
 
 // ee-gcc 2.96 declares __builtin_new and __builtin_delete itself (they are
 // operator new and delete). Redeclaring them extern "C" leaves its garbage
@@ -239,7 +240,6 @@ extern "C" void func_001F8028(int arg0, int arg1)
 
 // NON_MATCHING: 7/93 differ, 2 relocs differ, 11 edits
 #ifdef NON_MATCHING
-extern "C" int func_00176CC8(void *, void *);
 extern "C" void func_001F8034(ScenePlay *self, const char *arg1)
 {
     int stage = D_007B205C->m_unk7C;
@@ -267,7 +267,7 @@ extern "C" void func_001F8034(ScenePlay *self, const char *arg1)
         param.m_unk10 = self->m_unk44;
         param.m_kind = 0xD;
         param.m_unk08 = 0;
-        self->m_camera_eff_id = func_00176CC8(MagSystem::m_current_system->m_scene.m_eff_man, &param);
+        self->m_camera_eff_id = func_00176CC8((EffMan *)(MagSystem::m_current_system->m_scene.m_eff_man), (Eff0Arg *)&param);
     }
 }
 #else

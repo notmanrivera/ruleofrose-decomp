@@ -5,10 +5,10 @@
 #include "mw/i3d.h"
 #include "bed/bedmemory.h"
 #include "dog/dogtexinfo.h"
+#include "unk/EffMan.h"
 
 extern "C" int func_0013FE64__8MagSceneii(int, int, int);
 int effRand();                        // unk/Eff0.cpp
-extern "C" void func_00176CC8(void *, void *);
 
 struct Steam2Param {
     int unk00;
@@ -541,7 +541,7 @@ extern "C" int EffSteam1__vfunc_05(EffSteam1 *arg0)
                 param.m_fadeSpeed = fade;
                 param.m_fadeSpeed = steamFadeAtLeast(fade, 0.5f);
             }
-            func_00176CC8(D_00298E08->m_eff_man, &param);
+            func_00176CC8((EffMan *)D_00298E08->m_eff_man, &param);
         }
     }
     return 1;
@@ -691,7 +691,7 @@ extern "C" int liveExec__9EffSteam2(EffSteam2 *arg0)
         param.pos[1] = y;
         int rnd = effRand();
         param.unk20 = arg0->m_alpha * (1.0 - (float)rnd / 510.0f);
-        func_00176CC8((void *)(D_00298E08->m_eff_man), &param);
+        func_00176CC8((EffMan *)((D_00298E08->m_eff_man)), (Eff0Arg *)&param);
         arg0->m_wait = (effRand() * 0x1E) / 255 - 0x4C;
     } else {
         arg0->m_wait--;

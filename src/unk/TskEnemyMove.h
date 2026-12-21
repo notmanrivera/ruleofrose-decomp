@@ -110,7 +110,6 @@ float func_0026CB00(float x, float z);
 
 // MagScene / Effect helpers.
 void func_001331F4(MagScene *, int, int, int, int, int, float);
-void func_00176CC8(void *, void *);
 
 // EmyManager / enemy helpers.
 void func_00163ACC(EmyManager *, unsigned int, int);

@@ -9,6 +9,7 @@
 #include "unk/TskMsgMan.h"
 #include "sdk/stddef.h"
 #include "unk/0020ED9C.h"
+#include "unk/EffMan.h"
 extern "C" void func_001FAE14(unsigned int, int);
 extern "C" void func_001FB084(unsigned int, int);
 
@@ -53,7 +54,6 @@ extern "C" int func_00163F44(EmyManager *, unsigned int);
 extern "C" int func_00163F9C(EmyManager *, unsigned int);
 extern "C" void func_001F184C(TskFrameFunc *, int, void *, int);
 extern "C" const int D_002FEEA0[];
-extern "C" void func_00176CC8(void *, void *);
 
 TskDamage::TskDamage(int theOid, void *theArg1, int *theArg2, int theArg3)
 {
@@ -123,7 +123,7 @@ extern "C" void func_001FA5BC(int arg0, void *arg1, int *arg2, int arg3)
         param.m_unk1C = 0;
         param.m_unk24 = 0;
         param.m_unk28 = (arg3 == 2) ? 1.75f : 1.0f;
-        func_00176CC8(getEffMan(&D_006FBD80), &param);
+        func_00176CC8((EffMan *)(getEffMan(&D_006FBD80)), (Eff0Arg *)&param);
     }
 }
 

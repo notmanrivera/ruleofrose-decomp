@@ -8,6 +8,7 @@
 #include "game/gamman.h"
 #include "sdk/string.h"
 #include "emy/emy.h"
+#include "unk/EffMan.h"
 extern "C" void func_00174BB0(EffGeneric1 *, EffGenericChunk *);
 extern "C" void func_00174BD8(EffGeneric1 *, EffUvTrack *);
 struct EffBg1TexTrack;
@@ -97,7 +98,6 @@ struct EffMgr_D8E8 {
     int m_00;
     Entry_D8E8 *m_04[1];
 };
-extern "C" int func_00176CC8(void *, void *);
 extern "C" float modff(float, float *);
 struct ALIGNED(8) Stay02Vec { float x,y,z,w; };
 extern "C" void func_0016FDA0(void *, void *);
@@ -1421,7 +1421,7 @@ extern "C" int func_0016D8E8(int arg0, int arg1)
     if (D_00298E10 == -1) {
         param.m_kind = 5;
         param.m_unk08 = 0;
-        D_00298E10 = func_00176CC8(D_00298E08->m_eff_man, &param);
+        D_00298E10 = func_00176CC8((EffMan *)D_00298E08->m_eff_man, (Eff0Arg *)&param);
         if (D_00298E10 == -1) {
             return 0;
         }
@@ -1901,7 +1901,7 @@ extern "C" void func_0016E92C(EffBreath1Space *arg0, int arg1)
     param.m_unk1C = *(EffVec3 *)arg0->m_max;
     param.m_unk2C = arg0->m_unk40;
     int *slot = arg1 + arg0->m_unk50;
-    *slot = func_00176CC8(scene->m_eff_man, &param);
+    *slot = func_00176CC8((EffMan *)scene->m_eff_man, (Eff0Arg *)&param);
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/unk/Eff0", func_0016E92C);

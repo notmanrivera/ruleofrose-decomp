@@ -578,7 +578,6 @@ extern "C" int func_0020DEA8(int, int *, int *);
 extern "C" void func_00140B20(MagScene *, int);
 extern "C" void func_00140D94(MagScene *, int, float, float, int);
 extern "C" float func_00140E60(MagScene *, MagSceneFocusLerp *, float, float, int);
-extern "C" int func_00176CC8(void *, void *);
 extern "C" void func_001CBA0C(GamMan *, void *, int);
 extern "C" int func_001CBAFC(GamMan *, int);
 extern "C" void func_001CBB80(GamMan *, int);
@@ -688,7 +687,7 @@ extern "C" int func_0020DF98(unsigned int arg0, int arg1, void *arg2)
         param.m_delay = 0;
         param.u.m_26.m_actor = func_001CBDB8(&D_007812C0, ((int *)arg2)[0]);
         param.u.m_26.m_sub = *(SeqEffPayload30 *)((int *)arg2 + 1);
-        func_001CBA0C(&D_007812C0, (void *)arg1, func_00176CC8(D_006FBD80.m_eff_man, &param));
+        func_001CBA0C(&D_007812C0, (void *)arg1, func_00176CC8((EffMan *)D_006FBD80.m_eff_man, (Eff0Arg *)&param));
         break;
     case 0x62:
     {
@@ -710,7 +709,7 @@ extern "C" int func_0020DF98(unsigned int arg0, int arg1, void *arg2)
         if (func_0020DEA8(arg0, &param.m_kind, &flag) >= 0) {
             param.m_delay = 0;
             *(SeqEffPayload70 *)param.u.m_raw = *(SeqEffPayload70 *)arg2;
-            int effId = func_00176CC8(D_006FBD80.m_eff_man, &param);
+            int effId = func_00176CC8((EffMan *)D_006FBD80.m_eff_man, (Eff0Arg *)&param);
             if (flag != 0) {
                 func_001CBA0C(&D_007812C0, (void *)arg1, effId);
             }

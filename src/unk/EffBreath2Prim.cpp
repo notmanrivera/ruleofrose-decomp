@@ -6,6 +6,7 @@
 #include "sdk/string.h"
 #include "bed/bedmemory.h"
 #include "mw/i3d.h"
+#include "unk/EffMan.h"
 struct EffCamAnimFrame {
     float x, y, z;
     float rx, ry, rz;
@@ -14,7 +15,6 @@ struct EffCamAnimFrame {
 struct EffCamStub;
 extern "C" void setRot__9DogEntityfff(EffCamStub *, float, float, float);
 extern "C" void func_002373A8(void *, void *, void *);
-extern "C" void func_00176CC8(void *, void *);
 
 struct Param_f55c { float *sp10; float sp14; float sp18; float sp1C; int sp20; int sp24; int sp28; };
 extern const EffVec4A8 D_002F2230;
@@ -117,7 +117,7 @@ extern "C" int EffBreath2__vfunc_05(EffBreath2 *arg0)
         *(EffVec3 *)&param.m_dirX = *(EffVec3 *)&tmp;
         param.m_color = arg0->m_color;
         param.m_unk44 = arg0->m_unk48 & 1;
-        func_00176CC8((void *)(D_00298E08->m_eff_man), &param);
+        func_00176CC8((EffMan *)((D_00298E08->m_eff_man)), &param);
     }
     if ((unsigned int)arg0->m_unk48 < (unsigned int)arg0->m_unk4C) {
         if (!(arg0->m_flags & 2)) {

@@ -5,6 +5,7 @@
 #include "game/gamtrg.h"
 #include "game/gamman.h"
 #include "bed/bedpfh.h"
+#include "unk/EffMan.h"
 
 extern "C" int func_00170624(EffDust2 *, int);
 extern int D_007A3210;
@@ -46,7 +47,6 @@ struct EffSpawnParam {
     int unk08;
     char pad0C[0x74];
 };
-extern "C" void func_00176CC8(void *, void *);
 extern "C" int func_001726B4();
 extern "C" int func_001727EC();
 
@@ -500,7 +500,7 @@ extern "C" int EffFog2__vfunc_05(EffFog2 *arg0)
         param.angle = effWrapAngle(ang);
         param.scale = arg0->m_scale;
         param.unk24 = *(m2c_block16 *)&arg0->m_color;
-        func_00176CC8((void *)(D_00298E08->m_eff_man), &param);
+        func_00176CC8((EffMan *)((D_00298E08->m_eff_man)), (Eff0Arg *)&param);
     }
     return 1;
 }
@@ -525,7 +525,7 @@ extern "C" void func_00172678()
     param.unk00 = 0x1A;
     param.unk08 = 0;
     unsigned int off = 0x837E0;
-    func_00176CC8(D_006FBD80 + off, &param);
+    func_00176CC8((EffMan *)(D_006FBD80 + off), (Eff0Arg *)&param);
 }
 
 INCLUDE_RODATA("asm/nonmatchings/unk/EffFire1", D_002F2438);
@@ -743,7 +743,7 @@ extern "C" int liveExec__7EffFog3(EffFog3 *arg0)
             if (func_001727EC()) {
                 param.unk00 = 0x1C;
                 param.unk08 = 0x96;
-                func_00176CC8((void *)(D_00298E08->m_eff_man), &param);
+                func_00176CC8((EffMan *)((D_00298E08->m_eff_man)), (Eff0Arg *)&param);
                 var_v0 = 0xB4;
                 goto done;
             }
@@ -751,7 +751,7 @@ extern "C" int liveExec__7EffFog3(EffFog3 *arg0)
             if (func_001726B4()) {
                 param.unk08 = 0;
                 param.unk00 = 0x1B;
-                func_00176CC8((void *)(D_00298E08->m_eff_man), &param);
+                func_00176CC8((EffMan *)((D_00298E08->m_eff_man)), (Eff0Arg *)&param);
             }
         }
         var_v0 = 0x1E;

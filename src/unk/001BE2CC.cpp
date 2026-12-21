@@ -10,6 +10,7 @@
 #include "mag/magsystem.h"
 #include "unk/001D1BEC.h"
 #include "mnu/mnucommon.h"
+#include "unk/EffMan.h"
 class EffMan;
 class GamUnq200;
 class GamUnqMan;
@@ -59,7 +60,6 @@ extern "C" int func_001C0534(FntCanvas *, unsigned int);
 int cmpU16(unsigned short *, unsigned short *);
 extern "C" int func_001D966C(int);
 extern "C" int func_001C0148(FntCanvas *, int);
-extern "C" void func_00176CC8(void *, void *);
 extern "C" void func_001CBA0C(GamMan *, void *, int);
 extern const char *D_002B8C90[];
 extern "C" int func_00191D20(S2dMes *, int, int);

@@ -1,5 +1,6 @@
 #include "include_asm.h"
 #include "unk/TskEnemyMove.h"
+#include "unk/EffMan.h"
 
 extern float D_002FF230[];
 extern float D_002FF240[];
@@ -596,7 +597,7 @@ extern "C" void func_001FEB38(TskEnemyAct *arg0, ACHRstat *arg1, int arg2)
     efx.m_dir = efxDir;
     efx.m_unk18 = 1.0f;
     efx.m_unk1C = 0x2D;
-    func_00176CC8(getSceneEfx(&D_006FBD80), &efx);
+    func_00176CC8((EffMan *)(getSceneEfx(&D_006FBD80)), (Eff0Arg *)&efx);
 
     if (*flags & 8) {
         if (*flags & 0x10) {

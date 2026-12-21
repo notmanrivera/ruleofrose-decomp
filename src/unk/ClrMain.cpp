@@ -8,6 +8,7 @@
 #include "mag/magscene.h"
 #include "game/gamsnd.h"
 #include "snd/sndman.h"
+#include "unk/EffMan.h"
 struct EmyOutView;
 extern const int D_002EF898[];
 extern const int D_002EF8B0[];
@@ -219,7 +220,6 @@ extern "C" int func_00150A1C(ClrOutAtk *, int);
 extern "C" void func_00166AD0(void);
 extern "C" int func_00166F50(EmyOut *, int, float);
 extern "C" void func_001680A0(EmyOut *, int, int);
-extern "C" void func_00176CC8(void *, void *);
 extern "C" void func_001D89C4(void *, float *);
 extern "C" void func_001D8A8C(void *, float *);
 extern "C" float func_0026CB00(float, float);
@@ -1093,7 +1093,7 @@ extern "C" void func_0014F72C(ClrOutMove *self)
     param0.m_f30 = one;
     param0.m_i34 = 8;
     param0.m_unk08 = 0;
-    func_00176CC8(effMgr, &param0);
+    func_00176CC8((EffMan *)effMgr, (Eff0Arg *)&param0);
 
     param1.m_col[2] = one;
     param1.m_col[3] = half;
@@ -1106,7 +1106,7 @@ extern "C" void func_0014F72C(ClrOutMove *self)
     param1.m_pos[1] = -10.0f;
     param1.m_pos[2] = self->m_pos[2];
     param1.m_unk1C = 100.0f;
-    func_00176CC8(effMgr, &param1);
+    func_00176CC8((EffMan *)effMgr, (Eff0Arg *)&param1);
 
     func_0014E3D0((ClrMain *)self->m_owner, param1.m_pos, param1.m_unk08, param1.m_dur, 1, 25.0f);
 }
@@ -1438,7 +1438,7 @@ extern "C" void func_00150290(ClrOutAtk *self)
         param0.m_f30 = 1.0f;
         param0.m_i34 = 8;
         if (D_00298DD0 == 0 || D_00298DD0 == 4) {
-            func_00176CC8(scene->getEffMan(), &param0);
+            func_00176CC8(scene->getEffMan(), (Eff0Arg *)&param0);
         }
     }
 
@@ -1464,7 +1464,7 @@ extern "C" void func_00150290(ClrOutAtk *self)
             param1.m_col[3] = 0.5f;
             param1.m_unk1C = 100.0f;
             param1.m_dur = 0xC8;
-            func_00176CC8(((MagScene *)D_006FBD80)->getEffMan(), &param1);
+            func_00176CC8(((MagScene *)D_006FBD80)->getEffMan(), (Eff0Arg *)&param1);
             func_0014E3D0((ClrMain *)self->m_owner, param1.m_pos, param1.m_unk08, param1.m_dur, 0, 80.0f);
         }
     }

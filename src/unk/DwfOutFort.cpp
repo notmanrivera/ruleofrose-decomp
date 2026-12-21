@@ -3,6 +3,7 @@
 #include "game/gamman.h"
 #include "unk/DwfOutFort.h"
 #include "unk/DwfMain.h"
+#include "unk/EffMan.h"
 struct EmyOut;
 extern int D_002F11A8[];
 extern "C" float func_00161DA8(void);
@@ -285,7 +286,6 @@ struct DwfDeadEffParam {
     int m_pad[20];
 };
 extern "C" float func_001D7DE4(void *, float *);
-extern "C" int func_00176CC8(void *, void *);
 extern "C" void func_0016913C(EmyOut *);
 extern "C" int func_001042EC(int, int, int);
 extern "C" void func_001DA740(ACHRstat *, int, void *);
@@ -321,7 +321,7 @@ extern "C" void DwfOutDead__vfunc_02(DwfOutDead *self)
     param.m_rot[1] = 0.0f;
     param.m_kind = 3;
     param.m_unk08 = 0;
-    func_00176CC8(D_006FBD80 + off, &param);
+    func_00176CC8((EffMan *)(D_006FBD80 + off), (Eff0Arg *)&param);
     func_0016913C(self);
     self->m_owner->m_unk0C = 0;
     func_001D1410(&D_007812C0, (unsigned int)self->m_id, 0x40);

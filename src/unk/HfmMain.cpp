@@ -5,6 +5,7 @@
 #include "unk/TskEnemyMoveClass.h"
 #include "mag/magsystem.h"
 #include "snd/sndman.h"
+#include "unk/EffMan.h"
 extern "C" int func_00118FEC__9MagSystem(void *sys);
 extern "C" int func_00119090__9MagSystem(void *sys);
 static inline unsigned int HfmInRange(int n, int lo, int hi)
@@ -251,7 +252,6 @@ extern "C" int func_00166AD0(...);
 extern "C" void func_00166F50(EmyOut *, int, float);
 extern "C" float func_00167E38(EmyOut *);
 extern "C" int func_001682B0(EmyOut *);
-extern "C" int func_00176CC8(void *, void *);
 extern "C" int func_00180EA8(SndMan *, int);
 extern "C" int func_001CC250(void *, int, int, unsigned short, int, int, int);
 extern "C" int func_001D89C4(void *, float *);
@@ -2225,7 +2225,7 @@ void HfmOutDead::enter()
     param.m_pos.w = 0;
     param.m_rot[1] = 0.0f;
     param.m_unk08 = 0;
-    func_00176CC8(D_006FBD80.getEffMan(), &param);
+    func_00176CC8(D_006FBD80.getEffMan(), (Eff0Arg *)&param);
     self->m_owner->m_unk0C = 0;
     func_001D1410(&D_007812C0, (unsigned int)self->m_id, 0x40);
     func_001D10D0(&D_007812C0, (unsigned int)self->m_id, 0x10000000);

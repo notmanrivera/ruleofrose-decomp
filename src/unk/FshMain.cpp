@@ -7,6 +7,7 @@
 #include "game/gamstat.h"
 #include "unk/001D1BEC.h"
 #include "snd/sndman.h"
+#include "unk/EffMan.h"
 extern "C" float func_0026CB00(float, float);
 static inline float fshWrapAngle(float a)
 {
@@ -1477,7 +1478,6 @@ void FshOutDead::exit()
 }
 
 struct FshDeadEffParam { int m_kind; int m_unk04; int m_unk08; int m_unk0C; float m_pos[3]; int m_posW; float m_rot[3]; int m_num; int m_pad[20]; };
-extern "C" int func_00176CC8(void *, void *);
 extern "C" int func_001042EC(int, int, int);
 extern "C" void FshOutDead__vfunc_02(FshOutDead *self)
 {
@@ -1499,7 +1499,7 @@ extern "C" void FshOutDead__vfunc_02(FshOutDead *self)
         param.m_kind = 3;
         param.m_unk08 = 0;
     }
-    func_00176CC8(D_006FBD80.getEffMan(), &param);
+    func_00176CC8(D_006FBD80.getEffMan(), (Eff0Arg *)&param);
     self->m_owner->m_unk0C = 0;
     func_001D1410(&D_007812C0, self->m_id, 0x40);
     func_001D10D0(&D_007812C0, self->m_id, 0x10000000);
