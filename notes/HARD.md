@@ -6,7 +6,7 @@ as NON_MATCHING with a `Blocker:` line; still not matched. Closest first: the
 top rows are for a stronger model, a second model family or the permuters.
 VU0/COP0 functions are in `notes/IMPOSSIBLE.md` instead.
 
-282 functions.
+281 functions.
 
 | edits | file | function | blocker | why here |
 |---:|---|---|---|---|
@@ -253,7 +253,6 @@ VU0/COP0 functions are in `notes/IMPOSSIBLE.md` instead.
 | 57 | `game/gamsnd` | func_001E111C | other?: snapshot member-address preparation | Blocker commit |
 | 62 | `unk/001A6830` | func_001B2F64 | regs: arg0+4 subobject m_slots base, eq branch/nop, and D_002B6E88+0x18 reloc fold | Blocker commit |
 | 62 | `unk/0020ED9C` | func_0020F4FC | regs: $a0/ swap (&m_used vs node) and extra cross-jumping of switch cases 0/1 inlined ScrC | attempt.py: 4 tries without gain; attempt.py: 4 tries without gain; skipped by 2 |
-| 64 | `mag/magscene2` | func_00137330 | regs: exact size 0x4C0 and 0 relocs differ; self allocates to s2 instead of s3, rotating s | Blocker commit |
 | 66 | `unk/0020ED9C` | func_00213F48 | regs: %hi swap between D_007B47D0 ($s6/$t9) and D_007B4800 ($t9/$s6) plus epilogue load/st | attempt.py: 4 tries without gain; attempt.py: 4 tries without gain; skipped by 2 |
 | 71 | `unk/TskDamage` | func_001FB084 | sched: position-copy and reaction-call setup differ, and the function is two instructions  | Blocker commit |
 | 73 | `unk/mnuBase` | func_001920C4 | sched: GCSE hoists m_sprTbl load above the flag==2 branch instead of reloading inside both | attempt.py: 4 tries without gain |

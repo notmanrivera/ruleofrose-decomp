@@ -381,8 +381,14 @@ INCLUDE_RODATA("asm/nonmatchings/mag/magscene2", D_002EDBF8);
 
 INCLUDE_RODATA("asm/nonmatchings/mag/magscene2", D_002EDC10);
 
-// NON_MATCHING: 43/304 differ, 64 edits
-#ifdef NON_MATCHING
+struct CommonTextureNames {
+    const char *names[2];
+};
+struct FontTextureNames {
+    const char *names[5];
+};
+extern const CommonTextureNames D_002EDCF0;
+extern const FontTextureNames D_002EDD38;
 int fileExists(const char *theName);
 extern const char *D_00298B80[];
 extern const char D_002EDC98[];
@@ -396,11 +402,11 @@ extern "C" int func_00137330(MagScene *self)
     char tmp[0x840];
     FileReader reader;
     memset(tmp, 0, sizeof(tmp));
-    int align = 0x40 - (int)tmp % 0x40;
+    int i = 0x40 - (int)tmp % 0x40;
 
     if (fileExists("data/options.txt") != 0) {
         FileReadReq req;
-        char *buf = tmp + align;
+        char *buf = tmp + i;
         req.m_unk08 = 1;
         req.m_name = "data/options.txt";
         req.m_buf = buf;
@@ -413,22 +419,29 @@ extern "C" int func_00137330(MagScene *self)
 
     FileReadReq req;
     req.m_name = "data/PREMIERE.RPK";
-    req.m_buf = tmp + align;
+    req.m_buf = tmp + i;
     req.m_size = 0x800;
     reader.func_001BE524(&req, 0);
 
     BedPfh pfh_head(req.m_buf);
     (pfh_head.getFileOffset(0) == 2048 ? (void)0 : ror_assert(ASSERT_FILE, 0x11B, D_002EDC70));
-    int filePackIdx = pfh_head.getIndex(D_00298B80[0]);
-    (filePackIdx != -1 ? (void)0 : ror_assert(ASSERT_FILE, 0x12E, D_002EDC98));
+    i = pfh_head.getIndex(D_00298B80[0]);
+    (i != -1 ? (void)0 : ror_assert(ASSERT_FILE, 0x12E, D_002EDC98));
 
-    int filelen = pfh_head.getFileSize(filePackIdx);
+    int filelen = pfh_head.getFileSize(i);
     (filelen > 0 ? (void)0 : ror_assert(ASSERT_FILE, 0x138, D_002EDCB0));
     int size = (filelen + 0x7FF) / 0x800 * 0x800;
     self->m_fnt_data = (FntDataHdr *)D_006E9800.alloc(size, ASSERT_FILE, 0x13B, 0, 1);
     (self->m_fnt_data != __null ? (void)0 : ror_assert(ASSERT_FILE, 0x13C, D_002EDCC0));
 
-    req.m_offset = pfh_head.getFileOffset(filePackIdx);
+    register int *fileOffsets PS2_REG("$3") = pfh_head.m_file_offset;
+    register int fileOffset PS2_REG("$3");
+    if (fileOffsets) {
+        fileOffset = fileOffsets[i];
+    } else {
+        fileOffset = -1;
+    }
+    req.m_offset = fileOffset;
     req.m_unk14 = 0;
     req.m_buf = self->m_fnt_data;
     req.m_size = size;
@@ -450,18 +463,16 @@ extern "C" int func_00137330(MagScene *self)
     BedPfh pfh_pack(self->m_common_pack);
     self->m_tex_info.loadPack(&pfh_pack, 0, 0, 0);
 
-    const char *commonNames[2] = { "r_shadow", "noise" };
-    // The (int *) casts keep ee-gcc's register schedule (plain m_common_tex[i]
-    // moves three saves).
-    for (int i = 0; i < 2; i++) {
-        ((int *)self->m_common_tex)[i] = self->m_tex_info.find(commonNames[i]);
-        (((int *)self->m_common_tex)[i] >= 0 ? (void)0 : ror_assert(ASSERT_FILE, 0x16B, D_002EDCF8));
-        self->m_tex_info.setTcc(((int *)self->m_common_tex)[i], 1);
+    CommonTextureNames commonNames = D_002EDCF0;
+    for (i = 0; i < 2; i++) {
+        self->m_common_tex[i] = self->m_tex_info.find(commonNames.names[i]);
+        (self->m_common_tex[i] >= 0 ? (void)0 : ror_assert(ASSERT_FILE, 0x16B, D_002EDCF8));
+        self->m_tex_info.setTcc(self->m_common_tex[i], 1);
     }
 
-    const char *fontNames[5] = { "bit8a", "bit8b", "bit8c", "bit8d", "bit8e" };
-    for (int i = 0; i < 4; i++) {
-        self->m_font_tex[i] = self->m_tex_info.find(fontNames[i]);
+    FontTextureNames fontNames = D_002EDD38;
+    for (i = 0; i < 4; i++) {
+        self->m_font_tex[i] = self->m_tex_info.find(fontNames.names[i]);
         (self->m_font_tex[i] >= 0 ? (void)0 : ror_assert(ASSERT_FILE, 0x17D, D_002EDD50));
         self->m_tex_info.setTcc(self->m_font_tex[i], 1);
     }
@@ -470,9 +481,6 @@ extern "C" int func_00137330(MagScene *self)
     func_00137300(self);
     return 0;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/mag/magscene2", func_00137330);
-#endif
 
 INCLUDE_RODATA("asm/nonmatchings/mag/magscene2", D_002EDC58);
 
