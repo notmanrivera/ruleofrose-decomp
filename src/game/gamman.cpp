@@ -5303,7 +5303,7 @@ block_3:
     return var_s1;
 }
 
-extern "C" void func_001CFA5C(GamMan *self, int theA)
+extern "C" void func_001CFA5C(GamMan *self, int theA, int theB, int theC, int theD, int theE)
 {
     MagSystem *system = reinterpret_cast<MagSystem *>(&D_006E9840);
     self->m_sysMsgHND = system->m_scene.func_0013F280(theA, 0, 0);

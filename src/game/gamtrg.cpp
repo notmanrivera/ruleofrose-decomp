@@ -63,9 +63,8 @@ static inline void getActorRot(DogActor *theActor, float *theOut)
 
 extern "C" char vtbl_7ObjStat[] asm("_vt$7ObjStat");
 
-// func_001DD5E8 calls func_001C6FE0 with three arguments and leaves the
-// fourth ($a3) as it is; game/gamman.h declares all four.
-extern "C" int func_001C6FE0_3(GamMan *, int, int) asm("func_001C6FE0");
+// func_001DD5E8 hands its own fourth argument on to func_001C6FE0 (the
+// new id's stat, -1 for the current one).
 extern "C" void func_001DE104(GamTrgMan *, GamTrgElem);
 #include "unk/001D1BEC.h"
 extern "C" void func_001DDDAC(GamTrgMan *);
@@ -2390,7 +2389,7 @@ extern "C" GamTrgCopy64 *func_001DD558(GamTrgMan *arg0, const GamTrgCopy64 *arg1
     return p;
 }
 
-extern "C" void func_001DD5E8(GamTrgMan *arg0, GamTrgElem *arg1, int arg2)
+extern "C" void func_001DD5E8(GamTrgMan *arg0, GamTrgElem *arg1, int arg2, int arg3)
 {
     GamList<GamTrgElem>::iterator it;
     GamList<GamTrgElem>::iterator last;
@@ -2398,7 +2397,7 @@ extern "C" void func_001DD5E8(GamTrgMan *arg0, GamTrgElem *arg1, int arg2)
         arg1->m_flg |= 0x400000;
     }
     if (arg2 != 0) {
-        arg1->m_id = func_001C6FE0_3(&D_007812C0, 0, 0xD);
+        arg1->m_id = func_001C6FE0(&D_007812C0, 0, 0xD, arg3);
     }
     it = arg0->m_list0.begin();
     last = arg0->m_list0.end();

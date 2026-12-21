@@ -3223,7 +3223,6 @@ extern "C" int func_001F2BCC(TskFrameFunc *arg0)
 // NON_MATCHING: 12/99 differ, 2 relocs differ (size 0x18C == game 0x18C), 12 edits
 #ifdef NON_MATCHING
 
-extern "C" void X_func_001CFA5C_2d38(void *, int, int, int, int, int) asm("func_001CFA5C");
 extern "C" int X_func_001CF9D4_2d38(void *) asm("func_001CF9D4");
 extern "C" int func_001F2D38(TskFrameFunc *arg0)
 {
@@ -3236,7 +3235,7 @@ extern "C" int func_001F2D38(TskFrameFunc *arg0)
         func_00131184((MagScene *)((int)&D_006E9840 + off), 0xA, 7, 0);
         cmd = 0xD;
     start_ev:
-        X_func_001CFA5C_2d38(gm, cmd, -1, -1, -1, -1);
+        func_001CFA5C((GamMan *)gm, cmd, -1, -1, -1, -1);
         if (X_func_001CF9D4_2d38(gm) == 0) {
             return 0;
         }
