@@ -1420,14 +1420,14 @@ extern "C" void func_001ED998(TskMoveSecta *arg0, int arg1, int arg2, int arg3, 
     obj = D_007812C0.getACHRstat(arg1);
     arg0->m_obj = obj;
     arg0->m_unk3C = arg3;
-    arg0->m_unk14 = obj->m_chrID;
+    arg0->m_chrID = obj->m_chrID;
     arg0->m_unk2C = fparg0;
     arg0->m_unk18 = arg4;
     arg0->m_unk40 = arg5;
     arg0->m_unk44 = fparg1;
     arg0->m_taskSlot = &obj->m_actionTaskID;
     arg0->m_unk38 = arg3;
-    arg0->m_unk30 = arg2;
+    arg0->m_type = arg2;
     arg0->m_unk0C = 0;
     switch (arg2) {
     case 0:
@@ -1532,7 +1532,7 @@ extern "C" int TskMoveSecta__vfunc_04(TskMoveSecta *arg0) {
     int var_s0;
     int var_s0_2;
 
-    temp_v1 = arg0->m_unk30;
+    temp_v1 = arg0->m_type;
     temp_s4 = (temp_v1 < 6) == 0;
     temp_a0 = arg0->m_unk0C;
     if (temp_a0 != 0) {
@@ -1626,7 +1626,7 @@ block_20:
                 }
                 if (sFind((int)&D_007812C0, arg0->m_oid, sGet(arg0->m_oid)) == temp_v0_7) {
                     if (sFind((int)&D_007812C0, arg0->m_oid, sGet(arg0->m_oid)) == temp_v0_7) {
-                        if (arg0->m_unk30 < 6) {
+                        if (arg0->m_type < 6) {
                             var_s0_2 = (int)operator new(0xC0);
                             sMove(var_s0_2, arg0->m_oid, 3, arg0->m_unk18, arg0->m_unk40, 1.0f, arg0->m_unk44);
                         } else {
@@ -1652,7 +1652,7 @@ block_28:
                 arg0->m_unk38 = 0x3C;
                 arg0->m_unk0C = (int) ((arg0->m_unk0C & ~4) | 8);
             }
-            temp_v1_2 = arg0->m_unk30;
+            temp_v1_2 = arg0->m_type;
             if ((temp_v1_2 == 5) || (temp_v1_2 == 0xB)) {
                 var_v0 = arg0->m_unk0C | 8;
 block_43:

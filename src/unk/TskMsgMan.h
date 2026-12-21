@@ -202,12 +202,12 @@ public:
     unsigned int m_oid;                 // +0x08
     int m_unk0C;                        // +0x0C
     int *m_taskSlot;                    // +0x10: &ACHRstat::m_actionTaskID, the task ID term() stops
-    int m_unk14;                        // +0x14
+    int m_chrID;                        // +0x14
     int m_unk18;                        // +0x18
     int m_unk1C;                        // +0x1C
     unsigned char m_pad20[0xC];
     float m_unk2C;                      // +0x2C
-    int m_unk30;                        // +0x30
+    int m_type;                         // +0x30: the set-up's mode (0..11); picks the path task it starts
     unsigned char m_pad34[0x4];
     int m_unk38;                        // +0x38
     int m_unk3C;                        // +0x3C
