@@ -337,7 +337,7 @@ extern "C" int func_00169BAC(float farg0, float farg1, int arg2, unsigned int ar
 INCLUDE_ASM("asm/nonmatchings/unk/001693A4", func_00169BAC);
 #endif
 
-// NON_MATCHING: 128/142 differ, 23 relocs differ (size 0x238, game 0x248), 33 edits
+// NON_MATCHING: 76/145 differ, 11 relocs differ (size 0x244, game 0x248), 20 edits
 #ifdef NON_MATCHING
 extern "C" int func_00169F94(unsigned int arg0, int arg1, unsigned int arg2, float fparg0)
 {
@@ -347,9 +347,10 @@ extern "C" int func_00169F94(unsigned int arg0, int arg1, unsigned int arg2, flo
     if (arg1 >= 9) {
         return 0;
     }
+    MagScene *scene = &D_006FBD80;
     const char *bone = D_002F1E38;
     int idx = func_001CBE38(&D_007812C0, arg2);
-    DogActor *actor = &D_006FE6A0[idx];
+    DogActor *actor = getSceneActor(scene, idx);
     int node = getActorNodeIndex(actor, bone);
     actor->vfunc17(mat, node);
     pos2[0] = mat[3][0];
@@ -358,16 +359,14 @@ extern "C" int func_00169F94(unsigned int arg0, int arg1, unsigned int arg2, flo
     fparg0 += func_001D4A3C(&D_007812C0, arg2, 0);
     for (int i = 0; i < arg1; i++) {
         const char *name = D_00298DE8[i];
-        int idx0 = func_001CBE38(&D_007812C0, arg0);
-        int off = idx0 * (int)sizeof(DogActor);
-        DogActor *actor0 = &D_006FBD80.m_actor[0];
-        actor0 = (DogActor *)((char *)actor0 + off);
+        float *pPos = pos1;
+        DogActor *actor0 = getSceneActor(scene, func_001CBE38(&D_007812C0, arg0));
         int node0 = getActorNodeIndex(actor0, name);
         actor0->vfunc17(mat, node0);
-        pos1[0] = mat[3][0];
+        pPos[0] = mat[3][0];
         pos1[1] = mat[3][1];
         pos1[2] = mat[3][2];
-        if (func_00169B0C(pos1, pos2, fparg0) != 0) {
+        if (func_00169B0C(pPos, pos2, fparg0) != 0) {
             return 1;
         }
     }
