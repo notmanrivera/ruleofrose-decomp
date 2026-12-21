@@ -148,7 +148,7 @@ BdlMain::~BdlMain()
     m_vtbl = &_vt$7BdlMain;
 }
 
-extern "C" void BdlMain__vfunc_04(BdlMain *self)
+extern "C" void think__7BdlMain(BdlMain *self)
 {
     if (self->m_thinkEnable && self->m_actionDone && self->m_nextState == -1) {
         if (self->m_condFlags[0]) {
