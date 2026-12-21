@@ -3540,7 +3540,7 @@ extern "C" int func_001F34C8(TskFrameFunc *arg0)
 extern "C" int func_001F370C(TskFrameFunc *arg0)
 {
     if (func_001A06D4(arg0->m_mnuSub,
-                          (int)MagSystem::m_current_system + 0x40) != 0) {
+                          (int)MagSystem::m_current_system->m_pad) != 0) {
         D_007B205C->m_unkB4 = func_001A0BA0(arg0->m_mnuSub);
         return 1;
     }
