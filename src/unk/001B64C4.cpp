@@ -15,9 +15,6 @@ extern int D_002B8870;
 
 extern "C" int func_001C9198(GamMan *, GamItemStock);
 extern "C" void func_0018F0EC(MnuRpk *, int, int, int);
-extern "C" void func_0013511C(MagScene *, int, int, int, int);
-extern "C" void func_001351B0(MagScene *, int, int);
-extern "C" void func_00135088(MagScene *, int, int, int, int);
 extern "C" int func_001B070C(MnuItemView *, int, int);
 extern "C" int c64_func_001AF5E0(MnuItemView *) ASM_NOTHROW asm("func_001AF5E0");
 extern "C" void func_0018F41C(MnuRpk *, int, int);

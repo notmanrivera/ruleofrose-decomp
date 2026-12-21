@@ -16,30 +16,16 @@ extern "C" void func_00192E94(MnuBase *, float, float);
 extern "C" void func_0019381C(MnuBase *);
 extern "C" void func_00192BA4(MnuBase *, int, int, int, int, int);
 extern "C" int func_001D83D0(GamMan *, int, int, int);
-extern "C" int func_00131550(int);
-extern "C" int func_00131184(int, int, int, int);
-extern "C" int func_001311BC(int, int, int, int);
 
 // still used by func_00193A1C and func_00194148 (their typed versions do not match yet)
 #define M2C_FIELD(expr, type, offset) (*(type)((char *)(expr) + (offset)))
-extern "C" int func_001348B0(int, unsigned int);
-extern "C" int func_00134AB8(int, unsigned int, int, int);
 extern "C" int func_0018741C(int);
 extern "C" void func_001874F4(int, int, int, int);
-extern "C" int func_0019844C(int, int, int, int);
-extern "C" int func_00134730(int, int, int, int, int);
-extern "C" int func_00135594(int, unsigned int);
-extern "C" int func_00135418(int, unsigned int, int);
-extern "C" int func_00135494(int, unsigned int, int);
-extern "C" int func_00134A00(int, unsigned int, int, int, int);
-extern "C" int func_00134CD0(int, unsigned int, int, int, int, int);
 extern int D_002F80F0;
 struct PBookPageLabel { char text[3]; };
 extern "C" int func_001874AC(int);
-extern "C" int func_00198318(int, int);
 extern "C" void func_00197F18(MnuPBook *, int, int);
-extern "C" void func_001985B0(int, unsigned int);
-extern "C" int func_001351B0(int, unsigned int, int);
+#line 43
 static inline int PBookButton(unsigned int buttons, int bit)
 {
     return (buttons >> bit) & 1;
@@ -59,7 +45,6 @@ extern "C" void func_00197E68(MnuPBook *, int, int, int);
 extern "C" int func_001943D8(MnuBase *, int);
 extern "C" void func_00193868(MnuBase *);
 extern "C" void func_00187464(int);
-extern "C" void func_00194688(char *);
 struct __attribute__((aligned(4))) PBookMnuMapName {
     char m_pad[0x24];
     char m_name[0x17];
@@ -108,9 +93,7 @@ struct MnuTexCtx {
     int m_unk08;
 };
 extern "C" void func_00193F74(int, int);
-extern "C" void func_0019397C(MnuBase *, char *, int, int);
 // Translated mechanically from m2c drafts: only what matches byte for byte.
-extern "C" char *func_00194588(unsigned int);
 extern "C" void func_0022B350(int);
 extern "C" int X_func_0022B6F8(int, int, int) asm("func_0022B6F8");
 extern "C" int X_func_0022B730(int, int) asm("func_0022B730");
@@ -150,7 +133,6 @@ extern "C" void func_0019397C(MnuBase *arg0, char *arg1, int arg2, int arg3)
 #include "sdk/stdlib.h"
 extern "C" void *memmove(void *, const void *, size_t);
 extern "C" void func_00193E20(MnuBase *, int);
-extern "C" char *func_00194588(unsigned int);
 extern "C" int func_001BE564(FileReader *, int);
 extern "C" void func_00193A1C(MnuBase *arg0)
 {
@@ -815,7 +797,7 @@ extern "C" void term__6MnuMap(MnuMap *arg0)
 
     temp_v0 = arg0->m_unk144;
     if (temp_v0 != -1) {
-        func_001348B0(arg0->m_scene, temp_v0);
+        func_001348B0((MagScene *)arg0->m_scene, temp_v0);
         arg0->m_unk144 = -1;
     }
     func_00193868(reinterpret_cast<MnuBase *>(arg0));
@@ -951,13 +933,13 @@ scan_next:
         self->m_unk144 = handle;
         int width = MapInitText(self->m_scene, handle, info->m_name);
         MapInitHeight(self->m_scene, (unsigned int)self->m_unk144, &stack.height);
-        func_00134A00(self->m_scene, (unsigned int)self->m_unk144, (0x200 - width) / 2, 0x188 - stack.height, 0x7FFF);
-        func_00134AB8(self->m_scene, (unsigned int)self->m_unk144, 0x100, 0x20);
-        func_00134CD0(self->m_scene, (unsigned int)self->m_unk144, 0, 0, 0x100, 0x20);
-        func_00135494(self->m_scene, (unsigned int)self->m_unk144, 1);
-        func_00135418(self->m_scene, (unsigned int)self->m_unk144, 0);
-        func_00135594(self->m_scene, (unsigned int)self->m_unk144);
-        func_001351B0(self->m_scene, (unsigned int)self->m_unk144, 1);
+        func_00134A00((MagScene *)self->m_scene, (unsigned int)self->m_unk144, (0x200 - width) / 2, 0x188 - stack.height, 0x7FFF);
+        func_00134AB8((MagScene *)self->m_scene, (unsigned int)self->m_unk144, 0x100, 0x20);
+        func_00134CD0((MagScene *)self->m_scene, (unsigned int)self->m_unk144, 0, 0, 0x100, 0x20);
+        func_00135494((MagScene *)self->m_scene, (unsigned int)self->m_unk144, 1);
+        func_00135418((MagScene *)self->m_scene, (unsigned int)self->m_unk144, 0);
+        func_00135594((MagScene *)self->m_scene, (unsigned int)self->m_unk144);
+        func_001351B0((MagScene *)self->m_scene, (unsigned int)self->m_unk144, 1);
         MapInitDraw(self->m_scene, self->m_unk144, 0, 0, info->m_name, 0);
         if (self->m_flags & 0x01000000) goto no_map;
     } else {
@@ -966,13 +948,13 @@ no_map:
         self->m_unk144 = handle;
         int width = MapInitText(self->m_scene, handle, (int)stack.list);
         MapInitHeight(self->m_scene, (unsigned int)self->m_unk144, &stack.height);
-        func_00134A00(self->m_scene, (unsigned int)self->m_unk144, (0x200 - width) / 2, 0xF0 - stack.height / 2, 0x7FFF);
-        func_00134AB8(self->m_scene, (unsigned int)self->m_unk144, 0x100, 0x20);
-        func_00134CD0(self->m_scene, (unsigned int)self->m_unk144, 0, 0, 0x100, 0x20);
-        func_00135494(self->m_scene, (unsigned int)self->m_unk144, 1);
-        func_00135418(self->m_scene, (unsigned int)self->m_unk144, 0);
-        func_00135594(self->m_scene, (unsigned int)self->m_unk144);
-        func_001351B0(self->m_scene, (unsigned int)self->m_unk144, 1);
+        func_00134A00((MagScene *)self->m_scene, (unsigned int)self->m_unk144, (0x200 - width) / 2, 0xF0 - stack.height / 2, 0x7FFF);
+        func_00134AB8((MagScene *)self->m_scene, (unsigned int)self->m_unk144, 0x100, 0x20);
+        func_00134CD0((MagScene *)self->m_scene, (unsigned int)self->m_unk144, 0, 0, 0x100, 0x20);
+        func_00135494((MagScene *)self->m_scene, (unsigned int)self->m_unk144, 1);
+        func_00135418((MagScene *)self->m_scene, (unsigned int)self->m_unk144, 0);
+        func_00135594((MagScene *)self->m_scene, (unsigned int)self->m_unk144);
+        func_001351B0((MagScene *)self->m_scene, (unsigned int)self->m_unk144, 1);
         MapInitDraw(self->m_scene, self->m_unk144, 0, 0, (int)stack.list, 0);
     }
     func_0019397C(self, (char *)"map01_tcc.tm2", 4, 0);
@@ -999,7 +981,7 @@ extern "C" void func_00194370(MnuBase *, int);
 extern "C" int func_00195430(MnuMap *, BedPad *);
 extern "C" void func_0019586C(MnuMap *, float *);
 extern "C" void func_00195B78(MnuMap *, int);
-static inline bool Map05Ready(int object) { return func_00131550(object) >= 5; }
+static inline bool Map05Ready(int object) { return func_00131550((MagScene *)object) >= 5; }
 extern "C" int exec__6MnuMapP6BedPad(MnuMap *arg0, BedPad *arg1)
 {
     float baseX;
@@ -1061,7 +1043,7 @@ extern "C" int exec__6MnuMapP6BedPad(MnuMap *arg0, BedPad *arg1)
         if (Map05_Xiii_func_001943D8(arg0, 1) != 0) {
             if (Map05_Xiii_func_001943D8(arg0, 0) != 0) {
                 func_00194FA4(arg0);
-                func_00131184(arg0->m_scene, 0xF, 7, 0);
+                func_00131184((MagScene *)arg0->m_scene, 0xF, 7, 0);
                 arg0->m_unk134 = 0;
                 func_0017F8FC(&D_007B2580, 5);
                 arg0->m_state = 2;
@@ -1085,7 +1067,7 @@ extern "C" int exec__6MnuMapP6BedPad(MnuMap *arg0, BedPad *arg1)
         break;
     case 3:
         if (arg0->m_unk13C == 0) {
-            func_001351B0(arg0->m_scene, (unsigned int)arg0->m_unk144, 0);
+            func_001351B0((MagScene *)arg0->m_scene, (unsigned int)arg0->m_unk144, 0);
             func_0018741C((int)arg0->m_msgWin);
             func_00195B78(arg0, 1);
             int flags = arg0->m_flags & ~2;
@@ -1095,9 +1077,9 @@ extern "C" int exec__6MnuMapP6BedPad(MnuMap *arg0, BedPad *arg1)
         break;
     case 4:
         if (func_00195430(arg0, arg1) == 0) {
-            func_001311BC(arg0->m_scene, 0xF, 7, 0);
+            func_001311BC((MagScene *)arg0->m_scene, 0xF, 7, 0);
             func_0017F8FC(&D_007B2580, 2);
-            func_001351B0(arg0->m_scene, (unsigned int)arg0->m_unk144, 1);
+            func_001351B0((MagScene *)arg0->m_scene, (unsigned int)arg0->m_unk144, 1);
             func_00195B78(arg0, 0);
             arg0->m_state = 5;
         }
@@ -1109,7 +1091,7 @@ extern "C" int exec__6MnuMapP6BedPad(MnuMap *arg0, BedPad *arg1)
         break;
     case 6:
         func_00193DFC(arg0);
-        func_001351B0(arg0->m_scene, (unsigned int)arg0->m_unk144, 1);
+        func_001351B0((MagScene *)arg0->m_scene, (unsigned int)arg0->m_unk144, 1);
         arg0->m_unk13C = -1;
         arg0->m_state = 7;
         break;
@@ -1167,7 +1149,7 @@ block_48:
         if (arg0->m_unk138 == 0xF) {
             arg0->m_flags = arg0->m_flags & 0xFFC7FFFD;
             if (func_00196760(arg0) != 0) {
-                func_001351B0(arg0->m_scene, (unsigned int)arg0->m_unk144, 0);
+                func_001351B0((MagScene *)arg0->m_scene, (unsigned int)arg0->m_unk144, 0);
             }
             arg0->m_state = 4;
             break;
@@ -1481,16 +1463,16 @@ extern "C" void func_00195B78(MnuMap *arg0, int arg1)
         func_001C51E0(&D_007812C0, 4, 0);
         func_001C5094(&D_007812C0, 4, 1, 0);
         if (arg0->m_unk148 == -1) {
-            arg0->m_unk148 = func_00134730(arg0->m_scene, 0x200, 0x20, 0, -1);
+            arg0->m_unk148 = func_00134730((MagScene *)arg0->m_scene, 0x200, 0x20, 0, -1);
         }
         int ctrl = (int)arg0->m_msgWin;
-        func_00134A00(arg0->m_scene, (unsigned int)arg0->m_unk148, 0, 0x19A, 0x7FFF);
-        func_00134AB8(arg0->m_scene, (unsigned int)arg0->m_unk148, 0x200, 0x20);
-        func_00134CD0(arg0->m_scene, (unsigned int)arg0->m_unk148, 0, 0, 0x200, 0x20);
-        func_00135494(arg0->m_scene, (unsigned int)arg0->m_unk148, 1);
-        func_00135418(arg0->m_scene, (unsigned int)arg0->m_unk148, 0);
-        func_00135594(arg0->m_scene, (unsigned int)arg0->m_unk148);
-        func_001351B0(arg0->m_scene, (unsigned int)arg0->m_unk148, 0);
+        func_00134A00((MagScene *)arg0->m_scene, (unsigned int)arg0->m_unk148, 0, 0x19A, 0x7FFF);
+        func_00134AB8((MagScene *)arg0->m_scene, (unsigned int)arg0->m_unk148, 0x200, 0x20);
+        func_00134CD0((MagScene *)arg0->m_scene, (unsigned int)arg0->m_unk148, 0, 0, 0x200, 0x20);
+        func_00135494((MagScene *)arg0->m_scene, (unsigned int)arg0->m_unk148, 1);
+        func_00135418((MagScene *)arg0->m_scene, (unsigned int)arg0->m_unk148, 0);
+        func_00135594((MagScene *)arg0->m_scene, (unsigned int)arg0->m_unk148);
+        func_001351B0((MagScene *)arg0->m_scene, (unsigned int)arg0->m_unk148, 0);
         temp_s0 = arg0->m_unk148;
         int texture = (int)func_001832E8(0x18U);
         return func_001874F4(ctrl, temp_s0, texture, 0);
@@ -1501,10 +1483,10 @@ extern "C" void func_00195B78(MnuMap *arg0, int arg1)
     func_001C5094(&D_007812C0, 0xA, 0, 0);
     func_001C5094(&D_007812C0, 9, 0, 0);
     func_001C5094(&D_007812C0, 4, 0, 0);
-    func_001351B0(arg0->m_scene, (unsigned int)arg0->m_unk148, 1);
+    func_001351B0((MagScene *)arg0->m_scene, (unsigned int)arg0->m_unk148, 1);
     temp_a1 = arg0->m_unk148;
     if (temp_a1 != -1) {
-        func_001348B0(arg0->m_scene, (unsigned int)temp_a1);
+        func_001348B0((MagScene *)arg0->m_scene, (unsigned int)temp_a1);
         arg0->m_unk148 = -1;
     }
 }
@@ -1679,12 +1661,12 @@ extern "C" void term__8MnuPBook(MnuPBook *arg0)
     func_00193868(reinterpret_cast<MnuBase *>(arg0));
     temp_v0_2 = arg0->m_unk134;
     if (temp_v0_2 != -1) {
-        func_001348B0(arg0->m_scene, temp_v0_2);
+        func_001348B0((MagScene *)arg0->m_scene, temp_v0_2);
         arg0->m_unk134 = -1;
     }
     temp_a1 = arg0->m_msgId;
     if (temp_a1 != -1) {
-        func_001348B0(arg0->m_scene, temp_a1);
+        func_001348B0((MagScene *)arg0->m_scene, temp_a1);
         arg0->m_msgId = -1;
     }
     func_00187464((int)arg0->m_msgWin);
@@ -1814,13 +1796,13 @@ extern "C" void func_00196EFC(MnuPBook *arg0)
             temp_a3_2 = var_s2;
             var_s2 += 2;
             func_0019397C(self, (char *)&stack, 0x12, temp_a3_2);
-            func_0019844C((int)self, var_s1++, 0, 1);
+            func_0019844C(self, var_s1++, 0, 1);
         } while (var_s3 >= var_s1);
     }
     for (; var_s1 < self->m_pageNum; var_s1++) {
         sprintf((char *)&stack, (const char *)D_002F80E0, self->m_info->m_prefix, var_s1);
         func_0019397C(self, (char *)&stack, 0x12, var_s1 * 2);
-        func_0019844C((int)self, var_s1, 1, 0);
+        func_0019844C(self, var_s1, 1, 0);
     }
 }
 #else
@@ -1875,10 +1857,10 @@ extern "C" void func_001973FC(MnuPBook *arg0)
         var_s1 = -1;
     }
     for (var_s0 = 0; var_s0 <= var_s1; var_s0++) {
-        func_0019844C((int)arg0, var_s0, 1, 0);
+        func_0019844C(arg0, var_s0, 1, 0);
     }
     for (; var_s0 < arg0->m_pageNum; var_s0++) {
-        func_0019844C((int)arg0, var_s0, 0, 1);
+        func_0019844C(arg0, var_s0, 0, 1);
     }
     for (var_s0 = 0; var_s0 <= var_s1; var_s0++) {
         MnuAnimSlot *row = (MnuAnimSlot *)((var_s0 << 5) + (int)arg0->m_animSlots);
@@ -1892,27 +1874,27 @@ extern "C" void func_001973FC(MnuPBook *arg0)
     temp_s1 = (int)arg0->m_msgWin;
     *(PBookPageLabel *)temp_v1_6 = *(PBookPageLabel *)&D_002F80F0;
     func_0018741C(temp_s1);
-    temp_v0 = func_00134730(arg0->m_scene, 0x200, 0x100, 0, -1);
+    temp_v0 = func_00134730((MagScene *)arg0->m_scene, 0x200, 0x100, 0, -1);
     arg0->m_msgId = temp_v0;
-    func_00134A00(arg0->m_scene, (unsigned int)temp_v0, 0, 0x20, 0x7FFF);
-    func_00134CD0(arg0->m_scene, (unsigned int)arg0->m_msgId, 0, 0, 0x200, 0x100);
-    func_00135494(arg0->m_scene, (unsigned int)arg0->m_msgId, 1);
-    func_00135418(arg0->m_scene, (unsigned int)arg0->m_msgId, 0);
-    func_001351B0(arg0->m_scene, (unsigned int)arg0->m_msgId, 0);
-    func_00135594(arg0->m_scene, (unsigned int)arg0->m_msgId);
-    func_001985B0((int)arg0, (unsigned int)arg0->m_curPage);
+    func_00134A00((MagScene *)arg0->m_scene, (unsigned int)temp_v0, 0, 0x20, 0x7FFF);
+    func_00134CD0((MagScene *)arg0->m_scene, (unsigned int)arg0->m_msgId, 0, 0, 0x200, 0x100);
+    func_00135494((MagScene *)arg0->m_scene, (unsigned int)arg0->m_msgId, 1);
+    func_00135418((MagScene *)arg0->m_scene, (unsigned int)arg0->m_msgId, 0);
+    func_001351B0((MagScene *)arg0->m_scene, (unsigned int)arg0->m_msgId, 0);
+    func_00135594((MagScene *)arg0->m_scene, (unsigned int)arg0->m_msgId);
+    func_001985B0(arg0, (unsigned int)arg0->m_curPage);
     func_001C5168(&D_007812C0, 4, 0xDC, 0x198);
     func_001C51E0(&D_007812C0, 4, 0);
     func_001C5094(&D_007812C0, 4, 0, 0);
     func_0018741C(temp_s1);
-    temp_v0_2 = func_00134730(arg0->m_scene, 0x40, 0x20, 0, -1);
+    temp_v0_2 = func_00134730((MagScene *)arg0->m_scene, 0x40, 0x20, 0, -1);
     arg0->m_unk134 = temp_v0_2;
-    func_00134A00(arg0->m_scene, (unsigned int)temp_v0_2, 0xF6, 0x19A, 0x7FFF);
-    func_00134CD0(arg0->m_scene, (unsigned int)arg0->m_unk134, 0, 0, 0x40, 0x20);
-    func_00135494(arg0->m_scene, (unsigned int)arg0->m_unk134, 1);
-    func_00135418(arg0->m_scene, (unsigned int)arg0->m_unk134, 0);
-    func_001351B0(arg0->m_scene, (unsigned int)arg0->m_unk134, 1);
-    func_00135594(arg0->m_scene, (unsigned int)arg0->m_unk134);
+    func_00134A00((MagScene *)arg0->m_scene, (unsigned int)temp_v0_2, 0xF6, 0x19A, 0x7FFF);
+    func_00134CD0((MagScene *)arg0->m_scene, (unsigned int)arg0->m_unk134, 0, 0, 0x40, 0x20);
+    func_00135494((MagScene *)arg0->m_scene, (unsigned int)arg0->m_unk134, 1);
+    func_00135418((MagScene *)arg0->m_scene, (unsigned int)arg0->m_unk134, 0);
+    func_001351B0((MagScene *)arg0->m_scene, (unsigned int)arg0->m_unk134, 1);
+    func_00135594((MagScene *)arg0->m_scene, (unsigned int)arg0->m_unk134);
     int texture = (int)func_001832E8(0x1AU);
     func_001874F4(temp_s1, arg0->m_unk134, texture, 0);
 }
@@ -1929,7 +1911,7 @@ extern "C" void func_001973FC(MnuPBook *);
 extern "C" void func_00197D28(MnuPBook *);
 extern "C" int func_001D44E4(int);
 extern "C" int func_00197A74(MnuPBook *, BedPad *);
-static inline bool PBookStateReady(int object) { return func_00131550(object) >= 5; }
+static inline bool PBookStateReady(int object) { return func_00131550((MagScene *)object) >= 5; }
 static inline PBookSaveData *PBookStateObject1(PBookSysWork *game) { return game->m_save1; }
 static inline unsigned int *PBookStateObject2(PBookSysWork *game) { return game->m_save2; }
 static inline void PBookStateSetPage(PBookSaveData *object, int value) { object->m_page = value; }
@@ -1970,7 +1952,7 @@ extern "C" int exec__8MnuPBookP6BedPad(MnuPBook *arg0, BedPad *arg1)
     case 1:
         if (arg0->m_resUsed == 0) {
             func_0019722C(arg0);
-            func_00131184(arg0->m_scene, 0xF, 7, 0);
+            func_00131184((MagScene *)arg0->m_scene, 0xF, 7, 0);
             int flags = arg0->m_flags;
             arg0->m_state = 2;
             arg0->m_flags = flags & 0xFFFCFFFF;
@@ -1994,10 +1976,10 @@ extern "C" int exec__8MnuPBookP6BedPad(MnuPBook *arg0, BedPad *arg1)
         break;
     case 3:
         if (func_00197A74(arg0, arg1) == 0) {
-            func_001311BC(arg0->m_scene, 0xF, 7, 0);
+            func_001311BC((MagScene *)arg0->m_scene, 0xF, 7, 0);
             func_0017F8FC(&D_007B2580, 2);
             func_001C5094(&D_007812C0, 4, 0, 0);
-            func_001351B0(arg0->m_scene, (unsigned int)arg0->m_unk134, 1);
+            func_001351B0((MagScene *)arg0->m_scene, (unsigned int)arg0->m_unk134, 1);
             arg0->m_state = 4;
         }
         break;
@@ -2036,7 +2018,7 @@ extern "C" int func_00197A74(MnuPBook *arg0, BedPad *arg1)
 
     if (arg0->m_flags & 0x40000) {
         func_001C5094(&D_007812C0, 4, 1, 0);
-        func_001351B0(arg0->m_scene, (unsigned int)arg0->m_unk134, 0);
+        func_001351B0((MagScene *)arg0->m_scene, (unsigned int)arg0->m_unk134, 0);
     }
     temp_v0 = arg0->m_unk124;
     if (temp_v0 > 0) {
@@ -2044,7 +2026,7 @@ extern "C" int func_00197A74(MnuPBook *arg0, BedPad *arg1)
         arg0->m_unk124 = temp_v0;
         if (temp_v0 == 0) {
             arg0->m_flags = arg0->m_flags & 0xFFE7FFFD;
-            func_001985B0((int)arg0, (unsigned int)arg0->m_curPage);
+            func_001985B0(arg0, (unsigned int)arg0->m_curPage);
             if ((arg0->m_curPage + 1) >= arg0->m_unk120) {
                 arg0->m_flags = arg0->m_flags | 0x40000;
             }
@@ -2054,12 +2036,12 @@ extern "C" int func_00197A74(MnuPBook *arg0, BedPad *arg1)
     temp_v1 = arg0->m_flags;
     if (!(temp_v1 & 2)) {
         if (PBookButton(arg1->m_trigger, 13) && (temp_v1 & 0x40000)) {
-            func_001351B0(arg0->m_scene, (unsigned int)arg0->m_msgId, 1);
+            func_001351B0((MagScene *)arg0->m_scene, (unsigned int)arg0->m_msgId, 1);
             arg0->m_flags = arg0->m_flags | 2;
             return 0;
         }
         if (arg0->m_unk124 == 0) {
-            if ((((arg1->m_press >> 5) & 1 & 0xFFFF) || arg1->getLeftX() >= 0.75f) && func_00198318((int)arg0, 1)) {
+            if ((((arg1->m_press >> 5) & 1 & 0xFFFF) || arg1->getLeftX() >= 0.75f) && func_00198318(arg0, 1)) {
                 temp_v1_3 = arg0->m_curPage + 2;
                 arg0->m_curPage = temp_v1_3;
                 if (temp_v1_3 >= 0) {
@@ -2070,8 +2052,8 @@ extern "C" int func_00197A74(MnuPBook *arg0, BedPad *arg1)
                 func_00197F18(arg0, var_a1_2, 1);
                 arg0->m_flags |= 0x100002;
                 func_0017F8FC(&D_007B2580, 8);
-                func_001985B0((int)arg0, -0x63U);
-            } else if ((((arg1->m_press >> 7) & 1 & 0xFFFF) || arg1->getLeftX() <= -0.75f) && func_00198318((int)arg0, 0)) {
+                func_001985B0(arg0, -0x63U);
+            } else if ((((arg1->m_press >> 7) & 1 & 0xFFFF) || arg1->getLeftX() <= -0.75f) && func_00198318(arg0, 0)) {
                 temp_v1_2 = (unsigned int)arg0->m_curPage;
                 if ((int)temp_v1_2 >= 0) {
                     var_a1 = (int)temp_v1_2 / 2;
@@ -2082,7 +2064,7 @@ extern "C" int func_00197A74(MnuPBook *arg0, BedPad *arg1)
                 arg0->m_curPage -= 2;
                 arg0->m_flags |= 0x80002;
                 func_0017F8FC(&D_007B2580, 8);
-                func_001985B0((int)arg0, -0x63U);
+                func_001985B0(arg0, -0x63U);
             }
         }
         if (!(arg0->m_flags & 2)) {

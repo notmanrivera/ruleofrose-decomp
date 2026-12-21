@@ -222,8 +222,6 @@ extern "C" int func_00104394(int, int, int);
 extern "C" float func_001044B8(float, float);
 extern "C" int func_00117FC4__9MagSystemUiiPfT3(void *, unsigned int, int, int, int);
 extern "C" void func_0012A7CC(MagLifeBwnCtrl *);
-extern "C" void func_00131184(MagScene *, int, int, int);
-extern "C" void func_001311BC(MagScene *, int, int, int);
 extern "C" int func_0013166C(void *, int, int);
 extern "C" void func_001357B0(MagScene *, int, int);
 extern "C" int func_0013F528__8MagScenePii(void *, int *, int);

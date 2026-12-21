@@ -10,14 +10,6 @@ struct SndMan;
 class GamSndMan;
 
 extern "C" {
-void func_001311BC(MagScene *theScene, int theA, int theB, int theC);
-int func_00131550(MagScene *theScene);
-int func_00134730(MagScene *theScene, int theW, int theH, int theC, int theD);
-void func_001348B0(MagScene *theScene, unsigned int theWin);
-void func_00134A00(MagScene *theScene, unsigned int theWin, int theX, int theY, int theZ);
-void func_00134AB8(MagScene *theScene, unsigned int theWin, int theW, int theH);
-void func_001351B0(MagScene *theScene, unsigned int theWin, int theFlag);
-void func_00135594(MagScene *theScene, unsigned int theWin);
 void func_0018741C(MnuMsgWin *theWin);
 void func_00187464(MnuMsgWin *theWin);
 void func_001874AC(MnuMsgWin *theWin);

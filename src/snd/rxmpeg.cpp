@@ -16,9 +16,6 @@ struct IpuDmaEnv;
 
 extern "C" int DIntr();
 extern "C" int EIntr();
-extern "C" void func_00131184(MagScene *, int, int, int);
-extern "C" void func_001311BC(MagScene *, int, int, int);
-extern "C" int func_00131550(MagScene *);
 extern "C" MsgQueue *func_001830FC(int);
 extern "C" void func_0018316C(MsgQueue *);
 extern "C" void func_00183194(MsgQueue *);

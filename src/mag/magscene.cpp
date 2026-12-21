@@ -57,7 +57,7 @@ extern "C" void func_001BEBEC(void *thePage, void *theArg);
 extern "C" void func_001BFF28(void *thePage, int theA);
 extern "C" void func_001BFF5C(void *thePage, int theA);
 extern "C" void func_001BFF64(void *thePage, int theA);
-extern "C" void func_001C047C(void *thePage, int theA);
+extern "C" int func_001C047C(void *thePage, const unsigned char *theText);
 extern "C" void setActor__9MagLifePCP8DogActorii(MagLifePC *, DogActor *, int, int);
 extern "C" void setActor__10MagLifeBwnP8DogActorii(void *theBwn, DogActor *theActor, int theNo, int theType);
 extern "C" void func_0011DD40(MagLifePC *);
@@ -116,7 +116,6 @@ INCLUDE_RODATA("asm/nonmatchings/mag/magscene", D_002ED4A0);
 
 INCLUDE_RODATA("asm/nonmatchings/mag/magscene", D_002ED4B8);
 
-extern "C" int func_00131550(MagScene *);
 extern "C" void func_0012F060(void *, void *);
 extern "C" void func_0012F080(void *);
 extern "C" int func_0012F2F0(void *, DogTexInfo *, int);
@@ -695,7 +694,6 @@ extern "C" void func_0013E548(MagScene *);
 extern "C" void func_0014062C(MagScene *);
 extern "C" void func_00140C68(MagScene *);
 extern "C" void func_0013D5E4(MagScene *);
-extern "C" void func_001348B0(MagScene *, int);
 extern "C" void func_001357B0(MagScene *, int, int);
 extern "C" void func_0013580C(MagScene *, int);
 extern "C" int func_00135B64(MagScene *);
@@ -1672,9 +1670,9 @@ extern "C" void func_00135520(MagScene *self, int theN, int theA)
 }
 
 
-extern "C" void func_0013555C(MagScene *self, int theN, int theA)
+extern "C" int func_0013555C(MagScene *self, int theN, const char *theText)
 {
-    return func_001C047C(&self->m_fnt_man[theN], theA);
+    return func_001C047C(&self->m_fnt_man[theN], (const unsigned char *)theText);
 }
 
 

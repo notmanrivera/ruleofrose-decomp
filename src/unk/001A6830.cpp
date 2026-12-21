@@ -13,10 +13,6 @@
 #include "unk/S2dMan.h"
 #include "snd/sndman.h"
 
-extern "C" int func_00134730(MagScene *, int, int, int, int);
-extern "C" void func_00135088(MagScene *, int, int, int, int);
-extern "C" void func_0013511C(MagScene *, int, int, int, int);
-extern "C" void func_001351B0(MagScene *, int, int);
 extern "C" const char *func_001832E8(unsigned int);
 extern "C" void func_001874F4(MsgWin *, int, const char *, int);
 extern "C" void func_001ABA98(MnuOpt *);
@@ -47,8 +43,6 @@ extern "C" int func_001ADDD0(MnuBoard *, const BedPad *);
 extern "C" void func_00131184(MagScene *, int, int, int) ASM_NOTHROW;
 extern "C" void func_001311BC(MagScene *, int, int, int) ASM_NOTHROW;
 extern "C" int func_00131550(MagScene *) ASM_NOTHROW;
-extern "C" void func_001348B0(MagScene *, int);
-extern "C" void func_00135594(MagScene *, int);
 extern "C" void func_0018330C(MnuMsgWin *);
 extern "C" int func_00187464(MsgWin *);
 extern "C" int func_001874AC(MsgWin *);

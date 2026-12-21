@@ -33,12 +33,6 @@ extern "C" void func_001A4E34(MnuDlgObj *, char **, int);
 extern "C" void func_001A4DB8(MnuDlgObj *, char **, int, int);
 extern "C" int func_001A5584(void *, int);
 extern "C" int func_001A557C(void *, int);
-extern "C" int func_00131550(MagScene *);
-extern "C" void func_001348B0(MagScene *, int);
-extern "C" void func_00135088(MagScene *, int, int, int, int);
-extern "C" void func_0013511C(MagScene *, int, int, int, int);
-extern "C" void func_001351B0(MagScene *, int, int);
-extern "C" void func_00135594(MagScene *, int);
 extern "C" int func_00187464(MsgWin *);
 extern "C" int func_001874AC(MsgWin *);
 extern "C" int func_0018BCC0(MnuRpk *, int);
@@ -326,10 +320,6 @@ INCLUDE_RODATA("asm/nonmatchings/mnu/mnusvld", D_002F9120);
 
 // NON_MATCHING: 39/268 differ, 2 relocs differ (size 0x430, game 0x434), 9 edits
 #ifdef NON_MATCHING
-extern "C" int func_00134730(MagScene *, int, int, int, int);
-extern "C" void func_00134CD0(MagScene *, int, int, int, int, int);
-extern "C" void func_00135494(MagScene *, int, int);
-extern "C" void func_00135418(MagScene *, int, int);
 extern "C" void func_001874F4(MnuMsgWin *, int, const char *, int);
 static inline unsigned int padTriggerU(const BedPad *p) { return p->m_trigger; }
 static inline unsigned int padRepeatU(const BedPad *p) { return p->m_repeat; }

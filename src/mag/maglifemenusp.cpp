@@ -2,10 +2,8 @@
 #include "include_asm.h"
 #include "bed/bedpad.h"
 #include "dog/dogactor.h"
+#include "mag/magscenewin.h"
 struct MagScene;
-extern "C" void func_00131184(MagScene *, int, int, int);
-extern "C" void func_001311BC(MagScene *, int, int, int);
-extern "C" int func_00131550(MagScene *);
 extern const char D_002ED0B0[];
 extern const char D_002ED0C0[];
 extern void *_vt$8MagLife0[];

@@ -314,8 +314,6 @@ struct PcEffParam {
 };
 extern "C" int func_00176CC8(void *, void *);
 extern "C" void func_001CBA0C(GamMan *, void *, int);
-extern "C" void func_001348B0(MagScene *, int);
-extern "C" void func_00135594(MagScene *, int);
 extern int D_002B8C90;
 extern "C" int func_00191D74(S2dMes *, int, int);
 extern "C" int isWindowOpen__8MagScenei(void *, int);
@@ -1627,7 +1625,6 @@ extern "C" void func_001C541C(GamMan *self, int mode)
 
 // NON_MATCHING: 9/18 differ (size 0x48, game 0x54), 8 edits
 #ifdef NON_MATCHING
-extern "C" int func_00131550(MagScene *);
 extern "C" int func_001C574C() throw()
 {
     MagSystem *system = reinterpret_cast<MagSystem *>(&D_006E9840);

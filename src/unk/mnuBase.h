@@ -202,4 +202,19 @@ extern "C" void term__7mnuBase(MnuBase *);
 // compile a function definition whose identifier is the mangled _$_ name
 extern "C" void dtor_6MnuMap(char *, int) asm("_$_6MnuMap");
 
+// MnuPBook's page helpers (unk/MnuDiary.cpp), also called from unk/MnuPBook.cpp.
+extern "C" {
+int func_00198318(MnuPBook *self, int theForward);
+void func_0019844C(MnuPBook *self, int thePage, int theA, int theB);
+void func_001985B0(MnuPBook *self, int thePage);
+}
+
+// MnuBase helpers defined in unk/MnuPBook.cpp.
+extern "C" {
+void func_0019397C(MnuBase *self, char *theName, int theA, int theB);
+int func_00194404(MnuBase *self, int theA, int theB);
+char *func_00194588(unsigned int theSize);      // from the menu heap
+void func_00194688(char *thePtr);                // back to the menu heap
+}
+
 #endif

@@ -3,11 +3,6 @@
 #include "game/gamman.h"
 #include "spr/sprtexture.h"
 #include "include_asm.h"
-extern "C" void func_00135088(MagScene *, int, int, int, int);
-extern "C" void func_0013511C(MagScene *, int, int, int, int);
-extern "C" void func_00134A00(MagScene *, unsigned int, int, int, int);
-extern "C" int func_0013555C(MagScene *, int, const char *);
-extern "C" void func_00135594(MagScene *, unsigned int);
 extern "C" void func_00134FA0(MagScene *, int, int);
 extern "C" void func_00135014(MagScene *, int, int);
 extern "C" void func_00134F2C(MagScene *, int, int);

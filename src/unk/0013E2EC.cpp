@@ -16,13 +16,6 @@ struct MagGameGlobals {
 };
 
 extern "C" void func_001C5E1C(void *theGame);
-extern "C" int func_00134730(MagScene *theScene, int theW, int theH, int theA, int theB);
-extern "C" void func_001348B0(MagScene *theScene, int theNo);
-extern "C" void func_00134A00(MagScene *theScene, int theNo, int theX, int theY, int theZ);
-extern "C" void func_00134AB8(MagScene *theScene, int theNo, int theW, int theH);
-extern "C" void func_00134CD0(MagScene *theScene, int theNo, int theX, int theY, int theW, int theH);
-extern "C" void func_00135494(MagScene *theScene, int theNo, int theOn);
-extern "C" void func_00135594(MagScene *theScene, int theNo);
 
 static inline float limitAngle(float theTo, float theFrom, float theMax)
 {

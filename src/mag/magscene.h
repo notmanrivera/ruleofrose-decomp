@@ -21,6 +21,7 @@ struct MagLifeBwnCtrl;
 #include "spr/sprtexture.h"
 #include "unk/WrdSrv.h"
 #include "mag/magloader.h"
+#include "mag/magscenewin.h"
 
 class BedPad;
 class MagLifeWindow;

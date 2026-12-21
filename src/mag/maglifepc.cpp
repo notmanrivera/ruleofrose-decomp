@@ -105,7 +105,6 @@ void func_0012B5F8(MagLifeBwnCtrl *theCtrl, int theA);
 int func_0012B65C(MagLifeBwnCtrl *theCtrl, int theA);
 void func_0012CB50(MagLifePC *self);
 void func_0012CE34(MagLifePC *self);
-int func_00131550(MagScene *theScene);
 void func_00215BB4(float *theVec);
 }
 

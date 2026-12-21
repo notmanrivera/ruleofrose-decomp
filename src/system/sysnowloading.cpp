@@ -27,9 +27,6 @@ struct SnVec3 {
     float m_z;
 };
 
-extern "C" void func_00131184(MagScene *, int, int, int);
-extern "C" void func_001311BC(MagScene *, int, int, int);
-extern "C" int func_00131550(MagScene *);
 extern "C" int func_00131608(MagScene *);
 extern "C" void func_001333C0(MagScene *, int, float);
 extern "C" void func_0013D240(MagScene *, float);

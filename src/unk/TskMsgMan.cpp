@@ -102,12 +102,6 @@ extern "C" float func_001F6C14(int, float);
 extern "C" int func_001F6B8C(float, float);
 extern "C" void func_001F6308(int, int, int, int, unsigned int, float, const char *);
 extern "C" float func_001D4A3C(GamMan *, unsigned int, int *);
-extern "C" void func_00135494(MagScene *, int, int);
-extern "C" void func_00135418(MagScene *, int, int);
-extern "C" void func_001351B0(MagScene *, int, int);
-extern "C" void func_00134CD0(MagScene *, int, int, int, int, int);
-extern "C" void func_001348B0(MagScene *, int);
-extern "C" int func_00134730(MagScene *, int, int, int, int);
 extern "C" float func_001333E4(MagScene *, int, int);
 extern "C" void func_001331F4(MagScene *, int, int, int, int, int, float);
 extern "C" int func_001D8B5C(ObjStat *, float *);
@@ -163,7 +157,6 @@ static inline void resume_v2(unsigned int no, MagSystem *sys)
     func_00191F98(s, 0xD);
 }
 extern "C" void func_001874F4(int, int, int, int);
-extern "C" void func_00135594(MagScene *, int);
 extern "C" int func_00143D7C(int, float *, int);
 extern DogActor D_006FE6A0[];
 extern const char D_002FE698[];
@@ -213,7 +206,6 @@ extern "C" char vtbl_TskGenFrameFunc[] asm("_vt$15TskGenFrameFunc");
 #define M2C_FIELD(expr, type, offset) (*(type)((char *)(expr) + (offset)))
 #endif
 // Translated mechanically from m2c drafts: only what matches byte for byte.
-extern "C" void func_00131184(MagScene *, int, int, int);
 extern MagScene D_006FBD80;
 extern int D_0073E91C;
 extern GamTaskMan D_007A3D80;
@@ -3105,7 +3097,6 @@ int TskFrameFunc::exec(int, int, void *)
     return (arg0->*(arg0->m_func))();
 }
 
-extern "C" void func_001311BC(MagScene *, int, int, int);
 extern "C" int func_001F27E0(TskFrameFunc *arg0)
 {
     int arr[8];

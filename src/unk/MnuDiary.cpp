@@ -25,27 +25,15 @@ static inline void *gamUnq()
 extern "C" int func_001874F4(int, int, int, int);
 extern "C" void func_00192BA4(MnuBase *, int, int, int, int, int);
 extern "C" int func_001D83D0(GamMan *, int, int, int);
-extern "C" void *func_00194588(int);
-extern "C" void func_0019397C(void *, const char *, int, int);
 extern "C" int func_001C9198(void *, GamItem);
 extern "C" void func_001C812C(void *, int, GamItem *);
 extern "C" void func_0019B020(MnuStock *, int);
 extern "C" void func_0019B384(MnuStock *, int);
 extern "C" void func_0019BD6C(MnuStock *);
-extern "C" int func_00134730(int, int, int, int, int);
-extern "C" int func_001351B0(int, unsigned int, int);
-extern "C" int func_00135418(int, unsigned int, int);
-extern "C" int func_00135494(int, unsigned int, int);
-extern "C" int func_00134AB8(int, unsigned int, int, int);
-extern "C" int func_00134A00(int, unsigned int, int, int, int);
-extern "C" int func_00134CD0(int, unsigned int, int, int, int, int);
-extern "C" int func_00135594(int, unsigned int);
-extern "C" int func_001348B0(int, unsigned int);
 extern "C" void func_00187464(void *);
 extern "C" int func_0018741C(int);
 extern "C" int func_001874AC(int);
 extern "C" int func_0018BCC0(MnuRpk *, int);
-extern "C" int func_00131550(MagScene *);
 extern "C" void func_00183B24(MnuMsgWin *, int);
 extern "C" int func_0019A054(MnuDiary *, int);
 extern "C" int func_0019A1D0(MnuDiary *);
@@ -64,11 +52,9 @@ extern "C" int func_0019AE20(MnuStock *);
 extern "C" void func_0019C0E4(MnuStock *, int);
 extern "C" void func_0019DBC8(MnuStock *, int, int);
 extern "C" int func_001DD00C(void *, int, int);
-extern "C" int func_00194404(void *, int, int);
 extern "C" int func_001DC48C(void *, unsigned short, int, void *);
 extern "C" void func_00199B3C(MnuDiary *, int, int);
 extern "C" void *func_0022AED8(void *, int);
-extern "C" void func_00194688(void *);
 extern "C" void func_00193868(MnuBase *);
 
 extern "C" int func_0019C048(MnuStock *, int);
@@ -311,21 +297,21 @@ void MnuDiary::term()
         arg0->m_textBuf = 0;
     }
     if (arg0->m_slots != 0) {
-        func_00194688(arg0->m_slots);
+        func_00194688((char *)arg0->m_slots);
         arg0->m_slots = 0;
     }
     arg0->m_paperNum = 0;
     if (arg0->m_texPageMap != 0) {
-        func_00194688(arg0->m_texPageMap);
+        func_00194688((char *)arg0->m_texPageMap);
         arg0->m_texPageMap = 0;
     }
     func_00193868(arg0);
     if (arg0->m_unk130 != -1) {
-        func_001348B0(arg0->m_scene, arg0->m_unk130);
+        func_001348B0((MagScene *)arg0->m_scene, arg0->m_unk130);
         arg0->m_unk130 = -1;
     }
     if (arg0->m_msgId != -1) {
-        func_001348B0(arg0->m_scene, arg0->m_msgId);
+        func_001348B0((MagScene *)arg0->m_scene, arg0->m_msgId);
         arg0->m_msgId = -1;
     }
     func_00187464(arg0->m_msgs);
@@ -452,28 +438,28 @@ extern "C" void func_00198EB4(MnuDiary *arg0)
     temp_v0 = (int)arg0->m_textBuf;
     *(DiaryRGB *)temp_v0 = *(DiaryRGB *)&D_002F8228;
     func_0018741C(temp_s2);
-    temp_v0_2 = func_00134730(arg0->m_scene, 0x200, 0x100, 0, -1);
+    temp_v0_2 = func_00134730((MagScene *)arg0->m_scene, 0x200, 0x100, 0, -1);
     arg0->m_msgId = temp_v0_2;
-    func_00134A00(arg0->m_scene, (unsigned int) temp_v0_2, 0, 0x20, 0x7FFF);
-    func_00134CD0(arg0->m_scene, (unsigned int) arg0->m_msgId, 0, 0, 0x200, 0x100);
-    func_00134AB8(arg0->m_scene, (unsigned int) arg0->m_msgId, 0x200, 0x100);
-    func_00135494(arg0->m_scene, (unsigned int) arg0->m_msgId, 1);
-    func_00135418(arg0->m_scene, (unsigned int) arg0->m_msgId, 0);
-    func_001351B0(arg0->m_scene, (unsigned int) arg0->m_msgId, 0);
-    func_00135594(arg0->m_scene, (unsigned int) arg0->m_msgId);
+    func_00134A00((MagScene *)arg0->m_scene, (unsigned int) temp_v0_2, 0, 0x20, 0x7FFF);
+    func_00134CD0((MagScene *)arg0->m_scene, (unsigned int) arg0->m_msgId, 0, 0, 0x200, 0x100);
+    func_00134AB8((MagScene *)arg0->m_scene, (unsigned int) arg0->m_msgId, 0x200, 0x100);
+    func_00135494((MagScene *)arg0->m_scene, (unsigned int) arg0->m_msgId, 1);
+    func_00135418((MagScene *)arg0->m_scene, (unsigned int) arg0->m_msgId, 0);
+    func_001351B0((MagScene *)arg0->m_scene, (unsigned int) arg0->m_msgId, 0);
+    func_00135594((MagScene *)arg0->m_scene, (unsigned int) arg0->m_msgId);
     func_0019A3C0(arg0, arg0->m_curPage);
     func_001C5168(&D_007812C0, (int) 4, 0xDC, 0x198);
     func_001C51E0(&D_007812C0, (int) 4, 0);
     func_001C5094(&D_007812C0, (int) 4, 0, 0);
     func_0018741C(temp_s2);
-    temp_v0_3 = func_00134730(arg0->m_scene, 0x40, 0x20, 0, -1);
+    temp_v0_3 = func_00134730((MagScene *)arg0->m_scene, 0x40, 0x20, 0, -1);
     arg0->m_unk130 = temp_v0_3;
-    func_00134A00(arg0->m_scene, (unsigned int) temp_v0_3, 0xF6, 0x19A, 0x7FFF);
-    func_00134CD0(arg0->m_scene, (unsigned int) arg0->m_unk130, 0, 0, 0x40, 0x20);
-    func_00135494(arg0->m_scene, (unsigned int) arg0->m_unk130, 1);
-    func_00135418(arg0->m_scene, (unsigned int) arg0->m_unk130, 0);
-    func_001351B0(arg0->m_scene, (unsigned int) arg0->m_unk130, 1);
-    func_00135594(arg0->m_scene, (unsigned int) arg0->m_unk130);
+    func_00134A00((MagScene *)arg0->m_scene, (unsigned int) temp_v0_3, 0xF6, 0x19A, 0x7FFF);
+    func_00134CD0((MagScene *)arg0->m_scene, (unsigned int) arg0->m_unk130, 0, 0, 0x40, 0x20);
+    func_00135494((MagScene *)arg0->m_scene, (unsigned int) arg0->m_unk130, 1);
+    func_00135418((MagScene *)arg0->m_scene, (unsigned int) arg0->m_unk130, 0);
+    func_001351B0((MagScene *)arg0->m_scene, (unsigned int) arg0->m_unk130, 1);
+    func_00135594((MagScene *)arg0->m_scene, (unsigned int) arg0->m_unk130);
     int texture = (int)func_001832E8(0x1AU);
     func_001874F4(temp_s2, arg0->m_unk130, texture, 0);
 }
@@ -570,7 +556,7 @@ extern "C" int MnuDiary__vfunc_05(MnuDiary *arg0, BedPad *arg1)
             diaryV5Xiiiii_func_001311BC((int) arg0->m_scene, 0xF, 7, 0);
             func_0017F8FC(&D_007B2580, 2);
             func_001C5094(&D_007812C0, (int) 4, 0, 0);
-            func_001351B0((int) arg0->m_scene, (unsigned int)arg0->m_unk130, 1);
+            func_001351B0((MagScene *)arg0->m_scene, (unsigned int)arg0->m_unk130, 1);
             arg0->m_state = 4U;
         }
         break;
@@ -611,7 +597,7 @@ extern "C" int func_0019946C(MnuDiary *arg0, BedPad *arg1)
 
     if (arg0->m_flags & 0x40000) {
         func_001C5094(&D_007812C0, (int) 4, 1, 0);
-        func_001351B0(arg0->m_scene, (unsigned int)arg0->m_unk130, 0);
+        func_001351B0((MagScene *)arg0->m_scene, (unsigned int)arg0->m_unk130, 0);
     }
     temp_v0 = arg0->m_unk120;
 
@@ -631,7 +617,7 @@ extern "C" int func_0019946C(MnuDiary *arg0, BedPad *arg1)
     if (temp_v1 & 2) goto tick;
     {
         if (diaryPressed(arg1->m_trigger) && (temp_v1 & 0x40000)) {
-            func_001351B0(arg0->m_scene, (unsigned int)arg0->m_msgId, 1);
+            func_001351B0((MagScene *)arg0->m_scene, (unsigned int)arg0->m_msgId, 1);
             arg0->m_flags = (int) (arg0->m_flags | 2);
             return 0;
         }
@@ -1107,8 +1093,8 @@ extern "C" void func_0019A6B8(MnuStock *arg0)
         func_0018C130(&arg0->m_rpk);
         temp_s0 = (int)&D_006E9840;
         temp_s0 += 0x12540;
-        func_00135594(temp_s0, (unsigned int)arg0->m_unk1580);
-        func_001348B0(temp_s0, (unsigned int)arg0->m_unk1580);
+        func_00135594((MagScene *)temp_s0, (unsigned int)arg0->m_unk1580);
+        func_001348B0((MagScene *)temp_s0, (unsigned int)arg0->m_unk1580);
         func_00187464(arg0->m_msgs);
         func_0019A7D8(arg0);
         arg0->m_active = 0;
@@ -1225,10 +1211,6 @@ extern "C" void func_0019C16C(MnuStock *);
 extern "C" void func_0019AE78(MnuStock *);
 extern "C" void func_0019DCBC(MnuStock *self, int spr, int buf, int idx);
 extern "C" int func_0019AFB0(MnuStock *, int);
-extern "C" void func_00131184(MagScene *, int, int, int);
-extern "C" void func_001311BC(MagScene *, int, int, int);
-extern "C" void func_00135088(MagScene *, int, int, int, int);
-extern "C" void func_0013511C(MagScene *, int, int, int, int);
 extern "C" void func_001C5240(GamMan *, int, int);
 extern "C" int func_0019CF48(MnuStock *, BedPad *);
 extern "C" int func_0019E474(MnuStock *, BedPad *);
@@ -1244,11 +1226,11 @@ extern "C" int func_0019A824(MnuStock *self, BedPad *pad)
     case 0: {
         MagSystem *sys = &D_006E9840;
         MagScene *scene = &sys->m_scene;
-        int win = func_00134730((int)scene, 0x200, 0xE0, 0, -1);
+        int win = func_00134730(scene, 0x200, 0xE0, 0, -1);
         self->m_unk1580 = win;
-        func_00135594((int)scene, win);
+        func_00135594(scene, win);
         sys->func_00118980(self->m_unk1580, 0x90, 0x1A0, 0x8001, 0x200, 0xE0);
-        func_001351B0((int)scene, self->m_unk1580, 0);
+        func_001351B0(scene, self->m_unk1580, 0);
         func_001874F4((int)self->m_msgs, self->m_unk1580, (int)func_001832E8(0x1B), 0);
         if (D_007812C0.m_cursolInitFlgStock != 0) {
             for (int i = 0; i < 7; i++) {
@@ -1345,8 +1327,8 @@ extern "C" int func_0019A824(MnuStock *self, BedPad *pad)
             D_007B205C->m_unk54 = 6;
             MagScene *scene = &D_006E9840.m_scene;
             self->m_rpk.m_active = 0;
-            func_00135594((int)scene, self->m_unk1580);
-            func_001348B0((int)scene, self->m_unk1580);
+            func_00135594(scene, self->m_unk1580);
+            func_001348B0(scene, self->m_unk1580);
             func_001C5094(&D_007812C0, 5, 0, 0);
             func_001C5094(&D_007812C0, 4, 0, 0);
             self->m_unk3C = 8;

@@ -6,10 +6,6 @@
 #include "snd/sndman.h"
 
 extern "C" void *X_alloc__9BedMemoryiPCciii(void *, int, const char *, int, int, int) asm("alloc__9BedMemoryiPCciii");
-extern "C" int func_00134730(MagScene *, int, int, int, int);
-extern "C" void func_001348B0(MagScene *, int);
-extern "C" void func_001351B0(MagScene *, int, int);
-extern "C" void func_00135594(MagScene *, int);
 extern "C" void func_0018741C(void *);
 extern "C" void func_00187464(void *);
 extern "C" int func_001A17FC(MnuMcd *, BedPad *);

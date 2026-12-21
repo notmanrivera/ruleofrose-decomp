@@ -13,9 +13,6 @@ inline void *operator new(unsigned int, void *p) { return p; }
 #else
 #include <new>
 #endif
-extern "C" void func_00131184(MagScene *, int, int, int);
-extern "C" void func_001311BC(MagScene *, int, int, int);
-extern "C" int func_00131550(MagScene *);
 struct MagPBookMenu {
     int m_unk00;
     int m_unk04;

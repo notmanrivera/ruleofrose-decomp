@@ -11,13 +11,6 @@
 #include "game/gamtrg.h"
 #include "unk/00106658.h"
 extern "C" GamTrgMapInfo *func_0017EA44(void *, int);
-extern "C" int func_00134730(MagScene *, int, int, int, int);
-extern "C" void func_001348B0(MagScene *, int);
-extern "C" void func_00135088(MagScene *, int, int, int, int);
-extern "C" void func_0013511C(MagScene *, int, int, int, int);
-extern "C" void func_001351B0(MagScene *, int, int);
-extern "C" int func_0013555C(MagScene *, int, const char *);
-extern "C" void func_00135594(MagScene *, int);
 inline void *operator new(size_t, void *p) { return p; }
 
 struct S2dMesBuf : public S2dMes {
@@ -58,8 +51,6 @@ extern "C" int func_00191938(S2dMes *);
 extern "C" int func_001918C8(S2dMes *);
 extern "C" int func_001918A8(S2dMes *);
 extern "C" void func_00191844(S2dMes *);
-extern "C" char *func_00194588(unsigned int);
-extern "C" void func_00194688(char *);
 extern "C" void func_001946E4();
 extern "C" int func_0021B5A0(int, int);
 extern "C" int func_0021E5A0(int, int, int);
