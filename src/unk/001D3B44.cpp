@@ -401,7 +401,7 @@ extern "C" int func_001D4B9C(GamMan *arg0, unsigned int arg1, HitOut50A8 *arg2)
                 return 0;
             }
         }
-        rad = r + arg0->m_unk225A0;
+        rad = r + arg0->m_statRadius;
         box[2] = pos[0] + rad;
         box[3] = pos[2] + rad;
         box[0] = pos[0] - rad;
@@ -417,7 +417,7 @@ extern "C" int func_001D4B9C(GamMan *arg0, unsigned int arg1, HitOut50A8 *arg2)
                 return 0;
             }
         }
-        rad = r * 3.0f + arg0->m_unk225A0;
+        rad = r * 3.0f + arg0->m_statRadius;
         box[3] = pos[2] + rad;
         box[2] = pos[0] + rad;
         box[1] = pos[2] - rad;
@@ -427,7 +427,7 @@ extern "C" int func_001D4B9C(GamMan *arg0, unsigned int arg1, HitOut50A8 *arg2)
         if (func_001D05F4(arg0, arg1, pos) == 0) {
             return 0;
         }
-        rad = r + arg0->m_unk225A0;
+        rad = r + arg0->m_statRadius;
         box[2] = pos[0] + rad;
         box[3] = pos[2] + rad;
         box[0] = pos[0] - rad;
@@ -475,7 +475,7 @@ extern "C" int func_001D4B9C(GamMan *arg0, unsigned int arg1, HitOut50A8 *arg2)
         float dx = pos[0] - px;
         float dz = pos[2] - pz;
         float d = sqrtf(dx * dx + dz * dz);
-        if (d < r + arg0->m_unk225A0) {
+        if (d < r + arg0->m_statRadius) {
             if (arg2 != 0) {
                 arg2->m_unk10 = arg1;
                 arg2->m_unk14 = r - d;
@@ -489,7 +489,7 @@ extern "C" int func_001D4B9C(GamMan *arg0, unsigned int arg1, HitOut50A8 *arg2)
         float dx = pos[0] - px;
         float dz = pos[2] - pz;
         float d = sqrtf(dx * dx + dz * dz);
-        if (d < r + arg0->m_unk225A0) {
+        if (d < r + arg0->m_statRadius) {
             if (arg2 != 0) {
                 arg2->m_unk10 = arg1;
                 arg2->m_unk14 = r - d;
@@ -503,7 +503,7 @@ extern "C" int func_001D4B9C(GamMan *arg0, unsigned int arg1, HitOut50A8 *arg2)
             dx = pos[0] - tx;
             dz = pz2 - arg0->m_unk225B0[2];
             d = sqrtf(dx * dx + dz * dz);
-            if (d < r + arg0->m_unk225A0) {
+            if (d < r + arg0->m_statRadius) {
                 if (arg2 != 0) {
                     arg2->m_unk10 = arg1;
                     arg2->m_unk14 = r - d;
@@ -556,7 +556,7 @@ extern "C" int func_001D50A8(GamMan *arg0, unsigned int arg1, HitOut50A8 *arg2)
 
     float x = pos[0];
     float z = pos[2];
-    float r0 = r + arg0->m_unk225A0;
+    float r0 = r + arg0->m_statRadius;
     float r1 = r + arg0->m_unk225A4;
     float C = arg0->m_unk225C0[0];
     float D = arg0->m_unk225C0[2];
@@ -588,7 +588,7 @@ extern "C" int func_001D50A8(GamMan *arg0, unsigned int arg1, HitOut50A8 *arg2)
             dx = x - arg0->m_unk225B0[0];
             dz = z - arg0->m_unk225B0[2];
         } else {
-            r += arg0->m_unk225A0;
+            r += arg0->m_statRadius;
             dx = x - C;
             r += arg0->m_unk225A4;
             dz = z - D;
@@ -673,8 +673,8 @@ extern "C" int func_001D544C(GamMan *arg0, unsigned int arg1, GamStatOut *arg2, 
     if (func_001F5558(arg1, pos, D_002FC178) == 0) {
         func_001D890C(obj, pos);
     }
-    arg0->m_unk225A0 = func_001D4A3C(arg0, arg1, 0);
-    arg0->m_unk225D0 = D_002FC1D8;
+    arg0->m_statRadius = func_001D4A3C(arg0, arg1, 0);
+    arg0->m_statCbRaw = D_002FC1D8;
 
     int ret = func_001D7C20(arg0, secta, arg1, arg2, 0);
     if (ret != 0 && arg2 != 0) {

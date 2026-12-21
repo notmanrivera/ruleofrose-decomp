@@ -468,9 +468,9 @@ extern "C" void func_001C143C(GamMan *self)
     self->m_findTargetItem = emptyItem;
     self->m_itemUseTaskID = noTask;
     self->m_inuMode = inuMode;
-    self->m_unk22280.m_y = margin;
-    self->m_unk22280.m_w = fullWidth;
-    self->m_unk22280.m_unk10 = extent;
+    self->m_msgRect.m_y = margin;
+    self->m_msgRect.m_w = fullWidth;
+    self->m_msgRect.m_unk10 = extent;
     self->m_pcEquipItemOID = 0;
     self->m_pcEquipItem = 0xA00;
     self->m_equipNum = 0;
@@ -492,17 +492,17 @@ extern "C" void func_001C143C(GamMan *self)
     self->m_callBackSeqEvt[1] = 0;
     self->m_jumpAreaAct[0] = 0;
     self->m_jumpAreaAct[1] = 0;
-    self->m_unk22280.m_x = 10;
-    self->m_unk22280.m_h = 0x100;
-    self->m_unk22280.m_unk18 = 0;
-    self->m_unk22280.m_unk14 = 0;
+    self->m_msgRect.m_x = 10;
+    self->m_msgRect.m_h = 0x100;
+    self->m_msgRect.m_unk18 = 0;
+    self->m_msgRect.m_unk14 = 0;
 
     register int remaining PS2_REG("$8") = 3;
     for (int i = 0; remaining >= 0; ++i, --remaining) {
         self->m_unk22470[i].m_unk00 = -1;
     }
     for (register int i PS2_REG("$8") = 0; i < 3; ++i) {
-        self->m_unk22540[i].m_val = -1.0f;
+        self->m_savedFog[i].m_val = -1.0f;
     }
 
     self->m_unk22530 = 0;
@@ -1858,7 +1858,7 @@ extern "C" void func_001C6470(GamMan *arg0)
 {
     register int i PS2_REG("$5") = 0;
 
-    if (arg0->m_unk22540[0].m_val != -1.0f) {
+    if (arg0->m_savedFog[0].m_val != -1.0f) {
         do {
             i++;
             if (i >= 3) {
@@ -1866,14 +1866,14 @@ extern "C" void func_001C6470(GamMan *arg0)
             }
             register int v0 PS2_REG("$2") = i << 5;
             v0 += (int)arg0;
-            if (reinterpret_cast<GamMan *>(v0)->m_unk22540[0].m_val == -1.0f) {
+            if (reinterpret_cast<GamMan *>(v0)->m_savedFog[0].m_val == -1.0f) {
                 break;
             }
         } while (1);
     }
 
     if (i < 3) {
-        register char *dest PS2_REG("$3") = (char *)((i << 5) + (int)arg0);     // &arg0->m_unk22540[i]
+        register char *dest PS2_REG("$3") = (char *)((i << 5) + (int)arg0);     // &arg0->m_savedFog[i]
         char *v0 = (char *)&D_006FBD80;
         unsigned int off = 0x2AAE0;
         v0 += off;
@@ -1888,20 +1888,20 @@ extern "C" void func_001C651C(GamMan *arg0)
     register char *base PS2_REG("$18") = reinterpret_cast<char *>(arg0);
     register int i PS2_REG("$17") = 2;
 
-    if (reinterpret_cast<GamMan *>(base)->m_unk22540[2].m_val == -1.0f) {
+    if (reinterpret_cast<GamMan *>(base)->m_savedFog[2].m_val == -1.0f) {
         do {
             i--;
             if (i < 0) {
                 return;
             }
-            if (reinterpret_cast<GamMan *>(base)->m_unk22540[i].m_val != -1.0f) {
+            if (reinterpret_cast<GamMan *>(base)->m_savedFog[i].m_val != -1.0f) {
                 break;
             }
         } while (1);
     }
 
     if (i >= 0) {
-        register unsigned int off PS2_REG("$16") = offsetof(GamMan, m_unk22540);
+        register unsigned int off PS2_REG("$16") = offsetof(GamMan, m_savedFog);
         char *p = (char *)&D_006E9840;
         char *target = base + i * (int)sizeof(GamElem22540);
         i = i * (int)sizeof(GamElem22540) + off;
@@ -5276,7 +5276,7 @@ extern "C" void func_001CF6BC(GamMan *arg0, int arg1, int *arg2)
 
 extern "C" void func_001CF7D0(GamMan *arg0, const GamMsgRect *arg1)
 {
-    arg0->m_unk22280 = *arg1;
+    arg0->m_msgRect = *arg1;
 }
 
 extern "C" void func_001CF854(GamMan *arg0, const char *arg1, int arg2, int arg3)
@@ -5288,7 +5288,7 @@ extern "C" void func_001CF854(GamMan *arg0, const char *arg1, int arg2, int arg3
         arg0->m_msgTaskID = -1;
     }
     temp_v0 = (TskMsgMan *)__builtin_new(sizeof(TskMsgMan));
-    func_001F4A24(temp_v0, arg1, arg2, &arg0->m_unk22280, 1, arg0->m_msgMode, arg3);
+    func_001F4A24(temp_v0, arg1, arg2, &arg0->m_msgRect, 1, arg0->m_msgMode, arg3);
     func_001E71FC((GamTaskMan *)&D_007A3D80, 1, -1, 1, 0, temp_v0, 0, (int *)&arg0->m_msgTaskID, 0x11);
 }
 

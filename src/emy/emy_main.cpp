@@ -71,8 +71,8 @@ extern "C" void func_00162698(EmyManager *self)
     X_memset(self->m_slotVal, 0, sizeof(self->m_slotVal));
     self->m_flag134 = 0;
     self->m_flag135 = 0;
-    self->m_unk138 = 0;
-    self->m_unk13C = 0;
+    self->m_emyOid1 = 0;
+    self->m_emyOid2 = 0;
     X_memset(self->m_groups, 0, sizeof(self->m_groups));
     self->m_unk144 = 0;
     self->m_unk140 = 0;
@@ -223,8 +223,8 @@ extern "C" void func_001635E0(EmyManager *self)
 {
     self->m_flag134 = 0;
     self->m_flag135 = 0;
-    self->m_unk138 = 0;
-    self->m_unk13C = 0;
+    self->m_emyOid1 = 0;
+    self->m_emyOid2 = 0;
     X_memset(self->m_groups, 0, sizeof(self->m_groups));
     self->m_unk144 = 0;
 }
@@ -276,11 +276,11 @@ extern "C" int func_001636E4(EmyManager *self, int idx)
 extern "C" void func_00163700(EmyManager *self, int idx, int val)
 {
     if (idx == 0) {
-        self->m_unk138 = val;
+        self->m_emyOid1 = val;
         self->m_flag134 = 1;
         return;
     }
-    self->m_unk13C = val;
+    self->m_emyOid2 = val;
     self->m_flag135 = 1;
 }
 
@@ -288,10 +288,10 @@ extern "C" void func_00163720(EmyManager *self, int idx)
 {
     if (idx == 0) {
         self->m_flag134 = 0;
-        self->m_unk138 = 0;
+        self->m_emyOid1 = 0;
     } else {
         self->m_flag135 = 0;
-        self->m_unk13C = 0;
+        self->m_emyOid2 = 0;
     }
 }
 
@@ -469,8 +469,8 @@ extern "C" int func_00163A8C(EmyManager *self, int id)
 
 extern "C" void func_00163AB8(EmyManager *self, int *arg1, int *arg2)
 {
-    *arg1 = self->m_unk138;
-    *arg2 = self->m_unk13C;
+    *arg1 = self->m_emyOid1;
+    *arg2 = self->m_emyOid2;
 }
 
 extern "C" void func_00163ACC(EmyManager *self, int id, int val)

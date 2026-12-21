@@ -300,8 +300,8 @@ struct EmyManager {
     unsigned char m_flag134;            // +0x134
     unsigned char m_flag135;            // +0x135
     unsigned char m_pad136[2];          // +0x136..+0x137
-    int m_unk138;                       // +0x138
-    int m_unk13C;                       // +0x13C
+    int m_emyOid1;                      // +0x138: the two object ids func_00163700 sets
+    int m_emyOid2;                      // +0x13C: (flags m_flag134 / 135); func_00163AB8 copies them to GamMan
     int m_unk140;                       // +0x140
     int m_unk144;                       // +0x144
     EmyGroup m_groups[8];               // +0x148..+0x327 (0x1E0 bytes)

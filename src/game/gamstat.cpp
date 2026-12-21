@@ -19,8 +19,8 @@ extern "C" int func_001D5610(GamMan *arg0, unsigned int arg1)
         *dst = tmp;
     } while (0);
     register int zero PS2_REG("$6") = 0;
-    arg0->m_unk225A0 = func_001D4A3C(arg0, arg1, zero);
-    arg0->m_unk225D0 = D_002FC1D8;
+    arg0->m_statRadius = func_001D4A3C(arg0, arg1, zero);
+    arg0->m_statCbRaw = D_002FC1D8;
     return func_001D7C20(arg0, unk114, arg1, 0, 0);
 }
 
@@ -39,8 +39,8 @@ extern "C" int func_001D56F4(GamMan *arg0, const u_long128 *arg1, GamStatOut *ar
         } while (0);
     }
     register int zero PS2_REG("$6") = 0;
-    arg0->m_unk225A0 = func_001D4A3C(arg0, arg0->m_pcOid, zero);
-    arg0->m_unk225D0 = D_002FC1D8;
+    arg0->m_statRadius = func_001D4A3C(arg0, arg0->m_pcOid, zero);
+    arg0->m_statCbRaw = D_002FC1D8;
     int ret = func_001D7C20(arg0, secta, arg0->m_pcOid, arg2, arg0->m_dogOid);
     if (ret != 0 && arg2 != 0) {
         unsigned int oid = arg2->m_oid;
@@ -104,10 +104,10 @@ extern "C" int func_001D58D8(GamMan *arg0, float *arg1, float fparg0)
             f0 = p0->m_unk21FBC[1];
         } while (0);
         result = 0;
-        p0->m_unk225A0 = f1;
+        p0->m_statRadius = f1;
         p0->m_unk225A4 = f0;
     }
-    p0->m_unk225D0 = *source;
+    p0->m_statCbRaw = *source;
     return result;
 }
 
@@ -130,8 +130,8 @@ extern "C" int func_001D5A0C(GamMan *arg0, const u_long128 *arg1, unsigned int a
     }
 
     register GamMan *ctx PS2_REG("$4") = arg0;
-    arg0->m_unk225A0 = (arg2 != 0) ? func_001D4A3C(ctx, arg2, 0) : 25.0f;
-    arg0->m_unk225D0 = D_002FC1D8;
+    arg0->m_statRadius = (arg2 != 0) ? func_001D4A3C(ctx, arg2, 0) : 25.0f;
+    arg0->m_statCbRaw = D_002FC1D8;
 
     ret = func_001D7C20(arg0, 0, arg2, &sp10, arg3);
     if (arg5 != 0 && ret != 0) {

@@ -112,7 +112,8 @@ struct GamElem22470 {
     int m_unk2C;                // +0x2C
 };
 
-// m_unk22540's element: 0x20 bytes copied with ld/sd (aligned to 8).
+// m_savedFog's element: a scene fog (the 8 floats of unk/MagLifeWindowDebug.h's
+// HfmRect3), 0x20 bytes copied with ld/sd (aligned to 8).
 struct GamElem22540 {
     float m_val;                // +0x00
     char m_unk04[28];
@@ -141,7 +142,8 @@ struct GamStatOut {
     int m_unk1C;                    // +0x1C
 } ALIGNED(8);
 
-// m_unk225D0's 8-byte callback/entry (ldl/ldr aligned to 4).
+// m_statCbRaw: the 8-byte pointer to member m_statCb that func_001D7C20 calls,
+// copied as two words (ldl/ldr aligned to 4).
 struct GamCb225D0 {
     int m_w0;
     int m_w1;
@@ -270,7 +272,7 @@ public:
     int m_unk2221C;                                 // +0x2221C
     unsigned char m_unq[0x5C];                      // +0x22220: unique-object table (game/gamtrg.cpp: getUnqParam, getUnqPtr, setUnqFlg... pass this+0x22220); real size unknown
     int m_sysMsgHND;                                // +0x2227C: getSysMsgHND
-    GamMsgRect m_unk22280;                          // +0x22280: copied whole by func_001CF7D0 (ldl/ldr: aligned to 4)
+    GamMsgRect m_msgRect;                           // +0x22280: the message window (func_001CF854); copied whole by func_001CF7D0 (ldl/ldr: aligned to 4)
     int m_msgTaskID;                                // +0x222A0: getMsgTaskID
     int m_selectTaskID;                             // +0x222A4: getSelectTaskID
     int m_unk222A8;                                 // +0x222A8
@@ -293,14 +295,14 @@ public:
     unsigned char m_pad22500[0x30];
     int m_unk22530;                                 // +0x22530
     unsigned char m_pad22534[0xC];
-    GamElem22540 m_unk22540[3];                     // +0x22540: func_001C6470 copies one in from D_006FBD80+0x2AAE0; m_val -1.0f means unused
-    float m_unk225A0;                               // +0x225A0
+    GamElem22540 m_savedFog[3];                     // +0x22540: func_001C6470 saves the scene fog (D_006FBD80+0x2AAE0) here, func_00143D7C puts it back; m_val -1.0f means unused
+    float m_statRadius;                             // +0x225A0: the queried object's radius (func_001D4A3C), set before func_001D7C20
     float m_unk225A4;                               // +0x225A4
     unsigned char m_pad225A8[0x8];
     float m_unk225B0[4];                            // +0x225B0
     float m_unk225C0[4];                            // +0x225C0
     union {
-        GamCb225D0 m_unk225D0;                      // +0x225D0
+        GamCb225D0 m_statCbRaw;                     // +0x225D0
         int (GamMan::*m_statCb)(unsigned int, void *);
     };
     int m_msgMode;                                  // +0x225D8: chgMsgMode (MSG_MODE)
@@ -492,7 +494,7 @@ struct MapModelHide {
 extern MapModelHide D_00725410[];
 
 // Shows theText in a TskMsgMan task (replacing the one in m_msgTaskID) in
-// the window m_unk22280 for theTime frames (most callers pass 0xB4).
+// the window m_msgRect for theTime frames (most callers pass 0xB4).
 extern "C" void func_001CF854(GamMan *self, const char *theText, int theArg, int theTime);
 
 // EmyManager's calls that GamMan makes (emy/emy_main.cpp): spawn an enemy
