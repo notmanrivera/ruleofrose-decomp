@@ -1872,3 +1872,5 @@ __6S2dMes = 0x00191494; // type:func size:0x68
 __13TskBGLoadAreaPCcii = 0x001FCEF8; // type:func size:0x74
 // constructor of TskBGLoadMap
 __12TskBGLoadMapiPPv = 0x001FD200; // type:func size:0x64
+// constructor of MnuPBook (unk/MnuPBook.cpp)
+__8MnuPBook = 0x00196A9C; // type:func size:0x90
