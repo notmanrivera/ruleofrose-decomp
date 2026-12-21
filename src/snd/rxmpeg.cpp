@@ -507,11 +507,11 @@ extern "C" int func_001814CC(RxMpegPlayer *arg0, const char *arg1)
     return ret;
 }
 
-extern "C" int func_0018154C(RxMpegPlayer *arg0, int arg1, int arg2, int arg3)
+extern "C" int func_0018154C(RxMpegPlayer *arg0, const char *arg1, int arg2, int arg3)
 {
     arg0->m_width = arg2;
     arg0->m_height = arg3;
-    return func_0018156C(arg0, arg1);
+    return func_0018156C(arg0, (int)arg1);
 }
 
 extern "C" int func_0018156C(RxMpegPlayer *arg0, int arg1)
@@ -596,7 +596,7 @@ extern "C" int func_0018173C(RxMpegPlayer *arg0)
     return func_001830F0();
 }
 
-extern "C" int func_0018176C()
+extern "C" int func_0018176C(RxMpegPlayer *)
 {
     return func_00182BFC();
 }

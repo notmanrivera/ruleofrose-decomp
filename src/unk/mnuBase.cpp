@@ -56,7 +56,6 @@ extern int D_0029BC50[14];
 extern int D_0029BC88[14];
 extern int D_0029BCC0[14];
 extern "C" void func_001812A8(RxMpegPlayer *, int);
-extern "C" void func_0018154C(RxMpegPlayer *, const char *, int, int);
 extern int D_0029BFB0[];
 extern int D_0029A388;
 extern MnuRpkInitEnt D_0029B7F8[];
@@ -67,7 +66,6 @@ extern "C" void func_00181150(RxMpegPlayer *);
 extern "C" int func_00181644(RxMpegPlayer *);
 extern "C" int func_001816B0(RxMpegPlayer *);
 extern "C" int func_0018173C(RxMpegPlayer *);
-extern "C" int func_0018176C(RxMpegPlayer *);
 extern MnuRpkEntry D_0029BCF8[];
 
 extern "C" int func_001916C4(S2dMes *arg0)
@@ -725,7 +723,7 @@ void S2dMan::playMovieSized(const char *arg1, int arg2, int arg3)
     p = (char *)base->m_unk44;
     strcpy(p, arg1);
     func_00181150(base);
-    return func_0018154C(base, p, arg2, arg3);
+    return (void)func_0018154C(base, p, arg2, arg3);
 }
 
 extern "C" int func_001928B8()
