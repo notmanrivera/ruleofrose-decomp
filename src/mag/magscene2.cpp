@@ -437,24 +437,26 @@ extern "C" int func_00137330(MagScene *self)
     filelen = pfh_head.getFileSize(0);
     (filelen > 0 ? (void)0 : ror_assert(ASSERT_FILE, 0x14A, D_002EDCB0));
     size = (filelen + 0x7FF) / 0x800 * 0x800;
-    ((void **)self->m_unk0290C)[2] = D_006E9800.alloc(size, ASSERT_FILE, 0x14D, 0, 1);
+    self->m_common_pack = D_006E9800.alloc(size, ASSERT_FILE, 0x14D, 0, 1);
     (self->m_fnt_data != __null ? (void)0 : ror_assert(ASSERT_FILE, 0x14E, D_002EDCC0));
 
     req.m_offset = pfh_head.getFileOffset(0);
     req.m_unk14 = 0;
-    req.m_buf = ((void **)self->m_unk0290C)[2];
+    req.m_buf = self->m_common_pack;
     req.m_size = size;
     req.m_unk20 = 1;
     reader.func_001BE524(&req, 0);
 
-    BedPfh pfh_pack(((void **)self->m_unk0290C)[2]);
+    BedPfh pfh_pack(self->m_common_pack);
     self->m_tex_info.loadPack(&pfh_pack, 0, 0, 0);
 
     const char *commonNames[2] = { "r_shadow", "noise" };
+    // The (int *) casts keep ee-gcc's register schedule (plain m_common_tex[i]
+    // moves three saves).
     for (int i = 0; i < 2; i++) {
-        ((int *)self->m_unk0290C)[i] = self->m_tex_info.find(commonNames[i]);
-        (((int *)self->m_unk0290C)[i] >= 0 ? (void)0 : ror_assert(ASSERT_FILE, 0x16B, D_002EDCF8));
-        self->m_tex_info.setTcc(((int *)self->m_unk0290C)[i], 1);
+        ((int *)self->m_common_tex)[i] = self->m_tex_info.find(commonNames[i]);
+        (((int *)self->m_common_tex)[i] >= 0 ? (void)0 : ror_assert(ASSERT_FILE, 0x16B, D_002EDCF8));
+        self->m_tex_info.setTcc(((int *)self->m_common_tex)[i], 1);
     }
 
     const char *fontNames[5] = { "bit8a", "bit8b", "bit8c", "bit8d", "bit8e" };

@@ -431,7 +431,7 @@ int MagScene::func_00131B90(I3dDraw *theDraw)
     s1->m_mask = 7;
     m_life_man.add(s1, 0x8000);
     MagLife418F0 *s418F0 = (MagLife418F0 *)&m_unk418C0[0x30];
-    s418F0->m_unk34 = ((int *)m_unk0290C)[1];
+    s418F0->m_unk34 = m_common_tex[1];   // the noise texture
     m_life_man.add(s418F0, 0x8004);
     MagLife *s3 = (MagLife *)&m_unk418C0[0x70];
     func_00190B70((S2dCineSco *)s3, &m_tex_info);

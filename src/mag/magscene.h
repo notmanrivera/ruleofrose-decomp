@@ -346,7 +346,9 @@ public:
     int m_font_tex[4];              // +0x028F4
     int m_unk02904;                 // +0x02904
     FntDataHdr *m_fnt_data;         // +0x02908: the font file m_fnt_man[] draw with
-    unsigned char m_unk0290C[0x14];
+    int m_common_tex[2];            // +0x0290C: texture numbers of "r_shadow" and "noise"
+    void *m_common_pack;            // +0x02914: the common texture pack they come from
+    unsigned char m_unk02918[8];    // +0x02918..+0x0291F
     DogActor m_actor[MAG_MAX_ACTOR]; // +0x02920
     int m_unk29120[0x100];          // +0x29120: per model (func_00138ED0's result)
     MagSceneTexInfo m_tex_info;     // +0x29520
