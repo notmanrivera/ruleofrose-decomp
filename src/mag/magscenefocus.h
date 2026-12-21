@@ -77,4 +77,7 @@ enum MagSceneFocusSlot {
 #define MAG_FOCUS_F(scene, slot) (*(float *)&(scene)->m_focus_state[(slot)])
 #define MAG_FOCUS_LERP(scene, slot) ((MagSceneFocusLerp *)&(scene)->m_focus_state[(slot)])
 
+// Starts the focus script theScript of theSize bytes (mag/magscenefocus.cpp).
+extern "C" void func_001417E4(MagScene *self, void *theScript, int theSize);
+
 #endif // MAG_MAGSCENEFOCUS_H

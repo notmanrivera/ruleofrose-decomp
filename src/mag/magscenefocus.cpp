@@ -508,11 +508,11 @@ extern "C" int func_00141770(const char *arg0)
     return (strcmp(arg0, "far2") == 0) ? 2 : 0;
 }
 
-extern "C" void func_001417E4(MagScene *arg0, int arg1, int arg2)
+extern "C" void func_001417E4(MagScene *arg0, void *arg1, int arg2)
 {
     if (arg1 != 0) {
         func_00140B20(arg0, 3);
-        MAG_FOCUS_I(arg0, MAG_FOCUS_SCRIPT_BUF) = arg1;
+        MAG_FOCUS_I(arg0, MAG_FOCUS_SCRIPT_BUF) = (int)arg1;
         MAG_FOCUS_I(arg0, MAG_FOCUS_SCRIPT_SIZE) = arg2;
         MAG_FOCUS_I(arg0, MAG_FOCUS_SCRIPT_POS) = 0;
         MAG_FOCUS_I(arg0, MAG_FOCUS_WAIT_COUNT) = -1;

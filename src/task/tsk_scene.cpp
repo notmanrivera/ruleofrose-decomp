@@ -22,16 +22,12 @@ extern "C" void *__builtin_new(size_t);
 extern "C" void __builtin_delete(void *);
 #endif
 extern "C" float func_00133440(MagScene *, int);
-struct SceneGameState {
-    unsigned char m_pad00[0x7C];
-    int m_unk7C;
-};
+#include "game/gamflags.h"
 extern BedMemory D_006E9800;
-extern SceneGameState *D_007B205C;
 extern const char D_002FE858[];
 extern "C" int snprintf(char *, size_t, const char *, ...);
 extern "C" int func_001BE768(const char *);
-extern "C" void func_001417E4(MagScene *, void *, int);
+#include "mag/magscenefocus.h"
 void heapFree(void *);
 extern MagScene D_006FBD80;
 extern "C" void func_001F723C(void *);

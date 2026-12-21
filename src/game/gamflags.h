@@ -8,7 +8,9 @@ struct MagGameState {
     int m_unk54;
     unsigned char m_unk58[0x04];
     int m_unk5C;
-    unsigned char m_unk60[0x54];
+    unsigned char m_unk60[0x1C];
+    int m_unk7C;                    // +0x7C: the stage number tsk_scene reads
+    unsigned char m_unk80[0x34];
     int m_unkB4;
     unsigned int m_unkB8;
     unsigned char m_unkBC[0x10];
