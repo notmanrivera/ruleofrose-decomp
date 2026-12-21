@@ -27,7 +27,7 @@ void utlStrCopy(char *theDest, int theSize, const char *theSrc);
 int MagSceneIfList1::getMax()
 {
     ASSERT(m_scene_ptr);
-    return *(int *)((char *)m_scene_ptr + 0x2278);
+    return m_scene_ptr->m_map_loader.m_list.m_num;
 }
 
 
@@ -37,7 +37,7 @@ const char *MagSceneIfList1::func_001434E4(int theIndex)
 {
     ASSERT(m_scene_ptr);
     ASSERT(0 <= theIndex && theIndex < getMax());
-    return (*(const char ***)((char *)m_scene_ptr + 0x228C))[theIndex];
+    return m_scene_ptr->m_map_loader.m_list.m_name[theIndex];
 }
 
 
@@ -47,7 +47,7 @@ void MagSceneIfList1::func_00143578(const char *theName)
 {
     ASSERT(m_scene_ptr);
     ASSERT(theName);
-    func_00142500((char *)m_scene_ptr + 0x2278, theName);
+    func_00142500(&m_scene_ptr->m_map_loader.m_list, theName);
 }
 
 
@@ -65,7 +65,7 @@ void MagSceneIfList1::func_00143578(const char *theName)
 int MagSceneIfList2::getMax()
 {
     ASSERT(m_scene_ptr);
-    return *(int *)((char *)m_scene_ptr + 0x2228);
+    return m_scene_ptr->m_chara_loader.m_list.m_num;
 }
 
 
@@ -75,7 +75,7 @@ const char *MagSceneIfList2::func_00143640(int theIndex)
 {
     ASSERT(m_scene_ptr);
     ASSERT(0 <= theIndex && theIndex < getMax());
-    return (*(const char ***)((char *)m_scene_ptr + 0x223C))[theIndex];
+    return m_scene_ptr->m_chara_loader.m_list.m_name[theIndex];
 }
 
 
@@ -85,7 +85,7 @@ void MagSceneIfList2::func_001436D4(const char *theName)
 {
     ASSERT(m_scene_ptr);
     ASSERT(theName);
-    func_00142500((char *)m_scene_ptr + 0x2228, theName);
+    func_00142500(&m_scene_ptr->m_chara_loader.m_list, theName);
 }
 
 
@@ -94,7 +94,7 @@ void MagSceneIfList2::func_001436D4(const char *theName)
 int MagSceneIf::func_00143750(int theArg)
 {
     ASSERT(m_scene_ptr);
-    return func_00142C2C((char *)m_scene_ptr + 0x215C, theArg);
+    return func_00142C2C(&m_scene_ptr->m_chara_loader, theArg);
 }
 
 int MagSceneIf::func_001437A8(int theCharaID)

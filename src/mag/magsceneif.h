@@ -7,7 +7,8 @@
 
 #include "mag/magscene.h"
 
-// Lists kept by the scene (+0x2278 and +0x2228): both have a getMax(), as the
+// The scene's map and chara loaders' name lists (m_map_loader.m_list at
+// +0x2278, m_chara_loader.m_list at +0x2228): both have a getMax(), as the
 // asserts show. Their names are ours.
 class MagSceneIfList1 {
 public:
