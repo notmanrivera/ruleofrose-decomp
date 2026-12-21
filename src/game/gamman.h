@@ -316,6 +316,7 @@ public:
     int hasFCHR(unsigned int);
     ACHRstat *getACHRstat(unsigned int);
     ObjStat *getObjStat(unsigned int);
+    int func_001D1A48() asm("func_001D1A48");
 
     // Original inline methods (bodies written from their linkonce copies;
     // only those decompiled code needs so far).

@@ -370,19 +370,13 @@ INCLUDE_RODATA("asm/nonmatchings/system/sysnowloading", D_002FF8F0);
 
 INCLUDE_RODATA("asm/nonmatchings/system/sysnowloading", D_002FF900);
 
-// NON_MATCHING: 139/224 differ, 37 relocs differ, 41 edits
-#ifdef NON_MATCHING
-
-extern "C" int X_func_0010A834__8DogActor(...) asm("func_0010A834__8DogActor");
-extern "C" int X_func_001330F4(...) asm("func_001330F4");
-extern "C" int X_isWindowOpen(...) asm("isWindowOpen__8MagScenei");
-extern "C" int X_func_001CB1C0(...) asm("func_001CB1C0");
-extern "C" int X_func_001CF9D4(...) asm("func_001CF9D4");
-extern "C" int X_func_001D1A48(...) asm("func_001D1A48");
-extern "C" int X_func_00213D00(...) asm("func_00213D00");
-extern "C" int X_func_00213E78(...) asm("func_00213E78");
-extern int D_006FE6A0;
-extern int D_00781280;
+extern "C" int func_001330F4(MagScene *, int);
+extern "C" int func_001CB1C0(GamMan *);
+extern "C" int func_001CF9D4(GamMan *);
+extern "C" int func_00213D00(ScrMan *, unsigned int, int);
+extern "C" int func_00213E78(ScrMan *, const char *);
+extern DogActor D_006FE6A0[];
+extern BedPad *D_00781280;
 extern int D_007A353C;
 extern int D_007A3564;
 extern int D_007A356C;
@@ -390,106 +384,85 @@ extern int D_007A3578;
 extern int D_007A357C;
 extern "C" int func_00205570(unsigned int arg0, unsigned int arg1, int arg2)
 {
-    struct { int sp0; } stack;
-    int base;
-    register int base4 PS2_REG("$4");
-    int id;
-    int pad;
-    int temp_a0;
-    int temp_v1;
-    int var_v0;
-    int var_v0_2;
-    int var_v0_3;
+    int taskID;
 
     switch (arg0) {
     case 0:
-        var_v0 = 0;
-        if (arg1 != 0) {
-            return (func_00211318(&D_007A4440, arg1) == 0) ? 0 : 0xCCCCCCCC;
+        if (arg1 == 0) {
+            return 0;
         }
-        return var_v0;
+        return (func_00211318(&D_007A4440, arg1) == 0) ? 0 : 0xCCCCCCCC;
     case 1:
-        return (X_func_001CB1C0((int)&D_007812C0) == 0) ? 0 : 0xCCCCCCCC;
+        return (func_001CB1C0(&D_007812C0) == 0) ? 0 : 0xCCCCCCCC;
     case 2:
-        base = (int)&D_007812C0;
-        var_v0 = func_001D046C((GamMan *)base, arg1);
-        if (var_v0 != 0) {
-            id = func_001CBE38((GamMan *)base, arg1);
-            base4 = (int)&D_006E9840;
-            return ((X_func_001330F4(base4 + 0x12540, id) ^ arg2) != 0) ? 0 : 0xCCCCCCCC;
+        if (func_001D046C(&D_007812C0, arg1) != 0) {
+            int id = func_001CBE38(&D_007812C0, arg1);
+            return ((func_001330F4(D_006E9840.getScene(), id) ^ arg2) != 0) ? 0 : 0xCCCCCCCC;
         }
-        
-        return var_v0;
+        return 0;
     case 3:
-        func_001D1C80(&D_007812C0, arg1, 0x19, &stack);
-        return (func_001E7D7C(&D_007A3D80, stack.sp0) == 0) ? 0 : 0xCCCCCCCC;
+        func_001D1C80(&D_007812C0, arg1, 0x19, &taskID);
+        return (func_001E7D7C(&D_007A3D80, taskID) == 0) ? 0 : 0xCCCCCCCC;
     case 4:
-        return (X_func_00213D00((int)&D_007A4440, arg1, 0) == 0) ? 0 : 0xCCCCCCCC;
+        return (func_00213D00(&D_007A4440, arg1, 0) == 0) ? 0 : 0xCCCCCCCC;
     case 5:
-        base = (int)&D_007812C0;
-        var_v0 = func_001D046C((GamMan *)base, arg1);
-        if (var_v0 != 0) {
-            return (~M2C_FIELD(((GamMan *)base)->getACHRstat(arg1), int *, 0x3E0) == 0) ? 0 : 0xCCCCCCCC;
+        if (func_001D046C(&D_007812C0, arg1) != 0) {
+            if (D_007812C0.getACHRstat(arg1)->m_unk3E0 == -1) {
+                return 0;
+            }
+            return 0xCCCCCCCC;
         }
-        
-        return var_v0;
+        return 0;
     case 6:
-        if (func_00211318(&D_007A4440, 0x11U) == 0) {
-            return (X_func_001D1A48((int)&D_007812C0) == 0) ? 0 : 0xCCCCCCCC;
+        if (func_00211318(&D_007A4440, 0x11U) != 0) {
+            return 0xCCCCCCCC;
         }
-        return 0xCCCCCCCC;
+        return (D_007812C0.func_001D1A48() == 0) ? 0 : 0xCCCCCCCC;
     case 7:
-        return (X_func_001CF9D4((int)&D_007812C0) == 0) ? 0 : 0xCCCCCCCC;
+        return (func_001CF9D4(&D_007812C0) == 0) ? 0 : 0xCCCCCCCC;
     case 8:
-        return (func_001E7D7C(&D_007A3D80, (*(int *)&D_007A356C)) == 0) ? 0 : 0xCCCCCCCC;
-    case 9:
-        pad = D_00781280;
+        return (func_001E7D7C(&D_007A3D80, D_007A356C) == 0) ? 0 : 0xCCCCCCCC;
+    case 9: {
+        BedPad *pad = D_00781280;
+        int bit = 1;
         if (arg1 < 0x11U) {
-            temp_a0 = 1 << arg1;
-            return (((M2C_FIELD(pad, unsigned short *, 0x78) & temp_a0) ^ temp_a0) == 0) ? 0 : 0xCCCCCCCC;
+            int mask = bit << arg1;
+            return ((pad->m_press & mask) == mask) ? 0 : 0xCCCCCCCC;
         }
-        temp_v1 = 1 << (arg1 - 0x10);
-        return (((M2C_FIELD(pad, unsigned short *, 0x7A) & temp_v1) ^ temp_v1) == 0) ? 0 : 0xCCCCCCCC;
+        int mask = bit << (arg1 - 0x10);
+        return ((pad->m_trigger & mask) == mask) ? 0 : 0xCCCCCCCC;
+    }
     case 10:
-        return (func_001E7D7C(&D_007A3D80, (*(int *)&D_007A3564)) == 0) ? 0 : 0xCCCCCCCC;
+        return (func_001E7D7C(&D_007A3D80, D_007A3564) == 0) ? 0 : 0xCCCCCCCC;
     case 11:
-        return (func_001E7D7C(&D_007A3D80, (*(int *)&D_007A3574)) == 0) ? 0 : 0xCCCCCCCC;
+        return (func_001E7D7C(&D_007A3D80, D_007A3574) == 0) ? 0 : 0xCCCCCCCC;
     case 12:
-        base = (int)&D_007812C0;
-        var_v0 = func_001D046C((GamMan *)base, arg1);
-        if (var_v0 != 0) {
-            return (~M2C_FIELD(((GamMan *)base)->getACHRstat(arg1), int *, 0x3D8) == 0) ? 0 : 0xCCCCCCCC;
+        if (func_001D046C(&D_007812C0, arg1) != 0) {
+            if (D_007812C0.getACHRstat(arg1)->m_rotTaskID == -1) {
+                return 0;
+            }
+            return 0xCCCCCCCC;
         }
-        
-        return var_v0;
+        return 0;
     case 13:
-        return (func_001E7D7C(&D_007A3D80, (*(int *)&D_007A3578)) == 0) ? 0 : 0xCCCCCCCC;
+        return (func_001E7D7C(&D_007A3D80, D_007A3578) == 0) ? 0 : 0xCCCCCCCC;
     case 14:
-        return (func_001E7D7C(&D_007A3D80, (*(int *)&D_007A357C)) == 0) ? 0 : 0xCCCCCCCC;
+        return (func_001E7D7C(&D_007A3D80, D_007A357C) == 0) ? 0 : 0xCCCCCCCC;
     case 15:
-        base4 = (int)&D_006E9840;
-        return (X_isWindowOpen(base4 + 0x12540, (*(int *)&D_007A353C)) == 0) ? 0 : 0xCCCCCCCC;
+        return (D_006E9840.getScene()->isWindowOpen(D_007A353C) == 0) ? 0 : 0xCCCCCCCC;
     case 16:
-        return (X_func_00213E78((int)&D_007A4440, arg1) == 0) ? 0 : 0xCCCCCCCC;
+        return (func_00213E78(&D_007A4440, (const char *)arg1) == 0) ? 0 : 0xCCCCCCCC;
     case 17:
-        base = (int)&D_007812C0;
-        var_v0 = func_001D046C((GamMan *)base, arg1);
-        if (var_v0 != 0) {
-            return (X_func_0010A834__8DogActor((int)&D_006FE6A0 + (func_001CBE38((GamMan *)base, arg1) * 0x4D0)) == 0) ? 0 : 0xCCCCCCCC;
+        if (func_001D046C(&D_007812C0, arg1) != 0) {
+            return (D_006FE6A0[func_001CBE38(&D_007812C0, arg1)].func_0010A834() == 0) ? 0 : 0xCCCCCCCC;
         }
-        
-        return var_v0;
+        return 0;
     case 18:
         return (D_007B2060->m_flags & 0x40000000) ? 0 : 0xCCCCCCCC;
     default:
-        var_v0 = 0;
-        
-        return var_v0;
+        return 0;
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/system/sysnowloading", func_00205570);
-#endif
 
 extern "C" unsigned int func_002058F0(int arg0, unsigned int arg1)
 {
