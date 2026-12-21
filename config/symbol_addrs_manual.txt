@@ -1961,3 +1961,20 @@ term__19MagLifeMenuSpecial2 = 0x0012E498; // type:func size:0x90
 isInit__19MagLifeMenuSpecial2 = 0x0012E528; // type:func size:0x10
 processPad__19MagLifeMenuSpecial2RC6BedPad = 0x0012E538; // type:func size:0x31C
 render__19MagLifeMenuSpecial2P20tag_I3dRenderStage_s = 0x0012E854; // type:func size:0x69C
+// MagLifePCMode slots 1-3 are init(MagLifePC &), live(MagLifePC &), pad(MagLifePC &, const BedPad &)
+// (mag/maglifepc.h; init/live/pad__17MagLifePCModeWait...). The definitions take pointers.
+init__19MagLifePCModeWalk2DR9MagLifePC = 0x00120F60; // type:func size:0xF4
+live__19MagLifePCModeWalk2DR9MagLifePC = 0x00121070; // type:func size:0x8
+pad__19MagLifePCModeWalk2DR9MagLifePCRC6BedPad = 0x00121078; // type:func size:0xF0
+init__18MagLifePCModeRun2DR9MagLifePC = 0x00121168; // type:func size:0x44
+live__18MagLifePCModeRun2DR9MagLifePC = 0x001211C8; // type:func size:0x1C
+pad__18MagLifePCModeRun2DR9MagLifePCRC6BedPad = 0x001211E4; // type:func size:0xE4
+init__17MagLifePCModeTurnR9MagLifePC = 0x001212C8; // type:func size:0x80
+live__17MagLifePCModeTurnR9MagLifePC = 0x00121364; // type:func size:0x8
+pad__17MagLifePCModeTurnR9MagLifePCRC6BedPad = 0x0012136C; // type:func size:0x148
+init__22MagLifePCModeAtkMove2DR9MagLifePC = 0x00121858; // type:func size:0x30
+live__22MagLifePCModeAtkMove2DR9MagLifePC = 0x00121890; // type:func size:0x8
+pad__22MagLifePCModeAtkMove2DR9MagLifePCRC6BedPad = 0x00121898; // type:func size:0x64
+init__22MagLifePCModeAttackingR9MagLifePC = 0x001218FC; // type:func size:0x38
+live__22MagLifePCModeAttackingR9MagLifePC = 0x00121934; // type:func size:0x330
+pad__22MagLifePCModeAttackingR9MagLifePCRC6BedPad = 0x00121C64; // type:func size:0x74

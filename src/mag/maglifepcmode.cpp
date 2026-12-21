@@ -283,7 +283,7 @@ extern "C" void func_00120DEC(MagLifePCMode *arg0, MagLifePC *arg1, const BedPad
     func_001207A8(arg0, arg1);
 }
 
-extern "C" void MagLifePCModeWalk2D__vfunc_01(MagLifePCModeWalk2D *arg0, MagLifePC *arg1)
+extern "C" void init__19MagLifePCModeWalk2DR9MagLifePC(MagLifePCModeWalk2D *arg0, MagLifePC *arg1)
 {
     int e4 = arg1->m_health_stat;
     int ec = arg1->m_prev_move_input;
@@ -306,10 +306,10 @@ extern "C" void func_00121054(MagLifePCModeWalk2D *arg0, MagLifePC *arg1, const 
     func_00120DEC(arg0, arg1, arg2);
 }
 
-extern "C" void MagLifePCModeWalk2D__vfunc_02(void) {
+extern "C" void live__19MagLifePCModeWalk2DR9MagLifePC(void) {
 }
 
-extern "C" int MagLifePCModeWalk2D__vfunc_03(MagLifePCModeWalk2D *arg0, MagLifePC *arg1, const BedPad *arg2)
+extern "C" int pad__19MagLifePCModeWalk2DR9MagLifePCRC6BedPad(MagLifePCModeWalk2D *arg0, MagLifePC *arg1, const BedPad *arg2)
 {
     if (arg1->m_attack_stat != 0) {
         func_0011C1E8(arg1, 5, 0U, 0);
@@ -333,7 +333,7 @@ extern "C" int MagLifePCModeWalk2D__vfunc_03(MagLifePCModeWalk2D *arg0, MagLifeP
     return 0;
 }
 
-extern "C" void MagLifePCModeRun2D__vfunc_01(MagLifePCModeRun2D *arg0, MagLifePC *arg1)
+extern "C" void init__18MagLifePCModeRun2DR9MagLifePC(MagLifePCModeRun2D *arg0, MagLifePC *arg1)
 {
     if (arg1->m_prev_move_input == 0) {
         return func_0011A320(arg1, 0x2F, -1);
@@ -346,14 +346,14 @@ extern "C" void func_001211AC(MagLifePCModeRun2D *arg0, MagLifePC *arg1, const B
     func_00120DEC(arg0, arg1, arg2);
 }
 
-extern "C" void MagLifePCModeRun2D__vfunc_02(MagLifePCModeRun2D *arg0, MagLifePC *arg1)
+extern "C" void live__18MagLifePCModeRun2DR9MagLifePC(MagLifePCModeRun2D *arg0, MagLifePC *arg1)
 {
     func_0011BDC0(arg1);
 }
 
 // NON_MATCHING: 26/58 differ, 3 relocs differ (size 0xE8, game 0xE4), 14 edits
 #ifdef NON_MATCHING
-extern "C" int MagLifePCModeRun2D__vfunc_03(MagLifePCModeRun2D *arg0, MagLifePC *arg1, const BedPad *arg2)
+extern "C" int pad__18MagLifePCModeRun2DR9MagLifePCRC6BedPad(MagLifePCModeRun2D *arg0, MagLifePC *arg1, const BedPad *arg2)
 {
     if (arg1->m_attack_stat != 0) {
         func_0011C1E8(arg1, 5, 0U, 0);
@@ -375,10 +375,10 @@ extern "C" int MagLifePCModeRun2D__vfunc_03(MagLifePCModeRun2D *arg0, MagLifePC 
     return 0;
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/mag/maglifepcmode", MagLifePCModeRun2D__vfunc_03);
+INCLUDE_ASM("asm/nonmatchings/mag/maglifepcmode", pad__18MagLifePCModeRun2DR9MagLifePCRC6BedPad);
 #endif
 
-extern "C" void MagLifePCModeTurn__vfunc_01(MagLifePCModeTurn *arg0, MagLifePC *arg1)
+extern "C" void init__17MagLifePCModeTurnR9MagLifePC(MagLifePCModeTurn *arg0, MagLifePC *arg1)
 {
     if (arg1->m_prev_move_input == 0) {
         func_0011A320(arg1, 0x32, -1);
@@ -395,10 +395,10 @@ extern "C" void func_00121348(MagLifePCModeTurn *arg0, MagLifePC *arg1, const Be
     func_001207A8(arg0, arg1);
 }
 
-extern "C" void MagLifePCModeTurn__vfunc_02(void) {
+extern "C" void live__17MagLifePCModeTurnR9MagLifePC(void) {
 }
 
-extern "C" int MagLifePCModeTurn__vfunc_03(MagLifePCModeTurn *arg0, MagLifePC *arg1, const BedPad *arg2)
+extern "C" int pad__17MagLifePCModeTurnR9MagLifePCRC6BedPad(MagLifePCModeTurn *arg0, MagLifePC *arg1, const BedPad *arg2)
 {
     float diff = func_0011B128(arg1) - arg0->m_unk04;
     if (diff < -DOG_PI) {
@@ -529,7 +529,7 @@ extern "C" int pad__22MagLifePCModeAtkWait2DR9MagLifePCRC6BedPad(MagLifePCModeAt
     return 0;
 }
 
-extern "C" void MagLifePCModeAtkMove2D__vfunc_01(MagLifePCModeAtkMove2D *arg0, MagLifePC *arg1)
+extern "C" void init__22MagLifePCModeAtkMove2DR9MagLifePC(MagLifePCModeAtkMove2D *arg0, MagLifePC *arg1)
 {
     func_0011DF7C(arg1);
     arg1->m_unkF4 = -1;
@@ -538,10 +538,10 @@ extern "C" void MagLifePCModeAtkMove2D__vfunc_01(MagLifePCModeAtkMove2D *arg0, M
 extern "C" void func_00121888(void) {
 }
 
-extern "C" void MagLifePCModeAtkMove2D__vfunc_02(void) {
+extern "C" void live__22MagLifePCModeAtkMove2DR9MagLifePC(void) {
 }
 
-extern "C" int MagLifePCModeAtkMove2D__vfunc_03(MagLifePCModeAtkMove2D *arg0, MagLifePC *arg1, const BedPad *arg2)
+extern "C" int pad__22MagLifePCModeAtkMove2DR9MagLifePCRC6BedPad(MagLifePCModeAtkMove2D *arg0, MagLifePC *arg1, const BedPad *arg2)
 {
     if (arg1->m_attack_stat == 0) {
         func_0011C1E8(arg1, 1, 0, 0);
@@ -555,7 +555,7 @@ extern "C" int MagLifePCModeAtkMove2D__vfunc_03(MagLifePCModeAtkMove2D *arg0, Ma
     return 0;
 }
 
-extern "C" void MagLifePCModeAttacking__vfunc_01(MagLifePCModeAttacking *arg0, MagLifePC *arg1)
+extern "C" void init__22MagLifePCModeAttackingR9MagLifePC(MagLifePCModeAttacking *arg0, MagLifePC *arg1)
 {
     arg0->m_unk04 = 0;
     arg0->m_next = 0;
@@ -572,7 +572,7 @@ extern "C" void func_00215BB4(float *);
 float vecDist(const float *, const float *);
 extern "C" void func_0011C974(MagLifePC *, int, int, int);
 extern "C" int func_0011D1CC(MagLifePC *, int, int, int);
-extern "C" void MagLifePCModeAttacking__vfunc_02(MagLifePCModeAttacking *arg0, MagLifePC *arg1)
+extern "C" void live__22MagLifePCModeAttackingR9MagLifePC(MagLifePCModeAttacking *arg0, MagLifePC *arg1)
 {
     if (arg1->m_actor->func_0010A834() == 0) {
         if (arg0->m_next != 0) {
@@ -639,14 +639,14 @@ extern "C" void MagLifePCModeAttacking__vfunc_02(MagLifePCModeAttacking *arg0, M
     }
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/mag/maglifepcmode", MagLifePCModeAttacking__vfunc_02);
+INCLUDE_ASM("asm/nonmatchings/mag/maglifepcmode", live__22MagLifePCModeAttackingR9MagLifePC);
 #endif
 
 static inline int attackingCross_121C64(unsigned int buttons)
 {
     return (buttons >> BEDPAD_BIT_CROSS) & 1;
 }
-extern "C" int MagLifePCModeAttacking__vfunc_03(MagLifePCModeAttacking *arg0, MagLifePC *arg1, const BedPad *arg2)
+extern "C" int pad__22MagLifePCModeAttackingR9MagLifePCRC6BedPad(MagLifePCModeAttacking *arg0, MagLifePC *arg1, const BedPad *arg2)
 {
     if (attackingCross_121C64(arg2->m_trigger)) {
         if ((unsigned short)((arg2->m_press >> BEDPAD_BIT_R1) & 1)) {
