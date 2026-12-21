@@ -6,7 +6,7 @@ as NON_MATCHING with a `Blocker:` line; still not matched. Closest first: the
 top rows are for a stronger model, a second model family or the permuters.
 VU0/COP0 functions are in `notes/IMPOSSIBLE.md` instead.
 
-283 functions.
+282 functions.
 
 | edits | file | function | blocker | why here |
 |---:|---|---|---|---|
@@ -111,7 +111,7 @@ VU0/COP0 functions are in `notes/IMPOSSIBLE.md` instead.
 | 7 | `mw/i3d` | func_00225018 | bnel: the floating-point search exit uses a plain branch and the scalar evaluator block or | attempt.py: 4 tries without gain |
 | 7 | `mw/i3d` | func_002289F8 | regs: the entry array and loop bound use s4 and s5 in the opposite allocation | attempt.py: 4 tries without gain |
 | 7 | `unk/DwfMain` | func_0015DD74 | bnel: early m_unk3EC flags check folds 0x3EC(s1) without addiu a0,s1,0x3EC, omitting bnel+ | attempt.py: 4 tries without gain; skipped by 2 |
-| 7 | `unk/GotMain` | func_00159AF8 | bnel: early m_damageFlg check folds 0x3EC(s1) and omits bnel + reload before & 8 (7 edits, | attempt.py: 4 tries without gain |
+| 7 | `unk/GotMain` | func_00159AF8 | bnel: early m_damageFlg check folds 0x3EC(s1) and omits bnel + reload before & 8 (7 edits, | attempt.py: 4 tries without gain; skipped by 2 |
 | 7 | `unk/MnuPBook` | MnuPBook__vfunc_06 | sched?: the scheduler still moves the sp18 store ahead of sp20, and | Blocker commit |
 | 7 | `unk/WrdSrv` | func_0017CF0C | sched: 7 edits (5/227 differ): memset a0/a1 swap and node idx load in a2 vs v0 | attempt.py: 4 tries without gain; skipped by 2 |
 | 8 | `mnu/mnudlg` | func_001A3568 | bnel: McdMan::getName inline branch and schedule differ | Blocker commit |
@@ -290,6 +290,5 @@ VU0/COP0 functions are in `notes/IMPOSSIBLE.md` instead.
 | ? | `spr/sprman` | func_0018BB28 |  | Sektor lead 2075->630: build/perm_off/spr/sprman/func_0018BB28/out/output-630-1/source.c |
 | ? | `task/tsk_bg_load` | func_001FCC20 |  | Sektor lead 320->225: build/perm_off/task/tsk_bg_load/func_001FCC20/out/output-225-1/source.c |
 | ? | `unk/00166AD0` | func_00167230 | regs?: the game copies the ID from $a0 to $v0 before storing it; we store | Blocker commit |
-| asm | `unk/002155F4` | func_002155F4 |  | skipped by 2 |
 | ? | `unk/EventTestTask` | func_00216AD0 | sched: 48 edits (69/481 differ, 0x784 vs 0x790); pcPos/pcRot lq/sq interleaves in v0/v1 in | attempt.py: 4 tries without gain |
 | ? | `unk/MrtMain` | MrtMain__vfunc_05 | bnel: game clamps st with branch-likely (beql/bltzl) where we get movn/movz; also lw a0/sw | attempt.py: 4 tries without gain |
