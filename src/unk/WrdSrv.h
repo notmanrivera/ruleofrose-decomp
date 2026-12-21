@@ -76,7 +76,7 @@ struct SctGroupPath {
 
 struct SctCellPath {
     SctCell *m_cells[127];      // +0x00
-    int m_count;                // +0x1FC
+    int m_num;                  // +0x1FC (MagLifeBwn's assert names it)
 }; // size 0x200
 
 struct SctPathReq {

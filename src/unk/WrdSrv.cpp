@@ -460,7 +460,7 @@ extern "C" void func_0017D35C(SctLayer *self, SctCellSearchArg *arg)
     int startId = arg->m_startCellId;
     if (startId == arg->m_endCellId) {
         arg->m_outPath->m_cells[0] = &self->m_cells[startId];
-        arg->m_outPath->m_count = 1;
+        arg->m_outPath->m_num = 1;
         return;
     }
 
@@ -496,18 +496,18 @@ extern "C" void func_0017D35C(SctLayer *self, SctCellSearchArg *arg)
         func_0017D9AC(self, &state);
     }
 
-    arg->m_outPath->m_count = 1;
+    arg->m_outPath->m_num = 1;
     register int cellId PS2_REG("$3") = state.m_endCellId;
     SctCell *cell;
     goto count_check;
     do {
-        arg->m_outPath->m_count++;
+        arg->m_outPath->m_num++;
         cellId = cell->m_prev;
 count_check:
         cell = &self->m_cells[cellId];
     } while (cell->m_id != arg->m_startCellId);
 
-    i = arg->m_outPath->m_count - 1;
+    i = arg->m_outPath->m_num - 1;
     cell = &self->m_cells[state.m_endCellId];
     for (; i >= 0; i--) {
         arg->m_outPath->m_cells[i] = cell;

@@ -816,7 +816,7 @@ extern "C" int func_001D81F0(GamMan *arg0, int arg1, int arg2, int arg3, SctCell
 
     ret = func_0017D298(e2, &param);
     if (ret != 0) {
-        ret = arg4->m_count;
+        ret = arg4->m_num;
     }
     return ret;
 }

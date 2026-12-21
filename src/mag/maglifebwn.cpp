@@ -386,71 +386,71 @@ extern "C" int func_0012349C(MagLifeBwn *arg0, MagBwnVec4 *arg1)
     }
 
     SctPathReq req;
-    req.m_outPath = (SctCellPath *)self->m_searchCells;
+    req.m_outPath = &self->m_search_path;
     req.m_startCells = nowsct;
     req.m_endCells = self->m_endCells;
     req.m_index = 0;
     int ok = func_0017D298(&self->m_scene->getSctMap()->m_layers[req.m_index], &req);
     if (ok) {
-        for (int i = 0; i < req.m_outPath->m_count; i++) {
+        for (int i = 0; i < req.m_outPath->m_num; i++) {
         }
     }
     if (!ok) {
         return -1;
     }
 
-    if (self->m_searchCount <= 0) {
+    if (self->m_search_path.m_num <= 0) {
         ror_assert(D_002EB870, 0x190, "m_search_path.m_num > 0");
     }
 
-    if (self->m_searchCells[self->m_searchCount - 1] == self->m_endCells[0]) {
+    if (self->m_search_path.m_cells[self->m_search_path.m_num - 1] == self->m_endCells[0]) {
         self->m_unkCA4 = 1;
     } else {
         self->m_unkCA4 = 0;
     }
 
     self->func_00119F88((DogVector *)&self->m_pathPoints[0]);
-    for (int i = 1; i < self->m_searchCount; i++) {
-        self->m_pathPoints[i].x = self->m_searchCells[i]->m_center[0];
-        self->m_pathPoints[i].y = self->m_searchCells[i]->m_center[1];
-        self->m_pathPoints[i].z = self->m_searchCells[i]->m_center[2];
+    for (int i = 1; i < self->m_search_path.m_num; i++) {
+        self->m_pathPoints[i].x = self->m_search_path.m_cells[i]->m_center[0];
+        self->m_pathPoints[i].y = self->m_search_path.m_cells[i]->m_center[1];
+        self->m_pathPoints[i].z = self->m_search_path.m_cells[i]->m_center[2];
     }
 
     if (self->m_unkCA4 != 0) {
-        *(DogVector *)&self->m_pathPoints[self->m_searchCount - 1] = *(DogVector *)arg1;
-        self->m_pathPoints[self->m_searchCount - 1].w = 0.0f;
+        *(DogVector *)&self->m_pathPoints[self->m_search_path.m_num - 1] = *(DogVector *)arg1;
+        self->m_pathPoints[self->m_search_path.m_num - 1].w = 0.0f;
     } else {
-        if (self->m_searchCount >= 2) {
-            self->m_pathPoints[self->m_searchCount].x =
-                2.0f * self->m_pathPoints[self->m_searchCount - 1].x -
-                self->m_pathPoints[self->m_searchCount - 2].x;
-            self->m_pathPoints[self->m_searchCount].y =
-                2.0f * self->m_pathPoints[self->m_searchCount - 1].y -
-                self->m_pathPoints[self->m_searchCount - 2].y;
-            self->m_pathPoints[self->m_searchCount].z =
-                2.0f * self->m_pathPoints[self->m_searchCount - 1].z -
-                self->m_pathPoints[self->m_searchCount - 2].z;
+        if (self->m_search_path.m_num >= 2) {
+            self->m_pathPoints[self->m_search_path.m_num].x =
+                2.0f * self->m_pathPoints[self->m_search_path.m_num - 1].x -
+                self->m_pathPoints[self->m_search_path.m_num - 2].x;
+            self->m_pathPoints[self->m_search_path.m_num].y =
+                2.0f * self->m_pathPoints[self->m_search_path.m_num - 1].y -
+                self->m_pathPoints[self->m_search_path.m_num - 2].y;
+            self->m_pathPoints[self->m_search_path.m_num].z =
+                2.0f * self->m_pathPoints[self->m_search_path.m_num - 1].z -
+                self->m_pathPoints[self->m_search_path.m_num - 2].z;
         } else {
             if (func_0017E0A8(&self->m_scene->getSctMap()->m_layers[0], &curPos.m_x, &arg1->x, 40.0f) != 0) {
-                *(DogVector *)&self->m_pathPoints[self->m_searchCount] = *(DogVector *)arg1;
+                *(DogVector *)&self->m_pathPoints[self->m_search_path.m_num] = *(DogVector *)arg1;
             } else {
                 return -100;
             }
         }
-        self->m_pathPoints[self->m_searchCount].w = 0.0f;
-        self->m_searchCount++;
+        self->m_pathPoints[self->m_search_path.m_num].w = 0.0f;
+        self->m_search_path.m_num++;
     }
 
-    for (int i = 0; i < self->m_searchCount - 1; i++) {
+    for (int i = 0; i < self->m_search_path.m_num - 1; i++) {
         self->m_pathPoints[i].w = vecDist(&self->m_pathPoints[i].x, &self->m_pathPoints[i + 1].x);
-        float *rect = self->m_searchCells[i]->m_rect;
+        float *rect = self->m_search_path.m_cells[i]->m_rect;
         float dx = (float)fabs(rect[0] - rect[2]);
         float dz = (float)fabs(rect[1] - rect[3]);
         self->m_unk890[i] = (dx < dz) ? dx : dz;
     }
 
     self->m_unkCC0 = 0;
-    self->m_num_search_line = self->m_searchCount;
+    self->m_num_search_line = self->m_search_path.m_num;
     self->m_unkCA8 = func_00124008(self, 0, 150.0f);
     return self->m_unkCA4 == 0;
 }

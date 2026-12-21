@@ -142,7 +142,7 @@ extern "C" int func_00200988(TskEnemyMove *arg0, float *arg1)
         func_0017C340(sctMap, arg0->m_work.m_targetPos, endCells, 0, 40.0f, 80.0f);
         req.m_endCells = endCells;
         req.m_outPath = &arg0->m_work.m_cellPath;
-        if (func_0017D298(&sctMap->m_layers[req.m_index], &req) != 0 && arg0->m_work.m_cellPath.m_count > 0) {
+        if (func_0017D298(&sctMap->m_layers[req.m_index], &req) != 0 && arg0->m_work.m_cellPath.m_num > 0) {
             func_002019D0(arg0);
             arg0->m_work.m_moveState = func_00201D58(arg0, arg1);
             return 1;
@@ -418,7 +418,7 @@ extern "C" void func_002019D0(TskEnemyMove *arg0)
     float angle;
 
     arg0->m_work.m_pathIdx = 0;
-    if (arg0->m_work.m_cellPath.m_count == 1) {
+    if (arg0->m_work.m_cellPath.m_num == 1) {
         arg0->m_work.m_pathNum = 1;
         arg0->m_work.m_pathPts[0][0] = arg0->m_work.m_targetPos[0];
         arg0->m_work.m_pathPts[0][1] = arg0->m_work.m_targetPos[1];
@@ -429,8 +429,8 @@ extern "C" void func_002019D0(TskEnemyMove *arg0)
     prev[0] = D_006E97D8[0];
     prev[1] = D_006E97D8[1];
     prev[2] = D_006E97D8[2];
-    for (int i = 0; i < arg0->m_work.m_cellPath.m_count - 1; i++) {
-        if (i + 1 == arg0->m_work.m_cellPath.m_count - 1) {
+    for (int i = 0; i < arg0->m_work.m_cellPath.m_num - 1; i++) {
+        if (i + 1 == arg0->m_work.m_cellPath.m_num - 1) {
             next[0] = arg0->m_work.m_targetPos[0];
             next[1] = arg0->m_work.m_targetPos[1];
             next[2] = arg0->m_work.m_targetPos[2];

@@ -17,6 +17,7 @@
 
 #include "mag/maglife.h"
 #include "utl/utlfind.h"
+#include "unk/WrdSrv.h"
 
 struct SctCell;
 
@@ -65,8 +66,7 @@ public:
     MagBwnVec4 m_pathPoints[0x7F];      // +0x0A0..+0x88F
     float m_unk890[0x7F];               // +0x890..+0xA8B
     SctCell *m_endCells[4];             // +0xA8C..+0xA9B
-    SctCell *m_searchCells[127];        // +0xA9C..+0xC97
-    int m_searchCount;                  // +0xC98..+0xC9B
+    SctCellPath m_search_path;          // +0xA9C..+0xC9B (an assert names it)
     float m_unkC9C;                     // +0xC9C
     int m_num_search_line;              // +0xCA0 (asserts name it)
     int m_unkCA4;                       // +0xCA4
