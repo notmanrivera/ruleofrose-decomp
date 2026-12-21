@@ -3918,7 +3918,7 @@ extern "C" int func_001F42C4(TskSysFunc *arg0)
 
 extern "C" void func_001F438C(TskMovie *arg0, const char *arg1)
 {
-    int off = 0x18E00;
+    int off = offsetof(GamMan, m_snd);
     int v = 1;
     *(void **)arg0 = vtbl_TskMovie;
     func_001E6734((GamSndMan *)((int)&D_007812C0 + off), 0x1D, 1, 0x40, 0, -1);
@@ -3964,10 +3964,11 @@ extern "C" int movieSkip04(int, int, int, int) asm("func_001311BC");
 extern int D_0079A0C0;
 extern "C" int movieParam04(int, int, int, int, int, int) asm("func_001E6734");
 extern "C" int TskMovie__vfunc_04(TskMovie *arg0) {
-    int movieOff = 0x84AA8;
-    int sceneOff = 0x12540;
-    int actorOff = 0x18E00;
-    int padOff = 0x97A40;
+    // The game keeps these member offsets in registers; offsetof keeps that.
+    register int movieOff PS2_REG("$17") = offsetof(MagScene, m_s2d_man);
+    int sceneOff = offsetof(MagSystem, m_scene);
+    int actorOff = offsetof(GamMan, m_snd);
+    int padOff = offsetof(MagSystem, m_pad_ref);
     switch(arg0->m_step) {
     case 100:
         if(movieReady04((int)&D_006FBD80 + movieOff) == 1) arg0->m_step = 101;
@@ -3986,8 +3987,8 @@ extern "C" int TskMovie__vfunc_04(TskMovie *arg0) {
         break;
     case 103: {
         int one = 1;
-        int *pad = (int *)((char *)&D_006E9840 + padOff);
-        if(!(~M2C_FIELD(*pad, unsigned short *, 0x78) & 8)) {
+        BedPad **pad = (BedPad **)((char *)&D_006E9840 + padOff);
+        if(!(~(*pad)->m_press & 8)) {
             movieSkip04((int)&D_006E9840 + sceneOff, 0, 7, 0);
             arg0->m_step = 104;
         } else if(movieEnd04((int)&D_007B40C0) == one) {
@@ -3996,9 +3997,9 @@ extern "C" int TskMovie__vfunc_04(TskMovie *arg0) {
         break;
     }
     case 104: {
-        char *p = (char *)&D_0079A0C0;
-        arg0->m_unk50 = M2C_FIELD(p, int *, 0x1588);
-        arg0->m_unk54 = M2C_FIELD(p, int *, 0x158C);
+        GamSndMan *p = (GamSndMan *)&D_0079A0C0;
+        arg0->m_unk50 = p->m_masterLeft;
+        arg0->m_unk54 = p->m_masterRight;
         movieParam04((int)p, 13, 0, 0, 20, -1);
         arg0->m_unk0C = 0;
         arg0->m_step = 105;
@@ -4011,7 +4012,7 @@ extern "C" int TskMovie__vfunc_04(TskMovie *arg0) {
             else *flags &= 0x7FFFFFFF;
             int actor = (int)&D_007812C0 + actorOff;
             int rate = 2;
-            ((S2dMan *)(&D_006FBD80 + movieOff))->closeMovie();
+            ((S2dMan *)((int)&D_006FBD80 + movieOff))->closeMovie();
             MagSystem::m_v_rate = rate;
             arg0->m_step = 106;
             movieParam04(actor, 13, arg0->m_unk50, arg0->m_unk54, 10, -1);
