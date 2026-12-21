@@ -107,7 +107,6 @@ extern "C" {
 
 float func_001044B8(float, float);
 int func_001330F4(MagScene *, int);
-void func_00133144(MagScene *, int, int, int, int, int, float);
 
 bool func_0014D308(MrtMain *);
 int func_0014D320(MrtMain *);

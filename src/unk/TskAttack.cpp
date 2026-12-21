@@ -5,9 +5,9 @@
 #include "game/gamtrg.h"
 #include "mag/magsystem.h"
 #include "sdk/stddef.h"
+#include "mag/magscene.h"
 extern "C" int func_0010423C(int, int);
 extern "C" int func_001D1C80(GamMan *, unsigned int, int, void *);
-extern "C" void func_00133144(MagScene *, int, int, int, int, int, float);
 typedef int (TskAttack::*TskAttackFunc)();
 extern TskAttackFunc D_002FEA90;
 extern TskAttackFunc D_002FEA98;

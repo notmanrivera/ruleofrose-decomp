@@ -7,6 +7,7 @@
 #include "mag/magsystem.h"
 #include "unk/0020ED9C.h"
 #include "unk/00166AD0.h"
+#include "mag/magscene.h"
 extern const signed char D_002F08B0[][64];
 extern const float D_002F0430[][8][4];
 // unk/001D1BEC.h's GamVec3, repeated: including that header conflicts with
@@ -162,7 +163,6 @@ extern "C" short func_0015558C(GrgOutWalk *);
 extern "C" int func_00166F50(EmyOut *, int, float);
 extern "C" void func_001D23F8(GamMan *, unsigned int, int);
 extern "C" void func_001DA740(ACHRstat *, int, void *);
-extern "C" void func_00133144(MagScene *, int, int, int, int, int, float);
 extern "C" void func_001F13A8(int, int, int, int, float, float, float);
 extern "C" float func_0026CB00(float, float);
 

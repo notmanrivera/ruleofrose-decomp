@@ -10,6 +10,7 @@
 #include "sdk/libvu0.h"
 #include "game/gamsnd.h"
 #include "snd/sndman.h"
+#include "mag/magscene.h"
 
 struct SndMan;
 struct EmyOutView;
@@ -41,7 +42,6 @@ static inline int getActorNodeIndex(DogActor *theActor, const char *p)
 extern const char *D_00298DE8[];
 extern "C" void func_001DB520(FCHRstat *, int, void *);
 extern "C" void attachActor__9MagSystemiii(void *, int, int, int);
-extern "C" void func_00133144(MagScene *, int, int, int, int, int, float);
 extern "C" EmyMain *func_001636A4(EmyManager *, int);
 extern "C" SctCell *func_001D7F48(GamMan *, float *, int);
 extern "C" int func_001D81C4(void *, int, int, int, int, int, int);

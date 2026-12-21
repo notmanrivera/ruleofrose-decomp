@@ -61,7 +61,6 @@ extern "C" void func_00132430(MagScene *self, int theNo);
 extern "C" void transform__11DogEntityEx(void *theCamera);
 extern const char D_002ED570[];
 extern const char D_002ED580[];
-extern "C" void func_00133144(MagScene *self, int theNo, int theID, int theA, int theB, int theC, float theD);
 extern "C" void func_001331F4(MagScene *self, int theNo, int theID, int theA, int theB, int theC, float theD);
 extern "C" void func_0012F790(void *theFader, void *theTexInfo);
 extern "C" void func_0012F518(void *theFader, void *theTexInfo, const char *theName);

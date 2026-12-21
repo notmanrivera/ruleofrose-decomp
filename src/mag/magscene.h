@@ -505,4 +505,7 @@ public:
 };
 STATIC_ASSERT(sizeof(MagScene) == 0x85500, MagScene_size);
 
+// Defined in mag/magscene.cpp.
+extern "C" void func_00133144(MagScene *self, int theNo, int theID, int theA, int theB, int theC, float theD);
+
 #endif

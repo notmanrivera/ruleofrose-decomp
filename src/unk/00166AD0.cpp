@@ -4,6 +4,9 @@
 #include "game/gamman.h"
 #include "mag/magsystem.h"
 #include "game/gamtrg.h"
+#include "game/gamstat.h"
+#include "game/gamsnd.h"
+#include "mag/magscene.h"
 // This file's callers read func_001CBEDC's result as a full int (no
 // 0xFFFF mask); game/gamman.h declares it unsigned short as defined.
 extern "C" int func_001CBEDC_int(GamMan *, unsigned int) asm("func_001CBEDC");
@@ -13,26 +16,21 @@ extern "C" void func_001DA740(ACHRstat *, int, void *);
 #include "emy/emy.h"
 #include "unk/TskEnemyMoveClass.h"
 #include "snd/sndman.h"
-extern "C" void func_00133144(int, int, int, int, int, unsigned int, float);
 static inline int bigOffset844(char *p) { return (int)(p + 0x12540); }
-extern "C" int *func_001D7F48(GamMan *, float *, int);
 extern "C" void *func_001F603C(int, int, int, int, float, float, int);   // unk/DisplayMessage.cpp
 extern "C" float sinf(float);
 extern "C" float cosf(float);
 extern char D_006FE6A0 [];
-extern int D_007A3D80;
-extern char D_006FBD80[];
 extern char D_002F19E0[],D_002F19F0[],D_002F1A00[],D_002F1A10[];
 extern char D_002F1C10[],D_002F1C18[];
 extern "C" void func_001D8A8C(ObjStat *, float *);
-extern "C" int func_001E7D7C(void *, int);
 extern "C" void func_001DA07C(ACHRstat *);
 extern "C" void cSub(float*,float*,float*) asm("sceVu0SubVector");
 extern "C" float func_0026CB00(float,float);
 extern "C" float func_0010A650__8DogActor(void *);
 struct cModel { char pad[0x94]; virtual void pad1(); virtual void pad2(); virtual void pad3(); virtual void pad4(); virtual void pad5(); virtual void pad6(); virtual void pad7(); virtual void pad8(); virtual void pad9(); virtual void pad10(); virtual void pad11(); virtual void pad12(); virtual void pad13(); virtual void pad14(); virtual void pad15(); virtual void pad16(); virtual void X__vfunc_136(float*,int); float *getBone(float*,const char*); };
 inline int cAdd(int p) { return p+0x2920; }
-inline int cActor(int n) { return cAdd((int)D_006FBD80+n*0x4d0); }
+inline int cActor(int n) { return cAdd((int)&D_006FBD80+n*0x4d0); }
 inline float *cGetBone(const char *name,float *mat,cModel *model) {
     if (!(*(int *)((char *)model+0x11c))) ror_assert(D_002F19F0,305,D_002F1A00);
     if (!name) ror_assert(D_002F19F0,305,D_002F1A10);
@@ -385,11 +383,11 @@ extern "C" int func_0016768C(EmyOut *theOut, unsigned int arg1)
 
     func_00166B74(theOut, pos1);
     cCopy(pos2, cGetBone(D_002F19E0, mat, (cModel *)(D_006FE6A0 + func_001CBE38(&D_007812C0, arg1) * 0x4D0)));
-    int *a = func_001D7F48(&D_007812C0, pos1, 0);
-    int *b = func_001D7F48(&D_007812C0, pos2, 0);
+    SctCell *a = func_001D7F48(&D_007812C0, pos1, 0);
+    SctCell *b = func_001D7F48(&D_007812C0, pos2, 0);
     if (a != 0) {
         if (b != 0) {
-            if (*a == *b) {
+            if (a->m_id == b->m_id) {
                 return 0;
             }
         }
@@ -427,7 +425,7 @@ extern "C" int func_001677D0(EmyOut *theOut, int *arg1, int *arg2)
             if ((func_001CBEDC_int(&D_007812C0,sp0) ^ 0xa2e) == 0) {
                 func_001DA228(arg0->m_achr,0x67,&sp4);
                 int sound = func_001CBE38(&D_007812C0,sp4);
-                func_00133144(bigOffset((char *)&D_006E9840),sound,4,0,0x100,sp4,0.016666694f);
+                func_00133144((MagScene *)bigOffset((char *)&D_006E9840),sound,4,0,0x100,sp4,0.016666694f);
             }
         } else result = arg0->m_owner->m_mot[2];
         *out1 = arg0->m_owner->m_mot[11];
@@ -471,7 +469,7 @@ extern "C" int func_00167A64(EmyOut *theOut, float *arg1, float *arg2)
 {
     EmyOutView *arg0 = (EmyOutView *)theOut;
     float origin[4], pos[4], mat[16];
-    if (!func_001E7D7C((void *)&D_007A3D80,arg0->m_achr->m_moveTaskID) ||
+    if (!func_001E7D7C(&D_007A3D80,arg0->m_achr->m_moveTaskID) ||
         !func_001D046C(&D_007812C0,arg0->m_targetOid)) {
         func_001DA07C(arg0->m_achr);
         return 2;
@@ -574,7 +572,7 @@ extern "C" void func_001680A0(EmyOut *theOut, int arg1, int arg2)
     } else {
         rate = 0.016666666f;
     }
-    if (func_001E7D7C((void *)&D_007A3D80, arg0->m_achr->m_mtnTaskID) == 0) {
+    if (func_001E7D7C(&D_007A3D80, arg0->m_achr->m_mtnTaskID) == 0) {
         float angle = func_0010A650__8DogActor((void *)(D_006FE6A0 + func_001CBE38(&D_007812C0, arg0->m_oid) * 0x4D0));
         func_001F603C(arg0->m_oid, arg1, -1, arg2, rate, angle, 1);
         return;
@@ -589,7 +587,7 @@ extern "C" void func_001681C8(EmyOut *theOut, int arg1, int arg2, float fparg0)
     if (arg2 == 0) {
         arg0->m_owner->m_unk2C = 0;
     }
-    if (func_001E7D7C((void *)&D_007A3D80, arg0->m_achr->m_mtnTaskID) == 0) {
+    if (func_001E7D7C(&D_007A3D80, arg0->m_achr->m_mtnTaskID) == 0) {
         float angle = func_0010A650__8DogActor((void *)(D_006FE6A0 + func_001CBE38(&D_007812C0, arg0->m_oid) * 0x4D0));
         int handle = arg0->m_oid;
         yaw[1] = angle;
@@ -759,7 +757,6 @@ extern "C" void func_00168520(EmyOut *theOut)
     arg0->m_unk18 = 0;
 }
 
-extern int D_007A3D80;
 extern char D_006FE6A0[];
 inline int bOffset(char *p) { return (int)(p+0x12540); }
 inline void bSetYaw(void *out,float v) { ((float *)out)[1] = v; }
@@ -777,7 +774,7 @@ extern "C" void func_001685C0(EmyOut *theOut, int arg1, int arg2)
     float v = self->m_owner->m_motSpeed;
     if (v != 0.0f) rate=v*0.016666666f;
     else rate=0.016666666f;
-    if (func_001E7D7C((void *)&D_007A3D80,self->m_achr->m_mtnTaskID) == 0) {
+    if (func_001E7D7C(&D_007A3D80,self->m_achr->m_mtnTaskID) == 0) {
         float angle=func_0010A650__8DogActor((void *)((int)D_006FE6A0+func_001CBE38(&D_007812C0,self->m_oid)*0x4d0));
         int handle=self->m_oid;
         bSetYaw(yaw,angle);
@@ -806,7 +803,7 @@ extern "C" void func_001685C0(EmyOut *theOut, int arg1, int arg2)
         }
         func_001DA228(self->m_achr,0x67,&sp14);
         int id=func_001CBE38(&D_007812C0,sp14);
-        func_00133144(bOffset((char *)&D_006E9840),id,mode,0,0x100,sp14,0.016666694f);
+        func_00133144((MagScene *)bOffset((char *)&D_006E9840),id,mode,0,0x100,sp14,0.016666694f);
     }
 }
 
@@ -839,7 +836,7 @@ extern "C" void func_00168844(EmyOut *theOut)
         var_s1 = 0xA;
         func_001DA228(arg0->m_achr, 0x67, &sp4);
         int id = func_001CBE38(&D_007812C0, sp4);
-        func_00133144(bigOffset844((char *)&D_006E9840), id, 3, 0, 0x100, sp4, 0.016666694f);
+        func_00133144((MagScene *)bigOffset844((char *)&D_006E9840), id, 3, 0, 0x100, sp4, 0.016666694f);
     } else {
         var_s1 = arg0->m_owner->m_mot[0];
     }
@@ -904,13 +901,13 @@ extern "C" int func_00168A30(EmyOut *theOut, int *arg1, int *arg2, int *arg3, in
 
     int actorIdx = func_001CBE38(&D_007812C0, arg0->m_targetOid);
     if (*arg2 == 0) {
-        *arg1 = actorGetNodeIndexByName(((MagScene *)D_006FBD80)->getActor(actorIdx), D_002F1C10);
+        *arg1 = actorGetNodeIndexByName(D_006FBD80.getActor(actorIdx), D_002F1C10);
         rotOffset = -3.14159255f;
     } else {
-        *arg1 = actorGetNodeIndexByName(((MagScene *)D_006FBD80)->getActor(actorIdx), D_002F1C18);
+        *arg1 = actorGetNodeIndexByName(D_006FBD80.getActor(actorIdx), D_002F1C18);
         rotOffset = 0.0f;
     }
-    ((MagScene *)D_006FBD80)->getActor(actorIdx)->vfunc17(mat, *arg1);
+    D_006FBD80.getActor(actorIdx)->vfunc17(mat, *arg1);
     (*arg3)++;
     if (*arg3 == arg4) {
         float zero = 0.0f;
@@ -927,13 +924,13 @@ extern "C" int func_00168A30(EmyOut *theOut, int *arg1, int *arg2, int *arg3, in
         pos[0] += delta[0] * t;
         pos[1] += delta[1] * t;
         pos[2] += delta[2] * t;
-        targetRot[1] = func_0010A650__8DogActor(((MagScene *)D_006FBD80)->getActor(actorIdx));
+        targetRot[1] = func_0010A650__8DogActor(D_006FBD80.getActor(actorIdx));
         targetRot[1] = wrap_angle(targetRot[1] + rotOffset);
         int myIdx = func_001CBE38(&D_007812C0, arg0->m_oid);
         float zero = 0.0f;
         rot[2] = zero;
         rot[0] = zero;
-        rot[1] = func_0010A650__8DogActor(((MagScene *)D_006FBD80)->getActor(myIdx));
+        rot[1] = func_0010A650__8DogActor(D_006FBD80.getActor(myIdx));
         float diff = wrap_angle(targetRot[1] - rot[1]);
         rot[1] = wrap_angle(rot[1] + diff * t);
     }
@@ -1029,7 +1026,7 @@ extern "C" void func_0016913C(EmyOut *rawArg0)
         func_001D1410(&D_007812C0, sp4, 0x04000000);
         int childIdx = func_001CBE38(&D_007812C0, sp4) & 0xFFFF;
         D_006E9840.attachActor(childIdx, -1, 0);
-        func_00133144((int)D_006FBD80, childIdx, 1, 0, 0x100, sp4, 0.016666694f);
+        func_00133144(&D_006FBD80, childIdx, 1, 0, 0x100, sp4, 0.016666694f);
         offset[0] = 0.0f;
         offset[1] = 0.0f;
         offset[2] = 0.0f;
