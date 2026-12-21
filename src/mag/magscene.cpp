@@ -9,6 +9,9 @@
 #include "unk/S2dMan.h"
 #include "sdk/math.h"
 #include "unk/001BE2CC.h"
+#include "mag/maglifepc.h"
+#include "spr/sprtexture.h"
+#include "unk/EffMan.h"
 struct MagLifePC;
 extern "C" float func_002337E0(const float *, const float *, const float *, float *);
 void vecNormalize(float *v);
@@ -18,7 +21,6 @@ extern "C" void live__10MagLifeBwn(MagLifeBwn *);
 extern "C" void MagLifeBwnCtrl__vfunc_02(void *);
 extern "C" float func_00133454(MagScene *, DogModelHit *, DogVector *, DogVector *, int);
 extern BedMemory D_006E9800;
-extern "C" void func_00176C50(void *);
 extern "C" void func_00138804(MagScene *);
 void pbookHeapDestroy();                 // unk/MnuPBook.cpp
 class MagScene;
@@ -46,9 +48,6 @@ extern const char D_002ED4A0[];     // "mag/magscene.cpp"
 extern const char D_002ED680[];     // "winNo >= 0 && winNo < MAX_WINDOW"
 extern const char D_002ED6A8[];     // "theN >= 0 && theN < MAX_WINDOW"
 
-extern "C" void func_00130214(MagLifeWindow *w, int a, int b);
-extern "C" void func_00130230(MagLifeWindow *w, int a, int b, int c);
-extern "C" void func_0012FCA8(MagLifeWindow *w, int a, int b, int c, int d);
 extern "C" void func_0012FD30(MagLifeWindow *w, int a);
 extern "C" void func_0012FD88(MagLifeWindow *w, int a);
 extern "C" void func_0012FDDC(MagLifeWindow *w, int a);
@@ -64,17 +63,11 @@ extern const char D_002ED580[];
 extern "C" void func_00133144(MagScene *self, int theNo, int theID, int theA, int theB, int theC, float theD);
 extern "C" void func_001331F4(MagScene *self, int theNo, int theID, int theA, int theB, int theC, float theD);
 extern "C" void func_0012F790(void *theFader, void *theTexInfo);
-extern "C" void func_0012FC80(void *theFader, float theMagnify, int theA);
 extern "C" void func_0012F518(void *theFader, void *theTexInfo, const char *theName);
-extern "C" void func_0012F7F4(void *theFader, int theA, int theB);
 extern "C" void func_0013F07C(MagScene *self);
 // mw/i3d.h:76 declares func_00219A98 with 2 args for dog/dogtexinfo.cpp:742,
 // while mw/i3d.cpp:178 and mag/magscene.cpp pass 1 arg (pPicture).
 extern "C" void updatePicture(void *thePicture) asm("func_00219A98");
-extern "C" void func_001305EC(MagLifeWindow *w, int a, int b);
-extern "C" void func_0011AF04(void *thePC);
-extern "C" void message__9MagLifePCiiPv(void *thePC, int theA, int theB, void *theC);
-extern "C" void func_0012C9C0(void *thePC);
 
 MagLifeTest::MagLifeTest()
 {
@@ -113,7 +106,6 @@ INCLUDE_RODATA("asm/nonmatchings/mag/magscene", D_002ED4B8);
 extern "C" void func_0012F060(void *, void *);
 extern "C" void func_0012F080(void *);
 extern "C" int func_0012F2F0(void *, DogTexInfo *, int);
-extern "C" void func_0012F824(void *, void *);
 
 struct MagFadeReq24 {
     int m_type;
@@ -218,7 +210,7 @@ extern "C" void func_001311F4(MagScene *self, int *theParam)
             break;
         case 1:
         case 2:
-            func_0012F824(&self->m_tex_fader, req);
+            func_0012F824((MagLifeFadeKeyHole *)&self->m_tex_fader, (MagFadeReq *)req);
             if (self->m_life_man.indexOf(&self->m_tex_fader) < 0) {
                 self->m_life_man.add(&self->m_tex_fader, 0x8003);
             }
@@ -281,21 +273,21 @@ extern "C" void func_00131618(MagScene *arg0, float fparg0)
     arg0->m_unk2AA14 = fparg0;
 }
 
-extern "C" void func_0013164C(MagScene *self)
+extern "C" int func_0013164C(MagScene *self)
 {
     return func_0011AF04(&self->m_pc);
 }
 
 
-extern "C" void func_0013166C(MagScene *self, int theA, int theB)
+extern "C" int func_0013166C(MagScene *self, int theA, int theB)
 {
     return message__9MagLifePCiiPv(&self->m_pc, theA, theB, 0);
 }
 
 
-extern "C" void func_00131690(MagScene *self)
+extern "C" void func_00131690(MagScene *self, int theA, int theB)
 {
-    func_0012C9C0(&self->m_pc);
+    func_0012C9C0(&self->m_pc, theA, theB);
 }
 
 
@@ -416,10 +408,7 @@ struct MagShadowParam {
     float m_v[14];
 };
 extern const MagShadowParam D_002ED538;
-extern "C" int func_00191068(void *, DogTexInfo *);
-extern "C" int func_00190B70(void *, DogTexInfo *);
 extern "C" int func_00191588(S2dMes *, DogTexInfo *);
-extern "C" int func_00176AFC(void *, I3dDraw *, MagScene *);
 void pbookHeapCreate();                  // unk/MnuPBook.cpp
 
 struct MagLife418F0 : public MagLife {
@@ -441,14 +430,14 @@ int MagScene::func_00131B90(I3dDraw *theDraw)
     m_bwn.m_scene = this;
     ((MagLife *)&m_bwn_ctrl)->m_scene = this;
     MagLife *s1 = (MagLife *)&m_unk418C0[0x9A0];
-    func_00191068(s1, &m_tex_info);
+    func_00191068((S2dBg *)s1, &m_tex_info);
     s1->m_mask = 7;
     m_life_man.add(s1, 0x8000);
     MagLife418F0 *s418F0 = (MagLife418F0 *)&m_unk418C0[0x30];
     s418F0->m_unk34 = ((int *)m_unk0290C)[1];
     m_life_man.add(s418F0, 0x8004);
     MagLife *s3 = (MagLife *)&m_unk418C0[0x70];
-    func_00190B70(s3, &m_tex_info);
+    func_00190B70((S2dCineSco *)s3, &m_tex_info);
     s3->m_mask = 7;
     m_life_man.add(s3, 0x8006);
     m_life_man.add(&m_color_fader, 0x8008);
@@ -456,7 +445,7 @@ int MagScene::func_00131B90(I3dDraw *theDraw)
     func_00191588(s4, &m_tex_info);
     s4->m_mask = 7;
     m_life_man.add(s4, 0x800A);
-    func_00176AFC(m_eff_man, theDraw, this);
+    func_00176AFC((EffMan *)m_eff_man, theDraw, this);
     ((S2dMan *)m_s2d_man)->open(theDraw, this);
     BedSubMode *sub = &m_sub_mode;
     sub->m_step = -1;
@@ -472,7 +461,7 @@ void func_00131F6C(void) {
 
 extern "C" void func_00131F74(MagScene *self)
 {
-    func_00176C50(self->m_eff_man);
+    func_00176C50((EffMan *)self->m_eff_man);
     ((S2dMan *)self->m_s2d_man)->close();
     if (self->m_fnt_data) {
         D_006E9800.free(self->m_fnt_data);
@@ -1472,7 +1461,7 @@ extern "C" void func_00134B34(MagScene *self, int winNo, int a, int b)
 #line 2205
     ASSERT_S(winNo >= 0 && winNo < MAX_WINDOW, D_002ED680);
     if (self->m_window[winNo]) {
-        func_00130214(self->m_window[winNo], a, b);
+        func_00130214(self->m_window[winNo], (int *)a, (int *)b);
     }
 }
 
@@ -1482,7 +1471,7 @@ extern "C" void func_00134BB8(MagScene *self, int winNo, int a, int b, int c)
 #line 2215
     ASSERT_S(winNo >= 0 && winNo < MAX_WINDOW, D_002ED680);
     if (self->m_window[winNo]) {
-        func_00130230(self->m_window[winNo], a, b, c);
+        func_00130230(self->m_window[winNo], (int *)a, (int *)b, (int *)c);
     }
 }
 
@@ -1543,7 +1532,7 @@ extern "C" void func_00134E88(MagScene *self, int winNo, int a, int b, int c, in
 #line 2272
     ASSERT_S(winNo >= 0 && winNo < MAX_WINDOW, D_002ED680);
     if (self->m_window[winNo]) {
-        func_0012FCA8(self->m_window[winNo], a, b, c, d);
+        func_0012FCA8(self->m_window[winNo], a, (int *)b, (int *)c, (int *)d);
     }
 }
 
@@ -1633,7 +1622,7 @@ extern "C" void func_00135364(MagScene *self, int winNo, int theA, int theB)
 #line 2395
     ASSERT_S(winNo >= 0 && winNo < MAX_WINDOW, D_002ED680);
     if (self->m_window[winNo]) {
-        func_001305EC(self->m_window[winNo], theA, theB);
+        func_001305EC(self->m_window[winNo], (const char *)theA, theB);
         tag_I3dTexInfo_s *tab = self->m_tex_info.m_tex_info;
         updatePicture(tab[self->m_font_tex[winNo]].pPicture);
     }
@@ -1860,7 +1849,7 @@ extern "C" void func_00135CAC(MagScene *self, const char *theTexName)
     MagLife *fader = &self->m_tex_fader;
     func_0012F518(fader, &self->m_tex_info, theTexName);
     MagLifeManager *man = &self->m_life_man;
-    func_0012F7F4(fader, 5, 0);
+    func_0012F7F4((MagLifeFadeKeyHole *)fader, 5, 0);
     if (man->indexOf(fader) < 0) {
         man->add(fader, 0x8003);
     }
@@ -1871,7 +1860,7 @@ extern "C" void func_00135D58(MagScene *self, float theMagnify, int theA)
 {
 #line 2725
     ASSERT(theMagnify > 0.0f);
-    func_0012FC80(&self->m_tex_fader, theMagnify, theA);
+    func_0012FC80((MagLifeFadeKeyHole *)&self->m_tex_fader, theMagnify, theA);
 }
 
 

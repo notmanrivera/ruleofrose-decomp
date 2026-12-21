@@ -41,7 +41,6 @@ extern const int D_002EAD78[];
 extern const int D_002EAD88[];
 extern "C" int func_0011A028(MagLifePC *);
 extern "C" int func_0011CE50(MagLifePC *);
-extern "C" int func_0011AF04(MagLifePC *);
 extern "C" int func_0011B204(MagLifePC *, float, float);
 
 extern "C" void func_001026B0(int, int, int);

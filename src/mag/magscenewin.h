@@ -26,4 +26,10 @@ int func_0013555C(MagScene *self, int theN, const char *theText);   // width of 
 void func_00135594(MagScene *self, int winNo);
 }
 
+extern "C" int func_0013164C(MagScene *self);
+
+extern "C" int func_0013166C(MagScene *self, int theMsg, int theArg);
+
+extern "C" void func_00131690(MagScene *self, int theA, int theB);
+
 #endif

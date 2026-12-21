@@ -155,7 +155,6 @@ struct MagLifePCModeHug : public MagLifePCMode {
     virtual void init(MagLifePC &thePC);
 };
 
-
 // ============================================================================
 // 2. MagLifePC (aliased as MagPC in maglifepc.cpp)
 // ============================================================================
@@ -358,7 +357,6 @@ struct MagLifePC : public MagLifeControlChara {
 };
 STATIC_ASSERT(sizeof(MagLifePC) == 0x220, MagLifePC_size);
 
-
 // ============================================================================
 // 3. Other Classes & Structs Evidenced in maglifepc.s
 // ============================================================================
@@ -374,5 +372,11 @@ struct MagPCItemData {
     short m_chr_id;                 // +0x1C (size 0x02, filled by func_0011C64C from ObjStat::getChrID)
     short m_unk1E;                  // +0x1E (size 0x02)
 };
+
+extern "C" int func_0011AF04(MagLifePC *self);
+
+extern "C" int message__9MagLifePCiiPv(MagLifePC *self, int theMsg, int theArg, void *theData);
+
+extern "C" void func_0012C9C0(MagLifePC *self, int theA, int theB);
 
 #endif // MAG_MAGLIFEPC_H

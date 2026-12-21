@@ -74,4 +74,12 @@ extern "C" void func_0017756C(EffMan *self, int arg1);
 
 extern "C" void func_0017762C(EffMan *self);
 
+extern "C" void func_00176C50(EffMan *self);
+
+struct I3dDraw;
+class MagScene;
+// EffMan's init: theDraw and theScene become the effects' D_00298E0C and
+// D_00298E08.
+extern "C" int func_00176AFC(EffMan *self, I3dDraw *theDraw, MagScene *theScene);
+
 #endif

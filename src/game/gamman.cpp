@@ -26,6 +26,7 @@
 #include "unk/001D1BEC.h"
 #include "unk/0018BD94.h"
 #include "unk/001BE2CC.h"
+#include "mag/magscenewin.h"
 struct SndMan;
 extern "C" void func_00135B78(MagScene *);
 extern "C" void func_001E1FA4(GamSndMan *);
@@ -154,7 +155,6 @@ extern int D_007B45C0;
 extern "C" void func_001DA130(ACHRstat *, int, int);
 extern "C" void func_001E747C(GamTaskMan *, int *, int);
 extern "C" void func_001E7414(GamTaskMan *, int, int);
-extern "C" void func_0013166C(MagScene *, int, int);
 static inline int &flg3F4_C5A5C(ACHRstat *p) { return p->m_damageFlg[2]; }
 static inline bool chk3F4_C5A5C(ACHRstat *p, unsigned int f) { return (flg3F4_C5A5C(p) & f) != 0; }
 extern char D_002FBB78[];

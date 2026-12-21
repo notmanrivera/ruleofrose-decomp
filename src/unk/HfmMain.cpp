@@ -7,6 +7,7 @@
 #include "snd/sndman.h"
 #include "unk/EffMan.h"
 #include "unk/00166AD0.h"
+#include "mag/magscenewin.h"
 extern "C" int func_00118FEC__9MagSystem(void *sys);
 extern "C" int func_00119090__9MagSystem(void *sys);
 static inline unsigned int HfmInRange(int n, int lo, int hi)
@@ -224,7 +225,6 @@ extern "C" int func_00104394(int, int, int);
 extern "C" float func_001044B8(float, float);
 extern "C" int func_00117FC4__9MagSystemUiiPfT3(void *, unsigned int, int, int, int);
 extern "C" void func_0012A7CC(MagLifeBwnCtrl *);
-extern "C" int func_0013166C(void *, int, int);
 extern "C" void func_001357B0(MagScene *, int, int);
 extern "C" int func_0013F528__8MagScenePii(void *, int *, int);
 extern "C" int func_001442DC(int);

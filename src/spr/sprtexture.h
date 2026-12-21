@@ -22,7 +22,6 @@ class BedPfh;
 class DogTexInfo;
 class FileReader;
 
-
 struct RtcmHeader {
     unsigned char m_magic[8];          // +0x00
     int m_outputSize;                  // +0x08
@@ -121,5 +120,9 @@ int func_00190884(SprTexture *, const unsigned char *, const unsigned char *);
 int func_001908D0(SprTexture *, const RtcmHeader *);
 void *func_00190904(SprTexture *, const RtcmHeader *);
 }
+
+extern "C" int func_00191068(S2dBg *self, DogTexInfo *theTex);
+
+extern "C" int func_00190B70(S2dCineSco *self, DogTexInfo *theTex);
 
 #endif

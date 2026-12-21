@@ -10,6 +10,7 @@
 #include "sdk/stddef.h"
 #include "unk/0020ED9C.h"
 #include "unk/EffMan.h"
+#include "mag/magscenewin.h"
 extern "C" void func_001FAE14(unsigned int, int);
 extern "C" void func_001FB084(unsigned int, int);
 
@@ -44,7 +45,6 @@ extern "C" int func_0010423C(int, int);
 extern "C" int func_0010426C(int, int, int);
 extern "C" int func_00104438(int, int, int, int);
 extern "C" float func_0026CB00(float, float);
-extern "C" void func_00131690(MagScene *, int, int);
 extern "C" void func_001F184C(TskFrameFunc *, int, void *, int);
 extern "C" const int D_002FEEA0[];
 

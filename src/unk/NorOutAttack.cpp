@@ -7,6 +7,7 @@
 #include "mag/magsystem.h"
 #include "unk/TskEnemyMoveClass.h"
 #include "unk/00166AD0.h"
+#include "mag/magscenewin.h"
 struct NorActorSlot {
     unsigned char m_pad[0x2920];
     DogActor m_actor;
@@ -36,7 +37,6 @@ extern "C" float func_001044B8(float, float);
 extern "C" float func_0010A650__8DogActor(void *);
 extern "C" int func_00118FEC__9MagSystem(void *);
 extern "C" int func_00119090__9MagSystem(void *);
-extern "C" int func_0013166C(int, int, int);
 extern "C" int func_001442DC(int);
 extern "C" int func_00144308(int);
 extern "C" int func_00151448(EmyMain *);
@@ -496,9 +496,9 @@ extern "C" void func_0015246C(NorOutAttack *self)
     self->stopVoice();
     self->m_owner->m_unk150 = 0;
     if (self->m_unk50 == 0) {
-        func_0013166C((int)&D_006E9840 + off, 6, 0);
+        func_0013166C((MagScene *)((int)&D_006E9840 + off), 6, 0);
     } else {
-        func_0013166C((int)&D_006E9840 + off, 9, 0);
+        func_0013166C((MagScene *)((int)&D_006E9840 + off), 9, 0);
     }
     func_001694CC(self, 0x5B);
     if (((NorMain *)self->m_owner)->m_unk218 == 0) {
@@ -610,7 +610,7 @@ extern "C" void func_00152748(NorOutAttack *incoming)
         if (active != 0.0f && func_00169BAC(80.0f, 0.7853981633974483f, 1, self->m_targetOid, (ACHRstat *)self->m_objStat)) {
             int motion = (int)&D_006E9840 + 0x12540;
             unsigned int worldFlags = *(unsigned int *)((char *)&D_007812C0 + 0x21F48);
-            if (!(bool)func_0013166C(motion, 22, 0) && !(worldFlags & 0x2000) && (worldFlags & 4)) {
+            if (!(bool)func_0013166C((MagScene *)motion, 22, 0) && !(worldFlags & 0x2000) && (worldFlags & 4)) {
                 int anim;
                 self->m_owner->setThinkEnable(0);
                 func_001D1410(&D_007812C0, (unsigned int)self->m_id, 0x40);
@@ -623,7 +623,7 @@ extern "C" void func_00152748(NorOutAttack *incoming)
                 ((NorMain *)self->m_owner)->m_unk24C = side;
                 if (self->m_unk50 == 0) {
                     self->m_owner->m_unk150 = 3;
-                    func_0013166C(motion, 2, 0);
+                    func_0013166C((MagScene *)motion, 2, 0);
                     func_00167D88(self, self->m_unk68, 60.0f);
                     anim = 0x28;
                     float yaw = (float)((double)self->m_unk74 - 3.14159265358979323846);
@@ -632,7 +632,7 @@ extern "C" void func_00152748(NorOutAttack *incoming)
                     self->m_unk74 = yaw;
                 } else {
                     self->m_owner->m_unk150 = 4;
-                    func_0013166C(motion, 7, 0);
+                    func_0013166C((MagScene *)motion, 7, 0);
                     func_00167D88(self, self->m_unk68, 60.0f);
                     anim = 0x29;
                 }
@@ -759,9 +759,9 @@ extern "C" void func_00152F3C(NorOutAttack *self)
     stack.vec[3] = self->m_unk74;
     base = (int)&D_006E9840;
     s1 = base + 0x12540;
-    if (func_0013166C(s1, 0x15, (int)stack.vec) == 0) {
+    if (func_0013166C((MagScene *)s1, 0x15, (int)stack.vec) == 0) {
         func_00167D88(self, stack.vec, -30.0f);
-        if (func_0013166C(s1, 0x15, (int)stack.vec) == 0) {
+        if (func_0013166C((MagScene *)s1, 0x15, (int)stack.vec) == 0) {
             func_00166C8C(self, stack.vec);
             func_0017C340((void *)(base + 0x9796C), stack.vec, &stack.sp10, 0, 40.0f, 0.0f);
             if (stack.sp14 != 0) {

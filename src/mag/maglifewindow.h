@@ -92,4 +92,18 @@ public:
     MagLifeWindowDebug();
 };
 
+extern "C" void func_00130214(MagLifeWindow *self, int *theX, int *theY);
+
+extern "C" void func_00130230(MagLifeWindow *self, int *theX, int *theY, int *theZ);
+
+extern "C" void func_0012FCA8(MagLifeWindow *self, int theCode, int *theA, int *theB, int *theC);
+
+extern "C" void func_0012FC80(MagLifeFadeKeyHole *self, float theMagnify, int theCount);
+
+extern "C" void func_0012F7F4(MagLifeFadeKeyHole *self, int theMode, int theCount);
+
+extern "C" void func_001305EC(MagLifeWindow *self, const char *theStr, int theA);
+
+extern "C" void func_0012F824(MagLifeFadeKeyHole *self, MagFadeReq *theReq);
+
 #endif

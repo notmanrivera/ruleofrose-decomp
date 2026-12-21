@@ -62,7 +62,6 @@ extern "C" int X_func_001BE524__10FileReaderP11FileReadReqi(int *, EffFileReadRe
 
 extern "C" int func_0016AC84();
 extern "C" void func_0016ADD8();
-extern "C" void func_00176C50(EffMan *);
 extern "C" int func_001776C4(EffMan *);
 extern "C" int func_001779B8(EffMan *);
 extern "C" int func_00177A8C(EffMan *);
@@ -113,9 +112,9 @@ EffMan::~EffMan()
     X_dtor_10FileReader(m_reader, 2);
 }
 
-extern "C" int func_00176AFC(EffMan *self, int arg1, void *arg2)
+extern "C" int func_00176AFC(EffMan *self, I3dDraw *theDraw, MagScene *theScene)
 {
-    self->m_scene = arg2;
+    self->m_scene = theScene;
     self->m_nextIdx = 0;
     self->m_activeCount = 0;
     memset(self->m_ptrs, 0, 0x440);
@@ -126,7 +125,7 @@ extern "C" int func_00176AFC(EffMan *self, int arg1, void *arg2)
     self->m_unk1298 = -1;
     self->m_queueCount = 0;
     D_00298E08 = (MagScene *)self->m_scene;
-    D_00298E0C = arg1;
+    D_00298E0C = (int)theDraw;
     func_0016AC84();
     func_001780C0(self);
     func_0017820C(self, 1, 0, (void *)1);

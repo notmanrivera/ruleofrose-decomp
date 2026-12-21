@@ -22,7 +22,6 @@ int func_0019183C(S2dMes *);
 void heapFree(void *);
 extern "C" {
 int func_00190B60(S2dCineSco *arg0);
-int func_00190B70(S2dCineSco *arg0, DogTexInfo *arg1);
 void func_00190BBC(S2dCineSco *arg0);
 int func_00190BFC(S2dCineSco *arg0);
 int func_00190C44(S2dCineSco *arg0);
@@ -33,7 +32,6 @@ int func_00190D70(S2dCineSco *arg0);
 int func_00190D90(S2dCineSco *arg0, int arg1);
 int func_00190E98(S2dCineSco *arg0, int arg1);
 int func_00191054(S2dBg *arg0);
-int func_00191068(S2dBg *arg0, DogTexInfo *arg1);
 void func_00191098(S2dBg *arg0);
 int func_001910D0(S2dBg *arg0);
 int func_00191124(S2dBg *arg0);
