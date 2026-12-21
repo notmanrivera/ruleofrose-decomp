@@ -79,6 +79,7 @@ extern "C" int func_001C6C28(GamMan *);
 extern "C" void func_001D9044(ObjStat *, int, void *);
 extern "C" void func_001D932C(ObjStat *, int, void *);
 extern "C" void func_001DBC5C(GamMapObj *, int, const float *, float *);
+extern "C" void *func_001F5BDC(int, int, int, int, const char *, float, float);
 
 extern unsigned int D_007A3DD8;
 extern int D_002D8F60;
@@ -2914,7 +2915,11 @@ extern "C" bool func_001DE8AC(GamTrgMan *arg0, const float *arg1, const GamTrgVe
     return false;
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/gamtrg", func_001DEA40);
+extern "C" void func_001DEA40(void)
+{
+    int oid = D_007812C0.m_pc ? D_007812C0.m_pc->m_oid : 0;
+    func_001F5BDC(oid, D_007812C0.m_pcLastMot, -1, 0, 0, 0.016666666f, 32769.0f);
+}
 
 extern "C" void func_001DEAAC(GamTrgMan *arg0)
 {
