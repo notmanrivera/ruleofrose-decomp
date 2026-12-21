@@ -57,7 +57,7 @@ extern int _vt$13NorOutBrownEv;
 extern int _vt$10NorOutCoax;
 extern int _vt$10NorOutTest;
 extern EmyMemFn D_002EFA00;
-extern int D_006FE6A0;
+extern DogActor D_006FE6A0[];
 
 struct NorInitParam {
     unsigned char m_pad00[0x14];
@@ -419,15 +419,8 @@ extern "C" void func_00151508(NorMain *self)
     struct { char pad0[64]; } stack;
     int actorId = ((EmyObjStatView *)self->m_objStat)->m_actorId;
     if (actorId >= 0) {
-        const char *name = "p_hit";
-        char *actor = (char *)&D_006FE6A0 + (actorId * 0x4D0);
-        if (*(void **)(actor + 0x11C) == 0) {
-            ror_assert("dog/dogmodel.h", 0x131, "m_i3r_root");
-        }
-        if (name == 0) {
-            ror_assert("dog/dogmodel.h", 0x131, "p");
-        }
-        int idx = func_0022B3D8(*(void **)(actor + 0x11C), name);
+        DogActor *actor = &D_006FE6A0[actorId];
+        int idx = actor->getNodeIndexByName("p_hit");
         if (idx >= 0) {
             ((NorActorVtbl17 *)actor)->getNodePos(&stack, idx);
         }
