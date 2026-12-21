@@ -2605,7 +2605,87 @@ extern "C" int func_001C7E28(int arg0, int arg1)
     return (int)&D_002B8F50 + ((arg1 & 0xFFFF) << 9);
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/gamman", func_001C7E40);
+extern "C" int func_001C7E40(register GamMan *self, int uid, int quantity)
+{
+    unsigned short itemId = uid;
+    register int present = -1;
+    register int flag PS2_REG("$3") = func_001D83D0(self, 2, itemId, 3);
+    if (flag != present) {
+        register unsigned int index PS2_REG("$4") = (unsigned int)flag >> 5;
+        register unsigned int *words PS2_REG("$5") = D_007B2060->m_words;
+        register int bit PS2_REG("$2") = flag & 31;
+        words[index] |= 1U << bit;
+    }
+
+    int slot = 0;
+    func_001DCD38(self->getUnqMan(), itemId, 4);
+    register unsigned short firstId PS2_REG("$2") = self->m_itemHave.m_begin->m_uid;
+    if (firstId == itemId) {
+        present = 0;
+    } else {
+        do {
+            register GamItem *items PS2_REG("$4") = self->m_itemHave.m_begin;
+            if (itemAt_8AE8(items, slot * sizeof(GamItem))->m_uid == 0xA00) {
+                break;
+            }
+            if (++slot >= 12) {
+                break;
+            }
+            if (itemAt_8AE8(self->m_itemHave.m_begin, slot * sizeof(GamItem))->m_uid == itemId) {
+                present = slot;
+                break;
+            }
+        } while (true);
+    }
+    if (slot == 12) {
+        if (!func_001C8C50(self)) {
+            return 1;
+        }
+    }
+
+    GamItem item;
+    GamUnqMan *unq = self->getUnqMan();
+    item.m_unq = (int)func_001DBFA0(unq, itemId);
+    item.m_uid = itemId;
+    if (func_001DD00C(unq, itemId, 0x20000)) {
+        if (quantity == 0) {
+            if (present == -1) {
+                for (int i = slot; i < 12; ++i) {
+                    register GamItem *base PS2_REG("$2") = self->m_itemHave.m_begin;
+                    register int stride PS2_REG("$3") = i * sizeof(GamItem);
+                    if (itemAt_8AE8(base, stride)->m_uid == itemId) {
+                        present = i;
+                        break;
+                    }
+                }
+                if (present == -1) {
+                    goto addItem;
+                }
+            }
+            GamItemHave *have = self->getItemHavePtr();
+            int offset = present * sizeof(GamItem);
+            itemAt_8AE8(have->m_begin, offset)->m_num++;
+            GamItem *p = itemAt_8AE8(have->m_begin, offset);
+            if (p->m_num >= 100) {
+                p->m_num = 99;
+            }
+            return 0;
+        } else {
+            item.m_oid = func_001C6FE0(self, 2, 5, -1);
+            quantity = quantity >= 100 ? 99 : quantity;
+            item.m_num = quantity;
+            GamItem *dest = itemAt_8AE8(self->m_itemHave.m_begin, slot * sizeof(GamItem));
+            *dest = item;
+            return 0;
+        }
+    }
+addItem:
+    item.m_num = 1;
+    item.m_oid = func_001C6FE0(self, 2, 5, -1);
+    GamItem *dest = itemAt_8AE8(self->getItemHavePtr()->m_begin, slot * sizeof(GamItem));
+    *dest = item;
+    return 0;
+}
 
 // NON_MATCHING: 51/58 differ, 53 edits
 #ifdef NON_MATCHING

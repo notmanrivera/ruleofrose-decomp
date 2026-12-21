@@ -483,7 +483,7 @@ extern "C" void func_001CB5D8(GamMan *self, int kind, void *data);
 extern "C" int func_001D44E4(GamMan *self);
 
 // Called with an item uid and 0 (unk/EventTestTask.cpp, utl/utlgame.cpp).
-extern "C" void func_001C7E40(GamMan *self, int theItemUid, int theFlag);
+extern "C" int func_001C7E40(GamMan *self, int theItemUid, int theFlag);
 
 // 1 + the slot of the held ammo item with the fewest left for the equipped weapon
 // (0xA3E or 0xA43), or 0; *theCount, when given, gets how many slots match.
