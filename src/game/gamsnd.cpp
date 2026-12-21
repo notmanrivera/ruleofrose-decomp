@@ -6,6 +6,7 @@
 #include "sdk/string.h"
 #include "bed/bedmemory.h"
 #include "snd/sndman.h"
+#include "snd/rxmpeg.h"
 #include "ror.h"
 #include "include_asm.h"
 #include "task/cmnitask.h"
@@ -27,18 +28,11 @@ int abs(int);
 int snprintf(char *, unsigned int, const char *, ...);
 int func_001C6C28(GamMan *);
 void func_001DBA3C(GamMapObj *, unsigned int, float *, int);
-int func_0017F5E8(SndMan *, int);
-int func_0017FD58(SndMan *, char *, int, int, int);
-int func_0017FF58(SndMan *, float, int, int, int, int);
-void func_00180078(SndMan *, int, int);
 int func_001800D0(SndMan *, int);
 int func_00180108(SndMan *, int);
 int func_00180168(SndMan *, int);
-void func_001801C8(SndMan *, int);
 int func_001809D8(SndMan *, int, void *, int);
-int func_00180B30(SndMan *, int);
 int func_00180CA8(SndMan *, int);
-int func_00180CE0(SndMan *, int, int, int, float, int);
 int func_00180EA8(SndMan *, int);
 void func_001F8FC0(TskSnd *, unsigned int, GamSndMessage *);
 void func_0023A080(int);

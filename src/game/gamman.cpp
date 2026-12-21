@@ -29,6 +29,7 @@
 #include "mag/magscenewin.h"
 #include "unk/WrdSrv.h"
 #include "msg/msgman.h"
+#include "snd/rxmpeg.h"
 struct SndMan;
 extern "C" void func_00135B78(MagScene *);
 extern "C" void func_001E1FA4(GamSndMan *);
@@ -329,8 +330,6 @@ extern const char D_002FB350[];
 extern int D_006FE04C;
 extern int D_00727BD0;
 extern "C" void func_00163AB8(EmyManager *, int *, int *);
-extern "C" void func_0017F5E8(SndMan *, int);
-extern "C" int func_00180B30(SndMan *, int);
 extern "C" void func_001C0D70(GamMan *);
 extern "C" void func_001C2848(GamMan *, int, int);
 extern "C" int func_001C96C8(GamMan *, unsigned int);

@@ -37,7 +37,6 @@ extern "C" int func_00163B20(EmyManager *, int);
 extern "C" int func_00163B80(EmyManager *, int);
 extern "C" void func_00163BB8(EmyManager *, int);
 extern "C" int func_00164078(EmyManager *, int);
-extern "C" void func_0017F5E8(SndMan *, int);
 extern "C" int func_00182BE8();
 extern "C" int func_00190D90(S2dCineSco *, int);
 extern "C" int func_00190E98(S2dCineSco *, int);

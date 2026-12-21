@@ -137,23 +137,21 @@ extern int D_006E9280;
 extern RxMpegAudioStream D_006E9288[];
 
 static inline int rxBad(const int &n) { return n >= 0x41; }
-static inline int &rxAt(int s, const int &n) { return *(int *)(n * 4 + s + 0x20); }
 
 INCLUDE_ASM("asm/nonmatchings/snd/rxmpeg", func_001809D8);
 
 INCLUDE_ASM("asm/nonmatchings/snd/rxmpeg", func_00180A90);
 
-extern "C" int func_00180B30(int arg0, int n)
+extern "C" int func_00180B30(SndMan *arg0, int n)
 {
-    int s = arg0 + 0xC;
     if (rxBad(n)) {
         return -1;
     }
-    if (rxAt(s, n) < 0) {
+    if (arg0->m_vabHandles[n] < 0) {
         return -1;
     }
-    rxSndXVabClose(rxAt(s, n), 1);
-    rxAt(s, n) = -1;
+    rxSndXVabClose(arg0->m_vabHandles[n], 1);
+    arg0->m_vabHandles[n] = -1;
     return 0;
 }
 
@@ -206,7 +204,7 @@ extern "C" int func_00180CA8(SndMan *arg0, int arg1)
     return -1;
 }
 
-extern "C" int func_00180CE0(SndMan *arg0, int arg1, int arg2, int arg3, int arg4, float fparg0)
+extern "C" int func_00180CE0(SndMan *arg0, int arg1, int arg2, int arg3, float fparg0, int arg4)
 {
     SndSlot *p = func_0017F584(arg0, arg1);
     if (p == 0) {

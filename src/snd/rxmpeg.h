@@ -61,4 +61,10 @@ struct SndSlot;
 extern "C" int func_00180BE4(SndMan *, int, int, int);
 extern "C" int func_00180F44(SndMan *, SndSlot *);
 
+// Closes sound bank theNo (snd/rxmpeg.cpp); -1 if it isn't open.
+extern "C" int func_00180B30(SndMan *theMan, int theNo);
+
+// The same for an MPEG slot (snd/rxmpeg.cpp).
+extern "C" int func_00180CE0(SndMan *theMan, int theHandle, int theLeft, int theRight, float thePitch, int theReverb);
+
 #endif

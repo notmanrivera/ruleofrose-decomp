@@ -81,7 +81,6 @@ extern "C" void func_001F0434(void *, unsigned int, int, int, float, float, floa
 extern "C" void func_001C65E8(GamMan *, int);
 extern "C" int func_001A074C(MnuSub104 *);
 extern "C" void func_001A0684(MnuSub104 *, int);
-extern "C" void func_0017F5E8(SndMan *, int);
 extern "C" void func_00211BE4(ScrMan *, unsigned int, int, int, int);
 extern "C" int func_00213D00(ScrMan *, unsigned int, int);
 extern "C" void func_001CD044(GamMan *, int, int, int, int, int);

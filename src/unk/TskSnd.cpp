@@ -18,9 +18,6 @@ extern int (TskSnd::* const D_002FEA48)(int, int);
 extern GamTaskMan D_007A3D80;
 struct SndMan;
 extern "C" int func_001800D0(SndMan *, int);
-extern "C" void func_001801C8(SndMan *, int);
-extern "C" int func_0017FD58(SndMan *, char *, int, int, int);
-extern "C" void func_00180078(SndMan *, int, int);
 static inline GamSndMan *getSnd(GamMan *g) { return (GamSndMan *)g->m_snd; }
 
 extern "C" void func_001F8FB8(void) {

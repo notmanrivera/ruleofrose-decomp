@@ -6,8 +6,8 @@ dog/dogactor	5	0	0
 dog/dogmotionblend	0	2	0
 dog/dogtexinfo	0	2	0
 emy/emy_main	8	8	0
-game/gamman	2	13	0
-game/gamsnd	4	7	0
+game/gamman	2	12	0
+game/gamsnd	4	0	0
 game/gamtrg	0	12	0
 mag/maglife	1	2	0
 mag/maglifebwn	0	4	0
@@ -35,10 +35,10 @@ mag/magsystem	0	5	0
 mnu/mnuSelectLanguage	0	2	0
 mnu/mnuselect	0	2	0
 mnu/mnusvld	0	3	0
-msg/msgman	0	3	0
+msg/msgman	0	1	0
 mw/i3d	3	0	0
 sequence/sequence	0	5	0
-snd/sndman	0	3	0
+snd/sndman	0	2	0
 spr/sprtexture	0	7	0
 system/sysnowloading	0	4	0
 task/tsk_scene	0	4	0
@@ -91,7 +91,6 @@ unk/TskDamage	1	2	0
 unk/TskEnemyTurn	4	4	0
 unk/TskMsgMan	0	20	0
 unk/TskMtnMove	1	1	0
-unk/TskSnd	0	3	0
 unk/WrdSrv	4	3	0
 unk/mnuBase	2	6	0
 utl/utlbtl	0	4	0

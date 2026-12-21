@@ -5,6 +5,7 @@
 #include "spr/sprtexture.h"
 #include "include_asm.h"
 #include "game/gamsnd.h"
+#include "snd/sndman.h"
 extern "C" void func_00134FA0(MagScene *, int, int);
 extern "C" void func_00135014(MagScene *, int, int);
 extern "C" void func_00134F2C(MagScene *, int, int);
@@ -17,7 +18,6 @@ extern "C" int func_00191E04(S2dMes *, int, int);
 extern "C" int func_00191E58(S2dMes *, int, int);
 extern "C" int func_00191ED0(S2dMes *, int);
 extern "C" int func_00191F98(S2dMes *, int);
-extern "C" void func_001801C8(void *, int);
 extern "C" long long strtol(const char *, int, int);
 extern "C" int func_00183BB8(MsgWin *);
 extern "C" int func_00184A94(MsgWin *);
@@ -236,7 +236,6 @@ extern char *D_002997D0[];
 
 extern const char D_002F7200[];
 extern int *D_007B205C;
-extern int D_007B2580;
 extern MagScene D_006FBD80;
 
 extern MsgNameEnt D_00299738[];
@@ -1513,7 +1512,7 @@ extern "C" int func_00184A94(MsgWin *self)
         }
     }
     if (self->m_id != -1) {
-        int id = func_001800D0((SndMan *)&D_007B2580, self->m_id);
+        int id = func_001800D0(&D_007B2580, self->m_id);
         if (id == -1) {
             self->m_id = id;
         }

@@ -3,6 +3,7 @@
 #include "sndman.h"
 #include "game/gamman.h"
 #include "game/gamsnd.h"
+#include "snd/sndman.h"
 
 int sndConvertId(int);
 void utlStrJoin(char *, int, const char *, const char *);
@@ -53,8 +54,6 @@ void func_0017FAC4(SndMan *, int);
 void func_0017FB00(SndMan *, SndSlot *);
 void func_0017FBA4(SndMan *, SndSlot *);
 void func_0017FC74(SndMan *, SndSlot *);
-int func_0017FD58(SndMan *, const char *, int, int, int);
-int func_001801C8(SndMan *, int);
 int func_00180230(SndMan *, SndSlot *);
 }
 
@@ -564,7 +563,7 @@ extern "C" int func_0017FD58(SndMan *arg0, const char *arg1, int arg2, int arg3,
     return slotId;
 }
 
-extern "C" int func_0017FF58(SndMan *arg0, int arg1, int arg2, int arg3, int arg4, float fparg0)
+extern "C" int func_0017FF58(SndMan *arg0, float fparg0, int arg1, int arg2, int arg3, int arg4)
 {
     SndSlot *p = func_0017F584(arg0, arg1);
     if (p == 0) {
