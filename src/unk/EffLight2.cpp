@@ -949,7 +949,7 @@ extern "C" void func_00174BD8(EffGeneric1 *self, EffUvTrack *track)
 {
     unsigned short num = track->m_numKeys;
     int i = num - 1;
-    EffUvKey *k = (EffUvKey *)((char *)track + (num * 0x10) + 0x18);
+    EffUvKey *k = &track->m_keys[num - 1];   // the last key
     if (i >= 0) {
         for (;;) {
             if (self->m_curFrame >= k->m_frame) {
