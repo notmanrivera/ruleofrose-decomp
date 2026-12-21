@@ -527,4 +527,6 @@ void func_001DB71C(ObjStat *obj, float *pos);              // position
 extern "C" void func_001D890C(ObjStat *obj, float *pos);
 extern "C" void func_001D8964(ObjStat *obj, float *rot);
 
+extern "C" void func_001D89C4(ObjStat *self, float *thePos);
+
 #endif

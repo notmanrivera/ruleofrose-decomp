@@ -254,7 +254,6 @@ extern "C" float func_00167E38(EmyOut *);
 extern "C" int func_001682B0(EmyOut *);
 extern "C" int func_00180EA8(SndMan *, int);
 extern "C" int func_001CC250(void *, int, int, unsigned short, int, int, int);
-extern "C" int func_001D89C4(void *, float *);
 extern "C" int func_001F603C(int, int, int, int, float, float, int);
 extern "C" int func_001FAC60(unsigned int, int, int, int, int, unsigned int, int);
 
@@ -1510,7 +1509,7 @@ extern "C" void func_00146C8C(HfmOutRide *self, float dist)
             func_00166C8C(self, stack.vec);
             func_0017C340(&sys->getScene()->m_sctMap, stack.vec, &stack.sp10, 0, 40.0f, 0.0f);
             if (stack.sp14 != 0) {
-                func_001D89C4((void *)self->m_objStat, stack.vec);
+                func_001D89C4((ObjStat *)self->m_objStat, stack.vec);
             }
         }
     }

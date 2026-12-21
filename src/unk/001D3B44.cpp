@@ -92,7 +92,6 @@ struct Vec2A14 {
     float y;
     float z;
 };
-extern "C" int func_001D89C4(...);
 struct Obj2D00 {
     struct Node {
         Node *m_prev;

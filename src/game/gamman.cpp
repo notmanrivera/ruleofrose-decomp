@@ -279,7 +279,6 @@ extern "C" void func_0013D52C(MagScene *, float);
 extern "C" void func_00162B68(EmyManager *, int, int, int, int, int, const float *, float);
 extern "C" unsigned int func_00162C2C(void *, unsigned short, unsigned short, ACHRstat *, unsigned int, int, const float *, unsigned int, int);
 extern "C" int func_001C8604(GamMan *, int *);
-extern "C" void func_001D89C4(ObjStat *, float *);
 extern "C" void func_001DB7CC(ObjStat *, float *);
 extern "C" int func_001D84B0(GamMan *);
 extern "C" int func_001D84A8(GamMan *);

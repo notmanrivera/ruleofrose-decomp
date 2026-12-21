@@ -220,7 +220,6 @@ extern "C" int func_00150804(ClrOutAtk *, unsigned int);
 extern "C" int func_00150A1C(ClrOutAtk *, int);
 extern "C" int func_00166F50(EmyOut *, int, float);
 extern "C" void func_001680A0(EmyOut *, int, int);
-extern "C" void func_001D89C4(void *, float *);
 extern "C" void func_001D8A8C(void *, float *);
 extern "C" float func_0026CB00(float, float);
 
@@ -265,7 +264,7 @@ extern "C" void ClrMain__vfunc_07(ClrMain *self)
     self->m_unk26C = func_0010423C(0x5A, 0xD2);
     func_001D890C((ObjStat *)self->m_objStat, self->m_pos);
     self->m_pos[1] = -52.652984619140625f;
-    func_001D89C4(self->m_objStat, self->m_pos);
+    func_001D89C4((ObjStat *)self->m_objStat, self->m_pos);
 
     out = (EmyOut *)__builtin_new(0x100);
     __6EmyOutiPvP7EmyMain(out, self->m_id, self->m_objStat, self);
@@ -712,7 +711,7 @@ extern "C" int func_0014E850(ClrOutUp *self, int reset)
             self->m_timer = 0.0f;
             ret = 1;
         }
-        func_001D89C4((void *)self->m_objStat, self->m_pos);
+        func_001D89C4((ObjStat *)self->m_objStat, self->m_pos);
         break;
     case 2:
         if ((int)self->m_timer % 3 == 0) {
@@ -825,7 +824,7 @@ extern "C" int func_0014ED10(ClrOutDeathUp *self, int reset)
             self->m_step = 2;
             ret = 1;
         }
-        func_001D89C4((void *)self->m_objStat, self->m_pos);
+        func_001D89C4((ObjStat *)self->m_objStat, self->m_pos);
         break;
     case 2:
         self->m_step = 9999;
@@ -882,7 +881,7 @@ extern "C" int ClrOutMove__vfunc_03(ClrOutMove *self)
                 self->m_pos[2] = 340.0f;
             }
         }
-        func_001D89C4((void *)self->m_objStat, self->m_pos);
+        func_001D89C4((ObjStat *)self->m_objStat, self->m_pos);
         self->m_rot[1] = 0.0f;
         func_001D8A8C((void *)self->m_objStat, self->m_rot);
         func_0014F23C(self, 1);
@@ -1018,7 +1017,7 @@ extern "C" int func_0014F360(ClrOutMove *self, int reset)
             self->m_step = 2;
             self->m_timer = 0.0f;
         }
-        func_001D89C4((void *)self->m_objStat, self->m_pos);
+        func_001D89C4((ObjStat *)self->m_objStat, self->m_pos);
         if (self->m_hit0 == 0) {
             register unsigned int pcOid PS2_REG("$5") = D_007812C0.getPCPtr() ? D_007812C0.getPCPtr()->getOID() : 0;
             unsigned int target = pcOid;

@@ -18,7 +18,6 @@ static inline DogActor *NorGetActor(int base, int idx)
     return &((NorActorSlot *)(idx * 0x4D0 + base))->m_actor;
 }
 extern "C" int func_001513EC(EmyMain *);
-extern "C" void func_001D89C4(void *, float *);
 extern const int D_002EFA60[];
 extern int *D_00298DD8[];
 
@@ -64,7 +63,7 @@ extern "C" float func_00167E38(EmyOut *);
 extern "C" int func_001680A0(EmyOut *, int, int);
 extern "C" int func_001682B0(EmyOut *);
 extern "C" int func_0017C340(void *, void *, void *, int, float, float);
-extern "C" float func_001D7DE4(void *, void *);
+extern "C" float func_001D7DE4(GamMan *, float *);
 extern "C" int func_001FAC60(unsigned int, int, int, int, int, unsigned int, int);
 
 static inline void NorInc(int *p) { (*p)++; }
@@ -765,10 +764,10 @@ extern "C" void func_00152F3C(NorOutAttack *self)
             func_00166C8C(self, stack.vec);
             func_0017C340((void *)(base + 0x9796C), stack.vec, &stack.sp10, 0, 40.0f, 0.0f);
             if (stack.sp14 != 0) {
-                func_001D89C4((void *)self->m_objStat, stack.vec);
+                func_001D89C4((ObjStat *)self->m_objStat, stack.vec);
             }
         } else {
-            func_001D89C4((void *)self->m_objStat, stack.vec);
+            func_001D89C4((ObjStat *)self->m_objStat, stack.vec);
         }
     }
 }

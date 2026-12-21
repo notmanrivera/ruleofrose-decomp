@@ -24,7 +24,6 @@ extern int D_007A3D80;
 extern char D_006FBD80[];
 extern char D_002F19E0[],D_002F19F0[],D_002F1A00[],D_002F1A10[];
 extern char D_002F1C10[],D_002F1C18[];
-extern "C" void func_001D89C4(ObjStat *, float *);
 extern "C" void func_001D8A8C(ObjStat *, float *);
 extern "C" int func_001E7D7C(void *, int);
 extern "C" void func_001DA07C(ACHRstat *);

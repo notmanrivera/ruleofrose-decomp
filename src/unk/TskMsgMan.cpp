@@ -105,7 +105,6 @@ extern "C" float func_001333E4(MagScene *, int, int);
 extern "C" void func_001331F4(MagScene *, int, int, int, int, int, float);
 extern "C" int func_001D8B5C(ObjStat *, float *);
 extern "C" int func_001D8ADC(ObjStat *, float *);
-extern "C" void func_001D89C4(ObjStat *, float *);
 extern "C" void func_001D8B9C(ObjStat *, float *);
 extern "C" float func_00217F10(float, float);
 extern "C" void func_001F61EC(unsigned int);

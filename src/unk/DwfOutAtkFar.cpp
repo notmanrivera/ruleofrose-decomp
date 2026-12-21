@@ -9,7 +9,6 @@
 #include "snd/sndman.h"
 #include "unk/00166AD0.h"
 extern float D_002F1090[];
-extern "C" void func_001D89C4(ObjStat *, float *);
 struct EmyOutView;
 extern GamTaskMan D_007A3D80;
 extern "C" void func_00160998(DwfOutAtkFar *, int *);

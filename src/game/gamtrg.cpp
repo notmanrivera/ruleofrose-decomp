@@ -84,7 +84,6 @@ extern "C" float func_001D817C(void *, int *, float *, int);
 extern "C" int func_001C6C28(GamMan *);
 extern "C" void func_001DA07C(ACHRstat *);
 extern "C" GamTrgMapInfo *func_0017EA44(void *, int);
-extern "C" void func_001D89C4(ObjStat *, float *);
 extern "C" int *func_001D8064(void *, float *, int *, int);
 extern "C" void func_0017EB3C(void *, void *, int, int);
 extern "C" void func_0017EBAC(void *, void *, int, int);

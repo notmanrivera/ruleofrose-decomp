@@ -33,7 +33,6 @@ extern int D_002F1748[];
 extern int D_002F1750[];
 extern "C" int func_00144244();
 extern "C" void func_001DA740(void *, int, ...);
-extern "C" void func_001D89C4(void *, float *);
 extern "C" void func_001D23F8(GamMan *, int, int);
 extern "C" void func_00162B50(EmyManager *, int);
 extern "C" void func_001F5680(int, unsigned int);
@@ -141,7 +140,7 @@ extern "C" int func_00165074(EmyMain *self, float angle)
     case 4:
         func_001D890C((ObjStat *)self->m_objStat, pos);
         pos[1] += 0.5f;
-        func_001D89C4(self->m_objStat, pos);
+        func_001D89C4((ObjStat *)self->m_objStat, pos);
         self->m_unk1D2++;
         if (self->m_unk1D2 >= 0x1AU) {
             func_001D23F8(&D_007812C0, self->m_id, 1);
