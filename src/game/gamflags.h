@@ -32,6 +32,8 @@ struct MagGameState {
     unsigned char m_unk5D4[0x78];   // +0x5D4..+0x64B
     int m_unk64C;                   // +0x64C: NorOutAttack and NorMain set these two
     int m_unk650;                   // +0x650
+    unsigned char m_unk654[0x134];  // +0x654..+0x787
+    int m_effId;                    // +0x788: ClrMain takes its effect id from here
 };
 
 // D_007B205C is ScrMan D_007A4440's m_varBufA (+0xDC1C), the script work

@@ -5,6 +5,7 @@
 #include "sdk/string.h"
 #include "game/gamtrg.h"
 #include "game/gamman.h"
+#include "game/gamflags.h"
 #include "mag/magscene.h"
 #include "game/gamsnd.h"
 #include "snd/sndman.h"
@@ -161,11 +162,6 @@ struct ClrMainVtbl {
     virtual int v2();
 };
 
-struct ClrGlobal7B205C {
-    unsigned char m_pad00[0x788];
-    int m_effId;                        // +0x788
-};
-
 struct ClrEffParamA {
     int m_kind;                         // +0x00
     int m_unk04;                        // +0x04
@@ -202,10 +198,9 @@ extern int _vt$13ClrOutDeathUp;
 extern int _vt$10ClrOutMove;
 extern int _vt$9ClrOutAtk;
 
-extern char D_006FBD80[];
-extern char D_006FE6A0[];
+extern MagScene D_006FBD80;
+extern DogActor D_006FE6A0[];
 extern int D_00724EA0[];
-extern ClrGlobal7B205C *D_007B205C;
 extern GamTaskMan D_007A3D80;
 
 extern "C" void X_dtor_7EmyMain(void *, int) asm("_$_7EmyMain");
@@ -219,7 +214,7 @@ extern "C" void func_00150290(ClrOutAtk *);
 extern "C" int func_00150804(ClrOutAtk *, unsigned int);
 extern "C" int func_00150A1C(ClrOutAtk *, int);
 extern "C" int func_00166F50(EmyOut *, int, float);
-extern "C" void func_001D8A8C(void *, float *);
+extern "C" void func_001D8A8C(ObjStat *, float *);   // game/gamtrg.cpp
 extern "C" float func_0026CB00(float, float);
 
 extern "C" int func_0014E2EC(ClrMain *self);
@@ -882,7 +877,7 @@ extern "C" int ClrOutMove__vfunc_03(ClrOutMove *self)
         }
         func_001D89C4((ObjStat *)self->m_objStat, self->m_pos);
         self->m_rot[1] = 0.0f;
-        func_001D8A8C((void *)self->m_objStat, self->m_rot);
+        func_001D8A8C((ObjStat *)self->m_objStat, self->m_rot);
         func_0014F23C(self, 1);
         self->m_waitTimer = func_0010423C(0x3C, 0x96);
         ((ClrMain *)self->m_owner)->m_phase = 1;
@@ -960,7 +955,7 @@ extern "C" int func_0014F23C(ClrOutMove *self, int)
         yaw = (float)((double)yaw - 6.28318530717958647692);
     }
     rot[1] = yaw;
-    func_001D8A8C((void *)self->m_objStat, rot);
+    func_001D8A8C((ObjStat *)self->m_objStat, rot);
     return 0;
 }
 
@@ -1060,7 +1055,7 @@ extern "C" void func_0014F72C(ClrOutMove *self)
     ClrEffParamA param0;
     ClrEffParamC param1;
     int off = 0x837E0;
-    char *effMgr = D_006FBD80 + off;
+    char *effMgr = (char *)&D_006FBD80 + off;
     float one = 1.0f;
     float half = 0.5f;
 
@@ -1201,7 +1196,7 @@ extern "C" int ClrOutAtk__vfunc_03(ClrOutAtk *self)
         break;
     case 5: {
         float rot[4];
-        DogActor *actor = &((DogActor *)D_006FE6A0)[func_001CBE38(&D_007812C0, self->m_id)];
+        DogActor *actor = &D_006FE6A0[func_001CBE38(&D_007812C0, self->m_id)];
         rot[0] = rot[2] = 0.0f;
         rot[1] = func_0010A650__8DogActor(actor);
         float yaw = rot[1] + self->m_yawSpeed;
@@ -1212,7 +1207,7 @@ extern "C" int ClrOutAtk__vfunc_03(ClrOutAtk *self)
             yaw = (float)((double)yaw - 6.28318530717958647692);
         }
         rot[1] = yaw;
-        func_001D8A8C((void *)self->m_objStat, rot);
+        func_001D8A8C((ObjStat *)self->m_objStat, rot);
         self->m_unk18C++;
         self->m_owner->setThinkEnable(0);
         func_001D10D0(&D_007812C0, self->m_id, 0x400);
@@ -1409,7 +1404,7 @@ extern "C" void func_00150290(ClrOutAtk *self)
         D_00298DD0 = 0;
     }
 
-    MagScene *scene = (MagScene *)D_006FBD80;
+    MagScene *scene = &D_006FBD80;
     DogActor *actor = scene->getActor(actorId);
     int node = actor->getNodeIndexByName("p_eff");
     if (node >= 0) {
@@ -1441,7 +1436,7 @@ extern "C" void func_00150290(ClrOutAtk *self)
     }
 
     if (D_00298DD0 == 1 || D_00298DD0 == 4 || D_00298DD0 == 7) {
-        int node2 = ((MagScene *)D_006FBD80)->getActor(actorId)->getNodeIndexByName("p_gero3");
+        int node2 = (&D_006FBD80)->getActor(actorId)->getNodeIndexByName("p_gero3");
         if (node2 >= 0) {
             float y = -3.0f;
             float g = 1.0f;
@@ -1462,7 +1457,7 @@ extern "C" void func_00150290(ClrOutAtk *self)
             param1.m_col[3] = 0.5f;
             param1.m_unk1C = 100.0f;
             param1.m_dur = 0xC8;
-            func_00176CC8(((MagScene *)D_006FBD80)->getEffMan(), (Eff0Arg *)&param1);
+            func_00176CC8((&D_006FBD80)->getEffMan(), (Eff0Arg *)&param1);
             func_0014E3D0((ClrMain *)self->m_owner, param1.m_pos, param1.m_unk08, param1.m_dur, 0, 80.0f);
         }
     }
@@ -1476,7 +1471,7 @@ extern "C" int func_001506A0(ClrOutAtk *self)
     float yaw;
     register int ret PS2_REG("$2");
 
-    actor = D_006FE6A0 + func_001CBE38(&D_007812C0, self->m_id) * 0x4D0;
+    actor = (char *)&D_006FE6A0[func_001CBE38(&D_007812C0, self->m_id)];
     func_00166B74(self, selfPos);
     func_0016A6B4(targetPos);
     yaw = func_0026CB00(targetPos[0] - selfPos[0], targetPos[2] - selfPos[2]);
@@ -1501,7 +1496,7 @@ static inline void ClrGetBonePos(unsigned int id, const char *name, float *out)
 {
     float mat[4][4];
     int idx = func_001CBE38(&D_007812C0, id);
-    MagScene *scene = (MagScene *)D_006FBD80;
+    MagScene *scene = &D_006FBD80;
     DogActor *actor = scene->getActor(idx);
     actor->vfunc17(mat, actor->getNodeIndexByName(name));
     out[0] = mat[3][0];
