@@ -3,7 +3,10 @@
 #ifndef UTL_UTLFIND_H
 #define UTL_UTLFIND_H
 
+#include "dog/dogentity.h"
+
 class ObjStat;
+class FCHRstat;
 
 // Up to 4 objects to find, by UID (ObjStat::getUID).
 struct UtlFind {
@@ -22,5 +25,17 @@ void utlFindSet(UtlFind *theFind, int theKey, int theFlag);
 int utlFindIsTarget(UtlFind *theFind, int theX);
 ObjStat *utlFindFirst(UtlFind *theFind);
 ObjStat *utlFindNearest(UtlFind *theFind, float *thePos, int theArea);
+
+// One object func_00102DC0 found (utl/utlgame.cpp).
+struct UtlFindInfo {
+    DogVector m_pos;                    // +0x00
+    int m_oid;                          // +0x10
+    int m_uid;                          // +0x14
+    float m_ang;                        // +0x18
+    FCHRstat *m_obj;                    // +0x1C
+    int m_state;                        // +0x20
+};
+
+extern "C" int func_00102DC0(UtlFindInfo *theOut, int theA, int theB, const float *thePos);
 
 #endif

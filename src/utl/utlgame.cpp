@@ -14,6 +14,7 @@ extern const char D_002E5728[];
 #include "game/gamman.h"
 #include "game/gamtrg.h"
 #include "dog/dogentity.h"
+#include "utl/utlfind.h"
 #ifdef NON_MATCHING
 // The drafts below use MagScene; the compiled code does not, and this header
 // pulls the whole mag/ chain in (maglifebwn.h), whose text moves
@@ -25,14 +26,6 @@ struct Vec4_2DC0 {
     float x, y, z, w;
     Vec4_2DC0() { x = y = z = 0.0f; w = 1.0f; }
 } __attribute__((aligned(16)));
-struct UtlFindInfo {
-    float m_pos[4];         // +0x00
-    int m_oid;              // +0x10
-    int m_uid;              // +0x14
-    float m_ang;            // +0x18
-    FCHRstat *m_obj;        // +0x1C
-    int m_state;            // +0x20
-};
 extern char D_002E5884;
 extern char D_002E5888;
 extern "C" int func_001C9920(GamMan *, int, int, void *, void *);
@@ -389,7 +382,7 @@ extern "C" int func_00102DC0(UtlFindInfo *theOut, int theA, int theB, const floa
             continue;
         }
         best = dist;
-        *(u_long128 *)theOut->m_pos = *(u_long128 *)pp;
+        *(u_long128 *)&theOut->m_pos = *(u_long128 *)pp;
         float rot[4];
         (*it)->getRotParam(rot);
         theOut->m_ang = rot[1];

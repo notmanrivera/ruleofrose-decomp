@@ -6,16 +6,6 @@
 #include "dog/dogactor.h"
 #include "unk/WrdSrv.h"
 
-#ifdef NON_MATCHING
-struct UtlFindInfo {
-    DogVector m_pos;
-    int m_oid;
-    int m_uid;
-    float m_ang;
-    void *m_obj;
-    int m_state;
-};
-#endif
 extern const int D_002EBE10[];
 void vecNormalize(float *);
 extern const char D_002EC320[];
@@ -573,7 +563,6 @@ INCLUDE_RODATA("asm/nonmatchings/mag/maglifebwnctrl", D_002EBE60);
 extern "C" int func_001034B8();
 extern "C" void func_0017EB3C(WrdSrv *, float *, int, const float *);
 extern "C" int func_0017EC1C(WrdSrv *, int, int, WrdRoomPath *);
-extern "C" int func_00102DC0(UtlFindInfo *, int, int, const float *);
 extern "C" void init__22MagLifeBwnCtrlModeFindR14MagLifeBwnCtrl(MagLifeBwnCtrlModeFind *arg0, MagLifeBwnCtrl *arg1)
 {
     arg1->m_unk78 = 1;
