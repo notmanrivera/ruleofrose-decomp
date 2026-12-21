@@ -148,16 +148,16 @@ extern "C" char *S5070_find(const char *, const char *) asm("strstr");
 extern "C" unsigned int S5070_len(const char *) asm("strlen");
 extern "C" char *S5070_copy(char *, const char *) asm("strcpy");
 extern "C" char *S5070_ncopy(char *, const char *, unsigned int) asm("strncpy");
-extern "C" void func_001A5070(int arg0, char *arg1, char *arg2, int arg3, int arg4, int arg5, int arg6)
+extern "C" void func_001A5070(MnuDlg *arg0, char *arg1, char *arg2, int arg3, int arg4, int arg5, int arg6)
 {
-    if (M2C_FIELD(arg0, int *, 0) && M2C_FIELD(arg0, int *, 0x7D8) != 1) {
-        M2C_FIELD(arg0, int *, 0x7D8) = 1;
-        M2C_FIELD(arg0, int *, 0x7D4) = -1;
-        M2C_FIELD(arg0, int *, 0x7DC) = arg3;
-        M2C_FIELD(arg0, int *, 0x7E0) = arg4;
-        M2C_FIELD(arg0, int *, 0x7E4) = arg5;
-        M2C_FIELD(arg0, int *, 0x7E8) = arg6;
-        { char *p = arg1; char **slots = (char **)(arg0 + 0x7F4); int n = 0;
+    if (arg0->m_open && arg0->m_active != 1) {
+        arg0->m_active = 1;
+        arg0->m_result = -1;
+        arg0->m_arg3 = arg3;
+        arg0->m_arg4 = arg4;
+        arg0->m_arg5 = arg5;
+        arg0->m_arg6 = arg6;
+        { char *p = arg1; char **slots = arg0->m_titleLines; int n = 0;
         while (*p) {
             char *a = S5070_find(p, D_002F9118);
             char *b = S5070_find(p, D_002F9120);
@@ -190,9 +190,9 @@ extern "C" void func_001A5070(int arg0, char *arg1, char *arg2, int arg3, int ar
                 }
             }
         }
-        M2C_FIELD(arg0, int *, 0x20) = n; }
+        arg0->m_max[0] = n; }
 
-        { char *p = arg2; char **slots = (char **)(arg0 + 0x834); int n = 0;
+        { char *p = arg2; char **slots = arg0->m_bodyLines; int n = 0;
         while (*p) {
             char *a = S5070_find(p, D_002F9118);
             char *b = S5070_find(p, D_002F9120);
@@ -225,7 +225,7 @@ extern "C" void func_001A5070(int arg0, char *arg1, char *arg2, int arg3, int ar
                 }
             }
         }
-        M2C_FIELD(arg0, int *, 0x24) = n; }
+        arg0->m_max[1] = n; }
     }
 }
 #else
