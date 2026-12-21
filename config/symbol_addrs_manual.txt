@@ -2004,3 +2004,5 @@ __6WrdSrv = 0x0017E540; // type:func size:0x24
 __6MnuMap = 0x001947A4; // type:func size:0xB4
 // constructors with no arguments: each stores its class's own vtable (Duet 2026-12)
 __9GamSndMan = 0x001E0DF0; // type:func size:0xC8
+// constructors with no arguments: each stores its class's own vtable (Duet 2026-12)
+__12VoiceManager = 0x001F73D4; // type:func size:0x14

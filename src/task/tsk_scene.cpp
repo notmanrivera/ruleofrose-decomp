@@ -160,7 +160,7 @@ extern "C" void func_001F7D54(ScenePlay *self, int arg1)
     self->m_vtable = _vt$9ScenePlay;
     __14DisplayMessage(&self->m_displayMessage);
     __9SeManager(&self->m_seManager);
-    func_001F73D4(&self->m_voiceManager);
+    __12VoiceManager(&self->m_voiceManager);
     self->init();
     self->m_unk3C = arg1;
     self->m_unk30 = 0;

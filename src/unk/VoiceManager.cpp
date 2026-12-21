@@ -102,7 +102,7 @@ extern "C" void func_001F7338(SeManager *self, int arg1, int arg2)
     }
 }
 
-extern "C" void func_001F73D4(VoiceManager *self)
+extern "C" void __12VoiceManager(VoiceManager *self)
 {
     self->m_timer = 0;
     self->m_vtable = &_vt$12VoiceManager;

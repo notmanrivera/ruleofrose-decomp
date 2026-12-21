@@ -3,7 +3,7 @@
 // One voice at a time: func_001F7444 (unk/VoiceManager.cpp) starts it at an
 // actor, func_001F7570 (task/tsk_scene.cpp) with a volume and pan, and
 // func_001F7610 counts m_timer down each frame. ScenePlay keeps one at +0x548.
-// The functions before func_001F73D4 in unk/VoiceManager.cpp take a SeManager
+// The functions before __12VoiceManager in unk/VoiceManager.cpp take a SeManager
 // (unk/SeManager.h), not this.
 #ifndef UNK_VOICEMANAGER_H
 #define UNK_VOICEMANAGER_H
@@ -19,7 +19,7 @@ struct VoiceManager {
 STATIC_ASSERT(sizeof(VoiceManager) == 0x10, VoiceManager_size);
 
 extern "C" {
-void func_001F73D4(VoiceManager *self);                         // constructor
+void __12VoiceManager(VoiceManager *self);                      // constructor
 void VoiceManager__vfunc_01(VoiceManager *self, int theFlags);  // destructor
 void func_001F7444(VoiceManager *self, int theId, int theActor, int theTimer);
 void func_001F7570(VoiceManager *self, int theId, int theVol, int thePan, int theTimer);
