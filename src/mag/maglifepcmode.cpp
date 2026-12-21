@@ -48,7 +48,7 @@ extern "C" void func_0011BE00(MagLifePC *);
 extern "C" void func_0011D06C(MagLifePC *);
 extern "C" void func_0011DF7C(MagLifePC *);
 extern "C" void func_0011DFD0(MagLifePC *);
-extern "C" void func_0011EE00(MagLifePC *, int);
+extern "C" void func_0011EE00(MagLifePC *, DogVector *, float, float);   // mag/maglifepcmove.cpp
 extern "C" int func_0012C31C(MagLifePC *, int);
 extern "C" void ror_assert(const char *, int, const char *);
 extern const char D_002EAD28[];
@@ -56,7 +56,7 @@ extern const char D_002EAD60[];
 
 extern "C" void func_00120788(MagLifePCMode *arg0, MagLifePC *arg1, DogVector *arg2, float arg3, float arg4)
 {
-    func_0011EE00(arg1, (int)arg2);
+    func_0011EE00(arg1, arg2, arg3, arg4);
 }
 
 extern "C" void func_001207A8(MagLifePCMode *arg0, MagLifePC *arg1)
