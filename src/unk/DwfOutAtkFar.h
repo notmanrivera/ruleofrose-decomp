@@ -4,12 +4,6 @@
 #include "emy/emy.h"
 #include "game/gamflags.h"
 
-struct DwfGameStateView : public MagGameState {
-    unsigned char m_pad198[0x434];      // +0x198..+0x5CB
-    int m_unk5CC;                       // +0x5CC
-    int m_unk5D0;                       // +0x5D0
-};
-
 struct DwfOutAtkFar : public EmyOut {
     int m_unk38;                        // +0x38
     int m_unk3C;                        // +0x3C

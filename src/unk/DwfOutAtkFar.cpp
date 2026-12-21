@@ -245,7 +245,7 @@ void DwfOutStared::exit()
 void DwfOutWin::enter()
 {
     DwfOutWin *self = this;
-    if (((DwfGameStateView *)D_007B205C)->m_unk5CC != 0) {
+    if (D_007B205C->m_unk5CC != 0) {
         func_001687BC(self, 0x44, 0);
         func_00166EB4(self, 0x64);
         self->m_unk38 = 0;
@@ -263,7 +263,7 @@ void DwfOutWin::enter()
 int DwfOutWin::exec()
 {
     DwfOutWin *self = this;
-    if (((DwfGameStateView *)D_007B205C)->m_unk5CC != 0) {
+    if (D_007B205C->m_unk5CC != 0) {
         func_00160E44(self);
     } else {
         func_00160D94(self);
@@ -312,7 +312,7 @@ extern "C" void func_00160E44(DwfOutWin *self)
     int val;
     switch (self->m_step) {
     case 0:
-        if (((DwfGameStateView *)D_007B205C)->m_unk5D0 != 0 || self->m_owner->m_unk14 != 0) {
+        if (D_007B205C->m_unk5D0 != 0 || self->m_owner->m_unk14 != 0) {
             func_001687BC(self, 8, 0);
             self->m_step = 1;
         } else if (!DwfAnimDone(&D_007812C0, self)) {

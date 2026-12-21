@@ -5,32 +5,18 @@
 #include "game/gamtrg.h"
 #include "game/gamman.h"
 #include "mag/magsystem.h"
+#include "sdk/stddef.h"
 #include "unk/TskEnemyMoveClass.h"
 #include "unk/00166AD0.h"
 #include "mag/magscenewin.h"
 #include "game/gamsnd.h"
+#include "game/gamflags.h"
 #include "unk/WrdSrv.h"
 #include "unk/MagLifeWindowDebug.h"
-struct NorActorSlot {
-    unsigned char m_pad[0x2920];
-    DogActor m_actor;
-};
-static inline DogActor *NorGetActor(int base, int idx)
-{
-    return &((NorActorSlot *)(idx * 0x4D0 + base))->m_actor;
-}
-extern "C" int func_001513EC(EmyMain *);
 extern const int D_002EFA60[];
 extern int *D_00298DD8[];
 
-struct NorGlobalB {
-    unsigned char m_pad00[0x64C];
-    int m_unk64C;                       // +0x64C
-    int m_unk650;                       // +0x650
-};
-
-extern int D_006FBD80;
-extern NorGlobalB *D_007B205C;
+extern MagScene D_006FBD80;
 
 extern "C" int func_0010423C(int, int);
 extern "C" int func_00104394(int, int, int);
@@ -39,7 +25,6 @@ extern "C" float func_0010A650__8DogActor(void *);
 extern "C" int func_00118FEC__9MagSystem(void *);
 extern "C" int func_00119090__9MagSystem(void *);
 extern "C" int func_001442DC(int);
-extern "C" int func_00151448(EmyMain *);
 extern "C" void func_001517E0(NorOutAttack *);
 extern "C" void func_0015195C(NorOutAttack *);
 extern "C" int func_001519B8(NorOutAttack *);
@@ -340,7 +325,7 @@ extern "C" int func_00151D4C(NorOutAttack *self, unsigned int target)
 
     const char *name1 = "Bip01 Spine1";
     int idx1 = func_001CBE38(&D_007812C0, target);
-    DogActor *targetActor = NorGetActor((int)&D_006FBD80, idx1);
+    DogActor *targetActor = D_006FBD80.getActor(idx1);
     targetActor->vfunc17(mat, targetActor->getNodeIndexByName(name1));
     float *p2 = pos2;
     pos1[0] = mat[3][0];
@@ -349,7 +334,7 @@ extern "C" int func_00151D4C(NorOutAttack *self, unsigned int target)
 
     const char *name2 = "p_hit";
     int idx2 = func_001CBE38(&D_007812C0, (unsigned int)self->m_id);
-    DogActor *selfActor = NorGetActor((int)&D_006FBD80, idx2);
+    DogActor *selfActor = D_006FBD80.getActor(idx2);
     selfActor->vfunc17(mat, selfActor->getNodeIndexByName(name2));
     p2[0] = mat[3][0];
     p2[1] = mat[3][1];
@@ -489,7 +474,7 @@ extern "C" int func_001520CC(NorOutAttack *self)
 
 extern "C" void func_0015246C(NorOutAttack *self)
 {
-    int off = 0x12540;
+    int off = offsetof(MagSystem, m_scene);
     self->stopVoice();
     self->m_owner->m_unk150 = 0;
     if (self->m_unk50 == 0) {
@@ -605,7 +590,7 @@ extern "C" void func_00152748(NorOutAttack *incoming)
     if (!NorAnimDone(&D_007812C0, self)) {
         float active = (float)NorInRange(self->m_unk48, 21, 25);
         if (active != 0.0f && func_00169BAC(80.0f, 0.7853981633974483f, 1, self->m_targetOid, (ACHRstat *)self->m_objStat)) {
-            int motion = (int)&D_006E9840 + 0x12540;
+            int motion = (int)&D_006E9840 + offsetof(MagSystem, m_scene);
             unsigned int worldFlags = *(unsigned int *)((char *)&D_007812C0 + 0x21F48);
             if (!(bool)func_0013166C((MagScene *)motion, 22, 0) && !(worldFlags & 0x2000) && (worldFlags & 4)) {
                 int anim;
@@ -755,7 +740,7 @@ extern "C" void func_00152F3C(NorOutAttack *self)
     func_00166B74(self, stack.vec);
     stack.vec[3] = self->m_unk74;
     base = (int)&D_006E9840;
-    s1 = base + 0x12540;
+    s1 = (int)&((MagSystem *)base)->m_scene;
     if (func_0013166C((MagScene *)s1, 0x15, (int)stack.vec) == 0) {
         func_00167D88(self, stack.vec, -30.0f);
         if (func_0013166C((MagScene *)s1, 0x15, (int)stack.vec) == 0) {
@@ -793,7 +778,7 @@ extern "C" int NorOutBitten__vfunc_03(NorOutBitten *self)
     switch (self->m_step) {
         case 0:
             func_001693EC(self, 0xA, 0x19, 0x52);
-            if (func_00151448(self->m_owner) == 0) {
+            if (func_00151448((NorMain *)self->m_owner) == 0) {
                 self->stopVoice();
                 self->m_owner->setThinkEnable(0);
                 func_001D10D0(&D_007812C0, (unsigned int)self->m_id, 0x400);
@@ -1143,7 +1128,7 @@ int NorOutCoax::exec()
     NorOutCoax *self = this;
     self->m_owner->setThinkEnable(0);
     func_001D10D0(&D_007812C0, (unsigned int)self->m_id, 0x400);
-    if (func_001513EC(self->m_owner) == 0 && self->m_step != 2) {
+    if (func_001513EC((NorMain *)self->m_owner) == 0 && self->m_step != 2) {
         func_001680A0(self, 0x14, 0);
         self->m_step = 2;
     }

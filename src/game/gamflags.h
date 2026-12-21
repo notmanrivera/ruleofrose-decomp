@@ -26,7 +26,16 @@ struct MagGameState {
     int m_unk18C;
     int m_unk190;                   // +0x190: func_001D44E4 compares these two
     int m_unk194;                   // +0x194
+    unsigned char m_unk198[0x434];  // +0x198..+0x5CB
+    int m_unk5CC;                   // +0x5CC: DwfOutAtkFar reads these two
+    int m_unk5D0;                   // +0x5D0
+    unsigned char m_unk5D4[0x78];   // +0x5D4..+0x64B
+    int m_unk64C;                   // +0x64C: NorOutAttack and NorMain set these two
+    int m_unk650;                   // +0x650
 };
+
+// D_007B205C is ScrMan D_007A4440's m_varBufA (+0xDC1C), the script work
+// block game/gamstat.h also describes as GamSysWork.
 
 extern MagGameState *D_007B205C;
 
