@@ -215,7 +215,7 @@ GotMain::~GotMain()
     m_vtbl = &_vt$7GotMain;
 }
 
-extern "C" void GotMain__vfunc_04(GotMain *self)
+extern "C" void think__7GotMain(GotMain *self)
 {
     if (D_007A3208 & 0x40000) {
         self->m_unk268 = func_00159800(static_cast<GotObjStatView *>(self->m_objStat));
