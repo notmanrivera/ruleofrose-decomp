@@ -510,7 +510,6 @@ extern "C" int func_0015ACA0(PigMain *self)
 // (so the 1 fills the branch delay slot), and its first func_00169BAC call
 // loads dist before m_objStat.
 #ifdef NON_MATCHING
-#define M2C_FIELD(expr, type, offset) (*(type)((char *)(expr) + (offset)))
 extern "C" int Xiiii_func_001680A0(int, int, int) asm("func_001680A0");
 static inline int PigHasBit0(ACHRstat *s)
 {
