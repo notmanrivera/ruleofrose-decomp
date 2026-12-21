@@ -2026,3 +2026,5 @@ __13MagLifeWindow = 0x001308BC; // type:func size:0x170
 think__7BdlMain = 0x0014B5B4; // type:func size:0x124
 // name: Duet 2026-12 (ours; EmyMain slot 4: picks m_nextState while m_thinkEnable is set)
 think__7BdsMain = 0x00149F10; // type:func size:0x124
+// name: Duet 2026-12 (ours; EmyMain slot 4: picks m_nextState while m_thinkEnable is set)
+think__7ClrMain = 0x0014DEB4; // type:func size:0x200

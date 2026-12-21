@@ -301,7 +301,7 @@ ClrMain::~ClrMain()
     m_vtbl = &_vt$7ClrMain;
 }
 
-extern "C" void ClrMain__vfunc_04(ClrMain *self)
+extern "C" void think__7ClrMain(ClrMain *self)
 {
     int temp_v0;
     int temp_v1;
