@@ -28,7 +28,7 @@ class MagLifeNoise : public MagLife {
 public:
     int m_level;                    // +0x30: noise strength; drawn only while nonzero (func_00130DE0 sets it)
     int m_unk34;                    // +0x34
-    MagLifeNoise() asm("func_00130DA4");
+    MagLifeNoise();
     virtual ~MagLifeNoise() {}
     virtual void render(tag_I3dRenderStage_s *theStage);
 };
