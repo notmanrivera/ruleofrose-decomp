@@ -308,3 +308,32 @@ date	tool	version	file	function	start	end	compiles	seconds	exact	landed	false_po
 2026-12-21 02:07	Triborg	2b8b09d1a7	unk/001FD424	func_001FEB38	345	102	657	487	0	0	0	8 min, stale 0
 2026-12-21 02:15	Triborg	2b8b09d1a7	msg/msgman	func_001848C4	27	16	1137	482	0	0	0	8 min, stale 0
 2026-12-21 02:23	Triborg	2b8b09d1a7	msg/msgman	func_001874F4	12	10	1453	481	0	0	0	8 min, stale 0
+2026-12-21 02:49	Triborg	2b8b09d1a7	game/gamstat	func_001D68A0	8	8	141	154	0	0	0	2.5 min, stale 140
+2026-12-21 02:50	Smoke		mag/magloader	func_00142908	3			263	0	0	0	3 min
+2026-12-21 02:50	Triborg	2b8b09d1a7	mnu/mnudlg	func_001A2B14	2	2	141	63	0	0	0	2.5 min, stale 140
+2026-12-21 02:51	Triborg	2b8b09d1a7	unk/PigMain	PigMain__vfunc_04	3	3	141	35	0	0	0	2.5 min, stale 140
+2026-12-21 02:52	Triborg	2b8b09d1a7	mag/magscenecamera	func_0013CAF0__8MagSceneii	6	6	141	48	0	0	0	2.5 min, stale 140
+2026-12-21 02:53	Triborg	2b8b09d1a7	mag/maglifemenusp	MagLifeMenuSpecial2__vfunc_12	2	2	141	31	0	0	0	2.5 min, stale 140
+2026-12-21 02:54	Smoke		unk/Eff0	func_0016E92C	5			258	0	0	0	3 min
+2026-12-21 02:55	Triborg	2b8b09d1a7	unk/TskMsgMan	func_001EC344	2	2	157	120	0	0	0	2.5 min, stale 140
+2026-12-21 02:56	Triborg	2b8b09d1a7	unk/HfmMain	func_00148620	5	5	141	62	0	0	0	2.5 min, stale 140
+2026-12-21 02:58	Triborg	2b8b09d1a7	unk/MnuPBook	func_00193A1C	2	2	141	95	0	0	0	2.5 min, stale 140
+2026-12-21 02:59	Triborg	2b8b09d1a7	unk/GotMain	func_00159800	3	3	141	47	0	0	0	2.5 min, stale 140
+2026-12-21 02:59	Smoke		msg/msgman	func_00184098	6			279	0	0	0	3 min
+2026-12-21 03:01	Triborg	2b8b09d1a7	unk/001A6830	func_001A92A0	6	6	141	100	0	0	0	2.5 min, stale 140
+2026-12-21 03:02	Triborg	2b8b09d1a7	unk/GrgMain	func_00153E40	2	2	141	106	0	0	0	2.5 min, stale 140
+2026-12-21 03:03	Smoke		msg/msgman	func_00184F2C	6			255	0	0	0	3 min
+2026-12-21 03:04	Triborg	2b8b09d1a7	unk/TskDamage	func_001FAE14	3	3	141	96	0	0	0	2.5 min, stale 140
+2026-12-21 03:06	Triborg	2b8b09d1a7	mag/magloader	func_00142908	3	3	141	79	0	0	0	2.5 min, stale 140
+2026-12-21 03:08	Smoke		game/gamman	func_001CB01C	10			282	0	0	0	3 min
+2026-12-21 03:08	Triborg	2b8b09d1a7	unk/GotMain	func_00159AF8	29	26	253	124	0	0	0	2.5 min, stale 140
+2026-12-21 03:09	Triborg	2b8b09d1a7	mag/maglifepcmode	MagLifePCModeAttacking__vfunc_02	6	6	141	47	0	0	0	2.5 min, stale 140
+2026-12-21 03:10	Triborg	2b8b09d1a7	unk/HfmMain	func_00146628	5	5	141	53	0	0	0	2.5 min, stale 140
+2026-12-21 03:12	Smoke		unk/EffBreath2Prim	func_00170158	12			285	0	0	0	3 min
+2026-12-21 03:13	Triborg	2b8b09d1a7	unk/FshMain	func_00156620	6	4	217	153	0	0	0	2.5 min, stale 140
+2026-12-21 03:15	Triborg	2b8b09d1a7	msg/msgman	func_00184128	28	15	169	155	0	0	0	2.5 min, stale 140
+2026-12-21 03:16	Triborg	2b8b09d1a7	unk/BdsMain	func_0014A450	5	5	141	28	0	0	0	2.5 min, stale 140
+2026-12-21 03:18	Triborg	2b8b09d1a7	unk/001A6830	func_001AA7D0	8	8	141	91	0	0	0	2.5 min, stale 140
+2026-12-21 03:19	Triborg	2b8b09d1a7	game/gamtrg	func_001D9908	4	4	161	61	0	0	0	2.5 min, stale 140
+2026-12-21 03:20	Triborg	2b8b09d1a7	unk/Eff0	func_0016E438	2	2	141	52	0	0	0	2.5 min, stale 140
+2026-12-21 03:21	Triborg	2b8b09d1a7	mag/magscenerender	func_0013B650	10	10	141	33	0	0	0	2.5 min, stale 140
