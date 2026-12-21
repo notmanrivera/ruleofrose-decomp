@@ -6,7 +6,7 @@ as NON_MATCHING with a `Blocker:` line; still not matched. Closest first: the
 top rows are for a stronger model, a second model family or the permuters.
 VU0/COP0 functions are in `notes/IMPOSSIBLE.md` instead.
 
-299 functions.
+300 functions.
 
 | edits | file | function | blocker | why here |
 |---:|---|---|---|---|
@@ -57,6 +57,7 @@ VU0/COP0 functions are in `notes/IMPOSSIBLE.md` instead.
 | 3 | `unk/TskDamage` | func_001FAE14 | regs: the HP protection mask and its two branches use v1 instead of v0. | Blocker commit |
 | 3 | `unk/mnuBase` | func_00191DC8 | hi16: extern D_0029BB70[arg1] expands as macro lw before jal func_0018C4D8 with nop delay  | attempt.py: 4 tries without gain; Sektor lead 160->120: build/perm_off/unk/mnuBase/func_00191DC8/out/output-120-1/source.c |
 | 4 | `game/gamtrg` | func_001D9908 | sched: m_unk410 and m_unk418 stores scheduled ahead of m_attachID..m_unk40C (4 edits, exac | Blocker commit |
+| 4 | `mag/maglifebwn` | func_00125368 | sched: four instructions differ in the first vector addition, with y and z loads and adds  | attempt.py: 4 tries without gain |
 | 4 | `mag/maglifetest` | MagLifeNoise__vfunc_06 | sched?: zero stores to param.unk08/0C scheduled after q stores | Sektor lead 80->20: build/perm_off/mag/maglifetest/MagLifeNoise__vfunc_06/out/output-20-1/source.c; Sektor lead 80->20: build/perm_off/mag/maglifetest/MagLifeNoise__vfunc_06/out/output-20-1/source.c |
 | 4 | `mag/magscenerender` | func_0013B650 | sched: loop setup order and blez delay slot | Blocker commit |
 | 4 | `mnu/mnusvld` | func_001A6968 | regs?: t4/t5 swap between chapter<13 and hrs=99 | Blocker commit |
@@ -166,6 +167,7 @@ VU0/COP0 functions are in `notes/IMPOSSIBLE.md` instead.
 | 16 | `unk/EffWater1` | EffWater3__vfunc_02 | sched: sixteen instruction edits and one relocation difference remain in the fog delta sub | skipped by 2 |
 | 16 | `unk/TskMsgMan` | func_001EAB54 |  | Sektor lead 1200->1000: build/perm_off/unk/TskMsgMan/func_001EAB54/out/output-1000-1/source.c; Sektor lead 1200->845: build/perm_off/unk/TskMsgMan/func_001EAB54/out/output-845-1/source.c |
 | 17 | `game/gamman` | func_001C845C |  | skipped by 2; Sektor lead 545->325: build/perm_off/game/gamman/func_001C845C/out/output-325-1/source.c |
+| 17 | `mag/maglifebwn` | func_00123BB8 | regs: saved register allocation for the cell arrays and their copy loops differs, adding a | attempt.py: 4 tries without gain |
 | 17 | `mag/magscenefocus` | func_00141184 | sched: 17 edits (23/262 differ, exact 0x418); sched2 interleaves colTmp swc1 into paired l | attempt.py: 4 tries without gain |
 | 17 | `mcd/mcdman` | func_00187788 |  | Sektor lead 1390->1045: build/perm_off/mcd/mcdman/func_00187788/out/output-1045-1/source.c; Sektor lead 1390->485: build/perm_off/mcd/mcdman/func_00187788/out/output-485-1/source.c |
 | 17 | `mnu/mnusvld` | func_001A8730 |  | Sektor lead 520->280: build/perm_off/mnu/mnusvld/func_001A8730/out/output-280-1/source.c |
@@ -211,14 +213,12 @@ VU0/COP0 functions are in `notes/IMPOSSIBLE.md` instead.
 | 29 | `game/gamman` | func_001C9920 | sched: case 16 address CSE with m_unk04 | Blocker commit |
 | 29 | `game/gamman` | func_001CCC30 | sched: Saved-register setup and actor-list traversal still schedule differently. | attempt.py: 8 tries |
 | 29 | `game/gamstat` | func_001D81F0 | sched: D_007811B4/D_007811AC layer address addu operand order and register assignment (exa | Blocker commit |
-| 29 | `mag/maglifebwn` | func_00125368 | sched: +1 insn in first switch join (pos.m_x loaded before ofs.m_x) and beqz vs beql in se | attempt.py: 4 tries without gain |
 | 29 | `mw/i3d` | func_00226060 | sched: GCC forwards the patched VIF word instead of reloading it and schedules the payload | attempt.py: 4 tries without gain |
 | 29 | `unk/00166AD0` | func_001672E8 | sched: callee-saved regs s6/s7 swapped, early &mat hoist and duplicated tail compare (+4 i | attempt.py: 4 tries without gain |
 | 29 | `unk/DwfOutFort` | DwfOutDead__vfunc_02 | bnel: type zero branch improved but the type two join and parts flag tests still schedule  | attempt.py: 5 tries; attempt.py: 4 tries without gain; skipped by 2 |
 | 29 | `unk/TskMsgMan` | func_001F3D98 |  | Sektor lead 995->440: build/perm_off/unk/TskMsgMan/func_001F3D98/out/output-440-1/source.c |
 | 30 | `game/gamman` | func_001C621C | sched: Typed camera and scene access preserve the prior score, but the restore path still  | attempt.py: 4 tries without gain |
 | 30 | `snd/sndman` | func_00180230 | size: two identical MAX(0,MIN(avail,func_0023E240)) blocks each omit daddu ,, before jal f | attempt.py: 4 tries without gain |
-| 31 | `mag/maglifebwn` | func_00123BB8 | regs: / swap (cells vs m_sctPos) adds 1 extra move at vecTurnY (size 0x3c4 vs 0x3c0) | attempt.py: 4 tries without gain |
 | 31 | `unk/001BE2CC` | func_001C0534 |  | Sektor lead 1490->900: build/perm_off/unk/001BE2CC/func_001C0534/out/output-900-1/source.c |
 | 32 | `game/gamman` | func_001C96C8 | bnel: GCC folds the object flag tests and emits fewer conditional branches. | Blocker commit |
 | 32 | `mw/i3d` | func_00236CE8 | size: scalar transpose lacks the MMI shuffle sequence | Blocker commit |
@@ -233,7 +233,7 @@ VU0/COP0 functions are in `notes/IMPOSSIBLE.md` instead.
 | 34 | `mnu/mnusvld` | func_001A5368 | regs?: s4/s6 register rotation and 1-insn daddu s4, a3 difference | Sektor lead 510->420: build/perm_off/mnu/mnusvld/func_001A5368/out/output-420-1/source.c |
 | 34 | `unk/EffMan` | func_001782CC | regs: pfh.getFileOffset(idx) allocates m_file_offset in $v1 vs $a0 and i/res swap $s1/$s2 | Blocker commit |
 | 34 | `unk/PigMain` | PigOutTackle__vfunc_03 | regs: state constants and target IDs occupy different registers, shortening the player hit | attempt.py: 8 tries |
-| 34 | `unk/WrdSrv` | func_0017D35C | regs: m_in.m_hi uses t0-t2/v0 vs v0-a1 and count_check cellId pin forces a1/a2 on outPath/ | attempt.py: 4 tries without gain |
+| 34 | `unk/WrdSrv` | func_0017D35C | regs: m_in.m_hi uses t0-t2/v0 vs v0-a1 and count_check cellId pin forces a1/a2 on outPath/ | attempt.py: 4 tries without gain; skipped by 2 |
 | 35 | `game/gamman` | func_001C870C | sched: func_001C8214 tail merge | Blocker commit |
 | 35 | `unk/MnuDiary` | func_00198318 | sched: page bounds and animation checks use different delay slots. | Blocker commit |
 | 36 | `game/gamstat` | func_001D5EC4 | regs: pure a1/a2 swap between &m_used and erased node inside GamList::erase (23/109 differ | Blocker commit |
@@ -279,7 +279,7 @@ VU0/COP0 functions are in `notes/IMPOSSIBLE.md` instead.
 | 97 | `unk/001A6830` | func_001AF5E0 | size: The sprite initialization and quantity formatting loop emits 12 fewer instructions,  | attempt.py: 8 tries |
 | 99 | `game/gamsnd` | func_001E1920 | other?: fade message setup and snapshot addressing | Blocker commit |
 | 99 | `utl/utlgame` | func_00103A90 | sched: entry list pointer stays in one register (plus and offset) instead of the game's tw | attempt.py: 4 tries without gain |
-| 102 | `mag/maglifebwn` | func_0012349C | sched: m_layers[0] sll/addu/sll folded, loop GIVs and regalloc in search-path loops differ | Blocker commit |
+| 102 | `mag/maglifebwn` | func_0012349C | sched: m_layers[0] sll/addu/sll folded, loop GIVs and regalloc in search-path loops differ | attempt.py: 4 tries without gain |
 | 103 | `unk/TskCamera` | func_001FBD2C | regs: callee-saved .. permutation (v7 in  vs ) and GCSE base-pointer reuse (0()/0()/0() vs | Blocker commit |
 | 105 | `unk/Eff0` | EffBreath1__vfunc_08 | sched: haifa-sched hoists pos/dist addressing and loop decrement across if(best!=0) and ja | attempt.py: 4 tries without gain |
 | 106 | `unk/0018BD94` | func_0018D1E8 | other?: Motion integration still differs in shared blocks and float allocation; typed keys, numeri | Blocker commit |
@@ -292,6 +292,7 @@ VU0/COP0 functions are in `notes/IMPOSSIBLE.md` instead.
 | 124 | `unk/MnuDiary` | func_0019B384 | sched: the icon and quantity setup schedules calls and sprite stores differently. | Blocker commit |
 | 147 | `unk/MnuDiary` | func_0019C16C | sched: sprite initialization register allocation and motion calls still differ. | Blocker commit |
 | 164 | `game/gamsnd` | func_001E5660 | regs?: command dispatch and payload register allocation | Blocker commit |
+| 165 | `unk/WrdSrv` | func_0017CF0C |  | attempt.py: 4 tries without gain |
 | 184 | `unk/001D3B44` | func_001D50A8 | sched: the 8 box values stay in FP registers instead of spilling to the stack (frame 0x50  | Blocker commit |
 | 239 | `game/gamstat` | func_001D6078 | regs: exact size 0x828 and stack frame -0x110, but arg1/start stays in s4 and spills vfchr | Blocker commit |
 | 241 | `game/gamman` | func_001C204C | sched: The typed chapter pack reader changes the request layout and address scheduling acr | Blocker commit |

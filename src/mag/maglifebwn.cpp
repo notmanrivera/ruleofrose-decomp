@@ -491,7 +491,7 @@ extern "C" int func_0012391C(MagLifeBwn *arg0, DogVector *arg1, const DogVector 
     return 0;
 }
 
-// NON_MATCHING: 115/241 differ, 7 relocs differ (size 0x3C4, game 0x3C0), 31 edits
+// NON_MATCHING: 107/241 differ, 7 relocs differ (size 0x3C4, game 0x3C0), 17 edits
 #ifdef NON_MATCHING
 extern "C" unsigned int func_00123F78(MagLifeBwn *, const DogVector *);
 extern "C" int func_00123BB8(MagLifeBwn *arg0)
@@ -501,9 +501,10 @@ extern "C" int func_00123BB8(MagLifeBwn *arg0)
         DogVector dir;
         if (func_0012391C(arg0, &dir, 0, 10.0f) == 0) {
             DogVector pos;
+            DogVector *pPos = &pos;
             SctCell *cells[4];
             DogActor *actor = arg0->m_actor;
-            pos.m_x = actor->m_pos.m_x + dir.m_x;
+            pPos->m_x = actor->m_pos.m_x + dir.m_x;
             pos.m_y = actor->m_pos.m_y + dir.m_y;
             pos.m_z = actor->m_pos.m_z + dir.m_z;
             int *src = arg0->m_sctPos;
@@ -513,7 +514,7 @@ extern "C" int func_00123BB8(MagLifeBwn *arg0)
                 *dst++ = (SctCell *)*src++;
                 n--;
             } while (n != -1);
-            func_0017C340(arg0->m_scene->getSctMap(), (float *)&pos, cells, arg0->m_sctPos[0] != 0, 100.0f, 0.0f);
+            func_0017C340(arg0->m_scene->getSctMap(), (float *)pPos, cells, arg0->m_sctPos[0] != 0, 100.0f, 0.0f);
             if (cells[0] != 0 && func_00123F78(arg0, &dir) == 0) {
                 DogActor *actor2 = arg0->m_actor;
                 DogVector *actorPos = &actor2->m_pos;
@@ -545,9 +546,10 @@ extern "C" int func_00123BB8(MagLifeBwn *arg0)
     vecTurnY(&dir.m_x, arg0->m_actor->m_rot.m_y);
 
     DogVector pos;
+    DogVector *pPos = &pos;
     SctCell *cells[4];
     DogActor *actor = arg0->m_actor;
-    pos.m_x = actor->m_pos.m_x + dir.m_x;
+    pPos->m_x = actor->m_pos.m_x + dir.m_x;
     pos.m_y = actor->m_pos.m_y + dir.m_y;
     pos.m_z = actor->m_pos.m_z + dir.m_z;
     int *src = arg0->m_sctPos;
@@ -557,7 +559,7 @@ extern "C" int func_00123BB8(MagLifeBwn *arg0)
         *dst++ = (SctCell *)*src++;
         n--;
     } while (n != -1);
-    func_0017C340(arg0->m_scene->getSctMap(), (float *)&pos, cells, arg0->m_sctPos[0] != 0, 100.0f, 0.0f);
+    func_0017C340(arg0->m_scene->getSctMap(), (float *)pPos, cells, arg0->m_sctPos[0] != 0, 100.0f, 0.0f);
 
     if (cells[0] != 0) {
         if (func_00123F78(arg0, &dir) != 0) {
