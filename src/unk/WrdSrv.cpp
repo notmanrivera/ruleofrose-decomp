@@ -329,8 +329,6 @@ extern "C" int func_0017CE74(SctLayer *self, const float *pos, int startGroup, f
     return -1;
 }
 
-// NON_MATCHING: 5/227 differ, 7 edits
-#ifdef NON_MATCHING
 extern "C" void clearGroupMarks__8SctLayer(SctLayer *self);
 extern "C" int func_0017CF0C(SctLayer *self, int startGroup, int endGroup, SctGroupPath *outPath)
 {
@@ -344,14 +342,12 @@ extern "C" int func_0017CF0C(SctLayer *self, int startGroup, int endGroup, SctGr
     }
 
     int *count = counts;
-    int zero = 0;
-    memset(count, zero, sizeof(counts));
+    memset(count, 0, sizeof(counts));
     int current = 0;
     int limit = self->m_layer->m_groupNum + 1;
     clearGroupMarks__8SctLayer(self);
 
-    register SctGroup *groups PS2_REG("$2") = self->m_groups;
-    register SctGroup *node PS2_REG("$6") = &groups[endGroup];
+    SctGroup *node = &self->m_groups[endGroup];
     node->m_dist = 0;
     node->m_flags |= 0x80000000;
     lists[0][0] = endGroup;
@@ -417,9 +413,6 @@ extern "C" int func_0017CF0C(SctLayer *self, int startGroup, int endGroup, SctGr
     outPath->m_groups[outPath->m_count++] = group;
     return 1;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/unk/WrdSrv", func_0017CF0C);
-#endif
 
 extern "C" int func_0017D298(SctLayer *self, SctPathReq *req)
 {
