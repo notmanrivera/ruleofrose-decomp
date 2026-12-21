@@ -2121,21 +2121,22 @@ extern "C" float func_001E6D54(GamSndPan *arg0)
     return ((func_00237580(mat[2], (const float *)vec) + 1.0f) * 0.5f * 0.7f) + 0.3f;
 }
 
-// NON_MATCHING: 100/160 differ, 4 relocs differ (size 0x280, game 0x294), 48 edits
+// NON_MATCHING: 10/165 differ, 10 edits
 #ifdef NON_MATCHING
 extern "C" void func_001E6E00(int mode, void *src, SND_PARAM *info, int *left, int *right, float)
 {
-    register const TskVec4 *source PS2_REG("$21") = (const TskVec4 *)src;
-    TskVec4 pos, dir, delta;
+    const TskVec4 *source = (const TskVec4 *)src;
+    TskVec4 pos, dir;
     GamSndPan pan;
+    TskVec4 delta;
     memset(&pos, 0, sizeof(pos));
     pos.f[3] = 1.0f;
-    register TskVec4 *direction PS2_REG("$20") = &dir;
+    TskVec4 *direction = &dir;
     memset(direction, 0, sizeof(dir));
-    register float farDist PS2_REG("$f24") = info->m_unk2C;
-    register float farVol PS2_REG("$f22") = info->m_unk30;
-    register float nearVol PS2_REG("$f23") = info->m_unk2E;
-    register float nearDist PS2_REG("$f21") = info->m_unk2A;
+    float farVol = info->m_unk30;
+    float nearVol = info->m_unk2E;
+    float nearDist = info->m_unk2A;
+    float farDist = info->m_unk2C;
     if (mode != 0) {
         if (mode != 1) { *right = 64; *left = 64; return; }
         const DogEntityEx *camera = soundCamera(&D_006FBD80);
@@ -2144,26 +2145,30 @@ extern "C" void func_001E6E00(int mode, void *src, SND_PARAM *info, int *left, i
         pos.f[0] = px; pos.f[1] = py; pos.f[2] = pz;
         direction->f[0] = dx; dir.f[1] = dy; dir.f[2] = dz;
     } else {
-        register const GamMan *game PS2_REG("$3") = &D_007812C0;
-        register TskVec4 *tmp PS2_REG("$4") = &delta;
-        register u_long128 copy PS2_REG("$6");
-        copy = *(const u_long128 *)game->m_pcPos;
-        *(u_long128 *)tmp = copy;
+        const GamMan *game = &D_007812C0;
+        TskVec4 *tmp = &delta;
+        register const u_long128 *p1 PS2_REG("$2") = (const u_long128 *)game->m_pcPos;
+        register u_long128 copy1 PS2_REG("$6") = *p1;
+        *(u_long128 *)tmp = copy1;
         memcpy(&pos, &delta, sizeof(EffVec3));
-        copy = *(const u_long128 *)game->m_pcRot;
-        *(u_long128 *)tmp = copy;
+        const u_long128 *p2 = (const u_long128 *)game->m_pcRot;
+        register u_long128 copy2 PS2_REG("$6") = *p2;
+        *(u_long128 *)tmp = copy2;
         memcpy(&dir, &delta, sizeof(EffVec3));
     }
     func_00237408((float *)&delta, (const float *)source, (const float *)&pos);
     float distance = sqrtf(delta.f[0]*delta.f[0] + delta.f[1]*delta.f[1] + delta.f[2]*delta.f[2]);
-    register float volume PS2_REG("$f20") = farVol;
-    if (!(nearDist <= distance)) {
+    float volume;
+    if (nearDist <= distance) {
+        volume = farVol;
+    } else if (distance <= farDist) {
         volume = nearVol;
-        if (!(distance <= farDist)) volume = farVol + ((nearVol-farVol)*(distance-nearDist))/(farDist-nearDist);
+    } else {
+        volume = farVol + ((nearVol - farVol) * (distance - nearDist)) / (farDist - nearDist);
     }
     if (volume <= 0.0f) { *right = 0; *left = 0; return; }
     pan.m_position = &pos; pan.m_direction = direction;
-    pan.m_angle = -1.0471976f; pan.m_source = source;
+    pan.m_source = source; pan.m_angle = -1.0471976f;
     *left = (int)(volume * func_001E6D54(&pan));
     pan.m_angle = 1.0471976f;
     *right = (int)(volume * func_001E6D54(&pan));
