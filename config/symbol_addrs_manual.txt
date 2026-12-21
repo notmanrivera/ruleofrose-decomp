@@ -1123,6 +1123,8 @@ exec__12BdsOutSearch = 0x0014AB74; // type:func size:0xB0
 exit__12BdsOutSearch = 0x0014AC24; // type:func size:0x1C
 // name: Duet 2026-12 (slot 2 of EmyOut)
 enter__9BdsOutAtk = 0x0014AC40; // type:func size:0x58
+// name: Duet 2026-12 (slot 3 of EmyOut)
+exec__9BdsOutAtk = 0x0014AC98; // type:func size:0x4E8
 // name: Duet 2026-12 (slot 4 of EmyOut)
 exit__9BdsOutAtk = 0x0014B180; // type:func size:0x1C
 // name: Duet 2026-12 (slot 2 of EmyOut)

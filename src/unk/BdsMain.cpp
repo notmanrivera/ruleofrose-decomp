@@ -92,6 +92,7 @@ struct BdsOutAtk : EmyOut {
     int m_unk40;                        // +0x40
 
     void enter();
+    int exec();
     void exit();
 };
 STATIC_ASSERT(sizeof(BdsOutAtk) == 0x44, BdsOutAtk_size);
@@ -652,8 +653,9 @@ void BdsOutAtk::enter()
     func_001694CC(self, 0xB);
 }
 
-extern "C" int BdsOutAtk__vfunc_03(BdsOutAtk *self)
+int BdsOutAtk::exec()
 {
+    BdsOutAtk *self = this;
     switch (self->m_step) {
     case 0:
         if (func_00169BAC(150.0f, 1.0471974909305573f, 1, self->m_targetOid, (ACHRstat *)self->m_objStat) != 0) {
