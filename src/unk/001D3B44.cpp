@@ -22,19 +22,6 @@ struct Tbl2_4370 {
     int a;
     int b;
 };
-struct Actor4370 {
-    unsigned char m_pad00[0x1E8];
-    float m_unk1E8;
-    unsigned char m_pad1EC[0x4D0 - 0x1EC];
-};
-struct Scene4370 {
-    unsigned char m_pad00[0x2920];
-    Actor4370 m_actor[128];
-};
-struct Sys4440 {
-    unsigned char m_pad00[0xDC24];
-    int m_unkDC24;
-};
 struct BufC0_544C {
     char m_data[0xC0];
 };
@@ -45,7 +32,7 @@ struct HitOut50A8 {
     int m_unk18;
 };
 extern const Tbl2_4370 D_002FC130;
-extern Scene4370 D_006FBD80;
+extern MagScene D_006FBD80;
 extern GamTaskMan D_007A3D80;
 extern "C" void func_001E1920(GamSndMan *, int, int, int);
 extern "C" void func_001E747C(GamTaskMan *, int *, int);
@@ -135,7 +122,6 @@ struct Obj2B10 {
 };
 extern "C" int func_001D1C80(GamMan *, unsigned int, int, void *) ASM_NOTHROW;
 extern "C" int func_001D1D5C(GamMan *, unsigned int, int, void *) ASM_NOTHROW;
-#define M2C_FIELD(expr, type, offset) (*(type)((char *)(expr) + (offset)))
 // Translated mechanically from m2c drafts: only what matches byte for byte.
 #include "game/gamflags.h"
 
@@ -152,17 +138,17 @@ extern "C" void func_001D4370(GamMan *arg0, int arg1)
         func_001E1920((GamSndMan *)arg0->m_snd, 0, 0, 1);
     }
     if (D_007812C0.chkSysFlg2(0x100000)) {
-        ((Sys4440 *)&D_007A4440)->m_unkDC24 &= ~1;
+        D_007A4440.m_flags &= ~1;
         Tbl2_4370 tbl = D_002FC130;
         func_001E747C(&D_007A3D80, &tbl.a, 0);
         D_007812C0.unsetSysFlg2(0x100000);
     }
     if (arg0->m_sysFlg2 & 0x40000000) {
-        ((Actor4370 *)arg0->m_pcActor)->m_unk1E8 = arg0->m_unk21FFC;
+        arg0->m_pcActor->m_motion_now.setMainSpeed(arg0->m_pcMotionSpeed);
         int no = arg0->m_dogChrNo;
-        Actor4370 *actor = &D_006FBD80.m_actor[no];
+        DogActor *actor = &D_006FBD80.m_actor[no];
         if (actor != 0) {
-            actor->m_unk1E8 = arg0->m_unk22000;
+            actor->m_motion_now.setMainSpeed(arg0->m_dogMotionSpeed);
         }
         arg0->m_sysFlg2 &= ~0x40000000;
     }

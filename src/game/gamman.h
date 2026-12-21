@@ -238,8 +238,8 @@ public:
     int m_pcType;                                   // +0x21FF0: is_pc_jnfc: == 2
     int m_pcCostume;                                // +0x21FF4: setPcCostume, first argument
     int m_pcCostume2;                               // +0x21FF8: setPcCostume, second argument
-    float m_unk21FFC;                               // +0x21FFC
-    float m_unk22000;                               // +0x22000
+    float m_pcMotionSpeed;                          // +0x21FFC: put back as the PC's main motion speed by func_001D4370 (m_sysFlg2 0x40000000)
+    float m_dogMotionSpeed;                         // +0x22000: the same for the dog (m_dogChrNo)
     int m_emyOid1;                                  // +0x22004: two object ids func_001C6A04 copies from the enemy manager
     int m_emyOid2;                                  // +0x22008: (EmyManager +0x138/+0x13C); func_001C687C shows their actors
     int m_pcEquipItemChrID;                         // +0x2200C: getPcEquipItemChrID
