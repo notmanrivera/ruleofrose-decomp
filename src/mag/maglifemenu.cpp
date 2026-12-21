@@ -50,8 +50,10 @@ struct MagLifeMenuPBook {
 extern "C" int func_00196E54(MnuPBook *, int);
 extern "C" int func_00198B04(MnuDiary *, int);
 struct MagLifeMenuBoard3D;
-extern "C" const char *func_0012CF3C(MagLifeMenuBoard3D *) ASM_NOTHROW;
-extern "C" int func_00138ED0__8MagSceneP7I3dDrawiPCc(void *, void *, const char *, int);
+// The model id for the menu type m_unk34 (D_00298318, ended by type -1):
+// the pbook / diary page test and MagScene::func_00138ED0 take it.
+extern "C" int func_0012CF3C(MagLifeMenuBoard3D *) ASM_NOTHROW;
+extern "C" int func_00138ED0__8MagSceneP7I3dDrawiPCc(void *, void *, int, const char *);
 extern "C" void func_0013C930(MagScene *);
 struct MagLifeMenuBoard3D {
     int m_mode;                         // +0x00
@@ -118,21 +120,21 @@ INCLUDE_RODATA("asm/nonmatchings/mag/maglifemenu", D_002ECE90);
 #ifdef NON_MATCHING
 struct MagMenuNameEntry {
     int m_type;
-    const char *m_name;
+    int m_id;
 };
 extern MagMenuNameEntry D_00298318[];
-extern "C" const char *func_0012CF3C(MagLifeMenuBoard3D *self) ASM_NOTHROW
+extern "C" int func_0012CF3C(MagLifeMenuBoard3D *self) ASM_NOTHROW
 {
     int i;
     for (i = 0; D_00298318[i].m_type != -1; i++) {
         if (self->m_unk34 == D_00298318[i].m_type) {
-            return D_00298318[i].m_name;
+            return D_00298318[i].m_id;
         }
     }
     if (self->m_unk34 == 0) {
         ror_assert(D_002ECE90, 0x149, "m_type");
     }
-    return D_00298318[i].m_name;
+    return D_00298318[i].m_id;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/mag/maglifemenu", func_0012CF3C);
@@ -360,7 +362,7 @@ extern "C" void MagLifeMenuPBook__vfunc_09(MagLifeMenuPBook *self, int arg1)
 {
     MagPBookMenu *pbook = (MagPBookMenu *)self->m_pbook;
     MagPBookMenu *diary = (MagPBookMenu *)self->m_diary;
-    int type = (int)func_0012CF3C((MagLifeMenuBoard3D *)self);
+    int type = func_0012CF3C((MagLifeMenuBoard3D *)self);
     if (func_00196E54((MnuPBook *)pbook, type) != 0) {
         self->m_unk40 = pbook;
     } else if (func_00198B04((MnuDiary *)diary, type) != 0) {

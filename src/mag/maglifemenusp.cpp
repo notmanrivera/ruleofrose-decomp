@@ -30,7 +30,7 @@ struct Tbl5_v09 {
 };
 extern const Tbl5_v09 D_002ED090;
 extern "C" int func_00138ED0__8MagSceneP7I3dDrawiPCc(void *, void *, int, const char *);
-extern "C" void func_0013C930(void *);
+extern "C" void func_0013C930(MagScene *);   // mag/magscenecamera.h
 struct MagMenuSp2 {
     int m_mode;                     // +0x00
     int m_unk04;                    // +0x04
@@ -83,10 +83,6 @@ struct ALIGNED(8) MagMenuSp1 {
     void setMode(int mode) { m_unk04 = -1; m_mode = mode; }
 };
 extern void *_vt$18MagLifeMenuSpecial[];
-#define M2C_FIELD(expr, type, offset) (*(type)((char *)(expr) + (offset)))
-extern "C" int Xii_func_0013CA10(int) asm("func_0013CA10");
-extern "C" int Xiiii_ror_assert(int, int, int) asm("ror_assert");
-extern "C" int Xiiu_func_00139010(int, unsigned int) asm("func_00139010");
 #undef ASSERT_FILE
 #define ASSERT_FILE D_002ED070
 extern const char D_002ED070[];
@@ -98,8 +94,8 @@ struct MagMenuSp {
     int m_unk34[3];
     int m_chara[5];                 // +0x40
 };
-extern "C" void func_00139010(void *theScene, int theN);
-extern "C" void func_0013CA10(void *theScene);
+extern "C" void func_00139010(MagScene *theScene, int theN);   // mag/magscene2.cpp
+extern "C" void func_0013CA10(MagScene *theScene);   // mag/magscenecamera.h
 
 extern "C" void MagLifeMenuSpecial__vfunc_09(MagMenuSp1 *self)
 {
@@ -113,7 +109,7 @@ extern "C" void MagLifeMenuSpecial__vfunc_09(MagMenuSp1 *self)
         self->m_chara[i] = id;
         ((MagSceneSp *)self->m_scene)->m_unk29120[id] |= 8;
     }
-    func_0013C930(self->m_scene);
+    func_0013C930((MagScene *)self->m_scene);
     self->m_unk04 = -1;
     self->m_mode = 0;
 }
@@ -125,11 +121,11 @@ extern "C" void MagLifeMenuSpecial__vfunc_10(MagMenuSp *self)
         ASSERT_S(self->m_scene, D_002ED088);
         int *p = self->m_chara;
         for (int i = 0; i < 5; i++) {
-            func_00139010(self->m_scene, *p);
+            func_00139010((MagScene *)self->m_scene, *p);
             *p = -1;
             p++;
         }
-        func_0013CA10(self->m_scene);
+        func_0013CA10((MagScene *)self->m_scene);
     }
 }
 
@@ -421,7 +417,7 @@ extern "C" void MagLifeMenuSpecial2__vfunc_09(MagMenuSp2 *self)
         *p++ = id;
         ((MagSceneSp *)self->m_scene)->m_unk29120[id] |= 8;
     }
-    func_0013C930(self->m_scene);
+    func_0013C930((MagScene *)self->m_scene);
     self->m_unk04 = -1;
     self->m_mode = 0;
 }
@@ -434,11 +430,11 @@ extern "C" void MagLifeMenuSpecial2__vfunc_10(MagMenuSp *self)
         int *p;
         int i;
         for (i = 3, p = &self->m_chara[3]; i >= 0; i--) {
-            func_00139010(self->m_scene, *p);
+            func_00139010((MagScene *)self->m_scene, *p);
             *p = -1;
             p--;
         }
-        func_0013CA10(self->m_scene);
+        func_0013CA10((MagScene *)self->m_scene);
     }
 }
 
