@@ -1,6 +1,7 @@
 #include "include_asm.h"
 #include "unk/TskEnemyTurn.h"
 #include "emy/emy.h"
+#include "unk/FshMain.h"
 #include "unk/TskEnemyMoveClass.h"
 #include "mag/magsystem.h"
 #include "game/gamtrg.h"
@@ -35,20 +36,6 @@ struct FshStateTable {
     unsigned char m_pad02[0xA];
     signed char *m_table;
 };
-
-struct FshMain : EmyMain {
-    int m_condFlags[19];                // +0x204..+0x24F (set per state from the state table)
-    unsigned char m_pad250[8];          // +0x250..+0x257
-    signed char m_unk258;               // +0x258
-    unsigned char m_unk259;             // +0x259
-    unsigned char m_pad25A[2];          // +0x25A..+0x25B
-
-    ~FshMain();
-    void updateState();
-    void execState();
-    int enterState();
-};
-STATIC_ASSERT(sizeof(FshMain) == 0x25C, FshMain_size);
 
 struct FshOutDisappear : EmyOut {
     void enter();
