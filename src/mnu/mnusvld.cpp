@@ -856,34 +856,32 @@ struct Text6_6C90 { char text[6]; } __attribute__((packed));
 extern "C" int C6C90_sprite(int, int, int) asm("func_0018C4D8");
 extern "C" void func_001A6C90(MnuSvld *object, int arg1, int arg2)
 {
-    register int arg0 PS2_REG("$21") = (int)object;
+    register MnuSvld *arg0 PS2_REG("$21") = object;
     register int number PS2_REG("$22") = arg1 + 0x29;
-    int sub = arg0 + 0x1474;
-    M2C_FIELD(number * 0x154 + M2C_FIELD(sub, int *, 0x4AC), int *, 0x150) = (int)&D_002A7460;
+    MnuRpk *sub = &arg0->m_rpk;
+    sub->m_sprTbl[number].m_color = &D_002A7460;
     if (arg2 < 12) {
-        int data = M2C_FIELD(sub, int *, 0x4AC);
+        MnuSprElem *data = sub->m_sprTbl;
         int sprite = arg1 + 0x1D;
-        unsigned int value = M2C_FIELD(arg0 + arg2 * 0x2C, unsigned int *, 0x2510);
+        unsigned int value = arg0->m_slots[arg2].m_chapter;
 
         if (value >= 13) {
-            int offset = sprite * 0x154;
-            M2C_FIELD(offset + data, int *, 0xD8) = 10;
-            C6C90_sprite(sub, sprite, 0);
-            M2C_FIELD(offset + M2C_FIELD(sub, int *, 0x4AC), int *, 0xC) = 0;
-            M2C_FIELD(offset + M2C_FIELD(sub, int *, 0x4AC), int *, 0x10) = 0;
-            M2C_FIELD(M2C_FIELD(sub, int *, 0x4AC), int *, 0x57B8) = 0;
-            M2C_FIELD(M2C_FIELD(sub, int *, 0x4AC), int *, 0x5510) = 0;
-            M2C_FIELD(M2C_FIELD(sub, int *, 0x4AC), int *, 0x5664) = 0;
-            M2C_FIELD(M2C_FIELD(sub, int *, 0x4AC), int *, 0x590C) = 0;
+            data[sprite].m_iconId = 10;
+            C6C90_sprite((int)sub, sprite, 0);
+            sub->m_sprTbl[sprite].m_vis0C = 0;
+            sub->m_sprTbl[sprite].m_vis10 = 0;
+            sub->m_sprTbl[66].m_vis10 = 0;
+            sub->m_sprTbl[64].m_vis10 = 0;
+            sub->m_sprTbl[65].m_vis10 = 0;
+            sub->m_sprTbl[67].m_vis10 = 0;
         } else {
-            int offset = sprite * 0x154;
-            M2C_FIELD(offset + data, int *, 0xD8) = value + 10;
-            M2C_FIELD(offset + M2C_FIELD(sub, int *, 0x4AC), int *, 0x10) = 1;
-            C6C90_sprite(sub, sprite, 0);
-            M2C_FIELD(offset + M2C_FIELD(sub, int *, 0x4AC), int *, 0xC) = 1;
+            data[sprite].m_iconId = value + 10;
+            sub->m_sprTbl[sprite].m_vis10 = 1;
+            C6C90_sprite((int)sub, sprite, 0);
+            sub->m_sprTbl[sprite].m_vis0C = 1;
         }
-        int *baseHours = (int *)(arg0 + 0x14);
-        int *hours = (int *)((char *)baseHours + (arg2 * 0x2C + 0x2500));
+        MnuSvldSlot *slots = arg0->m_slots;
+        int *hours = &slots[arg2].m_hours;
         int h = *hours;
 
         if (h < 0) {
@@ -896,7 +894,7 @@ extern "C" void func_001A6C90(MnuSvld *object, int arg1, int arg2)
                 D_006E9450[arg1 * 6 + 1] = *hours % 10 + '0';
             }
             D_006E9450[arg1 * 6 + 2] = ':';
-            int *minutes = (int *)(arg0 + 8 + (arg2 * 0x2C + 0x2510));
+            int *minutes = &arg0->m_slots[arg2].m_minutes;
             int m = *minutes;
             if (m >= 60) {
                 D_006E9450[arg1 * 6 + 3] = '5'; D_006E9450[arg1 * 6 + 4] = '9';
@@ -906,10 +904,9 @@ extern "C" void func_001A6C90(MnuSvld *object, int arg1, int arg2)
             }
             D_006E9450[arg1 * 6 + 5] = 0;
         }
-        int textOffset = ((number * 4) + number) * 0x44;
-        M2C_FIELD(textOffset + M2C_FIELD(sub, int *, 0x4AC), int *, 0x144) = 0;
-        M2C_FIELD(textOffset + M2C_FIELD(sub, int *, 0x4AC), int *, 0x148) = 0;
-        M2C_FIELD(textOffset + M2C_FIELD(sub, int *, 0x4AC), int *, 0x14C) = (int)(D_006E9450 + arg1 * 6);
+        sub->m_sprTbl[number].m_unk144 = 0;
+        sub->m_sprTbl[number].m_unk148 = 0;
+        sub->m_sprTbl[number].m_text = D_006E9450 + arg1 * 6;
     }
 }
 #else
@@ -949,21 +946,19 @@ extern "C" int F7088_decimal(unsigned char) asm("func_001A7040");
 extern "C" void F7088_local(void *) asm("sceScfGetLocalTimefromRTC");
 extern "C" void func_001A7088(MnuSvld *object)
 {
-    register int arg0 PS2_REG("$22") = (int)object;
+    register MnuSvld *arg0 PS2_REG("$22") = object;
     int values[5];
     char digits[3];
     unsigned char rtc[8];
-    int base8;
-    int base14;
-    F7088_clear(arg0);
-    if (F7088_count(arg0) > 0) {
+    F7088_clear((int)arg0);
+    if (F7088_count((int)arg0) > 0) {
         int i = 0;
 loop_7088:
-        int sub = arg0 + 0xC0;
-        if (i < F7088_count(arg0)) {
+        McdMan *card = &arg0->m_mcd.m_card;
+        if (i < F7088_count((int)arg0)) {
 
-            char *name = (char *)(sub + (i << 6) + 0x1E0);
-            if (i >= M2C_FIELD(sub, int *, 0x90)) name = 0;
+            char *name = (char *)card->m_dir[i].EntryName;
+            if (i >= card->m_dirCount) name = 0;
             if (name[0] == 'd' && name[1] == 't') {
                 char *p = name;
                 int error = 0;
@@ -986,38 +981,33 @@ loop_7088:
                     out++;
                 } while (n < 5);
                 if (error != 1 && values[0] >= 0) {
-                    base8 = arg0 + 8;
-                    if (values[0] < M2C_FIELD(arg0, int *, 0x142C)) {
-                        base14 = arg0 + 0x14;
-                        int offset = values[0] * 0x2C;
-                        int baseC = arg0 + 0xC;
-                        int base10 = arg0 + 0x10;
-                        *(int *)(base8 + offset + 0x2500) = values[1] / 10;
-                        *(int *)(baseC + offset + 0x2500) = values[1] % 10;
-                        *(int *)(base10 + offset + 0x2500) = values[2];
-                        *(int *)(base14 + offset + 0x2500) = values[3];
-                        M2C_FIELD(offset + base8, int *, 0x2510) = values[4];
+                    if (values[0] < arg0->m_slotMax) {
+                        arg0->m_slots[values[0]].m_status = values[1] / 10;
+                        arg0->m_slots[values[0]].m_clearFlg = values[1] % 10;
+                        arg0->m_slots[values[0]].m_chapter = values[2];
+                        arg0->m_slots[values[0]].m_hours = values[3];
+                        arg0->m_slots[values[0]].m_minutes = values[4];
                         unsigned short year = 0;
-                        if (i < M2C_FIELD(sub, int *, 0x90)) year = M2C_FIELD(sub + (i << 6), unsigned short *, 0x1CE);
+                        if (i < card->m_dirCount) year = card->m_dir[i]._Modify.Year;
                         rtc[7] = F7088_bcd(year < 2000 ? year : year - 2000);
                         unsigned char v0 = 0;
-                        if (i < M2C_FIELD(sub, int *, 0x90)) v0 = M2C_FIELD(sub + (i << 6), unsigned char *, 0x1CD);
+                        if (i < card->m_dirCount) v0 = card->m_dir[i]._Modify.Month;
                         rtc[6] = F7088_bcd(v0);
 
                         unsigned char v1 = 0;
-                        if (i < M2C_FIELD(sub, int *, 0x90)) v1 = M2C_FIELD(sub + (i << 6), unsigned char *, 0x1CC);
+                        if (i < card->m_dirCount) v1 = card->m_dir[i]._Modify.Day;
                         rtc[5] = F7088_bcd(v1);
 
                         unsigned char v2 = 0;
-                        if (i < M2C_FIELD(sub, int *, 0x90)) v2 = M2C_FIELD(sub + (i << 6), unsigned char *, 0x1CB);
+                        if (i < card->m_dirCount) v2 = card->m_dir[i]._Modify.Hour;
                         rtc[3] = F7088_bcd(v2);
 
                         unsigned char v3 = 0;
-                        if (i < M2C_FIELD(sub, int *, 0x90)) v3 = M2C_FIELD(sub + (i << 6), unsigned char *, 0x1CA);
+                        if (i < card->m_dirCount) v3 = card->m_dir[i]._Modify.Min;
                         rtc[2] = F7088_bcd(v3);
 
                         unsigned char v4 = 0;
-                        if (i < M2C_FIELD(sub, int *, 0x90)) v4 = M2C_FIELD(sub + (i << 6), unsigned char *, 0x1C9);
+                        if (i < card->m_dirCount) v4 = card->m_dir[i]._Modify.Sec;
                         rtc[1] = F7088_bcd(v4);
                         F7088_local(rtc);
                         int y = F7088_decimal(rtc[7]);
@@ -1026,15 +1016,13 @@ loop_7088:
                         int h = F7088_decimal(rtc[3]);
                         int min = F7088_decimal(rtc[2]);
                         int sec = F7088_decimal(rtc[1]);
-                        int offset2 = values[0] * 0x2C;
-                        int date = offset2 + 0x2510;
-                        int time = offset2 + 0x2520;
-                        *(int *)(baseC + date) = y;
-                        *(int *)(base10 + date) = m;
-                        *(int *)(base14 + date) = d;
-                        *(int *)(base8 + time) = h;
-                        *(int *)(baseC + time) = min;
-                        *(int *)(base10 + time) = sec;
+                        MnuSvldSlot *slot = &arg0->m_slots[values[0]];
+                        slot->m_year = y;
+                        slot->m_month = m;
+                        slot->m_day = d;
+                        slot->m_hour = h;
+                        slot->m_min = min;
+                        slot->m_sec = sec;
                     }
                 }
             }
@@ -1461,10 +1449,10 @@ extern "C" int func_001A8D44(MnuSvld *obj, int arg1)
     if (ret == 0 && arg0->m_unk24EC == 0) {
         unsigned int trig = padTrigU_F40(arg1);
         if ((trig >> 14) & 1) {
-        } else if (M2C_FIELD(arg1, int *, 0x70) & 0x10) {
-        } else if (M2C_FIELD(arg1, int *, 0x70) & 0x40) {
-        } else if (M2C_FIELD(arg1, int *, 0x70) & 0x80) {
-        } else if (M2C_FIELD(arg1, int *, 0x70) & 0x20) {
+        } else if (((BedPad *)arg1)->m_dpadRepeat & 0x10) {
+        } else if (((BedPad *)arg1)->m_dpadRepeat & 0x40) {
+        } else if (((BedPad *)arg1)->m_dpadRepeat & 0x80) {
+        } else if (((BedPad *)arg1)->m_dpadRepeat & 0x20) {
         } else if ((trig >> 13) & 1) {
             arg0->m_subStep = 0x11;
         }
