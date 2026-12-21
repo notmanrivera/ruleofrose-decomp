@@ -1526,128 +1526,115 @@ extern "C" int func_001A8D44(MnuSvld *obj, int arg1)
 INCLUDE_ASM("asm/nonmatchings/mnu/mnusvld", func_001A8D44);
 #endif
 
-// NON_MATCHING: 106/109 differ, 2 relocs differ (size 0x1B4, game 0x258), 105 edits
+// NON_MATCHING: 106/108 differ, 2 relocs differ (size 0x1B0, game 0x258), 96 edits
 #ifdef NON_MATCHING
-extern "C" int Xcall90DC(int, int) asm("func_001A90DC");
-extern "C" int Xcall90E4(int, int) asm("func_001A90E4");
-extern "C" int func_001A8E84(int arg0, int arg1, unsigned short arg2)
+extern "C" int func_001A90DC(MnuSvld *, int);
+extern "C" int func_001A90E4(MnuSvld *, int);
+extern "C" int func_001A8E84(MnuSvld *arg0, const BedPad *arg1, unsigned short arg2)
 {
-    int temp_a1;
-    int temp_a1_2;
-    int temp_s1;
-    int temp_v0;
-    int temp_v1;
-    int temp_v1_2;
-    int temp_v1_3;
-    int var_s3;
-    int var_s4;
-    int var_v0;
-    int var_v0_2;
-    unsigned int temp_a2;
-    int *cursor = (int *)(arg0 + 0x1424);
-    int sub = arg0 + 4;
+    int dirty = 0;
+    int ret = 0;
 
-    var_s3 = 0;
-    temp_v1 = M2C_FIELD(arg0, int *, 0x1454);
-    var_s4 = 0;
-    switch (temp_v1) {                              
-    
-    case 1:                                         
+    switch (arg0->m_subStep) {
+    case 0:
+        arg0->m_cursor[8] = 0;
+        arg0->m_subStep = 0xD;
+        dirty = 1;
         break;
-    case 0:                                         
-        (*cursor) = 0;
-        M2C_FIELD(arg0, int *, 0x1454) = 0xD;
-        var_s3 = 1;
+    case 1:
         break;
     }
-    temp_v1_2 = (*cursor);
-    if (M2C_FIELD(arg0, int *, 0x24EC) == 0) {
-        temp_a2 = M2C_FIELD(arg1, unsigned short *, 0x7A);
-        if ((temp_a2 >> 0xE) & 1) {
-            var_s3 |= 2;
-            M2C_FIELD(arg0, int *, 0x24EC) = 1;
+
+    int cur = arg0->m_cursor[8];
+    if (arg0->m_unk24EC == 0) {
+        unsigned int trig = arg1->m_trigger;
+        if ((trig >> 0xE) & 1) {
+            dirty |= 2;
+            arg0->m_unk24EC = 1;
         } else {
-            temp_a1 = M2C_FIELD(arg1, int *, 0x70);
-            if (temp_a1 & 0x10) {
-                var_s3 |= 1;
-                if (temp_v1_2 > 0) {
-                    (*cursor) = (int) (temp_v1_2 - 1);
+            int rep = arg1->m_dpadRepeat;
+            if (rep & 0x10) {
+                dirty |= 1;
+                if (cur > 0) {
+                    arg0->m_cursor[8] = cur - 1;
                 } else {
-                    (*cursor) = (int) (M2C_FIELD(arg0, int *, 0x1448) - 1);
+                    arg0->m_cursor[8] = arg0->m_gridMax - 1;
                 }
-            } else if (temp_a1 & 0x40) {
-                var_s3 |= 1;
-                if (temp_v1_2 < (M2C_FIELD(arg0, int *, 0x1448) - 1)) {
-                    (*cursor) = (int) (temp_v1_2 + 1);
+            } else if (rep & 0x40) {
+                dirty |= 1;
+                if (cur < arg0->m_gridMax - 1) {
+                    arg0->m_cursor[8] = cur + 1;
                 } else {
-                    (*cursor) = 0;
+                    arg0->m_cursor[8] = 0;
                 }
-            } else if (temp_a1 & 0x80) {
-                var_s3 |= 1;
-                if (temp_v1_2 < 9) {
-                    (*cursor) = (int) ((M2C_FIELD(arg0, int *, 0x1448) + temp_v1_2) - 9);
+            } else if (rep & 0x80) {
+                dirty |= 1;
+                if (cur < 9) {
+                    arg0->m_cursor[8] = (arg0->m_gridMax + cur) - 9;
                 } else {
-                    (*cursor) = (int) (temp_v1_2 - 9);
+                    arg0->m_cursor[8] = cur - 9;
                 }
-            } else if (temp_a1 & 0x20) {
-                temp_a1_2 = M2C_FIELD(arg0, int *, 0x1448);
-                var_s3 |= 1;
-                if (temp_v1_2 < (temp_a1_2 - 9)) {
-                    (*cursor) = (int) (temp_v1_2 + 9);
+            } else if (rep & 0x20) {
+                int max = arg0->m_gridMax;
+                dirty |= 1;
+                if (cur < max - 9) {
+                    arg0->m_cursor[8] = cur + 9;
                 } else {
-                    (*cursor) = (int) (9 - (temp_a1_2 - temp_v1_2));
+                    arg0->m_cursor[8] = 9 - (max - cur);
                 }
             } else {
-                var_s4 = ((temp_a2 >> 0xD) & 1) != 0;
+                ret = ((trig >> 0xD) & 1) != 0;
             }
         }
     }
-    temp_v1_3 = M2C_FIELD(arg0, int *, 0x24EC);
-    switch (temp_v1_3) {                            
-    case 2:                                         
-        temp_v0 = Xcall90E4(arg0, M2C_FIELD(sub, int *, 0x1420));
-        if (temp_v0 == 1) {
-            M2C_FIELD(arg0, int *, 0x24F4) = temp_v0;
-block_37:
-            M2C_FIELD(arg0, int *, 0x24EC) = 0;
-        }
-        break;
-    
-    case 1:                                         
-        temp_s1 = M2C_FIELD(arg0, int *, 0x24F4);
-        if (temp_s1 == 2) {
-            if (Xcall90DC(arg0, M2C_FIELD(sub, int *, 0x1420)) != 0) {
-                M2C_FIELD(arg0, int *, 0x24F4) = 1;
-                goto block_37;
+
+    switch (arg0->m_unk24EC) {
+    case 1: {
+        int v = arg0->m_unk24F4;
+        if (v == 2) {
+            if (func_001A90DC(arg0, arg0->m_cursor[8]) == 0) {
+                arg0->m_unk24EC = v;
+                arg0->m_unk24F4 = 0;
+            } else {
+                arg0->m_unk24F4 = 1;
+                arg0->m_unk24EC = 0;
             }
-            M2C_FIELD(arg0, int *, 0x24EC) = temp_s1;
-            M2C_FIELD(arg0, int *, 0x24F4) = 0;
         }
         break;
     }
-    if ((var_s3 != 0) && (var_s3 & 7) && (var_s3 & 1)) {
-        var_v0 = 0;
-        do {
-            var_v0 -= 1;
-        } while (var_v0 >= 0);
-        var_v0_2 = 0;
-        do {
-            var_v0_2 -= 1;
-        } while (var_v0_2 >= 0);
+    case 2: {
+        int r = func_001A90E4(arg0, arg0->m_cursor[8]);
+        if (r == 1) {
+            arg0->m_unk24F4 = r;
+            arg0->m_unk24EC = 0;
+        }
+        break;
     }
-    return var_s4;
+    }
+
+    if (dirty != 0 && (dirty & 7) && (dirty & 1)) {
+        int i = 0;
+        while (i < 2) {
+            i++;
+        }
+        int j = 0;
+        while (j < 2) {
+            j++;
+        }
+    }
+    return ret;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/mnu/mnusvld", func_001A8E84);
 #endif
 
-extern "C" int func_001A90DC()
+extern "C" int func_001A90DC(MnuSvld *, int)
 {
     return 0;
 }
 
 
-extern "C" int func_001A90E4()
+extern "C" int func_001A90E4(MnuSvld *, int)
 {
     return 0;
 }
