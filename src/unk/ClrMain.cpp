@@ -1,5 +1,6 @@
 #include "include_asm.h"
 #include "emy/emy.h"
+#include "unk/ClrMain.h"
 #include "unk/TskEnemyMoveClass.h"
 #include "ror.h"
 #include "sdk/string.h"
@@ -30,37 +31,6 @@ struct ClrStateTable {
     unsigned char m_count;
     unsigned char m_pad02[0xA];
     signed char *m_flags;
-};
-
-struct ClrDmgEntry {
-    int m_active;
-    int m_delay;
-    int m_duration;
-    int m_kind;
-    float m_radius;
-    float m_pos[3];
-};
-
-struct ClrMain : public EmyMain {
-    unsigned char m_unk204;             // +0x204
-    unsigned char m_pad205[3];
-    int m_condFlags[14];                // +0x208..+0x23F
-    int m_unk240;                       // +0x240
-    unsigned char m_unk244;             // +0x244
-    unsigned char m_pad245[3];
-    int m_unk248;                       // +0x248
-    int m_unk24C;                       // +0x24C
-    float m_pos[4];                     // +0x250..+0x25F
-    int m_phase;                        // +0x260
-    int m_heightMode;                   // +0x264
-    int m_unk268;                       // +0x268
-    int m_unk26C;                       // +0x26C
-    int m_dmgCursor;                    // +0x270
-    ClrDmgEntry m_dmgList[64];          // +0x274..+0xA73
-
-    ~ClrMain();
-    void execState();
-    int enterState();
 };
 
 struct ClrOutUp : public EmyOut {
