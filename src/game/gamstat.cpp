@@ -7,7 +7,7 @@ extern "C" int func_001D5610(GamMan *arg0, unsigned int arg1)
         return 0;
     }
     ACHRstat *obj = arg0->getACHRstat(arg1);
-    int *unk114 = obj->m_secta;
+    SctCell *unk114 = obj->m_secta;
     if (obj->m_flg & 0x80) {
         return 0;
     }
@@ -30,7 +30,7 @@ extern "C" int func_001D56F4(GamMan *arg0, const u_long128 *arg1, GamStatOut *ar
     if (pc->m_flg & 0x80) {
         return 0;
     }
-    SctCell *secta = func_001D8064(arg0, (float *)arg1, (SctCell *)pc->m_secta, 0);
+    SctCell *secta = func_001D8064(arg0, (float *)arg1, pc->m_secta, 0);
     {
         register u_long128 *dst PS2_REG("$2") = (u_long128 *)arg0->m_unk225B0;
         do {
@@ -73,7 +73,7 @@ extern "C" int func_001D58D8(GamMan *arg0, float *arg1, float fparg0)
     if (temp_v1 == 0 || (temp_v1->m_flg & 0x80)) {
         return 0;
     }
-    func_001D8064(p0, p1, (SctCell *)temp_v1->m_secta, 0);
+    func_001D8064(p0, p1, temp_v1->m_secta, 0);
     do {
         register u_long128 *dst1 PS2_REG("$2") = (u_long128 *)p0->m_unk225B0;
         register u_long128 tmp1 PS2_REG("$6") = *(u_long128 *)p1;

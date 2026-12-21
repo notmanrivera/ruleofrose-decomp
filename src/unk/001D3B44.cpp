@@ -689,13 +689,13 @@ extern const GamCb225D0 D_002FC1D8;
 // GamMan::getACHRstat through its mangled name: a nothrow declaration (as
 // for an asm function) is what makes func_001D544C below match.
 extern "C" ObjStat *getACHRstat__6GamManUi(GamMan *, unsigned int) ASM_NOTHROW;
-extern "C" int func_001D7C20(GamMan *, int *, unsigned int, StatOut544C *, void *);
+extern "C" int func_001D7C20(GamMan *, void *, unsigned int, StatOut544C *, void *);
 extern "C" int func_001E7D7C(GamTaskMan *, int);
 extern "C" void func_001EF184(void *, unsigned int, StatOut544C *, int, int, int, int);
 extern "C" int func_001D544C(GamMan *arg0, unsigned int arg1, StatOut544C *arg2, int arg3)
 {
     ObjStat *obj = getACHRstat__6GamManUi(arg0, arg1);
-    int *secta = obj->m_secta;
+    SctCell *secta = obj->m_secta;
     if (obj->m_flg & 0x80) {
         return 0;
     }

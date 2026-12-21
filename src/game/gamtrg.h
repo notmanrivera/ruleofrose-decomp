@@ -16,6 +16,7 @@
 
 #include "target.h"
 #include "game/gamlist.h"
+#include "unk/WrdSrv.h"
 
 // setColPrm takes one by value and copies it as six doublewords: 0x30 bytes
 // aligned to 8. func_001D9908 and func_001DB1F0 write 2 to +0x00 and +0x04.
@@ -133,9 +134,9 @@ public:
     int m_oid;                      // +0x100: getOID, get_o_oid
     int m_curStat;                  // +0x104: getCurStat, setCurStat, get_o_stat
     int m_chrID;                    // +0x108: getChrID, setChrID, get_o_chr_id
-    int *m_sectaKeep;               // +0x10C: getSectaKeepPtr
-    int *m_unk110;                  // +0x110
-    int *m_secta;                   // +0x114: getSectaPtr; getSectaID returns its first word, or -1
+    SctCell *m_sectaKeep;           // +0x10C: getSectaKeepPtr
+    SctCell *m_unk110;              // +0x110
+    SctCell *m_secta;               // +0x114: getSectaPtr; the cell the object stands on
     float m_smellRange;             // +0x118: get_o_smell_range
     float m_scale;                  // +0x11C: get_o_scale
     unsigned int m_flg;             // +0x120: getFlg, setFlg, unsetFlg, checkFlg, updateFlg
@@ -180,9 +181,9 @@ public:
     void setCurStat(int theStat) { m_curStat = theStat; }
     int getChrID() const { return m_chrID; }
     void setChrID(int theID) { m_chrID = theID; }
-    int *getSectaPtr() const { return m_secta; }
-    int *getSectaKeepPtr() const { return m_sectaKeep; }
-    int getSectaID() const { return m_secta ? *m_secta : -1; }
+    SctCell *getSectaPtr() const { return m_secta; }
+    SctCell *getSectaKeepPtr() const { return m_sectaKeep; }
+    int getSectaID() const { return m_secta ? m_secta->m_id : -1; }
     bool checkFlg(unsigned int theFlg) const { return (m_flg & theFlg) != 0; }
     void setFlg(unsigned int theFlg) { m_flg |= theFlg; }
     void unsetFlg(unsigned int theFlg) { m_flg &= ~theFlg; }
@@ -226,7 +227,7 @@ public:
     void get_o_chr_id(void *theOut) { *(int *)theOut = m_chrID; }
     void get_o_stat(void *theOut) { *(int *)theOut = m_curStat; }
     void get_o_area_no(void *theOut) { *(int *)theOut = m_areaNo; }
-    void get_o_secta_id(void *theOut) { *(int *)theOut = m_secta ? *m_secta : -1; }
+    void get_o_secta_id(void *theOut) { *(int *)theOut = m_secta ? m_secta->m_id : -1; }
     void get_o_inu_func(void *theOut) { *(int *)theOut = m_inuFunc; }
     void get_o_scale(void *theOut) { *(float *)theOut = m_scale; }
     void get_o_smell_range(void *theOut) { *(float *)theOut = m_smellRange; }

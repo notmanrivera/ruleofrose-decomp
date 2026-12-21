@@ -4367,7 +4367,7 @@ found:
 
 extern "C" int func_001CBF4C(GamMan *arg0, unsigned int arg1)
 {
-    int *sector;
+    SctCell *sector;
     int temp_a2;
     int var_v1;
     int var_v0;
@@ -4387,7 +4387,7 @@ extern "C" int func_001CBF4C(GamMan *arg0, unsigned int arg1)
     }
     sector = reinterpret_cast<ObjStat *>(var_v0)->m_secta;
     if (sector != 0) {
-        var_v1 = *sector;
+        var_v1 = sector->m_id;
     }
     return var_v1;
 }

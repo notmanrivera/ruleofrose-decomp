@@ -72,18 +72,21 @@ extern "C" void func_001DDDAC(GamTrgMan *);
 extern "C" void func_001DDC80(GamTrgMan *);
 extern "C" void func_002113DC(ScrMan *, unsigned int, int, int, int, int, int, const char *);
 extern "C" int func_001E0C2C(GamTrgMan *, int, int, unsigned int);
+extern "C" int func_001D8D28(ObjStat *, SctCell *);
+// As game/gamstat.h declares them (gamstat.h itself can't be included here
+// until its prototypes of func_001D96EC, func_001D9830 and func_001DB520
+// take gamtrg's types).
+extern "C" SctCell *func_001D7F48(GamMan *, float *, int);
+extern "C" SctCell *func_001D8064(GamMan *, float *, SctCell *, int);
+extern "C" SctCell *func_001D811C(GamMan *, int, float *, int);
+extern "C" float func_001D817C(GamMan *, SctCell *, float *, int);
+extern "C" void func_001D5BC8(GamMan *, int, unsigned int);
 extern "C" void func_001D7EB8(GamMan *, int);
-extern "C" int func_001D8D28(ObjStat *, int *);
-extern "C" int *func_001D7F48(void *, float *, int);
 extern "C" int func_001F6878(unsigned int);
-extern "C" int *func_001D811C(void *, int, void *, int);
 extern "C" void func_001333C0(MagScene *, int, float);
-extern "C" int func_001D5BC8(void *, int *, int);
 extern "C" void func_001E7414(GamTaskMan *, int, int);
-extern "C" float func_001D817C(void *, int *, float *, int);
 extern "C" int func_001C6C28(GamMan *);
 extern "C" void func_001DA07C(ACHRstat *);
-extern "C" int *func_001D8064(void *, float *, int *, int);
 extern "C" void func_0017EB3C(void *, void *, int, int);
 extern "C" void func_0017EBAC(void *, void *, int, int);
 extern "C" GamUnq200 *func_001DBFA0(GamUnqMan *, unsigned short);
@@ -271,7 +274,7 @@ extern "C" void func_001D89C4(ObjStat *arg0, float *arg1)
         actor->m_pos.m_y = pos[1];
         actor->m_pos.m_z = pos[2];
         actor->m_dirty = 1;
-        int *secta = arg0->m_secta;
+        SctCell *secta = arg0->m_secta;
         if (secta == 0 || (arg0->m_flg & 0x40)) {
             func_001D8D28(arg0, func_001D8064(&D_007812C0, pos, secta, (((unsigned int)arg0->m_oid >> 0x17) & 0x1F) == 2));
         }
@@ -291,7 +294,7 @@ extern "C" void func_001D8A8C(ObjStat *arg0, float *arg1)
 
 extern "C" int func_001D8ADC(ObjStat *arg0, float *arg1)
 {
-    int *a = func_001D8064(&D_007812C0, arg1, arg0->m_secta, (((unsigned int)arg0->m_oid >> 0x17) & 0x1F) == 2);
+    SctCell *a = func_001D8064(&D_007812C0, arg1, arg0->m_secta, (((unsigned int)arg0->m_oid >> 0x17) & 0x1F) == 2);
     if (a != 0) {
         func_001D8D28(arg0, a);
         arg1[1] = arg0->m_posParam[1];
@@ -309,7 +312,7 @@ extern "C" int func_001D8B5C(ObjStat *arg0, float *arg1)
 
 extern "C" void func_001D8B9C(ObjStat *arg0, float *arg1)
 {
-    int *secta = func_001D8064(&D_007812C0, arg1, arg0->m_secta, (((unsigned int)arg0->m_oid >> 0x17) & 0x1F) == 2);
+    SctCell *secta = func_001D8064(&D_007812C0, arg1, arg0->m_secta, (((unsigned int)arg0->m_oid >> 0x17) & 0x1F) == 2);
     func_001D8D28(arg0, secta);
     float y = func_001D817C(&D_007812C0, secta, arg1, 0);
     if (y != 100000.0f) {
@@ -320,7 +323,7 @@ extern "C" void func_001D8B9C(ObjStat *arg0, float *arg1)
 
 extern "C" float func_001D8C50(ObjStat *arg0)
 {
-    int *var_s2 = 0;
+    SctCell *var_s2 = 0;
 
     if (arg0->m_secta == 0) {
         int r = func_001F6878((unsigned int)arg0->m_oid);
@@ -337,12 +340,12 @@ extern "C" float func_001D8C50(ObjStat *arg0)
     return func_001D817C(&D_007812C0, var_s2, arg0->m_posParam, 0);
 }
 
-extern "C" int func_001D8D28(ObjStat *arg0, int *arg1)
+extern "C" int func_001D8D28(ObjStat *arg0, SctCell *arg1)
 {
     unsigned int flg = arg0->m_flg;
     if (flg & 0x40) {
         if (!(flg & 0x10000000)) {
-            func_001D5BC8(&D_007812C0, arg1, arg0->m_oid);
+            func_001D5BC8(&D_007812C0, (int)arg1, arg0->m_oid);
         }
         arg0->m_secta = arg1;
         arg0->m_unk110 = arg1;
@@ -368,10 +371,10 @@ extern "C" void func_001D8DC4(ObjStat *arg0)
     float x;
     float z;
     GamTrgSecta *secta;
-    int *newSecta;
+    SctCell *newSecta;
 
     if ((chrID != -1) && ((actor = &D_006FE6A0[chrID], x = actor->m_pos.m_x, arg0->m_posParam[0] = x, pos[1] = actor->m_pos.m_y, pos[2] = actor->m_pos.m_z, secta = (GamTrgSecta *)arg0->m_secta, (secta == 0)) || !(secta->m_minX <= x) || !(x <= secta->m_maxX) || (z = arg0->m_posParam[2], !(secta->m_minZ <= z)) || !(z <= secta->m_maxZ))) {
-        newSecta = func_001D8064(&D_007812C0, pos, (int *)secta, (((unsigned int)arg0->m_oid >> 0x17) & 0x1F) == 2);
+        newSecta = func_001D8064(&D_007812C0, pos, (SctCell *)secta, (((unsigned int)arg0->m_oid >> 0x17) & 0x1F) == 2);
         if (newSecta != 0) {
             func_001D8D28(arg0, newSecta);
         }
@@ -380,7 +383,7 @@ extern "C" void func_001D8DC4(ObjStat *arg0)
 
 extern "C" void func_001D8EA8(ObjStat *arg0)
 {
-    int *secta = func_001D8064(&D_007812C0, arg0->m_posParam, arg0->m_secta, (((unsigned int)arg0->m_oid >> 0x17) & 0x1F) == 2);
+    SctCell *secta = func_001D8064(&D_007812C0, arg0->m_posParam, arg0->m_secta, (((unsigned int)arg0->m_oid >> 0x17) & 0x1F) == 2);
     if (secta != 0) {
         arg0->m_unk110 = 0;
         func_001D8D28(arg0, secta);
@@ -404,7 +407,7 @@ extern "C" void func_001D8F04(ObjStat *arg0, u_long128 *arg1)
     float x;
     float z;
     if ((secta == 0) || (x = pos[0], !(secta->m_minX <= x)) || !(x <= secta->m_maxX) || (z = arg0->m_posParam[2], !(secta->m_minZ <= z)) || !(z <= secta->m_maxZ)) {
-        int *newSecta = func_001D8064(&D_007812C0, pos, (int *)secta, (((unsigned int)arg0->m_oid >> 0x17) & 0x1F) == 2);
+        SctCell *newSecta = func_001D8064(&D_007812C0, pos, (SctCell *)secta, (((unsigned int)arg0->m_oid >> 0x17) & 0x1F) == 2);
         if (newSecta != 0) {
             func_001D8D28(arg0, newSecta);
         }
@@ -1701,7 +1704,7 @@ extern "C" void func_001DB7CC(ObjStat *arg0, float *arg1)
         actor->m_pos.m_z = pos[2];
         actor->m_dirty = 1;
     }
-    int *secta = arg0->m_secta;
+    SctCell *secta = arg0->m_secta;
     if ((secta == 0) || (arg0->m_flg & 0x40)) {
         func_001D8D28(arg0, func_001D8064(&D_007812C0, pos, secta, (((unsigned int)arg0->m_oid >> 0x17) & 0x1F) == 2));
     }
