@@ -318,11 +318,7 @@ extern int D_002B8F50;
 extern GamTaskMan D_007A3D80;
 // Translated mechanically from m2c drafts: only what matches byte for byte.
 
-static inline void *gamSub22220() {
-    int offset = offsetof(GamMan, m_unq);
-    int address = reinterpret_cast<int>(&D_007812C0) + offset;
-    return reinterpret_cast<GamUnqMan *>(address);
-}
+static inline void *gamSub22220() { return D_007812C0.getUnqMan(); }
 
 extern "C" void func_001C0D44(GamMan *self)
 {

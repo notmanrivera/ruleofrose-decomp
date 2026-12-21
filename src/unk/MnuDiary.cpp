@@ -16,12 +16,7 @@ struct DiaryRGB { signed char r,g,b; };
 
 static inline int *sysWork() { return (int *)D_007A4440.m_varBufA; }
 static inline MagGameFlags *scriptFlags() { return (MagGameFlags *)D_007A4440.m_varBufB; }
-static inline GamUnqMan *gamUnq()
-{
-    int offset = offsetof(GamMan, m_unq);
-    int address = reinterpret_cast<int>(&D_007812C0) + offset;
-    return reinterpret_cast<GamUnqMan *>(address);
-}
+static inline GamUnqMan *gamUnq() { return D_007812C0.getUnqMan(); }
 
 // Unmangled game functions, now declared under their own names.
 extern "C" void func_00192BA4(MnuBase *, int, int, int, int, int);
