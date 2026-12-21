@@ -567,8 +567,6 @@ fail:
     return 0;
 }
 
-// NON_MATCHING: 108/211 differ, 3 relocs differ (size 0x34C, game 0x39C), 80 edits
-#ifdef NON_MATCHING
 extern "C" int func_001D50A8(GamMan *arg0, unsigned int arg1, HitOut50A8 *arg2)
 {
     float box[4];
@@ -612,7 +610,7 @@ extern "C" int func_001D50A8(GamMan *arg0, unsigned int arg1, HitOut50A8 *arg2)
         if (!(pz <= box[3])) return 0;
     }
 
-    float distance;
+    register float distance PS2_REG("$f0");
     switch (type) {
     case 1:
         if (arg2 == 0) {
@@ -623,74 +621,99 @@ extern "C" int func_001D50A8(GamMan *arg0, unsigned int arg1, HitOut50A8 *arg2)
         goto set18;
     case 2:
     case 3: {
-        float dx, dz;
+        register float dx PS2_REG("$f4");
+        register float dz PS2_REG("$f3");
         if (s2 != 0) {
-            float cz = arg0->m_unk225C0[2];
+            register float cz PS2_REG("$f0") = arg0->m_unk225C0[2];
             dx = x - cx;
             r = r + otherRadius;
             dz = z - cz;
         } else {
             r = r + radius;
-            float pz = arg0->m_unk225B0[2];
-            float px = arg0->m_unk225B0[0];
-            dz = z - pz;
+            register float px PS2_REG("$f0") = arg0->m_unk225B0[0];
+            register float pz PS2_REG("$f1") = arg0->m_unk225B0[2];
             dx = x - px;
+            dz = z - pz;
         }
-        distance = sqrtf(dx * dx + dz * dz);
-        break;
+        register float dzSq PS2_REG("$f0") = dz * dz;
+        register float dxSq PS2_REG("$f1") = dx * dx;
+        register float d23 PS2_REG("$f0") = sqrtf(dxSq + dzSq);
+        if (d23 < r) {
+            if (arg2 == 0) {
+                return 1;
+            }
+            {
+                register float pen PS2_REG("$f0") = r - d23;
+                arg2->m_unk10 = arg1;
+                arg2->m_unk14 = pen;
+            }
+            goto set18;
+        }
+        goto fail;
     }
     case 4:
         if (s2 != 0) {
-            float dx = x - arg0->m_unk225B0[0];
-            float dz = z - arg0->m_unk225B0[2];
-            register float d PS2_REG("$f0") = sqrtf(dx * dx + dz * dz);
+            register float px PS2_REG("$f0") = arg0->m_unk225B0[0];
+            register float pz PS2_REG("$f1") = arg0->m_unk225B0[2];
+            register float dx PS2_REG("$f4") = x - px;
+            register float dz PS2_REG("$f3") = z - pz;
+            register float dxSq PS2_REG("$f1") = dx * dx;
+            register float dzSq PS2_REG("$f0") = dz * dz;
+            register float d PS2_REG("$f0") = sqrtf(dxSq + dzSq);
             if (!(r < d)) {
-                return 0;
+                goto fail;
             }
-            float dy = pos[1] - arg0->m_unk225B0[1];
-            float horizontalSq = d * d;
-            distance = sqrtf(horizontalSq + dy * dy);
-            break;
+            register float horizontalSq PS2_REG("$f2") = d * d;
+            register float py PS2_REG("$f0") = pos[1];
+            register float cy PS2_REG("$f1") = arg0->m_unk225B0[1];
+            register float dy PS2_REG("$f4") = py - cy;
+            register float dySq PS2_REG("$f0") = dy * dy;
+            distance = sqrtf(horizontalSq + dySq);
         } else {
-            float dx = x - cx;
-            float dz = z - arg0->m_unk225C0[2];
-            register float d PS2_REG("$f0") = sqrtf(dx * dx + dz * dz);
+            register float cz PS2_REG("$f0") = arg0->m_unk225C0[2];
+            register float dx PS2_REG("$f4") = x - cx;
+            register float dz PS2_REG("$f3") = z - cz;
+            register float dxSq PS2_REG("$f1") = dx * dx;
+            register float dzSq PS2_REG("$f0") = dz * dz;
+            register float d PS2_REG("$f0") = sqrtf(dxSq + dzSq);
             if (!(r < d)) {
-                return 0;
+                goto fail;
             }
-            float dy = pos[1] - arg0->m_unk225C0[1];
-            float horizontalSq = d * d;
-            distance = sqrtf(horizontalSq + dy * dy);
-            break;
+            register float horizontalSq PS2_REG("$f2") = d * d;
+            register float py PS2_REG("$f0") = pos[1];
+            register float cy PS2_REG("$f1") = arg0->m_unk225C0[1];
+            register float dy PS2_REG("$f4") = py - cy;
+            register float dySq PS2_REG("$f0") = dy * dy;
+            distance = sqrtf(horizontalSq + dySq);
         }
+        break;
     case 5:
     case 6:
     default:
-        return 0;
+        goto fail;
     }
 
     if (distance < r) {
-        if (arg2 != 0) {
-            arg2->m_unk10 = arg1;
-            arg2->m_unk14 = r - distance;
-            goto set18;
+        if (arg2 == 0) {
+            return 1;
         }
-        return 1;
-    }
-    return 0;
-
+        {
+            register float pen PS2_REG("$f0") = r - distance;
+            arg2->m_unk10 = arg1;
+            arg2->m_unk14 = pen;
+        }
 set18:
-    if (s2 == 0) {
+        if (s2 != 0) {
+            register int one PS2_REG("$2") = 1;
+            arg2->m_unk18 = one;
+            return one;
+        }
         arg2->m_unk18 = 0;
         return 1;
-    } else {
-        arg2->m_unk18 = 1;
-        return 1;
     }
+fail:
+    return 0;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/unk/001D3B44", func_001D50A8);
-#endif
 
 extern "C" void func_001D5444(void) {
 }
