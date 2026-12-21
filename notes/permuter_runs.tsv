@@ -571,3 +571,21 @@ date	tool	version	file	function	start	end	compiles	seconds	exact	landed	false_po
 2026-12-21 14:41	Triborg	2b8b09d1a7	unk/HfmMain	func_00148620	5	5	141	49	0	0	0	2.5 min, stale 140
 2026-12-21 14:43	Triborg	2b8b09d1a7	unk/MnuPBook	func_00193A1C	2	2	141	72	0	0	0	2.5 min, stale 140
 2026-12-21 14:44	Triborg	2b8b09d1a7	unk/GotMain	func_00159800	3	3	141	42	0	0	0	2.5 min, stale 140
+2026-12-21 14:45	Smoke		msg/msgman	func_00184098	6			264	0	0	0	3 min
+2026-12-21 14:45	Triborg	2b8b09d1a7	unk/001A6830	func_001A92A0	6	6	141	88	0	0	0	2.5 min, stale 140
+2026-12-21 14:47	Triborg	2b8b09d1a7	unk/GrgMain	func_00153E40	2	2	141	74	0	0	0	2.5 min, stale 140
+2026-12-21 14:48	Triborg	2b8b09d1a7	unk/TskDamage	func_001FAE14	3	3	141	76	0	0	0	2.5 min, stale 140
+2026-12-21 14:49	Triborg	2b8b09d1a7	mag/magloader	func_00142908	3	3	141	65	0	0	0	2.5 min, stale 140
+2026-12-21 14:49	Smoke		msg/msgman	func_00184F2C	6			258	0	0	0	3 min
+2026-12-21 14:50	Triborg	2b8b09d1a7	unk/GotMain	func_00159AF8	29	26	253	68	0	0	0	2.5 min, stale 140
+2026-12-21 14:52	Triborg	2b8b09d1a7	game/gamman	func_001C9C1C	3	3	141	97	0	0	0	2.5 min, stale 140
+2026-12-21 14:53	Triborg	2b8b09d1a7	mag/maglifepcmode	MagLifePCModeAttacking__vfunc_02	6	6	141	40	0	0	0	2.5 min, stale 140
+2026-12-21 14:54	Smoke		game/gamman	func_001CB01C	10			261	0	0	0	3 min
+2026-12-21 14:54	Triborg	2b8b09d1a7	unk/HfmMain	func_00146628	5	5	141	39	0	0	0	2.5 min, stale 140
+2026-12-21 14:56	Triborg	2b8b09d1a7	unk/FshMain	func_00156620	6	4	265	152	0	0	0	2.5 min, stale 140
+2026-12-21 14:58	Smoke		game/gamtrg	func_001DDC80	12			241	0	0	0	3 min
+2026-12-21 14:59	Triborg	2b8b09d1a7	msg/msgman	func_00184128	28	15	173	126	0	0	0	2.5 min, stale 140
+2026-12-21 14:59	Triborg	2b8b09d1a7	unk/BdsMain	func_0014A450	5	5	141	31	0	0	0	2.5 min, stale 140
+2026-12-21 15:01	Triborg	2b8b09d1a7	unk/001A6830	func_001AA7D0	8	8	141	88	0	0	0	2.5 min, stale 140
+2026-12-21 15:02	Smoke		unk/EffBreath2Prim	func_00170158	12			254	0	0	0	3 min
+2026-12-21 15:02	Triborg	2b8b09d1a7	game/gamtrg	func_001D9908	4	4	161	54	0	0	0	2.5 min, stale 140
