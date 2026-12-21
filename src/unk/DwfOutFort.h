@@ -18,6 +18,7 @@ struct DwfOutIrritate : public EmyOut {
     int m_unk3C;                        // +0x3C
     int m_unk40;                        // +0x40
 
+    void enter();
     int exec();
     void exit();
 };

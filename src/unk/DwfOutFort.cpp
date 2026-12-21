@@ -65,8 +65,9 @@ extern "C" int func_00161AAC(DwfOutFort *self)
     return 0;
 }
 
-extern "C" void DwfOutIrritate__vfunc_02(DwfOutIrritate *self)
+void DwfOutIrritate::enter()
 {
+    DwfOutIrritate *self = this;
     int type = ((EmyMainVtbl3 *)self->m_owner)->getType();
     if (type != 1)
     {
