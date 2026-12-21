@@ -1450,7 +1450,7 @@ void DogLightPool::getSetParam(int theType, int theNo, int theParam, float *theV
 
 // 0x0011262C: gives theTarget set theSet's ambient, direct and point
 // lights, their colours times theScale, grey if theGray.
-void DogLightPool::apply(void *theTarget, int theSet, float theScale, int theGray) const
+I3dLightState *DogLightPool::apply(void *theTarget, int theSet, float theScale, int theGray) const
 {
     I3dLightList list;
     DogLightDirect direct[8];
@@ -1513,7 +1513,7 @@ void DogLightPool::apply(void *theTarget, int theSet, float theScale, int theGra
         list.m_num_point = n;
         list.m_point = point;
     }
-    func_0021B148(theTarget, &list);
+    return func_0021B148(theTarget, &list);
 }
 
 // 0x001129CC: the point light of set theSet nearest to thePos, or -1.

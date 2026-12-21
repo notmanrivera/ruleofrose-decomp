@@ -68,10 +68,10 @@ struct I3dLightList {               // 0x40
     int m_unk38;                    // +0x38
     int m_unk3C;                    // +0x3C
 };
-
+struct I3dLightState;
 extern "C" {
 void func_0021AC80(I3dLightList *theList);                     // clears it
-void func_0021B148(void *theTarget, I3dLightList *theList);    // gives it to theTarget
+I3dLightState *func_0021B148(void *theTarget, I3dLightList *theList);  // theTarget's light state for it
 void func_002372D0(float *theOut, const float *theIn);         // copies x, y, z (w = 1)
 void func_002372E0(float *theOut, const float *theIn);         // copies a vector
 }
@@ -123,7 +123,7 @@ public:
     void getParam(int theType, int theNo, int theParam, float *theValue) const;
     void setSetParam(int theType, int theNo, int theParam, const float *theValue, int theSetNo);
     void getSetParam(int theType, int theNo, int theParam, float *theValue, int theSetNo);
-    void apply(void *theTarget, int theSet, float theScale, int theGray) const;
+    I3dLightState *apply(void *theTarget, int theSet, float theScale, int theGray) const;
     int getNearestPoint(int theSet, const float *thePos);
 
     DogLightAmbient *getAmbient(int n) { ASSERT(n>=0 && n<m_num[DOG_LIGHT_AMBIENT]); ASSERT(m_light[DOG_LIGHT_AMBIENT]); return &((DogLightAmbient *)m_light[DOG_LIGHT_AMBIENT])[n]; }
