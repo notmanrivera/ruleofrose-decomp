@@ -123,21 +123,21 @@ public:
     unsigned int m_oid;                 // +0x08
     int m_pathTop;                      // +0x0C: the path (first x, z pair)
     float *m_points;                    // +0x10
-    int m_unk14;                        // +0x14
+    int m_chrID;                        // +0x14
     int m_pointNum;                     // +0x18
     int m_pointIdx;                     // +0x1C
-    int m_unk20;                        // +0x20
+    int m_cnt;                          // +0x20: steps left to the current point
     unsigned char m_pad24[0x8];
-    float m_unk2C;                      // +0x2C
-    int m_unk30;                        // +0x30
+    float m_speed;                      // +0x2C: distance per step
+    int m_type;                         // +0x30: 0..3 step at m_speed, 4..7 let func_001EE7F0 count the steps; the low two bits pick m_func
     unsigned char m_pad34[0xC];
     TskVec4 m_pos;                      // +0x40
     TskVec4 m_rot;                      // +0x50
     TskVec4 m_vel;                      // +0x60
     int (TskMovePointPath::*m_func)();  // +0x70
     int m_unk78;                        // +0x78
-    int m_unk7C;                        // +0x7C
-    float m_unk80;                      // +0x80
+    int m_mtn;                          // +0x7C: the walk motion (func_001F6308)
+    float m_mtnSpeed;                   // +0x80: its frame step
     unsigned char m_pad84[0x3C];
 
     // Path steps for m_func (names: Duet 2026-12); 1 = path done.

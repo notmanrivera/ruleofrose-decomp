@@ -956,24 +956,24 @@ extern "C" void func_001EC344(TskMovePointPath *arg0, int arg1, unsigned int arg
     arg0->m_obj = temp_v0;
     p50 = arg0->m_rot.f;
     temp_a1 = temp_v0->getChrID();
-    arg0->m_unk30 = arg2;
-    arg0->m_unk14 = temp_a1;
+    arg0->m_type = arg2;
+    arg0->m_chrID = temp_a1;
     arg0->m_pathTop = arg4;
-    arg0->m_unk2C = fparg0;
-    arg0->m_unk7C = (int)arg5;
+    arg0->m_speed = fparg0;
+    arg0->m_mtn = (int)arg5;
     arg0->m_pointNum = arg3;
-    arg0->m_unk80 = fparg1;
+    arg0->m_mtnSpeed = fparg1;
     d = getDogActor(&D_006FBD80, temp_a1);
     arg0->m_pointIdx = 0;
     arg0->m_unk78 = 0;
     p40[0] = d->m_pos.m_x;
     p40[1] = d->m_pos.m_y;
     p40[2] = d->m_pos.m_z;
-    d = getDogActor(&D_006FBD80, arg0->m_unk14);
+    d = getDogActor(&D_006FBD80, arg0->m_chrID);
     p50[0] = d->m_rot.m_x;
     p50[1] = d->m_rot.m_y;
     p50[2] = d->m_rot.m_z;
-    temp_v1 = (unsigned int)arg0->m_unk30;
+    temp_v1 = (unsigned int)arg0->m_type;
     switch (temp_v1) {
     case 0:
     case 4:
@@ -996,8 +996,8 @@ extern "C" void func_001EC344(TskMovePointPath *arg0, int arg1, unsigned int arg
         *(PathFnCopy *)&arg0->m_func = D_002FDD78;
         break;
     }
-    if (arg0->m_unk30 < 4) {
-        func_001F6308(arg0->m_unk14, arg0->m_unk7C, 0, 0x100, arg1, arg0->m_unk80, 0);
+    if (arg0->m_type < 4) {
+        func_001F6308(arg0->m_chrID, arg0->m_mtn, 0, 0x100, arg1, arg0->m_mtnSpeed, 0);
     }
     return func_001EC834((TskMovePointPath *)arg0);
 }
@@ -1016,19 +1016,19 @@ void TskMovePointPath::term()
 int TskMovePointPath::exec(int, int, void *)
 {
     TskMovePointPath *arg0 = this;
-    if (arg0->m_unk20 > 0) {
-        if (arg0->m_unk30 < 4) {
+    if (arg0->m_cnt > 0) {
+        if (arg0->m_type < 4) {
             sceVu0AddVector((float *)arg0->m_pos.f, (float *)arg0->m_pos.f, (const float *)arg0->m_vel.f);
         } else {
             func_001D890C((ObjStat *)arg0->m_obj, (float *)arg0->m_pos.f);
         }
         if (func_001D8ADC((ObjStat *)arg0->m_obj, (float *)arg0->m_pos.f) != 0) {
-            arg0->m_unk20--;
+            arg0->m_cnt--;
         }
         return 0;
     }
     if ((arg0->*(arg0->m_func))() != 0) {
-        func_001F59B4(arg0->m_oid, 1, -1, 0x100, 0, arg0->m_unk80, 32769.0f);
+        func_001F59B4(arg0->m_oid, 1, -1, 0x100, 0, arg0->m_mtnSpeed, 32769.0f);
         return 1;
     }
     func_001EC834((TskMovePointPath *)arg0);
@@ -1085,25 +1085,25 @@ extern "C" void func_001EC834(TskMovePointPath *arg0)
     func_001D05F4(&D_007812C0, arg0->m_oid, (float *)pos);
     p = arg0->m_points;
     angle = func_002180E4(&dist, p[0] - pos->f[0], p[1] - arg0->m_pos.f[2]);
-    if (arg0->m_unk30 < 4) {
+    if (arg0->m_type < 4) {
         float s = sinf(angle);
         arg0->m_vel.f[1] = 0.0f;
-        arg0->m_vel.f[0] = s * arg0->m_unk2C;
-        float c = cosf(angle) * arg0->m_unk2C;
-        int steps = (int)(dist / arg0->m_unk2C);
+        arg0->m_vel.f[0] = s * arg0->m_speed;
+        float c = cosf(angle) * arg0->m_speed;
+        int steps = (int)(dist / arg0->m_speed);
         arg0->m_rot.f[1] = angle;
         arg0->m_vel.f[2] = c;
-        arg0->m_unk20 = steps;
+        arg0->m_cnt = steps;
         func_001CFE78(&D_007812C0, arg0->m_oid, arg0->m_rot.f);
     } else {
-        arg0->m_unk20 = func_001EE7F0(
+        arg0->m_cnt = func_001EE7F0(
             arg0->m_oid,
-            (unsigned short)arg0->m_unk14,
+            (unsigned short)arg0->m_chrID,
             angle,
             dist,
             &arg0->m_unk78,
-            arg0->m_unk7C,
-            arg0->m_unk80);
+            arg0->m_mtn,
+            arg0->m_mtnSpeed);
     }
 }
 
