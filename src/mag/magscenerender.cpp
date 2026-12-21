@@ -460,8 +460,6 @@ extern "C" void func_0013B580(MagScene *scene, MagSceneSortItem *theArray, int t
     }
 }
 
-// NON_MATCHING: 54/135 differ, 6 relocs differ (size 0x21C, game 0x220), 4 edits
-#ifdef NON_MATCHING
 extern "C" void func_0013B650(MagScene *scene, MagSceneSortItem *theArray, int theMaxArray, I3dRenderStage **theRenderStage, int theMaxStage, int arg5)
 {
     ((theArray) ? (void)0 : ror_assert(D_002EDFD0, 0x75E, D_002EE1D0));
@@ -472,27 +470,26 @@ extern "C" void func_0013B650(MagScene *scene, MagSceneSortItem *theArray, int t
     int lightsetno;
     DogActor *pactor;
     if (arg5 == 0 && scene->m_unk85494 != 0) {
-        MagSceneSortItem *p = theArray;
-        for (int i = 0; i < theMaxArray; i++, p++) {
-            pactor = p->m_unk00;
+        for (int i = 0; i < theMaxArray; i++) {
+            pactor = theArray[i].m_unk00;
             ((pactor) ? (void)0 : ror_assert(D_002EDFD0, 0x770, "pactor"));
             lightsetno = pactor->getLightID();
             ((lightsetno < theMaxStage) ? (void)0 : ror_assert(D_002EDFD0, 0x773, "lightsetno < theMaxStage"));
             func_0013B870(scene, pactor, theRenderStage[lightsetno]);
         }
     }
+    if (theMaxArray <= 0) return;
     MagSceneSortItem *p = theArray;
-    for (int i = 0; i < theMaxArray; i++, p++) {
+    int i = theMaxArray;
+    do {
         pactor = p->m_unk00;
         ((pactor) ? (void)0 : ror_assert(D_002EDFD0, 0x781, "pactor"));
         lightsetno = pactor->getLightID();
         ((lightsetno < theMaxStage) ? (void)0 : ror_assert(D_002EDFD0, 0x785, "lightsetno < theMaxStage"));
         pactor->vfunc12(theRenderStage[lightsetno], &scene->m_soundTransform.m_rot, &scene->m_soundTransform.m_pos);
-    }
+        p++;
+    } while (--i != 0);
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/mag/magscenerender", func_0013B650);
-#endif
 
 // NON_MATCHING: 268/275 differ, 2 relocs differ (size 0x44C, game 0x448), 121 edits
 #ifdef NON_MATCHING
