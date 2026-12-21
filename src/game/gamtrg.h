@@ -351,6 +351,8 @@ STATIC_ASSERT(sizeof(ACHRstat) == 0x480, ACHRstat_size);
 
 extern "C" void func_001D9908(ACHRstat *, int);
 extern "C" void func_001D9B2C(ACHRstat *);
+// Empty: TskDamage::term calls it with its actor.
+extern "C" void func_001DA074(ACHRstat *theStat);
 // Ends the actor's motion, move, action and rotation tasks.
 extern "C" void func_001DA07C(ACHRstat *theStat);
 // Reads property theId (a getter slot below 0x22, else a fixed field such as

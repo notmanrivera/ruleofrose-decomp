@@ -785,7 +785,7 @@ extern "C" int func_001DA05C(ACHRstat *arg0)
 extern "C" void func_001DA06C(void) {
 }
 
-extern "C" void func_001DA074(void) {
+extern "C" void func_001DA074(ACHRstat *theStat) {
 }
 
 extern "C" void func_001DA07C(ACHRstat *arg0)

@@ -36,7 +36,6 @@ static inline void *getEffMan(MagScene *s)
 
 extern "C" void func_001F9E58(TskDamage *, int, void *, int *, int);
 extern "C" int func_001FB624(int, int, int);
-extern "C" int func_001DA074(...);
 extern GamTaskMan D_007A3D80;
 extern "C" void func_0014426C(int, int);
 extern "C" float func_00217F10(float, float);
@@ -689,8 +688,7 @@ unarmed:
     values.multiplier = 1.0f;
 
 calculate:
-    char *base = reinterpret_cast<char *>(&D_007812C0);
-    func_001DC48C((GamUnqMan *)(base + offsetof(GamMan, m_unq)), values.targetUid, 0x1E, &values.defense);
+    func_001DC48C(D_007812C0.getUnqMan(), values.targetUid, 0x1E, &values.defense);
     float defense = values.defense * static_cast<float>(func_0010423C(90, 110)) / 100.0f;
     float factor;
     switch (hit) {
