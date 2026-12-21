@@ -72,7 +72,10 @@ struct McdMan {
         return ret;
     }
     inline const char *getName(int idx) const {
-        return (idx < m_dirCount) ? (const char *)m_dir[idx].EntryName : 0;
+        if (idx >= m_dirCount) {
+            return 0;
+        }
+        return (const char *)m_dir[idx].EntryName;
     }
     inline int getSize(int idx) {
         int ret = 0;
