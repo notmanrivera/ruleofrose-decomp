@@ -147,6 +147,8 @@ struct GamCb225D0 {
 // Takes the object's ObjStat (game/gamtrg.cpp).
 extern "C" void func_001D966C(ObjStat *theStat);
 
+// Aligned to 64: arrays at an offset that is no multiple of 64 are addressed
+// as (this + remainder) + (multiple + index) (func_001C5FFC, func_001C621C).
 // sizeof 0x22AC0: the next object in .bss, D_007A3D80, starts there.
 // Vtable pointer at +0x22AB4, after the last member (constructor), as g++ 2.96
 // places it for a class with no base; two slots, the destructor only
@@ -381,7 +383,7 @@ public:
     // Not original: older decompiled files call the object at +0x22094 "the
     // player". It is the dog (getDogPtr); the player is m_pc (getPCPtr).
     ObjStat *getPlayer() { return (ObjStat *)m_dog; }
-};
+} ALIGNED(64);
 STATIC_ASSERT(sizeof(GamMan) == 0x22AC0, GamMan_size);
 
 // The game manager, constructed by the main file's static initialiser.

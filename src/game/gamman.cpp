@@ -1748,114 +1748,82 @@ extern "C" void func_001C5F70(GamMan *arg0, int)
     (*(int *)&arg0->m_sysFlg2) |= 8;
 }
 
-// NON_MATCHING: 2/136 differ, 4 edits
-#ifdef NON_MATCHING
 extern "C" float func_0013D4D0(MagScene *);
-extern "C" void func_001C5FFC(GamMan *arg0)
+// The inline getter makes the game compute the destination before the call.
+static inline float camFov(MagScene &scene) { float fov = func_0013D4D0(&scene); return fov; }
+extern "C" void func_001C5FFC(GamMan *self)
 {
-    if (arg0->m_unk22530 >= 3) {
+    if (self->m_unk22530 >= 3) {
         return;
     }
-
-    MagSystem *system = &D_006E9840;
-    int sp[2];
-    system->func_00118960(sp);
-    register unsigned int arrayOffset PS2_REG("$6") = offsetof(GamMan, m_unk22470) - sizeof(GamElem22470);
-    int mode = sp[0] & 0xF;
-    register char *thirdBase PS2_REG("$7") = (char *)arg0 + sizeof(GamElem22470) + offsetof(GamElem22470, m_unk08);
-    register int pathIndex PS2_REG("$2") = mode - 3;
-    bool pathMode = (unsigned int)pathIndex < 3U;
-    register bool validMode PS2_REG("$3") = (unsigned int)mode < 6U;
-    sp[0] = mode;
-    if (!validMode) return;
-    int modeArg = sp[1];
-    *(int *)((char *)arg0 + (arg0->m_unk22530 * sizeof(GamElem22470) + arrayOffset) + sizeof(GamElem22470) + offsetof(GamElem22470, m_unk00)) = sp[0];
-    char *secondBase = (char *)arg0 + sizeof(GamElem22470) + offsetof(GamElem22470, m_unk04);
-    *(int *)(secondBase + (arg0->m_unk22530 * sizeof(GamElem22470) + arrayOffset)) = modeArg;
-    *(int *)(thirdBase + (arg0->m_unk22530 * sizeof(GamElem22470) + arrayOffset)) = arg0->m_camPath;
-    if (pathMode) {
-        unsigned int fovOffset = arg0->m_unk22530 * sizeof(GamElem22470) + offsetof(GamMan, m_unk22470) - sizeof(GamElem22470) + offsetof(GamElem22470, m_unk28) - offsetof(GamElem22470, m_unk08);
-        register float *fov2 PS2_REG("$16") = (float *)(thirdBase + fovOffset);
-        *fov2 = func_0013D4D0(&system->m_scene);
+    int args[2];
+    D_006E9840.func_00118960(args);
+    args[0] &= 0xF;
+    if ((unsigned int)args[0] >= 6) {
+        return;
     }
-    DogCamera *cam = system->m_scene.getCamera();
-    float *pos = arg0->m_unk22470[arg0->m_unk22530].m_unk0C;
+    self->m_unk22470[self->m_unk22530].m_unk00 = args[0];
+    self->m_unk22470[self->m_unk22530].m_unk04 = args[1];
+    self->m_unk22470[self->m_unk22530].m_unk08 = self->m_camPath;
+    if (args[0] == 3 || args[0] == 4 || args[0] == 5) {
+        self->m_unk22470[self->m_unk22530].m_unk28 = camFov(D_006E9840.m_scene);
+    }
+    DogCamera *cam = D_006E9840.m_scene.getCamera();
+    float *pos = self->m_unk22470[self->m_unk22530].m_unk0C;
     pos[0] = cam->m_pos.m_x;
     pos[1] = cam->m_pos.m_y;
     pos[2] = cam->m_pos.m_z;
-    float *rot = arg0->m_unk22470[arg0->m_unk22530].m_unk18;
+    float *rot = self->m_unk22470[self->m_unk22530].m_unk18;
     rot[0] = cam->m_rot.m_x;
     rot[1] = cam->m_rot.m_y;
     rot[2] = cam->m_rot.m_z;
-    *(float *)(secondBase + (arg0->m_unk22530 * sizeof(GamElem22470) + offsetof(GamMan, m_unk22470) - sizeof(GamElem22470) + offsetof(GamElem22470, m_unk24) - offsetof(GamElem22470, m_unk04))) = cam->m_fov;
-    arg0->m_unk22530++;
-
+    self->m_unk22470[self->m_unk22530].m_unk24 = cam->m_fov;
+    self->m_unk22530++;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/gamman", func_001C5FFC);
-#endif
 
-// NON_MATCHING: scratch MATCH, symbolic address formation rejected by rules_check
-#ifdef NON_MATCHING
-extern "C" void func_001C621C(GamMan *arg0)
+extern "C" void func_001C621C(GamMan *self)
 {
-    char *firstBase = (char *)arg0 + sizeof(GamElem22470) + offsetof(GamElem22470, m_unk00);
-    char *secondBase = (char *)arg0 + sizeof(GamElem22470) + offsetof(GamElem22470, m_unk04);
-    if (arg0->m_unk22530 == 0) {
+    if (self->m_unk22530 == 0) {
         return;
     }
-
-    register int saveIndex PS2_REG("$3") = --arg0->m_unk22530;
-    unsigned int entryOffset = offsetof(GamMan, m_unk22470) - sizeof(GamElem22470) + saveIndex * sizeof(GamElem22470);
-    int kind = *(int *)(firstBase + entryOffset);
+    int kind = self->m_unk22470[--self->m_unk22530].m_unk00;
     switch (kind) {
     case 3:
     case 4:
-    case 5:
-        {
-            char *thirdBase = (char *)arg0 + sizeof(GamElem22470) + offsetof(GamElem22470, m_unk08);
-            MagSystem *system = &D_006E9840;
-            func_001C7494(&D_007812C0);
-            register int minusOne PS2_REG("$3") = -1;
-            register int idx PS2_REG("$5") = arg0->m_unk22530;
-            int sp[3];
-            sp[0] = minusOne;
-            sp[1] = minusOne;
-            unsigned int offset = offsetof(GamMan, m_unk22470) - sizeof(GamElem22470) + idx * sizeof(GamElem22470);
-            sp[2] = *(int *)(secondBase + offset);
-            func_00118880__9MagSystemii(system, *(int *)(firstBase + offset), *(int *)(thirdBase + offset), sp);
-            func_0013D52C(system->getScene(), *(float *)(thirdBase + (arg0->m_unk22530 * sizeof(GamElem22470) + offsetof(GamMan, m_unk22470) - sizeof(GamElem22470) + offsetof(GamElem22470, m_unk28) - offsetof(GamElem22470, m_unk08))));
-        }
+    case 5: {
+        func_001C7494(&D_007812C0);
+        int args[3];
+        args[0] = -1;
+        args[1] = -1;
+        args[2] = self->m_unk22470[self->m_unk22530].m_unk04;
+        func_00118880__9MagSystemii(&D_006E9840, self->m_unk22470[self->m_unk22530].m_unk00, self->m_unk22470[self->m_unk22530].m_unk08, args);
+        func_0013D52C(D_006E9840.getScene(), self->m_unk22470[self->m_unk22530].m_unk28);
         break;
+    }
     case 0:
     case 1:
     case 2:
-        func_00118880__9MagSystemii(&D_006E9840, kind, *(int *)(secondBase + entryOffset), 0);
+        func_00118880__9MagSystemii(&D_006E9840, kind, self->m_unk22470[self->m_unk22530].m_unk04, 0);
         break;
     default:
         func_00118880__9MagSystemii(&D_006E9840, 1, 0, 0);
         break;
     }
 
-    MagScene *scene = &D_006FBD80;
-    DogCamera *cam = scene->getCamera();
-    float *pos = arg0->m_unk22470[arg0->m_unk22530].m_unk0C;
+    DogCamera *cam = D_006FBD80.getCamera();
+    float *pos = self->m_unk22470[self->m_unk22530].m_unk0C;
     cam->m_pos.m_x = pos[0];
     cam->m_pos.m_y = pos[1];
     cam->m_pos.m_z = pos[2];
     cam->m_dirty = 1;
-
-    float *rot = arg0->m_unk22470[arg0->m_unk22530].m_unk18;
+    float *rot = self->m_unk22470[self->m_unk22530].m_unk18;
     cam->m_rot.m_x = rot[0];
     cam->m_rot.m_y = rot[1];
     cam->m_rot.m_z = rot[2];
     cam->normalizeRot();
     cam->m_dirty = 1;
-    cam->m_fov = *(float *)((char *)arg0 + (arg0->m_unk22530 * sizeof(GamElem22470) + offsetof(GamMan, m_unk22470) + offsetof(GamElem22470, m_unk24)));
+    cam->m_fov = self->m_unk22470[self->m_unk22530].m_unk24;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/gamman", func_001C621C);
-#endif
 
 extern "C" void func_001C6470(GamMan *arg0)
 {
