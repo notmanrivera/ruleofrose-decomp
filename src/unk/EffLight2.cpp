@@ -120,39 +120,23 @@ extern EffFoot2State D_00828648;
 extern int _vt$11EffGeneric1;
 extern int _vt$9EffLight3;
 
-struct EffEntityView {
-    char m_pad0[0x94];
-    virtual void v1(); virtual void v2(); virtual void v3(); virtual void v4();
-    virtual void v5(); virtual void v6(); virtual void v7(); virtual void v8();
-    virtual int isInactive();
-};
-
-struct EffActorView : public EffEntityView {
-    char m_pad98[0x84];
-    int m_i3r_root;
-    int hasRoot() {
-        if (m_i3r_root != 0 && I3rRoot__CheckIdString((tag_I3rRoot_s *)m_i3r_root) != 0) {
-            ror_assert(D_002F2720, 0xF8, D_002F2730);
-        }
-        return m_i3r_root != 0;
+// DogModel::isAlive (dog/dogmodel.h line 0xF8), with the assert's file and
+// text as this file's .rodata symbols.
+static inline int effIsAlive(DogModel *theModel)
+{
+    if (theModel->m_i3r_root != 0 && I3rRoot__CheckIdString(theModel->m_i3r_root) != 0) {
+        ror_assert(D_002F2720, 0xF8, D_002F2730);
     }
-};
-
-struct EffPcHolder {
-    char m_pad[20];
-    virtual void v1(); virtual void v2(); virtual void v3(); virtual void v4();
-    virtual void v5(); virtual void v6(); virtual void v7(); virtual void v8();
-    virtual void v9(); virtual void v10();
-    virtual EffActorView *getActor();
-};
+    return theModel->m_i3r_root != 0;
+}
 
 // The scene's dog (MagScene::m_bwn_actor_no), asserted to be set.
-static inline EffActorView *getCurDog(MagScene *theScene)
+static inline DogActor *getCurDog(MagScene *theScene)
 {
     if (theScene->m_bwn_actor_no < 0) {
         ror_assert(D_002F2700, 0x2C4, D_002F2710);
     }
-    return (EffActorView *)&theScene->m_actor[theScene->m_bwn_actor_no];
+    return &theScene->m_actor[theScene->m_bwn_actor_no];
 }
 
 class Eff0Render {
@@ -203,15 +187,15 @@ extern "C" int init__8EffFoot1P7Eff0Arg(EffFoot1 *self, EffFoot1Arg *arg1)
 
 extern "C" int liveExec__8EffFoot1(EffFoot1 *self)
 {
-    EffPcHolder *pc = (EffPcHolder *)(&D_00298E08->m_pc);
-    EffActorView *pcActor = pc->getActor();
-    EffActorView *dog = getCurDog(D_00298E08);
+    MagLifePC *pc = &D_00298E08->m_pc;
+    DogActor *pcActor = pc->getActor();
+    DogActor *dog = getCurDog(D_00298E08);
     if (pcActor != 0) {
-        if (pcActor->hasRoot() && pcActor->isInactive() == 0) {
+        if (effIsAlive(pcActor) && pcActor->isHide() == 0) {
             func_001730D4(self, pcActor);
         }
     }
-    if (dog->hasRoot() && dog->isInactive() == 0) {
+    if (effIsAlive(dog) && dog->isHide() == 0) {
         func_001730D4(self, dog);
     }
     return 1;
@@ -432,17 +416,17 @@ extern "C" int init__8EffFoot2P7Eff0Arg(void *self, void *arg1)
 extern "C" int liveExec__8EffFoot2(void *self)
 {
     if (D_00828648.m_unk04 > 0) {
-        EffPcHolder *pc = (EffPcHolder *)(&D_00298E08->m_pc);
-        EffActorView *a = pc->getActor();
+        MagLifePC *pc = &D_00298E08->m_pc;
+        DogActor *a = pc->getActor();
         if (a != 0) {
-            if (a->hasRoot() && a->isInactive() == 0) {
+            if (effIsAlive(a) && a->isHide() == 0) {
                 func_00173840(self, (DogActor *)a, &D_00828648);
             }
         }
     }
     if (D_00828618.m_unk04 > 0) {
-        EffActorView *dog = getCurDog(D_00298E08);
-        if (dog->hasRoot() && dog->isInactive() == 0) {
+        DogActor *dog = getCurDog(D_00298E08);
+        if (effIsAlive(dog) && dog->isHide() == 0) {
             func_00173840(self, (DogActor *)dog, &D_00828618);
         }
     }
