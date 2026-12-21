@@ -41,8 +41,6 @@ void func_00237DB0(void);
 
 int func_001809D8(SndMan *, int, void *, int);
 int func_00180A90(SndMan *, int);
-void func_0018120C(RxMpegPlayer *);
-void func_00181494(RxMpegPlayer *);
 int func_001E435C(GamSndMan *, int);
 void func_001F8FC0(TskSnd *, unsigned int, GamSndMessage *);
 

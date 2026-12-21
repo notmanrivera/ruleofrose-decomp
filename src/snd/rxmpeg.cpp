@@ -470,7 +470,7 @@ extern "C" void func_0018120C(RxMpegPlayer *arg0)
 
 INCLUDE_ASM("asm/nonmatchings/snd/rxmpeg", func_001812A8);
 
-extern "C" void func_00181494(void) {
+extern "C" void func_00181494(RxMpegPlayer *self) {
 }
 
 extern "C" void func_0018149C(void) {
