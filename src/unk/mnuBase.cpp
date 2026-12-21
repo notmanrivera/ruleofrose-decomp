@@ -69,7 +69,6 @@ extern "C" int func_001816B0(RxMpegPlayer *);
 extern "C" int func_0018173C(RxMpegPlayer *);
 extern "C" int func_0018176C(RxMpegPlayer *);
 extern MnuRpkEntry D_0029BCF8[];
-extern RxMpegPlayer D_007B40C0;
 
 extern "C" int func_001916C4(S2dMes *arg0)
 {
@@ -742,7 +741,7 @@ int S2dMan::startMovie()
 }
 
 
-extern "C" int func_00192904()
+extern "C" int func_00192904(S2dMan *)
 {
     return func_0018173C(&D_007B40C0);
 }

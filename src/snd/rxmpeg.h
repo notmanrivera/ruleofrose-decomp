@@ -71,4 +71,10 @@ extern "C" int func_00180CE0(SndMan *theMan, int theHandle, int theLeft, int the
 // (snd/rxmpeg.cpp).
 extern "C" int func_00180EA8(SndMan *theMan, int theHandle);
 
+// The movie player the menus and the scene use.
+extern RxMpegPlayer D_007B40C0;
+
+// Called by MagSystem every frame with the field (m_frame & 1).
+extern "C" void func_00181204(RxMpegPlayer *self, int theField);
+
 #endif

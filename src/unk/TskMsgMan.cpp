@@ -3988,7 +3988,6 @@ extern "C" int movieEnd04(int) asm("func_00181780");
 
 extern "C" int movieSkip04(int, int, int, int) asm("func_001311BC");
 extern int D_0079A0C0;
-extern int D_007B40C0;
 extern "C" int movieParam04(int, int, int, int, int, int) asm("func_001E6734");
 extern "C" int TskMovie__vfunc_04(TskMovie *arg0) {
     int movieOff = 0x84AA8;

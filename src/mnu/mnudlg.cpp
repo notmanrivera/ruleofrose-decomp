@@ -247,9 +247,9 @@ extern "C" int func_001A140C(MnuMcd *arg0)
     return arg0->m_active;
 }
 
-extern "C" int func_001A1414(MnuMcd *arg0, BedPad *arg1)
+extern "C" int func_001A1414(MnuMcd *arg0, const BedPad *arg1)
 {
-    return func_001A17FC(arg0, arg1);
+    return func_001A17FC(arg0, (BedPad *)arg1);
 }
 
 extern "C" void func_001A1428(MnuMcd *self)

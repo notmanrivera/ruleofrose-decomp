@@ -60,7 +60,6 @@ int func_00180230(SndMan *, SndSlot *);
 extern unsigned char D_006689BF;
 extern unsigned char D_006A8DBF;
 extern GamTaskMan D_007A3D80;
-extern RxMpegPlayer D_007B40C0;
 
 static inline GamSndMan *getSnd(GamMan *g) { return (GamSndMan *)g->m_snd; }
 

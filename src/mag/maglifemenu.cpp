@@ -92,7 +92,6 @@ extern "C" void func_0019A650(MnuStock *, int);
 extern "C" int func_0019A740(MnuStock *, BedPad *);
 extern "C" void func_0019A754(MnuStock *, int);
 extern "C" void func_001A134C(MnuMcd *);
-extern "C" int func_001A1414(MnuMcd *, BedPad *);
 extern "C" void func_001A1428(MnuMcd *);
 extern "C" void func_001A5AF4(MnuSvld *, int);
 extern "C" int func_001A5CC4(MnuSvld *, const BedPad *);

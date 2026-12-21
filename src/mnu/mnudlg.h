@@ -15,6 +15,8 @@
 #include "mnu/mnucommon.h"
 #include "mcd/mcdman.h"
 
+class BedPad;
+
 typedef sceMcTblGetDir MnuMcdDirEnt;
 typedef McdMan MnuMcdCard;
 
@@ -107,5 +109,7 @@ typedef char MnuMcd_size_check[sizeof(MnuMcd) == 0x1400 ? 1 : -1];
 typedef char MnuDlgObj_size_check[sizeof(MnuDlgObj) == 0x874 ? 1 : -1];
 
 extern "C" void func_001A1B8C(MnuMcd *arg0, const char *dir, const char *file, int size, void *buf, int, void *);
+// The memory-card dialog's per-frame input (func_001A17FC on a non-const pad).
+extern "C" int func_001A1414(MnuMcd *self, const BedPad *thePad);
 
 #endif

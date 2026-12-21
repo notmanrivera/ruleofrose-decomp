@@ -33,7 +33,6 @@
 extern BedMemory D_006E9800;
 extern DogActor D_006FE6A0[];
 extern GamTaskMan D_007A3D80;
-extern int D_007B40C0;
 
 extern "C" {
 void __9BedMemory(BedMemory *);

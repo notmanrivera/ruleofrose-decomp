@@ -19,10 +19,8 @@ extern "C" void func_001ABA98(MnuOpt *);
 extern "C" int func_001ABB24(MnuOpt *, const BedPad *);
 extern "C" int func_001AC5B0(MnuOpt *, const BedPad *);
 extern "C" void func_001C5240(GamMan *, int, int);
-extern "C" int func_00192904(S2dMan *);
 extern "C" void func_001A134C(MnuMcd *, int);
 extern "C" void func_001A13F0(MnuMcd *);
-extern "C" int func_001A1414(MnuMcd *, const BedPad *);
 extern "C" int func_001A1658(MnuMcd *, int);
 
 struct SndMan;
@@ -125,7 +123,6 @@ extern "C" void func_00181150(RxMpegPlayer *);
 extern "C" int func_001816B0(RxMpegPlayer *);
 extern "C" int func_0018173C(RxMpegPlayer *);
 extern "C" int func_001814AC(RxMpegPlayer *, const char *, int, int);
-extern RxMpegPlayer D_007B40C0;
 static inline unsigned int padTriggerU(const BedPad *p) { return p->m_trigger; }
 extern "C" int func_001B1CD4(MnuItem *);
 extern "C" int func_001B2F64(MnuItem *, const BedPad *);
