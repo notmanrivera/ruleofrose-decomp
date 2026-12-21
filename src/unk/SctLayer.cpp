@@ -9,8 +9,8 @@
 int effRand();                        // unk/Eff0.cpp
 extern "C" void func_00237340(float (*)[4]);
 struct Vec4_17BA54 { float v[4]; } ALIGNED(8);
-extern "C" SctCell *func_0017C994(SctLayer *, void *, SctCell *, float, float);
-extern "C" void func_0017E4D0(SctLayer *, int, int);
+extern "C" SctCell *func_0017C994(SctLayer *, const float *, SctCell *, float, float);   // unk/WrdSrv.cpp
+extern "C" void func_0017E4D0(SctLayer *, const char *, int);   // unk/WrdSrv.cpp
 extern "C" void release__6SctMap(SctMap *);
 struct SctLayerDtorStub_17C14C {
     char pad[20];
@@ -18,13 +18,13 @@ struct SctLayerDtorStub_17C14C {
 }; // SctLayerDtorStub_17C14C
 extern "C" int func_0017C7B0(SctLayerHeader *);
 extern "C" void func_0017C58C(SctLayer *) throw();
-extern "C" void func_0017E464(SctLayer *, int, int);
+extern "C" void func_0017E464(SctLayer *, const char *, int);   // unk/WrdSrv.cpp
 
 extern int _vt$8SctLayer;
 extern BedMemory D_006E9800;
 
 extern "C" int calcSize__6SctMapP12SctMapHeader(SctMapHeader *);
-extern "C" void func_0017C60C(SctLayer *, void *, int);
+extern "C" int func_0017C60C(SctLayer *, SctLayerHeader *, int);   // unk/WrdSrv.cpp
 extern "C" void func_0017C754(SctLayer *);
 
 extern "C" void func_0017B7CC(const float *arg0, float *arg1, const float *arg2)
@@ -287,7 +287,7 @@ extern "C" int func_0017C1F4(SctMap *self, SctMapHeader *hdr, int copy)
         SctMapHeader *data = self->m_data;
         int off = data->m_layerOff[i];
         if (off != 0) {
-            func_0017C60C(&self->m_layers[i], (char *)data + off, 0);
+            func_0017C60C(&self->m_layers[i], (SctLayerHeader *)((char *)data + off), 0);
         }
     }
     return 1;
@@ -334,10 +334,10 @@ extern "C" void func_0017C45C(SctMap *self, int arg1, int arg2, int arg3)
 {
     if (arg3 < 0) {
         for (int i = 0; i < 4; i++) {
-            func_0017E464(&self->m_layers[i], arg1, arg2);
+            func_0017E464(&self->m_layers[i], (const char *)arg1, arg2);
         }
     } else {
-        func_0017E464(&self->m_layers[arg3], arg1, arg2);
+        func_0017E464(&self->m_layers[arg3], (const char *)arg1, arg2);
     }
 }
 
@@ -345,10 +345,10 @@ extern "C" void func_0017C4F4(SctMap *self, int arg1, int arg2, int arg3)
 {
     if (arg3 < 0) {
         for (int i = 0; i < 4; i++) {
-            func_0017E4D0(&self->m_layers[i], arg1, arg2);
+            func_0017E4D0(&self->m_layers[i], (const char *)arg1, arg2);
         }
     } else {
-        func_0017E4D0(&self->m_layers[arg3], arg1, arg2);
+        func_0017E4D0(&self->m_layers[arg3], (const char *)arg1, arg2);
     }
 }
 
