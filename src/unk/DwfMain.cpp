@@ -354,7 +354,7 @@ extern "C" void func_0015C304(DwfMain *self)
     self->m_unk270 = func_0015DD74((ACHRstat *)self->m_objStat);
 }
 
-extern "C" void DwfMain__vfunc_04(DwfMain *self)
+extern "C" void think__7DwfMain(DwfMain *self)
 {
     int temp_v0_2;
     int temp_v0_3;
