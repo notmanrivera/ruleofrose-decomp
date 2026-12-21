@@ -284,7 +284,7 @@ int TskDamage::exec(int, int, void *)
     return (this->*m_func)();
 }
 
-extern "C" void func_001FAC60(unsigned int arg0, void *arg1, int arg2, int arg3, int arg4, unsigned int arg5, int arg6)
+extern "C" void func_001FAC60(unsigned int arg0, unsigned int arg1, int arg2, void *arg3, int arg4, unsigned int arg5, int arg6)
 {
     float pos[4];
     int val;
@@ -357,13 +357,13 @@ extern "C" void func_001FAC60(unsigned int arg0, void *arg1, int arg2, int arg3,
         func_001D05F4(&D_007812C0, arg5, pos);
         sp20[0] = arg2;
         sp20[1] = arg4;
-        func_001FA5BC((int)arg5, arg1, sp20, arg6);
+        func_001FA5BC((int)arg5, (void *)arg1, sp20, arg6);
         return;
     case 3:
-        func_001FAE14(reinterpret_cast<unsigned int>(arg1), arg4);
+        func_001FAE14(arg1, arg4);
         return;
     case 4:
-        func_001FB084(reinterpret_cast<unsigned int>(arg1), arg4);
+        func_001FB084(arg1, arg4);
         break;
     }
 }

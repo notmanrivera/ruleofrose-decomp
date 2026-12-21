@@ -122,7 +122,6 @@ extern "C" void func_0014A814(BdsOutWalk *, int);
 extern "C" int func_0014A9E8(BdsOutStared *, float *, float);
 extern "C" int func_00166F50(EmyOut *, int, float);
 extern "C" void *func_001F603C(int, int, int, int, float, float, int);   // unk/DisplayMessage.cpp
-extern "C" void func_001FAC60(unsigned int, void *, int, int, int, unsigned int, int);
 extern "C" float func_0026CB00(float, float);
 
 static inline unsigned int BdsInRange(int n, int lo, int hi)
@@ -679,7 +678,7 @@ extern "C" int BdsOutAtk__vfunc_03(BdsOutAtk *self)
                 unsigned int target = pcOid;
                 if (func_00169F94((unsigned int)self->m_id, 3, pcOid, 20.0f) != 0) {
                     self->m_unk3C = 1;
-                    func_001FAC60(0xBU, (void *)self->m_id, 0, 0, 0x1D, target, 0);
+                    func_001FAC60(0xBU, self->m_id, 0, 0, 0x1D, target, 0);
                     func_001694CC(self, 1);
                 }
             }
@@ -688,7 +687,7 @@ extern "C" int BdsOutAtk__vfunc_03(BdsOutAtk *self)
                 unsigned int target = dogOid;
                 if (func_00169F94((unsigned int)self->m_id, 3, dogOid, 20.0f) != 0) {
                     self->m_unk40 = 1;
-                    func_001FAC60(0xBU, (void *)self->m_id, 0, 0, 0x1D, target, 0);
+                    func_001FAC60(0xBU, self->m_id, 0, 0, 0x1D, target, 0);
                     func_001694CC(self, 1);
                 }
             }
@@ -707,7 +706,7 @@ extern "C" int BdsOutAtk__vfunc_03(BdsOutAtk *self)
                 unsigned int target = pcOid;
                 if (func_00169F94((unsigned int)self->m_id, 3, pcOid, 20.0f) != 0) {
                     self->m_unk3C = 1;
-                    func_001FAC60(0xBU, (void *)self->m_id, 0, 0, 0x1E, target, 0);
+                    func_001FAC60(0xBU, self->m_id, 0, 0, 0x1E, target, 0);
                     func_001694CC(self, 1);
                 }
             }
@@ -715,7 +714,7 @@ extern "C" int BdsOutAtk__vfunc_03(BdsOutAtk *self)
                 unsigned int target = (D_007A3354 != 0) ? D_007A3354->m_oid : 0;
                 if (func_00169F94((unsigned int)self->m_id, 3, target, 20.0f) != 0) {
                     self->m_unk40 = 1;
-                    func_001FAC60(0xBU, (void *)self->m_id, 0, 0, 0x1E, target, 0);
+                    func_001FAC60(0xBU, self->m_id, 0, 0, 0x1E, target, 0);
                     func_001694CC(self, 1);
                 }
             }

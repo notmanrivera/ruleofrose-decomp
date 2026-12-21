@@ -926,13 +926,12 @@ static inline int PigAnimDone(EmyOut *self)
 // NON_MATCHING: 96/206 differ, 11 relocs differ (size 0x338, game 0x33C), 27 edits
 #ifdef NON_MATCHING
 class TskEnemyMove;
-extern "C" void func_001FAC60(unsigned int, void *, int, int, int, unsigned int, int);
 static inline void PigTackleHitPlayer(PigOutTackle *self, unsigned int target)
 {
     if (func_00169F94(self->m_id, 1, target, 50.0f) != 0) {
         self->m_unk38 = 1;
         func_001694CC(self, 0);
-        func_001FAC60(0xB, (void *)self->m_id, 0, 0, 0x18, target, 0);
+        func_001FAC60(0xB, self->m_id, 0, 0, 0x18, target, 0);
     }
 }
 extern "C" int PigOutTackle__vfunc_03(PigOutTackle *self)
@@ -998,7 +997,7 @@ extern "C" int PigOutTackle__vfunc_03(PigOutTackle *self)
                     if (func_00169F94(self->m_id, 1, dog, 50.0f)) {
                         self->m_unk3C = 1;
                         func_001694CC(self, 0);
-                        func_001FAC60(0xB, (void *)self->m_id, 0, 0, 0x18, dog, 0);
+                        func_001FAC60(0xB, self->m_id, 0, 0, 0x18, dog, 0);
                     }
                 }
             }

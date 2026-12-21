@@ -176,7 +176,6 @@ extern "C" int func_00166F50(EmyOut *, int, float);
 extern "C" float func_001D7DE4(GamMan *, float *);
 extern "C" void func_001DA740(ACHRstat *, int, void *);
 extern "C" void func_001DB520(FCHRstat *, int, void *);
-extern "C" void func_001FAC60(unsigned int, void *, int, int, int, unsigned int, int);
 
 extern "C" int func_0015CE88(DwfMain *self);
 extern "C" int func_0015CF30(DwfMain *self);
@@ -2186,7 +2185,7 @@ extern "C" int func_0015F8AC(DwfOutAtkNear *self)
                         self->m_hitCount = self->m_maxHits;
                         dmg = 0x11;
                     }
-                    func_001FAC60(0xB, (void *)self->m_id, 0, 0, dmg, self->m_targetOid, 0);
+                    func_001FAC60(0xB, self->m_id, 0, 0, dmg, self->m_targetOid, 0);
                 }
             }
             if (self->m_unk80 == 0 &&
@@ -2196,7 +2195,7 @@ extern "C" int func_0015F8AC(DwfOutAtkNear *self)
                 if (func_00169F94((unsigned int)self->m_id, 1, dogOid, 12.0f) != 0) {
                     func_001694CC(self, 5);
                     self->m_unk80 = 1;
-                    func_001FAC60(0xB, (void *)self->m_id, 0, 0, 0xD, self->m_targetOid, 0);
+                    func_001FAC60(0xB, self->m_id, 0, 0, 0xD, self->m_targetOid, 0);
                 }
             }
         }

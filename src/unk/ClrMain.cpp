@@ -16,7 +16,6 @@ struct EmyOutView;
 extern const int D_002EF898[];
 extern const int D_002EF8B0[];
 extern "C" void func_001F627C(unsigned int, int, int, int, float, float, const char *);
-extern "C" void func_001FAC60(unsigned int, void *, int, int, int, unsigned int, int);
 extern "C" float func_001D4A3C(GamMan *, unsigned int, int *);
 extern int D_00298DD0;
 
@@ -607,10 +606,10 @@ extern "C" int func_0014E4D4(ClrMain *self)
     }
 
     if (ret & 1) {
-        func_001FAC60(0xB, (void *)self->m_id, 0, 0, 0x32, pcOid, 0);
+        func_001FAC60(0xB, self->m_id, 0, 0, 0x32, pcOid, 0);
     }
     if (ret & 2) {
-        func_001FAC60(0xB, (void *)self->m_id, 0, 0, 0x32, dogOid, 0);
+        func_001FAC60(0xB, self->m_id, 0, 0, 0x32, dogOid, 0);
     }
     return ret;
 }
@@ -1012,7 +1011,7 @@ extern "C" int func_0014F360(ClrOutMove *self, int reset)
             register unsigned int pcOid PS2_REG("$5") = D_007812C0.getPCPtr() ? D_007812C0.getPCPtr()->getOID() : 0;
             unsigned int target = pcOid;
             if (func_001F5350(self->m_id, pcOid, 60.0f) != 0) {
-                func_001FAC60(0xB, (void *)self->m_id, 0, 0, 0x31, target, 0);
+                func_001FAC60(0xB, self->m_id, 0, 0, 0x31, target, 0);
                 self->m_hit0 = 1;
                 func_001E4EBC(D_007812C0.getGamSnd(), 0x1F0105AC, 0, 0, 0);
             }
@@ -1020,7 +1019,7 @@ extern "C" int func_0014F360(ClrOutMove *self, int reset)
         if (self->m_hit1 == 0) {
             unsigned int dogOid = D_007A3354 ? D_007A3354->getOID() : 0;
             if (func_001F5350(self->m_id, dogOid, 60.0f) != 0) {
-                func_001FAC60(0xB, (void *)self->m_id, 0, 0, 0x31, dogOid, 0);
+                func_001FAC60(0xB, self->m_id, 0, 0, 0x31, dogOid, 0);
                 self->m_hit1 = 1;
             }
         }
@@ -1212,14 +1211,14 @@ extern "C" int ClrOutAtk__vfunc_03(ClrOutAtk *self)
                 if (func_00150804(self, D_007812C0.getPCPtr() ? D_007812C0.getPCPtr()->getOID() : 0) != 0) {
                     self->m_unk190 = 1;
                     func_001694CC(self, 7);
-                    func_001FAC60(0xB, (void *)self->m_id, 0, 0, 0x33, D_007812C0.getPCPtr() ? D_007812C0.getPCPtr()->getOID() : 0, 0);
+                    func_001FAC60(0xB, self->m_id, 0, 0, 0x33, D_007812C0.getPCPtr() ? D_007812C0.getPCPtr()->getOID() : 0, 0);
                 }
             }
             if (self->m_unk194 == 0) {
                 if (func_00150804(self, D_007812C0.getDogPtr() ? D_007812C0.getDogPtr()->getOID() : 0) != 0) {
                     self->m_unk190 = 1;
                     func_001694CC(self, 7);
-                    func_001FAC60(0xB, (void *)self->m_id, 0, 0, 0x33, D_007812C0.getDogPtr() ? D_007812C0.getDogPtr()->getOID() : 0, 0);
+                    func_001FAC60(0xB, self->m_id, 0, 0, 0x33, D_007812C0.getDogPtr() ? D_007812C0.getDogPtr()->getOID() : 0, 0);
                 }
             }
         }

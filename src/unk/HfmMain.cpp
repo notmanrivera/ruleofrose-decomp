@@ -33,7 +33,6 @@ extern int _vt$10HfmOutTest;
 struct HfmMain;
 struct HfmOutBitten;
 extern "C" int func_00145814(HfmMain *self);
-extern "C" int func_001FAC60(unsigned int kind, int oid, int a, int b, int c, unsigned int target, int d);
 struct HfmOutRide;
 extern "C" int func_001442DC(int id);
 // This file's matched code needs int-returning func_001680A0 and func_001682B0
@@ -256,7 +255,6 @@ extern "C" float func_00167E38(EmyOut *);
 extern "C" int func_001682B0_v0(EmyOut *) asm("func_001682B0");
 extern "C" int func_001CC250(void *, int, int, unsigned short, int, int, int);
 extern "C" void *func_001F603C(int, int, int, int, float, float, int);   // unk/DisplayMessage.cpp
-extern "C" int func_001FAC60(unsigned int, int, int, int, int, unsigned int, int);
 
 static inline int HfmAnimDone(EmyOut *self, GamMan *world)
 {

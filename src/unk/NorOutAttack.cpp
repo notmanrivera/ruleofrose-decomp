@@ -48,7 +48,6 @@ extern "C" int func_001536CC(void);
 extern "C" int func_00166F50(EmyOut *, int, float);
 extern "C" float func_00167E38(EmyOut *);
 extern "C" float func_001D7DE4(GamMan *, float *);
-extern "C" int func_001FAC60(unsigned int, int, int, int, int, unsigned int, int);
 
 static inline void NorInc(int *p) { (*p)++; }
 

@@ -136,7 +136,7 @@ void func_001DA740(ACHRstat *, int, void *);
 void func_001EEAEC(void *, unsigned int, void *);
 int func_001F5410(unsigned int, unsigned int, const char *, float);
 void func_001F97C8(int, int);
-int func_001FAC60(unsigned int, unsigned int, int, int, int, unsigned int, int);
+// func_001FAC60 (the hit event) is declared in emy/emy.h.
 int func_001FBB04(TskEnemyAct *);
 
 // Functions in unk/TskEnemyMove.cpp.

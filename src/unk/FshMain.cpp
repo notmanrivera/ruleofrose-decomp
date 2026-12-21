@@ -189,7 +189,6 @@ extern "C" int func_001682B0_any(...) asm("func_001682B0");
 struct SndMan;
 extern "C" int func_00180CA8(SndMan *, int);
 extern "C" void func_001DA740(ACHRstat *, int, void *);
-extern "C" int func_001FAC60(unsigned int, int, int, int, int, unsigned int, int);
 
 extern const int D_002F0BF8[];
 extern const int D_002F0C08[];

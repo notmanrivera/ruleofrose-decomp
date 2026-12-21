@@ -24,7 +24,6 @@ extern "C" int func_0011C520(MagLifePC *self);
 extern "C" void func_001C870C(GamMan *theGamMan, int theA);
 struct EffKind27Param { int m_kind; int m_unk04; int m_unk08; int m_unk0C; float m_pos[3]; float m_rot[3]; int m_num; int m_pad[21]; };
 extern "C" int func_001FB5D4(int theA, int theB);
-extern "C" void func_001FAC60(int theKind, int theOwner, int theB, DogVector *thePos, int theC, int theD, int theE);
 extern const char D_002EA208[];
 // The object at +0x22220 of the game manager. Through a pointer, as an inline
 // method of GamMan would reach it: the game adds the offset at run time,
