@@ -160,8 +160,8 @@ int MagScene::func_0013F210()
     BedSubMode *sub = &m_sub_mode;
     int mode = 5;
     sub->push();
-    ((int *)sub)[1] = -1;
-    ((int *)sub)[0] = mode;
+    sub->m_step = -1;
+    sub->m_mode = mode;
     func_0013F07C(0x1000A);
     func_0013F09C();
     sub->pop();
@@ -199,8 +199,8 @@ int MagScene::func_0013F280(int theType, const int *theParam, int theA)
     BedSubMode *sub = &m_sub_mode;
     int mode = 5;
     sub->push();
-    ((int *)sub)[1] = -1;
-    ((int *)sub)[0] = mode;
+    sub->m_step = -1;
+    sub->m_mode = mode;
     m_sys_msg_win = no;
     func_0013F07C(0x1000A);
     return no;
