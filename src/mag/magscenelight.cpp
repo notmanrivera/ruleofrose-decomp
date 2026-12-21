@@ -366,21 +366,21 @@ void MagScene::func_0013FBE4(int theLight, int theNo)
         const DogLightPool *pool = (const DogLightPool *)m_light_pool;
         m_shadow_light = (void *)pool->getPoint(theNo);
         m_shadow_point_on = 1;
-        m_shadow_point = (char *)this + 0x2000;
+        m_shadow_point = m_unk02000;
         break;
     }
     case 3: {
         const DogLightPool *pool = (const DogLightPool *)m_light_pool;
         m_shadow_light = (void *)pool->getSpot(theNo);
         m_shadow_point_on = 1;
-        m_shadow_point = (char *)this + 0x2000;
+        m_shadow_point = m_unk02000;
         break;
     }
     case 1: {
         const DogLightPool *pool = (const DogLightPool *)m_light_pool;
         m_shadow_light = (void *)pool->getDirect(theNo);
         m_shadow_direct_on = 1;
-        m_shadow_direct = (char *)this + 0x2000;
+        m_shadow_direct = m_unk02000;
         break;
     }
     default:
