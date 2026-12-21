@@ -643,7 +643,7 @@ extern "C" int func_001800D0(SndMan *arg0, int arg1)
     return -1;
 }
 
-// NON_MATCHING: 11/23 differ (size 0x5C, game 0x60), 9 edits
+// NON_MATCHING: 11/25 differ (size 0x64, game 0x60), 7 edits
 #ifdef NON_MATCHING
 extern "C" int func_00180108(SndMan *arg0, int arg1)
 {
@@ -655,16 +655,20 @@ extern "C" int func_00180108(SndMan *arg0, int arg1)
         return -1;
     }
     switch (p->m_unk10) {
-    case 2:
-        if (p->m_adpcm.m_fileHandle < 0) {
-            return -1;
+    case 2: {
+        register int fh PS2_REG("$2") = p->m_adpcm.m_fileHandle;
+        if (fh >= 0) {
+            goto ok;
         }
-        p->m_unk10 = 4;
-        break;
+        return -1;
+    ok:
+        register int st PS2_REG("$2") = 4;
+        p->m_unk10 = st;
+        return 0;
+    }
     default:
         return -1;
     }
-    return 0;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/snd/sndman", func_00180108);
