@@ -150,7 +150,7 @@ struct WrdRoom {
     // picks one by kind (0: [0], 1 and 4: [1], 2: [2], 3: [3]), and the
     // menus show [2] as the room's name (mnuBase).
     const char *m_strings[4];   // +0x08
-    int m_unk18[2];             // +0x18
+    int m_unk18[2];             // +0x18: gamtrg copies both to GamMapObj; MnuPBook's map tests [0] for a floor
     float m_origin[3];          // +0x20
     int m_neighborNum;          // +0x2C
     int *m_neighbors;           // +0x30

@@ -800,16 +800,6 @@ extern "C" void term__6MnuMap(MnuMap *arg0)
 
 // NON_MATCHING: 296/383 differ, 33 relocs differ (size 0x5FC, game 0x5E8), 163 edits
 #ifdef NON_MATCHING
-struct MapAreaInfo {
-    int m_unk00[4];
-    int m_name;
-    int m_unk14;
-    int m_hasFloor;
-    int m_unk1C;
-    float m_offX;
-    float m_offY;
-    float m_offZ;
-};
 struct MapObjEnt {
     int m_unk00;
     int m_kind;
@@ -848,7 +838,7 @@ extern "C" void func_001949BC(MnuMap *self)
     struct { MapObjEnt list[0x80]; MapVec4 vector; int height; } stack;
     int game = (int)&D_007812C0;
     int mapObj = PBookMapObject(game);
-    MapAreaInfo *info = (MapAreaInfo *)func_0017EA44(&D_00298EE0, MapInitArea(game));
+    WrdRoom *info = func_0017EA44(&D_00298EE0, MapInitArea(game));
     self->m_unk124 = self->m_unk128 = 0.0f;
     int one = 1;
     self->m_animFrame = one;
@@ -861,7 +851,7 @@ extern "C" void func_001949BC(MnuMap *self)
     int room = func_001C6C38((GamMan *)game);
     int floor = MapInitFloor(mapObj);
     self->m_unk8C8 = MapInitEntries;
-    int selected = info->m_hasFloor != 0 ? floor : 0;
+    int selected = info->m_unk18[0] != 0 ? floor : 0;
     if (MapInitEntries[0].m_room != -1) {
         if (MapInitEntries[0].m_room != room || MapInitEntries[0].m_floor != selected) {
 scan_next:
@@ -922,7 +912,7 @@ scan_next:
         stack.height = 0;
         int handle = MapInitAlloc(self->m_scene, 0x100, 0x20, 0, -1);
         self->m_unk144 = handle;
-        int width = MapInitText(self->m_scene, handle, info->m_name);
+        int width = MapInitText(self->m_scene, handle, (int)info->m_strings[2]);
         MapInitHeight(self->m_scene, (unsigned int)self->m_unk144, &stack.height);
         func_00134A00((MagScene *)self->m_scene, (unsigned int)self->m_unk144, (0x200 - width) / 2, 0x188 - stack.height, 0x7FFF);
         func_00134AB8((MagScene *)self->m_scene, (unsigned int)self->m_unk144, 0x100, 0x20);
@@ -931,7 +921,7 @@ scan_next:
         func_00135418((MagScene *)self->m_scene, (unsigned int)self->m_unk144, 0);
         func_00135594((MagScene *)self->m_scene, (unsigned int)self->m_unk144);
         func_001351B0((MagScene *)self->m_scene, (unsigned int)self->m_unk144, 1);
-        MapInitDraw(self->m_scene, self->m_unk144, 0, 0, info->m_name, 0);
+        MapInitDraw(self->m_scene, self->m_unk144, 0, 0, (int)info->m_strings[2], 0);
         if (self->m_flags & 0x01000000) goto no_map;
     } else {
 no_map:
@@ -1514,12 +1504,6 @@ extern "C" float func_00196804(MnuMap *arg0)
 
 INCLUDE_RODATA("asm/nonmatchings/unk/MnuPBook", D_002F7DC0);
 
-struct PBookRoomOff {
-    int m_pad[8];
-    float m_offX;
-    float m_offY;
-    float m_offZ;
-};
 
 extern "C" void func_00196878(int arg0, float *arg1)
 {
@@ -1528,7 +1512,7 @@ extern "C" void func_00196878(int arg0, float *arg1)
     int map = func_001C6C38(&D_007812C0);
     int mode = func_001DBD90(mapObj);
     int id = func_001C6C28(reinterpret_cast<GamMan *>(&D_007812C0));
-    PBookRoomOff *obj = (PBookRoomOff *)func_0017EA44(&D_00298EE0, id);
+    WrdRoom *obj = func_0017EA44(&D_00298EE0, id);
     if (map != -1) {
         PBookMapCoords *row = &table.row[map];
         if (map == 0 && mode == 3) {
@@ -1545,8 +1529,8 @@ extern "C" void func_00196878(int arg0, float *arg1)
             case 0x32: row = &table.row[12]; break;
             }
         }
-        arg1[0] = row->v[2] * -(arg1[0] + obj->m_offX) / row->v[0] + row->v[4];
-        arg1[2] = row->v[3] * (arg1[2] + obj->m_offZ) / row->v[1] + row->v[5];
+        arg1[0] = row->v[2] * -(arg1[0] + obj->m_origin[0]) / row->v[0] + row->v[4];
+        arg1[2] = row->v[3] * (arg1[2] + obj->m_origin[2]) / row->v[1] + row->v[5];
     }
 }
 
