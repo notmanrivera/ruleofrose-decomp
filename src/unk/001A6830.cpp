@@ -3510,7 +3510,25 @@ extern "C" void func_001B05EC(MnuItem *arg0, int arg1)
 INCLUDE_ASM("asm/nonmatchings/unk/001A6830", func_001B05EC);
 #endif
 
-INCLUDE_ASM("asm/nonmatchings/unk/001A6830", func_001B070C);
+extern "C" int func_001B070C(MnuItemView *in0, int arg1, int arg2)
+{
+    MnuItem *arg0 = (MnuItem *)in0;
+    int uid = 0xA00;
+    if (arg1 < 12) {
+        uid = arg0->m_slots[arg1]->m_uid;
+    } else if (arg1 == 12) {
+        uid = arg0->m_subItemId;
+    } else if (arg1 == 13) {
+        uid = arg0->m_weaponId;
+    }
+    register int ret PS2_REG("$2");
+    if (uid == 0xA00) {
+        ret = 0;
+    } else {
+        ret = func_001DD00C(D_007812C0.getUnqMan(), uid, arg2);
+    }
+    return ret;
+}
 
 INCLUDE_RODATA("asm/nonmatchings/unk/001A6830", D_002FAEB0);
 
