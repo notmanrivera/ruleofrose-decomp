@@ -21,7 +21,9 @@ extern "C" void func_00192BA4(MnuBase *, int, int, int, int, int);
 extern "C" int func_001D83D0(GamMan *, int, int, int);
 
 // still used by func_00193A1C and func_00194148 (their typed versions do not match yet)
+#ifdef NON_MATCHING
 #define M2C_FIELD(expr, type, offset) (*(type)((char *)(expr) + (offset)))
+#endif
 extern int D_002F80F0;
 struct PBookPageLabel { char text[3]; };
 extern "C" void func_00197F18(MnuPBook *, int, int);

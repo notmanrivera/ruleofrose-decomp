@@ -37,7 +37,6 @@ void func_001F8FC0(TskSnd *, unsigned int, GamSndMessage *);
 void func_0023A080(int);
 void rxSndReverbSetDepth(int, int);
 }
-#define M2C_FIELD(expr, type, offset) (*(type)((char *)(expr) + (offset)))
 
 // The generic byte-copy inline preserves the unaligned default-record copy.
 static inline GamSndChannel *channelAt(GamSndChannels *channels, int byteOffset)
@@ -1079,7 +1078,6 @@ extern "C" void func_001E4540(GamSndMan *arg0, char *arg1, int arg2) {
     heapFree(buf);
 }
 
-#define M2C_FIELD(expr, type, offset) (*(type)((char *)(expr) + (offset)))
 
 extern "C" void func_001E46B8(GamSndMan *arg0, int arg1)
 {

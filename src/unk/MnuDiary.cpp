@@ -85,7 +85,9 @@ struct Obj_9A598 : public Pad_9A598, public Base_9A598 {
     int m_1540;
     ~Obj_9A598() asm("func_0019A598");
 };
+#ifdef NON_MATCHING
 #define M2C_FIELD(expr, type, offset) (*(type)((char *)(expr) + (offset)))
+#endif
 extern MnuDiaryInfo D_0029C368[];
 extern MnuFixedVec3 D_002A3208[];
 extern MnuSpriteTrack D_002A2DA8[];

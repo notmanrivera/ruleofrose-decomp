@@ -191,7 +191,6 @@ static inline int *sysFlags_F130()
 }
 extern int D_002A8848;
 extern int D_002AAD70;
-#define M2C_FIELD(expr, type, offset) (*(type)((char *)(expr) + (offset)))
 extern int D_002A7858;
 extern int D_002A80C0;
 extern int D_002ABB08;
