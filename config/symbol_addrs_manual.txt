@@ -1987,3 +1987,5 @@ __19MagLifeMenuSpecial2 = 0x0012EEF0; // type:func size:0xB0
 // constructors with no arguments: each stores its class's own vtable (Duet 2026-12)
 __12MagLifeFader = 0x0012F008; // type:func size:0x40
 __18MagLifeFadeKeyHole = 0x0012F298; // type:func size:0x58
+// constructors with no arguments: each stores its class's own vtable (Duet 2026-12)
+__10EmyManager = 0x0016265C; // type:func size:0x3C

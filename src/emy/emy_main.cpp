@@ -56,7 +56,7 @@ extern MagSystem D_006E9840;
 extern "C" void func_00162698(EmyManager *self);
 extern "C" void func_00163570(EmyManager *self);
 
-extern "C" void func_0016265C(EmyManager *self)
+extern "C" void __10EmyManager(EmyManager *self)
 {
     self->m_vtbl = &_vt$10EmyManager;
     func_00162698(self);

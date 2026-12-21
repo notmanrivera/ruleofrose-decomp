@@ -38,7 +38,7 @@ extern "C" {
 void __9BedMemory(BedMemory *);
 void destroy__9BedMemory(BedMemory *);
 void __9MagSystem(MagSystem *);
-void func_0016265C(void *);
+void __10EmyManager(void *);
 void func_0017F0D0(SndMan *);
 void func_001810F4(void *);
 void func_001C05C0(GamMan *);

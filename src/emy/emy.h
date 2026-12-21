@@ -8,7 +8,7 @@
 //   * EmyOut [5] -> ~85 *Out* enemy state classes.
 //   * CmnITask [7] -> EmyManager.
 // - Layouts confirmed from emy/emy_main.cpp (func_00164118 EmyMain ctor,
-//   func_0016265C/func_00162698 EmyManager ctor/reset), unk/EmyOut.cpp
+//   __10EmyManager/func_00162698 EmyManager ctor/reset), unk/EmyOut.cpp
 //   (__6EmyOutiPvP7EmyMain EmyOut ctor, _$_6EmyOut dtor), unk/NorMain.cpp, and
 //   tools/layouts.py.
 // - Confirmed R22 open question: offsets +0x00..+0x48 are direct EmyMain
