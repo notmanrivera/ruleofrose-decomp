@@ -33,12 +33,12 @@ extern int D_002F1748[];
 extern int D_002F1750[];
 extern "C" int func_00144244();
 extern "C" void func_001DA740(void *, int, ...);
-extern "C" void func_001D23F8(GamMan *, int, int);
+extern "C" void func_001D23F8(GamMan *, unsigned int, int);   // unk/001D1BEC.h
 extern "C" void func_00162B50(EmyManager *, int);
 extern "C" void func_001F5680(int, unsigned int);
-extern "C" void func_001CC250(GamMan *, int, unsigned int, unsigned short, int, int);
+extern "C" void func_001CC250(GamMan *, int, int, int, int, int);   // game/gamman.cpp
 static inline void *getGamSnd(GamMan *g) { return g->m_snd; }
-extern "C" void func_001DA130(void *, int, int);
+extern "C" void func_001DA130(ACHRstat *, int, int);   // game/gamtrg.cpp
 extern "C" int func_00104394(int, int, int);
 static inline float wrap_angle(float a)
 {
@@ -80,7 +80,6 @@ extern "C" int func_00118FEC__9MagSystem(void *sys);
 extern "C" int func_001442D4();
 extern "C" void func_0016913C(EmyOut *);
 extern "C" float func_0026CB00(float, float);
-extern "C" void func_001DA130(void *, int, int);
 
 extern "C" void func_00165010(EmyMain *self)
 {
@@ -481,7 +480,7 @@ extern "C" void func_00166378(EmyMain *self, int arg1)
 {
     self->m_active = arg1;
     if (arg1 == 0) {
-        func_001DA130(self->m_objStat, arg1, 1);
+        func_001DA130((ACHRstat *)self->m_objStat, arg1, 1);
         self->pause(1);
         ((EmyObjStatView *)self->m_objStat)->m_flags |= 0x400;
         ((EmyObjStatView *)self->m_objStat)->m_flags |= 0x2000;
@@ -525,7 +524,7 @@ void EmyMain::setThinkEnable(int theOn)
 
 void EmyMain::pause(int theOn)
 {
-    func_001DA130(m_objStat, theOn, 0);
+    func_001DA130((ACHRstat *)m_objStat, theOn, 0);
     if (theOn == 1) {
         m_moveTask->suspend();
         return m_turnTask->suspend();
