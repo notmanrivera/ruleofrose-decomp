@@ -479,9 +479,7 @@ extern "C" void func_001FB084(unsigned int attackerOid, int hit)
     register int damage PS2_REG("$20") = func_001FB624(attacker, player->getOID(), hit);
     func_001CB460(game, 0x1B, &frame.hp);
     int actorIndex = func_001CBE38(game, attacker);
-    DogActor *actor = reinterpret_cast<DogActor *>(
-        reinterpret_cast<char *>(system) + actorIndex * sizeof(DogActor) +
-        offsetof(MagSystem, m_scene) + offsetof(MagScene, m_actor));
+    DogActor *actor = &system->m_scene.m_actor[actorIndex];
     frame.attackerPos[0] = actor->m_pos.m_x;
     frame.attackerPos[1] = actor->m_pos.m_y;
     frame.attackerPos[2] = actor->m_pos.m_z;
@@ -549,39 +547,39 @@ extern "C" void func_001FB084(unsigned int attackerOid, int hit)
                 }
                 difference = wrapped;
             }
-            register char *systemBase PS2_REG("$4") = reinterpret_cast<char *>(&D_006E9840);
+            register MagSystem *systemBase PS2_REG("$4") = &D_006E9840;
             if (difference > 1.57079632679489661923) {
                 goto rearReaction;
             }
-            func_00131690(reinterpret_cast<MagScene *>(systemBase + offsetof(MagSystem, m_scene)), 5, react);
+            func_00131690(&systemBase->m_scene, 5, react);
             return;
 rearReaction:
-            func_00131690(reinterpret_cast<MagScene *>(systemBase + offsetof(MagSystem, m_scene)), 4, react);
+            func_00131690(&systemBase->m_scene, 4, react);
             return;
         }
         case 9: {
             if (func_00163F44(&D_007B2140, attacker) != 0) {
-                register char *systemBase PS2_REG("$4") = reinterpret_cast<char *>(&D_006E9840);
-                func_00131690(reinterpret_cast<MagScene *>(systemBase + offsetof(MagSystem, m_scene)), 11, react);
+                register MagSystem *systemBase PS2_REG("$4") = &D_006E9840;
+                func_00131690(&systemBase->m_scene, 11, react);
                 return;
             }
-            register char *systemBase PS2_REG("$4") = reinterpret_cast<char *>(&D_006E9840);
-            func_00131690(reinterpret_cast<MagScene *>(systemBase + offsetof(MagSystem, m_scene)), 9, react);
+            register MagSystem *systemBase PS2_REG("$4") = &D_006E9840;
+            func_00131690(&systemBase->m_scene, 9, react);
             return;
         }
         case 10: {
             if (func_00163F9C(&D_007B2140, attacker) != 0) {
-                register char *systemBase PS2_REG("$4") = reinterpret_cast<char *>(&D_006E9840);
-                func_00131690(reinterpret_cast<MagScene *>(systemBase + offsetof(MagSystem, m_scene)), 12, react);
+                register MagSystem *systemBase PS2_REG("$4") = &D_006E9840;
+                func_00131690(&systemBase->m_scene, 12, react);
                 return;
             }
-            register char *systemBase PS2_REG("$4") = reinterpret_cast<char *>(&D_006E9840);
-            func_00131690(reinterpret_cast<MagScene *>(systemBase + offsetof(MagSystem, m_scene)), 10, react);
+            register MagSystem *systemBase PS2_REG("$4") = &D_006E9840;
+            func_00131690(&systemBase->m_scene, 10, react);
             return;
         }
         default: {
-            register char *systemBase PS2_REG("$4") = reinterpret_cast<char *>(&D_006E9840);
-            func_00131690(reinterpret_cast<MagScene *>(systemBase + offsetof(MagSystem, m_scene)), reaction, react);
+            register MagSystem *systemBase PS2_REG("$4") = &D_006E9840;
+            func_00131690(&systemBase->m_scene, reaction, react);
             return;
         }
         }
@@ -592,9 +590,9 @@ rearReaction:
         func_001CB4F0(game, 0x1B, &frame.hp);
     }
     register int *eventId PS2_REG("$19") = &game->m_seqEvtTaskID;
-    char *systemBase = reinterpret_cast<char *>(&D_006E9840);
-    int currentMode = reinterpret_cast<MagSystem *>(systemBase)->func_00118FEC();
-    func_00131690(reinterpret_cast<MagScene *>(systemBase + offsetof(MagSystem, m_scene)), 3, react);
+    MagSystem *systemBase = &D_006E9840;
+    int currentMode = systemBase->func_00118FEC();
+    func_00131690(&systemBase->m_scene, 3, react);
     GamTaskMan *taskMan = &D_007A3D80;
     if (func_001E7D7C(taskMan, *eventId) == 0) {
         TskFrameFunc *task = static_cast<TskFrameFunc *>(::operator new(sizeof(TskFrameFunc)));
