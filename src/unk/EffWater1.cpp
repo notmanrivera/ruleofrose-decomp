@@ -59,12 +59,6 @@ struct EffResEntry {
     int unk58;                          // +0x58
 };
 
-struct DogTexInfoStub {
-    int unk00;
-    int unk04;
-    int unk08;
-};
-
 struct EffTexWrap {
     char pad00[0x8];
     unsigned short unk08;
@@ -366,7 +360,7 @@ extern "C" int init__10EffReload1P7Eff0Arg(EffReload1 *arg0, EffReload1Arg *arg1
     EffMat4 *temp_s2;
     EffResEntry *res;
     char *temp_v0_2;
-    DogTexInfoStub *texInfo;
+    DogTexInfo *texInfo;
 
     if (!init__4Eff0P7Eff0Arg(arg0, arg1)) {
         return 0;
@@ -381,11 +375,11 @@ extern "C" int init__10EffReload1P7Eff0Arg(EffReload1 *arg0, EffReload1Arg *arg1
     }
     temp_s2 = &arg0->m_mat;
     temp_a0 = ((EffResEntry *)arg1->m_parent)->unk30[0];
-    texInfo = (DogTexInfoStub *)(&D_00298E08->m_tex_info);
+    texInfo = &D_00298E08->m_tex_info;
     arg0->m_model = temp_a0;
     res = (EffResEntry *)arg1->m_parent;
     arg0->m_motion = res->unk30[res->unk50 + n - 1];
-    func_0021A5B0((tag_I3rRoot_s *)temp_a0, (const tag_I3dTexInfo_s *)texInfo->unk08, texInfo->unk04);
+    func_0021A5B0((tag_I3rRoot_s *)temp_a0, texInfo->m_tex_info, texInfo->m_num_tex);
     arg0->m_nodeMap = func_0016FFEC((void *)arg0->m_model, (void *)arg0->m_motion);
     temp_v0 = func_0022B370((tag_I3rRoot_s *)arg0->m_model);
     temp_v0_2 = (char *)D_006E9800.alloc(temp_v0 * 0xB0, -1);
