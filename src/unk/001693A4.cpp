@@ -504,11 +504,10 @@ extern "C" void func_0016A6B4(float *arg0)
     arg0[2] = mat[3][2];
 }
 
-struct PcStub_16A7AC { char pad00[0x100]; int m_oid; };
-struct GamManStub_16A7AC { char pad00[0x22094]; PcStub_16A7AC *m_dog; int getOid() { return m_dog ? m_dog->m_oid : 0; } };
 extern "C" void func_0016A7AC(float *arg0)
 {
-    int oid = ((GamManStub_16A7AC *)&D_007812C0)->getOid();
+    ACHRstat *dog = D_007812C0.getDogPtr();
+    int oid = dog ? dog->getOID() : 0;
     const char *bone = D_002F1E38;
     int idx = func_001CBE38(&D_007812C0, oid);
     DogActor *actor = &D_006FE6A0[idx];

@@ -36,17 +36,6 @@ struct FshStateTable {
     signed char *m_table;
 };
 
-struct FshActorPtr {
-    unsigned char m_pad00[0x100];
-    void *m_objStat100;                 // +0x100 (ACHRstat::m_oid)
-};
-
-struct FshWrdGlobal {
-    unsigned char m_pad00[0x22090];
-    FshActorPtr *m_pc;                  // +0x22090 (GamMan::m_pc)
-    FshActorPtr *m_dog;                 // +0x22094 (GamMan::m_dog)
-};
-
 
 struct FshObjStatView {
     unsigned char m_pad00[0x120];
@@ -484,13 +473,13 @@ extern "C" int func_0015640C(FshMain *self)
     } stack;
     float radius;
     int target;
-    FshActorPtr *pc;
+    ACHRstat *pc;
 
     func_00165280(self, (float *)&stack);
     func_0016A6B4(&stack.sp10);
     radius = func_001D4A3C(&D_007812C0, self->m_id, 0);
-    pc = ((FshWrdGlobal *)&D_007812C0)->m_pc;
-    target = (pc != 0) ? (int)pc->m_objStat100 : 0;
+    pc = D_007812C0.getPCPtr();
+    target = (pc != 0) ? pc->getOID() : 0;
     return func_00169A98((const float *)&stack, &stack.sp10, radius + func_001D4A3C(&D_007812C0, target, 0) + 10.0f);
 }
 

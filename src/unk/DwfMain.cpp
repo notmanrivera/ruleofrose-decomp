@@ -24,19 +24,6 @@ struct DwfStateTable {
     signed char *m_flags;
 };
 
-struct DwfActorPtr {
-    unsigned char m_pad00[0x100];
-    int m_id;
-};
-
-struct DwfGlobals7812C0 {
-    unsigned char m_pad00[0x22090];
-    DwfActorPtr *m_pc;                  // +0x22090
-    DwfActorPtr *m_dog;                 // +0x22094
-    unsigned char m_pad22098[0x188];
-    unsigned char m_itemDb[4];          // +0x22220
-};
-
 
 struct DwfMain : public EmyMain {
     int m_condFlags[22];                // +0x204..+0x25B
@@ -701,7 +688,7 @@ extern "C" int func_0015CF30(DwfMain *self)
     int r2;
     int mode;
     int targetId;
-    DwfActorPtr *p;
+    ACHRstat *p;
 
     func_001DA228((ACHRstat *)self->m_objStat, 0x5F, &sp0);
     if (DwfHasBit0((DwfObjStatView *)self->m_objStat) || (self->m_curState == 1)) {
@@ -728,18 +715,18 @@ extern "C" int func_0015CF30(DwfMain *self)
         mode = 1;
     }
     targetId = 0;
-    p = *(DwfActorPtr **)((char *)&D_007812C0 + 0x22090);
+    p = *&D_007812C0.m_pc;      // *& keeps the load on D_007812C0's own reloc
     if (p != 0) {
-        targetId = p->m_id;
+        targetId = p->m_oid;
     }
     {
         register float pi1 PS2_REG("$f13") = 3.1415926218032837f;
         r1 = func_00169BAC(sp0, pi1, mode, targetId, (ACHRstat *)self->m_objStat);
     }
     targetId = 0;
-    p = *(DwfActorPtr **)((char *)&D_007812C0 + 0x22094);
+    p = *&D_007812C0.m_dog;
     if (p != 0) {
-        targetId = p->m_id;
+        targetId = p->m_oid;
     }
     {
         register float pi2 PS2_REG("$f13") = 3.1415926218032837f;
@@ -2108,7 +2095,7 @@ extern "C" int func_0015F744(DwfOutAtkNear *self)
             stack.sp38 = self->m_range;
         } else {
             stack.sp18 = 0x12;
-            func_001DC48C((GamUnqMan *)(((DwfGlobals7812C0 *)&D_007812C0)->m_itemDb), itemId, 0x28, &stack.sp40);
+            func_001DC48C((GamUnqMan *)D_007812C0.m_unq, itemId, 0x28, &stack.sp40);
             if (stack.sp40 == 4) {
                 stack.sp38 = D_002F0FC0[self->m_type];
             } else {

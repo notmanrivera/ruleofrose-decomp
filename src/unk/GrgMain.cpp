@@ -42,17 +42,6 @@ struct GrgStateTable {
     signed char *m_table;
 };
 
-struct GrgWrdActor {
-    unsigned char m_pad00[0x100];
-    void *m_objStat100;
-};
-
-struct GrgWrdGlobal {
-    unsigned char m_pad00[0x22090];
-    GrgWrdActor *m_unk22090;
-    GrgWrdActor *m_unk22094;
-};
-
 struct GrgAreaInfo {
     int m_id;
     int m_unk04[5];
@@ -396,7 +385,7 @@ extern "C" int func_00154408(GrgMain *self)
     int a;
     int b;
 
-    if (((GrgWrdGlobal *)&D_007812C0)->m_unk22090 == 0) {
+    if (D_007812C0.getPCPtr() == 0) {
         return 0;
     }
     func_001C6CCC(&D_007812C0, 5, &a);
@@ -450,7 +439,7 @@ extern "C" int func_00154584(GrgMain *self)
     int a;
     int b;
     float dist;
-    void *obj;
+    unsigned int obj;
 
     if (self->m_unk234 == 0) {
         return 0;
@@ -463,8 +452,8 @@ extern "C" int func_00154584(GrgMain *self)
     if (a == b) {
         if (self->m_unk238 == 1) {
             func_001DA228((ACHRstat *)self->m_objStat, 0x5F, &dist);
-            obj = (((GrgWrdGlobal *)&D_007812C0)->m_unk22090 != 0) ? ((GrgWrdGlobal *)&D_007812C0)->m_unk22090->m_objStat100 : 0;
-            if (func_00169BAC(dist, 3.1415926218032837f, 1, (unsigned int)obj, (ACHRstat *)self->m_objStat) != 0) {
+            obj = (D_007812C0.getPCPtr() != 0) ? D_007812C0.getPCPtr()->getOID() : 0;
+            if (func_00169BAC(dist, 3.1415926218032837f, 1, obj, (ACHRstat *)self->m_objStat) != 0) {
                 self->m_unk234 = 0;
                 return 1;
             }
@@ -479,8 +468,8 @@ extern "C" int func_00154584(GrgMain *self)
 extern "C" int func_00154668(GrgMain *self)
 {
     float dist;
-    void *obj0;
-    void *obj1;
+    unsigned int obj0;
+    unsigned int obj1;
     int r0;
     int r1;
 
@@ -488,10 +477,10 @@ extern "C" int func_00154668(GrgMain *self)
         return 0;
     }
     func_001DA228((ACHRstat *)self->m_objStat, 0x5F, &dist);
-    obj0 = (((GrgWrdGlobal *)&D_007812C0)->m_unk22090 != 0) ? ((GrgWrdGlobal *)&D_007812C0)->m_unk22090->m_objStat100 : 0;
-    r0 = func_00169BAC(dist, 3.1415926218032837f, 1, (unsigned int)obj0, (ACHRstat *)self->m_objStat);
-    obj1 = (((GrgWrdGlobal *)&D_007812C0)->m_unk22094 != 0) ? ((GrgWrdGlobal *)&D_007812C0)->m_unk22094->m_objStat100 : 0;
-    r1 = func_00169BAC(dist, 3.1415926218032837f, 1, (unsigned int)obj1, (ACHRstat *)self->m_objStat);
+    obj0 = (D_007812C0.getPCPtr() != 0) ? D_007812C0.getPCPtr()->getOID() : 0;
+    r0 = func_00169BAC(dist, 3.1415926218032837f, 1, obj0, (ACHRstat *)self->m_objStat);
+    obj1 = (D_007812C0.getDogPtr() != 0) ? D_007812C0.getDogPtr()->getOID() : 0;
+    r1 = func_00169BAC(dist, 3.1415926218032837f, 1, obj1, (ACHRstat *)self->m_objStat);
     return (r0 != 0) | (r1 != 0);
 }
 
@@ -525,7 +514,7 @@ void GrgOutCatch::enter()
 int GrgOutCatch::exec()
 {
     GrgOutCatch *self = this;
-    GrgWrdActor *pc = ((GrgWrdGlobal *)&D_007812C0)->m_unk22090;
+    ACHRstat *pc = D_007812C0.getPCPtr();
     int ret = -1;
     switch (self->m_step) {
     case 0:

@@ -3177,7 +3177,7 @@ extern "C" int func_001AF4FC(MnuItem *, int arg1)
         return 0;
     }
     char *base = (char *)&D_007812C0;
-    func_001DC48C((GamUnqMan *)((base + 0x22220)), arg1 & 0xFFFF, 0xD, (void *)&stack);
+    func_001DC48C(((GamMan *)base)->getUnqMan(), arg1 & 0xFFFF, 0xD, (void *)&stack);
     if (stack.sp0 != 0) {
         stack.sp0 += 0xFFFF;
     }

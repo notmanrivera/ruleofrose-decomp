@@ -236,7 +236,7 @@ extern "C" int func_001BA3A0(MnuItemView *arg0, const BedPad *arg1) {
         temp_v1_2->m_sprTbl[0x6F].m_vis10 = 4;
         temp_v1_2->m_sprTbl[0x70].m_vis10 = 4;
         temp_v1_2->m_sprTbl[0x71].m_vis10 = 4;
-        ba3_func_001DC48C((int)&D_007812C0 + 0x22220, ba3_func_001B1B34(arg0, arg0->m_curSlot) & 0xFFFF, 0x42, (int)&sp0);
+        ba3_func_001DC48C((int)D_007812C0.m_unq, ba3_func_001B1B34(arg0, arg0->m_curSlot) & 0xFFFF, 0x42, (int)&sp0);
         if (sp0 == 0) {
             sp0 = 0x40000;
         }
@@ -267,8 +267,8 @@ extern "C" int func_001BA3A0(MnuItemView *arg0, const BedPad *arg1) {
         break;
     case 2:
         arg0->m_subState = 3U;
-        temp_s1 = (int)&D_007812C0 + 0x22220;
-        ba3_func_00131184(arg0->m_unk1B5C + 0x12540, D_007B205C->m_unk164, 7, 0);
+        temp_s1 = (int)D_007812C0.m_unq;
+        ba3_func_00131184((int)&((MagSystem *)arg0->m_unk1B5C)->m_scene, D_007B205C->m_unk164, 7, 0);
         temp_s0_2 = ba3_func_001B1B34(arg0, arg0->m_curSlot) & 0xFFFF;
         ba3_func_001DC48C(temp_s1, temp_s0_2, 0x42, (int)&sp0);
         ba3_func_001DC48C(temp_s1, temp_s0_2, 0x25, (int)&sp4);
@@ -780,7 +780,7 @@ extern "C" void func_001BCC08(MnuItemView *arg0, int arg1, int arg2)
         else if (arg1==13) var_a0=arg0->m_item13;
         if (var_a0 != 0xA00) {
             temp_s4 = var_a0 & 0xFFFF;
-            cc08_func_001DC48C((int)&D_007812C0 + 0x22220, temp_s4, 0x10, (int)&stack);
+            cc08_func_001DC48C((int)D_007812C0.m_unq, temp_s4, 0x10, (int)&stack);
             if (stack.sp0 != 0xA00) {
                 var_s1 = cc08_func_001BCB84(arg0, stack.sp0);
                 if (var_s1 == 0) {
@@ -798,7 +798,7 @@ extern "C" void func_001BCC08(MnuItemView *arg0, int arg1, int arg2)
                 cc08_func_0018C4D8(temp_s0, 0x6F, var_s6);
                 temp_s0->m_sprTbl[0x6F].m_vis0C = 1;
             }
-            cc08_func_001DC48C((int)&D_007812C0 + 0x22220, temp_s4, 0x11, (int)&stack);
+            cc08_func_001DC48C((int)D_007812C0.m_unq, temp_s4, 0x11, (int)&stack);
             if (stack.sp0 != 0xA00) {
                 var_s1_2 = cc08_func_001BCB84(arg0, stack.sp0);
                 temp_s0_2 = &arg0->m_rpk0;
@@ -817,7 +817,7 @@ extern "C" void func_001BCC08(MnuItemView *arg0, int arg1, int arg2)
                 cc08_func_0018C4D8(temp_s0_2, 0x70, var_s6);
                 temp_s0_2->m_sprTbl[0x70].m_vis0C = 1;
             }
-            cc08_func_001DC48C((int)&D_007812C0 + 0x22220, temp_s4, 0x12, (int)&stack);
+            cc08_func_001DC48C((int)D_007812C0.m_unq, temp_s4, 0x12, (int)&stack);
             if (stack.sp0 != 0xA00) {
                 var_s1_3 = cc08_func_001BCB84(arg0, stack.sp0);
                 temp_s0_3 = &arg0->m_rpk0;

@@ -690,7 +690,7 @@ extern "C" void func_001452FC(HfmMain *self)
         char *base;
         func_001DA228((ACHRstat *)self->m_objStat, 0x66, &stack.sp0);
         base = (char *)&D_007812C0;
-        func_001DC48C((GamUnqMan *)(base + 0x22220), stack.sp0, 0xF, &stack.sp2);
+        func_001DC48C(((GamMan *)base)->getUnqMan(), stack.sp0, 0xF, &stack.sp2);
         if (stack.sp2 != 0xFFFF) {
             func_001CA8E8((GamMan *)base, stack.sp2, stack.sp4, stack.sp0, 0, -1, 1);
         } else {
