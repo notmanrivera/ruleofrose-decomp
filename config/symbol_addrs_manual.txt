@@ -1882,3 +1882,5 @@ __12TskEnemyMove = 0x002006B0; // type:func size:0x1C
 _$_12TskEnemyMove = 0x002006CC; // type:func size:0x34
 // constructor of EffGeneric1 (unk/EffLight2.cpp)
 __11EffGeneric1 = 0x00173DF8; // type:func size:0x50
+// name: Duet 2026-12 (slot 5 of Eff0)
+liveExec__10EffBreath2 = 0x0016EB98; // type:func size:0x228

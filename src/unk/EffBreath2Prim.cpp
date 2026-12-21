@@ -72,7 +72,7 @@ extern "C" int init__10EffBreath2P7Eff0Arg(EffBreath2 *arg0, EffBreath2Arg *arg1
     return 1;
 }
 
-extern "C" int EffBreath2__vfunc_05(EffBreath2 *arg0)
+extern "C" int liveExec__10EffBreath2(EffBreath2 *arg0)
 {
     int frame = arg0->m_unk48 + 1;
     arg0->m_unk48 = frame;
