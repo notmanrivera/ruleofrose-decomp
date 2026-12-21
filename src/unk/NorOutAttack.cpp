@@ -572,57 +572,64 @@ extern "C" int func_00152544(NorOutAttack *self)
     return -1;
 }
 
-// NON_MATCHING: 205/249 differ, 39 relocs differ (size 0x3E4, game 0x3DC), 51 edits
-#ifdef NON_MATCHING
-extern "C" void func_00152748(NorOutAttack *incoming)
+extern "C" void func_00152748(NorOutAttack *self)
 {
-    register NorOutAttack *self PS2_REG("$16") = incoming;
-    register EmyMain *owner PS2_REG("$5") = self->m_owner;
-    unsigned int frame = (unsigned int)self->m_unk48 + 1;
-    self->m_unk48 = (int)frame;
-    if (frame >= 11U) {
-        owner->setThinkEnable(0);
+    self->m_unk48++;
+    if ((unsigned int)self->m_unk48 >= 11U) {
+        self->m_owner->setThinkEnable(0);
         func_001D10D0(&D_007812C0, (unsigned int)self->m_id, 0x400);
     } else {
-        owner->setThinkEnable(1);
+        self->m_owner->setThinkEnable(1);
         func_001D1410(&D_007812C0, (unsigned int)self->m_id, 0x400);
     }
-    if (!NorAnimDone(&D_007812C0, self)) {
-        float active = (float)NorInRange(self->m_unk48, 21, 25);
-        if (active != 0.0f && func_00169BAC(80.0f, 0.7853981633974483f, 1, self->m_targetOid, (ACHRstat *)self->m_objStat)) {
-            int motion = (int)&D_006E9840 + offsetof(MagSystem, m_scene);
-            unsigned int worldFlags = *(unsigned int *)((char *)&D_007812C0 + 0x21F48);
-            if (!(bool)func_0013166C((MagScene *)motion, 22, 0) && !(worldFlags & 0x2000) && (worldFlags & 4)) {
-                int anim;
-                self->m_owner->setThinkEnable(0);
-                func_001D1410(&D_007812C0, (unsigned int)self->m_id, 0x40);
-                func_001D10D0(&D_007812C0, (unsigned int)self->m_id, 0x10000000);
-                func_001D10D0(&D_007812C0, (unsigned int)self->m_id, 0x04000000);
-                self->m_unk74 = func_0010A650__8DogActor((void *)(func_001CBE38(&D_007812C0, (unsigned int)self->m_id) * 0x4D0 + motion + 0x2920));
-                func_001CBE38(&D_007812C0, (unsigned int)self->m_targetOid);
-                int side = (double)func_00167E38(self) >= 1.57079632679489661923;
-                self->m_unk50 = side;
-                ((NorMain *)self->m_owner)->m_unk24C = side;
-                if (self->m_unk50 == 0) {
-                    self->m_owner->m_unk150 = 3;
-                    func_0013166C((MagScene *)motion, 2, 0);
-                    func_00167D88(self, self->m_unk68, 60.0f);
-                    anim = 0x28;
-                    float yaw = (float)((double)self->m_unk74 - 3.14159265358979323846);
-                    if ((double)yaw < -3.14159265358979323846) yaw = (float)((double)yaw + 6.28318530717958647692);
-                    if ((double)yaw > 3.14159265358979323846) yaw = (float)((double)yaw - 6.28318530717958647692);
-                    self->m_unk74 = yaw;
-                } else {
-                    self->m_owner->m_unk150 = 4;
-                    func_0013166C((MagScene *)motion, 7, 0);
-                    func_00167D88(self, self->m_unk68, 60.0f);
-                    anim = 0x29;
-                }
-                func_001680A0(self, anim, 0);
-                self->m_unk54 = 0;
-                self->m_unk48 = 0;
-                self->m_step = 2;
+
+    if (NorAnimDone(&D_007812C0, self) == 0) {
+        if ((float)NorInRange(self->m_unk48, 0x15, 0x19) == 0.0f) {
+            return;
+        }
+        if (func_00169BAC(80.0f, 0.7853981633974483f, 1, self->m_targetOid, (ACHRstat *)self->m_objStat) == 0) {
+            return;
+        }
+        MagScene *scene = (MagScene *)(D_006E9840.getScene());
+        if ((bool)func_0013166C(scene, 0x16, 0)) {
+            return;
+        }
+        if (D_007812C0.chkSysFlg(0x2000)) {
+            return;
+        }
+        if (!D_007812C0.chkSysFlg(4)) {
+            return;
+        }
+        {
+            int anim;
+            self->m_owner->setThinkEnable(0);
+            func_001D1410(&D_007812C0, (unsigned int)self->m_id, 0x40);
+            func_001D10D0(&D_007812C0, (unsigned int)self->m_id, 0x10000000);
+            func_001D10D0(&D_007812C0, (unsigned int)self->m_id, 0x04000000);
+            self->m_unk74 = scene->m_actor[func_001CBE38(&D_007812C0, (unsigned int)self->m_id)].func_0010A650();
+            func_001CBE38(&D_007812C0, (unsigned int)self->m_targetOid);
+            int side = ((double)func_00167E38(self) < 1.57079632679489661923) ^ 1;
+            self->m_unk50 = side;
+            ((NorMain *)self->m_owner)->m_unk24C = side;
+            if (self->m_unk50 == 0) {
+                self->m_owner->m_unk150 = 3;
+                func_0013166C(scene, 2, 0);
+                anim = 0x28;
+                func_00167D88(self, self->m_unk68, 60.0f);
+                float yaw = (float)((double)self->m_unk74 - 3.14159265358979323846);
+                if ((double)yaw < -3.14159265358979323846) yaw = (float)((double)yaw + 6.28318530717958647692);
+                if ((double)yaw > 3.14159265358979323846) yaw = (float)((double)yaw - 6.28318530717958647692);
+                self->m_unk74 = yaw;
+            } else {
+                self->m_owner->m_unk150 = 4;
+                func_0013166C(scene, 7, 0);
+                anim = 0x29;
+                func_00167D88(self, self->m_unk68, 60.0f);
             }
+            func_001680A0(self, anim, 0);
+            self->m_unk54 = 0;
+            self->m_unk48 = 0;
+            self->m_step = 2;
         }
     } else {
         func_001D1410(&D_007812C0, (unsigned int)self->m_id, 0x04000000);
@@ -634,9 +641,6 @@ extern "C" void func_00152748(NorOutAttack *incoming)
         func_001517E0(self);
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/unk/NorOutAttack", func_00152748);
-#endif
 
 extern "C" void func_00152B24(NorOutAttack *self)
 {
@@ -843,16 +847,6 @@ void NorOutWalk::enter()
     self->m_step = 0;
     self->m_unk44 = timer;
 }
-
-INCLUDE_RODATA("asm/nonmatchings/unk/NorOutAttack", D_002EFB68);
-
-INCLUDE_RODATA("asm/nonmatchings/unk/NorOutAttack", D_002EFB70);
-
-INCLUDE_RODATA("asm/nonmatchings/unk/NorOutAttack", D_002EFB78);
-
-INCLUDE_RODATA("asm/nonmatchings/unk/NorOutAttack", D_002EFB80);
-
-INCLUDE_RODATA("asm/nonmatchings/unk/NorOutAttack", D_002EFB88);
 
 INCLUDE_RODATA("asm/nonmatchings/unk/NorOutAttack", D_002EFB90);
 
