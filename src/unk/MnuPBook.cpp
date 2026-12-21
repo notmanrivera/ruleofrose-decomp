@@ -1541,17 +1541,6 @@ extern "C" void dtor_8MnuPBook(char *arg0, int arg1)
     }
 }
 
-struct PBookSaveData {
-    int m_pad00[0x11];
-    int m_unk44;
-    int m_pad48[0x53];
-    int m_page;
-};
-struct PBookSysWork {
-    unsigned char m_pad[0xDC1C];
-    PBookSaveData *m_save1;
-    unsigned int *m_save2;
-};
 
 INCLUDE_RODATA("asm/nonmatchings/unk/MnuPBook", D_002F8048);
 
@@ -1559,12 +1548,12 @@ extern "C" void init__8MnuPBooki(MnuPBook *self, int arg1)
 {
     func_00192BA4(self, arg1, 0x40, 0x20, 0x40, 0x22);
     self->m_unk118 = func_001D83D0(&D_007812C0, 1, self->m_unk114, 0);
-    self->m_unk11C = ((int *)((PBookSysWork *)&D_007A4440)->m_save1)[func_001D83D0(&D_007812C0, 1, self->m_unk114, 4)];
+    self->m_unk11C = *(((GamSysWork *)D_007A4440.m_varBufA)->m_var + func_001D83D0(&D_007812C0, 1, self->m_unk114, 4));
     unsigned int bit = func_001D83D0(&D_007812C0, 1, self->m_unk114, 6);
-    if (((PBookSysWork *)&D_007A4440)->m_save2[bit >> 5] & (1 << (bit & 0x1F))) {
+    if (*(((MagGameFlags *)D_007A4440.m_varBufB)->m_words + (bit >> 5)) & (1 << (bit & 0x1F))) {
         self->m_flags |= 0x40000;
     }
-    int page = ((int *)((PBookSysWork *)&D_007A4440)->m_save1)[func_001D83D0(&D_007812C0, 1, self->m_unk114, 7)];
+    int page = *(((GamSysWork *)D_007A4440.m_varBufA)->m_var + func_001D83D0(&D_007812C0, 1, self->m_unk114, 7));
     int cur = page - 1;
     self->m_curPage = cur;
     if ((cur & 1) == 0) {
@@ -1851,9 +1840,9 @@ extern "C" void func_001973FC(MnuPBook *);
 extern "C" void func_00197D28(MnuPBook *);
 extern "C" int func_00197A74(MnuPBook *, BedPad *);
 static inline bool PBookStateReady(int object) { return func_00131550((MagScene *)object) >= 5; }
-static inline PBookSaveData *PBookStateObject1(PBookSysWork *game) { return game->m_save1; }
-static inline unsigned int *PBookStateObject2(PBookSysWork *game) { return game->m_save2; }
-static inline void PBookStateSetPage(PBookSaveData *object, int value) { object->m_page = value; }
+static inline GamSysWork *PBookStateObject1(ScrMan *game) { return (GamSysWork *)game->m_varBufA; }
+static inline unsigned int *PBookStateObject2(ScrMan *game) { return ((MagGameFlags *)game->m_varBufB)->m_words; }
+static inline void PBookStateSetPage(GamSysWork *object, int value) { object->m_unk194 = value; }
 static inline void PBookStateClear(unsigned int *address, int mask) { *address &= ~mask; }
 static inline void PBookStateSet(unsigned int *address, int mask) { *address |= mask; }
 static inline void PBookStateBitClear(unsigned int *array, unsigned int bit) { array[bit >> 5] &= ~(1U << (bit & 31)); }
@@ -1928,15 +1917,15 @@ extern "C" int exec__8MnuPBookP6BedPad(MnuPBook *arg0, BedPad *arg1)
         }
         break;
     case 5: {
-        PBookStateObject1((PBookSysWork *)&D_007A4440)->m_unk44 = func_001D83D0(&D_007812C0, 1, arg0->m_unk114, 2);
+        PBookStateObject1(&D_007A4440)->m_unk44 = func_001D83D0(&D_007812C0, 1, arg0->m_unk114, 2);
         int page = arg0->m_unk118;
-        PBookStateSetPage(PBookStateObject1((PBookSysWork *)&D_007A4440), page);
-        PBookStateClear(PBookStateObject2((PBookSysWork *)&D_007A4440) + 1, 0x04000000);
+        PBookStateSetPage(PBookStateObject1(&D_007A4440), page);
+        PBookStateClear(PBookStateObject2(&D_007A4440) + 1, 0x04000000);
         if (func_001D44E4(&D_007812C0) != 0) {
-            PBookStateSet(PBookStateObject2((PBookSysWork *)&D_007A4440) + 1, 0x02000000);
+            PBookStateSet(PBookStateObject2(&D_007A4440) + 1, 0x02000000);
         }
         temp_v0_3 = func_001D83D0(&D_007812C0, 1, arg0->m_unk114, 6);
-        PBookStateBitClear(PBookStateObject2((PBookSysWork *)&D_007A4440), temp_v0_3);
+        PBookStateBitClear(PBookStateObject2(&D_007A4440), temp_v0_3);
         var_s2 = 1;
         arg0->restoreCamera();
         arg0->vfunc03();
