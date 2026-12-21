@@ -1,7 +1,6 @@
 #include "include_asm.h"
 #include "game/gamman.h"
-extern "C" int func_001E50C8(void *, int, int, int, float, int, int, int);
-extern "C" int func_001E5E58(void *, unsigned int, int, void *);
+#include "game/gamsnd.h"
 static inline void *getGamSnd(GamMan *g) { return g->m_snd; }
 struct VoiceEntry {
     int m_id;
@@ -35,7 +34,6 @@ extern const char D_002FE7D8[];
 extern const char D_002FE7E0[];
 extern const char D_002FE7F0[];
 extern const char D_002FE800[];
-extern "C" int func_001E4EBC(void *, unsigned int, int, float *, int);
 
 static inline int getNodeIndexByName_F6F4C(DogActor *actor, const char *p)
 {
@@ -65,7 +63,7 @@ extern "C" void func_001F6F4C(VoiceManager *self, int arg1, int arg2, int arg3)
         D_006E9780[2] = actor->m_pos.m_z;
         pos = D_006E9780;
     }
-    func_001E4EBC(getGamSnd(&D_007812C0), arg1, 0, pos, 0);
+    func_001E4EBC((GamSndMan *)(getGamSnd(&D_007812C0)), arg1, 0, (EffVec4 *)pos, 0);
     self->m_count++;
 }
 
@@ -79,7 +77,7 @@ extern "C" void func_001F70C8(VoiceManager *self, int arg1, int arg2, int arg3, 
     self->m_entries[self->m_count].m_timer = arg4;
     left = (arg3 >= 0) ? ((0x3F - arg3) * arg2) / 64 : arg2;
     right = (arg3 <= 0) ? ((arg3 + 0x3F) * arg2) / 64 : arg2;
-    func_001E50C8(getGamSnd(&D_007812C0), arg1, left, right, 1.0f, 0, 0, 0);
+    func_001E50C8((GamSndMan *)(getGamSnd(&D_007812C0)), arg1, left, right, 1.0f, 0, 0, 0);
     self->m_count++;
 }
 
@@ -105,7 +103,7 @@ extern "C" void func_001F723C(VoiceManager *self)
 extern "C" void func_001F728C(VoiceManager *self, int idx)
 {
     if (idx < self->m_count) {
-        func_001E5E58(getGamSnd(&D_007812C0), self->m_entries[idx].m_id, 1, 0);
+        func_001E5E58((GamSndMan *)(getGamSnd(&D_007812C0)), self->m_entries[idx].m_id, 1, 0);
         int last = --self->m_count;
         if (last != idx) {
             self->m_entries[idx] = self->m_entries[last];
@@ -145,7 +143,6 @@ extern const char D_002FE7D8[];
 extern const char D_002FE7E0[];
 extern const char D_002FE7F0[];
 extern const char D_002FE800[];
-extern "C" int func_001E5250(void *, int, int, float *, int, int);
 struct VoiceObj {
     int m_id;
     int m_actorId;
@@ -180,7 +177,7 @@ extern "C" void func_001F7444(VoiceObj *self, int arg1, int arg2, int arg3)
         D_006E9780[2] = actor->m_pos.m_z;
         pos = D_006E9780;
     }
-    func_001E5250(getGamSnd(&D_007812C0), arg1, -1, pos, 0, 0);
+    func_001E5250((GamSndMan *)(getGamSnd(&D_007812C0)), arg1, -1, (EffVec4 *)pos, 0, 0);
 }
 
 INCLUDE_RODATA("asm/nonmatchings/unk/VoiceManager", D_002FE7D8);

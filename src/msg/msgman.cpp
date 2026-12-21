@@ -4,6 +4,7 @@
 #include "game/gamtrg.h"
 #include "spr/sprtexture.h"
 #include "include_asm.h"
+#include "game/gamsnd.h"
 extern "C" void func_00134FA0(MagScene *, int, int);
 extern "C" void func_00135014(MagScene *, int, int);
 extern "C" void func_00134F2C(MagScene *, int, int);
@@ -16,7 +17,6 @@ extern "C" int func_00191E04(S2dMes *, int, int);
 extern "C" int func_00191E58(S2dMes *, int, int);
 extern "C" int func_00191ED0(S2dMes *, int);
 extern "C" int func_00191F98(S2dMes *, int);
-extern "C" int func_001E5250(void *, int, int, int, int, int);
 extern "C" void func_001801C8(void *, int);
 extern "C" long long strtol(const char *, int, int);
 extern "C" int func_00183BB8(MsgWin *);
@@ -2481,7 +2481,7 @@ extern "C" int func_00186960(MsgWin *self)
         func_001801C8(&D_007B2580, self->m_id);
         self->m_id = -1;
     }
-    self->m_id = func_001E5250(getGamSnd(&D_007812C0), v, -1, 0, 0, 0);
+    self->m_id = func_001E5250((GamSndMan *)(getGamSnd(&D_007812C0)), v, -1, 0, 0, 0);
     return 0;
 }
 

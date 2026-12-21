@@ -1,6 +1,7 @@
 #include "ror.h"
 #include "include_asm.h"
 #include "emy/emy.h"
+#include "game/gamsnd.h"
 extern "C" int X_ror_assert(...) asm("ror_assert");
 extern const char D_002E5728[];
 extern const char D_002E5878[];
@@ -129,8 +130,6 @@ extern TblSound tbl_sound[] asm("D_002E6978");
 extern "C" void func_001026B0(int theN, int theFade, int theA);
 extern "C" int func_001025C0(unsigned int theN);
 static inline char *getSnd(GamMan *g) { return (char *)g + 0x18E00; }
-extern "C" void func_001E4EBC(void *theSnd, int theOID, int theA, int theB, int theC);
-extern "C" int func_001E5E58(void *theSnd, int theOID, int theA, int theB);
 extern "C" void func_001F97C8(int theOID, int theFade);
 extern "C" int func_0010423C(int theMin, int theMax);
 extern "C" int func_0010315C(void *theOut, int theA);
@@ -160,9 +159,9 @@ extern "C" const char *func_001024D0(int theN)
 extern "C" int func_0010254C(int theOID, int theA)
 {
     if (theA) {
-        func_001E4EBC(getSnd(&D_007812C0), theOID, 1, theA, 0);
+        func_001E4EBC((GamSndMan *)(getSnd(&D_007812C0)), theOID, 1, (EffVec4 *)theA, 0);
     } else {
-        func_001E4EBC(getSnd(&D_007812C0), theOID, 1, 0, 0);
+        func_001E4EBC((GamSndMan *)(getSnd(&D_007812C0)), theOID, 1, 0, 0);
     }
 }
 
@@ -210,11 +209,11 @@ extern "C" void func_001026B0(int theN, int theFade, int theA)
     int oid = func_001025C0(theN);
     if (oid) {
         if (theA) {
-            func_001E4EBC(getSnd(&D_007812C0), oid, 1, theA, 0);
+            func_001E4EBC((GamSndMan *)(getSnd(&D_007812C0)), oid, 1, (EffVec4 *)theA, 0);
         } else if (theFade > 0) {
             func_001F97C8(oid, theFade);
         } else {
-            func_001E4EBC(getSnd(&D_007812C0), oid, 1, 0, 0);
+            func_001E4EBC((GamSndMan *)(getSnd(&D_007812C0)), oid, 1, 0, 0);
         }
     }
 }
@@ -228,9 +227,9 @@ extern "C" void func_00102758(int theN)
     int oid = func_001025C0(theN);
 
     if (oid == 0) return;
-    if (func_001E5E58(getSnd(&D_007812C0), oid, 0x16, 0) != 0) return;
+    if (func_001E5E58((GamSndMan *)(getSnd(&D_007812C0)), oid, 0x16, 0) != 0) return;
     {
-        func_001E4EBC(getSnd(&D_007812C0), oid, 1, 0, 0);
+        func_001E4EBC((GamSndMan *)(getSnd(&D_007812C0)), oid, 1, 0, 0);
     }
 }
 
@@ -239,8 +238,8 @@ extern "C" int func_001027D4(int theN)
 {
     int oid = func_001025C0(theN);
 
-    if (oid && func_001E5E58(getSnd(&D_007812C0), oid, 0x16, 0) != 0) {
-        func_001E5E58(getSnd(&D_007812C0), oid, 1, 0);
+    if (oid && func_001E5E58((GamSndMan *)(getSnd(&D_007812C0)), oid, 0x16, 0) != 0) {
+        func_001E5E58((GamSndMan *)(getSnd(&D_007812C0)), oid, 1, 0);
     }
 }
 

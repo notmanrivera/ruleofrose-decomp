@@ -9,6 +9,7 @@
 #include "sdk/string.h"
 #include "emy/emy.h"
 #include "unk/EffMan.h"
+#include "game/gamsnd.h"
 extern "C" void func_00174BB0(EffGeneric1 *, EffGenericChunk *);
 extern "C" void func_00174BD8(EffGeneric1 *, EffUvTrack *);
 struct EffBg1TexTrack;
@@ -156,7 +157,6 @@ extern int D_008282A0[];
 extern int D_00828378;
 extern float D_002F1ED0;
 extern "C" int func_00163EA0(EmyManager *, int, int);
-extern "C" int func_001E4EBC(void *, int, int, float *, int);
 extern "C" void func_00223228(int, int);
 extern "C" int func_00223298(int, float);
 extern "C" void func_002232F0(int, int);
@@ -188,7 +188,7 @@ int emyPlaySound(unsigned int arg0, int arg1)
 
     func_0016A594(arg0, pos);
     id = func_00163EA0(&D_007B2140, arg0, arg1);
-    return func_001E4EBC(D_007812C0.getGamSnd(), id, 0, pos, 0);
+    return func_001E4EBC(D_007812C0.getGamSnd(), id, 0, (EffVec4 *)pos, 0);
 }
 
 extern "C" void __4Eff0(Eff0 *self)

@@ -8,6 +8,7 @@
 #include "unk/TskEnemyMoveClass.h"
 #include "unk/00166AD0.h"
 #include "mag/magscenewin.h"
+#include "game/gamsnd.h"
 struct NorActorSlot {
     unsigned char m_pad[0x2920];
     DogActor m_actor;
@@ -16,7 +17,6 @@ static inline DogActor *NorGetActor(int base, int idx)
 {
     return &((NorActorSlot *)(idx * 0x4D0 + base))->m_actor;
 }
-extern "C" int func_001E5250(void *, int, int, float *, int, int);
 extern "C" int func_001513EC(EmyMain *);
 extern "C" void func_001D89C4(void *, float *);
 extern const int D_002EFA60[];
@@ -373,7 +373,7 @@ extern "C" int func_00151F1C(NorOutAttack *self)
             int off = 0x18E00;
             ((EmyOut *)self->m_owner->m_turnTask)->m_step = 0;
             func_00166B74_int(self, pos);
-            func_001E5250((void *)((int)&D_007812C0 + off), 0x3B8, 1, pos, 0, 0);
+            func_001E5250((GamSndMan *)((int)&D_007812C0 + off), 0x3B8, 1, (EffVec4 *)pos, 0, 0);
             func_001680A0(self, 0x12, 0);
             D_007B205C->m_unk650 = 1;
             self->m_step = 1;

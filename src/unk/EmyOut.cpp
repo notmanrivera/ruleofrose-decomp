@@ -8,6 +8,7 @@
 #include "mag/magsystem.h"
 #include "unk/TskEnemyTurn.h"
 #include "unk/00166AD0.h"
+#include "game/gamsnd.h"
 static inline bool isEmyMotionId(const int &id)
 {
     return id < 0xF;
@@ -37,8 +38,6 @@ extern "C" void func_001D23F8(GamMan *, int, int);
 extern "C" void func_00162B50(EmyManager *, int);
 extern "C" void func_001F5680(int, unsigned int);
 extern "C" void func_001CC250(GamMan *, int, unsigned int, unsigned short, int, int);
-extern "C" int func_001E5E58(void *, int, int, void *);
-extern "C" int func_001E5660(void *, int, int, void *);
 static inline void *getGamSnd(GamMan *g) { return g->m_snd; }
 extern "C" void func_001DA130(void *, int, int);
 extern "C" int func_00104394(int, int, int);
@@ -221,9 +220,9 @@ extern "C" void func_00165498(EmyMain *self, int arg1)
     for (int i = 0; i < 4; i++) {
         if (m->m_slots[i].m_unk00 == arg1) {
             if (m->m_slots[i].m_unk0C < 3) {
-                func_001E5E58(getGamSnd(&D_007812C0), arg1, 8, 0);
+                func_001E5E58((GamSndMan *)(getGamSnd(&D_007812C0)), arg1, 8, 0);
             } else {
-                func_001E5660(getGamSnd(&D_007812C0), arg1, 8, 0);
+                func_001E5660((GamSndMan *)(getGamSnd(&D_007812C0)), arg1, 8, 0);
             }
             memset(&m->m_slots[i], 0, sizeof(EmySlot154));
         }
@@ -237,9 +236,9 @@ extern "C" void func_00165570(EmyMain *self)
         int id = m->m_slots[i].m_unk00;
         if (id != 0) {
             if (m->m_slots[i].m_unk0C < 3) {
-                func_001E5E58(getGamSnd(&D_007812C0), id, 8, 0);
+                func_001E5E58((GamSndMan *)(getGamSnd(&D_007812C0)), id, 8, 0);
             } else {
-                func_001E5660(getGamSnd(&D_007812C0), id, 8, 0);
+                func_001E5660((GamSndMan *)(getGamSnd(&D_007812C0)), id, 8, 0);
             }
             memset(&m->m_slots[i], 0, sizeof(EmySlot154));
         }
