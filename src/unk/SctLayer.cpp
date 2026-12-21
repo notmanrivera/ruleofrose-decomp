@@ -17,7 +17,7 @@ struct SctLayerDtorStub_17C14C {
     virtual void dtor(int) throw();
 }; // SctLayerDtorStub_17C14C
 extern "C" int func_0017C7B0(SctLayerHeader *);
-extern "C" void func_0017C58C(SctLayer *) throw();
+extern "C" void __8SctLayer(SctLayer *) throw();
 extern "C" void func_0017E464(SctLayer *, const char *, int);   // unk/WrdSrv.cpp
 
 extern int _vt$8SctLayer;
@@ -249,7 +249,7 @@ extern "C" void __6SctMap(SctMap *self)
     SctLayer *p = self->m_layers;
     int n = 3;
     do {
-        func_0017C58C(p++);
+        __8SctLayer(p++);
         n--;
     } while (n != -1);
     self->m_flags = 0;
@@ -352,7 +352,7 @@ extern "C" void func_0017C4F4(SctMap *self, int arg1, int arg2, int arg3)
     }
 }
 
-extern "C" void func_0017C58C(SctLayer *self)
+extern "C" void __8SctLayer(SctLayer *self)
 {
     self->m_vtbl = &_vt$8SctLayer;
     self->m_flags = 0;

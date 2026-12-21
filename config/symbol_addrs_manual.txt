@@ -1996,3 +1996,5 @@ __9EffLight3 = 0x0017562C; // type:func size:0x38
 // constructors with no arguments: each stores its class's own vtable (Duet 2026-12)
 __10EffReload1 = 0x001790E4; // type:func size:0x38
 __9EffWater3 = 0x0017AFD8; // type:func size:0x38
+// constructors with no arguments: each stores its class's own vtable (Duet 2026-12)
+__8SctLayer = 0x0017C58C; // type:func size:0x24
