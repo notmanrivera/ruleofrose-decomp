@@ -11,7 +11,7 @@
 #include "msg/msgman.h"
 #include "spr/sprloader.h"
 #include "utl/fntcanvas.h"
-
+struct tag_I3dRenderStage_s; typedef struct tag_I3dRenderStage_s I3dRenderStage; struct I3dRenderNode;
 struct MnuFixedVec3 { int x, y, z; };
 struct MnuColor { int v[4]; };
 
@@ -136,9 +136,9 @@ struct MnuRpk {
     int m_unk4C4;                       // +0x4C4
     int m_unk4C8;                       // +0x4C8
     int m_unk4CC;                       // +0x4CC
-    void *m_renderCtx[2];               // +0x4D0..+0x4D7
-    void *m_packet;                     // +0x4D8
-    void *m_packetByCtx[2];             // +0x4DC..+0x4E3
+    I3dRenderStage *m_renderCtx[2];     // +0x4D0..+0x4D7
+    unsigned long long *m_packet;       // +0x4D8
+    I3dRenderNode *m_packetByCtx[2];    // +0x4DC..+0x4E3
     FntDataHdr *m_font;                 // +0x4E4 (constructor initializes one font)
     unsigned char m_pad4E8[0x400];      // +0x4E8..+0x8E7
     int m_unk8E8;                       // +0x8E8
@@ -149,7 +149,7 @@ struct MnuRpk {
     inline void setUnk04(int v) { m_active = v; }
     inline void setUnk8E8(int v) { m_unk8E8 = v; }
     inline void setTbl(void *p) { m_tbl = p; }
-    inline void setRenderCtx(void *v) { m_renderCtx[0] = v; }
+    inline void setRenderCtx(I3dRenderStage *v) { m_renderCtx[0] = v; }
     inline void setSpr08(int idx, int v) { m_sprTbl[idx].m_mode = v; }
     inline void setSprVis0C(int idx, int v) { m_sprTbl[idx].m_vis0C = v; }
     inline void setSprVis10(int idx, int v) { m_sprTbl[idx].m_vis10 = v; }

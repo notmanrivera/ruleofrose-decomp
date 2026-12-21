@@ -13,7 +13,7 @@ mag/maglife	1	2	0
 mag/maglifebwn	0	4	0
 mag/maglifebwnctrl	0	9	0
 mag/maglifebwnmode	0	9	0
-mag/maglifefadekey	1	5	3
+mag/maglifefadekey	1	0	3
 mag/maglifemenu	0	1	0
 mag/maglifemenusp	2	7	0
 mag/maglifepc	0	5	0
@@ -23,14 +23,13 @@ mag/maglifepcbtl	0	9	0
 mag/maglifepcmode	1	11	0
 mag/maglifepcmove	0	1	0
 mag/maglifetest	1	0	0
-mag/maglifewindow	0	10	0
 mag/magscene	2	9	0
 mag/magscene2	12	12	0
 mag/magscenefocus	2	0	0
 mag/magsceneif	7	0	0
 mag/magscenelight	3	0	0
 mag/magsceneoption	1	1	0
-mag/magscenerender	3	14	0
+mag/magscenerender	3	13	0
 mag/magscenetenkyu	3	0	0
 mag/magsystem	0	5	0
 mnu/mnuSelectLanguage	0	6	0
@@ -51,7 +50,7 @@ unk/0010F3A4	2	0	0
 unk/0013E2EC	2	1	0
 unk/00166AD0	17	13	0
 unk/001693A4	0	1	0
-unk/0018BD94	1	11	3
+unk/0018BD94	1	2	3
 unk/001A6830	4	16	0
 unk/001B64C4	0	2	0
 unk/001BE2CC	4	4	0

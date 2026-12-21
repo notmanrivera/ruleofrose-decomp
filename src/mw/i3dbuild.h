@@ -47,8 +47,11 @@ unsigned long long *func_0021C1A0(unsigned long long *thePacket, unsigned long l
                                   unsigned long long theVertex1, unsigned long long theUv0,
                                   unsigned long long theUv1, unsigned long long theColor);
 unsigned long long func_0021C8C8(int theRed, int theGreen, int theBlue, int theAlpha, float theQ);
-unsigned long long func_0021C928(unsigned long long low, int high);
-unsigned long long func_0021C940(unsigned long long low, int middle, unsigned long long high);
+// GS register values: low | high << 16 (UV), low | middle << 16 | high << 32
+// (XYZ). mw/i3d.cpp takes low and high as unsigned long long; the game's
+// callers load them with li, as ints.
+unsigned long long func_0021C928(int low, int high);
+unsigned long long func_0021C940(int low, int middle, int high);
 void *func_0021DB40(void *thePacket, const I3dMatrix *theMatrix, int theCount,
                     const I3dVector *theTexCoords, const I3dVector *theColor,
                     const I3dVector *thePositions, const unsigned char *theFlags);

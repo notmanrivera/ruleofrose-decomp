@@ -9,6 +9,7 @@
 #include "bed/bedmemory.h"
 #include "sdk/stddef.h"
 #include "unk/001BE2CC.h"
+#include "mw/i3dbuild.h"
 
 void heapFree(void *);
 
@@ -17,16 +18,6 @@ extern int D_007A34D4;
 extern int D_00299990[];
 extern int D_002999B0[];
 extern "C" {
-void *func_0021B550(void *, int, unsigned long long);
-void *func_0021B5A0(void *, void *);
-void *func_0021C1A0(void *, unsigned long long, unsigned long long, unsigned long long, unsigned long long, unsigned long long);
-unsigned long long func_0021C8C8(int, int, int, int, float);
-unsigned long long func_0021C928(int, int);
-unsigned long long func_0021C940(int, int, int);
-void *func_00223558(void *, Arg223558 *);
-void func_00223228(void *, void *);
-void *func_00223298(void *, float);
-void func_002232F0(void *, void *);
 void func_001D3AC8(GamMan *, int);
 int func_001BEF24(FntCanvas *, int, int, int, int);
 }
@@ -1207,7 +1198,7 @@ INCLUDE_ASM("asm/nonmatchings/unk/0018BD94", func_0018ED44);
 extern "C" int func_0018EF40(MnuRpk *arg0, int arg1)
 {
     Arg223558 q;
-    void *v;
+    I3dRenderNode *v;
     if (arg0->m_renderCtx[arg1] == 0) return 1;
     q.unk00 = 1.0f;
     q.unk04 = &arg0->m_loader.m_texIds[0];
@@ -1225,7 +1216,7 @@ extern "C" int func_0018EF40(MnuRpk *arg0, int arg1)
 
 extern "C" void func_0018EFF0(MnuRpk *arg0, int arg1)
 {
-    void *temp_v0 = (&arg0->m_renderCtx[0])[arg1];
+    I3dRenderStage *temp_v0 = (&arg0->m_renderCtx[0])[arg1];
     if (temp_v0 != 0) func_002232F0(temp_v0, arg0->m_packet);
 }
 

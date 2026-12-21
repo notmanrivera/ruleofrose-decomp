@@ -216,7 +216,7 @@ extern "C" int func_001BDE58(MnuSelectLanguage *self, BedPad *thePad)
     return ret;
 }
 
-extern "C" void func_001BDFE0(MnuSelectLanguage *self, void *theRenderCtx)
+extern "C" void func_001BDFE0(MnuSelectLanguage *self, I3dRenderStage *theRenderCtx)
 {
     if (theRenderCtx != 0) {
         self->m_rpk.setRenderCtx(theRenderCtx);

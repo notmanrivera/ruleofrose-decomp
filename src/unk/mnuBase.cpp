@@ -613,8 +613,8 @@ extern "C" void func_001924E0(S2dMan *arg0, int arg1, int arg2, int arg3)
         func_00223260(temp_s0, arg3);
         func_00223398(temp_s0, func_0021B550(func_00223378(temp_s0), 0x47, 0x5000D));
         rpk = &arg0->m_rpk;
-        rpk->m_renderCtx[0] = reinterpret_cast<void *>(temp_s1);
-        rpk->m_renderCtx[1] = reinterpret_cast<void *>(temp_s0);
+        rpk->m_renderCtx[0] = reinterpret_cast<I3dRenderStage *>(temp_s1);
+        rpk->m_renderCtx[1] = reinterpret_cast<I3dRenderStage *>(temp_s0);
         func_0018BD94(rpk);
     }
 }

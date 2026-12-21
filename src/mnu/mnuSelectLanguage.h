@@ -39,7 +39,7 @@ void func_001BDC9C(MnuSelectLanguage *self);
 void func_001BDD48(MnuSelectLanguage *self);
 void func_001BDDBC(MnuSelectLanguage *self);
 int func_001BDE58(MnuSelectLanguage *self, BedPad *thePad);
-void func_001BDFE0(MnuSelectLanguage *self, void *theRenderCtx);
+void func_001BDFE0(MnuSelectLanguage *self, I3dRenderStage *theRenderCtx);
 void func_001BE004(MnuSelectLanguage *self);
 int func_001BE048(MnuSelectLanguage *self);
 int func_001BE084(MnuSelectLanguage *self);

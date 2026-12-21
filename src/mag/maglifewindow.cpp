@@ -3,17 +3,7 @@
 #include "mag/maglifewindow.h"
 #include "mw/i3dpacket.h"
 #include "unk/001BE2CC.h"
-extern "C" void *func_00223558(tag_I3dRenderStage_s *, Arg223558 *);
-extern "C" void func_00223228(tag_I3dRenderStage_s *, void *);
-extern "C" void *func_00223298(tag_I3dRenderStage_s *, float);
-extern "C" void func_002232F0(tag_I3dRenderStage_s *, void *);
-extern "C" void *func_0021B260(void *, int);
-extern "C" void *func_0021B4F8(void *, void *);
-extern "C" void *func_0021B550(void *, int, unsigned long long);
-extern "C" unsigned long long func_0021C940(int, int, int);
-extern "C" unsigned long long func_0021C928(int, int);
-extern "C" unsigned long long func_0021C8C8(int, int, int, int, float);
-extern "C" void *func_0021C1A0(void *, unsigned long long, unsigned long long, unsigned long long, unsigned long long, unsigned long long);
+#include "mw/i3dbuild.h"
 
 #undef ASSERT_FILE
 #define ASSERT_FILE D_002ED328
@@ -149,9 +139,9 @@ extern "C" void MagLifeFadeKeyHole__vfunc_06(MagLifeFadeKeyHole *self, tag_I3dRe
     q.unk0C = 0;
     q.unk10 = 0;
     q.unk14 = 0;
-    void *tex = func_00223558(theStage, &q);
+    I3dRenderNode *tex = func_00223558(theStage, &q);
     func_00223228(theStage, tex);
-    void *pkt = func_00223298(theStage, 0.0f);
+    unsigned long long *pkt = func_00223298(theStage, 0.0f);
     pkt = func_0021B4F8(pkt, func_0021B260(tex, 0));
     int half = (int)(256.0f / self->m_ratio0);
     int offX = (int)((float)(256 - half) * self->m_unk50);
@@ -342,9 +332,9 @@ extern "C" void render__13MagLifeWindowP20tag_I3dRenderStage_s(MagLifeWindow *se
     q.unk0C = 0;
     q.unk10 = 0;
     q.unk14 = 0;
-    void *tex = func_00223558(theStage, &q);
+    I3dRenderNode *tex = func_00223558(theStage, &q);
     func_00223228(theStage, tex);
-    void *pkt = func_00223298(theStage, 950.0f);
+    unsigned long long *pkt = func_00223298(theStage, 950.0f);
     pkt = func_0021B550(pkt, 0x3B, 0x8000ULL);
     pkt = func_0021B550(pkt, 0x47, 0x31003ULL);
     pkt = func_0021B550(pkt, 0x42, 0x44ULL);

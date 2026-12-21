@@ -153,7 +153,7 @@ extern "C" int MagLifeMenuSelLang__vfunc_12(MagLifeMenuSelLang *self, BedPad *pa
 }
 
 
-extern "C" void MagLifeMenuSelLang__vfunc_06(MagLifeMenuSelLang *self, void *theRenderCtx)
+extern "C" void MagLifeMenuSelLang__vfunc_06(MagLifeMenuSelLang *self, I3dRenderStage *theRenderCtx)
 {
     func_001BDFE0(self->getMenu(), theRenderCtx);
 }

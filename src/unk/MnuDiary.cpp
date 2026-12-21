@@ -1121,7 +1121,7 @@ extern "C" void func_0019A754(MnuStock *arg0, int arg1)
     MnuRpk *rpk = &arg0->m_rpk;
     arg0->m_renderCtx = arg1;
     if (arg1 != 0) {
-        rpk->setRenderCtx((void *)arg1);
+        rpk->setRenderCtx((I3dRenderStage *)arg1);
         func_0018BD94(rpk);
     }
 }

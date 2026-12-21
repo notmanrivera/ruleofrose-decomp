@@ -1434,7 +1434,7 @@ extern "C" void func_001AB680(MnuOpt *arg0, int arg1)
 
     arg0->m_renderCtx = arg1;
     if (arg1 != 0) {
-        rpk->m_renderCtx[0] = (void *)arg1;
+        rpk->m_renderCtx[0] = (I3dRenderStage *)arg1;
         func_0018BD94((MnuRpk *)rpk);
     }
 }
@@ -1699,7 +1699,7 @@ extern "C" void func_001AD8E0(MnuBoard *arg0, int arg1)
 
     arg0->m_renderCtx = arg1;
     if (arg1 != 0) {
-        rpk->m_renderCtx[0] = (void *)arg1;
+        rpk->m_renderCtx[0] = (I3dRenderStage *)arg1;
         func_0018BD94((MnuRpk *)rpk);
     }
 }
@@ -2663,7 +2663,7 @@ extern "C" void func_001AE614(MnuNow *arg0, int arg1)
 
     arg0->m_renderCtx = arg1;
     if (arg1 != 0) {
-        rpk->m_renderCtx[0] = (void *)arg1;
+        rpk->m_renderCtx[0] = (I3dRenderStage *)arg1;
         func_0018BD94((MnuRpk *)rpk);
     }
 }
@@ -2941,13 +2941,13 @@ extern "C" void func_001AED08(MnuItem *arg0, int arg1)
     MnuRpk *rpk2 = &arg0->m_rpk[2];
 
     if (arg1 != 0) {
-        rpk2->m_renderCtx[0] = (void *)arg1;
+        rpk2->m_renderCtx[0] = (I3dRenderStage *)arg1;
         func_0018BD94((MnuRpk *)rpk2);
         MnuRpk *rpk1 = &arg0->m_rpk[1];
-        rpk1->m_renderCtx[0] = (void *)arg1;
+        rpk1->m_renderCtx[0] = (I3dRenderStage *)arg1;
         func_0018BD94((MnuRpk *)rpk1);
         MnuRpk *rpk0 = &arg0->m_rpk[0];
-        rpk0->m_renderCtx[0] = (void *)arg1;
+        rpk0->m_renderCtx[0] = (I3dRenderStage *)arg1;
         func_0018BD94((MnuRpk *)rpk0);
     }
 }
