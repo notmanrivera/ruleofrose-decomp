@@ -593,13 +593,9 @@ INCLUDE_RODATA("asm/nonmatchings/unk/EffLight2", D_002F2810);
 
 INCLUDE_RODATA("asm/nonmatchings/unk/EffLight2", D_002F2820);
 
-// NON_MATCHING: 284/320 differ, 43 relocs differ (size 0x500, game 0x4FC), 12 edits
-#ifdef NON_MATCHING
 extern "C" int strcasecmp(const char *, const char *);
-extern "C" int func_0022B350(tag_I3rRoot_s *);
-extern "C" int EffGeneric1__vfunc_02(EffGeneric1 *selfArg, EffGeneric1Arg *arg)
+extern "C" int EffGeneric1__vfunc_02(EffGeneric1 *self, EffGeneric1Arg *arg)
 {
-    register EffGeneric1 *self PS2_REG("$17") = selfArg;
     int result = init__4Eff0P7Eff0Arg(self, arg);
     if (result != 0) {
         BedPfh pfh;
@@ -620,7 +616,7 @@ extern "C" int EffGeneric1__vfunc_02(EffGeneric1 *selfArg, EffGeneric1Arg *arg)
         func_0021A5B0((tag_I3rRoot_s *)self->m_buf24, tex->m_tex_info, tex->m_num_tex);
 
         EffGeneric1Res *trackRes = (EffGeneric1Res *)arg->m_parent;
-        int index = trackRes->m_unk54 + trackRes->m_unk50 + trackRes->m_unk58;
+        int index = trackRes->m_unk50 + trackRes->m_unk54 + trackRes->m_unk58;
         if (strcasecmp(pfh.getName(index), "eff") == 0) {
             count = pfh.getFileSize(index);
             self->m_data = (EffGenericData *)D_006E9800.alloc(count, -1);
@@ -679,9 +675,6 @@ extern "C" int EffGeneric1__vfunc_02(EffGeneric1 *selfArg, EffGeneric1Arg *arg)
     }
     return result;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/unk/EffLight2", EffGeneric1__vfunc_02);
-#endif
 
 extern "C" int liveExec__11EffGeneric1(EffGeneric1 *self)
 {

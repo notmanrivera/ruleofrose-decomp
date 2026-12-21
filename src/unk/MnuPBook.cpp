@@ -89,7 +89,6 @@ struct MnuTexCtx {
 };
 extern "C" void func_00193F74(int, int);
 // Translated mechanically from m2c drafts: only what matches byte for byte.
-extern "C" void func_0022B350(int);
 extern int D_0029BFB4;
 extern int D_0029C0F8;
 
@@ -455,7 +454,7 @@ extern "C" int func_00194148(MnuBase *arg0, int arg1, int arg2)
     base = self->m_models;
     temp_s3 = (MnuModelSlot *)((char *)base + temp_s1);
     temp_s2 = (MnuModelSlot *)((char *)base + (temp_s0 << 5));
-    func_0022B350((int)temp_s3->m_data);
+    func_0022B350((tag_I3rRoot_s *)temp_s3->m_data);
     n = (int)func_00194588(temp_s3->m_size);
     temp_s2->m_data = (char *)n;
     memcpy((void *)n, temp_s3->m_data, (unsigned int)temp_s3->m_size);

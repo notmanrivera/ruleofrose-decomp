@@ -57,6 +57,7 @@ extern "C" {
 
 int I3rRoot__CheckIdString(tag_I3rRoot_s *theRoot);     // I3D_OK if theRoot is one
 int func_0022B330(tag_I3rRoot_s *theRoot);               // unpacks it
+int func_0022B350(tag_I3rRoot_s *theRoot);               // same, func_0022B280 with 0 instead of 1
 int func_0022B370(tag_I3rRoot_s *theRoot);               // number of nodes
 const char *func_0022B388(tag_I3rRoot_s *theRoot, int theNode);   // node name
 void func_0021A700(tag_I3rRoot_s *theRoot, void *theLocal);  // local matrices
