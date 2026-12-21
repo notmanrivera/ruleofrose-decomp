@@ -27,7 +27,6 @@ extern "C" int func_0010376C(PcTargetList *theList, DogVector *theA, float theD,
 extern "C" void func_00119F88(...);
 extern "C" DogVector *func_00119FA4(MagLifePC *);
 extern "C" float func_00119FB0(MagLifePC *);
-extern "C" int func_0011C1E8(MagLifePC *, int, unsigned int, int);
 extern "C" float func_0011CE5C(MagLifePC *, DogVector *, int, int);
 extern "C" int func_0011D15C(MagLifePC *);
 extern "C" int func_0011D1B0(MagLifePC *, int);

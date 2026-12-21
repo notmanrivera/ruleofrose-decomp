@@ -5,8 +5,6 @@
 #include "dog/dogactor.h"
 #include "utl/utlgame.h"
 float vecYaw(const float *);
-extern "C" void func_0012BA2C(void *, DogVector *);
-extern "C" int func_0012B870(void *, int);
 float vecDistYaw(const float *, float *, const float *);
 static inline void normAngle(float *a)
 {
@@ -40,25 +38,20 @@ extern "C" int func_0011BE30(MagLifePC *);
 extern const int D_002EAD68[];
 extern const int D_002EAD78[];
 extern const int D_002EAD88[];
-extern "C" int func_0011A028(MagLifePC *);
 extern "C" int func_0011CE50(MagLifePC *);
 extern "C" int func_0011B204(MagLifePC *, float, float);
 
-extern "C" int func_0011A054(MagLifePC *);
 extern "C" void func_0011A320(MagLifePC *, int, short);
 extern "C" void func_0011AF30(MagLifePC *, int, int);
 extern "C" float func_0011B128(MagLifePC *);
 extern "C" void func_0011BDC0(MagLifePC *);
 extern "C" void func_0011BE00(MagLifePC *);
-extern "C" int func_0011C1E8(MagLifePC *, int, unsigned int, int);
 extern "C" void func_0011D06C(MagLifePC *);
 extern "C" void func_0011DF7C(MagLifePC *);
 extern "C" void func_0011DFD0(MagLifePC *);
 extern "C" void func_0011EE00(MagLifePC *, int);
-extern "C" void func_0011FF10(MagLifePC *, const BedPad *);
 extern "C" void X_func_001207A8(...) asm("func_001207A8");
 extern "C" void X_func_00120DEC(...) asm("func_00120DEC");
-extern "C" void func_0012B788(void *, unsigned int);
 extern "C" int func_0012C31C(MagLifePC *, int);
 extern "C" void ror_assert(const char *, int, const char *);
 extern const char D_002EAD28[];
@@ -92,7 +85,7 @@ extern "C" void func_001207A8(MagLifePCMode *arg0, MagLifePC *arg1)
 extern "C" void live__13MagLifePCModeR9MagLifePC(MagLifePCMode *arg0, MagLifePC *arg1)
 {
     X_func_001207A8();
-    if (func_0011A054(arg1) != 0) {
+    if (arg1->func_0011A054() != 0) {
         func_0011C1E8(arg1, 0, 0, 0);
     }
 }
@@ -421,7 +414,7 @@ extern "C" int MagLifePCModeTurn__vfunc_03(MagLifePCModeTurn *arg0, MagLifePC *a
     if (-limit <= diff && diff < limit) {
         ok = 1;
     }
-    if (func_0011A054(arg1) != 0 || !ok) {
+    if (arg1->func_0011A054() != 0 || !ok) {
         int e0 = arg1->m_unkE0;
         if (e0 == 1) {
             func_0011C1E8(arg1, 2, 0U, 0);
@@ -788,7 +781,7 @@ extern "C" void init__19MagLifePCModeDamageR9MagLifePC(MagLifePCModeDamage *arg0
 extern "C" void live__19MagLifePCModeDamageR9MagLifePC(MagLifePCModeDamage *arg0, MagLifePC *arg1)
 {
     X_func_001207A8(arg0, arg1);
-    if (func_0011A054(arg1) != 0) {
+    if (arg1->func_0011A054() != 0) {
         int dc = arg1->m_unkDC;
         if (arg1->m_unk54 == 1 || arg1->m_unk54 == 3) {
             func_0011C1E8(arg1, 7, 0U, 0);
@@ -843,7 +836,7 @@ extern "C" void init__17MagLifePCModeItemR9MagLifePC(MagLifePCModeItem *arg0, Ma
 
 extern "C" void live__17MagLifePCModeItemR9MagLifePC(MagLifePCModeItem *arg0, MagLifePC *arg1)
 {
-    int end = func_0011A054(arg1);
+    int end = arg1->func_0011A054();
     int &mot = arg1->m_unk0C;
     MagScene *scene = arg1->m_scene;
     if (((mot - 0x81) & 1) == 0) {
@@ -891,7 +884,7 @@ extern "C" void init__18MagLifePCModeDogGoR9MagLifePC(MagLifePCModeDogGo *arg0, 
 extern "C" void live__18MagLifePCModeDogGoR9MagLifePC(MagLifePCModeDogGo *arg0, MagLifePC *arg1)
 {
     int s1 = arg1->m_data;
-    int v1 = func_0011A054(arg1);
+    int v1 = arg1->func_0011A054();
     if (s1 == 1) {
         if (v1 != 0) {
             func_0011AF30(arg1, 0xF, 2);
@@ -909,7 +902,7 @@ extern "C" void init__20MagLifePCModeDogComeR9MagLifePC(MagLifePCModeDogCome *ar
     arg1->m_prev_move_input = 0;
     arg1->m_unkE0 = 0;
     if (arg1->m_weapon != 3) {
-        void *ctrl = &arg1->m_scene->m_bwn_ctrl;
+        MagLifeBwnCtrl *ctrl = (MagLifeBwnCtrl *)&arg1->m_scene->m_bwn_ctrl;
         DogVector bwnPos;
         func_0012BA2C(ctrl, &bwnPos);
         DogVector pcPos;
@@ -943,7 +936,7 @@ extern "C" void init__20MagLifePCModeDogComeR9MagLifePC(MagLifePCModeDogCome *ar
 
 extern "C" void live__20MagLifePCModeDogComeR9MagLifePC(MagLifePCModeDogCome *arg0, MagLifePC *arg1)
 {
-    if (((unsigned int) (arg1->m_data - 1) < 2U) && (func_0011A054(arg1) != 0)) {
+    if (((unsigned int) (arg1->m_data - 1) < 2U) && (arg1->func_0011A054() != 0)) {
         func_0011AF30(arg1, 0x10, 2);
         func_0011C1E8(arg1, 0, 0, 0);
     }
@@ -968,7 +961,7 @@ extern "C" void init__20MagLifePCModeDogStayR9MagLifePC(MagLifePCModeDogStay *ar
 extern "C" void live__20MagLifePCModeDogStayR9MagLifePC(MagLifePCModeDogStay *arg0, MagLifePC *arg1)
 {
     int s1 = arg1->m_data;
-    int v1 = func_0011A054(arg1);
+    int v1 = arg1->func_0011A054();
     if (s1 == 1) {
         if (v1 != 0) {
             func_0011C1E8(arg1, 0, 0, 0);
@@ -995,7 +988,7 @@ extern "C" int pad__17MagLifePCModeHoldR9MagLifePCRC6BedPad(MagLifePCModeHold *a
     int temp_v1;
 
     temp_s2 = arg1->m_data;
-    temp_v1 = func_0011A054(arg1);
+    temp_v1 = arg1->func_0011A054();
     if (arg2->m_dirCount >= 0x10) {
         func_0011C1E8(arg1, 0xC, 0U, 0);
         return 2;
@@ -1079,10 +1072,10 @@ extern "C" void live__17MagLifePCModeRideR9MagLifePC(MagLifePCModeRide *arg0, Ma
     X_func_001207A8(arg0, arg1);
     int &flag = arg1->m_unk0C;
     if (flag >= 2) {
-        if (func_0011A054(arg1) != 0) {
+        if (arg1->func_0011A054() != 0) {
             func_0011C1E8(arg1, 0, 0U, 0);
         }
-    } else if (flag > 0 && func_0011A054(arg1) != 0) {
+    } else if (flag > 0 && arg1->func_0011A054() != 0) {
         if (arg0->m_type == 1) {
             func_0011A320(arg1, 0x8A, -1);
         } else if (arg0->m_type == 2) {
@@ -1100,7 +1093,7 @@ extern "C" int pad__17MagLifePCModeRideR9MagLifePCRC6BedPad(MagLifePCModeRide *a
 {
     int &flag = arg1->m_unk0C;
     if (flag <= 0 && arg1->m_unk104 > 0.0f) {
-        int mot = func_0011A028(arg1);
+        int mot = arg1->func_0011A028();
         if ((unsigned int)(mot - 0x8A) < 4U) {
             func_0011A320(arg1, 0x8E, -1);
             flag |= 1;
@@ -1191,7 +1184,7 @@ extern "C" int pad__18MagLifePCModeRopedR9MagLifePCRC6BedPad(MagLifePCModeRoped 
         }
         mot = 0x79;
     }
-    if (func_0011A054(arg1) != 0 || func_0011A028(arg1) == mot) {
+    if (arg1->func_0011A054() != 0 || arg1->func_0011A028() == mot) {
         int dir = 0;
         if (arg1->m_unk104 > 0.0f) {
             if (arg1->m_unk108 > 0.3f) {
@@ -1238,7 +1231,7 @@ extern "C" void init__19MagLifePCModeReloadR9MagLifePC(MagLifePCModeReload *arg0
 
 extern "C" void live__19MagLifePCModeReloadR9MagLifePC(MagLifePCModeReload *arg0, MagLifePC *arg1)
 {
-    if (func_0011A054(arg1) != 0) {
+    if (arg1->func_0011A054() != 0) {
         int id = func_0011CE50(arg1);
         if ((unsigned int)id < MAG_MAX_ACTOR) {
             DogActor *actor = arg1->m_scene->getActor(id);
@@ -1254,13 +1247,13 @@ extern "C" void init__16MagLifePCModeHugR9MagLifePC(MagLifePCModeHug *arg0, MagL
     func_0011A320(arg1, 5, -1);
     arg1->m_prev_move_input = 0;
     arg1->m_unkE0 = 0;
-    func_0012B788((char *)arg1->m_scene + 0x2BD20, 0U);
+    func_0012B788((MagLifeBwnCtrl *)&arg1->m_scene->m_bwn_ctrl, 0);
 }
 
 extern "C" void live__16MagLifePCModeHugR9MagLifePC(MagLifePCModeHug *arg0, MagLifePC *arg1)
 {
     int &step = arg1->m_data;
-    void *ctrl = &arg1->m_scene->m_bwn_ctrl;
+    MagLifeBwnCtrl *ctrl = (MagLifeBwnCtrl *)&arg1->m_scene->m_bwn_ctrl;
     if (step == 0) {
         DogVector bwnPos;
         func_0012BA2C(ctrl, &bwnPos);
@@ -1301,7 +1294,7 @@ extern "C" void live__16MagLifePCModeHugR9MagLifePC(MagLifePCModeHug *arg0, MagL
             func_0012B788(ctrl, step);
             step = 3;
         }
-    } else if (func_0011A054(arg1) != 0) {
+    } else if (arg1->func_0011A054() != 0) {
         func_0011C1E8(arg1, 0, 0U, 0);
     }
 }

@@ -854,7 +854,7 @@ INCLUDE_RODATA("asm/nonmatchings/mag/maglifepcmove", D_002EAC38);
 
 INCLUDE_RODATA("asm/nonmatchings/mag/maglifepcmove", D_002EAC58);
 
-extern "C" int func_0011FF10(MagLifePC *self, BedPad *pad)
+extern "C" int func_0011FF10(MagLifePC *self, const BedPad *pad)
 {
     if (self->m_unkDC == 0) {
         ror_assert(D_002EA9C0, 0x681, "m_attack_stat != ATK_STAT_NONE");
@@ -970,7 +970,6 @@ extern "C" int func_001203A0(MagLifePC *self, BedPad *pad)
 }
 
 extern "C" int func_0011F9F8(MagLifePC *, BedPad *);
-extern "C" int func_0011FF10(MagLifePC *, BedPad *);
 extern "C" int func_001203A0(MagLifePC *, BedPad *);
 extern "C" int func_001205DC(MagLifePC *arg0, BedPad *arg1)
 {

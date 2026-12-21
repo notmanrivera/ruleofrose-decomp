@@ -197,5 +197,9 @@ extern "C" int func_00123BB8(MagLifeBwn *self);
 extern "C" void func_00124D7C(MagLifeBwn *self);
 extern "C" void func_00124E18(MagLifeBwn *self);
 extern "C" int func_00125104(MagLifeBwn *self);
+// MagLifeBwnCtrl's helpers in mag/maglifebwnctrl.cpp that the PC's modes use.
+extern "C" void func_0012B788(MagLifeBwnCtrl *self, int theStep);
+extern "C" int func_0012B870(MagLifeBwnCtrl *self, int theStep);
+extern "C" void func_0012BA2C(MagLifeBwnCtrl *self, DogVector *theOut);
 
 #endif
