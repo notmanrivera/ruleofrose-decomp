@@ -80,6 +80,8 @@ extern "C" void func_001D9044(ObjStat *, int, void *);
 extern "C" void func_001D932C(ObjStat *, int, void *);
 extern "C" void func_001DBC5C(GamMapObj *, int, const float *, float *);
 extern "C" void *func_001F5BDC(int, int, int, int, const char *, float, float);
+extern "C" void func_00139010(MagScene *, int);
+extern "C" void func_001CBB80(GamMan *, int);
 
 extern unsigned int D_007A3DD8;
 extern int D_002D8F60;
@@ -581,7 +583,16 @@ extern "C" void func_001D95C4(ObjStat *arg0, int arg1)
 INCLUDE_ASM("asm/nonmatchings/game/gamtrg", func_001D95C4);
 #endif
 
-INCLUDE_ASM("asm/nonmatchings/game/gamtrg", func_001D966C);
+extern "C" void func_001D966C(ObjStat *arg0)
+{
+    if (arg0->m_chrID != -1) {
+        func_00139010(D_006E9840.getScene(), arg0->m_chrID);
+    }
+    arg0->m_chrID = -1;
+    if ((((unsigned int)arg0->m_oid >> 23) & 0x1F) == 5) {
+        func_001CBB80(&D_007812C0, arg0->m_oid);
+    }
+}
 
 extern "C" void func_001D96E0(ObjStat *arg0)
 {

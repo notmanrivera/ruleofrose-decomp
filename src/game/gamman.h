@@ -149,9 +149,8 @@ struct GamCb225D0 {
     int m_w1;
 };
 
-// Still asm (game/gamtrg.cpp); takes the object's ObjStat, what it returns is
-// not known.
-extern "C" int func_001D966C(ObjStat *theStat);
+// Takes the object's ObjStat (game/gamtrg.cpp).
+extern "C" void func_001D966C(ObjStat *theStat);
 
 // sizeof 0x22AC0: the next object in .bss, D_007A3D80, starts there.
 // Vtable pointer at +0x22AB4, after the last member (constructor), as g++ 2.96
