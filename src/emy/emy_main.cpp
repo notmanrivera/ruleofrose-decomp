@@ -7,6 +7,8 @@
 #include "game/gamtrg.h"
 #include "game/gamstat.h"
 #include "game/gamsnd.h"
+#include "unk/Eff0.h"
+extern "C" int func_0010423C(int, int) ASM_NOTHROW;
 struct EmyBrainParam {
     unsigned char m_rows;
     unsigned char m_cols;
@@ -39,7 +41,7 @@ extern int _vt$7EmyMain;
 extern int _vt$10EmyManager;
 
 extern "C" int func_00154734(EmyMain *);
-extern "C" void func_0016278C();
+extern "C" void func_0016278C(EmyManager *);
 extern "C" void func_001629C0(EmyManager *);
 extern "C" unsigned int func_00162C88(EmyManager *, int, unsigned short, ACHRstat *, unsigned int, int, const float *, unsigned int, int, int, int);
 extern "C" EmyMain *func_001636A4(EmyManager *self, int id);
@@ -90,12 +92,88 @@ extern "C" void EmyManager_vfunc06(EmyManager *self, int flags)
 // mangled name so emy.h, which many files include, stays as it is
 extern "C" int exec__10EmyManageriiPv(EmyManager *self, int, int, void *)
 {
-    func_0016278C();
+    func_0016278C(self);
     func_001629C0(self);
     return 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/emy/emy_main", func_0016278C);
+extern "C" void func_0016278C(EmyManager *self)
+{
+    float pos[4];
+    union {
+        EffBloodStay1Arg blood;
+        unsigned char storage[0x80];
+    } effect;
+    EmyGroup *group = &self->m_groups[1];
+    for (int groupNo = 1; groupNo < 8; groupNo++, group++) {
+        if (group->m_unk24 && !group->m_unk28 && group->m_unk30 < group->m_unk00) {
+            int i;
+            EmyMain **slots;
+            for (i = 0; i < 0x40; i++) {
+                slots = self->m_emy;
+                EmyMain **slot = slots + i;
+                register EmyMain *enemy PS2_REG("$4") = *slot;
+                EmyGroupMember *member = &enemy->m_groupMember;
+                if (enemy && member->m_groupNo == groupNo && member->m_unk1CC == 0) {
+                    if (group->m_unk2C) {
+                        int delay = group->m_unk04;
+                        register int negative PS2_REG("$2") = delay < 0;
+                        int adjusted = delay + negative;
+                        register int half PS2_REG("$4") = adjusted >> 1;
+                        member->m_unk1D0 = func_0010423C(half, delay + half);
+                    } else {
+                        member->m_unk1D0 = 0;
+                        group->m_unk2C = 1;
+                    }
+                    member->m_unk1CC = 1;
+                    group->m_unk28 = 1;
+                    group->m_unk30++;
+                    break;
+                }
+            }
+            if (i == 0x40) {
+                register EmyMain **scan PS2_REG("$5") = slots;
+                for (i = 0; i < 0x40; i++) {
+                    EmyMain *enemy = *scan++;
+                    EmyGroupMember *member = &enemy->m_groupMember;
+                    if (enemy && member->m_groupNo == groupNo && member->m_unk1CC == 5 &&
+                        member->m_unk1D4 == group->m_unk34) {
+                        func_001D890C((ObjStat *)enemy->m_objStat, pos);
+                        float y = func_001D7DE4(&D_007812C0, pos);
+                        register float normalY PS2_REG("$f4") = -1.0f;
+                        register float x PS2_REG("$f1") = pos[0];
+                        register float z PS2_REG("$f2") = pos[2];
+                        register float radius PS2_REG("$f3") = 100.0f;
+                        register int kind PS2_REG("$3") = 3;
+                        register int duration PS2_REG("$6") = 0x5A;
+                        effect.blood.m_kind = kind;
+                        effect.blood.m_origin.x = x;
+                        effect.blood.m_origin.y = y;
+                        effect.blood.m_origin.z = z;
+                        effect.blood.m_normal.y = normalY;
+                        effect.blood.m_radius = radius;
+                        effect.blood.m_unk2C = duration;
+                        effect.blood.m_normal.x = 0.0f;
+                        effect.blood.m_normal.z = 0.0f;
+                        effect.blood.m_delay = 0;
+                        int delay = group->m_unk04;
+                        register int negative PS2_REG("$2") = delay < 0;
+                        int adjusted = delay + negative;
+                        register int half PS2_REG("$4") = adjusted >> 1;
+                        member->m_unk1D0 = func_0010423C(half, delay + half);
+                        member->m_unk1CC = 4;
+                        member->m_unk1D4 = 0;
+                        member->m_unk1D2 = 0;
+                        group->m_unk28 = 1;
+                        group->m_unk30++;
+                        group->m_unk34++;
+                        break;
+                    }
+                }
+            }
+        }
+    }
+}
 
 extern "C" void func_001629C0(EmyManager *self)
 {

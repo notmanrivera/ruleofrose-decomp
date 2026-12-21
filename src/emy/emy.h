@@ -58,6 +58,14 @@ struct EmyObjStatView {
 class TskEnemyMove;                     // unk/TskEnemyMove.h
 class TskEnemyTurn;                     // unk/TskEnemyTurn.h
 
+struct EmyGroupMember {
+    int m_groupNo;
+    int m_unk1CC;
+    unsigned short m_unk1D0;
+    unsigned short m_unk1D2;
+    int m_unk1D4;
+};
+
 // Base enemy controller (size 0x204, vtable at +0x200).
 // Derived *Main classes place their own fields starting at +0x204.
 struct EmyMain {
@@ -98,11 +106,16 @@ struct EmyMain {
     int m_unk16C;                       // +0x16C
     unsigned char m_pad170[0x54];       // +0x170..+0x1C3
     float m_motSpeed;                     // +0x1C4
-    int m_groupNo;                      // +0x1C8
-    int m_unk1CC;                       // +0x1CC
-    unsigned short m_unk1D0;            // +0x1D0
-    unsigned short m_unk1D2;            // +0x1D2
-    int m_unk1D4;                       // +0x1D4
+    union {
+        EmyGroupMember m_groupMember;   // +0x1C8
+        struct {
+            int m_groupNo;              // +0x1C8
+            int m_unk1CC;               // +0x1CC
+            unsigned short m_unk1D0;    // +0x1D0
+            unsigned short m_unk1D2;    // +0x1D2
+            int m_unk1D4;               // +0x1D4
+        };
+    };
     int m_maxHp;                        // +0x1D8 (low ushort = max HP)
     EmyMemFn m_callback;                // +0x1DC..+0x1E3
     int m_flag400Timer;                       // +0x1E4
