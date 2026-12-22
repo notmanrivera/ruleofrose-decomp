@@ -887,14 +887,14 @@ extern "C" void func_00163BB8(EmyManager *self, int id)
     }
 }
 
-extern "C" void func_00163BE4(EmyManager *self, int id)
+extern "C" int func_00163BE4(EmyManager *self, unsigned int id)
 {
     EmyMain *p = func_001636A4(self, id);
     if (p == 0) {
-        return;
+        return 0;
     }
     EmyMemFn *entry = (EmyMemFn *)p->m_vtbl + 3;
-    ((void (*)(char *))entry->m_pfn)((char *)p + entry->m_delta);
+    return ((int (*)(char *))entry->m_pfn)((char *)p + entry->m_delta);
 }
 
 extern "C" void func_00163C24(EmyManager *self, int id)
