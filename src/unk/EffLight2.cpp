@@ -270,8 +270,6 @@ extern "C" int func_00173380(EffFoot1Prim *self)
     return ret;
 }
 
-// NON_MATCHING: 35/145 differ, 1 reloc differs, 23 edits
-#ifdef NON_MATCHING
 #define ASSERT_FILE D_002F2720
 #include "mag/magscene.h"
 #undef ASSERT_FILE
@@ -289,67 +287,19 @@ extern "C" unsigned long long *func_001733CC(EffFoot1Prim *self, EffRenderParam 
     float f = (float)self->m_frame;
     DogEntityEx *cam = &((MagScene *)D_00298E08)->m_camera;
     cam->transform();
-    EffVec4A8 color;
-    EffVec4A8 colorTemp;
-    register long long pair PS2_REG("$2") = *(long long *)&cam->m_mat[0][0];
-    register const EffVec4A8 *scaleSource PS2_REG("$3") = &D_002F2770;
-    register float fade PS2_REG("$f1") = -0.05f;
-    *(long long *)&mat.m[0][0] = pair;
-    fade = f * fade;
-    register float one PS2_REG("$f3") = 1.0f;
-    pair = *(long long *)&cam->m_mat[0][2];
-    register float alpha PS2_REG("$f0") = self->m_unk50;
-    *(long long *)&mat.m[0][2] = pair;
-    fade += one;
-    register float half PS2_REG("$f2") = 0.5f;
-    pair = *(long long *)&cam->m_mat[1][0];
-    register long long scaleHigh PS2_REG("$9") = *(const long long *)&scaleSource->z;
-    register long long scaleLow PS2_REG("$8") = *(const long long *)&scaleSource->x;
-    *(long long *)&mat.m[1][0] = pair;
-    fade *= alpha;
-    register float fifteen PS2_REG("$f0") = 15.0f;
-    pair = *(long long *)&cam->m_mat[1][2];
-    register long long posHigh PS2_REG("$7") = *(long long *)&self->m_pos.z;
-    f += fifteen;
-    register long long posLow PS2_REG("$3") = *(long long *)&self->m_pos.x;
-    *(long long *)&mat.m[1][2] = pair;
-    register float distance PS2_REG("$f12") = 20.0f;
-    pair = *(long long *)&cam->m_mat[2][0];
-    *(long long *)&mat.m[2][0] = pair;
-    pair = *(long long *)&cam->m_mat[2][2];
-    *(long long *)&mat.m[2][2] = pair;
-    pair = *(long long *)&cam->m_mat[3][0];
-    *(long long *)&mat.m[3][0] = pair;
-    pair = *(long long *)&cam->m_mat[3][2];
-    colorTemp.w = fade;
-    colorTemp.x = one;
-    colorTemp.y = one;
-    colorTemp.z = one;
-    *(long long *)&v.x = posLow;
-    *(long long *)&mat.m[3][2] = pair;
-    register long long colorHigh PS2_REG("$3") = *(long long *)&colorTemp.z;
-    register long long colorLow PS2_REG("$2") = *(long long *)&colorTemp.x;
-    *(long long *)&color.z = colorHigh;
-    *(long long *)&color.x = colorLow;
-    *(long long *)&v.z = posHigh;
-    *(long long *)&scale.x = scaleLow;
-    *(long long *)&scale.z = scaleHigh;
-    register float vY PS2_REG("$f0") = v.y;
-    register float sizeFactor PS2_REG("$f1") = self->m_unk4C;
-    register float size PS2_REG("$f20") = f * sizeFactor;
-    half = size * half;
-    scale.y = size;
-    scale.x = size;
-    v.y = vY - half;
-    func_0016FF78(&v.x, &v.x, mat.m[3], distance);
+    mat = *(EffMat4 *)cam->m_mat;
+    v = *(EffVec4A8 *)&self->m_pos;
+    scale = D_002F2770;
+    EffVec4A8 color = { 1.0f, 1.0f, 1.0f, (f * -0.05f + 1.0f) * self->m_unk50 };
+    float size = (f + 15.0f) * self->m_unk4C;
+    scale.x = scale.y = size;
+    v.y -= size * 0.5f;
+    func_0016FF78(&v.x, &v.x, mat.m[3], 20.0f);
     func_00237A40(mat.m, mat.m, &scale.x);
     *(EffVec4A8 *)mat.m[3] = v;
     effApplyAmbient(&color.x);
     return func_0021E688(func_0021E690(func_0021E428(s4, mat.m), (const u_long128 *)mat.m[3], (const u_long128 *)&color));
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/unk/EffLight2", func_001733CC);
-#endif
 
 extern "C" int func_00173610()
 {
