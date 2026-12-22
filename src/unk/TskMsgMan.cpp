@@ -4246,7 +4246,7 @@ extern "C" int func_001F5350(unsigned int arg0, unsigned int arg1, float fparg0)
     pos1.f[3] = func_001D4A3C(&D_007812C0, arg1, 0);
     pos0.f[3] = fparg0;
     hit.m_origin_pos = pos0.f;
-    hit.m_rotate = 0;
+    hit.m_dir = 0;
     hit.m_angle = fparg0;
     hit.m_target_pos = pos1.f;
     return func_0010456C((UtlHitLine *)&hit) != 0;
@@ -4273,7 +4273,7 @@ extern "C" int func_001F5410(unsigned int arg0, unsigned int arg1, int arg2, flo
     pos1.f[3] = 50.0f;
     pos0.f[3] = fparg0;
     hit.m_origin_pos = pos0.f;
-    hit.m_rotate = 0;
+    hit.m_dir = 0;
     hit.m_angle = 0.0f;
     hit.m_target_pos = pos1.f;
     hit.m_scale = 0.0f;

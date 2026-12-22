@@ -27,10 +27,10 @@ void func_001D49D0(GamMan *g, int oid);
 void func_001D5A0C(GamMan *g, float *vec, int oid, int a, int b, int *out);
 float func_001D4A3C(GamMan *g, unsigned int oid, int *a);   // unk/001D3B44.cpp
 int func_001D1C80(GamMan *g, unsigned int oid, int kind, void *value);   // unk/001D1BEC.cpp
-void func_00235608(float *target, float *v, float *origin, float *q);
-void func_00234DC0(float *target, float *origin, float *q);
-void func_00234ED0(float *origin, float *target, float *v);
-void func_00234D40(float *origin, float *target);
+int func_00235608(float *target, float *v, float *origin, float *q);
+int func_00234DC0(float *target, float *origin, float *q);
+int func_00234ED0(float *origin, float *target, float *v);
+int func_00234D40(float *origin, float *target);
 void sceVu0SubVector(float *dst, float *a, float *b);
 float func_0026CAD0(float x);
 }
@@ -239,28 +239,27 @@ extern "C" void func_0010454C(void *p)
 
 INCLUDE_RODATA("asm/nonmatchings/utl/utlbtl", D_002E75F8);
 
-// NON_MATCHING: three instructions differ; the game loads m_rotate into $a1
-// where ours uses $v0.
+// Whether the line (or capsule) from m_origin_pos hits the sphere m_target_pos.
 // 0x0010456C
-extern "C" void func_0010456C(UtlHitLine *theHitCheck)
+extern "C" int func_0010456C(UtlHitLine *theHitCheck)
 {
 #line 60
     ASSERT(theHitCheck);
     ASSERT(theHitCheck->m_origin_pos);
     ASSERT(theHitCheck->m_target_pos);
-    if (theHitCheck->m_rotate) {
+    if (theHitCheck->m_dir) {
         float q[4];
-        func_002375D8(q, (const float *)theHitCheck->m_rotate);
+        func_002375D8(q, theHitCheck->m_dir);
         func_00237390(q, q, theHitCheck->m_angle);
         if (theHitCheck->m_scale == 0.0f) {
-            func_00234DC0(theHitCheck->m_target_pos, theHitCheck->m_origin_pos, q);
+            return func_00234DC0(theHitCheck->m_target_pos, theHitCheck->m_origin_pos, q);
         } else {
             float v[4];
             v[0] = 0.0f;
             v[1] = theHitCheck->m_scale;
             v[2] = 0.0f;
             v[3] = 0.0f;
-            func_00235608(theHitCheck->m_target_pos, v, theHitCheck->m_origin_pos, q);
+            return func_00235608(theHitCheck->m_target_pos, v, theHitCheck->m_origin_pos, q);
         }
     } else {
         if (theHitCheck->m_scale != 0.0f) {
@@ -269,9 +268,9 @@ extern "C" void func_0010456C(UtlHitLine *theHitCheck)
             v[1] = theHitCheck->m_scale;
             v[2] = 0.0f;
             v[3] = 0.0f;
-            func_00234ED0(theHitCheck->m_origin_pos, theHitCheck->m_target_pos, v);
+            return func_00234ED0(theHitCheck->m_origin_pos, theHitCheck->m_target_pos, v);
         } else {
-            func_00234D40(theHitCheck->m_origin_pos, theHitCheck->m_target_pos);
+            return func_00234D40(theHitCheck->m_origin_pos, theHitCheck->m_target_pos);
         }
     }
 }

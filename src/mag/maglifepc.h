@@ -311,7 +311,8 @@ struct MagLifePC : public MagLifeControlChara {
     int m_unk1BC;                   // +0x1BC (size 0x04, DOUBTFUL: unreferenced; likely padding to align DogVector at +0x1C0)
     DogVector m_target_position;    // +0x1C0 (size 0x10) - 0x0011C01C: addiu $a2, $fp, 0x1C0; 0x0011C13C..0x0011C148: swc1 (0,0,0,1)
     DogVector m_unk1D0;             // +0x1D0 (size 0x10) - 0x0011C024: addiu $a3, $fp, 0x1D0; 0x0011C14C..0x0011C158: swc1 (0,0,0,1)
-    int m_unk1E0[4];                // +0x1E0..+0x1EF
+    float m_unk1E0;                 // +0x1E0 (func_0011CE5C: the target's size)
+    int m_unk1E4[3];                // +0x1E4..+0x1EF
     int m_target_id;                // +0x1F0 (current target ID, maglifepcbtl)
     int m_target_unk;               // +0x1F4 (maglifepcbtl)
 

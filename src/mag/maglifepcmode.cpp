@@ -49,7 +49,7 @@ extern "C" void func_0011D06C(MagLifePC *);
 extern "C" void func_0011DF7C(MagLifePC *);
 extern "C" void func_0011DFD0(MagLifePC *);
 extern "C" void func_0011EE00(MagLifePC *, DogVector *, float, float);   // mag/maglifepcmove.cpp
-extern "C" int func_0012C31C(MagLifePC *, int);
+extern "C" int func_0012C31C(MagLifePC *, unsigned int);
 extern "C" void ror_assert(const char *, int, const char *);
 extern const char D_002EAD28[];
 extern const char D_002EAD60[];

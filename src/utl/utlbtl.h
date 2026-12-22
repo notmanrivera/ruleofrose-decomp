@@ -6,7 +6,7 @@
 // Line from m_origin_pos to m_target_pos, optionally rotated (assert lines 60-62).
 struct UtlHitLine {
     float *m_origin_pos;    // +0x00
-    int m_rotate;           // +0x04
+    const float *m_dir;     // +0x04
     float m_angle;          // +0x08
     float *m_target_pos;    // +0x0C
     float m_scale;          // +0x10

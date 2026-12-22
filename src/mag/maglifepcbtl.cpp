@@ -5,6 +5,7 @@
 #include "utl/utlgame.h"
 
 #include "utl/utlenemy.h"
+#include "utl/utlbtl.h"
 
 struct PairF {
     float a;
@@ -416,7 +417,128 @@ extern "C" void func_0012C1FC(MagLifePC *arg0, unsigned int arg1, unsigned int a
     func_001026B0(func_0011D1CC(arg0, arg2, theCombo, 0), 0, 0);
 }
 
-INCLUDE_ASM("asm/nonmatchings/mag/maglifepcbtl", func_0012C31C);
+extern "C" void func_0010454C(void *);
+extern "C" int func_0010456C(UtlHitLine *);
+extern "C" int func_0010426C(int theMin, int theMax, int theNum);
+extern "C" float func_001044B8(float a, float b);
+extern "C" void func_0011C974(MagLifePC *, int, int, int);
+extern "C" float func_0011D028(MagLifePC *, int);
+extern "C" void func_0011D178(MagLifePC *);
+extern "C" void func_0012CCAC(MagLifePC *);
+void vecTurnY(float *, float);
+static inline void subVec(DogVector &a, const DogVector &b)
+{
+    a.m_x -= b.m_x;
+    a.m_y -= b.m_y;
+    a.m_z -= b.m_z;
+    a.m_w = 1.0f;
+}
+extern "C" int func_0012C31C(MagLifePC *arg0, unsigned int theCombo)
+{
+    int ret;
+    int height;
+
+    if (!(arg0->m_no == 5 || arg0->m_no == 0xA)) {
+        ror_assert(D_002EC8B0, 0x2AD, "m_submode.getMode() == MAG_PC_MODE_ATK_WAIT || m_submode.getMode() == MAG_PC_MODE_ATTACKING");
+    }
+    if (arg0->m_last0 == 5) {
+        UtlEnemyList list;
+        DogVector *pos = func_00119FA4(arg0);
+        int num = func_0010376C(&list, pos, func_00119FB0(arg0), 0, 1, 500.0f);
+        if (arg0->m_weapon != 1) {
+            int i;
+            if (num > 0 && (i = func_00103654(list, DOG_PI / 4.0f)) >= 0) {
+                int id = list.m_info[i].m_obj_id;
+                int uid = list.m_info[i].m_uid;
+                arg0->m_target_id = id;
+                arg0->m_target_unk = uid;
+                arg0->m_unk1E0 = func_0011CE5C(arg0, &arg0->m_target_position, id, 0);
+            } else {
+                arg0->m_target_id = 0;
+                if (arg0->m_unk1B0 >= 0) {
+                    func_0012C1FC(arg0, arg0->m_forced_weapon, arg0->m_unk1B0, theCombo);
+                    return (arg0->m_forced_weapon << 16) | arg0->m_unk1B0;
+                }
+                func_0012C1FC(arg0, arg0->m_weapon, 0, theCombo);
+                return arg0->m_weapon << 16;
+            }
+        }
+    }
+
+    int forced = arg0->m_unk1B0;
+    if (forced >= 0) {
+        ret = (arg0->m_forced_weapon << 16) | forced;
+        height = forced;
+        func_0012C1FC(arg0, arg0->m_forced_weapon, forced, theCombo);
+    } else {
+        height = 0;
+        if (arg0->m_target_id != 0) {
+            height = func_0012CAA4(arg0, &arg0->m_target_position.m_x, arg0->m_target_id);
+        }
+        ret = (arg0->m_weapon << 16) | height;
+        func_0012C1FC(arg0, arg0->m_weapon, height, theCombo);
+    }
+
+    if (height != 4 && arg0->m_weapon == 1) {
+        if (func_0011D15C(arg0) <= 0) {
+            func_001026B0(0x80, 0, 0);
+        } else {
+            func_001026B0(0x7F, 0, 0);
+            func_0012CCAC(arg0);
+            func_0011D178(arg0);
+
+            UtlEnemyList list;
+            DogVector *me = func_00119FA4(arg0);
+            int num = func_0010376C(&list, me, func_00119FB0(arg0), 2, 0, 800.0f);
+            if (num >= 2) {
+                for (int i = 0; i < num - 1; i++) {
+                    for (int j = num - 1; j > i; j--) {
+                        if (list.m_info[j].m_dist < list.m_info[j - 1].m_dist) {
+                            UtlEnemyInfo tmp;
+                            tmp = list.m_info[j];
+                            list.m_info[j] = list.m_info[j - 1];
+                            list.m_info[j - 1] = tmp;
+                        }
+                    }
+                }
+            }
+
+            UtlHitLine hit;
+            func_0010454C(&hit);
+            DogVector pos;
+            func_0012BC98(arg0, &pos, ret, 0);
+            hit.m_origin_pos = &pos.m_x;
+            DogVector dir = arg0->m_target_position;
+            subVec(dir, pos);
+            vecTurnY(&dir.m_x, (float)func_0010426C(-100000, 100000, 4) * DOG_PI / 180.0f / 10000.0f);
+            hit.m_dir = &dir.m_x;
+            hit.m_angle = 800.0f;
+            hit.m_scale = 0.0f;
+            int hits = 0;
+            for (int i = 0; i < num; i++) {
+                if (list.m_info[i].m_ang <= -1.5707963f || list.m_info[i].m_ang >= 1.5707963f) {
+                    continue;
+                }
+                list.m_info[i].m_pos.m_w = list.m_info[i].m_unk2C;
+                hit.m_target_pos = &list.m_info[i].m_pos.m_x;
+                if (func_0010456C(&hit) != 0) {
+                    hits++;
+                    func_0011C974(arg0, list.m_info[i].m_obj_id, 0, 0);
+                    float rate = func_0011D028(arg0, list.m_info[i].m_obj_id) * ((800.0f - list.m_info[i].m_dist) / 800.0f);
+                    if (rate <= func_001044B8(0.0f, 1.0f)) {
+                        break;
+                    }
+                }
+            }
+            if (hits > 0) {
+                func_001026B0(0x83, 0, 0);
+            } else {
+                func_001026B0(0x85, 0, 0);
+            }
+        }
+    }
+    return ret;
+}
 
 extern "C" void func_0012C9C0(MagLifePC *arg0, int arg1, int arg2)
 {
