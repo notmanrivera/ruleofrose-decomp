@@ -1219,7 +1219,7 @@ extern "C" void func_0018EFF0(MnuRpk *arg0, int arg1)
 }
 
 
-extern "C" void func_0018F024()
+extern "C" void func_0018F024(MnuRpk *)
 {
     if (~D_007812C0.m_noiseSaved != 0) {
         func_001D3AC8(&D_007812C0, 1);
@@ -1248,7 +1248,7 @@ extern "C" void func_0018F0B4(MnuRpk *arg0)
     case 0:
         return func_0018F060(arg0);
     case 1:
-        return func_0018F024();
+        return func_0018F024(arg0);
     }
 }
 

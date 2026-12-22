@@ -54,7 +54,7 @@ int func_0018EC58(MnuRpk *, const char *theText);   // the text's width in pixel
 void func_0018ED44(MnuRpk *, MnuSprElem *, unsigned char *, int, int);
 int func_0018EF40(MnuRpk *, int);
 void func_0018EFF0(MnuRpk *, int);
-void func_0018F024();
+void func_0018F024(MnuRpk *theRpk = 0);
 void func_0018F060(MnuRpk *theRpk = 0);
 void func_0018F09C(MnuRpk *);
 void func_0018F0B4(MnuRpk *);
