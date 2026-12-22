@@ -905,23 +905,23 @@ int HfmOutWalk::exec()
     return -1;
 }
 
-// NON_MATCHING: 2/174 differ, 5 edits
-#ifdef NON_MATCHING
+INCLUDE_RODATA("asm/nonmatchings/unk/HfmMain", D_002EF318);
+
 extern "C" float func_001044B8(float minVal, float maxVal);
 static inline void HfmCopyVec4(float *dst, const float *src) { int n = 3; do { *dst++ = *src++; } while (n-- != 0); }
 extern "C" void func_00145A10(HfmOutWalk *self, float *out)
 {
-    float scales[4] = { 1.0f, 0.7f, 0.39999998f, 0.099999994f };
+    float scales[4] = { 1.0f, 0.7f, 0.39999998f, 0.0999999940395355224609375f };
     float pos[4];
     float selfPos[4];
-    register float *pSelfPos PS2_REG("$19") = selfPos;
+    float *pSelfPos = selfPos;
     float cand[4];
     float rx[4];
     float rz[4];
     int i;
-    register float *pScales PS2_REG("$18");
-    register float minR PS2_REG("$f20");
-    register float maxR PS2_REG("$f21");
+    float *pScales;
+    float minR;
+    float maxR;
 
     func_00166B74(self, pSelfPos);
     minR = -574.99994f;
@@ -934,11 +934,11 @@ extern "C" void func_00145A10(HfmOutWalk *self, float *out)
         rx[1] = rx[0] * *pScales;
         rz[1] = rz[0] * *pScales;
         float *dst = cand;
-        int n = 4;
+        int n = 3;
         const float *src = pos;
-        while (n--) {
+        do {
             *dst++ = *src++;
-        }
+        } while (n-- != 0);
         cand[0] += rx[1];
         cand[2] += rz[1];
         if (func_0016976C(pSelfPos, cand) != 0) {
@@ -964,9 +964,6 @@ extern "C" void func_00145A10(HfmOutWalk *self, float *out)
     }
     HfmCopyVec4(out, pos);
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/unk/HfmMain", func_00145A10);
-#endif
 
 extern "C" void func_00145CC8(HfmOutWalk *self, int arg1)
 {
@@ -1240,10 +1237,6 @@ int HfmOutWalk2::exec()
     }
     return -1;
 }
-
-INCLUDE_RODATA("asm/nonmatchings/unk/HfmMain", D_002EF318);
-
-INCLUDE_RODATA("asm/nonmatchings/unk/HfmMain", D_002EF328);
 
 INCLUDE_RODATA("asm/nonmatchings/unk/HfmMain", D_002EF338);
 
