@@ -40,7 +40,7 @@ techniques that keep paying off get promoted into this list.
   directly (DogModel::loadTM2).
 - `__builtin_expect(p, 0)` on the value itself (not `p != 0`) makes reorg
   stop taking from the target. A diagnostic: prefer a natural form that does
-  the same.
+  the same (usually an inline getter such as `hasDamageFlag`).
 
 ## Registers (`$v0`/`$v1`/`$a0`, `$sN`, `$fN`)
 
@@ -285,6 +285,41 @@ Second round, same day (GamMan aligned to 64, then the drafts it moved):
 - A clamp or min that needs a register of its own: an inline function.
 - When a function that held `double` constants becomes C++, delete its
   `INCLUDE_RODATA` lines, or match.py reports `.rodata` too long.
+
+### Third round, 2026-12-21
+
+- **`__builtin_expect` in a draft is a symptom.** Sweeping it over every
+  condition of the close drafts (one compile per index for all drafts of a
+  file) found where the branch prediction was off; the cause was a missing
+  inline getter. `stat->hasDamageFlag(8)` (returns `(word & mask) != 0`)
+  gives the delay slots, the `andi`/`sltu` pair of bit 0 and the shared
+  `addiu base, 0x3EC` with no hint. Look for the class's getter first; it
+  closed six functions in unk/GotMain, unk/DwfMain and unk/PigMain, three
+  of them 1184 bytes.
+- Early exits: write `return 0;` in each `if`. A `goto` to one shared exit
+  lets the compiler merge the tests and drop reloads the game keeps. The
+  opposite case exists: when the game has `bnez` and we get `bnel`, one test
+  with `||` is right (gamman func_001C6C38).
+- Repeated tails: write them twice and let gcc merge them (func_001A92A0,
+  live of AtkWait2D). Which copy survives gives the order of the branches in
+  the source (pad of Run2D).
+- `break` to one `return result` at the end keeps `result` in its register;
+  `return result` in the middle turns it into the constant.
+- `a[i] = f()` evaluates the call first. If the game has the address of
+  `a[i]` ready before the call, the call is in a small inline function
+  (Eff0 func_0016E92C).
+- An address built as `base + (i * size + offset)` (`sll`, `addiu`, `addu`)
+  comes from an array element used twice as an lvalue, as in `a[i] += x`.
+- A local declared at its call instead of at the top can swap two saved
+  registers (`int r1 = f(...)`, DwfMain func_0015CF30).
+- A copy loop: `do {} while (n-- != 0)` with `n` declared between the two
+  pointers gives the game's order of the three setups (HfmMain func_00145A10).
+- Two accesses to one global object: take both through the same getter
+  (`getDogActor(&D_006FBD80, id)`), never one of them through the symbol of
+  the inner array, so that they share the `lui` (TskMsgMan func_001EBDE8).
+- A do/while with hand-made "next" variables is a plain `for` with `index++`
+  at the end (MnuDiary func_0019BD6C); the last store of a repeated constant
+  is moved up by the scheduler, so write it last (GrgMain func_00153E40).
 
 ## What closed each blocker kind (commit log, 2026-11-24 to 12-13)
 
