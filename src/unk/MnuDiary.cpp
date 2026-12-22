@@ -55,7 +55,6 @@ extern int D_002999B0[], D_002999A0[];
 extern "C" char D_002F8228[];
 extern int D_002A42C0;
 extern char *D_002A42E0;
-extern char D_002F84B8[];
 inline void *operator new(unsigned int, void *p) { return p; }
 
 struct UnkHdr_9AB4 {
@@ -2339,79 +2338,74 @@ extern "C" void func_0019DBC8(MnuStock *arg0, int arg1, int arg2)
     }
 }
 
+static inline void stockSprText(MnuRpk *rpk, int no, char *text)
+{
+    rpk->m_sprTbl[no].m_unk144 = 0;
+    rpk->m_sprTbl[no].m_unk148 = 0;
+    rpk->m_sprTbl[no].m_text = text;
+}
+
 // NON_MATCHING: 80/123 differ, 1 reloc differs (size 0x1EC, game 0x220), 76 edits
 #ifdef NON_MATCHING
 inline int diaryDiv(int n,int d) { return n/d; }
 inline int diaryMod(int n,int d) { return n%d; }
 extern char D_006E9408[][4];
 
-extern "C" void func_0019DCBC(MnuStock *self, int spr, int buf, int idx) {
-    int temp_hi;
-    int temp_hi_2;
-    int temp_lo;
-    const int hundred = 100;
-    const int ten = 10;
-    int temp_lo_2;
-    int num;
-
+extern "C" void func_0019DCBC(MnuStock *self, int spr, int buf, int idx)
+{
     if (idx >= self->m_listCount) {
-        MnuRpk *rpk;
         D_006E9408[buf][2] = ' ';
         D_006E9408[buf][1] = ' ';
         D_006E9408[buf][0] = ' ';
         D_006E9408[buf][3] = 0;
-        rpk = &self->m_rpk;
-        rpk->m_sprTbl[spr].m_unk144 = 0;
-        rpk->m_sprTbl[spr].m_unk148 = 0;
-        rpk->m_sprTbl[spr].m_text = D_006E9408[buf];
+        stockSprText(&self->m_rpk, spr, D_006E9408[buf]);
         return;
     }
     if (idx != 0) {
         GamItem *item = self->m_stockItems[idx];
-        MnuRpk *rpk;
-        num = item->m_num;
+        int num = item->m_num;
         if (func_001DD00C(gamUnq(), item->m_uid, 0x20000) == 0) {
             num = 0;
         }
         if (num >= 100) {
             num = 99;
         }
-        temp_lo = diaryDiv(num, hundred);
-        temp_hi = diaryMod(num, hundred);
+        int high = num / 100;
+        int rest = num % 100;
         D_006E9408[buf][0] = 0;
         D_006E9408[buf][1] = 0;
         D_006E9408[buf][2] = 0;
         D_006E9408[buf][3] = 0;
-        temp_hi_2 = diaryMod(num, ten);
-        temp_lo_2 = diaryDiv(temp_hi, ten);
+        int ones = num % 10;
+        int tens = rest / 10;
         D_006E9408[buf][0] = ' ';
-        if (temp_lo_2 == 0) {
-            if (temp_lo == 0) {
+        if (tens == 0) {
+            if (high == 0) {
                 D_006E9408[buf][0] = ' ';
-                if (temp_hi_2 == 0) {
+                if (ones == 0) {
                     D_006E9408[buf][1] = ' ';
                 } else {
-                    D_006E9408[buf][1] = temp_hi_2 + '0';
+                    D_006E9408[buf][1] = ones + '0';
                 }
             } else {
                 D_006E9408[buf][0] = '0';
             }
         } else {
-            D_006E9408[buf][0] = temp_lo_2 + '0';
-            D_006E9408[buf][1] = temp_hi_2 + '0';
+            D_006E9408[buf][0] = tens + '0';
+            D_006E9408[buf][1] = ones + '0';
         }
-        rpk = &self->m_rpk;
-        rpk->m_sprTbl[spr].m_unk144 = 0;
-        rpk->m_sprTbl[spr].m_unk148 = 0;
-        rpk->m_sprTbl[spr].m_text = (&D_006E9408[0] + buf)[0];
+        stockSprText(&self->m_rpk, spr, D_006E9408[buf]);
     }
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/unk/MnuDiary", func_0019DCBC);
 #endif
 
-extern "C" char *func_0019DEDC(MnuStock *arg0, unsigned short arg1)
+INCLUDE_RODATA("asm/nonmatchings/unk/MnuDiary", D_002F84A8);
+
+extern "C" char *func_0019DEDC(MnuStock *arg0, int no)
 {
+    unsigned short arg1 = no;
     char *p = 0;
     GamUnqMan *base = gamUnq();
     (void)arg0;
@@ -2421,7 +2415,7 @@ extern "C" char *func_0019DEDC(MnuStock *arg0, unsigned short arg1)
         p = D_002A42E0;
     }
     if (p == 0) {
-        p = D_002F84B8;
+        p = " ";
     }
     return p;
 }
@@ -2447,109 +2441,72 @@ extern "C" void func_0019DF78(char *dst, char *src)
 }
 
 // NON_MATCHING: 181/263 differ, 20 relocs differ (size 0x41C, game 0x42C), 105 edits
-#ifdef NON_MATCHING
 
 extern char diaryEBlank[] asm("D_002A42D0");
-extern "C" void func_0019E010(MnuStock *arg0, GamItem *arg1) {
-    short sp0;
-    char *sp4;                                        /* compiler-managed */
-    char sp10[256];
-    char *temp_s0;
-    char *temp_v0_2;
-    char *temp_v0_3;
-    char *temp_v0_4;
-    unsigned short temp_v0;
-    char *temp_s5;
-    char *temp_s6;
-    char *temp_s7;
-    MnuRpk *temp_s4;
-    int one;
+static inline void stockItemText(int uid, int kind, void *text) { func_001DC48C(gamUnq(), uid, kind, text); }
+extern "C" void func_0019E010(MnuStock *self, GamItem *item)
+{
+    short id;
+    char *text;
+    char buf[256];
+    MnuRpk *rpk = &self->m_rpk;
 
-    temp_s4 = &arg0->m_rpk;
-    temp_s4->m_sprTbl[0x3E].m_color = diaryEBlank;
-    temp_s4->m_sprTbl[0x3F].m_color = diaryEBlank;
-    temp_s4->m_sprTbl[0x40].m_color = diaryEBlank;
-    temp_s4->m_sprTbl[0x42].m_color = diaryEBlank;
-    if (arg1 != 0) {
-        temp_v0 = arg1->m_uid;
-        if (temp_v0 != 0xA00) {
-            func_001DC48C(gamUnq(), (int) temp_v0, 0x25, &sp4);
-            one = 1;
-            memset(sp10, 0, 0x100);
-            temp_s5 = arg0->m_rpk.m_textBuf[3];
-            temp_s6 = arg0->m_rpk.m_textBuf[4];
-            temp_s7 = arg0->m_rpk.m_textBuf[5];
-            func_0019DF78(sp10, sp4);
-            func_0018EBA4(temp_s4, (unsigned char *)sp10, (unsigned char *)arg0->m_rpk.m_textBuf[0], 0);
-            func_0018EBA4(temp_s4, (unsigned char *)sp10, (unsigned char *)arg0->m_rpk.m_textBuf[1], 1);
-            func_0018EBA4(temp_s4, (unsigned char *)sp10, (unsigned char *)arg0->m_rpk.m_textBuf[2], 2);
-            func_001DC48C(gamUnq(), (int) arg1->m_uid, 0x10, &sp0);
-            if (arg0->m_flg2B == one) {
-                if (sp0 != 0xA00) {
-                    temp_v0_2 = func_0019DEDC(arg0, (unsigned short)sp0);
-                    sp4 = temp_v0_2;
-                    func_0018EBA4(temp_s4, (unsigned char *)temp_v0_2, (unsigned char *)temp_s5, 0);
+    rpk->m_sprTbl[0x3E].m_color = diaryEBlank;
+    rpk->m_sprTbl[0x3F].m_color = diaryEBlank;
+    rpk->m_sprTbl[0x40].m_color = diaryEBlank;
+    rpk->m_sprTbl[0x42].m_color = diaryEBlank;
+    if (item != 0) {
+        if (item->m_uid != 0xA00) {
+            func_001DC48C(gamUnq(), item->m_uid, 0x25, &text);
+            memset(buf, 0, 0x100);
+            func_0019DF78(buf, text);
+            func_0018EBA4(rpk, (unsigned char *)buf, (unsigned char *)self->m_rpk.m_textBuf[0], 0);
+            int one = 1;
+            func_0018EBA4(rpk, (unsigned char *)buf, (unsigned char *)self->m_rpk.m_textBuf[1], 1);
+            func_0018EBA4(rpk, (unsigned char *)buf, (unsigned char *)self->m_rpk.m_textBuf[2], 2);
+            func_001DC48C(gamUnq(), item->m_uid, 0x10, &id);
+            if (self->m_flg2B == one) {
+                if (id != 0xA00) {
+                    text = func_0019DEDC(self, id);
+                    func_0018EBA4(&self->m_rpk, (unsigned char *)text, (unsigned char *)self->m_rpk.m_textBuf[3], 0);
                 } else {
-                    func_0018EBA4(temp_s4, (unsigned char *)" ", (unsigned char *)temp_s5, 0);
+                    func_0018EBA4(&self->m_rpk, (unsigned char *)" ", (unsigned char *)self->m_rpk.m_textBuf[3], 0);
                 }
-                func_001DC48C(gamUnq(), (int) arg1->m_uid, 17, &sp0);
-                if (sp0 != 0xA00) {
-                    temp_v0_3 = func_0019DEDC(arg0, (unsigned short)sp0);
-                    sp4 = temp_v0_3;
-                    func_0018EBA4(temp_s4, (unsigned char *)temp_v0_3, (unsigned char *)temp_s6, 0);
+                func_001DC48C(gamUnq(), item->m_uid, 17, &id);
+                if (id != 0xA00) {
+                    text = func_0019DEDC(self, id);
+                    func_0018EBA4(&self->m_rpk, (unsigned char *)text, (unsigned char *)self->m_rpk.m_textBuf[4], 0);
                 } else {
-                    func_0018EBA4(temp_s4, (unsigned char *)" ", (unsigned char *)temp_s6, 0);
+                    func_0018EBA4(&self->m_rpk, (unsigned char *)" ", (unsigned char *)self->m_rpk.m_textBuf[4], 0);
                 }
-                func_001DC48C(gamUnq(), (int) arg1->m_uid, 18, &sp0);
-                temp_s0 = (char *)&arg0->m_rpk;
-                if (sp0 != 0xA00) {
-                    temp_v0_4 = func_0019DEDC(arg0, (unsigned short)sp0);
-                    sp4 = temp_v0_4;
-                    func_0018EBA4((MnuRpk *)temp_s0, (unsigned char *)temp_v0_4, (unsigned char *)temp_s7, 0);
+                func_001DC48C(gamUnq(), item->m_uid, 18, &id);
+                if (id != 0xA00) {
+                    text = func_0019DEDC(self, id);
+                    func_0018EBA4(&self->m_rpk, (unsigned char *)text, (unsigned char *)self->m_rpk.m_textBuf[5], 0);
                 } else {
-                    func_0018EBA4((MnuRpk *)temp_s0, (unsigned char *)" ", (unsigned char *)temp_s7, 0);
+                    func_0018EBA4(&self->m_rpk, (unsigned char *)" ", (unsigned char *)self->m_rpk.m_textBuf[5], 0);
                 }
             } else {
-                temp_s0 = (char *)" ";
-                func_0018EBA4(temp_s4, (unsigned char *)temp_s0, (unsigned char *)temp_s5, 0);
-                func_0018EBA4(temp_s4, (unsigned char *)temp_s0, (unsigned char *)temp_s6, 0);
-                func_0018EBA4(temp_s4, (unsigned char *)temp_s0, (unsigned char *)temp_s7, 0);
+                func_0018EBA4(rpk, (unsigned char *)" ", (unsigned char *)self->m_rpk.m_textBuf[3], 0);
+                func_0018EBA4(rpk, (unsigned char *)" ", (unsigned char *)self->m_rpk.m_textBuf[4], 0);
+                func_0018EBA4(rpk, (unsigned char *)" ", (unsigned char *)self->m_rpk.m_textBuf[5], 0);
             }
-            temp_s0 = (char *)&arg0->m_rpk;
-            ((MnuRpk *)temp_s0)->m_sprTbl[0x3E].m_unk144 = 0;
-            ((MnuRpk *)temp_s0)->m_sprTbl[0x3E].m_unk148 = 0;
-            ((MnuRpk *)temp_s0)->m_sprTbl[0x3E].m_text = arg0->m_rpk.m_textBuf[3];
-            ((MnuRpk *)temp_s0)->m_sprTbl[0x3F].m_unk144 = 0;
-            ((MnuRpk *)temp_s0)->m_sprTbl[0x3F].m_unk148 = 0;
-            ((MnuRpk *)temp_s0)->m_sprTbl[0x3F].m_text = arg0->m_rpk.m_textBuf[4];
-            ((MnuRpk *)temp_s0)->m_sprTbl[0x40].m_unk144 = 0;
-            ((MnuRpk *)temp_s0)->m_sprTbl[0x40].m_unk148 = 0;
-            ((MnuRpk *)temp_s0)->m_sprTbl[0x40].m_text = arg0->m_rpk.m_textBuf[5];
-            func_001DC48C(gamUnq(), (int) arg1->m_uid, 0xC, &sp4);
-            func_0018EC58((MnuRpk *)temp_s0, sp4);
-            ((MnuRpk *)temp_s0)->m_sprTbl[0x42].m_unk144 = 0;
-            ((MnuRpk *)temp_s0)->m_sprTbl[0x42].m_unk148 = 0;
-            ((MnuRpk *)temp_s0)->m_sprTbl[0x42].m_text = sp4;
-            func_0018C4D8((MnuRpk *)temp_s0, 0x43, 0);
-            ((MnuRpk *)temp_s0)->m_sprTbl[0x43].m_vis0C = one;
-            func_0018C4D8((MnuRpk *)temp_s0, 0x44, 0);
-            ((MnuRpk *)temp_s0)->m_sprTbl[0x44].m_vis0C = one;
-            func_0018C4D8((MnuRpk *)temp_s0, 0x45, 0);
-            ((MnuRpk *)temp_s0)->m_sprTbl[0x45].m_vis0C = one;
-            func_0018C4D8((MnuRpk *)temp_s0, 0x3E, 0);
-            ((MnuRpk *)temp_s0)->m_sprTbl[0x3E].m_vis0C = one;
-            func_0018C4D8((MnuRpk *)temp_s0, 0x3F, 0);
-            ((MnuRpk *)temp_s0)->m_sprTbl[0x3F].m_vis0C = one;
-            func_0018C4D8((MnuRpk *)temp_s0, 0x40, 0);
-            ((MnuRpk *)temp_s0)->m_sprTbl[0x40].m_vis0C = one;
-            func_0018C4D8((MnuRpk *)temp_s0, 0x42, 0);
-            ((MnuRpk *)temp_s0)->m_sprTbl[0x42].m_vis0C = one;
+            stockSprText(&self->m_rpk, 0x3E, self->m_rpk.m_textBuf[3]);
+            stockSprText(&self->m_rpk, 0x3F, self->m_rpk.m_textBuf[4]);
+            stockSprText(&self->m_rpk, 0x40, self->m_rpk.m_textBuf[5]);
+            func_001DC48C(gamUnq(), item->m_uid, 0xC, &text);
+            func_0018EC58(&self->m_rpk, text);
+            stockSprText(&self->m_rpk, 0x42, text);
+            stockSprFrame(&self->m_rpk, 0x43, 0);
+            stockSprFrame(&self->m_rpk, 0x44, 0);
+            stockSprFrame(&self->m_rpk, 0x45, 0);
+            stockSprFrame(&self->m_rpk, 0x3E, 0);
+            stockSprFrame(&self->m_rpk, 0x3F, 0);
+            stockSprFrame(&self->m_rpk, 0x40, 0);
+            stockSprFrame(&self->m_rpk, 0x42, 0);
         }
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/unk/MnuDiary", func_0019E010);
-#endif
 
 extern "C" int func_0019E43C(int arg0, int arg1, int arg2)
 {
@@ -3020,10 +2977,6 @@ extern "C" int func_0019FBC8(MnuStock *self, BedPad *pad)
     }
     return result;
 }
-
-INCLUDE_RODATA("asm/nonmatchings/unk/MnuDiary", D_002F84A8);
-
-INCLUDE_RODATA("asm/nonmatchings/unk/MnuDiary", D_002F84B8);
 
 INCLUDE_RODATA("asm/nonmatchings/unk/MnuDiary", D_002F84C0);
 
