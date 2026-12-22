@@ -2,7 +2,7 @@
 #include "mag/maglifebwn.h"
 
 extern "C" int func_00124150(MagLifeBwn *);
-extern "C" int func_00125014(MagLifeBwn *);
+extern "C" void func_00125014(MagLifeBwn *);
 extern "C" int live__14MagLifeBwnModeR10MagLifeBwn(MagLifeBwnMode *, MagLifeBwn *);   // unk/MagLifeBwnModeSit.cpp
 extern "C" void ror_assert(const char *, int, const char *);
 extern const char D_002EBC70[];
