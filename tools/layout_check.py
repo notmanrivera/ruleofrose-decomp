@@ -35,16 +35,29 @@ pass on the files it checks (so merge_worker.sh does). How it works:
    a PC: then the comment holds as it is). The offsets in derived classes
    stay the same (target.h: ROR_VPTR_PAD, ROR_PC_TAIL).
 
+ASTs are compressed inside the compiler container and parsed in parallel.
+The member list is cached under build/layout_check, keyed by source bytes,
+compiler image, flags and current preprocessed input. Both compilers still
+check the offsets on every run.
+
 --ps2 compiles the same checks with ee-gcc 2.96 in the ror-build image
 (TARGET_PS2, no +4: there the comments are exact). It needs no game data.
 The members still come from the TARGET_PC AST, so a record declared only
 under #ifdef TARGET_PS2 is not checked.
 """
 import argparse
+import gzip
+import hashlib
+import io
 import json
+import os
 import re
+import shlex
 import subprocess
 import sys
+import tarfile
+import tempfile
+from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -206,30 +219,78 @@ class Walker:
 COPY = "W=$(mktemp -d) && cp -r /work/src /work/include $W && ln -s /work/build $W/build && cd $W/src"
 
 
-def in_image(script, image="ror-host"):
+def in_image(script, image="ror-host", binary=False):
     """Run a shell script in the image, the repo at /work (as host_check)."""
     import match  # noqa: E402  (docker's path)
     return subprocess.run([match.docker(), "run", "--rm", "--platform", "linux/amd64", "-v", f"{ROOT}:/work",
-                           image, "sh", "-c", script], capture_output=True, text=True)
+                           image, "sh", "-c", script], capture_output=True, text=not binary)
 
 
 def tag(f):
     return f.replace("/", "_")
 
 
-def dump_asts(files, jobs=8):
-    """clang++'s JSON AST of each file into build/layout_check/ast/."""
-    (OUT / "ast").mkdir(parents=True, exist_ok=True)
-    names = " ".join(f"{f}.cpp" for f in files)
-    script = (f"{COPY} && printf '%s\\n' {names} | xargs -P {jobs} -I{{}} sh -c "
-              f"'clang++ {FLAGS} -Xclang -ast-dump=json \"$1\" > "
-              f"/work/build/layout_check/ast/$(echo \"$1\" | sed \"s|/|_|g; s|\\.cpp$||\").json 2>/dev/null; true' _ {{}}")
-    r = in_image(script)
-    missing = [f for f in files if not (OUT / "ast" / f"{tag(f)}.json").stat().st_size
-               ] if all((OUT / "ast" / f"{tag(f)}.json").exists() for f in files) else files
-    if r.returncode or missing:
-        sys.exit(f"layout check: no AST for {', '.join(missing[:10]) or '?'} (exit {r.returncode}):\n"
-                 f"{r.stderr[-2000:]}")
+def host_image():
+    """The immutable image ID identifies the exact compiler binaries, flags
+    aside. Run that image even if the tag is subsequently rebuilt."""
+    import match
+    r = subprocess.run([match.docker(), "image", "inspect", "--format", "{{.Id}}", "ror-host"],
+                       capture_output=True, text=True)
+    if r.returncode or not r.stdout.strip():
+        sys.exit("layout check: no ror-host image:\n" + r.stderr)
+    return r.stdout.strip()
+
+
+def source_key(files, image):
+    """Hash all source and include bytes (including comments), the tool and
+    the compiler configuration. Include order and conditional declarations
+    can depend on any of these files, even for a one-file layout check."""
+    h = hashlib.sha256()
+    h.update(json.dumps([files, image, FLAGS]).encode())
+    h.update(Path(__file__).read_bytes())
+    for directory in ("src", "include"):
+        for p in sorted((ROOT / directory).rglob("*")):
+            if p.is_file():
+                h.update(p.relative_to(ROOT).as_posix().encode() + b"\0")
+                h.update(hashlib.sha256(p.read_bytes()).digest())
+    return h.hexdigest()
+
+
+def dump_asts(files, image, previous="", jobs=4):
+    """Return a tar of compressed JSON ASTs, or just a fingerprint on a hit.
+
+    Keep large compiler writes in the container, away from Docker Desktop's
+    bind mount. Hash preprocessed inputs too: this covers generated includes
+    outside src/include, macro expansion, and the compiler's system headers.
+    Never reuse a cache if preprocessing failed for any TU.
+    """
+    names = " ".join(shlex.quote(f"{f}.cpp") for f in files)
+    preprocess = (
+        'tag=$(echo "$1" | sed "s|/|_|g; s|\\.cpp$||"); '
+        f'if clang++ {FLAGS} -E -CC -dD "$1" > "$T/$tag.pp" 2>/dev/null; then '
+        'sha256sum "$T/$tag.pp" | cut -d " " -f1 > "$T/$tag.key"; '
+        'else echo uncacheable > "$T/$tag.key"; fi; rm -f "$T/$tag.pp"'
+    )
+    ast = (
+        'tag=$(echo "$1" | sed "s|/|_|g; s|\\.cpp$||"); '
+        f'clang++ {FLAGS} -Xclang -ast-dump=json "$1" > "$T/$tag.json" 2>/dev/null || true; '
+        'test -s "$T/$tag.json" && gzip -1 "$T/$tag.json"'
+    )
+    script = (
+        f"set -e; {COPY} || exit 1; T=$(mktemp -d); export T; "
+        f"printf '%s\\n' {names} | xargs -P {jobs} -I{{}} sh -c {shlex.quote(preprocess)} _ {{}}; "
+        'if grep -q uncacheable "$T"/*.key; then echo uncacheable > "$T/fingerprint"; '
+        'else cat "$T"/*.key | sha256sum | cut -d " " -f1 > "$T/fingerprint"; fi; '
+        f'if [ "$(cat "$T/fingerprint")" = {shlex.quote(previous)} ]; then '
+        'tar -cf - -C "$T" fingerprint; else '
+        f"printf '%s\\n' {names} | xargs -P {jobs} -I{{}} sh -c {shlex.quote(ast)} _ {{}}; "
+        '(cd "$T" && tar -cf - fingerprint ./*.json.gz); fi'
+    )
+    r = in_image(script, image, binary=True)
+    if r.returncode:
+        sys.exit(f"layout check: AST dump failed (exit {r.returncode}):\n"
+                 + r.stderr[-2000:].decode(errors="replace"))
+    return tarfile.open(fileobj=io.BytesIO(r.stdout))
 
 
 def norm(path):
@@ -255,18 +316,43 @@ def vptr_pads(fields, source_line):
         yield {**fd, "vptr": False} if fd["vptr"] and fd["record"] in padded else fd
 
 
-def collect(files):
+def ast_fields(item):
+    """Decode one TU's AST in a worker; preserve the full location walk."""
+    f, compressed = item
+    try:
+        return Walker().run(json.loads(gzip.decompress(compressed))).fields
+    except (ValueError, OSError, EOFError) as exc:
+        raise ValueError(f"no valid AST for {f}: {exc}") from exc
+
+
+def ast_inputs(files, archive):
+    for f in files:
+        try:
+            with archive.extractfile(f"./{tag(f)}.json.gz") as stream:
+                yield f, stream.read()
+        except (KeyError, OSError) as exc:
+            sys.exit(f"layout check: no AST for {f}: {exc}")
+
+
+def collect(files, archive):
     """(entries, skipped): each member with an offset comment once, with the
     first of `files` whose AST shows it; skipped: those offsetof cannot name."""
-    comments, texts = {}, {}
+    comments, texts, paths = {}, {}, {}
     entries, skipped, seen = [], [], set()
-    for f in files:
-        path = OUT / "ast" / f"{tag(f)}.json"
-        w = Walker().run(json.loads(path.read_text()))
-        path.unlink()
+    # Process in the original TU order even though parsing is parallel: the
+    # first TU/field that names a comment determines which check we generate.
+    if len(files) < 4:
+        results = list(map(ast_fields, ast_inputs(files, archive)))
+    else:
+        with ProcessPoolExecutor(max_workers=4) as pool:
+            results = list(pool.map(ast_fields, ast_inputs(files, archive)))
+    for f, ast in zip(files, results):
         fields = []
-        for fd in w.fields:
-            rp = norm(fd["file"]) if fd["file"] else None
+        for fd in ast:
+            path = fd["file"]
+            if path not in paths:
+                paths[path] = norm(path) if path else None
+            rp = paths[path]
             if rp is None:
                 continue
             if rp not in comments:
@@ -285,6 +371,41 @@ def collect(files):
                 skipped.append(e)
             else:
                 entries.append(e)
+    return entries, skipped, comments, seen
+
+
+def scan(files):
+    """Reuse only the member enumeration, never the compiler's verdict.
+    The cache must match both the source tree and current preprocessed input."""
+    OUT.mkdir(parents=True, exist_ok=True)
+    image = host_image()
+    key = source_key(files, image)
+    cache = OUT / ("members-" + hashlib.sha256(json.dumps(files).encode()).hexdigest() + ".json")
+    cached = {}
+    try:
+        cached = json.loads(cache.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        pass
+    previous = cached.get("fingerprint", "") if cached.get("key") == key else ""
+    if not re.fullmatch(r"[0-9a-f]{64}", previous):
+        previous = ""
+    with dump_asts(files, image, previous) as archive:
+        fingerprint = archive.extractfile("fingerprint").read().decode().strip()
+        if fingerprint == previous and previous:
+            entries, skipped = cached["entries"], cached["skipped"]
+            comments = {f: {int(n): offset for n, offset in c.items()}
+                        for f, c in cached["comments"].items()}
+            seen = {(e["file"], e["line"]) for e in entries + skipped}
+        else:
+            entries, skipped, comments, seen = collect(files, archive)
+    if source_key(files, image) != key:
+        sys.exit("layout check: source files changed during AST collection; run again")
+    if fingerprint != previous and re.fullmatch(r"[0-9a-f]{64}", fingerprint):
+        data = {"key": key, "fingerprint": fingerprint, "entries": entries,
+                "skipped": skipped, "comments": comments}
+        temp = cache.with_suffix(f".{os.getpid()}.tmp")
+        temp.write_text(json.dumps(data), encoding="utf-8")
+        temp.replace(cache)
     return entries, skipped, comments, seen
 
 
@@ -327,19 +448,25 @@ def check_source(tu, entries, ps2=False, show=False):
 ERROR = re.compile(r"^(\S+?\.check\.cpp):(\d+):(?:\d+:)? (?:error: )?(?!warning)(.*)")
 
 
-def compile_checks(groups, ps2=False, show=False, jobs=8):
+def compile_checks(groups, ps2=False, show=False, jobs=4):
     """{tu: {compiler: {line: [errors]}}} for the check files of groups
     ({tu: entries}); exits if a compile did not reach the end of its file."""
     suffix = ".show" if show else ""
-    for tu, ents in groups.items():
-        (OUT / f"{tag(tu)}{suffix}.check.cpp").write_text(check_source(tu, ents, ps2, show))
-    names = " ".join(f"../build/layout_check/{tag(tu)}{suffix}.check.cpp" for tu in groups)
+    if not groups:
+        return {}
+    names = " ".join(shlex.quote(f"{tag(tu)}{suffix}.check.cpp") for tu in groups)
     comps = {"ee-gcc": PS2_CC} if ps2 else {t: c + (" -ferror-limit=0" if t == "clang" else "")
                                               for t, c in COMPILERS.items()}
     runs = "; ".join(f'printf "@@@ %s {t}\\n" "$1"; {c} {"" if ps2 else FLAGS} "$1" 2>&1' for t, c in comps.items())
-    script = (f"{COPY} && printf '%s\\n' {names} | xargs -P {jobs} -I{{}} sh -c "
-              f"'out=$({runs}); printf \"%s\\n\" \"$out\" > \"$1.out\"' _ {{}}; cat ../build/layout_check/*{suffix}.check.cpp.out")
-    r = in_image(script, "ror-build" if ps2 else "ror-host")
+    run_checks = f'out=$({runs}); printf "%s\\n" "$out" > "$1.out"'
+    with tempfile.TemporaryDirectory(dir=OUT, prefix="checks-") as tmp:
+        for tu, ents in groups.items():
+            (Path(tmp) / f"{tag(tu)}{suffix}.check.cpp").write_text(check_source(tu, ents, ps2, show))
+        source = shlex.quote("/work/" + Path(tmp).relative_to(ROOT).as_posix())
+        script = (f"set -e; {COPY} || exit 1; cp -r {source} ../checks; "
+                  f"printf '%s\\n' {names} | xargs -P {jobs} -I{{}} sh -c "
+                  f"{shlex.quote(run_checks)} _ ../checks/{{}}; cat ../checks/*.out")
+        r = in_image(script, "ror-build" if ps2 else "ror-host")
     res = {tu: {t: {} for t in comps} for tu in groups}
     cur = None
     for line in r.stdout.splitlines():
@@ -354,7 +481,7 @@ def compile_checks(groups, ps2=False, show=False, jobs=8):
                 res[tu][cur[1]].setdefault(int(m.group(2)), []).append(m.group(3))
     stopped = [f"{tu} [{t}]" for tu in groups for t in comps
                if (len(groups[tu]) + 4) not in res[tu][t] and not show]
-    if stopped:
+    if r.returncode or stopped:
         sys.exit("layout check: these compiles stopped before the end of their check file "
                  "(not counted as passing):\n  " + "\n  ".join(stopped[:20]) + "\n" + r.stdout[-1500:] + r.stderr[-1500:])
     return res
@@ -368,8 +495,7 @@ def all_files():
 def run(files, ps2=False, quiet=False):
     """Check the offset comments the files see. Returns the failures, each
     an entry with "got" ({compiler: offset or error text})."""
-    dump_asts(files)
-    entries, skipped, comments, seen = collect(files)
+    entries, skipped, comments, seen = scan(files)
     groups = {}
     for e in entries:
         groups.setdefault(e["tu"], []).append(e)
@@ -419,8 +545,7 @@ def main():
     a = ap.parse_args()
     files = [f.removeprefix("src/").removesuffix(".cpp") for f in a.files] or all_files()
     if a.list:
-        dump_asts(files)
-        entries, skipped, comments, seen = collect(files)
+        entries, skipped, comments, seen = scan(files)
         for e in entries:
             print(f"{e['file']}:{e['line']}\t{e['record']}\t{e['member']}\t{e['offset']:#x}"
                   + ("\tvptr+4" if e["vptr"] else ""))

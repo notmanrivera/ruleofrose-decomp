@@ -662,6 +662,125 @@ def layout_errors_of_every_compiler_are_read():
 
 
 @case
+def layout_cache_keys_cover_comments_compilers_and_includes():
+    import tempfile
+    from unittest.mock import patch
+    import layout_check as lc
+    with tempfile.TemporaryDirectory() as tmp:
+        root = Path(tmp)
+        (root / "src").mkdir()
+        (root / "include").mkdir()
+        cpp = root / "src/a.cpp"
+        header = root / "include/a.h"
+        cpp.write_text("struct A { int a; // +0x0\n};\n")
+        header.write_text("struct B { int b; // +0x0\n};\n")
+        with patch.object(lc, "ROOT", root):
+            original = lc.source_key(["a"], "compiler-A")
+            for path in (cpp, header):
+                saved = path.read_bytes()
+                path.write_bytes(saved.replace(b"+0x0", b"+0x4"))
+                assert lc.source_key(["a"], "compiler-A") != original
+                path.write_bytes(saved)
+                assert lc.source_key(["a"], "compiler-A") == original
+            assert lc.source_key(["a"], "compiler-B") != original
+            with patch.object(lc, "FLAGS", lc.FLAGS + " -DOTHER_LAYOUT"):
+                assert lc.source_key(["a"], "compiler-A") != original
+
+
+@case
+def layout_cache_revalidates_preprocessed_inputs():
+    import io
+    import tarfile
+    import tempfile
+    from unittest.mock import patch
+    import layout_check as lc
+
+    fingerprint = "a" * 64
+    previous_keys = []
+
+    def dump(files, image, previous, **kw):
+        previous_keys.append(previous)
+        buf = io.BytesIO()
+        with tarfile.open(fileobj=buf, mode="w") as tar:
+            data = fingerprint.encode()
+            info = tarfile.TarInfo("fingerprint")
+            info.size = len(data)
+            tar.addfile(info, io.BytesIO(data))
+        buf.seek(0)
+        return tarfile.open(fileobj=buf)
+
+    with tempfile.TemporaryDirectory() as tmp:
+        root = Path(tmp)
+        (root / "src").mkdir()
+        source = root / "src/a.cpp"
+        source.write_text("struct A { int a; // +0x0\n};\n")
+        entry = {"file": "src/a.cpp", "line": 1}
+        result = [entry], [], {"src/a.cpp": {1: 0}}, {("src/a.cpp", 1)}
+        with patch.object(lc, "ROOT", root), patch.object(lc, "OUT", root / "build"), \
+                patch.object(lc, "host_image", return_value="compiler"), \
+                patch.object(lc, "dump_asts", side_effect=dump), \
+                patch.object(lc, "collect", return_value=result) as collect:
+            assert lc.scan(["a"]) == result
+            assert lc.scan(["a"]) == result
+            assert collect.call_count == 1
+            # A generated include changed without a source tree edit.
+            fingerprint = "b" * 64
+            assert lc.scan(["a"]) == result
+            assert collect.call_count == 2
+            # Failed preprocessing can never authorize cache reuse.
+            fingerprint = "uncacheable"
+            lc.scan(["a"])
+            lc.scan(["a"])
+            assert collect.call_count == 4
+            source.write_text("struct A { int a; // +0x4\n};\n")
+            lc.scan(["a"])
+            assert previous_keys == ["", "a" * 64, "a" * 64, "b" * 64, "b" * 64, ""]
+
+
+@case
+def layout_compiler_checks_survive_a_warmed_cache():
+    # Opt-in integration case (the normal selftest does not require Docker).
+    import os
+    import tempfile
+    from unittest.mock import patch
+    import layout_check as lc
+    if os.environ.get("ROR_LAYOUT_INTEGRATION") != "1":
+        return
+    (lc.ROOT / "build").mkdir(exist_ok=True)
+    with tempfile.TemporaryDirectory(dir=lc.ROOT / "build") as tmp:
+        root = Path(tmp)
+        (root / "src").mkdir()
+        (root / "include").mkdir()
+        header = root / "include/a.h"
+        source = root / "src/a.cpp"
+        header.write_text("struct H { int a; // +0x0\n};\n")
+        source.write_text('#include "a.h"\nstruct C { int b; // +0x0\n};\n')
+        with patch.object(lc, "ROOT", root), patch.object(lc, "OUT", root / "build/layout_check"):
+            assert lc.run(["a"])[0] == []
+            assert lc.run(["a"])[0] == []
+            for path, record in ((header, "H"), (source, "C")):
+                saved = path.read_bytes()
+                try:
+                    path.write_bytes(saved.replace(b"+0x0", b"+0x4"))
+                    fails, _, _ = lc.run(["a"])
+                    assert len(fails) == 1 and fails[0]["record"] == record, fails
+                    assert set(fails[0]["got"]) == {"gcc", "clang"}, fails
+                    assert len(lc.run(["a"])[0]) == 1
+                finally:
+                    path.write_bytes(saved)
+                assert lc.run(["a"])[0] == []
+            # A new member must be enumerated even with the old cache present.
+            saved = header.read_bytes()
+            try:
+                header.write_bytes(saved.replace(b"};", b"int b; // +0x8\n};"))
+                fails, _, _ = lc.run(["a"])
+                assert len(fails) == 1 and fails[0]["member"] == "b", fails
+            finally:
+                header.write_bytes(saved)
+            assert lc.run(["a"])[0] == []
+
+
+@case
 def nm_overlay_weakens_every_global_of_the_object():
     # ee-gcc 2.96's assembler made a draft's calls to its own file's functions
     # section-relative: they bound to .nm_dummy (never loaded) and the 15
