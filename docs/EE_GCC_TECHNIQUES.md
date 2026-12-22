@@ -380,6 +380,20 @@ Second round, same day (GamMan aligned to 64, then the drafts it moved):
 - Open: struct copies from a pointer derived from an argument are hoisted
   (all `ld` first), from a pointer loaded from memory they stay in `ld`/`sd`
   pairs. The game has pairs with an argument-based pointer in func_00141184.
+- Many variants per compile: put N renamed copies of the function in one
+  source and score each symbol of the object. 5040 orders of seven stores
+  took 35 s (func_0014FEBC); one compile per variant does about 20 a minute.
+  Exhaust the orders of a store block before reaching for register pins.
+- `x = p ? p->f() : 0` and `x = 0; if (p) x = p->f();` are different code for
+  CSE: after the second, values loaded before the `if` are reused; after the
+  conditional they are loaded again (gamman func_001CED18, 1488 bytes).
+- An empty counted loop is unrolled by four; its start constant gives the
+  count (0x167 is 0x169 turns, func_001D68A0). A constant kept in a local
+  (`int one = 1;`) keeps its register across a chain of compares.
+- Write pi as 3.14159265358979323846: 2.96 rounds 3.141592653589793 to
+  another double, which shows only in .rodata.
+- A vector with a repeated value is `float r = v; T s = { r, r, 1.0f, 1.0f };
+  out = s;`, not member stores (EffCloud1__vfunc_08).
 - Drafts (`#ifdef NON_MATCHING`) can see other member types than the matched
   build (MagScene::m_unk29540). Try the variant in the real build too.
 
