@@ -171,29 +171,29 @@ struct GamHitInfo {
     int unk1C;
     GamHitInfo() { unk10 = 0; }
 };
-extern "C" char vtbl_TskMsgMan[] asm("_vt$9TskMsgMan");
+#ifdef TARGET_PC
+extern int _vt$9TskMsgMan;
+extern int _vt$8TskMovie;
+extern int _vt$10TskSysFunc;
+extern int _vt$9TskRotAdj;
+extern int _vt$16TskMoveTypeRound;
+extern int _vt$14TskMoveTypeGen;
+extern int _vt$12TskMoveSecta;
+extern int _vt$20TskMoveSectaFindPath;
+extern int _vt$16TskMovePointPath;
+extern int _vt$13TskMovePhysic;
+extern int _vt$10TskMoveAdj;
+extern int _vt$9TskChrRot;
+extern int _vt$12TskAvoidMove;
+extern int _vt$9TskAttach;
+extern int _vt$11TskSeqEvent;
+#endif
 extern int D_002FE590;
-extern "C" char vtbl_TskMovie[] asm("_vt$8TskMovie");
 // u_long128: include/target.h
-extern "C" char vtbl_TskSysFunc[] asm("_vt$10TskSysFunc");
-extern "C" char vtbl_TskRotAdj[] asm("_vt$9TskRotAdj");
-extern "C" char vtbl_TskMoveTypeRound[] asm("_vt$16TskMoveTypeRound");
-extern "C" char vtbl_TskMoveTypeGen[] asm("_vt$14TskMoveTypeGen");
-extern "C" char vtbl_TskMoveSecta[] asm("_vt$12TskMoveSecta");
-extern "C" char vtbl_TskMoveSectaFindPath[] asm("_vt$20TskMoveSectaFindPath");
-extern "C" char vtbl_TskMovePointPath[] asm("_vt$16TskMovePointPath");
-extern "C" char vtbl_TskMovePhysic[] asm("_vt$13TskMovePhysic");
-extern "C" char vtbl_TskMoveAdj[] asm("_vt$10TskMoveAdj");
-extern "C" char vtbl_TskFrameFunc[] asm("_vt$12TskFrameFunc");
-extern "C" char vtbl_TskChrRot[] asm("_vt$9TskChrRot");
-extern "C" char vtbl_TskAvoidMove[] asm("_vt$12TskAvoidMove");
-extern "C" char vtbl_TskAttach[] asm("_vt$9TskAttach");
 struct m2c_block8 { int w[2]; };
 extern int D_002FE588;
 extern int D_002FE5E0;
 extern int D_002FE5E8;
-extern "C" char vtbl_TskSeqEvent[] asm("_vt$11TskSeqEvent");
-extern "C" char vtbl_TskGenFrameFunc[] asm("_vt$15TskGenFrameFunc");
 // Translated mechanically from m2c drafts: only what matches byte for byte.
 extern MagScene D_006FBD80;
 extern int D_0073E91C;
@@ -209,7 +209,7 @@ extern "C" void func_001E9A3C(TskMoveTypeGen *param0, unsigned int arg1, int par
     int arg4 = param4;
     float *rate = &arg0->m_mtnSpeed;
     arg0->m_oid = arg1;
-    *(void **)arg0 = vtbl_TskMoveTypeGen;
+    *(void **)arg0 = (void *)&_vt$14TskMoveTypeGen;
     ObjStat *actor = D_007812C0.getACHRstat(arg1);
     arg0->m_obj = actor;
     int no = actor->getChrID();
@@ -542,7 +542,7 @@ extern const RoundFnB63 roundFn0B63 asm("D_002FDCB8");
 extern const RoundFnB63 roundFn1B63 asm("D_002FDCC0");
 extern const RoundFnB63 roundFn2B63 asm("D_002FDCC8");
 extern "C" void func_001EB63C(TskMoveTypeRound *arg0, int arg1, int arg2, int arg3, int arg4, float f0, float f1, float f2) {
-    *(void **)arg0 = vtbl_TskMoveTypeRound;
+    *(void **)arg0 = (void *)&_vt$16TskMoveTypeRound;
     arg0->m_oid = arg1;
     ACHRstat *obj = D_007812C0.getACHRstat(arg1);
     float one = 1.0f;
@@ -930,7 +930,7 @@ extern "C" void func_001EC344(TskMovePointPath *arg0, int arg1, unsigned int arg
     ObjStat *temp_v0;
     DogActor *d;
 
-    *(void **)arg0 = vtbl_TskMovePointPath;
+    *(void **)arg0 = (void *)&_vt$16TskMovePointPath;
     arg0->m_oid = arg1;
     temp_v0 = D_007812C0.getACHRstat(arg1);
     p40 = arg0->m_pos.f;
@@ -1103,7 +1103,7 @@ extern "C" void func_001EC940(TskMoveSectaFindPath *arg0, int arg1, int arg2, in
     int temp_v0_2;
     ACHRstat *obj;
 
-    *(void **)arg0 = vtbl_TskMoveSectaFindPath;
+    *(void **)arg0 = (void *)&_vt$20TskMoveSectaFindPath;
     arg0->m_oid = arg1;
     obj = D_007812C0.getACHRstat(arg1);
     arg0->m_obj = obj;
@@ -1379,7 +1379,7 @@ extern "C" void func_001ED998(TskMoveSecta *arg0, int oid, int type, int num, in
     int isMove = type < 6;
     int isTurn = !isMove;
     arg0->m_oid = oid;
-    *(void **)arg0 = vtbl_TskMoveSecta;
+    *(void **)arg0 = (void *)&_vt$12TskMoveSecta;
     ACHRstat *obj = D_007812C0.getACHRstat(oid);
     arg0->m_obj = obj;
     arg0->m_chrID = obj->getChrID();
@@ -1628,7 +1628,7 @@ INCLUDE_ASM("asm/nonmatchings/unk/TskMsgMan", TskMoveSecta__vfunc_04);
 extern "C" u_long128 *func_001EE2FC(TskMoveAdj *arg0, int arg1, int arg2, int arg3, u_long128 *arg4, int arg5, float fparg0)
 {
     register u_long128 *p PS2_REG("$2");
-    register void *vt PS2_REG("$2") = vtbl_TskMoveAdj;
+    register void *vt PS2_REG("$2") = (void *)&_vt$10TskMoveAdj;
 
     arg0->m_chrID = arg1;
     *(void **)arg0 = vt;
@@ -1696,7 +1696,7 @@ extern "C" void func_001EE4A8(TskRotAdj *arg0, int arg1, int arg2, float fparg0)
     int temp_v0_2;
 
     var_f20 = fparg0;
-    *(void **)arg0 = vtbl_TskRotAdj;
+    *(void **)arg0 = (void *)&_vt$9TskRotAdj;
     temp_s5 = -3.14159265358979323846;
     arg0->m_chrID = arg1;
     if ((double)fparg0 < temp_s5) {
@@ -1816,7 +1816,7 @@ extern "C" void func_001EE954(unsigned int arg0, unsigned short arg1, int *arg2,
 extern "C" void func_001EEAEC(TskMovePhysic *arg0, unsigned int arg1)
 {
     int kind = (arg1 >> 28) & 3;
-    *(void **)arg0 = vtbl_TskMovePhysic;
+    *(void **)arg0 = (void *)&_vt$13TskMovePhysic;
     arg0->m_oid = arg1;
     arg0->m_unk58 = 0;
     switch (kind) {
@@ -2042,7 +2042,7 @@ extern "C" void func_001EF184(TskAvoidMove *arg0, unsigned int arg1, GamStatOut 
     unsigned int temp_a1;
     ACHRstat *obj;
 
-    *(void **)arg0 = vtbl_TskAvoidMove;
+    *(void **)arg0 = (void *)&_vt$12TskAvoidMove;
     arg0->m_setupSteps = arg3;
     arg0->m_timeLimit = arg4;
     arg0->m_oid = arg1;
@@ -2494,7 +2494,7 @@ extern "C" void func_001F0434(void *theTask, unsigned int arg1, int arg2, int ar
     TskChrRot *arg0 = (TskChrRot *)theTask;
     GamMan *manager = &D_007812C0;
     float angle = f0;
-    *(void **)arg0 = vtbl_TskChrRot;
+    *(void **)arg0 = (void *)&_vt$9TskChrRot;
     arg0->m_oid = arg1;
     arg0->m_chrID = func_001CBE38(manager, arg1);
     unsigned int actorId = arg0->m_oid;
@@ -3789,7 +3789,7 @@ extern "C" int func_001F415C(TskGenFrameFunc *arg0)
 
 extern "C" void func_001F4184(TskSysFunc *arg0, int arg1, int arg2, int arg3)
 {
-    *(void **)arg0 = vtbl_TskSysFunc;
+    *(void **)arg0 = (void *)&_vt$10TskSysFunc;
     arg0->m_step = 0;
     arg0->m_type = arg1;
     if (arg1 >= 2) {
@@ -3868,7 +3868,7 @@ extern "C" void func_001F438C(TskMovie *arg0, const char *arg1)
 {
     int off = offsetof(GamMan, m_snd);
     int v = 1;
-    *(void **)arg0 = vtbl_TskMovie;
+    *(void **)arg0 = (void *)&_vt$8TskMovie;
     func_001E6734((GamSndMan *)((int)&D_007812C0 + off), 0x1D, 1, 0x40, 0, -1);
     func_0017F5E8(&D_007B2580, 8);
     arg0->m_unk04 = 0;
@@ -3971,7 +3971,7 @@ extern "C" int TskMovie__vfunc_04(TskMovie *arg0) {
 
 extern "C" void func_001F47F0(TskSeqEvent *arg0, int arg1, int arg2, const TskSeqEvent::Params *params)
 {
-    *(void **)arg0 = vtbl_TskSeqEvent;
+    *(void **)arg0 = (void *)&_vt$11TskSeqEvent;
     arg0->m_type = arg2;
     if (arg2 == 0) {
         arg0->m_frameCnt = 0;
@@ -4038,7 +4038,7 @@ extern "C" int func_001F4A24(TskMsgMan *arg0, const char *arg1, int arg2, GamMsg
 
     var_s1 = 1;
     cur = arg0->m_sub;
-    *(void **)arg0 = vtbl_TskMsgMan;
+    *(void **)arg0 = (void *)&_vt$9TskMsgMan;
     do {
         func_0018330C((MnuMsgWin *)cur++);
         var_s1 -= 1;
@@ -4076,13 +4076,14 @@ extern "C" int func_001F4A24(TskMsgMan *arg0, const char *arg1, int arg2, GamMsg
 
 // Written out as a function: as a real destructor GCC 2.96 destroys m_sub
 // itself, testing this + 0x224 against 0 in another order than the game.
+
 extern "C" void dtor_9TskMsgMan(TskMsgMan *arg0, int arg1) asm("_$_9TskMsgMan");
 extern "C" void dtor_9TskMsgMan(TskMsgMan *arg0, int arg1)
 {
     MsgWin *end;
     MsgWin *begin;
 
-    *(void **)arg0 = vtbl_TskMsgMan;
+    *(void **)arg0 = (void *)&_vt$9TskMsgMan;
     arg0->TskMsgMan::term();
     begin = arg0->m_sub;
     if (begin != 0) {
@@ -4209,7 +4210,7 @@ struct TskAttachCtor {
 TskAttachCtor::TskAttachCtor(unsigned int arg1, int *arg2, const char *arg3)
     : m_oid(arg1)
 {
-    vt = vtbl_TskAttach;
+    vt = (void *)&_vt$9TskAttach;
     m_chrID = func_001CBE38(&D_007812C0, arg1);
     m_nodeName = arg3;
     m_attachID = *arg2;
