@@ -1172,8 +1172,6 @@ int ClrOutAtk::exec()
     return ret;
 }
 
-// NON_MATCHING: 8/245 differ, 8 edits
-#ifdef NON_MATCHING
 #include "unk/TskAttack.h"
 extern "C" int func_001506A0(ClrOutAtk *);
 
@@ -1228,12 +1226,9 @@ select_atk:
     switch (atk) {
     case 18: {
         param.m_kind = 0x2F;
-        param.m_mtnNo = 0x12;
-        {
-            register int unk1C PS2_REG("$6") = 0xF;
-            param.m_unk1C = unk1C;
-        }
         param.m_unk28 = 25.0f;
+        param.m_mtnNo = 0x12;
+        param.m_unk1C = 0xF;
         param.m_unk20 = 1;
         param.m_unk24 = 5;
         param.m_targetOid = self->m_targetOid;
@@ -1247,12 +1242,9 @@ select_atk:
     }
     case 19: {
         param.m_kind = 0x30;
-        param.m_mtnNo = 0x13;
-        {
-            register int unk1C PS2_REG("$6") = 0xF;
-            param.m_unk1C = unk1C;
-        }
         param.m_unk28 = 25.0f;
+        param.m_mtnNo = 0x13;
+        param.m_unk1C = 0xF;
         param.m_unk20 = 1;
         param.m_unk24 = 5;
         param.m_targetOid = self->m_targetOid;
@@ -1267,16 +1259,12 @@ select_atk:
     case 20: {
         self->m_owner->setThinkEnable(1);
         func_001D1410(&D_007812C0, self->m_id, 0x400);
-        register int kind PS2_REG("$7") = 0x2E;
-        param.m_kind = kind;
-        {
-            register int mtnNo PS2_REG("$6") = 0x14;
-            param.m_mtnNo = mtnNo;
-        }
-        param.m_targetOid = self->m_targetOid;
+        param.m_kind = 0x2E;
         param.m_unk28 = 80.0f;
+        param.m_mtnNo = 0x14;
         param.m_unk1C = 0xA;
         param.m_unk24 = 5;
+        param.m_targetOid = self->m_targetOid;
         param.m_unk20 = 1;
         TskAttack::create(self->m_id, &param);
         func_001E4EBC(D_007812C0.getGamSnd(), 0x1F0105AC, 0, 0, 0);
@@ -1310,9 +1298,6 @@ select_atk:
     self->m_unk184 = self->m_unk180;
     return -1;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/unk/ClrMain", func_0014FEBC);
-#endif
 
 extern "C" void func_00150290(ClrOutAtk *self)
 {
