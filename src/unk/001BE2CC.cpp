@@ -372,9 +372,6 @@ extern "C" int func_001BE8BC(const unsigned char *arg0, int *arg1, int *arg2, in
     return 1;
 }
 
-// NON_MATCHING: 51/83 differ (size 0x14C, game 0x158), 13 edits
-#ifdef NON_MATCHING
-extern "C" int X_func_001BE8BC(const unsigned char *, int *, int *, int *) asm("func_001BE8BC");
 extern "C" int func_001BEA18(const unsigned char *arg0, const unsigned char *arg1, int *arg2, int *arg3)
 {
     int a0 = 0;
@@ -387,23 +384,18 @@ extern "C" int func_001BEA18(const unsigned char *arg0, const unsigned char *arg
     *arg2 = 0;
     *arg3 = 0;
 
-    int ok = X_func_001BE8BC(arg0, &a0, &a1, &a2);
+    int ok = func_001BE8BC(arg0, &a0, &a1, &a2);
     if (ok != 1) {
         return 0;
     }
-    if (X_func_001BE8BC(arg1, &b0, &b1, &b2) != ok) {
+    if (func_001BE8BC(arg1, &b0, &b1, &b2) != ok) {
         return 0;
     }
 
-    int y1 = arg1[7];
-    int prev;
-    if (y1 == 0) {
-        prev = 99;
-    } else {
-        prev = y1 - 1;
-    }
+    int prev = arg1[7];
+    prev = prev ? prev - 1 : 99;
     int diff;
-    if (arg0[7] == y1) {
+    if (arg0[7] == arg1[7]) {
         diff = b0 - a0;
     } else if (arg0[7] == prev) {
         diff = a1 + b0;
@@ -422,9 +414,6 @@ extern "C" int func_001BEA18(const unsigned char *arg0, const unsigned char *arg
     *arg3 /= 60;
     return 1;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/unk/001BE2CC", func_001BEA18);
-#endif
 
 extern "C" void func_001BEB70(FntCanvas *arg0)
 {
