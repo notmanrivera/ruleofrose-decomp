@@ -181,6 +181,9 @@ struct MnuItem {
     int m_optSpr[6];                    // +0x26E4: sprites of the options shown, -1 after the last
     int m_unk26FC;                      // +0x26FC
     int m_winId;                        // +0x2700
-}; // size 0x2704
+    int m_unk2704;                      // +0x2704
+    int m_unk2708;                      // +0x2708: slot of the gun being loaded ("m_gun_idx")
+    int m_unk270C;                      // +0x270C: rounds in the gun while reloading
+}; // size 0x2710
 
 #endif

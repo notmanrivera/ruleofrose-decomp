@@ -2752,7 +2752,7 @@ loop_1:
     goto loop_1;
 }
 
-extern "C" int func_001C854C(GamMan *self)
+extern "C" int func_001C854C(GamMan *self, unsigned short)
 {
     for (int i = 0; i < 0xC; i++) {
         register GamItem *base PS2_REG("$3") = self->m_itemHave.m_begin;
