@@ -72,8 +72,8 @@ extern "C" void func_00162698(EmyManager *self)
     self->m_unk140 = 0;
 }
 
-extern "C" void EmyManager_vfunc06(EmyManager *self, int flags) asm("EmyManager__vfunc_06");
-extern "C" void EmyManager_vfunc06(EmyManager *self, int flags)
+
+extern "C" void EmyManager__vfunc_06(EmyManager *self, int flags)
 {
     self->m_vtbl = &_vt$10EmyManager;
     func_00163570(self);
@@ -1034,7 +1034,7 @@ extern "C" int func_00163F44(EmyManager *self, int id)
     if (r != 0xA) {
         return 0;
     }
-    return *(int *)((char *)p + 0x24C);
+    return ((NorMain *)p)->m_unk24C;
 }
 
 extern "C" int func_00163F9C(EmyManager *self, int id)
@@ -1048,7 +1048,7 @@ extern "C" int func_00163F9C(EmyManager *self, int id)
     if (r != 6) {
         return 0;
     }
-    return *(int *)((char *)p + 0x23C);
+    return ((HfmMain *)p)->m_unk23C;
 }
 
 extern "C" int func_00163FF4(EmyManager *self, int id)
@@ -1062,7 +1062,7 @@ extern "C" int func_00163FF4(EmyManager *self, int id)
     if (r != 8) {
         return 0;
     }
-    return *(int *)((char *)p + 0x248);
+    return ((ClrMain *)p)->m_unk248;
 }
 
 extern "C" void func_0016404C(EmyManager *self, int id)
