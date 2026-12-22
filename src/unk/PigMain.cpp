@@ -56,7 +56,7 @@ extern "C" int func_0015B454(PigMain *);
 extern "C" int func_0015B4E4(PigMain *);
 extern "C" int func_0015B574(PigMain *);
 extern "C" int func_0015B5EC(ObjStat *);
-extern "C" int func_0015B8B8(ObjStat *);
+extern "C" int func_0015B8B8(ACHRstat *);
 
 static inline int PigCheckBlocked(PigMain *self, int idx)
 {
@@ -218,7 +218,7 @@ extern "C" void func_0015A17C(PigMain *self)
     self->m_outs[16] = out;
 
     self->m_unk268 = func_0015B5EC((ObjStat *)self->m_objStat);
-    self->m_unk26C = func_0015B8B8((ObjStat *)self->m_objStat);
+    self->m_unk26C = func_0015B8B8((ACHRstat *)self->m_objStat);
     self->m_variant = func_0010423C(0, 2);
 }
 
@@ -231,7 +231,7 @@ extern "C" void think__7PigMain(PigMain *self)
 {
     if (D_007A3208 & 0x40000) {
         self->m_unk268 = func_0015B5EC(static_cast<ObjStat *>(self->m_objStat));
-        self->m_unk26C = func_0015B8B8(static_cast<ObjStat *>(self->m_objStat));
+        self->m_unk26C = func_0015B8B8((ACHRstat *)self->m_objStat);
     }
     if ((self->m_thinkEnable != 0) && (self->m_actionDone != 0) && (self->m_nextState == -1)) {
         if ((self->m_condFlags[21] != 0) && (func_0015B574(self) != 0)) {
@@ -713,16 +713,8 @@ extern "C" int func_0015B5EC(ObjStat *obj)
     return result;
 }
 
-// NON_MATCHING: 221/293 differ, 21 relocs differ (size 0x494, game 0x4A0), 16 edits
-#ifdef NON_MATCHING
-static inline int PigHasPartZero(ACHRstat *stat)
+extern "C" int func_0015B8B8(ACHRstat *stat)
 {
-    return (stat->m_damageFlg[0] & 1) != 0;
-}
-
-extern "C" int func_0015B8B8(ObjStat *obj)
-{
-    register ACHRstat *stat PS2_REG("$17") = static_cast<ACHRstat *>(obj);
     struct {
         int oid;
         unsigned short firstUid;
@@ -736,32 +728,14 @@ extern "C" int func_0015B8B8(ObjStat *obj)
 
     func_001DA228(stat, 0x67, &lookup.oid);
     if (lookup.oid != 0) {
-        goto unavailable;
+        return 0;
     }
-    {
-        register const int *flags PS2_REG("$4") = stat->m_damageFlg;
-        register int state PS2_REG("$3") = *flags;
-        register int partEight PS2_REG("$2");
-        if (state & 2) {
-            if (state & 4) {
-                goto unavailable;
-            }
-            partEight = *flags & 8;
-        } else {
-            partEight = state & 8;
-        }
-        if (partEight == 0) {
-            goto search;
-        }
-        if ((*flags & 0x10) == 0) {
-            goto search;
-        }
+    if (stat->hasDamageFlag(2) && stat->hasDamageFlag(4)) {
+        return 0;
     }
-unavailable:
-    return 0;
-
-search:
-
+    if (stat->hasDamageFlag(8) && stat->hasDamageFlag(0x10)) {
+        return 0;
+    }
     float bestZ = 490000.0f;
     func_001D890C(stat, &origin.x);
     int result = 0;
@@ -771,43 +745,39 @@ search:
     it = list.begin();
     end = list.end();
     for (; it != end; it++) {
-        lookup.oid = (*it)->m_oid;
+        lookup.oid = (*it)->getOID();
         if (lookup.oid == 0 || func_001637CC(&D_007B2140, lookup.oid) != 0) {
             continue;
         }
-
-        unsigned short uid = (*it)->m_uid;
-        if (uid == 0xBD3 && __builtin_expect(PigHasPartZero(stat), 0)) {
+        int uid = (*it)->getUID();
+        if (uid == 0xBD3 && stat->hasDamageFlag(1)) {
             GamUnqMan *unq = D_007812C0.getUnqMan();
-            func_001DC48C(unq, stat->m_uid, 0x4F, &lookup.firstUid);
-            func_001DC48C(unq, stat->m_uid, 0x50, &lookup.secondUid);
-        } else if (uid == 0xBD7 && __builtin_expect(stat->m_damageFlg[0] & 2, 0)) {
+            func_001DC48C(unq, stat->getUID(), 0x4F, &lookup.firstUid);
+            func_001DC48C(unq, stat->getUID(), 0x50, &lookup.secondUid);
+        } else if (uid == 0xBD7 && stat->hasDamageFlag(2)) {
             GamUnqMan *unq = D_007812C0.getUnqMan();
-            func_001DC48C(unq, stat->m_uid, 0x51, &lookup.firstUid);
-            func_001DC48C(unq, stat->m_uid, 0x52, &lookup.secondUid);
-        } else if (uid == 0xBD5 && __builtin_expect(stat->m_damageFlg[0] & 4, 0)) {
+            func_001DC48C(unq, stat->getUID(), 0x51, &lookup.firstUid);
+            func_001DC48C(unq, stat->getUID(), 0x52, &lookup.secondUid);
+        } else if (uid == 0xBD5 && stat->hasDamageFlag(4)) {
             GamUnqMan *unq = D_007812C0.getUnqMan();
-            func_001DC48C(unq, stat->m_uid, 0x53, &lookup.firstUid);
-            func_001DC48C(unq, stat->m_uid, 0x54, &lookup.secondUid);
-        } else if (uid == 0xBD6 && __builtin_expect(stat->m_damageFlg[0] & 8, 0)) {
+            func_001DC48C(unq, stat->getUID(), 0x53, &lookup.firstUid);
+            func_001DC48C(unq, stat->getUID(), 0x54, &lookup.secondUid);
+        } else if (uid == 0xBD6 && stat->hasDamageFlag(8)) {
             GamUnqMan *unq = D_007812C0.getUnqMan();
-            func_001DC48C(unq, stat->m_uid, 0x55, &lookup.firstUid);
-            func_001DC48C(unq, stat->m_uid, 0x56, &lookup.secondUid);
-        } else if (uid == 0xBD4 && __builtin_expect(stat->m_damageFlg[0] & 0x10, 0)) {
+            func_001DC48C(unq, stat->getUID(), 0x55, &lookup.firstUid);
+            func_001DC48C(unq, stat->getUID(), 0x56, &lookup.secondUid);
+        } else if (uid == 0xBD4 && stat->hasDamageFlag(0x10)) {
             GamUnqMan *unq = D_007812C0.getUnqMan();
-            func_001DC48C(unq, stat->m_uid, 0x57, &lookup.firstUid);
-            func_001DC48C(unq, stat->m_uid, 0x58, &lookup.secondUid);
+            func_001DC48C(unq, stat->getUID(), 0x57, &lookup.firstUid);
+            func_001DC48C(unq, stat->getUID(), 0x58, &lookup.secondUid);
         } else {
             continue;
         }
         if (lookup.firstUid == uid || lookup.secondUid == uid) {
             func_001DB71C(*it, &position.x);
             if (func_0016976C(&origin.x, &position.x) != 0) {
-                register float originZ PS2_REG("$f0") = origin.z;
-                register float dx PS2_REG("$f3") = position.x;
-                register float originX PS2_REG("$f1") = origin.x;
-                register float dz PS2_REG("$f2") = position.z - originZ;
-                dx -= originX;
+                float dx = position.x - origin.x;
+                float dz = position.z - origin.z;
                 dx *= dx;
                 dz *= dz;
                 if (dx + dz < bestX + bestZ) {
@@ -820,9 +790,6 @@ search:
     }
     return result;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/unk/PigMain", func_0015B8B8);
-#endif
 
 void PigOutParts::enter()
 {
