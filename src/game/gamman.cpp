@@ -5060,8 +5060,6 @@ extern "C" void func_001CEBF8(GamMan *self)
     }
 }
 
-// NON_MATCHING: 4/372 differ, 4 edits
-#ifdef NON_MATCHING
 extern "C" void func_001CED18(GamMan *self)
 {
     GamList<ACHRstat *>::iterator actor;
@@ -5073,31 +5071,22 @@ extern "C" void func_001CED18(GamMan *self)
     actor = self->m_achrList.begin();
     actorEnd = self->m_achrList.end();
     while (actor != actorEnd) {
-        register int oid PS2_REG("$21") = (*actor)->getOID();
+        int oid = (*actor)->getOID();
         ACHRstat *player = self->m_pc;
         if (D_007B2060->m_words[2] & 0x8000) {
-            int playerOid = 0;
-            if (player) {
-                playerOid = player->getOID();
-            }
+            int playerOid = player ? player->getOID() : 0;
             if (oid == playerOid) {
                 ++actor;
                 continue;
             }
             ACHRstat *dog = self->m_dog;
-            int dogOid = 0;
-            if (dog) {
-                dogOid = dog->getOID();
-            }
+            int dogOid = dog ? dog->getOID() : 0;
             if (oid == dogOid) {
                 ++actor;
                 continue;
             }
         } else {
-            int playerOid = 0;
-            if (player) {
-                playerOid = player->getOID();
-            }
+            int playerOid = player ? player->getOID() : 0;
             if (oid == playerOid) {
                 MagSystem *system = reinterpret_cast<MagSystem *>(&D_006E9840);
                 setPlayer__9MagSystemii(system, self->m_pcChrNo, self->m_pcType);
@@ -5111,10 +5100,7 @@ extern "C" void func_001CED18(GamMan *self)
                 self->m_pcLastMot = -1;
             }
             ACHRstat *dog = self->m_dog;
-            int dogOid = 0;
-            if (dog) {
-                dogOid = dog->getOID();
-            }
+            int dogOid = dog ? dog->getOID() : 0;
             if (oid == dogOid) {
                 self->m_dog = 0;
                 self->m_dogChrNo = -1;
@@ -5148,15 +5134,10 @@ extern "C" void func_001CED18(GamMan *self)
         ++object;
     }
     self->m_avfchrList.clearUsed();
-    if (__builtin_expect(static_cast<int>(D_007B2060->m_words[7]) < 0, 1)) {
-        goto done;
+    if (!(D_007B2060->m_words[7] & 0x80000000)) {
+        func_001CEA44(self, 0);
     }
-    func_001CEA44(self, 0);
-done:;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/gamman", func_001CED18);
-#endif
 
 extern "C" void func_001CF2E8(GamMan *self)
 {
