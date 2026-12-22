@@ -1707,7 +1707,7 @@ void MagSystem::func_001191E0(int theA, int theB, int theChapter)
     if (theChapter >= 0) {
         pack = D_002961A8[theChapter];
     }
-    return m_scene.func_00138BC4(&m_draw, theA, theB, pack);
+    return (void)m_scene.func_00138BC4(&m_draw, theA, theB, pack);
 }
 
 // 0x00119234

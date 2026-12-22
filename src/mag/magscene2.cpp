@@ -685,13 +685,13 @@ extern "C" int func_00138AC8(MagScene *self, int theActorNo)
 }
 
 
-void MagScene::func_00138BC4(I3dDraw *theDraw, int theCharaName, int theB, const char *thePack)
+int MagScene::func_00138BC4(I3dDraw *theDraw, int theCharaName, int theB, const char *thePack)
 {
 #line 993
     ASSERT(theCharaName);
     int no = func_001389C4(this, (const char *)theCharaName);
     if (no >= 0) {
-        return (void)func_00138AC8(this, no);
+        return func_00138AC8(this, no);
     }
     MagCharaLoader *loader = &m_chara_loader;
     no = loader->m_list.func_00142500((const char *)theCharaName);
@@ -700,7 +700,7 @@ void MagScene::func_00138BC4(I3dDraw *theDraw, int theCharaName, int theB, const
     void *p = loader->func_00142B18(no);
 #line 1021
     ASSERT_S(p, D_002EDD80);
-    return (void)func_00138CE8(this, theDraw, loader->func_00142DAC(no), p, 0);
+    return func_00138CE8(this, theDraw, loader->func_00142DAC(no), p, 0);
 }
 
 INCLUDE_RODATA("asm/nonmatchings/mag/magscene2", D_002EDF50);

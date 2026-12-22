@@ -8,9 +8,13 @@
 #include "bed/bedmemory.h"
 #include "bed/bedpfh.h"
 #include "task/naga_chunk.h"
+#include "debug/motnamecnv.h"
+#include "unk/0020ED9C.h"
+#include "unk/EventTestTask.h"
 #include "utl/filereader.h"
 #include "dog/dogactor.h"
 #include "mag/magscene.h"
+#include "mag/magscene_actor.h"
 #include "sdk/libvu0.h"
 #include "unk/EffMan.h"
 
@@ -312,19 +316,175 @@ extern "C" char *func_001F839C(char *dst, const char *src)
     return dst;
 }
 
-INCLUDE_RODATA("asm/nonmatchings/task/tsk_scene", D_002FE898);
-
-INCLUDE_RODATA("asm/nonmatchings/task/tsk_scene", D_002FE8A0);
-
-INCLUDE_RODATA("asm/nonmatchings/task/tsk_scene", D_002FE8B0);
-
-INCLUDE_RODATA("asm/nonmatchings/task/tsk_scene", D_002FE8B8);
-
-INCLUDE_ASM("asm/nonmatchings/task/tsk_scene", func_001F83F4);
-
+extern "C" void func_001C65E8(GamMan *, int);
+extern "C" int func_001FCDD4(BgIter *);
+extern "C" int func_001FCC20(BgIter *);
+extern "C" char *func_001FCDA4(BgIter *);
 static inline int getEvtPack(const GamMan *g) { return g->m_evtPack; }
 static inline int *seqEvtTaskID(GamMan *g) { return &g->m_seqEvtTaskID; }
-#ifdef NON_MATCHING
+
+static inline int loadChara(MagSystem *theSys, const char *theName, int theSize, const char *thePack)
+{
+    return theSys->m_scene.func_00138BC4(&theSys->m_draw, (int)theName, theSize, thePack);
+}
+// Characters 8 and up need a bigger motion buffer, one step per number.
+static inline int extraMotion(int theKind) { return theKind < 8 ? 0 : theKind - 7; }
+
+
+extern "C" int func_001F83F4(const char *theName, int *theOids, int theCamera)
+{
+    FileReader reader;
+    char path[100];                 // unused, but in the frame
+    ScrMan *scr = &D_007A4440;
+    GamMan *gman = &D_007812C0;
+    int frames = 0;
+    int isNew = 0;
+    func_001C65E8(gman, 0x10000);
+    gman->unsetSysFlg2(0x80000000);
+    scr->m_flags |= 0x400;
+    int kinds[2] = { 5, -1 };
+    func_001E7910(&D_007A3D80, kinds, 2);
+    BedPfh pack;
+    {
+        char name[0x20];
+        func_001F839C(name, theName);
+        BedPfh evt((void *)getEvtPack(gman));
+        pack.setTop(evt.getFileTop(evt.getIndex(name)));
+    }
+    void *top = pack.getFileTop(0);
+    const char *scenePath = "data/evt/%02d/scene/"; // left over, like path: the loose files
+    ScenePlay *play = (ScenePlay *)__builtin_new(0x580);
+    func_001F7D54(play, 0);
+    BgIter chunk;
+    func_001FCA84(&chunk, top);
+    if (func_001FCCF4(&chunk, "map")) {
+        isNew = func_001FCDD4(&chunk) == 0xCCCC;
+    }
+    func_001FCBF8(&chunk);
+    if (func_001FCCF4(&chunk, "CHARA")) {
+        BgIter chara;
+        func_001FCA84(&chara, func_001FCDB8(&chunk));
+        while (func_001FCCF4(&chara, "THREAD")) {
+            const char *name = 0;
+            ScenePlayCmd *cmd = 0;
+            int actor;
+            BgIter data;
+            func_001FCA84(&data, func_001FCDB8(&chara));
+            if (func_001FCCF4(&data, "name")) {
+                name = func_001FCDB8(&data);
+            }
+            if (*theOids == -1 || func_001D046C(&D_007812C0, *theOids) == 0) {
+                char low[0x80];
+                int size = 0;
+                int stat = 0;
+                int kind = motFunc0(motSetName(name));
+                int extra = extraMotion(kind);
+                if (extra > 0) {
+                    size = extra * 0x400 + 0x2400;
+                    stat = func_001C6FE0(&D_007812C0, 1, 3, -1);
+                } else {
+                    switch (kind) {
+                    case 0:
+                        stat = func_001C6FE0(&D_007812C0, 1, 0, -1);
+                        size = 0x2000;
+                        break;
+                    case 1:
+                        stat = func_001C6FE0(&D_007812C0, 1, 1, -1);
+                        size = 0x2400;
+                        break;
+                    case 2:
+                        stat = func_001C6FE0(&D_007812C0, 1, 3, -1);
+                        break;
+                    case 5:
+                        stat = func_001C6FE0(&D_007812C0, 1, 2, -1);
+                        size = 0x1400;
+                        break;
+                    case 3:
+                        stat = func_001C6FE0(&D_007812C0, 2, 5, -1);
+                        size = 0xC00;
+                        break;
+                    case 4:
+                        stat = func_001C6FE0(&D_007812C0, 2, 4, -1);
+                        size = 0x800;
+                        break;
+                    case 6:
+                        stat = func_001C6FE0(&D_007812C0, 2, 9, -1);
+                        size = 0x1800;
+                        break;
+                    }
+                }
+                strToLower(low, name);
+                actor = loadChara(&D_006E9840, low, size, 0);
+                func_001CA598(&D_007812C0, actor, stat);
+                play->m_imd_load_chr_id[play->m_imd_load_chr_num++] = actor;
+            } else {
+                actor = func_001CBE38(&D_007812C0, *theOids);
+            }
+            setMagSceneActorHide(D_006FBD80, actor, false);
+            func_001FCBF8(&data);
+            if (func_001FCCF4(&data, "data")) {
+                cmd = (ScenePlayCmd *)func_001FCDB8(&data);
+                func_001F7F68(play, actor, cmd, *theOids);
+            }
+            func_001FCBF8(&data);
+            if (func_001FCCF4(&data, "STR")) {
+                BgIter str;
+                MotKey keys[20];
+                int n = 0;
+                func_001FCA84(&str, func_001FCDB8(&data));
+                while (func_001FCC20(&str) && n < 19) {
+                    keys[n].m_id = (int)func_001FCDB8(&str);
+                    keys[n].m_key = *(int *)func_001FCDA4(&str) & 0x7FFFFFFF;
+                    n++;
+                }
+                keys[n].m_id = 0;
+                keys[n].m_key = 0;
+                strcmp("PC2", name);
+                const char *pc = "PC";
+                if (!isNew) {
+                    motConvert(actor, (MotEntry *)cmd, keys);
+                }
+                func_001FCAAC(&str, 2);
+            }
+            func_001FCAAC(&data, 2);
+            theOids++;
+        }
+        func_001FCAAC(&chara, 2);
+    }
+    func_001FCBF8(&chunk);
+    if (func_001FCCF4(&chunk, "map")) {
+        *(int *)func_001FCDB8(&chunk) = 0xCCCC;
+    }
+    func_001FCBF8(&chunk);
+    if (func_001FCCF4(&chunk, "frame")) {
+        func_001F8028(play, func_001FCDD4(&chunk));
+        frames = func_001FCDD4(&chunk);
+    }
+    func_001FCBF8(&chunk);
+    DisplayMessage *msg = &play->m_displayMessage;
+    msg->reset();
+    if (func_001FCCF4(&chunk, "MESSAGE")) {
+        func_001F6D8C(msg, func_001FCDB8(&chunk));
+    }
+    const char *camFile = "cam_file";
+    const char *focFile = "foc_file";
+    if (theCamera) {
+        SceneEffParam param;
+        param.m_unk08 = 0;
+        param.m_kind = 0xD;
+        param.m_unk10 = pack.getFileTop(1);
+        play->m_camera_eff_id = func_00176CC8((EffMan *)getEffMan(&D_006FBD80), (Eff0Arg *)&param);
+        if (pack.getNumFile() >= 3) {
+            void *focus = pack.getFileTop(2);
+            int size = pack.getFileSize(2);
+            func_001417E4(D_006E9840.getScene(), focus, size);
+        }
+    }
+    func_001E71FC(&D_007A3D80, 1, -1, 1, 0, (CmnITask *)play, 0, seqEvtTaskID(&D_007812C0), 0x11);
+    func_001FCAAC(&chunk, 2);
+    return frames;
+}
+
 extern "C" void func_001F8CEC(const char *theName)
 {
     FileReader reader;
@@ -350,9 +510,6 @@ extern "C" void func_001F8CEC(const char *theName)
     func_001E71FC(&D_007A3D80, 1, -1, 1, 0, (CmnITask *)play, 0, seqEvtTaskID(&D_007812C0), 0x11);
     func_001FCAAC(&chunk, 2);
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/task/tsk_scene", func_001F8CEC);
-#endif
 
 extern "C" void __11PLScenePlay(ScenePlay *arg0)
 {

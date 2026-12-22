@@ -525,7 +525,7 @@ public:
     // Builds a model from the loaded pack theData as number theNo (9999: the
     // next free one; mag/magscene2.cpp) and returns its number.
     int func_001377F0(I3dDraw *theDraw, int theNo, int theData, int theC);
-    void func_00138BC4(I3dDraw *theDraw, int theA, int theB, const char *thePack);
+    int func_00138BC4(I3dDraw *theDraw, int theA, int theB, const char *thePack);
     int func_00138ED0(I3dDraw *theDraw, int theA, const char *thePack);
     void func_001390D4(int theA, int theB, int theC);
     void func_0013910C(int theA, int theB, int theC);

@@ -10,19 +10,19 @@ extern char D_006FBD80;
 extern "C" int func_001437C0(void *theSelf, int theArg1, int theArg2);
 extern "C" int func_001436D4(void *theSelf, const char *theStr);
 
-// An entry of the table (0x48 bytes); type 2 holds a name key in m_value.
-struct MotEntry {
-    int m_unk00;
-    int m_type;                     // +0x04: 0 ends the table
-    int m_value;                    // +0x08
-    char m_unk0C[0x3C];
-};
+#include "debug/motnamecnv.h"
 
-// One row of the name table: id, then the key that selects it.
-struct MotKey {
-    int m_id;
-    int m_key;
-};
+
+
+
+
+
+
+
+
+
+
+
 
 // 0x0021614C
 void motNop()

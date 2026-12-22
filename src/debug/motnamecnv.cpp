@@ -10,7 +10,7 @@
 extern char D_006FBD80;
 extern "C" void *memset(void *theDest, int theByte, unsigned int theSize);
 extern "C" char *utlStrCopyUpper__FPciPCc(char *theDest, int theSize, const char *theSrc);
-extern "C" void func_00143750(void *theSelf, int theArg);
+extern "C" int func_00143750(void *theSelf, int theArg);
 extern "C" void func_00143498(void *theSelf);
 extern "C" void func_001434E4(void *theSelf);
 extern "C" void func_00143578(void *theSelf);
@@ -24,7 +24,7 @@ extern "C" void func_0014395C(void *theSelf, char *theBuf, int theSize, int theC
 // The first argument of the wrappers below is unused (their `this`).
 
 // 0x002162E0
-void motFunc0(int theArg)
+int motFunc0(int theArg)
 {
     int off = 0x854E8;
     return func_00143750(&D_006FBD80 + off, theArg);
