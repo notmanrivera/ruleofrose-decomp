@@ -996,121 +996,82 @@ void MnuPBook::loadEhonTextures()
 }
 
 // NON_MATCHING: 23/204 differ, 28 edits
-#ifdef NON_MATCHING
-extern "C" MnuBookPage *Xii_func_00194588_init(int) asm("func_00194588");
-extern char D_002F80D0[];
-extern char D_002F80E0[];
-extern "C" void func_00196EFC(MnuPBook *arg0)
-{
-    register MnuPBook *self PS2_REG("$16");
-    self = arg0;
-    struct { char pad0[32]; } stack;
-    MnuBookPage *var_a2;
-    int temp_a0;
-    int temp_a3_2;
-    int temp_v0_2;
-    int temp_v1;
-    int temp_v1_2;
-    int temp_v1_3;
-    int var_s1;
-    register int var_s2 PS2_REG("$18");
-    int var_s3;
-    MnuPBookInfo *temp_v0;
+// The paper a page is printed on, and a paper's left page.
+static inline int pbookPaperOf(int page) { return (page >= 0) ? (page / 2) : -1; }
+static inline int pbookLeftPage(int paper) { return (paper >= 0) ? (paper * 2) : -1; }
 
-    temp_a0 = (self->m_info->m_pageCount + 1) / 2;
-    self->m_pageNum = temp_a0;
-    self->m_pages = Xii_func_00194588_init(temp_a0 << 5);
-    temp_v1 = self->m_curPage;
-    if (temp_v1 >= 0) {
-        var_s3 = (int)(temp_v1 + ((unsigned int)temp_v1 >> 0x1F)) >> 1;
-    } else {
-        var_s3 = -1;
+extern "C" void func_00196EFC(MnuPBook *self)
+{
+    char buf[0x20];
+    int i;
+    MnuBookPage *p;
+
+    self->m_pageNum = (self->m_info->m_pageCount + 1) / 2;
+    self->m_pages = (MnuBookPage *)func_00194588(self->m_pageNum * sizeof(MnuBookPage));
+    int split = pbookPaperOf(self->m_curPage);
+    p = self->m_pages;
+    for (i = 0; i <= split; i++, p++) {
+        p->m_flags = 3;
+        p->m_rightTex = -1;
+        p->m_leftTex = -1;
+        p->m_animIdx = i * 2 + 1;
+        p->m_frame = 0;
     }
-    var_a2 = self->m_pages;
-    for (var_s1 = 0; var_s1 <= var_s3; var_s1++, var_a2++) {
-        var_a2->m_flags = 3;
-        var_a2->m_rightTex = -1;
-        var_a2->m_leftTex = -1;
-        var_a2->m_animIdx = var_s1 * 2 + 1;
-        var_a2->m_frame = 0;
+    for (; i < self->m_pageNum; i++, p++) {
+        p->m_flags = 3;
+        p->m_rightTex = -1;
+        p->m_leftTex = -1;
+        p->m_animIdx = i * 2;
+        p->m_frame = 0;
     }
-    for (; var_s1 < self->m_pageNum; var_s1++, var_a2++) {
-        var_a2->m_flags = 3;
-        var_a2->m_rightTex = -1;
-        var_a2->m_leftTex = -1;
-        var_a2->m_animIdx = var_s1 * 2;
-        var_a2->m_frame = 0;
-    }
-    temp_v0 = self->m_info;
-    self->m_unk120 = temp_v0->m_pageCount - 1;
-    temp_v1_2 = temp_v0->m_flags0C;
-    if (temp_v1_2 & 2) {
+    self->m_unk120 = self->m_info->m_pageCount - 1;
+    if (self->m_info->m_flags0C & 2) {
         if (self->m_unk11C > 0) {
-            var_s1 = 0;
-            var_a2 = self->m_pages;
-            if (self->m_pageNum > 0) {
-                do {
-                    temp_v0_2 = (var_s1 >= 0) ? (var_s1 * 2) : -1;
-                    temp_v1_3 = temp_v0_2 + 1;
-                    if (temp_v0_2 >= self->m_unk11C) {
-                        var_a2->m_flags |= 4;
-                    }
-                    if (temp_v1_3 >= self->m_unk11C) {
-                        var_a2->m_flags |= 8;
-                    }
-                    var_s1 += 1;
-                    var_a2++;
-                } while (var_s1 < self->m_pageNum);
+            for (i = 0, p = self->m_pages; i < self->m_pageNum; i++, p++) {
+                int page = pbookLeftPage(i);
+                if (page >= self->m_unk11C) {
+                    p->m_flags |= 4;
+                }
+                page++;
+                if (page >= self->m_unk11C) {
+                    p->m_flags |= 8;
+                }
             }
             self->m_unk120 = self->m_unk11C;
         }
-    } else if (temp_v1_2 & 1) {
+    } else if (self->m_info->m_flags0C & 1) {
         if (self->m_unk11C == 0) {
-            var_a2 = &self->m_pages[7];
-            var_a2->m_flags |= 0x30;
+            p = &self->m_pages[7];
+            p->m_flags |= 0x30;
         } else {
             self->m_unk120 = self->m_unk11C;
         }
     }
-    if ((self->m_curPage + 1) >= self->m_unk120) {
-        self->m_flags = self->m_flags | 0x40000;
+    if (self->m_curPage + 1 >= self->m_unk120) {
+        self->m_flags |= 0x40000;
     }
-    var_s1 = 0;
-    func_0019397C(self, (char *)"pb_pagedmy00_tcc\0\0\0\0", 0x14, 0x20);
-    func_0019397C(self, (char *)"pb_pagedmy01_tcc\0\0\0\0", 0x14, 0x21);
-    if (self->m_pageNum > 0) {
-        do {
-            sprintf((char *)&stack, (const char *)"%s%d_base.i3s", self->m_info->m_prefix, var_s1);
-            func_0019397C(self, (char *)&stack, 0x11, var_s1++);
-        } while (var_s1 < self->m_pageNum);
+    func_0019397C(self, "pb_pagedmy00_tcc", 0x14, 0x20);
+    func_0019397C(self, "pb_pagedmy01_tcc", 0x14, 0x21);
+    for (i = 0; i < self->m_pageNum; i++) {
+        sprintf(buf, "%s%d_base.i3s", self->m_info->m_prefix, i);
+        func_0019397C(self, buf, 0x11, i);
     }
-    var_s1 = 0;
-    if (var_s3 >= 0) {
-        var_s2 = 1;
-        do {
-            sprintf((char *)&stack, (const char *)D_002F80D0, self->m_info->m_prefix, var_s1);
-            temp_a3_2 = var_s2;
-            var_s2 += 2;
-            func_0019397C(self, (char *)&stack, 0x12, temp_a3_2);
-            func_0019844C(self, var_s1++, 0, 1);
-        } while (var_s3 >= var_s1);
+    for (i = 0; i <= split; i++) {
+        sprintf(buf, "%s%d_turn_l.i3s", self->m_info->m_prefix, i);
+        func_0019397C(self, buf, 0x12, i * 2 + 1);
+        func_0019844C(self, i, 0, 1);
     }
-    for (; var_s1 < self->m_pageNum; var_s1++) {
-        sprintf((char *)&stack, (const char *)D_002F80E0, self->m_info->m_prefix, var_s1);
-        func_0019397C(self, (char *)&stack, 0x12, var_s1 * 2);
-        func_0019844C(self, var_s1, 1, 0);
+    for (; i < self->m_pageNum; i++) {
+        sprintf(buf, "%s%d_turn_r.i3s", self->m_info->m_prefix, i);
+        func_0019397C(self, buf, 0x12, i * 2);
+        func_0019844C(self, i, 1, 0);
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/unk/MnuPBook", func_00196EFC);
-#endif
 
-extern char D_002F80D0[];
-extern char D_002F80E0[];
 extern "C" void func_0019722C(MnuPBook *self)
 {
     char buf[0x20];
-    int split = (self->m_curPage >= 0) ? (self->m_curPage / 2) : -1;
+    int split = pbookPaperOf(self->m_curPage);
     int i;
     MnuBookPage *p;
 
@@ -1127,11 +1088,11 @@ extern "C" void func_0019722C(MnuPBook *self)
         func_00193FEC(self, i, p->m_animIdx);
     }
     for (i = 0; i <= split; i++) {
-        sprintf(buf, D_002F80E0, self->m_info->m_prefix, i);
+        sprintf(buf, "%s%d_turn_r.i3s", self->m_info->m_prefix, i);
         func_0019397C(self, buf, 2, i * 2);
     }
     for (; i < self->m_pageNum; i++) {
-        sprintf(buf, D_002F80D0, self->m_info->m_prefix, i);
+        sprintf(buf, "%s%d_turn_l.i3s", self->m_info->m_prefix, i);
         func_0019397C(self, buf, 2, i * 2 + 1);
     }
 }
@@ -1195,10 +1156,6 @@ extern "C" void func_001973FC(MnuPBook *arg0)
     int texture = (int)func_001832E8(0x1AU);
     func_001874F4((MsgWin *)temp_s1, arg0->m_unk134, (const char *)texture, 0);
 }
-
-INCLUDE_RODATA("asm/nonmatchings/unk/MnuPBook", D_002F80D0);
-
-INCLUDE_RODATA("asm/nonmatchings/unk/MnuPBook", D_002F80E0);
 
 INCLUDE_RODATA("asm/nonmatchings/unk/MnuPBook", D_002F80F0);
 
