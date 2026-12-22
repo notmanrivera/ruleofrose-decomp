@@ -2,7 +2,9 @@
 #include "target.h"
 #include "mag/maglifebwn.h"
 
-extern "C" char vtbl_MagLifeBwn[] asm("_vt$10MagLifeBwn");
+#ifdef TARGET_PC
+extern int _vt$10MagLifeBwn;
+#endif
 extern "C" char _vt$18MagLifeBwnModeNull[];
 extern "C" char _vt$17MagLifeBwnModeOne[];
 extern "C" char _vt$18MagLifeBwnModeWait[];
@@ -42,7 +44,7 @@ extern "C" void func_00125A90(MagLifeBwn *arg0)
 extern "C" void __10MagLifeBwn(MagLifeBwn *arg0)
 {
     arg0->construct();
-    *(void **)((char *)arg0 + 0x14) = vtbl_MagLifeBwn;
+    *(void **)((char *)arg0 + 0x14) = (void *)&_vt$10MagLifeBwn;
 #ifdef TARGET_PS2
     *(u_long128 *)&arg0->m_nextMode[0] = 0;
 #else
