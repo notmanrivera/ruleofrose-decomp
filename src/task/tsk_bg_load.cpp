@@ -33,24 +33,19 @@ public:
 extern "C" char *strncpy(char *, const char *, unsigned int);
 extern "C" int func_001FCC68(BgIter *self, const int *theName);
 
-// NON_MATCHING: close, not identical yet.
-#ifdef NON_MATCHING
 extern "C" int func_001FCC20(BgIter *self)
 {
-    int r = 0;
-    if (!self->m_end) {
-        self->m_no++;
-        r = 1;
-        if (((NagaChunkEntry *)self->m_buf)[self->m_no].m_id[0] == 0) {
-            r = 0;
-            self->m_end = 1;
-        }
+    if (self->m_end) {
+        return 0;
     }
-    return r;
+    self->m_no++;
+    NagaChunkEntry *e = (NagaChunkEntry *)self->m_buf + self->m_no;
+    if (e->m_id[0] != 0) {
+        return 1;
+    }
+    self->m_end = 1;
+    return 0;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/task/tsk_bg_load", func_001FCC20);
-#endif
 
 
 extern "C" int func_001FCC68(BgIter *self, const int *theName)
