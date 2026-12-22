@@ -931,12 +931,12 @@ extern "C" void func_00174C4C(EffGeneric1 *self, float *tag, float u, float v)
     }
 }
 
-#ifdef NON_MATCHING
-extern "C" float func_00174D14(EffGeneric1 *self, EffGenericTrack *track)
+static inline float trackValue(EffGeneric1 *self, EffGenericTrack *track)
 {
     int i;
     EffGenericKey *p = track->m_keys;
-    for (i = 0; i < track->m_numKeys; i++, p++) {
+    int n = track->m_numKeys;
+    for (i = 0; i < n; i++, p++) {
         if (self->m_curFrame < p->m_frame) {
             break;
         }
@@ -953,9 +953,11 @@ extern "C" float func_00174D14(EffGeneric1 *self, EffGenericTrack *track)
     }
     return 0.0f;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/unk/EffLight2", func_00174D14);
-#endif
+
+extern "C" float func_00174D14(EffGeneric1 *self, EffGenericTrack *track)
+{
+    return trackValue(self, track);
+}
 
 extern "C" int init__9EffLight1P7Eff0Arg(EffLight1 *self, EffLight1Arg *arg1)
 {
