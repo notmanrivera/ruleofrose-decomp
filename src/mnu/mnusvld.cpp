@@ -990,69 +990,65 @@ INCLUDE_RODATA("asm/nonmatchings/mnu/mnusvld", D_002F93E0);
 INCLUDE_RODATA("asm/nonmatchings/mnu/mnusvld", D_002F93F0);
 
 // NON_MATCHING: 164/216 differ, 5 relocs differ (size 0x360, game 0x358), 75 edits
-#ifdef NON_MATCHING
 extern int D_002A7460;
-extern char D_006E9450[];
-struct Text6_6C90 { char text[6]; } __attribute__((packed));
-extern "C" int C6C90_sprite(int, int, int) asm("func_0018C4D8");
-extern "C" void func_001A6C90(MnuSvld *object, int arg1, int arg2)
+struct SvldTimeText {
+    char m_text[6];
+};
+extern SvldTimeText D_006E9450[];
+static inline void svldSprPalette(MnuRpk *rpk, int no, unsigned int *colors) { rpk->m_sprTbl[no].m_color = colors; }
+static inline void svldSprIcon(MnuRpk *rpk, int no, int icon) { rpk->m_sprTbl[no].m_iconId = icon; }
+static inline void svldSprText(MnuRpk *rpk, int no, char *text)
 {
-    register MnuSvld *arg0 PS2_REG("$21") = object;
-    register int number PS2_REG("$22") = arg1 + 0x29;
-    MnuRpk *sub = &arg0->m_rpk;
-    sub->m_sprTbl[number].m_color = &D_002A7460;
-    if (arg2 < 12) {
-        MnuSprElem *data = sub->m_sprTbl;
-        int sprite = arg1 + 0x1D;
-        unsigned int value = arg0->m_slots[arg2].m_chapter;
+    rpk->m_sprTbl[no].m_unk144 = 0;
+    rpk->m_sprTbl[no].m_unk148 = 0;
+    rpk->m_sprTbl[no].m_text = text;
+}
 
-        if (value >= 13) {
-            data[sprite].m_iconId = 10;
-            C6C90_sprite((int)sub, sprite, 0);
-            sub->m_sprTbl[sprite].m_vis0C = 0;
-            sub->m_sprTbl[sprite].m_vis10 = 0;
-            sub->m_sprTbl[66].m_vis10 = 0;
-            sub->m_sprTbl[64].m_vis10 = 0;
-            sub->m_sprTbl[65].m_vis10 = 0;
-            sub->m_sprTbl[67].m_vis10 = 0;
+extern "C" void func_001A6C90(MnuSvld *self, int row, int slot)
+{
+    MnuRpk *rpk = &self->m_rpk;
+    svldSprPalette(rpk, row + 0x29, (unsigned int *)&D_002A7460);
+    if (slot < 0xC) {
+        unsigned int chapter = self->m_slots[slot].m_chapter;
+        if (chapter >= 0xD) {
+            svldSprIcon(rpk, row + 0x1D, 0xA);
+            func_0018C4D8(rpk, row + 0x1D, 0);
+            rpk->setSprVis0C(row + 0x1D, 0);
+            rpk->setSprVis10(row + 0x1D, 0);
+            rpk->setSprVis10(0x42, 0);
+            rpk->setSprVis10(0x40, 0);
+            rpk->setSprVis10(0x41, 0);
+            rpk->setSprVis10(0x43, 0);
         } else {
-            data[sprite].m_iconId = value + 10;
-            sub->m_sprTbl[sprite].m_vis10 = 1;
-            C6C90_sprite((int)sub, sprite, 0);
-            sub->m_sprTbl[sprite].m_vis0C = 1;
+            svldSprIcon(rpk, row + 0x1D, chapter + 0xA);
+            rpk->setSprVis10(row + 0x1D, 1);
+            func_0018C4D8(rpk, row + 0x1D, 0);
+            rpk->setSprVis0C(row + 0x1D, 1);
         }
-        MnuSvldSlot *slots = arg0->m_slots;
-        int *hours = &slots[arg2].m_hours;
-        int h = *hours;
-
-        if (h < 0) {
-            *(Text6_6C90 *)(D_006E9450 + arg1 * 6) = *(const Text6_6C90 *)"--:--";
+        if (self->m_slots[slot].m_hours < 0) {
+            strcpy(D_006E9450[row].m_text, "--:--");
+            svldSprText(rpk, row + 0x29, D_006E9450[row].m_text);
         } else {
-            if (h >= 100) {
-                D_006E9450[arg1 * 6 + 0] = '9'; D_006E9450[arg1 * 6 + 1] = '9';
+            if (self->m_slots[slot].m_hours >= 100) {
+                D_006E9450[row].m_text[0] = '9';
+                D_006E9450[row].m_text[1] = '9';
             } else {
-                D_006E9450[arg1 * 6 + 0] = h / 10 + '0';
-                D_006E9450[arg1 * 6 + 1] = *hours % 10 + '0';
+                D_006E9450[row].m_text[0] = self->m_slots[slot].m_hours / 10 + '0';
+                D_006E9450[row].m_text[1] = self->m_slots[slot].m_hours % 10 + '0';
             }
-            D_006E9450[arg1 * 6 + 2] = ':';
-            int *minutes = &arg0->m_slots[arg2].m_minutes;
-            int m = *minutes;
-            if (m >= 60) {
-                D_006E9450[arg1 * 6 + 3] = '5'; D_006E9450[arg1 * 6 + 4] = '9';
+            D_006E9450[row].m_text[2] = ':';
+            if (self->m_slots[slot].m_minutes >= 60) {
+                D_006E9450[row].m_text[3] = '5';
+                D_006E9450[row].m_text[4] = '9';
             } else {
-                D_006E9450[arg1 * 6 + 3] = m / 10 + '0';
-                D_006E9450[arg1 * 6 + 4] = *minutes % 10 + '0';
+                D_006E9450[row].m_text[3] = self->m_slots[slot].m_minutes / 10 + '0';
+                D_006E9450[row].m_text[4] = self->m_slots[slot].m_minutes % 10 + '0';
             }
-            D_006E9450[arg1 * 6 + 5] = 0;
+            D_006E9450[row].m_text[5] = 0;
+            svldSprText(rpk, row + 0x29, D_006E9450[row].m_text);
         }
-        sub->m_sprTbl[number].m_unk144 = 0;
-        sub->m_sprTbl[number].m_unk148 = 0;
-        sub->m_sprTbl[number].m_text = D_006E9450 + arg1 * 6;
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/mnu/mnusvld", func_001A6C90);
-#endif
 
 extern "C" void func_001A6FE8(MnuSvld *arg0)
 {
