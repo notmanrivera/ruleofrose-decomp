@@ -57,11 +57,7 @@ struct MnuSvldBase1 {
     MnuMcd m_mcd;                       // +0x0000..0x13FF
     int m_open;                         // +0x1400
     int m_cursor[9];                    // +0x1404..0x1427
-    int m_unk1428;                      // +0x1428
-    int m_slotMax;                      // +0x142C (12)
-    int m_visMax;                       // +0x1430 (5)
-    int m_pad1434[5];                   // +0x1434..0x1447
-    int m_gridMax;                      // +0x1448 (36)
+    int m_max[9];                       // +0x1428..0x144B: one per cursor; [1] slots (12), [2] slots shown (5), [8] grid (36)
     int m_step;                         // +0x144C
     int m_mode;                         // +0x1450
     int m_subStep;                      // +0x1454
@@ -93,7 +89,8 @@ struct MnuSvld : public MnuSvldBase1, public MnuSvldBase2 {
     unsigned char m_pad2718[0x18];      // +0x2718..0x272F
     int m_scene;                        // +0x2730 (set by MagLifeMenuSave/Load)
     int m_active;                       // +0x2734
-    int m_pad2738[2];                   // +0x2738..0x273F
+    int m_unk2738;                      // +0x2738
+    int m_unk273C;                      // +0x273C: 0 choosing a slot, 1 chosen, 2 cancelled
     void *m_saveBuf;                    // +0x2740
     int m_winId;                        // +0x2744
     int m_winShown;                     // +0x2748

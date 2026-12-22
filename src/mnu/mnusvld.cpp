@@ -611,9 +611,9 @@ extern "C" int func_001A65F0(MnuSvld *arg0)
         arg0->m_cursor[i] = 0;
     }
     func_001A6BF8(arg0);
-    arg0->m_slotMax = 0xC;
-    arg0->m_visMax = 5;
-    arg0->m_gridMax = 0x24;
+    arg0->m_max[1] = 0xC;
+    arg0->m_max[2] = 5;
+    arg0->m_max[8] = 0x24;
     arg0->m_unk24F0 = 0;
     return 0;
 }
@@ -909,7 +909,7 @@ extern "C" void func_001A6FE8(MnuSvld *arg0)
 {
     int i;
 
-    for (i = 0; i < arg0->m_slotMax; i++) {
+    for (i = 0; i < arg0->m_max[1]; i++) {
         func_001A6C90(arg0, i, i);
     }
 }
@@ -967,7 +967,7 @@ extern "C" void func_001A7088(MnuSvld *arg0)
                     }
                 }
                 if (error != 1 && values[0] >= 0) {
-                    if (values[0] < arg0->m_slotMax) {
+                    if (values[0] < arg0->m_max[1]) {
                         arg0->m_slots[values[0]].m_status = values[1] / 10;
                         arg0->m_slots[values[0]].m_clearFlg = values[1] % 10;
                         arg0->m_slots[values[0]].m_chapter = values[2];
@@ -1146,7 +1146,257 @@ extern "C" int func_001A7F40(MnuSvld *arg0, int arg1)
     return var_s2;
 }
 
-INCLUDE_ASM("asm/nonmatchings/mnu/mnusvld", func_001A8000);
+extern "C" int func_001A1684(MnuMcd *, int);
+extern "C" int func_0018C630(MnuRpk *, int, MnuMotionTrack *);
+extern "C" void func_001A7C54(MnuSvld *, int);
+extern MnuMotionTrack D_002A6438[];
+extern "C" int func_001A8000(MnuSvld *self, const BedPad *pad)
+{
+    int menu = 1;                       // the slot list's cursor; menu + 1 is its row on screen
+    unsigned int dirty = 0;
+    int ret = 0;
+
+    switch (self->m_subStep) {
+    case 0: {
+        self->m_unk2738 = 0;
+        self->m_unk273C = 0;
+        MnuRpk *rpk = &self->m_rpk;
+        func_0018C630(rpk, 1, D_002A6438);
+        func_0018C630(rpk, 2, D_002A6438);
+        func_0018C630(rpk, 3, D_002A6438);
+        func_0018C630(rpk, 4, D_002A6438);
+        func_0018C630(rpk, 5, D_002A6438);
+        func_0018C630(rpk, 6, D_002A6438);
+        func_0018C630(rpk, 7, D_002A6438);
+        func_0018C630(rpk, 8, D_002A6438);
+        func_0018C630(rpk, 9, D_002A6438);
+        func_0018C630(rpk, 10, D_002A6438);
+        func_0018C630(rpk, 11, D_002A6438);
+        func_0018C630(rpk, 12, D_002A6438);
+        func_001A7498(self, 0xC, 0U);
+        dirty = 1;
+        func_001A7498(self, self->m_cursor[menu], 1U);
+        self->m_subStep = 0xD;
+        break;
+    }
+    case 12:
+        self->m_unk273C = 0;
+        self->m_subStep = 0xD;
+        func_001A6FE8(self);
+        func_001A7498(self, 0xC, 3U);
+        func_001A7498(self, self->m_cursor[menu], 0U);
+        /* fallthrough */
+    case 13:
+        switch (self->m_unk273C) {
+        case 0:
+            if (func_001A1658(&self->m_mcd, 4) == 1) {
+                func_001A7498(self, 0xC, 4U);
+                self->m_unk2738 = 0;
+                self->m_subStep = 0xE;
+            }
+            break;
+        case 1:
+        case 2:
+            self->m_subStep = 0x11;
+            break;
+        }
+        break;
+    case 14: {
+        int res = 0;
+        if (self->m_mcd.m_step == 4) {
+            res = self->m_mcd.m_result;
+        }
+        self->m_mcdRes = res;
+        switch (res) {
+        case 0:
+            break;
+        case 1:
+            switch (self->m_isLoad) {
+            case 1:
+                switch (func_001A1684(&self->m_mcd, 0)) {
+                case 5:
+                case 6:
+                case 7:
+                    ret = 1;
+                    self->m_subStep = 0;
+                    self->m_unk2738 = 1;
+                    self->m_rpk.setSprVis10(0x3C, 0);
+                    self->m_rpk.setSprVis10(0x3D, 0);
+                    break;
+                case 0:
+                    self->m_unk2738 = 0;
+                    break;
+                case 1:
+                case 3:
+                case 4:
+                    self->m_unk2738 = 1;
+                    self->m_subStep = 0xD;
+                    break;
+                case 2:
+                case 8:
+                default:
+                    self->m_unk2738 = 0;
+                    self->m_subStep = 0;
+                    ret = 1;
+                    self->m_rpk.setSprVis10(0x3C, 0);
+                    self->m_rpk.setSprVis10(0x3D, 0);
+                    break;
+                }
+                break;
+            case 0:
+                switch (func_001A1684(&self->m_mcd, 0)) {
+                case 0:
+                    self->m_unk2738 = 0;
+                    break;
+                case 1:
+                case 3:
+                case 4:
+                case 5:
+                case 6:
+                case 7:
+                    self->m_unk2738 = 1;
+                    self->m_subStep = 0xD;
+                    break;
+                case 2:
+                case 8:
+                default:
+                    self->m_unk2738 = 0;
+                    self->m_subStep = 0;
+                    ret = 1;
+                    self->m_rpk.setSprVis10(0x3C, 0);
+                    self->m_rpk.setSprVis10(0x3D, 0);
+                    break;
+                }
+                break;
+            }
+            break;
+        case 2:
+            self->m_subStep = 0x11;
+            break;
+        }
+        break;
+    }
+    case 17:
+        switch (self->m_unk273C) {
+        case 0:
+            break;
+        case 1:
+            switch (self->m_isLoad) {
+            case 0:
+                ret = 3;
+                break;
+            case 1:
+                ret = 2;
+                break;
+            }
+            break;
+        case 2:
+            ret = 0x3E7;
+            break;
+        }
+        self->m_rpk.setSprVis10(0x3C, 0);
+        self->m_rpk.setSprVis10(0x3D, 0);
+        self->m_subStep = 0;
+        break;
+    }
+
+    int cursor = self->m_cursor[menu];
+    int *row = &self->m_cursor[menu + 1];
+    switch (self->m_subStep) {
+    case 13:
+    case 14:
+    case 15:
+    case 16: {
+        MnuRpk *rpk = &self->m_rpk;
+        if ((padTrigU_F40((int)pad) >> 14) & 1) {
+            if (self->m_unk273C == 0) {
+                switch (self->m_isLoad) {
+                case 0:
+                    if (func_001A6830(self, cursor) == 1) {
+                        self->m_unk273C = 1;
+                        func_0017F8FC(&D_007B2580, 4);
+                    } else {
+                        func_0017F8FC(&D_007B2580, 3);
+                    }
+                    break;
+                case 1:
+                    self->m_unk273C = 1;
+                    func_0017F8FC(&D_007B2580, 4);
+                    break;
+                }
+            }
+        } else {
+            int one = 1;
+            if (rpk->m_sprTbl[1].m_mode == 0 && self->m_unk273C == 0) {
+                if ((pad->m_dpadRepeat & 0x10) && cursor > 0) {
+                    dirty |= 1;
+                    func_0017F8FC(&D_007B2580, 1);
+                    self->m_cursor[menu]--;
+                    func_0018C4D8(rpk, 0x3C, 1);
+                    rpk->setSprVis0C(0x3C, one);
+                    if (*row > 0) {
+                        func_001A7498(self, cursor, 0U);
+                        (*row)--;
+                        func_001A7498(self, self->m_cursor[menu], 1U);
+                        func_0018C4D8(rpk, 0x35, 1);
+                        rpk->setSprVis0C(0x35, one);
+                        MnuSprElem *spr = &rpk->m_sprTbl[0x35];
+                        spr->m_basePos[1] -= 0x180;
+                    } else {
+                        func_001A7498(self, cursor, 0U);
+                        func_001A7418(self, 1);
+                        func_001A7498(self, self->m_cursor[menu], 1U);
+                        func_0018C4D8(rpk, 0x35, 1);
+                        rpk->setSprVis0C(0x35, one);
+                    }
+                }
+                if ((pad->m_dpadRepeat & 0x40) && self->m_max[1] - 1 > self->m_cursor[menu]) {
+                    func_0017F8FC(&D_007B2580, 1);
+                    self->m_cursor[menu]++;
+                    int row2 = menu + 1;
+                    dirty |= 1;
+                    func_0018C4D8(rpk, 0x3D, 1);
+                    rpk->setSprVis0C(0x3D, 1);
+                    if (self->m_cursor[row2] < self->m_max[2] - 1) {
+                        func_001A7498(self, cursor, 0U);
+                        self->m_cursor[row2]++;
+                        func_001A7498(self, self->m_cursor[menu], 1U);
+                        func_0018C4D8(rpk, 0x35, 1);
+                        rpk->setSprVis0C(0x35, 1);
+                        MnuSprElem *spr = &rpk->m_sprTbl[0x35];
+                        spr->m_basePos[1] += 0x180;
+                    } else {
+                        func_001A7498(self, cursor, 0U);
+                        func_001A7418(self, 0);
+                        func_001A7498(self, self->m_cursor[menu], 1U);
+                        func_0018C4D8(rpk, 0x35, 1);
+                        rpk->setSprVis0C(0x35, 1);
+                    }
+                }
+            }
+        }
+        if (((padTrigU_F40((int)pad) >> 13) & 1) && self->m_unk273C == 0) {
+            self->m_unk273C = 2;
+            func_0017F8FC(&D_007B2580, 2);
+        }
+        break;
+    }
+    }
+    if (dirty != 0 && (dirty & 7) && (dirty & 1)) {
+        if (self->m_cursor[menu] == 0) {
+            self->m_rpk.setSprVis10(0x3C, 0);
+        } else {
+            self->m_rpk.setSprVis10(0x3C, 1);
+        }
+        if (self->m_max[menu] - 1 == self->m_cursor[menu]) {
+            self->m_rpk.setSprVis10(0x3D, 0);
+        } else {
+            self->m_rpk.setSprVis10(0x3D, 1);
+        }
+        func_001A7C54(self, self->m_cursor[menu]);
+    }
+    return ret;
+}
 
 extern "C" int func_001A8730(MnuSvld *arg0)
 {
@@ -1463,11 +1713,11 @@ extern "C" int func_001A8E84(MnuSvld *arg0, const BedPad *arg1, unsigned short a
                 if (cur > 0) {
                     arg0->m_cursor[8] = cur - 1;
                 } else {
-                    arg0->m_cursor[8] = arg0->m_gridMax - 1;
+                    arg0->m_cursor[8] = arg0->m_max[8] - 1;
                 }
             } else if (rep & 0x40) {
                 dirty |= 1;
-                if (cur < arg0->m_gridMax - 1) {
+                if (cur < arg0->m_max[8] - 1) {
                     arg0->m_cursor[8] = cur + 1;
                 } else {
                     arg0->m_cursor[8] = 0;
@@ -1475,12 +1725,12 @@ extern "C" int func_001A8E84(MnuSvld *arg0, const BedPad *arg1, unsigned short a
             } else if (rep & 0x80) {
                 dirty |= 1;
                 if (cur < 9) {
-                    arg0->m_cursor[8] = (arg0->m_gridMax + cur) - 9;
+                    arg0->m_cursor[8] = (arg0->m_max[8] + cur) - 9;
                 } else {
                     arg0->m_cursor[8] = cur - 9;
                 }
             } else if (rep & 0x20) {
-                int max = arg0->m_gridMax;
+                int max = arg0->m_max[8];
                 dirty |= 1;
                 if (cur < max - 9) {
                     arg0->m_cursor[8] = cur + 9;
