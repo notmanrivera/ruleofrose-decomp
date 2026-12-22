@@ -44,7 +44,9 @@ static inline void getActorRot(DogActor *theActor, float *theOut)
     theOut[2] = theActor->m_rot.m_z;
 }
 
-extern "C" char vtbl_7ObjStat[] asm("_vt$7ObjStat");
+#ifdef TARGET_PC
+extern int _vt$7ObjStat;
+#endif
 
 // func_001DD5E8 hands its own fourth argument on to func_001C6FE0 (the
 // new id's stat, -1 for the current one).
@@ -170,7 +172,7 @@ extern "C" int func_001D8778(GamTrg0 *arg0, int arg1)
 
 extern "C" void func_001D87F4(ObjStat *arg0, int arg1, int arg2, int arg3, unsigned short arg4)
 {
-    arg0->setPS2Vtbl(vtbl_7ObjStat);
+    arg0->setPS2Vtbl((void *)&_vt$7ObjStat);
     arg0->m_pool.init();
     arg0->m_oid = arg2;
     arg0->m_uid = arg4;
@@ -185,7 +187,7 @@ extern "C" void func_001D87F4(ObjStat *arg0, int arg1, int arg2, int arg3, unsig
 extern "C" void Xv_ObjStatDtor(ObjStat *arg0, int arg1) asm("_$_7ObjStat");
 extern "C" void Xv_ObjStatDtor(ObjStat *arg0, int arg1)
 {
-    arg0->setPS2Vtbl(vtbl_7ObjStat);
+    arg0->setPS2Vtbl((void *)&_vt$7ObjStat);
     if (arg1 & 1) {
         return operator delete(arg0);
     }
