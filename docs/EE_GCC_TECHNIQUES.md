@@ -485,6 +485,40 @@ Second round, same day (GamMan aligned to 64, then the drafts it moved):
   `config/rodata_align_manual.tsv`, and a new `configure.py` run.
 - `nds.sh`-style diffs hide `bnez` against `bnel`: end with `match.py`.
 
+### Tenth round (2026-12-22, coordinator): the stock menu, unk/MnuDiary (11.6 KB in one sitting)
+
+- **Named indexes at the top of the function, everywhere.** The menus index
+  their cursors with constants declared first: `int row = 1; int have = 2;
+  int list = 3;`, then `self->m_cursor[have]`. cse cannot fold the constant
+  outside the first block, so gcse sees `cursor + 8` where a literal index
+  gives `self + 0xC`, and the whole function changes: where addresses are
+  recomputed, what lives in a saved register, even which `1` a store reuses.
+  func_0019FBC8 went 117 -> 53 with `have` and 28 -> 0 with `row`;
+  func_0019E474 (5.7 KB) from 2,051 lines of diff to 91 with the three. In a
+  menu function that looks right but keeps addresses in the wrong registers,
+  try this before anything else. func_0019BD6C (`int page = 1`) was the clue.
+- **Element accessors returning a reference** (`int &cursor(self, no)`) keep
+  `&m_cursor[no]` in a register when it is used more than once; a plain
+  `cursor[no]` folds it into the offset.
+- **gcse -Os in gcc's own words** (gcse.c, 3.0.4): an expression is replaced
+  by an earlier one only if a single computation reaches it; hoisting takes an
+  expression up to a block when two or more blocks below compute it and every
+  path needs it, and once one expression is hoisted into a block, all the
+  other very busy ones go with it. So a constant hoisted to the prologue may
+  be there because of another expression.
+- **An address computed twice in a block** (once through a local pointer, once
+  afresh) makes two computations reach the later blocks, which then compute
+  their own (func_0019CF48).
+- **Arms that must not share a load**: `f(&self->m_rpk, n)` in each arm gives
+  each its own pointer, so gcse does not hoist the table's load above the
+  branch; `rpk` in both arms does (func_0019E474's last test).
+- **Three separate tests with the same body** (`if (a) f(3); else if (b) f(3);
+  else if (c) f(3);`) are cross-jumped into one, but the labels they leave cut
+  the block for cse; one `if (a || b || c)` does not.
+- A constant assigned after the calls it does not affect (`changed = 1;` last)
+  changes only the scheduler's dependent counts: try its position when two
+  argument moves are swapped.
+
 ## What closed each blocker kind (commit log, 2026-11-24 to 12-13)
 
 Compiled by a read-only Sonnet pass over the `Technique:` (889) and

@@ -49,6 +49,9 @@ extern "C" void *func_0022AED8(void *, int);
 extern "C" void func_00193868(MnuBase *);
 
 extern "C" int func_0019C048(MnuStock *, int);
+extern "C" int func_0019FB88(MnuStock *, int, int);
+extern "C" void func_0019E010(MnuStock *, GamItem *);
+extern int D_002999B0[], D_002999A0[];
 extern "C" char D_002F8228[];
 extern int D_002A42C0;
 extern char *D_002A42E0;
@@ -86,6 +89,7 @@ struct Obj_9A598 : public Pad_9A598, public Base_9A598 {
     ~Obj_9A598() asm("func_0019A598");
 };
 extern MnuDiaryInfo D_0029C368[];
+extern MnuFixedVec3 D_002A3150[];
 extern MnuFixedVec3 D_002A3208[];
 extern MnuSpriteTrack D_002A2DA8[];
 extern char D_002A4500[][3];
@@ -1620,8 +1624,6 @@ INCLUDE_ASM("asm/nonmatchings/unk/MnuDiary", func_0019B384);
 
 // NON_MATCHING: 333/334 differ, 21 relocs differ (size 0x538, game 0x578), 467 edits
 #ifdef NON_MATCHING
-extern MnuFixedVec3 D_002A3150;
-extern "C" int func_0019FB88(MnuStock *, int, int);
 
 static inline void setStockSprite(MnuRpkInitEnt *entry, MnuSpriteTrack *tracks)
 {
@@ -1718,9 +1720,9 @@ extern "C" void func_0019B7F4(MnuStock *stock)
     entries[1].m_id = -1;
     entries[0].m_id = 0x22;
     entries[0].m_iconId = func_0019AF34(stock, stock->m_haveItems[0]->m_uid == 0xA00 ? 0xB3B : stock->m_stockItems[0]->m_uid);
-    entries[0].m_position.x = D_002A3150.x;
-    entries[0].m_position.y = D_002A3150.y;
-    entries[0].m_position.z = D_002A3150.z;
+    entries[0].m_position.x = D_002A3150[0].x;
+    entries[0].m_position.y = D_002A3150[0].y;
+    entries[0].m_position.z = D_002A3150[0].z;
     setStockSprite(&entries[0], tracks);
     func_0018C190(rpk, entries);
     rpk->m_sprTbl[0x22].m_rgba[0] = 0x80;
@@ -1876,24 +1878,24 @@ extern "C" void func_0019C16C(MnuStock *self)
     rpk->m_sprTbl[50].m_iconId = 0x3D;
     rpk->m_sprTbl[51].m_iconId = 0x41;
     rpk->m_sprTbl[52].m_iconId = 0x45;
-    self->m_unk10E8 = 0x19;
-    self->m_unk10EC[0] = 0x1A;
-    self->m_unk10EC[1] = 0x1B;
-    self->m_unk10EC[3] = 0x1D;
-    self->m_unk10EC[2] = 0x1C;
-    self->m_unk10EC[4] = 0x1E;
-    self->m_unk10EC[6] = 0x20;
+    self->m_unk10E8[0] = 0x19;
+    self->m_unk10E8[1] = 0x1A;
+    self->m_unk10E8[2] = 0x1B;
+    self->m_unk10E8[4] = 0x1D;
+    self->m_unk10E8[3] = 0x1C;
+    self->m_unk10E8[5] = 0x1E;
+    self->m_unk10E8[7] = 0x20;
     self->m_unk10C4[3] = 0xA;
     self->m_unk10C4[4] = 0xB;
     self->m_unk10C4[6] = 0xD;
     self->m_unk10C4[7] = 0xE;
     self->m_unk10C4[8] = 0xF;
     self->m_unk10C4[0] = 7;
-    self->m_unk10EC[5] = 0x1F;
+    self->m_unk10E8[6] = 0x1F;
     self->m_unk10C4[1] = 8;
     self->m_unk10C4[2] = 9;
     self->m_unk10C4[5] = 0xC;
-    self->m_unk10EC[7] = 0x21;
+    self->m_unk10E8[8] = 0x21;
     func_0018C630(rpk, 7, D_002A30C8);
     func_0018C630(rpk, 8, D_002A30C8);
     func_0018C630(rpk, 9, D_002A30C8);
@@ -1983,32 +1985,32 @@ extern "C" void func_0019C630(MnuStock *self, int direction)
         self->m_unk10C4[8] = temp_a5;
         self->m_unk10C4[7] = temp_a3;
         self->m_unk10C4[6] = temp_a1;
-        rpk->m_sprTbl[self->m_unk10EC[7]].m_basePos[1] = 0x1110;
-        func_0018C6C4(rpk, self->m_unk10EC[0], 9);
-        func_0018C6C4(rpk, self->m_unk10EC[1], 1);
-        func_0018C6C4(rpk, self->m_unk10EC[2], 2);
-        func_0018C6C4(rpk, self->m_unk10EC[3], 3);
-        func_0018C6C4(rpk, self->m_unk10EC[4], 4);
-        func_0018C6C4(rpk, self->m_unk10EC[5], 5);
-        func_0018C6C4(rpk, self->m_unk10EC[6], 6);
-        func_0018C6C4(rpk, self->m_unk10EC[7], 7);
-        rpk->m_sprTbl[self->m_unk10EC[0]].m_mode = 5;
-        rpk->m_sprTbl[self->m_unk10EC[1]].m_mode = 5;
-        rpk->m_sprTbl[self->m_unk10EC[2]].m_mode = 5;
-        rpk->m_sprTbl[self->m_unk10EC[3]].m_mode = 5;
-        rpk->m_sprTbl[self->m_unk10EC[4]].m_mode = 5;
-        rpk->m_sprTbl[self->m_unk10EC[5]].m_mode = 5;
-        rpk->m_sprTbl[self->m_unk10EC[6]].m_mode = 5;
-        rpk->m_sprTbl[self->m_unk10EC[7]].m_mode = 5;
-        temp_a5_2 = self->m_unk10EC[0];
-        self->m_unk10EC[0] = self->m_unk10EC[1];
-        self->m_unk10EC[1] = self->m_unk10EC[2];
-        self->m_unk10EC[2] = self->m_unk10EC[3];
-        self->m_unk10EC[3] = self->m_unk10EC[4];
-        self->m_unk10EC[4] = self->m_unk10EC[5];
-        self->m_unk10EC[5] = self->m_unk10EC[6];
-        self->m_unk10EC[6] = self->m_unk10EC[7];
-        self->m_unk10EC[7] = temp_a5_2;
+        rpk->m_sprTbl[self->m_unk10E8[8]].m_basePos[1] = 0x1110;
+        func_0018C6C4(rpk, self->m_unk10E8[1], 9);
+        func_0018C6C4(rpk, self->m_unk10E8[2], 1);
+        func_0018C6C4(rpk, self->m_unk10E8[3], 2);
+        func_0018C6C4(rpk, self->m_unk10E8[4], 3);
+        func_0018C6C4(rpk, self->m_unk10E8[5], 4);
+        func_0018C6C4(rpk, self->m_unk10E8[6], 5);
+        func_0018C6C4(rpk, self->m_unk10E8[7], 6);
+        func_0018C6C4(rpk, self->m_unk10E8[8], 7);
+        rpk->m_sprTbl[self->m_unk10E8[1]].m_mode = 5;
+        rpk->m_sprTbl[self->m_unk10E8[2]].m_mode = 5;
+        rpk->m_sprTbl[self->m_unk10E8[3]].m_mode = 5;
+        rpk->m_sprTbl[self->m_unk10E8[4]].m_mode = 5;
+        rpk->m_sprTbl[self->m_unk10E8[5]].m_mode = 5;
+        rpk->m_sprTbl[self->m_unk10E8[6]].m_mode = 5;
+        rpk->m_sprTbl[self->m_unk10E8[7]].m_mode = 5;
+        rpk->m_sprTbl[self->m_unk10E8[8]].m_mode = 5;
+        temp_a5_2 = self->m_unk10E8[1];
+        self->m_unk10E8[1] = self->m_unk10E8[2];
+        self->m_unk10E8[2] = self->m_unk10E8[3];
+        self->m_unk10E8[3] = self->m_unk10E8[4];
+        self->m_unk10E8[4] = self->m_unk10E8[5];
+        self->m_unk10E8[5] = self->m_unk10E8[6];
+        self->m_unk10E8[6] = self->m_unk10E8[7];
+        self->m_unk10E8[7] = self->m_unk10E8[8];
+        self->m_unk10E8[8] = temp_a5_2;
         return;
     case 1:
         shiftRpk = &self->m_rpk;
@@ -2041,32 +2043,32 @@ extern "C" void func_0019C630(MnuStock *self, int direction)
         self->m_unk10C4[1] = temp_a5_3;
         self->m_unk10C4[2] = temp_a3_2;
         self->m_unk10C4[3] = temp_a1_2;
-        shiftRpk->m_sprTbl[self->m_unk10EC[7]].m_basePos[1] = 0x610;
-        func_0018C6C4(shiftRpk, self->m_unk10EC[0], 2);
-        func_0018C6C4(shiftRpk, self->m_unk10EC[1], 3);
-        func_0018C6C4(shiftRpk, self->m_unk10EC[2], 4);
-        func_0018C6C4(shiftRpk, self->m_unk10EC[3], 5);
-        func_0018C6C4(shiftRpk, self->m_unk10EC[4], 6);
-        func_0018C6C4(shiftRpk, self->m_unk10EC[5], 7);
-        func_0018C6C4(shiftRpk, self->m_unk10EC[6], 8);
-        func_0018C6C4(shiftRpk, self->m_unk10EC[7], 1);
-        shiftRpk->m_sprTbl[self->m_unk10EC[0]].m_mode = 5;
-        shiftRpk->m_sprTbl[self->m_unk10EC[1]].m_mode = 5;
-        shiftRpk->m_sprTbl[self->m_unk10EC[2]].m_mode = 5;
-        shiftRpk->m_sprTbl[self->m_unk10EC[3]].m_mode = 5;
-        shiftRpk->m_sprTbl[self->m_unk10EC[4]].m_mode = 5;
-        shiftRpk->m_sprTbl[self->m_unk10EC[5]].m_mode = 5;
-        shiftRpk->m_sprTbl[self->m_unk10EC[6]].m_mode = 5;
-        shiftRpk->m_sprTbl[self->m_unk10EC[7]].m_mode = 5;
-        temp_a5_4 = self->m_unk10EC[7];
-        self->m_unk10EC[7] = self->m_unk10EC[6];
-        self->m_unk10EC[6] = self->m_unk10EC[5];
-        self->m_unk10EC[5] = self->m_unk10EC[4];
-        self->m_unk10EC[4] = self->m_unk10EC[3];
-        self->m_unk10EC[3] = self->m_unk10EC[2];
-        self->m_unk10EC[2] = self->m_unk10EC[1];
-        self->m_unk10EC[1] = self->m_unk10EC[0];
-        self->m_unk10EC[0] = temp_a5_4;
+        shiftRpk->m_sprTbl[self->m_unk10E8[8]].m_basePos[1] = 0x610;
+        func_0018C6C4(shiftRpk, self->m_unk10E8[1], 2);
+        func_0018C6C4(shiftRpk, self->m_unk10E8[2], 3);
+        func_0018C6C4(shiftRpk, self->m_unk10E8[3], 4);
+        func_0018C6C4(shiftRpk, self->m_unk10E8[4], 5);
+        func_0018C6C4(shiftRpk, self->m_unk10E8[5], 6);
+        func_0018C6C4(shiftRpk, self->m_unk10E8[6], 7);
+        func_0018C6C4(shiftRpk, self->m_unk10E8[7], 8);
+        func_0018C6C4(shiftRpk, self->m_unk10E8[8], 1);
+        shiftRpk->m_sprTbl[self->m_unk10E8[1]].m_mode = 5;
+        shiftRpk->m_sprTbl[self->m_unk10E8[2]].m_mode = 5;
+        shiftRpk->m_sprTbl[self->m_unk10E8[3]].m_mode = 5;
+        shiftRpk->m_sprTbl[self->m_unk10E8[4]].m_mode = 5;
+        shiftRpk->m_sprTbl[self->m_unk10E8[5]].m_mode = 5;
+        shiftRpk->m_sprTbl[self->m_unk10E8[6]].m_mode = 5;
+        shiftRpk->m_sprTbl[self->m_unk10E8[7]].m_mode = 5;
+        shiftRpk->m_sprTbl[self->m_unk10E8[8]].m_mode = 5;
+        temp_a5_4 = self->m_unk10E8[8];
+        self->m_unk10E8[8] = self->m_unk10E8[7];
+        self->m_unk10E8[7] = self->m_unk10E8[6];
+        self->m_unk10E8[6] = self->m_unk10E8[5];
+        self->m_unk10E8[5] = self->m_unk10E8[4];
+        self->m_unk10E8[4] = self->m_unk10E8[3];
+        self->m_unk10E8[3] = self->m_unk10E8[2];
+        self->m_unk10E8[2] = self->m_unk10E8[1];
+        self->m_unk10E8[1] = temp_a5_4;
         break;
     }
 }
@@ -2090,7 +2092,220 @@ extern "C" int func_0019CEAC(MnuStock *arg0, BedPad *arg1)
     return 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/unk/MnuDiary", func_0019CF48);
+// The stock menu's cursors and list sizes by index (row, have, list), its pad
+// tests and its sprites by number.
+static inline int &stockCursor(MnuStock *self, int no) { return self->m_cursor[no]; }
+static inline int &stockAt(int *cursor, int no) { return cursor[no]; }
+static inline int &stockMax(MnuStock *self, int no) { return self->m_max[no]; }
+static inline unsigned int stockPadRepeat(const BedPad *pad) { return pad->m_repeat; }
+static inline int stockPadOn(const BedPad *pad, int mask) { return pad->m_dpadRepeat & mask; }
+static inline unsigned int stockPadHit(const BedPad *pad) { return pad->m_trigger; }
+
+static inline void stockSprRgba(MnuRpk *rpk, int no, int r, int g, int b, int a)
+{
+    rpk->m_sprTbl[no].m_rgba[0] = r;
+    rpk->m_sprTbl[no].m_rgba[1] = g;
+    rpk->m_sprTbl[no].m_rgba[2] = b;
+    rpk->m_sprTbl[no].m_rgba[3] = a;
+}
+static inline void stockSprType(MnuRpk *rpk, int no, int type) { rpk->m_sprTbl[no].m_type = type; }
+static inline void stockSprFrame(MnuRpk *rpk, int no, int frame)
+{
+    func_0018C4D8(rpk, no, frame);
+    rpk->setSprVis0C(no, 1);
+}
+static inline void stockSprXyz(MnuRpk *rpk, int no, int x, int y, int z)
+{
+    rpk->m_sprTbl[no].m_basePos[0] = x;
+    rpk->m_sprTbl[no].m_basePos[1] = y;
+    rpk->m_sprTbl[no].m_basePos[2] = z;
+}
+// Starts state 4 of a sprite's m_vis10, over some frames.
+static inline void stockSprFadeOut(MnuRpk *rpk, int no, int frames)
+{
+    rpk->m_sprTbl[no].m_vis10 = 4;
+    rpk->m_sprTbl[no].m_time = frames;
+}
+static inline void stockSprPos(MnuRpk *rpk, int no, const MnuFixedVec3 *pos)
+{
+    rpk->m_sprTbl[no].m_basePos[0] = pos->x;
+    rpk->m_sprTbl[no].m_basePos[1] = pos->y;
+    rpk->m_sprTbl[no].m_basePos[2] = pos->z;
+}
+extern int D_002999C0[];
+extern int D_002A2E18[], D_002A2E28[], D_002A2E38[];
+extern float D_002A31C8[], D_002A31D8[], D_002A31E8[], D_002A31F8[];
+extern char D_002F84C0[];               // "spr/sprman.h"
+extern char D_002F84D0[];               // "m_objWorkIndexNo"
+extern "C" void func_002155F4(const char *, int, const char *);
+
+// Keeps a sprite's colour in m_unk48, the start of its flashing.
+static inline void stockSprSave(MnuRpk *rpk, int no)
+{
+    *(MnuColor *)rpk->m_sprTbl[no].m_unk48 = *(MnuColor *)rpk->m_sprTbl[no].m_rgba;
+}
+
+static inline int stockSpr(MnuStock *self, int no) { return self->m_unk10C4[no]; }
+static inline int stockIsNZ(int v) { return v != 0; }
+static inline int stockSprVis(MnuRpk *rpk, int no) { return rpk->m_sprTbl[no].m_vis10; }
+static inline void stockSprCopy(MnuRpk *rpk, int dst, int src)
+{
+    MnuSprElem *objSrc = &rpk->m_sprTbl[src];
+    MnuSprElem *objDst = &rpk->m_sprTbl[dst];
+    *objDst = *objSrc;
+}
+
+// The next of the spare sprites (m_unk4B8..m_unk4BC), round and round.
+static inline int stockSpareSprite(MnuRpk *rpk)
+{
+    int no = rpk->m_unk4C0;
+    if (rpk->m_unk4B8 < 0 && no == 0) {
+        func_002155F4(D_002F84C0, 0x3DA, D_002F84D0);
+    }
+    if (rpk->m_unk4BC <= rpk->m_unk4C0) {
+        rpk->m_unk4C0 = rpk->m_unk4B8;
+    } else {
+        rpk->m_unk4C0++;
+    }
+    return no;
+}
+
+extern "C" int func_0019CF48(MnuStock *self, BedPad *pad)
+{
+    int result = 0;
+    int changed = 0;
+    switch (self->m_unk44) {
+    case 3:
+        break;
+    case 0:
+        stockCursor(self, 1) = 0;
+        stockCursor(self, 3) = 0;
+        for (int i = 0; i < 12; i++) {
+            if (func_0019FB88(self, self->m_haveItems[i]->m_uid, 0x1000000) == 1) {
+                func_0018F1F4(&self->m_rpk, i + 0x4D, 0xA, 0x1E, 0, -1, D_002999B0, D_002999C0);
+                func_0018F1F4(&self->m_rpk, i + 0x59, 0xA, 0x1E, 0, -1, D_002999B0, D_002999C0);
+            } else {
+                func_0018F1F4(&self->m_rpk, i + 0x4D, 0xA, 0x1E, 0, -1, D_002999B0, D_002999A0);
+                func_0018F1F4(&self->m_rpk, i + 0x59, 0xA, 0x1E, 0, -1, D_002999B0, D_002999A0);
+            }
+        }
+        if (self->m_equipIdx != -1) {
+            func_0018F1F4(&self->m_rpk, 0x65, 0xA, 0x1E, 0, -1, D_002999B0, D_002999A0);
+        }
+        if (self->m_findIdx != -1) {
+            func_0018F1F4(&self->m_rpk, 0x66, 0xA, 0x1E, 0, -1, D_002999B0, D_002999A0);
+        }
+        changed = 1;
+        self->m_unk44 = 1;
+        // fall through
+    case 1: {
+        MnuRpk *rpk = &self->m_rpk;
+        stockSprRgba(rpk, 0x2E, 0x80, 0x80, 0x80, 0x28);
+        stockSprRgba(rpk, 0x2F, 0x80, 0x80, 0x80, 0x28);
+        stockSprRgba(rpk, 0x30, 0x80, 0x80, 0x80, 0x28);
+        stockSprRgba(rpk, 0x31, 0x80, 0x80, 0x80, 0x28);
+        stockSprRgba(rpk, 0x32, 0x80, 0x80, 0x80, 0x28);
+        stockSprRgba(rpk, 0x33, 0x80, 0x80, 0x80, 0x28);
+        stockSprRgba(rpk, 0x34, 0x80, 0x80, 0x80, 0x28);
+        changed |= 2;
+        func_0019E010(self, 0);
+        self->m_unk44 = 3;
+        break;
+    }
+    }
+
+    int *cursor = self->m_cursor;
+    int old = stockCursor(self, 0);
+    if (stockPadOn(pad, 0x10)) {
+        changed |= 3;
+        if (old > 0) {
+            func_0017F8FC(&D_007B2580, 1);
+            stockCursor(self, 0)--;
+        } else {
+            func_0017F8FC(&D_007B2580, 3);
+        }
+    } else if (stockPadOn(pad, 0x40)) {
+        changed |= 3;
+        if (old < self->m_max[0] - 1) {
+            func_0017F8FC(&D_007B2580, 1);
+            stockCursor(self, 0)++;
+        } else {
+            func_0017F8FC(&D_007B2580, 3);
+        }
+    } else if ((stockPadOn(pad, 0x80)) || (stockPadOn(pad, 0x20))) {
+        func_0017F8FC(&D_007B2580, 3);
+    } else if ((stockPadHit(pad) >> BEDPAD_BIT_CROSS) & 1) {
+        self->m_unk44 = 0;
+        self->m_unk40 = 1;
+        changed |= 4;
+        func_0017F8FC(&D_007B2580, 4);
+    } else if ((stockPadHit(pad) >> BEDPAD_BIT_CIRCLE) & 1) {
+        result = 1;
+        func_0017F8FC(&D_007B2580, 2);
+    }
+
+    if (changed != 0 && (changed & 7) != 0) {
+        if (changed & 1) {
+            MnuRpk *rpk = &self->m_rpk;
+            cursor[1] = 0;
+            stockAt(cursor, 3) = 0;
+            func_0019B020(self, stockCursor(self, 0));
+            func_0019DBC8(self, self->m_unk10C4[0], 0);
+            func_0019DBC8(self, self->m_unk10C4[1], 1);
+            func_0019DBC8(self, self->m_unk10C4[2], 2);
+            func_0019DBC8(self, self->m_unk10C4[3], 3);
+            func_0019DBC8(self, self->m_unk10C4[4], 4);
+            func_0019DBC8(self, self->m_unk10C4[5], 5);
+            func_0019DBC8(self, self->m_unk10C4[6], 6);
+            func_0019DBC8(self, self->m_unk10C4[7], 7);
+            func_0019DBC8(self, self->m_unk10C4[8], 8);
+            func_0019DCBC(self, self->m_unk10C4[0] + 9, 0, 0);
+            func_0019DCBC(self, self->m_unk10C4[1] + 9, 1, 1);
+            func_0019DCBC(self, self->m_unk10C4[2] + 9, 2, 2);
+            func_0019DCBC(self, self->m_unk10C4[3] + 9, 3, 3);
+            func_0019DCBC(self, self->m_unk10C4[4] + 9, 4, 4);
+            func_0019DCBC(self, self->m_unk10C4[5] + 9, 5, 5);
+            func_0019DCBC(self, self->m_unk10C4[6] + 9, 6, 6);
+            func_0019DCBC(self, self->m_unk10C4[7] + 9, 7, 7);
+            func_0019DCBC(self, self->m_unk10C4[8] + 9, 8, 8);
+            stockSprRgba(rpk, self->m_unk10C4[0], 0x80, 0x80, 0x80, 0x28);
+            stockSprRgba(rpk, self->m_unk10C4[1], 0x80, 0x80, 0x80, 0x28);
+            stockSprRgba(rpk, self->m_unk10C4[2], 0x80, 0x80, 0x80, 0x28);
+            stockSprRgba(rpk, self->m_unk10C4[3], 0x80, 0x80, 0x80, 0x28);
+            stockSprRgba(rpk, self->m_unk10C4[4], 0x80, 0x80, 0x80, 0x28);
+            stockSprRgba(rpk, self->m_unk10C4[5], 0x80, 0x80, 0x80, 0x28);
+            stockSprRgba(rpk, self->m_unk10C4[6], 0x80, 0x80, 0x80, 0x28);
+            stockSprRgba(rpk, self->m_unk10C4[7], 0x80, 0x80, 0x80, 0x28);
+            stockSprRgba(rpk, self->m_unk10C4[8], 0x80, 0x80, 0x80, 0x28);
+            stockSprRgba(rpk, self->m_unk10E8[0], 0x80, 0x80, 0x80, 0x28);
+            stockSprRgba(rpk, self->m_unk10E8[1], 0x80, 0x80, 0x80, 0x28);
+            stockSprRgba(rpk, self->m_unk10E8[2], 0x80, 0x80, 0x80, 0x28);
+            stockSprRgba(rpk, self->m_unk10E8[3], 0x80, 0x80, 0x80, 0x28);
+            stockSprRgba(rpk, self->m_unk10E8[4], 0x80, 0x80, 0x80, 0x28);
+            stockSprRgba(rpk, self->m_unk10E8[5], 0x80, 0x80, 0x80, 0x28);
+            stockSprRgba(rpk, self->m_unk10E8[6], 0x80, 0x80, 0x80, 0x28);
+            stockSprRgba(rpk, self->m_unk10E8[7], 0x80, 0x80, 0x80, 0x28);
+            stockSprRgba(rpk, self->m_unk10E8[8], 0x80, 0x80, 0x80, 0x28);
+            func_0018C448(rpk, 0x22, (MnuSpriteTrack *)func_0019AF08((int)self, self->m_stockItems[stockAt(cursor, 3)]->m_uid));
+            rpk->m_sprTbl[0x22].m_iconId = func_0019AF34(self, self->m_stockItems[stockAt(cursor, 3)]->m_uid);
+            stockSprFrame(rpk, 0x22, 0);
+        }
+        if (changed & 2) {
+            MnuRpk *rpk = &self->m_rpk;
+            stockSprFrame(rpk, old + 0x2E, 0);
+            stockSprRgba(rpk, old + 0x2E, 0x80, 0x80, 0x80, 0x28);
+            func_0018C4D8(rpk, stockCursor(self, 0) + 0x2E, 1);
+            rpk->setSprVis0C(stockCursor(self, 0) + 0x2E, 1);
+            stockSprRgba(rpk, stockCursor(self, 0) + 0x2E, 0x80, 0x80, 0x80, 0x80);
+        }
+        if (changed & 4) {
+            MnuRpk *rpk = &self->m_rpk;
+            func_0018C4D8(rpk, stockCursor(self, 0) + 0x2E, 0);
+            rpk->setSprVis0C(stockCursor(self, 0) + 0x2E, 1);
+        }
+    }
+    return result;
+}
 
 extern "C" void func_0019DBC8(MnuStock *arg0, int arg1, int arg2)
 {
@@ -2333,7 +2548,272 @@ extern "C" int func_0019E43C(int arg0, int arg1, int arg2)
 }
 
 
-INCLUDE_ASM("asm/nonmatchings/unk/MnuDiary", func_0019E474);
+extern "C" int func_0019E474(MnuStock *self, BedPad *pad)
+{
+    int row = 1;
+    int have = 2;
+    int list = 3;
+    int changed = 0;
+    switch (self->m_unk44) {
+    case 3:
+        break;
+    case 0: {
+        self->m_unk44 = 3;
+        stockMax(self, row) = 8;
+        stockMax(self, list) = self->m_listCount;
+        for (int i = 0; i < 9; i++) {
+            stockSprRgba(&self->m_rpk, self->m_unk10C4[i], 0x80, 0x80, 0x80, 0x28);
+            stockSprType(&self->m_rpk, self->m_unk10C4[i], 0);
+            stockSprRgba(&self->m_rpk, self->m_unk10E8[i], 0x80, 0x80, 0x80, 0x28);
+            stockSprType(&self->m_rpk, self->m_unk10E8[i], 0);
+        }
+        stockSprSave(&self->m_rpk, self->m_unk10C4[stockCursor(self, row)]);
+        func_0018D7EC(&self->m_rpk, self->m_unk10C4[stockCursor(self, row)], 0x100, 0xA, D_002A2E28, D_002A2E38);
+        stockSprSave(&self->m_rpk, self->m_unk10E8[stockCursor(self, row)]);
+        func_0018D7EC(&self->m_rpk, self->m_unk10E8[stockCursor(self, row)], 0x100, 0xA, D_002A2E28, D_002A2E38);
+        changed = 1;
+        stockSprFrame(&self->m_rpk, 0x22, 1);
+        break;
+    }
+    case 4:
+        stockSprFrame(&self->m_rpk, 0x22, 0);
+        break;
+    }
+
+    int old = stockCursor(self, row);
+    int *cursor = self->m_cursor;
+    if (self->m_unk44 == 3) {
+        if (stockPadOn(pad, 0x10)) {
+            if (stockMax(self, row) < stockMax(self, list)) {
+                if (stockCursor(self, list) > 0) {
+                    func_0017F8FC(&D_007B2580, 1);
+                    changed |= 1;
+                    if (stockCursor(self, row) == 0) {
+                        func_0019C630(self, 1);
+                        old = 1;
+                        if (stockCursor(self, row) == 0) {
+                            func_0019DBC8(self, self->m_unk10C4[0], 0);
+                            func_0019DCBC(self, self->m_unk10C4[stockCursor(self, row)] + 9, stockCursor(self, row), stockCursor(self, row));
+                            func_0019DBC8(self, self->m_unk10C4[1], stockCursor(self, list));
+                            func_0019DCBC(self, self->m_unk10C4[1] + 9, 1, stockCursor(self, list));
+                            stockCursor(self, list)--;
+                        } else {
+                            stockCursor(self, list)--;
+                            func_0019DBC8(self, self->m_unk10C4[stockCursor(self, row)], stockCursor(self, list));
+                            func_0019DCBC(self, self->m_unk10C4[stockCursor(self, row)] + 9, stockCursor(self, row), stockCursor(self, list));
+                        }
+                    } else {
+                        stockCursor(self, list)--;
+                        stockCursor(self, row)--;
+                    }
+                    func_0018C4D8(&self->m_rpk, 0x35, 1);
+                } else {
+                    func_0017F8FC(&D_007B2580, 3);
+                }
+            } else if (stockCursor(self, list) > 0) {
+                func_0017F8FC(&D_007B2580, 1);
+                changed |= 1;
+                stockCursor(self, list)--;
+                stockCursor(self, row)--;
+            } else {
+                func_0017F8FC(&D_007B2580, 3);
+            }
+        } else if (stockPadOn(pad, 0x40)) {
+            if (stockMax(self, row) < stockMax(self, list)) {
+                if (stockCursor(self, list) < stockMax(self, list) - 1) {
+                    func_0017F8FC(&D_007B2580, 1);
+                    changed |= 1;
+                    stockCursor(self, list)++;
+                    if (stockCursor(self, row) < stockMax(self, row) - 1) {
+                        stockCursor(self, row)++;
+                    } else {
+                        func_0019C630(self, 0);
+                        old = 6;
+                        func_0019DBC8(self, self->m_unk10C4[stockCursor(self, row)], stockCursor(self, list));
+                        func_0019DCBC(self, self->m_unk10C4[stockCursor(self, row)] + 9, stockCursor(self, row), stockCursor(self, list));
+                    }
+                    func_0018C4D8(&self->m_rpk, 0x36, 1);
+                } else {
+                    func_0017F8FC(&D_007B2580, 3);
+                }
+            } else if (stockCursor(self, list) < stockMax(self, list) - 1) {
+                func_0017F8FC(&D_007B2580, 1);
+                changed |= 1;
+                stockCursor(self, list)++;
+                stockCursor(self, row)++;
+            } else {
+                func_0017F8FC(&D_007B2580, 3);
+            }
+        } else if (stockPadOn(pad, 0x80)) {
+            func_0017F8FC(&D_007B2580, 3);
+        } else if (stockPadOn(pad, 0x20)) {
+            func_0017F8FC(&D_007B2580, 3);
+        } else if ((stockPadRepeat(pad) >> BEDPAD_BIT_L1) & 1) {
+            if (stockMax(self, row) < stockMax(self, list)) {
+                func_0017F8FC(&D_007B2580, 1);
+                int top;
+                if (stockCursor(self, list) < stockMax(self, row)) {
+                    top = stockCursor(self, list) - stockCursor(self, row);
+                } else if (stockCursor(self, row) == 0) {
+                    top = stockCursor(self, list);
+                } else {
+                    top = stockCursor(self, list) - stockCursor(self, row) + 1;
+                }
+                if (top != 0) {
+                    MnuRpk *rpk = &self->m_rpk;
+                    func_0018C4D8(rpk, 0x35, 1);
+                    changed |= 1;
+                    int next = top - stockMax(self, row) + 2;
+                    if (next < 2) {
+                        next = 0;
+                    }
+                    stockAt(cursor, list) = next;
+                    old = stockAt(cursor, row);
+                    stockAt(cursor, row) = 0;
+                    for (int i = 0; i < stockMax(self, row); i++) {
+                        stockSprRgba(rpk, self->m_unk10C4[i], 0x80, 0x80, 0x80, 0x28);
+                        stockSprSave(rpk, self->m_unk10C4[i]);
+                        stockSprRgba(rpk, self->m_unk10E8[i], 0x80, 0x80, 0x80, 0x28);
+                        stockSprSave(rpk, self->m_unk10E8[i]);
+                        if (i == 0) {
+                            func_0019DBC8(self, stockSpr(self, i), stockAt(cursor, row));
+                            func_0019DCBC(self, stockSpr(self, i) + 9, i, stockAt(cursor, row));
+                        } else {
+                            func_0019DBC8(self, stockSpr(self, i), stockAt(cursor, list) + i);
+                            func_0019DCBC(self, stockSpr(self, i) + 9, i, stockAt(cursor, list) + i);
+                        }
+                    }
+                }
+            }
+        } else if ((stockPadRepeat(pad) >> BEDPAD_BIT_R1) & 1) {
+            if (stockMax(self, row) < stockMax(self, list)) {
+                if (stockAt(cursor, list) + (stockMax(self, row) - stockAt(cursor, row)) < stockMax(self, list)) {
+                    func_0017F8FC(&D_007B2580, 1);
+                    int top;
+                    if (stockAt(cursor, list) < stockMax(self, row)) {
+                        top = stockAt(cursor, list) + (stockMax(self, row) - stockAt(cursor, row));
+                    } else {
+                        top = stockAt(cursor, list) + (stockMax(self, row) - stockAt(cursor, row)) - 1;
+                    }
+                    if (top < stockMax(self, list)) {
+                        MnuRpk *rpk = &self->m_rpk;
+                        func_0018C4D8(rpk, 0x36, 1);
+                        changed |= 1;
+                        int last = top + stockMax(self, row) - 2;
+                        if (last >= stockMax(self, list)) {
+                            top = stockMax(self, list) - stockMax(self, row) + 1;
+                            last = stockMax(self, list) - 1;
+                        }
+                        stockAt(cursor, list) = top;
+                        old = stockAt(cursor, row);
+                        stockAt(cursor, row) = 0;
+                        for (int i = 0; i < stockMax(self, row); i++) {
+                            stockSprRgba(rpk, self->m_unk10C4[i], 0x80, 0x80, 0x80, 0x28);
+                            stockSprSave(rpk, self->m_unk10C4[i]);
+                            stockSprRgba(rpk, self->m_unk10E8[i], 0x80, 0x80, 0x80, 0x28);
+                            stockSprSave(rpk, self->m_unk10E8[i]);
+                            if (i == 0) {
+                                func_0019DBC8(self, stockSpr(self, i), stockAt(cursor, row));
+                                func_0019DCBC(self, stockSpr(self, i) + 9, i, stockAt(cursor, row));
+                            } else {
+                                func_0019DBC8(self, stockSpr(self, i), stockAt(cursor, list) + i - 1);
+                                func_0019DCBC(self, stockSpr(self, i) + 9, i, stockAt(cursor, list) + i - 1);
+                            }
+                        }
+                        stockCursor(self, list) = last;
+                        stockCursor(self, row) = stockMax(self, row) - 1;
+                    }
+                }
+            }
+        } else if ((stockPadHit(pad) >> BEDPAD_BIT_TRIANGLE) & 1) {
+            // nothing
+        } else if ((stockPadHit(pad) >> BEDPAD_BIT_CROSS) & 1) {
+            MnuRpk *rpk = &self->m_rpk;
+            if (self->m_unk54 == 3) {
+                self->m_unk40 = 2;
+                self->m_unk54 = 1;
+                self->m_unk44 = 0;
+                stockSprType(rpk, self->m_unk10C4[stockAt(cursor, row)], 0);
+                stockSprRgba(rpk, self->m_unk10C4[stockAt(cursor, row)], 0x80, 0x80, 0x80, 0x80);
+                stockSprType(rpk, self->m_unk10E8[stockAt(cursor, row)], 0);
+                stockSprRgba(rpk, self->m_unk10E8[stockAt(cursor, row)], 0x80, 0x80, 0x80, 0x80);
+                stockSprFrame(rpk, 0x22, 0);
+                func_0017F8FC(&D_007B2580, 4);
+            } else {
+                changed |= 2;
+                self->m_unk1554 = stockSpareSprite(rpk);
+                stockSprCopy(rpk, self->m_unk1554, 0x22);
+                func_0018CFF0(rpk, self->m_unk1554, 5, D_002A31C8, D_002A31D8);
+                stockSprFadeOut(rpk, self->m_unk1554, 5);
+                func_0018D7EC(rpk, self->m_unk1554, 2, 5, D_002A2E38, D_002A2E18);
+                stockSprType(rpk, self->m_unk10C4[stockAt(cursor, row)], 0);
+                stockSprRgba(rpk, self->m_unk10C4[stockAt(cursor, row)], 0x80, 0x80, 0x80, 0x28);
+                stockSprType(rpk, self->m_unk10E8[stockAt(cursor, row)], 0);
+                stockSprRgba(rpk, self->m_unk10E8[stockAt(cursor, row)], 0x80, 0x80, 0x80, 0x28);
+                if (stockAt(cursor, row) == 0) {
+                    func_0019BEB0(self, stockAt(cursor, have), 0);
+                    func_0018C448(rpk, 0x22, (MnuSpriteTrack *)func_0019AF08((int)self, self->m_stockItems[0]->m_uid));
+                    rpk->m_sprTbl[0x22].m_iconId = func_0019AF34(self, self->m_stockItems[0]->m_uid);
+                } else {
+                    func_0019BEB0(self, stockAt(cursor, have), stockAt(cursor, list));
+                    func_0018C448(rpk, 0x22, (MnuSpriteTrack *)func_0019AF08((int)self, self->m_stockItems[stockAt(cursor, list)]->m_uid));
+                    rpk->m_sprTbl[0x22].m_iconId = func_0019AF34(self, self->m_stockItems[stockAt(cursor, list)]->m_uid);
+                }
+                self->m_unk54 = 3;
+                self->m_unk40 = 2;
+                self->m_unk44 = 0;
+                stockSprFrame(rpk, 0x22, 0);
+                func_0017F8FC(&D_007B2580, 4);
+            }
+        } else if ((stockPadHit(pad) >> BEDPAD_BIT_CIRCLE) & 1) {
+            MnuRpk *rpk = &self->m_rpk;
+            func_0017F8FC(&D_007B2580, 2);
+            self->m_unk40 = 0;
+            self->m_unk44 = 1;
+            stockSprType(rpk, self->m_unk10C4[stockAt(cursor, row)], 0);
+            stockSprRgba(rpk, self->m_unk10C4[stockAt(cursor, row)], 0x80, 0x80, 0x80, 0x28);
+            stockSprType(rpk, self->m_unk10E8[stockAt(cursor, row)], 0);
+            stockSprRgba(rpk, self->m_unk10E8[stockAt(cursor, row)], 0x80, 0x80, 0x80, 0x28);
+            stockSprFrame(rpk, 0x22, 0);
+        }
+    }
+
+    if (changed != 0 && (changed & 3) != 0 && (changed & 1) != 0) {
+        for (int i = 0; i < self->m_max[row]; i++) {
+            stockSprRgba(&self->m_rpk, self->m_unk10C4[i], 0x80, 0x80, 0x80, 0x28);
+            stockSprType(&self->m_rpk, self->m_unk10C4[old], 0);
+            stockSprRgba(&self->m_rpk, self->m_unk10E8[i], 0x80, 0x80, 0x80, 0x28);
+            stockSprType(&self->m_rpk, self->m_unk10E8[old], 0);
+        }
+        MnuRpk *rpk = &self->m_rpk;
+        stockSprSave(rpk, self->m_unk10C4[stockCursor(self, row)]);
+        func_0018D7EC(rpk, self->m_unk10C4[stockCursor(self, row)], 0x100, 0xA, D_002A2E38, D_002A2E28);
+        stockSprSave(rpk, self->m_unk10E8[stockCursor(self, row)]);
+        func_0018D7EC(rpk, self->m_unk10E8[stockCursor(self, row)], 0x100, 0xA, D_002A2E38, D_002A2E28);
+        if (stockCursor(self, row) == 0) {
+            func_0019E010(self, self->m_stockItems[0]);
+            func_0018C448(rpk, 0x22, (MnuSpriteTrack *)func_0019AF08((int)self, self->m_stockItems[stockCursor(self, row)]->m_uid));
+            rpk->m_sprTbl[0x22].m_iconId = func_0019AF34(self, self->m_stockItems[stockCursor(self, row)]->m_uid);
+        } else {
+            func_0019E010(self, self->m_stockItems[stockCursor(self, list)]);
+            func_0018C448(rpk, 0x22, (MnuSpriteTrack *)func_0019AF08((int)self, self->m_stockItems[stockCursor(self, list)]->m_uid));
+            rpk->m_sprTbl[0x22].m_iconId = func_0019AF34(self, self->m_stockItems[stockCursor(self, list)]->m_uid);
+        }
+        func_0018C4D8(rpk, 0x22, 1);
+        rpk->setSprVis0C(0x22, 1);
+        rpk->setSprVis10(0x22, 1);
+        int *cursor = self->m_cursor;
+        stockSprXyz(rpk, 0x22, D_002A3150[stockAt(cursor, row)].x, D_002A3150[stockAt(cursor, row)].y, D_002A3150[stockAt(cursor, row)].z);
+        rpk->m_sprTbl[0x37].m_basePos[1] = func_0019E43C((int)self, stockAt(cursor, list), stockMax(self, list)) * 0x10;
+        if (func_0019AFB0(self, 0) == 0) {
+ if (stockIsNZ(rpk->m_sprTbl[0x35].m_vis10)) {func_0018F41C(rpk, 0x35, 0xA);}
+ } else if (!stockIsNZ(rpk->m_sprTbl[0x35].m_vis10)) {func_0018F1F4(rpk, 0x35, 0xA, 0xA, 0, -1, D_002999B0, D_002999A0);}
+        if (func_0019AFB0(self, 1) == 0) {
+ if (stockIsNZ(stockSprVis(&self->m_rpk, 0x36))) {func_0018F41C(rpk, 0x36, 0xA);}
+ } else if (!stockIsNZ(stockSprVis(&self->m_rpk, 0x36))) {func_0018F1F4(rpk, 0x36, 0xA, 0xA, 0, -1, D_002999B0, D_002999A0);}
+    }
+    return 0;
+}
 
 extern "C" void func_0019FADC(MnuStock *arg0, int arg1)
 {
@@ -2357,7 +2837,172 @@ extern "C" int func_0019FB88(MnuStock *self, int uid, int arg2)
     return ret;
 }
 
-INCLUDE_ASM("asm/nonmatchings/unk/MnuDiary", func_0019FBC8);
+extern "C" int func_0019FBC8(MnuStock *self, BedPad *pad)
+{
+    int result = 0;
+    int changed = 0;
+    int row = 1;
+    int have = 2;
+    int list = 3;
+    switch (self->m_unk44) {
+    case 3:
+        break;
+    case 0:
+        self->m_unk44 = 3;
+        self->m_max[2] = 0xC;
+        func_0018D7EC(&self->m_rpk, 0x67, 0x100, 0xA, D_002A2E28, D_002A2E38);
+        changed = 1;
+        break;
+    case 4:
+        if (self->m_unk1578 <= 0) {
+            self->m_unk44 = 5;
+        } else {
+            self->m_unk1578--;
+        }
+        break;
+    case 5: {
+        MnuRpk *rpk = &self->m_rpk;
+        rpk->setSprVis10(self->m_unk10C4[stockCursor(self, row)], 1);
+        func_0018D7EC(rpk, self->m_unk10C4[stockCursor(self, row)], 0x100, 0xA, D_002A2E28, D_002A2E38);
+        if (stockCursor(self, row) == 0) {
+            func_0019BEB0(self, stockCursor(self, have), 0);
+            func_0018C448(rpk, 0x22, (MnuSpriteTrack *)func_0019AF08((int)self, self->m_stockItems[0]->m_uid));
+            rpk->m_sprTbl[0x22].m_iconId = func_0019AF34(self, self->m_stockItems[0]->m_uid);
+            func_0018F1F4(rpk, 0x22, 1, 0xA, -1, -1, D_002A2E28, D_002A2E38);
+        } else {
+            func_0019BEB0(self, stockCursor(self, have), stockCursor(self, list));
+            func_0018C448(rpk, 0x22, (MnuSpriteTrack *)func_0019AF08((int)self, self->m_stockItems[stockCursor(self, list)]->m_uid));
+            rpk->m_sprTbl[0x22].m_iconId = func_0019AF34(self, self->m_stockItems[stockCursor(self, list)]->m_uid);
+            func_0018F1F4(rpk, 0x22, 1, 0xA, -1, -1, D_002A2E28, D_002A2E38);
+        }
+        self->m_unk54 = 3;
+        self->m_unk40 = 1;
+        self->m_unk44 = 0;
+        break;
+    }
+    }
+
+    int *cursor = self->m_cursor;
+    int old = stockCursor(self, have);
+    if (self->m_unk44 == 3) {
+        if (stockPadOn(pad, 0x10)) {
+            func_0017F8FC(&D_007B2580, 1);
+            changed |= 1;
+            if (stockCursor(self, have) >= 4) {
+                stockCursor(self, have) -= 4;
+            } else {
+                stockCursor(self, have) = self->m_max[2] + stockCursor(self, have) - 4;
+            }
+        } else if (stockPadOn(pad, 0x40)) {
+            func_0017F8FC(&D_007B2580, 1);
+            changed |= 1;
+            if (stockCursor(self, have) < self->m_max[2] - 4) {
+                stockCursor(self, have) += 4;
+            } else {
+                stockCursor(self, have) -= 8;
+            }
+        } else if (stockPadOn(pad, 0x80)) {
+            func_0017F8FC(&D_007B2580, 1);
+            if ((stockCursor(self, have) & 3) == 0) {
+                if (self->m_unk54 == 3) {
+                    MnuRpk *rpk = &self->m_rpk;
+                    self->m_unk44 = 0;
+                    self->m_unk40 = 1;
+                    changed |= 2;
+                    func_0018C4D8(rpk, stockCursor(self, have) + 0x4D, 0);
+                    rpk->setSprVis10(0x67, 0);
+                } else {
+                    stockCursor(self, have) += 3;
+                    changed |= 1;
+                }
+            } else {
+                stockCursor(self, have)--;
+                changed |= 1;
+            }
+        } else if (stockPadOn(pad, 0x20)) {
+            func_0017F8FC(&D_007B2580, 1);
+            if (stockCursor(self, have) % 4 == 3) {
+                if (self->m_unk54 == 3) {
+                    MnuRpk *rpk = &self->m_rpk;
+                    self->m_unk40 = 0;
+                    self->m_unk44 = 1;
+                    changed |= 2;
+                    func_0018C4D8(rpk, stockCursor(self, have) + 0x4D, 0);
+                    rpk->setSprVis10(0x67, 0);
+                } else {
+                    stockCursor(self, have) -= 3;
+                    changed |= 1;
+                }
+            } else {
+                stockCursor(self, have)++;
+                changed |= 1;
+            }
+        } else if ((stockPadHit(pad) >> BEDPAD_BIT_CROSS) & 1) {
+            if (old == self->m_equipIdx || old == self->m_findIdx) {
+                func_0017F8FC(&D_007B2580, 3);
+            } else if (self->m_stockItems[stockCursor(self, list)]->m_uid == 0xA00 && self->m_haveItems[old]->m_uid == 0xA00) {
+                func_0017F8FC(&D_007B2580, 3);
+            } else if (func_0019FB88(self, self->m_haveItems[stockAt(cursor, 2)]->m_uid, 0x1000000) != 1) {
+                if (self->m_unk54 == 3) {
+                    self->m_unk40 = 1;
+                    self->m_unk54 = 2;
+                    self->m_unk44 = 0;
+                } else {
+                    MnuRpk *rpk = &self->m_rpk;
+                    self->m_unk44 = 4;
+                    self->m_unk1578 = 0xA;
+                    self->m_unk1554 = stockSpareSprite(rpk);
+                    stockSprCopy(rpk, self->m_unk1554, 0x22);
+                    rpk->setSprVis10(0x22, 0);
+                    func_0018CFF0(rpk, self->m_unk1554, 5, D_002A31C8, D_002A31D8);
+                    func_0018F41C(rpk, self->m_unk1554, 5);
+                    self->m_unk1554 = stockSpareSprite(rpk);
+                    stockSprCopy(rpk, self->m_unk1554, stockAt(cursor, 2) + 0x4D);
+                    rpk->setSprVis10(stockAt(cursor, 2) + 0x4D, 0);
+                    func_0018CFF0(rpk, self->m_unk1554, 5, D_002A31E8, D_002A31F8);
+                    func_0018F41C(rpk, self->m_unk1554, 5);
+                    func_0018F41C(rpk, stockAt(cursor, 2) + 0x59, 5);
+                    func_0018F41C(rpk, self->m_unk10C4[stockAt(cursor, row)], 2);
+                    func_0018D7EC(rpk, self->m_unk10E8[stockAt(cursor, row)], 3, 2, D_002999B0, D_00299990);
+                    func_0018C4D8(rpk, stockAt(cursor, 2) + 0x4D, 0);
+                }
+                func_0018D7EC(&self->m_rpk, 0x67, 3, 0xA, D_002999B0, D_00299990);
+                func_0017F8FC(&D_007B2580, 4);
+            } else {
+                func_0017F8FC(&D_007B2580, 3);
+            }
+        } else if ((stockPadHit(pad) >> BEDPAD_BIT_CIRCLE) & 1) {
+            if (self->m_unk54 == 3) {
+                result = 1;
+                func_0017F8FC(&D_007B2580, 2);
+            } else {
+                MnuRpk *rpk = &self->m_rpk;
+                self->m_unk54 = 3;
+                self->m_unk40 = 1;
+                self->m_unk44 = 0;
+                func_0018D7EC(rpk, 0x67, 3, 0xA, D_002999B0, D_00299990);
+                changed |= 2;
+                func_0018C4D8(rpk, stockCursor(self, have) + 0x4D, 0);
+                func_0017F8FC(&D_007B2580, 2);
+            }
+        }
+    }
+
+    if (changed != 0 && (changed & 1) != 0) {
+        MnuRpk *rpk = &self->m_rpk;
+        stockSprFrame(rpk, old + 0x4D, 0);
+        int *cursor = self->m_cursor;
+        if (stockCursor(self, have) != self->m_equipIdx && stockCursor(self, have) != self->m_findIdx) {
+            func_0018C4D8(rpk, stockCursor(self, have) + 0x4D, 1);
+            rpk->setSprVis0C(stockCursor(self, have) + 0x4D, 1);
+        }
+        rpk->setSprVis10(0x67, 1);
+        stockSprFrame(rpk, 0x67, 1);
+        stockSprPos(rpk, 0x67, &D_002A3208[stockAt(cursor, have)]);
+        func_0019E010(self, self->m_haveItems[stockAt(cursor, have)]);
+    }
+    return result;
+}
 
 INCLUDE_RODATA("asm/nonmatchings/unk/MnuDiary", D_002F84A8);
 

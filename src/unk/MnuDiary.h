@@ -89,8 +89,7 @@ struct MnuStock {
     MagSystem *m_magSys;                // +0x10BC
     int m_renderCtx;                    // +0x10C0
     int m_unk10C4[9];                   // +0x10C4..+0x10E7
-    int m_unk10E8;                      // +0x10E8
-    int m_unk10EC[8];                   // +0x10EC..+0x110B
+    int m_unk10E8[9];                   // +0x10E8..+0x110B
     int m_scene;                        // +0x110C (set by MagLifeMenuStock)
     GamItem *m_stockItems[0x100];       // +0x1110..+0x150F
     GamItem *m_haveItems[0xC];          // +0x1510..+0x153F
@@ -99,7 +98,8 @@ struct MnuStock {
     int m_unk1548;                      // +0x1548
     int m_equipIdx;                     // +0x154C
     int m_findIdx;                      // +0x1550
-    int m_pad1554[3];                   // +0x1554
+    int m_unk1554;                      // +0x1554: the spare sprite of the running animation
+    int m_pad1558[2];                   // +0x1558
     int m_flg4;                         // +0x1560
     int m_flg2A;                        // +0x1564
     int m_flg1A;                        // +0x1568
