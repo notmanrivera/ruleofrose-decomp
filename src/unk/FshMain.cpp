@@ -1178,11 +1178,9 @@ int FshOutStared::exec()
         self->m_owner->m_turnTask->m_active = 0;
         stat = (ACHRstat *)self->m_objStat;
         sel = 0x63;
-        if (__builtin_expect(stat->m_damageFlg[0] & 8, 0)) {
-            if (stat->m_damageFlg[0] & 0x10) {
-                sel = 0x1A;
-                goto play;
-            }
+        if (stat->hasDamageFlag(8) && stat->hasDamageFlag(0x10)) {
+            sel = 0x1A;
+            goto play;
         }
         sel = (func_0010423C(0, sel) < 0x1E) ? 0x19 : 0x2E;
     play:
