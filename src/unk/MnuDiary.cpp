@@ -1405,27 +1405,23 @@ extern "C" int func_0019AF34(MnuStock *arg0, int arg1)
     return (temp_v0 >= 0x24F) ? 0x6D : temp_v0;
 }
 
-// NON_MATCHING: 11/28 differ, 12 edits
-#ifdef NON_MATCHING
+// Whether the list can scroll up (dir 0) or down (dir 1); 8 rows are shown
 extern "C" int func_0019AFB0(MnuStock *self, int dir)
 {
-    register MnuStock *stock PS2_REG("$6") = self;
-    register int count PS2_REG("$7") = stock->m_stockCount;
-
-    if (count < 8) {
+    int menu = 1;
+    int scroll = 3;
+    if (self->m_max[scroll] < 8) {
         return 0;
     }
     switch (dir) {
     case 0:
-        if (stock->m_cursor[1] != stock->m_cursor[3]) {
+        if (self->m_cursor[menu] != self->m_cursor[scroll]) {
             return 1;
         }
         break;
     case 1: {
-        register int spaces PS2_REG("$4") = 7 - stock->m_cursor[1];
-        int start = stock->m_cursor[3];
-        register int last PS2_REG("$5") = count - 1;
-        if (start + spaces < last) {
+        int n = 7;
+        if (self->m_cursor[scroll] + (n - self->m_cursor[menu]) < self->m_max[scroll] - 1) {
             return 1;
         }
         break;
@@ -1433,11 +1429,8 @@ extern "C" int func_0019AFB0(MnuStock *self, int dir)
     }
     return 0;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/unk/MnuDiary", func_0019AFB0);
-#endif
 
-// NON_MATCHING: 37/217 differ, 5 relocs differ, 33 edits
+// NON_MATCHING: 13 edits (register order of the strings, last sprite test)
 #ifdef NON_MATCHING
 extern GamUnq200 D_002A4300 __attribute__((aligned(8)));
 extern GamItem D_002A42F0;
@@ -1458,15 +1451,17 @@ extern "C" void func_0019B020(MnuStock *self, int arg1)
     it = D_007812C0.getItemStockPtr()->begin();
     end = D_007812C0.getItemStockPtr()->end();
     int count = 1;
+    int menu = 1;
+    int scroll = 3;
 
     typedef GamUnq200 GamUnq200A8 __attribute__((aligned(8)));
     GamUnq200A8 *unq = (GamUnq200A8 *)&D_002A4300;
     strcpy(unq->m_common.m_nameEng, "Item Change");
     strcpy(unq->m_common.m_nameJpn, "----------------");
-    __builtin_memcpy(&unq->m_unkB4[3], D_002F8470, 29);
+    strcpy((char *)&unq->m_unkB4[3], "\x83\x41\x83\x43\x83\x65\x83\x80\x97\x93\x82\xA9\x82\xE7\xBD\xC4\xAF\xB8\x82\xD6\x88\xDA\x93\xAE\x82\xB7\x82\xE9");
 
-    D_002A42F0.m_uid = 0xA00;
     D_002A42F0.m_unq = (int)unq;
+    D_002A42F0.m_uid = 0xA00;
     D_002A42F0.m_oid = 0;
 
     self->m_stockItems[0] = &D_002A42F0;
@@ -1492,36 +1487,28 @@ extern "C" void func_0019B020(MnuStock *self, int arg1)
         }
     }
 
-    int *stockCount = &self->m_stockCount;
     self->m_listCount = count;
-    *stockCount = count;
+    self->m_max[scroll] = count;
 
-    int *max = &self->m_max[1];
-    int *cur = &self->m_cursor[1];
-    int *cursor = self->m_cursor;
-    if (*max <= *cur) {
-        *cur = 0;
+    if (self->m_max[menu] <= self->m_cursor[menu]) {
+        self->m_cursor[menu] = 0;
     }
-    int *start = &self->m_cursor[3];
-    if ((*start - *cur) < 0) {
-        *start = *cur;
+    if (self->m_cursor[scroll] - self->m_cursor[menu] < 0) {
+        self->m_cursor[scroll] = self->m_cursor[menu];
     }
-    int endIdx = (*start - *cur) + *max - 1;
-    int curVal = *cur;
-    int maxVal = *max;
-    int countVal = *stockCount;
-    if (maxVal >= countVal) {
-        *start = curVal;
-        if (*stockCount <= *cur) {
-            *cur = *stockCount - 1;
-            *start = *stockCount - 1;
+    int endIdx = self->m_cursor[scroll] - self->m_cursor[menu] + self->m_max[menu] - 1;
+    if (self->m_max[menu] >= self->m_max[scroll]) {
+        self->m_cursor[scroll] = self->m_cursor[menu];
+        if (self->m_max[scroll] <= self->m_cursor[menu]) {
+            self->m_cursor[menu] = self->m_max[scroll] - 1;
+            self->m_cursor[scroll] = self->m_max[scroll] - 1;
         }
-    } else if (endIdx >= countVal) {
-        *start = countVal + (curVal - maxVal);
+    } else if (endIdx >= self->m_max[scroll]) {
+        self->m_cursor[scroll] = self->m_max[scroll] + (self->m_cursor[menu] - self->m_max[menu]);
     }
 
     MnuRpk *rpk = &self->m_rpk;
-    rpk->m_sprTbl[0x37].m_basePos[1] = func_0019E43C((int)self, cursor[3], self->m_stockCount) * 0x10;
+    rpk->m_sprTbl[0x37].m_basePos[1] = func_0019E43C((int)self, self->m_cursor[scroll], self->m_max[scroll]) * 0x10;
 
     if (func_0019AFB0(self, 0) == 0) {
         if (diaryIsNZ(rpk->m_sprTbl[0x35].m_vis10)) {
@@ -1755,7 +1742,7 @@ extern "C" void func_0019BD6C(MnuStock *self)
     int index = 0;
     if (cursor == 0) {
         index = self->m_cursor[3];
-    } else if (self->m_stockCount >= self->m_max[page]) {
+    } else if (self->m_max[3] >= self->m_max[page]) {
         int *first = &self->m_cursor[3];
         index = *first - cursor;
         if (index < 0) {

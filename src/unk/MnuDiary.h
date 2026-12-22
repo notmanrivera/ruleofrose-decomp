@@ -78,9 +78,7 @@ struct MnuStockCursor {
 struct MnuStock {
     int m_open;                         // +0x0000
     int m_cursor[7];                    // +0x0004..+0x001F ([0]=+0x04,[1]=+0x08,[2]=+0x0C,[3]=+0x10)
-    int m_max[3];                       // +0x0020..+0x002B (7, 8, 2)
-    int m_stockCount;                   // +0x002C
-    int m_pad30[3];                     // +0x0030
+    int m_max[7];                       // +0x0020..+0x003B (7, 8, 2, [3]: items in the list)
     int m_unk3C;                        // +0x003C
     int m_unk40;                        // +0x0040
     int m_unk44;                        // +0x0044
