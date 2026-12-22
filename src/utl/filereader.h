@@ -36,6 +36,7 @@ public:
 };
 
 // FileReader's request loop (unk/001BE2CC.cpp).
+extern "C" int func_001BE548(FileReader *self, FileReadReq *theReq, int theFlag);  // sets m_req, then func_001BE564
 extern "C" int func_001BE564(FileReader *self, int theFlag);
 
 #endif

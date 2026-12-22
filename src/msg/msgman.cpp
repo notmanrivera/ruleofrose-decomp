@@ -417,7 +417,40 @@ extern "C" int func_00183B74(MsgWin *arg0)
     return 0;
 }
 
+#ifdef NON_MATCHING
+extern "C" int func_00183BB8(MsgWin *arg0)
+{
+    if (arg0->m_open == 1) {
+        return -1;
+    }
+    arg0->m_unk2C = 1;
+    arg0->m_open = 1;
+    arg0->m_unk14 = 0;
+    arg0->m_unk34 = 1;
+    arg0->m_system = MagSystem::m_current_system;
+    arg0->m_id = -1;
+    arg0->m_unk3C = 0;
+    arg0->m_step = 0x14;
+    arg0->m_pitch = 0x14;
+    arg0->m_w = 0x9C;
+    arg0->m_unk48 = 0;
+    arg0->m_unk38 = 0;
+    arg0->m_unk20 = 0;
+    arg0->m_unk8C = 2;
+    arg0->m_unk30 = 1;
+    arg0->m_str104 = 0;
+    arg0->m_unk88 = 0;
+    arg0->m_unk90 = 0;
+    arg0->m_unk04 = 1;
+    arg0->m_flg = 0;
+    arg0->m_unk24 = 0;
+    arg0->m_unk0C = 0;
+    arg0->m_unk4C = 0;
+    return 0;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/msg/msgman", func_00183BB8);
+#endif
 
 extern "C" int func_00183C4C(MsgWin *self)
 {
@@ -439,13 +472,39 @@ extern "C" int func_00183C4C(MsgWin *self)
     return 0;
 }
 
+extern "C" char *func_00183CE0(char *, const char *);
+#ifdef NON_MATCHING
+extern "C" char *func_00183CE0(char *theOut, const char *theText)
+{
+    char work[16];
+    int len = strlen(theText);
+    int i = 0;
+    int n = 0;
+    do {
+        const unsigned char *p = (const unsigned char *)theText + i;
+        int c = p[0];
+        unsigned int d = p[1];
+        if (c < 0x80) {
+            theOut[n++] = c;
+            i++;
+        } else if (c >= 0xC2 && c < 0xE0 && i + 1 <= len && d >= 0x80 && d < 0xC0) {
+            theOut[n++] = ((c & 3) << 6) | (d & 0x3F);
+            i += 2;
+        } else {
+            i++;
+        }
+    } while (i < len);
+    theOut[len] = 0;
+    return theOut;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/msg/msgman", func_00183CE0);
+#endif
 
 extern "C" void func_00134BB8(MagScene *, int, int *, int *, int *);
 extern "C" void func_00134C4C(MagScene *, int, int *, int *);
 extern "C" void func_00134D6C(MagScene *, int, int *, int *, int *, int *);
 extern "C" void func_00134E18(MagScene *, int, int *);
-extern "C" void func_00183CE0(char *, const char *);
 extern "C" void func_002155F4(const char *, int, const char *);
 extern char D_006E92D0[];
 extern const char D_002F71C0[];
@@ -1449,11 +1508,31 @@ block_5:
     return var_v0;
 }
 
+static inline int isWide(signed char ch) { unsigned int c = (unsigned char)ch; if ((D_002F73E4 ^ 3) != 0) { if (c - 0x80 < 0x20U) return 1; if (c - 0xE0 < 0xBU) return 1; } return 0; }
+static inline unsigned int uch(signed char c) { return (unsigned char)c; }
+#ifdef NON_MATCHING
+extern "C" int func_00184874(MsgWin *arg0, signed char arg1)
+{
+    arg1 = (signed char)arg1;
+    arg1 &= 0xFF;
+    int c = arg1;
+    if ((D_002F73E4 ^ 3) != 0) {
+        if ((unsigned int)(c - 0x80) < 0x20U) {
+            return 1;
+        }
+        if ((unsigned int)(c - 0xE0) < 0xBU) {
+            return 1;
+        }
+    }
+    return 0;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/msg/msgman", func_00184874);
+#endif
 
 // NON_MATCHING: 57/115 differ, 2 relocs differ (size 0x1CC, game 0x1D0), 25 edits
 #ifdef NON_MATCHING
-extern "C" int func_00184874(MsgWin *arg0, signed char arg1);
+
 extern const char D_002F72B8[];
 extern const char D_002F72C0[];
 extern "C" void func_001848C4(MsgWin *self, const char *str, int *outLen)
@@ -1787,7 +1866,29 @@ extern "C" void func_001854AC(MsgWin *self)
     }
 }
 
+#ifdef NON_MATCHING
+extern "C" void func_00185594(MsgWin *self, int arg1)
+{
+    if (arg1 == 1) {
+        self->m_unkD8 = 1;
+        S2dMes *s2d = messageSprites(&D_006FBD80);
+        S2dMes *s = s2d;
+        int n = self->m_unkDC;
+        func_00191F98(s, 1);
+        func_00191ED0(s, 1);
+        func_00191D20(s, 1, 1);
+        func_00191D74(s, 1, 1);
+        func_00191DC8(s, 1, (n <= 0) ? 0 : (n - 1));
+    } else {
+        self->m_unkD8 = 0;
+        S2dMes *s = &D_006FBD80.m_s2dMes;
+        func_00191D20(s, 1, 0);
+        func_00191D74(s, 1, 0);
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/msg/msgman", func_00185594);
+#endif
 
 extern "C" void func_00185670(MsgWin *self)
 {

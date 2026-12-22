@@ -3,7 +3,12 @@
 #include "task/tsk_bg_load.h"
 #include "utl/filereader.h"
 #include "sdk/string.h"
+#include "bed/bedpfh.h"
+#include "bed/bedmemory.h"
+#include "game/gamman.h"
 #include "task/naga_chunk.h"
+extern BedMemory D_006E9800;       // the game heap (unk/001056E8.cpp)
+extern const int D_002FB3C0;       // game/gamman.cpp
 extern "C" void __11FileReadReq(FileReadReq *);
 extern const char *D_002D8FF4;     // the map file name
 class TskBGLoadMap : public TskBGLoad {
@@ -22,7 +27,7 @@ class TskBGLoadArea : public TskBGLoad {
 public:
     char m_fileName[0x100];
     int m_step;
-    int m_unk984;
+    void **m_outBuf;                    // where the caller wants the area's file
     TskBGLoadArea(const char *theName, int arg2, int arg3);
     virtual int get_task_type() { return 0x11; }
     virtual void init() {}
@@ -168,12 +173,63 @@ void TskBGLoadArea::vfunc_07(const char *theName, int arg2, int arg3)
 {
     func_0021838C(m_fileName, theName, 0x100);
     m_step = 0;
-    m_unk984 = arg2;
+    m_outBuf = (void **)arg2;
     func_001FCE40(this, m_fileName, &m_buf[0x40 - ((int)m_buf % 0x40)], 0x800, 0, 1);
     m_step = 1;
 }
 
+#ifdef NON_MATCHING
+static inline void *heapAlloc(BedMemory *theHeap, int theSize, const char *theFile, int theLine, int theAttr)
+{
+    return theHeap->alloc(theSize, theFile, theLine, 0, theAttr);
+}
+
+int TskBGLoadArea::exec(int, int, void *)
+{
+    switch (m_step) {
+    case 0:
+        return 0;
+    case 1: {
+        if (func_001BE548(&m_reader, (FileReadReq *)&m_req, 1) != 0) {
+            return 0;
+        }
+        BedPfh pfh(m_req.m_buf);
+        int size = pfh.getSize();
+        if (size <= 0) {
+            return 1;
+        }
+        int full = (size + 0x7FF) / 0x800 * 0x800;
+        void *buf;
+        if (D_002FB3C0) {
+            buf = heapAlloc(&D_006E9800, full, __FILE__, 183, 0x101);
+        } else {
+            buf = heapAlloc(&D_006E9800, full, __FILE__, 187, 1);
+        }
+        if (buf == 0) {
+            func_001CDF5C(&D_007812C0, 2, 1);
+            if (D_002FB3C0) {
+                buf = heapAlloc(&D_006E9800, full, __FILE__, 216, 0x101);
+            } else {
+                buf = heapAlloc(&D_006E9800, full, __FILE__, 220, 1);
+            }
+            if (buf == 0) {
+                *m_outBuf = 0;
+                break;
+            }
+        }
+        *m_outBuf = buf;
+        func_001FCE40(this, m_fileName, buf, size, 0, 1);
+        m_step = 2;
+        return 0;
+    }
+    case 2:
+        return func_001BE548(&m_reader, (FileReadReq *)&m_req, 1) == 0;
+    }
+    return 1;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/task/tsk_bg_load", TskBGLoadArea__vfunc_04);
+#endif
 
 TskBGLoadMap::TskBGLoadMap(int arg1, void **arg2)
 {
@@ -188,7 +244,40 @@ void TskBGLoadMap::vfunc_07(int arg1, void **arg2)
     m_step = 1;
 }
 
+#ifdef NON_MATCHING
+int TskBGLoadMap::exec(int, int, void *)
+{
+    switch (m_step) {
+    case 0:
+        return 0;
+    case 1: {
+        if (func_001BE548(&m_reader, (FileReadReq *)&m_req, 1) != 0) {
+            return 0;
+        }
+        BedPfh pfh(m_req.m_buf);
+        int size = pfh.getSize();
+        if (size <= 0) {
+            return 1;
+        }
+        int full = (size + 0x7FF) / 0x800 * 0x800;
+#line 341
+        void *buf = D_006E9800.alloc(full, __FILE__, __LINE__, 0, 1);
+        if (buf == 0) {
+            return 1;
+        }
+        *m_outBuf = buf;
+        func_001FCE40(this, D_002D8FF4, buf, size, 0, 1);
+        m_step = 2;
+        return 0;
+    }
+    case 2:
+        return func_001BE548(&m_reader, (FileReadReq *)&m_req, 1) == 0;
+    }
+    return 1;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/task/tsk_bg_load", TskBGLoadMap__vfunc_04);
+#endif
 
 INCLUDE_RODATA("asm/nonmatchings/task/tsk_bg_load", D_002FF010);
 

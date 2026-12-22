@@ -6,6 +6,8 @@
 #include "game/gamsnd.h"
 #include "mag/magsystem.h"
 #include "bed/bedmemory.h"
+#include "bed/bedpfh.h"
+#include "task/naga_chunk.h"
 #include "utl/filereader.h"
 #include "dog/dogactor.h"
 #include "mag/magscene.h"
@@ -320,7 +322,37 @@ INCLUDE_RODATA("asm/nonmatchings/task/tsk_scene", D_002FE8B8);
 
 INCLUDE_ASM("asm/nonmatchings/task/tsk_scene", func_001F83F4);
 
+static inline int getEvtPack(const GamMan *g) { return g->m_evtPack; }
+static inline int *seqEvtTaskID(GamMan *g) { return &g->m_seqEvtTaskID; }
+#ifdef NON_MATCHING
+extern "C" void func_001F8CEC(const char *theName)
+{
+    FileReader reader;
+    char path[100];                 // unused, but in the frame
+    BedPfh pack;
+    {
+        char name[0x20];
+        func_001F839C(name, theName);
+        BedPfh evt((void *)getEvtPack(&D_007812C0));
+        pack.setTop(evt.getFileTop(evt.getIndex(name)));
+    }
+    void *top = pack.getFileTop(0);
+    ScenePlay *play = (ScenePlay *)__builtin_new(0x580);
+    func_001F7D54(play, 0);
+    NagaChunkFile chunk;
+    func_001FCA84(&chunk, top);
+    SceneEffParam param;
+    param.m_kind = 0xD;
+    param.m_unk08 = 0;
+    param.m_unk10 = pack.getFileTop(1);
+    play->m_camera_eff_id = func_00176CC8((EffMan *)getEffMan(&D_006FBD80), (Eff0Arg *)&param);
+    func_001F836C(play, theName);
+    func_001E71FC(&D_007A3D80, 1, -1, 1, 0, (CmnITask *)play, 0, seqEvtTaskID(&D_007812C0), 0x11);
+    func_001FCAAC(&chunk, 2);
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/task/tsk_scene", func_001F8CEC);
+#endif
 
 extern "C" void __11PLScenePlay(ScenePlay *arg0)
 {

@@ -402,6 +402,7 @@ extern "C" int func_001C6C38(GamMan *theGamMan);    // 0-2 or -1: which sound-id
 extern "C" int func_001D10D0(GamMan *self, unsigned int oid, int flags);
 extern "C" int func_001D1410(GamMan *self, unsigned int oid, int flags);
 extern "C" int func_001D1720(GamMan *self, unsigned int oid, int flags);
+extern "C" void func_001CDF5C(GamMan *self, int, int);
 extern "C" void func_001CCC30(GamMan *self, int oid);
 
 // gamman.cpp functions that take the GamMan as their first argument. Many of

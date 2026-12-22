@@ -187,10 +187,10 @@ extern "C" void func_001BE524__10FileReaderP11FileReadReqi(FileReader *self, Fil
     return (void)func_001BE564(self, theA);
 }
 
-extern "C" void func_001BE548(FileReader *theOut, FileReadReq *theA, int theB)
+extern "C" int func_001BE548(FileReader *theOut, FileReadReq *theA, int theB)
 {
     theOut->m_req = theA;
-    return (void)func_001BE564(theOut, theB);
+    return func_001BE564(theOut, theB);
 }
 
 struct SysNowLoading;

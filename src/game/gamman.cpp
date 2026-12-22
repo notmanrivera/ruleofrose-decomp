@@ -282,7 +282,6 @@ extern "C" int func_00191C64(S2dMes *, int, int, int);
 extern "C" void setActorLight__9MagSystemii(void *, int, int);
 extern "C" void ror_assert(const char *, int, const char *);
 extern "C" void func_001CB01C(GamMan *, int);
-extern "C" void func_001CDF5C(GamMan *, int, int);
 extern DogActor D_006FE6A0[128];
 extern MagScene D_006FBD80;
 #ifdef NON_MATCHING

@@ -114,7 +114,7 @@ extern int D_002ACB10;
 extern MnuRpkInitEnt D_002B6F40[];
 extern "C" void func_001AE7F8(MnuNow *);
 extern "C" int func_001AE848(MnuNow *, int);
-extern "C" int func_001AE868(MnuNow *, int);
+extern "C" int func_001AE868(MnuNow *, const BedPad *);
 #include "mw/i3dbuild.h"
 extern "C" void func_001812A8(RxMpegPlayer *);
 extern "C" void func_00181150(RxMpegPlayer *);
@@ -539,7 +539,32 @@ close:
     return result;
 }
 
-INCLUDE_ASM("asm/nonmatchings/unk/001A6830", func_001A972C);
+extern "C" void func_001A5CD8(MnuSvld *, int);
+extern "C" void func_001AB680(MnuOpt *, int);
+// Hands the render context to the screen that is open.
+static inline void setModeContext(MnuTitle *theTitle, int theCtx)
+{
+    switch (theTitle->m_mode) {
+    case 3:
+        func_001A5CD8(&theTitle->m_svld, theCtx);
+        break;
+    case 4:
+        func_001AB680(&theTitle->m_opt, theCtx);
+        break;
+    }
+}
+
+extern "C" void func_001A972C(MnuTitle *arg0, int arg1)
+{
+    MnuRpk *rpk = &arg0->m_rpk;
+    arg0->m_renderCtx = arg1;
+    if (arg1 == 0) {
+        return;
+    }
+    rpk->m_renderCtx[0] = (I3dRenderStage *)arg1;
+    func_0018BD94(rpk);
+    setModeContext(arg0, arg1);
+}
 
 extern "C" void func_001A97B0(MnuTitle *arg0)
 {
@@ -2482,7 +2507,49 @@ extern const char D_002FAC50[8] ALIGNED(16) = "";
 
 INCLUDE_RODATA("asm/nonmatchings/unk/001A6830", D_002FAC58);
 
-INCLUDE_ASM("asm/nonmatchings/unk/001A6830", func_001AE1E8);
+extern "C" void func_001AE318(MnuMovie *);
+extern "C" int func_001AE328(MnuMovie *, const BedPad *);
+extern "C" int func_001AE330(MnuMovie *, const BedPad *);
+extern "C" int func_001AE1E8(MnuMovie *arg0, const BedPad *arg1)
+{
+    int ret = 0;
+
+    if (arg0->m_open == 0) {
+        return -1;
+    }
+    switch (arg0->m_step0) {
+    case 0:
+        arg0->m_step0 = 1;
+    case 1:
+        arg0->m_step0 = 2;
+    case 2:
+        arg0->m_step0 = 3;
+        func_001AE318(arg0);
+    case 3:
+        arg0->m_step0 = 4;
+    case 4:
+        if (arg0->m_mode == 0) {
+            int r = func_001AE330(arg0, arg1);
+            if (r != 0) {
+                if (r == 1) {
+                    arg0->m_step0 = 6;
+                }
+            }
+        }
+        func_001AE328(arg0, arg1);
+        break;
+    case 6:
+        arg0->m_step0 = 7;
+    case 5:
+    case 7:
+    default:
+        arg0->m_step0 = 0;
+        ret = 1;
+        arg0->m_subStep = 0;
+        break;
+    }
+    return ret;
+}
 
 extern "C" int func_001AE2D8(MnuMovie *arg0)
 {
@@ -2500,7 +2567,7 @@ extern "C" void func_001AE318(MnuMovie *arg0)
     arg0->m_sys = (int)MagSystem::m_current_system;
 }
 
-extern "C" int func_001AE328()
+extern "C" int func_001AE328(MnuMovie *, const BedPad *)
 {
     return 0;
 }
@@ -2685,7 +2752,7 @@ extern "C" int func_001AE6A0(MnuNow *arg0, int arg1)
         break;
     case 4:
         if (arg0->m_mode == 0) {
-            int r = func_001AE868(arg0, arg1);
+            int r = func_001AE868(arg0, (const BedPad *)arg1);
             if (r != 0) {
                 if (r == 1) {
                     arg0->m_step0 = 6;
@@ -2736,7 +2803,37 @@ extern "C" int func_001AE848(MnuNow *arg0, int)
 }
 
 
-INCLUDE_ASM("asm/nonmatchings/unk/001A6830", func_001AE868);
+extern "C" int func_001AE868(MnuNow *arg0, const BedPad *arg1)
+{
+    int ret = 0;
+
+    switch (arg0->m_subStep) {
+    case 0:
+        arg0->m_unk908 = 0;
+        arg0->m_subStep = 1;
+        break;
+    case 1:
+    case 2:
+    case 3:
+        break;
+    case 4:
+        func_001311BC(&((MagSystem *)arg0->m_sys)->m_scene, 3, 7, 0);
+        arg0->m_subStep = 5;
+    case 5: {
+        bool ready = !(func_00131550(&((MagSystem *)arg0->m_sys)->m_scene) < 5);
+        if (ready == 1) {
+            ((MagSystem *)arg0->m_sys)->setDisplay448();
+            ret = arg0->m_unk908;
+        }
+        break;
+    }
+    }
+    if (padTriggerU(arg1) >> 13 & 1) {
+        arg0->m_unk908 = 1;
+        arg0->m_subStep = 4;
+    }
+    return ret;
+}
 
 extern "C" void func_001AE954(MnuItem *arg0)
 {
