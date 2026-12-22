@@ -781,6 +781,104 @@ def layout_compiler_checks_survive_a_warmed_cache():
 
 
 @case
+def scheduler_priorities_forward_dependences_and_luid():
+    import sched_why as sw
+    # A synthetic scheduler trace: the dep column counts predecessors,
+    # whereas the UID list at the right contains forward dependencies.
+    text = """
+;;   -- basic block 0 from 1 to 50 -- after reload
+;;   --- Region Dependences --- b 0 bb 0
+;;      insn  code    bb   dep  prio  cost   blockage units
+;;       10   188     0     0     5     1    0 -  0   alu : 60 50 40
+;;       20   188     0     0     5     1    0 -  0   alu : 60 40
+;;       30   188     0     0     4     1    0 -  0   alu : 40
+;;       40   330     0     3     2     1    0 -  0   alu :
+;;       50   248     0     1     1     1    0 -  0   alu :
+;; Ready list (t =  0): 30 20 10
+;; --> scheduling insn <<<10>>> on unit alu
+;; --> scheduling insn <<<20>>> on unit alu
+;; Ready list (t =  1): 30
+;; --> scheduling insn <<<30>>> on unit alu
+;;   -- basic block 1 from 2 to 60 -- after reload
+;;   --- Region Dependences --- b 1 bb 0
+;;       60   188     0     2     1     1    0 -  0   alu :
+;; Ready list (t =  0): 60
+;; --> scheduling insn <<<60>>> on unit alu
+(note 1 0 10 [bb 0] NOTE_INSN_BASIC_BLOCK 0)
+(insn 10 1 20 (set (reg:SI 4 a0) (const_int 1 [0x1])) 188 {move} (nil) (nil))
+(insn 20 10 30 (set (reg:SI 5 a1) (const_int 2 [0x2])) 188 {move} (nil) (nil))
+(insn 30 20 40 (set (reg:SI 6 a2) (const_int 3 [0x3])) 188 {move} (nil) (nil))
+(call_insn 40 30 50 (parallel[
+    (call (mem:SI (symbol_ref:SI ("foo")) 0) (const_int 0 [0x0]))
+    (clobber (reg:SI 31 ra))]) 330 {call}
+    (insn_list 10 (insn_list 20 (insn_list 30 (nil))))
+    (insn_list:REG_LABEL 777 (nil))
+    (expr_list (use (reg:SI 6 a2)) (expr_list (use (reg:SI 4 a0))
+        (expr_list (use (reg:SI 5 a1)) (nil)))))
+(jump_insn 50 40 2 (set (pc) (label_ref 2)) 248 {branch}
+    (insn_list:REG_DEP_ANTI 10 (nil)) (nil))
+(note 2 50 60 [bb 1] NOTE_INSN_BASIC_BLOCK 0)
+(insn 60 2 0 (set (reg:SI 4 a0) (const_int 0 [0x0])) 188 {move}
+    (insn_list:REG_DEP_OUTPUT 10 (insn_list:REG_DEP_OUTPUT 20 (nil))) (nil))
+"""
+    phase = sw.Phase(text)
+    call = phase.calls[40]
+    a, b, c = call.moves
+    assert [m.reg for m in call.moves] == [4, 5, 6]
+    assert a.value == "0x1" and phase.row(10).priority == 5
+    assert phase.dependents(10) == ({50: "a", 40: "t"}, [60])
+    assert phase.links[10][60] == "o" and 777 not in phase.links
+    assert phase.reason(a, b) == "dependents"
+    assert phase.reason(a, c) == "priority"
+
+    tied = text.replace("alu : 60 40", "alu : 60 50 40").replace(
+        "(insn_list:REG_DEP_ANTI 10 (nil))", "(insn_list:REG_DEP_ANTI 10 (insn_list:REG_DEP_ANTI 20 (nil)))")
+    phase = sw.Phase(tied)
+    a, b, _ = phase.calls[40].moves
+    assert phase.reason(a, b) == "LUID"
+    phase = sw.Phase(tied.replace(";;       20", ";;   +   20"))
+    assert phase.row(20).grouped and phase.row(20).rank == 2
+    assert phase.reason(*phase.calls[40].moves[:2]).startswith("unknown")
+    phase = sw.Phase(text.replace("Ready list (t =  0): 30 20 10", "Ready list (t =  0): 30 10"))
+    assert phase.reason(*phase.calls[40].moves[:2]).startswith("unknown")
+    phase = sw.Phase(text.replace(";; --> scheduling insn <<<10>>>",
+                                  ";; Ready-->Q: insn 20: queued for 1 cycles.\n"
+                                  ";; --> scheduling insn <<<10>>>"))
+    assert phase.reason(*phase.calls[40].moves[:2]).startswith("unknown")
+
+
+@case
+def scheduler_call_slots_and_repeated_targets():
+    import sched_why as sw
+    text = """
+(note 1 0 10 [bb 0] NOTE_INSN_BASIC_BLOCK 0)
+(insn 10 1 70 (set (reg:SI 4 a0) (reg:SI 16 s0)) 188 {move} (nil) (nil))
+(insn 70 10 80 (sequence[
+    (call_insn 40 10 20 (call (mem:SI (symbol_ref:SI ("foo")) 0)
+        (const_int 0 [0x0])) 330 {call} (nil) (nil)
+        (expr_list (use (reg:SI 5 a1)) (expr_list (use (reg:SI 4 a0)) (nil))))
+    (insn 20 40 80 (set (reg:SI 5 a1) (const_int 3 [0x3])) 188 {move} (nil) (nil))
+    ]) -1 (nil) (nil))
+(insn 80 70 81 (set (reg:SI 5 a1) (const_int 4 [0x4])) 188 {move} (nil) (nil))
+(insn 81 80 41 (set (reg:SF 44 f12) (reg:SF 32 f0)) 189 {move_float} (nil) (nil))
+(call_insn 41 81 0 (call (mem:SI (symbol_ref:SI ("foo")) 0)
+    (const_int 0 [0x0])) 330 {call} (nil) (nil)
+    (expr_list (use (reg:SF 44 f12)) (expr_list (use (reg:SI 5 a1))
+        (expr_list (use (reg:SI 4 a0)) (nil)))))
+"""
+    phase = sw.Phase(text)
+    first, second = phase.calls.values()
+    assert [m.reg for m in first.moves] == [4, 5]
+    assert [m.source.delay for m in first.moves] == [False, True]
+    assert first.missing == ()
+    assert [m.source.uid for m in second.moves] == [80, 81]
+    assert second.moves[1].reg == 44 and second.moves[1].value == "$f0"
+    assert second.missing == (4,)
+    assert sw.choose_calls([phase], "foo:2") == [(41, "foo", 2)]
+    assert sw.choose_calls([phase], "foo:3") == []
+
+
+@case
 def nm_overlay_weakens_every_global_of_the_object():
     # ee-gcc 2.96's assembler made a draft's calls to its own file's functions
     # section-relative: they bound to .nm_dummy (never loaded) and the 15

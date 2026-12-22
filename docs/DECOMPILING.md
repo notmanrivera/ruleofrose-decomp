@@ -452,6 +452,18 @@ Things that changed codegen so far:
   ready to the ready list without sorting, so one that is freed by the insn
   just issued is issued next: `a1 = i` before a call frees the loop's `i++`
   from the latch block (`func_0010DF54`, still not matching).
+- `tools/sched_why.py <file> <function> [--call name[:n]] [--nm] [--src x.cpp]`
+  prints the last move into each argument register at sched1 and sched2.
+  The `-fsched-verbose=5` dump exposes priority, the forward dependencies
+  and their source order (relative LUID within a block); the final `.dbr`
+  dump includes call delay-slot moves. For candidates in the same sorted
+  ready list, compare priority, relation to the last issued insn, dependent
+  count, then LUID. In `func_001AF21C`'s first call to `func_0018C448`,
+  sched2 moves `$a2` before `$a1` with equal priority 19 and five vs three
+  forward dependencies. Sched1 can group moves and calls; an individual move
+  may never be ranked separately. Unknown decisions include dependencies on
+  the last issue, newly ready insns and cases where the observed ranking
+  fails to predict the order.
 - If-conversion (`.15.ce`, "IF-CASE-2") hoists `x = k` from a `case` body
   above the compare that jumps to it when the body is one insn and `x` is
   dead on the other path (`MagSystem::setPlayer`, still not matching).
