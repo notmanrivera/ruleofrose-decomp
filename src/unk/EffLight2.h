@@ -77,6 +77,9 @@ struct EffFoot1Prim : public Eff0 {
     int m_frame;                        // +0x48
     float m_unk4C;                      // +0x4C
     float m_unk50;                      // +0x50
+} __attribute__((aligned(16))); // size 0x60
+
+struct EffFoot2 : public Eff0 {
 };
 
 struct EffFoot2State {
@@ -101,7 +104,7 @@ struct EffFoot2Prim : public Eff0 {
     float m_unk40;                      // +0x40
     float m_unk44;                      // +0x44
     int m_frame;                        // +0x48
-};
+} __attribute__((aligned(16))); // size 0x50
 
 struct EffGenericKey {
     unsigned short m_frame;             // +0x00
@@ -150,7 +153,7 @@ struct EffGeneric1Res {
 };
 
 struct EffGeneric1Arg : public Eff0Arg {
-    unsigned char m_pad10[0x0C];        // +0x10..+0x1B
+    char m_name[0x0C];                  // +0x10..+0x1B: the resource (an EffMan entry)
     EffVec3 m_pos;                      // +0x1C..+0x27
     EffVec3 m_rot;                      // +0x28..+0x33
     EffVec3 m_scale;                    // +0x34..+0x3F
@@ -212,6 +215,12 @@ struct EffGeneric1 : public Eff0 {
     EffVec4 m_color;                    // +0x80..+0x8F
 };
 
+// The background's (unk/Eff0.cpp).
+struct EffBg1 : public EffGeneric1 {
+    EffBg1();
+    ~EffBg1();
+};
+
 struct EffLight1Arg {
     unsigned char m_pad00[0x10];        // +0x00
     EffVec3 m_pos;                      // +0x10
@@ -231,7 +240,7 @@ struct EffLight1 : public Eff0 {
     float m_unk60;                      // +0x60
     int m_frame;                        // +0x64
     int m_fade;                         // +0x68
-};
+} __attribute__((aligned(16))); // size 0x70
 
 struct EffLight2Arg {
     unsigned char m_pad00[0x10];        // +0x00
@@ -261,7 +270,7 @@ struct EffLight2 : public Eff0 {
     int m_unk70;                        // +0x70
     int m_frame;                        // +0x74
     int m_fade;                         // +0x78
-};
+} __attribute__((aligned(16))); // size 0x80
 
 struct EffLight3 : public Eff0 {
     int m_entries[6][16][2];            // +0x24..0x323 ([i][j][0]=idx, [i][j][1]=handle)
@@ -284,7 +293,7 @@ struct EffLight3 : public Eff0 {
 
     void applyAmbient(float theScale);
     ~EffLight3();
-};
+} __attribute__((aligned(16))); // size 0x3A0
 
 struct EffLight3Arg : public Eff0Arg {
     int m_unk10;                        // +0x10
@@ -301,7 +310,7 @@ struct EffFindItem1 : public Eff0 {
     EffVec4 m_pos;                      // +0x30
     float m_zBias;                      // +0x40
     unsigned char m_phase;              // +0x44
-};
+} __attribute__((aligned(16))); // size 0x50
 
 // EffFoot1's checks on the actor theArg->m_actor (unk/EffFire1.cpp):
 // func_001702E4 is 1 when its position is inside the box around (m_cx,

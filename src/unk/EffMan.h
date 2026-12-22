@@ -67,7 +67,7 @@ typedef char EffManEntry_size_check[sizeof(EffManEntry) == 0x60 ? 1 : -1];
 typedef char EffFileReadReq_size_check[sizeof(EffFileReadReq) == 0x24 ? 1 : -1];
 typedef char EffMan_size_check[sizeof(EffMan) == 0x12C8 ? 1 : -1];
 
-// EffMan's spawn (still asm): starts the effect theArg describes and returns
+// EffMan's spawn: starts the effect theArg describes and returns
 // its slot index, which callers keep as the effect's id.
 extern "C" int func_00176CC8(EffMan *theMan, Eff0Arg *theArg);
 

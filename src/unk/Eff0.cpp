@@ -1,4 +1,3 @@
-#define EFF0_DEFINE_DTOR
 #include "include_asm.h"
 #include "m2c.h"
 #include "unk/Eff0.h"
@@ -16,10 +15,6 @@ extern "C" void func_00174BB0(EffGeneric1 *, EffGenericChunk *);
 extern "C" void func_00174BD8(EffGeneric1 *, EffUvTrack *);
 struct EffBg1TexTrack;
 extern "C" void func_0016B50C(EffGeneric1 *, EffBg1TexTrack *);
-struct EffBg1 : public EffGeneric1 {
-    EffBg1();
-    ~EffBg1();
-};
 extern "C" void term__4Eff0(Eff0 *);
 extern "C" void func_0016BEDC(EffBloodSpray2 *);
 struct Model_DCC8 {

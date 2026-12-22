@@ -52,7 +52,7 @@ struct EffBreath2Prim : public Eff0 {
     unsigned char m_pad5C[0x4];         // +0x5C..+0x5F
     EffVec4 m_color;                    // +0x60..+0x6F
     int m_unk70;                        // +0x70
-}; // size 0x74
+} __attribute__((aligned(16))); // size 0x80
 
 struct EffBreath2GroundArg : public Eff0Arg {
     float m_x;                          // +0x10
@@ -75,7 +75,7 @@ struct EffBreath2Ground : public Eff0 {
     EffVec4A8 m_color;                  // +0x90..+0x9F
     int m_age;                          // +0xA0
     int m_life;                         // +0xA4
-}; // size 0xA8
+} __attribute__((aligned(16))); // size 0xB0
 
 // One camera key: position, rotation (radians) and field of view (degrees).
 struct EffCamAnimFrame {
@@ -110,8 +110,8 @@ struct EffCameraAnim1 : public Eff0 {
 }; // size 0x50
 
 typedef char EffBreath2_size_check[sizeof(EffBreath2) == 0x54 ? 1 : -1];
-typedef char EffBreath2Prim_size_check[sizeof(EffBreath2Prim) == 0x74 ? 1 : -1];
-typedef char EffBreath2Ground_size_check[sizeof(EffBreath2Ground) == 0xA8 ? 1 : -1];
+typedef char EffBreath2Prim_size_check[sizeof(EffBreath2Prim) == 0x80 ? 1 : -1];
+typedef char EffBreath2Ground_size_check[sizeof(EffBreath2Ground) == 0xB0 ? 1 : -1];
 typedef char EffCameraAnim1_size_check[sizeof(EffCameraAnim1) == 0x50 ? 1 : -1];
 
 #endif

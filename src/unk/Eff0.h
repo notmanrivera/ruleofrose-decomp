@@ -85,7 +85,7 @@ struct Eff0VCall {
     int m_delay;                        // +0x1C
                                         // +0x20: vptr
     virtual int destroy(int theFlags);  // +0x08: the destructor
-    virtual void init();                // +0x10
+    virtual int init(Eff0Arg *theArg);  // +0x10
     virtual void term();                // +0x18
     virtual int exec();                 // +0x20
     virtual int liveExec();             // +0x28
@@ -103,6 +103,7 @@ class DogEntityEx;
 // Helpers every effect calls (defined in unk/Eff0.cpp and
 // unk/EffBreath2Prim.cpp).
 extern "C" {
+void __4Eff0(Eff0 *self);                                // Eff0's constructor
 int init__4Eff0P7Eff0Arg(Eff0 *self, Eff0Arg *theArg);    // Eff0::init
 void render__4Eff0PQ24Eff011RENDERPARAM(Eff0 *self, EffRenderParam *theParam);   // Eff0::render
 void func_0016AE00(EffVec3 *theColor, float theDepth);      // the scene's fog applied to theColor at theDepth
@@ -136,7 +137,7 @@ struct EffBloodSpray1 : public Eff0 {
     EffVec3 m_origin;                   // +0x30
     unsigned char m_pad3C[0x04];        // +0x3C
     EffBloodSpray1Particle m_particles[9]; // +0x40
-};
+} __attribute__((aligned(16))); // size 0x280
 
 struct EffBloodSpray2Particle {
     EffVec3 m_pos;                      // +0x00
@@ -164,7 +165,7 @@ struct EffBloodSpray2 : public Eff0 {
     float m_unk38;                      // +0x38
     unsigned char m_pad3C[0x04];        // +0x3C
     EffBloodSpray2Particle m_particles[17]; // +0x40
-};
+} __attribute__((aligned(16))); // size 0x590
 
 struct EffBloodSpray2Arg : public Eff0Arg {
     float *m_pos;                       // +0x10: where the spray starts
@@ -181,15 +182,11 @@ struct EffBloodStay1Arg : public Eff0Arg {
 };
 
 struct EffBloodStay1 : public Eff0 {
-#ifdef EFF0_DEFINE_DTOR
     struct {
         float m_pos[2];                 // +0x00
         float m_rot;                    // +0x08
         float m_pad;                    // +0x0C
     } m_points[4];                      // +0x24
-#else
-    EffVec4 m_points[4];                // +0x24
-#endif
     int m_count;                        // +0x64
     unsigned char m_pad68[0x08];        // +0x68
     float m_matrix[3][4];               // +0x70
@@ -198,7 +195,7 @@ struct EffBloodStay1 : public Eff0 {
     int m_age;                          // +0xB4
     float m_alpha;                      // +0xB8
     int m_unkBC;                        // +0xBC
-};
+} __attribute__((aligned(16))); // size 0xC0
 
 struct EffBloodStay3PrimArg : public Eff0Arg {
     int m_unk10;                        // +0x10
@@ -216,7 +213,7 @@ struct EffBloodStay3Prim : public Eff0 {
     float m_unk40;                      // +0x40
     float m_unk44;                      // +0x44
     int m_age;                          // +0x48
-};
+} __attribute__((aligned(16))); // size 0x50
 
 struct EffResource {
     unsigned char m_pad00[0x2C];        // +0x00
@@ -227,7 +224,6 @@ struct EffResource {
     int m_unk58;                        // +0x58
 };
 
-#ifdef EFF0_DEFINE_DTOR
 struct EffBloodStay3 : public Eff0 {
     int m_unk24[2];                     // +0x24
     ~EffBloodStay3();
@@ -259,7 +255,7 @@ struct EffBloodStay2 : public Eff0 {
     int m_4CC;                          // +0x4CC
     float m_4D0[4];                     // +0x4D0
     float m_4E0[4];                     // +0x4E0
-};
+} __attribute__((aligned(16))); // size 0x4F0
 
 struct EffBreath1Point {
     EffVec4 m_unk00;                    // +0x00
@@ -286,7 +282,7 @@ struct EffBreath1 : public Eff0 {
     float m_unk188;                     // +0x188
     float m_unk18C;                     // +0x18C
     float m_unk190;                     // +0x190
-};
+} __attribute__((aligned(16))); // size 0x1A0
 
 struct EffBreath1Arg : public Eff0Arg {
     EffVec3 m_unk10;                    // +0x10
@@ -311,7 +307,6 @@ struct EffBreath1Space : public Eff0 {
     int m_unk50[0x80];                  // +0x50
     int m_unk250;                       // +0x250
 };
-#endif
 
 typedef char Eff0_size_check[sizeof(Eff0) == 0x24 ? 1 : -1];
 

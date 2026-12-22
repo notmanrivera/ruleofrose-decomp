@@ -1,6 +1,10 @@
 #include "include_asm.h"
 #include "mag/magscene.h"
 #include "unk/EffMan.h"
+#include "unk/EffFire1.h"
+#include "unk/EffBreath2Prim.h"
+#include "unk/EffLight2.h"
+#include "unk/EffWater1.h"
 #include "sdk/string.h"
 #include "bed/bedmemory.h"
 #include "utl/filereader.h"
@@ -31,6 +35,7 @@ inline void *operator new(unsigned int, void *p) { return p; }   // as mag/maglo
 
 extern "C" void func_0016AC84();   // unk/Eff0.cpp
 extern "C" void func_0016ADD8();
+extern "C" int func_001774E0(EffMan *, Eff0 *);
 extern "C" int func_001776C4(EffMan *);
 extern "C" int func_001779B8(EffMan *);
 extern "C" int func_00177A8C(EffMan *);
@@ -112,7 +117,249 @@ extern "C" void func_00176C50(EffMan *self)
 }
 
 
-INCLUDE_ASM("asm/nonmatchings/unk/EffMan", func_00176CC8);
+
+// NON_MATCHING: tail
+// Effects whose constructor only sets the vtable.
+extern void *_vt$13EffBloodStay1[];
+extern void *_vt$13EffBloodStay2[];
+extern void *_vt$13EffBloodStay3[];
+extern void *_vt$17EffBloodStay3Prim[];
+extern void *_vt$10EffBreath1[];
+extern void *_vt$15EffBreath1Space[];
+extern void *_vt$10EffBreath2[];
+extern void *_vt$14EffBreath2Prim[];
+extern void *_vt$16EffBreath2Ground[];
+extern void *_vt$14EffCameraAnim1[];
+extern void *_vt$9EffCloud1[];
+extern void *_vt$8EffDust2[];
+extern void *_vt$12EffDust2Prim[];
+extern void *_vt$8EffFire1[];
+extern void *_vt$10EffFire1Ex[];
+extern void *_vt$8EffFire2[];
+extern void *_vt$7EffFog1[];
+extern void *_vt$7EffFog2[];
+extern void *_vt$11EffFog2Prim[];
+extern void *_vt$7EffFog3[];
+extern void *_vt$11EffFog3Dark[];
+extern void *_vt$13EffFog3WeakUp[];
+extern void *_vt$8EffFoot1[];
+extern void *_vt$12EffFoot1Prim[];
+extern void *_vt$8EffFoot2[];
+extern void *_vt$12EffFoot2Prim[];
+extern void *_vt$9EffLight1[];
+extern void *_vt$9EffLight2[];
+extern void *_vt$15EffMuzzleFlash1[];
+extern void *_vt$9EffSteam1[];
+extern void *_vt$13EffSteam1Prim[];
+extern void *_vt$9EffSteam2[];
+extern void *_vt$13EffSteam2Prim[];
+extern void *_vt$12EffFindItem1[];
+extern "C" void *__14EffBloodSpray2(EffBloodSpray2 *);
+extern "C" void __10EffReload1(EffReload1 *);
+extern "C" void __9EffWater3(EffWater3 *);
+extern "C" void __9EffLight3(EffLight3 *);
+
+// new for those: their constructors were inline.
+#define NEW_EFF(type, vtbl)      \
+    {                            \
+        type *obj = new type();  \
+        __4Eff0(obj);            \
+        obj->m_vtbl = vtbl;      \
+        eff = obj;               \
+    }
+
+// Starts the effect theArg describes; returns its slot, or -1.
+extern "C" int func_00176CC8(EffMan *self, Eff0Arg *theArg)
+{
+    Eff0 *eff = 0;
+    switch (theArg->m_kind) {
+    case 1:
+        eff = new EffBloodSpray1;
+        break;
+    case 2:
+        {
+            EffBloodSpray2 *obj = new EffBloodSpray2;
+            __14EffBloodSpray2(obj);
+            eff = obj;
+        }
+        break;
+    case 3:
+        NEW_EFF(EffBloodStay1, _vt$13EffBloodStay1)
+        break;
+    case 4:
+        NEW_EFF(EffBloodStay2, _vt$13EffBloodStay2)
+        break;
+    case 5:
+        NEW_EFF(EffBloodStay3, _vt$13EffBloodStay3)
+        break;
+    case 6:
+        NEW_EFF(EffBloodStay3Prim, _vt$17EffBloodStay3Prim)
+        break;
+    case 8:
+        NEW_EFF(EffBreath1, _vt$10EffBreath1)
+        break;
+    case 9:
+        NEW_EFF(EffBreath1Space, _vt$15EffBreath1Space)
+        break;
+    case 10:
+        NEW_EFF(EffBreath2, _vt$10EffBreath2)
+        break;
+    case 11:
+        NEW_EFF(EffBreath2Prim, _vt$14EffBreath2Prim)
+        break;
+    case 12:
+        NEW_EFF(EffBreath2Ground, _vt$16EffBreath2Ground)
+        break;
+    case 13:
+        NEW_EFF(EffCameraAnim1, _vt$14EffCameraAnim1)
+        break;
+    case 17:
+        NEW_EFF(EffCloud1, _vt$9EffCloud1)
+        break;
+    case 18:
+        NEW_EFF(EffDust2, _vt$8EffDust2)
+        break;
+    case 19:
+        NEW_EFF(EffDust2Prim, _vt$12EffDust2Prim)
+        break;
+    case 20:
+        NEW_EFF(EffFire1, _vt$8EffFire1)
+        break;
+    case 21:
+        NEW_EFF(EffFire1Ex, _vt$10EffFire1Ex)
+        break;
+    case 22:
+        NEW_EFF(EffFire2, _vt$8EffFire2)
+        break;
+    case 23:
+        NEW_EFF(EffFog1, _vt$7EffFog1)
+        break;
+    case 24:
+        NEW_EFF(EffFog2, _vt$7EffFog2)
+        break;
+    case 25:
+        NEW_EFF(EffFog2Prim, _vt$11EffFog2Prim)
+        break;
+    case 26:
+        if (self->m_unk1294 != -1) {
+            return self->m_unk1294;
+        }
+        NEW_EFF(EffFog3, _vt$7EffFog3)
+        break;
+    case 27:
+        NEW_EFF(EffFog3Dark, _vt$11EffFog3Dark)
+        break;
+    case 28:
+        NEW_EFF(EffFog3WeakUp, _vt$13EffFog3WeakUp)
+        break;
+    case 29:
+        NEW_EFF(EffFoot1, _vt$8EffFoot1)
+        break;
+    case 30:
+        NEW_EFF(EffFoot1Prim, _vt$12EffFoot1Prim)
+        break;
+    case 31:
+        if (self->m_unk1298 != -1) {
+            return self->m_unk1298;
+        }
+        NEW_EFF(EffFoot2, _vt$8EffFoot2)
+        break;
+    case 32:
+        NEW_EFF(EffFoot2Prim, _vt$12EffFoot2Prim)
+        break;
+    case 38:
+        NEW_EFF(EffMuzzleFlash1, _vt$15EffMuzzleFlash1)
+        break;
+    case 39:
+        {
+            EffReload1 *obj = new EffReload1;
+            __10EffReload1(obj);
+            eff = obj;
+        }
+        break;
+    case 33:
+        NEW_EFF(EffLight1, _vt$9EffLight1)
+        break;
+    case 34:
+        NEW_EFF(EffLight2, _vt$9EffLight2)
+        break;
+    case 35:
+        {
+            EffLight3 *obj = new EffLight3;
+            __9EffLight3(obj);
+            eff = obj;
+        }
+        break;
+    case 43:
+        NEW_EFF(EffSteam2, _vt$9EffSteam2)
+        break;
+    case 44:
+        NEW_EFF(EffSteam2Prim, _vt$13EffSteam2Prim)
+        break;
+    case 41:
+    case 45:
+        NEW_EFF(EffSteam1, _vt$9EffSteam1)
+        break;
+    case 42:
+    case 46:
+        NEW_EFF(EffSteam1Prim, _vt$13EffSteam1Prim)
+        break;
+    case 47:
+        eff = new EffWater1;
+        break;
+    case 49:
+        {
+            EffWater3 *obj = new EffWater3;
+            __9EffWater3(obj);
+            eff = obj;
+        }
+        break;
+    case 50:
+        NEW_EFF(EffFindItem1, _vt$12EffFindItem1)
+        break;
+    case 51:
+        eff = new EffGeneric1;
+        break;
+    case 52:
+        eff = new EffBg1;
+        break;
+    }
+    int idx;
+    switch (theArg->m_kind) {
+    case 0x33:
+        idx = func_0017820C(self, 0x33, ((EffGeneric1Arg *)theArg)->m_name, 0);
+        break;
+    case 0x34:
+        idx = func_0017820C(self, 0x34, ((EffGeneric1Arg *)theArg)->m_name, 0);
+        break;
+    default:
+        idx = func_0017820C(self, theArg->m_kind, 0, 0);
+    }
+    theArg->m_parent = idx != -1 ? &self->m_entries[idx] : 0;
+    if (!((Eff0VCall *)eff)->init(theArg)) {
+        if (eff != 0) {
+            ((Eff0VCall *)eff)->destroy(3);
+        }
+    } else {
+        idx = func_001774E0(self, eff);
+        if (idx == -1 && eff != 0) {
+            ((Eff0VCall *)eff)->destroy(3);
+        }
+    }
+    unsigned int flags = eff->m_flags;
+    if ((flags >> 4) & 1) {
+        self->pushQueue(idx);
+    }
+    switch (theArg->m_kind) {
+    case 0x1A:
+        self->m_unk1294 = idx;
+        break;
+    case 0x1F:
+        self->m_unk1298 = idx;
+        break;
+    }
+    return idx;
+}
 
 extern "C" int func_001774E0(EffMan *self, Eff0 *arg1)
 {

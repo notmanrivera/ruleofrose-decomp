@@ -23,7 +23,7 @@ struct EffMuzzleFlash1 : public Eff0 {
     EffMuzzleFlashLayer m_flash;        // +0x40..+0x4F
     EffMuzzleFlashLayer m_smoke;        // +0x50..+0x5F
     int m_lightId;                      // +0x60
-}; // size 0x64 (padded to 0x68 for align 8)
+} __attribute__((aligned(16))); // size 0x70
 
 struct EffReload1Arg : public Eff0Arg {
     float m_posX;                       // +0x10
@@ -47,7 +47,7 @@ struct EffReload1 : public Eff0 {
     int m_frame;                        // +0x80
 
     ~EffReload1();
-}; // size 0x84 (padded to 0x88 for align 8)
+} __attribute__((aligned(16))); // size 0x90
 
 struct EffSteam1Arg : public Eff0Arg {
     EffVec3 m_pos;                      // +0x10..+0x1B
@@ -68,7 +68,7 @@ struct EffSteam1 : public Eff0 {
     float m_unk70;                      // +0x70
     float m_unk74;                      // +0x74
     EffVec4 m_color;                    // +0x78..+0x87
-}; // size 0x88
+} __attribute__((aligned(16))); // size 0x90
 
 struct EffSteam1PrimArg : public Eff0Arg {
     EffVec4 *m_posPtr;                  // +0x10
@@ -93,7 +93,7 @@ struct EffSteam1Prim : public Eff0 {
     float m_alphaVel;                   // +0x60
     float m_fadeSpeed;                  // +0x64
     EffVec4 m_color;                    // +0x68..+0x77
-}; // size 0x78
+} __attribute__((aligned(16))); // size 0x80
 
 struct EffSteam2Arg : public Eff0Arg {
     EffVec3 m_pos;                      // +0x10..+0x1B
@@ -123,7 +123,7 @@ struct EffSteam2Prim : public Eff0 {
     float m_alpha;                      // +0x44
     unsigned char m_age;                // +0x48
     unsigned char m_pad49[0x3];         // +0x49..+0x4B
-}; // size 0x4C
+} __attribute__((aligned(16))); // size 0x50
 
 struct EffCloud1Arg : public Eff0Arg {
     EffVec3 m_origin;                   // +0x10..+0x1B
@@ -146,7 +146,7 @@ struct EffCloud1 : public Eff0 {
     int m_tick;                         // +0x70
     int m_moveDur;                      // +0x74
     int m_totalDur;                     // +0x78
-}; // size 0x7C
+} __attribute__((aligned(16))); // size 0x80
 
 struct EffWater1 : public Eff0 {
     unsigned char m_pad24[0xC];         // +0x24..+0x2F
@@ -167,7 +167,7 @@ struct EffWater1 : public Eff0 {
 
     EffWater1();
     ~EffWater1();
-}; // size 0x84 (padded to 0x88 for align 8)
+} __attribute__((aligned(16))); // size 0x90
 
 struct EffWater3Entry {
     EffVec4 m_header;                   // +0x00..+0x0F
@@ -201,14 +201,14 @@ struct EffWater3 : public Eff0 {
     ~EffWater3();
 }; // size 0x60
 
-typedef char EffMuzzleFlash1_size_check[sizeof(EffMuzzleFlash1) == 0x68 ? 1 : -1];
-typedef char EffReload1_size_check[sizeof(EffReload1) == 0x88 ? 1 : -1];
-typedef char EffSteam1_size_check[sizeof(EffSteam1) == 0x88 ? 1 : -1];
-typedef char EffSteam1Prim_size_check[sizeof(EffSteam1Prim) == 0x78 ? 1 : -1];
+typedef char EffMuzzleFlash1_size_check[sizeof(EffMuzzleFlash1) == 0x70 ? 1 : -1];
+typedef char EffReload1_size_check[sizeof(EffReload1) == 0x90 ? 1 : -1];
+typedef char EffSteam1_size_check[sizeof(EffSteam1) == 0x90 ? 1 : -1];
+typedef char EffSteam1Prim_size_check[sizeof(EffSteam1Prim) == 0x80 ? 1 : -1];
 typedef char EffSteam2_size_check[sizeof(EffSteam2) == 0x3C ? 1 : -1];
-typedef char EffSteam2Prim_size_check[sizeof(EffSteam2Prim) == 0x4C ? 1 : -1];
-typedef char EffCloud1_size_check[sizeof(EffCloud1) == 0x7C ? 1 : -1];
-typedef char EffWater1_size_check[sizeof(EffWater1) == 0x88 ? 1 : -1];
+typedef char EffSteam2Prim_size_check[sizeof(EffSteam2Prim) == 0x50 ? 1 : -1];
+typedef char EffCloud1_size_check[sizeof(EffCloud1) == 0x80 ? 1 : -1];
+typedef char EffWater1_size_check[sizeof(EffWater1) == 0x90 ? 1 : -1];
 typedef char EffWater3Entry_size_check[sizeof(EffWater3Entry) == 0xD0 ? 1 : -1];
 typedef char EffWater3_size_check[sizeof(EffWater3) == 0x60 ? 1 : -1];
 

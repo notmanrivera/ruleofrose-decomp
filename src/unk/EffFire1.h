@@ -29,7 +29,7 @@ struct EffDust2 : public Eff0 {
     short m_unk84;                      // +0x84
     short m_pad86;                      // +0x86
     int m_prims[12];                    // +0x88..+0xB7
-}; // size 0xB8
+} __attribute__((aligned(16))); // size 0xC0
 
 struct EffDust2PrimArg : public Eff0Arg {
     EffVec3 m_pos;                      // +0x10..+0x1B
@@ -46,7 +46,7 @@ struct EffDust2Prim : public Eff0 {
     unsigned char m_pad44[0xC];         // +0x44..+0x4F
     EffVec4A8 m_color;                  // +0x50..+0x5F
     int m_age;                          // +0x60
-}; // size 0x68
+} __attribute__((aligned(16))); // size 0x70
 
 struct EffFire1Arg : public Eff0Arg {
     float m_x;                          // +0x10
@@ -75,7 +75,7 @@ struct EffFire1ExArg : public Eff0Arg {
 struct EffFire1Ex : public EffFire1 {
     void *m_actor;                      // +0x60
     char m_nodeName[0x20];              // +0x64..+0x83
-}; // size 0x84
+} __attribute__((aligned(16))); // size 0x90
 
 struct EffFire2Arg : public Eff0Arg {
     EffVec3 m_pos;                      // +0x10..+0x1B
@@ -146,7 +146,7 @@ struct EffFog2Prim : public Eff0 {
     int m_tick;                         // +0x70
     int m_moveFrames;                   // +0x74: ticks to go from m_from to m_to
     int m_life;                         // +0x78
-}; // size 0x7C
+} __attribute__((aligned(16))); // size 0x80
 
 struct EffFog3 : public Eff0 {
     unsigned int m_tick;                // +0x24
@@ -155,10 +155,17 @@ struct EffFog3 : public Eff0 {
     ~EffFog3();
 }; // size 0x2C
 
-typedef char EffDust2_size_check[sizeof(EffDust2) == 0xB8 ? 1 : -1];
-typedef char EffDust2Prim_size_check[sizeof(EffDust2Prim) == 0x68 ? 1 : -1];
+// The two below add no members to Eff0 (their new asks for 0x24 bytes).
+struct EffFog3Dark : public Eff0 {
+};
+
+struct EffFog3WeakUp : public Eff0 {
+};
+
+typedef char EffDust2_size_check[sizeof(EffDust2) == 0xC0 ? 1 : -1];
+typedef char EffDust2Prim_size_check[sizeof(EffDust2Prim) == 0x70 ? 1 : -1];
 typedef char EffFire1_size_check[sizeof(EffFire1) == 0x60 ? 1 : -1];
-typedef char EffFire1Ex_size_check[sizeof(EffFire1Ex) == 0x88 ? 1 : -1];
+typedef char EffFire1Ex_size_check[sizeof(EffFire1Ex) == 0x90 ? 1 : -1];
 typedef char EffFire2_size_check[sizeof(EffFire2) == 0x70 ? 1 : -1];
 typedef char EffFog1_size_check[sizeof(EffFog1) == 0x70 ? 1 : -1];
 typedef char EffFog2_size_check[sizeof(EffFog2) == 0x50 ? 1 : -1];
