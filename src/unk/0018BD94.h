@@ -87,9 +87,10 @@ static inline void applyAnimationIds(MnuRpk *arg0, int arg1, const int &sprite, 
     }
     // The game reloads the second ID in v0 before setting up the call.
     register int motionId PS2_REG("$2") = motion;
-    if (motionId != -1) {
+    bool hasMotion = motionId != -1;
+    if (hasMotion) {
         func_0018C6C4(arg0, arg1, motionId);
-        arg0->m_sprTbl[arg1].m_mode = 5;
+        arg0->setSpr08(arg1, 5);
     }
     arg0->m_sprTbl[arg1].m_vis10 = 1;
 }

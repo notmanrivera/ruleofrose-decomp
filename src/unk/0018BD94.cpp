@@ -1253,15 +1253,10 @@ extern "C" void func_0018F0B4(MnuRpk *arg0)
 }
 
 
-// NON_MATCHING: 29/65 differ, 1 reloc differs (size 0x104, game 0x108), 6 edits
-#ifdef NON_MATCHING
 extern "C" void func_0018F0EC(MnuRpk *arg0, int arg1, int arg2, int arg3)
 {
     applyAnimationIds(arg0, arg1, arg2, arg3);
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/unk/0018BD94", func_0018F0EC);
-#endif
 
 extern "C" void func_0018F1F4(MnuRpk *arg0, int arg1, int arg2, int arg3, int arg4, int arg5, int *arg6, int *arg7)
 {
