@@ -430,58 +430,34 @@ extern "C" int init__7EffFog2P7Eff0Arg(EffFog2 *arg0, EffFog2Arg *arg1)
     return 1;
 }
 
-// NON_MATCHING: 29/101 differ, 1 reloc differs, 20 edits
-#ifdef NON_MATCHING
-struct EffFog2Mat {
-    float x, y, z, w;
-    float m[12];
-};
-struct EffFog2Param {
-    int unk00;
-    int unk04;
-    int unk08;
-    int unk0C;
-    float x;
-    float y;
-    float z;
-    float angle;
-    float scale;
-    m2c_block16 unk24;
-    char pad34[0x4C];
-};
+struct EffFog2PrimArg : public Eff0Arg {
+    EffVec3 m_pos;                      // +0x10..+0x1B
+    float m_angle;                      // +0x1C
+    float m_scale;                      // +0x20
+    EffVec4 m_color;                    // +0x24..+0x33
+    unsigned char m_pad34[0x4C];        // +0x34..+0x7F
+}; // size 0x80
 extern "C" int EffFog2__vfunc_05(EffFog2 *arg0)
 {
-    int t = arg0->m_tick + 1;
-    arg0->m_tick = t;
-    if ((t % 30) == 0) {
-        EffFog2Mat mat;
+    arg0->m_tick++;
+    if (arg0->m_tick % 30 == 0) {
+        EffMat4 mat;
         float r = (float)((effRand() + arg0->m_tick) % 255) / 255.0f - 0.5f;
-        func_00237340((float (*)[4])&mat);
-        func_00237830((float (*)[4])&mat, (float (*)[4])&mat, arg0->m_angle);
-        float ang = arg0->m_angle + (r * 90.0f * 3.1415926f) / 180.0f;
-        float f = arg0->m_radius;
-        float mx = mat.x;
-        float my = mat.y;
-        float mz = mat.z;
-        float x = arg0->m_pos.x + mx * f * r;
-        float z = arg0->m_pos.z + mz * f * r;
-        float y = arg0->m_pos.y + my * f * r;
-        EffFog2Param param;
-        param.unk00 = 0x19;
-        param.unk08 = 0;
-        param.x = x;
-        param.z = z;
-        param.y = y;
-        param.angle = effWrapAngle(ang);
-        param.scale = arg0->m_scale;
-        param.unk24 = *(m2c_block16 *)&arg0->m_color;
-        func_00176CC8((EffMan *)((D_00298E08->m_eff_man)), (Eff0Arg *)&param);
+        func_00237340(mat.m);
+        func_00237830(mat.m, mat.m, arg0->m_angle);
+        EffFog2PrimArg param;
+        param.m_kind = 0x19;
+        param.m_delay = 0;
+        param.m_pos.x = arg0->m_pos.x + mat.m[0][0] * arg0->m_radius * r;
+        param.m_pos.y = arg0->m_pos.y + mat.m[0][1] * arg0->m_radius * r;
+        param.m_pos.z = arg0->m_pos.z + mat.m[0][2] * arg0->m_radius * r;
+        param.m_angle = effWrapAngle(arg0->m_angle + (r * 90.0f * 3.1415926f) / 180.0f);
+        param.m_scale = arg0->m_scale;
+        param.m_color = arg0->m_color;
+        func_00176CC8(D_00298E08->getEffMan(), &param);
     }
     return 1;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/unk/EffFire1", EffFog2__vfunc_05);
-#endif
 
 INCLUDE_ASM("asm/nonmatchings/unk/EffFire1", EffFog2Prim__vfunc_02);
 
