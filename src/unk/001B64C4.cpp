@@ -554,152 +554,132 @@ extern "C" int func_001B69D0(MnuItemView *self, int mode)
     }
 }
 
-// NON_MATCHING: 308/317 differ, 55 relocs differ (size 0x4F4, game 0x544), 167 edits
-#ifdef NON_MATCHING
-extern char boardName[] asm("D_002B8878");
-extern char boardPack[] asm("D_002B8598");
-extern char boardTable[] asm("D_002B8810");
-extern char boardItems[] asm("D_002B8740");
-extern "C" int ba3_func_001CF7D0(...) asm("func_001CF7D0");
-extern "C" int ba3_func_001AEE8C(...) asm("func_001AEE8C");
-extern "C" int ba3_func_0018BCC0(...) asm("func_0018BCC0");
-extern "C" int ba3_func_001DC48C(...) asm("func_001DC48C");
-extern "C" int ba3_func_001B1B34(...) asm("func_001B1B34");
-extern "C" int ba3_strcpy(...) asm("strcpy");
-extern "C" int ba3_func_001AD7D4(...) asm("func_001AD7D4");
-extern "C" int ba3_strlen(...) asm("strlen");
-extern "C" int ba3_func_0018F808(...) asm("func_0018F808");
-extern "C" int ba3_func_001CF95C(...) asm("func_001CF95C");
-extern "C" int ba3_func_001311BC(...) asm("func_001311BC");
-extern "C" int ba3_func_0013511C(...) asm("func_0013511C");
-extern "C" int ba3_func_001C5240(...) asm("func_001C5240");
-extern "C" int ba3_func_0018FEBC(...) asm("func_0018FEBC");
-extern "C" int ba3_func_00131184(...) asm("func_00131184");
-extern "C" int ba3_func_0018C190(...) asm("func_0018C190");
-extern "C" int ba3_func_001CF854(...) asm("func_001CF854");
-extern "C" int ba3_func_0018C068(...) asm("func_0018C068");
-extern "C" int ba3_func_00135088(...) asm("func_00135088");
-extern "C" int ba3_func_0018C130(...) asm("func_0018C130");
-extern "C" int func_001BA3A0(MnuItemView *arg0, const BedPad *arg1) {
-    int sp0;
-    int sp4;
-    int params[8];
-    int temp_s0_2;
-    int temp_v1_3;
-    unsigned short temp_a1;
-    unsigned int temp_v1;
-    int temp_s1;
-    unsigned char *temp_s5;
-    int temp_s0;
-    int temp_s0_3;
-    MnuRpk *temp_s2;
-    MnuRpk *temp_s2_2;
-    MnuRpk *temp_v1_2;
-    MnuRpk *temp_v1_4;
+extern "C" void func_001AEE8C(MnuItem *);
+extern "C" const char *func_001AD7D4(int);
+extern "C" int func_001B1B34(MnuItemView *, int) ASM_NOTHROW;
+extern "C" int func_0018BCC0(MnuRpk *, int);
+extern "C" int func_0018C068(MnuRpk *);
+extern "C" int func_0018C130(MnuRpk *);
+extern "C" void func_0018C190(MnuRpk *, MnuRpkInitEnt *);
+extern "C" void func_001C5240(GamMan *, int, int);
+extern "C" void func_001CF7D0(GamMan *, const GamMsgRect *);
+extern "C" void func_001CF854(GamMan *, const char *, int, int);
+extern "C" void func_001CF95C(GamMan *);
+extern MnuRpkEntry D_002B8598[];
+extern MnuRpkInitEnt D_002B8740[];
+extern int D_002B8810[];
+extern char D_002B8878[];
+static inline MagScene *sysScene(MagSystem *sys) { return &sys->m_scene; }
+static inline unsigned short padButton(const BedPad *pad, int bit) { return (pad->m_trigger >> bit) & 1; }
+static inline void addText(char *name, const char *ext) { strcpy(strlen(name) + name, ext); }
+// The selected item's picture on the board (its texture is the item's own),
+// with its description below.
+extern "C" int func_001BA3A0(MnuItemView *self, const BedPad *pad)
+{
+    int picture = 0;
+    const char *text;
+    GamMsgRect rect;
+    rect.m_x = 0x20;
+    rect.m_y = 0x140;
+    rect.m_w = 0x8001;
+    rect.m_h = 0x1C0;
+    rect.m_unk10 = 0x50;
+    rect.m_unk14 = 0;
+    rect.m_unk18 = 0;
+    rect.m_unk1C = 0;
+    func_001CF7D0(&D_007812C0, &rect);
 
-    params[0] = 0x20;
-    params[1] = 0x140;
-    params[2] = 0x8001;
-    params[3] = 0x1C0;
-    params[4] = 0x50;
-    sp0 = 0;
-    params[5] = 0;
-    params[6] = 0;
-    params[7] = 0;
-    ba3_func_001CF7D0((int)&D_007812C0, (int)&params[0]);
-    temp_v1 = arg0->m_subState;
-    switch (temp_v1) {
-    case 0:
-        temp_s5 = (unsigned char *)&arg0->m_rpk2.m_loader;
-        ba3_func_001AEE8C(arg0);
-        ba3_func_0018BCC0(&arg0->m_rpk2, 3);
-        temp_v1_2 = &arg0->m_rpk0;
-        arg0->m_rpk2.m_loader.m_texInfo = (DogTexInfo *)arg0->m_unk23E0;
-        temp_v1_2->m_sprTbl[0x6F].m_vis10 = 4;
-        temp_v1_2->m_sprTbl[0x70].m_vis10 = 4;
-        temp_v1_2->m_sprTbl[0x71].m_vis10 = 4;
-        ba3_func_001DC48C((int)D_007812C0.m_unq, ba3_func_001B1B34(arg0, arg0->m_curSlot) & 0xFFFF, 0x42, (int)&sp0);
-        if (sp0 == 0) {
-            sp0 = 0x40000;
+    switch (self->m_subState) {
+    case 0: {
+        SprTexture *loader = &self->m_rpk2.m_loader;
+        func_001AEE8C((MnuItem *)self);
+        func_0018BCC0(&self->m_rpk2, 3);
+        loader->m_texInfo = (DogTexInfo *)self->m_unk23E0;
+        MnuRpk *rpk = &self->m_rpk0;
+        rpk->m_sprTbl[0x6F].m_vis10 = 4;
+        rpk->m_sprTbl[0x70].m_vis10 = 4;
+        rpk->m_sprTbl[0x71].m_vis10 = 4;
+        int item = (unsigned short)func_001B1B34(self, self->m_curSlot);
+        func_001DC48C(D_007812C0.getUnqMan(), item, 0x42, &picture);
+        if (picture == 0) {
+            picture = 0x40000;
         }
-        ba3_strcpy((int)boardName, ba3_func_001AD7D4(sp0));
-        ba3_strcpy(ba3_strlen((int)boardName) + (int)boardName, ".tm2");
-        ba3_func_0018F808(temp_s5, (int)boardPack, "data/mnurpk/mnuboard.rpk", 1);
-        arg0->m_subState = 1U;
-        temp_s0 = (int)&D_006E9840.m_scene;
-        ba3_func_001CF95C((int)&D_007812C0);
-        ba3_func_001311BC((int) temp_s0, 0xA, 7, 0);
-        ba3_func_0013511C((int) temp_s0, arg0->m_texHandle, 0xA, 0, 0x80);
-        ba3_func_001C5240((int)&D_007812C0, 8, 10);
-        ba3_func_001C5240((int)&D_007812C0, 4, 10);
+        strcpy(D_002B8878, func_001AD7D4(picture));
+        addText(D_002B8878, ".tm2");
+        int next = 1;
+        func_0018F808(loader, D_002B8598, "data/mnurpk/mnuboard.rpk", next);
+        self->m_subState = next;
+        func_001CF95C(&D_007812C0);
+        func_001311BC(sysScene(&D_006E9840), 0xA, 7, 0);
+        func_0013511C(sysScene(&D_006E9840), self->m_texHandle, 0xA, 0, 0x80);
+        func_001C5240(&D_007812C0, 8, 0xA);
+        func_001C5240(&D_007812C0, 4, 0xA);
         break;
-    case 1:
-        temp_s2 = &arg0->m_rpk2;
-        if (ba3_func_0018FEBC(&arg0->m_rpk2.m_loader) != 0) {
-            ba3_func_00131184((int) ((int)&D_006E9840.m_scene), 0xA, 7, 0);
+    }
+    case 1: {
+        MnuRpk *rpk = &self->m_rpk2;
+        if (func_0018FEBC(&self->m_rpk2.m_loader)) {
+            func_00131184(sysScene(&D_006E9840), 0xA, 7, 0);
             func_001C5094(&D_007812C0, 2, 1, 3);
             func_001C5168(&D_007812C0, 2, 0x100, 0x180);
             func_001C51E0(&D_007812C0, 2, 0xA);
-            arg0->m_subState = 2U;
-            temp_s2->m_tbl = (void *)boardTable;
-            ba3_func_0018C190(temp_s2, (int)boardItems);
-            temp_s2->m_active = 1;
-            temp_s2->m_sprTbl[0].m_vis10 = 2;
+            self->m_subState = 2;
+            rpk->m_tbl = D_002B8810;
+            func_0018C190(rpk, D_002B8740);
+            rpk->m_active = 1;
+            rpk->m_sprTbl[0].m_vis10 = 2;
         }
         break;
-    case 2:
-        arg0->m_subState = 3U;
-        temp_s1 = (int)D_007812C0.m_unq;
-        ba3_func_00131184((int)&((MagSystem *)arg0->m_unk1B5C)->m_scene, D_007B205C->m_unk164, 7, 0);
-        temp_s0_2 = ba3_func_001B1B34(arg0, arg0->m_curSlot) & 0xFFFF;
-        ba3_func_001DC48C(temp_s1, temp_s0_2, 0x42, (int)&sp0);
-        ba3_func_001DC48C(temp_s1, temp_s0_2, 0x25, (int)&sp4);
-        ba3_func_001CF854((int)&D_007812C0, sp4, 0, 0xB4);
+    }
+    case 2: {
+        self->m_subState = 3;
+        GamUnqMan *unq = D_007812C0.getUnqMan();
+        func_00131184(&((MagSystem *)self->m_unk1B5C)->m_scene, D_007B205C->m_unk164, 7, 0);
+        int item = (unsigned short)func_001B1B34(self, self->m_curSlot);
+        func_001DC48C(unq, item, 0x42, &picture);
+        func_001DC48C(unq, item, 0x25, &text);
+        func_001CF854(&D_007812C0, text, 0, 0xB4);
         break;
+    }
     case 3:
-        temp_a1 = arg1->m_trigger;
-        if (((temp_a1 >> 0xD) & 1 & 0xFFFF) || ((temp_a1 >> 0xE) & 1 & 0xFFFF)) {
-            arg0->m_subState = 0xCU;
-            arg0->m_rpk2.m_sprTbl[0].m_vis10 = 4;
-            ba3_func_001311BC((int) ((int)&D_006E9840.m_scene), 0xA, 7, 0);
-            ba3_func_001C5240((int)&D_007812C0, 2, 10);
-            ba3_func_001CF95C((int)&D_007812C0);
-            arg0->m_fadeTimer = 0xA;
+        if (padButton(pad, 13) || padButton(pad, 14)) {
+            self->m_subState = 12;
+            self->m_rpk2.m_sprTbl[0].m_vis10 = 4;
+            func_001311BC(sysScene(&D_006E9840), 0xA, 7, 0);
+            int time = 0xA;
+            func_001C5240(&D_007812C0, 2, time);
+            func_001CF95C(&D_007812C0);
+            self->m_fadeTimer = time;
         }
-        ba3_func_0018C068(&arg0->m_rpk2);
+        func_0018C068(&self->m_rpk2);
         break;
-    case 12:
-        temp_s2_2 = &arg0->m_rpk2;
-        temp_v1_3 = arg0->m_fadeTimer;
-        arg0->m_fadeTimer = temp_v1_3 - 1;
-        if (temp_v1_3 <= 0) {
-            temp_s0_3 = (int)&D_006E9840.m_scene;
-            func_001C5094(&D_007812C0, 2, 0, 0);
-            ba3_func_00131184((int) temp_s0_3, 0xA, 7, 0);
-            ba3_func_00135088((int) temp_s0_3, arg0->m_texHandle, 0xA, 0, 0x80);
-            if (!(D_007B2060->m_flags & 0x10000000) || (arg0->m_unk246C == 1)) {
+    case 12: {
+        MnuRpk *rpk = &self->m_rpk2;
+        if (self->m_fadeTimer-- <= 0) {
+                func_001C5094(&D_007812C0, 2, 0, 0);
+            func_00131184(sysScene(&D_006E9840), 0xA, 7, 0);
+            func_00135088(sysScene(&D_006E9840), self->m_texHandle, 0xA, 0, 0x80);
+            if (!D_007B2060->chkFlag(60) || self->m_unk246C == 1) {
                 func_001C5094(&D_007812C0, 8, 1, 0);
                 func_001C5094(&D_007812C0, 4, 1, 0);
             }
             func_001C51E0(&D_007812C0, 8, 0xA);
             func_001C51E0(&D_007812C0, 4, 0xA);
-            ba3_func_0018C130(temp_s2_2);
-            temp_v1_4 = &arg0->m_rpk0;
-            temp_v1_4->m_sprTbl[0x6F].m_vis10 = 1;
-            temp_v1_4->m_sprTbl[0x70].m_vis10 = 1;
-            temp_v1_4->m_sprTbl[0x71].m_vis10 = 1;
-            arg0->m_subState = 1U;
-            arg0->m_state = arg0->m_prevState[arg0->m_state];
+            func_0018C130(rpk);
+            MnuRpk *list = &self->m_rpk0;
+            list->m_sprTbl[0x6F].m_vis10 = 1;
+            list->m_sprTbl[0x70].m_vis10 = 1;
+            list->m_sprTbl[0x71].m_vis10 = 1;
+            self->m_state = self->m_prevState[self->m_state];
+            self->m_subState = 1;
         } else {
-            ba3_func_0018C068(temp_s2_2);
+            func_0018C068(rpk);
         }
         break;
     }
+    }
     return 0;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/unk/001B64C4", func_001BA3A0);
-#endif
 
 extern "C" int func_001B1B34(MnuItemView *, int) ASM_NOTHROW;
 extern "C" void func_001BCC08(MnuItemView *, int, int);
