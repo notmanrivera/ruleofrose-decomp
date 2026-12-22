@@ -1598,64 +1598,69 @@ extern "C" int func_00208B10(unsigned int arg0, int arg1)
     return 0;
 }
 
-// NON_MATCHING: 113/133 differ, 11 relocs differ (size 0x214, game 0x21C), 54 edits
-#ifdef NON_MATCHING
 extern "C" void func_001CD044(GamMan *, int, int, int, int, int);
-extern "C" int func_00208B98(unsigned int arg0, int arg1, int arg2)
-{
-    int params[4];
-    GamMan *gam;
-    unsigned int *p;
 
-    switch (arg0) {
-    case 1:
-        if (!D_007812C0.chkSysFlg(0x800) ||
-            func_001E7D7C(&D_007A3D80, D_007812C0.m_bgLoadTaskID) == 0) {
-            gam = &D_007812C0;
-            p = gam->m_jumpAreaAct;
-            if (p[1] != 0) {
-                params[0] = p[0];
-                params[1] = p[1];
-                params[2] = arg1;
-                params[3] = 0xCCCCCCCC;
-                goto create;
-            }
-            func_001CD044(gam, 2, arg1, 0, -1, 0xCCCCCCCC);
-            break;
-        }
-        return 0xCCCCCCCC;
-    case 2:
-        if (!D_007812C0.chkSysFlg(0x800) ||
-            func_001E7D7C(&D_007A3D80, D_007812C0.m_bgLoadTaskID) == 0) {
-            gam = &D_007812C0;
-            p = gam->m_jumpAreaAct;
-            if (p[1] != 0) {
-                params[0] = p[0];
-                params[1] = p[1];
-                params[2] = arg1;
-                params[3] = arg2;
-create:
-                TskFrameFunc *task = (TskFrameFunc *)operator new(sizeof(TskFrameFunc));
-                func_001F184C(task, 0xB, params, 0);
-                func_001E71FC(&D_007A3D80, 1, -1, 1, 0, task, 0, 0, 1);
-            } else {
-                func_001CD044(gam, 2, arg1, 0, -1, arg2);
-            }
-            break;
-        }
-        return 0xCCCCCCCC;
-    case 10:
-        func_001CD044(&D_007812C0, 1, -1, -1, arg1, 0xCCCCCCCC);
-        break;
+// The change of area a frame task is asked to make (func_001F184C, kind 11).
+struct ScrJumpArg {
+    int m_area;                         // +0x00
+    int m_act;                          // +0x04
+    int m_unk08;                        // +0x08
+    int m_unk0C;                        // +0x0C
+};
+
+// Script command: change the area (theCmd picks how).
+extern "C" int func_00208B98(unsigned int theCmd, int theArg, int theArg2)
+{
+    unsigned int *act;
+    switch (theCmd) {
     case 0:
-    default:
+        break;
+    case 1: {
+        if (D_007812C0.chkSysFlg(0x800) && func_001E7D7C(&D_007A3D80, D_007812C0.m_bgLoadTaskID) != 0) {
+            return 0xCCCCCCCC;
+        }
+        GamMan *man = &D_007812C0;
+        act = man->m_jumpAreaAct;
+        if (act[1] != 0) {
+            ScrJumpArg arg;
+            arg.m_area = act[0];
+            arg.m_act = act[1];
+            arg.m_unk08 = theArg;
+            arg.m_unk0C = 0xCCCCCCCC;
+            TskFrameFunc *task = (TskFrameFunc *)operator new(sizeof(TskFrameFunc));
+            func_001F184C(task, 0xB, &arg, 0);
+            func_001E71FC(&D_007A3D80, 1, -1, 1, 0, task, 0, 0, 1);
+        } else {
+            func_001CD044(man, 2, theArg, 0, -1, 0xCCCCCCCC);
+        }
+        break;
+    }
+    case 2: {
+        if (D_007812C0.chkSysFlg(0x800) && func_001E7D7C(&D_007A3D80, D_007812C0.m_bgLoadTaskID) != 0) {
+            return 0xCCCCCCCC;
+        }
+        GamMan *man = &D_007812C0;
+        act = man->m_jumpAreaAct;
+        if (act[1] != 0) {
+            ScrJumpArg arg;
+            arg.m_area = act[0];
+            arg.m_act = act[1];
+            arg.m_unk08 = theArg;
+            arg.m_unk0C = theArg2;
+            TskFrameFunc *task = (TskFrameFunc *)operator new(sizeof(TskFrameFunc));
+            func_001F184C(task, 0xB, &arg, 0);
+            func_001E71FC(&D_007A3D80, 1, -1, 1, 0, task, 0, 0, 1);
+        } else {
+            func_001CD044(man, 2, theArg, 0, -1, theArg2);
+        }
+        break;
+    }
+    case 10:
+        func_001CD044(&D_007812C0, 1, -1, -1, theArg, 0xCCCCCCCC);
         break;
     }
     return 0xCCCCCCCA;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/system/sysnowloading", func_00208B98);
-#endif
 
 extern "C" int func_00208DB4()
 {
@@ -2710,225 +2715,197 @@ extern "C" int func_00209D44()
 }
 
 
-// NON_MATCHING: 28/391 differ, 27 edits (only the order of the corner sums)
+// NON_MATCHING: 10/391 differ, 10 edits (only $f8/$f9 of the box's centre swapped)
 #ifdef NON_MATCHING
-struct Loading9DData { float x; int mode; float z, width, height, depth, angle, pad; };
-extern "C" void loading9D_func_001CFE78(...) asm("func_001CFE78");
-extern "C" void loading9D_func_001D091C(...) asm("func_001D091C");
-extern "C" void loading9D_func_001D0C64(...) asm("func_001D0C64");
-extern "C" void loading9D_func_001D1838(...) asm("func_001D1838");
-extern "C" void loading9D_func_001D18C4(...) asm("func_001D18C4");
-extern "C" void loading9D_func_001D1D5C(...) asm("func_001D1D5C");
-extern "C" void loading9D_func_001D1E88(int, unsigned int, float) asm("func_001D1E88");
-extern "C" void loading9D_func_001D1F74(...) asm("func_001D1F74");
-extern "C" void loading9D_func_001D1FD8(...) asm("func_001D1FD8");
-extern "C" void loading9D_func_001D2270(...) asm("func_001D2270");
-extern "C" void loading9D_func_001D2334(...) asm("func_001D2334");
-extern "C" void loading9D_func_001D2428(...) asm("func_001D2428");
-extern "C" void loading9D_func_001D480C(...) asm("func_001D480C");
-extern "C" float loading9D_func_001D4A3C(int, unsigned int, int) asm("func_001D4A3C");
-extern "C" void loading9D_func_001D5BC8(...) asm("func_001D5BC8");
-extern "C" void loading9D_func_001DC070(...) asm("func_001DC070");
-extern "C" void loading9D_func_001DCD38(...) asm("func_001DCD38");
-extern "C" void loading9D_func_001DCE30(...) asm("func_001DCE30");
-extern "C" void loading9D_func_001DD118(...) asm("func_001DD118");
-extern "C" void loading9D_func_001DD154(...) asm("func_001DD154");
-extern "C" void loading9D_setBillboard__8DogModeli(...) asm("setBillboard__8DogModeli");
-extern "C" float cosf(float);
-extern "C" float sinf(float);
-extern "C" int func_00209D4C(unsigned int arg0, int arg1, int arg2, int arg3, int arg4, unsigned int arg5) {
-    struct { int sp0, sp4, pad[2]; Loading9DData data; int pad30[4]; float points[8]; } stack;
-    int temp_s0, temp_s0_2, temp_s0_3, temp_s0_4;
-    float temp_f0_2;
-    float temp_f1_2;
-    float temp_f20_2;
-    int temp_a1;
-    int temp_a1_2;
-    int var_v0;
-    int temp_a0;
-    register int base4 PS2_REG("$4");
-    int output;
-    float half;
+struct GamColliQuad;
+extern "C" int func_001D1D5C(GamMan *, unsigned int, int, void *);
+extern "C" void func_001D1E88(GamMan *, unsigned int, float);
+extern "C" void func_001D1F74(GamMan *, unsigned int, int, int);
+extern "C" void func_001D1FD8(GamMan *, unsigned int, int, int);
+extern "C" int func_001D2270(GamMan *, unsigned int, int, int);
+extern "C" int func_001D2334(GamMan *, unsigned int, int, int);
+extern "C" void func_001D2428(GamMan *, unsigned int, int);
+extern "C" void func_001D480C(GamMan *, unsigned int);
+extern "C" float func_001D4A3C(GamMan *, unsigned int, int *);
+extern "C" void func_001D5BC8(GamMan *, int, unsigned int);
+extern "C" void func_001D091C(GamMan *, unsigned int, float *);
+extern "C" void func_001D0C64(GamMan *, unsigned int, GamColliQuad *);
+extern "C" void func_001D1838(GamMan *, unsigned int, unsigned int);
+extern "C" void func_001D18C4(GamMan *, unsigned int, unsigned int);
+extern "C" void func_001DCE30(GamUnqMan *, unsigned short, unsigned int);
+extern "C" void func_001DD118(GamUnqMan *, unsigned short, int, int);
+extern "C" void func_001DD154(GamUnqMan *, unsigned short, int, int);
 
-    stack.sp0 = arg1;
-    stack.sp4 = arg2;
-    var_v0 = func_001D046C(&D_007812C0, arg5);
-    if (var_v0 == 0) return var_v0;
-    switch (arg0) {
-        case 0x1:
-        case 0x6:
-            func_001CFBE4(&D_007812C0, arg5, (float *)stack.sp0);
-            break;
-        case 0x2:
-            loading9D_func_001CFE78((int)&D_007812C0, arg5, stack.sp0);
-            break;
-        case 0x3:
-            loading9D_func_001D1E88((int)&D_007812C0, arg5, *(float *)&stack.sp0);
-            break;
-        case 0x5:
-            func_001D024C(&D_007812C0, arg5, *(float *)stack.sp0);
-            break;
-        case 0xA:
-            loading9D_func_001D1D5C((int)&D_007812C0, arg5, stack.sp0, stack.sp4);
-            break;
-        case 0xB:
-            loading9D_func_001D1F74((int)&D_007812C0, arg5, stack.sp0, stack.sp4);
-            break;
-        case 0xC:
-            func_001D10D0(&D_007812C0, arg5, stack.sp0);
-            break;
-        case 0xD:
-            func_001D1410(&D_007812C0, arg5, stack.sp0);
-            break;
-        case 0xF:
-            base4 = (int)&D_007812C0;
-            loading9D_func_001DC070((int)((GamMan *)base4)->getUnqMan(), arg5 & 0xFFFF, stack.sp0, stack.sp4);
-            break;
-        case 0x10:
-            temp_a1 = arg5 & 0xFFFF;
-            if (stack.sp0 == 0) {
-                base4 = (int)&D_007812C0;
-                loading9D_func_001DCD38((int)((GamMan *)base4)->getUnqMan(), temp_a1, stack.sp4, stack.sp4);
-            } else {
-                base4 = (int)&D_007812C0;
-                loading9D_func_001DD118((int)((GamMan *)base4)->getUnqMan(), temp_a1, (unsigned short) stack.sp0, stack.sp4);
-            }
-            break;
-        case 0x11:
-            temp_a1_2 = arg5 & 0xFFFF;
-            if (stack.sp0 == 0) {
-                base4 = (int)&D_007812C0;
-                loading9D_func_001DCE30((int)((GamMan *)base4)->getUnqMan(), temp_a1_2, stack.sp4, stack.sp4);
-            } else {
-                base4 = (int)&D_007812C0;
-                loading9D_func_001DD154((int)((GamMan *)base4)->getUnqMan(), temp_a1_2, (unsigned short) stack.sp0, stack.sp4);
-            }
-            break;
-        case 0x12:
-            loading9D_func_001D1838((int)&D_007812C0, arg5, stack.sp0);
-            break;
-        case 0x13:
-            loading9D_func_001D18C4((int)&D_007812C0, arg5, stack.sp0);
-            break;
-        case 0x14:
-            func_001CFDA4(&D_007812C0, arg5, stack.sp0);
-            break;
-        case 0x19:
-            loading9D_func_001D1FD8((int)&D_007812C0, (unsigned short) stack.sp0, stack.sp4, 1);
-            break;
-        case 0x1A:
-            loading9D_func_001D1FD8((int)&D_007812C0, (unsigned short) stack.sp0, stack.sp4, 0);
-            break;
-        case 0x1E:
-            loading9D_func_001D2270((int)&D_007812C0, arg5, stack.sp0, stack.sp4);
-            break;
-        case 0x1F:
-            loading9D_func_001D2334((int)&D_007812C0, arg5, stack.sp0, stack.sp4);
-            break;
-        case 0x28:
-            temp_a0 = (int)&D_007812C0;
-            if (stack.sp0 != 0) {
-                func_001D10D0((GamMan *)temp_a0, arg5, (int)1);
-            } else {
-                func_001D1410((GamMan *)temp_a0, arg5, (int)1);
-            }
-            break;
-        case 0x29:
-            loading9D_func_001D2428((int)&D_007812C0, arg5, stack.sp0);
-            break;
-        case 0x2A:
-            loading9D_setBillboard__8DogModeli((int)&D_006FE6A0[func_001CBE38(&D_007812C0, arg5)], stack.sp0);
-            break;
-        case 0x32:
-            temp_s0 = (int)&D_007812C0;
-            func_001D1C80((GamMan *)temp_s0, arg5, 0x18, &stack.data.x);
-            stack.data.mode = stack.sp0;
-            loading9D_func_001D1D5C(temp_s0, arg5, (int)0x18, &stack.data.x);
-            break;
-        case 0x33:
-            temp_s0_2 = (int)&D_007812C0;
-            func_001D1C80((GamMan *)temp_s0_2, arg5, 0x18, &stack.data.x);
-            stack.data.mode = stack.sp0;
-            if (stack.sp0 == (int)4) {
-                stack.data.height = *(float *)&stack.sp4;
-            }
-            loading9D_func_001D1D5C(temp_s0_2, arg5, (int)0x18, &stack.data.x);
-            break;
-        case 0x34:
-            temp_s0_3 = (int)&D_007812C0;
-            loading9D_func_001D1D5C(temp_s0_3, arg5, (int)0x18, stack.sp0);
-            if (((tagColParam::Quad *)stack.sp0)->m_type == 1) {
-                loading9D_func_001D480C(temp_s0_3, arg5);
-            }
-            break;
-        case 0x35:
-            output = stack.sp0;
-            stack.data = *(Loading9DData *)stack.sp4;
-            temp_s0_4 = (int)&D_007812C0;
-            ((tagColParam::Quad *)output)->m_count = 4;
-            ((tagColParam::Quad *)output)->m_size = (stack.data.width + stack.data.height + stack.data.depth) / 3.0f;
-            half = 0.5f;
-            loading9D_func_001D1D5C(temp_s0_4, arg5, 0x18, output);
-            {
-            float c = cosf(stack.data.angle);
-            float hw = stack.data.width;
-            float s = sinf(stack.data.angle);
-            hw *= half;
-            float hd = stack.data.depth * half;
-            stack.points[0] = c * -hw + s * -hd + stack.data.x;
-            stack.points[1] = -s * -hw + c * -hd + stack.data.z;
-            stack.points[2] = c * hw + s * -hd + stack.data.x;
-            stack.points[3] = -s * hw + c * -hd + stack.data.z;
-            stack.points[6] = c * -hw + s * hd + stack.data.x;
-            stack.points[7] = -s * -hw + c * hd + stack.data.z;
-            stack.points[4] = c * hw + s * hd + stack.data.x;
-            stack.points[5] = -s * hw + c * hd + stack.data.z;
-            }
-            loading9D_func_001D1D5C(temp_s0_4, arg5, (int)0x1003, &stack.points[0]);
-            func_001CFBE4((GamMan *)temp_s0_4, arg5, &stack.data.x);
-            loading9D_func_001D5BC8(temp_s0_4, 0, arg5);
-            break;
-        case 0x36:
-            *(float *)stack.sp0 = loading9D_func_001D4A3C((int)&D_007812C0, arg5, 0);
-            break;
-        case 0x37:
-            func_001D080C(&D_007812C0, arg5, stack.sp0);
-            break;
-        case 0x38:
-            loading9D_func_001D091C((int)&D_007812C0, arg5, stack.sp0);
-            break;
-        case 0x39:
-            loading9D_func_001D0C64((int)&D_007812C0, arg5, stack.sp0);
-            break;
-        case 0:
-        case 4:
-        case 7:
-        case 8:
-        case 9:
-        case 14:
-        case 21:
-        case 22:
-        case 23:
-        case 24:
-        case 27:
-        case 28:
-        case 29:
-        case 32:
-        case 33:
-        case 34:
-        case 35:
-        case 36:
-        case 37:
-        case 38:
-        case 39:
-        case 43:
-        case 44:
-        case 45:
-        case 46:
-        case 47:
-        case 48:
-        case 49:
-        default: break;
+// The box a script gives for an actor's collision (func_001D091C's floats).
+struct ScrColliBox {
+    float m_x;                          // +0x00
+    float m_y;                          // +0x04
+    float m_z;                          // +0x08
+    float m_width;                      // +0x0C
+    float m_height;                     // +0x10
+    float m_depth;                      // +0x14
+    float m_angle;                      // +0x18
+    float m_unk1C;                      // +0x1C
+};
+
+// Script command: change the actor theOid, or an item (theCmd picks which).
+extern "C" int func_00209D4C(unsigned int theCmd, int theArg, int theArg2, int theArg3, int theArg4, unsigned int theOid)
+{
+    if (func_001D046C(&D_007812C0, theOid) == 0) {
+        return 0;
+    }
+    switch (theCmd) {
+    case 0:
+        break;
+    case 1:
+    case 6:
+        func_001CFBE4(&D_007812C0, theOid, (float *)theArg);
+        break;
+    case 2:
+        func_001CFE78(&D_007812C0, theOid, (float *)theArg);
+        break;
+    case 3:
+        func_001D1E88(&D_007812C0, theOid, *(float *)&theArg);
+        break;
+    case 5:
+        func_001D024C(&D_007812C0, theOid, *(float *)theArg);
+        break;
+    case 10:
+        func_001D1D5C(&D_007812C0, theOid, theArg, (void *)theArg2);
+        break;
+    case 11:
+        func_001D1F74(&D_007812C0, theOid, theArg, theArg2);
+        break;
+    case 12:
+        func_001D10D0(&D_007812C0, theOid, theArg);
+        break;
+    case 13:
+        func_001D1410(&D_007812C0, theOid, theArg);
+        break;
+    case 15:
+        func_001DC070(D_007812C0.getUnqMan(), theOid, theArg, (void *)theArg2);
+        break;
+    case 16: {
+        unsigned short uid = theOid;
+        if (theArg == 0) {
+            func_001DCD38(D_007812C0.getUnqMan(), uid, theArg2);
+        } else {
+            func_001DD118(D_007812C0.getUnqMan(), uid, (unsigned short)theArg, theArg2);
+        }
+        break;
+    }
+    case 17: {
+        unsigned short uid = theOid;
+        if (theArg == 0) {
+            func_001DCE30(D_007812C0.getUnqMan(), uid, theArg2);
+        } else {
+            func_001DD154(D_007812C0.getUnqMan(), uid, (unsigned short)theArg, theArg2);
+        }
+        break;
+    }
+    case 18:
+        func_001D1838(&D_007812C0, theOid, theArg);
+        break;
+    case 19:
+        func_001D18C4(&D_007812C0, theOid, theArg);
+        break;
+    case 20:
+        func_001CFDA4(&D_007812C0, theOid, theArg);
+        break;
+    case 25:
+        func_001D1FD8(&D_007812C0, theArg & 0xFFFF, theArg2, 1);
+        break;
+    case 26:
+        func_001D1FD8(&D_007812C0, theArg & 0xFFFF, theArg2, 0);
+        break;
+    case 30:
+        func_001D2270(&D_007812C0, theOid, theArg, theArg2);
+        break;
+    case 31:
+        func_001D2334(&D_007812C0, theOid, theArg, theArg2);
+        break;
+    case 40:
+        if (theArg != 0) {
+            func_001D10D0(&D_007812C0, theOid, 1);
+        } else {
+            func_001D1410(&D_007812C0, theOid, 1);
+        }
+        break;
+    case 41:
+        func_001D2428(&D_007812C0, theOid, theArg);
+        break;
+    case 42:
+        D_006FE6A0[func_001CBE38(&D_007812C0, theOid)].setBillboard(theArg);
+        break;
+    case 50: {
+        tagColParam::Quad col;
+        func_001D1C80(&D_007812C0, theOid, 0x18, &col);
+        col.m_count = theArg;
+        func_001D1D5C(&D_007812C0, theOid, 0x18, &col);
+        break;
+    }
+    case 51: {
+        tagColParam::Quad col;
+        func_001D1C80(&D_007812C0, theOid, 0x18, &col);
+        col.m_count = theArg;
+        if (theArg == 4) {
+            col.m_size = *(float *)&theArg2;
+        }
+        func_001D1D5C(&D_007812C0, theOid, 0x18, &col);
+        break;
+    }
+    case 52:
+        func_001D1D5C(&D_007812C0, theOid, 0x18, (void *)theArg);
+        if (*(int *)theArg == 1) {
+            func_001D480C(&D_007812C0, theOid);
+        }
+        break;
+    case 53: {
+        tagColParam::Quad *col = (tagColParam::Quad *)theArg;
+        ScrColliBox box = *(ScrColliBox *)theArg2;
+        float pts[4][2];
+        col->m_count = 4;
+        col->m_size = (box.m_width + box.m_height + box.m_depth) / 3.0f;
+        func_001D1D5C(&D_007812C0, theOid, 0x18, col);
+        float half = 0.5f;
+        float c = cosf(box.m_angle);
+        float w = box.m_width;
+        float s = sinf(box.m_angle);
+        w *= half;
+        float d = box.m_depth * half;
+        float cnw = c * -w;
+        float cw = c * w;
+        float cd = c * d;
+        float sd = s * d;
+        float snd = s * -d;
+        float nsw = -s * w;
+        float cnd = c * -d;
+        float sw = s * w;
+        pts[0][0] = cnw + snd + box.m_x;
+        pts[0][1] = sw + cnd + box.m_z;
+        pts[1][0] = cw + snd + box.m_x;
+        pts[1][1] = nsw + cnd + box.m_z;
+        pts[3][0] = cnw + sd + box.m_x;
+        pts[3][1] = sw + cd + box.m_z;
+        pts[2][0] = cw + sd + box.m_x;
+        pts[2][1] = nsw + cd + box.m_z;
+        func_001D1D5C(&D_007812C0, theOid, 0x1003, pts);
+        func_001CFBE4(&D_007812C0, theOid, &box.m_x);
+        func_001D5BC8(&D_007812C0, 0, theOid);
+        break;
+    }
+    case 54:
+        *(float *)theArg = func_001D4A3C(&D_007812C0, theOid, 0);
+        break;
+    case 55:
+        func_001D080C(&D_007812C0, theOid, theArg);
+        break;
+    case 56:
+        func_001D091C(&D_007812C0, theOid, (float *)theArg);
+        break;
+    case 57:
+        func_001D0C64(&D_007812C0, theOid, (GamColliQuad *)theArg);
+        break;
     }
     return 0;
 }
