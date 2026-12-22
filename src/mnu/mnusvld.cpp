@@ -1074,7 +1074,6 @@ extern "C" int func_001A7060(int arg0)
 
 
 // NON_MATCHING: 160/229 differ, 14 relocs differ (size 0x394, game 0x390), 27 edits
-#ifdef NON_MATCHING
 static inline int svldYear(const McdMan *card, int idx) { unsigned short ret = 0; if (idx < card->m_dirCount) { ret = card->m_dir[idx]._Modify.Year; } return ret; }
 static inline unsigned char svldMonth(const McdMan *card, int idx) { if (idx >= card->m_dirCount) { return 0; } return card->m_dir[idx]._Modify.Month; }
 static inline unsigned char svldDay(const McdMan *card, int idx) { if (idx >= card->m_dirCount) { return 0; } return card->m_dir[idx]._Modify.Day; }
@@ -1086,6 +1085,7 @@ extern "C" int atoi(const char *);
 extern "C" void sceScfGetLocalTimefromRTC(SvldClock *);
 extern "C" void func_001A7088(MnuSvld *arg0)
 {
+    int menu = 1;
     int values[5];
     char digits[3];
     SvldClock rtc;
@@ -1112,7 +1112,7 @@ extern "C" void func_001A7088(MnuSvld *arg0)
                     }
                 }
                 if (error != 1 && values[0] >= 0) {
-                    if (values[0] < arg0->m_max[1]) {
+                    if (values[0] < arg0->m_max[menu]) {
                         arg0->m_slots[values[0]].m_status = values[1] / 10;
                         arg0->m_slots[values[0]].m_clearFlg = values[1] % 10;
                         arg0->m_slots[values[0]].m_chapter = values[2];
@@ -1144,9 +1144,6 @@ extern "C" void func_001A7088(MnuSvld *arg0)
         }
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/mnu/mnusvld", func_001A7088);
-#endif
 
 extern "C" void func_001A7418(MnuSvld *arg0, int type)
 {

@@ -397,6 +397,25 @@ Second round, same day (GamMan aligned to 64, then the drafts it moved):
 - Drafts (`#ifdef NON_MATCHING`) can see other member types than the matched
   build (MagScene::m_unk29540). Try the variant in the real build too.
 
+### Seventh round (2026-12-22, coordinator)
+
+- `m_cursor[menu]` with `int menu = 1;` keeps `self+4` apart from the
+  offset; `m_cursor[1]` folds. Seen all over `mnu/mnusvld`.
+- A float parameter declared before an int one takes the same registers but
+  changes the order the arguments are loaded in: try it on near misses.
+- `if (x >= 13 && x < 17)` folds to one unsigned compare; two signed
+  compares are a `switch` with four consecutive cases.
+- A closing call written in both arms (cross-jump merges it) keeps its
+  arguments apart; an index passed to an inline is not folded into the offset.
+- `slots[n]` then `slots[n++]` in the next statement; `(len = a - p) < b - p`.
+- `if (slot == 0xC) { end = 0xC; } else {...}` keeps the compared constant
+  in its own register.
+- Empty loops of two are unrolled away; they survive when their body held a
+  condition that was compiled out.
+- `bool empty() const` gives a branch-likely that `size() != 0` does not.
+- Case order in the source decides the order of the blocks.
+- A wrong last digit of a double shows in .rodata: write `n * PI / 8.0`.
+
 ## What closed each blocker kind (commit log, 2026-11-24 to 12-13)
 
 Compiled by a read-only Sonnet pass over the `Technique:` (889) and
