@@ -10,6 +10,7 @@ struct DwfOutFort : public EmyOut {
     int m_unk44;                        // +0x44
     int m_unk48;                        // +0x48
 
+    int exec();
     void exit();
 };
 

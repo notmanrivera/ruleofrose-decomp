@@ -344,7 +344,7 @@ INCLUDE_RODATA("asm/nonmatchings/unk/00166AD0", D_002F19F0);
 INCLUDE_RODATA("asm/nonmatchings/unk/00166AD0", D_002F1A00);
 INCLUDE_RODATA("asm/nonmatchings/unk/00166AD0", D_002F1A10);
 
-extern "C" int func_001672E8(EmyOut *theOut, unsigned int arg1, float fparg0)
+extern "C" int func_001672E8(EmyOut *theOut, float fparg0, unsigned int arg1)
 {
     EmyOutView *arg0 = (EmyOutView *)theOut;
     const char *bone = D_002F19E0;

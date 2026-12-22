@@ -8,6 +8,10 @@
 #include "unk/00166AD0.h"
 #include "unk/001D1BEC.h"
 #include "sdk/math.h"
+#include "mag/magsystem.h"
+#include "mag/magscenewin.h"
+#include "game/gamstat.h"
+#include "snd/sndman.h"
 struct EmyOut;
 extern int D_002F11A8[];
 extern "C" float func_00161DA8(DwfOutIrritate *self);
@@ -16,6 +20,10 @@ extern "C" int func_00161F28(DwfOutIrritate *self);
 
 
 extern float D_002F1148[];
+extern const int D_002F1158[];
+extern const int D_002F1160[];
+extern const int D_002F1170[];
+extern const int D_002F1180[];
 extern unsigned short D_007A34CC;
 
 extern "C" float func_00167E38(EmyOut *);
@@ -44,7 +52,171 @@ INCLUDE_ASM("asm/nonmatchings/unk/DwfOutFort", DwfOutFort__vfunc_02);
 INCLUDE_RODATA("asm/nonmatchings/unk/DwfOutFort", D_002F10C0);
 #endif
 
-INCLUDE_ASM("asm/nonmatchings/unk/DwfOutFort", DwfOutFort__vfunc_03);
+extern "C" int func_0010423C(int, int);
+extern "C" int func_001636E4(EmyManager *self, int idx);
+extern "C" void func_00163700(EmyManager *self, int idx, int val);
+extern "C" void func_00163720(EmyManager *self, int idx);
+extern "C" void func_001D8A8C(ObjStat *, float *);
+extern "C" int func_00161AAC(DwfOutFort *self);
+
+static inline int DwfFortAnimDone(GamMan *world, EmyOut *obj)
+{
+    int r = func_001D19A8(world, obj->m_id);
+    if (r) {
+        obj->m_owner->m_actionDone = 1;
+    }
+    return r;
+}
+
+static inline bool DwfChkDamage(EmyOut *self, int flg)
+{
+    ACHRstat *stat = (ACHRstat *)self->m_objStat;
+    return (stat->m_damageFlg[0] & flg) != 0;
+}
+
+int DwfOutFort::exec()
+{
+    DwfOutFort *self = this;
+    int ret = -1;
+    int actor = func_001CBE38(&D_007812C0, self->m_id);
+    ACHRstat *stat = (ACHRstat *)self->m_objStat;
+    if (DwfChkDamage(self, 8) && DwfChkDamage(self, 16)) {
+        return D_002F1170[self->m_unk38];
+    }
+    if (DwfChkDamage(self, 2) && DwfChkDamage(self, 4)) {
+        return D_002F1170[self->m_unk38];
+    }
+    switch (self->m_step) {
+    case 0:
+        if (func_00161AAC(self) != 0) {
+            self->m_step = 1;
+        } else if (self->m_unk28 != 0) {
+            self->m_owner->m_turnTask->m_active = 0;
+            func_0016834C(self);
+            self->m_step = 0xB;
+        }
+        break;
+    case 1:
+        self->m_unk3C++;
+        if (DwfFortAnimDone(&D_007812C0, self) == 0) {
+            if (self->m_unk3C >= 0x11 && self->m_unk3C <= 0x17) {
+                if (func_00169BAC(D_002F1148[self->m_unk38], 0.5235987901687622f, 0, self->m_targetOid, (ACHRstat *)self->m_objStat) == 0) {
+                    break;
+                }
+                if (func_0013166C(D_006E9840.getScene(), 0x16, 0) != 0) {
+                    break;
+                }
+                if (D_007812C0.chkSysFlg(0x2000) || !D_007812C0.chkSysFlg(4)) {
+                    break;
+                }
+                int target = func_001CBE38(&D_007812C0, self->m_targetOid);
+                if ((double)func_00167E38(self) < 1.5707963267948966) {
+                    self->m_unk40 = 0;
+                    self->m_unk44 = D_006E9840.getScene()->m_actor[target].getNodeIndexByName("p_sp_f");
+                } else {
+                    self->m_unk40 = 1;
+                    self->m_unk44 = D_006E9840.getScene()->m_actor[target].getNodeIndexByName("p_sp_b");
+                }
+                if (func_001636E4(&D_007B2140, self->m_unk40) != 0) {
+                    break;
+                }
+                self->m_owner->setThinkEnable(0);
+                func_001D1410(&D_007812C0, self->m_id, 0x40);
+                func_001D10D0(&D_007812C0, self->m_id, 0x10000000);
+                func_001D10D0(&D_007812C0, self->m_id, 0x400);
+                func_00163700(&D_007B2140, self->m_unk40, self->m_id);
+                self->m_owner->m_unk150 = 1;
+                float pos[4];
+                float rot[4];
+                pos[0] = pos[1] = pos[2] = pos[3] = 0.0f;
+                rot[0] = rot[1] = rot[2] = rot[3] = 0.0f;
+                func_001D89C4((ObjStat *)self->m_objStat, pos);
+                func_001D8A8C((ObjStat *)self->m_objStat, rot);
+                D_006E9840.attachActor(actor, target, self->m_unk44);
+                func_0013166C(D_006E9840.getScene(), 0, 0);
+                func_001687BC(self, D_002F1158[self->m_unk40], 0x100);
+                self->m_step = 3;
+            }
+        } else {
+            func_001D10D0(&D_007812C0, self->m_id, 0x40);
+            func_001D1410(&D_007812C0, self->m_id, 0x10000000);
+            func_001D1410(&D_007812C0, self->m_id, 0x400);
+            func_001D1410(&D_007812C0, self->m_id, 0x4000000);
+            func_001687BC(self, 0x30, 0);
+            self->m_step = 0xA;
+        }
+        break;
+    case 3:
+        if (func_0010423C(0, 0x63) < 4) {
+            func_001694CC(self, 5);
+            func_001FAC60(0xBU, self->m_id, 0, 0, 0xF, self->m_targetOid, 0);
+            self->m_step = 4;
+        }
+        if (D_006E9840.func_00118FEC() == 3 && ++self->m_unk48 > D_002F1160[self->m_unk38]) {
+            self->m_unk48 = 0;
+            func_0013166C(D_006E9840.getScene(), 1, 0);
+            D_006E9840.attachActor(actor, -1, 0);
+            func_00163720(&D_007B2140, self->m_unk40);
+            self->m_owner->m_unk150 = 0;
+            func_00168EA0(self, &self->m_unk44, &self->m_unk40);
+            func_001D10D0(&D_007812C0, self->m_id, 0x4000000);
+            func_001687BC(self, self->m_unk40 == 0 ? 0x3B : 0x3A, 0);
+            self->m_step = 5;
+        }
+        break;
+    case 4:
+        if (func_001E7D7C(&D_007A3D80, stat->m_actionTaskID) == 0) {
+            func_001687BC(self, D_002F1158[self->m_unk40], 0x100);
+            self->m_step = 3;
+        }
+        break;
+    case 5:
+        if (DwfFortAnimDone(&D_007812C0, self) != 0) {
+            func_001D10D0(&D_007812C0, self->m_id, 0x40);
+            func_001D1410(&D_007812C0, self->m_id, 0x10000000);
+            func_001D1410(&D_007812C0, self->m_id, 0x400);
+            func_001D1410(&D_007812C0, self->m_id, 0x4000000);
+            func_001687BC(self, func_0010423C(0, 2) + 0x2B, 0);
+            self->m_owner->m_unk10 = 1;
+            self->m_step = 6;
+        }
+        break;
+    case 6:
+        if (DwfFortAnimDone(&D_007812C0, self) != 0) {
+            func_001687BC(self, 0x34, 0);
+            self->m_step = 7;
+        }
+        break;
+    case 7:
+        self->m_owner->setThinkEnable(0);
+        func_001D10D0(&D_007812C0, self->m_id, 0x400);
+        if (DwfFortAnimDone(&D_007812C0, self) != 0) {
+            func_001687BC(self, 0x30, 0);
+            self->m_owner->m_unk10 = 0;
+            self->m_step = 0xA;
+        }
+        break;
+    case 0xA:
+        self->m_owner->setThinkEnable(0);
+        func_001D10D0(&D_007812C0, self->m_id, 0x400);
+        if (DwfFortAnimDone(&D_007812C0, self) != 0) {
+            self->m_owner->setThinkEnable(1);
+            ret = D_002F1180[self->m_unk38];
+            self->m_owner->setThinkEnable(1);
+            func_001D1410(&D_007812C0, self->m_id, 0x400);
+        }
+        break;
+    case 0xB:
+        if (func_00161AAC(self) != 0) {
+            self->m_step = 1;
+        } else if (func_001672E8(self, 0.5235987901687622f, self->m_targetOid) == 0) {
+            func_00167230(self, 0, 0.39269906282424927f);
+            self->m_step = 0;
+        }
+        break;
+    }
+    return ret;
+}
 
 void DwfOutFort::exit()
 {
@@ -361,8 +533,6 @@ extern "C" void DwfOutDead__vfunc_02(DwfOutDead *self)
 #else
 INCLUDE_ASM("asm/nonmatchings/unk/DwfOutFort", DwfOutDead__vfunc_02);
 #endif
-
-INCLUDE_RODATA("asm/nonmatchings/unk/DwfOutFort", D_002F1130);
 
 INCLUDE_RODATA("asm/nonmatchings/unk/DwfOutFort", D_002F1138);
 

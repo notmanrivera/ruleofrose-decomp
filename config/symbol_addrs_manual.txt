@@ -951,6 +951,8 @@ enter__10DwfOutTest = 0x00161204; // type:func size:0x24
 // name: Duet 2026-12 (slot 3 of EmyOut)
 exec__10DwfOutTest = 0x00161228; // type:func size:0x8
 
+// name: slot 3 of EmyOut (exec, as the other EmyOut classes)
+exec__10DwfOutFort = 0x00161300; // type:func size:0x790
 // name: Duet 2026-12 (slot 4 of EmyOut)
 exit__10DwfOutFort = 0x00161A90; // type:func size:0x1C
 // name: Duet 2026-12 (slot 2 of EmyOut)

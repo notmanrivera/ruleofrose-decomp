@@ -250,7 +250,7 @@ extern "C" void func_00166DA4(EmyOut *theOut, int);
 extern "C" void func_00166EB4(EmyOut *theOut, int);
 extern "C" void func_001670DC(EmyOut *theOut, float *, float);
 extern "C" void func_00167230(EmyOut *theOut, int, float);
-extern "C" int func_001672E8(EmyOut *theOut, unsigned int, float);
+extern "C" int func_001672E8(EmyOut *theOut, float, unsigned int);
 extern "C" int func_0016768C(EmyOut *theOut, unsigned int);
 extern "C" int func_001677D0(EmyOut *theOut, int *, int *);
 extern "C" int func_001679B4(EmyOut *theOut, unsigned int, int, float, float);
