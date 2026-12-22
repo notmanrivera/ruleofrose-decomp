@@ -3519,27 +3519,21 @@ extern "C" void func_001AF928(MnuItem *arg0)
 
 INCLUDE_ASM("asm/nonmatchings/unk/001A6830", func_001AFF5C);
 
-// NON_MATCHING: 71/74 differ (size 0x128, game 0x120), 51 edits
-#ifdef NON_MATCHING
 extern "C" void func_001B05EC(MnuItem *arg0, int arg1)
 {
     for (int i = 0; i < 12; i++) {
         GamItem *ent = arg0->m_slots[i];
         if (ent->m_uid != 0xA00) {
-            MnuRpk *rpk = &arg0->m_rpk[0];
             if (arg1 == 0x10008) {
-                itemSprRgba(rpk, i + 0x30, 0x80, 0x80, 0x80, 0x80);
+                itemSprRgba(&arg0->m_rpk[0], i + 0x30, 0x80, 0x80, 0x80, 0x80);
             } else if (arg1 & ((GamUnqC0_B0 *)ent->m_unq)->m_flg) {
-                itemSprRgba(rpk, i + 0x30, 0x80, 0x80, 0x80, 0x80);
+                itemSprRgba(&arg0->m_rpk[0], i + 0x30, 0x80, 0x80, 0x80, 0x80);
             } else {
-                itemSprRgba(rpk, i + 0x30, 0x80, 0x80, 0x80, 0x28);
+                itemSprRgba(&arg0->m_rpk[0], i + 0x30, 0x80, 0x80, 0x80, 0x28);
             }
         }
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/unk/001A6830", func_001B05EC);
-#endif
 
 extern "C" int func_001B070C(MnuItemView *in0, int arg1, int arg2)
 {
