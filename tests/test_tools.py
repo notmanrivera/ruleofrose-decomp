@@ -2136,7 +2136,8 @@ def orca_batch_moves_after_one_empty_merge_and_stops_after_two():
         return  # operations files are also distributed in the private repo
     text = script.read_text(encoding="utf8")
     busy = text[text.index("busy_default() {"):text.index("\nbusy_default\n")]
-    policy = text[text.index('  # Log skipped functions before dropping'):text.index('\nfi\n\n# 3. Pick')]
+    start = text.index('  # Log skipped functions before dropping')
+    policy = text[start:text.index('\nfi\n', start)]
     setup = "NAME=antigravity; AGENT=gemini; BUSY='esc to cancel'; busy_default; "
     r = subprocess.run(["sh", "-c", busy + "\n" + setup + "printf '%s\\n' '· 2 task(s)' | grep -E \"$BUSY\""],
                        capture_output=True, text=True)
