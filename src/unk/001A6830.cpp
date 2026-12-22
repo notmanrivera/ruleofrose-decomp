@@ -3321,16 +3321,58 @@ extern "C" void func_001AF5E0(MnuItem *menu)
     } while (slot < 12);
 }
 
-// NON_MATCHING: 368/391 differ, 38 relocs differ (size 0x61C, game 0x634), 120 edits
-#ifdef NON_MATCHING
+static inline void itemSprRgba(MnuRpk *rpk, int no, int r, int g, int b, int a)
+{
+    rpk->m_sprTbl[no].m_rgba[0] = r;
+    rpk->m_sprTbl[no].m_rgba[1] = g;
+    rpk->m_sprTbl[no].m_rgba[2] = b;
+    rpk->m_sprTbl[no].m_rgba[3] = a;
+}
+
+static inline void itemSprFrame(MnuRpk *rpk, int no, int frame)
+{
+    func_0018C4D8(rpk, no, frame);
+    rpk->setSprVis0C(no, 1);
+}
+
+static inline void itemSprOn(MnuRpk *rpk, int no)
+{
+    int on = 1;
+    rpk->setSprVis10(no, on);
+    func_0018C4D8(rpk, no, 1);
+    rpk->setSprVis0C(no, on);
+}
+
+static inline void itemSprXyz(MnuRpk *rpk, int no, int x, int y, int z)
+{
+    rpk->m_sprTbl[no].m_basePos[0] = x;
+    rpk->m_sprTbl[no].m_basePos[1] = y;
+    rpk->m_sprTbl[no].m_basePos[2] = z;
+}
+
+static inline int itemPadOn(const BedPad *pad, int mask)
+{
+    return pad->m_dpadRepeat & mask;
+}
+
+static inline void itemSprPos(MnuRpk *rpk, int no, const MnuFixedVec3 *pos)
+{
+    rpk->m_sprTbl[no].m_basePos[0] = pos->x;
+    rpk->m_sprTbl[no].m_basePos[1] = pos->y;
+    rpk->m_sprTbl[no].m_basePos[2] = pos->z;
+}
+
+static inline void itemSprLayer(MnuRpk *rpk, int no, int layer) { rpk->m_sprTbl[no].m_layer = layer; }
+
 extern "C" void func_001AF928(MnuItem *arg0)
 {
     MnuRpkInitEnt ent[2];
+    MnuSpriteTrack *tracks;
+
     func_001AF5E0(arg0);
 
     if (arg0->m_equipIdx != -1) {
-        MnuRpk *rpk = &arg0->m_rpk[0];
-        MnuSpriteTrack *tracks = func_001AF4D0(arg0, arg0->m_slots[arg0->m_equipIdx]->m_uid);
+        tracks = func_001AF4D0(arg0, arg0->m_slots[arg0->m_equipIdx]->m_uid);
         ent[0].m_id = 0x49;
         ent[1].m_id = -1;
         ent[0].m_iconId = func_001AF4FC(arg0, arg0->m_slots[arg0->m_equipIdx]->m_uid);
@@ -3345,25 +3387,18 @@ extern "C" void func_001AF928(MnuItem *arg0)
         ent[0].m_unk20 = 0;
         ent[0].m_vis0C = 1;
         ent[0].m_vis10 = 1;
+        MnuRpk *rpk = &arg0->m_rpk[0];
         func_0018C190(rpk, ent);
         func_0018F1F4(rpk, 0x49, 0x1E, 0xA, 0, -1, D_002999B0, D_00299990);
 
-        rpk->m_sprTbl[0x4F].m_layer = 2;
-        rpk->m_sprTbl[0x4F].m_vis10 = 1;
+        itemSprLayer(rpk, 0x4F, 2);
+        rpk->setSprVis10(0x4F, 1);
         func_0018C4D8(rpk, 0x4F, 0);
         rpk->m_sprTbl[0x4F].m_vis0C = 1;
-        int off = arg0->m_equipIdx * sizeof(MnuFixedVec3) + 2 * sizeof(MnuFixedVec3);
-        const MnuFixedVec3 *pos = (const MnuFixedVec3 *)((const char *)D_002B6E88 + off);
-        int x = pos->x;
-        int y = pos->y;
-        int z = pos->z;
-        rpk->m_sprTbl[0x4F].m_basePos[0] = x;
-        rpk->m_sprTbl[0x4F].m_basePos[1] = y;
-        rpk->m_sprTbl[0x4F].m_basePos[2] = z;
+        itemSprXyz(rpk, 0x4F, D_002B6E88[arg0->m_equipIdx + 2].x, D_002B6E88[arg0->m_equipIdx + 2].y, D_002B6E88[arg0->m_equipIdx + 2].z);
         func_0018F1F4(rpk, 0x4F, 0x1E, 0xA, 0, -1, D_002999B0, D_00299990);
     } else {
-        MnuRpk *rpk = &arg0->m_rpk[0];
-        MnuSpriteTrack *tracks = func_001AF4D0(arg0, arg0->m_slots[0]->m_uid);
+        tracks = func_001AF4D0(arg0, arg0->m_slots[0]->m_uid);
         ent[1].m_id = -1;
         ent[0].m_id = 0x49;
         ent[0].m_iconId = func_001AF4FC(arg0, arg0->m_slots[0]->m_uid);
@@ -3378,6 +3413,7 @@ extern "C" void func_001AF928(MnuItem *arg0)
         ent[0].m_unk20 = 0;
         ent[0].m_vis0C = 1;
         ent[0].m_vis10 = 0;
+        MnuRpk *rpk = &arg0->m_rpk[0];
         func_0018C190(rpk, ent);
         rpk->m_sprTbl[0x49].m_rgba[0] = 0x80;
         rpk->m_sprTbl[0x49].m_rgba[1] = 0x80;
@@ -3390,8 +3426,7 @@ extern "C" void func_001AF928(MnuItem *arg0)
     }
 
     if (arg0->m_weaponIdx != -1) {
-        MnuRpk *rpk = &arg0->m_rpk[0];
-        MnuSpriteTrack *tracks = func_001AF4D0(arg0, func_001B1B34(arg0, arg0->m_weaponIdx));
+        tracks = func_001AF4D0(arg0, func_001B1B34(arg0, arg0->m_weaponIdx));
         int iconId = func_001AF4FC(arg0, func_001B1B34(arg0, arg0->m_weaponIdx));
         ent[1].m_id = -1;
         ent[0].m_id = 0x4B;
@@ -3407,6 +3442,7 @@ extern "C" void func_001AF928(MnuItem *arg0)
         ent[0].m_vis0C = 1;
         ent[0].m_vis10 = 1;
         ent[0].m_tracks = tracks;
+        MnuRpk *rpk = &arg0->m_rpk[0];
         func_0018C190(rpk, ent);
         func_0018C448(rpk, 0x4B, tracks);
         rpk->m_sprTbl[0x4B].m_iconId = func_001AF4FC(arg0, func_001B1B34(arg0, arg0->m_weaponIdx));
@@ -3417,36 +3453,29 @@ extern "C" void func_001AF928(MnuItem *arg0)
         if (arg0->m_weaponIdx < 0xC) {
             rpk->m_sprTbl[0x50].m_vis10 = 1;
             rpk->m_sprTbl[0x50].m_layer = 2;
-            int off = arg0->m_weaponIdx * sizeof(MnuFixedVec3) + 2 * sizeof(MnuFixedVec3);
-            const MnuFixedVec3 *pos = (const MnuFixedVec3 *)((const char *)D_002B6E88 + off);
-            int x = pos->x;
-            int y = pos->y;
-            int z = pos->z;
-            rpk->m_sprTbl[0x50].m_basePos[0] = x;
-            rpk->m_sprTbl[0x50].m_basePos[1] = y;
-            rpk->m_sprTbl[0x50].m_basePos[2] = z;
+        itemSprXyz(rpk, 0x50, D_002B6E88[arg0->m_weaponIdx + 2].x, D_002B6E88[arg0->m_weaponIdx + 2].y, D_002B6E88[arg0->m_weaponIdx + 2].z);
             func_0018F1F4(rpk, 0x50, 0x1E, 0xA, 0, -1, D_002999B0, D_00299990);
         } else {
             rpk->m_sprTbl[0x50].m_vis10 = 0;
         }
     } else {
-        MnuRpk *rpk = &arg0->m_rpk[0];
-        MnuSpriteTrack *tracks = func_001AF4D0(arg0, arg0->m_slots[0]->m_uid);
+        tracks = func_001AF4D0(arg0, arg0->m_slots[0]->m_uid);
         int iconId = func_001AF4FC(arg0, arg0->m_slots[0]->m_uid);
-        ent[0].m_id = 0x4B;
         ent[1].m_id = -1;
         ent[0].m_iconId = iconId;
+        ent[0].m_id = 0x4B;
         ent[0].m_position.x = D_002B6E88[1].x;
         ent[0].m_position.y = D_002B6E88[1].y;
         ent[0].m_position.z = D_002B6E88[1].z;
+        ent[0].m_unk08 = 1;
         ent[0].m_vis0C = 1;
         ent[0].m_tracks = tracks;
-        ent[0].m_unk08 = 1;
         ent[0].m_unk0C = 0;
         ent[0].m_unk10 = 0;
         ent[0].m_frame = 0;
         ent[0].m_unk20 = 0;
         ent[0].m_vis10 = 0;
+        MnuRpk *rpk = &arg0->m_rpk[0];
         func_0018C190(rpk, ent);
         rpk->m_sprTbl[0x4B].m_rgba[0] = 0x80;
         rpk->m_sprTbl[0x4B].m_rgba[1] = 0x80;
@@ -3459,13 +3488,14 @@ extern "C" void func_001AF928(MnuItem *arg0)
     MnuRpk *rpk = &arg0->m_rpk[0];
     ent[0].m_vis0C = 1;
     ent[0].m_vis10 = 1;
-    ent[0].m_id = 0x3C;
     ent[0].m_iconId = 0xD0;
+    ent[0].m_id = 0x3C;
     ent[0].m_unk08 = 2;
     ent[0].m_position.x = D_002B6E88[14].x;
     ent[0].m_position.y = D_002B6E88[14].y;
     ent[0].m_position.z = D_002B6E88[14].z;
-    ent[0].m_tracks = D_002B60C0;
+    tracks = D_002B60C0;
+    ent[0].m_tracks = tracks;
     ent[1].m_id = -1;
     ent[0].m_unk0C = 0;
     ent[0].m_unk10 = 0;
@@ -3486,19 +3516,8 @@ extern "C" void func_001AF928(MnuItem *arg0)
     rpk->m_sprTbl[0x65].m_vis10 = 1;
     func_001AFF5C(arg0, 0);
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/unk/001A6830", func_001AF928);
-#endif
 
 INCLUDE_ASM("asm/nonmatchings/unk/001A6830", func_001AFF5C);
-
-static inline void itemSprRgba(MnuRpk *rpk, int no, int r, int g, int b, int a)
-{
-    rpk->m_sprTbl[no].m_rgba[0] = r;
-    rpk->m_sprTbl[no].m_rgba[1] = g;
-    rpk->m_sprTbl[no].m_rgba[2] = b;
-    rpk->m_sprTbl[no].m_rgba[3] = a;
-}
 
 // NON_MATCHING: 71/74 differ (size 0x128, game 0x120), 51 edits
 #ifdef NON_MATCHING
@@ -3703,40 +3722,6 @@ extern "C" int func_001B1BA0(MnuItem *arg0, const BedPad *arg1)
 }
 
 INCLUDE_ASM("asm/nonmatchings/unk/001A6830", func_001B1CD4);
-
-// NON_MATCHING: 167/369 differ, 17 relocs differ (size 0x5C4, game 0x5D0), 62 edits
-static inline void itemSprFrame(MnuRpk *rpk, int no, int frame)
-{
-    func_0018C4D8(rpk, no, frame);
-    rpk->setSprVis0C(no, 1);
-}
-
-static inline void itemSprOn(MnuRpk *rpk, int no)
-{
-    int on = 1;
-    rpk->setSprVis10(no, on);
-    func_0018C4D8(rpk, no, 1);
-    rpk->setSprVis0C(no, on);
-}
-
-static inline void itemSprXyz(MnuRpk *rpk, int no, int x, int y, int z)
-{
-    rpk->m_sprTbl[no].m_basePos[0] = x;
-    rpk->m_sprTbl[no].m_basePos[1] = y;
-    rpk->m_sprTbl[no].m_basePos[2] = z;
-}
-
-static inline int itemPadOn(const BedPad *pad, int mask)
-{
-    return pad->m_dpadRepeat & mask;
-}
-
-static inline void itemSprPos(MnuRpk *rpk, int no, const MnuFixedVec3 *pos)
-{
-    rpk->m_sprTbl[no].m_basePos[0] = pos->x;
-    rpk->m_sprTbl[no].m_basePos[1] = pos->y;
-    rpk->m_sprTbl[no].m_basePos[2] = pos->z;
-}
 
 extern "C" int func_001B2F64(MnuItem *arg0, const BedPad *arg1)
 {
