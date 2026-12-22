@@ -1127,8 +1127,6 @@ block_48:
     return var_s2;
 }
 
-// NON_MATCHING: 120/273 differ, 2 relocs differ (size 0x444, game 0x43C), 20 edits
-#ifdef NON_MATCHING
 extern MnuMapEntry D_0029BFB8[];
 extern "C" int func_00195430(MnuMap *arg0, BedPad *arg1)
 {
@@ -1198,22 +1196,22 @@ extern "C" int func_00195430(MnuMap *arg0, BedPad *arg1)
             sp[0] = arg1->getLeftX() * 16.0f;
             sp[1] = arg1->getLeftY() * 16.0f;
             if (sp[0] == 0.0f && sp[1] == 0.0f) {
-                int dx = ((arg1->m_press >> 5) & 1) != 0;
+                int dx = (arg1->m_press & 0x20) != 0;
+                float vx;
                 if ((arg1->m_press >> 7) & 1) {
-                    sp[0] = (float)(dx - 1) * 16.0f;
+                    vx = (float)(dx - 1) * 16.0f;
                 } else {
-                    sp[0] = (float)dx * 16.0f;
+                    vx = (float)dx * 16.0f;
                 }
-                int dy = ((arg1->m_press >> 6) & 1) != 0;
-                float y1, y2;
+                sp[0] = vx;
+                int dy = (arg1->m_press & 0x40) != 0;
+                float vy;
                 if ((arg1->m_press >> 4) & 1) {
-                    y1 = 16.0f;
-                    y2 = (float)(dy - 1);
+                    vy = 16.0f * (float)(dy - 1);
                 } else {
-                    y1 = (float)dy;
-                    y2 = 16.0f;
+                    vy = (float)dy * 16.0f;
                 }
-                sp[1] = y1 * y2;
+                sp[1] = vy;
             }
             sp[0] += arg0->m_unk11C;
             sp[1] += arg0->m_unk120;
@@ -1248,9 +1246,6 @@ extern "C" int func_00195430(MnuMap *arg0, BedPad *arg1)
     func_00195A34(arg0);
     return 1;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/unk/MnuPBook", func_00195430);
-#endif
 
 extern "C" void func_0019586C(MnuMap *arg0, float *arg1)
 {
