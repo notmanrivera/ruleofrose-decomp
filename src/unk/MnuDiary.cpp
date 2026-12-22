@@ -102,60 +102,58 @@ extern "C" void *_vt$8MnuDiary[];
 }
 
 // NON_MATCHING: 45/64 differ, 1 reloc differs (size 0x100, game 0x108), 35 edits
-#ifdef NON_MATCHING
 extern "C" int func_00198420(MnuPBook *, int);
+static inline int pbookPaper(MnuPBook *self)
+{
+    return self->m_curPage >= 0 ? self->m_curPage / 2 : -1;
+}
+
 extern "C" int func_00198318(MnuPBook *self, int forward)
 {
-    register int index PS2_REG("$16");
-    register int page PS2_REG("$18");
-    MnuBookPage *pages;
-    register int flags PS2_REG("$4");
+    int index;
+    MnuBookPage *paper;
 
     if (forward != 0) {
-        register int currentPage PS2_REG("$3") = self->m_curPage;
-        page = currentPage >= 0 ? currentPage / 2 : -1;
-        register int limit PS2_REG("$3") = self->m_pageNum;
-        register int nextPaper PS2_REG("$16") = page + 1;
-        register bool canTurn PS2_REG("$3") = nextPaper < limit;
-        if (!canTurn) {
-            goto unavailable;
-        }
-        if (func_00198420(self, nextPaper) != 0) {
-            goto unavailable;
-        }
-        limit = self->m_pageNum;
-        index = page + 2;
-        if (index >= limit) {
-            return 1;
-        }
-        pages = self->m_pages;
-    } else {
-        register int currentPage PS2_REG("$3") = self->m_curPage;
-        register int paper PS2_REG("$5") = currentPage >= 0 ? currentPage / 2 : -1;
-        index = paper;
-        if (index < 0) {
-            goto unavailable;
-        }
-        int animating = func_00198420(self, paper);
-        --index;
-        if (animating != 0) {
+        int page = pbookPaper(self);
+        index = page + 1;
+        if (index >= self->m_pageNum) {
             return 0;
         }
-        if (index < 0) {
-            return 1;
+        if (func_00198420(self, index) != 0) {
+            return 0;
         }
-        pages = self->m_pages;
-    }
-    flags = pages[index].m_flags;
-    if ((flags & 5) != 1 && (flags & 0xA) != 2) {
+        index = page + 2;
+        if (index < self->m_pageNum) {
+            paper = &self->m_pages[index];
+            if ((paper->m_flags & 5) == 1) {
+                return 0;
+            }
+            if ((paper->m_flags & 0xA) == 2) {
+                return 0;
+            }
+        }
+        return 1;
+    } else {
+        index = pbookPaper(self);
+        if (index < 0) {
+            return 0;
+        }
+        if (func_00198420(self, index) != 0) {
+            return 0;
+        }
+        index--;
+        if (index >= 0) {
+            paper = &self->m_pages[index];
+            if ((paper->m_flags & 5) == 1) {
+                return 0;
+            }
+            if ((paper->m_flags & 0xA) == 2) {
+                return 0;
+            }
+        }
         return 1;
     }
-unavailable:
-    return 0;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/unk/MnuDiary", func_00198318);
-#endif
 
 extern "C" int func_00198420(MnuPBook *arg0, int arg1)
 {
@@ -1643,116 +1641,113 @@ extern "C" void func_0019B384(MnuStock *self, int idx)
 }
 
 // NON_MATCHING: 333/334 differ, 21 relocs differ (size 0x538, game 0x578), 467 edits
-#ifdef NON_MATCHING
 
 static inline void setStockSprite(MnuRpkInitEnt *entry, MnuSpriteTrack *tracks)
 {
     entry->m_unk08 = 1;
     entry->m_unk0C = 0;
     entry->m_unk10 = 0;
-    entry->m_vis10 = 0;
+    entry->m_frame = 0;
     entry->m_unk20 = 0;
     if (tracks == (MnuSpriteTrack *)&D_002A26B0) {
         entry->m_tracks = tracks;
         entry->m_vis0C = 0;
-        entry->m_frame = 0;
+        entry->m_vis10 = 0;
     } else {
-        entry->m_frame = 1;
-        entry->m_tracks = tracks;
         entry->m_vis0C = 1;
+        entry->m_vis10 = 1;
+        entry->m_tracks = tracks;
     }
 }
 
-extern "C" void func_0019B7F4(MnuStock *stock)
+static inline void stockSprColor(MnuRpk *rpk, int no, int *color) { rpk->m_sprTbl[no].m_color = color; }
+static inline void stockSprNum(MnuStock *self, MnuRpk *rpk, int i, int no)
+{
+    char *text = D_002A4500[i];
+    sprintf(text, "%2d", self->m_haveItems[i]->m_num);
+    stockSprText(rpk, no, text);
+}
+static inline void stockEntPos(MnuRpkInitEnt *entry, int x, int y, int z)
+{
+    entry->m_position.x = x;
+    entry->m_position.y = y;
+    entry->m_position.z = z;
+}
+
+extern "C" void func_0019B7F4(MnuStock *self)
 {
     MnuRpkInitEnt entries[2];
-    MnuRpk *rpk = &stock->m_rpk;
+    MnuSpriteTrack *tracks;
 
-    for (int i = 0; i < 12; ++i) {
-        int icon = i + 0x4D;
-        int quantity = i + 0x59;
-        unsigned short uid = stock->m_haveItems[i]->m_uid;
-        MnuSpriteTrack *tracks = (MnuSpriteTrack *)func_0019AF08((int)stock, uid == 0xA00 ? 0xB3B : uid);
-        entries[1].m_id = -1;
-        entries[0].m_id = icon;
-        uid = stock->m_haveItems[i]->m_uid;
-        entries[0].m_iconId = func_0019AF34(stock, uid == 0xA00 ? 0xB3B : uid);
-        const MnuFixedVec3 *position = &D_002A3208[i];
-        entries[0].m_position.x = position->x;
-        entries[0].m_position.y = position->y;
-        entries[0].m_position.z = position->z;
-        setStockSprite(&entries[0], tracks);
-        func_0018C190(rpk, entries);
-
-        bool dim = func_0019FB88(stock, stock->m_haveItems[i]->m_uid, 0x1000000) == 1;
-        if (dim) {
-            rpk->m_sprTbl[icon].m_rgba[0] = 0x80;
-            rpk->m_sprTbl[icon].m_rgba[1] = 0x80;
-            rpk->m_sprTbl[icon].m_rgba[2] = 0x80;
-            rpk->m_sprTbl[icon].m_rgba[3] = 0x28;
+    for (int i = 0; i < 12; i++) {
+        if (self->m_haveItems[i]->m_uid == 0xA00) {
+            tracks = (MnuSpriteTrack *)func_0019AF08((int)self, 0xB3B);
         } else {
-            rpk->m_sprTbl[icon].m_rgba[0] = 0x80;
-            rpk->m_sprTbl[icon].m_rgba[1] = 0x80;
-            rpk->m_sprTbl[icon].m_rgba[2] = 0x80;
-            rpk->m_sprTbl[icon].m_rgba[3] = 0x80;
+            tracks = (MnuSpriteTrack *)func_0019AF08((int)self, self->m_haveItems[i]->m_uid);
+        }
+        entries[1].m_id = -1;
+        entries[0].m_id = i + 0x4D;
+        if (self->m_haveItems[i]->m_uid == 0xA00) {
+            entries[0].m_iconId = func_0019AF34(self, 0xB3B);
+        } else {
+            entries[0].m_iconId = func_0019AF34(self, self->m_haveItems[i]->m_uid);
+        }
+        stockEntPos(&entries[0], D_002A3208[i].x, D_002A3208[i].y, D_002A3208[i].z);
+        setStockSprite(&entries[0], tracks);
+        func_0018C190(&self->m_rpk, entries);
+        if (func_0019FB88(self, self->m_haveItems[i]->m_uid, 0x1000000) == 1) {
+            stockSprRgba(&self->m_rpk, i + 0x4D, 0x80, 0x80, 0x80, 0x28);
+        } else {
+            stockSprRgba(&self->m_rpk, i + 0x4D, 0x80, 0x80, 0x80, 0x80);
         }
 
-        if (stock->m_haveItems[i]->m_uid == 0xA00) {
-            tracks = (MnuSpriteTrack *)func_0019AF08((int)stock, 0xB3B);
+        MnuRpk *rpk = &self->m_rpk;
+        if (self->m_haveItems[i]->m_uid == 0xA00) {
+            tracks = (MnuSpriteTrack *)func_0019AF08((int)self, 0xB3B);
         } else {
             tracks = D_002A2DA8;
         }
         entries[1].m_id = -1;
+        entries[0].m_id = i + 0x59;
         entries[0].m_iconId = i + 0x61;
-        entries[0].m_position.x = position->x + 0xA0;
-        entries[0].m_position.y = position->y + 0xF0;
-        entries[0].m_position.z = position->z;
-        entries[0].m_id = quantity;
+        stockEntPos(&entries[0], D_002A3208[i].x + 0xA0, D_002A3208[i].y + 0xF0, D_002A3208[i].z);
         setStockSprite(&entries[0], tracks);
         func_0018C190(rpk, entries);
-
-        dim = func_0019FB88(stock, stock->m_haveItems[i]->m_uid, 0x1000000) == 1;
-        if (dim) {
-            rpk->m_sprTbl[quantity].m_rgba[0] = 0x80;
-            rpk->m_sprTbl[quantity].m_rgba[1] = 0x80;
-            rpk->m_sprTbl[quantity].m_rgba[2] = 0x80;
-            rpk->m_sprTbl[quantity].m_rgba[3] = 0x28;
+        if (func_0019FB88(self, self->m_haveItems[i]->m_uid, 0x1000000) == 1) {
+            stockSprRgba(rpk, i + 0x59, 0x80, 0x80, 0x80, 0x28);
         } else {
-            rpk->m_sprTbl[quantity].m_rgba[0] = 0x80;
-            rpk->m_sprTbl[quantity].m_rgba[1] = 0x80;
-            rpk->m_sprTbl[quantity].m_rgba[2] = 0x80;
-            rpk->m_sprTbl[quantity].m_rgba[3] = 0x80;
+            stockSprRgba(rpk, i + 0x59, 0x80, 0x80, 0x80, 0x80);
         }
-        rpk->m_sprTbl[quantity].m_color = &D_002A42A8;
-        GamItem *item = stock->m_haveItems[i];
-        if (func_001DD00C(gamUnq(), item->m_uid, 0x20000) != 0 ||
-            item->m_uid == 0xA3E || item->m_uid == 0xA43) {
-            char *text = D_002A4500[i];
-            sprintf(text, "%2d", item->m_num);
-            rpk->m_sprTbl[quantity].m_unk144 = 0;
-            rpk->m_sprTbl[quantity].m_unk148 = 0;
-            rpk->m_sprTbl[quantity].m_text = text;
+
+        stockSprColor(rpk, i + 0x59, &D_002A42A8);
+        if (func_001DD00C(gamUnq(), self->m_haveItems[i]->m_uid, 0x20000) != 0) {
+            stockSprNum(self, rpk, i, i + 0x59);
+        } else if (self->m_haveItems[i]->m_uid == 0xA3E || self->m_haveItems[i]->m_uid == 0xA43) {
+            stockSprNum(self, rpk, i, i + 0x59);
         }
     }
 
-    unsigned short uid = stock->m_stockItems[0]->m_uid;
-    MnuSpriteTrack *tracks = (MnuSpriteTrack *)func_0019AF08((int)stock, uid == 0xA00 ? 0xB3B : uid);
+    if (self->m_stockItems[0]->m_uid == 0xA00) {
+        tracks = (MnuSpriteTrack *)func_0019AF08((int)self, 0xB3B);
+    } else {
+        tracks = (MnuSpriteTrack *)func_0019AF08((int)self, self->m_stockItems[0]->m_uid);
+    }
     entries[1].m_id = -1;
     entries[0].m_id = 0x22;
-    entries[0].m_iconId = func_0019AF34(stock, stock->m_haveItems[0]->m_uid == 0xA00 ? 0xB3B : stock->m_stockItems[0]->m_uid);
-    entries[0].m_position.x = D_002A3150[0].x;
-    entries[0].m_position.y = D_002A3150[0].y;
-    entries[0].m_position.z = D_002A3150[0].z;
+    if (self->m_haveItems[0]->m_uid == 0xA00) {
+        entries[0].m_iconId = func_0019AF34(self, 0xB3B);
+    } else {
+        entries[0].m_iconId = func_0019AF34(self, self->m_stockItems[0]->m_uid);
+    }
+    stockEntPos(&entries[0], D_002A3150[0].x, D_002A3150[0].y, D_002A3150[0].z);
     setStockSprite(&entries[0], tracks);
+    MnuRpk *rpk = &self->m_rpk;
     func_0018C190(rpk, entries);
     rpk->m_sprTbl[0x22].m_rgba[0] = 0x80;
     rpk->m_sprTbl[0x22].m_rgba[1] = 0x80;
     rpk->m_sprTbl[0x22].m_rgba[2] = 0x80;
     rpk->m_sprTbl[0x22].m_rgba[3] = 0x80;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/unk/MnuDiary", func_0019B7F4);
-#endif
 
 extern "C" void func_0019DCBC(MnuStock *, int, int, int);
 extern "C" void func_0019BD6C(MnuStock *self)
