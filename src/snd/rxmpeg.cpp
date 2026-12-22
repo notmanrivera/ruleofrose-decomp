@@ -15,6 +15,29 @@ struct SceMpeg {
 };
 struct IpuDmaEnv;
 
+#include "mw/i3dbuild.h"
+
+extern "C" int func_001819F4(int arg0);
+extern "C" int func_001831A8(MsgQueue *);
+extern "C" char *func_001832A4(MsgQueue *);
+extern "C" void func_001832B8(MsgQueue *, int);
+extern "C" void func_002155F4(const char *theFile, int theLine, const char *theExpr);
+extern "C" int func_001BE768(const char *theName);
+extern "C" int func_00182F58();
+extern "C" int func_00182F64();
+extern "C" int rxSndXVabOpen(int, void *, int, int);
+extern "C" int rxSndXVabOpenSync(int, int);
+extern "C" int rxFileOpenStr(const char *, void *, int, int);
+extern "C" void FlushCache(int);
+void utlStrJoin(char *, int, const char *, const char *);
+typedef int (*SceMpegStrCallback)(void *, const RxMpegPacket *, MsgQueue *);
+typedef int (*SceMpegCallback)();
+extern "C" int sceMpegCreate(SceMpeg *, void *, int);
+extern "C" int sceMpegSetBuffType(SceMpeg *, int);
+extern "C" int sceMpegAddStrCallback(SceMpeg *, int, int, SceMpegStrCallback, MsgQueue *);
+extern "C" int sceMpegAddCallback(SceMpeg *, int, SceMpegCallback, int);
+// Warns with the file, line and expression when e is 0, and goes on.
+#define RXMPEG_CHECK(e, str) ((e) ? (void)0 : func_002155F4(__FILE__, __LINE__, str))
 extern "C" int DIntr();
 extern "C" int EIntr();
 extern "C" MsgQueue *func_001830FC(int);
@@ -74,7 +97,7 @@ extern "C" void func_001828C4();
 extern "C" void func_00182928();
 extern "C" int func_0018294C(const char *);
 extern "C" int func_00182A60();
-extern "C" int func_00182A6C(int);
+extern "C" int func_00182A6C(const char *);
 extern "C" void func_00182B7C();
 extern "C" void func_00182BB4();
 extern "C" int func_00182BE8();
@@ -88,6 +111,14 @@ extern "C" int func_001830DC(int arg0);
 extern "C" int func_001830F0();
 
 typedef void (*DestructorFn)(int);
+typedef int (*RxMpegAudioFree)(int);
+extern RxMpegAudioFree D_00298F78[];            // room left in the stream, by kind
+typedef void (*RxMpegAudioWrite)(int, const char *, const char *, int);
+extern RxMpegAudioWrite D_00298F80[];
+typedef void (*RxMpegAudioPause)(int, int);
+extern RxMpegAudioPause D_00298F88[];
+typedef void (*RxMpegAudioVolume)(int, int, int);
+extern RxMpegAudioVolume D_00298F90[];
 typedef int (*RxMpegAudioOpen)(int, int, void *, int, int, int);
 extern RxMpegAudioOpen D_00298F68[];
 typedef void (*RxMpegAudioClose)(int);
@@ -95,7 +126,8 @@ extern RxMpegAudioClose D_00298F70[];
 
 extern int D_00298F00;
 extern int D_00298F04;
-extern int D_00298F08;
+extern volatile int D_00298F08;                 // bytes of the movie left; the read thread counts it down
+extern int D_00298F0C;
 extern int D_00298F10;
 extern int D_00298F14;
 extern int D_00298F18;
@@ -124,8 +156,9 @@ extern int D_00298FD4;
 extern int D_00298FD8;
 extern int D_00298FDC;
 extern int D_00298FE0;
-extern int D_002DBE98;
-extern int D_002F3228;
+extern DestructorFn D_002DBE98;                 // free (rx/ memory hooks)
+extern int (*D_002DBE8C)(int);                 // malloc
+extern BedMemory D_006E9800;       // the game heap (unk/001056E8.cpp)
 extern SceMpeg D_006E9200;
 extern IpuDmaEnv D_006E9248;
 extern int D_006E926C;
@@ -138,9 +171,43 @@ extern RxMpegAudioStream D_006E9288[];
 
 static inline int rxBad(const int &n) { return n >= 0x41; }
 
-INCLUDE_ASM("asm/nonmatchings/snd/rxmpeg", func_001809D8);
+extern "C" int func_001809D8(SndMan *arg0, int n, void *arg2, int arg3)
+{
+    if (rxBad(n)) {
+        return -1;
+    }
+    if (arg0->m_vabHandles[n] >= 0) {
+        func_00180B30(arg0, n);
+    }
+    int h = rxSndXVabOpen(-1, arg2, 0, 0);
+    arg0->m_vabHandles[n] = h;
+    if (h < 0) {
+        return -1;
+    }
+    if (arg3 == 0) {
+        rxSndXVabOpenSync(h, 1);
+    }
+    return h;
+}
 
-INCLUDE_ASM("asm/nonmatchings/snd/rxmpeg", func_00180A90);
+extern "C" int func_00180A90(SndMan *arg0, int n)
+{
+    if (rxBad(n)) {
+        return -1;
+    }
+    if (arg0->m_vabHandles[n] < 0) {
+        return -1;
+    }
+    if (arg0->m_unk130[n] == 0) {
+        return -1;
+    }
+    if (rxSndXVabOpenSync(arg0->m_vabHandles[n], 0) == 1) {
+        return 0;
+    }
+    D_002DBE98(arg0->m_unk130[n]);
+    arg0->m_unk130[n] = 0;
+    return 1;
+}
 
 extern "C" int func_00180B30(SndMan *arg0, int n)
 {
@@ -468,7 +535,55 @@ extern "C" void func_0018120C(RxMpegPlayer *arg0)
 }
 
 
+#ifdef NON_MATCHING
+// Sends the current picture to GS memory at theBase (in 256-byte blocks), one
+// 16-pixel column of macroblocks at a time.
+static inline void uploadPicture(RxMpegPlayer *self, I3dRenderStage *theStage, int w, int h, int theBase, int y)
+{
+    if (self->m_unk3C != 0) {
+        theBase = 0;
+    }
+    int image = func_00182F64();
+    self->m_unk40 = image;
+    func_0018173C(self);
+    int rows = h / 16;
+    unsigned long long *pkt = func_00223378(theStage);
+    int qwc = rows << 6;
+    pkt = func_0021B550(pkt, 0x50, ((long64)(theBase + y) << 32) | ((long64)(w / 64) << 48));
+    pkt = func_0021B550(pkt, 0x52, ((long64)h << 32) | 0x10);
+    int n = w / 16;
+    for (int i = 0; i < n; i++) {
+        pkt = func_0021B4D0(pkt, 4, 0x10, 0);
+        pkt[0] = 0x1000000000008002ULL;
+        pkt[1] = 0xE;
+        pkt[2] = (long64)(i * 16) << 32;
+        pkt[3] = 0x51;
+        pkt[4] = 0;
+        pkt[5] = 0x53;
+        pkt[6] = (qwc | 0x8000) | 0x0800000000000000ULL;
+        pkt = func_0021B490(pkt + 8, qwc & 0xFFFF, 0x30, image, 0, qwc | 0x50000000);
+        image += rows << 10;
+    }
+    func_00223398(theStage, pkt);
+}
+
+extern "C" void func_001812A8(RxMpegPlayer *self, I3dRenderStage *theStage)
+{
+    int w = self->m_width;
+    int h = func_00182F58();
+    if (h == 0) {
+        return;
+    }
+    int y = (h < 0x1C0) << 9;
+    if (w < 0x201) {
+        uploadPicture(self, theStage, w, h, 0xE00, y);
+    } else {
+        uploadPicture(self, theStage, w, h, 0x12C0, y);
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/snd/rxmpeg", func_001812A8);
+#endif
 
 extern "C" void func_00181494(RxMpegPlayer *self) {
 }
@@ -531,7 +646,7 @@ extern "C" int func_0018156C(RxMpegPlayer *arg0, int arg1)
     do {
         if (func_001830F0() != 0) {
             func_00182928();
-            ret = func_00182A6C(arg1);
+            ret = func_00182A6C((const char *)arg1);
             if (ret < 0) {
                 continue;
             }
@@ -712,7 +827,40 @@ extern "C" void func_00181A70(int arg0)
 }
 
 
+#ifdef NON_MATCHING
+extern "C" void func_00181AB4(int arg0)
+{
+    RxMpegAudioStream *elem = &D_006E9288[arg0];
+    if (func_001819F4(arg0) == 0) {
+        return;
+    }
+    int len = elem->m_unk18[5];
+    MsgQueue *q = elem->m_unk14;
+    int kind = elem->m_unk04;
+    int h = elem->m_unk08;
+    int ch = elem->m_unk18[4];
+    for (;;) {
+        int size = len * ch;
+        if (func_001831C4(q) < size) {
+            break;
+        }
+        if (D_00298F78[kind](h) < size) {
+            break;
+        }
+        const char *left = func_001832A4(q);
+        const char *right = left + len;
+        if (ch < 2) {
+            right = 0;
+        }
+        D_00298F80[kind](h, left, right, size);
+        func_001832B8(q, size);
+    }
+    D_00298F88[kind](h, D_00298F14);
+    D_00298F90[kind](h, elem->m_unk0C, elem->m_unk10);
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/snd/rxmpeg", func_00181AB4);
+#endif
 
 extern "C" void func_00181BF4()
 {
@@ -721,11 +869,18 @@ extern "C" void func_00181BF4()
     D_006E9280 = 2;
 }
 
-INCLUDE_RODATA("asm/nonmatchings/snd/rxmpeg", D_002F3228);
-
-INCLUDE_RODATA("asm/nonmatchings/snd/rxmpeg", D_002F3230);
-
-INCLUDE_ASM("asm/nonmatchings/snd/rxmpeg", func_00181C14);
+extern "C" void func_00181C14()
+{
+    D_006E9278 = 0;
+    D_006E927C = 0;
+    D_006E9280 = 2;
+#line 374
+    D_00298F40 = (int)D_006E9800.alloc(D_00298F58 * D_00298F5C * 8 + 0x40, __FILE__, __LINE__, 0, 2);
+#line 376
+    RXMPEG_CHECK(D_00298F40, "voData");
+#line 380
+    ASSERT_S(D_00298F40, "voData");
+}
 
 extern "C" void func_00181CE4()
 {
@@ -760,7 +915,30 @@ extern "C" int func_00181D54(void *arg0, const RxMpegPacket *arg1, MsgQueue *arg
 }
 
 
-INCLUDE_ASM("asm/nonmatchings/snd/rxmpeg", func_00181DD4);
+extern "C" int func_00181DD4(void *arg0, const RxMpegPacket *arg1, int arg2)
+{
+    RxMpegAudioStream *elem = &D_006E9288[arg2];
+    int ret = 1;
+    int size = arg1->m_size - 4;
+    MsgQueue *q = elem->m_unk14;
+    const char *data = arg1->m_data + 4;
+    if (q->m_unk0C == 0) {
+        memcpy(elem->m_unk18, data, 0x20);
+        memcpy(elem->m_unk38, data + 0x20, 8);
+        elem->m_unk04 = elem->m_unk18[2] >= 0x10;
+        size = arg1->m_size - 0x2C;
+        data = arg1->m_data + 0x2C;
+        q->m_unk0C = 1;
+    }
+    func_0024A8C8();
+    if (func_001831CC(q) < size) {
+        ret = 0;
+    } else {
+        func_001831F8(q, data, size);
+    }
+    func_0024A958();
+    return ret;
+}
 
 extern "C" int func_00181EEC()
 {
@@ -781,7 +959,32 @@ extern "C" void func_00181EF4(int arg0)
     EIntr();
 }
 
-INCLUDE_ASM("asm/nonmatchings/snd/rxmpeg", func_00181F5C);
+extern "C" int func_00181F5C()
+{
+    func_0024A8C8();
+    if (D_00298F24 == 0) {
+        return 0;
+    }
+    int size;
+    MsgQueue *q = D_00298F2C;
+    func_001832B8(q, D_00298F28);
+    size = func_001831A8(q) / 0x800 << 11;
+    size = size > 0x80000 ? 0x80000 : size;
+    if (size > 0) {
+        FlushCache(0);
+        *(volatile int *)0x1000B420 = size >> 4;
+        *(volatile int *)0x1000B410 = (int)func_001832A4(q) & 0x0FFFFFFF;
+        func_00181EF4(0x101);
+    } else if (D_00298F08 < 5) {
+        FlushCache(0);
+        *(volatile int *)0x1000B420 = 1;
+        *(volatile int *)0x1000B410 = (int)&D_00298FC0 & 0x0FFFFFFF;
+        func_00181EF4(0x101);
+    }
+    D_00298F28 = size;
+    func_0024A958();
+    return 1;
+}
 
 extern "C" int func_00182094()
 {
@@ -955,7 +1158,36 @@ extern "C" void func_0018252C()
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/snd/rxmpeg", func_001825E4);
+extern "C" void func_001825E4()
+{
+    int *open = &D_00298F30;
+    if (*open != 0) {
+        return;
+    }
+    *open = 1;
+    D_00298F54 = 0;
+#line 1149
+    int *p00 = &D_00298F00;
+    *p00 = D_002DBE8C(0x60040);
+    RXMPEG_CHECK(*p00, "gBuffer");
+#line 1155
+    int *p20 = &D_00298F20;
+    *p20 = D_002DBE8C(D_00298F58 * D_00298F5C * 9 / 2 + 0x2840);
+    RXMPEG_CHECK(*p20, "gMpegWork");
+    func_00181C14();
+    func_00181A24(0);
+    D_00298F2C = func_001830FC(0x80000);
+    sceMpegCreate(&D_006E9200, (void *)((D_00298F20 + 0x3F) & ~0x3F), D_00298F58 * D_00298F5C * 9 / 2 + 0x2800);
+    sceMpegSetBuffType(&D_006E9200, 1);
+    sceMpegAddStrCallback(&D_006E9200, 0, 0, func_00181D54, D_00298F2C);
+    sceMpegAddStrCallback(&D_006E9200, 2, 0, (SceMpegStrCallback)func_00181DD4, 0);
+    sceMpegAddStrCallback(&D_006E9200, 3, 0, (SceMpegStrCallback)func_00181DD4, 0);
+    sceMpegAddCallback(&D_006E9200, 0, func_00181EEC, 0);
+    sceMpegAddCallback(&D_006E9200, 1, func_00181F5C, 0);
+    sceMpegAddCallback(&D_006E9200, 2, func_00182094, 0);
+    sceMpegAddCallback(&D_006E9200, 3, func_001820D0, 0);
+    D_00298F04 = -1;
+}
 
 extern "C" void func_00182818()
 {
@@ -971,10 +1203,10 @@ extern "C" void func_00182818()
         func_00181A70(0);
         func_00181CE4();
         int *p20 = (int *)&D_00298F20;
-        ((DestructorFn)D_002DBE98)(*p20);
+        D_002DBE98(*p20);
         *p20 = 0;
         int *p00 = (int *)&D_00298F00;
-        ((DestructorFn)D_002DBE98)(*p00);
+        D_002DBE98(*p00);
         *p00 = 0;
     }
 }
@@ -1002,7 +1234,32 @@ extern "C" void func_00182928()
 }
 
 
-INCLUDE_ASM("asm/nonmatchings/snd/rxmpeg", func_0018294C);
+extern "C" int func_0018294C(const char *theName)
+{
+    char path[0x80];
+    D_00298F54 = 0;
+    D_00298F60 = 0;
+    utlStrJoin(path, sizeof(path), "movie/", theName);
+    int size = func_001BE768(path);
+    if (size < 0) {
+        return -1;
+    }
+    utlStrJoin(path, sizeof(path), "movie/", theName);
+    int fd = rxFileOpenStr(path, (void *)((D_00298F00 + 0x3F) & ~0x3F), 0x60000, 0x30000);
+    D_00298F04 = fd;
+    if (fd < 0) {
+        return -1;
+    }
+    D_00298F08 = size;
+    D_00298F0C = D_00298F08;
+    rxFilePauseStr(fd, 0);
+    D_00298F18 = 0;
+    D_00298F1C = 0;
+    D_00298F48 = 0;
+    D_00298F38 = 1;
+    func_0018247C();
+    return D_00298F04;
+}
 
 extern "C" int func_00182A60()
 {
@@ -1010,7 +1267,32 @@ extern "C" int func_00182A60()
 }
 
 
-INCLUDE_ASM("asm/nonmatchings/snd/rxmpeg", func_00182A6C);
+extern "C" int func_00182A6C(const char *theName)
+{
+    char path[0x80];
+    D_00298F54 = 0;
+    D_00298F60 = 0;
+    utlStrJoin(path, sizeof(path), "movie/", theName);
+    int size = func_001BE768(path);
+    if (size < 0) {
+        return -1;
+    }
+    utlStrJoin(path, sizeof(path), "movie/", theName);
+    int fd = rxFileOpenStr(path, (void *)((D_00298F00 + 0x3F) & ~0x3F), 0x60000, 0x30000);
+    D_00298F04 = fd;
+    if (fd < 0) {
+        return -1;
+    }
+    D_00298F08 = size;
+    D_00298F18 = 0;
+    D_00298F1C = 0;
+    D_00298F48 = 0;
+    D_00298F0C = D_00298F08;
+    rxFilePauseStr(fd, 0);
+    D_00298F38 = 0;
+    func_0018247C();
+    return D_00298F04;
+}
 
 extern "C" void func_00182B7C()
 {
@@ -1078,7 +1360,7 @@ loop:
             D_00298F48 = 1;
         }
         if (D_00298F38 == 1 && D_00298F48 != 0) {
-            int *remain = &D_00298F08;
+            volatile int *remain = &D_00298F08;
             if (*remain < 0x2800) {
                 D_00298F54 = D_00298F38;
             }
@@ -1304,4 +1586,3 @@ extern "C" int func_001830F0()
 }
 
 
-INCLUDE_RODATA("asm/nonmatchings/snd/rxmpeg", D_002F3258);
