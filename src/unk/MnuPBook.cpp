@@ -31,11 +31,12 @@ static inline int PBookButton(unsigned int buttons, int bit)
 struct PBookMapCoords { float v[8]; };
 struct PBookMapTable { PBookMapCoords row[13]; };
 extern PBookMapTable D_002F7DC0;
-extern "C" int func_001DBD90(int);
+struct GamMapObj;
+extern "C" int func_001DBD90(GamMapObj *);
 extern "C" int func_001C6C28(GamMan *);
 static inline int PBookMapObject(int game)
 {
-    return game + 0x18C00;
+    return (int)((GamMan *)game)->m_mapObj;
 }
 extern "C" void func_00197E68(MnuPBook *, int, int, int);
 extern "C" int func_001943D8(MnuBase *, int);
@@ -46,7 +47,10 @@ struct __attribute__((aligned(4))) PBookMnuMapName {
 };
 extern "C" void func_00192AC0(MnuBase *);
 extern "C" void func_0018330C(MnuMsgWin *);
-extern int vtbl_MnuMap_ctor asm("_vt$6MnuMap");
+#ifdef TARGET_PC
+extern int _vt$6MnuMap;
+extern int _vt$8MnuPBook;
+#endif
 struct PBookHdr {
     int unk00;
     int unk04;
@@ -89,7 +93,8 @@ struct MnuTexCtx {
 };
 extern "C" void func_00193F74(int, int);
 // Translated mechanically from m2c drafts: only what matches byte for byte.
-extern int D_0029BFB4;
+struct PBookHeap;
+extern PBookHeap *D_0029BFB4;
 extern int D_0029C0F8;
 
 
@@ -598,23 +603,28 @@ struct PBookHeapEnt {
     int unk;
 };
 
+struct PBookHeap {
+    PBookHeapEnt entries[0x80];
+    char data[0x100000];
+};
+
 void pbookHeapCreate()
 {
-    int temp_v0;
+    PBookHeap *temp_v0;
 
-    temp_v0 = (int)((BedMemory *)&D_006E9800)->alloc(0x100800, -1);
+    temp_v0 = (PBookHeap *)((BedMemory *)&D_006E9800)->alloc(sizeof(PBookHeap), -1);
     D_0029BFB4 = temp_v0;
-    memset((void *)temp_v0, 0, 0x100800);
-    ((PBookHeapEnt *)D_0029BFB4)->top = (char *)(D_0029BFB4 + 0x800);
-    ((PBookHeapEnt *)D_0029BFB4)->size = 0x100000;
-    ((PBookHeapEnt *)D_0029BFB4)->flags = 1;
+    memset(temp_v0, 0, sizeof(PBookHeap));
+    D_0029BFB4->entries[0].top = D_0029BFB4->data;
+    D_0029BFB4->entries[0].size = 0x100000;
+    D_0029BFB4->entries[0].flags = 1;
 }
 
 
 void pbookHeapDestroy()
 {
     if (D_0029BFB4 != 0) {
-        ((BedMemory *)&D_006E9800)->free((void *)D_0029BFB4);
+        ((BedMemory *)&D_006E9800)->free(D_0029BFB4);
         D_0029BFB4 = 0;
     }
 }
@@ -627,7 +637,7 @@ extern "C" char *func_00194588(unsigned int size)
     int i;
 
     size = (size + 0xF) >> 4 << 4;
-    p = (PBookHeapEnt *)D_0029BFB4;
+    p = D_0029BFB4->entries;
     best = 0;
     bestdiff = -1;
     for (i = 0x7F; i >= 0; i--, p++) {
@@ -640,7 +650,7 @@ extern "C" char *func_00194588(unsigned int size)
         return 0;
     }
     if (bestdiff != 0) {
-        p = (PBookHeapEnt *)D_0029BFB4;
+        p = D_0029BFB4->entries;
         i = 0;
         if (((p->flags ^ 1) & 1) == 0) {
             do {
@@ -668,7 +678,7 @@ extern "C" char *func_00194588(unsigned int size)
 
 extern "C" void func_00194688(char *arg0)
 {
-    PBookHeapEnt *p = (PBookHeapEnt *)D_0029BFB4;
+    PBookHeapEnt *p = D_0029BFB4->entries;
     for (int i = 0; i < 0x80; i++, p++) {
         if ((p->flags & 3) == 3 && p->top == arg0) {
             p->flags &= ~2;
@@ -685,7 +695,7 @@ extern "C" void func_001946E4()
     int j;
 
     i = 0;
-    p = (PBookHeapEnt *)D_0029BFB4;
+    p = D_0029BFB4->entries;
     do {
         if ((p->flags & 3) == 1) {
             do {
@@ -721,7 +731,7 @@ extern "C" void __6MnuMap(MnuMap *arg0)
     register char *p PS2_REG("$17") = (char *)self->m_msgWin;
     int i = 1;
     func_00192AC0(self);
-    *(int **)((char *)self + 0x10C) = &vtbl_MnuMap_ctor;
+    *(int **)((char *)self + 0x10C) = (int *)&_vt$6MnuMap;
     do {
         func_0018330C((MnuMsgWin *)p);
         p += 0x3BC;
@@ -737,12 +747,12 @@ extern "C" void __6MnuMap(MnuMap *arg0)
 extern "C" void term__6MnuMap(MnuMap *);
 
 
-extern int vtbl_MnuMap_v1 asm("_vt$6MnuMap");
+
 
 extern "C" void dtor_6MnuMap(char *arg0, int arg1)
 {
     char *start = arg0 + 0x150;
-    *(void **)(arg0 + 0x10C) = &vtbl_MnuMap_v1;
+    *(void **)(arg0 + 0x10C) = (void *)&_vt$6MnuMap;
     term__6MnuMap((MnuMap *)arg0);
     if (start != 0) {
         char *p = arg0 + 0x8C8;
@@ -1454,7 +1464,7 @@ extern "C" void func_00196878(int arg0, float *arg1)
     PBookMapTable table = D_002F7DC0;
     int mapObj = PBookMapObject((int)&D_007812C0);
     int map = func_001C6C38(&D_007812C0);
-    int mode = func_001DBD90(mapObj);
+    int mode = func_001DBD90((GamMapObj *)mapObj);
     int id = func_001C6C28(reinterpret_cast<GamMan *>(&D_007812C0));
     WrdRoom *obj = func_0017EA44(&D_00298EE0, id);
     if (map != -1) {
@@ -1501,13 +1511,13 @@ MnuPBook::MnuPBook()
 }
 
 extern "C" void term__8MnuPBook(MnuPBook *);
-extern int vtbl_MnuPBook_v1 asm("_vt$8MnuPBook");
+
 
 extern "C" void dtor_8MnuPBook(char *arg0, int arg1) asm("_$_8MnuPBook");
 extern "C" void dtor_8MnuPBook(char *arg0, int arg1)
 {
     char *start = arg0 + 0x140;
-    *(void **)(arg0 + 0x10C) = &vtbl_MnuPBook_v1;
+    *(void **)(arg0 + 0x10C) = (void *)&_vt$8MnuPBook;
     term__8MnuPBook((MnuPBook *)arg0);
     if (start != 0) {
         char *p = arg0 + 0x8B8;
