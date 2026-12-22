@@ -320,6 +320,23 @@ Second round, same day (GamMan aligned to 64, then the drafts it moved):
 - A do/while with hand-made "next" variables is a plain `for` with `index++`
   at the end (MnuDiary func_0019BD6C); the last store of a repeated constant
   is moved up by the scheduler, so write it last (GrgMain func_00153E40).
+- A clamp left as `beql` + `bltzl` (no `movz`/`movn`): two `if`s that reach
+  one shared `v = 0`, by a `goto` into the second. If-conversion turns the
+  separate assignments into conditional moves (vfunc_05 of MrtMain, ClrMain).
+- A dead second test of a call's result (`beqz v1` twice): an inline helper
+  tests it, acts and returns it; the caller tests again (FshOutAppear 03).
+- `daddu tN,a0` at the start of a leaf function: its body is an inlined helper
+  (EffLight2 func_00174D14).
+- `if (x < N) return 0; return 1;` ends in `sltiu v0,v0,1`; `return x >= N`
+  in `xori v0,v0,1` (sprman func_0018BB28).
+- `for (...) if (hit) { store; break; }` and the same with `return` rotate the
+  loop differently; try both (MnuPBook func_00194688).
+- `prev = f(prev)` in one variable and the source byte read again at each use:
+  the `daddu` copy before a `bne` (001BE2CC func_001BEA18).
+- Open: 128-bit copies through `$a2` with the address in a register
+  (`addiu v1,s0,0x90; lq a2,0(v1); sq a2,0(s1)`) look like an SDK inline-asm
+  vector copy. Neither a struct copy nor PS2_REG pins gave them in TskMsgMan
+  func_001EAB54.
 
 ## What closed each blocker kind (commit log, 2026-11-24 to 12-13)
 
