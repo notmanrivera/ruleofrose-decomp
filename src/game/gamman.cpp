@@ -1997,25 +1997,17 @@ extern "C" int func_001C6C28(GamMan *arg0)
     return arg0->m_mapNo;
 }
 
-// NON_MATCHING: 1/24 differ, 1 edits (bnel where the game has bnez)
-#ifdef NON_MATCHING
 extern "C" int func_001C6C38(GamMan *self)
 {
-    if (self->m_mapNo != -1) {
-        if (!(self->m_sysFlg2 & 0x2000)) {
-            WrdRoom *info = func_0017EA44(&D_00298EE0, self->m_mapNo);
-            if (info == 0) {
-                return -1;
-            }
-            return info->m_unk18[1];
-        }
+    if (self->m_mapNo == -1 || (self->m_sysFlg2 & 0x2000)) {
         return -1;
     }
-    return -1;
+    WrdRoom *info = func_0017EA44(&D_00298EE0, self->m_mapNo);
+    if (info == 0) {
+        return -1;
+    }
+    return info->m_unk18[1];
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/gamman", func_001C6C38);
-#endif
 
 extern "C" int func_001C6C98(GamMan *arg0)
 {
@@ -5088,7 +5080,7 @@ extern "C" void func_001CEBF8(GamMan *self)
     }
 }
 
-// NON_MATCHING: 20/371 differ, 1 reloc differs (size 0x5CC, game 0x5D0), 6 edits
+// NON_MATCHING: 4/372 differ, 4 edits
 #ifdef NON_MATCHING
 extern "C" void func_001CED18(GamMan *self)
 {
@@ -5176,7 +5168,7 @@ extern "C" void func_001CED18(GamMan *self)
         ++object;
     }
     self->m_avfchrList.clearUsed();
-    if (static_cast<int>(D_007B2060->m_words[7]) < 0) {
+    if (__builtin_expect(static_cast<int>(D_007B2060->m_words[7]) < 0, 1)) {
         goto done;
     }
     func_001CEA44(self, 0);
