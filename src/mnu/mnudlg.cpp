@@ -199,7 +199,6 @@ extern "C" int func_001A0BDC(MnuSub104 *self, int theArg)
     return 0;
 }
 
-#ifdef NON_MATCHING
 extern int D_002A4524;                          // frames since the cursor moved
 extern int D_002A4528;                          // the cursor line is lit
 extern "C" int func_00191BA8(S2dMes *, int, int, int);
@@ -361,7 +360,8 @@ extern "C" int func_001A0BE4(MnuSub104 *arg0, const BedPad *thePad)
                 break;
             case 1: {
                 int x = 0;
-                for (int i = 0; i < arg0->m_lineNum; i++) {
+                n = 0;
+                for (i = 0; i < arg0->m_lineNum; i++) {
                     color = 8;
                     show = 1;
                     if ((arg0->m_unk6C >> i) & 1) {
@@ -375,6 +375,7 @@ extern "C" int func_001A0BE4(MnuSub104 *arg0, const BedPad *thePad)
                             system->func_001189BC(arg0->m_unk60, x + 0x20, 0, (int)lines.getLine(i), color);
                         }
                         x += func_0013555C(&system->m_scene, arg0->m_unk60, lines.getLine(i));
+                        n++;
                     }
                 }
                 break;
@@ -384,9 +385,6 @@ extern "C" int func_001A0BE4(MnuSub104 *arg0, const BedPad *thePad)
     }
     return ret;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/mnu/mnudlg", func_001A0BE4);
-#endif
 
 MnuMcd::MnuMcd()
 {

@@ -384,7 +384,6 @@ static inline int FshHasBit0(ACHRstat *s)
     return v != 0;
 }
 
-// NON_MATCHING: 54/88 differ, 8 relocs differ (size 0x160), 20 edits
 // Blocker: game has a plain `bnez` with `addiu $v1,$0,1` in the delay slot;
 // ours picks `bnel` with the switch's `lui $a0` there, and keeps the full
 // D_007812C0 base in $s3 where the game keeps only %hi and re-adds %lo.

@@ -539,6 +539,28 @@ Second round, same day (GamMan aligned to 64, then the drafts it moved):
   constant in its register from the start of the block: closed two swapped
   stores that no order of the statements could (func_0019B020).
 
+### Eleventh round (2026-12-22, coordinator): reading global.c's order
+
+- **The allocation order is arithmetic; do it before trying variants.** A
+  pseudo's priority is `floor(log2(refs)) * refs / live`, both printed in the
+  `.lreg` dump ("used N times across M insns"); the order is on `regs to
+  allocate` in `.greg`. When only two registers are swapped, write down which
+  pseudo must come first and by how many references or insns it misses. That
+  gives the shape: func_001A0BE4 needed one reference less on `i` (18 -> 17),
+  func_0019B7F4 two copies of a block instead of three.
+- **Dead code left by copy and paste still counts.** A counter nobody reads
+  leaves no instruction, but cse saw it: it ranks equal registers by their last
+  use, so a dead `n++` in a later loop (func_001A0BE4) or a dead `dirty |= 1`
+  (func_001A8D44) decides which register stands for a shared 0 or 1. When a
+  sibling loop or function keeps a counter, keep it in the copy too.
+- **One loop variable for all loops, or one each?** Shared variables add their
+  references; a loop's own `int i` starts from zero. Both change the order.
+- **`return 1` in each arm** keeps a label before the last test, so jump does
+  not turn `if (x == 2) return 0; return 1;` into sltu (func_00198318).
+- **Base pointer first.** `words = f(); words[no >> 5] &= ~bit;` and
+  `f()[no >> 5] &= ~bit;` differ in which register takes the sum
+  (MnuDiary__vfunc_05).
+
 ## What closed each blocker kind (commit log, 2026-11-24 to 12-13)
 
 Compiled by a read-only Sonnet pass over the `Technique:` (889) and
