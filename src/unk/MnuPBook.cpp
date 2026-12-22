@@ -666,27 +666,16 @@ extern "C" char *func_00194588(unsigned int size)
     return p->top;
 }
 
-// NON_MATCHING: 18/22 differ (size 0x58, game 0x5C), 5 edits
-#ifdef NON_MATCHING
 extern "C" void func_00194688(char *arg0)
 {
-    int i;
-    int v;
-    PBookHeapEnt *p;
-
-    p = (PBookHeapEnt *)D_0029BFB4;
-    i = 0;
-    while (((v = p->flags) & 3) != 3 || p->top != arg0) {
-        i += 1;
-        if (i >= 0x80)
-            return;
-        p++;
+    PBookHeapEnt *p = (PBookHeapEnt *)D_0029BFB4;
+    for (int i = 0; i < 0x80; i++, p++) {
+        if ((p->flags & 3) == 3 && p->top == arg0) {
+            p->flags &= ~2;
+            break;
+        }
     }
-    p->flags = v & -3;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/unk/MnuPBook", func_00194688);
-#endif
 
 extern "C" void func_001946E4()
 {
