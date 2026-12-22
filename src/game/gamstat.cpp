@@ -393,8 +393,10 @@ extern "C" int func_001D6078(GamMan *arg0, void *arg1)
 INCLUDE_ASM("asm/nonmatchings/game/gamstat", func_001D6078);
 #endif
 
-// NON_MATCHING: 14/1176 differ, 1 reloc differs, 7 edits
-#ifdef NON_MATCHING
+INCLUDE_RODATA("asm/nonmatchings/game/gamstat", D_002FC1D8);
+
+INCLUDE_RODATA("asm/nonmatchings/game/gamstat", D_002FC1E0);
+
 static inline GamItem *itemAt_68A0(GamItem *base, int idx)
 {
     return base + idx;
@@ -437,7 +439,7 @@ extern "C" int func_001D68A0(GamMan *arg0, void *arg1)
 
     float rot[4];
     arg0->m_pc->getRotParam(rot);
-    if ((double)rot[1] < -3.141592653589793 || (double)rot[1] > 3.141592653589793) {
+    if ((double)rot[1] < -3.14159265358979323846 || (double)rot[1] > 3.14159265358979323846) {
         rot[1] = 0.0f;
     }
     arg0->m_pcPosSave[3] = rot[1];
@@ -503,7 +505,8 @@ extern "C" int func_001D68A0(GamMan *arg0, void *arg1)
         p += 0x200;
     }
 
-    for (int i = 0; i <= 0x167; i += 4) {
+    // The 0x169 ints of m_unk1F240: the game's loop has no body.
+    for (int i = 0; i < 0x169; i++) {
     }
 
     if (hdr->m_unk28 >= 0xD) {
@@ -608,8 +611,9 @@ extern "C" int func_001D68A0(GamMan *arg0, void *arg1)
         *f |= 0x80000000;
     }
 
+    int one = 1;
     int unk7C = ((GamSysWork *)D_007A4440.m_varBufA)->m_unk7C;
-    if ((((MagGameFlags *)D_007A4440.m_varBufB)->m_words[0] & 0x8000) && unk7C != 1 && unk7C != 5 && unk7C != 7) {
+    if ((((MagGameFlags *)D_007A4440.m_varBufB)->m_words[0] & 0x8000) && unk7C != one && unk7C != 5 && unk7C != 7) {
         arg0->m_sysFlg2 |= 0x10000000;
         ((MagGameFlags *)D_007A4440.m_varBufB)->m_words[0] &= ~0x8000;
         arg0->m_pcCostume = ((GamSysWork *)D_007A4440.m_varBufA)->m_pcCostume;
@@ -618,9 +622,6 @@ extern "C" int func_001D68A0(GamMan *arg0, void *arg1)
 
     return p - start;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/gamstat", func_001D68A0);
-#endif
 
 extern "C" void func_001D7B00(void)
 {
@@ -930,14 +931,6 @@ extern "C" int func_001D84C0()
 {
     return 0;
 }
-
-INCLUDE_RODATA("asm/nonmatchings/game/gamstat", D_002FC1D8);
-
-INCLUDE_RODATA("asm/nonmatchings/game/gamstat", D_002FC1E0);
-
-INCLUDE_RODATA("asm/nonmatchings/game/gamstat", D_002FC1E8);
-
-INCLUDE_RODATA("asm/nonmatchings/game/gamstat", D_002FC1F0);
 
 INCLUDE_RODATA("asm/nonmatchings/game/gamstat", D_002FC1F8);
 
