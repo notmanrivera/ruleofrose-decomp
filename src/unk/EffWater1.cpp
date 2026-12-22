@@ -825,8 +825,6 @@ extern "C" int liveExec__9EffCloud1(EffCloud1 *arg0)
     return 1;
 }
 
-// NON_MATCHING: 6/187 differ, 6 edits
-#ifdef NON_MATCHING
 #include "mag/magscene.h"
 extern EffVec4A8 D_002F2EB0;
 float effWrapAngle(float);     // unk/EffBreath2Prim.cpp
@@ -858,13 +856,9 @@ extern "C" unsigned long long *EffCloud1__vfunc_08(EffCloud1 *arg0, EffRenderPar
     DogEntityEx *cam = &D_00298E08->m_camera;
     cam->transform();
     mat = *(EffMat4 *)cam->m_mat;
-    EffVec4A8 scale;
-    scale.y = scale.x = arg0->m_radius;
-    scale.w = scale.z = 1.0f;
-    long long high = *(long long *)&scale.z;
-    long long low = *(long long *)&scale.x;
-    *(long long *)&v.z = high;
-    *(long long *)&v.x = low;
+    float r = arg0->m_radius;
+    EffVec4A8 scale = { r, r, 1.0f, 1.0f };
+    v = scale;
     func_0016FD4C(mat.m, effWrapAngle((float)(arg0->m_tick + arg0->m_seed) * 0.0034906578f));
     func_00237A40(mat.m, mat.m, &v.x);
     float alpha = color.w;
@@ -876,9 +870,6 @@ extern "C" unsigned long long *EffCloud1__vfunc_08(EffCloud1 *arg0, EffRenderPar
     color.w = alpha;
     return func_0021E688(func_0021E690(func_0021E428(arg3, mat.m), (const u_long128 *)&arg0->m_pos, (const u_long128 *)&color));
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/unk/EffWater1", EffCloud1__vfunc_08);
-#endif
 
 extern "C" void updateZDepth__9EffCloud1(EffCloud1 *arg0)
 {
