@@ -14,6 +14,7 @@
 #include "spr/sprtexture.h"
 #include "unk/0020ED9C.h"
 #include "unk/TskMsgMan.h"
+#include "unk/TskSnd.h"
 #include "unk/DwfMain.h"
 #include "unk/DisplayMessage.h"
 #include "snd/sndman.h"
@@ -3887,7 +3888,336 @@ extern "C" int func_0020C6F4()
 }
 
 
-INCLUDE_ASM("asm/nonmatchings/system/sysnowloading", func_0020C6FC);
+extern "C" int atoi(const char *);
+extern "C" void func_001E1620(GamSndMan *, int, int, int);
+extern "C" void func_001E4CC4(GamSndMan *, int, int, int);
+extern "C" void func_001E5DE4(GamSndMan *, int, int, int, int, int);
+extern "C" void func_001E5540(GamSndMan *, int, int, int, int, int);
+extern "C" void func_001E239C(GamSndMan *, unsigned int, EffVec3 *, int, int);
+extern "C" void func_001E2704(GamSndMan *, unsigned int, int, int);
+extern "C" void func_001E2C40(GamSndMan *, int);
+extern "C" void func_001E4540(GamSndMan *, char *, int);
+extern "C" void func_001E2DB4(GamSndMan *, unsigned int, EffVec3 *, int, int);
+extern "C" void func_001E3138(GamSndMan *, unsigned int, unsigned int, int);
+extern "C" void func_001E3698(GamSndMan *, int);
+extern "C" int func_001E6CAC(GamSndMan *);
+extern "C" int func_001E5BE0(GamSndMan *, int);
+extern "C" int func_001C6C28(GamMan *);
+extern "C" void func_001C7500(GamMan *, int);
+extern "C" void func_001C75BC(GamMan *, int);
+extern "C" void func_001C766C(GamMan *);
+extern "C" void func_001C76CC(GamMan *);
+
+// The first fields of a GamSndMessage, all these requests set.
+struct GamSndArg {
+    int m_unk00;                        // +0x00
+    int m_unk04;                        // +0x04
+    float m_unk08;                      // +0x08
+    int m_unk0C;                        // +0x0C
+    int m_unk10;                        // +0x10
+    int m_unk14[3];                     // +0x14
+};
+
+// Script command: sound (theCmd picks which; 40s and up are streams).
+extern "C" int func_0020C6FC(unsigned int theCmd, int theArg, int theArg2, int theArg3, int theArg4, int theArg5)
+{
+    GamSndArg arg;
+    GamSndMessage req;
+    switch (theCmd) {
+    case 0:
+        break;
+    case 1:
+        func_001E6734(D_007812C0.getGamSnd(), 0xD, theArg, theArg2, 0, -1);
+        break;
+    case 2:
+        func_001E6734(D_007812C0.getGamSnd(), 0xD, theArg, theArg2, theArg3, -1);
+        break;
+    case 3:
+        D_007812C0.getGamSnd()->m_mode = theArg != 0;
+        break;
+    case 4: {
+        GamSndMan *snd = D_007812C0.getGamSnd();
+        func_001E1620(snd, 1, 0, -1);
+        func_001E6734(snd, 0x11, 0x40, 0x40, 0, -1);
+        break;
+    }
+    case 5:
+        func_001E6734(D_007812C0.getGamSnd(), 0x12, 0x40, 0x40, 0, -1);
+        break;
+    case 6:
+        func_001E6734(D_007812C0.getGamSnd(), 0xE, theArg, theArg2, theArg3, -1);
+        break;
+    case 7:
+        func_001E6734(D_007812C0.getGamSnd(), 0xF, theArg, theArg2, theArg3, -1);
+        break;
+    case 8:
+        func_001E4CC4(D_007812C0.getGamSnd(), theArg, theArg2, theArg3);
+        break;
+    case 40:
+        func_001E5DE4(D_007812C0.getGamSnd(), theArg, theArg2, theArg3, theArg4, theArg5);
+        break;
+    case 41:
+        func_001E5540(D_007812C0.getGamSnd(), theArg, theArg2, theArg3, theArg4, theArg5);
+        break;
+    case 42:
+        func_001E6734(D_007812C0.getGamSnd(), 0x1C, theArg, 0x40, 0, -1);
+        break;
+    case 43:
+        func_001E6734(D_007812C0.getGamSnd(), 0x1D, theArg, 0x40, 0, -1);
+        break;
+    case 44:
+        func_001E6734(D_007812C0.getGamSnd(), 0x1E, theArg, 0x40, 0, -1);
+        break;
+    case 10:
+        if (func_001E7D7C(&D_007A3D80, D_007812C0.m_movieTaskID) == 0) {
+            func_001E4EBC(D_007812C0.getGamSnd(), theArg, 1, 0, 0);
+        }
+        break;
+    case 11: {
+        GamSndMan *snd = D_007812C0.getGamSnd();
+        func_001E1620(snd, 1, theArg, -1);
+        func_001E5E58(snd, theArg, 1, 0);
+        break;
+    }
+    case 12:
+        if (func_001E7D7C(&D_007A3D80, D_007812C0.m_movieTaskID) == 0) {
+            func_001E4EBC(D_007812C0.getGamSnd(), theArg, 0, (EffVec4 *)theArg2, 0);
+        }
+        break;
+    case 13:
+        if (func_001E7D7C(&D_007A3D80, D_007812C0.m_movieTaskID) == 0) {
+            func_001E4EBC(D_007812C0.getGamSnd(), theArg, 1, 0, 0);
+        }
+        break;
+    case 14:
+        if (func_001E7D7C(&D_007A3D80, D_007812C0.m_movieTaskID) == 0) {
+            func_001E50C8(D_007812C0.getGamSnd(), theArg, theArg2, theArg3, *(float *)&theArg4, theArg5, 0, 0);
+        }
+        break;
+    case 15: {
+        GamSndMan *snd = D_007812C0.getGamSnd();
+        func_001E1620(snd, 1, theArg, -1);
+        func_001E5E58(snd, theArg, 8, 0);
+        break;
+    }
+    case 16: {
+        arg.m_unk00 = theArg2;
+        arg.m_unk04 = theArg3;
+        arg.m_unk08 = *(float *)theArg4;
+        arg.m_unk10 = theArg5;
+        func_001E5E58(D_007812C0.getGamSnd(), theArg, 5, (GamSndMessage *)&arg);
+        break;
+    }
+    case 17: {
+        arg.m_unk00 = theArg2;
+        arg.m_unk04 = theArg3;
+        arg.m_unk08 = *(float *)theArg4;
+        arg.m_unk10 = theArg5;
+        func_001E5E58(D_007812C0.getGamSnd(), theArg, 0xB, (GamSndMessage *)&arg);
+        break;
+    }
+    case 18: {
+        GamSndMessage msg;
+        msg.m_unk04 = theArg2;
+        msg.m_unk08 = theArg3;
+        msg.m_unk14 = theArg4;
+        msg.m_unk00 = theArg;
+        func_001E5E58(D_007812C0.getGamSnd(), theArg, 0x13, &msg);
+        break;
+    }
+    case 19:
+        func_001E239C(D_007812C0.getGamSnd(), theArg, (EffVec3 *)theArg2, theArg3, 0);
+        break;
+    case 20:
+        func_001E2704(D_007812C0.getGamSnd(), theArg, theArg2, 0);
+        break;
+    case 21:
+        func_001E2AA0(D_007812C0.getGamSnd(), theArg, theArg2);
+        break;
+    case 22:
+        func_001E2C40(D_007812C0.getGamSnd(), theArg);
+        break;
+    case 23: {
+        EffVec3 *pos = (EffVec3 *)theArg2;
+        int scene = func_001C6C28(&D_007812C0);
+        func_001E239C(D_007812C0.getGamSnd(), theArg, pos, scene, 4);
+        break;
+    }
+    case 25:
+        return func_001E5E58(D_007812C0.getGamSnd(), theArg, 0x16, 0);
+    case 26:
+        func_001E5E58(D_007812C0.getGamSnd(), theArg, 6, (GamSndMessage *)&theArg2);
+        break;
+    case 27:
+        func_001E5E58(D_007812C0.getGamSnd(), theArg, 0xC, (GamSndMessage *)&theArg2);
+        break;
+    case 28:
+        return func_001E4D04(D_007812C0.getGamSnd(), (const char *)theArg);
+    case 29:
+        func_001E5E58(D_007812C0.getGamSnd(), theArg, 4, (GamSndMessage *)theArg2);
+        break;
+    case 30: {
+        req.m_unk00 = theArg;
+        req.m_unk14 = theArg2;
+        TskSnd *task = new TskSnd(6, &req);
+        func_001E71FC(&D_007A3D80, 1, -1, 1, 0, task, 0, 0, 1);
+        break;
+    }
+    case 31:
+        func_001E239C(D_007812C0.getGamSnd(), theArg, (EffVec3 *)theArg2, theArg3, 0x20);
+        break;
+    case 32:
+        func_001E2704(D_007812C0.getGamSnd(), theArg, theArg2, 0x20);
+        break;
+    case 45:
+        func_001E4540(D_007812C0.getGamSnd(), (char *)theArg, 0);
+        break;
+    case 46:
+        func_001E4540(D_007812C0.getGamSnd(), (char *)theArg, 1);
+        break;
+    case 47: {
+        const char *text = reinterpret_cast<const char *>(theArg);
+        char num[3];
+        num[0] = text[0];
+        num[1] = text[1];
+        num[2] = 0;
+        int n = atoi(num);
+        func_001E6734(D_007812C0.getGamSnd(), 0x19, 0, 0, 0, n);
+        break;
+    }
+    case 48:
+        func_001C7500(&D_007812C0, theArg);
+        break;
+    case 100:
+        func_001C75BC(&D_007812C0, theArg);
+        break;
+    case 101:
+        func_001C766C(&D_007812C0);
+        break;
+    case 102:
+        func_001C76CC(&D_007812C0);
+        break;
+    case 52:
+        return func_001E5250(D_007812C0.getGamSnd(), theArg, 1, 0, 0, 0);
+    case 53: {
+        GamSndMan *snd = D_007812C0.getGamSnd();
+        func_001E1620(snd, 2, 0, theArg);
+        func_001E5660(snd, theArg, 1, 0);
+        break;
+    }
+    case 54:
+        func_001E5428(D_007812C0.getGamSnd(), theArg, theArg2, theArg3, theArg5, -1, 0, *(float *)&theArg4);
+        break;
+    case 55: {
+        GamSndMan *snd = D_007812C0.getGamSnd();
+        func_001E1620(snd, 2, 0, theArg);
+        func_001E5660(snd, theArg, 8, 0);
+        break;
+    }
+    case 56: {
+        arg.m_unk00 = theArg2;
+        arg.m_unk04 = theArg3;
+        func_001E5660(D_007812C0.getGamSnd(), theArg, 2, (GamSndMessage *)&arg);
+        break;
+    }
+    case 57: {
+        arg.m_unk08 = *(float *)&theArg2;
+        func_001E5660(D_007812C0.getGamSnd(), theArg, 3, reinterpret_cast<GamSndMessage *>(&arg.m_unk08));
+        break;
+    }
+    case 58:
+        func_001E5660(D_007812C0.getGamSnd(), theArg, 4, (GamSndMessage *)theArg2);
+        break;
+    case 59: {
+        arg.m_unk00 = theArg2;
+        arg.m_unk04 = theArg3;
+        arg.m_unk08 = *(float *)&theArg4;
+        func_001E5660(D_007812C0.getGamSnd(), theArg, 5, (GamSndMessage *)&arg);
+        break;
+    }
+    case 60: {
+        arg.m_unk00 = theArg2;
+        arg.m_unk04 = theArg3;
+        arg.m_unk08 = *(float *)&theArg4;
+        func_001E5660(D_007812C0.getGamSnd(), theArg, 0xB, (GamSndMessage *)&arg);
+        break;
+    }
+    case 61: {
+        GamSndMessage msg;
+        msg.m_unk04 = theArg2;
+        msg.m_unk08 = theArg3;
+        msg.m_unk14 = theArg4;
+        msg.m_unk00 = theArg;
+        func_001E5660(D_007812C0.getGamSnd(), theArg, 0x13, &msg);
+        break;
+    }
+    case 63:
+        func_001E2DB4(D_007812C0.getGamSnd(), theArg, (EffVec3 *)theArg2, theArg3, 0);
+        break;
+    case 64:
+        func_001E3138(D_007812C0.getGamSnd(), theArg, theArg2, 0);
+        break;
+    case 65:
+        func_001E34EC(D_007812C0.getGamSnd(), theArg, theArg2);
+        break;
+    case 66:
+        func_001E3698(D_007812C0.getGamSnd(), theArg);
+        break;
+    case 67: {
+        EffVec3 *pos = (EffVec3 *)theArg2;
+        int scene = func_001C6C28(&D_007812C0);
+        func_001E2DB4(D_007812C0.getGamSnd(), theArg, pos, scene, 4);
+        break;
+    }
+    case 68:
+        return func_001E5250(D_007812C0.getGamSnd(), theArg, theArg2, 0, 0, 0);
+    case 69:
+        func_001E5428(D_007812C0.getGamSnd(), theArg, theArg2, theArg3, theArg5, -1, 0, *(float *)&theArg4);
+        break;
+    case 70:
+        return func_001E4AB8(D_007812C0.getGamSnd(), (const char *)theArg);
+    case 71:
+        func_001E5250(D_007812C0.getGamSnd(), theArg, -1, (EffVec4 *)theArg2, 0, 0);
+        break;
+    case 72:
+        func_001E2DB4(D_007812C0.getGamSnd(), theArg, (EffVec3 *)theArg2, theArg3, 0x20);
+        break;
+    case 73:
+        func_001E3138(D_007812C0.getGamSnd(), theArg, theArg2, 0x20);
+        break;
+    case 80:
+        return func_001E5660(D_007812C0.getGamSnd(), theArg, 0x16, 0);
+    case 81:
+        return func_001E5660(D_007812C0.getGamSnd(), theArg, 0x16, 0) != 0 ? 0 : 0xCCCCCCCC;
+    case 82:
+        return func_001E5660(D_007812C0.getGamSnd(), theArg, 0x16, 0) == 0 ? 0 : 0xCCCCCCCC;
+    case 90:
+        return func_001E5250(D_007812C0.getGamSnd(), theArg, 0, 0, 1, 0);
+    case 91:
+        return func_001E6CAC(D_007812C0.getGamSnd());
+    case 92: {
+        GamSndMan *snd = D_007812C0.getGamSnd();
+        int id = func_001E5BE0(snd, theArg);
+        if (id == -1) {
+            return 0;
+        }
+        GamSndMessage msg;
+        msg.m_unk04 = theArg2;
+        msg.m_unk08 = theArg3;
+        msg.m_unk14 = theArg4;
+        msg.m_unk00 = id;
+        func_001E5660(snd, id, 0x13, &msg);
+        break;
+    }
+    case 200: {
+        GamSndMan *snd = D_007812C0.getGamSnd();
+        func_001E5250(snd, theArg, 0, 0, 0, 0x100);
+        func_001E5660(snd, theArg, 4, (GamSndMessage *)1);
+        break;
+    }
+    }
+    return 0;
+}
 
 
 extern "C" int func_0020D428(unsigned int arg0, int arg1)
