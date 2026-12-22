@@ -1177,8 +1177,15 @@ INCLUDE_RODATA("asm/nonmatchings/unk/001A6830", D_002FA1D8);
 
 INCLUDE_RODATA("asm/nonmatchings/unk/001A6830", D_002FA1F0);
 
-// NON_MATCHING: 225/260 differ, 29 relocs differ (size 0x410, game 0x428), 47 edits
-#ifdef NON_MATCHING
+// One flag of the game's bitmap, by its number.
+static inline int gameFlagOn(unsigned int no)
+{
+    int bit = *(D_007B2060->m_words + (no >> 5)) & (1 << (no & 0x1F));
+    return bit != 0;
+}
+
+// The movie pages of the title menu: up to seven entries each, which play a
+// movie (action 0) or go to the previous (1) or next page (2).
 struct MnuMovieSize {
     int m_width;
     int m_height;
@@ -1193,16 +1200,17 @@ struct MnuMoviePage {
 };
 
 extern MnuMoviePage D_002A8428[];
-extern "C" int func_001A06D4(MnuSub104 *, const BedPad *);
+extern "C" int func_001A06D4(MnuSub104 *, int);
 extern "C" int func_001A06E8(MnuSub104 *);
 extern "C" int func_001A074C(MnuSub104 *);
 extern "C" int func_001A0BA0(MnuSub104 *);
 extern "C" void func_001A0BB8(MnuSub104 *);
-extern "C" int func_001AB04C(MnuTitle *menu, const BedPad *input)
+static inline void titleRate(int rate) { MagSystem::m_v_rate = rate; }
+
+extern "C" int func_001AB04C(MnuTitle *self, const BedPad *pad)
 {
-    register const BedPad *pad PS2_REG("$18") = input;
-    register MnuTitle *self PS2_REG("$19") = menu;
     int result = 0;
+    int page = 5;
     switch (self->m_subStep) {
     case 0:
         self->m_cursor[5] = 0;
@@ -1214,119 +1222,94 @@ extern "C" int func_001AB04C(MnuTitle *menu, const BedPad *input)
     case 1: {
         MnuSub104 *list = &self->m_sub4C68;
         func_001A06E8(list);
-        int i = 0;
-        int buttons = 0;
-        while (i < D_002A8428[self->m_cursor[5]].m_count) {
-            buttons |= 1 << i;
-            i++;
+        int mask = 0;
+        for (int i = 0; i < D_002A8428[self->m_cursor[page]].m_count; i++) {
+            mask |= 1 << i;
         }
         const char *text = D_002A8428[self->m_cursor[5]].m_menuText;
-        int spacing = 0x7D0;
-        int width = 0x40;
-        list->m_unk58 = width;
-        list->m_unk5C = spacing;
-        list->m_unk54 = width;
-        func_001A09B8(list, text, buttons);
+        list->m_unk54 = 0x40;
+        list->m_unk58 = 0x40;
+        list->m_unk5C = 0x7D0;
+        func_001A09B8(list, text, mask);
         list->m_cursor[0] = self->m_cursor[6];
         self->m_subStep = 15;
         break;
     }
     case 15: {
         MnuSub104 *list = &self->m_sub4C68;
-        int *cursor = &self->m_cursor[6];
-        func_001A06D4(list, pad);
-        int index = func_001A0BA0(list);
-        *cursor = index;
-        if (index >= 0) {
+        int &sel = self->m_cursor[6];
+        func_001A06D4(list, (int)pad);
+        sel = func_001A0BA0(list);
+        if (sel >= 0) {
             func_001A0BB8(list);
-            func_001A06D4(list, pad);
+            func_001A06D4(list, (int)pad);
             func_001A074C(list);
-            int *page = &self->m_cursor[5];
-            int pageIndex = *page;
-            register int nextPage PS2_REG("$2");
-            int reset = 1;
-            switch (D_002A8428[pageIndex].m_actions[*cursor]) {
+            switch (D_002A8428[self->m_cursor[page]].m_actions[sel]) {
             case 0: {
-                register RxMpegPlayer *player PS2_REG("$4") = &D_007B40C0;
-                strcpy((char *)player->m_unk44, D_002A8428[pageIndex].m_files[*cursor]);
+                RxMpegPlayer *player = &D_007B40C0;
+                strcpy((char *)player->m_unk44, D_002A8428[self->m_cursor[page]].m_files[sel]);
                 self->m_subStep = 18;
-                goto checkCancel;
+                break;
             }
-            case 2:
-                nextPage = pageIndex + 1;
-                goto changePage;
             case 1:
-                nextPage = pageIndex - 1;
-                if (pageIndex >= 0) {
-changePage:
-                    *page = nextPage;
-                    *cursor = 0;
-                    self->m_subStep = reset;
+                if (self->m_cursor[page] >= 0) {
+                    self->m_cursor[page]--;
+                    sel = 0;
+                    self->m_subStep = 1;
                 }
+                break;
+            case 2:
+                self->m_cursor[page]++;
+                sel = 0;
+                self->m_subStep = 1;
                 break;
             }
         }
-checkCancel:
-        unsigned int buttons = pad->m_trigger;
-        if ((buttons >> 13) & 1) {
+        if ((padTriggerU(pad) >> 13) & 1) {
             func_001A0BB8(list);
-            func_001A06D4(list, pad);
+            func_001A06D4(list, (int)pad);
             func_001A074C(list);
             self->m_subStep = 28;
         }
         break;
     }
     case 18: {
-        int *page = &self->m_cursor[5];
-        int *cursor = &self->m_cursor[6];
+        int &page = self->m_cursor[5];
+        int &sel = self->m_cursor[6];
         func_00181150(&D_007B40C0);
-        ((S2dMan *)((MagSystem *)self->m_sys)->m_scene.m_s2d_man)->playMovie(D_002A8428[*page].m_files[*cursor]);
-        if (D_002A8428[*page].m_sizes[*cursor].m_width >= 0x280) {
+        ((S2dMan *)((MagSystem *)self->m_sys)->m_scene.m_s2d_man)->playMovie(D_002A8428[page].m_files[sel]);
+        if (D_002A8428[page].m_sizes[sel].m_width >= 0x280) {
             ((MagSystem *)self->m_sys)->setDisplay384();
         }
-        int rate = 1;
-        int *vsyncRate = &MagSystem::m_v_rate;
-        *vsyncRate = rate;
+        titleRate(1);
         ((S2dMan *)((MagSystem *)self->m_sys)->m_scene.m_s2d_man)->startMovie();
         self->m_subStep = 22;
         break;
     }
-    case 22: {
-        int done = func_00192904((S2dMan *)((MagSystem *)self->m_sys)->m_scene.m_s2d_man);
-        if (done == 1) {
+    case 22:
+        if (func_00192904((S2dMan *)((MagSystem *)self->m_sys)->m_scene.m_s2d_man) == 1) {
             ((S2dMan *)((MagSystem *)self->m_sys)->m_scene.m_s2d_man)->closeMovie();
             if (D_002A8428[self->m_cursor[5]].m_sizes[self->m_cursor[6]].m_width >= 0x280) {
                 ((MagSystem *)self->m_sys)->setDisplay448();
             }
-            int rate = 2;
-            int *vsyncRate = &MagSystem::m_v_rate;
-            *vsyncRate = rate;
-            self->m_subStep = done;
+            titleRate(2);
+            self->m_subStep = 1;
         }
-        unsigned int buttons = pad->m_trigger;
-        if ((buttons >> 13) & 1) {
+        if ((padTriggerU(pad) >> 13) & 1) {
             ((S2dMan *)((MagSystem *)self->m_sys)->m_scene.m_s2d_man)->closeMovie();
             if (D_002A8428[self->m_cursor[5]].m_sizes[self->m_cursor[6]].m_width >= 0x280) {
                 ((MagSystem *)self->m_sys)->setDisplay448();
             }
-            int rate = 2;
-            int *vsyncRate = &MagSystem::m_v_rate;
-            *vsyncRate = rate;
+            titleRate(2);
             self->m_subStep = 1;
         }
         break;
-    }
     case 28:
         result = 1;
-        break;
-    default:
         break;
     }
     return result;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/unk/001A6830", func_001AB04C);
-#endif
 
 extern "C" void func_001AB474(MnuOpt *arg0)
 {
@@ -2294,7 +2277,7 @@ extern "C" int func_001ADC6C(MnuBoard *arg0, const BedPad *)
     return 0;
 }
 
-// NON_MATCHING: 19/62 differ, 4 relocs differ, 20 edits
+// NON_MATCHING: 14 edits: the game keeps `li v1,4; addu` for the flag word, sharing the 4 with m_subStep.
 #ifdef NON_MATCHING
 extern "C" int func_001ADCD8(MnuBoard *arg0, const BedPad *)
 {
@@ -2303,22 +2286,22 @@ extern "C" int func_001ADCD8(MnuBoard *arg0, const BedPad *)
     case 0:
         arg0->m_subStep = 1;
         arg0->m_unk1098 = 0;
+        // fall through
     case 1:
         arg0->m_subStep = 3;
         break;
     case 4: {
-        bool ok = !(func_00131550(&((MagSystem *)arg0->m_sys)->m_scene) < 5);
-        if (ok == 1) {
+        int ready = func_00131550(&((MagSystem *)arg0->m_sys)->m_scene) >= 5;
+        if (ready == 1) {
             arg0->m_subStep = 0;
             ret = arg0->m_unk1098;
         }
         return ret;
     }
     case 3:
-    default:
         break;
     }
-    if (!(D_007B2060->m_flags & 0x80)) {
+    if (!gameFlagOn(39)) {
         arg0->m_subStep = 4;
         arg0->m_unk1098 = 1;
         func_0017F8FC(&D_007B2580, 4);
@@ -3804,11 +3787,6 @@ static inline void itemFlagClear(unsigned int no)
 // NON_MATCHING: one instruction: `beql v0, zero` in case 1 comes out as
 // `beqz` (same delay slot, li v0, 3).
 #ifdef NON_MATCHING
-static inline int gameFlagOn(unsigned int no)
-{
-    int bit = *(D_007B2060->m_words + (no >> 5)) & (1 << (no & 0x1F));
-    return bit != 0;
-}
 extern "C" int func_001B099C(MnuItem *arg0, BedPad *arg1)
 {
     if (arg0->m_open == 0) {
