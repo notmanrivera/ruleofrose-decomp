@@ -68,7 +68,8 @@ struct MnuMcd : public MnuMcdBase1, public MnuMcdBase2 {
     int m_subState;                     // +0x13B4
     int m_unk13B8;                      // +0x13B8
     int m_busy;                         // +0x13BC
-    unsigned char m_pad13C0[0x40];      // +0x13C0..0x13FF
+    int m_decided;                      // +0x13C0: the button was pressed; wait for the card check to end
+    unsigned char m_pad13C4[0x3C];      // +0x13C4..0x13FF
 
     MnuMcd() asm("func_001A1244");
     ~MnuMcd() asm("func_001A12A8");

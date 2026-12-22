@@ -94,6 +94,13 @@ struct McdMan {
             strcpy(m_path, name);
         }
     }
+    inline void setPath2(const char *name) {
+        if (!name) {
+            m_path2[0] = 0;
+        } else {
+            strcpy(m_path2, name);
+        }
+    }
 };
 
 STATIC_ASSERT(sizeof(McdMan) == 0xAC0, McdMan_size);

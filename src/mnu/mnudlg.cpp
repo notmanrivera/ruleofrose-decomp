@@ -2024,7 +2024,387 @@ extern "C" int func_001A3B80(MnuMcd *arg0, BedPad *arg1)
     return ret;
 }
 
-INCLUDE_ASM("asm/nonmatchings/mnu/mnudlg", func_001A3C4C);
+extern "C" int func_001A3C4C(MnuMcd *arg0, BedPad *arg1)
+{
+    int ret = 0;
+
+    switch (arg0->m_subStep) {
+    case 0:
+        arg0->m_statusFlags &= ~1;
+        arg0->m_statusFlags &= ~2;
+        arg0->m_subStep = 1;
+        func_001A177C(arg0, 8);
+        arg0->m_cursor[5] = 2;
+        /* fallthrough */
+    case 1:
+        if (func_001A171C(arg0, 0, 1) == 1) {
+            arg0->m_subStep = 2;
+        }
+        break;
+    case 2:
+        if (func_001A17DC(arg0) == 1) {
+            switch (func_001A1684(arg0, arg0->m_port)) {
+            case 1:
+                switch (arg0->m_card.m_err) {
+                case 1:
+                    arg0->m_subStep = 0x12;
+                    break;
+                case 0x15:
+                    arg0->m_result = 2;
+                    arg0->m_subStep = 0x32;
+                    break;
+                }
+                break;
+            case 3:
+                arg0->m_subStep = 0x12;
+                break;
+            case 4:
+                arg0->m_subStep = 3;
+                break;
+            case 2:
+            case 5:
+            case 6:
+            case 7:
+            case 8:
+            default:
+                arg0->m_result = 2;
+                arg0->m_subStep = 0x32;
+                break;
+            }
+        }
+        break;
+    case 3:
+        func_001A177C(arg0, 0xD);
+        arg0->m_cursor[5] = 0;
+        arg0->m_subStep = 4;
+        /* fallthrough */
+    case 4:
+        arg0->m_decided = 0;
+        if (func_001A171C(arg0, 0, 1) != 1) {
+            break;
+        }
+        arg0->m_subStep = 5;
+        /* fallthrough */
+    case 5:
+    {
+        int on = (padTriggerU(arg1) >> BEDPAD_BIT_CROSS) & 1;
+        if (on != 0) {
+            arg0->m_decided = on;
+            func_0017F8FC(&D_007B2580, 4);
+        } else if (arg0->m_decided == 0) {
+            if (arg1->m_dpadRepeat & 0x80) {
+                int *cursor = &arg0->m_cursor[5];
+                if (*cursor != 0) {
+                    *cursor = 0;
+                    func_0017F8FC(&D_007B2580, 1);
+                }
+            } else if (arg1->m_dpadRepeat & 0x20) {
+                int *cursor = &arg0->m_cursor[5];
+                if (*cursor != 1) {
+                    *cursor = 1;
+                    func_0017F8FC(&D_007B2580, 1);
+                }
+            }
+        }
+        int *cursors = arg0->m_cursor;
+        switch (arg0->m_cursor[5]) {
+        case 0:
+            func_001A17B0(arg0, 6);
+            break;
+        case 1:
+            func_001A17B0(arg0, 7);
+            break;
+        }
+        int r = func_001A17DC(arg0);
+        if (r == 1) {
+            switch (func_001A1684(arg0, arg0->m_port)) {
+            case 4:
+                if (arg0->m_decided != 0) {
+                    switch (cursors[5]) {
+                    case 0:
+                        arg0->m_result = 2;
+                        arg0->m_subStep = 0x32;
+                        break;
+                    case 1:
+                        arg0->m_subStep = 9;
+                        break;
+                    }
+                } else {
+                    arg0->m_subStep = 4;
+                }
+                break;
+            case 2:
+                arg0->m_result = 2;
+                arg0->m_subStep = 0x32;
+                break;
+            case 8:
+            default:
+                arg0->m_subStep = 0x2D;
+                break;
+            }
+        }
+        break;
+    }
+    case 9:
+        func_001A177C(arg0, 0xE);
+        func_001A17B0(arg0, 0xA);
+        if (func_001A171C(arg0, 0, 0xC) == 1) {
+            arg0->m_subStep = 0xA;
+        }
+        break;
+    case 0xA: {
+        int r = func_001A17DC(arg0);
+        if (r == 1) {
+            if (func_001A1684(arg0, arg0->m_port) != 1) {
+                arg0->m_subStep = 0x2F;
+            } else {
+                arg0->m_subStep = 0xB;
+                func_001A177C(arg0, 0xF);
+                func_001A17B0(arg0, 0xA);
+                arg0->m_unk68 = 0x3C;
+            }
+        }
+        break;
+    }
+    case 0xB:
+        if (func_001A171C(arg0, 0, 1) != 1) {
+            break;
+        }
+        arg0->m_subStep = 0xC;
+        /* fallthrough */
+    case 0xC: {
+        int r = func_001A17DC(arg0);
+        if (r == 1) {
+            if (func_001A1684(arg0, arg0->m_port) == 1) {
+                if (arg0->m_unk68 <= 0) {
+                    arg0->m_subStep = 0xE;
+                    func_001A177C(arg0, 0xB);
+                } else {
+                    arg0->m_subStep = 0xB;
+                }
+            } else {
+                arg0->m_subStep = 0x2D;
+            }
+        }
+        arg0->m_unk68--;
+        break;
+    }
+    case 0xE:
+        if (func_001A171C(arg0, 0, 6) == 1) {
+            arg0->m_subStep = 0xF;
+        }
+        break;
+    case 0xF: {
+        int r = func_001A17DC(arg0);
+        if (r == 1) {
+            switch (func_001A1684(arg0, arg0->m_port)) {
+            case 1:
+                arg0->m_subStep = 0x10;
+                break;
+            case 2:
+                arg0->m_result = 2;
+                arg0->m_subStep = 0x32;
+                break;
+            case 8:
+            default:
+                arg0->m_subStep = 0x2D;
+                break;
+            }
+        }
+        break;
+    }
+    case 0x10:
+        arg0->m_subStep = 0x11;
+        /* fallthrough */
+    case 0x11:
+        arg0->m_subStep = 0x1D;
+        break;
+    case 0x12:
+        if (func_001A171C(arg0, 0, 4) == 1) {
+            arg0->m_subStep = 0x13;
+        }
+        break;
+    case 0x13:
+        if (func_001A17DC(arg0) == 1) {
+            switch (func_001A1684(arg0, arg0->m_port)) {
+            case 6:
+            case 7:
+                if (func_0018BB28(&arg0->m_card) == 1) {
+                    arg0->m_subStep = 0xE;
+                    func_001A177C(arg0, 0xB);
+                } else {
+                    arg0->m_subStep = 0x1D;
+                }
+                break;
+            case 5:
+                arg0->m_subStep = 0x1D;
+                break;
+            case 4:
+            case 8:
+                arg0->m_result = 2;
+                arg0->m_subStep = 0x32;
+                break;
+            }
+        }
+        break;
+    case 0x1D:
+        if (func_0018B9B8(&arg0->m_card, arg0->m_fileName[0] != 0 ? &arg0->m_fileName[14] : 0) != 0) {
+            arg0->m_subStep = 0x20;
+        } else {
+            arg0->m_subStep = 0x1E;
+        }
+        break;
+    case 0x1E: {
+        arg0->m_card.setPath(arg0->m_fileName);
+        arg0->m_card.setPath2(arg0->m_dirName);
+        MnuMcdCard *card = &arg0->m_card;
+        card->m_buf = (void *)arg0->m_saveBuf;
+        card->m_bufSize = arg0->m_saveSize;
+        func_001A177C(arg0, 0xB);
+        func_001A17B0(arg0, 0xA);
+        arg0->m_subStep = 0x1F;
+    }
+        /* fallthrough */
+    case 0x1F:
+        if (func_001A171C(arg0, 0, 8) == 1) {
+            arg0->m_subStep = 0x23;
+        }
+        break;
+    case 0x20:
+        func_001A177C(arg0, 0x12);
+        arg0->m_cursor[5] = 0;
+        arg0->m_subStep = 0x21;
+        /* fallthrough */
+    case 0x21:
+        arg0->m_decided = 0;
+        if (func_001A171C(arg0, 0, 1) != 1) {
+            break;
+        }
+        arg0->m_subStep = 0x22;
+        /* fallthrough */
+    case 0x22:
+    {
+        int on = (padTriggerU(arg1) >> BEDPAD_BIT_CROSS) & 1;
+        if (on != 0) {
+            arg0->m_decided = on;
+            func_0017F8FC(&D_007B2580, 4);
+        } else if (arg0->m_decided == 0) {
+            if (arg1->m_dpadRepeat & 0x80) {
+                int *cursor = &arg0->m_cursor[5];
+                if (*cursor != 0) {
+                    *cursor = 0;
+                    func_0017F8FC(&D_007B2580, 1);
+                }
+            }
+            if (arg1->m_dpadRepeat & 0x20) {
+                int *cursor = &arg0->m_cursor[5];
+                if (*cursor != 1) {
+                    *cursor = 1;
+                    func_0017F8FC(&D_007B2580, 1);
+                }
+            }
+        }
+        int *cursors = arg0->m_cursor;
+        switch (arg0->m_cursor[5]) {
+        case 0:
+            func_001A17B0(arg0, 8);
+            break;
+        case 1:
+            func_001A17B0(arg0, 9);
+            break;
+        }
+        int r = func_001A17DC(arg0);
+        if (r == 1) {
+            switch (func_001A1684(arg0, arg0->m_port)) {
+            case 1:
+            case 3:
+                if (arg0->m_decided != 0) {
+                    switch (cursors[5]) {
+                    case 0:
+                        arg0->m_result = 2;
+                        arg0->m_subStep = 0x32;
+                        break;
+                    case 1:
+                        arg0->m_subStep = 0x1E;
+                        break;
+                    }
+                } else {
+                    arg0->m_subStep = 0x21;
+                }
+                break;
+            case 8:
+            default:
+                arg0->m_result = 2;
+                arg0->m_subStep = 0x32;
+                break;
+            }
+        }
+        break;
+    }
+    case 0x23: {
+        int r = func_001A17DC(arg0);
+        if (r == 1) {
+            if (func_001A1684(arg0, arg0->m_port) != 1) {
+                arg0->m_subStep = 0x2D;
+            } else {
+                arg0->m_subStep = 0x28;
+            }
+        }
+        break;
+    }
+    case 0x28:
+        func_001A177C(arg0, 0x13);
+        arg0->m_subStep = 0x29;
+        arg0->m_unk68 = 0x3C;
+        /* fallthrough */
+    case 0x29:
+        if (arg0->m_unk68-- <= 0) {
+            arg0->m_subStep = 0x2B;
+        }
+        break;
+    case 0x2B:
+        func_001A177C(arg0, 0);
+        arg0->m_result = 1;
+        arg0->m_subStep = 0x32;
+        break;
+    case 0x2D:
+        func_001A177C(arg0, 0x15);
+        arg0->m_cursor[5] = 0;
+        arg0->m_decided = 0;
+        arg0->m_subStep = 0x2E;
+        goto wait_btn;
+    case 0x2F:
+        func_001A177C(arg0, 0x16);
+        arg0->m_cursor[5] = 0;
+        arg0->m_decided = 0;
+        arg0->m_subStep = 0x30;
+    case 0x2E:
+    case 0x30:
+    wait_btn: {
+        int on = (padTriggerU(arg1) >> BEDPAD_BIT_CROSS) & 1;
+        if (on != 0) {
+            arg0->m_decided = on;
+            func_0017F8FC(&D_007B2580, 4);
+        }
+        if (arg0->m_decided != 0) {
+            arg0->m_result = 2;
+            arg0->m_subStep = 0x32;
+        }
+        break;
+    }
+    case 0x32:
+        arg0->m_subStep = 0x33;
+        /* fallthrough */
+    case 0x33:
+        arg0->m_subStep = 0;
+        arg0->m_statusFlags = 2;
+        ret = 1;
+        break;
+    }
+
+    arg0->m_unk64++;
+    return ret;
+}
 
 extern "C" int func_001A44FC(MnuMcd *arg0, BedPad *arg1)
 {
