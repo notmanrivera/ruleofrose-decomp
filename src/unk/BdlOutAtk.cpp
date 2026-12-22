@@ -2,12 +2,17 @@
 #include "unk/BdlOutAtk.h"
 #include "emy/emy.h"
 #include "unk/TskEnemyMoveClass.h"
+#include "unk/TskEnemyTurn.h"
 #include "game/gamman.h"
 #include "game/gamtrg.h"
 #include "snd/sndman.h"
 #include "unk/EffMan.h"
 #include "unk/00166AD0.h"
 #include "game/gamstat.h"
+#include "mag/magsystem.h"
+
+extern "C" int func_0010423C(int, int);
+extern "C" float func_0026CB00(float, float);
 
 struct BdlPos {
     unsigned long long xy;
@@ -48,7 +53,210 @@ void BdlOutAtk::enter()
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/unk/BdlOutAtk", BdlOutAtk__vfunc_03);
+#define BDL_PI 3.14159265358979323846
+
+static inline unsigned int BdlInRange(int n, int lo, int hi)
+{
+    if (n < lo) return 0;
+    if (n > hi) return 0;
+    return 1;
+}
+
+static inline int BdlAnimDone(EmyOut *self)
+{
+    int ret = func_001D19A8(&D_007812C0, self->m_id);
+    if (ret != 0) {
+        self->m_owner->m_actionDone = 1;
+    }
+    return ret;
+}
+
+int BdlOutAtk::exec()
+{
+    BdlOutAtk *self = this;
+    int ret = -1;
+
+    switch (self->m_step) {
+    case 1:
+        if (func_00169BAC(200.0f, 0.7853981405496597f, 1, self->m_targetOid, (ACHRstat *)self->m_objStat) != 0) {
+            self->m_unk4C = 0;
+            self->m_unk48 = 0;
+            int anim;
+            if (func_0010423C(0, 0x63) < 0x42) {
+                self->m_step = 3;
+                anim = 0x20;
+            } else {
+                anim = 0x21;
+                self->m_step = 4;
+            }
+            func_001680A0(self, anim, 0);
+            self->m_owner->setThinkEnable(0);
+            func_001694CC(self, 0xB);
+        }
+        break;
+    case 0: {
+        float pos[4];
+        float target[4];
+        func_00166B74(self, pos);
+        func_00166C8C(self, target);
+        int hit = 0;
+        float ang = func_0026CB00(target[0] - pos[0], target[2] - pos[2]);
+        switch (self->m_unk3C) {
+        case 2:
+            if (ang > -BDL_PI / 8.0 && ang < 5.0 * BDL_PI / 8.0) {
+                hit = 1;
+            }
+            break;
+        case 3:
+            if (ang > 3.0 * BDL_PI / 8.0 || ang < -7.0 * BDL_PI / 8.0) {
+                hit = 1;
+            }
+            break;
+        case 4:
+            if (ang > 7.0 * BDL_PI / 8.0 || ang < -3.0 * BDL_PI / 8.0) {
+                hit = 1;
+            }
+            break;
+        case 5:
+            if (ang > -5.0 * BDL_PI / 8.0 && ang < BDL_PI / 8.0) {
+                hit = 1;
+            }
+            break;
+        default:
+            hit = 1;
+            break;
+        }
+        if (hit == 0) {
+            self->m_owner->m_turnTask->m_active = 0;
+            func_001680A0(self, 1, 0);
+            self->m_step = 2;
+        } else if (self->m_unk28 != 0) {
+            self->m_owner->m_turnTask->m_active = 0;
+            if (self->m_unk28 == 1) {
+                self->m_unk4C = 0;
+                self->m_unk48 = 0;
+                int anim;
+                if (func_0010423C(0, 0x63) < 0x42) {
+                    self->m_step = 3;
+                    anim = 0x20;
+                } else {
+                    anim = 0x21;
+                    self->m_step = 4;
+                }
+                func_001680A0(self, anim, 0);
+                self->m_owner->setThinkEnable(0);
+                func_001694CC(self, 0xB);
+            } else {
+                ret = 7;
+            }
+        }
+        break;
+    }
+    case 2: {
+        float pos[4];
+        float target[4];
+        func_00166B74(self, pos);
+        func_00166C8C(self, target);
+        int hit = 0;
+        float ang = func_0026CB00(target[0] - pos[0], target[2] - pos[2]);
+        switch (self->m_unk3C) {
+        case 2:
+            if (ang > -BDL_PI / 8.0 && ang < 5.0 * BDL_PI / 8.0) {
+                hit = 1;
+            }
+            break;
+        case 3:
+            if (ang > 3.0 * BDL_PI / 8.0 || ang < -7.0 * BDL_PI / 8.0) {
+                hit = 1;
+            }
+            break;
+        case 4:
+            if (ang > 7.0 * BDL_PI / 8.0 || ang < 5.0 * BDL_PI / 8.0) {
+                hit = 1;
+            }
+            break;
+        case 5:
+            if (ang > -5.0 * BDL_PI / 8.0 && ang < BDL_PI / 8.0) {
+                hit = 1;
+            }
+            break;
+        }
+        if (hit != 0) {
+            func_00167230(self, 0, 0.7853981405496597f);
+            self->m_step = 0;
+        }
+        break;
+    }
+    case 3:
+        self->m_unk38++;
+        if ((float)BdlInRange(self->m_unk38, 0xC, 0x10) != 0.0f) {
+            if (self->m_unk48 == 0 && D_006E9840.func_00118FEC() != 9) {
+                register unsigned int pcOid PS2_REG("$6") = (D_007A3350 != 0) ? D_007A3350->m_oid : 0;
+                unsigned int target = pcOid;
+                if (func_00169F94((unsigned int)self->m_id, 4, pcOid, 40.0f) != 0) {
+                    self->m_unk48 = 1;
+                    func_001FAC60(0xBU, self->m_id, 0, 0, 0x1F, target, 0);
+                    func_001694CC(self, 1);
+                }
+            }
+            if (self->m_unk4C == 0 && D_006E9840.func_00119090() != 0xA && D_006E9840.func_00119090() != 0xD) {
+                register unsigned int dogOid PS2_REG("$6") = (D_007A3354 != 0) ? D_007A3354->m_oid : 0;
+                unsigned int target = dogOid;
+                if (func_00169F94((unsigned int)self->m_id, 4, dogOid, 40.0f) != 0) {
+                    self->m_unk4C = 1;
+                    func_001FAC60(0xBU, self->m_id, 0, 0, 0x1F, target, 0);
+                    func_001694CC(self, 1);
+                }
+            }
+        }
+        if (self->m_unk38 == 0x10) {
+            self->m_step = 5;
+        }
+        break;
+    case 4:
+        self->m_unk38++;
+        if ((float)BdlInRange(self->m_unk38, 0xC, 0x10) != 0.0f ||
+            (float)BdlInRange(self->m_unk38, 0x20, 0x23) != 0.0f ||
+            (float)BdlInRange(self->m_unk38, 0x35, 0x38) != 0.0f) {
+            if (self->m_unk48 == 0 && D_006E9840.func_00118FEC() != 9) {
+                register unsigned int pcOid PS2_REG("$6") = (D_007A3350 != 0) ? D_007A3350->m_oid : 0;
+                unsigned int target = pcOid;
+                if (func_00169F94((unsigned int)self->m_id, 4, pcOid, 40.0f) != 0) {
+                    self->m_unk48 = 1;
+                    func_001FAC60(0xBU, self->m_id, 0, 0, 0x20, target, 0);
+                    func_001694CC(self, 1);
+                }
+            }
+            if (self->m_unk4C == 0 && D_006E9840.func_00119090() != 0xA && D_006E9840.func_00119090() != 0xD) {
+                unsigned int target = (D_007A3354 != 0) ? D_007A3354->m_oid : 0;
+                if (func_00169F94((unsigned int)self->m_id, 4, target, 40.0f) != 0) {
+                    self->m_unk4C = 1;
+                    func_001FAC60(0xBU, self->m_id, 0, 0, 0x20, target, 0);
+                    func_001694CC(self, 1);
+                }
+            }
+        }
+        if (self->m_unk38 == 0x38) {
+            self->m_step = 5;
+        }
+        break;
+    case 5:
+        if (BdlAnimDone(self) != 0) {
+            self->m_unk4C = 0;
+            self->m_unk48 = 0;
+            self->m_owner->setThinkEnable(1);
+            if (self->m_unk3C == 1) {
+                self->m_step = 1;
+            } else {
+                func_00167230(self, 0, 0.7853981405496597f);
+                self->m_step = 0;
+            }
+            self->m_unk38 = 0;
+        }
+        break;
+    }
+    return ret;
+}
 
 void BdlOutAtk::exit()
 {
@@ -118,36 +326,6 @@ void BdlOutDead::exit()
 {
     func_00166AD0(this);
 }
-
-INCLUDE_RODATA("asm/nonmatchings/unk/BdlOutAtk", D_002EF6A8);
-
-INCLUDE_RODATA("asm/nonmatchings/unk/BdlOutAtk", D_002EF6B0);
-
-INCLUDE_RODATA("asm/nonmatchings/unk/BdlOutAtk", D_002EF6B8);
-
-INCLUDE_RODATA("asm/nonmatchings/unk/BdlOutAtk", D_002EF6C0);
-
-INCLUDE_RODATA("asm/nonmatchings/unk/BdlOutAtk", D_002EF6C8);
-
-INCLUDE_RODATA("asm/nonmatchings/unk/BdlOutAtk", D_002EF6D0);
-
-INCLUDE_RODATA("asm/nonmatchings/unk/BdlOutAtk", D_002EF6D8);
-
-INCLUDE_RODATA("asm/nonmatchings/unk/BdlOutAtk", D_002EF6E0);
-
-INCLUDE_RODATA("asm/nonmatchings/unk/BdlOutAtk", D_002EF6E8);
-
-INCLUDE_RODATA("asm/nonmatchings/unk/BdlOutAtk", D_002EF6F0);
-
-INCLUDE_RODATA("asm/nonmatchings/unk/BdlOutAtk", D_002EF6F8);
-
-INCLUDE_RODATA("asm/nonmatchings/unk/BdlOutAtk", D_002EF700);
-
-INCLUDE_RODATA("asm/nonmatchings/unk/BdlOutAtk", D_002EF708);
-
-INCLUDE_RODATA("asm/nonmatchings/unk/BdlOutAtk", D_002EF710);
-
-INCLUDE_RODATA("asm/nonmatchings/unk/BdlOutAtk", D_002EF718);
 
 INCLUDE_RODATA("asm/nonmatchings/unk/BdlOutAtk", D_002EF720);
 

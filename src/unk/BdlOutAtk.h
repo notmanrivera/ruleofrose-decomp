@@ -5,9 +5,13 @@
 
 struct BdlOutAtk : public EmyOut {
     int m_unk38;                        // +0x38
-    int m_unk3C;                        // +0x3C
+    int m_unk3C;                        // +0x3C: which sector to hold (1..5, from func_001DA228)
+    int m_unk40[2];                     // +0x40
+    int m_unk48;                        // +0x48: the PC was hit by this swing
+    int m_unk4C;                        // +0x4C: Brown was hit by this swing
 
     void enter();
+    int exec();
     void exit();
 };
 

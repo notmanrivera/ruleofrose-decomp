@@ -913,6 +913,8 @@ _$_12TskEnemyTurn = 0x002034D8; // type:func size:0x34
 
 // name: Duet 2026-12 (slot 2 of EmyOut)
 enter__9BdlOutAtk = 0x0014C2FC; // type:func size:0x74
+// name: slot 3 of EmyOut (exec, as the other EmyOut classes)
+exec__9BdlOutAtk = 0x0014C370; // type:func size:0x848
 // name: Duet 2026-12 (slot 4 of EmyOut)
 exit__9BdlOutAtk = 0x0014CBB8; // type:func size:0x1C
 // name: Duet 2026-12 (slot 2 of EmyOut)
