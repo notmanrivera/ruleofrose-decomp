@@ -131,6 +131,7 @@ tags functions with their source files (about a minute). Open the project with
 | `tools/first_diff.py` | Where the built image differs from the original, by symbol |
 | `tools/match.py` | Compiles one `src/` file and compares each function and data section with the game |
 | `tools/progress.py` | Decompilation progress by files and bytes (also without hand-written VU0/COP0 code) |
+| `tools/progress_map.py` | The same figures as a treemap page (`build/progress_map.html`): a cell per function, a block per file |
 | `tools/attempt.py` | One compact try at a function for agents: a try budget, repeated code refused, a short diff |
 | `tools/impossible.py` | Functions no C produces (VU0 macro, COP0): `notes/IMPOSSIBLE.md`, skipped by the queues |
 | `tools/hard.py` | `notes/HARD.md`: functions that stopped workers, closest first |
