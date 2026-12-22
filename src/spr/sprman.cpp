@@ -29,8 +29,6 @@ extern "C" int func_0018BB28(McdMan *self)
 }
 
 
-// NON_MATCHING: 16/35 differ, 1 reloc differs, 9 edits
-#ifdef NON_MATCHING
 extern "C" void func_001BEB70(FntCanvas *);     // FntCanvas's constructor body (unk/001BE2CC.cpp)
 extern "C" void func_0018BB8C(MnuRpk *arg0)
 {
@@ -43,12 +41,11 @@ extern "C" void func_0018BB8C(MnuRpk *arg0)
     func_0018F5B0(&arg0->m_loader);
     var_a0 = var_s1;
     do {
-        var_s1 += 1;
         func_001BEB70(var_a0);
+        var_s1 += 1;
         var_s2 -= 1;
         var_a0 = var_s1;
     } while (var_s2 != -1);
-    arg0->m_unk8E8 = 0;
     arg0->m_unk4C4 = 0x80;
     arg0->m_unk00 = 0;
     arg0->m_sprTbl = 0;
@@ -59,10 +56,8 @@ extern "C" void func_0018BB8C(MnuRpk *arg0)
     arg0->m_unk4CC = 0;
     arg0->m_packetByCtx[0] = 0;
     arg0->m_packetByCtx[1] = 0;
+    arg0->m_unk8E8 = 0;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/spr/sprman", func_0018BB8C);
-#endif
 
 MnuRpk::~MnuRpk()
 {
