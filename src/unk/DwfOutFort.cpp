@@ -272,7 +272,7 @@ extern "C" int func_00161F28(DwfOutIrritate *self)
 INCLUDE_ASM("asm/nonmatchings/unk/DwfOutFort", func_00161F28);
 #endif
 
-// NON_MATCHING: 135/156 differ, 15 relocs differ (size 0x270, game 0x27C), 29 edits
+// NON_MATCHING: 140/160 differ, 15 relocs differ (size 0x280, game 0x27C), 4 edits
 #ifdef NON_MATCHING
 struct DwfDeadEffParam {
     int m_kind;
@@ -338,31 +338,21 @@ extern "C" void DwfOutDead__vfunc_02(DwfOutDead *self)
     func_001687BC(self, (self->m_owner->m_unk18 != 0) ? 0x12 : 0x13, 0x100);
     func_001DA228((ACHRstat *)self->m_objStat, 0x5E, &sp0);
     if (sp0 != 0 && self->m_owner->m_groupNo == 0) {
-        int flags = ((ACHRstat *)self->m_objStat)->m_damageFlg[0];
-        if (flags & 2) {
-            if (flags & 4) {
-                if (DwfHasBit0Val(flags)) {
-                    self->m_step = 3;
-                    return;
-                }
-                if (flags & 8) {
-                    if (flags & 0x10) {
-                        self->m_step = 3;
-                        return;
-                    }
-                }
-                goto drop;
+        if (((ACHRstat *)self->m_objStat)->hasDamageFlag(2) && ((ACHRstat *)self->m_objStat)->hasDamageFlag(4)) {
+            if (((ACHRstat *)self->m_objStat)->hasDamageFlag(1)) {
+                self->m_step = 3;
+                return;
+            }
+            if (((ACHRstat *)self->m_objStat)->hasDamageFlag(8) && ((ACHRstat *)self->m_objStat)->hasDamageFlag(0x10)) {
+                self->m_step = 3;
+                return;
+            }
+        } else if (((ACHRstat *)self->m_objStat)->hasDamageFlag(8) && ((ACHRstat *)self->m_objStat)->hasDamageFlag(0x10)) {
+            if (((ACHRstat *)self->m_objStat)->hasDamageFlag(1)) {
+                self->m_step = 3;
+                return;
             }
         }
-        if (flags & 8) {
-            if (flags & 0x10) {
-                if (DwfHasBit0Val(flags)) {
-                    self->m_step = 3;
-                    return;
-                }
-            }
-        }
-    drop:
         self->m_step = 0;
         sp0 -= func_001042EC(1, sp0, 4);
         func_001DA740((ACHRstat *)self->m_objStat, 0x5E, &sp0);

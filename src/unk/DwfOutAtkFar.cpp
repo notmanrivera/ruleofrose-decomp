@@ -172,9 +172,10 @@ void DwfOutStared::enter()
     self->m_unk3A = D_002F1068[idx];
 }
 
-// NON_MATCHING: 80/100 differ, 9 relocs differ (size 0x190, game 0x194), 18 edits
+// NON_MATCHING: 11/101 differ, 11 edits
 #ifdef NON_MATCHING
 extern const int D_002F1070[];
+static inline int stIsA2E(int oid) { return func_001CBEDC(&D_007812C0, oid) == 0xA2E; }
 extern "C" int func_00144244(void);
 extern "C" int DwfOutStared__vfunc_03(DwfOutStared *self)
 {
@@ -185,18 +186,15 @@ extern "C" int DwfOutStared__vfunc_03(DwfOutStared *self)
         if (self->m_unk28 != 0) {
             self->m_owner->m_turnTask->m_active = 0;
             ACHRstat *achr = (ACHRstat *)self->m_objStat;
-            int flags = achr->m_damageFlg[0];
             int motion;
-            if (flags & 8) {
-                if (flags & 0x10) {
-                    motion = 0x26;
-                    goto play;
-                }
+            if (achr->hasDamageFlag(8) && achr->hasDamageFlag(0x10)) {
+                motion = 0x26;
+                goto play;
             }
             if (self->m_unk3C == 2) {
                 int id;
                 func_001DA228((ACHRstat *)achr, 0x67, &id);
-                if (func_001CBEDC(&D_007812C0, id) == 0xA2E) {
+                if (stIsA2E(id)) {
                     motion = 0x50;
                     goto play;
                 }
