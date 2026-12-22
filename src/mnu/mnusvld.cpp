@@ -136,139 +136,40 @@ extern "C" void func_001A5034(MnuDlg *arg0)
 }
 
 // NON_MATCHING: 178/180 differ, 20 relocs differ (size 0x2D0, game 0x2F8), 208 edits
-#ifdef NON_MATCHING
-extern "C" int Xii_strlen(int) asm("strlen");
-extern "C" int X5070_strcpy(int, int) asm("strcpy");
-extern "C" int Xiii_strstr(int, int) asm("strstr");
-extern "C" int Xiiii_strncpy(int, int, int) asm("strncpy");
-extern "C" char *S5070_find(const char *, const char *) asm("strstr");
-extern "C" unsigned int S5070_len(const char *) asm("strlen");
-extern "C" char *S5070_copy(char *, const char *) asm("strcpy");
-extern "C" char *S5070_ncopy(char *, const char *, unsigned int) asm("strncpy");
-extern "C" void func_001A5070(MnuDlg *arg0, char *arg1, char *arg2, int arg3, int arg4, int arg5, int arg6)
-{
-    if (arg0->m_open && arg0->m_active != 1) {
-        arg0->m_active = 1;
-        arg0->m_result = -1;
-        arg0->m_arg3 = arg3;
-        arg0->m_arg4 = arg4;
-        arg0->m_arg5 = arg5;
-        arg0->m_arg6 = arg6;
-        { char *p = arg1; char **slots = arg0->m_titleLines; int n = 0;
-        while (*p) {
-            char *a = S5070_find(p, D_002F9118);
-            char *b = S5070_find(p, D_002F9120);
-            if (!a) {
-                if (!b) {
-                    if (S5070_len(p)) S5070_copy(slots[n++], p);
-                } else {
-                    int length = b - p;
-                    char **slot = &slots[n++];
-                    S5070_ncopy(*slot, p, length);
-                    (*slot)[length] = 0;
-                }
-                break;
-            } else {
-                int length = a - p;
-                char **slot = &slots[n++];
-                if (!b) {
-                    S5070_ncopy(*slot, p, length);
-                    p = a + 2;
-                    (*slot)[length] = 0;
-                } else if (length < b - p) {
-                    S5070_ncopy(*slot, p, length);
-                    p = a + 2;
-                    (*slot)[length] = 0;
-                } else {
-                    length = b - p;
-                    S5070_ncopy(*slot, p, length);
-                    (*slot)[length] = 0;
-                    break;
-                }
-            }
-        }
-        arg0->m_max[0] = n; }
-
-        { char *p = arg2; char **slots = arg0->m_bodyLines; int n = 0;
-        while (*p) {
-            char *a = S5070_find(p, D_002F9118);
-            char *b = S5070_find(p, D_002F9120);
-            if (!a) {
-                if (!b) {
-                    if (S5070_len(p)) S5070_copy(slots[n++], p);
-                } else {
-                    int length = b - p;
-                    char **slot = &slots[n++];
-                    S5070_ncopy(*slot, p, length);
-                    (*slot)[length] = 0;
-                }
-                break;
-            } else {
-                int length = a - p;
-                char **slot = &slots[n++];
-                if (!b) {
-                    S5070_ncopy(*slot, p, length);
-                    p = a + 2;
-                    (*slot)[length] = 0;
-                } else if (length < b - p) {
-                    S5070_ncopy(*slot, p, length);
-                    p = a + 2;
-                    (*slot)[length] = 0;
-                } else {
-                    length = b - p;
-                    S5070_ncopy(*slot, p, length);
-                    (*slot)[length] = 0;
-                    break;
-                }
-            }
-        }
-        arg0->m_max[1] = n; }
-    }
-}
-#else
-INCLUDE_ASM("asm/nonmatchings/mnu/mnusvld", func_001A5070);
-#endif
-
-// NON_MATCHING: 75/117 differ, 3 relocs differ (size 0x1D4, game 0x1D8), 34 edits
-#ifdef NON_MATCHING
-extern "C" int func_00184128(void *, MagMsgReq *);
 extern "C" char *strncpy(char *, const char *, unsigned int);
-static inline void splitLines(char **slots, char *p, int *count)
+// Splits a text at "#0" into slots, one string each; "##" ends it.
+static inline void splitLines(char *p, int *count, char **slots)
 {
     int n = 0;
     while (*p != 0) {
-        char *a = strstr(p, D_002F9118);
-        char *b = strstr(p, D_002F9120);
-        if (a == 0) {
-            if (b == 0) {
+        char *next = strstr(p, D_002F9118);
+        char *end = strstr(p, D_002F9120);
+        if (next == 0) {
+            if (end == 0) {
                 if (strlen(p) != 0) {
-                    strcpy(slots[n], p);
-                    n++;
+                    strcpy(slots[n++], p);
                 }
             } else {
-                int length = b - p;
-                strncpy(slots[n], p, length);
-                slots[n][length] = 0;
-                n++;
+                int len = end - p;
+                strncpy(slots[n], p, len);
+                slots[n++][len] = 0;
             }
             break;
         } else {
-            int length = a - p;
-            if (b == 0) {
-                strncpy(slots[n], p, length);
-                p = a + 2;
-                slots[n][length] = 0;
-                n++;
-            } else if (length < b - p) {
-                strncpy(slots[n], p, length);
-                p = a + 2;
-                slots[n][length] = 0;
-                n++;
+            int len;
+            if (end == 0) {
+                len = next - p;
+                strncpy(slots[n], p, len);
+                slots[n++][len] = 0;
+                p = next + 2;
+            } else if ((len = next - p) < end - p) {
+                strncpy(slots[n], p, len);
+                slots[n++][len] = 0;
+                p = next + 2;
             } else {
-                length = b - p;
-                strncpy(slots[n], p, length);
-                slots[n][length] = 0;
-                n++;
+                len = end - p;
+                strncpy(slots[n], p, len);
+                slots[n++][len] = 0;
                 break;
             }
         }
@@ -276,9 +177,32 @@ static inline void splitLines(char **slots, char *p, int *count)
     *count = n;
 }
 
+extern "C" void func_001A5070(MnuDlg *arg0, char *arg1, char *arg2, int arg3, int arg4, int arg5, int arg6)
+{
+    int one = 1;
+    if (arg0->m_open != 0 && arg0->m_active != one) {
+        arg0->m_active = 1;
+        arg0->m_result = -1;
+        arg0->m_arg3 = arg3;
+        arg0->m_arg4 = arg4;
+        arg0->m_arg5 = arg5;
+        arg0->m_arg6 = arg6;
+        splitLines(arg1, &arg0->m_max[0], arg0->m_titleLines);
+        splitLines(arg2, &arg0->m_max[1], arg0->m_bodyLines);
+    }
+}
+
+// NON_MATCHING: 75/117 differ, 3 relocs differ (size 0x1D4, game 0x1D8), 34 edits
+extern "C" int func_00184128(void *, MagMsgReq *);
+static inline void putLine(char **lines, int no, const char *str, int len)
+{
+    strncpy(lines[no], str, len);
+    lines[no][len] = 0;
+}
 extern "C" void func_001A5368(MnuDlg *arg0, MagMsgReq *arg1, char *arg2, int arg3, int arg4, int arg5, int arg6)
 {
-    if (arg0->m_open != 0 && arg0->m_active != 1) {
+    int one = 1;
+    if (arg0->m_open != 0 && arg0->m_active != one) {
         arg0->m_arg3 = arg3;
         arg0->m_arg4 = arg4;
         arg0->m_arg5 = arg5;
@@ -288,12 +212,9 @@ extern "C" void func_001A5368(MnuDlg *arg0, MagMsgReq *arg1, char *arg2, int arg
         func_00184128(arg0->m_msgWin, arg1);
         arg0->m_max[0] = 1;
         strcpy(arg0->m_titleLines[0], arg1->m_buf);
-        splitLines(arg0->m_bodyLines, arg2, &arg0->m_max[1]);
+        splitLines(arg2, &arg0->m_max[1], arg0->m_bodyLines);
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/mnu/mnusvld", func_001A5368);
-#endif
 
 extern "C" int func_001A5540(MnuDlg *arg0)
 {
