@@ -17,7 +17,9 @@ struct TskCameraParam0 {
 
 extern int (TskCamera::*D_002FEFB0)();
 
-extern "C" char vtbl_9TskCamera[] asm("_vt$9TskCamera");
+#ifdef TARGET_PC
+extern int _vt$9TskCamera;
+#endif
 extern "C" void func_001FBC6C(TskCamera *, void *);
 extern "C" void func_001FBD2C(TskCamera *, void *);
 extern "C" int func_001FC210(TskCamera *);
@@ -43,7 +45,7 @@ void printFreeMem()
 
 extern "C" int func_001FBC0C(TskCamera *self, int mode, void *param)
 {
-    *(void **)self = vtbl_9TskCamera;
+    *(void **)self = (void *)&_vt$9TskCamera;
     self->m_mode = mode;
     switch (mode) {
     case 0:
