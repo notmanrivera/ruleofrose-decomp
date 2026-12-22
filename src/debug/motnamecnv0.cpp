@@ -6,7 +6,9 @@
 
 #include "ror.h"
 
-extern char D_006FBD80;
+#include "game/gamstat.h"
+#include "sdk/stddef.h"
+#line 10
 extern "C" int func_001437C0(void *theSelf, int theArg1, int theArg2);
 extern "C" int func_001436D4(void *theSelf, const char *theStr);
 
@@ -32,7 +34,7 @@ void motNop()
 // 0x00216154
 static int lookupName(int theArg1, int theArg2)
 {
-    int off = 0x854E8;
+    int off = offsetof(MagScene, m_unk854E8);
     return func_001437C0((char *)&D_006FBD80 + off, theArg1, theArg2);
 }
 
@@ -205,6 +207,6 @@ int motSetName(const char *str)
 
 
     ASSERT(str);
-    int off = 0x854E8;
+    int off = offsetof(MagScene, m_unk854E8);
     return func_001436D4((char *)&D_006FBD80 + off, str);
 }
