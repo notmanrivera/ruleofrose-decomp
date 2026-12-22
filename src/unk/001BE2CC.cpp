@@ -1049,8 +1049,6 @@ extern "C" int func_001C02F0()
     return 0;
 }
 
-// NON_MATCHING: 37/53 differ, 1 reloc differs (size 0xD4, game 0xD8), 21 edits
-#ifdef NON_MATCHING
 extern "C" int func_001C02F8(FntCanvas *arg0, const unsigned char *arg1)
 {
     const unsigned char *p = arg1;
@@ -1059,37 +1057,36 @@ extern "C" int func_001C02F8(FntCanvas *arg0, const unsigned char *arg1)
 
     while ((c = *p++) != 0) {
         int width;
-        if (arg0->isHalfWidth(c) != 1) {
+        if (arg0->isHalfWidth(c) == 1) {
+            width = func_001C0148(arg0, c);
+        } else {
             c <<= 8;
             c |= *p;
-            if (arg0->isSjisLead(c) == 1) {
-                p++;
-                width = 0x12;
-                if (c != 0x8164) {
-                    width = 0xA;
-                    if (c != 0x8149) {
-                        goto call_148;
-                    }
-                }
-                goto add_total;
+            if (arg0->isSjisLead(c) != 1) {
+                continue;
             }
-        } else {
-        call_148:
-            width = func_001C0148(arg0, c);
-        add_total:
-            total += width;
-            if (arg0->m_hasMetrics != 0) {
-                total += arg0->m_propStep;
+            p++;
+            int mid = 0x8149;
+            if (c != 0x8164) {
+                width = 0xA;
+                if (c != mid) {
+                    width = func_001C0148(arg0, c);
+                }
             } else {
-                total += arg0->m_fixedStep;
+                width = 0x12;
             }
         }
+        total += width;
+        int step;
+        if (arg0->m_hasMetrics != 0) {
+            step = arg0->m_propStep;
+        } else {
+            step = arg0->m_fixedStep;
+        }
+        total += step;
     }
     return total;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/unk/001BE2CC", func_001C02F8);
-#endif
 
 extern "C" int func_001C03D0(FntCanvas *arg0, const unsigned char *arg1)
 {
