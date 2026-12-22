@@ -338,6 +338,39 @@ Second round, same day (GamMan aligned to 64, then the drafts it moved):
   vector copy. Neither a struct copy nor PS2_REG pins gave them in TskMsgMan
   func_001EAB54.
 
+### Fifth round, 2026-12-21
+
+- The place of a float parameter in a signature changes the order of the
+  argument copies, though not the registers. `mov.s` and `daddu` swapped before
+  a call: move the float in the callee's (or our own) parameter list
+  (`collideWall(from, to, radius, hit)`, func_00133D10).
+- A free argument register that the function never reads (`a3` skipped, `t1`
+  used first) is a live parameter passed on: the callee's prototype lacks an
+  argument (func_00183DB0 has four).
+- A local pointer to a global scene costs a saved register. Use
+  `D_006FBD80.getActor(i)` at each use (func_00169F94).
+- Damage flags: `hasDamageFlag(8) && hasDamageFlag(0x10)`, one call per flag;
+  flag copies in locals never gave the branches (three DwfOut functions).
+- A frame 0x10 or 0x20 larger than ours is unused stack: a longer or an extra
+  local array (func_00161E74, func_00161F28).
+- `x -= y` on vectors through an inline taking references: the first load goes
+  through the base register (func_00127558).
+- Saved registers swapped between a counter and a constant: change how many
+  times the counter is written (`total += width; total += step` with one
+  `step` local; 001BE2CC func_001C02F8).
+- `beql` where the game has `beq` with a constant in the slot: assign the
+  constant before the test (`width = 0xA; if (c != mid) width = f();`).
+- `bnel` to the loop end against `beql` plus `b`: a `cond ? a : b` test, with
+  the simple side computed before it (func_0013B2AC).
+- `(p->arr + j)->x` and `p->arr[j].x` add their terms in the other order
+  (func_0013AD24); so do `m[i][k]` and `m[i].k`.
+- A pinned cursor that starts as a parameter: reuse the parameter itself
+  (EffBreath2Prim 08).
+- `xori; bnez` is a comparison kept in an int before other stores
+  (func_001D0EFC, still open by one `swc1`).
+- Drafts (`#ifdef NON_MATCHING`) can see other member types than the matched
+  build (MagScene::m_unk29540). Try the variant in the real build too.
+
 ## What closed each blocker kind (commit log, 2026-11-24 to 12-13)
 
 Compiled by a read-only Sonnet pass over the `Technique:` (889) and
