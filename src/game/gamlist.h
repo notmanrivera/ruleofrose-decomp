@@ -149,6 +149,7 @@ public:
     iterator begin() { return iterator(m_used.m_head.m_next); }
     iterator end() { return iterator(&m_used.m_head); }
     int size() const { return m_used.m_num; }
+    bool empty() const { return m_used.m_num == 0; }
 
     void push_back(const T &theData)
     {

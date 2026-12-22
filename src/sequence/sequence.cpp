@@ -777,4 +777,74 @@ extern "C" void func_0020E664(ScrMan *arg0)
 }
 
 
-INCLUDE_ASM("asm/nonmatchings/sequence/sequence", func_0020E690);
+#include "bed/bedmemory.h"
+#include "game/gamflags.h"
+#include "game/gamstat.h"
+#include "sdk/string.h"
+extern char *D_007B4910;
+extern char *D_007B4914;
+extern ScrBlock80 D_007B4920[];
+extern int D_007B4D20;
+extern int D_007B4D30;
+extern ScrBlock780 *D_002D9E08[];
+extern "C" void func_0020F1A8(ScrMan *);
+extern "C" void func_0020F37C(ScrMan *);
+
+#line 420 "sequence/sequence.cpp"
+static inline void ScrClearSlot(GamList<ScrCtxElem> *slot)
+{
+    if (!slot->empty()) {
+        slot->clear();
+    }
+}
+
+static inline void ScrSetVar(ScrMan *self, int no, int val)
+{
+    ((GamSysWork *)self->m_varBufA)->m_var[no] = val;
+}
+
+extern "C" void func_0020E690(ScrMan *self)
+{
+    self->m_slot0 = (ScrCtxList *)new GamDynPool<ScrCtxElem>(0x40);
+    self->m_slot1 = (ScrCtxList *)new GamDynPool<ScrCtxElem>(0x40);
+    self->m_slot2 = (ScrCtxList *)new GamDynPool<ScrCtxElem>(0x40);
+    self->m_slot3 = (ScrCtxList *)new GamDynPool<ScrCtxElem>(0x40);
+    self->m_slot3 = 0;
+    ScrClearSlot((GamList<ScrCtxElem> *)self->m_slot0);
+    ScrClearSlot((GamList<ScrCtxElem> *)self->m_slot1);
+    ScrClearSlot((GamList<ScrCtxElem> *)self->m_slot2);
+    self->m_hookPool.clearUsed();
+    self->m_savedCtx = 0;
+#line 484
+    self->m_varBufA = (char *)D_006E9800.alloc(0xA00, __FILE__, __LINE__, 0, 1);
+    self->m_varBufB = (char *)D_006E9800.alloc(0xA00, __FILE__, __LINE__, 0, 1);
+#line 489
+    self->m_buf0 = D_006E9800.alloc(0x20000, __FILE__, __LINE__, 0, 1);
+    self->m_buf1 = D_006E9800.alloc(0x18000, __FILE__, __LINE__, 0, 1);
+    self->m_buf2 = D_006E9800.alloc(0x30000, __FILE__, __LINE__, 0, 1);
+    self->m_unk0C = 0;
+#line 501
+    D_007B4D20 = (int)D_006E9800.alloc(0x10000, __FILE__, __LINE__, 0, 1);
+    memset(&D_007B4D30, 0, 0x80);
+#line 504
+    D_002D9E08[0] = (ScrBlock780 *)D_006E9800.alloc(sizeof(ScrBlock780), __FILE__, __LINE__, 0, 1);
+    D_002D9E08[1] = (ScrBlock780 *)D_006E9800.alloc(sizeof(ScrBlock780), __FILE__, __LINE__, 0, 1);
+    D_002D9E08[2] = (ScrBlock780 *)D_006E9800.alloc(sizeof(ScrBlock780), __FILE__, __LINE__, 0, 1);
+    self->m_slotBase[0] = 0;
+    self->m_slotBase[1] = 0;
+    self->m_slotBase[2] = 0;
+    self->m_padDC14[0] = 0;
+    D_007B4910 = self->m_varBufA;
+    D_007B4914 = (char *)((ScrStack *)D_007B4D20 + 8);
+    memset(self->m_varBufB, 0, 0x800);
+    func_0020F1A8(self);
+    float a = 100.0f;
+    float b = 100.0f;
+    float c = 1.56f;
+    ScrSetVar(self, 9, *(int *)&a);
+    ScrSetVar(self, 48, *(int *)&b);
+    ScrSetVar(self, 48, *(int *)&c);
+    memset(D_007B4920, 0xCCCCCCCC, 0x400);
+    self->m_unkDC00 = 0;
+    self->m_unkDC04 = 0;
+}
