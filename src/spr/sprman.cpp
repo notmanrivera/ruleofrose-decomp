@@ -6,25 +6,27 @@
 extern BedMemory D_006E9800;
 extern "C" int func_0018BCC0(MnuRpk *self, int theN);
 
-// NON_MATCHING: close, not identical yet.
-#ifdef NON_MATCHING
+static inline int fileSize(McdMan *self, int i)
+{
+    if (i < self->m_dirCount) {
+        return self->m_dir[i].FileSizeByte;
+    }
+    return 0;
+}
 extern "C" int func_0018BB28(McdMan *self)
 {
-    int n = self->m_dirCount;
     int total = 0;
-    for (int i = 0; i < n; i++) {
-        total += i < n ? (int)self->m_dir[i].FileSizeByte : 0;
+    for (int i = 0; i < self->m_dirCount; i++) {
+        total += fileSize(self, i);
     }
-    int r = 1;
-    int v = self->m_free;
-    if (v < 0xED - total) {
-        r = v >= 0xED;
+    if (self->m_free >= 0xED - total) {
+        return 1;
     }
-    return r;
+    if (self->m_free < 0xED) {
+        return 0;
+    }
+    return 1;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/spr/sprman", func_0018BB28);
-#endif
 
 
 // NON_MATCHING: 16/35 differ, 1 reloc differs, 9 edits

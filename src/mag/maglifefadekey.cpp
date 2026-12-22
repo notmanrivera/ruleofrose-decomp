@@ -89,8 +89,6 @@ extern "C" void func_0012F080(MagFader *self)
 }
 
 
-// NON_MATCHING: 5/37 differ, 5 edits
-#ifdef NON_MATCHING
 extern "C" void MagLifeFader__vfunc_02(MagFader *self)
 {
     int done = 0;
@@ -107,10 +105,10 @@ extern "C" void MagLifeFader__vfunc_02(MagFader *self)
         }
     }
     if (done) {
-        int next;
+        register int next PS2_REG("$2");
         if (mode < 2) {
             return;
-        } else if (mode < 4) {
+        } else if ((next = mode < 4)) {
             next = 4;
         } else if (mode < 8) {
             if (mode >= 6) {
@@ -125,9 +123,6 @@ extern "C" void MagLifeFader__vfunc_02(MagFader *self)
         self->m_unk04 = -1;
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/mag/maglifefadekey", MagLifeFader__vfunc_02);
-#endif
 
 // D_002ED148: the end of mag/maglifemenusp's .rodata now (config/splits_manual.tsv)
 
