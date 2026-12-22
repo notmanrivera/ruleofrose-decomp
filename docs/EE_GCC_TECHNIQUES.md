@@ -519,6 +519,26 @@ Second round, same day (GamMan aligned to 64, then the drafts it moved):
   changes only the scheduler's dependent counts: try its position when two
   argument moves are swapped.
 
+- **Fresh `&self->m_rpk` in each call, or in one arm, instead of a local
+  pointer** settled the saved registers of func_0019A824, func_0019E010 and
+  func_0019B020: in a file with this pattern, try every mix of the two forms
+  (2^calls variants, one batch).
+- **An `if` whose two arms are the same store** (`if (high == 0) {t[0] = ' ';}
+  else {t[0] = ' ';}`) leaves no branch in the code, the arms are merged at the
+  very end, but its label cuts cse and gcse: the later blocks compute their
+  addresses again (func_0019DCBC, 59 -> 4). Suspect it when the code after a
+  store recomputes what the block before has in registers and nothing in the
+  asm explains the cut.
+- **Sprite and index numbers declared inside each arm** (`int num = i + 0x59;`
+  twice) give each arm its own pseudo; declared above, `num * 4` is hoisted
+  (func_0019B384, 66 -> 23). `i + 0x59` written again in one call: 23 -> 7.
+- **Order of hoisted expressions = order of first use in the whole function.**
+  `it + 1` and `i + 1` hoisted in the third loop swapped stack slots because of
+  the *first* loop's `it++, i++`.
+- **A named constant for one store** (`int uid = 0xA00;` at the top) keeps the
+  constant in its register from the start of the block: closed two swapped
+  stores that no order of the statements could (func_0019B020).
+
 ## What closed each blocker kind (commit log, 2026-11-24 to 12-13)
 
 Compiled by a read-only Sonnet pass over the `Technique:` (889) and

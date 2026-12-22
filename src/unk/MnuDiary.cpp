@@ -1449,7 +1449,6 @@ extern "C" int func_0019AFB0(MnuStock *self, int dir)
 }
 
 // NON_MATCHING: 13 edits (register order of the strings, last sprite test)
-#ifdef NON_MATCHING
 extern GamUnq200 D_002A4300 __attribute__((aligned(8)));
 extern GamItem D_002A42F0;
 extern char D_002F8470[];
@@ -1457,6 +1456,8 @@ extern int D_002999B0[], D_002999A0[];
 extern "C" int func_0019E43C(int, int, int);
 extern "C" int func_0019AFB0(MnuStock *, int) ASM_NOTHROW;
 
+static inline int stockSprVis(MnuRpk *rpk, int no) { return rpk->m_sprTbl[no].m_vis10; }
+static inline int stockIsNZ(int v) { return v != 0; }
 static inline int diaryIsNZ(int v)
 {
     return (v != 0) ? 1 : 0;
@@ -1468,21 +1469,21 @@ extern "C" void func_0019B020(MnuStock *self, int arg1)
     GamList<GamItemStock>::iterator end;
     it = D_007812C0.getItemStockPtr()->begin();
     end = D_007812C0.getItemStockPtr()->end();
+    int uid = 0xA00;
     int count = 1;
     int menu = 1;
     int scroll = 3;
 
+    GamItem *item = &D_002A42F0;
     typedef GamUnq200 GamUnq200A8 __attribute__((aligned(8)));
     GamUnq200A8 *unq = (GamUnq200A8 *)&D_002A4300;
     strcpy(unq->m_common.m_nameEng, "Item Change");
     strcpy(unq->m_common.m_nameJpn, "----------------");
-    strcpy((char *)&unq->m_unkB4[3], "\x83\x41\x83\x43\x83\x65\x83\x80\x97\x93\x82\xA9\x82\xE7\xBD\xC4\xAF\xB8\x82\xD6\x88\xDA\x93\xAE\x82\xB7\x82\xE9");
-
-    D_002A42F0.m_unq = (int)unq;
-    D_002A42F0.m_uid = 0xA00;
-    D_002A42F0.m_oid = 0;
-
-    self->m_stockItems[0] = &D_002A42F0;
+    strcpy(unq->m_text, "\x83\x41\x83\x43\x83\x65\x83\x80\x97\x93\x82\xA9\x82\xE7\xBD\xC4\xAF\xB8\x82\xD6\x88\xDA\x93\xAE\x82\xB7\x82\xE9");
+    item->m_uid = uid;
+    item->m_unq = (int)unq;
+    item->m_oid = 0;
+    self->m_stockItems[0] = item;
 
     if (it != end) {
         GamItem **out = &self->m_stockItems[1];
@@ -1537,18 +1538,13 @@ extern "C" void func_0019B020(MnuStock *self, int arg1)
     }
 
     if (func_0019AFB0(self, 1) == 0) {
-        if (diaryIsNZ(rpk->m_sprTbl[0x36].m_vis10)) {
+        if (diaryIsNZ(stockSprVis(&self->m_rpk, 0x36))) {
             func_0018F41C(rpk, 0x36, 0xA);
         }
-    } else if (diaryIsNZ(rpk->m_sprTbl[0x36].m_vis10 ^ 1)) {
+    } else if (diaryIsNZ(stockSprVis(&self->m_rpk, 0x36) ^ 1)) {
         func_0018F1F4(rpk, 0x36, self->m_unk1574, 0xA, 0, -1, D_002999B0, D_002999A0);
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/unk/MnuDiary", func_0019B020);
-#endif
-
-INCLUDE_RODATA("asm/nonmatchings/unk/MnuDiary", D_002F8470);
 
 INCLUDE_RODATA("asm/nonmatchings/unk/MnuDiary", D_002F8490);
 
@@ -2140,8 +2136,6 @@ static inline void stockSprSave(MnuRpk *rpk, int no)
 }
 
 static inline int stockSpr(MnuStock *self, int no) { return self->m_unk10C4[no]; }
-static inline int stockIsNZ(int v) { return v != 0; }
-static inline int stockSprVis(MnuRpk *rpk, int no) { return rpk->m_sprTbl[no].m_vis10; }
 static inline void stockSprCopy(MnuRpk *rpk, int dst, int src)
 {
     MnuSprElem *objSrc = &rpk->m_sprTbl[src];

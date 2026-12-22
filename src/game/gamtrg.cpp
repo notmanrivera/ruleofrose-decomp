@@ -2123,7 +2123,7 @@ extern "C" void func_001DC070(GamUnqMan *arg0, unsigned short arg1, int arg2, vo
             p->m_sub80[0x13] = *(unsigned short *)arg3;
             return;
         case 0x31:
-            p->m_unkB4[0x92] = *(unsigned short *)arg3;
+            p->m_unk1D8[0] = *(unsigned short *)arg3;
             return;
         case 0x42:
             p->m_unk1FC = *(int *)arg3;
