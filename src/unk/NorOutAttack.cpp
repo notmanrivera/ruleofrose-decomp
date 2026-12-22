@@ -31,7 +31,7 @@ extern "C" void func_0015195C(NorOutAttack *);
 extern "C" int func_001519B8(NorOutAttack *);
 // func_00151F1C compiles as in the game only with func_00166B74 declared
 // to return int (one load-delay nop more); emy/emy.h has it as defined, void.
-extern "C" int func_00166B74_int(EmyOut *, float *) asm("func_00166B74");
+
 extern "C" int func_00151F1C(NorOutAttack *);
 extern "C" int func_001520CC(NorOutAttack *);
 extern "C" void func_0015246C(NorOutAttack *);
@@ -354,7 +354,7 @@ extern "C" int func_00151F1C(NorOutAttack *self)
         if (self->m_unk28 != 0) {
             int off = 0x18E00;
             self->m_owner->m_turnTask->m_active = 0;
-            func_00166B74_int(self, pos);
+            func_00166B74(self, pos);
             func_001E5250((GamSndMan *)((int)&D_007812C0 + off), 0x3B8, 1, (EffVec4 *)pos, 0, 0);
             func_001680A0(self, 0x12, 0);
             D_007B205C->m_unk650 = 1;
