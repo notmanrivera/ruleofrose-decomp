@@ -488,8 +488,6 @@ extern "C" int func_0012391C(MagLifeBwn *arg0, DogVector *arg1, const DogVector 
     return 0;
 }
 
-// NON_MATCHING: 107/241 differ, 7 relocs differ (size 0x3C4, game 0x3C0), 17 edits
-#ifdef NON_MATCHING
 extern "C" unsigned int func_00123F78(MagLifeBwn *, const DogVector *);
 extern "C" int func_00123BB8(MagLifeBwn *arg0)
 {
@@ -549,9 +547,9 @@ extern "C" int func_00123BB8(MagLifeBwn *arg0)
     pPos->m_x = actor->m_pos.m_x + dir.m_x;
     pos.m_y = actor->m_pos.m_y + dir.m_y;
     pos.m_z = actor->m_pos.m_z + dir.m_z;
-    int *src = arg0->m_sctPos;
     SctCell **dst = cells;
     int n = 3;
+    int *src = arg0->m_sctPos;
     do {
         *dst++ = (SctCell *)*src++;
         n--;
@@ -581,9 +579,6 @@ extern "C" int func_00123BB8(MagLifeBwn *arg0)
     }
     return arg0->m_unkCC4;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/mag/maglifebwn", func_00123BB8);
-#endif
 
 extern "C" unsigned int func_00123F78(MagLifeBwn *arg0, const DogVector *arg1)
 {
