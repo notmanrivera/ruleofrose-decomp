@@ -808,15 +808,12 @@ extern "C" void func_001EBB80(TskMoveTypeRound *arg0) {
     arg0->m_pos.f[2] += z;
 }
 
-// NON_MATCHING: 108/190 differ, 14 relocs differ (size 0x2F8, game 0x2FC), 25 edits
-#ifdef NON_MATCHING
-extern unsigned int tickBDE8 asm("D_007A3220");
+extern unsigned int D_007A3220;
 extern "C" void func_001EBDE8(TskMoveTypeRound *arg0) {
-    register MagScene *scene PS2_REG("$18") = &D_006FBD80;
     volatile float predicted[4];
     float dist;
     float *pos = &arg0->m_targetPos.f[0];
-    DogActor *target = &D_006FE6A0[arg0->m_targetChrID];
+    DogActor *target = getDogActor(&D_006FBD80, arg0->m_targetChrID);
     pos[0] = target->m_pos.m_x;
     pos[1] = target->m_pos.m_y;
     pos[2] = target->m_pos.m_z;
@@ -832,9 +829,12 @@ extern "C" void func_001EBDE8(TskMoveTypeRound *arg0) {
     } else {
         x = z = 0.0f;
     }
-angle_part:
-    angle = arg0->m_dir < 0.0f ? angle + 1.57079632679489661923 : angle - 1.57079632679489661923;
-    DogActor *other = getDogActor(scene, arg0->m_chrID);
+    if (arg0->m_dir < 0.0f) {
+        angle += 1.57079632679489661923;
+    } else {
+        angle -= 1.57079632679489661923;
+    }
+    DogActor *other = getDogActor(&D_006FBD80, arg0->m_chrID);
     float pz = other->m_pos.m_z + z;
     float px = other->m_pos.m_x + x;
     predicted[1] = other->m_pos.m_y;
@@ -846,20 +846,16 @@ angle_part:
         angle = func_00217F10(arg0->m_targetPos.f[0] - px, arg0->m_targetPos.f[2] - pz);
         arg0->m_flg |= 4;
     } else {
-        unsigned int period = 180;
-        if((*(unsigned int *)&tickBDE8 % period) == 0) arg0->m_flg &= ~4;
+        if ((D_007A3220 % 180) == 0) arg0->m_flg &= ~4;
     }
     arg0->m_rot.f[1] = angle;
     arg0->m_mtnTask->m_unk6C = angle;
     float *out = &arg0->m_pos.f[0];
-    other = getDogActor(scene, arg0->m_chrID);
+    other = getDogActor(&D_006FBD80, arg0->m_chrID);
     out[0] = other->m_pos.m_x;
     out[1] = other->m_pos.m_y;
     out[2] = other->m_pos.m_z;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/unk/TskMsgMan", func_001EBDE8);
-#endif
 
 
 
@@ -886,18 +882,6 @@ INCLUDE_ASM("asm/nonmatchings/unk/TskMsgMan", func_001EBDE8);
 
 
 
-
-INCLUDE_RODATA("asm/nonmatchings/unk/TskMsgMan", D_002FDD00);
-
-INCLUDE_RODATA("asm/nonmatchings/unk/TskMsgMan", D_002FDD08);
-
-INCLUDE_RODATA("asm/nonmatchings/unk/TskMsgMan", D_002FDD10);
-
-INCLUDE_RODATA("asm/nonmatchings/unk/TskMsgMan", D_002FDD18);
-
-INCLUDE_RODATA("asm/nonmatchings/unk/TskMsgMan", D_002FDD20);
-
-INCLUDE_RODATA("asm/nonmatchings/unk/TskMsgMan", D_002FDD28);
 
 extern "C" void func_001EC0E4(TskMoveTypeRound *arg0) {
     float dist;
