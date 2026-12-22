@@ -24,7 +24,7 @@ extern const char D_002E75F8[];     // "utl/utlbtl.cpp"
 extern "C" {
 int func_00163B20(EmyManager *obj, int a);
 void func_001D49D0(GamMan *g, int oid);
-void func_001D5A0C(GamMan *g, float *vec, int oid, int a, int b, int *out);
+int func_001D5A0C(GamMan *, const u_long128 *, unsigned int, unsigned int, int, GamStatOut *);
 float func_001D4A3C(GamMan *g, unsigned int oid, int *a);   // unk/001D3B44.cpp
 int func_001D1C80(GamMan *g, unsigned int oid, int kind, void *value);   // unk/001D1BEC.cpp
 int func_00235608(float *target, float *v, float *origin, float *q);
@@ -100,14 +100,13 @@ static inline int utlPlayerOID(GamMan *g)
 extern "C" void func_00104004(u_long128 *thePos, int *theOut)
 {
     GamMan *g = &D_007812C0;
-    int out[8];
-    float vec[4];
+    GamStatOut out;
+    u_long128 vec;
     int oid = utlPlayerOID(g);
-    u_long128 *pv = (u_long128 *)vec;
-    *pv = *thePos;
+    vec = *thePos;
     func_001D49D0(g, oid);
-    func_001D5A0C(g, vec, oid, 0, 1, out);
-    if (theOut) *theOut = out[4];
+    func_001D5A0C(g, &vec, oid, 0, 1, &out);
+    if (theOut) *theOut = out.m_oid;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/utl/utlbtl", func_00104004);
