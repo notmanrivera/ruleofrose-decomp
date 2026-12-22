@@ -86,7 +86,7 @@ public:
     float collide(DogModelHit *theHit, const float *theFrom, const float *theTo);
     float collideSphere(DogModelHit *theHit, const float *thePos, float theRadius);
     float getGroundY(const float *theFrom, const float *theTo);
-    float collideWall(const float *theFrom, const float *theTo, DogModelHit *theHit, float theRadius);
+    float collideWall(const float *theFrom, const float *theTo, float theRadius, DogModelHit *theHit);
     void func_00114D8C(u_long128 *thePos);
     void setBillboard(int theMode);
     void func_0011533C();

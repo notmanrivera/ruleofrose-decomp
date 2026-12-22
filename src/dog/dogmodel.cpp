@@ -516,7 +516,7 @@ float DogModel::getGroundY(const float *theFrom, const float *theTo)
 
 // 0x001149D4: walls along theFrom-theTo with theRadius; the nearest
 // hit's distance, or -1.
-float DogModel::collideWall(const float *theFrom, const float *theTo, DogModelHit *theHit, float theRadius)
+float DogModel::collideWall(const float *theFrom, const float *theTo, float theRadius, DogModelHit *theHit)
 {
     if (!m_i3c_root) {
         return -1.0f;

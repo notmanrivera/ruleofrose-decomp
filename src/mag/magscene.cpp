@@ -320,8 +320,6 @@ void MagScene::func_00131790(int theNo, int theType)
 
 INCLUDE_RODATA("asm/nonmatchings/mag/magscene", D_002ED500);
 
-// NON_MATCHING: 19/125 differ (size 0x1F4, game 0x1E8), 13 edits
-#ifdef NON_MATCHING
 extern "C" void func_0021A120(void *);
 extern unsigned int D_002ED500[];
 
@@ -337,27 +335,13 @@ void MagScene::func_00131840()
     m_tex_info.func_00116B5C(D_002ED500, "shadow01");
     m_fogBlock.m_unk41 = 3;
     m_fogBlock.m_unk40 = 1;
-    struct MagMapElem {
-        int m_unk00;
-        int m_unk04;
-        int m_unk08;
-        int m_unk0C;
-        unsigned char m_pad10[0x510];
-    };
-    struct MagSceneMapArr {
-        unsigned char m_pad[0x29A30];
-        MagMapElem m_map[4];
-    };
     for (int i = 0; i < 4; i++) {
-        ((MagSceneMapArr *)this)->m_map[i].m_unk00 = -1;
-        ((MagSceneMapArr *)this)->m_map[i].m_unk08 =
-            ((MagSceneMapArr *)this)->m_map[i].m_unk04 =
-            ((MagSceneMapArr *)this)->m_map[i].m_unk0C = 0;
+        m_map_data[i].m_unk1A0 = -1;
+        m_map_data[i].m_unk1A4 = 0;
+        m_map_data[i].m_path_num = 0;
+        m_map_data[i].m_path = 0;
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/mag/magscene", func_00131840__8MagScene);
-#endif
 
 extern "C" int func_00137330(MagScene *);
 extern "C" Tm2Picture *func_00104E64(Tm2Header *h, int theN);
@@ -1162,8 +1146,6 @@ extern "C" float func_00133B80(MagScene *self, DogModelHit *theHit, const float 
     return -1.0f;
 }
 
-// NON_MATCHING: 6/97 differ, 10 edits
-#ifdef NON_MATCHING
 extern "C" float func_0013386C(MagScene *, DogModelHit *, const float *, float, float);
 static inline bool isAliveModel(const DogModel *m)
 {
@@ -1173,26 +1155,19 @@ static inline bool isAliveModel(const DogModel *m)
     return m->m_i3r_root != 0;
 }
 
-struct MagSceneMapOverlay {
-    unsigned char pad[0x29890];
-    MagUnk29890 m_map[4];
-};
-
-extern "C" float func_00133D10(MagScene *self, const float *theFrom, const float *theTo, int theNo, DogModelHit *theHit, float theRadius)
+extern "C" float func_00133D10(MagScene *self, const float *theFrom, const float *theTo, int theNo, float theRadius, DogModelHit *theHit)
 {
-    MagSceneMapOverlay *ov = (MagSceneMapOverlay *)self;
-    DogModelHit *hit = theHit;
-    float ret = func_0013386C(self, hit, theFrom, theTo[1], theRadius);
+    float ret = func_0013386C(self, theHit, theFrom, theTo[1], theRadius);
     if (ret >= 0.0f) {
         return ret;
     }
     if (theNo >= 0) {
-        return ov->m_map[theNo].m_model.collideWall(theFrom, theTo, hit, theRadius);
+        return self->m_map_data[theNo].m_model.collideWall(theFrom, theTo, theRadius, theHit);
     }
     for (int i = 0; i < 4; i++) {
-        if (ov->m_map[i].m_unk1A0 >= 0) {
-            if (isAliveModel(&ov->m_map[i].m_model)) {
-                ret = ov->m_map[i].m_model.collideWall(theFrom, theTo, hit, theRadius);
+        if (self->m_map_data[i].m_unk1A0 >= 0) {
+            if (isAliveModel(&self->m_map_data[i].m_model)) {
+                ret = self->m_map_data[i].m_model.collideWall(theFrom, theTo, theRadius, theHit);
                 if (ret >= 0.0f) {
                     return ret;
                 }
@@ -1201,9 +1176,6 @@ extern "C" float func_00133D10(MagScene *self, const float *theFrom, const float
     }
     return -1.0f;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/mag/magscene", func_00133D10);
-#endif
 
 extern "C" int func_00133E94(MagScene *self, int arg1, int arg2, int arg3, int arg4, int arg5)
 {

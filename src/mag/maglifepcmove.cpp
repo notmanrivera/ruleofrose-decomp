@@ -14,7 +14,7 @@ extern const char D_002EABA8[];
 extern const char D_002EAC58[];
 extern "C" int func_0011CCD4(MagLifePC *, const u_long128 *, int *);
 extern "C" void func_0011CD20(MagLifePC *, DogVector *, DogVector *, int);
-extern "C" float func_00133D10(MagScene *, const float *, const float *, int, DogModelHit *, float);
+extern "C" float func_00133D10(MagScene *, const float *, const float *, int, float, DogModelHit *);
 float vecLength(float *);
 extern DogModelHit D_00664640;
 extern int D_00297340;
@@ -411,7 +411,7 @@ extern "C" float func_0011EA04(MagLifePC *self, DogVector *origin, DogVector *mo
         ror_assert(D_002EA9C0, 0x1AC, D_002EA9E8);
     }
     DogModelHit *hit = &D_00664640;
-    float result = func_00133D10(self->m_scene, &posPtr->m_x, &down.m_x, -1, hit, distance);
+    float result = func_00133D10(self->m_scene, &posPtr->m_x, &down.m_x, -1, distance, hit);
     if (out && result >= 0.0f) {
         DogVector normalVec(hit->m_normal);
         DogVector *normal = &normalVec;
