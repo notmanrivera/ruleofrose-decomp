@@ -547,24 +547,19 @@ extern "C" char *func_00184048(MsgWin *arg0, int arg1)
     return (char *)v;
 }
 
-// NON_MATCHING: 4/36 differ, 6 edits
-#ifdef NON_MATCHING
 extern "C" char *func_00184098(MsgWin *self, char *text)
 {
     int v;
     unsigned int cmd = func_00184710(self, text);
     if (cmd != 0x29) {
-        char *args = text + strlen(func_001847BC(self, cmd));
+        int len = strlen(func_001847BC(self, cmd));
         if (cmd == 0x19) {
-            func_00184578(self, args, &v);
+            func_00184578(self, text + len, &v);
             return func_00184048(self, v);
         }
     }
     return 0;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/msg/msgman", func_00184098);
-#endif
 
 INCLUDE_RODATA("asm/nonmatchings/msg/msgman", D_002F3280);
 
