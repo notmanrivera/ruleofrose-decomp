@@ -59,8 +59,6 @@ extern "C" int func_001D9830(ObjStat *, const ObjStatSave *);
 extern "C" int func_001C9920(GamMan *, int, int, void *, void *);
 extern "C" int func_001C9C1C(GamMan *, unsigned int, int);
 extern "C" void setPlayer__9MagSystemii(void *, int, int);
-extern "C" void func_001C6A04(GamMan *);
-extern "C" void func_001C687C(GamMan *, unsigned int);
 extern "C" int func_0011825C__9MagSystemii(void *, int, int);
 extern "C" int func_00135E20(MagPrivateColli *, const float *, const float *);
 extern "C" void func_001D932C(ObjStat *, int, void *);

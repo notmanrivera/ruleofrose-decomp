@@ -194,6 +194,7 @@ int func_001E4A0C(GamSndMan *, const char *);
 int func_001E4B48(GamSndMan *, int, SND_PARAM *);
 int func_001E4C1C(GamSndMan *, int, SND_PARAM **);
 int func_001E4CBC(GamSndMan *, int);
+int func_001E4AB8(GamSndMan *, const char *);
 int func_001E4D04(GamSndMan *, const char *);
 int func_001E4EBC(GamSndMan *, unsigned int, int, EffVec4 *, int);
 int func_001E50C8(GamSndMan *, int, int, int, float, int, int, int);

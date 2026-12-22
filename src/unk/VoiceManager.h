@@ -10,6 +10,8 @@
 
 #include "ror.h"
 
+struct SeManager;
+
 struct VoiceManager {
     int m_id;                       // +0x00: the voice playing
     int m_actorId;                  // +0x04: the actor it plays at (0 from func_001F7570)
@@ -21,6 +23,8 @@ STATIC_ASSERT(sizeof(VoiceManager) == 0x10, VoiceManager_size);
 extern "C" {
 void __12VoiceManager(VoiceManager *self);                      // constructor
 void VoiceManager__vfunc_01(VoiceManager *self, int theFlags);  // destructor
+void func_001F6F4C(SeManager *self, int theId, int theActor, int theTimer);
+void func_001F70C8(SeManager *self, int theId, int theVol, int thePan, int theTimer);
 void func_001F7444(VoiceManager *self, int theId, int theActor, int theTimer);
 void func_001F7570(VoiceManager *self, int theId, int theVol, int thePan, int theTimer);
 void func_001F7610(VoiceManager *self);

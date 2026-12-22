@@ -139,7 +139,101 @@ extern "C" int func_001F76E0(ScenePlaySingle *self)
     return self->m_unk04 != 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/task/tsk_scene", func_001F7788);
+struct ScenePos {
+    float x, y, z, w;
+} __attribute__((aligned(16)));
+
+extern "C" int func_001F7788(ScenePlaySingle *self, int theSkip)
+{
+    ScenePlayCmd *cmd = &self->m_unk00[self->m_unk10];
+    DogActor *actor = D_006FBD80.getActor(self->m_unk08);
+    switch (cmd->m_unk04) {
+    case 2:
+        actor->func_0010BF00(cmd->m_interp);
+        actor->func_0010B1B0(cmd->m_motNo, 1, 0.016666694f, -1, -1);
+        actor->m_motion_now.setMainSpeed(cmd->m_speed / 60.0f);
+        break;
+    case 1: {
+        ScenePos pos = { cmd->m_pos[0], cmd->m_pos[1], cmd->m_pos[2], 0.0f };
+        D_006FBD80.getActor(self->m_unk08)->setPos(&pos.x);
+        float rotY = cmd->m_rotY;
+        int no = self->m_unk08;
+        angleNormalize(rotY);
+        DogActor *p = D_006FBD80.getActor(no);
+        float rot[4];
+        float *r = rot;
+        r[0] = p->m_rot.m_x;
+        r[2] = p->m_rot.m_z;
+        r[1] = rotY;
+        D_006E9840.setActorRot(no, r);
+        p->func_0010ED2C(rotY);
+        break;
+    }
+    case 3:
+        if (theSkip == 0) {
+            const char *name = cmd->m_name;
+            if (cmd->m_noPos != 0 || cmd->m_vol == 0) {
+                int id = func_001E4D04(getSnd(&D_007812C0), name);
+                func_001F6F4C(&self->m_unk18->m_seManager, id, self->m_unk08, cmd->m_timer);
+            } else {
+                int id = func_001E4D04(getSnd(&D_007812C0), name);
+                func_001F70C8(&self->m_unk18->m_seManager, id, cmd->m_vol, cmd->m_pan, cmd->m_timer);
+            }
+        }
+        break;
+    case 4:
+        if (theSkip == 0) {
+            const char *name = cmd->m_name;
+            if (cmd->m_noPos != 0 || cmd->m_vol == 0) {
+                int id = func_001E4AB8(getSnd(&D_007812C0), name);
+                func_001F7444(&self->m_unk18->m_voiceManager, id, self->m_unk08, 0);
+            } else {
+                int id = func_001E4AB8(getSnd(&D_007812C0), name);
+                func_001F7570(&self->m_unk18->m_voiceManager, id, cmd->m_vol, cmd->m_pan, 0);
+            }
+        }
+        break;
+    case 6: {
+        MagScene *scene = D_006E9840.getScene();
+        int state = func_00131550(scene);
+        if (state != 3 && state != 5) {
+            func_00131184(scene, cmd->m_arg[0], 7, 0);
+        }
+        break;
+    }
+    case 7: {
+        MagScene *scene = D_006E9840.getScene();
+        int state = func_00131550(scene);
+        if (state != 4 && state != 6) {
+            func_001311BC(scene, cmd->m_arg[0], 7, 0);
+        }
+        break;
+    }
+    case 8:
+        if (self->m_oid != -1) {
+            func_001C687C(&D_007812C0, self->m_oid);
+        }
+        setMagSceneActorHide(D_006FBD80, self->m_unk08, false);
+        break;
+    case 9:
+        if (self->m_oid != -1 && ((self->m_oid >> 23) & 0x1F) == 0) {
+            func_001C6A04(&D_007812C0);
+        }
+        setMagSceneActorHide(D_006FBD80, self->m_unk08, true);
+        break;
+    case 5:
+        if (theSkip == 0) {
+            func_001F6DFC(&self->m_unk18->m_displayMessage, cmd->m_arg[0], cmd->m_arg[1]);
+        }
+        break;
+    }
+    if (cmd[1].m_unk04 == 0) {
+        self->m_unk04 = 0;
+        return 0;
+    }
+    self->m_unk10++;
+    return 1;
+}
 
 extern "C" void func_001F7C0C(ScenePlaySingle *self)
 {

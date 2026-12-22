@@ -14,11 +14,35 @@ struct SceneEffParam {
     unsigned char m_pad14[0x6C];
 };
 
+// One command of a character's timeline (func_001F7788 runs it).
 struct ScenePlayCmd {
-    int m_unk00;                // +0x00
-    int m_unk04;                // +0x04
-    unsigned char m_pad08[0x40];
+    int m_unk00;                // +0x00: the frame it starts at
+    int m_unk04;                // +0x04: what it does (1..9); 0 ends the timeline
+    union {
+        int m_arg[4];           // +0x08
+        struct {                // 1: place the actor
+            float m_pos[3];     // +0x08
+            float m_rotY;       // +0x14
+        };
+        struct {                // 2: play a motion
+            int m_motNo;        // +0x08
+            int m_unk0C;        // +0x0C
+            float m_speed;      // +0x10: frames per second
+            int m_interp;       // +0x14
+        };
+        struct {                // 3, 4: a sound effect, a voice
+            int m_unk08;        // +0x08
+            int m_unkArg0C;     // +0x0C
+            int m_noPos;        // +0x10: play it with m_vol and m_pan
+            int m_vol;          // +0x14
+        };
+    };
+    int m_pan;                  // +0x18
+    int m_timer;                // +0x1C
+    unsigned char m_pad20[8];
+    char m_name[0x20];          // +0x28: the sound's name
 };
+STATIC_ASSERT(sizeof(ScenePlayCmd) == 0x48, ScenePlayCmd_size);
 
 struct ScenePlay;
 

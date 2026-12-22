@@ -12,6 +12,16 @@
 #define DOG_PI 3.141593f
 #define DOG_PI2 6.283186f
 
+// Brings theAngle into [-DOG_PI, DOG_PI) (once).
+static inline void angleNormalize(float &theAngle)
+{
+    if (theAngle < -DOG_PI) {
+        theAngle += DOG_PI2;
+    } else if (theAngle >= DOG_PI) {
+        theAngle -= DOG_PI2;
+    }
+}
+
 // A 4-float vector. m_x..m_w are original (assert strings); the class name
 // is ours.
 class DogVector {

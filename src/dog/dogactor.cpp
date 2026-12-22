@@ -1147,15 +1147,15 @@ void DogActor::func_0010A038(const DogVector &theMove, float theRot, float theAa
     m_rot_y_aar = theAar;
 }
 
-// Brings theAngle into [-DOG_PI, DOG_PI) (once).
-static inline void angleNormalize(float &theAngle)
-{
-    if (theAngle < -DOG_PI) {
-        theAngle += DOG_PI2;
-    } else if (theAngle >= DOG_PI) {
-        theAngle -= DOG_PI2;
-    }
-}
+
+
+
+
+
+
+
+
+
 
 // 0x0010A090: moves the model by theMove and turns it to theAar, minus the
 // aux track's turn at the current frame.
