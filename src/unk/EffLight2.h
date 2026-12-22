@@ -136,6 +136,7 @@ struct EffGenericData {
             unsigned char m_pad06[0x0A];
         };
     };
+    char m_chunks[0];                   // +0x10: variable-size chunks follow the header
 };
 
 struct EffGeneric1Res {

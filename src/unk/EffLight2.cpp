@@ -633,7 +633,7 @@ extern "C" int liveExec__11EffGeneric1(EffGeneric1 *self)
     if (self->m_curFrame > self->m_maxFrame) {
         self->m_curFrame = self->m_curFrame - self->m_maxFrame - 1;
     }
-    char *p = (char *)(self->m_data + 1);   // the chunks follow the header
+    char *p = self->m_data->m_chunks;
     for (int i = 0; i < self->m_data->m_chunkCount; i++) {
         EffGenericChunk *c = (EffGenericChunk *)p;
         if (c->m_type == 4) {
