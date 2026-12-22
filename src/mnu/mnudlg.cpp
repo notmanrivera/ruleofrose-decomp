@@ -199,7 +199,197 @@ extern "C" int func_001A0BDC(MnuSub104 *self, int theArg)
     return 0;
 }
 
+#ifdef NON_MATCHING
+extern int D_002A4524;                          // frames since the cursor moved
+extern int D_002A4528;                          // the cursor line is lit
+extern "C" int func_00191BA8(S2dMes *, int, int, int);
+extern "C" int func_00191C64(S2dMes *, int, int, int);
+extern "C" int func_00191D20(S2dMes *, int, int);
+extern "C" int func_00191D74(S2dMes *, int, int);
+extern "C" int func_00191DC8(S2dMes *, int, int);
+extern "C" int func_00191ED0(S2dMes *, int);
+extern "C" int func_00191F98(S2dMes *, int);
+extern "C" void func_00134E18(MagScene *, int, int *);
+extern MagScene D_006FBD80;
+
+extern "C" int func_001A0BE4(MnuSub104 *arg0, const BedPad *thePad)
+{
+    int ret = 0;
+    int i;
+    int n;
+    int moved = 0;
+    MagSystem *system = MagSystem::m_current_system;
+    switch (arg0->m_subStep) {
+    case 0:
+        arg0->m_subStep = 1;
+        D_002A4524 = 0;
+        D_002A4528 = 0;
+    case 1:
+        if (arg0->m_active == 1) {
+            MagScene *scene = &system->m_scene;
+            arg0->m_unk60 = func_00134730(scene, 0x200, 0x100, 0, -1);
+            system->func_00118980(arg0->m_unk60, arg0->m_unk54, arg0->m_unk58, arg0->m_unk5C, 0x200, 0x100);
+            func_00134CD0(scene, arg0->m_unk60, 0, 0, 0x200, 0x100);
+            int *pitch = &arg0->m_pitch;
+            func_00134E18(scene, arg0->m_unk60, pitch);
+            *pitch = 0x12;
+            S2dMes *mes = D_006FBD80.getS2dMes();
+            func_00191BA8(mes, 1, arg0->m_unk54 << 4, arg0->m_unk58 << 4);
+            func_00191C64(mes, 1, 0, 0);
+            func_00191F98(mes, 1);
+            func_00191ED0(mes, 1);
+            func_00191D20(mes, 1, 1);
+            func_00191D74(mes, 1, 1);
+            func_00191DC8(mes, 1, 0);
+            moved = 1;
+            arg0->m_subStep = 3;
+        }
+        break;
+    case 3:
+        system->func_00118980(arg0->m_unk60, arg0->m_unk54, arg0->m_unk58, arg0->m_unk5C, 0x200, 0x100);
+        func_00191BA8(D_006FBD80.getS2dMes(), 1, arg0->m_unk54 << 4, arg0->m_unk58 << 4);
+        break;
+    case 4: {
+        MagScene *scene = &system->m_scene;
+        func_001351B0(scene, arg0->m_unk60, 1);
+        func_001348B0(scene, arg0->m_unk60);
+        S2dMes *mes = D_006FBD80.getS2dMes();
+        func_00191D20(mes, 1, 0);
+        func_00191D74(mes, 1, 0);
+        arg0->m_subStep = 1;
+        arg0->m_active = 0;
+        ret = 1;
+        break;
+    }
+    }
+    if (arg0->m_active == 0) {
+        return ret;
+    }
+    {
+        if ((padTriggerU(thePad) >> BEDPAD_BIT_CROSS) & 1) {
+            n = 0;
+            for (i = 0; i < arg0->m_lineNum; i++) {
+                if ((arg0->m_unk6C >> i) & 1) {
+                    if (arg0->m_cursor[0] == n) {
+                        arg0->m_result = i;
+                        arg0->m_subStep = 4;
+                        break;
+                    }
+                    n++;
+                }
+            }
+        } else {
+            switch (arg0->m_unk68) {
+            case 0:
+                if (thePad->m_dpadRepeat & BEDPAD_UP) {
+                    D_002A4524 = 0;
+                    D_002A4528 = 0;
+                    moved |= 1;
+                    int *cursor = &arg0->m_cursor[0];
+                    if (*cursor > 0) {
+                        *cursor = *cursor - 1;
+                    } else {
+                        *cursor = arg0->m_max[0] - 1;
+                    }
+                }
+                if (thePad->m_dpadRepeat & BEDPAD_DOWN) {
+                    D_002A4524 = 0;
+                    D_002A4528 = 0;
+                    moved |= 1;
+                    int *cursor = &arg0->m_cursor[0];
+                    if (*cursor < arg0->m_max[0] - 1) {
+                        *cursor = *cursor + 1;
+                    } else {
+                        arg0->m_cursor[0] = 0;
+                    }
+                }
+                break;
+            case 1:
+                if (thePad->m_dpadRepeat & BEDPAD_LEFT) {
+                    D_002A4524 = 0;
+                    D_002A4528 = 0;
+                    moved |= 1;
+                    int *cursor = &arg0->m_cursor[0];
+                    if (*cursor > 0) {
+                        *cursor = *cursor - 1;
+                    } else {
+                        *cursor = arg0->m_max[0] - 1;
+                    }
+                }
+                if (thePad->m_dpadRepeat & BEDPAD_RIGHT) {
+                    D_002A4524 = 0;
+                    D_002A4528 = 0;
+                    moved |= 1;
+                    int *cursor = &arg0->m_cursor[0];
+                    if (*cursor < arg0->m_max[0] - 1) {
+                        *cursor = *cursor + 1;
+                    } else {
+                        arg0->m_cursor[0] = 0;
+                    }
+                }
+                break;
+            }
+        }
+        if (arg0->m_unk74 == 1) {
+            if ((padTriggerU(thePad) >> BEDPAD_BIT_CIRCLE) & 1) {
+                arg0->m_result = -3;
+                arg0->m_subStep = 4;
+            }
+        }
+        D_002A4528 = 1;
+        D_002A4524++;
+        if (moved != 0 && (moved & 7) != 0 && (moved & 1) != 0) {
+            int color = 8;
+            int show = 1;
+            func_00135594(&system->m_scene, arg0->m_unk60);
+            switch (arg0->m_unk68) {
+            case 0:
+                n = 0;
+                for (i = 0; i < arg0->m_lineNum; i++) {
+                    color = 8;
+                    show = 1;
+                    if ((arg0->m_unk6C >> i) & 1) {
+                        MnuSub104Menu &menu = *arg0;
+                        if (n == menu.m_cursor[0]) {
+                            show = D_002A4528 != 0;
+                            color = 0;
+                            func_00191C64(D_006FBD80.getS2dMes(), 1, 0, (arg0->m_pitch * n) << 4);
+                        }
+                        if (show == 1) {
+                            system->func_001189BC(arg0->m_unk60, 0x20, arg0->m_pitch * n, (int)menu.getLine(i), color);
+                        }
+                        n++;
+                    }
+                }
+                break;
+            case 1: {
+                int x = 0;
+                for (int i = 0; i < arg0->m_lineNum; i++) {
+                    color = 8;
+                    show = 1;
+                    if ((arg0->m_unk6C >> i) & 1) {
+                        MnuSub104Menu &menu = *arg0;
+                        if (i == menu.m_cursor[0]) {
+                            show = D_002A4528 != 0;
+                            color = 0;
+                            func_00191C64(D_006FBD80.getS2dMes(), 1, x << 4, 0);
+                        }
+                        if (show == 1) {
+                            system->func_001189BC(arg0->m_unk60, x + 0x20, 0, (int)menu.getLine(i), color);
+                        }
+                        x += func_0013555C(&system->m_scene, arg0->m_unk60, menu.getLine(i));
+                    }
+                }
+                break;
+            }
+            }
+        }
+    }
+    return ret;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/mnu/mnudlg", func_001A0BE4);
+#endif
 
 MnuMcd::MnuMcd()
 {
@@ -634,9 +824,639 @@ extern "C" int func_001A1CBC(MnuMcd *arg0, int idx)
     return arg0->m_card.getSize(idx);
 }
 
-INCLUDE_ASM("asm/nonmatchings/mnu/mnudlg", func_001A1CE4);
+extern "C" int func_001A1CE4(MnuMcd *arg0)
+{
+    switch (arg0->m_unk8C) {
+    case 0:
+        if (arg0->m_unk70 == 1) {
+            if (arg0->m_reqOp == 0) {
+                if ((arg0->m_unk6C & 7) == 4) {
+                    arg0->m_unk8C = 1;
+                    func_001A16B4(arg0, arg0->m_port, 0);
+                }
+                arg0->m_unk6C++;
+            } else {
+                arg0->m_unk8C = arg0->m_reqOp;
+                arg0->m_reqOp = 0;
+                func_001A16B4(arg0, arg0->m_port, 0);
+            }
+        } else {
+            int *req = &arg0->m_reqOp;
+            bool has = *req != 0;
+            if (has) {
+                arg0->m_unk8C = *req;
+                *req = 0;
+                func_001A16B4(arg0, arg0->m_port, 0);
+            }
+        }
+        break;
+    case 1: {
+        McdMan *card = &arg0->m_card;
+        card->m_port = arg0->m_port;
+        func_001A16B4(arg0, arg0->m_port, 0);
+        if ((arg0->m_cardStart = func_00187E08(card, 0)) != 1) {
+            break;
+        }
+        arg0->m_unk8C = 2;
+    }
+    case 2: {
+        McdMan *card = &arg0->m_card;
+        arg0->m_cardStatus = func_00187E00(card);
+        if (arg0->m_cardStatus == 1) {
+            break;
+        }
+        arg0->m_unk8C = 0;
+        if (arg0->m_cardStatus == 2) {
+            switch (card->m_err) {
+            case 1:
+            case 21:
+                func_001A16B4(arg0, arg0->m_port, 1);
+                if (card->m_free == 0) {
+                    func_001A16B4(arg0, arg0->m_port, 3);
+                }
+                break;
+            case 8:
+            case 14:
+                func_001A16B4(arg0, arg0->m_port, 2);
+                break;
+            case 7:
+                func_001A16B4(arg0, arg0->m_port, 4);
+                break;
+            default:
+                func_001A16B4(arg0, arg0->m_port, 8);
+                break;
+            }
+        } else {
+            func_001A16B4(arg0, arg0->m_port, 8);
+        }
+        break;
+    }
+    case 4: {
+        McdMan *card = &arg0->m_card;
+        card->m_port = arg0->m_port;
+        func_001A16B4(arg0, arg0->m_port, 0);
+        card->setPath("/BASLUS-21448/*");
+        if ((arg0->m_cardStart = func_00187E08(card, 0x12)) != 1) {
+            break;
+        }
+        arg0->m_unk8C = 5;
+    }
+    case 5: {
+        McdMan *card = &arg0->m_card;
+        switch (arg0->m_cardStatus = func_00187E00(card)) {
+        case 1:
+            break;
+        case 2:
+            arg0->m_unk8C = 0;
+            switch (card->m_err) {
+            case 1:
+                if (func_0018B874(card) != 0) {
+                    func_001A16B4(arg0, arg0->m_port, 5);
+                } else {
+                    func_001A16B4(arg0, arg0->m_port, 7);
+                }
+                break;
+            case 5:
+                func_001A16B4(arg0, arg0->m_port, 6);
+                break;
+            case 15:
+                func_001A16B4(arg0, arg0->m_port, 7);
+                break;
+            case 7:
+                func_001A16B4(arg0, arg0->m_port, 4);
+                break;
+            case 8:
+            case 14:
+            default:
+                func_001A16B4(arg0, arg0->m_port, 8);
+                break;
+            }
+            break;
+        case 3:
+        default:
+            func_001A16B4(arg0, arg0->m_port, 8);
+            arg0->m_unk8C = 0;
+            switch (card->m_err) {
+            case 5:
+                func_001A16B4(arg0, arg0->m_port, 6);
+                break;
+            case 15:
+                func_001A16B4(arg0, arg0->m_port, 7);
+                break;
+            case 7:
+                func_001A16B4(arg0, arg0->m_port, 4);
+                break;
+            case 8:
+            case 14:
+            default:
+                func_001A16B4(arg0, arg0->m_port, 8);
+                break;
+            }
+            break;
+        }
+        break;
+    }
+    case 6: {
+        McdMan *card = &arg0->m_card;
+        card->m_port = arg0->m_port;
+        func_001A16B4(arg0, arg0->m_port, 0);
+        if ((arg0->m_cardStart = func_00187E08(card, 0x11)) != 1) {
+            break;
+        }
+        arg0->m_unk8C = 7;
+    }
+    case 7: {
+        McdMan *card = &arg0->m_card;
+        switch (arg0->m_cardStatus = func_00187E00(card)) {
+        case 1:
+            break;
+        case 2:
+            arg0->m_unk8C = 0;
+            switch (card->m_err) {
+            case 1:
+                func_001A16B4(arg0, arg0->m_port, 1);
+                break;
+            case 5:
+                func_001A16B4(arg0, arg0->m_port, 6);
+                break;
+            case 15:
+                func_001A16B4(arg0, arg0->m_port, 7);
+                break;
+            case 7:
+                func_001A16B4(arg0, arg0->m_port, 4);
+                break;
+            case 8:
+            case 14:
+            default:
+                func_001A16B4(arg0, arg0->m_port, 8);
+                break;
+            }
+            break;
+        case 3:
+        default:
+            func_001A16B4(arg0, arg0->m_port, 8);
+            arg0->m_unk8C = 0;
+            switch (card->m_err) {
+            case 5:
+                func_001A16B4(arg0, arg0->m_port, 6);
+                break;
+            case 15:
+                func_001A16B4(arg0, arg0->m_port, 7);
+                break;
+            case 7:
+                func_001A16B4(arg0, arg0->m_port, 4);
+                break;
+            case 8:
+            case 14:
+            default:
+                func_001A16B4(arg0, arg0->m_port, 8);
+                break;
+            }
+            break;
+        }
+        break;
+    }
+    case 8: {
+        McdMan *card = &arg0->m_card;
+        card->m_port = arg0->m_port;
+        func_001A16B4(arg0, arg0->m_port, 0);
+        if ((arg0->m_cardStart = func_00187E08(card, 0x13)) != 1) {
+            break;
+        }
+        arg0->m_unk8C = 9;
+    }
+    case 9: {
+        McdMan *card = &arg0->m_card;
+        switch (arg0->m_cardStatus = func_00187E00(card)) {
+        case 1:
+            break;
+        case 2:
+            arg0->m_unk8C = 0;
+            switch (card->m_err) {
+            case 1:
+                func_001A16B4(arg0, arg0->m_port, 1);
+                break;
+            case 5:
+                func_001A16B4(arg0, arg0->m_port, 6);
+                break;
+            case 15:
+                func_001A16B4(arg0, arg0->m_port, 7);
+                break;
+            case 7:
+                func_001A16B4(arg0, arg0->m_port, 4);
+                break;
+            case 8:
+            case 14:
+            default:
+                func_001A16B4(arg0, arg0->m_port, 8);
+                break;
+            }
+            break;
+        case 3:
+        default:
+            func_001A16B4(arg0, arg0->m_port, 8);
+            arg0->m_unk8C = 0;
+            switch (card->m_err) {
+            case 5:
+                func_001A16B4(arg0, arg0->m_port, 6);
+                break;
+            case 15:
+                func_001A16B4(arg0, arg0->m_port, 7);
+                break;
+            case 7:
+                func_001A16B4(arg0, arg0->m_port, 4);
+                break;
+            case 8:
+            case 14:
+            default:
+                func_001A16B4(arg0, arg0->m_port, 8);
+                break;
+            }
+            break;
+        }
+        break;
+    }
+    case 10: {
+        McdMan *card = &arg0->m_card;
+        card->m_port = arg0->m_port;
+        func_001A16B4(arg0, arg0->m_port, 0);
+        if ((arg0->m_cardStart = func_00187E08(card, 0x14)) != 1) {
+            break;
+        }
+        arg0->m_unk8C = 11;
+    }
+    case 11: {
+        McdMan *card = &arg0->m_card;
+        switch (arg0->m_cardStatus = func_00187E00(card)) {
+        case 1:
+            break;
+        case 2:
+            arg0->m_unk8C = 0;
+            switch (card->m_err) {
+            case 1:
+                func_001A16B4(arg0, arg0->m_port, 1);
+                break;
+            case 5:
+                func_001A16B4(arg0, arg0->m_port, 6);
+                break;
+            case 15:
+                func_001A16B4(arg0, arg0->m_port, 7);
+                break;
+            case 7:
+                func_001A16B4(arg0, arg0->m_port, 4);
+                break;
+            case 8:
+            case 14:
+            default:
+                func_001A16B4(arg0, arg0->m_port, 8);
+                break;
+            }
+            break;
+        case 3:
+        default:
+            func_001A16B4(arg0, arg0->m_port, 8);
+            arg0->m_unk8C = 0;
+            switch (card->m_err) {
+            case 5:
+                func_001A16B4(arg0, arg0->m_port, 6);
+                break;
+            case 15:
+                func_001A16B4(arg0, arg0->m_port, 7);
+                break;
+            case 7:
+                func_001A16B4(arg0, arg0->m_port, 4);
+                break;
+            case 8:
+            case 14:
+            default:
+                func_001A16B4(arg0, arg0->m_port, 8);
+                break;
+            }
+            break;
+        }
+        break;
+    }
+    case 12: {
+        McdMan *card = &arg0->m_card;
+        card->m_port = arg0->m_port;
+        func_001A16B4(arg0, arg0->m_port, 0);
+        if ((arg0->m_cardStart = func_00187E08(card, 8)) != 1) {
+            break;
+        }
+        arg0->m_unk8C = 13;
+        break;
+    }
+    case 13: {
+        McdMan *card = &arg0->m_card;
+        switch (arg0->m_cardStatus = func_00187E00(card)) {
+        case 1:
+            break;
+        case 2:
+            arg0->m_unk8C = 0;
+            if (card->m_err != 1) {
+                func_001A16B4(arg0, arg0->m_port, 8);
+            } else {
+                func_001A16B4(arg0, arg0->m_port, 1);
+            }
+            break;
+        case 3:
+        default:
+            arg0->m_unk8C = 0;
+            func_001A16B4(arg0, arg0->m_port, 8);
+            break;
+        }
+        break;
+    }
+    }
+    return 0;
+}
 
+#ifdef NON_MATCHING
+extern "C" int func_001A239C(MnuMcd *arg0, BedPad *arg1)
+{
+    int ret = 0;
+    int r;
+    int *cursor;
+
+    switch (arg0->m_subStep) {
+    case 0:
+        arg0->m_subStep = 0x1C;
+        arg0->m_statusFlags |= 2;
+        break;
+    case 0x1C:
+        arg0->m_subStep = 1;
+        *cursor = 2;
+        arg0->m_unk64 = 0;
+        break;
+    case 1:
+        if (func_001A171C(arg0, 0, 1) == 1) {
+            arg0->m_subStep = 2;
+        }
+        break;
+    case 2:
+        if (func_001A17DC(arg0) == 1) {
+            if (arg0->m_unk88 != 0) {
+                arg0->m_subStep = 3;
+            } else {
+                arg0->m_subStep = 0x12;
+            }
+        }
+        break;
+    case 3:
+        if (func_001A171C(arg0, 1, 1) == 1) {
+            arg0->m_subStep = 4;
+        }
+        break;
+    case 4:
+        if (func_001A17DC(arg0) == 1) {
+            arg0->m_subStep = 9;
+        }
+        break;
+    case 9:
+        cursor = &arg0->m_cursor[0];
+        if (func_001A1684(arg0, 0) == 4 || func_001A1684(arg0, 1) == 4) {
+            *cursor = 1;
+            arg0->m_subStep = 0x32;
+        } else if (func_001A1684(arg0, 0) == 3 || func_001A1684(arg0, 0) == 1) {
+            arg0->m_subStep = 0xA;
+        } else if (func_001A1684(arg0, 1) == 3 || func_001A1684(arg0, 1) == 1) {
+            arg0->m_subStep = 0xF;
+        } else if (func_001A1684(arg0, 0) == 8 && func_001A1684(arg0, 1) == 8) {
+            arg0->m_subStep = 0x1D;
+            arg0->m_statusFlags &= ~1;
+            arg0->m_statusFlags &= ~2;
+        } else if (func_001A1684(arg0, 0) == 8 || func_001A1684(arg0, 1) == 8) {
+            arg0->m_subStep = 0x23;
+            arg0->m_statusFlags &= ~1;
+            arg0->m_statusFlags &= ~2;
+        }
+        break;
+    case 0xA:
+        if (func_001A171C(arg0, 0, 4) == 1) {
+            arg0->m_subStep = 0xE;
+        }
+        break;
+    case 0xE:
+        cursor = &arg0->m_cursor[0];
+        if (func_001A17DC(arg0) == 1) {
+            switch (func_001A1684(arg0, arg0->m_port)) {
+            case 8:
+                if (arg0->m_unk88 == 0) {
+                    arg0->m_subStep = 0x1D;
+                    arg0->m_statusFlags &= ~1;
+                    arg0->m_statusFlags &= ~2;
+                } else if (func_001A1684(arg0, 1) == 3 || func_001A1684(arg0, 1) == 1) {
+                    arg0->m_subStep = 0xF;
+                } else {
+                    arg0->m_subStep = 0x1D;
+                    arg0->m_statusFlags &= ~1;
+                    arg0->m_statusFlags &= ~2;
+                }
+                break;
+            case 5:
+                *cursor = 1;
+                arg0->m_subStep = 0x32;
+                break;
+            case 6:
+            case 7:
+                if (func_0018BB28(&arg0->m_card) == 1) {
+                    *cursor = 1;
+                    arg0->m_subStep = 0x32;
+                } else {
+                    if (arg0->m_unk88 == 0) {
+                        arg0->m_subStep = 0x28;
+                        arg0->m_statusFlags &= ~1;
+                        arg0->m_statusFlags &= ~2;
+                    } else if (func_001A1684(arg0, 1) == 3 || func_001A1684(arg0, 1) == 1) {
+                        arg0->m_subStep = 0xF;
+                    } else {
+                        arg0->m_subStep = 0x28;
+                        arg0->m_statusFlags &= ~1;
+                        arg0->m_statusFlags &= ~2;
+                    }
+                }
+                break;
+            }
+        }
+        break;
+    case 0xF:
+        if (func_001A171C(arg0, 1, 4) == 1) {
+            arg0->m_subStep = 0x10;
+        }
+        break;
+    case 0x10:
+        if (func_001A17DC(arg0) == 1) {
+            arg0->m_subStep = 0x11;
+        }
+        break;
+    case 0x11:
+        if (func_001A1684(arg0, 0) == 8 && func_001A1684(arg0, 1) == 8) {
+            arg0->m_subStep = 0x1D;
+            arg0->m_statusFlags &= ~1;
+            arg0->m_statusFlags &= ~2;
+        } else {
+            cursor = &arg0->m_cursor[0];
+            switch (func_001A1684(arg0, 1)) {
+            case 8:
+                arg0->m_subStep = 0x28;
+                arg0->m_statusFlags &= ~1;
+                arg0->m_statusFlags &= ~2;
+                break;
+            case 5:
+                *cursor = 1;
+                arg0->m_subStep = 0x32;
+                break;
+            case 6:
+            case 7:
+                r = func_0018BB28(&arg0->m_card);
+                if (r == 1) {
+                    *cursor = r;
+                    arg0->m_subStep = 0x32;
+                } else {
+                    if (func_001A1684(arg0, 0) == 8) {
+                        arg0->m_subStep = 0x2B;
+                    } else {
+                        arg0->m_subStep = 0x2D;
+                    }
+                    arg0->m_statusFlags &= ~1;
+                    arg0->m_statusFlags &= ~2;
+                }
+                break;
+            }
+        }
+        break;
+    case 0x12:
+        switch (func_001A1684(arg0, 0)) {
+        case 4:
+            *cursor = 1;
+            arg0->m_subStep = 0x32;
+            break;
+        case 1:
+        case 3:
+            arg0->m_subStep = 0xA;
+            break;
+        case 2:
+        case 5:
+        case 6:
+        case 7:
+        case 8:
+        default:
+            arg0->m_subStep = 0x23;
+            arg0->m_statusFlags &= ~1;
+            arg0->m_statusFlags &= ~2;
+            break;
+        }
+        break;
+    case 0x1D:
+        if (arg0->m_unk88 != 0) {
+            func_001A177C(arg0, 3);
+        } else {
+            func_001A177C(arg0, 1);
+        }
+        if (*cursor == 2) {
+            *cursor = 0;
+        }
+        break;
+    case 0x23:
+        if (arg0->m_unk88 != 0) {
+            func_001A177C(arg0, 3);
+        } else {
+            func_001A177C(arg0, 1);
+        }
+        if (*cursor == 2) {
+            *cursor = 0;
+        }
+        break;
+    case 0x28:
+        func_001A177C(arg0, 4);
+        if (*cursor == 2) {
+            *cursor = 0;
+        }
+        break;
+    case 0x2B:
+        func_001A177C(arg0, 5);
+        if (*cursor == 2) {
+            *cursor = 0;
+        }
+        break;
+    case 0x2D:
+        if (arg0->m_unk88 == 0) {
+            func_001A177C(arg0, 4);
+        } else {
+            func_001A177C(arg0, 6);
+        }
+        if (*cursor == 2) {
+            *cursor = 0;
+        }
+        break;
+    case 0x32:
+        arg0->m_subStep = 0x33;
+        break;
+    case 0x33:
+        arg0->m_subStep = 0;
+        ret = *cursor == 1;
+        break;
+    }
+
+    switch (arg0->m_subStep) {
+    case 0x32:
+    case 0x33:
+        break;
+    default: {
+        int *cursor = &arg0->m_cursor[0];
+        int cur = *cursor;
+        if (cur != 2) {
+            if ((padTriggerU(arg1) >> BEDPAD_BIT_CROSS) & 1) {
+                func_0017F8FC(&D_007B2580, 4);
+                if (*cursor == 1) {
+                    arg0->m_subStep = 0x32;
+                } else {
+                    arg0->m_subStep = 0x1C;
+                    func_00135594(&((MagSystem *)arg0->m_sys)->m_scene, arg0->m_winId0);
+                    func_00135594(&((MagSystem *)arg0->m_sys)->m_scene, arg0->m_winId1);
+                    arg0->m_statusFlags &= ~1;
+                    arg0->m_statusFlags &= ~2;
+                    if (arg0->m_unk88 == 0) {
+                        func_001A177C(arg0, 8);
+                    } else {
+                        func_001A177C(arg0, 0xA);
+                    }
+                    *cursor = 2;
+                }
+            } else {
+                if (arg1->m_dpadRepeat & 0x80) {
+                    if (cur != 0) {
+                        *cursor = 0;
+                        func_0017F8FC(&D_007B2580, 1);
+                    }
+                } else if (arg1->m_dpadRepeat & 0x20) {
+                    if (cur != 1) {
+                        *cursor = 1;
+                        func_0017F8FC(&D_007B2580, 1);
+                    }
+                }
+            }
+        }
+        break;
+    }
+    }
+
+    switch (arg0->m_cursor[0]) {
+    case 0:
+        func_001A17B0(arg0, 0);
+        break;
+    case 1:
+        func_001A17B0(arg0, 1);
+        break;
+    case 2:
+        func_001A17B0(arg0, 0xA);
+        break;
+    }
+    return ret;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/mnu/mnudlg", func_001A239C);
+#endif
 
 INCLUDE_RODATA("asm/nonmatchings/mnu/mnudlg", D_002F88E0);
 

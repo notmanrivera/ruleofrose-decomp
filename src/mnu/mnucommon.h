@@ -167,7 +167,7 @@ struct MnuSub104Base {
 }; // size 0x004
 
 // Selection sub-menu (ctor func_001A066C, dtor func_001A0684, size 0x104)
-struct MnuSub104 : public MnuSub104Base {
+struct MnuSub104Menu {
     int m_cursor[7];                    // +0x004..0x01F (rel +0x00)
     int m_max[3];                       // +0x020..0x02B (rel +0x1C)
     int m_pad2C[4];                     // +0x02C..0x03B
@@ -185,8 +185,14 @@ struct MnuSub104 : public MnuSub104Base {
     int m_active;                       // +0x070
     int m_unk74;                        // +0x074: bit 18 of the open flags
     int m_lineNum;                      // +0x078: lines split from the text
-    unsigned char m_pad7C[0x08];        // +0x07C..0x083
+    int m_pitch;                        // +0x07C: pixels from line to line
+    int m_unk80;                        // +0x080
     void *m_lines[32];                  // +0x084..0x103 (rel +0x80)
+
+    const char *getLine(int theNo) const { return (const char *)m_lines[theNo]; }
+}; // size 0x100
+
+struct MnuSub104 : public MnuSub104Base, public MnuSub104Menu {
 }; // size 0x104
 
 // Opens the selection menu on a text whose lines "#0#0" separates
@@ -195,6 +201,10 @@ extern "C" void func_001A09B8(MnuSub104 *self, const char *theText, int theFlags
 
 // The selection menu's empty step hook (mnu/mnudlg.cpp): always 0.
 extern "C" int func_001A0BDC(MnuSub104 *self, int theArg);
+
+// One step of the selection menu: 1 on the step that closes it.
+class BedPad;
+extern "C" int func_001A0BE4(MnuSub104 *self, const BedPad *thePad);
 
 typedef char MnuRpkEntry_size_check[sizeof(MnuRpkEntry) == 0x18 ? 1 : -1];
 typedef char MnuSprElem_size_check[sizeof(MnuSprElem) == 0x154 ? 1 : -1];

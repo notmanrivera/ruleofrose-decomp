@@ -53,7 +53,8 @@ struct MnuMcdBase2 {
 }; // size 0x0778
 
 struct MnuMcd : public MnuMcdBase1, public MnuMcdBase2 {
-    int m_pad12F8[2];                   // +0x12F8..0x12FF
+    int m_cardStatus;                   // +0x12F8: McdMan status last read
+    int m_cardStart;                    // +0x12FC: what the last McdMan command returned
     int m_winId0;                       // +0x1300
     int m_winId1;                       // +0x1304
     int m_saveSize;                     // +0x1308

@@ -9,7 +9,6 @@ extern "C" int func_001A0788(MnuSub104 *self, int arg1);
 extern "C" int func_001A0860(MnuSub104 *self);
 extern "C" void func_001A08D4(MnuSub104 *self);
 extern "C" void func_001A0950(MnuSub104 *self);
-extern "C" int func_001A0BE4(MnuSub104 *self, int arg1);
 
 extern "C" int func_001A066C(MnuSub104 *self)
 {
@@ -87,7 +86,7 @@ extern "C" int func_001A0788(MnuSub104 *self, int arg1)
         break;
     case 2:
         if (self->m_mode == 0) {
-            switch (func_001A0BE4(self, arg1)) {
+            switch (func_001A0BE4(self, (const BedPad *)arg1)) {
             case 0:
                 break;
             case 1:
