@@ -365,31 +365,19 @@ void DwfOutWin::exit()
     func_00166AD0(this);
 }
 
-#ifdef NON_MATCHING
 extern "C" void DwfOutParts__vfunc_02(EmyOut *self)
 {
-    int f = ((ACHRstat *)self->m_objStat)->m_damageFlg[0];
-    int b1 = f & 0x10;
-    int b0 = f & 8;
     int motion;
-    if (b0 && b1) {
+    if (((ACHRstat *)self->m_objStat)->hasDamageFlag(8) && ((ACHRstat *)self->m_objStat)->hasDamageFlag(0x10)) {
         motion = 0xA;
+    } else if (((ACHRstat *)self->m_objStat)->hasDamageFlag(8) || ((ACHRstat *)self->m_objStat)->hasDamageFlag(0x10)) {
+        motion = 1;
     } else {
-        int f2 = ((ACHRstat *)self->m_objStat)->m_damageFlg[0];
-        int b3 = f2 & 0x10;
-        int b2 = f2 & 8;
-        if (b2 || b3) {
-            motion = 1;
-        } else {
-            motion = 0x14;
-        }
+        motion = 0x14;
     }
     self->m_step = 0;
     func_001687BC(self, motion, 0);
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/unk/DwfOutAtkFar", DwfOutParts__vfunc_02);
-#endif
 
 int DwfOutParts::exec()
 {
