@@ -25,9 +25,14 @@ extern "C" int func_001A1658(MnuMcd *, int);
 
 struct SndMan;
 extern int D_00299990[];
+extern int D_002999C0[];
 extern int D_002999B0[];
 extern "C" int func_0018C4D8(MnuRpk *, int, int);
 extern "C" void func_0018F1F4(MnuRpk *, int, int, int, int, int, int *, int *);
+extern "C" void func_0018D7EC(MnuRpk *, int, int, int, int *, int *);
+extern int D_002B6D60[];
+extern int D_002B6D70[];
+extern int D_002B6D90[];
 extern "C" void func_0018F41C(MnuRpk *, int, int);
 extern "C" void func_0018F060(MnuRpk *);
 extern "C" void func_0018F09C(MnuRpk *);
@@ -3517,7 +3522,149 @@ extern "C" void func_001AF928(MnuItem *arg0)
     func_001AFF5C(arg0, 0);
 }
 
-INCLUDE_ASM("asm/nonmatchings/unk/001A6830", func_001AFF5C);
+extern "C" void func_001AFF5C(MnuItem *arg0, int arg1)
+{
+    int frames = 10;
+    int i;
+
+    arg0->m_unk24A0 = arg1;
+    switch (arg1) {
+    case 0:
+        break;
+    case 1:
+        frames = 10;
+        break;
+    case 2:
+        frames = 1;
+        break;
+    }
+
+    switch (arg1) {
+    case 0: {
+        MnuRpk *rpk = &arg0->m_rpk[0];
+        rpk->setSprVis10(0x10, 0);
+        rpk->setSprVis10(0xC, 0);
+        rpk->setSprVis10(0x52, 0);
+        rpk->setSprVis10(0x54, 0);
+        rpk->setSprVis10(0x55, 0);
+        rpk->setSprVis10(0x11, 0);
+        rpk->setSprVis10(0x12, 0);
+        rpk->setSprVis10(0x3, 0);
+        rpk->setSprVis10(0x4, 0);
+        rpk->setSprVis10(0x5, 0);
+        rpk->setSprVis10(0x6, 0);
+        rpk->setSprVis10(0x7, 0);
+        rpk->setSprVis10(0x8, 0);
+        rpk->setSprVis10(0x9, 0);
+        for (i = 0; i < 12; i++) {
+            rpk->setSprVis10(i + 0x30, 0);
+            rpk->setSprVis10(i + 0x3D, 0);
+        }
+        rpk->setSprVis10(0xA, 0);
+        rpk->setSprVis10(0x49, 0);
+        rpk->setSprVis10(0x4F, 0);
+        rpk->setSprVis10(0xB, 0);
+        rpk->setSprVis10(0x4B, 0);
+        rpk->setSprVis10(0x50, 0);
+        rpk->setSprVis10(0xF, 0);
+        rpk->setSprVis10(0xB, 0);
+        rpk->setSprVis10(0x4B, 0);
+        rpk->setSprVis10(0x50, 0);
+        rpk->setSprVis10(0x51, 0);
+        rpk->setSprVis10(0x3C, 0);
+        rpk->setSprVis10(0x63, 0);
+        rpk->setSprVis10(0x64, 0);
+        rpk->setSprVis10(0x65, 0);
+        break;
+    }
+    case 1:
+    case 2:
+        if (arg0->m_unk2474 != 1) {
+            MnuRpk *rpk = &arg0->m_rpk[0];
+            rpk->setSprVis10(0x10, 1);
+            func_0018D7EC(rpk, 0x10, 1, frames, D_002B6D70, D_002B6D90);
+            rpk->setSprVis10(0xC, 1);
+            func_0018D7EC(rpk, 0xC, 1, frames, D_002B6D70, D_002B6D90);
+            rpk->setSprVis10(0x52, 1);
+            func_0018D7EC(rpk, 0x52, 1, frames, D_002B6D70, D_002B6D90);
+            rpk->setSprVis10(0x54, 1);
+            func_0018D7EC(rpk, 0x54, 1, frames, D_002B6D70, D_002B6D90);
+            rpk->setSprVis10(0x55, 1);
+        }
+        if (arg0->m_canDog2 == 1) {
+            MnuRpk *rpk = &arg0->m_rpk[0];
+            rpk->setSprVis10(0x11, 1);
+            rpk->setSprVis10(0x12, 1);
+            func_0018D7EC(rpk, 0x12, 1, frames, D_002B6D70, D_002B6D60);
+            rpk->setSprVis10(0x3, 1);
+            rpk->setSprVis10(0x4, 1);
+            rpk->setSprVis10(0x5, 1);
+            rpk->setSprVis10(0x6, 1);
+            rpk->setSprVis10(0x7, 1);
+            rpk->setSprVis10(0x8, 1);
+            rpk->setSprVis10(0x9, 1);
+            func_0018C4D8(rpk, 0x11, 1);
+            func_0018C4D8(rpk, 0x3, 1);
+            func_0018C4D8(rpk, 0x4, 1);
+            func_0018C4D8(rpk, 0x5, 1);
+            func_0018C4D8(rpk, 0x6, 1);
+            func_0018C4D8(rpk, 0x7, 1);
+            func_0018C4D8(rpk, 0x8, 1);
+            func_0018C4D8(rpk, 0x9, 1);
+            for (i = 0; i < 12; i++) {
+                if (arg0->m_slots[i]->m_uid != 0xA00) {
+                    func_0018F1F4(&arg0->m_rpk[0], i + 0x30, 0xA, 0x1E, 0, -1, D_002B6D70, D_002B6D90);
+                    func_0018F1F4(&arg0->m_rpk[0], i + 0x3D, 0xA, 0x1E, 0, -1, D_002B6D70, D_002B6D90);
+                }
+            }
+            {
+            MnuRpk *rpk = &arg0->m_rpk[0];
+            rpk->setSprVis10(0x51, 1);
+            func_0018D7EC(rpk, 0x51, 5, 0xA, D_002999C0, D_00299990);
+            if (arg0->m_unk2474 != 1) {
+                func_0018F1F4(rpk, 0x3C, 0xA, 0x1E, 0, -1, D_002B6D70, D_002B6D90);
+                rpk->setSprVis10(0x63, 1);
+            }
+            rpk->setSprVis10(0x64, 1);
+            rpk->setSprVis10(0x65, 1);
+            func_0018C4D8(rpk, 0x63, 1);
+            func_0018C4D8(rpk, 0x64, 1);
+            func_0018C4D8(rpk, 0x65, 1);
+            }
+        }
+        if (arg0->m_canDog == 1) {
+            if (arg0->m_unk2474 != 1) {
+                MnuRpk *rpk = &arg0->m_rpk[0];
+                func_0018F1F4(rpk, 0xA, 0xA, 0x1E, -1, -1, D_002B6D70, D_002B6D90);
+                if (arg0->m_equipIdx != -1) {
+                    func_0018F1F4(rpk, 0x49, 0xA, 0x1E, -1, -1, D_002B6D70, D_002B6D90);
+                    func_0018F1F4(rpk, 0x4F, 0xA, 0x1E, -1, -1, D_002B6D70, D_002B6D90);
+                }
+                if (arg0->m_weaponIdx != -1 && arg0->m_weaponIdx != 12) {
+                    func_0018F1F4(rpk, 0x50, 0xA, 0x1E, -1, -1, D_002B6D70, D_002B6D90);
+                }
+            }
+        }
+        if (arg0->m_canOpt2 == 1) {
+            if (arg0->m_unk2474 != 1) {
+                MnuRpk *rpk = &arg0->m_rpk[0];
+                func_0018F1F4(rpk, 0xB, 0xA, 0x1E, -1, -1, D_002B6D70, D_002B6D90);
+                if (arg0->m_weaponIdx != -1) {
+                    func_0018F1F4(rpk, 0x4B, 0xA, 0x1E, -1, -1, D_002B6D70, D_002B6D90);
+                    func_0018F1F4(rpk, 0x50, 0xA, 0x1E, -1, -1, D_002B6D70, D_002B6D90);
+                }
+            }
+        }
+        if (arg0->m_canOpt == 1) {
+            if (arg0->m_unk2474 != 1) {
+                MnuRpk *rpk = &arg0->m_rpk[0];
+                rpk->setSprVis10(0xF, 1);
+                func_0018D7EC(rpk, 0xF, 1, frames, D_002B6D70, D_002B6D90);
+            }
+        }
+        break;
+    }
+}
 
 extern "C" void func_001B05EC(MnuItem *arg0, int arg1)
 {
