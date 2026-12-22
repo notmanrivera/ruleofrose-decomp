@@ -603,6 +603,39 @@ Second round, same day (GamMan aligned to 64, then the drafts it moved):
   asm that also orders the instructions around it. 24 functions have it; none
   can match without it (func_001949BC is exact with it).
 
+### Thirteenth round (2026-12-22, coordinator): long straight functions and cse's flush
+
+From unk/001B64C4 (func_001B69D0: 14,800 bytes, about 150 sprites in a row).
+
+- **cse forgets everything about every 1000 insns of one path** (both cse
+  passes, each with its own count of the RTL it is given). In a very long
+  straight function the flush is visible: a pointer or a constant suddenly
+  moves to another register though nothing in the source changed. Where it
+  falls depends on how many RTL insns each inline helper expands to (dump
+  `02.jump`, count per call): naming the result (`int *kept = ...; return
+  kept;`) is one insn more than returning the expression; a nested inline,
+  one or two more. Count, move the flush to where the game's is, and
+  hundreds of differences go at once.
+- **regmove undoes a pointer copy** when the old pointer dies later in the
+  same block: all its uses are renamed to the copy. If the game still uses
+  the old register after `daddu new,old`, the copy was written after those
+  uses (the scheduler moved it up, even over a call).
+- A helper that saves a value and **returns** the pointer to it, used as
+  the call's last argument, reloads the table after the copy and reuses the
+  index product; the same with two statements does not.
+- An `int` function without a `return` value makes no sibling call at the
+  end of a case. If the game has `jal` + `b` where ours has `j`, try it.
+- `li` before `lw` = the value is an inline setter's parameter; `lw` before
+  `li` = a direct store.
+- A test through `inline bool` has a 50 % branch probability, which decides
+  whether the delay slot is filled from the target (`beql`) or from below.
+- A loop counter declared per loop (`for (int i ...)`) gets a register per
+  loop; one shared `i` keeps one for the whole function.
+- `&self->m_member` written again after a loop is computed again; a local
+  from before the loop is not.
+- Converting `this` to a second base as a pointer adds a null check
+  (`movn`); as a reference it does not.
+
 ## What closed each blocker kind (commit log, 2026-11-24 to 12-13)
 
 Compiled by a read-only Sonnet pass over the `Technique:` (889) and
