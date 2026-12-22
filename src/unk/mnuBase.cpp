@@ -345,7 +345,10 @@ extern "C" int func_00191D74(S2dMes *arg0, int arg1, int arg2)
     return 1;
 }
 
-// NON_MATCHING: 8/16 differ, 2 relocs differ (size 0x40, game 0x3C), 3 edits
+// NON_MATCHING: only the jal's delay slot. The old assembler moves the last
+// instruction of `lw $5, TABLE($3)` there only when the file has already
+// defined TABLE: D_0029BB70 has to come from this file's C++ .data, which
+// partial files keep in asm (the same for mag/maglifepc3's func_0011DD40).
 #ifdef NON_MATCHING
 extern "C" int func_00191DC8(S2dMes *arg0, int arg1, int arg2)
 {

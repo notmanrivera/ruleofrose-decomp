@@ -223,6 +223,7 @@ extern "C" void func_0011DC64(MagLifePC *arg0, int arg1, int arg2)
 
 #ifdef NON_MATCHING
 // NON_MATCHING: 1 delay slot (lw %lo(D_00297210) before jal func_0011DC64 instead of in delay slot)
+// It needs D_00297210 defined in this file's C++ .data: see unk/mnuBase's func_00191DC8.
 extern "C" void func_0011DD40(MagLifePC *arg0)
 {
     if (arg0->m_actor != 0) {
