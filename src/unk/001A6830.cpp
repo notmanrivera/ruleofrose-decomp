@@ -340,8 +340,6 @@ INCLUDE_RODATA("asm/nonmatchings/unk/001A6830", D_002F98F8);
 
 INCLUDE_RODATA("asm/nonmatchings/unk/001A6830", D_002F9900);
 
-// NON_MATCHING: 3/291 differ, 6 edits
-#ifdef NON_MATCHING
 extern int D_002A8400;
 extern const char D_002F9900[];
 extern "C" int func_0017FD1C(SndMan *, const char *);
@@ -360,7 +358,7 @@ extern "C" int func_001C9C1C(GamMan *, unsigned int, int);
 extern "C" void func_001E107C(GamSndMan *);
 extern "C" int func_001A92A0(MnuTitle *self, const BedPad *pad)
 {
-    register int result PS2_REG("$19") = 0;
+    int result = 0;
     int volume;
     if (!self->m_open) {
         return -1;
@@ -382,7 +380,7 @@ extern "C" int func_001A92A0(MnuTitle *self, const BedPad *pad)
     case 1:
         self->m_step0 = 2;
         func_001A97B0(self);
-        return result;
+        break;
     case 2:
         self->m_step0 = 3;
         func_001A988C(self);
@@ -422,31 +420,19 @@ changeMode:
             int selected = func_001AA248(self, pad);
             if (selected) {
                 if (selected == 1) {
-                    int mode;
-                    register int chapter PS2_REG("$2");
-                    register GamSysWork *state PS2_REG("$3");
-                    GamMan *game;
                     switch (self->m_unk56EC) {
                     case 3:
-                        state = D_007B205C;
-                        chapter = 0x10004;
-                        mode = 3;
-                        goto loadVolume;
-                    case 4:
-                        state = D_007B205C;
-                        chapter = 0x10006;
-                        mode = 4;
-loadVolume: {
-                        game = &D_007812C0;
-                        state->m_unk5C = chapter;
-                        self->m_mode = mode;
-                        GamMan *gameArg = game;
-                        int setting = 0x10;
-                        int *out = &volume;
-                        func_001C6CCC(gameArg, setting, out);
-                        func_001C9C1C(game, 0, volume);
+                        D_007B205C->m_unk5C = 0x10004;
+                        self->m_mode = 3;
+                        func_001C6CCC(&D_007812C0, 0x10, &volume);
+                        func_001C9C1C(&D_007812C0, 0, volume);
                         break;
-                    }
+                    case 4:
+                        D_007B205C->m_unk5C = 0x10006;
+                        self->m_mode = 4;
+                        func_001C6CCC(&D_007812C0, 0x10, &volume);
+                        func_001C9C1C(&D_007812C0, 0, volume);
+                        break;
                     case 1:
                     case 2:
                         goto close;
@@ -522,7 +508,7 @@ close:
             break;
         }
         func_001A98DC(self, pad);
-        return result;
+        break;
     }
     case 7:
         break;
@@ -552,9 +538,6 @@ close:
     }
     return result;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/unk/001A6830", func_001A92A0);
-#endif
 
 INCLUDE_ASM("asm/nonmatchings/unk/001A6830", func_001A972C);
 
