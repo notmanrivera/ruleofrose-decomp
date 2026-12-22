@@ -180,8 +180,6 @@ extern "C" void func_00204E68(SysNowLoading *self, unsigned int *dst, float u, f
 }
 
 extern "C" void func_00204E98(SysNowLoading *self, int idx);
-// NON_MATCHING: 86/121 differ, 2 relocs differ (size 0x1E4, game 0x1E0), 66 edits
-#ifdef NON_MATCHING
 #ifdef TARGET_PS2
 static inline void zeroQuad(void *p) { *(u_long128 *)p = 0; }
 #else
@@ -201,6 +199,14 @@ static inline void setGifAD(void *p, unsigned long addr, unsigned long val)
     q[0] = val;
 }
 
+// The same quadword written low half first: GIF tags and plain registers.
+static inline void setGifTag(void *p, unsigned long val, unsigned long addr)
+{
+    unsigned long *q = (unsigned long *)p;
+    q[0] = val;
+    q[1] = addr;
+}
+
 static inline void setXYZ2(void *p, unsigned int x, unsigned int y, unsigned int z)
 {
     unsigned int *q = (unsigned int *)p;
@@ -214,28 +220,40 @@ extern "C" void func_00204E98(SysNowLoading *self, int idx)
 {
     SysNowLoadQuad col = *(const SysNowLoadQuad *)D_002FF8C0;
     SysNowLoadQuad *p = (SysNowLoadQuad *)self->m_dmaBuf;
+    int n = 0;
 
-    setDmaTag(p + 0, 0x1000000D);
-    setGifAD(p + 1, 0xE, 0x1000000000000005ULL);
-    setGifAD(p + 2, 0x3F, 0);
-    setGifAD(p + 4, 0x6, 0x2003E80E21311A40ULL);
-    setGifAD(p + 5, 0x14, 0x60);
-    setGifAD(p + 6, 0x8, 0x5);
-    setGifAD(p + 7, 0x412412, 0x600B400000008001ULL);
+    setDmaTag(p + n, 0x1000000D);
+    n++;
+    setGifTag(p + n, 0x1000000000000005ULL, 0xE);
+    n++;
+    setGifAD(p + n, 0x3F, 0);
+    n += 2;
+    setGifAD(p + n, 0x6, 0x2003E80E21311A40ULL);
+    n++;
+    setGifTag(p + n, 0x60, 0x14);
+    n++;
+    setGifTag(p + n, 0x5, 0x8);
+    n++;
+    setGifTag(p + n, 0x600B400000008001ULL, 0x412412);
+    n++;
 
-    func_00204E68(self, p[8].m_w, 0.0f, (float)idx * 0.25f);
-    *(u_long128 *)&p[9] = *(u_long128 *)&col;
-    setXYZ2(p + 10, 0x8200, 0x8980, 0x10);
+    func_00204E68(self, p[n].m_w, 0.0f, (float)idx * 0.25f);
+    n++;
+    *(u_long128 *)&p[n] = *(u_long128 *)&col;
+    n++;
+    setXYZ2(p + n, 0x8200, 0x8980, 0x10);
+    n++;
 
-    func_00204E68(self, p[11].m_w, 1.0f, (float)(idx + 1) * 0.25f);
-    *(u_long128 *)&p[12] = *(u_long128 *)&col;
-    setXYZ2(p + 13, 0x8E00, 0x8C80, 0x10);
+    func_00204E68(self, p[n].m_w, 1.0f, (float)(idx + 1) * 0.25f);
+    n++;
+    *(u_long128 *)&p[n] = *(u_long128 *)&col;
+    n++;
+    setXYZ2(p + n, 0x8E00, 0x8C80, 0x10);
+    n++;
 
-    setDmaTag(p + 14, 0x70000000);
+    setDmaTag(p + n, 0x70000000);
+    n++;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/system/sysnowloading", func_00204E98);
-#endif
 
 extern "C" void func_00205078(SysNowLoading *self)
 {
