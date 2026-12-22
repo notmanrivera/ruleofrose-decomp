@@ -872,17 +872,15 @@ extern "C" void MnuDiary__vfunc_07(MnuDiary *arg0, I3dRenderStage *arg1)
     func_00223228(arg1, v);
 }
 
-// NON_MATCHING: 22/73 differ (size 0x124, game 0x120), 15 edits
+// NON_MATCHING: 10 edits (the shared tail sets its result before the last call)
 #ifdef NON_MATCHING
 extern "C" int func_0019A174(MnuDiary *, int);
 extern "C" int func_001943D8(MnuBase *, int);
 static inline int tail_A054(MnuDiary *arg0, int id)
 {
-    register int i PS2_REG("$5") = func_0019A24C(arg0, id);
-    if (i != -1) {
-        if (func_001943D8(arg0, i) != 0) {
-            return 1;
-        }
+    int i = func_0019A24C(arg0, id);
+    if (i != -1 && func_001943D8(arg0, i) != 0) {
+        return 1;
     }
     return 0;
 }
@@ -904,10 +902,10 @@ extern "C" int func_0019A054(MnuDiary *arg0, int arg1)
             return 0;
         }
         idx++;
-        if (idx >= arg0->m_paperNum) {
-            return 1;
+        if (idx < arg0->m_paperNum) {
+            return tail_A054(arg0, idx * 2 + 1);
         }
-        return tail_A054(arg0, idx * 2 + 1);
+        return 1;
     } else {
         page = (arg0->m_curPage + 1) / 2;
         idx = page - 1;
@@ -918,10 +916,10 @@ extern "C" int func_0019A054(MnuDiary *arg0, int arg1)
             return 0;
         }
         idx = page - 2;
-        if (idx < -1) {
-            return 1;
+        if (idx >= -1) {
+            return tail_A054(arg0, idx * 2 + 2);
         }
-        return tail_A054(arg0, idx * 2 + 2);
+        return 1;
     }
 }
 #else
