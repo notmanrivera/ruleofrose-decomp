@@ -1805,8 +1805,6 @@ extern "C" int liveExec__15EffBreath1Space(EffBreath1Space *arg0)
     return 1;
 }
 
-// NON_MATCHING: 3/50 differ, 5 edits
-#ifdef NON_MATCHING
 struct EffBreath1Param {
     int m_kind;                         // +0x00
     int m_unk04;                        // +0x04
@@ -1820,6 +1818,7 @@ struct EffBreath1Param {
     unsigned char m_pad40[0x40];        // +0x40
 };
 
+static inline int breathSpawn(MagScene *s, Eff0Arg *a) { return func_00176CC8(s->getEffMan(), a); }
 extern "C" void func_0016E92C(EffBreath1Space *arg0, int arg1)
 {
     EffBreath1Param param;
@@ -1831,12 +1830,8 @@ extern "C" void func_0016E92C(EffBreath1Space *arg0, int arg1)
     param.m_unk10 = *(EffVec3 *)arg0->m_min;
     param.m_unk1C = *(EffVec3 *)arg0->m_max;
     param.m_unk2C = arg0->m_unk40;
-    int *slot = arg1 + arg0->m_unk50;
-    *slot = func_00176CC8((EffMan *)scene->m_eff_man, (Eff0Arg *)&param);
+    arg0->m_unk50[arg1] = breathSpawn(scene, (Eff0Arg *)&param);
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/unk/Eff0", func_0016E92C);
-#endif
 
 extern "C" int func_0016E9F4(EffBreath1Space *arg0, DogModel *arg1)
 {
