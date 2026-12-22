@@ -4,10 +4,15 @@
 #include "dog/dogactor.h"
 #include "mag/magscenewin.h"
 #include "utl/utlgame.h"
-struct MagScene;
+#define MAGLIFE_EXTERNAL_RTTI
+#include "mag/magscene.h"
+#line 8
 extern const char D_002ED0B0[];
 extern const char D_002ED0C0[];
-extern void *_vt$8MagLife0[];
+#ifdef TARGET_PC
+extern int _vt$8MagLife0;
+#endif
+#line 11
 struct Tbl4s_v09 {
     short m_a[4];
 };
@@ -16,16 +21,16 @@ struct Tbl3s_v09 {
 };
 extern const Tbl4s_v09 D_002ED0F0;
 extern const Tbl3s_v09 D_002ED0F8;
-struct MagSceneSp {
-    unsigned char m_pad00[0x2920];
-    DogActor m_actor[0x80];         // +0x2920
-    int m_unk29120[0x80];           // +0x29120
-    int *m_actor_snd[0x80];         // +0x29320
-    unsigned char m_pad29520[0x1650];
-    DogEntityEx m_camera;   // +0x2AB70
 
-    DogActor *getActor(int n) { return &m_actor[n]; }
-};
+
+
+
+
+
+
+
+
+
 struct Tbl5_v09 {
     int m_a[5];
 };
@@ -109,7 +114,7 @@ extern "C" void init__18MagLifeMenuSpecialP10DogTexInfo(MagMenuSp1 *self)
     for (i = 0; i < 5; i++) {
         int id = func_00138ED0__8MagSceneP7I3dDrawiPCc(self->m_scene, 0, tbl.m_a[i], 0);
         self->m_chara[i] = id;
-        ((MagSceneSp *)self->m_scene)->m_unk29120[id] |= 8;
+        ((MagScene *)self->m_scene)->m_unk29120[id] |= 8;
     }
     func_0013C930((MagScene *)self->m_scene);
     self->m_unk04 = -1;
@@ -186,7 +191,7 @@ extern "C" int processPad__18MagLifeMenuSpecialRC6BedPad(MagMenuSp1 *self, BedPa
         }
 
         for (int i = 0; i < 3; i++) {
-            DogActor *actor = ((MagSceneSp *)self->m_scene)->getActor(self->m_chara[i + 1]);
+            DogActor *actor = ((MagScene *)self->m_scene)->getActor(self->m_chara[i + 1]);
 #line 171
             ASSERT_S(actor, D_002ED0A8);
             if (i == self->m_unk54) {
@@ -250,7 +255,7 @@ extern "C" void render__18MagLifeMenuSpecialP20tag_I3dRenderStage_s(MagMenuSp1 *
     ASSERT_S(theRenderStage, D_002ED0B0);
     if (self->m_scene != 0 && self->m_chara[4] >= 0) {
         for (i = 0; i < 5; i++) {
-            actor[i] = ((MagSceneSp *)self->m_scene)->getActor(self->m_chara[i]);
+            actor[i] = ((MagScene *)self->m_scene)->getActor(self->m_chara[i]);
 #line 202
             ASSERT_S(actor[i], D_002ED0C0);
         }
@@ -258,7 +263,7 @@ extern "C" void render__18MagLifeMenuSpecialP20tag_I3dRenderStage_s(MagMenuSp1 *
         switch (self->m_mode) {
         case 0: {
             float zero = 0.0f;
-            DogEntityEx *cam = &((MagSceneSp *)self->m_scene)->m_camera;
+            DogEntityEx *cam = &((MagScene *)self->m_scene)->m_camera;
             cam->m_pos.m_y = -60.0f;
             cam->m_pos.m_z = 200.0f;
             cam->m_dirty = 1;
@@ -323,7 +328,7 @@ extern "C" void render__18MagLifeMenuSpecialP20tag_I3dRenderStage_s(MagMenuSp1 *
                 for (i = 0; i < 4; i++) {
                     actor[i]->setHide(true);
                 }
-                ((MagSceneSp *)self->m_scene)->m_unk29120[self->m_chara[0]] = 8;
+                ((MagScene *)self->m_scene)->m_unk29120[self->m_chara[0]] = 8;
                 actor[0]->setHide(false);
                 actor[0]->func_0010AF18(0, 0, 0.016666694f, -1, -1);
                 self->m_unk04 = 1;
@@ -339,7 +344,7 @@ extern "C" void render__18MagLifeMenuSpecialP20tag_I3dRenderStage_s(MagMenuSp1 *
                 int *p = &self->m_chara[4];
                 int j;
                 for (j = 0; j < 3; j++) {
-                    a = ((MagSceneSp *)self->m_scene)->getActor(p[j]);
+                    a = ((MagScene *)self->m_scene)->getActor(p[j]);
 #line 303
                     ASSERT_S(a, D_002ED0A8);
                     a->m_attention = -1;
@@ -393,7 +398,7 @@ extern "C" void MagLifeMenuSpecial__vfunc_01(MagMenuSp1 *self, int arg1)
 {
     self->m_vtable = _vt$18MagLifeMenuSpecial;
     term__18MagLifeMenuSpecial((MagMenuSp *)self);
-    self->m_vtable = _vt$8MagLife0;
+    self->m_vtable = (void *)&_vt$8MagLife0;
     if (arg1 & 1) {
         return __builtin_delete(self);
     }
@@ -410,14 +415,14 @@ extern "C" void init__19MagLifeMenuSpecial2P10DogTexInfo(MagMenuSp2 *self)
     {
         int id = func_00138ED0__8MagSceneP7I3dDrawiPCc(self->m_scene, 0, tbl0.m_a[self->m_unk34], 0);
         self->m_chara[0] = id;
-        ((MagSceneSp *)self->m_scene)->m_unk29120[id] |= 8;
+        ((MagScene *)self->m_scene)->m_unk29120[id] |= 8;
     }
     short *q = tbl1.m_a;
     int *p = &self->m_chara[1];
     for (i = 0; i < 3; i++) {
         int id = func_00138ED0__8MagSceneP7I3dDrawiPCc(self->m_scene, 0, *q++, 0);
         *p++ = id;
-        ((MagSceneSp *)self->m_scene)->m_unk29120[id] |= 8;
+        ((MagScene *)self->m_scene)->m_unk29120[id] |= 8;
     }
     func_0013C930((MagScene *)self->m_scene);
     self->m_unk04 = -1;
@@ -519,7 +524,7 @@ extern "C" int processPad__19MagLifeMenuSpecial2RC6BedPad(MagMenuSp2 *self, BedP
         }
 
         for (int i = 0; i < 3; i++) {
-            DogActor *actor = ((MagSceneSp *)self->m_scene)->getActor(self->m_chara[i + 1]);
+            DogActor *actor = ((MagScene *)self->m_scene)->getActor(self->m_chara[i + 1]);
 #line 543
             ASSERT_S(actor, D_002ED0A8);
             if (i == self->m_unk50) {
@@ -551,7 +556,7 @@ extern "C" void render__19MagLifeMenuSpecial2P20tag_I3dRenderStage_s(MagMenuSp2 
     ASSERT_S(theRenderStage, D_002ED0B0);
     if (self->m_scene != 0 && self->m_chara[3] >= 0) {
         for (i = 0; i < 4; i++) {
-            actor[i] = ((MagSceneSp *)self->m_scene)->getActor(self->m_chara[i]);
+            actor[i] = ((MagScene *)self->m_scene)->getActor(self->m_chara[i]);
 #line 580
             ASSERT_S(actor[i], D_002ED0C0);
         }
@@ -559,7 +564,7 @@ extern "C" void render__19MagLifeMenuSpecial2P20tag_I3dRenderStage_s(MagMenuSp2 
         switch (self->m_mode) {
         case 0: {
             float zero = 0.0f;
-            DogEntityEx *cam = &((MagSceneSp *)self->m_scene)->m_camera;
+            DogEntityEx *cam = &((MagScene *)self->m_scene)->m_camera;
             cam->m_pos.m_y = -20.0f;
             cam->m_pos.m_z = 80.0f;
             cam->m_dirty = 1;
@@ -587,13 +592,13 @@ extern "C" void render__19MagLifeMenuSpecial2P20tag_I3dRenderStage_s(MagMenuSp2 
         case 2: {
             float center[4];
             float radius;
-            func_0021A828(((MagSceneSp *)self->m_scene)->getActor(self->m_chara[0])->m_i3r_root, center, &radius);
+            func_0021A828(((MagScene *)self->m_scene)->getActor(self->m_chara[0])->m_i3r_root, center, &radius);
             int t = self->m_unk04;
             if (t < 0) {
                 t = 0;
             }
             float f = t;
-            DogEntityEx *cam = &((MagSceneSp *)self->m_scene)->m_camera;
+            DogEntityEx *cam = &((MagScene *)self->m_scene)->m_camera;
             float x = 0.0f;
             float y = f * (60.0f - radius) * 0.25f / 30.0f + -20.0f;
             float z = 80.0f - f * (70.0f - radius) / 30.0f;
@@ -645,7 +650,7 @@ extern "C" void render__19MagLifeMenuSpecial2P20tag_I3dRenderStage_s(MagMenuSp2 
                 float x = (float)(func_0010423C(0, 10) - 5) * 0.08f;
                 float y = (float)(func_0010423C(0, 10) - 5) * 0.08f;
                 for (int j = 0; j < 4; j++) {
-                    DogActor *a = ((MagSceneSp *)self->m_scene)->getActor(self->m_chara[j]);
+                    DogActor *a = ((MagScene *)self->m_scene)->getActor(self->m_chara[j]);
                     a->m_pos.m_x = x;
                     a->m_pos.m_y = y;
                     a->m_pos.m_z = 0.0f;
@@ -653,7 +658,7 @@ extern "C" void render__19MagLifeMenuSpecial2P20tag_I3dRenderStage_s(MagMenuSp2 
                 }
             } else if (self->m_unk04 < 0x28) {
                 for (int j = 0; j < 4; j++) {
-                    DogActor *a = ((MagSceneSp *)self->m_scene)->getActor(self->m_chara[j]);
+                    DogActor *a = ((MagScene *)self->m_scene)->getActor(self->m_chara[j]);
                     float z = 0.0f;
                     a->m_pos.m_x = z;
                     a->m_pos.m_y = z;
@@ -684,7 +689,7 @@ extern "C" void render__19MagLifeMenuSpecial2P20tag_I3dRenderStage_s(MagMenuSp2 
                 int *p = &self->m_chara[1];
                 int j;
                 for (j = 0; j < 3; j++) {
-                    a = ((MagSceneSp *)self->m_scene)->getActor(p[j]);
+                    a = ((MagScene *)self->m_scene)->getActor(p[j]);
 #line 737
                     ASSERT_S(a, D_002ED0A8);
                     a->m_attention = -1;
@@ -738,7 +743,7 @@ extern "C" void MagLifeMenuSpecial2__vfunc_01(MagMenuSp2 *self, int arg1)
 {
     self->m_vtable = _vt$19MagLifeMenuSpecial2;
     term__19MagLifeMenuSpecial2((MagMenuSp *)self);
-    self->m_vtable = _vt$8MagLife0;
+    self->m_vtable = (void *)&_vt$8MagLife0;
     if (arg1 & 1) {
         return __builtin_delete(self);
     }
