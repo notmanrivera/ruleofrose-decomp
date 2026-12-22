@@ -7,7 +7,9 @@
 
 #include "ror.h"
 
-extern char D_006FBD80;
+#include "game/gamstat.h"
+#include "sdk/stddef.h"
+#line 11
 extern "C" void *memset(void *theDest, int theByte, unsigned int theSize);
 extern "C" char *utlStrCopyUpper__FPciPCc(char *theDest, int theSize, const char *theSrc);
 extern "C" int func_00143750(void *theSelf, int theArg);
@@ -26,43 +28,43 @@ extern "C" void func_0014395C(void *theSelf, char *theBuf, int theSize, int theC
 // 0x002162E0
 int motFunc0(int theArg)
 {
-    int off = 0x854E8;
-    return func_00143750(&D_006FBD80 + off, theArg);
+    int off = offsetof(MagScene, m_unk854E8);
+    return func_00143750((char *)&D_006FBD80 + off, theArg);
 }
 
 // 0x0021630C
 void motFunc1()
 {
-    int off = 0x854E0;
-    return func_00143498(&D_006FBD80 + off);
+    int off = offsetof(MagScene, m_unk854E0);
+    return func_00143498((char *)&D_006FBD80 + off);
 }
 
 // 0x00216334
 void motFunc2()
 {
-    int off = 0x854E0;
-    return func_001434E4(&D_006FBD80 + off);
+    int off = offsetof(MagScene, m_unk854E0);
+    return func_001434E4((char *)&D_006FBD80 + off);
 }
 
 // 0x0021635C
 void motFunc3()
 {
-    int off = 0x854E0;
-    return func_00143578(&D_006FBD80 + off);
+    int off = offsetof(MagScene, m_unk854E0);
+    return func_00143578((char *)&D_006FBD80 + off);
 }
 
 // 0x00216384
 void motFunc4()
 {
-    int off = 0x854E8;
-    return func_001435F4(&D_006FBD80 + off);
+    int off = offsetof(MagScene, m_unk854E8);
+    return func_001435F4((char *)&D_006FBD80 + off);
 }
 
 // 0x002163AC: the name of motion theNo, "----" if negative.
 const char *motGetName(int theUnused, int theNo)
 {
-    int off = 0x854E8;
-    char *tbl = &D_006FBD80 + off;
+    int off = offsetof(MagScene, m_unk854E8);
+    char *tbl = (char *)&D_006FBD80 + off;
     const char *p;
     if (theNo >= 0) {
         p = func_00143640(tbl, theNo);
@@ -214,8 +216,8 @@ int motFindName(int theUnused, const char *str)
 
 
     ASSERT(str);
-    int off = 0x854E8;
-    int no = func_001436D4(&D_006FBD80 + off, str);
+    int off = offsetof(MagScene, m_unk854E8);
+    int no = func_001436D4((char *)&D_006FBD80 + off, str);
     if (no >= 0) {
         return no;
     }
@@ -263,16 +265,16 @@ char *motGetName2(int theUnused, char *theBuf, int theSize, int chara_num, int m
     ASSERT(chara_num >= 0);
     ASSERT(motion_num >= 0);
     memset(theBuf, 0, theSize);
-    int off = 0x854E8;
-    func_0014395C(&D_006FBD80 + off, theBuf, theSize, chara_num, motion_num, 1);
+    int off = offsetof(MagScene, m_unk854E8);
+    func_0014395C((char *)&D_006FBD80 + off, theBuf, theSize, chara_num, motion_num, 1);
     return theBuf;
 }
 
 // 0x00216598
 void motFunc5()
 {
-    int off = 0x854E8;
-    return func_001437A8(&D_006FBD80 + off);
+    int off = offsetof(MagScene, m_unk854E8);
+    return func_001437A8((char *)&D_006FBD80 + off);
 }
 
 // 0x002165C0
@@ -318,8 +320,8 @@ char *motGetName3(int theUnused, char *theBuf, int theSize, int chara_num, int m
     ASSERT(theBuf);
     ASSERT(theSize > 16);
     memset(theBuf, 0, theSize);
-    int off = 0x854E8;
-    const char *name = func_001438B0(&D_006FBD80 + off, chara_num, motion_num);
+    int off = offsetof(MagScene, m_unk854E8);
+    const char *name = func_001438B0((char *)&D_006FBD80 + off, chara_num, motion_num);
     if (name) {
         utlStrCopyUpper__FPciPCc(theBuf, theSize, name);
     }
