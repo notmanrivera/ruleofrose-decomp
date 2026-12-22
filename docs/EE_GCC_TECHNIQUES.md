@@ -32,7 +32,11 @@ techniques that keep paying off get promoted into this list.
   `tests/shapes_probes.cpp` p_likely), but it depends on the code around it,
   so try each nearby callee on and off. A function compiled earlier in the
   file counts as nothrow; an `INCLUDE_ASM` one does not, so its declaration
-  needs `ASM_NOTHROW`.
+  needs `ASM_NOTHROW` (only functions of the same file: on an external one the
+  macro is wrong).
+- **Put the test in a `bool` first** (`bool b = x != -1; if (b)`), or return
+  it from an inline. The jump's probability note is then 50 % instead of
+  40 %, and reorg tries the target before the fall-through (twelfth round).
 - Invert the `if`/`else` (test the opposite condition, swap the arms).
 - `if (f() == 0) { ...; return N; } return 0;` gives `bnel` with zero in the
   slot; `if (f() != 0) return 0; ...` gives a plain `bne`.
@@ -560,6 +564,44 @@ Second round, same day (GamMan aligned to 64, then the drafts it moved):
 - **Base pointer first.** `words = f(); words[no >> 5] &= ~bit;` and
   `f()[no >> 5] &= ~bit;` differ in which register takes the sum
   (MnuDiary__vfunc_05).
+
+### Twelfth round (2026-12-22, coordinator): how reorg picks a branch's slot
+
+- **The 40 % / 50 % rule.** Every conditional jump gets a REG_BR_PROB note:
+  `==` a constant 3999, `!=` 6001, and exactly 5000 when the jump tests a
+  stored truth value (a `bool` local, an inline that returns `x != 0`). From
+  5000 up reorg looks for the slot in the *target* first, below it in the
+  fall-through. So a game branch whose slot is the target's first
+  instruction (`beql`, or a plain branch that lands one instruction late)
+  asks for `bool b = <test>; if (b)` or an inline test
+  (func_0018F0EC, `MagGameFlags::chkFlag` in MnuMap__vfunc_06). The slot is
+  the only difference `nds`-style diffs without branch offsets can miss:
+  confirm with match.py.
+- **A `jal` slot holding an indexed load of a table** (`lui; addu; jal; lw`)
+  is filled by the assembler, and only when the table is *defined* earlier
+  in the same file. Blocked while the file's .data is asm (func_00191DC8,
+  func_0011DD40).
+- **Constants loaded early tell how they were computed.** 244.0 in a saved
+  register one call before its use is `(232.0f + q.m_h)` folded, found again
+  by cse. Write texture coordinates in pixels: `(x + w) / 512.0f`
+  (MnuMap__vfunc_06, all 2256 bytes at once).
+- **Pointer and index copied for every access** = a small inline per access
+  taking `&p->m_member` and the index; a value `or`ed from the tested
+  register is that inline's argument (func_001920C4).
+- **`for (;;)` rotates only when its exit test is near the top**: stmt.c looks
+  about 30 insns ahead, and inline accessors push the test out of reach
+  (func_001A09B8).
+- **`x = 0.0f;` one statement each** on a struct in memory stores `$zero`; a
+  chain `a = b = 0.0f` keeps the value in an FP register.
+- **A string nothing refers to** in .rodata is a branch on a constant:
+  `if (0)` still emits its strings (MnuDiary__vfunc_05).
+- **`(n * 88 + n + 1) * 2`** gives shifts where `n * 178 + 2` gives `mult`.
+- **A call to a function compiled earlier in the file** is known not to
+  throw. A delay slot the game leaves empty there is evidence of a file
+  boundary between the two (MnuMap::exec / func_00193A1C).
+- **`lq $6, 0(src)` / `sq $6, 0(dst)`** is the SDK's sceVu0CopyVector, inline
+  asm that also orders the instructions around it. 24 functions have it; none
+  can match without it (func_001949BC is exact with it).
 
 ## What closed each blocker kind (commit log, 2026-11-24 to 12-13)
 
