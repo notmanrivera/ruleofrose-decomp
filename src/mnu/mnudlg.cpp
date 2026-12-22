@@ -215,6 +215,7 @@ extern MagScene D_006FBD80;
 extern "C" int func_001A0BE4(MnuSub104 *arg0, const BedPad *thePad)
 {
     int ret = 0;
+    int menu = 0;
     int i;
     int n;
     int moved = 0;
@@ -270,7 +271,7 @@ extern "C" int func_001A0BE4(MnuSub104 *arg0, const BedPad *thePad)
             n = 0;
             for (i = 0; i < arg0->m_lineNum; i++) {
                 if ((arg0->m_unk6C >> i) & 1) {
-                    if (arg0->m_cursor[0] == n) {
+                    if (arg0->m_cursor[menu] == n) {
                         arg0->m_result = i;
                         arg0->m_subStep = 4;
                         break;
@@ -285,22 +286,20 @@ extern "C" int func_001A0BE4(MnuSub104 *arg0, const BedPad *thePad)
                     D_002A4524 = 0;
                     D_002A4528 = 0;
                     moved |= 1;
-                    int *cursor = &arg0->m_cursor[0];
-                    if (*cursor > 0) {
-                        *cursor = *cursor - 1;
+                    if (arg0->m_cursor[menu] > 0) {
+                        arg0->m_cursor[menu] = arg0->m_cursor[menu] - 1;
                     } else {
-                        *cursor = arg0->m_max[0] - 1;
+                        arg0->m_cursor[menu] = arg0->m_max[menu] - 1;
                     }
                 }
                 if (thePad->m_dpadRepeat & BEDPAD_DOWN) {
                     D_002A4524 = 0;
                     D_002A4528 = 0;
                     moved |= 1;
-                    int *cursor = &arg0->m_cursor[0];
-                    if (*cursor < arg0->m_max[0] - 1) {
-                        *cursor = *cursor + 1;
+                    if (arg0->m_cursor[menu] < arg0->m_max[menu] - 1) {
+                        arg0->m_cursor[menu] = arg0->m_cursor[menu] + 1;
                     } else {
-                        arg0->m_cursor[0] = 0;
+                        arg0->m_cursor[menu] = 0;
                     }
                 }
                 break;
@@ -309,22 +308,20 @@ extern "C" int func_001A0BE4(MnuSub104 *arg0, const BedPad *thePad)
                     D_002A4524 = 0;
                     D_002A4528 = 0;
                     moved |= 1;
-                    int *cursor = &arg0->m_cursor[0];
-                    if (*cursor > 0) {
-                        *cursor = *cursor - 1;
+                    if (arg0->m_cursor[menu] > 0) {
+                        arg0->m_cursor[menu] = arg0->m_cursor[menu] - 1;
                     } else {
-                        *cursor = arg0->m_max[0] - 1;
+                        arg0->m_cursor[menu] = arg0->m_max[menu] - 1;
                     }
                 }
                 if (thePad->m_dpadRepeat & BEDPAD_RIGHT) {
                     D_002A4524 = 0;
                     D_002A4528 = 0;
                     moved |= 1;
-                    int *cursor = &arg0->m_cursor[0];
-                    if (*cursor < arg0->m_max[0] - 1) {
-                        *cursor = *cursor + 1;
+                    if (arg0->m_cursor[menu] < arg0->m_max[menu] - 1) {
+                        arg0->m_cursor[menu] = arg0->m_cursor[menu] + 1;
                     } else {
-                        arg0->m_cursor[0] = 0;
+                        arg0->m_cursor[menu] = 0;
                     }
                 }
                 break;
@@ -349,14 +346,14 @@ extern "C" int func_001A0BE4(MnuSub104 *arg0, const BedPad *thePad)
                     color = 8;
                     show = 1;
                     if ((arg0->m_unk6C >> i) & 1) {
-                        MnuSub104Menu &menu = *arg0;
-                        if (n == menu.m_cursor[0]) {
+                        MnuSub104Menu &lines = *arg0;
+                        if (n == lines.m_cursor[menu]) {
                             show = D_002A4528 != 0;
                             color = 0;
                             func_00191C64(D_006FBD80.getS2dMes(), 1, 0, (arg0->m_pitch * n) << 4);
                         }
                         if (show == 1) {
-                            system->func_001189BC(arg0->m_unk60, 0x20, arg0->m_pitch * n, (int)menu.getLine(i), color);
+                            system->func_001189BC(arg0->m_unk60, 0x20, arg0->m_pitch * n, (int)lines.getLine(i), color);
                         }
                         n++;
                     }
@@ -368,16 +365,16 @@ extern "C" int func_001A0BE4(MnuSub104 *arg0, const BedPad *thePad)
                     color = 8;
                     show = 1;
                     if ((arg0->m_unk6C >> i) & 1) {
-                        MnuSub104Menu &menu = *arg0;
-                        if (i == menu.m_cursor[0]) {
+                        MnuSub104Menu &lines = *arg0;
+                        if (i == lines.m_cursor[menu]) {
                             show = D_002A4528 != 0;
                             color = 0;
                             func_00191C64(D_006FBD80.getS2dMes(), 1, x << 4, 0);
                         }
                         if (show == 1) {
-                            system->func_001189BC(arg0->m_unk60, x + 0x20, 0, (int)menu.getLine(i), color);
+                            system->func_001189BC(arg0->m_unk60, x + 0x20, 0, (int)lines.getLine(i), color);
                         }
-                        x += func_0013555C(&system->m_scene, arg0->m_unk60, menu.getLine(i));
+                        x += func_0013555C(&system->m_scene, arg0->m_unk60, lines.getLine(i));
                     }
                 }
                 break;
@@ -1171,12 +1168,11 @@ extern "C" int func_001A1CE4(MnuMcd *arg0)
     return 0;
 }
 
-#ifdef NON_MATCHING
 extern "C" int func_001A239C(MnuMcd *arg0, BedPad *arg1)
 {
     int ret = 0;
     int r;
-    int *cursor;
+    int menu = 0;
 
     switch (arg0->m_subStep) {
     case 0:
@@ -1185,7 +1181,7 @@ extern "C" int func_001A239C(MnuMcd *arg0, BedPad *arg1)
         break;
     case 0x1C:
         arg0->m_subStep = 1;
-        *cursor = 2;
+        arg0->m_cursor[menu] = 2;
         arg0->m_unk64 = 0;
         break;
     case 1:
@@ -1213,9 +1209,11 @@ extern "C" int func_001A239C(MnuMcd *arg0, BedPad *arg1)
         }
         break;
     case 9:
-        cursor = &arg0->m_cursor[0];
-        if (func_001A1684(arg0, 0) == 4 || func_001A1684(arg0, 1) == 4) {
-            *cursor = 1;
+        if (func_001A1684(arg0, 0) == 4) {
+            arg0->m_cursor[menu] = 1;
+            arg0->m_subStep = 0x32;
+        } else if (func_001A1684(arg0, 1) == 4) {
+            arg0->m_cursor[menu] = 1;
             arg0->m_subStep = 0x32;
         } else if (func_001A1684(arg0, 0) == 3 || func_001A1684(arg0, 0) == 1) {
             arg0->m_subStep = 0xA;
@@ -1237,7 +1235,6 @@ extern "C" int func_001A239C(MnuMcd *arg0, BedPad *arg1)
         }
         break;
     case 0xE:
-        cursor = &arg0->m_cursor[0];
         if (func_001A17DC(arg0) == 1) {
             switch (func_001A1684(arg0, arg0->m_port)) {
             case 8:
@@ -1254,13 +1251,13 @@ extern "C" int func_001A239C(MnuMcd *arg0, BedPad *arg1)
                 }
                 break;
             case 5:
-                *cursor = 1;
+                arg0->m_cursor[menu] = 1;
                 arg0->m_subStep = 0x32;
                 break;
             case 6:
             case 7:
                 if (func_0018BB28(&arg0->m_card) == 1) {
-                    *cursor = 1;
+                    arg0->m_cursor[menu] = 1;
                     arg0->m_subStep = 0x32;
                 } else {
                     if (arg0->m_unk88 == 0) {
@@ -1295,7 +1292,6 @@ extern "C" int func_001A239C(MnuMcd *arg0, BedPad *arg1)
             arg0->m_statusFlags &= ~1;
             arg0->m_statusFlags &= ~2;
         } else {
-            cursor = &arg0->m_cursor[0];
             switch (func_001A1684(arg0, 1)) {
             case 8:
                 arg0->m_subStep = 0x28;
@@ -1303,14 +1299,14 @@ extern "C" int func_001A239C(MnuMcd *arg0, BedPad *arg1)
                 arg0->m_statusFlags &= ~2;
                 break;
             case 5:
-                *cursor = 1;
+                arg0->m_cursor[menu] = 1;
                 arg0->m_subStep = 0x32;
                 break;
             case 6:
             case 7:
                 r = func_0018BB28(&arg0->m_card);
                 if (r == 1) {
-                    *cursor = r;
+                    arg0->m_cursor[menu] = r;
                     arg0->m_subStep = 0x32;
                 } else {
                     if (func_001A1684(arg0, 0) == 8) {
@@ -1328,7 +1324,7 @@ extern "C" int func_001A239C(MnuMcd *arg0, BedPad *arg1)
     case 0x12:
         switch (func_001A1684(arg0, 0)) {
         case 4:
-            *cursor = 1;
+            arg0->m_cursor[menu] = 1;
             arg0->m_subStep = 0x32;
             break;
         case 1:
@@ -1348,35 +1344,35 @@ extern "C" int func_001A239C(MnuMcd *arg0, BedPad *arg1)
         }
         break;
     case 0x1D:
-        if (arg0->m_unk88 != 0) {
-            func_001A177C(arg0, 3);
-        } else {
+        if (arg0->m_unk88 == 0) {
             func_001A177C(arg0, 1);
+        } else {
+            func_001A177C(arg0, 3);
         }
-        if (*cursor == 2) {
-            *cursor = 0;
+        if (arg0->m_cursor[menu] == 2) {
+            arg0->m_cursor[menu] = 0;
         }
         break;
     case 0x23:
-        if (arg0->m_unk88 != 0) {
-            func_001A177C(arg0, 3);
-        } else {
+        if (arg0->m_unk88 == 0) {
             func_001A177C(arg0, 1);
+        } else {
+            func_001A177C(arg0, 3);
         }
-        if (*cursor == 2) {
-            *cursor = 0;
+        if (arg0->m_cursor[menu] == 2) {
+            arg0->m_cursor[menu] = 0;
         }
         break;
     case 0x28:
         func_001A177C(arg0, 4);
-        if (*cursor == 2) {
-            *cursor = 0;
+        if (arg0->m_cursor[menu] == 2) {
+            arg0->m_cursor[menu] = 0;
         }
         break;
     case 0x2B:
         func_001A177C(arg0, 5);
-        if (*cursor == 2) {
-            *cursor = 0;
+        if (arg0->m_cursor[menu] == 2) {
+            arg0->m_cursor[menu] = 0;
         }
         break;
     case 0x2D:
@@ -1385,8 +1381,8 @@ extern "C" int func_001A239C(MnuMcd *arg0, BedPad *arg1)
         } else {
             func_001A177C(arg0, 6);
         }
-        if (*cursor == 2) {
-            *cursor = 0;
+        if (arg0->m_cursor[menu] == 2) {
+            arg0->m_cursor[menu] = 0;
         }
         break;
     case 0x32:
@@ -1394,7 +1390,7 @@ extern "C" int func_001A239C(MnuMcd *arg0, BedPad *arg1)
         break;
     case 0x33:
         arg0->m_subStep = 0;
-        ret = *cursor == 1;
+        ret = arg0->m_cursor[menu] == 1;
         break;
     }
 
@@ -1403,12 +1399,10 @@ extern "C" int func_001A239C(MnuMcd *arg0, BedPad *arg1)
     case 0x33:
         break;
     default: {
-        int *cursor = &arg0->m_cursor[0];
-        int cur = *cursor;
-        if (cur != 2) {
+        if (arg0->m_cursor[menu] != 2) {
             if ((padTriggerU(arg1) >> BEDPAD_BIT_CROSS) & 1) {
                 func_0017F8FC(&D_007B2580, 4);
-                if (*cursor == 1) {
+                if (arg0->m_cursor[menu] == 1) {
                     arg0->m_subStep = 0x32;
                 } else {
                     arg0->m_subStep = 0x1C;
@@ -1421,17 +1415,17 @@ extern "C" int func_001A239C(MnuMcd *arg0, BedPad *arg1)
                     } else {
                         func_001A177C(arg0, 0xA);
                     }
-                    *cursor = 2;
+                    arg0->m_cursor[menu] = 2;
                 }
             } else {
                 if (arg1->m_dpadRepeat & 0x80) {
-                    if (cur != 0) {
-                        *cursor = 0;
+                    if (arg0->m_cursor[menu] != 0) {
+                        arg0->m_cursor[menu] = 0;
                         func_0017F8FC(&D_007B2580, 1);
                     }
                 } else if (arg1->m_dpadRepeat & 0x20) {
-                    if (cur != 1) {
-                        *cursor = 1;
+                    if (arg0->m_cursor[menu] != 1) {
+                        arg0->m_cursor[menu] = 1;
                         func_0017F8FC(&D_007B2580, 1);
                     }
                 }
@@ -1441,7 +1435,7 @@ extern "C" int func_001A239C(MnuMcd *arg0, BedPad *arg1)
     }
     }
 
-    switch (arg0->m_cursor[0]) {
+    switch (arg0->m_cursor[menu]) {
     case 0:
         func_001A17B0(arg0, 0);
         break;
@@ -1454,9 +1448,6 @@ extern "C" int func_001A239C(MnuMcd *arg0, BedPad *arg1)
     }
     return ret;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/mnu/mnudlg", func_001A239C);
-#endif
 
 INCLUDE_RODATA("asm/nonmatchings/mnu/mnudlg", D_002F88E0);
 
