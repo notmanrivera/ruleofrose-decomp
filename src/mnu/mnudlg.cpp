@@ -1482,19 +1482,18 @@ INCLUDE_RODATA("asm/nonmatchings/mnu/mnudlg", D_002F8AB8);
 
 INCLUDE_RODATA("asm/nonmatchings/mnu/mnudlg", D_002F8AE8);
 
-// NON_MATCHING: 2/366 differ, 2 edits
-#ifdef NON_MATCHING
 extern "C" int func_001A2B14(MnuMcd *arg0, BedPad *arg1)
 {
     int step = 0;
     int ret = 0;
+    int menu = 1;
 
     switch (arg0->m_subStep) {
     case 0:
         arg0->m_subStep = 1;
         step = 0x11;
         arg0->m_pad38[0] = 0x35;
-        arg0->m_cursor[1] = 0;
+        arg0->m_cursor[menu] = 0;
         arg0->m_pad80[0] = 0;
         arg0->m_pad80[1] = 0;
         arg0->m_unk64 = 0;
@@ -1527,7 +1526,7 @@ extern "C" int func_001A2B14(MnuMcd *arg0, BedPad *arg1)
         break;
     case 0x32:
         arg0->m_subStep = 0x33;
-        switch (arg0->m_cursor[1]) {
+        switch (arg0->m_cursor[menu]) {
         case 0:
             func_001A1714(arg0, 0);
             break;
@@ -1571,7 +1570,7 @@ extern "C" int func_001A2B14(MnuMcd *arg0, BedPad *arg1)
             case 6:
             case 7:
                 step = 1;
-                switch (arg0->m_cursor[1]) {
+                switch (arg0->m_cursor[menu]) {
                 case 0:
                 case 1:
                     arg0->m_pad38[0] = 0x32;
@@ -1582,20 +1581,19 @@ extern "C" int func_001A2B14(MnuMcd *arg0, BedPad *arg1)
             }
         } else if ((padRepeatU(arg1) >> BEDPAD_BIT_CIRCLE) & 1) {
             arg0->m_pad38[0] = 0x32;
-            arg0->m_cursor[1] = 2;
+            arg0->m_cursor[menu] = 2;
             func_0017F8FC(&D_007B2580, 2);
         } else {
-            int *cursor = &arg0->m_cursor[1];
             if (arg1->m_dpadRepeat & 0x80) {
                 step = 1;
-                if (*cursor != 0) {
-                    *cursor = 0;
+                if (arg0->m_cursor[menu] != 0) {
+                    arg0->m_cursor[menu] = 0;
                     func_0017F8FC(&D_007B2580, 1);
                 }
             } else if (arg1->m_dpadRepeat & 0x20) {
                 step = 1;
-                if (*cursor != step) {
-                    *cursor = step;
+                if (arg0->m_cursor[menu] != 1) {
+                    arg0->m_cursor[menu] = 1;
                     func_0017F8FC(&D_007B2580, 1);
                 }
             }
@@ -1630,7 +1628,7 @@ extern "C" int func_001A2B14(MnuMcd *arg0, BedPad *arg1)
             break;
         }
         if (step != 0x63) {
-            switch (arg0->m_cursor[1]) {
+            switch (arg0->m_cursor[menu]) {
             case 0:
                 ((MagSystem *)arg0->m_sys)->func_001189BC(arg0->m_winId0, 0x1E, 0x78, (int)D_002F8AE8, 0);
                 break;
@@ -1644,9 +1642,6 @@ extern "C" int func_001A2B14(MnuMcd *arg0, BedPad *arg1)
     arg0->m_unk64++;
     return ret;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/mnu/mnudlg", func_001A2B14);
-#endif
 
 extern "C" int func_001A30CC(MnuMcd *arg0, BedPad *arg1)
 {
