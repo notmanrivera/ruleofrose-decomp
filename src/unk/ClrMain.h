@@ -36,6 +36,7 @@ struct ClrMain : public EmyMain {
     int m_unk26C;                       // +0x26C
     int m_dmgCursor;                    // +0x270
     ClrDmgEntry m_dmgList[64];          // +0x274..+0xA73
+    int m_unkA74[3];                    // +0xA74: func_00162C88 news 0xA80 bytes
 
     ~ClrMain();
     void execState();

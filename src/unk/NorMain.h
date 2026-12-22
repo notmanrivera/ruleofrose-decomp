@@ -3,6 +3,14 @@
 
 #include "emy/emy.h"
 
+// The 0x60-byte enemy parameters func_00162C88 passes on (GamMan::m_emyParam).
+struct NorInitParam {
+    unsigned char m_pad00[0x10];
+    int m_brainNo;                      // +0x10: createBrain's first argument
+    unsigned short m_unk14;             // +0x14
+    unsigned char m_pad16[0x4A];
+}; // size 0x60
+
 struct NorMain : public EmyMain {
     int m_unk204[5];                    // +0x204..+0x217
     int m_unk218;                       // +0x218

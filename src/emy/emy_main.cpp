@@ -256,7 +256,294 @@ extern "C" unsigned int func_00162C5C(EmyManager *a0, int a1, unsigned short a2,
     return func_00162C88(a0, a1, a2, a3, a4, a5, a6, a7, 0, 0, a8);
 }
 
-INCLUDE_ASM("asm/nonmatchings/emy/emy_main", func_00162C88);
+#include "unk/DwfMain.h"
+#include "unk/PigMain.h"
+#include "unk/GotMain.h"
+#include "unk/FshMain.h"
+#include "unk/BdsMain.h"
+#include "unk/BdlMain.h"
+#include "unk/HfmMain.h"
+#include "unk/MrtMain.h"
+#include "unk/ClrMain.h"
+#include "unk/GrgMain.h"
+#include "unk/NorMain.h"
+extern "C" int func_00164364(EmyMain *self, int arg1, const EmyBrainParam *param);
+extern "C" void *func_00164118(EmyMain *self, int id, int arg2, void *objStat, int arg4, const _tagEnemyTransition *arg5, int arg6);
+extern "C" void func_00164508(EmyMain *self, const NorInitParam *param);
+extern "C" void func_001452FC(HfmMain *self);
+extern "C" void func_001D2428(GamMan *arg0, unsigned int arg1, int arg2);
+extern int D_002F12A0[];
+extern int D_002F12D0[];
+extern int D_002F1300[];
+extern int D_002F1330[];
+extern int _vt$7DwfMain;
+extern "C" void func_0015C304(DwfMain *self);
+extern int _vt$7PigMain;
+extern "C" void func_0015A17C(PigMain *self);
+extern int _vt$7GotMain;
+extern "C" void func_001583D4(GotMain *self);
+extern int _vt$7FshMain;
+extern "C" void func_00156620(FshMain *self);
+extern int _vt$7BdsMain;
+extern "C" void func_00149D18(BdsMain *self);
+extern int _vt$7BdlMain;
+extern "C" void func_0014B3BC(BdlMain *self);
+extern int _vt$7HfmMain;
+extern "C" void func_00145020(HfmMain *self);
+extern int _vt$7MrtMain;
+extern "C" void func_0014CDE4(MrtMain *self);
+extern int _vt$7ClrMain;
+extern "C" void ClrMain__vfunc_07(ClrMain *self);
+extern int _vt$7GrgMain;
+extern "C" void func_00153E40(GrgMain *self);
+extern int _vt$7NorMain;
+extern "C" void func_00150B24(NorMain *self, const NorInitParam *arg1);
+
+static inline DwfMain *newDwfMain(int id, int chrNo, ACHRstat *stat, const NorInitParam *param, const _tagEnemyTransition *table, int pos)
+{
+    DwfMain *self = (DwfMain *)::operator new(sizeof(DwfMain));
+    func_00164118(self, id, chrNo, stat, (int)param, table, pos);
+    self->m_vtbl = &_vt$7DwfMain;
+    func_0015C304(self);
+    return self;
+}
+
+static inline PigMain *newPigMain(int id, int chrNo, ACHRstat *stat, const NorInitParam *param, const _tagEnemyTransition *table, int pos)
+{
+    PigMain *self = (PigMain *)::operator new(sizeof(PigMain));
+    func_00164118(self, id, chrNo, stat, (int)param, table, pos);
+    self->m_vtbl = &_vt$7PigMain;
+    func_0015A17C(self);
+    return self;
+}
+
+static inline GotMain *newGotMain(int id, int chrNo, ACHRstat *stat, const NorInitParam *param, const _tagEnemyTransition *table, int pos)
+{
+    GotMain *self = (GotMain *)::operator new(sizeof(GotMain));
+    func_00164118(self, id, chrNo, stat, (int)param, table, pos);
+    self->m_vtbl = &_vt$7GotMain;
+    func_001583D4(self);
+    return self;
+}
+
+static inline FshMain *newFshMain(int id, int chrNo, ACHRstat *stat, const NorInitParam *param, const _tagEnemyTransition *table, int pos)
+{
+    FshMain *self = (FshMain *)::operator new(sizeof(FshMain));
+    func_00164118(self, id, chrNo, stat, (int)param, table, pos);
+    self->m_vtbl = &_vt$7FshMain;
+    func_00156620(self);
+    return self;
+}
+
+static inline BdsMain *newBdsMain(int id, int chrNo, ACHRstat *stat, const NorInitParam *param, const _tagEnemyTransition *table, int pos)
+{
+    BdsMain *self = (BdsMain *)::operator new(sizeof(BdsMain));
+    func_00164118(self, id, chrNo, stat, (int)param, table, pos);
+    self->m_vtbl = &_vt$7BdsMain;
+    func_00149D18(self);
+    return self;
+}
+
+static inline BdlMain *newBdlMain(int id, int chrNo, ACHRstat *stat, const NorInitParam *param, const _tagEnemyTransition *table, int pos)
+{
+    BdlMain *self = (BdlMain *)::operator new(sizeof(BdlMain));
+    func_00164118(self, id, chrNo, stat, (int)param, table, pos);
+    self->m_vtbl = &_vt$7BdlMain;
+    func_0014B3BC(self);
+    return self;
+}
+
+static inline HfmMain *newHfmMain(int id, int chrNo, ACHRstat *stat, const NorInitParam *param, const _tagEnemyTransition *table, int pos)
+{
+    HfmMain *self = (HfmMain *)::operator new(sizeof(HfmMain));
+    func_00164118(self, id, chrNo, stat, (int)param, table, pos);
+    self->m_vtbl = &_vt$7HfmMain;
+    func_00145020(self);
+    return self;
+}
+
+static inline MrtMain *newMrtMain(int id, int chrNo, ACHRstat *stat, const NorInitParam *param, const _tagEnemyTransition *table, int pos)
+{
+    MrtMain *self = (MrtMain *)::operator new(sizeof(MrtMain));
+    func_00164118(self, id, chrNo, stat, (int)param, table, pos);
+    self->m_vtbl = &_vt$7MrtMain;
+    func_0014CDE4(self);
+    return self;
+}
+
+static inline ClrMain *newClrMain(int id, int chrNo, ACHRstat *stat, const NorInitParam *param, const _tagEnemyTransition *table, int pos)
+{
+    ClrMain *self = (ClrMain *)::operator new(sizeof(ClrMain));
+    func_00164118(self, id, chrNo, stat, (int)param, table, pos);
+    self->m_vtbl = &_vt$7ClrMain;
+    ClrMain__vfunc_07(self);
+    return self;
+}
+
+static inline GrgMain *newGrgMain(int id, int chrNo, ACHRstat *stat, const NorInitParam *param, const _tagEnemyTransition *table, int pos)
+{
+    GrgMain *self = (GrgMain *)::operator new(sizeof(GrgMain));
+    func_00164118(self, id, chrNo, stat, (int)param, table, pos);
+    self->m_vtbl = &_vt$7GrgMain;
+    func_00153E40(self);
+    return self;
+}
+
+static inline NorMain *newNorMain(int id, int chrNo, ACHRstat *stat, const NorInitParam *param, const _tagEnemyTransition *table, int pos)
+{
+    NorMain *self = (NorMain *)::operator new(sizeof(NorMain));
+    func_00164118(self, id, chrNo, stat, (int)param, table, pos);
+    self->m_vtbl = &_vt$7NorMain;
+    func_00150B24(self, param);
+    return self;
+}
+
+static inline void EmySetActorSnd(int no, int *table)
+{
+    D_006E9840.m_scene.m_actor_snd[no] = table;
+}
+
+extern "C" unsigned int func_00162C88(EmyManager *self, int kind, unsigned short chrNo, ACHRstat *stat, unsigned int paramP, int table, const float *pos, unsigned int oid, int group, int makeOid, int appear)
+{
+    const NorInitParam *param = (const NorInitParam *)paramP;
+    unsigned short appearNo = appear;
+    if (group >= 9) {
+        return 0;
+    }
+    if (kind >= 0xB) {
+        return 0;
+    }
+    int no = 0;
+    while (self->m_emy[no] != 0) {
+        no++;
+        if (no == 0x40) {
+            return 0;
+        }
+    }
+    if (oid == 0) {
+        if (makeOid == 0) {
+            return 0;
+        }
+        int serial = self->m_unk144;
+        if (serial >= 0x10) {
+            return 0;
+        }
+        oid = serial + 0x9100006F;
+        unsigned int newOid = oid;
+        D_007812C0.m_achrTbl[oid & 0x1FF] = stat;
+        func_001DA740(stat, 1, &newOid);
+        self->m_unk144++;
+    }
+    int count = 0;
+    for (int i = 0; i < 0x40; i++) {
+        if (self->m_emy[i] != 0 && kind == ((EmyMainVCall *)self->m_emy[i])->getType()) {
+            if (self->m_emy[i]->m_id == oid) {
+                return 0;
+            }
+            count++;
+        }
+    }
+    unsigned int limit = self->m_unk104[kind];
+    if (limit != 0 && limit < count) {
+        return 0;
+    }
+    switch (kind) {
+    case 0: {
+        self->m_emy[no] = newDwfMain(oid, chrNo, stat, param, (const _tagEnemyTransition *)table, (int)pos);
+        if (makeOid != 0) {
+            func_00164364(self->m_emy[no], param->m_brainNo, (const EmyBrainParam *)table);
+        } else {
+            self->m_emy[no]->m_curState = 4;
+            func_001DA740(stat, 0x5E, &appearNo);
+            func_00164364(self->m_emy[no], 4, (const EmyBrainParam *)table);
+        }
+        func_00164508(self->m_emy[no], param);
+        func_0016621C(self->m_emy[no]);
+        EmySetActorSnd(func_001CBE38(&D_007812C0, oid), D_002F12A0);
+        break;
+    }
+    case 1: {
+        self->m_emy[no] = newPigMain(oid, chrNo, stat, param, (const _tagEnemyTransition *)table, (int)pos);
+        func_00164364(self->m_emy[no], param->m_brainNo, (const EmyBrainParam *)table);
+        func_00164508(self->m_emy[no], param);
+        func_0016621C(self->m_emy[no]);
+        EmySetActorSnd(func_001CBE38(&D_007812C0, oid), D_002F12D0);
+        break;
+    }
+    case 2: {
+        self->m_emy[no] = newGotMain(oid, chrNo, stat, param, (const _tagEnemyTransition *)table, (int)pos);
+        func_00164364(self->m_emy[no], param->m_brainNo, (const EmyBrainParam *)table);
+        func_00164508(self->m_emy[no], param);
+        func_0016621C(self->m_emy[no]);
+        EmySetActorSnd(func_001CBE38(&D_007812C0, oid), D_002F12A0);
+        break;
+    }
+    case 3: {
+        self->m_emy[no] = newFshMain(oid, chrNo, stat, param, (const _tagEnemyTransition *)table, (int)pos);
+        func_00164364(self->m_emy[no], param->m_brainNo, (const EmyBrainParam *)table);
+        func_00164508(self->m_emy[no], param);
+        EmySetActorSnd(func_001CBE38(&D_007812C0, oid), D_002F12A0);
+        break;
+    }
+    case 4: {
+        self->m_emy[no] = newBdsMain(oid, chrNo, stat, param, (const _tagEnemyTransition *)table, (int)pos);
+        func_00164364(self->m_emy[no], param->m_brainNo, (const EmyBrainParam *)table);
+        func_00164508(self->m_emy[no], param);
+        EmySetActorSnd(func_001CBE38(&D_007812C0, oid), D_002F12A0);
+        break;
+    }
+    case 5: {
+        self->m_emy[no] = newBdlMain(oid, chrNo, stat, param, (const _tagEnemyTransition *)table, (int)pos);
+        func_00164364(self->m_emy[no], param->m_brainNo, (const EmyBrainParam *)table);
+        func_00164508(self->m_emy[no], param);
+        EmySetActorSnd(func_001CBE38(&D_007812C0, oid), D_002F12A0);
+        break;
+    }
+    case 6: {
+        self->m_emy[no] = newHfmMain(oid, chrNo, stat, param, (const _tagEnemyTransition *)table, (int)pos);
+        func_00164364(self->m_emy[no], param->m_brainNo, (const EmyBrainParam *)table);
+        func_00164508(self->m_emy[no], param);
+        func_001452FC((HfmMain *)self->m_emy[no]);
+        EmySetActorSnd(func_001CBE38(&D_007812C0, oid), D_002F1300);
+        break;
+    }
+    case 7: {
+        self->m_emy[no] = newMrtMain(oid, chrNo, stat, param, (const _tagEnemyTransition *)table, (int)pos);
+        func_00164364(self->m_emy[no], param->m_brainNo, (const EmyBrainParam *)table);
+        func_00164508(self->m_emy[no], param);
+        break;
+    }
+    case 8: {
+        self->m_emy[no] = newClrMain(oid, chrNo, stat, param, (const _tagEnemyTransition *)table, (int)pos);
+        func_00164364(self->m_emy[no], param->m_brainNo, (const EmyBrainParam *)table);
+        func_00164508(self->m_emy[no], param);
+        break;
+    }
+    case 9: {
+        self->m_emy[no] = newGrgMain(oid, chrNo, stat, param, (const _tagEnemyTransition *)table, (int)pos);
+        func_00164364(self->m_emy[no], param->m_brainNo, (const EmyBrainParam *)table);
+        func_00164508(self->m_emy[no], param);
+        break;
+    }
+    case 10: {
+        self->m_emy[no] = newNorMain(oid, chrNo, stat, param, (const _tagEnemyTransition *)table, (int)pos);
+        func_00164364(self->m_emy[no], param->m_brainNo, (const EmyBrainParam *)table);
+        func_00164508(self->m_emy[no], param);
+        EmySetActorSnd(func_001CBE38(&D_007812C0, oid), D_002F1330);
+        break;
+    }
+    case 11:
+    default:
+        return 0;
+    }
+    self->m_emy[no]->setGroup(group);
+    ((EmyMainVCall *)self->m_emy[no])->stateChanged();
+    if (group == 0) {
+        self->m_groups[0].m_unk0C = 0x1E;
+    }
+    func_001D2428(&D_007812C0, oid, 1);
+    return oid;
+}
 
 extern "C" void func_001634D4(EmyManager *self, int id)
 {

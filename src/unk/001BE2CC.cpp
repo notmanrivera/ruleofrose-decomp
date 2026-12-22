@@ -1169,7 +1169,49 @@ extern "C" int func_001C0534(FntCanvas *arg0, unsigned int arg1)
 INCLUDE_ASM("asm/nonmatchings/unk/001BE2CC", func_001C0534);
 #endif
 
+#ifdef NON_MATCHING
+extern "C" void func_001DD1E8(GamTrgMan *);
+extern "C" void __9GamSndMan(GamSndMan *);
+
+static inline void TrgInit(GamTrgMan *t) { func_001DD1E8(t); }
+static inline void VtInit(GamMan *t) { *(void **)((char *)t + 0x22AB4) = vtbl_GamMan; }
+static inline void RateInit(GamMan *t) { t->m_rate = 1; }
+static inline void RI(int *t) { *t = 1; }
+static inline void GamMapObjInit(unsigned char *obj)
+{
+    *(int *)&obj[0x1C4] = 0;
+    *(int *)&obj[0x1C8] = 0;
+}
+
+static inline void GamItemHaveInit(GamItemHave *have)
+{
+    have->m_begin = have->m_buf;
+    have->m_end = have->m_buf;
+    have->m_max = 12;
+}
+
+extern "C" void func_001C05C0(GamMan *self)
+{
+    int one = 1;
+    *(void **)((char *)self + 0x22AB4) = vtbl_GamMan;
+    self->m_rate = one;
+    func_001DD1E8((GamTrgMan *)self->m_trg);
+    GamMapObjInit(self->m_mapObj);
+    __9GamSndMan((GamSndMan *)self->m_snd);
+    GamItemHaveInit(&self->m_itemHave);
+    self->m_itemStock.init();
+    self->m_unk1D240.init();
+    self->m_achrList.init();
+    self->m_fchrList.init();
+    self->m_vfchrList.init();
+    self->m_avfchrList.init();
+    self->m_unk1F880.init();
+    self->m_unk202C0.init();
+    self->m_unk20B00.init();
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/unk/001BE2CC", func_001C05C0);
+#endif
 
 // GamMan's destructor (vtable slot 1), named through an asm label (GCC 2.96
 // cannot compile a definition whose name starts with _$_)

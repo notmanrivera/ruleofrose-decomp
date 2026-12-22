@@ -31,11 +31,6 @@ extern int _vt$10NorOutTest;
 extern EmyMemFn D_002EFA00;
 extern DogActor D_006FE6A0[];
 
-struct NorInitParam {
-    unsigned char m_pad00[0x14];
-    unsigned short m_unk14;
-};
-
 void *operator new(unsigned int size);
 extern "C" void func_001DA740(ACHRstat *, int, void *);
 extern "C" int func_0022B3D8(void *, const char *);
