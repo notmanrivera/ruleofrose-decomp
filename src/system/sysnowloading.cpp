@@ -550,7 +550,265 @@ extern "C" int func_00205B80()
 }
 
 
-INCLUDE_ASM("asm/nonmatchings/system/sysnowloading", func_00205B88);
+extern "C" void func_001C6470(GamMan *);
+extern "C" void func_001C651C(GamMan *);
+extern "C" void func_001D2494(GamMan *, int);
+extern "C" void func_001D25E4(GamMan *, int);
+extern "C" void func_00143D7C(MagScene *, MagFogParam *, int);
+extern "C" void func_001F5244(TskAttach *, unsigned int, int, const char *);
+
+static inline MagFogParam *curFog(MagScene *theScene) { return &theScene->m_fogBlock.m_cur; }
+
+// Script command: the scene's lights and fog (theCmd picks which).
+extern "C" int func_00205B88(unsigned int theCmd, float *theVal, int theVal2, const char *theName, int, int theNo)
+{
+    switch (theCmd) {
+    case 0:
+        break;
+    case 1:
+        D_006E9840.getScene()->func_0013F980(0, 0, 2, theVal, 0);
+        break;
+    case 10:
+        D_006E9840.getScene()->func_0013F980(1, theNo, 1, theVal, 0);
+        break;
+    case 11:
+        D_006E9840.getScene()->func_0013F980(1, theNo, 2, theVal, 0);
+        break;
+    case 20:
+        D_006E9840.getScene()->func_0013F980(2, theNo, 0, theVal, 0);
+        break;
+    case 21:
+        D_006E9840.getScene()->func_0013F980(2, theNo, 2, theVal, 0);
+        break;
+    case 30:
+        D_006E9840.getScene()->func_0013F980(3, theNo, 1, theVal, 0);
+        break;
+    case 31:
+        D_006E9840.getScene()->func_0013F980(3, theNo, 0, theVal, 0);
+        break;
+    case 32:
+        D_006E9840.getScene()->func_0013F980(3, theNo, 2, theVal, 0);
+        break;
+    case 33:
+        D_006E9840.getScene()->func_0013F980(3, theNo, 5, theVal, 0);
+        break;
+    case 40:
+        D_006E9840.getScene()->func_0013F980(4, theNo, 1, theVal, 0);
+        break;
+    case 41:
+        D_006E9840.getScene()->func_0013F980(4, theNo, 2, theVal, 0);
+        break;
+    case 42:
+        D_006E9840.getScene()->func_0013F980(4, theNo, 3, theVal, 0);
+        break;
+    case 50:
+        D_006E9840.getScene()->func_0013F980(5, theNo, 0, theVal, 0);
+        break;
+    case 51:
+        D_006E9840.getScene()->func_0013F980(5, theNo, 2, theVal, 0);
+        break;
+    case 52:
+        D_006E9840.getScene()->func_0013F980(5, theNo, 4, theVal, 0);
+        break;
+    case 70:
+        D_006E9840.getScene()->func_0013F980(0, 0, 2, theVal, theVal2);
+        break;
+    case 71:
+        D_006E9840.getScene()->func_0013F980(1, theNo, 1, theVal, theVal2);
+        break;
+    case 72:
+        D_006E9840.getScene()->func_0013F980(1, theNo, 2, theVal, theVal2);
+        break;
+    case 73:
+        D_006E9840.getScene()->func_0013F980(2, theNo, 0, theVal, theVal2);
+        break;
+    case 74:
+        D_006E9840.getScene()->func_0013F980(2, theNo, 2, theVal, theVal2);
+        break;
+    case 75:
+        D_006E9840.getScene()->func_0013F980(3, theNo, 1, theVal, theVal2);
+        break;
+    case 76:
+        D_006E9840.getScene()->func_0013F980(3, theNo, 0, theVal, theVal2);
+        break;
+    case 77:
+        D_006E9840.getScene()->func_0013F980(3, theNo, 2, theVal, theVal2);
+        break;
+    case 78:
+        D_006E9840.getScene()->func_0013F980(3, theNo, 5, theVal, theVal2);
+        break;
+    case 79:
+        D_006E9840.getScene()->func_0013F980(4, theNo, 1, theVal, theVal2);
+        break;
+    case 80:
+        D_006E9840.getScene()->func_0013F980(4, theNo, 2, theVal, theVal2);
+        break;
+    case 81:
+        D_006E9840.getScene()->func_0013F980(4, theNo, 3, theVal, theVal2);
+        break;
+    case 82:
+        D_006E9840.getScene()->func_0013F980(5, theNo, 0, theVal, theVal2);
+        break;
+    case 83:
+        D_006E9840.getScene()->func_0013F980(5, theNo, 2, theVal, theVal2);
+        break;
+    case 84:
+        D_006E9840.getScene()->func_0013F980(5, theNo, 4, theVal, theVal2);
+        break;
+    case 100:
+        D_006E9840.getScene()->func_0013FA50(0, 0, 2, theVal, 0);
+        break;
+    case 110:
+        D_006E9840.getScene()->func_0013FA50(1, theNo, 1, theVal, 0);
+        break;
+    case 111:
+        D_006E9840.getScene()->func_0013FA50(1, theNo, 2, theVal, 0);
+        break;
+    case 120:
+        D_006E9840.getScene()->func_0013FA50(2, theNo, 0, theVal, 0);
+        break;
+    case 121:
+        D_006E9840.getScene()->func_0013FA50(2, theNo, 2, theVal, 0);
+        break;
+    case 130:
+        D_006E9840.getScene()->func_0013FA50(3, theNo, 1, theVal, 0);
+        break;
+    case 131:
+        D_006E9840.getScene()->func_0013FA50(3, theNo, 0, theVal, 0);
+        break;
+    case 132:
+        D_006E9840.getScene()->func_0013FA50(3, theNo, 2, theVal, 0);
+        break;
+    case 133:
+        D_006E9840.getScene()->func_0013FA50(3, theNo, 5, theVal, 0);
+        break;
+    case 140:
+        D_006E9840.getScene()->func_0013FA50(4, theNo, 1, theVal, 0);
+        break;
+    case 141:
+        D_006E9840.getScene()->func_0013FA50(4, theNo, 2, theVal, 0);
+        break;
+    case 142:
+        D_006E9840.getScene()->func_0013FA50(4, theNo, 3, theVal, 0);
+        break;
+    case 150:
+        D_006E9840.getScene()->func_0013FA50(5, theNo, 0, theVal, 0);
+        break;
+    case 151:
+        D_006E9840.getScene()->func_0013FA50(5, theNo, 2, theVal, 0);
+        break;
+    case 152:
+        D_006E9840.getScene()->func_0013FA50(5, theNo, 4, theVal, 0);
+        break;
+    case 160:
+        D_006E9840.getScene()->func_0013FA50(0, 0, 2, theVal, theVal2);
+        break;
+    case 300:
+        D_006E9840.setActorLight(func_001CBE38(&D_007812C0, (unsigned int)theVal), theVal2);
+        break;
+    case 400:
+        func_001C6470(&D_007812C0);
+        break;
+    case 401:
+        func_001C651C(&D_007812C0);
+        break;
+    case 402: {
+        MagScene *scene = &D_006FBD80;
+        const MagFogParam *cur = &scene->m_fogBlock.m_cur;
+        theVal[0] = cur->m_color[0];
+        theVal[1] = cur->m_color[1];
+        theVal[2] = cur->m_color[2];
+        theVal[3] = cur->m_color[3];
+        theVal[4] = cur->m_near;
+        theVal[5] = cur->m_min;
+        theVal[6] = cur->m_far;
+        theVal[7] = cur->m_max;
+        break;
+    }
+    case 403: {
+        MagFogParam fog;
+        float v;
+        v = theVal[0];
+        fog.m_color[0] = v;
+        v = theVal[1];
+        fog.m_color[1] = v;
+        v = theVal[2];
+        fog.m_color[2] = v;
+        v = theVal[3];
+        fog.m_color[3] = v;
+        v = theVal[4];
+        fog.m_near = v;
+        v = theVal[5];
+        fog.m_min = v;
+        v = theVal[6];
+        fog.m_far = v;
+        v = theVal[7];
+        fog.m_max = v;
+        if (theVal2 == 0) {
+            func_00143D7C(D_006E9840.getScene(), &fog, 0);
+        } else {
+            TskFrameFunc *task = (TskFrameFunc *)operator new(sizeof(TskFrameFunc));
+            func_001F184C(task, 0xC, &fog, theVal2);
+            func_001E71FC(&D_007A3D80, 1, -1, 1, 0, task, 0, 0, 1);
+        }
+        break;
+    }
+    case 404: {
+        MagFogParam fog = *curFog(&D_006FBD80);
+        fog.m_near = theVal[0];
+        fog.m_min = *(float *)theVal2;
+        func_00143D7C(&D_006FBD80, &fog, 0);
+        break;
+    }
+    case 405: {
+        MagFogParam fog = *curFog(&D_006FBD80);
+        fog.m_far = theVal[0];
+        fog.m_max = *(float *)theVal2;
+        func_00143D7C(&D_006FBD80, &fog, 0);
+        break;
+    }
+    case 60: {
+        TskAttach *task = (TskAttach *)operator new(sizeof(TskAttach));
+        func_001F5244(task, (unsigned int)theVal, theVal2, theName);
+        func_001E71FC(&D_007A3D80, 1, -1, 1, 0, task, 0, 0, 1);
+        break;
+    }
+    case 200:
+        if (theVal != 0) {
+            D_006FBD80.m_unk2AA84 = 1;
+        } else {
+            D_006FBD80.m_unk2AA84 = 0;
+        }
+        break;
+    case 201:
+        func_001D2724(&D_007812C0, (unsigned int)theVal, theVal2);
+        break;
+    case 202:
+        func_001D2494(&D_007812C0, 2);
+        break;
+    case 203:
+        func_001D25E4(&D_007812C0, 2);
+        break;
+    case 204:
+        func_001D2494(&D_007812C0, 1);
+        break;
+    case 205:
+        func_001D25E4(&D_007812C0, 1);
+        break;
+    case 206:
+        func_001D2494(&D_007812C0, 0);
+        break;
+    case 207:
+        func_001D25E4(&D_007812C0, 0);
+        break;
+    case 500: {
+        const int *arg = (const int *)theVal;
+        D_006E9840.func_00117F80(arg[0], arg[1], arg[2], arg[3], arg[4], arg[5], 0);
+        break;
+    }
+    }
+    return 0;
+}
 
 extern "C" int func_0020660C()
 {
