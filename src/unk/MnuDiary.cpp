@@ -101,7 +101,6 @@ namespace MnuDiaryAbi {
 extern "C" void *_vt$8MnuDiary[];
 }
 
-// NON_MATCHING: 45/64 differ, 1 reloc differs (size 0x100, game 0x108), 35 edits
 extern "C" int func_00198420(MnuPBook *, int);
 static inline int pbookPaper(MnuPBook *self)
 {
@@ -448,122 +447,90 @@ extern "C" void func_00198EB4(MnuDiary *arg0)
 
 INCLUDE_RODATA("asm/nonmatchings/unk/MnuDiary", D_002F8228);
 
-// NON_MATCHING: 44/238 differ, 1 reloc differs (size 0x3B8, game 0x3BC), 33 edits
-#ifdef NON_MATCHING
-
-extern "C" int diaryV5Xii_func_00193A1C(int) asm("func_00193A1C");
-extern "C" int diaryV5Xii_func_00198B54(int) asm("func_00198B54");
-extern "C" int diaryV5Xii_func_00198CA8(int) asm("func_00198CA8");
-extern "C" int diaryV5Xii_func_00198EB4(int) asm("func_00198EB4");
-extern "C" int diaryV5Xii_func_00199714(int) asm("func_00199714");
-extern "C" int diaryV5Xiii_func_0019946C(int, int) asm("func_0019946C");
-extern "C" int diaryV5Xiiiii_func_00131184(int, int, int, int) asm("func_00131184");
-extern "C" int diaryV5Xiiiii_func_001311BC(int, int, int, int) asm("func_001311BC");
-inline bool diaryV5Ready(int p) { return func_00131550((MagScene *)p) >= 5; }
-inline void diaryV5Clear(int *p, int mask) { *p &= ~mask; }
-inline void diaryV5Set(int *p, int mask) { *p |= mask; }
-extern "C" int MnuDiary__vfunc_05(MnuDiary *arg0, BedPad *arg1)
+extern "C" void func_00193A1C(MnuBase *);
+extern "C" void func_00199714(MnuDiary *self);
+extern "C" int func_0019946C(MnuDiary *arg0, BedPad *arg1);
+static inline MagScene *diaryScene(MnuDiary *self) { return (MagScene *)self->m_scene; }
+static inline bool diarySceneReady(MnuDiary *self) { return func_00131550(diaryScene(self)) >= 5; }
+static inline void clearBits(int *flags, int bits) { *flags &= ~bits; }
+static inline void setBits(int *flags, int bits) { *flags |= bits; }
+extern "C" int MnuDiary__vfunc_05(MnuDiary *self, BedPad *pad)
 {
-    int temp_a1;
-    int temp_a0;
-    int temp_v1_2;
-    int temp_v1_3;
-    int var_s2;
-    int var_v0;
-    unsigned int temp_v0_3;
-    unsigned int temp_v1;
-    int temp_v0;
-    int temp_v0_2;
-    int temp_v0_4;
+    int done = 0;
 
-    var_s2 = 0;
-    diaryV5Xii_func_00193A1C((int)arg0);
-    diaryV5Xii_func_00199714((int)arg0);
-    temp_v1 = (unsigned int)arg0->m_state;
-    arg0->m_unk10 = temp_v1;
-    switch (temp_v1) {
+    func_00193A1C(self);
+    func_00199714(self);
+    self->m_unk10 = self->m_state;
+    switch (self->m_unk10) {
     case 0:
-        if (!(arg0->m_flags & 0x20000) && diaryV5Ready(arg0->m_scene)) {
-            arg0->m_flags = (int) (arg0->m_flags | 0x20000);
+        if (!(self->m_flags & 0x20000) && diarySceneReady(self)) {
+            self->m_flags |= 0x20000;
         }
-        temp_v1_2 = arg0->m_flags;
-        if (!(temp_v1_2 & 0x10000) && (arg0->m_resUsed == 0)) {
-            arg0->m_flags = (int) (temp_v1_2 | 0x10000);
-            arg0->vfunc11();
-            sprintf(arg0->m_rpkPath, "data/mnurpk/mnupbook/%s.rpk", arg0->m_info->m_prefix);
-            arg0->vfunc10();
-            diaryV5Xii_func_00198B54((int)arg0);
-            arg0->m_flags = (int) (arg0->m_flags | 0x20000);
+        if (!(self->m_flags & 0x10000) && self->m_resUsed == 0) {
+            self->m_flags |= 0x10000;
+            self->vfunc11();
+            sprintf(self->m_rpkPath, "data/mnurpk/mnupbook/%s.rpk", self->m_info->m_prefix);
+            self->vfunc10();
+            func_00198B54(self);
+            self->m_flags |= 0x20000;
         }
-        var_v0 = 0;
-        if ((arg0->m_flags & 0x30000) == 0x30000) {
-            arg0->m_state = 1U;
-        } else { return 0;
-        default:
-            break;
+        if ((self->m_flags & 0x30000) == 0x30000) {
+            self->m_state = 1;
         }
         break;
     case 1:
-        if (arg0->m_resUsed != 0) return 0;
-        if (arg0->m_resUsed == 0) {
-            diaryV5Xii_func_00198CA8((int)arg0);
-            arg0->m_flags = (int) (arg0->m_flags & 0xFFFCFFFF);
-            diaryV5Xiiiii_func_00131184((int) arg0->m_scene, 0xF, 7, 0);
-            arg0->m_state = 2U;
-            break;
+        if (self->m_resUsed == 0) {
+            func_00198CA8(self);
+            self->m_flags &= ~0x30000;
+            func_00131184(diaryScene(self), 0xF, 7, 0);
+            self->m_state = 2;
         }
         break;
     case 2:
-        if (!(arg0->m_flags & 0x20000) && diaryV5Ready(arg0->m_scene)) {
-            arg0->m_flags = (int) (arg0->m_flags | 0x20000);
+        if (!(self->m_flags & 0x20000) && diarySceneReady(self)) {
+            self->m_flags |= 0x20000;
         }
-        temp_v1_3 = arg0->m_flags;
-        if (!(temp_v1_3 & 0x10000) && (arg0->m_resUsed == 0)) {
-            arg0->m_flags = (int) (temp_v1_3 | 0x10000);
-            diaryV5Xii_func_00198EB4((int)arg0);
+        if (!(self->m_flags & 0x10000) && self->m_resUsed == 0) {
+            self->m_flags |= 0x10000;
+            func_00198EB4(self);
         }
-        temp_a0 = arg0->m_flags;
-        var_v0 = 0;
-        if ((temp_a0 & 0x30000) == 0x30000) {
-            arg0->m_state = 3U;
-            arg0->m_flags = (int) (temp_a0 & ~2);
-            break;
+        if ((self->m_flags & 0x30000) == 0x30000) {
+            self->m_state = 3;
+            self->m_flags &= ~2;
         }
         break;
     case 3:
-        if (diaryV5Xiii_func_0019946C((int)arg0, (int)arg1) == 0) {
-            diaryV5Xiiiii_func_001311BC((int) arg0->m_scene, 0xF, 7, 0);
+        if (func_0019946C(self, pad) == 0) {
+            func_001311BC(diaryScene(self), 0xF, 7, 0);
             func_0017F8FC(&D_007B2580, 2);
-            func_001C5094(&D_007812C0, (int) 4, 0, 0);
-            func_001351B0((MagScene *)arg0->m_scene, (unsigned int)arg0->m_unk130, 1);
-            arg0->m_state = 4U;
+            func_001C5094(&D_007812C0, 4, 0, 0);
+            func_001351B0(diaryScene(self), self->m_unk130, 1);
+            self->m_state = 4;
         }
         break;
     case 4:
-        if (diaryV5Ready(arg0->m_scene)) {
-            arg0->m_state = 5U;
+        if (diarySceneReady(self)) {
+            self->m_state = 5;
         }
         break;
     case 5:
-        sysWork()->m_unk44 = func_001D83D0(&D_007812C0, 1, arg0->m_diaryId, 2);
-        sysWork()->m_unk194 = (int) arg0->m_unk118;
-        diaryV5Clear(&scriptFlags()->m_flags, 0x04000000);
+        sysWork()->m_unk44 = func_001D83D0(&D_007812C0, 1, self->m_diaryId, 2);
+        int item = self->m_unk118;
+        sysWork()->m_unk194 = item;
+        clearBits(&scriptFlags()->m_flags, 0x04000000);
         if (func_001D44E4(&D_007812C0) != 0) {
-            diaryV5Set(&scriptFlags()->m_flags, 0x02000000);
+            setBits(&scriptFlags()->m_flags, 0x02000000);
         }
-        temp_v0_3 = func_001D83D0(&D_007812C0, 1, arg0->m_diaryId, 6);
-        temp_a1 = ((temp_v0_3 >> 5) * sizeof(int)) + (int)scriptFlags()->m_words;
-        var_s2 = 1;
-        (*(int *)(temp_a1)) &= ~(1 << (temp_v0_3 & 0x1F));
-        arg0->restoreCamera();
-        arg0->vfunc03();
+        unsigned int no = func_001D83D0(&D_007812C0, 1, self->m_diaryId, 6);
+        unsigned int *words = scriptFlags()->m_words;
+        words[no >> 5] &= ~(1 << (no & 0x1F));
+        self->restoreCamera();
+        self->vfunc03();
+        done = 1;
         break;
     }
-    return var_s2;
+    return done;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/unk/MnuDiary", MnuDiary__vfunc_05);
-#endif
 
 inline int diaryPressed(unsigned int bits) { return (bits >> 13) & 1; }
 inline void diaryTick(unsigned int *counter) { *counter = (*counter + 1) % 300U; }
@@ -874,7 +841,6 @@ extern "C" void MnuDiary__vfunc_07(MnuDiary *arg0, I3dRenderStage *arg1)
     func_00223228(arg1, v);
 }
 
-// NON_MATCHING: 10 edits (the shared tail sets its result before the last call)
 extern "C" int func_0019A174(MnuDiary *, int);
 extern "C" int func_001943D8(MnuBase *, int);
 extern "C" int func_0019A054(MnuDiary *arg0, int arg1)
@@ -1183,7 +1149,6 @@ INCLUDE_RODATA("asm/nonmatchings/unk/MnuDiary", D_002F83D0);
 
 INCLUDE_RODATA("asm/nonmatchings/unk/MnuDiary", D_002F83E0);
 
-// NON_MATCHING: 114 edits
 extern int D_002999B0[], D_002999A0[];
 extern MnuRpkEntry D_0029C430[];
 extern "C" void func_0018F744(SprTexture *, MnuRpkEntry *, const char *);
@@ -1199,7 +1164,6 @@ extern "C" int func_0019FBC8(MnuStock *, BedPad *);
 extern "C" int func_0019CEAC(MnuStock *, BedPad *);
 static inline MagScene *stockScene(MagSystem *sys) { return &sys->m_scene; }
 static inline bool stockSceneReady(MagSystem *sys) { return func_00131550(&sys->m_scene) >= 5; }
-static inline void clearBits(int *flags, int bits) { *flags &= ~bits; }
 static inline void stockLoad(MnuStock *self, int frames)
 {
     self->m_unk3C = 1;
@@ -1446,7 +1410,6 @@ extern "C" int func_0019AFB0(MnuStock *self, int dir)
     return 0;
 }
 
-// NON_MATCHING: 13 edits (register order of the strings, last sprite test)
 extern GamUnq200 D_002A4300 __attribute__((aligned(8)));
 extern GamItem D_002A42F0;
 extern char D_002F8470[];
@@ -1573,7 +1536,6 @@ static inline void stockSprRgba(MnuRpk *rpk, int no, int r, int g, int b, int a)
     rpk->m_sprTbl[no].m_rgba[3] = a;
 }
 
-// NON_MATCHING: 219/285 differ, 21 relocs differ (size 0x474, game 0x470), 124 edits
 
 extern "C" void func_0019B384(MnuStock *self, int idx)
 {
@@ -1640,7 +1602,6 @@ extern "C" void func_0019B384(MnuStock *self, int idx)
     }
 }
 
-// NON_MATCHING: 333/334 differ, 21 relocs differ (size 0x538, game 0x578), 467 edits
 
 static inline void setStockSprite(MnuRpkInitEnt *entry, MnuSpriteTrack *tracks)
 {
@@ -1853,7 +1814,6 @@ extern "C" void func_0019C0E4(MnuStock *arg0, int arg1)
     return func_0019B020(arg0, 0);
 }
 
-// NON_MATCHING: 235/294 differ, 22 relocs differ (size 0x498, game 0x4C4), 147 edits
 extern char D_0029C508[];
 extern MnuRpkInitEnt D_002A3298[];
 extern MnuMotionTrack D_002A30C8[];
@@ -2305,7 +2265,6 @@ extern "C" void func_0019DBC8(MnuStock *arg0, int arg1, int arg2)
     }
 }
 
-// NON_MATCHING: 80/123 differ, 1 reloc differs (size 0x1EC, game 0x220), 76 edits
 struct MnuNumText {
     char m_text[4];
 };
@@ -2399,7 +2358,6 @@ extern "C" void func_0019DF78(char *dst, char *src)
     }
 }
 
-// NON_MATCHING: 181/263 differ, 20 relocs differ (size 0x41C, game 0x42C), 105 edits
 
 static inline void stockItemText(int uid, int kind, void *text) { func_001DC48C(gamUnq(), uid, kind, text); }
 extern "C" void func_0019E010(MnuStock *self, GamItem *item)

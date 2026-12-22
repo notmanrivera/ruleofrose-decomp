@@ -135,7 +135,6 @@ extern "C" void func_001A5034(MnuDlg *arg0)
     func_001A4E34((MnuDlgObj *)arg0, arg0->m_bodyLines, 0x10);
 }
 
-// NON_MATCHING: 178/180 differ, 20 relocs differ (size 0x2D0, game 0x2F8), 208 edits
 extern "C" char *strncpy(char *, const char *, unsigned int);
 // Splits a text at "#0" into slots, one string each; "##" ends it.
 static inline void splitLines(char *p, int *count, char **slots)
@@ -192,7 +191,6 @@ extern "C" void func_001A5070(MnuDlg *arg0, char *arg1, char *arg2, int arg3, in
     }
 }
 
-// NON_MATCHING: 75/117 differ, 3 relocs differ (size 0x1D4, game 0x1D8), 34 edits
 extern "C" int func_00184128(void *, MagMsgReq *);
 static inline void putLine(char **lines, int no, const char *str, int len)
 {
@@ -240,7 +238,6 @@ INCLUDE_RODATA("asm/nonmatchings/mnu/mnusvld", D_002F9118);
 
 INCLUDE_RODATA("asm/nonmatchings/mnu/mnusvld", D_002F9120);
 
-// NON_MATCHING: 39/268 differ, 2 relocs differ (size 0x430, game 0x434), 9 edits
 static inline unsigned int padTriggerU(const BedPad *p) { return p->m_trigger; }
 static inline unsigned int padRepeatU(const BedPad *p) { return p->m_repeat; }
 extern "C" int func_001A5584(void *rawArg0, int rawArg1)
@@ -842,7 +839,6 @@ extern "C" void func_001A68E0(MnuSvld *arg0, int arg1, char *arg2)
     );
 }
 
-// NON_MATCHING: 4/84 differ, 4 edits
 extern "C" void func_001A6968(MnuSvld *arg0, int arg1, char *arg2)
 {
     int secs = 0;
@@ -981,7 +977,6 @@ INCLUDE_RODATA("asm/nonmatchings/mnu/mnusvld", D_002F93E0);
 
 INCLUDE_RODATA("asm/nonmatchings/mnu/mnusvld", D_002F93F0);
 
-// NON_MATCHING: 164/216 differ, 5 relocs differ (size 0x360, game 0x358), 75 edits
 extern int D_002A7460;
 struct SvldTimeText {
     char m_text[6];
@@ -1065,7 +1060,6 @@ extern "C" int func_001A7060(int arg0)
 }
 
 
-// NON_MATCHING: 160/229 differ, 14 relocs differ (size 0x394, game 0x390), 27 edits
 static inline int svldYear(const McdMan *card, int idx) { unsigned short ret = 0; if (idx < card->m_dirCount) { ret = card->m_dir[idx]._Modify.Year; } return ret; }
 static inline unsigned char svldMonth(const McdMan *card, int idx) { if (idx >= card->m_dirCount) { return 0; } return card->m_dir[idx]._Modify.Month; }
 static inline unsigned char svldDay(const McdMan *card, int idx) { if (idx >= card->m_dirCount) { return 0; } return card->m_dir[idx]._Modify.Day; }
@@ -1869,53 +1863,51 @@ extern "C" int func_001A8B7C(MnuSvld *arg0, const BedPad *)
     return ret;
 }
 
-// NON_MATCHING: 62/79 differ, 1 reloc differs (size 0x13C, game 0x140), 11 edits
-#ifdef NON_MATCHING
-extern "C" int func_001A8D44(MnuSvld *obj, int arg1)
+extern "C" int func_001A8D44(MnuSvld *self, BedPad *pad)
 {
-    register MnuSvld *arg0 PS2_REG("$18") = obj;
     int ret = 0;
+    int dirty = 0;
 
-    switch (arg0->m_subStep) {
+    switch (self->m_subStep) {
     case 0: {
-        MnuRpk *rpk = &arg0->m_rpk;
-        arg0->m_cursor[5] = 0;
-        arg0->m_subStep = 0xD;
-        register int one PS2_REG("$17") = 1;
+        self->m_cursor[5] = 0;
+        self->m_subStep = 0xD;
+        dirty = 1;
+        MnuRpk *rpk = &self->m_rpk;
         func_0018C4D8(rpk, 0x45, 0);
-        rpk->setSprVis0C(0x45, one);
-        rpk->setSprVis10(0x45, one);
+        rpk->setSprVis0C(0x45, 1);
+        rpk->setSprVis10(0x45, 1);
         break;
     }
     case 1:
+        break;
     case 13:
         break;
     case 17:
         ret = 1;
-        arg0->m_rpk.m_sprTbl[0x45].m_vis10 = 0;
-        arg0->m_mode = 0;
-        arg0->m_subStep = 0;
-        arg0->m_unk24FC = 0;
+        self->m_rpk.setSprVis10(0x45, 0);
+        self->m_mode = 0;
+        self->m_subStep = 0;
+        self->m_unk24FC = 0;
         break;
     }
-    if (ret == 0 && arg0->m_unk24EC == 0) {
-        unsigned int trig = padTrigU_F40(arg1);
-        if ((trig >> 14) & 1) {
-        } else if (((BedPad *)arg1)->m_dpadRepeat & 0x10) {
-        } else if (((BedPad *)arg1)->m_dpadRepeat & 0x40) {
-        } else if (((BedPad *)arg1)->m_dpadRepeat & 0x80) {
-        } else if (((BedPad *)arg1)->m_dpadRepeat & 0x20) {
-        } else if ((trig >> 13) & 1) {
-            arg0->m_subStep = 0x11;
+    if (ret == 0 && self->m_unk24EC == 0) {
+        if ((padTrigU_F40((int)pad) >> 14) & 1) {
+        } else if (pad->m_dpadRepeat & 0x10) {
+            dirty |= 1;
+        } else if (pad->m_dpadRepeat & 0x40) {
+            dirty |= 1;
+        } else if (pad->m_dpadRepeat & 0x80) {
+            dirty |= 1;
+        } else if (pad->m_dpadRepeat & 0x20) {
+            dirty |= 1;
+        } else if ((padTrigU_F40((int)pad) >> 13) & 1) {
+            self->m_subStep = 0x11;
         }
     }
     return ret;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/mnu/mnusvld", func_001A8D44);
-#endif
 
-// NON_MATCHING: 106/108 differ, 2 relocs differ (size 0x1B0, game 0x258), 96 edits
 extern "C" int func_001A90DC(MnuSvld *, int);
 extern "C" int func_001A90E4(MnuSvld *, int);
 extern "C" int func_001A8E84(MnuSvld *self, const BedPad *pad)
