@@ -142,6 +142,7 @@ extern "C" int func_001B113C(MnuItem *, const BedPad *);
 extern "C" int func_001B1BA0(MnuItem *, const BedPad *);
 extern "C" int scePrintf(const char *, ...);
 extern "C" int func_001C898C(GamMan *);
+extern "C" void func_001CFAA8(GamMan *);
 extern "C" int func_001C854C(GamMan *, unsigned short);
 extern "C" int func_001C870C(GamMan *, int);
 struct MnuItemView;   // unk/001B64C4.h: the same menu, as the item view sees it
@@ -2999,12 +3000,12 @@ extern "C" int func_001AED5C(MnuItem *arg0)
     arg0->m_unk5C = 0;
     arg0->m_unk24A0 = 0;
     func_001AF024(arg0);
-    arg0->m_unk23F4 = 100;
-    arg0->m_unk23FC = 70;
-    arg0->m_unk2404 = 30;
-    arg0->m_unk23F8 = 100;
-    arg0->m_unk2400 = 70;
-    arg0->m_unk2408 = 30;
+    arg0->m_level1[0] = 100;
+    arg0->m_level2[0] = 70;
+    arg0->m_level3[0] = 30;
+    arg0->m_level1[1] = 100;
+    arg0->m_level2[1] = 70;
+    arg0->m_level3[1] = 30;
     if (D_007812C0.m_cursolInitFlgItem != 0) {
         for (int i = 0; i < 10; i++) {
             arg0->m_cursor[i] = 0;
@@ -3061,13 +3062,13 @@ extern "C" void func_001AF024(MnuItem *arg0)
     func_001CB460(&D_007812C0, 0x1B, &cur);
     func_001CB460(&D_007812C0, 0x1C, &max);
     int v = (int)(100.0f / ((float)max / (float)cur));
-    arg0->m_unk23EC = v;
-    arg0->m_unk23E4 = v;
+    arg0->m_value[0] = v;
+    arg0->m_shown[0] = v;
     func_001CB490(&D_007812C0, 0x1B, &cur);
     func_001CB490(&D_007812C0, 0x1C, &max);
     int v2 = (int)(100.0f / ((float)max / (float)cur));
-    arg0->m_unk23F0 = v2;
-    arg0->m_unk23E8 = v2;
+    arg0->m_value[1] = v2;
+    arg0->m_shown[1] = v2;
 }
 
 extern "C" void func_001AF130(MnuItem *arg0)
@@ -4012,7 +4013,193 @@ extern "C" int func_001B099C(MnuItem *arg0, BedPad *arg1)
 INCLUDE_ASM("asm/nonmatchings/unk/001A6830", func_001B099C);
 #endif
 
-INCLUDE_ASM("asm/nonmatchings/unk/001A6830", func_001B113C);
+
+static inline void itemSprX(MnuRpk *rpk, int no, int x) { rpk->m_sprTbl[no].m_basePos[0] = x * 16; }
+
+// The face beside a gauge (sprites 0x10 and 0xF): change it only for another one.
+static inline void itemFaceSet(MnuRpk *rpk, int no, int face, int frame)
+{
+    if (rpk->m_sprTbl[no].m_no != face) {
+        itemSprFrame(rpk, no, frame);
+    }
+}
+
+extern int D_002B6E68[2][4];
+
+// One button, by its bit: held down, or pressed now.
+#define ITEM_PAD_DOWN(pad, bit) ((unsigned short)(((pad)->m_press >> (bit)) & 1))
+#define ITEM_PAD_HIT(pad, bit) ((unsigned short)(((pad)->m_trigger >> (bit)) & 1))
+
+extern "C" int func_001B113C(MnuItem *arg0, const BedPad *arg1)
+{
+    int ready = func_00131550(&((MagSystem *)arg0->m_unk1B5C)->m_scene) >= 5;
+    if (ready == 1) {
+        int *flags = &D_007B2060->m_flags;
+        *flags |= 0x40000000;
+    }
+
+    int idle = arg0->m_unk2464;
+    if (idle < 0x3C) {
+        if (arg0->m_unk24A0 != 0 || ITEM_PAD_DOWN(arg1, 0) || ITEM_PAD_DOWN(arg1, 3) || ITEM_PAD_DOWN(arg1, 10) || ITEM_PAD_DOWN(arg1, 8)
+            || ITEM_PAD_DOWN(arg1, 1) || ITEM_PAD_DOWN(arg1, 11) || ITEM_PAD_DOWN(arg1, 9) || ITEM_PAD_DOWN(arg1, 2) || ITEM_PAD_DOWN(arg1, 4)
+            || arg1->getRightX() != 0.0f || arg1->getRightY() != 0.0f
+            || arg1->getLeftX() != 0.0f || arg1->getLeftY() != 0.0f
+            || ITEM_PAD_DOWN(arg1, 5) || ITEM_PAD_DOWN(arg1, 6) || ITEM_PAD_DOWN(arg1, 7)
+            || ITEM_PAD_DOWN(arg1, 12) || ITEM_PAD_DOWN(arg1, 14) || ITEM_PAD_DOWN(arg1, 13)) {
+            idle = 0x3C;
+        }
+        arg0->m_unk2464 = 0x3C;
+        func_001AFF5C(arg0, 2);
+    }
+    if (arg0->m_unk2464 == 0x3B && arg0->m_unk24A0 == 0) {
+        func_001AFF5C(arg0, 1);
+    }
+    if (arg0->m_unk2464 == 0x3C && arg0->m_unk2490 == 0) {
+        arg0->m_unk2498 = 1;
+    }
+
+    switch (arg0->m_unk2490) {
+    case 0:
+        break;
+    case 1:
+        if (arg0->m_unk2464 == 0x96 && arg0->m_unk2494 == 0) {
+            arg0->m_unk2494 = 1;
+            func_001CFA5C(&D_007812C0, 6, -1, -1, -1, -1);
+        }
+        if (arg0->m_unk2494 == 1) {
+            if (ITEM_PAD_HIT(arg1, 14)) {
+                arg0->m_unk2494 = 0;
+            }
+            if (ITEM_PAD_HIT(arg1, 13)) {
+                arg0->m_unk2494 = 0;
+            }
+            if (arg0->m_unk2494 == 0) {
+                arg0->m_unk2498 = 1;
+                func_001CFAA8(&D_007812C0);
+            }
+        }
+        break;
+    case 2:
+        if (arg0->m_unk2464 == 0x96 && arg0->m_unk2494 == 0) {
+            arg0->m_unk2494 = 1;
+            func_001CFA5C(&D_007812C0, 7, -1, -1, -1, -1);
+        }
+        if (arg0->m_unk2494 == 1) {
+            if (ITEM_PAD_HIT(arg1, 14)) {
+                arg0->m_unk2494 = 0;
+            }
+            if (ITEM_PAD_HIT(arg1, 13)) {
+                arg0->m_unk2494 = 0;
+            }
+            if (arg0->m_unk2494 == 0) {
+                arg0->m_unk2498 = 1;
+                func_001CFAA8(&D_007812C0);
+            }
+        }
+        break;
+    }
+
+    if (arg0->m_unk2464 < 0x4650) {
+        arg0->m_unk2464++;
+    }
+
+    int spr[2][2] = {{0x55, 0x54}, {0x57, 0x56}};
+    for (int i = 0; i < 2; i++) {
+        if (arg0->m_shown[i] < arg0->m_value[i]) {
+            arg0->m_shown[i]++;
+        }
+        if (arg0->m_shown[i] > arg0->m_value[i]) {
+            arg0->m_shown[i]--;
+        }
+
+        int gone = D_002B6E68[i][2] - D_002B6E68[i][0];
+        int rest = 100 - arg0->m_shown[i];
+        if (rest != 0) {
+            gone = (int)((float)gone / 100.0 * (float)rest);
+        } else {
+            gone = 0;
+        }
+
+        MnuRpk *rpk = &arg0->m_rpk[0];
+        itemSprX(rpk, spr[i][0], D_002B6E68[i][2] - gone - 2);
+        itemSprX(rpk, spr[i][1], D_002B6E68[i][2] - gone);
+        rpk->m_sprTbl[spr[i][1]].m_unkD0 = gone * 16;
+
+        MnuRpk *rpk2 = rpk;
+        switch (i) {
+        case 0: {
+            int *shown = &arg0->m_shown[0];
+            if (*shown < arg0->m_value[0]) {
+                itemFaceSet(rpk2, 0x10, 4, 4);
+                if ((*shown & 7) == 0) {
+                    func_0017F8FC(&D_007B2580, 0xC);
+                }
+            } else {
+                if (arg0->m_level1[0] == *shown && rpk2->m_sprTbl[0x10].m_no != 1) {
+                    itemSprFrame(rpk2, 0x10, 1);
+                    func_0017F8FC(&D_007B2580, 0xD);
+                }
+                if (arg0->m_shown[i] < arg0->m_level1[i] && arg0->m_level2[i] <= arg0->m_shown[i]) {
+                    itemFaceSet(&arg0->m_rpk[0], 0x10, 1, 1);
+                }
+                if (arg0->m_level2[i] > arg0->m_shown[i] && arg0->m_level3[i] <= arg0->m_shown[i]) {
+                    itemFaceSet(&arg0->m_rpk[0], 0x10, 2, 2);
+                }
+                if (arg0->m_level3[i] > arg0->m_shown[i] && arg0->m_shown[i] > 0) {
+                    MnuRpk *rpk3 = &arg0->m_rpk[0];
+                    if (rpk3->m_sprTbl[0x10].m_no != 3) {
+                        itemSprFrame(rpk3, 0x10, 3);
+                    }
+                }
+                if (arg0->m_shown[i] == 0) {
+                    MnuRpk *rpk3 = &arg0->m_rpk[0];
+                    if (rpk3->m_sprTbl[0x10].m_no != 3) {
+                        itemSprFrame(rpk3, 0x10, 3);
+                    }
+                }
+            }
+            break;
+        }
+        case 1: {
+            int *shown = &arg0->m_shown[1];
+            if (*shown < arg0->m_value[1]) {
+                itemFaceSet(rpk2, 0x10, 5, 5);
+                if ((*shown & 7) == 0) {
+                    func_0017F8FC(&D_007B2580, 0xC);
+                }
+            } else {
+                if (arg0->m_level1[1] == *shown && rpk2->m_sprTbl[0xF].m_no != 1) {
+                    itemSprFrame(rpk2, 0xF, 1);
+                    func_0017F8FC(&D_007B2580, 0xD);
+                }
+                if (arg0->m_shown[i] < arg0->m_level1[i] && arg0->m_level2[i] <= arg0->m_shown[i]) {
+                    itemFaceSet(&arg0->m_rpk[0], 0xF, 1, 1);
+                }
+                if (arg0->m_level2[i] > arg0->m_shown[i] && arg0->m_level3[i] <= arg0->m_shown[i]) {
+                    itemFaceSet(&arg0->m_rpk[0], 0xF, 2, 2);
+                }
+                if (arg0->m_level3[i] > arg0->m_shown[i] && arg0->m_shown[i] > 0) {
+                    MnuRpk *rpk3 = &arg0->m_rpk[0];
+                    if (rpk3->m_sprTbl[0xF].m_no != 3) {
+                        itemSprFrame(rpk3, 0xF, 3);
+                    }
+                }
+                if (arg0->m_shown[i] == 0) {
+                    MnuRpk *rpk3 = &arg0->m_rpk[0];
+                    if (rpk3->m_sprTbl[0xF].m_no != 5) {
+                        itemSprFrame(rpk3, 0xF, 3);
+                    }
+                }
+            }
+            break;
+        }
+        }
+    }
+
+    func_0018C068(&arg0->m_rpk[0]);
+    func_001874AC(arg0->m_msgWin);
+    return 0;
+}
 
 extern "C" int func_001B1B34(MnuItem *arg0, int arg1)
 {
@@ -5418,7 +5605,7 @@ extern "C" int func_001B5C20(MnuItem *arg0)
                             cur = max;
                         }
                         func_001CB4F0(&D_007812C0, 0x1B, &cur);
-                        arg0->m_unk23EC = (int)(100.0f / ((float)max / (float)cur));
+                        arg0->m_value[0] = (int)(100.0f / ((float)max / (float)cur));
                         MnuRpk *rpk = &arg0->m_rpk[0];
                         func_0018C4D8(rpk, 0x10, 4);
                         func_001AF578(arg0, arg0->m_cursor[menu]);
@@ -5462,7 +5649,7 @@ extern "C" int func_001B5C20(MnuItem *arg0)
                             cur = max;
                         }
                         func_001CB5D8(&D_007812C0, 0x1B, &cur);
-                        arg0->m_unk23F0 = (int)(100.0f / ((float)max / (float)cur));
+                        arg0->m_value[1] = (int)(100.0f / ((float)max / (float)cur));
                         MnuRpk *rpk = &arg0->m_rpk[0];
                         func_0018C4D8(rpk, 0xF, 5);
                         func_001AF578(arg0, arg0->m_cursor[menu]);

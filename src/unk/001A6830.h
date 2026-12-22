@@ -141,16 +141,11 @@ struct MnuItem {
     MnuSub104 m_sub1B64;                // +0x1B64..0x1C67
     MnuMsgWin m_msgWin[2];              // +0x1C68..0x23DF
     int m_param;                        // +0x23E0
-    int m_unk23E4;                      // +0x23E4
-    int m_unk23E8;                      // +0x23E8
-    int m_unk23EC;                      // +0x23EC
-    int m_unk23F0;                      // +0x23F0
-    int m_unk23F4;                      // +0x23F4
-    int m_unk23F8;                      // +0x23F8
-    int m_unk23FC;                      // +0x23FC
-    int m_unk2400;                      // +0x2400
-    int m_unk2404;                      // +0x2404
-    int m_unk2408;                      // +0x2408
+    int m_shown[2];                     // +0x23E4: the two gauges, in %: what is drawn,
+    int m_value[2];                     // +0x23EC: where it goes (func_001AF024),
+    int m_level1[2];                    // +0x23F4: and the limits of the face shown
+    int m_level2[2];                    // +0x23FC
+    int m_level3[2];                    // +0x2404
     int m_canMap;                       // +0x240C
     int m_canOpt;                       // +0x2410
     int m_canDog;                       // +0x2414
