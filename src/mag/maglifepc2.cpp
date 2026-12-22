@@ -12,7 +12,7 @@
 #include "unk/001D1BEC.h"
 extern const unsigned short D_002EA340[][4];
 extern const int D_002EA378[][2];
-extern "C" int func_00163BE4(void *theEmy);
+#include "unk/TskEnemyMove.h"
 struct EmyDistEntry {
     const char *m_name;
     int m_id;
@@ -584,7 +584,7 @@ INCLUDE_RODATA("asm/nonmatchings/mag/maglifepc2", D_002EA450);
 
 extern "C" int func_0011D3D0(MagLifePC *self, int theId, float theDist)
 {
-    int kind = func_00163BE4(&D_007B2140);
+    int kind = func_00163BE4(&D_007B2140, theId);
     if (kind < 0) {
         return -1;
     }
