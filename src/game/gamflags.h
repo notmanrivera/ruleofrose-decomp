@@ -19,7 +19,11 @@ struct GamSysWork {
             int m_unk20;                    // +0x20
             int m_unk24;                    // +0x24
             int m_mapYaw;                   // +0x28: a float's bits, the facing
-            unsigned char m_unk2C[0x18];
+            unsigned char m_unk2C[0x08];
+            int m_unk34;                    // +0x34: the move commands' turn mode
+            unsigned int m_unk38;           // +0x38: their seconds per frame, by 10000
+            int m_unk3C;                    // +0x3C: their kind; all three used only when m_unk38 is set
+            unsigned char m_unk40[0x04];
             int m_unk44;                    // +0x44
             unsigned char m_unk48[0x0C];
             int m_unk54;                    // +0x54

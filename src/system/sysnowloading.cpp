@@ -10,6 +10,7 @@
 #include "sdk/stddef.h"
 #include "sdk/stdlib.h"
 #include "sdk/string.h"
+#include "sdk/math.h"
 #include "spr/sprtexture.h"
 #include "unk/0020ED9C.h"
 #include "unk/TskMsgMan.h"
@@ -3297,7 +3298,141 @@ extern "C" int func_0020B520()
 }
 
 
-INCLUDE_ASM("asm/nonmatchings/system/sysnowloading", func_0020B528);
+static inline GamSysWork *scrWork(ScrMan *theMan)
+{
+    return reinterpret_cast<GamSysWork *>(theMan->m_varBufA);
+}
+
+// Ends the task in theSlot, if it runs.
+static inline void killTask(int *theSlot)
+{
+    if (func_001E7D7C(&D_007A3D80, *theSlot) != 0) {
+        func_001E7724(&D_007A3D80, *theSlot);
+        *theSlot = -1;
+    }
+}
+
+extern "C" void func_001E9A3C(TskMoveTypeGen *, unsigned int, int, int, int, float, float);
+
+static inline float wrapAngle(float theAngle)
+{
+    if (theAngle < -3.1415926535897932384626433832795) {
+        theAngle += 6.283185307179586476925286766559;
+    }
+    if (theAngle > 3.1415926535897932384626433832795) {
+        theAngle -= 6.283185307179586476925286766559;
+    }
+    return theAngle;
+}
+
+// Script command: moves the object theOid (theCmd picks how).
+extern "C" int func_0020B528(unsigned int theCmd, unsigned int theOid, int theArg, unsigned int theSpeed, int theMode)
+{
+    if (func_001D046C(&D_007812C0, theOid) == 0) {
+        return 0;
+    }
+    ACHRstat *achr = D_007812C0.getACHRstat(theOid);
+    int *slot = &achr->m_moveTaskID;
+    int kind = 0;
+    if (achr->m_flg & 0x200000) {
+        kind = 8;
+    }
+    switch (theCmd) {
+    case 0:
+        break;
+    case 1:
+        func_001D2A14(&D_007812C0, theOid, (GamVec3 *)theArg);
+        break;
+    case 2: {
+        float rot[4];
+        float vel[4];
+        func_001D06B8(&D_007812C0, theOid, rot);
+        vel[0] = sinf(wrapAngle(rot[1])) * *(float *)&theArg;
+        vel[1] = 0.0f;
+        vel[2] = cosf(wrapAngle(rot[1])) * *(float *)&theArg;
+        func_001D2A14(&D_007812C0, theOid, (GamVec3 *)vel);
+        break;
+    }
+    case 10: {
+        killTask(slot);
+        TskMoveTypeGen *task = (TskMoveTypeGen *)operator new(sizeof(TskMoveTypeGen));
+        func_001E9A3C(task, theOid, kind, theArg, 2, (float)theSpeed, 0.016666666f);
+        func_001E71FC(&D_007A3D80, 1, -1, 1, 0, reinterpret_cast<CmnITask *>(task), 0, slot, 0x11);
+        break;
+    }
+    case 11: {
+        killTask(slot);
+        TskMoveTypeGen *task = (TskMoveTypeGen *)operator new(sizeof(TskMoveTypeGen));
+        func_001E9A3C(task, theOid, kind + 1, theArg, 2, (float)theSpeed, 0.016666666f);
+        func_001E71FC(&D_007A3D80, 1, -1, 1, 0, reinterpret_cast<CmnITask *>(task), 0, slot, 0x11);
+        break;
+    }
+    case 12: {
+        killTask(slot);
+        TskMoveTypeGen *task = (TskMoveTypeGen *)operator new(sizeof(TskMoveTypeGen));
+        func_001E9A3C(task, theOid, kind + 5, theArg, 2, *(float *)theSpeed, 0.016666666f);
+        func_001E71FC(&D_007A3D80, 1, -1, 1, 0, reinterpret_cast<CmnITask *>(task), 0, slot, 0x11);
+        break;
+    }
+    case 13: {
+        killTask(slot);
+        TskMoveTypeGen *task = (TskMoveTypeGen *)operator new(sizeof(TskMoveTypeGen));
+        func_001E9A3C(task, theOid, kind + 3, theArg, 2, *(float *)theSpeed, 0.016666666f);
+        func_001E71FC(&D_007A3D80, 1, -1, 1, 0, reinterpret_cast<CmnITask *>(task), 0, slot, 0x11);
+        break;
+    }
+    case 14: {
+        killTask(slot);
+        TskMoveTypeGen *task = (TskMoveTypeGen *)operator new(sizeof(TskMoveTypeGen));
+        func_001E9A3C(task, theOid, kind + 4, theArg, 2, *(float *)theSpeed, 0.016666666f);
+        func_001E71FC(&D_007A3D80, 1, -1, 1, 0, reinterpret_cast<CmnITask *>(task), 0, slot, 0x11);
+        break;
+    }
+    case 20: {
+        killTask(slot);
+        TskMoveTypeGen *task = (TskMoveTypeGen *)operator new(sizeof(TskMoveTypeGen));
+        func_001E9A3C(task, theOid, kind + 2, theArg, 0, (float)theSpeed, 0.016666666f);
+        func_001E71FC(&D_007A3D80, 1, -1, 1, 0, reinterpret_cast<CmnITask *>(task), 0, slot, 0x11);
+        break;
+    }
+    case 21: {
+        killTask(slot);
+        TskMoveTypeGen *task = (TskMoveTypeGen *)operator new(sizeof(TskMoveTypeGen));
+        func_001E9A3C(task, theOid, kind + 1, theArg, 0, (float)theSpeed, 0.016666666f);
+        func_001E71FC(&D_007A3D80, 1, -1, 1, 0, reinterpret_cast<CmnITask *>(task), 0, slot, 0x11);
+        break;
+    }
+    case 22: {
+        killTask(slot);
+        TskMoveTypeGen *task = (TskMoveTypeGen *)operator new(sizeof(TskMoveTypeGen));
+        func_001E9A3C(task, theOid, kind + 6, theArg, 0, (float)theSpeed, 0.016666666f);
+        func_001E71FC(&D_007A3D80, 1, -1, 1, 0, reinterpret_cast<CmnITask *>(task), 0, slot, 0x11);
+        break;
+    }
+    case 23: {
+        killTask(slot);
+        TskMoveTypeGen *task = (TskMoveTypeGen *)operator new(sizeof(TskMoveTypeGen));
+        func_001E9A3C(task, theOid, kind + 5, theArg, 0, *(float *)theSpeed, 0.016666666f);
+        func_001E71FC(&D_007A3D80, 1, -1, 1, 0, reinterpret_cast<CmnITask *>(task), 0, slot, 0x11);
+        break;
+    }
+    case 24: {
+        killTask(slot);
+        TskMoveTypeGen *task = (TskMoveTypeGen *)operator new(sizeof(TskMoveTypeGen));
+        func_001E9A3C(task, theOid, kind + 3, theArg, 0, *(float *)theSpeed, 0.016666666f);
+        func_001E71FC(&D_007A3D80, 1, -1, 1, 0, reinterpret_cast<CmnITask *>(task), 0, slot, 0x11);
+        break;
+    }
+    case 25: {
+        killTask(slot);
+        TskMoveTypeGen *task = (TskMoveTypeGen *)operator new(sizeof(TskMoveTypeGen));
+        func_001E9A3C(task, theOid, kind + 4, theArg, theMode, *(float *)theSpeed, 0.016666666f);
+        func_001E71FC(&D_007A3D80, 1, -1, 1, 0, reinterpret_cast<CmnITask *>(task), 0, slot, 0x11);
+        break;
+    }
+    }
+    return 0;
+}
 
 extern "C" int func_0020BCC8()
 {
@@ -3347,19 +3482,142 @@ extern "C" int func_0020BD00()
 }
 
 
-INCLUDE_ASM("asm/nonmatchings/system/sysnowloading", func_0020BD08);
+extern "C" void func_001EB63C(TskMoveTypeRound *, int, int, int, int, float, float, float);
+extern "C" void func_001EC344(TskMovePointPath *, int, unsigned int, int, int, void *, float, float);
+extern "C" void func_001EC940(TskMoveSectaFindPath *, int, int, int, int, int, int, float, float);
+extern "C" void func_001ED998(TskMoveSecta *, int, int, int, int, float, int, float);
 
-INCLUDE_RODATA("asm/nonmatchings/system/sysnowloading", D_00301178);
-
-INCLUDE_RODATA("asm/nonmatchings/system/sysnowloading", D_00301180);
-
-INCLUDE_RODATA("asm/nonmatchings/system/sysnowloading", D_00301188);
-
-INCLUDE_RODATA("asm/nonmatchings/system/sysnowloading", D_00301190);
-
-INCLUDE_RODATA("asm/nonmatchings/system/sysnowloading", D_00301198);
-
-INCLUDE_RODATA("asm/nonmatchings/system/sysnowloading", D_003011A0);
+// Script command: walks the object theOid around a target, along points or
+// through sectas (theCmd picks which).
+extern "C" int func_0020BD08(unsigned int theCmd, unsigned int theOid, int theNum, int theArg, int theArg2, int theLast)
+{
+    if (func_001D046C(&D_007812C0, theOid) == 0) {
+        return 0;
+    }
+    ACHRstat *achr = D_007812C0.getACHRstat(theOid);
+    int *slot = &achr->m_moveTaskID;
+    int turn = scrWork(&D_007A4440)->m_unk34;
+    float step = scrWork(&D_007A4440)->m_unk38 / 10000.0f;
+    int kind = scrWork(&D_007A4440)->m_unk3C;
+    if (step == 0.0f) {
+        step = 0.016666666f;
+        turn = 2;
+        kind = 0;
+    }
+    int type;
+    switch (theCmd) {
+    case 0:
+        break;
+    case 10: {
+        type = kind * 2;
+        killTask(slot);
+        TskMoveTypeRound *task = (TskMoveTypeRound *)operator new(sizeof(TskMoveTypeRound));
+        func_001EB63C(task, theOid, type, theNum, turn, *(float *)&theArg, *(float *)&theArg2, step);
+        func_001E71FC(&D_007A3D80, 1, -1, 1, 0, reinterpret_cast<CmnITask *>(task), 0, slot, 0x11);
+        break;
+    }
+    case 11: {
+        type = kind * 2 + 1;
+        killTask(slot);
+        TskMoveTypeRound *task = (TskMoveTypeRound *)operator new(sizeof(TskMoveTypeRound));
+        func_001EB63C(task, theOid, type, theNum, turn, *(float *)&theArg, *(float *)&theArg2, step);
+        func_001E71FC(&D_007A3D80, 1, -1, 1, 0, reinterpret_cast<CmnITask *>(task), 0, slot, 0x11);
+        break;
+    }
+    case 20: {
+        type = kind * 4;
+        killTask(slot);
+        TskMovePointPath *task = (TskMovePointPath *)operator new(sizeof(TskMovePointPath));
+        func_001EC344(task, theOid, type, theNum, theArg, reinterpret_cast<void *>(turn), *(float *)&theArg2, step);
+        func_001E71FC(&D_007A3D80, 1, -1, 1, 0, reinterpret_cast<CmnITask *>(task), 0, slot, 0x11);
+        break;
+    }
+    case 21: {
+        type = kind * 4 + 1;
+        killTask(slot);
+        TskMovePointPath *task = (TskMovePointPath *)operator new(sizeof(TskMovePointPath));
+        func_001EC344(task, theOid, type, theNum, theArg, reinterpret_cast<void *>(turn), *(float *)&theArg2, step);
+        func_001E71FC(&D_007A3D80, 1, -1, 1, 0, reinterpret_cast<CmnITask *>(task), 0, slot, 0x11);
+        break;
+    }
+    case 22: {
+        type = kind * 4 + 2;
+        killTask(slot);
+        TskMovePointPath *task = (TskMovePointPath *)operator new(sizeof(TskMovePointPath));
+        func_001EC344(task, theOid, type, theNum, theArg, reinterpret_cast<void *>(turn), *(float *)&theArg2, step);
+        func_001E71FC(&D_007A3D80, 1, -1, 1, 0, reinterpret_cast<CmnITask *>(task), 0, slot, 0x11);
+        break;
+    }
+    case 23: {
+        type = kind * 4 + 3;
+        killTask(slot);
+        TskMovePointPath *task = (TskMovePointPath *)operator new(sizeof(TskMovePointPath));
+        func_001EC344(task, theOid, type, theNum, theArg, reinterpret_cast<void *>(turn), *(float *)&theArg2, step);
+        func_001E71FC(&D_007A3D80, 1, -1, 1, 0, reinterpret_cast<CmnITask *>(task), 0, slot, 0x11);
+        break;
+    }
+    case 30: {
+        type = kind;
+        killTask(slot);
+        TskMoveSectaFindPath *task = (TskMoveSectaFindPath *)operator new(sizeof(TskMoveSectaFindPath));
+        func_001EC940(task, theOid, theNum, 0, turn, type, 0x7F, *(float *)&theArg2, step);
+        func_001E71FC(&D_007A3D80, 1, -1, 1, 0, reinterpret_cast<CmnITask *>(task), 0, slot, 0x11);
+        break;
+    }
+    case 40: {
+        type = kind * 6;
+        killTask(slot);
+        TskMoveSecta *task = (TskMoveSecta *)operator new(sizeof(TskMoveSecta));
+        func_001ED998(task, theOid, type, theNum, theArg, *(float *)&theArg2, turn, step);
+        func_001E71FC(&D_007A3D80, 1, -1, 1, 0, reinterpret_cast<CmnITask *>(task), 0, slot, 0x11);
+        break;
+    }
+    case 41: {
+        type = kind * 6 + 1;
+        killTask(slot);
+        TskMoveSecta *task = (TskMoveSecta *)operator new(sizeof(TskMoveSecta));
+        func_001ED998(task, theOid, type, theNum, theArg, *(float *)&theArg2, turn, step);
+        func_001E71FC(&D_007A3D80, 1, -1, 1, 0, reinterpret_cast<CmnITask *>(task), 0, slot, 0x11);
+        break;
+    }
+    case 42: {
+        type = kind * 6 + 2;
+        killTask(slot);
+        TskMoveSecta *task = (TskMoveSecta *)operator new(sizeof(TskMoveSecta));
+        func_001ED998(task, theOid, type, theNum, theArg, *(float *)&theArg2, turn, step);
+        func_001E71FC(&D_007A3D80, 1, -1, 1, 0, reinterpret_cast<CmnITask *>(task), 0, slot, 0x11);
+        break;
+    }
+    case 43: {
+        type = kind * 6 + 3;
+        killTask(slot);
+        TskMoveSecta *task = (TskMoveSecta *)operator new(sizeof(TskMoveSecta));
+        func_001ED998(task, theOid, type, theNum, theArg, *(float *)&theArg2, turn, step);
+        func_001E71FC(&D_007A3D80, 1, -1, 1, 0, reinterpret_cast<CmnITask *>(task), 0, slot, 0x11);
+        break;
+    }
+    case 50: {
+        type = kind * 6 + 4;
+        killTask(slot);
+        TskMoveSecta *task = (TskMoveSecta *)operator new(sizeof(TskMoveSecta));
+        func_001ED998(task, theOid, type, 0, theArg, *(float *)&theArg2, turn, step);
+        func_001E71FC(&D_007A3D80, 1, -1, 1, 0, reinterpret_cast<CmnITask *>(task), 0, slot, 0x11);
+        break;
+    }
+    case 51: {
+        type = kind * 6 + 5;
+        killTask(slot);
+        TskMoveSecta *task = (TskMoveSecta *)operator new(sizeof(TskMoveSecta));
+        func_001ED998(task, theOid, type, theLast, theArg, *(float *)&theArg2, turn, step);
+        func_001E71FC(&D_007A3D80, 1, -1, 1, 0, reinterpret_cast<CmnITask *>(task), 0, slot, 0x11);
+        break;
+    }
+    case 800:
+        func_001DA07C(achr);
+        break;
+    }
+    return 0;
+}
 
 extern "C" int func_0020C4C8(unsigned int arg0, int arg1, int arg2)
 {
