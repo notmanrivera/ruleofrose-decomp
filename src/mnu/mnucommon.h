@@ -167,27 +167,28 @@ struct MnuSub104Base {
 }; // size 0x004
 
 // Selection sub-menu (ctor func_001A066C, dtor func_001A0684, size 0x104)
+// Offsets are this struct's own: 4 more inside MnuSub104, after m_open.
 struct MnuSub104Menu {
-    int m_cursor[7];                    // +0x004..0x01F (rel +0x00)
-    int m_max[3];                       // +0x020..0x02B (rel +0x1C)
-    int m_pad2C[4];                     // +0x02C..0x03B
-    int m_step;                         // +0x03C
-    int m_mode;                         // +0x040
-    int m_subStep;                      // +0x044
-    int m_pad48[3];                     // +0x048..0x053
-    int m_unk54;                        // +0x054
-    int m_unk58;                        // +0x058
-    int m_unk5C;                        // +0x05C
-    int m_unk60;                        // +0x060
-    int m_result;                       // +0x064
-    int m_unk68;                        // +0x068
-    int m_unk6C;                        // +0x06C
-    int m_active;                       // +0x070
-    int m_unk74;                        // +0x074: bit 18 of the open flags
-    int m_lineNum;                      // +0x078: lines split from the text
-    int m_pitch;                        // +0x07C: pixels from line to line
-    int m_unk80;                        // +0x080
-    void *m_lines[32];                  // +0x084..0x103 (rel +0x80)
+    int m_cursor[7];                    // +0x000
+    int m_max[3];                       // +0x01C
+    int m_pad2C[4];                     // +0x028
+    int m_step;                         // +0x038
+    int m_mode;                         // +0x03C
+    int m_subStep;                      // +0x040
+    int m_pad48[3];                     // +0x044
+    int m_unk54;                        // +0x050
+    int m_unk58;                        // +0x054
+    int m_unk5C;                        // +0x058
+    int m_unk60;                        // +0x05C
+    int m_result;                       // +0x060
+    int m_unk68;                        // +0x064
+    int m_unk6C;                        // +0x068
+    int m_active;                       // +0x06C
+    int m_unk74;                        // +0x070: bit 18 of the open flags
+    int m_lineNum;                      // +0x074: lines split from the text
+    int m_pitch;                        // +0x078: pixels from line to line
+    int m_unk80;                        // +0x07C
+    void *m_lines[32];                  // +0x080
 
     const char *getLine(int theNo) const { return (const char *)m_lines[theNo]; }
 }; // size 0x100
