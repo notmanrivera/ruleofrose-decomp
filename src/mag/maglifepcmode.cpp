@@ -351,8 +351,6 @@ extern "C" void live__18MagLifePCModeRun2DR9MagLifePC(MagLifePCModeRun2D *arg0, 
     func_0011BDC0(arg1);
 }
 
-// NON_MATCHING: 26/58 differ, 3 relocs differ (size 0xE8, game 0xE4), 14 edits
-#ifdef NON_MATCHING
 extern "C" int pad__18MagLifePCModeRun2DR9MagLifePCRC6BedPad(MagLifePCModeRun2D *arg0, MagLifePC *arg1, const BedPad *arg2)
 {
     if (arg1->m_attack_stat != 0) {
@@ -365,18 +363,16 @@ extern "C" int pad__18MagLifePCModeRun2DR9MagLifePCRC6BedPad(MagLifePCModeRun2D 
                 func_0011C1E8(arg1, 2, 0U, 0);
                 return 2;
             }
-            func_001211AC(arg0, arg1, arg2);
-            return 1;
+        } else {
+            func_0011C1E8(arg1, 4, 0U, 0);
+            return 2;
         }
-        func_0011C1E8(arg1, 4, 0U, 0);
-        return 2;
+        func_001211AC(arg0, arg1, arg2);
+        return 1;
     }
     func_0011C1E8(arg1, 1, 0U, 0);
     return 0;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/mag/maglifepcmode", pad__18MagLifePCModeRun2DR9MagLifePCRC6BedPad);
-#endif
 
 extern "C" void init__17MagLifePCModeTurnR9MagLifePC(MagLifePCModeTurn *arg0, MagLifePC *arg1)
 {
