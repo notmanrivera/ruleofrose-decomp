@@ -124,7 +124,6 @@ extern "C" void think__7MrtMain(MrtMain *self)
     }
 }
 
-#ifdef NON_MATCHING
 extern "C" void MrtMain__vfunc_05(MrtMain *self)
 {
     self->m_stateChanged = 0;
@@ -137,8 +136,10 @@ extern "C" void MrtMain__vfunc_05(MrtMain *self)
             self->m_flags30 = 0;
             int st = func_0016968C(self->m_brain, next);
             if (st >= 6) {
-                st = 0;
-            } else if (st < 0) {
+                goto zero;
+            }
+            if (st < 0) {
+zero:
                 st = 0;
             }
             if (st != 0) {
@@ -149,9 +150,6 @@ extern "C" void MrtMain__vfunc_05(MrtMain *self)
         }
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/unk/MrtMain", MrtMain__vfunc_05);
-#endif
 
 void MrtMain::execState()
 {

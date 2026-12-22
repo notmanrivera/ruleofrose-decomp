@@ -308,19 +308,6 @@ extern "C" void think__7ClrMain(ClrMain *self)
     }
 }
 
-// NON_MATCHING: 17/46 differ (beql+bltzl clamp vs movz+movn), 13 edits
-#ifdef NON_MATCHING
-static inline int ClrClampState(int v)
-{
-    if (v >= 6) {
-        return 0;
-    }
-    if (v < 0) {
-        return 0;
-    }
-    return v;
-}
-
 extern "C" void ClrMain__vfunc_05(ClrMain *self)
 {
     int flags;
@@ -333,7 +320,14 @@ extern "C" void ClrMain__vfunc_05(ClrMain *self)
     } else {
         int nextState = self->m_nextState;
         if (nextState != -1) {
-            int next = ClrClampState(func_0016968C(self->m_brain, nextState));
+            int next = func_0016968C(self->m_brain, nextState);
+            if (next >= 6) {
+                goto zero;
+            }
+            if (next < 0) {
+zero:
+                next = 0;
+            }
             if (next != 0) {
                 self->m_curState = next;
                 self->m_stateChanged = 1;
@@ -348,9 +342,6 @@ extern "C" void ClrMain__vfunc_05(ClrMain *self)
     }
     self->m_flags30 = 0;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/unk/ClrMain", ClrMain__vfunc_05);
-#endif
 
 void ClrMain::execState()
 {
