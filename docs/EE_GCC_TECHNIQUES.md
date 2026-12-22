@@ -368,6 +368,18 @@ Second round, same day (GamMan aligned to 64, then the drafts it moved):
   (EffBreath2Prim 08).
 - `xori; bnez` is a comparison kept in an int before other stores
   (func_001D0EFC, still open by one `swc1`).
+- A draft held together by register pins and doubleword copies: throw it away
+  and write plain struct copies in source order plus an aggregate initialiser
+  (`EffVec4A8 c = { 1.0f, 1.0f, 1.0f, a };`). func_001733CC lost 18 pins.
+- An empty destructor loop (`for (p = begin; p != end; ++p) p->~T();`) is kept
+  by 2.96, with `nop`s; no asm barrier is needed (gamman func_001C845C). When
+  only store order is left, try every order of the four or five statements.
+- `((x >> n) & 1) != 0` on a short drops an `andi 0xFFFF`; a float local
+  stored once after the if/else swaps registers against a store in each
+  branch (MnuPBook func_00195430).
+- Open: struct copies from a pointer derived from an argument are hoisted
+  (all `ld` first), from a pointer loaded from memory they stay in `ld`/`sd`
+  pairs. The game has pairs with an argument-based pointer in func_00141184.
 - Drafts (`#ifdef NON_MATCHING`) can see other member types than the matched
   build (MagScene::m_unk29540). Try the variant in the real build too.
 
