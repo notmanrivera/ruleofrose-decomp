@@ -840,7 +840,95 @@ extern "C" void func_001BCC08(MnuItemView *arg0, int arg1, int arg2)
 INCLUDE_ASM("asm/nonmatchings/unk/001B64C4", func_001BCC08);
 #endif
 
-INCLUDE_ASM("asm/nonmatchings/unk/001B64C4", func_001BD028);
+extern "C" void func_0018D7EC(MnuRpk *, int, int, int, int *, int *);
+extern int D_002B6D60[];
+extern int D_002B6D80[];
+// A sprite's colour kept in its spare one, to fade from or to it.
+static inline void sprSaveColor(MnuRpk *rpk, int no)
+{
+    *(MnuColor *)rpk->m_sprTbl[no].m_unk48 = *(MnuColor *)rpk->m_sprTbl[no].m_rgba;
+}
+
+extern "C" void func_001BD028(MnuItemView *self, int slot)
+{
+    int found = 0;
+
+    if (self->m_unk2418 != 0) {
+        if ((unsigned int)slot < 12) {
+            int uid = func_001B1B34(self, slot);
+            if (uid != 0xA00) {
+                short v;
+                GamUnqMan *unq = D_007812C0.getUnqMan();
+                int id = uid & 0xFFFF;
+                func_001DC48C(unq, id, 0x10, &v);
+                found = v != 0xA00;
+                func_001DC48C(unq, id, 0x11, &v);
+                if (v != 0xA00) {
+                    found = 1;
+                }
+                func_001DC48C(unq, id, 0x12, &v);
+                if (v != 0xA00) {
+                    found = 1;
+                }
+            }
+        }
+        if (found == 1) {
+            if (self->m_unk2420 == 0) {
+                MnuRpk *rpk = &self->m_rpk0;
+                func_0018F0EC(rpk, 0x6A, 2, -1);
+                sprSaveColor(rpk, 0x6A);
+                func_0018D7EC(rpk, 0x6A, 1, 1, rpk->m_sprTbl[0x6A].m_unk48, D_002B6D60);
+                func_0018F0EC(rpk, 0x6B, 1, -1);
+                func_0018F0EC(rpk, 0x6C, 1, -1);
+                func_0018F0EC(rpk, 0x6D, 1, -1);
+                func_0018F0EC(rpk, 0x6E, 1, -1);
+                sprSaveColor(rpk, 0x6B);
+                func_0018D7EC(rpk, 0x6B, 1, 2, rpk->m_sprTbl[0x6B].m_unk48, D_002B6D80);
+                sprSaveColor(rpk, 0x6C);
+                func_0018D7EC(rpk, 0x6C, 1, 2, rpk->m_sprTbl[0x6C].m_unk48, D_002B6D80);
+                sprSaveColor(rpk, 0x6D);
+                func_0018D7EC(rpk, 0x6D, 1, 2, rpk->m_sprTbl[0x6D].m_unk48, D_002B6D80);
+                sprSaveColor(rpk, 0x6E);
+                func_0018D7EC(rpk, 0x6E, 1, 2, rpk->m_sprTbl[0x6E].m_unk48, D_002B6D80);
+                sprSaveColor(rpk, 0x6F);
+                func_0018D7EC(rpk, 0x6F, 1, 0xA, rpk->m_sprTbl[0x6F].m_unk48, D_002B6D60);
+                sprSaveColor(rpk, 0x70);
+                func_0018D7EC(rpk, 0x70, 1, 0xA, rpk->m_sprTbl[0x70].m_unk48, D_002B6D60);
+                sprSaveColor(rpk, 0x71);
+                func_0018D7EC(rpk, 0x71, 1, 0xA, rpk->m_sprTbl[0x71].m_unk48, D_002B6D60);
+                func_0018F0EC(rpk, 0x6F, 0, -1);
+                func_0018F0EC(rpk, 0x70, 0, -1);
+                func_0018F0EC(rpk, 0x71, 0, -1);
+                func_0018C4D8(rpk, 0x6F, 0);
+                func_0018C4D8(rpk, 0x70, 0);
+                func_0018C4D8(rpk, 0x71, 0);
+                rpk->setSprVis0C(0x6F, 1);
+                rpk->setSprVis0C(0x70, 1);
+                rpk->setSprVis0C(0x71, 1);
+                self->m_unk2420 = 1;
+            }
+        } else if (self->m_unk2420 == 1) {
+            MnuRpk *rpk = &self->m_rpk0;
+            sprSaveColor(rpk, 0x6A);
+            func_0018D7EC(rpk, 0x6A, 2, 0xA, D_002B6D70, rpk->m_sprTbl[0x6A].m_unk48);
+            sprSaveColor(rpk, 0x6B);
+            func_0018D7EC(rpk, 0x6B, 2, 0xA, D_002B6D70, rpk->m_sprTbl[0x6B].m_unk48);
+            sprSaveColor(rpk, 0x6C);
+            func_0018D7EC(rpk, 0x6C, 2, 0xA, D_002B6D70, rpk->m_sprTbl[0x6C].m_unk48);
+            sprSaveColor(rpk, 0x6D);
+            func_0018D7EC(rpk, 0x6D, 2, 0xA, D_002B6D70, rpk->m_sprTbl[0x6D].m_unk48);
+            sprSaveColor(rpk, 0x6E);
+            func_0018D7EC(rpk, 0x6E, 2, 0xA, D_002B6D70, rpk->m_sprTbl[0x6E].m_unk48);
+            sprSaveColor(rpk, 0x6F);
+            func_0018D7EC(rpk, 0x6F, 2, 0xA, D_002B6D70, rpk->m_sprTbl[0x6F].m_unk48);
+            sprSaveColor(rpk, 0x70);
+            func_0018D7EC(rpk, 0x70, 2, 0xA, D_002B6D70, rpk->m_sprTbl[0x70].m_unk48);
+            sprSaveColor(rpk, 0x71);
+            func_0018D7EC(rpk, 0x71, 2, 0xA, D_002B6D70, rpk->m_sprTbl[0x71].m_unk48);
+            self->m_unk2420 = 0;
+        }
+    }
+}
 
 INCLUDE_RODATA("asm/nonmatchings/unk/001B64C4", D_002FB188);
 

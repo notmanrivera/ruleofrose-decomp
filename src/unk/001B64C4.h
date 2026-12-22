@@ -39,7 +39,9 @@ struct MnuItemViewBase2 {
     int m_unk23E0;                      // +0x23DC
     int m_pad23E4[13];                  // +0x23E0..+0x2413
     int m_unk2418;                      // +0x2414
-    int m_pad241C[4];                   // +0x2418..+0x2427
+    int m_unk241C;                      // +0x2418
+    int m_unk2420;                      // +0x241C: 1 while the gun's round counters are lit
+    int m_pad2424[2];                   // +0x2420..+0x2427
     int m_item13;                       // +0x2428
     int m_item12;                       // +0x242C
     GamItemStock *m_slotPtrs[14];            // +0x2430..+0x2467
