@@ -1032,7 +1032,107 @@ extern "C" void func_001A7418(MnuSvld *arg0, int type)
 
 }
 
-INCLUDE_ASM("asm/nonmatchings/mnu/mnusvld", func_001A7498);
+extern "C" void func_0018D7EC(MnuRpk *, int, int, int, int *, int *);
+extern int D_002A60E8[];
+extern int D_002A60D8[];
+// Colours of one sprite.
+static inline void svldSprColor(MnuRpk *rpk, int no, int r, int g, int b, int a)
+{
+    rpk->m_sprTbl[no].m_rgba[0] = r;
+    rpk->m_sprTbl[no].m_rgba[1] = g;
+    rpk->m_sprTbl[no].m_rgba[2] = b;
+    rpk->m_sprTbl[no].m_rgba[3] = a;
+}
+
+// Colour fade of one sprite; 0 stops it.
+static inline void svldSprType(MnuRpk *rpk, int no, int type)
+{
+    rpk->m_sprTbl[no].m_type = type;
+}
+
+extern "C" void func_001A7498(MnuSvld *self, int slot, unsigned int mode)
+{
+    int i = 0;
+    int end;
+    if (slot == 0xC) {
+        end = 0xC;
+    } else {
+        i = slot;
+        end = i + 1;
+    }
+    switch (mode) {
+    case 0:
+        for (; i < end; i++) {
+            MnuRpk *rpk = &self->m_rpk;
+            svldSprColor(rpk, i + 0x11, 0x80, 0x80, 0x80, 0x28);
+            svldSprType(rpk, i + 0x11, 0);
+            svldSprColor(rpk, i + 0x1D, 0x80, 0x80, 0x80, 0x28);
+            svldSprType(rpk, i + 0x1D, 0);
+            svldSprColor(rpk, i + 0x29, 0x80, 0x80, 0x80, 0x28);
+            svldSprType(rpk, i + 0x29, 0);
+            svldSprColor(rpk, i + 5, 0x80, 0x80, 0x80, 0x28);
+            svldSprType(rpk, i + 5, 0);
+            func_0018C4D8(rpk, i + 0x11, 0);
+            rpk->setSprVis0C(i + 0x11, 1);
+        }
+        break;
+    case 1:
+        for (; i < end; i++) {
+            MnuRpk *rpk = &self->m_rpk;
+            func_0018D7EC(rpk, i + 0x11, 0x100, 0x1E, D_002A60E8, D_002A60D8);
+            func_0018D7EC(rpk, i + 0x1D, 0x100, 0x1E, D_002A60E8, D_002A60D8);
+            func_0018D7EC(rpk, i + 0x29, 0x100, 0x1E, D_002A60E8, D_002A60D8);
+            func_0018D7EC(rpk, i + 5, 0x100, 0x1E, D_002A60E8, D_002A60D8);
+            func_0018C4D8(rpk, i + 0x11, 1);
+            rpk->setSprVis0C(i + 0x11, 1);
+        }
+        break;
+    case 2:
+        for (; i < end; i++) {
+            MnuRpk *rpk = &self->m_rpk;
+            svldSprColor(rpk, i + 0x11, 0x80, 0x80, 0x80, 0);
+            svldSprType(rpk, i + 0x11, 0);
+            svldSprColor(rpk, i + 0x1D, 0x80, 0x80, 0x80, 0);
+            svldSprType(rpk, i + 0x1D, 0);
+            svldSprColor(rpk, i + 0x29, 0x80, 0x80, 0x80, 0);
+            svldSprType(rpk, i + 0x29, 0);
+            svldSprColor(rpk, i + 5, 0x80, 0x80, 0x80, 0);
+            svldSprType(rpk, i + 5, 0);
+            func_0018C4D8(rpk, i + 0x11, 0);
+            rpk->setSprVis0C(i + 0x11, 1);
+        }
+        break;
+    case 3: {
+        func_001A7498(self, 0xC, 0U);
+        MnuRpk *rpk = &self->m_rpk;
+        svldSprColor(rpk, 0x3A, 0x10, 0x10, 0x10, 0x80);
+        svldSprColor(rpk, 0x3B, 0x10, 0x10, 0x10, 0x80);
+        svldSprColor(rpk, 0x35, 0x10, 0x10, 0x10, 0x80);
+        svldSprColor(rpk, 0x46, 0x10, 0x10, 0x10, 0x80);
+        svldSprColor(rpk, 0x47, 0x10, 0x10, 0x10, 0x80);
+        svldSprColor(rpk, 0x48, 0x10, 0x10, 0x10, 0x80);
+        svldSprColor(rpk, 0x40, 0x10, 0x10, 0x10, 0x80);
+        svldSprColor(rpk, 0x41, 0x10, 0x10, 0x10, 0x80);
+        svldSprColor(rpk, 0x42, 0x10, 0x10, 0x10, 0x80);
+        svldSprColor(rpk, 0x43, 0x10, 0x10, 0x10, 0x80);
+        break;
+    }
+    case 4: {
+        MnuRpk *rpk = &self->m_rpk;
+        svldSprColor(rpk, 0x3A, 0x80, 0x80, 0x80, 0x80);
+        svldSprColor(rpk, 0x3B, 0x80, 0x80, 0x80, 0x80);
+        svldSprColor(rpk, 0x35, 0x80, 0x80, 0x80, 0x80);
+        svldSprColor(rpk, 0x46, 0x80, 0x80, 0x80, 0x80);
+        svldSprColor(rpk, 0x47, 0x80, 0x80, 0x80, 0x80);
+        svldSprColor(rpk, 0x48, 0x80, 0x80, 0x80, 0x80);
+        svldSprColor(rpk, 0x40, 0x60, 0x60, 0x60, 0x60);
+        svldSprColor(rpk, 0x41, 0x60, 0x60, 0x60, 0x60);
+        svldSprColor(rpk, 0x42, 0x60, 0x60, 0x60, 0x60);
+        svldSprColor(rpk, 0x43, 0x60, 0x60, 0x60, 0x60);
+        break;
+    }
+    }
+}
 
 extern "C" void *func_001A7B90(void *arg0, const unsigned char *arg1)
 {
@@ -1637,9 +1737,8 @@ extern "C" int func_001A8B7C(MnuSvld *arg0)
 
 // NON_MATCHING: 62/79 differ, 1 reloc differs (size 0x13C, game 0x140), 11 edits
 #ifdef NON_MATCHING
-extern "C" int func_001A8D44(MnuSvld *obj, int arg1)
+extern "C" int func_001A8D44(MnuSvld *arg0, int arg1)
 {
-    register MnuSvld *arg0 PS2_REG("$18") = obj;
     int ret = 0;
 
     switch (arg0->m_subStep) {
@@ -1648,9 +1747,8 @@ extern "C" int func_001A8D44(MnuSvld *obj, int arg1)
         arg0->m_cursor[5] = 0;
         arg0->m_subStep = 0xD;
         func_0018C4D8(rpk, 0x45, 0);
-        register int one PS2_REG("$17") = 1;
-        rpk->setSprVis0C(0x45, one);
-        rpk->setSprVis10(0x45, one);
+        rpk->setSprVis0C(0x45, 1);
+        rpk->setSprVis10(0x45, 1);
         break;
     }
     case 1:
@@ -1682,106 +1780,101 @@ INCLUDE_ASM("asm/nonmatchings/mnu/mnusvld", func_001A8D44);
 #endif
 
 // NON_MATCHING: 106/108 differ, 2 relocs differ (size 0x1B0, game 0x258), 96 edits
-#ifdef NON_MATCHING
 extern "C" int func_001A90DC(MnuSvld *, int);
 extern "C" int func_001A90E4(MnuSvld *, int);
-extern "C" int func_001A8E84(MnuSvld *arg0, const BedPad *arg1, unsigned short arg2)
+extern "C" int func_001A8E84(MnuSvld *self, const BedPad *pad)
 {
+    int menu = 8;                       // the 9 x 4 grid's cursor
     int dirty = 0;
     int ret = 0;
 
-    switch (arg0->m_subStep) {
+    switch (self->m_subStep) {
     case 0:
-        arg0->m_cursor[8] = 0;
-        arg0->m_subStep = 0xD;
+        self->m_cursor[menu] = 0;
+        self->m_subStep = 0xD;
         dirty = 1;
         break;
     case 1:
+    case 13:
         break;
     }
 
-    int cur = arg0->m_cursor[8];
-    if (arg0->m_unk24EC == 0) {
-        unsigned int trig = arg1->m_trigger;
-        if ((trig >> 0xE) & 1) {
+    int cursor = self->m_cursor[menu];
+    if (self->m_unk24EC == 0) {
+        unsigned int trig = pad->m_trigger;
+        if ((trig >> 14) & 1) {
             dirty |= 2;
-            arg0->m_unk24EC = 1;
-        } else {
-            int rep = arg1->m_dpadRepeat;
-            if (rep & 0x10) {
-                dirty |= 1;
-                if (cur > 0) {
-                    arg0->m_cursor[8] = cur - 1;
-                } else {
-                    arg0->m_cursor[8] = arg0->m_max[8] - 1;
-                }
-            } else if (rep & 0x40) {
-                dirty |= 1;
-                if (cur < arg0->m_max[8] - 1) {
-                    arg0->m_cursor[8] = cur + 1;
-                } else {
-                    arg0->m_cursor[8] = 0;
-                }
-            } else if (rep & 0x80) {
-                dirty |= 1;
-                if (cur < 9) {
-                    arg0->m_cursor[8] = (arg0->m_max[8] + cur) - 9;
-                } else {
-                    arg0->m_cursor[8] = cur - 9;
-                }
-            } else if (rep & 0x20) {
-                int max = arg0->m_max[8];
-                dirty |= 1;
-                if (cur < max - 9) {
-                    arg0->m_cursor[8] = cur + 9;
-                } else {
-                    arg0->m_cursor[8] = 9 - (max - cur);
-                }
+            self->m_unk24EC = 1;
+        } else if (pad->m_dpadRepeat & 0x10) {
+            dirty |= 1;
+            if (cursor > 0) {
+                self->m_cursor[menu] = cursor - 1;
             } else {
-                ret = ((trig >> 0xD) & 1) != 0;
+                self->m_cursor[menu] = self->m_max[menu] - 1;
             }
+        } else if (pad->m_dpadRepeat & 0x40) {
+            dirty |= 1;
+            if (cursor < self->m_max[menu] - 1) {
+                self->m_cursor[menu] = cursor + 1;
+            } else {
+                self->m_cursor[menu] = 0;
+            }
+        } else if (pad->m_dpadRepeat & 0x80) {
+            dirty |= 1;
+            if (cursor < 9) {
+                self->m_cursor[menu] = self->m_max[menu] + cursor - 9;
+            } else {
+                self->m_cursor[menu] = cursor - 9;
+            }
+        } else if (pad->m_dpadRepeat & 0x20) {
+            dirty |= 1;
+            if (cursor < self->m_max[menu] - 9) {
+                self->m_cursor[menu] = cursor + 9;
+            } else {
+                self->m_cursor[menu] = 9 - (self->m_max[menu] - cursor);
+            }
+        } else if ((trig >> 13) & 1) {
+            ret = 1;
         }
     }
 
-    switch (arg0->m_unk24EC) {
-    case 1: {
-        int v = arg0->m_unk24F4;
-        if (v == 2) {
-            if (func_001A90DC(arg0, arg0->m_cursor[8]) == 0) {
-                arg0->m_unk24EC = v;
-                arg0->m_unk24F4 = 0;
+    switch (self->m_unk24EC) {
+    case 0:
+        break;
+    case 1:
+        if (self->m_unk24F4 == 2) {
+            if (func_001A90DC(self, self->m_cursor[menu]) == 0) {
+                self->m_unk24EC = 2;
+                self->m_unk24F4 = 0;
             } else {
-                arg0->m_unk24F4 = 1;
-                arg0->m_unk24EC = 0;
+                self->m_unk24F4 = 1;
+                self->m_unk24EC = 0;
             }
         }
         break;
-    }
-    case 2: {
-        int r = func_001A90E4(arg0, arg0->m_cursor[8]);
-        if (r == 1) {
-            arg0->m_unk24F4 = r;
-            arg0->m_unk24EC = 0;
+    case 2:
+        if (func_001A90E4(self, self->m_cursor[menu]) == 1) {
+            self->m_unk24F4 = 1;
+            self->m_unk24EC = 0;
         }
         break;
     }
-    }
-
     if (dirty != 0 && (dirty & 7) && (dirty & 1)) {
-        int i = 0;
-        while (i < 2) {
-            i++;
+        // What the two loops did was compiled out; only the counting is left.
+        int x = 0;
+        for (int i = 0; i < 2; i++) {
+            if (self->m_isLoad == 1) {
+                x += 4;
+            }
         }
-        int j = 0;
-        while (j < 2) {
-            j++;
+        for (int j = 0; j < 2; j++) {
+            if (self->m_isLoad == 1) {
+                x += 4;
+            }
         }
     }
     return ret;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/mnu/mnusvld", func_001A8E84);
-#endif
 
 extern "C" int func_001A90DC(MnuSvld *, int)
 {
