@@ -201,6 +201,11 @@ class Walker:
         self._children(inner, {"ns": ctx["ns"], "rec": rec if not ctx["skip"] else None, "skip": skip})
 
 
+# Compile a copy: clang can map a stale version of a just-edited file from
+# Docker Desktop's bind mount (see host_check.check).
+COPY = "W=$(mktemp -d) && cp -r /work/src /work/include $W && ln -s /work/build $W/build && cd $W/src"
+
+
 def in_image(script, image="ror-host"):
     """Run a shell script in the image, the repo at /work (as host_check)."""
     import match  # noqa: E402  (docker's path)
@@ -216,7 +221,7 @@ def dump_asts(files, jobs=8):
     """clang++'s JSON AST of each file into build/layout_check/ast/."""
     (OUT / "ast").mkdir(parents=True, exist_ok=True)
     names = " ".join(f"{f}.cpp" for f in files)
-    script = (f"cd /work/src && printf '%s\\n' {names} | xargs -P {jobs} -I{{}} sh -c "
+    script = (f"{COPY} && printf '%s\\n' {names} | xargs -P {jobs} -I{{}} sh -c "
               f"'clang++ {FLAGS} -Xclang -ast-dump=json \"$1\" > "
               f"/work/build/layout_check/ast/$(echo \"$1\" | sed \"s|/|_|g; s|\\.cpp$||\").json 2>/dev/null; true' _ {{}}")
     r = in_image(script)
@@ -332,7 +337,7 @@ def compile_checks(groups, ps2=False, show=False, jobs=8):
     comps = {"ee-gcc": PS2_CC} if ps2 else {t: c + (" -ferror-limit=0" if t == "clang" else "")
                                               for t, c in COMPILERS.items()}
     runs = "; ".join(f'printf "@@@ %s {t}\\n" "$1"; {c} {"" if ps2 else FLAGS} "$1" 2>&1' for t, c in comps.items())
-    script = (f"cd /work/src && printf '%s\\n' {names} | xargs -P {jobs} -I{{}} sh -c "
+    script = (f"{COPY} && printf '%s\\n' {names} | xargs -P {jobs} -I{{}} sh -c "
               f"'out=$({runs}); printf \"%s\\n\" \"$out\" > \"$1.out\"' _ {{}}; cat ../build/layout_check/*{suffix}.check.cpp.out")
     r = in_image(script, "ror-build" if ps2 else "ror-host")
     res = {tu: {t: {} for t in comps} for tu in groups}

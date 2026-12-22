@@ -268,6 +268,30 @@ def host_check_fatal_is_never_better():
 
 
 @case
+def host_check_compiles_a_copy_of_the_sources():
+    # 2026-12-21: clang mapped a stale magscene.h from Docker's bind mount and
+    # reported a member that had just been added as missing
+    import host_check as hc
+    import layout_check as lc
+    from types import SimpleNamespace
+    seen = []
+
+    def run(args, **kw):
+        seen.append(args[-1])
+        return SimpleNamespace(returncode=0, stderr="", stdout="@@@ a/b.cpp gcc 0\n@@@ a/b.cpp clang 0\n")
+
+    keep = hc.subprocess
+    hc.subprocess = SimpleNamespace(run=run)
+    try:
+        assert hc.check(["a/b"]) == {"a/b": {"gcc": [], "clang": []}}
+    finally:
+        hc.subprocess = keep
+    for script in (seen[0], lc.COPY):
+        assert "cp -r /work/src /work/include $W" in script and "cd $W/src" in script, script
+        assert "cd /work/src" not in script, script
+
+
+@case
 def includers_see_angle_and_local_includes():
     import includers_check as ic
     assert ic.INCLUDE.findall('#include <sdk/string.h>\n# include "sndman.h"\n') == ["sdk/string.h", "sndman.h"]

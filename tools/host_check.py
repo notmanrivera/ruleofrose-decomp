@@ -52,12 +52,15 @@ def check(files, jobs=8):
     """{file: {compiler: [error lines]}} from one container. Each compile
     writes its output and exit code to a file of its own (parallel jobs
     never interleave). A compiler that fails without an "error:" line, or a
-    result that is missing, is a failure of the check itself, never a pass."""
+    result that is missing, is a failure of the check itself, never a pass.
+    The sources are copied into the container first: clang maps its files, and
+    Docker Desktop can serve a mapped file from the bind mount as it was before
+    the last edit (seen 2026-12-21, a new header member "missing" for clang only)."""
     names = " ".join(f"{f}.cpp" for f in files)
     runs = "; ".join(f'out=$({cmd} {COMMON} "$1" 2>&1); rc=$?; '
                      f'printf "@@@ %s {tag} %s\\n%s\\n" "$1" "$rc" "$out" > "$T/$(echo "$1" | tr / _).{tag}"'
                      for tag, cmd in COMPILERS.items())
-    script = (f"set -e; T=$(mktemp -d); export T; cd /work/src && printf '%s\\n' {names} "
+    script = (f"set -e; T=$(mktemp -d); export T; W=$(mktemp -d); cp -r /work/src /work/include $W; cd $W/src && printf '%s\\n' {names} "
               f"| xargs -P {jobs} -I{{}} sh -c '{runs}' _ {{}}; cat $T/*")
     r = subprocess.run([match.docker(), "run", "--rm", "--platform", "linux/amd64", "-v", f"{ROOT}:/work",
                         IMAGE, "sh", "-c", script], capture_output=True, text=True)
