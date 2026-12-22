@@ -290,9 +290,9 @@ extern "C" void init__24MagLifeBwnCtrlModeFollowR14MagLifeBwnCtrl(MagLifeBwnCtrl
     }
 }
 
+float vecDistXZ(const float *, const float *);
 // NON_MATCHING: 106/259 differ, 6 relocs differ (size 0x40C, game 0x408), 56 edits
 #ifdef NON_MATCHING
-float vecDistXZ(const float *, const float *);
 extern "C" int func_0017E0A8(SctLayer *, const float *, const float *, float);
 extern "C" void func_00127558(MagLifeBwnCtrlModeFollow *, MagLifeBwnCtrl *);
 extern "C" void live__24MagLifeBwnCtrlModeFollowR14MagLifeBwnCtrl(MagLifeBwnCtrlModeFollow *arg0, MagLifeBwnCtrl *arg1)
@@ -401,8 +401,13 @@ extern "C" void live__24MagLifeBwnCtrlModeFollowR14MagLifeBwnCtrl(MagLifeBwnCtrl
 INCLUDE_ASM("asm/nonmatchings/mag/maglifebwnctrl", live__24MagLifeBwnCtrlModeFollowR14MagLifeBwnCtrl);
 #endif
 
-// NON_MATCHING: 11/327 differ, 11 edits
-#ifdef NON_MATCHING
+static inline void subVec(DogVector &a, const DogVector &b)
+{
+    a.m_x -= b.m_x;
+    a.m_y -= b.m_y;
+    a.m_z -= b.m_z;
+    a.m_w = 1.0f;
+}
 extern "C" void func_00127558(MagLifeBwnCtrlModeFollow *arg0, MagLifeBwnCtrl *arg1)
 {
     MagLifeBwn *bwn = arg1->m_bwn;
@@ -433,10 +438,7 @@ extern "C" void func_00127558(MagLifeBwnCtrlModeFollow *arg0, MagLifeBwnCtrl *ar
         DogVector bwnPos;
         arg1->m_bwn->func_00119F88(&bwnPos);
         float dist = vecDistXZ(&bwnPos.m_x, &targetPos.m_x);
-        targetPos.m_x -= bwnPos.m_x;
-        targetPos.m_w = 1.0f;
-        targetPos.m_z -= bwnPos.m_z;
-        targetPos.m_y -= bwnPos.m_y;
+        subVec(targetPos, bwnPos);
         float diff = vecYaw(&targetPos.m_x) - arg1->m_bwn->func_00119FB0();
         if (diff < -DOG_PI) {
             diff += DOG_PI2;
@@ -499,9 +501,6 @@ extern "C" void func_00127558(MagLifeBwnCtrlModeFollow *arg0, MagLifeBwnCtrl *ar
         }
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/mag/maglifebwnctrl", func_00127558);
-#endif
 
 extern "C" void init__22MagLifeBwnCtrlModeStayR14MagLifeBwnCtrl(MagLifeBwnCtrlMode *arg0, MagLifeBwnCtrl *arg1)
 {
