@@ -105,12 +105,12 @@ not), `align` (the function matches, only the `.rodata` alignment differs),
 Never push. Never commit `asm/`, `build/`, `disc/` or `.s` files.
 
 <!-- techniques:begin (tools/techniques.py --refresh-docs) -->
-### Last 14 days, all files (360 matches; regenerated nightly):
-- statement order (62): e.g. "early <= 0.0f check, evaluate func_0010A650 before DogVector(0,0,-1,1), use set(0,0,0)"
-- loop shape (61): e.g. "the slot search is a for loop that tests i == 0x40 first and"
-- width / type (56): e.g. "two things were left. (1) The end block writes the rpk pointer"
-- inline helper (46): e.g. "ternary clamps, 2147483520.0f rand divisor, sys pointer and getCamera() for separate %hi/%lo"
-- switch shape (25): e.g. "switch for {0,0x1C,0x32,0x33} guard, case 8 first in case 4, cursor/result/subStep order for cross-jumping"
-- register hint (23): e.g. "reused the matched packet store order with the ST register layout and primitive"
-Still blocking: sched 132, regs 47, size 20, bnel 15.
+### Last 14 days, all files (218 matches; regenerated nightly):
+- inline helper (50): e.g. "the closing setText call written in both arms (cross-jump merges it); indices passed to inlines"
+- loop shape (40): e.g. "a plain for loop with break after the store; return there loses the rotated first load."
+- statement order (24): e.g. "statement-order hill climbing (build/try/climb.py) on an order-only draft"
+- switch shape (20): e.g. "the two-slope case adds in two steps (y = ...; y += ...;)."
+- register hint (17): e.g. "without its two PS2_REG pins the draft matches as it was."
+- locals / temps (16): e.g. "two separate hasDamageFlag() calls joined by && and ||, not flag copies in locals."
+Still blocking: sched 98, regs 47, size 26, bnel 18.
 <!-- techniques:end -->
