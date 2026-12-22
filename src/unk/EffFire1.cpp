@@ -47,6 +47,14 @@ struct EffSpawnParam {
 extern "C" int func_001726B4();
 extern "C" int func_001727EC();
 
+struct EffFire1Quad {
+    EffVec4A8 m_v[4];
+} __attribute__((aligned(16)));   // the game's tables of this type start at multiples of 16
+void effApplyAmbient(float *);          // unk/Eff0.cpp
+float effVecLength3(const float *);     // unk/EffBreath2Prim.cpp
+extern "C" void *func_0021DB18(void *, const EffMat4 *, int, const EffVec4A8 *,
+                               const EffVec4A8 *, const EffVec4A8 *, const unsigned char *);
+
 static inline EffVec4A8 MakeEffVec4A8(float x, float y, float z, float w)
 {
     EffVec4A8 r;
@@ -146,7 +154,54 @@ extern "C" int liveExec__8EffDust2(EffDust2 *self)
     return 1;
 }
 
-INCLUDE_ASM("asm/nonmatchings/unk/EffFire1", func_00170624);
+extern "C" int func_00170624(EffDust2 *arg0, int arg1)
+{
+    EffMat4 mat;
+    EffVec4A8 vec;
+    EffDust2PrimArg param;
+    arg0->m_unk84 += 3;
+    float t = effRand() * 0.125f / 255.0f + (arg0->m_unk84 & 7) * 0.125f;
+    func_00237340(mat.m);
+    vec.x = effRand() * 6.2831852f / 255.0f - 3.1415926f;
+    vec.y = effRand() * 6.2831852f / 255.0f;
+    vec.z = vec.w = 0.0f;
+    func_002378B0(mat.m, mat.m, &vec.x);
+    vec.x = vec.y = vec.z = arg0->m_unk40 + (arg0->m_unk60 - arg0->m_unk40) * t * effRand() / 255.0f;
+    vec.w = 1.0f;
+    func_00237A40(mat.m, mat.m, &vec.x);
+    func_00237408(&vec.x, &arg0->m_vel.x, &arg0->m_pos.x);
+    vec.w = 1.0f;
+    func_00237360(&vec.x, &vec.x, t);
+    func_002373D8(&vec.x, &arg0->m_pos.x, &vec.x);
+    param.m_kind = 0x13;
+    param.m_delay = arg1;
+    param.m_pos.x = vec.x + mat.m[2][0];
+    param.m_pos.y = vec.y + mat.m[2][1];
+    param.m_pos.z = vec.z + mat.m[2][2];
+    param.m_color = arg0->m_color;
+    param.m_size = arg0->m_unk80;
+    // The matrix is done: its first rows hold the two directions.
+    func_00237408(mat.m[0], &arg0->m_vel.x, &arg0->m_pos.x);
+    t = effVecLength3(mat.m[0]);
+    func_002375D8(mat.m[0], mat.m[0]);
+    mat.m[0][3] = 1.0f;
+    vec.x = param.m_pos.x;
+    vec.y = param.m_pos.y;
+    vec.z = param.m_pos.z;
+    func_00237408(mat.m[1], &vec.x, &arg0->m_pos.x);
+    func_00237360(mat.m[1], mat.m[1], 1.0f / t);
+    mat.m[1][3] = 1.0f;
+    t = func_00237580(mat.m[0], mat.m[1]);
+    float k = 0.0f;
+    if (!(1.0f < t)) {
+        k = 1.0f;
+        if (!(t < 0.0f)) {
+            k = 1.0f - t;
+        }
+    }
+    param.m_color.w *= k * (1.0f - 0.2f) + 0.2f;
+    return func_00176CC8(D_00298E08->getEffMan(), &param);
+}
 
 extern "C" int init__12EffDust2PrimP7Eff0Arg(EffDust2Prim *arg0, EffDust2PrimArg *arg1)
 {
@@ -174,7 +229,34 @@ extern "C" int liveExec__12EffDust2Prim(EffDust2Prim *arg0)
     return temp_v0 < 0x96;
 }
 
-INCLUDE_ASM("asm/nonmatchings/unk/EffFire1", EffDust2Prim__vfunc_08);
+extern "C" void EffDust2Prim__vfunc_08(EffDust2Prim *arg0, EffRenderParam *arg1, I3dRenderNode *arg2, unsigned long long *arg3)
+{
+    unsigned long long *packet = func_0021B5A0(func_0021B550_i32(arg3, 0x42, 0x48), arg1->m_unk08);
+    packet = func_0021B4F8(packet, func_0021B260(arg2, 0));
+    I3dRenderStage *stage = arg1->m_unk08;
+    EffVec4A8 v = { 0.0f, 0.0f, 1.0f, 1.0f };
+    packet = func_0021E488(func_0021E5A0(packet, stage, 1), &v.x);
+    EffMat4 mat;
+    func_00237340(mat.m);
+    func_00237848(mat.m, mat.m, arg0->m_age * 0.06f * 3.1415926f / 180.0f);
+    DogEntityEx *cam = &D_00298E08->m_camera;
+    cam->transform();
+    func_002377D0(mat.m, mat.m, cam->m_mat);
+    {
+        register float r PS2_REG("$f1") = arg0->m_size;
+        EffVec4A8 scale = { r, r, 1.0f, 1.0f };
+        v = scale;
+    }
+    func_00237A40(mat.m, mat.m, &v.x);
+    v = arg0->m_color;
+    float fade[6] = { 0.0f, 0.8f, 1.0f, 0.8f, 0.0f, 0.0f };
+    int no = arg0->m_age / 30;
+    v.w *= fade[no] + (fade[no + 1] - fade[no]) * (arg0->m_age % 30) / 30.0f;
+    if (arg0->m_age & 4) {
+        v.w *= 0.9f;
+    }
+    func_0021E688(func_0021E690(func_0021E428(packet, mat.m), (const u_long128 *)&arg0->m_pos, (const u_long128 *)&v));
+}
 
 extern "C" void updateZDepth__12EffDust2Prim(EffDust2Prim *arg0)
 {
@@ -198,6 +280,10 @@ extern "C" int init__8EffFire1P7Eff0Arg(EffFire1 *arg0, EffFire1Arg *arg1)
     arg0->m_tick = rnd;
     return 1;
 }
+
+INCLUDE_RODATA("asm/nonmatchings/unk/EffFire1", D_002F23B8);
+INCLUDE_RODATA("asm/nonmatchings/unk/EffFire1", D_002F23C8);
+INCLUDE_RODATA("asm/nonmatchings/unk/EffFire1", D_002F23E0);
 
 extern int D_002F23E0;
 extern "C" int liveExec__8EffFire1(EffFire1 *arg0)
@@ -230,7 +316,59 @@ extern "C" int liveExec__8EffFire1(EffFire1 *arg0)
     return 1;
 }
 
-INCLUDE_ASM("asm/nonmatchings/unk/EffFire1", EffFire1__vfunc_08);
+extern "C" void func_0016FC74(float *arg0);
+extern "C" unsigned long long *EffFire1__vfunc_08(EffFire1 *arg0, EffRenderParam *arg1, I3dRenderNode *arg2, unsigned long long *arg3)
+{
+    if ((arg0->m_flags & 0xC) == 4) {
+        return arg3;
+    }
+    arg3 = func_0021B5A0(arg3, arg1->m_unk08);
+    arg3 = func_0021E5A0(arg3, arg1->m_unk08, 1);
+    struct { float u0, v0, u1, v1; } uv;
+    EffVec4A8 color = { 1.0f, 1.0f, 1.0f, 1.0f };
+    if (arg0->m_flags & 8) {
+        color.w = arg0->m_fade / 5.0f;
+    }
+    arg3 = func_0021B550_i32(arg3, 0x42, 0x44);
+    arg3 = func_0021B4F8(arg3, func_0021B260(arg2, 0));
+    DogEntityEx *cam = &D_00298E08->m_camera;
+    cam->transform();
+    EffMat4 mat;
+    mat = *(EffMat4 *)cam->m_mat;
+    EffVec4A8 scale = { 5.0f, 10.0f, 1.0f, 1.0f };
+    func_0016FC74(mat.m[0]);
+    func_00237A40(mat.m, mat.m, &scale.x);
+    *(EffVec4A8 *)mat.m[3] = arg0->m_pos;
+    mat.m[3][1] += -5.0f;
+    arg3 = func_0021E428(arg3, mat.m);
+    unsigned int idx = (arg0->m_tick / 6) & 7;
+    unsigned int row = idx / 4;
+    unsigned int col = idx - row * 4;
+    uv.u0 = (float)(int)col * 0.25f;
+    uv.v0 = (float)(int)row * 0.5f;
+    uv.u1 = uv.u0 + 0.25f;
+    uv.v1 = uv.v0 + 0.5f;
+    arg3 = func_0021E488(arg3, &uv.u0);
+    arg3 = func_0021E690(arg3, (const u_long128 *)mat.m[3], (const u_long128 *)&color);
+    arg3 = func_0021B550_i32(arg3, 0x42, 0x48);
+    arg3 = func_0021B4F8(arg3, func_0021B260(arg2, 1));
+    mat = *(EffMat4 *)cam->m_mat;
+    scale.x = scale.y = 100.0f;
+    EffVec4A8 eye = *(EffVec4A8 *)mat.m[3];
+    func_00237A40(mat.m, mat.m, &scale.x);
+    *(EffVec4A8 *)mat.m[3] = arg0->m_pos;
+    mat.m[3][1] += -1.9999999f;
+    func_0016FF78(mat.m[3], mat.m[3], &eye.x, arg0->m_scale + 10.0f);
+    arg3 = func_0021E428(arg3, mat.m);
+    uv.u0 = uv.v0 = 0.0f;
+    uv.u1 = uv.v1 = 1.0f;
+    arg3 = func_0021E488(arg3, &uv.u0);
+    color.x = arg0->m_color.x;
+    color.y = arg0->m_color.y;
+    color.z = arg0->m_color.z;
+    color.w *= arg0->m_color.w * (arg0->m_intensity * 0.15f + 0.85f);
+    return func_0021E688(func_0021E690(arg3, (const u_long128 *)mat.m[3], (const u_long128 *)&color));
+}
 
 extern "C" void updateZDepth__8EffFire1(EffFire1 *arg0)
 {
@@ -277,20 +415,6 @@ extern "C" int init__10EffFire1ExP7Eff0Arg(EffFire1Ex *arg0, EffFire1ExArg *arg1
     *(int *)&arg0->m_scale = 0;
     return 1;
 }
-
-INCLUDE_RODATA("asm/nonmatchings/unk/EffFire1", D_002F2390);
-
-INCLUDE_RODATA("asm/nonmatchings/unk/EffFire1", D_002F23A0);
-
-INCLUDE_RODATA("asm/nonmatchings/unk/EffFire1", D_002F23B8);
-
-INCLUDE_RODATA("asm/nonmatchings/unk/EffFire1", D_002F23C8);
-
-INCLUDE_RODATA("asm/nonmatchings/unk/EffFire1", D_002F23E0);
-
-INCLUDE_RODATA("asm/nonmatchings/unk/EffFire1", D_002F23F0);
-
-INCLUDE_RODATA("asm/nonmatchings/unk/EffFire1", D_002F2400);
 
 #include "dog/dogactor.h"
 
@@ -377,6 +501,10 @@ extern "C" void updateZDepth__8EffFire2(EffFire2 *arg0)
     arg0->m_zDepth = func_0016FF18(&D_00298E08->m_camera, arg0->m_mat.m[3]);
 }
 
+INCLUDE_RODATA("asm/nonmatchings/unk/EffFire1", D_002F2438);
+INCLUDE_RODATA("asm/nonmatchings/unk/EffFire1", D_002F2448);
+INCLUDE_RODATA("asm/nonmatchings/unk/EffFire1", D_002F2458);
+
 extern "C" int init__7EffFog1P7Eff0Arg(EffFog1 *arg0, EffFog1Arg *arg1)
 {
     if (!init__4Eff0P7Eff0Arg(arg0, arg1)) {
@@ -409,7 +537,39 @@ extern "C" int liveExec__7EffFog1(EffFog1 *arg0)
     return 1;
 }
 
-INCLUDE_ASM("asm/nonmatchings/unk/EffFire1", EffFog1__vfunc_08);
+extern "C" void EffFog1__vfunc_08(EffFog1 *arg0, EffRenderParam *arg1, I3dRenderNode *arg2, unsigned long long *arg3)
+{
+    unsigned long long *packet = func_0021B5A0(func_0021B550_i32(arg3, 0x42, 0x44), arg1->m_unk08);
+    packet = func_0021B4F8(packet, func_0021B260(arg2, 0));
+    DogEntityEx *cam = &D_00298E08->m_camera;
+    cam->transform();
+    EffMat4 mat = *(EffMat4 *)cam->m_mat;
+    arg0->m_pos.x += mat.m[0][0] * arg0->m_unk64;
+    arg0->m_pos.z += mat.m[0][2] * arg0->m_unk64;
+    func_00237A40(mat.m, mat.m, &arg0->m_sizeX);
+    *(EffVec4A8 *)mat.m[3] = arg0->m_pos;
+    float fade[10] = { 0.0f, 0.0f, 0.5f, 1.0f, 0.6f, 1.0f, 0.6f, 1.0f, 0.5f, 0.0f };
+    EffFire1Quad colors = {
+        { { 1.0f, 1.0f, 1.0f, 1.0f }, { 1.0f, 1.0f, 1.0f, 1.0f },
+          { 1.0f, 1.0f, 1.0f, 1.0f }, { 1.0f, 1.0f, 1.0f, 1.0f } }
+    };
+    func_0016AE00((EffVec3 *)&colors.m_v[0], arg0->m_zDepth);
+    effApplyAmbient(&colors.m_v[0].x);
+    colors.m_v[1] = colors.m_v[2] = colors.m_v[3] = colors.m_v[0];
+    int no2 = (arg0->m_tick + 45) % 540 / 60;
+    colors.m_v[2].w = colors.m_v[0].w = (fade[no2] + (fade[no2 + 1] - fade[no2]) * ((arg0->m_tick + 45) % 60) / 60.0f) * arg0->m_unk60;
+    int no = arg0->m_tick % 540 / 60;
+    colors.m_v[3].w = colors.m_v[1].w = (fade[no] + (fade[no + 1] - fade[no]) * (arg0->m_tick % 60) / 60.0f) * arg0->m_unk60;
+    EffFire1Quad positions = {
+        { { -0.5f, -0.5f, 0.0f, 1.0f }, { 0.5f, -0.5f, 0.0f, 1.0f },
+          { -0.5f, 0.5f, 0.0f, 1.0f }, { 0.5f, 0.5f, 0.0f, 1.0f } }
+    };
+    EffFire1Quad texCoords = {
+        { { 0.0f, 0.0f, 1.0f, 0.0f }, { 1.0f, 0.0f, 1.0f, 0.0f },
+          { 0.0f, 1.0f, 1.0f, 0.0f }, { 1.0f, 1.0f, 1.0f, 0.0f } }
+    };
+    func_0021DB18(packet, &mat, 4, texCoords.m_v, colors.m_v, positions.m_v, 0);
+}
 
 extern "C" void updateZDepth__7EffFog1(EffFog1 *arg0)
 {
@@ -459,11 +619,128 @@ extern "C" int EffFog2__vfunc_05(EffFog2 *arg0)
     return 1;
 }
 
+#ifdef NON_MATCHING
+extern "C" int EffFog2Prim__vfunc_02(EffFog2Prim *arg0, EffFog2PrimArg *arg1)
+{
+    if (!init__4Eff0P7Eff0Arg(arg0, arg1)) {
+        return 0;
+    }
+    arg0->m_size = effRand() * 40.0f / 255.0f + 60.0f;
+    float percent = 100.0f;
+    *(EffVec4 *)&arg0->m_color = arg1->m_color;
+    arg0->m_from = arg1->m_pos;
+    float dist = arg0->m_size * 0.2f + 15.0f;
+    float h = -arg0->m_from.y;
+    EffMat4 mat;
+    func_00237340(mat.m);
+    func_00237830(mat.m, mat.m, arg1->m_angle);
+    dist *= h;
+    dist /= percent;
+    arg0->m_to.x = arg0->m_from.x + mat.m[2][0] * dist;
+    arg0->m_to.y = -arg0->m_size * 0.4f;
+    arg0->m_to.z = arg0->m_from.z + mat.m[2][2] * dist;
+    h *= 150.0f;
+    h /= percent;
+    *(long64 *)&arg0->m_pos.x = *(long64 *)&arg0->m_from.x;
+    *(int *)&arg0->m_pos.z = *(int *)&arg0->m_from.z;
+    arg0->m_posW = 1.0f;
+    arg0->m_tick = 0;
+    arg0->m_moveFrames = (int)h;
+    mat.m[0][0] = arg0->m_to.x - arg0->m_from.x;
+    mat.m[0][1] = arg0->m_to.y - arg0->m_from.y;
+    mat.m[0][2] = arg0->m_to.z - arg0->m_from.z;
+    mat.m[0][3] = 1.0f;
+    arg0->m_speed = effVecLength3(mat.m[0]) / arg0->m_moveFrames;
+    mat.m[0][1] = 0.0f;
+    arg0->m_life = arg0->m_moveFrames + (int)((arg1->m_scale - effVecLength3(mat.m[0])) / arg0->m_speed);
+    return 1;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/unk/EffFire1", EffFog2Prim__vfunc_02);
+#endif
 
-INCLUDE_ASM("asm/nonmatchings/unk/EffFire1", EffFog2Prim__vfunc_05);
+extern "C" float cosf(float);
+extern "C" float sinf(float);
+extern "C" int EffFog2Prim__vfunc_05(EffFog2Prim *arg0)
+{
+    if (++arg0->m_tick >= arg0->m_life) {
+        return 0;
+    }
+    arg0->m_unk08 = arg0->m_unk0C;
+    switch (arg0->m_unk0C) {
+    case 0: {
+        EffVec4A8 from = { arg0->m_from.x, arg0->m_from.y, arg0->m_from.z, 1.0f };
+        EffVec4A8 to = { arg0->m_to.x, arg0->m_to.y, arg0->m_to.z, 1.0f };
+        float c = 1.0f - cosf(arg0->m_tick * 90.0f / arg0->m_moveFrames * 3.1415926f / 180.0f);
+        float s = sinf(arg0->m_tick * 90.0f / arg0->m_moveFrames * 3.1415926f / 180.0f);
+        EffVec3 d;
+        func_00237408(&d.x, &to.x, &from.x);
+        arg0->m_pos.x = arg0->m_from.x + d.x * c;
+        arg0->m_pos.y = arg0->m_from.y + d.y * s;
+        arg0->m_pos.z = arg0->m_from.z + d.z * c;
+        if (arg0->m_tick == arg0->m_moveFrames) {
+            d.y = 0.0f;
+            func_002375D8(&d.x, &d.x);
+            func_00237360(&d.x, &d.x, arg0->m_speed);
+            *(long64 *)&arg0->m_from.x = *(long64 *)&d.x;
+            *(int *)&arg0->m_from.z = *(int *)&d.z;
+            arg0->m_unk0C = 10;
+        }
+        break;
+    }
+    case 10:
+        arg0->m_pos.x += arg0->m_from.x;
+        arg0->m_pos.z += arg0->m_from.z;
+        break;
+    }
+    return 1;
+}
 
-INCLUDE_ASM("asm/nonmatchings/unk/EffFire1", EffFog2Prim__vfunc_08);
+extern "C" void EffFog2Prim__vfunc_08(EffFog2Prim *arg0, EffRenderParam *arg1, I3dRenderNode *arg2, unsigned long long *arg3)
+{
+    unsigned long long *packet = func_0021B5A0(func_0021B550_i32(arg3, 0x42, 0x44), arg1->m_unk08);
+    packet = func_0021B4F8(packet, func_0021B260(arg2, 0));
+    DogEntityEx *cam = &D_00298E08->m_camera;
+    cam->transform();
+    EffMat4 mat = *(EffMat4 *)cam->m_mat;
+    EffVec4A8 scale;
+    {
+        float r = arg0->m_size;
+        EffVec4A8 v = { r, r, 1.0f, 1.0f };
+        scale = v;
+    }
+    func_0016FD4C(mat.m, effWrapAngle((arg0->m_tick + arg0->m_moveFrames * 3) * 0.005235987f));
+    func_00237A40(mat.m, mat.m, &scale.x);
+    *(EffVec4A8 *)mat.m[3] = *(EffVec4A8 *)&arg0->m_pos;
+    EffFire1Quad colors;
+    colors.m_v[0] = arg0->m_color;
+    func_0016AE00((EffVec3 *)&colors.m_v[0], arg0->m_zDepth);
+    effApplyAmbient(&colors.m_v[0].x);
+    colors.m_v[1] = colors.m_v[2] = colors.m_v[3] = colors.m_v[0];
+    float alpha;
+    if (arg0->m_tick < 30) {
+        alpha = arg0->m_tick / 30.0f;
+    } else if (arg0->m_life - arg0->m_tick < 30) {
+        alpha = (arg0->m_life - arg0->m_tick) / 30.0f;
+    } else {
+        alpha = 1.0f;
+    }
+    for (int i = 0; i < 4; i++) {
+        int t = arg0->m_tick + i * 20;
+        float fade[5] = { 0.0f, 1.0f, 1.0f, 1.0f, 0.0f };
+        int no = t % 80 / 20;
+        colors.m_v[i].w *= (fade[no] + (fade[no + 1] - fade[no]) * (t % 20) / 20.0f) * alpha;
+    }
+    EffFire1Quad positions = {
+        { { -0.5f, -0.5f, 0.0f, 1.0f }, { 0.5f, -0.5f, 0.0f, 1.0f },
+          { -0.5f, 0.5f, 0.0f, 1.0f }, { 0.5f, 0.5f, 0.0f, 1.0f } }
+    };
+    EffFire1Quad texCoords = {
+        { { 0.0f, 0.0f, 1.0f, 0.0f }, { 1.0f, 0.0f, 1.0f, 0.0f },
+          { 0.0f, 1.0f, 1.0f, 0.0f }, { 1.0f, 1.0f, 1.0f, 0.0f } }
+    };
+    func_0021DB18(packet, &mat, 4, texCoords.m_v, colors.m_v, positions.m_v, 0);
+}
 
 extern "C" void updateZDepth__11EffFog2Prim(EffFog2Prim *arg0)
 {
@@ -478,26 +755,6 @@ extern "C" void func_00172678()
     MagScene *scene = &D_006FBD80;
     func_00176CC8(scene->getEffMan(), (Eff0Arg *)&param);
 }
-
-INCLUDE_RODATA("asm/nonmatchings/unk/EffFire1", D_002F2438);
-
-INCLUDE_RODATA("asm/nonmatchings/unk/EffFire1", D_002F2448);
-
-INCLUDE_RODATA("asm/nonmatchings/unk/EffFire1", D_002F2458);
-
-INCLUDE_RODATA("asm/nonmatchings/unk/EffFire1", D_002F2470);
-
-INCLUDE_RODATA("asm/nonmatchings/unk/EffFire1", D_002F24A0);
-
-INCLUDE_RODATA("asm/nonmatchings/unk/EffFire1", D_002F24E0);
-
-INCLUDE_RODATA("asm/nonmatchings/unk/EffFire1", D_002F2520);
-
-INCLUDE_RODATA("asm/nonmatchings/unk/EffFire1", D_002F2560);
-
-INCLUDE_RODATA("asm/nonmatchings/unk/EffFire1", D_002F2580);
-
-INCLUDE_RODATA("asm/nonmatchings/unk/EffFire1", D_002F25C0);
 
 // NON_MATCHING: 26/67 differ, 2 relocs differ, 17 edits
 #ifdef NON_MATCHING

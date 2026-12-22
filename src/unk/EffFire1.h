@@ -24,7 +24,7 @@ struct EffDust2 : public Eff0 {
     float m_velW;                       // +0x5C
     float m_unk60;                      // +0x60
     unsigned char m_pad64[0xC];         // +0x64..+0x6F
-    EffVec4 m_color;                    // +0x70..+0x7F
+    EffVec4A8 m_color;                  // +0x70..+0x7F
     float m_unk80;                      // +0x80
     short m_unk84;                      // +0x84
     short m_pad86;                      // +0x86
@@ -34,8 +34,9 @@ struct EffDust2 : public Eff0 {
 struct EffDust2PrimArg : public Eff0Arg {
     EffVec3 m_pos;                      // +0x10..+0x1B
     float m_size;                       // +0x1C
-    EffVec4 m_color;                    // +0x20..+0x2F
-}; // size 0x30
+    EffVec4A8 m_color;                  // +0x20..+0x2F
+    unsigned char m_pad30[0x50];        // +0x30..+0x7F: every caller's block is 0x80 bytes
+}; // size 0x80
 
 struct EffDust2Prim : public Eff0 {
     unsigned char m_pad24[0xC];         // +0x24..+0x2F
@@ -43,9 +44,9 @@ struct EffDust2Prim : public Eff0 {
     float m_posW;                       // +0x3C
     float m_size;                       // +0x40
     unsigned char m_pad44[0xC];         // +0x44..+0x4F
-    EffVec4 m_color;                    // +0x50..+0x5F
+    EffVec4A8 m_color;                  // +0x50..+0x5F
     int m_age;                          // +0x60
-}; // size 0x64
+}; // size 0x68
 
 struct EffFire1Arg : public Eff0Arg {
     float m_x;                          // +0x10
@@ -131,10 +132,21 @@ struct EffFog2 : public Eff0 {
     EffVec4 m_color;                    // +0x40..+0x4F
 }; // size 0x50
 
+typedef EffVec3 EffVec3A8 __attribute__((aligned(8)));
+
 struct EffFog2Prim : public Eff0 {
     unsigned char m_pad24[0xC];         // +0x24..+0x2F
-    EffVec4 m_pos;                      // +0x30..+0x3F
-}; // size 0x40
+    EffVec3A8 m_pos;                    // +0x30..+0x3B
+    float m_posW;                       // +0x3C
+    EffVec3A8 m_from;                                     // +0x40..+0x4B: where it starts; its drift per tick once m_unk0C is 10
+    EffVec3 m_to;                       // +0x4C..+0x57
+    float m_size;                       // +0x58
+    float m_speed;                      // +0x5C
+    EffVec4A8 m_color;                  // +0x60..+0x6F
+    int m_tick;                         // +0x70
+    int m_moveFrames;                   // +0x74: ticks to go from m_from to m_to
+    int m_life;                         // +0x78
+}; // size 0x7C
 
 struct EffFog3 : public Eff0 {
     unsigned int m_tick;                // +0x24
@@ -144,7 +156,7 @@ struct EffFog3 : public Eff0 {
 }; // size 0x2C
 
 typedef char EffDust2_size_check[sizeof(EffDust2) == 0xB8 ? 1 : -1];
-typedef char EffDust2Prim_size_check[sizeof(EffDust2Prim) == 0x64 ? 1 : -1];
+typedef char EffDust2Prim_size_check[sizeof(EffDust2Prim) == 0x68 ? 1 : -1];
 typedef char EffFire1_size_check[sizeof(EffFire1) == 0x60 ? 1 : -1];
 typedef char EffFire1Ex_size_check[sizeof(EffFire1Ex) == 0x88 ? 1 : -1];
 typedef char EffFire2_size_check[sizeof(EffFire2) == 0x70 ? 1 : -1];
