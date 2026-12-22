@@ -14,7 +14,8 @@ extern int D_002B8870;
 
 extern "C" void func_0018F0EC(MnuRpk *, int, int, int);
 extern "C" int func_001B070C(MnuItemView *, int, int);
-extern "C" int c64_func_001AF5E0(MnuItemView *) ASM_NOTHROW asm("func_001AF5E0");
+struct MnuItem;
+extern "C" void func_001AF5E0(MnuItem *) ASM_NOTHROW;
 extern "C" void func_0018F41C(MnuRpk *, int, int);
 extern "C" int func_0018C4D8(MnuRpk *, int, int);
 extern "C" int func_001B64C4(MnuItemView *arg0, const BedPad *arg1) {
@@ -115,7 +116,7 @@ extern "C" int func_001B64C4(MnuItemView *arg0, const BedPad *arg1) {
             }
             func_001C8214(&D_007812C0, *indexPtr);
         }
-        c64_func_001AF5E0(arg0);
+        func_001AF5E0((MnuItem *)arg0);
 block_35:
         arg0->m_subState = 0xCU;
         break;
