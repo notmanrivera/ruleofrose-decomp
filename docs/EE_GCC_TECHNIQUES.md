@@ -450,6 +450,41 @@ Second round, same day (GamMan aligned to 64, then the drafts it moved):
 - Case order in the source decides the order of the blocks.
 - A wrong last digit of a double shows in .rodata: write `n * PI / 8.0`.
 
+### Ninth round (2026-12-22, coordinator): the item, title and option menus
+
+- **Constant index at the top.** `int page = 5;` beside `int result = 0;`, used
+  only as `self->m_cursor[page]`, keeps `li` + `addu` (func_001AB04C); folded
+  indexes never do.
+- **`int &value = cursor[n];`** keeps the element's address in its own register
+  (`addiu a1,a1,8; lw 0(a1)`); `cursor[n]` folds it into the offset. One
+  reference per switch arm (func_001AC5B0).
+- **What -Os gcse shares and what it does not.** It replaces an address only if
+  exactly one earlier computation reaches the use. When the game computes
+  `self + 0x7D0` or a `%hi` again after a switch, one arm computed it too:
+  write `&self->m_rpk` afresh in that arm instead of using the shared variable.
+  Code hoisting then puts the new copy before the next switch if every path
+  needs it (func_001ABB58: 142 -> 0 with four such uses).
+- **`ASM_NOTHROW` is for functions of the same file.** On an external function
+  it is wrong and turns `bnel`/`beql` with a slot stolen from the target into
+  `bnez`/`beqz` (func_001A98FC, func_001B099C). If a draft matches with
+  `-DNON_MATCHING` and not without it, look here first: the macro is empty there.
+- **Use the class's inline test.** `D_007812C0.chkSysFlg2(0x400)` fills the
+  delay slot from the branch target, the open-coded mask from the fall-through
+  (func_001AC5B0's last two instructions).
+- **strcpy of a literal** is expanded inline; passed through an inline
+  function's `const char *` parameter it stays a call.
+- **Dead tests leave constants behind.** `if (x == three || x == four) {}` with
+  both constants in locals gives the two `li` in the prologue. A dead
+  assignment under a long `||` loses its last test and keeps the operands of
+  the one before (func_001B113C).
+- **`do { ... } while (0)`** round a function's tail makes loop.c hoist its
+  constants and `%hi`s before an earlier `if` (func_001B1CD4).
+- **A store repeated in both arms** keeps the branches; one store of a ternary
+  becomes `movn`/`movz` (func_001B5C20).
+- **Data after a jump table** that starts on 16 needs its line in
+  `config/rodata_align_manual.tsv`, and a new `configure.py` run.
+- `nds.sh`-style diffs hide `bnez` against `bnel`: end with `match.py`.
+
 ## What closed each blocker kind (commit log, 2026-11-24 to 12-13)
 
 Compiled by a read-only Sonnet pass over the `Technique:` (889) and
