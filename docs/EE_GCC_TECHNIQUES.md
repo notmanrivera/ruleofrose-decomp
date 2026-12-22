@@ -418,6 +418,35 @@ Second round, same day (GamMan aligned to 64, then the drafts it moved):
 - Empty loops of two are unrolled away; they survive when their body held a
   condition that was compiled out.
 - `bool empty() const` gives a branch-likely that `size() != 0` does not.
+
+### Eighth round (2026-12-22, coordinator; the item menu, unk/001A6830)
+
+- **Which argument move goes first.** Between moves of equal priority the
+  scheduler takes the one with more dependents in its basic block: the call,
+  every later call (it clobbers the register), the next insn that sets the
+  register again (the count ends there) and the closing jump. Then source
+  order. So `a2 = v0` goes before `a1 = 0x49` only when enough calls follow
+  before the block ends. Count them in the `.sched2` dump before trying
+  variants; what the source cannot change may need a pin.
+- **`&arg0->m_rpk[0]` or a local `rpk`?** Passing the address in every arm
+  makes gcse hoist it (a fresh `addiu` before the branch) and puts its move
+  first; a shared local is propagated from the previous block. func_001B4488
+  went from 117 differing instructions to 13 with this alone, func_001B05EC
+  and func_001AFF5C closed with it.
+- Hoisted expressions come out in the order they first appear in the
+  *function*: declare the pointer after the table read in the first arm.
+- Large drafts: compare first with the saved registers masked. The swaps of a
+  1500-instruction function vanished when the last structural
+  differences were fixed.
+- A helper that calls and then sets the flag, used in both arms of an `if`,
+  is merged by cross-jump with a fresh `li 1` after the join.
+- An inline `(pad, mask)` test keeps `x & 0x10 || x & 0x40` as two tests; the
+  bare expression folds them into one mask.
+- `itemSprXyz(rpk, no, p.x, p.y, p.z)` loads the three values, then stores; a
+  pointer argument interleaves loads and stores.
+- `&m_cursor[0]` kept in a register comes from `int list = 0;` as the index.
+- `case 1: frames = 10;` (repeating the initial value) gives the switch tree
+  its third test; a loop counter shared by two loops sits at function scope.
 - Case order in the source decides the order of the blocks.
 - A wrong last digit of a double shows in .rodata: write `n * PI / 8.0`.
 

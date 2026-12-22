@@ -134,7 +134,7 @@ extern "C" int func_001B2F64(MnuItem *, const BedPad *);
 extern "C" int func_001B3534(MnuItem *, const BedPad *);
 extern "C" int func_001B3E20(MnuItem *);
 extern "C" int func_001B3E28(MnuItem *, const BedPad *);
-extern "C" void func_001B4488(MnuItem *);
+extern "C" int func_001B4488(MnuItem *, const BedPad *);
 extern "C" int func_001B5C20(MnuItem *);
 struct MnuItemView;   // unk/001B64C4.h: the same menu, as the item view sees it
 extern "C" int func_001B64C4(MnuItemView *, const BedPad *);
@@ -191,6 +191,8 @@ struct ObjAD72C {
     ~ObjAD72C() asm("func_001AD72C");
 };
 extern int D_007A3210;
+extern int D_007A3294;
+extern int *D_002999D0;
 // declarations from the code that moved to mnu/mnusvld (0x1A6830-0x1A90EC):
 static inline int *sysFlags_F130()
 {
@@ -3821,7 +3823,7 @@ extern "C" int func_001B1BA0(MnuItem *arg0, const BedPad *arg1)
         func_001B3E28(arg0, arg1);
         break;
     case 4:
-        func_001B4488(arg0);
+        func_001B4488(arg0, arg1);
         break;
     case 5:
         if (func_001B5C20(arg0) == 1) {
@@ -4323,6 +4325,415 @@ extern "C" int func_001B3E28(MnuItem *arg0, const BedPad *arg1)
     return 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/unk/001A6830", func_001B4488);
+// Can the item in this slot be given to the dog now?
+static inline int itemDogReady(const MnuItem *it, int slot)
+{
+    int ok = 1;
+    if (((GamUnqC0_B0 *)it->m_slots[slot]->m_unq)->m_unkB4[2] == 3) {
+        ok = D_007A3294 == 1;
+    }
+    return ok;
+}
+
+extern "C" int func_001B4488(MnuItem *arg0, const BedPad *arg1)
+{
+    int dirty = 0;
+    int list = 0;
+    int item = 1;
+    int menu = 3;
+
+    switch (arg0->m_unk5C) {
+    case 0:
+        arg0->m_cursor[3] = 0;
+        /* fallthrough */
+    case 1:
+        arg0->m_unk5C = 6;
+        if (func_001B1B34(arg0, arg0->m_cursor[item]) == 0xA00) {
+            arg0->m_unk5C = 12;
+        } else {
+            MnuRpk *rpk = &arg0->m_rpk[0];
+            arg0->m_optSpr[0] = 0x21;
+            arg0->m_optSpr[1] = 0x1E;
+            arg0->m_optSpr[2] = 0x22;
+            arg0->m_optSpr[3] = 0x1F;
+            arg0->m_optSpr[4] = 0x20;
+            arg0->m_optSpr[5] = -1;
+            func_0018F0EC(rpk, 0x13, 1, -1);
+            func_0018F0EC(rpk, 0x14, 1, -1);
+            func_0018F0EC(rpk, 0x15, 1, -1);
+            func_0018F0EC(rpk, 0x16, 1, -1);
+            func_0018F0EC(rpk, 0x17, 1, -1);
+            func_0018F0EC(rpk, 0x18, 1, -1);
+            func_0018F0EC(rpk, 0x19, 1, -1);
+            func_0018F0EC(rpk, 0x1A, 1, -1);
+            func_0018F0EC(rpk, 0x1B, 1, -1);
+            func_0018F0EC(rpk, 0x1C, 1, -1);
+            func_0018F0EC(rpk, 0x1D, 1, -1);
+            if (arg0->m_cursor[list] == 3) {
+                func_0018F1F4(rpk, 0x1E, 1, 0xA, 0, -1, D_002999B0, D_002999C0);
+                func_0018F1F4(rpk, 0x22, 1, 0xA, 0, -1, D_002999B0, D_002999C0);
+                if (arg0->m_weaponIdx != arg0->m_cursor[item]) {
+                    func_0018F1F4(rpk, 0x21, 1, 0xA, 0, -1, D_002999B0, D_00299990);
+                } else {
+                    func_0018F1F4(rpk, 0x21, 1, 0xA, 0, -1, D_002999B0, D_002999C0);
+                }
+                func_0018F1F4(rpk, 0x20, 1, 0xA, 0, -1, D_002999B0, D_002999C0);
+                func_0018F1F4(rpk, 0x1F, 1, 0xA, 0, -1, D_002999B0, D_002999C0);
+            } else {
+                D_002999D0 = D_002999C0;
+                if (func_001B070C((MnuItemView *)arg0, arg0->m_cursor[item], 0x4000) == 1 && arg0->m_unk2470 == 0) {
+                    if (arg0->m_equipIdx != arg0->m_cursor[item]) {
+                        D_002999D0 = D_00299990;
+                    }
+                    if (((GamUnqC0_B0 *)arg0->m_slots[arg0->m_cursor[item]]->m_unq)->m_unkB4[2] == 3) {
+                        if (D_007A3294 != 1) {
+                            D_002999D0 = D_002999C0;
+                        }
+                    }
+                }
+                func_0018F1F4(&arg0->m_rpk[0], 0x1E, 1, 0xA, 0, -1, D_002999B0, D_002999D0);
+                if (func_001B070C((MnuItemView *)arg0, arg0->m_cursor[item], 0x10000) == 1 && D_007A3210 != 7) {
+                    D_002999D0 = D_002999C0;
+                    if (arg0->m_equipIdx != arg0->m_cursor[item]) {
+                        if (arg0->m_unk2470 == 0 && arg0->m_canDog == 1) {
+                            D_002999D0 = D_00299990;
+                        }
+                        func_0018F1F4(&arg0->m_rpk[0], 0x22, 1, 0xA, 0, -1, D_002999B0, D_002999D0);
+                    } else {
+                        if (arg0->m_unk2470 == 0 && arg0->m_canDog == 1) {
+                            D_002999D0 = D_00299990;
+                        }
+                        arg0->m_optSpr[2] = 0x23;
+                        func_0018F1F4(&arg0->m_rpk[0], 0x23, 1, 0xA, 0, -1, D_002999B0, D_002999D0);
+                    }
+                } else {
+                    func_0018F1F4(&arg0->m_rpk[0], 0x22, 1, 0xA, 0, -1, D_002999B0, D_002999C0);
+                }
+                if (func_001B070C((MnuItemView *)arg0, arg0->m_cursor[item], 8) == 1) {
+                    D_002999D0 = D_002999C0;
+                    if (arg0->m_weaponIdx != arg0->m_cursor[item]) {
+                        if (arg0->m_unk2470 == 0 && arg0->m_canOpt2 == 1) {
+                            D_002999D0 = D_00299990;
+                        }
+                        func_0018F1F4(&arg0->m_rpk[0], 0x21, 1, 0xA, 0, -1, D_002999B0, D_002999D0);
+                    } else {
+                        if (arg0->m_unk2470 == 0 && arg0->m_canOpt2 == 1) {
+                            D_002999D0 = D_00299990;
+                        }
+                        arg0->m_optSpr[0] = 0x24;
+                        func_0018F1F4(&arg0->m_rpk[0], 0x24, 1, 0xA, 0, -1, D_002999B0, D_002999D0);
+                    }
+                } else {
+                    func_0018F1F4(&arg0->m_rpk[0], 0x21, 1, 0xA, 0, -1, D_002999B0, D_002999C0);
+                }
+                if (func_001B070C((MnuItemView *)arg0, arg0->m_cursor[item], 0x3000000) == 1 || func_001B070C((MnuItemView *)arg0, arg0->m_cursor[item], 0x1000000) == 1) {
+                    func_0018F1F4(&arg0->m_rpk[0], 0x20, 1, 0xA, 0, -1, D_002999B0, D_002999C0);
+                } else if (arg0->m_equipIdx != arg0->m_cursor[item] && arg0->m_weaponIdx != arg0->m_cursor[item]) {
+                    D_002999D0 = D_002999C0;
+                    if (arg0->m_equipIdx != arg0->m_cursor[item] && arg0->m_weaponIdx != arg0->m_cursor[item]) {
+                        D_002999D0 = D_00299990;
+                    }
+                    func_0018F1F4(&arg0->m_rpk[0], 0x20, 1, 0xA, 0, -1, D_002999B0, D_002999D0);
+                } else {
+                    func_0018F1F4(&arg0->m_rpk[0], 0x20, 1, 0xA, 0, -1, D_002999B0, D_002999C0);
+                }
+                func_0018F1F4(&arg0->m_rpk[0], 0x1F, 1, 0xA, 0, -1, D_002999B0, D_00299990);
+            }
+            dirty |= 1;
+        }
+        break;
+    case 6:
+        if (arg1->m_dpadRepeat & 0x10) {
+            if (arg0->m_cursor[menu] > 0) {
+                func_0018C4D8(&arg0->m_rpk[0], arg0->m_optSpr[arg0->m_cursor[menu]], 0);
+            }
+        }
+        if (arg1->m_dpadRepeat & 0x40) {
+            if (arg0->m_optSpr[arg0->m_cursor[menu] + 1] != -1) {
+                func_0018C4D8(&arg0->m_rpk[0], arg0->m_optSpr[arg0->m_cursor[menu]], 0);
+            }
+        }
+        if (arg1->m_dpadRepeat & 0x10) {
+            if (arg0->m_cursor[menu] > 0) {
+                arg0->m_cursor[menu]--;
+                dirty |= 1;
+                func_0017F8FC(&D_007B2580, 1);
+            }
+        }
+        if (arg1->m_dpadRepeat & 0x40) {
+            if (arg0->m_optSpr[arg0->m_cursor[menu] + 1] != -1) {
+                arg0->m_cursor[menu]++;
+                dirty |= 1;
+                func_0017F8FC(&D_007B2580, 1);
+            }
+        }
+        if ((unsigned short)((arg1->m_trigger >> 14) & 1)) {
+            switch (arg0->m_optSpr[arg0->m_cursor[3]]) {
+            case 0x21:
+            case 0x24:
+                if (arg0->m_unk2470 == 1 || arg0->m_canOpt2 != 1) {
+                    func_0017F8FC(&D_007B2580, 3);
+                } else if (arg0->m_cursor[list] == 2) {
+                    if (func_001B070C((MnuItemView *)arg0, arg0->m_cursor[item], 8) == 1) {
+                        MnuRpk *rpk = &arg0->m_rpk[0];
+                        if (arg0->m_weaponIdx != arg0->m_cursor[item]) {
+                            func_0017F8FC(&D_007B2580, 4);
+                            dirty |= 0x20;
+                            arg0->m_weaponIdx = arg0->m_cursor[item];
+                            arg0->m_weaponId = func_001B1B34(arg0, arg0->m_weaponIdx);
+                            func_001C9784(&D_007812C0, func_001B1B34(arg0, arg0->m_weaponIdx));
+                            func_0018F41C(rpk, arg0->m_optSpr[0], 6);
+                            arg0->m_optSpr[0] = 0x24;
+                            func_0018F1F4(rpk, 0x24, 1, 0xA, 3, -1, D_002999B0, D_00299990);
+                            if (func_001B070C((MnuItemView *)arg0, arg0->m_cursor[item], 0x3000000) != 1 && func_001B070C((MnuItemView *)arg0, arg0->m_cursor[item], 0x1000000) != 1 && arg0->m_equipIdx != arg0->m_cursor[item]) {
+                                func_0018D7EC(rpk, 0x20, 4, 0xA, D_002999B0, D_002999C0);
+                            }
+                        } else {
+                            func_0017F8FC(&D_007B2580, 0xF);
+                            func_001C9784(&D_007812C0, 0xA00);
+                            arg0->m_weaponIdx = -1;
+                            func_0018F41C(rpk, arg0->m_optSpr[0], 6);
+                            arg0->m_optSpr[0] = 0x21;
+                            func_0018F1F4(rpk, 0x21, 1, 0xA, 3, -1, D_002999B0, D_00299990);
+                            arg0->m_weaponId = 0xA00;
+                            dirty |= 0x80;
+                            if (func_001B070C((MnuItemView *)arg0, arg0->m_cursor[item], 0x3000000) != 1 && func_001B070C((MnuItemView *)arg0, arg0->m_cursor[item], 0x1000000) != 1 && arg0->m_equipIdx != arg0->m_cursor[item]) {
+                                func_0018D7EC(rpk, 0x20, 4, 0xA, D_002999B0, D_00299990);
+                            }
+                        }
+                    } else {
+                        func_0017F8FC(&D_007B2580, 3);
+                    }
+                }
+                break;
+            case 0x1E:
+                if (arg0->m_unk2470 != 1 && arg0->m_cursor[list] != 3 && arg0->m_equipIdx != arg0->m_cursor[item]
+                    && func_001B070C((MnuItemView *)arg0, arg0->m_cursor[item], 0x4000) == 1) {
+                    if (itemDogReady(arg0, arg0->m_cursor[item]) == 1) {
+                        int ok = 0;
+                        if ((func_001B1B34(arg0, arg0->m_cursor[item]) != 0xA3F && func_001B1B34(arg0, arg0->m_cursor[item]) != 0xA42) || func_001C8604(&D_007812C0, 0) != 0) {
+                            ok = 1;
+                        }
+                        if (ok == 1) {
+                            arg0->m_unk5C = 13;
+                            dirty |= 2;
+                            func_0017F8FC(&D_007B2580, 4);
+                            func_0018F1F4(&arg0->m_rpk[0], 0x1E, 1, 0xA, 3, -1, D_002999B0, D_002999C0);
+                        } else {
+                            func_0017F8FC(&D_007B2580, 3);
+                        }
+                    } else {
+                        func_0017F8FC(&D_007B2580, 3);
+                    }
+                } else {
+                    func_0017F8FC(&D_007B2580, 3);
+                }
+                break;
+            case 0x22:
+            case 0x23:
+                if (arg0->m_unk2470 != 1 && arg0->m_canDog == 1 && arg0->m_cursor[list] != 3
+                    && func_001B070C((MnuItemView *)arg0, arg0->m_cursor[item], 0x10000) == 1 && D_007812C0.m_chapter != 7) {
+                    if (arg0->m_equipIdx != arg0->m_cursor[item]) {
+                        MnuRpk *rpk = &arg0->m_rpk[0];
+                        dirty |= 0x10;
+                        arg0->m_equipIdx = arg0->m_cursor[item];
+                        func_001C7A4C(&D_007812C0, arg0->m_slots[arg0->m_equipIdx]->m_uid);
+                        func_0017F8FC(&D_007B2580, 4);
+                        func_0018F41C(rpk, arg0->m_optSpr[2], 6);
+                        arg0->m_optSpr[2] = 0x23;
+                        func_0018F1F4(rpk, 0x23, 1, 0xA, 3, -1, D_002999B0, D_00299990);
+                        if (func_001B070C((MnuItemView *)arg0, arg0->m_cursor[item], 0x3000000) != 1 && func_001B070C((MnuItemView *)arg0, arg0->m_cursor[item], 0x1000000) != 1 && arg0->m_weaponIdx != arg0->m_cursor[item]) {
+                            func_0018D7EC(rpk, 0x20, 4, 0xA, D_002999B0, D_002999C0);
+                        }
+                        if (func_001B070C((MnuItemView *)arg0, arg0->m_cursor[item], 0x4000) == 1 && arg0->m_unk2470 == 0) {
+                            func_0018D7EC(rpk, 0x1E, 4, 0xA, D_002999B0, D_002999C0);
+                        }
+                    } else {
+                        func_001C7A4C(&D_007812C0, 0xA00);
+                        dirty |= 0x40;
+                        func_0017F8FC(&D_007B2580, 0xF);
+                        if (arg0->m_equipIdx == arg0->m_weaponIdx) {
+                            itemSprFrame(&arg0->m_rpk[0], 0x50, 1);
+                        } else {
+                            itemSprFrame(&arg0->m_rpk[0], 0x50, 0);
+                        }
+                        MnuRpk *rpk = &arg0->m_rpk[0];
+                        arg0->m_equipIdx = -1;
+                        func_0018F41C(rpk, arg0->m_optSpr[2], 6);
+                        arg0->m_optSpr[2] = 0x22;
+                        func_0018F1F4(rpk, 0x22, 1, 0xA, 3, -1, D_002999B0, D_00299990);
+                        if (func_001B070C((MnuItemView *)arg0, arg0->m_cursor[item], 0x3000000) != 1 && func_001B070C((MnuItemView *)arg0, arg0->m_cursor[item], 0x1000000) != 1 && arg0->m_weaponIdx != arg0->m_cursor[item]) {
+                            func_0018D7EC(rpk, 0x20, 4, 0xA, D_002999B0, D_00299990);
+                        }
+                        if (func_001B070C((MnuItemView *)arg0, arg0->m_cursor[item], 0x4000) == 1 && arg0->m_unk2470 == 0) {
+                            func_0018D7EC(rpk, 0x1E, 4, 0xA, D_002999B0, D_00299990);
+                        }
+                    }
+                } else {
+                    func_0017F8FC(&D_007B2580, 3);
+                }
+                break;
+            case 0x1F:
+                if (arg0->m_cursor[list] != 3) {
+                    arg0->m_unk5C = 15;
+                    dirty |= 2;
+                    func_0017F8FC(&D_007B2580, 4);
+                } else {
+                    func_0017F8FC(&D_007B2580, 3);
+                }
+                break;
+            case 0x20:
+                if (arg0->m_cursor[list] == 3 || func_001B070C((MnuItemView *)arg0, arg0->m_cursor[item], 0x3000000) == 1 || func_001B070C((MnuItemView *)arg0, arg0->m_cursor[item], 0x1000000) == 1) {
+                    func_0017F8FC(&D_007B2580, 3);
+                } else if (arg0->m_equipIdx != arg0->m_cursor[item] && arg0->m_weaponIdx != arg0->m_cursor[item]) {
+                    arg0->m_unk5C = 16;
+                    func_0017F8FC(&D_007B2580, 4);
+                } else if (arg0->m_cursor[item] != -1) {
+                    func_0017F8FC(&D_007B2580, 3);
+                }
+                break;
+            }
+        }
+        if ((padTriggerU(arg1) >> 13) & 1) {
+            arg0->m_unk5C = 12;
+            dirty |= 2;
+            func_0017F8FC(&D_007B2580, 2);
+        }
+        break;
+    case 12: {
+        MnuRpk *rpk = &arg0->m_rpk[0];
+        func_0018F41C(rpk, 0x13, 6);
+        func_0018F41C(rpk, 0x14, 6);
+        func_0018F41C(rpk, 0x15, 6);
+        func_0018F41C(rpk, 0x16, 6);
+        func_0018F41C(rpk, 0x17, 6);
+        func_0018F41C(rpk, 0x18, 6);
+        func_0018F41C(rpk, 0x19, 6);
+        func_0018F41C(rpk, 0x1A, 6);
+        func_0018F41C(rpk, 0x1B, 6);
+        func_0018F41C(rpk, 0x1C, 6);
+        func_0018F41C(rpk, 0x1D, 6);
+        func_0018F41C(rpk, arg0->m_optSpr[0], 6);
+        func_0018F41C(rpk, arg0->m_optSpr[1], 6);
+        func_0018F41C(rpk, arg0->m_optSpr[2], 6);
+        func_0018F41C(rpk, arg0->m_optSpr[3], 6);
+        func_0018F41C(rpk, arg0->m_optSpr[4], 6);
+        arg0->m_unk58 = arg0->m_prevState[arg0->m_unk58];
+        arg0->m_unk5C = 1;
+        break;
+    }
+    case 13: {
+        MnuRpk *rpk = &arg0->m_rpk[0];
+        func_0018F41C(rpk, 0x13, 6);
+        func_0018F41C(rpk, 0x14, 6);
+        func_0018F41C(rpk, 0x15, 6);
+        func_0018F41C(rpk, 0x16, 6);
+        func_0018F41C(rpk, 0x17, 6);
+        func_0018F41C(rpk, 0x18, 6);
+        func_0018F41C(rpk, 0x19, 6);
+        func_0018F41C(rpk, 0x1A, 6);
+        func_0018F41C(rpk, 0x1B, 6);
+        func_0018F41C(rpk, 0x1C, 6);
+        func_0018F41C(rpk, 0x1D, 6);
+        func_0018F41C(rpk, arg0->m_optSpr[0], 6);
+        func_0018F41C(rpk, arg0->m_optSpr[1], 6);
+        func_0018F41C(rpk, arg0->m_optSpr[2], 6);
+        func_0018F41C(rpk, arg0->m_optSpr[3], 6);
+        func_0018F41C(rpk, arg0->m_optSpr[4], 6);
+        arg0->m_unk5C = 14;
+    }
+        /* fallthrough */
+    case 14:
+        arg0->m_prevState[5] = 4;
+        arg0->m_unk58 = 5;
+        arg0->m_unk5C = 0;
+        break;
+    case 15:
+        arg0->m_rpk[0].setSprVis0C(arg0->m_optSpr[0], 0);
+        arg0->m_rpk[0].setSprVis0C(arg0->m_optSpr[1], 0);
+        arg0->m_rpk[0].setSprVis0C(arg0->m_optSpr[2], 0);
+        arg0->m_rpk[0].setSprVis0C(arg0->m_optSpr[3], 0);
+        arg0->m_rpk[0].setSprVis0C(arg0->m_optSpr[4], 0);
+        arg0->m_unk58 = 6;
+        arg0->m_prevState[6] = 4;
+        arg0->m_unk5C = 0;
+        break;
+    case 16:
+        arg0->m_rpk[0].setSprVis0C(arg0->m_optSpr[0], 0);
+        arg0->m_rpk[0].setSprVis0C(arg0->m_optSpr[1], 0);
+        arg0->m_rpk[0].setSprVis0C(arg0->m_optSpr[2], 0);
+        arg0->m_rpk[0].setSprVis0C(arg0->m_optSpr[3], 0);
+        arg0->m_rpk[0].setSprVis0C(arg0->m_optSpr[4], 0);
+        arg0->m_unk58 = 7;
+        arg0->m_prevState[7] = 4;
+        arg0->m_unk5C = 0;
+        break;
+    }
+
+    if (dirty != 0) {
+        if (dirty & 1) {
+            func_0018C4D8(&arg0->m_rpk[0], arg0->m_optSpr[arg0->m_cursor[menu]], 3);
+            arg0->m_rpk[0].setSprVis0C(arg0->m_optSpr[arg0->m_cursor[menu]], 1);
+        }
+        if (dirty & 0x10) {
+            MnuRpk *rpk = &arg0->m_rpk[0];
+            func_0018C448(rpk, 0x49, func_001AF4D0(arg0, arg0->m_slots[arg0->m_equipIdx]->m_uid));
+            rpk->m_sprTbl[0x49].m_iconId = func_001AF4FC(arg0, arg0->m_slots[arg0->m_equipIdx]->m_uid);
+            rpk->setSprVis0C(0x49, 1);
+            rpk->setSprVis10(0x49, 1);
+            func_0018F1F4(rpk, 0x49, 1, 6, 0, -1, D_002999B0, D_00299990);
+            if (arg0->m_equipIdx == arg0->m_weaponIdx) {
+                itemSprFrame(rpk, 0x50, 1);
+            } else {
+                itemSprFrame(rpk, 0x50, 0);
+            }
+            itemSprLayer(rpk, 0x4F, 2);
+            rpk->setSprVis10(0x4F, 1);
+            itemSprFrame(rpk, 0x4F, 1);
+            itemSprXyz(rpk, 0x4F, D_002B6E88[arg0->m_cursor[item] + 2].x, D_002B6E88[arg0->m_cursor[item] + 2].y,
+                       D_002B6E88[arg0->m_cursor[item] + 2].z);
+            itemSprRgba(rpk, 0x4F, 0x80, 0x80, 0x80, 0x80);
+        }
+        if (dirty & 0x40) {
+            MnuRpk *rpk = &arg0->m_rpk[0];
+            itemSprFrame(rpk, 0xA, 0);
+            func_0018F41C(rpk, 0x49, 6);
+            itemSprLayer(rpk, 0x4F, 2);
+            rpk->setSprVis10(0x4F, 0);
+            itemSprFrame(rpk, 0x4F, 1);
+            itemSprXyz(rpk, 0x4F, D_002B6E88[arg0->m_cursor[item] + 2].x, D_002B6E88[arg0->m_cursor[item] + 2].y,
+                       D_002B6E88[arg0->m_cursor[item] + 2].z);
+        }
+        if (dirty & 0x20) {
+            MnuRpk *rpk = &arg0->m_rpk[0];
+            func_0018C448(rpk, 0x4B, func_001AF4D0(arg0, func_001B1B34(arg0, arg0->m_weaponIdx)));
+            rpk->m_sprTbl[0x4B].m_iconId = func_001AF4FC(arg0, func_001B1B34(arg0, arg0->m_weaponIdx));
+            rpk->setSprVis0C(0x4B, 1);
+            rpk->setSprVis10(0x4B, 1);
+            func_0018F1F4(rpk, 0x4B, 1, 6, 0, -1, D_002999B0, D_00299990);
+            if (arg0->m_equipIdx == arg0->m_weaponIdx) {
+                itemSprFrame(rpk, 0x50, 3);
+            } else {
+                itemSprFrame(rpk, 0x50, 2);
+            }
+            itemSprLayer(rpk, 0x50, 2);
+            rpk->setSprVis10(0x50, 1);
+            itemSprXyz(rpk, 0x50, D_002B6E88[arg0->m_cursor[item] + 2].x, D_002B6E88[arg0->m_cursor[item] + 2].y,
+                       D_002B6E88[arg0->m_cursor[item] + 2].z);
+            itemSprRgba(rpk, 0x50, 0x80, 0x80, 0x80, 0x80);
+        }
+        if (dirty & 0x80) {
+            MnuRpk *rpk = &arg0->m_rpk[0];
+            itemSprFrame(rpk, 0xB, 0);
+            func_0018F41C(rpk, 0x4B, 6);
+            itemSprLayer(rpk, 0x50, 2);
+            rpk->setSprVis10(0x50, 0);
+            itemSprXyz(rpk, 0x50, D_002B6E88[arg0->m_cursor[item] + 2].x, D_002B6E88[arg0->m_cursor[item] + 2].y,
+                       D_002B6E88[arg0->m_cursor[item] + 2].z);
+        }
+    }
+
+    return 0;
+}
 
 INCLUDE_ASM("asm/nonmatchings/unk/001A6830", func_001B5C20);

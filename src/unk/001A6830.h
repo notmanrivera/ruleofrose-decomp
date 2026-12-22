@@ -173,7 +173,9 @@ struct MnuItem {
     unsigned char m_pad2494[0x08];      // +0x2494
     int m_unk249C;                      // +0x249C
     int m_unk24A0;                      // +0x24A0
-    unsigned char m_pad24A4[0x25C];     // +0x24A4
+    unsigned char m_pad24A4[0x240];     // +0x24A4
+    int m_optSpr[6];                    // +0x26E4: sprites of the options shown, -1 after the last
+    int m_unk26FC;                      // +0x26FC
     int m_winId;                        // +0x2700
 }; // size 0x2704
 
