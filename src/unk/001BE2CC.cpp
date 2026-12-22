@@ -1171,49 +1171,40 @@ extern "C" int func_001C0534(FntCanvas *arg0, unsigned int arg1)
 INCLUDE_ASM("asm/nonmatchings/unk/001BE2CC", func_001C0534);
 #endif
 
-#ifdef NON_MATCHING
 extern "C" void func_001DD1E8(GamTrgMan *);
 extern "C" void __9GamSndMan(GamSndMan *);
 
-static inline void TrgInit(GamTrgMan *t) { func_001DD1E8(t); }
-static inline void VtInit(GamMan *t) { *(void **)((char *)t + 0x22AB4) = (void *)&_vt$6GamMan; }
-static inline void RateInit(GamMan *t) { t->m_rate = 1; }
-static inline void RI(int *t) { *t = 1; }
-static inline void GamMapObjInit(unsigned char *obj)
+static inline void mapObjInit(unsigned char *obj)
 {
     *(int *)&obj[0x1C4] = 0;
     *(int *)&obj[0x1C8] = 0;
 }
 
-static inline void GamItemHaveInit(GamItemHave *have)
+static inline void itemHaveInit(GamItemHave *have, GamItem *buf, int max)
 {
-    have->m_begin = have->m_buf;
-    have->m_end = have->m_buf;
-    have->m_max = 12;
+    do { } while (0);   // something compiled out, as a release build's assert
+    have->m_begin = buf;
+    have->m_end = buf;
+    have->m_max = max;
 }
 
-extern "C" void func_001C05C0(GamMan *self)
+GamMan::GamMan()
+    : m_rate(1)
 {
-    int one = 1;
-    *(void **)((char *)self + 0x22AB4) = (void *)&_vt$6GamMan;
-    self->m_rate = one;
-    func_001DD1E8((GamTrgMan *)self->m_trg);
-    GamMapObjInit(self->m_mapObj);
-    __9GamSndMan((GamSndMan *)self->m_snd);
-    GamItemHaveInit(&self->m_itemHave);
-    self->m_itemStock.init();
-    self->m_unk1D240.init();
-    self->m_achrList.init();
-    self->m_fchrList.init();
-    self->m_vfchrList.init();
-    self->m_avfchrList.init();
-    self->m_unk1F880.init();
-    self->m_unk202C0.init();
-    self->m_unk20B00.init();
+    func_001DD1E8(reinterpret_cast<GamTrgMan *>(m_trg));
+    mapObjInit(m_mapObj);
+    __9GamSndMan(reinterpret_cast<GamSndMan *>(m_snd));
+    itemHaveInit(&m_itemHave, m_itemHave.m_buf, 12);
+    m_itemStock.init();
+    m_unk1D240.init();
+    m_achrList.init();
+    m_fchrList.init();
+    m_vfchrList.init();
+    m_avfchrList.init();
+    m_unk1F880.init();
+    m_unk202C0.init();
+    m_unk20B00.init();
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/unk/001BE2CC", func_001C05C0);
-#endif
 
 // GamMan's destructor (vtable slot 1), named through an asm label (GCC 2.96
 // cannot compile a definition whose name starts with _$_)

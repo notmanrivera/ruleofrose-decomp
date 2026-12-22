@@ -249,7 +249,7 @@ extern "C" void func_002041F8(int arg0, int arg1)
 {
     if (arg1 == 0xFFFF && arg0 == 1) __9BedMemory(&D_006E9800);
     if (arg1 == 0xFFFF && arg0 == 1) __9MagSystem(&D_006E9840);
-    if (arg1 == 0xFFFF && arg0 == 1) func_001C05C0(&D_007812C0);
+    if (arg1 == 0xFFFF && arg0 == 1) __6GamMan(&D_007812C0);
     if (arg1 == 0xFFFF && arg0 == 1) func_001E7094(&D_007A3D80);
     if (arg1 == 0xFFFF && arg0 == 1) func_0020E454(&D_007A4440);
     if (arg1 == 0xFFFF && arg0 == 1) __10EmyManager(&D_007B2140);

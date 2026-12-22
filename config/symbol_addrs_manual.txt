@@ -2082,3 +2082,5 @@ live__23MagLifeBwnCtrlModeWoundR14MagLifeBwnCtrl = 0x0012A2E8; // type:func size
 // name: Duet 2026-12 (slot 4 of CmnITask)
 exec__7TskTestiiPv = 0x001E7ED0; // type:func size:0x8
 exec__9TskLoggeriiPv = 0x001E7F18; // type:func size:0x10
+// name: constructor of GamMan (sets _vt$6GamMan); called by the static init in unk/002039A4
+__6GamMan = 0x001C05C0; // type:func size:0x6CC

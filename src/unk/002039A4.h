@@ -41,7 +41,7 @@ void __9MagSystem(MagSystem *);
 void __10EmyManager(void *);
 void func_0017F0D0(SndMan *);
 void func_001810F4(void *);
-void func_001C05C0(GamMan *);
+void __6GamMan(GamMan *);
 void func_001E7094(GamTaskMan *);
 void func_0020E454(void *);
 void EmyManager__vfunc_06(EmyManager *, int);

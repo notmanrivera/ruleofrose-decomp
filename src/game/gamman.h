@@ -10,7 +10,7 @@
 // offsets game/gamman.cpp or another file reads or writes with nothing to
 // name them; m_padXXXXX is everything nobody has been seen touching.
 // The containers (GamList, GamPool, GamItemHave) and their element types are
-// our names: their layout comes from GamMan's constructor (func_001C05C0),
+// our names: their layout comes from GamMan's constructor (__6GamMan),
 // which builds each one in line.
 #ifndef GAME_GAMMAN_H
 #define GAME_GAMMAN_H
@@ -321,6 +321,7 @@ public:
     unsigned char m_pad22AA8[0x8];
     int m_unk22AB0;                                 // +0x22AB0
 
+    GamMan();                                           // unk/001BE2CC.cpp
     virtual ~GamMan();                                  // vtable pointer: +0x22AB4
 
     // Names: Duet 2026-12 (unk/001D1BEC.cpp). detachActor (0x001D1BEC)

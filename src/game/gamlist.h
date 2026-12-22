@@ -1,7 +1,7 @@
 // game/gamlist.h: Fixed-pool intrusive doubly-linked list templates used by
 // GamMan (game/gamman.h) and ObjStat / GamTrgMan (game/gamtrg.h).
 //
-// Evidence: GamMan's constructor (func_001C05C0), ObjStat's constructor
+// Evidence: GamMan's constructor (__6GamMan), ObjStat's constructor
 // (func_001D87F4), GamTrgMan's constructor (func_001DD1E8), func_001DD414,
 // func_001DDF48, and every iteration/erase loop across game/gamman.cpp and
 // game/gamtrg.cpp.
