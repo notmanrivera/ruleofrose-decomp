@@ -2346,19 +2346,17 @@ static inline void stockSprText(MnuRpk *rpk, int no, char *text)
 }
 
 // NON_MATCHING: 80/123 differ, 1 reloc differs (size 0x1EC, game 0x220), 76 edits
-#ifdef NON_MATCHING
-inline int diaryDiv(int n,int d) { return n/d; }
-inline int diaryMod(int n,int d) { return n%d; }
-extern char D_006E9408[][4];
+struct MnuNumText {
+    char m_text[4];
+};
+extern MnuNumText D_006E9408[];
 
 extern "C" void func_0019DCBC(MnuStock *self, int spr, int buf, int idx)
 {
     if (idx >= self->m_listCount) {
-        D_006E9408[buf][2] = ' ';
-        D_006E9408[buf][1] = ' ';
-        D_006E9408[buf][0] = ' ';
-        D_006E9408[buf][3] = 0;
-        stockSprText(&self->m_rpk, spr, D_006E9408[buf]);
+        D_006E9408[buf].m_text[0] = D_006E9408[buf].m_text[1] = D_006E9408[buf].m_text[2] = ' ';
+        D_006E9408[buf].m_text[3] = 0;
+        stockSprText(&self->m_rpk, spr, D_006E9408[buf].m_text);
         return;
     }
     if (idx != 0) {
@@ -2372,34 +2370,35 @@ extern "C" void func_0019DCBC(MnuStock *self, int spr, int buf, int idx)
         }
         int high = num / 100;
         int rest = num % 100;
-        D_006E9408[buf][0] = 0;
-        D_006E9408[buf][1] = 0;
-        D_006E9408[buf][2] = 0;
-        D_006E9408[buf][3] = 0;
-        int ones = num % 10;
         int tens = rest / 10;
-        D_006E9408[buf][0] = ' ';
+        int ones = num % 10;
+        D_006E9408[buf].m_text[0] = 0;
+        D_006E9408[buf].m_text[1] = 0;
+        D_006E9408[buf].m_text[2] = 0;
+        D_006E9408[buf].m_text[3] = 0;
+        if (high == 0) { // both arms alike, as in the original
+            D_006E9408[buf].m_text[0] = ' ';
+        } else {
+            D_006E9408[buf].m_text[0] = ' ';
+        }
         if (tens == 0) {
             if (high == 0) {
-                D_006E9408[buf][0] = ' ';
+                D_006E9408[buf].m_text[0] = ' ';
                 if (ones == 0) {
-                    D_006E9408[buf][1] = ' ';
+                    D_006E9408[buf].m_text[1] = ' ';
                 } else {
-                    D_006E9408[buf][1] = ones + '0';
+                    D_006E9408[buf].m_text[1] = ones + '0';
                 }
             } else {
-                D_006E9408[buf][0] = '0';
+                D_006E9408[buf].m_text[0] = '0';
             }
         } else {
-            D_006E9408[buf][0] = tens + '0';
-            D_006E9408[buf][1] = ones + '0';
+            D_006E9408[buf].m_text[0] = tens + '0';
+            D_006E9408[buf].m_text[1] = ones + '0';
         }
-        stockSprText(&self->m_rpk, spr, D_006E9408[buf]);
+        stockSprText(&self->m_rpk, spr, D_006E9408[buf].m_text);
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/unk/MnuDiary", func_0019DCBC);
-#endif
 
 INCLUDE_RODATA("asm/nonmatchings/unk/MnuDiary", D_002F84A8);
 
