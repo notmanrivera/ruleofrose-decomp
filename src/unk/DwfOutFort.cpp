@@ -24,7 +24,7 @@ extern const int D_002F1158[];
 extern const int D_002F1160[];
 extern const int D_002F1170[];
 extern const int D_002F1180[];
-extern unsigned short D_007A34CC;
+extern int D_007A34CC;
 
 extern "C" float func_00167E38(EmyOut *);
 extern "C" void func_0016913C(EmyOut *);
@@ -331,7 +331,7 @@ void DwfOutIrritate::exit()
 extern "C" float func_00161DA8(DwfOutIrritate *self)
 {
     float base;
-    switch (D_007A34CC) {
+    switch (*(unsigned short *)&D_007A34CC) {
     case 0xA00:
         base = 50.0f;
         break;
