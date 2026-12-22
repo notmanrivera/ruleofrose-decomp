@@ -6,7 +6,7 @@ as NON_MATCHING with a `Blocker:` line; still not matched. Closest first: the
 top rows are for a stronger model, a second model family or the permuters.
 VU0/COP0 functions are in `notes/IMPOSSIBLE.md` instead.
 
-253 functions.
+252 functions.
 
 | edits | file | function | blocker | why here |
 |---:|---|---|---|---|
@@ -51,7 +51,6 @@ VU0/COP0 functions are in `notes/IMPOSSIBLE.md` instead.
 | 3 | `unk/TskDamage` | func_001FAE14 | regs: gcse hoists flags & 0x400 before beqz $v0, conflicting with damage < hp in $v0 and a | attempt.py: 4 tries without gain; skipped by 2 |
 | 3 | `unk/mnuBase` | func_00191DC8 | hi16: D_0029BB70[arg1] expands as macro lw before jal func_0018C4D8 with nop delay instead | attempt.py: 4 tries without gain; attempt.py: 4 tries without gain; skipped by 2; Sektor lead 160->120: build/perm_off/unk/mnuBase/func_00191DC8/out/output-120-1/source.c |
 | 4 | `game/gamtrg` | func_001D9908 | sched: 8/137 differ (4 edits, exact size 0x224); chained m_unk41C=m_unk418=1.0f and m_unk4 | attempt.py: 4 tries without gain; skipped by 2 |
-| 4 | `mag/maglifebwn` | func_00125368 | sched: four instructions differ in the first vector addition, with y and z loads and adds  | attempt.py: 4 tries without gain; skipped by 2 |
 | 4 | `mag/maglifetest` | MagLifeNoise__vfunc_06 | sched?: zero stores to param.unk08/0C scheduled after q stores | Sektor lead 80->20: build/perm_off/mag/maglifetest/MagLifeNoise__vfunc_06/out/output-20-1/source.c; Sektor lead 80->20: build/perm_off/mag/maglifetest/MagLifeNoise__vfunc_06/out/output-20-1/source.c |
 | 4 | `mnu/mnusvld` | func_001A6968 | regs?: t4/t5 swap between chapter<13 and hrs=99 | Blocker commit |
 | 4 | `mw/i3d` | func_00218638 | sched: the output-row counter initialization and buffer address setup are reversed | attempt.py: 8 tries |

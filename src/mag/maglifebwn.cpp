@@ -987,8 +987,6 @@ extern "C" int func_001252C4(MagLifeBwn *)
     return var_v0;
 }
 
-// NON_MATCHING: 4/219 differ, 4 edits
-#ifdef NON_MATCHING
 extern "C" void func_00125368(MagLifeBwn *arg0)
 {
     DogVector pos = arg0->m_actor->m_pos;
@@ -1024,8 +1022,8 @@ extern "C" void func_00125368(MagLifeBwn *arg0)
             break;
         }
         float dx = pOfs->m_x;
-        float dz = ofs.m_z;
         float dy = ofs.m_y;
+        float dz = ofs.m_z;
         float x = pos.m_x;
         float y = pos.m_y;
         float z = pos.m_z;
@@ -1078,9 +1076,6 @@ extern "C" void func_00125368(MagLifeBwn *arg0)
         ror_assert(D_002EB870, 0x767, D_002EBB70);
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/mag/maglifebwn", func_00125368);
-#endif
 
 extern "C" void setActor__10MagLifeBwnP8DogActorii(MagLifeBwn *self, DogActor *theActor, int theA, int theB)
 {
