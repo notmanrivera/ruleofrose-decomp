@@ -64,120 +64,69 @@ extern "C" void func_001A0950(MnuSub104 *arg0)
     }
 }
 
-// NON_MATCHING: 123/124 differ, 3 relocs differ (size 0x1F0, game 0x1E8), 106 edits
-#ifdef NON_MATCHING
-extern "C" void func_001A09B8(MnuSub104 *arg0, const char *arg1, int arg2)
+extern "C" void func_001A09B8(MnuSub104 *self, const char *text, int flags)
 {
-    const char *temp_s4;
-    int temp_v0_2;
-    int temp_v0_3;
-    int temp_v1_2;
-    int temp_v1_3;
-    int var_a1;
-    int var_a3;
-    int var_s3;
-    const char *var_s1;
-    signed char var_v0;
-    char *temp_v0;
-    unsigned char temp_a0;
-    unsigned char temp_v1;
-    void **lines;
+    int col = 0;
 
-    var_s1 = arg1;
-    var_s3 = 0;
-    if (arg0->m_open == 0) {
-        goto block_20;
+    if (self->m_open == 0) {
+        return;
     }
-    if (arg0->m_active == 1) {
-        goto block_20;
+    if (self->m_active == 1) {
+        return;
     }
-    arg0->m_unk74 = (int) ((arg2 >> 0x12) & 1);
-    arg0->m_unk68 = (int) ((arg2 >> 0x10) & 1);
-    arg0->m_active = 1;
-    arg0->m_result = -1;
-    arg0->m_unk6C = arg2;
-    arg0->m_lineNum = 0;
-    arg0->m_max[0] = 0;
-    var_v0 = *(const signed char *)var_s1;
-    if (var_v0 != 0x23) {
-        goto block_13;
+    self->m_unk68 = (flags >> 16) & 1;
+    self->m_unk74 = (flags >> 18) & 1;
+    self->m_active = 1;
+    self->m_result = -1;
+    self->m_unk6C = flags;
+    self->m_lineNum = 0;
+    self->m_max[0] = 0;
+    if (*text == '#') {
+        unsigned char no = text[1];
+        text += 2;
+        if ((unsigned int)(no - '0') < 10) {
+            self->m_cursor[0] = (char)no - '0';
+        }
     }
-    temp_v1 = (unsigned char)var_s1[1];
-    var_s1 += 2;
-    if ((unsigned int) (temp_v1 - 0x30) >= 0xAU) {
-        goto block_12;
+    for (;;) {
+        MnuSub104Menu &menu = *self;
+        if (*text == 0) {
+            break;
+        }
+        if (strncmp("#0#0", text, 4) == 0) {
+            ((char *)menu.m_lines[self->m_lineNum])[col] = 0;
+            self->m_lineNum++;
+            if (self->m_lineNum >= 32) {
+                break;
+            }
+            text += 4;
+            col = 0;
+            ((char *)menu.m_lines[self->m_lineNum])[0] = 0;
+        } else {
+            ((char *)menu.m_lines[self->m_lineNum])[col++] = *text++;
+            if (col >= 31) {
+                ((char *)menu.m_lines[self->m_lineNum])[col] = 0;
+                for (;;) {
+                    if (*text == 0) {
+                        goto done;
+                    }
+                    if (strncmp("#0#0", text, 4) == 0) {
+                        break;
+                    }
+                    text++;
+                }
+            }
+        }
     }
-    arg0->m_cursor[0] = (int) ((signed char) temp_v1 - 0x30);
-    goto block_12;
-block_5:
-    var_s1 += 4;
-    var_s3 = 0;
-    *(signed char *)lines[temp_v1_2] = 0;
-    goto block_12;
-block_6:
-    temp_a0 = (unsigned char) (*(const signed char *)(var_s1));
-    var_s1 += 1;
-    temp_v0 = (char *)lines[temp_v1_3] + var_s3;
-    var_s3 += 1;
-    (*(unsigned char *)(temp_v0)) = temp_a0;
-    if (var_s3 < 0x1F) {
-        goto block_12;
+done:
+    (*((char **)self->m_lines + self->m_lineNum))[col] = 0;
+    self->m_lineNum++;
+    int count = 0;
+    for (int i = 0; i < self->m_lineNum; i++) {
+        count += (self->m_unk6C >> i) & 1;
     }
-    *(int *)((char *)lines[arg0->m_lineNum] + var_s3) = 0;
-loop_8:
-    if ((*(const signed char *)(var_s1)) == 0) {
-        goto block_16;
-    }
-    if (strncmp(temp_s4, var_s1, 4) == 0) {
-        goto block_11;
-    }
-    var_s1 += 1;
-    goto loop_8;
-block_11:
-block_12:
-    var_v0 = (*(const signed char *)(var_s1));
-block_13:
-    // The game forms this as arg0 + 4 and reads the lines at +0x80 from it,
-    // as if m_cursor..m_lines were one 0x100-byte object after m_open.
-    lines = arg0->m_lines;
-    if (var_v0 == 0) {
-        goto block_16;
-    }
-    temp_s4 = "#0#0";
-    temp_v1_3 = arg0->m_lineNum;
-    if (strncmp(temp_s4, var_s1, 4) != 0) {
-        goto block_6;
-    }
-    *(int *)((char *)lines[temp_v1_3] + var_s3) = 0;
-    temp_v1_2 = arg0->m_lineNum + 1;
-    arg0->m_lineNum = temp_v1_2;
-    if (temp_v1_2 < 0x20) {
-        goto block_5;
-    }
-block_16:
-    var_a1 = 0;
-    var_a3 = 0;
-    *(int *)((char *)arg0->m_lines[arg0->m_lineNum] + var_s3) = 0;
-    temp_v0_2 = arg0->m_lineNum + 1;
-    arg0->m_lineNum = temp_v0_2;
-    if (temp_v0_2 <= 0) {
-        goto block_19;
-    }
-loop_18:
-    temp_v0_3 = arg0->m_unk6C >> var_a1;
-    var_a1 += 1;
-    var_a3 += temp_v0_3 & 1;
-    if (var_a1 < temp_v0_2) {
-        goto loop_18;
-    }
-block_19:
-    arg0->m_max[0] = var_a3;
-block_20:
-    return;
+    self->m_max[0] = count;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/mnu/mnudlg", func_001A09B8);
-#endif
 
 extern "C" int func_001A0BA0(MnuSub104 *arg0)
 {
@@ -489,28 +438,27 @@ extern "C" void func_001A1514(MnuMcd *arg0, unsigned char *buf)
     }
 }
 
-// NON_MATCHING: 43/53 differ (size 0xD4, game 0xDC), 18 edits
-#ifdef NON_MATCHING
-extern "C" int func_001A1574(MnuMcd *arg0, unsigned char *buf)
+extern "C" int func_001A1574(MnuMcd *, unsigned char *buf)
 {
-    (void)arg0;
     int nonZero = 0;
     unsigned char *colSum = buf + 0x2D10;
     unsigned char *rowSum = buf + 0x2D20;
     unsigned char col[16];
     int i;
-    for (i = 15; i >= 0; i--) {
+    for (i = 0; i < 16; i++) {
         col[i] = 0;
     }
 
     for (int r = 0; r < 0x2D1; r++) {
-        unsigned char sum = 0;
-        for (i = 0; i < 0x10; i++) {
+        unsigned char sum;
+        i = 0;
+        sum = 0;
+        for (; i < 0x10; i++) {
             sum += *buf;
+            col[i] += *buf;
             if (*buf != 0) {
                 nonZero = 1;
             }
-            col[i] += *buf;
             buf++;
         }
         if (sum != *rowSum) {
@@ -528,9 +476,6 @@ extern "C" int func_001A1574(MnuMcd *arg0, unsigned char *buf)
     }
     return 1;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/mnu/mnudlg", func_001A1574);
-#endif
 
 extern "C" void func_001A1650(MnuMcd *arg0, int arg1)
 {
