@@ -18,6 +18,7 @@
 extern "C" const char *func_001832E8(unsigned int);
 extern "C" void func_001ABA98(MnuOpt *);
 extern "C" int func_001ABB24(MnuOpt *, const BedPad *);
+extern "C" void func_001ABB58(MnuOpt *);
 extern "C" int func_001AC5B0(MnuOpt *, const BedPad *);
 extern "C" void func_001C5240(GamMan *, int, int);
 extern "C" void func_001A134C(MnuMcd *, int);
@@ -27,9 +28,11 @@ extern "C" int func_001A1658(MnuMcd *, int);
 struct SndMan;
 extern int D_00299990[];
 extern int D_002999C0[];
+extern int D_002999A0[];
 extern int D_002999B0[];
 extern "C" int func_0018C4D8(MnuRpk *, int, int);
 extern "C" void func_0018F1F4(MnuRpk *, int, int, int, int, int, int *, int *);
+extern "C" void func_0018F2E8(MnuRpk *, int, int, int, int *, int *);
 extern "C" void func_0018D7EC(MnuRpk *, int, int, int, int *, int *);
 extern int D_002B6D60[];
 extern int D_002B6D70[];
@@ -43,9 +46,9 @@ extern "C" int func_001ADC6C(MnuBoard *, const BedPad *);
 extern "C" int func_001ADCD8(MnuBoard *, const BedPad *);
 extern "C" int func_001ADDD0(MnuBoard *, const BedPad *);
 
-extern "C" void func_00131184(MagScene *, int, int, int) ASM_NOTHROW;
-extern "C" void func_001311BC(MagScene *, int, int, int) ASM_NOTHROW;
-extern "C" int func_00131550(MagScene *) ASM_NOTHROW;
+extern "C" void func_00131184(MagScene *, int, int, int);
+extern "C" void func_001311BC(MagScene *, int, int, int);
+extern "C" int func_00131550(MagScene *);
 extern "C" void func_0018330C(MnuMsgWin *);
 extern "C" void func_0018BB8C(MnuRpk *);
 extern "C" void func_0018BC18(MnuRpk *, int);
@@ -53,7 +56,7 @@ extern "C" int func_0018BCC0(MnuRpk *, int);
 extern "C" int func_0018BD94(MnuRpk *);
 extern "C" int func_0018C068(MnuRpk *);
 extern "C" int func_0018C130(MnuRpk *);
-extern "C" int func_0018C2E4(MnuRpk *, const char *, int) ASM_NOTHROW;
+extern "C" int func_0018C2E4(MnuRpk *, const char *, int);
 extern "C" void func_0018F744(SprTexture *, MnuRpkEntry *, const char *);
 extern "C" int func_0018F9CC(SprTexture *, int);
 extern "C" int func_0018FAB4(SprTexture *, int);
@@ -649,10 +652,331 @@ extern "C" int func_001A98DC(MnuTitle *arg0, const BedPad *)
 }
 
 
-INCLUDE_ASM("asm/nonmatchings/unk/001A6830", func_001A98FC);
+static inline void itemSprRgba(MnuRpk *rpk, int no, int r, int g, int b, int a)
+{
+    rpk->m_sprTbl[no].m_rgba[0] = r;
+    rpk->m_sprTbl[no].m_rgba[1] = g;
+    rpk->m_sprTbl[no].m_rgba[2] = b;
+    rpk->m_sprTbl[no].m_rgba[3] = a;
+}
+
+static inline void itemSprFrame(MnuRpk *rpk, int no, int frame)
+{
+    func_0018C4D8(rpk, no, frame);
+    rpk->setSprVis0C(no, 1);
+}
+
+static inline void itemSprXyz(MnuRpk *rpk, int no, int x, int y, int z)
+{
+    rpk->m_sprTbl[no].m_basePos[0] = x;
+    rpk->m_sprTbl[no].m_basePos[1] = y;
+    rpk->m_sprTbl[no].m_basePos[2] = z;
+}
+
+static inline int itemPadOn(const BedPad *pad, int mask)
+{
+    return pad->m_dpadRepeat & mask;
+}
+
+static inline void itemSprPos(MnuRpk *rpk, int no, const MnuFixedVec3 *pos)
+{
+    rpk->m_sprTbl[no].m_basePos[0] = pos->x;
+    rpk->m_sprTbl[no].m_basePos[1] = pos->y;
+    rpk->m_sprTbl[no].m_basePos[2] = pos->z;
+}
+
+static inline void itemSprColor(MnuRpk *rpk, int no, MnuColor *color) { rpk->m_sprTbl[no].m_color = color; }
+
+static inline void itemSprText(MnuRpk *rpk, int no, char *text)
+{
+    rpk->m_sprTbl[no].m_unk144 = 0;
+    rpk->m_sprTbl[no].m_unk148 = 0;
+    rpk->m_sprTbl[no].m_text = text;
+}
+
+static inline void itemSprLayer(MnuRpk *rpk, int no, int layer) { rpk->m_sprTbl[no].m_layer = layer; }
+
+// The movies' status flag, bit 27 of the game's second flag word.
+static inline void titleMovieFlag(int on)
+{
+    int *flags = &D_007B2060->m_flags;
+    if (on) {
+        *flags |= 0x8000000;
+    } else {
+        *flags &= ~0x8000000;
+    }
+}
 
 extern "C" void func_0017F264(SndMan *, int);
-extern "C" void func_0017F308(SndMan *, int) ASM_NOTHROW;
+extern "C" void func_0017F308(SndMan *, int);
+extern int D_002A8408[];
+extern int D_002A8418[];
+extern "C" int func_00181644(RxMpegPlayer *);
+static inline void titleRate(int rate) { MagSystem::m_v_rate = rate; }
+
+static inline void titlePlayMovie(const char *name)
+{
+    RxMpegPlayer *player = &D_007B40C0;
+    char *movie = (char *)player->m_unk44;
+    strcpy(movie, name);
+    func_00181150(player);
+    func_0018154C(player, movie, 0x200, 0x150);
+    titleRate(1);
+}
+
+extern "C" int func_001A98FC(MnuTitle *self, const BedPad *pad)
+{
+    int result = 0;
+    switch (self->m_subStep) {
+    case 0: {
+        MnuRpk *rpk = &self->m_rpk;
+        self->m_cursor[1] = 0;
+        self->m_unk4DB8 = 0;
+        rpk->setSprVis10(6, 0);
+        rpk->setSprVis10(7, 0);
+        rpk->setSprVis10(8, 0);
+        rpk->setSprVis10(9, 0);
+        rpk->setSprVis10(10, 0);
+        rpk->setSprVis10(11, 0);
+        self->m_subStep = 1;
+        func_00131184(&((MagSystem *)self->m_sys)->m_scene, 7, 7, 0);
+        if (D_002A8400 == 1) {
+            self->m_subStep = 22;
+            rpk->setSprVis10(6, 1);
+            rpk->setSprVis10(8, 1);
+            func_0018D7EC(rpk, 8, 5, 10, D_002999C0, D_00299990);
+            break;
+        }
+        func_001A134C(&self->m_mcd, 0);
+    }
+        // fall through
+    case 1:
+        D_002A8400 = 1;
+        func_001A1414(&self->m_mcd, pad);
+        if (func_001A1658(&self->m_mcd, 0) == 1) {
+            self->m_subStep = 2;
+        }
+        break;
+    case 2:
+        if (func_001A1414(&self->m_mcd, pad) == 1) {
+            self->m_subStep = 3;
+        }
+        break;
+    case 3:
+        func_001A13F0(&self->m_mcd);
+        self->m_unk4DBC = 0;
+        self->m_unk4DB8 = 0;
+        self->m_subStep = 4;
+        break;
+    case 4:
+        if (++self->m_unk4DB8 > 60) {
+            func_00131184(&((MagSystem *)self->m_sys)->m_scene, 7, 7, 0);
+            self->m_rpk.setSprVis10(D_002A8408[self->m_unk4DBC], 1);
+            self->m_subStep = 5;
+            self->m_unk4DB8 = 0;
+        }
+        break;
+    case 5:
+        self->m_unk4DB8++;
+        if (self->m_unk4DB8 >= D_002A8418[self->m_unk4DBC]) {
+            func_001311BC(&((MagSystem *)self->m_sys)->m_scene, 7, 7, 0);
+            self->m_unk4DB8 = 0;
+            self->m_subStep = 6;
+        }
+        break;
+    case 6: {
+        int ready = func_00131550(&((MagSystem *)self->m_sys)->m_scene) >= 5;
+        if (ready == 1) {
+            self->m_rpk.setSprVis10(D_002A8408[self->m_unk4DBC], 0);
+            self->m_unk4DB8 = 0;
+            self->m_unk4DBC++;
+            if (D_002A8408[self->m_unk4DBC] == -1) {
+                self->m_unk4DBC = 0;
+                self->m_subStep = 7;
+            } else {
+                self->m_subStep = 4;
+            }
+        }
+        break;
+    }
+    case 7: {
+        int ready = func_00131550(&((MagSystem *)self->m_sys)->m_scene) >= 5;
+        if (ready == 1) {
+            MnuRpk *rpk = &self->m_rpk;
+            rpk->setSprVis10(6, 0);
+            rpk->setSprVis10(8, 0);
+            self->m_subStep = 8;
+            self->m_unk4DB8 = 0;
+        }
+        break;
+    }
+    case 8: {
+        self->m_unk4DB8 = 0;
+        titleMovieFlag(1);
+        const char *name = "CP_LOGO.PSS";
+        RxMpegPlayer *player = &D_007B40C0;
+        char *movie = (char *)player->m_unk44;
+        int rate = 1;
+        strcpy(movie, name);
+        func_00181150(player);
+        func_0018154C(player, movie, 0x200, 0x150);
+        titleRate(rate);
+        self->m_subStep = 9;
+    }
+        // fall through
+    case 9: {
+        RxMpegPlayer *player = &D_007B40C0;
+        if (func_0018176C(player) == 1) {
+            func_00181644(player);
+            self->m_unk4DB8 = 0;
+            self->m_subStep = 10;
+        }
+        break;
+    }
+    case 10: {
+        RxMpegPlayer *player = &D_007B40C0;
+        func_00181780(player);
+        if (func_0018173C(player) == 1) {
+            func_001816B0(player);
+            titleRate(2);
+            self->m_subStep = 15;
+            self->m_unk4DB8 = 0;
+            titleMovieFlag(0);
+        }
+        break;
+    }
+    case 15:
+        self->m_subStep = 16;
+        titleMovieFlag(1);
+        break;
+    case 16:
+        self->m_subStep = 17;
+        break;
+    case 17: {
+        titlePlayMovie("MV00_AD.PSS");
+        self->m_unk4DB8 = 0;
+        MnuRpk *rpk = &self->m_rpk;
+        rpk->setSprVis10(6, 0);
+        rpk->setSprVis10(8, 0);
+        self->m_subStep = 18;
+    }
+        // fall through
+    case 18: {
+        RxMpegPlayer *player = &D_007B40C0;
+        if (func_0018176C(player) == 1) {
+            self->m_unk4DB8 = 0;
+            func_00181644(player);
+            titleMovieFlag(0);
+            self->m_subStep = 19;
+        }
+        break;
+    }
+    case 19: {
+        RxMpegPlayer *player = &D_007B40C0;
+        self->m_unk4DB8++;
+        if (func_0018173C(player) == 1) {
+            MnuRpk *rpk = &self->m_rpk;
+            rpk->setSprVis10(6, 1);
+            func_0018D7EC(rpk, 6, 1, 10, D_002999B0, D_00299990);
+            rpk->setSprVis10(8, 1);
+            func_0018D7EC(rpk, 8, 5, 10, D_002999C0, D_00299990);
+            func_001816B0(player);
+            titleRate(2);
+            self->m_subStep = 22;
+            self->m_unk4DB8 = 0;
+        } else if (func_00181780(player) == 1) {
+            func_0017F308(&D_007B2580, 60);
+            self->m_subStep = 20;
+            MnuRpk *rpk = &self->m_rpk;
+            rpk->setSprVis10(6, 1);
+            func_0018D7EC(rpk, 6, 1, 40, D_002999B0, D_00299990);
+            rpk->setSprVis10(8, 1);
+            func_0018D7EC(rpk, 8, 5, 40, D_002999C0, D_00299990);
+            self->m_unk4DB8 = 0;
+        } else if ((padTriggerU(pad) >> 3) & 1) {
+            func_0017F308(&D_007B2580, 20);
+            self->m_subStep = 21;
+            MnuRpk *rpk = &self->m_rpk;
+            rpk->setSprVis10(6, 1);
+            func_0018D7EC(rpk, 6, 1, 20, D_002999B0, D_00299990);
+            rpk->setSprVis10(8, 1);
+            func_0018D7EC(rpk, 8, 5, 20, D_002999C0, D_00299990);
+            self->m_unk4DB8 = 0;
+        }
+        break;
+    }
+    case 20:
+        if (++self->m_unk4DB8 > 60 || func_0018173C(&D_007B40C0) == 1) {
+            func_001816B0(&D_007B40C0);
+            titleRate(2);
+            func_0017F264(&D_007B2580, 7);
+            self->m_unk4DB8 = 0;
+            self->m_subStep = 22;
+        }
+        break;
+    case 21:
+        if (++self->m_unk4DB8 > 20 || func_0018173C(&D_007B40C0) == 1) {
+            func_001816B0(&D_007B40C0);
+            titleRate(2);
+            func_0017F264(&D_007B2580, 7);
+            self->m_unk4DB8 = 0;
+            self->m_subStep = 22;
+        }
+        break;
+    case 22:
+        self->m_subStep = 23;
+        if (self->m_streamId < 0) {
+            SndMan *sound = &D_007B2580;
+            int stream = func_0017FD1C(sound, D_002F9900);
+            self->m_streamId = stream;
+            if (stream >= 0) {
+                func_00180078(sound, stream, 1);
+            }
+        }
+        // fall through
+    case 23:
+        if (++self->m_unk4DB8 > 1800) {
+            self->m_unk4DB8 = 0;
+            self->m_subStep = 24;
+            func_0017F308(&D_007B2580, 7);
+            func_001311BC(&((MagSystem *)self->m_sys)->m_scene, 7, 7, 0);
+        } else if ((padTriggerU(pad) >> 3) & 1) {
+            MnuRpk *rpk = &self->m_rpk;
+            self->m_subStep = 28;
+            itemSprRgba(rpk, 8, 0x80, 0x80, 0x80, 0x80);
+            func_0018D7EC(rpk, 8, 0x100, 1, D_002999C0, D_00299990);
+            func_0017F8FC(&D_007B2580, 4);
+            self->m_unk4DB8 = 0;
+        }
+        break;
+    case 24:
+        if (++self->m_unk4DB8 > 7) {
+            self->m_subStep = 15;
+            if (self->m_streamId >= 0) {
+                SndMan *sound = &D_007B2580;
+                func_0017F5E8(sound, 1);
+                self->m_streamId = -1;
+                func_0017F264(sound, 2);
+            }
+        }
+        break;
+    case 28: {
+        int &frames = self->m_unk4DB8;
+        if (frames++ > 20) {
+            MnuRpk *rpk = &self->m_rpk;
+            func_0018F41C(rpk, 8, 6);
+            func_0018F41C(rpk, 6, 0xF);
+            func_0018F41C(rpk, 8, 6);
+            frames = 0;
+            result = 1;
+            self->m_subStep = result;
+        }
+        return result;
+    }
+    }
+    return 0;
+}
+
 extern "C" int func_001AA248(MnuTitle *self, const BedPad *pad)
 {
     int changed = 0;
@@ -1177,6 +1501,9 @@ INCLUDE_RODATA("asm/nonmatchings/unk/001A6830", D_002FA1D8);
 
 INCLUDE_RODATA("asm/nonmatchings/unk/001A6830", D_002FA1F0);
 
+// Where the marker goes for each option and value.
+extern int D_002AAD10[][2];
+
 // One flag of the game's bitmap, by its number.
 static inline int gameFlagOn(unsigned int no)
 {
@@ -1205,7 +1532,6 @@ extern "C" int func_001A06E8(MnuSub104 *);
 extern "C" int func_001A074C(MnuSub104 *);
 extern "C" int func_001A0BA0(MnuSub104 *);
 extern "C" void func_001A0BB8(MnuSub104 *);
-static inline void titleRate(int rate) { MagSystem::m_v_rate = rate; }
 
 extern "C" int func_001AB04C(MnuTitle *self, const BedPad *pad)
 {
@@ -1562,9 +1888,535 @@ extern "C" int func_001ABB24(MnuOpt *arg0, const BedPad *)
 }
 
 
-INCLUDE_ASM("asm/nonmatchings/unk/001A6830", func_001ABB58);
+extern "C" void func_001ABB58(MnuOpt *self)
+{
+    int on[8];
+    for (int i = 0; i < 8; i++) {
+        on[i] = 0;
+    }
 
-INCLUDE_ASM("asm/nonmatchings/unk/001A6830", func_001AC5B0);
+    MnuRpk *rpk = &self->m_rpk;
+    func_0018F1F4(rpk, 0xe, 0x32, 0x14, 0, -1, D_002999B0, D_002999A0);
+    func_0018F1F4(rpk, 0x13, 0x32, 0x14, 0, -1, D_002999B0, D_002999A0);
+    func_0018F1F4(rpk, 0xf, 0x32, 0x14, 0, -1, D_002999B0, D_002999A0);
+    func_0018F1F4(rpk, 0x10, 0x32, 0x14, 0, -1, D_002999B0, D_002999A0);
+    func_0018F1F4(rpk, 0x11, 0x32, 0x14, 0, -1, D_002999B0, D_002999A0);
+    func_0018F1F4(rpk, 0x12, 0x32, 0x14, 0, -1, D_002999B0, D_002999A0);
+    func_0018F1F4(rpk, 0x14, 0x32, 0x14, 0, -1, D_002999B0, D_002999A0);
+    func_0018F1F4(rpk, 0x3d, 0x32, 0x14, 0, -1, D_002999B0, D_002999A0);
+    func_0018F1F4(rpk, 0x3e, 0x32, 0x14, 0, -1, D_002999B0, D_002999A0);
+    func_0018F1F4(rpk, 0x3f, 0x32, 0x14, 0, -1, D_002999B0, D_002999C0);
+
+    int *cursor = self->m_cursor;
+    switch (cursor[0]) {
+    case 0: {
+        MnuRpk *rpk = &self->m_rpk;
+        int &value = cursor[1];
+        rpk->m_sprTbl[0x40].m_basePos[0] = D_002AAD10[cursor[0] * 2 + value][0];
+        rpk->m_sprTbl[0x40].m_basePos[1] = D_002AAD10[cursor[0] * 2 + value][1];
+        break;
+    }
+    case 5: {
+        MnuRpk *rpk = &self->m_rpk;
+        int &value = cursor[6];
+        rpk->m_sprTbl[0x40].m_basePos[0] = D_002AAD10[cursor[0] * 2 + value][0];
+        rpk->m_sprTbl[0x40].m_basePos[1] = D_002AAD10[cursor[0] * 2 + value][1];
+        break;
+    }
+    }
+    switch (cursor[0]) {
+    case 0:
+    case 5:
+        func_0018F1F4(&self->m_rpk, 0x40, 0x32, 0x14, 0, -1, D_002999B0, D_002999A0);
+        break;
+    case 1:
+    case 2:
+    case 3:
+    case 4:
+        rpk->setSprVis10(0x40, 0);
+        break;
+    }
+
+    MnuRpk *page = &self->m_rpk;
+    func_0018F2E8(page, 4, 0x32, 0x14, D_002999B0, D_002999C0);
+    func_0018F1F4(page, 0x15, 0x32, 0x14, 0, -1, D_002999B0, D_002999C0);
+    func_0018F1F4(page, 0x16, 0x32, 0x14, 0, -1, D_002999B0, D_002999C0);
+    func_0018F1F4(page, 0x17, 0x32, 0x14, 0, -1, D_002999B0, D_002999C0);
+    func_0018F1F4(page, 0x18, 0x32, 0x14, 0, -1, D_002999B0, D_002999C0);
+    func_0018F1F4(page, 0x22, 0x32, 0x14, 0, -1, D_002999B0, D_002999C0);
+    func_0018F1F4(page, 0x23, 0x32, 0x14, 0, -1, D_002999B0, D_002999C0);
+    func_0018F1F4(page, 0x24, 0x32, 0x14, 0, -1, D_002999B0, D_002999C0);
+    func_0018F1F4(page, 0x25, 0x32, 0x14, 0, -1, D_002999B0, D_002999C0);
+    func_0018F1F4(page, 0x26, 0x32, 0x14, 0, -1, D_002999B0, D_002999C0);
+    func_0018F1F4(page, 0x27, 0x32, 0x14, 0, -1, D_002999B0, D_002999C0);
+    func_0018F1F4(page, 0x28, 0x32, 0x14, 0, -1, D_002999B0, D_002999C0);
+    func_0018F1F4(page, 0x29, 0x32, 0x14, 0, -1, D_002999B0, D_002999C0);
+    func_0018F1F4(page, 0x2a, 0x32, 0x14, 0, -1, D_002999B0, D_002999C0);
+    func_0018F1F4(page, 0x19, 0x32, 0x14, 0, -1, D_002999B0, D_002999C0);
+    func_0018F1F4(page, 0x1a, 0x32, 0x14, 0, -1, D_002999B0, D_002999C0);
+    func_0018F1F4(page, 0x1b, 0x32, 0x14, 0, -1, D_002999B0, D_002999C0);
+    func_0018F1F4(page, 0x1c, 0x32, 0x14, 0, -1, D_002999B0, D_002999C0);
+    func_0018F1F4(page, 0x1d, 0x32, 0x14, 0, -1, D_002999B0, D_002999C0);
+    func_0018F1F4(page, 0x1e, 0x32, 0x14, 0, -1, D_002999B0, D_002999C0);
+    func_0018F1F4(page, 0x1f, 0x32, 0x14, 0, -1, D_002999B0, D_002999C0);
+    func_0018F1F4(page, 0x20, 0x32, 0x14, 0, -1, D_002999B0, D_002999C0);
+    func_0018F1F4(page, 0x21, 0x32, 0x14, 0, -1, D_002999B0, D_002999C0);
+    func_0018F1F4(page, 0x2b, 0x32, 0x14, 0, -1, D_002999B0, D_002999C0);
+    func_0018F1F4(page, 0x2c, 0x32, 0x14, 0, -1, D_002999B0, D_002999C0);
+    func_0018F1F4(page, 0x2d, 0x32, 0x14, 0, -1, D_002999B0, D_002999C0);
+    func_0018F1F4(page, 0x2e, 0x32, 0x14, 0, -1, D_002999B0, D_002999C0);
+    func_0018F1F4(page, 0x2f, 0x32, 0x14, 0, -1, D_002999B0, D_002999C0);
+    func_0018F1F4(page, 0x30, 0x32, 0x14, 0, -1, D_002999B0, D_002999C0);
+    func_0018F1F4(page, 0x31, 0x32, 0x14, 0, -1, D_002999B0, D_002999C0);
+    func_0018F1F4(page, 0x32, 0x32, 0x14, 0, -1, D_002999B0, D_002999C0);
+    func_0018F1F4(page, 0x33, 0x32, 0x14, 0, -1, D_002999B0, D_002999C0);
+    func_0018F1F4(page, 0x34, 0x32, 0x14, 0, -1, D_002999B0, D_002999C0);
+    func_0018F1F4(page, 0x35, 0x32, 0x14, 0, -1, D_002999B0, D_002999C0);
+    func_0018F1F4(page, 0x36, 0x32, 0x14, 0, -1, D_002999B0, D_002999C0);
+    func_0018F1F4(page, 0x37, 0x32, 0x14, 0, -1, D_002999B0, D_002999C0);
+    func_0018F1F4(page, 0x38, 0x32, 0x14, 0, -1, D_002999B0, D_002999C0);
+    func_0018F1F4(page, 0x39, 0x32, 0x14, 0, -1, D_002999B0, D_002999C0);
+    func_0018F1F4(page, 0x3a, 0x32, 0x14, 0, -1, D_002999B0, D_002999C0);
+    func_0018F1F4(page, 0x3b, 0x32, 0x14, 0, -1, D_002999B0, D_002999C0);
+    func_0018F1F4(page, 0x3c, 0x32, 0x14, 0, -1, D_002999B0, D_002999C0);
+
+    on[cursor[0]] = 1;
+    switch (cursor[1]) {
+    case 0:
+        func_0018F1F4(page, 0x15, 0x32, 0x14, on[0], -1, D_002999B0, D_002999A0);
+        break;
+    case 1:
+        func_0018F1F4(page, 0x16, 0x32, 0x14, on[0], -1, D_002999B0, D_002999A0);
+        break;
+    }
+    switch (cursor[6]) {
+    case 0:
+        func_0018F1F4(&self->m_rpk, 0x17, 0x32, 0x14, on[5], -1, D_002999B0, D_002999A0);
+        break;
+    case 1:
+        func_0018F1F4(&self->m_rpk, 0x18, 0x32, 0x14, on[5], -1, D_002999B0, D_002999A0);
+        break;
+    }
+    func_0018F1F4(&self->m_rpk, cursor[2] + 0x22, 0x32, 0x14, on[1], -1, D_002999B0, D_002999A0);
+    func_0018F1F4(&self->m_rpk, cursor[3] + 0x19, 0x32, 0x14, on[2], -1, D_002999B0, D_002999A0);
+    func_0018F1F4(&self->m_rpk, cursor[4] + 0x2B, 0x32, 0x14, on[3], -1, D_002999B0, D_002999A0);
+    func_0018F1F4(&self->m_rpk, cursor[5] + 0x34, 0x32, 0x14, on[4], -1, D_002999B0, D_002999A0);
+}
+
+extern "C" void func_0018F024(MnuRpk *);
+
+extern "C" int func_001AC5B0(MnuOpt *self, const BedPad *pad)
+{
+    int result = 0;
+    int changed = 0;
+    int three = 3;
+    int four = 4;
+    int *cursor;
+    int old;
+    // A dead test: it only leaves its two constants in registers.
+    if (self->m_subStep == three || self->m_subStep == four) {
+    }
+    switch (self->m_subStep) {
+    case 0:
+        func_001C6CCC(&D_007812C0, 0x15, (int *)&self->m_config);
+        self->m_unk10D4 = -1;
+        self->m_subStep = 1;
+        self->m_unk10D0 = 0;
+        self->m_unk10E4 = 0;
+        self->m_unk10C4 = 0;
+        self->m_cursor[1] = self->m_config[0];
+        self->m_cursor[2] = self->m_config[7];
+        self->m_cursor[3] = self->m_config[6];
+        self->m_cursor[4] = self->m_config[4];
+        self->m_cursor[5] = self->m_config[3];
+        self->m_cursor[6] = self->m_config[1] == 0;
+        func_001ABB58(self);
+        self->m_frames = 0;
+        // fall through
+    case 1: {
+        int &frames = self->m_frames;
+        if (frames++ <= 70) {
+            goto done;
+        }
+        self->m_subStep = 3;
+        break;
+    }
+    case 3:
+        break;
+    case 4:
+        if (self->m_unk10C4 == 1) {
+            result = 1;
+        } else {
+            int ready = func_00131550(&((MagSystem *)self->m_sys)->m_scene) >= 5;
+            if (ready == 1) {
+                result = self->m_unk10C4;
+            }
+        }
+        return result;
+    }
+
+    cursor = self->m_cursor;
+    old = cursor[0];
+    if (pad->m_dpadRepeat & 0x10) {
+        D_007812C0.setSysFlg2(0x400);
+        if (cursor[0] > 0) {
+            func_0017F8FC(&D_007B2580, 1);
+            changed |= 1;
+            cursor[0]--;
+        }
+    }
+    if (pad->m_dpadRepeat & 0x40) {
+        D_007812C0.setSysFlg2(0x400);
+        int *cursor = self->m_cursor;
+        if (cursor[0] < cursor[8] - 1) {
+            func_0017F8FC(&D_007B2580, 1);
+            changed |= 1;
+            cursor[0]++;
+        }
+    }
+    if (pad->m_dpadRepeat & 0x80) {
+        D_007812C0.setSysFlg2(0x400);
+        int *cursor = self->m_cursor;
+        switch (cursor[0]) {
+        case 0: {
+            int &value = cursor[1];
+            if (value == 1) {
+                value = 0;
+                changed |= 2;
+                self->m_config[0] = 0;
+                func_0017F8FC(&D_007B2580, 1);
+            }
+            break;
+        }
+        case 1: {
+            int &value = cursor[2];
+            if (value > 0) {
+                value--;
+                changed |= 2;
+                self->m_config[7]--;
+                func_0017F8FC(&D_007B2580, 1);
+            }
+            break;
+        }
+        case 2: {
+            int &value = cursor[3];
+            if (value > 0) {
+                value--;
+                changed |= 2;
+                self->m_config[6]--;
+                func_0017F8FC(&D_007B2580, 1);
+            }
+            break;
+        }
+        case 3: {
+            int &value = cursor[4];
+            if (value > 0) {
+                value--;
+                changed |= 2;
+                self->m_config[4]--;
+                func_001C9C1C(&D_007812C0, 0, self->m_config[4]);
+                func_0017F8FC(&D_007B2580, 1);
+            }
+            break;
+        }
+        case 4: {
+            int &value = cursor[5];
+            if (value > 0) {
+                value--;
+                changed |= 2;
+                self->m_config[3]--;
+                func_001C9C1C(&D_007812C0, 1, self->m_config[3]);
+                func_0017F8FC(&D_007B2580, 1);
+            }
+            break;
+        }
+        case 5: {
+            int &value = cursor[6];
+            if (value == 1) {
+                value = 0;
+                changed |= 2;
+                self->m_config[1] = 0;
+                func_0017F8FC(&D_007B2580, 1);
+            }
+            break;
+        }
+        }
+    }
+    if (pad->m_dpadRepeat & 0x20) {
+        D_007812C0.setSysFlg2(0x400);
+        int *cursor = self->m_cursor;
+        switch (cursor[0]) {
+        case 0: {
+            int &value = cursor[1];
+            if (value == 0) {
+                value = 1;
+                changed |= 2;
+                self->m_config[0] = 1;
+                func_0017F8FC(&D_007B2580, 1);
+            }
+            break;
+        }
+        case 5: {
+            int &value = cursor[6];
+            if (value == 0) {
+                value = 1;
+                changed |= 2;
+                self->m_config[1] = 1;
+                func_0017F8FC(&D_007B2580, 1);
+            }
+            break;
+        }
+        case 1: {
+            int &value = cursor[2];
+            if (value < 8) {
+                value++;
+                changed |= 2;
+                self->m_config[7]++;
+                func_0017F8FC(&D_007B2580, 1);
+            }
+            break;
+        }
+        case 2: {
+            int &value = cursor[3];
+            if (value < 8) {
+                value++;
+                changed |= 2;
+                self->m_config[6]++;
+                func_0017F8FC(&D_007B2580, 1);
+            }
+            break;
+        }
+        case 3: {
+            int &value = cursor[4];
+            if (value < 8) {
+                value++;
+                changed |= 2;
+                self->m_config[4]++;
+                func_001C9C1C(&D_007812C0, 0, self->m_config[4]);
+                func_0017F8FC(&D_007B2580, 1);
+            }
+            break;
+        }
+        case 4: {
+            int &value = cursor[5];
+            if (value < 8) {
+                value++;
+                changed |= 2;
+                self->m_config[3]++;
+                func_001C9C1C(&D_007812C0, 1, self->m_config[3]);
+                func_0017F8FC(&D_007B2580, 1);
+            }
+            break;
+        }
+        }
+    }
+    if ((padTriggerU(pad) >> 13) & 1) {
+        if (D_007812C0.chkSysFlg2(0x400)) {
+            func_001C9C1C(&D_007812C0, 2, self->m_config[7]);
+            func_001C9C1C(&D_007812C0, 3, self->m_config[6]);
+            func_001C9C1C(&D_007812C0, 0, self->m_config[4]);
+            func_001C9C1C(&D_007812C0, 1, self->m_config[3]);
+            func_001C9C1C(&D_007812C0, 7, self->m_config[1]);
+        }
+        func_0017F8FC(&D_007B2580, 2);
+        self->m_unk10C4 = 1;
+        self->m_subStep = 4;
+        func_0018F060(&self->m_rpk);
+    }
+
+    if (changed == 0 || (changed & 7) == 0) {
+        goto done;
+    }
+    if (changed & 1) {
+        switch (old) {
+        case 0:
+            itemSprFrame(&self->m_rpk, 0x15, 0);
+            itemSprFrame(&self->m_rpk, 0x16, 0);
+            break;
+        case 5:
+            itemSprFrame(&self->m_rpk, 0x17, 0);
+            itemSprFrame(&self->m_rpk, 0x18, 0);
+            break;
+        case 1:
+            for (int i = 0; i < 9; i++) {
+                itemSprFrame(&self->m_rpk, i + 0x22, 0);
+            }
+            break;
+        case 2:
+            for (int i = 0; i < 9; i++) {
+                itemSprFrame(&self->m_rpk, i + 0x19, 0);
+            }
+            break;
+        case 3:
+            for (int i = 0; i < 9; i++) {
+                itemSprFrame(&self->m_rpk, i + 0x2B, 0);
+            }
+            break;
+        case 4:
+            for (int i = 0; i < 9; i++) {
+                itemSprFrame(&self->m_rpk, i + 0x34, 0);
+            }
+            break;
+        }
+        int next = changed | 2;
+        if (self->m_cursor[0] == 4) {
+            func_0018F024(&self->m_rpk);
+        } else {
+            func_0018F060(&self->m_rpk);
+        }
+        changed = next;
+    }
+    if (!(changed & 2)) {
+        goto done;
+    }
+
+    {
+    int *cursor = self->m_cursor;
+    switch (cursor[0]) {
+    case 0: {
+        MnuRpk *rpk = &self->m_rpk;
+        int &value = cursor[1];
+        rpk->m_sprTbl[0x40].m_basePos[0] = D_002AAD10[cursor[0] * 2 + value][0];
+        rpk->m_sprTbl[0x40].m_basePos[1] = D_002AAD10[cursor[0] * 2 + value][1];
+        break;
+    }
+    case 5: {
+        MnuRpk *rpk = &self->m_rpk;
+        int &value = cursor[6];
+        rpk->m_sprTbl[0x40].m_basePos[0] = D_002AAD10[cursor[0] * 2 + value][0];
+        rpk->m_sprTbl[0x40].m_basePos[1] = D_002AAD10[cursor[0] * 2 + value][1];
+        break;
+    }
+    }
+    switch (cursor[0]) {
+    case 0:
+    case 5: {
+        MnuRpk *rpk = &self->m_rpk;
+        rpk->setSprVis10(0x40, 1);
+        itemSprFrame(rpk, 0x40, 1);
+        break;
+    }
+    case 1:
+    case 2:
+    case 3:
+    case 4:
+        self->m_rpk.setSprVis10(0x40, 0);
+        break;
+    }
+
+    switch (cursor[0]) {
+    case 0:
+        switch (cursor[1]) {
+        case 0: {
+            MnuRpk *rpk = &self->m_rpk;
+            itemSprFrame(rpk, 0x15, 1);
+            itemSprFrame(rpk, 0x16, 0);
+            itemSprRgba(rpk, 0x15, 0x80, 0x80, 0x80, 0x80);
+            itemSprRgba(rpk, 0x16, 0x80, 0x80, 0x80, 0x28);
+            break;
+        }
+        case 1: {
+            MnuRpk *rpk = &self->m_rpk;
+            itemSprFrame(rpk, 0x15, 0);
+            itemSprFrame(rpk, 0x16, 1);
+            itemSprRgba(rpk, 0x15, 0x80, 0x80, 0x80, 0x28);
+            itemSprRgba(rpk, 0x16, 0x80, 0x80, 0x80, 0x80);
+            break;
+        }
+        }
+        func_001C9C1C(&D_007812C0, 6, self->m_config[0]);
+        break;
+    case 5:
+        switch (cursor[6]) {
+        case 0: {
+            MnuRpk *rpk = &self->m_rpk;
+            itemSprFrame(rpk, 0x17, 1);
+            itemSprFrame(rpk, 0x18, 0);
+            itemSprRgba(rpk, 0x17, 0x80, 0x80, 0x80, 0x80);
+            itemSprRgba(rpk, 0x18, 0x80, 0x80, 0x80, 0x28);
+            self->m_unk10D0 = 15;
+            func_001C9C1C(&D_007812C0, 7, 1);
+            if (self->m_unk10E4 == 0) {
+                self->m_unk10E4 = 0;
+            } else {
+                ((MagSystem *)self->m_sys)->m_vibrate = 1;
+                ((MagSystem *)self->m_sys)->vibrate(15);
+            }
+            break;
+        }
+        case 1: {
+            MnuRpk *rpk = &self->m_rpk;
+            itemSprFrame(rpk, 0x17, 0);
+            itemSprFrame(rpk, 0x18, 1);
+            itemSprRgba(rpk, 0x17, 0x80, 0x80, 0x80, 0x28);
+            itemSprRgba(rpk, 0x18, 0x80, 0x80, 0x80, 0x80);
+            self->m_unk10D0 = 0;
+            func_001C9C1C(&D_007812C0, 7, 0);
+            ((MagSystem *)self->m_sys)->m_vibrate = 0;
+            self->m_unk10E4 = 1;
+            break;
+        }
+        }
+        break;
+    case 1: {
+        for (int i = 0; i < 9; i++) {
+            MnuRpk *rpk = &self->m_rpk;
+            itemSprFrame(rpk, i + 0x22, 0);
+            itemSprRgba(rpk, i + 0x22, 0x80, 0x80, 0x80, 0x28);
+        }
+        MnuRpk *rpk = &self->m_rpk;
+        int &value = cursor[2];
+        func_0018C4D8(rpk, value + 0x22, 1);
+        rpk->setSprVis0C(value + 0x22, 1);
+        itemSprRgba(rpk, value + 0x22, 0x80, 0x80, 0x80, 0x80);
+        func_001C9C1C(&D_007812C0, 2, self->m_config[7]);
+        break;
+    }
+    case 2: {
+        for (int i = 0; i < 9; i++) {
+            MnuRpk *rpk = &self->m_rpk;
+            itemSprFrame(rpk, i + 0x19, 0);
+            itemSprRgba(rpk, i + 0x19, 0x80, 0x80, 0x80, 0x28);
+        }
+        MnuRpk *rpk = &self->m_rpk;
+        int &value = cursor[3];
+        func_0018C4D8(rpk, value + 0x19, 1);
+        rpk->setSprVis0C(value + 0x19, 1);
+        itemSprRgba(rpk, value + 0x19, 0x80, 0x80, 0x80, 0x80);
+        func_001C9C1C(&D_007812C0, 3, self->m_config[6]);
+        break;
+    }
+    case 3: {
+        for (int i = 0; i < 9; i++) {
+            MnuRpk *rpk = &self->m_rpk;
+            itemSprFrame(rpk, i + 0x2B, 0);
+            itemSprRgba(rpk, i + 0x2B, 0x80, 0x80, 0x80, 0x28);
+        }
+        MnuRpk *rpk = &self->m_rpk;
+        int &value = cursor[4];
+        func_0018C4D8(rpk, value + 0x2B, 1);
+        rpk->setSprVis0C(value + 0x2B, 1);
+        itemSprRgba(rpk, value + 0x2B, 0x80, 0x80, 0x80, 0x80);
+        break;
+    }
+    case 4: {
+        for (int i = 0; i < 9; i++) {
+            MnuRpk *rpk = &self->m_rpk;
+            itemSprFrame(rpk, i + 0x34, 0);
+            itemSprRgba(rpk, i + 0x34, 0x80, 0x80, 0x80, 0x28);
+        }
+        MnuRpk *rpk = &self->m_rpk;
+        int &value = cursor[5];
+        func_0018C4D8(rpk, value + 0x34, 1);
+        rpk->setSprVis0C(value + 0x34, 1);
+        itemSprRgba(rpk, value + 0x34, 0x80, 0x80, 0x80, 0x80);
+        break;
+    }
+    }
+    }
+done:
+    return 0;
+}
 
 extern "C" void func_001AD6B4(MnuBoard *arg0)
 {
@@ -3320,55 +4172,11 @@ extern "C" void func_001AF5E0(MnuItem *menu)
     } while (slot < 12);
 }
 
-static inline void itemSprRgba(MnuRpk *rpk, int no, int r, int g, int b, int a)
-{
-    rpk->m_sprTbl[no].m_rgba[0] = r;
-    rpk->m_sprTbl[no].m_rgba[1] = g;
-    rpk->m_sprTbl[no].m_rgba[2] = b;
-    rpk->m_sprTbl[no].m_rgba[3] = a;
-}
-
-static inline void itemSprFrame(MnuRpk *rpk, int no, int frame)
-{
-    func_0018C4D8(rpk, no, frame);
-    rpk->setSprVis0C(no, 1);
-}
-
-static inline void itemSprXyz(MnuRpk *rpk, int no, int x, int y, int z)
-{
-    rpk->m_sprTbl[no].m_basePos[0] = x;
-    rpk->m_sprTbl[no].m_basePos[1] = y;
-    rpk->m_sprTbl[no].m_basePos[2] = z;
-}
-
-static inline int itemPadOn(const BedPad *pad, int mask)
-{
-    return pad->m_dpadRepeat & mask;
-}
-
-static inline void itemSprPos(MnuRpk *rpk, int no, const MnuFixedVec3 *pos)
-{
-    rpk->m_sprTbl[no].m_basePos[0] = pos->x;
-    rpk->m_sprTbl[no].m_basePos[1] = pos->y;
-    rpk->m_sprTbl[no].m_basePos[2] = pos->z;
-}
-
 static inline void itemSprFlash(MnuRpk *rpk, int no)
 {
     *(MnuColor *)rpk->m_sprTbl[no].m_unk48 = *(MnuColor *)rpk->m_sprTbl[no].m_rgba;
     func_0018D7EC(rpk, no, 2, 0xA, D_002B6D70, rpk->m_sprTbl[no].m_unk48);
 }
-
-static inline void itemSprColor(MnuRpk *rpk, int no, MnuColor *color) { rpk->m_sprTbl[no].m_color = color; }
-
-static inline void itemSprText(MnuRpk *rpk, int no, char *text)
-{
-    rpk->m_sprTbl[no].m_unk144 = 0;
-    rpk->m_sprTbl[no].m_unk148 = 0;
-    rpk->m_sprTbl[no].m_text = text;
-}
-
-static inline void itemSprLayer(MnuRpk *rpk, int no, int layer) { rpk->m_sprTbl[no].m_layer = layer; }
 
 extern "C" void func_001AF928(MnuItem *arg0)
 {
@@ -3784,9 +4592,6 @@ static inline void itemFlagClear(unsigned int no)
     *word &= ~(1 << (no & 0x1F));
 }
 
-// NON_MATCHING: one instruction: `beql v0, zero` in case 1 comes out as
-// `beqz` (same delay slot, li v0, 3).
-#ifdef NON_MATCHING
 extern "C" int func_001B099C(MnuItem *arg0, BedPad *arg1)
 {
     if (arg0->m_open == 0) {
@@ -3987,9 +4792,6 @@ extern "C" int func_001B099C(MnuItem *arg0, BedPad *arg1)
     }
     return ret;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/unk/001A6830", func_001B099C);
-#endif
 
 
 static inline void itemSprX(MnuRpk *rpk, int no, int x) { rpk->m_sprTbl[no].m_basePos[0] = x * 16; }

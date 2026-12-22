@@ -36,7 +36,10 @@ struct MnuOpt {
     int m_unk10C4;                      // +0x10C4
     int m_scene;                        // +0x10C8
     int m_active;                       // +0x10CC
-    unsigned char m_pad10D0[0x10];      // +0x10D0
+    int m_unk10D0;                      // +0x10D0: 15 when the vibration is switched on
+    int m_unk10D4;                      // +0x10D4
+    int m_frames;                       // +0x10D8
+    int *m_config;                      // +0x10DC: the options' values in GamMan
     int m_winId;                        // +0x10E0
     int m_unk10E4;                      // +0x10E4
 }; // size 0x10E8
