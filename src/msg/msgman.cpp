@@ -441,8 +441,6 @@ extern "C" int func_00183C4C(MsgWin *self)
 
 INCLUDE_ASM("asm/nonmatchings/msg/msgman", func_00183CE0);
 
-// NON_MATCHING: 21/149 differ, 1 reloc differs (size 0x254, game 0x258), 6 edits
-#ifdef NON_MATCHING
 extern "C" void func_00134BB8(MagScene *, int, int, int, int);
 extern "C" void func_00134C4C(MagScene *, int, int *, int *);
 extern "C" void func_00134D6C(MagScene *, int, int *, int *, int *, int *);
@@ -452,7 +450,7 @@ extern "C" void func_002155F4(const char *, int, const char *);
 extern char D_006E92D0[];
 extern const char D_002F71C0[];
 extern const char D_002F71D0[];
-extern "C" void func_00183DB0(MsgWin *arg0, int arg1, char *arg2)
+extern "C" void func_00183DB0(MsgWin *arg0, int arg1, char *arg2, int arg3)
 {
     arg0->m_no = arg1;
     if ((D_002F73E4 ^ 3) != 0) {
@@ -511,19 +509,13 @@ extern "C" void func_00183DB0(MsgWin *arg0, int arg1, char *arg2)
         func_00134E18(&arg0->m_system->m_scene, arg1, &arg0->m_pitch);
         arg0->m_unk0C = 1;
     } else {
-        int x = arg0->m_unk50;
-        int y = arg0->m_top;
-        int z = arg0->m_unk58;
-        arg0->m_z = z;
-        arg0->m_x = x;
-        arg0->m_y = y;
-        func_00134A00(&arg0->m_system->m_scene, arg0->m_no, x, y, z);
+        arg0->m_x = arg0->m_unk50;
+        arg0->m_y = arg0->m_top;
+        arg0->m_z = arg0->m_unk58;
+        func_00134A00(&arg0->m_system->m_scene, arg0->m_no, arg0->m_x, arg0->m_y, arg0->m_z);
     }
     arg0->m_unk90 = 0;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/msg/msgman", func_00183DB0);
-#endif
 
 extern "C" int func_00184008(MsgWin *arg0)
 {
@@ -2895,29 +2887,23 @@ extern "C" int func_001874AC(MsgWin *windows)
     return 0;
 }
 
-// NON_MATCHING: 37/50 differ, 1 reloc differs (size 0xC8, game 0xCC), 11 edits
-#ifdef NON_MATCHING
-extern "C" void func_00183DB0(MsgWin *, int, char *);
 extern "C" void func_001874F4(MsgWin *windows, int id, const char *text, int theFlag)
 {
     if (id >= 0) {
         int slot = 0x378;
         for (int i = 0; i < 2; i++) {
-            if (windows[i].m_no == id) return;
+            if (id == ((MsgWinPair *)windows)->m_win[i].m_no) return;
         }
         for (int i = 0; i < 2; i++) {
-            if (windows[i].m_unk04 == 1) {
+            if (((MsgWinPair *)windows)->m_win[i].m_unk04 == 1) {
                 slot = i;
                 break;
             }
         }
-        if (slot != 0x378) func_00183DB0(&windows[slot], id, (char *)text);
+        if (slot != 0x378) func_00183DB0(&((MsgWinPair *)windows)->m_win[slot], id, (char *)text, theFlag);
     }
 }
 
-#else
-INCLUDE_ASM("asm/nonmatchings/msg/msgman", func_001874F4);
-#endif
 
 INCLUDE_RODATA("asm/nonmatchings/msg/msgman", D_002F7398);
 

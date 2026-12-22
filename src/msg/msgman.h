@@ -106,6 +106,12 @@ struct MsgNameEnt { int id; char *name; };
 STATIC_ASSERT(sizeof(MsgWin::Command) == 8, MsgWin_Command_size);
 STATIC_ASSERT(sizeof(MsgWin::Parser) == 8, MsgWin_Parser_size);
 STATIC_ASSERT(sizeof(MsgWin) == 0x3BC, MsgWin_size);
+
+// The two windows a menu holds (func_001874F4 looks for a free one).
+struct MsgWinPair {
+    MsgWin m_win[2];
+};
+STATIC_ASSERT(sizeof(MsgWinPair) == 0x778, MsgWinPair_size);
 extern "C" const char *func_001832E8(unsigned int);
 
 // Shows theText in the first free window of theWins[2] as window theWinNo,
