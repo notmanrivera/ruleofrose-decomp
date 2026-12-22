@@ -631,21 +631,16 @@ static inline int DwfHasItemA2E(int oid)
     return func_001CBEDC(&D_007812C0, oid) == 0xA2E;
 }
 
-// NON_MATCHING: 68/83 differ (size 0x14C, game 0x15C), 23 edits
-#ifdef NON_MATCHING
 extern "C" int func_0015CF30(DwfMain *self)
 {
     float sp0;
     float maxDist;
-    int r1;
-    int r2;
     int mode;
     int targetId;
-    ACHRstat *p;
 
     func_001DA228((ACHRstat *)self->m_objStat, 0x5F, &sp0);
-    if (DwfHasBit0((ACHRstat *)self->m_objStat) || (self->m_curState == 1)) {
-        switch (func_00118FEC__9MagSystem(&D_006E9840)) {
+    if (((ACHRstat *)self->m_objStat)->hasDamageFlag(1) || self->m_curState == 1) {
+        switch (D_006E9840.func_00118FEC()) {
         case 2:
         case 3:
         case 7:
@@ -667,29 +662,20 @@ extern "C" int func_0015CF30(DwfMain *self)
     } else {
         mode = 1;
     }
-    targetId = 0;
-    p = *&D_007812C0.m_pc;      // *& keeps the load on D_007812C0's own reloc
-    if (p != 0) {
-        targetId = p->m_oid;
+    if (D_007812C0.m_pc != 0) {
+        targetId = D_007812C0.m_pc->m_oid;
+    } else {
+        targetId = 0;
     }
-    {
-        register float pi1 PS2_REG("$f13") = 3.1415926218032837f;
-        r1 = func_00169BAC(sp0, pi1, mode, targetId, (ACHRstat *)self->m_objStat);
+    int r1 = func_00169BAC(sp0, 3.1415926218032837f, mode, targetId, (ACHRstat *)self->m_objStat);
+    if (D_007812C0.m_dog != 0) {
+        targetId = D_007812C0.m_dog->m_oid;
+    } else {
+        targetId = 0;
     }
-    targetId = 0;
-    p = *&D_007812C0.m_dog;
-    if (p != 0) {
-        targetId = p->m_oid;
-    }
-    {
-        register float pi2 PS2_REG("$f13") = 3.1415926218032837f;
-        r2 = func_00169BAC(sp0, pi2, mode, targetId, (ACHRstat *)self->m_objStat);
-    }
+    int r2 = func_00169BAC(sp0, 3.1415926218032837f, mode, targetId, (ACHRstat *)self->m_objStat);
     return (r1 != 0) | (r2 != 0);
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/unk/DwfMain", func_0015CF30);
-#endif
 
 extern "C" int func_0015D08C(DwfMain *self)
 {
@@ -977,11 +963,9 @@ extern "C" int func_0015D680(DwfMain *self)
         var_a0 = 0;
     }
     if (var_a0 == 0) {
-        int flg = ((ACHRstat *)self->m_objStat)->m_damageFlg[0];
-        if (__builtin_expect(flg & 8, 0)) {
-            if (flg & 0x10) {
-                return 1;
-            }
+        ACHRstat *stat = (ACHRstat *)self->m_objStat;
+        if (stat->hasDamageFlag(8) && stat->hasDamageFlag(0x10)) {
+            return 1;
         }
     }
     return 0;
@@ -1011,11 +995,9 @@ extern "C" int func_0015D738(DwfMain *self)
         var_a0 = 0;
     }
     if (var_a0 == 0) {
-        int flg = ((ACHRstat *)self->m_objStat)->m_damageFlg[0];
-        if (__builtin_expect(flg & 2, 0)) {
-            if (flg & 4) {
-                return 1;
-            }
+        ACHRstat *stat = (ACHRstat *)self->m_objStat;
+        if (stat->hasDamageFlag(2) && stat->hasDamageFlag(4)) {
+            return 1;
         }
     }
     return 0;
@@ -1203,13 +1185,6 @@ extern "C" int func_0015DAA8(ObjStat *obj)
     return result;
 }
 
-// NON_MATCHING: 224/293 differ, 21 relocs differ (size 0x494, game 0x4A0), 7 edits
-#ifdef NON_MATCHING
-static inline int DwfHasPart(const ACHRstat *stat, unsigned int flg)
-{
-    return (stat->m_damageFlg[flg >> 24] & (flg & 0xFFFFFF)) != 0;
-}
-
 extern "C" int func_0015DD74(ACHRstat *stat)
 {
     struct {
@@ -1225,20 +1200,14 @@ extern "C" int func_0015DD74(ACHRstat *stat)
 
     func_001DA228(stat, 0x67, &lookup.oid);
     if (lookup.oid != 0) {
-        goto unavailable;
+        return 0;
     }
-    if (DwfHasPart(stat, 2) && DwfHasPart(stat, 4)) {
-        goto unavailable;
+    if (stat->hasDamageFlag(2) && stat->hasDamageFlag(4)) {
+        return 0;
     }
-    if (DwfHasPart(stat, 8) && DwfHasPart(stat, 0x10)) {
-        goto unavailable;
+    if (stat->hasDamageFlag(8) && stat->hasDamageFlag(0x10)) {
+        return 0;
     }
-    goto search;
-unavailable:
-    return 0;
-
-search:
-
     float bestZ = 490000.0f;
     func_001D890C(stat, &origin.x);
     int result = 0;
@@ -1252,24 +1221,24 @@ search:
         if (lookup.oid == 0 || func_001637CC(&D_007B2140, lookup.oid) != 0) {
             continue;
         }
-        register int uid PS2_REG("$18") = (*it)->getUID();
-        if (uid == 0xBBF && DwfHasBit0(stat)) {
+        int uid = (*it)->getUID();
+        if (uid == 0xBBF && stat->hasDamageFlag(1)) {
             GamUnqMan *unq = D_007812C0.getUnqMan();
             func_001DC48C(unq, stat->getUID(), 0x4F, &lookup.firstUid);
             func_001DC48C(unq, stat->getUID(), 0x50, &lookup.secondUid);
-        } else if (uid == 0xBC3 && __builtin_expect(stat->m_damageFlg[0] & 2, 0)) {
+        } else if (uid == 0xBC3 && stat->hasDamageFlag(2)) {
             GamUnqMan *unq = D_007812C0.getUnqMan();
             func_001DC48C(unq, stat->getUID(), 0x51, &lookup.firstUid);
             func_001DC48C(unq, stat->getUID(), 0x52, &lookup.secondUid);
-        } else if (uid == 0xBC1 && __builtin_expect(stat->m_damageFlg[0] & 4, 0)) {
+        } else if (uid == 0xBC1 && stat->hasDamageFlag(4)) {
             GamUnqMan *unq = D_007812C0.getUnqMan();
             func_001DC48C(unq, stat->getUID(), 0x53, &lookup.firstUid);
             func_001DC48C(unq, stat->getUID(), 0x54, &lookup.secondUid);
-        } else if (uid == 0xBC2 && __builtin_expect(stat->m_damageFlg[0] & 8, 0)) {
+        } else if (uid == 0xBC2 && stat->hasDamageFlag(8)) {
             GamUnqMan *unq = D_007812C0.getUnqMan();
             func_001DC48C(unq, stat->getUID(), 0x55, &lookup.firstUid);
             func_001DC48C(unq, stat->getUID(), 0x56, &lookup.secondUid);
-        } else if (uid == 0xBC0 && __builtin_expect(stat->m_damageFlg[0] & 0x10, 0)) {
+        } else if (uid == 0xBC0 && stat->hasDamageFlag(0x10)) {
             GamUnqMan *unq = D_007812C0.getUnqMan();
             func_001DC48C(unq, stat->getUID(), 0x57, &lookup.firstUid);
             func_001DC48C(unq, stat->getUID(), 0x58, &lookup.secondUid);
@@ -1279,11 +1248,8 @@ search:
         if (lookup.firstUid == uid || lookup.secondUid == uid) {
             func_001DB71C(*it, &position.x);
             if (func_0016976C(&origin.x, &position.x) != 0) {
-                register float originZ PS2_REG("$f0") = origin.z;
-                register float dx PS2_REG("$f3") = position.x;
-                register float originX PS2_REG("$f1") = origin.x;
-                register float dz PS2_REG("$f2") = position.z - originZ;
-                dx -= originX;
+                float dx = position.x - origin.x;
+                float dz = position.z - origin.z;
                 dx *= dx;
                 dz *= dz;
                 if (dx + dz < bestX + bestZ) {
@@ -1296,9 +1262,6 @@ search:
     }
     return result;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/unk/DwfMain", func_0015DD74);
-#endif
 
 void DwfOutDisappear::enter()
 {
@@ -2214,17 +2177,12 @@ extern "C" int func_0015F8AC(DwfOutAtkNear *self)
 
 extern "C" int func_0015FEE8(DwfOutAtkNear *self)
 {
-    int f = ((ACHRstat *)self->m_objStat)->m_damageFlg[0];
-
-    if (DwfHasBit0((ACHRstat *)self->m_objStat)) {
+    if (((ACHRstat *)self->m_objStat)->hasDamageFlag(1)) {
         return 0;
     }
     int anim;
-    if (__builtin_expect(f & 8, 0)) {
+    if (((ACHRstat *)self->m_objStat)->hasDamageFlag(8) && ((ACHRstat *)self->m_objStat)->hasDamageFlag(0x10)) {
         anim = 0x3C;
-        if (!(f & 0x10)) {
-            anim = 0x3F;
-        }
     } else {
         anim = 0x3F;
     }
