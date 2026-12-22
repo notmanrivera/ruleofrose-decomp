@@ -402,7 +402,7 @@ MnuMcd::~MnuMcd()
     func_001A1468(this);
 }
 
-extern "C" void func_001A134C(MnuMcd *arg0)
+extern "C" void func_001A134C(MnuMcd *arg0, int)
 {
     arg0->m_winId0 = -1;
     arg0->m_winId1 = -1;
@@ -788,14 +788,14 @@ extern "C" void func_001A1B8C(MnuMcd *arg0, const char *dir, const char *file, i
     arg0->m_saveBuf = (int)buf;
 }
 
-extern "C" void func_001A1C08(MnuMcd *arg0, const char *dir, int size, int buf)
+extern "C" void func_001A1C08(MnuMcd *arg0, const char *dir, int size, void *buf, int, void *)
 {
     if (dir == 0) {
         arg0->m_dirName[0] = 0;
     } else {
         strcpy(arg0->m_dirName, dir);
     }
-    arg0->m_saveBuf = buf;
+    arg0->m_saveBuf = (int)buf;
     arg0->m_saveSize = size;
     arg0->m_fileName[0] = 0;
 }

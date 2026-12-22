@@ -8,6 +8,7 @@
 #include "bed/bedmemory.h"
 #include "game/gamflags.h"
 #include "snd/sndman.h"
+#include "unk/0020ED9C.h"
 #include "msg/msgman.h"
 extern unsigned int D_002A7470[];
 extern char D_006E94A0[0x80] __attribute__((aligned(8)));
@@ -601,7 +602,234 @@ extern "C" void func_001A5DA0(MnuSvld *arg0, int show)
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/mnu/mnusvld", func_001A5ED0);
+extern "C" int func_00134730(MagScene *, int, int, int, int);
+extern "C" int func_00191F98(S2dMes *, int);
+extern "C" int func_00191FF0(S2dMes *, int);
+extern "C" int func_001920C4(S2dMes *, int);
+extern "C" void func_0018F060(MnuRpk *);
+extern "C" void func_0018F09C(MnuRpk *);
+extern "C" void func_0018F0B4(MnuRpk *);
+extern "C" void func_001A134C(MnuMcd *, int);
+extern "C" void func_001A13F0(MnuMcd *);
+extern "C" void func_001A1650(MnuMcd *, int);
+extern "C" void func_001A665C(MnuSvld *);
+extern "C" int func_001A66F0(MnuSvld *, const BedPad *);
+extern "C" int func_001A8000(MnuSvld *, const BedPad *);
+extern "C" int func_001A8730(MnuSvld *, const BedPad *);
+extern "C" int func_001A891C(MnuSvld *, const BedPad *);
+extern "C" int func_001A8B7C(MnuSvld *, const BedPad *);
+extern "C" int func_001A5ED0(MnuSvld *self, const BedPad *pad)
+{
+    int ret = 0;
+
+    if (self->m_open == 0) {
+        return -1;
+    }
+    switch (self->m_step) {
+    case 0: {
+        MagSystem *sys = &D_006E9840;
+        self->m_winShown = 0;
+        self->m_doneFlag = 0;
+        MagScene *scene = sys->getScene();
+        self->m_winId = func_00134730(scene, 0x200, 0xE0, 0, -1);
+        S2dMes *mes = scene->getS2dMes();
+        func_00135594(scene, self->m_winId);
+        sys->func_00118980(self->m_winId, 0x88, 0x1A0, 0x8001, 0x200, 0xE0);
+        func_001351B0(scene, self->m_winId, 1);
+        func_001874F4(self->m_msgWin, self->m_winId, func_001832E8(0x19), 0);
+        func_001A6BF8(self);
+        func_00191FF0(mes, 0);
+        func_00191FF0(mes, 2);
+        func_00191FF0(mes, 1);
+        func_00191FF0(mes, 3);
+        func_00191FF0(mes, 5);
+        func_00191FF0(mes, 4);
+        func_00191FF0(mes, 6);
+        func_00191FF0(mes, 7);
+        func_00191FF0(mes, 8);
+        func_00191FF0(mes, 9);
+        func_00191FF0(mes, 10);
+        func_00191FF0(mes, 11);
+        func_00191FF0(mes, 12);
+        func_00191FF0(mes, 13);
+        func_00191F98(mes, 0);
+        func_00191F98(mes, 2);
+        func_00191F98(mes, 1);
+        func_00191F98(mes, 3);
+        func_00191F98(mes, 5);
+        func_00191F98(mes, 4);
+        func_00191F98(mes, 6);
+        func_00191F98(mes, 7);
+        func_00191F98(mes, 8);
+        func_00191F98(mes, 9);
+        func_00191F98(mes, 10);
+        func_00191F98(mes, 11);
+        func_00191F98(mes, 12);
+        func_00191F98(mes, 13);
+        self->m_step = 1;
+        func_001A6FE8(self);
+        /* fallthrough */
+    }
+    case 1:
+        self->m_step = 2;
+        func_001A134C(&self->m_mcd, 0);
+        switch (self->m_isLoad) {
+        case 1:
+            func_001A1650(&self->m_mcd, 1);
+            break;
+        case 0:
+            func_001A1650(&self->m_mcd, 2);
+            break;
+        }
+        /* fallthrough */
+    case 2:
+        self->m_step = 3;
+        func_001A665C(self);
+        func_001C5094(&D_007812C0, 5, 0, 0);
+        func_001C5094(&D_007812C0, 4, 0, 0);
+        func_001C5168(&D_007812C0, 5, 0x11C, 0x19A);
+        func_001C5168(&D_007812C0, 4, 0x194, 0x19A);
+        /* fallthrough */
+    case 3: {
+        func_001A6FE8(self);
+        self->m_step = 4;
+        self->m_unk24F4 = 1;
+        self->m_sys = (int)MagSystem::m_current_system;
+        func_00131184(((MagSystem *)self->m_sys)->getScene(), 0xF, 7, 0);
+        MnuRpk *rpk = &self->m_rpk;
+        func_0018F09C(rpk);
+        func_0018F060(rpk);
+        func_0017F8FC(&D_007B2580, 5);
+        break;
+    }
+    case 4:
+        switch (self->m_mode) {
+        case 0: {
+            int res = func_001A8000(self, pad);
+            switch (res) {
+            case 0:
+                break;
+            case 1:
+                self->m_mode = 1;
+                break;
+            case 2:
+                self->m_mode = 2;
+                break;
+            case 3:
+                self->m_mode = 3;
+                break;
+            case 0x3E7:
+                self->m_step = 6;
+                break;
+            }
+            break;
+        }
+        case 1: {
+            int res = func_001A8730(self, pad);
+            switch (res) {
+            case 0:
+            case 1:
+                break;
+            case 0x3E7:
+                self->m_step = 6;
+                break;
+            }
+            break;
+        }
+        case 2: {
+            int res = func_001A891C(self, pad);
+            switch (res) {
+            case 0:
+                break;
+            case 1:
+                self->m_mode = 1;
+                break;
+            case 0x3E7:
+                self->m_step = 6;
+                break;
+            }
+            break;
+        }
+        case 3: {
+            int res = func_001A8B7C(self, pad);
+            switch (res) {
+            case 0:
+                break;
+            case 1:
+                self->m_mode = res;
+                break;
+            case 0x3E7:
+                self->m_step = 6;
+                break;
+            }
+            break;
+        }
+        default:
+            self->m_step = 6;
+            break;
+        }
+        func_001A1414(&self->m_mcd, pad);
+        func_001A66F0(self, pad);
+        break;
+    case 6:
+        func_001311BC(((MagSystem *)self->m_sys)->getScene(), 0xF, 7, 0);
+        if (self->m_winShown != 0) {
+            func_0013511C(D_006E9840.getScene(), self->m_winId, 0xF, 0, 0x80);
+            func_001C5240(&D_007812C0, 5, 0xF);
+            func_001C5240(&D_007812C0, 4, 0xF);
+        }
+        self->m_step = 7;
+        break;
+    case 7: {
+        bool ok = func_00131550(((MagSystem *)self->m_sys)->getScene()) >= 5;
+        if (ok == 1) {
+            self->m_rpk.setUnk04(0);
+            func_001A13F0(&self->m_mcd);
+            self->m_step = 8;
+        }
+        break;
+    }
+    case 5:
+    case 8:
+    default: {
+        MnuRpk *rpk = &self->m_rpk;
+        if (self->m_isLoad == 1) {
+            reinterpret_cast<GamSysWork *>(D_007A4440.m_varBufA)->m_unk54 = 7;
+        } else {
+            reinterpret_cast<GamSysWork *>(D_007A4440.m_varBufA)->m_unk54 = 8;
+        }
+        register int *p PS2_REG("$3") = &D_007B2060->m_flags;
+        *p &= ~0x40000000;
+        MagSystem *sys = &D_006E9840;
+        MagScene *scene = sys->getScene();
+        ret = 1;
+        func_0018F0B4(rpk);
+        self->m_step = 0;
+        self->m_subStep = 0;
+        func_00135594(scene, self->m_winId);
+        func_001348B0(scene, self->m_winId);
+        func_001C5094(&D_007812C0, 5, 0, 0);
+        func_001C5094(&D_007812C0, 4, 0, 0);
+        S2dMes *mes = scene->getS2dMes();
+        func_001920C4(mes, 0);
+        func_001920C4(mes, 2);
+        func_001920C4(mes, 1);
+        func_001920C4(mes, 3);
+        func_001920C4(mes, 5);
+        func_001920C4(mes, 4);
+        func_001920C4(mes, 6);
+        func_001920C4(mes, 7);
+        func_001920C4(mes, 8);
+        func_001920C4(mes, 9);
+        func_001920C4(mes, 10);
+        func_001920C4(mes, 11);
+        func_001920C4(mes, 12);
+        func_001920C4(mes, 13);
+        break;
+    }
+    }
+    return ret;
+}
 
 extern "C" int func_001A65F0(MnuSvld *arg0)
 {
@@ -635,7 +863,7 @@ extern "C" void func_001A665C(MnuSvld *arg0)
     rpk->setUnk04(1);
 }
 
-extern "C" int func_001A66F0(MnuSvld *arg0)
+extern "C" int func_001A66F0(MnuSvld *arg0, const BedPad *)
 {
     func_001874AC(arg0->m_msgWin);
     func_0018C068(&arg0->m_rpk);
@@ -1498,7 +1726,7 @@ extern "C" int func_001A8000(MnuSvld *self, const BedPad *pad)
     return ret;
 }
 
-extern "C" int func_001A8730(MnuSvld *arg0)
+extern "C" int func_001A8730(MnuSvld *arg0, const BedPad *)
 {
     int ret = 0;
 
@@ -1572,7 +1800,7 @@ extern "C" int func_001A8730(MnuSvld *arg0)
     return ret;
 }
 
-extern "C" int func_001A891C(MnuSvld *arg0)
+extern "C" int func_001A891C(MnuSvld *arg0, const BedPad *)
 {
     char buf1[64];
     char buf2[64];
@@ -1672,7 +1900,7 @@ extern "C" int func_001A891C(MnuSvld *arg0)
     return ret;
 }
 
-extern "C" int func_001A8B7C(MnuSvld *arg0)
+extern "C" int func_001A8B7C(MnuSvld *arg0, const BedPad *)
 {
     int ret = 0;
     switch (arg0->m_subStep) {
