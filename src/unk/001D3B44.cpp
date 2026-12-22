@@ -131,8 +131,6 @@ extern "C" int func_001D1D5C(GamMan *, unsigned int, int, void *) ASM_NOTHROW;
 
 INCLUDE_ASM("asm/nonmatchings/unk/001D3B44", func_001D3B44);
 
-// NON_MATCHING: 24/92 differ, 1 reloc differs (size 0x170, game 0x174), 6 edits
-#ifdef NON_MATCHING
 extern "C" void func_001D4370(GamMan *arg0, int arg1)
 {
     if (arg1 != 0) {
@@ -146,17 +144,13 @@ extern "C" void func_001D4370(GamMan *arg0, int arg1)
     }
     if (arg0->m_sysFlg2 & 0x40000000) {
         arg0->m_pcActor->m_motion_now.setMainSpeed(arg0->m_pcMotionSpeed);
-        int no = arg0->m_dogChrNo;
-        DogActor *actor = &D_006FBD80.m_actor[no];
+        DogActor *actor = D_006FBD80.getActor(arg0->m_dogChrNo);
         if (actor != 0) {
             actor->m_motion_now.setMainSpeed(arg0->m_dogMotionSpeed);
         }
         arg0->m_sysFlg2 &= ~0x40000000;
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/unk/001D3B44", func_001D4370);
-#endif
 
 extern "C" int func_001D44E4(GamMan *arg0)
 {
