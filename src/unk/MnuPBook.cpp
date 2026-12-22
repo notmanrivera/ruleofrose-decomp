@@ -167,145 +167,127 @@ extern "C" void term__6MnuMap(MnuMap *arg0)
 }
 
 
-// NON_MATCHING: 296/383 differ, 33 relocs differ (size 0x5FC, game 0x5E8), 163 edits
+// NON_MATCHING: 0 differ, but only with the inline asm copy below (the SDK's
+// sceVu0CopyVector, `lq $6`/`sq $6`), which the project does not allow in
+// compiled code: its volatile asm also orders the instructions around it.
 #ifdef NON_MATCHING
 #include "game/gamtrg.h"   // GamMapMarker
-struct MapVec4 {
-    union {
-        u_long128 q;
-        struct {
-            float x;
-            float y;
-            float z;
-            float w;
-        };
-    };
-};
-extern "C" int MapInitArea(int) asm("func_001C6C28");
-extern "C" int MapInitFloor(int) asm("func_001DBD90");
-extern "C" int MapInitObjects(int, int, void *) asm("func_001DBDF0");
-extern "C" void MapInitConvert(MnuMap *, void *) asm("func_00196878");
-extern "C" void MapInitSize(MnuMap *, void *) asm("func_001959EC");
-extern "C" void MapInitClamp(MnuMap *, void *) asm("func_0019586C");
-extern "C" int MapInitAlloc(int, int, int, int, int) asm("func_00134730");
-extern "C" int MapInitText(int, int, int) asm("func_0013555C");
-extern "C" void MapInitHeight(int, unsigned int, int *) asm("func_00134E18");
-extern "C" void MapInitDraw(int, int, int, int, int, int) asm("func_00135234__8MagSceneiiiii");
-extern "C" void MapInitUpdate(MnuMap *) asm("func_00195A34");
-extern MnuMapEntry MapInitEntries[] asm("D_0029BFB8");
-struct MapInitMessage { char text[14]; };
-static inline void MapInitPlayer(int game, u_long128 *dst) { *dst = *(u_long128 *)((GamMan *)game)->m_pcPos; }
-static inline void MapInitTarget(int game, u_long128 *dst) { *dst = *(u_long128 *)((GamMan *)game)->m_dogPos; }
-static inline void MapInitRotation(int game, u_long128 *dst) { *dst = *(u_long128 *)((GamMan *)game)->m_pcRot; }
-static inline int MapInitEmpty(int scene, int x, int y, int mode, int res, MapInitMessage *text, int *height) { *text = *(MapInitMessage *)"N O     M A P"; *height = 0; return MapInitAlloc(scene, x, y, mode, res); }
+#include "mag/magscenewin.h"
+extern "C" int func_001DBDF0(GamMapObj *, int, GamMapMarker *);
+extern "C" void func_00134E18(MagScene *, int, int *);
+extern "C" void func_00196878(int, float *);
+extern "C" void func_0019586C(MnuMap *, float *);
+extern "C" int func_00195A34(MnuMap *);
+extern MnuMapEntry D_0029BFB8[];
+
+// libvu0's sceVu0CopyVector: one lq/sq pair through $6.
+
+static inline void mapCopyVector(float *dst, const float *src)
+{
+    asm volatile("lq $6, 0(%1)\n\tsq $6, 0(%0)" : : "r"(dst), "r"(src) : "$6");
+}
+
+static inline void getPcPos(GamMan *g, float *dst) { mapCopyVector(dst, g->m_pcPos); }
+static inline void getPcRot(GamMan *g, float *dst) { mapCopyVector(dst, g->m_pcRot); }
+static inline void getDogPos(GamMan *g, float *dst) { mapCopyVector(dst, g->m_dogPos); }
+
 extern "C" void func_001949BC(MnuMap *self)
 {
-    struct { GamMapMarker list[0x80]; MapVec4 vector; int height; } stack;
-    int game = (int)&D_007812C0;
-    int mapObj = PBookMapObject(game);
-    WrdRoom *info = func_0017EA44(&D_00298EE0, MapInitArea(game));
+    GamMapMarker markers[0x80];
+    float pos[4] __attribute__((aligned(16)));
+    int height;
+    GamMan *game = &D_007812C0;
+    GamMapObj *mapObj = (GamMapObj *)game->getMapObjPtr();
+    WrdRoom *room = func_0017EA44(&D_00298EE0, func_001C6C28(game));
+
     self->m_unk124 = self->m_unk128 = 0.0f;
-    int one = 1;
-    self->m_animFrame = one;
-    self->m_animLen = one;
+    self->m_animLen = 1;
+    self->m_animFrame = 1;
     self->m_flags |= 2;
     self->m_unk134 = -1;
     self->m_unk138 = 0;
     self->m_unk13C = 0;
     self->m_unk140 = 0;
-    int room = func_001C6C38((GamMan *)game);
-    int floor = MapInitFloor(mapObj);
-    self->m_unk8C8 = MapInitEntries;
-    int selected = info->m_unk18[0] != 0 ? floor : 0;
-    if (MapInitEntries[0].m_room != -1) {
-        if (MapInitEntries[0].m_room != room || MapInitEntries[0].m_floor != selected) {
-scan_next:
-            self->m_unk8C8++;
-            MnuMapEntry *current = self->m_unk8C8;
-            int id = current->m_room;
-            if (id != -1) {
-                if (id != room) goto scan_next;
-                if (current->m_floor != selected) goto scan_next;
-            }
+    int area = func_001C6C38(game);
+    int floor = func_001DBD90(mapObj);
+    if (room->m_unk18[0] == 0) {
+        floor = 0;
+    }
+    for (self->m_unk8C8 = D_0029BFB8; self->m_unk8C8->m_room != -1; self->m_unk8C8++) {
+        if (self->m_unk8C8->m_room == area && self->m_unk8C8->m_floor == floor) {
+            break;
         }
     }
     self->m_unk110 = self->m_unk8C8;
-    if (self->m_unk8C8->m_room == -1) {
+    if (self->m_unk110->m_room == -1) {
         self->m_flags |= 0x01000000;
     }
-    MnuMapEntry *entry = self->m_unk110;
+    self->m_unk114 = self->m_unk110->m_tileCount << 7;
     self->m_unk118 = 0x200;
-    self->m_unk114 = entry->m_tileCount << 7;
-    int count = MapInitObjects(mapObj, entry->m_floor, stack.list);
-    self->m_unk8DC = self->m_unk8CC = self->m_unk8D0 = self->m_unk8D8 = -100000.0f;
+    int count = func_001DBDF0(mapObj, self->m_unk110->m_floor, markers);
+    self->m_unk8D8 = self->m_unk8DC = self->m_unk8CC = self->m_unk8D0 = -100000.0f;
     if (!(self->m_flags & 0x01000000)) {
-        GamMapMarker *object = stack.list;
-        for (int i = 0; i < count; ++i, ++object) {
-                int kind = object->m_kind;
-                if (kind == 1) {
-                    MapInitPlayer((int)&D_007812C0, &stack.vector.q);
-                    MapInitConvert(self, &stack.vector);
-                    self->m_unk8CC = stack.vector.x;
-                    self->m_unk8D0 = stack.vector.z;
-                } else if (kind == 2) {
-                    MapInitTarget((int)&D_007812C0, &stack.vector.q);
-                    MapInitConvert(self, &stack.vector);
-                    self->m_unk8D8 = stack.vector.x;
-                    self->m_unk8DC = stack.vector.z;
-                }
+        GamMapMarker *marker = markers;
+        for (int i = 0; i < count; i++, marker++) {
+            if (marker->m_kind == 1) {
+                getPcPos(&D_007812C0, pos);
+                func_00196878((int)self, pos);
+                self->m_unk8CC = pos[0];
+                self->m_unk8D0 = pos[2];
+            } else if (marker->m_kind == 2) {
+                getDogPos(&D_007812C0, pos);
+                func_00196878((int)self, pos);
+                self->m_unk8D8 = pos[0];
+                self->m_unk8DC = pos[2];
+            }
         }
-        MapInitRotation((int)&D_007812C0, &stack.vector.q);
-        float angle = stack.vector.y + 3.1415923f;
-        self->m_unk8D4 = angle;
-        if (angle < -3.1415923f) {
-            do { angle += 6.2831845f; } while (angle < -3.1415923f);
-            self->m_unk8D4 = angle;
+        getPcRot(&D_007812C0, pos);
+        self->m_unk8D4 = pos[1] + 3.1415925f;
+        while (self->m_unk8D4 < -3.1415925f) {
+            self->m_unk8D4 += 6.283185f;
         }
-        angle = self->m_unk8D4;
-        if (angle >= 3.1415923f) {
-            float next;
-            do { next = angle - 6.2831845f; angle = next; } while (next >= 3.1415923f);
-            self->m_unk8D4 = next;
+        while (self->m_unk8D4 >= 3.1415925f) {
+            self->m_unk8D4 -= 6.283185f;
         }
     }
-    float *position = &self->m_unk11C;
-    MapInitSize(self, position);
-    *position = self->m_unk8CC - *position * 0.5f;
+    float *view = &self->m_unk11C;
+    func_001959EC(self, view);
+    view[0] = self->m_unk8CC - view[0] * 0.5f;
     self->m_unk120 = self->m_unk8D0 - self->m_unk120 * 0.5f;
-    MapInitClamp(self, position);
+    func_0019586C(self, view);
     if (!(self->m_flags & 0x01000000)) {
-        stack.height = 0;
-        int handle = MapInitAlloc(self->m_scene, 0x100, 0x20, 0, -1);
-        self->m_unk144 = handle;
-        int width = MapInitText(self->m_scene, handle, (int)info->m_strings[2]);
-        MapInitHeight(self->m_scene, (unsigned int)self->m_unk144, &stack.height);
-        func_00134A00((MagScene *)self->m_scene, (unsigned int)self->m_unk144, (0x200 - width) / 2, 0x188 - stack.height, 0x7FFF);
-        func_00134AB8((MagScene *)self->m_scene, (unsigned int)self->m_unk144, 0x100, 0x20);
-        func_00134CD0((MagScene *)self->m_scene, (unsigned int)self->m_unk144, 0, 0, 0x100, 0x20);
-        func_00135494((MagScene *)self->m_scene, (unsigned int)self->m_unk144, 1);
-        func_00135418((MagScene *)self->m_scene, (unsigned int)self->m_unk144, 0);
-        func_00135594((MagScene *)self->m_scene, (unsigned int)self->m_unk144);
-        func_001351B0((MagScene *)self->m_scene, (unsigned int)self->m_unk144, 1);
-        MapInitDraw(self->m_scene, self->m_unk144, 0, 0, (int)info->m_strings[2], 0);
-        if (self->m_flags & 0x01000000) goto no_map;
-    } else {
-no_map:
-        int handle = MapInitEmpty(self->m_scene, 0x100, 0x20, 0, -1, (MapInitMessage *)stack.list, &stack.height);
-        self->m_unk144 = handle;
-        int width = MapInitText(self->m_scene, handle, (int)stack.list);
-        MapInitHeight(self->m_scene, (unsigned int)self->m_unk144, &stack.height);
-        func_00134A00((MagScene *)self->m_scene, (unsigned int)self->m_unk144, (0x200 - width) / 2, 0xF0 - stack.height / 2, 0x7FFF);
-        func_00134AB8((MagScene *)self->m_scene, (unsigned int)self->m_unk144, 0x100, 0x20);
-        func_00134CD0((MagScene *)self->m_scene, (unsigned int)self->m_unk144, 0, 0, 0x100, 0x20);
-        func_00135494((MagScene *)self->m_scene, (unsigned int)self->m_unk144, 1);
-        func_00135418((MagScene *)self->m_scene, (unsigned int)self->m_unk144, 0);
-        func_00135594((MagScene *)self->m_scene, (unsigned int)self->m_unk144);
-        func_001351B0((MagScene *)self->m_scene, (unsigned int)self->m_unk144, 1);
-        MapInitDraw(self->m_scene, self->m_unk144, 0, 0, (int)stack.list, 0);
+        height = 0;
+        self->m_unk144 = func_00134730((MagScene *)self->m_scene, 0x100, 0x20, 0, -1);
+        int width = func_0013555C((MagScene *)self->m_scene, self->m_unk144, room->m_strings[2]);
+        func_00134E18((MagScene *)self->m_scene, self->m_unk144, &height);
+        func_00134A00((MagScene *)self->m_scene, self->m_unk144, (0x200 - width) / 2, 0x188 - height, 0x7FFF);
+        func_00134AB8((MagScene *)self->m_scene, self->m_unk144, 0x100, 0x20);
+        func_00134CD0((MagScene *)self->m_scene, self->m_unk144, 0, 0, 0x100, 0x20);
+        func_00135494((MagScene *)self->m_scene, self->m_unk144, 1);
+        func_00135418((MagScene *)self->m_scene, self->m_unk144, 0);
+        func_00135594((MagScene *)self->m_scene, self->m_unk144);
+        func_001351B0((MagScene *)self->m_scene, self->m_unk144, 1);
+        ((MagScene *)self->m_scene)->func_00135234(self->m_unk144, 0, 0, (int)room->m_strings[2], 0);
     }
-    func_0019397C(self, (char *)"map01_tcc.tm2", 4, 0);
-    func_0019397C(self, (char *)"map_bg_tcc.tm2", 4, 1);
-    MapInitUpdate(self);
+    if (self->m_flags & 0x01000000) {
+        char *text = (char *)markers;
+        strcpy(text, "N O     M A P");
+        height = 0;
+        self->m_unk144 = func_00134730((MagScene *)self->m_scene, 0x100, 0x20, 0, -1);
+        int width = func_0013555C((MagScene *)self->m_scene, self->m_unk144, text);
+        func_00134E18((MagScene *)self->m_scene, self->m_unk144, &height);
+        func_00134A00((MagScene *)self->m_scene, self->m_unk144, (0x200 - width) / 2, 0xF0 - height / 2, 0x7FFF);
+        func_00134AB8((MagScene *)self->m_scene, self->m_unk144, 0x100, 0x20);
+        func_00134CD0((MagScene *)self->m_scene, self->m_unk144, 0, 0, 0x100, 0x20);
+        func_00135494((MagScene *)self->m_scene, self->m_unk144, 1);
+        func_00135418((MagScene *)self->m_scene, self->m_unk144, 0);
+        func_00135594((MagScene *)self->m_scene, self->m_unk144);
+        func_001351B0((MagScene *)self->m_scene, self->m_unk144, 1);
+        ((MagScene *)self->m_scene)->func_00135234(self->m_unk144, 0, 0, (int)text, 0);
+    }
+    func_0019397C(self, "map01_tcc.tm2", 4, 0);
+    func_0019397C(self, "map_bg_tcc.tm2", 4, 1);
+    func_00195A34(self);
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/unk/MnuPBook", func_001949BC);
