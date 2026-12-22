@@ -3,6 +3,7 @@
 #include "bed/bedpad.h"
 #include "game/gamflags.h"
 #include "game/gamman.h"
+#include "game/gamstat.h"
 #include "game/gamtrg.h"
 #include "mag/magsystem.h"
 #include "sdk/stdio.h"
@@ -137,6 +138,8 @@ extern "C" int func_001B3E20(MnuItem *);
 extern "C" int func_001B3E28(MnuItem *, const BedPad *);
 extern "C" int func_001B4488(MnuItem *, const BedPad *);
 extern "C" int func_001B5C20(MnuItem *);
+extern "C" int func_001B113C(MnuItem *, const BedPad *);
+extern "C" int func_001B1BA0(MnuItem *, const BedPad *);
 extern "C" int scePrintf(const char *, ...);
 extern "C" int func_001C898C(GamMan *);
 extern "C" int func_001C854C(GamMan *, unsigned short);
@@ -3777,7 +3780,237 @@ extern "C" int func_001B0948(MnuItem *arg0, int arg1)
     return temp_v1 == (*(unsigned short *)&D_007A34CE);
 }
 
+extern int D_002B8460[];
+extern MnuRpkInitEnt D_002B8530[];
+extern MnuRpkEntry D_002B8430[];
+
+static inline unsigned int *itemFlagWords() { return ((MagGameFlags *)D_007A4440.m_varBufB)->m_words; }
+static inline int itemFlagOn(unsigned int no)
+{
+    int bit = *(itemFlagWords() + (no >> 5)) & (1 << (no & 0x1F));
+    return bit != 0;
+}
+static inline void itemFlagSet(unsigned int no)
+{
+    itemFlagWords()[no >> 5] |= 1 << (no & 0x1F);
+}
+static inline void itemFlagClear(unsigned int no)
+{
+    unsigned int *word = itemFlagWords() + (no >> 5);
+    *word &= ~(1 << (no & 0x1F));
+}
+
+// NON_MATCHING: one instruction: `beql v0, zero` in case 1 comes out as
+// `beqz` (same delay slot, li v0, 3).
+#ifdef NON_MATCHING
+static inline int gameFlagOn(unsigned int no)
+{
+    int bit = *(D_007B2060->m_words + (no >> 5)) & (1 << (no & 0x1F));
+    return bit != 0;
+}
+extern "C" int func_001B099C(MnuItem *arg0, BedPad *arg1)
+{
+    if (arg0->m_open == 0) {
+        return -1;
+    }
+
+    int ret = 0;
+    switch (arg0->m_unk54) {
+    case 0:
+        {
+            MagScene *scene = D_006E9840.getScene();
+            arg0->m_winId = func_00134730(scene, 0x200, 0xE0, 0, -1);
+            func_00135594(scene, arg0->m_winId);
+            D_006E9840.func_00118980(arg0->m_winId, 0xC0, 0x1A0, 0x8001, 0x200, 0xE0);
+            if (D_007B2060->m_flags & 0x10000000) {
+                func_001351B0(scene, arg0->m_winId, 1);
+            } else {
+                func_001351B0(scene, arg0->m_winId, 0);
+            }
+            func_001874F4(arg0->m_msgWin, arg0->m_winId, func_001832E8(0x17), 0);
+            arg0->m_unk26FC = -1;
+            if (D_007812C0.m_cursolInitFlgItem != 0) {
+                for (int i = 0; i < 10; i++) {
+                    arg0->m_cursor[i] = 0;
+                }
+                D_007812C0.m_cursolInitFlgItem = 0;
+                arg0->m_cursor[3] = 0;
+                arg0->m_cursor[0] = 2;
+            }
+            arg0->m_unk248C = 0;
+            arg0->m_unk54 = 1;
+        }
+        break;
+    case 1:
+    {
+        SprTexture *loader = &arg0->m_rpk[1].m_loader;
+        arg0->m_unk2420 = 0;
+        func_001AEE8C(arg0);
+        func_0018BCC0(&arg0->m_rpk[1], 1);
+        loader->m_texInfo = (DogTexInfo *)arg0->m_param;
+        func_001AF44C(arg0, 0);
+        if (gameFlagOn(40)) {
+            func_0018F808(loader, D_002B8430, "data/mnurpk/findpt.rpk", 1);
+            arg0->m_unk54 = 2;
+        } else {
+            arg0->m_unk54 = 3;
+        }
+        break;
+    }
+    case 2:
+    {
+        MnuRpk *rpk = &arg0->m_rpk[1];
+        if (func_0018FEBC(&arg0->m_rpk[1].m_loader) != 0) {
+            arg0->m_unk54 = 4;
+            rpk->m_tbl = D_002B8460;
+            func_0018C190(rpk, D_002B8530);
+            rpk->m_active = 1;
+            arg0->m_unk54 = 3;
+        }
+        break;
+    }
+    case 3:
+        {
+            arg0->m_unk2464 = 0;
+            arg0->m_unk54 = 4;
+            func_001AF130(arg0);
+            func_001B0784(arg0);
+            if (itemFlagOn(60) == 0) {
+                func_001C5094(&D_007812C0, 8, 1, 0);
+                func_001C5094(&D_007812C0, 4, 1, 0);
+            }
+            func_001C5168(&D_007812C0, 8, 0x16A, 0x19A);
+            func_001C5168(&D_007812C0, 4, 0x18E, 0x19A);
+            if (itemFlagOn(40)) {
+                arg0->m_rpk[0].setSprVis10(1, 0);
+                arg0->m_rpk[1].setSprVis10(0, 1);
+            }
+            MnuRpk *rpk = &arg0->m_rpk[0];
+            func_0018F09C(rpk);
+            func_0018F060(rpk);
+            arg0->m_unk2494 = 0;
+            arg0->m_unk2490 = 0;
+            if (itemFlagOn(35) == 1) {
+                arg0->m_unk2490 = 1;
+            }
+            if (itemFlagOn(36) == 1) {
+                arg0->m_unk2490 = 2;
+            }
+            arg0->m_unk249C = 0;
+            switch (arg0->m_unk2490) {
+            case 0:
+                arg0->m_unk2498 = 0;
+                break;
+            case 1:
+                arg0->m_unk2498 = 0;
+                break;
+            case 2:
+                arg0->m_unk2498 = 0;
+                break;
+            }
+            func_00131184(&((MagSystem *)arg0->m_unk1B5C)->m_scene, 0xF, 7, 0);
+            func_00135088(D_006E9840.getScene(), arg0->m_winId, 0xF, 0, 0x80);
+            func_001C51E0(&D_007812C0, 8, 0xF);
+            func_001C51E0(&D_007812C0, 4, 0xF);
+            arg0->m_unk2470 = itemFlagOn(60);
+            arg0->m_unk2474 = itemFlagOn(61);
+            if (arg0->m_unk2470 == 0) {
+                if (arg0->m_unk2474 == 0) {
+                    int from = ((GamSysWork *)D_007A4440.m_varBufA)->m_unk58;
+                    if (from != 1) {
+                        if (from == 0) {
+                            arg0->m_unk58 = 0;
+                            arg0->m_unk5C = 0;
+                        }
+                    } else {
+                        arg0->m_unk58 = 0;
+                        arg0->m_unk5C = 0;
+                        ((GamSysWork *)D_007A4440.m_varBufA)->m_unk58 = 0;
+                    }
+                } else {
+                    arg0->m_unk58 = 11;
+                    arg0->m_unk5C = 0;
+                }
+            } else {
+                arg0->m_unk58 = 9;
+                arg0->m_unk5C = 0;
+            }
+            func_0017F8FC(&D_007B2580, 5);
+            ((MagSystem *)arg0->m_unk1B5C)->m_scene.m_unk2AA84 = 0;
+        }
+        break;
+    case 4:
+        func_001B1BA0(arg0, arg1);
+        func_001B113C(arg0, arg1);
+        break;
+    case 6:
+        func_001311BC(&((MagSystem *)arg0->m_unk1B5C)->m_scene, 0xF, 7, 0);
+        func_0013511C(D_006E9840.getScene(), arg0->m_winId, 0xF, 0, 0x80);
+        {
+        int next = 7;
+        func_001C5240(&D_007812C0, 8, 0xF);
+        func_001C5240(&D_007812C0, 4, 0xF);
+        arg0->m_unk54 = next;
+        }
+        break;
+    case 5:
+    case 7:
+    default:
+        {
+            int ready = func_00131550(&((MagSystem *)arg0->m_unk1B5C)->m_scene) >= 5;
+            if (ready == 1) {
+                func_00135594(D_006E9840.getScene(), arg0->m_winId);
+                func_001348B0(D_006E9840.getScene(), arg0->m_winId);
+                func_001C5094(&D_007812C0, 8, 0, 0);
+                func_001C5094(&D_007812C0, 4, 0, 0);
+                ((MagSystem *)arg0->m_unk1B5C)->m_scene.m_unk2AA84 = ready;
+                if (arg0->m_unk26FC >= 0) {
+                    func_001348B0(&((MagSystem *)arg0->m_unk1B5C)->m_scene, arg0->m_unk26FC);
+                }
+                ret = 1;
+                itemFlagClear(62);
+                MnuRpk *rpk = &arg0->m_rpk[0];
+                rpk->m_active = 0;
+                func_0018F0B4(rpk);
+                func_0018C130(&arg0->m_rpk[1]);
+                arg0->m_unk54 = 0;
+                func_001AEF9C(arg0);
+                func_001AEF14(arg0);
+                GamSysWork *work = (GamSysWork *)D_007A4440.m_varBufA;
+                int mode = work->m_unk54;
+                if (arg0->m_unk2474 == 0 && mode == 3) {
+                    int id = work->m_unk44;
+                    switch (id) {
+                    case 0xA17:
+                    case 0xA18:
+                    case 0xA19:
+                    case 0xA1B:
+                    case 0xA1C:
+                    case 0xA1D:
+                    case 0xA1E:
+                    case 0xA1F:
+                    case 0xA20:
+                    case 0xA21:
+                    case 0xAB6:
+                    case 0xACC:
+                    case 0xACD:
+                    case 0xACE:
+                        {
+                            itemFlagSet(58);
+                            itemFlagSet(func_001D83D0(&D_007812C0, 2, id, 6));
+                        }
+                        break;
+                    }
+                }
+            }
+        }
+        break;
+    }
+    return ret;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/unk/001A6830", func_001B099C);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/unk/001A6830", func_001B113C);
 
