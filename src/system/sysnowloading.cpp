@@ -10,6 +10,7 @@
 #include "sdk/stddef.h"
 #include "sdk/stdlib.h"
 #include "sdk/string.h"
+#include "sdk/libvu0.h"
 #include "sdk/math.h"
 #include "spr/sprtexture.h"
 #include "unk/0020ED9C.h"
@@ -1013,184 +1014,204 @@ extern "C" unsigned int func_002076CC(unsigned int arg0, int arg1, int *arg2)
     return 0;
 }
 
-// NON_MATCHING: 278/404 differ, 11 relocs differ (size 0x650, game 0x624), 142 edits
+// NON_MATCHING: 8/393 differ, 8 edits (the second vector's x store in cases 51, 52, 54, 55)
 #ifdef NON_MATCHING
-#include "ror.h"
-struct Loading7AVec { float x, y, z, w; } ALIGNED(8);
-static inline void loading7A_set(void *dst, const float *src) { float *v = (float *)dst; v[0] = src[0]; v[1] = src[1]; v[2] = src[2]; v[3] = 0; }
-extern double D_00300598 ALIGNED(8);
-extern double D_003005A0 ALIGNED(8);
-extern double D_003005A8 ALIGNED(8);
-extern double D_003005B0 ALIGNED(8);
-extern "C" { float sinf(float angle); }
-extern "C" { float cosf(float angle); }
-extern "C" { float sqrtf(float value); }
-extern "C" float loading7A_atan(float, float) asm("func_0026CB00");
-extern "C" float loading7A_mod(float, float) asm("func_0026CB18");
-extern "C" void loading7A_add(Loading7AVec *, Loading7AVec *, Loading7AVec *) asm("sceVu0AddVector");
-extern "C" void loading7A_sub(Loading7AVec *, Loading7AVec *, Loading7AVec *) asm("sceVu0SubVector");
-extern "C" void loading7A_norm(Loading7AVec *, Loading7AVec *) asm("sceVu0Normalize");
-extern "C" float loading7A_dot(Loading7AVec *, Loading7AVec *) asm("sceVu0InnerProduct");
-extern "C" void loading7A_cross(Loading7AVec *, Loading7AVec *, Loading7AVec *) asm("sceVu0OuterProduct");
-extern "C" void loading7A_scale(Loading7AVec *, Loading7AVec *, float) asm("sceVu0ScaleVectorXYZ");
-extern "C" int loading7A_rand() asm("rand");
-extern "C" int func_00207AE8(unsigned int arg0, int arg1, float *param2, float *param3, float *arg4)
+extern "C" float func_0026CB00(float, float);   // atan2f
+extern "C" float func_0026CB18(float, float);   // fmodf
+extern "C" int rand();
+
+// A vector for the VU0 library calls, made from a script's three floats.
+struct ALIGNED(8) ScrVec {
+    float x;
+    float y;
+    float z;
+    float w;
+};
+
+static inline ScrVec makeScrVec(int theSrc)
 {
-    struct { int sp0, pad[3]; Loading7AVec v[5]; } stack;
-    float angle, a, b, y;
-    register float value PS2_REG("$f12");
-    register float *arg2 PS2_REG("$17") = param2;
-    register float *arg3 PS2_REG("$18") = param3;
-    register float *out PS2_REG("$16");
-    Loading7AVec *input;
-    stack.sp0 = arg1;
-    switch (arg0) {
-    case 1:
-        value = (float)((double)*(float *)&stack.sp0 * D_00300598 / D_003005A0);
-        goto sine;
-    case 2:
-        value = (float)((double)*(float *)&stack.sp0 * D_003005A8 / D_003005B0);
-        goto cosine;
-    case 3:
-        value = *(float *)&stack.sp0;
-    sine:
-        *arg2 = sinf(value); break;
-    case 4:
-        value = *(float *)&stack.sp0;
-    cosine:
-        *arg2 = cosf(value); break;
-    case 5:
-        value = loading7A_atan(*arg2, *arg3);
-        goto scalar;
-    case 10: *(float *)stack.sp0 = *arg2 + *arg3; break;
-    case 11: *(float *)stack.sp0 = *arg2 - *arg3; break;
-    case 12: *(float *)stack.sp0 = *arg2 / *arg3; break;
-    case 13: *(float *)stack.sp0 = *arg2 * *arg3; break;
-    case 20: *(int *)stack.sp0 = (int)*arg2; break;
-    case 21: value = (float)*(int *)arg2; goto scalar;
-    case 30: value = sqrtf(*arg2 + *arg3); goto scalar;
-    case 50:
-        out = (float *)stack.sp0;
-        angle = *arg4;
-        a = cosf(angle) * arg3[0];
-        a = a + sinf(angle) * arg3[2];
-        stack.v[0].x = a + arg2[0];
-        stack.v[0].y = arg3[1] + arg2[1];
-        b = -sinf(angle) * arg3[0];
-        b = b + cosf(angle) * arg3[2];
-        stack.v[0].z = b + arg2[2];
-        out[0] = stack.v[0].x;
-        out[1] = stack.v[0].y;
-        out[2] = stack.v[0].z;
-        break;
-    case 51:
-        out = (float *)stack.sp0;
-        loading7A_set(&stack.v[3], arg2);
-        stack.v[2] = stack.v[3];
-        loading7A_set(&stack.v[4], arg3);
-        stack.v[3] = stack.v[4];
-        loading7A_add(&stack.v[1], &stack.v[2], &stack.v[3]);
-        out[0] = stack.v[1].x; out[1] = stack.v[1].y; out[2] = stack.v[1].z; out[3] = stack.v[1].w;
-        break;
-    case 52:
-        out = (float *)stack.sp0;
-        loading7A_set(&stack.v[2], arg2);
-        stack.v[1] = stack.v[2];
-        loading7A_set(&stack.v[3], arg3);
-        stack.v[2] = stack.v[3];
-        loading7A_sub(&stack.v[0], &stack.v[1], &stack.v[2]);
-        goto vector;
-    case 53:
-        out = (float *)stack.sp0;
-        input = &stack.v[1];
-        loading7A_set(&stack.v[2], arg2);
-        stack.v[1] = stack.v[2];
-        goto normalize;
-    case 54:
-        stack.v[1].x = ((float *)stack.sp0)[0]; stack.v[1].y = ((float *)stack.sp0)[1]; stack.v[1].z = ((float *)stack.sp0)[2]; stack.v[1].w = 0;
-        stack.v[0] = stack.v[1];
-        loading7A_set(&stack.v[2], arg2);
-        stack.v[1] = stack.v[2];
-        value = loading7A_dot(&stack.v[0], &stack.v[1]);
-    scalar:
-        *(float *)stack.sp0 = value; break;
-    case 55:
-        out = (float *)stack.sp0;
-        loading7A_set(&stack.v[2], arg2);
-        stack.v[1] = stack.v[2];
-        loading7A_set(&stack.v[3], arg3);
-        stack.v[2] = stack.v[3];
-        loading7A_cross(&stack.v[0], &stack.v[1], &stack.v[2]);
-        goto vector;
-    case 56:
-        out = (float *)stack.sp0;
-        value = sqrtf(arg2[0]*arg2[0] + arg2[1]*arg2[1] + arg2[2]*arg2[2]);
-        *out = value; break;
-    case 57:
-        out = (float *)stack.sp0;
-        loading7A_set(&stack.v[2], arg2);
-        stack.v[1] = stack.v[2];
-        loading7A_scale(&stack.v[0], &stack.v[1], *arg3);
-        goto vector;
-    case 58:
-        ((float *)stack.sp0)[0] = arg2[0]; ((float *)stack.sp0)[1] = arg2[1]; ((float *)stack.sp0)[2] = arg2[2]; ((float *)stack.sp0)[3] = arg2[3]; break;
-    case 59:
-        ((float *)stack.sp0)[0] = arg2[0]; ((float *)stack.sp0)[1] = arg3[0]; ((float *)stack.sp0)[2] = *arg4; ((float *)stack.sp0)[3] = 0; break;
-    case 60:
-        out = (float *)stack.sp0;
-        *out = loading7A_mod(*arg2, 6.283185307179586f); break;
-    case 61:
-        out = (float *)stack.sp0;
-        stack.v[1].x = (float)loading7A_rand() - 1073741760.0f;
-        stack.v[1].y = (float)loading7A_rand() - 1073741760.0f;
-        stack.v[1].z = (float)loading7A_rand() - 1073741760.0f;
-        stack.v[1].w = 0;
-        stack.v[0] = stack.v[1];
-        input = &stack.v[0];
-    normalize:
-        loading7A_norm(&stack.v[0], input);
-    vector:
-        out[0] = stack.v[0].x; out[1] = stack.v[0].y; out[2] = stack.v[0].z; out[3] = stack.v[0].w;
-        break;
+    ScrVec v;
+    v.x = ((const float *)theSrc)[0];
+    v.y = ((const float *)theSrc)[1];
+    v.z = ((const float *)theSrc)[2];
+    *(int *)&v.w = 0;
+    return v;
+}
+
+static inline ScrVec randScrVec()
+{
+    ScrVec v;
+    v.x = (float)rand() - 1073741760.0f;
+    v.y = (float)rand() - 1073741760.0f;
+    v.z = (float)rand() - 1073741760.0f;
+    v.w = 0.0f;
+    return v;
+}
+
+static inline void storeScrVec(float *theDst, const ScrVec &theSrc)
+{
+    theDst[0] = theSrc.x;
+    theDst[1] = theSrc.y;
+    theDst[2] = theSrc.z;
+    theDst[3] = theSrc.w;
+}
+
+// Script command: arithmetic on floats and vectors (theCmd picks which).
+// theOut is where the result goes, or the angle of the sine and cosine.
+extern "C" int func_00207AE8(unsigned int theCmd, int theOut, int theA, int theB, int theC)
+{
+    switch (theCmd) {
     case 0:
-    case 6:
-    case 7:
-    case 8:
-    case 9:
-    case 14:
-    case 15:
-    case 16:
-    case 17:
-    case 18:
-    case 19:
-    case 22:
-    case 23:
-    case 24:
-    case 25:
-    case 26:
-    case 27:
-    case 28:
-    case 29:
-    case 31:
-    case 32:
-    case 33:
-    case 34:
-    case 35:
-    case 36:
-    case 37:
-    case 38:
-    case 39:
-    case 40:
-    case 41:
-    case 42:
-    case 43:
-    case 44:
-    case 45:
-    case 46:
-    case 47:
-    case 48:
-    case 49:
-    default: break;
+        break;
+    case 1:
+        *(float *)theA = sinf(*(float *)&theOut * 3.1415926535897932384626433832795 / 180.0);
+        break;
+    case 2:
+        *(float *)theA = cosf(*(float *)&theOut * 3.1415926535897932384626433832795 / 180.0);
+        break;
+    case 3:
+        *(float *)theA = sinf(*(float *)&theOut);
+        break;
+    case 4:
+        *(float *)theA = cosf(*(float *)&theOut);
+        break;
+    case 5:
+        *(float *)theOut = func_0026CB00(*(float *)theA, *(float *)theB);
+        break;
+    case 10:
+        *(float *)theOut = *(float *)theA + *(float *)theB;
+        break;
+    case 11:
+        *(float *)theOut = *(float *)theA - *(float *)theB;
+        break;
+    case 12:
+        *(float *)theOut = *(float *)theA / *(float *)theB;
+        break;
+    case 13:
+        *(float *)theOut = *(float *)theA * *(float *)theB;
+        break;
+    case 20:
+        *(int *)theOut = (int)*(float *)theA;
+        break;
+    case 21:
+        *(float *)theOut = (float)*(int *)theA;
+        break;
+    case 30:
+        *(float *)theOut = sqrtf(*(float *)theA + *(float *)theB);
+        break;
+    case 50: {
+        float *out = (float *)theOut;
+        ScrVec v;
+        float angle = *(float *)theC;
+        v.x = cosf(angle) * ((float *)theB)[0] + sinf(angle) * ((float *)theB)[2] + ((float *)theA)[0];
+        v.y = ((float *)theB)[1] + ((float *)theA)[1];
+        v.z = -sinf(angle) * ((float *)theB)[0] + cosf(angle) * ((float *)theB)[2] + ((float *)theA)[2];
+        out[0] = v.x;
+        out[1] = v.y;
+        out[2] = v.z;
+        break;
+    }
+    case 51: {
+        float *out = (float *)theOut;
+        ScrVec unused;
+        ScrVec v;
+        ScrVec a = makeScrVec(theA);
+        ScrVec b = makeScrVec(theB);
+        sceVu0AddVector(&v.x, &a.x, &b.x);
+        out[0] = v.x;
+        out[1] = v.y;
+        out[2] = v.z;
+        out[3] = v.w;
+        break;
+    }
+    case 52: {
+        float *out = (float *)theOut;
+        ScrVec v;
+        ScrVec a = makeScrVec(theA);
+        ScrVec b = makeScrVec(theB);
+        sceVu0SubVector(&v.x, &a.x, &b.x);
+        out[0] = v.x;
+        out[1] = v.y;
+        out[2] = v.z;
+        out[3] = v.w;
+        break;
+    }
+    case 53: {
+        float *out = (float *)theOut;
+        ScrVec v;
+        ScrVec a = makeScrVec(theA);
+        sceVu0Normalize(&v.x, &a.x);
+        out[0] = v.x;
+        out[1] = v.y;
+        out[2] = v.z;
+        out[3] = v.w;
+        break;
+    }
+    case 54: {
+        ScrVec a = makeScrVec(theOut);
+        ScrVec b = makeScrVec(theA);
+        *(float *)theOut = sceVu0InnerProduct(&a.x, &b.x);
+        break;
+    }
+    case 55: {
+        float *out = (float *)theOut;
+        ScrVec v;
+        ScrVec a = makeScrVec(theA);
+        ScrVec b = makeScrVec(theB);
+        sceVu0OuterProduct(&v.x, &a.x, &b.x);
+        out[0] = v.x;
+        out[1] = v.y;
+        out[2] = v.z;
+        out[3] = v.w;
+        break;
+    }
+    case 56: {
+        float *out = (float *)theOut;
+        *out = sqrtf(((float *)theA)[0] * ((float *)theA)[0] + ((float *)theA)[1] * ((float *)theA)[1] + ((float *)theA)[2] * ((float *)theA)[2]);
+        break;
+    }
+    case 57: {
+        float *out = (float *)theOut;
+        ScrVec v;
+        ScrVec a = makeScrVec(theA);
+        sceVu0ScaleVectorXYZ(&v.x, &a.x, *(float *)theB);
+        out[0] = v.x;
+        out[1] = v.y;
+        out[2] = v.z;
+        out[3] = v.w;
+        break;
+    }
+    case 58: {
+        float *out = (float *)theOut;
+        out[0] = ((float *)theA)[0];
+        out[1] = ((float *)theA)[1];
+        out[2] = ((float *)theA)[2];
+        out[3] = ((float *)theA)[3];
+        break;
+    }
+    case 59: {
+        float *out = (float *)theOut;
+        out[0] = ((float *)theA)[0];
+        out[1] = ((float *)theB)[0];
+        out[2] = ((float *)theC)[0];
+        out[3] = 0.0f;
+        break;
+    }
+    case 60: {
+        float *out = (float *)theOut;
+        *out = func_0026CB18(*(float *)theA, 6.2831852f);
+        break;
+    }
+    case 61: {
+        float *out = (float *)theOut;
+        ScrVec v = randScrVec();
+        sceVu0Normalize(&v.x, &v.x);
+        out[0] = v.x;
+        out[1] = v.y;
+        out[2] = v.z;
+        out[3] = v.w;
+        break;
+    }
     }
     return 0;
 }
@@ -2915,215 +2936,146 @@ extern "C" int func_00209D4C(unsigned int arg0, int arg1, int arg2, int arg3, in
 INCLUDE_ASM("asm/nonmatchings/system/sysnowloading", func_00209D4C);
 #endif
 
-// NON_MATCHING: 146/272 differ, 26 relocs differ (size 0x440, game 0x458), 93 edits
-#ifdef NON_MATCHING
-extern double D_00301070;
-extern double D_00301078;
-extern double D_00301080;
-extern double D_00301088;
-extern "C" int A368_func_001D1720(...) asm("func_001D1720");
-extern "C" int A368_func_001D1A5C(...) asm("func_001D1A5C");
-extern "C" int A368_detachActor(...) asm("detachActor__6GamManUiUi");
-extern "C" int A368_func_001D217C(...) asm("func_001D217C");
-extern "C" int A368_func_001DD00C(...) asm("func_001DD00C");
-extern "C" int A368_func_001DD194(...) asm("func_001DD194");
-void vecMoveByYaw(float *, float, float);   // unk/DisplayMessage.h
-extern "C" int A368_func_00213E78(...) asm("func_00213E78");
-extern "C" long long fptodp(float);
-extern "C" float dptofp(long long);
-extern "C" long long dpadd(long long, long long);
-extern "C" long long dpsub(long long, long long);
-extern "C" int dpcmp(long long, long long);
-extern "C" int func_0020A368(unsigned int arg0, int arg1, int arg2, int arg3, int arg4, unsigned int arg5) {
-    struct { int sp0, sp4, pad[2]; } stack;
-    float vec[4];
-    float vec2[4];
-    float temp_f0_2;
-    float var_f12;
-    float var_f13;
-    float temp_f0;
-    float temp_f1;
-    float temp_f1_2;
-    float temp_f2;
-    float temp_f2_2;
-    float var_f20;
-    int temp_a1;
-    register int base4 PS2_REG("$4");
-    double temp_v0_5;
-    double temp_v0_6;
-    int var_a0;
-    int var_v0;
-    double temp_s2;
-    DogActor *temp_v0;
-    DogActor *temp_v0_2;
-    DogActor *temp_v0_3;
-    DogActor *temp_v0_4;
-    DogActor *temp_v0_7;
-    DogActor *temp_v0_8;
+extern "C" void func_001D1A5C(GamMan *, unsigned int, unsigned int, const char *);
+extern "C" int func_001D217C(GamMan *, unsigned int, int);
+extern "C" int func_001DD194(GamUnqMan *, unsigned short, int, int);
+extern "C" void detachActor__6GamManUiUi(GamMan *, unsigned int, unsigned int);
+void vecMoveByYaw(float *thePos, float theAngle, float theDist);   // unk/DisplayMessage.h
 
-    float *out = (float *)arg1;
-    var_a0 = 0;
-    stack.sp0 = arg2;
-    stack.sp4 = arg3;
-    if ((unsigned int) (arg0 - 0x19) >= 2U) {
-        var_v0 = func_001D046C(&D_007812C0, arg5);
-        if (var_v0 != 0) {
-            var_a0 = func_001CBE38(&D_007812C0, arg5);
-            goto block_3;
-        }
-        /* Duplicate return node #28. Try simplifying control flow for better match */
-        return var_v0;
+// theAngle, brought into -pi..pi.
+static inline float wrapScrAngle(float theAngle)
+{
+    if (theAngle < -3.14159265358979323846) {
+        theAngle += 2.0 * 3.14159265358979323846;
     }
-block_3:
-    var_v0 = 0;
-    switch (arg0) {
-    case 1:
-        temp_v0 = &D_006FE6A0[var_a0];
-        out[0] = (float) temp_v0->m_pos.m_x;
-        out[1] = (float) temp_v0->m_pos.m_y;
-        out[2] = (float) temp_v0->m_pos.m_z;
+    if (theAngle > 3.14159265358979323846) {
+        theAngle -= 2.0 * 3.14159265358979323846;
+    }
+    return theAngle;
+}
+
+// Script command: where the actor theOid is, and its items (theCmd picks
+// which; 25 and 26 take an item's id instead of an actor's).
+extern "C" int func_0020A368(unsigned int theCmd, int theArg, int theArg2, int theArg3, int theArg4, unsigned int theOid)
+{
+    int no = 0;
+    if (theCmd != 25 && theCmd != 26) {
+        if (func_001D046C(&D_007812C0, theOid) == 0) {
+            return 0;
+        }
+        no = func_001CBE38(&D_007812C0, theOid);
+    }
+    switch (theCmd) {
     case 0:
-    case 4:
-    case 5:
-    case 6:
-    case 7:
-    case 8:
-    case 9:
-    case 10:
-    case 11:
-    case 12:
-    case 13:
-    case 14:
-    case 15:
-    case 16:
-    case 17:
-    case 18:
-    case 19:
-    case 23:
-    case 24:
-    case 27:
-    case 28:
-    case 29:
-    case 31:
-    case 32:
-    case 33:
-    case 34:
-    case 35:
-    case 36:
-    case 37:
-    case 38:
-    case 39:
-    case 45:
-    case 46:
-    case 47:
-    case 48:
-    case 49:
-block_27:
-    default:
         break;
-    case 2:
-        temp_v0_2 = &D_006FE6A0[var_a0];
-        out[0] = (float) temp_v0_2->m_rot.m_x;
-        out[1] = (float) temp_v0_2->m_rot.m_y;
-        out[2] = (float) temp_v0_2->m_rot.m_z;
+    case 1: {
+        float *out = (float *)theArg;
+        DogActor *act = &D_006FE6A0[no];
+        out[0] = act->m_pos.m_x;
+        out[1] = act->m_pos.m_y;
+        out[2] = act->m_pos.m_z;
         break;
-    case 3:
-        temp_v0_3 = &D_006FE6A0[arg5];
-        out[0] = (float) temp_v0_3->m_scale.m_x;
-        out[1] = (float) temp_v0_3->m_scale.m_y;
-        out[2] = (float) temp_v0_3->m_scale.m_z;
+    }
+    case 2: {
+        float *out = (float *)theArg;
+        DogActor *act = &D_006FE6A0[no];
+        out[0] = act->m_rot.m_x;
+        out[1] = act->m_rot.m_y;
+        out[2] = act->m_rot.m_z;
         break;
+    }
+    case 3: {
+        float *out = (float *)theArg;
+        DogActor *act = &D_006FE6A0[theOid];
+        out[0] = act->m_scale.m_x;
+        out[1] = act->m_scale.m_y;
+        out[2] = act->m_scale.m_z;
+        break;
+    }
     case 20:
-        func_001D1C80(&D_007812C0, arg5, arg1, (void *)stack.sp0);
+        func_001D1C80(&D_007812C0, theOid, theArg, (void *)theArg2);
         break;
     case 21:
-        return A368_func_001D1720((int)&D_007812C0, arg5, arg1);
+        return func_001D1720(&D_007812C0, theOid, theArg);
     case 22:
-        return func_001D17C8(&D_007812C0, arg5, stack.sp0);
+        return func_001D17C8(&D_007812C0, theOid, theArg2);
     case 25:
-        base4 = (int)&D_007812C0;
-        func_001DC48C(((GamMan *)base4)->getUnqMan(), arg5 & 0xFFFF, arg1, (void *)(stack.sp0));
+        func_001DC48C(D_007812C0.getUnqMan(), theOid & 0xFFFF, theArg, (void *)theArg2);
         break;
-    case 26:
-        temp_a1 = arg5 & 0xFFFF;
-        if (arg1 == 0) {
-            base4 = (int)&D_007812C0;
-            return A368_func_001DD00C((int)((GamMan *)base4)->getUnqMan(), temp_a1, stack.sp0, stack.sp0);
+    case 26: {
+        unsigned short uid = theOid;
+        if (theArg == 0) {
+            return func_001DD00C(D_007812C0.getUnqMan(), uid, theArg2);
         }
-        base4 = (int)&D_007812C0;
-        return A368_func_001DD194((int)((GamMan *)base4)->getUnqMan(), temp_a1, (int) arg1 & 0xFFFF, stack.sp0);
+        return func_001DD194(D_007812C0.getUnqMan(), uid, theArg & 0xFFFF, theArg2);
+    }
     case 30:
-        return A368_func_001D217C((int)&D_007812C0, arg5, arg1);
-    case 40:
-        temp_s2 = D_00301070;
-        temp_v0_4 = &D_006FE6A0[var_a0];
-        temp_f0 = temp_v0_4->m_pos.m_x;
-        temp_f1 = temp_v0_4->m_pos.m_y;
-        temp_f2 = temp_v0_4->m_pos.m_z;
-        vec[0] = temp_f0;
-        vec2[0] = temp_f0;
-        vec2[2] = temp_f2;
-        vec[1] = temp_f1;
-        vec[2] = temp_f2;
-        vec2[1] = temp_f1;
-        var_f20 = (float)((double)temp_f1 + temp_s2);
-        temp_v0_5 = (double)var_f20;
-        if (temp_v0_5 < D_00301078) {
-            var_f20 = (float)(temp_v0_5 + D_00301080);
-        }
-        temp_v0_6 = (double)var_f20;
-        if (temp_v0_6 > temp_s2) {
-            var_f20 = (float)(temp_v0_6 - D_00301088);
-        }
-        vec2[1] = var_f20;
-        vecMoveByYaw(&vec[0], var_f20, *(float *)&stack.sp0);
-        out[1] = vec[1];
-        out[0] = vec[0];
+        return func_001D217C(&D_007812C0, theOid, theArg);
+    case 40: {
+        float *out = (float *)theArg;
+        DogActor *act = &D_006FE6A0[no];
+        float pos[4];
+        float rot[4];
+        float *p = pos;
+        p[0] = act->m_pos.m_x;
+        p[1] = act->m_pos.m_y;
+        p[2] = act->m_pos.m_z;
+        rot[0] = act->m_pos.m_x;
+        rot[1] = act->m_pos.m_y;
+        rot[2] = act->m_pos.m_z;
+        rot[1] = wrapScrAngle(rot[1] + 3.14159265358979323846);
+        vecMoveByYaw(pos, rot[1], *(float *)&theArg2);
+        out[0] = pos[0];
+        out[1] = pos[1];
+        out[2] = pos[2];
         out[3] = 1.0f;
-        out[2] = vec[2];
         break;
-    case 41:
-        temp_v0_7 = &D_006FE6A0[var_a0];
-        temp_f1_2 = temp_v0_7->m_pos.m_x;
-        temp_f0_2 = temp_v0_7->m_pos.m_y;
-        vec[0] = temp_f1_2;
-        var_f12 = temp_f0_2;
-        temp_f2_2 = temp_v0_7->m_pos.m_z;
-        var_f13 = *(float *)&stack.sp0;
-        vec2[0] = temp_f1_2;
-        vec2[2] = temp_f2_2;
-        vec[1] = temp_f0_2;
-        vec[2] = temp_f2_2;
-        vec2[1] = temp_f0_2;
-block_23:
-        vecMoveByYaw(&vec[0], var_f12, var_f13);
-        out[1] = vec[1];
+    }
+    case 41: {
+        float *out = (float *)theArg;
+        DogActor *act = &D_006FE6A0[no];
+        float pos[4];
+        float rot[4];
+        float *p = pos;
+        p[0] = act->m_pos.m_x;
+        p[1] = act->m_pos.m_y;
+        p[2] = act->m_pos.m_z;
+        rot[0] = act->m_pos.m_x;
+        rot[1] = act->m_pos.m_y;
+        rot[2] = act->m_pos.m_z;
+        vecMoveByYaw(pos, rot[1], *(float *)&theArg2);
+        out[0] = pos[0];
+        out[1] = pos[1];
+        out[2] = pos[2];
         out[3] = 1.0f;
-        out[0] = vec[0];
-        out[2] = vec[2];
         break;
-    case 42:
-        temp_v0_8 = &D_006FE6A0[var_a0];
-        vec[0] = temp_v0_8->m_pos.m_x;
-        var_f12 = *(float *)&stack.sp0;
-        var_f13 = *(float *)&stack.sp4;
-        vec[1] = temp_v0_8->m_pos.m_y;
-        vec[2] = temp_v0_8->m_pos.m_z;
-        goto block_23;
+    }
+    case 42: {
+        float *out = (float *)theArg;
+        DogActor *act = &D_006FE6A0[no];
+        float pos[4];
+        float *p = pos;
+        p[0] = act->m_pos.m_x;
+        p[1] = act->m_pos.m_y;
+        p[2] = act->m_pos.m_z;
+        vecMoveByYaw(pos, *(float *)&theArg2, *(float *)&theArg3);
+        out[0] = pos[0];
+        out[1] = pos[1];
+        out[2] = pos[2];
+        out[3] = 1.0f;
+        break;
+    }
     case 43:
-        A368_func_001D1A5C((int)&D_007812C0, arg5, arg1, stack.sp0);
+        func_001D1A5C(&D_007812C0, theOid, theArg, (const char *)theArg2);
         break;
     case 44:
-        A368_detachActor((int)&D_007812C0, arg5, arg1);
+        detachActor__6GamManUiUi(&D_007812C0, theOid, theArg);
         break;
     case 50:
-        return A368_func_00213E78((int)&D_007A4440, (unsigned int) arg1);
+        return func_00213E78(&D_007A4440, (const char *)theArg);
     }
     return 0;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/system/sysnowloading", func_0020A368);
-#endif
 
 extern "C" int func_0020A7C0()
 {
@@ -3136,14 +3088,6 @@ extern "C" int func_0020A7C8()
     return 0;
 }
 
-
-INCLUDE_RODATA("asm/nonmatchings/system/sysnowloading", D_00301070);
-
-INCLUDE_RODATA("asm/nonmatchings/system/sysnowloading", D_00301078);
-
-INCLUDE_RODATA("asm/nonmatchings/system/sysnowloading", D_00301080);
-
-INCLUDE_RODATA("asm/nonmatchings/system/sysnowloading", D_00301088);
 
 extern "C" int func_0020A7D0(unsigned int arg0, int arg1, int arg2, int arg3, int arg4, int arg5)
 {
