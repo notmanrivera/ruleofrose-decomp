@@ -669,10 +669,14 @@ void FshOutAppear::enter()
     self->m_step = 0;
 }
 
-// NON_MATCHING: 21/48 differ (size 0xC0, game 0xCC), 13 edits. The state-1 path
-// in the game keeps a dead second `beqz` on the check result and pre-loads the
-// return value into $2, which gcc here folds away.
-#ifdef NON_MATCHING
+static inline int appearDone(FshOutAppear *self)
+{
+    int res = func_001D19A8(&D_007812C0, self->m_id);
+    if (res != 0) {
+        self->m_owner->m_actionDone = 1;
+    }
+    return res;
+}
 extern "C" int FshOutAppear__vfunc_03(FshOutAppear *self)
 {
     int state;
@@ -688,24 +692,15 @@ extern "C" int FshOutAppear__vfunc_03(FshOutAppear *self)
             self->m_step = 1;
             break;
         case 1:
-            res = func_001D19A8(&D_007812C0, self->m_id);
-            if (res != 0) {
-                self->m_owner->m_actionDone = state;
-                if (res != 0) {
-                    ret = 0x13;
-                    self->m_owner->m_unk0C = state;
-                    ((ACHRstat *)self->m_objStat)->m_flg &= ~0x400;
-                }
+            if (appearDone(self)) {
+                ret = 0x13;
+                self->m_owner->m_unk0C = 1;
+                ((ACHRstat *)self->m_objStat)->m_flg &= ~0x400;
             }
             break;
-        default:
-            return -1;
     }
     return ret;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/unk/FshMain", FshOutAppear__vfunc_03);
-#endif
 
 void FshOutAtk::enter()
 {
