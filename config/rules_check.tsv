@@ -6,7 +6,6 @@ game/gamsnd	2	0	0
 game/gamtrg	0	1	0
 mag/maglife	1	0	0
 mag/maglifemenusp	1	0	0
-mag/maglifepc2	0	2	0
 mag/magscene2	1	0	0
 mag/magscenetenkyu	1	0	0
 mag/magsystem	0	1	0
@@ -17,10 +16,9 @@ unk/001056E8	1	0	0
 unk/0010F3A4	2	0	0
 unk/00166AD0	0	1	0
 unk/0018BD94	1	0	0
-unk/001A6830	0	3	0
+unk/001A6830	0	2	0
 unk/001BE2CC	1	1	0
 unk/DwfMain	0	1	0
-unk/DwfOutFort	0	1	0
 unk/EffLight2	1	0	0
 unk/EffWater1	1	0	0
 unk/FshMain	0	1	0
@@ -35,4 +33,4 @@ unk/PigMain	0	1	0
 unk/TskMsgMan	0	1	0
 unk/mnuBase	2	1	0
 utl/utlbtl	0	2	0
-utl/utlgame	0	3	0
+utl/utlgame	0	2	0
