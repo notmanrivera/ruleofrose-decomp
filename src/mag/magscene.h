@@ -510,6 +510,8 @@ public:
     EffMan *getEffMan() { return (EffMan *)m_eff_man; }
     MagLifeBwnCtrl *getBwnCtrl() { return (MagLifeBwnCtrl *)&m_bwn_ctrl; }
     MagUnk29890 *getUnk29890(int n) { return &m_map_data[n]; }
+    // The whole entry of map n; m_map_data starts at its third model.
+    MagSceneMapModels *getMap(int n) { return &((MagSceneMapGroupArray *)&m_unk29540)->m_groups[n]; }
     void setModelFlag(int n, int f) { m_unk29120[n] |= f; }
     void func_00131840();
     void func_00131A28();

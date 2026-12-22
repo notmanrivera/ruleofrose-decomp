@@ -314,8 +314,6 @@ extern "C" void func_0013AB30(MagScene *scene, int theChara, int theCount, I3dDr
     }
 }
 
-// NON_MATCHING: 13/314 differ, 11 edits
-#ifdef NON_MATCHING
 #include "mag/magscenecamera.h"
 extern "C" void *func_0021DD10(void *, I3dRenderStage *, const I3dMatrix *, int, const I3dVector *, const I3dVector *, const I3dVector *, const unsigned char *);
 extern "C" unsigned long long *func_0021E1D8(unsigned long long *, I3dRenderStage *, const I3dMatrix *, int, const I3dVector, const I3dVector *, const unsigned char *);
@@ -327,11 +325,6 @@ extern const float D_002EE190[4];
 extern const char D_002EE1A0[];
 extern const float D_002EE1C0[4];
 extern float D_006646F0[][256][4];
-static inline const DogVector &pathVertex(int byteOffset, const DogVector *vertices)
-{
-    return *(const DogVector *)(byteOffset + (const char *)vertices);
-}
-
 extern "C" void func_0013AD24(MagScene *scene, I3dRenderStage *arg1)
 {
     int i;
@@ -391,17 +384,16 @@ extern "C" void func_0013AD24(MagScene *scene, I3dRenderStage *arg1)
         func_00223228(arg1, func_00223270(arg1));
         void *pkt = func_00223298(arg1, 0.0f);
         for (i = 0; i < 4; i++) {
-            MagSceneMapModels *e = &((MagSceneMapGroupArray *)&scene->m_unk29540)->m_groups[i];
+            MagSceneMapModels *e = scene->getMap(i);
             if (e->m_unk4F0 >= 0 && e->m_unk4F4 != 0) {
                 for (int k = 0; k < e->m_path_num; k++) {
                     ((e->m_path[k] != 0) ? (void)0 : ror_assert(D_002EDFD0, 0x694, D_002EE1A0));
                     if (e->m_path[k]->m_pos_num >= 2) {
                         if (scene->m_unk022B4_i == 1) {
                             for (int j = 0; j < e->m_path[k]->m_pos_num; j++) {
-                                register int vertexOffset PS2_REG("$5") = j * sizeof(DogVector);
-                                D_006646F0[k][j][0] = pathVertex(vertexOffset, e->m_path[k]->m_pos).m_x;
-                                D_006646F0[k][j][1] = pathVertex(vertexOffset, e->m_path[k]->m_pos).m_y;
-                                D_006646F0[k][j][2] = pathVertex(vertexOffset, e->m_path[k]->m_pos).m_z;
+                                D_006646F0[k][j][0] = (e->m_path[k]->m_pos + j)->m_x;
+                                D_006646F0[k][j][1] = (e->m_path[k]->m_pos + j)->m_y;
+                                D_006646F0[k][j][2] = (e->m_path[k]->m_pos + j)->m_z;
                                 D_006646F0[k][j][3] = 1.0f;
                             }
                         }
@@ -416,9 +408,6 @@ extern "C" void func_0013AD24(MagScene *scene, I3dRenderStage *arg1)
         }
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/mag/magscenerender", func_0013AD24);
-#endif
 
 extern "C" void func_0013B20C(MagScene *scene, I3dRenderStage *arg1)
 {
@@ -438,14 +427,14 @@ INCLUDE_RODATA("asm/nonmatchings/mag/magscenerender", D_002EE1C0);
 
 INCLUDE_RODATA("asm/nonmatchings/mag/magscenerender", D_002EE1D0);
 
-// NON_MATCHING: 112/174 differ, 1 reloc differs (size 0x2B8, game 0x2D4), 11 edits
-#ifdef NON_MATCHING
-static inline bool skipsTransparency(int flag, int trans)
+static inline bool isOpaque(int trans)
 {
-    if ((flag >> 3) & 1) return trans == 0;
+    return trans == 0;
+}
+static inline bool isClear(int trans)
+{
     return trans != 0;
 }
-
 extern "C" int func_0013B2AC(MagScene *scene, int *theNumChild, MagSceneSortItem *theArray, int theMax, int theTransparent)
 {
     ((theArray) ? (void)0 : ror_assert(D_002EDFD0, 0x6E6, D_002EE1D0));
@@ -458,7 +447,8 @@ extern "C" int func_0013B2AC(MagScene *scene, int *theNumChild, MagSceneSortItem
     for (; i < 128; i++, flg++) {
         DogActor *actor = scene->getActor(i);
         if (isAliveModel2EE(actor)) {
-            if (skipsTransparency(*flg, trans)) continue;
+            bool clear = trans != 0;
+            if (((*flg >> 3) & 1) ? isOpaque(trans) : clear) continue;
             {
                 DogEntityEx *parent = actor->getParent();
                 if (parent && ((DogActor *)parent)->isHide()) {
@@ -497,9 +487,6 @@ extern "C" int func_0013B2AC(MagScene *scene, int *theNumChild, MagSceneSortItem
     *theNumChild = childCount;
     return count;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/mag/magscenerender", func_0013B2AC);
-#endif
 
 extern "C" void func_0013B580(MagScene *scene, MagSceneSortItem *theArray, int theMax)
 {
