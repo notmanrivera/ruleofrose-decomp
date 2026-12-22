@@ -35,7 +35,7 @@ struct EffFog3Res {
 };
 
 extern Fog3Entry *D_00298E18;   // the fog table entry in use (EffFog3)
-extern "C" int func_00163BE4(void *, int);
+#include "unk/TskEnemyMove.h"
 extern "C" int func_00163B20(EmyManager *, int);
 
 struct EffSpawnParam {
