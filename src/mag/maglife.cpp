@@ -622,7 +622,10 @@ void MagLifeControlChara::func_0011A738(int *theSounds)
     func_0011A704(sound);
 }
 
-extern "C" char vtbl_MagLifeControlChara[] asm("_vt$19MagLifeControlChara");
+#ifdef TARGET_PC
+extern int _vt$19MagLifeControlChara;
+#endif
+#line 626
 void MagLifeControlChara::construct()
 {
 #ifdef TARGET_PS2
@@ -634,7 +637,7 @@ void MagLifeControlChara::construct()
 #else
     m_no = m_frame = m_data = m_unk0C = 0;
 #endif
-    *(void **)((char *)this + 0x14) = vtbl_MagLifeControlChara;
+    *(void **)((char *)this + 0x14) = (void *)&_vt$19MagLifeControlChara;
 #ifdef TARGET_PS2
     *(u_long128 *)&m_last0 = 0;
 #else
