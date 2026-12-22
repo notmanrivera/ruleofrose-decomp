@@ -441,7 +441,7 @@ extern "C" int func_00183C4C(MsgWin *self)
 
 INCLUDE_ASM("asm/nonmatchings/msg/msgman", func_00183CE0);
 
-extern "C" void func_00134BB8(MagScene *, int, int, int, int);
+extern "C" void func_00134BB8(MagScene *, int, int *, int *, int *);
 extern "C" void func_00134C4C(MagScene *, int, int *, int *);
 extern "C" void func_00134D6C(MagScene *, int, int *, int *, int *, int *);
 extern "C" void func_00134E18(MagScene *, int, int *);
@@ -500,11 +500,11 @@ extern "C" void func_00183DB0(MsgWin *arg0, int arg1, char *arg2, int arg3)
     arg0->m_unk04 = 0;
     arg0->m_str104 = 0;
     if (arg0->m_unk0C == 0) {
-        func_00134BB8(&arg0->m_system->m_scene, arg1, (int)&arg0->m_x, (int)&arg0->m_y, (int)&arg0->m_z);
+        func_00134BB8(&arg0->m_system->m_scene, arg1, &arg0->m_x, &arg0->m_y, &arg0->m_z);
         arg0->m_unk50 = arg0->m_x;
         arg0->m_top = arg0->m_y;
         arg0->m_unk58 = arg0->m_z;
-        func_00134C4C(&arg0->m_system->m_scene, arg1, &arg0->m_w, (int *)&arg0->m_unk6C);
+        func_00134C4C(&arg0->m_system->m_scene, arg1, &arg0->m_w, &arg0->m_unk6C);
         func_00134D6C(&arg0->m_system->m_scene, arg1, &arg0->m_unk70, &arg0->m_unk74, &arg0->m_unk78, &arg0->m_unk7C);
         func_00134E18(&arg0->m_system->m_scene, arg1, &arg0->m_pitch);
         arg0->m_unk0C = 1;

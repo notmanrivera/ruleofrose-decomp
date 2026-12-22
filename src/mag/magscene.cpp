@@ -1409,12 +1409,12 @@ extern "C" void func_00134B34(MagScene *self, int winNo, int a, int b)
 }
 
 
-extern "C" void func_00134BB8(MagScene *self, int winNo, int a, int b, int c)
+extern "C" void func_00134BB8(MagScene *self, int winNo, int *theX, int *theY, int *theZ)
 {
 #line 2215
     ASSERT_S(winNo >= 0 && winNo < MAX_WINDOW, D_002ED680);
     if (self->m_window[winNo]) {
-        func_00130230(self->m_window[winNo], (int *)a, (int *)b, (int *)c);
+        func_00130230(self->m_window[winNo], theX, theY, theZ);
     }
 }
 

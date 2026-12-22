@@ -36,7 +36,7 @@ struct MsgWin {
     int m_y; // +0x060: window y passed to func_00134A00
     int m_z; // +0x064: window z passed to func_00134A00
     int m_w; // +0x068: text area width (default 0x9C)
-    unsigned int m_unk6C; // +0x06C
+    int m_unk6C; // +0x06C
     int m_unk70; // +0x070
     int m_unk74; // +0x074
     int m_unk78; // +0x078
