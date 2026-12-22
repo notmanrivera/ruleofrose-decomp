@@ -1,8 +1,13 @@
 #include "include_asm.h"
 #include "unk/mnuBase.h"
+#include "bed/bedmemory.h"
+#include "bed/bedpfh.h"
 #include "dog/dogcamera.h"
+#include "dog/dogtexinfo.h"
+#include "sdk/stdlib.h"
 #include "sdk/stddef.h"
 #include "game/gamman.h"
+#include "game/gamstat.h"
 #include "mag/magsystem.h"
 #include "unk/0018BD94.h"
 #include "spr/sprtexture.h"
@@ -1231,5 +1236,556 @@ extern "C" void closeRpk__7mnuBase(MnuBase *arg0)
     }
 }
 
+
+// The loader queue, the model/texture slots and the menu heap. MnuMap::exec
+// (unk/MnuPBook.cpp) only matches when these come from another file.
+extern "C" void *memmove(void *, const void *, size_t);
+struct PBookHeap;
+extern PBookHeap *D_0029BFB4;
+
+extern "C" void func_0019397C(MnuBase *arg0, char *arg1, int arg2, int arg3)
+{
+    MnuResSlot *p;
+    int i;
+    int count;
+
+    count = arg0->m_resUsed;
+    if (count == arg0->m_resNum) {
+        return;
+    }
+    p = arg0->m_resSlots;
+    for (i = 0; i < count; i++) {
+        if ((p->m_type & 0xF) == (arg2 & 0xF)) {
+            if (p->m_slotIdx == arg3) {
+                return;
+            }
+        }
+        p++;
+    }
+    strcpy(p->m_name, arg1);
+    p->m_type = arg2;
+    p->m_slotIdx = arg3;
+    arg0->m_resUsed = arg0->m_resUsed + 1;
+}
+
+// NON_MATCHING: 2/192 differ, 2 edits
+extern "C" void func_00193E20(MnuBase *, int);
+extern "C" void func_00193A1C(MnuBase *arg0)
+{
+    MnuResSlot *slot;
+
+    for (;;) {
+        slot = arg0->m_resSlots;
+        if (arg0->m_flags & 4) {
+            if (func_001BE564(&arg0->m_fileReader, 1) != 0) {
+                return;
+            }
+            if (arg0->m_flags & 8) {
+                func_00193E20(arg0, 0);
+                arg0->m_flags &= ~8;
+            } else {
+                switch (slot->m_type & 0xFU) {
+                case 1: {
+                    MnuModelSlot *model = &arg0->m_models[slot->m_slotIdx];
+                    model->m_data = (char *)slot->m_unk00;
+                    func_0022B330((tag_I3rRoot_s *)model->m_data);
+                    model->m_size = slot->m_unk04;
+                    int n = func_0022B370((tag_I3rRoot_s *)model->m_data);
+                    model->allocBuffers(n);
+                    func_0021A5B0((tag_I3rRoot_s *)model->m_data, arg0->m_texInfo->m_tex_info, arg0->m_texInfo->m_num_tex);
+                    func_0021A700((tag_I3rRoot_s *)model->m_data, (void *)model->m_unk08);
+                    break;
+                }
+                case 2: {
+                    MnuAnimSlot *anim = &arg0->m_animSlots[slot->m_slotIdx];
+                    anim->m_unk00 = slot->m_unk00;
+                    func_0022B518((void *)anim->m_unk00);
+                    anim->m_len = (int)(func_0022E958((void *)anim->m_unk00) * 30.0f);
+                    break;
+                }
+                case 4: {
+                    MnuTexSlot *tex = &arg0->m_texSlots[slot->m_slotIdx];
+                    tex->m_texId = arg0->m_texInfo->loadTM2(slot->m_name, (void *)slot->m_unk00, 0, -1);
+                    tex->m_unk00 = slot->m_unk00;
+                    tex->m_unk04 = slot->m_unk04;
+                    break;
+                }
+                }
+            }
+            slot->m_unk00 = 0;
+            func_00193E20(arg0, 0);
+            memmove(arg0->m_resSlots, arg0->m_resSlots + 1, (arg0->m_resUsed - 1) * sizeof(MnuResSlot));
+            arg0->m_resUsed--;
+            arg0->m_flags &= ~4;
+        }
+        if (arg0->m_resUsed == 0) {
+            return;
+        }
+        BedPfh pfh;
+        slot = arg0->m_resSlots;
+        pfh.setTop(arg0->m_readBuf);
+        int idx = pfh.getIndex(slot->m_name);
+        slot->m_unk04 = pfh.getFileSize(idx);
+        slot->m_unk00 = (int)func_00194588(slot->m_unk04);
+        arg0->m_fileReq.m_unk14 = 0;
+        arg0->m_fileReq.m_offset = pfh.getFileOffset(idx);
+        arg0->m_fileReq.m_size = slot->m_unk04;
+        arg0->m_fileReq.m_buf = (void *)slot->m_unk00;
+        if (slot->m_type & 0x10) {
+            arg0->m_fileReader.func_001BE524(&arg0->m_fileReq, 0);
+            arg0->m_flags |= 4;
+        } else {
+            arg0->m_fileReader.func_001BE524(&arg0->m_fileReq, 1);
+            arg0->m_flags |= 4;
+            return;
+        }
+    }
+}
+
+extern "C" void func_00193D1C(MnuBase *arg0, int arg1, int arg2)
+{
+    register MnuResSlot *p PS2_REG("$3");
+    register int count PS2_REG("$4");
+    int i;
+
+    count = arg0->m_resUsed;
+    if (count <= 0) {
+        return;
+    }
+    p = arg0->m_resSlots;
+    arg1 &= 0xF;
+    i = 1;
+    if ((p->m_type & 0xF) == arg1) {
+        if (p->m_slotIdx == arg2) {
+            arg0->m_flags |= 8;
+            return;
+        }
+    }
+    goto test;
+    do {
+        if ((p->m_type & 0xF) == arg1) {
+            if (p->m_slotIdx == arg2) {
+                func_00193E20(arg0, i);
+                p = &arg0->m_resSlots[i];
+                memmove(p, p + 1, (arg0->m_resUsed - i) * 0x30 - 0x30);
+                arg0->m_resUsed = arg0->m_resUsed - 1;
+                return;
+            }
+        }
+        i++;
+    test:
+        bool more = i < count;
+        p++;
+        if (!more) break;
+    } while (true);
+}
+
+extern "C" void func_00193DFC(MnuBase *arg0)
+{
+    if (arg0->m_resUsed > 0) {
+        arg0->m_resUsed = 1;
+        arg0->m_flags = arg0->m_flags | 8;
+    }
+}
+
+
+extern "C" void func_00193E20(MnuBase *arg0, int arg1)
+{
+    MnuResSlot *temp_s0;
+    int temp_v0;
+
+    temp_s0 = &arg0->m_resSlots[arg1];
+    temp_v0 = temp_s0->m_unk00;
+    if (temp_v0 != 0) {
+        func_00194688((char *)temp_v0);
+        temp_s0->m_unk00 = 0;
+    }
+    temp_s0->m_unk04 = 0;
+    temp_s0->m_name[0] = 0;
+    temp_s0->m_type = 0;
+    temp_s0->m_slotIdx = -1;
+}
+
+extern "C" int func_00193E7C(MnuBase *arg0, int arg1, int *arg2)
+{
+    if (arg0->m_readBuf == 0) {
+        return 0;
+    }
+    if (arg0->m_flags & 4) {
+        return 0;
+    }
+
+    BedPfh pfh;
+    pfh.setTop(arg0->m_readBuf);
+    int idx = pfh.getIndex((const char *)arg1);
+    int size = pfh.getFileSize(idx);
+    int result = (int)func_00194588(size);
+    arg0->m_fileReq.m_unk14 = 0;
+    arg0->m_fileReq.m_offset = pfh.getFileOffset(idx);
+    arg0->m_fileReq.m_size = size;
+    arg0->m_fileReq.m_buf = (void *)result;
+    arg0->m_fileReader.func_001BE524(&arg0->m_fileReq, 0);
+    if (arg2 != 0) {
+        *arg2 = size;
+    }
+    return result;
+}
+
+extern "C" void func_00193F74(int arg0, int arg1)
+{
+    if (arg1 != 0) {
+        func_00194688((char *)arg1);
+    }
+}
+
+
+extern "C" void func_00193F98(MnuBase *arg0, int arg1)
+{
+    MnuModelSlot *temp_s0;
+    char *temp_v0;
+
+    temp_s0 = (MnuModelSlot *)((arg1 << 5) + (int)arg0->m_models);
+    temp_v0 = temp_s0->m_data;
+    if (temp_v0 != 0) {
+        func_00193F74((int)arg0, (int)temp_v0);
+        func_00194688((char *)temp_s0->m_unk04);
+        memset((void *)temp_s0, 0, 0x20);
+    }
+}
+
+extern "C" void func_00193FEC(MnuBase *arg0, int arg1, int arg2)
+{
+    register int temp_a1 PS2_REG("$5");
+    register int temp_a2 PS2_REG("$6");
+    MnuAnimSlot *temp_s3;
+    MnuModelSlot *temp_s1;
+    int temp_v0;
+    int temp_a0;
+    int var_s2;
+
+    var_s2 = 0;
+    temp_a1 = arg1 << 5;
+    temp_a2 = arg2 << 4;
+    temp_s3 = (MnuAnimSlot *)((char *)arg0->m_animSlots + temp_a2);
+    temp_s1 = (MnuModelSlot *)((char *)arg0->m_models + temp_a1);
+    temp_v0 = func_0022B6F8((void *)temp_s3->m_unk00);
+    *(short *)temp_s1->m_unk10 = temp_v0;
+    if (temp_v0 > 0) {
+        do {
+            short *out;
+            temp_a0 = func_0022B3D8(temp_s1->m_data,
+                                      func_0022B730((void *)temp_s3->m_unk00, var_s2));
+            out = (short *)(var_s2 * 2 + temp_s1->m_unk10 + 2);
+            var_s2++;
+            if (temp_a0 >= 0) {
+                out[0] = temp_a0;
+            } else {
+                out[0] = -1;
+            }
+        } while (var_s2 < temp_v0);
+    }
+}
+
+extern "C" int func_001940A4(MnuBase *arg0, int arg1, int arg2)
+{
+    MnuResSlot *p;
+    int i;
+    int cap;
+    int limit;
+
+    cap = arg0->m_modelNum;
+    limit = arg2 + 1;
+    if (cap < limit) {
+        limit = cap;
+    }
+    for (; arg1 < limit; arg1++) {
+        if (arg0->m_models[arg1].m_data != 0) {
+            continue;
+        }
+        i = 0;
+        p = arg0->m_resSlots;
+        for (; i < arg0->m_resUsed; i++) {
+            if ((p->m_type & 0xF) == 1) {
+                if (p->m_slotIdx == arg1) {
+                    break;
+                }
+            }
+            p++;
+        }
+        if (i == arg0->m_resUsed) {
+            return arg1;
+        }
+    }
+    return -1;
+}
+
+extern "C" int func_00194148(MnuBase *arg0, int arg1, int arg2)
+{
+    MnuModelSlot *src;
+    MnuModelSlot *dst;
+
+    if (arg0->m_models[arg2].m_data == 0) {
+        return 0;
+    }
+    if (func_001940A4(arg0, arg1, arg1) != arg1) {
+        return 0;
+    }
+    src = &arg0->m_models[arg2];
+    dst = &arg0->m_models[arg1];
+    func_0022B350((tag_I3rRoot_s *)src->m_data);
+    dst->m_data = (char *)func_00194588(src->m_size);
+    memcpy(dst->m_data, src->m_data, (unsigned int)src->m_size);
+    func_0022B330((tag_I3rRoot_s *)dst->m_data);
+    dst->m_size = src->m_size;
+    int n = func_0022B370((tag_I3rRoot_s *)dst->m_data);
+    dst->allocBuffers(n);
+
+    func_0021A5B0((tag_I3rRoot_s *)dst->m_data, arg0->m_texInfo->m_tex_info, arg0->m_texInfo->m_num_tex);
+    func_0021A700((tag_I3rRoot_s *)dst->m_data, (void *)dst->m_unk08);
+    func_0022B330((tag_I3rRoot_s *)src->m_data);
+    return 1;
+}
+
+extern "C" void func_00194280(MnuBase *arg0, int arg1)
+{
+    MnuAnimSlot *temp_s0;
+    int temp_v0;
+
+    temp_s0 = (MnuAnimSlot *)((arg1 * 0x10) + (int)arg0->m_animSlots);
+    temp_v0 = temp_s0->m_unk00;
+    if (temp_v0 != 0) {
+        func_00193F74((int)arg0, temp_v0);
+        memset((void *)temp_s0, 0, 0x10);
+    }
+}
+
+extern "C" int func_001942CC(MnuBase *arg0, int arg1, int arg2)
+{
+    MnuResSlot *p;
+    int i;
+    int cap;
+    int limit;
+
+    cap = arg0->m_animSlotNum;
+    limit = arg2 + 1;
+    if (cap < limit) {
+        limit = cap;
+    }
+    for (; arg1 < limit; arg1++) {
+        if (arg0->m_animSlots[arg1].m_unk00 != 0) {
+            continue;
+        }
+        i = 0;
+        p = arg0->m_resSlots;
+        for (; i < arg0->m_resUsed; i++) {
+            if ((p->m_type & 0xF) == 2) {
+                if (p->m_slotIdx == arg1) {
+                    break;
+                }
+            }
+            p++;
+        }
+        if (i == arg0->m_resUsed) {
+            return arg1;
+        }
+    }
+    return -1;
+}
+
+extern "C" void func_00194370(MnuBase *arg0, int arg1)
+{
+    MnuTexSlot *temp_s0;
+
+    if (func_001943D8(arg0, arg1) != 0) {
+        temp_s0 = &arg0->m_texSlots[arg1];
+        arg0->m_texInfo->releaseTex(temp_s0->m_texId);
+        func_00193F74((int)arg0, temp_s0->m_unk00);
+        temp_s0->m_unk00 = 0;
+        temp_s0->m_unk04 = 0;
+        temp_s0->m_texId = -1;
+    }
+}
+
+
+extern "C" int func_001943D8(MnuBase *arg0, int arg1)
+{
+    int var_a0;
+    MnuTexSlot *temp_v1;
+
+    temp_v1 = &arg0->m_texSlots[arg1];
+    var_a0 = 0;
+    if (temp_v1->m_unk00 != 0) {
+        var_a0 = ~temp_v1->m_texId != 0;
+    }
+    return var_a0;
+}
+
+
+extern "C" int func_00194404(MnuBase *arg0, int arg1, int arg2)
+{
+    register MnuBase *self PS2_REG("$17");
+    register int limit PS2_REG("$18");
+    register int i PS2_REG("$5");
+    register int count PS2_REG("$6");
+    MnuResSlot *p;
+    int idx;
+
+    idx = arg1;
+    self = arg0;
+    limit = arg2 + 1;
+    if (self->m_texSlotNum < limit) {
+        limit = self->m_texSlotNum;
+    }
+    while (idx < limit) {
+        if (func_001943D8(self, idx) == 0) {
+            count = self->m_resUsed;
+            i = 0;
+            p = self->m_resSlots;
+            while (i < count) {
+                if ((p->m_type & 0xF) == 4) {
+                    if (p->m_slotIdx == idx) {
+                        break;
+                    }
+                }
+                i++;
+                p++;
+            }
+            if (i == self->m_resUsed) {
+                return idx;
+            }
+        }
+        idx++;
+    }
+    return -1;
+}
+
+struct PBookHeapEnt {
+    char *top;
+    unsigned int size;
+    int flags;
+    int unk;
+};
+
+struct PBookHeap {
+    PBookHeapEnt entries[0x80];
+    char data[0x100000];
+};
+
+void pbookHeapCreate()
+{
+    PBookHeap *temp_v0;
+
+    temp_v0 = (PBookHeap *)((BedMemory *)&D_006E9800)->alloc(sizeof(PBookHeap), -1);
+    D_0029BFB4 = temp_v0;
+    memset(temp_v0, 0, sizeof(PBookHeap));
+    D_0029BFB4->entries[0].top = D_0029BFB4->data;
+    D_0029BFB4->entries[0].size = 0x100000;
+    D_0029BFB4->entries[0].flags = 1;
+}
+
+
+void pbookHeapDestroy()
+{
+    if (D_0029BFB4 != 0) {
+        ((BedMemory *)&D_006E9800)->free(D_0029BFB4);
+        D_0029BFB4 = 0;
+    }
+}
+
+extern "C" char *func_00194588(unsigned int size)
+{
+    PBookHeapEnt *p;
+    PBookHeapEnt *best;
+    unsigned int bestdiff;
+    int i;
+
+    size = (size + 0xF) >> 4 << 4;
+    p = D_0029BFB4->entries;
+    best = 0;
+    bestdiff = -1;
+    for (i = 0x7F; i >= 0; i--, p++) {
+        if ((p->flags & 3) == 1 && p->size >= size && (best == 0 || p->size - size < bestdiff)) {
+            bestdiff = p->size - size;
+            best = p;
+        }
+    }
+    if (best == 0) {
+        return 0;
+    }
+    if (bestdiff != 0) {
+        p = D_0029BFB4->entries;
+        i = 0;
+        if (((p->flags ^ 1) & 1) == 0) {
+            do {
+                i++;
+                p++;
+                if (i >= 0x80) {
+                    break;
+                }
+            } while (((p->flags ^ 1) & 1) == 0);
+        }
+        if (i == 0x80) {
+            return 0;
+        }
+        p->top = best->top;
+        p->flags = 3;
+        p->size = size;
+        best->top += size;
+        best->size -= size;
+    } else {
+        p = best;
+        p->flags |= 2;
+    }
+    return p->top;
+}
+
+extern "C" void func_00194688(char *arg0)
+{
+    PBookHeapEnt *p = D_0029BFB4->entries;
+    for (int i = 0; i < 0x80; i++, p++) {
+        if ((p->flags & 3) == 3 && p->top == arg0) {
+            p->flags &= ~2;
+            break;
+        }
+    }
+}
+
+extern "C" void func_001946E4()
+{
+    PBookHeapEnt *p;
+    PBookHeapEnt *q;
+    int i;
+    int j;
+
+    i = 0;
+    p = D_0029BFB4->entries;
+    do {
+        if ((p->flags & 3) == 1) {
+            do {
+                j = i + 1;
+                q = p + 1;
+                while (j < 0x80) {
+                    if ((q->flags & 3) == 1) {
+                        if ((unsigned int)p->top + p->size == (unsigned int)q->top) {
+                            p->size += q->size;
+                            q->flags = 0;
+                            break;
+                        }
+                        if ((unsigned int)q->top + q->size == (unsigned int)p->top) {
+                            p->top = q->top;
+                            p->size += q->size;
+                            q->flags = 0;
+                            break;
+                        }
+                    }
+                    j++;
+                    q++;
+                }
+            } while (j < 0x80);
+        }
+        i++;
+        p++;
+    } while (i < 0x7F);
+}
 
 INCLUDE_RODATA("asm/nonmatchings/unk/mnuBase", D_002F7D20);

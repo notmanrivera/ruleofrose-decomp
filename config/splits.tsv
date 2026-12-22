@@ -100,7 +100,7 @@ text	rodata	data	bss	file	confidence
 0018BD94	002F7940	-	006E93D4	unk/0018BD94	likely
 0018F6DC	002F79E0	00299950	-	spr/sprtexture	likely
 001916C4	002F7C60	0029A388	-	unk/mnuBase	likely
-0019397C	002F7D30	0029BFB4	-	unk/MnuPBook	manual
+001947A4	002F7D30	0029BFB8	-	unk/MnuPBook	manual
 00198318	002F8150	0029C368	006E9408	unk/MnuDiary	likely
 001A066C	002F8500	-	-	mnu/mnuselect	likely
 001A0950	002F8530	002A4524	-	mnu/mnudlg	likely
