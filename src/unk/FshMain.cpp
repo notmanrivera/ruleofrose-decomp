@@ -136,7 +136,7 @@ extern "C" int func_001442A4(void);
 extern "C" int func_00144244(void);
 extern "C" void func_001570FC(FshOutAtk *self);
 extern "C" int func_00157230(FshOutAtk *, int, void *);
-extern "C" int func_00166004(...);
+
 extern "C" int func_00166F50(EmyOut *, int, float);
 // This file's matched code needs an int-returning func_001680A0;
 // unk/00166AD0.h declares it void.
@@ -469,7 +469,7 @@ extern "C" int func_001564FC(FshMain *self)
 
 extern "C" int func_00156510(FshMain *self)
 {
-    return func_00166004();
+    return func_00166004(self);
 }
 
 extern "C" int func_00156524(FshMain *self)

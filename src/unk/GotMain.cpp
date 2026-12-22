@@ -27,7 +27,7 @@ extern int _vt$11GotOutParts;
 extern int _vt$10GotOutTest;
 
 extern "C" int func_001637CC(EmyManager *, int);
-extern "C" int func_00166004(GotMain *);
+
 extern "C" int func_0010423C(int, int);
 extern "C" int func_00158EB4(GotMain *);
 extern "C" int func_00158F2C(GotMain *);

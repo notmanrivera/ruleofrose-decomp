@@ -281,8 +281,7 @@ extern "C" void func_001FAC60(unsigned int theKind, unsigned int theOwner, int t
 
 // EmyMain helpers defined in unk/EmyOut.cpp. The enemy controllers' vtables
 // point at one-line wrappers that pass their own object straight through.
-// func_00166004 stays declared where it is used: it is void, and the
-// wrappers that call it return whatever it leaves in $v0.
+extern "C" int func_00166004(EmyMain *theMain);
 // func_00165074 steps the enemy's appear/vanish state (m_unk1CC), handing
 // thePos to its object (ACHRstat kind 5) and facing it theAngle; EmyManager
 // passes its group's values. theUnused is not read.

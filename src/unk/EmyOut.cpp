@@ -355,7 +355,7 @@ extern "C" int func_00165D7C(EmyMain *self)
     return 0;
 }
 
-extern "C" void func_00166004(EmyMain *self)
+extern "C" int func_00166004(EmyMain *self)
 {
     struct {
         char pad0[16];
@@ -364,7 +364,7 @@ extern "C" void func_00166004(EmyMain *self)
 
     func_00165280(self, (float *)&stack);
     func_0016A6B4(&stack.sp10);
-    func_00169A98((const float *)&stack, &stack.sp10, 60.0f);
+    return func_00169A98((const float *)&stack, &stack.sp10, 60.0f);
 }
 
 int EmyMain::isPlayerOrDogNear()
