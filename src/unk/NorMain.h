@@ -8,8 +8,23 @@ struct NorInitParam {
     unsigned char m_pad00[0x10];
     int m_brainNo;                      // +0x10: createBrain's first argument
     unsigned short m_unk14;             // +0x14
-    unsigned char m_pad16[0x4A];
-}; // size 0x60
+    unsigned char m_unk16;
+    unsigned char m_unk17;              // +0x17: sets the stat's flag 0x800
+    unsigned char m_dmgFlg[0x1F];       // +0x18..+0x36: the damage flags that start set (func_00164508)
+    int m_unk38;                        // +0x38: stat properties 0x5B and 0x5C, and so on (func_00164508)
+    int m_unk3C;                        // +0x3C
+    int m_unk40;                        // +0x40
+    int m_unk44;                        // +0x44
+    int m_unk48;                        // +0x48
+    unsigned short m_unk4C;             // +0x4C
+    unsigned short m_unk4E;             // +0x4E
+    unsigned short m_unk50;             // +0x50
+    unsigned short m_unk52;             // +0x52
+    unsigned short m_unk54;             // +0x54
+    unsigned short m_kind;              // +0x56: EmyMain::m_unk04
+    unsigned int m_unk58;               // +0x58
+    int m_unk5C;                        // +0x5C
+} ALIGNED(8); // size 0x60
 
 struct NorMain : public EmyMain {
     int m_unk204[5];                    // +0x204..+0x217

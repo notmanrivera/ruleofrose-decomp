@@ -72,6 +72,7 @@ public:
     int m_sndTimer;                     // +0xABC
     int m_sndType;                      // +0xAC0
     int m_paused;                       // +0xAC4
+    int m_unkAC8[2];                    // +0xAC8: func_00164508 news 0xAD0 bytes
 
     TskEnemyMove();
     virtual int get_task_type() { return 0x14; }
@@ -88,8 +89,8 @@ public:
     inline int set_random(int v);
     inline void set_rot_y(float y);
     inline void get_dest_and_start_rot(float *pos, float &destRot, float &startRot);
-}; // size 0xAC8
+}; // size 0xAD0
 
-STATIC_ASSERT(sizeof(TskEnemyMove) == 0xAC8, TskEnemyMove_size);
+STATIC_ASSERT(sizeof(TskEnemyMove) == 0xAD0, TskEnemyMove_size);
 
 #endif

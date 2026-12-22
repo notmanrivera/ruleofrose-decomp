@@ -27,6 +27,7 @@ public:
     int m_sndTimer;                     // +0x40
     int m_sndType;                      // +0x44
     int m_paused;                       // +0x48
+    int m_unk4C[5];                     // +0x4C: func_00164508 news 0x60 bytes
 
     TskEnemyTurn();
     // Names: Duet 2026-12 (EmyMain::pause calls them on the turn task).

@@ -269,7 +269,7 @@ extern "C" unsigned int func_00162C5C(EmyManager *a0, int a1, unsigned short a2,
 #include "unk/NorMain.h"
 extern "C" int func_00164364(EmyMain *self, int arg1, const EmyBrainParam *param);
 extern "C" void *func_00164118(EmyMain *self, int id, int arg2, void *objStat, int arg4, const _tagEnemyTransition *arg5, int arg6);
-extern "C" void func_00164508(EmyMain *self, const NorInitParam *param);
+extern "C" int func_00164508(EmyMain *self, const NorInitParam *param);
 extern "C" void func_001452FC(HfmMain *self);
 extern "C" void func_001D2428(GamMan *arg0, unsigned int arg1, int arg2);
 extern int D_002F12A0[];
@@ -1222,7 +1222,237 @@ extern "C" int func_00164364(EmyMain *self, int arg1, const EmyBrainParam *param
     return 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/emy/emy_main", func_00164508);
+#include "unk/TskEnemyTurn.h"
+extern "C" float func_001044B8(float, float);
+static inline void EmySetDamageFlag(ACHRstat *stat, unsigned int flag)
+{
+    stat->m_damageFlg[flag >> 24] |= flag & 0xFFFFFF;
+}
+
+static inline void EmyResetDamageFlag(ACHRstat *stat, unsigned int flag)
+{
+    stat->m_damageFlg[flag >> 24] &= ~(flag & 0xFFFFFF);
+}
+
+// The same for the flags above 0xFFFF: the pin keeps the word's address in the
+// register the game has it in.
+static inline void EmySetDamageFlagHigh(ACHRstat *stat, unsigned int flag)
+{
+    register int *word PS2_REG("$2") = &stat->m_damageFlg[flag >> 24];
+    *word |= flag & 0xFFFFFF;
+}
+
+extern "C" int func_00164508(EmyMain *self, const NorInitParam *theParam)
+{
+    unsigned short hp;
+    unsigned short range;
+    int zero = 0;
+    float pos[4];
+    ((ACHRstat *)self->m_objStat)->m_flg |= 0x200000;
+    ((ACHRstat *)self->m_objStat)->m_flg |= 0x400000;
+    ((ACHRstat *)self->m_objStat)->m_flg |= 0x20000000;
+    func_001D10D0(&D_007812C0, self->m_id, 0x40);
+    func_001D1410(&D_007812C0, self->m_id, 0x10000000);
+    func_001D1410(&D_007812C0, self->m_id, 0x400);
+    float rot = 3.1415926f;
+    func_001DA740(((ACHRstat *)self->m_objStat), 0x1105, &rot);
+    NorInitParam *param = (NorInitParam *)D_006E9800.alloc(sizeof(NorInitParam), D_002F14B8, 0xD3, 0, 2);
+    *param = *theParam;
+    func_001DA740(((ACHRstat *)self->m_objStat), 7, &zero);
+    func_001DA740(((ACHRstat *)self->m_objStat), 6, param);
+    func_001DA228(((ACHRstat *)self->m_objStat), 0x59, pos);
+    func_001DA740(((ACHRstat *)self->m_objStat), 5, pos);
+    unsigned int chrNo = func_001CBEDC(&D_007812C0, self->m_id);
+    unsigned short *hpPtr = &hp;
+    func_001DC48C((GamUnqMan *)D_007812C0.m_unq, chrNo, 0x1C, hpPtr);
+    func_001DC48C((GamUnqMan *)D_007812C0.m_unq, chrNo, 0x1F, &range);
+    hp = func_0010423C(hp - range, hp + range);
+    func_001DA740(((ACHRstat *)self->m_objStat), 0x1B, hpPtr);
+    self->m_maxHp = hp;
+    if (param->m_unk17) {
+        ((ACHRstat *)self->m_objStat)->m_flg |= 0x800;
+    } else {
+        ((ACHRstat *)self->m_objStat)->m_flg &= ~0x800;
+    }
+    if (param->m_dmgFlg[0]) {
+        EmySetDamageFlag(((ACHRstat *)self->m_objStat), 0x1);
+    } else {
+        EmyResetDamageFlag(((ACHRstat *)self->m_objStat), 0x1);
+    }
+    if (param->m_dmgFlg[1]) {
+        EmySetDamageFlag(((ACHRstat *)self->m_objStat), 0x2);
+    } else {
+        EmyResetDamageFlag(((ACHRstat *)self->m_objStat), 0x2);
+    }
+    if (param->m_dmgFlg[2]) {
+        EmySetDamageFlag(((ACHRstat *)self->m_objStat), 0x4);
+    } else {
+        EmyResetDamageFlag(((ACHRstat *)self->m_objStat), 0x4);
+    }
+    if (param->m_dmgFlg[3]) {
+        EmySetDamageFlag(((ACHRstat *)self->m_objStat), 0x8);
+    } else {
+        EmyResetDamageFlag(((ACHRstat *)self->m_objStat), 0x8);
+    }
+    if (param->m_dmgFlg[4]) {
+        EmySetDamageFlag(((ACHRstat *)self->m_objStat), 0x10);
+    } else {
+        EmyResetDamageFlag(((ACHRstat *)self->m_objStat), 0x10);
+    }
+    if (param->m_dmgFlg[5]) {
+        EmySetDamageFlag(((ACHRstat *)self->m_objStat), 0x20);
+    } else {
+        EmyResetDamageFlag(((ACHRstat *)self->m_objStat), 0x20);
+    }
+    if (param->m_dmgFlg[6]) {
+        EmySetDamageFlag(((ACHRstat *)self->m_objStat), 0x40);
+    } else {
+        EmyResetDamageFlag(((ACHRstat *)self->m_objStat), 0x40);
+    }
+    if (param->m_dmgFlg[7]) {
+        EmySetDamageFlag(((ACHRstat *)self->m_objStat), 0x100);
+    } else {
+        EmyResetDamageFlag(((ACHRstat *)self->m_objStat), 0x100);
+    }
+    if (param->m_dmgFlg[8]) {
+        EmySetDamageFlag(((ACHRstat *)self->m_objStat), 0x200);
+    } else {
+        EmyResetDamageFlag(((ACHRstat *)self->m_objStat), 0x200);
+    }
+    if (param->m_dmgFlg[9]) {
+        EmySetDamageFlag(((ACHRstat *)self->m_objStat), 0x400);
+    } else {
+        EmyResetDamageFlag(((ACHRstat *)self->m_objStat), 0x400);
+    }
+    if (param->m_dmgFlg[10]) {
+        EmySetDamageFlag(((ACHRstat *)self->m_objStat), 0x800);
+    } else {
+        EmyResetDamageFlag(((ACHRstat *)self->m_objStat), 0x800);
+    }
+    if (param->m_dmgFlg[11]) {
+        EmySetDamageFlag(((ACHRstat *)self->m_objStat), 0x1000);
+    } else {
+        EmyResetDamageFlag(((ACHRstat *)self->m_objStat), 0x1000);
+    }
+    if (param->m_dmgFlg[12]) {
+        EmySetDamageFlag(((ACHRstat *)self->m_objStat), 0x2000);
+    } else {
+        EmyResetDamageFlag(((ACHRstat *)self->m_objStat), 0x2000);
+    }
+    if (param->m_dmgFlg[13]) {
+        EmySetDamageFlag(((ACHRstat *)self->m_objStat), 0x4000);
+    } else {
+        EmyResetDamageFlag(((ACHRstat *)self->m_objStat), 0x4000);
+    }
+    if (param->m_dmgFlg[14]) {
+        EmySetDamageFlag(((ACHRstat *)self->m_objStat), 0x8000);
+    } else {
+        EmyResetDamageFlag(((ACHRstat *)self->m_objStat), 0x8000);
+    }
+    if (param->m_dmgFlg[15]) {
+        EmySetDamageFlagHigh(((ACHRstat *)self->m_objStat), 0x10000);
+    } else {
+        EmyResetDamageFlag(((ACHRstat *)self->m_objStat), 0x10000);
+    }
+    if (param->m_dmgFlg[16]) {
+        EmySetDamageFlagHigh(((ACHRstat *)self->m_objStat), 0x20000);
+    } else {
+        EmyResetDamageFlag(((ACHRstat *)self->m_objStat), 0x20000);
+    }
+    if (param->m_dmgFlg[17]) {
+        EmySetDamageFlagHigh(((ACHRstat *)self->m_objStat), 0x40000);
+    } else {
+        EmyResetDamageFlag(((ACHRstat *)self->m_objStat), 0x40000);
+    }
+    if (param->m_dmgFlg[18]) {
+        EmySetDamageFlagHigh(((ACHRstat *)self->m_objStat), 0x80000);
+    } else {
+        EmyResetDamageFlag(((ACHRstat *)self->m_objStat), 0x80000);
+    }
+    if (param->m_dmgFlg[19]) {
+        EmySetDamageFlagHigh(((ACHRstat *)self->m_objStat), 0x100000);
+    } else {
+        EmyResetDamageFlag(((ACHRstat *)self->m_objStat), 0x100000);
+    }
+    if (param->m_dmgFlg[20]) {
+        EmySetDamageFlagHigh(((ACHRstat *)self->m_objStat), 0x200000);
+    } else {
+        EmyResetDamageFlag(((ACHRstat *)self->m_objStat), 0x200000);
+    }
+    if (param->m_dmgFlg[21]) {
+        EmySetDamageFlagHigh(((ACHRstat *)self->m_objStat), 0x400000);
+    } else {
+        EmyResetDamageFlag(((ACHRstat *)self->m_objStat), 0x400000);
+    }
+    if (param->m_dmgFlg[22]) {
+        EmySetDamageFlagHigh(((ACHRstat *)self->m_objStat), 0x800000);
+    } else {
+        EmyResetDamageFlag(((ACHRstat *)self->m_objStat), 0x800000);
+    }
+    if (param->m_dmgFlg[23]) {
+        EmySetDamageFlag(((ACHRstat *)self->m_objStat), 0x1000001);
+    } else {
+        EmyResetDamageFlag(((ACHRstat *)self->m_objStat), 0x1000001);
+    }
+    if (param->m_dmgFlg[24]) {
+        EmySetDamageFlag(((ACHRstat *)self->m_objStat), 0x1000002);
+    } else {
+        EmyResetDamageFlag(((ACHRstat *)self->m_objStat), 0x1000002);
+    }
+    if (param->m_dmgFlg[25]) {
+        EmySetDamageFlag(((ACHRstat *)self->m_objStat), 0x1000004);
+    } else {
+        EmyResetDamageFlag(((ACHRstat *)self->m_objStat), 0x1000004);
+    }
+    if (param->m_dmgFlg[26]) {
+        EmySetDamageFlag(((ACHRstat *)self->m_objStat), 0x1000008);
+    } else {
+        EmyResetDamageFlag(((ACHRstat *)self->m_objStat), 0x1000008);
+    }
+    if (param->m_dmgFlg[27]) {
+        EmySetDamageFlag(((ACHRstat *)self->m_objStat), 0x1000010);
+    } else {
+        EmyResetDamageFlag(((ACHRstat *)self->m_objStat), 0x1000010);
+    }
+    if (param->m_dmgFlg[28]) {
+        EmySetDamageFlag(((ACHRstat *)self->m_objStat), 0x1000020);
+    } else {
+        EmyResetDamageFlag(((ACHRstat *)self->m_objStat), 0x1000020);
+    }
+    if (param->m_dmgFlg[29]) {
+        EmySetDamageFlag(((ACHRstat *)self->m_objStat), 0x1000040);
+    } else {
+        EmyResetDamageFlag(((ACHRstat *)self->m_objStat), 0x1000040);
+    }
+    if (param->m_dmgFlg[30]) {
+        EmySetDamageFlag(((ACHRstat *)self->m_objStat), 0x1000080);
+    } else {
+        EmyResetDamageFlag(((ACHRstat *)self->m_objStat), 0x1000080);
+    }
+    func_001DA740(((ACHRstat *)self->m_objStat), 0x5B, &param->m_unk38);
+    func_001DA740(((ACHRstat *)self->m_objStat), 0x5C, &param->m_unk3C);
+    func_001DA740(((ACHRstat *)self->m_objStat), 0x5F, &param->m_unk40);
+    func_001DA740(((ACHRstat *)self->m_objStat), 0x68, &param->m_unk44);
+    func_001DA740(((ACHRstat *)self->m_objStat), 0x69, &param->m_unk48);
+    func_001DA740(((ACHRstat *)self->m_objStat), 0x5A, &param->m_unk4C);
+    func_001DA740(((ACHRstat *)self->m_objStat), 0x5E, &param->m_unk4E);
+    func_001DA740(((ACHRstat *)self->m_objStat), 0x63, &param->m_unk50);
+    func_001DA740(((ACHRstat *)self->m_objStat), 0x66, &param->m_unk52);
+    func_001DA740(((ACHRstat *)self->m_objStat), 0x6A, &param->m_unk54);
+    func_001DA740(((ACHRstat *)self->m_objStat), 0x67, &param->m_unk58);
+    self->m_unk04 = param->m_kind;
+    self->m_stareDelay = func_0010423C(0, 0x14);
+    self->m_stareCooldown = 0;
+    self->m_curState = param->m_brainNo;
+    float speed = ((const float *)func_001669A4(self))[5];
+    self->m_motSpeed = func_001044B8(speed * 0.9f, speed * 1.1f);
+    heapFree(param);
+    self->m_moveTask = new TskEnemyMove;
+    func_001E71FC(&D_007A3D80, 1, -1, 1, 0, self->m_moveTask, 0, &self->m_unk1F4, 0x11);
+    self->m_turnTask = new TskEnemyTurn;
+    func_001E71FC(&D_007A3D80, 1, -1, 1, 0, self->m_turnTask, 0, &self->m_unk1FC, 0x11);
+    return 0;
+}
 
 extern "C" void updateState__7EmyMain(EmyMain *self)
 {
