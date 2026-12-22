@@ -150,11 +150,11 @@ extern "C" int func_001C854C(GamMan *, unsigned short);
 extern "C" int func_001C870C(GamMan *, int);
 struct MnuItemView;   // unk/001B64C4.h: the same menu, as the item view sees it
 extern "C" int func_001B64C4(MnuItemView *, const BedPad *);
-extern "C" int func_001BA3A0(MnuItem *);
-extern "C" int func_001BA8E4(MnuItem *);
+extern "C" int func_001BA3A0(MnuItemView *, const BedPad *);
+extern "C" int func_001BA8E4(MnuItemView *, const BedPad *);
 extern "C" int func_001BB12C(MnuItemView *, int);
-extern "C" int func_001BB4F0(MnuItem *);
-extern "C" void func_001BBCFC(MnuItem *);
+extern "C" int func_001BB4F0(MnuItemView *, const BedPad *);
+extern "C" int func_001BBCFC(MnuItemView *, const BedPad *);
 extern "C" int func_001BC370(MnuItemView *, const BedPad *);
 extern "C" void func_001AF024(MnuItem *);
 struct Sub1B64_AE9F4 {
@@ -5048,10 +5048,10 @@ extern "C" int func_001B1BA0(MnuItem *arg0, const BedPad *arg1)
         }
         break;
     case 6:
-        func_001BA3A0(arg0);
+        func_001BA3A0((MnuItemView *)arg0, arg1);
         break;
     case 9:
-        if (func_001BA8E4(arg0) == 1) {
+        if (func_001BA8E4((MnuItemView *)arg0, arg1) == 1) {
             arg0->m_unk54 = 6;
         }
         break;
@@ -5061,12 +5061,12 @@ extern "C" int func_001B1BA0(MnuItem *arg0, const BedPad *arg1)
         }
         break;
     case 11:
-        if (func_001BB4F0(arg0) == 1) {
+        if (func_001BB4F0((MnuItemView *)arg0, arg1) == 1) {
             arg0->m_unk54 = 6;
         }
         break;
     case 12:
-        func_001BBCFC(arg0);
+        func_001BBCFC((MnuItemView *)arg0, arg1);
         break;
     case 13:
         if (func_001BC370((MnuItemView *)arg0, arg1) == 1) {
