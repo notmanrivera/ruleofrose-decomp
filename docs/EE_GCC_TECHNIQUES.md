@@ -399,6 +399,11 @@ Second round, same day (GamMan aligned to 64, then the drafts it moved):
 
 ### Seventh round (2026-12-22, coordinator)
 
+- The menus keep two arrays side by side, `m_cursor[n]` and `m_max[n]`, of the
+  same length; a lone field after a short `m_max` (`+0x4DB4`, `+0x2C`) is one
+  of its entries. A scrolled list uses two index variables (`menu = 1`,
+  `scroll = 3`). Drafts with `int *cursor = &m_cursor[1]` or pins came down to
+  0 with this in ten functions (mnusvld, mnudlg, 001A6830, MnuDiary).
 - `m_cursor[menu]` with `int menu = 1;` keeps `self+4` apart from the
   offset; `m_cursor[1]` folds. Seen all over `mnu/mnusvld`.
 - A float parameter declared before an int one takes the same registers but
