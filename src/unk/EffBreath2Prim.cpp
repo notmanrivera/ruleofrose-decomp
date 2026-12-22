@@ -2,6 +2,7 @@
 #include "mag/magscene.h"
 #include "m2c.h"
 #include "unk/EffBreath2Prim.h"
+#include "unk/EffLight2.h"
 #include "sdk/math.h"
 #include "sdk/string.h"
 #include "bed/bedmemory.h"
@@ -154,11 +155,8 @@ extern "C" int EffBreath2Prim__vfunc_05(EffBreath2Prim *arg0)
 INCLUDE_ASM("asm/nonmatchings/unk/EffBreath2Prim", EffBreath2Prim__vfunc_05);
 #endif
 
-// NON_MATCHING: 18/123 differ, 18 edits
-#ifdef NON_MATCHING
 extern "C" void EffBreath2Prim__vfunc_08(EffBreath2Prim *arg0, EffRenderParam *arg1, I3dRenderNode *arg2, unsigned long long *arg3)
 {
-    register unsigned long long *pkt PS2_REG("$20") = arg3;
     EffMat4 mat;
     EffVec4A8 color;
     EffVec4A8 vec;
@@ -166,8 +164,8 @@ extern "C" void EffBreath2Prim__vfunc_08(EffBreath2Prim *arg0, EffRenderParam *a
     cam->transform();
     mat = *(EffMat4 *)cam->m_mat;
     color = *(EffVec4A8 *)&arg0->m_color;
-    pkt = func_0021B550(func_0021B5A0(pkt, arg1->m_unk08), 0x42, 0x44);
-    unsigned long long *cmd = func_0021B4F8(pkt, func_0021B260(arg2, 0));
+    arg3 = func_0021B550(func_0021B5A0(arg3, arg1->m_unk08), 0x42, 0x44);
+    arg3 = func_0021B4F8(arg3, func_0021B260(arg2, 0));
     {
         EffVec4A8 tmp;
         tmp.x = (float)arg0->m_unk70 * 0.5f;
@@ -176,7 +174,7 @@ extern "C" void EffBreath2Prim__vfunc_08(EffBreath2Prim *arg0, EffRenderParam *a
         tmp.w = 1.0f;
         vec = tmp;
     }
-    pkt = func_0021E488(func_0021E5A0(cmd, arg1->m_unk08, 1), &vec.x);
+    arg3 = func_0021E488(func_0021E5A0(arg3, arg1->m_unk08, 1), &vec.x);
     {
         EffVec4A8 tmp;
         tmp.x = arg0->m_size;
@@ -188,11 +186,8 @@ extern "C" void EffBreath2Prim__vfunc_08(EffBreath2Prim *arg0, EffRenderParam *a
     func_00237A40(mat.m, mat.m, &vec.x);
     effApplyAmbient(&color.x);
     func_0016AE00((EffVec3 *)&color, arg0->m_zDepth);
-    func_0021E688(func_0021E690(func_0021E428(pkt, mat.m), (const u_long128 *)&arg0->m_pos, (const u_long128 *)&color));
+    func_0021E688(func_0021E690(func_0021E428(arg3, mat.m), (const u_long128 *)&arg0->m_pos, (const u_long128 *)&color));
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/unk/EffBreath2Prim", EffBreath2Prim__vfunc_08);
-#endif
 
 extern "C" void updateZDepth__14EffBreath2Prim(EffBreath2Prim *arg0)
 {
@@ -591,49 +586,27 @@ INCLUDE_RODATA("asm/nonmatchings/unk/EffBreath2Prim", D_002F22F8);
 
 INCLUDE_RODATA("asm/nonmatchings/unk/EffBreath2Prim", D_002F2310);
 
-// NON_MATCHING: 11/99 differ, 12 edits
-#ifdef NON_MATCHING
-extern "C" int X_170158_func_0022B3D8(int, const char *) asm("func_0022B3D8");
-extern "C" void Xiiii_ror_assert(const char *, int, const char *) asm("ror_assert");
-struct m2c_v94_90_iis { char pad[148]; virtual void v1(); virtual void v2(); virtual void v3(); virtual void v4(); virtual void v5(); virtual void v6(); virtual void v7(); virtual void v8(); virtual void v9(); virtual void v10(); virtual void v11(); virtual void v12(); virtual void v13(); virtual void v14(); virtual void v15(); virtual void v16(); virtual void v17(); virtual int call(void *, int); };
-struct DogModel_170158 : public m2c_v94_90_iis { char pad1[0x11C - 0x98]; int m_i3r_root; int getNodeIndexByName(const char *p) { if (!m_i3r_root) Xiiii_ror_assert("dog/dogmodel.h", 0x131, "m_i3r_root"); if (!p) Xiiii_ror_assert("dog/dogmodel.h", 0x131, "p"); return X_170158_func_0022B3D8(m_i3r_root, p); } };
-struct Sub_170158 {
-    DogModel_170158 *model;
-    float cx, cy, cz;
-    float hx, hy, hz;
-    int pad;
-    EffVec3 pts[1];
-    void setPt(int idx, float x, float y, float z) {
-        pts[idx].x = x;
-        pts[idx].y = y;
-        pts[idx].z = z;
-    }
-};
-struct Obj_170158 { int mask; Sub_170158 sub; };
-extern "C" void func_00170158(Obj_170158 *arg0, int arg1, const char *arg2)
+extern "C" void func_00170158(EffFoot1CheckArg *arg0, int arg1, const char *arg2)
 {
-    EffVec4 stack;
-    DogModel_170158 *temp_s1;
-
-    stack.z = stack.y = stack.x = 0.0f;
-    stack.w = 1.0f;
-    temp_s1 = arg0->sub.model;
-    temp_s1->call(&stack, temp_s1->getNodeIndexByName(arg2));
-    float cx = arg0->sub.cx;
-    float hx = arg0->sub.hx;
-    if (!(stack.x < (cx - hx)) && !((cx + hx) < stack.x)) {
-        float cz = arg0->sub.cz;
-        float hz = arg0->sub.hz;
-        if (!(stack.z < (cz - hz)) && !((cz + hz) < stack.z)) {
-            float cy = arg0->sub.cy;
-            float hy = arg0->sub.hy;
-            if (!(stack.y < (cy - hy)) && !((cy + hy) < stack.y)) {
-                arg0->mask |= (1 << arg1);
-                arg0->sub.setPt(arg1, stack.x, stack.y, stack.z);
+    DogVector pos;
+    pos.m_z = pos.m_y = pos.m_x = 0.0f;
+    pos.m_w = 1.0f;
+    DogActor *actor = (DogActor *)arg0->m_actor;
+    actor->vfunc18(pos, actor->getNodeIndexByName(arg2));
+    float cx = arg0->m_cx;
+    float hx = arg0->m_r1;
+    if (!(pos.m_x < cx - hx) && !(cx + hx < pos.m_x)) {
+        float cz = arg0->m_cz;
+        float hz = arg0->m_unk1C;
+        if (!(pos.m_z < cz - hz) && !(cz + hz < pos.m_z)) {
+            float cy = arg0->m_cy;
+            float hy = arg0->m_hy;
+            if (!(pos.m_y < cy - hy) && !(cy + hy < pos.m_y)) {
+                arg0->m_flags |= 1 << arg1;
+                arg0->m_pts[arg1][0] = pos.m_x;
+                arg0->m_pts[arg1][1] = pos.m_y;
+                arg0->m_pts[arg1][2] = pos.m_z;
             }
         }
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/unk/EffBreath2Prim", func_00170158);
-#endif

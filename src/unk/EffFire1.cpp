@@ -63,7 +63,7 @@ float effWrapAngle(float);             // unk/EffBreath2Prim.cpp
 extern MagScene D_006FBD80;
 // Moves the scene fog to this EffFog3's entry (theOn) or back, over theFrames.
 extern "C" void func_00172934(int theOn, int theFrames);
-extern "C" int func_00170158(void *, int, const char *);
+extern "C" void func_00170158(EffFoot1CheckArg *theArg, int theNo, const char *theNode);
 extern int D_00298E14;
 extern "C" char _vt$7EffFog3[];
 
