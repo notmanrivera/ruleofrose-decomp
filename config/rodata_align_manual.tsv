@@ -12,4 +12,3 @@ D_002F7398	3	msg/msgman: 8-byte data after func_001850FC's literals; it lands ea
 D_002FAD20	4	16-byte name table after func_001AE868's jump table; the game has 8 zero bytes before it
 D_002FA280	4	string after the jump table of func_001AB04C (0x2FA200): the game leaves 12 zero bytes before it
 D_002FA3C0	4	string after the jump tables of func_001AC5B0 (the last at 0x2FA3A0): the game leaves 8 zero bytes before it
-D_002F8270	4	unk/MnuDiary: 16-aligned data at 0x2F8270, after jtbl_002F8250 (0x18 bytes + 8 zero bytes). Once MnuDiary__vfunc_05 compiles from C++ its table ends at 0x2F8268 and the piece lands 8 bytes early.

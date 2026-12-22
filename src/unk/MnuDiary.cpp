@@ -1,6 +1,7 @@
 #include "include_asm.h"
 #include "snd/sndman.h"
 #include "unk/MnuDiary.h"
+#include "unk/00106658.h"
 #include <sdk/string.h>
 #include "bed/bedpad.h"
 #include "unk/0018BD94.h"
@@ -710,7 +711,6 @@ extern "C" void func_00199B3C(MnuDiary *self, int paper, int forward)
     diaryLoadPaper(self, next, next * 2);
 }
 
-struct DiaryV6Pair { long long a, b; };
 extern "C" unsigned long long *func_0021B550(unsigned long long *, int, unsigned long long);
 extern "C" void func_00237340(float (*)[4]);
 extern "C" void func_002378B0(float (*)[4], float (*)[4], const float *);
@@ -719,94 +719,71 @@ extern "C" void func_001930F8(MnuBase *, I3dRenderStage *);
 extern "C" void func_00193210(MnuBase *, int);
 extern "C" void func_00193258(MnuBase *, float, float, const MnuQuad *);
 extern "C" void func_0019368C(MnuBase *, int, float (*)[4], int, int, int);
-extern int D_002F8270;
 extern "C" void MnuDiary__vfunc_06(MnuDiary *arg0, int arg1)
 {
-    struct {
-        MnuQuad q;
-        char pad34[12];
-        DiaryV6Pair vec;
-        float mat[4][4];
-    } stack;
-    register float zero PS2_REG("$f12");
-    register float bgHeight PS2_REG("$f2");
-    register float uvBottom PS2_REG("$f1");
-    register float white PS2_REG("$f0");
-    float temp_f0;
-    float temp_f0_2;
-    int var_s1;
-    MnuBookPage *var_s0;
-
     if ((unsigned int)(arg0->m_unk10 - 2) < 3U) {
+        MnuQuad q;
+        int i;
+
         func_00192F68(arg0, (I3dRenderStage *)arg1);
         func_00193210(arg0, 1);
-        stack.q.m_x = 0.0f;
-        stack.q.m_w = 512.0f;
-        bgHeight = 448.0f;
-        uvBottom = 0.875f;
-        stack.q.m_h = bgHeight;
-        stack.q.m_uv[3] = uvBottom;
-        white = 1.0f;
-        zero = stack.q.m_x;
-        stack.q.m_y = zero;
-        stack.q.m_rot = zero;
-        stack.q.m_uv[0] = zero;
-        stack.q.m_uv[1] = zero;
-        stack.q.m_uv[2] = white;
-        stack.q.m_color[3] = white;
-        stack.q.m_color[2] = white;
-        stack.q.m_color[1] = white;
-        stack.q.m_color[0] = white;
-        func_00193258(arg0, zero, zero, &stack.q);
+        q.m_x = 0.0f;
+        q.m_y = 0.0f;
+        q.m_rot = 0.0f;
+        q.m_uv[0] = 0.0f;
+        q.m_uv[1] = 0.0f;
+        q.m_w = 512.0f;
+        q.m_h = 448.0f;
+        q.m_uv[3] = 0.875f;
+        q.m_color[0] = q.m_color[1] = q.m_color[2] = q.m_color[3] = q.m_uv[2] = 1.0f;
+        func_00193258(arg0, 0.0f, 0.0f, &q);
         func_00193210(arg0, 0);
-        if ((arg0->m_curPage - 1) >= 0) {
+        if (arg0->m_curPage - 1 >= 0) {
             if (arg0->m_flags & 0x80000) {
-                var_s1 = (unsigned int)((unsigned int)(unsigned int)arg0->m_unk8B4 >> 1) % 3U;
+                i = ((unsigned int)arg0->m_unk8B4 >> 1) % 3U;
             } else {
-                var_s1 = 0;
+                i = 0;
             }
-            stack.q.m_h = 16.0f;
-            temp_f0 = ((float)var_s1 * 16.0f) + 48.0f;
-            stack.q.m_w = 28.0f;
-            stack.q.m_uv[2] = 0.21875f;
-            stack.q.m_uv[0] = 0.0f;
-            stack.q.m_uv[1] = temp_f0 * 0.0078125f;
-            stack.q.m_uv[3] = (temp_f0 + 16.0f) * 0.0078125f;
-            func_00193258(arg0, 100.0f, 412.0f, &stack.q);
+            float v = i * 16.0f + 48.0f;
+            q.m_w = 28.0f;
+            q.m_h = 16.0f;
+            q.m_uv[0] = 0.0f;
+            q.m_uv[1] = v / 128.0f;
+            q.m_uv[2] = 0.21875f;
+            q.m_uv[3] = (v + 16.0f) / 128.0f;
+            func_00193258(arg0, 100.0f, 412.0f, &q);
         }
-        if ((arg0->m_curPage + 2) < arg0->m_info->m_pageCount) {
+        if (arg0->m_curPage + 2 < arg0->m_info->m_pageCount) {
             if (arg0->m_flags & 0x100000) {
-                var_s1 = (unsigned int)((unsigned int)(unsigned int)arg0->m_unk8B4 >> 1) % 3U;
+                i = ((unsigned int)arg0->m_unk8B4 >> 1) % 3U;
             } else {
-                var_s1 = 0;
+                i = 0;
             }
-            stack.q.m_uv[0] = 0.0f;
-            stack.q.m_h = 16.0f;
-            temp_f0_2 = ((float)var_s1 * 16.0f) + stack.q.m_uv[0];
-            stack.q.m_w = 28.0f;
-            stack.q.m_uv[2] = 0.21875f;
-            stack.q.m_uv[1] = temp_f0_2 * 0.0078125f;
-            stack.q.m_uv[3] = (temp_f0_2 + 16.0f) * 0.0078125f;
-            func_00193258(arg0, 384.0f, 412.0f, &stack.q);
+            q.m_uv[0] = 0.0f;
+            float v = i * 16.0f + 0.0f;
+            q.m_w = 28.0f;
+            q.m_h = 16.0f;
+            q.m_uv[1] = v / 128.0f;
+            q.m_uv[2] = 0.21875f;
+            q.m_uv[3] = (v + 16.0f) / 128.0f;
+            func_00193258(arg0, 384.0f, 412.0f, &q);
         }
-        var_s1 = 0;
         arg0->m_pkt = func_0021B550(arg0->m_pkt, 0x47, 0x503FDULL);
         func_001930F8(arg0, (I3dRenderStage *)arg1);
-        stack.vec = *(DiaryV6Pair *)&D_002F8270;
-        func_00237340(stack.mat);
-        func_002378B0(stack.mat, stack.mat, (const float *)&stack.vec);
-        stack.mat[3][0] = 21.0f;
-        stack.mat[3][1] = 8.0f;
-        stack.mat[3][2] = 220.0f;
-        func_0019368C(arg0, arg1, stack.mat, 5, -1, 0);
-        var_s0 = arg0->m_slots;
-        do {
-            if (var_s0->m_flags & 2) {
-                func_0019368C(arg0, arg1, stack.mat, var_s1, var_s0->m_animIdx, var_s0->m_frame);
+        UtlVector rot = { -1.0471975f, 3.1415925f, 0.0f, 0.0f };
+        float mat[4][4];
+        func_00237340(mat);
+        func_002378B0(mat, mat, &rot.x);
+        mat[3][0] = 21.0f;
+        mat[3][1] = 8.0f;
+        mat[3][2] = 220.0f;
+        func_0019368C(arg0, arg1, mat, 5, -1, 0);
+        MnuBookPage *slot = arg0->m_slots;
+        for (i = 0; i < 5; i++, slot++) {
+            if (slot->m_flags & 2) {
+                func_0019368C(arg0, arg1, mat, i, slot->m_animIdx, slot->m_frame);
             }
-            var_s1 += 1;
-            var_s0++;
-        } while (var_s1 < 5);
+        }
     }
 }
 
@@ -937,6 +914,10 @@ extern "C" int func_0019A20C(MnuDiary *arg0, int arg1)
     }
 }
 
+// The diary has no broken pages, but the game keeps their name's string (at
+// 0x2F8280): a constant condition, as in the picture book's loader.
+enum { DIARY_PAGE_BROKEN = 0 };
+
 extern "C" int func_0019A24C(MnuDiary *arg0, int arg1)
 {
     for (int i = 0; i < arg0->m_texSlotNum; i++) {
@@ -947,7 +928,6 @@ extern "C" int func_0019A24C(MnuDiary *arg0, int arg1)
     return -1;
 }
 
-INCLUDE_RODATA("asm/nonmatchings/unk/MnuDiary", D_002F8270);
 
 extern "C" void func_0019A290(MnuDiary *arg0, int arg1)
 {
@@ -959,14 +939,22 @@ extern "C" void func_0019A290(MnuDiary *arg0, int arg1)
     if (page >= 0 && page < arg0->m_info->m_pageCount && func_0019A24C(arg0, page) == -1) {
         idx = func_00194404(arg0, 3, 0x12);
         arg0->m_texPageMap[idx] = page;
-        sprintf(buf, "dy_page%02d_tcc", page);
+        if (DIARY_PAGE_BROKEN) {
+            sprintf(buf, "dy_pagebrk%02d_tcc", page);
+        } else {
+            sprintf(buf, "dy_page%02d_tcc", page);
+        }
         func_0019397C(arg0, buf, 4, idx);
     }
     page++;
     if (page >= 0 && page < arg0->m_info->m_pageCount && func_0019A24C(arg0, page) == -1) {
         idx = func_00194404(arg0, 3, 0x12);
         arg0->m_texPageMap[idx] = page;
-        sprintf(buf, "dy_page%02d_tcc", page);
+        if (DIARY_PAGE_BROKEN) {
+            sprintf(buf, "dy_pagebrk%02d_tcc", page);
+        } else {
+            sprintf(buf, "dy_page%02d_tcc", page);
+        }
         func_0019397C(arg0, buf, 4, idx);
     }
 }

@@ -8,6 +8,8 @@
 #include "sdk/string.h"
 #include "sdk/math.h"
 #include "mw/i3d.h"
+#include "mw/i3dbuild.h"
+#include "unk/00106658.h"
 #include "sdk/stdio.h"
 #include "game/gamman.h"
 #include "unk/0020ED9C.h"
@@ -1452,109 +1454,75 @@ extern "C" void func_00197F18(MnuPBook *arg0, int arg1, int arg2)
 // NON_MATCHING: 12/200 differ, 7 edits: the scheduler still puts the sp18
 // store before sp20, and var_s0 = 0 lands in the delay slot of the
 // func_001930F8 call instead of the func_0021B550 call.
-#ifdef NON_MATCHING
-extern "C" unsigned long long *X_func_0021B550(...) asm("func_0021B550");
-extern "C" int X_func_00237340(...) asm("func_00237340");
-extern "C" int X_func_002378B0(...) asm("func_002378B0");
-extern "C" int Xiii_func_00192F68(MnuPBook *, int) asm("func_00192F68");
-extern "C" int Xiii_func_001930F8(MnuPBook *, int) asm("func_001930F8");
-extern "C" int Xiii_func_00193210(MnuPBook *, int) asm("func_00193210");
-extern "C" int Xiiiff_func_00193258(MnuPBook *, float, float, int) asm("func_00193258");
-extern "C" int Xiiiiiii_func_0019368C(MnuPBook *, int, int, int, int, int) asm("func_0019368C");
-extern const unsigned int D_002F8140[4] __attribute__((aligned(16)));
-struct PBookV6Pair { long long a, b; };
+extern "C" void func_00192F68(MnuBase *, I3dRenderStage *);
+extern "C" void func_001930F8(MnuBase *, I3dRenderStage *);
+extern "C" void func_00193210(MnuBase *, int);
+extern "C" void func_00193258(MnuBase *, float, float, const MnuQuad *);
+extern "C" void func_0019368C(MnuBase *, int, float (*)[4], int, int, int);
 extern "C" void MnuPBook__vfunc_06(MnuPBook *arg0, int arg1)
 {
-    struct { float sp0; float sp4; float sp8; float spC; float sp10; float sp14; float sp18; float sp1C; float sp20; float sp24; float sp28; float sp2C; float sp30; char pad34[12]; PBookV6Pair vec; int sp50; char pad54[44]; float sp80; float sp84; float sp88; } stack;
-    register float zero PS2_REG("$f12");
-    register float bgHeight PS2_REG("$f2");
-    register float uvBottom PS2_REG("$f1");
-    register float white PS2_REG("$f0");
-    float temp_f0;
-    float temp_f0_2;
-    int temp_a3;
-    int temp_a4;
-    int temp_a5;
-    int var_s0;
-    MnuBookPage *var_s1;
-
     if ((unsigned int)(arg0->m_unk10 - 2) < 3U) {
-        Xiii_func_00192F68(arg0, arg1);
-        Xiii_func_00193210(arg0, 1);
-        stack.sp0 = 0.0f;
-        stack.sp8 = 512.0f;
-        bgHeight = 448.0f;
-        uvBottom = 0.875f;
-        stack.spC = bgHeight;
-        stack.sp1C = uvBottom;
-        white = 1.0f;
-        stack.sp20 = white;
-        zero = stack.sp0;
-        stack.sp4 = zero;
-        stack.sp30 = zero;
-        stack.sp10 = zero;
-        stack.sp14 = zero;
-        stack.sp2C = white;
-        stack.sp28 = white;
-        stack.sp24 = white;
-        stack.sp18 = white;
-        Xiiiff_func_00193258(arg0, zero, zero, (int)&stack);
-        Xiii_func_00193210(arg0, 0);
-        if ((arg0->m_curPage - 1) >= 0) {
+        MnuQuad q;
+        int i;
+
+        func_00192F68(arg0, (I3dRenderStage *)arg1);
+        func_00193210(arg0, 1);
+        q.m_x = 0.0f;
+        q.m_y = 0.0f;
+        q.m_rot = 0.0f;
+        q.m_uv[0] = 0.0f;
+        q.m_uv[1] = 0.0f;
+        q.m_w = 512.0f;
+        q.m_h = 448.0f;
+        q.m_uv[3] = 0.875f;
+        q.m_color[0] = q.m_color[1] = q.m_color[2] = q.m_color[3] = q.m_uv[2] = 1.0f;
+        func_00193258(arg0, 0.0f, 0.0f, &q);
+        func_00193210(arg0, 0);
+        if (arg0->m_curPage - 1 >= 0) {
             if (arg0->m_flags & 0x80000) {
-                var_s0 = ((unsigned int)arg0->m_unk8B8 >> 1) % 3U;
+                i = ((unsigned int)arg0->m_unk8B8 >> 1) % 3U;
             } else {
-                var_s0 = 0;
+                i = 0;
             }
-            stack.spC = 16.0f;
-            temp_f0 = ((float)var_s0 * 16.0f) + 48.0f;
-            stack.sp8 = 28.0f;
-            stack.sp18 = 0.21875f;
-            stack.sp10 = 0.0f;
-            stack.sp14 = temp_f0 * 0.0078125f;
-            stack.sp1C = (temp_f0 + 16.0f) * 0.0078125f;
-            Xiiiff_func_00193258(arg0, 100.0f, 412.0f, (int)&stack);
+            float v = i * 16.0f + 48.0f;
+            q.m_w = 28.0f;
+            q.m_h = 16.0f;
+            q.m_uv[0] = 0.0f;
+            q.m_uv[1] = v / 128.0f;
+            q.m_uv[2] = 0.21875f;
+            q.m_uv[3] = (v + 16.0f) / 128.0f;
+            func_00193258(arg0, 100.0f, 412.0f, &q);
         }
-        if ((arg0->m_curPage + 2) < arg0->m_info->m_pageCount) {
+        if (arg0->m_curPage + 2 < arg0->m_info->m_pageCount) {
             if (arg0->m_flags & 0x100000) {
-                var_s0 = ((unsigned int)arg0->m_unk8B8 >> 1) % 3U;
+                i = ((unsigned int)arg0->m_unk8B8 >> 1) % 3U;
             } else {
-                var_s0 = 0;
+                i = 0;
             }
-            stack.sp10 = 0.0f;
-            stack.spC = 16.0f;
-            temp_f0_2 = ((float)var_s0 * 16.0f) + stack.sp10;
-            stack.sp8 = 28.0f;
-            stack.sp18 = 0.21875f;
-            stack.sp14 = temp_f0_2 * 0.0078125f;
-            stack.sp1C = (temp_f0_2 + 16.0f) * 0.0078125f;
-            Xiiiff_func_00193258(arg0, 384.0f, 412.0f, (int)&stack);
+            q.m_uv[0] = 0.0f;
+            float v = i * 16.0f + 0.0f;
+            q.m_w = 28.0f;
+            q.m_h = 16.0f;
+            q.m_uv[1] = v / 128.0f;
+            q.m_uv[2] = 0.21875f;
+            q.m_uv[3] = (v + 16.0f) / 128.0f;
+            func_00193258(arg0, 384.0f, 412.0f, &q);
         }
-        var_s0 = 0;
-        arg0->m_pkt = X_func_0021B550(arg0->m_pkt, 0x47, 0x503FD);
-        Xiii_func_001930F8(arg0, arg1);
-        stack.vec = *(PBookV6Pair *)&D_002F8140;
-        X_func_00237340((int)&stack.sp50);
-        X_func_002378B0((int)&stack.sp50, (int)&stack.sp50, (int)&stack.vec);
-        stack.sp80 = 25.0f;
-        stack.sp84 = 8.0f;
-        stack.sp88 = 220.0f;
-        var_s1 = arg0->m_pages;
-        if (arg0->m_pageNum > 0) {
-            do {
-                temp_a4 = var_s1->m_animIdx;
-                temp_a3 = var_s0;
-                temp_a5 = var_s1->m_frame;
-                var_s1++;
-                var_s0 += 1;
-                Xiiiiiii_func_0019368C(arg0, arg1, (int)&stack.sp50, temp_a3, temp_a4, temp_a5);
-            } while (var_s0 < arg0->m_pageNum);
+        arg0->m_pkt = func_0021B550(arg0->m_pkt, 0x47, 0x503FDULL);
+        func_001930F8(arg0, (I3dRenderStage *)arg1);
+        UtlVector rot = { -1.0471975f, 3.1415925f, 0.0f, 0.0f };
+        float mat[4][4];
+        func_00237340(mat);
+        func_002378B0(mat, mat, &rot.x);
+        mat[3][0] = 25.0f;
+        mat[3][1] = 8.0f;
+        mat[3][2] = 220.0f;
+        MnuBookPage *page = arg0->m_pages;
+        for (i = 0; i < arg0->m_pageNum; i++, page++) {
+            func_0019368C(arg0, arg1, mat, i, page->m_animIdx, page->m_frame);
         }
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/unk/MnuPBook", MnuPBook__vfunc_06);
-#endif
 
 #include "mw/i3dbuild.h"
 
@@ -1586,6 +1554,3 @@ extern "C" void MnuPBook__vfunc_07(MnuPBook *arg0, I3dRenderStage *arg1)
     func_00223228(arg1, v);
 }
 
-extern const unsigned int D_002F8140[4] __attribute__((aligned(16))) = {
-    0xBF860A91, 0x40490FD9, 0, 0
-};
