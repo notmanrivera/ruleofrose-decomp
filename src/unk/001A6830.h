@@ -49,9 +49,7 @@ struct MnuTitle {
     MnuSub104 m_sub4C68;                // +0x4C68..0x4D6B
     int m_open;                         // +0x4D6C
     int m_cursor[9];                    // +0x4D70..0x4D93
-    int m_max[3];                       // +0x4D94..0x4D9F
-    unsigned char m_pad4DA0[0x14];      // +0x4DA0
-    int m_unk4DB4;                      // +0x4DB4
+    int m_max[9];                       // +0x4D94..0x4DB7
     int m_unk4DB8;                      // +0x4DB8
     int m_unk4DBC;                      // +0x4DBC
     int m_idleFrames;                   // +0x4DC0

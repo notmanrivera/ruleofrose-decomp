@@ -633,17 +633,14 @@ extern "C" int func_001A98DC(MnuTitle *arg0, const BedPad *)
 
 INCLUDE_ASM("asm/nonmatchings/unk/001A6830", func_001A98FC);
 
-// NON_MATCHING: 18/354 differ, 1 reloc differs, 20 edits
-#ifdef NON_MATCHING
 extern "C" void func_0017F264(SndMan *, int);
 extern "C" void func_0017F308(SndMan *, int) ASM_NOTHROW;
-extern "C" int func_001AA248(MnuTitle *menu, const BedPad *input)
+extern "C" int func_001AA248(MnuTitle *self, const BedPad *pad)
 {
-    register const BedPad *pad PS2_REG("$16") = input;
-    register int changed PS2_REG("$19") = 0;
-    register MnuTitle *self PS2_REG("$20") = menu;
+    int changed = 0;
     int previous = 0;
-    register int result PS2_REG("$22") = 0;
+    int menu = 0;
+    int result = 0;
 
     switch (self->m_subStep) {
     case 0:
@@ -675,65 +672,52 @@ extern "C" int func_001AA248(MnuTitle *menu, const BedPad *input)
             self->m_subStep = 18;
             break;
         }
-        {
-            int *cursor = &self->m_cursor[0];
-            previous = *cursor;
-            if ((pad->m_dpadRepeat & 0x10) && previous > 0) {
-                *cursor = previous - 1;
-                changed = 1;
-                func_0017F8FC(&D_007B2580, 1);
-            }
+        previous = self->m_cursor[menu];
+        if ((pad->m_dpadRepeat & 0x10) && previous > 0) {
+            self->m_cursor[menu] = previous - 1;
+            changed = 1;
+            func_0017F8FC(&D_007B2580, 1);
         }
-        if (pad->m_dpadRepeat & 0x40) {
-            register int *cursor PS2_REG("$5") = &self->m_cursor[0];
-            int last = self->m_max[0] - 1;
-            int index = *cursor;
-            if (index < last) {
-                *cursor = index + 1;
-                changed |= 1;
-                func_0017F8FC(&D_007B2580, 1);
-            }
+        if ((pad->m_dpadRepeat & 0x40) && self->m_cursor[menu] < self->m_max[menu] - 1) {
+            self->m_cursor[menu]++;
+            changed |= 1;
+            func_0017F8FC(&D_007B2580, 1);
         }
-        register int close PS2_REG("$4") = 1;
+        int close = 1;
         if (!(D_007B2060->m_flags & 0x80)) {
             self->m_unk56EC = close;
             self->m_subStep = 28;
         }
         unsigned int buttons = pad->m_trigger;
         if ((buttons >> 14) & 1) {
-            register int index PS2_REG("$3") = self->m_cursor[0];
             changed |= 2;
-            register int choice PS2_REG("$2");
-            switch (index) {
+            switch (self->m_cursor[menu]) {
             case 0:
                 self->m_unk56EC = 2;
-                goto confirmed;
+                break;
             case 1:
-                choice = 3;
+                self->m_unk56EC = 3;
                 break;
             case 2:
-                choice = 4;
+                self->m_unk56EC = 4;
                 break;
             default:
-                choice = close;
+                self->m_unk56EC = 1;
                 break;
             }
-            self->m_unk56EC = choice;
-confirmed:
-            int selected = self->m_cursor[0];
-            int step;
-            if (selected == 0) {
-                step = 31;
-            } else if (selected == 1) {
+            switch (self->m_cursor[menu]) {
+            case 0:
+                self->m_subStep = 31;
+                break;
+            case 1:
                 func_0017F308(&D_007B2580, 7);
-                step = 28;
-            } else {
-                step = 28;
+                self->m_subStep = 28;
+                break;
+            default:
+                self->m_subStep = 28;
+                break;
             }
-            self->m_subStep = step;
-            register int cue PS2_REG("$5") = 4;
-            SndMan *sound = &D_007B2580;
-            func_0017F8FC(sound, cue);
+            func_0017F8FC(&D_007B2580, 4);
         }
         break;
     }
@@ -749,7 +733,7 @@ confirmed:
             self->m_streamId = -1;
             func_0017F264(sound, 2);
         }
-        self->m_cursor[0] = 0;
+        self->m_cursor[menu] = 0;
         MnuRpk *rpk = &self->m_rpk;
         self->m_unk4DB8 = 0;
         rpk->m_sprTbl[6].m_vis10 = 0;
@@ -769,7 +753,7 @@ confirmed:
     case 29: {
         int ready = func_00131550(&((MagSystem *)self->m_sys)->m_scene) >= 5;
         if (ready == 1) {
-            if (self->m_cursor[0] == ready) {
+            if (self->m_cursor[menu] == ready) {
                 if (self->m_streamId >= 0) {
                     func_0017F5E8(&D_007B2580, 1);
                     self->m_streamId = -1;
@@ -813,69 +797,49 @@ confirmed:
         if (update) {
             MnuRpk *rpk = &self->m_rpk;
             int sprite = previous + 9;
-            register int visible PS2_REG("$19") = 1;
             func_0018C4D8(rpk, sprite, 0);
-            rpk->m_sprTbl[sprite].m_vis0C = visible;
-            register int *cursor PS2_REG("$18") = &self->m_cursor[0];
-            func_0018C4D8(rpk, *cursor + 9, 1);
-            int currentSprite = *cursor + 9;
-            MnuSprElem *sprites = rpk->m_sprTbl;
-            sprites[currentSprite].m_vis0C = visible;
+            rpk->setSprVis0C(sprite, 1);
+            func_0018C4D8(rpk, self->m_cursor[menu] + 9, 1);
+            rpk->setSprVis0C(self->m_cursor[menu] + 9, 1);
         }
     }
     return result;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/unk/001A6830", func_001AA248);
-#endif
 
-// NON_MATCHING: 4/249 differ, 4 edits
-#ifdef NON_MATCHING
-extern "C" void func_001C6F08(char *, int, void *);
-extern "C" int func_001AA7D0(MnuTitle *menu, const BedPad *input)
+extern "C" void func_001C6F08(GamMan *, int, void *);
+extern "C" int func_001AA7D0(MnuTitle *self, const BedPad *pad)
 {
-    register const BedPad *pad PS2_REG("$16") = input;
-    register int changed PS2_REG("$17") = 0;
+    int changed = 0;
     int previous = 0;
-    register MnuTitle *self PS2_REG("$20") = menu;
+    int menu = 8;
     int result = 0;
     switch (self->m_subStep) {
     case 0: {
         int count = 3;
         int step = 15;
+        changed = 1;
         int *from = D_002999B0;
         int *to = D_00299990;
         MnuRpk *rpk = &self->m_rpk;
-        self->m_unk4DB4 = count;
+        self->m_max[menu] = count;
         self->m_subStep = step;
-        self->m_cursor[8] = 0;
+        self->m_cursor[menu] = 0;
         func_0018F1F4(rpk, 0xC, 1, 0xF, 0, -1, from, to);
         func_0018F1F4(rpk, 0xD, 1, 0xF, 0, -1, from, to);
-        register MnuRpk *rpk3 PS2_REG("$4") = rpk;
-        changed = 1;
-        register int lastSprite PS2_REG("$5") = 0xE;
-        func_0018F1F4(rpk3, lastSprite, 1, 0xF, 0, -1, from, to);
+        func_0018F1F4(rpk, 0xE, 1, 0xF, 0, -1, from, to);
         break;
     }
     case 15: {
-        {
-            int *cursor = &self->m_cursor[8];
-            previous = *cursor;
-            if ((pad->m_dpadRepeat & 0x10) && previous > 0) {
-                *cursor = previous - 1;
-                changed = 1;
-                func_0017F8FC(&D_007B2580, 1);
-            }
+        previous = self->m_cursor[menu];
+        if ((pad->m_dpadRepeat & 0x10) && previous > 0) {
+            self->m_cursor[menu] = previous - 1;
+            changed = 1;
+            func_0017F8FC(&D_007B2580, 1);
         }
-        if (pad->m_dpadRepeat & 0x40) {
-            register int *current PS2_REG("$5") = &self->m_cursor[8];
-            int last = self->m_unk4DB4 - 1;
-            int index = *current;
-            if (index < last) {
-                *current = index + 1;
-                changed |= 1;
-                func_0017F8FC(&D_007B2580, 1);
-            }
+        if ((pad->m_dpadRepeat & 0x40) && self->m_cursor[menu] < self->m_max[menu] - 1) {
+            self->m_cursor[menu]++;
+            changed |= 1;
+            func_0017F8FC(&D_007B2580, 1);
         }
         int close = 1;
         if (!(D_007B2060->m_flags & 0x80)) {
@@ -884,7 +848,7 @@ extern "C" int func_001AA7D0(MnuTitle *menu, const BedPad *input)
         }
         unsigned int buttons = pad->m_trigger;
         if ((buttons >> 14) & 1) {
-            int index = self->m_cursor[8];
+            int index = self->m_cursor[menu];
             int selection = close;
             changed |= 2;
             switch (index) {
@@ -898,7 +862,7 @@ extern "C" int func_001AA7D0(MnuTitle *menu, const BedPad *input)
                 selection = index;
                 break;
             }
-            func_001C6F08((char *)&D_007812C0, 28, &selection);
+            func_001C6F08(&D_007812C0, 28, &selection);
             self->m_subStep = 28;
             func_0017F8FC(&D_007B2580, 4);
         }
@@ -946,25 +910,18 @@ extern "C" int func_001AA7D0(MnuTitle *menu, const BedPad *input)
     }
 
     if (changed && (changed & 7)) {
-        register int dirty1 PS2_REG("$2") = changed & 1;
+        int dirty1 = changed & 1;
         if (dirty1) {
             int sprite = previous + 0xC;
             MnuRpk *rpk = &self->m_rpk;
-            register int visible PS2_REG("$19") = 1;
             func_0018C4D8(rpk, sprite, 0);
-            rpk->m_sprTbl[sprite].m_vis0C = visible;
-            register int *cursor PS2_REG("$18") = &self->m_cursor[8];
-            func_0018C4D8(rpk, *cursor + 0xC, visible);
-            int currentSprite = *cursor + 0xC;
-            MnuSprElem *sprites = rpk->m_sprTbl;
-            sprites[currentSprite].m_vis0C = visible;
+            rpk->setSprVis0C(sprite, 1);
+            func_0018C4D8(rpk, self->m_cursor[menu] + 0xC, 1);
+            rpk->setSprVis0C(self->m_cursor[menu] + 0xC, 1);
         }
     }
     return result;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/unk/001A6830", func_001AA7D0);
-#endif
 
 extern "C" int func_001AABB4(MnuTitle *self, const BedPad *pad)
 {
@@ -3535,28 +3492,26 @@ INCLUDE_ASM("asm/nonmatchings/unk/001A6830", func_001AFF5C);
 
 // NON_MATCHING: 71/74 differ (size 0x128, game 0x120), 51 edits
 #ifdef NON_MATCHING
+static inline void itemSprRgba(MnuRpk *rpk, int no, int r, int g, int b, int a)
+{
+    rpk->m_sprTbl[no].m_rgba[0] = r;
+    rpk->m_sprTbl[no].m_rgba[1] = g;
+    rpk->m_sprTbl[no].m_rgba[2] = b;
+    rpk->m_sprTbl[no].m_rgba[3] = a;
+}
+
 extern "C" void func_001B05EC(MnuItem *arg0, int arg1)
 {
     for (int i = 0; i < 12; i++) {
         GamItem *ent = arg0->m_slots[i];
         if (ent->m_uid != 0xA00) {
-            int idx = i + 0x30;
             MnuRpk *rpk = &arg0->m_rpk[0];
             if (arg1 == 0x10008) {
-                rpk->m_sprTbl[idx].m_rgba[0] = 0x80;
-                rpk->m_sprTbl[idx].m_rgba[1] = 0x80;
-                rpk->m_sprTbl[idx].m_rgba[2] = 0x80;
-                rpk->m_sprTbl[idx].m_rgba[3] = 0x80;
+                itemSprRgba(rpk, i + 0x30, 0x80, 0x80, 0x80, 0x80);
             } else if (arg1 & ((GamUnqC0_B0 *)ent->m_unq)->m_flg) {
-                rpk->m_sprTbl[idx].m_rgba[0] = 0x80;
-                rpk->m_sprTbl[idx].m_rgba[1] = 0x80;
-                rpk->m_sprTbl[idx].m_rgba[2] = 0x80;
-                rpk->m_sprTbl[idx].m_rgba[3] = 0x80;
+                itemSprRgba(rpk, i + 0x30, 0x80, 0x80, 0x80, 0x80);
             } else {
-                rpk->m_sprTbl[idx].m_rgba[0] = 0x80;
-                rpk->m_sprTbl[idx].m_rgba[1] = 0x80;
-                rpk->m_sprTbl[idx].m_rgba[2] = 0x80;
-                rpk->m_sprTbl[idx].m_rgba[3] = 0x28;
+                itemSprRgba(rpk, i + 0x30, 0x80, 0x80, 0x80, 0x28);
             }
         }
     }
