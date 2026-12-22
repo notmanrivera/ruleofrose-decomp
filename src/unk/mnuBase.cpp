@@ -452,9 +452,13 @@ extern "C" int func_00191FF0(S2dMes *arg0, int arg1)
     return 1;
 }
 
-// NON_MATCHING: 86/102 differ, 13 relocs differ (size 0x198, game 0x1A8), 73 edits
-#ifdef NON_MATCHING
 extern "C" int func_00191DC8(S2dMes *, int, int);
+static inline void sprSetFlag(MnuRpk *rpk, int no, int flag) { rpk->m_sprTbl[no].m_flags |= flag; }
+static inline void sprClrFlag(MnuRpk *rpk, int no, int flag) { rpk->m_sprTbl[no].m_flags &= ~flag; }
+static inline void sprUnk58(MnuRpk *rpk, int no, int v) { rpk->m_sprTbl[no].m_unk58 = v; }
+static inline void sprX(MnuRpk *rpk, int no, int v) { rpk->m_sprTbl[no].m_basePos[0] = v; }
+static inline void sprY(MnuRpk *rpk, int no, int v) { rpk->m_sprTbl[no].m_basePos[1] = v; }
+static inline void sprVis(MnuRpk *rpk, int no, int v) { rpk->m_sprTbl[no].m_vis10 = v; }
 extern "C" int func_001920C4(S2dMes *arg0, int arg1)
 {
     if (arg1 >= 0xE) {
@@ -462,15 +466,15 @@ extern "C" int func_001920C4(S2dMes *arg0, int arg1)
     }
     int idx = D_0029BB70[arg1];
     if (D_0029BBA8[arg1] == 2) {
-        arg0->m_rpk.m_sprTbl[idx].m_flags |= 2;
+        sprSetFlag(&arg0->m_rpk, idx, D_0029BBA8[arg1]);
     } else {
-        arg0->m_rpk.m_sprTbl[idx].m_flags &= ~2;
+        sprClrFlag(&arg0->m_rpk, idx, 2);
     }
-    arg0->m_rpk.m_sprTbl[idx].m_unk58 = D_0029BBE0[arg1];
-    arg0->m_rpk.m_sprTbl[idx].m_unk58 = D_0029BC18[arg1];
-    arg0->m_rpk.m_sprTbl[idx].m_basePos[0] = D_0029BC50[arg1];
-    arg0->m_rpk.m_sprTbl[idx].m_basePos[1] = D_0029BC88[arg1];
-    arg0->m_rpk.m_sprTbl[idx].m_vis10 = D_0029BCC0[arg1];
+    sprUnk58(&arg0->m_rpk, idx, D_0029BBE0[arg1]);
+    sprUnk58(&arg0->m_rpk, idx, D_0029BC18[arg1]);
+    sprX(&arg0->m_rpk, idx, D_0029BC50[arg1]);
+    sprY(&arg0->m_rpk, idx, D_0029BC88[arg1]);
+    sprVis(&arg0->m_rpk, idx, D_0029BCC0[arg1]);
     if (D_0029BCC0[arg1] == 0) {
         func_00191D20(arg0, arg1, 0);
         func_00191D74(arg0, arg1, 0);
@@ -483,9 +487,6 @@ extern "C" int func_001920C4(S2dMes *arg0, int arg1)
         return 1;
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/unk/mnuBase", func_001920C4);
-#endif
 
 S2dMan::S2dMan()
 {
@@ -1268,7 +1269,6 @@ extern "C" void func_0019397C(MnuBase *arg0, char *arg1, int arg2, int arg3)
     arg0->m_resUsed = arg0->m_resUsed + 1;
 }
 
-// NON_MATCHING: 2/192 differ, 2 edits
 extern "C" void func_00193E20(MnuBase *, int);
 extern "C" void func_00193A1C(MnuBase *arg0)
 {
