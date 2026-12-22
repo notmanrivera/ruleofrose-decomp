@@ -1326,8 +1326,6 @@ extern "C" int func_0012AB10(MagLifeBwnCtrl *arg0)
 extern "C" void func_0012AB18(MagLifeBwnCtrl *) {
 }
 
-// NON_MATCHING: 3/179 differ, 2 edits
-#ifdef NON_MATCHING
 float vecDot(float *a, float *b);
 // (func_00103CCC comes from utl/utlenemy.h.)
 
@@ -1389,14 +1387,11 @@ extern "C" int func_0012AB20(MagLifeBwnCtrl *arg0)
         *(DogVector *)&arg0->m_targetPos = list.m_info[best].m_pos;
         int oid = list.m_info[best].m_obj_id;
         int uid = list.m_info[best].m_uid;
-        arg0->m_unk64 = oid;
         arg0->m_unk68 = uid;
+        arg0->m_unk64 = oid;
     }
     return ret;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/mag/maglifebwnctrl", func_0012AB20);
-#endif
 
 extern "C" int func_0012ADEC(MagLifeBwnCtrl *arg0)
 {
