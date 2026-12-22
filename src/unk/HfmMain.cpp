@@ -107,7 +107,7 @@ struct HfmOutRide : EmyOut {
     int m_unk38;                        // +0x38
     int m_unk3C;                        // +0x3C
     int m_unk40;                        // +0x40
-    int m_unk44;                        // +0x44
+    unsigned int m_unk44;               // +0x44: the slap's motion (0x14..0x16)
     int m_unk48;                        // +0x48
     int m_unk4C;                        // +0x4C
     int m_unk50;                        // +0x50
@@ -1482,7 +1482,153 @@ INCLUDE_RODATA("asm/nonmatchings/unk/HfmMain", D_002EF378);
 
 INCLUDE_RODATA("asm/nonmatchings/unk/HfmMain", D_002EF388);
 
-INCLUDE_ASM("asm/nonmatchings/unk/HfmMain", func_00146D88);
+extern "C" int func_00146D88(HfmOutRide *self)
+{
+    switch (self->m_step) {
+    case 0:
+        self->m_unk3C++;
+        if (self->m_moveResult == 2) {
+            self->m_owner->m_moveTask->stop();
+            return 8;
+        }
+        if (self->m_moveResult == 1) {
+            self->m_owner->m_moveTask->stop();
+            func_001680A0_v0(self, 0x14, 0);
+            self->m_unk48 = 0;
+            self->m_step = 1;
+            self->m_unk80 = 0;
+            self->m_unk7C = 0;
+            func_001694CC(self, 0x13);
+            func_001694CC(self, 0x38);
+            self->m_unk78 = 1;
+        } else if ((unsigned int)self->m_unk3C >= (unsigned int)self->m_unk38) {
+            self->m_owner->m_moveTask->stop();
+            func_001680A0_v0(self, 0x14, 0);
+            self->m_unk48 = 0;
+            self->m_step = 1;
+            self->m_unk80 = 0;
+            self->m_unk7C = 0;
+            func_001694CC(self, 0x13);
+            func_001694CC(self, 0x38);
+            self->m_unk78 = 0;
+        }
+        break;
+    case 1: {
+        int thresh;
+        self->m_unk48++;
+        switch (self->m_unk44) {
+        case 0x14:
+            thresh = 0xD;
+            break;
+        case 0x16:
+            thresh = 0x3A;
+            break;
+        case 0x15:
+            thresh = 0;
+            break;
+        }
+        if (self->m_unk48 > thresh) {
+            self->m_owner->setThinkEnable(0);
+            func_001D10D0(&D_007812C0, (unsigned int)self->m_id, 0x400);
+        }
+        if ((float)HfmInRange(self->m_unk48, 0xE, 0x11) != 0.0f) {
+            if (self->m_unk7C == 0 && func_00118FEC__9MagSystem(&D_006E9840) != 9) {
+                self->m_unk7C = 1;
+                register unsigned int pcOid PS2_REG("$6") = (D_007A3350 != 0) ? D_007A3350->m_oid : 0;
+                unsigned int targetPc = pcOid;
+                if (func_00169F94((unsigned int)self->m_id, 1, pcOid, 90.0f) != 0) {
+                    func_001694CC(self, 0x10);
+                    func_001FAC60(0xBU, self->m_id, 0, 0, 0x26, targetPc, 0);
+                }
+            }
+            if (self->m_unk80 == 0 && func_00119090__9MagSystem(&D_006E9840) != 0xA && func_00119090__9MagSystem(&D_006E9840) != 0xD) {
+                self->m_unk80 = 1;
+                register unsigned int dogOid PS2_REG("$6") = (D_007A3354 != 0) ? D_007A3354->m_oid : 0;
+                unsigned int targetDog = dogOid;
+                if (func_00169F94((unsigned int)self->m_id, 1, dogOid, 90.0f) != 0) {
+                    func_001694CC(self, 0x10);
+                    func_001FAC60(0xBU, self->m_id, 0, 0, 0x26, targetDog, 0);
+                }
+            }
+        }
+        if (self->m_unk48 == 0x11) {
+            self->m_owner->setThinkEnable(1);
+            func_001D1410(&D_007812C0, (unsigned int)self->m_id, 0x400);
+            self->m_unk48 = 0;
+            self->m_step = 2;
+        }
+        break;
+    }
+    case 2:
+        if (HfmAnimDone(self, &D_007812C0) != 0) {
+            func_001680A0_v0(self, 0x15, 0);
+            func_001694CC(self, 0x13);
+            func_001694CC(self, 0x38);
+            self->m_unk48 = 0;
+            self->m_step = 3;
+            self->m_unk80 = 0;
+            self->m_unk7C = 0;
+        }
+        break;
+    case 3: {
+        int thresh;
+        self->m_unk48++;
+        switch (self->m_unk44) {
+        case 0x14:
+            thresh = 0xD;
+            break;
+        case 0x16:
+            thresh = 0x3A;
+            break;
+        case 0x15:
+            thresh = 0;
+            break;
+        }
+        if (self->m_unk48 > thresh) {
+            self->m_owner->setThinkEnable(0);
+            func_001D10D0(&D_007812C0, (unsigned int)self->m_id, 0x400);
+        }
+        if ((float)HfmInRange(self->m_unk48, 8, 0xB) != 0.0f) {
+            if (self->m_unk7C == 0 && func_00118FEC__9MagSystem(&D_006E9840) != 9) {
+                self->m_unk7C = 1;
+                register unsigned int pcOid PS2_REG("$6") = (D_007A3350 != 0) ? D_007A3350->m_oid : 0;
+                unsigned int targetPc = pcOid;
+                if (func_00169F94((unsigned int)self->m_id, 1, pcOid, 85.0f) != 0) {
+                    func_001694CC(self, 0x10);
+                    func_001FAC60(0xBU, self->m_id, 0, 0, 0x27, targetPc, 0);
+                }
+            }
+            if (self->m_unk80 == 0 && func_00119090__9MagSystem(&D_006E9840) != 0xA && func_00119090__9MagSystem(&D_006E9840) != 0xD) {
+                self->m_unk80 = 1;
+                unsigned int targetDog = (D_007A3354 != 0) ? D_007A3354->m_oid : 0;
+                if (func_00169F94((unsigned int)self->m_id, 1, targetDog, 85.0f) != 0) {
+                    func_001694CC(self, 0x10);
+                    func_001FAC60(0xBU, self->m_id, 0, 0, 0x27, targetDog, 0);
+                }
+            }
+        }
+        if (self->m_unk48 == 0xB) {
+            self->m_owner->setThinkEnable(1);
+            func_001D1410(&D_007812C0, (unsigned int)self->m_id, 0x400);
+            self->m_unk48 = 0;
+            self->m_step = 4;
+        }
+        break;
+    }
+    case 4:
+        if (HfmAnimDone(self, &D_007812C0) != 0) {
+            func_001680A0_v0(self, 2, 0);
+            self->m_step = 5;
+        }
+        break;
+    case 5:
+        if (HfmAnimDone(self, &D_007812C0) != 0) {
+            func_00146AE4(self);
+        }
+        break;
+    }
+    return -1;
+}
 
 extern "C" int func_001473E4(HfmOutRide *self)
 {
@@ -2346,4 +2492,275 @@ INCLUDE_RODATA("asm/nonmatchings/unk/HfmMain", D_002EF490);
 
 INCLUDE_RODATA("asm/nonmatchings/unk/HfmMain", D_002EF4A0);
 
-INCLUDE_ASM("asm/nonmatchings/unk/HfmMain", HfmOutTest__vfunc_03);
+extern "C" int HfmOutTest__vfunc_03(HfmOutTest *self)
+{
+    switch (self->m_step) {
+    case 0:
+        if (HfmAnimDone(self, &D_007812C0) != 0) {
+            func_001680A0(self, 0x10, 0);
+            self->m_step++;
+        }
+        break;
+    case 1:
+        if (HfmAnimDone(self, &D_007812C0) != 0) {
+            func_001680A0(self, 0x10, 0);
+            self->m_step++;
+        }
+        break;
+    case 2:
+        if (HfmAnimDone(self, &D_007812C0) != 0) {
+            func_001680A0(self, 0x10, 0);
+            self->m_step++;
+        }
+        break;
+    case 3:
+        if (HfmAnimDone(self, &D_007812C0) != 0) {
+            func_001680A0(self, 0x10, 0);
+            self->m_step++;
+        }
+        break;
+    case 4:
+        if (HfmAnimDone(self, &D_007812C0) != 0) {
+            func_001680A0(self, 0x10, 0);
+            self->m_step = 0;
+        }
+        break;
+    case 5:
+        if (HfmAnimDone(self, &D_007812C0) != 0) {
+            func_001680A0(self, 0x7, 0);
+            self->m_step++;
+        }
+        break;
+    case 6:
+        if (HfmAnimDone(self, &D_007812C0) != 0) {
+            func_001680A0(self, 0xC, 0);
+            self->m_step++;
+        }
+        break;
+    case 7:
+        if (HfmAnimDone(self, &D_007812C0) != 0) {
+            func_001680A0(self, 0x14, 0);
+            self->m_step++;
+        }
+        break;
+    case 8:
+        if (HfmAnimDone(self, &D_007812C0) != 0) {
+            func_001680A0(self, 0x15, 0);
+            self->m_step++;
+        }
+        break;
+    case 9:
+        if (HfmAnimDone(self, &D_007812C0) != 0) {
+            func_001680A0(self, 0, 0);
+            self->m_step++;
+        }
+        break;
+    case 10:
+        if (HfmAnimDone(self, &D_007812C0) != 0) {
+            func_001680A0(self, 0, 0);
+            self->m_step++;
+        }
+        break;
+    case 11:
+        if (HfmAnimDone(self, &D_007812C0) != 0) {
+            func_001680A0(self, 0x16, 0);
+            self->m_step++;
+        }
+        break;
+    case 12:
+        if (HfmAnimDone(self, &D_007812C0) != 0) {
+            func_001680A0(self, 0x17, 0);
+            self->m_step++;
+        }
+        break;
+    case 13:
+        if (HfmAnimDone(self, &D_007812C0) != 0) {
+            func_001680A0(self, 0x18, 0);
+            self->m_step++;
+        }
+        break;
+    case 14:
+        if (HfmAnimDone(self, &D_007812C0) != 0) {
+            func_001680A0(self, 0x19, 0);
+            self->m_step++;
+        }
+        break;
+    case 15:
+        if (HfmAnimDone(self, &D_007812C0) != 0) {
+            func_001680A0(self, 0x1A, 0);
+            self->m_step++;
+        }
+        break;
+    case 16:
+        if (HfmAnimDone(self, &D_007812C0) != 0) {
+            func_001680A0(self, 0x1C, 0);
+            self->m_step++;
+        }
+        break;
+    case 17:
+        if (HfmAnimDone(self, &D_007812C0) != 0) {
+            func_001680A0(self, 0x1C, 0);
+            self->m_step++;
+        }
+        break;
+    case 18:
+        if (HfmAnimDone(self, &D_007812C0) != 0) {
+            self->m_step++;
+        }
+        break;
+    case 19:
+        if (HfmAnimDone(self, &D_007812C0) != 0) {
+            func_001680A0(self, 0x24, 0);
+            self->m_step++;
+        }
+        break;
+    case 20:
+        if (HfmAnimDone(self, &D_007812C0) != 0) {
+            func_001680A0(self, 0x21, 0);
+            self->m_step++;
+        }
+        break;
+    case 21:
+        if (HfmAnimDone(self, &D_007812C0) != 0) {
+            func_001680A0(self, 0x1F, 0);
+            self->m_step++;
+        }
+        break;
+    case 22:
+        if (HfmAnimDone(self, &D_007812C0) != 0) {
+            func_001680A0(self, 0x23, 0);
+            self->m_step++;
+        }
+        break;
+    case 23:
+        if (HfmAnimDone(self, &D_007812C0) != 0) {
+            func_001680A0(self, 0x26, 0);
+            self->m_step++;
+        }
+        break;
+    case 24:
+        if (HfmAnimDone(self, &D_007812C0) != 0) {
+            func_001680A0(self, 0x27, 0);
+            self->m_step++;
+        }
+        break;
+    case 25:
+        if (HfmAnimDone(self, &D_007812C0) != 0) {
+            func_001680A0(self, 0x28, 0);
+            self->m_step++;
+        }
+        break;
+    case 26:
+        if (HfmAnimDone(self, &D_007812C0) != 0) {
+            func_001680A0(self, 0x29, 0);
+            self->m_step++;
+        }
+        break;
+    case 27:
+        if (HfmAnimDone(self, &D_007812C0) != 0) {
+            func_001680A0(self, 0x2E, 0);
+            self->m_step++;
+        }
+        break;
+    case 28:
+        if (HfmAnimDone(self, &D_007812C0) != 0) {
+            func_001680A0(self, 0x2F, 0);
+            self->m_step++;
+        }
+        break;
+    case 29:
+        if (HfmAnimDone(self, &D_007812C0) != 0) {
+            self->m_step++;
+        }
+        break;
+    case 30:
+        if (HfmAnimDone(self, &D_007812C0) != 0) {
+            self->m_step++;
+        }
+        break;
+    case 31:
+        if (HfmAnimDone(self, &D_007812C0) != 0) {
+            self->m_step++;
+        }
+        break;
+    case 32:
+        if (HfmAnimDone(self, &D_007812C0) != 0) {
+            func_001680A0(self, 0x25, 0);
+            self->m_step++;
+        }
+        break;
+    case 33:
+        if (HfmAnimDone(self, &D_007812C0) != 0) {
+            func_001680A0(self, 0x20, 0);
+            self->m_step++;
+        }
+        break;
+    case 34:
+        if (HfmAnimDone(self, &D_007812C0) != 0) {
+            func_001680A0(self, 0x30, 0);
+            self->m_step++;
+        }
+        break;
+    case 35:
+        if (HfmAnimDone(self, &D_007812C0) != 0) {
+            func_001680A0(self, 0x13, 0);
+            self->m_step++;
+        }
+        break;
+    case 36:
+        if (HfmAnimDone(self, &D_007812C0) != 0) {
+            func_001680A0(self, 0x32, 0);
+            self->m_step++;
+        }
+        break;
+    case 37:
+        if (HfmAnimDone(self, &D_007812C0) != 0) {
+            func_001680A0(self, 0x33, 0);
+            self->m_step++;
+        }
+        break;
+    case 38:
+        if (HfmAnimDone(self, &D_007812C0) != 0) {
+            func_001680A0(self, 0xD, 0);
+            self->m_step++;
+        }
+        break;
+    case 39:
+        if (HfmAnimDone(self, &D_007812C0) != 0) {
+            func_001680A0(self, 0xE, 0);
+            self->m_step++;
+        }
+        break;
+    case 40:
+        if (HfmAnimDone(self, &D_007812C0) != 0) {
+            func_001680A0(self, 0xF, 0);
+            self->m_step++;
+        }
+        break;
+    case 41:
+        if (HfmAnimDone(self, &D_007812C0) != 0) {
+            func_001680A0(self, 0x12, 0);
+            self->m_step++;
+        }
+        break;
+    case 42:
+        if (HfmAnimDone(self, &D_007812C0) != 0) {
+            func_001680A0(self, 0xB, 0);
+            self->m_step++;
+        }
+        break;
+    case 43:
+        if (HfmAnimDone(self, &D_007812C0) != 0) {
+            func_001680A0(self, 0xA, 0);
+            self->m_step++;
+        }
+        break;
+    case 44:
+        if (HfmAnimDone(self, &D_007812C0) != 0) {
+            func_001680A0(self, 0x31, 0);
+            self->m_step = 0;
+        }
+        break;
+    }
+    return -1;
+}
