@@ -41,28 +41,19 @@ extern "C" void func_00160D94(DwfOutWin *);
 extern "C" void func_00160E44(DwfOutWin *);
 extern "C" int func_00166F50(EmyOut *, int, float);
 
-#ifdef NON_MATCHING
 extern "C" void DwfOutAtkFar__vfunc_02(DwfOutAtkFar *self)
 {
     int val;
     self->m_unk38 = func_0010423C(0x5A, 0x96);
     func_00166EB4(self, 0x64);
     func_001DA228((ACHRstat *)self->m_objStat, 0x67, &val);
-    int f = ((ACHRstat *)self->m_objStat)->m_damageFlg[0];
-    int b1 = f & 0x10;
-    int b0 = f & 8;
-    if (b0 && b1) {
+    if ((((ACHRstat *)self->m_objStat)->hasDamageFlag(8) && ((ACHRstat *)self->m_objStat)->hasDamageFlag(0x10)) || val == 0) {
         self->m_step = 3;
-    } else if (val != 0) {
+    } else {
         self->m_step = 0;
         func_00166F50(self, self->m_targetOid, 150.0f);
-    } else {
-        self->m_step = 3;
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/unk/DwfOutAtkFar", DwfOutAtkFar__vfunc_02);
-#endif
 
 int DwfOutAtkFar::exec()
 {
