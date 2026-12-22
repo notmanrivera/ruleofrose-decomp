@@ -953,8 +953,6 @@ extern "C" int func_0015D5D8(DwfMain *self)
     return self->isHpBelowHalf();
 }
 
-// NON_MATCHING: 3/46 differ (bnel vs bnez, andi $a0 vs $v0), 3 edits
-#ifdef NON_MATCHING
 extern "C" int func_0015D680(DwfMain *self)
 {
     int temp_v0;
@@ -979,23 +977,16 @@ extern "C" int func_0015D680(DwfMain *self)
         var_a0 = 0;
     }
     if (var_a0 == 0) {
-        register ACHRstat *obj20 PS2_REG("$2") = (ACHRstat *)self->m_objStat;
-        register int f PS2_REG("$3") = obj20->m_damageFlg[0];
-        if (!(f & 8)) {
-            return 0;
-        }
-        if (f & 0x10) {
-            return 1;
+        int flg = ((ACHRstat *)self->m_objStat)->m_damageFlg[0];
+        if (__builtin_expect(flg & 8, 0)) {
+            if (flg & 0x10) {
+                return 1;
+            }
         }
     }
     return 0;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/unk/DwfMain", func_0015D680);
-#endif
 
-// NON_MATCHING: 3/46 differ (bnel vs bnez, andi $a0 vs $v0), 3 edits
-#ifdef NON_MATCHING
 extern "C" int func_0015D738(DwfMain *self)
 {
     int temp_v0;
@@ -1020,20 +1011,15 @@ extern "C" int func_0015D738(DwfMain *self)
         var_a0 = 0;
     }
     if (var_a0 == 0) {
-        register ACHRstat *obj20 PS2_REG("$2") = (ACHRstat *)self->m_objStat;
-        register int f PS2_REG("$3") = obj20->m_damageFlg[0];
-        if (!(f & 2)) {
-            return 0;
-        }
-        if (f & 4) {
-            return 1;
+        int flg = ((ACHRstat *)self->m_objStat)->m_damageFlg[0];
+        if (__builtin_expect(flg & 2, 0)) {
+            if (flg & 4) {
+                return 1;
+            }
         }
     }
     return 0;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/unk/DwfMain", func_0015D738);
-#endif
 
 extern "C" int func_0015D7F0(DwfMain *self)
 {
@@ -2226,10 +2212,6 @@ extern "C" int func_0015F8AC(DwfOutAtkNear *self)
     return -1;
 }
 
-// NON_MATCHING: 3 edits (size 0x68, game 0x6C). Only the delay slot of the
-// branch on (flags & 8) differs: the game steals the 0x3F store from the
-// target as a branch-likely, we fill the slot from the fall-through.
-#ifdef NON_MATCHING
 extern "C" int func_0015FEE8(DwfOutAtkNear *self)
 {
     int f = ((ACHRstat *)self->m_objStat)->m_damageFlg[0];
@@ -2238,7 +2220,7 @@ extern "C" int func_0015FEE8(DwfOutAtkNear *self)
         return 0;
     }
     int anim;
-    if (f & 8) {
+    if (__builtin_expect(f & 8, 0)) {
         anim = 0x3C;
         if (!(f & 0x10)) {
             anim = 0x3F;
@@ -2250,9 +2232,6 @@ extern "C" int func_0015FEE8(DwfOutAtkNear *self)
     func_001694CC(self, 0xB);
     return 1;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/unk/DwfMain", func_0015FEE8);
-#endif
 
 INCLUDE_ASM("asm/nonmatchings/unk/DwfMain", func_0015FF54);
 
