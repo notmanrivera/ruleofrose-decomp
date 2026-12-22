@@ -1552,10 +1552,34 @@ INCLUDE_RODATA("asm/nonmatchings/unk/MnuDiary", D_002F8470);
 
 INCLUDE_RODATA("asm/nonmatchings/unk/MnuDiary", D_002F8490);
 
-INCLUDE_RODATA("asm/nonmatchings/unk/MnuDiary", D_002F8498);
+
+static inline void stockSprFrame(MnuRpk *rpk, int no, int frame)
+{
+    func_0018C4D8(rpk, no, frame);
+    rpk->setSprVis0C(no, 1);
+}
+static inline void stockSprXyz(MnuRpk *rpk, int no, int x, int y, int z)
+{
+    rpk->m_sprTbl[no].m_basePos[0] = x;
+    rpk->m_sprTbl[no].m_basePos[1] = y;
+    rpk->m_sprTbl[no].m_basePos[2] = z;
+}
+static inline void stockSprIcon(MnuRpk *rpk, int no, int icon) { rpk->m_sprTbl[no].m_iconId = icon; }
+static inline void stockSprText(MnuRpk *rpk, int no, char *text)
+{
+    rpk->m_sprTbl[no].m_unk144 = 0;
+    rpk->m_sprTbl[no].m_unk148 = 0;
+    rpk->m_sprTbl[no].m_text = text;
+}
+static inline void stockSprRgba(MnuRpk *rpk, int no, int r, int g, int b, int a)
+{
+    rpk->m_sprTbl[no].m_rgba[0] = r;
+    rpk->m_sprTbl[no].m_rgba[1] = g;
+    rpk->m_sprTbl[no].m_rgba[2] = b;
+    rpk->m_sprTbl[no].m_rgba[3] = a;
+}
 
 // NON_MATCHING: 219/285 differ, 21 relocs differ (size 0x474, game 0x470), 124 edits
-#ifdef NON_MATCHING
 
 extern "C" void func_0019B384(MnuStock *self, int idx)
 {
@@ -1564,79 +1588,63 @@ extern "C" void func_0019B384(MnuStock *self, int idx)
     GamItem *it;
     int i;
     if (idx >= 0) {
-        for (it = have->m_begin, i = 0; it != end; it++, i++) {
+        for (it = have->m_begin, i = 0; it != end; i++, it++) {
             if (i == idx) {
                 self->m_haveItems[i] = it;
                 break;
             }
         }
     } else if (idx == -1) {
-        GamItem **dst = self->m_haveItems;
-        for (it = have->m_begin; it != end; it++) {
-            *dst++ = it;
+        for (it = have->m_begin, i = 0; it != end; i++, it++) {
+            self->m_haveItems[i] = it;
         }
     }
-    for (it = have->m_begin, i = 0; it != end; it++, i++) {
-        GamItem *item;
+    for (it = have->m_begin, i = 0; it != end; i++, it++) {
+        GamItem *item = self->m_haveItems[i];
         MnuRpk *rpk = &self->m_rpk;
-        int icon, num;
-        char *text;
-        item = self->m_haveItems[i];
-        icon = i + 0x4D;
-        num = i + 0x59;
         if (item->m_uid != 0xA00) {
+            int icon = i + 0x4D;
+            int num = i + 0x59;
             func_0018C448(rpk, icon, (MnuSpriteTrack *)func_0019AF08((int)self, item->m_uid));
-            rpk->m_sprTbl[icon].m_iconId = func_0019AF34(self, item->m_uid);
-            func_0018C4D8(rpk, icon, 0);
-            rpk->m_sprTbl[icon].m_vis0C = 1;
-            rpk->m_sprTbl[icon].m_vis10 = 1;
+            stockSprIcon(rpk, icon, func_0019AF34(self, item->m_uid));
+            stockSprFrame(rpk, icon, 0);
+            rpk->setSprVis10(icon, 1);
             func_0018C448(rpk, num, D_002A2DA8);
-            rpk->m_sprTbl[num].m_iconId = i + 0x61;
-            func_0018C4D8(rpk, num, 0);
-            rpk->m_sprTbl[num].m_vis0C = 1;
-            rpk->m_sprTbl[num].m_vis10 = 1;
+            stockSprIcon(rpk, num, i + 0x61);
+            stockSprFrame(rpk, num, 0);
+            rpk->setSprVis10(num, 1);
             rpk->m_sprTbl[num].m_color = &D_002A42A8;
-            rpk->m_sprTbl[num].m_rgba[0] = 0x80;
-            rpk->m_sprTbl[num].m_rgba[1] = 0x80;
-            rpk->m_sprTbl[num].m_rgba[2] = 0x80;
-            rpk->m_sprTbl[num].m_rgba[3] = 0x80;
+            stockSprRgba(rpk, num, 0x80, 0x80, 0x80, 0x80);
             if (func_001DD00C(gamUnq(), item->m_uid, 0x20000) != 0) {
-                sprintf(text = D_002A4500[i], "%2d", item->m_num);
-                rpk->m_sprTbl[num].m_unk144 = 0;
-                rpk->m_sprTbl[num].m_unk148 = 0;
-                rpk->m_sprTbl[num].m_text = text;
-                continue;
-            }
-            if (item->m_uid != 0xA3E && item->m_uid != 0xA43) {
-                rpk->m_sprTbl[num].m_vis0C = 0;
-                rpk->m_sprTbl[num].m_vis10 = 0;
-                sprintf(text = D_002A4500[i], "  ");
-                rpk->m_sprTbl[num].m_unk144 = 0;
-                rpk->m_sprTbl[num].m_unk148 = 0;
-                rpk->m_sprTbl[num].m_text = text;
+                char *text = D_002A4500[i];
+                sprintf(text, "%2d", item->m_num);
+                stockSprText(rpk, i + 0x59, text);
+            } else if (item->m_uid != 0xA3E && item->m_uid != 0xA43) {
+                rpk->setSprVis0C(i + 0x59, 0);
+                rpk->setSprVis10(i + 0x59, 0);
+                char *text = D_002A4500[i];
+                sprintf(text, "  ");
+                stockSprText(rpk, i + 0x59, text);
             } else {
-                sprintf(text = D_002A4500[i], "%2d", item->m_num);
-                rpk->m_sprTbl[num].m_unk144 = 0;
-                rpk->m_sprTbl[num].m_unk148 = 0;
-                rpk->m_sprTbl[num].m_text = text;
+                char *text = D_002A4500[i];
+                sprintf(text, "%2d", item->m_num);
+                stockSprText(rpk, i + 0x59, text);
             }
         } else {
+            int icon = i + 0x4D;
+            int num = i + 0x59;
             func_0018C448(rpk, icon, (MnuSpriteTrack *)func_0019AF08((int)self, 0xB3B));
             func_0018C4D8(rpk, icon, 0);
-            rpk->m_sprTbl[icon].m_vis0C = 0;
-            rpk->m_sprTbl[icon].m_vis10 = 0;
-            rpk->m_sprTbl[num].m_vis0C = 0;
-            rpk->m_sprTbl[num].m_vis10 = 0;
-            sprintf(text = D_002A4500[i], "  ");
-            rpk->m_sprTbl[num].m_unk144 = 0;
-            rpk->m_sprTbl[num].m_unk148 = 0;
-            rpk->m_sprTbl[num].m_text = text;
+            rpk->setSprVis0C(icon, 0);
+            rpk->setSprVis10(icon, 0);
+            rpk->setSprVis0C(num, 0);
+            rpk->setSprVis10(num, 0);
+            char *text = D_002A4500[i];
+            sprintf(text, "  ");
+            stockSprText(rpk, num, text);
         }
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/unk/MnuDiary", func_0019B384);
-#endif
 
 // NON_MATCHING: 333/334 differ, 21 relocs differ (size 0x538, game 0x578), 467 edits
 #ifdef NON_MATCHING
@@ -1855,18 +1863,6 @@ extern "C" void func_0019C0E4(MnuStock *arg0, int arg1)
 }
 
 // NON_MATCHING: 235/294 differ, 22 relocs differ (size 0x498, game 0x4C4), 147 edits
-static inline void stockSprXyz(MnuRpk *rpk, int no, int x, int y, int z)
-{
-    rpk->m_sprTbl[no].m_basePos[0] = x;
-    rpk->m_sprTbl[no].m_basePos[1] = y;
-    rpk->m_sprTbl[no].m_basePos[2] = z;
-}
-static inline void stockSprFrame(MnuRpk *rpk, int no, int frame)
-{
-    func_0018C4D8(rpk, no, frame);
-    rpk->setSprVis0C(no, 1);
-}
-static inline void stockSprIcon(MnuRpk *rpk, int no, int icon) { rpk->m_sprTbl[no].m_iconId = icon; }
 extern char D_0029C508[];
 extern MnuRpkInitEnt D_002A3298[];
 extern MnuMotionTrack D_002A30C8[];
@@ -2117,13 +2113,6 @@ static inline unsigned int stockPadRepeat(const BedPad *pad) { return pad->m_rep
 static inline int stockPadOn(const BedPad *pad, int mask) { return pad->m_dpadRepeat & mask; }
 static inline unsigned int stockPadHit(const BedPad *pad) { return pad->m_trigger; }
 
-static inline void stockSprRgba(MnuRpk *rpk, int no, int r, int g, int b, int a)
-{
-    rpk->m_sprTbl[no].m_rgba[0] = r;
-    rpk->m_sprTbl[no].m_rgba[1] = g;
-    rpk->m_sprTbl[no].m_rgba[2] = b;
-    rpk->m_sprTbl[no].m_rgba[3] = a;
-}
 static inline void stockSprType(MnuRpk *rpk, int no, int type) { rpk->m_sprTbl[no].m_type = type; }
 // Starts state 4 of a sprite's m_vis10, over some frames.
 static inline void stockSprFadeOut(MnuRpk *rpk, int no, int frames)
@@ -2325,13 +2314,6 @@ extern "C" void func_0019DBC8(MnuStock *arg0, int arg1, int arg2)
         }
         spr->setText(arg1, str);
     }
-}
-
-static inline void stockSprText(MnuRpk *rpk, int no, char *text)
-{
-    rpk->m_sprTbl[no].m_unk144 = 0;
-    rpk->m_sprTbl[no].m_unk148 = 0;
-    rpk->m_sprTbl[no].m_text = text;
 }
 
 // NON_MATCHING: 80/123 differ, 1 reloc differs (size 0x1EC, game 0x220), 76 edits
