@@ -42,7 +42,9 @@ extern char D_006E9640[];
 extern "C" int func_001D2B10(GamMan *, int);
 extern "C" void func_001DB7CC(ObjStat *, float *);
 extern "C" void func_001331F4(MagScene *, int, int, int, int, int, float);
-extern "C" char vtbl_GamMan[] asm("_vt$6GamMan");
+#ifdef TARGET_PC
+extern int _vt$6GamMan;
+#endif
 extern "C" void GamSndMan__vfunc_01(void *, int);
 extern "C" void func_001DD3EC(GamTrgMan *, int);
 extern "C" float func_0010A650__8DogActor(void *);
@@ -1174,7 +1176,7 @@ extern "C" void func_001DD1E8(GamTrgMan *);
 extern "C" void __9GamSndMan(GamSndMan *);
 
 static inline void TrgInit(GamTrgMan *t) { func_001DD1E8(t); }
-static inline void VtInit(GamMan *t) { *(void **)((char *)t + 0x22AB4) = vtbl_GamMan; }
+static inline void VtInit(GamMan *t) { *(void **)((char *)t + 0x22AB4) = (void *)&_vt$6GamMan; }
 static inline void RateInit(GamMan *t) { t->m_rate = 1; }
 static inline void RI(int *t) { *t = 1; }
 static inline void GamMapObjInit(unsigned char *obj)
@@ -1193,7 +1195,7 @@ static inline void GamItemHaveInit(GamItemHave *have)
 extern "C" void func_001C05C0(GamMan *self)
 {
     int one = 1;
-    *(void **)((char *)self + 0x22AB4) = vtbl_GamMan;
+    *(void **)((char *)self + 0x22AB4) = (void *)&_vt$6GamMan;
     self->m_rate = one;
     func_001DD1E8((GamTrgMan *)self->m_trg);
     GamMapObjInit(self->m_mapObj);
@@ -1219,13 +1221,13 @@ extern "C" void dtor_6GamMan(GamMan *self, int arg1) asm("_$_6GamMan");
 extern "C" void dtor_6GamMan(GamMan *self, int arg1)
 {
     char *arg0 = (char *)self;
-    char *vec = arg0 + 0x1A6C0;
-    *(void **)(arg0 + 0x22AB4) = vtbl_GamMan;
-    char *finish = *(char **)(vec + 4);
-    char *start = *(char **)vec;
+    GamItemHave *vec = &self->m_itemHave;
+    *(void **)(arg0 + 0x22AB4) = (void *)&_vt$6GamMan;
+    GamItem *finish = vec->m_end;
+    GamItem *start = vec->m_begin;
     if (start != finish) {
         do {
-            start += 0x10;
+            start++;
         } while (start != finish);
     }
     GamSndMan__vfunc_01(arg0 + 0x18E00, 2);
