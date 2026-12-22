@@ -453,7 +453,7 @@ static inline bool isAliveModel2048(const DogModel *m)
 extern "C" void func_00132048(MagScene *self)
 {
     for (int i = 0; i < 4; i++) {
-        DogModel *model = (DogModel *)&self->m_unk29540[0x10 + i * sizeof(MagUnk29890)];
+        DogModel *model = &self->getMap(i)->m_model0;
         if (isAliveModel2048(model)) {
             DogVector dir;
             self->m_camera.getAxisZ(&dir);
