@@ -55,7 +55,9 @@ extern void *_vt$9ScenePlay[];
 // now PC-only (below the includes).
 extern "C" int sprintf(char *, const char *, ...);
 extern "C" char *strncpy(char *, const char *, size_t);
-extern "C" char vtbl_15ScenePlaySingle[] asm("_vt$15ScenePlaySingle");
+#ifdef TARGET_PC
+extern int _vt$15ScenePlaySingle;
+#endif
 extern "C" char _vt$11PLScenePlay[];
 // Translated mechanically from m2c drafts: only what matches byte for byte.
 extern "C" int func_001F76E0(ScenePlaySingle *self);
@@ -93,7 +95,7 @@ extern "C" void func_001F7644(VoiceManager *self) {
 
 extern "C" void func_001F764C(ScenePlaySingle *self, int arg1, ScenePlayCmd *arg2)
 {
-    *(void **)&self->m_pad1C[0x80] = vtbl_15ScenePlaySingle;
+    *(void **)&self->m_pad1C[0x80] = (void *)&_vt$15ScenePlaySingle;
     self->m_unk04 = 1;
     self->m_unk00 = arg2;
     self->m_unk08 = arg1;
@@ -104,7 +106,7 @@ extern "C" void func_001F764C(ScenePlaySingle *self, int arg1, ScenePlayCmd *arg
 
 extern "C" void ScenePlaySingle__vfunc_01(ScenePlaySingle *arg0, int arg1)
 {
-    *(void **)&arg0->m_pad1C[0x80] = vtbl_15ScenePlaySingle;
+    *(void **)&arg0->m_pad1C[0x80] = (void *)&_vt$15ScenePlaySingle;
     if (arg1 & 1) {
         return __builtin_delete(arg0);
     }
