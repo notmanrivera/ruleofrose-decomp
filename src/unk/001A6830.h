@@ -162,15 +162,19 @@ struct MnuItem {
     int m_weaponId;                     // +0x242C
     int m_subItemId;                    // +0x2430
     GamItem *m_slots[12];       // +0x2434..0x2463
-    unsigned char m_pad2464[0x08];      // +0x2464
+    unsigned char m_pad2464[0x04];      // +0x2464
+    int m_unk2468;                      // +0x2468: frames until the next round is loaded
     int m_unk246C;                      // +0x246C
     int m_unk2470;                      // +0x2470
     int m_unk2474;                      // +0x2474
     unsigned char m_pad2478[0x08];      // +0x2478
     int m_active;                       // +0x2480
-    unsigned char m_pad2484[0x0C];      // +0x2484
+    int m_unk2484;                      // +0x2484: rounds left in the slot while reloading
+    int m_unk2488;                      // +0x2488: rounds still to load
+    unsigned char m_pad248C[0x04];      // +0x248C
     int m_unk2490;                      // +0x2490
-    unsigned char m_pad2494[0x08];      // +0x2494
+    unsigned char m_pad2494[0x04];      // +0x2494
+    int m_unk2498;                      // +0x2498
     int m_unk249C;                      // +0x249C
     int m_unk24A0;                      // +0x24A0
     unsigned char m_pad24A4[0x240];     // +0x24A4

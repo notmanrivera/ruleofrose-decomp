@@ -129,7 +129,8 @@ extern "C" int func_001816B0(RxMpegPlayer *);
 extern "C" int func_0018173C(RxMpegPlayer *);
 extern "C" int func_001814AC(RxMpegPlayer *, const char *, int, int);
 static inline unsigned int padTriggerU(const BedPad *p) { return p->m_trigger; }
-extern "C" int func_001B1CD4(MnuItem *);
+extern "C" int func_001B1CD4(MnuItem *, const BedPad *);
+extern "C" void func_001BD028(MnuItemView *, int);
 extern "C" int func_001B2F64(MnuItem *, const BedPad *);
 extern "C" int func_001B3534(MnuItem *, const BedPad *);
 extern "C" int func_001B3E20(MnuItem *);
@@ -3369,6 +3370,12 @@ static inline void itemSprPos(MnuRpk *rpk, int no, const MnuFixedVec3 *pos)
     rpk->m_sprTbl[no].m_basePos[2] = pos->z;
 }
 
+static inline void itemSprFlash(MnuRpk *rpk, int no)
+{
+    *(MnuColor *)rpk->m_sprTbl[no].m_unk48 = *(MnuColor *)rpk->m_sprTbl[no].m_rgba;
+    func_0018D7EC(rpk, no, 2, 0xA, D_002B6D70, rpk->m_sprTbl[no].m_unk48);
+}
+
 static inline void itemSprLayer(MnuRpk *rpk, int no, int layer) { rpk->m_sprTbl[no].m_layer = layer; }
 
 extern "C" void func_001AF928(MnuItem *arg0)
@@ -3805,7 +3812,7 @@ extern "C" int func_001B1BA0(MnuItem *arg0, const BedPad *arg1)
 
     switch (arg0->m_unk58) {
     case 0:
-        ret = func_001B1CD4(arg0);
+        ret = func_001B1CD4(arg0, arg1);
         if (ret == 1) {
             arg0->m_unk54 = 6;
         }
@@ -3864,7 +3871,358 @@ extern "C" int func_001B1BA0(MnuItem *arg0, const BedPad *arg1)
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/unk/001A6830", func_001B1CD4);
+extern "C" int func_001B1CD4(MnuItem *arg0, const BedPad *arg1)
+{
+    int dirty = 0;
+    int ret = 0;
+    int list = 0;
+    int menu = 1;
+
+    switch (arg0->m_unk5C) {
+    case 0:
+        {
+            MnuRpk *rpk = &arg0->m_rpk[0];
+            rpk->m_sprTbl[3].m_layer = 2;
+            func_0018C4D8(rpk, 3, 1);
+            func_0018C4D8(rpk, 4, 1);
+            func_0018C4D8(rpk, 5, 1);
+            func_0018C4D8(rpk, 6, 1);
+            func_0018C4D8(rpk, 7, 1);
+            func_0018C4D8(rpk, 8, 1);
+            func_0018C4D8(rpk, 9, 1);
+            arg0->m_unk5C = 1;
+            if (arg0->m_equipIdx == arg0->m_weaponIdx) {
+                itemSprFrame(rpk, 0x50, 1);
+            }
+        }
+        /* fallthrough */
+    case 1:
+        {
+            MnuRpk *rpk = &arg0->m_rpk[0];
+            itemSprFrame(rpk, 0xA, 0);
+            itemSprFrame(rpk, 0xB, 0);
+            rpk->m_sprTbl[0x51].m_layer = 2;
+            if (arg0->m_equipIdx < 0) {
+                arg0->m_rpk[0].setSprVis10(0x49, 0);
+            }
+            if (arg0->m_weaponIdx < 0) {
+                arg0->m_rpk[0].setSprVis10(0x4B, 0);
+            }
+            if (arg0->m_cursor[list] == 3) {
+                arg0->m_cursor[menu] = 0xC;
+                if (arg0->m_subItemId == 0xA00) {
+                    arg0->m_cursor[list] = 2;
+                    arg0->m_cursor[menu] = 0;
+                }
+            }
+            if (arg0->m_unk2498 == 0) {
+                arg0->m_rpk[0].setSprVis10(0x49, 0);
+                arg0->m_rpk[0].setSprVis10(0x4B, 0);
+            }
+            // one pass: the loop's constants are set up before the test above
+            do {
+                switch (arg0->m_cursor[list]) {
+                case 2:
+                    itemSprFrame(&arg0->m_rpk[0], 0x51, 0);
+                    itemSprPos(&arg0->m_rpk[0], 0x51, &D_002B6EA0[arg0->m_cursor[menu]]);
+                    break;
+                case 3:
+                    if (arg0->m_subItemId != 0xA00) {
+                        itemSprFrame(&arg0->m_rpk[0], 0x51, 0);
+                        itemSprPos(&arg0->m_rpk[0], 0x51, &D_002B6EA0[12]);
+                    }
+                    break;
+                }
+                func_0018D7EC(&arg0->m_rpk[0], 0x51, 0x100, 0xA, D_002999C0, D_00299990);
+                dirty |= 1;
+            } while (0);
+            arg0->m_unk5C = 6;
+        }
+        break;
+    case 6:
+        if (arg0->m_unk2498 == 1) {
+            if (arg0->m_canDog2 == 1) {
+                if (itemPadOn(arg1, 0x10) || itemPadOn(arg1, 0x40) || itemPadOn(arg1, 0x80) || itemPadOn(arg1, 0x20)) {
+                    func_0017F8FC(&D_007B2580, 1);
+                    switch (arg0->m_cursor[list]) {
+                    case 2:
+                        {
+                            MnuRpk *rpk = &arg0->m_rpk[0];
+                            func_0018C4D8(rpk, arg0->m_cursor[menu] + 0x30, 0);
+                            rpk->setSprVis0C(arg0->m_cursor[menu] + 0x30, 1);
+                        }
+                        break;
+                    case 3:
+                        if (arg0->m_subItemId != 0xA00) {
+                            itemSprFrame(&arg0->m_rpk[0], 0x3C, 0);
+                        }
+                        break;
+                    }
+                }
+                if ((arg1->m_dpadRepeat & 0x10) && arg0->m_cursor[list] == 2) {
+                    dirty |= 3;
+                    if (arg0->m_cursor[menu] >= 4) {
+                        arg0->m_cursor[menu] -= 4;
+                    } else {
+                        arg0->m_cursor[menu] += 8;
+                    }
+                }
+                if (arg1->m_dpadRepeat & 0x40) {
+                    switch (arg0->m_cursor[list]) {
+                    case 0:
+                        dirty |= 3;
+                        if (arg0->m_canOpt == 1) {
+                            arg0->m_cursor[list] = 1;
+                            func_0018C4D8(&arg0->m_rpk[0], 0x4B, 0);
+                            break;
+                        }
+                        /* fallthrough */
+                    case 1:
+                        arg0->m_cursor[list] = 2;
+                        arg0->m_cursor[menu] = 3;
+                        dirty |= 3;
+                        if (arg0->m_weaponId != 0xA00) {
+                            switch (arg0->m_weaponId >> 9) {
+                            case 5:
+                                break;
+                            case 6:
+                                {
+                                    MnuRpk *rpk = &arg0->m_rpk[0];
+                                    itemSprFlash(rpk, 0x66);
+                                    itemSprFlash(rpk, 0x67);
+                                    itemSprFlash(rpk, 0x68);
+                                    itemSprFlash(rpk, 0x69);
+                                }
+                                break;
+                            }
+                        }
+                        break;
+                    case 2:
+                        dirty |= 3;
+                        if (arg0->m_cursor[menu] < 8) {
+                            arg0->m_cursor[menu] += 4;
+                        } else {
+                            arg0->m_cursor[menu] -= 8;
+                        }
+                        break;
+                    }
+                }
+                if (arg1->m_dpadRepeat & 0x80) {
+                    switch (arg0->m_cursor[list]) {
+                    case 0:
+                    case 1:
+                        break;
+                    case 2:
+                        dirty |= 3;
+                        if (arg0->m_cursor[menu] % 4 == 0) {
+                            if (arg0->m_cursor[menu] == 8) {
+                                if (arg0->m_subItemId != 0xA00) {
+                                    arg0->m_cursor[list] = 3;
+                                    arg0->m_cursor[menu] = 0xC;
+                                } else {
+                                    arg0->m_cursor[menu] = 0xB;
+                                }
+                            } else {
+                                arg0->m_cursor[menu] += 3;
+                            }
+                        } else {
+                            arg0->m_cursor[menu]--;
+                        }
+                        break;
+                    case 3:
+                        {
+                            arg0->m_cursor[list] = 2;
+                            arg0->m_cursor[menu] = 0xB;
+                            dirty |= 3;
+                            MnuRpk *rpk = &arg0->m_rpk[0];
+                            itemSprFlash(rpk, 0x66);
+                            itemSprFlash(rpk, 0x67);
+                            itemSprFlash(rpk, 0x68);
+                            itemSprFlash(rpk, 0x69);
+                        }
+                        break;
+                    }
+                }
+                if (arg1->m_dpadRepeat & 0x20) {
+                    switch (arg0->m_cursor[list]) {
+                    case 0:
+                    case 1:
+                        break;
+                    case 2:
+                        dirty |= 3;
+                        if (arg0->m_cursor[menu] % 4 == 3) {
+                            if (arg0->m_cursor[menu] == 0xB) {
+                                if (arg0->m_subItemId != 0xA00) {
+                                    arg0->m_cursor[list] = 3;
+                                    arg0->m_cursor[menu] = 0xC;
+                                } else {
+                                    arg0->m_cursor[menu] = 8;
+                                }
+                            } else {
+                                arg0->m_cursor[menu] -= 3;
+                            }
+                        } else {
+                            arg0->m_cursor[menu]++;
+                        }
+                        break;
+                    case 3:
+                        {
+                            arg0->m_cursor[list] = 2;
+                            arg0->m_cursor[menu] = 8;
+                            dirty |= 3;
+                            MnuRpk *rpk = &arg0->m_rpk[0];
+                            itemSprFlash(rpk, 0x66);
+                            itemSprFlash(rpk, 0x67);
+                            itemSprFlash(rpk, 0x68);
+                            itemSprFlash(rpk, 0x69);
+                        }
+                        break;
+                    }
+                }
+                if ((unsigned short)((arg1->m_trigger >> 14) & 1)) {
+                    switch (arg0->m_cursor[list]) {
+                    case 0:
+                        if (arg0->m_equipIdx != -1) {
+                            arg0->m_prevState[3] = 0;
+                            arg0->m_unk58 = 3;
+                            arg0->m_unk5C = 0;
+                            func_0017F8FC(&D_007B2580, 4);
+                            func_0018D7EC(&arg0->m_rpk[0], 0x51, 3, 0xA, D_002999C0, D_00299990);
+                        } else {
+                            func_0017F8FC(&D_007B2580, 3);
+                        }
+                        break;
+                    case 1:
+                        if (arg0->m_weaponIdx != -1) {
+                            arg0->m_prevState[3] = 0;
+                            arg0->m_unk58 = 3;
+                            arg0->m_unk5C = 0;
+                            func_0017F8FC(&D_007B2580, 4);
+                            func_0018D7EC(&arg0->m_rpk[0], 0x51, 3, 0xA, D_002999C0, D_00299990);
+                        } else {
+                            func_0017F8FC(&D_007B2580, 3);
+                        }
+                        break;
+                    case 2:
+                        if (func_001B1B34(arg0, arg0->m_cursor[menu]) != 0xA00) {
+                            MnuRpk *rpk = &arg0->m_rpk[0];
+                            func_0018C4D8(rpk, arg0->m_cursor[menu] + 0x30, 0);
+                            rpk->setSprVis0C(arg0->m_cursor[menu] + 0x30, 1);
+                            arg0->m_unk58 = 4;
+                            arg0->m_prevState[4] = 0;
+                            arg0->m_unk5C = 0;
+                            func_0017F8FC(&D_007B2580, 4);
+                            func_0018D7EC(rpk, 0x51, 4, 0xA, D_002999C0, D_00299990);
+                        }
+                        break;
+                    case 3:
+                        if (arg0->m_subItemId != 0xA00) {
+                            MnuRpk *rpk = &arg0->m_rpk[0];
+                            itemSprFrame(rpk, 0x3C, 0);
+                            arg0->m_unk58 = 10;
+                            arg0->m_prevState[10] = 0;
+                            arg0->m_unk5C = 0;
+                            func_0017F8FC(&D_007B2580, 5);
+                            func_0018D7EC(rpk, 0x51, 4, 0xA, D_002999C0, D_00299990);
+                        }
+                        break;
+                    }
+                }
+                if ((unsigned short)((arg1->m_trigger >> 13) & 1) || ((padTriggerU(arg1) >> 3) & 1)) {
+                    if (arg0->m_unk2490 == 0) {
+                        ret = 1;
+                        func_0017F8FC(&D_007B2580, 2);
+                        ((GamSysWork *)D_007A4440.m_varBufA)->m_unk54 = 1;
+                        ((GamSysWork *)D_007A4440.m_varBufA)->m_unk58 = 0;
+                    }
+                }
+            } else {
+                if ((unsigned short)((arg1->m_trigger >> 13) & 1) || ((padTriggerU(arg1) >> 3) & 1)) {
+                    ret = 1;
+                    func_0017F8FC(&D_007B2580, 2);
+                    ((GamSysWork *)D_007A4440.m_varBufA)->m_unk54 = 1;
+                    ((GamSysWork *)D_007A4440.m_varBufA)->m_unk58 = 0;
+                }
+            }
+        } else {
+            if (arg0->m_unk249C == 1) {
+                ret = 1;
+                ((GamSysWork *)D_007A4440.m_varBufA)->m_unk54 = 1;
+                ((GamSysWork *)D_007A4440.m_varBufA)->m_unk58 = 0;
+            }
+        }
+        break;
+    }
+
+    if (dirty != 0) {
+        if (dirty & 1) {
+            switch (arg0->m_cursor[list]) {
+            case 2:
+                {
+                    MnuRpk *rpk = &arg0->m_rpk[0];
+                    itemSprFrame(rpk, 0xA, 0);
+                    itemSprFrame(rpk, 0xB, 0);
+                    func_001BCC08((MnuItemView *)arg0, arg0->m_cursor[menu], 0);
+                    func_001BD028((MnuItemView *)arg0, arg0->m_cursor[menu]);
+                }
+                break;
+            case 3:
+                {
+                    MnuRpk *rpk = &arg0->m_rpk[0];
+                    itemSprFrame(rpk, 0xA, 0);
+                    itemSprFrame(rpk, 0xB, 0);
+                    func_001BCC08((MnuItemView *)arg0, 0xC, 0);
+                    func_001BD028((MnuItemView *)arg0, arg0->m_cursor[menu]);
+                }
+                break;
+            }
+            switch (arg0->m_cursor[list]) {
+            case 2:
+                {
+                    MnuRpk *rpk = &arg0->m_rpk[0];
+                    func_001BC790((MnuItemView *)arg0, arg0->m_cursor[menu]);
+                    itemSprFrame(rpk, 0x49, 0);
+                    itemSprFrame(rpk, 0x4B, 0);
+                    func_0018C4D8(rpk, arg0->m_cursor[menu] + 0x30, 1);
+                    rpk->setSprVis0C(arg0->m_cursor[menu] + 0x30, 1);
+                }
+                break;
+            case 3:
+                {
+                    func_001BC790((MnuItemView *)arg0, 0xC);
+                    MnuRpk *rpk = &arg0->m_rpk[0];
+                    itemSprFrame(rpk, 0x49, 0);
+                    itemSprFrame(rpk, 0x4B, 0);
+                    itemSprFrame(rpk, 0x3C, 1);
+                }
+                break;
+            }
+        }
+        if (dirty & 2) {
+            switch (arg0->m_cursor[list]) {
+            case 2:
+                {
+                    MnuRpk *rpk = &arg0->m_rpk[0];
+                    rpk->m_sprTbl[0x51].m_layer = 2;
+                    func_0018C4D8(rpk, 0x51, 1);
+                    rpk->setSprVis0C(0x51, 1);
+                    itemSprPos(rpk, 0x51, &D_002B6E88[arg0->m_cursor[list] + arg0->m_cursor[menu]]);
+                }
+                break;
+            case 3:
+                {
+                    MnuRpk *rpk = &arg0->m_rpk[0];
+                    rpk->m_sprTbl[0x51].m_layer = 2;
+                    func_0018C4D8(rpk, 0x51, 1);
+                    rpk->setSprVis0C(0x51, 1);
+                    itemSprPos(rpk, 0x51, &D_002B6EA0[12]);
+                }
+                break;
+            }
+        }
+    }
+    return ret;
+}
 
 extern "C" int func_001B2F64(MnuItem *arg0, const BedPad *arg1)
 {
@@ -4190,12 +4548,6 @@ extern "C" int func_001B3E20(MnuItem *)
 
 
 // Flashes a sprite from D_002B6D70 to the colour it has now.
-static inline void itemSprFlash(MnuRpk *rpk, int no)
-{
-    *(MnuColor *)rpk->m_sprTbl[no].m_unk48 = *(MnuColor *)rpk->m_sprTbl[no].m_rgba;
-    func_0018D7EC(rpk, no, 2, 0xA, D_002B6D70, rpk->m_sprTbl[no].m_unk48);
-}
-
 extern "C" int func_001B3E28(MnuItem *arg0, const BedPad *arg1)
 {
     int dirty = 0;
