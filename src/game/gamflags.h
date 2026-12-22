@@ -86,6 +86,9 @@ struct MagGameFlags {
         };
         unsigned int m_words[0x200];
     };
+
+    // The value goes through an inline test: its callers' branches need it.
+    bool chkFlag(int n) const { return (m_words[n >> 5] & (1 << (n & 31))) != 0; }
 };
 
 extern MagGameFlags *D_007B2060;

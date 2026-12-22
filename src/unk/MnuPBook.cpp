@@ -184,7 +184,11 @@ extern MnuMapEntry D_0029BFB8[];
 
 static inline void mapCopyVector(float *dst, const float *src)
 {
+#ifdef TARGET_PS2
     asm volatile("lq $6, 0(%1)\n\tsq $6, 0(%0)" : : "r"(dst), "r"(src) : "$6");
+#else
+    *(u_long128 *)dst = *(const u_long128 *)src;
+#endif
 }
 
 static inline void getPcPos(GamMan *g, float *dst) { mapCopyVector(dst, g->m_pcPos); }
@@ -786,7 +790,169 @@ extern "C" void func_00195B78(MnuMap *arg0, int arg1)
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/unk/MnuPBook", MnuMap__vfunc_06);
+extern "C" void func_00192F68(MnuBase *, I3dRenderStage *);
+extern "C" void func_001930F8(MnuBase *, I3dRenderStage *);
+extern "C" void func_00193210(MnuBase *, int);
+extern "C" void func_00193258(MnuBase *, float, float, const MnuQuad *);
+extern "C" float func_00196790(MnuMap *);
+extern "C" float func_00196804(MnuMap *);
+extern "C" int func_00196760(MnuMap *);
+extern "C" void MnuMap__vfunc_06(MnuMap *self, I3dRenderStage *stage)
+{
+    if ((unsigned int)(self->m_unk10 - 2) < 8U) {
+        float view[2];
+        MnuQuad q;
+        float t;
+        float scale = (self->m_flags & 0x10000) ? 1.0f : 0.5f;
+
+        if (self->m_flags & 0x20000) {
+            t = func_00196804(self);
+            view[0] = self->m_unk124 + (self->m_unk11C - self->m_unk124) * t;
+            view[1] = self->m_unk128 + (self->m_unk120 - self->m_unk128) * t;
+            if (self->m_flags & 0x10000) {
+                scale = t * 0.5f + 0.5f;
+            } else {
+                scale = t * -0.5f + 1.0f;
+            }
+        } else if (self->m_flags & 0x40000) {
+            t = func_00196790(self);
+            view[0] = self->m_unk124 + (self->m_unk11C - self->m_unk124) * t;
+            view[1] = self->m_unk128 + (self->m_unk120 - self->m_unk128) * t;
+        } else {
+            view[0] = self->m_unk11C;
+            view[1] = self->m_unk120;
+        }
+        func_00192F68(self, stage);
+        self->m_pkt = func_0021B550(self->m_pkt, 0x42, 0x44);
+        if (self->m_unk138 > 0) {
+            q.m_x = 0.0f;
+            q.m_y = 0.0f;
+            q.m_w = scale * 128.0f;
+            q.m_h = scale * 512.0f;
+            q.m_uv[0] = 0.0078125f;
+            q.m_uv[1] = 0.001953125f;
+            q.m_uv[2] = 0.9921875f;
+            q.m_uv[3] = 0.998046875f;
+            q.m_rot = 0.0f;
+            q.m_color[0] = 1.0f;
+            q.m_color[1] = 1.0f;
+            q.m_color[2] = 1.0f;
+            q.m_color[3] = self->m_unk138 / 15.0f;
+            for (int i = 0; i < self->m_unk110->m_tileCount; i++) {
+                if (func_001943D8(self, i + 2) != 0) {
+                    func_00193210(self, i + 2);
+                    func_00193258(self, (i * 128.0f - view[0]) * scale + 64.0f, -view[1] * scale + 112.0f, &q);
+                }
+            }
+        }
+        if (self->m_unk138 == 15 && func_00196760(self) != 0) {
+            func_00193210(self, 0);
+            q.m_x = scale * 16.0f;
+            q.m_y = scale * 12.0f;
+            q.m_w = scale * 32.0f;
+            q.m_h = scale * 32.0f;
+            q.m_rot = self->m_unk8D4;
+            q.m_uv[0] = 0.375f;
+            q.m_uv[1] = 0.46875f;
+            q.m_uv[2] = 0.4375f;
+            q.m_uv[3] = 0.59375f;
+            q.m_color[0] = 1.0f;
+            q.m_color[1] = 1.0f;
+            q.m_color[2] = 1.0f;
+            q.m_color[3] = 1.0f;
+            func_00193258(self, (self->m_unk8CC - view[0]) * scale + 64.0f, (self->m_unk8D0 - view[1]) * scale + 112.0f, &q);
+            if (D_007B2060->chkFlag(34)) {
+                q.m_x = scale * 16.0f;
+                q.m_y = scale * 16.0f;
+                q.m_rot = 0.0f;
+                q.m_uv[0] = 0.25f;
+                q.m_uv[1] = 0.46875f;
+                q.m_uv[2] = 0.3125f;
+                q.m_uv[3] = 0.59375f;
+                func_00193258(self, (self->m_unk8D8 - view[0]) * scale + 64.0f, (self->m_unk8DC - view[1]) * scale + 112.0f, &q);
+            }
+        }
+        func_00193210(self, 1);
+        q.m_w = 513.0f;
+        q.m_h = 449.0f;
+        q.m_x = 256.5f;
+        q.m_y = 224.5f;
+        q.m_rot = 0.0f;
+        q.m_uv[0] = 0.0f;
+        q.m_uv[1] = 0.0f;
+        q.m_uv[2] = q.m_w / 512.0f;
+        q.m_uv[3] = q.m_h / 512.0f;
+        q.m_color[0] = 1.0f;
+        q.m_color[1] = 1.0f;
+        q.m_color[2] = 1.0f;
+        q.m_color[3] = 1.0f;
+        func_00193258(self, 256.5f, 224.5f, &q);
+        func_00193210(self, 0);
+        if (!(self->m_flags & 0x01000000)) {
+            q.m_x = 0.0f;
+            q.m_y = 0.0f;
+            q.m_w = 320.0f;
+            q.m_h = 40.0f;
+            q.m_uv[0] = 128.0f / 512.0f;
+            q.m_uv[2] = (128.0f + q.m_w) / 512.0f;
+            q.m_uv[1] = self->m_unk110->m_room * 40.0f / 256.0f;
+            q.m_uv[3] = (self->m_unk110->m_room + 1) * 40.0f / 256.0f;
+            func_00193258(self, 24.0f, 24.0f, &q);
+            q.m_w = 128.0f;
+            q.m_h = 20.0f;
+            q.m_uv[0] = 0.0f;
+            q.m_uv[2] = (q.m_uv[0] + q.m_w) / 512.0f;
+            q.m_uv[1] = self->m_unk110->m_unk1C * 20.0f / 256.0f;
+            q.m_uv[3] = (self->m_unk110->m_unk1C + 1) * 20.0f / 256.0f;
+            func_00193258(self, 80.0f, 78.0f, &q);
+        }
+        q.m_x = 0.0f;
+        q.m_y = 0.0f;
+        q.m_w = 8.0f;
+        q.m_h = 16.0f;
+        q.m_uv[0] = 128.0f / 512.0f;
+        q.m_uv[1] = 152.0f / 256.0f;
+        q.m_uv[2] = (128.0f + q.m_w) / 512.0f;
+        q.m_uv[3] = (152.0f + q.m_h) / 256.0f;
+        func_00193258(self, 72.0f, 80.0f, &q);
+        q.m_uv[0] = 136.0f / 512.0f;
+        q.m_uv[2] = (136.0f + q.m_w) / 512.0f;
+        func_00193258(self, 208.0f, 80.0f, &q);
+        if (self->m_unk134 >= 0) {
+            q.m_w = self->m_unk134 * 144.0f / 18.0f;
+            q.m_h = 12.0f;
+            q.m_uv[0] = 0.0f;
+            q.m_uv[1] = 196.0f / 256.0f;
+            q.m_uv[2] = (q.m_w + q.m_uv[0]) / 512.0f;
+            q.m_uv[3] = (196.0f + q.m_h) / 256.0f;
+            func_00193258(self, 190.0f, 392.0f, &q);
+        }
+        if (self->m_unk134 >= 0) {
+            q.m_w = self->m_unk134 * 448.0f / 18.0f;
+            q.m_h = 12.0f;
+            q.m_uv[0] = 0.0f;
+            q.m_uv[1] = 232.0f / 256.0f;
+            q.m_uv[2] = (q.m_w + q.m_uv[0]) / 512.0f;
+            q.m_uv[3] = (232.0f + q.m_h) / 256.0f;
+            func_00193258(self, 32.0f, 106.0f, &q);
+            q.m_uv[1] = 244.0f / 256.0f;
+            q.m_uv[3] = (244.0f + q.m_h) / 256.0f;
+            func_00193258(self, 32.0f, 362.0f, &q);
+            q.m_w = self->m_unk134 * 304.0f / 18.0f;
+            q.m_h = 12.0f;
+            q.m_rot = 1.57079625f;
+            q.m_uv[0] = 0.0f;
+            q.m_uv[1] = 208.0f / 256.0f;
+            q.m_uv[2] = (q.m_w + q.m_uv[0]) / 512.0f;
+            q.m_uv[3] = (208.0f + q.m_h) / 256.0f;
+            func_00193258(self, 454.0f, 88.0f, &q);
+            q.m_uv[1] = 220.0f / 256.0f;
+            q.m_uv[3] = (220.0f + q.m_h) / 256.0f;
+            func_00193258(self, 70.0f, 88.0f, &q);
+        }
+        func_001930F8(self, stage);
+    }
+}
 
 extern "C" int func_00196760(MnuMap *arg0)
 {
