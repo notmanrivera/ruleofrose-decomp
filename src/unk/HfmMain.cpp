@@ -212,7 +212,7 @@ extern "C" void func_00148CB4(HfmOutRide *);
 extern "C" int func_00166F50(EmyOut *, int, float);
 extern "C" float func_00167E38(EmyOut *);
 // (func_001682B0 comes from unk/00166AD0.h.)
-extern "C" int func_001CC250(void *, int, int, unsigned short, int, int, int);
+extern "C" void func_001CC250(GamMan *, int, int, int, int, int);
 extern "C" void *func_001F603C(int, int, int, int, float, float, int);   // unk/DisplayMessage.cpp
 
 static inline int HfmAnimDone(EmyOut *self, GamMan *world)
@@ -652,7 +652,7 @@ extern "C" void func_001452FC(HfmMain *self)
         if (stack.sp2 != 0xFFFF) {
             func_001CA8E8((GamMan *)base, stack.sp2, stack.sp4, stack.sp0, 0, -1, 1);
         } else {
-            func_001CC250(base, -1, stack.sp4, stack.sp0, 0, 0, 1);
+            func_001CC250((GamMan *)base, -1, stack.sp4, stack.sp0, 0, 0);
         }
         func_00169810(self->m_id, stack.sp4);
     }
