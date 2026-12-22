@@ -59,7 +59,7 @@ struct EffTexWrap {
     unsigned short unk08;
 };
 
-struct MfVec { int w[4]; } __attribute__((aligned(8)));
+typedef EffVec4A8 MfVec;
 struct SteamV4 { float x; float y; int z; int w; } __attribute__((aligned(8)));
 
 // The argument of func_00178EEC: one layer of a muzzle flash, drawn facing
@@ -210,12 +210,9 @@ extern "C" void renderMain__15EffMuzzleFlash1PQ24Eff011RENDERPARAMPC20tag_I3dPac
     I3dRenderStage *q = arg1->m_unk08;
     v = D_002F2E70;
     x = func_0021E488(func_0021E5A0(t, q, 1), (const float *)&v);
-    long long lo = ((long long *)&arg0->m_pos)[0];
-    long long hi = ((long long *)&arg0->m_pos)[1];
-    ((long long *)&v)[0] = lo;
-    ((long long *)&v)[1] = hi;
+    v = arg0->m_pos;
     f20 = func_0016FF18(&D_00298E08->m_camera, &v);
-    ((float *)&v)[1] += arg0->m_smoke.m_offsetY;
+    v.y += arg0->m_smoke.m_offsetY;
     f0 = func_0016FF18(&D_00298E08->m_camera, &v);
     if (f20 < f0) {
         x = func_00178DD8(arg0, arg1, arg2, x);
