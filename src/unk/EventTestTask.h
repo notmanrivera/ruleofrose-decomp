@@ -58,5 +58,8 @@ void strToLower(char *theDst, const char *theSrc);
 float fmodf_(float theX, float theY);
 float fmodPi(float theX);
 void dbgPrintf(const char *theFmt, ...);    // empty in the retail build
+// The game printed through a macro of this shape: the loop notes keep the
+// scheduler from moving code across the call (func_001CDBF0, func_001CA0DC).
+#define DBG_PRINTF(...) do { dbgPrintf(__VA_ARGS__); } while (0)
 
 #endif

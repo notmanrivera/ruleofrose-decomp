@@ -33,6 +33,7 @@
 #include "unk/MagLifeWindowDebug.h"
 #include "unk/001D3B44.h"
 #include "unk/DisplayMessage.h"
+#include "unk/EventTestTask.h"
 struct SndMan;
 extern "C" void func_00135B78(MagScene *);
 extern "C" void func_001E1FA4(GamSndMan *);
@@ -63,7 +64,6 @@ extern "C" int func_0011825C__9MagSystemii(void *, int, int);
 extern "C" int func_00135E20(MagPrivateColli *, const float *, const float *);
 extern "C" void func_001D932C(ObjStat *, int, void *);
 extern "C" void func_001D5BC8(GamMan *, int, unsigned int);
-void dbgPrintf(const char *, ...);      // unk/EventTestTask.h
 extern "C" void func_001CA38C(GamMan *, unsigned short, char *, int);
 extern BedMemory D_006E9800;
 extern const char D_002FB3C8[];
@@ -129,7 +129,7 @@ static inline DogActor *getSystemActor(MagSystem *theSystem, int n)
 extern "C" int func_00138BC4__8MagSceneP7I3dDrawiiPCc(void *, void *, const char *, int, const char *);
 extern "C" void func_0020F0C8(ScrMan *, int);
 extern "C" void func_0020F1FC(ScrMan *);
-extern "C" void func_001DD7BC(void *, int);
+extern "C" void func_001DD7BC(GamTrgMan *, int);
 extern "C" void func_001DDDBC(GamTrgMan *, int);
 extern "C" void func_001CBD0C(GamMan *, int);
 extern "C" void func_001CD7C8(GamMan *);
@@ -1878,8 +1878,6 @@ extern "C" void func_001C651C(GamMan *arg0)
     }
 }
 
-// NON_MATCHING: 85/164 differ, 9 relocs differ (size 0x290, game 0x294), 12 edits
-#ifdef NON_MATCHING
 extern "C" void func_001C65E8(GamMan *arg0, int arg1)
 {
     if (arg1 & 0x100000) {
@@ -1902,8 +1900,7 @@ extern "C" void func_001C65E8(GamMan *arg0, int arg1)
             }
         }
         if (arg0->m_pcEquipItemChrID != -1) {
-            register DogActor *base PS2_REG("$4") = &D_006FE6A0[0];
-            base[arg0->m_pcEquipItemChrID].setHide(false);
+            setMagSceneActorHide(D_006FBD80, arg0->m_pcEquipItemChrID, false);
         }
         func_001C6A04(arg0);
         func_001C687C(arg0, arg0->m_pcOid);
@@ -1925,9 +1922,6 @@ extern "C" void func_001C65E8(GamMan *arg0, int arg1)
     }
     arg0->m_sysFlg |= arg1;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/gamman", func_001C65E8);
-#endif
 
 extern "C" void func_001C687C(GamMan *self, unsigned int theOID)
 {
@@ -3562,27 +3556,20 @@ extern "C" void func_001CA0CC(void) {
 extern "C" void func_001CA0D4(GamMan *, int, int) {
 }
 
-// NON_MATCHING: 30/172 differ, 1 reloc differs, 16 edits
-#ifdef NON_MATCHING
 extern "C" void func_001CA0DC(GamMan *arg0, const char *arg1, int arg2, int arg3)
 {
     GamElem1D240 elem;
     GamList<GamElem1D240>::iterator it;
     GamList<GamElem1D240>::iterator last;
-    dbgPrintf("loadMap name in. %d \n", arg2);
-
-    GamList<GamElem1D240> *list = &arg0->m_unk1D240;
-    it = list->begin();
-    last = list->end();
-    if (it != last) {
-        GamList<GamElem1D240>::Node *node;
-        do {
-            node = it.m_node;
-            if (node->m_data.m_unk04[0] == arg2) {
-                func_001C9E20(arg0, arg3);
-                return;
-            }
-        } while ((it.m_node = node->m_next) != last.m_node);
+    DBG_PRINTF("loadMap name in. %d \n", arg2);
+    it = arg0->m_unk1D240.begin();
+    last = arg0->m_unk1D240.end();
+    while (it != last) {
+        if ((*it).m_unk04[0] == arg2) {
+            func_001C9E20(arg0, arg3);
+            return;
+        }
+        ++it;
     }
 
     func_001CB01C(arg0, 2);
@@ -3620,9 +3607,6 @@ extern "C" void func_001CA0DC(GamMan *arg0, const char *arg1, int arg2, int arg3
     arg0->m_mapModelNo = elem.m_unk04[1];
     func_001C9E20(arg0, arg3);
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/gamman", func_001CA0DC);
-#endif
 
 // NON_MATCHING: 116/131 differ, 10 relocs differ, 80 edits
 #ifdef NON_MATCHING
@@ -4708,7 +4692,7 @@ extern "C" void func_001CD25C(GamMan *self)
                 }
             } else {
                 func_0020F0C8(&D_007A4440, 2);
-                func_001DD7BC(self->m_trg, 2);
+                func_001DD7BC(self->getTrgMan(), 2);
                 func_001DDDBC(self->getTrgMan(), 2);
                 func_001CBD0C(self, 2);
             }
@@ -4810,8 +4794,6 @@ INCLUDE_ASM("asm/nonmatchings/game/gamman", func_001CD60C);
 extern "C" void func_001CD7C0(GamMan *, int) {
 }
 
-// NON_MATCHING: 22/99 differ, 1 reloc differs, 25 edits
-#ifdef NON_MATCHING
 extern "C" void func_001C47C4(GamMan *);
 extern "C" void func_001CD60C(GamMan *);
 void printFreeMem();                    // unk/TskCamera.cpp
@@ -4833,15 +4815,18 @@ extern "C" void func_001CD7C8(GamMan *self)
         func_001C204C(self, self->m_chapter);
     }
     sysWork()->m_prevMapNo = self->m_prevMapNo;
-    sysWork()->m_unk10 = self->m_unk21F88;
-    sysWork()->m_mapNo = self->m_mapNo;
-    sysWork()->m_unk08 = (self->m_unk2221C != 2) ? self->m_unk21F80 : -1;
+    int unk10 = self->m_unk21F88;
+    sysWork()->m_unk10 = unk10;
+    int mapNo = self->m_mapNo;
+    sysWork()->m_mapNo = mapNo;
+    if (self->m_unk2221C == 2) {
+        sysWork()->m_unk08 = -1;
+    } else {
+        sysWork()->m_unk08 = self->m_unk21F80;
+    }
     func_001C65E8(self, 2);
     func_001E7544(&D_007A3D80, 0);
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/gamman", func_001CD7C8);
-#endif
 
 INCLUDE_RODATA("asm/nonmatchings/game/gamman", D_002FBF50);
 
@@ -4914,8 +4899,6 @@ extern "C" void func_001CD954(GamMan *arg0)
     sysWork()->m_pcCostume2 = c2;
 }
 
-// NON_MATCHING: 8/219 differ, 3 relocs differ, 12 edits
-#ifdef NON_MATCHING
 extern "C" void func_001CDBF0(GamMan *self)
 {
     self->m_mapNo = -1;
@@ -4964,12 +4947,11 @@ extern "C" void func_001CDBF0(GamMan *self)
         *flags &= keepFourth;
     }
 
-    dbgPrintf("drop_stat() : m_p_keep_buf %x \n", self->m_p_keep_buf);
-    register SndMan *sound PS2_REG("$16") = &D_007B2580;
-    register GamTrgMan *triggers PS2_REG("$17") = self->getTrgMan();
-    func_0017F5E8(sound, 1);
-    func_0017F5E8(sound, 8);
-    func_001E1FA4(reinterpret_cast<GamSndMan *>(self->m_snd));
+    DBG_PRINTF("drop_stat() : m_p_keep_buf %x \n", self->m_p_keep_buf);
+    func_0017F5E8(&D_007B2580, 1);
+    func_0017F5E8(&D_007B2580, 8);
+    GamTrgMan *triggers = self->getTrgMan();
+    func_001E1FA4(self->getGamSnd());
 
     self->m_callBackMenu[0] = 0;
     self->m_callBackMenu[1] = 0;
@@ -4996,9 +4978,6 @@ extern "C" void func_001CDBF0(GamMan *self)
     self->m_unk225F4[2] = third;
     self->m_unk225F4[0] = first;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/gamman", func_001CDBF0);
-#endif
 
 INCLUDE_ASM("asm/nonmatchings/game/gamman", func_001CDF5C);
 

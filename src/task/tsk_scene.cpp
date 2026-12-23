@@ -318,8 +318,6 @@ extern "C" void func_001F8028(ScenePlay *arg0, int arg1)
     arg0->m_unk34 = arg1;
 }
 
-// NON_MATCHING: 7/93 differ, 2 relocs differ, 11 edits
-#ifdef NON_MATCHING
 extern "C" void func_001F8034(ScenePlay *self, const char *arg1)
 {
     int stage = D_007B205C->m_unk7C;
@@ -329,7 +327,13 @@ extern "C" void func_001F8034(ScenePlay *self, const char *arg1)
     }
     if (arg1 != 0 && strlen(arg1) != 0) {
         FileReader reader;
-        strcpy(self->m_unk48, "data/");
+        // "data/" copied as a word and a half: strcpy gives the block copy, which
+        // keeps its four instructions together.
+        const char *root = "data/";
+        int w = *(const int *)root;
+        unsigned short h = *(const unsigned short *)(root + 4);
+        *(int *)self->m_unk48 = w;
+        *(short *)(self->m_unk48 + 4) = h;
         char *path = self->m_unk48;
         snprintf(path, 0x40, "%sevt/%02d/camera/", path, stage);
         strcpy(path + strlen(path), arg1);
@@ -350,9 +354,6 @@ extern "C" void func_001F8034(ScenePlay *self, const char *arg1)
         self->m_camera_eff_id = func_00176CC8((EffMan *)(MagSystem::m_current_system->m_scene.m_eff_man), (Eff0Arg *)&param);
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/task/tsk_scene", func_001F8034);
-#endif
 
 INCLUDE_RODATA("asm/nonmatchings/task/tsk_scene", D_002FE858);
 
