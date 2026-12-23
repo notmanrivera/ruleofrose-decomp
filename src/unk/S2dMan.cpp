@@ -1,0 +1,395 @@
+// S2dMan: the "now loading" sprites and the movie player's front end.
+#include "unk/mnuBase.h"
+#include "bed/bedmemory.h"
+#include "bed/bedpfh.h"
+#include "dog/dogcamera.h"
+#include "dog/dogtexinfo.h"
+#include "sdk/stdlib.h"
+#include "sdk/stddef.h"
+#include "game/gamman.h"
+#include "game/gamstat.h"
+#include "mag/magsystem.h"
+#include "unk/0018BD94.h"
+#include "spr/sprtexture.h"
+#include "snd/rxmpeg.h"
+#include "sdk/string.h"
+#include "game/gamtrg.h"
+#include "unk/00106658.h"
+#include "unk/WrdSrv.h"
+#include "mw/i3d.h"
+#include "mw/i3dbuild.h"
+inline void *operator new(size_t, void *p) { return p; }
+
+extern "C" void func_00132784(MagScene *);
+extern "C" void func_00132744(MagScene *);
+extern "C" int func_00192794(S2dMan *);
+extern "C" int func_0018BCC0(MnuRpk *, int);
+extern "C" int func_0019280C(S2dMan *);
+extern "C" int func_001927EC(S2dMan *);
+extern "C" void func_0019279C(S2dMan *);
+extern "C" int func_001926C0(S2dMan *);
+extern "C" int func_001926A4(S2dMan *);
+extern "C" int func_00192670(S2dMan *);
+extern "C" void func_001812A8(RxMpegPlayer *, int);
+extern "C" void func_00181150(RxMpegPlayer *);
+extern "C" int func_00181644(RxMpegPlayer *);
+extern "C" int func_001816B0(RxMpegPlayer *);
+extern "C" int func_0018173C(RxMpegPlayer *);
+
+// Sprite tables of the menu file: picture cells, key frames, tracks and the
+// sprites they make up (mnu/mnucommon.h).
+MnuRpkEntry D_0029BCF8[] = {
+    { 0, "loading.tm2", "sm00_tcc", 0, 1, 0 },
+    { -1, "", "", 0, 0, 0 },
+};
+
+MnuSprCell D_0029BD28[] = {
+    { -1, 0x0, 0x0, 0x100, 0x100 },
+    { 0, 0x0, 0x0, 0x1000, 0x400 },
+    { 0, 0x0, 0x400, 0x1000, 0x400 },
+    { 0, 0x0, 0x800, 0x1000, 0x400 },
+    { 0, 0x0, 0xC00, 0x1000, 0x400 },
+};
+
+MnuSpriteKey D_0029BD90[] = {
+    { { 0x5 }, { -1, 0, 0, 0, 0, 0 } },
+    { { 0x1000000 }, { 0, 0, 0, 0, 0, 0 } },
+};
+MnuSpriteKey D_0029BDC8[] = {
+    { { 0x5 }, { -1, 0, 0, 0, 0, 0 } },
+    { { 0x5 }, { -1, 0, 0, 0, 0, 0 } },
+    { { 0x3000000 }, { 0, 0, 0, 0, 0, 0 } },
+};
+MnuSpriteKey D_0029BE20[] = {
+    { { 0x6 }, { 1, 0, 0, 0, -16, -16 } },
+    { { 0x6 }, { 2, 0, 0, 0, -16, -16 } },
+    { { 0x6 }, { 3, 0, 0, 0, -16, -16 } },
+    { { 0x6 }, { 4, 0, 0, 0, -16, -16 } },
+    { { 0x3000000 }, { 0, 0, 0, 0, 0, 0 } },
+};
+MnuSpriteTrack D_0029BEB0[] = {
+    { 0, -1, D_0029BD90 },
+    { 0, -1, D_0029BDC8 },
+    { -1, -1, 0 },
+};
+
+MnuSpriteTrack D_0029BED8[] = {
+    { 0, -1, D_0029BE20 },
+    { -1, -1, 0 },
+};
+
+int D_0029BEF0[4] = { 255, 0, 0, 0 };
+int D_0029BF00[4] = { 255, 0, 0, 128 };
+MnuRpkInitEnt D_0029BF10[] = {
+    { 0, 0, 0, 0, 0, 0, 0, 0, 0, { 0, 0, 32752 }, D_0029BEB0 },
+    { 1, 0, 0, 0, 0, 1, 0, 0, 0, { 512, 5920, 524288 }, D_0029BED8 },
+    { -1, 0, 0, 0, 0, 1, 0, 1, 0, { 0, 0, 0 }, D_0029BEB0 },
+};
+
+int D_0029BFB0[1] = { 1 };
+
+S2dMan::S2dMan()
+{
+    m_active = 0;
+    func_00192794(this);
+    m_open = 0;
+}
+
+S2dMan::~S2dMan()
+{
+    func_001926A4(this);
+    if (m_open == 1) {
+        close();
+    }
+}
+
+void S2dMan::open(I3dDraw *theDraw, MagScene *theScene)
+{
+    m_scene = theScene;
+    func_0018BCC0(&m_rpk, 2);
+    m_rpk.m_loader.m_texInfo = &theScene->m_tex_info;
+    func_00192670(this);
+    loadRpk();
+    m_open = 1;
+}
+
+void S2dMan::close()
+{
+    if (m_open != 0) {
+        func_0018C130(&m_rpk);
+        func_001926A4(this);
+        m_open = 0;
+    }
+}
+
+int S2dMan::isOpen()
+{
+    return m_open;
+}
+
+void S2dMan::loadRpk()
+{
+    SprTexture *loader = &m_rpk.m_loader;
+    func_0018F744(loader, D_0029BCF8, "data/mnurpk/s2dman.rpk");
+    do {
+
+    } while (func_0018FEBC(loader) == 0);
+}
+
+extern "C" int func_00192408(S2dMan *arg0)
+{
+    return func_001926C0(arg0);
+}
+
+extern "C" void func_0019241C(S2dMan *arg0, I3dDraw *arg1, I3dLightState *arg2, I3dViewState *arg3)
+{
+    I3dRenderStage *temp_v0;
+    RxMpegPlayer *p = &D_007B40C0;
+
+    if (p->m_unk04 == 1) {
+        temp_v0 = func_001925F0(arg0, arg1, 890.0f);
+        if (temp_v0 != 0) {
+            func_00223240(temp_v0, arg2);
+            func_00223260(temp_v0, arg3);
+            func_00223398(temp_v0, func_0021B550(func_00223378(temp_v0), 0x47, 0x5000D));
+            func_001812A8(p, (int)temp_v0);
+        }
+    }
+}
+
+extern "C" void func_001924D8(void) {
+}
+
+extern "C" void func_001924E0(S2dMan *arg0, I3dDraw *arg1, I3dLightState *arg2, I3dViewState *arg3)
+{
+    MnuRpk *rpk;
+    I3dRenderStage *temp_s0;
+    I3dRenderStage *temp_s1;
+
+    temp_s1 = func_001925F0(arg0, arg1, 900.0f);
+    temp_s0 = func_001925F0(arg0, arg1, 1000.0f);
+    if ((temp_s1 != 0) && (temp_s0 != 0)) {
+        func_00223240(temp_s1, arg2);
+        func_00223260(temp_s1, arg3);
+        func_00223398(temp_s1, func_0021B550(func_00223378(temp_s1), 0x47, 0x5000D));
+        func_00223240(temp_s0, arg2);
+        func_00223260(temp_s0, arg3);
+        func_00223398(temp_s0, func_0021B550(func_00223378(temp_s0), 0x47, 0x5000D));
+        rpk = &arg0->m_rpk;
+        rpk->m_renderCtx[0] = temp_s1;
+        rpk->m_renderCtx[1] = temp_s0;
+        func_0018BD94(rpk);
+    }
+}
+
+extern "C" I3dRenderStage *func_001925F0(S2dMan *arg0, I3dDraw *arg1, float fparg0)
+{
+    MagScene *scene;
+    I3dRenderStage *temp_s2;
+
+    temp_s2 = func_0021F7E0(arg1, fparg0);
+    scene = arg0->m_scene;
+    MagViewParam *projection = &scene->m_view;
+    func_00223260(temp_s2, func_00226C58(arg1, projection, scene->getCamera()->getViewMatrix()));
+    return temp_s2;
+}
+
+extern "C" int func_00192670(S2dMan *arg0)
+{
+    if (arg0->m_active == 1) {
+        return -1;
+    }
+    arg0->m_active = 1;
+    arg0->m_unk0C = 0;
+    arg0->m_unk10 = 0;
+    arg0->m_unk14 = 2;
+    arg0->m_state = 0;
+    return 0;
+}
+
+extern "C" int func_001926A4(S2dMan *arg0)
+{
+    if (arg0->m_active == 0) {
+        return -1;
+    }
+    arg0->m_active = 0;
+    return 0;
+}
+
+extern "C" int func_001926C0(S2dMan *arg0)
+{
+    int temp_v0;
+    int var_s1 = 0;
+    unsigned int temp_v1;
+
+    if (arg0->m_active == 0) {
+        return -1;
+    }
+    temp_v1 = arg0->m_state;
+    switch (temp_v1) {
+    case 0:
+        arg0->m_state = 3U;
+    case 3:
+        arg0->m_state = 4U;
+        func_0019279C(arg0);
+        break;
+    case 4:
+        if (arg0->m_unk0C == 0) {
+            temp_v0 = func_0019280C(arg0);
+            switch (temp_v0) {
+            case 0:
+                break;
+            case 1:
+                arg0->m_state = 6U;
+                break;
+            }
+        }
+        func_001927EC(arg0);
+        break;
+    case 6:
+        arg0->m_state = 7U;
+    case 1:
+    case 2:
+    case 5:
+    case 7:
+    default:
+        arg0->m_state = 0U;
+        var_s1 = 1;
+        arg0->m_unk10 = 0;
+        break;
+    }
+    return var_s1;
+}
+
+extern "C" int func_00192794(S2dMan *)
+{
+    return 0;
+}
+
+extern "C" void func_0019279C(S2dMan *arg0)
+{
+    MnuRpk *rpk = &arg0->m_rpk;
+    arg0->m_system = MagSystem::m_current_system;
+    rpk->m_tbl = D_0029BD28;
+    func_0018C190(rpk, D_0029BF10);
+    rpk->m_active = 1;
+}
+
+extern "C" int func_001927EC(S2dMan *arg0)
+{
+    func_0018C068(&arg0->m_rpk);
+    return 0;
+}
+
+extern "C" int func_0019280C(S2dMan *arg0)
+{
+    int v = arg0->m_unk10;
+
+    if (v != 3) {
+        if (v < 4) {
+            if (v == 0) {
+                arg0->m_unk10 = 3;
+            }
+        }
+    }
+    return 0;
+}
+
+void S2dMan::playMovie(const char *thePath)
+{
+    return playMovieSized(thePath, 0x200, 0x180);
+}
+
+void S2dMan::playMovieSized(const char *arg1, int arg2, int arg3)
+{
+    RxMpegPlayer *base;
+    char *p;
+
+    base = &D_007B40C0;
+    p = (char *)base->m_unk44;
+    strcpy(p, arg1);
+    func_00181150(base);
+    return (void)func_0018154C(base, p, arg2, arg3);
+}
+
+extern "C" int func_001928B8(S2dMan *self)
+{
+    return func_0018176C(&D_007B40C0);
+}
+
+int S2dMan::startMovie()
+{
+    func_00132744(&m_system->m_scene);
+    return func_00181644(&D_007B40C0);
+}
+
+extern "C" int func_00192904(S2dMan *)
+{
+    return func_0018173C(&D_007B40C0);
+}
+
+int S2dMan::closeMovie()
+{
+    int temp_v0;
+
+    temp_v0 = func_001816B0(&D_007B40C0);
+    if (temp_v0 >= 0) {
+        func_00132784(&m_system->m_scene);
+    }
+    return temp_v0;
+}
+
+extern "C" int func_00192978(S2dMan *arg0, int arg1, int arg2, int arg3)
+{
+    MnuRpk *sub;
+    int idx;
+
+    if (arg1 > 0) {
+        return 0;
+    }
+    sub = &arg0->m_rpk;
+    idx = D_0029BFB0[arg1];
+    sub->m_sprTbl[idx].m_unk58 = arg2;
+    sub->m_sprTbl[idx].m_unk5C = arg3;
+    return 1;
+}
+
+extern "C" int func_001929CC(S2dMan *arg0, int arg1, int arg2, int arg3)
+{
+    MnuRpk *sub;
+    int idx;
+
+    if (arg1 > 0) {
+        return 0;
+    }
+    sub = &arg0->m_rpk;
+    idx = D_0029BFB0[arg1];
+    sub->m_sprTbl[idx].m_basePos[0] = arg2;
+    sub->m_sprTbl[idx].m_basePos[1] = arg3;
+    return 1;
+}
+
+extern "C" int func_00192A20(S2dMan *arg0, int arg1, int arg2)
+{
+    int flag;
+
+    flag = (int) (arg2 == 1);
+    if (arg1 > 0) {
+        return 0;
+    }
+    arg0->m_rpk.m_sprTbl[D_0029BFB0[arg1]].m_vis10 = flag;
+    return 1;
+}
+
+extern "C" int func_00192A70(S2dMan *arg0, int arg1, int arg2)
+{
+    int flag;
+
+    flag = (int) (arg2 == 1);
+    if (arg1 > 0) {
+        return 0;
+    }
+    arg0->m_rpk.m_sprTbl[D_0029BFB0[arg1]].m_vis0C = flag;
+    return 1;
+}
+

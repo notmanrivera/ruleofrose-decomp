@@ -1,4 +1,3 @@
-#include "include_asm.h"
 #include "spr/sprtexture.h"
 #include "mag/magsystem.h"
 #include "bed/bedmemory.h"
@@ -12,12 +11,6 @@ int func_0018C068(MnuRpk *);
 int func_0018C130(MnuRpk *);
 void func_0018C190(MnuRpk *, MnuRpkInitEnt *);
 void func_0018D7EC(MnuRpk *, int, int, int, int *, int *);
-void func_0018F1F4(MnuRpk *, int, int, int, int, int, int *, int *);
-void func_0018F41C(MnuRpk *, int, int);
-int func_001916C4(S2dMes *);
-int func_001916F8(S2dMes *);
-int func_00191718(S2dMes *);
-int func_0019183C(S2dMes *);
 }
 extern "C" {
 int func_00190B60(S2dCineSco *arg0);
@@ -30,36 +23,67 @@ void func_00190D20(S2dCineSco *arg0);
 int func_00190D70(S2dCineSco *arg0);
 int func_00190D90(S2dCineSco *arg0, int arg1);
 int func_00190E98(S2dCineSco *arg0, int arg1);
-int func_00191054(S2dBg *arg0);
-void func_00191098(S2dBg *arg0);
-int func_001910D0(S2dBg *arg0);
-int func_00191124(S2dBg *arg0);
-int func_00191158(S2dBg *arg0);
-int func_00191174(S2dBg *arg0);
-void func_00191248(S2dBg *arg0);
-int func_00191258(S2dBg *arg0);
-int func_00191278(S2dBg *arg0);
-int func_001912A0(S2dBg *arg0);
-int func_001913C4(S2dBg *arg0, int arg1, const char *arg2);
-void func_0019143C(S2dBg *arg0, int arg1, int arg2);
-void func_00191478(S2dBg *arg0, int arg1, int arg2);
-int func_00191588(S2dMes *arg0, DogTexInfo *arg1);
-void func_001915F8(S2dMes *arg0);
-int func_00191638(S2dMes *arg0);
-void func_00191640(S2dMes *arg0);
 }
-extern int D_00299D20;
-extern int D_00299FE0;
-extern int D_00299B70;
-extern int D_00299B80;
-extern char D_0029A180[];
-extern MnuRpkEntry D_00299C60[];
-extern int D_002999D8;
-extern int D_00299B90;
-extern int D_00299990[];
-extern int D_002999B0[];
-extern MnuRpkEntry D_0029A340[];
 extern BedMemory D_006E9800;
+
+// Sprite tables of the menu file: picture cells, key frames, tracks and the
+// sprites they make up (mnu/mnucommon.h).
+int D_00299950[4] = { 0, 0, 0, 0 };
+int D_00299960[4] = { 0, 0, 0, 40 };
+int D_00299970[4] = { 0, 0, 0, 112 };
+int D_00299980[4] = { 0, 0, 0, 128 };
+int D_00299990[4] = { 128, 128, 128, 128 };
+int D_002999A0[4] = { 128, 128, 128, 128 };
+int D_002999B0[4] = { 128, 128, 128, 0 };
+int D_002999C0[4] = { 128, 128, 128, 40 };
+int *D_002999D0 = 0;
+MnuSprCell D_002999D8[] = {
+    { -98, 0x0, 0x0, 0x100, 0x100 },
+    { -98, 0x0, 0x0, 0x2000, 0x400 },
+    { -98, 0x0, 0x0, 0x2000, 0x300 },
+};
+
+MnuSpriteKey D_00299A18[] = {
+    { { 0x5 }, { 0, 0, 0, 0, 0, 0 } },
+    { { 0x1000000 }, { 0, 0, 0, 0, 0, 0 } },
+};
+MnuSpriteKey D_00299A50[] = {
+    { { 0x5 }, { 0, 0, 0, 0, 0, 0 } },
+    { { 0x5 }, { 0, 0, 0, 0, 0, 0 } },
+    { { 0x3000000 }, { 0, 0, 0, 0, 0, 0 } },
+};
+MnuSpriteKey D_00299AA8[] = {
+    { { 0x6 }, { 1, 0, 0, 0, -16, -16 } },
+    { { 0x3000000 }, { 0, 0, 0, 0, 0, 0 } },
+};
+MnuSpriteKey D_00299AE0[] = {
+    { { 0x6 }, { 2, 0, 0, 0, -16, -16 } },
+    { { 0x3000000 }, { 0, 0, 0, 0, 0, 0 } },
+};
+MnuSpriteTrack D_00299B18[] = {
+    { 0, -1, D_00299A18 },
+    { 0, -1, D_00299A50 },
+    { -1, -1, 0 },
+};
+
+MnuSpriteTrack D_00299B40[] = {
+    { 0, -1, D_00299AA8 },
+    { -1, -1, 0 },
+};
+
+MnuSpriteTrack D_00299B58[] = {
+    { 0, -1, D_00299AE0 },
+    { -1, -1, 0 },
+};
+
+int D_00299B70[4] = { 0, 0, 0, 0 };
+int D_00299B80[4] = { 0, 0, 0, 128 };
+MnuRpkInitEnt D_00299B90[] = {
+    { 0, 0, 0, 0, 0, 0, 0, 0, 0, { 0, 0, 480000 }, D_00299B18 },
+    { 1, 0, 0, 0, 0, 1, 0, 0, 0, { 0, 0, 480000 }, D_00299B40 },
+    { 2, 0, 0, 0, 0, 1, 0, 0, 0, { 0, 6400, 480000 }, D_00299B58 },
+    { -1, 0, 0, 0, 0, 1, 0, 1, 0, { 0, 0, 0 }, D_00299B18 },
+};
 
 extern "C" int func_0018F6DC(SprTexture *self, int id)
 {
@@ -652,8 +676,8 @@ extern "C" void func_00190D20(S2dCineSco *arg0)
 
     temp_s0 = &arg0->m_rpk;
     arg0->m_system = MagSystem::m_current_system;
-    temp_s0->m_tbl = &D_002999D8;
-    func_0018C190(temp_s0, (MnuRpkInitEnt *)&D_00299B90);
+    temp_s0->m_tbl = D_002999D8;
+    func_0018C190(temp_s0, D_00299B90);
     temp_s0->m_active = 1;
 }
 
@@ -677,8 +701,8 @@ extern "C" int func_00190D90(S2dCineSco *arg0, int arg1)
         sub->m_sprTbl[2].m_rgba[3] = 0x80;
     } else {
         MnuRpk *sub = &arg0->m_rpk;
-        func_0018D7EC(sub, 1, 1, arg1, &D_00299B70, &D_00299B80);
-        func_0018D7EC(sub, 2, 1, arg1, &D_00299B70, &D_00299B80);
+        func_0018D7EC(sub, 1, 1, arg1, D_00299B70, D_00299B80);
+        func_0018D7EC(sub, 2, 1, arg1, D_00299B70, D_00299B80);
     }
     MnuRpk *sub2 = &arg0->m_rpk;
     sub2->m_sprTbl[1].m_vis0C = 1;
@@ -699,8 +723,8 @@ extern "C" int func_00190E98(S2dCineSco *arg0, int arg1)
         temp_s2->m_sprTbl[1].m_vis10 = 0;
         temp_s2->m_sprTbl[2].m_vis10 = 0;
     } else {
-        func_0018D7EC(temp_s2, 1, 2, arg1, &D_00299B70, &D_00299B80);
-        func_0018D7EC(temp_s2, 2, 2, arg1, &D_00299B70, &D_00299B80);
+        func_0018D7EC(temp_s2, 1, 2, arg1, D_00299B70, D_00299B80);
+        func_0018D7EC(temp_s2, 2, 2, arg1, D_00299B70, D_00299B80);
         int v = 4;
         temp_s2->m_sprTbl[1].m_vis10 = v;
         temp_s2->m_sprTbl[1].m_time = arg1;
@@ -710,326 +734,3 @@ extern "C" int func_00190E98(S2dCineSco *arg0, int arg1)
     return 0;
 }
 
-S2dBg::S2dBg()
-{
-    func_00191054(this);
-}
-
-S2dBg::~S2dBg()
-{
-    func_00191158(this);
-    if (m_open == 1) {
-        func_00191098(this);
-    }
-}
-
-extern "C" int func_00191054(S2dBg *arg0)
-{
-    arg0->m_active = 0;
-    arg0->m_open = 0;
-    arg0->m_loadState = 0;
-    return 0;
-}
-
-extern "C" int func_00191068(S2dBg *arg0, DogTexInfo *arg1)
-{
-    arg0->m_texInfo = arg1;
-    func_00191124(arg0);
-    arg0->m_open = 1;
-    return 1;
-}
-
-extern "C" void func_00191098(S2dBg *arg0)
-{
-    if (arg0->m_open != 0) {
-        func_00191158(arg0);
-        arg0->m_open = 0;
-    }
-}
-
-extern "C" int func_001910D0(S2dBg *arg0)
-{
-    return arg0->m_open;
-}
-
-void S2dBg::live()
-{
-    this->m_frame = (int) (this->m_frame + 1);
-    func_00191174(this);
-}
-
-void S2dBg::render(tag_I3dRenderStage_s *arg1)
-{
-    if (arg1) {
-        MnuRpk *rpk = &this->m_rpk;
-        rpk->m_renderCtx[0] = arg1;
-        func_0018BD94(rpk);
-    }
-}
-
-extern "C" int func_00191124(S2dBg *arg0)
-{
-    if (arg0->m_active == 1) {
-        return -1;
-    }
-    arg0->m_active = 1;
-    arg0->m_unk3C = 0;
-    arg0->m_unk40 = 0;
-    arg0->m_unk44 = 2;
-    arg0->m_state = 0;
-    return 0;
-}
-
-extern "C" int func_00191158(S2dBg *arg0)
-{
-    if (arg0->m_active == 0) {
-        return -1;
-    }
-    arg0->m_active = 0;
-    return 0;
-}
-
-INCLUDE_RODATA("asm/nonmatchings/spr/sprtexture", D_002F7AC0);
-
-INCLUDE_RODATA("asm/nonmatchings/spr/sprtexture", D_002F7AD0);
-
-INCLUDE_RODATA("asm/nonmatchings/spr/sprtexture", D_002F7AF0);
-
-INCLUDE_RODATA("asm/nonmatchings/spr/sprtexture", D_002F7B00);
-
-INCLUDE_RODATA("asm/nonmatchings/spr/sprtexture", D_002F7B10);
-
-INCLUDE_RODATA("asm/nonmatchings/spr/sprtexture", D_002F7B20);
-
-INCLUDE_RODATA("asm/nonmatchings/spr/sprtexture", D_002F7B30);
-
-INCLUDE_RODATA("asm/nonmatchings/spr/sprtexture", D_002F7B40);
-
-INCLUDE_RODATA("asm/nonmatchings/spr/sprtexture", D_002F7B50);
-
-INCLUDE_RODATA("asm/nonmatchings/spr/sprtexture", D_002F7B60);
-
-extern "C" int func_00191174(S2dBg *arg0)
-{
-    int temp_v0;
-    int var_s1 = 0;
-    unsigned int temp_v1;
-
-    if (arg0->m_active == 0) {
-        return -1;
-    }
-    temp_v1 = arg0->m_state;
-    switch (temp_v1) {
-    case 0:
-        arg0->m_state = 3U;
-    case 3:
-        arg0->m_state = 4U;
-        func_00191248(arg0);
-        break;
-    case 4:
-        if (arg0->m_unk3C == 0) {
-            temp_v0 = func_00191278(arg0);
-            switch (temp_v0) {
-            case 0:
-                break;
-            case 1:
-                arg0->m_state = 6U;
-                break;
-            }
-        }
-        func_00191258(arg0);
-        break;
-    case 6:
-        arg0->m_state = 7U;
-    case 1:
-    case 2:
-    case 5:
-    case 7:
-    default:
-        arg0->m_state = 0U;
-        var_s1 = 1;
-        arg0->m_unk40 = 0;
-        break;
-    }
-    return var_s1;
-}
-
-extern "C" void func_00191248(S2dBg *arg0)
-{
-    arg0->m_system = MagSystem::m_current_system;
-}
-
-extern "C" int func_00191258(S2dBg *arg0)
-{
-    func_001912A0(arg0);
-    return 0;
-}
-
-extern "C" int func_00191278(S2dBg *arg0)
-{
-    int v = arg0->m_unk40;
-
-    if (v != 3) {
-        if (v < 4) {
-            if (v == 0) {
-                arg0->m_unk40 = 3;
-            }
-        }
-    }
-    return 0;
-}
-
-extern "C" int func_001912A0(S2dBg *arg0)
-{
-    int i;
-    unsigned int temp_v1;
-    MnuRpk *temp_s1;
-
-    temp_v1 = arg0->m_loadState;
-    switch (temp_v1) {
-    case 0:
-        break;
-    case 1:
-        for (i = 0; i < 7; i++) {
-            D_00299C60[i].m_id = -1;
-        }
-        arg0->m_loadState = 2U;
-        break;
-    case 2:
-        break;
-    case 3:
-    {
-        func_0018BCC0(&arg0->m_rpk, 7);
-        DogTexInfo *val = arg0->m_texInfo;
-        SprTexture *sub = (SprTexture *)&arg0->m_rpk.m_loader;
-        sub->m_texInfo = val;
-        func_0018F808(sub, D_00299C60, "data/mnurpk/s2dgen.rpk", 1);
-        arg0->m_loadState = 4U;
-        break;
-    }
-    case 4:
-        temp_s1 = &arg0->m_rpk;
-        if (func_0018FEBC((SprTexture *)&arg0->m_rpk.m_loader) != 0) {
-            temp_s1->m_tbl = &D_00299D20;
-            func_0018C190(temp_s1, (MnuRpkInitEnt *)&D_00299FE0);
-            temp_s1->m_active = 1;
-            arg0->m_loadState = 5U;
-        }
-        break;
-    case 5:
-    case 6:
-        break;
-    case 7:
-        arg0->m_loadState = 8U;
-    case 8:
-        func_0018C130(&arg0->m_rpk);
-        arg0->m_loadState = 0U;
-        break;
-    default:
-        break;
-    }
-    func_0018C068(&arg0->m_rpk);
-    return 0;
-}
-
-extern "C" int func_001913C4(S2dBg *arg0, int arg1, const char *arg2)
-{
-    if (arg1 >= 7) {
-        return -1;
-    }
-    char *dst = D_0029A180 + arg1 * 0x40;
-    *dst = 0;
-    strcpy(dst, arg2);
-    D_00299C60[arg1].m_id = arg1;
-    D_00299C60[arg1 + 1].m_id = -1;
-    return 0;
-}
-
-extern "C" void func_0019143C(S2dBg *arg0, int arg1, int arg2)
-{
-    func_0018F1F4(&arg0->m_rpk, arg1, 1, arg2, 0, -1, D_002999B0, D_00299990);
-}
-
-extern "C" void func_00191478(S2dBg *arg0, int arg1, int arg2)
-{
-    func_0018F41C(&arg0->m_rpk, arg1, arg2);
-}
-
-S2dMes::S2dMes()
-{
-    m_active = 0;
-    func_0019183C(this);
-    m_open = 0;
-}
-
-S2dMes::~S2dMes()
-{
-    func_001916F8(this);
-    if (m_open == 1) {
-        func_001915F8(this);
-    }
-}
-
-extern "C" int func_00191588(S2dMes *arg0, DogTexInfo *arg1)
-{
-    func_0018BCC0(&arg0->m_rpk, 0x10);
-    ((SprTexture *)&arg0->m_rpk.m_loader)->m_texInfo = arg1;
-    arg0->m_rpk.m_unk00 = 1;
-    func_001916C4(arg0);
-    func_00191640(arg0);
-    arg0->m_open = 1;
-    return 1;
-}
-
-extern "C" void func_001915F8(S2dMes *arg0)
-{
-    if (arg0->m_open != 0) {
-        func_0018C130(&arg0->m_rpk);
-        func_001916F8(arg0);
-        arg0->m_open = 0;
-    }
-}
-
-extern "C" int func_00191638(S2dMes *arg0)
-{
-    return arg0->m_open;
-}
-
-INCLUDE_RODATA("asm/nonmatchings/spr/sprtexture", D_002F7BD8);
-
-INCLUDE_RODATA("asm/nonmatchings/spr/sprtexture", D_002F7BE8);
-
-INCLUDE_RODATA("asm/nonmatchings/spr/sprtexture", D_002F7C00);
-
-INCLUDE_RODATA("asm/nonmatchings/spr/sprtexture", D_002F7C10);
-
-INCLUDE_RODATA("asm/nonmatchings/spr/sprtexture", D_002F7C20);
-
-INCLUDE_RODATA("asm/nonmatchings/spr/sprtexture", D_002F7C30);
-
-INCLUDE_RODATA("asm/nonmatchings/spr/sprtexture", D_002F7C40);
-
-extern "C" void func_00191640(S2dMes *arg0)
-{
-    SprTexture *temp_s0;
-
-    temp_s0 = (SprTexture *)&arg0->m_rpk.m_loader;
-    func_0018F744(temp_s0, D_0029A340, "data/mnurpk/s2dman.rpk");
-    do {
-
-    } while (func_0018FEBC(temp_s0) == 0);
-}
-
-void S2dMes::live()
-{
-    func_00191718(this);
-}
-
-void S2dMes::render(tag_I3dRenderStage_s *arg1)
-{
-    if (arg1) {
-        MnuRpk *rpk = &this->m_rpk;
-        rpk->m_renderCtx[0] = arg1;
-        func_0018BD94(rpk);
-    }
-}

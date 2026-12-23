@@ -407,6 +407,8 @@ def parse_decls(u, scope):
         c_linkage = 'extern "C"' in pre or scope == "externC"
         d.key = d.name if c_linkage else f"{d.name} C++({','.join(params)})"
         return [d]
+    while re.search(r"\{[^{}]*\}", rest):     # an initializer's names are not declarators
+        rest = re.sub(r"\{[^{}]*\}", "0", rest)
     declarators = [(m.group(0), _split_top(rest)[0])]
     for x in _split_top(rest)[1:]:
         dm = re.match(r"\s*[*&\s]*(\w+)(.*)$", x)

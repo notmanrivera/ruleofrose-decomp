@@ -3,19 +3,11 @@
 #ifndef SPR_SPRTEXTURE_H
 #define SPR_SPRTEXTURE_H
 
-// This partial translation unit uses the vtables/RTTI kept in asm/inline
-// and asm/data/vtbl, including their original interleaved rodata strings.
-#ifdef TARGET_PS2
-#pragma interface
-#endif
-
 #include "ror.h"
 #include "mnu/mnucommon.h"
 #include "spr/sprloader.h"
 #include "bed/bedpfh.h"
-#define MAGLIFE_EXTERNAL_RTTI
 #include "mag/maglife.h"
-#undef MAGLIFE_EXTERNAL_RTTI
 
 struct tag_I3dTexInfo_s;
 class BedPfh;

@@ -222,6 +222,10 @@ def rules_check_counts_conflicting_declarations():
     good = ('extern "C" int func_00100000(struct MagScene *, int count);\nextern "C" void func_00100008(int x);\n'
             "extern int D_00200000[];\nint func_00100010(int);\n")
     assert not rc.scan_text(good, dict(others, **{"src/c.cpp": "int func_00100010(float);\n"}))[1]
+    # the symbols inside a table's initializer are not declared by it
+    table = ("extern char D_00200010[7][0x40];\n"
+             'Entry D_00200020[] = {\n    { 0, D_00200010[0], "a" },\n    { 1, D_00200010[1], "b" },\n};\n')
+    assert not rc.scan_text(table, {})[1], rc.scan_text(table, {})[1]
     # nothing to go by: two files disagree, both count
     assert len(rc.scan_text('extern "C" int func_00100020(int);', {"src/c.cpp": 'extern "C" int func_00100020(char *);'})[1]) == 1
     # a matched definition is right; one in NON_MATCHING is not a definition

@@ -1,0 +1,898 @@
+// S2dMes: the icons, buttons and map names drawn over the game's messages
+// ("data/mnurpk/s2dman.rpk").
+#include "spr/sprtexture.h"
+#include "mag/magsystem.h"
+#include "bed/bedmemory.h"
+#include "bed/bedpfh.h"
+#include "dog/dogtexinfo.h"
+#include "sdk/string.h"
+#include "unk/mnuBase.h"
+#include "dog/dogcamera.h"
+#include "sdk/stdlib.h"
+#include "sdk/stddef.h"
+#include "game/gamman.h"
+#include "game/gamstat.h"
+#include "unk/0018BD94.h"
+#include "snd/rxmpeg.h"
+#include "game/gamtrg.h"
+#include "unk/00106658.h"
+#include "unk/WrdSrv.h"
+#include "mw/i3d.h"
+#include "mw/i3dbuild.h"
+extern "C" {
+int func_0018BCC0(MnuRpk *, int);
+int func_0018BD94(MnuRpk *);
+int func_0018C068(MnuRpk *);
+int func_0018C130(MnuRpk *);
+void func_0018C190(MnuRpk *, MnuRpkInitEnt *);
+void func_0018D7EC(MnuRpk *, int, int, int, int *, int *);
+int func_001916C4(S2dMes *);
+int func_001916F8(S2dMes *);
+int func_00191718(S2dMes *);
+int func_0019183C(S2dMes *);
+int func_00191588(S2dMes *arg0, DogTexInfo *arg1);
+void func_001915F8(S2dMes *arg0);
+int func_00191638(S2dMes *arg0);
+void func_00191640(S2dMes *arg0);
+}
+extern int D_00299990[];
+extern int D_002999B0[];
+
+inline void *operator new(size_t, void *p) { return p; }
+
+struct S2dMesBuf : public S2dMes {
+    char m_text[0x200];
+};
+STATIC_ASSERT(sizeof(S2dMesBuf) == 0xB50, S2dMesBuf_size);
+
+extern "C" int func_00191938(S2dMes *);
+extern "C" int func_001918C8(S2dMes *);
+extern "C" int func_001918A8(S2dMes *);
+extern "C" void func_00191844(S2dMes *);
+
+// Sprite tables of the menu file: picture cells, key frames, tracks and the
+// sprites they make up (mnu/mnucommon.h).
+MnuRpkEntry D_0029A340[] = {
+    { 1, "wait.tm2", "smic01_tcc", 0, 1, 0 },
+    { 2, "wait2.tm2", "smic02_tcc", 0, 1, 0 },
+    { -1, "", "", 0, 0, 0 },
+};
+
+MnuSprCell D_0029A388[] = {
+    { -1, 0x0, 0x0, 0x100, 0x100 },
+    { 1, 0x0, 0x0, 0x200, 0x200 },
+    { 1, 0x200, 0x0, 0x200, 0x200 },
+    { 1, 0x400, 0x0, 0x200, 0x200 },
+    { 1, 0x600, 0x0, 0x200, 0x200 },
+    { 1, 0x0, 0x200, 0x200, 0x200 },
+    { 1, 0x200, 0x200, 0x200, 0x200 },
+    { 1, 0x400, 0x200, 0x200, 0x200 },
+    { 1, 0x600, 0x200, 0x200, 0x200 },
+    { 1, 0x0, 0x0, 0x200, 0x200 },
+    { 1, 0x200, 0x0, 0x200, 0x200 },
+    { 1, 0x400, 0x0, 0x200, 0x200 },
+    { 1, 0x600, 0x0, 0x200, 0x200 },
+    { 1, 0x0, 0x200, 0x200, 0x200 },
+    { 1, 0x200, 0x200, 0x200, 0x200 },
+    { 1, 0x400, 0x200, 0x200, 0x200 },
+    { 1, 0x600, 0x200, 0x200, 0x200 },
+    { 1, 0x0, 0x0, 0x200, 0x200 },
+    { 1, 0x200, 0x0, 0x200, 0x200 },
+    { 1, 0x400, 0x0, 0x200, 0x200 },
+    { 1, 0x600, 0x0, 0x200, 0x200 },
+    { 1, 0x0, 0x200, 0x200, 0x200 },
+    { 1, 0x200, 0x200, 0x200, 0x200 },
+    { 1, 0x400, 0x200, 0x200, 0x200 },
+    { 1, 0x600, 0x200, 0x200, 0x200 },
+    { 1, 0xC80, 0x0, 0x1380, 0x1000 },
+    { 1, 0xC80, 0x1000, 0x1380, 0x1000 },
+    { 1, 0xC80, 0x0, 0xC80, 0xA00 },
+    { 1, 0x0, 0x1E00, 0xC80, 0x200 },
+    { 1, 0x0, 0x0, 0x200, 0x200 },
+    { 1, 0x200, 0x0, 0x200, 0x200 },
+    { 1, 0x400, 0x0, 0x200, 0x200 },
+    { 1, 0x600, 0x0, 0x200, 0x200 },
+    { 1, 0x0, 0x200, 0x200, 0x200 },
+    { 1, 0x200, 0x200, 0x200, 0x200 },
+    { 1, 0x400, 0x200, 0x200, 0x200 },
+    { 1, 0x600, 0x200, 0x200, 0x200 },
+    { 1, 0x0, 0x400, 0x200, 0x200 },
+    { 1, 0x200, 0x400, 0x200, 0x200 },
+    { 1, 0x400, 0x400, 0x200, 0x200 },
+    { 1, 0x600, 0x400, 0x200, 0x200 },
+    { 1, 0x0, 0x600, 0x200, 0x200 },
+    { 1, 0x200, 0x600, 0x200, 0x200 },
+    { 1, 0x400, 0x600, 0x200, 0x200 },
+    { 1, 0x600, 0x600, 0x200, 0x200 },
+    { 1, 0x0, 0x800, 0x200, 0x200 },
+    { 1, 0x200, 0x800, 0x200, 0x200 },
+    { 1, 0x400, 0x800, 0x200, 0x200 },
+    { 1, 0x600, 0x800, 0x200, 0x200 },
+    { 1, 0x0, 0xA00, 0x200, 0x200 },
+    { 1, 0x200, 0xA00, 0x200, 0x200 },
+    { 1, 0x400, 0xA00, 0x200, 0x200 },
+    { 1, 0x600, 0xA00, 0x200, 0x200 },
+    { 1, 0x0, 0xC00, 0x200, 0x200 },
+    { 1, 0x200, 0xC00, 0x200, 0x200 },
+    { 1, 0x400, 0xC00, 0x200, 0x200 },
+    { 1, 0x600, 0xC00, 0x200, 0x200 },
+    { 1, 0x0, 0xE00, 0x200, 0x200 },
+    { 1, 0x200, 0xE00, 0x200, 0x200 },
+    { 1, 0x400, 0xE00, 0x200, 0x200 },
+    { 1, 0x600, 0xE00, 0x200, 0x200 },
+    { 1, 0x0, 0x1000, 0x200, 0x200 },
+    { 1, 0x200, 0x1000, 0x200, 0x200 },
+    { 1, 0x400, 0x1000, 0x200, 0x200 },
+    { 1, 0x600, 0x1000, 0x200, 0x200 },
+    { 1, 0x0, 0x1220, 0x200, 0x200 },
+    { 1, 0x200, 0x1220, 0x200, 0x200 },
+    { 1, 0x400, 0x1220, 0x200, 0x200 },
+    { 1, 0x600, 0x1220, 0x200, 0x200 },
+    { 2, 0x180, 0x0, 0x180, 0x180 },
+    { 2, 0x480, 0x0, 0x180, 0x180 },
+    { 2, 0x300, 0x0, 0x180, 0x180 },
+    { 2, 0x0, 0x0, 0x180, 0x180 },
+    { 2, 0x2A0, 0x180, 0x200, 0x180 },
+    { 2, 0x0, 0x180, 0x200, 0x180 },
+    { 2, 0x0, 0x310, 0x1E0, 0x180 },
+    { 2, 0x3B0, 0x310, 0x1E0, 0x180 },
+    { 2, 0x1D0, 0x310, 0x1E0, 0x180 },
+    { 2, 0x560, 0x310, 0x1E0, 0x180 },
+};
+
+MnuSpriteKey D_0029A9B8[] = {
+    { { 0x5 }, { -1, 0, 0, 0, 0, 0 } },
+    { { 0x1000000 }, { 0, 0, 0, 0, 0, 0 } },
+};
+MnuSpriteKey D_0029A9F0[] = {
+    { { 0x5 }, { -1, 0, 0, 0, 0, 0 } },
+    { { 0x5 }, { -1, 0, 0, 0, 0, 0 } },
+    { { 0x3000000 }, { 0, 0, 0, 0, 0, 0 } },
+};
+MnuSpriteKey D_0029AA48[] = {
+    { { 0x3 }, { 1, -48, -128, 0, -16, -16 } },
+    { { 0x3 }, { 2, -48, -128, 0, -16, -16 } },
+    { { 0x3 }, { 3, -48, -128, 0, -16, -16 } },
+    { { 0x3 }, { 4, -48, -128, 0, -16, -16 } },
+    { { 0x3 }, { 5, -48, -128, 0, -16, -16 } },
+    { { 0x3 }, { 6, -48, -128, 0, -16, -16 } },
+    { { 0x3 }, { 7, -48, -128, 0, -16, -16 } },
+    { { 0x3 }, { 8, -48, -128, 0, -16, -16 } },
+    { { 0x3000000 }, { 0, 0, 0, 0, 0, 0 } },
+};
+MnuSpriteKey D_0029AB48[] = {
+    { { 0x3 }, { 9, -48, -128, 0, -16, -16 } },
+    { { 0x3 }, { 10, -48, -128, 0, -16, -16 } },
+    { { 0x3 }, { 11, -48, -128, 0, -16, -16 } },
+    { { 0x3 }, { 12, -48, -128, 0, -16, -16 } },
+    { { 0x3 }, { 13, -48, -128, 0, -16, -16 } },
+    { { 0x3 }, { 14, -48, -128, 0, -16, -16 } },
+    { { 0x3 }, { 15, -48, -128, 0, -16, -16 } },
+    { { 0x3 }, { 16, -48, -128, 0, -16, -16 } },
+    { { 0x3000000 }, { 0, 0, 0, 0, 0, 0 } },
+};
+MnuSpriteKey D_0029AC48[] = {
+    { { 0x3 }, { 17, -48, -128, 0, -16, -16 } },
+    { { 0x3 }, { 18, -48, -128, 0, -16, -16 } },
+    { { 0x3 }, { 19, -48, -128, 0, -16, -16 } },
+    { { 0x3 }, { 20, -48, -128, 0, -16, -16 } },
+    { { 0x3 }, { 21, -48, -128, 0, -16, -16 } },
+    { { 0x3 }, { 22, -48, -128, 0, -16, -16 } },
+    { { 0x3 }, { 23, -48, -128, 0, -16, -16 } },
+    { { 0x3 }, { 24, -48, -128, 0, -16, -16 } },
+    { { 0x3000000 }, { 0, 0, 0, 0, 0, 0 } },
+};
+MnuSpriteKey D_0029AD48[] = {
+    { { 0x6 }, { 25, 0, 0, 0, 0, 0 } },
+    { { 0x3000000 }, { 0, 0, 0, 0, 0, 0 } },
+};
+MnuSpriteKey D_0029AD80[] = {
+    { { 0x6 }, { 25, 0, 0, 0, -16, -16 } },
+    { { 0x3000000 }, { 0, 0, 0, 0, 0, 0 } },
+};
+MnuSpriteKey D_0029ADB8[] = {
+    { { 0x6 }, { 26, 0, 0, 0, -16, -16 } },
+    { { 0x3000000 }, { 0, 0, 0, 0, 0, 0 } },
+};
+MnuSpriteKey D_0029ADF0[] = {
+    { { 0x6 }, { 27, 0, 0, 0, -16, -16 } },
+    { { 0x3000000 }, { 0, 0, 0, 0, 0, 0 } },
+};
+MnuSpriteKey D_0029AE28[] = {
+    { { 0x6 }, { 28, 0, 0, 0, -16, -16 } },
+    { { 0x3000000 }, { 0, 0, 0, 0, 0, 0 } },
+};
+MnuSpriteKey D_0029AE60[] = {
+    { { 0x3 }, { 29, -48, -128, 0, -16, -16 } },
+    { { 0x3 }, { 30, -48, -128, 0, -16, -16 } },
+    { { 0x3 }, { 31, -48, -128, 0, -16, -16 } },
+    { { 0x3 }, { 32, -48, -128, 0, -16, -16 } },
+    { { 0x3 }, { 33, -48, -128, 0, -16, -16 } },
+    { { 0x3 }, { 34, -48, -128, 0, -16, -16 } },
+    { { 0x3 }, { 35, -48, -128, 0, -16, -16 } },
+    { { 0x3 }, { 36, -48, -128, 0, -16, -16 } },
+    { { 0x3000000 }, { 0, 0, 0, 0, 0, 0 } },
+};
+MnuSpriteKey D_0029AF60[] = {
+    { { 0x3 }, { 37, -48, -128, 0, -16, -16 } },
+    { { 0x3 }, { 38, -48, -128, 0, -16, -16 } },
+    { { 0x3 }, { 39, -48, -128, 0, -16, -16 } },
+    { { 0x3 }, { 40, -48, -128, 0, -16, -16 } },
+    { { 0x3 }, { 41, -48, -128, 0, -16, -16 } },
+    { { 0x3 }, { 42, -48, -128, 0, -16, -16 } },
+    { { 0x3 }, { 43, -48, -128, 0, -16, -16 } },
+    { { 0x3 }, { 44, -48, -128, 0, -16, -16 } },
+    { { 0x3000000 }, { 0, 0, 0, 0, 0, 0 } },
+};
+MnuSpriteKey D_0029B060[] = {
+    { { 0x3 }, { 45, -48, -128, 0, -16, -16 } },
+    { { 0x3 }, { 46, -48, -128, 0, -16, -16 } },
+    { { 0x3 }, { 47, -48, -128, 0, -16, -16 } },
+    { { 0x3 }, { 48, -48, -128, 0, -16, -16 } },
+    { { 0x3 }, { 49, -48, -128, 0, -16, -16 } },
+    { { 0x3 }, { 50, -48, -128, 0, -16, -16 } },
+    { { 0x3 }, { 51, -48, -128, 0, -16, -16 } },
+    { { 0x3 }, { 52, -48, -128, 0, -16, -16 } },
+    { { 0x3000000 }, { 0, 0, 0, 0, 0, 0 } },
+};
+MnuSpriteKey D_0029B160[] = {
+    { { 0x3 }, { 53, -48, -128, 0, -16, -16 } },
+    { { 0x3 }, { 54, -48, -128, 0, -16, -16 } },
+    { { 0x3 }, { 55, -48, -128, 0, -16, -16 } },
+    { { 0x3 }, { 56, -48, -128, 0, -16, -16 } },
+    { { 0x3 }, { 57, -48, -128, 0, -16, -16 } },
+    { { 0x3 }, { 58, -48, -128, 0, -16, -16 } },
+    { { 0x3 }, { 59, -48, -128, 0, -16, -16 } },
+    { { 0x3 }, { 60, -48, -128, 0, -16, -16 } },
+    { { 0x3000000 }, { 0, 0, 0, 0, 0, 0 } },
+};
+MnuSpriteKey D_0029B260[] = {
+    { { 0x3 }, { 61, -48, -128, 0, -16, -16 } },
+    { { 0x3 }, { 62, -48, -128, 0, -16, -16 } },
+    { { 0x3 }, { 63, -48, -128, 0, -16, -16 } },
+    { { 0x3 }, { 64, -48, -128, 0, -16, -16 } },
+    { { 0x3 }, { 65, -48, -128, 0, -16, -16 } },
+    { { 0x3 }, { 66, -48, -128, 0, -16, -16 } },
+    { { 0x3 }, { 67, -48, -128, 0, -16, -16 } },
+    { { 0x3 }, { 68, -48, -128, 0, -16, -16 } },
+    { { 0x3000000 }, { 0, 0, 0, 0, 0, 0 } },
+};
+MnuSpriteKey D_0029B360[] = {
+    { { 0x5 }, { 69, 0, 0, 0, -16, -16 } },
+    { { 0x3000000 }, { 0, 0, 0, 0, 0, 0 } },
+};
+MnuSpriteKey D_0029B398[] = {
+    { { 0x5 }, { 70, 0, 0, 0, -16, -16 } },
+    { { 0x3000000 }, { 0, 0, 0, 0, 0, 0 } },
+};
+MnuSpriteKey D_0029B3D0[] = {
+    { { 0x5 }, { 71, 0, 0, 0, -16, -16 } },
+    { { 0x3000000 }, { 0, 0, 0, 0, 0, 0 } },
+};
+MnuSpriteKey D_0029B408[] = {
+    { { 0x5 }, { 72, 0, 0, 0, -16, -16 } },
+    { { 0x3000000 }, { 0, 0, 0, 0, 0, 0 } },
+};
+MnuSpriteKey D_0029B440[] = {
+    { { 0x5 }, { 73, 0, 0, 0, 0, 0 } },
+    { { 0x3000000 }, { 0, 0, 0, 0, 0, 0 } },
+};
+MnuSpriteKey D_0029B478[] = {
+    { { 0x5 }, { 74, 0, 0, 0, 0, 0 } },
+    { { 0x3000000 }, { 0, 0, 0, 0, 0, 0 } },
+};
+MnuSpriteKey D_0029B4B0[] = {
+    { { 0x5 }, { 75, 0, 0, 0, -16, -16 } },
+    { { 0x3000000 }, { 0, 0, 0, 0, 0, 0 } },
+};
+MnuSpriteKey D_0029B4E8[] = {
+    { { 0x5 }, { 76, 0, 0, 0, -16, -16 } },
+    { { 0x3000000 }, { 0, 0, 0, 0, 0, 0 } },
+};
+MnuSpriteKey D_0029B520[] = {
+    { { 0x5 }, { 77, 0, 0, 0, -16, -16 } },
+    { { 0x3000000 }, { 0, 0, 0, 0, 0, 0 } },
+};
+MnuSpriteKey D_0029B558[] = {
+    { { 0x5 }, { 78, 0, 0, 0, -16, -16 } },
+    { { 0x3000000 }, { 0, 0, 0, 0, 0, 0 } },
+};
+MnuSpriteTrack D_0029B590[] = {
+    { 0, -1, D_0029A9B8 },
+    { 0, -1, D_0029A9F0 },
+    { -1, -1, 0 },
+};
+
+MnuSpriteTrack D_0029B5B8[] = {
+    { 0, -1, D_0029AE60 },
+    { 0, -1, D_0029AF60 },
+    { 0, -1, D_0029B060 },
+    { 0, -1, D_0029B160 },
+    { 0, -1, D_0029B260 },
+    { -1, -1, 0 },
+};
+
+MnuSpriteTrack D_0029B600[] = {
+    { 0, -1, D_0029AE60 },
+    { 0, -1, D_0029AF60 },
+    { 0, -1, D_0029B060 },
+    { 0, -1, D_0029B160 },
+    { 0, -1, D_0029B260 },
+    { -1, -1, 0 },
+};
+
+MnuSpriteTrack D_0029B648[] = {
+    { 0, -1, D_0029AE60 },
+    { 0, -1, D_0029AF60 },
+    { 0, -1, D_0029B060 },
+    { 0, -1, D_0029B160 },
+    { 0, -1, D_0029B260 },
+    { -1, -1, 0 },
+};
+
+MnuSpriteTrack D_0029B690[] = {
+    { 0, -1, D_0029AD48 },
+    { 0, -1, D_0029AD80 },
+    { 0, -1, D_0029ADB8 },
+    { 0, -1, D_0029ADF0 },
+    { -1, -1, 0 },
+};
+
+MnuSpriteTrack D_0029B6D0[] = {
+    { 0, -1, D_0029AE28 },
+    { -1, -1, 0 },
+};
+
+MnuSpriteTrack D_0029B6E8[] = {
+    { 0, -1, D_0029B360 },
+    { -1, -1, 0 },
+};
+
+MnuSpriteTrack D_0029B700[] = {
+    { 0, -1, D_0029B398 },
+    { -1, -1, 0 },
+};
+
+MnuSpriteTrack D_0029B718[] = {
+    { 0, -1, D_0029B3D0 },
+    { -1, -1, 0 },
+};
+
+MnuSpriteTrack D_0029B730[] = {
+    { 0, -1, D_0029B408 },
+    { -1, -1, 0 },
+};
+
+MnuSpriteTrack D_0029B748[] = {
+    { 0, -1, D_0029B440 },
+    { -1, -1, 0 },
+};
+
+MnuSpriteTrack D_0029B760[] = {
+    { 0, -1, D_0029B478 },
+    { -1, -1, 0 },
+};
+
+MnuSpriteTrack D_0029B778[] = {
+    { 0, -1, D_0029B4B0 },
+    { -1, -1, 0 },
+};
+
+MnuSpriteTrack D_0029B790[] = {
+    { 0, -1, D_0029B4E8 },
+    { -1, -1, 0 },
+};
+
+MnuSpriteTrack D_0029B7A8[] = {
+    { 0, -1, D_0029B520 },
+    { -1, -1, 0 },
+};
+
+MnuSpriteTrack D_0029B7C0[] = {
+    { 0, -1, D_0029B558 },
+    { -1, -1, 0 },
+};
+
+int D_0029B7D8[4] = { 255, 0, 0, 0 };
+int D_0029B7E8[4] = { 255, 0, 0, 128 };
+MnuRpkInitEnt D_0029B7F8[] = {
+    { 0, 0, 0, 0, 0, 0, 0, 0, 0, { 0, 0, 524288 }, D_0029B590 },
+    { 1, 0, 0, 0, 0, 1, 0, 0, 0, { 0, 0, 524288 }, D_0029B690 },
+    { 2, 0, 0, 0, 0, 1, 0, 0, 0, { 0, 0, 524288 }, D_0029B6D0 },
+    { 3, 0, 0, 0, 0, 1, 0, 0, 0, { 0, 0, 524288 }, D_0029B5B8 },
+    { 4, 0, 0, 0, 0, 1, 0, 0, 0, { 0, 0, 524288 }, D_0029B600 },
+    { 5, 0, 0, 0, 0, 1, 0, 0, 0, { 0, 0, 524288 }, D_0029B648 },
+    { 6, 0, 0, 0, 0, 1, 0, 0, 0, { 0, 0, 524288 }, D_0029B6E8 },
+    { 7, 0, 0, 0, 0, 1, 0, 0, 0, { 0, 0, 524288 }, D_0029B700 },
+    { 8, 0, 0, 0, 0, 1, 0, 0, 0, { 0, 0, 524288 }, D_0029B718 },
+    { 9, 0, 0, 0, 0, 1, 0, 0, 0, { 0, 0, 524288 }, D_0029B730 },
+    { 10, 0, 0, 0, 0, 1, 0, 0, 0, { 0, 0, 524288 }, D_0029B748 },
+    { 11, 0, 0, 0, 0, 1, 0, 0, 0, { 0, 0, 524288 }, D_0029B760 },
+    { 12, 0, 0, 0, 0, 1, 0, 0, 0, { 0, 0, 524288 }, D_0029B778 },
+    { 13, 0, 0, 0, 0, 1, 0, 0, 0, { 0, 0, 524288 }, D_0029B790 },
+    { 14, 0, 0, 0, 0, 1, 0, 0, 0, { 0, 0, 524288 }, D_0029B7A8 },
+    { 15, 0, 0, 0, 0, 1, 0, 0, 0, { 0, 0, 524288 }, D_0029B7C0 },
+    { -1, 0, 0, 0, 0, 1, 0, 1, 0, { 0, 0, 0 }, D_0029B590 },
+};
+
+int D_0029BB70[14] = { 3, 4, 5, 1, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15 };
+int D_0029BBA8[14] = { 0 };
+int D_0029BBE0[14] = { 0 };
+int D_0029BC18[14] = { 0 };
+int D_0029BC50[14] = { 0 };
+int D_0029BC88[14] = { 0 };
+int D_0029BCC0[14] = { 0 };
+
+S2dMes::S2dMes()
+{
+    m_active = 0;
+    func_0019183C(this);
+    m_open = 0;
+}
+
+S2dMes::~S2dMes()
+{
+    func_001916F8(this);
+    if (m_open == 1) {
+        func_001915F8(this);
+    }
+}
+
+extern "C" int func_00191588(S2dMes *arg0, DogTexInfo *arg1)
+{
+    func_0018BCC0(&arg0->m_rpk, 0x10);
+    ((SprTexture *)&arg0->m_rpk.m_loader)->m_texInfo = arg1;
+    arg0->m_rpk.m_unk00 = 1;
+    func_001916C4(arg0);
+    func_00191640(arg0);
+    arg0->m_open = 1;
+    return 1;
+}
+
+extern "C" void func_001915F8(S2dMes *arg0)
+{
+    if (arg0->m_open != 0) {
+        func_0018C130(&arg0->m_rpk);
+        func_001916F8(arg0);
+        arg0->m_open = 0;
+    }
+}
+
+extern "C" int func_00191638(S2dMes *arg0)
+{
+    return arg0->m_open;
+}
+
+extern "C" void func_00191640(S2dMes *arg0)
+{
+    SprTexture *temp_s0;
+
+    temp_s0 = (SprTexture *)&arg0->m_rpk.m_loader;
+    func_0018F744(temp_s0, D_0029A340, "data/mnurpk/s2dman.rpk");
+    do {
+
+    } while (func_0018FEBC(temp_s0) == 0);
+}
+
+void S2dMes::live()
+{
+    func_00191718(this);
+}
+
+void S2dMes::render(tag_I3dRenderStage_s *arg1)
+{
+    if (arg1) {
+        MnuRpk *rpk = &this->m_rpk;
+        rpk->m_renderCtx[0] = arg1;
+        func_0018BD94(rpk);
+    }
+}
+
+extern "C" int func_001916C4(S2dMes *arg0)
+{
+    if (arg0->m_active == 1) {
+        return -1;
+    }
+    arg0->m_active = 1;
+    arg0->m_unk3C = 0;
+    arg0->m_unk40 = 0;
+    arg0->m_unk44 = 2;
+    arg0->m_state = 0;
+    return 0;
+}
+
+extern "C" int func_001916F8(S2dMes *arg0)
+{
+    if (arg0->m_active == 0) {
+        return -1;
+    }
+    arg0->m_active = 0;
+    arg0->m_unk93C = 0;
+    return 0;
+}
+
+extern "C" int func_00191718(S2dMes *arg0)
+{
+    int temp_s1;
+    int temp_v0;
+    int temp_v0_2;
+    int var_s2 = 0;
+    unsigned int temp_v1;
+
+    if (arg0->m_active == 0) {
+        return -1;
+    }
+    temp_v1 = arg0->m_state;
+    switch (temp_v1) {
+    case 0:
+        arg0->m_state = 3U;
+    case 3:
+        arg0->m_state = 4U;
+        func_00191844(arg0);
+        break;
+    case 4:
+        temp_s1 = arg0->m_unk3C;
+        switch (temp_s1) {
+        case 0:
+            temp_v0 = func_001918C8(arg0);
+            switch (temp_v0) {
+            case 0:
+                break;
+            case 0x1:
+                arg0->m_unk3C = temp_v0;
+                break;
+            case 0x3E7:
+                arg0->m_state = 6U;
+                break;
+            }
+            break;
+        case 1:
+            temp_v0_2 = func_00191938(arg0);
+            if ((temp_v0_2 != 0) && (temp_v0_2 == temp_s1)) {
+                arg0->m_unk3C = 0;
+            }
+            break;
+        }
+        func_001918A8(arg0);
+        break;
+    case 6:
+        arg0->m_state = 7U;
+    case 1:
+    case 2:
+    case 5:
+    case 7:
+    default:
+        arg0->m_state = 0U;
+        var_s2 = 1;
+        arg0->m_unk40 = 0;
+        break;
+    }
+    return var_s2;
+}
+
+extern "C" int func_0019183C(S2dMes *)
+{
+    return 0;
+}
+
+extern "C" void func_00191844(S2dMes *arg0)
+{
+    MnuRpk *rpk;
+
+    rpk = &arg0->m_rpk;
+    arg0->m_system = MagSystem::m_current_system;
+    rpk->m_tbl = D_0029A388;
+    func_0018C190(rpk, D_0029B7F8);
+    rpk->m_active = 1;
+    arg0->m_unk94C = 0x1E;
+}
+
+extern "C" int func_001918A8(S2dMes *arg0)
+{
+    func_0018C068(&arg0->m_rpk);
+    return 0;
+}
+
+extern "C" int func_001918C8(S2dMes *arg0)
+{
+    int temp_v1;
+    int var_a2;
+
+    temp_v1 = arg0->m_unk40;
+    var_a2 = 0;
+    switch (temp_v1) {
+    case 0:
+        arg0->m_unk40 = 6;
+        arg0->m_unk944 = 0;
+    case 6:
+        if (arg0->m_unk944 == 1) {
+            arg0->m_unk40 = 0xE;
+        }
+        break;
+    case 0xE:
+        arg0->m_unk40 = 0;
+        var_a2 = 1;
+        break;
+    }
+    return var_a2;
+}
+
+extern "C" int func_00191938(S2dMes *arg0)
+{
+    S2dMesBuf *mes = static_cast<S2dMesBuf *>(arg0);
+    int ret = 0;
+
+    switch (mes->m_unk40) {
+    case 0: {
+        mes->m_unk40 = 6;
+        mes->m_text[0] = 0;
+        const char *name = 0;
+        WrdRoom *info = func_0017EA44(&D_00298EE0, mes->m_unk93C);
+        if (info != 0) {
+            name = info->m_strings[2];
+        }
+        if (name != 0) {
+            strcpy(mes->m_text, name);
+        }
+        int win = func_00134730(&mes->m_system->m_scene, 0x200, 0x100, 0, -1);
+        mes->m_unk948 = win;
+        int w = func_0013555C(&mes->m_system->m_scene, win, mes->m_text);
+        int x = 0x100 - w / 2;
+        func_00135594(&mes->m_system->m_scene, mes->m_unk948);
+        mes->m_system->func_00118980(mes->m_unk948, x, 0x168, 0xFFFF, 0x200, 0x100);
+        func_001351B0(&mes->m_system->m_scene, mes->m_unk948, 0);
+        mes->m_system->func_001189BC(mes->m_unk948, 0, 0, (int)mes->m_text, 0);
+        func_00135088(&mes->m_system->m_scene, mes->m_unk948, mes->m_unk94C, 0, 0x80);
+        MnuRpk *rpk = &mes->m_rpk;
+        rpk->m_sprTbl[2].m_basePos[0] = 0x9C0;
+        rpk->m_sprTbl[2].m_basePos[1] = 0x17C0;
+        func_0018F338(rpk, 2, mes->m_unk94C, D_002999B0, D_00299990);
+        break;
+    }
+    case 6:
+        if (mes->m_unk944 != 1) {
+            mes->m_unk40 = 0xF;
+        }
+        break;
+    case 15:
+        mes->m_unk940 = 0;
+        func_0018F520(&mes->m_rpk, 2, mes->m_unk94C, D_002999B0, D_00299990);
+        func_0013511C(&mes->m_system->m_scene, mes->m_unk948, mes->m_unk94C, 0, 0x80);
+        mes->m_unk40 = 0xE;
+        break;
+    case 14:
+        mes->m_unk940++;
+        if (mes->m_unk940 > mes->m_unk94C) {
+            ret = 1;
+            func_001348B0(&mes->m_system->m_scene, mes->m_unk948);
+            mes->m_unk40 = 0;
+        }
+        break;
+    }
+    return ret;
+}
+
+extern "C" int func_00191BA8(S2dMes *arg0, int arg1, int arg2, int arg3)
+{
+    MnuRpk *sub;
+    int idx;
+
+    if (arg1 >= 0xE) {
+        return 0;
+    }
+    sub = &arg0->m_rpk;
+    idx = D_0029BB70[arg1];
+    sub->m_sprTbl[idx].m_unk58 = arg2;
+    sub->m_sprTbl[idx].m_unk5C = arg3;
+    return 1;
+}
+
+extern "C" int func_00191C00(S2dMes *arg0, int arg1, int arg2, int arg3, int arg4)
+{
+    MnuRpk *sub;
+    int idx;
+
+    if (arg1 >= 0xE) {
+        return 0;
+    }
+    sub = &arg0->m_rpk;
+    idx = D_0029BB70[arg1];
+    sub->m_sprTbl[idx].m_unk58 = arg2;
+    sub->m_sprTbl[idx].m_unk5C = arg3;
+    sub->m_sprTbl[idx].m_unk60 = arg4;
+    return 1;
+}
+
+extern "C" int func_00191C64(S2dMes *arg0, int arg1, int arg2, int arg3)
+{
+    MnuRpk *sub;
+    int idx;
+
+    if (arg1 >= 0xE) {
+        return 0;
+    }
+    sub = &arg0->m_rpk;
+    idx = D_0029BB70[arg1];
+    sub->m_sprTbl[idx].m_basePos[0] = arg2;
+    sub->m_sprTbl[idx].m_basePos[1] = arg3;
+    return 1;
+}
+
+extern "C" int func_00191CBC(S2dMes *arg0, int arg1, int arg2, int arg3, int arg4)
+{
+    MnuRpk *sub;
+    int idx;
+
+    if (arg1 >= 0xE) {
+        return 0;
+    }
+    sub = &arg0->m_rpk;
+    idx = D_0029BB70[arg1];
+    sub->m_sprTbl[idx].m_basePos[0] = arg2;
+    sub->m_sprTbl[idx].m_basePos[1] = arg3;
+    sub->m_sprTbl[idx].m_basePos[2] = arg4;
+    return 1;
+}
+
+extern "C" int func_00191D20(S2dMes *arg0, int arg1, int arg2)
+{
+    int flag;
+
+    flag = (int) (arg2 == 1);
+    if (arg1 >= 0xE) {
+        return 0;
+    }
+    arg0->m_rpk.m_sprTbl[D_0029BB70[arg1]].m_vis10 = flag;
+    return 1;
+}
+
+extern "C" int func_00191D74(S2dMes *arg0, int arg1, int arg2)
+{
+    int flag;
+
+    flag = (int) (arg2 == 1);
+    if (arg1 >= 0xE) {
+        return 0;
+    }
+    arg0->m_rpk.m_sprTbl[D_0029BB70[arg1]].m_vis0C = flag;
+    return 1;
+}
+
+extern "C" int func_00191DC8(S2dMes *arg0, int arg1, int arg2)
+{
+    if (arg1 >= 0xE) {
+        return 0;
+    }
+    int id = D_0029BB70[arg1];
+    func_0018C4D8(&arg0->m_rpk, id, arg2);
+    return 1;
+}
+
+extern "C" int func_00191E04(S2dMes *arg0, int arg1, int arg2)
+{
+    int var_v0;
+
+    var_v0 = 0;
+    if (arg1 < 0xE) {
+        func_0018D7EC(&arg0->m_rpk, D_0029BB70[arg1], 1, arg2, D_002999B0, D_00299990);
+        var_v0 = 1;
+    }
+    return var_v0;
+}
+
+extern "C" int func_00191E58(S2dMes *arg0, int arg1, int arg2)
+{
+    MnuRpk *sub;
+    int entry;
+    int idx;
+
+    if (arg1 >= 0xE) {
+        return 0;
+    }
+    sub = &arg0->m_rpk;
+    entry = D_0029BB70[arg1];
+    idx = entry;
+    if (sub->m_sprTbl[idx].m_vis10 != 0) {
+        func_0018F520(sub, entry, arg2, D_002999B0, D_00299990);
+    }
+    return 1;
+}
+
+extern "C" int func_00191ED0(S2dMes *arg0, int arg1)
+{
+    MnuRpk *sub;
+    int idx;
+
+    if (arg1 >= 0xE) {
+        return 0;
+    }
+    sub = &arg0->m_rpk;
+    idx = D_0029BB70[arg1];
+    sub->m_sprTbl[idx].m_rgba[0] = 0x80;
+    sub->m_sprTbl[idx].m_rgba[1] = 0x80;
+    sub->m_sprTbl[idx].m_rgba[2] = 0x80;
+    sub->m_sprTbl[idx].m_rgba[3] = 0x80;
+    return 1;
+}
+
+extern "C" int func_00191F44(S2dMes *arg0, int arg1)
+{
+    MnuSprElem *p;
+
+    if (arg1 >= 0xE) {
+        return 0;
+    }
+    int offset = D_0029BB70[arg1] * sizeof(MnuSprElem);
+    p = reinterpret_cast<MnuSprElem *>(offset + reinterpret_cast<int>(arg0->m_rpk.m_sprTbl));
+    p->m_flags |= 2;
+    return 1;
+}
+
+extern "C" int func_00191F98(S2dMes *arg0, int arg1)
+{
+    MnuSprElem *p;
+
+    if (arg1 >= 0xE) {
+        return 0;
+    }
+    int offset = D_0029BB70[arg1] * sizeof(MnuSprElem);
+    p = reinterpret_cast<MnuSprElem *>(offset + reinterpret_cast<int>(arg0->m_rpk.m_sprTbl));
+    p->m_flags &= ~2;
+    return 1;
+}
+
+extern "C" int func_00191FF0(S2dMes *arg0, int arg1)
+{
+    int temp_a0;
+    MnuRpk *rpk;
+
+    rpk = &arg0->m_rpk;
+    if (arg1 >= 0xE) {
+        return 0;
+    }
+    temp_a0 = D_0029BB70[arg1];
+    D_0029BBA8[arg1] = rpk->m_sprTbl[temp_a0].m_flags & 2;
+    D_0029BBE0[arg1] = rpk->m_sprTbl[temp_a0].m_unk58;
+    D_0029BC18[arg1] = rpk->m_sprTbl[temp_a0].m_unk58;
+    D_0029BC50[arg1] = rpk->m_sprTbl[temp_a0].m_basePos[0];
+    D_0029BC88[arg1] = rpk->m_sprTbl[temp_a0].m_basePos[1];
+    D_0029BCC0[arg1] = rpk->m_sprTbl[temp_a0].m_vis10;
+    return 1;
+}
+
+extern "C" int func_00191DC8(S2dMes *, int, int);
+static inline void sprSetFlag(MnuRpk *rpk, int no, int flag) { rpk->m_sprTbl[no].m_flags |= flag; }
+static inline void sprClrFlag(MnuRpk *rpk, int no, int flag) { rpk->m_sprTbl[no].m_flags &= ~flag; }
+static inline void sprUnk58(MnuRpk *rpk, int no, int v) { rpk->m_sprTbl[no].m_unk58 = v; }
+static inline void sprX(MnuRpk *rpk, int no, int v) { rpk->m_sprTbl[no].m_basePos[0] = v; }
+static inline void sprY(MnuRpk *rpk, int no, int v) { rpk->m_sprTbl[no].m_basePos[1] = v; }
+static inline void sprVis(MnuRpk *rpk, int no, int v) { rpk->m_sprTbl[no].m_vis10 = v; }
+extern "C" int func_001920C4(S2dMes *arg0, int arg1)
+{
+    if (arg1 >= 0xE) {
+        return 0;
+    }
+    int idx = D_0029BB70[arg1];
+    if (D_0029BBA8[arg1] == 2) {
+        sprSetFlag(&arg0->m_rpk, idx, D_0029BBA8[arg1]);
+    } else {
+        sprClrFlag(&arg0->m_rpk, idx, 2);
+    }
+    sprUnk58(&arg0->m_rpk, idx, D_0029BBE0[arg1]);
+    sprUnk58(&arg0->m_rpk, idx, D_0029BC18[arg1]);
+    sprX(&arg0->m_rpk, idx, D_0029BC50[arg1]);
+    sprY(&arg0->m_rpk, idx, D_0029BC88[arg1]);
+    sprVis(&arg0->m_rpk, idx, D_0029BCC0[arg1]);
+    if (D_0029BCC0[arg1] == 0) {
+        func_00191D20(arg0, arg1, 0);
+        func_00191D74(arg0, arg1, 0);
+        return 1;
+    } else {
+        func_00191ED0(arg0, arg1);
+        func_00191D20(arg0, arg1, 1);
+        func_00191D74(arg0, arg1, 1);
+        func_00191DC8(arg0, arg1, 0);
+        return 1;
+    }
+}
+
