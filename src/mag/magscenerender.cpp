@@ -1,6 +1,8 @@
 #include "include_asm.h"
 #include "sdk/math.h"
 #include "mag/magscene.h"
+#include "unk/EffMan.h"
+#include "unk/S2dMan.h"
 #include "dog/dogcamera.h"
 #include "mw/i3dbuild.h"
 #include "unk/Eff0.h"
@@ -648,7 +650,7 @@ extern "C" int func_0013B2AC(MagScene *scene, int *theNumChild, MagSceneSortItem
     return count;
 }
 
-extern "C" void func_0013B580(MagScene *scene, MagSceneSortItem *theArray, int theMax)
+extern "C" void func_0013B580(MagScene *scene, MagSceneSortItem *theArray, int theMax, int theNumChild)
 {
     ((theArray) ? (void)0 : ror_assert(D_002EDFD0, 0x738, D_002EE1D0));
     ((128 >= theMax) ? (void)0 : ror_assert(D_002EDFD0, 0x739, "128 >= theMax"));
@@ -853,23 +855,14 @@ extern "C" void func_0013BCB8(void) {
 
 INCLUDE_RODATA("asm/nonmatchings/mag/magscenerender", D_002EE258);
 
-// NON_MATCHING: 75/375 differ, 75 edits
-#ifdef NON_MATCHING
-struct EffMan;
-struct S2dMan;
-struct MagSceneSortItem;
-extern "C" I3dLightState *apply__C12DogLightPoolPvifi(const void *, void *, int, float, int);
-extern "C" int func_0013B2AC(MagScene *, int *, MagSceneSortItem *, int, int);
-extern "C" void func_0013B650(MagScene *, MagSceneSortItem *, int, I3dRenderStage **, int, int);
-extern "C" void func_0013AD24(MagScene *, I3dRenderStage *);
 extern "C" void func_001406B8(MagScene *, I3dDraw *);
 extern "C" void func_00140E88(MagScene *, I3dDraw *, int);
-#include "unk/EffMan.h"
-#include "unk/S2dMan.h"
 
+// Draws the scene: updates the views when the field of view changes, makes a
+// render stage per light set, then sorts and draws the actors, the map, the
+// life objects, the effects and the 2D layer.
 void MagScene::func_0013BCC0(I3dDraw *theDraw, sceGsDBuff *theDb, int theFrame)
 {
-    MagScene *v = this;
     DogTexInfo *tex = &m_tex_info;
     if (tex->m_dirty) {
         tex->func_0011756C(theDraw);
@@ -898,7 +891,7 @@ void MagScene::func_0013BCC0(I3dDraw *theDraw, sceGsDBuff *theDb, int theFrame)
 
     I3dFogState *pFogStatus = 0;
     if (m_unk2AA84) {
-        pFogStatus = func_0021A158(theDraw, &v->m_fogBlock.m_cur);
+        pFogStatus = func_0021A158(theDraw, &m_fogBlock.m_cur);
         if (!pFogStatus) {
             ror_assert(D_002EDFD0, 0x8D1, "pFogStatus != __null");
         }
@@ -908,9 +901,9 @@ void MagScene::func_0013BCC0(I3dDraw *theDraw, sceGsDBuff *theDb, int theFrame)
     I3dLightState *lightstatus[8];
     for (int i = 0; i < 8; i++) {
         if (i == 1 || i == 2) {
-            lightstatus[i] = apply__C12DogLightPoolPvifi(m_light_pool, theDraw, i, m_opt_ambient_extra, m_unk022CC);
+            lightstatus[i] = ((const DogLightPool *)m_light_pool)->apply(theDraw, i, m_opt_ambient_extra, m_unk022CC);
         } else {
-            lightstatus[i] = apply__C12DogLightPoolPvifi(m_light_pool, theDraw, i, 1.0f, m_unk022CC);
+            lightstatus[i] = ((const DogLightPool *)m_light_pool)->apply(theDraw, i, 1.0f, m_unk022CC);
         }
         if (!lightstatus[i]) {
             ror_assert(D_002EDFD0, 0x8EA, "lightstatus[i] != __null");
@@ -945,22 +938,23 @@ void MagScene::func_0013BCC0(I3dDraw *theDraw, sceGsDBuff *theDb, int theFrame)
         int n = func_0013B2AC(this, &numChild, sort, 0x80, transparent);
         if (n > 0) {
             if (numChild > 0) {
-                func_0013B580(this, sort, n);
+                func_0013B580(this, sort, n, numChild);
             }
             func_0013B650(this, sort, n, renderstage, 8, transparent);
         }
     }
 
     I3dLightState *pLightStatus = lightstatus[0];
-    I3dRenderStage *pStage0 = renderstage[0];
+    // One variable for every stage below: their asserts name it differently.
+    I3dRenderStage *pStage = renderstage[0];
     if (res & 1) {
-        func_0013AD24(this, pStage0);
+        func_0013AD24(this, pStage);
         func_001406B8(this, theDraw);
-        func_0013B20C(this, pStage0);
-        m_life_man.render(pStage0, 0);
-        m_life_man.render(pStage0, 0x4000);
-        if (v->m_unk2A9C8 & 2) {
-            I3dRenderStage *pStage = func_0021F7E0(theDraw, 800.0f);
+        func_0013B20C(this, pStage);
+        m_life_man.render(pStage, 0);
+        m_life_man.render(pStage, 0x4000);
+        if (m_unk2A9C8 & 2) {
+            pStage = func_0021F7E0(theDraw, 800.0f);
             if (!pLightStatus) {
                 ror_assert(D_002EDFD0, 0x9A3, "pLightStatus != __null");
             }
@@ -983,18 +977,15 @@ void MagScene::func_0013BCC0(I3dDraw *theDraw, sceGsDBuff *theDb, int theFrame)
     }
 
     func_0019241C((S2dMan *)m_s2d_man, theDraw, pLightStatus, pViewStatus);
-    I3dRenderStage *pRenderStage = func_0021F7E0(theDraw, 900.0f);
-    if (!pRenderStage) {
+    pStage = func_0021F7E0(theDraw, 900.0f);
+    if (!pStage) {
         ror_assert(D_002EDFD0, 0x9E2, "pRenderStage");
     } else {
-        func_00223240(pRenderStage, lightstatus[6]);
-        func_00223260(pRenderStage, pViewStatus);
-        func_00223398(pRenderStage, func_0021B550(func_00223378(pRenderStage), 0x47, 0x5000D));
-        m_life_man.render(pRenderStage, 0x8000);
+        func_00223240(pStage, lightstatus[6]);
+        func_00223260(pStage, pViewStatus);
+        func_00223398(pStage, func_0021B550(func_00223378(pStage), 0x47, 0x5000D));
+        m_life_man.render(pStage, 0x8000);
     }
     func_00140E88(this, theDraw, theFrame);
     func_001924E0((S2dMan *)m_s2d_man, theDraw, pLightStatus, pViewStatus);
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/mag/magscenerender", func_0013BCC0__8MagSceneP7I3dDrawP10sceGsDBuffi);
-#endif
