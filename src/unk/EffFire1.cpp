@@ -756,8 +756,6 @@ extern "C" void func_00172678()
     func_00176CC8(scene->getEffMan(), (Eff0Arg *)&param);
 }
 
-// NON_MATCHING: 26/67 differ, 2 relocs differ, 17 edits
-#ifdef NON_MATCHING
 extern "C" int func_001726B4()
 {
     GamList<ACHRstat *> *list = D_007812C0.getAchrListPtr();
@@ -770,36 +768,33 @@ extern "C" int func_001726B4()
             case 1:
             case 2:
             case 3:
-                if (func_00163B20(&D_007B2140, oid) != 4) {
-                    return 1;
+                if (func_00163B20(&D_007B2140, oid) == 4) {
+                    break;
                 }
-                break;
+                goto found;
             case 4:
-                if (func_00163B20(&D_007B2140, oid) != 6) {
-                    return 1;
+                if (func_00163B20(&D_007B2140, oid) == 6) {
+                    break;
                 }
-                break;
+                goto found;
             case 5:
-                if (func_00163B20(&D_007B2140, oid) != 6) {
-                    return 1;
+                if (func_00163B20(&D_007B2140, oid) == 6) {
+                    break;
                 }
-                break;
+            default:
+            found:
+                return 1;
             case 6:
             case 7:
             case 8:
             case 9:
             case 10:
                 break;
-            default:
-                return 1;
             }
         }
     }
     return 0;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/unk/EffFire1", func_001726B4);
-#endif
 
 extern "C" int func_001727EC()
 {
