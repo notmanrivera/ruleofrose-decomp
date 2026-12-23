@@ -715,8 +715,6 @@ extern "C" int func_001801C8(SndMan *arg0, int arg1)
 
 // D_002F3148: the end of unk/WrdSrv's .rodata now (config/splits_manual.tsv)
 
-// NON_MATCHING: 196/488 differ, 39 relocs differ (size 0x7A0, game 0x7A8), 30 edits
-#ifdef NON_MATCHING
 #define SND_ASSERT(cond, line, expr) ((cond) ? (void)0 : func_002155F4("snd/sndman.cpp", (line), (expr)))
 #define SND_MIN(a, b) ((a) < (b) ? (a) : (b))
 #define SND_MAX(a, b) ((a) > (b) ? (a) : (b))
@@ -728,11 +726,6 @@ struct SndLoopParam {
     int unk0C;
     int unk10;
 };
-static inline int clampAdpcmWrite(SndSlot *arg1, int avail)
-{
-    return SND_MAX(0, SND_MIN(avail, func_0023E240(arg1->m_adpcm.m_adpcmHandle)));
-}
-
 extern "C" int func_00180230(SndMan *arg0, SndSlot *arg1)
 {
     char path[0x60];
@@ -848,8 +841,9 @@ state_ok:
                 SND_ASSERT(0 <= arg1->m_adpcm.m_adpcmHandle, 0x5B8, "(0<=strSndInfo->uniPtr.sndFStream.fStream)");
                 SND_ASSERT(0 <= arg1->m_adpcm.m_fileHandle, 0x5B9, "(0<=strSndInfo->uniPtr.sndFStream.fd)");
                 int left = rxFileGetStrLeft(arg1->m_adpcm.m_fileHandle);
-                int avail = SND_MAX(0, SND_MIN(left, rxFileGetStrBufferSize(arg1->m_adpcm.m_fileHandle) - rxFileGetStrPtrOffset(arg1->m_adpcm.m_fileHandle)));
-                int size = clampAdpcmWrite(arg1, avail);
+                left = SND_MAX(0, SND_MIN(left, rxFileGetStrBufferSize(arg1->m_adpcm.m_fileHandle) - rxFileGetStrPtrOffset(arg1->m_adpcm.m_fileHandle)));
+                int size = left;
+                size = SND_MAX(0, SND_MIN(size, func_0023E240(arg1->m_adpcm.m_adpcmHandle)));
                 if (size > 0) {
                     func_0023EB10(arg1->m_adpcm.m_adpcmHandle, rxFileGetStrPtr(arg1->m_adpcm.m_fileHandle), 0, size);
                     func_00244028(arg1->m_adpcm.m_fileHandle, size);
@@ -880,8 +874,9 @@ state_ok:
                 SND_ASSERT(0 <= arg1->m_adpcm.m_adpcmHandle, 0x5F9, "(0<=strSndInfo->uniPtr.sndFStream.fStream)");
                 SND_ASSERT(0 <= arg1->m_adpcm.m_fileHandle, 0x5FA, "(0<=strSndInfo->uniPtr.sndFStream.fd)");
                 int left = rxFileGetStrLeft(arg1->m_adpcm.m_fileHandle);
-                int avail = SND_MAX(0, SND_MIN(left, rxFileGetStrBufferSize(arg1->m_adpcm.m_fileHandle) - rxFileGetStrPtrOffset(arg1->m_adpcm.m_fileHandle)));
-                int size = clampAdpcmWrite(arg1, avail);
+                left = SND_MAX(0, SND_MIN(left, rxFileGetStrBufferSize(arg1->m_adpcm.m_fileHandle) - rxFileGetStrPtrOffset(arg1->m_adpcm.m_fileHandle)));
+                int size = left;
+                size = SND_MAX(0, SND_MIN(size, func_0023E240(arg1->m_adpcm.m_adpcmHandle)));
                 if (size > 0) {
                     func_0023EB10(arg1->m_adpcm.m_adpcmHandle, rxFileGetStrPtr(arg1->m_adpcm.m_fileHandle), 0, size);
                     func_00244028(arg1->m_adpcm.m_fileHandle, size);
@@ -896,6 +891,3 @@ state_ok:
     }
     return 0;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/snd/sndman", func_00180230);
-#endif
