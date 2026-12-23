@@ -536,72 +536,66 @@ extern "C" void func_001FAC60(unsigned int arg0, unsigned int arg1, int arg2, vo
     }
 }
 
-// NON_MATCHING: 3/156 differ, 3 edits
-#ifdef NON_MATCHING
+static inline void getActorPos(float *out, const DogActor *actor)
+{
+    out[0] = actor->m_pos.m_x;
+    out[1] = actor->m_pos.m_y;
+    out[2] = actor->m_pos.m_z;
+}
+
+static inline void getActorRot(float *out, const DogActor *actor)
+{
+    out[0] = actor->m_rot.m_x;
+    out[1] = actor->m_rot.m_y;
+    out[2] = actor->m_rot.m_z;
+}
+
+static inline bool isFlgOn(unsigned int flg, unsigned int bits)
+{
+    return (flg & bits) != 0;
+}
+
+// Damage to the dog: subtracts it from the dog's HP (unless flag 0x400 makes
+// it invulnerable) and plays the hit sound for its share of the maximum HP.
 extern "C" void func_001FAE14(unsigned int attacker, int hit)
 {
-    struct {
-        unsigned short maxHp;
-        unsigned short hp;
-        float attackerPosition[4] __attribute__((aligned(16)));
-        float dogPosition[4];
-        float attackerRotation[4];
-        int mode;
-        ACHRstat *dog;
-    } frame;
-
-    register int activeMode PS2_REG("$2") = 1;
-    register GamMan *game PS2_REG("$17") = &D_007812C0;
-    register int mode PS2_REG("$3") = game->m_inuMode;
-    frame.mode = mode;
-    if (mode != activeMode || D_006E9840.func_00119090() == 0xA) {
+    unsigned short maxHp;
+    unsigned short hp;
+    float pos[4] __attribute__((aligned(16)));
+    float dogPos[4] __attribute__((aligned(16)));
+    float rot[4] __attribute__((aligned(16)));
+    GamMan *game = &D_007812C0;
+    int mode = game->m_inuMode;
+    if (mode != 1 || D_006E9840.func_00119090() == 0xA) {
         return;
     }
-
-    register ACHRstat *dog PS2_REG("$4") = game->m_dog;
-    register int effect PS2_REG("$21") = 0;
-    frame.dog = dog;
-    register unsigned int source PS2_REG("$4") = attacker;
-    unsigned int dogOid = frame.dog->getOID();
-    int damage = func_001FB624(source, dogOid, hit);
-    func_001D1C80(game, dogOid, 0x1C, &frame.maxHp);
-    func_001D1C80(game, dogOid, 0x1B, &frame.hp);
-    int actorIndex = func_001CBE38(game, attacker);
-    DogActor *actor = D_006E9840.m_scene.getActor(actorIndex);
-    frame.attackerRotation[0] = actor->m_rot.m_x;
-    frame.attackerRotation[1] = actor->m_rot.m_y;
-    frame.attackerRotation[2] = actor->m_rot.m_z;
-    frame.attackerPosition[0] = actor->m_pos.m_x;
-    frame.attackerPosition[1] = actor->m_pos.m_y;
-    frame.attackerPosition[2] = actor->m_pos.m_z;
-    func_001D05F4(game, dogOid, frame.dogPosition);
-    func_00217F10(frame.dogPosition[0] - frame.attackerPosition[0],
-                  frame.dogPosition[2] - frame.attackerPosition[2]);
-
-    int percent = damage * 100 / frame.maxHp;
-    if (percent < 51) {
-        effect = frame.mode;
-        if (percent < 26) {
-            effect = 2;
-        }
+    ACHRstat *dog = game->m_dog;
+    unsigned int oid = dog->getOID();
+    int damage = func_001FB624(attacker, oid, hit);
+    func_001D1C80(game, oid, 0x1C, &maxHp);
+    func_001D1C80(game, oid, 0x1B, &hp);
+    DogActor *actor = D_006E9840.m_scene.getActor(func_001CBE38(game, attacker));
+    getActorRot(rot, actor);
+    getActorPos(pos, actor);
+    func_001D05F4(game, oid, dogPos);
+    func_00217F10(dogPos[0] - pos[0], dogPos[2] - pos[2]);
+    int percent = damage * 100 / maxHp;
+    int effect;
+    if (percent > 50) {
+        effect = 0;
+    } else if (percent > 25) {
+        effect = 1;
+    } else {
+        effect = 2;
     }
-    if (hit == 0x25) {
-        goto suppressEffect;
+    if (hit == 0x25 || hit == 0x2D) {
+        effect = -1;
     }
-    if (hit != 0x2D) {
-        goto applyDamage;
-    }
-
-suppressEffect:
-    effect = -1;
-applyDamage:
-    register int hp PS2_REG("$4") = frame.hp;
-    register unsigned int invuln PS2_REG("$3") = frame.dog->getFlg() & 0x400;
-    register int test PS2_REG("$2") = damage < hp;
-    if (test) {
-        if (invuln == 0) {
-            frame.hp = hp - damage;
-            func_001D1D5C(&D_007812C0, dogOid, 0x1B, &frame.hp);
+    unsigned int flg = dog->getFlg();
+    if (damage < hp) {
+        if (!isFlgOn(flg, 0x400)) {
+            hp -= damage;
+            func_001D1D5C(&D_007812C0, oid, 0x1B, &hp);
         }
         switch (effect) {
         case 0:
@@ -613,15 +607,12 @@ applyDamage:
             break;
         }
     } else {
-        if (invuln == 0) {
-            frame.hp = 0;
-            func_001D1D5C(&D_007812C0, dogOid, 0x1B, &frame.hp);
+        if (!isFlgOn(flg, 0x400)) {
+            hp = 0;
+            func_001D1D5C(&D_007812C0, oid, 0x1B, &hp);
         }
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/unk/TskDamage", func_001FAE14);
-#endif
 
 extern "C" void func_001FB084(unsigned int theAttacker, int theHit)
 {
