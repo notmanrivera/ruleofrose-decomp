@@ -417,7 +417,6 @@ extern "C" int func_00183B74(MsgWin *arg0)
     return 0;
 }
 
-#ifdef NON_MATCHING
 extern "C" int func_00183BB8(MsgWin *arg0)
 {
     if (arg0->m_open == 1) {
@@ -428,29 +427,26 @@ extern "C" int func_00183BB8(MsgWin *arg0)
     arg0->m_unk14 = 0;
     arg0->m_unk34 = 1;
     arg0->m_system = MagSystem::m_current_system;
-    arg0->m_id = -1;
+    arg0->m_unk38 = 0;
     arg0->m_unk3C = 0;
     arg0->m_step = 0x14;
     arg0->m_pitch = 0x14;
-    arg0->m_w = 0x9C;
     arg0->m_unk48 = 0;
-    arg0->m_unk38 = 0;
+    arg0->m_unk4C = 0;
     arg0->m_unk20 = 0;
     arg0->m_unk8C = 2;
     arg0->m_unk30 = 1;
     arg0->m_str104 = 0;
     arg0->m_unk88 = 0;
     arg0->m_unk90 = 0;
-    arg0->m_unk04 = 1;
     arg0->m_flg = 0;
     arg0->m_unk24 = 0;
     arg0->m_unk0C = 0;
-    arg0->m_unk4C = 0;
+    arg0->m_w = 0x9C;
+    arg0->m_unk04 = 1;
+    arg0->m_id = -1;
     return 0;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/msg/msgman", func_00183BB8);
-#endif
 
 extern "C" int func_00183C4C(MsgWin *self)
 {
@@ -1264,8 +1260,6 @@ INCLUDE_RODATA("asm/nonmatchings/msg/msgman", D_002F71F0);
 
 INCLUDE_RODATA("asm/nonmatchings/msg/msgman", D_002F7200);
 
-// NON_MATCHING: 207/230 differ, 21 relocs differ (size 0x398, game 0x39C), 7 edits
-#ifdef NON_MATCHING
 extern "C" int func_00184128(MsgWin *arg0, MagMsgReq *arg1)
 {
     int i = 0;
@@ -1279,11 +1273,7 @@ extern "C" int func_00184128(MsgWin *arg0, MagMsgReq *arg1)
     memset(arg1->m_buf, 0, arg1->m_size);
     for (;;) {
         int c = func_00184710(arg0, (char *)arg1->m_source + i);
-        switch (c) {
-        case 0x29:
-            arg1->m_buf[o++] = arg1->m_source[i++];
-            break;
-        default:
+        if (c != 0x29) {
             len = strlen(func_001847BC(arg0, c));
             switch (c) {
             case 0x19: {
@@ -1376,6 +1366,12 @@ extern "C" int func_00184128(MsgWin *arg0, MagMsgReq *arg1)
             default:
                 arg1->m_buf[o++] = arg1->m_source[i++];
             }
+        } else {
+            arg1->m_buf[o++] = arg1->m_source[i++];
+            if (o >= arg1->m_size) {
+                return 0;
+            }
+            continue;
         }
         if (o >= arg1->m_size) {
             break;
@@ -1383,9 +1379,6 @@ extern "C" int func_00184128(MsgWin *arg0, MagMsgReq *arg1)
     }
     return 0;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/msg/msgman", func_00184128);
-#endif
 
 extern "C" int func_001844C4(MsgWin *arg0, const char *arg1, const char *arg2)
 {

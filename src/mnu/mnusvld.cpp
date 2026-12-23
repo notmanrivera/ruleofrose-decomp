@@ -191,7 +191,6 @@ extern "C" void func_001A5070(MnuDlg *arg0, char *arg1, char *arg2, int arg3, in
     }
 }
 
-extern "C" int func_00184128(void *, MagMsgReq *);
 static inline void putLine(char **lines, int no, const char *str, int len)
 {
     strncpy(lines[no], str, len);
@@ -207,7 +206,7 @@ extern "C" void func_001A5368(MnuDlg *arg0, MagMsgReq *arg1, char *arg2, int arg
         arg0->m_arg6 = arg6;
         arg0->m_result = -1;
         arg0->m_active = 1;
-        func_00184128(arg0->m_msgWin, arg1);
+        ((MsgWin *)arg0->m_msgWin)->func_00184128(arg1);
         arg0->m_max[0] = 1;
         strcpy(arg0->m_titleLines[0], arg1->m_buf);
         splitLines(arg2, &arg0->m_max[1], arg0->m_bodyLines);
