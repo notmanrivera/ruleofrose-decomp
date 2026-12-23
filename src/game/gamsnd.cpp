@@ -1809,7 +1809,7 @@ extern "C" void func_001E6570(GamSndMan *arg0, int arg1) {
 extern "C" void rxSndSetMasterVolume(int,int);
 extern "C" void rxSndSeSetMasterVolume(int,int);
 extern "C" void rxSndAdpcmSetMasterVolume(int,int);
-extern "C" void func_001C9C1C(GamMan *,int,int *);
+extern "C" int func_001C9C1C(GamMan *, unsigned int, int);
 extern "C" void func_001E6734(GamSndMan *arg0, int arg1, int arg2, int arg3, int arg4, int arg5) {
     GamSndMessage msg;
 
@@ -1842,7 +1842,7 @@ extern "C" void func_001E6734(GamSndMan *arg0, int arg1, int arg2, int arg3, int
         arg0->m_seLeft = arg2;
         arg0->m_seRight = arg3;
         int level;
-        func_001C9C1C(&D_007812C0, 5, &level);
+        func_001C9C1C(&D_007812C0, 5, (int)&level);
         int percent;
         float rate;
         if (level < 7) {
@@ -1882,7 +1882,7 @@ extern "C" void func_001E6734(GamSndMan *arg0, int arg1, int arg2, int arg3, int
         arg0->m_adpcmLeft = arg2;
         arg0->m_adpcmRight = arg3;
         int level;
-        func_001C9C1C(&D_007812C0, 4, &level);
+        func_001C9C1C(&D_007812C0, 4, (int)&level);
         int percent;
         float rate;
         if (level < 7) {

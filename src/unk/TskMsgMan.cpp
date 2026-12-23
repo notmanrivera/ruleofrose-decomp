@@ -1088,9 +1088,9 @@ extern "C" void func_001EC834(TskMovePointPath *arg0)
     }
 }
 
-extern "C" int X_func_001D7B08(...) asm("func_001D7B08");
-extern "C" int X_func_001D81F0(...) asm("func_001D81F0");
-extern "C" int X_func_001F6878(...) asm("func_001F6878");
+extern "C" int func_001F6878(unsigned int);
+extern "C" int func_001D7B08(GamMan *, unsigned int, int);
+extern "C" int func_001D81F0(GamMan *, int, int, int, SctCellPath *);
 extern int D_002FDDA0;
 extern int D_002FDDA8;
 extern int D_002FDDB0;
@@ -1112,9 +1112,9 @@ extern "C" void func_001EC940(TskMoveSectaFindPath *arg0, int arg1, int arg2, in
     func_001DA228(static_cast<ACHRstat *>(arg0->m_obj), 0x1102, (void *)&arg0->m_turnMtnNeg);
     func_001DA228(static_cast<ACHRstat *>(arg0->m_obj), 0x1105, (void *)&arg0->m_unk2B4);
     func_001DA228(static_cast<ACHRstat *>(arg0->m_obj), 0x1104, (void *)&arg0->m_rotSpeed);
-    temp_v0_2 = X_func_001F6878(arg0->m_oid);
+    temp_v0_2 = func_001F6878(arg0->m_oid);
     if (temp_v0_2 != 0) {
-        arg0->m_unk224 = X_func_001D7B08((int)&D_007812C0, arg0->m_oid, temp_v0_2);
+        arg0->m_unk224 = func_001D7B08(&D_007812C0, arg0->m_oid, temp_v0_2);
     } else {
         arg0->m_unk224 = arg0->m_obj->getSectaID();
     }
@@ -1130,7 +1130,7 @@ extern "C" void func_001EC940(TskMoveSectaFindPath *arg0, int arg1, int arg2, in
     if ((arg5 > 0) && (!(temp_f1 > 0.0001f) || !(temp_f1 < 1.0f))) {
         arg0->m_mtnSpeed = (1.0f / 60.0f);
     }
-    X_func_001D81F0((int)&D_007812C0, X_func_001F6878(arg1), arg0->m_unk224, arg0->m_unk228, arg0->m_waypoints);
+    func_001D81F0(&D_007812C0, func_001F6878(arg1), arg0->m_unk224, arg0->m_unk228, (SctCellPath *)arg0->m_waypoints);
     if (arg0->m_waypointNum > 0) {
         func_001ED1D0(arg0);
     } else {
@@ -1364,8 +1364,6 @@ INCLUDE_RODATA("asm/nonmatchings/unk/TskMsgMan", D_002FDE50);
 INCLUDE_RODATA("asm/nonmatchings/unk/TskMsgMan", D_002FDE58);
 
 extern "C" void func_001EC940(TskMoveSectaFindPath *arg0, int arg1, int arg2, int arg3, int arg4, int arg5, int arg6, float fparg0, float fparg1);
-extern "C" int func_001F6878(unsigned int);
-extern "C" int func_001D7B08(GamMan *, unsigned int, int);
 extern "C" void func_001ED998(TskMoveSecta *arg0, int oid, int type, int num, int target, float fparg0, int arg5, float fparg1)
 {
     int isMove = type < 6;
