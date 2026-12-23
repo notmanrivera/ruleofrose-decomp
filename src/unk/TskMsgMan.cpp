@@ -261,89 +261,226 @@ INCLUDE_RODATA("asm/nonmatchings/unk/TskMsgMan", D_002FDAC8);
 
 INCLUDE_RODATA("asm/nonmatchings/unk/TskMsgMan", D_002FDAD0);
 
-INCLUDE_ASM("asm/nonmatchings/unk/TskMsgMan", func_001E9CB4);
+extern int D_002FDAC0;
+extern int D_002FDAC8;
+extern int D_002FDAD0;
 
-// NON_MATCHING: 219/266 differ, 40 relocs differ (size 0x428, game 0x44C), 92 edits
-#ifdef NON_MATCHING
-struct CopyA5ec { int words[2]; };
-extern const CopyA5ec cbA5ec0 asm("D_002FDAC0");
-extern const CopyA5ec cbA5ec1 asm("D_002FDAC8");
-extern const CopyA5ec cbA5ec2 asm("D_002FDAD0");
-extern const double cA5ec_2FDBA8 asm("D_002FDBA8");
-extern const double cA5ec_2FDBB0 asm("D_002FDBB0");
-extern const double cA5ec_2FDBB8 asm("D_002FDBB8");
-extern const double cA5ec_2FDBC0 asm("D_002FDBC0");
-extern const double cA5ec_2FDBC8 asm("D_002FDBC8");
-extern const double cA5ec_2FDBD0 asm("D_002FDBD0");
-extern const double cA5ec_2FDBD8 asm("D_002FDBD8");
-extern const double cA5ec_2FDBE0 asm("D_002FDBE0");
-extern const double cA5ec_2FDBE8 asm("D_002FDBE8");
-extern "C" float func_001EA5EC(TskMoveTypeGen *arg0) {
-    float distance;
-    float *pos = &arg0->m_pos.f[0];
+// The steps the types share: 0..7 walk; 8..14 do the same, their motion driven by a TskMtnMove.
+static inline bool isRun(const int &type) { return type >= 8; }
+
+// Sets up the steps for the type: m_targetOid is an object's id (types 3, 4),
+// or the address of a velocity (0), a distance (1, 2) or a place (5, 6, 7).
+extern "C" float func_001E9CB4(TskMoveTypeGen *arg0)
+{
+    float dist;
     float angle = 0.0f;
-    u_long128 *saved = (u_long128 *)&arg0->m_lastPos;
-    GamTaskMan *taskman = &D_007A3D80;
+    vu0CopyVector(arg0->m_lastPos.f, arg0->m_pos.f);
+    switch (arg0->m_type) {
+    case 0:
+    case 8: {
+        const float *vel = (const float *)arg0->m_targetOid;
+        arg0->m_vel.f[0] = vel[0];
+        arg0->m_vel.f[1] = vel[1];
+        arg0->m_vel.f[2] = vel[2];
+        angle = func_00217F10(arg0->m_vel.f[0], arg0->m_vel.f[2]);
+        arg0->m_cnt = (unsigned int)arg0->m_baseSpeed;
+        if (isRun(arg0->m_type)) {
+            arg0->m_unk84 = (int)func_001F59B4(arg0->m_oid, arg0->m_mtn, -1, 0x100, 0, arg0->m_mtnSpeed, angle);
+            arg0->m_halfCnt = 0;
+        } else {
+            func_001F6308(arg0->m_chrID, arg0->m_mtn, 0, 0x100, arg0->m_oid, arg0->m_mtnSpeed, 0);
+        }
+        break;
+    }
+    case 1:
+    case 9: {
+        angle = arg0->m_rot.f[1];
+        arg0->m_cnt = (unsigned int)arg0->m_baseSpeed;
+        arg0->m_speed = *(const float *)arg0->m_targetOid;
+        arg0->m_vel.f[0] = sinf(angle) * arg0->m_speed;
+        arg0->m_vel.f[1] = 0.0f;
+        arg0->m_vel.f[2] = cosf(angle) * arg0->m_speed;
+        if (isRun(arg0->m_type)) {
+            arg0->m_unk84 = 0;
+            arg0->m_unk84 = (int)func_001F59B4(arg0->m_oid, arg0->m_mtn, -1, 0x100, 0, arg0->m_mtnSpeed, 32769.0f);
+            arg0->m_halfCnt = 0;
+        } else {
+            func_001F6308(arg0->m_chrID, arg0->m_mtn, 0, 0x100, arg0->m_oid, arg0->m_mtnSpeed, 0);
+        }
+        break;
+    }
+    case 3:
+    case 4:
+    case 11:
+    case 12:
+        arg0->m_curTargetOid = arg0->m_targetOid;
+        arg0->m_speed = arg0->m_baseSpeed;
+        func_001D05F4(&D_007812C0, arg0->m_targetOid, arg0->m_targetPos.f);
+        angle = func_002180E4(&dist, arg0->m_targetPos.f[0] - arg0->m_pos.f[0], arg0->m_targetPos.f[2] - arg0->m_pos.f[2]);
+        angle = arg0->m_speed < 0.0f ? wrapPi(angle + 3.14159265358979323846) : wrapPi(angle);
+        arg0->m_unk84 = 0;
+        if (isRun(arg0->m_type)) {
+            arg0->m_cnt = func_001EE7F0(arg0->m_oid, arg0->m_chrID, angle, dist, &arg0->m_unk84, arg0->m_mtn, arg0->m_mtnSpeed);
+            arg0->m_halfCnt = arg0->m_cnt / 2;
+        } else {
+            if (arg0->m_speed == 0.0f) arg0->m_speed = 1.0f;
+            arg0->m_cnt = (int)(dist / arg0->m_speed);
+            angle = wrapPi(angle);
+            arg0->m_vel.f[0] = sinf(angle) * arg0->m_speed;
+            arg0->m_vel.f[1] = 0.0f;
+            arg0->m_vel.f[2] = cosf(angle) * arg0->m_speed;
+            func_001F6308(arg0->m_chrID, arg0->m_mtn, 0, 0x100, arg0->m_oid, arg0->m_mtnSpeed, 0);
+        }
+        if (arg0->m_type == 4 || arg0->m_type == 12) {
+            arg0->m_cnt = arg0->m_fixedCnt = arg0->m_unkA4;
+        }
+        break;
+    case 5:
+    case 13:
+        arg0->m_speed = arg0->m_baseSpeed;
+        { const float *to = (const float *)arg0->m_targetOid;
+        arg0->m_targetPos.f[0] = to[0];
+        arg0->m_targetPos.f[1] = to[1];
+        arg0->m_targetPos.f[2] = to[2];
+        arg0->m_targetPos.f[3] = to[3];
+        }
+        angle = func_002180E4(&dist, arg0->m_targetPos.f[0] - arg0->m_pos.f[0], arg0->m_targetPos.f[2] - arg0->m_pos.f[2]);
+        if (isRun(arg0->m_type)) {
+            arg0->m_unk84 = 0;
+            arg0->m_cnt = func_001EE7F0(arg0->m_oid, arg0->m_chrID, angle, dist, &arg0->m_unk84, arg0->m_mtn, arg0->m_mtnSpeed);
+            arg0->m_halfCnt = arg0->m_cnt / 2;
+        } else {
+            if (arg0->m_speed == 0.0f) arg0->m_speed = 1.0f;
+            arg0->m_cnt = (int)(dist / arg0->m_speed);
+            angle = wrapPi(angle);
+            arg0->m_vel.f[0] = sinf(angle) * arg0->m_speed;
+            arg0->m_vel.f[1] = 0.0f;
+            arg0->m_vel.f[2] = cosf(angle) * arg0->m_speed;
+            func_001F6308(arg0->m_chrID, arg0->m_mtn, 0, 0x100, arg0->m_oid, arg0->m_mtnSpeed, 0);
+        }
+        break;
+    case 7:
+        arg0->m_speed = arg0->m_baseSpeed;
+        { const float *to = (const float *)arg0->m_targetOid;
+        arg0->m_targetPos.f[0] = to[0];
+        arg0->m_targetPos.f[1] = to[1];
+        arg0->m_targetPos.f[2] = to[2];
+        arg0->m_targetPos.f[3] = to[3];
+        }
+        angle = func_002180E4(&dist, arg0->m_targetPos.f[0] - arg0->m_pos.f[0], arg0->m_targetPos.f[2] - arg0->m_pos.f[2]);
+        if (arg0->m_speed == 0.0f) arg0->m_speed = 1.0f;
+        arg0->m_cnt = (int)(dist / arg0->m_speed);
+        angle = wrapPi(angle);
+        arg0->m_vel.f[0] = sinf(angle) * arg0->m_speed;
+        arg0->m_vel.f[1] = 0.0f;
+        arg0->m_vel.f[2] = cosf(angle) * arg0->m_speed;
+        func_001F6308(arg0->m_chrID, arg0->m_mtn, 0, 0x100, arg0->m_oid, arg0->m_mtnSpeed, 0);
+        break;
+    case 2:
+    case 10:
+        arg0->m_unk18 = *(const float *)arg0->m_targetOid;
+        angle = arg0->m_rot.f[1];
+        arg0->m_cnt = (unsigned int)arg0->m_baseSpeed;
+        arg0->m_speed = arg0->m_unk18 / arg0->m_cnt;
+        arg0->m_vel.f[0] = sinf(angle) * arg0->m_speed;
+        arg0->m_vel.f[1] = 0.0f;
+        arg0->m_vel.f[2] = cosf(angle) * arg0->m_speed;
+        if (isRun(arg0->m_type)) {
+            arg0->m_unk84 = (int)func_001F59B4(arg0->m_oid, arg0->m_mtn, -1, 0x100, 0, arg0->m_mtnSpeed, 32769.0f);
+            arg0->m_halfCnt = 0;
+        } else {
+            func_001F6308(arg0->m_chrID, arg0->m_mtn, 0, 0x100, arg0->m_oid, arg0->m_mtnSpeed, 0);
+        }
+        break;
+    case 6:
+    case 14:
+        { const float *to = (const float *)arg0->m_targetOid;
+        arg0->m_targetPos.f[0] = to[0];
+        arg0->m_targetPos.f[1] = to[1];
+        arg0->m_targetPos.f[2] = to[2];
+        arg0->m_targetPos.f[3] = to[3];
+        }
+        angle = func_002180E4(&dist, arg0->m_targetPos.f[0] - arg0->m_pos.f[0], arg0->m_targetPos.f[2] - arg0->m_pos.f[2]);
+        if (isRun(arg0->m_type)) {
+            arg0->m_cnt = func_001EE7F0(arg0->m_oid, arg0->m_chrID, angle, dist, &arg0->m_unk84, arg0->m_mtn, arg0->m_mtnSpeed);
+            arg0->m_halfCnt = arg0->m_cnt / 2;
+        } else {
+            arg0->m_cnt = (int)arg0->m_baseSpeed;
+            arg0->m_speed = (int)(dist / arg0->m_cnt);
+            angle = wrapPi(angle);
+            arg0->m_vel.f[0] = sinf(angle) * arg0->m_speed;
+            arg0->m_vel.f[1] = 0.0f;
+            arg0->m_vel.f[2] = cosf(angle) * arg0->m_speed;
+            func_001F6308(arg0->m_chrID, arg0->m_mtn, 0, 0x100, arg0->m_oid, arg0->m_mtnSpeed, 0);
+        }
+        break;
+    }
+    if (isRun(arg0->m_type)) {
+        *(m2c_block8 *)&arg0->m_func = *(m2c_block8 *)&D_002FDAC0;
+    } else if (arg0->m_obj->checkFlg(0x40) && !arg0->m_obj->checkFlg(0x80)) {
+        *(m2c_block8 *)&arg0->m_func = *(m2c_block8 *)&D_002FDAC8;
+    } else {
+        *(m2c_block8 *)&arg0->m_func = *(m2c_block8 *)&D_002FDAD0;
+    }
+    return angle;
+}
+
+extern "C" float func_001EA5EC(TskMoveTypeGen *arg0)
+{
+    float dist;
+    float angle = 0.0f;
+    float *pos = arg0->m_pos.f;
     DogActor *actor = getDogActor(&D_006FBD80, arg0->m_chrID);
     pos[0] = actor->m_pos.m_x;
     pos[1] = actor->m_pos.m_y;
     pos[2] = actor->m_pos.m_z;
-    int slot = static_cast<ACHRstat *>(arg0->m_obj)->m_mtnTaskID;
-    if (!func_001E7D7C(taskman, slot)) {
-        float *rot = &arg0->m_rot.f[0];
+    int task = static_cast<ACHRstat *>(arg0->m_obj)->m_mtnTaskID;
+    if (!func_001E7D7C(&D_007A3D80, task)) {
         actor = getDogActor(&D_006FBD80, arg0->m_chrID);
+        float *rot = arg0->m_rot.f;
         rot[0] = actor->m_rot.m_x;
         rot[1] = actor->m_rot.m_y;
         rot[2] = actor->m_rot.m_z;
     } else {
-        arg0->m_rot.f[1] = static_cast<TskMtnMove *>(func_001E79C0(taskman, slot))->m_unk6C;
+        arg0->m_rot.f[1] = static_cast<TskMtnMove *>(func_001E79C0(&D_007A3D80, task))->m_unk6C;
     }
-    *saved = *(u_long128 *)pos;
-    int mode = arg0->m_type;
-    if (mode >= 3 && (mode < 5 || (mode < 13 && mode >= 11))) {
-        unsigned int id = arg0->m_targetOid;
-        arg0->m_curTargetOid = id;
+    vu0CopyVector(arg0->m_lastPos.f, pos);
+    switch (arg0->m_type) {
+    case 3:
+    case 4:
+    case 11:
+    case 12: {
+        arg0->m_curTargetOid = arg0->m_targetOid;
         arg0->m_speed = arg0->m_baseSpeed;
-        func_001D05F4(&D_007812C0, id, &arg0->m_targetPos.f[0]);
-        angle = func_002180E4(&distance, arg0->m_targetPos.f[0] - pos[0], arg0->m_targetPos.f[2] - arg0->m_pos.f[2]);
-        float speed = arg0->m_speed;
-        if (speed < 0.0f) angle += cA5ec_2FDBA8;
-        if (angle < cA5ec_2FDBB0) angle += cA5ec_2FDBB8;
-        if (angle > cA5ec_2FDBC0) angle -= cA5ec_2FDBC8;
+        func_001D05F4(&D_007812C0, arg0->m_targetOid, arg0->m_targetPos.f);
+        angle = func_002180E4(&dist, arg0->m_targetPos.f[0] - pos[0], arg0->m_targetPos.f[2] - arg0->m_pos.f[2]);
+        angle = arg0->m_speed < 0.0f ? wrapPi(angle + 3.14159265358979323846) : wrapPi(angle);
         arg0->m_unk84 = 0;
-        bool specialMode = arg0->m_type >= 8;
-        if (specialMode) {
-            int count = func_001EE7F0(arg0->m_oid, *(unsigned short *)&arg0->m_chrID, 32769.0f, distance, &arg0->m_unk84, arg0->m_mtn, arg0->m_mtnSpeed);
-            arg0->m_cnt = count;
-            arg0->m_halfCnt = count / 2;
+        if (isRun(arg0->m_type)) {
+            arg0->m_cnt = func_001EE7F0(arg0->m_oid, arg0->m_chrID, 32769.0f, dist, &arg0->m_unk84, arg0->m_mtn, arg0->m_mtnSpeed);
+            arg0->m_halfCnt = arg0->m_cnt / 2;
         } else {
-            float zero = 0.0f;
-            if (speed == zero) arg0->m_speed = 1.0f;
-            arg0->m_cnt = (int)(distance / arg0->m_speed);
-            if (angle < cA5ec_2FDBD0) angle += cA5ec_2FDBD8;
-            if (angle > cA5ec_2FDBE0) angle -= cA5ec_2FDBE8;
-            float x = sinf(angle);
-            arg0->m_vel.f[1] = zero;
-            arg0->m_vel.f[0] = x * arg0->m_speed;
+            if (arg0->m_speed == 0.0f) arg0->m_speed = 1.0f;
+            arg0->m_cnt = (int)(dist / arg0->m_speed);
+            angle = wrapPi(angle);
+            arg0->m_vel.f[0] = sinf(angle) * arg0->m_speed;
+            arg0->m_vel.f[1] = 0.0f;
             arg0->m_vel.f[2] = cosf(angle) * arg0->m_speed;
             func_001F6308(arg0->m_chrID, arg0->m_mtn, 0, 0x100, arg0->m_oid, arg0->m_mtnSpeed, 0);
         }
-        int m = arg0->m_type;
-        if (m == 4 || m == 12) arg0->m_cnt = arg0->m_fixedCnt;
+        if (arg0->m_type == 4 || arg0->m_type == 12) arg0->m_cnt = arg0->m_fixedCnt;
+        break;
     }
-    bool specialMode = arg0->m_type >= 8;
-    if (specialMode) {
-        *(CopyA5ec *)&arg0->m_func = cbA5ec0;
+    }
+    if (isRun(arg0->m_type)) {
+        *(m2c_block8 *)&arg0->m_func = *(m2c_block8 *)&D_002FDAC0;
+    } else if (arg0->m_obj->checkFlg(0x40) && !arg0->m_obj->checkFlg(0x80)) {
+        *(m2c_block8 *)&arg0->m_func = *(m2c_block8 *)&D_002FDAC8;
     } else {
-        int flags = arg0->m_obj->m_flg;
-        if ((flags & 0x40) && !(flags & 0x80)) *(CopyA5ec *)&arg0->m_func = cbA5ec1;
-        else *(CopyA5ec *)&arg0->m_func = cbA5ec2;
+        *(m2c_block8 *)&arg0->m_func = *(m2c_block8 *)&D_002FDAD0;
     }
     return angle;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/unk/TskMsgMan", func_001EA5EC);
-#endif
 
 extern "C" int func_001EAA38(TskMoveTypeGen *arg0)
 {
@@ -558,32 +695,6 @@ fail:
             } \
         }
 
-INCLUDE_RODATA("asm/nonmatchings/unk/TskMsgMan", D_002FDB20);
-INCLUDE_RODATA("asm/nonmatchings/unk/TskMsgMan", D_002FDB28);
-INCLUDE_RODATA("asm/nonmatchings/unk/TskMsgMan", D_002FDB30);
-INCLUDE_RODATA("asm/nonmatchings/unk/TskMsgMan", D_002FDB38);
-INCLUDE_RODATA("asm/nonmatchings/unk/TskMsgMan", D_002FDB40);
-INCLUDE_RODATA("asm/nonmatchings/unk/TskMsgMan", D_002FDB48);
-INCLUDE_RODATA("asm/nonmatchings/unk/TskMsgMan", D_002FDB50);
-INCLUDE_RODATA("asm/nonmatchings/unk/TskMsgMan", D_002FDB58);
-INCLUDE_RODATA("asm/nonmatchings/unk/TskMsgMan", D_002FDB60);
-INCLUDE_RODATA("asm/nonmatchings/unk/TskMsgMan", D_002FDB68);
-INCLUDE_RODATA("asm/nonmatchings/unk/TskMsgMan", D_002FDB70);
-INCLUDE_RODATA("asm/nonmatchings/unk/TskMsgMan", D_002FDB78);
-INCLUDE_RODATA("asm/nonmatchings/unk/TskMsgMan", D_002FDB80);
-INCLUDE_RODATA("asm/nonmatchings/unk/TskMsgMan", D_002FDB88);
-INCLUDE_RODATA("asm/nonmatchings/unk/TskMsgMan", D_002FDB90);
-INCLUDE_RODATA("asm/nonmatchings/unk/TskMsgMan", D_002FDB98);
-INCLUDE_RODATA("asm/nonmatchings/unk/TskMsgMan", D_002FDBA0);
-INCLUDE_RODATA("asm/nonmatchings/unk/TskMsgMan", D_002FDBA8);
-INCLUDE_RODATA("asm/nonmatchings/unk/TskMsgMan", D_002FDBB0);
-INCLUDE_RODATA("asm/nonmatchings/unk/TskMsgMan", D_002FDBB8);
-INCLUDE_RODATA("asm/nonmatchings/unk/TskMsgMan", D_002FDBC0);
-INCLUDE_RODATA("asm/nonmatchings/unk/TskMsgMan", D_002FDBC8);
-INCLUDE_RODATA("asm/nonmatchings/unk/TskMsgMan", D_002FDBD0);
-INCLUDE_RODATA("asm/nonmatchings/unk/TskMsgMan", D_002FDBD8);
-INCLUDE_RODATA("asm/nonmatchings/unk/TskMsgMan", D_002FDBE0);
-INCLUDE_RODATA("asm/nonmatchings/unk/TskMsgMan", D_002FDBE8);
 INCLUDE_RODATA("asm/nonmatchings/unk/TskMsgMan", D_002FDBF0);
 INCLUDE_RODATA("asm/nonmatchings/unk/TskMsgMan", D_002FDC10);
 extern const int D_002FDC10[2];
