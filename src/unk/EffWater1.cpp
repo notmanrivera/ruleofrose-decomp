@@ -538,8 +538,6 @@ extern "C" int liveExec__13EffSteam1Prim(EffSteam1Prim *arg0)
     return var_v0;
 }
 
-// NON_MATCHING: 34/113 differ, 1 reloc differs, 30 edits
-#ifdef NON_MATCHING
 extern EffVec4A8 D_002F2EB0;
 extern EffVec4A8 D_002F2EC0;
 
@@ -558,21 +556,18 @@ extern "C" void EffSteam1Prim__vfunc_08(EffSteam1Prim *arg0, EffRenderParam *arg
     cam->transform();
     mat = *(EffMat4 *)cam->m_mat;
     float alpha = arg0->m_color.w * arg0->m_alpha;
+    v = D_002F2EC0;
     EffVec4A8 color = {
         arg0->m_color.x,
         arg0->m_color.y,
         arg0->m_color.z,
         alpha
     };
-    v = D_002F2EC0;
     v.x = v.y = arg0->m_size * arg0->m_scale;
     func_00237A40(mat.m, mat.m, &v.x);
     effApplyAmbient(&color.x);
     func_0021E688(func_0021E690(func_0021E428(s3, mat.m), (const u_long128 *)&arg0->m_pos, (const u_long128 *)&color));
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/unk/EffWater1", EffSteam1Prim__vfunc_08);
-#endif
 
 extern "C" void updateZDepth__13EffSteam1Prim(EffSteam1Prim *arg0)
 {
