@@ -636,6 +636,69 @@ From unk/001B64C4 (func_001B69D0: 14,800 bytes, about 150 sprites in a row).
 - Converting `this` to a second base as a pointer adds a null check
   (`movn`); as a reference it does not.
 
+### Fourteenth round (2026-12-22/23, coordinator): the last 3 % of the game
+
+Copies and aliases:
+
+- **A register copy that survives** (`lwc1 $f0; ...; mov.s $f24,$f0`): one
+  variable was copied, given another value before the copy is read again, and
+  read once more late in the function. cse makes the longer-lived original
+  the canonical register, copy propagation stops at the reuse, and regmove
+  hands the reads left back to the copy. The reuse may be dead code
+  (func_001F184C: `ang = side;`). Without the late read the copy is merged.
+- **An aggregate initializer** (`Vec a = { p[0], p[1], p[2], 0.0f };`) emits a
+  clobber of the struct first. That extra dependence orders the copy's stores
+  before the next vector's first store; a helper that returns the struct
+  filled member by member does not (func_00207AE8).
+- An address kept in an integer (`__PTRDIFF_TYPE__`), or in a pointer that is
+  set from two arrays or copied from a parameter, is no alias base: loads and
+  stores around it stay in order. A struct whose alias base is unknown is
+  copied ld/sd one pair at a time.
+- `DogVector v = *src;` is one lq/sq. A struct that is only 4-byte aligned gets
+  no ld and no `and` joining; an 8-aligned union member gives ld/sd.
+
+Hoisting and shared registers:
+
+- **`hoist_code` (-Os) counts per basic block, not per expression**: once one
+  expression is wanted on several paths, every later one anticipated in that
+  block is hoisted too, even if used once. Write the member where it is used
+  (`efx.m_pos = arg0->m_unk58;`) instead of a pointer declared at the top.
+- cse's canonical register is the one read last in the function; one variable
+  reused for unrelated values changes that. Two values in one register with
+  disjoint lives are often one variable (loop index, search result, angle).
+- Global allocation avoids registers that a lower-priority conflicting pseudo
+  prefers; preferences travel along chains of registers that die into each
+  other. A pseudo used in two blocks is allocated after all the local ones.
+- `hasFlag(8)` leaves the constant 8 in a register that a later `x == 8`
+  reuses. A constant used once moves next to its use only when its register
+  is seen in more than one block.
+
+Order of statements and branches:
+
+- sched1 ranks by priority, register weight, class against the last insn,
+  number of dependents, then source order: a tie in priority is settled by
+  whether a value dies there and by how many insns wait for it.
+- The same statements in every arm, or duplicated in each arm of an if, raise
+  the reference counts before cross-jumping removes them; a store repeated in
+  each arm is not the same as one after the join.
+- An early `return` before a `for` stops its rotation; a loop written with goto
+  is not rotated; `do { f(); } while (0);` stops a sibling call.
+- A clamp that changes its argument's own register was a macro; the one that
+  copies was an inline.
+- `if (x) a = 200; else a = 300;` and the ternary differ (branch or movz).
+
+Data:
+
+- This compiler truncates float literals (3.1415926f is 0x40490FDA).
+- `extern const T name[N];` at the top and the table later in the file puts it
+  where the game has it. Uninitialised globals go to .data, only statics to
+  .bss.
+
+Still open: in three functions (func_001EF888, func_00144AE0, func_00182C08)
+the game keeps only the `%hi` of an address in a saved register and rebuilds
+the `%lo`. cse1 can be blocked, cse2 then merges it again; no source form
+found keeps both apart. `tools/la_force.py` shows it is not a refused address.
+
 ## What closed each blocker kind (commit log, 2026-11-24 to 12-13)
 
 Compiled by a read-only Sonnet pass over the `Technique:` (889) and
