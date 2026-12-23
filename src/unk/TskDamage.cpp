@@ -1,8 +1,10 @@
 #include "include_asm.h"
 #include "sdk/vu0copy.h"
+#include "utl/gamemath.h"
 #include "unk/TskDamage.h"
 #include "game/gamman.h"
 #include "game/gamtrg.h"
+#include "game/gamoid.h"
 #include "game/gamsnd.h"
 #include "mag/magscene.h"
 #include "emy/emy.h"
@@ -457,153 +459,71 @@ INCLUDE_ASM("asm/nonmatchings/unk/TskDamage", func_001FAE14);
 #endif
 
 // NON_MATCHING: 195/338 differ, 25 relocs differ (size 0x548, game 0x550), 71 edits
-#ifdef NON_MATCHING
-#define TSKDAMAGE_FB084_LITERAL_ANGLES
-extern "C" void func_001FB084(unsigned int attackerOid, int hit)
+extern "C" void func_001FB084(unsigned int theAttacker, int theHit)
 {
-    struct {
-        unsigned short hp;
-        float yaw;
-        float attackerPos[4] __attribute__((aligned(16)));
-        float playerPos[4];
-    } frame;
-    register MagSystem *system PS2_REG("$18") = &D_006E9840;
-    register unsigned int attacker PS2_REG("$16") = attackerOid;
-    register GamMan *game PS2_REG("$17") = &D_007812C0;
-    register ACHRstat *player PS2_REG("$19") = game->m_pc;
-    int mode = system->func_00118FEC();
-    register int inactiveMode PS2_REG("$3") = 9;
-    if (mode == inactiveMode) {
-        return;
-    }
-
-    register int damage PS2_REG("$20") = func_001FB624(attacker, player->getOID(), hit);
-    func_001CB460(game, 0x1B, &frame.hp);
-    int actorIndex = func_001CBE38(game, attacker);
-    DogActor *actor = &system->m_scene.m_actor[actorIndex];
-    frame.attackerPos[0] = actor->m_pos.m_x;
-    frame.attackerPos[1] = actor->m_pos.m_y;
-    frame.attackerPos[2] = actor->m_pos.m_z;
-    register float *playerPos PS2_REG("$3") = game->m_pcPos;
-    register float *copiedPos PS2_REG("$4") = frame.playerPos;
-    register u_long128 copied PS2_REG("$6") = *(u_long128 *)playerPos;
-    *(u_long128 *)copiedPos = copied;
-    const float *attackerPos = frame.attackerPos;
-    float yaw = func_0026CB00(attackerPos[0] - frame.playerPos[0],
-                             attackerPos[2] - frame.playerPos[2]);
-    register ACHRstat *currentPlayer PS2_REG("$3") = game->m_pc;
-    register unsigned int playerOid PS2_REG("$5") = 0;
-    if (currentPlayer != 0) {
-        playerOid = currentPlayer->getOID();
-    }
-    GamMan *yawGame = &D_007812C0;
-    func_001D0758(yawGame, playerOid, &frame.yaw);
-
-    register unsigned int flags PS2_REG("$4") = player->getFlg();
-    register unsigned int reactionBits PS2_REG("$2") = flags & 0x800;
-    register unsigned int react PS2_REG("$18") = reactionBits < 1;
-    register int hp PS2_REG("$5") = frame.hp;
-    if (damage < hp) {
-        if ((flags & 0x400) == 0) {
-            register int remaining PS2_REG("$2") = hp - damage;
-            frame.hp = remaining;
-            func_001CB4F0(game, 0x1B, &frame.hp);
+    unsigned short hp;
+    float yaw;
+    TskVec4 from;
+    TskVec4 to;
+    ACHRstat *pc = D_007812C0.getPCPtr();
+    if (D_006E9840.func_00118FEC() == 9) return;
+    int damage = func_001FB624(theAttacker, pc->getOID(), theHit);
+    func_001CB460(&D_007812C0, 0x1B, &hp);
+    DogActor *actor = &D_006E9840.getScene()->m_actor[func_001CBE38(&D_007812C0, theAttacker)];
+    from.f[0] = actor->m_pos.m_x;
+    from.f[1] = actor->m_pos.m_y;
+    from.f[2] = actor->m_pos.m_z;
+    vu0CopyVector(to.f, D_007812C0.m_pcPos);
+    float dir = func_0026CB00(from.f[0] - to.f[0], from.f[2] - to.f[2]);
+    func_001D0758(&D_007812C0, getPCOid(&D_007812C0), &yaw);
+    int react = !pc->checkFlg(0x800);
+    if (hp > damage) {
+        if (!pc->checkFlg(0x400)) {
+            hp -= damage;
+            func_001CB4F0(&D_007812C0, 0x1B, &hp);
         }
-
-        int reaction = D_002FEEA0[hit];
-        switch (reaction) {
-        case 2: {
-            float delta = yaw - frame.yaw;
-            double wide = delta;
-            float wrapped = delta;
-            const double lower = -3.14159265358979323846;
-            if (wide < lower) {
-                wrapped = wide + 6.28318530717958647692;
-            }
-            const double upper = 3.14159265358979323846;
-            double wideWrapped = wrapped;
-            if (wideWrapped > upper) {
-                wrapped = wideWrapped - 6.28318530717958647692;
-            }
-
-            float difference;
-            if (wrapped < 0.0f) {
-                wrapped = delta;
-                if (wide < lower) {
-                    wrapped = wide + 6.28318530717958647692;
-                }
-                wideWrapped = wrapped;
-                if (wideWrapped > upper) {
-                    wrapped = wideWrapped - 6.28318530717958647692;
-                }
-                difference = -wrapped;
+        int kind = D_002FEEA0[theHit];
+        switch (kind) {
+        case 2:
+            if (ABS(wrapPi(dir - yaw)) > 1.57079632679489661923) {
+                func_00131690(D_006E9840.getScene(), 4, react);
             } else {
-                wrapped = delta;
-                if (wide < lower) {
-                    wrapped = wide + 6.28318530717958647692;
-                }
-                wideWrapped = wrapped;
-                if (wideWrapped > upper) {
-                    wrapped = wideWrapped - 6.28318530717958647692;
-                }
-                difference = wrapped;
+                func_00131690(D_006E9840.getScene(), 5, react);
             }
-            register MagSystem *systemBase PS2_REG("$4") = &D_006E9840;
-            if (difference > 1.57079632679489661923) {
-                goto rearReaction;
+            break;
+        case 9:
+            if (func_00163F44(&D_007B2140, theAttacker)) {
+                func_00131690(D_006E9840.getScene(), 11, react);
+            } else {
+                func_00131690(D_006E9840.getScene(), 9, react);
             }
-            func_00131690(&systemBase->m_scene, 5, react);
-            return;
-rearReaction:
-            func_00131690(&systemBase->m_scene, 4, react);
-            return;
-        }
-        case 9: {
-            if (func_00163F44(&D_007B2140, attacker) != 0) {
-                register MagSystem *systemBase PS2_REG("$4") = &D_006E9840;
-                func_00131690(&systemBase->m_scene, 11, react);
-                return;
+            break;
+        case 10:
+            if (func_00163F9C(&D_007B2140, theAttacker)) {
+                func_00131690(D_006E9840.getScene(), 12, react);
+            } else {
+                func_00131690(D_006E9840.getScene(), 10, react);
             }
-            register MagSystem *systemBase PS2_REG("$4") = &D_006E9840;
-            func_00131690(&systemBase->m_scene, 9, react);
-            return;
+            break;
+        default:
+            func_00131690(D_006E9840.getScene(), kind, react);
+            break;
         }
-        case 10: {
-            if (func_00163F9C(&D_007B2140, attacker) != 0) {
-                register MagSystem *systemBase PS2_REG("$4") = &D_006E9840;
-                func_00131690(&systemBase->m_scene, 12, react);
-                return;
-            }
-            register MagSystem *systemBase PS2_REG("$4") = &D_006E9840;
-            func_00131690(&systemBase->m_scene, 10, react);
-            return;
+    } else {
+        if (!pc->checkFlg(0x400)) {
+            hp = 0;
+            func_001CB4F0(&D_007812C0, 0x1B, &hp);
         }
-        default: {
-            register MagSystem *systemBase PS2_REG("$4") = &D_006E9840;
-            func_00131690(&systemBase->m_scene, reaction, react);
-            return;
+        int *taskID = &D_007812C0.m_seqEvtTaskID;
+        int mode = D_006E9840.func_00118FEC();
+        func_00131690(D_006E9840.getScene(), 3, react);
+        if (func_001E7D7C(&D_007A3D80, *taskID) == 0) {
+            TskFrameFunc *task = static_cast<TskFrameFunc *>(::operator new(sizeof(TskFrameFunc)));
+            func_001F184C(task, 0xE, reinterpret_cast<void *>(mode), 0);
+            func_001E71FC(&D_007A3D80, 1, -1, 1, 0, task, 0, taskID, 0x11);
         }
-        }
-    }
-
-    if ((flags & 0x400) == 0) {
-        frame.hp = 0;
-        func_001CB4F0(game, 0x1B, &frame.hp);
-    }
-    register int *eventId PS2_REG("$19") = &game->m_seqEvtTaskID;
-    MagSystem *systemBase = &D_006E9840;
-    int currentMode = systemBase->func_00118FEC();
-    func_00131690(&systemBase->m_scene, 3, react);
-    GamTaskMan *taskMan = &D_007A3D80;
-    if (func_001E7D7C(taskMan, *eventId) == 0) {
-        TskFrameFunc *task = static_cast<TskFrameFunc *>(::operator new(sizeof(TskFrameFunc)));
-        func_001F184C(task, 0xE, reinterpret_cast<void *>(currentMode), 0);
-        func_001E71FC(taskMan, 1, -1, 1, 0, task, 0, eventId, 0x11);
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/unk/TskDamage", func_001FB084);
-#endif
 
 extern "C" int func_001FB5D4(int arg0, int arg1)
 {
@@ -612,27 +532,6 @@ extern "C" int func_001FB5D4(int arg0, int arg1)
     func_001CB460(&D_007812C0, 1, info);
     return func_001FB624(info[0], arg0, arg1);
 }
-
-#ifndef TSKDAMAGE_FB084_LITERAL_ANGLES
-// 8-byte aligned in the original .rodata after func_001FAC60's jump table.
-extern "C" const double D_002FED70 ALIGNED(8) = -3.14159265358979323846;
-
-INCLUDE_RODATA("asm/nonmatchings/unk/TskDamage", D_002FED78);
-
-INCLUDE_RODATA("asm/nonmatchings/unk/TskDamage", D_002FED80);
-
-INCLUDE_RODATA("asm/nonmatchings/unk/TskDamage", D_002FED88);
-
-INCLUDE_RODATA("asm/nonmatchings/unk/TskDamage", D_002FED90);
-
-INCLUDE_RODATA("asm/nonmatchings/unk/TskDamage", D_002FED98);
-
-INCLUDE_RODATA("asm/nonmatchings/unk/TskDamage", D_002FEDA0);
-
-INCLUDE_RODATA("asm/nonmatchings/unk/TskDamage", D_002FEDA8);
-
-INCLUDE_RODATA("asm/nonmatchings/unk/TskDamage", D_002FEDB0);
-#endif
 
 extern "C" int func_001FB624(int attacker, int target, int hit)
 {

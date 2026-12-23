@@ -4,6 +4,11 @@
 // Header inlines of the game, seen inlined in game/gamman and unk/TskMsgMan;
 // their names are ours.
 
+// A macro: the game works its argument out twice (func_001FB084).
+#ifndef ABS
+#define ABS(x) ((x) < 0 ? -(x) : (x))
+#endif
+
 // Brings an angle back into -pi..pi.
 static inline float wrapPi(float a)
 {

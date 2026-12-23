@@ -15,6 +15,7 @@
 #include "sdk/math.h"
 #include "game/gamman.h"
 #include "game/gamtrg.h"
+#include "game/gamoid.h"
 #include "unk/S2dMan.h"
 #include "snd/sndman.h"
 #include "snd/rxmpeg.h"
@@ -1632,8 +1633,6 @@ extern "C" int func_001EEC44()
 }
 
 
-static inline int getPCOid(GamMan *g) { ACHRstat *pc = g->getPCPtr(); return pc ? pc->m_oid : 0; }
-static inline int getDogOid(GamMan *g) { ACHRstat *dog = g->getDogPtr(); return dog ? dog->m_oid : 0; }
 
 extern "C" float func_00133454(MagScene *, DogModelHit *, DogVector *, DogVector *, int);
 extern "C" int func_001F5350(unsigned int, unsigned int, float);
@@ -2704,170 +2703,96 @@ INCLUDE_RODATA("asm/nonmatchings/unk/TskMsgMan", D_002FE518);
 
 INCLUDE_RODATA("asm/nonmatchings/unk/TskMsgMan", D_002FE520);
 
-// NON_MATCHING: 287/352 differ, 48 relocs differ (size 0x580, game 0x5BC), 105 edits
+// NON_MATCHING: 1/366 differ, 1 edit: beqz against beql at the second test in the loop (case 101); the .rodata checks out once promoted
 #ifdef NON_MATCHING
-extern double D_002FE548, D_002FE550, D_002FE558, D_002FE560;
-extern "C" void death001E7544(int,int) asm("func_001E7544");
-extern "C" void death0017762C(int) asm("func_0017762C");
-extern "C" void death001CB638(int) asm("func_001CB638");
-// Kept: func_001F5BDC's shared prototype changes this draft's code.
-extern "C" void death001F5BDC(int,int,int,int,int,float,float) asm("func_001F5BDC");
-extern "C" void death001311BC(int,int,int,int) asm("func_001311BC");
-extern "C" void death00140B20(int,int) asm("func_00140B20");
+extern "C" void func_001E7544(GamTaskMan *, int);
+extern "C" void func_0017762C(EffMan *);
+extern "C" void func_001CB638(GamMan *);
+extern "C" void func_00140B20(MagScene *, int);
+extern "C" void func_001F438C(TskMovie *, const char *);
+extern "C" int func_001F2F0C(TskFrameFunc *arg0)
+{
+    TskVec4 pos;
+    TskVec4 probe;
+    TskVec4 rot;
+    char movie[64] = "DEATH_J.PSS";
+    char movieB[64] = "DEATH_B.PSS";
 
-extern "C" void death001F438C(int,char *) asm("func_001F438C");
-extern "C" int func_001F2F0C(TskFrameFunc *input) {
-    register TskFrameFunc *arg0 PS2_REG("$18") = input;
-    float sp10[4] __attribute__((aligned(16)));
-    float sp20[4] __attribute__((aligned(16)));
-    float sp30[4] __attribute__((aligned(16)));
-    char sp40[64] = "DEATH_J.PSS";
-    char sp80[64] = "DEATH_B.PSS";
-    int temp_v0;
-    int temp_v0_2;
-    int var_a0_2;
-    int var_a0_3;
-    register float var_f22 PS2_REG("$f22");
-    int temp_a3;
-    int temp_a3_2;
-    double angle1, angle2;
-    register float var_f21 PS2_REG("$f21");
-    int temp_a0;
-    int temp_a0_2;
-    int temp_v0_3;
-    int temp_v0_4;
-    int temp_v0_5;
-    int temp_v0_6;
-    int var_a1;
-    register int var_s0 PS2_REG("$16");
-    register int var_s2 PS2_REG("$18");
-    int var_v0;
-    int var_v0_2;
-    int temp_s0;
-    register int temp_s1 PS2_REG("$17");
-    int temp_v0_7;
-    int var_a0;
-    int sceneOffset = offsetof(MagSystem, m_scene);
-    int padOffset = offsetof(MagScene, m_eff_man);
-
-switch (arg0->m_step) {
-case 100: var_s0 = 101;
-                func_001C6A40(&D_007812C0, 0x100000);
-                arg0->m_cnt = 1;
-                var_a0 = (int)&D_006E9840 + sceneOffset;
-                var_a1 = 0x78;
-                goto block_39;
-
-case 101:
-            arg0->m_cnt = 0x77;
-            arg0->m_step = 0x66;
-            temp_s1 = (int)D_007812C0.m_pc;
-            if ((temp_s1 != 0) && (arg0->m_param.i[2] != 0xB)) {
-                *(u_long128 *)sp30 = *(u_long128 *)&D_007812C0.m_pcRot[0];
-                *(u_long128 *)sp10 = *(u_long128 *)&D_007812C0.m_pcPos[0];
-                var_a0_2 = 0;
-                if (D_007812C0.m_pc != 0) {
-                    var_a0_2 = D_007812C0.m_pc->m_oid;
+    switch (arg0->m_step) {
+    case 100:
+        func_001C6A40(&D_007812C0, 0x100000);
+        arg0->m_cnt = 1;
+        func_001311BC(D_006E9840.getScene(), 0x78, 7, 0);
+        arg0->m_step = 101;
+        break;
+    case 101: {
+        arg0->m_cnt = 0x77;
+        arg0->m_step = 102;
+        ObjStat *pc = D_007812C0.getPCPtr();
+        if (pc == 0 || arg0->m_param.i[2] == 0xB) break;
+        vu0CopyVector(rot.f, D_007812C0.m_pcRot);
+        vu0CopyVector(pos.f, D_007812C0.m_pcPos);
+        func_001F5BDC(getPCOid(&D_007812C0), 0x2C, 0x1E, 0, 0, 1.0f / 60.0f, 32769.0f);
+        float angle = rot.f[1];
+        int i;
+        probe.f[1] = pos.f[1];
+        probe.f[0] = pos.f[0] + sinf(angle) * 50.0f;
+        probe.f[2] = pos.f[2] + cosf(angle) * 50.0f;
+        if (func_001D8B5C(pc, probe.f)) return 0;
+        probe.f[0] = pos.f[0] + sinf(angle) * 140.0f;
+        probe.f[2] = pos.f[2] + cosf(angle) * 140.0f;
+        if (func_001D8B5C(pc, probe.f)) return 0;
+        for (i = 0; i < 15; i++) {
+            angle = wrapPi(angle + 3.14159265358979323846f / 8);
+            probe.f[0] = pos.f[0] + sinf(angle) * 50.0f;
+            probe.f[2] = pos.f[2] + cosf(angle) * 50.0f;
+            if (func_001D8B5C(pc, probe.f)) {
+                probe.f[0] = pos.f[0] + sinf(angle) * 140.0f;
+                probe.f[2] = pos.f[2] + cosf(angle) * 140.0f;
+                if (func_001D8B5C(pc, probe.f)) {
+                    func_001F0F9C(getPCOid(&D_007812C0), angle, 1.0f);
+                    return 0;
                 }
-                death001F5BDC(var_a0_2, 0x2C, 0x1E, 0, 0, 0.016666667f, 32769.0f);
-                var_f22 = sp30[1];
-                sp20[1] = sp10[1];
-                sp20[0] = sp10[0] + (sinf(var_f22) * 50.0f);
-                sp20[2] = sp10[2] + (cosf(var_f22) * 50.0f);
-                var_v0 = 0;
-                if (func_001D8B5C((ObjStat *)temp_s1, (float *)sp20) == 0) {
-                    sp20[0] = sp10[0] + (sinf(var_f22) * 140.0f);
-                    sp20[2] = sp10[2] + (cosf(var_f22) * 140.0f);
-                    var_v0 = 0;
-                    if (func_001D8B5C((ObjStat *)temp_s1, (float *)sp20) == 0) {
-                        var_s2 = 0;
-loop_22:
-                        var_f21 = var_f22 + 0.39269908169872414f;
-                        angle1 = (double)var_f21;
-                        if (angle1 < D_002FE548) {
-                            var_f21 = (float)(angle1 + D_002FE550);
-                        }
-                        angle2 = (double)var_f21;
-                        if (angle2 > D_002FE558) {
-                            var_f21 = (float)(angle2 - D_002FE560);
-                        }
-                        var_f22 = var_f21;
-                        sp20[0] = sp10[0] + (sinf(var_f21) * 50.0f);
-                        sp20[2] = sp10[2] + (cosf(var_f21) * 50.0f);
-                        if (func_001D8B5C((ObjStat *)temp_s1, (float *)sp20) != 0) {
-                            sp20[0] = sp10[0] + (sinf(var_f21) * 140.0f);
-                            sp20[2] = sp10[2] + (cosf(var_f21) * 140.0f);
-                            if (func_001D8B5C((ObjStat *)temp_s1, (float *)sp20) != 0) {
-                                var_a0_3 = 0;
-                                if (D_007812C0.m_pc != 0) {
-                                    var_a0_3 = D_007812C0.m_pc->m_oid;
-                                }
-                                func_001F0F9C(var_a0_3, var_f21, 1.0f);
-                                goto block_43;
-                            }
-                        }
-                        var_s2 += 1;
-                        if (var_s2 >= 0xF) {
-                            return 0;
-                        }
-                        goto loop_22;
-                    }
-                }
-                /* Duplicate return node #44. Try simplifying control flow for better match */
-                return var_v0;
             }
-            goto block_43;
-
-case 102:
-                    temp_v0_3 = arg0->m_cnt--;
-                    if (temp_v0_3 <= 0) {
-                        death001E7544((int)&D_007A3D80, 1);
-                        death0017762C((int)&D_006FBD80 + padOffset);
-                        death001CB638((int)&D_007812C0);
-                        arg0->m_cnt = 0;
-                        var_v0_2 = 0x67;
-                        goto block_42;
-                    }
-                    goto block_43;
-
-case 103:
-    temp_v0_6 = arg0->m_cnt--;
-    if (temp_v0_6 <= 0) {
-        arg0->m_cnt = 0x28;
-        temp_s0 = (int)&D_006E9840 + sceneOffset;
-        death00140B20(temp_s0, 0);
-        func_00131184((MagScene *)temp_s0, arg0->m_cnt, 7, 0);
-        temp_v0_7 = (int)operator new(0x80);
-        death001F438C(temp_v0_7, sp40);
-        func_001E71FC(&D_007A3D80, 1, -1, 1, 0, reinterpret_cast<CmnITask *>(temp_v0_7), 0, arg0->m_param.i, 0x11);
-        var_v0_2 = 0x68;
-block_42:
-        arg0->m_step = var_v0_2;
+        }
+        break;
     }
-goto block_43;
-case 104: var_s0 = 105;
-var_v0 = 0;
-if (func_001E7D7C(&D_007A3D80, arg0->m_param.i[0]) == 0) {
- arg0->m_cnt = 0x3C;
- var_a0 = (int)&D_006E9840 + sceneOffset; var_a1 = 0x3C;
-block_39:
- death001311BC(var_a0, var_a1, 7, 0);
- arg0->m_step = var_s0;
-}
-return 0;
-
-case 105:
-temp_a0_2 = arg0->m_cnt--;
-if (temp_a0_2 > 0) {
- func_001CD044(&D_007812C0, 1, -1, -1, 0x63, 0xCCCCCCCC);
- var_v0_2 = 0x3E7; goto block_42;
-}
-return 0;
-
-case 999: return 1;
-default: return 0;
-}
-block_43: return 0;
+    case 102:
+        if (arg0->m_cnt-- <= 0) {
+            func_001E7544(&D_007A3D80, 1);
+            func_0017762C(D_006FBD80.getEffMan());
+            func_001CB638(&D_007812C0);
+            arg0->m_cnt = 0;
+            arg0->m_step = 103;
+        }
+        break;
+    case 103:
+        if (arg0->m_cnt-- <= 0) {
+            arg0->m_cnt = 0x28;
+            MagScene *scene = D_006E9840.getScene();
+            func_00140B20(scene, 0);
+            func_00131184(scene, arg0->m_cnt, 7, 0);
+            TskMovie *task = (TskMovie *)operator new(sizeof(TskMovie));
+            func_001F438C(task, movie);
+            func_001E71FC(&D_007A3D80, 1, -1, 1, 0, (CmnITask *)task, 0, arg0->m_param.i, 0x11);
+            arg0->m_step = 104;
+        }
+        break;
+    case 104:
+        if (func_001E7D7C(&D_007A3D80, arg0->m_param.i[0])) return 0;
+        arg0->m_cnt = 0x3C;
+        func_001311BC(D_006E9840.getScene(), 0x3C, 7, 0);
+        arg0->m_step = 105;
+        break;
+    case 105:
+        if (arg0->m_cnt-- <= 0) return 0;
+        func_001CD044(&D_007812C0, 1, -1, -1, 0x63, 0xCCCCCCCC);
+        arg0->m_step = 999;
+        break;
+    case 999:
+        return 1;
+    }
+    return 0;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/unk/TskMsgMan", func_001F2F0C);

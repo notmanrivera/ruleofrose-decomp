@@ -29,6 +29,7 @@ extern char D_002F19E0[],D_002F19F0[],D_002F1A00[],D_002F1A10[];
 extern char D_002F1C10[],D_002F1C18[];
 extern "C" void func_001D8A8C(ObjStat *, float *);
 #include "sdk/libvu0.h"
+#include "game/gamoid.h"
 extern "C" float func_0026CB00(float,float);
 extern "C" float func_0010A650__8DogActor(void *);
 inline DogActor *cActor(int n) { MagScene *s = &D_006FBD80; return &s->m_actor[n]; }
@@ -237,8 +238,6 @@ extern "C" void func_001670DC(EmyOut *theOut, float *thePos, float theMargin)
 INCLUDE_ASM("asm/nonmatchings/unk/00166AD0", func_001670DC);
 #endif
 
-static inline int getPCOid(GamMan *g) { ACHRstat *pc = g->getPCPtr(); return pc ? pc->m_oid : 0; }
-static inline int getDogOid(GamMan *g) { ACHRstat *dog = g->getDogPtr(); return dog ? dog->m_oid : 0; }
 
 // Turns the enemy to the player (theTarget 0) or the dog.
 extern "C" void func_00167230(EmyOut *theOut, int theTarget, float theStopAngle)
