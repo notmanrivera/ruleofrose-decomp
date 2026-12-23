@@ -1105,6 +1105,22 @@ def progress_subtracts_indented_include_asm():
 
 
 @case
+def a_file_keeps_its_bss_in_asm_with_the_marker():
+    # 2026-12-23, unk/0018BD94: every function is C++, but 0x30 bytes of its
+    # .bss are used by no code; the marker line keeps the section in asm
+    import tempfile
+    import configure
+    with tempfile.TemporaryDirectory() as d:
+        f = Path(d) / "x.cpp"
+        for text, want in (("int f() { return 1; }\n", False),
+                           ("// asm .data/.bss: 0x30 bytes nobody reads\nint f();\n", True),
+                           ("// asm .data/.bss:\nint f();\n", False),
+                           ('  INCLUDE_RODATA("asm/nonmatchings/x", D_1);\n', True)):
+            f.write_text(text)
+            assert configure.is_partial(f) == want, text
+
+
+@case
 def inline_asm_sees_file_scope_code_and_hidden_includes():
     # 2026-12-13 audit: a function written as a file-scope __asm__ (split over
     # lines) passed the diff's text filter, the -S count (no #APP inside a

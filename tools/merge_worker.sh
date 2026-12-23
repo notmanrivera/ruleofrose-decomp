@@ -306,7 +306,7 @@ else
   for f in $FILES; do
     src="src/$f.cpp"
     [ -f "$src" ] || continue
-    grep -qE '^[[:space:]]*INCLUDE_(ASM|RODATA)\(' "$src" && continue
+    grep -qE '^[[:space:]]*INCLUDE_(ASM|RODATA)\(|^// asm \.data/\.bss: ' "$src" && continue
     if grep -qE "(, (data|bss), $f\]|type: bss, .*name: $f \})" config/SLUS_214.48.yaml; then RECONF="$RECONF $f"; fi
   done
   if [ -n "$RECONF" ]; then

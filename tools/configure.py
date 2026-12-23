@@ -182,8 +182,10 @@ def subsegment_name(section):
 
 
 def is_partial(src):
-    """A .cpp that still includes asm: its .data/.bss stay in asm."""
-    return re.search(r"^\s*INCLUDE_(ASM|RODATA)\(", src.read_text(), re.M) is not None
+    """A .cpp whose .data/.bss stay in asm: it still includes asm, or it has a
+    line "// asm .data/.bss: <reason>" (every function is C++, but part of
+    those sections is not explained yet)."""
+    return re.search(r"^\s*INCLUDE_(ASM|RODATA)\(|^// asm \.data/\.bss: \S", src.read_text(), re.M) is not None
 
 
 def write_config(info, new=()):

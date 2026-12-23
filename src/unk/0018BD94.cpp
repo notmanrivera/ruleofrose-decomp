@@ -12,7 +12,8 @@
 #include "mw/i3dbuild.h"
 
 
-extern FntDataHdr *D_006E93D4;
+// asm .data/.bss: no code refers to the 0x30 bytes of .bss after D_006E93D4, so nothing says which file owns them.
+extern FntDataHdr *D_006E93D4;      // the loaded font of the last texture pack
 extern int D_007A34D4;
 extern "C" {
 void func_001D3AC8(GamMan *, int);
@@ -600,22 +601,71 @@ extern "C" void func_0018D08C(MnuRpk *arg0, MnuSprElem *arg1)
     }
 }
 
-// NON_MATCHING: 242/250 differ, 8 relocs differ (size 0x3E8, game 0x458), 106 edits
-#ifdef NON_MATCHING
+// One frame of a sprite's move: it speeds up in the first half of m_max and slows down in the second.
+static inline void sprMove(MnuSprElem *arg1)
+{
+    int half = arg1->m_max / 2;
+    float vx, vy, vz;
+    float py, pz, px;
+    vx = arg1->m_velocity[0];
+    vy = arg1->m_velocity[1];
+    vz = arg1->m_velocity[2];
+    px = arg1->m_currentPos[0];
+    py = arg1->m_currentPos[1];
+    pz = arg1->m_currentPos[2];
+    if (half < arg1->m_frames) {
+        float ax = vx + arg1->m_acceleration[0];
+        float ay = vy + arg1->m_acceleration[1];
+        float az = vz + arg1->m_acceleration[2];
+        arg1->m_velocity[0] = ax;
+        arg1->m_velocity[1] = ay;
+        arg1->m_velocity[2] = az;
+    } else if (arg1->m_frames < half) {
+        float ax = vx - arg1->m_acceleration[0];
+        float ay = vy - arg1->m_acceleration[1];
+        float az = vz - arg1->m_acceleration[2];
+        arg1->m_velocity[0] = ax;
+        arg1->m_velocity[1] = ay;
+        arg1->m_velocity[2] = az;
+    }
+    float x = px + arg1->m_velocity[0];
+    float y = py + arg1->m_velocity[1];
+    float z = pz + arg1->m_velocity[2];
+    arg1->m_currentPos[0] = x;
+    arg1->m_currentPos[1] = y;
+    arg1->m_currentPos[2] = z;
+    arg1->m_basePos[0] = (int)x * 16;
+    arg1->m_basePos[1] = (int)y * 16;
+    arg1->m_basePos[2] = (int)z * 16;
+    if (arg1->m_frames > 0) {
+        arg1->m_frames = arg1->m_frames - 1;
+    } else {
+        int toX = arg1->m_to.x;
+        int toY = arg1->m_to.y;
+        int toZ = arg1->m_to.z;
+        arg1->m_basePos[0] = toX;
+        arg1->m_basePos[1] = toY;
+        arg1->m_basePos[2] = toZ;
+        arg1->m_mode = 0;
+    }
+}
+
 extern "C" void func_0018D1E8(MnuRpk *arg0, MnuSprElem *arg1)
 {
+    if (arg1->m_mode == 0) {
+        return;
+    }
     switch (arg1->m_mode) {
-    case 5:
+    case 5: {
         if (arg1->m_frames <= 0) {
             int repeat = 0;
             do {
-                int current = arg1->m_step;
-                int next = current + 1;
                 MnuMotionTrack *track = &arg1->m_motionTracks[arg1->m_motion];
-                if (current < track->m_count - 1) {
-                    arg1->m_step = next;
-                    arg1->m_frames = track->m_keys[next].m_frames;
-                    if (track->m_keys[next].m_kind == 5) {
+                if (arg1->m_step < track->m_count - 1) {
+                    arg1->m_step++;
+                    MnuMotionKey *key = &track->m_keys[arg1->m_step];
+                    arg1->m_frames = key->m_frames;
+                    if (track->m_keys[arg1->m_step].m_kind == 5) {
                         arg1->m_acceleration[0] = 0.0f;
                         repeat = 1;
                         arg1->m_acceleration[1] = 0.0f;
@@ -625,75 +675,44 @@ extern "C" void func_0018D1E8(MnuRpk *arg0, MnuSprElem *arg1)
                         arg1->m_velocity[2] = 0.0f;
                     }
                 } else {
+                    int next = arg1->m_step + 1;
                     MnuMotionKey *keys = track->m_keys;
                     switch (keys[next].m_kind) {
                     case -1:
                         arg1->m_mode = 0;
                         break;
-                    case -2:
-                        func_0018C738(arg0, arg1, keys[arg1->m_key + 1].m_frames);
+                    case -2: {
+                        int n = arg1->m_key + 1;
+                        func_0018C738(arg0, arg1, keys[n].m_frames);
                         arg1->m_step = 0;
-                        arg1->m_frames = arg1->m_motionTracks[arg1->m_motion].m_keys->m_frames;
+                        MnuMotionTrack *first = &arg1->m_motionTracks[arg1->m_motion];
+                        arg1->m_frames = first->m_keys[0].m_frames;
                         break;
+                    }
                     }
                 }
                 // Retail keeps this flag set after a kind-5 control key.
             } while (repeat != 0);
-            if (arg1->m_mode == 0) return;
+            if (arg1->m_mode == 0) {
+                return;
+            }
             func_0018D08C(arg0, arg1);
         }
-        {
-            int kind = arg1->m_motionTracks[arg1->m_motion].m_keys[arg1->m_step].m_kind;
-            if (kind < 4 && kind >= 0) goto integrate;
-            if (arg1->m_frames > 0) arg1->m_frames--;
+        MnuMotionTrack *track = &arg1->m_motionTracks[arg1->m_motion];
+        int kind = track->m_keys[arg1->m_step].m_kind;
+        if (kind < 4) {
+            if (kind >= 0) {
+                sprMove(arg1);
+                return;
+            }
+        }
+        if (arg1->m_frames > 0) {
+            arg1->m_frames = arg1->m_frames - 1;
         }
         return;
+    }
     case 1:
-integrate:
-        {
-            int half = arg1->m_max / 2;
-            float vx = arg1->m_velocity[0];
-            float vy = arg1->m_velocity[1];
-            float vz = arg1->m_velocity[2];
-            float px = arg1->m_currentPos[0];
-            float py = arg1->m_currentPos[1];
-            float pz = arg1->m_currentPos[2];
-            if (half < arg1->m_frames) {
-                vx += arg1->m_acceleration[0];
-                vy += arg1->m_acceleration[1];
-                vz += arg1->m_acceleration[2];
-                arg1->m_velocity[0] = vx;
-                arg1->m_velocity[1] = vy;
-                arg1->m_velocity[2] = vz;
-            } else if (arg1->m_frames < half) {
-                vx -= arg1->m_acceleration[0];
-                vy -= arg1->m_acceleration[1];
-                vz -= arg1->m_acceleration[2];
-                arg1->m_velocity[0] = vx;
-                arg1->m_velocity[1] = vy;
-                arg1->m_velocity[2] = vz;
-            }
-            float x = px + arg1->m_velocity[0];
-            float y = py + arg1->m_velocity[1];
-            float z = pz + arg1->m_velocity[2];
-            arg1->m_currentPos[0] = x;
-            arg1->m_currentPos[1] = y;
-            arg1->m_currentPos[2] = z;
-            arg1->m_basePos[0] = (int)x * 16;
-            arg1->m_basePos[1] = (int)y * 16;
-            arg1->m_basePos[2] = (int)z * 16;
-            if (arg1->m_frames <= 0) {
-                int x = arg1->m_to.x;
-                int y = arg1->m_to.y;
-                int z = arg1->m_to.z;
-                arg1->m_basePos[0] = x;
-                arg1->m_basePos[1] = y;
-                arg1->m_basePos[2] = z;
-                arg1->m_mode = 0;
-            } else {
-                arg1->m_frames--;
-            }
-        }
+        sprMove(arg1);
         return;
     case 2:
         if (arg1->m_frames > 0) arg1->m_frames--;
@@ -719,78 +738,60 @@ integrate:
     case 3:
         arg1->m_mode = 0;
         return;
-    case 0:
-    default:
-        return;
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/unk/0018BD94", func_0018D1E8);
-#endif
 
-// NON_MATCHING: 68/97 differ, 1 reloc differs (size 0x184, game 0x188), 11 edits
-#ifdef NON_MATCHING
+// State 2 keeps the frame on screen; the others count it down.
+static inline bool sprAnimates(const int &state)
+{
+    return state != 2;
+}
+
 extern "C" void func_0018D640(MnuRpk *arg0, MnuSprElem *arg1)
 {
-    int temp_a2;
-    int temp_v0;
-    int temp_v1;
-    int var_v0;
-    unsigned int temp_a2_2;
-    MnuSpriteTrack *temp_a3;
-    MnuSpriteKey *temp_v1_2;
-    MnuSpriteTrack *temp_v1_3;
-
-    temp_v0 = arg1->m_vis0C;
-    if (temp_v0 != 0) {
-        int *mode = &arg1->m_vis0C;
-        if ((temp_v0 ^ 2) != 0) {
-            arg1->m_frame--;
+    if (arg1->m_vis0C == 0) {
+        return;
+    }
+    if (sprAnimates(arg1->m_vis0C)) {
+        arg1->m_frame--;
+    }
+    if (arg1->m_frame > 0) {
+        return;
+    }
+    MnuSpriteTrack *track = &arg1->m_sprites[arg1->m_no];
+    if (arg1->m_key < track->m_count - 1) {
+        arg1->m_key++;
+        MnuSpriteKey *frame = &track->m_keys[arg1->m_key];
+        arg1->m_frame = frame->m_id;
+        frame = &track->m_keys[arg1->m_key];
+        arg1->m_attr = frame->m_flags & 0xFF0000;
+    } else {
+        arg1->m_attr = 0;
+        int next = arg1->m_key + 1;
+        unsigned int kind = track->m_keys[next].m_flags & 0xFF000000;
+        switch (kind) {
+        case 0x01000000:
+            arg1->m_vis0C = 0;
+            break;
+        case 0x02000000:
+            break;
+        case 0x03000000:
+            arg1->m_key = 0;
+            arg1->m_frame = track->m_keys[0].m_id;
+            arg1->m_attr = track->m_keys[0].m_flags & 0xFF0000;
+            break;
+        case 0x04000000:
+            func_0018C54C(arg0, arg1, (&track->m_keys[next])->m_values[1]);
+            arg1->m_key = 0;
+            {
+            MnuSpriteTrack *first = &arg1->m_sprites[arg1->m_no];
+            arg1->m_frame = first->m_keys[0].m_id;
+            arg1->m_attr = first->m_keys[0].m_flags & 0xFF0000;
+            break;
         }
-        if (arg1->m_frame <= 0) {
-            temp_v1 = arg1->m_key;
-            temp_a2 = temp_v1 + 1;
-            temp_a3 = &arg1->m_sprites[arg1->m_no];
-            if (temp_v1 < temp_a3->m_count - 1) {
-                arg1->m_key = temp_a2;
-                MnuSpriteKey *frame = temp_a3->m_keys;
-                frame += temp_a2;
-                arg1->m_frame = frame->m_id;
-                frame = temp_a3->m_keys;
-                frame += temp_a2;
-                var_v0 = frame->m_flags & 0xFF0000;
-            } else {
-                arg1->m_attr = 0;
-                temp_v1_2 = (MnuSpriteKey *)(temp_a2 * sizeof(MnuSpriteKey) + (unsigned int)temp_a3->m_keys);
-                temp_a2_2 = temp_v1_2->m_flags & 0xFF000000;
-                switch (temp_a2_2) {
-                case 0x01000000:
-                    *mode = 0;
-                    return;
-                case 0x03000000:
-                    arg1->m_key = 0;
-                    arg1->m_frame = temp_a3->m_keys->m_id;
-                    var_v0 = temp_a3->m_keys->m_flags & 0xFF0000;
-                    break;
-                case 0x04000000:
-                    func_0018C54C(arg0, arg1, temp_v1_2->m_values[1]);
-                    arg1->m_key = 0;
-                    temp_v1_3 = &arg1->m_sprites[arg1->m_no];
-                    arg1->m_frame = temp_v1_3->m_keys->m_id;
-                    var_v0 = temp_v1_3->m_keys->m_flags & 0xFF0000;
-                    break;
-                case 0x02000000:
-                default:
-                    return;
-                }
-            }
-            arg1->m_attr = var_v0;
         }
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/unk/0018BD94", func_0018D640);
-#endif
 
 extern "C" int func_0018D7C8(MnuRpk *arg0, int arg1)
 {
@@ -852,92 +853,75 @@ extern "C" void func_0018D7EC(MnuRpk *arg0, int arg1, int arg2, int arg3, int *a
     }
 }
 
-// NON_MATCHING: 251/252 differ, 1 reloc differs (size 0x3F0, game 0x424), 268 edits
-#ifdef NON_MATCHING
 extern "C" void func_0018DAFC(MnuRpk *arg0, MnuSprElem *arg1)
 {
     int flags = arg1->m_type;
     if (flags == 0) return;
-    if (arg1->m_vis10 == 2 || arg1->m_vis10 == 3) return;
-    int mode = flags & 0xFF;
-    int frames = arg1->m_colorFrames;
-    if ((unsigned int)(mode - 1) < 5) {
-        float rate0 = arg1->m_colorRate[0];
-        float rate1 = arg1->m_colorRate[1];
-        float rate2 = arg1->m_colorRate[2];
-        float rate3 = arg1->m_colorRate[3];
-        float t = (float)frames;
-        switch (mode) {
-        case 2:
-        case 3:
-            arg1->m_rgba[3] = arg1->m_colorFrom.v[3] + (int)(rate3 * t);
-            arg1->m_rgba[0] = arg1->m_colorFrom.v[0] + (int)(rate0 * t);
-            arg1->m_rgba[1] = arg1->m_colorFrom.v[1] + (int)(rate1 * t);
-            arg1->m_rgba[2] = arg1->m_colorFrom.v[2] + (int)(rate2 * t);
-            break;
-        case 1:
-        case 4:
-        case 5:
-            arg1->m_rgba[3] = arg1->m_colorTo.v[3] - (int)(rate3 * t);
-            arg1->m_rgba[0] = arg1->m_colorTo.v[0] - (int)(rate0 * t);
-            arg1->m_rgba[1] = arg1->m_colorTo.v[1] - (int)(rate1 * t);
-            arg1->m_rgba[2] = arg1->m_colorTo.v[2] - (int)(rate2 * t);
-            break;
-        }
+    if (arg1->m_vis10 == 2) return;
+    if (arg1->m_vis10 == 3) return;
+    switch (flags & 0xFF) {
+    case 2:
+    case 3:
+        arg1->m_rgba[0] = arg1->m_colorFrom.v[0] + (int)(arg1->m_colorRate[0] * (float)arg1->m_colorFrames);
+        arg1->m_rgba[1] = arg1->m_colorFrom.v[1] + (int)(arg1->m_colorRate[1] * (float)arg1->m_colorFrames);
+        arg1->m_rgba[2] = arg1->m_colorFrom.v[2] + (int)(arg1->m_colorRate[2] * (float)arg1->m_colorFrames);
+        arg1->m_rgba[3] = arg1->m_colorFrom.v[3] + (int)(arg1->m_colorRate[3] * (float)arg1->m_colorFrames);
+        break;
+    case 1:
+    case 4:
+    case 5:
+        arg1->m_rgba[0] = arg1->m_colorTo.v[0] - (int)(arg1->m_colorRate[0] * (float)arg1->m_colorFrames);
+        arg1->m_rgba[1] = arg1->m_colorTo.v[1] - (int)(arg1->m_colorRate[1] * (float)arg1->m_colorFrames);
+        arg1->m_rgba[2] = arg1->m_colorTo.v[2] - (int)(arg1->m_colorRate[2] * (float)arg1->m_colorFrames);
+        arg1->m_rgba[3] = arg1->m_colorTo.v[3] - (int)(arg1->m_colorRate[3] * (float)arg1->m_colorFrames);
+        break;
     }
     if (arg1->m_colorFrames > 0) {
         arg1->m_colorFrames--;
-    } else if ((unsigned int)(mode - 1) < 5) {
-        switch (flags & 0xFF00) {
-        case 0x100:
-            arg1->m_colorFrames = arg1->m_colorTotal;
-            switch (mode) {
-            case 2:
-                {
-                    float t = (float)arg1->m_colorTotal;
-                    arg1->m_type = 0x101;
-                    arg1->m_rgba[0] = arg1->m_colorTo.v[0] - (int)(arg1->m_colorRate[0] * t);
-                    arg1->m_rgba[3] = arg1->m_colorTo.v[3] - (int)(arg1->m_colorRate[3] * t);
-                    arg1->m_rgba[1] = arg1->m_colorTo.v[1] - (int)(arg1->m_colorRate[1] * t);
-                    arg1->m_rgba[2] = arg1->m_colorTo.v[2] - (int)(arg1->m_colorRate[2] * t);
-                }
-                break;
-            case 1:
-                {
-                    float t = (float)arg1->m_colorTotal;
+    } else {
+        unsigned char mode = flags;
+        switch (mode) {
+        case 1:
+        case 2:
+        case 3:
+        case 4:
+        case 5:
+            switch (flags & 0xFF00) {
+            case 0:
+                if ((mode) != 5) {
+                    arg1->m_type = 0;
+                } else {
                     arg1->m_type = 0x102;
-                    arg1->m_rgba[0] = arg1->m_colorFrom.v[0] + (int)(arg1->m_colorRate[0] * t);
-                    arg1->m_rgba[3] = arg1->m_colorFrom.v[3] + (int)(arg1->m_colorRate[3] * t);
-                    arg1->m_rgba[1] = arg1->m_colorFrom.v[1] + (int)(arg1->m_colorRate[1] * t);
-                    arg1->m_rgba[2] = arg1->m_colorFrom.v[2] + (int)(arg1->m_colorRate[2] * t);
+                    arg1->m_colorFrames = arg1->m_colorTotal;
+                    arg1->m_colorRate[0] = (float)(arg1->m_colorTo.v[0] - arg1->m_colorFrom.v[0]) / (float)arg1->m_colorTotal;
+                    arg1->m_colorRate[1] = (float)(arg1->m_colorTo.v[1] - arg1->m_colorFrom.v[1]) / (float)arg1->m_colorTotal;
+                    arg1->m_colorRate[2] = (float)(arg1->m_colorTo.v[2] - arg1->m_colorFrom.v[2]) / (float)arg1->m_colorTotal;
+                    arg1->m_colorRate[3] = (float)(arg1->m_colorTo.v[3] - arg1->m_colorFrom.v[3]) / (float)arg1->m_colorTotal;
+                    arg1->m_rgba[0] = arg1->m_colorFrom.v[0] + (int)(arg1->m_colorRate[0] * (float)arg1->m_colorTotal);
+                    arg1->m_rgba[1] = arg1->m_colorFrom.v[1] + (int)(arg1->m_colorRate[1] * (float)arg1->m_colorTotal);
+                    arg1->m_rgba[2] = arg1->m_colorFrom.v[2] + (int)(arg1->m_colorRate[2] * (float)arg1->m_colorTotal);
+                    arg1->m_rgba[3] = arg1->m_colorFrom.v[3] + (int)(arg1->m_colorRate[3] * (float)arg1->m_colorTotal);
                 }
                 break;
-            }
-            break;
-        case 0:
-            if (mode == 5) {
-                int r = arg1->m_colorFrom.v[0];
-                int frames = arg1->m_colorTotal;
-                int g = arg1->m_colorFrom.v[1];
-                int b = arg1->m_colorFrom.v[2];
-                int a = arg1->m_colorFrom.v[3];
-                float t = (float)frames;
-                float vr = (float)(arg1->m_colorTo.v[0] - r) / t;
-                arg1->m_type = 0x102;
-                arg1->m_colorFrames = frames;
-                float vg = (float)(arg1->m_colorTo.v[1] - g) / t;
-                arg1->m_colorRate[0] = vr;
-                float vb = (float)(arg1->m_colorTo.v[2] - b) / t;
-                arg1->m_colorRate[1] = vg;
-                arg1->m_rgba[0] = r + (int)(vr * t);
-                arg1->m_colorRate[2] = vb;
-                float va = (float)(arg1->m_colorTo.v[3] - a) / t;
-                arg1->m_rgba[1] = g + (int)(vg * t);
-                arg1->m_colorRate[3] = va;
-                arg1->m_rgba[2] = b + (int)(vb * t);
-                arg1->m_rgba[3] = a + (int)(va * t);
-            } else {
-                arg1->m_type = 0;
+            case 0x100:
+                arg1->m_colorFrames = arg1->m_colorTotal;
+                switch (mode) {
+                case 1:
+                    arg1->m_type = 0x102;
+                    arg1->m_rgba[0] = arg1->m_colorFrom.v[0] + (int)(arg1->m_colorRate[0] * (float)arg1->m_colorTotal);
+                    arg1->m_rgba[1] = arg1->m_colorFrom.v[1] + (int)(arg1->m_colorRate[1] * (float)arg1->m_colorTotal);
+                    arg1->m_rgba[2] = arg1->m_colorFrom.v[2] + (int)(arg1->m_colorRate[2] * (float)arg1->m_colorTotal);
+                    arg1->m_rgba[3] = arg1->m_colorFrom.v[3] + (int)(arg1->m_colorRate[3] * (float)arg1->m_colorTotal);
+                    break;
+                case 2:
+                    arg1->m_type = 0x101;
+                    arg1->m_rgba[0] = arg1->m_colorTo.v[0] - (int)(arg1->m_colorRate[0] * (float)arg1->m_colorTotal);
+                    arg1->m_rgba[1] = arg1->m_colorTo.v[1] - (int)(arg1->m_colorRate[1] * (float)arg1->m_colorTotal);
+                    arg1->m_rgba[2] = arg1->m_colorTo.v[2] - (int)(arg1->m_colorRate[2] * (float)arg1->m_colorTotal);
+                    arg1->m_rgba[3] = arg1->m_colorTo.v[3] - (int)(arg1->m_colorRate[3] * (float)arg1->m_colorTotal);
+                    break;
+                }
+                break;
             }
             break;
         }
@@ -951,9 +935,6 @@ extern "C" void func_0018DAFC(MnuRpk *arg0, MnuSprElem *arg1)
     if (arg1->m_rgba[2] >= 0x100) arg1->m_rgba[2] = 255;
     if (arg1->m_rgba[3] >= 0x100) arg1->m_rgba[3] = 255;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/unk/0018BD94", func_0018DAFC);
-#endif
 
 extern "C" void func_0018DF20(MnuRpk *arg0, MnuSprElem *arg1)
 {
@@ -1368,70 +1349,53 @@ extern "C" int func_0018EC58(MnuRpk *arg0, const char *theText)
     return width;
 }
 
-// NON_MATCHING: 78/125 differ, 5 relocs differ (size 0x1F4, game 0x1FC), 56 edits
-#ifdef NON_MATCHING
 extern "C" void func_0018ED44(MnuRpk *arg0, MnuSprElem *arg1, unsigned char *arg2, int arg3, int arg4)
 {
-    FntCanvas *temp_s2;
-    int temp_a1;
-    int temp_fp;
-    int temp_v0;
-    int var_s3;
-    int var_s6;
-    int width;
-    int bearing;
-    char *var_s5;
-    unsigned short code;
-    unsigned char var_a1;
-
-    var_s5 = arg1->m_text;
-    temp_fp = (arg1->m_unkB8 >> 4) + arg1->m_unk144;
-    var_s6 = (arg1->m_unkBC >> 4) + arg1->m_unk148;
-    func_001BEDC0(&arg0->m_canvas[0], arg2, arg3, arg4, 4);
-    func_001BFF64(&arg0->m_canvas[0], 0xF);
-    var_a1 = (unsigned char)*var_s5;
-    var_s3 = temp_fp;
-    if (*var_s5 != 0) {
-        do {
-            code = var_a1;
-            var_s5++;
-            if ((unsigned int)(code - 0x81) < 0x1F || (unsigned int)(code - 0xE0) < 0x1D) {
-                code = (code << 8) | (unsigned char)*var_s5++;
-            }
-            if (code == 0x23 && *var_s5 == 0x30) {
-                var_s5++;
-                var_s3 = temp_fp;
-                var_s6 += arg0->m_canvas[0].m_cellH;
-            } else if (code == 0xA) {
-                var_s3 = temp_fp;
-                var_s6 += arg0->m_canvas[0].m_cellH;
-            } else if (code == 0x20) {
-                var_s3 += arg0->m_canvas[0].m_cellW / 2;
+    char *text = arg1->m_text;
+    int left = (arg1->m_unkB8 >> 4) + arg1->m_unk144;
+    int y = (arg1->m_unkBC >> 4) + arg1->m_unk148;
+    int x;
+    int font = 0;
+    func_001BEDC0(&arg0->m_canvas[font], arg2, arg3, arg4, 4);
+    func_001BFF64(&arg0->m_canvas[font], 0xF);
+    x = left;
+    while (*text != 0) {
+        unsigned int code = *text++;
+        code &= 0xFF;
+        if ((unsigned int)(code - 0x81) < 0x1F || (unsigned int)(code - 0xE0) < 0x1D) {
+            code = (code << 8) | (unsigned char)*text++;
+        }
+        if (code == '#' && *text == '0') {
+            text++;
+            x = left;
+            y += arg0->m_canvas[font].m_cellH;
+        } else if (code == '\n') {
+            x = left;
+            y += arg0->m_canvas[font].m_cellH;
+        } else if (code == ' ') {
+            x += arg0->m_canvas[font].m_cellW / 2;
+        } else if (code == 0x8140) {
+            x += arg0->m_canvas[font].m_cellW;
+        } else {
+            FntCanvas *canvas = &arg0->m_canvas[font];
+            int width;
+            if (canvas->m_hasMetrics != 0) {
+                int glyph = func_001BFFCC(canvas, code);
+                int bearing = func_001C020C(canvas, glyph);
+                width = canvas->getGlyphWidth(glyph);
+                x -= bearing;
+                func_001BF024(canvas, x, y, code);
+                x += bearing;
+                x += width;
+                x += 2;
             } else {
-                temp_s2 = (FntCanvas *)((unsigned int)arg0 + offsetof(MnuRpk, m_canvas));
-                if (code == 0x8140) {
-                    var_s3 += arg0->m_canvas[0].m_cellW;
-                } else if (temp_s2->m_hasMetrics != 0) {
-                    temp_v0 = func_001BFFCC(temp_s2, code);
-                    bearing = func_001C020C(temp_s2, temp_v0);
-                    width = temp_s2->getGlyphWidth(temp_v0);
-                    var_s3 -= bearing;
-                    temp_a1 = var_s3;
-                    var_s3 += bearing + width + 2;
-                    func_001BF024(temp_s2, temp_a1, var_s6, code);
-                } else {
-                    width = temp_s2->getGlyphWidth(code);
-                    func_001BF024(temp_s2, var_s3, var_s6, code);
-                    var_s3 += width;
-                }
+                width = canvas->getGlyphWidth(code);
+                func_001BF024(canvas, x, y, code);
+                x += width;
             }
-            var_a1 = (unsigned char)*var_s5;
-        } while (*var_s5 != 0);
+        }
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/unk/0018BD94", func_0018ED44);
-#endif
 
 extern "C" int func_0018EF40(MnuRpk *arg0, int arg1)
 {
