@@ -653,8 +653,6 @@ extern "C" int func_001800D0(SndMan *arg0, int arg1)
     return -1;
 }
 
-// NON_MATCHING: 11/25 differ (size 0x64, game 0x60), 7 edits
-#ifdef NON_MATCHING
 extern "C" int func_00180108(SndMan *arg0, int arg1)
 {
     SndSlot *p = func_0017F584(arg0, arg1);
@@ -664,28 +662,17 @@ extern "C" int func_00180108(SndMan *arg0, int arg1)
     if (p->m_unk00 != 1) {
         return -1;
     }
-    switch (p->m_unk10) {
-    case 2: {
-        register int fh PS2_REG("$2") = p->m_adpcm.m_fileHandle;
-        if (fh >= 0) {
-            goto ok;
-        }
-        return -1;
-    ok:
-        register int st PS2_REG("$2") = 4;
-        p->m_unk10 = st;
-        return 0;
-    }
-    default:
+    if (p->m_unk10 != 2) {
         return -1;
     }
+    if (p->m_adpcm.m_fileHandle >= 0) {
+        p->m_unk10 = 4;
+    } else {
+        return -1;
+    }
+    return 0;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/snd/sndman", func_00180108);
-#endif
 
-// NON_MATCHING: 3/24 differ, 3 edits
-#ifdef NON_MATCHING
 extern "C" int func_00180168(SndMan *arg0, int arg1)
 {
     SndSlot *p = func_0017F584(arg0, arg1);
@@ -695,22 +682,17 @@ extern "C" int func_00180168(SndMan *arg0, int arg1)
     if (p->m_unk00 != 1) {
         return -1;
     }
-    if (p->m_unk10 == 5) {
-        if (p->m_adpcm.m_fileHandle < 0) {
-            return -1;
-        }
-        register int st PS2_REG("$2") = 6;
-        p->m_unk10 = st;
-        return 0;
+    if (p->m_unk10 != 5) {
+        return -1;
     }
-    return -1;
+    if (p->m_adpcm.m_fileHandle >= 0) {
+        p->m_unk10 = 6;
+    } else {
+        return -1;
+    }
+    return 0;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/snd/sndman", func_00180168);
-#endif
 
-// NON_MATCHING: 2/26 differ, 2 edits
-#ifdef NON_MATCHING
 extern "C" int func_001801C8(SndMan *arg0, int arg1)
 {
     SndSlot *p = func_0017F584(arg0, arg1);
@@ -720,24 +702,16 @@ extern "C" int func_001801C8(SndMan *arg0, int arg1)
     if (p->m_unk00 != 1) {
         return -1;
     }
-    switch (p->m_unk10) {
-    case 2:
-    case 5: {
-        if (p->m_adpcm.m_fileHandle < 0) {
-            return -1;
-        }
-        register int st PS2_REG("$2") = 7;
-        p->m_unk10 = st;
-        break;
+    if (p->m_unk10 != 2 && p->m_unk10 != 5) {
+        return -1;
     }
-    default:
+    if (p->m_adpcm.m_fileHandle >= 0) {
+        p->m_unk10 = 7;
+    } else {
         return -1;
     }
     return 0;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/snd/sndman", func_001801C8);
-#endif
 
 // D_002F3148: the end of unk/WrdSrv's .rodata now (config/splits_manual.tsv)
 
