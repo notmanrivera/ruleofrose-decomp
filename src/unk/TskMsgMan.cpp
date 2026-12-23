@@ -76,7 +76,8 @@ extern "C" void func_001F1298(unsigned int, float, int, float);
 extern "C" int func_0010456C(UtlHitLine *);
 extern "C" void func_001311F4(MagScene *, int *);
 extern "C" void func_001CB57C(GamMan *, float *);
-extern "C" int func_001EAFB0(int, float);
+extern "C" void func_001EAFB0(TskMoveTypeGen *, float);
+extern "C" void func_001F1670(unsigned int, float, int, float, float, int, int);
 extern "C" float func_001EA5EC(TskMoveTypeGen *);
 extern "C" void func_001ED1D0(TskMoveSectaFindPath *);
 extern "C" float func_001E9CB4(TskMoveTypeGen *);
@@ -235,7 +236,7 @@ TskMoveTypeGen::TskMoveTypeGen(unsigned int theOid, int theType, int theTarget, 
     m_rot.f[0] = 0.0f;
     m_rot.f[1] = d->func_0010A650();
     m_rot.f[2] = 0.0f;
-    do { func_001EAFB0((int)this, func_001E9CB4(this)); } while (0);
+    do { func_001EAFB0(this, func_001E9CB4(this)); } while (0);
 }
 
 TskMoveTypeGen::~TskMoveTypeGen()
@@ -505,7 +506,7 @@ extern "C" int func_001EAF00(TskMoveTypeGen *arg0)
     if ((unsigned int)arg0->m_chrID >= 0x201U) {
         arg0->m_chrID = arg0->m_obj->getChrID();
     }
-    func_001EAFB0((int)arg0, func_001EA5EC(arg0));
+    func_001EAFB0(arg0, func_001EA5EC(arg0));
     temp_v0 = arg0->m_fixedCnt;
     if (temp_v0 > 0) {
         arg0->m_cnt = temp_v0;
@@ -522,11 +523,16 @@ fail:
     return 1;
 }
 
-INCLUDE_ASM("asm/nonmatchings/unk/TskMsgMan", func_001EAFB0);
+// Angle kept in -pi..pi.
+static inline float wrapPi(float a)
+{
+    if (a < -3.14159265358979323846) a += 6.28318530717958647692;
+    if (a > 3.14159265358979323846) a -= 6.28318530717958647692;
+    return a;
+}
 
-extern const int D_002FDCB8[2];
-extern const int D_002FDCC0[2];
-extern const int D_002FDCC8[2];
+#define ABS_F(x) ((x) < 0.0f ? -(x) : (x))
+
 // The actor theNo's position or rotation, copied through pointers.
 #define GET_ACTOR_VEC(theVec, theNo, theField) \
     { \
@@ -537,6 +543,69 @@ extern const int D_002FDCC8[2];
         d[2] = a->theField.m_z; \
     }
 
+
+// Turns the object to theAngle. When it has turn motions and theAngle is less
+// than theRange away from straight behind it, it plays one of them (then
+// theFunc runs once the turn ends); otherwise it turns while it walks.
+#define TURN_TO(theSelf, theWalk, theAngle, theRange, theFunc) \
+    if (theWalk) { \
+        TURN_BY_MOTION(theSelf, theAngle, theRange, theFunc, 32769.0f, 1, 0) \
+        func_001F0F9C(theSelf->m_oid, theAngle, theSelf->m_rotSpeed); \
+    } else { \
+        TURN_BY_MOTION(theSelf, theAngle, theRange, theFunc, yaw, 0, 1) \
+        func_001F11A0(theSelf->m_oid, yaw, theAngle, theSelf->m_rotSpeed); \
+    }
+#define TURN_BY_MOTION(theSelf, theAngle, theRange, theFunc, theFrom, theArg4, theArg5) \
+        if (theSelf->m_turnMtnNeg != -1 || theSelf->m_turnMtnPos != -1) { \
+            float back = wrapPi(yaw + 3.14159265358979323846); \
+            if (ABS_F(wrapPi(theAngle - back)) < theRange) { \
+                if (theAngle - yaw < 0.0f) func_001F1670(theSelf->m_oid, theAngle, theSelf->m_turnMtnNeg, theSelf->m_rotSpeed, theFrom, theArg4, theArg5); \
+                else func_001F1670(theSelf->m_oid, theAngle, theSelf->m_turnMtnPos, theSelf->m_rotSpeed, theFrom, theArg4, theArg5); \
+                theSelf->m_cnt = 1; \
+                *(m2c_block8 *)&theSelf->m_func = *(m2c_block8 *)&theFunc; \
+                return; \
+            } \
+        }
+
+INCLUDE_RODATA("asm/nonmatchings/unk/TskMsgMan", D_002FDB20);
+INCLUDE_RODATA("asm/nonmatchings/unk/TskMsgMan", D_002FDB28);
+INCLUDE_RODATA("asm/nonmatchings/unk/TskMsgMan", D_002FDB30);
+INCLUDE_RODATA("asm/nonmatchings/unk/TskMsgMan", D_002FDB38);
+INCLUDE_RODATA("asm/nonmatchings/unk/TskMsgMan", D_002FDB40);
+INCLUDE_RODATA("asm/nonmatchings/unk/TskMsgMan", D_002FDB48);
+INCLUDE_RODATA("asm/nonmatchings/unk/TskMsgMan", D_002FDB50);
+INCLUDE_RODATA("asm/nonmatchings/unk/TskMsgMan", D_002FDB58);
+INCLUDE_RODATA("asm/nonmatchings/unk/TskMsgMan", D_002FDB60);
+INCLUDE_RODATA("asm/nonmatchings/unk/TskMsgMan", D_002FDB68);
+INCLUDE_RODATA("asm/nonmatchings/unk/TskMsgMan", D_002FDB70);
+INCLUDE_RODATA("asm/nonmatchings/unk/TskMsgMan", D_002FDB78);
+INCLUDE_RODATA("asm/nonmatchings/unk/TskMsgMan", D_002FDB80);
+INCLUDE_RODATA("asm/nonmatchings/unk/TskMsgMan", D_002FDB88);
+INCLUDE_RODATA("asm/nonmatchings/unk/TskMsgMan", D_002FDB90);
+INCLUDE_RODATA("asm/nonmatchings/unk/TskMsgMan", D_002FDB98);
+INCLUDE_RODATA("asm/nonmatchings/unk/TskMsgMan", D_002FDBA0);
+INCLUDE_RODATA("asm/nonmatchings/unk/TskMsgMan", D_002FDBA8);
+INCLUDE_RODATA("asm/nonmatchings/unk/TskMsgMan", D_002FDBB0);
+INCLUDE_RODATA("asm/nonmatchings/unk/TskMsgMan", D_002FDBB8);
+INCLUDE_RODATA("asm/nonmatchings/unk/TskMsgMan", D_002FDBC0);
+INCLUDE_RODATA("asm/nonmatchings/unk/TskMsgMan", D_002FDBC8);
+INCLUDE_RODATA("asm/nonmatchings/unk/TskMsgMan", D_002FDBD0);
+INCLUDE_RODATA("asm/nonmatchings/unk/TskMsgMan", D_002FDBD8);
+INCLUDE_RODATA("asm/nonmatchings/unk/TskMsgMan", D_002FDBE0);
+INCLUDE_RODATA("asm/nonmatchings/unk/TskMsgMan", D_002FDBE8);
+INCLUDE_RODATA("asm/nonmatchings/unk/TskMsgMan", D_002FDBF0);
+INCLUDE_RODATA("asm/nonmatchings/unk/TskMsgMan", D_002FDC10);
+extern const int D_002FDC10[2];
+
+extern "C" void func_001EAFB0(TskMoveTypeGen *arg0, float angle)
+{
+    float yaw = arg0->m_rot.f[1];
+    TURN_TO(arg0, arg0->m_type < 8, angle, arg0->m_unkB4, D_002FDC10)
+}
+
+extern const int D_002FDCB8[2];
+extern const int D_002FDCC0[2];
+extern const int D_002FDCC8[2];
 // func_001EB63C: theTarget is an object id (modes 0, 2) or a point (1, 3)
 TskMoveTypeRound::TskMoveTypeRound(int theOid, int theMode, int theTarget, int theMtn, float theRadius, float theSpeed, float theMtnSpeed)
 {
@@ -640,102 +709,6 @@ extern "C" int TskMoveTypeRound__vfunc_04(TskMoveTypeRound *arg0)
 INCLUDE_ASM("asm/nonmatchings/unk/TskMsgMan", TskMoveTypeRound__vfunc_04);
 #endif
 
-INCLUDE_RODATA("asm/nonmatchings/unk/TskMsgMan", D_002FDB20);
-
-INCLUDE_RODATA("asm/nonmatchings/unk/TskMsgMan", D_002FDB28);
-
-INCLUDE_RODATA("asm/nonmatchings/unk/TskMsgMan", D_002FDB30);
-
-INCLUDE_RODATA("asm/nonmatchings/unk/TskMsgMan", D_002FDB38);
-
-INCLUDE_RODATA("asm/nonmatchings/unk/TskMsgMan", D_002FDB40);
-
-INCLUDE_RODATA("asm/nonmatchings/unk/TskMsgMan", D_002FDB48);
-
-INCLUDE_RODATA("asm/nonmatchings/unk/TskMsgMan", D_002FDB50);
-
-INCLUDE_RODATA("asm/nonmatchings/unk/TskMsgMan", D_002FDB58);
-
-INCLUDE_RODATA("asm/nonmatchings/unk/TskMsgMan", D_002FDB60);
-
-INCLUDE_RODATA("asm/nonmatchings/unk/TskMsgMan", D_002FDB68);
-
-INCLUDE_RODATA("asm/nonmatchings/unk/TskMsgMan", D_002FDB70);
-
-INCLUDE_RODATA("asm/nonmatchings/unk/TskMsgMan", D_002FDB78);
-
-INCLUDE_RODATA("asm/nonmatchings/unk/TskMsgMan", D_002FDB80);
-
-INCLUDE_RODATA("asm/nonmatchings/unk/TskMsgMan", D_002FDB88);
-
-INCLUDE_RODATA("asm/nonmatchings/unk/TskMsgMan", D_002FDB90);
-
-INCLUDE_RODATA("asm/nonmatchings/unk/TskMsgMan", D_002FDB98);
-
-INCLUDE_RODATA("asm/nonmatchings/unk/TskMsgMan", D_002FDBA0);
-
-INCLUDE_RODATA("asm/nonmatchings/unk/TskMsgMan", D_002FDBA8);
-
-INCLUDE_RODATA("asm/nonmatchings/unk/TskMsgMan", D_002FDBB0);
-
-INCLUDE_RODATA("asm/nonmatchings/unk/TskMsgMan", D_002FDBB8);
-
-INCLUDE_RODATA("asm/nonmatchings/unk/TskMsgMan", D_002FDBC0);
-
-INCLUDE_RODATA("asm/nonmatchings/unk/TskMsgMan", D_002FDBC8);
-
-INCLUDE_RODATA("asm/nonmatchings/unk/TskMsgMan", D_002FDBD0);
-
-INCLUDE_RODATA("asm/nonmatchings/unk/TskMsgMan", D_002FDBD8);
-
-INCLUDE_RODATA("asm/nonmatchings/unk/TskMsgMan", D_002FDBE0);
-
-INCLUDE_RODATA("asm/nonmatchings/unk/TskMsgMan", D_002FDBE8);
-
-INCLUDE_RODATA("asm/nonmatchings/unk/TskMsgMan", D_002FDBF0);
-
-INCLUDE_RODATA("asm/nonmatchings/unk/TskMsgMan", D_002FDC10);
-
-INCLUDE_RODATA("asm/nonmatchings/unk/TskMsgMan", D_002FDC18);
-
-INCLUDE_RODATA("asm/nonmatchings/unk/TskMsgMan", D_002FDC20);
-
-INCLUDE_RODATA("asm/nonmatchings/unk/TskMsgMan", D_002FDC28);
-
-INCLUDE_RODATA("asm/nonmatchings/unk/TskMsgMan", D_002FDC30);
-
-INCLUDE_RODATA("asm/nonmatchings/unk/TskMsgMan", D_002FDC38);
-
-INCLUDE_RODATA("asm/nonmatchings/unk/TskMsgMan", D_002FDC40);
-
-INCLUDE_RODATA("asm/nonmatchings/unk/TskMsgMan", D_002FDC48);
-
-INCLUDE_RODATA("asm/nonmatchings/unk/TskMsgMan", D_002FDC50);
-
-INCLUDE_RODATA("asm/nonmatchings/unk/TskMsgMan", D_002FDC58);
-
-INCLUDE_RODATA("asm/nonmatchings/unk/TskMsgMan", D_002FDC60);
-
-INCLUDE_RODATA("asm/nonmatchings/unk/TskMsgMan", D_002FDC68);
-
-INCLUDE_RODATA("asm/nonmatchings/unk/TskMsgMan", D_002FDC70);
-
-INCLUDE_RODATA("asm/nonmatchings/unk/TskMsgMan", D_002FDC78);
-
-INCLUDE_RODATA("asm/nonmatchings/unk/TskMsgMan", D_002FDC80);
-
-INCLUDE_RODATA("asm/nonmatchings/unk/TskMsgMan", D_002FDC88);
-
-INCLUDE_RODATA("asm/nonmatchings/unk/TskMsgMan", D_002FDC90);
-
-INCLUDE_RODATA("asm/nonmatchings/unk/TskMsgMan", D_002FDC98);
-
-INCLUDE_RODATA("asm/nonmatchings/unk/TskMsgMan", D_002FDCA0);
-
-INCLUDE_RODATA("asm/nonmatchings/unk/TskMsgMan", D_002FDCA8);
-
-INCLUDE_RODATA("asm/nonmatchings/unk/TskMsgMan", D_002FDCB0);
-
 INCLUDE_RODATA("asm/nonmatchings/unk/TskMsgMan", D_002FDCB8);
 
 INCLUDE_RODATA("asm/nonmatchings/unk/TskMsgMan", D_002FDCC0);
@@ -824,32 +797,6 @@ extern "C" void func_001EBDE8(TskMoveTypeRound *arg0) {
     out[1] = other->m_pos.m_y;
     out[2] = other->m_pos.m_z;
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 extern "C" void func_001EC0E4(TskMoveTypeRound *arg0) {
     float dist;
@@ -1267,7 +1214,12 @@ int TskMoveSectaFindPath::exec(int, int, void *)
     return 0;
 }
 
+// NON_MATCHING: new
+#ifdef NON_MATCHING
+extern "C" void func_001ED1D0(TskMoveSectaFindPath *arg0) {}
+#else
 INCLUDE_ASM("asm/nonmatchings/unk/TskMsgMan", func_001ED1D0);
+#endif
 
 INCLUDE_RODATA("asm/nonmatchings/unk/TskMsgMan", D_002FDDA0);
 
@@ -1973,14 +1925,6 @@ INCLUDE_RODATA("asm/nonmatchings/unk/TskMsgMan", D_002FDFF0);
 INCLUDE_RODATA("asm/nonmatchings/unk/TskMsgMan", D_002FDFF8);
 INCLUDE_RODATA("asm/nonmatchings/unk/TskMsgMan", D_002FE000);
 
-// Angle kept in -pi..pi.
-static inline float wrapPi(float a)
-{
-    if (a < -3.14159265358979323846) a += 6.28318530717958647692;
-    if (a > 3.14159265358979323846) a -= 6.28318530717958647692;
-    return a;
-}
-
 TskAvoidMove::~TskAvoidMove()
 {
 }
@@ -2375,18 +2319,6 @@ INCLUDE_RODATA("asm/nonmatchings/unk/TskMsgMan", D_002FE1A0);
 
 INCLUDE_RODATA("asm/nonmatchings/unk/TskMsgMan", D_002FE1A8);
 
-
-
-
-
-
-
-
-
-
-
-
-
 extern "C" int func_001F090C(TskChrRot *arg0) {
     if (arg0->m_unk38-- >= 0) {
         float angle = arg0->m_rot.f[1] + arg0->m_unk34;
@@ -2412,7 +2344,6 @@ extern "C" int func_001F090C(TskChrRot *arg0) {
 }
 
 static inline float wrap0B50(float a) { if(a < -3.14159265358979323846) a += 6.28318530717958647692; if(a > 3.14159265358979323846) a -= 6.28318530717958647692; return a; }
-#define ABS_F(x) ((x) < 0.0f ? -(x) : (x))
 // Ends a turn once the player faces the target angle.
 extern "C" int func_001F0B50(TskChrRot *arg0) {
     float yaw = arg0->m_actor->func_0010A650();
@@ -2578,7 +2509,7 @@ extern "C" void func_001F14CC(unsigned int arg0, int arg1, int arg2, float fparg
     }
 }
 
-extern "C" void func_001F1670(unsigned int arg0, int arg1, int arg2, float fparg0, float fparg1, float fparg2)
+extern "C" void func_001F1670(unsigned int arg0, float fparg0, int arg1, float fparg1, float fparg2, int arg2, int unused)
 {
     TskVec4 rot;
     int *slot;
