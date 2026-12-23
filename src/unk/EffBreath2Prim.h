@@ -63,8 +63,15 @@ struct EffBreath2GroundArg : public Eff0Arg {
     int m_life;                         // +0x30
 }; // size 0x34
 
+// One puff on the ground: where it is around the effect, and its turn.
+struct EffBreath2GroundPart {
+    float m_pos[2];                     // +0x00: x and z
+    float m_rot;                        // +0x08: radians
+    float m_unk0C;                      // +0x0C
+}; // size 0x10
+
 struct EffBreath2Ground : public Eff0 {
-    EffVec4 m_parts[4];                 // +0x24..+0x63
+    EffBreath2GroundPart m_parts[4];                 // +0x24..+0x63
     unsigned char m_pad64[0xC];         // +0x64..+0x6F
     float m_x;                          // +0x70
     float m_y;                          // +0x74

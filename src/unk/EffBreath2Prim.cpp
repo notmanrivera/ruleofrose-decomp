@@ -124,34 +124,25 @@ extern "C" int init__14EffBreath2PrimP7Eff0Arg(EffBreath2Prim *arg0, EffBreath2P
     return 1;
 }
 
-// NON_MATCHING: 47/50 differ, 1 reloc differs (size 0xC8, game 0xC0), 24 edits
-#ifdef NON_MATCHING
-extern "C" void X_func_002373D8(float *, float *, float *) asm("func_002373D8");
+// Slows the puff down sideways (an inline method in the game).
+static inline void effBreath2Damp(EffBreath2Prim *p, float s)
+{
+    p->m_vel.x *= s;
+    p->m_vel.z *= s;
+}
 extern "C" int EffBreath2Prim__vfunc_05(EffBreath2Prim *arg0)
 {
-    X_func_002373D8(&arg0->m_pos.x, &arg0->m_pos.x, &arg0->m_vel.x);
+    func_002373D8(&arg0->m_pos.x, &arg0->m_pos.x, &arg0->m_vel.x);
     if (arg0->m_pos.y > 0.0f) {
         return 0;
     }
-    float temp_f0 = arg0->m_unk58;
-    float temp_f0_2 = 1.0f - (temp_f0 * 0.024999998975545168f);
-    float var_f2 = 1.0f;
-    if (!(temp_f0_2 > 1.0f)) {
-        var_f2 = temp_f0_2;
-    }
-    float vx = arg0->m_vel.x * var_f2;
-    float vz = arg0->m_vel.z * var_f2;
-    float vy = arg0->m_vel.y + temp_f0 * 0.5f;
-    float s = arg0->m_size + 2.5f;
-    arg0->m_vel.x = vx;
-    arg0->m_vel.z = vz;
-    arg0->m_vel.y = vy;
-    arg0->m_size = s;
+    float drag = 1.0f - arg0->m_unk58 * 0.025f;
+    drag = drag > 1.0f ? 1.0f : drag;
+    effBreath2Damp(arg0, drag);
+    arg0->m_vel.y += arg0->m_unk58 * 0.5f;
+    arg0->m_size += 2.5f;
     return 1;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/unk/EffBreath2Prim", EffBreath2Prim__vfunc_05);
-#endif
 
 extern "C" void EffBreath2Prim__vfunc_08(EffBreath2Prim *arg0, EffRenderParam *arg1, I3dRenderNode *arg2, unsigned long long *arg3)
 {
@@ -192,8 +183,6 @@ extern "C" void updateZDepth__14EffBreath2Prim(EffBreath2Prim *arg0)
     arg0->m_zDepth = func_0016FF18(&D_00298E08->m_camera, &arg0->m_pos);
 }
 
-// NON_MATCHING: 62/120 differ, 1 reloc differs, 44 edits
-#ifdef NON_MATCHING
 extern "C" int EffBreath2Ground__vfunc_02(EffBreath2Ground *arg0, EffBreath2GroundArg *arg1)
 {
     if (!init__4Eff0P7Eff0Arg(arg0, arg1)) {
@@ -202,8 +191,8 @@ extern "C" int EffBreath2Ground__vfunc_02(EffBreath2Ground *arg0, EffBreath2Grou
     arg0->m_flags = (unsigned short)(arg0->m_flags | 0x10);
     arg0->m_x = arg1->m_x;
     arg0->m_y = arg1->m_y - 2.0f;
-    arg0->m_w = 1.0f;
     arg0->m_z = arg1->m_z;
+    arg0->m_w = 1.0f;
     arg0->m_scale = arg1->m_scale;
     *(m2c_block16 *)&arg0->m_color = *(m2c_block16 *)&arg1->m_color;
     int min_life = 0x11;
@@ -215,17 +204,13 @@ extern "C" int EffBreath2Ground__vfunc_02(EffBreath2Ground *arg0, EffBreath2Grou
     }
     arg0->m_life = life;
     for (int i = 0; i < 4; i++) {
-        float r0 = (float)effRand();
-        arg0->m_parts[i].x = arg0->m_scale * (((r0 / 255.0f) * 1.1999999582767487f) - 0.5999999791383743f);
-        arg0->m_parts[i].y = arg0->m_scale * ((((float)effRand() / 255.0f) * 1.1999999582767487f) - 0.5999999791383743f);
-        arg0->m_parts[i].z = ((((float)effRand() * 360.0f) / 255.0f) * 3.141592562198639f) / 180.0f;
+        arg0->m_parts[i].m_pos[0] = arg0->m_scale * (effRand() / 255.0f * 1.2f - 0.6f);
+        arg0->m_parts[i].m_pos[1] = arg0->m_scale * (effRand() / 255.0f * 1.2f - 0.6f);
+        arg0->m_parts[i].m_rot = effRand() * 360.0f / 255.0f * 3.14159265f / 180.0f;
     }
-    arg0->m_parts[0].x = arg0->m_parts[0].y = 0.0f;
+    arg0->m_parts[0].m_pos[0] = arg0->m_parts[0].m_pos[1] = 0.0f;
     return 1;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/unk/EffBreath2Prim", EffBreath2Ground__vfunc_02);
-#endif
 
 extern "C" int liveExec__16EffBreath2Ground(EffBreath2Ground *arg0)
 {
@@ -243,7 +228,7 @@ extern "C" int liveExec__16EffBreath2Ground(EffBreath2Ground *arg0)
 
 extern "C" void renderMain__16EffBreath2GroundPQ24Eff011RENDERPARAMPC20tag_I3dPacketEntry_sP17tag_I3dUnion128_t(EffBreath2Ground *arg0, EffRenderParam *arg1, I3dRenderNode *arg2, unsigned long long *arg3)
 {
-    struct { int sp0[4]; EffVec4 *sp10; float sp14; float sp18; float sp1C; int sp20; EffRenderParam *sp24; unsigned long long *sp28; } stack;
+    struct { int sp0[4]; EffBreath2GroundPart *sp10; float sp14; float sp18; float sp1C; int sp20; EffRenderParam *sp24; unsigned long long *sp28; } stack;
     int var_s4;
     unsigned long long *temp_s0;
     unsigned long long *temp_v0;
