@@ -212,38 +212,6 @@ extern "C" void func_0020F428(ScrMan *arg0, ScrCtx *arg1)
     memset(arg1, 0, sizeof(ScrCtx));
 }
 
-// NON_MATCHING: 84/145 differ, 1 reloc differs (size 0x244, game 0x28C), 62 edits
-#ifdef NON_MATCHING
-static inline void unlink_node(ScrCtxChain &chain, ScrCtxNode *theNode)
-{
-    if (chain.m_head.m_next == theNode) {
-        ScrCtxNode *next = theNode->m_next;
-        chain.m_head.m_next = next;
-        next->m_prev = &chain.m_head;
-    } else if (chain.m_head.m_prev == theNode) {
-        ScrCtxNode *p = theNode->m_prev;
-        chain.m_head.m_prev = p;
-        p->m_next = &chain.m_head;
-    } else {
-        ScrCtxNode *p = theNode->m_prev;
-        p->m_next = theNode->m_next;
-        ScrCtxNode *prev = theNode->m_prev;
-        p = theNode->m_next;
-        p->m_prev = prev;
-    }
-    --chain.m_num;
-}
-
-static inline ScrCtxList::iterator erase_node(ScrCtxList *list, ScrCtxList::iterator thePos)
-{
-    ScrCtxList::iterator next = thePos;
-    ++next;
-    ScrCtxNode *n = thePos.m_node;
-    unlink_node(list->m_used, n);
-    list->m_free.push_back(n);
-    return next;
-}
-
 extern "C" void func_0020F4FC(ScrMan *self)
 {
     ScrCtxList::iterator it;
@@ -258,17 +226,14 @@ extern "C" void func_0020F4FC(ScrMan *self)
             if ((*it).m_id == 0x44000000) func_001C4168(&D_007812C0);
             if ((*it).m_id == 0x84000000) func_001C43F0(&D_007812C0);
             switch (kind) {
-            case 0: erase_node(self->m_slot0, found); break;
-            case 1: erase_node(self->m_slot1, found); break;
-            case 2: erase_node(self->m_slot2, found); break;
+            case 0: self->m_slot0->erase(found); break;
+            case 1: self->m_slot1->erase(found); break;
+            case 2: self->m_slot2->erase(found); break;
             }
             func_0020F428(self, &*found);
         }
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/unk/0020ED9C", func_0020F4FC);
-#endif
 
 extern "C" void func_0020F788(ScrMan *arg0)
 {
@@ -1882,13 +1847,11 @@ extern "C" int func_00213E78(ScrMan *arg0, const char *arg1)
     return 1;
 }
 
-// NON_MATCHING: 70/222 differ, 9 relocs differ, 66 edits
-#ifdef NON_MATCHING
 extern "C" void func_00213F48(ScrMan *self, void *arg1, int arg2)
 {
     ScrBinHdr *hdr = (ScrBinHdr *)arg1;
     char *raw = (char *)arg1;
-    D_007B47D0 = (int)(long)raw + 0x30;
+    D_007B47D0 = (int)(long)(hdr + 1);
     D_007B4820 = hdr->m_unk20;
     D_007B4830 = hdr->m_unk24;
     D_007B47E0 = (int)(long)raw + hdr->m_unk14 + hdr->m_unk18;
@@ -1896,7 +1859,7 @@ extern "C" void func_00213F48(ScrMan *self, void *arg1, int arg2)
     D_007B47F0 = D_007B4800 - hdr->m_unk1C + 8;
     *(char **)(long)(D_007B47E0 - 0x20) = self->m_varBufA;
     *(char **)(long)(D_007B47E0 - 0x10) = self->m_varBufB;
-    D_007B47D0 = (int)(long)raw + 0x30;
+    D_007B47D0 = (int)(long)(hdr + 1);
     D_007B47E0 = hdr->m_unk10;
     D_007B4800 = (int)(long)raw + hdr->m_unk14;
     D_007B47F0 = D_007B4800 + hdr->m_unk1C + 8;
@@ -1904,11 +1867,13 @@ extern "C" void func_00213F48(ScrMan *self, void *arg1, int arg2)
     D_007B4830 = hdr->m_unk24;
     char *tail = raw + hdr->m_unk0C + (hdr->m_unk18 + hdr->m_unk14);
     D_007B4700.m_stackBuf = (ScrBlock780 *)(tail + 0x8000);
-    D_007B4700.m_rest[0] = (int)(long)(tail + 0x8780);
+    D_007B4700.m_rest[0] = (int)(long)&tail[0x8000 + sizeof(ScrBlock780)];
     D_002D9C08[arg2] = *(ScrBlock80 *)&D_007B4700;
     *D_002D9E08[arg2] = *D_007B4700.m_stackBuf;
-    D_007B4850[arg2].m_unk00 = D_007B47D0;
     int result = (int)(long)D_007B4700.m_stackBuf - D_007B47E0 + 0x450000;
+    D_007B4700.m_r[1] = result;
+    D_007B4810 = result;
+    D_007B4850[arg2].m_unk00 = D_007B47D0;
     D_007B4850[arg2].m_unk04 = D_007B47E0;
     D_007B4850[arg2].m_unk08 = D_007B4800;
     D_007B4850[arg2].m_unk0C = D_007B47F0;
@@ -1917,12 +1882,7 @@ extern "C" void func_00213F48(ScrMan *self, void *arg1, int arg2)
     D_007B4850[arg2].m_unk20 = (int)(long)D_007B4700.m_stackBuf;
     D_007B4850[arg2].m_unk24 = D_007B4700.m_rest[0];
     D_007B4850[arg2].m_unk18 = result;
-    D_007B4810 = result;
-    D_007B4700.m_r[1] = result;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/unk/0020ED9C", func_00213F48);
-#endif
 
 extern "C" void func_002142C0(void)
 {

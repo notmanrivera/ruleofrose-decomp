@@ -77,18 +77,21 @@ struct ScrCtxChain {
             ScrCtxNode *next = theNode->m_next;
             m_head.m_next = next;
             next->m_prev = &m_head;
-        } else if (theNode == m_head.m_prev) {
-            ScrCtxNode *p = theNode->m_prev;
-            m_head.m_prev = p;
-            p->m_next = &m_head;
+            --m_num;
         } else {
             ScrCtxNode *p = theNode->m_prev;
-            p->m_next = theNode->m_next;
-            ScrCtxNode *prev = theNode->m_prev;
-            p = theNode->m_next;
-            p->m_prev = prev;
+            if (theNode == m_head.m_prev) {
+                m_head.m_prev = p;
+                p->m_next = &m_head;
+                --m_num;
+            } else {
+                p->m_next = theNode->m_next;
+                ScrCtxNode *prev = theNode->m_prev;
+                p = theNode->m_next;
+                p->m_prev = prev;
+                --m_num;
+            }
         }
-        --m_num;
     }
 }; // size 0xD0
 
@@ -286,7 +289,8 @@ struct ScrBinHdr {
     int m_unk1C;                        // +0x1C
     int m_unk20;                        // +0x20
     int m_unk24;                        // +0x24
-};
+    int m_unk28[2];                     // +0x28..+0x2F
+}; // size 0x30; the code follows it
 
 // 32 MIPS VM registers (D_007B4700, 0x80 bytes; slot 28 holds the stack buffer).
 struct ScrVmRegs {
