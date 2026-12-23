@@ -125,7 +125,6 @@ INCLUDE_RODATA("asm/nonmatchings/unk/EventTestTask", D_00301B00);
 
 // NON_MATCHING: 2 edits: the last branch takes its delay slot from the end of the
 // function in the game (some more dead debug code near the last loop)
-#ifdef NON_MATCHING
 static inline void gamGetPcPos(GamMan *gm, float *out) { vu0CopyVector(out, gm->m_pcPos); }
 static inline void gamGetPcRot(GamMan *gm, float *out) { vu0CopyVector(out, gm->m_pcRot); }
 
@@ -286,7 +285,8 @@ extern "C" void func_00216AD0(EventTestTask *self)
     }
 
     if (D_002DB2A4 > 0) {
-        if (D_007A3208 >= 0) {
+        bool stopped = D_007A3208 < 0;
+        if (!stopped) {
             sprintf(buf, "%5d", D_007B205C->m_unk9C);
             sprintf(buf, "%s", D_007B4E48);
             for (int i = 0; i < 0x28; i++) {
@@ -295,19 +295,6 @@ extern "C" void func_00216AD0(EventTestTask *self)
         }
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/unk/EventTestTask", func_00216AD0);
-#endif
-
-INCLUDE_RODATA("asm/nonmatchings/unk/EventTestTask", D_00301BF0);
-
-INCLUDE_RODATA("asm/nonmatchings/unk/EventTestTask", D_00301BF8);
-
-INCLUDE_RODATA("asm/nonmatchings/unk/EventTestTask", D_00301C00);
-
-INCLUDE_RODATA("asm/nonmatchings/unk/EventTestTask", D_00301C08);
-
-INCLUDE_RODATA("asm/nonmatchings/unk/EventTestTask", D_00301C10);
 
 extern void *nagaLoadFile(const char *theName);
 extern "C" void func_001357B0(MagScene *, int, int);
