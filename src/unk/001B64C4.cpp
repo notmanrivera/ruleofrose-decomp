@@ -710,10 +710,7 @@ static inline void sprSetXyz(MnuRpk *rpk, int no, int x, int y, int z)
     rpk->m_sprTbl[no].m_basePos[1] = y;
     rpk->m_sprTbl[no].m_basePos[2] = z;
 }
-// NON_MATCHING: only the 1 of case 1's sprites: the game loads it again, ours
-// takes it from menu (the second cse pass follows the jump over case 0; an
-// "if" in case 0 that is gone by the end would stop it, as in func_001B1CD4).
-#ifdef NON_MATCHING
+// case 6 sets result again: without a statement there the compiler keeps menu's 1.
 extern "C" int func_001BA8E4(MnuItemView *self, const BedPad *pad)
 {
     int changed = 0;
@@ -755,6 +752,7 @@ extern "C" int func_001BA8E4(MnuItemView *self, const BedPad *pad)
         break;
     }
     case 6:
+        result = 0;
         break;
     }
     if (padRepeat(pad, 0x10) || padRepeat(pad, 0x40) || padRepeat(pad, 0x80) || padRepeat(pad, 0x20)) {
@@ -860,9 +858,6 @@ extern "C" int func_001BA8E4(MnuItemView *self, const BedPad *pad)
     }
     return result;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/unk/001B64C4", func_001BA8E4);
-#endif
 
 #include "sdk/string.h"
 #include "msg/msgman.h"
@@ -992,10 +987,6 @@ extern "C" int func_001BB12C(MnuItemView *self, int pad)
     return result;
 }
 
-// NON_MATCHING: only the 1 of case 1's sprites: the game loads it again, ours
-// takes it from menu (the second cse pass follows the jump over case 0; an
-// "if" in case 0 that is gone by the end would stop it, as in func_001B1CD4).
-#ifdef NON_MATCHING
 extern "C" int func_001BB4F0(MnuItemView *self, const BedPad *pad)
 {
     int changed = 0;
@@ -1070,6 +1061,7 @@ extern "C" int func_001BB4F0(MnuItemView *self, const BedPad *pad)
         break;
     }
     case 6:
+        result = 0;
         break;
     }
     if (padRepeat(pad, 0x10) || padRepeat(pad, 0x40) || padRepeat(pad, 0x80) || padRepeat(pad, 0x20)) {
@@ -1155,9 +1147,6 @@ extern "C" int func_001BB4F0(MnuItemView *self, const BedPad *pad)
     }
     return result;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/unk/001B64C4", func_001BB4F0);
-#endif
 
 extern "C" int func_001BBCFC(MnuItemView *self, const BedPad *pad)
 {
