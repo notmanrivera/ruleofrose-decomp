@@ -2,8 +2,8 @@
 // pair through $6. The SDK header writes it as inline asm, so no C++ gives
 // these instructions; the volatile asm also orders the code around it.
 //
-// This is the project's only accepted inline asm (owner's decision,
-// 2026-12-22; CLAUDE.md). tools/inline_asm_check.py lets exactly this pair
+// Accepted inline asm (owner's decision, 2026-12-22; CLAUDE.md; the only
+// other is include/debug_break.h). tools/inline_asm_check.py lets exactly this pair
 // through, and only from this header. The PC build copies in plain C++.
 #ifndef SDK_VU0COPY_H
 #define SDK_VU0COPY_H

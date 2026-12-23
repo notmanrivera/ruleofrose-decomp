@@ -362,6 +362,25 @@ def inline_asm_lets_only_the_sdk_copy_through():
         assert ia.copy_spelled(P(d)) == ["src/a/x.cpp"]
 
 
+@case
+def inline_asm_lets_only_the_emergency_stop_through():
+    # Owner's exception of 2026-12-23: a lone `break 0`, from include/debug_break.h
+    import tempfile
+    from pathlib import Path as P
+    import inline_asm_check as ia
+    fn = "@@@ a/x\n\t.ent\tg\ng:\n #APP\n%s #NO_APP\n\t.end\tg\n"
+    n = lambda body: ia.parse(fn % body, ["a/x"])[0]["a/x"]
+    assert n("\tbreak 0\n") == 0
+    assert n("\tbreak 0\n\tnop\n") == 1 and n("\tbreak 7\n") == 1 and n("\tnop\n") == 1
+    with tempfile.TemporaryDirectory() as d:
+        for f, t in (("src/a/x.cpp", '__asm__("break 0");'), ("src/a/y.cpp", 'puts("break it");'),
+                     ("include/debug_break.h", 'asm volatile("break 0");')):
+            p = P(d, f)
+            p.parent.mkdir(parents=True, exist_ok=True)
+            p.write_text(t + "\n")
+        assert ia.copy_spelled(P(d)) == ["src/a/x.cpp"]
+
+
 
 @case
 def port_sources_stay_out_of_the_ps2_build():

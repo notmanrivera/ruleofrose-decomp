@@ -1,4 +1,5 @@
 #include "ror.h"
+#include "debug_break.h"
 #include "sdk/vu0copy.h"
 #include "utl/gamemath.h"
 #include "include_asm.h"
@@ -3602,19 +3603,16 @@ extern "C" void func_001CA0DC(GamMan *arg0, const char *arg1, int arg2, int arg3
     func_001C9E20(arg0, arg3);
 }
 
-// NON_MATCHING: MATCH only with the inline `break 0`, which the game's source
-// had after the message; kept as a draft (no inline asm in matched code).
-#ifdef NON_MATCHING
 extern "C" void func_001CA38C(GamMan *self, unsigned short id, char *data, int status)
 {
     GamElem1D240 elem;
     GamList<GamElem1D240>::iterator it;
     GamList<GamElem1D240>::iterator last;
-    char unused[0x30];   // the game's frame has room for one more object
     DBG_PRINTF("loadMapPack(%d,%x,%d) \n", id, data, status);
 
     it = self->m_unk1D240.begin();
     last = self->m_unk1D240.end();
+    char unused[0x30];   // the game's frame has room for one more object
     while (it != last) {
         if ((*it).m_unk04[0] == id) {
             func_001C9E20(self, status);
@@ -3626,7 +3624,7 @@ extern "C" void func_001CA38C(GamMan *self, unsigned short id, char *data, int s
 
     if (data[0] != 'R' || data[1] != 'T' || data[2] != 'P' || data[3] != 'K') {
         scePrintf("map binary magic error.\n");
-        __asm__("break 0");
+        debugBreak();
     }
 
     elem.m_unk04[0] = id;
@@ -3637,9 +3635,6 @@ extern "C" void func_001CA38C(GamMan *self, unsigned short id, char *data, int s
     self->m_mapModelNo = elem.m_unk04[1];
     func_001C9E20(self, status);
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/gamman", func_001CA38C);
-#endif
 
 extern "C" void func_001CA598(GamMan *unused, int arg1, unsigned int arg2)
 {

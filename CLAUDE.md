@@ -86,9 +86,11 @@ roadmap: `notes/PROJECT_STATE.md` (Spanish). Setup: `README.md` (English).
   `notes/IMPOSSIBLE.md`) stays `INCLUDE_ASM` and never counts as matched; no
   inline asm to force it. The port gets a portable C version under the
   `#else` of `#ifdef TARGET_PS2` (R34, owner's delegation 2026-12-01).
-  One exception (owner, 2026-12-22): the SDK's inlined `sceVu0CopyVector`
+  Two exceptions. Owner, 2026-12-22: the SDK's inlined `sceVu0CopyVector`
   (`lq $6`/`sq $6`), through `vu0CopyVector` of `include/sdk/vu0copy.h` only;
-  `tools/inline_asm_check.py` refuses it anywhere else.
+  owner, 2026-12-23: a hand-written emergency stop (`break 0`), through
+  `debugBreak` of `include/debug_break.h` only. `tools/inline_asm_check.py`
+  refuses both anywhere else.
 - Typed members, never fixed offsets: a function is not done if it reads or
   writes a field as `M2C_FIELD(p, int *, 0x58)` or `*(int *)((char *)p +
   0x58)`. Use the class's header (`p->m_radius`); an unknown field gets a

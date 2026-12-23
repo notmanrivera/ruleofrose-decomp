@@ -15,9 +15,11 @@ asm("D_...")) emit none. This compiles each file with -S in the ror-build
 image and counts those blocks between a function's .ent and .end (INCLUDE_ASM
 is file-scope asm, #APP too but outside any function); no file may have more than
 config/inline_asm.tsv says (today: the assert handler's nop loops, faithful to
-the game). Exit 1 when one does. The one exception (owner, 2026-12-22) is the
+the game). Exit 1 when one does. Two exceptions. The first (owner, 2026-12-22) is the
 SDK's inlined sceVu0CopyVector, `lq $6` + `sq $6`: a block with exactly that
-pair is not counted, and only include/sdk/vu0copy.h may spell it.
+pair is not counted, and only include/sdk/vu0copy.h may spell it. The second
+(owner, 2026-12-23) is a hand-written emergency stop, a lone `break 0`, which
+only include/debug_break.h may spell.
 
 File-scope asm (2026-12-13 audit) is read from the -E output of the same
 run: a whole function written as a top-level __asm__ split over lines passed
@@ -45,6 +47,8 @@ APP = re.compile(r"^\s*#APP\s*$")
 NO_APP = re.compile(r"^\s*#NO_APP\s*$")
 SDK_COPY = re.compile(r"lq\s+\$6,\s*0\(\$\w+\)\nsq\s+\$6,\s*0\(\$\w+\)$")
 SDK_COPY_HOME = "include/sdk/vu0copy.h"
+BREAK = re.compile(r"break\s+0$")
+BREAK_HOME = "include/debug_break.h"
 FUNC_START = re.compile(r"^\s*\.ent\s")
 FUNC_END = re.compile(r"^\s*\.end\s")
 ASM_KW = re.compile(r"\b(__asm__|__asm|asm)\b")
@@ -172,7 +176,7 @@ def parse(text, names):
             # an empty block is a compiler barrier (asm volatile("" ::: "memory"),
             # asm("" : "+r"(x))): it emits no instruction and stays allowed
             if NO_APP.match(line):
-                out[cur] += bool(block) and not SDK_COPY.match("\n".join(block))
+                out[cur] += bool(block) and not (SDK_COPY.match("\n".join(block)) or BREAK.match("\n".join(block)))
                 block = None
             elif line.strip() and not line.strip().startswith("#"):
                 block.append(line.strip())
@@ -188,13 +192,17 @@ def parse(text, names):
 
 
 def copy_spelled(root=ROOT):
-    """Files other than include/sdk/vu0copy.h that write the SDK copy's asm."""
+    """Files that write an accepted asm themselves: the SDK copy's outside
+    include/sdk/vu0copy.h, a break outside include/debug_break.h."""
     out = []
     for d in ("src", "include"):
         for p in sorted((root / d).rglob("*")):
             f = p.relative_to(root).as_posix()
-            if p.suffix in (".cpp", ".h", ".c") and f != SDK_COPY_HOME and re.search(
-                    r'"\s*[ls]q\s+\$', p.read_text(encoding="utf8", errors="replace")):
+            if p.suffix not in (".cpp", ".h", ".c"):
+                continue
+            text = p.read_text(encoding="utf8", errors="replace")
+            if (f != SDK_COPY_HOME and re.search(r'"\s*[ls]q\s+\$', text)
+                    or f != BREAK_HOME and re.search(r'asm\w*\s*(?:\w+\s*)?\(\s*"\s*break\b', text)):
                 out.append(f)
     return out
 
@@ -240,7 +248,7 @@ def main():
                   "(tools/progress.py would count it as decompiled)")
     spelled = copy_spelled()
     for f in spelled:
-        print(f"WORSE {f}: spells an lq/sq asm itself: include sdk/vu0copy.h")
+        print(f"WORSE {f}: spells an accepted asm itself: include sdk/vu0copy.h or debug_break.h")
     print(f"inline asm check: {len(res)} files, {len(set(worse) | set(hidden) | set(spelled))} worse")
     sys.exit(1 if worse or hidden or spelled else 0)
 
