@@ -112,8 +112,6 @@ extern "C" void func_0018F808(SprTexture *self, MnuRpkEntry *entries, const char
     func_0018F744(self, entries, packName);
 }
 
-// NON_MATCHING: 7 edits: in the entries loop two of the four index increments go at the loop top, behind a jump
-#ifdef NON_MATCHING
 extern "C" void func_0018F824(SprTexture *self)
 {
     int i;
@@ -124,7 +122,7 @@ extern "C" void func_0018F824(SprTexture *self)
         }
     }
     if (self->m_entries != 0) {
-        for (i = 0;; i++) {
+        for (int i = 0;; i++) {
             if (self->m_entries[i].m_data != 0) {
                 if (self->m_entries[i].m_flags & 8) {
                     heapFree(self->m_entries[i].m_data);
@@ -156,9 +154,6 @@ extern "C" void func_0018F824(SprTexture *self)
     self->m_count = 0;
     self->m_unk124 = 0;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/spr/sprtexture", func_0018F824);
-#endif
 
 extern "C" int func_0018F9CC(SprTexture *self, int id)
 {

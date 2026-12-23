@@ -375,7 +375,7 @@ extern "C" int func_00144AA8(void)
     return 0;
 }
 
-// NON_MATCHING: 18 edits: the game does not reuse arg0 (case whto) and scene (case gmnr) in the two cases
+// NON_MATCHING: 6 edits: cse follows its path of 10 jumps as far as case 0x676D6E72 and reuses scene; one more jump before the switch gives the game's code
 // behind ten jumps: the compiler followed one jump more before the switch, now gone (an "if" there gives it).
 #ifdef NON_MATCHING
 struct HfmCmdArg;
@@ -387,6 +387,7 @@ extern "C" void func_0012AAE8(MagLifeBwnCtrl *, float);
 extern "C" int func_0012AB10(MagLifeBwnCtrl *);
 extern "C" int func_00144820(HfmCmdArg *);
 extern "C" void func_00215BB4(float *);
+static inline int menuRet(MagScene *s) { return s->m_menu_ret; }
 extern "C" int func_00144AE0(HfmCmdArg *arg0)
 {
     MagScene *scene = &D_006FBD80;
@@ -500,7 +501,7 @@ extern "C" int func_00144AE0(HfmCmdArg *arg0)
     case 0x7768746F:
         return func_00144960(arg0);
     case 0x676D6E72:
-        return D_006FBD80.m_menu_ret;
+        return menuRet(&D_006FBD80);
     case 0x61646C74:
         return func_001449FC(arg0);
     case 0x67667273:

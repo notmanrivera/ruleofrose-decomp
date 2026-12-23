@@ -20,8 +20,6 @@ static inline float calcAngleSpeed(float ang, float crossY, float dur)
     }
 }
 extern const MagSceneFocusTexName D_002EEB10;
-extern const char D_002EEB40[];
-extern const char D_002EEB58[];
 extern "C" unsigned long long *func_00140990(unsigned long long *, int, int, int, int, int, int, int, int, int);
 extern "C" void func_00140B20(MagScene *, int);
 extern "C" float func_00140D40(MagScene *, MagSceneFocusLerp *);
@@ -199,7 +197,7 @@ extern "C" void func_00140B20(MagScene *arg0, int arg1) {
         int idx = arg0->m_tex_info.func_00116B5C(&buf, "efffocus");
         arg0->m_focus.m_tex = idx;
         if (idx == tex) {
-            ror_assert(D_002EEB40, 0x89, D_002EEB58);
+            ror_assert("mag/magscenefocus.cpp", 0x89, "m_focus.m_texindex != -1");
         }
     }
     arg0->m_focus.m_mode = arg1;
@@ -310,28 +308,23 @@ extern "C" void func_00140FDC(MagScene *arg0, I3dDraw *arg1, int arg2)
     func_002232F0(temp_s2, p);
 }
 
-INCLUDE_RODATA("asm/nonmatchings/mag/magscenefocus", D_002EEB40);
-
-INCLUDE_RODATA("asm/nonmatchings/mag/magscenefocus", D_002EEB58);
-
-// NON_MATCHING: 23/262 differ, 17 edits
-#ifdef NON_MATCHING
 #include "mw/i3dpacket.h"
 struct MagSceneFocusVec4 {
-    float m_f[4];
+    float x, y, z, w;
+} __attribute__((aligned(16)));
+struct MagSceneFocusMat {
+    float m[4][4];
 } __attribute__((aligned(8)));
-extern const MagSceneFocusVec4 D_002EEB90;
-extern const MagSceneFocusVec4 D_002EEBA0;
 extern "C" void func_00141184(MagScene *arg0, I3dDraw *arg1, int arg2, float fparg0)
 {
-    DogCamera *cam = arg0->getCamera();
+    __PTRDIFF_TYPE__ cam = (__PTRDIFF_TYPE__)arg0->getCamera();     // held as a number: the matrix copy stays in order
     void *viewParam = &arg0->m_view;
     I3dRenderStage *stage = func_0021F7E0(arg1, arg0->m_focus.m_zbias + 860.0f);
     arg0->m_focus.m_zbias += 0.01f;
 
-    I3dViewState *view = func_00226C58(arg1, viewParam, cam->getViewMatrix());
+    I3dViewState *view = func_00226C58(arg1, viewParam, ((DogCamera *)cam)->getViewMatrix());
     if (!view) {
-        ror_assert(D_002EEB40, 0x1F0, "view");
+        ror_assert("mag/magscenefocus.cpp", 0x1F0, "view");
     }
     func_00223260(stage, view);
 
@@ -344,7 +337,7 @@ extern "C" void func_00141184(MagScene *arg0, I3dDraw *arg1, int arg2, float fpa
         light.m_ambient.m_color[3] = 1.0f;
         I3dLightState *lstate = func_0021B148(arg1, &light);
         if (!lstate) {
-            ror_assert(D_002EEB40, 0x1FF, "light");
+            ror_assert("mag/magscenefocus.cpp", 0x1FF, "light");
         }
         func_00223240(stage, lstate);
     }
@@ -376,68 +369,28 @@ extern "C" void func_00141184(MagScene *arg0, I3dDraw *arg1, int arg2, float fpa
     p = func_0021B4F8(p, func_0021B260(node, 0));
     p = func_0021E5A0(p, stage, 1);
 
-    MagSceneFocusVec4 uv = D_002EEB90;
-    p = func_0021E488(p, uv.m_f);
+    MagSceneFocusVec4 uv = { 0.0f, 0.0f, 1.0f, 1.0f };
+    p = func_0021E488(p, &uv.x);
 
-    cam->transform();
+    ((DogCamera *)cam)->transform();
 
     float pos[4];
-    MagSceneFocusVec4 scale;
-    MagSceneFocusVec4 col;
-    float mat[4][4];
-    float colTmp[4];
-    // Pin matrix-copy and vector-init registers so the 8 doubleword copies stay
-    // paired (ld/sd) in $v1/$v0 and scale/color loads match the game's schedule.
-    register long long m1 PS2_REG("$3");
-    register long long m0 PS2_REG("$2");
-    m1 = ((const long long *)cam->m_mat)[0];
-    ((long long *)mat)[0] = m1;
-    float strength = arg0->m_focus.m_strength;
-    register const long long *pScale PS2_REG("$2") = (const long long *)&D_002EEBA0;
-    m1 = ((const long long *)cam->m_mat)[1];
-    ((long long *)mat)[1] = m1;
-    register long long sc1 PS2_REG("$7") = pScale[1];
-    register long long sc0 PS2_REG("$6") = pScale[0];
-    m0 = ((const long long *)cam->m_mat)[2];
-    ((long long *)mat)[2] = m0;
-    m0 = ((const long long *)cam->m_mat)[3];
-    ((long long *)mat)[3] = m0;
-    m0 = ((const long long *)cam->m_mat)[4];
-    ((long long *)mat)[4] = m0;
-    m0 = ((const long long *)cam->m_mat)[5];
-    ((long long *)mat)[5] = m0;
-    m0 = ((const long long *)cam->m_mat)[6];
-    ((long long *)mat)[6] = m0;
-    m0 = ((const long long *)cam->m_mat)[7];
-    ((long long *)mat)[7] = m0;
-
-    colTmp[3] = strength;
-    colTmp[0] = 1.0f;
-    colTmp[1] = 1.0f;
-    colTmp[2] = 1.0f;
-    m1 = ((const long long *)colTmp)[1];
-    m0 = ((const long long *)colTmp)[0];
-    ((long long *)&scale)[0] = sc0;
-    ((long long *)&scale)[1] = sc1;
-    ((long long *)&col)[0] = m0;
-    ((long long *)&col)[1] = m1;
-
-    func_00237360(pos, mat[2], fparg0);
-    func_002373D8(pos, pos, mat[3]);
+    MagSceneFocusMat mat = *(const MagSceneFocusMat *)((DogCamera *)cam)->m_mat;
+    MagSceneFocusVec4 scale = { 1.0f, 1.0f, 1.0f, 1.0f };
+    MagSceneFocusVec4 color = { 1.0f, 1.0f, 1.0f, arg0->m_focus.m_strength };
+    func_00237360(pos, mat.m[2], fparg0);
+    func_002373D8(pos, pos, mat.m[3]);
     pos[3] = 1.0f;
 
-    scale.m_f[0] = ((arg0->m_view.m_maxX - arg0->m_view.m_minX) * fparg0) / arg0->m_view.m_dist;
-    scale.m_f[1] = ((arg0->m_view.m_maxY - arg0->m_view.m_minY) * fparg0) / arg0->m_view.m_dist;
+    scale.x = ((arg0->m_view.m_maxX - arg0->m_view.m_minX) * fparg0) / arg0->m_view.m_dist;
+    scale.y = ((arg0->m_view.m_maxY - arg0->m_view.m_minY) * fparg0) / arg0->m_view.m_dist;
 
-    func_00237A40(mat, mat, scale.m_f);
-    p = func_0021E428(p, mat);
-    p = func_0021E690(p, (const u_long128 *)pos, (const u_long128 *)col.m_f);
+    func_00237A40(mat.m, mat.m, &scale.x);
+    p = func_0021E428(p, mat.m);
+    p = func_0021E690(p, (const u_long128 *)pos, (const u_long128 *)&color);
     p = func_0021E688(p);
     func_002232F0(stage, p);
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/mag/magscenefocus", func_00141184);
-#endif
 
 extern "C" int func_0014159C(const char *arg0, const char *arg1)
 {
@@ -491,10 +444,6 @@ extern "C" int func_00141634(const char *arg0, const char *arg1, char *arg2)
     }
     return count;
 }
-
-INCLUDE_RODATA("asm/nonmatchings/mag/magscenefocus", D_002EEB90);
-
-INCLUDE_RODATA("asm/nonmatchings/mag/magscenefocus", D_002EEBA0);
 
 extern "C" int func_00141770(const char *arg0)
 {
@@ -572,7 +521,7 @@ extern "C" int func_001419D8(MagScene *arg0, char *arg1)
     float f0, f1;
     if (strcmp(p, "start") == 0) {
         if (num < 3) {
-            ror_assert(D_002EEB40, 0x389, "num>=(2+1)");
+            ror_assert("mag/magscenefocus.cpp", 0x389, "num>=(2+1)");
         }
         p += strlen(p) + 1;
         func_00140B20(arg0, func_00141770(p));
@@ -581,7 +530,7 @@ extern "C" int func_001419D8(MagScene *arg0, char *arg1)
         return 0;
     } else if (strcmp(p, "setalpha") == 0) {
         if (num < 5) {
-            ror_assert(D_002EEB40, 0x395, "num>=(2+3)");
+            ror_assert("mag/magscenefocus.cpp", 0x395, "num>=(2+3)");
         }
         p += strlen(p) + 1;
         f0 = (float)func_00278288(p);
@@ -593,7 +542,7 @@ extern "C" int func_001419D8(MagScene *arg0, char *arg1)
                                                               (f0 < 0.0f) ? arg0->m_focus.m_strength : f0, f1, val);
     } else if (strcmp(p, "setdist") == 0) {
         if (num < 6) {
-            ror_assert(D_002EEB40, 0x39D, "num>=(2+4)");
+            ror_assert("mag/magscenefocus.cpp", 0x39D, "num>=(2+4)");
         }
         p += strlen(p) + 1;
         val = func_00141770(p);
@@ -606,7 +555,7 @@ extern "C" int func_001419D8(MagScene *arg0, char *arg1)
         func_00140D94(arg0, val, f0, f1, frames);
     } else if (strcmp(p, "movealpha") == 0) {
         if (num < 4) {
-            ror_assert(D_002EEB40, 0x3A6, "num>=(2+2)");
+            ror_assert("mag/magscenefocus.cpp", 0x3A6, "num>=(2+2)");
         }
         p += strlen(p) + 1;
         f0 = (float)func_00278288(p);
@@ -616,7 +565,7 @@ extern "C" int func_001419D8(MagScene *arg0, char *arg1)
                                                               arg0->m_focus.m_strength, f0, frames);
     } else if (strcmp(p, "movedist") == 0) {
         if (num < 5) {
-            ror_assert(D_002EEB40, 0x3AD, "num>=(2+3)");
+            ror_assert("mag/magscenefocus.cpp", 0x3AD, "num>=(2+3)");
         }
         p += strlen(p) + 1;
         val = func_00141770(p);
@@ -626,7 +575,7 @@ extern "C" int func_001419D8(MagScene *arg0, char *arg1)
         int frames = atoi(p);
         func_00140D94(arg0, val, -1.0f, f0, frames);
     } else {
-        ror_assert(D_002EEB40, 0x3B5, "0");
+        ror_assert("mag/magscenefocus.cpp", 0x3B5, "0");
     }
     return 1;
 }

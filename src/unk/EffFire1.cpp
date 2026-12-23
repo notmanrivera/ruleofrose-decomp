@@ -842,13 +842,14 @@ extern "C" int func_001727EC()
     return 1;
 }
 
-// NON_MATCHING: 93/98 differ, 3 relocs differ (size 0x188, game 0x194), 33 edits
+// NON_MATCHING: only the load of D_00298E18 is scheduled before the copy's stores
 #ifdef NON_MATCHING
 extern MagScene D_006FBD80;
+static inline const MagFogParam &fogBase(MagScene *s) { return s->m_fogBlock.m_base; }
 
 extern "C" void func_00172934(int arg0, int arg1)
 {
-    MagFogParam src = D_006FBD80.m_fogBlock.m_base;
+    MagFogParam src = fogBase(&D_006FBD80);
     Fog3Entry *e = D_00298E18;
     MagFogParam dst;
     dst.m_near = src.m_near * e->unk04;
@@ -879,8 +880,7 @@ extern "C" void func_00172934(int arg0, int arg1)
         dst.m_color[2] = src.m_color[2] - dst.m_color[2];
         dst.m_color[3] = src.m_color[3] - dst.m_color[3];
     }
-    unsigned int off2 = offsetof(MagSystem, m_scene);
-    func_00143EEC((MagScene *)((char *)&D_006E9840 + off2), (float *)&dst, arg1);
+    func_00143EEC(D_006E9840.getScene(), (float *)&dst, arg1);
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/unk/EffFire1", func_00172934);
