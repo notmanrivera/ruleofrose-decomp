@@ -1,5 +1,6 @@
 #include "include_asm.h"
 #include "sdk/vu0copy.h"
+#include "utl/wrappi.h"
 #include "m2c.h"
 #include "utl/utlbtl.h"
 #include "unk/0020ED9C.h"
@@ -520,13 +521,6 @@ fail:
 }
 
 // Angle kept in -pi..pi.
-static inline float wrapPi(float a)
-{
-    if (a < -3.14159265358979323846) a += 6.28318530717958647692;
-    if (a > 3.14159265358979323846) a -= 6.28318530717958647692;
-    return a;
-}
-
 #define ABS_F(x) ((x) < 0.0f ? -(x) : (x))
 
 // The actor theNo's position or rotation, copied through pointers.

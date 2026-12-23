@@ -1,5 +1,6 @@
 #include "ror.h"
 #include "sdk/vu0copy.h"
+#include "utl/wrappi.h"
 #include "include_asm.h"
 #include "game/gamtrg.h"
 #include "game/gamman.h"
@@ -4559,90 +4560,65 @@ extern "C" void func_001CD25C(GamMan *self)
     }
 }
 
-// NON_MATCHING: 37/130 differ, 2 relocs differ, 27 edits
-#ifdef NON_MATCHING
 extern "C" void func_00144398(float *);
 extern "C" void func_001443D8(float *);
-struct VecCopy_CD404 {
-    float v[4];
-    void assign(const float *p) { v[0] = p[0]; v[1] = p[1]; v[2] = p[2]; v[3] = p[3]; }
-};
+static inline void copyVec4(float *d, const float *s) { d[0] = s[0]; d[1] = s[1]; d[2] = s[2]; d[3] = s[3]; }
 extern "C" void func_001CD404(GamMan *self)
 {
     float offset[4] __attribute__((aligned(16)));
     float rot[4] __attribute__((aligned(16)));
-    VecCopy_CD404 vec __attribute__((aligned(16)));
-    float *pcRot = self->m_pcRot;
+    float vec[4] __attribute__((aligned(16)));
     float *pcPos = self->m_pcPos;
+    float *pcRot = self->m_pcRot;
     func_001D890C((ObjStat *)self->m_pc, pcPos);
-    func_001D8964((ObjStat *)self->m_pc, (float *)pcRot);
-    float *savedRot = rot;
-    register u_long128 state PS2_REG("$6") = *(u_long128 *)pcRot;
-    *(u_long128 *)savedRot = state;
-    float *dogPos = self->m_dogPos;
-    float distance = 35.0f;
+    func_001D8964((ObjStat *)self->m_pc, pcRot);
+    vu0CopyVector(rot, pcRot);
     float angle = rot[1] - 1.5707963267948966;
-    if (angle < -3.141592653589793) angle += 6.283185307179586;
-    if (angle > 3.141592653589793) angle -= 6.283185307179586;
-    offset[0] = sinf(angle) * distance;
-    offset[2] = cosf(angle) * distance;
+    angle = wrapPi(angle);
+    offset[0] = sinf(angle) * 35.0f;
+    offset[2] = cosf(angle) * 35.0f;
     offset[1] = 0.0f;
     offset[3] = 0.0f;
-    sceVu0AddVector((float *)dogPos, (float *)pcPos, (const float *)offset);
-    func_001D89C4(self->m_dog, dogPos);
-    func_001D8A8C((ObjStat *)self->m_dog, (float *)savedRot);
-    vec.assign(dogPos);
-    func_00144398(vec.v);
-    vec.assign(savedRot);
-    func_001443D8(vec.v);
+    sceVu0AddVector(self->m_dogPos, pcPos, offset);
+    func_001D89C4(self->m_dog, self->m_dogPos);
+    func_001D8A8C((ObjStat *)self->m_dog, rot);
+    copyVec4(vec, self->m_dogPos);
+    func_00144398(vec);
+    copyVec4(vec, rot);
+    func_001443D8(vec);
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/gamman", func_001CD404);
-#endif
 
-// NON_MATCHING: 105/109 differ, 11 relocs differ, 48 edits
-#ifdef NON_MATCHING
 extern "C" float func_001DB9C4(GamMapObj *);
 extern "C" float func_001DBA00(GamMapObj *);
 extern "C" void func_001CD60C(GamMan *self)
 {
     if (self->chkSysFlg(0x20)) {
         self->m_sysFlg |= 0x4000;
+        float pos[4] __attribute__((aligned(16)));
+        float ofs[4] __attribute__((aligned(16)));
         GamSysWork *d = D_007B205C;
-        float vec0[4];
-        vec0[0] = (float)d->m_mapX;
-        vec0[2] = (float)d->m_mapZ;
-        vec0[1] = 0.0f;
-        vec0[3] = 0.0f;
-        float vec1[4];
-        int angTmp[2];
-        angTmp[0] = d->m_mapYaw;
-        angTmp[1] = d->m_unk24;
-        float ang = *(float *)&angTmp[0];
-        vec1[0] = sinf(ang) * 50.0f;
-        vec1[1] = 0.0f;
-        vec1[2] = cosf(ang) * 50.0f;
-        vec1[3] = 0.0f;
-        GamMapObj *map = static_cast<GamMapObj *>(self->getMapObjPtr());
-        vec1[0] += func_001DB9C4(map) - vec0[0];
-        vec1[2] += func_001DBA00(map) - vec0[2];
-        float *pcPos = self->m_pcPos;
-        *(u_long128 *)pcPos = *(u_long128 *)self->m_pcPosAMJ;
-        sceVu0AddVector((float *)vec0, (float *)pcPos, (const float *)vec1);
-        func_001D89C4(self->m_pc, vec0);
-        if (self->m_dog != 0) {
-            func_001CD404((GamMan *)self);
-        }
+        union { int i[2]; float f[2]; } bits;
+        pos[0] = (float)d->m_mapX;
+        pos[2] = (float)d->m_mapZ;
+        pos[1] = 0.0f;
+        pos[3] = 0.0f;
+        bits.i[0] = d->m_mapYaw;
+        bits.i[1] = d->m_unk24;
+        float ang = bits.f[0];
+        ofs[0] = sinf(ang) * 50.0f;
+        ofs[1] = 0.0f;
+        ofs[2] = cosf(ang) * 50.0f;
+        ofs[3] = 0.0f;
+        ofs[0] += func_001DB9C4(static_cast<GamMapObj *>(self->getMapObjPtr())) - pos[0];
+        ofs[2] += func_001DBA00(static_cast<GamMapObj *>(self->getMapObjPtr())) - pos[2];
+        vu0CopyVector(self->m_pcPos, self->m_pcPosAMJ);
+        sceVu0AddVector(pos, self->m_pcPos, ofs);
+        func_001D89C4(self->m_pc, pos);
+        if (self->m_dog != 0) func_001CD404(self);
     }
-    {
-        GamMapObj *map = static_cast<GamMapObj *>(self->getMapObjPtr());
-        sysWork()->m_mapX = (int)func_001DB9C4(map);
-        sysWork()->m_mapZ = (int)func_001DBA00(map);
-    }
+    sysWork()->m_mapX = (int)func_001DB9C4(static_cast<GamMapObj *>(self->getMapObjPtr()));
+    sysWork()->m_mapZ = (int)func_001DBA00(static_cast<GamMapObj *>(self->getMapObjPtr()));
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/gamman", func_001CD60C);
-#endif
 
 extern "C" void func_001CD7C0(GamMan *, int) {
 }
@@ -4681,15 +4657,10 @@ extern "C" void func_001CD7C8(GamMan *self)
     func_001E7544(&D_007A3D80, 0);
 }
 
-INCLUDE_RODATA("asm/nonmatchings/game/gamman", D_002FBF50);
 
-INCLUDE_RODATA("asm/nonmatchings/game/gamman", D_002FBF58);
 
-INCLUDE_RODATA("asm/nonmatchings/game/gamman", D_002FBF60);
 
-INCLUDE_RODATA("asm/nonmatchings/game/gamman", D_002FBF68);
 
-INCLUDE_RODATA("asm/nonmatchings/game/gamman", D_002FBF70);
 
 extern "C" void func_001CD954(GamMan *arg0)
 {

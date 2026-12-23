@@ -1709,7 +1709,7 @@ extern "C" int func_001DB8E8(GamMapObj *arg0, unsigned int arg1, int arg2)
     return D_002D8F60;
 }
 
-extern "C" float func_001DB9C4()
+extern "C" float func_001DB9C4(GamMapObj *)
 {
     float var_f0;
     WrdRoom *info;
@@ -1770,7 +1770,7 @@ extern "C" void func_001DBB38(GamMapObj *arg0, int arg1, float *arg2)
 extern "C" void func_001DBB74(GamMapObj *arg0, int arg1, const float *arg2, float *arg3)
 {
     float v[4] __attribute__((aligned(16)));
-    float ofsX = func_001DB9C4();
+    float ofsX = func_001DB9C4(arg0);
     float ofsZ = func_001DBA00(arg0);
     vu0CopyVector(v, arg2);
     v[0] = (D_002FC748[arg1 * MAPSCALE_NUM + MAPSCALE_MAP_W] * -(v[0] + ofsX)) / D_002FC748[arg1 * MAPSCALE_NUM + MAPSCALE_WORLD_W] + D_002FC748[arg1 * MAPSCALE_NUM + MAPSCALE_MAP_X];

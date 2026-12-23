@@ -145,15 +145,15 @@ extern "C" int func_00144388()
 }
 
 
-extern "C" void func_00144398(int arg0)
+extern "C" void func_00144398(float *arg0)
 {
-    func_00215BB4((float *)arg0);
+    func_00215BB4(arg0);
     func_0012A808(getBwnCtrl(), (MagBwnVec4 *)arg0);
 }
 
-extern "C" void func_001443D8(int arg0)
+extern "C" void func_001443D8(float *arg0)
 {
-    func_00215BB4((float *)arg0);
+    func_00215BB4(arg0);
     func_0012A89C(getBwnCtrl(), (MagBwnVec4 *)arg0);
 }
 
