@@ -579,117 +579,96 @@ update_node:
     return 0;
 }
 
-// NON_MATCHING: 181/237 differ, 1 reloc differs (size 0x3B4, game 0x3B0), 32 edits
-#ifdef NON_MATCHING
-extern "C" int func_0017D9AC(SctLayer *self, SctCellSearchState *state)
+extern "C" int func_0017D9AC(SctLayer *self, SctCellSearchState *theState)
 {
-    int lists[2][32];
-    int counts[2];
-    int *count = counts;
+    int list[2][32];
+    int num[2];
+    int i;
+    int n;
+    SctCell *cell;
 
-    memset(count, 0, sizeof(counts));
-    memcpy(lists, &state->m_in, state->m_in.m_count * 4);
-    count[0] = state->m_in.m_count;
-    state->m_out.m_count = 0;
-    register SctCell *best PS2_REG("$14") = 0;
-
-    int current = 0;
+    int *pNum = num;
+    memset(pNum, 0, sizeof(num));
+    memcpy(list, &theState->m_in, theState->m_in.m_count * 4);
+    pNum[0] = theState->m_in.m_count;
+    theState->m_out.m_count = 0;
+    SctCell *best = 0;
+    int cur = 0;
     int reached = 0;
     do {
-        register int n PS2_REG("$12") = 0;
-        if (counts[current] > 0) {
-            do {
-                register SctCell *node PS2_REG("$7") = &self->m_cells[lists[current][n]];
-                if (node->m_id == state->m_endCellId) {
+        for (n = 0; n < num[cur]; n++) {
+            cell = &self->m_cells[list[cur][n]];
+            if (cell->m_id == theState->m_endCellId) {
+                reached = 1;
+                continue;
+            }
+            for (const int *edge = cell->m_edgeOrder; *edge != -1; edge++) {
+                if (cell->m_neighbor[*edge] == -1) {
+                    continue;
+                }
+                SctCell *next = &self->m_cells[cell->m_neighbor[*edge]];
+                if (next->m_groupId != cell->m_groupId) {
+                    continue;
+                }
+                if ((next->m_searchFlg & 0x80000000) && next->m_dist <= cell->m_dist + cell->m_edgeCost[*edge]) {
+                    continue;
+                }
+                next->m_searchFlg |= 0x80000000;
+                next->m_dist = cell->m_dist + cell->m_edgeCost[*edge];
+                next->m_prev = cell->m_id;
+                next->m_edgeOrder = D_00298E20[*edge];
+                if (next->m_flags & 4) {
+                    if (best == 0 || cell->m_dist < best->m_dist) {
+                        best = cell;
+                    }
+                    if (next->m_id == theState->m_endCellId) {
+                        break;
+                    }
+                    continue;
+                }
+                if (next->m_id == theState->m_endCellId) {
                     reached = 1;
-                } else {
-                    const int *edges = node->m_edgeOrder;
-                    while (*edges != -1) {
-                        int edge = *edges;
-                        int next = node->m_neighbor[edge];
-                        if (next != -1) {
-                            SctCell *other = &self->m_cells[next];
-                            if (other->m_groupId == node->m_groupId) {
-                                int flags = other->m_searchFlg;
-                                if (flags >= 0 || !(other->m_dist <= node->m_dist + node->m_edgeCost[edge])) {
-                                    other->m_searchFlg = flags | 0x80000000;
-                                    other->m_dist = node->m_dist + node->m_edgeCost[*edges];
-                                    other->m_prev = node->m_id;
-                                    other->m_edgeOrder = D_00298E20[*edges];
-                                    if (other->m_flags & 4) {
-                                        if (best == 0 || node->m_dist < best->m_dist) {
-                                            best = node;
-                                        }
-                                        if (other->m_id == state->m_endCellId) {
-                                            break;
-                                        }
-                                    } else {
-                                        if (other->m_id == state->m_endCellId) {
-                                            reached = 1;
-                                            break;
-                                        }
-                                        int i;
-                                        for (i = 0; i < counts[current]; i++) {
-                                            if (lists[current][i] == other->m_id) {
-                                                break;
-                                            }
-                                        }
-                                        if (i >= counts[current]) {
-                                            current ^= 1;
-                                            for (i = 0; i < counts[current]; i++) {
-                                                if (lists[current][i] == other->m_id) {
-                                                    break;
-                                                }
-                                            }
-                                            if (i == counts[current]) {
-                                                lists[current][i] = other->m_id;
-                                                counts[current] = i + 1;
-                                            }
-                                            current ^= 1;
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                        edges++;
+                    break;
+                }
+                for (i = 0; i < num[cur]; i++) {
+                    if (list[cur][i] == next->m_id) {
+                        break;
                     }
                 }
-                n++;
-            } while (n < counts[current]);
+                if (i < num[cur]) {
+                    continue;
+                }
+                cur ^= 1;
+                for (i = 0; i < num[cur]; i++) {
+                    if (list[cur][i] == next->m_id) {
+                        break;
+                    }
+                }
+                if (i == num[cur]) {
+                    list[cur][num[cur]++] = next->m_id;
+                }
+                cur ^= 1;
+            }
         }
-        counts[current] = 0;
-        current ^= 1;
-    } while (counts[current] > 0);
-
-    if (reached != 0) {
+        num[cur] = 0;
+        cur ^= 1;
+    } while (num[cur] > 0);
+    if (reached) {
         return 1;
     }
-
-    register int id PS2_REG("$2");
     if (best != 0) {
-        id = best->m_id;
+        theState->m_endCellId = best->m_id;
     } else {
-        register int n PS2_REG("$12") = 1;
-        int count = state->m_in.m_count;
-        SctCell *cells = self->m_cells;
-        SctCell *selected = &cells[state->m_in.m_ids.m_cells[0]];
-        if (n < count) {
-            do {
-                SctCell *candidate = &cells[state->m_in.m_ids.m_cells[n]];
-                n++;
-                if (candidate->m_dist < selected->m_dist) {
-                    selected = candidate;
-                }
-            } while (n < count);
+        cell = &self->m_cells[theState->m_in.m_ids.m_cells[0]];
+        for (n = 1; n < theState->m_in.m_count; n++) {
+            if (self->m_cells[theState->m_in.m_ids.m_cells[n]].m_dist < cell->m_dist) {
+                cell = &self->m_cells[theState->m_in.m_ids.m_cells[n]];
+            }
         }
-        id = selected->m_id;
+        theState->m_endCellId = cell->m_id;
     }
-    state->m_endCellId = id;
     return 0;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/unk/WrdSrv", func_0017D9AC);
-#endif
 
 static inline float sctCellHeight(const SctCell *cell, const float *pos)
 {
@@ -1099,113 +1078,87 @@ extern "C" void func_0017EBAC(WrdSrv *self, float *out, const float *in, int roo
     }
 }
 
-// NON_MATCHING: 245/248 differ, 8 relocs differ (size 0x3E0, game 0x3D8), 117 edits
-#ifdef NON_MATCHING
-extern "C" void EC1C_zero(void *, int, unsigned int) asm("memset");
 extern "C" void func_0017EFF4(WrdSrv *self);   // below: clears every room's path state
 // The shortest room path from in1 to in2 (a breadth-first walk over the
 // rooms' neighbours), into theOut from in1's end; 0 when there is none.
-extern "C" int func_0017EC1C(WrdSrv *in0, int in1, int in2, WrdRoomPath *in3)
+extern "C" int func_0017EC1C(WrdSrv *self, int theStart, int theEnd, WrdRoomPath *theOut)
 {
-    int lists[128];
-    int counts[2];
-    register WrdSrv *arg0 PS2_REG("$19") = in0;
-    register int arg1 PS2_REG("$22") = in1;
-    register int arg2 PS2_REG("$20") = in2;
-    register WrdRoomPath *arg3 PS2_REG("$21") = in3;
-    register int *countPtr PS2_REG("$16") = counts;
-    register int result PS2_REG("$2") = (int)func_0017EA44(arg0, arg1);
-    if (result != 0) {
-        result = (int)func_0017EA44(arg0, arg2);
-        if (result != 0) {
-            if (arg1 == arg2) {
-                arg3->m_rooms[0] = func_0017EA44(arg0, arg2);
-                arg3->m_count = 1;
-                return 1;
-            }
-            EC1C_zero(countPtr, 0, 8);
-            register int current PS2_REG("$18") = 0;
-            register int limit PS2_REG("$23") = arg0->m_data->m_roomNum + 1;
-            func_0017EFF4(arg0);
-            register WrdRoom *node PS2_REG("$17") = func_0017EA44(arg0, arg2);
-            node->m_state->m_flags |= 1;
-            node->m_state->m_dist = 0;
-            lists[0] = arg2;
-            countPtr[0] = 1;
-            do {
-                register int n PS2_REG("$30") = 0;
-                if (counts[current] > 0) {
-                    do {
-                        node = func_0017EA44(arg0, lists[(current << 6) + n]);
-                        if (node->m_id != arg1 && node->m_state->m_dist < limit) {
-                            register int edge PS2_REG("$16") = 0;
-                            if (node->m_neighborNum > 0) {
-                                do {
-                                    WrdRoom *other = func_0017EA44(arg0, node->m_neighbors[edge]);
-                                    WrdRoomState *state = other->m_state;
-                                    if (!(state->m_flags & 1) || node->m_state->m_dist + 1 < state->m_dist) {
-                                        int i;
-                                        for (i = 0; i < counts[current]; i++) {
-                                            if (lists[(current << 6) + i] == other->m_id) break;
-                                        }
-                                        if (i >= counts[current]) {
-                                            state->m_flags |= 1;
-                                            other->m_state->m_dist = node->m_state->m_dist + 1;
-                                            other->m_state->m_prev = node->m_id;
-                                            int id = other->m_id;
-                                            if (id == arg1) {
-                                                limit = other->m_state->m_dist;
-                                                break;
-                                            } else {
-                                                current ^= 1;
-                                                for (i = 0; i < counts[current]; i++) {
-                                                    if (lists[(current << 6) + i] == id) break;
-                                                }
-                                                if (i == counts[current]) {
-                                                    lists[(current << 6) + i] = other->m_id;
-                                                    counts[current] = i + 1;
-                                                }
-                                                current ^= 1;
-                                            }
-                                        }
-                                    }
-                                    edge++;
-                                } while (edge < node->m_neighborNum);
+    int list[2][64];
+    int num[2];
+    int i;
+
+    if (func_0017EA44(self, theStart) == 0) {
+        return 0;
+    }
+    if (func_0017EA44(self, theEnd) == 0) {
+        return 0;
+    }
+    if (theStart == theEnd) {
+        theOut->m_rooms[0] = func_0017EA44(self, theEnd);
+        theOut->m_count = 1;
+        return 1;
+    }
+    int *pNum = num;
+    memset(pNum, 0, sizeof(num));
+    int cur = 0;
+    int limit = self->m_data->m_roomNum + 1;
+    func_0017EFF4(self);
+    WrdRoom *room = func_0017EA44(self, theEnd);
+    room->m_state->m_flags |= 1;
+    room->m_state->m_dist = 0;
+    list[cur][0] = theEnd;
+    pNum[cur] = 1;
+    while (num[cur] > 0) {
+        for (int n = 0; n < num[cur]; n++) {
+            room = func_0017EA44(self, list[cur][n]);
+            if (room->m_id != theStart && room->m_state->m_dist < limit) {
+                for (int k = 0; k < room->m_neighborNum; k++) {
+                    WrdRoom *next = func_0017EA44(self, room->m_neighbors[k]);
+                    if ((next->m_state->m_flags & 1) == 0 || room->m_state->m_dist + 1 < next->m_state->m_dist) {
+                        for (i = 0; i < num[cur]; i++) {
+                            if (list[cur][i] == next->m_id) {
+                                break;
                             }
                         }
-                        n++;
-                    } while (n < counts[current]);
+                        if (i < num[cur]) {
+                            continue;
+                        }
+                        next->m_state->m_flags |= 1;
+                        next->m_state->m_dist = room->m_state->m_dist + 1;
+                        next->m_state->m_prev = room->m_id;
+                        if (next->m_id == theStart) {
+                            limit = next->m_state->m_dist;
+                            break;
+                        }
+                        cur ^= 1;
+                        for (i = 0; i < num[cur]; i++) {
+                            if (list[cur][i] == next->m_id) {
+                                break;
+                            }
+                        }
+                        if (i == num[cur]) {
+                            list[cur][num[cur]++] = next->m_id;
+                        }
+                        cur ^= 1;
+                    }
                 }
-                int previous = current;
-                current ^= 1;
-                counts[previous] = 0;
-            } while (counts[current] > 0);
-            result = 0;
-            if (arg0->m_data->m_roomNum >= limit) {
-                arg3->m_count = 0;
-                int id = arg1;
-                for (;;) {
-                    node = func_0017EA44(arg0, id);
-                    if (node->m_id == arg2) break;
-                    int *count = &arg3->m_count;
-                    int oldCount = *count;
-                    arg3->m_rooms[oldCount] = node;
-                    *count = oldCount + 1;
-                    id = node->m_state->m_prev;
-                }
-                int *count = &arg3->m_count;
-                int oldCount = *count;
-                arg3->m_rooms[oldCount] = node;
-                *count = oldCount + 1;
-                result = 1;
             }
         }
+        num[cur] = 0;
+        cur ^= 1;
     }
-    return result;
+    if (self->m_data->m_roomNum < limit) {
+        return 0;
+    }
+    theOut->m_count = 0;
+    room = func_0017EA44(self, theStart);
+    while (room->m_id != theEnd) {
+        theOut->m_rooms[theOut->m_count++] = room;
+        room = func_0017EA44(self, room->m_state->m_prev);
+    }
+    theOut->m_rooms[theOut->m_count++] = room;
+    return 1;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/unk/WrdSrv", func_0017EC1C);
-#endif
 
 extern "C" void func_0017EFF4(WrdSrv *self)
 {
