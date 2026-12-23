@@ -6,7 +6,7 @@ to the game's bytes; `src/sdk/libc/*.cpp` and `src/sdk/libm/*.cpp` only
 `#include` them.
 
 - Source: `newlib-1.10.0.tar.gz` (sourceware.org/newlib), except
-  `libm/math/ef_asin.c`, which is 1.9.0's.
+  `libm/math/ef_asin.c` and `libc/string/strrchr.c`, which are 1.9.0's.
 - `gcc/` is ours: the few compiler headers (`stdarg.h`, `stddef.h`,
   `limits.h`, `float.h`) the sources ask for.
 - Licence: `COPYING.NEWLIB` and the notice at the top of each file (BSD,
@@ -30,5 +30,5 @@ the code: without it about 13 KB of double arithmetic (`dtoa`, `s_sin`,
 ## Not here
 
 Still asm, different from both releases: `malloc`, `mallocr` (`_malloc_r`),
-`mlock`, `sprintf`, `strrchr`, `strtod`, `vfprintf`. The `mem*` and `str*`
+`mlock`, `sprintf`, `strtod`, `vfprintf`. The `mem*` and `str*`
 functions with multimedia instructions are hand-written assembly.
