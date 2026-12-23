@@ -2,6 +2,7 @@
 #include "sdk/vu0copy.h"
 #include "game/gamtrg.h"
 #include "game/gamman.h"
+#include "mag/magscene_actor.h"
 #include "unk/TskMtnMove.h"
 #include "sdk/string.h"
 #include "sdk/libvu0.h"
@@ -523,16 +524,14 @@ extern "C" void func_001D932C(ObjStat *arg0, int arg1, void *arg2)
     }
 }
 
-// NON_MATCHING: 18/41 differ, 1 reloc differs (size 0xA4, game 0xA8), 11 edits
-#ifdef NON_MATCHING
-extern "C" void X_func_001D5DA0(void *, int) asm("func_001D5DA0");
+extern "C" void func_001D5DA0(GamMan *, unsigned int);
 extern "C" void func_001D95C4(ObjStat *arg0, int arg1)
 {
     int idx;
 
     if (arg1 != 0) {
         if (arg0->m_flg & 0x40) {
-            X_func_001D5DA0(&D_007812C0, arg0->m_oid);
+            func_001D5DA0(&D_007812C0, arg0->m_oid);
         }
     } else {
         if (arg0->m_flg & 0x40) {
@@ -541,13 +540,9 @@ extern "C" void func_001D95C4(ObjStat *arg0, int arg1)
     }
     idx = arg0->m_chrID;
     if (idx != -1) {
-        DogActor *actor = &D_006FE6A0[idx];
-        actor->setHide(arg1 != 0);
+        setMagSceneActorHide(D_006FBD80, idx, arg1 != 0);
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/gamtrg", func_001D95C4);
-#endif
 
 extern "C" void func_001D966C(ObjStat *arg0)
 {
