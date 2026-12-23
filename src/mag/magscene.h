@@ -505,8 +505,8 @@ public:
     int func_0013F0C0() asm("func_0013F0C0");
     int func_0013F114() asm("func_0013F114");
     void func_0013F130() asm("func_0013F130");
-    int func_0013F144() asm("func_0013F144");
-    int func_0013F194() asm("func_0013F194");
+    int func_0013F144(int theMenuNo) asm("func_0013F144");
+    int func_0013F194(int theMenuNo) asm("func_0013F194");
     void func_0013F1E4() asm("func_0013F1E4");
     void func_0013F208() asm("func_0013F208");
     int func_0013F210() asm("func_0013F210");

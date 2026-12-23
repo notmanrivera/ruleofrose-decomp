@@ -295,7 +295,7 @@ void MagScene::func_0013F130()
 {
     D_007B205C->m_unk54 = 0xA;
 }
-int MagScene::func_0013F144()
+int MagScene::func_0013F144(int theMenuNo)
 {
     int flags = ((MagGameFlags *)D_007A4440.m_varBufB)->m_flags;
     if (flags & 0x04000000) {
@@ -306,7 +306,7 @@ int MagScene::func_0013F144()
     }
     return 0xF;
 }
-int MagScene::func_0013F194()
+int MagScene::func_0013F194(int theMenuNo)
 {
     int flags = ((MagGameFlags *)D_007A4440.m_varBufB)->m_flags;
     if (flags & 0x04000000) {

@@ -621,12 +621,10 @@ extern "C" void func_001327A0(MagScene *self, BedPad *, BedPad *)
 }
 
 
-// NON_MATCHING: 300/560 differ, 43 relocs differ (size 0x8C0, game 0x8B4), 38 edits
-#ifdef NON_MATCHING
 #include "bed/bedpad.h"
-extern "C" int func_00192408(void *);
+extern "C" int func_00192408(S2dMan *);
 extern "C" void func_00143FD0(MagScene *);
-extern "C" void func_0017772C(void *);
+extern "C" void func_0017772C(EffMan *);
 extern "C" void func_0013E548(MagScene *);
 extern "C" void func_0014062C(MagScene *);
 extern "C" void func_00140C68(MagScene *);
@@ -637,7 +635,6 @@ extern "C" int func_00135B64(MagScene *);
 extern "C" void func_00135B78(MagScene *);
 extern "C" int func_0011AF10(MagLifePC *);
 extern "C" void MagLifeBwnCtrl__vfunc_09(void *, BedPad *);
-extern "C" int func_0013F114(MagScene *);
 
 class MagLifeMenuPad : public MagLife {
 public:
@@ -655,9 +652,13 @@ static inline void setEntityPos(DogEntity *e, float x, float y, float z)
     e->m_dirty = 1;
 }
 
+// One frame of the scene, by its mode: 0 waits for the player's actor, 1
+// plays, 2 waits until no window is open, 3 opens a menu (7 runs it, 4 closes
+// it), 5 waits for the system message, 6 follows func_0011AF10's count with
+// the camera above the player, 9 is magscenedebug's mode.
 void MagScene::func_001327DC(BedPad *thePad0, BedPad *thePad1)
 {
-    func_00192408(m_s2d_man);
+    func_00192408((S2dMan *)m_s2d_man);
     BedSubMode *sub = &m_sub_mode;
     int mode = sub->m_mode;
     if (mode == 9) {
@@ -666,7 +667,7 @@ void MagScene::func_001327DC(BedPad *thePad0, BedPad *thePad1)
         func_001327A0(this, thePad0, thePad1);
     } else if (mode == 0) {
         func_00143FD0(this);
-        func_0017772C(m_eff_man);
+        func_0017772C((EffMan *)m_eff_man);
         m_life_man.live(2);
         m_pc.live();
         func_0013233C(this);
@@ -677,11 +678,11 @@ void MagScene::func_001327DC(BedPad *thePad0, BedPad *thePad1)
         func_0014062C(this);
         func_00140C68(this);
         if (m_pc.getActor()) {
-            sub->m_step = -1;
-            sub->m_mode = 1;
+            sub->set(1);
         }
     } else if (mode == 2) {
-        for (int i = 0; i < 4; i++) {
+        int i;
+        for (i = 0; i < 4; i++) {
             if (m_window[i]) {
                 int w80 = m_window[i]->m_unk80;
                 if (w80 == 0) {
@@ -692,19 +693,18 @@ void MagScene::func_001327DC(BedPad *thePad0, BedPad *thePad1)
             }
         }
         int cnt = 0;
-        for (int i = 0; i < 4; i++) {
+        for (i = 0; i < 4; i++) {
             if (m_window[i] && m_window[i]->m_unk80 > 0) {
                 cnt++;
             }
         }
         if (cnt <= 0) {
-            sub->m_step = -1;
-            sub->m_mode = 1;
+            sub->set(1);
         }
         m_life_man.live(1);
     } else if (mode == 1) {
         func_00143FD0(this);
-        func_0017772C(m_eff_man);
+        func_0017772C((EffMan *)m_eff_man);
         m_life_man.live(1);
 #line 1102
         ASSERT_S(m_pMenuBase == __null, "m_pMenuBase == __null");
@@ -716,7 +716,7 @@ void MagScene::func_001327DC(BedPad *thePad0, BedPad *thePad1)
                 return;
             }
         } else if ((repeat >> BEDPAD_BIT_SELECT) & 1) {
-            if (::func_0013F114(this)) {
+            if (func_0013F114()) {
                 func_0013F1E4();
                 func_001357B0(this, 0x10001, 0);
             }
@@ -728,8 +728,7 @@ void MagScene::func_001327DC(BedPad *thePad0, BedPad *thePad1)
         if (m_pc.getActor()) {
             m_pc.vfunc16(thePad0);
             if (func_0011AF10(&m_pc) >= 0) {
-                sub->m_step = -1;
-                sub->m_mode = 6;
+                sub->set(6);
             }
         }
         m_pc.live();
@@ -752,7 +751,7 @@ void MagScene::func_001327DC(BedPad *thePad0, BedPad *thePad1)
         if (m_sub_mode.m_unk08 == 0x10007) {
             done = 1;
         } else if (m_sub_mode.m_step <= 0) {
-            int t = func_0013F144();
+            int t = func_0013F144(m_sub_mode.m_unk08);
             if (t > 0) {
                 int arr[8];
                 arr[0] = 0;
@@ -772,8 +771,7 @@ void MagScene::func_001327DC(BedPad *thePad0, BedPad *thePad1)
         }
         if (done) {
             func_0013580C(this, m_sub_mode.m_unk08);
-            sub->m_step = -1;
-            sub->m_mode = 7;
+            sub->set(7);
         }
     } else if (mode == 7) {
         m_life_man.live(1);
@@ -808,7 +806,7 @@ void MagScene::func_001327DC(BedPad *thePad0, BedPad *thePad1)
         if (m_sub_mode.m_unk08 == 0x10007) {
             done = 1;
         } else if (m_sub_mode.m_step <= 0) {
-            int t = func_0013F194();
+            int t = func_0013F194(m_sub_mode.m_unk08);
             if (t > 0) {
                 int arr[8];
                 arr[0] = 0;
@@ -835,12 +833,11 @@ void MagScene::func_001327DC(BedPad *thePad0, BedPad *thePad1)
             }
         }
         if (done) {
-            sub->m_step = -1;
-            sub->m_mode = 1;
+            sub->set(1);
         }
     } else if (mode == 5) {
         func_00143FD0(this);
-        func_0017772C(m_eff_man);
+        func_0017772C((EffMan *)m_eff_man);
         m_life_man.live(1);
         func_0014062C(this);
         func_00140C68(this);
@@ -873,9 +870,6 @@ void MagScene::func_001327DC(BedPad *thePad0, BedPad *thePad1)
         func_00140C68(this);
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/mag/magscene", func_001327DC__8MagSceneP6BedPadT1);
-#endif
 
 extern "C" int func_00133090(MagScene *self, DogActor *thePtr)
 {

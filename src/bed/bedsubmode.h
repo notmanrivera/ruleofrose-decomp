@@ -25,6 +25,7 @@ public:
     u_long128 m_stack[MAX_STACK];    // +0x10
     int m_depth;                     // +0x50
 
+    void set(int theMode) { m_step = -1; m_mode = theMode; }
     void push();
     void pop();
     void clear();
