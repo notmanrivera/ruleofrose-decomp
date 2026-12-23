@@ -108,6 +108,8 @@ public:
     unsigned char m_pad6C[0x4];
     TskVec4 m_prevPos;                  // +0x70
 
+    TskMoveTypeRound() {}
+    TskMoveTypeRound(int theOid, int theMode, int theTarget, int theMtn, float theRadius, float theSpeed, float theMtnSpeed) asm("func_001EB63C");
     virtual int get_task_type() { return 9; }
     virtual void init() {}
     virtual int exec(int, int, void *);
@@ -146,6 +148,8 @@ public:
     int nextPointRandomN();
     int nextPointRandom();
 
+    TskMovePointPath() {}
+    TskMovePointPath(int theOid, unsigned int theType, int theNum, int thePath, int theMtn, float theSpeed, float theMtnSpeed) asm("func_001EC344");
     virtual int get_task_type() { return 0xA; }
     virtual void init() {}
     virtual int exec(int, int, void *);
@@ -348,6 +352,8 @@ public:
     int (TskChrRot::*m_func)();         // +0x58
     unsigned char m_pad60[0x20];
 
+    TskChrRot() {}
+    TskChrRot(unsigned int theOid, int theNum, int theMtn, float theAngle, float theYaw, float theMtnSpeed, int theArg, int theUnused) asm("func_001F0434");
     virtual int get_task_type() { return 0xE; }
     virtual void init() {}
     virtual int exec(int, int, void *);

@@ -3680,7 +3680,6 @@ extern "C" int func_0020BD00()
 }
 
 
-extern "C" void func_001EB63C(TskMoveTypeRound *, int, int, int, int, float, float, float);
 extern "C" void func_001EC344(TskMovePointPath *, int, unsigned int, int, int, void *, float, float);
 extern "C" void func_001EC940(TskMoveSectaFindPath *, int, int, int, int, int, int, float, float);
 extern "C" void func_001ED998(TskMoveSecta *, int, int, int, int, float, int, float);
@@ -3709,16 +3708,14 @@ extern "C" int func_0020BD08(unsigned int theCmd, unsigned int theOid, int theNu
     case 10: {
         type = kind * 2;
         killTask(slot);
-        TskMoveTypeRound *task = (TskMoveTypeRound *)operator new(sizeof(TskMoveTypeRound));
-        func_001EB63C(task, theOid, type, theNum, turn, *(float *)&theArg, *(float *)&theArg2, step);
+        TskMoveTypeRound *task = new TskMoveTypeRound(theOid, type, theNum, turn, *(float *)&theArg, *(float *)&theArg2, step);
         func_001E71FC(&D_007A3D80, 1, -1, 1, 0, reinterpret_cast<CmnITask *>(task), 0, slot, 0x11);
         break;
     }
     case 11: {
         type = kind * 2 + 1;
         killTask(slot);
-        TskMoveTypeRound *task = (TskMoveTypeRound *)operator new(sizeof(TskMoveTypeRound));
-        func_001EB63C(task, theOid, type, theNum, turn, *(float *)&theArg, *(float *)&theArg2, step);
+        TskMoveTypeRound *task = new TskMoveTypeRound(theOid, type, theNum, turn, *(float *)&theArg, *(float *)&theArg2, step);
         func_001E71FC(&D_007A3D80, 1, -1, 1, 0, reinterpret_cast<CmnITask *>(task), 0, slot, 0x11);
         break;
     }

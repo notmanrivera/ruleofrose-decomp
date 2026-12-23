@@ -532,83 +532,62 @@ fail:
 
 INCLUDE_ASM("asm/nonmatchings/unk/TskMsgMan", func_001EAFB0);
 
-// NON_MATCHING: 157/190 differ, 10 relocs differ (size 0x2F8, game 0x308), 155 edits
-#ifdef NON_MATCHING
-struct RoundFnB63 { int w[2]; };
-extern const RoundFnB63 roundFn0B63 asm("D_002FDCB8");
-extern const RoundFnB63 roundFn1B63 asm("D_002FDCC0");
-extern const RoundFnB63 roundFn2B63 asm("D_002FDCC8");
-extern "C" void func_001EB63C(TskMoveTypeRound *arg0, int arg1, int arg2, int arg3, int arg4, float f0, float f1, float f2) {
-    *(void **)arg0 = (void *)&_vt$16TskMoveTypeRound;
-    arg0->m_oid = arg1;
-    ACHRstat *obj = D_007812C0.getACHRstat(arg1);
-    float one = 1.0f;
-    arg0->m_obj = obj;
-    float *pos = &arg0->m_pos.f[0];
-    float *rot = &arg0->m_rot.f[0];
-    int id = obj->m_chrID;
-    arg0->m_radius = f0;
-    arg0->m_chrID = id;
-    arg0->m_speed = f1;
-    arg0->m_dir = one;
-    arg0->m_mode = arg2;
-    DogActor *actor = getDogActor(&D_006FBD80, id);
-    pos[0] = actor->m_pos.m_x;
-    pos[1] = actor->m_pos.m_y;
-    pos[2] = actor->m_pos.m_z;
-    actor = getDogActor(&D_006FBD80, arg0->m_chrID);
-    rot[0] = actor->m_rot.m_x;
-    rot[1] = actor->m_rot.m_y;
-    rot[2] = actor->m_rot.m_z;
-    int n;
-    float *p;
-    const float *v;
-    switch(arg2) {
+extern const int D_002FDCB8[2];
+extern const int D_002FDCC0[2];
+extern const int D_002FDCC8[2];
+// The actor theNo's position or rotation, copied through pointers.
+#define GET_ACTOR_VEC(theVec, theNo, theField) \
+    { \
+        DogActor *a = D_006FBD80.getActor(theNo); \
+        float *d = (theVec).f; \
+        d[0] = a->theField.m_x; \
+        d[1] = a->theField.m_y; \
+        d[2] = a->theField.m_z; \
+    }
+
+// func_001EB63C: theTarget is an object id (modes 0, 2) or a point (1, 3)
+TskMoveTypeRound::TskMoveTypeRound(int theOid, int theMode, int theTarget, int theMtn, float theRadius, float theSpeed, float theMtnSpeed)
+{
+    m_oid = theOid;
+    m_obj = D_007812C0.getACHRstat(theOid);
+    m_chrID = m_obj->m_chrID;
+    m_radius = theRadius;
+    m_speed = theSpeed;
+    m_dir = 1.0f;
+    m_mode = theMode;
+    GET_ACTOR_VEC(m_pos, m_chrID, m_pos);
+    GET_ACTOR_VEC(m_rot, m_chrID, m_rot);
+    switch (theMode) {
     case 0:
-        arg0->m_targetOid = arg3;
-        n = func_001CBE38(&D_007812C0, arg3);
-        p = &arg0->m_targetPos.f[0];
-        arg0->m_targetChrID = n;
-        actor = getDogActor(&D_006FBD80, n);
-        p[0] = actor->m_pos.m_x;
-        p[1] = actor->m_pos.m_y;
-        p[2] = actor->m_pos.m_z;
-        *(RoundFnB63 *)&arg0->m_func = roundFn0B63;
-        goto move;
+        m_targetOid = theTarget;
+        m_targetChrID = func_001CBE38(&D_007812C0, theTarget);
+        GET_ACTOR_VEC(m_targetPos, m_targetChrID, m_pos);
+        *(m2c_block8 *)&m_func = *(m2c_block8 *)&D_002FDCB8;
+        func_001F6308(m_chrID, theMtn, 0, 0x100, theOid, theMtnSpeed, 0);
+        break;
     case 1:
-        v = (const float *)arg3;
-        arg0->m_targetPos.f[0] = v[0];
-        arg0->m_targetPos.f[1] = v[1];
-        arg0->m_targetPos.f[2] = v[2];
-        *(RoundFnB63 *)&arg0->m_func = roundFn1B63;
-move:
-        func_001F6308(arg0->m_chrID, arg4, 0, 0x100, arg1, f2, 0);
+        m_targetPos.f[0] = ((TskVec4 *)theTarget)->f[0];
+        m_targetPos.f[1] = ((TskVec4 *)theTarget)->f[1];
+        m_targetPos.f[2] = ((TskVec4 *)theTarget)->f[2];
+        *(m2c_block8 *)&m_func = *(m2c_block8 *)&D_002FDCC0;
+        func_001F6308(m_chrID, theMtn, 0, 0x100, theOid, theMtnSpeed, 0);
         break;
     case 2:
-        arg0->m_targetOid = arg3;
-        n = func_001CBE38(&D_007812C0, arg3);
-        p = &arg0->m_targetPos.f[0];
-        arg0->m_targetChrID = n;
-        actor = getDogActor(&D_006FBD80, n);
-        p[0] = actor->m_pos.m_x;
-        p[1] = actor->m_pos.m_y;
-        p[2] = actor->m_pos.m_z;
-        *(RoundFnB63 *)&arg0->m_func = roundFn2B63;
-        goto follow;
+        m_targetOid = theTarget;
+        m_targetChrID = func_001CBE38(&D_007812C0, theTarget);
+        GET_ACTOR_VEC(m_targetPos, m_targetChrID, m_pos);
+        *(m2c_block8 *)&m_func = *(m2c_block8 *)&D_002FDCC8;
+        m_mtnTask = (TskMtnMove *)func_001F59B4(theOid, theMtn, -1, 0x100, 0, theMtnSpeed, 32769.0f);
+        break;
     case 3:
-        v = (const float *)arg3;
-        arg0->m_targetPos.f[0] = v[0];
-        arg0->m_targetPos.f[1] = v[1];
-        arg0->m_targetPos.f[2] = v[2];
-        *(RoundFnB63 *)&arg0->m_func = roundFn1B63;
-follow:
-        arg0->m_mtnTask = (TskMtnMove *)func_001F59B4(arg1, arg4, -1, 0x100, 0, f2, 32769.0f);
+        m_targetPos.f[0] = ((TskVec4 *)theTarget)->f[0];
+        m_targetPos.f[1] = ((TskVec4 *)theTarget)->f[1];
+        m_targetPos.f[2] = ((TskVec4 *)theTarget)->f[2];
+        *(m2c_block8 *)&m_func = *(m2c_block8 *)&D_002FDCC0;
+        m_mtnTask = (TskMtnMove *)func_001F59B4(theOid, theMtn, -1, 0x100, 0, theMtnSpeed, 32769.0f);
         break;
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/unk/TskMsgMan", func_001EB63C);
-#endif
 
 TskMoveTypeRound::~TskMoveTypeRound()
 {
