@@ -553,34 +553,26 @@ extern "C" int func_00138610(MagScene *self, I3dDraw *theDraw, const char *theNa
 }
 
 
-// NON_MATCHING: other registers.
-#ifdef NON_MATCHING
 extern "C" void func_001386D4(MagScene *self, int theNo)
 {
-    int *t = (int *)((char *)self + theNo * 0x520 + 0x29A30);
-    if (t[0] >= 0) {
-        char *base = (char *)self + theNo * 0x520;
+    if (self->m_map[theNo].m_unk4F0 >= 0) {
         sceGsSyncPath(0, 0);
-        ((DogModel *)(base + 0x29550))->vfunc06(0);
-        ((DogModel *)(base + 0x296F0))->vfunc06(0);
-        ((DogModel *)(base + 0x29890))->vfunc06(0);
-        t[1] = 0;
-        t[2] = 0;
-        t[3] = 0;
-        void **root = (void **)((char *)self + theNo * 0x520 + 0x29540);
-        *(int *)((char *)self + theNo * 0x520 + 0x29A40) = 0;
-        if (*root) {
-            D_006E9800.free(*root);
-            *root = 0;
+        self->m_map[theNo].m_model0.vfunc06(0);
+        self->m_map[theNo].m_model1.vfunc06(0);
+        self->m_map[theNo].m_model2.vfunc06(0);
+        self->m_map[theNo].m_unk4F4 = 0;
+        self->m_map[theNo].m_path_num = 0;
+        self->m_map[theNo].m_path = 0;
+        self->m_map[theNo].m_lights = 0;
+        if (self->m_map[theNo].m_data) {
+            D_006E9800.free(self->m_map[theNo].m_data);
+            self->m_map[theNo].m_data = 0;
         }
-        t[0] = -1;
+        self->m_map[theNo].m_unk4F0 = -1;
         self->func_0013FF00(theNo);
         release__6SctMap(&self->m_sctMap);
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/mag/magscene2", func_001386D4);
-#endif
 
 
 extern "C" void func_00138804(MagScene *self)

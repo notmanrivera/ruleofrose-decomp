@@ -175,69 +175,67 @@ extern "C" int func_0014E38C(ClrMain *self);
 extern "C" int func_0014E3D0(ClrMain *self, float *pos, int delay, int duration, int kind, float radius);
 extern "C" int func_0014ED10(ClrOutDeathUp *self, int reset);
 
-// NON_MATCHING: 78/118 differ, 3 relocs differ (size 0x1D8 == game 0x1D8), 86 edits
-#ifdef NON_MATCHING
 extern "C" void ClrMain__vfunc_07(ClrMain *self)
 {
     int i;
-    EmyOut *out;
 
     self->m_stateModes[2] = 6;
-    self->m_stateModes[10] = 0xC;
-    self->m_phase = 5;
+    self->m_stateModes[7] = 0x12;
     self->m_stateModes[1] = 5;
     self->m_stateModes[9] = 0xC;
-    self->m_stateModes[7] = 0x12;
-    self->m_heightMode = 1;
     self->m_unk204 = 0;
     self->m_unk244 = 0;
     self->m_stateModes[0] = 1;
     self->m_stateFlags[0] = 0;
     self->m_stateFlags[1] = 1;
+    self->m_stateModes[10] = 0xC;
     self->m_stateFlags[2] = 1;
     self->m_stateFlags[3] = 1;
     self->m_stateFlags[4] = 1;
+    self->m_phase = 5;
     self->m_stateFlags[5] = 1;
+    self->m_heightMode = 1;
     self->m_unk26C = func_0010423C(0x5A, 0xD2);
     func_001D890C((ObjStat *)self->m_objStat, self->m_pos);
     self->m_pos[1] = -52.652984619140625f;
     func_001D89C4((ObjStat *)self->m_objStat, self->m_pos);
-
-    out = (EmyOut *)__builtin_new(0x100);
-    __6EmyOutiPvP7EmyMain(out, self->m_id, self->m_objStat, self);
-    out->m_vtbl = &_vt$10ClrOutMove;
-    self->m_outs[1] = out;
-
-    out = (EmyOut *)__builtin_new(0x19C);
-    __6EmyOutiPvP7EmyMain(out, self->m_id, self->m_objStat, self);
-    out->m_vtbl = &_vt$9ClrOutAtk;
-    self->m_outs[2] = out;
-
-    out = (EmyOut *)__builtin_new(0xE0);
-    __6EmyOutiPvP7EmyMain(out, self->m_id, self->m_objStat, self);
-    out->m_vtbl = &_vt$8ClrOutUp;
-    self->m_outs[3] = out;
-
-    out = (EmyOut *)__builtin_new(0xB0);
-    __6EmyOutiPvP7EmyMain(out, self->m_id, self->m_objStat, self);
-    out->m_vtbl = &_vt$13ClrOutDeathUp;
-    self->m_outs[4] = out;
-
-    out = (EmyOut *)__builtin_new(0xE0);
-    __6EmyOutiPvP7EmyMain(out, self->m_id, self->m_objStat, self);
-    out->m_vtbl = &_vt$8ClrOutUp;
-    self->m_outs[5] = out;
-
+    {
+        EmyOut *out = (EmyOut *)__builtin_new(0x100);
+        __6EmyOutiPvP7EmyMain(out, self->m_id, self->m_objStat, self);
+        out->m_vtbl = &_vt$10ClrOutMove;
+        self->m_outs[1] = out;
+    }
+    {
+        EmyOut *out = (EmyOut *)__builtin_new(0x19C);
+        __6EmyOutiPvP7EmyMain(out, self->m_id, self->m_objStat, self);
+        out->m_vtbl = &_vt$9ClrOutAtk;
+        self->m_outs[2] = out;
+    }
+    {
+        EmyOut *out = (EmyOut *)__builtin_new(0xE0);
+        __6EmyOutiPvP7EmyMain(out, self->m_id, self->m_objStat, self);
+        out->m_vtbl = &_vt$8ClrOutUp;
+        self->m_outs[3] = out;
+    }
+    {
+        EmyOut *out = (EmyOut *)__builtin_new(0xB0);
+        __6EmyOutiPvP7EmyMain(out, self->m_id, self->m_objStat, self);
+        out->m_vtbl = &_vt$13ClrOutDeathUp;
+        self->m_outs[4] = out;
+    }
+    {
+        EmyOut *out = (EmyOut *)__builtin_new(0xE0);
+        __6EmyOutiPvP7EmyMain(out, self->m_id, self->m_objStat, self);
+        out->m_vtbl = &_vt$8ClrOutUp;
+        self->m_outs[5] = out;
+    }
     self->m_dmgCursor = 0;
     for (i = 0; i < 0x40; i++) {
         self->m_dmgList[i].m_active = 0;
     }
-    self->m_unk24C = 0;
     self->m_unk248 = 0;
+    self->m_unk24C = 0;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/unk/ClrMain", ClrMain__vfunc_07);
-#endif
 
 ClrMain::~ClrMain()
 {

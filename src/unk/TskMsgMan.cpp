@@ -1961,38 +1961,27 @@ done:
     return arg0->m_time++ > arg0->m_timeLimit;
 }
 
-// NON_MATCHING: 78/82 differ, 8 relocs differ (size 0x148, game 0x144), 44 edits
+// NON_MATCHING: 13 edits: the game reuses only %hi(D_007812C0) at the second call, as if a label stood between the two calls until cse2 (a middle part returning 0/1 gives it, but its test stays)
 #ifdef NON_MATCHING
-extern "C" int Xiiiiii_func_001D5A0C(void *, void *, unsigned int, int, int, void *) asm("func_001D5A0C");
 extern "C" int func_001EF888(TskAvoidMove *arg0)
 {
-    u_long128 sp0;
-    u_long128 sp10;
-    struct {
-        int a[4];
-        int sp30;
-    } sp20;
-    float *temp_s3;
-    u_long128 *p10;
-
-    temp_s3 = arg0->m_pos.f;
-    sp20.sp30 = 0;
-    func_001D890C(arg0->m_obj, (float *)temp_s3);
-    p10 = &sp10;
-    if (func_001F5558(arg0->m_oid, (float *)p10, D_002FDFE0) == 0) {
-        *p10 = *(u_long128 *)arg0->m_pos.f;
+    TskVec4 pos;
+    TskVec4 node;
+    GamStatOut info;
+    info.m_oid = 0;
+    func_001D890C(arg0->m_obj, arg0->m_pos.f);
+    if (func_001F5558(arg0->m_oid, node.f, D_002FDFE0) == 0) {
+        vu0CopyVector(node.f, arg0->m_pos.f);
     }
-    sceVu0AddVector((float *)&sp0, (float *)p10, (const float *)(void *)&arg0->m_vel);
-    if (Xiiiiii_func_001D5A0C(&D_007812C0, &sp0, arg0->m_oid, 0, 0, &sp20) == 0) {
+    sceVu0AddVector(pos.f, node.f, arg0->m_vel.f);
+    if (func_001D5A0C(&D_007812C0, pos.f, arg0->m_oid, 0, 0, &info) == 0) {
         return 1;
     }
-    sceVu0AddVector((float *)&sp0, (float *)temp_s3, (const float *)(void *)&arg0->m_vel);
-    func_001D89C4(arg0->m_obj, (float *)&sp0);
+    sceVu0AddVector(pos.f, arg0->m_pos.f, arg0->m_vel.f);
+    func_001D89C4(arg0->m_obj, pos.f);
     arg0->m_moveCnt = 0;
-    if (arg0->m_step++ > arg0->m_stepNum) {
-        if (Xiiiiii_func_001D5A0C(&D_007812C0, &sp0, arg0->m_oid, 0, 0, &sp20) == 0) {
-            return 1;
-        }
+    if (arg0->m_step++ > arg0->m_stepNum && func_001D5A0C(&D_007812C0, pos.f, arg0->m_oid, 0, 0, &info) == 0) {
+        return 1;
     }
     return arg0->m_time++ > arg0->m_timeLimit;
 }
