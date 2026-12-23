@@ -12,54 +12,48 @@ float vecPitch(const float *);
 float vecYaw(const float *);
 
 
-static inline float limitAngle(float theTo, float theFrom, float theMax)
-{
-    float d = theTo - theFrom;
-    if (d < -DOG_PI) {
-        d += DOG_PI2;
+// Keeps theAngle within theMax of theFrom.
+#define LIMIT_ANGLE(theAngle, theFrom, theMax) \
+    { \
+        float d = theAngle - theFrom; \
+        if (d < -DOG_PI) { \
+            d += DOG_PI2; \
+        } \
+        if (d >= DOG_PI) { \
+            d -= DOG_PI2; \
+        } \
+        if (d < -theMax) { \
+            theAngle = theFrom - theMax; \
+        } else if (d > theMax) { \
+            theAngle = theFrom + theMax; \
+        } \
     }
-    if (d >= DOG_PI) {
-        d -= DOG_PI2;
-    }
-    if (d < -theMax) {
-        return theFrom - theMax;
-    }
-    if (theMax < d) {
-        return theFrom + theMax;
-    }
-    return theTo;
-}
-
-// NON_MATCHING: close, not identical yet.
-#ifdef NON_MATCHING
 extern "C" void func_0013E2EC(MagScene *self, const DogVector *theDir, const float *theRot, float theMaxPitch, float theMaxYaw)
 {
-    DogVector v;
-    v = *theDir;
+    DogVector v = *theDir;
     vecNormalize(&v.m_x);
     float a;
     if (theMaxPitch > 0.0f) {
-        a = limitAngle(vecPitch(&v.m_x), theRot[0], theMaxPitch);
+        a = vecPitch(&v.m_x);
+        LIMIT_ANGLE(a, theRot[0], theMaxPitch)
     } else {
         a = theRot[0];
     }
-    DogEntity *cam = &self->m_camera;
+    DogCamera *cam = self->getCamera();
     cam->m_rot.m_x = a;
     cam->normalizeRot();
     cam->m_dirty = 1;
     if (theMaxYaw > 0.0f) {
-        a = limitAngle(vecYaw(&v.m_x), theRot[1], theMaxYaw);
+        a = vecYaw(&v.m_x);
+        LIMIT_ANGLE(a, theRot[1], theMaxYaw)
     } else {
         a = theRot[1];
     }
-    cam = &self->m_camera;
+    cam = self->getCamera();
     cam->m_rot.m_y = a;
     cam->normalizeRot();
     cam->m_dirty = 1;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/unk/0013E2EC", func_0013E2EC);
-#endif
 
 
 extern "C" void func_0013E4C0(MagScene *self, int theN, float *theA, float *theB)

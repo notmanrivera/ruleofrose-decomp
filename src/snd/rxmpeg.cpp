@@ -536,37 +536,6 @@ extern "C" void func_0018120C(RxMpegPlayer *arg0)
 
 
 #ifdef NON_MATCHING
-// Sends the current picture to GS memory at theBase (in 256-byte blocks), one
-// 16-pixel column of macroblocks at a time.
-static inline void uploadPicture(RxMpegPlayer *self, I3dRenderStage *theStage, int w, int h, int theBase, int y)
-{
-    if (self->m_unk3C != 0) {
-        theBase = 0;
-    }
-    int image = func_00182F64();
-    self->m_unk40 = image;
-    func_0018173C(self);
-    int rows = h / 16;
-    unsigned long long *pkt = func_00223378(theStage);
-    int qwc = rows << 6;
-    pkt = func_0021B550(pkt, 0x50, ((long64)(theBase + y) << 32) | ((long64)(w / 64) << 48));
-    pkt = func_0021B550(pkt, 0x52, ((long64)h << 32) | 0x10);
-    int n = w / 16;
-    for (int i = 0; i < n; i++) {
-        pkt = func_0021B4D0(pkt, 4, 0x10, 0);
-        pkt[0] = 0x1000000000008002ULL;
-        pkt[1] = 0xE;
-        pkt[2] = (long64)(i * 16) << 32;
-        pkt[3] = 0x51;
-        pkt[4] = 0;
-        pkt[5] = 0x53;
-        pkt[6] = (qwc | 0x8000) | 0x0800000000000000ULL;
-        pkt = func_0021B490(pkt + 8, qwc & 0xFFFF, 0x30, image, 0, qwc | 0x50000000);
-        image += rows << 10;
-    }
-    func_00223398(theStage, pkt);
-}
-
 extern "C" void func_001812A8(RxMpegPlayer *self, I3dRenderStage *theStage)
 {
     int w = self->m_width;
@@ -575,10 +544,61 @@ extern "C" void func_001812A8(RxMpegPlayer *self, I3dRenderStage *theStage)
         return;
     }
     int y = (h < 0x1C0) << 9;
+    int base;
     if (w < 0x201) {
-        uploadPicture(self, theStage, w, h, 0xE00, y);
+        base = 0xE00;
+        if (self->m_unk3C != 0) {
+            base = 0;
+        }
+        int image = func_00182F64();
+        func_0018173C(self);
+        self->m_unk40 = image;
+        int rows = h / 16;
+        int qwc = rows << 6;
+        unsigned long long *pkt = func_00223378(theStage);
+        int n = w / 16;
+        pkt = func_0021B550(pkt, 0x50, ((long64)(base + y) << 32) | ((long64)(w / 64) << 48));
+        pkt = func_0021B550(pkt, 0x52, ((long64)h << 32) | 0x10);
+        for (int i = 0; i < n; i++) {
+            pkt = func_0021B4D0(pkt, 4, 0x10, 0);
+            pkt[0] = 0x1000000000008002ULL;
+            pkt[1] = 0xE;
+            pkt[2] = (long64)(i * 16) << 32;
+            pkt[3] = 0x51;
+            pkt[4] = 0;
+            pkt[5] = 0x53;
+            pkt[6] = (qwc | 0x8000) | 0x0800000000000000ULL;
+            pkt = func_0021B490(pkt + 8, qwc & 0xFFFF, 0x30, image, 0, qwc | 0x50000000);
+            image += rows << 10;
+        }
+        func_00223398(theStage, pkt);
     } else {
-        uploadPicture(self, theStage, w, h, 0x12C0, y);
+        base = 0x12C0;
+        if (self->m_unk3C != 0) {
+            base = 0;
+        }
+        int image = func_00182F64();
+        func_0018173C(self);
+        self->m_unk40 = image;
+        int rows = h / 16;
+        int qwc = rows << 6;
+        unsigned long long *pkt = func_00223378(theStage);
+        int n = w / 16;
+        pkt = func_0021B550(pkt, 0x50, ((long64)(base + y) << 32) | ((long64)(w / 64) << 48));
+        pkt = func_0021B550(pkt, 0x52, ((long64)h << 32) | 0x10);
+        for (int i = 0; i < n; i++) {
+            pkt = func_0021B4D0(pkt, 4, 0x10, 0);
+            pkt[0] = 0x1000000000008002ULL;
+            pkt[1] = 0xE;
+            pkt[2] = (long64)(i * 16) << 32;
+            pkt[3] = 0x51;
+            pkt[4] = 0;
+            pkt[5] = 0x53;
+            pkt[6] = (qwc | 0x8000) | 0x0800000000000000ULL;
+            pkt = func_0021B490(pkt + 8, qwc & 0xFFFF, 0x30, image, 0, qwc | 0x50000000);
+            image += rows << 10;
+        }
+        func_00223398(theStage, pkt);
     }
 }
 #else
