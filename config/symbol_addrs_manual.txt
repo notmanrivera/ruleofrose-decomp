@@ -2110,3 +2110,5 @@ __malloc_sbrk_base = 0x002E0100;
 __malloc_current_mallinfo = 0x002E0118;
 __mprec_tens = 0x00307E50;
 __mprec_bigtens = 0x00307F18;
+__mprec_tinytens = 0x00307F40;
+__infinity = 0x00307F68;
