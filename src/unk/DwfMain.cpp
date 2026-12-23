@@ -10,6 +10,8 @@
 #include "unk/TskAttack.h"
 #include "unk/00166AD0.h"
 #include "mag/magsystem.h"
+#include "mag/magscene.h"
+#include "mag/magscenewin.h"
 
 struct DwfOutWalk : public EmyOut {
     int m_type;                         // +0x38
@@ -36,7 +38,9 @@ struct DwfOutAtkNear : public EmyOut {
     int m_hitCount;                     // +0x44
     int m_maxHits;                      // +0x48
     int m_unk4C;                        // +0x4C
-    unsigned char m_pad50[0x0C];        // +0x50
+    int m_unk50;                        // +0x50: frames of the grab's motion
+    int m_grabSide;                     // +0x54: 0 from the front, 1 from behind
+    int m_grabNode;                     // +0x58: the target's model node held
     int m_unk5C;                        // +0x5C
     int m_unk60;                        // +0x60
     int m_unk64;                        // +0x64
@@ -114,6 +118,13 @@ extern "C" int func_0015FEE8(DwfOutAtkNear *);
 extern "C" int func_0015FF54(DwfOutAtkNear *);
 extern "C" int func_001636E4(EmyManager *, int);
 extern "C" int func_001637CC(EmyManager *, int);
+extern "C" void func_00163700(EmyManager *, int, int);
+extern "C" void func_00163720(EmyManager *, int);
+extern "C" float func_00167E38(EmyOut *);
+extern "C" void func_001D8A8C(ObjStat *, float *);
+extern const int D_002F1020[];
+extern const float D_002F1030[];
+extern const int D_002F1040[];
 
 extern "C" int func_00166F50(EmyOut *, int, float);
 extern "C" float func_001D7DE4(GamMan *, float *);
@@ -2191,11 +2202,150 @@ extern "C" int func_0015FEE8(DwfOutAtkNear *self)
     return 1;
 }
 
-INCLUDE_ASM("asm/nonmatchings/unk/DwfMain", func_0015FF54);
-
-INCLUDE_RODATA("asm/nonmatchings/unk/DwfMain", D_002F0FA0);
-
-INCLUDE_RODATA("asm/nonmatchings/unk/DwfMain", D_002F0FA8);
+// The grab (DwfOutAtkNear::m_subMode 2): the dwarf gets hold of its target
+// from the front or from behind, hangs from it (m_step 2, biting at times)
+// and lets go. Returns the next state or -1.
+extern "C" int func_0015FF54(DwfOutAtkNear *self)
+{
+    int next = -1;
+    int no = func_001CBE38(&D_007812C0, self->m_id);
+    switch (self->m_step) {
+    case 0:
+        if (self->m_moveResult == 0) break;
+        self->m_owner->m_moveTask->stop();
+        if (self->m_moveResult == 1) {
+            if ((((ACHRstat *)self->m_objStat)->hasDamageFlag(8) && ((ACHRstat *)self->m_objStat)->hasDamageFlag(0x10)) ||
+                (((ACHRstat *)self->m_objStat)->hasDamageFlag(2) && ((ACHRstat *)self->m_objStat)->hasDamageFlag(4))) {
+                next = D_002F1000[self->m_type];
+            } else {
+                func_001694CC(self, 0xB);
+                func_001687BC(self, 0x48, 0);
+                self->m_unk50 = 0;
+                self->m_step = 1;
+            }
+        } else {
+            next = D_002F1000[self->m_type];
+        }
+        break;
+    case 1:
+        self->m_unk50++;
+        if (!DwfAnimDone(&D_007812C0, self)) {
+            if (self->m_unk50 >= 17 && self->m_unk50 <= 23) {
+                if (func_00169BAC(D_002F1030[self->m_type], 0.6283185482025146f, 0, self->m_targetOid, (ACHRstat *)self->m_objStat)) {
+                    if (func_0013166C(D_006E9840.getScene(), 0x16, 0)) break;
+                    if (D_007812C0.m_sysFlg & 0x2000) break;
+                    if (!(D_007812C0.m_sysFlg & 4)) break;
+                    int target = func_001CBE38(&D_007812C0, self->m_targetOid);
+                    float angle = func_00167E38(self);
+                    if (angle < 3.14159265358979323846 / 4) {
+                        self->m_grabSide = 0;
+                        self->m_grabNode = D_006E9840.getScene()->getActor(target)->getNodeIndexByName("p_sp_f");
+                    } else if (angle > 3.14159265358979323846 * 3 / 4) {
+                        self->m_grabSide = 1;
+                        self->m_grabNode = D_006E9840.getScene()->getActor(target)->getNodeIndexByName("p_sp_b");
+                    } else {
+                        break;
+                    }
+                    if (func_001636E4(&D_007B2140, self->m_grabSide)) break;
+                    self->m_owner->setThinkEnable(0);
+                    func_001D1410(&D_007812C0, self->m_id, 0x40);
+                    func_001D10D0(&D_007812C0, self->m_id, 0x10000000);
+                    func_001D10D0(&D_007812C0, self->m_id, 0x400);
+                    func_00163700(&D_007B2140, self->m_grabSide, self->m_id);
+                    self->m_owner->m_unk150 = 1;
+                    float pos[4];
+                    float rot[4];
+                    pos[0] = pos[1] = pos[2] = pos[3] = 0.0f;
+                    rot[0] = rot[1] = rot[2] = rot[3] = 0.0f;
+                    func_001D89C4((ObjStat *)self->m_objStat, pos);
+                    func_001D8A8C((ObjStat *)self->m_objStat, rot);
+                    D_006E9840.attachActor(no, target, self->m_grabNode);
+                    func_0013166C(D_006E9840.getScene(), 0, 0);
+                    func_001687BC(self, D_002F1040[self->m_grabSide], 0x100);
+                    self->m_step = 2;
+                }
+            }
+        } else {
+            func_001D10D0(&D_007812C0, self->m_id, 0x40);
+            func_001D1410(&D_007812C0, self->m_id, 0x10000000);
+            func_001D1410(&D_007812C0, self->m_id, 0x400);
+            func_001D1410(&D_007812C0, self->m_id, 0x4000000);
+            func_001687BC(self, 0x30, 0);
+            self->m_owner->setThinkEnable(0);
+            func_001D10D0(&D_007812C0, self->m_id, 0x400);
+            self->m_step = 7;
+        }
+        break;
+    case 2:
+        if (func_0010423C(0, 99) < 4) {
+            func_001694CC(self, 5);
+            func_001FAC60(0xB, self->m_id, 0, 0, 0xF, self->m_targetOid, 0);
+            self->m_step = 3;
+        }
+        if (D_006E9840.func_00118FEC() == 3) {
+            self->m_unk5C++;
+            if (self->m_unk5C > D_002F1020[self->m_type]) {
+                self->m_unk5C = 0;
+                func_0013166C(D_006E9840.getScene(), 1, 0);
+                D_006E9840.attachActor(no, -1, 0);
+                func_00163720(&D_007B2140, self->m_grabSide);
+                self->m_owner->m_unk150 = 0;
+                func_00168EA0(self, &self->m_grabNode, &self->m_grabSide);
+                func_001D10D0(&D_007812C0, self->m_id, 0x4000000);
+                if (self->m_grabSide == 0) {
+                    func_001687BC(self, 0x3B, 0);
+                } else {
+                    func_001687BC(self, 0x3A, 0);
+                }
+                self->m_step = 4;
+            }
+        }
+        break;
+    case 3:
+        if (func_001E7D7C(&D_007A3D80, ((ACHRstat *)self->m_objStat)->m_actionTaskID) == 0) {
+            func_001687BC(self, D_002F1040[self->m_grabSide], 0x100);
+            self->m_step = 2;
+        }
+        break;
+    case 4:
+        if (DwfAnimDone(&D_007812C0, self)) {
+            func_001D10D0(&D_007812C0, self->m_id, 0x40);
+            func_001D1410(&D_007812C0, self->m_id, 0x10000000);
+            func_001D1410(&D_007812C0, self->m_id, 0x400);
+            func_001D1410(&D_007812C0, self->m_id, 0x4000000);
+            func_001687BC(self, func_0010423C(0, 2) + 0x2B, 0);
+            self->m_owner->m_unk10 = 1;
+            self->m_step = 5;
+        }
+        break;
+    case 5:
+        if (DwfAnimDone(&D_007812C0, self)) {
+            func_001687BC(self, 0x34, 0);
+            self->m_step = 6;
+        }
+        break;
+    case 6:
+        self->m_owner->setThinkEnable(0);
+        func_001D10D0(&D_007812C0, self->m_id, 0x400);
+        if (DwfAnimDone(&D_007812C0, self)) {
+            func_001687BC(self, 0x30, 0);
+            self->m_owner->m_unk10 = 0;
+            self->m_step = 7;
+        }
+        break;
+    case 7:
+        self->m_owner->setThinkEnable(0);
+        func_001D10D0(&D_007812C0, self->m_id, 0x400);
+        if (DwfAnimDone(&D_007812C0, self)) {
+            self->m_owner->setThinkEnable(1);
+            next = D_002F1010[self->m_type];
+            self->m_owner->setThinkEnable(1);
+            func_001D1410(&D_007812C0, self->m_id, 0x400);
+        }
+        break;
+    }
+    return next;
+}
 
 INCLUDE_RODATA("asm/nonmatchings/unk/DwfMain", D_002F0FB0);
 
