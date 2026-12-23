@@ -661,26 +661,34 @@ extern "C" void func_00210748(unsigned int arg0, unsigned int arg1, int arg2)
 
 RESET_AT_STATE;
 
-// NON_MATCHING: 1/32 differ, 1 edits
-#ifdef NON_MATCHING
+// The REGIMM branches, by the rt field: bltz and bgez. The linking forms
+// (bltzal, bgezal) are recognised but do nothing.
 extern "C" void func_002107AC(unsigned int arg0, unsigned int arg1, int arg2)
 {
-    if (arg1 != 1) {
-        if (arg1 == 0 && D_007B4700.m_r[arg0] < 0) {
-            goto hit;
+    switch (arg1) {
+    case 0:
+        if (D_007B4700.m_r[arg0] < 0) {
+            goto taken;
         }
-    } else if (D_007B4700.m_r[arg0] >= 0) {
-    hit:
-        register int delta PS2_REG("$3") = D_007B4780;
-        delta -= D_007B47D0;
-        int result = (short)(arg2 * 4) + delta;
-        delta = 0x80000000;
-        D_007B47C0 = (result + 0x8164) | delta;
+        return;
+    case 1:
+        if (D_007B4700.m_r[arg0] >= 0) {
+            goto taken;
+        }
+        return;
+    case 16:
+    case 17:
+        return;
     }
+    return;
+
+taken:
+    register int delta PS2_REG("$3") = D_007B4780;
+    delta -= D_007B47D0;
+    int result = (short)(arg2 * 4) + delta;
+    delta = 0x80000000;
+    D_007B47C0 = (result + 0x8164) | delta;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/unk/0020ED9C", func_002107AC);
-#endif
 
 extern "C" void func_0021082C(int arg0, int arg1, int arg2, int arg3)
 {
