@@ -5734,7 +5734,7 @@ extern "C" void func_001D080C(GamMan *arg0, unsigned int arg1, int arg2)
     }
 }
 
-// NON_MATCHING: 40/210 differ, 31 edits
+// NON_MATCHING: 15 edits: only $f8/$f9/$f10 (box[1] chain, box[0], box[2]) take each other's place
 #ifdef NON_MATCHING
 extern "C" void func_001D091C(GamMan *self, unsigned int oid, float *box)
 {
@@ -5750,98 +5750,60 @@ extern "C" void func_001D091C(GamMan *self, unsigned int oid, float *box)
         }
 
         float p1[4];
+        MagPrivateColli *colli = D_006E9840.getScene()->m_private_colli;
         float p2[4];
         float corners[4][2];
         tagColParam::Quad col;
-        MagSystem *system = reinterpret_cast<MagSystem *>(&D_006E9840);
-        MagScene *scene = &system->m_scene;
-        MagPrivateColli *colli = scene->m_private_colli;
 
-        float boxHeight = box[4];
-        float size = (box[3] - boxHeight) + box[5];
+        col.m_type = 6;
+        col.m_count = 4;
         col.m_top = box[1];
-        col.m_bottom = -boxHeight;
-        int count = 4;
-        int type = 6;
-        col.m_type = type;
-        col.m_count = count;
-        col.m_size = size / 3.0f;
+        col.m_bottom = -box[4];
+        col.m_size = (box[3] - box[4] + box[5]) / 3.0f;
 
-        register float half PS2_REG("$f22") = 0.5f;
-        register float margin PS2_REG("$f23") = 1.0f;
-        register float widthX PS2_REG("$f20") = cosf(box[6]);
-        register float halfWidth PS2_REG("$f21") = box[3];
-        register float depthX PS2_REG("$f0") = sinf(box[6]);
-        register float depthOppositeX PS2_REG("$f1") = box[5];
-        halfWidth *= half;
-        register float height PS2_REG("$f12") = box[4];
-        depthOppositeX *= half;
-        register float edgeBottom PS2_REG("$f8") = box[1];
-        register float widthOppositeZ PS2_REG("$f5") = -depthX;
-        register float centerX PS2_REG("$f9") = box[0];
-        register float centerZ PS2_REG("$f10") = box[2];
-        register float widthOppositeX PS2_REG("$f3") = -halfWidth;
-        register float farX PS2_REG("$f2") = -depthOppositeX;
-        register float lastZ PS2_REG("$f7") = widthX * depthOppositeX;
-        register float widthZ PS2_REG("$f4") = depthX * halfWidth;
-        widthOppositeX = widthX * widthOppositeX;
-        register float nearZ PS2_REG("$f11") = widthX * farX;
-        depthOppositeX = depthX * depthOppositeX;
-        widthX *= halfWidth;
-        depthX *= farX;
-        widthOppositeZ *= halfWidth;
-
-        register float nextZ PS2_REG("$f6") = widthOppositeZ + lastZ;
-        widthOppositeZ += nearZ;
-        farX = widthX + depthOppositeX;
-        lastZ = widthZ + lastZ;
-        widthX += depthX;
-        widthZ += nearZ;
-        depthOppositeX = widthOppositeX + depthOppositeX;
-        widthOppositeX += depthX;
-        corners[1][1] = widthOppositeZ += centerZ;
-        corners[0][1] = widthZ += centerZ;
-        corners[0][0] = widthOppositeX += centerX;
-        corners[1][0] = widthX += centerX;
-        corners[2][0] = farX += centerX;
-        corners[3][0] = depthOppositeX += centerX;
-        corners[2][1] = nextZ += centerZ;
-        corners[3][1] = lastZ += centerZ;
+        float c = cosf(box[6]);
+        float w = box[3] * 0.5f;
+        float s = sinf(box[6]);
+        float d = box[5] * 0.5f;
+        corners[0][0] = c * -w + s * -d + box[0];
+        corners[0][1] = -s * -w + c * -d + box[2];
+        corners[1][0] = c * w + s * -d + box[0];
+        corners[3][1] = -s * -w + c * d + box[2];
+        corners[3][0] = c * -w + s * d + box[0];
+        corners[1][1] = -s * w + c * -d + box[2];
+        corners[2][0] = c * w + s * d + box[0];
+        corners[2][1] = -s * w + c * d + box[2];
 
         p1[0] = corners[0][0];
-        p1[1] = edgeBottom;
-        edgeBottom -= height;
-        p1[2] = corners[0][1];
+        p1[1] = box[1];
         p2[0] = corners[1][0];
-        p2[1] = edgeBottom -= margin;
+        p2[1] = box[1] - box[4] - 1.0f;
+        p1[2] = corners[0][1];
         p2[2] = corners[1][1];
         col.m_edge[0] = func_00135E20(colli, p1, p2);
 
-        register float edgeY PS2_REG("$f5") = box[1];
         p1[0] = corners[1][0];
         p1[2] = corners[1][1];
         p2[0] = corners[2][0];
+        p2[1] = box[1] - box[4] - 1.0f;
         p2[2] = corners[2][1];
-        p1[1] = edgeY;
-        p2[1] = (edgeY - box[4]) - margin;
+        p1[1] = box[1];
         col.m_edge[1] = func_00135E20(colli, p1, p2);
 
-        edgeY = box[1];
         p1[0] = corners[2][0];
+        p1[1] = box[1];
         p1[2] = corners[2][1];
         p2[0] = corners[3][0];
+        p2[1] = box[1] - box[4] - 1.0f;
         p2[2] = corners[3][1];
-        p1[1] = edgeY;
-        p2[1] = (edgeY - box[4]) - margin;
         col.m_edge[2] = func_00135E20(colli, p1, p2);
 
-        edgeY = box[1];
         p1[0] = corners[3][0];
+        p1[1] = box[1];
+        p2[1] = box[1] - box[4] - 1.0f;
         p1[2] = corners[3][1];
         p2[0] = corners[0][0];
         p2[2] = corners[0][1];
-        p2[1] = (edgeY - box[4]) - margin;
-        p1[1] = edgeY;
         col.m_edge[3] = func_00135E20(colli, p1, p2);
 
         func_001D932C(object, 0x1003, corners);

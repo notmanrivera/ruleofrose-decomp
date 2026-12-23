@@ -31,8 +31,6 @@ INCLUDE_RODATA("asm/nonmatchings/mag/magscenecamera", D_002EE5D0);
 
 INCLUDE_RODATA("asm/nonmatchings/mag/magscenecamera", D_002EE5E8);
 
-// NON_MATCHING: 10/177 differ, 7 edits
-#ifdef NON_MATCHING
 extern "C" void func_0013C664(MagScene *self, MagCamWork &theWork, MagCamPathData *ppath)
 {
     int numpos = ppath->m_pos_num;
@@ -44,13 +42,13 @@ extern "C" void func_0013C664(MagScene *self, MagCamWork &theWork, MagCamPathDat
         if (pa < 0 || pa > numpos - 1) {
             ror_assert(D_002EE5D0, 0x47, "pa >= 0 && pa <= numpos-1");
         }
-        register float pb PS2_REG("$f20") = ppath->m_unk28;
+        float pb = ppath->m_unk28;
         if (!(pb >= 0.0f && pb < 1.0f)) {
             ror_assert(D_002EE5D0, 0x4A, "pb >= 0.0f && pb < 1.0f");
         }
         DogVector *ppos = ppath->getPos();
-        int pa1 = pa;
         int pa2;
+        int pa1 = pa;
         if (ppath->m_unk01 == 0) {
             if (pa == numpos - 1) {
                 if (pb != 0.0f) {
@@ -64,9 +62,9 @@ extern "C" void func_0013C664(MagScene *self, MagCamWork &theWork, MagCamPathDat
         }
         DogVector *v1 = &ppos[pa1];
         DogVector *v2 = &ppos[pa2];
-        DogVector p1(v1->m_x, v1->m_y, v1->m_z, 1.0f);
+        DogVector p1(&v1->m_x);
         p1.m_w = 0.0f;
-        DogVector p2(v2->m_x, v2->m_y, v2->m_z, 1.0f);
+        DogVector p2(&v2->m_x);
         p2.m_w = 0.0f;
         theWork.m_distance = v2->m_w;
         if (!(theWork.m_distance > 0.0f)) {
@@ -93,9 +91,6 @@ extern "C" void func_0013C664(MagScene *self, MagCamWork &theWork, MagCamPathDat
         theWork.m_dir.m_z /= theWork.m_distance;
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/mag/magscenecamera", func_0013C664);
-#endif
 
 extern "C" void func_0013C928(MagScene *) {
 }
