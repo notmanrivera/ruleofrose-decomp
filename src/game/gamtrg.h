@@ -494,31 +494,65 @@ struct GamUnqMan {
 extern "C" void func_001DC070(GamUnqMan *theMan, unsigned short theUid, int theKind, void *theValue);
 extern "C" void func_001DC48C(GamUnqMan *theMan, int theUid, int theKind, void *theValue);
 
+struct GamTrgFtb;
+
 // Trigger entry (0xB0 bytes, aligned 16 -> GamList::Node is 0xC0 bytes).
 struct GamTrgElem {
     float m_minX;                       // +0x00
     float m_minZ;                       // +0x04
     float m_maxX;                       // +0x08
     float m_maxZ;                       // +0x0C
-    unsigned int m_unk10[4];            // +0x10..+0x1F
+    unsigned int m_unk10;               // +0x10
+    float m_y;                          // +0x14: the height, within 200 of it (flags 0x100, m_flg70 4)
+    float m_rot;                        // +0x18: the direction to face (flag 8)
+    float m_rotRange;                   // +0x1C: and how far off it the player may be (8, 0x2000, 0x4000)
     unsigned int m_flg;                 // +0x20
-    unsigned int m_unk24[2];            // +0x24..+0x2B
+    int m_ftbKey;                       // +0x24: the GamTrgFtb entry m_ftb is found by (flag 0x20)
+    unsigned int m_interval;            // +0x28: frames between two firings (flag 4)
     int m_id;                           // +0x2C (also top 2 bits checked in func_001DDDBC)
     int m_unk30;                        // +0x30
     int m_unk34;                        // +0x34
-    unsigned int m_unk38[3];            // +0x38..+0x43
-    int m_unk44;                        // +0x44
-    unsigned int m_unk48[10];           // +0x48..+0x6F
+    unsigned int m_prio;                // +0x38: the active list is sorted by its low half
+    float m_range;                      // +0x3C: distance to the actor (flags 0x400, 0x1000, 0x80800)
+    unsigned int m_nextTime;            // +0x40: the next firing's time (flag 4)
+    int m_unk44;                        // +0x44: an actor's object id
+    int m_oid2;                         // +0x48: the other actor's
+    int m_chr1;                         // +0x4C: their actor numbers, -1 until found
+    int m_chr2;                         // +0x50
+    union {
+        GamTrgFtb *m_ftb;               // +0x54: the script flags to test (flag 0x20)
+        int m_scrFlag;                  // +0x54: one script flag (flag 0x10000)
+    };
+    union {
+        unsigned int m_scrVal;          // +0x58: what the script variable is compared with (flag 0x8000)
+        short m_scrRange[2];            // +0x58: or its lowest and highest value
+    };
+    int m_scrVar;                       // +0x5C: the script variable's number
+    unsigned int m_scrOp;               // +0x60: how to compare: 0..5 ==, !=, >, <, >=, <=; 6 inside, 7 outside
+    unsigned short m_uid;               // +0x64: an item's or object's id (flags 0x40, 0x80, 0x200), 0xFFFF any
+    unsigned short m_unk66;             // +0x66
+    int m_room;                         // +0x68: func_001445C8's / func_00144A40's value (m_flg70)
+    int m_unk6C;                        // +0x6C: func_001445D0's value (m_flg70 0x200000)
     unsigned int m_flg70;               // +0x70
-    unsigned int m_unk74[(0xB0 - 0x74) / 4];
+    unsigned int m_unk74[3];            // +0x74
+    float m_corner2[2];                 // +0x80: the quad's third and fourth corner (x, z; flag 0x40000)
+    float m_corner3[2];                 // +0x88
+    unsigned int m_unk90[8];            // -> 0xB0
 } __attribute__((aligned(16)));
+STATIC_ASSERT(sizeof(GamTrgElem) == 0xB0, GamTrgElem_size);
 
 // Ftb entry stored in GamTrgMan::m_ftbPool (0x24 bytes data, aligned 16 in
 // GamList::Node so sizeof(Node) == 0x40; operator= copies the 0x24-byte inner
 // struct, matching GamItemStock in game/gamman.h).
+// Up to eight script flags, by number; a negative number asks for the flag
+// to be off. 0 ends the list.
+struct GamTrgFlagList {
+    int m_vals[8];
+};
+
 struct GamTrgFtbData {
     int m_key;                          // +0x00
-    int m_vals[8];                      // +0x04..+0x23
+    GamTrgFlagList m_flags;             // +0x04..+0x23
 };
 
 struct GamTrgFtb {
@@ -553,6 +587,13 @@ extern "C" int func_001E0C2C(GamTrgMan *self, int theOp, int theId, unsigned int
 // there already; with theNewId it first gets a new object id of stat
 // theStat (-1: the current one; func_001C6FE0).
 extern "C" void func_001DD5E8(GamTrgMan *self, GamTrgElem *theElem, int theNewId, int theStat);
+// Whether the player presses the action button beside trigger theTrg: then
+// it adds 0x10 to *theResult.
+extern "C" int func_001DED70(GamTrgMan *self, GamList<GamTrgElem>::iterator theTrg, unsigned int *theResult);
+
+// Checks every active trigger against the player (at thePos, turned to theRot)
+// and starts the scripts of those that fire; GamMan's frame calls it.
+extern "C" void func_001DEE78(GamTrgMan *self, float *thePos, float *theRot);
 
 // Still asm (game/gamtrg.cpp).
 extern "C" {

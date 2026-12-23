@@ -633,10 +633,9 @@ extern "C" void func_001E2704(GamSndMan *self, unsigned int id, int key, int fla
     }
 }
 extern "C" void func_001E2AA0(GamSndMan *arg0, unsigned int arg1, int arg2) {
-    register GamList<GamSnd3D>::Chain *idle PS2_REG("$17") = &arg0->m_queue.m_free;
     GamList<GamSnd3D>::iterator it;
     GamList<GamSnd3D>::iterator last;
-    it = ((GamList<GamSnd3D> *)idle)->begin();
+    it = arg0->m_queue.begin();
     last = arg0->m_queue.end();
     while (it != last) {
         if ((*it).id == arg1 && (arg2 == -1 || (*it).scene == arg2)) {
@@ -649,12 +648,10 @@ extern "C" void func_001E2AA0(GamSndMan *arg0, unsigned int arg1, int arg2) {
     }
 }
 extern "C" void func_001E2C40(GamSndMan *arg0, int arg1) {
-    register GamList<GamSnd3D>::Chain *idle PS2_REG("$17") = &arg0->m_queue.m_free;
-    GamList<GamSnd3D>::Chain *used = &arg0->m_queue.m_used;
     GamList<GamSnd3D>::iterator it;
     GamList<GamSnd3D>::iterator last;
-    it = ((GamList<GamSnd3D> *)idle)->begin();
-    last = GamList<GamSnd3D>::iterator(&used->m_head);
+    it = arg0->m_queue.begin();
+    last = arg0->m_queue.end();
     while (it != last) {
         if ((*it).zero == arg1) {
             func_001E649C(arg0, (*it).id, (*it).handle);
@@ -750,10 +747,9 @@ extern "C" void func_001E3138(GamSndMan *self, unsigned int id, unsigned int key
     queue->push_back(item);
 }
 extern "C" void func_001E34EC(GamSndMan *arg0, int arg1, int arg2) {
-    register GamList<GamSnd3D>::Chain *idle PS2_REG("$17") = &arg0->m_queue.m_free;
     GamList<GamSnd3D>::iterator it;
     GamList<GamSnd3D>::iterator last;
-    it = ((GamList<GamSnd3D> *)idle)->begin();
+    it = arg0->m_queue.begin();
     last = arg0->m_queue.end();
     while (it != last) {
         if ((*it).id == arg1 && (arg2 == -1 || (*it).scene == arg2)) {
@@ -770,9 +766,7 @@ extern "C" void func_001E3698(GamSndMan *self, int key)
 {
     GamList<GamSnd3D>::iterator it;
     GamList<GamSnd3D>::iterator end;
-    // Keep the free-chain base in s1 while s0 holds the used chain.
-    register GamList<GamSnd3D>::Chain *idle PS2_REG("$17") = &self->m_queue.m_free;
-    it = ((GamList<GamSnd3D> *)idle)->begin();
+    it = self->m_queue.begin();
     end = self->m_queue.end();
     while (it != end) {
         if ((*it).zero == key) {

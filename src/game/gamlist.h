@@ -62,27 +62,28 @@ public:
             target->m_prev = n;
             ++m_num;
         }
-        // The middle case reuses one variable for both neighbours: that is
-        // what puts m_next in the register m_prev was in (func_001CBB80).
+        // Each case counts the node off itself. The three are merged into one
+        // at the end of the compile, but the extra uses of `this` decide which
+        // saved register the chain gets in the callers (func_001DEE78).
         void unlink(Node *theNode)
         {
             if (theNode == m_head.m_next) {
                 Node *next = theNode->m_next;
                 m_head.m_next = next;
                 next->m_prev = &m_head;
+                --m_num;
             } else {
                 Node *p = theNode->m_prev;
                 if (theNode == m_head.m_prev) {
                     m_head.m_prev = p;
                     p->m_next = &m_head;
+                    --m_num;
                 } else {
-                    p->m_next = theNode->m_next;
-                    Node *prev = theNode->m_prev;
-                    p = theNode->m_next;
-                    p->m_prev = prev;
+                    theNode->m_prev->m_next = theNode->m_next;
+                    theNode->m_next->m_prev = theNode->m_prev;
+                    --m_num;
                 }
             }
-            --m_num;
         }
         // Moves every node of another chain to the end of this one.
         void splice(Chain &theOther)

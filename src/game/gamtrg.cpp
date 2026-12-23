@@ -2469,8 +2469,6 @@ extern "C" void func_001DD7BC(GamTrgMan *arg0, int arg1)
 INCLUDE_ASM("asm/nonmatchings/game/gamtrg", func_001DD7BC);
 #endif
 
-// NON_MATCHING: 74/117 differ (size 0x1D4, game 0x1D8), 41 edits
-#ifdef NON_MATCHING
 extern "C" void func_001DDAA8(GamTrgMan *arg0)
 {
     GamList<GamTrgElem>::iterator it;
@@ -2480,19 +2478,14 @@ extern "C" void func_001DDAA8(GamTrgMan *arg0)
     if (arg0->m_list1.size() != 0) {
         arg0->m_list1.clear();
     }
-    if (arg0->m_ftbPool->size() != 0) {
+    if (!arg0->m_ftbPool->empty()) {
         arg0->m_ftbPool->clear();
     }
     while (it != last) {
         it = arg0->m_list0.erase(it);
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/gamtrg", func_001DDAA8);
-#endif
 
-// NON_MATCHING: 11/75 differ, 12 edits
-#ifdef NON_MATCHING
 #include "ror.h"
 extern "C" void func_001DDC80(GamTrgMan *arg0)
 {
@@ -2507,9 +2500,6 @@ extern "C" void func_001DDC80(GamTrgMan *arg0)
     }
     func_001DDDAC(arg0);
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/gamtrg", func_001DDC80);
-#endif
 
 extern "C" void func_001DDDAC(GamTrgMan *arg0)
 {
@@ -2587,20 +2577,20 @@ static inline void stepPrevTrg(int &nodeRef)
 extern "C" void func_001DE104(GamTrgMan *arg0, GamTrgElem arg1)
 {
     if (arg1.m_flg & 4) {
-        arg1.m_unk38[2] = D_007A3DD8 + arg1.m_unk24[1];
+        arg1.m_nextTime = D_007A3DD8 + arg1.m_interval;
     }
     if (arg1.m_flg & 0x82C00) {
         if (func_001D046C(&D_007812C0, arg1.m_unk44) == 0) {
             return;
         }
-        arg1.m_unk48[1] = func_001CBE38(&D_007812C0, arg1.m_unk44);
-        arg1.m_unk48[2] = func_001CBE38(&D_007812C0, arg1.m_unk48[0]);
+        arg1.m_chr1 = func_001CBE38(&D_007812C0, arg1.m_unk44);
+        arg1.m_chr2 = func_001CBE38(&D_007812C0, arg1.m_oid2);
     }
     if (arg1.m_flg & 0x5000) {
         if (func_001D046C(&D_007812C0, arg1.m_unk44) == 0) {
-            arg1.m_unk48[1] = (unsigned int)-1;
+            arg1.m_chr1 = -1;
         } else {
-            arg1.m_unk48[1] = func_001CBE38(&D_007812C0, arg1.m_unk44);
+            arg1.m_chr1 = func_001CBE38(&D_007812C0, arg1.m_unk44);
         }
     }
     if (arg1.m_flg & 0x80002) {
@@ -2612,24 +2602,24 @@ extern "C" void func_001DE104(GamTrgMan *arg0, GamTrgElem arg1)
         it = arg0->m_ftbPool->begin();
         last = arg0->m_ftbPool->end();
         while (it != last) {
-            if ((*it).m_data.m_key == (int)arg1.m_unk24[0]) {
+            if ((*it).m_data.m_key == arg1.m_ftbKey) {
                 break;
             }
             ++it;
         }
         if (isSameIt(it, last)) {
-            arg1.m_unk48[3] = 0;
+            arg1.m_ftb = 0;
         } else {
-            arg1.m_unk48[3] = (unsigned int)&(*it);
+            arg1.m_ftb = &(*it);
         }
     }
     GamList<GamTrgElem>::iterator it;
     GamList<GamTrgElem>::iterator last;
-    unsigned short pri = arg1.m_unk38[0];
+    unsigned short pri = arg1.m_prio;
     it = arg0->m_list1.begin();
     last = arg0->m_list1.end();
     while (it != last) {
-        if (pri < (unsigned short)(*it).m_unk38[0]) {
+        if (pri < (unsigned short)(*it).m_prio) {
             break;
         }
         ++it;
@@ -2691,11 +2681,11 @@ extern "C" void func_001DE6FC(GamTrgMan *arg0, int arg1, unsigned int arg2)
         if ((*it).m_data.m_key == arg1) {
             int i = 1;
             do {
-                if ((*it).m_data.m_vals[i] == (int)arg2) {
+                if ((*it).m_data.m_flags.m_vals[i] == (int)arg2) {
                     return;
                 }
-                if ((*it).m_data.m_vals[i] == 0) {
-                    (*it).m_data.m_vals[i] = (int)arg2;
+                if ((*it).m_data.m_flags.m_vals[i] == 0) {
+                    (*it).m_data.m_flags.m_vals[i] = (int)arg2;
                     return;
                 }
             } while (i++ < 8);
@@ -2704,7 +2694,7 @@ extern "C" void func_001DE6FC(GamTrgMan *arg0, int arg1, unsigned int arg2)
     }
     memset(&elem.m_data, 0, sizeof(elem.m_data));
     elem.m_data.m_key = arg1;
-    elem.m_data.m_vals[0] = (int)arg2;
+    elem.m_data.m_flags.m_vals[0] = (int)arg2;
     arg0->m_ftbPool->push_back(elem);
 }
 
@@ -2802,7 +2792,7 @@ extern "C" void func_001DEC14(GamTrgMan *arg0)
 // NON_MATCHING: 42/68 differ (size 0x110, game 0x108), 23 edits
 #ifdef NON_MATCHING
 extern "C" int Xii_func_00118FEC__9MagSystem(void *) asm("func_00118FEC__9MagSystem");
-extern "C" int func_001DED70(GamTrgMan *arg0, int arg1, int *arg2)
+extern "C" int func_001DED70(GamTrgMan *arg0, GamList<GamTrgElem>::iterator arg1, unsigned int *arg2)
 {
     if (!D_007812C0.chkSysFlg(4)) {
         return 0;
@@ -2839,52 +2829,557 @@ INCLUDE_ASM("asm/nonmatchings/game/gamtrg", func_001DED70);
 
 INCLUDE_RODATA("asm/nonmatchings/game/gamtrg", D_002FD640);
 
-INCLUDE_RODATA("asm/nonmatchings/game/gamtrg", D_002FD668);
+#include "ror.h"
+#include "sdk/math.h"
+extern "C" float func_00217F10(float, float);
+struct HfmCmdArg;
+extern "C" int func_00144A40(HfmCmdArg *);
+extern "C" int func_001445C8();
+extern "C" int func_001445D0();
+extern "C" void func_001F184C(TskFrameFunc *, int, void *, int);
+extern "C" void func_001C46C8(GamMan *);
+extern "C" void func_001C65E8(GamMan *, int);
+extern float D_002D8F64;
 
-INCLUDE_RODATA("asm/nonmatchings/game/gamtrg", D_002FD670);
+// theAngle brought into -pi..pi.
+static inline float normAngle(float theAngle)
+{
+    if (theAngle < -3.14159265358979323846) {
+        theAngle += 2 * 3.14159265358979323846;
+    }
+    if (theAngle > 3.14159265358979323846) {
+        theAngle -= 2 * 3.14159265358979323846;
+    }
+    return theAngle;
+}
 
-INCLUDE_RODATA("asm/nonmatchings/game/gamtrg", D_002FD678);
+static inline unsigned int *scrVars(ScrMan *theMan)
+{
+    return reinterpret_cast<unsigned int *>(theMan->m_varBufA);
+}
 
-INCLUDE_RODATA("asm/nonmatchings/game/gamtrg", D_002FD680);
+static inline unsigned int *scrFlags(ScrMan *theMan)
+{
+    return reinterpret_cast<unsigned int *>(theMan->m_varBufB);
+}
 
-INCLUDE_RODATA("asm/nonmatchings/game/gamtrg", D_002FD688);
+static inline bool chkScrFlag(unsigned int *theFlags, int theNo)
+{
+    return (theFlags[theNo >> 5] & (1 << (theNo & 0x1F))) != 0;
+}
 
-INCLUDE_RODATA("asm/nonmatchings/game/gamtrg", D_002FD690);
+// A trigger the player was not in before (0x80000000 without 0x10000000).
+#define TRG_ENTER(theMask) \
+    if ((flg & (theMask)) == 0x80000000) { \
+        result |= 0x80000000; \
+    }
 
-INCLUDE_RODATA("asm/nonmatchings/game/gamtrg", D_002FD698);
+extern "C" void func_001DEE78(GamTrgMan *arg0, float *arg1, float *arg2)
+{
+    unsigned int result = 0;
+    GamList<GamTrgElem>::iterator it;
+    GamList<GamTrgElem>::iterator last;
+    unsigned int got = 0;
+    unsigned int flg70;
+    int count = 0;
+    GamList<GamTrgElem>::iterator act;
+    GamList<GamTrgElem>::iterator actLast;
+    float pos1[4];
+    float pos2[4];
+    const GamTrgVec2 *quad[6];
 
-INCLUDE_RODATA("asm/nonmatchings/game/gamtrg", D_002FD6A0);
+    if (arg0->m_list2.size() != 0) {
+        arg0->m_list2.clear();
+    }
+    if (arg0->m_list1.size() != 0) {
+        it = arg0->m_list1.begin();
+        last = arg0->m_list1.end();
+        for (; it != last; ++it) {
+            result = 0x3000000;
+            unsigned int flg = (*it).m_flg;
+            float dx, dy, dz;
+            if (flg & 3) {
+                if (D_007812C0.chkSysFlg2(0x8000000)) {
+                    continue;
+                }
+                unsigned int old = result;
+                if ((*it).m_minX <= arg1[0] && arg1[0] <= (*it).m_maxX &&
+                    (*it).m_minZ <= arg1[2] && arg1[2] <= (*it).m_maxZ) {
+                    if (flg & 1) {
+                        result |= 1;
+                        if ((flg & 0x4010000) == 0x4000000) {
+                            count++;
+                        }
+                        TRG_ENTER(0x90000000)
+                    }
+                    (*it).m_flg &= ~0x800000;
+                } else {
+                    if (flg & 2) {
+                        result |= 2;
+                        TRG_ENTER(0x80800000)
+                    }
+                    (*it).m_flg &= ~0x10000000;
+                }
+                if (old == result) {
+                    continue;
+                }
+            }
+            if (flg & 0x100) {
+                if (D_007812C0.chkSysFlg2(0x8000000)) {
+                    continue;
+                }
+                if ((*it).m_minX <= arg1[0] && arg1[0] <= (*it).m_maxX &&
+                    (*it).m_minZ <= arg1[2] && arg1[2] <= (*it).m_maxZ &&
+                    (*it).m_y - 200.0f <= arg1[1] && arg1[1] <= (*it).m_y + 200.0f) {
+                    result |= 0x100;
+                    TRG_ENTER(0x90000000)
+                } else if ((flg & 0x90000000) == 0x90000000) {
+                    (*it).m_flg &= ~0x10000000;
+                }
+            }
+            if (flg & 0x1000) {
+                if (D_007812C0.chkSysFlg2(0x8000000)) {
+                    continue;
+                }
+                if ((*it).m_chr1 == -1) {
+                    if (func_001D046C(&D_007812C0, (*it).m_unk44) == 0) {
+                        continue;
+                    }
+                    (*it).m_chr1 = func_001CBE38(&D_007812C0, (*it).m_unk44);
+                    if ((*it).m_chr1 == -1) {
+                        continue;
+                    }
+                }
+                getActorPos(D_006FBD80.getActor((*it).m_chr1), pos1);
+                float range = (*it).m_range;
+                dx = (arg1[0] < pos1[0]) ? pos1[0] - arg1[0] : arg1[0] - pos1[0];
+                dy = pos1[1] - arg1[1];
+                if (dy < 0.0f ? dy <= -150.0f : dy >= 150.0f) {
+                    continue;
+                }
+                if (!(dx <= range)) {
+                    continue;
+                }
+                dz = (pos1[2] > arg1[2]) ? pos1[2] - arg1[2] : arg1[2] - pos1[2];
+                if (!(dz <= range)) {
+                    continue;
+                }
+                if (!(sqrtf(dx * dx + dz * dz) < range)) {
+                    continue;
+                }
+                result |= 0x1000;
+            }
+            if (flg & 0x400) {
+                if (D_007812C0.chkSysFlg2(0x8000000)) {
+                    continue;
+                }
+                if ((*it).m_chr1 == -1) {
+                    if (func_001D046C(&D_007812C0, (*it).m_unk44) == 0) {
+                        continue;
+                    }
+                    (*it).m_chr1 = func_001CBE38(&D_007812C0, (*it).m_unk44);
+                    if ((*it).m_chr1 == -1) {
+                        continue;
+                    }
+                }
+                if ((*it).m_chr2 == -1) {
+                    if (func_001D046C(&D_007812C0, (*it).m_oid2) == 0) {
+                        continue;
+                    }
+                    (*it).m_chr2 = func_001CBE38(&D_007812C0, (*it).m_oid2);
+                    if ((*it).m_chr2 == -1) {
+                        continue;
+                    }
+                }
+                getActorPos(D_006FBD80.getActor((*it).m_chr1), pos1);
+                getActorPos(D_006FBD80.getActor((*it).m_chr2), pos2);
+                float range = (*it).m_range;
+                dx = (pos2[0] < pos1[0]) ? pos1[0] - pos2[0] : pos2[0] - pos1[0];
+                dy = pos2[1] - pos1[1];
+                if (dy < 0.0f ? dy <= -150.0f : dy >= 150.0f) {
+                    continue;
+                }
+                if (!(dx <= range)) {
+                    continue;
+                }
+                dz = (pos1[2] > pos2[2]) ? pos1[2] - pos2[2] : pos2[2] - pos1[2];
+                if (!(dz <= range)) {
+                    continue;
+                }
+                if (!(sqrtf(dx * dx + dz * dz) < range)) {
+                    continue;
+                }
+                result |= 0x400;
+            }
+            if (flg & 0x80800) {
+                if ((*it).m_chr1 == -1) {
+                    if (func_001D046C(&D_007812C0, (*it).m_unk44) == 0) {
+                        continue;
+                    }
+                    (*it).m_chr1 = func_001CBE38(&D_007812C0, (*it).m_unk44);
+                    if ((*it).m_chr1 == -1) {
+                        continue;
+                    }
+                }
+                if ((*it).m_chr2 == -1) {
+                    if (func_001D046C(&D_007812C0, (*it).m_oid2) == 0) {
+                        continue;
+                    }
+                    (*it).m_chr2 = func_001CBE38(&D_007812C0, (*it).m_oid2);
+                    if ((*it).m_chr2 == -1) {
+                        continue;
+                    }
+                }
+                int near = 0;
+                getActorPos(D_006FBD80.getActor((*it).m_chr1), pos1);
+                getActorPos(D_006FBD80.getActor((*it).m_chr2), pos2);
+                float range = (*it).m_range;
+                dx = (pos2[0] < pos1[0]) ? pos1[0] - pos2[0] : pos2[0] - pos1[0];
+                if (dx <= range) {
+                    dz = (pos1[2] > pos2[2]) ? pos1[2] - pos2[2] : pos2[2] - pos1[2];
+                    if (dz <= range && sqrtf(dx * dx + dz * dz) < range) {
+                        near = 1;
+                    }
+                }
+                dy = pos2[1] - pos1[1];
+                if (dy < 0.0f ? dy <= -150.0f : dy >= 150.0f) {
+                    near = 0;
+                }
+                if (near) {
+                    if (flg & 0x800) {
+                        result |= 0x800;
+                        TRG_ENTER(0x90000000)
+                    }
+                    (*it).m_flg &= ~0x800000;
+                } else {
+                    if (flg & 0x80000) {
+                        result |= 0x80000;
+                        TRG_ENTER(0x80800000)
+                    }
+                    (*it).m_flg &= ~0x10000000;
+                }
+            }
+            if (flg & 8) {
+                float ang = (*it).m_rot;
+                float range = (*it).m_rotRange;
+                if (!(normAngle(ang - arg2[1]) < 0.0f ? -normAngle(ang - arg2[1]) < range : normAngle(ang - arg2[1]) < range)) {
+                    continue;
+                }
+                D_002D8F64 = ang;
+                result |= 8;
+            }
+            if (flg & 0x2000) {
+                if (D_007812C0.chkSysFlg2(0x8000000)) {
+                    continue;
+                }
+                if ((*it).m_chr1 == -1) {
+                    if (func_001D046C(&D_007812C0, (*it).m_unk44) == 0) {
+                        continue;
+                    }
+                    (*it).m_chr1 = func_001CBE38(&D_007812C0, (*it).m_unk44);
+                    if ((*it).m_chr1 == -1) {
+                        continue;
+                    }
+                }
+                if ((*it).m_chr2 == -1) {
+                    if (func_001D046C(&D_007812C0, (*it).m_oid2) == 0) {
+                        continue;
+                    }
+                    (*it).m_chr2 = func_001CBE38(&D_007812C0, (*it).m_oid2);
+                    if ((*it).m_chr2 == -1) {
+                        continue;
+                    }
+                }
+                getActorPos(D_006FBD80.getActor((*it).m_chr1), pos1);
+                getActorPos(D_006FBD80.getActor((*it).m_chr2), pos2);
+                float ang = func_00217F10(pos2[0] - pos1[0], pos2[2] - pos1[2]);
+                float range = (*it).m_rotRange;
+                if (!(normAngle(ang - arg2[1]) < 0.0f ? -normAngle(ang - arg2[1]) < range : normAngle(ang - arg2[1]) < range)) {
+                    continue;
+                }
+                D_002D8F64 = ang;
+                result |= 0x2000;
+            }
+            if (flg & 0x4000) {
+                if (D_007812C0.chkSysFlg2(0x8000000)) {
+                    continue;
+                }
+                if ((*it).m_chr1 == -1) {
+                    if (func_001D046C(&D_007812C0, (*it).m_unk44) == 0) {
+                        continue;
+                    }
+                    (*it).m_chr1 = func_001CBE38(&D_007812C0, (*it).m_unk44);
+                    if ((*it).m_chr1 == -1) {
+                        continue;
+                    }
+                }
+                getActorPos(D_006FBD80.getActor((*it).m_chr1), pos1);
+                float ang = func_00217F10(pos1[0] - arg1[0], pos1[2] - arg1[2]);
+                float range = (*it).m_rotRange;
+                if (!(normAngle(ang - arg2[1]) < 0.0f ? -normAngle(ang - arg2[1]) < range : normAngle(ang - arg2[1]) < range)) {
+                    continue;
+                }
+                D_002D8F64 = ang;
+                result |= 0x4000;
+            }
+            if (flg & 0x10) {
+                func_001DED70(arg0, it, &result);
+            }
+            if (flg & 4) {
+                if (D_007A3DD8 < (*it).m_nextTime) {
+                    continue;
+                }
+                (*it).m_nextTime = (*it).m_interval + D_007A3DD8;
+                result |= 4;
+            }
+            if (flg & 0x20) {
+                GamTrgFtb *ftb = (*it).m_ftb;
+                if (ftb == 0) {
+                    continue;
+                }
+                const GamTrgFlagList *list;
+                int i;
+                for (i = 0; i < 8; i++) {
+                    int ofs = i * sizeof(int);
+                    list = &ftb->m_data.m_flags;
+                    if (list->m_vals[i] == 0) {
+                        break;
+                    }
+                    int n = list->m_vals[i];
+                    if (n < 0) {
+                        list = &ftb->m_data.m_flags;
+                        if (scrFlags(&D_007A4440)[(n & 0xFFFF) >> 5] & (1 << (n & 0x1F))) {
+                            break;
+                        }
+                    } else {
+                        list = &ftb->m_data.m_flags;
+                        if (!(scrFlags(&D_007A4440)[(unsigned int)n >> 5] & (1 << (n & 0x1F)))) {
+                            break;
+                        }
+                    }
+                }
+                if (i < 8 && ftb->m_data.m_flags.m_vals[i] != 0) {
+                    continue;
+                }
+                result |= 0x20;
+            }
+            if (flg & 0x8000) {
+                int hi, lo, v;
+                switch ((*it).m_scrOp) {
+                case 0:
+                    if ((*it).m_scrVal != scrVars(&D_007A4440)[(*it).m_scrVar]) {
+                        continue;
+                    }
+                    break;
+                case 1:
+                    if ((*it).m_scrVal == scrVars(&D_007A4440)[(*it).m_scrVar]) {
+                        continue;
+                    }
+                    break;
+                case 2:
+                    if (!((*it).m_scrVal < scrVars(&D_007A4440)[(*it).m_scrVar])) {
+                        continue;
+                    }
+                    break;
+                case 3:
+                    if (!((*it).m_scrVal > scrVars(&D_007A4440)[(*it).m_scrVar])) {
+                        continue;
+                    }
+                    break;
+                case 4:
+                    if (!((*it).m_scrVal <= scrVars(&D_007A4440)[(*it).m_scrVar])) {
+                        continue;
+                    }
+                    break;
+                case 5:
+                    if (!((*it).m_scrVal >= scrVars(&D_007A4440)[(*it).m_scrVar])) {
+                        continue;
+                    }
+                    break;
+                case 6: {
+                    lo = (*it).m_scrRange[0];
+                    hi = (*it).m_scrRange[1];
+                    v = (int)scrVars(&D_007A4440)[(*it).m_scrVar];
+                    if (v < lo || hi < v) {
+                        continue;
+                    }
+                    break;
+                }
+                case 7: {
+                    lo = (*it).m_scrRange[0];
+                    hi = (*it).m_scrRange[1];
+                    v = (int)scrVars(&D_007A4440)[(*it).m_scrVar];
+                    if (v >= lo && hi >= v) {
+                        continue;
+                    }
+                    break;
+                }
+                }
+                result |= 0x8000;
+            }
+            if (flg & 0x10000) {
+                if (!chkScrFlag(D_007B2060->m_words, (*it).m_scrFlag & 0xFFFF)) {
+                    continue;
+                }
+                result |= 0x10000;
+            }
+            if (flg & 0x40) {
+                if (!D_007812C0.chkSysFlg(0x2000)) {
+                    continue;
+                }
+                int uid = (*it).m_uid;
+                if (uid != 0xFFFF && D_007B205C->m_unk44 != uid) {
+                    continue;
+                }
+                result |= 0x40;
+            }
+            if (flg & 0x80) {
+                if (!D_007812C0.chkSysFlg2(0x80)) {
+                    continue;
+                }
+                int uid = (*it).m_uid;
+                if (uid != 0xFFFF && D_007B205C->m_evtArg != uid) {
+                    continue;
+                }
+                result |= 0x80;
+            }
+            if (flg & 0x200) {
+                int oid = func_001DDF48(arg0, arg1, (*it).m_uid);
+                if (oid == 0) {
+                    continue;
+                }
+                func_001CCC30(&D_007812C0, oid);
+                result |= 0x200;
+            }
+            if (flg & 0x40000) {
+                if (D_007812C0.chkSysFlg2(0x8000000)) {
+                    continue;
+                }
+                quad[0] = (const GamTrgVec2 *)&(*it).m_minX;
+                quad[1] = (const GamTrgVec2 *)&(*it).m_maxX;
+                quad[2] = (const GamTrgVec2 *)(*it).m_corner2;
+                quad[3] = (const GamTrgVec2 *)(*it).m_corner3;
+                quad[4] = (const GamTrgVec2 *)&(*it).m_minX;
+                quad[5] = 0;
+                if (!func_001DE8AC(arg0, arg1, quad)) {
+                    if ((flg & 0x90000000) == 0x90000000) {
+                        (*it).m_flg &= ~0x10000000;
+                    }
+                    continue;
+                }
+                TRG_ENTER(0x90000000)
+                result |= 0x40000;
+            }
+            if (flg & 0x400000) {
+                flg70 = (*it).m_flg70;
+                if (flg70 & 0x40000) {
+                    int room = func_00144A40(0) & 0xFFFF;
+                    if (room == 0) {
+                        continue;
+                    }
+                    if ((*it).m_room != room) {
+                        continue;
+                    }
+                    got |= 0x40000;
+                }
+                if (flg70 & 0x80000) {
+                    continue;
+                }
+                if (flg70 & 0x100000) {
+                    int room = func_001445C8();
+                    if ((*it).m_room != room) {
+                        continue;
+                    }
+                    got |= 0x100000;
+                }
+                if (flg70 & 0x200000) {
+                    int room = func_001445C8();
+                    int sub = func_001445D0();
+                    if ((*it).m_room != room) {
+                        continue;
+                    }
+                    if ((*it).m_unk6C != sub) {
+                        continue;
+                    }
+                    got |= 0x200000;
+                }
+                if (flg70 & 4) {
+                    if (D_007812C0.chkSysFlg2(0x8000000)) {
+                        continue;
+                    }
+                    if (!((*it).m_y - 200.0f <= arg1[1] && arg1[1] <= (*it).m_y + 200.0f)) {
+                        continue;
+                    }
+                    got |= 4;
+                }
+            }
+            if ((flg & 0xC31FFFFF) != result) {
+                continue;
+            }
+            if ((flg & 0x400000) && (flg70 & ~2) != got) {
+                continue;
+            }
+            if (flg & 0x40000000) {
+                arg0->m_list1.erase(it);
+                (*it).m_flg &= ~0x1000000;
+            }
+            if ((flg & 0x4000000) && D_007812C0.chkSysFlg(0x10000)) {
+                continue;
+            }
+            if (flg & 1) {
+                int rot = *(int *)&D_002D8F64;
+                D_007B205C->m_unk20 = rot;
+            }
+            arg0->m_unk18B58 = (int)it.m_node;
+            arg0->m_list2.push_back(*it);
+        }
+    }
 
-INCLUDE_RODATA("asm/nonmatchings/game/gamtrg", D_002FD6A8);
-
-INCLUDE_RODATA("asm/nonmatchings/game/gamtrg", D_002FD6B0);
-
-INCLUDE_RODATA("asm/nonmatchings/game/gamtrg", D_002FD6B8);
-
-INCLUDE_RODATA("asm/nonmatchings/game/gamtrg", D_002FD6C0);
-
-INCLUDE_RODATA("asm/nonmatchings/game/gamtrg", D_002FD6C8);
-
-INCLUDE_RODATA("asm/nonmatchings/game/gamtrg", D_002FD6D0);
-
-INCLUDE_RODATA("asm/nonmatchings/game/gamtrg", D_002FD6D8);
-
-INCLUDE_RODATA("asm/nonmatchings/game/gamtrg", D_002FD6E0);
-
-INCLUDE_RODATA("asm/nonmatchings/game/gamtrg", D_002FD6E8);
-
-INCLUDE_RODATA("asm/nonmatchings/game/gamtrg", D_002FD6F0);
-
-INCLUDE_RODATA("asm/nonmatchings/game/gamtrg", D_002FD6F8);
-
-INCLUDE_RODATA("asm/nonmatchings/game/gamtrg", D_002FD700);
-
-INCLUDE_RODATA("asm/nonmatchings/game/gamtrg", D_002FD708);
-
-INCLUDE_RODATA("asm/nonmatchings/game/gamtrg", D_002FD710);
-
-INCLUDE_RODATA("asm/nonmatchings/game/gamtrg", D_002FD718);
-
-INCLUDE_RODATA("asm/nonmatchings/game/gamtrg", D_002FD720);
-
-INCLUDE_ASM("asm/nonmatchings/game/gamtrg", func_001DEE78);
+    if (arg0->m_list2.size() != 0) {
+        act = arg0->m_list2.begin();
+        actLast = arg0->m_list2.end();
+        int done = 0;
+        for (; act != actLast && !done; ++act) {
+            if (((*act).m_flg & 0x4000000) && count >= 2 && arg0->m_unk18B5C != 0) {
+                continue;
+            }
+            if (!((*act).m_flg & 0x8000000) && !((*act).m_flg & 0x4000000) && D_007812C0.chkSysFlg(0x8000)) {
+                continue;
+            }
+            if (D_007812C0.func_001D1A48() != 0) {
+                continue;
+            }
+            if ((*act).m_unk34 == 0) {
+                continue;
+            }
+            unsigned int bit26 = 0x4000000;
+            unsigned int bit27 = 0x8000000;
+            if ((*act).m_flg & 0x40901) {
+                func_001E0C2C(arg0, 2, (*act).m_id, 0x10000000);
+            }
+            if ((*act).m_flg & 0x80002) {
+                func_001E0C2C(arg0, 2, (*act).m_id, 0x800000);
+            }
+            if (!((*act).m_flg & bit27)) {
+                func_001E0C2C(arg0, 2, (*act).m_id, 0x20000000);
+                func_001C65E8(&D_007812C0, 0x8000);
+                done = 1;
+            }
+            if ((*act).m_flg & 0x40) {
+                D_007812C0.unsetSysFlg2(0x80000);
+            }
+            if ((*act).m_flg & 0x280) {
+                func_001C46C8(&D_007812C0);
+            }
+            if (!((*act).m_flg & bit26)) {
+                D_007812C0.setSysFlg2(0x400800);
+                int prio = D_007A3D80.m_base.m_prio + 0x10;
+                TskFrameFunc *task = (TskFrameFunc *)::operator new(sizeof(TskFrameFunc));
+                func_001F184C(task, 0x16, 0, 0);
+                func_001E71FC(&D_007A3D80, 1, prio, 1, 0, task, 0, 0, 1);
+            }
+            func_002113DC(&D_007A4440, (*act).m_unk30, (*act).m_unk34, (*act).m_unk44, 2, 0, (*act).m_id, D_002FD640);
+            arg0->m_unk18B5C = count;
+        }
+    }
+}

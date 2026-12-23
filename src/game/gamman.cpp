@@ -158,7 +158,6 @@ static inline int getActorNodeIndex(DogActor *theActor, const char *p)
 }
 extern "C" void func_001F688C();
 extern "C" void func_001D8F04(void *, float *);
-extern "C" void func_001DEE78(void *, float *, float *);
 static inline GamItem *itemAt_8AE8(GamItem *base, int off)
 {
     return (GamItem *)((char *)base + off);
@@ -1470,7 +1469,7 @@ extern "C" void func_001C526C(GamMan *arg0)
     }
     func_001E100C((GamSndMan *)arg0->m_snd, (EffVec3 *)arg0->m_pcPos);
     if (arg0->chkSysFlg(2)) {
-        func_001DEE78(arg0->m_trg, arg0->m_pcPos, arg0->m_pcRot);
+        func_001DEE78(arg0->getTrgMan(), arg0->m_pcPos, arg0->m_pcRot);
     }
 }
 
@@ -3909,8 +3908,6 @@ extern "C" int func_001CAF78(GamMan *arg0, unsigned short arg1, int arg2)
     return sp4;
 }
 
-// NON_MATCHING: 10/105 differ, 10 edits
-#ifdef NON_MATCHING
 extern "C" void func_001386D4(MagScene *, int);
 // dropMap: frees every loaded map pack, then the buffer they were kept in.
 extern "C" void func_001CB01C(GamMan *self, int unused)
@@ -3934,9 +3931,6 @@ extern "C" void func_001CB01C(GamMan *self, int unused)
         self->m_p_keep_buf = 0;
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/gamman", func_001CB01C);
-#endif
 
 extern "C" int func_001CB1C0(GamMan *arg0)
 {

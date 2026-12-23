@@ -365,7 +365,7 @@ extern "C" int func_00144A34(void)
     return D_00727B1C;
 }
 
-extern "C" int func_00144A40(void)
+extern "C" int func_00144A40(HfmCmdArg *)
 {
     MagLifeBwnCtrl *p = D_006FBD80.getBwnCtrl();
     int v;
@@ -528,7 +528,7 @@ extern "C" int func_00144AE0(HfmCmdArg *arg0)
     case 0x67667273:
         return func_00144A34();
     case 0x69667363:
-        return func_00144A40();
+        return func_00144A40(arg0);
     case 0x67666974:
         return func_00144A6C();
     case 0x72637374:
