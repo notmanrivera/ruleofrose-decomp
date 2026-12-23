@@ -3,7 +3,7 @@
 #include "mag/maglifebwn.h"
 #include "mag/magscene.h"
 #include "unk/WrdSrv.h"
-extern "C" float func_0026CB00(float, float);
+extern "C" float atan2f(float, float);
 void vecDirToRot(float *theDir, float *theRot);
 float vecLength(float *v);
 extern const char *D_00298108[];
@@ -908,7 +908,7 @@ extern "C" void func_001249B4(MagLifeBwn *arg0)
             vecTurnY(&ofs.m_x, -yaw);
             vecDirToRot(&ofs.m_x, &rot.m_x);
             if (!(rot.m_y <= -1.5707963f) && !(rot.m_y >= 1.5707963f) && !(rot.m_x <= -1.5707963f) && !(rot.m_x >= 1.5707963f)) {
-                int v = (int)((func_0026CB00(rot.m_x, rot.m_y) + 3.534292f) / 0.78539815f);
+                int v = (int)((atan2f(rot.m_x, rot.m_y) + 3.534292f) / 0.78539815f);
                 v &= 7;
                 if ((unsigned int)v >= 8) {
                     ror_assert(D_002EB870, 0x4DF, "v >= 0 && v < 8");

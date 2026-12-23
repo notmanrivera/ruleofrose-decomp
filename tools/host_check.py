@@ -45,7 +45,9 @@ import match  # noqa: E402  (docker's path)
 
 def all_files():
     return sorted(p.relative_to(ROOT / "src").with_suffix("").as_posix()
-                  for p in (ROOT / "src").rglob("*.cpp"))
+                  for p in (ROOT / "src").rglob("*.cpp")
+                  # newlib (C, as published): the PC has its own C library
+                  if "sdk" not in p.relative_to(ROOT / "src").parts[:1])
 
 
 def check(files, jobs=8):

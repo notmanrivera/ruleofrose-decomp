@@ -81,7 +81,7 @@ extern "C" {
 // Math / utility helpers.
 int func_0010423C(int minVal, int maxVal);
 float func_001044B8(float minVal, float maxVal);
-float func_0026CB00(float x, float z);
+float atan2f(float x, float z);
 
 // MagScene / Effect helpers.
 void func_001331F4(MagScene *, int, int, int, int, int, float);
@@ -173,7 +173,7 @@ inline void TskEnemyMove::set_rot_y(float y)
 
 inline void TskEnemyMove::get_dest_and_start_rot(float *pos, float &destRot, float &startRot)
 {
-    destRot = func_0026CB00(m_work.m_pathPts[m_work.m_pathIdx][0] - pos[0], m_work.m_pathPts[m_work.m_pathIdx][2] - pos[2]);
+    destRot = atan2f(m_work.m_pathPts[m_work.m_pathIdx][0] - pos[0], m_work.m_pathPts[m_work.m_pathIdx][2] - pos[2]);
     startRot = m_actor->func_0010A650();
 }
 

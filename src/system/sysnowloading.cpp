@@ -1320,8 +1320,8 @@ extern "C" unsigned int func_002076CC(unsigned int arg0, int arg1, int *arg2)
     return 0;
 }
 
-extern "C" float func_0026CB00(float, float);   // atan2f
-extern "C" float func_0026CB18(float, float);   // fmodf
+extern "C" float atan2f(float, float);
+extern "C" float fmodf(float, float);
 extern "C" int rand();
 
 // A vector for the VU0 library calls, made from a script's three floats.
@@ -1362,7 +1362,7 @@ extern "C" int func_00207AE8(unsigned int theCmd, int theOut, int theA, int theB
         *(float *)theA = cosf(*(float *)&theOut);
         break;
     case 5:
-        *(float *)theOut = func_0026CB00(*(float *)theA, *(float *)theB);
+        *(float *)theOut = atan2f(*(float *)theA, *(float *)theB);
         break;
     case 10:
         *(float *)theOut = *(float *)theA + *(float *)theB;
@@ -1502,7 +1502,7 @@ extern "C" int func_00207AE8(unsigned int theCmd, int theOut, int theA, int theB
     }
     case 60: {
         float *out = (float *)theOut;
-        *out = func_0026CB18(*(float *)theA, 6.2831852f);
+        *out = fmodf(*(float *)theA, 6.2831852f);
         break;
     }
     case 61: {

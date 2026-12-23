@@ -98,7 +98,7 @@ extern "C" void func_0014A814(BdsOutWalk *, int);
 extern "C" int func_0014A9E8(BdsOutStared *, float *, float);
 extern "C" int func_00166F50(EmyOut *, int, float);
 extern "C" void *func_001F603C(int, int, int, int, float, float, int);   // unk/DisplayMessage.cpp
-extern "C" float func_0026CB00(float, float);
+extern "C" float atan2f(float, float);
 
 static inline unsigned int BdsInRange(int n, int lo, int hi)
 {
@@ -556,7 +556,7 @@ extern "C" int func_0014A9E8(BdsOutStared *self, float *outAngle, float limit)
     func_00166B74(self, posA);
     func_0016A7AC(posB);
     yaw = func_0010A650__8DogActor(&MagSystem::m_current_system->m_scene.m_actor[((ACHRstat *)self->m_objStat)->m_chrID]);
-    ang = func_0026CB00(posB[0] - posA[0], posB[2] - posA[2]) - yaw;
+    ang = atan2f(posB[0] - posA[0], posB[2] - posA[2]) - yaw;
     if (ang < -3.14159265358979323846) {
         ang += 6.28318530717958647692;
     }

@@ -16,7 +16,7 @@ extern "C" void func_00203684(TskEnemyTurn *, float *);
 extern "C" void func_00203828(TskEnemyTurn *, float *);
 extern "C" void func_00203A28(TskEnemyTurn *, const float *);
 extern "C" void func_00203B44(TskEnemyTurn *, int, float *);
-extern "C" float func_0026CB00(float, float);
+extern "C" float atan2f(float, float);
 extern DogActor D_006FE6A0[];
 extern MagScene D_006FBD80;
 
@@ -111,7 +111,7 @@ extern "C" void func_00203684(TskEnemyTurn *self, float *pos)
     volatile float *p1 = &yaw1;
     float diff;
 
-    yaw0 = func_0026CB00(self->m_targetPos[0] - pos[0], self->m_targetPos[2] - pos[2]);
+    yaw0 = atan2f(self->m_targetPos[0] - pos[0], self->m_targetPos[2] - pos[2]);
     *p1 = func_0010A650__8DogActor(self->m_actor);
     diff = yaw0 - yaw1;
     if (diff < -3.14159265358979323846) {
@@ -145,7 +145,7 @@ extern "C" void func_00203828(TskEnemyTurn *self, float *pos)
     float diff;
     int mtn;
 
-    *p0 = func_0026CB00(self->m_targetPos[0] - pos[0], self->m_targetPos[2] - pos[2]);
+    *p0 = atan2f(self->m_targetPos[0] - pos[0], self->m_targetPos[2] - pos[2]);
     yaw1 = func_0010A650__8DogActor(self->m_actor);
     diff = yaw0 - yaw1;
     if (diff < -3.14159265358979323846) {

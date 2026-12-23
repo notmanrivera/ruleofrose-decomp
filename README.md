@@ -185,3 +185,7 @@ symbol data) is under the [MIT License](LICENSE). It covers nothing of the
 game itself: Rule of Rose and its code, data and assets belong to their
 owners, and none of them is in this repository (each contributor extracts
 the executable from their own disc).
+
+`src/third_party/newlib/` holds original newlib source files, each under its
+own permissive licence (`COPYING.NEWLIB` there): the SDK's C and maths
+libraries were built from them.

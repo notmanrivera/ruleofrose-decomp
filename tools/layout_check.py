@@ -489,7 +489,9 @@ def compile_checks(groups, ps2=False, show=False, jobs=4):
 
 def all_files():
     return sorted(p.relative_to(ROOT / "src").with_suffix("").as_posix()
-                  for p in (ROOT / "src").rglob("*.cpp"))
+                  for p in (ROOT / "src").rglob("*.cpp")
+                  # newlib (C, as published): the PC has its own C library
+                  if "sdk" not in p.relative_to(ROOT / "src").parts[:1])
 
 
 def run(files, ps2=False, quiet=False):

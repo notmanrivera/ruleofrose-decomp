@@ -14,7 +14,7 @@
 #define MAGLIFE_EXTERNAL_RTTI
 #include "mag/magsystem.h"
 
-extern "C" float func_0026CAD0(float x);
+extern "C" float acosf(float x);
 extern int D_002DB2A0;
 extern int D_002DB2A4;
 extern int D_002DB2A8;
@@ -713,7 +713,7 @@ extern "C" float func_00217F10(float x, float y)
         return 0.0f;
     }
 
-    float ang = func_0026CAD0(x / len);
+    float ang = acosf(x / len);
     if (y < 0.0f) {
         ang = -ang;
     }
@@ -742,7 +742,7 @@ extern "C" float func_002180E4(float *outLen, float x, float y)
         return 0.0f;
     }
 
-    float ang = func_0026CAD0(x / len);
+    float ang = acosf(x / len);
     if (y < 0.0f) {
         ang = -ang;
     }

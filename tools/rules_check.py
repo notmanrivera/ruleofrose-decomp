@@ -490,7 +490,8 @@ def _file_decls(path):
 
 
 def tree_files():
-    return sorted(SRC.rglob("*.cpp")) + sorted(SRC.rglob("*.h")) + sorted(INCLUDE.rglob("*.h"))
+    third = SRC / "third_party"      # newlib, as published: not ours to type
+    return sorted(SRC.rglob("*.cpp")) + sorted(p for p in [*SRC.rglob("*.h"), *INCLUDE.rglob("*.h")] if third not in p.parents)
 
 
 _TREE = [None, None]     # (signature, {key: [Decl]})

@@ -391,7 +391,7 @@ int MrtOutAtk::exec()
                 }
                 float myPos[4];
                 func_001D890C((ACHRstat *)self->m_objStat, myPos);
-                float ang = func_0026CB00(self->m_unk40[0] - myPos[0], self->m_unk40[2] - myPos[2]);
+                float ang = atan2f(self->m_unk40[0] - myPos[0], self->m_unk40[2] - myPos[2]);
                 float myRot[4];
                 func_001D8964((ACHRstat *)self->m_objStat, myRot);
                 ang -= myRot[1];

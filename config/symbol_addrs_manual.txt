@@ -2084,3 +2084,29 @@ exec__7TskTestiiPv = 0x001E7ED0; // type:func size:0x8
 exec__9TskLoggeriiPv = 0x001E7F18; // type:func size:0x10
 // name: constructor of GamMan (sets _vt$6GamMan); called by the static init in unk/002039A4
 __6GamMan = 0x001C05C0; // type:func size:0x6CC
+// name: newlib 1.10.0 (src/third_party/newlib): the relocations of its objects,
+// which have the game's bytes, give these addresses
+_exit = 0x00100248; // type:func
+_write_r = 0x0027D710; // type:func
+_close_r = 0x0027D880; // type:func
+_sbrk_r = 0x00279720; // type:func
+_kill_r = 0x00279A60; // type:func
+_getpid_r = 0x00279AC0; // type:func
+_read_r = 0x00280988; // type:func
+_fstat_r = 0x00280B28; // type:func
+abort = 0x002781D0; // type:func
+atof = 0x00278288; // type:func
+__errno = 0x00278398; // type:func
+acosf = 0x0026CAD0; // type:func
+atan2f = 0x0026CB00; // type:func
+fmodf = 0x0026CB18; // type:func
+powf = 0x0026CB30; // type:func
+_impure_ptr = 0x002DFCE0;
+errno = 0x003080B8;
+__malloc_av_ = 0x002DFCE8;
+__malloc_trim_threshold = 0x002E00F0;
+__malloc_top_pad = 0x002E00F8;
+__malloc_sbrk_base = 0x002E0100;
+__malloc_current_mallinfo = 0x002E0118;
+__mprec_tens = 0x00307E50;
+__mprec_bigtens = 0x00307F18;

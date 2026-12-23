@@ -104,7 +104,7 @@ extern "C" int func_00154E20(GrgOutDisappear *);
 extern "C" short func_0015558C(GrgOutWalk *);
 extern "C" int func_00166F50(EmyOut *, int, float);
 extern "C" void func_001DA740(ACHRstat *, int, void *);
-extern "C" float func_0026CB00(float, float);
+extern "C" float atan2f(float, float);
 
 extern MagScene D_006FBD80;
 extern GamTaskMan D_007A3D80;
@@ -746,7 +746,7 @@ int GrgOutWalk::exec()
         if (GrgMoveDone(self) != 0) {
             func_001DB71C(D_007812C0.getObjStat(self->m_unk3C), target);
             func_001D890C((ObjStat *)self->m_objStat, pos);
-            float yaw = func_0026CB00(target[0] - pos[0], target[2] - pos[2]);
+            float yaw = atan2f(target[0] - pos[0], target[2] - pos[2]);
             rot[1] = D_006FBD80.getActor(func_001CBE38(&D_007812C0, self->m_id))->func_0010A650();
             float diff = GrgWrapAngle(yaw - rot[1]);
             int dir = (diff < 0.0f) ? 3 : 4;

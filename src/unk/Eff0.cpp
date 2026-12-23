@@ -46,7 +46,7 @@ struct EffBg1MatItem {
 };
 extern "C" int strcasecmp(const char *, const char *);
 extern "C" void func_00139568(MagScene *, const char *, const char *);
-extern "C" float func_0026CB30(float, float);
+extern "C" float powf(float, float);
 struct Model_E9F4 {
     unsigned char m_pad00[0x40];        // +0x00
     EffVec3 m_pos;                      // +0x40
@@ -309,7 +309,7 @@ extern "C" void func_0016AE00(EffVec3 *arg0, float dist)
         arg0->y *= fog->m_color[1];
         arg0->z *= fog->m_color[2];
     } else {
-        float p = func_0026CB30((dist - near) / (far - near), 2.0f);
+        float p = powf((dist - near) / (far - near), 2.0f);
         float t = fog->m_min + (fog->m_max - fog->m_min) * p;
         arg0->x *= (fog->m_color[0] - 1.0f) * t + 1.0f;
         arg0->y *= (fog->m_color[1] - 1.0f) * t + 1.0f;

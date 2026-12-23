@@ -298,7 +298,7 @@ extern "C" int func_00169B0C(const float *arg0, const float *arg1, float fparg0)
 
 #define ABS_F(x) ((x) < 0.0f ? -(x) : (x))
 #include "unk/00106658.h"
-extern "C" float func_0026CB00(float, float);
+extern "C" float atan2f(float, float);
 static inline float wrap_angle(float a)
 {
     if (a < -3.14159265358979323846) {
@@ -356,7 +356,7 @@ extern "C" int func_00169BAC(float farg0, float farg1, int arg2, unsigned int ar
             float sz = pPos2->z;
             register float dx PS2_REG("$f12") = tx - sx;
             register float dz PS2_REG("$f13") = tz - sz;
-            yaw = func_0026CB00(dx, dz);
+            yaw = atan2f(dx, dz);
             rot = getSceneActor(scene, func_001CBE38(&D_007812C0, id))->func_0010A650();
             ang = ABS_F(wrap_angle(yaw - rot));
             if (ang < farg1) {

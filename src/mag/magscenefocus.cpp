@@ -9,7 +9,7 @@
 #include "dog/doglightpool.h"
 int i3dCallLocked(void *, void *, void *, void *, void *);
 extern BedMemory D_006E9800;
-extern "C" float func_0026CAD0(float);
+extern "C" float acosf(float);
 static inline float calcAngleSpeed(float ang, float crossY, float dur)
 {
     float denom = dur * 30.0f;
@@ -31,7 +31,7 @@ extern "C" int func_001419D8(MagScene *, char *);
 extern "C" char *strlwr(char *);
 extern "C" int strcmp(const char *, const char *);
 extern "C" int atoi(const char *);
-extern "C" double func_00278288(const char *);
+extern "C" double atof(const char *);
 // Translated mechanically from m2c drafts: only what matches byte for byte.
 
 extern "C" void func_00140390(MagScene *arg0, MagSceneFocusAnimInfo *arg1, void *arg2)
@@ -74,7 +74,7 @@ extern "C" void func_00140390(MagScene *arg0, MagSceneFocusAnimInfo *arg1, void 
         func_002375D8(v0, arg1->m_mat[i][1]);
         func_002375D8(v1, modelMat[i][1]);
         func_00237560(cross, v0, v1);
-        arg1->m_speed[i] = calcAngleSpeed(func_0026CAD0(func_00237580(v0, v1)), cross[1], dur);
+        arg1->m_speed[i] = calcAngleSpeed(acosf(func_00237580(v0, v1)), cross[1], dur);
     }
     D_006E9800.free(buf);
 }
@@ -533,9 +533,9 @@ extern "C" int func_001419D8(MagScene *arg0, char *arg1)
             ror_assert("mag/magscenefocus.cpp", 0x395, "num>=(2+3)");
         }
         p += strlen(p) + 1;
-        f0 = (float)func_00278288(p);
+        f0 = (float)atof(p);
         p += strlen(p) + 1;
-        f1 = (float)func_00278288(p);
+        f1 = (float)atof(p);
         p += strlen(p) + 1;
         val = atoi(p);
         arg0->m_focus.m_strength = func_00140E60(arg0, &arg0->m_focus.m_lerpStrength,
@@ -547,9 +547,9 @@ extern "C" int func_001419D8(MagScene *arg0, char *arg1)
         p += strlen(p) + 1;
         val = func_00141770(p);
         p += strlen(p) + 1;
-        f0 = (float)func_00278288(p);
+        f0 = (float)atof(p);
         p += strlen(p) + 1;
-        f1 = (float)func_00278288(p);
+        f1 = (float)atof(p);
         p += strlen(p) + 1;
         int frames = atoi(p);
         func_00140D94(arg0, val, f0, f1, frames);
@@ -558,7 +558,7 @@ extern "C" int func_001419D8(MagScene *arg0, char *arg1)
             ror_assert("mag/magscenefocus.cpp", 0x3A6, "num>=(2+2)");
         }
         p += strlen(p) + 1;
-        f0 = (float)func_00278288(p);
+        f0 = (float)atof(p);
         p += strlen(p) + 1;
         int frames = atoi(p);
         arg0->m_focus.m_strength = func_00140E60(arg0, &arg0->m_focus.m_lerpStrength,
@@ -570,7 +570,7 @@ extern "C" int func_001419D8(MagScene *arg0, char *arg1)
         p += strlen(p) + 1;
         val = func_00141770(p);
         p += strlen(p) + 1;
-        f0 = (float)func_00278288(p);
+        f0 = (float)atof(p);
         p += strlen(p) + 1;
         int frames = atoi(p);
         func_00140D94(arg0, val, -1.0f, f0, frames);

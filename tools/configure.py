@@ -59,8 +59,22 @@ FILE_TOOLCHAIN = {
 }
 
 
+# The SDK's libc and libm are newlib 1.10.0 (src/third_party/newlib/README.md),
+# C at -O2. src/sdk/libc/exit.cpp and the like only #include the original file.
+# The two _FLT_ macros are newlib's own options for the EE's FPU, which has no
+# infinities, NaNs or denormals (sf_sin, sf_floor and ef_sqrt match only so).
+# MISSING_SYSCALL_NAMES (also newlib's): _sbrk_r calls sbrk, not _sbrk, as the
+# SDK's libkernl names it.
+NEWLIB = "third_party/newlib"
+NEWLIB_DIRS = ("sdk/libc/", "sdk/libm/")
+NEWLIB_FLAGS = ("-O2 -g -G0 -fno-builtin -D_FLT_LARGEST_EXPONENT_IS_NORMAL -D_FLT_NO_DENORMALS -DMISSING_SYSCALL_NAMES -x c -I. -I../include "
+                f"-I{NEWLIB}/gcc -I{NEWLIB}/libc/include -I{NEWLIB}/libm/common -Wa,-I..")
+
+
 def toolchain(name):
     """(compiler id, flags) for a file as in config/splits.tsv."""
+    if name.startswith(NEWLIB_DIRS):
+        return COMPILER, NEWLIB_FLAGS
     return FILE_TOOLCHAIN.get(name, (COMPILER, CFLAGS))
 
 
@@ -103,8 +117,10 @@ ASFLAGS = "-EL -march=r5900 -mabi=eabi -G0 -no-pad-sections -Iinclude"
 # earlier chunk's bytes. .sbss is a single asm file at 0x308000; 8 matches
 # the 8-byte type_info objects (__ti*) it holds, which C++ objects declare
 # as COMMON with that alignment.
+# The SDK's linker script starts .gcc_except_table at a multiple of 128
+# (0x307F80, after .rodata ends at 0x307F70).
 ASM_ALIGN = {".text": 4, ".rodata": 4, ".data": 4, ".bss": 4, ".sbss": 8, ".ctors": 4,
-             ".dtors": 4, ".eh_frame": 4, ".gcc_except_table": 4}
+             ".dtors": 4, ".eh_frame": 4, ".gcc_except_table": 128}
 
 
 def chunk_align(addr):
@@ -514,8 +530,10 @@ def write_ninja():
         n.variable("realign", realign())
         n.rule("as", "mips-linux-gnu-as $asflags -o $out $in && mips-linux-gnu-objcopy $realign $out",
                description="AS $in")
-        chunk_start = {}
+        chunk_start, lib_text = {}, {}
         for text, ro, da, bs, name, _ in load_splits():
+            if name.startswith("sdk/"):  # -O2: .text aligned to 8, the hand-written .S to 4
+                lib_text[f"asm/{name}.s"] = text
             for sec, addr in ((".rodata", ro), (".data", da), (".bss", bs)):
                 if addr is not None:
                     chunk_start[f"asm/data/{name}{sec}.s"] = (sec, addr)
@@ -540,6 +558,8 @@ def write_ninja():
             rel = p.relative_to(ROOT)
             o = f"build/{rel.with_suffix('.o')}"  # the splat linker script's naming
             chunk = chunk_start.get(str(rel))
+            if chunk is None and str(rel) in lib_text:
+                chunk = (".text", lib_text[str(rel)])
             n.build(o, "as", str(rel),
                     variables={"realign": realign({chunk[0]: chunk_align(chunk[1])})} if chunk else None)
             objs.append(o)

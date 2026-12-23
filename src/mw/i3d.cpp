@@ -99,7 +99,7 @@ extern struct I3dPacketList *(*const D_003031F0[])(struct I3dPacketList *, int, 
 extern int func_00237CC8(void);
 extern int func_00224798(I3dDraw *);
 #ifdef TARGET_PS2
-extern struct _reent *D_002DFCE0;
+extern struct _reent *_impure_ptr;
 #endif
 extern void func_00237438(I3dVector, const I3dVector, const I3dVector);
 extern void func_002373D8(I3dVector, const I3dVector, const I3dVector);
@@ -10238,7 +10238,7 @@ INCLUDE_ASM("asm/nonmatchings/mw/i3d", func_00230660);
 INCLUDE_ASM("asm/nonmatchings/mw/i3d", func_00230688);
 
 extern void func_00237480(I3dVector, const I3dVector, const I3dVector, float);
-extern float func_0026CAD0(float);
+extern float acosf(float);
 
 void func_00230998(I3dVector theOut, const I3dVector theFirst, const I3dVector theSecond,
                     float theWeight)
@@ -10249,7 +10249,7 @@ void func_00230998(I3dVector theOut, const I3dVector theFirst, const I3dVector t
         func_00237480(theOut, theFirst, theSecond, theWeight);
     } else {
         I3dVector weighted[2] ALIGNED(16);
-        float angle = func_0026CAD0(dot);
+        float angle = acosf(dot);
         float scale = 1.0f / __builtin_sinf(angle);
         float firstWeight = __builtin_sinf(angle * theWeight) * scale;
         float secondWeight = __builtin_sinf(angle * (1.0f - theWeight)) * scale;
@@ -11883,7 +11883,7 @@ int func_00237C68(const char *theFormat, ...)
     va_end(args);
     printf(message);
 #ifdef TARGET_PS2
-    fflush(D_002DFCE0->_stdout);
+    fflush(_impure_ptr->_stdout);
 #else
     fflush(stdout);
 #endif

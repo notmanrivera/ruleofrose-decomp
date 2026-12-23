@@ -66,7 +66,7 @@ extern "C" int func_00104394(int, int, int);
 extern "C" int func_00118FEC__9MagSystem(void *sys);
 extern "C" int func_001442D4();
 extern "C" void func_0016913C(EmyOut *);
-extern "C" float func_0026CB00(float, float);
+extern "C" float atan2f(float, float);
 
 extern "C" void func_00165010(EmyMain *self)
 {
@@ -282,7 +282,7 @@ extern "C" int func_00165794(EmyMain *self)
         func_00165280(self, selfPos);
         self->m_stareDelay--;
         if (self->m_stareDelay < 0 && func_00169A98(selfPos, targetPos, 300.0f) != 0) {
-            float yaw = func_0026CB00(selfPos[0] - targetPos[0], selfPos[2] - targetPos[2]);
+            float yaw = atan2f(selfPos[0] - targetPos[0], selfPos[2] - targetPos[2]);
             targetRot[1] = D_006FE6A0[D_007A3354->m_chrID].func_0010A650();
             float diff = yaw - targetRot[1];
             if (ABS_F(wrap_angle(diff)) < 3.14159265358979323846 / 4.0) {
@@ -316,7 +316,7 @@ extern "C" int func_00165AA8(EmyMain *self)
     if ((unsigned int)(sys->func_00118FEC() - 6) < 3U) {
         func_0016A6B4(targetPos);
         func_00165280(self, selfPos);
-        float diff = func_0026CB00(targetPos[0] - selfPos[0], targetPos[2] - selfPos[2]) -
+        float diff = atan2f(targetPos[0] - selfPos[0], targetPos[2] - selfPos[2]) -
                      sys->m_scene.m_actor[func_001CBE38(&D_007812C0, (unsigned int)self->m_id)].func_0010A650();
         if (ABS_F(wrap_angle(diff)) < 3.14159265358979323846 / 8.0) {
             return 1;
@@ -346,7 +346,7 @@ extern "C" int func_00165D7C(EmyMain *self)
     if (sys->func_00118FEC() == 7) {
         func_00165280(self, selfPos);
         func_0016A6B4(targetPos);
-        float diff = func_0026CB00(targetPos[0] - selfPos[0], targetPos[2] - selfPos[2]) -
+        float diff = atan2f(targetPos[0] - selfPos[0], targetPos[2] - selfPos[2]) -
                      sys->m_scene.m_actor[func_001CBE38(&D_007812C0, (unsigned int)self->m_id)].func_0010A650();
         if (ABS_F(wrap_angle(diff)) > 0.0) {
             return 1;

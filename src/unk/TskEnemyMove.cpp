@@ -440,7 +440,7 @@ extern "C" void func_002019D0(TskEnemyMove *arg0)
             next[1] = cell->m_center[1];
             next[2] = cell->m_center[2];
         }
-        float yaw = func_0026CB00(next[0] - prev[0], next[2] - prev[2]);
+        float yaw = atan2f(next[0] - prev[0], next[2] - prev[2]);
         if (i == 0) {
             count = 0;
         } else {
@@ -588,7 +588,7 @@ extern "C" int func_00202234(TskEnemyMove *arg0, float *arg1)
 
     if (func_001D5A0C(&D_007812C0, arg1, arg0->m_oid, 0, 0, info) != 0) {
         func_0016A594(info[4], pos);
-        yaw = func_0026CB00(pos[0] - arg1[0], pos[2] - arg1[2]) - arg0->m_actor->func_0010A650();
+        yaw = atan2f(pos[0] - arg1[0], pos[2] - arg1[2]) - arg0->m_actor->func_0010A650();
         if (yaw < -3.14159265358979323846) {
             yaw += 2.0 * 3.14159265358979323846;
         }

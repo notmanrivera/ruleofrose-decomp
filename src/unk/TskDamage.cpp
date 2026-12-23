@@ -45,7 +45,7 @@ extern "C" float func_00217F10(float, float);
 extern "C" int func_0010423C(int, int);
 extern "C" int func_0010426C(int, int, int);
 extern "C" int func_00104438(int, int, int, int);
-extern "C" float func_0026CB00(float, float);
+extern "C" float atan2f(float, float);
 extern "C" void func_001F184C(TskFrameFunc *, int, void *, int);
 extern "C" const int D_002FEEA0[];
 
@@ -100,7 +100,7 @@ extern "C" void func_001F9E58(TskDamage *self, int theOid, void *theArg1, int *t
     part = 0;
     func_001D05F4(&D_007812C0, (unsigned int)theArg1, from);
     func_001D890C(self->m_obj, pos);
-    float ang = func_0026CB00(pos[0] - from[0], pos[2] - from[2]);
+    float ang = atan2f(pos[0] - from[0], pos[2] - from[2]);
     if (ABS(wrapPi(rot[1] - ang)) < 3.14159265358979323846 / 2) {
         part = 1;
         func_00163C50(&D_007B2140, self->m_oid);
@@ -638,7 +638,7 @@ extern "C" void func_001FB084(unsigned int theAttacker, int theHit)
     from.f[1] = actor->m_pos.m_y;
     from.f[2] = actor->m_pos.m_z;
     vu0CopyVector(to.f, D_007812C0.m_pcPos);
-    float dir = func_0026CB00(from.f[0] - to.f[0], from.f[2] - to.f[2]);
+    float dir = atan2f(from.f[0] - to.f[0], from.f[2] - to.f[2]);
     func_001D0758(&D_007812C0, getPCOid(&D_007812C0), &yaw);
     int react = !pc->checkFlg(0x800);
     if (hp > damage) {

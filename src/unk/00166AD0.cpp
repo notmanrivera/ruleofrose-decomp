@@ -30,7 +30,7 @@ extern char D_002F1C10[],D_002F1C18[];
 extern "C" void func_001D8A8C(ObjStat *, float *);
 #include "sdk/libvu0.h"
 #include "game/gamoid.h"
-extern "C" float func_0026CB00(float,float);
+extern "C" float atan2f(float,float);
 extern "C" float func_0010A650__8DogActor(void *);
 inline DogActor *cActor(int n) { MagScene *s = &D_006FBD80; return &s->m_actor[n]; }
 inline float *cGetBone(const char *name,float *mat,DogActor *actor) {
@@ -286,7 +286,7 @@ extern "C" int func_001672E8(EmyOut *theOut, float fparg0, unsigned int arg1)
     pos2[0] = mat[3][0];
     pos2[1] = mat[3][1];
     pos2[2] = mat[3][2];
-    float yaw = func_0026CB00(pos1[0] - pos2[0], pos1[2] - pos2[2]);
+    float yaw = atan2f(pos1[0] - pos2[0], pos1[2] - pos2[2]);
     float rot = func_0010A650__8DogActor(D_006FBD80.getActor(func_001CBE38(&D_007812C0, arg0->m_oid)));
     float angle = ABS_F(wrap_angle(yaw - rot));
     if (angle < fparg0) {
@@ -385,7 +385,7 @@ extern "C" int func_00167A64(EmyOut *theOut, float *arg1, float *arg2)
     cCopy(pos,cGetBone(D_002F19E0,mat,cActor(func_001CBE38(&D_007812C0,arg0->m_targetOid))));
     func_00166B74(theOut,origin);
     sceVu0SubVector(arg1,pos,origin);
-    float angle=func_0026CB00(arg1[0],arg1[2]);
+    float angle=atan2f(arg1[0],arg1[2]);
     float yaw=func_0010A650__8DogActor(cActor(func_001CBE38(&D_007812C0,arg0->m_oid)));
     angle=angle-yaw;
     mat[1]=yaw;
@@ -462,7 +462,7 @@ extern "C" float func_00167E38(EmyOut *rawArg0)
         break;
     }
     func_00166B74(rawArg0, selfPos);
-    float yaw = func_0026CB00(selfPos[0] - targetPos[0], selfPos[2] - targetPos[2]);
+    float yaw = atan2f(selfPos[0] - targetPos[0], selfPos[2] - targetPos[2]);
     rot[1] = func_0010A650__8DogActor(&D_006FE6A0[func_001CBE38(&D_007812C0, arg0->m_targetOid) & 0xFFFF]);
     return ABS_F(wrap_angle(yaw - rot[1]));
 }

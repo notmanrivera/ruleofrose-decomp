@@ -12,7 +12,7 @@
 #include "mag/magsystem.h"
 
 extern "C" int func_0010423C(int, int);
-extern "C" float func_0026CB00(float, float);
+extern "C" float atan2f(float, float);
 
 struct BdlPos {
     unsigned long long xy;
@@ -100,7 +100,7 @@ int BdlOutAtk::exec()
         func_00166B74(self, pos);
         func_00166C8C(self, target);
         int hit = 0;
-        float ang = func_0026CB00(target[0] - pos[0], target[2] - pos[2]);
+        float ang = atan2f(target[0] - pos[0], target[2] - pos[2]);
         switch (self->m_unk3C) {
         case 2:
             if (ang > -BDL_PI / 8.0 && ang < 5.0 * BDL_PI / 8.0) {
@@ -158,7 +158,7 @@ int BdlOutAtk::exec()
         func_00166B74(self, pos);
         func_00166C8C(self, target);
         int hit = 0;
-        float ang = func_0026CB00(target[0] - pos[0], target[2] - pos[2]);
+        float ang = atan2f(target[0] - pos[0], target[2] - pos[2]);
         switch (self->m_unk3C) {
         case 2:
             if (ang > -BDL_PI / 8.0 && ang < 5.0 * BDL_PI / 8.0) {

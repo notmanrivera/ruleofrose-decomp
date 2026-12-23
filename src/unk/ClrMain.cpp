@@ -158,7 +158,7 @@ extern "C" int func_00150804(ClrOutAtk *, unsigned int);
 extern "C" int func_00150A1C(ClrOutAtk *, int);
 extern "C" int func_00166F50(EmyOut *, int, float);
 extern "C" void func_001D8A8C(ObjStat *, float *);   // game/gamtrg.cpp
-extern "C" float func_0026CB00(float, float);
+extern "C" float atan2f(float, float);
 
 extern "C" int func_0014E2EC(ClrMain *self);
 extern "C" int func_0014E300(ClrMain *self);
@@ -875,7 +875,7 @@ extern "C" int func_0014F23C(ClrOutMove *self, int)
 
     func_001D890C(D_007A3350, targetPos);
     func_001D890C((ObjStat *)self->m_objStat, selfPos);
-    yaw = func_0026CB00(targetPos[0] - selfPos[0], targetPos[2] - selfPos[2]);
+    yaw = atan2f(targetPos[0] - selfPos[0], targetPos[2] - selfPos[2]);
     func_001D8964((ObjStat *)self->m_objStat, rot);
     yaw -= rot[1];
     if ((double)yaw < -3.14159265358979323846) {
@@ -1370,7 +1370,7 @@ extern "C" int func_001506A0(ClrOutAtk *self)
     actor = (char *)&D_006FE6A0[func_001CBE38(&D_007812C0, self->m_id)];
     func_00166B74(self, selfPos);
     func_0016A6B4(targetPos);
-    yaw = func_0026CB00(targetPos[0] - selfPos[0], targetPos[2] - selfPos[2]);
+    yaw = atan2f(targetPos[0] - selfPos[0], targetPos[2] - selfPos[2]);
     yaw -= func_0010A650__8DogActor(actor);
     if ((double)yaw < -3.14159265358979323846) {
         yaw = (float)((double)yaw + 6.28318530717958647692);

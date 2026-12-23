@@ -88,7 +88,7 @@ int func_00166F50(EmyOut *, int, float);
 
 void func_001F0434(void *, unsigned int, int, int, float, float, float, int, int);
 int func_001F5350(unsigned int, unsigned int, float);
-float func_0026CB00(float, float);
+float atan2f(float, float);
 
 }
 

@@ -116,7 +116,7 @@ extern "C" void func_0017653C(EffLight3 *);
 int effRand();                        // unk/Eff0.cpp
 extern "C" int func_00176CC8(EffMan *, Eff0Arg *);
 void effApplyAmbient(float *);        // unk/Eff0.cpp
-extern "C" float func_0026CB30(float, float);
+extern "C" float powf(float, float);
 extern const EffVec4A8 D_002F2760;
 extern const EffVec4A8 D_002F2770;
 extern "C" const EffVec4A8 D_002F27E0;
@@ -1057,7 +1057,7 @@ extern "C" unsigned long long *renderMain__9EffLight2PQ24Eff011RENDERPARAMPC20ta
     vec = *(EffVec4A8 *)&self->m_color;
     float alpha = ((float)(((unsigned int)self->m_frame >> 2) & 1) * 0.024999998975545168f + 0.5f) * self->m_alpha;
     if (!(self->m_dist <= self->m_unk64)) {
-        alpha *= 1.0f - func_0026CB30((self->m_dist - self->m_unk64) / (self->m_unk68 - self->m_unk64), 2.0f);
+        alpha *= 1.0f - powf((self->m_dist - self->m_unk64) / (self->m_unk68 - self->m_unk64), 2.0f);
     }
     vec.w = alpha;
     if (self->m_flags & 0x8000) {

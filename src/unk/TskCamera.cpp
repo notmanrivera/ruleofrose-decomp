@@ -95,7 +95,7 @@ struct TskCameraParam1 {
 };
 
 extern "C" void func_001C7210(GamMan *, unsigned int, unsigned short, int);
-extern "C" float func_0026CB00(float, float);
+extern "C" float atan2f(float, float);
 
 extern "C" void func_001FBD2C(TskCamera *, void *arg1)
 {
@@ -116,11 +116,11 @@ extern "C" void func_001FBD2C(TskCamera *, void *arg1)
     func_001D05F4(&D_007812C0, oid1, v4);
     sceVu0SubVector(v0, v4, v3);
     func_001D06B8(&D_007812C0, oid0, v7);
-    v7[1] = func_0026CB00(v0[0], v0[2]);
+    v7[1] = atan2f(v0[0], v0[2]);
     func_001CFE78(&D_007812C0, oid0, v7);
     if (flag != 0) {
         func_001D06B8(&D_007812C0, oid1, v7);
-        v7[1] = func_0026CB00(v0[0], v0[2]) + 3.1415918f;
+        v7[1] = atan2f(v0[0], v0[2]) + 3.1415918f;
         func_001CFE78(&D_007812C0, oid1, v7);
     }
     memset(v7, 0, sizeof(v7));
@@ -160,7 +160,7 @@ extern "C" void func_001FBD2C(TskCamera *, void *arg1)
 
     DogEntityEx *sound = (DogEntityEx *)D_006FBD80.getCamera();
     sound->setPos(v8);
-    v7[1] = func_0026CB00(v2[0], v2[2]);
+    v7[1] = atan2f(v2[0], v2[2]);
     sound->setRot(v7);
 }
 

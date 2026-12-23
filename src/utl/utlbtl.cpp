@@ -32,7 +32,7 @@ int func_00234DC0(float *target, float *origin, float *q);
 int func_00234ED0(float *origin, float *target, float *v);
 int func_00234D40(float *origin, float *target);
 void sceVu0SubVector(float *dst, float *a, float *b);
-float func_0026CAD0(float x);
+float acosf(float x);
 }
 
 extern unsigned int D_00308484;     // the random number state
@@ -293,7 +293,7 @@ extern "C" int func_001046B4(UtlHitCone *theHitCheck)
     case 3: {
         if (dist > 500.0f) break;
         if (dot <= 0.0f) break;
-        float a = func_0026CAD0(dot);
+        float a = acosf(dot);
         int r = func_0010426C(-10000, 10000, 4);
         float t = (float)r / 100.0f;
         t = t * 3.14159265f / 180.0f;
@@ -314,7 +314,7 @@ extern "C" int func_001046B4(UtlHitCone *theHitCheck)
     case 2: {
         if (theHitCheck->m_size + (float)theHitCheck->m_range < dist) break;
         if (dot <= 0.0f) break;
-        float a = func_0026CAD0(dot);
+        float a = acosf(dot);
         if (dist * tanf(a) <= theHitCheck->m_size) ret = 1;
         break;
     }
@@ -338,7 +338,7 @@ extern "C" int func_00104970(UtlHitCone *theHitCheck)
     case 0x100: {
         if (dist > 250.0f) break;
         if (dot <= 0.0f) break;
-        float a = func_0026CAD0(dot);
+        float a = acosf(dot);
         if (dist * tanf(a) <= theHitCheck->m_size) ret = 1;
         break;
     }
@@ -367,7 +367,7 @@ extern "C" int func_00104AD0(UtlHitCone *theHitCheck)
     case 6: {
         if (dist > 200.0f && dist < 100.0f) break;
         if (dot <= 0.0f) break;
-        float a = func_0026CAD0(dot);
+        float a = acosf(dot);
         if (dist * tanf(a) <= theHitCheck->m_size) ret = 1;
         break;
     }
@@ -411,7 +411,7 @@ extern "C" int func_00104C44(UtlHitCone *theHitCheck)
         if ((float)theHitCheck->m_range < dist) break;
     cone: {
         if (dot <= 0.0f) break;
-        float a = func_0026CAD0(dot);
+        float a = acosf(dot);
         if (dist * tanf(a) <= theHitCheck->m_size) ret = 1;
         break;
     }
