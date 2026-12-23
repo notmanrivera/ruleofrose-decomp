@@ -3066,7 +3066,6 @@ extern "C" int func_001C9198(GamMan *self, GamItemStock theItem)
 }
 
 // NON_MATCHING: 28/105 differ, 28 edits
-#ifdef NON_MATCHING
 // Removes the stock entry of an item by its object id. 1 when it was there.
 extern "C" int func_001C9334(GamMan *self, int theOID)
 {
@@ -3091,9 +3090,6 @@ extern "C" int func_001C9334(GamMan *self, int theOID)
     }
     return 0;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/gamman", func_001C9334);
-#endif
 
 // Takes an item out of the stock by uid: one unit of a pile when theOne is
 // set and its record allows piling, else the whole entry (every entry with
