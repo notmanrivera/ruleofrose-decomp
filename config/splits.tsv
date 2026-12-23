@@ -327,7 +327,7 @@ text	rodata	data	bss	file	confidence
 0027935C	-	-	-	sdk/libc/memcpy	manual
 0027940C	-	-	-	sdk/libc/memmove	manual
 00279510	-	-	-	sdk/libc/memset	manual
-002795D0	-	002E0118	-	sdk/libc/mlock	manual
+002795D0	-	002E0140	-	sdk/libc/mlock	manual
 002796A0	-	-	-	sdk/libc/rand	manual
 00279720	-	-	-	sdk/libc/sbrkr	manual
 00279778	-	-	-	sdk/libc/signal	manual
