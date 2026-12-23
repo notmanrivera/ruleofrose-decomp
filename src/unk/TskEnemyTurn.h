@@ -41,4 +41,18 @@ public:
     virtual ~TskEnemyTurn();
 };
 
+// What a turn is started with.
+struct TskEnemyTurnParam {
+    int m_oid;                          // +0x00
+    int m_targetOid;                    // +0x04
+    int *m_donePtr;                     // +0x08
+    int m_sndType;                      // +0x0C
+    float m_speed;                      // +0x10
+    float m_stopAngle;                  // +0x14
+};
+STATIC_ASSERT(sizeof(TskEnemyTurnParam) == 0x18, TskEnemyTurnParam_size);
+
+// Starts a turn.
+extern "C" void func_0020350C(TskEnemyTurn *theTask, TskEnemyTurnParam *theParam);
+
 #endif

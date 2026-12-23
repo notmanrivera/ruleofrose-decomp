@@ -9,6 +9,7 @@
 #ifndef UNK_TSKENEMYMOVE_H
 #define UNK_TSKENEMYMOVE_H
 
+#include "unk/TskEnemyMoveParam.h"
 #include "ror.h"
 
 #ifdef TARGET_PS2
@@ -30,33 +31,6 @@
 #include "unk/TskMsgMan.h"
 #include "unk/TskEnemyMoveClass.h"
 #include "snd/rxmpeg.h"
-
-struct TskEnemyMoveParam {
-    unsigned int m_oid;                 // +0x00
-    int *m_donePtr;                     // +0x04
-    int m_unk08;                        // +0x08
-    float m_speedScale;                 // +0x0C
-    float m_walkSpeed;                  // +0x10
-    float m_unk14;                      // +0x14
-    float m_unk18;                      // +0x18
-    float m_unk1C;                      // +0x1C
-    int m_moveMode;                     // +0x20
-    int m_unk24;                        // +0x24
-    int m_targetOid;                    // +0x28
-    float m_unk2C;                      // +0x2C
-    float m_unk30;                      // +0x30
-    float m_unk34;                      // +0x34
-    float m_unk38;                      // +0x38
-    float m_stopAngle;                  // +0x3C
-    int m_unk40;                        // +0x40
-    int m_unk44;                        // +0x44
-    int m_unk48;                        // +0x48
-    int m_unk4C;                        // +0x4C
-    int m_unk50;                        // +0x50
-    int m_sndType;                      // +0x54
-    float m_unk58;                      // +0x58
-    float m_stopMargin;                 // +0x5C
-}; // size 0x60
 
 // Shared layout of the enemy attack/damage task callbacks (0x001FD424..0x002005B8).
 // Dispatched via TskAttack / TskDamage m_func PTMF slot (+0x04).
@@ -161,7 +135,6 @@ int func_0020014C(TskEnemyAct *);
 int func_002002CC(TskEnemyAct *);
 int func_00200444(TskEnemyAct *);
 int func_002005B8(TskEnemyAct *);
-void func_00200700(TskEnemyMove *, TskEnemyMoveParam *);
 int func_00200988(TskEnemyMove *, float *);
 int func_00200BC4(TskEnemyMove *);
 void func_00200D18(TskEnemyMove *, float *);

@@ -16,6 +16,8 @@ extern "C" int func_001C8DC8(GamMan *, unsigned int);
 extern "C" void func_001DA740(ACHRstat *, int, void *);
 #include "emy/emy.h"
 #include "unk/TskEnemyMoveClass.h"
+#include "unk/TskEnemyMoveParam.h"
+#include "unk/TskEnemyTurn.h"
 #include "snd/sndman.h"
 #include "unk/001D1BEC.h"
 // The system's scene, through MagSystem (the game adds 0x12540 to the system).
@@ -152,192 +154,106 @@ extern "C" void func_00166EB4(EmyOut *theOut, int arg1)
     func_00166DA4(theOut, arg1);
 }
 
-// NON_MATCHING: 37/99 differ, 1 reloc differs, 42 edits
-#ifdef NON_MATCHING
-struct Tbl1C90f { float unk0; float unk4; float unk8; int unkC; };
-struct Tbl1D80f { float unk0; float unk4; };
-struct Ret1669A4f { int a[4]; float f; };
-extern int X6F50_1D50[] asm("D_002F1D50");
-extern Tbl1D80f X6F50_1D80[] asm("D_002F1D80");
-extern Tbl1C90f X6F50_1C90[] asm("D_002F1C90");
-extern "C" Ret1669A4f *X6F50_func_001669A4(EmyMainView *) asm("func_001669A4");
-extern "C" void X6F50_func_00200700(void *, void *) asm("func_00200700");
-extern "C" void func_00166F50(EmyOut *theOut, int arg1, float fparg0)
-{
-    EmyOutView *arg0 = (EmyOutView *)theOut;
-    unsigned int sp0;
-    struct {
-        int unk00;
-        int unk04;
-        int unk08;
-        float unk0C;
-        float unk10;
-        float unk14;
-        float unk18;
-        float unk1C;
-        int unk20;
-        int unk24;
-        int unk28;
-        float unk2C;
-        float unk30;
-        float unk34;
-        float unk38;
-        float unk3C;
-        int unk40;
-        int unk44;
-        int unk48;
-        int unk4C;
-        int unk50;
-        int unk54;
-        float unk58;
-        float unk5C;
-    } sp;
+struct MvSpeed { float m_walk; float m_unk4; float m_stop; int m_unkC; };
+struct MvUnk { float m_unk0; float m_unk4; };
+struct MvSnd { int m_a[4]; float m_f; };
+extern int D_002F1D50[];
+extern MvSpeed D_002F1C90[];
+extern float D_002F1D80[][2];
 
-    EmyMainView *obj = arg0->m_owner;
-    int mode = obj->getType();
-    sp.unk24 = 0;
-    if (mode == 2) {
-        func_001DA228(arg0->m_achr, 0x67, &sp0);
-        if (sp0 != 0 && func_001CBEDC_int(&D_007812C0, sp0) == 0xA2E) {
-            sp.unk24 = 1;
+// NON_MATCHING: 6-8 edits, only the order of the float loads and stores
+#ifdef NON_MATCHING
+extern "C" void func_00166F50(EmyOut *theOut, int theTarget, float theMargin)
+{
+    unsigned int item;
+    TskEnemyMoveParam param;
+    int kind = ((EmyMainVCall *)theOut->m_owner)->getType();
+    param.m_unk24 = 0;
+    if (kind == 2) {
+        func_001DA228((ACHRstat *)theOut->m_objStat, 0x67, &item);
+        if (item != 0 && func_001CBEDC_int(&D_007812C0, item) == 0xA2E) {
+            param.m_unk24 = 1;
         }
     }
-    float f18 = X6F50_1D80[mode].unk0;
-    float f1c = X6F50_1D80[mode].unk4;
-    obj = arg0->m_owner;
-    sp.unk00 = arg0->m_oid;
-    sp.unk04 = (int)&arg0->m_unk24;
-    sp.unk08 = X6F50_1D50[mode];
-    sp.unk0C = obj->m_motSpeed;
-    sp.unk10 = X6F50_1C90[mode].unk0;
-    sp.unk14 = X6F50_1C90[mode].unk4;
-    sp.unk18 = f18;
-    sp.unk1C = f1c;
-    sp.unk3C = X6F50_1C90[mode].unk8;
-    sp.unk20 = obj->m_unk06;
-    sp.unk28 = arg1;
-    sp.unk5C = fparg0;
-    Ret1669A4f *ret = X6F50_func_001669A4(obj);
-    ACHRstat *stop = arg0->m_achr;
-    sp.unk44 = ret->a[0];
-    sp.unk48 = ret->a[1];
-    sp.unk4C = ret->a[2];
-    sp.unk50 = ret->a[3];
-    sp.unk58 = ret->f;
-    sp.unk54 = mode;
-    func_001DA07C(stop);
-    X6F50_func_00200700(arg0->m_owner->m_unk1F0, &sp);
+    param.m_oid = theOut->m_id;
+    param.m_donePtr = &theOut->m_moveResult;
+    param.m_unk08 = D_002F1D50[kind];
+    param.m_speedScale = theOut->m_owner->m_motSpeed;
+    param.m_walkSpeed = D_002F1C90[kind].m_walk;
+    param.m_unk14 = D_002F1C90[kind].m_unk4;
+    param.m_unk18 = D_002F1D80[kind][0];
+    param.m_unk1C = D_002F1D80[kind][1];
+    param.m_moveMode = theOut->m_owner->m_variant;
+    param.m_targetOid = theTarget;
+    param.m_stopAngle = D_002F1C90[kind].m_stop;
+    param.m_stopMargin = theMargin;
+    MvSnd *snd = (MvSnd *)func_001669A4(theOut->m_owner);
+    param.m_unk44 = snd->m_a[0];
+    param.m_unk48 = snd->m_a[1];
+    param.m_unk4C = snd->m_a[2];
+    param.m_unk50 = snd->m_a[3];
+    param.m_unk58 = snd->m_f;
+    param.m_sndType = kind;
+    func_001DA07C((ACHRstat *)theOut->m_objStat);
+    func_00200700(theOut->m_owner->m_moveTask, &param);
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/unk/00166AD0", func_00166F50);
 #endif
 
-// NON_MATCHING: 29/85 differ, 2 relocs differ, 27 edits
+// NON_MATCHING: 6-8 edits, only the order of the float loads and stores
 #ifdef NON_MATCHING
-struct Tbl1C90 { float unk0; int unk4; float unk8; int unkC; };
-struct Tbl1D80 { float unk0; float unk4; };
-struct Ret1669A4 { int a[4]; float f; };
-extern int D_002F1D50[];
-extern Tbl1D80 D_002F1D80[];
-extern Tbl1C90 D_002F1C90[];
-extern "C" Ret1669A4 *Xp_func_001669A4(EmyMainView *) asm("func_001669A4");
-extern "C" void Xvp_func_00200700(void *, void *) asm("func_00200700");
-extern "C" void func_001670DC(EmyOut *theOut, float *arg1, float fparg0)
+extern "C" void func_001670DC(EmyOut *theOut, float *thePos, float theMargin)
 {
-    EmyOutView *arg0 = (EmyOutView *)theOut;
-    struct {
-        int unk00;
-        int unk04;
-        int unk08;
-        float unk0C;
-        float unk10;
-        int unk14;
-        float unk18;
-        float unk1C;
-        int unk20;
-        int unk24;
-        int unk28;
-        float unk2C;
-        float unk30;
-        float unk34;
-        float unk38;
-        float unk3C;
-        int unk40;
-        int unk44;
-        int unk48;
-        int unk4C;
-        int unk50;
-        int unk54;
-        float unk58;
-        float unk5C;
-    } sp;
-
-    EmyMainView *obj = arg0->m_owner;
-    int mode = obj->getType();
-    sp.unk00 = arg0->m_oid;
-    sp.unk04 = (int)&arg0->m_unk24;
-    sp.unk08 = D_002F1D50[mode];
-    obj = arg0->m_owner;
-    float d18 = D_002F1D80[mode].unk0;
-    float d1c = D_002F1D80[mode].unk4;
-    sp.unk0C = obj->m_motSpeed;
-    sp.unk10 = D_002F1C90[mode].unk0;
-    sp.unk14 = 0;
-    sp.unk18 = d18;
-    sp.unk1C = d1c;
-    sp.unk20 = obj->m_unk06;
-    sp.unk5C = fparg0;
-    sp.unk2C = arg1[0];
-    sp.unk30 = arg1[1];
-    sp.unk34 = arg1[2];
-    sp.unk3C = D_002F1C90[mode].unk8;
-    sp.unk24 = 0;
-    sp.unk28 = 0;
-    Ret1669A4 *ret = Xp_func_001669A4(obj);
-    ACHRstat *stop = arg0->m_achr;
-    sp.unk44 = ret->a[0];
-    sp.unk48 = ret->a[1];
-    sp.unk4C = ret->a[2];
-    sp.unk50 = ret->a[3];
-    sp.unk54 = mode;
-    sp.unk58 = ret->f;
-    func_001DA07C(stop);
-    Xvp_func_00200700(arg0->m_owner->m_unk1F0, &sp);
+    TskEnemyMoveParam param;
+    int kind = ((EmyMainVCall *)theOut->m_owner)->getType();
+    param.m_oid = theOut->m_id;
+    param.m_donePtr = &theOut->m_moveResult;
+    param.m_unk08 = D_002F1D50[kind];
+    param.m_speedScale = theOut->m_owner->m_motSpeed;
+    param.m_walkSpeed = D_002F1C90[kind].m_walk;
+    param.m_unk14 = 0.0f;
+    param.m_unk18 = D_002F1D80[kind][0];
+    param.m_unk1C = D_002F1D80[kind][1];
+    param.m_moveMode = theOut->m_owner->m_variant;
+    param.m_unk24 = 0;
+    param.m_targetOid = 0;
+    param.m_unk2C = thePos[0];
+    param.m_unk30 = thePos[1];
+    param.m_unk34 = thePos[2];
+    param.m_stopAngle = D_002F1C90[kind].m_stop;
+    param.m_stopMargin = theMargin;
+    MvSnd *snd = (MvSnd *)func_001669A4(theOut->m_owner);
+    param.m_unk44 = snd->m_a[0];
+    param.m_unk48 = snd->m_a[1];
+    param.m_unk4C = snd->m_a[2];
+    param.m_unk50 = snd->m_a[3];
+    param.m_unk58 = snd->m_f;
+    param.m_sndType = kind;
+    func_001DA07C((ACHRstat *)theOut->m_objStat);
+    func_00200700(theOut->m_owner->m_moveTask, &param);
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/unk/00166AD0", func_001670DC);
 #endif
 
-// NON_MATCHING: one instruction short (size 0xB4, game 0xB8): the game copies
-// the object ID from $a0 to $v0 before storing it, we store $a0 directly.
-#ifdef NON_MATCHING
-extern "C" void Xvp_func_0020350C(void *, void *) asm("func_0020350C");
-extern "C" void func_00167230(EmyOut *theOut, int arg1, float fparg0)
-{
-    EmyOutView *arg0 = (EmyOutView *)theOut;
-    struct {
-        int unk0;
-        int unk4;
-        int unk8;
-        int unkC;
-        float unk10;
-        float unk14;
-    } sp;
+static inline int getPCOid(GamMan *g) { ACHRstat *pc = g->getPCPtr(); return pc ? pc->m_oid : 0; }
+static inline int getDogOid(GamMan *g) { ACHRstat *dog = g->getDogPtr(); return dog ? dog->m_oid : 0; }
 
-    sp.unk8 = (int)&arg0->m_unk28;
-    sp.unk0 = arg0->m_oid;
-    EmyMainView *obj = arg0->m_owner;
-    sp.unk10 = obj->m_motSpeed;
-    ACHRstat *p = (arg1 == 0) ? D_007812C0.getPCPtr() : D_007812C0.getDogPtr();
-    sp.unk4 = p ? p->m_oid : 0;
-    sp.unk14 = fparg0;
-    sp.unkC = obj->getType();
-    func_001DA07C(arg0->m_achr);
-    Xvp_func_0020350C(arg0->m_owner->m_unk1F8, &sp);
+// Turns the enemy to the player (theTarget 0) or the dog.
+extern "C" void func_00167230(EmyOut *theOut, int theTarget, float theStopAngle)
+{
+    TskEnemyTurnParam param;
+    param.m_donePtr = &theOut->m_unk28;
+    param.m_oid = theOut->m_id;
+    EmyMain *owner = theOut->m_owner;
+    param.m_speed = owner->m_motSpeed;
+    param.m_targetOid = (theTarget == 0) ? getPCOid(&D_007812C0) : getDogOid(&D_007812C0);
+    param.m_stopAngle = theStopAngle;
+    param.m_sndType = ((EmyMainVCall *)owner)->getType();
+    func_001DA07C((ACHRstat *)theOut->m_objStat);
+    func_0020350C(theOut->m_owner->m_turnTask, &param);
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/unk/00166AD0", func_00167230);
-#endif
 
 INCLUDE_RODATA("asm/nonmatchings/unk/00166AD0", D_002F19E0);
 INCLUDE_RODATA("asm/nonmatchings/unk/00166AD0", D_002F19F0);

@@ -8,16 +8,6 @@
 #include "snd/rxmpeg.h"
 #include "mag/magscene.h"
 
-struct TskEnemyTurnParam {
-    int m_oid;                          // +0x00
-    int m_targetOid;                    // +0x04
-    int *m_donePtr;                     // +0x08
-    int m_sndType;                      // +0x0C
-    float m_speed;                      // +0x10
-    float m_stopAngle;                  // +0x14
-};
-
-
 extern "C" int func_0010423C(int, int);
 extern "C" float func_0010A650__8DogActor(void *);
 extern "C" int func_0010A834__8DogActor(void *);
