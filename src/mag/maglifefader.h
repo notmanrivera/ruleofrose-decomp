@@ -14,6 +14,8 @@ public:
     int m_count;                    // +0x34: its length in frames
     int m_unk38;                    // +0x38: 0 or 0xFF when MagScene starts a colour fade
     int m_unk3C;                    // +0x3C
+
+    MagLifeFader();
 };
 STATIC_ASSERT(sizeof(MagLifeFader) == 0x40, MagLifeFader_size);
 
@@ -27,6 +29,7 @@ public:
     float m_unk50;                  // +0x50
     float m_unk54;                  // +0x54
 
+    MagLifeFadeKeyHole();
     virtual void live();
     virtual const char *getName();
     virtual void render(tag_I3dRenderStage_s *theStage);

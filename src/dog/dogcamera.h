@@ -24,6 +24,15 @@ public:
     DogVector m_move_rot0;          // +0x1C0
     int m_move_frames;              // +0x1D0: its length; 0 when not moving
 
+    DogCamera()
+    {
+        m_fov = 60.0f * DOG_PI / 180.0f;
+        m_zoom_ratio = 115.0f;
+        m_saved = 0;
+        DogSubMode *mode = getSubMode();
+        mode->m_step = -1;
+        mode->m_mode = 0;
+    }
     DogSubMode *getSubMode() { return &m_submode; }
     void nextStep() { ++getSubMode()->m_step; }
     void save();

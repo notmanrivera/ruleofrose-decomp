@@ -1,4 +1,8 @@
 #include "ror.h"
+// Before the MagLife classes: the RTTI names at the end of .rodata follow the
+// order of the class definitions.
+#include "dog/dogcamera.h"
+#include "mag/magsceneif.h"
 #include "mag/magfadereq.h"
 #include "utl/utlgame.h"
 #include "include_asm.h"
@@ -15,6 +19,18 @@
 #include "spr/sprtexture.h"
 #include "unk/EffMan.h"
 #include "unk/WrdSrv.h"
+#include "unk/001A6830.h"
+#include "dog/doglightpool.h"
+#include "mnu/mnusvld.h"
+#include "utl/fntcanvas.h"
+#include "mag/maglifemenupbook.h"
+#include "sdk/string.h"
+
+inline void *operator new(size_t, void *p) { return p; }
+struct UtlFind;
+void utlFindClear(UtlFind *theFind);
+extern "C" void termWorld__9MagLifePC(MagLifePC *self);
+extern "C" void reset4MapJump__10MagLifeBwn(MagLifeBwn *theBwn);
 struct MagLifePC;
 extern "C" float func_002337E0(const float *, const float *, const float *, float *);
 void vecNormalize(float *v);
@@ -306,12 +322,12 @@ void MagScene::func_00131790(int theNo, int theType)
     m_bwn_actor_no = theNo;
     if (theNo >= 0) {
         setActor__10MagLifeBwnP8DogActorii(&m_bwn, &m_actor[theNo], theNo, theType);
-        MagLifeBwnCtrl *ctrl = (MagLifeBwnCtrl *)&m_bwn_ctrl;
+        MagLifeBwnCtrl *ctrl = getBwnCtrl();
         ctrl->m_bwn = &m_bwn;
         ctrl->m_pc = &m_pc;
     } else {
         setActor__10MagLifeBwnP8DogActorii(&m_bwn, 0, -1, 0);
-        MagLifeBwnCtrl *ctrl = (MagLifeBwnCtrl *)&m_bwn_ctrl;
+        MagLifeBwnCtrl *ctrl = getBwnCtrl();
         ctrl->m_bwn = 0;
         ctrl->m_pc = 0;
     }
@@ -362,8 +378,8 @@ void MagScene::func_00131A28()
             func_001BEDC0(&m_fnt_man[i].m_canvas, (unsigned char *)p, 0x200, 0x100, 4);
         }
     }
-    m_unk854E0 = this;
-    m_unk854E8 = this;
+    m_if_map.m_scene_ptr = this;
+    m_if_chara.m_scene_ptr = this;
 }
 
 // (MagViewParam is in mag/magscene.h.)
@@ -1843,4 +1859,347 @@ extern "C" void func_00135F44(MagPrivateColli *theColli, int theID)
     p->m_p1.m_y = p->m_p2.m_y = 0.0f;
 }
 
-INCLUDE_RODATA("asm/nonmatchings/mag/magscene", D_002ED7B0);
+extern "C" void func_00135FA4(MagScene *self)
+{
+    for (int i = 0; i < 256; i++) {
+        self->m_private_colli[i].m_p1.m_y = self->m_private_colli[i].m_p2.m_y = 0.0f;
+    }
+    for (int i = 0; i < MAG_MAX_ACTOR; i++) {
+        self->m_actor[i].func_0010F298();
+    }
+    self->m_pc.reset4MapJump();
+    reset4MapJump__10MagLifeBwn(&self->m_bwn);
+    func_0012AB18(self->getBwnCtrl());
+}
+
+void MagScene::func_0013604C()
+{
+    MagLifeBwnCtrl *ctrl = getBwnCtrl();
+    ctrl->setMission(MISSION_NONE);
+    utlFindClear(&ctrl->m_find);
+    termWorld__9MagLifePC(&m_pc);
+}
+
+
+void func_00136098(void) {
+}
+
+// The scene's constructor and destructor. The members magscene.h keeps as
+// bytes (it does not include the menus' headers) build their objects here.
+class MagLifeMenuBoard3D;
+extern "C" int func_0012CF3C(MagLifeMenuBoard3D *);
+extern "C" void MagLifeMenuBoard3D__vfunc_01(MagLifeMenuBoard3D *, int);
+struct MnuDiary;
+struct MnuPBook;
+extern "C" void _$_8MnuDiary(MnuDiary *, int);
+extern "C" void _$_8MnuPBook(MnuPBook *, int);
+extern void *_vt$16MagLifeMenuPBook[];
+
+extern "C" void func_001BDB4C(MnuSelectLanguage *, int);
+extern "C" void func_001AD72C(MnuBoard *, int);
+extern "C" void func_001AE4AC(MnuNow *, int);
+extern "C" void func_001A12A8(MnuMcd *, int);
+extern "C" void func_001ADF3C(MnuMovie *, int);
+extern "C" void func_001AB4E0(MnuOpt *, int);
+extern "C" void func_001A9150(MnuTitle *, int);
+extern "C" void func_001A5A34(MnuSvld *, int);
+extern "C" void func_0019A598(MnuStock *, int);
+extern "C" void _$_6MnuMap(MnuMap *, int);
+extern "C" void func_001AE9F4(MnuItem *, int);
+
+inline MagLifeMenuSelLang::~MagLifeMenuSelLang()
+{
+    func_001BDB4C(getMenu(), 2);
+}
+
+inline MagLifeMenuBoard2D::~MagLifeMenuBoard2D()
+{
+    func_001AD72C(getMenu(), 2);
+}
+
+inline MagLifeMenuNow::~MagLifeMenuNow()
+{
+    func_001AE4AC(getMenu(), 2);
+}
+
+inline MagLifeMenuMcd::~MagLifeMenuMcd()
+{
+    func_001A12A8(getMenu(), 2);
+}
+
+inline MagLifeMenuMovie::~MagLifeMenuMovie()
+{
+    func_001ADF3C(getMenu(), 2);
+}
+
+inline MagLifeMenuOpt::~MagLifeMenuOpt()
+{
+    func_001AB4E0(getMenu(), 2);
+}
+
+inline MagLifeMenuTitle::~MagLifeMenuTitle()
+{
+    func_001A9150(getMenu(), 2);
+}
+
+inline MagLifeMenuLoad::~MagLifeMenuLoad()
+{
+    func_001A5A34(getMenu(), 2);
+}
+
+inline MagLifeMenuSave::~MagLifeMenuSave()
+{
+    func_001A5A34(getMenu(), 2);
+}
+
+inline MagLifeMenuStock::~MagLifeMenuStock()
+{
+    func_0019A598(getMenu(), 2);
+}
+
+inline MagLifeMenuMap::~MagLifeMenuMap()
+{
+    _$_6MnuMap(getMenu(), 2);
+}
+
+inline MagLifeMenuItem::~MagLifeMenuItem()
+{
+    func_001AE9F4(getMenu(), 2);
+}
+
+inline MagSceneLightPoolStorage::~MagSceneLightPoolStorage()
+{
+    ((DogLightPool *)m_data)->release();
+}
+
+inline MagSceneBwnCtrlStorage::~MagSceneBwnCtrlStorage()
+{
+    ((MagLifeBwnCtrl *)this)->MagLife0::~MagLife0();
+}
+
+inline MagSceneBoard3DStorage::~MagSceneBoard3DStorage()
+{
+    MagLifeMenuBoard3D__vfunc_01((MagLifeMenuBoard3D *)m_data, 2);
+}
+
+inline MagScenePBookStorage::~MagScenePBookStorage()
+{
+    MagLifeMenuPBook *pbook = (MagLifeMenuPBook *)m_data;
+    pbook->m_vtable = _vt$16MagLifeMenuPBook;
+    _$_8MnuDiary((MnuDiary *)pbook->m_diary, 2);
+    _$_8MnuPBook((MnuPBook *)pbook->m_pbook, 2);
+    ((MagLife0 *)pbook)->MagLife0::~MagLife0();
+}
+
+extern "C" void func_00140A84(MagScene *);
+extern "C" void func_001AE954(MnuItem *);
+extern "C" void __6MnuMap(MnuMap *);
+extern "C" void func_0019A52C(MnuStock *);
+extern "C" void func_001A59B8(MnuSvld *);
+extern "C" void __16MagLifeMenuPBook(MagLifeMenuPBook *);
+extern "C" void func_001A90EC(MnuTitle *);
+extern "C" void func_001AB474(MnuOpt *);
+extern "C" void func_001ADF04(MnuMovie *);
+extern "C" void func_001A1244(MnuMcd *);
+extern "C" void func_001AE474(MnuNow *);
+extern "C" void func_001AD6B4(MnuBoard *);
+extern "C" void __18MagLifeMenuBoard3D(MagLifeMenuBoard3D *);
+extern "C" void func_001AD824(MnuBoard *, int);
+extern "C" void func_001AD870(MnuBoard *);
+extern "C" int func_001AD8BC(MnuBoard *);
+extern "C" int func_001AD8CC(MnuBoard *, const BedPad *);
+extern "C" void func_001AD8E0(MnuBoard *, int);
+extern "C" void func_001BDAE4(MnuSelectLanguage *);
+extern "C" void func_001BEB70(FntCanvas *);
+extern "C" void func_0012BA80(MagLifeBwnCtrl *);
+
+inline MagLifeMenuItem::MagLifeMenuItem()
+{
+    func_001AE954(getMenu());
+}
+
+inline MagLifeMenuMap::MagLifeMenuMap()
+{
+    __6MnuMap(getMenu());
+}
+
+inline MagLifeMenuStock::MagLifeMenuStock()
+{
+    func_0019A52C(getMenu());
+}
+
+inline MagLifeMenuSave::MagLifeMenuSave()
+{
+    func_001A59B8(getMenu());
+    getMenu()->m_isLoad = 1;
+}
+
+inline MagLifeMenuLoad::MagLifeMenuLoad()
+{
+    func_001A59B8(getMenu());
+    getMenu()->m_isLoad = 0;
+}
+
+inline MagLifeMenuTitle::MagLifeMenuTitle()
+{
+    func_001A90EC(getMenu());
+}
+
+inline MagLifeMenuOpt::MagLifeMenuOpt()
+{
+    func_001AB474(getMenu());
+}
+
+inline MagLifeMenuMovie::MagLifeMenuMovie()
+{
+    func_001ADF04(getMenu());
+}
+
+inline MagLifeMenuMcd::MagLifeMenuMcd()
+{
+    func_001A1244(getMenu());
+}
+
+inline MagLifeMenuNow::MagLifeMenuNow()
+{
+    func_001AE474(getMenu());
+}
+
+inline MagLifeMenuBoard2D::MagLifeMenuBoard2D()
+{
+    func_001AD6B4(getMenu());
+}
+
+inline const char *MagLifeMenuBoard2D::getName()
+{
+    return 0;
+}
+
+inline void MagLifeMenuBoard2D::render(tag_I3dRenderStage_s *theStage)
+{
+    func_001AD8E0(getMenu(), (int)theStage);
+}
+
+inline void MagLifeMenuBoard2D::init(DogTexInfo *theTex)
+{
+    MnuBoard *menu = getMenu();
+    menu->m_unk10B8 = func_0012CF3C((MagLifeMenuBoard3D *)this);
+    func_001AD824(menu, (int)theTex);
+}
+
+inline void MagLifeMenuBoard2D::term()
+{
+    func_001AD870(getMenu());
+}
+
+inline int MagLifeMenuBoard2D::isInit()
+{
+    return func_001AD8BC(getMenu());
+}
+
+inline int MagLifeMenuBoard2D::processPad(const BedPad &thePad)
+{
+    return func_001AD8CC(getMenu(), &thePad);
+}
+
+inline MagLifeMenuSelLang::MagLifeMenuSelLang()
+{
+    func_001BDAE4(getMenu());
+}
+
+inline MagScenePBookStorage::MagScenePBookStorage()
+{
+    __16MagLifeMenuPBook((MagLifeMenuPBook *)m_data);
+}
+
+inline MagSceneBoard3DStorage::MagSceneBoard3DStorage()
+{
+    __18MagLifeMenuBoard3D((MagLifeMenuBoard3D *)m_data);
+}
+
+inline MagSceneLightPoolStorage::MagSceneLightPoolStorage()
+{
+    ((DogLightPool *)m_data)->clear();
+}
+
+inline MagSceneBwnCtrlStorage::MagSceneBwnCtrlStorage()
+{
+    func_0012BA80((MagLifeBwnCtrl *)this);
+}
+
+inline MagWindowPage::MagWindowPage()
+{
+    func_001BEB70(&m_canvas);
+}
+
+inline MagSceneEffManStorage::MagSceneEffManStorage()
+{
+    new (m_data) EffMan;
+}
+
+inline MagSceneEffManStorage::~MagSceneEffManStorage()
+{
+    ((EffMan *)m_data)->~EffMan();
+}
+
+inline MagSceneS2dManStorage::MagSceneS2dManStorage()
+{
+    new (m_data) S2dMan;
+}
+
+inline MagSceneS2dManStorage::~MagSceneS2dManStorage()
+{
+    ((S2dMan *)m_data)->~S2dMan();
+}
+
+MagScene::MagScene()
+    : m_opt_shadow_blackness(0.8f), m_opt_shadow_offset(1.03f), m_opt_ambient_extra(0.4f),
+      m_shadow_fade(1.0f), m_unk022B4(1), m_unk022B8(0), m_unk022CC(0), m_unk2A9C0(0)
+{
+    memset(m_unk02000, 0, 0x50);
+    m_shadow_type = -1;
+    m_sub_mode.set(0);
+    m_pc_actor_no = 0;
+    int i;
+    for (i = 0; i < 0x2000; i++) {
+        m_strip[i].m_sub.m_unk00 = 0;
+        m_strip[i].m_sub.m_unk08 = -1;
+        m_strip[i].m_sub.m_count = 0;
+        m_strip[i].m_sub.m_unk0E = -1;
+        m_strip[i].m_unk00_i = 0;
+    }
+    m_cam_min_dist = 500.0f;
+    m_cam_max_dist = 600.0f;
+    m_fnt_data = 0;
+    m_pMenuBase = 0;
+    m_cam_path_no = 0;
+    m_cam_map_no = 0;
+    m_cam_save_cnt = 0;
+    for (i = 0; i < 4; i++) {
+        m_map[i].m_unk4F0 = -1;
+        m_map[i].m_unk4F4 = 0;
+        m_map[i].m_path_num = 0;
+        m_map[i].m_path = 0;
+        m_map[i].m_lights = 0;
+        memset(&m_map[i].m_unk504, 0, 0x10);
+    }
+    func_00140A84(this);
+    m_defaultSndId = 0;
+    m_unk2A9C4 = -1;
+    m_unk2A9C8 = 3;
+    m_unk2AA84 = 1;
+    m_unk85494 = 0;
+    for (int i = 0; i < 4; i++) {
+        m_dbg_window[i] = -1;
+    }
+    m_unk854D5 = m_unk854D4 = 1;
+    m_unk854BC = 1.0f;
+    m_unk854D0 = m_unk854C0 = m_unk854C4 = m_unk854C8 = m_unk854CC = 0.0f;
+    m_unk854B0 = m_unk854B4 = m_unk854B8 = 0.1f;
+}
+
+MagScene::~MagScene()
+{
+    func_0013F49C(-1);
+    func_00138804(this);
+}

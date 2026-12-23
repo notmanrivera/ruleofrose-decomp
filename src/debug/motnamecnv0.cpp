@@ -34,7 +34,7 @@ void motNop()
 // 0x00216154
 static int lookupName(int theArg1, int theArg2)
 {
-    int off = offsetof(MagScene, m_unk854E8);
+    int off = offsetof(MagScene, m_if_chara);
     return func_001437C0((char *)&D_006FBD80 + off, theArg1, theArg2);
 }
 
@@ -207,6 +207,6 @@ int motSetName(const char *str)
 
 
     ASSERT(str);
-    int off = offsetof(MagScene, m_unk854E8);
+    int off = offsetof(MagScene, m_if_chara);
     return func_001436D4((char *)&D_006FBD80 + off, str);
 }

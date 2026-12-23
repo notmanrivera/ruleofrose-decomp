@@ -164,12 +164,12 @@ extern "C" void live__22MagLifeBwnCtrlModeNullR14MagLifeBwnCtrl(int arg0, MagLif
     if (arg1->m_bwn->m_unkCB8 == 4) {
         return func_0012A56C(arg1, 0xD, 0, 0);
     }
-    int unk78 = arg1->m_unk78;
-    if (unk78 == 1) {
+    int mission = arg1->m_mission;
+    if (mission == 1) {
         return func_0012A56C(arg1, 4, 0, 0);
-    } else if (unk78 == 2) {
+    } else if (mission == 2) {
         return func_0012A56C(arg1, 3, 0, 0);
-    } else if (unk78 == 4) {
+    } else if (mission == 4) {
         return func_0012A56C(arg1, 0xC, -1, 0);
     }
     if (func_001268B4(arg0, arg1) == 0) {
@@ -185,11 +185,11 @@ extern "C" void init__22MagLifeBwnCtrlModeWaitR14MagLifeBwnCtrl(int arg0, MagLif
     if (bwn == 0) {
         return;
     }
-    if (arg1->m_unk78 == 1) {
+    if (arg1->m_mission == MISSION_FIND) {
         func_0012A56C(arg1, 4, 0, 0);
         return;
     }
-    if (arg1->m_unk78 == 2) {
+    if (arg1->m_mission == MISSION_STAY) {
         func_0012A56C(arg1, 3, 0, 0);
         return;
     }
@@ -516,7 +516,7 @@ extern "C" void init__22MagLifeBwnCtrlModeStayR14MagLifeBwnCtrl(MagLifeBwnCtrlMo
 {
     arg1->m_data = 0;
     if (arg1->m_bwn != 0) {
-        arg1->m_unk78 = 2;
+        arg1->m_mission = MISSION_STAY;
     }
 }
 
@@ -572,7 +572,7 @@ extern "C" void func_0017EB3C(WrdSrv *, float *, int, const float *);
 extern "C" int func_0017EC1C(WrdSrv *, int, int, WrdRoomPath *);
 extern "C" void init__22MagLifeBwnCtrlModeFindR14MagLifeBwnCtrl(MagLifeBwnCtrlModeFind *arg0, MagLifeBwnCtrl *arg1)
 {
-    arg1->m_unk78 = 1;
+    arg1->m_mission = MISSION_FIND;
     arg1->m_unk7C = 0;
     if (arg1->m_data == 0) {
         int &work2 = arg1->m_unk0C;
@@ -821,7 +821,7 @@ extern "C" void live__22MagLifeBwnCtrlModeFindR14MagLifeBwnCtrl(MagLifeBwnCtrlMo
         if (!busy) {
             arg1->m_bwn->func_0011A704(8);
             arg1->m_unk7C = -1;
-            arg1->m_unk78 = 0;
+            arg1->m_mission = MISSION_NONE;
             if (!(ERR_CANNOT_FIND_ITEM <= work2 && work2 < ERR_END)) {
                 ror_assert(D_002EBE28, 0x5F1, "ERR_CANNOT_FIND_ITEM <= work2 && work2 < ERR_END");
             }
@@ -866,13 +866,13 @@ extern "C" void live__22MagLifeBwnCtrlModeFindR14MagLifeBwnCtrl(MagLifeBwnCtrlMo
             }
         }
         if (arg1->m_unk84 > 1800) {
-            arg1->m_unk78 = 0;
+            arg1->m_mission = MISSION_NONE;
             func_0012A56C(arg1, 1, 0, 0);
         }
         break;
     default:
         if (arg1->m_unk84 > 1800) {
-            arg1->m_unk78 = 0;
+            arg1->m_mission = MISSION_NONE;
             func_0012A56C(arg1, 1, 0, 0);
         }
         break;
@@ -932,7 +932,7 @@ extern "C" int func_00128854(MagLifeBwnCtrlModeFind *arg0, MagLifeBwnCtrl *arg1,
 
 extern "C" void init__25MagLifeBwnCtrlModeFindEndR14MagLifeBwnCtrl(MagLifeBwnCtrlMode *arg0, MagLifeBwnCtrl *arg1)
 {
-    arg1->m_unk78 = 0;
+    arg1->m_mission = MISSION_NONE;
     if (func_0010344C(arg1->m_unk64) != 0) {
         arg1->m_unk7C = 1;
         func_00103428(arg1->m_unk64);
@@ -1521,7 +1521,7 @@ extern "C" void init__21MagLifeBwnCtrlModeHugR14MagLifeBwnCtrl(MagLifeBwnCtrlMod
         bwn->m_no = -1;
         arg1->m_bwn->message(1, 2, (void *)1);
     }
-    arg1->m_unk78 = 4;
+    arg1->m_mission = MISSION_HUG;
 }
 
 extern "C" void live__21MagLifeBwnCtrlModeHugR14MagLifeBwnCtrl(MagLifeBwnCtrlModeHug *arg0, MagLifeBwnCtrl *arg1)
@@ -1560,7 +1560,7 @@ extern "C" void live__21MagLifeBwnCtrlModeHugR14MagLifeBwnCtrl(MagLifeBwnCtrlMod
     } else if (unk04 == 1 || unk04 == 2) {
         MagLifeBwn *bwn = arg1->m_bwn;
         if (bwn->m_unkCC0 != 0 || bwn->func_0011A064() != 0) {
-            arg1->m_unk78 = 0;
+            arg1->m_mission = MISSION_NONE;
             func_0012A56C(arg1, 0, 0, 0);
         }
     }
@@ -1760,13 +1760,13 @@ extern "C" void func_0012A758(MagLifeBwnCtrl *arg0, int arg1, int arg2, int arg3
         func_0012A56C(arg0, 4, 0, 1);
         return;
     }
-    arg0->m_unk78 = 0;
+    arg0->m_mission = MISSION_NONE;
 }
 
 extern "C" void func_0012A7CC(MagLifeBwnCtrl *arg0)
 {
     if ((unsigned int) (arg0->m_no - 4) < 2U) {
-        arg0->m_unk78 = 0;
+        arg0->m_mission = MISSION_NONE;
         func_0012A56C(arg0, 1, 0, 1);
     }
 }
@@ -2059,7 +2059,7 @@ extern "C" void func_0012B4A0(MagLifeBwnCtrl *arg0, int)
     MagLifeBwn *bwn = arg0->m_bwn;
     if (bwn != 0 && bwn->m_unkCB8 < 4) {
         bwn->func_0011A704(0xB);
-        arg0->m_unk78 = 0;
+        arg0->m_mission = MISSION_NONE;
         if (func_0012B300(arg0) != 0) {
             func_0012A56C(arg0, 2, 0, 1);
             return;
@@ -2095,7 +2095,7 @@ extern "C" int func_0012B65C(MagLifeBwnCtrl *arg0, int)
     register int ret PS2_REG("$2") = 0;
     MagLifeBwn *bwn = arg0->m_bwn;
     if (bwn != 0 && bwn->m_unkCB8 < 4) {
-        arg0->m_unk78 = 0;
+        arg0->m_mission = MISSION_NONE;
         if (utlFindIsSet(&arg0->m_find) != 0) {
             func_0012A56C(arg0, 4, 0, 1);
         } else if (func_0012AF70(arg0) != 0) {
@@ -2111,7 +2111,7 @@ extern "C" int func_0012B65C(MagLifeBwnCtrl *arg0, int)
             func_0012A56C(arg0, 6, 0, 0);
         } else {
             arg0->m_bwn->func_0011A704(0xB);
-            arg0->m_unk78 = 0;
+            arg0->m_mission = MISSION_NONE;
             func_0012A56C(arg0, 2, 0, 0);
         }
         ret = 1;
@@ -2257,7 +2257,7 @@ extern "C" void func_0012BA80(MagLifeBwnCtrl *self)
     self->m_unk6C = 0;
     self->m_bwn = 0;
     self->m_pc = 0;
-    self->m_unk78 = 0;
+    self->m_mission = MISSION_NONE;
     self->m_unk7C = 0;
     self->m_unk80 = 0;
     self->m_unk88 = 0;

@@ -361,7 +361,7 @@ extern "C" int func_0020544C()
     float c0[4];
     float c1[4];
 
-    *(int *)scene->m_unk022B4 = 0;
+    scene->m_unk022B4 = 0;
     memcpy(c0, D_002FF8F0, sizeof(c0));
     memcpy(c1, D_002FF900, sizeof(c1));
     D_006E9840.func_00117F80(1, 1, 1, 1, 1, 1, 0);

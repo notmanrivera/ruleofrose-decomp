@@ -25,6 +25,7 @@ struct MagLifeBwnCtrl;
 #include "unk/WrdSrv.h"
 #include "mag/magloader.h"
 #include "mag/magscenewin.h"
+#include "mag/magsceneif.h"
 #include "utl/fntcanvas.h"
 
 class BedPad;
@@ -41,6 +42,7 @@ public:
 // A window's text page (MagScene::m_fnt_man).
 struct MagWindowPage {
     FntCanvas m_canvas;
+    MagWindowPage();
 };
 
 // One line of a parameter text, split by txtParse (unk/001056E8.cpp).
@@ -112,117 +114,176 @@ struct MnuMovie;
 struct MnuMcd;
 struct MnuNow;
 struct MnuSelectLanguage;
+struct MnuBoard;
 class MagLifeMenuBase : public MagLife {
 public:
     MagScene *m_menuScene;
     int m_type;                     // +0x34: the menu type (maglifemenu's assert names it)
     int m_unk38;
     int m_unk3C;
-    virtual void init(DogTexInfo *);
+    MagLifeMenuBase() { m_menuScene = 0; }
+    virtual void init(DogTexInfo *) = 0;
+    virtual void term() = 0;
+    virtual int isInit() = 0;
+    virtual int processPad(const BedPad &) = 0;
 };
 
 class MagLifeMenuItem : public MagLifeMenuBase {
 public:
     unsigned char m_menu[0x2710];
     MnuItem *getMenu() { return reinterpret_cast<MnuItem *>(m_menu); }
+    MagLifeMenuItem();
     virtual ~MagLifeMenuItem();
     virtual void init(DogTexInfo *);
+    virtual void term();
+    virtual int isInit();
+    virtual int processPad(const BedPad &);
 };
 
 class MagLifeMenuMap : public MagLifeMenuBase {
 public:
     unsigned char m_menu[0x8E0];
     MnuMap *getMenu() { return reinterpret_cast<MnuMap *>(m_menu); }
+    MagLifeMenuMap();
     virtual ~MagLifeMenuMap();
     virtual void init(DogTexInfo *);
+    virtual void term();
+    virtual int isInit();
+    virtual int processPad(const BedPad &);
 };
 
 class MagLifeMenuStock : public MagLifeMenuBase {
 public:
     unsigned char m_menu[0x15B0];
     MnuStock *getMenu() { return reinterpret_cast<MnuStock *>(m_menu); }
+    MagLifeMenuStock();
     virtual ~MagLifeMenuStock();
     virtual void init(DogTexInfo *);
+    virtual void term();
+    virtual int isInit();
+    virtual int processPad(const BedPad &);
 };
 
 class MagLifeMenuSave : public MagLifeMenuBase {
 public:
     unsigned char m_menu[0x2780];
     MnuSvld *getMenu() { return reinterpret_cast<MnuSvld *>(m_menu); }
+    MagLifeMenuSave();
     virtual ~MagLifeMenuSave();
     virtual void init(DogTexInfo *);
+    virtual void term();
+    virtual int isInit();
+    virtual int processPad(const BedPad &);
 };
 
 class MagLifeMenuLoad : public MagLifeMenuBase {
 public:
     unsigned char m_menu[0x2780];
     MnuSvld *getMenu() { return reinterpret_cast<MnuSvld *>(m_menu); }
+    MagLifeMenuLoad();
     virtual ~MagLifeMenuLoad();
     virtual void init(DogTexInfo *);
+    virtual void term();
+    virtual int isInit();
+    virtual int processPad(const BedPad &);
 };
 
 class MagLifeMenuTitle : public MagLifeMenuBase {
 public:
     unsigned char m_menu[0x5700];
     MnuTitle *getMenu() { return reinterpret_cast<MnuTitle *>(m_menu); }
+    MagLifeMenuTitle();
     virtual ~MagLifeMenuTitle();
     virtual void init(DogTexInfo *);
+    virtual void term();
+    virtual int isInit();
+    virtual int processPad(const BedPad &);
 };
 
 class MagLifeMenuOpt : public MagLifeMenuBase {
 public:
     unsigned char m_menu[0x10F0];
     MnuOpt *getMenu() { return reinterpret_cast<MnuOpt *>(m_menu); }
+    MagLifeMenuOpt();
     virtual ~MagLifeMenuOpt();
     virtual void init(DogTexInfo *);
+    virtual void term();
+    virtual int isInit();
+    virtual int processPad(const BedPad &);
 };
 
 class MagLifeMenuMovie : public MagLifeMenuBase {
 public:
     unsigned char m_menu[0x990];
     MnuMovie *getMenu() { return reinterpret_cast<MnuMovie *>(m_menu); }
+    MagLifeMenuMovie();
     virtual ~MagLifeMenuMovie();
     virtual void init(DogTexInfo *);
+    virtual void term();
+    virtual int isInit();
+    virtual int processPad(const BedPad &);
 };
 
 class MagLifeMenuMcd : public MagLifeMenuBase {
 public:
     unsigned char m_menu[0x1400];
     MnuMcd *getMenu() { return reinterpret_cast<MnuMcd *>(m_menu); }
+    MagLifeMenuMcd();
     virtual ~MagLifeMenuMcd();
     virtual void init(DogTexInfo *);
+    virtual void term();
+    virtual int isInit();
+    virtual int processPad(const BedPad &);
 };
 
 class MagLifeMenuNow : public MagLifeMenuBase {
 public:
     unsigned char m_menu[0x920];
     MnuNow *getMenu() { return reinterpret_cast<MnuNow *>(m_menu); }
+    MagLifeMenuNow();
     virtual ~MagLifeMenuNow();
     virtual void init(DogTexInfo *);
+    virtual void term();
+    virtual int isInit();
+    virtual int processPad(const BedPad &);
 };
 
+// Every method of this one is inline (mag/magscene.cpp has the bodies).
 class MagLifeMenuBoard2D : public MagLifeMenuBase {
 public:
     unsigned char m_menu[0x10C0];
+    MnuBoard *getMenu() { return reinterpret_cast<MnuBoard *>(m_menu); }
+    MagLifeMenuBoard2D();
     virtual ~MagLifeMenuBoard2D();
+    virtual const char *getName();
+    virtual void render(tag_I3dRenderStage_s *theStage);
     virtual void init(DogTexInfo *);
+    virtual void term();
+    virtual int isInit();
+    virtual int processPad(const BedPad &);
 };
 
 class MagLifeMenuSelLang : public MagLifeMenuBase {
 public:
     unsigned char m_menu[0x1090];
     MnuSelectLanguage *getMenu() { return reinterpret_cast<MnuSelectLanguage *>(m_menu); }
+    MagLifeMenuSelLang();
     virtual ~MagLifeMenuSelLang();
     virtual void init(DogTexInfo *);
+    virtual void term();
+    virtual int isInit();
+    virtual int processPad(const BedPad &);
 };
 
 struct MagScenePBookStorage {
     unsigned char m_data[0x1200];
+    MagScenePBookStorage();
     ~MagScenePBookStorage();
 };
 
 struct MagSceneBoard3DStorage {
     unsigned char m_data[0x60];
+    MagSceneBoard3DStorage();
     ~MagSceneBoard3DStorage();
 };
 
@@ -248,6 +309,7 @@ STATIC_ASSERT(sizeof(MagSceneMenuStorage) == 0x159F0, MagSceneMenuStorage_size);
 
 struct MagSceneLightPoolStorage {
     unsigned char m_data[0x10C];
+    MagSceneLightPoolStorage();
     ~MagSceneLightPoolStorage();
     operator DogLightPool *() { return (DogLightPool *)m_data; }
     operator const DogLightPool *() const { return (const DogLightPool *)m_data; }
@@ -299,15 +361,32 @@ struct MagSceneFocusState {
 struct MagSceneBwnCtrlStorage {
     int m_mode;
     unsigned char m_data[0x12C];
+    MagSceneBwnCtrlStorage();
     ~MagSceneBwnCtrlStorage();
     operator int() const { return m_mode; }
 };
 
+struct MagSceneEffManStorage {
+    unsigned char m_data[0x12C8];
+    MagSceneEffManStorage();
+    ~MagSceneEffManStorage();
+    operator EffMan *() { return (EffMan *)m_data; }
+};
+
+struct MagSceneS2dManStorage {
+    unsigned char m_data[0x90C];
+    MagSceneS2dManStorage();
+    ~MagSceneS2dManStorage();
+    operator S2dMan *() { return (S2dMan *)m_data; }
+};
+
 struct MagSceneTexInfo : public DogTexInfo {
+    MagSceneTexInfo() { clear(); }
     ~MagSceneTexInfo() { release(); }
 };
 
 struct MagSceneLifeManager : public MagLifeManager {
+    MagSceneLifeManager() { init(); }
     ~MagSceneLifeManager() { term(); }
 };
 
@@ -316,6 +395,7 @@ struct MagSceneCharaLoader : public MagCharaLoader {
 };
 
 struct MagSceneMapLoader : public MagMapLoader {
+    MagSceneMapLoader() { m_list.func_0014257C(); }
     ~MagSceneMapLoader() { m_list.func_0014259C(); }
 };
 
@@ -361,10 +441,7 @@ public:
     float m_opt_ambient_extra;      // +0x022A8
     int m_pc_type;                  // +0x022AC
     float m_shadow_fade;            // +0x022B0
-    union {
-        unsigned char m_unk022B4[4];
-        int m_unk022B4_i;           // +0x022B4
-    };
+    int m_unk022B4;                 // +0x022B4
     int m_unk022B8;                 // +0x022B8
     int m_dbg_window[4];            // +0x022BC
     int m_unk022CC;                 // +0x022CC
@@ -445,8 +522,8 @@ public:
     TxtToken m_option_bucket[16];   // +0x4371C
     unsigned char m_unk437DC[4];
     MagUnk437E0 m_strip[0x2000];    // +0x437E0 (an assert names it)
-    unsigned char m_eff_man[0x12C8]; // +0x837E0
-    unsigned char m_s2d_man[0x90C];   // +0x84AA8
+    MagSceneEffManStorage m_eff_man; // +0x837E0
+    MagSceneS2dManStorage m_s2d_man; // +0x84AA8
     int m_bwn_actor_no;             // +0x853B4
     int m_pc_actor_no;              // +0x853B8
     MagSceneFocusState m_focus;     // +0x853BC..+0x8542B: depth-of-field state
@@ -457,11 +534,22 @@ public:
     int m_unk8549C;                 // +0x8549C
     int m_unk854A0;                 // +0x854A0
     int m_defaultSndId;             // +0x854A4: sound id when the map cell's group has none
-    unsigned char m_unk854A8[0x38]; // +0x854A8
-    MagScene *m_unk854E0;           // +0x854E0
-    int m_unk854E4;                 // +0x854E4
-    MagScene *m_unk854E8;           // +0x854E8
-    unsigned char m_unk854EC[0x14];
+    unsigned char m_unk854A8[8];    // +0x854A8
+    float m_unk854B0;               // +0x854B0
+    float m_unk854B4;               // +0x854B4
+    float m_unk854B8;               // +0x854B8
+    float m_unk854BC;               // +0x854BC
+    float m_unk854C0;               // +0x854C0
+    float m_unk854C4;               // +0x854C4
+    float m_unk854C8;               // +0x854C8
+    float m_unk854CC;               // +0x854CC
+    float m_unk854D0;               // +0x854D0
+    unsigned char m_unk854D4;       // +0x854D4
+    unsigned char m_unk854D5;       // +0x854D5
+    unsigned char m_unk854D6[0xA];  // +0x854D6
+    MagSceneIFMap m_if_map;         // +0x854E0
+    MagSceneIFChara m_if_chara;     // +0x854E8
+    unsigned char m_unk854F0[0x10];
 
     MagScene();
     ~MagScene();
@@ -469,8 +557,8 @@ public:
     DogCamera *getCamera() { return &m_camera; }
     SctMap *getSctMap() { return &m_sctMap; }
     S2dMes *getS2dMes() { return &m_s2dMes; }
-    S2dMan *getS2dMan() { return (S2dMan *)m_s2d_man; }
-    EffMan *getEffMan() { return (EffMan *)m_eff_man; }
+    S2dMan *getS2dMan() { return (S2dMan *)m_s2d_man.m_data; }
+    EffMan *getEffMan() { return (EffMan *)m_eff_man.m_data; }
     MagLifeBwnCtrl *getBwnCtrl() { return (MagLifeBwnCtrl *)&m_bwn_ctrl; }
     MagSceneMapModels *getMap(int n) { return &m_map[n]; }
     void setModelFlag(int n, int f) { m_unk29120[n] |= f; }

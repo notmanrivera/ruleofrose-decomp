@@ -172,10 +172,6 @@ Pendientes concretos y cercanos, todos con su C++ bajo `NON_MATCHING`:
 - `mag/maglifewindow`: `func_0012F7F4`, `func_0012F824`, `func_0012FE30` (orden
   de stores; `build/perm.py`, local, prueba órdenes a fuerza bruta).
 
-Pistas: el RTTI de `mag/magscene2` nombra `MagSceneIF`, `MagSceneIFMap` y
-`MagSceneIFChara`; las clases `MagSceneIfList1/2` y `MagSceneIf` de
-`mag/magsceneif.h` deberían renombrarse cuando se vea cuál es cuál.
-
 Traducción mecánica (2026-11-09): 13.42 % del `.text` del juego. Casi todos los
 archivos del juego tienen ya su `.cpp` con lo que el borrador de m2c iguala tal
 cual. Lo que queda necesita trabajo a mano o mejorar el traductor; los rechazos

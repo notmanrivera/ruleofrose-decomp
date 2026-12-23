@@ -43,6 +43,8 @@ public:
     int m_first[20];                // +0x7C
     MagNameList m_list;             // +0xCC
 
+    MagCharaLoader() asm("func_00142E84");
+
     int func_001425DC() asm("func_001425DC");
     int func_00142908() asm("func_00142908");
     void *func_00142B18(int theIndex) asm("func_00142B18");

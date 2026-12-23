@@ -28,42 +28,42 @@ extern "C" void func_0014395C(void *theSelf, char *theBuf, int theSize, int theC
 // 0x002162E0
 int motFunc0(int theArg)
 {
-    int off = offsetof(MagScene, m_unk854E8);
+    int off = offsetof(MagScene, m_if_chara);
     return func_00143750((char *)&D_006FBD80 + off, theArg);
 }
 
 // 0x0021630C
 void motFunc1()
 {
-    int off = offsetof(MagScene, m_unk854E0);
+    int off = offsetof(MagScene, m_if_map);
     return func_00143498((char *)&D_006FBD80 + off);
 }
 
 // 0x00216334
 void motFunc2()
 {
-    int off = offsetof(MagScene, m_unk854E0);
+    int off = offsetof(MagScene, m_if_map);
     return func_001434E4((char *)&D_006FBD80 + off);
 }
 
 // 0x0021635C
 void motFunc3()
 {
-    int off = offsetof(MagScene, m_unk854E0);
+    int off = offsetof(MagScene, m_if_map);
     return func_00143578((char *)&D_006FBD80 + off);
 }
 
 // 0x00216384
 void motFunc4()
 {
-    int off = offsetof(MagScene, m_unk854E8);
+    int off = offsetof(MagScene, m_if_chara);
     return func_001435F4((char *)&D_006FBD80 + off);
 }
 
 // 0x002163AC: the name of motion theNo, "----" if negative.
 const char *motGetName(int theUnused, int theNo)
 {
-    int off = offsetof(MagScene, m_unk854E8);
+    int off = offsetof(MagScene, m_if_chara);
     char *tbl = (char *)&D_006FBD80 + off;
     const char *p;
     if (theNo >= 0) {
@@ -216,7 +216,7 @@ int motFindName(int theUnused, const char *str)
 
 
     ASSERT(str);
-    int off = offsetof(MagScene, m_unk854E8);
+    int off = offsetof(MagScene, m_if_chara);
     int no = func_001436D4((char *)&D_006FBD80 + off, str);
     if (no >= 0) {
         return no;
@@ -265,7 +265,7 @@ char *motGetName2(int theUnused, char *theBuf, int theSize, int chara_num, int m
     ASSERT(chara_num >= 0);
     ASSERT(motion_num >= 0);
     memset(theBuf, 0, theSize);
-    int off = offsetof(MagScene, m_unk854E8);
+    int off = offsetof(MagScene, m_if_chara);
     func_0014395C((char *)&D_006FBD80 + off, theBuf, theSize, chara_num, motion_num, 1);
     return theBuf;
 }
@@ -273,7 +273,7 @@ char *motGetName2(int theUnused, char *theBuf, int theSize, int chara_num, int m
 // 0x00216598
 void motFunc5()
 {
-    int off = offsetof(MagScene, m_unk854E8);
+    int off = offsetof(MagScene, m_if_chara);
     return func_001437A8((char *)&D_006FBD80 + off);
 }
 
@@ -320,7 +320,7 @@ char *motGetName3(int theUnused, char *theBuf, int theSize, int chara_num, int m
     ASSERT(theBuf);
     ASSERT(theSize > 16);
     memset(theBuf, 0, theSize);
-    int off = offsetof(MagScene, m_unk854E8);
+    int off = offsetof(MagScene, m_if_chara);
     const char *name = func_001438B0((char *)&D_006FBD80 + off, chara_num, motion_num);
     if (name) {
         utlStrCopyUpper__FPciPCc(theBuf, theSize, name);

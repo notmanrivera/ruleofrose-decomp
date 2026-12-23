@@ -10,6 +10,9 @@ extern const char D_002EDED0[];
 #include "bed/bedmemory.h"
 #include "utl/filereader.h"
 #include "sdk/string.h"
+#include "unk/EffMan.h"
+#include "unk/S2dMan.h"
+
 #undef ASSERT_FILE
 #define ASSERT_FILE D_002EDC58
 extern const char D_002EDDA8[];
@@ -33,6 +36,8 @@ static inline int pfhGetSize(const BedPfh *pfh)
 extern "C" void reset4MapJump__10MagLifeBwn(MagLifeBwn *theBwn);
 extern BedMemory D_006E9800;
 extern "C" void release__6SctMap(SctMap *self);
+extern "C" void func_00135FA4(MagScene *self);         // mag/magscene.cpp
+extern "C" void func_00138804(MagScene *);
 extern "C" int func_00138CE8(MagScene *self, I3dDraw *theDraw, int theID, void *thePtr, int theA);
 extern "C" int func_001388E8(MagScene *self, int theID);
 extern "C" int func_0013884C(MagScene *self);
@@ -55,179 +60,6 @@ static inline bool actorAlive(DogModel *theModel)
     return theModel->m_i3r_root != 0;
 }
 
-extern "C" void func_00135FA4(MagScene *self)
-{
-    for (int i = 0; i < 256; i++) {
-        self->m_private_colli[i].m_p1.m_y = self->m_private_colli[i].m_p2.m_y = 0.0f;
-    }
-    for (int i = 0; i < MAG_MAX_ACTOR; i++) {
-        self->m_actor[i].func_0010F298();
-    }
-    self->m_pc.reset4MapJump();
-    reset4MapJump__10MagLifeBwn(&self->m_bwn);
-    func_0012AB18(self->getBwnCtrl());
-}
-
-void MagScene::func_0013604C()
-{
-    MagLifeBwnCtrl *ctrl = (MagLifeBwnCtrl *)&m_bwn_ctrl;
-    ctrl->m_unk78 = 0;
-    utlFindClear(&ctrl->m_find);
-    termWorld__9MagLifePC(&m_pc);
-}
-
-
-void func_00136098(void) {
-}
-
-INCLUDE_ASM("asm/nonmatchings/mag/magscene2", __8MagScene);
-
-#ifdef NON_MATCHING
-#include "dog/doglightpool.h"
-#include "unk/EffMan.h"
-#include "unk/S2dMan.h"
-#include "utl/fntcanvas.h"
-class MagSceneIF {
-public:
-    MagScene *m_scene;
-    virtual ~MagSceneIF() {}
-};
-extern "C" void func_0017C14C(SctMap *, int);
-class MagLifeMenuBoard3D;
-#include "mag/maglifemenupbook.h"
-extern "C" void MagLifeMenuBoard3D__vfunc_01(MagLifeMenuBoard3D *, int);
-struct MnuDiary;
-struct MnuPBook;
-extern "C" void _$_8MnuDiary(MnuDiary *, int);
-extern "C" void _$_8MnuPBook(MnuPBook *, int);
-extern void *_vt$16MagLifeMenuPBook[];
-
-struct MnuSelectLanguage;
-struct MnuBoard;
-struct MnuNow;
-struct MnuMcd;
-struct MnuMovie;
-struct MnuOpt;
-struct MnuTitle;
-struct MnuSvld;
-struct MnuStock;
-struct MnuMap;
-struct MnuItem;
-extern "C" void func_001BDB4C(MnuSelectLanguage *, int);
-extern "C" void func_001AD72C(MnuBoard *, int);
-extern "C" void func_001AE4AC(MnuNow *, int);
-extern "C" void func_001A12A8(MnuMcd *, int);
-extern "C" void func_001ADF3C(MnuMovie *, int);
-extern "C" void func_001AB4E0(MnuOpt *, int);
-extern "C" void func_001A9150(MnuTitle *, int);
-extern "C" void func_001A5A34(MnuSvld *, int);
-extern "C" void func_0019A598(MnuStock *, int);
-extern "C" void _$_6MnuMap(MnuMap *, int);
-extern "C" void func_001AE9F4(MnuItem *, int);
-
-inline MagLifeMenuSelLang::~MagLifeMenuSelLang()
-{
-    func_001BDB4C((MnuSelectLanguage *)m_menu, 2);
-}
-
-inline MagLifeMenuBoard2D::~MagLifeMenuBoard2D()
-{
-    func_001AD72C((MnuBoard *)m_menu, 2);
-}
-
-inline MagLifeMenuNow::~MagLifeMenuNow()
-{
-    func_001AE4AC((MnuNow *)m_menu, 2);
-}
-
-inline MagLifeMenuMcd::~MagLifeMenuMcd()
-{
-    func_001A12A8((MnuMcd *)m_menu, 2);
-}
-
-inline MagLifeMenuMovie::~MagLifeMenuMovie()
-{
-    func_001ADF3C((MnuMovie *)m_menu, 2);
-}
-
-inline MagLifeMenuOpt::~MagLifeMenuOpt()
-{
-    func_001AB4E0((MnuOpt *)m_menu, 2);
-}
-
-inline MagLifeMenuTitle::~MagLifeMenuTitle()
-{
-    func_001A9150((MnuTitle *)m_menu, 2);
-}
-
-inline MagLifeMenuLoad::~MagLifeMenuLoad()
-{
-    func_001A5A34((MnuSvld *)m_menu, 2);
-}
-
-inline MagLifeMenuSave::~MagLifeMenuSave()
-{
-    func_001A5A34((MnuSvld *)m_menu, 2);
-}
-
-inline MagLifeMenuStock::~MagLifeMenuStock()
-{
-    func_0019A598((MnuStock *)m_menu, 2);
-}
-
-inline MagLifeMenuMap::~MagLifeMenuMap()
-{
-    _$_6MnuMap((MnuMap *)m_menu, 2);
-}
-
-inline MagLifeMenuItem::~MagLifeMenuItem()
-{
-    func_001AE9F4((MnuItem *)m_menu, 2);
-}
-
-extern "C" void func_00138804(MagScene *);
-
-inline MagSceneLightPoolStorage::~MagSceneLightPoolStorage()
-{
-    ((DogLightPool *)m_data)->release();
-}
-
-inline MagSceneBwnCtrlStorage::~MagSceneBwnCtrlStorage()
-{
-    ((MagLifeBwnCtrl *)this)->MagLife0::~MagLife0();
-}
-
-inline MagSceneBoard3DStorage::~MagSceneBoard3DStorage()
-{
-    MagLifeMenuBoard3D__vfunc_01((MagLifeMenuBoard3D *)m_data, 2);
-}
-
-inline MagScenePBookStorage::~MagScenePBookStorage()
-{
-    MagLifeMenuPBook *pbook = (MagLifeMenuPBook *)m_data;
-    pbook->m_vtable = _vt$16MagLifeMenuPBook;
-    _$_8MnuDiary((MnuDiary *)pbook->m_diary, 2);
-    _$_8MnuPBook((MnuPBook *)pbook->m_pbook, 2);
-    ((MagLife0 *)pbook)->MagLife0::~MagLife0();
-}
-#endif
-
-// NON_MATCHING: 125/375 differ, 14 relocs differ (size 0x5DC, game 0x5EC), 45 edits
-#ifdef NON_MATCHING
-MagScene::~MagScene()
-{
-    func_0013F49C(-1);
-    func_00138804(this);
-    ((MagSceneIF *)&m_unk854E8)->MagSceneIF::~MagSceneIF();
-    ((MagSceneIF *)&m_unk854E0)->MagSceneIF::~MagSceneIF();
-    func_0017C14C(&m_sctMap, 2);
-    ((S2dMan *)m_s2d_man)->~S2dMan();
-    ((EffMan *)m_eff_man)->~EffMan();
-}
-#else
-INCLUDE_ASM("asm/nonmatchings/mag/magscene2", _$_8MagScene);
-#endif
-
 extern "C" int func_00137300(MagScene *self)
 {
     return self->m_chara_loader.func_001425DC();
@@ -239,16 +71,6 @@ extern "C" int func_00137318(MagScene *self)
     return self->m_map_loader.func_00142ED8();
 }
 
-
-INCLUDE_RODATA("asm/nonmatchings/mag/magscene2", D_002ED800);
-
-INCLUDE_RODATA("asm/nonmatchings/mag/magscene2", D_002ED810);
-
-INCLUDE_RODATA("asm/nonmatchings/mag/magscene2", D_002ED820);
-
-INCLUDE_RODATA("asm/nonmatchings/mag/magscene2", D_002ED830);
-
-INCLUDE_RODATA("asm/nonmatchings/mag/magscene2", D_002ED858);
 
 INCLUDE_RODATA("asm/nonmatchings/mag/magscene2", D_002ED898);
 

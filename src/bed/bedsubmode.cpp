@@ -23,7 +23,7 @@
 void BedSubMode::push()
 {
     ASSERT(m_depth < MAX_STACK);
-    m_stack[m_depth] = m_cur;
+    m_stack[m_depth].m_all = m_all;
     m_depth++;
 }
 
@@ -34,15 +34,15 @@ void BedSubMode::pop()
 {
     ASSERT(m_depth > 0);
     m_depth--;
-    m_cur = m_stack[m_depth];
+    m_all = m_stack[m_depth].m_all;
 }
 
 // 0x00100320: called from the owner's constructor, after the inline part
-// has zeroed m_cur and m_stack (mag/magscene2).
+// has zeroed m_all and m_stack (mag/magscene2).
 void BedSubMode::clear()
 {
     m_depth = 0;
     for (int i = MAX_STACK - 1; i >= 0; i--) {
-        m_stack[i] = U128_ZERO;
+        m_stack[i].m_all = U128_ZERO;
     }
 }

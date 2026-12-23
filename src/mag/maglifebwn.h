@@ -98,6 +98,7 @@ public:
     MagLifeBwnModeWall m_modeWall;      // +0xD2C
     MagLifeBwnModeRotate m_modeRotate;  // +0xD30
 
+    MagLifeBwn();
     virtual void vfunc16(int theMode, int theA, int theB) asm("MagLifeBwn__vfunc_16");
     void setSitMode(int theMode);       // 0x00125A20
     void setTargetPos(MagBwnVec4 *thePos); // 0x00125A3C
@@ -152,6 +153,16 @@ struct MagLifeBwnCtrlModeBark : public MagLifeBwnCtrlMode {
     unsigned char m_pad2C[0x4];         // +0x2C..+0x2F
 }; // size 0x30
 
+// What Brown was sent to do (MagLifeBwnCtrl::m_mission). setMission's assert
+// names the first and the last; the names of 1 and 2 are ours, after the modes
+// that set them (3 is never set).
+enum MagBwnMission {
+    MISSION_NONE = 0,
+    MISSION_FIND = 1,
+    MISSION_STAY = 2,
+    MISSION_HUG = 4
+};
+
 class MagLifeBwnCtrl : public MagLife {
 public:
     MagBwnVec4 m_targetPos;             // +0x030..+0x03F
@@ -164,7 +175,7 @@ public:
     int m_unk6C;                        // +0x06C
     MagLifeBwn *m_bwn;                  // +0x070
     MagLifeControlChara *m_pc;          // +0x074 (an assert names it)
-    int m_unk78;                        // +0x078
+    int m_mission;                      // +0x078: MagBwnMission
     int m_unk7C;                        // +0x07C
     int m_unk80;                        // +0x080
     int m_unk84;                        // +0x084
@@ -185,6 +196,16 @@ public:
     MagLifeBwnCtrlModeWound m_modeWound;     // +0x128..+0x12B
 
     virtual void vfunc09() asm("MagLifeBwnCtrl__vfunc_09");
+
+    // Inline in the game's mag/maglifebwnctrl.h; its assert always holds, but
+    // the strings stay in the files that use it. The line is not known.
+    void setMission(int m)
+    {
+        (m >= MISSION_NONE && m <= MISSION_HUG)
+            ? (void)0
+            : ror_assert("mag/maglifebwnctrl.h", __LINE__, "m >= MISSION_NONE && m <= MISSION_HUG");
+        m_mission = m;
+    }
 }; // size 0x12C
 
 typedef char MagLifeBwn_size_check[sizeof(MagLifeBwn) == 0xD3C ? 1 : -1];

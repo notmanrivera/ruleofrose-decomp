@@ -542,7 +542,7 @@ extern "C" void func_0013AD24(MagScene *scene, I3dRenderStage *arg1)
             }
         }
     }
-    if (scene->m_unk022B4_i != 0) {
+    if (scene->m_unk022B4 != 0) {
         func_00223228(arg1, func_00223270(arg1));
         void *pkt = func_00223298(arg1, 0.0f);
         for (i = 0; i < 4; i++) {
@@ -551,7 +551,7 @@ extern "C" void func_0013AD24(MagScene *scene, I3dRenderStage *arg1)
                 for (int k = 0; k < e->m_path_num; k++) {
                     ((e->m_path[k] != 0) ? (void)0 : ror_assert(D_002EDFD0, 0x694, D_002EE1A0));
                     if (e->m_path[k]->m_pos_num >= 2) {
-                        if (scene->m_unk022B4_i == 1) {
+                        if (scene->m_unk022B4 == 1) {
                             for (int j = 0; j < e->m_path[k]->m_pos_num; j++) {
                                 D_006646F0[k][j][0] = e->m_path[k]->m_points[j][0];
                                 D_006646F0[k][j][1] = e->m_path[k]->m_points[j][1];
@@ -565,8 +565,8 @@ extern "C" void func_0013AD24(MagScene *scene, I3dRenderStage *arg1)
             }
         }
         func_002232F0(arg1, (unsigned long long *)pkt);
-        if (scene->m_unk022B4_i == 1) {
-            scene->m_unk022B4_i = 2;
+        if (scene->m_unk022B4 == 1) {
+            scene->m_unk022B4 = 2;
         }
     }
 }

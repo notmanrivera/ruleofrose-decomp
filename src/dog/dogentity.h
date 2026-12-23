@@ -126,6 +126,14 @@ typedef DogVector DogEntityVec __attribute__((aligned(4)));
 // The 16-byte state of DogModel and DogCamera (getSubMode; BedSubMode
 // stacks them).
 union DogSubMode {
+    DogSubMode()
+    {
+#ifdef TARGET_PS2
+        m_all = 0;
+#else
+        m_mode = m_step = m_unk08 = m_unk0C = 0;
+#endif
+    }
     u_long128 m_all;
     struct {
         int m_mode;

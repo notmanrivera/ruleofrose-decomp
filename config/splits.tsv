@@ -51,7 +51,7 @@ text	rodata	data	bss	file	confidence
 0012F7F4	002ED2B0	-	-	mag/maglifewindow	likely
 001308BC	002ED3C8	00298B78	-	mag/maglifetest	likely
 0013114C	002ED4A0	-	-	mag/magscene	manual
-00135FA4	002ED800	00298B80	-	mag/magscene2	manual
+00137300	002ED898	00298B80	-	mag/magscene2	manual
 00139540	002EDFB0	00298C40	006646F0	mag/magscenerender	manual
 0013C29C	002EE300	-	-	mag/magsceneoption	likely
 0013C664	002EE5D0	-	-	mag/magscenecamera	certain

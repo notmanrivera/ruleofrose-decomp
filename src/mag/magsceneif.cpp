@@ -1,5 +1,5 @@
-// mag/magsceneif.cpp: MagSceneIf (see the header).
-#include "mag/magsceneif.h"
+// mag/magsceneif.cpp: MagSceneIFMap and MagSceneIFChara (see the header).
+#include "mag/magscene.h"
 #include "sdk/string.h"
 
 extern "C" int func_00142500(void *theList, const char *theName);
@@ -24,7 +24,7 @@ void utlStrCopy(char *theDest, int theSize, const char *theSrc);
 
 
 
-int MagSceneIfList1::getMax()
+int MagSceneIFMap::getMax()
 {
     ASSERT(m_scene_ptr);
     return m_scene_ptr->m_map_loader.m_list.m_num;
@@ -33,7 +33,7 @@ int MagSceneIfList1::getMax()
 
 
 
-const char *MagSceneIfList1::func_001434E4(int theIndex)
+const char *MagSceneIFMap::func_001434E4(int theIndex)
 {
     ASSERT(m_scene_ptr);
     ASSERT(0 <= theIndex && theIndex < getMax());
@@ -43,7 +43,7 @@ const char *MagSceneIfList1::func_001434E4(int theIndex)
 
 
 
-void MagSceneIfList1::func_00143578(const char *theName)
+void MagSceneIFMap::func_00143578(const char *theName)
 {
     ASSERT(m_scene_ptr);
     ASSERT(theName);
@@ -62,7 +62,7 @@ void MagSceneIfList1::func_00143578(const char *theName)
 
 
 
-int MagSceneIfList2::getMax()
+int MagSceneIFChara::getMax()
 {
     ASSERT(m_scene_ptr);
     return m_scene_ptr->m_chara_loader.m_list.m_num;
@@ -71,7 +71,7 @@ int MagSceneIfList2::getMax()
 
 
 
-const char *MagSceneIfList2::func_00143640(int theIndex)
+const char *MagSceneIFChara::func_00143640(int theIndex)
 {
     ASSERT(m_scene_ptr);
     ASSERT(0 <= theIndex && theIndex < getMax());
@@ -81,7 +81,7 @@ const char *MagSceneIfList2::func_00143640(int theIndex)
 
 
 
-void MagSceneIfList2::func_001436D4(const char *theName)
+void MagSceneIFChara::func_001436D4(const char *theName)
 {
     ASSERT(m_scene_ptr);
     ASSERT(theName);
@@ -91,13 +91,13 @@ void MagSceneIfList2::func_001436D4(const char *theName)
 
 
 
-int MagSceneIf::func_00143750(int theArg)
+int MagSceneIFChara::func_00143750(int theArg)
 {
     ASSERT(m_scene_ptr);
     return func_00142C2C(&m_scene_ptr->m_chara_loader, theArg);
 }
 
-int MagSceneIf::func_001437A8(int theCharaID)
+int MagSceneIFChara::func_001437A8(int theCharaID)
 {
     DogActor *p = &m_scene_ptr->m_actor[theCharaID];
     return p->m_max_motion;
@@ -115,7 +115,7 @@ int MagSceneIf::func_001437A8(int theCharaID)
 
 
 
-int MagSceneIf::func_001437C0(int theCharaID, const char *theName)
+int MagSceneIFChara::func_001437C0(int theCharaID, const char *theName)
 {
     char buf[0x100];
     ASSERT(m_scene_ptr);
@@ -149,7 +149,7 @@ int MagSceneIf::func_001437C0(int theCharaID, const char *theName)
 
 
 
-const char *MagSceneIf::func_001438B0(int theCharaID, int theMotionID)
+const char *MagSceneIFChara::func_001438B0(int theCharaID, int theMotionID)
 {
     ASSERT(m_scene_ptr);
     ASSERT(theCharaID >= 0);
@@ -164,7 +164,7 @@ const char *MagSceneIf::func_001438B0(int theCharaID, int theMotionID)
 
 
 
-void MagSceneIf::func_0014395C(char *theName, int theSize, int theCharaID, int theMotionID, int theFlag)
+void MagSceneIFChara::func_0014395C(char *theName, int theSize, int theCharaID, int theMotionID, int theFlag)
 {
     ASSERT(m_scene_ptr);
     ASSERT(theName);
@@ -240,7 +240,7 @@ void MagSceneIf::func_0014395C(char *theName, int theSize, int theCharaID, int t
 
 
 
-int MagSceneIf::func_00143BA0(int theCharaID)
+int MagSceneIFChara::func_00143BA0(int theCharaID)
 {
     ASSERT(m_scene_ptr);
     ASSERT(theCharaID >= 0);
@@ -252,7 +252,7 @@ int MagSceneIf::func_00143BA0(int theCharaID)
 
 
 
-const char *MagSceneIf::func_00143C48(int theCharaID, int theNodeNo)
+const char *MagSceneIFChara::func_00143C48(int theCharaID, int theNodeNo)
 {
     ASSERT(m_scene_ptr);
     ASSERT(theCharaID >= 0);

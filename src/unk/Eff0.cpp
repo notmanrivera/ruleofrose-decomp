@@ -1346,7 +1346,7 @@ extern "C" int func_0016D8E8(int arg0, int arg1)
             return 0;
         }
     }
-    EffMgr_D8E8 *mgr = (EffMgr_D8E8 *)D_00298E08->m_eff_man;
+    EffMgr_D8E8 *mgr = (EffMgr_D8E8 *)D_00298E08->m_eff_man.m_data;
     mgr->m_04[D_00298E10]->m_24[arg0] = arg1;
     return 1;
 }
