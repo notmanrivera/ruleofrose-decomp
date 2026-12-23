@@ -3,26 +3,21 @@
 // the colour). Matching decompilation. The asserts sit on lines 125, 147-149,
 // 270, 292 and 336 (#line places them). Names are ours except theN, h and
 // Pictures (assert string) and theR, theG, theB (inline tint function).
-// Still partial (three pixel loops in asm, see below): .bss is in asm because the 0xF0 bytes after the three
-// tint factors are used by no decompiled code; the __FILE__ string stays an
-// INCLUDE_RODATA (ASSERT_FILE) with it.
+// asm .data/.bss: the 0xF0 bytes of .bss after the three tint factors are
+// used by no decompiled code.
 
-#define ASSERT_FILE D_002E76B0
 #include "ror.h"
 #include "utl/utltm2.h"
 #include "include_asm.h"
-
-extern const char D_002E76B0[];     // "utl/utltm2.cpp"
-INCLUDE_RODATA("asm/nonmatchings/utl/utltm2", D_002E76B0);
 
 extern int D_00308488;      // tint factors (16.16): red,
 extern int D_0030848C;      // green
 extern int D_00308490;      // and blue
 
 extern "C" {
-void func_00104EF8(unsigned short *thePixels, int theNum) ASM_NOTHROW;
-void func_001050E0(unsigned char *thePixels, int theNum) ASM_NOTHROW;
-void func_0010528C(unsigned char *thePixels, int theNum) ASM_NOTHROW;
+void func_00104EF8(unsigned short *thePixels, int theNum);
+void func_001050E0(unsigned char *thePixels, int theNum);
+void func_0010528C(unsigned char *thePixels, int theNum);
 void func_001050B0(Tm2Picture *thePic);
 void func_00105254(Tm2Picture *thePic);
 void func_00105400(Tm2Picture *thePic);
@@ -80,33 +75,22 @@ static inline void tint(int &theR, int &theG, int &theB)
     ASSERT(theB >= 0 && theB < 256);
 }
 
-INCLUDE_RODATA("asm/nonmatchings/utl/utltm2", D_002E76D8);
-INCLUDE_RODATA("asm/nonmatchings/utl/utltm2", D_002E76F0);
-INCLUDE_RODATA("asm/nonmatchings/utl/utltm2", D_002E7708);
-
-#ifdef NON_MATCHING
-// NON_MATCHING (this and the two pixel loops below): the game schedules the
-// pixel loads between the stores of the inline tint function's locals,
-// as if their addresses had escaped; ours hoists all three loads.
 // 0x00104EF8: 16 bit pixels (5-5-5).
 extern "C" void func_00104EF8(unsigned short *thePixels, int theNum)
 {
+    unsigned short *p = thePixels;
     for (int i = 0; i < theNum; i++) {
-        unsigned short px = *thePixels;
-        int r5 = px & 0x1F;
-        int g5 = (px >> 5) & 0x1F;
-        int b5 = (px >> 10) & 0x1F;
+        int r5 = *p & 0x1F;
+        int g5 = (*p >> 5) & 0x1F;
+        int b5 = (*p >> 10) & 0x1F;
         int r = r5 * 8 + (r5 >> 2);
         int g = g5 * 8 + (g5 >> 2);
         int b = b5 * 8 + (b5 >> 2);
         tint(r, g, b);
-        *thePixels = (r >> 3) | ((g >> 3) << 5) | ((b >> 3) << 10);
-        thePixels++;
+        *p = (r >> 3) | ((g >> 3) << 5) | ((b >> 3) << 10);
+        p++;
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/utl/utltm2", func_00104EF8);
-#endif
 
 // 0x001050B0
 extern "C" void func_001050B0(Tm2Picture *thePic)
@@ -114,24 +98,21 @@ extern "C" void func_001050B0(Tm2Picture *thePic)
     func_00104EF8((unsigned short *)((char *)thePic + thePic->HeaderSize), thePic->ImageSize / 2);
 }
 
-#ifdef NON_MATCHING
 // 0x001050E0: 24 bit pixels (R, G, B).
 extern "C" void func_001050E0(unsigned char *thePixels, int theNum)
 {
+    unsigned char *p = thePixels;
     for (int i = 0; i < theNum; i++) {
-        int r = thePixels[0];
-        int g = thePixels[1];
-        int b = thePixels[2];
+        int r = p[0];
+        int g = p[1];
+        int b = p[2];
         tint(r, g, b);
-        thePixels[0] = r;
-        thePixels[1] = g;
-        thePixels[2] = b;
-        thePixels += 3;
+        p[0] = r;
+        p[1] = g;
+        p[2] = b;
+        p += 3;
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/utl/utltm2", func_001050E0);
-#endif
 
 // 0x00105254
 extern "C" void func_00105254(Tm2Picture *thePic)
@@ -140,24 +121,21 @@ extern "C" void func_00105254(Tm2Picture *thePic)
     func_001050E0((unsigned char *)thePic + thePic->HeaderSize, thePic->ImageSize / bytes);
 }
 
-#ifdef NON_MATCHING
 // 0x0010528C: 32 bit pixels (R, G, B, A).
 extern "C" void func_0010528C(unsigned char *thePixels, int theNum)
 {
+    unsigned char *p = thePixels;
     for (int i = 0; i < theNum; i++) {
-        int r = thePixels[0];
-        int g = thePixels[1];
-        int b = thePixels[2];
+        int r = p[0];
+        int g = p[1];
+        int b = p[2];
         tint(r, g, b);
-        thePixels[0] = r;
-        thePixels[1] = g;
-        thePixels[2] = b;
-        thePixels += 4;
+        p[0] = r;
+        p[1] = g;
+        p[2] = b;
+        p += 4;
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/utl/utltm2", func_0010528C);
-#endif
 
 // 0x00105400
 extern "C" void func_00105400(Tm2Picture *thePic)
