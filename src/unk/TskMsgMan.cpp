@@ -2500,19 +2500,6 @@ extern "C" void func_001F1670(unsigned int arg0, float fparg0, int arg1, float f
 
 INCLUDE_RODATA("asm/nonmatchings/unk/TskMsgMan", D_002FE2A0);
 
-INCLUDE_RODATA("asm/nonmatchings/unk/TskMsgMan", D_002FE2C0);
-
-INCLUDE_RODATA("asm/nonmatchings/unk/TskMsgMan", D_002FE2C8);
-
-INCLUDE_RODATA("asm/nonmatchings/unk/TskMsgMan", D_002FE2D0);
-
-INCLUDE_RODATA("asm/nonmatchings/unk/TskMsgMan", D_002FE2D8);
-
-INCLUDE_RODATA("asm/nonmatchings/unk/TskMsgMan", D_002FE2E0);
-
-// NON_MATCHING: 2 edits: the game loads the yaw of the door into $f0 and copies it to $f24; checked without the
-// constants and jump table still in asm (they come from this code once it matches)
-#ifdef NON_MATCHING
 extern "C" int printf(const char *, ...);
 extern "C" void func_0021838C(char *, const char *, int);
 extern "C" int func_001A066C(MnuSub104 *);
@@ -2590,11 +2577,13 @@ extern "C" void func_001F184C(TskFrameFunc *arg0, int theType, void *theParam, i
         float pitch = door->m_pitch;
         float dist = door->m_dist;
         float height = door->m_height;
-        float yaw = door->m_yaw;
+        float ang = door->m_yaw;           // the angle at hand
+        float yaw = ang;
         kind = func_001CBEDC(&D_007812C0, oid);
         func_001D05F4(&D_007812C0, oid, pos.f);
-        float side = wrapPi(yaw - 3.14159265358979323846 / 2);
-        float back = wrapPi(yaw - 3.14159265358979323846);
+        float side = wrapPi(ang - 3.14159265358979323846 / 2);
+        float back = wrapPi(ang - 3.14159265358979323846);
+        ang = side;
         func_001C7210(&D_007812C0, 1, 0, 0);
         eye.f[0] = pos.f[0] + sinf(yaw) * dist;
         eye.f[2] = pos.f[2] + cosf(yaw) * dist;
@@ -2639,7 +2628,8 @@ extern "C" void func_001F184C(TskFrameFunc *arg0, int theType, void *theParam, i
                 eye.f[2] = pos.f[2] + cosf(yaw) * 50.0f + cosf(side) * -25.0f;
             }
         }
-        rot.f[1] = back;
+        ang = back;
+        rot.f[1] = ang;
         rot.f[3] = rot.f[0] = rot.f[2] = 0.0f;
         arg0->m_param.i[0] = getPCOid(&D_007812C0);
         func_001CB57C(&D_007812C0, rot.f);
@@ -2742,9 +2732,6 @@ extern "C" void func_001F184C(TskFrameFunc *arg0, int theType, void *theParam, i
         break;
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/unk/TskMsgMan", func_001F184C);
-#endif
 
 TskFrameFunc::~TskFrameFunc()
 {
@@ -2959,76 +2946,6 @@ extern "C" int func_001F2EC4(TskFrameFunc *arg0)
     arg0->m_cnt = arg0->m_cnt + 1;
     return 0;
 }
-
-INCLUDE_RODATA("asm/nonmatchings/unk/TskMsgMan", D_002FE3B8);
-
-INCLUDE_RODATA("asm/nonmatchings/unk/TskMsgMan", D_002FE3C0);
-
-INCLUDE_RODATA("asm/nonmatchings/unk/TskMsgMan", D_002FE3C8);
-
-INCLUDE_RODATA("asm/nonmatchings/unk/TskMsgMan", D_002FE3D0);
-
-INCLUDE_RODATA("asm/nonmatchings/unk/TskMsgMan", D_002FE3D8);
-
-INCLUDE_RODATA("asm/nonmatchings/unk/TskMsgMan", D_002FE3E0);
-
-INCLUDE_RODATA("asm/nonmatchings/unk/TskMsgMan", D_002FE3E8);
-
-INCLUDE_RODATA("asm/nonmatchings/unk/TskMsgMan", D_002FE3F0);
-
-INCLUDE_RODATA("asm/nonmatchings/unk/TskMsgMan", D_002FE3F8);
-
-INCLUDE_RODATA("asm/nonmatchings/unk/TskMsgMan", D_002FE400);
-
-INCLUDE_RODATA("asm/nonmatchings/unk/TskMsgMan", D_002FE408);
-
-INCLUDE_RODATA("asm/nonmatchings/unk/TskMsgMan", D_002FE410);
-
-INCLUDE_RODATA("asm/nonmatchings/unk/TskMsgMan", D_002FE418);
-
-INCLUDE_RODATA("asm/nonmatchings/unk/TskMsgMan", jtbl_002FE420);
-
-INCLUDE_RODATA("asm/nonmatchings/unk/TskMsgMan", D_002FE480);
-
-INCLUDE_RODATA("asm/nonmatchings/unk/TskMsgMan", D_002FE488);
-
-INCLUDE_RODATA("asm/nonmatchings/unk/TskMsgMan", D_002FE490);
-
-INCLUDE_RODATA("asm/nonmatchings/unk/TskMsgMan", D_002FE498);
-
-INCLUDE_RODATA("asm/nonmatchings/unk/TskMsgMan", D_002FE4A0);
-
-INCLUDE_RODATA("asm/nonmatchings/unk/TskMsgMan", D_002FE4A8);
-
-INCLUDE_RODATA("asm/nonmatchings/unk/TskMsgMan", D_002FE4B0);
-
-INCLUDE_RODATA("asm/nonmatchings/unk/TskMsgMan", D_002FE4B8);
-
-INCLUDE_RODATA("asm/nonmatchings/unk/TskMsgMan", D_002FE4C0);
-
-INCLUDE_RODATA("asm/nonmatchings/unk/TskMsgMan", D_002FE4C8);
-
-INCLUDE_RODATA("asm/nonmatchings/unk/TskMsgMan", D_002FE4D0);
-
-INCLUDE_RODATA("asm/nonmatchings/unk/TskMsgMan", D_002FE4D8);
-
-INCLUDE_RODATA("asm/nonmatchings/unk/TskMsgMan", D_002FE4E0);
-
-INCLUDE_RODATA("asm/nonmatchings/unk/TskMsgMan", D_002FE4E8);
-
-INCLUDE_RODATA("asm/nonmatchings/unk/TskMsgMan", D_002FE4F0);
-
-INCLUDE_RODATA("asm/nonmatchings/unk/TskMsgMan", D_002FE4F8);
-
-INCLUDE_RODATA("asm/nonmatchings/unk/TskMsgMan", D_002FE500);
-
-INCLUDE_RODATA("asm/nonmatchings/unk/TskMsgMan", D_002FE508);
-
-INCLUDE_RODATA("asm/nonmatchings/unk/TskMsgMan", D_002FE510);
-
-INCLUDE_RODATA("asm/nonmatchings/unk/TskMsgMan", D_002FE518);
-
-INCLUDE_RODATA("asm/nonmatchings/unk/TskMsgMan", D_002FE520);
 
 // NON_MATCHING: 1/366 differ, 1 edit: beqz against beql at the second test in the loop (case 101); the .rodata checks out once promoted
 #ifdef NON_MATCHING
