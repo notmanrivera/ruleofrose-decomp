@@ -2261,168 +2261,153 @@ extern "C" int func_001EFAA8()
 }
 
 
+INCLUDE_RODATA("asm/nonmatchings/unk/TskMsgMan", D_002FDF10);
+INCLUDE_RODATA("asm/nonmatchings/unk/TskMsgMan", D_002FDF28);
+INCLUDE_RODATA("asm/nonmatchings/unk/TskMsgMan", D_002FDF40);
+INCLUDE_RODATA("asm/nonmatchings/unk/TskMsgMan", D_002FDF58);
+INCLUDE_RODATA("asm/nonmatchings/unk/TskMsgMan", D_002FDF70);
+INCLUDE_RODATA("asm/nonmatchings/unk/TskMsgMan", D_002FDF80);
+INCLUDE_RODATA("asm/nonmatchings/unk/TskMsgMan", D_002FDF90);
+INCLUDE_RODATA("asm/nonmatchings/unk/TskMsgMan", D_002FDFB0);
+INCLUDE_RODATA("asm/nonmatchings/unk/TskMsgMan", D_002FDFB8);
+INCLUDE_RODATA("asm/nonmatchings/unk/TskMsgMan", D_002FDFD8);
+INCLUDE_RODATA("asm/nonmatchings/unk/TskMsgMan", D_002FDFE0);
+INCLUDE_RODATA("asm/nonmatchings/unk/TskMsgMan", D_002FDFF0);
+INCLUDE_RODATA("asm/nonmatchings/unk/TskMsgMan", D_002FDFF8);
+INCLUDE_RODATA("asm/nonmatchings/unk/TskMsgMan", D_002FE000);
+INCLUDE_RODATA("asm/nonmatchings/unk/TskMsgMan", D_002FE008);
+INCLUDE_RODATA("asm/nonmatchings/unk/TskMsgMan", D_002FE010);
+INCLUDE_RODATA("asm/nonmatchings/unk/TskMsgMan", D_002FE018);
+INCLUDE_RODATA("asm/nonmatchings/unk/TskMsgMan", D_002FE020);
+INCLUDE_RODATA("asm/nonmatchings/unk/TskMsgMan", D_002FE028);
+INCLUDE_RODATA("asm/nonmatchings/unk/TskMsgMan", D_002FE030);
+INCLUDE_RODATA("asm/nonmatchings/unk/TskMsgMan", D_002FE038);
+INCLUDE_RODATA("asm/nonmatchings/unk/TskMsgMan", D_002FE040);
+INCLUDE_RODATA("asm/nonmatchings/unk/TskMsgMan", D_002FE048);
+INCLUDE_RODATA("asm/nonmatchings/unk/TskMsgMan", D_002FE050);
+INCLUDE_RODATA("asm/nonmatchings/unk/TskMsgMan", D_002FE058);
+
+extern const char D_002FDFE0[];           // "Spine" (func_001EF184 is its first user)
+
+// Angle kept in -pi..pi.
+static inline float wrapPi(float a)
+{
+    if (a < -3.14159265358979323846) a += 6.28318530717958647692;
+    if (a > 3.14159265358979323846) a -= 6.28318530717958647692;
+    return a;
+}
+
 extern "C" int func_001EFAB0()
 {
     return 1;
 }
 
 
-// NON_MATCHING: 96/256 differ, 26 relocs differ, 66 edits
-#ifdef NON_MATCHING
-extern const char spineNameFab8[] asm("D_002FDFE0");
-extern const double cFab8_2FE060 asm("D_002FE060");
-extern const double cFab8_2FE068 asm("D_002FE068");
-extern const double cFab8_2FE070 asm("D_002FE070");
-extern const double cFab8_2FE078 asm("D_002FE078");
-extern const double cFab8_2FE080 asm("D_002FE080");
-extern const double cFab8_2FE088 asm("D_002FE088");
-extern const double cFab8_2FE090 asm("D_002FE090");
-extern const double cFab8_2FE098 asm("D_002FE098");
-extern const double cFab8_2FE0A0 asm("D_002FE0A0");
-extern const double cFab8_2FE0A8 asm("D_002FE0A8");
-extern const double cFab8_2FE0B0 asm("D_002FE0B0");
 extern "C" void func_001EFAB8(TskAvoidMove *arg0, unsigned int arg1, float *arg2, int arg3) {
-    float distance;
+    float dist;
     float point[4] ALIGNED(16);
+    int i;
     arg0->m_avoidOid = arg1;
     func_001D4A3C(&D_007812C0, arg1, 0);
     func_001D4A3C(&D_007812C0, arg0->m_oid, 0);
-    if (!func_001F5558(arg1, point, spineNameFab8)) func_001D05F4(&D_007812C0, arg1, (float *)point);
-    float angle = func_002180E4(&distance, arg2[0] - point[0], arg2[2] - point[2]);
-    float length = distance;
+    if (!func_001F5558(arg1, point, D_002FDFE0)) func_001D05F4(&D_007812C0, arg1, point);
+    float angle = func_002180E4(&dist, arg2[0] - point[0], arg2[2] - point[2]);
+    float length = dist;
     arg0->m_yaw = angle;
     arg0->m_speed = length / (float)arg3 * 0.5f;
-    float x = sinf(angle) * length;
+    point[0] = arg2[0] + sinf(angle) * length;
     point[1] = arg2[1];
-    point[0] = arg2[0] + x;
     point[2] = arg2[2] + cosf(angle) * length;
-    if (!func_001D8B5C(arg0->m_obj, (float *)point)) {
-        int i = 0;
-        double next = angle + cFab8_2FE060;
-        bool more;
-        goto convertFirst;
-bodyFirst:
-        x = sinf(angle) * length;
-        point[1] = arg2[1];
-        point[0] = arg2[0] + x;
-        point[2] = arg2[2] + cosf(angle) * length;
-        angle += cFab8_2FE068;
-        if (angle < cFab8_2FE070) angle += cFab8_2FE078;
-        if (angle > cFab8_2FE080) {
-            next = angle - cFab8_2FE088;
-convertFirst:
-            angle = next;
-        }
-        more = i < 16;
-        ++i;
-        if (more) {
-            if (!func_001D8B5C(arg0->m_obj, (float *)point)) goto bodyFirst;
-            goto done;
+    if (!func_001D8B5C(arg0->m_obj, point)) {
+        i = 0;
+        angle += 3.14159265358979323846 / 4;
+        for (;;) {
+            bool more = i < 16;
+            i++;
+            if (more) {
+                if (func_001D8B5C(arg0->m_obj, point)) goto done;
+            } else break;
+            point[0] = arg2[0] + sinf(angle) * length;
+            point[1] = arg2[1];
+            point[2] = arg2[2] + cosf(angle) * length;
+            angle += 3.14159265358979323846 / 4;
+            angle = wrapPi(angle);
         }
         arg0->m_speed = func_001D4A3C(&D_007812C0, arg0->m_oid, 0);
         i = 0;
-        while (i++ < 16 && !func_001D8B5C(arg0->m_obj, (float *)point)) {
-            float x = sinf(angle) * arg0->m_speed;
+        while (i < 16) {
+            i++;
+            if (func_001D8B5C(arg0->m_obj, point)) break;
+            point[0] = arg2[0] + sinf(angle) * arg0->m_speed;
             point[1] = arg2[1];
-            point[0] = arg2[0] + x;
             point[2] = arg2[2] + cosf(angle) * arg0->m_speed;
-            angle += cFab8_2FE090;
-            if (angle < cFab8_2FE098) angle += cFab8_2FE0A0;
-            if (angle > cFab8_2FE0A8) angle -= cFab8_2FE0B0;
+            angle += 3.14159265358979323846 / 4;
+            angle = wrapPi(angle);
         }
     }
 done:
-    float sx = sinf(angle);
+    arg0->m_vel.f[0] = sinf(angle) * arg0->m_speed;
     arg0->m_vel.f[1] = 0.0f;
-    arg0->m_vel.f[0] = sx * arg0->m_speed;
-    float cz = cosf(angle);
-    float z = cz * arg0->m_speed;
+    arg0->m_vel.f[2] = cosf(angle) * arg0->m_speed;
     arg0->m_stepNum = arg3;
+    arg0->m_probe.f[0] = arg0->m_vel.f[0] * 1.25f;
     arg0->m_probe.f[1] = 0.0f;
     arg0->m_step = 0;
-    arg0->m_vel.f[2] = z;
-    arg0->m_probe.f[0] = arg0->m_vel.f[0] * 1.25f;
-    arg0->m_probe.f[2] = z * 1.25f;
+    arg0->m_probe.f[2] = arg0->m_vel.f[2] * 1.25f;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/unk/TskMsgMan", func_001EFAB8);
-#endif
 
-// NON_MATCHING: 169/242 differ, 40 relocs differ (size 0x3C8, game 0x3D0), 89 edits
-#ifdef NON_MATCHING
-extern "C" float sinf(float);
-extern "C" float cosf(float);
-extern const char spineNameEfeb8[] asm("D_002FDFE0");
-extern const double c2FE0B8 asm("D_002FE0B8");
-extern const double c2FE0C0 asm("D_002FE0C0");
-extern const double c2FE0C8 asm("D_002FE0C8");
-extern const double c2FE0D0 asm("D_002FE0D0");
-extern const double c2FE0D8 asm("D_002FE0D8");
-extern const double c2FE0E0 asm("D_002FE0E0");
-extern const double c2FE0E8 asm("D_002FE0E8");
-extern const double c2FE0F0 asm("D_002FE0F0");
-extern const double c2FE0F8 asm("D_002FE0F8");
-extern const double c2FE100 asm("D_002FE100");
-extern const double c2FE108 asm("D_002FE108");
 extern "C" void func_001EFEB8(TskAvoidMove *arg0, unsigned int arg1, float *arg2, int arg3) {
-    float distance;
+    float dist;
     float point[4] ALIGNED(16);
+    int i;
     arg0->m_avoidOid = arg1;
     func_001D4A3C(&D_007812C0, arg1, 0);
     func_001D4A3C(&D_007812C0, arg0->m_oid, 0);
-    if (!func_001F5558(arg1, point, spineNameEfeb8)) func_001D05F4(&D_007812C0, arg1, (float *)point);
-    float angle = func_002180E4(&distance, arg2[0] - point[0], arg2[2] - point[2]);
-    float used = distance;
-    float radius = func_001D4A3C(&D_007812C0, arg1, 0);
-    float x = sinf(angle) * radius;
+    if (!func_001F5558(arg1, point, D_002FDFE0)) func_001D05F4(&D_007812C0, arg1, point);
+    float angle = func_002180E4(&dist, arg2[0] - point[0], arg2[2] - point[2]);
+    float len = dist;
+    float r = func_001D4A3C(&D_007812C0, arg1, 0);
+    point[0] = arg2[0] + sinf(angle) * r;
     point[1] = arg2[1];
-    point[0] = arg2[0] + x;
-    point[2] = arg2[2] + cosf(angle) * radius;
+    point[2] = arg2[2] + cosf(angle) * r;
     if (!func_001D8B5C(arg0->m_obj, point)) {
-        int i = 0;
-        double next = angle + c2FE0B8;
-        goto convert;
-        while (i++ < 16) {
-            if (func_001D8B5C(arg0->m_obj, point)) goto done;
-            used = distance;
-            x = sinf(angle) * used;
-            point[1] = arg2[1];
-            point[0] = arg2[0] + x;
-            point[2] = arg2[2] + cosf(angle) * used;
-            angle += c2FE0C0;
-            if (angle < c2FE0C8) angle += c2FE0D0;
-            if (angle > c2FE0D8) {
-                next = angle - c2FE0E0;
-convert:
-                angle = next;
-            }
-        }
-        used = radius;
         i = 0;
-        while (i++ < 16 && !func_001D8B5C(arg0->m_obj, point)) {
-            float x = sinf(angle) * radius;
+        angle += 3.14159265358979323846 / 4;
+        for (;;) {
+            bool more = i < 16;
+            i++;
+            if (more) {
+                if (func_001D8B5C(arg0->m_obj, point)) goto done;
+            } else break;
+            len = dist;
+            point[0] = arg2[0] + sinf(angle) * len;
             point[1] = arg2[1];
-            point[0] = arg2[0] + x;
-            point[2] = arg2[2] + cosf(angle) * radius;
-            angle += c2FE0E8;
-            if (angle < c2FE0F0) angle += c2FE0F8;
-            if (angle > c2FE100) angle -= c2FE108;
+            point[2] = arg2[2] + cosf(angle) * len;
+            angle += 3.14159265358979323846 / 4;
+            angle = wrapPi(angle);
+        }
+        len = r;
+        i = 0;
+        for (;;) {
+            bool more = i < 16;
+            i++;
+            if (!more || func_001D8B5C(arg0->m_obj, point)) break;
+            point[0] = arg2[0] + sinf(angle) * r;
+            point[1] = arg2[1];
+            point[2] = arg2[2] + cosf(angle) * r;
+            angle += 3.14159265358979323846 / 4;
+            angle = wrapPi(angle);
         }
     }
 done:
     arg0->m_yaw = angle;
-    arg0->m_speed = used / (float)arg3;
-    float sx = sinf(angle);
+    arg0->m_speed = len / (float)arg3;
+    arg0->m_vel.f[0] = sinf(angle) * arg0->m_speed;
     arg0->m_vel.f[1] = 0.0f;
-    arg0->m_vel.f[0] = sx * arg0->m_speed;
-    float cz = cosf(angle);
+    arg0->m_vel.f[2] = cosf(angle) * arg0->m_speed;
     arg0->m_stepNum = arg3;
     arg0->m_step = 0;
-    arg0->m_vel.f[2] = cz * arg0->m_speed;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/unk/TskMsgMan", func_001EFEB8);
-#endif
 
 extern "C" void func_001F0288(TskAvoidMove *arg0, int arg1, float *arg2, float *arg3, int arg4)
 {
@@ -2468,13 +2453,12 @@ int TskAvoidMove::exec(int, int, void *)
 #ifdef NON_MATCHING
 extern const int D_002FE130[2];
 extern const int D_002FE140[2];
-static inline float wrapPi_(float a) { if(a < -3.14159265358979323846) a += 6.28318530717958647692; if(a > 3.14159265358979323846) a -= 6.28318530717958647692; return a; }
 extern "C" void func_001F0434(void *theTask, unsigned int arg1, int arg2, int arg3, float f0, float f1, float f2, int arg4, int unused) {
     TskChrRot *arg0 = (TskChrRot *)theTask;
     *(void **)arg0 = (void *)&_vt$9TskChrRot;
     arg0->m_oid = arg1;
     arg0->m_chrID = func_001CBE38(&D_007812C0, arg1);
-    arg0->m_unk30 = wrapPi_(f0);
+    arg0->m_unk30 = wrapPi(f0);
     arg0->m_unk40 = arg4;
     ACHRstat *obj = D_007812C0.getACHRstat(arg0->m_oid);
     arg0->m_achr = obj;
@@ -2503,14 +2487,14 @@ extern "C" void func_001F0434(void *theTask, unsigned int arg1, int arg2, int ar
     }
     if (arg0->m_mtn != -1) {
         arg0->m_mtnSpeed = f2 * (1.0f / 60.0f);
-        float angle = wrapPi_(arg0->m_rot.f[1] + arg0->m_unk30);
+        float angle = wrapPi(arg0->m_rot.f[1] + arg0->m_unk30);
         arg0->m_unk34 = 0.0f;
         arg0->m_unk30 = angle;
         arg0->m_mtnTask = (TskMtnMove *)func_001F5BDC(arg1, arg0->m_mtn, 0, 0x100, 0, arg0->m_mtnSpeed, arg0->m_rot.f[1]);
         *(m2c_block8 *)&arg0->m_func = *(m2c_block8 *)&D_002FE130;
     } else {
         if (arg2 <= 0) {
-            arg0->m_rot.f[1] = wrapPi_(arg0->m_rot.f[1] + arg0->m_unk30);
+            arg0->m_rot.f[1] = wrapPi(arg0->m_rot.f[1] + arg0->m_unk30);
             D_006E9840.setActorRot(arg0->m_chrID, &arg0->m_rot.f[0]);
             arg0->m_unk34 = 0.0f;
             arg0->m_unk3C = arg0->m_unk38 = 0;
@@ -2538,100 +2522,6 @@ int TskChrRot::exec(int, int, void *)
     TskChrRot *arg0 = this;
     return (arg0->*(arg0->m_func))();
 }
-
-INCLUDE_RODATA("asm/nonmatchings/unk/TskMsgMan", D_002FDF10);
-
-INCLUDE_RODATA("asm/nonmatchings/unk/TskMsgMan", D_002FDF28);
-
-INCLUDE_RODATA("asm/nonmatchings/unk/TskMsgMan", D_002FDF40);
-
-INCLUDE_RODATA("asm/nonmatchings/unk/TskMsgMan", D_002FDF58);
-
-INCLUDE_RODATA("asm/nonmatchings/unk/TskMsgMan", D_002FDF70);
-
-INCLUDE_RODATA("asm/nonmatchings/unk/TskMsgMan", D_002FDF80);
-
-INCLUDE_RODATA("asm/nonmatchings/unk/TskMsgMan", D_002FDF90);
-
-INCLUDE_RODATA("asm/nonmatchings/unk/TskMsgMan", D_002FDFB0);
-
-INCLUDE_RODATA("asm/nonmatchings/unk/TskMsgMan", D_002FDFB8);
-
-INCLUDE_RODATA("asm/nonmatchings/unk/TskMsgMan", D_002FDFD8);
-
-INCLUDE_RODATA("asm/nonmatchings/unk/TskMsgMan", D_002FDFE0);
-
-INCLUDE_RODATA("asm/nonmatchings/unk/TskMsgMan", D_002FDFF0);
-
-INCLUDE_RODATA("asm/nonmatchings/unk/TskMsgMan", D_002FDFF8);
-
-INCLUDE_RODATA("asm/nonmatchings/unk/TskMsgMan", D_002FE000);
-
-INCLUDE_RODATA("asm/nonmatchings/unk/TskMsgMan", D_002FE008);
-
-INCLUDE_RODATA("asm/nonmatchings/unk/TskMsgMan", D_002FE010);
-
-INCLUDE_RODATA("asm/nonmatchings/unk/TskMsgMan", D_002FE018);
-
-INCLUDE_RODATA("asm/nonmatchings/unk/TskMsgMan", D_002FE020);
-
-INCLUDE_RODATA("asm/nonmatchings/unk/TskMsgMan", D_002FE028);
-
-INCLUDE_RODATA("asm/nonmatchings/unk/TskMsgMan", D_002FE030);
-
-INCLUDE_RODATA("asm/nonmatchings/unk/TskMsgMan", D_002FE038);
-
-INCLUDE_RODATA("asm/nonmatchings/unk/TskMsgMan", D_002FE040);
-
-INCLUDE_RODATA("asm/nonmatchings/unk/TskMsgMan", D_002FE048);
-
-INCLUDE_RODATA("asm/nonmatchings/unk/TskMsgMan", D_002FE050);
-
-INCLUDE_RODATA("asm/nonmatchings/unk/TskMsgMan", D_002FE058);
-
-INCLUDE_RODATA("asm/nonmatchings/unk/TskMsgMan", D_002FE060);
-
-INCLUDE_RODATA("asm/nonmatchings/unk/TskMsgMan", D_002FE068);
-
-INCLUDE_RODATA("asm/nonmatchings/unk/TskMsgMan", D_002FE070);
-
-INCLUDE_RODATA("asm/nonmatchings/unk/TskMsgMan", D_002FE078);
-
-INCLUDE_RODATA("asm/nonmatchings/unk/TskMsgMan", D_002FE080);
-
-INCLUDE_RODATA("asm/nonmatchings/unk/TskMsgMan", D_002FE088);
-
-INCLUDE_RODATA("asm/nonmatchings/unk/TskMsgMan", D_002FE090);
-
-INCLUDE_RODATA("asm/nonmatchings/unk/TskMsgMan", D_002FE098);
-
-INCLUDE_RODATA("asm/nonmatchings/unk/TskMsgMan", D_002FE0A0);
-
-INCLUDE_RODATA("asm/nonmatchings/unk/TskMsgMan", D_002FE0A8);
-
-INCLUDE_RODATA("asm/nonmatchings/unk/TskMsgMan", D_002FE0B0);
-
-INCLUDE_RODATA("asm/nonmatchings/unk/TskMsgMan", D_002FE0B8);
-
-INCLUDE_RODATA("asm/nonmatchings/unk/TskMsgMan", D_002FE0C0);
-
-INCLUDE_RODATA("asm/nonmatchings/unk/TskMsgMan", D_002FE0C8);
-
-INCLUDE_RODATA("asm/nonmatchings/unk/TskMsgMan", D_002FE0D0);
-
-INCLUDE_RODATA("asm/nonmatchings/unk/TskMsgMan", D_002FE0D8);
-
-INCLUDE_RODATA("asm/nonmatchings/unk/TskMsgMan", D_002FE0E0);
-
-INCLUDE_RODATA("asm/nonmatchings/unk/TskMsgMan", D_002FE0E8);
-
-INCLUDE_RODATA("asm/nonmatchings/unk/TskMsgMan", D_002FE0F0);
-
-INCLUDE_RODATA("asm/nonmatchings/unk/TskMsgMan", D_002FE0F8);
-
-INCLUDE_RODATA("asm/nonmatchings/unk/TskMsgMan", D_002FE100);
-
-INCLUDE_RODATA("asm/nonmatchings/unk/TskMsgMan", D_002FE108);
 
 INCLUDE_RODATA("asm/nonmatchings/unk/TskMsgMan", D_002FE110);
 
