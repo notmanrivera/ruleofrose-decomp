@@ -1504,25 +1504,27 @@ block_5:
 
 static inline int isWide(signed char ch) { unsigned int c = (unsigned char)ch; if ((D_002F73E4 ^ 3) != 0) { if (c - 0x80 < 0x20U) return 1; if (c - 0xE0 < 0xBU) return 1; } return 0; }
 static inline unsigned int uch(signed char c) { return (unsigned char)c; }
-#ifdef NON_MATCHING
+// Is this byte the first of a two-byte (Shift-JIS) character? Not in language 3.
 extern "C" int func_00184874(MsgWin *arg0, signed char arg1)
 {
-    arg1 = (signed char)arg1;
-    arg1 &= 0xFF;
-    int c = arg1;
+    int ch = arg1;
+    int isLead;
+
     if ((D_002F73E4 ^ 3) != 0) {
-        if ((unsigned int)(c - 0x80) < 0x20U) {
-            return 1;
+        unsigned int c = uch(ch);
+        if (c - 0x80 < 0x20) {
+            isLead = 1;
+        } else {
+            if (!(c - 0xE0 < 0xB)) {
+                return 0;
+            }
+            isLead = 1;
         }
-        if ((unsigned int)(c - 0xE0) < 0xBU) {
-            return 1;
-        }
+    } else {
+        isLead = 0;
     }
-    return 0;
+    return isLead;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/msg/msgman", func_00184874);
-#endif
 
 // NON_MATCHING: 57/115 differ, 2 relocs differ (size 0x1CC, game 0x1D0), 25 edits
 
