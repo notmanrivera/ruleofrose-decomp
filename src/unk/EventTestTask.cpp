@@ -124,19 +124,8 @@ int EventTestTask::exec(int, int, void *)
 INCLUDE_RODATA("asm/nonmatchings/unk/EventTestTask", D_00301B00);
 
 #ifdef NON_MATCHING
-static inline void gamGetPcPos(GamMan *gm, float (&out)[4])
-{
-    register const u_long128 *src PS2_REG("$2") = (const u_long128 *)gm->m_pcPos;
-    register u_long128 copy PS2_REG("$6") = *src;
-    *(u_long128 *)out = copy;
-}
-
-static inline void gamGetPcRot(GamMan *gm, float (&out)[4])
-{
-    register const u_long128 *src PS2_REG("$2") = (const u_long128 *)gm->m_pcRot;
-    register u_long128 copy PS2_REG("$6") = *src;
-    *(u_long128 *)out = copy;
-}
+static inline void gamGetPcPos(GamMan *gm, float *out) { vu0CopyVector(out, gm->m_pcPos); }
+static inline void gamGetPcRot(GamMan *gm, float *out) { vu0CopyVector(out, gm->m_pcRot); }
 
 static inline DogEntityEx *scGetSoundTransform(MagScene *sc)
 {
@@ -270,7 +259,7 @@ extern "C" void func_00216AD0(EventTestTask *self)
                 func_00279C98(buf, "(%s)",
                     map == 0 ? "MAP_AIRPLANE" :
                     map == 1 ? "MAP_ORPH" :
-                    map != 1 ? "-1" : "MAP_GREG");
+                    map == 1 ? "MAP_GREG" : "-1");
             }
             func_00144388();
             {
@@ -299,10 +288,7 @@ extern "C" void func_00216AD0(EventTestTask *self)
             func_00279C98(buf, "%5d", D_007B205C->m_unk9C);
             func_00279C98(buf, "%s", D_007B4E48);
             for (int i = 0; i < 0x28; i++) {
-                if (D_007B5968[i] != 0) {
-                    int alpha = (D_007B5968[i] < 0x1E) ? (D_007B5968[i] * 4) : 0x80;
-                    dbgStub(alpha);
-                }
+                if (D_007B5968[i] != 0) { float a = D_007B5968[i]; a /= 30.0f; if (a > 1.0f) a = 1.0f; dbgStub((int)(a * 128.0f)); }
             }
         }
     }
@@ -875,7 +861,8 @@ void dbgPrintf(const char *arg0, ...)
 extern "C" void func_002184B8(void) {
 }
 
-// NON_MATCHING: 8/16 differ (size 0x40, game 0x3C), 8 edits
+// NON_MATCHING: 2 edits: the last branch takes its delay slot from the end of the
+// function in the game (some more dead debug code near the last loop)
 #ifdef NON_MATCHING
 extern "C" void func_002184C0(unsigned char *dst, unsigned int idx, unsigned int val)
 {
