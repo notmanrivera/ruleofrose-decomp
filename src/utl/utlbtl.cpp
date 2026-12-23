@@ -96,25 +96,19 @@ static inline int utlPlayerOID(GamMan *g)
     return p ? p->getOID() : 0;
 }
 
-// NON_MATCHING: the game keeps the player's object ID in $s0, theOut in $s1,
-// the copy of the position's address in $s2 and the GamMan in $s3;
-// ours allocates them in another order.
-#ifdef NON_MATCHING
-// 0x00104004
-extern "C" void func_00104004(u_long128 *thePos, int *theOut)
+#include "dog/dogentity.h"
+
+// 0x00104004: whether someone is at thePos (func_001D5A0C), and who.
+extern "C" int func_00104004(DogVector *thePos, unsigned int *theOut, float theA)
 {
-    GamMan *g = &D_007812C0;
     GamStatOut out;
-    u_long128 vec;
-    int oid = utlPlayerOID(g);
-    vec = *thePos;
-    func_001D49D0(g, oid);
-    func_001D5A0C(g, &vec, oid, 0, 1, &out);
+    DogVector vec = *thePos;
+    int oid = utlPlayerOID(&D_007812C0);
+    func_001D49D0(&D_007812C0, oid);
+    int ret = func_001D5A0C(&D_007812C0, (const u_long128 *)&vec, oid, 0, 1, &out);
     if (theOut) *theOut = out.m_oid;
+    return ret;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/utl/utlbtl", func_00104004);
-#endif
 
 // 0x001040A0
 extern "C" float func_001040A0()

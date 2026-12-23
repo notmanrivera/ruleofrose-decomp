@@ -9,19 +9,6 @@
 #include "task/naga_chunk.h"
 extern BedMemory D_006E9800;       // the game heap (unk/001056E8.cpp)
 extern const int D_002FB3C0;       // game/gamman.cpp
-extern const char *D_002D8FF4;     // the map file name
-class TskBGLoadMap : public TskBGLoad {
-public:
-    int m_step;
-    int m_unk884;
-    void **m_outBuf;
-    TskBGLoadMap(int arg1, void **arg2);
-    virtual int get_task_type() { return 0x11; }
-    virtual void init() {}
-    virtual int exec(int, int, void *) asm("TskBGLoadMap__vfunc_04");
-    virtual void term() {}
-    virtual void vfunc_07(int arg1, void **arg2) asm("TskBGLoadMap__vfunc_07");
-};
 class TskBGLoadArea : public TskBGLoad {
 public:
     char m_fileName[0x100];
@@ -33,6 +20,18 @@ public:
     virtual int exec(int, int, void *) asm("TskBGLoadArea__vfunc_04");
     virtual void term() {}
     virtual void vfunc_07(const char *theName, int arg2, int arg3) asm("TskBGLoadArea__vfunc_07");
+};
+class TskBGLoadMap : public TskBGLoad {
+public:
+    int m_step;
+    int m_unk884;
+    void **m_outBuf;
+    TskBGLoadMap(int arg1, void **arg2);
+    virtual int get_task_type() { return 0x11; }
+    virtual void init() {}
+    virtual int exec(int, int, void *) asm("TskBGLoadMap__vfunc_04");
+    virtual void term() {}
+    virtual void vfunc_07(int arg1, void **arg2) asm("TskBGLoadMap__vfunc_07");
 };
 extern "C" char *strncpy(char *, const char *, unsigned int);
 extern "C" int func_001FCC68(BgIter *self, const int *theName);
@@ -177,7 +176,6 @@ void TskBGLoadArea::vfunc_07(const char *theName, int arg2, int arg3)
     m_step = 1;
 }
 
-#ifdef NON_MATCHING
 static inline void *heapAlloc(BedMemory *theHeap, int theSize, const char *theFile, int theLine, int theAttr)
 {
     return theHeap->alloc(theSize, theFile, theLine, 0, theAttr);
@@ -215,8 +213,10 @@ int TskBGLoadArea::exec(int, int, void *)
                 *m_outBuf = 0;
                 break;
             }
+            *m_outBuf = buf;
+        } else {
+            *m_outBuf = buf;
         }
-        *m_outBuf = buf;
         func_001FCE40(this, m_fileName, buf, size, 0, 1);
         m_step = 2;
         return 0;
@@ -226,9 +226,8 @@ int TskBGLoadArea::exec(int, int, void *)
     }
     return 1;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/task/tsk_bg_load", TskBGLoadArea__vfunc_04);
-#endif
+
+const char *D_002D8FF4 = "data/bg/mapunit.bin";     // the map file
 
 TskBGLoadMap::TskBGLoadMap(int arg1, void **arg2)
 {
@@ -243,7 +242,6 @@ void TskBGLoadMap::vfunc_07(int arg1, void **arg2)
     m_step = 1;
 }
 
-#ifdef NON_MATCHING
 int TskBGLoadMap::exec(int, int, void *)
 {
     switch (m_step) {
@@ -274,20 +272,10 @@ int TskBGLoadMap::exec(int, int, void *)
     }
     return 1;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/task/tsk_bg_load", TskBGLoadMap__vfunc_04);
-#endif
 
-INCLUDE_RODATA("asm/nonmatchings/task/tsk_bg_load", D_002FF010);
 
-INCLUDE_RODATA("asm/nonmatchings/task/tsk_bg_load", D_002FF020);
 
-INCLUDE_RODATA("asm/nonmatchings/task/tsk_bg_load", D_002FF028);
 
-INCLUDE_RODATA("asm/nonmatchings/task/tsk_bg_load", D_002FF040);
 
-INCLUDE_RODATA("asm/nonmatchings/task/tsk_bg_load", D_002FF058);
 
-INCLUDE_RODATA("asm/nonmatchings/task/tsk_bg_load", D_002FF068);
 
-INCLUDE_RODATA("asm/nonmatchings/task/tsk_bg_load", D_002FF078);

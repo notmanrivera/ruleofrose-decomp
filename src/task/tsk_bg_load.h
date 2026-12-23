@@ -1,13 +1,8 @@
 #ifndef TASK_TSK_BG_LOAD_H
 #define TASK_TSK_BG_LOAD_H
 
-#include "target.h"
 #include "task/cmnitask.h"
 #include "utl/filereader.h"
-
-#ifdef TARGET_PS2
-#pragma interface
-#endif
 
 struct BgReadReq {
     int m_unk00;
@@ -32,7 +27,7 @@ public:
     virtual void init();
     virtual int exec(int, int, void *);
     virtual void term();
-    virtual ~TskBGLoad();
+    virtual ~TskBGLoad() {}
 };
 
 #endif
