@@ -67,10 +67,15 @@ extern "C" int func_00103F68(int a)
     return func_00163FF4(&D_007B2140, a);
 }
 
-// 0x00103F88
-extern "C" void func_00103F88(int a)
+// 0x00103F88. The game has no return: the caller (live of Brown's bark mode)
+// reads the callee's value, still in $2.
+extern "C" int func_00103F88(int a)
 {
+#ifdef TARGET_PS2
     func_00163F1C(&D_007B2140, a);
+#else
+    return func_00163F1C(&D_007B2140, a);
+#endif
 }
 
 // 0x00103FAC

@@ -30,6 +30,7 @@ extern "C" int func_0012ADEC(MagLifeBwnCtrl *) ASM_NOTHROW;
 extern "C" int func_0012AF70(MagLifeBwnCtrl *) ASM_NOTHROW;
 extern "C" void func_0012A56C(MagLifeBwnCtrl *, int, int, int);
 float vecDist(const float *, const float *);
+float vecDistYaw(const float *, float *, const float *);
 #include "utl/utlenemy.h"
 void vecTurnY(float *, float);
 extern "C" int func_0012349C(MagLifeBwn *, MagBwnVec4 *);
@@ -930,45 +931,372 @@ extern "C" int func_00128E6C(int arg0, MagLifeBwnCtrl *arg1, UtlEnemyList *arg2,
     return ret;
 }
 
-INCLUDE_RODATA("asm/nonmatchings/mag/maglifebwnctrl", D_002EC108);
+extern "C" int func_00102B24(int);
+extern "C" int func_00103F68(int);
+extern "C" int func_00103F88(int);
+extern "C" int func_00103FAC(int);
+extern "C" int func_00103FD8(int);
+extern "C" int func_0010411C(int);
+extern "C" void func_00215BB4(float *);
+float vecLength(float *);
 
-INCLUDE_RODATA("asm/nonmatchings/mag/maglifebwnctrl", D_002EC118);
+enum {
+    MODE_START, MODE_ROTATING, MODE_BARK, MODE_BARKING, MODE_MOVE, MODE_MOVING,
+    MODE_ROTATE2, MODE_ROTATING2, MODE_ALERT, MODE_ALERTING, MODE_BITE, MODE_BITING,
+    MODE_UNBITE, MODE_BITE_END, MODE_GO_ENEMY, MODE_MOVE4ENEMY, MODE_MOVING4ENEMY, MODE_WAIT,
+    MODE_END
+};
 
-INCLUDE_RODATA("asm/nonmatchings/mag/maglifebwnctrl", D_002EC128);
+static inline void addVec(DogVector &a, const DogVector &b)
+{
+    a.m_x += b.m_x;
+    a.m_y += b.m_y;
+    a.m_z += b.m_z;
+    a.m_w = 1.0f;
+}
 
-INCLUDE_RODATA("asm/nonmatchings/mag/maglifebwnctrl", D_002EC138);
+static inline void mulVec(DogVector &a, float s)
+{
+    a.m_x *= s;
+    a.m_y *= s;
+    a.m_z *= s;
+    a.m_w = 1.0f;
+}
 
-INCLUDE_RODATA("asm/nonmatchings/mag/maglifebwnctrl", D_002EC148);
+static inline float wrapRot(float a)
+{
+    float r;
+    if (a < -DOG_PI) {
+        r = a + DOG_PI2;
+    } else {
+        r = a;
+        if (r >= DOG_PI) {
+            r -= DOG_PI2;
+        }
+    }
+    return r;
+}
 
-INCLUDE_RODATA("asm/nonmatchings/mag/maglifebwnctrl", D_002EC158);
-
-INCLUDE_RODATA("asm/nonmatchings/mag/maglifebwnctrl", D_002EC168);
-
-INCLUDE_RODATA("asm/nonmatchings/mag/maglifebwnctrl", D_002EC178);
-
-INCLUDE_RODATA("asm/nonmatchings/mag/maglifebwnctrl", D_002EC188);
-
-INCLUDE_RODATA("asm/nonmatchings/mag/maglifebwnctrl", D_002EC198);
-
-INCLUDE_RODATA("asm/nonmatchings/mag/maglifebwnctrl", D_002EC1A8);
-
-INCLUDE_RODATA("asm/nonmatchings/mag/maglifebwnctrl", D_002EC1B8);
-
-INCLUDE_RODATA("asm/nonmatchings/mag/maglifebwnctrl", D_002EC1C8);
-
-INCLUDE_RODATA("asm/nonmatchings/mag/maglifebwnctrl", D_002EC1D8);
-
-INCLUDE_RODATA("asm/nonmatchings/mag/maglifebwnctrl", D_002EC1E8);
-
-INCLUDE_RODATA("asm/nonmatchings/mag/maglifebwnctrl", D_002EC1F8);
-
-INCLUDE_RODATA("asm/nonmatchings/mag/maglifebwnctrl", D_002EC208);
-
-INCLUDE_RODATA("asm/nonmatchings/mag/maglifebwnctrl", D_002EC220);
-
-INCLUDE_RODATA("asm/nonmatchings/mag/maglifebwnctrl", D_002EC230);
-
-INCLUDE_ASM("asm/nonmatchings/mag/maglifebwnctrl", live__22MagLifeBwnCtrlModeBarkR14MagLifeBwnCtrl);
+static inline float clampRot(float r)
+{
+    if (r < -DOG_PI / 180.0f) r = -DOG_PI / 180.0f;
+    if (r > DOG_PI / 180.0f) r = DOG_PI / 180.0f;
+    return r;
+}
+extern "C" void live__22MagLifeBwnCtrlModeBarkR14MagLifeBwnCtrl(MagLifeBwnCtrlModeBark *arg0, MagLifeBwnCtrl *arg1)
+{
+    int &work = arg1->m_data;
+    DogVector pos;
+    int arg = arg1->m_unk0C;
+    arg1->m_bwn->func_00119F88(&pos);
+    const char *modeName[] = {
+        "MODE_START", "MODE_ROTATING", "MODE_BARK", "MODE_BARKING", "MODE_MOVE", "MODE_MOVING",
+        "MODE_ROTATE2", "MODE_ROTATING2", "MODE_ALERT", "MODE_ALERTING", "MODE_BITE", "MODE_BITING",
+        "MODE_UNBITE", "MODE_BITE_END", "MODE_GO_ENEMY", "MODE_MOVE4ENEMY", "MODE_MOVING4ENEMY", "MODE_WAIT",
+    };
+    if (!(work >= MODE_START && work < MODE_END)) {
+        ror_assert(D_002EBE28, 0x88F, "work >= MODE_START && work < MODE_END");
+    }
+    if (arg1->m_bwn->m_unkCB8 == 4) {
+        func_0012A56C(arg1, 0xD, 0, 0);
+        return;
+    }
+    if (arg1->m_bwn->m_unkCB8 == 3) {
+        func_0012A56C(arg1, 0, 0, 0);
+        return;
+    }
+    if (arg0->m_unk24 != 0 && arg0->m_unk28 != 0) {
+        int gone = 0;
+        if (arg0->m_unk28 == 0x401) {
+            gone = func_00103FD8(arg0->m_unk24);
+        } else if (arg0->m_unk28 == 0x421) {
+            gone = func_00103FAC(arg0->m_unk24);
+        }
+        if (gone != 0) {
+            func_0012A56C(arg1, 0, 0, 0);
+        }
+    }
+    if (work != MODE_START && work != MODE_GO_ENEMY && arg0->m_unk24 != 0) {
+        if (func_00102B24(arg0->m_unk24) == 0) {
+            work = MODE_START;
+        }
+    }
+    switch (work) {
+    case MODE_START: {
+        UtlEnemyList list;
+        float yaw;
+        int no = func_00128E6C((int)arg0, arg1, &list, 0);
+        if (no < 0) {
+            func_0012A56C(arg1, 0, 0, 0);
+            return;
+        }
+        arg0->m_unk24 = list.m_info[no].m_obj_id;
+        arg0->m_unk28 = list.m_info[no].m_uid;
+        *(DogVector *)&arg1->m_targetPos = list.m_info[no].m_model_pos;
+        if (arg0->m_unk28 == 0x401) {
+            arg0->m_unk20 = 135.0f;
+            if (list.m_info[no].m_dist < 140.0f) {
+                work = MODE_ROTATE2;
+            } else {
+                work = MODE_MOVE;
+            }
+        } else if (arg0->m_unk28 == 0x421 && func_00103F88(arg0->m_unk24) == 0) {
+            arg0->m_unk20 = 110.0f;
+            if (list.m_info[no].m_dist < 115.0f) {
+                work = MODE_ROTATE2;
+            } else {
+                work = MODE_MOVE;
+            }
+        } else if (vecDistYaw(&pos.m_x, &yaw, &arg1->m_targetPos.x) < 200.0f) {
+            arg1->m_bwn->message(8, *(int *)&yaw, 0);        // message 8 takes the angle as its bits
+            work = MODE_ROTATING;
+        } else {
+            work = MODE_MOVE4ENEMY;
+        }
+        break;
+    }
+    case MODE_GO_ENEMY: {
+        UtlEnemyList list;
+        float yaw;
+        int no = func_00128E6C((int)arg0, arg1, &list, 2);
+        if (no < 0) {
+            work = MODE_START;
+            break;
+        }
+        arg0->m_unk24 = list.m_info[no].m_obj_id;
+        arg0->m_unk28 = list.m_info[no].m_uid;
+        *(DogVector *)&arg1->m_targetPos = list.m_info[no].m_model_pos;
+        arg1->m_targetPos.y = pos.m_y;
+        float dist = vecDistYaw(&pos.m_x, &yaw, &arg1->m_targetPos.x);
+        if (arg0->m_unk28 == 0x401) {
+            arg0->m_unk20 = 135.0f;
+            if (dist < 140.0f) {
+                work = MODE_ROTATE2;
+            } else {
+                work = MODE_MOVE;
+            }
+        } else if (arg0->m_unk28 == 0x421) {
+            arg0->m_unk20 = 110.0f;
+            if (dist < 115.0f) {
+                work = MODE_ROTATE2;
+            } else {
+                work = MODE_MOVE;
+            }
+        } else if (dist < 200.0f) {
+            arg1->m_bwn->message(8, *(int *)&yaw, 0);
+            work = MODE_ROTATING;
+        } else {
+            work = MODE_MOVE4ENEMY;
+        }
+        break;
+    }
+    case MODE_ROTATING:
+        if (arg1->m_bwn->m_unkCC0 != 0) {
+            UtlEnemyList list;
+            int no = func_00128E6C((int)arg0, arg1, &list, 0);
+            if (no < 0) {
+                func_0012A56C(arg1, 0, 0, 0);
+                return;
+            }
+            if (list.m_info[no].m_dist < 200.0f) {
+                work = MODE_BARK;
+            } else {
+                work = MODE_ALERT;
+            }
+        } else if (arg1->m_bwn->func_0011A028() == 2) {
+            work = MODE_START;
+        }
+        break;
+    case MODE_BARK: {
+        MagLifeBwn *bwn = arg1->m_bwn;
+        bwn->m_frame = -1;
+        bwn->m_no = -1;
+        arg1->m_bwn->message(1, 0x2A, (void *)1);
+        work = MODE_BARKING;
+        break;
+    }
+    case MODE_BARKING:
+        if (arg1->m_unk84 % 20 == 0) {
+            arg1->m_bwn->func_0011A704(0xD);
+        }
+        if (arg1->m_bwn->m_unkCC0 != 0) {
+            if (arg0->m_unk24 == 0) {
+                ror_assert(D_002EBE28, 0x9A2, "m_bite_target_oid != 0");
+            }
+            if (func_00103F68(arg0->m_unk24) != 0) {
+                work = MODE_START;
+            } else {
+                int uid = func_0010411C(arg0->m_unk24);
+                if (uid == 0x401 || uid == 0x421) {
+                    work = MODE_START;
+                } else if (func_0010423C(0, 10) == 0) {
+                    work = MODE_WAIT;
+                } else if (func_0010423C(0, 10) == 0) {
+                    work = MODE_START;
+                } else {
+                    work = MODE_BARK;
+                }
+            }
+        }
+        break;
+    case MODE_MOVE: {
+        const DogVector &target = *(DogVector *)&arg1->m_targetPos;
+        subVec(pos, target);
+        vecNormalize(&pos.m_x);
+        mulVec(pos, arg0->m_unk20);
+        addVec(pos, target);
+        *(u_long128 *)&arg0->m_movePos = *(u_long128 *)&pos;
+        if (func_0012349C(arg1->m_bwn, (MagBwnVec4 *)&pos) < 0) {
+            work = MODE_START;
+        } else {
+            arg1->m_bwn->message(6, 4, 0);
+            work = MODE_MOVING;
+        }
+        break;
+    }
+    case MODE_MOVE4ENEMY:
+        arg1->m_targetPos.y = pos.m_y;
+        if (func_0012349C(arg1->m_bwn, &arg1->m_targetPos) < 0) {
+            work = MODE_START;
+        } else {
+            arg1->m_bwn->message(6, 4, 0);
+            work = MODE_MOVING4ENEMY;
+        }
+        break;
+    case MODE_MOVING: {
+        float dist = vecDist(&pos.m_x, &arg1->m_targetPos.x);
+        if (dist >= arg0->m_unk20 - 3.0f && dist <= arg0->m_unk20 + 3.0f) {
+            work = MODE_ROTATE2;
+        } else if (arg1->m_bwn->m_unkCC0 != 0) {
+            work = MODE_ROTATE2;
+        }
+        break;
+    }
+    case MODE_MOVING4ENEMY: {
+        float yaw;
+        arg1->m_targetPos.y = pos.m_y;
+        if (vecDistYaw(&pos.m_x, &yaw, &arg1->m_targetPos.x) <= 300.0f) {
+            arg1->m_bwn->message(8, *(int *)&yaw, 0);
+            work = MODE_ROTATING;
+        } else if (arg1->m_bwn->m_unkCC0 != 0) {
+            work = MODE_START;
+        }
+        break;
+    }
+    case MODE_ROTATE2: {
+        DogVector dir;
+        func_00102AB8(&dir, arg0->m_unk24);
+        subVec(dir, pos);
+        float yaw = vecYaw(&dir.m_x);
+        float diff = yaw - arg1->m_bwn->func_00119FB0();
+        if (diff < -DOG_PI) {
+            diff += DOG_PI2;
+        } else if (diff >= DOG_PI) {
+            diff -= DOG_PI2;
+        }
+        if (diff < -DOG_PI / 60.0f || diff > DOG_PI / 60.0f) {
+            arg1->m_bwn->message(8, *(int *)&yaw, 0);
+            work = MODE_ROTATING2;
+        } else {
+            work = MODE_BITE;
+        }
+        break;
+    }
+    case MODE_ROTATING2: {
+        DogVector dir;
+        func_00102AB8(&dir, arg0->m_unk24);
+        func_00215BB4(&dir.m_x);
+        func_00215BB4(&arg1->m_targetPos.x);
+        subVec(dir, *(DogVector *)&arg1->m_targetPos);
+        vecLength(&dir.m_x);
+        if (arg1->m_bwn->m_unkCC0 != 0) {
+            UtlEnemyList list;
+            int no = func_00128E6C((int)arg0, arg1, &list, 0);
+            if (no < 0) {
+                func_0012A56C(arg1, 0, 0, 0);
+                return;
+            }
+            if (list.m_info[no].m_obj_id == arg0->m_unk24 &&
+                vecDist(&pos.m_x, &list.m_info[no].m_model_pos.m_x) <= arg0->m_unk20 + 3.0f) {
+                work = MODE_BITE;
+            } else {
+                work = MODE_START;
+            }
+        }
+        break;
+    }
+    case MODE_ALERT:
+        arg1->m_bwn->message(1, 0x1C, (void *)1);
+        work = MODE_ALERTING;
+        break;
+    case MODE_ALERTING:
+        if (arg1->m_bwn->m_unkCC0 != 0) {
+            work = MODE_START;
+        } else if (arg1->m_bwn->func_0011A028() != 0x1C) {
+            work = MODE_START;
+        }
+        break;
+    case MODE_BITE: {
+        MagLifeBwn *bwn = arg1->m_bwn;
+        bwn->m_frame = -1;
+        bwn->m_no = -1;
+        arg1->m_bwn->message(1, 0x76, (void *)1);
+        func_00104150(0);
+        work = MODE_BITING;
+        break;
+    }
+    case MODE_BITING: {
+        DogVector dir;
+        func_00102AB8(&dir, arg0->m_unk24);
+        subVec(dir, pos);
+        float diff = clampRot(wrapRot(vecYaw(&dir.m_x) - arg1->m_bwn->func_00119FB0()));
+        arg1->m_bwn->getActor()->addRotY(diff);
+        arg1->m_bwn->getActor()->func_0010E7DC(diff);
+        float dist = vecLength(&dir.m_x) - (arg0->m_unk20 - 20.0f);
+        if (dist != 0.0f) {
+            if (dist > 1.0f) {
+                dist = 1.0f;
+            }
+            if (dist < -1.0f) {
+                dist = -1.0f;
+            }
+            DogVector step(dir);
+            vecNormalize(&step.m_x);
+            mulVec(step, dist);
+            DogActor *actor = arg1->m_bwn->getActor();
+            addVec(actor->m_pos, step);
+            actor->m_dirty = 1;
+        }
+        break;
+    }
+    case MODE_UNBITE: {
+        MagLifeBwn *bwn = arg1->m_bwn;
+        bwn->m_frame = -1;
+        bwn->m_no = -1;
+        if (arg == 0) {
+            arg1->m_bwn->message(1, 0x71, (void *)1);
+        } else {
+            arg1->m_bwn->message(1, 0x79, (void *)1);
+        }
+        work = MODE_BITE_END;
+        break;
+    }
+    case MODE_BITE_END:
+        if (arg1->m_bwn->m_unkCC0 != 0) {
+            func_00104150(1);
+            work = MODE_WAIT;
+        }
+        break;
+    case MODE_WAIT:
+        if (arg1->m_unk84 % 300 != 0) {
+            work = MODE_START;
+        }
+        break;
+    default:
+        ror_assert(D_002EBE28, 0xAE1, D_002EBE40);
+        break;
+    }
+}
 
 extern "C" int func_00129F50(MagLifeBwnCtrlModeBark *arg0, MagLifeBwnCtrl *arg1, int arg2)
 {
@@ -1635,7 +1963,6 @@ extern "C" void func_0012B7CC(MagLifeBwnCtrl *arg0, int theLevel)
 // 0x12BC20. Without the old throw() declaration they compile to the same
 // code here (task 23, notes/research/duet-2026-12/task23-tu-bounds.md).
 extern "C" int func_0012B300(MagLifeBwnCtrl *);
-extern "C" float vecDistYaw__FPCfPfT0(const float *, float *, const float *);
 static inline void normAngle_12B870(float *a)
 {
     if (*a < -DOG_PI) {
@@ -1665,7 +1992,7 @@ extern "C" int func_0012B870(MagLifeBwnCtrl *arg0, int arg1)
         DogVector v1;
         arg0->m_bwn->func_00119F88(&v1);
         float yaw;
-        float dist = vecDistYaw__FPCfPfT0(&v1.m_x, &yaw, &v0.m_x) - 100.0f;
+        float dist = vecDistYaw(&v1.m_x, &yaw, &v0.m_x) - 100.0f;
         if (dist < -1.0f || dist > 1.0f) {
             return 0;
         }
@@ -1751,7 +2078,7 @@ extern "C" void func_0012BA80(MagLifeBwnCtrl *self)
     self->m_modeRotEnd.m_vtbl = _vt$24MagLifeBwnCtrlModeRotEnd;
     self->m_modeDamage.m_vtbl = _vt$24MagLifeBwnCtrlModeDamage;
     self->m_modeBark.m_vtbl = _vt$22MagLifeBwnCtrlModeBark;
-    bwnVecClear(&self->m_modeBark.m_unk10);
+    bwnVecClear(&self->m_modeBark.m_movePos);
     self->m_modeHug.m_vtbl = _vt$21MagLifeBwnCtrlModeHug;
     self->m_modeWound.m_vtbl = _vt$23MagLifeBwnCtrlModeWound;
     return utlFindClear(&self->m_find);
