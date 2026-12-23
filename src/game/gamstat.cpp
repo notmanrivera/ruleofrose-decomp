@@ -224,54 +224,44 @@ extern "C" void func_001D5EC4(GamMan *arg0, int arg1)
 
 // NON_MATCHING: 443/522 differ, 239 edits (exact size 0x828, stack -0x110; arg1/start vs fp spill swap)
 #ifdef NON_MATCHING
-extern "C" int func_001D6078(GamMan *arg0, void *arg1)
+extern "C" int func_001D6078(GamMan *arg0, void *theBuf)
 {
-    unsigned char *start = (unsigned char *)arg1;
+    unsigned char *p = (unsigned char *)theBuf;
+    unsigned char *start = p;
     unsigned char *base;
     int cnt;
-    GamSaveHeader *hdr = (GamSaveHeader *)arg1;
-    hdr->m_magic[0] = 'F';
-    hdr->m_magic[1] = 'E';
-    hdr->m_magic[2] = 'B';
-    hdr->m_magic[3] = '_';
-    hdr->m_magic[4] = 'S';
-    hdr->m_magic[5] = 'A';
-    hdr->m_magic[6] = 'V';
-    hdr->m_magic[7] = 'E';
-    hdr->m_chapter = arg0->m_chapter;
-    hdr->m_inuMode = arg0->m_inuMode;
-    hdr->m_unk1C = func_001C6C98(arg0);
-    hdr->m_unk18 = 0x2D10;
-    hdr->m_pcEquipItem = arg0->m_pcEquipItem;
-    hdr->m_findTargetItem = arg0->m_findTargetItem;
-    func_0021838C(hdr->m_ver, D_002D9E18, 8);
-    hdr->m_unk28 = 0x10;
+    ((GamSaveHeader *)p)->m_magic[0] = 'F';
+    ((GamSaveHeader *)p)->m_magic[1] = 'E';
+    ((GamSaveHeader *)p)->m_magic[2] = 'B';
+    ((GamSaveHeader *)p)->m_magic[3] = '_';
+    ((GamSaveHeader *)p)->m_magic[4] = 'S';
+    ((GamSaveHeader *)p)->m_magic[5] = 'A';
+    ((GamSaveHeader *)p)->m_magic[6] = 'V';
+    ((GamSaveHeader *)p)->m_magic[7] = 'E';
+    ((GamSaveHeader *)p)->m_chapter = arg0->m_chapter;
+    ((GamSaveHeader *)p)->m_inuMode = arg0->m_inuMode;
+    ((GamSaveHeader *)p)->m_unk1C = func_001C6C98(arg0);
+    ((GamSaveHeader *)p)->m_unk18 = 0x2D10;
+    ((GamSaveHeader *)p)->m_pcEquipItem = arg0->m_pcEquipItem;
+    ((GamSaveHeader *)p)->m_findTargetItem = arg0->m_findTargetItem;
+    func_0021838C(((GamSaveHeader *)p)->m_ver, D_002D9E18, 8);
+    ((GamSaveHeader *)p)->m_unk28 = 0x10;
 
     if (arg0->chkSysFlg2(0x20000000)) {
         D_007B2060->m_unk00 |= 0x8000;
     }
 
-    arg1 = (unsigned char *)arg1 + 0x40;
-    {
-        int v = arg0->m_chapter;
-        ((GamSysWork *)D_007A4440.m_varBufA)->m_chapter = v;
-    }
-    {
-        int v = arg0->m_mapNo;
-        ((GamSysWork *)D_007A4440.m_varBufA)->m_unkC4 = v;
-    }
-    {
-        int v = arg0->m_unk21F80;
-        ((GamSysWork *)D_007A4440.m_varBufA)->m_unkC8 = v;
-    }
+    p += 0x40;
+    ((GamSysWork *)D_007A4440.m_varBufA)->m_chapter = arg0->m_chapter;
+    ((GamSysWork *)D_007A4440.m_varBufA)->m_unkC4 = arg0->m_mapNo;
+    ((GamSysWork *)D_007A4440.m_varBufA)->m_unkC8 = arg0->m_unk21F80;
 
-    arg1 = (unsigned char *)arg1 + func_00214E98(&D_007A4440, arg1);
-    arg1 = (unsigned char *)arg1 + func_002150B0(&D_007A4440, arg1);
-    arg1 = (unsigned char *)arg1 + 8;
-    arg1 = (unsigned char *)arg1 + func_001D96EC(arg0->m_pc, (ObjStatSave *)arg1);
-    arg1 = (unsigned char *)arg1 + func_001D96EC(arg0->m_dog, (ObjStatSave *)arg1);
+    p += func_00214E98(&D_007A4440, p);
+    p += func_002150B0(&D_007A4440, p);
+    p += 8;
+    p += func_001D96EC(arg0->m_pc, (ObjStatSave *)p);
+    p += func_001D96EC(arg0->m_dog, (ObjStatSave *)p);
 
-    unsigned char *p = (unsigned char *)arg1;
     {
         GamList<GamItemStock>::iterator sit;
         GamList<GamItemStock>::iterator send;
@@ -288,14 +278,13 @@ extern "C" int func_001D6078(GamMan *arg0, void *arg1)
         sit = arg0->m_itemStock.begin();
         send = arg0->m_itemStock.end();
         p = base + 8;
-        cnt = 0;
-        while (sit != send && cnt < 0x14E) {
+        int n = 0;
+        while (sit != send && n++ < 0x14E) {
             item.m_uid = (*sit).m_item.m_uid;
             item.m_num = (*sit).m_item.m_num;
             memcpy(p, &item, sizeof(item));
             p += sizeof(item);
             ++sit;
-            cnt++;
         }
         base[0x53C] = 0x4E;
         p = base + 0x54C;
@@ -321,11 +310,11 @@ extern "C" int func_001D6078(GamMan *arg0, void *arg1)
     }
     p = base + 0x3C8;
 
-    GamSaveVFchr1 vf1;
     base = p;
     {
         GamList<ObjStat *>::iterator vit;
         GamList<ObjStat *>::iterator vend;
+        GamSaveVFchr1 vf1;
         vit = arg0->m_vfchrList.begin();
         vend = arg0->m_vfchrList.end();
         cnt = 0;
@@ -353,9 +342,9 @@ extern "C" int func_001D6078(GamMan *arg0, void *arg1)
     {
         GamList<ObjStat *>::iterator vit;
         GamList<ObjStat *>::iterator vend;
+        GamSaveVFchr2 vf2;
         vit = arg0->m_vfchrList.begin();
         vend = arg0->m_vfchrList.end();
-        GamSaveVFchr2 vf2;
         while (vit != vend) {
             vf2.m_oid = (*vit)->getOID();
             vf2.m_flg = (*vit)->getFlg();
@@ -378,11 +367,12 @@ extern "C" int func_001D6078(GamMan *arg0, void *arg1)
     p += sizeof(GamSndBgm);
 
     GamUnq200 *unq = func_001DBFA0((GamUnqMan *)arg0->m_unq, 0xA00);
-    for (cnt = 0; cnt < 0x1C7; cnt++) {
-        *p++ = (unsigned char)(unq[cnt].m_flg & 0xD5);
+    for (cnt = 0; cnt < 0x1C7; cnt++, unq++) {
+        *p++ = (unsigned char)(unq->m_flg & 0xD5);
     }
 
-    return (int)((p + 0x39) - start);
+    p += 0x39;
+    return (int)(p - start);
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/game/gamstat", func_001D6078);

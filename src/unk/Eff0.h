@@ -98,7 +98,7 @@ struct Eff0VCall {
     virtual unsigned long long *renderMain(EffRenderParam *theParam, I3dRenderNode *theNode,
                                            unsigned long long *thePacket); // +0x40
     virtual I3dRenderNode *createPacketEntry(I3dRenderStage *theStage); // +0x48
-    virtual void setVisible();          // +0x50
+    virtual void setVisible(int theOn); // +0x50
     virtual void liveActivateExec();    // +0x58
     virtual void updateZDepth();        // +0x60
 };

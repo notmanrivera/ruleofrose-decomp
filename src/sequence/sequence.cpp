@@ -7,7 +7,7 @@ extern MagScene D_006FBD80;
 extern "C" void func_0017C45C(SctMap *self, int arg1, int arg2, int arg3);
 extern "C" void func_0017C4F4(SctMap *self, int arg1, int arg2, int arg3);
 // The sequence folder name ("SEQ"), func_0020E3D8.
-extern char D_002D9910[0x40];
+char D_002D9910[0x40] = { 0 };
 
 extern "C" int func_0020D624() { return 0; }
 
@@ -525,7 +525,7 @@ extern "C" int func_0020DE24() { return 0; }
 
 extern "C" int func_0020DE2C() { return 0; }
 
-extern "C" int func_0020DE34(int arg0, int arg1, int arg2)
+extern "C" int func_0020DE34(int arg0, int arg1, int arg2, int, int, int)
 {
     switch (arg0 - 0xC8) {
     case 0:
@@ -563,13 +563,10 @@ extern "C" int func_0020DEA8(int arg0, int *arg1, int *arg2)
     return *arg1;
 }
 
-// NON_MATCHING: 119/269 differ, 20 relocs differ (size 0x434, game 0x440), 76 edits
-#ifdef NON_MATCHING
 #include "mag/magsystem.h"
 #include "mag/magscenefocus.h"
 #include "game/gamman.h"
 #include "unk/EffMan.h"
-extern "C" int func_0020DE34(int, int, int);
 extern "C" int func_0020DEA8(int, int *, int *);
 extern "C" void func_00140B20(MagScene *, int);
 extern "C" void func_00140D94(MagScene *, int, float, float, int);
@@ -577,27 +574,6 @@ extern "C" float func_00140E60(MagScene *, MagSceneFocusLerp *, float, float, in
 extern "C" void func_001CBA0C(GamMan *, void *, int);
 extern "C" int func_001CBAFC(GamMan *, int);
 extern "C" void func_001CBB80(GamMan *, int);
-struct SeqEff0VCall {
-    unsigned short m_flags;             // +0x00
-    unsigned short m_pad02;             // +0x02
-    int m_timer;                        // +0x04
-    int m_unk08;                        // +0x08
-    int m_unk0C;                        // +0x0C
-    float m_zDepth;                     // +0x10
-    void *m_parent;                     // +0x14
-    int m_kind;                         // +0x18
-    int m_delay;                        // +0x1C
-    virtual void v1();                  // +0x08
-    virtual void v2();                  // +0x10
-    virtual void v3();                  // +0x18
-    virtual void v4();                  // +0x20
-    virtual int v5();                   // +0x28
-    virtual void v6();                  // +0x30
-    virtual void v7();                  // +0x38
-    virtual void v8();                  // +0x40
-    virtual void v9();                  // +0x48
-    virtual void v10(int);              // +0x50
-};
 struct SeqEffPayload30 {
     int m_data[0x30 / 4];
 };
@@ -617,42 +593,49 @@ struct SeqEffParam {
         } m_26;
     } u;
 };
-extern "C" int func_0020DF98(unsigned int arg0, int arg1, void *arg2)
+// Arguments of command 0x0D (the scene's focus), by its mode.
+struct SeqFocusStrength {
+    float m_strength;           // +0x00: below 0 keeps the current one
+    float m_rate;               // +0x04
+    int m_frames;               // +0x08
+};
+struct SeqFocusFar {
+    int m_which;                // +0x00: 1 or 2
+    float m_far;                // +0x04: below 0 keeps the current one
+    float m_rate;               // +0x08
+    int m_frames;               // +0x0C
+};
+extern "C" int func_0020DF98(unsigned int arg0, int arg1, void *arg2, int arg3, int arg4, int arg5)
 {
     SeqEffParam param;
 
     if (arg0 / 100 == 2) {
-        return func_0020DE34(arg0, arg1, (int)arg2);
+        return func_0020DE34(arg0, arg1, (int)arg2, arg3, arg4, arg5);
     }
 
     switch (arg0) {
     case 0x0D:
-        switch (arg1) {
+        switch ((unsigned int)arg1) {
         case 0:
-            func_00140B20(&D_006E9840.m_scene, ((int *)arg2)[0]);
+            func_00140B20(D_006E9840.getScene(), ((int *)arg2)[0]);
             break;
         case 1:
         {
-            float strength = ((float *)arg2)[0];
-            if (strength < 0.0f) {
-                strength = D_006FBD80.m_focus.m_strength;
-            }
-            D_006FBD80.m_focus.m_strength = func_00140E60(
-                &D_006FBD80,
-                &D_006FBD80.m_focus.m_lerpStrength,
-                strength,
-                ((float *)arg2)[1],
-                ((int *)arg2)[2]);
+            SeqFocusStrength *arg = (SeqFocusStrength *)arg2;
+            float strength = arg->m_strength;
+            float rate = arg->m_rate;
+            int frames = arg->m_frames;
+            D_006FBD80.m_focus.m_strength = func_00140E60(&D_006FBD80, &D_006FBD80.m_focus.m_lerpStrength,
+                                                          strength < 0.0f ? D_006FBD80.m_focus.m_strength : strength,
+                                                          rate, frames);
             break;
         }
         case 2:
-            func_00140D94(
-                &D_006E9840.m_scene,
-                ((int *)arg2)[0],
-                ((float *)arg2)[1],
-                ((float *)arg2)[2],
-                ((int *)arg2)[3]);
+        {
+            SeqFocusFar *arg = (SeqFocusFar *)arg2;
+            func_00140D94(D_006E9840.getScene(), arg->m_which, arg->m_far, arg->m_rate, arg->m_frames);
             break;
+        }
         default:
             return 0;
         }
@@ -660,7 +643,7 @@ extern "C" int func_0020DF98(unsigned int arg0, int arg1, void *arg2)
     case 0x15:
     {
         DogActor *actor = (DogActor *)func_001CBDB8(&D_007812C0, arg1);
-        switch ((int)arg2) {
+        switch ((unsigned int)arg2) {
         case 0:
             actor->func_0010F70C();
             break;
@@ -683,12 +666,12 @@ extern "C" int func_0020DF98(unsigned int arg0, int arg1, void *arg2)
         param.m_delay = 0;
         param.u.m_26.m_actor = func_001CBDB8(&D_007812C0, ((int *)arg2)[0]);
         param.u.m_26.m_sub = *(SeqEffPayload30 *)((int *)arg2 + 1);
-        func_001CBA0C(&D_007812C0, (void *)arg1, func_00176CC8((EffMan *)D_006FBD80.m_eff_man, (Eff0Arg *)&param));
+        func_001CBA0C(&D_007812C0, (void *)arg1, func_00176CC8(D_006FBD80.getEffMan(), (Eff0Arg *)&param));
         break;
     case 0x62:
     {
         int idx = func_001CBAFC(&D_007812C0, arg1);
-        ((SeqEff0VCall *)((EffMan *)D_006FBD80.m_eff_man)->m_ptrs[idx])->v10(((int *)arg2)[0] != 0);
+        ((Eff0VCall *)D_006FBD80.getEffMan()->m_ptrs[idx])->setVisible(((int *)arg2)[0] != 0);
         break;
     }
     case 0x63:
@@ -705,7 +688,7 @@ extern "C" int func_0020DF98(unsigned int arg0, int arg1, void *arg2)
         if (func_0020DEA8(arg0, &param.m_kind, &flag) >= 0) {
             param.m_delay = 0;
             *(SeqEffPayload70 *)param.u.m_raw = *(SeqEffPayload70 *)arg2;
-            int effId = func_00176CC8((EffMan *)D_006FBD80.m_eff_man, (Eff0Arg *)&param);
+            int effId = func_00176CC8(D_006FBD80.getEffMan(), (Eff0Arg *)&param);
             if (flag != 0) {
                 func_001CBA0C(&D_007812C0, (void *)arg1, effId);
             }
@@ -716,9 +699,6 @@ extern "C" int func_0020DF98(unsigned int arg0, int arg1, void *arg2)
 
     return 0;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/sequence/sequence", func_0020DF98);
-#endif
 
 extern "C" int func_0020E3D8(int arg0, int arg1)
 {
