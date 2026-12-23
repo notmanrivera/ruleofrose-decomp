@@ -1,6 +1,6 @@
 #include "ror.h"
 #include "sdk/vu0copy.h"
-#include "utl/wrappi.h"
+#include "utl/gamemath.h"
 #include "include_asm.h"
 #include "game/gamtrg.h"
 #include "game/gamman.h"
@@ -4562,7 +4562,6 @@ extern "C" void func_001CD25C(GamMan *self)
 
 extern "C" void func_00144398(float *);
 extern "C" void func_001443D8(float *);
-static inline void copyVec4(float *d, const float *s) { d[0] = s[0]; d[1] = s[1]; d[2] = s[2]; d[3] = s[3]; }
 extern "C" void func_001CD404(GamMan *self)
 {
     float offset[4] __attribute__((aligned(16)));

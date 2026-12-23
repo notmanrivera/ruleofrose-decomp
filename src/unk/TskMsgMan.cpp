@@ -1,6 +1,6 @@
 #include "include_asm.h"
 #include "sdk/vu0copy.h"
-#include "utl/wrappi.h"
+#include "utl/gamemath.h"
 #include "m2c.h"
 #include "utl/utlbtl.h"
 #include "unk/0020ED9C.h"
@@ -648,31 +648,20 @@ void TskMoveTypeRound::term()
 {
 }
 
-// NON_MATCHING: 114/125 differ, 7 relocs differ (size 0x1F4, game 0x200), 27 edits
-#ifdef NON_MATCHING
 extern "C" void func_001D8A8C(ObjStat *, float *);
 extern "C" int TskMoveTypeRound__vfunc_04(TskMoveTypeRound *arg0)
 {
     GamStatOut out;
 
     (arg0->*(arg0->m_func))();
-    float *pos = arg0->m_pos.f;
-    int hit = func_001D544C(&D_007812C0, arg0->m_oid, &out, 0);
-    u_long128 *prev = (u_long128 *)&arg0->m_prevPos;
-    ObjStat *obj = arg0->m_obj;
-    float *rot = arg0->m_rot.f;
-    if ((hit != 0 && obj->checkFlg(0x40)) ||
-        func_001D8ADC(obj, pos) == 0) {
+    if ((func_001D544C(&D_007812C0, arg0->m_oid, &out, 0) != 0 && arg0->m_obj->checkFlg(0x40)) ||
+        func_001D8ADC(arg0->m_obj, arg0->m_pos.f) == 0) {
         scePrintf(D_002FDBF0, out.m_oid);
         if (!(arg0->m_flg & 1)) {
             arg0->m_obj->setFlg(0x1000);
         }
         arg0->m_flg |= 1;
-        {
-            register u_long128 *dst PS2_REG("$3") = (u_long128 *)&arg0->m_pos;
-            register u_long128 tmp PS2_REG("$6") = *prev;
-            *dst = tmp;
-        }
+        vu0CopyVector(arg0->m_pos.f, arg0->m_prevPos.f);
         if (!(arg0->m_flg & 2)) {
             arg0->m_flg |= 2;
             arg0->m_dir = -arg0->m_dir;
@@ -681,22 +670,16 @@ extern "C" int TskMoveTypeRound__vfunc_04(TskMoveTypeRound *arg0)
             arg0->m_flg &= ~2;
         }
     } else {
-        {
-            register u_long128 tmp PS2_REG("$6") = *(u_long128 *)pos;
-            *prev = tmp;
-        }
+        vu0CopyVector(arg0->m_prevPos.f, arg0->m_pos.f);
         arg0->m_obj->unsetFlg(0x1000);
         if (arg0->m_flg & 1) {
             arg0->m_obj->unsetFlg(0x1000);
         }
         arg0->m_flg &= ~1;
     }
-    func_001D8A8C(arg0->m_obj, rot);
+    func_001D8A8C(arg0->m_obj, arg0->m_rot.f);
     return 0;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/unk/TskMsgMan", TskMoveTypeRound__vfunc_04);
-#endif
 
 INCLUDE_RODATA("asm/nonmatchings/unk/TskMsgMan", D_002FDCB8);
 
@@ -1649,157 +1632,83 @@ extern "C" int func_001EEC44()
 }
 
 
-// NON_MATCHING: 272/281 differ, 20 relocs differ (size 0x464, game 0x48C), 156 edits
-#ifdef NON_MATCHING
-extern "C" float ee_001EF0D8(int, float) asm("func_001EF0D8");
-extern "C" float ee_001EF100(int, float) asm("func_001EF100");
-extern "C" float ee_00133454(int, float *, float *, float *, int) asm("func_00133454");
-extern "C" void ee_001DB7CC(int, float *) asm("func_001DB7CC");
-extern "C" int ee_001F5350(int, unsigned int, float) asm("func_001F5350");
-extern "C" void ee_001FAC60(int,int,int,int,int,int,int) asm("func_001FAC60");
-extern "C" int ee_001D7F48(void *, float *, int) asm("func_001D7F48");
-extern "C" int func_001EEC4C(TskMovePhysic *arg0) {
-    float sp[4] __attribute__((aligned(16)));
-    float out[4] __attribute__((aligned(16)));
-    float area[28] __attribute__((aligned(16)));
-    float pos[4], delta[4];
-    float *var_v1;
-    int var_a0_2;
-    register float *temp_s2 PS2_REG("$18");
-    float temp_f0;
-    float temp_f0_2;
-    float temp_f1;
-    float temp_f20;
-    float temp_f20_2;
-    float temp_f21;
-    float temp_f22;
-    float temp_f2;
-    float var_f20;
-    float var_f23;
-    int var_a0;
-    int var_v0;
-    unsigned int var_a1;
-    unsigned int var_a1_2;
-    register int temp_s6 PS2_REG("$22");
-    int temp_v0;
+static inline int getPCOid(GamMan *g) { ACHRstat *pc = g->getPCPtr(); return pc ? pc->m_oid : 0; }
+static inline int getDogOid(GamMan *g) { ACHRstat *dog = g->getDogPtr(); return dog ? dog->m_oid : 0; }
 
-    var_v1 = &area[8];
-    var_a0 = 2;
-    area[0] = area[1] = area[2] = 0.0f;
-    area[4] = 0.0f;
-    area[3] = area[7] = 1.0f;
-    area[5] = area[6] = 0.0f;
-    do {
-        var_a0 -= 1;
-        var_v1[0] = var_v1[1] = var_v1[2] = 0.0f;
-        var_v1[3] = 1.0f;
-        var_v1 += 4;
-    } while (var_a0 != -1);
-    temp_s2 = &arg0->m_pos.f[0];
-    arg0->m_frame = (int) (arg0->m_frame + 1);
-    func_001D05F4(&D_007812C0, arg0->m_oid, (float *)temp_s2);
-    temp_f21 = (float) arg0->m_frame / 30.0f;
-    if (temp_f21 > 0.5f) {
-        temp_f20 = ee_001EF0D8((int)arg0, temp_f21);
-        var_f23 = temp_f20 - ee_001EF0D8((int)arg0, temp_f21 - 0.5f);
-    } else {
-        var_f23 = ee_001EF0D8((int)arg0, temp_f21);
-    }
-    if (temp_f21 > 0.5f) {
-        temp_f20_2 = ee_001EF100((int)arg0, temp_f21);
-        var_f20 = temp_f20_2 - ee_001EF100((int)arg0, temp_f21 - 0.5f);
-    } else {
-        var_f20 = ee_001EF100((int)arg0, temp_f21);
-    }
-    if (var_f20 < 16.0f) {
-        var_f20 = arg0->m_lastStep;
-    }
-    temp_f22 = -var_f23;
-    arg0->m_lastStep = var_f20;
-    sp[0] = arg0->m_acc.f[0] * var_f20;
-    sp[1] = arg0->m_acc.f[1] * temp_f22;
-    sp[2] = arg0->m_acc.f[2] * var_f20;
-    sceVu0AddVector((float *)&out[0], (float *)temp_s2, (const float *)sp);
-    pos[0] = out[0];
-    temp_s6 = (int)D_006E9840.getScene();
-    pos[2] = out[2];
-    pos[3] = out[3];
-    pos[1] = out[1];
-    delta[0] = sp[0];
-    delta[3] = sp[3];
-    delta[1] = sp[1];
-    delta[2] = sp[2];
-    temp_f0 = ee_00133454(temp_s6, &area[0], &pos[0], &delta[0], 0);
-    if (!(temp_f0 >= 0.0f) || !(temp_f0 <= 1.0f)) {
-        *(u_long128 *)&arg0->m_pos.f[0] = *(u_long128 *)out;
-    } else {
-        sp[0] *= temp_f0;
-        sp[2] *= temp_f0;
-        sceVu0AddVector((float *)&out[0], (float *)temp_s2, (const float *)sp);
-        *(u_long128 *)&arg0->m_pos.f[0] = *(u_long128 *)out;
-        temp_f1 = -(arg0->m_acc.f[0] * 0.25f);
-        temp_f2 = -(arg0->m_acc.f[2] * 0.25f);
-        sp[1] = arg0->m_acc.f[1] * temp_f22;
-        arg0->m_acc.f[0] = temp_f1;
-        arg0->m_acc.f[2] = temp_f2;
-        sp[0] = temp_f1 * var_f20;
-        sp[2] = temp_f2 * var_f20;
-        sceVu0AddVector((float *)&out[0], (float *)&out[0], (const float *)sp);
-        pos[0] = out[0];
-        pos[1] = out[1];
-        pos[2] = out[2];
-        pos[3] = out[3];
-        delta[0] = sp[0];
-        delta[3] = sp[3];
-        delta[1] = sp[1];
-        delta[2] = sp[2];
-        temp_f0_2 = ee_00133454(temp_s6, &area[0], &pos[0], &delta[0], 0);
-        if ((temp_f0_2 >= 0.0f) && (temp_f0_2 <= 1.0f)) {
-            arg0->m_acc.f[2] = 0.0f;
-            arg0->m_acc.f[0] = 0.0f;
-        }
-    }
-    ee_001DB7CC((int)arg0->m_obj, temp_s2);
-    if (arg0->m_flg & 1) {
-        var_a1 = 0;
-        if (D_007812C0.m_pc != 0) {
-            var_a1 = D_007812C0.m_pc->m_oid;
-        }
-        if (ee_001F5350(arg0->m_oid, var_a1, 100.0f) != 0) {
-            var_a0_2 = 4;
-            goto block_27;
-        }
-        var_a1_2 = 0;
-        if (D_007812C0.m_dog != 0) {
-            var_a1_2 = D_007812C0.m_dog->m_oid;
-        }
-        var_a0_2 = 3;
-        if (ee_001F5350(arg0->m_oid, var_a1_2, 100.0f) != 0) {
-block_27:
-            ee_001FAC60(var_a0_2, arg0->m_oid, 0, 0, 0x15, 0, 0);
-            arg0->m_flg = (int) (arg0->m_flg & ~1);
-        }
-    }
-    temp_v0 = ee_001D7F48(&D_007812C0, temp_s2, 0);
-    var_v0 = 0;
-    if (temp_v0 != 0) {
-        var_v0 = 1;
-        if (!(((SctCell *)temp_v0)->m_center[1] < arg0->m_pos.f[1])) {
-            var_v0 = 0;
-        }
-    }
-    return var_v0;
+extern "C" float func_00133454(MagScene *, DogModelHit *, DogVector *, DogVector *, int);
+extern "C" int func_001F5350(unsigned int, unsigned int, float);
+extern "C" void func_001FAC60(unsigned int, unsigned int, int, void *, int, unsigned int, int);
+extern "C" SctCell *func_001D7F48(GamMan *, float *, int);
+extern "C" float func_001EF0D8(TskMovePhysic *, float);
+extern "C" float func_001EF100(TskMovePhysic *, float);
+extern "C" void func_001DB7CC(ObjStat *, float *);
+// Where the way from a towards b meets the map, 0..1 of it.
+static inline float hitMap(DogModelHit *hit, float *a, float *b)
+{
+    TskVec4 from, to;
+    copyVec4(from.f, a);
+    copyVec4(to.f, b);
+    return func_00133454(D_006E9840.getScene(), hit, (DogVector *)&from, (DogVector *)&to, 0);
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/unk/TskMsgMan", func_001EEC4C);
-#endif
+extern "C" int func_001EEC4C(TskMovePhysic *arg0)
+{
+    TskVec4 step;
+    TskVec4 next;
+    DogModelHit hit;
+    arg0->m_frame++;
+    func_001D05F4(&D_007812C0, arg0->m_oid, arg0->m_pos.f);
+    float time = (float)arg0->m_frame / 30.0f;
+    float up, len;
+    if (time > 0.5f) up = func_001EF0D8(arg0, time) - func_001EF0D8(arg0, time - 0.5f);
+    else up = func_001EF0D8(arg0, time);
+    if (time > 0.5f) len = func_001EF100(arg0, time) - func_001EF100(arg0, time - 0.5f);
+    else len = func_001EF100(arg0, time);
+    if (len < 16.0f) len = arg0->m_lastStep;
+    arg0->m_lastStep = len;
+    step.f[0] = arg0->m_acc.f[0] * len;
+    step.f[1] = arg0->m_acc.f[1] * -up;
+    step.f[2] = arg0->m_acc.f[2] * len;
+    sceVu0AddVector(next.f, arg0->m_pos.f, step.f);
+    float r = hitMap(&hit, next.f, step.f);
+    if (!(r >= 0.0f && r <= 1.0f)) {
+        vu0CopyVector(arg0->m_pos.f, next.f);
+    } else {
+        step.f[0] *= r;
+        step.f[2] *= r;
+        sceVu0AddVector(next.f, arg0->m_pos.f, step.f);
+        vu0CopyVector(arg0->m_pos.f, next.f);
+        arg0->m_acc.f[0] = -(arg0->m_acc.f[0] * 0.25f);
+        arg0->m_acc.f[2] = -(arg0->m_acc.f[2] * 0.25f);
+        step.f[0] = arg0->m_acc.f[0] * len;
+        step.f[1] = arg0->m_acc.f[1] * -up;
+        step.f[2] = arg0->m_acc.f[2] * len;
+        sceVu0AddVector(next.f, next.f, step.f);
+        r = hitMap(&hit, next.f, step.f);
+        if (r >= 0.0f && r <= 1.0f) {
+            arg0->m_acc.f[2] = arg0->m_acc.f[0] = 0.0f;
+        }
+    }
+    func_001DB7CC(arg0->m_obj, arg0->m_pos.f);
+    if (arg0->m_flg & 1) {
+        if (func_001F5350(arg0->m_oid, getPCOid(&D_007812C0), 100.0f)) {
+            func_001FAC60(4, arg0->m_oid, 0, 0, 0x15, 0, 0);
+            arg0->m_flg &= ~1;
+        } else if (func_001F5350(arg0->m_oid, getDogOid(&D_007812C0), 100.0f)) {
+            func_001FAC60(3, arg0->m_oid, 0, 0, 0x15, 0, 0);
+            arg0->m_flg &= ~1;
+        }
+    }
+    SctCell *cell = func_001D7F48(&D_007812C0, arg0->m_pos.f, 0);
+    if (cell && arg0->m_pos.f[1] > cell->m_center[1]) return 1;
+    return 0;
+}
 
-extern "C" float func_001EF0D8(float fparg0)
+extern "C" float func_001EF0D8(TskMovePhysic *, float fparg0)
 {
     return (fparg0 * 16.0f) - (fparg0 * 29.3999981880188f * fparg0);
 }
 
-extern "C" float func_001EF100(float fparg0)
+extern "C" float func_001EF100(TskMovePhysic *, float fparg0)
 {
     return 24.0f - (fparg0 * 16.0f);
 }
@@ -1821,7 +1730,6 @@ extern const int D_002FDFF0[2];
 extern const int D_002FDFF8[2];
 extern const int D_002FE000[2];
 
-static inline int getPCOid(GamMan *g) { ACHRstat *pc = g->getPCPtr(); return pc ? pc->m_oid : 0; }
 
 // func_001EF184
 TskAvoidMove::TskAvoidMove(unsigned int theOid, GamStatOut *theHit, int theSteps, int theTime, float *theDir, int theAvoid)
