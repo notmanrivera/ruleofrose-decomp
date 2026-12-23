@@ -2806,48 +2806,38 @@ extern "C" int func_00187114(MsgWin *self, const char *theStr, int *theLen)
 }
 
 
-// NON_MATCHING: 40/51 differ (size 0xCC, game 0xDC), 25 edits
-#ifdef NON_MATCHING
-extern "C" int func_00187144(MsgWin *arg0)
+extern "C" int func_00187144(MsgWin *self)
 {
     int value;
-    float var_f0;
-    int temp_a1;
-    int temp_hi;
-    int temp_lo;
-    int temp_v0;
-    int var_v0;
-
-    temp_v0 = func_00184578(arg0, arg0->m_str + arg0->m_pos, &value);
-    var_v0 = 0;
-    arg0->m_pos = (int) (arg0->m_pos + temp_v0);
-    if (temp_v0 > 0) {
-        arg0->m_unkE0 = 1;
-        temp_hi = value % 10;
-        temp_lo = value / 10;
-        temp_a1 = arg0->m_pitch * temp_hi;
-        if (temp_lo != 0) {
-            arg0->m_unkF4 = temp_a1;
-            arg0->m_unkF8 = 0;
-            arg0->m_unkE4 = temp_lo;
-            arg0->m_unkE8 = temp_hi;
-            var_f0 = (float) temp_a1 / (float) temp_lo;
-        } else {
-            var_f0 = (float) temp_a1;
-            arg0->m_unkF4 = temp_a1;
-            arg0->m_unkF8 = 0;
-            arg0->m_unkE4 = 0;
-            arg0->m_unkE8 = temp_hi;
-        }
-        arg0->m_unkF0 = 0;
-        arg0->m_unkEC = var_f0;
-        var_v0 = 1;
+    int n = func_00184578(self, self->m_str + self->m_pos, &value);
+    self->m_pos += n;
+    if (n <= 0) {
+        return 0;
     }
-    return var_v0;
+    self->m_unkE0 = 1;
+    int lines = value % 10;
+    int frames = value / 10;
+    float step;
+    if (frames != 0) {
+        self->m_unkF8 = 0;
+        self->m_unkE4 = frames;
+        self->m_unkE8 = lines;
+        int dist = self->m_pitch * lines;
+        step = (float)dist / (float)frames;
+        self->m_unkF4 = dist;
+        self->m_unkF0 = 0;
+    } else {
+        self->m_unkF8 = 0;
+        self->m_unkE4 = 0;
+        self->m_unkE8 = lines;
+        int dist = self->m_pitch * lines;
+        step = (float)dist;
+        self->m_unkF4 = dist;
+        self->m_unkF0 = 0;
+    }
+    self->m_unkEC = step;
+    return 1;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/msg/msgman", func_00187144);
-#endif
 
 extern "C" int func_00187220(MsgWin *self, const char *theStr, int *theLen)
 {
