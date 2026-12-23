@@ -2740,18 +2740,12 @@ extern "C" int func_001F090C(TskChrRot *arg0) {
     return 1;
 }
 
-// NON_MATCHING: 122/176 differ, 24 relocs differ (size 0x2C0, game 0x2C4), 15 edits
-#ifdef NON_MATCHING
 static inline float wrap0B50(float a) { if(a < -3.14159265358979323846) a += 6.28318530717958647692; if(a > 3.14159265358979323846) a -= 6.28318530717958647692; return a; }
+#define ABS_F(x) ((x) < 0.0f ? -(x) : (x))
+// Ends a turn once the player faces the target angle.
 extern "C" int func_001F0B50(TskChrRot *arg0) {
     float yaw = arg0->m_actor->func_0010A650();
-    float diff = yaw - arg0->m_unk30;
-    if(wrap0B50(diff) < 0.0f) {
-        if(!(wrap0B50(diff) >= -0.1f)) return 0;
-        goto ready;
-    }
-    if(wrap0B50(diff) <= 0.1f) {
-ready:
+    if(ABS_F(wrap0B50(yaw - arg0->m_unk30)) <= 0.1f) {
         if(arg0->m_unk40) func_001F5BDC(arg0->m_oid, 1, 0, 0, 0, 1.0f / 60.0f, 32769.0f);
         int *slot = &arg0->m_achr->m_mtnTaskID;
         if(func_001E7D7C(&D_007A3D80, *slot)) {
@@ -2767,9 +2761,6 @@ ready:
     }
     return 0;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/unk/TskMsgMan", func_001F0B50);
-#endif
 
 extern "C" int func_001F0E14(TskChrRot *arg0)
 {
@@ -2807,22 +2798,6 @@ extern "C" void func_001F0E90(unsigned int arg0, float fparg0, int arg1)
         func_001E71FC(&D_007A3D80, 1, -1, 1, 0, (CmnITask *)task, 0, slot, 0x11);
     }
 }
-
-INCLUDE_RODATA("asm/nonmatchings/unk/TskMsgMan", D_002FE1E0);
-
-INCLUDE_RODATA("asm/nonmatchings/unk/TskMsgMan", D_002FE1E8);
-
-INCLUDE_RODATA("asm/nonmatchings/unk/TskMsgMan", D_002FE1F0);
-
-INCLUDE_RODATA("asm/nonmatchings/unk/TskMsgMan", D_002FE1F8);
-
-INCLUDE_RODATA("asm/nonmatchings/unk/TskMsgMan", D_002FE200);
-
-INCLUDE_RODATA("asm/nonmatchings/unk/TskMsgMan", D_002FE208);
-
-INCLUDE_RODATA("asm/nonmatchings/unk/TskMsgMan", D_002FE210);
-
-INCLUDE_RODATA("asm/nonmatchings/unk/TskMsgMan", D_002FE218);
 
 extern "C" void func_001F0F9C(unsigned int arg0, float fparg0, float fparg1)
 {
