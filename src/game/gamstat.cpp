@@ -194,8 +194,6 @@ extern "C" void func_001D5DA0(GamMan *arg0, unsigned int arg1)
     }
 }
 
-// NON_MATCHING: 23/109 differ, 36 edits (pure a1/a2 swap in GamList::erase)
-#ifdef NON_MATCHING
 extern "C" void func_001D5EC4(GamMan *arg0, int arg1)
 {
     GamList<GamStatElem>::iterator it;
@@ -223,9 +221,6 @@ extern "C" void func_001D5EC4(GamMan *arg0, int arg1)
         }
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/gamstat", func_001D5EC4);
-#endif
 
 // NON_MATCHING: 443/522 differ, 239 edits (exact size 0x828, stack -0x110; arg1/start vs fp spill swap)
 #ifdef NON_MATCHING

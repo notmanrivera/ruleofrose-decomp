@@ -510,8 +510,6 @@ extern "C" void func_001E1FA4(GamSndMan *self)
 INCLUDE_ASM("asm/nonmatchings/game/gamsnd", func_001E1FA4);
 #endif
 
-// NON_MATCHING: 74/110 differ, 1 reloc differs (size 0x1B8, game 0x1D8), 49 edits
-#ifdef NON_MATCHING
 extern "C" void func_001E2178(GamSndMan *self)
 {
     GamList<GamSnd3D>::iterator it;
@@ -529,9 +527,6 @@ extern "C" void func_001E2178(GamSndMan *self)
         } else ++it;
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/gamsnd", func_001E2178);
-#endif
 
 extern "C" void func_001E2350(GamSndMan *, GamSnd3D *item, const TskVec4 *point, const EffVec3 *origin, float distance)
 {
