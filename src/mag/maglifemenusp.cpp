@@ -452,8 +452,6 @@ extern "C" int isInit__19MagLifeMenuSpecial2(MagMenuSp *self)
 }
 
 
-// NON_MATCHING: 2/199 differ, 2 edits
-#ifdef NON_MATCHING
 extern "C" int processPad__19MagLifeMenuSpecial2RC6BedPad(MagMenuSp2 *self, BedPad *pad)
 {
     if (self->m_mode == 8) {
@@ -466,20 +464,22 @@ extern "C" int processPad__19MagLifeMenuSpecial2RC6BedPad(MagMenuSp2 *self, BedP
             self->setMode(7);
         } else if ((repeat >> BEDPAD_BIT_CROSS) & 1) {
             int n = self->m_unk38;
-            int d0 = -((n / 100) % 10) * 0x1000;
+            int d0 = -((n / 100) % 10);
+            int d1 = -((n / 10) % 10);
+            int d2 = -(n % 10);
+            d0 *= 0x1000;
+            d1 *= 0x1000;
+            d2 *= 0x1000;
             if (d0 < -0x5000) {
                 d0 += 0xA000;
             }
-            register int d1 PS2_REG("$7") = -((n / 10) % 10) * 0x1000;
             if (d1 < -0x5000) {
                 d1 += 0xA000;
             }
-            register int d2 PS2_REG("$8") = -(n % 10) * 0x1000;
             if (d2 < -0x5000) {
                 d2 += 0xA000;
             }
-            register int m0 PS2_REG("$6") = self->m_unk54[0];
-            if (m0 == d0 && self->m_unk54[1] == d1 && self->m_unk54[2] == d2) {
+            if (self->m_unk54[0] == d0 && self->m_unk54[1] == d1 && self->m_unk54[2] == d2) {
                 self->m_unk6C = 2;
                 self->setMode(5);
             } else {
@@ -539,9 +539,6 @@ extern "C" int processPad__19MagLifeMenuSpecial2RC6BedPad(MagMenuSp2 *self, BedP
     }
     return 0;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/mag/maglifemenusp", processPad__19MagLifeMenuSpecial2RC6BedPad);
-#endif
 
 INCLUDE_RODATA("asm/nonmatchings/mag/maglifemenusp", D_002ED0F0);
 
