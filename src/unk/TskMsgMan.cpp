@@ -2464,93 +2464,62 @@ int TskAvoidMove::exec(int, int, void *)
     return (arg0->*(arg0->m_func))();
 }
 
-// NON_MATCHING: 193/267 differ, 42 relocs differ (size 0x42C, game 0x434), 107 edits
+// NON_MATCHING: 6/269 differ, 6 edits (order of the m_unk34 / m_unk30 stores before func_001F5BDC)
 #ifdef NON_MATCHING
-struct CopyF0434 { int words[2]; };
-extern const CopyF0434 cbF0434a asm("D_002FE130");
-extern const CopyF0434 cbF0434b asm("D_002FE140");
-extern const double cF0434_2FE148 asm("D_002FE148");
-extern const double cF0434_2FE150 asm("D_002FE150");
-extern const double cF0434_2FE158 asm("D_002FE158");
-extern const double cF0434_2FE160 asm("D_002FE160");
-extern const double cF0434_2FE168 asm("D_002FE168");
-extern const double cF0434_2FE170 asm("D_002FE170");
-extern const double cF0434_2FE178 asm("D_002FE178");
-extern const double cF0434_2FE180 asm("D_002FE180");
-extern const double cF0434_2FE188 asm("D_002FE188");
-extern const double cF0434_2FE190 asm("D_002FE190");
-extern const double cF0434_2FE198 asm("D_002FE198");
-extern const double cF0434_2FE1A0 asm("D_002FE1A0");
-extern const double cF0434_2FE1A8 asm("D_002FE1A8");
+extern const int D_002FE130[2];
+extern const int D_002FE140[2];
+static inline float wrapPi_(float a) { if(a < -3.14159265358979323846) a += 6.28318530717958647692; if(a > 3.14159265358979323846) a -= 6.28318530717958647692; return a; }
 extern "C" void func_001F0434(void *theTask, unsigned int arg1, int arg2, int arg3, float f0, float f1, float f2, int arg4, int unused) {
     TskChrRot *arg0 = (TskChrRot *)theTask;
-    GamMan *manager = &D_007812C0;
-    float angle = f0;
     *(void **)arg0 = (void *)&_vt$9TskChrRot;
     arg0->m_oid = arg1;
-    arg0->m_chrID = func_001CBE38(manager, arg1);
-    unsigned int actorId = arg0->m_oid;
-    if (angle < cF0434_2FE148) angle += cF0434_2FE150;
-    register double maxAngle PS2_REG("$23") = cF0434_2FE158;
-    if (angle > maxAngle) angle -= cF0434_2FE160;
-    arg0->m_unk30 = angle;
+    arg0->m_chrID = func_001CBE38(&D_007812C0, arg1);
+    arg0->m_unk30 = wrapPi_(f0);
     arg0->m_unk40 = arg4;
-    ACHRstat *obj = manager->getACHRstat(actorId);
-    arg0->m_mtn = arg3;
+    ACHRstat *obj = D_007812C0.getACHRstat(arg0->m_oid);
     arg0->m_achr = obj;
+    arg0->m_actor = D_006FBD80.getActor(arg0->m_chrID);
+    arg0->m_mtn = arg3;
     arg0->m_mtnTask = 0;
-    arg0->m_actor = getDogActor(&D_006FBD80, arg0->m_chrID);
-    bool special = (obj->m_flg & 0x80000) != 0;
-    double a = arg0->m_unk30;
-    if (a < cF0434_2FE168 || a > maxAngle) {
+    bool special = obj->checkFlg(0x80000);
+    if (arg0->m_unk30 < -3.14159265358979323846 || arg0->m_unk30 > 3.14159265358979323846) {
         arg0->m_unk30 = 0.0f;
         arg2 = 0;
     }
-    if (!(f1 >= 32769.0f)) {
-        arg0->m_rot.f[1] = f1;
+    if (f1 >= 32769.0f) {
         arg0->m_rot.f[0] = 0.0f;
+        arg0->m_rot.f[1] = arg0->m_actor->func_0010A650();
         arg0->m_rot.f[2] = 0.0f;
+        arg0->m_rot.f[3] = 0.0f;
     } else {
         arg0->m_rot.f[0] = 0.0f;
-        float y = arg0->m_actor->func_0010A650();
+        arg0->m_rot.f[1] = f1;
         arg0->m_rot.f[2] = 0.0f;
-        arg0->m_rot.f[1] = y;
+        arg0->m_rot.f[3] = 0.0f;
     }
-    arg0->m_rot.f[3] = 0.0f;
     if (special) {
         if (f0 < 0.0f) func_001DA228(arg0->m_achr, 0x1102, (void *)&arg0->m_mtn);
         else func_001DA228(arg0->m_achr, 0x1101, (void *)&arg0->m_mtn);
     }
-    int mode = arg0->m_mtn;
-    float delta = arg0->m_unk30;
-    if (mode != -1) {
-        float yaw = arg0->m_rot.f[1];
-        float speed = f2 * 0.016666667f;
-        angle = yaw + delta;
-        arg0->m_mtnSpeed = speed;
-        if (angle < cF0434_2FE170) angle += cF0434_2FE178;
-        if (angle > cF0434_2FE180) angle -= cF0434_2FE188;
+    if (arg0->m_mtn != -1) {
+        arg0->m_mtnSpeed = f2 * (1.0f / 60.0f);
+        float angle = wrapPi_(arg0->m_rot.f[1] + arg0->m_unk30);
         arg0->m_unk34 = 0.0f;
         arg0->m_unk30 = angle;
-        *(int *)&arg0->m_mtnTask = (int)func_001F5BDC(arg1, mode, 0, 0x100, 0, speed, yaw);
-        *(CopyF0434 *)&arg0->m_func = cbF0434a;
-        return;
-    }
-    if (arg2 <= 0) {
-        angle = arg0->m_rot.f[1] + delta;
-        if (angle < cF0434_2FE190) angle += cF0434_2FE198;
-        if (angle > cF0434_2FE1A0) angle -= cF0434_2FE1A8;
-        arg0->m_rot.f[1] = angle;
-        D_006E9840.setActorRot(arg0->m_chrID, &arg0->m_rot.f[0]);
-        arg0->m_unk34 = 0.0f;
-        arg0->m_unk3C = 0;
-        arg0->m_unk38 = 0;
+        arg0->m_mtnTask = (TskMtnMove *)func_001F5BDC(arg1, arg0->m_mtn, 0, 0x100, 0, arg0->m_mtnSpeed, arg0->m_rot.f[1]);
+        *(m2c_block8 *)&arg0->m_func = *(m2c_block8 *)&D_002FE130;
     } else {
-        arg0->m_unk3C = arg2 - 1;
-        arg0->m_unk38 = arg2 - 1;
-        arg0->m_unk34 = delta / (float)arg2;
+        if (arg2 <= 0) {
+            arg0->m_rot.f[1] = wrapPi_(arg0->m_rot.f[1] + arg0->m_unk30);
+            D_006E9840.setActorRot(arg0->m_chrID, &arg0->m_rot.f[0]);
+            arg0->m_unk34 = 0.0f;
+            arg0->m_unk3C = arg0->m_unk38 = 0;
+        } else {
+            arg0->m_unk3C = arg0->m_unk38 = arg2 - 1;
+            arg0->m_unk34 = arg0->m_unk30 / (float)arg2;
+        }
+        *(m2c_block8 *)&arg0->m_func = *(m2c_block8 *)&D_002FE140;
     }
-    *(CopyF0434 *)&arg0->m_func = cbF0434b;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/unk/TskMsgMan", func_001F0434);
