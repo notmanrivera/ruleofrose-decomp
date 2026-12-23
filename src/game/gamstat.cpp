@@ -770,49 +770,47 @@ extern "C" int func_001D81C4(GamMan *arg0, int arg1, int arg2, int arg3, int arg
     return func_001D81F0(arg0, arg6, arg1, arg2, &stack);
 }
 
-// NON_MATCHING: 28/75 differ, 29 edits
-#ifdef NON_MATCHING
-static inline SctCell *getCell2_81F0(SctLayer *l, int i)
+static inline int sctSearchPath(SctMap *map, SctPathReq *req)
 {
+    return func_0017D298(&map->m_layers[req->m_index], req);
+}
+
+// The cell theCell of the map's layer theLayer, or 0 if that layer is empty.
+static inline SctCell *mapCell(SctMap *theMap, int theLayer, int theCell)
+{
+    SctLayer *l = &theMap->m_layers[theLayer];
     if (l->m_layer == 0) {
         return 0;
     }
     if (l->m_cells == 0) {
         return 0;
     }
-    return &l->m_cells[i];
+    return &l->m_cells[theCell];
 }
 
-extern "C" int func_001D81F0(GamMan *arg0, int arg1, int arg2, int arg3, SctCellPath *arg4)
+// Finds a path between two cells of a layer; the number of cells in it.
+extern "C" int func_001D81F0(GamMan *self, int theLayer, int theStart, int theEnd, SctCellPath *thePath)
 {
-    SctPathReq param;
-    SctCell *sp10[4];
-    SctCell *sp20[4];
+    SctPathReq req;
+    SctCell *start[4];
+    SctCell *end[4];
     int ret;
 
-    (void)arg0;
-    memset(sp10, 0, sizeof(sp10));
-    memset(sp20, 0, sizeof(sp20));
+    memset(start, 0, sizeof(start));
+    memset(end, 0, sizeof(end));
 
-    SctMap *map = &D_007811AC;
-    sp10[arg1] = getCell2_81F0(&D_007811B4[arg1], arg2);
-    SctLayer *e2 = &map->m_layers[arg1];
-    sp20[arg1] = getCell2_81F0(e2, arg3);
-
-    param.m_startCells = sp10;
-    param.m_endCells = sp20;
-    param.m_index = arg1;
-    param.m_outPath = arg4;
-
-    ret = func_0017D298(e2, &param);
+    start[theLayer] = mapCell(&D_007811AC, theLayer, theStart);
+    end[theLayer] = mapCell(&D_007811AC, theLayer, theEnd);
+    req.m_startCells = start;
+    req.m_endCells = end;
+    req.m_index = theLayer;
+    req.m_outPath = thePath;
+    ret = sctSearchPath(&D_007811AC, &req);
     if (ret != 0) {
-        ret = arg4->m_num;
+        ret = thePath->m_num;
     }
     return ret;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/gamstat", func_001D81F0);
-#endif
 
 extern "C" int func_001D831C()
 {
