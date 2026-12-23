@@ -642,7 +642,190 @@ extern "C" int func_001BEF24(FntCanvas *arg0, int arg1, int arg2, int arg3, int 
     return 1;
 }
 
-INCLUDE_ASM("asm/nonmatchings/unk/001BE2CC", func_001BF024);
+// One glyph pixel over the canvas byte dst[ofs]; v 0 leaves the byte as it
+// is. On an 8-bit canvas func_001BF024 writes "dst[ofs] = mixPixel(dst, ofs++,
+// ...)": this compiler takes the address of dst[ofs] first (the old ofs), but
+// C++17 orders it after the call, so a port has to split that statement.
+static inline int mixPixel(unsigned char *dst, int ofs, int v, int theColor, int theShift)
+{
+    int d = dst[ofs];
+    int c;
+    if (v) {
+        c = d | ((v | theColor) << theShift);
+    } else {
+        c = d;
+    }
+    return c;
+}
+
+// The same for 1-bit fonts on a 4-bit canvas, whose color already has the
+// low bits set.
+static inline int mixDot(unsigned char *dst, int ofs, int v, int theColor, int theShift)
+{
+    int d = dst[ofs];
+    int c;
+    if (v) {
+        c = d | (theColor << theShift);
+    } else {
+        c = d;
+    }
+    return c;
+}
+
+static inline int addDot(unsigned char *dst, int ofs, int v, int theColor, int theShift)
+{
+    int c = dst[ofs];
+    if (v) {
+        c |= theColor << theShift;
+    }
+    return c;
+}
+
+// Draws one glyph on the canvas at (theX, theY): the font's 1- or 2-bit pixels
+// become 4- or 8-bit ones, ored with the text color. A 4-bit canvas packs two
+// pixels in a byte, so an even and an odd theX take different halves first.
+extern "C" void func_001BF024(FntCanvas *self, int theX, int theY, int theCode)
+{
+    if (self->m_buf == 0) {
+        return;
+    }
+    int color = self->m_fgColor;
+    int shift = 0;
+    int half = 0;
+    int step = 1;
+    if (self->m_bpp == 4) {
+        shift = 4;
+        half = 1;
+        step = 0;
+    }
+    int pitch = self->m_bpp == 4 ? self->m_width >> 1 : self->m_width;
+    int glyph = func_001BFFCC(self, theCode);
+    if (glyph < 0) {
+        return;
+    }
+    unsigned char *src = (unsigned char *)self->m_bmpTbl + self->m_glyphBytes * glyph;
+    unsigned char *dst = self->m_buf + (theX >> half) + theY * (self->m_width >> half);
+    int fntBpp = self->m_fntBpp;
+    int x;
+    int y;
+    int ofs;
+    int bits;
+    int srcOfs;
+    if (self->m_bpp == 4) {
+        if ((theX & 1) == 0) {
+            if (fntBpp == 1) {
+                color |= 3;
+                for (y = 0; y < self->m_cellH; y++) {
+                    ofs = pitch * y;
+                    srcOfs = self->m_rowBytes * y;
+                    for (x = 0; x < self->m_rowBytes; x++) {
+                        bits = *(src + srcOfs + x);
+                        dst[ofs] = addDot(dst, ofs, (bits >> 7) & 1, color, 0);
+                        dst[ofs] = addDot(dst, ofs, (bits >> 6) & 1, color, 4);
+                        ofs++;
+                        dst[ofs] = addDot(dst, ofs, (bits >> 5) & 1, color, 0);
+                        dst[ofs] = addDot(dst, ofs, (bits >> 4) & 1, color, 4);
+                        ofs++;
+                        dst[ofs] = addDot(dst, ofs, (bits >> 3) & 1, color, 0);
+                        dst[ofs] = addDot(dst, ofs, (bits >> 2) & 1, color, 4);
+                        ofs++;
+                        dst[ofs] = addDot(dst, ofs, (bits >> 1) & 1, color, 0);
+                        dst[ofs] = addDot(dst, ofs, bits & 1, color, 4);
+                        ofs++;
+                    }
+                }
+            } else if (fntBpp == 2) {
+                for (y = 0; y < self->m_cellH; y++) {
+                    ofs = pitch * y;
+                    srcOfs = self->m_rowBytes * y;
+                    for (x = 0; x < self->m_rowBytes; x++) {
+                        bits = *(src + srcOfs + x);
+                        dst[ofs] = mixPixel(dst, ofs, (bits >> 6) & 3, color, 0);
+                        dst[ofs] = mixPixel(dst, ofs, (bits >> 4) & 3, color, shift);
+                        ofs++;
+                        dst[ofs] = mixPixel(dst, ofs, (bits >> 2) & 3, color, 0);
+                        dst[ofs] = mixPixel(dst, ofs, bits & 3, color, shift);
+                        ofs++;
+                    }
+                }
+            }
+        } else {
+            if (fntBpp == 1) {
+                color |= 3;
+                for (y = 0; y < self->m_cellH; y++) {
+                    ofs = pitch * y;
+                    srcOfs = self->m_rowBytes * y;
+                    for (x = 0; x < self->m_rowBytes; x++) {
+                        bits = *(src + srcOfs + x);
+                        dst[ofs] = mixDot(dst, ofs, (bits >> 7) & 1, color, shift);
+                        ofs++;
+                        dst[ofs] = mixDot(dst, ofs, (bits >> 6) & 1, color, 0);
+                        dst[ofs] = mixDot(dst, ofs, (bits >> 5) & 1, color, shift);
+                        ofs++;
+                        dst[ofs] = mixDot(dst, ofs, (bits >> 4) & 1, color, 0);
+                        dst[ofs] = mixDot(dst, ofs, (bits >> 3) & 1, color, shift);
+                        ofs++;
+                        dst[ofs] = mixDot(dst, ofs, (bits >> 2) & 1, color, 0);
+                        dst[ofs] = mixDot(dst, ofs, (bits >> 1) & 1, color, shift);
+                        ofs++;
+                        dst[ofs] = mixDot(dst, ofs, bits & 1, color, 0);
+                    }
+                }
+            } else if (fntBpp == 2) {
+                for (y = 0; y < self->m_cellH; y++) {
+                    ofs = pitch * y;
+                    srcOfs = self->m_rowBytes * y;
+                    for (x = 0; x < self->m_rowBytes; x++) {
+                        bits = *(src + srcOfs + x);
+                        dst[ofs] = mixPixel(dst, ofs, (bits >> 6) & 3, color, shift);
+                        ofs++;
+                        dst[ofs] = mixPixel(dst, ofs, (bits >> 4) & 3, color, 0);
+                        dst[ofs] = mixPixel(dst, ofs, (bits >> 2) & 3, color, shift);
+                        ofs++;
+                        dst[ofs] = mixPixel(dst, ofs, bits & 3, color, 0);
+                    }
+                }
+            }
+        }
+    } else {
+        if (fntBpp == 1) {
+            color |= 3;
+            for (y = 0; y < self->m_cellH; y++) {
+                ofs = pitch * y;
+                srcOfs = self->m_rowBytes * y;
+                for (x = 0; x < self->m_rowBytes; x++) {
+                    bits = *(src + srcOfs + x);
+                    dst[ofs] = mixPixel(dst, ofs, (bits >> 7) & 1, color, 0);
+                    ofs += step;
+                    dst[ofs] = mixPixel(dst, ofs++, (bits >> 6) & 1, color, shift);
+                    dst[ofs] = mixPixel(dst, ofs, (bits >> 5) & 1, color, 0);
+                    ofs += step;
+                    dst[ofs] = mixPixel(dst, ofs++, (bits >> 4) & 1, color, shift);
+                    dst[ofs] = mixPixel(dst, ofs, (bits >> 3) & 1, color, 0);
+                    ofs += step;
+                    dst[ofs] = mixPixel(dst, ofs++, (bits >> 2) & 1, color, shift);
+                    dst[ofs] = mixPixel(dst, ofs, (bits >> 1) & 1, color, 0);
+                    ofs += step;
+                    dst[ofs] = mixPixel(dst, ofs++, bits & 1, color, shift);
+                }
+            }
+        } else if (fntBpp == 2) {
+            for (y = 0; y < self->m_cellH; y++) {
+                ofs = pitch * y;
+                srcOfs = self->m_rowBytes * y;
+                for (x = 0; x < self->m_rowBytes; x++) {
+                    bits = *(src + srcOfs + x);
+                    dst[ofs] = mixPixel(dst, ofs, (bits >> 6) & 3, color, 0);
+                    ofs += step;
+                    dst[ofs] = mixPixel(dst, ofs++, (bits >> 4) & 3, color, shift);
+                    dst[ofs] = mixPixel(dst, ofs, (bits >> 2) & 3, color, 0);
+                    ofs += step;
+                    dst[ofs] = mixPixel(dst, ofs++, bits & 3, color, shift);
+                }
+            }
+        }
+    }
+}
 
 // NON_MATCHING: 316/344 differ (size 0x560, game 0x56C), 333 edits
 #ifdef NON_MATCHING

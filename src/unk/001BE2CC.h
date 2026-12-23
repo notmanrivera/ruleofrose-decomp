@@ -34,7 +34,7 @@ extern "C" void func_001BFF64(FntCanvas *self, int theA);
 
 extern "C" int func_001C047C(FntCanvas *self, const unsigned char *theText);
 
-extern "C" int func_001BF024(FntCanvas *self, int theX, int theY, int theCode);
+extern "C" void func_001BF024(FntCanvas *self, int theX, int theY, int theCode);
 
 extern "C" void func_001C0078(FntCanvas *self, int theCode, int *theA, int *theB, int *theC);
 

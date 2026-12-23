@@ -486,7 +486,7 @@ INCLUDE_RODATA("asm/nonmatchings/mag/magscene2", D_002EDD80);
 // lights ("_l.bin") and "sector.sec". theCopy: keep a copy of theData.
 // NON_MATCHING: 2/733 differ: the last func_0021A828 call sets $a2 before
 // $a1. The game's scheduler sees &radius live after that call; nothing found
-// uses it there. MapView stands for the map array MagScene should have.
+// uses it there.
 #ifdef NON_MATCHING
 #include "mag/magscenecamera.h"
 extern "C" void func_00215BB4(float *);
