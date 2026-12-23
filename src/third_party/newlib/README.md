@@ -7,7 +7,10 @@ to the game's bytes; `src/sdk/libc/*.cpp` and `src/sdk/libm/*.cpp` only
 
 - Source: `newlib-1.10.0.tar.gz` (sourceware.org/newlib), except
   `libm/math/ef_asin.c`, `libc/string/strrchr.c`, `libc/stdlib/strtod.c`
-  and `libc/stdio/vsprintf.c`, which are 1.9.0's.
+  and `libc/stdio/vsprintf.c`, which are 1.9.0's, and
+  `libc/stdio/vfprintf.c`, which is 1.8.2's (`src/sdk/libc/vfprintf.cpp`
+  holds the modified copy with 2000-02-21 `CHECK_INIT` and 2001-01-23
+  `expt || ndig` without the 2000-12-06/07 long-double and union changes).
 - `gcc/` is ours: the few compiler headers (`stdarg.h`, `stddef.h`,
   `limits.h`, `float.h`) the sources ask for.
 - Licence: `COPYING.NEWLIB` and the notice at the top of each file (BSD,
@@ -30,5 +33,5 @@ the code: without it about 13 KB of double arithmetic (`dtoa`, `s_sin`,
 
 ## Not here
 
-Still asm, different from both releases: `vfprintf`. The `mem*` and `str*`
-functions with multimedia instructions are hand-written assembly.
+All remaining C library asm is the hand-written `mem*` and `str*`
+functions using multimedia instructions.
