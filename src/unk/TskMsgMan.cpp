@@ -2016,81 +2016,64 @@ int TskMovePhysic::exec(int, int, void *)
     return (arg0->*(arg0->m_func))();
 }
 
-// NON_MATCHING: 151/163 differ, 19 relocs differ (size 0x28C, game 0x290), 20 edits
-#ifdef NON_MATCHING
-extern "C" int X_func_001EFAB8(...) asm("func_001EFAB8");
-extern "C" int X_func_001EFEB8(...) asm("func_001EFEB8");
-extern "C" int X_func_001F0288(...) asm("func_001F0288");
-extern const char avoidSpine184[] asm("D_002FDFE0");
-extern int D_002FDFD8;
-extern int D_002FDFF0;
-extern int D_002FDFF8;
-extern int D_002FE000;
-struct AvoidCopy184 { int w[2]; };
-extern "C" void func_001EF184(TskAvoidMove *arg0, unsigned int arg1, GamStatOut *arg2, int arg3, int arg4, int arg5, int arg6)
-{
-    float *temp_s2;
-    int var_v1;
-    unsigned int temp_a1;
-    ACHRstat *obj;
+static inline int oidKind(const unsigned int *o) { return (*o >> 23) & 0x1F; }
+extern "C" void func_001EFAB8(TskAvoidMove *arg0, unsigned int arg1, float *arg2, int arg3);
+extern "C" void func_001EFEB8(TskAvoidMove *arg0, unsigned int arg1, float *arg2, int arg3);
+extern "C" void func_001F0288(TskAvoidMove *arg0, int arg1, float *arg2, float *arg3, int arg4);
+extern const char D_002FDFE0[];           // "Spine"
+// The states m_func points to (pointers to members).
+extern const int D_002FDFD8[2];
+extern const int D_002FDFF0[2];
+extern const int D_002FDFF8[2];
+extern const int D_002FE000[2];
 
-    *(void **)arg0 = (void *)&_vt$12TskAvoidMove;
-    arg0->m_setupSteps = arg3;
-    arg0->m_timeLimit = arg4;
-    arg0->m_oid = arg1;
-    arg0->m_unk58 = 0;
-    arg0->m_time = 0;
-    var_v1 = 0;
-    if (D_007812C0.m_pc != 0) {
-        var_v1 = D_007812C0.m_pc->m_oid;
-    }
-    if (arg1 == var_v1) {
-        *(AvoidCopy184 *)&arg0->m_func = *(AvoidCopy184 *)&D_002FDFD8;
+static inline int getPCOid(GamMan *g) { ACHRstat *pc = g->getPCPtr(); return pc ? pc->m_oid : 0; }
+
+// func_001EF184
+TskAvoidMove::TskAvoidMove(unsigned int theOid, GamStatOut *theHit, int theSteps, int theTime, float *theDir, int theAvoid)
+{
+    m_setupSteps = theSteps;
+    m_timeLimit = theTime;
+    m_oid = theOid;
+    m_unk58 = 0;
+    m_time = 0;
+    if (theOid == getPCOid(&D_007812C0)) {
+        *(m2c_block8 *)&m_func = *(m2c_block8 *)&D_002FDFD8;
         return;
     }
-    if (((arg1 >> 0x1C) & 3) == 1) {
-        obj = D_007812C0.getACHRstat(arg1);
-        arg0->m_obj = obj;
-        arg0->m_chrID = obj->m_chrID;
+    if (((theOid >> 28) & 3) == 1) {
+        m_obj = D_007812C0.getACHRstat(theOid);
+        m_chrID = m_obj->m_chrID;
     }
-    temp_s2 = arg0->m_pos.f;
+    float *pos = m_pos.f;
     if (D_007812C0.m_sysFlg2 & 0x3000) {
-        *(AvoidCopy184 *)&arg0->m_func = *(AvoidCopy184 *)&D_002FDFD8;
+        *(m2c_block8 *)&m_func = *(m2c_block8 *)&D_002FDFD8;
         return;
     }
-    if (func_001F5558(arg0->m_oid, (float *)temp_s2, avoidSpine184) == 0) {
-        func_001D890C(arg0->m_obj, temp_s2);
-    }
-    if (arg2 != 0) {
-        if ((arg6 != 0) && ((unsigned int) ((((unsigned int) arg2->m_oid >> 0x17) & 0x1F) - 1) < 2U)) {
-            *(AvoidCopy184 *)&arg0->m_func = *(AvoidCopy184 *)&D_002FDFD8;
+    if (!func_001F5558(m_oid, pos, D_002FDFE0)) func_001D890C(m_obj, pos);
+    if (theHit) {
+        int kind = oidKind(&theHit->m_oid);
+        if (theAvoid && (kind == 1 || kind == 2)) {
+            *(m2c_block8 *)&m_func = *(m2c_block8 *)&D_002FDFD8;
             return;
         }
-        temp_a1 = arg2->m_oid;
-        if ((((temp_a1 >> 0x1C) & 3) == 1) && (func_001D1720(&D_007812C0, temp_a1, 0x4000) != 0)) {
-            *(AvoidCopy184 *)&arg0->m_func = *(AvoidCopy184 *)&D_002FDFD8;
+        if (((theHit->m_oid >> 28) & 3) == 1 && func_001D1720(&D_007812C0, theHit->m_oid, 0x4000)) {
+            *(m2c_block8 *)&m_func = *(m2c_block8 *)&D_002FDFD8;
             return;
         }
-        if (arg6 != 0) {
-            *(AvoidCopy184 *)&arg0->m_func = *(AvoidCopy184 *)&D_002FDFF0;
-            X_func_001EFEB8(arg0, arg2->m_oid, temp_s2, arg0->m_setupSteps);
+        if (theAvoid) {
+            *(m2c_block8 *)&m_func = *(m2c_block8 *)&D_002FDFF0;
+            func_001EFEB8(this, theHit->m_oid, pos, m_setupSteps);
         } else {
-            *(AvoidCopy184 *)&arg0->m_func = *(AvoidCopy184 *)&D_002FDFF8;
-            X_func_001EFAB8(arg0, arg2->m_oid, temp_s2, arg0->m_setupSteps);
+            *(m2c_block8 *)&m_func = *(m2c_block8 *)&D_002FDFF8;
+            func_001EFAB8(this, theHit->m_oid, pos, m_setupSteps);
         }
-        goto block_22;
+    } else if (theDir) {
+        *(m2c_block8 *)&m_func = *(m2c_block8 *)&D_002FE000;
+        func_001F0288(this, m_oid, pos, theDir, m_setupSteps);
     }
-    if (arg5 != 0) {
-        *(AvoidCopy184 *)&arg0->m_func = *(AvoidCopy184 *)&D_002FE000;
-        X_func_001F0288(arg0, arg0->m_oid, temp_s2, arg5, arg0->m_setupSteps);
-    }
-block_22:
-    ObjStat *self = arg0->m_obj;
-    self->m_flg = self->m_flg | 0x4000;
+    m_obj->setFlg(0x4000);
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/unk/TskMsgMan", func_001EF184);
-#endif
 
 INCLUDE_RODATA("asm/nonmatchings/unk/TskMsgMan", D_002FDF10);
 INCLUDE_RODATA("asm/nonmatchings/unk/TskMsgMan", D_002FDF28);
@@ -2184,7 +2167,6 @@ done:
 // NON_MATCHING: 78/82 differ, 8 relocs differ (size 0x148, game 0x144), 44 edits
 #ifdef NON_MATCHING
 extern "C" int Xiiiiii_func_001D5A0C(void *, void *, unsigned int, int, int, void *) asm("func_001D5A0C");
-extern const char D_002FDFE0[];
 extern "C" int func_001EF888(TskAvoidMove *arg0)
 {
     u_long128 sp0;
@@ -2251,8 +2233,6 @@ extern "C" int func_001EFAA8()
     return 1;
 }
 
-
-extern const char D_002FDFE0[];           // "Spine" (func_001EF184 is its first user)
 
 extern "C" int func_001EFAB0()
 {

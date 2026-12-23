@@ -318,7 +318,7 @@ public:
     unsigned char m_pad84[0x3C];
 
     TskAvoidMove() {}
-    TskAvoidMove(unsigned int, void *, int, int, int, int) asm("func_001EF184");
+    TskAvoidMove(unsigned int theOid, GamStatOut *theHit, int theSteps, int theTime, float *theDir, int theAvoid) asm("func_001EF184");
     virtual int get_task_type() { return 0; }
     virtual void init() {}
     virtual int exec(int, int, void *);

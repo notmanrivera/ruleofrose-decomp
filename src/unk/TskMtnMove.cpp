@@ -443,7 +443,7 @@ extern "C" int func_001E9614(TskMtnMove2 *self)
 {
     TskVec4 sp10[2];
     float sp30;
-    long long sp40[4];
+    GamStatOut sp40;
     DogVector sp60;
     sceVu0FMATRIX mat;
     register int hit PS2_REG("$22") = 0;
@@ -494,7 +494,7 @@ extern "C" int func_001E9614(TskMtnMove2 *self)
                 sp10[1].f[1] = 0.0f;
                 sp10[1].f[2] = z + rz;
 
-                if ((func_001D5A0C(&D_007812C0, (const u_long128 *)sp10, self->m_oid, 0, 1, (GamStatOut *)sp40) != 0
+                if ((func_001D5A0C(&D_007812C0, (const u_long128 *)sp10, self->m_oid, 0, 1, &sp40) != 0
                      && (((ACHRstat *)self->m_obj)->m_flg & 0x40))
                     || func_001D8B5C((ObjStat *)self->m_obj, sp10[1].f) == 0) {
                     hit = 1;
@@ -508,9 +508,9 @@ extern "C" int func_001E9614(TskMtnMove2 *self)
                     if (func_001F5558(self->m_oid, self->m_vec20.f, "Bip01 Spine1") == 0) {
                         func_001D890C((ObjStat *)self->m_obj, self->m_vec20.f);
                     }
-                    if (func_001D5A0C(&D_007812C0, (const u_long128 *)self->m_vec20.f, self->m_oid, 0, 1, (GamStatOut *)sp40) != 0
+                    if (func_001D5A0C(&D_007812C0, (const u_long128 *)self->m_vec20.f, self->m_oid, 0, 1, &sp40) != 0
                         && func_001E7D7C(&D_007A3D80, ((ACHRstat *)self->m_obj)->m_unk3E8) == 0) {
-                        TskAvoidMove *task = new TskAvoidMove(self->m_oid, (void *)sp40, 8, 0x10, 0, 0);
+                        TskAvoidMove *task = new TskAvoidMove(self->m_oid, &sp40, 8, 0x10, 0, 0);
                         func_001E71FC(&D_007A3D80, 1, -1, 1, 0, task, 0, &((ACHRstat *)self->m_obj)->m_unk3E8, 0x11);
                     }
                 }
