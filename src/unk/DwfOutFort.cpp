@@ -29,28 +29,26 @@ extern int D_007A34CC;
 extern "C" float func_00167E38(EmyOut *);
 extern "C" void func_0016913C(EmyOut *);
 
-#ifdef NON_MATCHING
 extern "C" void DwfOutFort__vfunc_02(DwfOutFort *self)
 {
-    int type = ((EmyMainVCall *)self->m_owner)->getType();
-    if (type == 1) {
-        self->m_unk38 = 1;
-    } else if (type == 0) {
+    switch ((unsigned int)((EmyMainVCall *)self->m_owner)->getType()) {
+    case 0:
         self->m_unk38 = 0;
-    } else if (type == 2) {
+        break;
+    case 1:
+        self->m_unk38 = 1;
+        break;
+    case 2:
         self->m_unk38 = 2;
+        break;
     }
     self->m_unk48 = 0;
     self->m_targetKind = 0;
     self->m_targetOid = D_007A3350 ? D_007A3350->m_oid : 0;
-    self->m_unk40 = !((double)func_00167E38(self) < 1.5707963267948966);
+    self->m_unk40 = ((double)func_00167E38(self) < 1.5707963267948966) ? 0 : 1;
     func_00167230(self, 0, 0.39269906282424927f);
     self->m_step = 0;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/unk/DwfOutFort", DwfOutFort__vfunc_02);
-INCLUDE_RODATA("asm/nonmatchings/unk/DwfOutFort", D_002F10C0);
-#endif
 
 extern "C" int func_0010423C(int, int);
 extern "C" int func_001636E4(EmyManager *self, int idx);
@@ -372,22 +370,22 @@ extern "C" void func_00161E74(EmyOut *self, float *pos, float f1, float f2)
     pos[2] += f1 * c - f2 * s;
 }
 
-// NON_MATCHING: 53/125 differ, 2 relocs differ (size 0x1F4, game 0x1F0), 18 edits
-#ifdef NON_MATCHING
 extern int D_002F11B8[];
 extern "C" int func_00166F50(EmyOut *, int, float);
 extern "C" int func_0010423C(int, int);
+static inline int DwfPlayerOid(GamMan *gm)
+{
+    return gm->m_pc ? gm->m_pc->m_oid : 0;
+}
 extern "C" int func_00161F28(DwfOutIrritate *self)
 {
-    float sp0[4];
-    float sp10[4];
-    int state;
-
-    func_00166B74(self, sp0);
-    func_0016A6B4(sp10);
+    float pos[4];
+    float tgt[4];
+    float unused[4];            // the frame has room for one more vector
+    func_00166B74(self, pos);
+    func_0016A6B4(tgt);
     float range = func_00161DA8(self);
-    int oid = D_007812C0.m_pc ? D_007812C0.m_pc->m_oid : 0;
-    if (func_00169BAC(range, 3.1415926f, 0, oid, (ACHRstat *)self->m_objStat) != 0) {
+    if (func_00169BAC(range, 3.1415926f, 0, DwfPlayerOid(&D_007812C0), (ACHRstat *)self->m_objStat) != 0) {
         int i = 0;
         self->m_unk40 = 0;
     loop:
@@ -398,51 +396,41 @@ extern "C" int func_00161F28(DwfOutIrritate *self)
             }
             goto loop;
         }
-        int motion = D_002F11B8[i];
-        self->m_unk3C = motion;
-        func_001687BC(self, motion, 0);
-        state = 2;
-    } else if (func_00169A98(sp0, sp10, range + 200.0f) == 0) {
-        int oid2 = D_007812C0.m_pc ? D_007812C0.m_pc->m_oid : 0;
-        func_00166F50(self, oid2, 10.0f);
-        state = 1;
+        self->m_unk3C = D_002F11B8[i];
+        func_001687BC(self, self->m_unk3C, 0);
+        self->m_step = 2;
+    } else if (func_00169A98(pos, tgt, range + 200.0f) == 0) {
+        func_00166F50(self, DwfPlayerOid(&D_007812C0), 10.0f);
+        self->m_step = 1;
     } else {
-        int r = func_0010423C(0, 0x63);
+        int r = func_0010423C(0, 99);
         int motion;
-        if (r < 0xA) {
+        if (r < 10) {
             int prev = self->m_unk3C;
-            motion = 2;
-            if (prev != 0) {
+            if (prev == 0) {
+                motion = 2;
+            } else {
                 motion = prev;
             }
-        } else if (r < 0x1E) {
+        } else if (r < 30) {
             motion = 2;
+        } else if (r < 55) {
+            motion = (self->m_unk3C == 0x10) ? 0x10 : 0x11;
+        } else if (r < 80) {
+            motion = (self->m_unk3C == 0x11) ? 0x11 : 0x10;
         } else {
-            int prev = self->m_unk3C;
-            if (r < 0x37) {
-                motion = (prev == 0x10) ? 0x10 : 0x11;
-            } else if (r < 0x50) {
-                motion = (prev == 0x11) ? 0x11 : 0x10;
-            } else {
-                motion = (prev == 0) ? 2 : 6;
-            }
+            motion = self->m_unk3C == 0 ? 2 : 6;
         }
         self->m_unk3C = motion;
         func_001687BC(self, motion, 0);
         if (motion != 2) {
             func_001694CC(self, 0xD);
         }
-        state = 3;
+        self->m_step = 3;
     }
-    self->m_step = state;
     return 1;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/unk/DwfOutFort", func_00161F28);
-#endif
 
-// NON_MATCHING: 140/160 differ, 15 relocs differ (size 0x280, game 0x27C), 4 edits
-#ifdef NON_MATCHING
 struct DwfDeadEffParam {
     int m_kind;
     int m_unk04;
@@ -458,29 +446,22 @@ extern "C" float func_001D7DE4(GamMan *, float *);
 extern "C" void func_0016913C(EmyOut *);
 extern "C" int func_001042EC(int, int, int);
 extern "C" void func_001DA740(ACHRstat *, int, void *);
-static inline int DwfHasBit0Val(int f)
-{
-    int v = f & 1;
-    return v != 0;
-}
 extern "C" void DwfOutDead__vfunc_02(DwfOutDead *self)
 {
     unsigned short sp0;
     float pos[4];
     DwfDeadEffParam param;
 
-    int type = ((EmyMainVCall *)self->m_owner)->getType();
-    if (type != 1) {
-        bool isZero = type == 0;
-        if (!isZero) {
-            if (type == 2) {
-                self->m_unk38 = type;
-            }
-        } else {
-            self->m_unk38 = 0;
-        }
-    } else {
+    switch ((unsigned int)((EmyMainVCall *)self->m_owner)->getType()) {
+    case 0:
+        self->m_unk38 = 0;
+        break;
+    case 1:
         self->m_unk38 = 1;
+        break;
+    case 2:
+        self->m_unk38 = 2;
+        break;
     }
     func_001D890C((ACHRstat *)self->m_objStat, pos);
     float y = func_001D7DE4(&D_007812C0, pos);
@@ -497,9 +478,9 @@ extern "C" void DwfOutDead__vfunc_02(DwfOutDead *self)
     func_00176CC8(D_006FBD80.getEffMan(), (Eff0Arg *)&param);
     func_0016913C(self);
     self->m_owner->m_unk0C = 0;
-    func_001D1410(&D_007812C0, (unsigned int)self->m_id, 0x40);
-    func_001D10D0(&D_007812C0, (unsigned int)self->m_id, 0x10000000);
-    func_001D10D0(&D_007812C0, (unsigned int)self->m_id, 0x400);
+    func_001D1410(&D_007812C0, self->m_id, 0x40);
+    func_001D10D0(&D_007812C0, self->m_id, 0x10000000);
+    func_001D10D0(&D_007812C0, self->m_id, 0x400);
     self->m_unk3C = 0;
     func_00165570(self->m_owner);
     ((ACHRstat *)self->m_objStat)->m_flg |= 0x400;
@@ -530,9 +511,6 @@ extern "C" void DwfOutDead__vfunc_02(DwfOutDead *self)
     }
     self->m_step = 3;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/unk/DwfOutFort", DwfOutDead__vfunc_02);
-#endif
 
 INCLUDE_RODATA("asm/nonmatchings/unk/DwfOutFort", D_002F1138);
 
@@ -552,68 +530,50 @@ INCLUDE_RODATA("asm/nonmatchings/unk/DwfOutFort", D_002F11A8);
 
 INCLUDE_RODATA("asm/nonmatchings/unk/DwfOutFort", D_002F11B8);
 
-// NON_MATCHING: 125/163 differ, 15 relocs differ (size 0x28C, game 0x29C), 32 edits
-#ifdef NON_MATCHING
 extern int D_002F11F8[];
 extern "C" void func_001DA740(ACHRstat *obj, int kind, void *val);
 extern "C" int DwfOutDead__vfunc_03(DwfOutDead *self)
 {
     int ret = -1;
-    int motion;
-    int nextState;
-    int flags;
+    int motion;     // case 3 counts in it as well
     switch (self->m_step) {
-    case 4:
-        break;
     case 0:
         if (self->m_unk3C-- == 1) {
-            int val;
             ((ACHRstat *)self->m_objStat)->m_flg &= ~0x2000;
-            val = self->m_owner->m_maxHp;
+            int val = self->m_owner->m_maxHp;
             func_001DA740((ACHRstat *)self->m_objStat, 0x1B, &val);
-            EmyMain *owner = self->m_owner;
-            if (owner->m_unk18 != 0) {
-                nextState = 1;
+            if (self->m_owner->m_unk18 != 0) {
+                self->m_step = 1;
                 motion = 0x34;
-                goto set_state;
+            } else if (((ACHRstat *)self->m_objStat)->hasDamageFlag(8) && ((ACHRstat *)self->m_objStat)->hasDamageFlag(0x10)) {
+                self->m_owner->m_unk0C = 1;
+                ((ACHRstat *)self->m_objStat)->m_flg &= ~0x400;
+                func_001D10D0(&D_007812C0, self->m_id, 0x40);
+                func_001D1410(&D_007812C0, self->m_id, 0x10000000);
+                func_001D1410(&D_007812C0, self->m_id, 0x400);
+                ret = D_002F11F8[self->m_unk38];
+                motion = 0xA;
+            } else {
+                self->m_step = 2;
+                motion = 0x30;
             }
-            flags = ((ACHRstat *)self->m_objStat)->m_damageFlg[0];
-            if (flags & 8) {
-                if (flags & 0x10) {
-                    owner->m_unk0C = 1;
-                    ((ACHRstat *)self->m_objStat)->m_flg &= ~0x400;
-                    func_001D10D0(&D_007812C0, (unsigned int)self->m_id, 0x40);
-                    func_001D1410(&D_007812C0, (unsigned int)self->m_id, 0x10000000);
-                    func_001D1410(&D_007812C0, (unsigned int)self->m_id, 0x400);
-                    ret = D_002F11F8[self->m_unk38];
-                    motion = 0xA;
-                    goto call_87BC;
-                }
-            }
-            goto set_30;
+            func_001687BC(self, motion, 0);
         }
         break;
     case 1:
         if (DwfAnimDone(&D_007812C0, self)) {
-            flags = ((ACHRstat *)self->m_objStat)->m_damageFlg[0];
-            if (flags & 8) {
-                if (flags & 0x10) {
-                    self->m_owner->m_unk0C = 1;
-                    ((ACHRstat *)self->m_objStat)->m_flg &= ~0x400;
-                    func_001D10D0(&D_007812C0, (unsigned int)self->m_id, 0x40);
-                    func_001D1410(&D_007812C0, (unsigned int)self->m_id, 0x10000000);
-                    func_001D1410(&D_007812C0, (unsigned int)self->m_id, 0x400);
-                    ret = D_002F11F8[self->m_unk38];
-                    motion = 0xA;
-                    goto call_87BC;
-                }
+            if (((ACHRstat *)self->m_objStat)->hasDamageFlag(8) && ((ACHRstat *)self->m_objStat)->hasDamageFlag(0x10)) {
+                self->m_owner->m_unk0C = 1;
+                ((ACHRstat *)self->m_objStat)->m_flg &= ~0x400;
+                func_001D10D0(&D_007812C0, self->m_id, 0x40);
+                func_001D1410(&D_007812C0, self->m_id, 0x10000000);
+                func_001D1410(&D_007812C0, self->m_id, 0x400);
+                ret = D_002F11F8[self->m_unk38];
+                motion = 0xA;
+            } else {
+                self->m_step = 2;
+                motion = 0x30;
             }
-        set_30:
-            nextState = 2;
-            motion = 0x30;
-        set_state:
-            self->m_step = nextState;
-        call_87BC:
             func_001687BC(self, motion, 0);
         }
         break;
@@ -621,24 +581,27 @@ extern "C" int DwfOutDead__vfunc_03(DwfOutDead *self)
         if (DwfAnimDone(&D_007812C0, self)) {
             self->m_owner->m_unk0C = 1;
             ((ACHRstat *)self->m_objStat)->m_flg &= ~0x400;
-            func_001D10D0(&D_007812C0, (unsigned int)self->m_id, 0x40);
-            func_001D1410(&D_007812C0, (unsigned int)self->m_id, 0x10000000);
-            func_001D1410(&D_007812C0, (unsigned int)self->m_id, 0x400);
+            func_001D10D0(&D_007812C0, self->m_id, 0x40);
+            func_001D1410(&D_007812C0, self->m_id, 0x10000000);
+            func_001D1410(&D_007812C0, self->m_id, 0x400);
             ret = D_002F11F8[self->m_unk38];
         }
         break;
-    case 3:
+    case 3: {
         func_001689E8(self);
         // m_killCounts[m_unk04], counted the way the game indexes it.
-        (*(D_007B205C->m_var + self->m_owner->m_unk04 + GAMVAR_KILLCOUNT))++;
+        unsigned int idx = self->m_owner->m_unk04 + GAMVAR_KILLCOUNT;
+        motion = *(D_007B205C->m_var + idx);
+        motion++;
+        *(D_007B205C->m_var + idx) = motion;
         self->m_step = 4;
+        break;
+    }
+    case 4:
         break;
     }
     return ret;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/unk/DwfOutFort", DwfOutDead__vfunc_03);
-#endif
 
 void DwfOutDead::exit()
 {
