@@ -935,7 +935,7 @@ def zero_tests(lines):
 
 
 def bool_locals(lines):
-    """A condition through a local: 'if (c) {' -> 'int perm_c = c; if (perm_c) {',
+    """A condition through a local: 'if (c) {' -> 'int perm_c = c; if (perm_c) {' (bool and negated bool too),
     and 'return a OP b;' <-> 'if (a OP b) return 1; return 0;'."""
     out = []
     for i in cyrax.body(lines):
@@ -944,6 +944,11 @@ def bool_locals(lines):
         if m and "perm_c" not in ln and m.group(2).count("(") == m.group(2).count(")"):
             out.append(lines[:i] + [f"{m.group(1)}int perm_c{i} = {m.group(2)};", f"{m.group(1)}if (perm_c{i}){m.group(3)}"]
                        + lines[i + 1:])
+            # A bool test flips the predicted side of the branch, and with it who fills the delay slot
+            # (func_0018E05C, func_00216AD0: beqz + fall-through insn <-> beql + target insn).
+            c = m.group(2)
+            for decl, test in ((f"bool perm_c{i} = ({c}) != 0;", f"perm_c{i}"), (f"bool perm_c{i} = !({c});", f"!perm_c{i}")):
+                out.append(lines[:i] + [m.group(1) + decl, f"{m.group(1)}if ({test}){m.group(3)}"] + lines[i + 1:])
         r = re.match(r"^(\s*)return (.+ (?:==|!=|<|>|<=|>=) [^;]+);\s*$", ln)
         if r and "?" not in r.group(2):
             out.append(lines[:i] + [f"{r.group(1)}if ({r.group(2)}) return 1;", f"{r.group(1)}return 0;"] + lines[i + 1:])
