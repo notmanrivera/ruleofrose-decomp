@@ -1088,8 +1088,6 @@ extern "C" void func_001EC834(TskMovePointPath *arg0)
     }
 }
 
-// NON_MATCHING: 38/155 differ, 2 relocs differ (size 0x26C, game 0x264), 23 edits
-#ifdef NON_MATCHING
 extern "C" int X_func_001D7B08(...) asm("func_001D7B08");
 extern "C" int X_func_001D81F0(...) asm("func_001D81F0");
 extern "C" int X_func_001F6878(...) asm("func_001F6878");
@@ -1142,18 +1140,12 @@ extern "C" void func_001EC940(TskMoveSectaFindPath *arg0, int arg1, int arg2, in
         *(m2c_block8 *)&arg0->m_func = *(m2c_block8 *)&D_002FDDA0;
         return;
     }
-    temp_a0 = arg0->m_obj->m_flg;
-    bool flag40 = temp_a0 & 0x40;
-    bool flag80 = temp_a0 & 0x80;
-    if (flag40 && !flag80) {
+    if (arg0->m_obj->checkFlg(0x40) && !arg0->m_obj->checkFlg(0x80)) {
         *(m2c_block8 *)&arg0->m_func = *(m2c_block8 *)&D_002FDDA8;
-        return;
+    } else {
+        *(m2c_block8 *)&arg0->m_func = *(m2c_block8 *)&D_002FDDB0;
     }
-    *(m2c_block8 *)&arg0->m_func = *(m2c_block8 *)&D_002FDDB0;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/unk/TskMsgMan", func_001EC940);
-#endif
 
 TskMoveSectaFindPath::~TskMoveSectaFindPath()
 {
