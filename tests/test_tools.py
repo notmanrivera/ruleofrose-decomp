@@ -336,6 +336,28 @@ def inline_asm_counts_statements_not_include_asm():
     assert ia.parse(s, ["a/x", "a/y"]) == ({"a/x": 1, "a/y": 0}, ["a/z"])
 
 
+@case
+def inline_asm_lets_only_the_sdk_copy_through():
+    # Owner's exception of 2026-12-22: exactly `lq $6` + `sq $6` as
+    # include/sdk/vu0copy.h writes it; anything more or other still counts.
+    import tempfile
+    from pathlib import Path as P
+    import inline_asm_check as ia
+    fn = "@@@ a/x\n\t.ent\tg\ng:\n #APP\n%s #NO_APP\n\t.end\tg\n"
+    pair = "\tlq $6, 0($2)\n\tsq $6, 0($sp)\n"
+    n = lambda body: ia.parse(fn % body, ["a/x"])[0]["a/x"]
+    assert n(pair) == 0
+    assert n(pair + "\tnop\n") == 1 and n("\tlq $6, 0($2)\n") == 1
+    assert n(pair.replace("$6", "$7")) == 1 and n(pair.replace("0($sp)", "16($sp)")) == 1
+    assert ia.copy_spelled() == []
+    with tempfile.TemporaryDirectory() as d:
+        for f in ("src/a/x.cpp", "include/sdk/vu0copy.h"):
+            p = P(d, f)
+            p.parent.mkdir(parents=True, exist_ok=True)
+            p.write_text('asm volatile("lq $6, 0(%1)\\n\\tsq $6, 0(%0)");\n')
+        assert ia.copy_spelled(P(d)) == ["src/a/x.cpp"]
+
+
 
 @case
 def port_sources_stay_out_of_the_ps2_build():

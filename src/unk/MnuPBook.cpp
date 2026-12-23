@@ -167,11 +167,8 @@ extern "C" void term__6MnuMap(MnuMap *arg0)
 }
 
 
-// NON_MATCHING: 0 differ, but only with the inline asm copy below (the SDK's
-// sceVu0CopyVector, `lq $6`/`sq $6`), which the project does not allow in
-// compiled code: its volatile asm also orders the instructions around it.
-#ifdef NON_MATCHING
 #include "game/gamtrg.h"   // GamMapMarker
+#include "sdk/vu0copy.h"
 #include "mag/magscenewin.h"
 extern "C" int func_001DBDF0(GamMapObj *, int, GamMapMarker *);
 extern "C" void func_00134E18(MagScene *, int, int *);
@@ -180,20 +177,9 @@ extern "C" void func_0019586C(MnuMap *, float *);
 extern "C" int func_00195A34(MnuMap *);
 extern MnuMapEntry D_0029BFB8[];
 
-// libvu0's sceVu0CopyVector: one lq/sq pair through $6.
-
-static inline void mapCopyVector(float *dst, const float *src)
-{
-#ifdef TARGET_PS2
-    asm volatile("lq $6, 0(%1)\n\tsq $6, 0(%0)" : : "r"(dst), "r"(src) : "$6");
-#else
-    *(u_long128 *)dst = *(const u_long128 *)src;
-#endif
-}
-
-static inline void getPcPos(GamMan *g, float *dst) { mapCopyVector(dst, g->m_pcPos); }
-static inline void getPcRot(GamMan *g, float *dst) { mapCopyVector(dst, g->m_pcRot); }
-static inline void getDogPos(GamMan *g, float *dst) { mapCopyVector(dst, g->m_dogPos); }
+static inline void getPcPos(GamMan *g, float *dst) { vu0CopyVector(dst, g->m_pcPos); }
+static inline void getPcRot(GamMan *g, float *dst) { vu0CopyVector(dst, g->m_pcRot); }
+static inline void getDogPos(GamMan *g, float *dst) { vu0CopyVector(dst, g->m_dogPos); }
 
 extern "C" void func_001949BC(MnuMap *self)
 {
@@ -293,9 +279,6 @@ extern "C" void func_001949BC(MnuMap *self)
     func_0019397C(self, "map_bg_tcc.tm2", 4, 1);
     func_00195A34(self);
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/unk/MnuPBook", func_001949BC);
-#endif
 
 extern "C" void func_00194FA4(MnuMap *arg0) throw()
 {
