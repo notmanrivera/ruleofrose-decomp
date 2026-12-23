@@ -29,7 +29,7 @@ struct MagLifeBwnCtrl;
 
 class BedPad;
 class MagLifeWindow;
-class DogLightPool;
+#include "dog/doglightpool.h"
 struct MagSceneFocusObj;
 
 class MagLifeMenu : public MagLife {
@@ -378,7 +378,11 @@ STATIC_ASSERT(sizeof(MagViewParam) == 0x38, MagViewParam_size);
 class MagScene {
 public:
     MagPrivateColli m_private_colli[256]; // +0x00000
-    unsigned char m_unk02000[0x40];
+    union {                         // the shadow's own light, by m_shadow_type
+        DogLightDirect m_shadow_as_direct;
+        DogLightSpot m_shadow_as_spot;
+        unsigned char m_unk02000[0x40];
+    };
     int m_shadow_type;              // +0x02040
     void *m_shadow_light;           // +0x02044
     unsigned char m_unk02048[8];
@@ -423,7 +427,7 @@ public:
     unsigned char m_unk2A7F0[0x1D4]; // +0x2A7F0..+0x2A9C3
     int m_unk2A9C4;                 // +0x2A9C4
     int m_unk2A9C8;                 // +0x2A9C8: func_0013BCC0 tests bit 1
-    int m_unk2A9CC;                 // +0x2A9CC
+    float m_unk2A9CC;               // +0x2A9CC
     int m_shadow[4];                // +0x2A9D0
     int m_shadow_direct_on;         // +0x2A9E0
     void *m_shadow_direct;          // +0x2A9E4

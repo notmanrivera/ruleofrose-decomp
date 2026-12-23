@@ -241,8 +241,8 @@ public:
 
 
 
-
-
+    // The frames since the shadow's light changed; counts this one.
+    int stepShadowCount() { int count = m_shadow_count; m_shadow_count++; return count; }
 
 
     bool isAlive() const { if (m_i3r_root) { ASSERT(I3D_OK == I3rRoot__CheckIdString( m_i3r_root )); } return m_i3r_root != __null; }

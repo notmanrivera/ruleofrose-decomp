@@ -5,7 +5,7 @@
 #include "mw/i3dbuild.h"
 #include "unk/Eff0.h"
 extern "C" void func_00139664(MagScene *, I3dDraw *, DogActor *, DogEntity *);
-extern "C" void func_00139B4C(MagScene *, int, void *, DogActor *, void *);
+extern "C" void func_00139B4C(MagScene *, int, I3dDraw *, DogActor *, float (*)[4]);
 extern "C" int func_0021A8E0(tag_I3rRoot_s *);
 extern "C" void func_0013AB30(MagScene *, int, int, I3dDraw *, int, int, I3dViewState *);
 extern "C" void func_0013B870(MagScene *, DogActor *, void *);
@@ -186,7 +186,167 @@ INCLUDE_RODATA("asm/nonmatchings/mag/magscenerender", D_002EE020);
 
 INCLUDE_RODATA("asm/nonmatchings/mag/magscenerender", D_002EE040);
 
-INCLUDE_ASM("asm/nonmatchings/mag/magscenerender", func_00139B4C);
+extern "C" void func_002373A8(void *, void *, void *);
+extern "C" void func_00237468(float *, const float *);
+extern "C" unsigned long long *func_0021C538(unsigned long long *thePacket, unsigned long long theVertex0,
+                                             unsigned long long theVertex1, unsigned long long theColor);
+extern "C" void *memset(void *, int, unsigned int);
+extern const float D_002EE040[4];
+extern MagSceneQuad298C78 D_00298CB0;
+extern const float D_00298CF0[4];
+struct ShadowVec {
+    float m_x, m_y, m_z, m_w;
+} __attribute__((aligned(8)));
+struct ShadowMat {
+    float m_m[4][4];
+} __attribute__((aligned(8)));
+// Draws theChara's shadow texture number theCount: the model seen from its
+// light (m_shadow_type 1: the directional one; else the nearest point light,
+// cross-fading over 60 frames when it changes). theOut: the matrix that
+// projects the scene onto that texture.
+extern "C" void func_00139B4C(MagScene *scene, int theCount, I3dDraw *theDraw, DogActor *actor, float (*theOut)[4])
+{
+    I3dLightList light;
+    float mat[4][4];
+    float dir[4];
+    float target[4];
+    float eye[4];
+    float tmp[4];
+    float center[4];
+    float radius;
+
+    ((theCount >= 0 && theCount < 10) ? (void)0 : ror_assert(D_002EDFD0, 0x1D2, D_002EE020));
+    func_0021AC80(&light);
+    func_002372E0(light.m_ambient.m_color, D_002EE040);
+    I3dRenderStage *renderStage = func_0021F7E0(theDraw, (float)theCount * 10.0f + 700.0f);
+    ((renderStage != 0) ? (void)0 : ror_assert(D_002EDFD0, 0x1F2, D_002EDFE8));
+
+    unsigned long long *pkt = func_00223378(renderStage);
+    pkt = func_0021B550(pkt, 0x4C, 0x40118ULL);
+    pkt = func_0021B550(pkt, 0x18, 0ULL);
+    pkt = func_0021B550(pkt, 0x47, 0x31001ULL);
+    pkt = func_0021B550(pkt, 0x42, 0ULL);
+    unsigned long long p0 = func_0021C940(0, 0, 0);
+    unsigned long long p1 = func_0021C940(0x1000, 0x1000, 0);
+    unsigned long long c = func_0021C8C8(0, 0, 0, 0, 1.0f);
+    pkt = func_0021C140(pkt, p0, p1, c);
+    pkt = func_0021B550(pkt, 0x4A, 1ULL);
+    func_00223398(renderStage, pkt);
+
+    pkt = func_002233E8(renderStage);
+    pkt = func_0021B550(pkt, 0x4A, 0ULL);
+    pkt = func_0021B550(pkt, 0x47, 0x31001ULL);
+    p0 = func_0021C940(0, 0, 0);
+    p1 = func_0021C940(0, 0xFF0, 0);
+    c = func_0021C8C8(0, 0, 0, 0, 1.0f);
+    pkt = func_0021C538(pkt, p0, p1, c);
+    p0 = func_0021C940(0, 0xFF0, 0);
+    p1 = func_0021C940(0xFF0, 0xFF0, 0);
+    c = func_0021C8C8(0, 0, 0, 0, 1.0f);
+    pkt = func_0021C538(pkt, p0, p1, c);
+    p0 = func_0021C940(0xFF0, 0xFF0, 0);
+    p1 = func_0021C940(0xFF0, 0, 0);
+    c = func_0021C8C8(0, 0, 0, 0, 1.0f);
+    pkt = func_0021C538(pkt, p0, p1, c);
+    p0 = func_0021C940(0xFF0, 0, 0);
+    p1 = func_0021C940(0, 0, 0);
+    c = func_0021C8C8(0, 0, 0, 0, 1.0f);
+    pkt = func_0021C538(pkt, p0, p1, c);
+    func_00223408(renderStage, pkt);
+
+    if (scene->m_shadow_type >= 0) {
+        float dist;
+        float fade = 1.0f;
+        func_0021A828(actor->m_i3r_root, center, &radius);
+        if (scene->m_shadow_type == 1) {
+            func_00237468(dir, ((DogLightDirect *)scene->m_shadow_light)->m_dir);
+            actor->transform();
+            func_002373A8(tmp, actor->m_mat, center);
+            func_00237408(target, tmp, &actor->m_offsetPos.m_x);
+            target[3] = 1.0f;
+            dist = radius * 10.0f;
+            float ofs[4];
+            func_00237360(ofs, dir, dist);
+            func_00237408(eye, target, ofs);
+        } else {
+            int no;
+            int count = actor->stepShadowCount();
+            if (count >= 0 && count < 60) {
+                if (count < 30) {
+                    fade = (float)(30 - count) / 30.0f;
+                    no = actor->m_shadow_light_old;
+                } else {
+                    fade = (float)(count - 30) / 30.0f;
+                    no = actor->m_shadow_light;
+                }
+            } else {
+                DogVector pos = actor->m_pos;
+                int near = ((DogLightPool *)scene->m_light_pool)->getNearestPoint(actor->getLightID(), &pos.m_x);
+                if (near < 0) return;
+                int now = actor->m_shadow_light;
+                if (near != now) {
+                    no = now;
+                    actor->m_shadow_light = near;
+                    actor->m_shadow_light_old = no;
+                    actor->m_shadow_count = 0;
+                    if (count < 0) {
+                        actor->m_shadow_count = 60;
+                    }
+                } else {
+                    no = near;
+                }
+            }
+            if (no < 0) return;
+            const DogLightPoint *plight = ((DogLightPool *)scene->m_light_pool)->getPoint(no);
+            ((plight) ? (void)0 : ror_assert(D_002EDFD0, 0x447, "plight"));
+            func_002372D0(eye, plight->m_pos);
+            actor->transform();
+            func_002373A8(tmp, actor->m_mat, center);
+            func_00237408(target, tmp, &actor->m_offsetPos.m_x);
+            target[3] = 1.0f;
+            func_00237408(dir, target, eye);
+            dist = sqrtf(func_00237580(dir, dir));
+            if (dist < radius * 3.0f) {
+                float ofs[4];
+                func_00237360(ofs, dir, radius * 3.0f / dist);
+                func_00237408(eye, target, ofs);
+                if (eye[1] > 0.0f) eye[1] = 0.0f;
+                dist = radius * 3.0f;
+            }
+        }
+        func_00237BA0(mat, eye, dir, D_00298CF0);
+        float s = radius / dist;
+        float t = s / sqrtf(1.0f - s * s);
+        MagSceneQuad298C78 *q = &D_00298CB0;
+        float w = q->m_w;
+        ShadowMat proj;
+        {
+            ShadowMat projInit = {{ {1.0f, 0.0f, 0.0f, 0.0f}, {0.0f, 1.0f, 0.0f, 0.0f}, {t, t, t + t, 0.0f}, {0.0f, 0.0f, 0.0f, 1.0f} }};
+            proj = projInit;
+        }
+        q->m_x0 = q->m_x1 = -t * w;
+        q->m_y0 = q->m_y1 = t * w;
+        func_00223240(renderStage, func_0021B148(theDraw, &light));
+        func_00223260(renderStage, func_00226C58(theDraw, q, mat));
+        actor->vfunc20(renderStage);
+        func_002377D0(theOut, proj.m_m, mat);
+        if (scene->m_shadow_type == 1) {
+            ShadowVec col = { 0.0f, 0.0f, 0.0f, scene->m_opt_shadow_blackness * scene->m_unk2A9CC };
+            func_002372D0(scene->m_shadow_as_direct.m_dir, ((DogLightDirect *)scene->m_shadow_light)->m_dir);
+            func_002372E0(scene->m_shadow_as_direct.m_color, &col.m_x);
+        } else {
+            ShadowVec col = { 0.0f, 0.0f, 0.0f, 1000000.0f / dist * scene->m_opt_shadow_blackness * fade * scene->m_unk2A9CC };
+            func_002372D0(scene->m_shadow_as_spot.m_pos, eye);
+            func_002372D0(scene->m_shadow_as_spot.m_dir, dir);
+            func_002372E0(scene->m_shadow_as_spot.m_color, &col.m_x);
+            if (t > 0.7f) t = 0.7f;
+            scene->m_shadow_as_spot.m_angle[1] = t;
+            float in = t - 0.1f;
+            if (in < 0.0f) in = 0.0f;
+            scene->m_shadow_as_spot.m_angle[0] = in;
+        }
+    }
+}
 
 INCLUDE_RODATA("asm/nonmatchings/mag/magscenerender", D_002EE0B8);
 
@@ -297,7 +457,7 @@ extern "C" void func_0013AB30(MagScene *scene, int theChara, int theCount, I3dDr
     ((theChara >= 0 && theChara < 128) ? (void)0 : ror_assert(D_002EDFD0, 0x592, "theChara >= 0 && theChara < 128"));
     ((theCount >= 0 && theCount < 10) ? (void)0 : ror_assert(D_002EDFD0, 0x593, D_002EE020));
     if (theChara >= 0) {
-        func_00139B4C(scene, theCount, arg3, scene->getActor(theChara), &scene->m_fogBlock);
+        func_00139B4C(scene, theCount, arg3, scene->getActor(theChara), (float (*)[4])&scene->m_fogBlock);
         I3dRenderStage *renderstage = func_0021F7E0(arg3, (float)theCount * 10.0f + 705.0f);
         ((renderstage != 0) ? (void)0 : ror_assert(D_002EDFD0, 0x5A2, "renderstage != __null"));
         func_00139590(renderstage, arg4, arg5);
