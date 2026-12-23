@@ -900,83 +900,56 @@ INCLUDE_RODATA("asm/nonmatchings/unk/FshMain", D_002F0B88);
 
 INCLUDE_RODATA("asm/nonmatchings/unk/FshMain", D_002F0BA0);
 
-// NON_MATCHING: 12/173 differ, 1 reloc differs, 11 edits
-#ifdef NON_MATCHING
 #include "sdk/math.h"
 #include "unk/00106658.h"
 extern "C" void func_001442CC(void *);
 
-static inline int FshCheckHit(const float *pos, const UtlVector &target, unsigned int oid)
+extern "C" int func_00157230(FshOutAtk *self, int theUseMat, void *theTarget)
 {
-    return func_00169A98(pos, &target.x, func_001D4A3C(&D_007812C0, oid, 0) + 10.0f);
-}
-
-extern "C" int func_00157230(FshOutAtk *self, int arg1, void *arg2)
-{
-    const char *nodeName = "Bip01 Spine1";
     float rot[4];
     float pos[4];
     float selfPos[4];
-    UtlVector pos2;
+    float target[4];
     float mat[4][4];
-    int hit1;
-    int hit2;
     int i;
-    register GamMan *game PS2_REG("$23") = &D_007812C0;
-    int idx = func_001CBE38(game, (unsigned int)arg2);
+    float dist;
+    float *targetPos = target;
+    const char *nodeName = "Bip01 Spine1";
+    GamMan *game = &D_007812C0;
+    int no = func_001CBE38(game, (unsigned int)theTarget);
     MagScene *scene = &D_006FBD80;
-    DogActor *targetActor = &scene->m_actor[idx];
-    int node = targetActor->getNodeIndexByName(nodeName);
-
-    hit1 = 0;
-    i = 0;
-    targetActor->vfunc17(mat, node);
-    register float coord PS2_REG("$f0") = mat[3][0];
-    pos2.x = coord;
-    register unsigned int id PS2_REG("$5") = self->m_id;
-    pos2.z = mat[3][2];
-    coord = mat[3][1];
-    pos2.y = coord;
-    rot[1] = scene->m_actor[func_001CBE38(game, id)].func_0010A650();
+    DogActor *actor = &scene->m_actor[no];
+    int node = actor->getNodeIndexByName(nodeName);
+    int hit1 = 0;
+    actor->vfunc17(mat, node);
+    targetPos[0] = mat[3][0];
+    targetPos[1] = mat[3][1];
+    targetPos[2] = mat[3][2];
+    rot[1] = scene->m_actor[func_001CBE38(game, self->m_id)].func_0010A650();
     func_00166B74(self, selfPos);
-    do {
-        register float step PS2_REG("$f0") = (float)i++;
-        register float angle PS2_REG("$f12") = rot[1];
-        step *= 20.0f;
-        float dist = step + -30.0f;
-        float sn = sinf(angle);
-        float x = selfPos[0];
-        float y = selfPos[1];
-        float dx = sn * dist;
-        pos[1] = y + 0.0f;
-        pos[0] = x + dx;
+    for (i = 0; i < 4; i++) {
+        float step = i * 20.0f;
+        dist = step + -30.0f;
+        pos[0] = selfPos[0] + sinf(rot[1]) * dist;
+        pos[1] = selfPos[1] + 0.0f;
         pos[2] = selfPos[2] + cosf(rot[1]) * dist;
-        hit1 |= FshCheckHit(pos, pos2, (unsigned int)arg2);
-    } while (i < 4);
-    hit2 = 0;
-    if (arg1 == 1) {
+        float range = func_001D4A3C(&D_007812C0, (unsigned int)theTarget, 0) + 10.0f;
+        hit1 |= func_00169A98(pos, targetPos, range);
+    }
+    int hit2 = 0;
+    if (theUseMat == 1) {
         func_001442CC(mat);
-        i = 0;
-        do {
-            register float step PS2_REG("$f0") = (float)i++;
-            register float angle PS2_REG("$f12") = rot[1];
-            step *= 20.0f;
-            float dist = step + -30.0f;
-            float sn = sinf(angle);
-            float x = selfPos[0];
-            float y = selfPos[1];
-            float dx = sn * dist;
-            pos[1] = y + 0.0f;
-            pos[0] = x + dx;
+        for (i = 0; i < 4; i++) {
+            float step = i * 20.0f;
+            dist = step + -30.0f;
+            pos[0] = selfPos[0] + sinf(rot[1]) * dist;
+            pos[1] = selfPos[1] + 0.0f;
             pos[2] = selfPos[2] + cosf(rot[1]) * dist;
             hit2 |= func_00169A98(pos, mat[0], mat[0][3] + 10.0f);
-        } while (i < 4);
+        }
     }
     return (hit1 | hit2) != 0;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/unk/FshMain", func_00157230);
-#endif
 
 void FshOutWait::enter()
 {
@@ -998,8 +971,6 @@ void FshOutWalk::enter()
     self->m_step = 0;
 }
 
-// NON_MATCHING: 96/161 differ, 14 relocs differ (size 0x284, game 0x294), 23 edits
-#ifdef NON_MATCHING
 extern "C" void func_001577F8(FshOutWalk *, int);
 
 extern "C" int FshOutWalk__vfunc_03(FshOutWalk *self)
@@ -1021,10 +992,15 @@ extern "C" int FshOutWalk__vfunc_03(FshOutWalk *self)
             target[2] = pos[2] + (float)rz;
         }
         target[1] = func_001D7DE4(&D_007812C0, pos);
-        if (func_0016976C(pos, target) != 0 &&
-            (func_00166B74(self, selfPos),
-             ABS_F(selfPos[0] - target[0]) > 100.0f &&
-             ABS_F(selfPos[2] - target[2]) > 100.0f)) {
+        int ok;
+        if (func_0016976C(pos, target) != 0) {
+            func_00166B74(self, selfPos);
+            ok = (ABS_F(selfPos[0] - target[0]) > 100.0f &&
+             ABS_F(selfPos[2] - target[2]) > 100.0f) ? 1 : 0;
+        } else {
+            ok = 0;
+        }
+        if (ok) {
             func_001670DC(self, target, 0.0f);
             func_001577F8(self, 1);
         } else {
@@ -1058,9 +1034,6 @@ extern "C" int FshOutWalk__vfunc_03(FshOutWalk *self)
     }
     return -1;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/unk/FshMain", FshOutWalk__vfunc_03);
-#endif
 
 void FshOutWalk::exit()
 {

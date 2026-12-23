@@ -112,7 +112,7 @@ extern "C" int func_001442A4()
     return func_0012A6CC(getBwnCtrl());
 }
 
-extern "C" void func_001442CC(void) {
+extern "C" void func_001442CC(void *) {
 }
 
 extern "C" int func_001442D4()
