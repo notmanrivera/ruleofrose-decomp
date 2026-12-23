@@ -377,36 +377,27 @@ extern "C" int func_0017FA5C(SndMan *arg0, int arg1, int arg2)
     }
 }
 
-// NON_MATCHING: 10/12 differ (size 0x30, game 0x34), 3 edits
-#ifdef NON_MATCHING
 extern "C" void func_0017FA90(SndMan *arg0, int arg1)
 {
-    unsigned int mask = 1 << arg1;
+    int low = 1 << arg1;
+    int high = 1 << (arg1 - 0x20);
     if (arg1 < 0x20) {
-        register unsigned int m PS2_REG("$5") = mask;
-        arg0->m_unk24[0] |= m;
+        arg0->m_unk24[0] |= low;
     } else {
-        arg0->m_unk24[1] |= mask;
+        arg0->m_unk24[1] |= high;
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/snd/sndman", func_0017FA90);
-#endif
 
-// NON_MATCHING: 11/14 differ (size 0x38, game 0x3C), 4 edits
+// NON_MATCHING: 7 edits: the copy of arg0 ($6) must be scheduled before the slti, which then takes $4
 #ifdef NON_MATCHING
 extern "C" void func_0017FAC4(SndMan *arg0, int arg1)
 {
-    register SndMan *s PS2_REG("$6") = arg0;
-    unsigned int bit = 1 << arg1;
-    register int cond PS2_REG("$4") = (arg1 < 0x20);
-    unsigned int mask = ~bit;
-    if (cond) {
-        register unsigned int m PS2_REG("$5") = mask;
-        s->m_unk24[0] &= m;
+    int low = 1 << arg1;
+    int high = 1 << (arg1 - 0x20);
+    if (arg1 < 0x20) {
+        arg0->m_unk24[0] &= ~low;
     } else {
-        register unsigned int m2 PS2_REG("$3") = mask;
-        s->m_unk24[1] &= m2;
+        arg0->m_unk24[1] &= ~high;
     }
 }
 #else

@@ -63,7 +63,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "tools"))
 
 TEXT_START = 0x00100000
-GAME_END = 0x00218500           # first SDK object (split_files.py's game_end)
+GAME_END = 0x002184C0           # first SDK object (split_files.py's game_end)
 TEXT_END = 0x00280E88
 RODATA = (0x002E5300, 0x00307F70)
 

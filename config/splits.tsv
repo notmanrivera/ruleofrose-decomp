@@ -146,7 +146,7 @@ text	rodata	data	bss	file	confidence
 00216690	00301AA0	-	-	unk/00216690	likely
 00216728	00301AC0	-	-	debug/naga_debug	certain
 00216828	00301B00	002DB2A0	007B4E08	unk/EventTestTask	manual
-00218500	00301E78	002DB330	-	mw/i3d	manual
+002184C0	00301E78	002DB330	-	mw/i3d	manual
 00237D00	00303CB0	-	-	rx/rxsnd	manual
 00237DD0	-	002DB638	007B5AC0	rx/sndsys	manual
 00238538	00303CE8	002DB95C	007B6B00	rx/sndiop	manual

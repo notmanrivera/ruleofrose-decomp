@@ -24,7 +24,6 @@ extern void func_00237408(I3dVector, const I3dVector, const I3dVector);
 extern const unsigned char D_00301E78[32][2];
 extern const unsigned char D_00301EB8[128];
 extern const unsigned char D_00301F38[128];
-extern void func_002184C0(unsigned char *, unsigned int, unsigned int);
 extern const int D_00302A68[16];
 extern const unsigned char D_00302AA8[16];
 extern const float D_00302AB8[5];
@@ -209,6 +208,16 @@ extern int func_00228970(I3dTextureCache *);
 extern int func_00223D18(I3dPacketState *, void *);
 extern int func_00223C78(I3dPacketState *, void *);
 void *func_00219D10(I3dClut *, void *, int);
+
+// Writes a 4-bit texel of a packed picture (I3D_I3C): two per byte, low half first.
+void func_002184C0(unsigned char *dst, unsigned int idx, unsigned int val)
+{
+    if ((idx & 1) == 0) {
+        dst[idx >> 1] = (dst[idx >> 1] & 0xF0) | (val & 0xF);
+    } else {
+        dst[idx >> 1] = (dst[idx >> 1] & 0xF) | ((val & 0xF) << 4);
+    }
+}
 
 unsigned int func_00218500(const unsigned char *theData, unsigned int theIndex)
 {

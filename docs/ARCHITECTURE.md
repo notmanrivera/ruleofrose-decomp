@@ -62,10 +62,10 @@ refer to it.
 
 The executable (`SLUS_214.48`) has three layers, in link order:
 
-- **Game code**, 0x100258 to 0x218500: C++ written by the developer,
+- **Game code**, 0x100258 to 0x2184C0: C++ written by the developer,
   built with ee-gcc 2.96 `-Os`. This is what `src/` decompiles. **[M]**
   (`config/splits.tsv`)
-- **Middleware**: `mw/i3d` (0x218500 to 0x237D00), SCE Japan's "i3d
+- **Middleware**: `mw/i3d` (0x2184C0 to 0x237D00), SCE Japan's "i3d
   package", a C graphics library built with another compiler; then the RX
   library in 25 files (`rx/`, 0x237D00 to 0x24B490): sound, files, threads,
   GS vsync. **[M]** for the boundaries and the RX file names
@@ -161,8 +161,8 @@ the addresses; the `unk/` file names are ours.
 | `unk/002043DC` | 0x2043DC-0x204BF8 | `main` and the main loop |
 | `system/` | 0x204BF8-0x20D624 | loading screen, then the script natives (see [section 11](#11-event-scripts-the-sequence-virtual-machine)) |
 | `sequence/`, `unk/0020ED9C` | 0x20D624-0x2155F4 | more natives, the script VM |
-| `unk/002155F4`, `unk/00215A30` (`ror_assert`), `debug/`, `unk/00216690`, `unk/EventTestTask` | 0x2155F4-0x218500 | asserts and debug helpers |
-| `mw/` | 0x218500-0x237D00 | the i3d library (C, other compiler) |
+| `unk/002155F4`, `unk/00215A30` (`ror_assert`), `debug/`, `unk/00216690`, `unk/EventTestTask` | 0x2155F4-0x2184C0 | asserts and debug helpers |
+| `mw/` | 0x2184C0-0x237D00 | the i3d library (C, other compiler) |
 
 Two things to know about this table. The order is the link order, which
 follows the original makefile, so neighbours are usually related **[I]**.
@@ -1034,7 +1034,7 @@ flowchart TD
 
 ## 17. The i3d graphics library
 
-`mw/i3d` (0x218500 to 0x237D00) is SCE Japan's "i3d package", version
+`mw/i3d` (0x2184C0 to 0x237D00) is SCE Japan's "i3d package", version
 `050121-stable-050826`, a C library built with a different compiler (ee-gcc
 3.2 `-O2`). The only other game where it is confirmed is Ape Escape 3
 (version `050121`; of our 464 i3d functions, 336 are
