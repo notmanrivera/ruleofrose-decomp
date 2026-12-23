@@ -6,8 +6,8 @@ to the game's bytes; `src/sdk/libc/*.cpp` and `src/sdk/libm/*.cpp` only
 `#include` them.
 
 - Source: `newlib-1.10.0.tar.gz` (sourceware.org/newlib), except
-  `libm/math/ef_asin.c`, `libc/string/strrchr.c` and `libc/stdlib/strtod.c`,
-  which are 1.9.0's.
+  `libm/math/ef_asin.c`, `libc/string/strrchr.c`, `libc/stdlib/strtod.c`
+  and `libc/stdio/vsprintf.c`, which are 1.9.0's.
 - `gcc/` is ours: the few compiler headers (`stdarg.h`, `stddef.h`,
   `limits.h`, `float.h`) the sources ask for.
 - Licence: `COPYING.NEWLIB` and the notice at the top of each file (BSD,

@@ -349,6 +349,7 @@ text	rodata	data	bss	file	confidence
 0027AA08	00307AC0	-	-	sdk/libc/strtod	manual
 0027B970	-	-	-	sdk/libc/strtol	manual
 0027BBD8	00307B90	-	-	sdk/libc/vfprintf	manual
+0027D660	-	-	-	sdk/libc/vsprintf	manual
 0027D710	-	-	-	sdk/libc/writer	manual
 0027D770	-	-	-	sdk/libc/wsetup	manual
 0027D880	-	-	-	sdk/libc/closer	manual
