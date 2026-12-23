@@ -54,43 +54,208 @@ TskDamage::TskDamage(int theOid, void *theArg1, int *theArg2, int theArg3)
     func_001F9E58(this, theOid, theArg1, theArg2, theArg3);
 }
 
-INCLUDE_RODATA("asm/nonmatchings/unk/TskDamage", D_002FEB60);
+int emyPlaySound(unsigned int, int);
+extern "C" float func_0010A650__8DogActor(void *);
+extern "C" void func_001DA228(ACHRstat *, int, void *);
+extern "C" int func_001330F4(MagScene *, int);
+extern "C" int func_001FA768(TskDamage *task, unsigned int kind, int *part);
+extern "C" void func_001FA9C4(TskDamage *self);
+// Sets a damage task up: theOid is hit by theArg1 (an oid) with theArg2
+// (power, weapon, enemy type). Takes the life, picks the reaction by the
+// enemy's type and plays its cry.
+extern "C" void func_001F9E58(TskDamage *self, int theOid, void *theArg1, int *theArg2, int theArg3)
+{
+    self->m_unk4C = theArg3;
+    self->m_oid = theOid;
+    self->m_flags = 0;
+    self->m_unk1C = 0;
+    self->m_damage = 0;
+    self->m_obj = 0;
+    self->m_obj = D_007812C0.getACHRstat((unsigned int)theOid);
+    self->m_chrID = self->m_obj->m_chrID;
+    self->m_power = theArg2[0];
+    self->m_unk24 = func_001330F4(D_006E9840.getScene(), self->m_chrID);
+    func_001DA228(self->m_obj, 0x1B, &self->m_unk48);
+    self->m_unk4A = func_00163D90(&D_007B2140, self->m_oid);
+    int rate = self->m_unk48 * 100 / self->m_unk4A;
+    if (D_007B205C->m_unk5CC != 0) theArg3 = 0;
+    switch (theArg3) {
+    case 0:
+        self->m_unk40 = 2;
+        break;
+    case 1:
+        self->m_unk40 = 2;
+        break;
+    case 2:
+    default:
+        self->m_unk40 = 1;
+        break;
+    }
 
-INCLUDE_RODATA("asm/nonmatchings/unk/TskDamage", D_002FEB68);
+    float rot[4];
+    int part;
+    float from[4];
+    float pos[4];
+    rot[1] = func_0010A650__8DogActor(D_006FBD80.getActor(self->m_chrID));
+    part = 0;
+    func_001D05F4(&D_007812C0, (unsigned int)theArg1, from);
+    func_001D890C(self->m_obj, pos);
+    float ang = func_0026CB00(pos[0] - from[0], pos[2] - from[2]);
+    if (ABS(wrapPi(rot[1] - ang)) < 3.14159265358979323846 / 2) {
+        part = 1;
+        func_00163C50(&D_007B2140, self->m_oid);
+    } else {
+        func_00163C24(&D_007B2140, self->m_oid);
+    }
+    self->m_damage = func_001FA768(self, theArg2[2], &part);
+    if (self->m_damage == 0) {
+        if (self->m_unk40 == 2) {
+            func_00163624(&D_007B2140, self->m_oid, 4);
+            self->m_damage = part ? 10 : 0;
+        } else {
+            func_00163624(&D_007B2140, self->m_oid, 8);
+            self->m_damage = part ? 30 : 20;
+        }
+    }
+    if (!(self->m_obj->m_flg & 0xC00)) {
+        if (self->m_unk48 > self->m_power) {
+            self->m_unk48 -= self->m_power;
+            func_001D1D5C(&D_007812C0, (unsigned int)self->m_oid, 0x1B, &self->m_unk48);
+        } else {
+            func_001FA9C4(self);
+        }
+    }
+    func_00163624(&D_007B2140, self->m_oid, 1);
+    if (theArg2[1] == 6) {
+        func_00163624(&D_007B2140, self->m_oid, 0x10);
+    }
+    self->m_unk28 = self->m_unk24;
+    self->m_flags |= 4;
+    self->m_obj->m_flg |= 0x400;
+    self->m_obj->m_flg |= 0x200;
+    switch (theArg2[2]) {
+    case 0:
+        self->m_func = &TskDamage::execType0;
+        break;
+    case 1:
+        self->m_func = &TskDamage::execType1;
+        break;
+    case 7:
+        if (func_00163F1C(&D_007B2140, self->m_oid)) {
+            self->m_flags |= 8;
+            self->m_flags ^= 4;
+        }
+        self->m_func = &TskDamage::execType7;
+        break;
+    case 9:
+        self->m_func = &TskDamage::execType9;
+        break;
+    case 10:
+        self->m_func = &TskDamage::execType10;
+        break;
+    case 2:
+        self->m_func = &TskDamage::execType2;
+        break;
+    case 5:
+        self->m_func = &TskDamage::execType5;
+        break;
+    case 6:
+        self->m_func = &TskDamage::execType6;
+        break;
+    case 8:
+        self->m_func = &TskDamage::execType8;
+        break;
+    case 3:
+    case 4:
+        break;
+    }
 
-INCLUDE_RODATA("asm/nonmatchings/unk/TskDamage", D_002FEB70);
-
-INCLUDE_RODATA("asm/nonmatchings/unk/TskDamage", D_002FEB78);
-
-INCLUDE_RODATA("asm/nonmatchings/unk/TskDamage", D_002FEB80);
-
-INCLUDE_RODATA("asm/nonmatchings/unk/TskDamage", D_002FEB88);
-
-INCLUDE_RODATA("asm/nonmatchings/unk/TskDamage", D_002FEB90);
-
-INCLUDE_RODATA("asm/nonmatchings/unk/TskDamage", D_002FEB98);
-
-INCLUDE_RODATA("asm/nonmatchings/unk/TskDamage", D_002FEBA0);
-
-INCLUDE_RODATA("asm/nonmatchings/unk/TskDamage", D_002FEBA8);
-
-INCLUDE_RODATA("asm/nonmatchings/unk/TskDamage", D_002FEBB0);
-
-INCLUDE_RODATA("asm/nonmatchings/unk/TskDamage", D_002FEBB8);
-
-INCLUDE_RODATA("asm/nonmatchings/unk/TskDamage", D_002FEBC0);
-
-INCLUDE_RODATA("asm/nonmatchings/unk/TskDamage", D_002FEBC8);
-
-INCLUDE_RODATA("asm/nonmatchings/unk/TskDamage", D_002FEBD0);
-
-INCLUDE_RODATA("asm/nonmatchings/unk/TskDamage", D_002FEBD8);
-
-INCLUDE_RODATA("asm/nonmatchings/unk/TskDamage", D_002FEBE0);
-
-INCLUDE_RODATA("asm/nonmatchings/unk/TskDamage", D_002FEBE8);
-
-INCLUDE_ASM("asm/nonmatchings/unk/TskDamage", func_001F9E58);
+    int snd = 6;
+    switch (theArg2[2]) {
+    case 0:
+    case 1:
+    case 5:
+    case 6:
+        if (self->m_flags & 0x100) {
+            snd = 0xA;
+        } else if (self->m_unk40 == 2) {
+            snd = func_0010423C(0, 99) < 50 ? 6 : 7;
+        } else {
+            snd = 8;
+        }
+        break;
+    case 7:
+        if (self->m_flags & 0x100) {
+            snd = 0x29;
+        } else {
+            int r = func_0010423C(0, 100);
+            switch (theArg2[1]) {
+            case 3:
+            case 4:
+            case 7:
+                snd = r < 50 ? 0x2E : 0x2F;
+                break;
+            case 5:
+                snd = r < 50 ? 0x30 : 0x31;
+                break;
+            case 6:
+                snd = 0x23;
+                break;
+            case 8:
+            case 9:
+            case 10:
+            case 11:
+            case 12:
+                snd = 0x32;
+                break;
+            default:
+                snd = 0x16;
+                break;
+            }
+        }
+        break;
+    case 9:
+        snd = 0x3A;
+        break;
+    case 10:
+        if (self->m_flags & 0x100) {
+            snd = 0x5E;
+        } else {
+            func_0010423C(0, 100);
+            switch (theArg2[1]) {
+            case 3:
+            case 4:
+            case 7:
+                snd = 0x5B;
+                break;
+            case 5:
+                snd = 0x5C;
+                break;
+            case 6:
+                snd = 0x5D;
+                break;
+            case 8:
+            case 9:
+            case 10:
+            case 11:
+            case 12:
+                snd = 0x52;
+                break;
+            default:
+                snd = 0x57;
+                break;
+            }
+        }
+        break;
+    case 2:
+    case 3:
+    case 4:
+    case 8:
+        snd = 6;
+        break;
+    }
+    emyPlaySound(self->m_oid, snd);
+}
 
 extern "C" void func_001FA5BC(int arg0, void *arg1, int *arg2, int arg3)
 {
@@ -458,7 +623,6 @@ applyDamage:
 INCLUDE_ASM("asm/nonmatchings/unk/TskDamage", func_001FAE14);
 #endif
 
-// NON_MATCHING: 195/338 differ, 25 relocs differ (size 0x548, game 0x550), 71 edits
 extern "C" void func_001FB084(unsigned int theAttacker, int theHit)
 {
     unsigned short hp;
