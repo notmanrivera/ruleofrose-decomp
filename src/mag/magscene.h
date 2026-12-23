@@ -99,7 +99,8 @@ STATIC_ASSERT(sizeof(MagUnk29890) == 0x520, MagUnk29890_size);
 // One complete map entry. The legacy m_map_data view starts at m_model2.
 struct MagCamPathData;
 struct MagSceneMapModels {
-    unsigned char m_unk00[0x10];
+    void *m_data;                   // +0x000: the pack, when the map owns its copy
+    unsigned char m_unk04[0xC];
     DogModel m_model0;
     DogModel m_model1;
     DogModel m_model2;
@@ -107,7 +108,8 @@ struct MagSceneMapModels {
     int m_unk4F4;                   // +0x4F4
     int m_path_num;                 // +0x4F8
     MagCamPathData **m_path;        // +0x4FC
-    unsigned char m_unk500[0x20];
+    int *m_lights;                  // +0x500: the pack's "_l.bin" (func_0013F658 reads it)
+    unsigned char m_unk504[0x1C];
 };
 STATIC_ASSERT(sizeof(MagSceneMapModels) == 0x520, MagSceneMapModels_size);
 
@@ -528,7 +530,7 @@ public:
     void func_0013604C();
     // Builds a model from the loaded pack theData as number theNo (9999: the
     // next free one; mag/magscene2.cpp) and returns its number.
-    int func_001377F0(I3dDraw *theDraw, int theNo, int theData, int theC);
+    int func_001377F0(I3dDraw *theDraw, int theNo, int theData, int theCopy);
     int func_00138BC4(I3dDraw *theDraw, int theA, int theB, const char *thePack);
     int func_00138ED0(I3dDraw *theDraw, int theA, const char *thePack);
     void func_001390D4(int theA, int theB, int theC);

@@ -310,7 +310,7 @@ public:
     const char *getNodeName(int i) { ASSERT(m_i3r_root); ASSERT(i>=0); return func_0022B388(m_i3r_root, i); }
     void copyClipSphere(float *c, float *r) { ASSERT(c); ASSERT(r); func_0021A828(m_i3r_root, c, r); }
 
-
+    int setMapEntity(tag_I3rStqMapEntity_s *p) { ASSERT(m_i3r_root); ASSERT(p); return func_0021A938(m_i3r_root, p); }
 
 
 

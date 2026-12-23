@@ -2,8 +2,6 @@
 #include "include_asm.h"
 extern const char D_002EDD80[];
 extern const char D_002EDF50[];
-#undef ASSERT_FILE
-#define ASSERT_FILE D_002EDC58
 extern const char D_002EDC58[];
 extern const char D_002EDF08[];
 extern const char D_002EDED0[];
@@ -12,6 +10,8 @@ extern const char D_002EDED0[];
 #include "bed/bedmemory.h"
 #include "utl/filereader.h"
 #include "sdk/string.h"
+#undef ASSERT_FILE
+#define ASSERT_FILE D_002EDC58
 extern const char D_002EDDA8[];
 static inline int pfhGetNumFile(const BedPfh *pfh)
 {
@@ -493,7 +493,183 @@ INCLUDE_RODATA("asm/nonmatchings/mag/magscene2", D_002EDD78);
 
 INCLUDE_RODATA("asm/nonmatchings/mag/magscene2", D_002EDD80);
 
+// Loads a map's pack into a free entry of the map array: models, collision,
+// camera paths ("_c.bin"), "mapparam.bbb" (view distance, fog, sounds),
+// lights ("_l.bin") and "sector.sec". theCopy: keep a copy of theData.
+// NON_MATCHING: 2/733 differ: the last func_0021A828 call sets $a2 before
+// $a1. The game's scheduler sees &radius live after that call; nothing found
+// uses it there. MapView stands for the map array MagScene should have.
+#ifdef NON_MATCHING
+#include "mag/magscenecamera.h"
+extern "C" void func_00215BB4(float *);
+extern "C" void func_00131618(MagScene *, float);
+extern "C" void func_00143D7C(MagScene *, MagFogParam *, int);
+extern "C" int func_0017C1F4(SctMap *, SctMapHeader *, int);
+extern "C" void func_00140030(MagScene *, int, BedPfh *, I3dDraw *);
+void utlStrCopy(char *, int, const char *);
+void utlStrJoin(char *, int, const char *, const char *);
+struct MapView { char pad[0x29540]; MagSceneMapModels m_map[4]; };
+extern "C" int func_001377F0__8MagSceneP7I3dDrawiii(MagScene *self, I3dDraw *theDraw, int theNo, int theData, int theCopy)
+{
+    int i;
+    for (i = 0; i < 4; i++) {
+        if (((MapView *)self)->m_map[i].m_unk4F0 < 0) break;
+    }
+    MagSceneMapModels *map = self->getMap(i);
+    int no = i;
+    BedPfh pack((void *)theData);
+    void *p = (void *)theData;
+    if (theCopy) {
+        int size = pack.getSize();
+#line 424
+        p = D_006E9800.alloc(size, ASSERT_FILE, __LINE__, 0, 1);
+        ASSERT(p);
+        memcpy(p, (void *)theData, size);
+    }
+    BedPfh pfh(p);
+    void *top = pfh.getFileTop(0);
+    BedPfh models(top);
+    char name[0x100];
+    utlStrCopy(name, sizeof(name), pfh.getName(0));
+    for (int k = 0; k < 0x100; k++) {
+        if (name[k] == 0) break;
+        if (name[k] == '.') {
+            name[k] = 0;
+            break;
+        }
+    }
+    {
+        BedPfh model(top);
+        if (map->m_model0.DogModel::vfunc14(&self->m_tex_info, &model, self->m_unk022CC, 0) != 0) {
+#line 456
+            ASSERT(0);
+            return -5;
+        }
+    }
+    map->m_model0.setMatFlag();
+    {
+        float center[4];
+        float radius;
+        func_0021A828(map->m_model0.getI3rRootPtr(), center, &radius);
+        func_00215BB4(center);
+    }
+    if (models.getNumFile() >= 3) {
+        if (map->m_model1.DogModel::vfunc15(&self->m_tex_info, models.getFileTop(2), 0) != 0) {
+#line 497
+            ASSERT(0);
+            return -7;
+        }
+        int r = map->m_model1.setMapEntity((tag_I3rStqMapEntity_s *)&self->m_fogBlock);
+#line 505
+        ASSERT(r == I3D_OK);
+    }
+    {
+        float center[4];
+        float radius;
+        func_0021A828(map->m_model1.getI3rRootPtr(), center, &radius);
+        func_00215BB4(center);
+    }
+    ((MapView *)self)->m_map[no].m_unk4F0 = theNo;
+
+    char file[0x100];
+    utlStrJoin(file, sizeof(file), name, "_c.bin");
+    i = pfh.getIndex(file);
+    if (i >= 0) {
+        int *path = (int *)pfh.getFileTop(i);
+        int kind = path[0] >> 16;
+        map->m_path_num = path[0] & 0xFFFF;
+        map->m_path = (MagCamPathData **)(path + 1);
+        map->m_unk4F4 = (int)path;
+        for (int k = 0; k < map->m_path_num; k++) {
+            MagCamPathData *cam = (MagCamPathData *)((char *)path + path[k + 1]);
+            map->m_path[k] = cam;
+            cam->m_unk02 = kind;
+            cam->m_unk03 = 0;
+            cam->m_unk20 = cam->m_pos_num / 2;
+            cam->m_unk24 = 0;
+            cam->m_unk28 = 0.0f;
+            cam->m_unk2C = 0.0f;
+        }
+    }
+
+    self->m_unk2A9CC = 1.0f;
+    i = pfh.getIndex("mapparam.bbb");
+    if (i >= 0) {
+        int *param = (int *)pfh.getFileTop(i);
+        if (param[0] > 0 && param[0] <= 0xFFFF) {
+            func_00131618(self, (float)param[0]);
+            self->m_fogBlock.m_base.m_color[0] = (float)param[1] / 255.0f;
+            self->m_fogBlock.m_base.m_color[1] = (float)param[2] / 255.0f;
+            self->m_fogBlock.m_base.m_color[2] = (float)param[3] / 255.0f;
+            self->m_fogBlock.m_base.m_color[3] = 0.0f;
+            self->m_fogBlock.m_base.m_near = (float)param[4];
+            self->m_fogBlock.m_base.m_min = (float)param[5] / 100.0f;
+            self->m_fogBlock.m_base.m_far = (float)param[6];
+            self->m_fogBlock.m_base.m_max = (float)param[7] / 100.0f;
+            func_00143D7C(self, &self->m_fogBlock.m_base, 0);
+            self->m_unk2AA84 = 1;
+            if (pfh.getFileSize(i) > 0x20) {
+                self->m_defaultSndId = param[8];
+                self->m_unk85494 = param[9];
+                self->m_unk85498 = ((float *)param)[10];
+            }
+            self->m_unk2A9CC = (float)param[11] / 100.0f;
+            if (self->m_unk2A9CC == 0.0f) {
+                self->m_unk2A9CC = 1.0f;
+            } else if (self->m_unk2A9CC < 0.0f) {
+                self->m_unk2A9CC = 0.0f;
+            } else if (self->m_unk2A9CC > 1.0f) {
+                self->m_unk2A9CC = 1.0f;
+            }
+        }
+    }
+
+    utlStrJoin(file, sizeof(file), name, "_col.i3s.i3r");
+    i = pfh.getIndex(file);
+    if (i >= 0) {
+        void *a = pfh.getFileTop(i);
+        void *b = pfh.getFileTop(i + 1);
+        map->m_model2.DogModel::vfunc15(&self->m_tex_info, a, b);
+    }
+
+    utlStrJoin(file, sizeof(file), name, "_l.bin");
+    i = pfh.getIndex(file);
+    if (i >= 0 && pfh.getFileSize(i) > 0) {
+        map->m_lights = (int *)pfh.getFileTop(i);
+    } else {
+        map->m_lights = 0;
+    }
+
+    if (theDraw) {
+        self->m_tex_info.func_0011756C(theDraw);
+    }
+    if (theDraw) {
+        func_00140030(self, no, &pack, theDraw);
+    }
+
+    i = pack.getIndex("sector.sec");
+    if (i >= 0 && pack.getFileSize(i) > 0) {
+        i = func_0017C1F4(&self->m_sctMap, (SctMapHeader *)pack.getFileTop(i), theCopy != 0);
+#line 651
+        ASSERT(i != 0);
+    }
+    {
+        float center[4];
+        float radius;
+        func_0021A828(map->m_model2.getI3rRootPtr(), center, &radius);
+        func_00215BB4(center);
+    }
+    map->m_data = theCopy ? p : 0;
+    if (map->m_lights) {
+        self->func_0013F658(map->m_lights);
+    }
+    self->func_0013F8E4();
+    func_00135FA4(self);
+    return no;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/mag/magscene2", func_001377F0__8MagSceneP7I3dDrawiii);
+#endif
 
 INCLUDE_RODATA("asm/nonmatchings/mag/magscene2", D_002EDDA8);
 

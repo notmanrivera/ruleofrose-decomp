@@ -8,6 +8,7 @@
 struct tag_I3mPosture_s;
 struct tag_I3rRoot_s;
 struct tag_I3dTexInfo_s;
+struct tag_I3rStqMapEntity_s;
 
 // i3d's result codes (I3D_OK from DogModel's asserts).
 enum {
@@ -63,6 +64,7 @@ const char *func_0022B388(tag_I3rRoot_s *theRoot, int theNode);   // node name
 void func_0021A700(tag_I3rRoot_s *theRoot, void *theLocal);  // local matrices
 void func_0021A828(tag_I3rRoot_s *theRoot, float *theCenter, float *theRadius);  // clip sphere
 int func_0021A5B0(tag_I3rRoot_s *theRoot, const tag_I3dTexInfo_s *theTex, int theNum);  // assigns textures
+int func_0021A938(tag_I3rRoot_s *theRoot, tag_I3rStqMapEntity_s *theEntity);  // its shadow texture (matrix and layer)
 int func_0022B428(tag_I3rRoot_s *theRoot);               // number of textures
 const char *func_0022B438(tag_I3rRoot_s *theRoot, int theTex);   // texture name
 int func_002193F0(void *thePicture, void *theTM2, int, int);  // loads a TM2 picture
