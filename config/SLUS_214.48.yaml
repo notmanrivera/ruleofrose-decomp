@@ -1885,7 +1885,7 @@ segments:
       - [0x1D8FF4, data, task/tsk_bg_load] # .data (likely)
       - [0x1D8FF8, data, unk/002043DC] # .data (anchor)
       - [0x1D90A8, data, system/sysnowloading] # .data (likely)
-      - [0x1D9910, data, sequence/sequence] # .data (likely)
+      - [0x1D9910, .data, sequence/sequence] # .data (likely)
       - [0x1D9950, data, unk/0020ED9C] # .data (likely)
       - [0x1D9E08, data, unk/002155F4] # .data (anchor)
       - [0x1DB2A0, data, unk/EventTestTask] # .data (manual)
