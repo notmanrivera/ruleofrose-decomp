@@ -550,49 +550,48 @@ extern "C" float func_0013D8F8(MagScene *self, MagCamPathData *thePath, const Do
     return score;
 }
 
-// NON_MATCHING: 73/105 differ, 1 reloc differs (size 0x1A4, game 0x1B0), 44 edits
+// NON_MATCHING: 2 edits: which operand of the minimum is copied (game: 0 first, then movn)
 #ifdef NON_MATCHING
+// std::min by value
+static inline int minI(int a, int b)
+{
+    return b < a ? b : a;
+}
+static inline void subV(DogVector *a, const DogVector *b)
+{
+    a->m_x -= b->m_x;
+    a->m_y -= b->m_y;
+    a->m_z -= b->m_z;
+}
 extern "C" int func_0013DFE0(MagScene *arg0, MagCamPathData *arg1, const DogVector *arg2, float fparg0)
 {
     int n = arg1->m_pos_num;
     if (n < 2) {
         return 0;
     }
-    int start = 0;
-    if (fparg0 >= 0.0f) {
-        if (fparg0 <= 100.0f) {
-            return (int)(fparg0 * ((float)n - 1.0f) / 100.0f);
-        }
-    } else {
-        start = 0;
-    }
     DogVector *pos = arg1->getPos();
+    if (fparg0 >= 0.0f && fparg0 <= 100.0f) {
+        return (int)(fparg0 * ((float)n - 1.0f) / 100.0f);
+    }
     int max = n - 1;
-    int i = (max < start) ? max : start;
+    int i = minI(0, max);
     float bestDist = 1e8f;
     int best = 0;
-    if (i < max) {
-        DogVector *p = pos + i;
-        do {
-            DogVector v1;
-            v1.m_x = p->m_x;
-            DogVector v2;
-            v2 = *arg2;
-            v1.m_y = p->m_y;
-            v1.m_z = p->m_z;
-            p++;
-            v1.m_w = 0.0f;
-            v2.m_x -= v1.m_x;
-            v2.m_y -= v1.m_y;
-            v2.m_z -= v1.m_z;
-            v2.m_w = 0.0f;
-            float d = vecLength(&v2.m_x);
-            if (d < bestDist && d > 500.0f) {
-                bestDist = d;
-                best = i;
-            }
-            i++;
-        } while (i < max);
+    for (; i < max; i++) {
+        DogVector v1;
+        v1.m_x = pos[i].m_x;
+        v1.m_y = pos[i].m_y;
+        v1.m_z = pos[i].m_z;
+        v1.m_w = 0.0f;
+        DogVector v2;
+        v2 = *arg2;
+        subV(&v2, &v1);
+        v2.m_w = 0.0f;
+        float d = vecLength(&v2.m_x);
+        if (d < bestDist && d > 500.0f) {
+            bestDist = d;
+            best = i;
+        }
     }
     return best;
 }
