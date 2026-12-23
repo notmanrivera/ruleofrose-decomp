@@ -322,7 +322,7 @@ text	rodata	data	bss	file	confidence
 00278570	-	-	-	sdk/libc/findfp	manual
 00278810	-	-	-	sdk/libc/fwalk	manual
 002788A8	-	-	-	sdk/libc/malloc	manual
-00278948	-	002DF9F0	-	sdk/libc/mallocr	manual
+00278948	-	002DFCE8	-	sdk/libc/mallocr	manual
 002792C8	-	-	-	sdk/libc/memcmp	manual
 0027935C	-	-	-	sdk/libc/memcpy	manual
 0027940C	-	-	-	sdk/libc/memmove	manual

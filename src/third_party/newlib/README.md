@@ -30,6 +30,5 @@ the code: without it about 13 KB of double arithmetic (`dtoa`, `s_sin`,
 
 ## Not here
 
-Still asm, different from both releases: `mallocr` (`_malloc_r`),
-`vfprintf`. The `mem*` and `str*`
+Still asm, different from both releases: `vfprintf`. The `mem*` and `str*`
 functions with multimedia instructions are hand-written assembly.
