@@ -1,4 +1,5 @@
 #include "sysnowloading.h"
+#include "sdk/vu0copy.h"
 #include "include_asm.h"
 #include "bed/bedmemory.h"
 #include "dog/dogcamera.h"

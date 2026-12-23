@@ -1,4 +1,5 @@
 #include "game/gamman.h"
+#include "sdk/vu0copy.h"
 #include "game/gamtrg.h"
 #include "mag/magscene.h"
 #include "sdk/math.h"
@@ -1985,8 +1986,6 @@ extern "C" float func_001E6D54(GamSndPan *arg0)
     return ((func_00237580(mat[2], (const float *)vec) + 1.0f) * 0.5f * 0.7f) + 0.3f;
 }
 
-// NON_MATCHING: 10/165 differ, 10 edits
-#ifdef NON_MATCHING
 extern "C" void func_001E6E00(int mode, void *src, SND_PARAM *info, int *left, int *right, float)
 {
     const TskVec4 *source = (const TskVec4 *)src;
@@ -2010,14 +2009,9 @@ extern "C" void func_001E6E00(int mode, void *src, SND_PARAM *info, int *left, i
         direction->f[0] = dx; dir.f[1] = dy; dir.f[2] = dz;
     } else {
         const GamMan *game = &D_007812C0;
-        TskVec4 *tmp = &delta;
-        register const u_long128 *p1 PS2_REG("$2") = (const u_long128 *)game->m_pcPos;
-        register u_long128 copy1 PS2_REG("$6") = *p1;
-        *(u_long128 *)tmp = copy1;
+        vu0CopyVector(delta.f, game->m_pcPos);
         memcpy(&pos, &delta, sizeof(EffVec3));
-        const u_long128 *p2 = (const u_long128 *)game->m_pcRot;
-        register u_long128 copy2 PS2_REG("$6") = *p2;
-        *(u_long128 *)tmp = copy2;
+        vu0CopyVector(delta.f, game->m_pcRot);
         memcpy(&dir, &delta, sizeof(EffVec3));
     }
     func_00237408((float *)&delta, (const float *)source, (const float *)&pos);
@@ -2037,9 +2031,6 @@ extern "C" void func_001E6E00(int mode, void *src, SND_PARAM *info, int *left, i
     pan.m_angle = 1.0471976f;
     *right = (int)(volume * func_001E6D54(&pan));
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/gamsnd", func_001E6E00);
-#endif
 
 GamTaskMan::GamTaskMan()
 {

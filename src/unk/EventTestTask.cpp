@@ -1,4 +1,5 @@
 #include "include_asm.h"
+#include "sdk/vu0copy.h"
 #include "unk/EventTestTask.h"
 #include "sdk/math.h"
 #include "sdk/string.h"

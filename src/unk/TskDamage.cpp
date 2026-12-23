@@ -1,4 +1,5 @@
 #include "include_asm.h"
+#include "sdk/vu0copy.h"
 #include "unk/TskDamage.h"
 #include "game/gamman.h"
 #include "game/gamtrg.h"

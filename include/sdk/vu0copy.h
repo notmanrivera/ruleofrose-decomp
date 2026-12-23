@@ -11,7 +11,7 @@
 static inline void vu0CopyVector(float *dst, const float *src)
 {
 #ifdef TARGET_PS2
-    asm volatile("lq $6, 0(%1)\n\tsq $6, 0(%0)" : : "r"(dst), "r"(src) : "$6");
+    asm volatile("lq $6, 0(%1)\n\tsq $6, 0(%0)" : : "r"(dst), "r"(src) : "$6", "memory");
 #else
     float x = src[0], y = src[1], z = src[2], w = src[3];
     dst[0] = x;

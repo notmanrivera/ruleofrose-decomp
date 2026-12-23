@@ -1,4 +1,5 @@
 #include "ror.h"
+#include "sdk/vu0copy.h"
 #include "include_asm.h"
 #include "game/gamtrg.h"
 #include "game/gamman.h"
@@ -157,7 +158,7 @@ static inline int getActorNodeIndex(DogActor *theActor, const char *p)
     return func_0022B3D8(theActor->m_i3r_root, p);
 }
 extern "C" void func_001F688C();
-extern "C" void func_001D8F04(void *, float *);
+extern "C" void func_001D8F04(ObjStat *, float *);
 static inline GamItem *itemAt_8AE8(GamItem *base, int off)
 {
     return (GamItem *)((char *)base + off);

@@ -1,4 +1,5 @@
 #include "include_asm.h"
+#include "sdk/vu0copy.h"
 #include "m2c.h"
 #include "utl/utlbtl.h"
 #include "unk/0020ED9C.h"
@@ -20,6 +21,7 @@
 #include "unk/001D3B44.h"
 #include "unk/MagLifeWindowDebug.h"
 #include "unk/DisplayMessage.h"
+extern "C" int scePrintf(const char *, ...);
 extern "C" int func_001913C4(S2dBg *, int, const char *);
 extern "C" void func_0019143C(S2dBg *, int, int);
 extern "C" void func_00191478(S2dBg *, int, int);
@@ -374,9 +376,6 @@ extern "C" int func_001EAA38(TskMoveTypeGen *arg0)
     return 0;
 }
 
-// NON_MATCHING: 33/55 differ, 5 relocs differ (size 0xDC, game 0xE4), 16 edits
-#ifdef NON_MATCHING
-extern "C" int X_func_00260110(const char *, ...) asm("scePrintf");
 
 extern "C" int func_001EAB54(TskMoveTypeGen *arg0)
 {
@@ -390,21 +389,18 @@ extern "C" int func_001EAB54(TskMoveTypeGen *arg0)
         }
     }
     if (func_001D544C(&D_007812C0, arg0->m_oid, &out, 0) != 0) {
-        *(u_long128 *)temp_s1 = *(u_long128 *)&arg0->m_lastPos;
-        X_func_00260110(D_002FDBF0, out.m_oid);
+        vu0CopyVector(temp_s1, (const float *)&arg0->m_lastPos);
+        scePrintf(D_002FDBF0, out.m_oid);
         return 0;
     }
     sceVu0AddVector((float *)temp_s1, (float *)temp_s1, (const float *)&arg0->m_vel);
     if (func_001D8ADC(arg0->m_obj, (float *)temp_s1) != 0) {
         arg0->m_cnt--;
-        *(u_long128 *)&arg0->m_lastPos = *(u_long128 *)temp_s1;
+        vu0CopyVector((float *)&arg0->m_lastPos, temp_s1);
         return 0;
     }
     return func_001EAF00(arg0);
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/unk/TskMsgMan", func_001EAB54);
-#endif
 
 extern "C" int func_001EAC38(TskMoveTypeGen *arg0)
 {
@@ -661,7 +657,6 @@ void TskMoveTypeRound::term()
 // NON_MATCHING: 114/125 differ, 7 relocs differ (size 0x1F4, game 0x200), 27 edits
 #ifdef NON_MATCHING
 extern "C" void func_001D8A8C(ObjStat *, float *);
-extern "C" int scePrintf(const char *, ...);
 extern "C" int TskMoveTypeRound__vfunc_04(TskMoveTypeRound *arg0)
 {
     GamStatOut out;
@@ -1096,9 +1091,6 @@ extern "C" int func_001ECBE0(TskMoveSectaFindPath *arg0)
     return 0;
 }
 
-// NON_MATCHING: 39/60 differ, 5 relocs differ (size 0xF0, game 0xE8)
-#ifdef NON_MATCHING
-extern "C" int X_func_00260110(const char *fmt, ...) asm("scePrintf");
 extern "C" int func_001ECDD4(TskMoveSectaFindPath *arg0)
 {
 
@@ -1111,22 +1103,19 @@ extern "C" int func_001ECDD4(TskMoveSectaFindPath *arg0)
         }
     }
     if (func_001D544C(&D_007812C0, arg0->m_oid, &out, 0) != 0) {
-        *pos = arg0->m_prevPos;
-        X_func_00260110(D_002FDBF0, out.m_oid);
+        vu0CopyVector(pos->f, (const float *)&arg0->m_prevPos);
+        scePrintf(D_002FDBF0, out.m_oid);
         return 0;
     }
     sceVu0AddVector((float *)pos, (float *)pos, (const float *)&arg0->m_vel);
     if (func_001D8ADC((ObjStat *)arg0->m_obj, (float *)pos) != 0) {
         arg0->m_cnt--;
-        arg0->m_prevPos = *pos;
+        vu0CopyVector((float *)&arg0->m_prevPos, pos->f);
         return 0;
     }
     func_001ED1D0((TskMoveSectaFindPath *)arg0);
     return 0;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/unk/TskMsgMan", func_001ECDD4);
-#endif
 
 extern "C" int func_001ECEBC(TskMoveSectaFindPath *arg0)
 {
@@ -3530,7 +3519,6 @@ INCLUDE_RODATA("asm/nonmatchings/unk/TskMsgMan", D_002FE5E8);
 
 typedef MsgWin MnuMsgWin;
 extern "C" void func_0018330C(MnuMsgWin *);
-extern "C" int scePrintf(const char *, ...);
 extern "C" int func_001F4A24(TskMsgMan *arg0, const char *arg1, int arg2, GamMsgRect *arg3, int arg4, int arg5, int arg6)
 {
     int temp_a1;

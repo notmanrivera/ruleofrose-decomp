@@ -434,18 +434,20 @@ struct GamMapObj {
     unsigned char m_unk1D4[0x2C];       // -> 0x200
 };
 
-// One map's world-to-map scale: the table D_002FC748 (game/gamtrg.cpp,
-// mapBoundsR7), one per map, read by func_001DBB74 and func_001DBC5C:
-// map x = m_mapW * -x / m_worldW + m_mapX, map y = m_mapH * z / m_worldD + m_mapY.
-struct GamMapScale {
-    float m_worldW;                     // +0x00
-    float m_worldD;                     // +0x04
-    float m_mapW;                       // +0x08
-    float m_mapH;                       // +0x0C
-    float m_mapX;                       // +0x10
-    float m_mapY;                       // +0x14
+// The world-to-map scales: rows of MAPSCALE_NUM floats, one per map, read by
+// func_001DBB74 and func_001DBC5C:
+// map x = MAP_W * -x / WORLD_W + MAP_X, map y = MAP_H * z / WORLD_D + MAP_Y.
+// A flat array: only "[map * 6 + n]" indexes give the game's code.
+enum {
+    MAPSCALE_WORLD_W,
+    MAPSCALE_WORLD_D,
+    MAPSCALE_MAP_W,
+    MAPSCALE_MAP_H,
+    MAPSCALE_MAP_X,
+    MAPSCALE_MAP_Y,
+    MAPSCALE_NUM
 };
-STATIC_ASSERT(sizeof(GamMapScale) == 0x18, GamMapScale_size);
+extern const float D_002FC748[26];
 
 // A marker on the map menu's map: func_001DBDF0 fills two, kind 1 from the
 // player's position and yaw, kind 2 from func_00144418 / func_0014448C;
