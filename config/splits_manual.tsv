@@ -253,7 +253,8 @@ text	rodata	file	evidence
 00279720	-	sdk/libc/sbrkr	[low] no donor row; layout search: Suikoden libc.a(sbrkr.o) fn offsets+sizes match ours at this address for 1/1 fns (delta -0x10da68, same as neighbouring objects), sits in an exact-size hole
 00279778	-	sdk/libc/signal	[high] Suikoden Tactics MAIN.MAP libc.a(signal.o) .text 0x3871E0..0x3874C8 (8 fns): 4 of its fns match ours by suikot donor (_init_signal_r, _signal_r, _raise_r), same offset delta -0x10da68; layout (offset,size) agrees for 8/8 fns
 00279A60	-	sdk/libc/signalr	[medium] no donor row; layout search: Suikoden libc.a(signalr.o) fn offsets+sizes match ours at this address for 2/2 fns (delta -0x10da68, same as neighbouring objects), sits in an exact-size hole
-00279AD8	-	sdk/libc/sprintf	newlib source object (CVS snapshot of April 2001, src/third_party/newlib/README.md): compiled with the SDK's flags its functions give the game's bytes here; one source file per object in newlib's libm.a/libc.a
+00279AD8	-	sdk/libc/snprintf	newlib source object (CVS snapshot of April 2001, src/third_party/newlib/README.md): _snprintf_r and snprintf
+00279C10	-	sdk/libc/sprintf	newlib source object (CVS snapshot of April 2001, src/third_party/newlib/README.md): _sprintf_r and sprintf
 00279D28	-	sdk/libc/stdio	[high] Suikoden Tactics MAIN.MAP libc.a(stdio.o) .text 0x38C8F0..0x38CA5C (4 fns): 3 of its fns match ours by suikot donor (__sread, __swrite, __sseek), same offset delta -0x112bc8; layout (offset,size) agrees for 4/4 fns
 00279E98	-	sdk/libc/strcasecmp	newlib source object (CVS snapshot of April 2001, src/third_party/newlib/README.md): compiled with the SDK's flags its functions give the game's bytes here; one source file per object in newlib's libm.a/libc.a
 00279F70	-	sdk/libc/strchr	[high] Suikoden Tactics MAIN.MAP libc.a(strchr.o) .text 0x3E6748..0x3E68D8 (1 fns): 1 of its fns match ours by suikot donor (strchr), same offset delta -0x16c7d8; layout (offset,size) agrees for 1/1 fns

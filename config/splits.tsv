@@ -332,7 +332,8 @@ text	rodata	data	bss	file	confidence
 00279720	-	-	-	sdk/libc/sbrkr	manual
 00279778	-	-	-	sdk/libc/signal	manual
 00279A60	-	-	-	sdk/libc/signalr	manual
-00279AD8	-	-	-	sdk/libc/sprintf	manual
+00279AD8	-	-	-	sdk/libc/snprintf	manual
+00279C10	-	-	-	sdk/libc/sprintf	manual
 00279D28	-	-	-	sdk/libc/stdio	manual
 00279E98	-	-	-	sdk/libc/strcasecmp	manual
 00279F70	-	-	-	sdk/libc/strchr	manual
