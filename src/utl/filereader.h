@@ -19,7 +19,7 @@ struct FileReadReq {
     int m_size;                     // +0x1C: bytes, whole sectors
     int m_unk20;                    // +0x20: nonzero = close the file at the end
 
-    FileReadReq();                  // 0x001BE734
+    void init();                    // 0x001BE734: zero, m_unk00 = -1
 };
 
 class FileReader {

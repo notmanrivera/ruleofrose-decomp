@@ -1059,6 +1059,7 @@ extern "C" void func_001E4540(GamSndMan *arg0, char *arg1, int arg2) {
     arg0->m_filename[7] = '\0';
     snprintf(path, 0x40, "data/snd/xv/%s", name);
     FileReadReq req;
+    req.init();
     req.m_unk08 = 1;
     req.m_name = path;
     req.m_unk14 = 0;

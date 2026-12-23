@@ -268,10 +268,10 @@ extern "C" int func_001BE564(FileReader *self, int arg1)
     }
 }
 
-extern "C" void __11FileReadReq(FileReadReq *arg0)
+void FileReadReq::init()
 {
-    memset((void *)arg0, 0, 0x24);
-    arg0->m_unk00 = -1;
+    memset(this, 0, sizeof(FileReadReq));
+    m_unk00 = -1;
 }
 
 extern "C" int func_001BE768(const char *theName)

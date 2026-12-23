@@ -267,6 +267,7 @@ extern "C" int func_00187A28(McdMan *arg0)
     int attr = 2;
     arg0->m_pfhBuf = D_006E9800.alloc(arg0->m_pfhSize, D_002F7728, 0x119, 0, attr);
     FileReadReq req;
+    req.init();
     const char *name = D_0029993C;
     int rsize = arg0->m_pfhSize;
     void *rbuf = arg0->m_pfhBuf;

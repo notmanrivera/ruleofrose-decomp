@@ -1215,7 +1215,7 @@ extern "C" void openRpk__7mnuBase(MnuBase *arg0)
 
     temp_s1 = &arg0->m_fileReq;
     arg0->m_readBuf = func_00194588(0x1000);
-    new (temp_s1) FileReadReq;
+    temp_s1->init();
     arg0->m_fileReq.m_name = arg0->m_rpkPath;
     arg0->m_fileReq.m_size = 0x1000;
     arg0->m_fileReq.m_buf = arg0->m_readBuf;

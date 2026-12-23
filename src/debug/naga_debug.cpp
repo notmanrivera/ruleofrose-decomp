@@ -110,6 +110,7 @@ void *nagaLoadFile(const char *theName)
 
     void *p = D_006E9800.alloc(size, __FILE__, __LINE__, 0, 2);
     FileReadReq req;
+    req.init();
     req.m_unk08 = 1;
     req.m_name = theName;
     req.m_unk14 = 0;

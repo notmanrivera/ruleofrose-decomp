@@ -934,6 +934,7 @@ extern "C" int func_0017E5C0(WrdSrv *self, int idx)
 
     FileReader reader;
     FileReadReq req;
+    req.init();
     req.m_name = "data/wrd/WRD.BIN";
     req.m_unk08 = 1;
     req.m_unk20 = 1;
@@ -952,7 +953,7 @@ extern "C" int func_0017E5C0(WrdSrv *self, int idx)
     int fileSize = pfh.getFileSize(fileIdx);
     void *data = D_006E9800.alloc(fileSize, -1);
 
-    new (&req) FileReadReq;
+    req.init();
     req.m_name = "data/wrd/WRD.BIN";
     req.m_unk08 = 1;
     req.m_unk14 = 0;

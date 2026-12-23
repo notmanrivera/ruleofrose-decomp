@@ -27,18 +27,6 @@ struct EffManEntry {
     int m_unk5C;                        // +0x5C
 }; // size 0x60
 
-struct EffFileReadReq {
-    int m_unk00;                        // +0x00
-    int m_unk04;                        // +0x04
-    int m_unk08;                        // +0x08
-    const char *m_name;                 // +0x0C
-    int m_offset;                       // +0x10
-    int m_unk14;                        // +0x14
-    void *m_buf;                        // +0x18 (+0x12BC in EffMan)
-    int m_size;                         // +0x1C
-    int m_unk20;                        // +0x20 (+0x12C4 in EffMan)
-}; // size 0x24
-
 struct EffMan {
     void *m_scene;                      // +0x0000
     Eff0 *m_ptrs[0x110];                // +0x0004..+0x0443
@@ -52,7 +40,7 @@ struct EffMan {
     int m_unk1294;                      // +0x1294
     int m_unk1298;                      // +0x1298
     FileReader m_reader;                // +0x129C..+0x12A3
-    EffFileReadReq m_req;               // +0x12A4..+0x12C7
+    FileReadReq m_req;                  // +0x12A4..+0x12C7
 
     EffMan();
     ~EffMan();
@@ -64,7 +52,6 @@ struct EffMan {
 }; // size 0x12C8
 
 typedef char EffManEntry_size_check[sizeof(EffManEntry) == 0x60 ? 1 : -1];
-typedef char EffFileReadReq_size_check[sizeof(EffFileReadReq) == 0x24 ? 1 : -1];
 typedef char EffMan_size_check[sizeof(EffMan) == 0x12C8 ? 1 : -1];
 
 // EffMan's spawn: starts the effect theArg describes and returns

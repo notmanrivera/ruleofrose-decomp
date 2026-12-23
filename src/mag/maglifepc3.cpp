@@ -148,6 +148,7 @@ extern "C" int func_0011D990(MagLifePC *arg0, int arg1, const char *theFileName,
     arg0->m_actor->func_00109B88(arg1);
     FileReader reader;
     FileReadReq req;
+    req.init();
     req.m_unk08 = 1;
     req.m_name = theFileName;
     req.m_buf = (void *)(((int)work / 64 + 1) * 64);

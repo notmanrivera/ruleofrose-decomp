@@ -2336,13 +2336,13 @@ int DogActor::func_0010C17C(const char *theFileName, int theIndex, int theLevel)
     ASSERT(m_pack_motion[lev] == __null);
     FileReader reader;
     FileReadReq req;
+    req.init();
     req.m_unk08 = 1;
     req.m_name = theFileName;
     req.m_buf = (void *)(((int)work / 64 + 1) * 64);
     req.m_size = 0x800;
     reader.func_001BE524(&req, 0);
     BedPfh pfh1(req.m_buf);
-
 
 
 

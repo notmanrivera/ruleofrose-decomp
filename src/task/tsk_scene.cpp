@@ -343,6 +343,7 @@ extern "C" void func_001F8034(ScenePlay *self, const char *arg1)
         strcpy(path + strlen(path), arg1);
         self->m_unk44 = D_006E9800.alloc(0x20000, D_002FE858, 0x316, 0, 1);
         FileReadReq req;
+        req.init();
         req.m_unk08 = 1;
         req.m_name = path;
         req.m_size = 0x20000;
@@ -375,6 +376,7 @@ extern "C" void func_001F81A8(ScenePlay *self, const char *arg1)
         int size = func_001BE768(path);
         self->m_unk88 = D_006E9800.alloc(size, D_002FE858, 0x354, 0, 1);
         FileReadReq req;
+        req.init();
         req.m_unk08 = 1;
         req.m_name = path;
         req.m_unk14 = 0;

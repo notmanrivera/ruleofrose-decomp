@@ -611,6 +611,7 @@ extern "C" void func_001C1B48(GamMan *self)
         self->m_curStat = 0;
         void *buffer = D_006E9800.alloc(0x101480, D_002FB3C8, 0x346, 0, 1);
         FileReadReq request;
+        request.init();
         char path[0x40];
         const char *name = func_0020E40C(path, sizeof(path), 1);
         register int readFlag PS2_REG("$7") = 1;
@@ -673,87 +674,80 @@ INCLUDE_RODATA("asm/nonmatchings/game/gamman", D_002FB418);
 
 INCLUDE_RODATA("asm/nonmatchings/game/gamman", D_002FB438);
 
-// NON_MATCHING: 458/473 differ, 50 relocs differ (size 0x764, game 0x7FC), 241 edits
-#ifdef NON_MATCHING
 extern "C" int snprintf(char *, unsigned int, const char *, ...);
 extern "C" int func_0017E5C0(WrdSrv *, int);
 extern "C" int func_001D96EC(ObjStat *, ObjStatSave *);
 extern "C" void func_0020EDA4(ScrMan *, ScrBlock18000 *);
-extern "C" void func_001C46F4();
+extern "C" void func_001C46F4(GamMan *, void *);
 extern "C" void func_001C2F50(GamMan *, int);
 
 extern "C" void func_001C204C(GamMan *self, int chapter)
 {
     MagSystem *system = reinterpret_cast<MagSystem *>(&D_006E9840);
-    GamSndMan *sound = self->getGamSnd();
     system->func_00117EC0();
+    GamSndMan *sound = self->getGamSnd();
     func_001E46B8(sound, 0xC);
     func_001E46B8(sound, 0x1F);
     func_0017E5C0(&D_00298EE0, chapter);
-    self->m_sysFlg2 |= 0x3800;
+    self->setSysFlg2(0x3800);
     sound->m_mode = 1;
-    if (self->m_chapter == 6 && (D_007B2060->m_words[0] & 0x8000)) {
-        self->m_sysFlg2 |= 0x20000000;
+    if (self->m_chapter == 6 && D_007B2060->chkFlag(15)) {
+        self->setSysFlg2(0x20000000);
     }
 
-    ScrVarBufB *flags = reinterpret_cast<ScrVarBufB *>(D_007A4440.m_varBufB);
-    if (flags->m_words[2] & 0x8000) {
-        if (self->m_pcChrNo != -1 && self->m_pc) {
+    if (reinterpret_cast<ScrVarBufB *>(D_007A4440.m_varBufB)->chkFlag(0x4F)) {
+        if (self->getPcChrNo() != -1 && self->m_pc) {
             func_001D96EC(self->m_pc, reinterpret_cast<ObjStatSave *>(self->m_pcSave));
             func_001CCC30(self, self->m_pcOid);
             self->m_pcChrNo = -1;
             self->m_pcLastMot = -1;
         }
-        if (self->m_dogChrNo != -1 && self->m_dog) {
+        if (self->getDogChrNo() != -1 && self->m_dog) {
             func_001D96EC(self->m_dog, reinterpret_cast<ObjStatSave *>(self->m_dogSave));
             func_001CCC30(self, self->m_dogOid);
             self->m_dogChrNo = -1;
         }
     }
-    flags->m_words[1] &= ~0x100U;
+    reinterpret_cast<ScrVarBufB *>(D_007A4440.m_varBufB)->clrFlag(0x28);
 
     {
         FileReader reader;
         self->m_chapter = chapter;
         self->m_curStat = 1;
+        FileReadReq request;
         char path[0x40];
         snprintf(path, sizeof(path), "data/SEQ/W%03d/W000.WRD", chapter);
-        char headerStorage[0x1840];
-        void *headerBuffer = reinterpret_cast<void *>((reinterpret_cast<unsigned int>(headerStorage) + 0x40) & ~0x3FU);
-        {
-            FileReadReq request;
-            request.m_buf = headerBuffer;
-            request.m_size = 0x1800;
-            request.m_unk20 = 1;
-            request.m_name = path;
-            request.m_unk08 = 1;
-            request.m_unk14 = 0;
-            request.m_offset = 0;
-            reader.func_001BE524(&request, 0);
-        }
-
-        BedPfh header(headerBuffer);
-        if (header.getFileOffset(0) > 0x1800) {
+        char storage[0x1840];
+        int i = 0x40 - reinterpret_cast<int>(storage) % 0x40;
+        request.init();
+        request.m_name = path;
+        request.m_unk08 = 1;
+        request.m_unk14 = 0;
+        request.m_offset = 0;
+        request.m_size = 0x1800;
+        request.m_buf = &storage[i];
+        request.m_unk20 = 1;
+        reader.func_001BE524(&request, 0);
+        BedPfh pfh1(request.m_buf);
+        if (pfh1.getFileOffset(0) > 0x1800) {
             ror_assert(D_002FB3C8, 0x489, "pfh1.getFileOffset(0) <= (2048) * 3");
         }
-        int readSize = ((header.getSize() + 0x7FF) / 0x800) * 0x800;
+        int readSize = (pfh1.getSize() + 0x7FF) / 0x800 * 0x800;
         void *buffer = D_006E9800.alloc(readSize, D_002FB3C8, 0x48E, 0, 1);
-        func_001C46F4();
-        {
-            FileReadReq request;
-            request.m_size = readSize;
-            request.m_name = path;
-            request.m_unk08 = 1;
-            request.m_unk14 = 0;
-            request.m_offset = 0;
-            request.m_buf = buffer;
-            request.m_unk20 = 1;
-            reader.func_001BE524(&request, 0);
-        }
+        func_001C46F4(self, buffer);
+        request.init();
+        request.m_size = readSize;
+        request.m_name = path;
+        request.m_unk08 = 1;
+        request.m_unk14 = 0;
+        request.m_offset = 0;
+        request.m_buf = buffer;
+        request.m_unk20 = 1;
+        reader.func_001BE524(&request, 0);
 
-        BedPfh pack(buffer);
-        func_0020EDA4(&D_007A4440, static_cast<ScrBlock18000 *>(pack.getFileTop(0)));
-        const DOOR_OBJ_HEAD *doors = static_cast<const DOOR_OBJ_HEAD *>(pack.getFileTop(1));
+        BedPfh pfh2(request.m_buf);
+        func_0020EDA4(&D_007A4440, static_cast<ScrBlock18000 *>(pfh2.getFileTop(0)));
+        const DOOR_OBJ_HEAD *doors = static_cast<const DOOR_OBJ_HEAD *>(pfh2.getFileTop(1));
         int count = doors->m_unk08;
         if (doors->m_unk1C == 1) {
             *self->m_doorObjHead = *doors;
@@ -762,11 +756,22 @@ extern "C" void func_001C204C(GamMan *self, int chapter)
             func_001C1F84(self, self->m_doorObjHead, doors, count);
         }
 
-        int jumpsSize = header.getFileOffset(3) - pack.getFileOffset(2);
-        memcpy(reinterpret_cast<void *>(self->m_entryPoints), pack.getFileTop(2), jumpsSize);
-        int eventSize = header.getFileOffset(5) - pack.getFileOffset(4);
-        memcpy(reinterpret_cast<void *>(self->m_evtPack), pack.getFileTop(4), eventSize);
-        heapRealloc(pack.m_top, pack.getSize());
+        int size = pfh1.getFileOffset(3) - pfh2.getFileOffset(2);
+        memcpy(reinterpret_cast<void *>(self->m_entryPoints), pfh2.getFileTop(2), size);
+        int size2 = pfh1.getFileOffset(5) - pfh2.getFileOffset(4);
+        memcpy(reinterpret_cast<void *>(self->m_evtPack), pfh2.getFileTop(4), size2);
+        BedPfh *view = &pfh2;
+        if (0) {
+            // The loose files of a debug build: only their names are left in the game.
+            const char *dir = path;
+            snprintf(path, sizeof(path), "data/%s/w%03d/door_obj.bin", dir, chapter);
+            snprintf(path, sizeof(path), "data/%s/w%03d/jump_pos_tbl.bin", dir, chapter);
+            snprintf(path, sizeof(path), "data/%s/w%03d/w000.seq", dir, chapter);
+        }
+        char *top = reinterpret_cast<char *>(view->m_top);
+        int packSize = view->getSize();
+        packSize = view->getNumFile();
+        heapRealloc(top, view->getSize());
         heapFree(buffer);
         self->m_chapter = chapter;
     }
@@ -780,27 +785,18 @@ extern "C" void func_001C204C(GamMan *self, int chapter)
     rotation[0] = -1.5707963f;
     func_001C7210(self, 1, 0, 0);
     DogCamera *camera = D_006FBD80.getCamera();
-    camera->m_pos.m_x = position[0];
-    camera->m_pos.m_y = position[1];
-    camera->m_pos.m_z = position[2];
-    camera->m_rot.m_x = rotation[0];
-    camera->m_rot.m_y = rotation[1];
-    camera->m_rot.m_z = rotation[2];
-    camera->m_dirty = 1;
-    camera->normalizeRot();
-    camera->m_dirty = 1;
+    camera->setPos(position);
+    camera->setRot(rotation);
     func_001D1410(self, self->m_pc ? self->m_pc->getOID() : 0, 1);
     func_001D1410(self, self->m_dog ? self->m_dog->getOID() : 0, 1);
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/gamman", func_001C204C);
-#endif
 
 // Reads one sound bank and hands it to the sound manager. A macro: as an inline
 // function its strings and the manager are computed before the request.
 #define LOAD_SE_BANK(path, bank) \
     { \
         FileReadReq request; \
+        request.init(); \
         request.m_name = path; \
         request.m_unk08 = 1; \
         request.m_unk14 = 0; \
@@ -1260,7 +1256,7 @@ extern "C" void func_001C46C8(GamMan *arg0)
     }
 }
 
-extern "C" void func_001C46F4(void) {
+extern "C" void func_001C46F4(GamMan *, void *) {
 }
 
 extern "C" void func_001C46FC(GamMan *arg0)
@@ -2322,6 +2318,7 @@ extern "C" void func_001C772C(GamMan *self, unsigned short item, int useEquipped
 
     FileReader reader;
     FileReadReq req;
+    req.init();
     int readFlag = 1;
     req.m_name = path;
     req.m_buf = buffer;
@@ -3476,6 +3473,7 @@ extern "C" void func_001CA0DC(GamMan *arg0, const char *arg1, int arg2, int arg3
     {
         FileReader reader;
         FileReadReq req;
+        req.init();
         req.m_unk08 = 1;
         req.m_name = "data/bg/mapunit.bin";
         req.m_buf = (void *)(((int)work / 64 + 1) * 64);

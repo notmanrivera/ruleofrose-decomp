@@ -227,7 +227,7 @@ func_0010C17C__8DogActorPCcii = 0x0010C17C; // type:func size:0x3EC
 __10FileReader = 0x001BE2CC; // type:func size:0x10
 _$_10FileReader = 0x001BE2DC; // type:func
 func_001BE524__10FileReaderP11FileReadReqi = 0x001BE524; // type:func size:0x24
-__11FileReadReq = 0x001BE734; // type:func size:0x34
+init__11FileReadReq = 0x001BE734; // type:func size:0x34
 // Linker script symbols, named as in the SDK's crt0 (SetupThread(_gp, _stack,
 // _stack_size, ...), SetupHeap(_end, _heap_size)).
 _end = 0x00828E94;

@@ -432,7 +432,7 @@ int MagCharaLoader::func_001425DC()
 {
     FileReadReq *req = &m_req;
     MagNameList *list = &m_list;
-    new (req) FileReadReq;
+    req->init();
     list->func_0014257C();
     char tmp[0x840];
     memset(tmp, 0, sizeof(tmp));
@@ -563,8 +563,6 @@ INCLUDE_RODATA("asm/nonmatchings/mag/magloader", D_002EEF88);
 INCLUDE_RODATA("asm/nonmatchings/mag/magloader", D_002EEFA0);
 INCLUDE_RODATA("asm/nonmatchings/mag/magloader", D_002EEFB8);
 INCLUDE_RODATA("asm/nonmatchings/mag/magloader", D_002EEFD0);
-// NON_MATCHING: 4/132 differ, 3 edits
-#ifdef NON_MATCHING
 int MagCharaLoader::func_00142908()
 {
     extern const char *D_00298D80[];
@@ -579,8 +577,9 @@ int MagCharaLoader::func_00142908()
         m_num_chara[i] = 0;
         m_first[i] = first;
         FileReadReq req;
+        req.init();
         if (fileExists(D_00298D80[i])) {
-            new (&req) FileReadReq;
+            req.init();
             req.m_name = D_00298D80[i];
             req.m_unk08 = 1;
             req.m_buf = tmp + pad;
@@ -609,9 +608,10 @@ int MagCharaLoader::func_00142908()
     }
     return 1;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/mag/magloader", func_00142908);
-#endif
+
+
+
+
 
 
 
@@ -731,7 +731,7 @@ int MagMapLoader::func_00142ED8()
 {
     FileReadReq *req = &m_req;
     MagNameList *list = &m_list;
-    new (req) FileReadReq;
+    req->init();
     list->func_0014257C();
     char tmp[0x2040];
     memset(tmp, 0, sizeof(tmp));

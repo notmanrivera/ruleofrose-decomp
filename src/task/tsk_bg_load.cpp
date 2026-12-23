@@ -9,7 +9,6 @@
 #include "task/naga_chunk.h"
 extern BedMemory D_006E9800;       // the game heap (unk/001056E8.cpp)
 extern const int D_002FB3C0;       // game/gamman.cpp
-extern "C" void __11FileReadReq(FileReadReq *);
 extern const char *D_002D8FF4;     // the map file name
 class TskBGLoadMap : public TskBGLoad {
 public:
@@ -147,7 +146,7 @@ extern "C" int func_001FCE40(TskBGLoad *arg0, const char *arg1, void *arg2, int 
 
     temp_s0 = (FileReadReq *)&arg0->m_req;
     arg0->m_unk30 = 0;
-    __11FileReadReq(temp_s0);
+    temp_s0->init();
     if (arg5 != 0) {
         arg0->m_req.m_name = arg1;
         arg0->m_req.m_unk08 = 1;

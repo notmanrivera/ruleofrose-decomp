@@ -352,6 +352,10 @@ struct ScrVarBufB {
         unsigned char m_bytes[0x800];  // bit-addressed flags: 0x1B00 bits base + 512 bits/lang
         unsigned int m_words[0x200];
     };
+
+    // As MagGameFlags::chkFlag (game/gamflags.h).
+    bool chkFlag(int n) const { return (m_words[n >> 5] & (1 << (n & 31))) != 0; }
+    void clrFlag(int n) { m_words[n >> 5] &= ~(1 << (n & 31)); }
 };
 
 struct ScrVarSaveB {

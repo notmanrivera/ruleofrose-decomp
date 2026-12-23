@@ -111,7 +111,7 @@ extern "C" void func_00176C50(EffMan *self)
     }
     self->m_req.m_buf = 0;
     self->m_req.m_unk20 = 1;
-    self->m_reader.func_001BE524((FileReadReq *)&self->m_req, 0);
+    self->m_reader.func_001BE524(&self->m_req, 0);
     self->m_scene = 0;
     D_00298E08 = 0;
 }
@@ -685,14 +685,14 @@ INCLUDE_RODATA("asm/nonmatchings/unk/EffMan", D_002F2CD0);
 extern "C" void func_001780C0(EffMan *self)
 {
     self->m_effBinBuf = D_006E9800.alloc(0x800, -1);
-    new (&self->m_req) FileReadReq;   // m_req is a FileReadReq without its constructor
+    self->m_req.init();
     self->m_req.m_name = "data/eff/eff.bin";
     self->m_req.m_size = 0x800;
     self->m_req.m_buf = self->m_effBinBuf;
     self->m_req.m_unk14 = 0;
     self->m_req.m_offset = 0;
     self->m_req.m_unk20 = 0;
-    self->m_reader.func_001BE524((FileReadReq *)&self->m_req, 0);
+    self->m_reader.func_001BE524(&self->m_req, 0);
     self->m_req.m_buf = 0;
 }
 
@@ -770,7 +770,7 @@ extern "C" int func_001782CC(EffMan *selfArg, EffLoadInfo *infoArg)
     self->m_req.m_offset = fileOffsets ? fileOffsets[idx] : -1;
     self->m_req.m_size = size;
     self->m_req.m_buf = info->entry->m_buf;
-    self->m_reader.func_001BE524((FileReadReq *)&self->m_req, 0);
+    self->m_reader.func_001BE524(&self->m_req, 0);
 
     texInfo = &((MagScene *)self->m_scene)->m_tex_info;
     register EffManEntry *loadedEntry PS2_REG("$2") = info->entry;

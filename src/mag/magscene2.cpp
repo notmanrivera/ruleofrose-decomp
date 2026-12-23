@@ -377,6 +377,7 @@ extern "C" int func_00137330(MagScene *self)
 
     if (fileExists("data/options.txt") != 0) {
         FileReadReq req;
+        req.init();
         char *buf = tmp + i;
         req.m_unk08 = 1;
         req.m_name = "data/options.txt";
@@ -389,6 +390,7 @@ extern "C" int func_00137330(MagScene *self)
     }
 
     FileReadReq req;
+    req.init();
     req.m_name = "data/PREMIERE.RPK";
     req.m_buf = tmp + i;
     req.m_size = 0x800;
@@ -521,6 +523,7 @@ extern "C" int func_0013836C(MagScene *self, I3dDraw *theDraw, int theNo)
     char buf[SIZE_HEADER + 0x40];
     FileReader reader;
     FileReadReq req;
+    req.init();
     req.m_unk08 = 1;
     req.m_name = "data/bg/mapunit.bin";
     req.m_buf = (void *)((int)buf / 64 * 64 + 0x40);
@@ -800,6 +803,7 @@ extern "C" int func_0013910C__8MagSceneiii(MagScene *self, int theA, int theB, i
     char buf[0x800 + 0x40];
     FileReader reader;
     FileReadReq req;
+    req.init();
     req.m_name = (const char *)theC;
     req.m_buf = (void *)((int)buf / 64 * 64 + 0x40);
     req.m_size = 0x800;
@@ -829,6 +833,7 @@ extern "C" int func_00139308(MagScene *self, const char *thePack, const char *th
     memset(tmp, 0, sizeof(tmp));
     FileReader reader;
     FileReadReq req;
+    req.init();
     req.m_name = thePack;
     req.m_buf = (void *)((int)tmp / 0x40 * 0x40 + 0x40);
     req.m_size = 0x800;

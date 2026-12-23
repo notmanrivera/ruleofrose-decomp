@@ -951,7 +951,7 @@ extern "C" int init__9EffWater1P7Eff0Arg(EffWater1 *arg0, EffWater1Arg *arg1)
     }
     {
         FileReader reader;
-        unsigned char reqStorage[sizeof(FileReadReq)] ALIGNED(16);
+        FileReadReq req;
         BedPfh pfh;
         char path[0x40];
         DogTexInfo *texInfo = &D_00298E08->m_tex_info;
@@ -959,7 +959,7 @@ extern "C" int init__9EffWater1P7Eff0Arg(EffWater1 *arg0, EffWater1Arg *arg1)
         int packSize = func_001BE768(path);
         void *packBuf = D_006E9800.alloc(packSize, -1);
         memset(packBuf, 0, packSize);
-        FileReadReq &req = *new (reqStorage) FileReadReq;
+        req.init();
         req.m_name = path;
         req.m_size = packSize;
         req.m_unk08 = 1;

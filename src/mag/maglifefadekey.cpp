@@ -194,6 +194,7 @@ extern "C" int func_0012F2F0(MagFader *self, DogTexInfo *theTexInfo, int theN)
     memset(tmp, 0, sizeof(tmp));
     FileReader reader;
     FileReadReq req;
+    req.init();
     req.m_name = D_002ED200;
     req.m_size = 0x800;
     req.m_buf = (void *)((int)tmp / 0x40 * 0x40 + 0x40);
@@ -242,6 +243,7 @@ extern "C" int func_0012F518(MagFader *self, DogTexInfo *theTexInfo, const char 
     memset(tmp, 0, sizeof(tmp));
     FileReader reader;
     FileReadReq req;
+    req.init();
     req.m_name = D_002ED200;
     req.m_size = 0x800;
     req.m_buf = (void *)((int)tmp / 0x40 * 0x40 + 0x40);
