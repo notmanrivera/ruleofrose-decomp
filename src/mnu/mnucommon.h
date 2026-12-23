@@ -33,6 +33,13 @@ struct MnuMotionKey {
     };
 }; // size 0x20
 
+// One picture of a sprite sheet (MnuRpk::m_tbl; name ours). m_tex is a texture
+// of m_loader, or -1 nothing, -98 a plain rectangle, -99 the frame buffer.
+struct MnuSprCell {
+    int m_tex;                          // +0x00
+    int m_u, m_v, m_w, m_h;             // +0x04..+0x13: 1/16 pixel
+}; // size 0x14
+
 struct MnuSpriteTrack {
     int m_id;
     int m_count;
@@ -128,7 +135,7 @@ struct MnuRpk {
     SprTexture m_loader;                // +0x008..+0x43F
     FntCanvas m_canvas[1];              // +0x440..+0x4AB
     MnuSprElem *m_sprTbl;               // +0x4AC
-    void *m_tbl;                        // +0x4B0
+    void *m_tbl;                        // +0x4B0: MnuSprCell[]
     int m_sprCount;                     // +0x4B4
     int m_unk4B8;                       // +0x4B8
     int m_unk4BC;                       // +0x4BC

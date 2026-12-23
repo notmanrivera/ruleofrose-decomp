@@ -1012,7 +1012,247 @@ extern "C" int func_0018E028(MnuRpk *arg0, int arg1, int arg2, int arg3, int arg
     return var_v0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/unk/0018BD94", func_0018E05C);
+extern "C" void func_0018E05C(MnuRpk *arg0, MnuSprElem *arg1, int arg2)
+{
+    int width = 0;
+    unsigned char *pixels = 0;
+    int height = 0;
+
+    if (arg1->m_vis10 == 0) {
+        return;
+    }
+    switch (arg1->m_vis10) {
+    case 2:
+        if (arg1->m_time > 0) {
+            arg1->m_time--;
+        } else {
+            arg1->m_vis10 = 1;
+        }
+        break;
+    case 3:
+        if (arg1->m_time > 0) {
+            arg1->m_time--;
+        } else {
+            arg1->m_vis10 = 1;
+        }
+        break;
+    case 4:
+        if (arg1->m_time > 0) {
+            arg1->m_time--;
+        } else {
+            arg1->m_vis10 = 0;
+        }
+        break;
+    case 5:
+        if (arg1->m_text == 0) {
+            return;
+        }
+        break;
+    }
+    arg1->m_offsetPos[0] = 0;
+    arg1->m_offsetPos[1] = 0;
+    arg1->m_offsetPos[2] = 0;
+    switch (arg1->m_vis10) {
+    case 1:
+    case 3:
+    case 4:
+    case 5:
+    case 8: {
+        if (arg1->m_layer > 0) {
+            arg1->m_offsetPos[0] = arg0->m_sprTbl[arg1->m_layer].m_offsetPos[0];
+            arg1->m_offsetPos[1] = arg0->m_sprTbl[arg1->m_layer].m_offsetPos[1];
+            arg1->m_offsetPos[2] = arg0->m_sprTbl[arg1->m_layer].m_offsetPos[2];
+        }
+        arg1->m_offsetPos[0] += arg1->m_unk58 + arg1->m_basePos[0];
+        arg1->m_offsetPos[1] += arg1->m_unk5C + arg1->m_basePos[1];
+        arg1->m_offsetPos[2] += arg1->m_unk60 + arg1->m_basePos[2];
+        int &vis = arg1->m_vis0C;
+        bool on = vis != 0;
+        if (on) {
+            MnuSpriteTrack *track = arg1->m_sprites;
+            track += arg1->m_no;
+            MnuSpriteKey *key = &track->m_keys[arg1->m_key];
+            arg1->m_unk10C = ((MnuSprCell *)arg0->m_tbl)[arg1->m_iconId + key->m_values[0]].m_tex;
+            arg1->m_offsetPos[0] += key->m_values[1];
+            arg1->m_offsetPos[1] += key->m_values[2];
+            arg1->m_offsetPos[2] += key->m_values[3];
+            if (key->m_values[4] != 999 * 16) {
+                arg1->m_unkC8 = key->m_values[4];
+            }
+            if (key->m_values[5] != 999 * 16) {
+                arg1->m_unkCC = key->m_values[5];
+            }
+            if (arg1->m_unk10C != -99 || arg1->m_unkB8 == 0) {
+                arg1->m_unkB8 = ((MnuSprCell *)arg0->m_tbl)[arg1->m_iconId + key->m_values[0]].m_u;
+                arg1->m_unkBC = ((MnuSprCell *)arg0->m_tbl)[arg1->m_iconId + key->m_values[0]].m_v;
+            }
+            if (arg1->m_attr & 0x10000) {
+                if (arg1->m_unkC8 == -16) {
+                    arg1->m_unkC8 = ((MnuSprCell *)arg0->m_tbl)[arg1->m_iconId + key->m_values[0]].m_w;
+                    arg1->m_unkC0 = arg1->m_unkC8;
+                } else {
+                    arg1->m_unkC0 = key->m_values[4];
+                }
+                if (arg1->m_unkCC == -16) {
+                    arg1->m_unkCC = ((MnuSprCell *)arg0->m_tbl)[arg1->m_iconId + key->m_values[0]].m_h;
+                    arg1->m_unkC4 = arg1->m_unkCC;
+                } else {
+                    arg1->m_unkC4 = key->m_values[5];
+                }
+            } else {
+                arg1->m_unkC0 = ((MnuSprCell *)arg0->m_tbl)[arg1->m_iconId + key->m_values[0]].m_w;
+                arg1->m_unkC4 = ((MnuSprCell *)arg0->m_tbl)[arg1->m_iconId + key->m_values[0]].m_h;
+            }
+            if (arg1->m_unkC8 == -16) {
+                arg1->m_unkC8 = arg1->m_unkC0;
+            }
+            if (arg1->m_unkCC == -16) {
+                arg1->m_unkCC = arg1->m_unkC4;
+            }
+        }
+        if (-1 != arg1->m_unkD0) {
+            arg1->m_unkC8 = arg1->m_unkD0;
+        }
+        if (arg1->m_unkD4 != -1) {
+            arg1->m_unkCC = arg1->m_unkD4;
+        }
+        if (arg1->m_unkC0 == 0 || arg1->m_unkC4 == 0) {
+            return;
+        }
+        switch (arg1->m_unk10C) {
+        case -1:
+            return;
+        case -98: {
+            if (func_0018E028(arg0, arg1->m_offsetPos[0], arg1->m_offsetPos[1], arg1->m_offsetPos[0] + arg1->m_unkC8,
+                              arg1->m_offsetPos[1] + arg1->m_unkCC) != 1) {
+                return;
+            }
+            arg0->m_packet = func_0021B550(arg0->m_packet, 0x42, 0x44);
+            arg0->m_packet = func_0021B550(arg0->m_packet, 0x47, 0x31001);
+            arg0->m_packet = func_0021B5A0(arg0->m_packet, arg0->m_renderCtx[arg2]);
+            unsigned long long xyz0 = func_0021C940(arg1->m_offsetPos[0] + 0x7000, arg1->m_offsetPos[1] + 0x7200,
+                                                    arg1->m_offsetPos[2]);
+            unsigned long long xyz1 = func_0021C940(arg1->m_offsetPos[0] + arg1->m_unkC8 + 0x7000,
+                                                    arg1->m_offsetPos[1] + arg1->m_unkCC + 0x7200, arg1->m_offsetPos[2]);
+            unsigned long long color = func_0021C8C8(arg1->m_rgba[0], arg1->m_rgba[1], arg1->m_rgba[2], arg1->m_rgba[3], 1.0f);
+            arg0->m_packet = func_0021C140(arg0->m_packet, xyz0, xyz1, color);
+            return;
+        }
+        case -99: {
+            if (func_0018E028(arg0, arg1->m_offsetPos[0], arg1->m_offsetPos[1], arg1->m_offsetPos[0] + arg1->m_unkC8,
+                              arg1->m_offsetPos[1] + arg1->m_unkCC) != 1) {
+                return;
+            }
+            arg0->m_packet = func_0021B550(arg0->m_packet, 0x42, 0x44);
+            arg0->m_packet = func_0021B5A0(arg0->m_packet, arg0->m_renderCtx[arg2]);
+            arg0->m_packet = func_0021B550(arg0->m_packet, 6, (arg1->m_unkB8 << 4) |
+                                           ((unsigned long long)((arg1->m_unkC0 >> 4) / 64) << 14) |
+                                           ((unsigned long long)0xEE00 << 17));
+            arg0->m_packet = func_0021B550(arg0->m_packet, 0x42, 0x44);
+            unsigned long long xyz0 = func_0021C940(arg1->m_offsetPos[0] + 0x7000, arg1->m_offsetPos[1] + 0x7200,
+                                                    arg1->m_offsetPos[2]);
+            unsigned long long xyz1 = func_0021C940(arg1->m_offsetPos[0] + arg1->m_unkC8 + 0x7000,
+                                                    arg1->m_offsetPos[1] + arg1->m_unkCC + 0x7200, arg1->m_offsetPos[2]);
+            unsigned long long uv0 = func_0021C928(0, 0);
+            unsigned long long uv1 = func_0021C928(arg1->m_unkC0, arg1->m_unkC4);
+            unsigned long long color = func_0021C8C8(arg1->m_rgba[0], arg1->m_rgba[1], arg1->m_rgba[2], arg1->m_rgba[3], 1.0f);
+            arg0->m_packet = func_0021C1A0(arg0->m_packet, xyz0, xyz1, uv0, uv1, color);
+            return;
+        }
+        default: {
+            if (func_0018E028(arg0, arg1->m_offsetPos[0], arg1->m_offsetPos[1], arg1->m_offsetPos[0] + arg1->m_unkC8,
+                              arg1->m_offsetPos[1] + arg1->m_unkCC) != 1) {
+                return;
+            }
+            int index = func_0018F6DC(&arg0->m_loader, arg1->m_unk10C);
+            tag_I3dTexInfo_s *info = func_0018F734(&arg0->m_loader, arg1->m_unk10C);
+            if (info == 0) {
+                return;
+            }
+            info->nUnk0C = arg1->m_unk11C;
+            unsigned long long *next = func_0021B260(arg0->m_packetByCtx[0], index);
+            if (arg1->m_text != 0 || arg1->m_color != 0) {
+                I3dPicture *picture = (I3dPicture *)info->pPicture;
+                pixels = (unsigned char *)picture->m_pixels;
+                width = picture->m_width;
+                height = picture->m_height;
+                if (arg1->m_color != 0) {
+                    func_0018EA9C(arg0, arg1, pixels, width, height);
+                    arg1->m_color = 0;
+                    if (arg1->m_text == 0) {
+                        func_00219A98(info->pPicture);
+                    }
+                }
+            }
+            if (arg1->m_text != 0) {
+                func_0018ED44(arg0, arg1, pixels, width, height);
+                func_00219A98(info->pPicture);
+                arg1->m_text = 0;
+            }
+            if (arg1->m_vis10 == 5) {
+                return;
+            }
+            arg0->m_packet = func_0021B550(arg0->m_packet, 0x3B, 0x8000);
+            arg0->m_packet = func_0021B550(arg0->m_packet, 0x42, 0x44);
+            arg0->m_packet = func_0021B4F8(arg0->m_packet, next);
+            int u0 = arg1->m_unkB8;
+            int v0 = arg1->m_unkBC;
+            int left = u0;
+            int top = v0;
+            int u1 = u0 + arg1->m_unkC0;
+            int v1 = v0 + arg1->m_unkC4;
+            if (vis != 0) {
+                if (arg1->m_attr & 0x20000) {
+                    u0 = u1;
+                    u1 = left;
+                }
+                if (arg1->m_attr & 0x40000) {
+                    v0 = v1;
+                    v1 = top;
+                }
+            }
+            unsigned long long xyz0 = func_0021C940(arg1->m_offsetPos[0] + 0x7000, arg1->m_offsetPos[1] + 0x7200,
+                                                    arg1->m_offsetPos[2]);
+            unsigned long long xyz1 = func_0021C940(arg1->m_offsetPos[0] + arg1->m_unkC8 + 0x7000,
+                                                    arg1->m_offsetPos[1] + arg1->m_unkCC + 0x7200, arg1->m_offsetPos[2]);
+            unsigned long long uv0 = func_0021C928(u0, v0);
+            unsigned long long uv1 = func_0021C928(u1, v1);
+            unsigned long long color = func_0021C8C8(arg1->m_rgba[0], arg1->m_rgba[1], arg1->m_rgba[2], arg1->m_rgba[3], 1.0f);
+            arg0->m_packet = func_0021C1A0(arg0->m_packet, xyz0, xyz1, uv0, uv1, color);
+            return;
+        }
+        }
+    }
+    case 6:
+        if (arg1->m_layer > 0) {
+            arg1->m_offsetPos[0] = arg0->m_sprTbl[arg1->m_layer].m_offsetPos[0];
+            arg1->m_offsetPos[1] = arg0->m_sprTbl[arg1->m_layer].m_offsetPos[1];
+            arg1->m_offsetPos[2] = arg0->m_sprTbl[arg1->m_layer].m_offsetPos[2];
+        }
+        arg1->m_offsetPos[0] += arg1->m_unk58 + arg1->m_basePos[0];
+        arg1->m_offsetPos[1] += arg1->m_unk5C + arg1->m_basePos[1];
+        arg1->m_offsetPos[2] += arg1->m_unk60 + arg1->m_basePos[2];
+        if (arg1->m_vis0C != 0) {
+            MnuSpriteTrack *track = arg1->m_sprites;
+            track += arg1->m_no;
+            MnuSpriteKey *key = &track->m_keys[arg1->m_key];
+            arg1->m_unk10C = ((MnuSprCell *)arg0->m_tbl)[arg1->m_iconId + key->m_values[0]].m_tex;
+            arg1->m_offsetPos[0] += key->m_values[1];
+            arg1->m_offsetPos[1] += key->m_values[2];
+            arg1->m_offsetPos[2] += key->m_values[3];
+            arg1->m_unkC8 = key->m_values[4];
+            arg1->m_unkCC = key->m_values[5];
+            arg1->m_unkB8 = ((MnuSprCell *)arg0->m_tbl)[arg1->m_iconId + key->m_values[0]].m_u;
+            arg1->m_unkBC = ((MnuSprCell *)arg0->m_tbl)[arg1->m_iconId + key->m_values[0]].m_v;
+            arg1->m_unkC0 = ((MnuSprCell *)arg0->m_tbl)[arg1->m_iconId + key->m_values[0]].m_w;
+            arg1->m_unkC4 = ((MnuSprCell *)arg0->m_tbl)[arg1->m_iconId + key->m_values[0]].m_h;
+        }
+        break;
+    case 7:
+        arg1->m_vis10 = 0;
+        break;
+    }
+}
 
 extern "C" void func_0018EA9C(MnuRpk *arg0, MnuSprElem *arg1, unsigned char *arg2, int arg3, int arg4)
 {

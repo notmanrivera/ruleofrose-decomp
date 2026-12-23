@@ -37,7 +37,10 @@ struct I3dPicture {
 #if defined(__cplusplus) && !defined(TARGET_PC)
     unsigned char m_pad28[0x28];
     void *m_pixels;                 // +0x50: the picture's pixel data (asserted non-null in MagScene::func_00131A28)
-    unsigned char m_pad54[0xDC];
+    unsigned char m_pad54[0xD0];
+    int m_width;                    // +0x124: in pixels
+    int m_height;                   // +0x128
+    unsigned char m_pad12C[4];
 #else
     unsigned char m_pad28[0x28 - sizeof(I3dTextureResource)];
     union {
@@ -48,7 +51,9 @@ struct I3dPicture {
         };
     };
     unsigned int m_unk120;
-    unsigned char m_pad124[0xC];
+    int m_width;                    // in pixels
+    int m_height;
+    unsigned char m_pad12C[4];
 #endif
 }; // size 0x130
 
