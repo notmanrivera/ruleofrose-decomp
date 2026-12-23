@@ -134,7 +134,11 @@ extern "C" void live__17MagLifePCModeNullR9MagLifePC(MagLifePCModeNull *arg0, Ma
 }
 
 // NON_MATCHING: 17/30 differ, 4 relocs differ (size 0x78, game 0x74), 3 edits
-#ifdef NON_MATCHING
+// Defined before their use so the assembler knows them (no relaxed load, and it
+// may fill the branch's delay slot).
+INCLUDE_RODATA("asm/nonmatchings/mag/maglifepcmode", D_002EAD00);
+INCLUDE_RODATA("asm/nonmatchings/mag/maglifepcmode", D_002EAD10);
+
 extern "C" void func_0011DFF8(MagLifePC *, int);
 extern const int D_002EAD00[];
 extern const int D_002EAD10[];
@@ -154,9 +158,6 @@ extern "C" void init__17MagLifePCModeWaitR9MagLifePC(MagLifePCModeWait *arg0, Ma
     func_0011A320(arg1, var_a1, -1);
     func_0011DFF8(arg1, 0);
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/mag/maglifepcmode", init__17MagLifePCModeWaitR9MagLifePC);
-#endif
 
 extern "C" void func_00120A54(MagLifePCModeWait *arg0, MagLifePC *arg1)
 {
@@ -192,10 +193,6 @@ extern "C" void live__17MagLifePCModeWaitR9MagLifePC(MagLifePCModeWait *arg0, Ma
     func_0011BE00(arg1);
     func_001207A8(arg0, arg1);
 }
-
-INCLUDE_RODATA("asm/nonmatchings/mag/maglifepcmode", D_002EAD00);
-
-INCLUDE_RODATA("asm/nonmatchings/mag/maglifepcmode", D_002EAD10);
 
 INCLUDE_RODATA("asm/nonmatchings/mag/maglifepcmode", D_002EAD28);
 

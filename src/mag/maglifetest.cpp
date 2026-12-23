@@ -118,13 +118,10 @@ extern "C" void func_00130DE0(MagLifeNoise *arg0, int arg1)
 }
 
 
-// NON_MATCHING: 5/64 differ, 4 edits
-#ifdef NON_MATCHING
 extern "C" void MagLifeNoise__vfunc_06(MagLifeNoise *self, I3dRenderStage *theStage)
 {
     if (self->m_level != 0) {
         NoiseDrawParam param;
-        Arg223558 q;
         param.unk00 = 0x700;
         param.unk04 = 0x720;
         param.unk10 = 0x200;
@@ -132,21 +129,13 @@ extern "C" void MagLifeNoise__vfunc_06(MagLifeNoise *self, I3dRenderStage *theSt
         param.unk18 = self->m_level;
         param.unk08 = 0;
         param.unk0C = 0;
-        q.unk00 = 1.0f;
-        q.unk04 = &self->m_tex;
-        q.unk08 = 1;
-        q.unk0C = 0;
-        q.unk10 = 0;
-        q.unk14 = 0;
+        Arg223558 q = { 1.0f, &self->m_tex, 1, 0, 0, 0 };
         I3dRenderNode *tex = func_00223558(theStage, &q);
         func_00223228(theStage, tex);
         unsigned long long *ctx = func_00223298(theStage, 895.0f);
         func_002232F0(theStage, func_00130C34(self, func_0021B4F8(ctx, func_0021B260(tex, 0)), &param));
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/mag/maglifetest", MagLifeNoise__vfunc_06);
-#endif
 
 INCLUDE_RODATA("asm/nonmatchings/mag/maglifetest", D_002ED3C8);
 
