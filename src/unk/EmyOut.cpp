@@ -36,7 +36,7 @@ extern "C" int func_00144244();
 extern "C" void func_001DA740(ACHRstat *, int, void *);   // game/gamtrg.cpp
 extern "C" void func_001D23F8(GamMan *, unsigned int, int);   // unk/001D1BEC.h
 extern "C" void func_00162B50(EmyManager *, int);
-extern "C" void func_001F5680(int, unsigned int);
+extern "C" int func_001F5680(int, unsigned int);
 extern "C" void func_001CC250(GamMan *, int, int, int, int, int);   // game/gamman.cpp
 static inline void *getGamSnd(GamMan *g) { return g->m_snd; }
 extern "C" void func_001DA130(ACHRstat *, int, int);   // game/gamtrg.cpp

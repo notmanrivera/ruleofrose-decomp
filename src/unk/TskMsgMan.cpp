@@ -152,9 +152,6 @@ static inline void resume_v2(unsigned int no, MagSystem *sys)
     func_00191F98(s, 0xD);
 }
 extern DogActor D_006FE6A0[];
-extern const char D_002FE698[];
-extern const char D_002FE6A8[];
-extern const char D_002FE6B8[];
 extern int D_002FDFB0;
 static inline DogActor *getDogActor(MagScene *scene, int idx)
 {
@@ -3286,99 +3283,69 @@ INCLUDE_RODATA("asm/nonmatchings/unk/TskMsgMan", D_002FE558);
 
 INCLUDE_RODATA("asm/nonmatchings/unk/TskMsgMan", D_002FE560);
 
-// NON_MATCHING: 156/162 differ, 27 relocs differ (size 0x288, game 0x318), 146 edits
-#ifdef NON_MATCHING
-extern "C" int X_func_00118FEC__9MagSystem(...) asm("func_00118FEC__9MagSystem");
-extern "C" int X_func_0013F280(...) asm("func_0013F280");
-extern "C" int X_isWindowOpen(...) asm("isWindowOpen__8MagScenei");
-extern "C" int X_func_00191D20(...) asm("func_00191D20");
-extern "C" int X_func_00191D74(...) asm("func_00191D74");
-extern "C" int X_func_00191DC8(...) asm("func_00191DC8");
-extern "C" int X_func_00191ED0(...) asm("func_00191ED0");
-extern "C" int X_func_001C574C(...) asm("func_001C574C");
-// Kept: this draft calls it unprototyped; the shared prototype changes its code.
-extern "C" int X_func_001F5BDC(...) asm("func_001F5BDC");
+extern "C" int func_001C574C(GamMan *);
+extern "C" int func_00191D20(S2dMes *, int, int);
+extern "C" int func_00191D74(S2dMes *, int, int);
+extern "C" int func_00191DC8(S2dMes *, int, int);
+extern "C" int func_00191ED0(S2dMes *, int);
+static inline S2dMes *s2dMesOf(MagScene *s) { return &s->m_s2dMes; }
 extern "C" int func_001F3824(TskFrameFunc *arg0)
 {
-    struct { char pad0[64]; } stack;
-    int var_v0;
-    int var_a1;
-    int temp_v1_2;
-    unsigned int temp_v1;
-    int temp_s0;
-
-    temp_v1 = arg0->m_step;
-    switch (temp_v1) {
+    switch (arg0->m_step) {
     case 0:
-        if (!(D_007812C0.m_sysFlg2 & 0x80000)) {
-            return 1;
+        if (D_007812C0.chkSysFlg2(0x80000)) {
+            if ((unsigned int)(D_006E9840.func_00118FEC() - 5) >= 3) {
+                D_007812C0.unsetSysFlg2(0x80000);
+            D_007812C0.unsetSysFlg2(0x40000);
+                return 1;
+            }
+            arg0->m_step = 1;
+            break;
         }
-        if ((unsigned int) (X_func_00118FEC__9MagSystem((int)&D_006E9840) - 5) < 3U) {
-            arg0->m_step = 1U;
-block_24:
-        default:
-            return 0;
-        }
-block_9:
-        D_007812C0.m_sysFlg2 = (int) (D_007812C0.m_sysFlg2 & 0xFFF7FFFF & 0xFFFBFFFF);
         return 1;
     case 1:
-        if (X_func_001C574C((int)&D_007812C0) == 0) {
-            if ((unsigned int) (X_func_00118FEC__9MagSystem((int)&D_006E9840) - 5) >= 3U) {
-                goto block_9;
-            }
+        if (!func_001C574C(&D_007812C0)) {
+        if ((unsigned int)(D_006E9840.func_00118FEC() - 5) >= 3) {
+            D_007812C0.unsetSysFlg2(0x80000);
+            D_007812C0.unsetSysFlg2(0x40000);
+            return 1;
+        }
             func_001C6A40(&D_007812C0, 0x100000);
-            var_v0 = 0;
-            if (D_007812C0.m_pc != 0) {
-                var_v0 = D_007812C0.m_pc->m_oid;
-            }
-            X_func_001F5BDC(var_v0, 1, 0x1E, 0, 0, 0.016666666138917208f, 32769.0f);
-            memset(&stack, 0, 0x40);
-            if (D_007812C0.m_sysFlg2 & 0x40000) {
-                var_a1 = 0x16;
-            } else {
-                var_a1 = 0xB;
-            }
-            arg0->m_param.i[2] = X_func_0013F280((int)D_006E9840.getScene(), var_a1, (int)&stack, 1);
-            D_007812C0.m_sysFlg2 = (int) (D_007812C0.m_sysFlg2 & 0xFFF7FFFF & 0xFFFBFFFF);
-            arg0->m_step = 3U;
+            func_001F5BDC(getPCOid(&D_007812C0), 1, 0x1E, 0, 0, 1.0f / 60.0f, 32769.0f);
+            int prm[16];
+            memset(prm, 0, sizeof(prm));
+            if (D_007812C0.chkSysFlg2(0x40000)) arg0->m_param.i[2] = D_006E9840.getScene()->func_0013F280(0x16, prm, 1);
+            else arg0->m_param.i[2] = D_006E9840.getScene()->func_0013F280(0xB, prm, 1);
+            D_007812C0.unsetSysFlg2(0x80000);
+            D_007812C0.unsetSysFlg2(0x40000);
             arg0->m_cnt = 1;
-            goto block_24;
+            arg0->m_step = 3;
         }
-        goto block_24;
+        break;
     case 2:
-        if (X_isWindowOpen((int)D_006E9840.getScene(), arg0->m_param.i[2]) != 0) {
-            arg0->m_step = 3U;
-        }
-        goto block_24;
+        if (D_006E9840.getScene()->isWindowOpen(arg0->m_param.i[2])) arg0->m_step = 3;
+        break;
     case 3:
-        temp_v1_2 = arg0->m_cnt;
-        arg0->m_cnt = (int) (temp_v1_2 - 1);
-        if (temp_v1_2 > 0) {
-            temp_s0 = (int)&D_006FBD80.m_s2dMes;
-            func_00191F98((S2dMes *)temp_s0, 2);
-            X_func_00191ED0(temp_s0, 2);
-            X_func_00191D20(temp_s0, 2, 1);
-            X_func_00191D74(temp_s0, 2, 1);
-            X_func_00191DC8(temp_s0, 2, 2);
+        if (arg0->m_cnt-- > 0) {
+            S2dMes *mes = s2dMesOf(&D_006FBD80);
+            func_00191F98(mes, 2);
+            func_00191ED0(mes, 2);
+            func_00191D20(mes, 2, 1);
+            func_00191D74(mes, 2, 1);
+            func_00191DC8(mes, 2, 2);
         }
-        if (X_isWindowOpen((int)D_006E9840.getScene(), arg0->m_param.i[2]) == 0) {
-            arg0->m_step = 4U;
-        }
-        
-        return 0;
+        if (!D_006E9840.getScene()->isWindowOpen(arg0->m_param.i[2])) arg0->m_step = 4;
+        break;
     case 4:
-        if (!(D_007812C0.m_sysFlg2 & 8)) {
+        if (!D_007812C0.chkSysFlg2(8)) {
             func_001CF95C(&D_007812C0);
             func_001C65E8(&D_007812C0, 0x100000);
             return 1;
         }
-        goto block_24;
+        break;
     }
+    return 0;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/unk/TskMsgMan", func_001F3824);
-#endif
 
 extern "C" int func_001F3B3C()
 {
@@ -4012,13 +3979,7 @@ extern "C" int func_001F5410(unsigned int arg0, unsigned int arg1, int arg2, flo
     UtlHitLine hit;
     DogActor *actor = &D_006FE6A0[func_001CBE38(&D_007812C0, arg0)];
 
-    if (actor->m_i3r_root == 0) {
-        ror_assert(D_002FE698, 0x131, D_002FE6A8);
-    }
-    if (arg2 == 0) {
-        ror_assert(D_002FE698, 0x131, D_002FE6B8);
-    }
-    int idx = func_0022B3D8(actor->m_i3r_root, (const char *)arg2);
+    int idx = actor->getNodeIndexByName((const char *)arg2);
     pos0.f[0] = pos0.f[1] = pos0.f[2] = 0.0f;
     pos0.f[3] = 1.0f;
     actor->vfunc18(*(DogVector *)&pos0, idx);
@@ -4042,13 +4003,7 @@ extern "C" int func_001F5558(unsigned int arg0, float *arg1, const char *arg2)
     if (D_007812C0.m_sysFlg2 & 0x3000) {
         return 0;
     }
-    if (actor->m_i3r_root == 0) {
-        ror_assert(D_002FE698, 0x131, D_002FE6A8);
-    }
-    if (arg2 == 0) {
-        ror_assert(D_002FE698, 0x131, D_002FE6B8);
-    }
-    int idx = func_0022B3D8(actor->m_i3r_root, arg2);
+    int idx = actor->getNodeIndexByName(arg2);
     if (idx < 0) {
         return 0;
     }
@@ -4063,75 +4018,37 @@ extern "C" int func_001F5558(unsigned int arg0, float *arg1, const char *arg2)
     return 1;
 }
 
-INCLUDE_RODATA("asm/nonmatchings/unk/TskMsgMan", D_002FE698);
-
-INCLUDE_RODATA("asm/nonmatchings/unk/TskMsgMan", D_002FE6A8);
-
-INCLUDE_RODATA("asm/nonmatchings/unk/TskMsgMan", D_002FE6B8);
-
-// NON_MATCHING: 180/198 differ, 47 relocs differ (size 0x318, game 0x32C), 53 edits
-#ifdef NON_MATCHING
-extern "C" void X_func_0010EBA0__8DogActorif(int, int, float) asm("func_0010EBA0__8DogActorif");
 extern "C" int func_001F5680(int arg0, unsigned int arg1) {
     ACHRstat *obj = D_007812C0.getACHRstat(arg0);
     int id = obj->m_chrID;
-    int *flags = obj->m_damageFlg;
     int node = -1;
     switch (arg1) {
-    case 0: {
-        if (!bool(*flags & 1)) return 0;
-        int name = (int) "Bip01 Neck";
-        DogActor *actor = &D_006FE6A0[id];
-        if (!actor->m_i3r_root) ror_assert(D_002FE698, 0x131, D_002FE6A8);
-        if (!name) ror_assert(D_002FE698, 0x131, D_002FE6B8);
-        node = func_0022B3D8(actor->m_i3r_root, (const char *)name);
-        *flags &= ~1;
+    case 0:
+        if (!obj->hasDamageFlag(1)) return 0;
+        node = D_006FBD80.getActor(id)->getNodeIndexByName("Bip01 Neck");
+        obj->m_damageFlg[0] &= ~1;
+        break;
+    case 1:
+        if (!obj->hasDamageFlag(2)) return 0;
+        node = D_006FBD80.getActor(id)->getNodeIndexByName("Bip01 R UpperArm");
+        obj->m_damageFlg[0] &= ~2;
+        break;
+    case 2:
+        if (!obj->hasDamageFlag(4)) return 0;
+        node = D_006FBD80.getActor(id)->getNodeIndexByName("Bip01 L UpperArm");
+        obj->m_damageFlg[0] &= ~4;
+        break;
+    case 3:
+        if (!obj->hasDamageFlag(8)) return 0;
+        node = D_006FBD80.getActor(id)->getNodeIndexByName("Bip01 R Thigh");
+        obj->m_damageFlg[0] &= ~8;
+        break;
+    case 4:
+        if (!obj->hasDamageFlag(16)) return 0;
+        node = D_006FBD80.getActor(id)->getNodeIndexByName("Bip01 L Thigh");
+        obj->m_damageFlg[0] &= ~16;
         break;
     }
-    case 1: {
-        if (!(*flags & 2)) return 0;
-        int name = (int) "Bip01 R UpperArm";
-        DogActor *actor = &D_006FE6A0[id];
-        if (!actor->m_i3r_root) ror_assert(D_002FE698, 0x131, D_002FE6A8);
-        if (!name) ror_assert(D_002FE698, 0x131, D_002FE6B8);
-        node = func_0022B3D8(actor->m_i3r_root, (const char *)name);
-        *flags &= ~2;
-        break;
-    }
-    case 2: {
-        if (!(*flags & 4)) return 0;
-        int name = (int) "Bip01 L UpperArm";
-        DogActor *actor = &D_006FE6A0[id];
-        if (!actor->m_i3r_root) ror_assert(D_002FE698, 0x131, D_002FE6A8);
-        if (!name) ror_assert(D_002FE698, 0x131, D_002FE6B8);
-        node = func_0022B3D8(actor->m_i3r_root, (const char *)name);
-        *flags &= ~4;
-        break;
-    }
-    case 3: {
-        if (!(*flags & 8)) return 0;
-        int name = (int) "Bip01 R Thigh";
-        DogActor *actor = &D_006FE6A0[id];
-        if (!actor->m_i3r_root) ror_assert(D_002FE698, 0x131, D_002FE6A8);
-        if (!name) ror_assert(D_002FE698, 0x131, D_002FE6B8);
-        node = func_0022B3D8(actor->m_i3r_root, (const char *)name);
-        *flags &= ~8;
-        break;
-    }
-    case 4: {
-        if (!(*flags & 16)) return 0;
-        int name = (int) "Bip01 L Thigh";
-        DogActor *actor = &D_006FE6A0[id];
-        if (!actor->m_i3r_root) ror_assert(D_002FE698, 0x131, D_002FE6A8);
-        if (!name) ror_assert(D_002FE698, 0x131, D_002FE6B8);
-        node = func_0022B3D8(actor->m_i3r_root, (const char *)name);
-        *flags &= ~16;
-        break;
-    }
-    }
-    X_func_0010EBA0__8DogActorif((int)&D_006FE6A0[id], node, 1.0f);
+    D_006FBD80.getActor(id)->func_0010EBA0(node, 1.0f);
     return 1;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/unk/TskMsgMan", func_001F5680);
-#endif

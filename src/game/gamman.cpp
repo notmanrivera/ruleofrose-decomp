@@ -171,7 +171,7 @@ extern "C" void func_001E7618(GamTaskMan *);
 extern "C" void func_001635E0(EmyManager *);
 extern "C" void func_001E2178(GamSndMan *);
 extern "C" void func_001CEBF8(GamMan *);
-extern "C" int func_001C574C() throw();
+extern "C" int func_001C574C(GamMan *self) throw();
 extern "C" int func_001C58C0(GamMan *, int);
 extern "C" void func_001D3B44(GamMan *);
 extern "C" int func_00191E04(S2dMes *, int, int);
@@ -1464,7 +1464,7 @@ extern "C" void func_001C541C(GamMan *self, int mode)
     }
 }
 
-extern "C" int func_001C574C() throw()
+extern "C" int func_001C574C(GamMan *self) throw()
 {
     MagSystem *system = reinterpret_cast<MagSystem *>(&D_006E9840);
     int mode = func_00131550(&system->m_scene);
@@ -1486,7 +1486,7 @@ extern "C" void func_001C57A0(GamMan *arg0)
             func_00144334(0);
             arg0->m_sysFlg2 &= ~4;
         } else {
-            if (func_001C574C() == 0 || arg0->chkSysFlg2(0x10)) {
+            if (func_001C574C(arg0) == 0 || arg0->chkSysFlg2(0x10)) {
                 arg0->m_sysFlg2 &= ~0x10;
                 func_001E7544(&D_007A3D80, 0);
                 func_001C58C0(arg0, 0);
