@@ -195,7 +195,7 @@ segments:
       - [0x116690, asm, unk/00216690] # .text (likely)
       - [0x116728, cpp, debug/naga_debug] # .text (certain)
       - [0x116828, cpp, unk/EventTestTask] # .text (manual)
-      - [0x118500, cpp, mw/i3d] # .text (manual)
+      - [0x1184C0, cpp, mw/i3d] # .text (manual)
       - [0x137D00, asm, rx/rxsnd] # .text (manual)
       - [0x137DD0, asm, rx/sndsys] # .text (manual)
       - [0x138538, asm, rx/sndiop] # .text (manual)
