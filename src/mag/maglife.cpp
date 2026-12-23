@@ -93,8 +93,8 @@ extern "C" int func_00119B60(MagLifeControlChara *self, DogVector *theOut,
     }
 }
 
-extern "C" int func_00119CEC(MagLifeControlChara *self, DogVector *theOut,
-                             float theRot)
+extern "C" int func_00119CEC(MagLifeControlChara *self, float theRot,
+                             DogVector *theOut)
 {
     DogVector *out = theOut;
     if (!self->m_actor)

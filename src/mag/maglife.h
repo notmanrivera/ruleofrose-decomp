@@ -162,7 +162,7 @@ public:
 
     void func_00119B34() asm("func_00119B34");
     int func_00119B60(DogVector *theOut, float theRot) asm("func_00119B60");
-    int func_00119CEC(DogVector *theOut, float theRot) asm("func_00119CEC");
+    int func_00119CEC(float theRot, DogVector *theOut = 0) asm("func_00119CEC");
     float func_00119E1C() asm("func_00119E1C");
     void func_00119F88(DogVector *theOut) asm("func_00119F88");
     DogVector *func_00119FA4() asm("func_00119FA4");
