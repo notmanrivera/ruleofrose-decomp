@@ -5876,7 +5876,6 @@ extern "C" void func_001D0C64(GamMan *arg0, unsigned int arg1, GamColliQuad *arg
 
 // NON_MATCHING: 7/117 differ, 3 edits: the store of m_colScaleDist comes last,
 // as if its value did not die there in ours.
-#ifdef NON_MATCHING
 static inline void getColPrm_D0EFC(ObjStat *o, void *theOut) { *(tagColParam *)theOut = o->m_colPrm; }
 extern "C" void func_001F47F0(TskSeqEvent *, int, int, const TskSeqEvent::Params *);
 extern "C" void func_001D0EFC(GamMan *arg0, ACHRstat *arg1, float fparg0, int arg2) {
@@ -5895,11 +5894,11 @@ extern "C" void func_001D0EFC(GamMan *arg0, ACHRstat *arg1, float fparg0, int ar
         if (flag == 0) {
             sp30.m_size = 0.0f;
             sp30.m_count = 4;
-            arg1->m_colPrm = *(tagColParam *)&sp30;
             TskSeqEvent::Params sp60;
             sp60.m_frameMax = 0x3C;
             sp60.m_colScaleDist = fparg0;
             sp60.m_col = *(tagColParam *)&sp30;
+            arg1->m_colPrm = *(tagColParam *)&sp30;
             if (func_001E7D7C((GamTaskMan *)&D_007A3D80, *s2) != 0) {
                 if (arg2 == 0) {
                     static_cast<TskSeqEvent *>(func_001E79C0(&D_007A3D80, *s2))->set_col_scale_dist(fparg0);
@@ -5912,9 +5911,6 @@ extern "C" void func_001D0EFC(GamMan *arg0, ACHRstat *arg1, float fparg0, int ar
         }
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/gamman", func_001D0EFC);
-#endif
 
 extern "C" int func_001D10D0(GamMan *self, unsigned int oid, int flags)
 {
