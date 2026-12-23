@@ -2,6 +2,7 @@
 #include "sdk/vu0copy.h"
 #include "unk/EventTestTask.h"
 #include "sdk/math.h"
+#include "sdk/stdio.h"
 #include "sdk/string.h"
 #include "sdk/ctype.h"
 #include "bed/bedmemory.h"
@@ -34,7 +35,6 @@ extern int D_002DB2B8;
 extern "C" void func_00131618(MagScene *arg0, float fparg0);
 extern "C" void func_00216AD0(EventTestTask *self);
 extern "C" void func_00217260(EventTestTask *self);
-extern "C" int func_00279C98(char *, const char *, ...);
 extern "C" int func_001C6C28(GamMan *);
 extern "C" int func_00144388();
 static inline unsigned int padRepeatU(const BedPad *p) { return p->m_repeat; }
@@ -205,7 +205,7 @@ extern "C" void func_00216AD0(EventTestTask *self)
             {
                 char tmp[0x80];
                 unsigned int vc = D_007812C0.getVCount() % 10000U;
-                func_00279C98(tmp, "%04d", vc);
+                sprintf(tmp, "%04d", vc);
                 if ((int)vc % 30 < 15) {
                     dbgStub((int)vc % 30);
                 } else {
@@ -217,7 +217,7 @@ extern "C" void func_00216AD0(EventTestTask *self)
                 float pcRot[4] __attribute__((aligned(16)));
                 gamGetPcPos(&D_007812C0, pcPos);
                 gamGetPcRot(&D_007812C0, pcRot);
-                func_00279C98(buf, "%6.1f %6.1f %6.1f (%6.1f)",
+                sprintf(buf, "%6.1f %6.1f %6.1f (%6.1f)",
                     (double)pcPos[0], (double)pcPos[1], (double)pcPos[2],
                     (double)(pcRot[1] * 180.0f) / 3.14159265358979323846);
 
@@ -227,7 +227,7 @@ extern "C" void func_00216AD0(EventTestTask *self)
                     float dogRot[4] __attribute__((aligned(16)));
                     copyEntityPos(dogPos, dog);
                     copyEntityRot(dogRot, dog);
-                    func_00279C98(buf, "%6.1f %6.1f %6.1f (%6.1f)",
+                    sprintf(buf, "%6.1f %6.1f %6.1f (%6.1f)",
                         (double)dogPos[0], (double)dogPos[1], (double)dogPos[2],
                         (double)(dogRot[1] * 180.0f) / 3.14159265358979323846);
                 }
@@ -235,10 +235,10 @@ extern "C" void func_00216AD0(EventTestTask *self)
                 int area = func_001C6C28(&D_007812C0);
                 if (func_0017EA44(&D_00298EE0, area) != 0) {
                     func_0017EB3C(&D_00298EE0, pcPos, area, pcPos);
-                    func_00279C98(buf, "%7.1f %7.1f %7.1f",
+                    sprintf(buf, "%7.1f %7.1f %7.1f",
                         (double)pcPos[0], (double)pcPos[1], (double)pcPos[2]);
                 } else {
-                    func_00279C98(buf, "(%d IS INVALID AREA)", area);
+                    sprintf(buf, "(%d IS INVALID AREA)", area);
                 }
             }
             {
@@ -248,17 +248,17 @@ extern "C" void func_00216AD0(EventTestTask *self)
                 if (memInfo.m_maxFree < D_002DB2A8) {
                     D_002DB2A8 = memInfo.m_maxFree;
                 }
-                func_00279C98(buf, "%8d", memInfo.m_maxFree);
-                func_00279C98(buf, "%8d", memInfo.m_totalFree);
-                func_00279C98(buf, "%8d", D_002DB2A8);
+                sprintf(buf, "%8d", memInfo.m_maxFree);
+                sprintf(buf, "%8d", memInfo.m_totalFree);
+                sprintf(buf, "%8d", D_002DB2A8);
                 sysInfo = D_006E9840.m_info;
-                func_00279C98(buf, "%.2f%%",
+                sprintf(buf, "%.2f%%",
                     (double)(((float)(sysInfo.m_packet_size - sysInfo.m_packet_used) / 1761280.0f) * 100.0f));
             }
-            func_00279C98(buf, "World %d", D_007812C0.getChapter());
+            sprintf(buf, "World %d", D_007812C0.getChapter());
             {
                 int map = func_001C6C38(&D_007812C0);
-                func_00279C98(buf, "(%s)",
+                sprintf(buf, "(%s)",
                     map == 0 ? "MAP_AIRPLANE" :
                     map == 1 ? "MAP_ORPH" :
                     map == 1 ? "MAP_GREG" : "-1");
@@ -269,10 +269,10 @@ extern "C" void func_00216AD0(EventTestTask *self)
                 unsigned short curVal;
                 func_001CB460(&D_007812C0, 0x1B, &curVal);
                 func_001CB460(&D_007812C0, 0x1C, &maxVal);
-                func_00279C98(buf, "%d", curVal);
+                sprintf(buf, "%d", curVal);
                 func_001CB490(&D_007812C0, 0x1B, &curVal);
                 func_001CB490(&D_007812C0, 0x1C, &maxVal);
-                func_00279C98(buf, "%d", curVal);
+                sprintf(buf, "%d", curVal);
             }
             {
                 float camRot[4] __attribute__((aligned(16)));
@@ -287,8 +287,8 @@ extern "C" void func_00216AD0(EventTestTask *self)
 
     if (D_002DB2A4 > 0) {
         if (D_007A3208 >= 0) {
-            func_00279C98(buf, "%5d", D_007B205C->m_unk9C);
-            func_00279C98(buf, "%s", D_007B4E48);
+            sprintf(buf, "%5d", D_007B205C->m_unk9C);
+            sprintf(buf, "%s", D_007B4E48);
             for (int i = 0; i < 0x28; i++) {
                 if (D_007B5968[i] != 0) { float a = D_007B5968[i]; a /= 30.0f; if (a > 1.0f) a = 1.0f; dbgStub((int)(a * 128.0f)); }
             }
@@ -346,7 +346,7 @@ extern "C" void func_00217260(EventTestTask *self)
             char buf[0x40];
             switch (self->m_unk14) {
             case 0: {
-                func_00279C98(buf, "data/seq/w%03d/DBGFLAG.BIN", D_007A3210);
+                sprintf(buf, "data/seq/w%03d/DBGFLAG.BIN", D_007A3210);
                 DbgBinHeader *hdr = (DbgBinHeader *)nagaLoadFile(buf);
                 self->m_unk08 = hdr;
                 self->m_unk0C = (DbgBinEntry *)(hdr + 1);
@@ -357,7 +357,7 @@ extern "C" void func_00217260(EventTestTask *self)
                 break;
             }
             case 1: {
-                func_00279C98(buf, "data/seq/w%03d/DBGSTEP.BIN", D_007A3210);
+                sprintf(buf, "data/seq/w%03d/DBGSTEP.BIN", D_007A3210);
                 DbgBinHeader *hdr = (DbgBinHeader *)nagaLoadFile(buf);
                 self->m_unk08 = hdr;
                 self->m_unk0C = (DbgBinEntry *)(hdr + 1);
@@ -368,7 +368,7 @@ extern "C" void func_00217260(EventTestTask *self)
                 break;
             }
             case 2: {
-                func_00279C98(buf, "data/seq/DBGITEM.BIN");
+                sprintf(buf, "data/seq/DBGITEM.BIN");
                 DbgBinHeader *hdr = (DbgBinHeader *)nagaLoadFile(buf);
                 self->m_unk08 = hdr;
                 self->m_unk0C = (DbgBinEntry *)(hdr + 1);
@@ -387,7 +387,7 @@ extern "C" void func_00217260(EventTestTask *self)
                 self->m_unk10 = 4;
                 break;
             case 5: {
-                func_00279C98(buf, "data/seq/w%03d/DBGAREA.BIN", D_007A3210);
+                sprintf(buf, "data/seq/w%03d/DBGAREA.BIN", D_007A3210);
                 DbgBinHeader *hdr = (DbgBinHeader *)nagaLoadFile(buf);
                 self->m_unk08 = hdr;
                 self->m_unk0C = (DbgBinEntry *)(hdr + 1);
@@ -413,7 +413,7 @@ extern "C" void func_00217260(EventTestTask *self)
         func_00217DA4(self, self->m_unk08->m_count, 0x11);
         for (int i = 0; (i + self->m_unk18) < self->m_unk08->m_count && i < 0x11; i++) {
             char buf[0x40];
-            func_00279C98(buf, "%05d", self->m_unk0C[i + self->m_unk18].m_id);
+            sprintf(buf, "%05d", self->m_unk0C[i + self->m_unk18].m_id);
         }
         func_00217BEC(self, 0x3C);
         func_00217CAC(self, self->m_unk18, 0x11, self->m_unk08->m_count);
@@ -433,14 +433,14 @@ extern "C" void func_00217260(EventTestTask *self)
         func_00217DA4(self, self->m_unk08->m_count, 0x11);
         for (int i = 0; (i + self->m_unk18) < self->m_unk08->m_count && i < 0x11; i++) {
             char buf[0x40];
-            func_00279C98(buf, "%05d", self->m_unk0C[i + self->m_unk18].m_id);
+            sprintf(buf, "%05d", self->m_unk0C[i + self->m_unk18].m_id);
         }
         func_00217BEC(self, 0x3C);
         func_00217CAC(self, self->m_unk18, 0x11, self->m_unk08->m_count);
         if ((padRepeatU(pad1) >> BEDPAD_BIT_CROSS) & 1) {
             char buf[0x40];
             D_007B205C->m_unk9C = self->m_unk0C[self->m_unk14].m_id;
-            func_00279C98(buf, "[Set Step] %s", self->m_unk0C[self->m_unk14].m_name);
+            sprintf(buf, "[Set Step] %s", self->m_unk0C[self->m_unk14].m_name);
         }
         if ((padRepeatU(pad1) >> BEDPAD_BIT_CIRCLE) & 1) {
             self->m_unk10 = 0;
@@ -532,7 +532,7 @@ extern "C" void func_00217260(EventTestTask *self)
         for (int i = 0; (i + self->m_unk18) < self->m_unk08->m_count && i < 0x11; i++) {
             char buf[0x40];
             func_001C8A28(&D_007812C0, (unsigned short)self->m_unk0C[i + self->m_unk18].m_id, 0);
-            func_00279C98(buf, "%05d", self->m_unk0C[i + self->m_unk18].m_id);
+            sprintf(buf, "%05d", self->m_unk0C[i + self->m_unk18].m_id);
         }
         func_00217BEC(self, 0x3C);
         func_00217CAC(self, self->m_unk18, 0x11, self->m_unk08->m_count);
@@ -557,7 +557,7 @@ extern "C" void func_00217260(EventTestTask *self)
         func_00217DA4(self, self->m_unk08->m_count, 0x11);
         for (int i = 0; (i + self->m_unk18) < self->m_unk08->m_count && i < 0x11; i++) {
             char buf[0x40];
-            func_00279C98(buf, "%05d", self->m_unk0C[i + self->m_unk18].m_id);
+            sprintf(buf, "%05d", self->m_unk0C[i + self->m_unk18].m_id);
         }
         func_00217BEC(self, 0x3C);
         func_00217CAC(self, self->m_unk18, 0x11, self->m_unk08->m_count);
