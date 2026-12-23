@@ -3129,7 +3129,8 @@ extern "C" int func_001ADC6C(MnuBoard *arg0, const BedPad *)
     return 0;
 }
 
-// NON_MATCHING: 14 edits: the game keeps `li v1,4; addu` for the flag word, sharing the 4 with m_subStep.
+// NON_MATCHING: 10 edits. The flag read is `&m_words[1]` in a register (a
+// volatile read gives it), and the last branch's delay slot.
 #ifdef NON_MATCHING
 extern "C" int func_001ADCD8(MnuBoard *arg0, const BedPad *)
 {
@@ -3143,10 +3144,18 @@ extern "C" int func_001ADCD8(MnuBoard *arg0, const BedPad *)
         arg0->m_subStep = 3;
         break;
     case 4: {
-        int ready = func_00131550(&((MagSystem *)arg0->m_sys)->m_scene) >= 5;
-        if (ready == 1) {
-            arg0->m_subStep = 0;
-            ret = arg0->m_unk1098;
+        if (arg0->m_unk1098) {
+            int ready = func_00131550(&((MagSystem *)arg0->m_sys)->m_scene) >= 5;
+            if (ready == 1) {
+                arg0->m_subStep = 0;
+                ret = arg0->m_unk1098;
+            }
+        } else {
+            int ready = func_00131550(&((MagSystem *)arg0->m_sys)->m_scene) >= 5;
+            if (ready == 1) {
+                arg0->m_subStep = 0;
+                ret = arg0->m_unk1098;
+            }
         }
         return ret;
     }
@@ -3154,8 +3163,8 @@ extern "C" int func_001ADCD8(MnuBoard *arg0, const BedPad *)
         break;
     }
     if (!gameFlagOn(39)) {
-        arg0->m_subStep = 4;
         arg0->m_unk1098 = 1;
+        arg0->m_subStep = 4;
         func_0017F8FC(&D_007B2580, 4);
     }
     return 0;
