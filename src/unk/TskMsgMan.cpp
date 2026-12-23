@@ -1214,60 +1214,36 @@ int TskMoveSectaFindPath::exec(int, int, void *)
     return 0;
 }
 
-// NON_MATCHING: new
-#ifdef NON_MATCHING
-extern "C" void func_001ED1D0(TskMoveSectaFindPath *arg0) {}
-#else
-INCLUDE_ASM("asm/nonmatchings/unk/TskMsgMan", func_001ED1D0);
-#endif
-
 INCLUDE_RODATA("asm/nonmatchings/unk/TskMsgMan", D_002FDDA0);
-
 INCLUDE_RODATA("asm/nonmatchings/unk/TskMsgMan", D_002FDDA8);
-
 INCLUDE_RODATA("asm/nonmatchings/unk/TskMsgMan", D_002FDDB0);
-
 INCLUDE_RODATA("asm/nonmatchings/unk/TskMsgMan", D_002FDDB8);
 
-INCLUDE_RODATA("asm/nonmatchings/unk/TskMsgMan", D_002FDDC0);
+extern const int D_002FDDB8[2];
 
-INCLUDE_RODATA("asm/nonmatchings/unk/TskMsgMan", D_002FDDC8);
-
-INCLUDE_RODATA("asm/nonmatchings/unk/TskMsgMan", D_002FDDD0);
-
-INCLUDE_RODATA("asm/nonmatchings/unk/TskMsgMan", D_002FDDD8);
-
-INCLUDE_RODATA("asm/nonmatchings/unk/TskMsgMan", D_002FDDE0);
-
-INCLUDE_RODATA("asm/nonmatchings/unk/TskMsgMan", D_002FDDE8);
-
-INCLUDE_RODATA("asm/nonmatchings/unk/TskMsgMan", D_002FDDF0);
-
-INCLUDE_RODATA("asm/nonmatchings/unk/TskMsgMan", D_002FDDF8);
-
-INCLUDE_RODATA("asm/nonmatchings/unk/TskMsgMan", D_002FDE00);
-
-INCLUDE_RODATA("asm/nonmatchings/unk/TskMsgMan", D_002FDE08);
-
-INCLUDE_RODATA("asm/nonmatchings/unk/TskMsgMan", D_002FDE10);
-
-INCLUDE_RODATA("asm/nonmatchings/unk/TskMsgMan", D_002FDE18);
-
-INCLUDE_RODATA("asm/nonmatchings/unk/TskMsgMan", D_002FDE20);
-
-INCLUDE_RODATA("asm/nonmatchings/unk/TskMsgMan", D_002FDE28);
-
-INCLUDE_RODATA("asm/nonmatchings/unk/TskMsgMan", D_002FDE30);
-
-INCLUDE_RODATA("asm/nonmatchings/unk/TskMsgMan", D_002FDE38);
-
-INCLUDE_RODATA("asm/nonmatchings/unk/TskMsgMan", D_002FDE40);
-
-INCLUDE_RODATA("asm/nonmatchings/unk/TskMsgMan", D_002FDE48);
-
-INCLUDE_RODATA("asm/nonmatchings/unk/TskMsgMan", D_002FDE50);
-
-INCLUDE_RODATA("asm/nonmatchings/unk/TskMsgMan", D_002FDE58);
+extern "C" void func_001ED1D0(TskMoveSectaFindPath *arg0)
+{
+    float dist, angle;
+    GET_ACTOR_VEC(arg0->m_pos, arg0->m_chrID, m_pos);
+    arg0->m_rot.f[0] = 0.0f;
+    arg0->m_rot.f[1] = D_006FBD80.getActor(arg0->m_chrID)->func_0010A650();
+    arg0->m_rot.f[2] = 0.0f;
+    TskPathWaypoint **list = arg0->m_waypoints;
+    TskPathWaypoint *target = list[arg0->m_waypointIdx];
+    angle = func_002180E4(&dist, target->m_x - arg0->m_pos.f[0], target->m_z - arg0->m_pos.f[2]);
+    if (arg0->m_unk298 <= 0) {
+        if (arg0->m_unk230.f[0] == 0.0f) arg0->m_unk230.f[0] = 1.0f;
+        arg0->m_vel.f[0] = sinf(angle) * arg0->m_unk230.f[0];
+        arg0->m_vel.f[1] = 0.0f;
+        arg0->m_vel.f[2] = cosf(angle) * arg0->m_unk230.f[0];
+        arg0->m_cnt = (int)(dist / arg0->m_unk230.f[0]);
+        func_001F6308(arg0->m_chrID, arg0->m_mtn, 0, 0x100, arg0->m_oid, arg0->m_mtnSpeed, 0);
+    } else {
+        arg0->m_cnt = func_001EE7F0(arg0->m_oid, (unsigned short)arg0->m_chrID, angle, dist, &arg0->m_unk294, arg0->m_mtn, arg0->m_mtnSpeed);
+    }
+    float yaw = arg0->m_rot.f[1];
+    TURN_TO(arg0, arg0->m_unk298 <= 0, angle, arg0->m_unk2B4, D_002FDDB8)
+}
 
 TskMoveSecta::TskMoveSecta(int theOid, int theType, int theNum, int theTarget, float theSpeed, int theMtn, float theMtnSpeed)
 {
