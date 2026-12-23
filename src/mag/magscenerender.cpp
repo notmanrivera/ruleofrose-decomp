@@ -10,6 +10,9 @@ extern "C" void func_00139664(MagScene *, I3dDraw *, DogActor *, DogEntity *);
 extern "C" void func_00139B4C(MagScene *, int, I3dDraw *, DogActor *, float (*)[4]);
 extern "C" int func_0021A8E0(tag_I3rRoot_s *);
 extern "C" void func_0013AB30(MagScene *, int, int, I3dDraw *, int, int, I3dViewState *);
+// Draws theActor (its topmost parent) mirrored in the plane m_unk85494 (0: x,
+// 1: z, 2: y, the floor) at m_unk85498, when it and the camera are on the same
+// side: position and scale are flipped, drawn and put back.
 extern "C" void func_0013B870(MagScene *, DogActor *, void *);
 extern "C" void func_0013B20C(MagScene *, I3dRenderStage *);
 float vecDist(const float *, const float *);
@@ -696,164 +699,91 @@ extern "C" void func_0013B650(MagScene *scene, MagSceneSortItem *theArray, int t
     } while (--i != 0);
 }
 
-// NON_MATCHING: 8/274 differ, 7 edits
-#ifdef NON_MATCHING
-struct MagSceneReflectionAxes {
-    int axis[4];
-};
-extern const MagSceneReflectionAxes D_002EE258;
+static inline void getPos3(const DogEntityEx *p, float *v)
+{
+    v[0] = p->m_pos.m_x;
+    v[1] = p->m_pos.m_y;
+    v[2] = p->m_pos.m_z;
+}
+static inline void getRot3(const DogEntityEx *p, float *v)
+{
+    v[0] = p->m_rot.m_x;
+    v[1] = p->m_rot.m_y;
+    v[2] = p->m_rot.m_z;
+}
+static inline void getScale3(const DogEntityEx *p, float *v)
+{
+    v[0] = p->m_scale.m_x;
+    v[1] = p->m_scale.m_y;
+    v[2] = p->m_scale.m_z;
+}
+static inline void setScale3(DogEntityEx *p, const float *v)
+{
+    p->m_scale.m_x = v[0];
+    p->m_scale.m_y = v[1];
+    p->m_scale.m_z = v[2];
+    p->m_dirty = 1;
+}
 
 extern "C" void func_0013B870(MagScene *arg0, DogActor *arg1, void *arg2)
 {
-    register MagScene *scene PS2_REG("$20") = arg0;
-    register DogActor *actor PS2_REG("$22") = arg1;
-    register int mode PS2_REG("$3") = scene->m_unk85494;
-    register const MagSceneReflectionAxes *axes PS2_REG("$8") = &D_002EE258;
-    const MagSceneReflectionAxes tbl = *axes;
+    const int axis_tbl[4] = { 0, 2, 1, 0 };
     float pos[4];
     float rot[4];
     float scale[4];
-    float *pPos = pos;
-
-    register float x PS2_REG("$f0") = actor->m_pos.m_x;
-    register const int *entry PS2_REG("$3") = &tbl.axis[mode];
-    register float y PS2_REG("$f1") = actor->m_pos.m_y;
-    register float z PS2_REG("$f2") = actor->m_pos.m_z;
-    int ax;
-    {
-        register int axisValue PS2_REG("$3") = *entry;
-        ax = axisValue;
-    }
-    pPos[0] = x;
-    pos[1] = y;
-    pos[2] = z;
-    DogEntityEx *camera = &scene->m_camera;
+    int ax = axis_tbl[arg0->m_unk85494];
+    getPos3(arg1, pos);
+    DogEntityEx *camera = &arg0->m_camera;
     camera->transform();
-    float *camTranslation = scene->m_camera.m_mat[3];
-
-    float *axisPos = pPos + ax;
-    if (!(*axisPos > scene->m_unk85498
-              ? camTranslation[ax] < scene->m_unk85498
-              : camTranslation[ax] > scene->m_unk85498)) {
-        DogEntityEx *root = actor;
-        while (root->getParent() != 0) {
-            root = root->getParent();
-        }
-
-        float *pScale = scale;
-        int currentMode = scene->m_unk85494;
-        DogVector *camPos = &scene->m_camera.m_pos;
-        DogVector *camRot = &scene->m_camera.m_rot;
-        pPos[0] = root->m_pos.m_x;
-        pos[1] = root->m_pos.m_y;
-        pos[2] = root->m_pos.m_z;
-        rot[0] = root->m_rot.m_x;
-        rot[1] = root->m_rot.m_y;
-        rot[2] = root->m_rot.m_z;
-        pScale[0] = root->m_scale.m_x;
-        scale[1] = root->m_scale.m_y;
-        scale[2] = root->m_scale.m_z;
-
-        if (currentMode != 2) {
-            float *axisPos = pPos + ax;
-            float *axisScale = pScale + ax;
-            float distance = *axisPos - scene->m_unk85498;
-            pos[3] = *axisPos;
-            *axisPos -= 2.0f * distance;
-            root->m_pos.m_x = pPos[0];
-            root->m_pos.m_y = pos[1];
-            root->m_pos.m_z = pos[2];
-            root->m_dirty = 1;
-
-            register float rotation PS2_REG("$f0") = rot[1];
-            rot[3] = rotation;
-            rot[1] = -rotation;
-            rotation = rot[0];
-            root->m_rot.m_x = rotation;
-            root->m_rot.m_y = rot[1];
-            root->m_rot.m_z = rot[2];
-            root->normalizeRot();
-            root->m_dirty = 1;
-
-            float tmpScale = *axisScale;
-            scale[3] = tmpScale;
-            *axisScale = -tmpScale;
-            root->m_scale.m_x = pScale[0];
-            root->m_scale.m_y = scale[1];
-            root->m_scale.m_z = scale[2];
-            root->m_dirty = 1;
-
-            actor->vfunc12(arg2, camRot, camPos);
-
-            *axisPos = pos[3];
-            root->m_pos.m_x = pPos[0];
-            root->m_pos.m_y = pos[1];
-            root->m_pos.m_z = pos[2];
-            root->m_dirty = 1;
-
-            rotation = rot[3];
-            rot[1] = rotation;
-            rotation = rot[0];
-            root->m_rot.m_x = rotation;
-            root->m_rot.m_y = rot[1];
-            root->m_rot.m_z = rot[2];
-            root->normalizeRot();
-            root->m_dirty = 1;
-
-            *axisScale = scale[3];
-            root->m_scale.m_x = pScale[0];
-            root->m_scale.m_y = scale[1];
-            root->m_scale.m_z = scale[2];
-            root->m_dirty = 1;
-        } else {
-            float *axisPos = pPos + ax;
-            float *axisScale = pScale + ax;
-            root->transform();
-            float saved = *axisPos;
-            float plane = scene->m_unk85498;
-            pos[3] = saved;
-            float *translation = root->m_mat[3];
-            float distance = translation[ax] - plane;
-            *axisPos -= 2.0f * distance;
-            root->m_pos.m_x = pPos[0];
-            root->m_pos.m_y = pos[1];
-            root->m_pos.m_z = pos[2];
-            root->m_dirty = 1;
-
-            float tmpScale = *axisScale;
-            scale[3] = tmpScale;
-            *axisScale = -tmpScale;
-            root->m_scale.m_x = pScale[0];
-            root->m_scale.m_y = scale[1];
-            root->m_scale.m_z = scale[2];
-            root->m_dirty = 1;
-
-            actor->vfunc12(arg2, camRot, camPos);
-
-            *axisPos = pos[3];
-            root->m_pos.m_x = pPos[0];
-            root->m_pos.m_y = pos[1];
-            float posZ = pos[2];
-            root->m_dirty = 1;
-            root->m_pos.m_z = posZ;
-
-            *axisScale = scale[3];
-            root->m_scale.m_x = pScale[0];
-            root->m_scale.m_y = scale[1];
-            float scaleZ = scale[2];
-            root->m_dirty = 1;
-            root->m_scale.m_z = scaleZ;
-        }
+    float *camTrans = arg0->m_camera.m_mat[3];
+    if (pos[ax] > arg0->m_unk85498 ? camTrans[ax] < arg0->m_unk85498 : camTrans[ax] > arg0->m_unk85498) {
+        return;
+    }
+    DogEntityEx *root = arg1;
+    while (root->getParent() != 0) {
+        root = root->getParent();
+    }
+    DogVector *camPos = &arg0->m_camera.m_pos;
+    DogVector *camRot = &arg0->m_camera.m_rot;
+    getPos3(root, pos);
+    getRot3(root, rot);
+    getScale3(root, scale);
+    if (arg0->m_unk85494 != 2) {
+        pos[3] = pos[ax];
+        pos[ax] -= 2.0f * (pos[3] - arg0->m_unk85498);
+        root->setPos(pos);
+        rot[3] = rot[1];
+        rot[1] = -rot[3];
+        root->setRot(rot);
+        scale[3] = scale[ax];
+        scale[ax] = -scale[3];
+        setScale3(root, scale);
+        arg1->vfunc12(arg2, camRot, camPos);
+        pos[ax] = pos[3];
+        root->setPos(pos);
+        rot[1] = rot[3];
+        root->setRot(rot);
+        scale[ax] = scale[3];
+        setScale3(root, scale);
+    } else {
+        root->transform();
+        pos[3] = pos[ax];
+        float *trans = root->m_mat[3];
+        pos[ax] -= 2.0f * (trans[ax] - arg0->m_unk85498);
+        root->setPos(pos);
+        scale[3] = scale[ax];
+        scale[ax] = -scale[3];
+        setScale3(root, scale);
+        arg1->vfunc12(arg2, camRot, camPos);
+        pos[ax] = pos[3];
+        root->setPos(pos);
+        scale[ax] = scale[3];
+        setScale3(root, scale);
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/mag/magscenerender", func_0013B870);
-#endif
 
 extern "C" void func_0013BCB8(void) {
 }
-
-INCLUDE_RODATA("asm/nonmatchings/mag/magscenerender", D_002EE258);
 
 extern "C" void func_001406B8(MagScene *, I3dDraw *);
 extern "C" void func_00140E88(MagScene *, I3dDraw *, int);
