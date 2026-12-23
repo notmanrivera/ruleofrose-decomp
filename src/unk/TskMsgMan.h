@@ -149,7 +149,7 @@ public:
     int nextPointRandom();
 
     TskMovePointPath() {}
-    TskMovePointPath(int theOid, unsigned int theType, int theNum, int thePath, int theMtn, float theSpeed, float theMtnSpeed) asm("func_001EC344");
+    TskMovePointPath(int theOid, unsigned int theType, int theNum, int thePath, float theSpeed, int theMtn, float theMtnSpeed) asm("func_001EC344");
     virtual int get_task_type() { return 0xA; }
     virtual void init() {}
     virtual int exec(int, int, void *);

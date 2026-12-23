@@ -3680,7 +3680,6 @@ extern "C" int func_0020BD00()
 }
 
 
-extern "C" void func_001EC344(TskMovePointPath *, int, unsigned int, int, int, void *, float, float);
 extern "C" void func_001EC940(TskMoveSectaFindPath *, int, int, int, int, int, int, float, float);
 extern "C" void func_001ED998(TskMoveSecta *, int, int, int, int, float, int, float);
 
@@ -3722,32 +3721,28 @@ extern "C" int func_0020BD08(unsigned int theCmd, unsigned int theOid, int theNu
     case 20: {
         type = kind * 4;
         killTask(slot);
-        TskMovePointPath *task = (TskMovePointPath *)operator new(sizeof(TskMovePointPath));
-        func_001EC344(task, theOid, type, theNum, theArg, reinterpret_cast<void *>(turn), *(float *)&theArg2, step);
+        TskMovePointPath *task = new TskMovePointPath(theOid, type, theNum, theArg, *(float *)&theArg2, turn, step);
         func_001E71FC(&D_007A3D80, 1, -1, 1, 0, reinterpret_cast<CmnITask *>(task), 0, slot, 0x11);
         break;
     }
     case 21: {
         type = kind * 4 + 1;
         killTask(slot);
-        TskMovePointPath *task = (TskMovePointPath *)operator new(sizeof(TskMovePointPath));
-        func_001EC344(task, theOid, type, theNum, theArg, reinterpret_cast<void *>(turn), *(float *)&theArg2, step);
+        TskMovePointPath *task = new TskMovePointPath(theOid, type, theNum, theArg, *(float *)&theArg2, turn, step);
         func_001E71FC(&D_007A3D80, 1, -1, 1, 0, reinterpret_cast<CmnITask *>(task), 0, slot, 0x11);
         break;
     }
     case 22: {
         type = kind * 4 + 2;
         killTask(slot);
-        TskMovePointPath *task = (TskMovePointPath *)operator new(sizeof(TskMovePointPath));
-        func_001EC344(task, theOid, type, theNum, theArg, reinterpret_cast<void *>(turn), *(float *)&theArg2, step);
+        TskMovePointPath *task = new TskMovePointPath(theOid, type, theNum, theArg, *(float *)&theArg2, turn, step);
         func_001E71FC(&D_007A3D80, 1, -1, 1, 0, reinterpret_cast<CmnITask *>(task), 0, slot, 0x11);
         break;
     }
     case 23: {
         type = kind * 4 + 3;
         killTask(slot);
-        TskMovePointPath *task = (TskMovePointPath *)operator new(sizeof(TskMovePointPath));
-        func_001EC344(task, theOid, type, theNum, theArg, reinterpret_cast<void *>(turn), *(float *)&theArg2, step);
+        TskMovePointPath *task = new TskMovePointPath(theOid, type, theNum, theArg, *(float *)&theArg2, turn, step);
         func_001E71FC(&D_007A3D80, 1, -1, 1, 0, reinterpret_cast<CmnITask *>(task), 0, slot, 0x11);
         break;
     }

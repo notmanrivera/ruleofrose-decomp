@@ -895,72 +895,59 @@ INCLUDE_RODATA("asm/nonmatchings/unk/TskMsgMan", D_002FDD70);
 INCLUDE_RODATA("asm/nonmatchings/unk/TskMsgMan", D_002FDD78);
 
 // NON_MATCHING: 3/150 differ, 2 edits
-#ifdef NON_MATCHING
 struct PathFnCopy { int w[2]; };
 extern const PathFnCopy D_002FDD60, D_002FDD68, D_002FDD70, D_002FDD78;
-extern "C" void func_001EC344(TskMovePointPath *arg0, int arg1, unsigned int arg2, int arg3, int arg4, void *arg5, float fparg0, float fparg1) {
-    int temp_a1;
-    unsigned int temp_v1;
-    float *p40;
-    float *p50;
-    ObjStat *temp_v0;
-    DogActor *d;
-
-    *(void **)arg0 = (void *)&_vt$16TskMovePointPath;
-    arg0->m_oid = arg1;
-    temp_v0 = D_007812C0.getACHRstat(arg1);
-    p40 = arg0->m_pos.f;
-    arg0->m_obj = temp_v0;
-    p50 = arg0->m_rot.f;
-    temp_a1 = temp_v0->getChrID();
-    arg0->m_type = arg2;
-    arg0->m_chrID = temp_a1;
-    arg0->m_pathTop = arg4;
-    arg0->m_speed = fparg0;
-    arg0->m_mtn = (int)arg5;
-    arg0->m_pointNum = arg3;
-    arg0->m_mtnSpeed = fparg1;
-    d = getDogActor(&D_006FBD80, temp_a1);
-    arg0->m_pointIdx = 0;
-    arg0->m_unk78 = 0;
-    p40[0] = d->m_pos.m_x;
-    p40[1] = d->m_pos.m_y;
-    p40[2] = d->m_pos.m_z;
-    d = getDogActor(&D_006FBD80, arg0->m_chrID);
-    p50[0] = d->m_rot.m_x;
-    p50[1] = d->m_rot.m_y;
-    p50[2] = d->m_rot.m_z;
-    temp_v1 = (unsigned int)arg0->m_type;
-    switch (temp_v1) {
+// func_001EC344
+TskMovePointPath::TskMovePointPath(int theOid, unsigned int theType, int theNum, int thePath, float theSpeed, int theMtn, float theMtnSpeed)
+{
+    m_oid = theOid;
+    m_obj = D_007812C0.getACHRstat(theOid);
+    float *pos = m_pos.f;
+    float *rot = m_rot.f;
+    m_chrID = m_obj->getChrID();
+    m_type = theType;
+    m_pathTop = thePath;
+    m_pointNum = theNum;
+    m_speed = theSpeed;
+    m_mtn = theMtn;
+    m_mtnSpeed = theMtnSpeed;
+    m_pointIdx = 0;
+    m_unk78 = 0;
+    DogActor *actor = D_006FBD80.getActor(m_chrID);
+    pos[0] = actor->m_pos.m_x;
+    pos[1] = actor->m_pos.m_y;
+    pos[2] = actor->m_pos.m_z;
+    actor = D_006FBD80.getActor(m_chrID);
+    rot[0] = actor->m_rot.m_x;
+    rot[1] = actor->m_rot.m_y;
+    rot[2] = actor->m_rot.m_z;
+    switch (m_type) {
     case 0:
     case 4:
-        arg0->m_points = (float *)arg0->m_pathTop;
-        *(PathFnCopy *)&arg0->m_func = D_002FDD60;
+        m_points = (float *)m_pathTop;
+        *(PathFnCopy *)&m_func = D_002FDD60;
         break;
     case 1:
     case 5:
-        arg0->m_points = (float *)arg0->m_pathTop;
-        *(PathFnCopy *)&arg0->m_func = D_002FDD68;
+        m_points = (float *)m_pathTop;
+        *(PathFnCopy *)&m_func = D_002FDD68;
         break;
     case 2:
     case 6:
-        arg0->m_points = (float *)(arg0->m_pathTop + ((rand() % arg0->m_pointNum) * 8));
-        *(PathFnCopy *)&arg0->m_func = D_002FDD70;
+        m_points = (float *)(m_pathTop + (rand() % m_pointNum) * 8);
+        *(PathFnCopy *)&m_func = D_002FDD70;
         break;
     case 3:
     case 7:
-        arg0->m_points = (float *)(arg0->m_pathTop + ((rand() % arg0->m_pointNum) * 8));
-        *(PathFnCopy *)&arg0->m_func = D_002FDD78;
+        m_points = (float *)(m_pathTop + (rand() % m_pointNum) * 8);
+        *(PathFnCopy *)&m_func = D_002FDD78;
         break;
     }
-    if (arg0->m_type < 4) {
-        func_001F6308(arg0->m_chrID, arg0->m_mtn, 0, 0x100, arg1, arg0->m_mtnSpeed, 0);
+    if (m_type < 4) {
+        func_001F6308(m_chrID, m_mtn, 0, 0x100, theOid, m_mtnSpeed, 0);
     }
-    return func_001EC834((TskMovePointPath *)arg0);
+    func_001EC834(this);
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/unk/TskMsgMan", func_001EC344);
-#endif
 
 TskMovePointPath::~TskMovePointPath()
 {
