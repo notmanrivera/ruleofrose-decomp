@@ -24,7 +24,6 @@ extern "C" void func_00192BA4(MnuBase *, int, int, int, int, int);
 extern "C" int func_001D83D0(GamMan *, int, int, int);
 // The real parameter is a GamItemStock (game/gamman.h); a GamItem, which
 // has no operator=, keeps func_0019BEB0's copy as the game has it.
-extern "C" int func_001C9198_item(GamMan *, GamItem) asm("func_001C9198");
 extern "C" void func_0019B020(MnuStock *, int);
 extern "C" void func_0019B384(MnuStock *, int);
 extern "C" void func_0019BD6C(MnuStock *);
@@ -1736,22 +1735,27 @@ extern "C" int func_0019BEB0(MnuStock *arg0, int arg1, int arg2) {
     if (p1110->m_uid == 0xA00) {
         GamItem *p1510 = arg0->m_haveItems[arg1];
         if (p1510->m_uid != 0xA00) {
-            func_001C9198_item(&D_007812C0, *p1510);
+            GamItemStock old;
+            old.m_item = *p1510;
+            func_001C9198(&D_007812C0, old);
             ret = 1;
             func_001C8214(&D_007812C0, arg1);
         }
     } else {
-        GamItem item = *p1110;
+        GamItemStock item;
+        item.m_item = *p1110;
         GamItem *p1510 = arg0->m_haveItems[arg1];
         if (p1510->m_uid != 0xA00) {
             if (p1110->m_uid != p1510->m_uid) {
-                func_001C9198_item(&D_007812C0, *p1510);
+                GamItemStock old;
+                old.m_item = *p1510;
+                func_001C9198(&D_007812C0, old);
                 func_001C8214(&D_007812C0, arg1);
             }
         }
         ret = 1;
         func_001C94D8(&D_007812C0, arg0->m_stockItems[arg2]->m_uid, 0);
-        func_001C812C(&D_007812C0, arg1, &item);
+        func_001C812C(&D_007812C0, arg1, item);
     }
     func_0019B020(arg0, arg0->m_cursor[0]);
     func_0019B384(arg0, arg0->m_cursor[2]);

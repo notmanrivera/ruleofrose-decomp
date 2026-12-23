@@ -1386,26 +1386,24 @@ extern "C" void func_001C4FA4(GamMan *self)
     func_001CED18(self);
 }
 
-// NON_MATCHING: 41/41 differ, 4 relocs differ (size 0xA4, game 0xD4), 43 edits
-#ifdef NON_MATCHING
+// Through a parameter the address of D_007812C0 is not folded into the member's.
+static inline GamMan *gamMan(GamMan *self) { return self; }
 extern "C" void func_001C4FC0()
 {
-    GamList<FCHRstat *>::iterator it = D_007812C0.m_fchrList.begin();
-    GamList<FCHRstat *>::iterator end = D_007812C0.m_fchrList.end();
-    while (it != end) {
+    GamList<FCHRstat *>::iterator last = gamMan(&D_007812C0)->m_fchrList.end();
+    int unused[2];   // the game's frame has a hole here
+    GamList<FCHRstat *>::iterator it = gamMan(&D_007812C0)->m_fchrList.begin();
+    while (it != last) {
         FCHRstat *obj = *it;
-        if (((obj->m_oid >> 23) & 0x1F) == 9) {
+        if (((unsigned int)obj->m_oid >> 23 & 0x1F) == 9) {
             int id;
             int areas[2];
             func_001DB31C(obj, 0x41, &id);
             func_001C9920(&D_007812C0, id, 12, areas, 0);
         }
-        ++it;
+        it++;
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/gamman", func_001C4FC0);
-#endif
 
 extern "C" void func_001C5094(GamMan *arg0, int arg1, int arg2, int arg3)
 {
@@ -2625,34 +2623,31 @@ addItem:
     return 0;
 }
 
-// NON_MATCHING: 51/58 differ, 53 edits
-#ifdef NON_MATCHING
-extern "C" void func_001C812C(GamMan *self, int index, const GamItem *item)
+extern "C" void func_001C812C(GamMan *self, int index, GamItemStock item)
 {
-    GamItem entry = *item;
-    const GamUnq200 *record = reinterpret_cast<const GamUnq200 *>(entry.m_unq);
-    if (record->m_flg & 0x20000) {
-        GamItem *p = self->m_itemHave.m_begin;
-        GamItem *end = self->m_itemHave.m_end;
-        for (int i = 0; p != end; ++p, ++i) {
-            if (p->m_uid == entry.m_uid) {
-                p->m_num += entry.m_num;
+    int i = 0;
+    if (((const GamUnq200 *)item.m_item.m_unq)->m_flg & 0x20000) {
+        GamItemHave *have = &self->m_itemHave;
+        GamItem *p = have->m_begin;
+        GamItem *end = have->m_end;
+        for (; p != end; ++p, ++i) {
+            if (p->m_uid == item.m_item.m_uid) {
+                p->m_num += item.m_item.m_num;
                 if (p->m_num >= 100) {
                     p->m_num = 99;
                 }
                 if (index == i) {
                     return;
                 }
-                entry.m_uid = 0xA00;
-                break;
+                item.m_item.m_uid = 0xA00;
+                self->m_itemHave[index] = item.m_item;
+                return;
             }
+            
         }
     }
-    self->m_itemHave.m_begin[index] = entry;
+    self->m_itemHave[index] = item.m_item;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/gamman", func_001C812C);
-#endif
 
 extern "C" void func_001C8214(GamMan *arg0, int arg1)
 {
@@ -2764,39 +2759,37 @@ extern "C" void func_001C8598(GamMan *self, unsigned short uid, int)
     }
 }
 
-// NON_MATCHING: 53/53 differ (size 0xD4, game 0x108), 107 edits
-#ifdef NON_MATCHING
 extern "C" int func_001C8604(GamMan *self, int *count)
 {
     int matches = 0;
     int minimum = 1000;
     int best = 0;
-    unsigned short equipped = self->m_pcEquipItem;
-    if (self->m_equipNum != 6 && (equipped == 0xA3E || equipped == 0xA43)) {
-        bool secondKind = equipped != 0xA3E;
-        for (int i = 0; i < 12; ++i) {
-            GamItem &item = self->m_itemHave.m_begin[i];
-            if ((!secondKind && item.m_uid == 0xA42) || (secondKind && item.m_uid == 0xA3F)) {
-                int quantity = item.m_num;
-                ++matches;
-                if (quantity < minimum) {
-                    minimum = quantity;
-                    best = i;
-                }
+    if (self->m_equipNum == 6) {
+        return 0;
+    }
+    unsigned int equipped = self->m_pcEquipItem;
+    if ((unsigned short)equipped != 0xA3E && (unsigned short)equipped != 0xA43) {
+        return 0;
+    }
+    bool secondKind = equipped != 0xA3E;
+    for (int i = 0; i < 12; ++i) {
+        if ((secondKind == 0 && self->m_itemHave[i].m_uid == 0xA42) || (secondKind == 1 && self->m_itemHave[i].m_uid == 0xA3F)) {
+            int quantity = self->m_itemHave[i].m_num;
+            ++matches;
+            if (quantity < minimum) {
+                minimum = quantity;
+                best = i;
             }
-        }
-        if (matches != 0) {
-            if (count != 0) {
-                *count = matches;
-            }
-            return best + 1;
         }
     }
-    return 0;
+    if (matches == 0) {
+        return 0;
+    }
+    if (count != 0) {
+        *count = matches;
+    }
+    return best + 1;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/gamman", func_001C8604);
-#endif
 
 extern "C" int func_001C870C(GamMan *arg0, int arg1)
 {
@@ -2930,20 +2923,19 @@ loop_1:
     return var_a2;
 }
 
-// NON_MATCHING: 33/42 differ (size 0xA8, game 0xC0), 27 edits
-#ifdef NON_MATCHING
-extern "C" int func_001C8A28(GamMan *game, int uid, int includeStock)
+extern "C" int func_001C8A28(GamMan *self, int uid, int includeStock)
 {
-    GamMan *self = static_cast<GamMan *>(game);
     unsigned short target = uid;
     for (int i = 0; i < 12; ++i) {
-        if (self->m_itemHave.m_begin[i].m_uid == target) {
+        if (self->m_itemHave[i].m_uid == target) {
             return 1;
         }
     }
     if (includeStock != 0) {
-        GamList<GamItemStock>::iterator it = self->m_itemStock.begin();
-        GamList<GamItemStock>::iterator end = self->m_itemStock.end();
+        GamList<GamItemStock>::iterator it;
+        GamList<GamItemStock>::iterator end;
+        it = self->m_itemStock.begin();
+        end = self->m_itemStock.end();
         while (it != end) {
             if ((*it).m_item.m_uid == target) {
                 return 1;
@@ -2953,9 +2945,6 @@ extern "C" int func_001C8A28(GamMan *game, int uid, int includeStock)
     }
     return 0;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/gamman", func_001C8A28);
-#endif
 
 extern "C" int func_001C8AE8(GamMan *self, unsigned short theUID, int theStock)
 {
@@ -4144,18 +4133,20 @@ extern "C" void func_001CB970(GamMan *arg0, void *arg1, int arg2, float *arg3)
     }
 }
 
-// NON_MATCHING: 36/36 differ (size 0x90, game 0xF0), 43 edits
-#ifdef NON_MATCHING
 extern "C" void func_001CBA0C(GamMan *self, void *key, int value)
 {
     GamPair pair;
+    GamList<GamPair>::iterator it;
+    GamList<GamPair>::iterator last;
+    it = self->m_unk20B00.begin();
+    last = self->m_unk20B00.end();
+    while (it != last) {
+        ++it;
+    }
     pair.m_key = reinterpret_cast<int>(key);
     pair.m_val = value;
     self->m_unk20B00.push_back(pair);
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/gamman", func_001CBA0C);
-#endif
 
 extern "C" int func_001CBAFC(GamMan *arg0, int arg1)
 {

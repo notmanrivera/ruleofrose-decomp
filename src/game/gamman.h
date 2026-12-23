@@ -48,6 +48,10 @@ struct GamItemHave {
     GamItem *m_end;             // +0x04
     int m_max;                  // +0x08
     GamItem m_buf[12] __attribute__((aligned(64)));     // +0x40
+
+    // Inlined everywhere: an element's address comes out as base + index*16
+    // only through it.
+    GamItem &operator[](int n) { return m_begin[n]; }
 };
 
 // getItemStockPtr's element: the item sits at +0x10 of a 0x20-byte node, so
@@ -475,7 +479,7 @@ extern "C" void func_001C5E1C(GamMan *self, int theEvent);
 extern "C" void func_001CFA5C(GamMan *self, int theA, int theB, int theC, int theD, int theE);
 extern "C" void func_001CB490(GamMan *self, int kind, void *data);
 // Puts *item in slot index of the items in hand.
-extern "C" void func_001C812C(GamMan *self, int index, const GamItem *item);
+extern "C" void func_001C812C(GamMan *self, int index, GamItemStock item);
 extern "C" void func_001C8214(GamMan *self, int);
 // Adds theItem to the stock (piled on one with the same uid when its record
 // allows, up to 99); 1 when the stock is full.
