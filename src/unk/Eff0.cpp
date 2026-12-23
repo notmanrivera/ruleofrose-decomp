@@ -361,7 +361,6 @@ INCLUDE_RODATA("asm/nonmatchings/unk/Eff0", D_002F1F38);
 INCLUDE_RODATA("asm/nonmatchings/unk/Eff0", D_002F1F40);
 
 // NON_MATCHING: 2/186 differ, 1 reloc differs, 4 edits
-#ifdef NON_MATCHING
 #include "bed/bedmemory.h"
 struct Bg02Data { int words[8]; };
 struct EffBg1Arg : public Eff0Arg {
@@ -392,8 +391,9 @@ extern "C" int EffBg1__vfunc_02(EffGeneric1 *obj, EffBg1Arg *param)
                     memset(obj->m_data, 0, 0x10);
                     obj->m_data->m_flags = 7;
                 }
-                EffGenericChunk *chunk = (EffGenericChunk *)((char *)obj->m_data + 0x10);
-                for (int i = 0; i < obj->m_data->m_chunkCount; i++) {
+                EffGenericChunk *chunk = (EffGenericChunk *)(obj->m_data + 1);
+                int i;
+                for (i = 0; i < obj->m_data->m_chunkCount; i++) {
                     switch (chunk->m_type) {
                     case 4:
                         *(Bg02Data *)chunk->m_tag = param->m_tag;
@@ -411,13 +411,10 @@ extern "C" int EffBg1__vfunc_02(EffGeneric1 *obj, EffBg1Arg *param)
                 obj->m_maxFrame = *(unsigned short *)obj->m_data->m_pad04;
                 int count = func_0022AEC0(obj->m_buf24 + 0x10);
                 if (count > 0) {
-                    register int bytes PS2_REG("$5") = count * 16;
-                    register BedMemory *mem PS2_REG("$4") = &D_006E9800;
-                    obj->m_uvList = (EffVec4 *)mem->alloc(bytes, -1);
-                    register int n PS2_REG("$6");
-                    for (n = 0; n < count; n++) {
-                        obj->m_uvList[n].x = obj->m_uvList[n].y = 0.0f;
-                        obj->m_uvList[n].z = obj->m_uvList[n].w = 1.0f;
+                    obj->m_uvList = (EffVec4 *)D_006E9800.alloc(count * sizeof(EffVec4), -1);
+                    for (i = 0; i < count; i++) {
+                        obj->m_uvList[i].x = obj->m_uvList[i].y = 0.0f;
+                        obj->m_uvList[i].z = obj->m_uvList[i].w = 1.0f;
                     }
                     return 1;
                 }
@@ -428,9 +425,6 @@ extern "C" int EffBg1__vfunc_02(EffGeneric1 *obj, EffBg1Arg *param)
     }
     return result;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/unk/Eff0", EffBg1__vfunc_02);
-#endif
 
 extern "C" int liveExec__6EffBg1(EffGeneric1 *self)
 {
