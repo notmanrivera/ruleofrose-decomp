@@ -1168,7 +1168,7 @@ extern "C" int liveExec__13EffBloodStay2(EffBloodStay2 *obj)
         return 1;
     }
     float *p = obj->m_4B0;
-    float *v = reinterpret_cast<float *>(obj->m_4B4);
+    const float *v = obj->m_4B4;
     stack.vel.x = p[0]; stack.vel.y = p[1]; stack.vel.z = p[2]; stack.vel.w = 1.0f;
     stack.pos = stack.vel;
     stack.delta.x = v[0]; stack.delta.y = v[1]; stack.delta.z = v[2]; stack.delta.w = 0.0f;
@@ -1257,7 +1257,7 @@ extern "C" unsigned long long *renderMain__13EffBloodStay2PQ24Eff011RENDERPARAMP
         packet = func_0021B4F8(packet, func_0021B260(state, 0));
         packet = func_0021B5D0(packet, render->m_unk08);
         func_00237340(matrix.m);
-        float *vel = (float *)obj->m_4B4;
+        const float *vel = obj->m_4B4;
         matrix.m[3][0] = vel[0] * 0.5f;
         matrix.m[3][1] = vel[1] * 0.5f;
         matrix.m[3][2] = vel[2] * 0.5f;

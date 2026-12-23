@@ -240,7 +240,7 @@ struct EffStay2Pair {
 
 struct EffBloodStay2Arg : public Eff0Arg {
     float *m_10;                        // +0x10
-    int m_14;                           // +0x14
+    const float *m_14;                  // +0x14: the direction it falls in
     float m_18;                         // +0x18
     float m_1C;                         // +0x1C
 };
@@ -250,7 +250,7 @@ struct EffBloodStay2 : public Eff0 {
     EffStay2Pair m_30[32];              // +0x30
     float m_430[32];                    // +0x430
     float *m_4B0;                       // +0x4B0
-    int m_4B4;                          // +0x4B4
+    const float *m_4B4;                 // +0x4B4
     float m_4B8;                        // +0x4B8
     float m_4BC;                        // +0x4BC
     float m_4C0;                        // +0x4C0

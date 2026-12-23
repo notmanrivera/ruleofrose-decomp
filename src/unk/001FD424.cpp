@@ -3,14 +3,17 @@
 #include "unk/EffMan.h"
 #include "unk/DisplayMessage.h"
 
-extern float D_002FF230[];
-extern float D_002FF240[];
-extern int D_002FF250[];
-extern float D_002FF260[];
-extern float D_002FF270[];
-extern int D_002FF280[];
-extern const char D_002FF2F0[];
-extern const char D_002FF2F8[];
+// The places an enemy tries to step to: angle, distance and step (the first
+// three entries of each), and what a lost part of its body needs. Defined
+// after func_001FEB38, where the game's file has them.
+extern const float kBackYaw[4];
+extern const float kBackDist[4];
+extern const int kBackStep[4];
+extern const float kFrontYaw[4];
+extern const float kFrontDist[4];
+extern const int kFrontStep[4];
+extern const float kDownDir[4];
+extern const unsigned int kPartsUid[3][5];
 
 extern "C" int func_001FD424(TskEnemyAct *arg0)
 {
@@ -207,20 +210,20 @@ extern "C" int func_001FDDB8(TskEnemyAct *arg0)
     float baseYaw = D_006FE6A0[arg0->m_chrID].func_0010A650();
     func_001D890C(arg0->m_obj, pos0);
     for (int i = 0; i < 3; i++) {
-        float yaw = baseYaw - D_002FF230[i];
+        float yaw = baseYaw - kBackYaw[i];
         if (yaw < -3.14159265358979323846) {
             yaw += 2.0 * 3.14159265358979323846;
         }
         if (yaw > 3.14159265358979323846) {
             yaw -= 2.0 * 3.14159265358979323846;
         }
-        float dist = D_002FF240[i];
+        float dist = kBackDist[i];
         pos1[0] = pos0[0] + sinf(yaw) * dist;
         pos1[2] = pos0[2] + cosf(yaw) * dist;
         pos1[1] = 0.0f;
         if (func_001D7F48(&D_007812C0, pos1, 0) != 0 &&
             func_001D5A0C(&D_007812C0, pos1, arg0->m_oid, 0, 0, 0) == 0) {
-            return D_002FF250[i];
+            return kBackStep[i];
         }
     }
     arg0->m_flags |= 8;
@@ -234,20 +237,20 @@ extern "C" int func_001FDF8C(TskEnemyAct *arg0)
     float baseYaw = D_006FE6A0[arg0->m_chrID].func_0010A650();
     func_001D890C(arg0->m_obj, pos0);
     for (int i = 0; i < 3; i++) {
-        float yaw = baseYaw - D_002FF260[i];
+        float yaw = baseYaw - kFrontYaw[i];
         if (yaw < -3.14159265358979323846) {
             yaw += 2.0 * 3.14159265358979323846;
         }
         if (yaw > 3.14159265358979323846) {
             yaw -= 2.0 * 3.14159265358979323846;
         }
-        float dist = D_002FF270[i];
+        float dist = kFrontDist[i];
         pos1[0] = pos0[0] + sinf(yaw) * dist;
         pos1[2] = pos0[2] + cosf(yaw) * dist;
         pos1[1] = 0.0f;
         if (func_001D7F48(&D_007812C0, pos1, 0) != 0 &&
             func_001D5A0C(&D_007812C0, pos1, arg0->m_oid, 0, 0, 0) == 0) {
-            return D_002FF280[i];
+            return kFrontStep[i];
         }
     }
     arg0->m_flags |= 8;
@@ -492,83 +495,62 @@ extern "C" void func_001FE87C(ACHRstat *arg0, unsigned int arg1, int arg2, unsig
     }
 }
 
-// NON_MATCHING: 1-insn size diff (0x720 vs 0x724) around flag/arg2 branch scheduling and pre-switch pointer hoisting
-#ifdef NON_MATCHING
-struct TskEnemyEfxParam {
-    int m_unk00;
-    int m_unk04;
-    int m_unk08;
-    int m_unk0C;
-    float *m_pos;
-    float *m_dir;
-    float m_unk18;
-    union {
-        int m_unk1C;
-        float m_unk1C_f;
-    };
+// The arguments of a blood spray (EffBloodSpray2Arg) or of a blood stain
+// (EffBloodStay2Arg), in the 0x80 bytes every effect's arguments get.
+struct TskEnemyBloodSprayParam : public EffBloodSpray2Arg {
     int m_pad[24];
 };
 
-static inline void *getSceneEfx(MagScene *s)
+struct TskEnemyBloodStayParam : public EffBloodStay2Arg {
+    int m_pad[24];
+};
+
+static inline int enemyTypeOf(int oid)
 {
-    return s->m_eff_man;
+    switch (func_00163BE4(&D_007B2140, oid)) {
+    case 0:
+        return 0;
+    case 1:
+        return 1;
+    case 2:
+        return 2;
+    }
+    return 0;
 }
 
+// The enemy loses the part of its body arg2 names (1 head, 2 and 4 arms, 8 and
+// 0x10 legs): blood sprays from there, the part becomes an object of its own
+// and falls.
 extern "C" void func_001FEB38(TskEnemyAct *arg0, ACHRstat *arg1, int arg2)
 {
-    static const unsigned int sPartsUid[3][5] = {
-        { 0x0BBF, 0x0BC3, 0x0BC1, 0x0BC2, 0x0BC0 },
-        { 0x0BD3, 0x0BD7, 0x0BD5, 0x0BD6, 0x0BD4 },
-        { 0x0BCE, 0x0BD2, 0x0BD0, 0x0BD1, 0x0BCF },
-    };
-    static const float sDownDir[4] = { 0.0f, -1.0f, 0.0f, 0.0f };
     float pos[4];
     float rot[4];
-    TskEnemyEfxParam efx;
+    TskEnemyBloodSprayParam efx;
     int chrID = arg1->m_chrID;
     int bone = -1;
     unsigned short uid = 0;
-    int enemyType;
-
-    switch (func_00163BE4(&D_007B2140, arg0->m_oid)) {
-    case 0:
-        enemyType = 0;
-        break;
-    case 1:
-        enemyType = 1;
-        break;
-    case 2:
-        enemyType = 2;
-        break;
-    default:
-        enemyType = 0;
-        break;
-    }
-
-    float *efxPos = arg0->m_unk58;
-    float *efxDir = arg0->m_unk68;
-    int *flags = arg1->m_damageFlg;
+    int enemyType = enemyTypeOf(arg0->m_oid);
 
     switch (arg2) {
     case 1:
         bone = D_006FBD80.getActor(chrID)->getNodeIndexByName("Bip01 Neck");
-        uid = sPartsUid[enemyType][0];
+        uid = kPartsUid[enemyType][0];
         break;
     case 2:
         bone = D_006FBD80.getActor(chrID)->getNodeIndexByName("Bip01 R UpperArm");
-        uid = sPartsUid[enemyType][1];
+        uid = kPartsUid[enemyType][1];
         break;
     case 4:
         bone = D_006FBD80.getActor(chrID)->getNodeIndexByName("Bip01 L UpperArm");
-        uid = sPartsUid[enemyType][2];
+        uid = kPartsUid[enemyType][2];
         break;
     case 8:
         bone = D_006FBD80.getActor(chrID)->getNodeIndexByName("Bip01 R Thigh");
-        uid = sPartsUid[enemyType][3];
+        uid = kPartsUid[enemyType][3];
         break;
     case 16:
         bone = D_006FBD80.getActor(chrID)->getNodeIndexByName("Bip01 L Thigh");
-        uid = sPartsUid[enemyType][4];
+        uid = kPartsUid[enemyType][4];
         break;
     }
 
@@ -576,7 +558,7 @@ extern "C" void func_001FEB38(TskEnemyAct *arg0, ACHRstat *arg1, int arg2)
     func_001D8964(arg1, rot);
     func_001FE87C(arg1, arg0->m_oid, chrID, uid, arg0->m_flags);
 
-    arg0->m_unk50 = &D_006FE6A0[chrID];
+    arg0->m_unk50 = D_006FBD80.getActor(chrID);
     switch (arg2) {
     case 1:
     case 2:
@@ -591,29 +573,29 @@ extern "C" void func_001FEB38(TskEnemyAct *arg0, ACHRstat *arg1, int arg2)
     }
     arg0->m_unk54 = bone;
 
-    efx.m_unk00 = 2;
+    efx.m_kind = 2;
     efx.m_unk04 = 4;
-    efx.m_unk08 = 0;
-    efx.m_pos = efxPos;
-    efx.m_dir = efxDir;
+    efx.m_delay = 0;
+    efx.m_pos = arg0->m_unk58;
+    efx.m_dir = arg0->m_unk68;
     efx.m_unk18 = 1.0f;
     efx.m_unk1C = 0x2D;
-    func_00176CC8((EffMan *)(getSceneEfx(&D_006FBD80)), (Eff0Arg *)&efx);
+    func_00176CC8(D_006FBD80.getEffMan(), &efx);
 
-    if (*flags & 8) {
-        if (*flags & 0x10) {
+    if (arg1->hasDamageFlag(8)) {
+        if (arg1->hasDamageFlag(0x10)) {
             if (arg2 == 8 || arg2 == 0x10) {
-                TskEnemyEfxParam efx2;
+                TskEnemyBloodStayParam efx2;    // filled in, but never used
                 float mtx2[4][4];
-                efx2.m_unk00 = 4;
                 efx2.m_unk04 = 4;
-                efx2.m_unk08 = 0;
+                efx2.m_kind = 4;
+                efx2.m_delay = 0;
                 int rootBone = D_006FBD80.getActor(chrID)->getNodeIndexByName("Bip01");
                 D_006FBD80.getActor(chrID)->vfunc17(mtx2, rootBone);
-                efx2.m_pos = mtx2[3];
-                efx2.m_dir = (float *)sDownDir;
-                efx2.m_unk18 = func_001044B8(5.0f, 15.0f);
-                efx2.m_unk1C_f = func_001044B8(280.0f, 350.0f);
+                efx2.m_10 = mtx2[3];
+                efx2.m_14 = kDownDir;
+                efx2.m_18 = func_001044B8(5.0f, 15.0f);
+                efx2.m_1C = func_001044B8(280.0f, 350.0f);
             }
         }
     }
@@ -621,7 +603,6 @@ extern "C" void func_001FEB38(TskEnemyAct *arg0, ACHRstat *arg1, int arg2)
     {
         float offset[4];
         float mtx[4][4];
-        TskEnemyDropParam dropParam;
         DogActor *actor = D_006FBD80.getActor(chrID);
         actor->func_0010EBA0(bone, 0.0f);
         offset[0] = 0.0f;
@@ -632,14 +613,23 @@ extern "C" void func_001FEB38(TskEnemyAct *arg0, ACHRstat *arg1, int arg2)
         pos[1] = mtx[3][1] + offset[1];
         pos[2] = mtx[3][2] + offset[2];
         unsigned int partOid = func_001F6578(uid, pos, rot);
-        static const TskEnemyDropParam initParam = { 1.0f, -10.0f, 1.0f, 0, 0 };
-        dropParam = initParam;
+        TskEnemyDropParam dropParam = { 1.0f, -10.0f, 1.0f, 0, 0 };
         func_001E71FC(&D_007A3D80, 1, -1, 1, 0, new TskMovePhysic(partOid, &dropParam), 0, 0, 1);
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/unk/001FD424", func_001FEB38);
-#endif
+
+extern const float kBackYaw[4] = { 3.1415926f, -1.5707963f, 1.5707963f, 0.0f };
+extern const float kBackDist[4] = { 60.631f, 49.607f, 49.607f, 0.0f };
+extern const int kBackStep[4] = { 5001, 5002, 5003, 0 };
+extern const float kFrontYaw[4] = { 0.0f, 1.5707963f, -1.5707963f, 0.0f };
+extern const float kFrontDist[4] = { 43.291f, 49.607f, 49.607f, 0.0f };
+extern const int kFrontStep[4] = { 5000, 5003, 5002, 0 };
+extern const float kDownDir[4] = { 0.0f, -1.0f, 0.0f, 0.0f };
+extern const unsigned int kPartsUid[3][5] = {
+    { 0x0BBF, 0x0BC3, 0x0BC1, 0x0BC2, 0x0BC0 },
+    { 0x0BD3, 0x0BD7, 0x0BD5, 0x0BD6, 0x0BD4 },
+    { 0x0BCE, 0x0BD2, 0x0BD0, 0x0BD1, 0x0BCF },
+};
 
 extern "C" void func_001FF25C(TskEnemyAct *arg0)
 {
@@ -701,36 +691,6 @@ block_6:
     arg0->m_timer++;
     return 0;
 }
-
-INCLUDE_RODATA("asm/nonmatchings/unk/001FD424", D_002FF190);
-
-INCLUDE_RODATA("asm/nonmatchings/unk/001FD424", jtbl_002FF1B0);
-
-INCLUDE_RODATA("asm/nonmatchings/unk/001FD424", jtbl_002FF1F0);
-
-INCLUDE_RODATA("asm/nonmatchings/unk/001FD424", D_002FF230);
-
-INCLUDE_RODATA("asm/nonmatchings/unk/001FD424", D_002FF240);
-
-INCLUDE_RODATA("asm/nonmatchings/unk/001FD424", D_002FF250);
-
-INCLUDE_RODATA("asm/nonmatchings/unk/001FD424", D_002FF260);
-
-INCLUDE_RODATA("asm/nonmatchings/unk/001FD424", D_002FF270);
-
-INCLUDE_RODATA("asm/nonmatchings/unk/001FD424", D_002FF280);
-
-INCLUDE_RODATA("asm/nonmatchings/unk/001FD424", D_002FF290);
-
-INCLUDE_RODATA("asm/nonmatchings/unk/001FD424", D_002FF2A0);
-
-INCLUDE_RODATA("asm/nonmatchings/unk/001FD424", D_002FF2A4);
-
-INCLUDE_RODATA("asm/nonmatchings/unk/001FD424", D_002FF2A8);
-
-INCLUDE_RODATA("asm/nonmatchings/unk/001FD424", D_002FF2AC);
-
-INCLUDE_RODATA("asm/nonmatchings/unk/001FD424", D_002FF2B0);
 
 static inline void getActorRot(const DogActor *a, float *out)
 {
@@ -811,8 +771,8 @@ extern "C" int func_001FF664(TskEnemyAct *arg0)
     case 2:
         if (func_001D19A8(&D_007812C0, arg0->m_oid) == 0) {
             if (arg0->m_timer <= arg0->m_unk48) {
-                if (func_001F5410(arg0->m_oid, arg0->m_targetOid, D_002FF2F0, arg0->m_unk40) != 0 ||
-                    func_001F5410(arg0->m_oid, arg0->m_targetOid, D_002FF2F8, arg0->m_unk40) != 0) {
+                if (func_001F5410(arg0->m_oid, arg0->m_targetOid, "p_gero", arg0->m_unk40) != 0 ||
+                    func_001F5410(arg0->m_oid, arg0->m_targetOid, "p_gero1", arg0->m_unk40) != 0) {
                     func_001FAC60(0xBU, arg0->m_oid, 0, 0, arg0->m_unk3C, arg0->m_targetOid, 0);
                 }
             }
@@ -858,8 +818,8 @@ extern "C" int func_001FF830(TskEnemyAct *arg0)
     case 2:
         if (func_001D19A8(&D_007812C0, arg0->m_oid) == 0) {
             if (arg0->m_timer <= arg0->m_unk48) {
-                if (func_001F5410(arg0->m_oid, arg0->m_targetOid, D_002FF2F0, arg0->m_unk40) != 0 ||
-                    func_001F5410(arg0->m_oid, arg0->m_targetOid, D_002FF2F8, arg0->m_unk40) != 0) {
+                if (func_001F5410(arg0->m_oid, arg0->m_targetOid, "p_gero", arg0->m_unk40) != 0 ||
+                    func_001F5410(arg0->m_oid, arg0->m_targetOid, "p_gero1", arg0->m_unk40) != 0) {
                     func_001FAC60(0xBU, arg0->m_oid, 0, 0, arg0->m_unk3C, arg0->m_targetOid, 0);
                 }
             }
@@ -1210,6 +1170,3 @@ block_4:
     return 0;
 }
 
-INCLUDE_RODATA("asm/nonmatchings/unk/001FD424", D_002FF2F0);
-
-INCLUDE_RODATA("asm/nonmatchings/unk/001FD424", D_002FF2F8);
