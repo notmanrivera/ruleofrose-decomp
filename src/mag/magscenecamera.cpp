@@ -119,8 +119,6 @@ extern "C" void func_0013CA10(MagScene *arg0)
     arg0->m_cam_save_cnt--;
 }
 
-// NON_MATCHING: 6/468 differ, 6 edits
-#ifdef NON_MATCHING
 static inline int getCameraMaxPath(MagScene *self, int no)
 {
     if (!(no >= 0 && no < 4)) {
@@ -150,6 +148,7 @@ static inline void setCameraFallback(MagScene *self, int *theOpt)
 
 extern "C" void func_0013CAF0__8MagSceneii(MagScene *self, int theMode, int theParam, int *theOpt)
 {
+    MagCamPathData *ppath;
     self->m_cam_mode = theMode;
     switch (theMode) {
     case 1:
@@ -179,7 +178,8 @@ extern "C" void func_0013CAF0__8MagSceneii(MagScene *self, int theMode, int theP
             cam->setParent(0);
             self->m_cam_path_no = 0;
             self->m_cam_map_no = 0;
-            cam->m_fov = ((self->m_map[0].m_path[0])->m_fov * DOG_PI) / 180.0f;
+            ppath = self->m_map[0].m_path[0];
+            cam->m_fov = (ppath->m_fov * DOG_PI) / 180.0f;
             if (theOpt != 0) {
                 if (theOpt[0] > 0) {
                     self->m_cam_min_dist = (float)theOpt[0];
@@ -209,10 +209,8 @@ extern "C" void func_0013CAF0__8MagSceneii(MagScene *self, int theMode, int theP
                 if (!(0 <= self->m_cam_path_no && self->m_cam_path_no < getCameraMaxPath(self, self->m_cam_map_no))) {
                     ror_assert(D_002EE5D0, 0x10E, "0 <= m_cam_path_no && m_cam_path_no < getCameraMaxPath( m_cam_map_no )");
                 }
-                self->getCamera()->m_fov =
-                    ((self->m_map[self->m_cam_map_no].m_path[self->m_cam_path_no])->m_fov *
-                     DOG_PI) /
-                    180.0f;
+                ppath = self->m_map[self->m_cam_map_no].m_path[self->m_cam_path_no];
+                self->getCamera()->m_fov = (ppath->m_fov * DOG_PI) / 180.0f;
                 if (theOpt != 0) {
                     if (theOpt[0] > 0) {
                         self->m_cam_min_dist = (float)theOpt[0];
@@ -235,7 +233,7 @@ extern "C" void func_0013CAF0__8MagSceneii(MagScene *self, int theMode, int theP
             cam->setParent(0);
             self->m_cam_path_no = theParam & 0xFF;
             self->m_cam_map_no = theParam >> 8;
-            MagCamPathData *ppath =
+            ppath =
                 self->m_map[self->m_cam_map_no].m_path[self->m_cam_path_no];
             cam->m_fov = (ppath->m_fov * DOG_PI) / 180.0f;
             if (theOpt != 0) {
@@ -256,9 +254,6 @@ extern "C" void func_0013CAF0__8MagSceneii(MagScene *self, int theMode, int theP
         break;
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/mag/magscenecamera", func_0013CAF0__8MagSceneii);
-#endif
 
 INCLUDE_RODATA("asm/nonmatchings/mag/magscenecamera", D_002EE768);
 
