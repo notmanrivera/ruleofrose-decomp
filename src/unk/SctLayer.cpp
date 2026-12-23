@@ -101,8 +101,6 @@ extern "C" int func_0017BA54(const SctCell *arg0, const float *arg1, I3dViewStat
     return (unsigned int)(func_002268B0(arg2, mat) - 1) < 2;
 }
 
-// NON_MATCHING: 51/360 differ, 53 edits
-#ifdef NON_MATCHING
 extern "C" const EffVec4A8 D_002F3070;
 
 void effApplyAmbient(float *);        // unk/Eff0.cpp
@@ -126,16 +124,11 @@ extern "C" unsigned long long *func_0017BB50(EffWater3 *arg0, unsigned long long
     EffVec4A8 uv = D_002F3070;
     int idx = -1;
     EffVec4 *drop = arg2->m_drops;
-    for (register int i PS2_REG("$21") = 7; i >= 0; i--, drop++) {
-        register float coord PS2_REG("$f0") = drop->x;
-        coord += arg2->m_header.x;
-        mat.m[3][0] = coord;
-        coord = drop->y;
-        coord += arg0->m_unk40 * 0.5f;
-        mat.m[3][1] = coord;
-        coord = drop->z;
-        coord += arg2->m_header.y;
-        mat.m[3][2] = coord;
+    int i;
+    for (i = 7; i >= 0; i--, drop++) {
+        mat.m[3][0] = drop->x + arg2->m_header.x;
+        mat.m[3][1] = drop->y + arg0->m_unk40 * 0.5f;
+        mat.m[3][2] = drop->z + arg2->m_header.y;
         while (mat.m[3][2] < arg2->m_header.w) {
             while (mat.m[3][0] < arg2->m_header.z) {
                 idx++;
@@ -147,11 +140,8 @@ extern "C" unsigned long long *func_0017BB50(EffWater3 *arg0, unsigned long long
                 arg1 = func_0021E690(func_0021E428(arg1, mat.m), (const u_long128 *)mat.m[3], (const u_long128 *)&color.x);
                 mat.m[3][0] += drop->w;
             }
-            coord = mat.m[3][0];
-            coord -= arg2->m_header.z - arg2->m_header.x;
-            mat.m[3][0] = coord;
-            coord = drop->w;
-            mat.m[3][2] += coord;
+            mat.m[3][0] -= arg2->m_header.z - arg2->m_header.x;
+            mat.m[3][2] += drop->w;
         }
     }
 
@@ -163,31 +153,22 @@ extern "C" unsigned long long *func_0017BB50(EffWater3 *arg0, unsigned long long
         uv.w = 0.125f;
         arg1 = func_0021E488(arg1, &uv.x);
 
-        register EffVec4 *ripple PS2_REG("$18") = arg2->m_ripples;
-        for (int i = 3; i >= 0; i--, ripple++) {
+        drop = arg2->m_ripples;
+        for (i = 3; i >= 0; i--, drop++) {
             func_00237340(mat.m);
             func_00237818(mat.m, mat.m, 1.57079615f);
-            scale.x = scale.y = (arg0->m_unk50 * ripple->y) / -3.0f;
+            scale.x = scale.y = (arg0->m_unk50 * drop->y) / -3.0f;
             func_00237A40(mat.m, mat.m, &scale.x);
-            register float coord PS2_REG("$f0") = ripple->x;
-            coord += arg2->m_header.x;
-            mat.m[3][0] = coord;
-            coord = ripple->y;
-            coord += arg0->m_maxY;
-            mat.m[3][1] = coord;
-            coord = ripple->z;
-            coord += arg2->m_header.y;
-            mat.m[3][2] = coord;
+            mat.m[3][0] = drop->x + arg2->m_header.x;
+            mat.m[3][1] = drop->y + arg0->m_maxY;
+            mat.m[3][2] = drop->z + arg2->m_header.y;
             while (mat.m[3][2] < arg2->m_header.w) {
                 while (mat.m[3][0] < arg2->m_header.z) {
                     arg1 = func_0021E690(func_0021E428(arg1, mat.m), (const u_long128 *)mat.m[3], (const u_long128 *)&color.x);
-                    mat.m[3][0] += ripple->w;
+                    mat.m[3][0] += drop->w;
                 }
-                coord = mat.m[3][0];
-                coord -= arg2->m_header.z - arg2->m_header.x;
-                mat.m[3][0] = coord;
-                coord = ripple->w;
-                mat.m[3][2] += coord;
+                mat.m[3][0] -= arg2->m_header.z - arg2->m_header.x;
+                mat.m[3][2] += drop->w;
             }
         }
     }
@@ -200,41 +181,28 @@ extern "C" unsigned long long *func_0017BB50(EffWater3 *arg0, unsigned long long
         uv.w = 0.25f;
         arg1 = func_0021E488(arg1, &uv.x);
 
-        EffVec4 *ripple = arg2->m_ripples;
-        for (int i = 3; i >= 0; i--, ripple++) {
-            scale.x = scale.y = (arg0->m_unk5C * arg0->m_unk50 * ripple->y) / -3.0f;
+        drop = arg2->m_ripples;
+        for (i = 3; i >= 0; i--, drop++) {
+            scale.x = scale.y = (arg0->m_unk5C * arg0->m_unk50 * drop->y) / -3.0f;
             DogEntityEx *cam2 = &D_00298E08->m_camera;
             cam2->transform();
             func_00237A40(mat.m, cam2->m_mat, &scale.x);
-            register float coord PS2_REG("$f0") = ripple->x;
-            coord += arg2->m_header.x;
-            mat.m[3][0] = coord;
-            coord = ripple->y;
-            coord += arg0->m_maxY;
-            coord -= 1.0f;
-            mat.m[3][1] = coord;
-            coord = ripple->z;
-            coord += arg2->m_header.y;
-            mat.m[3][2] = coord;
+            mat.m[3][0] = drop->x + arg2->m_header.x;
+            mat.m[3][1] = drop->y + arg0->m_maxY - 1.0f;
+            mat.m[3][2] = drop->z + arg2->m_header.y;
             while (mat.m[3][2] < arg2->m_header.w) {
                 while (mat.m[3][0] < arg2->m_header.z) {
                     arg1 = func_0021E690(func_0021E428(arg1, mat.m), (const u_long128 *)mat.m[3], (const u_long128 *)&color.x);
-                    mat.m[3][0] += ripple->w;
+                    mat.m[3][0] += drop->w;
                 }
-                coord = mat.m[3][0];
-                coord -= arg2->m_header.z - arg2->m_header.x;
-                mat.m[3][0] = coord;
-                coord = ripple->w;
-                mat.m[3][2] += coord;
+                mat.m[3][0] -= arg2->m_header.z - arg2->m_header.x;
+                mat.m[3][2] += drop->w;
             }
         }
     }
 
     return arg1;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/unk/SctLayer", func_0017BB50);
-#endif
 
 // SctMap's constructor, release and calcSize keep extern "C" under their GCC 2
 // mangled names, as in round 3 of the Duet renames (where member declarations
