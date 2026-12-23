@@ -187,6 +187,7 @@ extern int _vt$16TskMovePointPath;
 extern int _vt$13TskMovePhysic;
 extern int _vt$10TskMoveAdj;
 extern int _vt$9TskChrRot;
+extern int _vt$12TskFrameFunc;
 extern int _vt$12TskAvoidMove;
 extern int _vt$9TskAttach;
 extern int _vt$11TskSeqEvent;
@@ -2520,7 +2521,241 @@ INCLUDE_RODATA("asm/nonmatchings/unk/TskMsgMan", D_002FE2D8);
 
 INCLUDE_RODATA("asm/nonmatchings/unk/TskMsgMan", D_002FE2E0);
 
+// NON_MATCHING: 2 edits: the game loads the yaw of the door into $f0 and copies it to $f24; checked without the
+// constants and jump table still in asm (they come from this code once it matches)
+#ifdef NON_MATCHING
+extern "C" int printf(const char *, ...);
+extern "C" void func_0021838C(char *, const char *, int);
+extern "C" int func_001A066C(MnuSub104 *);
+extern "C" int func_001A06E8(MnuSub104 *);
+extern "C" void func_001CB520(GamMan *, float *);
+extern "C" void func_001C7210(GamMan *, unsigned int, unsigned short, int);
+
+// The four parameters of type 8's menu, and of the door camera of type 7.
+struct TskFrameDoor {
+    int m_oid;
+    float m_yaw;                        // the door's
+    float m_dist;                       // the camera's distance
+    float m_height;                     // and height
+    float m_pitch;
+};
+
+static inline DogCamera *sceneCamera(MagScene *scene) { return &scene->m_camera; }
+static inline bool isPcJnfc(GamMan *gm) { return gm->m_pcType == 2; }
+static inline void setPcPosAMJ(GamMan *gm, float *pos) { vu0CopyVector(gm->m_pcPosAMJ, pos); }
+static inline void setVec4(float *v, float x, float y, float z, float w) { v[0] = x; v[1] = y; v[2] = z; v[3] = w; }
+
+static inline MagFogParam *sceneFog(MagScene *scene) { return &scene->m_fogBlock.m_cur; }
+static inline void setStep(TskFrameFunc *t, int on) { if (on) t->m_step = 200; else t->m_step = 100; }
+extern "C" void func_001F184C(TskFrameFunc *arg0, int theType, void *theParam, int theArg)
+{
+    *(void **)arg0 = (void *)&_vt$12TskFrameFunc;
+    arg0->m_type = theType;
+    arg0->m_step = 0;
+    int *prm = (int *)theParam;
+    switch (theType) {
+    case 0:
+        break;
+    case 2:
+        arg0->m_param.i[0] = prm[0];
+        arg0->m_func = &TskFrameFunc::execType2;
+        break;
+    case 3:
+        arg0->m_param.i[0] = prm[0];
+        arg0->m_func = &TskFrameFunc::execType3;
+        break;
+    case 4:
+        arg0->m_param.i[0] = prm[0];
+        arg0->m_func = &TskFrameFunc::execType4;
+        break;
+    case 5:
+        arg0->m_param.i[0] = prm[0];
+        arg0->m_func = &TskFrameFunc::execType5;
+        break;
+    case 6:
+        arg0->m_func = &TskFrameFunc::execType6;
+        func_001C6A40(&D_007812C0, 0x100000);
+        setStep(arg0, theParam != 0);
+        D_007B205C->m_unk54 = 0;
+        break;
+    case 7: {
+        TskVec4 pos;
+        TskVec4 eye;
+        TskVec4 rot;
+        DogActor *actor = &D_006FE6A0[D_007812C0.getPcChrNo()];
+        int mtnR, mtnO, mtnL, mtnT;
+        if (isPcJnfc(&D_007812C0)) {
+            mtnR = actor->func_0010AA9C("jnfc_doorr_open__x");
+            mtnO = actor->func_0010AA9C("jnfc_dooro_open__y");
+            mtnL = actor->func_0010AA9C("jnfc_doorl_open__x");
+            mtnT = actor->func_0010AA9C("jnfc_doort_open__y");
+        } else {
+            mtnR = actor->func_0010AA9C("pc_doorr_open__x");
+            mtnO = actor->func_0010AA9C("pc_dooro_open__y");
+            mtnL = actor->func_0010AA9C("pc_doorl_open__x");
+            mtnT = actor->func_0010AA9C("pc_doort_open__y");
+        }
+        TskFrameDoor *door = (TskFrameDoor *)theParam;
+        int kind;
+        int oid = door->m_oid;
+        float pitch = door->m_pitch;
+        float dist = door->m_dist;
+        float height = door->m_height;
+        float yaw = door->m_yaw;
+        kind = func_001CBEDC(&D_007812C0, oid);
+        func_001D05F4(&D_007812C0, oid, pos.f);
+        float side = wrapPi(yaw - 3.14159265358979323846 / 2);
+        float back = wrapPi(yaw - 3.14159265358979323846);
+        func_001C7210(&D_007812C0, 1, 0, 0);
+        eye.f[0] = pos.f[0] + sinf(yaw) * dist;
+        eye.f[2] = pos.f[2] + cosf(yaw) * dist;
+        eye.f[1] = pos.f[1] + height;
+        eye.f[3] = 0.0f;
+        DogCamera *cam = sceneCamera(&D_006FBD80);
+        cam->setPos(eye.f);
+        rot.f[0] = pitch;
+        rot.f[1] = back;
+        rot.f[2] = 0.0f;
+        rot.f[3] = 0.0f;
+        cam->setRot(rot.f);
+        func_001D06B8(&D_007812C0, oid, rot.f);
+        if (kind == 0x1201) {
+            arg0->m_param.i[1] = ABS(back - rot.f[1]) - 0.1f > 3.14159265358979323846 ? mtnO : mtnT;
+            vu0CopyVector(eye.f, pos.f);
+            vecMoveByYaw(eye.f, yaw, -50.0f);
+            setPcPosAMJ(&D_007812C0, eye.f);
+            if (ABS(wrapPi(back - rot.f[1])) < 0.1f) {
+                arg0->m_param.i[1] = mtnO;
+                printf("<<1>>\n");
+                eye.f[0] = pos.f[0] + sinf(yaw) * 50.0f - sinf(side) * -25.0f;
+                eye.f[2] = pos.f[2] + cosf(yaw) * 50.0f - cosf(side) * -25.0f;
+            } else {
+                arg0->m_param.i[1] = mtnT;
+                printf("<<2>>\n");
+                eye.f[0] = pos.f[0] + sinf(yaw) * 50.0f + sinf(side) * -25.0f;
+                eye.f[2] = pos.f[2] + cosf(yaw) * 50.0f + cosf(side) * -25.0f;
+            }
+        } else {
+            eye.f[0] = pos.f[0];
+            eye.f[2] = pos.f[2];
+            eye.f[1] = pos.f[1];
+            setPcPosAMJ(&D_007812C0, eye.f);
+            if (ABS(wrapPi(back - rot.f[1])) < 0.1f) {
+                arg0->m_param.i[1] = mtnR;
+                eye.f[0] = pos.f[0] + sinf(yaw) * 50.0f + sinf(side) * 25.0f;
+                eye.f[2] = pos.f[2] + cosf(yaw) * 50.0f + cosf(side) * 25.0f;
+            } else {
+                arg0->m_param.i[1] = mtnL;
+                eye.f[0] = pos.f[0] + sinf(yaw) * 50.0f + sinf(side) * -25.0f;
+                eye.f[2] = pos.f[2] + cosf(yaw) * 50.0f + cosf(side) * -25.0f;
+            }
+        }
+        rot.f[1] = back;
+        rot.f[3] = rot.f[0] = rot.f[2] = 0.0f;
+        arg0->m_param.i[0] = getPCOid(&D_007812C0);
+        func_001CB57C(&D_007812C0, rot.f);
+        func_001D10D0(&D_007812C0, getPCOid(&D_007812C0), 0x80);
+        func_001F6308(func_001CBE38(&D_007812C0, oid), 2, oid, 0, 0, 1.0f / 60.0f, 0);
+        func_001F5BDC(arg0->m_param.i[0], arg0->m_param.i[1], 0, 0, 0, 1.0f / 60.0f, rot.f[1]);
+        eye.f[1] = pos.f[1];
+        func_001CB520(&D_007812C0, eye.f);
+        arg0->m_step = 100;
+        arg0->m_cnt = 0;
+        arg0->m_func = &TskFrameFunc::execType7;
+        break;
+    }
+    case 8: {
+        int text = prm[0];
+        int flags = prm[1];
+        int p2 = prm[2];
+        int p3 = prm[3];
+        int p4 = 0x8001;
+        MnuSub104 *sub = (MnuSub104 *)operator new(sizeof(MnuSub104));
+        func_001A066C(sub);
+        arg0->m_mnuSub = sub;
+        func_001A06E8(sub);
+        MnuSub104 *menu = arg0->m_mnuSub;
+        menu->m_unk54 = p2;
+        menu->m_unk58 = p3;
+        menu->m_unk5C = p4;
+        func_001A09B8(menu, (const char *)text, flags);
+        arg0->m_func = &TskFrameFunc::execType8;
+        break;
+    }
+    case 9:
+        arg0->m_func = &TskFrameFunc::execType9;
+        break;
+    case 17:
+        arg0->m_func = &TskFrameFunc::execType17;
+        break;
+    case 21:
+        arg0->m_func = &TskFrameFunc::execType21;
+        break;
+    case 22:
+        arg0->m_func = &TskFrameFunc::execType22;
+        break;
+    case 10:
+        arg0->m_func = &TskFrameFunc::execType10;
+        break;
+    case 11:
+        arg0->m_param.i[0] = prm[0];
+        arg0->m_param.i[1] = prm[1];
+        arg0->m_param.i[2] = prm[2];
+        arg0->m_param.i[3] = prm[3];
+        arg0->m_func = &TskFrameFunc::execType11;
+        break;
+    case 12:
+        arg0->m_param.fog[0] = *sceneFog(&D_006FBD80);
+        memcpy(&arg0->m_param.fog[1], theParam, sizeof(MagFogParam));
+        arg0->m_param.i[16] = theArg;
+        arg0->m_cnt = 0;
+        arg0->m_func = &TskFrameFunc::execType12;
+        break;
+    case 14:
+        arg0->m_param.i[2] = (int)theParam;
+        arg0->m_step = 100;
+        arg0->m_func = &TskFrameFunc::execType14;
+        break;
+    case 15:
+        arg0->m_step = 100;
+        arg0->m_param.i[9] = theArg;
+        arg0->m_param.i[8] = 0;
+        func_0021838C((char *)arg0->m_param.i, (const char *)theParam, 0x100);
+        arg0->m_func = &TskFrameFunc::execType15;
+        break;
+    case 16:
+        arg0->m_step = 200;
+        arg0->m_param.i[9] = theArg;
+        arg0->m_func = &TskFrameFunc::execType15;
+        break;
+    case 18:
+        arg0->m_step = 100;
+        arg0->m_param.i[0] = theArg;
+        arg0->m_func = &TskFrameFunc::execType18;
+        break;
+    case 19:
+        arg0->m_param.i[0] = prm[0];
+        arg0->m_param.i[1] = prm[1];
+        arg0->m_param.i[3] = prm[2];
+        if (arg0->m_param.i[0] == 0xA64) {
+            arg0->m_step = 300;
+            arg0->m_func = &TskFrameFunc::execType19;
+        } else {
+            if (func_001C89E4(&D_007812C0) == 12) {
+                if (arg0->m_param.i[3]) arg0->m_step = 200;
+                else arg0->m_step = 300;
+            } else {
+                if (arg0->m_param.i[3]) arg0->m_step = 100;
+                else arg0->m_step = 150;
+            }
+            arg0->m_func = &TskFrameFunc::execType19;
+        }
+        break;
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/unk/TskMsgMan", func_001F184C);
+#endif
 
 TskFrameFunc::~TskFrameFunc()
 {

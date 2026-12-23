@@ -382,8 +382,29 @@ public:
         unsigned int u[17];
         unsigned short us[34];
         float f[17];
-    } m_param;                          // +0x20..+0x63
-    unsigned char m_pad64[0x1C];
+        MagFogParam fog[2];             // type 12: the fog at the start and at the end
+    } m_param;                          // +0x20..+0x67 (the fog aligns it to 8)
+    unsigned char m_pad68[0x18];
+
+    // What m_func runs for each m_type (15 and 16 share one).
+    int execType2() asm("func_001F27E0");
+    int execType3() asm("func_001F2920");
+    int execType4() asm("func_001F2A84");
+    int execType5() asm("func_001F2BCC");
+    int execType6() asm("func_001F2D38");
+    int execType7() asm("func_001F2EC4");
+    int execType8() asm("func_001F370C");
+    int execType9() asm("func_001F3760");
+    int execType10() asm("func_001F3B3C");
+    int execType11() asm("func_001F3B74");
+    int execType12() asm("func_001F3C44");
+    int execType14() asm("func_001F2F0C");
+    int execType15() asm("func_001F34C8");
+    int execType17() asm("func_001F3788");
+    int execType18() asm("func_001F3D90");
+    int execType19() asm("func_001F3D98");
+    int execType21() asm("func_001F3824");
+    int execType22() asm("func_001F37B8");
 
     virtual int get_task_type() { return 7; }
     virtual void init() {}
