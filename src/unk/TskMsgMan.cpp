@@ -2870,50 +2870,40 @@ extern "C" int func_001F2BCC(TskFrameFunc *arg0)
     return 0;
 }
 
-// NON_MATCHING: 12/99 differ, 2 relocs differ (size 0x18C == game 0x18C), 12 edits
-#ifdef NON_MATCHING
-
-extern "C" int X_func_001CF9D4_2d38(void *) asm("func_001CF9D4");
+extern "C" int func_001CF9D4(GamMan *);
 extern "C" int func_001F2D38(TskFrameFunc *arg0)
 {
-    int cmd;
-    register void *gm PS2_REG("$16");
     switch (arg0->m_step) {
-    case 0x64:
-        gm = &D_007812C0;
+    case 100:
         func_00131184(D_006E9840.getScene(), 0xA, 7, 0);
-        cmd = 0xD;
-    start_ev:
-        func_001CFA5C((GamMan *)gm, cmd, -1, -1, -1, -1);
-        if (X_func_001CF9D4_2d38(gm) == 0) {
-            return 0;
-        }
-        arg0->m_step++;
+        func_001CFA5C(&D_007812C0, 0xD, -1, -1, -1, -1);
+        if (func_001CF9D4(&D_007812C0) == 0) return 0;
+        ++arg0->m_step;
         break;
-    case 0x66:
+    case 101:
+        if (func_001CF9D4(&D_007812C0)) return 0;
+        ++arg0->m_step;
+        break;
+    case 102:
         func_001C65E8(&D_007812C0, 0x100000);
         func_001C6A40(&D_007812C0, 0x8000);
         return 1;
-    case 0xC8:
-        gm = &D_007812C0;
+    case 200:
         func_00131184(D_006E9840.getScene(), 0xA, 7, 0);
-        cmd = 0xE;
-        goto start_ev;
-    case 0x65:
-    case 0xC9:
-        if (X_func_001CF9D4_2d38(&D_007812C0) == 0) {
-            arg0->m_step++;
-        }
+        func_001CFA5C(&D_007812C0, 0xE, -1, -1, -1, -1);
+        if (func_001CF9D4(&D_007812C0) == 0) return 0;
+        ++arg0->m_step;
         break;
-    case 0xCA:
+    case 201:
+        if (func_001CF9D4(&D_007812C0)) return 0;
+        ++arg0->m_step;
+        break;
+    case 202:
         func_001C65E8(&D_007812C0, 0x100000);
         return 1;
     }
     return 0;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/unk/TskMsgMan", func_001F2D38);
-#endif
 
 extern "C" int func_001F2EC4(TskFrameFunc *arg0)
 {
