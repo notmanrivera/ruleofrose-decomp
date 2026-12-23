@@ -828,184 +828,122 @@ extern "C" void func_001BF024(FntCanvas *self, int theX, int theY, int theCode)
 }
 
 // NON_MATCHING: 316/344 differ (size 0x560, game 0x56C), 333 edits
-#ifdef NON_MATCHING
-extern "C" void func_001BF8C4(FntCanvas *arg0, int arg1, int arg2, int arg3)
+// A glyph pixel on its own (v 0 is the background, 0), and the same for the
+// byte's high half or the next byte.
+static inline int ink(int v, int theColor)
 {
-    int xShift = 0;
-    int nibbleShift = 0;
-    int is8bpp = 1;
+    return v ? v | theColor : v;
+}
 
-    if (arg0->m_buf == 0) {
+static inline int inkShifted(int v, int theColor, int theShift)
+{
+    int c;
+    if (v) {
+        c = (v | theColor) << theShift;
+    } else {
+        c = 0;
+    }
+    return c;
+}
+
+// func_001BF024 for an even theX, overwriting what the canvas had.
+extern "C" void func_001BF8C4(FntCanvas *self, int theX, int theY, int theCode)
+{
+    int half = 0;
+    int shift = 0;
+    int step = 1;
+    if (self->m_buf == 0) {
         return;
     }
-
-    int bpp = arg0->m_bpp;
-    int w = arg0->m_width;
-    if (bpp == 4) {
-        nibbleShift = 4;
-        xShift = 1;
-        is8bpp = 0;
+    if (self->m_bpp == 4) {
+        shift = 4;
+        half = 1;
+        step = 0;
     }
-
-    int fg = arg0->m_fgColor;
-    int pitch = (bpp == 4) ? (w >> 1) : w;
-    int idx = func_001BFFCC(arg0, arg3);
-    if (idx < 0) {
+    int color = self->m_fgColor;
+    int w = self->m_width;
+    int pitch;
+    if (self->m_bpp == 4) {
+        pitch = w >> 1;
+    } else {
+        pitch = w;
+    }
+    int glyph = func_001BFFCC(self, theCode);
+    if (glyph < 0) {
         return;
     }
-
-    int fntBpp = arg0->m_fntBpp;
-    unsigned char *src = (unsigned char *)(arg0->m_bmpTbl + arg0->m_glyphBytes * idx);
-    unsigned char *dst = arg0->m_buf + (arg1 >> xShift) + arg2 * (arg0->m_width >> xShift);
-    int x, y;
-
-    if (is8bpp == 0) {
+    unsigned char *src = (unsigned char *)self->m_bmpTbl + self->m_glyphBytes * glyph;
+    unsigned char *dst = self->m_buf + (theX >> half) + theY * (self->m_width >> half);
+    int fntBpp = self->m_fntBpp;
+    int x;
+    int y;
+    int ofs;
+    int bits;
+    int srcOfs;
+    if (step == 0) {
         if (fntBpp == 1) {
-            fg |= 3;
-            for (y = 0; y < arg0->m_cellH; y++) {
-                unsigned char *p = dst + pitch * y;
-                unsigned char *s = src + arg0->m_rowBytes * y;
-                for (x = 0; x < arg0->m_rowBytes; x++) {
-                    int c = s[x];
-                    unsigned int b0 = (unsigned char)c >> 7;
-                    int b1 = (c >> 6) & 1;
-                    int t = b0 ? (b0 | fg) : b0;
-                    unsigned char *q = p;
-                    *p++ = t;
-                    int prev = p[-1];
-                    if (b1 != 0) {
-                        prev |= (b1 | fg) << nibbleShift;
-                    }
-                    *q = prev;
-
-                    int b2 = (c >> 5) & 1;
-                    int b3 = (c >> 4) & 1;
-                    t = b2 ? (b2 | fg) : b2;
-                    q = p;
-                    *p++ = t;
-                    prev = p[-1];
-                    if (b3 != 0) {
-                        prev |= (b3 | fg) << nibbleShift;
-                    }
-                    *q = prev;
-
-                    int b4 = (c >> 3) & 1;
-                    int b5 = (c >> 2) & 1;
-                    t = b4 ? (b4 | fg) : b4;
-                    q = p;
-                    *p++ = t;
-                    prev = p[-1];
-                    if (b5 != 0) {
-                        prev |= (b5 | fg) << nibbleShift;
-                    }
-                    *q = prev;
-
-                    int b6 = (c >> 1) & 1;
-                    int b7 = c & 1;
-                    t = b6 ? (b6 | fg) : b6;
-                    q = p;
-                    *p++ = t;
-                    prev = p[-1];
-                    if (b7 != 0) {
-                        prev |= (b7 | fg) << nibbleShift;
-                    }
-                    *q = prev;
+            color |= 3;
+            for (y = 0; y < self->m_cellH; y++) {
+                ofs = pitch * y;
+                srcOfs = self->m_rowBytes * y;
+                for (x = 0; x < self->m_rowBytes; x++) {
+                    bits = *(src + srcOfs + x);
+                    dst[ofs] = ink((bits >> 7) & 1, color);
+                    dst[ofs] = mixPixel(dst, ofs++, (bits >> 6) & 1, color, shift);
+                    dst[ofs] = ink((bits >> 5) & 1, color);
+                    dst[ofs] = mixPixel(dst, ofs++, (bits >> 4) & 1, color, shift);
+                    dst[ofs] = ink((bits >> 3) & 1, color);
+                    dst[ofs] = mixPixel(dst, ofs++, (bits >> 2) & 1, color, shift);
+                    dst[ofs] = ink((bits >> 1) & 1, color);
+                    dst[ofs] = mixPixel(dst, ofs++, bits & 1, color, shift);
                 }
             }
         } else if (fntBpp == 2) {
-            for (y = 0; y < arg0->m_cellH; y++) {
-                unsigned char *p = dst + pitch * y;
-                unsigned char *s = src + arg0->m_rowBytes * y;
-                for (x = 0; x < arg0->m_rowBytes; x++) {
-                    int c = s[x];
-                    unsigned int b0 = (unsigned char)c >> 6;
-                    int b1 = (c >> 4) & 3;
-                    int b2 = (c >> 2) & 3;
-                    int b3 = c & 3;
-                    int t0 = b0 ? (b0 | fg) : b0;
-                    unsigned char *q0 = p;
-                    *p++ = t0;
-                    int prev0 = p[-1];
-                    if (b1 != 0) {
-                        prev0 |= (b1 | fg) << nibbleShift;
-                    }
-                    *q0 = prev0;
-
-                    int t1 = b2 ? (b2 | fg) : b2;
-                    unsigned char *q1 = p;
-                    *p++ = t1;
-                    int prev1 = p[-1];
-                    if (b3 != 0) {
-                        prev1 |= (b3 | fg) << nibbleShift;
-                    }
-                    *q1 = prev1;
+            for (y = 0; y < self->m_cellH; y++) {
+                ofs = pitch * y;
+                srcOfs = self->m_rowBytes * y;
+                for (x = 0; x < self->m_rowBytes; x++) {
+                    bits = *(src + srcOfs + x);
+                    dst[ofs] = ink((bits >> 6) & 3, color);
+                    dst[ofs] = mixPixel(dst, ofs++, (bits >> 4) & 3, color, shift);
+                    dst[ofs] = ink((bits >> 2) & 3, color);
+                    dst[ofs] = mixPixel(dst, ofs++, bits & 3, color, shift);
                 }
             }
         }
     } else {
         if (fntBpp == 1) {
-            fg |= 3;
-            for (y = 0; y < arg0->m_cellH; y++) {
-                int outIdx = pitch * y;
-                unsigned char *s = src + arg0->m_rowBytes * y;
-                for (x = 0; x < arg0->m_rowBytes; x++) {
-                    int c = s[x];
-                    unsigned int b0 = (unsigned char)c >> 7;
-                    int b1 = (c >> 6) & 1;
-                    int t0 = b0 ? (b0 | fg) : b0;
-                    int t1 = b1 ? ((b1 | fg) << nibbleShift) : 0;
-                    dst[outIdx++] = t0;
-                    dst[outIdx++] = t1;
-
-                    int b2 = (c >> 5) & 1;
-                    int b3 = (c >> 4) & 1;
-                    t0 = b2 ? (b2 | fg) : b2;
-                    t1 = b3 ? ((b3 | fg) << nibbleShift) : 0;
-                    dst[outIdx++] = t0;
-                    dst[outIdx++] = t1;
-
-                    int b4 = (c >> 3) & 1;
-                    int b5 = (c >> 2) & 1;
-                    t0 = b4 ? (b4 | fg) : b4;
-                    t1 = b5 ? ((b5 | fg) << nibbleShift) : 0;
-                    dst[outIdx++] = t0;
-                    dst[outIdx++] = t1;
-
-                    int b6 = (c >> 1) & 1;
-                    int b7 = c & 1;
-                    t0 = b6 ? (b6 | fg) : b6;
-                    t1 = b7 ? ((b7 | fg) << nibbleShift) : 0;
-                    dst[outIdx++] = t0;
-                    dst[outIdx++] = t1;
+            color |= 3;
+            for (y = 0; y < self->m_cellH; y++) {
+                ofs = pitch * y;
+                srcOfs = self->m_rowBytes * y;
+                for (x = 0; x < self->m_rowBytes; x++) {
+                    bits = *(src + srcOfs + x);
+                    dst[ofs++] = ink((bits >> 7) & 1, color);
+                    dst[ofs++] = inkShifted((bits >> 6) & 1, color, shift);
+                    dst[ofs++] = ink((bits >> 5) & 1, color);
+                    dst[ofs++] = inkShifted((bits >> 4) & 1, color, shift);
+                    dst[ofs++] = ink((bits >> 3) & 1, color);
+                    dst[ofs++] = inkShifted((bits >> 2) & 1, color, shift);
+                    dst[ofs++] = ink((bits >> 1) & 1, color);
+                    dst[ofs++] = inkShifted(bits & 1, color, shift);
                 }
             }
         } else if (fntBpp == 2) {
-            for (y = 0; y < arg0->m_cellH; y++) {
-                int outIdx = pitch * y;
-                unsigned char *s = src + arg0->m_rowBytes * y;
-                for (x = 0; x < arg0->m_rowBytes; x++) {
-                    int c = s[x];
-                    unsigned int b0 = (unsigned char)c >> 6;
-                    int b1 = (c >> 4) & 3;
-                    int b2 = (c >> 2) & 3;
-                    int b3 = c & 3;
-                    int t0 = b0 ? (b0 | fg) : b0;
-                    int t1 = b1 ? ((b1 | fg) << nibbleShift) : 0;
-                    dst[outIdx++] = t0;
-                    dst[outIdx++] = t1;
-
-                    int t2 = b2 ? (b2 | fg) : b2;
-                    int t3 = b3 ? ((b3 | fg) << nibbleShift) : 0;
-                    dst[outIdx++] = t2;
-                    dst[outIdx++] = t3;
+            for (y = 0; y < self->m_cellH; y++) {
+                ofs = pitch * y;
+                srcOfs = self->m_rowBytes * y;
+                for (x = 0; x < self->m_rowBytes; x++) {
+                    bits = *(src + srcOfs + x);
+                    dst[ofs++] = ink((bits >> 6) & 3, color);
+                    dst[ofs++] = inkShifted((bits >> 4) & 3, color, shift);
+                    dst[ofs++] = ink((bits >> 2) & 3, color);
+                    dst[ofs++] = inkShifted(bits & 3, color, shift);
                 }
             }
         }
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/unk/001BE2CC", func_001BF8C4);
-#endif
 
 // NON_MATCHING: 63/64 differ, 4 relocs differ (size 0x100, game 0xF8), 40 edits
 #ifdef NON_MATCHING
