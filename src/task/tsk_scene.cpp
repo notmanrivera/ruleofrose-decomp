@@ -329,11 +329,15 @@ extern "C" void func_001F8034(ScenePlay *self, const char *arg1)
         FileReader reader;
         // "data/" copied as a word and a half: strcpy gives the block copy, which
         // keeps its four instructions together.
-        const char *root = "data/";
-        int w = *(const int *)root;
-        unsigned short h = *(const unsigned short *)(root + 4);
-        *(int *)self->m_unk48 = w;
-        *(short *)(self->m_unk48 + 4) = h;
+        struct Root {
+            int m_word;
+            unsigned short m_half;
+        };
+        const Root *root = (const Root *)"data/";
+        int word = root->m_word;
+        unsigned short half = root->m_half;
+        ((Root *)self->m_unk48)->m_word = word;
+        ((Root *)self->m_unk48)->m_half = half;
         char *path = self->m_unk48;
         snprintf(path, 0x40, "%sevt/%02d/camera/", path, stage);
         strcpy(path + strlen(path), arg1);

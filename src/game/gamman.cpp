@@ -438,8 +438,6 @@ extern "C" void func_001C1378(GamMan *arg0)
     (*(int *)&arg0->m_vcount) = 0;
 }
 
-// NON_MATCHING: 113/350 differ, 5 relocs differ (size 0x578, game 0x588), 24 edits
-#ifdef NON_MATCHING
 extern "C" void func_001C143C(GamMan *self)
 {
     int noTask = -1;
@@ -494,15 +492,15 @@ extern "C" void func_001C143C(GamMan *self)
     self->m_unk202C0.clearUsed();
     self->m_unk20B00.clearUsed();
 
+    // Never read (as in the game): the noise level and saved level, as in the
+    // constructor.
+    struct { int m_level; int m_saved; } noise;
+    noise.m_level = 0x80;
+    noise.m_saved = -1;
     func_001E6570(self->getGamSnd(), 0);
-    register float distance0 PS2_REG("$f2") = 35.0f;
-    int zero = 0;
-    register float distance1 PS2_REG("$f1") = 40.0f;
-    register float distance2 PS2_REG("$f0") = 55.0f;
-    int *params = self->m_unk1F24C;
-    self->m_unk21FBC[0] = distance0;
-    self->m_unk21FBC[1] = distance1;
-    self->m_unk21FBC[2] = distance2;
+    self->m_unk21FBC[0] = 35.0f;
+    self->m_unk21FBC[1] = 40.0f;
+    self->m_unk21FBC[2] = 55.0f;
     self->m_unk2236C[0][0] = 0;
     self->m_unk2236C[1][0] = 0;
     self->m_unk2236C[2][0] = 0;
@@ -513,7 +511,7 @@ extern "C" void func_001C143C(GamMan *self)
     self->m_emyOid2 = 0;
     self->m_unk21F54 = 0;
     self->m_unk1F244 = 0;
-    memset(params, zero, 0x180);
+    memset(self->m_unk1F24C, 0, 0x180);
 
     self->m_unk225E4 = 0;
     self->m_p_keep_buf = 0;
@@ -524,9 +522,6 @@ extern "C" void func_001C143C(GamMan *self)
     self->m_unk22AB0 = 0;
     func_001D84A8(self);
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/gamman", func_001C143C);
-#endif
 
 extern "C" void func_001C19C4(GamMan *arg0, int *arg1)
 {
@@ -3301,8 +3296,11 @@ INCLUDE_RODATA("asm/nonmatchings/game/gamman", D_002FBB88);
 
 INCLUDE_RODATA("asm/nonmatchings/game/gamman", D_002FBB98);
 
-// NON_MATCHING: 65/188 differ (size 0x2F0, game 0x2FC), 29 edits
-#ifdef NON_MATCHING
+// The maps at both sides of a door (func_001C9920, 12).
+struct DoorMaps {
+    int m_front;
+    int m_back;
+};
 struct DoorInfo16 {
     int m_oid;
     float m_rotY;
@@ -3372,8 +3370,8 @@ extern "C" int func_001C9920(GamMan *arg0, int arg1, int arg2, void *arg3, void 
                     }
                     break;
                 case 12:
-                    ((int *)arg3)[0] = p->m_unk28;
-                    ((int *)arg3)[1] = p->m_unk2C;
+                    ((DoorMaps *)arg3)->m_front = p->m_unk28;
+                    ((DoorMaps *)arg3)->m_back = p->m_unk2C;
                     break;
                 case 13:
                     *(float *)arg3 = p->m_unk20;
@@ -3394,13 +3392,11 @@ extern "C" int func_001C9920(GamMan *arg0, int arg1, int arg2, void *arg3, void 
                     func_001DB774((ObjStat *)obj, (float *)rot);
                     int side = (p->m_unk28 != arg0->m_mapNo);
                     info.m_side = side;
-                    int off = side * sizeof(DoorVec4) + offsetof(DOOR_OBJ, m_unk30);
-                    info.m_rotY = rot[1];
                     info.m_oid = obj->m_oid;
-                    float *v = (float *)((char *)p + off);
-                    info.m_pos[0] = v[0];
-                    info.m_pos[1] = v[1];
-                    info.m_pos[2] = v[2];
+                    info.m_rotY = rot[1];
+                    info.m_pos[0] = p->m_unk30[side].x;
+                    info.m_pos[1] = p->m_unk30[side].y;
+                    info.m_pos[2] = p->m_unk30[side].z;
                     info.m_flg = p->m_unk04 & 0xF8;
                     *(DoorInfo16 *)arg3 = info;
                     break;
@@ -3415,9 +3411,6 @@ extern "C" int func_001C9920(GamMan *arg0, int arg1, int arg2, void *arg3, void 
         }
     return -1;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/gamman", func_001C9920);
-#endif
 
 extern int D_00780D04;
 extern int D_006E9848;
@@ -3608,45 +3601,40 @@ extern "C" void func_001CA0DC(GamMan *arg0, const char *arg1, int arg2, int arg3
     func_001C9E20(arg0, arg3);
 }
 
-// NON_MATCHING: 116/131 differ, 10 relocs differ, 80 edits
+// NON_MATCHING: MATCH only with the inline `break 0`, which the game's source
+// had after the message; kept as a draft (no inline asm in matched code).
 #ifdef NON_MATCHING
 extern "C" void func_001CA38C(GamMan *self, unsigned short id, char *data, int status)
 {
-    register GamMan *arg0 PS2_REG("$19") = self;
-    register unsigned int arg1 PS2_REG("$21") = id;
-    register char *arg2 PS2_REG("$20") = data;
-    register int arg3 PS2_REG("$22") = status;
     GamElem1D240 elem;
     GamList<GamElem1D240>::iterator it;
     GamList<GamElem1D240>::iterator last;
-    dbgPrintf("loadMapPack(%d,%x,%d) \n", arg1, arg2, arg3);
+    char unused[0x30];   // the game's frame has room for one more object
+    DBG_PRINTF("loadMapPack(%d,%x,%d) \n", id, data, status);
 
-    GamList<GamElem1D240> *list = &arg0->m_unk1D240;
-    it = list->begin();
-    last = list->end();
-    if (it != last) {
-        do {
-            if ((*it).m_unk04[0] != arg1) {
-                ++it;
-            } else {
-                func_001C9E20(arg0, arg3);
-                dbgPrintf("loadMapPack no load exit. \n");
-                return;
-            }
-        } while (it != last);
+    it = self->m_unk1D240.begin();
+    last = self->m_unk1D240.end();
+    while (it != last) {
+        if ((*it).m_unk04[0] == id) {
+            func_001C9E20(self, status);
+            DBG_PRINTF("loadMapPack no load exit. \n");
+            return;
+        }
+        ++it;
     }
 
-    if (arg2[0] != 'R' || arg2[1] != 'T' || arg2[2] != 'P' || arg2[3] != 'K') {
+    if (data[0] != 'R' || data[1] != 'T' || data[2] != 'P' || data[3] != 'K') {
         scePrintf("map binary magic error.\n");
+        __asm__("break 0");
     }
 
-    elem.m_unk04[0] = arg1;
-    elem.m_unk04[1] = D_006E9840.func_001189E4(arg1, (int)arg2, 0);
-    func_001C4610(arg0);
-    elem.m_flg = arg3 << 30;
-    arg0->m_unk1D240.push_back(elem);
-    arg0->m_mapModelNo = elem.m_unk04[1];
-    func_001C9E20(arg0, arg3);
+    elem.m_unk04[0] = id;
+    elem.m_unk04[1] = D_006E9840.func_001189E4(id, (int)data, 0);
+    func_001C4610(self);
+    elem.m_flg = status << 30;
+    self->m_unk1D240.push_back(elem);
+    self->m_mapModelNo = elem.m_unk04[1];
+    func_001C9E20(self, status);
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/game/gamman", func_001CA38C);

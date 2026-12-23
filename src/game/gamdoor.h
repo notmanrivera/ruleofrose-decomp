@@ -3,8 +3,10 @@
 #ifndef GAME_GAMDOOR_H
 #define GAME_GAMDOOR_H
 
+// Named coordinates, not an array: indexing a float[4] compiles differently
+// (func_001C9920).
 struct DoorVec4 {
-    float f[4];
+    float x, y, z, w;
 };
 
 struct DOOR_OBJ_HEAD {
