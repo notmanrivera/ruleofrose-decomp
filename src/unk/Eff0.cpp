@@ -251,7 +251,6 @@ extern "C" I3dRenderNode *createPacketEntry__4Eff0P20tag_I3dRenderStage_s(Eff0 *
 }
 
 extern "C" int rand(void);
-extern "C" void *memmove(void *, const void *, size_t);
 extern "C" void func_0016AC84()
 {
     unsigned char buf[256];

@@ -827,7 +827,6 @@ extern "C" void func_001BF024(FntCanvas *self, int theX, int theY, int theCode)
     }
 }
 
-// NON_MATCHING: 316/344 differ (size 0x560, game 0x56C), 333 edits
 // A glyph pixel on its own (v 0 is the background, 0), and the same for the
 // byte's high half or the next byte.
 static inline int ink(int v, int theColor)
@@ -945,49 +944,33 @@ extern "C" void func_001BF8C4(FntCanvas *self, int theX, int theY, int theCode)
     }
 }
 
-// NON_MATCHING: 63/64 differ, 4 relocs differ (size 0x100, game 0xF8), 40 edits
-#ifdef NON_MATCHING
-extern "C" void *X_memmove(void *, const void *, unsigned int) asm("memmove");
-extern "C" void *X_memset(void *, int, unsigned int) asm("memset");
-extern "C" void func_001BFE30(FntCanvas *arg0, int arg1)
+// Scrolls the canvas theLines lines down (up when negative) and clears the
+// lines that come in.
+extern "C" void func_001BFE30(FntCanvas *self, int theLines)
 {
-    int temp_v1 = arg0->m_height;
-    if (arg1 >= temp_v1 || arg1 < -temp_v1) {
+    int h = self->m_height;
+    if (theLines >= h || theLines < -h) {
         return;
     }
-
-    int abs_arg1;
-    if (arg1 >= 0) {
-        abs_arg1 = arg1;
-    } else {
-        abs_arg1 = -arg1;
-    }
-
-    int size = arg0->m_width * abs_arg1;
+    int size = self->m_width * (theLines >= 0 ? theLines : -theLines);
     int fill = 0;
-    switch (arg0->m_bpp) {
+    switch (self->m_bpp) {
     case 4:
         size >>= 1;
-        fill = (arg0->m_bgColor & 0xF) | ((arg0->m_bgColor & 0xF) << 4);
+        fill = (self->m_bgColor & 0xF) | ((self->m_bgColor & 0xF) << 4);
         break;
     case 8:
-        fill = arg0->m_bgColor;
+        fill = self->m_bgColor;
         break;
     }
-
-    unsigned char *buf = arg0->m_buf;
-    int total = arg0->m_bufSize;
-    if (arg1 < 0) {
-        X_memmove(buf, buf + size, total - size);
-        X_memset(arg0->m_buf + (arg0->m_bufSize - size), fill, size);
+    if (theLines < 0) {
+        memmove(self->m_buf, self->m_buf + size, self->m_bufSize - size);
+        memset(self->m_buf + (self->m_bufSize - size), fill, size);
     } else {
-        X_memmove(buf + size, buf, total - size);
-        X_memset(arg0->m_buf, fill, size);
+        memmove(self->m_buf + size, self->m_buf, self->m_bufSize - size);
+        memset(self->m_buf, fill, size);
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/unk/001BE2CC", func_001BFE30);
-#endif
 
 extern "C" void func_001BFF28(FntCanvas *self, int theA)
 {
@@ -1264,33 +1247,29 @@ do_add:
     return total;
 }
 
-// NON_MATCHING: 32/32 differ, 2 relocs differ (size 0x80, game 0x8C), 31 edits
-#ifdef NON_MATCHING
-struct C0534Entry { unsigned short m_start; unsigned short m_unk02; unsigned short m_num; unsigned short m_unk06; };
-extern C0534Entry D_002B8DE8[] asm("D_002B8DE8");
-extern "C" int func_001C0534(FntCanvas *arg0, unsigned int arg1)
-{
-    unsigned int key = arg1 & 0xFFFF;
-    int total = 0;
+// Runs of character codes that have a glyph, in glyph order; a 0 ends the
+// list. The search starts at entry 1.
+struct FntCodeRun {
+    unsigned short m_start; // +0x00
+    unsigned short m_unk02; // +0x02
+    unsigned short m_num;   // +0x04
+    unsigned short m_unk06; // +0x06
+};
+extern FntCodeRun D_002B8DE8[];
 
-    if (D_002B8DE8[1].m_start != 0) {
-        int i = 1;
-        do {
-            if (key >= D_002B8DE8[i].m_start) {
-                unsigned short start = D_002B8DE8[i].m_start;
-                if ((int)key < start + D_002B8DE8[i].m_num) {
-                    return total + (key - start);
-                }
-            }
-            total = (total + D_002B8DE8[i].m_num) & 0xFFFF;
-            i++;
-        } while (D_002B8DE8[i].m_start != 0);
+// The glyph index of a character code, or -1.
+extern "C" int func_001C0534(FntCanvas *self, unsigned int theCode)
+{
+    unsigned short key = theCode;
+    unsigned short total = 0;
+    for (int i = 1; D_002B8DE8[i].m_start != 0; i++) {
+        if (key >= D_002B8DE8[i].m_start && key < D_002B8DE8[i].m_start + D_002B8DE8[i].m_num) {
+            return total + (key - D_002B8DE8[i].m_start);
+        }
+        total += D_002B8DE8[i].m_num;
     }
     return -1;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/unk/001BE2CC", func_001C0534);
-#endif
 
 extern "C" void func_001DD1E8(GamTrgMan *);
 extern "C" void __9GamSndMan(GamSndMan *);
