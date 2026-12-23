@@ -796,126 +796,60 @@ extern "C" void func_001C204C(GamMan *self, int chapter)
 INCLUDE_ASM("asm/nonmatchings/game/gamman", func_001C204C);
 #endif
 
-INCLUDE_RODATA("asm/nonmatchings/game/gamman", D_002FB540);
-
-INCLUDE_RODATA("asm/nonmatchings/game/gamman", D_002FB558);
-
-INCLUDE_RODATA("asm/nonmatchings/game/gamman", D_002FB560);
-
-INCLUDE_RODATA("asm/nonmatchings/game/gamman", D_002FB578);
-
-INCLUDE_RODATA("asm/nonmatchings/game/gamman", D_002FB580);
-
-INCLUDE_RODATA("asm/nonmatchings/game/gamman", D_002FB598);
-
-INCLUDE_RODATA("asm/nonmatchings/game/gamman", D_002FB5A0);
-
-INCLUDE_RODATA("asm/nonmatchings/game/gamman", D_002FB5B8);
-
-INCLUDE_RODATA("asm/nonmatchings/game/gamman", D_002FB5C0);
-
-INCLUDE_RODATA("asm/nonmatchings/game/gamman", D_002FB5D8);
-
-INCLUDE_RODATA("asm/nonmatchings/game/gamman", D_002FB5E0);
-
-INCLUDE_RODATA("asm/nonmatchings/game/gamman", D_002FB5F8);
-
-INCLUDE_RODATA("asm/nonmatchings/game/gamman", D_002FB600);
-
-INCLUDE_RODATA("asm/nonmatchings/game/gamman", D_002FB618);
-
-INCLUDE_RODATA("asm/nonmatchings/game/gamman", D_002FB620);
-
-INCLUDE_RODATA("asm/nonmatchings/game/gamman", D_002FB638);
-
-INCLUDE_RODATA("asm/nonmatchings/game/gamman", D_002FB640);
-
-INCLUDE_RODATA("asm/nonmatchings/game/gamman", D_002FB658);
-
-INCLUDE_RODATA("asm/nonmatchings/game/gamman", D_002FB660);
-
-INCLUDE_RODATA("asm/nonmatchings/game/gamman", D_002FB678);
-
-INCLUDE_RODATA("asm/nonmatchings/game/gamman", D_002FB680);
-
-INCLUDE_RODATA("asm/nonmatchings/game/gamman", D_002FB698);
-
-INCLUDE_RODATA("asm/nonmatchings/game/gamman", D_002FB6A0);
-
-INCLUDE_RODATA("asm/nonmatchings/game/gamman", D_002FB6B8);
-
-INCLUDE_RODATA("asm/nonmatchings/game/gamman", D_002FB6C0);
-
-INCLUDE_RODATA("asm/nonmatchings/game/gamman", D_002FB6D8);
-
-INCLUDE_RODATA("asm/nonmatchings/game/gamman", D_002FB6E0);
-
-INCLUDE_RODATA("asm/nonmatchings/game/gamman", D_002FB6F8);
-
-INCLUDE_RODATA("asm/nonmatchings/game/gamman", D_002FB700);
-
-INCLUDE_RODATA("asm/nonmatchings/game/gamman", D_002FB718);
-
-INCLUDE_RODATA("asm/nonmatchings/game/gamman", D_002FB720);
-
-INCLUDE_RODATA("asm/nonmatchings/game/gamman", D_002FB738);
-
-// NON_MATCHING: 311/321 differ, 28 relocs differ (size 0x504, game 0x708), 379 edits
-#ifdef NON_MATCHING
-static inline void loadTransitionSoundBank(FileReader &reader, GamSndMan *sound, void *buffer,
-                                      const char *path, const char *bank)
-{
-    FileReadReq request;
-    request.m_name = path;
-    request.m_unk08 = 1;
-    request.m_offset = 0;
-    request.m_unk14 = 0;
-    request.m_buf = buffer;
-    request.m_size = 0x80000;
-    request.m_unk20 = 1;
-    reader.func_001BE524(&request, 0);
-    func_001E4458(sound, const_cast<char *>(bank), buffer, 0);
-}
+// Reads one sound bank and hands it to the sound manager. A macro: as an inline
+// function its strings and the manager are computed before the request.
+#define LOAD_SE_BANK(path, bank) \
+    { \
+        FileReadReq request; \
+        request.m_name = path; \
+        request.m_unk08 = 1; \
+        request.m_unk14 = 0; \
+        request.m_offset = 0; \
+        request.m_buf = buffer; \
+        request.m_size = 0x80000; \
+        request.m_unk20 = 1; \
+        reader.func_001BE524(&request, 0); \
+        func_001E4458(self->getGamSnd(), const_cast<char *>(bank), buffer, 0); \
+    }
 
 extern "C" void func_001C2848(GamMan *self, int chapter, int loadCommon)
 {
     void *buffer = D_006E9800.alloc(0x101480, D_002FB3C8, 0x5E5, 0, 1);
     FileReader reader;
-    GamSndMan *sound = self->getGamSnd();
     switch (chapter) {
     case 1:
-        loadTransitionSoundBank(reader, sound, buffer, "data/snd/xv/3200.se", "3200.se");
+        LOAD_SE_BANK("data/snd/xv/3200.se", "3200.se");
         break;
     case 2:
-        loadTransitionSoundBank(reader, sound, buffer, "data/snd/xv/3201.se", "3201.se");
+        LOAD_SE_BANK("data/snd/xv/3201.se", "3201.se");
         break;
     case 3:
-        loadTransitionSoundBank(reader, sound, buffer, "data/snd/xv/3202.se", "3202.se");
+        LOAD_SE_BANK("data/snd/xv/3202.se", "3202.se");
         break;
     case 4:
-        loadTransitionSoundBank(reader, sound, buffer, "data/snd/xv/3203.se", "3203.se");
+        LOAD_SE_BANK("data/snd/xv/3203.se", "3203.se");
         break;
     case 5:
     case 13:
-        loadTransitionSoundBank(reader, sound, buffer, "data/snd/xv/3204.se", "3204.se");
+        LOAD_SE_BANK("data/snd/xv/3204.se", "3204.se");
         break;
     case 6:
-        loadTransitionSoundBank(reader, sound, buffer, "data/snd/xv/3205.se", "3205.se");
+        LOAD_SE_BANK("data/snd/xv/3205.se", "3205.se");
         break;
     case 7:
-        loadTransitionSoundBank(reader, sound, buffer, "data/snd/xv/3206.se", "3206.se");
+        LOAD_SE_BANK("data/snd/xv/3206.se", "3206.se");
         break;
     case 8:
-        loadTransitionSoundBank(reader, sound, buffer, "data/snd/xv/3207.se", "3207.se");
+        LOAD_SE_BANK("data/snd/xv/3207.se", "3207.se");
         break;
     case 10:
-        loadTransitionSoundBank(reader, sound, buffer, "data/snd/xv/3208.se", "3208.se");
+        LOAD_SE_BANK("data/snd/xv/3208.se", "3208.se");
         break;
     case 11:
-        loadTransitionSoundBank(reader, sound, buffer, "data/snd/xv/3209.se", "3209.se");
+        LOAD_SE_BANK("data/snd/xv/3209.se", "3209.se");
         break;
     case 12:
-        loadTransitionSoundBank(reader, sound, buffer, "data/snd/xv/3210.se", "3210.se");
+        LOAD_SE_BANK("data/snd/xv/3210.se", "3210.se");
         break;
     }
     if (loadCommon != 0) {
@@ -923,13 +857,13 @@ extern "C" void func_001C2848(GamMan *self, int chapter, int loadCommon)
         case 1:
         case 7:
         case 13:
-            loadTransitionSoundBank(reader, sound, buffer, "data/snd/xv/1102.se", "1102.se");
+            LOAD_SE_BANK("data/snd/xv/1102.se", "1102.se");
             break;
         case 5:
-            loadTransitionSoundBank(reader, sound, buffer, "data/snd/xv/1101.se", "1101.se");
+            LOAD_SE_BANK("data/snd/xv/1101.se", "1101.se");
             break;
         case 6:
-            loadTransitionSoundBank(reader, sound, buffer, "data/snd/xv/1103.se", "1103.se");
+            LOAD_SE_BANK("data/snd/xv/1103.se", "1103.se");
             break;
         case 2:
         case 3:
@@ -937,18 +871,15 @@ extern "C" void func_001C2848(GamMan *self, int chapter, int loadCommon)
         case 10:
         case 11:
         case 12:
-            loadTransitionSoundBank(reader, sound, buffer, "data/snd/xv/1100.se", "1100.se");
+            LOAD_SE_BANK("data/snd/xv/1100.se", "1100.se");
             break;
         case 8:
-            loadTransitionSoundBank(reader, sound, buffer, "data/snd/xv/1104.se", "1104.se");
+            LOAD_SE_BANK("data/snd/xv/1104.se", "1104.se");
             break;
         }
     }
     heapFree(buffer);
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/gamman", func_001C2848);
-#endif
 
 // NON_MATCHING: 117/124 differ, 13 relocs differ (size 0x1F0, game 0x92C), 570 edits
 #ifdef NON_MATCHING
