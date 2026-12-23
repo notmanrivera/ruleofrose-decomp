@@ -15,13 +15,6 @@ extern const char D_002E5728[];
 #include "game/gamtrg.h"
 #include "dog/dogentity.h"
 #include "utl/utlfind.h"
-#ifdef NON_MATCHING
-// The drafts below use MagScene; the compiled code does not, and this header
-// pulls the whole mag/ chain in (maglifebwn.h), whose text moves
-// func_00103510's allocation.
-#include "mag/magscene.h"
-extern MagScene D_006FBD80;
-#endif
 struct Vec4_2DC0 {
     float x, y, z, w;
     Vec4_2DC0() { x = y = z = 0.0f; w = 1.0f; }
@@ -59,7 +52,6 @@ extern const char D_002E5830[];
 #include "utl/utlenemy.h"
 extern const char D_002E57B8[];
 extern "C" int X_func_001033F0(int theA) asm("func_001033F0");
-extern "C" unsigned long long X_func_0010315C(float *theOut, int theA) asm("func_0010315C");
 extern "C" int func_001D1C80(GamMan *, unsigned int, int, void *);   // unk/001D1BEC.h
 static inline GamUnqMan *gamSub22220() { GamMan *g = &D_007812C0; return g->getUnqMan(); }
 #include "game/gamflags.h"
@@ -70,13 +62,13 @@ struct TblSound {
     const char *m_name;
 };
 extern TblSound tbl_sound[];
-extern "C" void func_001026B0(int theN, int theFade, EffVec4 *thePos);   // utl/utlgame.h
+extern "C" int func_001026B0(int theN, int theFade, EffVec4 *thePos);   // utl/utlgame.h
 extern "C" int func_001025C0(unsigned int theN);
 static inline char *getSnd(GamMan *g) { return (char *)g->m_snd; }
 extern "C" void func_001F97C8(int theOID, int theFade);
 extern "C" int func_0010423C(int theMin, int theMax);
-extern "C" int func_0010315C(void *theOut, int theA);
-extern "C" int func_00102BF0(void *theOut, int theA);
+extern "C" unsigned long long func_0010315C(float *theOut, int theA);
+extern "C" unsigned long long func_00102BF0(float *theOut, unsigned int theA);
 
 extern "C" int func_00102490(unsigned short theA)
 {
@@ -145,9 +137,8 @@ extern "C" int func_001025C0(unsigned int theN)
 }
 
 
-// NON_MATCHING: close, not identical yet.
-#ifdef NON_MATCHING
-extern "C" void func_001026B0(int theN, int theFade, EffVec4 *thePos)
+// Returns nothing although it is an int: the calls are not sibling calls.
+extern "C" int func_001026B0(int theN, int theFade, EffVec4 *thePos)
 {
     int oid = func_001025C0(theN);
     if (oid) {
@@ -160,9 +151,6 @@ extern "C" void func_001026B0(int theN, int theFade, EffVec4 *thePos)
         }
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/utl/utlgame", func_001026B0);
-#endif
 
 
 extern "C" void func_00102758(int theN)
@@ -200,7 +188,8 @@ extern "C" int func_0010284C(int theN, int theLimit, int theMax)
 extern "C" void func_001028A8(int theA, int theB)
 {
     if (func_0010423C(0, 200) < 100) {
-        return func_001026B0(theA, 0, 0);
+        func_001026B0(theA, 0, 0);
+        return;
     }
     func_001026B0(theB, 0, 0);
 }
@@ -210,10 +199,12 @@ extern "C" void func_00102918(int theA, int theB, int theC)
 {
     int r = func_0010423C(0, 300);
     if (r < 100) {
-        return func_001026B0(theA, 0, 0);
+        func_001026B0(theA, 0, 0);
+        return;
     }
     if (r < 200) {
-        return func_001026B0(theB, 0, 0);
+        func_001026B0(theB, 0, 0);
+        return;
     }
     func_001026B0(theC, 0, 0);
 }
@@ -223,13 +214,16 @@ extern "C" void func_001029C4(int theA, int theB, int theC, int theD)
 {
     int r = func_0010423C(0, 400);
     if (r < 100) {
-        return func_001026B0(theA, 0, 0);
+        func_001026B0(theA, 0, 0);
+        return;
     }
     if (r < 200) {
-        return func_001026B0(theB, 0, 0);
+        func_001026B0(theB, 0, 0);
+        return;
     }
     if (r < 300) {
-        return func_001026B0(theC, 0, 0);
+        func_001026B0(theC, 0, 0);
+        return;
     }
     func_001026B0(theD, 0, 0);
 }
@@ -257,49 +251,37 @@ extern "C" int func_00102B24(int theOID)
 }
 
 
-extern "C" int func_00102B6C(void *theOut, int *theList, int theNum)
+extern "C" unsigned long long func_00102B6C(float *theOut, int *theList, int theNum)
 {
-    int i;
-    i = 0;
-    if (theNum > 0) {
-        int *p = theList;
-        do {
-            int r = func_0010315C(theOut, *p);
-            if (r) {
-                return r;
-            }
-            r = func_00102BF0(theOut, *p);
-            p++;
-            if (r) {
-                return r;
-            }
-            i++;
-        } while (i < theNum);
+    for (int i = 0; i < theNum; i++) {
+        unsigned long long r = func_0010315C(theOut, theList[i]);
+        if (r) {
+            return r;
+        }
+        r = func_00102BF0(theOut, theList[i]);
+        if (r) {
+            return r;
+        }
     }
     return 0;
 }
 
 
-// NON_MATCHING: 78/91 differ, 3 relocs differ (size 0x16C, game 0x164), 38 edits
-#ifdef NON_MATCHING
-struct Vec4_2BF0 {
-    float x, y, z, w;
-    Vec4_2BF0() { x = y = z = 0.0f; w = 1.0f; }
-} __attribute__((aligned(16)));
-extern "C" unsigned long long X_func_00102BF0(float *theOut, long long theA) asm("func_00102BF0");
-extern "C" unsigned long long X_func_00102BF0(float *theOut, long long theA)
+// The handle is the object's id with its key in the upper word. The two
+// casts differ: written the same, gcse would share the shift.
+extern "C" unsigned long long func_00102BF0(float *theOut, unsigned int theA)
 {
-    int found = 0;
     unsigned long long ret = 0;
-    Vec4_2BF0 pos;
+    int found = 0;
+    Vec4_2DC0 pos;
     GamList<ObjStat *> *list = D_007812C0.getAVFchrListPtr();
 
     for (GamList<ObjStat *>::iterator it = list->begin(); it != list->end(); it++) {
         if (theA == (*it)->getUID()) {
             if (X_func_001033F0(theA) != 0) {
                 func_001DB71C(*it, &pos.x);
+                ret = (unsigned int)(*it)->getOID() | ((unsigned long long)(int)theA << 32);
                 found = 1;
-                ret = (unsigned int)(*it)->getOID() | ((unsigned long long)theA << 32);
             } else {
                 func_001DB71C(*it, theOut);
                 return (unsigned int)(*it)->getOID() | ((unsigned long long)theA << 32);
@@ -312,9 +294,6 @@ extern "C" unsigned long long X_func_00102BF0(float *theOut, long long theA)
     }
     return 0;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/utl/utlgame", func_00102BF0);
-#endif
 
 extern "C" ObjStat *func_00102D54(int theUid)
 {
@@ -410,7 +389,7 @@ extern "C" int func_00102DC0(UtlFindInfo *theOut, int theA, int theB, const floa
     return best < 1000000.0f;
 }
 
-extern "C" unsigned long long X_func_0010315C(float *theOut, int theA)
+extern "C" unsigned long long func_0010315C(float *theOut, int theA)
 {
     GamList<FCHRstat *> *list = D_007812C0.getFchrListPtr();
 
@@ -572,21 +551,12 @@ extern "C" int func_00103654(UtlEnemyInfoBuf &theInfo, float theR)
     return best;
 }
 
-// NON_MATCHING: 88/198 differ, 1 reloc differs (size 0x318, game 0x324), 28 edits
-#ifdef NON_MATCHING
+// Included here and not at the top: the mag/ chain it pulls in moves
+// func_00103510's register allocation.
+#include "mag/magscene.h"
+extern MagScene D_006FBD80;
+
 extern "C" float vecDistYaw__FPCfPfT0(const float *, float *, const float *);
-struct UtlEnemyInfoTail {
-    int m_obj_id;                   // +0x00 (UtlEnemyInfo +0x20)
-    int m_uid;                      // +0x04 (UtlEnemyInfo +0x24)
-    int m_chrID;                    // +0x08 (UtlEnemyInfo +0x28)
-    float m_unk2C;                  // +0x0C (UtlEnemyInfo +0x2C)
-    float m_dist;                   // +0x10 (UtlEnemyInfo +0x30)
-    float m_ang;                    // +0x14 (UtlEnemyInfo +0x34)
-    int m_unk38;                    // +0x18 (UtlEnemyInfo +0x38)
-    int m_flg;                      // +0x1C (UtlEnemyInfo +0x3C)
-};  // UtlEnemyInfoTail
-STATIC_ASSERT(sizeof(UtlEnemyInfoTail) == 0x20, UtlEnemyInfoTail_size);
-// end UtlEnemyInfoTail
 static inline int nodeIndexByName_376C(DogActor *self, const char *p)
 {
     if (!self->m_i3r_root) ror_assert(D_002E57D8, 0x131, D_002E57E8);
@@ -604,8 +574,6 @@ extern "C" int func_0010376C(UtlEnemyInfoBuf *theOut, const DogVector *thePos, f
     GamList<ACHRstat *>::iterator end = list->end();
     GamList<ACHRstat *>::iterator it = list->begin();
     if (it != end) {
-        UtlEnemyInfo *p = theOut->m_info;
-        UtlEnemyInfoTail *q = (UtlEnemyInfoTail *)&p->m_obj_id;
         for (; it != end; it++) {
             int oid = (*it)->getOID();
             if ((((unsigned int)oid >> 0x17) & 0x1F) == 2) {
@@ -617,39 +585,33 @@ extern "C" int func_0010376C(UtlEnemyInfoBuf *theOut, const DogVector *thePos, f
                 } else if (flg & 0x400) {
                     continue;
                 }
-                q->m_flg = flg;
+                theOut->m_info[count].m_flg = flg;
                 unsigned int uid = (*it)->getUID();
-                q->m_obj_id = oid;
-                q->m_uid = uid;
+                theOut->m_info[count].m_obj_id = oid;
+                theOut->m_info[count].m_uid = uid;
                 int chrID = (*it)->getChrID();
-                q->m_chrID = chrID;
+                theOut->m_info[count].m_chrID = chrID;
                 if ((unsigned int)chrID < 0x80U) {
                     DogActor *actor = D_006FBD80.getActor(chrID);
-                    p->m_model_pos = actor->m_pos;
+                    theOut->m_info[count].m_model_pos = actor->m_pos;
                     int node = nodeIndexByName_376C(actor, D_002E57C8);
                     if (node >= 0) {
-                        actor->vfunc18(p->m_pos, node);
+                        actor->vfunc18(theOut->m_info[count].m_pos, node);
                     } else {
-                        p->m_pos = actor->m_pos;
+                        theOut->m_info[count].m_pos = actor->m_pos;
                     }
                     if (theMode == 0) {
-                        q->m_unk2C = 0.0f;
+                        theOut->m_info[count].m_unk2C = 0.0f;
                     } else if (theMode == 1) {
-                        q->m_unk2C = func_001638FC(&D_007B2140, oid);
+                        theOut->m_info[count].m_unk2C = func_001638FC(&D_007B2140, oid);
                     } else {
-                        q->m_unk2C = func_00163958(&D_007B2140, oid);
+                        theOut->m_info[count].m_unk2C = func_00163958(&D_007B2140, oid);
                     }
                 }
-                q->m_dist = vecDistYaw__FPCfPfT0(&thePos->m_x, &p->m_ang, &p->m_pos.m_x);
-                q->m_ang -= theAng;
-                if (q->m_ang < -3.141593f) {
-                    q->m_ang += 6.283186f;
-                } else if (q->m_ang >= 3.141593f) {
-                    q->m_ang -= 6.283186f;
-                }
-                if (theDist > 0.0f && q->m_dist <= theDist) {
-                    p++;
-                    q = (UtlEnemyInfoTail *)((char *)q + sizeof(UtlEnemyInfo));
+                theOut->m_info[count].m_dist = vecDistYaw__FPCfPfT0(&thePos->m_x, &theOut->m_info[count].m_ang, &theOut->m_info[count].m_pos.m_x);
+                theOut->m_info[count].m_ang -= theAng;
+                wrapAngle_2DC0(&theOut->m_info[count].m_ang);
+                if (theDist > 0.0f && theOut->m_info[count].m_dist <= theDist) {
                     count++;
                 }
                 if (count >= UtlEnemyInfoBuf::MAX_INFO) {
@@ -661,12 +623,7 @@ extern "C" int func_0010376C(UtlEnemyInfoBuf *theOut, const DogVector *thePos, f
     theOut->m_count = count;
     return count;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/utl/utlgame", func_0010376C);
-#endif
 
-// NON_MATCHING: 134/136 differ, 8 relocs differ (size 0x220, game 0x23C), 99 edits
-#ifdef NON_MATCHING
 extern "C" int func_00103A90(UtlEnemyInfoBuf *theOut, int theFlg)
 {
     GamList<ACHRstat *> *list = D_007812C0.getAchrListPtr();
@@ -677,10 +634,9 @@ extern "C" int func_00103A90(UtlEnemyInfoBuf *theOut, int theFlg)
     GamList<ACHRstat *>::iterator it = list->begin();
     if (it != end) {
         for (; it != end; it++) {
-            ACHRstat *chr = *it;
-            int oid = chr->getOID();
+            int oid = (*it)->getOID();
             if ((((unsigned int)oid >> 0x17) & 0x1F) == 2) {
-                unsigned int flg = chr->getFlg();
+                unsigned int flg = (*it)->getFlg();
                 if (theFlg) {
                     if (flg & 0x2000) {
                         continue;
@@ -688,22 +644,22 @@ extern "C" int func_00103A90(UtlEnemyInfoBuf *theOut, int theFlg)
                 } else if (flg & 0x400) {
                     continue;
                 }
-                UtlEnemyInfo *p = &theOut->m_info[count];
-                p->m_flg = flg;
-                p->m_obj_id = oid;
-                p->m_uid = chr->getUID();
-                int chrID = chr->getChrID();
-                p->m_chrID = chrID;
+                theOut->m_info[count].m_flg = flg;
+                unsigned int uid = (*it)->getUID();
+                theOut->m_info[count].m_obj_id = oid;
+                theOut->m_info[count].m_uid = uid;
+                int chrID = (*it)->getChrID();
+                theOut->m_info[count].m_chrID = chrID;
                 if ((unsigned int)chrID < 0x80U) {
                     DogActor *actor = D_006FBD80.getActor(chrID);
-                    p->m_model_pos = actor->m_pos;
-                    int node = actor->getNodeIndexByName(D_002E57C8);
+                    theOut->m_info[count].m_model_pos = actor->m_pos;
+                    int node = nodeIndexByName_376C(actor, D_002E57C8);
                     if (node >= 0) {
-                        actor->vfunc18(p->m_pos, node);
+                        actor->vfunc18(theOut->m_info[count].m_pos, node);
                     } else {
-                        p->m_pos = actor->m_pos;
+                        theOut->m_info[count].m_pos = actor->m_pos;
                     }
-                    p->m_unk2C = func_001638FC(&D_007B2140, oid);
+                    theOut->m_info[count].m_unk2C = func_001638FC(&D_007B2140, oid);
                 }
                 count++;
                 if (count >= UtlEnemyInfoBuf::MAX_INFO) {
@@ -715,9 +671,6 @@ extern "C" int func_00103A90(UtlEnemyInfoBuf *theOut, int theFlg)
     theOut->m_count = count;
     return count;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/utl/utlgame", func_00103A90);
-#endif
 
 // The ids, at m_obj_id, are reached through a pointer of their own.
 struct UtlEnemySub { int m_obj_id; int m_uid; };

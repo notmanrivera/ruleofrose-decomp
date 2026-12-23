@@ -90,9 +90,9 @@ void utlFindSet(UtlFind *theFind, int theKey, int theFlag)
 }
 
 // 0x001062B4
-int utlFindIsTarget(UtlFind *theFind, int theX)
+unsigned long long utlFindIsTarget(UtlFind *theFind, int theOut)
 {
-    return func_00102B6C(theX, theFind->m_uid, theFind->m_num);
+    return func_00102B6C((float *)theOut, theFind->m_uid, theFind->m_num);
 }
 
 // 0x001062D8: the first of them that exists.

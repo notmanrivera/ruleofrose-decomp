@@ -22,7 +22,7 @@ void utlFindGetPos(ObjStat *theHandle, float *thePos);
 void utlFindClear(UtlFind *theFind);
 int utlFindIsSet(UtlFind *theFind);
 void utlFindSet(UtlFind *theFind, int theKey, int theFlag);
-int utlFindIsTarget(UtlFind *theFind, int theX);
+unsigned long long utlFindIsTarget(UtlFind *theFind, int theOut);
 ObjStat *utlFindFirst(UtlFind *theFind);
 ObjStat *utlFindNearest(UtlFind *theFind, float *thePos, int theArea);
 

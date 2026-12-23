@@ -59,7 +59,7 @@ extern const char D_002EBE28[];
 extern const char D_002EBE40[];
 
 // Find callbacks: they hand on the registers they get, in another order.
-extern "C" int func_001267C0(int arg0, int arg1, int arg2)
+extern "C" unsigned long long func_001267C0(int arg0, int arg1, int arg2)
 {
     return utlFindIsTarget((UtlFind *)arg2, arg1);
 }

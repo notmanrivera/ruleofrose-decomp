@@ -1,4 +1,4 @@
-// utl/utlgame.h: what decompiled code uses from utl/utlgame.cpp, still asm.
+// utl/utlgame.h: what other files use from utl/utlgame.cpp.
 #ifndef UTL_UTLGAME_H
 #define UTL_UTLGAME_H
 
@@ -7,13 +7,15 @@ struct EffVec4;
 class DogVector;
 
 extern "C" {
-int func_00102B6C(int x, int *uid, int num);
+// The position in *theOut and the handle of the first object that has one of
+// theList's keys: its id, with the key in the upper word; 0 when none has.
+unsigned long long func_00102B6C(float *theOut, int *theList, int theNum);
 ObjStat *func_00102D54(int uid);                // the object with this UID, or 0
 int func_00103240(int *uid, int max, int key);
 int func_001033F0(unsigned short uid);       // fills uid with the objects for key
 // Plays sound theN: at thePos when given, else faded in over theFade frames
-// when theFade > 0, else plainly.
-void func_001026B0(int theN, int theFade, EffVec4 *thePos);
+// when theFade > 0, else plainly (returns nothing useful).
+int func_001026B0(int theN, int theFade, EffVec4 *thePos);
 // Plays sound theOID at *thePos, or without a position when thePos is 0
 // (returns nothing useful).
 int func_0010254C(int theOID, EffVec4 *thePos);
