@@ -336,10 +336,10 @@ void MagScene::func_00131840()
     m_fogBlock.m_unk41 = 3;
     m_fogBlock.m_unk40 = 1;
     for (int i = 0; i < 4; i++) {
-        m_map_data[i].m_unk1A0 = -1;
-        m_map_data[i].m_unk1A4 = 0;
-        m_map_data[i].m_path_num = 0;
-        m_map_data[i].m_path = 0;
+        m_map[i].m_unk4F0 = -1;
+        m_map[i].m_unk4F4 = 0;
+        m_map[i].m_path_num = 0;
+        m_map[i].m_path = 0;
     }
 }
 
@@ -974,18 +974,18 @@ extern "C" float func_00133454(MagScene *self, DogModelHit *theHit, DogVector *t
         }
     }
     if (theNo >= 0) {
-        if (self->m_map_data[theNo].m_unk1A0 < 0) {
+        if (self->m_map[theNo].m_unk4F0 < 0) {
             return -1.0f;
         }
-        if (!isAliveModel3454(&self->m_map_data[theNo].m_model)) {
+        if (!isAliveModel3454(&self->m_map[theNo].m_model2)) {
             return -1.0f;
         }
-        return self->m_map_data[theNo].m_model.collide(theHit, &theFrom->m_x, &theTo->m_x);
+        return self->m_map[theNo].m_model2.collide(theHit, &theFrom->m_x, &theTo->m_x);
     }
     for (int i = 0; i < 4; i++) {
-        if (self->m_map_data[i].m_unk1A0 >= 0) {
-            if (isAliveModel3454(&self->m_map_data[i].m_model)) {
-                float ret = self->m_map_data[i].m_model.collide(theHit, &theFrom->m_x, &theTo->m_x);
+        if (self->m_map[i].m_unk4F0 >= 0) {
+            if (isAliveModel3454(&self->m_map[i].m_model2)) {
+                float ret = self->m_map[i].m_model2.collide(theHit, &theFrom->m_x, &theTo->m_x);
                 if (ret >= 0.0f) {
                     return ret;
                 }
@@ -1013,13 +1013,13 @@ extern "C" float func_00133658(MagScene *self, DogModelHit *arg1, const float *a
     if (ret >= 0.0f) {
         return ret;
     }
-    if (self->m_map_data[0].m_unk1A0 < 0) {
+    if (self->m_map[0].m_unk4F0 < 0) {
         return -1.0f;
     }
-    if (!modelIsAlive(&self->m_map_data[0].m_model)) {
+    if (!modelIsAlive(&self->m_map[0].m_model2)) {
         return -1.0f;
     }
-    return self->m_map_data[0].m_model.collideSphere(arg1, arg2, fparg0);
+    return self->m_map[0].m_model2.collideSphere(arg1, arg2, fparg0);
 }
 
 extern "C" float func_0013377C(MagScene *self, DogVector *arg1, DogVector *arg2)
@@ -1162,12 +1162,12 @@ extern "C" float func_00133D10(MagScene *self, const float *theFrom, const float
         return ret;
     }
     if (theNo >= 0) {
-        return self->m_map_data[theNo].m_model.collideWall(theFrom, theTo, theRadius, theHit);
+        return self->m_map[theNo].m_model2.collideWall(theFrom, theTo, theRadius, theHit);
     }
     for (int i = 0; i < 4; i++) {
-        if (self->m_map_data[i].m_unk1A0 >= 0) {
-            if (isAliveModel(&self->m_map_data[i].m_model)) {
-                ret = self->m_map_data[i].m_model.collideWall(theFrom, theTo, theRadius, theHit);
+        if (self->m_map[i].m_unk4F0 >= 0) {
+            if (isAliveModel(&self->m_map[i].m_model2)) {
+                ret = self->m_map[i].m_model2.collideWall(theFrom, theTo, theRadius, theHit);
                 if (ret >= 0.0f) {
                     return ret;
                 }

@@ -83,7 +83,7 @@ extern "C" void func_00140390(MagScene *arg0, MagSceneFocusAnimInfo *arg1, void 
 
 extern "C" void func_0014062C(MagScene *arg0)
 {
-    MagSceneFocusObj *obj = (MagSceneFocusObj *)arg0->m_unk29540;
+    MagSceneMapModels *obj = arg0->m_map;
     for (int i = 0; i < 4; i++, obj++) {
         for (int j = 0; j < obj->m_unk510; j++) {
             func_00237830(obj->m_unk508[j], obj->m_unk508[j], obj->m_unk50C[j]);
@@ -93,7 +93,7 @@ extern "C" void func_0014062C(MagScene *arg0)
 
 extern "C" void func_001406B8(MagScene *arg0, I3dDraw *arg1)
 {
-    MagSceneFocusObj *obj = (MagSceneFocusObj *)arg0->m_unk29540;
+    MagSceneMapModels *obj = arg0->m_map;
     int i;
     for (i = 0; i < 4; i++, obj++) {
         if (obj->m_unk504 != 0) {

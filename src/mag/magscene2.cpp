@@ -187,18 +187,6 @@ inline MagLifeMenuItem::~MagLifeMenuItem()
 
 extern "C" void func_00138804(MagScene *);
 
-inline MagSceneMapPrefix::~MagSceneMapPrefix()
-{
-    register MagSceneMapModels *first PS2_REG("$2") = (MagSceneMapModels *)m_data;
-    if (first != 0) {
-        register MagSceneMapModels *entry PS2_REG("$21") = first + 4;
-        while (entry != first) {
-            --entry;
-            entry->~MagSceneMapModels();
-        }
-    }
-}
-
 inline MagSceneLightPoolStorage::~MagSceneLightPoolStorage()
 {
     ((DogLightPool *)m_data)->release();
@@ -508,12 +496,11 @@ extern "C" int func_0017C1F4(SctMap *, SctMapHeader *, int);
 extern "C" void func_00140030(MagScene *, int, BedPfh *, I3dDraw *);
 void utlStrCopy(char *, int, const char *);
 void utlStrJoin(char *, int, const char *, const char *);
-struct MapView { char pad[0x29540]; MagSceneMapModels m_map[4]; };
 extern "C" int func_001377F0__8MagSceneP7I3dDrawiii(MagScene *self, I3dDraw *theDraw, int theNo, int theData, int theCopy)
 {
     int i;
     for (i = 0; i < 4; i++) {
-        if (((MapView *)self)->m_map[i].m_unk4F0 < 0) break;
+        if (self->m_map[i].m_unk4F0 < 0) break;
     }
     MagSceneMapModels *map = self->getMap(i);
     int no = i;
@@ -569,7 +556,7 @@ extern "C" int func_001377F0__8MagSceneP7I3dDrawiii(MagScene *self, I3dDraw *the
         func_0021A828(map->m_model1.getI3rRootPtr(), center, &radius);
         func_00215BB4(center);
     }
-    ((MapView *)self)->m_map[no].m_unk4F0 = theNo;
+    self->m_map[no].m_unk4F0 = theNo;
 
     char file[0x100];
     utlStrJoin(file, sizeof(file), name, "_c.bin");

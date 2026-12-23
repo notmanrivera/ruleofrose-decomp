@@ -8,9 +8,10 @@ struct MagCamPathData {
     unsigned char m_pos_num;        // +0x00
     signed char m_unk01;            // +0x01
     signed char m_unk02;            // +0x02
-    unsigned char m_unk03;          // +0x03
+    signed char m_unk03;            // +0x03
     float m_fov;                    // +0x04
-    unsigned char m_unk08[0x14];    // +0x08..+0x1B
+    unsigned char m_unk08[0x8];     // +0x08..+0x0F
+    float m_rot[3];                 // +0x10: func_0013E2EC turns the camera from it
     signed char m_unk1C;            // +0x1C
     signed char m_unk1D;            // +0x1D
     signed char m_unk1E;            // +0x1E
@@ -19,7 +20,11 @@ struct MagCamPathData {
     int m_unk24;                    // +0x24
     float m_unk28;                  // +0x28
     float m_unk2C;                  // +0x2C
-    DogVector m_pos[1];             // +0x30
+    // Floats, not DogVectors: the game reads the first bytes as a word, so the
+    // struct is only 4-byte aligned.
+    float m_points[1][4];           // +0x30
+
+    DogVector *getPos() { return (DogVector *)m_points; }
 };
 STATIC_ASSERT(sizeof(MagCamPathData) == 0x40, MagCamPathData_size);
 

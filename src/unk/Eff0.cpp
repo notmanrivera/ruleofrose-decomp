@@ -372,7 +372,7 @@ extern "C" int EffBg1__vfunc_02(EffGeneric1 *obj, EffBg1Arg *param)
 {
     register int result PS2_REG("$2") = init__4Eff0P7Eff0Arg(obj, param);
     if (result != 0) {
-        DogModel *scene = (DogModel *)(D_00298E08->m_unk29540 + 0x10);
+        DogModel *scene = &D_00298E08->m_map[0].m_model0;
         result = 0;
         if (scene != 0) {
             char *data = (char *)scene->m_i3r_root;

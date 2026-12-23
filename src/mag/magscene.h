@@ -30,7 +30,6 @@ struct MagLifeBwnCtrl;
 class BedPad;
 class MagLifeWindow;
 #include "dog/doglightpool.h"
-struct MagSceneFocusObj;
 
 class MagLifeMenu : public MagLife {
 public:
@@ -79,24 +78,7 @@ struct MagPrivateColli {
     DogVector m_p2;
 };
 
-struct MagUnk29890Sub {
-    unsigned char m_unk00[0x20];
-    int m_unk20;                    // +0x20
-    unsigned char m_unk24[0x4];
-    float m_unk28;                  // +0x28
-};
-
-struct MagUnk29890 {
-    DogModel m_model;               // +0x000
-    int m_unk1A0;                   // +0x1A0
-    int m_unk1A4;                   // +0x1A4
-    int m_path_num;                 // +0x1A8
-    MagUnk29890Sub **m_path;        // +0x1AC
-    unsigned char m_unk1B0[0x370];  // +0x1B0
-};
-STATIC_ASSERT(sizeof(MagUnk29890) == 0x520, MagUnk29890_size);
-
-// One complete map entry. The legacy m_map_data view starts at m_model2.
+// One of the maps loaded in the scene (m_map).
 struct MagCamPathData;
 struct MagSceneMapModels {
     void *m_data;                   // +0x000: the pack, when the map owns its copy
@@ -109,31 +91,13 @@ struct MagSceneMapModels {
     int m_path_num;                 // +0x4F8
     MagCamPathData **m_path;        // +0x4FC
     int *m_lights;                  // +0x500: the pack's "_l.bin" (func_0013F658 reads it)
-    unsigned char m_unk504[0x1C];
+    tag_I3rRoot_s *m_unk504;        // +0x504: a model drawn by mag/magscenefocus.cpp, its
+    float (*m_unk508)[4][4];        // +0x508: node matrices,
+    float *m_unk50C;                // +0x50C: their turn per frame
+    int m_unk510;                   // +0x510: and their number
+    unsigned char m_unk514[0xC];
 };
 STATIC_ASSERT(sizeof(MagSceneMapModels) == 0x520, MagSceneMapModels_size);
-
-struct MagSceneMapGroupArray {
-    MagSceneMapModels m_groups[4];
-};
-
-// Preserve the established views of the map storage while destroying the
-// complete array in its original reverse construction order.
-struct MagSceneMapPrefix {
-    unsigned char m_data[0x350];
-    ~MagSceneMapPrefix();
-    operator unsigned char *() { return (unsigned char *)this; }
-    operator MagSceneFocusObj *() { return (MagSceneFocusObj *)this; }
-    unsigned char *operator+(int n) { return m_data + n; }
-    unsigned char &operator[](int n) { return ((unsigned char *)this)[n]; }
-};
-STATIC_ASSERT(sizeof(MagSceneMapPrefix) == 0x350, MagSceneMapPrefix_size);
-
-struct ALIGNED(16) MagSceneMapDataStorage {
-    unsigned char m_data[3 * sizeof(MagUnk29890)];
-    MagUnk29890 &operator[](int n) { return ((MagUnk29890 *)m_data)[n]; }
-    const MagUnk29890 &operator[](int n) const { return ((const MagUnk29890 *)m_data)[n]; }
-};
 
 // The scene's menu life objects own their menu implementation at +0x40
 // (m_menu, reached through getMenu()); init in mag/maglifemenu.cpp
@@ -418,15 +382,8 @@ public:
     int m_unk29120[0x80];           // +0x29120: per model (func_00138ED0's result)
     int *m_actor_snd[0x80];         // +0x29320: each actor's sound table (an assert names it)
     MagSceneTexInfo m_tex_info;     // +0x29520
-#ifdef NON_MATCHING
-    // The complete map array's destruction is still being matched.
-    MagSceneMapPrefix m_unk29540;   // +0x29540
-    MagSceneMapDataStorage m_map_data; // +0x29890..+0x2A7EF
-#else
-    unsigned char m_unk29540[0x350];
-    MagUnk29890 m_map_data[3];      // +0x29890..+0x2A7EF
-#endif
-    unsigned char m_unk2A7F0[0x1D4]; // +0x2A7F0..+0x2A9C3
+    MagSceneMapModels m_map[4];     // +0x29540..+0x2A9BF
+    int m_unk2A9C0;                 // +0x2A9C0
     int m_unk2A9C4;                 // +0x2A9C4
     int m_unk2A9C8;                 // +0x2A9C8: func_0013BCC0 tests bit 1
     float m_unk2A9CC;               // +0x2A9CC
@@ -515,9 +472,7 @@ public:
     S2dMan *getS2dMan() { return (S2dMan *)m_s2d_man; }
     EffMan *getEffMan() { return (EffMan *)m_eff_man; }
     MagLifeBwnCtrl *getBwnCtrl() { return (MagLifeBwnCtrl *)&m_bwn_ctrl; }
-    MagUnk29890 *getUnk29890(int n) { return &m_map_data[n]; }
-    // The whole entry of map n; m_map_data starts at its third model.
-    MagSceneMapModels *getMap(int n) { return &((MagSceneMapGroupArray *)&m_unk29540)->m_groups[n]; }
+    MagSceneMapModels *getMap(int n) { return &m_map[n]; }
     void setModelFlag(int n, int f) { m_unk29120[n] |= f; }
     void func_00131840();
     void func_00131A28();

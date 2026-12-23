@@ -1208,7 +1208,7 @@ struct EffSceneObj_17653C {
 extern "C" void func_0017653C(EffLight3 *arg0)
 {
     char buf[0x20];
-    EffSceneObj_17653C *p = (EffSceneObj_17653C *)((D_00298E08->m_unk29540 + 0x10));
+    EffSceneObj_17653C *p = (EffSceneObj_17653C *)&D_00298E08->m_map[0].m_model0;
     if (p != 0) {
         char *obj = p->f11C;
         if (obj != 0) {

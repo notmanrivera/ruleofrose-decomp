@@ -1,6 +1,8 @@
 #include "ror.h"
 #include "include_asm.h"
 #include "mag/magscene.h"
+#include "mag/magscenecamera.h"
+#include "sdk/math.h"
 #include "game/gamflags.h"
 #include "game/gamman.h"
 #include "msg/msgman.h"
@@ -76,24 +78,197 @@ extern "C" void func_0013E4C0(MagScene *self, int theN, float *theA, float *theB
 }
 
 
-INCLUDE_ASM("asm/nonmatchings/unk/0013E2EC", func_0013E548);
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-INCLUDE_RODATA("asm/nonmatchings/unk/0013E2EC", D_002EE874);
-
-INCLUDE_RODATA("asm/nonmatchings/unk/0013E2EC", jtbl_002EE880);
+extern const char D_002EE5D0[];
+extern const char D_002EE768[];
+extern const char D_002EE778[];
+static inline bool isAliveModel(const DogModel *m)
+{
+    if (m->m_i3r_root) {
+        ((I3D_OK == I3rRoot__CheckIdString(m->m_i3r_root)) ? (void)0 : ror_assert(D_002EE768, 248, D_002EE778));
+    }
+    return m->m_i3r_root != __null;
+}
+extern "C" void func_0013E2EC(MagScene *self, const DogVector *theDir, const float *theRot, float theMaxPitch, float theMaxYaw);
+// Updates the scene camera by m_cam_mode: 1 looks at the actor, 3 takes the
+// path point nearest to it over every path of the loaded maps, 4 and 5 follow
+// the current path (4 moves along it), 6 lets the camera run by itself. Bit
+// 0x10: 30 frames of moving to the place m_unk24/m_unk2C of the path.
+extern "C" void func_0013E548(MagScene *self)
+{
+    int mode = self->m_cam_mode;
+    int mapNo = self->m_cam_map_no;
+    int pathNo = self->m_cam_path_no;
+    int moving = (mode >> 4) & 1;
+    MagCamPathData *ppath;
+    int i;
+    int sum;
+    if (moving) {
+        int base = mode & 0xF;
+        switch (base) {
+        case 3:
+        case 4: {
+            ppath = self->m_map[mapNo].m_path[pathNo];
+            if (ppath->m_pos_num == 1) {
+                self->m_cam_mode = base;
+                self->m_unk2AD54 = 0;
+                return;
+            }
+            self->m_unk2AD54++;
+            if (isAliveModel(&self->m_actor[self->m_cam_actor])) {
+                DogVector pos;
+                pos = self->m_actor[self->m_cam_actor].m_pos;
+                pos.m_y -= 120.0f;
+                ppath = self->m_map[self->m_cam_map_no].m_path[self->m_cam_path_no];
+                DogVector *ppos = ppath->getPos();
+                func_0013D8F8(self, ppath, &pos, 0);
+                float from = (float)ppath->m_unk20 + ppath->m_unk28;
+                float to = (float)ppath->m_unk24 + ppath->m_unk2C;
+                float t = (float)self->m_unk2AD54 / 30.0f;
+                float ipart;
+                float f = modff(from * (1.0f - t) + to * t, &ipart);
+                func_0013E190(self, ppos, (int)ipart, f, ppath->m_pos_num);
+                self->getCamera()->lookAt(pos, 0);
+            }
+            if (self->m_unk2AD54 >= 30) {
+                ppath->m_unk20 = ppath->m_unk24;
+                ppath->m_unk28 = ppath->m_unk2C;
+                self->m_unk2AD54 = 0;
+                self->m_cam_mode &= 0xF;
+            }
+            return;
+        }
+        default:
+            ror_assert(D_002EE5D0, 0x485, "0");
+            return;
+        }
+    }
+    switch (mode) {
+    case 0:
+    case 2:
+        break;
+    case 1:
+        if (isAliveModel(&self->m_actor[self->m_cam_actor])) {
+            DogVector pos;
+            pos = self->m_actor[self->m_cam_actor].m_pos;
+            pos.m_y -= 120.0f;
+            self->getCamera()->lookAt(pos, 0);
+        }
+        break;
+    case 3:
+        sum = 0;
+        for (i = 0; i < 4; i++) {
+            sum += self->m_map[i].m_path_num;
+        }
+        if (sum > 0 && isAliveModel(&self->m_actor[self->m_cam_actor])) {
+            DogVector pos;
+            pos = self->m_actor[self->m_cam_actor].m_pos;
+            pos.m_y -= 120.0f;
+            int m;
+            for (m = 0; m < 4; m++) {
+                MagSceneMapModels *map = self->getMap(m);
+                for (i = 0; i < map->m_path_num; i++) {
+                    ppath = map->m_path[i];
+                    float d = func_0013D8F8(self, ppath, &pos, 0);
+                    ppath->m_unk2C = d;
+                    if (i == self->m_cam_path_no && m == self->m_cam_map_no) {
+                        ppath->m_unk2C = d + 200000.0f;
+                    }
+                }
+            }
+            static const unsigned int lowest = 0xFFFFFFFF;  // the EE's most negative float
+            float best = *(const float *)&lowest;
+            int bestPath = -1;
+            int bestMap = -1;
+            for (m = 0; m < 4; m++) {
+                for (i = 0; i < self->m_map[m].m_path_num; i++) {
+                    ppath = self->m_map[m].m_path[i];
+                    if (best < ppath->m_unk2C) {
+                        best = ppath->m_unk2C;
+                        bestPath = i;
+                        bestMap = m;
+                    }
+                }
+            }
+            if (bestPath >= 0) {
+                self->m_cam_path_no = bestPath;
+                self->m_cam_map_no = bestMap;
+            }
+            ppath = self->m_map[self->m_cam_map_no].m_path[self->m_cam_path_no];
+            func_0013E190(self, ppath->getPos(), ppath->m_unk20, ppath->m_unk28, ppath->m_pos_num);
+            self->getCamera()->lookAt(pos, 0);
+        }
+        break;
+    case 4:
+        sum = 0;
+        for (i = 0; i < 4; i++) {
+            sum += self->m_map[i].m_path_num;
+        }
+        if (sum > 0 && isAliveModel(&self->m_actor[self->m_cam_actor])) {
+            DogVector pos;
+            pos = self->m_actor[self->m_cam_actor].m_pos;
+            pos.m_y -= 120.0f;
+            ppath = self->m_map[self->m_cam_map_no].m_path[self->m_cam_path_no];
+            if (ppath->m_pos_num == 1 && ppath->m_unk02 == 1) {
+                if (ppath->m_unk03) {
+                    ppath++;
+                }
+            }
+            func_0013D8F8(self, ppath, &pos, 0);
+            func_0013E190(self, ppath->getPos(), ppath->m_unk20, ppath->m_unk28, ppath->m_pos_num);
+            if (ppath->m_unk1F == 0) {
+                self->getCamera()->lookAt(pos, 0);
+            } else {
+                float pitch;
+                float yaw;
+                func_0013E4C0(self, ppath->m_unk1F - 'a', &pitch, &yaw);
+                func_0013E2EC(self, &pos, ppath->m_rot, pitch, yaw);
+            }
+        }
+        break;
+    case 5:
+        sum = 0;
+        for (i = 0; i < 4; i++) {
+            sum += self->m_map[i].m_path_num;
+        }
+        if (sum > 0 && isAliveModel(&self->m_actor[self->m_cam_actor])) {
+            DogVector pos;
+            pos = self->m_actor[self->m_cam_actor].m_pos;
+            pos.m_y -= 120.0f;
+            ppath = self->m_map[self->m_cam_map_no].m_path[self->m_cam_path_no];
+            if (ppath->m_pos_num == 1 && ppath->m_unk02 == 1) {
+                if (ppath->m_unk03) {
+                    ppath++;
+                }
+            }
+            func_0013E190(self, ppath->getPos(), ppath->m_unk20, ppath->m_unk28, ppath->m_pos_num);
+            if (ppath->m_unk1F == 0) {
+                self->getCamera()->lookAt(pos, 0);
+            } else {
+                float pitch;
+                float yaw;
+                func_0013E4C0(self, ppath->m_unk1F - 'a', &pitch, &yaw);
+                func_0013E2EC(self, &pos, ppath->m_rot, pitch, yaw);
+            }
+        }
+        break;
+    case 6:
+        self->getCamera()->update();
+        break;
+    }
+    switch (self->m_cam_mode) {
+    case 3:
+    case 4:
+    case 5: {
+        MagCamPathData *p = self->m_map[self->m_cam_map_no].m_path[self->m_cam_path_no];
+        if (mapNo != self->m_cam_map_no || pathNo != self->m_cam_path_no) {
+            self->getCamera()->m_fov = p->m_fov * DOG_PI / 180.0f;
+        } else if (p->m_pos_num == 1 && p->m_unk02 == 1 && moving) {
+            self->getCamera()->m_fov = p[p->m_unk03 & 1].m_fov * DOG_PI / 180.0f;
+        }
+        break;
+    }
+    }
+}
 
 void MagScene::func_0013F07C(int theA)
 {

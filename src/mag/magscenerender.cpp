@@ -551,9 +551,9 @@ extern "C" void func_0013AD24(MagScene *scene, I3dRenderStage *arg1)
                     if (e->m_path[k]->m_pos_num >= 2) {
                         if (scene->m_unk022B4_i == 1) {
                             for (int j = 0; j < e->m_path[k]->m_pos_num; j++) {
-                                D_006646F0[k][j][0] = (e->m_path[k]->m_pos + j)->m_x;
-                                D_006646F0[k][j][1] = (e->m_path[k]->m_pos + j)->m_y;
-                                D_006646F0[k][j][2] = (e->m_path[k]->m_pos + j)->m_z;
+                                D_006646F0[k][j][0] = e->m_path[k]->m_points[j][0];
+                                D_006646F0[k][j][1] = e->m_path[k]->m_points[j][1];
+                                D_006646F0[k][j][2] = e->m_path[k]->m_points[j][2];
                                 D_006646F0[k][j][3] = 1.0f;
                             }
                         }

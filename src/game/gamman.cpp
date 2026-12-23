@@ -2278,7 +2278,7 @@ extern "C" int func_001C7494(GamMan *arg0)
     if (no >= 4) {
         ror_assert((const char *)("mag/magscene.h"), 0x330, (const char *)("no >= 0 && no < MAX_MAP_MODEL"));
     }
-    return D_006FBD80.m_map_data[no].m_path_num;
+    return D_006FBD80.m_map[no].m_path_num;
 }
 
 extern "C" void func_001C7500(GamMan *arg0, int arg1)

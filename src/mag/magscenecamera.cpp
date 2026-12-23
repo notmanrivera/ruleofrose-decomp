@@ -48,7 +48,7 @@ extern "C" void func_0013C664(MagScene *self, MagCamWork &theWork, MagCamPathDat
         if (!(pb >= 0.0f && pb < 1.0f)) {
             ror_assert(D_002EE5D0, 0x4A, "pb >= 0.0f && pb < 1.0f");
         }
-        DogVector *ppos = ppath->m_pos;
+        DogVector *ppos = ppath->getPos();
         int pa1 = pa;
         int pa2;
         if (ppath->m_unk01 == 0) {
@@ -131,7 +131,7 @@ static inline int getCameraMaxPath(MagScene *self, int no)
     if (!(no >= 0 && no < 4)) {
         ror_assert("mag/magscene.h", 0x330, "no >= 0 && no < MAX_MAP_MODEL");
     }
-    return ((MagSceneMapModels *)&self->m_unk29540)[no].m_path_num;
+    return self->m_map[no].m_path_num;
 }
 
 static inline void setPos(DogEntity *e, float x, float y, float z)
@@ -177,14 +177,14 @@ extern "C" void func_0013CAF0__8MagSceneii(MagScene *self, int theMode, int theP
         self->getCamera()->setParent(0);
         break;
     case 3:
-        if (((MagSceneMapModels *)&self->m_unk29540)[0].m_path == 0) {
+        if (self->m_map[0].m_path == 0) {
             setCameraFallback(self, theOpt);
         } else {
             DogCamera *cam = self->getCamera();
             cam->setParent(0);
             self->m_cam_path_no = 0;
             self->m_cam_map_no = 0;
-            cam->m_fov = (((MagCamPathData *)((MagSceneMapModels *)&self->m_unk29540)[0].m_path[0])->m_fov * DOG_PI) / 180.0f;
+            cam->m_fov = ((self->m_map[0].m_path[0])->m_fov * DOG_PI) / 180.0f;
             if (theOpt != 0) {
                 if (theOpt[0] > 0) {
                     self->m_cam_min_dist = (float)theOpt[0];
@@ -199,7 +199,7 @@ extern "C" void func_0013CAF0__8MagSceneii(MagScene *self, int theMode, int theP
         }
         break;
     case 4:
-        if (((MagSceneMapModels *)&self->m_unk29540)[0].m_path == 0) {
+        if (self->m_map[0].m_path == 0) {
             setCameraFallback(self, theOpt);
         } else {
             int mapNo = theParam >> 8;
@@ -215,7 +215,7 @@ extern "C" void func_0013CAF0__8MagSceneii(MagScene *self, int theMode, int theP
                     ror_assert(D_002EE5D0, 0x10E, "0 <= m_cam_path_no && m_cam_path_no < getCameraMaxPath( m_cam_map_no )");
                 }
                 self->getCamera()->m_fov =
-                    (((MagCamPathData *)((MagSceneMapModels *)&self->m_unk29540)[self->m_cam_map_no].m_path[self->m_cam_path_no])->m_fov *
+                    ((self->m_map[self->m_cam_map_no].m_path[self->m_cam_path_no])->m_fov *
                      DOG_PI) /
                     180.0f;
                 if (theOpt != 0) {
@@ -233,7 +233,7 @@ extern "C" void func_0013CAF0__8MagSceneii(MagScene *self, int theMode, int theP
         }
         break;
     case 5:
-        if (((MagSceneMapModels *)&self->m_unk29540)[0].m_path == 0) {
+        if (self->m_map[0].m_path == 0) {
             setCameraFallback(self, theOpt);
         } else {
             DogCamera *cam = self->getCamera();
@@ -241,7 +241,7 @@ extern "C" void func_0013CAF0__8MagSceneii(MagScene *self, int theMode, int theP
             self->m_cam_path_no = theParam & 0xFF;
             self->m_cam_map_no = theParam >> 8;
             MagCamPathData *ppath =
-                (MagCamPathData *)((MagSceneMapModels *)&self->m_unk29540)[self->m_cam_map_no].m_path[self->m_cam_path_no];
+                self->m_map[self->m_cam_map_no].m_path[self->m_cam_path_no];
             cam->m_fov = (ppath->m_fov * DOG_PI) / 180.0f;
             if (theOpt != 0) {
                 if (theOpt[0] > 0) {
@@ -276,8 +276,8 @@ extern "C" void func_0013D240(MagScene *self, float fparg0)
             DogVector pos;
             pos = self->m_actor[self->m_cam_actor].m_pos;
             pos.m_y -= 120.0f;
-            MagCamPathData *ppath = (MagCamPathData *)self->m_map_data[self->m_cam_map_no].m_path[self->m_cam_path_no];
-            DogVector *ppos = ppath->m_pos;
+            MagCamPathData *ppath = self->m_map[self->m_cam_map_no].m_path[self->m_cam_path_no];
+            DogVector *ppos = ppath->getPos();
             if (ppath->m_pos_num == 0) {
                 ror_assert(D_002EE5D0, 0x177, "ppath->m_pos_num > 0");
             }
@@ -311,14 +311,14 @@ extern "C" void func_0013D240(MagScene *self, float fparg0)
 
 extern "C" float func_0013D4D0(MagScene *arg0)
 {
-    MagUnk29890Sub *p = (*(MagUnk29890 (*)[3])&arg0->m_map_data)[arg0->m_cam_map_no].m_path[arg0->m_cam_path_no];
+    MagCamPathData *p = arg0->m_map[arg0->m_cam_map_no].m_path[arg0->m_cam_path_no];
     return (float)p->m_unk20 + p->m_unk28;
 }
 
 extern "C" void func_0013D52C(MagScene *arg0, float fparg0)
 {
     float ipart;
-    MagUnk29890Sub *p = (*(MagUnk29890 (*)[3])&arg0->m_map_data)[arg0->m_cam_map_no].m_path[arg0->m_cam_path_no];
+    MagCamPathData *p = arg0->m_map[arg0->m_cam_map_no].m_path[arg0->m_cam_path_no];
     p->m_unk28 = modff(fparg0, &ipart);
     p->m_unk20 = (int)ipart;
 }
@@ -343,7 +343,7 @@ extern "C" void func_0013D5E4(MagScene *self)
             if (self->m_cam_path_no < 0) {
                 ror_assert(D_002EE5D0, 0x1DD, "m_cam_path_no >= 0");
             }
-            MagCamPathData *ppath = (MagCamPathData *)self->m_map_data[self->m_cam_map_no].m_path[self->m_cam_path_no];
+            MagCamPathData *ppath = self->m_map[self->m_cam_map_no].m_path[self->m_cam_path_no];
             int numpos = ppath->m_pos_num;
             if (numpos == 1) {
                 if (ppath->m_unk02 == 1) {
@@ -434,7 +434,7 @@ extern "C" float func_0013D8F8(MagScene *self, MagCamPathData *thePath, const Do
     float distSq;
     if (numpos >= 2) {
         MagCamWork work;
-        ppos = thePath->m_pos;
+        ppos = thePath->getPos();
         func_0013C664(self, work, thePath);
         DogVector delta = *thePos;
         subVec3(&delta, &work.m_pos);
@@ -517,9 +517,9 @@ extern "C" float func_0013D8F8(MagScene *self, MagCamPathData *thePath, const Do
         }
     } else {
         if (thePath->m_unk02 == 0) {
-            ppos = thePath->m_pos;
+            ppos = thePath->getPos();
         } else {
-            ppos = &thePath->m_pos[(thePath->m_unk03 & 1) * 4];
+            ppos = thePath[thePath->m_unk03 & 1].getPos();
         }
         float dx = ppos->m_x - thePos->m_x;
         float dy = ppos->m_y - thePos->m_y;
@@ -571,7 +571,7 @@ extern "C" int func_0013DFE0(MagScene *arg0, MagCamPathData *arg1, const DogVect
     } else {
         start = 0;
     }
-    DogVector *pos = arg1->m_pos;
+    DogVector *pos = arg1->getPos();
     int max = n - 1;
     int i = (max < start) ? max : start;
     float bestDist = 1e8f;
