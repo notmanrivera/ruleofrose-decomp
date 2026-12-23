@@ -4487,118 +4487,83 @@ extern "C" void func_00135F44(MagPrivateColli *, int);
 extern "C" void func_001E2C40(GamSndMan *, int);
 extern "C" void func_001E3698(GamSndMan *, int);
 
-// NON_MATCHING: 208/265 differ, 20 relocs differ (size 0x424, game 0x414), 29 edits
-#ifdef NON_MATCHING
+static inline int pcOid(GamMan *self) { return self->m_pc != 0 ? self->m_pc->getOID() : 0; }
+static inline int dogOid(GamMan *self) { return self->m_dog != 0 ? self->m_dog->getOID() : 0; }
 extern "C" void func_001CCC30(GamMan *self, int theOID)
 {
-    register int oid PS2_REG("$19") = theOID;
     if (func_001D046C(self, theOID) == 0) {
         return;
     }
 
     tagColParam::Quad col;
     col.m_type = -1;
-    func_001D1C80(self, oid, 0x18, &col);
+    func_001D1C80(self, theOID, 0x18, &col);
     if (col.m_type == 5) {
-        MagSystem *system = reinterpret_cast<MagSystem *>(&D_006E9840);
-        MagScene *scene = &system->m_scene;
-        func_00135F44(scene->m_private_colli, col.m_edge[0]);
+        func_00135F44(D_006E9840.getScene()->m_private_colli, col.m_edge[0]);
     } else if (col.m_type == 6) {
-        MagSystem *system = reinterpret_cast<MagSystem *>(&D_006E9840);
-        MagScene *scene = &system->m_scene;
-        MagPrivateColli *colli = scene->m_private_colli;
+        MagPrivateColli *colli = D_006E9840.getScene()->m_private_colli;
         func_00135F44(colli, col.m_edge[0]);
         func_00135F44(colli, col.m_edge[1]);
         func_00135F44(colli, col.m_edge[2]);
         func_00135F44(colli, col.m_edge[3]);
     }
 
-    switch ((static_cast<unsigned int>(oid) >> 28) & 3) {
+    switch (((unsigned int)theOID >> 28) & 3) {
     case 1: {
-        if (self->m_achrList.m_used.m_num == 0) {
-            goto done;
+        if (self->m_achrList.empty() || self->hasACHR(theOID) == 0) {
+            return;
         }
-        if (self->hasACHR(oid) == 0) {
-            goto done;
+        if (theOID == dogOid(self)) {
+            return;
         }
-        ACHRstat *dog = self->m_dog;
-        register int dogOid PS2_REG("$3") = 0;
-        if (dog != 0) {
-            dogOid = dog->getOID();
-        }
-        if (oid == dogOid) {
-            goto done;
-        }
-        ACHRstat *pc = self->m_pc;
-        register int pcOid PS2_REG("$3") = 0;
-        if (pc != 0) {
-            pcOid = pc->getOID();
-        }
-        if (oid == pcOid) {
-            int none = -1;
+        if (theOID == pcOid(self)) {
             self->m_pc = 0;
             self->m_pcActor = 0;
-            self->m_pcChrNo = none;
-            self->m_pcLastMot = none;
+            self->m_pcChrNo = -1;
+            self->m_pcLastMot = -1;
         }
 
-        func_001D5DA0(self, oid);
+        func_001D5DA0(self, theOID);
         GamList<ACHRstat *>::iterator it;
         GamList<ACHRstat *>::iterator last;
-        GamList<ACHRstat *> *list = self->getAchrListPtr();
-        it = list->begin();
-        last = list->end();
+        it = self->m_achrList.begin();
+        last = self->m_achrList.end();
         while (it != last) {
-            if (it.m_node->m_data->getOID() != oid) {
-                ++it;
-                continue;
+            if ((*it)->getOID() == theOID) {
+                if (theOID == pcOid(self)) {
+                    self->m_pc = 0;
+                }
+                func_001D9F10(*it, 1);
+                ACHRstat *chr = *it;
+                unsigned int oid = chr->getOID();
+                if (((oid >> 23) & 0x1F) == 2) {
+                    func_001634D4(&D_007B2140, oid);
+                }
+                func_001D966C(chr);
+                self->m_achrTbl[oid & 0x1FF] = 0;
+                delete *it;
+                self->m_achrList.erase(it);
+                return;
             }
-            ACHRstat *player = self->m_pc;
-            register int playerOid PS2_REG("$3") = 0;
-            if (player != 0) {
-                playerOid = player->getOID();
-            }
-            if (oid == playerOid) {
-                self->m_pc = 0;
-            }
-            func_001D9F10(*it, 1);
-            register ACHRstat *chr PS2_REG("$19") = *it;
-            unsigned int chrOid = chr->getOID();
-            if (((chrOid >> 23) & 0x1F) == 2) {
-                func_001634D4(&D_007B2140, chrOid);
-            }
-            func_001D966C(chr);
-            self->m_achrTbl[chrOid & 0x1FF] = 0;
-            delete *it;
-            self->m_achrList.erase(it);
-            return;
+            ++it;
         }
         break;
     }
     case 0:
     case 2:
-        if (self->m_fchrList.m_used.m_num != 0 && self->hasFCHR(oid) != 0) {
+        if (self->m_fchrList.size() != 0 && self->hasFCHR(theOID) != 0) {
             func_001D3588(self);
-            func_001D5DA0(self, oid);
-            func_001CC7C8(self, oid);
+            func_001D5DA0(self, theOID);
+            func_001CC7C8(self, theOID);
         }
-        func_001CC970(self, oid);
-        break;
-    default:
+        func_001CC970(self, theOID);
         break;
     }
 
-    {
-        GamSndMan *sound = reinterpret_cast<GamSndMan *>(self->m_snd);
-        func_001E2C40(sound, oid);
-        func_001E3698(sound, oid);
-    }
-done:
-    return;
+    GamSndMan *sound = self->getGamSnd();
+    func_001E2C40(sound, theOID);
+    func_001E3698(sound, theOID);
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/gamman", func_001CCC30);
-#endif
 
 static inline GamSysWork *sysWork() { return reinterpret_cast<GamSysWork *>(D_007A4440.m_varBufA); }
 extern "C" void func_001CD044(GamMan *arg0, int arg1, int arg2, int arg3, int arg4, int arg5) {
