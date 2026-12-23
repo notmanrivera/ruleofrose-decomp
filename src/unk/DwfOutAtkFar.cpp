@@ -163,8 +163,6 @@ void DwfOutStared::enter()
     self->m_unk3A = D_002F1068[idx];
 }
 
-// NON_MATCHING: 11/101 differ, 11 edits
-#ifdef NON_MATCHING
 extern const int D_002F1070[];
 static inline int stIsA2E(int oid) { return func_001CBEDC(&D_007812C0, oid) == 0xA2E; }
 extern "C" int func_00144244(void);
@@ -202,30 +200,28 @@ extern "C" int DwfOutStared__vfunc_03(DwfOutStared *self)
         break;
     case 1:
         func_001693EC(self, 8, 0x18, 9);
-        int done;
         if (func_00144244() == 0) {
             if (self->m_unk44 == 0) {
                 self->m_unk44 = 1;
                 self->m_unk38 = 0;
             }
             self->m_unk38++;
-            done = (unsigned short)self->m_unk38 > (unsigned int)self->m_unk3A / 10U;
+            if ((unsigned short)self->m_unk38 > (unsigned int)self->m_unk3A / 10U) {
+                self->stopVoice();
+                ret = D_002F1070[self->m_unk3C];
+            }
         } else {
             self->m_unk38++;
-            done = (unsigned short)self->m_unk38 > self->m_unk3A;
-        }
-        if (done) {
-            self->stopVoice();
-            ret = D_002F1070[self->m_unk3C];
+            if ((unsigned short)self->m_unk38 > (unsigned int)self->m_unk3A) {
+                self->stopVoice();
+                ret = D_002F1070[self->m_unk3C];
+            }
         }
         break;
     }
 
     return ret;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/unk/DwfOutAtkFar", DwfOutStared__vfunc_03);
-#endif
 
 void DwfOutStared::exit()
 {
