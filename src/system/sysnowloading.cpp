@@ -1320,8 +1320,6 @@ extern "C" unsigned int func_002076CC(unsigned int arg0, int arg1, int *arg2)
     return 0;
 }
 
-// NON_MATCHING: 8/393 differ, 8 edits (the second vector's x store in cases 51, 52, 54, 55)
-#ifdef NON_MATCHING
 extern "C" float func_0026CB00(float, float);   // atan2f
 extern "C" float func_0026CB18(float, float);   // fmodf
 extern "C" int rand();
@@ -1334,16 +1332,6 @@ struct ALIGNED(8) ScrVec {
     float w;
 };
 
-static inline ScrVec makeScrVec(int theSrc)
-{
-    ScrVec v;
-    v.x = ((const float *)theSrc)[0];
-    v.y = ((const float *)theSrc)[1];
-    v.z = ((const float *)theSrc)[2];
-    *(int *)&v.w = 0;
-    return v;
-}
-
 static inline ScrVec randScrVec()
 {
     ScrVec v;
@@ -1352,14 +1340,6 @@ static inline ScrVec randScrVec()
     v.z = (float)rand() - 1073741760.0f;
     v.w = 0.0f;
     return v;
-}
-
-static inline void storeScrVec(float *theDst, const ScrVec &theSrc)
-{
-    theDst[0] = theSrc.x;
-    theDst[1] = theSrc.y;
-    theDst[2] = theSrc.z;
-    theDst[3] = theSrc.w;
 }
 
 // Script command: arithmetic on floats and vectors (theCmd picks which).
@@ -1406,23 +1386,27 @@ extern "C" int func_00207AE8(unsigned int theCmd, int theOut, int theA, int theB
         *(float *)theOut = sqrtf(*(float *)theA + *(float *)theB);
         break;
     case 50: {
+        const float *srcA = (const float *)theA;
+        const float *srcB = (const float *)theB;
         float *out = (float *)theOut;
         ScrVec v;
         float angle = *(float *)theC;
-        v.x = cosf(angle) * ((float *)theB)[0] + sinf(angle) * ((float *)theB)[2] + ((float *)theA)[0];
-        v.y = ((float *)theB)[1] + ((float *)theA)[1];
-        v.z = -sinf(angle) * ((float *)theB)[0] + cosf(angle) * ((float *)theB)[2] + ((float *)theA)[2];
+        v.x = cosf(angle) * srcB[0] + sinf(angle) * srcB[2] + srcA[0];
+        v.y = srcB[1] + srcA[1];
+        v.z = -sinf(angle) * srcB[0] + cosf(angle) * srcB[2] + srcA[2];
         out[0] = v.x;
         out[1] = v.y;
         out[2] = v.z;
         break;
     }
     case 51: {
+        const float *srcA = (const float *)theA;
+        const float *srcB = (const float *)theB;
         float *out = (float *)theOut;
         ScrVec unused;
         ScrVec v;
-        ScrVec a = makeScrVec(theA);
-        ScrVec b = makeScrVec(theB);
+        ScrVec a = { srcA[0], srcA[1], srcA[2], 0.0f };
+        ScrVec b = { srcB[0], srcB[1], srcB[2], 0.0f };
         sceVu0AddVector(&v.x, &a.x, &b.x);
         out[0] = v.x;
         out[1] = v.y;
@@ -1431,10 +1415,12 @@ extern "C" int func_00207AE8(unsigned int theCmd, int theOut, int theA, int theB
         break;
     }
     case 52: {
+        const float *srcA = (const float *)theA;
+        const float *srcB = (const float *)theB;
         float *out = (float *)theOut;
         ScrVec v;
-        ScrVec a = makeScrVec(theA);
-        ScrVec b = makeScrVec(theB);
+        ScrVec a = { srcA[0], srcA[1], srcA[2], 0.0f };
+        ScrVec b = { srcB[0], srcB[1], srcB[2], 0.0f };
         sceVu0SubVector(&v.x, &a.x, &b.x);
         out[0] = v.x;
         out[1] = v.y;
@@ -1443,9 +1429,10 @@ extern "C" int func_00207AE8(unsigned int theCmd, int theOut, int theA, int theB
         break;
     }
     case 53: {
+        const float *srcA = (const float *)theA;
         float *out = (float *)theOut;
         ScrVec v;
-        ScrVec a = makeScrVec(theA);
+        ScrVec a = { srcA[0], srcA[1], srcA[2], 0.0f };
         sceVu0Normalize(&v.x, &a.x);
         out[0] = v.x;
         out[1] = v.y;
@@ -1454,16 +1441,20 @@ extern "C" int func_00207AE8(unsigned int theCmd, int theOut, int theA, int theB
         break;
     }
     case 54: {
-        ScrVec a = makeScrVec(theOut);
-        ScrVec b = makeScrVec(theA);
+        const float *vec = (const float *)theOut;
+        const float *srcA = (const float *)theA;
+        ScrVec a = { vec[0], vec[1], vec[2], 0.0f };
+        ScrVec b = { srcA[0], srcA[1], srcA[2], 0.0f };
         *(float *)theOut = sceVu0InnerProduct(&a.x, &b.x);
         break;
     }
     case 55: {
+        const float *srcA = (const float *)theA;
+        const float *srcB = (const float *)theB;
         float *out = (float *)theOut;
         ScrVec v;
-        ScrVec a = makeScrVec(theA);
-        ScrVec b = makeScrVec(theB);
+        ScrVec a = { srcA[0], srcA[1], srcA[2], 0.0f };
+        ScrVec b = { srcB[0], srcB[1], srcB[2], 0.0f };
         sceVu0OuterProduct(&v.x, &a.x, &b.x);
         out[0] = v.x;
         out[1] = v.y;
@@ -1472,14 +1463,16 @@ extern "C" int func_00207AE8(unsigned int theCmd, int theOut, int theA, int theB
         break;
     }
     case 56: {
+        const float *srcA = (const float *)theA;
         float *out = (float *)theOut;
-        *out = sqrtf(((float *)theA)[0] * ((float *)theA)[0] + ((float *)theA)[1] * ((float *)theA)[1] + ((float *)theA)[2] * ((float *)theA)[2]);
+        *out = sqrtf(srcA[0] * srcA[0] + srcA[1] * srcA[1] + srcA[2] * srcA[2]);
         break;
     }
     case 57: {
+        const float *srcA = (const float *)theA;
         float *out = (float *)theOut;
         ScrVec v;
-        ScrVec a = makeScrVec(theA);
+        ScrVec a = { srcA[0], srcA[1], srcA[2], 0.0f };
         sceVu0ScaleVectorXYZ(&v.x, &a.x, *(float *)theB);
         out[0] = v.x;
         out[1] = v.y;
@@ -1488,18 +1481,22 @@ extern "C" int func_00207AE8(unsigned int theCmd, int theOut, int theA, int theB
         break;
     }
     case 58: {
+        const float *srcA = (const float *)theA;
         float *out = (float *)theOut;
-        out[0] = ((float *)theA)[0];
-        out[1] = ((float *)theA)[1];
-        out[2] = ((float *)theA)[2];
-        out[3] = ((float *)theA)[3];
+        out[0] = srcA[0];
+        out[1] = srcA[1];
+        out[2] = srcA[2];
+        out[3] = srcA[3];
         break;
     }
     case 59: {
+        const float *srcA = (const float *)theA;
+        const float *srcB = (const float *)theB;
+        const float *srcC = (const float *)theC;
         float *out = (float *)theOut;
-        out[0] = ((float *)theA)[0];
-        out[1] = ((float *)theB)[0];
-        out[2] = ((float *)theC)[0];
+        out[0] = srcA[0];
+        out[1] = srcB[0];
+        out[2] = srcC[0];
         out[3] = 0.0f;
         break;
     }
@@ -1521,17 +1518,6 @@ extern "C" int func_00207AE8(unsigned int theCmd, int theOut, int theA, int theB
     }
     return 0;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/system/sysnowloading", func_00207AE8);
-#endif
-
-INCLUDE_RODATA("asm/nonmatchings/system/sysnowloading", D_00300598);
-
-INCLUDE_RODATA("asm/nonmatchings/system/sysnowloading", D_003005A0);
-
-INCLUDE_RODATA("asm/nonmatchings/system/sysnowloading", D_003005A8);
-
-INCLUDE_RODATA("asm/nonmatchings/system/sysnowloading", D_003005B0);
 
 extern "C" int func_0020810C(unsigned int arg0, unsigned int arg1, int arg2)
 {
