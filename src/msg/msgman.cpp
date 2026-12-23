@@ -470,7 +470,7 @@ extern "C" int func_00183C4C(MsgWin *self)
 }
 
 extern "C" char *func_00183CE0(char *, const char *);
-#ifdef NON_MATCHING
+// UTF-8 to Latin-1: two-byte sequences become one byte, anything else is dropped.
 extern "C" char *func_00183CE0(char *theOut, const char *theText)
 {
     char work[16];
@@ -480,23 +480,29 @@ extern "C" char *func_00183CE0(char *theOut, const char *theText)
     do {
         const unsigned char *p = (const unsigned char *)theText + i;
         int c = p[0];
-        unsigned int d = p[1];
+        int d = p[1];
+        int next = i + 1;
         if (c < 0x80) {
             theOut[n++] = c;
-            i++;
-        } else if (c >= 0xC2 && c < 0xE0 && i + 1 <= len && d >= 0x80 && d < 0xC0) {
-            theOut[n++] = ((c & 3) << 6) | (d & 0x3F);
-            i += 2;
+            i = next;
+        } else if (c >= 0xC2 && c < 0xE0) {
+            if (next <= len) {
+                if (d >= 0x80 && d < 0xC0) {
+                    theOut[n++] = ((c & 3) << 6) | (d & 0x3F);
+                    i += 2;
+                } else {
+                    i = next;
+                }
+            } else {
+                i = next;
+            }
         } else {
-            i++;
+            i = next;
         }
     } while (i < len);
     theOut[len] = 0;
     return theOut;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/msg/msgman", func_00183CE0);
-#endif
 
 extern "C" void func_00134BB8(MagScene *, int, int *, int *, int *);
 extern "C" void func_00134C4C(MagScene *, int, int *, int *);
