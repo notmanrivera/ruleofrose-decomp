@@ -288,18 +288,25 @@ void BdlOutWin::exit()
     func_00166AD0(this);
 }
 
-#ifdef NON_MATCHING
 extern "C" void BdlOutDead__vfunc_02(EmyOut *self)
 {
     BdlPos pos;
-    func_001DA228((ACHRstat *)self->m_objStat, 5, &pos);
     BdlDeadEffParam param;
-    param.m_posZ = pos.z;
-    param.m_kind = 3;
-    param.m_posXY = pos.xy;
-    param.m_unk20 = -1.0f;
-    param.m_unk28 = 100.0f;
-    param.m_unk2C = 0x5A;
+    func_001DA228((ACHRstat *)self->m_objStat, 5, &pos);
+    {
+        float f1 = -1.0f;
+        int z = pos.z;
+        unsigned long long xy = pos.xy;
+        float f0 = 100.0f;
+        int kind = 3;
+        param.m_posZ = z;
+        param.m_kind = kind;
+        param.m_posXY = xy;
+        param.m_unk20 = f1;
+        param.m_unk28 = f0;
+    }
+    register int num PS2_REG("$2") = 0x5A;
+    param.m_unk2C = num;
     param.m_unk1C = 0.0f;
     param.m_unk24 = 0.0f;
     param.m_unk08 = 0;
@@ -313,9 +320,6 @@ extern "C" void BdlOutDead__vfunc_02(EmyOut *self)
     ((ACHRstat *)self->m_objStat)->m_flg |= 0x2000;
     func_001687BC(self, 0x24, 0x100);
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/unk/BdlOutAtk", BdlOutDead__vfunc_02);
-#endif
 
 int BdlOutDead::exec()
 {
