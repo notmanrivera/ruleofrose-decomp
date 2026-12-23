@@ -91,7 +91,9 @@ struct GamUnqE0 {
     GamUnqCommon m_common;          // +0x00
     ACHRUnqStat m_stat;             // +0x80
     unsigned int m_flg;             // +0x90
-    unsigned short m_unk94[0x26];
+    char m_unk94[0x20];             // +0x94
+    char m_unkB4[0x20];             // +0xB4
+    unsigned short m_unkD4[6];      // +0xD4
 };
 
 struct GamUnqC0_B0 {
@@ -106,7 +108,18 @@ struct GamUnq200 {
     unsigned short m_sub80[0x18];   // +0x80: FCHRstat::m_unk284 points here
     unsigned int m_flg;             // +0xB0
     unsigned short m_unkB4[3];
-    char m_text[0x11E];             // +0xBA: func_0019B020 writes the item's text here
+    char m_text[0x100];             // +0xBA: func_0019B020 writes the item's text here
+    unsigned short m_unk1BA;        // +0x1BA
+    unsigned short m_unk1BC;        // +0x1BC
+    unsigned short m_unk1BE;        // +0x1BE
+    unsigned short m_unk1C0;        // +0x1C0
+    unsigned short m_unk1C2;        // +0x1C2
+    int m_unk1C4;                   // +0x1C4
+    float m_unk1C8;                 // +0x1C8
+    unsigned short m_unk1CC;        // +0x1CC
+    unsigned short m_unk1CE;        // +0x1CE
+    unsigned short m_unk1D0;        // +0x1D0
+    float m_unk1D4;                 // +0x1D4
     unsigned short m_unk1D8[0x12];  // +0x1D8
     int m_unk1FC;
 };
@@ -489,7 +502,7 @@ struct GamUnqMan {
 // The unique-object table's property accessors (game/gamtrg.cpp). theUid's
 // top bits pick the record list (m_a0..m_a9), its low 9 bits the record;
 // theKind picks the field. func_001DC070 writes the field from *theValue,
-// func_001DC48C (still asm) reads it into *theValue: its callers all pass
+// func_001DC48C reads it into *theValue: its callers all pass
 // (table, uid, kind, pointer) and none uses a result. Its uid is declared
 // int: callers hand it values that are not zero-extended yet, and an
 // unsigned short parameter adds an andi to matched callers (utlgame).

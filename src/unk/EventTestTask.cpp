@@ -123,6 +123,8 @@ int EventTestTask::exec(int, int, void *)
 
 INCLUDE_RODATA("asm/nonmatchings/unk/EventTestTask", D_00301B00);
 
+// NON_MATCHING: 2 edits: the last branch takes its delay slot from the end of the
+// function in the game (some more dead debug code near the last loop)
 #ifdef NON_MATCHING
 static inline void gamGetPcPos(GamMan *gm, float *out) { vu0CopyVector(out, gm->m_pcPos); }
 static inline void gamGetPcRot(GamMan *gm, float *out) { vu0CopyVector(out, gm->m_pcRot); }
@@ -861,8 +863,7 @@ void dbgPrintf(const char *arg0, ...)
 extern "C" void func_002184B8(void) {
 }
 
-// NON_MATCHING: 2 edits: the last branch takes its delay slot from the end of the
-// function in the game (some more dead debug code near the last loop)
+// NON_MATCHING: 8/16 differ (size 0x40, game 0x3C), 8 edits
 #ifdef NON_MATCHING
 extern "C" void func_002184C0(unsigned char *dst, unsigned int idx, unsigned int val)
 {

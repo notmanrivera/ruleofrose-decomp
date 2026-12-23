@@ -2026,10 +2026,10 @@ extern "C" void func_001DC070(GamUnqMan *arg0, unsigned short arg1, int arg2, vo
             *(unsigned short *)arg3 = p->m_common.m_smellUid3;
             return;
         case 0x75:
-            p->m_unk94[0x20] = *(unsigned short *)arg3;
+            p->m_unkD4[0] = *(unsigned short *)arg3;
             return;
         case 0x76:
-            p->m_unk94[0x21] = *(unsigned short *)arg3;
+            p->m_unkD4[1] = *(unsigned short *)arg3;
             return;
         }
         break;
@@ -2172,23 +2172,735 @@ extern "C" void func_001DC070(GamUnqMan *arg0, unsigned short arg1, int arg2, vo
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/gamtrg", func_001DC48C);
+extern "C" void func_001DC48C(GamUnqMan *theMan, int theUid, int theKind, void *theValue)
+{
+    unsigned short uid = theUid;
+    int idx = uid & 0x1FF;
 
-INCLUDE_RODATA("asm/nonmatchings/game/gamtrg", D_002FD0F8);
+    switch (uid >> 9) {
+    case 0: {
+        GamUnqA0 *p = &theMan->m_a0[idx];
+        switch (theKind) {
+        case 0x2:
+            *(unsigned short *)theValue = p->m_common.m_unk40;
+            return;
+        case 0xB:
+            *(const char **)theValue = p->m_common.m_nameEng;
+            return;
+        case 0xC:
+            *(const char **)theValue = p->m_common.m_nameJpn;
+            return;
+        case 0xD:
+            *(unsigned short *)theValue = p->m_common.m_iconNo;
+            return;
+        case 0xE:
+            *(unsigned short *)theValue = p->m_common.m_chrIdHigh;
+            return;
+        case 0xF:
+            *(unsigned short *)theValue = p->m_common.m_chrIdLow;
+            return;
+        case 0x10:
+            *(unsigned short *)theValue = p->m_common.m_smellUid1;
+            return;
+        case 0x11:
+            *(unsigned short *)theValue = p->m_common.m_smellUid2;
+            return;
+        case 0x12:
+            *(unsigned short *)theValue = p->m_common.m_smellUid3;
+            return;
+        case 0x15:
+            vu0CopyVector((float *)theValue, p->m_common.m_menuOffsetPos);
+            return;
+        case 0x16:
+            vu0CopyVector((float *)theValue, p->m_common.m_menuOffsetRot);
+            return;
+        case 0x17:
+            do { strncpy((char *)theValue, p->m_common.m_nodeName, 8); } while (0);
+            return;
+        case 0x1C:
+            *(unsigned short *)theValue = p->m_stat.m_maxLp;
+            return;
+        case 0x1D:
+            *(unsigned short *)theValue = p->m_stat.m_st;
+            return;
+        case 0x1E:
+            *(unsigned short *)theValue = p->m_stat.m_def;
+            return;
+        case 0x1F:
+            *(unsigned short *)theValue = p->m_stat.m_avoid;
+            return;
+        case 0x20:
+            *(unsigned short *)theValue = p->m_stat.m_agi;
+            return;
+        case 0x21:
+            *(float *)theValue = (float)p->m_stat.m_neckRotRange * 3.14159265358979323846 / 180.0;
+            return;
+        }
+        break;
+    }
+    case 1: {
+        GamUnqA0 *p = &theMan->m_a1[idx];
+        switch (theKind) {
+        case 0x2:
+            *(unsigned short *)theValue = p->m_common.m_unk40;
+            return;
+        case 0xB:
+            *(const char **)theValue = p->m_common.m_nameEng;
+            return;
+        case 0xC:
+            *(const char **)theValue = p->m_common.m_nameJpn;
+            return;
+        case 0xD:
+            *(unsigned short *)theValue = p->m_common.m_iconNo;
+            return;
+        case 0xE:
+            *(unsigned short *)theValue = p->m_common.m_chrIdHigh;
+            return;
+        case 0xF:
+            *(unsigned short *)theValue = p->m_common.m_chrIdLow;
+            return;
+        case 0x10:
+            *(unsigned short *)theValue = p->m_common.m_smellUid1;
+            return;
+        case 0x11:
+            *(unsigned short *)theValue = p->m_common.m_smellUid2;
+            return;
+        case 0x12:
+            *(unsigned short *)theValue = p->m_common.m_smellUid3;
+            return;
+        case 0x15:
+            vu0CopyVector((float *)theValue, p->m_common.m_menuOffsetPos);
+            return;
+        case 0x16:
+            vu0CopyVector((float *)theValue, p->m_common.m_menuOffsetRot);
+            return;
+        case 0x17:
+            do { strncpy((char *)theValue, p->m_common.m_nodeName, 8); } while (0);
+            return;
+        case 0x1C:
+            *(unsigned short *)theValue = p->m_stat.m_maxLp;
+            return;
+        case 0x1D:
+            *(unsigned short *)theValue = p->m_stat.m_st;
+            return;
+        case 0x1E:
+            *(unsigned short *)theValue = p->m_stat.m_def;
+            return;
+        case 0x1F:
+            *(unsigned short *)theValue = p->m_stat.m_avoid;
+            return;
+        case 0x20:
+            *(unsigned short *)theValue = p->m_stat.m_agi;
+            return;
+        case 0x21:
+            *(float *)theValue = (float)p->m_stat.m_neckRotRange * 3.14159265358979323846 / 180.0;
+            return;
+        }
+        break;
+    }
+    case 2: {
+        GamUnqC0_90 *p = &theMan->m_a2[idx];
+        switch (theKind) {
+        case 0x2:
+            *(unsigned short *)theValue = p->m_common.m_unk40;
+            return;
+        case 0xB:
+            *(const char **)theValue = p->m_common.m_nameEng;
+            return;
+        case 0xC:
+            *(const char **)theValue = p->m_common.m_nameJpn;
+            return;
+        case 0xD:
+            *(unsigned short *)theValue = p->m_common.m_iconNo;
+            return;
+        case 0xE:
+            *(unsigned short *)theValue = p->m_common.m_chrIdHigh;
+            return;
+        case 0xF:
+            *(unsigned short *)theValue = p->m_common.m_chrIdLow;
+            return;
+        case 0x10:
+            *(unsigned short *)theValue = p->m_common.m_smellUid1;
+            return;
+        case 0x11:
+            *(unsigned short *)theValue = p->m_common.m_smellUid2;
+            return;
+        case 0x12:
+            *(unsigned short *)theValue = p->m_common.m_smellUid3;
+            return;
+        case 0x15:
+            vu0CopyVector((float *)theValue, p->m_common.m_menuOffsetPos);
+            return;
+        case 0x16:
+            vu0CopyVector((float *)theValue, p->m_common.m_menuOffsetRot);
+            return;
+        case 0x17:
+            do { strncpy((char *)theValue, p->m_common.m_nodeName, 8); } while (0);
+            return;
+        case 0x1C:
+            *(unsigned short *)theValue = p->m_stat.m_maxLp;
+            return;
+        case 0x1D:
+            *(unsigned short *)theValue = p->m_stat.m_st;
+            return;
+        case 0x1E:
+            *(unsigned short *)theValue = p->m_stat.m_def;
+            return;
+        case 0x1F:
+            *(unsigned short *)theValue = p->m_stat.m_avoid;
+            return;
+        case 0x20:
+            *(unsigned short *)theValue = p->m_stat.m_agi;
+            return;
+        case 0x21:
+            *(float *)theValue = (float)p->m_stat.m_neckRotRange * 3.14159265358979323846 / 180.0;
+            return;
+        case 0x4F:
+            *(unsigned short *)theValue = p->m_unk98[0];
+            return;
+        case 0x50:
+            *(unsigned short *)theValue = p->m_unk98[1];
+            return;
+        case 0x51:
+            *(unsigned short *)theValue = p->m_unk98[2];
+            return;
+        case 0x52:
+            *(unsigned short *)theValue = p->m_unk98[3];
+            return;
+        case 0x53:
+            *(unsigned short *)theValue = p->m_unk98[4];
+            return;
+        case 0x54:
+            *(unsigned short *)theValue = p->m_unk98[5];
+            return;
+        case 0x55:
+            *(unsigned short *)theValue = p->m_unk98[6];
+            return;
+        case 0x56:
+            *(unsigned short *)theValue = p->m_unk98[7];
+            return;
+        case 0x57:
+            *(unsigned short *)theValue = p->m_unk98[8];
+            return;
+        case 0x58:
+            *(unsigned short *)theValue = p->m_unk98[9];
+            return;
+        case 0x70:
+            *(unsigned short *)theValue = p->m_unk98[10];
+            return;
+        case 0x71:
+            *(unsigned short *)theValue = p->m_unk98[11];
+            return;
+        case 0x72:
+            *(unsigned short *)theValue = p->m_unk98[12];
+            return;
+        }
+        break;
+    }
+    case 3: {
+        GamUnqE0 *p = &theMan->m_a3[idx];
+        switch (theKind) {
+        case 0x2:
+            *(unsigned short *)theValue = p->m_common.m_unk40;
+            return;
+        case 0xB:
+            *(const char **)theValue = p->m_common.m_nameEng;
+            return;
+        case 0xC:
+            *(const char **)theValue = p->m_common.m_nameJpn;
+            return;
+        case 0xD:
+            *(unsigned short *)theValue = p->m_common.m_iconNo;
+            return;
+        case 0xE:
+            *(unsigned short *)theValue = p->m_common.m_chrIdHigh;
+            return;
+        case 0xF:
+            *(unsigned short *)theValue = p->m_common.m_chrIdLow;
+            return;
+        case 0x10:
+            *(unsigned short *)theValue = p->m_common.m_smellUid1;
+            return;
+        case 0x11:
+            *(unsigned short *)theValue = p->m_common.m_smellUid2;
+            return;
+        case 0x12:
+            *(unsigned short *)theValue = p->m_common.m_smellUid3;
+            return;
+        case 0x15:
+            vu0CopyVector((float *)theValue, p->m_common.m_menuOffsetPos);
+            return;
+        case 0x16:
+            vu0CopyVector((float *)theValue, p->m_common.m_menuOffsetRot);
+            return;
+        case 0x17:
+            do { strncpy((char *)theValue, p->m_common.m_nodeName, 8); } while (0);
+            return;
+        case 0x1C:
+            *(unsigned short *)theValue = p->m_stat.m_maxLp;
+            return;
+        case 0x1D:
+            *(unsigned short *)theValue = p->m_stat.m_st;
+            return;
+        case 0x1E:
+            *(unsigned short *)theValue = p->m_stat.m_def;
+            return;
+        case 0x1F:
+            *(unsigned short *)theValue = p->m_stat.m_avoid;
+            return;
+        case 0x20:
+            *(unsigned short *)theValue = p->m_stat.m_agi;
+            return;
+        case 0x21:
+            *(float *)theValue = (float)p->m_stat.m_neckRotRange * 3.14159265358979323846 / 180.0;
+            return;
+        case 0x73:
+            do { strncpy((char *)theValue, p->m_unkB4, 0x20); } while (0);
+            return;
+        case 0x74:
+            do { strncpy((char *)theValue, p->m_unk94, 0x20); } while (0);
+            return;
+        case 0x75:
+            *(unsigned short *)theValue = p->m_unkD4[0];
+            return;
+        case 0x76:
+            *(unsigned short *)theValue = p->m_unkD4[1];
+            return;
+        }
+        break;
+    }
+    case 4: {
+        GamUnqC0_B0 *p = &theMan->m_a4[idx];
+        switch (theKind) {
+        case 0x2:
+            *(unsigned short *)theValue = p->m_common.m_unk40;
+            return;
+        case 0xB:
+            *(const char **)theValue = p->m_common.m_nameEng;
+            return;
+        case 0xC:
+            *(const char **)theValue = p->m_common.m_nameJpn;
+            return;
+        case 0xD:
+            *(unsigned short *)theValue = p->m_common.m_iconNo;
+            return;
+        case 0xE:
+            *(unsigned short *)theValue = p->m_common.m_chrIdHigh;
+            return;
+        case 0xF:
+            *(unsigned short *)theValue = p->m_common.m_chrIdLow;
+            return;
+        case 0x10:
+            *(unsigned short *)theValue = p->m_common.m_smellUid1;
+            return;
+        case 0x11:
+            *(unsigned short *)theValue = p->m_common.m_smellUid2;
+            return;
+        case 0x12:
+            *(unsigned short *)theValue = p->m_common.m_smellUid3;
+            return;
+        case 0x15:
+            vu0CopyVector((float *)theValue, p->m_common.m_menuOffsetPos);
+            return;
+        case 0x16:
+            vu0CopyVector((float *)theValue, p->m_common.m_menuOffsetRot);
+            return;
+        case 0x17:
+            do { strncpy((char *)theValue, p->m_common.m_nodeName, 8); } while (0);
+            return;
+        case 0x19:
+            do { strncpy((char *)theValue, (const char *)&p->m_sub80[0], 8); } while (0);
+            return;
+        case 0x1A:
+            do { strncpy((char *)theValue, (const char *)&p->m_sub80[4], 8); } while (0);
+            return;
+        case 0x1B:
+            *(unsigned short *)theValue = p->m_sub80[16];
+            return;
+        case 0x1C:
+            vu0CopyVector((float *)theValue, (const float *)&p->m_sub80[8]);
+            return;
+        case 0x1D:
+            *(unsigned short *)theValue = p->m_sub80[18];
+            return;
+        case 0x1E:
+            *(unsigned short *)theValue = p->m_sub80[19];
+            return;
+        }
+        break;
+    }
+    case 5: {
+        if (theMan->m_a5 == 0) return;
+        GamUnq200 *p = &theMan->m_a5[idx];
+        if (p == 0) return;
+        switch (theKind) {
+        case 0x2:
+            *(unsigned short *)theValue = p->m_common.m_unk40;
+            return;
+        case 0xB:
+            *(const char **)theValue = p->m_common.m_nameEng;
+            return;
+        case 0xC:
+            *(const char **)theValue = p->m_common.m_nameJpn;
+            return;
+        case 0xD:
+            *(unsigned short *)theValue = p->m_common.m_iconNo;
+            return;
+        case 0xE:
+            *(unsigned short *)theValue = p->m_common.m_chrIdHigh;
+            return;
+        case 0xF:
+            *(unsigned short *)theValue = p->m_common.m_chrIdLow;
+            return;
+        case 0x10:
+            *(unsigned short *)theValue = p->m_common.m_smellUid1;
+            return;
+        case 0x11:
+            *(unsigned short *)theValue = p->m_common.m_smellUid2;
+            return;
+        case 0x12:
+            *(unsigned short *)theValue = p->m_common.m_smellUid3;
+            return;
+        case 0x13:
+            *(float *)theValue = p->m_common.m_smellRange;
+            return;
+        case 0x15:
+            vu0CopyVector((float *)theValue, p->m_common.m_menuOffsetPos);
+            return;
+        case 0x16:
+            vu0CopyVector((float *)theValue, p->m_common.m_menuOffsetRot);
+            return;
+        case 0x17:
+            do { strncpy((char *)theValue, p->m_common.m_nodeName, 8); } while (0);
+            return;
+        case 0x19:
+            do { strncpy((char *)theValue, (const char *)&p->m_sub80[0], 8); } while (0);
+            return;
+        case 0x1A:
+            do { strncpy((char *)theValue, (const char *)&p->m_sub80[4], 8); } while (0);
+            return;
+        case 0x1B:
+            *(unsigned short *)theValue = p->m_sub80[16];
+            return;
+        case 0x1C:
+            vu0CopyVector((float *)theValue, (const float *)&p->m_sub80[8]);
+            return;
+        case 0x1D:
+            *(unsigned short *)theValue = p->m_sub80[18];
+            return;
+        case 0x1E:
+            *(unsigned short *)theValue = p->m_sub80[19];
+            return;
+        case 0x22:
+            *(unsigned short *)theValue = p->m_unkB4[0];
+            return;
+        case 0x23:
+            *(unsigned short *)theValue = p->m_unkB4[1];
+            return;
+        case 0x24:
+            *(unsigned short *)theValue = p->m_unkB4[2];
+            return;
+        case 0x25:
+            *(const char **)theValue = p->m_text;
+            return;
+        case 0x2F:
+            *(unsigned short *)theValue = p->m_unk1BA;
+            return;
+        case 0x26:
+            *(unsigned short *)theValue = p->m_unk1BC;
+            return;
+        case 0x27:
+            *(unsigned short *)theValue = p->m_unk1BE;
+            return;
+        case 0x28:
+            *(unsigned short *)theValue = p->m_unk1C0;
+            return;
+        case 0x29:
+            *(unsigned short *)theValue = p->m_unk1C2;
+            return;
+        case 0x2A:
+            *(int *)theValue = p->m_unk1C4;
+            return;
+        case 0x2B:
+            *(float *)theValue = p->m_unk1C8;
+            return;
+        case 0x2C:
+            *(unsigned short *)theValue = p->m_unk1CC;
+            return;
+        case 0x2D:
+            *(unsigned short *)theValue = p->m_unk1CE;
+            return;
+        case 0x2E:
+            *(unsigned short *)theValue = p->m_unk1D0;
+            return;
+        case 0x30:
+            *(float *)theValue = p->m_unk1D4;
+            return;
+        case 0x31:
+            *(unsigned short *)theValue = p->m_unk1D8[0];
+            return;
+        case 0x42:
+            *(int *)theValue = p->m_unk1FC;
+            return;
+        }
+        break;
+    }
+    case 6: {
+        GamUnqC0_B0 *p = &theMan->m_a6[idx];
+        switch (theKind) {
+        case 0x2:
+            *(unsigned short *)theValue = p->m_common.m_unk40;
+            return;
+        case 0xB:
+            *(const char **)theValue = p->m_common.m_nameEng;
+            return;
+        case 0xC:
+            *(const char **)theValue = p->m_common.m_nameJpn;
+            return;
+        case 0xD:
+            *(unsigned short *)theValue = p->m_common.m_iconNo;
+            return;
+        case 0xE:
+            *(unsigned short *)theValue = p->m_common.m_chrIdHigh;
+            return;
+        case 0xF:
+            *(unsigned short *)theValue = p->m_common.m_chrIdLow;
+            return;
+        case 0x10:
+            *(unsigned short *)theValue = p->m_common.m_smellUid1;
+            return;
+        case 0x11:
+            *(unsigned short *)theValue = p->m_common.m_smellUid2;
+            return;
+        case 0x12:
+            *(unsigned short *)theValue = p->m_common.m_smellUid3;
+            return;
+        case 0x15:
+            vu0CopyVector((float *)theValue, p->m_common.m_menuOffsetPos);
+            return;
+        case 0x16:
+            vu0CopyVector((float *)theValue, p->m_common.m_menuOffsetRot);
+            return;
+        case 0x17:
+            do { strncpy((char *)theValue, p->m_common.m_nodeName, 8); } while (0);
+            return;
+        case 0x19:
+            do { strncpy((char *)theValue, (const char *)&p->m_sub80[0], 8); } while (0);
+            return;
+        case 0x1A:
+            do { strncpy((char *)theValue, (const char *)&p->m_sub80[4], 8); } while (0);
+            return;
+        case 0x1B:
+            *(unsigned short *)theValue = p->m_sub80[16];
+            return;
+        case 0x1C:
+            vu0CopyVector((float *)theValue, (const float *)&p->m_sub80[8]);
+            return;
+        case 0x1D:
+            *(unsigned short *)theValue = p->m_sub80[18];
+            return;
+        case 0x1E:
+            *(unsigned short *)theValue = p->m_sub80[19];
+            return;
+        }
+        break;
+    }
+    case 7: {
+        GamUnqC0_B0 *p = &theMan->m_a7[idx];
+        switch (theKind) {
+        case 0x2:
+            *(unsigned short *)theValue = p->m_common.m_unk40;
+            return;
+        case 0xB:
+            do { strncpy((char *)theValue, p->m_common.m_nameEng, 0x20); } while (0);
+            return;
+        case 0xC:
+            do { strncpy((char *)theValue, p->m_common.m_nameJpn, 0x20); } while (0);
+            return;
+        case 0xD:
+            *(unsigned short *)theValue = p->m_common.m_iconNo;
+            return;
+        case 0xE:
+            *(unsigned short *)theValue = p->m_common.m_chrIdHigh;
+            return;
+        case 0xF:
+            *(unsigned short *)theValue = p->m_common.m_chrIdLow;
+            return;
+        case 0x10:
+            *(unsigned short *)theValue = p->m_common.m_smellUid1;
+            return;
+        case 0x11:
+            *(unsigned short *)theValue = p->m_common.m_smellUid2;
+            return;
+        case 0x12:
+            *(unsigned short *)theValue = p->m_common.m_smellUid3;
+            return;
+        case 0x15:
+            vu0CopyVector((float *)theValue, p->m_common.m_menuOffsetPos);
+            return;
+        case 0x16:
+            vu0CopyVector((float *)theValue, p->m_common.m_menuOffsetRot);
+            return;
+        case 0x17:
+            do { strncpy((char *)theValue, p->m_common.m_nodeName, 8); } while (0);
+            return;
+        case 0x19:
+            do { strncpy((char *)theValue, (const char *)&p->m_sub80[0], 8); } while (0);
+            return;
+        case 0x1A:
+            do { strncpy((char *)theValue, (const char *)&p->m_sub80[4], 8); } while (0);
+            return;
+        case 0x1B:
+            *(unsigned short *)theValue = p->m_sub80[16];
+            return;
+        case 0x1C:
+            vu0CopyVector((float *)theValue, (const float *)&p->m_sub80[8]);
+            return;
+        case 0x1D:
+            *(unsigned short *)theValue = p->m_sub80[18];
+            return;
+        case 0x1E:
+            *(unsigned short *)theValue = p->m_sub80[19];
+            return;
+        }
+        break;
+    }
+    case 8: {
+        GamUnqC0_B0 *p = &theMan->m_a8[idx];
+        switch (theKind) {
+        case 0x2:
+            *(unsigned short *)theValue = p->m_common.m_unk40;
+            return;
+        case 0xB:
+            do { strncpy((char *)theValue, p->m_common.m_nameEng, 0x20); } while (0);
+            return;
+        case 0xC:
+            do { strncpy((char *)theValue, p->m_common.m_nameJpn, 0x20); } while (0);
+            return;
+        case 0xD:
+            *(unsigned short *)theValue = p->m_common.m_iconNo;
+            return;
+        case 0xE:
+            *(unsigned short *)theValue = p->m_common.m_chrIdHigh;
+            return;
+        case 0xF:
+            *(unsigned short *)theValue = p->m_common.m_chrIdLow;
+            return;
+        case 0x10:
+            *(unsigned short *)theValue = p->m_common.m_smellUid1;
+            return;
+        case 0x11:
+            *(unsigned short *)theValue = p->m_common.m_smellUid2;
+            return;
+        case 0x12:
+            *(unsigned short *)theValue = p->m_common.m_smellUid3;
+            return;
+        case 0x15:
+            vu0CopyVector((float *)theValue, p->m_common.m_menuOffsetPos);
+            return;
+        case 0x16:
+            vu0CopyVector((float *)theValue, p->m_common.m_menuOffsetRot);
+            return;
+        case 0x17:
+            do { strncpy((char *)theValue, p->m_common.m_nodeName, 8); } while (0);
+            return;
+        case 0x19:
+            do { strncpy((char *)theValue, (const char *)&p->m_sub80[0], 8); } while (0);
+            return;
+        case 0x1A:
+            do { strncpy((char *)theValue, (const char *)&p->m_sub80[4], 8); } while (0);
+            return;
+        case 0x1B:
+            *(unsigned short *)theValue = p->m_sub80[16];
+            return;
+        case 0x1C:
+            vu0CopyVector((float *)theValue, (const float *)&p->m_sub80[8]);
+            return;
+        case 0x1D:
+            *(unsigned short *)theValue = p->m_sub80[18];
+            return;
+        case 0x1E:
+            *(unsigned short *)theValue = p->m_sub80[19];
+            return;
+        case 0x39:
+            *(unsigned short *)theValue = p->m_unkB4[0];
+            return;
+        }
+        break;
+    }
+    case 9: {
+        GamUnqC0_B0 *p = &theMan->m_a9[idx];
+        switch (theKind) {
+        case 0x2:
+            *(unsigned short *)theValue = p->m_common.m_unk40;
+            return;
+        case 0xB:
+            *(const char **)theValue = p->m_common.m_nameEng;
+            return;
+        case 0xC:
+            *(const char **)theValue = p->m_common.m_nameJpn;
+            return;
+        case 0xD:
+            *(unsigned short *)theValue = p->m_common.m_iconNo;
+            return;
+        case 0xE:
+            *(unsigned short *)theValue = p->m_common.m_chrIdHigh;
+            return;
+        case 0xF:
+            *(unsigned short *)theValue = p->m_common.m_chrIdLow;
+            return;
+        case 0x10:
+            *(unsigned short *)theValue = p->m_common.m_smellUid1;
+            return;
+        case 0x11:
+            *(unsigned short *)theValue = p->m_common.m_smellUid2;
+            return;
+        case 0x12:
+            *(unsigned short *)theValue = p->m_common.m_smellUid3;
+            return;
+        case 0x15:
+            vu0CopyVector((float *)theValue, p->m_common.m_menuOffsetPos);
+            return;
+        case 0x16:
+            vu0CopyVector((float *)theValue, p->m_common.m_menuOffsetRot);
+            return;
+        case 0x17:
+            do { strncpy((char *)theValue, p->m_common.m_nodeName, 8); } while (0);
+            return;
+        case 0x19:
+            do { strncpy((char *)theValue, (const char *)&p->m_sub80[0], 8); } while (0);
+            return;
+        case 0x1A:
+            do { strncpy((char *)theValue, (const char *)&p->m_sub80[4], 8); } while (0);
+            return;
+        case 0x1B:
+            *(unsigned short *)theValue = p->m_sub80[16];
+            return;
+        case 0x1C:
+            vu0CopyVector((float *)theValue, (const float *)&p->m_sub80[8]);
+            return;
+        case 0x1D:
+            *(unsigned short *)theValue = p->m_sub80[18];
+            return;
+        case 0x1E:
+            *(unsigned short *)theValue = p->m_sub80[19];
+            return;
+        case 0x3B:
+            *(unsigned short *)theValue = p->m_unkB4[0];
+            return;
+        }
+        break;
+    }
+    }
+}
 
-INCLUDE_RODATA("asm/nonmatchings/game/gamtrg", D_002FD100);
 
-INCLUDE_RODATA("asm/nonmatchings/game/gamtrg", jtbl_002FD110);
 
-INCLUDE_RODATA("asm/nonmatchings/game/gamtrg", jtbl_002FD190);
 
-INCLUDE_RODATA("asm/nonmatchings/game/gamtrg", jtbl_002FD2A0);
 
-INCLUDE_RODATA("asm/nonmatchings/game/gamtrg", jtbl_002FD320);
 
-INCLUDE_RODATA("asm/nonmatchings/game/gamtrg", jtbl_002FD3A0);
 
-INCLUDE_RODATA("asm/nonmatchings/game/gamtrg", jtbl_002FD480);
+
 
 extern "C" void func_001DCD38(GamUnqMan *arg0, unsigned short arg1, unsigned int arg2)
 {
