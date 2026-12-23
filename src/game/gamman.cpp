@@ -167,6 +167,10 @@ extern "C" void func_001C7210(GamMan *, unsigned int, unsigned short, int);
 extern "C" int func_001D1C80(GamMan *, unsigned int, int, void *);
 extern "C" void func_001D88FC(ObjStat *);
 extern "C" void func_001E7544(GamTaskMan *, int);
+extern "C" void func_001E7618(GamTaskMan *);
+extern "C" void func_001635E0(EmyManager *);
+extern "C" void func_001E2178(GamSndMan *);
+extern "C" void func_001CEBF8(GamMan *);
 extern "C" int func_001C574C() throw();
 extern "C" int func_001C58C0(GamMan *, int);
 extern "C" void func_001D3B44(GamMan *);
@@ -4890,7 +4894,214 @@ extern "C" void func_001CDBF0(GamMan *self)
     self->m_unk225F4[0] = first;
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/gamman", func_001CDF5C);
+// Drops what a map leaves behind. mode 0 and 1: everything; 2: all but the
+// objects of kind 1; 3: only the objects of kind 3 (the kind is oid >> 30).
+// The do-while loops keep the case after them out of the path the compiler
+// follows, so it reads the iterator again there, as the original does.
+extern "C" void func_001CDF5C(GamMan *self, int mode, int keepObjects)
+{
+    typedef GamList<ObjStat *> ObjectList;
+    GamList<ACHRstat *>::iterator actor;
+    GamList<ACHRstat *>::iterator actorEnd;
+    ObjectList::iterator object;
+    ObjectList::iterator objectEnd;
+    unsigned int oid;
+
+    switch (mode) {
+    case 2:
+        func_001E7618(&D_007A3D80);
+        if (self->m_sysFlg2 & 0x10000000) {
+            func_001CB24C(self, 0x50000001);
+            func_001CB384(self, 0x50800002);
+        }
+        if ((self->m_sysFlg2 & 0x200000) && self->m_pcChrNo != -1) {
+            MagSystem *system = reinterpret_cast<MagSystem *>(&D_006E9840);
+            setPlayer__9MagSystemii(system, self->m_pcChrNo, self->m_pcType);
+            system->m_scene.getActor(self->m_pcChrNo)->func_00109B88(3);
+            setPlayer__9MagSystemii(system, self->m_pcChrNo, self->m_pcType);
+            setPlayer__9MagSystemii(system, -1, 0);
+            self->m_sysFlg2 &= ~0x200000;
+        }
+        func_001635E0(&D_007B2140);
+        if ((int)(self->m_callBackEhon[0] >> 30) >= 2) {
+            self->m_callBackEhon[1] = 0;
+            self->m_callBackEhon[0] = 0;
+        }
+        if ((int)(self->m_callBackMenu[0] >> 30) >= 2) {
+            self->m_callBackMenu[1] = 0;
+            self->m_callBackMenu[0] = 0;
+        }
+        if ((int)(self->m_callBackSeqEvt[0] >> 30) >= 2) {
+            self->m_callBackSeqEvt[1] = 0;
+            self->m_callBackSeqEvt[0] = 0;
+        }
+        break;
+    case 0:
+    case 1:
+        func_001E7618(&D_007A3D80);
+        func_001635E0(&D_007B2140);
+        self->m_callBackMenu[1] = 0;
+        self->m_callBackMenu[0] = 0;
+        self->m_callBackSeqEvt[1] = 0;
+        self->m_callBackSeqEvt[0] = 0;
+        break;
+    }
+
+    func_001CEBF8(self);
+    if (!self->m_statList->empty()) {
+        self->m_statList->clear();
+    }
+    func_0020F0C8(&D_007A4440, mode);
+    GamTrgMan *triggers = self->getTrgMan();
+    func_001DDC80(triggers);
+    func_001DDAA8(triggers);
+    func_001CBD0C(self, mode);
+    func_001E2178(self->getGamSnd());
+    self->m_unk22530 = 0;
+    self->m_unk225F4[0] = 0x7F;
+    self->m_unk225F4[1] = 0x6F;
+    self->m_unk225F4[2] = 0x27F;
+    self->m_unk225F4[3] = 0x2FF;
+
+    actor = self->m_achrList.begin();
+    actorEnd = self->m_achrList.end();
+    while (actor != actorEnd) {
+        oid = (*actor)->getOID();
+        switch (mode) {
+        case 0:
+        case 1:
+            break;
+        case 2:
+            if ((oid >> 30) == 1) {
+                do {
+                    ++actor;
+                } while (0);
+                continue;
+            }
+            break;
+        case 3:
+            if ((oid >> 30) != mode) {
+                ++actor;
+                continue;
+            }
+            break;
+        }
+        func_001D9F10(*actor, 1);
+        ++actor;
+    }
+
+    actor = self->m_achrList.begin();
+    actorEnd = self->m_achrList.end();
+    while (actor != actorEnd) {
+        oid = (*actor)->getOID();
+        switch (mode) {
+        case 0:
+        case 1:
+            break;
+        case 2:
+            if ((oid >> 30) == 1) {
+                do {
+                    ++actor;
+                } while (0);
+                continue;
+            }
+            break;
+        case 3:
+            if ((oid >> 30) != mode) {
+                ++actor;
+                continue;
+            }
+            break;
+        }
+        ACHRstat *stat = *actor;
+        unsigned int statOid = stat->getOID();
+        if (((statOid >> 23) & 0x1F) == 2) {
+            func_001634D4(&D_007B2140, statOid);
+        }
+        func_001D966C(stat);
+        self->m_achrTbl[statOid & 0x1FF] = 0;
+        delete *actor;
+        actor = self->m_achrList.erase(actor);
+    }
+
+    if (keepObjects) {
+        return;
+    }
+
+    object = reinterpret_cast<ObjectList &>(self->m_fchrList).begin();
+    objectEnd = reinterpret_cast<ObjectList &>(self->m_fchrList).end();
+    while (object != objectEnd) {
+        oid = (*object)->getOID();
+        switch (mode) {
+        case 0:
+        case 1:
+            break;
+        case 2:
+            if ((oid >> 30) == 1) {
+                ++object;
+                continue;
+            }
+            break;
+        case 3:
+            if ((oid >> 30) != 3) {
+                ++object;
+                continue;
+            }
+            break;
+        }
+        if (oid == self->m_pcEquipItemOID) {
+            attachActor__9MagSystemiii(&D_006E9840, self->m_pcEquipItemChrID, -1, 0);
+            self->m_pcEquipItemOID = 0;
+            self->m_pcEquipItemChrID = -1;
+        }
+        self->delete_fchr_core(static_cast<FCHRstat *>(*object));
+        delete *object;
+        object = reinterpret_cast<ObjectList &>(self->m_fchrList).erase(object);
+    }
+
+    object = self->m_avfchrList.begin();
+    objectEnd = self->m_avfchrList.end();
+    while (object != objectEnd) {
+        ObjStat *obj = *object;
+        switch (mode) {
+        case 0:
+        case 1:
+            func_001D966C(obj);
+            break;
+        case 2:
+            func_001D966C(obj);
+            break;
+        case 3:
+            break;
+        }
+        ++object;
+    }
+    self->m_avfchrList.clearUsed();
+
+    object = self->m_vfchrList.begin();
+    objectEnd = self->m_vfchrList.end();
+    while (object != objectEnd) {
+        int area;
+        func_001DB31C(*object, 8, &area);
+        switch (mode) {
+        case 0:
+        case 1:
+            func_001D966C(*object);
+            delete *object;
+            // Sic: the node goes back to the free chain of m_fchrList.
+            object = reinterpret_cast<ObjectList &>(self->m_fchrList).erase(object);
+            continue;
+        case 2:
+            if (area == self->m_prevMapNo) {
+                func_001D966C(*object);
+            }
+            break;
+        case 3:
+            break;
+        }
+        ++object;
+    }
+}
 
 // Frees the model of every object of the VFchr list; with theKeep 0 the list
 // is emptied too.
@@ -5726,7 +5937,8 @@ extern "C" void func_001D0C64(GamMan *arg0, unsigned int arg1, GamColliQuad *arg
     }
 }
 
-// NON_MATCHING: 96/116 differ, 9 relocs differ (size 0x1D0, game 0x1D4), 19 edits
+// NON_MATCHING: 7/117 differ, 3 edits: the store of m_colScaleDist comes last,
+// as if its value did not die there in ours.
 #ifdef NON_MATCHING
 static inline void getColPrm_D0EFC(ObjStat *o, void *theOut) { *(tagColParam *)theOut = o->m_colPrm; }
 extern "C" void func_001F47F0(TskSeqEvent *, int, int, const TskSeqEvent::Params *);
@@ -5737,8 +5949,10 @@ extern "C" void func_001D0EFC(GamMan *arg0, ACHRstat *arg1, float fparg0, int ar
     if (!arg1->checkFlg(0x08000000)) {
         tagColParam::Quad sp30;
         getColPrm_D0EFC(arg1, &sp30);
+        tagColParam::Quad *q = &sp30;
         int flag = 0;
-        if (sp30.m_type != 2 || func_001E7D7C((GamTaskMan *)&D_007A3D80, *s2) != 0) {
+        bool other = q->m_type != 2;
+        if (other || func_001E7D7C((GamTaskMan *)&D_007A3D80, *s2) != 0) {
             flag = 1;
         }
         if (flag == 0) {

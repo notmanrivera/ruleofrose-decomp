@@ -2244,18 +2244,13 @@ extern "C" void func_001E7544(GamTaskMan *arg0, int arg1)
     }
 }
 
-extern "C" void func_001E7618(GamTaskNode **arg0, int arg1)
+extern "C" void func_001E7618(GamTaskMan *arg0)
 {
-    GamTaskNode *p = *arg0;
-    if (p != 0) {
-        do {
-            int res = p->obj->get_task_type();
-            arg1 = 2;
-            if (p->obj == 0 || ((unsigned int)(res - 1) >= 3U && res != 0x11)) {
-                p->state = 2;
-            }
-            p = p->next;
-        } while (p != 0);
+    for (GamTaskNode *node = arg0->head0; node != 0; node = node->next) {
+        int id = node->obj->get_task_type();
+        if (node->obj == 0 || (id != 1 && id != 2 && id != 3 && id != 0x11)) {
+            node->state = 2;
+        }
     }
 }
 
