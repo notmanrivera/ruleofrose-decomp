@@ -321,8 +321,6 @@ INCLUDE_RODATA("asm/nonmatchings/unk/EventTestTask", D_00301C08);
 
 INCLUDE_RODATA("asm/nonmatchings/unk/EventTestTask", D_00301C10);
 
-// NON_MATCHING: 20/611 differ, 23 edits
-#ifdef NON_MATCHING
 extern void *nagaLoadFile(const char *theName);
 extern "C" void func_001357B0(MagScene *, int, int);
 extern "C" int func_001C9C1C(GamMan *, unsigned int, int);
@@ -335,6 +333,18 @@ extern int D_007A3210;
 extern int D_002DB2B4;
 extern int D_002DB2F8[];
 extern int D_006FE038;
+// The release build keeps the debug text but not the drawing of it.
+static inline void dbgPrint(const char *) {}
+
+static inline bool chkBit(const unsigned int *w, unsigned int n) { return (w[n >> 5] & (1 << (n & 31))) != 0; }
+static inline void setBit(unsigned int *w, unsigned int n) { w[n >> 5] |= 1 << (n & 31); }
+static inline void clrBit(unsigned int *w, unsigned int n) { w[n >> 5] &= ~(1 << (n & 31)); }
+static inline void flipBit(unsigned int *w, unsigned int n)
+{
+    if (chkBit(w, n)) clrBit(w, n);
+    else setBit(w, n);
+}
+static inline void setPcPosAMJ(GamMan *g, const float *pos) { vu0CopyVector(g->m_pcPosAMJ, pos); }
 extern "C" void func_00217260(EventTestTask *self)
 {
     MagSystem *sys = &D_006E9840;
@@ -420,10 +430,7 @@ extern "C" void func_00217260(EventTestTask *self)
         func_00217BEC(self, 0x3C);
         func_00217CAC(self, self->m_unk18, 0x11, self->m_unk08->m_count);
         if ((padRepeatU(pad1) >> BEDPAD_BIT_CROSS) & 1) {
-            unsigned int id = self->m_unk0C[self->m_unk14].m_id;
-            unsigned int *p = &D_007B2060->m_words[id >> 5];
-            unsigned int mask = 1U << (id & 0x1F);
-            *p = ((*p & mask) == 0) ? (*p | mask) : (*p & ~mask);
+            flipBit(D_007B2060->m_words, self->m_unk0C[self->m_unk14].m_id);
         }
         if ((padRepeatU(pad1) >> BEDPAD_BIT_CIRCLE) & 1) {
             self->m_unk10 = 0;
@@ -508,6 +515,19 @@ extern "C" void func_00217260(EventTestTask *self)
     }
     case 4:
         func_00217DA4(self, 0xD, 0x11);
+        dbgPrint("Title");
+        dbgPrint("Chapter 1");
+        dbgPrint("Chapter 2");
+        dbgPrint("Chapter 3");
+        dbgPrint("Chapter 4");
+        dbgPrint("Chapter 5a");
+        dbgPrint("Chapter 5b");
+        dbgPrint("Chapter 6");
+        dbgPrint("Chapter 7");
+        dbgPrint("Chapter 8");
+        dbgPrint("Chapter 10");
+        dbgPrint("Chapter 11");
+        dbgPrint("Chapter 12");
         func_00217BEC(self, 0x3C);
         if ((padRepeatU(pad1) >> BEDPAD_BIT_CROSS) & 1) {
             func_001CD044(&D_007812C0, 1, -1, -1, D_002DB2F8[self->m_unk14], (int)0xCCCCCCCC);
@@ -557,10 +577,7 @@ extern "C" void func_00217260(EventTestTask *self)
             float pos[4] __attribute__((aligned(16)));
             memset(pos, 0, sizeof(pos));
             func_001C6A40(&D_007812C0, 0x20);
-            {
-                register u_long128 v PS2_REG("$6") = *(u_long128 *)pos;
-                *(u_long128 *)D_007812C0.m_pcPosAMJ = v;
-            }
+            setPcPosAMJ(&D_007812C0, pos);
             func_001CD044(&D_007812C0, 2, self->m_unk0C[self->m_unk14].m_id, 0, -1, (int)0xCCCCCCCD);
             D_002DB2A4 = 0;
         }
@@ -580,9 +597,6 @@ extern "C" void func_00217260(EventTestTask *self)
         break;
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/unk/EventTestTask", func_00217260);
-#endif
 
 extern "C" void func_00217BEC(EventTestTask *self, int arg1)
 {
