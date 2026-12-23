@@ -282,7 +282,9 @@ struct EffLight3 : public Eff0 {
     float m_f360;                       // +0x360
     unsigned char m_f364;               // +0x364
     unsigned char m_f365;               // +0x365
-    unsigned char m_pad366[0x12];       // +0x366..0x377
+    unsigned char m_pad366[0x0A];       // +0x366..0x36F
+    int m_unk370;                       // +0x370: which of the flash's four steps light up (func_001764FC)
+    int m_unk374;                       // +0x374: the step
     int m_unk378;                       // +0x378
     int m_unk37C;                       // +0x37C
     float m_unk380;                     // +0x380

@@ -11,6 +11,9 @@ struct EffMan;
 #include "sdk/math.h"
 #include "mw/i3d.h"
 #include "mw/i3dbuild.h"
+#include "game/gamman.h"
+#include "game/gamsnd.h"
+#include "snd/sndman.h"
 // mag/magscene.h's inline asserts name this file's D_002F2720; the code
 // before the EffMan part below still asserts with __FILE__.
 #undef ASSERT_FILE
@@ -69,22 +72,28 @@ static inline DogLightSpot *getSpot(DogLightPool *pool, int n)
     return &((DogLightSpot *)pool->m_light[3])[n];
 }
 
-static inline void copyLights(EffLight3 *self, DogLightPool *pool, int group)
-{
-    if (group == 1) {
-        for (int i = 0; self->m_entries[group][i][0] != -1; i++) {
-            *getDirect(pool, self->m_entries[group][i][1]) = *getDirect(pool, self->m_entries[group][i][0]);
-        }
-    } else if (group == 2) {
-        for (int i = 0; self->m_entries[group][i][0] != -1; i++) {
-            *getPoint(pool, self->m_entries[group][i][1]) = *getPoint(pool, self->m_entries[group][i][0]);
-        }
-    } else if (group == 3) {
-        for (int i = 0; self->m_entries[group][i][0] != -1; i++) {
-            *getSpot(pool, self->m_entries[group][i][1]) = *getSpot(pool, self->m_entries[group][i][0]);
-        }
+// Copies the lights of one type to the ones allocated for them: entry [1]
+// takes entry [0]. (A do-while around it changes the generated code.)
+#define COPY_LIGHTS(theGet, theType)                                                                 \
+    {                                                                                                \
+        int type = theType;                                                                          \
+        for (i = 0; self->m_entries[type][i][0] != -1; i++) {                                        \
+            *theGet(pool, self->m_entries[type][i][1]) = *theGet(pool, self->m_entries[type][i][0]); \
+        }                                                                                            \
     }
-}
+
+// Gives the copies the originals' colors, scaled by the flash's step.
+#define SCALE_LIGHTS(theClass, theGet, theType, theScale)                 \
+    {                                                                     \
+        float scale = self->m_unk378 * theScale / 5.0f;                   \
+        for (i = 0; self->m_entries[theType][i][0] != -1; i++) {          \
+            theClass *src = theGet(pool, self->m_entries[theType][i][0]); \
+            theClass *dst = theGet(pool, self->m_entries[theType][i][1]); \
+            dst->m_color[0] = src->m_color[0] * scale;                    \
+            dst->m_color[1] = src->m_color[1] * scale;                    \
+            dst->m_color[2] = src->m_color[2] * scale;                    \
+        }                                                                 \
+    }
 
 extern "C" void __4Eff0(Eff0 *);      // unk/Eff0.cpp
 float effVecLength3(const float *);   // unk/EffBreath2Prim.cpp
@@ -102,6 +111,7 @@ extern "C" void func_00173948(void *, DogActor *, const char *, EffFoot2State *)
 extern "C" void func_00174C4C(EffGeneric1 *, float *, float, float);
 extern "C" float func_00174D14(EffGeneric1 *, EffGenericTrack *);
 extern "C" void func_00176430(EffLight3 *, int);
+extern "C" int func_001764FC(EffLight3 *, int);
 extern "C" void func_0017653C(EffLight3 *);
 int effRand();                        // unk/Eff0.cpp
 extern "C" int func_00176CC8(EffMan *, Eff0Arg *);
@@ -1108,8 +1118,6 @@ EffLight3::~EffLight3()
     }
 }
 
-// NON_MATCHING: 139/368 differ, 20 relocs differ, 50 edits
-#ifdef NON_MATCHING
 extern "C" int EffLight3__vfunc_02(EffLight3 *self, EffLight3Arg *arg)
 {
     if (!init__4Eff0P7Eff0Arg(self, arg)) {
@@ -1130,9 +1138,10 @@ extern "C" int EffLight3__vfunc_02(EffLight3 *self, EffLight3Arg *arg)
         func_00176430(self, 2);
         func_00176430(self, 3);
 
-        copyLights(self, pool, 1);
-        copyLights(self, pool, 2);
-        copyLights(self, pool, 3);
+        int i;
+        COPY_LIGHTS(getDirect, DOG_LIGHT_DIRECT)
+        COPY_LIGHTS(getPoint, DOG_LIGHT_POINT)
+        COPY_LIGHTS(getSpot, DOG_LIGHT_SPOT)
 
         self->m_unk380 = 0.9f;
         self->m_unk384 = 0.3f;
@@ -1150,11 +1159,54 @@ extern "C" int EffLight3__vfunc_02(EffLight3 *self, EffLight3Arg *arg)
     self->m_unk38C = self->m_unk388 + (effRand() * 0x78) / 255;
     return 1;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/unk/EffLight2", EffLight3__vfunc_02);
-#endif
 
-INCLUDE_ASM("asm/nonmatchings/unk/EffLight2", EffLight3__vfunc_05);
+extern "C" int EffLight3__vfunc_05(EffLight3 *self)
+{
+    DogLightPool *pool = (DogLightPool *)(&D_00298E08->m_light_pool);
+
+    if (++self->m_unk388 >= self->m_unk38C) {
+        self->m_unk388 = 0;
+        self->m_unk38C = effRand() * 0x78 / 255 + 0x5A;
+        self->m_unk370 = func_001764FC(self, effRand() & 3);
+        self->m_unk374 = 0;
+        int id = func_001E4EBC(D_007812C0.getGamSnd(), 0xB030352, 0, 0, 0);
+        func_00180EEC(&D_007B2580, id, 0);
+    }
+    if (self->m_unk388 < 0x10 && !(self->m_unk388 & 3)) {
+        int bit = 1 << self->m_unk374;
+        if (self->m_unk370 & bit) {
+            self->m_unk378 = 5;
+            self->m_unk37C = 0x1E;
+        }
+        self->m_unk374++;
+    }
+    if (self->m_unk378 >= 0) {
+        if (self->m_unk378 > 0) {
+            self->m_f340[0] = self->m_f340[1] = self->m_f340[2] = self->m_unk378 / 5.0f;
+            self->m_f350[0] = self->m_f350[1] = self->m_f350[2] = 1.0f;
+        } else {
+            self->m_f340[0] = self->m_f340[1] = self->m_f340[2] = 0.0f;
+            self->m_f350[0] = self->m_f350[1] = self->m_f350[2] = 0.0f;
+        }
+        func_0017653C(self);
+        if (self->m_unk390 == 1) {
+            self->applyAmbient(self->m_unk380 + (self->m_unk384 - self->m_unk380) * self->m_unk378 / 5.0f);
+        } else {
+            int i;
+            SCALE_LIGHTS(DogLightDirect, getDirect, DOG_LIGHT_DIRECT, 2.0f)
+            SCALE_LIGHTS(DogLightPoint, getPoint, DOG_LIGHT_POINT, 4.0f)
+            SCALE_LIGHTS(DogLightSpot, getSpot, DOG_LIGHT_SPOT, 4.0f)
+        }
+        self->m_unk378--;
+    }
+    if (self->m_unk37C >= 0) {
+        if (self->m_unk390 != 1) {
+            self->applyAmbient(self->m_unk380 + (self->m_unk384 - self->m_unk380) * self->m_unk37C / 30.0f);
+        }
+        self->m_unk37C--;
+    }
+    return 1;
+}
 
 // Lights of type `group` in light set 1 (the set that func_0013FE64's mask 2
 // adds to): record each one's index and a newly allocated light ID.
@@ -1194,11 +1246,10 @@ INCLUDE_RODATA("asm/nonmatchings/unk/EffLight2", D_002F29C0);
 
 INCLUDE_RODATA("asm/nonmatchings/unk/EffLight2", D_002F29E0);
 
-extern "C" int func_001764FC(int arg0, int arg1)
+extern "C" int func_001764FC(EffLight3 *self, int theNo)
 {
-    (void)arg0;
     int tbl[4] = { 0x0D, 3, 11, 7 };
-    return tbl[arg1];
+    return tbl[theNo];
 }
 
 struct EffSceneObj_17653C {
