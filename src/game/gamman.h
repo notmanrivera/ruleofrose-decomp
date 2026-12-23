@@ -83,7 +83,10 @@ struct GamElem1D240 {
 
 // m_unk1F880's element, 12 bytes.
 struct GamElem1F880 {
-    int m_unk00[3];
+    short m_kind;               // +0x00: 1
+    unsigned short m_id;        // +0x02: the model's number in the area's pack
+    int m_actor;                // +0x04: its MagScene actor
+    int m_unk08;                // +0x08
 };
 
 // m_unk20B00's element (func_001CBAFC returns m_val of the one with m_key).

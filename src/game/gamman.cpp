@@ -1278,7 +1278,109 @@ extern "C" void func_001C46FC(GamMan *arg0)
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/gamman", func_001C47C4);
+extern "C" void func_00172678();
+extern "C" int func_0020E400();
+extern "C" int func_00138CE8(MagScene *self, I3dDraw *theDraw, int theID, void *thePtr, int theA);
+extern "C" void func_001CD954(GamMan *arg0);
+extern "C" void func_001C766C(GamMan *arg0);
+extern "C" void func_001C76CC(GamMan *arg0);
+void printFreeMem();                    // unk/TskCamera.cpp
+// Builds the area self->m_mapNo: reads its pack (data/<lang>/Wnnn/Annn/
+// Annn.ARA; its first sectors, then all of it), hands the script to ScrMan and
+// makes a hidden actor of every model in it, listed in m_unk1F880.
+extern "C" void func_001C47C4(GamMan *self)
+{
+    self->m_realMemSize = 0;
+    self->setSysFlg2(0x8001800);
+    self->m_pcPos[0] = -100000.0f;
+    self->m_pcPos[1] = -100000.0f;
+    self->m_pcPos[2] = -100000.0f;
+    self->m_pcPos[3] = 0.0f;
+    self->m_dogPos[0] = -100000.0f;
+    self->m_dogPos[1] = -100000.0f;
+    self->m_dogPos[2] = -100000.0f;
+    self->m_dogPos[3] = 0.0f;
+    if (self->chkSysFlg2(0x10000000)) {
+        func_001CD954(self);
+    }
+    func_00172678();
+    func_001C387C(self);
+    if (self->m_sysFlg2 & 0x1000000) {
+        func_001C766C(self);
+        self->m_sysFlg2 &= ~0x1000000;
+    } else if (self->m_sysFlg2 & 0x2000000) {
+        func_001C76CC(self);
+        self->m_sysFlg2 &= ~0x2000000;
+    }
+    FileReader reader;
+    func_001C1A88(self);
+    FileReadReq request;
+    char path[0x40];
+    GamElem1F880 elem;
+    snprintf(path, sizeof(path), "data/%s/W%03d/A%03d/A%03d.ARA", (const char *)func_0020E400(), self->m_chapter, self->m_mapNo, self->m_mapNo);
+    char storage[0x1840];
+    int cnt = 0x40 - reinterpret_cast<int>(storage) % 0x40;
+    request.init();
+    request.m_name = path;
+    request.m_unk08 = 1;
+    request.m_unk14 = 0;
+    request.m_offset = 0;
+    request.m_size = 0x1800;
+    request.m_buf = &storage[cnt];
+    request.m_unk20 = 1;
+    reader.func_001BE524(&request, 0);
+    BedPfh pfh1(request.m_buf);
+    int readSize = (pfh1.getSize() + 0x7FF) / 0x800 * 0x800;
+    void *buffer = D_006E9800.alloc(readSize, D_002FB3C8, 0xA0C, 0, 0x101);
+    func_001C46F4(self, buffer);
+    request.init();
+    request.m_name = path;
+    request.m_unk08 = 1;
+    request.m_unk14 = 0;
+    request.m_offset = 0;
+    request.m_size = readSize;
+    request.m_buf = buffer;
+    request.m_unk20 = 1;
+    reader.func_001BE524(&request, 0);
+    BedPfh pfh(request.m_buf);
+    if (0) {
+        // The loose files of a debug build: only their names are left in the game.
+        const char *dir = path;
+        snprintf(path, sizeof(path), "data/%s/w%03d/a%03d/a%03d", dir, 0, 0, 0);
+        snprintf(path, sizeof(path), "%s.seq", dir);
+    }
+    BedPfh *view = &pfh;
+    void *top = view->m_top;
+    int num = view->getSize();
+    num = view->getNumFile();
+    unsigned short *tbl = (unsigned short *)pfh.getFileTop(0);
+    cnt = 0;
+    unsigned short idx = 0;
+    for (; tbl[idx] != 0xFFFF && cnt < num; cnt++) {
+        idx++;
+    }
+    cnt = 1;
+    pfh.getFileTop(cnt);
+    cnt = (unsigned short)(num - idx - 6) + idx + 2;
+    func_0020EFAC(&D_007A4440, 2, (ScrBlock30000 *)(pfh.getFileTop(cnt)));
+    pfh.getFileTop(cnt + 1);
+    func_001DBCF0((GamMapObj *)self->m_mapObj, pfh.getFileTop(cnt + 2));
+    cnt--;
+    while (idx != 0) {
+        void *p = pfh.getFileTop(cnt);
+        MagSystem *system = &D_006E9840;
+        int actor = func_00138CE8(system->getScene(), &system->m_draw, tbl[idx - 1], p, 1);
+        elem.m_kind = 1;
+        elem.m_id = tbl[idx - 1];
+        elem.m_actor = actor;
+        cnt--;
+        setMagSceneActorHide(D_006E9840.m_scene, actor, true);
+        idx--;
+        self->m_unk1F880.push_back(elem);
+    }
+    heapFree(top);
+    printFreeMem();
+}
 
 extern "C" void func_001C4F30(void) {
 }
