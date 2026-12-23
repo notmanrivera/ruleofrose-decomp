@@ -36,6 +36,10 @@ struct EffVec4 {
 struct EffVec4A8 {
     float x, y, z, w;
 } __attribute__((aligned(8)));
+// The same four floats without the 8-byte alignment (copied word by word).
+static inline EffVec4 &asVec4(EffVec4A8 &v) { return *(EffVec4 *)&v; }
+extern const EffVec4A8 D_002F2200;
+extern const EffVec4A8 D_002F2230;
 
 struct EffMat4 {
     float m[4][4];
@@ -266,7 +270,7 @@ struct EffBreath1 : public Eff0 {
     EffVec3 m_unk24;                    // +0x24
     EffVec3 m_unk30;                    // +0x30
     float m_unk3C;                      // +0x3C
-    EffVec4 m_unk40;                    // +0x40
+    EffVec4A8 m_unk40;                  // +0x40
     void *m_model;                      // +0x50
     int m_node;                         // +0x54
     unsigned char m_pad58[0x08];        // +0x58

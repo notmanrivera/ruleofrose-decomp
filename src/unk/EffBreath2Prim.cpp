@@ -23,14 +23,12 @@ static inline void effCamSetPos(DogCamera *cam, float x, float y, float z)
 extern "C" void func_002373A8(void *, void *, void *);
 
 struct Param_f55c { float *sp10; float sp14; float sp18; float sp1C; int sp20; int sp24; unsigned long long *sp28; };
-extern const EffVec4A8 D_002F2230;
 
 
 
 void effApplyAmbient(float *);        // unk/Eff0.cpp
 
 struct Bg8Pair { long long a, b; };
-extern const int D_002F2200;
 extern const float D_002F2278[4];
 extern const float D_002F2288[4];
 extern const int D_002F2298[4];

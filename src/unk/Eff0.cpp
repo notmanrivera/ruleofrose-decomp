@@ -1527,7 +1527,7 @@ extern "C" int init__10EffBreath1P7Eff0Arg(EffBreath1 *arg0, EffBreath1Arg *arg1
     const char *p = D_002F21C0;
     arg0->m_unk30 = arg1->m_unk1C;
     arg0->m_unk3C = arg1->m_unk28;
-    arg0->m_unk40 = arg1->m_unk2C;
+    asVec4(arg0->m_unk40) = arg1->m_unk2C;
     Model_DCC8 *model = (Model_DCC8 *)arg1->m_model;
     arg0->m_model = model;
     if (model->m_i3r_root == 0) {
@@ -1589,106 +1589,105 @@ extern "C" int liveExec__10EffBreath1(EffBreath1 *arg0)
 }
 
 // NON_MATCHING: 302/305 differ, 18 relocs differ (size 0x4C4, game 0x4B4), 105 edits
-#ifdef NON_MATCHING
 struct BreathSteps { float s[8]; };
-extern EffVec4A8 D_002F2200;
 extern BreathSteps D_002F2210;
-extern EffVec4A8 D_002F2230;
 extern float D_002F2240;
 extern "C" unsigned long long *EffBreath1__vfunc_08(EffBreath1 *obj, EffRenderParam *render, I3dRenderNode *state, unsigned long long *packet)
 {
-    if (!(obj->m_unk184 <= 0.0f)) {
-        EffVec4A8 vec;
-        EffVec4A8 pos[8];
-        float dist[8];
-        int count = 0;
-        int i;
-        packet = func_0021B5A0(packet, render->m_unk08);
-        packet = func_0021B550(packet, 0x42, 0x44);
-        packet = func_0021B4F8(packet, func_0021B260(state, 0));
-        I3dRenderStage *tex = render->m_unk08;
-        vec = D_002F2200;
-        packet = func_0021E5A0(packet, tex, 1);
-        packet = func_0021E488(packet, &vec.x);
-        DogEntityEx *camera = &D_00298E08->m_camera;
-        int j;
-        {
-            BreathSteps steps = D_002F2210;
-            float lens[8];
-            for (i = 0; i < 8; i++) {
-                lens[i] = obj->m_points[i].m_unk10.x;
-            }
-            j = 0;
-            for (i = 0; i < 8; i++) {
-                float rem = steps.s[i];
-                while (j < 8) {
-                    int idx = (obj->m_unk180 - j + 8) % 8;
-                    if (lens[idx] < rem) {
-                        rem -= lens[idx];
-                        j++;
-                    } else {
-                        int prev = (idx + 7) % 8;
-                        func_0016FF78((float *)&pos[i], (const float *)&obj->m_points[prev], (const float *)&obj->m_points[idx], lens[idx] - rem);
-                        count++;
-                        int t = obj->m_unk70 + i;
-                        pos[i].y += (float)((t * t + t) / 2) * -0.0035f;
-                        lens[idx] -= rem;
-                        break;
-                    }
-                }
-                if (j == 8) {
+    if (obj->m_unk184 <= 0.0f) {
+        return packet;
+    }
+    EffVec4A8 vec;
+    EffVec4A8 pos[8];
+    float dist[8];
+    int count = 0;
+    int i;
+    packet = func_0021B5A0(packet, render->m_unk08);
+    packet = func_0021B550(packet, 0x42, 0x44);
+    packet = func_0021B4F8(packet, func_0021B260(state, 0));
+    I3dRenderStage *tex = render->m_unk08;
+    vec = D_002F2200;
+    packet = func_0021E5A0(packet, tex, 1);
+    packet = func_0021E488(packet, &vec.x);
+    DogEntityEx *camera = &D_00298E08->m_camera;
+    int j;
+    int idx;
+    {
+        BreathSteps steps = D_002F2210;
+        float lens[8];
+        i = 0;
+        do {
+            lens[i] = obj->m_points[i].m_unk10.x;
+            i++;
+        } while (i < 8);
+        j = 0;
+        for (i = 0; i < 8; i++) {
+            float rem = steps.s[i];
+            while (j < 8) {
+                idx = (obj->m_unk180 - j + 8) % 8;
+                if (lens[idx] < rem) {
+                    rem -= lens[idx];
+                    j++;
+                } else {
+                    int prev = (idx + 7) % 8;
+                    func_0016FF78((float *)&pos[i], (const float *)&obj->m_points[prev], (const float *)&obj->m_points[idx], lens[idx] - rem);
+                    count++;
+                    int t = obj->m_unk70 + i;
+                    pos[i].y += (float)((t * t + t) / 2) * -0.0035f;
+                    lens[idx] -= rem;
                     break;
                 }
             }
-        }
-        for (i = 0; i < count; i++) {
-            dist[i] = func_0016FF18(camera, &pos[i]);
-        }
-        {
-            EffMat4 matrix;
-            if (count > 0) {
-                i = count;
-                do {
-                    int best = 0;
-                    for (j = 0; j < count; j++) {
-                        if (dist[j] > dist[best]) {
-                            best = j;
-                        }
-                    }
-                    camera->transform();
-                    matrix = *(EffMat4 *)camera->m_mat;
-                    vec = D_002F2230;
-                    float s = (obj->m_unk18C + (float)((best * best + best) / 2) * 0.015f) * obj->m_unk3C;
-                    vec.x = vec.y = s;
-                    func_00237A40(matrix.m, matrix.m, &vec.x);
-                    packet = func_0021E428(packet, matrix.m);
-                    vec = *(EffVec4A8 *)&obj->m_unk40;
-                    if (best != 0) {
-                        vec.w *= obj->m_unk184 * ((float)(9 - best) * 0.75f * 0.125f);
-                    } else {
-                        vec.w *= obj->m_unk184;
-                    }
-                    effApplyAmbient(&vec.x);
-                    packet = func_0021E690(packet, (const u_long128 *)&pos[best], (const u_long128 *)&vec);
-                    dist[best] = D_002F2240;
-                } while (--i);
+            if (j == 8) {
+                break;
             }
         }
-        packet = func_0021E688(packet);
     }
-    return packet;
+    for (i = 0; i < count; i++) {
+        dist[i] = func_0016FF18(camera, &pos[i]);
+    }
+    {
+        EffMat4 matrix;
+        if (count > 0) {
+            i = count;
+            do {
+                idx = 0;
+                for (j = 0; j < count; j++) {
+                    if (dist[j] > dist[idx]) {
+                        idx = j;
+                    }
+                }
+                camera->transform();
+                matrix = *(EffMat4 *)camera->m_mat;
+                vec = D_002F2230;
+                float s = (obj->m_unk18C + (float)((idx * idx + idx) / 2) * 0.015f) * obj->m_unk3C;
+                vec.x = vec.y = s;
+                func_00237A40(matrix.m, matrix.m, &vec.x);
+                packet = func_0021E428(packet, matrix.m);
+                vec = obj->m_unk40;
+                float alpha = obj->m_unk184;
+                float w = vec.w;
+                float a;
+                if (idx != 0) {
+                    a = w * (alpha * ((float)(9 - idx) * 0.75f * 0.125f));
+                } else {
+                    a = w * alpha;
+                }
+                vec.w = a;
+                effApplyAmbient(&vec.x);
+                packet = func_0021E690(packet, (const u_long128 *)&pos[idx], (const u_long128 *)&vec);
+                dist[idx] = D_002F2240;
+            } while (--i);
+        }
+    }
+    return func_0021E688(packet);
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/unk/Eff0", EffBreath1__vfunc_08);
-#endif
 
 extern "C" void updateZDepth__10EffBreath1(EffBreath1 *arg0)
 {
     arg0->m_zDepth = func_0016FF18(&D_00298E08->m_camera, &arg0->m_points[arg0->m_unk180]);
 }
 
-// NON_MATCHING: 2/137 differ, 2 edits
-#ifdef NON_MATCHING
 extern "C" void func_002373A8(void *, void *, void *);
 float effVecLength3(const float *);   // unk/EffBreath2Prim.cpp
 static inline double e438Abs(double x) { if (x < 0.0) x = 0.0 - x; return x; }
@@ -1703,7 +1702,8 @@ extern "C" void func_0016E438(char *arg0)
     func_002377D0(matrix, model->m_mat, nodeMat);
     func_002373A8(&pos, matrix, &obj->m_unk60);
     int index = obj->m_unk180;
-    EffVec4 *previous = &obj->m_points[0].m_unk00 + index * 2;
+    int ofs = (int)&((EffBreath1 *)0)->m_points[index];
+    EffVec4 *previous = (EffVec4 *)((char *)obj + ofs);
     if (e438Abs((double)(pos.x - previous->x)) < 3.0) {
         if (e438Abs((double)(pos.z - previous->z)) < 3.0) {
             float y = previous->y;
@@ -1718,9 +1718,6 @@ extern "C" void func_0016E438(char *arg0)
     obj->m_points[next].m_unk10.x = effVecLength3(&pos.x);
     obj->m_unk180 = next;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/unk/Eff0", func_0016E438);
-#endif
 
 extern "C" int func_0016E65C(Obj_E65C *arg0)
 {
