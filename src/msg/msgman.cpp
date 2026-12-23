@@ -1690,15 +1690,15 @@ extern "C" int func_00184A94(MsgWin *self)
     return 0;
 }
 
-// NON_MATCHING: 2/116 differ, 2 edits
-#ifdef NON_MATCHING
-extern "C" int func_00184F2C(MsgWin *self, const char *str)
+extern "C" int func_00184F2C(MsgWin *self, const char *theStr)
 {
+    const char *str = 0;
     int len = 0;
     int width = 0;
     int cont = 1;
     self->m_str108 = 0;
 
+    str = theStr;
     do {
         if (self->m_str108 == 0) {
             int cmd = func_00184710(self, (char *)str);
@@ -1722,10 +1722,10 @@ extern "C" int func_00184F2C(MsgWin *self, const char *str)
             } else {
                 char buf[3];
                 if (*str < 0) {
-                    buf[0] = *str;
+                    buf[0] = str[0];
+                    buf[1] = str[1];
+                    buf[2] = 0;
                     str += 2;
-                    buf[2] = '\0';
-                    buf[1] = str[-1];
                 } else {
                     buf[0] = str[0];
                     buf[1] = 0;
@@ -1741,9 +1741,6 @@ extern "C" int func_00184F2C(MsgWin *self, const char *str)
 
     return width;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/msg/msgman", func_00184F2C);
-#endif
 
 INCLUDE_RODATA("asm/nonmatchings/msg/msgman", D_002F72B8);
 
