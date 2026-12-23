@@ -357,15 +357,21 @@ extern "C" int func_001233F4(MagLifeBwn *arg0, int theMode, int arg2, int arg3)
 }
 
 
-// NON_MATCHING: 241/289 differ, 15 relocs differ (size 0x484, game 0x480), 102 edits
-#ifdef NON_MATCHING
 float vecDist(const float *, const float *);
 extern "C" int func_0017D298(SctLayer *, SctPathReq *);
 extern "C" int func_0017E0A8(SctLayer *, const float *, const float *, float);
 extern "C" double fabs(double);
-extern "C" int func_0012349C(MagLifeBwn *arg0, MagBwnVec4 *arg1)
+static inline float bwnAbs(float x)
 {
-    register MagLifeBwn *self PS2_REG("$16") = arg0;
+    return (float)fabs(x);
+}
+
+static inline int sctSearchPath(SctMap *map, SctPathReq *req)
+{
+    return func_0017D298(&map->m_layers[req->m_index], req);
+}
+extern "C" int func_0012349C(MagLifeBwn *self, MagBwnVec4 *arg1)
+{
     func_00215BB4(&arg1->x);
     if (self->m_no == 6) {
         func_00125A90(self);
@@ -381,16 +387,16 @@ extern "C" int func_0012349C(MagLifeBwn *arg0, MagBwnVec4 *arg1)
     SctCell **nowsct = (SctCell **)self->func_0011A64C();
     if (nowsct == 0) {
         ror_assert(D_002EB870, 0x152, "nowsct");
-    } else if (*nowsct == 0) {
+    }
+    if (nowsct != 0 && *nowsct == 0) {
         return -2;
     }
-
     SctPathReq req;
-    req.m_outPath = &self->m_search_path;
     req.m_startCells = nowsct;
     req.m_endCells = self->m_endCells;
+    req.m_outPath = &self->m_search_path;
     req.m_index = 0;
-    int ok = func_0017D298(&self->m_scene->getSctMap()->m_layers[req.m_index], &req);
+    int ok = sctSearchPath(self->m_scene->getSctMap(), &req);
     if (ok) {
         for (int i = 0; i < req.m_outPath->m_num; i++) {
         }
@@ -409,43 +415,45 @@ extern "C" int func_0012349C(MagLifeBwn *arg0, MagBwnVec4 *arg1)
         self->m_unkCA4 = 0;
     }
 
-    self->func_00119F88((DogVector *)&self->m_pathPoints[0]);
+    self->func_00119F88((DogVector *)self->m_pathPoints);
     for (int i = 1; i < self->m_search_path.m_num; i++) {
-        self->m_pathPoints[i].x = self->m_search_path.m_cells[i]->m_center[0];
-        self->m_pathPoints[i].y = self->m_search_path.m_cells[i]->m_center[1];
-        self->m_pathPoints[i].z = self->m_search_path.m_cells[i]->m_center[2];
+        float *dst = self->m_pathPoints[i];
+        dst[0] = self->m_search_path.m_cells[i]->m_center[0];
+        dst[1] = self->m_search_path.m_cells[i]->m_center[1];
+        dst[2] = self->m_search_path.m_cells[i]->m_center[2];
     }
 
     if (self->m_unkCA4 != 0) {
-        *(DogVector *)&self->m_pathPoints[self->m_search_path.m_num - 1] = *(DogVector *)arg1;
-        self->m_pathPoints[self->m_search_path.m_num - 1].w = 0.0f;
+        *(DogVector *)self->m_pathPoints[self->m_search_path.m_num - 1] = *(DogVector *)arg1;
+        self->m_pathPoints[self->m_search_path.m_num - 1][3] = 0.0f;
     } else {
         if (self->m_search_path.m_num >= 2) {
-            self->m_pathPoints[self->m_search_path.m_num].x =
-                2.0f * self->m_pathPoints[self->m_search_path.m_num - 1].x -
-                self->m_pathPoints[self->m_search_path.m_num - 2].x;
-            self->m_pathPoints[self->m_search_path.m_num].y =
-                2.0f * self->m_pathPoints[self->m_search_path.m_num - 1].y -
-                self->m_pathPoints[self->m_search_path.m_num - 2].y;
-            self->m_pathPoints[self->m_search_path.m_num].z =
-                2.0f * self->m_pathPoints[self->m_search_path.m_num - 1].z -
-                self->m_pathPoints[self->m_search_path.m_num - 2].z;
+            self->m_pathPoints[self->m_search_path.m_num][0] =
+                2.0f * self->m_pathPoints[self->m_search_path.m_num - 1][0] -
+                self->m_pathPoints[self->m_search_path.m_num - 2][0];
+            self->m_pathPoints[self->m_search_path.m_num][1] =
+                2.0f * self->m_pathPoints[self->m_search_path.m_num - 1][1] -
+                self->m_pathPoints[self->m_search_path.m_num - 2][1];
+            self->m_pathPoints[self->m_search_path.m_num][2] =
+                2.0f * self->m_pathPoints[self->m_search_path.m_num - 1][2] -
+                self->m_pathPoints[self->m_search_path.m_num - 2][2];
+            self->m_pathPoints[self->m_search_path.m_num][3] = 0.0f;
         } else {
             if (func_0017E0A8(&self->m_scene->getSctMap()->m_layers[0], &curPos.m_x, &arg1->x, 40.0f) != 0) {
-                *(DogVector *)&self->m_pathPoints[self->m_search_path.m_num] = *(DogVector *)arg1;
+                *(DogVector *)self->m_pathPoints[self->m_search_path.m_num] = *(DogVector *)arg1;
+                self->m_pathPoints[self->m_search_path.m_num][3] = 0.0f;
             } else {
                 return -100;
             }
         }
-        self->m_pathPoints[self->m_search_path.m_num].w = 0.0f;
         self->m_search_path.m_num++;
     }
 
     for (int i = 0; i < self->m_search_path.m_num - 1; i++) {
-        self->m_pathPoints[i].w = vecDist(&self->m_pathPoints[i].x, &self->m_pathPoints[i + 1].x);
+        self->m_pathPoints[i][3] = vecDist(&self->m_pathPoints[i][0], &self->m_pathPoints[i + 1][0]);
         float *rect = self->m_search_path.m_cells[i]->m_rect;
-        float dx = (float)fabs(rect[0] - rect[2]);
-        float dz = (float)fabs(rect[1] - rect[3]);
+        float dx = bwnAbs(rect[0] - rect[2]);
+        float dz = bwnAbs(rect[1] - rect[3]);
         self->m_unk890[i] = (dx < dz) ? dx : dz;
     }
 
@@ -454,9 +462,6 @@ extern "C" int func_0012349C(MagLifeBwn *arg0, MagBwnVec4 *arg1)
     self->m_unkCA8 = func_00124008(self, 0, 150.0f);
     return self->m_unkCA4 == 0;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/mag/maglifebwn", func_0012349C);
-#endif
 
 extern "C" int func_0012391C(MagLifeBwn *arg0, DogVector *arg1, const DogVector *arg2, float theSize)
 {
@@ -614,7 +619,7 @@ extern "C" int func_00124008(MagLifeBwn *arg0, int thePosIndex, float theDist)
             break;
         } else {
             unsigned int idx = (unsigned int)posidx >> 16;
-            float len = arg0->m_pathPoints[idx].w;
+            float len = arg0->m_pathPoints[idx][3];
             float rem = len * (float)(0x10000 - (posidx & 0xFFFF)) * (1.0f / 65536.0f);
             if (rem <= dist) {
                 dist -= rem;
@@ -647,7 +652,6 @@ static inline void scaleVec(DogVector &a, float k)
     a.m_w = 1.0f;
 }
 
-// NON_MATCHING: draft
 extern const short D_002EB980[4];
 extern const short D_002EB988[4][2];
 float vecLength(float *v);
@@ -679,9 +683,9 @@ extern "C" void func_00124150(MagLifeBwn *arg0)
     register int dirFrac PS2_REG("$5") = next & 0xFFFF;
     DogVector dir;
     if (dirFrac != 0) {
-        vecLerp(&dir.m_x, &arg0->m_pathPoints[dirIdx].x, &arg0->m_pathPoints[dirIdx + 1].x, (float)dirFrac * (1.0f / 65536.0f));
+        vecLerp(&dir.m_x, arg0->m_pathPoints[dirIdx], arg0->m_pathPoints[dirIdx + 1], (float)dirFrac * (1.0f / 65536.0f));
     } else {
-        dir = *(DogVector *)&arg0->m_pathPoints[dirIdx];
+        dir = *(DogVector *)arg0->m_pathPoints[dirIdx];
     }
     DogVector pos = arg0->m_actor->m_pos;
     subVec(dir, pos);
@@ -738,9 +742,9 @@ extern "C" void func_00124150(MagLifeBwn *arg0)
     int fromFrac = cur & 0xFFFF;
     DogVector from;
     if (fromFrac != 0) {
-        vecLerp(&from.m_x, &arg0->m_pathPoints[fromIdx].x, &arg0->m_pathPoints[fromIdx + 1].x, (float)fromFrac * (1.0f / 65536.0f));
+        vecLerp(&from.m_x, arg0->m_pathPoints[fromIdx], arg0->m_pathPoints[fromIdx + 1], (float)fromFrac * (1.0f / 65536.0f));
     } else {
-        from = *(DogVector *)&arg0->m_pathPoints[fromIdx];
+        from = *(DogVector *)arg0->m_pathPoints[fromIdx];
     }
         func_00215BB4(&from.m_x);
         subVec(from, pos);
@@ -748,9 +752,9 @@ extern "C" void func_00124150(MagLifeBwn *arg0)
     register int toFrac PS2_REG("$5") = arg0->m_unkCA8 & 0xFFFF;
     DogVector to;
     if (toFrac != 0) {
-        vecLerp(&to.m_x, &arg0->m_pathPoints[toIdx].x, &arg0->m_pathPoints[toIdx + 1].x, (float)toFrac * (1.0f / 65536.0f));
+        vecLerp(&to.m_x, arg0->m_pathPoints[toIdx], arg0->m_pathPoints[toIdx + 1], (float)toFrac * (1.0f / 65536.0f));
     } else {
-        to = *(DogVector *)&arg0->m_pathPoints[toIdx];
+        to = *(DogVector *)arg0->m_pathPoints[toIdx];
     }
         func_00215BB4(&to.m_x);
         subVec(to, pos);
@@ -1041,10 +1045,10 @@ extern "C" void func_00125014(MagLifeBwn *arg0)
     unsigned int idx = val >> 16;
     int frac = val & 0xFFFF;
     if (frac != 0) {
-        vecLerp(&pos.m_x, &arg0->m_pathPoints[idx].x, &arg0->m_pathPoints[idx + 1].x,
+        vecLerp(&pos.m_x, arg0->m_pathPoints[idx], arg0->m_pathPoints[idx + 1],
                 (float)frac * (1.0f / 65536.0f));
     } else {
-        pos = *(DogVector *)&arg0->m_pathPoints[idx];
+        pos = *(DogVector *)arg0->m_pathPoints[idx];
     }
 
     DogVector actorPos = arg0->m_actor->m_pos;

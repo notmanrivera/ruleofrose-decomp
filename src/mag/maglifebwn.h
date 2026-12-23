@@ -63,7 +63,7 @@ class MagLifeBwn : public MagLifeControlChara {
 public:
     int m_nextMode[4];                  // +0x080..+0x08F (zeroed as u_long128 in ctor)
     MagBwnVec4 m_targetPos;             // +0x090..+0x09F
-    MagBwnVec4 m_pathPoints[0x7F];      // +0x0A0..+0x88F
+    float m_pathPoints[0x7F][4];     // +0x0A0..+0x88F
     float m_unk890[0x7F];               // +0x890..+0xA8B
     SctCell *m_endCells[4];             // +0xA8C..+0xA9B
     SctCellPath m_search_path;          // +0xA9C..+0xC9B (an assert names it)

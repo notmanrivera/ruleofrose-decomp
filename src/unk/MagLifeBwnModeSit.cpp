@@ -54,7 +54,7 @@ extern "C" void __10MagLifeBwn(MagLifeBwn *arg0)
     MagBwnVec4 *v0 = &arg0->m_targetPos;
     v0->x = v0->y = v0->z = 0.0f;
     v0->w = 1.0f;
-    MagBwnVec4 *arr = arg0->m_pathPoints;
+    MagBwnVec4 *arr = (MagBwnVec4 *)arg0->m_pathPoints;
     int i = 0x7E;
     do {
         i--;
