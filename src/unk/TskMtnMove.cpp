@@ -431,8 +431,6 @@ INCLUDE_RODATA("asm/nonmatchings/unk/TskMtnMove", D_002FDA68);
 
 INCLUDE_RODATA("asm/nonmatchings/unk/TskMtnMove", D_002FDA70);
 
-// NON_MATCHING: 20/264 differ, 22 edits
-#ifdef NON_MATCHING
 #include "unk/TskMsgMan.h"
 #include "game/gamsnd.h"
 struct GamStatOut;
@@ -446,7 +444,7 @@ extern "C" int func_001E9614(TskMtnMove2 *self)
     GamStatOut sp40;
     DogVector sp60;
     sceVu0FMATRIX mat;
-    register int hit PS2_REG("$22") = 0;
+    int hit = 0;
 
     MagScene *scene = D_006E9840.getScene();
     sp60.m_y = 0.0f;
@@ -493,10 +491,16 @@ extern "C" int func_001E9614(TskMtnMove2 *self)
                 sp10[1].f[0] = x + rx;
                 sp10[1].f[1] = 0.0f;
                 sp10[1].f[2] = z + rz;
+                if (rx < 0.0f) {
+                    // compiled out; only this later use of rx shows, in the register it shares with rz
+                }
 
-                if ((func_001D5A0C(&D_007812C0, (const u_long128 *)sp10, self->m_oid, 0, 1, &sp40) != 0
-                     && (((ACHRstat *)self->m_obj)->m_flg & 0x40))
-                    || func_001D8B5C((ObjStat *)self->m_obj, sp10[1].f) == 0) {
+                if (func_001D5A0C(&D_007812C0, (const u_long128 *)sp10, self->m_oid, 0, 1, &sp40) != 0
+                    && (((ACHRstat *)self->m_obj)->m_flg & 0x40)) {
+                    hit = 1;
+                    sceVu0ApplyMatrix(&sp60.m_x, mat, &sp60.m_x);
+                    self->m_actor->func_0010A038(sp60, self->m_unk30.m_y, sp30);
+                } else if (func_001D8B5C((ObjStat *)self->m_obj, sp10[1].f) == 0) {
                     hit = 1;
                     sceVu0ApplyMatrix(&sp60.m_x, mat, &sp60.m_x);
                     self->m_actor->func_0010A038(sp60, self->m_unk30.m_y, sp30);
@@ -520,9 +524,6 @@ extern "C" int func_001E9614(TskMtnMove2 *self)
     self->m_unk60 = self->m_unk5C;
     return 0;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/unk/TskMtnMove", func_001E9614);
-#endif
 
 INCLUDE_RODATA("asm/nonmatchings/unk/TskMtnMove", D_002FDA88);
 INCLUDE_RODATA("asm/nonmatchings/unk/TskMtnMove", D_002FDA98);
