@@ -3660,68 +3660,59 @@ extern "C" int func_001F3D90()
 }
 
 
-// NON_MATCHING: 109/188 differ, 15 relocs differ, 29 edits
+// NON_MATCHING: 2/188 differ, 2 edits (lhu a1 / lui a0 order in case 150)
 #ifdef NON_MATCHING
-extern "C" int actorEvent3d(int, int, int, int, int) asm("func_001E4EBC");
-extern "C" int sceneEvent3d(int, int, int *, int) asm("func_0013F280");
-extern "C" int sceneBusy3d(int, int) asm("isWindowOpen__8MagScenei");
-extern "C" int fade3d(int, int) asm("func_00190E98");
-extern "C" int flags3d(int, int, int, int) asm("func_001357B0");
-extern "C" int func_001F3D98(TskFrameFunc *arg0) {
+extern "C" void func_001357B0(MagScene *, int, int);
+extern "C" int func_00190E98(S2dCineSco *, int);
+extern "C" int func_001F3D98(TskFrameFunc *arg0)
+{
     int data[16];
-    int sceneOff = offsetof(MagSystem, m_scene);
-    int actorOff = offsetof(GamMan, m_snd);
-    int fadeOff = offsetof(MagSystem, m_scene) + offsetof(MagScene, m_cineSco);
-    switch(arg0->m_step) {
+    switch (arg0->m_step) {
     case 100:
-        memset(data, 0, 0x40);
-        actorEvent3d((int)&D_007812C0 + actorOff, 17, 0, 0, 0);
+        memset(data, 0, sizeof(data));
+        func_001E4EBC(D_007812C0.getGamSnd(), 17, 0, 0, 0);
         data[0] = arg0->m_param.us[0];
         data[1] = 1;
-        arg0->m_param.i[2] = sceneEvent3d((int)&D_006E9840 + sceneOff, 17, data, 1);
+        arg0->m_param.i[2] = D_006E9840.getScene()->func_0013F280(17, data, 1);
         arg0->m_step = 101;
         break;
     case 101:
-        if(sceneBusy3d((int)&D_006E9840 + sceneOff, arg0->m_param.i[2]) != 0) return 0;
+        if (D_006E9840.getScene()->isWindowOpen(arg0->m_param.i[2]) != 0) {
+            break;
+        }
     case 150:
         func_001C7E40(&D_007812C0, arg0->m_param.us[0], 0);
+    case 300:
         return 1;
     case 200:
-        memset(data, 0, 0x40);
-        actorEvent3d((int)&D_007812C0 + actorOff, 17, 0, 0, 0);
+        memset(data, 0, sizeof(data));
+        func_001E4EBC(D_007812C0.getGamSnd(), 17, 0, 0, 0);
         data[0] = arg0->m_param.us[0];
-        arg0->m_param.i[2] = sceneEvent3d((int)&D_006E9840 + sceneOff, 19, data, 1);
+        arg0->m_param.i[2] = D_006E9840.getScene()->func_0013F280(19, data, 1);
         arg0->m_step = 201;
         break;
-    case 201: {
-        int base = (int)&D_006E9840;
-        int scene = base + sceneOff;
-        if(sceneBusy3d(scene, arg0->m_param.i[2]) == 0) {
-            fade3d(base + fadeOff, 0);
-            ScrMan *owner = &D_007A4440;
-            int *flags = (int *)(owner->m_varBufB + 4);
-            *flags |= 0x10000000;
-            flags3d(scene, 0x10000, 0, 0x10000000);
-            owner->m_flags |= 1;
+    case 201:
+        if (D_006E9840.getScene()->isWindowOpen(arg0->m_param.i[2]) == 0) {
+            func_00190E98(&D_006E9840.getScene()->m_cineSco, 0);
+            reinterpret_cast<ScrVarBufB *>(D_007A4440.m_varBufB)->setFlag(0x3C);
+            func_001357B0(D_006E9840.getScene(), 0x10000, 0);
+            D_007A4440.m_flags |= 1;
             arg0->m_step = 202;
         }
         break;
-    }
-    case 202: {
-        int r = D_007812C0.func_001D1A48();
-        if(r) { arg0->m_step = 203; return 0; }
-        return r;
-    }
+    case 202:
+        if (D_007812C0.func_001D1A48() == 0) {
+            return 0;
+        }
+        arg0->m_step = 203;
+        break;
     case 203:
-        if(!D_007812C0.func_001D1A48()) {
-            ScrMan *owner = &D_007A4440;
-            owner->m_flags &= ~1;
+        if (D_007812C0.func_001D1A48() == 0) {
+            D_007A4440.m_flags &= ~1;
             func_001C7E40(&D_007812C0, arg0->m_param.us[0], 0);
             return 1;
         }
         break;
-    case 300:
-        return 1;
     }
     return 0;
 }

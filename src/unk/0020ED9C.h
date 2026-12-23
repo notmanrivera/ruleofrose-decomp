@@ -355,6 +355,7 @@ struct ScrVarBufB {
 
     // As MagGameFlags::chkFlag (game/gamflags.h).
     bool chkFlag(int n) const { return (m_words[n >> 5] & (1 << (n & 31))) != 0; }
+    void setFlag(int n) { m_words[n >> 5] |= 1 << (n & 31); }
     void clrFlag(int n) { m_words[n >> 5] &= ~(1 << (n & 31)); }
 };
 
