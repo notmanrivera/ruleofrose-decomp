@@ -46,6 +46,7 @@ extern "C" int func_00184710(MsgWin *arg0, char *arg1);
 extern "C" char *func_001847BC(MsgWin *arg0, int theId) ASM_NOTHROW;
 extern "C" int func_00186DF4(MsgWin *self, const char *arg1, int *arg2, int arg3);
 extern "C" int func_00184820(MsgWin *arg0, signed char arg1);
+extern "C" int func_00184874(MsgWin *arg0, signed char arg1);
 extern "C" void func_00185268(MsgWin *self, int arg1);
 extern "C" void func_00185348(MsgWin *self);
 extern "C" void func_001853CC(MsgWin *arg0, int arg1);
@@ -1524,7 +1525,6 @@ INCLUDE_ASM("asm/nonmatchings/msg/msgman", func_00184874);
 #endif
 
 // NON_MATCHING: 57/115 differ, 2 relocs differ (size 0x1CC, game 0x1D0), 25 edits
-#ifdef NON_MATCHING
 
 extern const char D_002F72B8[];
 extern const char D_002F72C0[];
@@ -1555,16 +1555,15 @@ extern "C" void func_001848C4(MsgWin *self, const char *str, int *outLen)
 
     self->m_system->func_001189BC(self->m_no, self->m_unk38, self->m_unk3C, (int)buf, self->m_unk90);
     int w = func_0013555C(&self->m_system->m_scene, self->m_no, buf);
-    if (buf[0] == k0[0] && buf[1] == k0[1]) {
+    const char *k2 = D_002F72B8;
+    const char *k3 = D_002F72C0;
+    if (buf[0] == k2[0] && buf[1] == k2[1]) {
         w = 0x11;
-    } else if (buf[0] == k1[0] && buf[1] == k1[1]) {
+    } else if (buf[0] == k3[0] && buf[1] == k3[1]) {
         w = 8;
     }
     self->m_unk38 += w;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/msg/msgman", func_001848C4);
-#endif
 
 extern "C" int func_00184A94(MsgWin *self)
 {
