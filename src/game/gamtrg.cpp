@@ -2413,8 +2413,6 @@ extern "C" void func_001DD5E8(GamTrgMan *arg0, GamTrgElem *arg1, int arg2, int a
     }
 }
 
-// NON_MATCHING: 165/166 differ (size 0x298, game 0x2EC), 266 edits
-#ifdef NON_MATCHING
 extern "C" void func_001DD7BC(GamTrgMan *arg0, int arg1)
 {
     // Frees the triggers of the first list, then the ftb entries, by kind
@@ -2423,13 +2421,15 @@ extern "C" void func_001DD7BC(GamTrgMan *arg0, int arg1)
     // second list.
     GamList<GamTrgElem>::iterator it;
     GamList<GamTrgElem>::iterator last;
-    GamList<GamTrgFtb>::iterator ftb;
-    GamList<GamTrgFtb>::iterator ftbLast;
 
     it = arg0->m_list0.begin();
     last = arg0->m_list0.end();
     while (it != last) {
         switch (arg1) {
+        case 0:
+        case 1:
+        default:
+            break;
         case 2:
             if (((unsigned int)(*it).m_id >> 30) == 1) {
                 ++it;
@@ -2445,10 +2445,16 @@ extern "C" void func_001DD7BC(GamTrgMan *arg0, int arg1)
         }
         it = arg0->m_list0.erase(it);
     }
+    GamList<GamTrgFtb>::iterator ftb;
+    GamList<GamTrgFtb>::iterator ftbLast;
     ftb = arg0->m_ftbPool->begin();
     ftbLast = arg0->m_ftbPool->end();
     while (ftb != ftbLast) {
         switch (arg1) {
+        case 0:
+        case 1:
+        default:
+            break;
         case 2:
             if (((unsigned int)(*ftb).m_data.m_key >> 30) == 1) {
                 ++ftb;
@@ -2465,9 +2471,6 @@ extern "C" void func_001DD7BC(GamTrgMan *arg0, int arg1)
         ftb = arg0->m_ftbPool->erase(ftb);
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/gamtrg", func_001DD7BC);
-#endif
 
 extern "C" void func_001DDAA8(GamTrgMan *arg0)
 {
@@ -2789,43 +2792,33 @@ extern "C" void func_001DEC14(GamTrgMan *arg0)
     }
 }
 
-// NON_MATCHING: 42/68 differ (size 0x110, game 0x108), 23 edits
-#ifdef NON_MATCHING
-extern "C" int Xii_func_00118FEC__9MagSystem(void *) asm("func_00118FEC__9MagSystem");
 extern "C" int func_001DED70(GamTrgMan *arg0, GamList<GamTrgElem>::iterator arg1, unsigned int *arg2)
 {
     if (!D_007812C0.chkSysFlg(4)) {
         return 0;
     }
-    char *ms = (char *)&D_006E9840;
-    if ((unsigned int)(Xii_func_00118FEC__9MagSystem(ms) - 5) >= 3U) {
+    MagSystem *ms = &D_006E9840;
+    int mode = ms->func_00118FEC();
+    if (mode < 5 || mode > 7) {
         return 0;
     }
     if (func_001E7D7C(&D_007A3D80, D_007812C0.m_itemUseTaskID) != 0) {
         return 0;
     }
-    BedPad *pad = ((MagSystem *)ms)->m_pad_ref[0].m_pad;
-    if ((pad->m_trigger ^ 0x4000) != 0) {
+    BedPad *pad = ms->m_pad_ref[0].m_pad;
+    bool only = pad->m_trigger == 1 << BEDPAD_BIT_CROSS;
+    if (!only) {
         return 0;
     }
-    if (pad->m_press >> 15) {
-        return 0;
-    }
-    if ((pad->m_press >> 12) & 1) {
-        return 0;
-    }
-    if ((pad->m_press >> 13) & 1) {
-        return 0;
-    }
-    if ((pad->m_press >> 3) & 1) {
-        return 0;
+    if (((pad->m_press >> BEDPAD_BIT_SQUARE) & 1) || ((pad->m_press >> BEDPAD_BIT_TRIANGLE) & 1) ||
+        ((pad->m_press >> BEDPAD_BIT_CIRCLE) & 1) || ((pad->m_press >> BEDPAD_BIT_START) & 1)) {
+        goto none;
     }
     *arg2 |= 0x10;
     return 1;
+none:
+    return 0;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/gamtrg", func_001DED70);
-#endif
 
 INCLUDE_RODATA("asm/nonmatchings/game/gamtrg", D_002FD640);
 
