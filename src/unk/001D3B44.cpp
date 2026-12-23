@@ -10,10 +10,16 @@
 #include "sdk/math.h"
 #include "sdk/string.h"
 #include "unk/001D3B44.h"
+#include "unk/001D1BEC.h"
+#include "mag/magscene.h"
 extern "C" ObjStat *func_001D2D00(GamMan *, unsigned int) ASM_NOTHROW;
 extern "C" int func_001330F4(MagScene *, int) ASM_NOTHROW;
 extern "C" void func_001C7D04(GamMan *, int) ASM_NOTHROW;
 extern "C" void func_001C65E8(GamMan *, int);
+extern "C" void func_001357B0(MagScene *, int, int);
+extern "C" void func_001C5D08(GamMan *, int);
+extern "C" void func_001D4370(GamMan *, int);
+extern "C" int func_001D83D0(GamMan *, int, int, int);
 extern "C" void func_00211BE4(ScrMan *, unsigned int, int, int, int);
 extern "C" void func_001F184C(TskFrameFunc *, int, void *, int) ASM_NOTHROW;
 struct GamSndMan;
@@ -129,7 +135,145 @@ extern "C" int func_001D1D5C(GamMan *, unsigned int, int, void *) ASM_NOTHROW;
 
 
 
-INCLUDE_ASM("asm/nonmatchings/unk/001D3B44", func_001D3B44);
+static inline GamSysWork *varWork(ScrMan &theScr)
+{
+    return reinterpret_cast<GamSysWork *>(theScr.m_varBufA);
+}
+
+static inline ScrVarBufB *varFlags(ScrMan &theScr)
+{
+    return reinterpret_cast<ScrVarBufB *>(theScr.m_varBufB);
+}
+
+// Uses the item the script put in m_unk44 when the request in m_unk54 is 3.
+extern "C" void func_001D3B44(GamMan *self)
+{
+    unsigned short uid = varWork(D_007A4440)->m_unk44;
+    int noFlag = !varFlags(D_007A4440)->chkFlag(0x3A);
+
+    switch (varWork(D_007A4440)->m_unk54) {
+    case 0:
+    case 1:
+    case 2:
+        break;
+    case 3:
+        if (self->m_unk22A84 != -1) {
+            break;
+        }
+        self->m_sysFlg |= 0x2000;
+        if (!varFlags(D_007A4440)->chkFlag(0x3D)) {
+            self->setSysFlg2(0x80000);
+        }
+        switch (uid) {
+        case 0xAD0:
+        case 0xAD1:
+        case 0xAD2:
+            if ((func_001C6C38(self) == 0 && uid == 0xAD0) || (func_001C6C38(self) == 1 && uid == 0xAD2) ||
+                (func_001C6C38(self) == 2 && uid == 0xAD1)) {
+                if (func_001C97F0(self)) {
+                    D_007812C0.m_sysFlg |= 0x400;
+                    func_001357B0(D_006E9840.getScene(), 0x10001, 0);
+                    func_001C5D08(self, 0);
+                    unsigned int flg = self->m_sysFlg2;
+                    self->m_unk22A84 = 1;
+                    self->m_sysFlg2 = flg & ~0x80000;
+                    return;
+                }
+            } else {
+                self->setSysFlg2(0x40000);
+            }
+            break;
+        case 0xA17:
+        case 0xA18:
+        case 0xA19:
+        case 0xA1B:
+        case 0xA1C:
+        case 0xA1D:
+        case 0xA1E:
+        case 0xA1F:
+        case 0xA20:
+        case 0xA21:
+        case 0xAB6:
+        case 0xACC:
+        case 0xACD:
+        case 0xACE:
+            if (!varFlags(D_007A4440)->chkFlag(0x3D)) {
+                D_007812C0.m_sysFlg |= 0x400;
+                int msg = func_001D83D0(self, 2, uid, 0);
+                func_001357B0(D_006E9840.getScene(), msg, 0);
+                func_001C5D08(self, 0);
+                unsigned int flg = self->m_sysFlg2;
+                self->m_unk22A84 = 2;
+                self->m_sysFlg2 = flg & ~0x80000;
+                return;
+            }
+            break;
+        default: {
+            GamDynPool<ACHRstat *> chrs(0x10);
+            GamDynPool<ACHRstat *>::iterator chr;
+            GamDynPool<ACHRstat *>::iterator chrEnd;
+            GamDynPool<ObjStat *> objs(0x20);
+            GamDynPool<ObjStat *>::iterator obj;
+            GamDynPool<ObjStat *>::iterator objEnd;
+            func_001D2FF0(self, reinterpret_cast<GamVec3 *>(self->m_pcPos), &chrs, -1, 0, 0, 150.0f);
+            chr = chrs.begin();
+            chrEnd = chrs.end();
+            while (chr != chrEnd) {
+                ++chr;
+            }
+            func_001D35AC(self, reinterpret_cast<GamVec3 *>(self->m_pcPos), &objs, -1, 0, 0, 150.0f);
+            obj = objs.begin();
+            objEnd = objs.end();
+            while (obj != objEnd) {
+                ++obj;
+            }
+            break;
+        }
+        }
+        break;
+    case 4:
+    case 5:
+    case 6:
+    case 7:
+    case 8:
+    case 9:
+    case 10:
+        break;
+    }
+
+    unsigned int b = self->m_callBackEhon[0];
+    unsigned int a = self->m_callBackEhon[1];
+    if (b != 0 && a != 0 && varWork(D_007A4440)->m_unk190 == varWork(D_007A4440)->m_unk194 &&
+        !self->chkSysFlg(0x8000)) {
+        func_00211BE4(&D_007A4440, b, a, 0, 0x40);
+        func_001C65E8(&D_007812C0, 0x8000);
+    } else {
+        b = self->m_callBackMenu[0];
+        a = self->m_callBackMenu[1];
+        if (b != 0 && a != 0 && !self->chkSysFlg(0x8000)) {
+            func_00211BE4(&D_007A4440, b, a, 0, 0x40);
+            func_001C65E8(&D_007812C0, 0x8000);
+        }
+    }
+
+    self->m_sysFlg |= 2;
+    if (varWork(D_007A4440)->m_evtKind == 0x13) {
+        self->setSysFlg2(0x80);
+        varWork(D_007A4440)->m_evtKind = -1;
+    }
+    varFlags(D_007A4440)->clrFlag(0x3C);
+    varFlags(D_007A4440)->clrFlag(0x3D);
+
+    int prio = D_007A3D80.m_base.m_prio + 1;
+    TskFrameFunc *task = static_cast<TskFrameFunc *>(::operator new(sizeof(TskFrameFunc)));
+    func_001F184C(task, 9, 0, 0);
+    func_001E71FC(&D_007A3D80, 1, prio, 1, 0, task, 0, 0, 1);
+    func_001D4370(self, noFlag && !self->chkSysFlg2(0x80000));
+    if (self->m_sysFlg & 4) {
+        func_001C65E8(self, 0x100);
+    }
+    self->m_unk22A84 = -1;
+}
 
 extern "C" void func_001D4370(GamMan *arg0, int arg1)
 {
