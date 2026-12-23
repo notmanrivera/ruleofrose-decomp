@@ -2092,6 +2092,29 @@ block_22:
 INCLUDE_ASM("asm/nonmatchings/unk/TskMsgMan", func_001EF184);
 #endif
 
+INCLUDE_RODATA("asm/nonmatchings/unk/TskMsgMan", D_002FDF10);
+INCLUDE_RODATA("asm/nonmatchings/unk/TskMsgMan", D_002FDF28);
+INCLUDE_RODATA("asm/nonmatchings/unk/TskMsgMan", D_002FDF40);
+INCLUDE_RODATA("asm/nonmatchings/unk/TskMsgMan", D_002FDF58);
+INCLUDE_RODATA("asm/nonmatchings/unk/TskMsgMan", D_002FDF70);
+INCLUDE_RODATA("asm/nonmatchings/unk/TskMsgMan", D_002FDF80);
+INCLUDE_RODATA("asm/nonmatchings/unk/TskMsgMan", D_002FDF90);
+INCLUDE_RODATA("asm/nonmatchings/unk/TskMsgMan", D_002FDFB0);
+INCLUDE_RODATA("asm/nonmatchings/unk/TskMsgMan", D_002FDFB8);
+INCLUDE_RODATA("asm/nonmatchings/unk/TskMsgMan", D_002FDFD8);
+INCLUDE_RODATA("asm/nonmatchings/unk/TskMsgMan", D_002FDFE0);
+INCLUDE_RODATA("asm/nonmatchings/unk/TskMsgMan", D_002FDFF0);
+INCLUDE_RODATA("asm/nonmatchings/unk/TskMsgMan", D_002FDFF8);
+INCLUDE_RODATA("asm/nonmatchings/unk/TskMsgMan", D_002FE000);
+
+// Angle kept in -pi..pi.
+static inline float wrapPi(float a)
+{
+    if (a < -3.14159265358979323846) a += 6.28318530717958647692;
+    if (a > 3.14159265358979323846) a -= 6.28318530717958647692;
+    return a;
+}
+
 TskAvoidMove::~TskAvoidMove()
 {
 }
@@ -2109,86 +2132,54 @@ void TskAvoidMove::term()
     }
 }
 
-// NON_MATCHING: 197/254 differ, 50 relocs differ (size 0x3F8, game 0x3F0), 96 edits
-#ifdef NON_MATCHING
-extern "C" int queryF498(int, float *, unsigned int, int, int, void *) asm("func_001D5A0C");
-struct HitF498 { char pad[16]; int flag; } ALIGNED(16);
-extern const double cF498_2FE008 asm("D_002FE008");
-extern const double cF498_2FE010 asm("D_002FE010");
-extern const double cF498_2FE018 asm("D_002FE018");
-extern const double cF498_2FE020 asm("D_002FE020");
-extern const double cF498_2FE028 asm("D_002FE028");
-extern const double cF498_2FE030 asm("D_002FE030");
-extern const double cF498_2FE038 asm("D_002FE038");
-extern const double cF498_2FE040 asm("D_002FE040");
-extern const double cF498_2FE048 asm("D_002FE048");
-extern const double cF498_2FE050 asm("D_002FE050");
-extern const double cF498_2FE058 asm("D_002FE058");
 extern "C" int func_001EF498(TskAvoidMove *arg0) {
     float next[4] ALIGNED(16);
-    float probeData[4] ALIGNED(16);
-    register float *probe PS2_REG("$20") = probeData;
-    HitF498 hit;
-    register float *pos PS2_REG("$18") = &arg0->m_pos.f[0];
-    register float *offset PS2_REG("$21") = &arg0->m_probe.f[0];
-    hit.flag = 0;
-    func_001D890C(arg0->m_obj, (float *)pos);
-    sceVu0AddVector((float *)next, (float *)pos, (const float *)&arg0->m_vel.f[0]);
-    sceVu0AddVector((float *)probe, (float *)pos, (const float *)offset);
-    if (!func_001D8B5C(arg0->m_obj, (float *)probe)) {
-        register int i PS2_REG("$19") = 0;
-        float angle = arg0->m_yaw + cF498_2FE008;
-        float a, x;
-        goto checkFirst;
-        do {
-            ++i;
-            x = sinf(angle) * arg0->m_speed;
-            arg0->m_probe.f[1] = 0.0f;
-            arg0->m_probe.f[0] = x * 1.25f;
-            arg0->m_probe.f[2] = cosf(angle) * arg0->m_speed * 1.25f;
-            sceVu0AddVector((float *)probe, (float *)pos, (const float *)offset);
-            a = angle + cF498_2FE010;
-            if (a < cF498_2FE018) a += cF498_2FE020;
-            angle = a;
-            if (a > cF498_2FE028) angle = a - cF498_2FE030;
-checkFirst:
+    float probe[4] ALIGNED(16);
+    GamStatOut hit;
+    hit.m_oid = 0;
+    func_001D890C(arg0->m_obj, arg0->m_pos.f);
+    sceVu0AddVector(next, arg0->m_pos.f, arg0->m_vel.f);
+    sceVu0AddVector(probe, arg0->m_pos.f, arg0->m_probe.f);
+    if (!func_001D8B5C(arg0->m_obj, probe)) {
+        int i = 0;
+        float angle = arg0->m_yaw + 3.14159265358979323846 / 4;
+        for (;;) {
             if (i < 16) {
-                if (func_001D8B5C(arg0->m_obj, (float *)probe)) goto found;
+                if (func_001D8B5C(arg0->m_obj, probe)) goto done;
             } else break;
-        } while (1);
-        i = 0;
-        arg0->m_speed = func_001D4A3C(&D_007812C0, arg0->m_oid, 0);
-        while (i < 16 && !func_001D8B5C(arg0->m_obj, (float *)probe)) {
-            ++i;
-            x = sinf(angle) * arg0->m_speed;
+            i++;
+            arg0->m_probe.f[0] = sinf(angle) * arg0->m_speed * 1.25f;
             arg0->m_probe.f[1] = 0.0f;
-            arg0->m_probe.f[0] = x * 1.25f;
             arg0->m_probe.f[2] = cosf(angle) * arg0->m_speed * 1.25f;
-            sceVu0AddVector((float *)probe, &arg0->m_pos.f[0], (const float *)&arg0->m_probe.f[0]);
-            a = angle + cF498_2FE038;
-            if (a < cF498_2FE040) a += cF498_2FE048;
-            angle = a;
-            if (a > cF498_2FE050) angle = a - cF498_2FE058;
+            sceVu0AddVector(probe, arg0->m_pos.f, arg0->m_probe.f);
+            angle = wrapPi(angle + 3.14159265358979323846 / 4);
+        }
+        arg0->m_speed = func_001D4A3C(&D_007812C0, arg0->m_oid, 0);
+        i = 0;
+        while (i < 16) {
+            if (func_001D8B5C(arg0->m_obj, probe)) break;
+            i++;
+            arg0->m_probe.f[0] = sinf(angle) * arg0->m_speed * 1.25f;
+            arg0->m_probe.f[1] = 0.0f;
+            arg0->m_probe.f[2] = cosf(angle) * arg0->m_speed * 1.25f;
+            sceVu0AddVector(probe, arg0->m_pos.f, arg0->m_probe.f);
+            angle = wrapPi(angle + 3.14159265358979323846 / 4);
         }
         arg0->m_step = arg0->m_stepNum + 1;
-found:
-        x = sinf(angle);
+done:
+        arg0->m_vel.f[0] = sinf(angle) * arg0->m_speed;
         arg0->m_vel.f[1] = 0.0f;
-        arg0->m_vel.f[0] = x * arg0->m_speed;
         arg0->m_vel.f[2] = cosf(angle) * arg0->m_speed;
         if (i >= 16) return 1;
         arg0->m_yaw = angle;
     } else {
-        func_001D89C4(arg0->m_obj, (float *)next);
-        if (arg0->m_stepNum < arg0->m_step++) {
-            if (!queryF498((int)&D_007812C0, next, arg0->m_oid, 0, 0, &hit)) return 1;
+        func_001D89C4(arg0->m_obj, next);
+        if (arg0->m_step++ > arg0->m_stepNum) {
+            if (!func_001D5A0C(&D_007812C0, next, arg0->m_oid, 0, 0, &hit)) return 1;
         }
     }
-    return arg0->m_timeLimit < arg0->m_time++;
+    return arg0->m_time++ > arg0->m_timeLimit;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/unk/TskMsgMan", func_001EF498);
-#endif
 
 // NON_MATCHING: 78/82 differ, 8 relocs differ (size 0x148, game 0x144), 44 edits
 #ifdef NON_MATCHING
@@ -2261,41 +2252,7 @@ extern "C" int func_001EFAA8()
 }
 
 
-INCLUDE_RODATA("asm/nonmatchings/unk/TskMsgMan", D_002FDF10);
-INCLUDE_RODATA("asm/nonmatchings/unk/TskMsgMan", D_002FDF28);
-INCLUDE_RODATA("asm/nonmatchings/unk/TskMsgMan", D_002FDF40);
-INCLUDE_RODATA("asm/nonmatchings/unk/TskMsgMan", D_002FDF58);
-INCLUDE_RODATA("asm/nonmatchings/unk/TskMsgMan", D_002FDF70);
-INCLUDE_RODATA("asm/nonmatchings/unk/TskMsgMan", D_002FDF80);
-INCLUDE_RODATA("asm/nonmatchings/unk/TskMsgMan", D_002FDF90);
-INCLUDE_RODATA("asm/nonmatchings/unk/TskMsgMan", D_002FDFB0);
-INCLUDE_RODATA("asm/nonmatchings/unk/TskMsgMan", D_002FDFB8);
-INCLUDE_RODATA("asm/nonmatchings/unk/TskMsgMan", D_002FDFD8);
-INCLUDE_RODATA("asm/nonmatchings/unk/TskMsgMan", D_002FDFE0);
-INCLUDE_RODATA("asm/nonmatchings/unk/TskMsgMan", D_002FDFF0);
-INCLUDE_RODATA("asm/nonmatchings/unk/TskMsgMan", D_002FDFF8);
-INCLUDE_RODATA("asm/nonmatchings/unk/TskMsgMan", D_002FE000);
-INCLUDE_RODATA("asm/nonmatchings/unk/TskMsgMan", D_002FE008);
-INCLUDE_RODATA("asm/nonmatchings/unk/TskMsgMan", D_002FE010);
-INCLUDE_RODATA("asm/nonmatchings/unk/TskMsgMan", D_002FE018);
-INCLUDE_RODATA("asm/nonmatchings/unk/TskMsgMan", D_002FE020);
-INCLUDE_RODATA("asm/nonmatchings/unk/TskMsgMan", D_002FE028);
-INCLUDE_RODATA("asm/nonmatchings/unk/TskMsgMan", D_002FE030);
-INCLUDE_RODATA("asm/nonmatchings/unk/TskMsgMan", D_002FE038);
-INCLUDE_RODATA("asm/nonmatchings/unk/TskMsgMan", D_002FE040);
-INCLUDE_RODATA("asm/nonmatchings/unk/TskMsgMan", D_002FE048);
-INCLUDE_RODATA("asm/nonmatchings/unk/TskMsgMan", D_002FE050);
-INCLUDE_RODATA("asm/nonmatchings/unk/TskMsgMan", D_002FE058);
-
 extern const char D_002FDFE0[];           // "Spine" (func_001EF184 is its first user)
-
-// Angle kept in -pi..pi.
-static inline float wrapPi(float a)
-{
-    if (a < -3.14159265358979323846) a += 6.28318530717958647692;
-    if (a > 3.14159265358979323846) a -= 6.28318530717958647692;
-    return a;
-}
 
 extern "C" int func_001EFAB0()
 {
