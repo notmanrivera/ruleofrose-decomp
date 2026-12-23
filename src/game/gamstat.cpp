@@ -222,8 +222,6 @@ extern "C" void func_001D5EC4(GamMan *arg0, int arg1)
     }
 }
 
-// NON_MATCHING: 443/522 differ, 239 edits (exact size 0x828, stack -0x110; arg1/start vs fp spill swap)
-#ifdef NON_MATCHING
 extern "C" int func_001D6078(GamMan *arg0, void *theBuf)
 {
     unsigned char *p = (unsigned char *)theBuf;
@@ -247,14 +245,23 @@ extern "C" int func_001D6078(GamMan *arg0, void *theBuf)
     func_0021838C(((GamSaveHeader *)p)->m_ver, D_002D9E18, 8);
     ((GamSaveHeader *)p)->m_unk28 = 0x10;
 
-    if (arg0->chkSysFlg2(0x20000000)) {
+    if (arg0->m_sysFlg2 & 0x20000000) {
         D_007B2060->m_unk00 |= 0x8000;
     }
 
     p += 0x40;
-    ((GamSysWork *)D_007A4440.m_varBufA)->m_chapter = arg0->m_chapter;
-    ((GamSysWork *)D_007A4440.m_varBufA)->m_unkC4 = arg0->m_mapNo;
-    ((GamSysWork *)D_007A4440.m_varBufA)->m_unkC8 = arg0->m_unk21F80;
+    {
+        int v = arg0->m_chapter;
+        ((GamSysWork *)D_007A4440.m_varBufA)->m_chapter = v;
+    }
+    {
+        int v = arg0->m_mapNo;
+        ((GamSysWork *)D_007A4440.m_varBufA)->m_unkC4 = v;
+    }
+    {
+        int v = arg0->m_unk21F80;
+        ((GamSysWork *)D_007A4440.m_varBufA)->m_unkC8 = v;
+    }
 
     p += func_00214E98(&D_007A4440, p);
     p += func_002150B0(&D_007A4440, p);
@@ -267,8 +274,8 @@ extern "C" int func_001D6078(GamMan *arg0, void *theBuf)
         GamList<GamItemStock>::iterator send;
         GamSaveItem item;
         for (int i = 0; i < 12; i++) {
-            item.m_uid = arg0->m_itemHave.m_begin[i].m_uid;
-            item.m_num = arg0->m_itemHave.m_begin[i].m_num;
+            item.m_uid = arg0->m_itemHave[i].m_uid;
+            item.m_num = arg0->m_itemHave[i].m_num;
             memcpy(p, &item, sizeof(item));
             p += sizeof(item);
         }
@@ -374,9 +381,6 @@ extern "C" int func_001D6078(GamMan *arg0, void *theBuf)
     p += 0x39;
     return (int)(p - start);
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/gamstat", func_001D6078);
-#endif
 
 INCLUDE_RODATA("asm/nonmatchings/game/gamstat", D_002FC1D8);
 
