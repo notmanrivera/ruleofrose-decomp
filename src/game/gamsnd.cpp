@@ -207,8 +207,6 @@ extern "C" void func_001E107C(GamSndMan *arg0)
     func_001E6734(arg0, 0xF, 0x80, 0x80, 0, -1);
 }
 
-// NON_MATCHING: 282/294 differ, 11 relocs differ (size 0x498, game 0x4B4), 57 edits
-#ifdef NON_MATCHING
 extern "C" int func_001F9658(TskSnd *, int *, int *);
 extern "C" void func_001E111C(GamSndMan *self, int mode)
 {
@@ -257,9 +255,8 @@ extern "C" void func_001E111C(GamSndMan *self, int mode)
                         id = active->m_seId;
                         if ((id >> 24) == 0xB) {
                             int index = self->m_currentBgm;
-                            GamSndBgm *bgm = &self->m_bgmSlots[index];
-                            if (bgm->m_unk00 == 0) {
-                                bgm->m_unk00 = id;
+                            if (self->m_bgmSlots[index].m_unk00 == 0) {
+                                self->m_bgmSlots[index].m_unk00 = id;
                                 if (func_001E7D7C(&D_007A3D80, self->m_seFadeTask)) {
                                     TskSnd *task = (TskSnd *)func_001E79C0(&D_007A3D80, self->m_seFadeTask);
                                     func_001F9658(task, &self->m_bgmSlots[self->m_currentBgm].m_unk04, &self->m_bgmSlots[self->m_currentBgm].m_unk08);
@@ -291,9 +288,6 @@ extern "C" void func_001E111C(GamSndMan *self, int mode)
         } while (remaining >= 0);
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/gamsnd", func_001E111C);
-#endif
 
 extern "C" void func_001E15D0(GamSndMan *arg0, const GamSndBgm *arg1)
 {
@@ -388,16 +382,16 @@ extern "C" void func_001E17B4(GamSndMan *arg0, int arg1)
     arg0->m_unk1870 |= 1;
 }
 
-// NON_MATCHING: 214/412 differ, 12 relocs differ (size 0x670, game 0x684), 99 edits
-#ifdef NON_MATCHING
 extern const int D_002FD780[2];
 extern "C" void func_001E1920(GamSndMan *self, int restart, int mode, int reset)
 {
-    GamSndMessage fade, volume, query;
+    GamSndMessage fade;
+    int volume[2] ALIGNED(16);
+    int query[2] ALIGNED(16);
     self->m_unk1870 &= ~1;
     if (self->m_currentBgm >= 0) {
         if (reset) self->m_currentBgm = 0;
-        memcpy(&volume, D_002FD780, sizeof(D_002FD780));
+        memcpy(volume, D_002FD780, sizeof(D_002FD780));
         if (mode != 1) {
             int id = self->m_bgmSlots[self->m_currentBgm].m_unk0C;
             if (id != -1) {
@@ -405,17 +399,16 @@ extern "C" void func_001E1920(GamSndMan *self, int restart, int mode, int reset)
                     func_001E5250(self, self->m_bgmSlots[self->m_currentBgm].m_unk0C, 0, 0, 0, 0x100);
                     func_001E5660(self, self->m_bgmSlots[self->m_currentBgm].m_unk0C, 4, (GamSndMessage *)1);
                 } else func_001E5660(self, self->m_bgmSlots[self->m_currentBgm].m_unk0C, 0x18, 0);
-                func_001E5660(self, self->m_bgmSlots[self->m_currentBgm].m_unk0C, 2, &volume);
+                func_001E5660(self, self->m_bgmSlots[self->m_currentBgm].m_unk0C, 2, (GamSndMessage *)volume);
                 fade.m_unk04 = self->m_bgmSlots[self->m_currentBgm].m_unk10;
                 fade.m_unk08 = self->m_bgmSlots[self->m_currentBgm].m_unk14;
                 fade.m_unk14 = 30;
                 func_001E5660(self, self->m_bgmSlots[self->m_currentBgm].m_unk0C, 0x13, &fade);
                 self->m_bgmSlots[self->m_currentBgm].m_unk0C = -1;
             }
-            id = self->m_bgmSlots[self->m_currentBgm].m_unk18;
-            if (id != -1) {
-                func_001E5660(self, id, 0x18, 0);
-                func_001E5660(self, self->m_bgmSlots[self->m_currentBgm].m_unk18, 2, &volume);
+            if (self->m_bgmSlots[self->m_currentBgm].m_unk18 != -1) {
+                func_001E5660(self, self->m_bgmSlots[self->m_currentBgm].m_unk18, 0x18, 0);
+                func_001E5660(self, self->m_bgmSlots[self->m_currentBgm].m_unk18, 2, (GamSndMessage *)volume);
                 fade.m_unk04 = self->m_bgmSlots[self->m_currentBgm].m_unk1C;
                 fade.m_unk08 = self->m_bgmSlots[self->m_currentBgm].m_unk20;
                 fade.m_unk14 = 30;
@@ -428,10 +421,10 @@ extern "C" void func_001E1920(GamSndMan *self, int restart, int mode, int reset)
             if (id) {
                 if (!func_001E5E58(self, id, 0x16, 0)) func_001E4EBC(self, self->m_bgmSlots[self->m_currentBgm].m_unk00, 0, 0, 0);
                 if (self->m_bgmSlots[self->m_currentBgm].m_unk00 == 0x0B030352) func_001E5E58(self, 0x0B030352, 4, 0);
-                query.m_unk00 = self->m_bgmSlots[self->m_currentBgm].m_unk04;
-                query.m_unk04 = self->m_bgmSlots[self->m_currentBgm].m_unk08;
-                if (!func_001E5E58(self, self->m_bgmSlots[self->m_currentBgm].m_unk00, 0x21, &query)) {
-                    func_001E5E58(self, self->m_bgmSlots[self->m_currentBgm].m_unk00, 2, &volume);
+                query[0] = self->m_bgmSlots[self->m_currentBgm].m_unk04;
+                query[1] = self->m_bgmSlots[self->m_currentBgm].m_unk08;
+                if (!func_001E5E58(self, self->m_bgmSlots[self->m_currentBgm].m_unk00, 0x21, (GamSndMessage *)query)) {
+                    func_001E5E58(self, self->m_bgmSlots[self->m_currentBgm].m_unk00, 2, (GamSndMessage *)volume);
                     fade.m_unk04 = self->m_bgmSlots[self->m_currentBgm].m_unk04;
                     fade.m_unk08 = self->m_bgmSlots[self->m_currentBgm].m_unk08;
                     fade.m_unk14 = 30;
@@ -443,10 +436,10 @@ extern "C" void func_001E1920(GamSndMan *self, int restart, int mode, int reset)
             if (id) {
                 if (!func_001E5E58(self, id, 0x16, 0)) func_001E4EBC(self, self->m_stream[self->m_currentBgm].m_unk00, 0, 0, 0);
                 if (self->m_stream[self->m_currentBgm].m_unk00 == 0x0B030352) func_001E5E58(self, 0x0B030352, 4, 0);
-                query.m_unk00 = self->m_stream[self->m_currentBgm].m_unk04;
-                query.m_unk04 = self->m_stream[self->m_currentBgm].m_unk08;
-                if (!func_001E5E58(self, self->m_stream[self->m_currentBgm].m_unk00, 0x21, &query)) {
-                    func_001E5E58(self, self->m_stream[self->m_currentBgm].m_unk00, 2, &volume);
+                query[0] = self->m_stream[self->m_currentBgm].m_unk04;
+                query[1] = self->m_stream[self->m_currentBgm].m_unk08;
+                if (!func_001E5E58(self, self->m_stream[self->m_currentBgm].m_unk00, 0x21, (GamSndMessage *)query)) {
+                    func_001E5E58(self, self->m_stream[self->m_currentBgm].m_unk00, 2, (GamSndMessage *)volume);
                     fade.m_unk04 = self->m_stream[self->m_currentBgm].m_unk04;
                     fade.m_unk08 = self->m_stream[self->m_currentBgm].m_unk08;
                     fade.m_unk14 = 30;
@@ -456,32 +449,23 @@ extern "C" void func_001E1920(GamSndMan *self, int restart, int mode, int reset)
             }
         }
         if (self->m_ambientNum > 0) {
-            int i = 0;
-            do {
-                GamSndAmbient *ambient = &self->m_ambient[i];
-                if (!func_001E5E58(self, ambient->m_unk00, 0x16, 0)) func_001E4EBC(self, self->m_ambient[self->m_currentBgm].m_unk00, 0, 0, 0);
-                func_001E5E58(self, ambient->m_unk00, 4, (GamSndMessage *)1);
-                ++i;
-                func_001E5E58(self, ambient->m_unk00, 2, &volume);
-                fade.m_unk04 = ambient->m_unk04;
-                fade.m_unk08 = ambient->m_unk08;
+            for (int i = 0; i < self->m_ambientNum; i++) {
+                if (!func_001E5E58(self, self->m_ambient[i].m_unk00, 0x16, 0)) func_001E4EBC(self, self->m_ambient[self->m_currentBgm].m_unk00, 0, 0, 0);
+                func_001E5E58(self, self->m_ambient[i].m_unk00, 4, (GamSndMessage *)1);
+                func_001E5E58(self, self->m_ambient[i].m_unk00, 2, (GamSndMessage *)volume);
+                fade.m_unk04 = self->m_ambient[i].m_unk04;
+                fade.m_unk08 = self->m_ambient[i].m_unk08;
                 fade.m_unk14 = 30;
-                func_001E5E58(self, ambient->m_unk00, 0x15, &fade);
-            } while (i < self->m_ambientNum);
+                func_001E5E58(self, self->m_ambient[i].m_unk00, 0x15, &fade);
+            }
             self->m_ambientNum = 0;
         }
         --self->m_currentBgm;
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/gamsnd", func_001E1920);
-#endif
 
-// NON_MATCHING: 37/118 differ (size 0x1D8, game 0x1D4), 27 edits
-#ifdef NON_MATCHING
 extern "C" void func_001E1FA4(GamSndMan *self)
 {
-    GamSndChannels *channels;
     int i;
     self->m_currentBgm = -1;
     self->m_ambientNum = 0;
@@ -489,26 +473,23 @@ extern "C" void func_001E1FA4(GamSndMan *self)
         self->m_bgmSlots[i].m_unk0C = -1;
         self->m_bgmSlots[i].m_unk00 = 0;
     }
-    channels = &self->m_channels;
     for (i = 0; i < 48; i++) {
-        (channels->m_begin + i)->flags = 0;
-        (channels->m_begin + i)->m_seId = 0;
-        (channels->m_begin + i)->m_hnd = -1;
-        (channels->m_begin + i)->m_left = 0;
-        (channels->m_begin + i)->m_right = 0;
+        GamSndChannels *entries = &self->m_channels;
+        channelAt(entries, i * sizeof(GamSndChannel))->flags = 0;
+        channelAt(entries, i * sizeof(GamSndChannel))->m_seId = 0;
+        channelAt(entries, i * sizeof(GamSndChannel))->m_hnd = -1;
+        channelAt(entries, i * sizeof(GamSndChannel))->m_left = 0;
+        channelAt(entries, i * sizeof(GamSndChannel))->m_right = 0;
     }
     if (func_001E7D7C(&D_007A3D80, self->m_mstFade)) func_001E7724(&D_007A3D80, self->m_mstFade);
     if (func_001E7D7C(&D_007A3D80, self->m_seFadeTask)) func_001E7724(&D_007A3D80, self->m_seFadeTask);
     if (func_001E7D7C(&D_007A3D80, self->m_adpcmFadeTask)) func_001E7724(&D_007A3D80, self->m_adpcmFadeTask);
-    self->m_adpcmFadeTask = -1;
     self->m_mstFade = -1;
     self->m_seFadeTask = -1;
-    channels->clear();
+    self->m_adpcmFadeTask = -1;
+    self->m_channels.clear(self->m_channels.m_buf);
     self->m_queue.clearUsed();
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/gamsnd", func_001E1FA4);
-#endif
 
 extern "C" void func_001E2178(GamSndMan *self)
 {

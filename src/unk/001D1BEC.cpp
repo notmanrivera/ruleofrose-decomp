@@ -479,7 +479,9 @@ extern "C" int func_001D2E2C(GamMan *arg0, GamList<ACHRstat *> *arg1, int arg2, 
             return arg0->getAchrListPtr()->size();
         }
     } else if (arg1->size() != 0) {
-        arg1->clearUsed();
+        if (arg1->size() != 0) {
+            arg1->clear();
+        }
     }
 
     count = 0;
@@ -510,7 +512,9 @@ extern "C" void func_001D2FF0(GamMan *arg0, GamVec3 *arg1, GamList<ACHRstat *> *
     GamVec3 pos;
 
     if (arg2 != 0 && arg2->size() != 0) {
-        arg2->clearUsed();
+        if (arg2->size() != 0) {
+            arg2->clear();
+        }
     }
 
     it = arg0->getAchrListPtr()->begin();
@@ -554,7 +558,9 @@ extern "C" int func_001D327C(GamMan *arg0, GamList<ObjStat *> *arg1, int arg2, u
         return arg0->getFchrListPtr()->size();
     }
     if (arg1 != 0 && arg1->size() != 0) {
-        arg1->clearUsed();
+        if (arg1->size() != 0) {
+            arg1->clear();
+        }
     }
 
     count = 0;
@@ -608,7 +614,9 @@ extern "C" void func_001D35AC(GamMan *arg0, GamVec3 *arg1, GamList<ObjStat *> *a
     GamVec3 pos;
 
     if (arg2->size() != 0) {
-        arg2->clearUsed();
+        if (arg2->size() != 0) {
+            arg2->clear();
+        }
     }
 
     it = ((GamList<ObjStat *> *)arg0->getFchrListPtr())->begin();

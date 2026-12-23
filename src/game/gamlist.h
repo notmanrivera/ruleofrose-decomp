@@ -171,7 +171,7 @@ public:
     }
     void clearUsed()
     {
-        if (m_used.m_num != 0)
+        if (!empty())
             m_free.splice(m_used);
     }
     void clear() { m_free.splice(m_used); }

@@ -50,12 +50,17 @@ struct GamSndChannels {
     int m_max;                         // +0x08
     unsigned char m_unk0C[0x34];
     GamSndChannel m_buf[0x30];          // +0x40
-    void clear()
+    void clear(GamSndChannel *theBuf)
     {
-        for (GamSndChannel *p = m_begin; p != m_end; ++p) p->~GamSndChannel();
-        m_end = m_buf;
+        GamSndChannel *end = m_end;
+        GamSndChannel *p = m_begin;
+        while (p != end) {
+            p->~GamSndChannel();
+            p++;
+        }
+        m_begin = theBuf;
         m_max = 0x30;
-        m_begin = m_buf;
+        m_end = theBuf;
     }
 };
 struct ALIGNED(16) GamSnd3D {
@@ -80,7 +85,6 @@ struct GamSndStream { int m_unk00, m_unk04, m_unk08; };
 struct GamSndAmbient { int m_unk00, m_unk04, m_unk08, m_unk0C; };
 struct GamSndMan {
     int m_mode;                        // +0x0000
-    unsigned char m_unk04[0x3C];
     GamPool<GamSnd3D, 32> m_queue;      // +0x0040
     GamSndChannels m_channels;          // +0x0D40
     char m_unk1500[0x40];
@@ -102,7 +106,7 @@ struct GamSndMan {
     float m_unk186C;
     unsigned int m_unk1870;
     void *m_vtable;                     // +0x1874 (original virtual base layout)
-};
+} ALIGNED(64);
 
 struct GamTaskNode {
     CmnITask *obj;
