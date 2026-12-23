@@ -58,10 +58,8 @@ extern int D_002999D8;
 extern int D_00299B90;
 extern int D_00299990[];
 extern int D_002999B0[];
-extern const char D_002F7A18[];
 extern MnuRpkEntry D_0029A340[];
 extern BedMemory D_006E9800;
-
 
 extern "C" int func_0018F6DC(SprTexture *self, int id)
 {
@@ -81,7 +79,6 @@ extern "C" tag_I3dTexInfo_s *func_0018F734(SprTexture *self, int id)
 {
     return self->m_unk30C[id];
 }
-
 
 extern "C" void func_0018F744(SprTexture *self, MnuRpkEntry *entries, const char *packName)
 {
@@ -115,42 +112,49 @@ extern "C" void func_0018F808(SprTexture *self, MnuRpkEntry *entries, const char
     func_0018F744(self, entries, packName);
 }
 
-// NON_MATCHING: 99/103 differ, 4 relocs differ (size 0x19C, game 0x1A8), 57 edits
+// NON_MATCHING: 7 edits: in the entries loop two of the four index increments go at the loop top, behind a jump
 #ifdef NON_MATCHING
 extern "C" void func_0018F824(SprTexture *self)
 {
-    for (int i = 0; i < self->m_count; i++) {
-        int *id = &self->m_texIds[i];
-        if (*id > 0) {
-            self->m_texInfo->releaseTex(*id);
-            *id = 0;
+    int i;
+    for (i = 0; i < self->m_count; i++) {
+        if (self->m_texIds[i] > 0) {
+            self->m_texInfo->releaseTex(self->m_texIds[i]);
+            self->m_texIds[i] = 0;
         }
     }
     if (self->m_entries != 0) {
-        int i = 0;
-        do {
-            MnuRpkEntry *entry = &self->m_entries[i];
-            if (entry->m_data != 0) {
-                int flags = entry->m_flags;
-                if (flags & 8) {
-                    heapFree(entry->m_data);
+        for (i = 0;; i++) {
+            if (self->m_entries[i].m_data != 0) {
+                if (self->m_entries[i].m_flags & 8) {
+                    heapFree(self->m_entries[i].m_data);
                 } else {
-                    if (!(flags & 4)) heapFree(entry->m_data);
-                    else entry->m_flags = flags & ~4;
+                    if (!(self->m_entries[i].m_flags & 4)) {
+                        heapFree(self->m_entries[i].m_data);
+                    } else {
+                        self->m_entries[i].m_flags &= ~4;
+                    }
                     self->m_entries[i].m_flags &= ~8;
                 }
                 self->m_entries[i].m_data = 0;
             }
-        } while (self->m_entries[i++].m_id >= 0);
+            if (self->m_entries[i].m_id < 0) {
+                break;
+            }
+        }
     }
-    for (int i = 0; i < 60; i++) self->m_indices[i] = -1;
-    for (int i = 0; i < 60; i++) self->m_unk30C[i] = 0;
+    for (i = 0; i < 60; i++) {
+        self->m_indices[i] = -1;
+    }
+    for (i = 0; i < 60; i++) {
+        self->m_unk30C[i] = 0;
+    }
     if (self->m_data != 0) {
         heapFree(self->m_data);
         self->m_data = 0;
     }
-    self->m_unk124 = 0;
     self->m_count = 0;
+    self->m_unk124 = 0;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/spr/sprtexture", func_0018F824);
@@ -195,13 +199,15 @@ extern "C" int func_0018FAB4(SprTexture *self, int id)
     return 1;
 }
 
-// NON_MATCHING: 166/172 differ, 7 relocs differ (size 0x2B0, game 0x2DC), 38 edits
-#ifdef NON_MATCHING
 extern "C" int func_0018FBB0(SprTexture *self, int id)
 {
-    if (self->m_indices[id] < 0 || self->m_texIds[self->m_indices[id]] != 0) return 0;
     int i = 0;
-    while (self->m_entries[i].m_id >= 0 && id != self->m_entries[i].m_id) i++;
+    if (self->m_indices[id] < 0) return 0;
+    if (self->m_texIds[self->m_indices[id]] != 0) return 0;
+    while (self->m_entries[i].m_id >= 0) {
+        if (id == self->m_entries[i].m_id) break;
+        i++;
+    }
     if (self->m_entries[i].m_id < 0) return 0;
     if (self->m_entries[i].m_data == 0) {
         if (self->m_pfh == 0) return 0;
@@ -220,17 +226,13 @@ extern "C" int func_0018FBB0(SprTexture *self, int id)
     }
     self->m_texIds[self->m_indices[id]] = self->m_texInfo->loadTM2(
         self->m_entries[i].m_texName, self->m_entries[i].m_data, 0, 1);
-    int *texId = &self->m_texIds[self->m_indices[id]];
-    if (*texId <= 0) {
-        *texId = 0;
+    if (self->m_texIds[self->m_indices[id]] <= 0) {
+        self->m_texIds[self->m_indices[id]] = 0;
         return 0;
     }
-    self->m_unk30C[id] = self->m_texInfo->getTexInfo(*texId);
+    self->m_unk30C[id] = self->m_texInfo->getTexInfo(self->m_texIds[self->m_indices[id]]);
     return 1;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/spr/sprtexture", func_0018FBB0);
-#endif
 
 extern "C" int func_0018FE8C(SprTexture *self, const char *name)
 {
@@ -238,16 +240,6 @@ extern "C" int func_0018FE8C(SprTexture *self, const char *name)
     return self->m_pfh->getIndex(name);
 }
 
-INCLUDE_RODATA("asm/nonmatchings/spr/sprtexture", D_002F79E0);
-
-INCLUDE_RODATA("asm/nonmatchings/spr/sprtexture", D_002F79F0);
-
-INCLUDE_RODATA("asm/nonmatchings/spr/sprtexture", D_002F79F8);
-
-INCLUDE_RODATA("asm/nonmatchings/spr/sprtexture", D_002F7A18);
-
-// NON_MATCHING: 399/429 differ, 35 relocs differ (size 0x6B4, game 0x6E4), 114 edits
-#ifdef NON_MATCHING
 extern "C" int func_001BE768(const char *);
 extern "C" int func_0018FEBC(SprTexture *self)
 {
@@ -257,37 +249,52 @@ extern "C" int func_0018FEBC(SprTexture *self)
         result = -1;
         break;
     case 1:
-    case 3:
         if (self->m_data == 0) {
             self->m_pfh = 0;
-            const bool fixedSize = self->m_state == 1;
-            self->m_unk0C = fixedSize ? 0x1000 : func_001BE768(self->m_packName);
-            self->m_data = D_006E9800.alloc(self->m_unk0C, D_002F7A18,
-                fixedSize ? 0x1A9 : 0x1D2, 0, 2);
+            self->m_unk0C = 0x1000;
+            self->m_data = D_006E9800.alloc(self->m_unk0C, __FILE__, 0x1A9, 0, 2);
             if (self->m_data == 0) {
                 func_001905A0(self, 0);
             } else {
                 func_001905B0(self, self->m_packName, self->m_data, self->m_unk0C, 0);
                 func_001905A0(self, 4);
             }
-        } else func_001905A0(self, 5);
+        } else {
+            func_001905A0(self, 5);
+        }
+        break;
+    case 3:
+        if (self->m_data == 0) {
+            self->m_pfh = 0;
+            self->m_unk0C = func_001BE768(self->m_packName);
+            self->m_data = D_006E9800.alloc(self->m_unk0C, __FILE__, 0x1D2, 0, 2);
+            if (self->m_data == 0) {
+                func_001905A0(self, 0);
+            } else {
+                func_001905B0(self, self->m_packName, self->m_data, self->m_unk0C, 0);
+                func_001905A0(self, 4);
+            }
+        } else {
+            func_001905A0(self, 5);
+        }
         break;
     case 2:
-    case 4:
-        result = func_00190618(self);
-        if (result > 0) {
+    case 4: {
+        int read = func_00190618(self);
+        if (read > 0) {
             func_001905A0(self, 5);
             self->m_pfh = &self->m_pack;
             self->m_pfh->setTop(self->m_data);
-        } else if (result < 0) func_001905A0(self, 0);
-        result = 0;
+        } else if (read < 0) {
+            func_001905A0(self, 0);
+        }
         break;
+    }
     case 5:
     {
         if (self->m_count >= 60) func_001905A0(self, 0);
-        MnuRpkEntry *entry = &self->m_entries[self->m_unk124];
-        if (entry->m_id < 0 || entry->m_name[0] == 0) func_001905A0(self, 10);
-        else if (entry->m_id < 60) func_001905A0(self, 6);
+        if (self->m_entries[self->m_unk124].m_id < 0 || self->m_entries[self->m_unk124].m_name[0] == 0) func_001905A0(self, 10);
+        else if (self->m_entries[self->m_unk124].m_id < 60) func_001905A0(self, 6);
         else func_001905A0(self, 0);
         break;
     }
@@ -300,37 +307,30 @@ extern "C" int func_0018FEBC(SprTexture *self)
         int n = func_0018FE8C(self, self->m_entries[self->m_unk124].m_name);
         if (n < 0) {
             self->m_entries[self->m_unk124].m_unk0C = func_001BE768(self->m_entries[self->m_unk124].m_name);
-            int size = self->m_entries[self->m_unk124].m_unk0C;
-            if (size < 0) { func_001905A0(self, 0); break; }
-            self->m_entries[self->m_unk124].m_data = D_006E9800.alloc(size, D_002F7A18, 0x21E, 0, 2);
-            MnuRpkEntry *entry = &self->m_entries[self->m_unk124];
-            if (entry->m_data == 0) { func_001905A0(self, 0); break; }
-            func_001905B0(self, entry->m_name, entry->m_data, entry->m_unk0C, 0);
+            if (self->m_entries[self->m_unk124].m_unk0C < 0) { func_001905A0(self, 0); break; }
+            self->m_entries[self->m_unk124].m_data = D_006E9800.alloc(self->m_entries[self->m_unk124].m_unk0C, __FILE__, 0x21E, 0, 2);
+            if (self->m_entries[self->m_unk124].m_data == 0) { func_001905A0(self, 0); break; }
+            func_001905B0(self, self->m_entries[self->m_unk124].m_name, self->m_entries[self->m_unk124].m_data, self->m_entries[self->m_unk124].m_unk0C, 0);
             self->m_entries[self->m_unk124].m_flags &= ~4;
             func_001905A0(self, 7);
-            // The first poll happens immediately after starting the read.
-            int read = func_00190618(self);
-            if (read > 0) func_001905A0(self, 8);
-            else if (read < 0) func_001905A0(self, 0);
         } else {
             self->m_entries[self->m_unk124].m_unk0C = self->m_pfh->getFileSize(n);
-            MnuRpkEntry *entry = &self->m_entries[self->m_unk124];
-            if (entry->m_unk0C < 0) { func_001905A0(self, 0); break; }
+            if (self->m_entries[self->m_unk124].m_unk0C < 0) { func_001905A0(self, 0); break; }
             if (self->m_loadMode == 0) {
-                entry->m_data = self->m_pfh->getFileTop(n);
+                self->m_entries[self->m_unk124].m_data = self->m_pfh->getFileTop(n);
                 if (self->m_entries[self->m_unk124].m_data == 0) { func_001905A0(self, 0); break; }
                 self->m_entries[self->m_unk124].m_flags |= 4;
                 func_001905A0(self, 8);
             } else {
-                entry->m_data = D_006E9800.alloc(entry->m_unk0C, D_002F7A18, 0x242, 0, 2);
+                self->m_entries[self->m_unk124].m_data = D_006E9800.alloc(self->m_entries[self->m_unk124].m_unk0C, __FILE__, 0x242, 0, 2);
                 int offset = self->m_pfh->getFileOffset(n);
-                entry = &self->m_entries[self->m_unk124];
-                func_001905B0(self, self->m_packName, entry->m_data, entry->m_unk0C, offset);
+                func_001905B0(self, self->m_packName, self->m_entries[self->m_unk124].m_data, self->m_entries[self->m_unk124].m_unk0C, offset);
                 self->m_entries[self->m_unk124].m_flags &= ~4;
                 func_001905A0(self, 7);
             }
+            break;
         }
-        break;
+        // fall through
     }
     case 7:
     {
@@ -341,16 +341,14 @@ extern "C" int func_0018FEBC(SprTexture *self)
     }
     case 8:
     {
-        MnuRpkEntry *entry = &self->m_entries[self->m_unk124];
-        if ((entry->m_flags & 1) && func_001908D0(self, (const RtcmHeader *)entry->m_data) == 1) {
+        if ((self->m_entries[self->m_unk124].m_flags & 1) && func_001908D0(self, (const RtcmHeader *)self->m_entries[self->m_unk124].m_data) == 1) {
             void *data = func_00190904(self, (const RtcmHeader *)self->m_entries[self->m_unk124].m_data);
             if (!(self->m_entries[self->m_unk124].m_flags & 4)) heapFree(self->m_entries[self->m_unk124].m_data);
             self->m_entries[self->m_unk124].m_data = data;
         }
         self->m_indices[self->m_entries[self->m_unk124].m_id] = self->m_count;
-        entry = &self->m_entries[self->m_unk124];
-        if (entry->m_flags & 1) func_0018FBB0(self, entry->m_id);
-        else if (self->m_loadMode == 0) entry->m_data = 0;
+        if (self->m_entries[self->m_unk124].m_flags & 1) func_0018FBB0(self, self->m_entries[self->m_unk124].m_id);
+        else if (self->m_loadMode == 0) self->m_entries[self->m_unk124].m_data = 0;
         func_001905A0(self, 9);
         // fall through
     }
@@ -360,27 +358,24 @@ extern "C" int func_0018FEBC(SprTexture *self)
         func_001905A0(self, 5);
         break;
     case 10:
+        if (self->m_unk418 != 0) {
+            self->m_texInfo->func_0011756C(self->m_unk418);
+        }
         result = 1;
-        if (self->m_unk418 != 0) self->m_texInfo->func_0011756C(self->m_unk418);
         break;
     }
     return result;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/spr/sprtexture", func_0018FEBC);
-#endif
 
 extern "C" void func_001905A0(SprTexture *self, int state)
 {
     self->m_state = state;
 }
 
-
 extern "C" void func_001905A8(SprTexture *self, int state)
 {
     self->m_readState = state;
 }
-
 
 extern "C" int func_001905B0(SprTexture *self, const char *name, void *arg2, unsigned int arg3, int arg4)
 {
@@ -392,15 +387,13 @@ extern "C" int func_001905B0(SprTexture *self, const char *name, void *arg2, uns
     return 0;
 }
 
-// NON_MATCHING: 86/153 differ, 14 relocs differ (size 0x264, game 0x26C), 38 edits
-#ifdef NON_MATCHING
 #include "utl/filereader.h"
 #include "snd/sndman.h"
-extern "C" int func_001BE36C(FileReader *, int, void *, unsigned int);
+extern "C" int func_001BE36C(FileReader *, int, void *, int);
 extern "C" int func_001BE3C4(FileReader *, int);
 extern "C" int func_001BE444(FileReader *, int, int, int);
 extern "C" int func_001BE4C8(FileReader *, int *, int *);
-extern "C" int rxGsVSync(int);
+extern "C" void rxGsVSync(int);
 extern "C" int func_00190618(SprTexture *self)
 {
     int result = 0;
@@ -416,16 +409,26 @@ extern "C" int func_00190618(SprTexture *self)
         if (func_001BE4C8(self->m_reader, self->m_unk404, &self->m_readResult)) func_001905A8(self, 3);
         break;
     case 3:
-        if ((int)self->m_unk114 < 0 || self->m_reader->open(self->m_filename)) {
+        if ((int)self->m_unk114 < 0) {
             result = -1;
             func_001905A8(self, 0);
-        } else func_001905A8(self, 4);
+        } else if (self->m_reader->open(self->m_filename)) {
+            result = -1;
+            func_001905A8(self, 0);
+        } else {
+            func_001905A8(self, 4);
+        }
         break;
     case 4:
         if (func_001BE4C8(self->m_reader, self->m_unk404, &self->m_readResult)) {
-            int fd = self->m_readResult;
-            result = fd < 0 ? fd : 0;
-            func_001905A8(self, self->m_unk118 != 0 ? 5 : 7);
+            if (self->m_readResult < 0) {
+                result = self->m_readResult;
+            }
+            if (self->m_unk118 != 0) {
+                func_001905A8(self, 5);
+            } else {
+                func_001905A8(self, 7);
+            }
         }
         break;
     case 5:
@@ -454,15 +457,12 @@ extern "C" int func_00190618(SprTexture *self)
         if (func_001BE4C8(self->m_reader, self->m_unk404, &self->m_unk404[1])) func_001905A8(self, 11);
         break;
     case 11:
-        result = 1;
         delete self->m_reader;
+        result = 1;
         break;
     }
     return result;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/spr/sprtexture", func_00190618);
-#endif
 
 extern "C" int func_00190884(SprTexture *arg0, const unsigned char *arg1, const unsigned char *arg2)
 {
@@ -503,7 +503,7 @@ extern "C" void *func_00190904(SprTexture *arg0, const RtcmHeader *arg1)
 
     unitSize = arg1->m_unitSize;
     dataSize = arg1->m_fileSize - 0x20;
-    buf = (unsigned char *)D_006E9800.alloc(arg1->m_outputSize + unitSize, D_002F7A18, 0x42B, 0, 2);
+    buf = (unsigned char *)D_006E9800.alloc(arg1->m_outputSize + unitSize, __FILE__, 0x42B, 0, 2);
     if (buf == 0) {
         return 0;
     }
@@ -580,18 +580,15 @@ extern "C" void func_00190BBC(S2dCineSco *arg0)
     }
 }
 
-
 extern "C" int func_00190BFC(S2dCineSco *arg0)
 {
     return arg0->m_open;
 }
 
-
 void S2dCineSco::live()
 {
     func_00190C84(this);
 }
-
 
 void S2dCineSco::render(tag_I3dRenderStage_s *arg1)
 {
@@ -670,7 +667,6 @@ extern "C" int func_00190D70(S2dCineSco *arg0)
     func_0018C068(&arg0->m_rpk);
     return 0;
 }
-
 
 extern "C" int func_00190D90(S2dCineSco *arg0, int arg1)
 {
@@ -756,12 +752,10 @@ extern "C" void func_00191098(S2dBg *arg0)
     }
 }
 
-
 extern "C" int func_001910D0(S2dBg *arg0)
 {
     return arg0->m_open;
 }
-
 
 void S2dBg::live()
 {
@@ -865,9 +859,6 @@ extern "C" int func_00191174(S2dBg *arg0)
     return var_s1;
 }
 
-
-
-
 extern "C" void func_00191248(S2dBg *arg0)
 {
     arg0->m_system = MagSystem::m_current_system;
@@ -878,7 +869,6 @@ extern "C" int func_00191258(S2dBg *arg0)
     func_001912A0(arg0);
     return 0;
 }
-
 
 extern "C" int func_00191278(S2dBg *arg0)
 {
@@ -970,7 +960,6 @@ extern "C" void func_00191478(S2dBg *arg0, int arg1, int arg2)
     func_0018F41C(&arg0->m_rpk, arg1, arg2);
 }
 
-
 S2dMes::S2dMes()
 {
     m_active = 0;
@@ -997,7 +986,6 @@ extern "C" int func_00191588(S2dMes *arg0, DogTexInfo *arg1)
     return 1;
 }
 
-
 extern "C" void func_001915F8(S2dMes *arg0)
 {
     if (arg0->m_open != 0) {
@@ -1007,12 +995,10 @@ extern "C" void func_001915F8(S2dMes *arg0)
     }
 }
 
-
 extern "C" int func_00191638(S2dMes *arg0)
 {
     return arg0->m_open;
 }
-
 
 INCLUDE_RODATA("asm/nonmatchings/spr/sprtexture", D_002F7BD8);
 
@@ -1043,7 +1029,6 @@ void S2dMes::live()
 {
     func_00191718(this);
 }
-
 
 void S2dMes::render(tag_I3dRenderStage_s *arg1)
 {

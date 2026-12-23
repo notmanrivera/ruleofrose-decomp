@@ -166,7 +166,7 @@ extern "C" int func_001BE490(FileReader *arg0, int arg1, int arg2)
     return func_001BE444(arg0, temp_v1, arg1, arg2);
 }
 
-extern "C" int func_001BE4C8(FileReader *arg0, int arg1, int *arg2)
+extern "C" int func_001BE4C8(FileReader *arg0, int *arg1, int *arg2)
 {
     int temp_v0;
     int var_v1;

@@ -395,7 +395,8 @@ extern "C" int func_00144AA8(void)
     return 0;
 }
 
-// NON_MATCHING: 329/346 differ, 30 relocs differ (size 0x568, game 0x540), 322 edits
+// NON_MATCHING: 18 edits: the game does not reuse arg0 (case whto) and scene (case gmnr) in the two cases
+// behind ten jumps: the compiler followed one jump more before the switch, now gone (an "if" there gives it).
 #ifdef NON_MATCHING
 struct HfmCmdArg;
 extern "C" short func_001034E4(int);
@@ -408,8 +409,8 @@ extern "C" int func_00144820(HfmCmdArg *);
 extern "C" void func_00215BB4(float *);
 extern "C" int func_00144AE0(HfmCmdArg *arg0)
 {
-    int off = 0x2BD20;
-    MagLifeBwnCtrl *ctrl = (MagLifeBwnCtrl *)((char *)&D_006FBD80 + off);
+    MagScene *scene = &D_006FBD80;
+    MagLifeBwnCtrl *ctrl = scene->getBwnCtrl();
 
     switch ((unsigned int)arg0->m_unk00) {
     case 0:
@@ -420,6 +421,8 @@ extern "C" int func_00144AE0(HfmCmdArg *arg0)
         return func_001445D8();
     case 4:
     case 5:
+    case 10:
+    case 11:
         break;
     case 0x14: {
         MagBwnVec4 v;
@@ -445,38 +448,33 @@ extern "C" int func_00144AE0(HfmCmdArg *arg0)
         func_0012A808(ctrl, &v);
         break;
     }
+    case 22:
+    case 23:
     case 0x1E:
         break;
     case 0x1F:
         func_00215BB4((float *)arg0->m_arg1);
         func_0012AA70(ctrl, (const float *)arg0->m_arg1);
         break;
-    case 0x20:
-    case 0x23:
-        return (func_0012AB10(ctrl) != 0) ? 0 : -0x33333334;
     case 0x21:
         func_0012AAC0(ctrl, *(float *)arg0->m_arg1);
         break;
     case 0x22:
         func_0012AAE8(ctrl, *(float *)arg0->m_arg1);
         break;
+    case 0x20:
+    case 0x23:
+        return (func_0012AB10(ctrl) != 0) ? 0 : 0xCCCCCCCC;
     case 0x24:
         return 1;
     case 0x73746664: {
         int mode = 0;
-        switch (arg0->m_arg2) {
-        case 0x4147494E:
-        case 0x6167696E:
-        case 1:
+        if (arg0->m_arg2 == 'AGIN' || arg0->m_arg2 == 'agin' || arg0->m_arg2 == 1) {
             mode = 1;
-            break;
-        case 0x4F544852:
-        case 0x6F746872:
-        case 0:
+        } else if (arg0->m_arg2 == 'OTHR' || arg0->m_arg2 == 'othr' || arg0->m_arg2 == 0) {
             mode = 0;
-            break;
         }
-        func_0012A758((MagLifeBwnCtrl *)&D_006FBD80.m_bwn_ctrl, arg0->m_arg1, 1, mode);
+        func_0012A758(D_006FBD80.getBwnCtrl(), arg0->m_arg1, 1, mode);
         break;
     }
     case 0x7365706F: {
@@ -500,7 +498,7 @@ extern "C" int func_00144AE0(HfmCmdArg *arg0)
         if (c >= 0x100) {
             c = 0xFF;
         }
-        D_006FBD80.m_tex_info.func_0011626C(a, b, c);
+        scene->m_tex_info.func_0011626C(a, b, c);
         break;
     }
     case 0x616D7362: {
@@ -508,7 +506,7 @@ extern "C" int func_00144AE0(HfmCmdArg *arg0)
         if (idx < 0) {
             idx = 0;
         }
-        D_006FBD80.m_actor[idx].func_0010B620(arg0->m_arg2, (const char *)arg0->m_arg3, (const char **)arg0->m_arg4);
+        scene->m_actor[idx].func_0010B620(arg0->m_arg2, (const char *)arg0->m_arg3, (const char **)arg0->m_arg4);
         break;
     }
     case 0x73706D6E:
@@ -536,7 +534,7 @@ extern "C" int func_00144AE0(HfmCmdArg *arg0)
     case 0x636C6664:
         return func_00144A78();
     default:
-        return 0;
+        break;
     }
     return 0;
 }
