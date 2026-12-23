@@ -826,12 +826,11 @@ extern "C" void func_001E386C(GamSndMan *self, GamSnd3D *item)
         func_001E63C0(self, item->id, item->handle, left, right);
 }
 
-// NON_MATCHING: 263/314 differ, 12 relocs differ (size 0x4E8, game 0x4FC), 120 edits
-#ifdef NON_MATCHING
 extern "C" void func_001E3C24(GamSndMan *self, EffVec3 *position)
 {
     GamSnd3D *nearest[4];
     TskVec4 v;
+    int i;
     if (self->m_unk1870&1) return;
     if ((int)D_007812C0.m_sysFlg2>=0) {
         int scene=func_001C6C28(&D_007812C0);
@@ -843,30 +842,27 @@ extern "C" void func_001E3C24(GamSndMan *self, EffVec3 *position)
             end=self->m_queue.end();
             while(it!=end) {
                 float distance;
-                GamSnd3D *item=&*it;
-                if (item->zero) {
-                    if (!func_001D05F4(&D_007812C0,item->zero,(float *)&v) || (((*it).flags&2) && (*it).scene!=scene)) {
+                if ((*it).zero) {
+                    if (!func_001D05F4(&D_007812C0,(*it).zero,(float *)&v) || (((*it).flags&2) && (*it).scene!=scene)) {
                         ++it;
                         continue;
                     }
                     distance=(v.f[0]-position->x)+(v.f[1]-position->y)+(v.f[2]-position->z);
                     func_001E2350(self,&*it,(const TskVec4 *)&v,0,distance);
                 } else {
-                    float x=(item->position.x-obj->m_origin[0])-position->x;
-                    if(x<0.0f) x=-x;
-                    distance=x;
+                    float x=((*it).position.x-obj->m_origin[0])-position->x;
+                    float ax;
+                    if(x<0.0f) ax=-x; else ax=x;
                     v.f[0]=((*it).position.x-obj->m_origin[0])-position->x;
                     v.f[1]=((*it).position.y-obj->m_origin[1])-position->y;
                     v.f[2]=((*it).position.z-obj->m_origin[2])-position->z;
-                    func_001E2350(self,&*it,(const TskVec4 *)&(*it).position,(const EffVec3 *)obj->m_origin,x);
+                    distance=ax;
+                    func_001E2350(self,&*it,(const TskVec4 *)&(*it).position,(const EffVec3 *)obj->m_origin,ax);
                 }
                 float dx=(*it).m_relativePosition.f[0]-position->x;
-                bool far=dx<0.0f ? dx < -15000.0f : dx > 15000.0f;
-                if (!far) {
-                    float dz=(*it).m_relativePosition.f[2]-position->z;
-                    far=dz<0.0f ? dz < -15000.0f : dz > 15000.0f;
-                }
-                if (far) {
+                float dz;
+                if ((dx<0.0f ? dx < -15000.0f : dx > 15000.0f)
+                    || (dz=(*it).m_relativePosition.f[2]-position->z, dz<0.0f ? dz < -15000.0f : dz > 15000.0f)) {
                     GamSnd3D *p=&*it;
                     int handle=p->handle;
                     if(handle!=-1) {
@@ -874,7 +870,7 @@ extern "C" void func_001E3C24(GamSndMan *self, EffVec3 *position)
                             GamSndMessage msg;
                             msg.m_unk0C=handle;
                             GamSndChannel *entry=&self->m_channels.m_begin[handle];
-                            msg.m_unk20=entry->m_left; msg.m_unk14=10; msg.m_unk24=entry->m_right; msg.m_unk04=0; msg.m_unk08=0;
+                            msg.m_unk20=entry->m_left; msg.m_unk24=entry->m_right; msg.m_unk04=0; msg.m_unk08=0; msg.m_unk14=10;
                             if(func_001E7D7C(&D_007A3D80,self->m_adpcmFadeTask)) {
                                 func_001E7724(&D_007A3D80,self->m_adpcmFadeTask);
                                 self->m_adpcmFadeTask=-1;
@@ -886,10 +882,9 @@ extern "C" void func_001E3C24(GamSndMan *self, EffVec3 *position)
                         (*it).handle=-1;
                     }
                 } else {
-                    GamSnd3D *p=&*it;
-                    int count=!(p->flags&1)?3:4;
-                    for(int i=0;i<count;i++) {
-                        if(!nearest[i]) { nearest[i]=p; break; }
+                    int count=((*it).flags&1)?4:3;
+                    for(i=0;i<count;i++) {
+                        if(!nearest[i]) { nearest[i]=&*it; break; }
                         if(distance<nearest[i]->distance) {
                             for(int j=count-1;i<j;j--) if(nearest[j-1]) nearest[j]=nearest[j-1];
                             nearest[i]=&*it;
@@ -899,13 +894,10 @@ extern "C" void func_001E3C24(GamSndMan *self, EffVec3 *position)
                 }
                 ++it;
             }
-            for(int i=0;i<4;i++) if(nearest[i]) func_001E386C(self,nearest[i]);
+            for(i=0;i<4;i++) if(nearest[i]) func_001E386C(self,nearest[i]);
         }
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/gamsnd", func_001E3C24);
-#endif
 
 extern "C" void func_001E4120(GamSndMan *self)
 {
