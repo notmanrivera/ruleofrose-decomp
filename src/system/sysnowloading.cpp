@@ -7,6 +7,7 @@
 #include "game/gamman.h"
 #include "game/gamsnd.h"
 #include "game/gamtrg.h"
+#include "mag/maghit.h"
 #include "mag/magsystem.h"
 #include "sdk/stddef.h"
 #include "sdk/stdlib.h"
@@ -3194,7 +3195,54 @@ extern "C" int func_0020A7D0(unsigned int arg0, int arg1, int arg2, int arg3, in
     return 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/system/sysnowloading", func_0020ABFC);
+// NON_MATCHING: a first draft
+// Script command: does a way meet the map? 1: from theArg1 to theArg2;
+// 2: from theArg1 along the angle theArg2, theArg3 long; 3: ahead of the
+// object theArg1, theArg2 long. theArg3, when given, gets what it met.
+extern "C" int func_0020ABFC(unsigned int theCmd, int theArg1, int theArg2, int theArg3)
+{
+    float rate;
+
+    switch (theCmd) {
+    case 1: {
+        DogModelHit hit;
+        hit.m_node = -1;
+        rate = hitMap(&hit, (float *)theArg1, (float *)theArg2);
+        if (theArg3) memcpy((void *)theArg3, &hit, sizeof(hit));
+        return rate >= 0.0f && rate <= 1.0f ? 1 : 0;
+    }
+    case 2: {
+        TskVec4 from, to;
+        DogModelHit hit;
+        hit.m_node = -1;
+        vu0CopyVector(from.f, (float *)theArg1);
+        from.f[1] -= 10.0f;
+        vu0CopyVector(to.f, from.f);
+        to.f[0] += sinf(*(float *)theArg2) * *(float *)theArg3;
+        to.f[1] += cosf(*(float *)theArg2) * *(float *)theArg3;
+        rate = hitMap(&hit, from.f, to.f);
+        memcpy((void *)theArg3, &hit, sizeof(hit));
+        return rate >= 0.0f && rate <= 1.0f ? 1 : 0;
+    }
+    case 3: {
+        TskVec4 from, to, rot;
+        DogModelHit hit;
+        hit.m_node = -1;
+        func_001D05F4(&D_007812C0, (unsigned int)theArg1, from.f);
+        func_001D06B8(&D_007812C0, (unsigned int)theArg1, rot.f);
+        from.f[1] -= -10.0f;
+        vu0CopyVector(to.f, from.f);
+        to.f[0] += sinf(rot.f[1]) * *(float *)theArg2;
+        to.f[1] += cosf(rot.f[1]) * *(float *)theArg2;
+        rate = hitMap(&hit, from.f, to.f);
+        if (theArg3) memcpy((void *)theArg3, &hit, sizeof(hit));
+        return rate >= 0.0f && rate <= 1.0f ? 1 : 0;
+    }
+    case 0:
+    default:
+        return 0;
+    }
+}
 
 extern "C" int func_0020B268()
 {
