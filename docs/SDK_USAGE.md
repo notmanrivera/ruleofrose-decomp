@@ -11,31 +11,31 @@ Generated from `asm/**/*.s` and `config/splits.tsv` with `tools/sdk_usage.py --m
 | library | functions | direct | sdk_only | nobody | bytes | direct bytes | sdk_only bytes | nobody bytes |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
 | crt0 | 4 | 1 | 0 | 3 | 596 | 8 | 0 | 588 |
-| libc | 108 | 27 | 65 | 16 | 35,044 | 5,096 | 28,456 | 1,492 |
+| libc | 106 | 27 | 63 | 16 | 34,912 | 5,096 | 28,324 | 1,492 |
 | libcdvd | 32 | 11 | 12 | 9 | 7,532 | 3,140 | 2,572 | 1,820 |
 | libdbc | 19 | 2 | 8 | 9 | 4,648 | 744 | 1,812 | 2,092 |
 | libdev | 45 | 4 | 0 | 41 | 4,296 | 112 | 0 | 4,184 |
 | libdma | 19 | 4 | 5 | 10 | 2,084 | 420 | 828 | 836 |
-| libgcc | 142 | 13 | 30 | 99 | 29,756 | 1,780 | 10,332 | 17,644 |
+| libgcc | 142 | 14 | 29 | 99 | 29,756 | 1,844 | 10,268 | 17,644 |
 | libgraph | 21 | 16 | 5 | 0 | 7,788 | 6,668 | 1,120 | 0 |
 | libipu | 7 | 2 | 5 | 0 | 1,584 | 564 | 1,020 | 0 |
 | libkernl | 348 | 50 | 133 | 165 | 50,420 | 8,540 | 19,284 | 22,596 |
-| libm | 36 | 13 | 23 | 0 | 18,860 | 2,076 | 16,784 | 0 |
+| libm | 38 | 13 | 25 | 0 | 18,992 | 2,076 | 16,916 | 0 |
 | libmc | 26 | 19 | 4 | 3 | 6,140 | 4,964 | 416 | 760 |
 | libmpeg | 125 | 9 | 94 | 22 | 41,820 | 1,388 | 38,996 | 1,436 |
 | libpad2 | 15 | 6 | 6 | 3 | 2,200 | 1,048 | 672 | 480 |
 | libscf | 21 | 1 | 13 | 7 | 1,740 | 72 | 1,208 | 460 |
 | libvib | 2 | 1 | 0 | 1 | 364 | 236 | 0 | 128 |
 | libvu0 | 42 | 13 | 1 | 28 | 3,316 | 892 | 116 | 2,308 |
-| **total** | **1,012** | **192** | **404** | **416** | **218,188** | **37,748** | **123,616** | **56,824** |
+| **total** | **1,012** | **193** | **403** | **416** | **218,188** | **37,812** | **123,552** | **56,824** |
 
 ## Libraries
 
 ### `crt0`
-`rx/rxdebug` takes the address of `func_00100248` (which tail-calls `libkernl`'s `Exit`, used when hooking/redirecting exit in `rxSysExit`). `_start` (576 B) is the ELF entry point (`0x100008`), so nothing in `asm/` calls it and it appears under `nobody`; at boot it clears BSS, calls `_InitSys`, `FlushCache`, `atexit`, and `main`, then tail-calls `exit`. On PC and PS Vita, `crt0` is replaced by the host C/C++ runtime entry point (e.g. `port/src/host/main.cpp` on PC) and `Exit` maps to host process exit.
+`rx/rxdebug` takes the address of `_exit` (which tail-calls `libkernl`'s `Exit`, used when hooking/redirecting exit in `rxSysExit`). `_start` (576 B) is the ELF entry point (`0x100008`), so nothing in `asm/` calls it and it appears under `nobody`; at boot it clears BSS, calls `_InitSys`, `FlushCache`, `atexit`, and `main`, then tail-calls `exit`. On PC and PS Vita, `crt0` is replaced by the host C/C++ runtime entry point (e.g. `port/src/host/main.cpp` on PC) and `Exit` maps to host process exit.
 
 ### `libc`
-Used broadly across game code, `mw/i3d`, and `rx/` (27 direct functions, 682 call sites): memory/string manipulation (`memset` at 171 sites across 56 files, `strlen`, `strcpy`, `memcpy`, `strcmp`, `strncpy`, `strstr`, `memmove`, `memcmp`, `strncmp`, `strcasecmp`, `strrchr`, `strchr`, `strlwr`, `strncasecmp`), formatting and number parsing (`sprintf` in `unk/EventTestTask`, `unk/MnuDiary`, `unk/MnuPBook`, `mnu/mnusvld`, `msg/msgman`, etc.; `snprintf` in `sequence/sequence`, `game/gamman`, `game/gamsnd`, `task/tsk_scene`, `mnu/mnusvld`; `vsprintf` in `mw/i3d`, `rx/rxsys`; `atoi`; `strtol` in `msg/msgman`; `func_00278288` in `mag/magscenefocus`, which tail-calls `strtod`), RNG (`rand` in `unk/TskMsgMan`, `system/sysnowloading`, `mag/maglifetest`, `unk/DisplayMessage`, `unk/Eff0`), binary search (`bsearch` in `unk/001BE2CC`), `malloc`/`free` (`unk/001056E8`, `bed/bedmemory` backing the game's `BedMemory` heap), `exit` (`rx/rxsys`), and `fflush` (`mw/i3d`). On PC and PS Vita, the host C library replaces these directly, with small shims for PS2 newlib functions missing on the host (such as `strlwr` in `port/src/sdk/misc.cpp`).
+Used broadly across game code, `mw/i3d`, and `rx/` (27 direct functions, 682 call sites): memory/string manipulation (`memset` at 171 sites across 56 files, `strlen`, `strcpy`, `memcpy`, `strcmp`, `strncpy`, `strstr`, `memmove`, `memcmp`, `strncmp`, `strcasecmp`, `strrchr`, `strchr`, `strlwr`, `strncasecmp`), formatting and number parsing (`sprintf` in `unk/EventTestTask`, `unk/MnuDiary`, `unk/MnuPBook`, `mnu/mnusvld`, `msg/msgman`, etc.; `snprintf` in `sequence/sequence`, `game/gamman`, `game/gamsnd`, `task/tsk_scene`, `mnu/mnusvld`; `vsprintf` in `mw/i3d`, `rx/rxsys`; `atoi`; `strtol` in `msg/msgman`; `atof` in `mag/magscenefocus`, which tail-calls `strtod`), RNG (`rand` in `unk/TskMsgMan`, `system/sysnowloading`, `mag/maglifetest`, `unk/DisplayMessage`, `unk/Eff0`), binary search (`bsearch` in `unk/001BE2CC`), `malloc`/`free` (`unk/001056E8`, `bed/bedmemory` backing the game's `BedMemory` heap), `exit` (`rx/rxsys`), and `fflush` (`mw/i3d`). On PC and PS Vita, the host C library replaces these directly, with small shims for PS2 newlib functions missing on the host (such as `strlwr` in `port/src/sdk/misc.cpp`).
 
 ### `libcdvd`
 Called only by the RX library (`rx/filecdrom` and `rx/rxsys`), never directly by game code or `mw/i3d`: `rx/rxsys` calls `sceCdInit`, `sceCdMmode`, and `sceCdGetDiskType`; `rx/filecdrom` calls `sceCdMmode`, `sceCdGetDiskType`, `sceCdGetError`, `sceCdDiskReady`, `sceCdRead`, `sceCdReadClock`, `sceCdReadDvdDualInfo`, `sceCdStatus`, `sceCdSync`, and `sceCdTrayReq`. On PC and PS Vita, disc reads map to host file access against the extracted files or disc ISO (`port/src/sdk/libcdvd.cpp` + `port/src/host/vfs.cpp` on PC; `sceIoOpen`/`sceIoRead` or VFS on PS Vita), `sceCdReadClock` maps to the host RTC, and drive/tray status checks become stubs.
@@ -62,7 +62,7 @@ Only `sceIpuStopDMA` and `sceIpuRestartDMA` are called directly, once each in `s
 Called across `rx/` (`rx/rxsys`, `rx/rxthsys`, `rx/rxfile`, `rx/filecdrom`, `rx/filereq`, `rx/rpcclient`, `rx/rxfilesif`, `rx/sndiop`, `rx/sndspu`, `rx/rxgsvs`, `rx/rxdebug`, `rx/rxthsync`) and game code (`mag/magsystem`, `system/sysnowloading`, `unk/002043DC`, `unk/002039A4`, `task/naga_chunk`, `game/gamman`, `unk/TskMsgMan`, `unk/002155F4`, `debug/naga_debug`, `mw/i3d`). Covers interrupt disable/enable (`DIntr`/`EIntr` in `rx/`), cache flushing (`FlushCache`, 44 sites), semaphores (`CreateSema`/`DeleteSema`/`WaitSema`/`PollSema`/`iSignalSema` in `MagSystem` vsync and `rx/`), threads and alarms (`StartThread`, `DeleteThread`, `SuspendThread`, `TerminateThread`, `ChangeThreadPriority`, `ReferThreadStatus`, `ReferSemaStatus`, `ReleaseAlarm`, and unnamed syscall stubs `func_0025D5C0`..`func_0025E300` whose exact roles are unknown where unnamed), SIF RPC / IOP module loading (`sceSifInitRpc`, `sceSifBindRpc`, `sceSifCallRpc`, `sceSifCheckStatRpc`, `sceSifInitIopHeap`, `sceSifLoadModule`, `sceSifRebootIop`, `sceSifSyncIop`, `sceSifExitCmd`, `sceSifDmaStat`, `sceSifGetOtherData`, all in `rx/`), host/debug file I/O (`sceOpen`, `sceClose`, `sceRead`, `sceWrite`, `sceLseek`, `sceIoctl`, `sceFsReset`), `scePrintf`, `SetDebugHandler`, `VSync`, and `LoadExecPS2`. (`_InitSys` and 34 boot-init functions are called by `crt0`'s `_start` and therefore sit in `nobody`.) On PC and PS Vita, threads/semaphores map to host OS primitives (`std::thread`/mutexes or `sceKernel*` on Vita; `port/src/sdk/kernel.cpp`), `DIntr`/`EIntr`/`FlushCache` become mutexes or no-ops, `sceOpen`..`sceClose` and `scePrintf` map to host VFS/logging (`port/src/sdk/sif.cpp`), and SIF/IOP RPC calls disappear once `rx/` audio and file I/O are replaced by native audio and VFS.
 
 ### `libm`
-Used for single-precision math across game code and `mw/i3d` (`sinf` 133 sites, `cosf` 110, `sqrtf` 54, `func_0026CB00` [`__ieee754_atan2f`] 35, `func_0026CAD0` [`__ieee754_acosf`] 18, `modff` 11, `tanf` 5, `asinf` 4, `atanf` 3, `func_0026CB30` [`__ieee754_powf`] 2, `func_0026CB18` [`__ieee754_fmodf`] 1) plus double-precision `sin` and `cos` (1 site each in `unk/Eff0`). On PC and PS Vita, standard `<math.h>` / `<cmath>` provides every function directly.
+Used for single-precision math across game code and `mw/i3d` (`sinf` 133 sites, `cosf` 110, `sqrtf` 54, `atan2f` 35, `acosf` 18, `modff` 11, `tanf` 5, `asinf` 4, `atanf` 3, `powf` 2, `fmodf` 1) plus double-precision `sin` and `cos` (1 site each in `unk/Eff0`). On PC and PS Vita, standard `<math.h>` / `<cmath>` provides every function directly.
 
 ### `libmc`
 `unk/002043DC` calls `sceMcInit` and `sceMcEnd` at startup/shutdown, and `mcd/mcdman` (`McdMan`) calls all 17 card operations (`sceMcSync` at 15 sites, `sceMcDelete` at 2 sites, plus `sceMcGetInfo`, `sceMcGetDir`, `sceMcOpen`, `sceMcRead`, `sceMcWrite`, `sceMcClose`, `sceMcSeek`, `sceMcFlush`, `sceMcMkdir`, `sceMcChdir`, `sceMcFormat`, `sceMcUnformat`, `sceMcGetEntSpace`, `sceMcRename`, `sceMcGetSlotMax`) for saving, loading, and `icon.sys`/icon handling. On PC and PS Vita, this maps to host save-directory file I/O (SDL pref path / `std::filesystem` on PC; `savedata0:` / `sceAppUtilSaveData*` or `ux0:data/` on PS Vita) with `McdMan` metadata/sync emulation.
