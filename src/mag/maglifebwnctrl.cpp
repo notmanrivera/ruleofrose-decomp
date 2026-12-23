@@ -23,6 +23,7 @@ extern const char D_002EC388[];
 extern const char D_002EC390[];
 extern const char D_002EC398[];
 float vecYaw(const float *);
+float vecLength(float *);
 extern "C" int func_0012B19C(MagLifeBwnCtrl *);
 extern "C" int func_0010423C(int, int);
 extern "C" int func_0012AB20(MagLifeBwnCtrl *) ASM_NOTHROW;
@@ -402,6 +403,22 @@ extern "C" void live__24MagLifeBwnCtrlModeFollowR14MagLifeBwnCtrl(MagLifeBwnCtrl
 INCLUDE_ASM("asm/nonmatchings/mag/maglifebwnctrl", live__24MagLifeBwnCtrlModeFollowR14MagLifeBwnCtrl);
 #endif
 
+static inline void addVec(DogVector &a, const DogVector &b)
+{
+    a.m_x += b.m_x;
+    a.m_y += b.m_y;
+    a.m_z += b.m_z;
+    a.m_w = 1.0f;
+}
+
+static inline void mulVec(DogVector &a, float s)
+{
+    a.m_x *= s;
+    a.m_y *= s;
+    a.m_z *= s;
+    a.m_w = 1.0f;
+}
+
 static inline void subVec(DogVector &a, const DogVector &b)
 {
     a.m_x -= b.m_x;
@@ -558,8 +575,6 @@ INCLUDE_RODATA("asm/nonmatchings/mag/maglifebwnctrl", D_002EBE48);
 
 INCLUDE_RODATA("asm/nonmatchings/mag/maglifebwnctrl", D_002EBE60);
 
-// NON_MATCHING: 94/211 differ, 2 relocs differ (size 0x34C, game 0x340), 56 edits
-#ifdef NON_MATCHING
 extern "C" int func_001034B8();
 extern "C" void func_0017EB3C(WrdSrv *, float *, int, const float *);
 extern "C" int func_0017EC1C(WrdSrv *, int, int, WrdRoomPath *);
@@ -568,8 +583,8 @@ extern "C" void init__22MagLifeBwnCtrlModeFindR14MagLifeBwnCtrl(MagLifeBwnCtrlMo
     arg1->m_unk78 = 1;
     arg1->m_unk7C = 0;
     if (arg1->m_data == 0) {
-        int &err = arg1->m_unk0C;
-        int &step = arg1->m_data;
+        int &work2 = arg1->m_unk0C;
+        int &work = arg1->m_data;
         arg1->m_unk80 = 0;
         arg1->m_unk64 = 0;
         arg1->m_unk68 = -1;
@@ -579,8 +594,8 @@ extern "C" void init__22MagLifeBwnCtrlModeFindR14MagLifeBwnCtrl(MagLifeBwnCtrlMo
         func_0017EB3C(&D_00298EE0, &pos.m_x, area, &bwnpos.m_x);
         ObjStat *obj = (ObjStat *)func_001267D8((int)arg0, (int)&arg1->m_find, area, (int)&pos);
         if (obj == 0) {
-            step = 0xC;
-            err = 0;
+            work2 = 0;
+            work = 0xC;
             return;
         }
         int objArea = utlFindGetArea(obj);
@@ -592,72 +607,71 @@ extern "C" void init__22MagLifeBwnCtrlModeFindR14MagLifeBwnCtrl(MagLifeBwnCtrlMo
             if (res >= 0) {
                 arg1->m_bwn->func_0011A704(0xB);
                 arg1->m_bwn->message(6, 3, 0);
-                err = -1;
                 if (res == 0) {
-                    err = -2;
+                    work2 = -2;
+                } else {
+                    work2 = -1;
                 }
-                step = 0;
+                work = 0;
+            } else {
+                if (res == -1) {
+                    work2 = 3;
+                    work = 0xC;
+                } else if (res == -2) {
+                    work2 = 5;
+                    work = 0xC;
+                } else {
+                    work2 = 6;
+                    work = 0xC;
+                }
+            }
+        } else {
+            WrdRoomPath areapath;
+            if (func_0017EC1C(&D_00298EE0, area, objArea, &areapath) == 0) {
+                work2 = 1;
+                work = 0xC;
                 return;
             }
-            if (res == -1) {
-                err = 3;
-            } else if (res == -2) {
-                err = 5;
-            } else {
-                err = 6;
+            if (areapath.m_count < 2) {
+                ror_assert(D_002EBE28, 0x47B, "areapath.m_num >= 2");
             }
-            step = 0xC;
-            return;
+            for (int i = 0; i < areapath.m_count; i++) {
+            }
+            UtlFindInfo info;
+            if (func_00102DC0(&info, area, areapath.m_rooms[1]->m_id, &bwnpos.m_x) != 0) {
+                *(DogVector *)&arg0->m_doorPos = info.m_pos;
+                arg0->m_unk20 = info.m_ang;
+                arg0->m_unk26 = arg0->m_unk27 = info.m_oid == area;
+                arg0->m_unk24 = (short)info.m_state;
+                work = 2;
+            } else {
+                work2 = 2;
+                work = 0xC;
+            }
         }
-        WrdRoomPath areapath;
-        if (func_0017EC1C(&D_00298EE0, area, objArea, &areapath) == 0) {
-            step = 0xC;
-            err = 1;
-            return;
-        }
-        if (areapath.m_count < 2) {
-            ror_assert(D_002EBE28, 0x47B, "areapath.m_num >= 2");
-        }
-        for (int i = 0; i < areapath.m_count; i++) {
-        }
-        UtlFindInfo info;
-        if (func_00102DC0(&info, area, areapath.m_rooms[1]->m_id, &bwnpos.m_x) != 0) {
-            bool same = (info.m_oid == area);
-            *(u_long128 *)&arg0->m_unk10 = *(u_long128 *)&info.m_pos;
-            arg0->m_unk24 = info.m_state & 0xFF;
-            arg0->m_unk25 = (info.m_state >> 8) & 0xFF;
-            arg0->m_unk20 = info.m_ang;
-            arg0->m_unk26 = same;
-            arg0->m_unk27 = same;
-            step = 2;
-            return;
-        }
-        err = 2;
-        step = 0xC;
-        return;
-    }
-    int &err = arg1->m_unk0C;
-    int &step = arg1->m_data;
-    int res = func_0012349C(arg1->m_bwn, &arg1->m_targetPos);
-    if (res >= 0) {
-        arg1->m_bwn->func_0011A704(0xB);
-        arg1->m_bwn->message(6, 3, 0);
-        err = -1;
-        step = 0;
-        return;
-    }
-    if (res == -1) {
-        err = 3;
-    } else if (res == -2) {
-        err = 5;
     } else {
-        err = 6;
+        int &work2 = arg1->m_unk0C;
+        int &work = arg1->m_data;
+        int res = func_0012349C(arg1->m_bwn, &arg1->m_targetPos);
+        if (res >= 0) {
+            arg1->m_bwn->func_0011A704(0xB);
+            arg1->m_bwn->message(6, 3, 0);
+            work2 = -1;
+            work = 0;
+        } else {
+            if (res == -1) {
+                work2 = 3;
+                work = 0xC;
+            } else if (res == -2) {
+                work2 = 5;
+                work = 0xC;
+            } else {
+                work2 = 6;
+                work = 0xC;
+            }
+        }
     }
-    step = 0xC;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/mag/maglifebwnctrl", init__22MagLifeBwnCtrlModeFindR14MagLifeBwnCtrl);
-#endif
 
 INCLUDE_RODATA("asm/nonmatchings/mag/maglifebwnctrl", D_002EBEA8);
 
@@ -675,12 +689,214 @@ INCLUDE_RODATA("asm/nonmatchings/mag/maglifebwnctrl", D_002EC000);
 
 INCLUDE_RODATA("asm/nonmatchings/mag/maglifebwnctrl", D_002EC028);
 
-INCLUDE_ASM("asm/nonmatchings/mag/maglifebwnctrl", live__22MagLifeBwnCtrlModeFindR14MagLifeBwnCtrl);
+extern const int D_002EC028[];
+extern "C" int func_00128724(MagLifeBwnCtrlModeFind *, DogVector *);
+extern "C" int func_00128854(MagLifeBwnCtrlModeFind *, MagLifeBwnCtrl *, MagBwnVec4 *, int);
+extern "C" void func_0012498C(MagLifeBwn *);
+
+// err (m_unk0C): what went wrong, and the motion D_002EC028 has for it.
+enum {
+    ERR_CANNOT_FIND_ITEM,
+    ERR_END = 7
+};
+
+extern "C" void live__22MagLifeBwnCtrlModeFindR14MagLifeBwnCtrl(MagLifeBwnCtrlModeFind *arg0, MagLifeBwnCtrl *arg1)
+{
+    int &work = arg1->m_data;
+    int &work2 = arg1->m_unk0C;
+    float yaw;
+    DogVector dir;
+    DogVector pos;
+    arg1->m_bwn->func_00119F88(&pos);
+    int busy = work & 1;
+    switch (work & 0xFE) {
+    case 0: {
+        DogVector to(*(DogVector *)&arg1->m_targetPos);
+        subVec(to, pos);
+        if (to.m_y >= -150.0f && to.m_y <= 50.0f) {
+            to.m_y = 0.0f;
+        }
+        yaw = vecLength(&to.m_x);
+        if (yaw < 100.0f) {
+            work = 8;
+            return;
+        }
+        if (arg1->m_bwn->m_unkCC0 != 0) {
+            arg1->m_bwn->message(1, 0x26, 0);
+            work = 0x10;
+        } else if (arg1->m_bwn->m_unkCAC > 30) {
+            work2 = 6;
+            work = 0xC;
+            return;
+        }
+        break;
+    }
+    case 2:
+        if (!busy) {
+            arg1->m_bwn->func_0011A704(0xB);
+            arg0->m_unk26 &= 1;
+            if (func_00128854(arg0, arg1, &arg1->m_targetPos, arg0->m_unk26) >= 0) {
+                arg0->m_unk27 = arg0->m_unk26;
+            } else if (func_00128854(arg0, arg1, &arg1->m_targetPos, arg0->m_unk26 != 1) >= 0) {
+                arg0->m_unk27 = arg0->m_unk26 ^ 1;
+            } else {
+                work2 = 4;
+                work = 0xC;
+                return;
+            }
+            if (func_00128724(arg0, &pos) == 0) {
+                arg1->m_bwn->message(6, 3, 0);
+                work = 3;
+                return;
+            }
+            work = 6;
+            return;
+        }
+        if (func_00128724(arg0, &pos) != 0) {
+            work = 6;
+            return;
+        }
+        if (arg1->m_bwn->m_unkCC0 != 0) {
+            work = 6;
+            return;
+        }
+        if (arg1->m_bwn->m_unkCAC > 30) {
+            work2 = 6;
+            work = 0xC;
+            return;
+        }
+        break;
+    case 4:
+        if (!busy) {
+            arg1->m_bwn->message(1, 0x42, 0);
+            work = 5;
+        } else if (arg1->m_bwn->m_unkCC0 != 0 || arg1->m_bwn->m_unkCAC > 30 || arg1->m_bwn->func_0011A054() != 0) {
+            work = 2;
+        }
+        break;
+    case 6:
+        if (!busy) {
+            float rot = arg0->m_unk20;
+            if (arg0->m_unk26 != 0) {
+                rot -= DOG_PI;
+            }
+            yaw = rot;
+            angleNormalize(yaw);
+            arg1->m_bwn->message(8, *(int *)&yaw, 0);
+            work = 7;
+        } else if (arg1->m_bwn->m_unkCC0 != 0) {
+            work2 = arg0->m_unk24;
+            work = 0xA;
+        } else if (arg1->m_bwn->m_unkCAC > 30 || arg1->m_bwn->func_0011A028() == 2) {
+            work = 4;
+        }
+        break;
+    case 8:
+        if (!busy) {
+            dir = *(DogVector *)&arg1->m_targetPos;
+            subVec(dir, pos);
+            yaw = vecYaw(&dir.m_x);
+            arg1->m_bwn->message(8, *(int *)&yaw, 0);
+            work = 9;
+        } else if (arg1->m_bwn->m_unkCC0 != 0) {
+            work2 = -1;
+            work = 0xA;
+        } else if (arg1->m_bwn->m_unkCAC > 30) {
+            work2 = 6;
+            work = 0xC;
+            return;
+        }
+        break;
+    case 0xA: {
+        MagLifeBwn *bwn = arg1->m_bwn;
+        bwn->m_frame = -1;
+        bwn->m_no = -1;
+        if (arg1->m_unk0C == 0) {
+            arg1->m_bwn->setSitMode(0);
+            func_0012498C(arg1->m_bwn);
+            arg1->m_bwn->message(1, 0x1F, 0);
+            work = 0xE;
+        } else if (arg1->m_unk0C < 0) {
+            func_0012A56C(arg1, 5, 0, 0);
+        } else {
+            arg1->m_bwn->message(1, 2, 0);
+            work = 0x10;
+        }
+        arg1->m_unk84 = 0;
+        break;
+    }
+    case 0xC:
+        if (!busy) {
+            arg1->m_bwn->func_0011A704(8);
+            arg1->m_unk7C = -1;
+            arg1->m_unk78 = 0;
+            if (!(ERR_CANNOT_FIND_ITEM <= work2 && work2 < ERR_END)) {
+                ror_assert(D_002EBE28, 0x5F1, "ERR_CANNOT_FIND_ITEM <= work2 && work2 < ERR_END");
+            }
+            MagLifeBwn *bwn = arg1->m_bwn;
+            bwn->m_frame = -1;
+            bwn->m_no = -1;
+            arg1->m_bwn->message(1, D_002EC028[work2], (void *)1);
+            work = 0xD;
+        } else if (arg1->m_bwn->m_unkCC0 != 0 || arg1->m_unk84 > 900 || arg1->m_bwn->func_0011A028() == 2) {
+            func_0012A56C(arg1, 1, 0, 0);
+        } else {
+            DogVector pc;
+            arg1->m_pc->func_00119F88(&pc);
+            if (vecDist(&pos.m_x, &pc.m_x) > 300.0f) {
+                func_0012A56C(arg1, 2, 0, 0);
+            }
+        }
+        break;
+    case 0xE:
+        if (!busy) {
+            dir = pos;
+            subVec(dir, *(DogVector *)&arg0->m_doorPos);
+            vecTurnY(&dir.m_x, -arg0->m_unk20);
+            if (arg0->m_unk27 != 0) {
+                yaw = 95.0f - dir.m_z;
+            } else {
+                yaw = -95.0f - dir.m_z;
+            }
+            if (yaw < -1.0f) {
+                yaw = -1.0f;
+            }
+            if (yaw > 1.0f) {
+                yaw = 1.0f;
+            }
+            dir.set(0.0f, 0.0f, yaw);
+            vecTurnY(&dir.m_x, arg0->m_unk20);
+            DogActor *actor = arg1->m_bwn->getActor();
+            addVec(actor->m_pos, dir);
+            actor->m_dirty = 1;
+            if (yaw != 1.0f && yaw != -1.0f) {
+                work = 0xF;
+            }
+        }
+        if (arg1->m_unk84 > 1800) {
+            arg1->m_unk78 = 0;
+            func_0012A56C(arg1, 1, 0, 0);
+        }
+        break;
+    default:
+        if (arg1->m_unk84 > 1800) {
+            arg1->m_unk78 = 0;
+            func_0012A56C(arg1, 1, 0, 0);
+        }
+        break;
+    }
+    if (arg1->m_bwn->func_0011A028() == 0x20) {
+        float t = arg1->m_bwn->getActor()->func_0010DA4C();
+        if ((t >= 0.0f && t < 1.0f) || (t >= 10.0f && t < 11.0f)) {
+            arg1->m_bwn->func_0011A704(0x13);
+        }
+    }
+}
 
 extern "C" int func_00128724(MagLifeBwnCtrlModeFind *arg0, DogVector *arg1)
 {
     DogVector v = *arg1;
-    MagBwnVec4 *pos = &arg0->m_unk10;
+    MagBwnVec4 *pos = &arg0->m_doorPos;
     v.m_y -= pos->y;
     v.m_w = 1.0f;
     v.m_x -= pos->x;
@@ -714,7 +930,7 @@ extern "C" int func_00128854(MagLifeBwnCtrlModeFind *arg0, MagLifeBwnCtrl *arg1,
     arg2->x = 0.0f;
     arg2->y = 0.0f;
     vecTurnY(&arg2->x, arg0->m_unk20);
-    MagBwnVec4 *pos = &arg0->m_unk10;
+    MagBwnVec4 *pos = &arg0->m_doorPos;
     arg2->x += pos->x;
     arg2->y += pos->y;
     arg2->z += pos->z;
@@ -938,7 +1154,6 @@ extern "C" int func_00103FAC(int);
 extern "C" int func_00103FD8(int);
 extern "C" int func_0010411C(int);
 extern "C" void func_00215BB4(float *);
-float vecLength(float *);
 
 enum {
     MODE_START, MODE_ROTATING, MODE_BARK, MODE_BARKING, MODE_MOVE, MODE_MOVING,
@@ -946,22 +1161,6 @@ enum {
     MODE_UNBITE, MODE_BITE_END, MODE_GO_ENEMY, MODE_MOVE4ENEMY, MODE_MOVING4ENEMY, MODE_WAIT,
     MODE_END
 };
-
-static inline void addVec(DogVector &a, const DogVector &b)
-{
-    a.m_x += b.m_x;
-    a.m_y += b.m_y;
-    a.m_z += b.m_z;
-    a.m_w = 1.0f;
-}
-
-static inline void mulVec(DogVector &a, float s)
-{
-    a.m_x *= s;
-    a.m_y *= s;
-    a.m_z *= s;
-    a.m_w = 1.0f;
-}
 
 static inline float wrapRot(float a)
 {
@@ -2070,7 +2269,7 @@ extern "C" void func_0012BA80(MagLifeBwnCtrl *self)
     self->m_unk7C = 0;
     self->m_unk80 = 0;
     self->m_unk88 = 0;
-    bwnVecClear(&self->m_modeFind.m_unk10);
+    bwnVecClear(&self->m_modeFind.m_doorPos);
     self->m_modeFindEnd.m_vtbl = _vt$25MagLifeBwnCtrlModeFindEnd;
     self->m_modeMove.m_vtbl = _vt$22MagLifeBwnCtrlModeMove;
     self->m_modeMoveEnd.m_vtbl = _vt$25MagLifeBwnCtrlModeMoveEnd;

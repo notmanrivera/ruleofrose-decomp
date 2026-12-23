@@ -118,11 +118,10 @@ struct MagLifeBwnCtrlModeStay : public MagLifeBwnCtrlMode {};     // size 0x04
 
 struct MagLifeBwnCtrlModeFind : public MagLifeBwnCtrlMode {
     unsigned char m_pad04[0xC];         // +0x04..+0x0F
-    MagBwnVec4 m_unk10;                 // +0x10..+0x1F
-    float m_unk20;                      // +0x20
-    unsigned char m_unk24;              // +0x24
-    unsigned char m_unk25;              // +0x25
-    unsigned char m_unk26;              // +0x26
+    MagBwnVec4 m_doorPos;               // +0x10..+0x1F: the door to go through (name: ours)
+    float m_unk20;                      // +0x20: its angle
+    short m_unk24;                      // +0x24
+    signed char m_unk26;                // +0x26
     signed char m_unk27;                // +0x27
     unsigned char m_pad28[0x8];         // +0x28..+0x2F
 }; // size 0x30
