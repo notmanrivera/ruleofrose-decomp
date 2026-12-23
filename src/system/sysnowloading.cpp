@@ -959,7 +959,293 @@ extern "C" int func_00206944()
 }
 
 
-INCLUDE_ASM("asm/nonmatchings/system/sysnowloading", func_0020694C);
+struct GamScriptBlock;
+extern "C" void func_001C5BF4(GamMan *, int);
+extern "C" void func_001C98B8(GamMan *);
+extern "C" void func_001357B0(MagScene *, int, int);
+extern "C" void func_001E17B4(GamSndMan *, int);
+extern "C" void func_001C82F8(GamMan *, unsigned short, int);
+extern "C" void func_001CFB38(GamMan *, int);
+extern "C" void func_001CBDFC(GamMan *, int, GamScriptBlock *);
+extern "C" void func_00131184(MagScene *, int, int, int);
+extern "C" void func_001C3D38(GamMan *);
+extern "C" void func_001DEAAC(GamTrgMan *);
+extern "C" void func_001DEA40(GamTrgMan *);
+extern "C" int func_001E7D7C(GamTaskMan *, int);
+extern "C" void func_001E7724(GamTaskMan *, int);
+extern "C" void func_001F4184(TskSysFunc *, int, int, int);
+extern "C" int func_001C8F7C(GamMan *, unsigned short, int);
+extern "C" void func_001C8598(GamMan *, unsigned short, int);
+extern "C" int func_001C8AE8(GamMan *, unsigned short, int);
+extern "C" void func_001C7A4C(GamMan *, unsigned short);
+extern "C" int func_001F83F4(const char *, int *, int);
+extern "C" void func_001F8CEC(const char *);
+extern "C" void func_001CD404(GamMan *);
+extern "C" void func_00135CAC(MagScene *, const char *);
+extern "C" void func_00135D58(MagScene *, float, int);
+extern "C" void func_00135DCC(MagScene *);
+extern int D_00727BD0;
+extern int D_007A3624;
+extern int D_007B2048[];
+
+// Accessors: the game works these addresses out from the GamMan each time.
+static inline int *seqEvtTaskID(GamMan *g) { return &g->m_seqEvtTaskID; }
+static inline int *sysTaskID(GamMan *g) { return &g->m_sysTaskID; }
+static inline void setPCPosAMJ(GamMan *g, const float *pos) { vu0CopyVector(g->m_pcPosAMJ, pos); }
+// Script command to the system: change map (1-9, 22), items (10-13, 60-68),
+// the script hooks (50-53), scenes (70-72), vibration (90), the frame effects.
+extern "C" int func_0020694C(unsigned int theCmd, int theArg1, int theArg2, int theArg3)
+{
+    int param[16];
+    int fade[4];
+
+    switch (theCmd) {
+    case 0:
+        break;
+    case 1:
+        if (D_007812C0.func_001D1A48()) return 0;
+        func_001C6A40(&D_007812C0, 0x100000);
+        D_007812C0.m_sysFlg |= 0x400;
+        func_001C5BF4(&D_007812C0, 1);
+        func_001357B0(D_006E9840.getScene(), 0x10000, 0);
+        break;
+    case 2:
+        if (D_007812C0.func_001D1A48()) return 0;
+        func_001C6A40(&D_007812C0, 0x100000);
+        D_007812C0.m_sysFlg |= 0x400;
+        func_001C98B8(&D_007812C0);
+        func_001C5BF4(&D_007812C0, 2);
+        func_001357B0(D_006E9840.getScene(), 0x10001, 0);
+        break;
+    case 3:
+        if (D_007812C0.func_001D1A48()) return 0;
+        func_001C6A40(&D_007812C0, 0x100000);
+        D_007812C0.m_sysFlg |= 0x400;
+        func_001C5BF4(&D_007812C0, 1);
+        func_001357B0(D_006E9840.getScene(), 0x10003, 0);
+        break;
+    case 4:
+        if (D_007812C0.func_001D1A48()) return 0;
+        func_001C6A40(&D_007812C0, 0x100000);
+        D_007812C0.m_sysFlg |= 0x400;
+        func_001357B0(D_006E9840.getScene(), 0x10004, 0);
+        break;
+    case 5:
+        if (D_007812C0.func_001D1A48()) return 0;
+        func_001C6A40(&D_007812C0, 0x100000);
+        D_007812C0.m_sysFlg |= 0x400;
+        func_001C5BF4(&D_007812C0, 1);
+        func_001357B0(D_006E9840.getScene(), 0x10002, 0);
+        break;
+    case 6:
+        if (D_007812C0.func_001D1A48()) return 0;
+        func_001C6A40(&D_007812C0, 0x100000);
+        D_007812C0.m_sysFlg |= 0x400;
+        func_001357B0(D_006E9840.getScene(), 0x10006, 0);
+        break;
+    case 7:
+        if (!(theArg1 > 0x20000 && theArg1 < 0x800000)) return 0;
+        if (D_007812C0.func_001D1A48()) return 0;
+        func_001C6A40(&D_007812C0, 0x100000);
+        D_007812C0.m_sysFlg |= 0x400;
+        func_001E17B4(D_007812C0.getGamSnd(), 0);
+        func_001357B0(D_006E9840.getScene(), theArg1, 0);
+        break;
+    case 9:
+        if (D_007812C0.func_001D1A48()) return 0;
+        func_001C6A40(&D_007812C0, 0x100000);
+        D_007812C0.m_sysFlg |= 0x400;
+        func_001357B0(D_006E9840.getScene(), theArg1, 0);
+        break;
+    case 10:
+        func_001C7E40(&D_007812C0, (unsigned short)theArg1, 0);
+        break;
+    case 12:
+        return func_001C8A28(&D_007812C0, (unsigned short)theArg1, 0);
+    case 11:
+        func_001C82F8(&D_007812C0, theArg1, 1);
+        break;
+    case 13:
+        func_001C82F8(&D_007812C0, theArg1, 0);
+        break;
+    case 14:
+        return D_007812C0.func_001D1A48() != 0;
+    case 15:
+        if (D_007B205C->m_unk5C != 0) return D_007B205C->m_unk5C;
+        return D_00727BD0;
+    case 16: {
+        unsigned short uid = theArg1;
+        func_001C7E40(&D_007812C0, uid, 0);
+        param[0] = uid;
+        func_001CFB38(&D_007812C0, D_006E9840.getScene()->func_0013F280(0x11, param, 1));
+        break;
+    }
+    case 17:
+        func_001C7E40(&D_007812C0, (unsigned short)theArg1, theArg2);
+        break;
+    case 19:
+        func_001C8414(&D_007812C0, (unsigned short)theArg1);
+        break;
+    case 18: {
+        fade[0] = theArg1;
+        fade[1] = theArg2;
+        fade[2] = theArg3;
+        TskFrameFunc *task = (TskFrameFunc *)operator new(sizeof(TskFrameFunc));
+        func_001F184C(task, 0x13, fade, 0);
+        func_001E71FC(&D_007A3D80, 1, -1, 1, 0, task, 0, seqEvtTaskID(&D_007812C0), 0x11);
+        break;
+    }
+    case 20:
+        func_001CBDFC(&D_007812C0, theArg1, (GamScriptBlock *)theArg2);
+        break;
+    case 21:
+        D_007A3624 = theArg1;
+        break;
+    case 8:
+    case 22:
+        func_00131184(D_006E9840.getScene(), 0, 7, 0);
+        func_001357B0(D_006E9840.getScene(), 0x10005, 0);
+        break;
+    case 25:
+        return func_001C8A28(&D_007812C0, (unsigned short)theArg1, 1);
+    case 30:
+        D_007B2048[theArg1] = theArg2;
+        break;
+    case 31:
+        func_001C3D38(&D_007812C0);
+        break;
+    case 33:
+        func_001DEAAC(D_007812C0.getTrgMan());
+        break;
+    case 34: {
+        if (func_0017EA44(&D_00298EE0, theArg1)) {
+            if (!D_007812C0.chkSysFlg2(0x2000)) {
+                if (D_007812C0.chkSysFlg2(0x4000)) {
+                    D_007812C0.unsetSysFlg2(0x4000);
+                } else {
+                    int *taskID = sysTaskID(&D_007812C0);
+                    if (func_001E7D7C(&D_007A3D80, *taskID)) {
+                        func_001E7724(&D_007A3D80, *taskID);
+                        *taskID = -1;
+                    }
+                }
+            }
+        }
+        TskSysFunc *task = (TskSysFunc *)operator new(sizeof(TskSysFunc));
+        func_001F4184(task, 1, 0, theArg1);
+        func_001E71FC(&D_007A3D80, 1, -1, 1, 0, task, 0, sysTaskID(&D_007812C0), 0x11);
+        break;
+    }
+    case 41:
+        func_001DEA40(D_007812C0.getTrgMan());
+        break;
+    case 42: {
+        int mot = D_007812C0.m_pcLastMot;
+        if (mot == func_001330F4(D_006E9840.getScene(), D_007812C0.getPcChrNo())) return 0xCCCCCCCC;
+        func_001C65E8(&D_007812C0, 4);
+        break;
+    }
+    case 50:
+        D_007812C0.m_callBackMenu[1] = theArg1;
+        D_007812C0.m_callBackMenu[0] = theArg2;
+        break;
+    case 51:
+        D_007812C0.m_callBackSeqEvt[1] = theArg1;
+        D_007812C0.m_callBackSeqEvt[0] = theArg2;
+        break;
+    case 52:
+        D_007812C0.m_jumpAreaAct[1] = theArg1;
+        D_007812C0.m_jumpAreaAct[0] = theArg2;
+        break;
+    case 53:
+        D_007812C0.m_callBackEhon[1] = theArg1;
+        D_007812C0.m_callBackEhon[0] = theArg2;
+        D_007B205C->m_unk190 = theArg3;
+        break;
+    case 60:
+        return func_001C8CA4(&D_007812C0, 0, theArg1);
+    case 62:
+        return func_001C8F7C(&D_007812C0, theArg1, theArg2);
+    case 61:
+        return func_001C8F7C(&D_007812C0, theArg1, 0);
+    case 63:
+        return func_001C94D8(&D_007812C0, theArg1, 1);
+    case 64:
+        return func_001C94D8(&D_007812C0, theArg1, 0);
+    case 65:
+        func_001C8598(&D_007812C0, theArg1, theArg2);
+        break;
+    case 66:
+        return func_001C8AE8(&D_007812C0, theArg1, 1);
+    case 67:
+        func_001C7A4C(&D_007812C0, 0xA00);
+        break;
+    case 68:
+        func_001C7A4C(&D_007812C0, D_007812C0.getPcEquipItem());
+        break;
+    case 70:
+        return func_001F83F4((const char *)theArg1, (int *)theArg2, 1);
+    case 71:
+        func_001F83F4((const char *)theArg1, (int *)theArg2, 0);
+        break;
+    case 72:
+        func_001F8CEC((const char *)theArg1);
+        break;
+    case 80:
+        func_001C6CCC(&D_007812C0, theArg1, (void *)theArg2);
+        break;
+    case 90:
+        if ((unsigned int)theArg1 <= 60) D_006E9840.vibrate(theArg1);
+        else D_006E9840.vibrate(15);
+        break;
+    case 101: {
+        TskFrameFunc *task = (TskFrameFunc *)operator new(sizeof(TskFrameFunc));
+        func_001F184C(task, 7, (void *)theArg1, 0);
+        func_001E71FC(&D_007A3D80, 1, -1, 1, 0, task, 0, seqEvtTaskID(&D_007812C0), 0x11);
+        break;
+    }
+    case 102:
+        func_001CD404(&D_007812C0);
+        break;
+    case 103:
+        setPCPosAMJ(&D_007812C0, (const float *)theArg1);
+        break;
+    case 200:
+        func_00135CAC(D_006E9840.getScene(), (const char *)theArg1);
+        break;
+    case 201:
+        func_00135D58(D_006E9840.getScene(), *(float *)theArg1, theArg2);
+        break;
+    case 202:
+        func_00135DCC(D_006E9840.getScene());
+        break;
+    case 300: {
+        TskFrameFunc *task = (TskFrameFunc *)operator new(sizeof(TskFrameFunc));
+        func_001F184C(task, 0xF, (void *)theArg1, 0x1E);
+        func_001E71FC(&D_007A3D80, 1, -1, 1, 0, task, 0, seqEvtTaskID(&D_007812C0), 0x11);
+        break;
+    }
+    case 301: {
+        TskFrameFunc *task = (TskFrameFunc *)operator new(sizeof(TskFrameFunc));
+        func_001F184C(task, 0x10, 0, 0x1E);
+        func_001E71FC(&D_007A3D80, 1, -1, 1, 0, task, 0, seqEvtTaskID(&D_007812C0), 0x11);
+        break;
+    }
+    case 32:
+    case 40:
+    case 302:
+        break;
+    case 999: {
+        int *taskID = seqEvtTaskID(&D_007812C0);
+        if (func_001E7D7C(&D_007A3D80, *taskID)) {
+            func_001E7724(&D_007A3D80, *taskID);
+            *taskID = -1;
+        }
+        break;
+    }
+    }
+    return 0;
+}
 
 static inline unsigned short loadingPadBit(unsigned short value, int bit) { return (value >> bit) & 1; }
 extern "C" unsigned int func_002076CC(unsigned int arg0, int arg1, int *arg2)
@@ -3195,7 +3481,6 @@ extern "C" int func_0020A7D0(unsigned int arg0, int arg1, int arg2, int arg3, in
     return 0;
 }
 
-// NON_MATCHING: a first draft
 // Script command: does a way meet the map? 1: from theArg1 to theArg2;
 // 2: from theArg1 along the angle theArg2, theArg3 long; 3: ahead of the
 // object theArg1, theArg2 long. theArg3, when given, gets what it met.

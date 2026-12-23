@@ -3169,7 +3169,7 @@ extern "C" int func_001C97F0(GamMan *arg0)
     return 0;
 }
 
-extern "C" void func_001C98B8(void) {
+extern "C" void func_001C98B8(GamMan *) {
 }
 
 extern "C" int func_001C98C0(GamMan *self, int area)
