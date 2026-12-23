@@ -975,28 +975,16 @@ extern "C" int func_0014F360(ClrOutMove *self, int reset)
     return ret;
 }
 
-// NON_MATCHING: 19/88 differ (size 0x160 == game 0x160, store scheduling), 15 edits
-#ifdef NON_MATCHING
 extern "C" void func_0014F72C(ClrOutMove *self)
 {
     ClrEffParamA param0;
     ClrEffParamC param1;
-    int off = 0x837E0;
-    char *effMgr = (char *)&D_006FBD80 + off;
-    float one = 1.0f;
-    float half = 0.5f;
-
-    {
-        register float x PS2_REG("$f2") = self->m_pos[0];
-        register float y PS2_REG("$f0") = self->m_pos[1];
-        register float z PS2_REG("$f1") = self->m_pos[2];
-        self->m_effPos[0] = x;
-        self->m_effPos[1] = y;
-        self->m_effPos[2] = z;
-    }
+    self->m_effPos[0] = self->m_pos[0];
+    self->m_effPos[1] = self->m_pos[1];
+    self->m_effPos[2] = self->m_pos[2];
     self->m_effPos[3] = 0.0f;
     self->m_effDir[0] = 0.0f;
-    self->m_effDir[1] = one;
+    self->m_effDir[1] = 1.0f;
     self->m_effDir[2] = 0.0f;
     self->m_effDir[3] = 0.0f;
 
@@ -1004,35 +992,32 @@ extern "C" void func_0014F72C(ClrOutMove *self)
     param0.m_kind = 0xA;
     param0.m_p0 = self->m_effPos;
     param0.m_p1 = self->m_effDir;
-    param0.m_f18 = half;
-    param0.m_f1C = one;
-    param0.m_f20 = one;
-    param0.m_f24 = one;
-    param0.m_f28 = one;
-    param0.m_f2C = one;
-    param0.m_f30 = one;
-    param0.m_i34 = 8;
     param0.m_unk08 = 0;
-    func_00176CC8((EffMan *)effMgr, (Eff0Arg *)&param0);
+    param0.m_f18 = 0.5f;
+    param0.m_f1C = 1.0f;
+    param0.m_f20 = 1.0f;
+    param0.m_f24 = 1.0f;
+    param0.m_f28 = 1.0f;
+    param0.m_f2C = 1.0f;
+    param0.m_f30 = 1.0f;
+    param0.m_i34 = 8;
+    func_00176CC8(D_006FBD80.getEffMan(), (Eff0Arg *)&param0);
 
-    param1.m_col[2] = one;
-    param1.m_col[3] = half;
-    param1.m_dur = 0x64;
-    param1.m_col[0] = one;
-    param1.m_col[1] = one;
     param1.m_kind = 0xC;
     param1.m_unk08 = 0x14;
     param1.m_pos[0] = self->m_pos[0];
     param1.m_pos[1] = -10.0f;
     param1.m_pos[2] = self->m_pos[2];
     param1.m_unk1C = 100.0f;
-    func_00176CC8((EffMan *)effMgr, (Eff0Arg *)&param1);
+    param1.m_col[0] = 1.0f;
+    param1.m_col[1] = 1.0f;
+    param1.m_col[2] = 1.0f;
+    param1.m_col[3] = 0.5f;
+    param1.m_dur = 0x64;
+    func_00176CC8(D_006FBD80.getEffMan(), (Eff0Arg *)&param1);
 
     func_0014E3D0((ClrMain *)self->m_owner, param1.m_pos, param1.m_unk08, param1.m_dur, 1, 25.0f);
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/unk/ClrMain", func_0014F72C);
-#endif
 
 void ClrOutAtk::enter()
 {
