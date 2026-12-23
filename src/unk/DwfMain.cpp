@@ -1957,66 +1957,54 @@ extern "C" int func_0015F37C(DwfOutAtkNear *self)
     return -1;
 }
 
-// NON_MATCHING: 81/85 differ (size 0x154, game 0x168), 29 edits
-#ifdef NON_MATCHING
 extern "C" int func_0015F744(DwfOutAtkNear *self)
 {
-    struct {
-        unsigned int sp0;
-        char pad4[0xC];
-        int sp10;
-        int sp14;
-        int sp18;
-        char pad1C[0x8];
-        unsigned int sp24;
-        char pad28[0x10];
-        float sp38;
-        char pad3C[0x4];
-        unsigned short sp40;
-        char pad42[0xE];
-    } stack;
+    unsigned int weapon;
+    TskAttackParam param;
+    unsigned short atkType;
     unsigned short itemId;
 
-    func_001DA228((ACHRstat *)self->m_objStat, 0x67, &stack.sp0);
-    if (stack.sp0 != 0) {
+    func_001DA228((ACHRstat *)self->m_objStat, 0x67, &weapon);
+    if (weapon != 0) {
         self->m_hitCount++;
         self->m_owner->setThinkEnable(0);
-        stack.sp10 = self->m_targetOid;
-        stack.sp14 = self->m_type;
-        itemId = func_001CBEDC(&D_007812C0, stack.sp0);
+        param.m_targetOid = self->m_targetOid;
+        param.m_unk04 = self->m_type;
+        itemId = func_001CBEDC(&D_007812C0, weapon);
         if (self->m_type == 2 && itemId == 0xA2E) {
             int hits = self->m_hitCount;
-            stack.sp24 = stack.sp0;
-            if (hits == 0) {
+            param.m_unk14 = weapon;
+            switch (hits) {
+            case 1:
+                param.m_kind = 0x14;
+                break;
+            case 0:
                 if (func_0010423C(0, 0x63) < 0x32) {
-                    stack.sp18 = 0x14;
+                    param.m_kind = 0x14;
                     self->m_hitCount = 1;
                 } else {
-                    stack.sp18 = 0x13;
+                    param.m_kind = 0x13;
                 }
-            } else if (hits == 1) {
-                stack.sp18 = 0x14;
-            } else {
-                stack.sp18 = 0x13;
+                break;
+            default:
+                param.m_kind = 0x13;
+                break;
             }
-            stack.sp38 = self->m_range;
+            param.m_unk28 = self->m_range;
         } else {
-            stack.sp18 = 0x12;
-            func_001DC48C((GamUnqMan *)D_007812C0.m_unq, itemId, 0x28, &stack.sp40);
-            if (stack.sp40 == 4) {
-                stack.sp38 = D_002F0FC0[self->m_type];
+            param.m_kind = 0x12;
+            func_001DC48C(D_007812C0.getUnqMan(), itemId, 0x28, &atkType);
+            if (atkType == 4) {
+                param.m_unk28 = D_002F0FC0[self->m_type];
             } else {
-                stack.sp38 = D_002F0FD0[self->m_type];
+                param.m_unk28 = D_002F0FD0[self->m_type];
             }
         }
-        TskAttack::create(self->m_id, &stack.sp10);
+        TskAttack::create(self->m_id, &param.m_targetOid);
         return 1;
     }
     return 0;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/unk/DwfMain", func_0015F744);
-#endif
 
 INCLUDE_RODATA("asm/nonmatchings/unk/DwfMain", D_002F0F00);
 
