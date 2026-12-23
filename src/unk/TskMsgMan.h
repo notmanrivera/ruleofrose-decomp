@@ -78,6 +78,8 @@ public:
     float m_unkB4;                      // +0xB4: property 0x1105 (ACHRstat::m_unk420); copied, not used here
     unsigned char m_padB8[0x8];
 
+    TskMoveTypeGen() {}
+    TskMoveTypeGen(unsigned int theOid, int theType, int theTarget, int theMtn, float theA, float theB) asm("func_001E9A3C");
     virtual int get_task_type() { return 8; }
     virtual void init() {}
     virtual int exec(int, int, void *);
@@ -191,6 +193,8 @@ public:
     float m_unk2B4;                         // +0x2B4: property 0x1105 (ACHRstat::m_unk420); copied, not used here
     int (TskMoveSectaFindPath::*m_func)();  // +0x2B8
 
+    TskMoveSectaFindPath() {}
+    TskMoveSectaFindPath(unsigned int theOid, int theSecta, int *theFlg, int theMtn, int theTurn, int theE, float theSpeed, float theMtnSpeed) asm("func_001EC940");
     virtual int get_task_type() { return 0xB; }
     virtual void init() {}
     virtual int exec(int, int, void *);
@@ -219,6 +223,8 @@ public:
     float m_unk44;                      // +0x44
     unsigned char m_pad48[0x38];
 
+    TskMoveSecta() {}
+    TskMoveSecta(int theOid, int theType, int theNum, int theTarget, float theSpeed, int theMtn, float theMtnSpeed) asm("func_001ED998");
     virtual int get_task_type() { return 0xC; }
     virtual void init() {}
     virtual int exec(int, int, void *);

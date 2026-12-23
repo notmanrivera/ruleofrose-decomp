@@ -3510,7 +3510,6 @@ static inline void killTask(int *theSlot)
     }
 }
 
-extern "C" void func_001E9A3C(TskMoveTypeGen *, unsigned int, int, int, int, float, float);
 
 static inline float wrapAngle(float theAngle)
 {
@@ -3553,78 +3552,67 @@ extern "C" int func_0020B528(unsigned int theCmd, unsigned int theOid, int theAr
     }
     case 10: {
         killTask(slot);
-        TskMoveTypeGen *task = (TskMoveTypeGen *)operator new(sizeof(TskMoveTypeGen));
-        func_001E9A3C(task, theOid, kind, theArg, 2, (float)theSpeed, 0.016666666f);
+        TskMoveTypeGen *task = new TskMoveTypeGen(theOid, kind, theArg, 2, (float)theSpeed, 0.016666666f);
         func_001E71FC(&D_007A3D80, 1, -1, 1, 0, reinterpret_cast<CmnITask *>(task), 0, slot, 0x11);
         break;
     }
     case 11: {
         killTask(slot);
-        TskMoveTypeGen *task = (TskMoveTypeGen *)operator new(sizeof(TskMoveTypeGen));
-        func_001E9A3C(task, theOid, kind + 1, theArg, 2, (float)theSpeed, 0.016666666f);
+        TskMoveTypeGen *task = new TskMoveTypeGen(theOid, kind + 1, theArg, 2, (float)theSpeed, 0.016666666f);
         func_001E71FC(&D_007A3D80, 1, -1, 1, 0, reinterpret_cast<CmnITask *>(task), 0, slot, 0x11);
         break;
     }
     case 12: {
         killTask(slot);
-        TskMoveTypeGen *task = (TskMoveTypeGen *)operator new(sizeof(TskMoveTypeGen));
-        func_001E9A3C(task, theOid, kind + 5, theArg, 2, *(float *)theSpeed, 0.016666666f);
+        TskMoveTypeGen *task = new TskMoveTypeGen(theOid, kind + 5, theArg, 2, *(float *)theSpeed, 0.016666666f);
         func_001E71FC(&D_007A3D80, 1, -1, 1, 0, reinterpret_cast<CmnITask *>(task), 0, slot, 0x11);
         break;
     }
     case 13: {
         killTask(slot);
-        TskMoveTypeGen *task = (TskMoveTypeGen *)operator new(sizeof(TskMoveTypeGen));
-        func_001E9A3C(task, theOid, kind + 3, theArg, 2, *(float *)theSpeed, 0.016666666f);
+        TskMoveTypeGen *task = new TskMoveTypeGen(theOid, kind + 3, theArg, 2, *(float *)theSpeed, 0.016666666f);
         func_001E71FC(&D_007A3D80, 1, -1, 1, 0, reinterpret_cast<CmnITask *>(task), 0, slot, 0x11);
         break;
     }
     case 14: {
         killTask(slot);
-        TskMoveTypeGen *task = (TskMoveTypeGen *)operator new(sizeof(TskMoveTypeGen));
-        func_001E9A3C(task, theOid, kind + 4, theArg, 2, *(float *)theSpeed, 0.016666666f);
+        TskMoveTypeGen *task = new TskMoveTypeGen(theOid, kind + 4, theArg, 2, *(float *)theSpeed, 0.016666666f);
         func_001E71FC(&D_007A3D80, 1, -1, 1, 0, reinterpret_cast<CmnITask *>(task), 0, slot, 0x11);
         break;
     }
     case 20: {
         killTask(slot);
-        TskMoveTypeGen *task = (TskMoveTypeGen *)operator new(sizeof(TskMoveTypeGen));
-        func_001E9A3C(task, theOid, kind + 2, theArg, 0, (float)theSpeed, 0.016666666f);
+        TskMoveTypeGen *task = new TskMoveTypeGen(theOid, kind + 2, theArg, 0, (float)theSpeed, 0.016666666f);
         func_001E71FC(&D_007A3D80, 1, -1, 1, 0, reinterpret_cast<CmnITask *>(task), 0, slot, 0x11);
         break;
     }
     case 21: {
         killTask(slot);
-        TskMoveTypeGen *task = (TskMoveTypeGen *)operator new(sizeof(TskMoveTypeGen));
-        func_001E9A3C(task, theOid, kind + 1, theArg, 0, (float)theSpeed, 0.016666666f);
+        TskMoveTypeGen *task = new TskMoveTypeGen(theOid, kind + 1, theArg, 0, (float)theSpeed, 0.016666666f);
         func_001E71FC(&D_007A3D80, 1, -1, 1, 0, reinterpret_cast<CmnITask *>(task), 0, slot, 0x11);
         break;
     }
     case 22: {
         killTask(slot);
-        TskMoveTypeGen *task = (TskMoveTypeGen *)operator new(sizeof(TskMoveTypeGen));
-        func_001E9A3C(task, theOid, kind + 6, theArg, 0, (float)theSpeed, 0.016666666f);
+        TskMoveTypeGen *task = new TskMoveTypeGen(theOid, kind + 6, theArg, 0, (float)theSpeed, 0.016666666f);
         func_001E71FC(&D_007A3D80, 1, -1, 1, 0, reinterpret_cast<CmnITask *>(task), 0, slot, 0x11);
         break;
     }
     case 23: {
         killTask(slot);
-        TskMoveTypeGen *task = (TskMoveTypeGen *)operator new(sizeof(TskMoveTypeGen));
-        func_001E9A3C(task, theOid, kind + 5, theArg, 0, *(float *)theSpeed, 0.016666666f);
+        TskMoveTypeGen *task = new TskMoveTypeGen(theOid, kind + 5, theArg, 0, *(float *)theSpeed, 0.016666666f);
         func_001E71FC(&D_007A3D80, 1, -1, 1, 0, reinterpret_cast<CmnITask *>(task), 0, slot, 0x11);
         break;
     }
     case 24: {
         killTask(slot);
-        TskMoveTypeGen *task = (TskMoveTypeGen *)operator new(sizeof(TskMoveTypeGen));
-        func_001E9A3C(task, theOid, kind + 3, theArg, 0, *(float *)theSpeed, 0.016666666f);
+        TskMoveTypeGen *task = new TskMoveTypeGen(theOid, kind + 3, theArg, 0, *(float *)theSpeed, 0.016666666f);
         func_001E71FC(&D_007A3D80, 1, -1, 1, 0, reinterpret_cast<CmnITask *>(task), 0, slot, 0x11);
         break;
     }
     case 25: {
         killTask(slot);
-        TskMoveTypeGen *task = (TskMoveTypeGen *)operator new(sizeof(TskMoveTypeGen));
-        func_001E9A3C(task, theOid, kind + 4, theArg, theMode, *(float *)theSpeed, 0.016666666f);
+        TskMoveTypeGen *task = new TskMoveTypeGen(theOid, kind + 4, theArg, theMode, *(float *)theSpeed, 0.016666666f);
         func_001E71FC(&D_007A3D80, 1, -1, 1, 0, reinterpret_cast<CmnITask *>(task), 0, slot, 0x11);
         break;
     }
@@ -3680,8 +3668,6 @@ extern "C" int func_0020BD00()
 }
 
 
-extern "C" void func_001EC940(TskMoveSectaFindPath *, int, int, int, int, int, int, float, float);
-extern "C" void func_001ED998(TskMoveSecta *, int, int, int, int, float, int, float);
 
 // Script command: walks the object theOid around a target, along points or
 // through sectas (theCmd picks which).
@@ -3749,56 +3735,49 @@ extern "C" int func_0020BD08(unsigned int theCmd, unsigned int theOid, int theNu
     case 30: {
         type = kind;
         killTask(slot);
-        TskMoveSectaFindPath *task = (TskMoveSectaFindPath *)operator new(sizeof(TskMoveSectaFindPath));
-        func_001EC940(task, theOid, theNum, 0, turn, type, 0x7F, *(float *)&theArg2, step);
+        TskMoveSectaFindPath *task = new TskMoveSectaFindPath(theOid, theNum, 0, turn, type, 0x7F, *(float *)&theArg2, step);
         func_001E71FC(&D_007A3D80, 1, -1, 1, 0, reinterpret_cast<CmnITask *>(task), 0, slot, 0x11);
         break;
     }
     case 40: {
         type = kind * 6;
         killTask(slot);
-        TskMoveSecta *task = (TskMoveSecta *)operator new(sizeof(TskMoveSecta));
-        func_001ED998(task, theOid, type, theNum, theArg, *(float *)&theArg2, turn, step);
+        TskMoveSecta *task = new TskMoveSecta(theOid, type, theNum, theArg, *(float *)&theArg2, turn, step);
         func_001E71FC(&D_007A3D80, 1, -1, 1, 0, reinterpret_cast<CmnITask *>(task), 0, slot, 0x11);
         break;
     }
     case 41: {
         type = kind * 6 + 1;
         killTask(slot);
-        TskMoveSecta *task = (TskMoveSecta *)operator new(sizeof(TskMoveSecta));
-        func_001ED998(task, theOid, type, theNum, theArg, *(float *)&theArg2, turn, step);
+        TskMoveSecta *task = new TskMoveSecta(theOid, type, theNum, theArg, *(float *)&theArg2, turn, step);
         func_001E71FC(&D_007A3D80, 1, -1, 1, 0, reinterpret_cast<CmnITask *>(task), 0, slot, 0x11);
         break;
     }
     case 42: {
         type = kind * 6 + 2;
         killTask(slot);
-        TskMoveSecta *task = (TskMoveSecta *)operator new(sizeof(TskMoveSecta));
-        func_001ED998(task, theOid, type, theNum, theArg, *(float *)&theArg2, turn, step);
+        TskMoveSecta *task = new TskMoveSecta(theOid, type, theNum, theArg, *(float *)&theArg2, turn, step);
         func_001E71FC(&D_007A3D80, 1, -1, 1, 0, reinterpret_cast<CmnITask *>(task), 0, slot, 0x11);
         break;
     }
     case 43: {
         type = kind * 6 + 3;
         killTask(slot);
-        TskMoveSecta *task = (TskMoveSecta *)operator new(sizeof(TskMoveSecta));
-        func_001ED998(task, theOid, type, theNum, theArg, *(float *)&theArg2, turn, step);
+        TskMoveSecta *task = new TskMoveSecta(theOid, type, theNum, theArg, *(float *)&theArg2, turn, step);
         func_001E71FC(&D_007A3D80, 1, -1, 1, 0, reinterpret_cast<CmnITask *>(task), 0, slot, 0x11);
         break;
     }
     case 50: {
         type = kind * 6 + 4;
         killTask(slot);
-        TskMoveSecta *task = (TskMoveSecta *)operator new(sizeof(TskMoveSecta));
-        func_001ED998(task, theOid, type, 0, theArg, *(float *)&theArg2, turn, step);
+        TskMoveSecta *task = new TskMoveSecta(theOid, type, 0, theArg, *(float *)&theArg2, turn, step);
         func_001E71FC(&D_007A3D80, 1, -1, 1, 0, reinterpret_cast<CmnITask *>(task), 0, slot, 0x11);
         break;
     }
     case 51: {
         type = kind * 6 + 5;
         killTask(slot);
-        TskMoveSecta *task = (TskMoveSecta *)operator new(sizeof(TskMoveSecta));
-        func_001ED998(task, theOid, type, theLast, theArg, *(float *)&theArg2, turn, step);
+        TskMoveSecta *task = new TskMoveSecta(theOid, type, theLast, theArg, *(float *)&theArg2, turn, step);
         func_001E71FC(&D_007A3D80, 1, -1, 1, 0, reinterpret_cast<CmnITask *>(task), 0, slot, 0x11);
         break;
     }

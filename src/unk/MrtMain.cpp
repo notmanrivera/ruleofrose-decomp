@@ -1,6 +1,7 @@
 #include "include_asm.h"
 #include "unk/MrtMain.h"
 #include "unk/00166AD0.h"
+#include "unk/TskMsgMan.h"
 
 extern "C" void func_0014CDE4(MrtMain *self)
 {
@@ -420,8 +421,7 @@ int MrtOutAtk::exec()
                     func_001E7724(&D_007A3D80, *moveTaskId);
                     *moveTaskId = -1;
                 }
-                void *task = ::operator new(0xC0);
-                func_001E9A3C(task, self->m_id, 0xD, self->m_unk40, 7, 1.0f, 0.016666666f);
+                TskMoveTypeGen *task = new TskMoveTypeGen(self->m_id, 0xD, (int)self->m_unk40, 7, 1.0f, 0.016666666f);
                 func_001E71FC(&D_007A3D80, 1, -1, 1, 0, (CmnITask *)task, 0, moveTaskId, 0x11);
                 self->m_step = 2;
             }

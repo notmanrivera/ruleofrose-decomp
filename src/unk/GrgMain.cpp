@@ -11,6 +11,7 @@
 #include "mag/magscene.h"
 #include "game/gamflags.h"
 #include "unk/001D1BEC.h"
+#include "unk/TskMsgMan.h"
 extern const signed char D_002F08B0[][64];
 extern const float D_002F0430[][8][4];
 extern "C" int func_00154474(GrgMain *);
@@ -98,8 +99,6 @@ extern int _vt$10GrgOutTest;
 extern "C" int func_0010423C(int, int);
 extern "C" int func_00118FEC__9MagSystem(void *);
 extern "C" SctCell *func_001D7F48(GamMan *, float *, int);
-class TskMoveTypeGen;
-extern "C" void func_001E9A3C(TskMoveTypeGen *, unsigned int, int, int, int, float, float);
 extern "C" int func_00154408(GrgMain *);
 extern "C" int func_00154E20(GrgOutDisappear *);
 extern "C" short func_0015558C(GrgOutWalk *);
@@ -887,8 +886,7 @@ extern "C" int func_00155648(GrgOutWalk *self)
         func_001E7724(&D_007A3D80, *taskId);
         *taskId = -1;
     }
-    void *task = operator new(0xC0);
-    func_001E9A3C((TskMoveTypeGen *)task, self->m_id, 0xD, (int)target, 0, 1.0f, 1.0f / 60.0f);
+    TskMoveTypeGen *task = new TskMoveTypeGen(self->m_id, 0xD, (int)target, 0, 1.0f, 1.0f / 60.0f);
     func_001E71FC(&D_007A3D80, 1, -1, 1, 0, (CmnITask *)task, 0, taskId, 0x11);
     return 1;
 }
@@ -942,8 +940,7 @@ extern "C" int func_0015582C(GrgOutWalk *self)
         func_001E7724(&D_007A3D80, *taskId);
         *taskId = -1;
     }
-    void *task = operator new(0xC0);
-    func_001E9A3C((TskMoveTypeGen *)task, self->m_id, 0xD, (int)target, 0, 1.0f, 1.0f / 60.0f);
+    TskMoveTypeGen *task = new TskMoveTypeGen(self->m_id, 0xD, (int)target, 0, 1.0f, 1.0f / 60.0f);
     func_001E71FC(&D_007A3D80, 1, -1, 1, 0, (CmnITask *)task, 0, taskId, 0x11);
     return 1;
 }
