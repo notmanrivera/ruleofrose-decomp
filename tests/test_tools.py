@@ -2497,5 +2497,124 @@ def permuter_runs_logs_publishes_and_counts_false_positives():
         assert smoke["hours"] == "0.10"
 
 
+@case
+def sdk_usage_tracks_direct_sdk_only_and_nobody():
+    import tempfile
+    import sdk_usage as su
+    with tempfile.TemporaryDirectory() as tmp:
+        root = Path(tmp)
+        (root / "config").mkdir()
+        (root / "config/splits.tsv").write_text(
+            "text\trodata\tdata\tbss\tfile\tconfidence\n"
+            "00100000\t-\t-\t-\tgame/foo\tmanual\n"
+            "00101000\t-\t-\t-\tmw/i3d\tmanual\n"
+            "00102000\t-\t-\t-\trx/rxsys\tmanual\n"
+            "00200000\t-\t-\t-\tsdk/liba/a0\tmanual\n"
+            "00201000\t-\t-\t-\tsdk/libb/b0\tmanual\n",
+            encoding="utf8",
+        )
+        for d in ("asm/game", "asm/mw", "asm/rx", "asm/sdk/liba", "asm/sdk/libb", "asm/data/vtbl"):
+            (root / d).mkdir(parents=True)
+        (root / "asm/game/foo.s").write_text(
+            "nonmatching caller1, 0x20\n"
+            "glabel caller1\n"
+            "    /* 0 00100000 00000000 */  jal        sdk_a_direct\n"
+            "  alabel caller1_loop\n"
+            "    /* 4 00100004 00000000 */  j          caller1_loop\n"
+            "    /* 8 00100008 00000000 */  j          .L00100008\n"
+            "    /* C 0010000C 00000000 */  lui        $a0, %hi(sdk_a_addr)\n"
+            "    /* 10 00100010 00000000 */  addiu      $a0, $a0, %lo(sdk_a_addr)\n"
+            "    /* 14 00100014 00000000 */  j          sdk_a_tail\n"
+            "endlabel caller1\n",
+            encoding="utf8",
+        )
+        (root / "asm/mw/i3d.s").write_text(
+            "glabel mw_fn\n"
+            "    /* 0 00101000 00000000 */  jal        sdk_a_direct\n"
+            "endlabel mw_fn\n",
+            encoding="utf8",
+        )
+        (root / "asm/rx/rxsys.s").write_text(
+            "glabel rx_fn\n"
+            "    /* 0 00102000 00000000 */  jal        sdk_b_direct\n"
+            "endlabel rx_fn\n",
+            encoding="utf8",
+        )
+        (root / "asm/data/vtbl/_vt_Test.data.s").write_text(
+            "dlabel _vt$Test\n"
+            "    .word sdk_a_word\n"
+            "enddlabel _vt$Test\n",
+            encoding="utf8",
+        )
+        (root / "asm/sdk/liba/a0.s").write_text(
+            "nonmatching sdk_a_direct, 0x10\n"
+            "glabel sdk_a_direct\n"
+            "    /* 0 00200000 00000000 */  jal        sdk_a_helper\n"
+            "    /* 4 00200004 00000000 */  j          .L_inner\n"
+            "endlabel sdk_a_direct\n"
+            "nonmatching sdk_a_tail, 0x8\n"
+            "glabel sdk_a_tail\n"
+            "    /* 10 00200010 00000000 */  jr         $ra\n"
+            "endlabel sdk_a_tail\n"
+            "nonmatching sdk_a_addr, 0x8\n"
+            "glabel sdk_a_addr\n"
+            "    /* 18 00200018 00000000 */  jr         $ra\n"
+            "endlabel sdk_a_addr\n"
+            "nonmatching sdk_a_word, 0x8\n"
+            "glabel sdk_a_word\n"
+            "    /* 20 00200020 00000000 */  jr         $ra\n"
+            "endlabel sdk_a_word\n"
+            "nonmatching sdk_a_helper, 0x10\n"
+            "glabel sdk_a_helper\n"
+            "    /* 28 00200028 00000000 */  j          sdk_b_transitive\n"
+            "endlabel sdk_a_helper\n"
+            "nonmatching sdk_a_dead1, 0x10\n"
+            "glabel sdk_a_dead1\n"
+            "    /* 38 00200038 00000000 */  jal        sdk_a_dead2\n"
+            "endlabel sdk_a_dead1\n"
+            "nonmatching sdk_a_dead2, 0x8\n"
+            "glabel sdk_a_dead2\n"
+            "    /* 48 00200048 00000000 */  jr         $ra\n"
+            "endlabel sdk_a_dead2\n",
+            encoding="utf8",
+        )
+        (root / "asm/sdk/libb/b0.s").write_text(
+            "nonmatching sdk_b_direct, 0x8\n"
+            "glabel sdk_b_direct\n"
+            "    /* 0 00201000 00000000 */  jr         $ra\n"
+            "endlabel sdk_b_direct\n"
+            "nonmatching sdk_b_transitive, 0x8\n"
+            "glabel sdk_b_transitive\n"
+            "    /* 8 00201008 00000000 */  jr         $ra\n"
+            "endlabel sdk_b_transitive\n"
+            "nonmatching sdk_b_unused, 0x10\n"
+            "glabel sdk_b_unused\n"
+            "    /* 10 00201010 00000000 */  jr         $ra\n"
+            "endlabel sdk_b_unused\n",
+            encoding="utf8",
+        )
+        direct, summary = su.analyze(root)
+        by_fn = {fn: (lib, sites, files) for lib, fn, sites, files in direct}
+        assert set(by_fn) == {"sdk_a_direct", "sdk_a_tail", "sdk_a_addr", "sdk_a_word", "sdk_b_direct"}, by_fn
+        assert by_fn["sdk_a_direct"] == ("liba", 2, ["game/foo", "mw/i3d"]), by_fn["sdk_a_direct"]
+        assert by_fn["sdk_a_addr"] == ("liba", 1, ["game/foo"]), by_fn["sdk_a_addr"]
+        assert by_fn["sdk_a_word"] == ("liba", 1, ["data/vtbl/_vt_Test.data"]), by_fn["sdk_a_word"]
+
+        by_lib = {r["library"]: r for r in summary}
+        assert by_lib["liba"] == {
+            "library": "liba", "functions": 7, "direct": 4, "sdk_only": 1, "nobody": 2,
+            "bytes": 80, "direct_bytes": 40, "sdk_only_bytes": 16, "nobody_bytes": 24,
+        }, by_lib["liba"]
+        assert by_lib["libb"] == {
+            "library": "libb", "functions": 3, "direct": 1, "sdk_only": 1, "nobody": 1,
+            "bytes": 32, "direct_bytes": 8, "sdk_only_bytes": 8, "nobody_bytes": 16,
+        }, by_lib["libb"]
+        assert su.format_callers(["f1", "f2", "f3", "f4", "f5", "f6"]) == "f1, f2, f3, f4, f5, ... (6)"
+        tsv = su.format_tsv(direct, summary)
+        md = su.format_markdown(direct, summary)
+        assert "liba\tsdk_a_direct\t2\tgame/foo, mw/i3d" in tsv and "total\t10\t5\t2\t3\t112\t48\t24\t40" in tsv
+        assert "| liba | `sdk_a_direct` | 2 | game/foo, mw/i3d |" in md and "| **total** | **10** |" in md
+
+
 if __name__ == "__main__":
     sys.exit(1 if FAILS else 0)
