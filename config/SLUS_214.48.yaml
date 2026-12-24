@@ -2492,8 +2492,8 @@ segments:
       - { type: bss, vram: 0x00308580, name: mag/magsystem } # .bss
       - { type: bss, vram: 0x0030FFF0, name: mag/maglifepcmove } # .bss
       - { type: bss, vram: 0x006646F0, name: mag/magscenerender } # .bss
-      - { type: bss, vram: 0x00666D20, name: snd/sndman } # .bss
-      - { type: bss, vram: 0x006BABF0, name: snd/rxmpeg } # .bss
+      - { type: bss, vram: 0x00668980, name: snd/sndman } # .bss
+      - { type: bss, vram: 0x006E9180, name: snd/rxmpeg } # .bss
       - { type: bss, vram: 0x006E92D0, name: msg/msgman } # .bss
       - { type: bss, vram: 0x006E93D4, name: unk/0018BD94 } # .bss
       - { type: bss, vram: 0x006E9408, name: unk/MnuDiary } # .bss

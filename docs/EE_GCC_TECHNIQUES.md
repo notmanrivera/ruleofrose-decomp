@@ -759,6 +759,11 @@ found keeps both apart. `tools/la_force.py` shows it is not a refused address.
   change local-alloc's order in the block before the loop, which here also
   fixed a swapped `$2`/`$3` (func_00195A34, 2 edits to 0). With two free
   registers swapped just before a loop, count the block's quantities first.
+- **Brute force is cheap when the variants share one compile.** A compile costs
+  about 4 s however many copies of a small function it holds: 3,772 forms of
+  func_0017FAC4 (all orders of its declarations x an empty run-once statement
+  at each place x the `if` test in a variable) took 100 s and 165 matched.
+  The game's: the test in a `bool` before the barrier, the low mask after it.
 - **sched1 breaks ties by register weight, then by order.** An insn that
   kills a register goes before one that does not; two swapped insns often
   mean that the operand is still needed later in the original.

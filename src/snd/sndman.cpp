@@ -55,8 +55,8 @@ void func_0017FC74(SndMan *, SndSlot *);
 int func_00180230(SndMan *, SndSlot *);
 }
 
-extern unsigned char D_006689BF;
-extern unsigned char D_006A8DBF;
+// The two stream buffers, 0x40000 bytes each once aligned to 64.
+static unsigned char s_streamBuf[2][0x40400];
 extern GamTaskMan D_007A3D80;
 
 static inline GamSndMan *getSnd(GamMan *g) { return (GamSndMan *)g->m_snd; }
@@ -388,21 +388,19 @@ extern "C" void func_0017FA90(SndMan *arg0, int arg1)
     }
 }
 
-// NON_MATCHING: 7 edits: the copy of arg0 ($6) must be scheduled before the slti, which then takes $4
-#ifdef NON_MATCHING
 extern "C" void func_0017FAC4(SndMan *arg0, int arg1)
 {
-    int low = 1 << arg1;
     int high = 1 << (arg1 - 0x20);
-    if (arg1 < 0x20) {
+    bool isLow = arg1 < 0x20;
+    do {
+    } while (0);
+    int low = 1 << arg1;
+    if (isLow) {
         arg0->m_unk24[0] &= ~low;
     } else {
         arg0->m_unk24[1] &= ~high;
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/snd/sndman", func_0017FAC4);
-#endif
 
 extern "C" void func_0017FB00(SndMan *arg0, SndSlot *arg1)
 {
@@ -448,9 +446,9 @@ extern "C" SndSlot *func_0017FBC4(SndMan *arg0, int arg1)
     if (slot != 0) {
         func_0017FB00(arg0, slot);
         if (arg1 == 0) {
-            slot->m_adpcm.m_buf = (void *)((unsigned int)&D_006689BF & ~0x3FU);
+            slot->m_adpcm.m_buf = (void *)(((unsigned int)s_streamBuf[0] + 0x3F) & ~0x3FU);
         } else {
-            slot->m_adpcm.m_buf = (void *)((unsigned int)&D_006A8DBF & ~0x3FU);
+            slot->m_adpcm.m_buf = (void *)(((unsigned int)s_streamBuf[1] + 0x3F) & ~0x3FU);
         }
         if (slot->m_adpcm.m_buf == 0) {
             func_0017FBA4(arg0, slot);
