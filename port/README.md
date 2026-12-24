@@ -4,7 +4,7 @@ A CMake project that compiles the game's C/C++ (`src/` without `src/sdk`, the fi
 `tools/host_check.py` checks) for **32-bit x86**, links it with stubs for
 everything that is still assembly, and runs the game's `main` in a SDL3
 window. The pictures come from a software version of the PS2's graphics chip.
-Today it plays from the title to the first scenes, with music and sound effects
+Today it plays the first chapter and part of the second, with music and sound effects
 (see "Where it is today"), on Linux and on Windows. The first outdoor scene runs
 at about full speed on a 16-thread PC, with little to spare.
 
@@ -221,7 +221,8 @@ not seen there.
   ones follow the SDK.
 - `DogActor::getNodeIndexByName` is declared without a body in
   `unk/EffFire1.cpp` and defined nowhere; it is a stub with no PS2 address.
-- Windows was only cross-built; it was not run.
+- Windows is cross-built on Linux and tested less: from the title to a loaded
+  game and its menu it gives Linux's pictures, but for the random film grain.
 
 ## Checks for PC-only faults
 
