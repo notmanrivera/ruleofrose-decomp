@@ -752,6 +752,13 @@ found keeps both apart. `tools/la_force.py` shows it is not a refused address.
   operand of a minimum is copied): regmove copies an operand that outlives the
   move. An inline min that ends `a = r; return a;` after an `if`/`else`, not a
   ternary, gives the game's form (func_0013DFE0, 2 edits to 0).
+- **A loop test that recomputes an invariant (`limit + 2`) every pass** is not
+  a `goto` loop: jump copies the test above the loop, gcse then reuses the
+  first `limit + 2`, unless the loop reads a copy (`int end = limit;`). The two
+  tests merge again after reload, so nothing shows, but their temporaries
+  change local-alloc's order in the block before the loop, which here also
+  fixed a swapped `$2`/`$3` (func_00195A34, 2 edits to 0). With two free
+  registers swapped just before a loop, count the block's quantities first.
 - **sched1 breaks ties by register weight, then by order.** An insn that
   kills a register goes before one that does not; two swapped insns often
   mean that the operand is still needed later in the original.
