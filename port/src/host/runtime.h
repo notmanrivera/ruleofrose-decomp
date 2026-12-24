@@ -12,6 +12,8 @@
 namespace ror {
 
 const unsigned PRESS_MORE = 0x10000;    // --press N:more
+const unsigned PRESS_KEEP = 0x20000;    // --press N:keep
+const unsigned PRESS_BACK = 0x40000;    // --press N:back
 
 struct Options {
     std::string elf;            // --elf: the game's SLUS_214.48
@@ -93,7 +95,9 @@ int vfs_close(int fd);
 bool video_init(std::string &err);
 void video_frame(const char *who);   // a vsync: pump events, present, pace 60 Hz
 bool read_press_file();             // again; false if it has nothing new
-extern volatile bool g_paused;       // at --press N:more
+extern volatile bool g_paused;       // at --press N:more or N:keep
+void keep_here();                    // keep.cpp: the game as it is now...
+bool keep_back();                    // ...and back to it; false if nothing is kept
 uint16_t pad_buttons();              // PS2 order, 1 = pressed
 void sound_init();                  // sound (sdk/rxsnd.cpp): opens the sound card and --wav
 void sound_work();                   // mixes one vsync
@@ -114,6 +118,10 @@ void gfx_read_image(void *out, uint32_t size);          // gs_read_image
 void gfx_picture(GsPicture &p);                         // gs_picture
 void gfx_picture_later(GsPicture &p);                   // the same, without waiting for it
 void gfx_picture_wait(GsPicture &p);
+// Around a fork (keep.cpp): all is drawn before it, and the copy starts the
+// threads it needs again.
+void gfx_settle();
+void gfx_restart_threads();
 
 void ee_report();                              // where the bridge was, for crash reports
 void crash_install();

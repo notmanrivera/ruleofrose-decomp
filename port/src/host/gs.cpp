@@ -1198,10 +1198,12 @@ struct Workers {
     unsigned round = 0;
     int running = 0;
 };
+static Workers *g_workers;                  // never destroyed: the threads run until the process ends
 static Workers &workers()
 {
-    static Workers *w = new Workers;        // never destroyed: the threads run until the process ends
-    return *w;
+    if (!g_workers)
+        g_workers = new Workers;
+    return *g_workers;
 }
 
 static uint64_t draw_rows(const Queue &q, Rows rows)
@@ -1294,6 +1296,9 @@ static void sync()
     submit();
     wait_workers();
 }
+
+void gs_settle() { sync(); }
+void gs_restart_threads() { g_workers = nullptr; }
 
 static bool touches(const std::vector<Target> &v, Range r)
 {

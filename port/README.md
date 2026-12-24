@@ -74,13 +74,33 @@ build/port/rorpc --headless --frames 120 --timeout 5   # no data: how far init g
 | `--screenshots DIR`, `--every N` | write the picture as `DIR/<vsync>.png` every N vsyncs (default 60), also with `--headless`. Game pictures: do not commit or publish them |
 | `--wav FILE` | write the sound as a WAV file, also with `--headless` |
 | `--draw-last N` | draw only the N vsyncs before each screenshot; the game goes on without pictures in between. For long `--press` lists on a slow machine; 60 gives the same pictures |
-| `--press N:BUTTON,...` | press buttons by themselves, each at vsync N, for tests (`--press 2600:start`); `N-M:up` holds one, `N-M/60:cross` repeats it, `@FILE` reads the list from a file, and at `N:more` the game writes a screenshot and stops until that file has more items: a way to play step by step |
+| `--press N:BUTTON,...` | press buttons by themselves, each at vsync N, for tests (`--press 2600:start`); `N-M:up` holds one, `N-M/60:cross` repeats it, `@FILE` reads the list from a file, and at `N:more` the game writes a screenshot and stops until that file has more items: a way to play step by step (see below for `keep` and `back`) |
 | `--fast` | do not hold the game to 60 vsyncs a second |
 | `--stop-at-first-stub` | exit 5 at the first call of a function without a body |
 | `--quiet-stubs` | no log line per first stub call |
 | `--assert-abort` | exit 8 at the first failed `ASSERT` (default: log it and go on) |
 | `--log PATH` | also write the log to a file |
 | `-- args` | arguments for the game's `main` (after `cdrom0:\SLUS_214.48;1`) |
+
+#### Save states for tests
+
+With `--headless --press @FILE` on Linux, two more items save playing a long
+way again:
+
+- `N:keep` stops like `N:more`, and keeps the game as it is at vsync N.
+- `N:back` returns to the last keep in about 0.1 s. Write it with the vsync
+  where the game stands. At the keep itself it returns to the one before.
+
+After `back` the game waits at the keep for more items. The port cuts FILE
+there, so FILE is always the whole way to the present; what it cuts goes to
+`FILE.dropped`. The log says `kept vsync N` and `back at vsync N`: append the
+next items only after that line. A crash, a hang or a failed `--assert-abort`
+after a keep also returns to it. The same buttons then give the same pictures.
+
+A keep is a process that waits, so it ends with the run (there is one more
+`rorpc` for each; the newest plays) and cannot be used by another build. After
+building a fix, play FILE again from the start. What the game wrote to the
+memory card stays written.
 
 Exit codes: 0 frames done or window closed, 2 usage, 3 crash, 4 hang,
 5 stub, 6 setup (memory, ELF, SDL), 7 the game's `main` returned, 8 assert.

@@ -209,6 +209,14 @@ static void screenshot(const GsPicture &p)
 
 volatile bool g_paused;
 
+static bool item_now(unsigned bit)
+{
+    for (const auto &p : g_opt.presses)
+        if (p.bit == bit && p.from == g_vsyncs)
+            return true;
+    return false;
+}
+
 // Whether vsync n ends with a screenshot. With --draw-last, an N:more that
 // already has an answer does not.
 static bool shot_at(long n)
@@ -218,7 +226,7 @@ static bool shot_at(long n)
     if (n % g_opt.shot_every == 0)
         return true;
     for (const auto &p : g_opt.presses)
-        if (p.bit == PRESS_MORE && p.from == n)
+        if (p.bit & (PRESS_MORE | PRESS_KEEP) && p.from == n)
             return !g_opt.draw_last || &p == &g_opt.presses.back();
     return false;
 }
@@ -236,15 +244,19 @@ static bool draws_now()
 // what to press next.
 static void wait_for_more()
 {
+    if (item_now(PRESS_KEEP))
+        keep_here();
     // Not at one already answered, in a list played again.
     for (const auto &p : g_opt.presses)
-        if (p.bit == PRESS_MORE && p.from >= g_vsyncs)
+        if (p.bit & (PRESS_MORE | PRESS_KEEP) && p.from >= g_vsyncs)
             g_paused = p.from == g_vsyncs;
     while (g_paused) {
         SDL_Delay(100);
         if (read_press_file())
-            g_paused = false;
+            g_paused = item_now(PRESS_BACK) && !keep_back();
     }
+    if (item_now(PRESS_BACK))
+        keep_back();
 }
 
 void video_frame(const char *who)

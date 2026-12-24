@@ -122,6 +122,7 @@ add_library(ror_runtime OBJECT
     src/host/gs.cpp
     src/host/stage.cpp
     src/host/guest_memory.cpp
+    src/host/keep.cpp
     src/host/main.cpp
     src/host/sha1.cpp
     src/host/stubs.cpp

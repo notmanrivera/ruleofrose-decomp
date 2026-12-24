@@ -10,6 +10,7 @@
 #include <condition_variable>
 #include <deque>
 #include <mutex>
+#include <new>
 #include <vector>
 
 namespace ror {
@@ -35,6 +36,8 @@ public:
     // Until everything posted is done.
     void wait();
     bool idle() const { return !m_pending; }
+    // In the copy after a fork, where its thread is gone (idle before it).
+    void restart() { new (this) Stage; }
     static bool inline_jobs;
 
 private:

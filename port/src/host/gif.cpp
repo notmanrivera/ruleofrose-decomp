@@ -155,6 +155,19 @@ static void wait_all()
     g_gs_stage.wait();
 }
 
+void gfx_settle()
+{
+    wait_all();
+    gs_settle();
+}
+
+void gfx_restart_threads()
+{
+    g_vif_stage.restart();
+    g_gs_stage.restart();
+    gs_restart_threads();
+}
+
 void gif_send(const void *data, uint32_t qwords)
 {
     Job job = g_vif_stage.take();

@@ -27,6 +27,8 @@ struct GsPicture {
     std::vector<uint32_t> pixels;
 };
 void gs_picture(GsPicture &p);
+void gs_settle();                                       // draws all that waits
+void gs_restart_threads();                              // see gfx_restart_threads
 uint64_t gs_pixels_drawn();
 // No primitives and no VU1 programs while set; transfers go on (--draw-last).
 extern std::atomic<bool> g_skip_drawing;
