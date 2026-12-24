@@ -166,10 +166,20 @@ INCLUDE_RODATA("asm/nonmatchings/mcd/mcdman", D_002F7588);
 
 INCLUDE_RODATA("asm/nonmatchings/mcd/mcdman", D_002F75A0);
 
-// NON_MATCHING: 106/143 differ, 20 relocs differ, 17 edits
-#ifdef NON_MATCHING
 extern "C" void func_00187788(McdMan *arg0)
 {
+    arg0->m_err = 1;
+    arg0->m_cmd = 0;
+    arg0->m_status = 0;
+    arg0->m_syncMode = 1;
+    arg0->m_port = 0;
+    arg0->m_slot = 0;
+    arg0->m_type = 0;
+    arg0->m_free = 0;
+    arg0->m_format = 0;
+    arg0->m_dirMode = 0;
+    arg0->m_path[0] = 0;
+    arg0->m_path2[0] = 0;
     arg0->m_cmdTbl[0] = 1;
     arg0->m_cmdTbl[1] = 2;
     arg0->m_cmdTbl[2] = 3;
@@ -192,18 +202,6 @@ extern "C" void func_00187788(McdMan *arg0)
     arg0->m_cmdTbl[19] = 20;
     arg0->m_cmdTbl[20] = 21;
     arg0->m_cmdTbl[21] = 22;
-    arg0->m_err = 1;
-    arg0->m_cmd = 0;
-    arg0->m_status = 0;
-    arg0->m_port = 0;
-    arg0->m_slot = 0;
-    arg0->m_type = 0;
-    arg0->m_free = 0;
-    arg0->m_format = 0;
-    arg0->m_dirMode = 0;
-    arg0->m_path[0] = 0;
-    arg0->m_path2[0] = 0;
-    arg0->m_syncMode = 1;
     arg0->m_errStr[1] = "ERR_NoErr";
     arg0->m_errStr[2] = "ERR_CmdErr";
     arg0->m_errStr[3] = "ERR_Capacity";
@@ -225,13 +223,10 @@ extern "C" void func_00187788(McdMan *arg0)
     arg0->m_errStr[19] = "ERR_NotRead";
     arg0->m_errStr[20] = "ERR_FailReplace";
     arg0->m_errStr[21] = "ERR_ChangedCard";
-    arg0->m_iconSize[0] = 0;
     arg0->m_pfhBuf = 0;
     arg0->m_iconTop[0] = 0;
+    arg0->m_iconSize[0] = 0;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/mcd/mcdman", func_00187788);
-#endif
 
 extern "C" void func_001879C4(McdMan *arg0)
 {
