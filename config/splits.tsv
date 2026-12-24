@@ -92,7 +92,7 @@ text	rodata	data	bss	file	confidence
 0017B7CC	002F3060	-	-	unk/SctLayer	family
 0017C60C	002F3080	00298E20	-	unk/WrdSrv	family
 0017F0D0	002F3150	-	00668980	snd/sndman	manual
-001809D8	002F3200	00298EE0	006E9180	snd/rxmpeg	likely
+001809D8	002F3200	00298F00	006E9180	snd/rxmpeg	likely
 001830FC	002F3260	-	-	snd/unitque	likely
 001831A8	002F3280	00298FE8	006E92D0	msg/msgman	likely
 001875C0	002F73F0	002998C0	-	mcd/mcdman	likely

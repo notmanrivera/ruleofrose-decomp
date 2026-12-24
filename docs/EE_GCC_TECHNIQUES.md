@@ -819,12 +819,25 @@ statements does not help (913 orders of func_001670DC, none closer).
   copies of the tail are cross-jumped afterwards, so the final code hides
   which arm owned the return. Try moving the shared `case N: return 1;` to
   the other arms, one at a time.
+- **Only registers rotate: pin one and split the last expression**
+  (`func_001D091C`): with the order right, `PS2_REG` on one variable fixed
+  all three registers, and `y - box[4] - 1.0f` had to become two statements.
+  Remove pins one at a time afterwards; most were not needed.
+- **A call result the game copies to `$5` at once** (`func_00181AB4`): pin
+  the result, and also the function pointer loaded after it, or the load
+  takes the freed `$2`'s place.
+- **The last function of a file** makes the build take `.data`/`.bss` from
+  the C++ object. Uninitialised globals go to `.data` in g++ 2.96 (no
+  common), so `.bss` needs `static`; define `.data` at the end of the file
+  in link order. Wrong starts go in `MANUAL_DATA`/`MANUAL_BSS`
+  (`tools/split_files.py`), and `.bss` must have its full size, or every
+  later address moves.
 - **A box turned round its centre** (`func_00209D4C`): two swapped registers
   went away by writing each corner in one statement
   (`pts[1][0] = c * w + s * -d + x`) instead of naming every product, with
   `/ 2` for the halves and the corners in the order 0, 1, 3, 2. Names given
   to subexpressions are the draft's, not the source's: remove them first.
-- **Registers rotated inside one block** (`func_001D091C`, still open):
+- **Registers rotated inside one block** (`func_001D091C`):
   local-alloc's priority is floor(log2(refs)) * refs / length. The `.lreg`
   dump gives refs and length per register, so the lengths the game needs can
   be worked out before searching statement orders.

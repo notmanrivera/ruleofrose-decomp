@@ -51,6 +51,9 @@ BSS = (0x00308100, 0x00828E94)
 # (func_0017FBC4), so its .bss is s_buf[2][0x40400] at 0x668980, which ends at
 # 0x6E9180, 0x80 before rxmpeg's first symbol.
 MANUAL_BSS = {0x0017F0D0: 0x00668980, 0x001809D8: 0x006E9180}
+# The same for .data. The 0x20 bytes at 0x298EE0 are the WrdSrv object that
+# unk/WrdSrv constructs (func_0017F038), so rxmpeg's .data starts after them.
+MANUAL_DATA = {0x001809D8: 0x00298F00}
 
 
 def load_map():
@@ -370,6 +373,7 @@ def main():
     for r in rows:
         r[2:2] = [None, None]  # data, bss
     for r in rows:
+        r[2] = MANUAL_DATA.get(r[0], r[2])
         r[3] = MANUAL_BSS.get(r[0], r[3])
     stats = assign_owned(rows, funcs, names, rom)
 

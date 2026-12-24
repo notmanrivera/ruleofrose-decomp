@@ -12,8 +12,13 @@ struct SceMpeg {
     int m_width;
     int m_height;
     int m_unk08;
+    int m_unk0C[15];
 };
-struct IpuDmaEnv;
+STATIC_ASSERT(sizeof(SceMpeg) == 0x48, SceMpeg_size);
+// libipu's saved DMA state (sceIpuStopDMA/sceIpuRestartDMA).
+struct IpuDmaEnv {
+    unsigned int m_unk00[9];
+};
 
 #include "mw/i3dbuild.h"
 
@@ -113,7 +118,7 @@ extern "C" int func_001830F0();
 typedef void (*DestructorFn)(int);
 typedef int (*RxMpegAudioFree)(int);
 extern RxMpegAudioFree D_00298F78[];            // room left in the stream, by kind
-typedef void (*RxMpegAudioWrite)(int, const char *, const char *, int);
+typedef void (*RxMpegAudioWrite)(int, void *, int, int);
 extern RxMpegAudioWrite D_00298F80[];
 typedef void (*RxMpegAudioPause)(int, int);
 extern RxMpegAudioPause D_00298F88[];
@@ -121,7 +126,7 @@ typedef void (*RxMpegAudioVolume)(int, int, int);
 extern RxMpegAudioVolume D_00298F90[];
 typedef int (*RxMpegAudioOpen)(int, int, void *, int, int, int);
 extern RxMpegAudioOpen D_00298F68[];
-typedef void (*RxMpegAudioClose)(int);
+typedef int (*RxMpegAudioClose)(int);
 extern RxMpegAudioClose D_00298F70[];
 
 extern int D_00298F00;
@@ -150,7 +155,7 @@ extern int D_00298F58;
 extern int D_00298F5C;
 extern int D_00298F60;
 extern int D_00298F64;
-extern int D_00298FC0;
+extern int D_00298FC0[4];
 extern int D_00298FD0;
 extern int D_00298FD4;
 extern int D_00298FD8;
@@ -159,15 +164,17 @@ extern int D_00298FE0;
 extern DestructorFn D_002DBE98;                 // free (rx/ memory hooks)
 extern int (*D_002DBE8C)(int);                 // malloc
 extern BedMemory D_006E9800;       // the game heap (unk/001056E8.cpp)
-extern SceMpeg D_006E9200;
-extern IpuDmaEnv D_006E9248;
-extern int D_006E926C;
-extern int D_006E9270;
-extern int D_006E9274;
-extern int D_006E9278;
-extern int D_006E927C;
-extern int D_006E9280;
-extern RxMpegAudioStream D_006E9288[];
+static int D_006E9180[32];                    // no code refers to it
+static SceMpeg D_006E9200;
+static IpuDmaEnv D_006E9248;
+static int D_006E926C;
+static int D_006E9270;
+static int D_006E9274;
+static int D_006E9278;
+static int D_006E927C;
+static int D_006E9280;
+static RxMpegAudioStream D_006E9288[1];
+static int D_006E92C8[2];                      // no code refers to it; the next file starts at 0x6E92D0
 
 static inline int rxBad(const int &n) { return n >= 0x41; }
 
@@ -815,7 +822,6 @@ extern "C" void func_00181A70(int arg0)
 }
 
 
-#ifdef NON_MATCHING
 extern "C" void func_00181AB4(int arg0)
 {
     RxMpegAudioStream *elem = &D_006E9288[arg0];
@@ -835,20 +841,18 @@ extern "C" void func_00181AB4(int arg0)
         if (D_00298F78[kind](h) < size) {
             break;
         }
-        const char *left = func_001832A4(q);
-        const char *right = left + len;
+        register char *left PS2_REG("$5") = func_001832A4(q);
+        char *right = left + len;
         if (ch < 2) {
             right = 0;
         }
-        D_00298F80[kind](h, left, right, size);
+        register RxMpegAudioWrite w PS2_REG("$2") = D_00298F80[kind];
+        w(h, left, (int)right, size);
         func_001832B8(q, size);
     }
     D_00298F88[kind](h, D_00298F14);
     D_00298F90[kind](h, elem->m_unk0C, elem->m_unk10);
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/snd/rxmpeg", func_00181AB4);
-#endif
 
 extern "C" void func_00181BF4()
 {
@@ -966,7 +970,7 @@ extern "C" int func_00181F5C()
     } else if (D_00298F08 < 5) {
         FlushCache(0);
         *(volatile int *)0x1000B420 = 1;
-        *(volatile int *)0x1000B410 = (int)&D_00298FC0 & 0x0FFFFFFF;
+        *(volatile int *)0x1000B410 = (int)D_00298FC0 & 0x0FFFFFFF;
         func_00181EF4(0x101);
     }
     D_00298F28 = size;
@@ -1579,4 +1583,59 @@ extern "C" int func_001830F0()
     return D_00298F18;
 }
 
+// The file's data, in link order.
+int D_00298F00 = 0;
+int D_00298F04 = -1;
+volatile int D_00298F08 = 0;
+int D_00298F0C = 0;
+int D_00298F10 = 0x80;
+int D_00298F14 = 0;
+int D_00298F18 = 1;
+int D_00298F1C = 0;
+int D_00298F20 = 0;
+int D_00298F24 = 1;
+int D_00298F28 = 0;
+MsgQueue *D_00298F2C = 0;
+int D_00298F30 = 0;
+int D_00298F34 = 0;
+int D_00298F38 = 0;
+int D_00298F3C = 0;
+int D_00298F40 = 0;
+int D_00298F44 = 0;
+int D_00298F48 = 0;
+int D_00298F4C = 0;
+int D_00298F50 = 0;
+int D_00298F54 = 0;
+int D_00298F58 = 0x200;
+int D_00298F5C = 0x180;
+int D_00298F60 = 0;
+int D_00298F64 = 0;
 
+extern "C" {
+int rxSndPcmClose(int);
+int rxSndAdpcmClose(int);
+int rxSndPcmGetFreeSize(int);
+int func_0023E240(int);
+void rxSndPcmWrite(int, void *, int, int);
+void func_0023EB10(int, void *, int, int);
+void rxSndPcmPause(int, int);
+void rxSndAdpcmPause(int, int);
+void rxSndPcmSetVolume(int, int, int);
+void rxSndAdpcmSetVolume(int, int, int);
+}
+
+// The audio stream's functions by kind: 0 PCM, 1 ADPCM.
+RxMpegAudioOpen D_00298F68[2] = { func_0018182C, func_00181848 };
+RxMpegAudioClose D_00298F70[2] = { rxSndPcmClose, rxSndAdpcmClose };
+RxMpegAudioFree D_00298F78[2] = { rxSndPcmGetFreeSize, func_0023E240 };
+RxMpegAudioWrite D_00298F80[2] = { rxSndPcmWrite, func_0023EB10 };
+RxMpegAudioPause D_00298F88[2] = { rxSndPcmPause, rxSndAdpcmPause };
+RxMpegAudioVolume D_00298F90[2] = { rxSndPcmSetVolume, rxSndAdpcmSetVolume };
+
+// Four MPEG sequence end codes (00 00 01 B7), sent to the IPU after the movie.
+int D_00298FC0[4] ALIGNED(64) = { (int)0xB7010000, (int)0xB7010000, (int)0xB7010000, (int)0xB7010000 };
+int D_00298FD0 = 0;
+int D_00298FD4 = 0;
+int D_00298FD8 = 0;
+int D_00298FDC = 0;
+int D_00298FE0 = 0;
