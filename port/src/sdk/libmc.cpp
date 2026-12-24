@@ -7,6 +7,8 @@
 #include "sdk/libmc.h"
 
 #include <string.h>
+#include <sys/stat.h>
+#include <time.h>
 
 #include <algorithm>
 #include <filesystem>
@@ -213,6 +215,28 @@ int sceMcChdir(int port, int, const char *newdir, char *currentdir)
     return done(0x0C, RES_OK);
 }
 
+// When a file was last written, in the time zone of the host: the saves' list
+// shows it as it is (sceScfGetLocalTimefromRTC does nothing here).
+static sceMcStDateTime file_time(const fs::path &p)
+{
+    sceMcStDateTime d;
+    memset(&d, 0, sizeof d);
+    struct stat st;
+    const tm *t = stat(p.string().c_str(), &st) == 0 ? localtime(&st.st_mtime) : nullptr;
+    if (!t) {
+        d.Day = d.Month = 1;
+        d.Year = 2006;
+        return d;
+    }
+    d.Sec = (unsigned char)std::min(t->tm_sec, 59);
+    d.Min = (unsigned char)t->tm_min;
+    d.Hour = (unsigned char)t->tm_hour;
+    d.Day = (unsigned char)t->tm_mday;
+    d.Month = (unsigned char)(t->tm_mon + 1);
+    d.Year = (unsigned short)(t->tm_year + 1900);
+    return d;
+}
+
 // The entries of a directory that match the last part of `name`.
 int sceMcGetDir(int port, int, const char *name, unsigned int mode, int maxent, sceMcTblGetDir *table)
 {
@@ -234,8 +258,7 @@ int sceMcGetDir(int port, int, const char *name, unsigned int mode, int maxent, 
                 return;
             sceMcTblGetDir e;
             memset(&e, 0, sizeof e);
-            e._Create.Day = e._Create.Month = e._Modify.Day = e._Modify.Month = 1;
-            e._Create.Year = e._Modify.Year = 2006;
+            e._Create = e._Modify = file_time(p / entry);
             e.FileSizeByte = (unsigned int)size;
             e.AttrFile = is_dir ? 0x8427 : 0x8497;
             memcpy(e.EntryName, entry.c_str(), entry.size());
