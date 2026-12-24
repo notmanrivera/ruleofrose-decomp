@@ -897,7 +897,7 @@ void DogModel::vfunc12(void *theRenderStage, void *a, void *b)
     }
     if (!m_hide) {
         ASSERT(I3D_OK == I3rRoot__CheckIdString( m_i3r_root ));
-        i3dCallLocked(theRenderStage, m_i3r_root, m_mat_model, this, 0);
+        i3dCallLocked(theRenderStage, m_i3r_root, m_mat_model, m_mat, 0);
     }
 }
 

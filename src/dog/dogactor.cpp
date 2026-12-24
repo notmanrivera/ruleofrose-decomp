@@ -3537,9 +3537,9 @@ void DogActor::vfunc19(void *theRenderStage, int theUseMatrix, DogEntity *thePar
         tmp.m_value[3] = m_timer->m_time;
         tmp.m_value[4] = m_timer->m_time;
         param = tmp;
-        i3dCallLocked(theRenderStage, m_i3r_root, 0, theParent ? theParent : this, &param);
+        i3dCallLocked(theRenderStage, m_i3r_root, 0, theParent ? theParent->m_mat : m_mat, &param);
     } else {
-        i3dCallLocked(theRenderStage, m_i3r_root, theUseMatrix ? m_mat_model : 0, theParent ? theParent : this, 0);
+        i3dCallLocked(theRenderStage, m_i3r_root, theUseMatrix ? m_mat_model : 0, theParent ? theParent->m_mat : m_mat, 0);
     }
     if (m_attention >= 0) {
         i3dSetUser((I3dOwner *)m_i3r_root, user, m_attention);
@@ -3806,7 +3806,7 @@ void DogActor::vfunc20(void *theRenderStage)
 {
     ASSERT(theRenderStage);
     ASSERT(m_i3r_root);
-    i3dCallLocked(theRenderStage, m_unk120 ? m_unk120 : m_i3r_root, m_mat_model, this, 0);
+    i3dCallLocked(theRenderStage, m_unk120 ? m_unk120 : m_i3r_root, m_mat_model, m_mat, 0);
 }
 
 

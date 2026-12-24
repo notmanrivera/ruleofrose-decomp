@@ -386,6 +386,7 @@ struct EmyManager {
     int m_slotVal[0x40];                // +0x330..+0x42F (0x100 bytes)
 };
 STATIC_ASSERT(sizeof(EmyManager) == 0x430, EmyManager_size);
+extern "C" void dtor_10EmyManager(EmyManager *self, int theFlags) asm("_$_10EmyManager");
 
 // EmyManager's per-enemy accessors (emy/emy_main.cpp): each looks enemy id up
 // with func_001636A4 and does nothing (or returns 0) when it is not there.
