@@ -819,6 +819,14 @@ statements does not help (913 orders of func_001670DC, none closer).
   copies of the tail are cross-jumped afterwards, so the final code hides
   which arm owned the return. Try moving the shared `case N: return 1;` to
   the other arms, one at a time.
+- **`do { ... } while (0)` is a scheduling barrier** (`func_001EF888`,
+  `func_001F0434`): its loop notes stop sched1 from moving anything across
+  either end, and it emits no code. When a call's argument set-ups or two
+  stores come out in the wrong order, name the arguments (pinned to their
+  argument registers), then put a barrier around the statements that must
+  stay together. Search the partitions of the statement list instead of
+  its permutations: 40-100 variants were enough for both, after thousands
+  of failed reorderings. Afterwards drop the pins one by one.
 - **A store to a local waits for stores through a parameter**
   (`EffFog2Prim__vfunc_02`): normally the compiler knows a stack array and
   `*arg0` cannot overlap, so it moves the stack stores up. When the game

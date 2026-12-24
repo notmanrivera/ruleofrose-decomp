@@ -2181,10 +2181,14 @@ int TskAvoidMove::exec(int, int, void *)
     return (arg0->*(arg0->m_func))();
 }
 
-// NON_MATCHING: 6/269 differ, 6 edits (order of the m_unk34 / m_unk30 stores before func_001F5BDC)
-#ifdef NON_MATCHING
 extern const int D_002FE130[2];
 extern const int D_002FE140[2];
+INCLUDE_RODATA("asm/nonmatchings/unk/TskMsgMan", D_002FE110);
+
+INCLUDE_RODATA("asm/nonmatchings/unk/TskMsgMan", D_002FE130);
+
+INCLUDE_RODATA("asm/nonmatchings/unk/TskMsgMan", D_002FE140);
+
 extern "C" void func_001F0434(void *theTask, unsigned int arg1, int arg2, int arg3, float f0, float f1, float f2, int arg4, int unused) {
     TskChrRot *arg0 = (TskChrRot *)theTask;
     *(void **)arg0 = (void *)&_vt$9TskChrRot;
@@ -2220,9 +2224,21 @@ extern "C" void func_001F0434(void *theTask, unsigned int arg1, int arg2, int ar
     if (arg0->m_mtn != -1) {
         arg0->m_mtnSpeed = f2 * (1.0f / 60.0f);
         float angle = wrapPi(arg0->m_rot.f[1] + arg0->m_unk30);
+        register int mtn PS2_REG("$5");
+        register int flag PS2_REG("$6");
+        register float speed PS2_REG("$f12");
+        register float rot PS2_REG("$f13");
         arg0->m_unk34 = 0.0f;
-        arg0->m_unk30 = angle;
-        arg0->m_mtnTask = (TskMtnMove *)func_001F5BDC(arg1, arg0->m_mtn, 0, 0x100, 0, arg0->m_mtnSpeed, arg0->m_rot.f[1]);
+        do {
+            mtn = arg0->m_mtn;
+            arg0->m_unk30 = angle;
+        } while (0);
+        flag = 0;
+        speed = arg0->m_mtnSpeed;
+        do {
+            rot = arg0->m_rot.f[1];
+        } while (0);
+        arg0->m_mtnTask = (TskMtnMove *)func_001F5BDC(arg1, mtn, flag, 0x100, 0, speed, rot);
         *(m2c_block8 *)&arg0->m_func = *(m2c_block8 *)&D_002FE130;
     } else {
         if (arg2 <= 0) {
@@ -2237,9 +2253,6 @@ extern "C" void func_001F0434(void *theTask, unsigned int arg1, int arg2, int ar
         *(m2c_block8 *)&arg0->m_func = *(m2c_block8 *)&D_002FE140;
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/unk/TskMsgMan", func_001F0434);
-#endif
 
 TskChrRot::~TskChrRot()
 {
@@ -2254,38 +2267,6 @@ int TskChrRot::exec(int, int, void *)
     TskChrRot *arg0 = this;
     return (arg0->*(arg0->m_func))();
 }
-
-INCLUDE_RODATA("asm/nonmatchings/unk/TskMsgMan", D_002FE110);
-
-INCLUDE_RODATA("asm/nonmatchings/unk/TskMsgMan", D_002FE130);
-
-INCLUDE_RODATA("asm/nonmatchings/unk/TskMsgMan", D_002FE140);
-
-INCLUDE_RODATA("asm/nonmatchings/unk/TskMsgMan", D_002FE148);
-
-INCLUDE_RODATA("asm/nonmatchings/unk/TskMsgMan", D_002FE150);
-
-INCLUDE_RODATA("asm/nonmatchings/unk/TskMsgMan", D_002FE158);
-
-INCLUDE_RODATA("asm/nonmatchings/unk/TskMsgMan", D_002FE160);
-
-INCLUDE_RODATA("asm/nonmatchings/unk/TskMsgMan", D_002FE168);
-
-INCLUDE_RODATA("asm/nonmatchings/unk/TskMsgMan", D_002FE170);
-
-INCLUDE_RODATA("asm/nonmatchings/unk/TskMsgMan", D_002FE178);
-
-INCLUDE_RODATA("asm/nonmatchings/unk/TskMsgMan", D_002FE180);
-
-INCLUDE_RODATA("asm/nonmatchings/unk/TskMsgMan", D_002FE188);
-
-INCLUDE_RODATA("asm/nonmatchings/unk/TskMsgMan", D_002FE190);
-
-INCLUDE_RODATA("asm/nonmatchings/unk/TskMsgMan", D_002FE198);
-
-INCLUDE_RODATA("asm/nonmatchings/unk/TskMsgMan", D_002FE1A0);
-
-INCLUDE_RODATA("asm/nonmatchings/unk/TskMsgMan", D_002FE1A8);
 
 extern "C" int func_001F090C(TskChrRot *arg0) {
     if (arg0->m_unk38-- >= 0) {
