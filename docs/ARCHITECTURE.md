@@ -298,7 +298,7 @@ placeholder `Foo__vfunc_04` on any task class is that class's `exec`.
 |---|---|---|---|---|
 | `EmyManager` | `src/emy/emy_main.cpp` | - | runs every enemy, [section 8](#8-enemies-emymanager-emymain-emyout) | [M] name; [M] exec |
 | `TskMsgMan` | `src/unk/TskMsgMan.cpp:4277-4360` | 0x10 | one message window: show text, wait for a time, for Cross or for the end of the text | [M] |
-| `TskMoveTypeGen`, `TskMoveTypeRound`, `TskMovePointPath`, `TskMoveSecta`, `TskMoveSectaFindPath`, `TskMoveAdj`, `TskRotAdj`, `TskMovePhysic`, `TskAvoidMove`, `TskChrRot` | `src/unk/TskMsgMan.cpp` | 8 to 0xE; `TskMovePhysic` and `TskAvoidMove` 0 | move or turn a character over several frames | [M] names; [I] roles from fields |
+| `TskMoveTypeGen`, `TskMoveTypeRound`, `TskMovePointPath`, `TskMoveSecta`, `TskMoveSectaFindPath`, `TskMoveAdj`, `TskRotAdj`, `TskMovePhysic`, `TskAvoidMove`, `TskChrRot` | `src/unk/TskMoveTypeGen.cpp` | 8 to 0xE; `TskMovePhysic` and `TskAvoidMove` 0 | move or turn a character over several frames | [M] names; [I] roles from fields |
 | `TskFrameFunc`, `TskGenFrameFunc`, `TskSysFunc` | `src/unk/TskMsgMan.cpp` | 7, -, 0x17 | call a function every frame | [M] names; [I] roles |
 | `TskMovie`, `TskSeqEvent`, `TskAttach` | `src/unk/TskMsgMan.cpp` | | movie playback, scripted event, attach an object to an actor node | [M] names; [I] roles |
 | `TskMtnMove` | `src/unk/TskMtnMove.cpp` | | motion-driven movement | [M] name |

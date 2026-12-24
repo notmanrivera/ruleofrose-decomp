@@ -1,5 +1,5 @@
 // unk/TskMsgMan.h: CmnITask and the 17 Tsk* task classes whose methods live in
-// unk/TskMsgMan.cpp.
+// unk/TskMoveTypeGen.cpp and unk/TskMsgMan.cpp.
 //
 // Evidence:
 // - Inheritance and vtable layout: notes/class_hierarchy.txt and
@@ -11,11 +11,11 @@
 //   at slot 6.
 // - Inline methods: linkonce copies in asm/inline/ (0x0028A694,
 //   0x00290198-0x002907D4).
-// - Member offsets and types: accesses in asm/unk/TskMsgMan.s and
+// - Member offsets and types: accesses in those files' asm and
 //   tools/layouts.py. Exact original member names: m_window_no (printf in
 //   func_001F4A24), m_colScaleDist (set_col_scale_dist__11TskSeqEventf),
 //   m_step (ret_step__8TskMovie). Other names are ours.
-// - Pointer members typed by their uses in unk/TskMsgMan.cpp (task 25):
+// - Pointer members typed by their uses in those two files (task 25):
 //   m_mtnTask (TskMoveTypeRound, TskChrRot) is the TskMtnMove whose m_unk6C
 //   they set, m_taskSlot (TskMoveSecta) points at ACHRstat::m_actionTaskID,
 //   TskChrRot::m_achr's m_mtnTaskID gives m_mtnTask, TskFrameFunc::m_mnuSub

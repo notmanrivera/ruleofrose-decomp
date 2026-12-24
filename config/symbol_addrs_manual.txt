@@ -1678,7 +1678,7 @@ __9TskDamageiPvPii = 0x001F9E38; // type:func
 // unk/TskMsgMan.cpp, TskGenFrameFunc.
 // __15TskGenFrameFunciPvi: stores param at +0x10 and _vt$15TskGenFrameFunc; mode 1 loads the PTMF at +0x08 from D_002FE588; TskSnd news one
 __15TskGenFrameFunciPvi = 0x001F4088; // type:func
-// unk/TskMsgMan.cpp, TskMovePointPath path steps (m_func at +0x70; 1 = path done).
+// unk/TskMoveTypeGen.cpp, TskMovePointPath path steps (m_func at +0x70; 1 = path done).
 // nextPointOnce__16TskMovePointPath: next (x,z) pair until the last of m_unk18, then 1
 nextPointOnce__16TskMovePointPath = 0x001EC6E8; // type:func
 // nextPointLoop__16TskMovePointPath: same, wraps to the first point (+0x0C) and never ends

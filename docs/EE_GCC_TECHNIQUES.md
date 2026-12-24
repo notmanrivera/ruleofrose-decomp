@@ -230,7 +230,7 @@ decomp-compat-kit `docs/MATCHING-PLAYBOOK.md`.
   (`n = 12;` reset inside loop) and `unk/MnuPBook::func_00193D1C`
   (`if (i < count) do { ... } while (i < count);` vs `while (i < count)`).
 - **Switch full-copy cases merged later** (ee 481-485): not merged at `-Os` on
-  `unk/TskMsgMan::func_001EC344` — duplicating `case 0..3` into `case 4..7` grew
+  `unk/TskMoveTypeGen::func_001EC344` — duplicating `case 0..3` into `case 4..7` grew
   the function from `0x258` to `0x2A8` instead of merging back.
 
 ## Learning log: near misses closed by hand (2026-12-21)
@@ -320,7 +320,7 @@ Second round, same day (GamMan aligned to 64, then the drafts it moved):
   pointers gives the game's order of the three setups (HfmMain func_00145A10).
 - Two accesses to one global object: take both through the same getter
   (`getDogActor(&D_006FBD80, id)`), never one of them through the symbol of
-  the inner array, so that they share the `lui` (TskMsgMan func_001EBDE8).
+  the inner array, so that they share the `lui` (TskMoveTypeGen func_001EBDE8).
 - A do/while with hand-made "next" variables is a plain `for` with `index++`
   at the end (MnuDiary func_0019BD6C); the last store of a repeated constant
   is moved up by the scheduler, so write it last (GrgMain func_00153E40).
@@ -879,6 +879,14 @@ statements does not help (913 orders of func_001670DC, none closer).
   addu; addiu 4`), while a constant start value leaves `sll` in the loop:
   the start value was an expression (`10 - keep`) that only folds later
   (debug/mimu_debug func_00215E1C).
+- **`beql` where every form of the source gives `beqz`** (or the reverse):
+  look at the calls after the branch. Once g++ 2.96 has compiled a function,
+  later calls to it in the same file cannot throw, and the delay-slot pass
+  sees other registers live. If renaming the callee's definition in a copy of
+  the file makes the caller match, the two were in different files: look for
+  the boundary. RTTI names of a shared base (`8CmnITask`) are written once a
+  file, at the end of its .rodata, so each copy marks a file's end
+  (func_001F2F0C, which split unk/TskMsgMan from unk/TskMoveTypeGen).
 - **Effect arguments take 0x80 bytes of stack** whatever the effect's own
   fields need (EffBreath1Param, EffMuzzleFlash1Param): a frame 0x60 too
   small before a func_00176CC8 call is this.
