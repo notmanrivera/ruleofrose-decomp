@@ -38,8 +38,16 @@ struct Vu {
     bool run(uint32_t pc);
     uint32_t bad_pc;
     uint32_t next_pc;       // after the last instruction (VIF's MSCNT goes on there)
+#ifdef ROR_VU_CHECK
+    // The same, one element at a time and without decoding ahead: slow, and
+    // what run() is compared with.
+    bool run_plain(uint32_t pc);
+#endif
 
 private:
+    friend struct VuFast;   // run()'s decoded instructions
+    struct Op;
+    Op *m_ops;              // by address; each one checks that the instruction is still the same
     struct Write {          // the upper instruction's result, committed last
         int reg;            // -1: none
         uint32_t mask;
@@ -57,6 +65,7 @@ private:
     uint16_t m_vi_old;      // ...and its value before
     uint64_t m_vi_old_at;
     bool m_micro;
+    int32_t m_branch;       // where the instruction run() is at goes, -1: nowhere
 
     bool upper(uint32_t code);
     bool lower(uint32_t code, uint32_t pc, int32_t &branch);
@@ -71,6 +80,7 @@ private:
     void set_q(float v, int cycles);
     void set_p(float v, int cycles);
     void tick();
+    void start_run();
 };
 
 // The PS2's floats: no infinities, NaNs or denormals; results are truncated.

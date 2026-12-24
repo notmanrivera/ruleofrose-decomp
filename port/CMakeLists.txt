@@ -146,6 +146,10 @@ target_compile_options(ror_runtime PRIVATE -Wall -Wextra -Wno-unused-parameter $
 set_source_files_properties(src/host/ee.cpp src/host/gif.cpp src/host/gs.cpp src/host/mpeg2.cpp
     src/host/vu.cpp PROPERTIES
     COMPILE_OPTIONS "-msse4.1;-mfpmath=sse;-O2;-fno-math-errno;-fno-trapping-math")
+option(ROR_VU_CHECK "Compare every vector unit program with the plain interpreter (slow)" OFF)
+if(ROR_VU_CHECK)
+    target_compile_definitions(ror_runtime PRIVATE ROR_VU_CHECK)
+endif()
 # The disc image is over 2 GB; a 32-bit off_t cannot reach its end.
 target_compile_definitions(ror_runtime PRIVATE _FILE_OFFSET_BITS=64)
 target_link_libraries(ror_runtime PRIVATE ${ROR_SDL3_TARGET})
