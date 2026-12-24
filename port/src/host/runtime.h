@@ -26,8 +26,11 @@ struct Options {
     std::string gs_trace;       // --gs-trace VSYNC:FILE
     long shot_every = 60;       // --every: vsyncs between two of them
     bool fast = false;          // --fast: do not wait for the 60 Hz vsync
-    // --press: the vsync at which each scripted button goes down, and its bit.
-    std::vector<std::pair<long, unsigned>> presses;
+    struct Press {              // --press: a button down at vsyncs [from, to),
+        long from, to, every;   // for 6 out of `every`, or all the time (0)
+        unsigned bit;
+    };
+    std::vector<Press> presses;
     bool stop_at_stub = false;  // --stop-at-first-stub
     bool quiet_stubs = false;   // --quiet-stubs: no line per first call
     bool assert_abort = false;  // --assert-abort: stop at the first failed ASSERT

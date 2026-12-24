@@ -290,8 +290,8 @@ uint16_t pad_buttons()
 {
     uint16_t bits = g_buttons | gamepad_bits();
     for (const auto &p : g_opt.presses)
-        if (g_vsyncs >= p.first && g_vsyncs < p.first + 6)
-            bits |= p.second;
+        if (g_vsyncs >= p.from && g_vsyncs < p.to && (!p.every || (g_vsyncs - p.from) % p.every < 6))
+            bits |= p.bit;
     return bits;
 }
 

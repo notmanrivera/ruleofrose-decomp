@@ -15,6 +15,7 @@
 #define SDL_MAIN_HANDLED
 #include <SDL3/SDL_main.h>
 
+#include <ctype.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -59,7 +60,9 @@ static const char kUsage[] =
     "  --fast              do not hold the game to 60 vsyncs a second\n"
     "  --press N:BUTTON,.. press buttons by themselves, each at vsync N for 6 vsyncs:\n"
     "                      up down left right start select cross circle square\n"
-    "                      triangle l1 l2 r1 r2 (for tests)\n"
+    "                      triangle l1 l2 r1 r2 (for tests). N-M:BUTTON holds it from N\n"
+    "                      to M; N-M/P:BUTTON presses it every P vsyncs. @FILE reads\n"
+    "                      the list from a file, separated by commas or lines\n"
     "  --stop-at-first-stub  exit at the first call of a function without a body\n"
     "  --quiet-stubs       no line per first call (the summary at exit stays)\n"
     "  --assert-abort      exit at the first failed ASSERT (default: log and go on)\n"
@@ -67,9 +70,20 @@ static const char kUsage[] =
     "  --log PATH          also write the log to PATH\n"
     "Without --elf the game's data is zero: the run shows how far init gets.\n";
 
-// "900:start,1000:cross": see --press.
-static void parse_presses(const std::string &list)
+// "900:start,1000-1200:up": see --press.
+static void parse_presses(std::string list)
 {
+    if (list[0] == '@') {
+        FILE *f = fopen(list.c_str() + 1, "r");
+        if (!f) {
+            g_arg_error = "--press: cannot read " + list.substr(1);
+            return;
+        }
+        list.clear();
+        for (int c; (c = fgetc(f)) != EOF;)
+            list += c == '\n' ? ',' : (char)c;
+        fclose(f);
+    }
     static const struct { const char *name; unsigned bit; } buttons[] = {
         {"select", 0x0001}, {"start", 0x0008}, {"up", 0x0010}, {"right", 0x0020},
         {"down", 0x0040}, {"left", 0x0080}, {"l2", 0x0100}, {"r2", 0x0200},
@@ -79,16 +93,27 @@ static void parse_presses(const std::string &list)
     for (size_t at = 0; at < list.size();) {
         size_t end = std::min(list.find(',', at), list.size());
         std::string item = list.substr(at, end - at);
+        while (!item.empty() && isspace((unsigned char)item.back()))
+            item.pop_back();
+        at = end + 1;
+        if (item.empty())
+            continue;
         size_t colon = item.find(':');
         unsigned bit = 0;
         if (colon != std::string::npos)
             for (const auto &b : buttons)
                 if (item.substr(colon + 1) == b.name)
                     bit = b.bit;
-        if (!bit)
+        char *rest;
+        Options::Press p = {strtol(item.c_str(), &rest, 10), 0, 0, bit};
+        p.to = p.from + 6;
+        if (*rest == '-')
+            p.to = strtol(rest + 1, &rest, 10);
+        if (*rest == '/')
+            p.every = strtol(rest + 1, &rest, 10);
+        if (!bit || *rest != ':' || p.every < 0)
             g_arg_error = "--press: bad item " + item;
-        g_opt.presses.push_back({atol(item.c_str()), bit});
-        at = end + 1;
+        g_opt.presses.push_back(p);
     }
 }
 
