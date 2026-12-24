@@ -709,6 +709,12 @@ found keeps both apart. `tools/la_force.py` shows it is not a refused address.
   after the `if` is duplicated, even when values of the code below it (`w +
   15`, `h < 0`) are computed above the branch: the scheduler moves them up
   from the block that always follows (func_001812A8).
+- **Two arms share only the `lui` of an address** (ours computes the whole
+  address above the branch) when the same constant is both compared and
+  passed. func_001853CC, its twin with another number, matched at once; with
+  the 1 of `arg1 == 1` equal to the channel number, an empty
+  `do { } while (0)` (a compiled-out macro) in the first arm keeps the two
+  apart. Test for it by changing one of the constants (func_00185594).
 - **Which copy of the code the allocator saw** can be read from the saved
   registers: priority is floor_log2(refs) * refs / length. Work out what each
   hypothesis (one copy or two) gives before writing variants.

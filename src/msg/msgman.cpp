@@ -1863,13 +1863,15 @@ extern "C" void func_001854AC(MsgWin *self)
     }
 }
 
-#ifdef NON_MATCHING
 extern "C" void func_00185594(MsgWin *self, int arg1)
 {
     if (arg1 == 1) {
+        // Inferred: an empty statement of this shape (a compiled-out macro). Its loop
+        // note keeps the 1 compared above apart from the channel number below.
+        do {
+        } while (0);
+        S2dMes *s = messageSprites(&D_006FBD80);
         self->m_unkD8 = 1;
-        S2dMes *s2d = messageSprites(&D_006FBD80);
-        S2dMes *s = s2d;
         int n = self->m_unkDC;
         func_00191F98(s, 1);
         func_00191ED0(s, 1);
@@ -1877,15 +1879,12 @@ extern "C" void func_00185594(MsgWin *self, int arg1)
         func_00191D74(s, 1, 1);
         func_00191DC8(s, 1, (n <= 0) ? 0 : (n - 1));
     } else {
+        S2dMes *s = messageSprites(&D_006FBD80);
         self->m_unkD8 = 0;
-        S2dMes *s = &D_006FBD80.m_s2dMes;
         func_00191D20(s, 1, 0);
         func_00191D74(s, 1, 0);
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/msg/msgman", func_00185594);
-#endif
 
 extern "C" void func_00185670(MsgWin *self)
 {
