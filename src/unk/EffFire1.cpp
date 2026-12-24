@@ -619,45 +619,59 @@ extern "C" int EffFog2__vfunc_05(EffFog2 *arg0)
     return 1;
 }
 
-#ifdef NON_MATCHING
 extern "C" int EffFog2Prim__vfunc_02(EffFog2Prim *arg0, EffFog2PrimArg *arg1)
 {
     if (!init__4Eff0P7Eff0Arg(arg0, arg1)) {
         return 0;
     }
-    arg0->m_size = effRand() * 40.0f / 255.0f + 60.0f;
+    register EffFog2Prim *self PS2_REG("$16") = arg0;
+    self->m_size = effRand() * 40.0f / 255.0f + 60.0f;
     float percent = 100.0f;
-    *(EffVec4 *)&arg0->m_color = arg1->m_color;
-    arg0->m_from = arg1->m_pos;
-    float dist = arg0->m_size * 0.2f + 15.0f;
-    float h = -arg0->m_from.y;
+    *(EffVec4 *)&self->m_color = arg1->m_color;
+    self->m_from = arg1->m_pos;
+    float dist = self->m_size * 0.2f + 15.0f;
+    float h = -self->m_from.y;
     EffMat4 mat;
     func_00237340(mat.m);
     func_00237830(mat.m, mat.m, arg1->m_angle);
+    float fromX = self->m_from.x;
     dist *= h;
-    dist /= percent;
-    arg0->m_to.x = arg0->m_from.x + mat.m[2][0] * dist;
-    arg0->m_to.y = -arg0->m_size * 0.4f;
-    arg0->m_to.z = arg0->m_from.z + mat.m[2][2] * dist;
+    float dirX = mat.m[2][0];
+    register float dirZ PS2_REG("$f1") = mat.m[2][2];
     h *= 150.0f;
-    h /= percent;
-    *(long64 *)&arg0->m_pos.x = *(long64 *)&arg0->m_from.x;
-    *(int *)&arg0->m_pos.z = *(int *)&arg0->m_from.z;
-    arg0->m_posW = 1.0f;
-    arg0->m_tick = 0;
-    arg0->m_moveFrames = (int)h;
-    mat.m[0][0] = arg0->m_to.x - arg0->m_from.x;
-    mat.m[0][1] = arg0->m_to.y - arg0->m_from.y;
-    mat.m[0][2] = arg0->m_to.z - arg0->m_from.z;
+    float fromZ = self->m_from.z;
+    float toY = self->m_size;
+    dist /= percent;
+    int posZ = *(int *)&self->m_from.z;
+    register float ratio PS2_REG("$f6") = 0.4f;
+    toY = -toY;
+    float fromY = self->m_from.y;
+    toY *= ratio;
     mat.m[0][3] = 1.0f;
-    arg0->m_speed = effVecLength3(mat.m[0]) / arg0->m_moveFrames;
+    h /= percent;
+    dirX *= dist;
+    dirZ *= dist;
+    self->m_to.y = toY;
+    float deltaY = toY - fromY;
+    fromX += dirX;
+    dirZ = fromZ + dirZ;
+    self->m_to.x = fromX;
+    self->m_to.z = dirZ;
+    *(long64 *)&self->m_pos.x = *(long64 *)&self->m_from.x;
+    self->m_moveFrames = (int)h;
+    *(int *)&self->m_pos.z = posZ;
+    self->m_posW = 1.0f;
+    self->m_tick = 0;
+    mat.m[0][1] = deltaY;
+    float deltaZ = dirZ - fromZ;
+    mat.m[0][2] = deltaZ;
+    mat.m[0][0] = fromX - self->m_from.x;
+    float speed = effVecLength3(mat.m[0]) / self->m_moveFrames;
     mat.m[0][1] = 0.0f;
-    arg0->m_life = arg0->m_moveFrames + (int)((arg1->m_scale - effVecLength3(mat.m[0])) / arg0->m_speed);
+    self->m_speed = speed;
+    self->m_life = self->m_moveFrames + (int)((arg1->m_scale - effVecLength3(mat.m[0])) / self->m_speed);
     return 1;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/unk/EffFire1", EffFog2Prim__vfunc_02);
-#endif
 
 extern "C" float cosf(float);
 extern "C" float sinf(float);

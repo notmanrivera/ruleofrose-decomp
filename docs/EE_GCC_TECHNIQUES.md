@@ -819,6 +819,12 @@ statements does not help (913 orders of func_001670DC, none closer).
   copies of the tail are cross-jumped afterwards, so the final code hides
   which arm owned the return. Try moving the shared `case N: return 1;` to
   the other arms, one at a time.
+- **A store to a local waits for stores through a parameter**
+  (`EffFog2Prim__vfunc_02`): normally the compiler knows a stack array and
+  `*arg0` cannot overlap, so it moves the stack stores up. When the game
+  keeps them in source order, its base pointer was "unknown":
+  `register T *self PS2_REG("$16") = arg0;` after the first call gives that.
+  It fixed 11 differences at once, far from the stores as well.
 - **Only registers rotate: pin one and split the last expression**
   (`func_001D091C`): with the order right, `PS2_REG` on one variable fixed
   all three registers, and `y - box[4] - 1.0f` had to become two statements.
