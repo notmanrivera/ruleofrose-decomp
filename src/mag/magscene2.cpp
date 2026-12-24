@@ -307,11 +307,14 @@ INCLUDE_RODATA("asm/nonmatchings/mag/magscene2", D_002EDD80);
 // camera paths ("_c.bin"), "mapparam.bbb" (view distance, fog, sounds),
 // lights ("_l.bin") and "sector.sec". theCopy: keep a copy of theData.
 // NON_MATCHING: 2/733 differ: the last func_0021A828 call sets $a2 before
-// $a1. The game's scheduler sees &radius live after that call; nothing found
-// uses it there. A later use that combine removes (`(int)&radius & 1`) does
-// not help: combine recomputes the REG_DEAD notes. do-while barriers order
-// the two but also keep `addiu $v0,$sp,0x180` from moving up; throw() on the
-// callees changes nothing here.
+// $a1, because &radius dies there. It matches byte for byte when a statement
+// after that block reads the radius through a pointer and stores it back
+// unchanged (`*r = radius;` before the return): the address stays live
+// through sched1 and the reload pass then deletes the store. So the original
+// had a late use of &radius that left no code; we do not know which, and a
+// statement without effect is not a decompilation of it. Tried without
+// success: uses that flow or combine remove, inline helpers, destructors
+// (their store stays), do-while barriers, throw() on callees, PS2_REG pins.
 #ifdef NON_MATCHING
 #include "mag/magscenecamera.h"
 extern "C" void func_00215BB4(float *);

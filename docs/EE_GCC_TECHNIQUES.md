@@ -887,6 +887,11 @@ statements does not help (913 orders of func_001670DC, none closer).
   the boundary. RTTI names of a shared base (`8CmnITask`) are written once a
   file, at the end of its .rodata, so each copy marks a file's end
   (func_001F2F0C, which split unk/TskMsgMan from unk/TskMoveTypeGen).
+- **Two argument moves in the wrong order**: sched1 puts first the one whose
+  pseudo dies there. If the game has the other order, that pseudo was used
+  later in the source, even when no later use is visible: a store of the
+  value already in memory lives through sched1 and is deleted by reload
+  (func_001377F0, where the original statement is still unknown).
 - **Effect arguments take 0x80 bytes of stack** whatever the effect's own
   fields need (EffBreath1Param, EffMuzzleFlash1Param): a frame 0x60 too
   small before a func_00176CC8 call is this.
