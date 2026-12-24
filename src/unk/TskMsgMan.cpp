@@ -1961,9 +1961,6 @@ done:
     return arg0->m_time++ > arg0->m_timeLimit;
 }
 
-// NON_MATCHING: 4 edits: only the store of m_moveCnt is scheduled too early.
-// The loop runs once; without it the address of D_007812C0 is shared.
-#ifdef NON_MATCHING
 extern "C" int func_001EF888(TskAvoidMove *arg0)
 {
     TskVec4 pos;
@@ -1982,15 +1979,24 @@ extern "C" int func_001EF888(TskAvoidMove *arg0)
     }
     sceVu0AddVector(pos.f, arg0->m_pos.f, arg0->m_vel.f);
     func_001D89C4(arg0->m_obj, pos.f);
+    GamMan *man;
+    int *step;
+    register GamStatOut *out PS2_REG("$9");
+    register float *next PS2_REG("$5");
+    int check;
+    man = &D_007812C0;
+    do {
+        step = &arg0->m_step;
+        out = &info;
+    } while (0);
+    next = pos.f;
+    check = 0;
     arg0->m_moveCnt = 0;
-    if (arg0->m_step++ > arg0->m_stepNum && func_001D5A0C(&D_007812C0, pos.f, arg0->m_oid, 0, 0, &info) == 0) {
+    if ((*step)++ > arg0->m_stepNum && func_001D5A0C(man, next, arg0->m_oid, check, 0, out) == 0) {
         return 1;
     }
     return arg0->m_time++ > arg0->m_timeLimit;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/unk/TskMsgMan", func_001EF888);
-#endif
 
 extern "C" int func_001EF9CC(TskAvoidMove *arg0)
 {
