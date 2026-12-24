@@ -64,8 +64,7 @@ static bool map_fixed(uint32_t addr, uint32_t size, std::string &err)
 #ifdef MAP_FIXED_NOREPLACE
     flags |= MAP_FIXED_NOREPLACE;
 #endif
-    // Not executable: a call into the PS2's code (a MIPS address from guest
-    // data, a vtable of the ELF) faults at once, and the crash report names it.
+    // Not executable, except the code guest_code_install writes.
     void *p = mmap((void *)(uintptr_t)addr, size, PROT_READ | PROT_WRITE, flags, -1, 0);
     if (p != (void *)(uintptr_t)addr) {
         char buf[256];
@@ -153,6 +152,88 @@ bool guest_load_elf(const std::string &path, std::string &err)
         return false;
     }
     return true;
+}
+
+// The end of the ELF's MIPS code (.text); VU1 microcode follows.
+static const uint32_t kGuestCodeEnd = 0x00291230;
+
+static void empty_slot() { ror_missing_virtual("(past the end of a PS2 vtable)", -1); }
+
+// Constructors written as C point the object at the ELF's own vtable, which
+// the PC compiler's virtual calls cannot use. gen_link.py gives those names a
+// table of ours; this fills it. Slots keep the PS2 address of the function,
+// where guest_code_install puts a jump.
+void guest_vtables_install()
+{
+    const int max_slots = 64;
+    for (int i = 0; i < ror_guest_vtable_count; i++) {
+        const ror_guest_vtable &vt = ror_guest_vtables[i];
+        const uint32_t *entry = (const uint32_t *)(uintptr_t)vt.addr + 2;
+        int n = 0;
+        for (; n + 2 <= max_slots; entry += 2) {
+            uint32_t fn = entry[1];
+            if (fn < GUEST_BASE || fn >= kGuestCodeEnd)
+                break;
+            const ror_guest_destructor *d = nullptr;
+            for (int k = 0; k < ror_guest_destructor_count && !d; k++)
+                if (ror_guest_destructors[k].addr == fn)
+                    d = &ror_guest_destructors[k];
+            if (d) {
+                vt.slots[n++] = d->complete;
+                vt.slots[n++] = d->deleting;
+            } else {
+                vt.slots[n++] = (const void *)(uintptr_t)fn;
+            }
+        }
+        while (n < max_slots)
+            vt.slots[n++] = (const void *)empty_slot;
+    }
+}
+
+// Tables of pointers to member functions in the ELF's data (a character's
+// getters, a task's states). GCC 2's are {short delta, short index, function},
+// with index -1 for a function that is not virtual; the PC compiler's, also 8
+// bytes, are {function, delta}. All the ELF has are of that kind, with delta 0.
+void guest_member_pointers_install()
+{
+    const uint32_t data = 0x00295F00, end = 0x00307FFC;     // the second segment's bytes
+    int n = 0;
+    for (uint32_t at = data; at + 8 <= end; at += 4) {
+        uint32_t *p = (uint32_t *)(uintptr_t)at;
+        if (p[0] == 0xFFFF0000 && p[1] >= GUEST_BASE && p[1] < kGuestCodeEnd && p[1] % 4 == 0) {
+            p[0] = p[1];
+            p[1] = 0;
+            n++;
+            at += 4;
+        }
+    }
+    log("%d member function pointers converted", n);
+}
+
+// Pointers to code in the ELF's data (callbacks, vtable slots) hold PS2
+// addresses. The MIPS code there is useless here, so it is replaced by
+// breakpoints and, where we have the function, a jump to it. The VU1
+// microcode that follows (.vutext) is data for the game and stays.
+bool guest_code_install()
+{
+    const uint32_t start = GUEST_BASE, end = kGuestCodeEnd;
+    memset((void *)(uintptr_t)start, 0xCC, end - start);
+    for (int i = 0; i < ror_guest_function_count; i++) {
+        uint32_t at = ror_guest_functions[i].addr;
+        if (at < start || at + 5 > end)
+            continue;
+        uint8_t *p = (uint8_t *)(uintptr_t)at;
+        uint32_t rel = (uint32_t)(uintptr_t)ror_guest_functions[i].host - (at + 5);
+        p[0] = 0xE9;        // jmp rel32
+        memcpy(p + 1, &rel, 4);
+    }
+    uint32_t size = (end - start + 0xFFF) & ~0xFFFu;
+#ifdef _WIN32
+    DWORD old;
+    return VirtualProtect((void *)(uintptr_t)start, size, PAGE_EXECUTE_READWRITE, &old) != 0;
+#else
+    return mprotect((void *)(uintptr_t)start, size, PROT_READ | PROT_WRITE | PROT_EXEC) == 0;
+#endif
 }
 
 const char *guest_symbol(uint32_t addr, uint32_t *offset)

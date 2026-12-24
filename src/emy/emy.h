@@ -40,6 +40,20 @@ struct EmyMemFn {
     int m_pfn;                          // +0x04 (fn ptr or vtable offset)
 };
 
+// An entry of a g++ 2.96 vtable, for calls written out by hand. Entry 0 is
+// the table's head and entry 1 the destructor. The PC port's tables
+// (port/tools/gen_link.py) have 4-byte entries, no head and two entries for
+// the destructor, so the numbers are the same (1: the deleting one).
+struct EmyVtblEntry {
+#ifndef TARGET_PC
+    short m_delta;                      // +0x00
+    short m_index;                      // +0x02
+#else
+    static const int m_delta = 0;
+#endif
+    int m_pfn;                          // PS2: +0x04
+};
+
 // Enemy state brain pointed to by EmyMain::m_brain (+0x1C): one transition
 // node per state row. EmyMain::createBrain (func_00164364) news 0xA8 bytes
 // and constructs it with the initial state; the EmyMain dtor deletes it.
@@ -127,7 +141,7 @@ struct EmyMain {
     int m_maxHp;                        // +0x1D8 (low ushort = max HP)
     EmyMemFn m_callback;                // +0x1DC..+0x1E3
     int m_flag400Timer;                       // +0x1E4
-    int m_unk1E8;                       // +0x1E8
+    int m_funcCount;                    // +0x1E8: func_count adds 1
     int m_unk1EC;                       // +0x1EC
     TskEnemyMove *m_moveTask;           // +0x1F0
     int m_unk1F4;                       // +0x1F4
@@ -158,12 +172,18 @@ STATIC_ASSERT(sizeof(EmyMain) == 0x204, EmyMain_size);
 // exec and exit are ours.
 struct EmyMainVCall {
     unsigned char m_pad[0x200];
+#ifdef TARGET_PC
+    virtual void vfunc0();              // the PC's complete destructor
+#endif
     virtual void vfunc1();              // +0x08
     virtual int stateChanged();         // +0x10
     virtual int getType();              // +0x18
 };
 struct EmyOutVCall {
     unsigned char m_pad[0x34];
+#ifdef TARGET_PC
+    virtual void vfunc0();              // the PC's complete destructor
+#endif
     virtual void vfunc1();              // +0x08
     virtual void enter();               // +0x10
     virtual int exec();                 // +0x18
@@ -177,17 +197,17 @@ struct EmyOutVCall {
 // controller's +0x18 is getType (see EmyMainVCall) and +0x10 is called after
 // every state change.
 struct EmyOutVtbl {
-    EmyMemFn m_head;                    // +0x00
-    EmyMemFn m_vfunc1;                  // +0x08
-    EmyMemFn m_enter;                   // +0x10
-    EmyMemFn m_exec;                    // +0x18
-    EmyMemFn m_exit;                    // +0x20
+    EmyVtblEntry m_head;  // PS2: +0x00
+    EmyVtblEntry m_vfunc1;  // PS2: +0x08
+    EmyVtblEntry m_enter;  // PS2: +0x10
+    EmyVtblEntry m_exec;  // PS2: +0x18
+    EmyVtblEntry m_exit;  // PS2: +0x20
 };
 struct EmyMainVtbl {
-    EmyMemFn m_head;                    // +0x00
-    EmyMemFn m_vfunc1;                  // +0x08
-    EmyMemFn m_vfunc2;                  // +0x10
-    EmyMemFn m_getType;                 // +0x18
+    EmyVtblEntry m_head;  // PS2: +0x00
+    EmyVtblEntry m_vfunc1;  // PS2: +0x08
+    EmyVtblEntry m_vfunc2;  // PS2: +0x10
+    EmyVtblEntry m_getType;  // PS2: +0x18
 };
 
 // Base enemy state/output handler (size 0x38, vtable at +0x34).

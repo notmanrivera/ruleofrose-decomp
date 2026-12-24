@@ -58,6 +58,9 @@ constexpr uint32_t GUEST_END = 0x02000000;    // 32 MB of EE RAM
 bool guest_reserve(std::string &err);         // before anything touches guest data
 bool guest_load_elf(const std::string &path, std::string &err);
 bool guest_is_reserved();
+void guest_vtables_install();                 // the ELF's vtables in the PC compiler's layout (before guest_code_install)
+void guest_member_pointers_install();         // the ELF's pointers to member functions, likewise
+bool guest_code_install();                    // jumps from PS2 code addresses to the PC functions
 const char *guest_symbol(uint32_t addr, uint32_t *offset);  // function containing addr
 
 // Files: cdrom0:\X;1 and host0: paths, served from --iso or --disc.

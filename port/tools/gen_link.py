@@ -23,6 +23,9 @@ types and argument sizes) and the relocations of each function's section
   return type, with the caller's calling convention (DWARF), so the game
   goes on and the log shows what to implement next. Itanium vtables of
   classes whose key method is still asm get slots that log and return.
+  Also wrappers between a function the game defines under one compiler's
+  name and rules and a caller that uses the other's (constructors and
+  destructors, mostly).
 - missing.tsv: every unresolved symbol, what it became and why.
 - boot_path.md: the asm-only/stubbed functions reachable from the game's
   `main` through functions that are C, by shortest call path (direct calls
@@ -66,7 +69,10 @@ HOST_PREFIXES = ("_Znw", "_Zna", "_Zdl", "_Zda", "_ZSt", "_ZNSt", "_ZTVN10__cxxa
 
 
 # Defined by the files this script writes.
-GENERATED = {"ror_stub_table", "ror_stub_count", "ror_stub_calls", "ror_guest_names", "ror_guest_name_count"}
+GENERATED = {"ror_stub_table", "ror_stub_count", "ror_stub_calls", "ror_guest_names", "ror_guest_name_count",
+             "ror_guest_functions", "ror_guest_function_count",
+             "ror_guest_vtables", "ror_guest_vtable_count",
+             "ror_guest_destructors", "ror_guest_destructor_count"}
 
 
 def is_host(raw, name, dem=None):
@@ -348,6 +354,12 @@ def gcc2_sig(name):
         return "vtable for " + info["cls"]
     if info["args"] is None:
         return None
+    # T<n>: the type of an earlier argument again, which demangle() leaves.
+    args = info["args"]
+    for i, arg in enumerate(args):
+        m = re.match(r"^<T(\d)>$", arg)
+        if m and int(m.group(1)) < i:
+            args[i] = args[int(m.group(1))]
     return ror_symbols.signature(info)
 
 
@@ -383,11 +395,11 @@ def strip_param_names(params):
 
 def structor_labels(root):
     """{'Cls::Cls(args)' normalized: 'func_XXXXXXXX'} for constructors and
-    destructors that the source declares with asm("func_..."). GCC 3+ names
+    destructors that the source declares with asm("..."). GCC 3+ names
     a structor's clones (C1/C2, D0/D1/D2) by its Itanium name and ignores the
     label, so an asm-only structor shows up here as an undefined Itanium name
     that the symbol table does not know."""
-    pat = re.compile(r"(~?)\b(\w+)\s*\(([^()]*)\)\s*asm\s*\(\s*\"(func_[0-9A-F]{8})\"\s*\)")
+    pat = re.compile(r"(~?)\b(\w+)\s*\(([^()]*)\)\s*asm\s*\(\s*\"([\w$]+)\"\s*\)")
     found = {}
     for f in list((root / "src").rglob("*.h")) + list((root / "src").rglob("*.cpp")) \
             + list((root / "include").rglob("*.h")):
@@ -410,6 +422,92 @@ def structor_key(dem):
 
 def c_ident(i):
     return f"ror_stub_{i}"
+
+
+def structor_kind(raw):
+    """'C' or 'D0'/'D1'/'D2' for an Itanium structor's name, else ''."""
+    m = re.match(r"^_{1,2}ZNK?(?:\d+\w+?)?(C|D)([0-3])E", raw)
+    return "" if not m else "C" if m.group(1) == "C" else "D" + m.group(2)
+
+
+def wrapper_c(i, raw, target, decl, target_member, leading):
+    """C for a function called `raw` that hands its call to `target`, the
+    same game function under the other compiler's name and rules. GCC 2: a
+    constructor returns `this`; a destructor takes a second int (bit 0:
+    delete the object, bit 1: destroy its virtual bases) and there is one of
+    it. Itanium: neither, and D0/D1/D2 are separate."""
+    rt, zero, _, _ = stub_prototype(decl, leading)
+    params = (decl or {}).get("params", [4])[1:]
+    this = "__attribute__((thiscall)) "
+    caller = this if leading and (decl or {}).get("member") else ""
+    callee = this if leading and target_member else ""
+    sig = ", ".join(["void *self"] + [f"struct ror_arg{n} a{k}" for k, n in enumerate(params)])
+    args = ["self"] + [f"a{k}" for k in range(len(params))]
+    from_it, to_it = structor_kind(raw), structor_kind(target)
+    ret = "return " if zero is not None else ""
+    decls, after = [], ""
+    csig = sig
+    if from_it.startswith("D") and not to_it:
+        csig = "void *self, int flags"
+        args = ["self", {"D0": "3", "D1": "2", "D2": "0"}[from_it]]
+        rt_target = "void"
+    elif to_it.startswith("D") and not from_it:
+        csig, args, rt_target = "void *self", ["self"], "void"
+        if params:
+            decls.append("void ror_game_operator_delete(void *);")
+            after = " if (*(int *)&a0 & 1) ror_game_operator_delete(self);"
+        after += " return 0;" if ret else ""
+        ret = ""
+    elif from_it or to_it:
+        rt_target = "void"
+        after = f" return ({rt})self;" if ret and rt == "int" else ""
+        ret = ""
+    else:
+        rt_target = rt
+    return decls + [
+        f"{callee}{rt_target} ror_target_{i}({csig}) __asm__(\"{target}\");",
+        f"{caller}{rt} ror_wrap_{i}({sig}) __asm__(\"{raw}\");",
+        f"{caller}{rt} ror_wrap_{i}({sig}) {{ {ret}ror_target_{i}({', '.join(args)});{after} }}"]
+
+
+def vtables_c(vt_index, defined, defined_at, table, cstr, leading):
+    """C for the vtables that the game's constructors set by their GCC2 name:
+    empty tables in the Itanium layout (offset to top, typeinfo, slots), which
+    the runtime fills from the ELF's (guest_vtables_install), and, for the
+    slots of destructors, the two that Itanium has (complete, deleting)."""
+    g = ["#define ROR_VT_SLOTS 64"]
+    for addr, i in sorted(vt_index.items()):
+        g.append(f"const void *ror_ps2_vtable_{i}[2 + ROR_VT_SLOTS] __asm__(\"ror_ps2_vtable_{i}\");")
+    g.append("const struct ror_guest_vtable ror_guest_vtables[] = {")
+    g += [f"    {{0x{addr:08X}u, ror_ps2_vtable_{i} + 2}}," for addr, i in sorted(vt_index.items())]
+    g += ["    {0xFFFFFFFFu, 0}", "};", f"const int ror_guest_vtable_count = {len(vt_index)};"]
+    this = "__attribute__((thiscall)) " if leading else ""
+    dtors = sorted({(addr, name) for name, (addr, kind) in table.items() if name.startswith("_$_")})
+    g.append("void ror_game_operator_delete(void *);")
+    rows, seen = [], set()
+    for addr, name in dtors:
+        if addr in seen:
+            continue
+        seen.add(addr)
+        n, raw = f"ror_dtor_{addr:08X}", defined_at.get(addr)
+        if not raw:
+            for d in "10":
+                g.append(f"static {this}void {n}_{d}(void *self) "
+                         f"{{ (void)self; ror_missing_virtual({cstr(name)}, 0); }}")
+        elif structor_kind(raw):
+            deleting = re.sub(r"D[12]E", "D0E", raw, count=1)
+            g.append(f"extern {this}void {n}_1(void *) __asm__({cstr(raw)});")
+            if deleting in defined:
+                g.append(f"extern {this}void {n}_0(void *) __asm__({cstr(deleting)});")
+            else:
+                g.append(f"static {this}void {n}_0(void *self) {{ {n}_1(self); ror_game_operator_delete(self); }}")
+        else:
+            g.append(f"extern void {n}(void *, int) __asm__({cstr(raw)});")
+            for d, flags in (("1", 2), ("0", 3)):
+                g.append(f"static {this}void {n}_{d}(void *self) {{ {n}(self, {flags}); }}")
+        rows.append(f"    {{0x{addr:08X}u, (const void *){n}_1, (const void *){n}_0}},")
+    return g + ["const struct ror_guest_destructor ror_guest_destructors[] = {"] + rows + [
+        "    {0xFFFFFFFFu, 0, 0}", "};", f"const int ror_guest_destructor_count = {len(rows)};"]
 
 
 def stub_prototype(decl, leading):
@@ -509,6 +607,8 @@ def main():
     decls = declarations(a.objdump, objs, wanted)
 
     absolute, aliases, stubs, storage, vtables, host, rows = {}, {}, [], {}, {}, [], []
+    ps2_vtables = {}                    # raw -> (address of the GCC2 table, offset into ours)
+    wrappers = {}
 
     def guest(name):
         if name.startswith("ror_ps2_"):     # renamed by game_symbols.syms
@@ -519,6 +619,35 @@ def main():
         if name in table:
             return table[name]
         return None, None
+
+    # The functions the game's objects define, by PS2 address: a function can
+    # be called under a name (GCC2, Itanium, an asm label, func_XXXXXXXX)
+    # other than the one its definition got.
+    defined_at = {}
+    for raw, (obj, typ) in sorted(defined.items()):
+        if obj not in game_set or typ not in "TW":
+            continue
+        dem = itanium_defs.get(raw)
+        if dem and structor_kind(raw) in ("D0", "D2"):
+            continue
+        if dem:
+            hit = gcc2_by_sig.get(norm_sig(dem))
+            label = labels.get(structor_key(dem) or "")
+            addr = hit[1] if hit else guest(label)[0] if label else None
+            if addr is None:
+                m = re.search(r"\bfunc_([0-9A-F]{8})\(", dem)
+                addr = int(m.group(1), 16) if m else None
+        else:
+            addr, kind = guest(logical(raw))
+            addr = addr if kind == "func" else None
+        if addr is not None:
+            defined_at.setdefault(addr, raw)
+    target_decls = declarations(a.objdump, game_objs, {dwarf_key(r, logical(r)) for r in defined_at.values()}) \
+        if lead else {}
+
+    def is_member(raw):
+        d = target_decls.get(dwarf_key(raw, logical(raw)))
+        return bool(structor_kind(raw)) or bool(d and d.get("member"))
 
     for raw in missing:
         name = logical(raw)
@@ -580,8 +709,17 @@ def main():
         if not is_func:
             if dem and dem.startswith("vtable for "):
                 # An Itanium vtable: the game's GCC2 table has another layout.
-                vtables[raw] = dem[len("vtable for "):]
-                rows.append((raw, "vtable", "", "", dem + ": slots log their call"))
+                cls = dem[len("vtable for "):]
+                vt = table.get(f"_vt${len(cls)}{cls}")
+                if vt:
+                    ps2_vtables[raw] = (vt[0], 0)
+                    rows.append((raw, "vtable", f"_vt${len(cls)}{cls}", f"{vt[0]:08X}", "filled from the ELF's table"))
+                else:
+                    vtables[raw] = cls
+                    rows.append((raw, "vtable", "", "", dem + ": slots log their call"))
+            elif addr is not None and kind == "data" and (name_g2 or "").startswith("_vt$"):
+                ps2_vtables[raw] = (addr, 8)
+                rows.append((raw, "vtable", name_g2, f"{addr:08X}", "filled from the ELF's table"))
             elif addr is not None and kind == "data":
                 absolute[raw] = addr
                 rows.append((raw, "absolute", name_g2 or "", f"{addr:08X}", "guest data from the ELF"))
@@ -593,6 +731,16 @@ def main():
                 size = (decl or {}).get("size") or 256
                 storage[raw] = max(4, size)
                 rows.append((raw, "storage", "", "", f"zeroed {storage[raw]} bytes: no guest address known"))
+            continue
+        target = defined_at.get(addr) if addr is not None else None
+        if target:
+            if (structor_kind(raw) or structor_kind(target)
+                    or (lead and decl and decl["member"] != is_member(target))):
+                wrappers[raw] = (target, decl)
+                rows.append((raw, "wrapper", target, f"{addr:08X}", "same function, the other compiler's call"))
+            else:
+                aliases[raw] = target
+                rows.append((raw, "alias", target, f"{addr:08X}", "same function by address"))
             continue
         src = file_of(splits, addr) if addr is not None else None
         stubs.append(dict(raw=raw, name=name, display=dem or sig or name, addr=addr,
@@ -608,15 +756,19 @@ def main():
         if raw in host:
             ld.append(f"EXTERN({tgt})")    # pull it from the C library's archive
         ld.append(f"{raw} = {tgt};")
+    vt_index = {addr: i for i, addr in enumerate(sorted({v[0] for v in ps2_vtables.values()}))}
+    for raw, (addr, off) in sorted(ps2_vtables.items()):
+        ld.append(f"{raw} = ror_ps2_vtable_{vt_index[addr]} + {off};")
     (out / "ror_guest.ld").write_text("\n".join(ld) + "\n")
 
     c = ["/* Generated by port/tools/gen_link.py: do not edit. One stub per",
          "   function the game references that nothing defines yet. */",
          '#include "stub_runtime.h"', ""]
-    sizes = sorted({d["decl"]["ret"][1] for d in stubs if d["decl"] and d["decl"]["ret"][0] == "struct"})
+    all_decls = [d["decl"] for d in stubs if d["decl"]] + [d for _, d in wrappers.values() if d]
+    sizes = sorted({d["ret"][1] for d in all_decls if d["ret"][0] == "struct"})
     for n in sizes:
         c.append(f"struct ror_ret{n} {{ unsigned char b[{n}]; }};")
-    argsizes = sorted({n for d in stubs if d["decl"] for n in d["decl"]["params"]})
+    argsizes = sorted({n for d in all_decls for n in d["params"]})
     for n in argsizes:
         c.append(f"struct ror_arg{n} {{ unsigned char b[{n}]; }};")
     c.append("")
@@ -641,6 +793,8 @@ def main():
             c.append(f"{attrs}{rt} {fn}({args}) {{ {body} }}")
         else:
             c.append(f"{attrs}{rt} {fn}({args}) {{ {body} return {zero}; }}")
+    for i, (raw, (target, decl)) in enumerate(sorted(wrappers.items())):
+        c += wrapper_c(i, raw, target, decl, is_member(target), lead)
     c.append("")
     # Itanium vtables: offset-to-top, typeinfo, then slots that log.
     c.append("#define ROR_VT_SLOTS 64")
@@ -661,6 +815,22 @@ def main():
          '#include "stub_runtime.h"', "const struct ror_guest_name ror_guest_names[] = {"]
     g += [f"    {{0x{addr:08X}u, {cstr(name)}}}," for addr, name in funcs]
     g += ["    {0xFFFFFFFFu, 0}", "};", f"const int ror_guest_name_count = {len(funcs)};"]
+    # What to run when the game follows a pointer to PS2 code found in its own
+    # data (a callback, a GCC2 vtable): our function, or its stub, by address.
+    # Left out: structors (the two compilers call them differently) and, on
+    # Windows, methods (thiscall), which those tables call as plain functions.
+    code = {addr: raw for addr, raw in defined_at.items()
+            if not structor_kind(raw) and not (lead and is_member(raw))}
+    for s in stubs:
+        d = s["decl"]
+        if s["addr"] and not structor_kind(s["raw"]) and not (lead and d and d["member"]):
+            code.setdefault(s["addr"], s["raw"])
+    code = sorted((a_, r_) for a_, r_ in code.items() if GUEST_TEXT[0] <= a_ < GUEST_TEXT[1])
+    g += [f"extern void ror_code_{i}(void) __asm__({cstr(raw)});" for i, (_, raw) in enumerate(code)]
+    g += ["const struct ror_guest_function ror_guest_functions[] = {"]
+    g += [f"    {{0x{addr:08X}u, ror_code_{i}}}," for i, (addr, _) in enumerate(code)]
+    g += ["    {0xFFFFFFFFu, 0}", "};", f"const int ror_guest_function_count = {len(code)};"]
+    g += vtables_c(vt_index, defined, defined_at, table, cstr, lead)
     (out / "ror_guest_names.c").write_text("\n".join(g) + "\n")
 
     with open(out / "missing.tsv", "w") as f:
@@ -672,6 +842,7 @@ def main():
     edges = call_edges(a.objdump, game_objs, lead)
     stubbed = {s["raw"]: s for s in stubs}
     resolve = dict(aliases)
+    resolve.update({k: v[0] for k, v in wrappers.items()})
     entry = ("_" + a.entry) if lead else a.entry
     for raw, dem in itanium_defs.items():
         if dem.split("(")[0] == a.entry:

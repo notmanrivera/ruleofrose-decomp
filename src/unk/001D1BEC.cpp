@@ -202,6 +202,9 @@ extern "C" int func_001D2270(GamMan *arg0, unsigned int arg1, int arg2, int arg3
             break;
         }
     }
+#ifdef AVOID_UB
+    return 0;                       // the original returns nothing here
+#endif
 }
 
 extern "C" int func_001D2334(GamMan *arg0, unsigned int arg1, int arg2, int arg3)
@@ -219,6 +222,9 @@ extern "C" int func_001D2334(GamMan *arg0, unsigned int arg1, int arg2, int arg3
             break;
         }
     }
+#ifdef AVOID_UB
+    return 0;                       // the original returns nothing here
+#endif
 }
 
 extern "C" void func_001D23F8(GamMan *arg0, unsigned int arg1, int arg2)

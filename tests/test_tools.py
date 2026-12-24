@@ -2635,5 +2635,35 @@ def configure_toolchain_picks_small_sdk_libs():
     assert configure.toolchain("game/main")[0] == configure.COMPILER
 
 
+def _gen_link():
+    sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "port" / "tools"))
+    import gen_link
+    return gen_link
+
+
+@case
+def gen_link_structor_wrappers():
+    # GCC 2 has one destructor, with flags; Itanium's three pass them
+    g = _gen_link()
+    assert g.structor_kind("_ZN6EmyOutD1Ev") == "D1"
+    assert g.structor_kind("_ZN6EmyOutC2Ev") == "C"
+    assert g.structor_kind("_$_6EmyOut") == ""
+    for kind, flags in (("D0", "3"), ("D1", "2"), ("D2", "0")):
+        c = "\n".join(g.wrapper_c(0, f"_ZN6EmyOut{kind}Ev", "_$_6EmyOut", None, False, False))
+        assert f"ror_target_0(self, {flags})" in c, c
+
+
+@case
+def gen_link_vtables():
+    # a missing destructor logs; one from C code gets a complete and a deleting entry
+    g = _gen_link()
+    table = {"_$_1A": (0x200000, "func"), "_$_1B": (0x200010, "func")}
+    c = "\n".join(g.vtables_c({0x2E0000: 0}, {}, {0x200000: "_$_1A"}, table, lambda s: f'"{s}"', False))
+    assert "{0x002E0000u, ror_ps2_vtable_0 + 2}" in c
+    assert "ror_dtor_00200000_1(void *self) { ror_dtor_00200000(self, 2); }" in c
+    assert "ror_dtor_00200000_0(void *self) { ror_dtor_00200000(self, 3); }" in c
+    assert 'ror_missing_virtual("_$_1B", 0)' in c
+
+
 if __name__ == "__main__":
     sys.exit(1 if FAILS else 0)

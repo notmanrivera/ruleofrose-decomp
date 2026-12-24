@@ -5,12 +5,14 @@
 extern "C" int scePrintf(const char *, ...);
 extern "C" char *func_00215E1C(char *theValStr, float theVal, int theDigit);
 
+#ifndef TARGET_PC  // the PC port has its own: it logs and goes on (port/src/sdk/misc.cpp)
 extern "C" void ror_assert(const char *file, int line, const char *expr)
 {
     scePrintf("Assertion Failed: %s(%d)   %s\n", file, line, expr);
     for (;;) {
     }
 }
+#endif
 
 // Formats a 4x4 matrix row by row; nothing prints it any more.
 extern "C" void func_00215A6C(float (*theMat)[4])

@@ -63,7 +63,7 @@ extern "C" void func_001CAA14(GamMan *, unsigned short, unsigned int, int);
 extern "C" void func_001CABD4(GamMan *, unsigned short, void *, unsigned int, int);
 extern "C" void func_001CB01C(GamMan *, int);
 extern "C" void func_001CB24C(GamMan *, int);
-extern "C" int func_001CB384(GamMan *, int);
+extern "C" void func_001CB384(GamMan *, int);
 extern "C" void func_001CB424(GamMan *, int);
 extern "C" void func_001CC044(GamMan *, int, unsigned int, int, unsigned short, void *);
 extern "C" void func_001CC250(GamMan *, int, int, int, int, int);

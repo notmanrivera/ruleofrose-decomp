@@ -552,6 +552,9 @@ extern "C" int func_001B69D0(MnuItemView *self, int mode)
         break;
     }
     }
+#ifdef AVOID_UB
+    return 0;                       // the original returns nothing here
+#endif
 }
 
 extern "C" void func_001AEE8C(MnuItem *);

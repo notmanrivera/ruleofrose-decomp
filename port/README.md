@@ -1,6 +1,6 @@
 # port/: the PC build (milestone 1, skeleton)
 
-A CMake project that compiles the game's C/C++ (`src/`, the 129 files that
+A CMake project that compiles the game's C/C++ (`src/` without `src/sdk`, the files that
 `tools/host_check.py` checks) for **32-bit x86**, links it with stubs for
 everything that is still assembly, and runs the game's `main` in a SDL3
 window. It does not render: each PS2 vsync clears the window and swaps.
@@ -17,6 +17,10 @@ Needs CMake 3.20+, Ninja (or Make), Python 3, and a 32-bit C/C++ toolchain.
 SDL3 comes from the system (`find_package(SDL3)`) or, when there is no
 32-bit SDL3 installed, from SDL's release tarball (3.4.22, pinned by
 SHA-256) built statically. `-DROR_SDL3=system|fetch|auto` (default `auto`).
+
+**Docker** (both targets, nothing to install): `docker build -t ror-port
+docker/port`, then run the commands below inside it with the repository at
+`/work`.
 
 **Linux** (Debian/Ubuntu):
 
@@ -102,6 +106,9 @@ Q/W L1/R1, 1/2 L2/R2; or any SDL gamepad.
    - *alias*: the same symbol under another spelling (a GCC 2 label of a
      C++ function the C code defines under its Itanium name; the `_` of
      i386 PE/COFF; a structor whose `asm` label GCC ignored);
+   - *wrapper*: a function the game defines under the other compiler's name
+     and rules (GCC 2 has one destructor, with a flags argument; constructors
+     return `this`);
    - *stub*: a function that is still assembly. The stub has the
      signature of the declaration (from the objects' DWARF), logs its first
      call and returns zero;
@@ -124,49 +131,46 @@ The game's code uses PS2 addresses as plain pointers (data symbols,
 the same addresses in a 32-bit process: RAM `0x00100000-0x02000000`, the EE
 registers `0x10000000` (64 KiB), VU memory `0x11000000` (64 KiB), the GS
 registers `0x12000000` (8 KiB) and the scratchpad `0x70000000` (16 KiB).
-The memory is readable and writable but not executable, so a call through
-a pointer into PS2 code (a vtable of the ELF, a callback) faults and is
-reported as such. On Windows the executable is linked at `0x40000000`,
+The MIPS code in it is useless here: `guest_code_install` fills it with
+breakpoints and, at the address of every function the port has (ours or a
+stub), writes a jump to it. So a callback read from the ELF's data works, and
+one to a function we do not have is reported by name. Two other
+things in that data have GCC 2's layout and are converted at start: the
+vtables that constructors written as C point to (`_vt$...`; a table of ours
+takes the name) and the pointers to member functions. The game's own heap is
+at its PS2 address, because the jumps in scripts only reach the low 256 MB. The game runs on a
+stack below `0x80000000`, because it does signed arithmetic on addresses. On Windows the executable is linked at `0x40000000`,
 without ASLR, with a 256 KiB main stack, so that nothing of the process is
 placed in the PS2 range before the reservation.
 
-## Where init stops today (2026-12-13, no ELF, no disc)
+## Where init stops today (2026-12-24)
 
-`rorpc --headless --frames 120 --timeout 5` on Linux: the game's `main`
-runs `rxSysInit`, `heapInit` (on host memory), the pad, memory card and
-GS set-up, reaches its first vsync, then crashes in `func_001E1FA4`
-(`src/game/gamsnd.cpp:514`) on a null `m_channels.m_begin`: the sound
-manager inside the global `GamMan` (`D_007812C0`) was never constructed.
+With the game's ELF and disc (`--headless`, Linux): the global constructors
+run, the i3d version check passes, the game loads `LOADING.BIN`,
+`PREMIERE.RPK`, `mapunit.bin`, `CHARA.RPK`, the menu and effect packs and the
+first script (`data/SEQ/W099/W000.WRD`), and its interpreter
+(`func_00214C24`: scripts are MIPS code) runs it far enough to create the
+player. After 94 vsyncs the first scene is drawn and it crashes in
+`func_00223878` (`src/mw/i3d.cpp`), on a null pointer that i3d stubs left.
+Next step: i3d's render stages and packets.
 
-Stops, in order (the second and third were reached by working around the
-one before in a debugger):
+Without the ELF the game waits forever in the i3d version check
+(`MagSystem::init` compares 36 structure sizes with a table of the ELF), so
+the smoke test ends there with exit code 4.
 
-1. **Global constructors do not run.** On the PS2, crt0's
-   `__do_global_ctors` (asm) walks the ELF's `.ctors` list before `main`.
-   The constructors are in C (`func_001E0DF0` builds the `GamSndMan`), but
-   the list and the functions that call them are not. Next step: run the
-   guest `.ctors` entries that are C, mapped by address, before `main`.
-2. **The i3d package version check** in `MagSystem::init`
-   (`src/mag/magsystem.cpp:259`) compares 36 structure sizes with
-   `func_0021F1A8`, which is assembly (a stub returning 0), and loops
-   forever on a mismatch. On a PC the sizes will differ anyway until the
-   layouts match; the check has to be skipped or answered on the PC.
-3. **The disc.** `MagScene::func_00131A28` (`src/mag/magscene.cpp:556`)
-   reads `cdrom0:\DATA\CMNTEX\LOADING.BIN`; with no `--iso` the open fails,
-   `ASSERT(p)` logs, and `func_00104E64` (`src/utl/utltm2.cpp:55`)
-   dereferences the null header. Not tried with a disc.
-
-`gen/boot_path.md` has the static list: 159 stubbed functions are
-reachable from `main` through direct calls (99 game, 47 rx, 13 SDK at the
-time of writing); calls through vtables and function pointers are not
-seen there.
+`gen/boot_path.md` has the static list of stubbed functions reachable from
+`main` through direct calls; calls through vtables and function pointers are
+not seen there.
 
 ## Known limits
 
 - No rendering, no sound, no VU/DMA: the GS and DMA calls are logged and
   return success.
-- Pointers stored in the ELF's data (vtables, callbacks, jump tables) point
-  to PS2 code; following one faults.
+- On Windows, methods called through the ELF's vtables or tables of member
+  pointers get `this` on the stack, not in `ecx` (thiscall): those calls do
+  not work there yet. On Linux they do.
+- `rxfile` reads finish at once; its streaming calls (movies, music) are
+  still stubs.
 - Without `--elf` all game data is zero.
 - `T0_COUNT` and the other timers do not count.
 - The uncached mirrors `0x20000000`/`0x30000000` are not mapped.

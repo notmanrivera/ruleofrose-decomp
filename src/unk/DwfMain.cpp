@@ -553,7 +553,7 @@ int DwfMain::enterState()
     DwfMain *self = this;
     int v;
     EmyOut *obj;
-    EmyMemFn *vt;
+    EmyVtblEntry *vt;
     register const _tagEnemyTransition *e8 PS2_REG("$3");
     int count;
     register signed char *base PS2_REG("$7");
@@ -566,7 +566,7 @@ int DwfMain::enterState()
             if (v < 0x10) {
                 obj = self->m_outs[v];
                 self->m_curOut = obj;
-                vt = (EmyMemFn *)&((EmyOutVtbl *)obj->m_vtbl)->m_enter;
+                vt = (EmyVtblEntry *)&((EmyOutVtbl *)obj->m_vtbl)->m_enter;
                 ((void (*)(char *))vt->m_pfn)((char *)obj + vt->m_delta);
             }
         }

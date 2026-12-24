@@ -98,6 +98,9 @@ extern "C" int func_0010254C(int theOID, EffVec4 *thePos)
     } else {
         func_001E4EBC((GamSndMan *)(getSnd(&D_007812C0)), theOID, 1, 0, 0);
     }
+#ifdef AVOID_UB
+    return 0;                       // the original returns nothing here
+#endif
 }
 
 
@@ -150,6 +153,9 @@ extern "C" int func_001026B0(int theN, int theFade, EffVec4 *thePos)
             func_001E4EBC((GamSndMan *)(getSnd(&D_007812C0)), oid, 1, 0, 0);
         }
     }
+#ifdef AVOID_UB
+    return 0;                       // the original returns nothing here
+#endif
 }
 
 
@@ -172,6 +178,9 @@ extern "C" int func_001027D4(int theN)
     if (oid && func_001E5E58((GamSndMan *)(getSnd(&D_007812C0)), oid, 0x16, 0) != 0) {
         func_001E5E58((GamSndMan *)(getSnd(&D_007812C0)), oid, 1, 0);
     }
+#ifdef AVOID_UB
+    return 0;                       // the original returns nothing here
+#endif
 }
 
 

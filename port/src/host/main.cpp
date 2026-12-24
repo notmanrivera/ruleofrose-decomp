@@ -5,6 +5,11 @@
 // in assembly is a stub that logs its first call.
 #include "runtime.h"
 
+#ifndef _WIN32
+#include <sys/mman.h>
+#include <ucontext.h>
+#endif
+
 #include <SDL3/SDL.h>
 // Our own main: SDL_main.h only for SDL_SetMainReady.
 #define SDL_MAIN_HANDLED
@@ -16,6 +21,16 @@
 
 // The game's main (src/unk/002043DC.cpp, compiled with -Dmain=ror_game_main).
 int ror_game_main(int argc, char **argv);
+
+// The functions of the game's .ctors list, which crt0 (__do_global_ctors,
+// 0x00272938) calls last to first before main. They construct the global
+// objects: BedMemory, MagSystem, GamMan, GamTaskMan, EmyManager...
+extern "C" {
+void func_0017F090();       // snd/sndman
+void func_0020439C();       // unk/002039A4
+void func_002155D4();
+void func_002159F0();
+}
 
 namespace ror {
 
@@ -119,6 +134,48 @@ __attribute__((constructor(102))) static void ror_early_init(int argc, char **ar
         g_setup_error = g_opt.elf + ": " + err;
 }
 
+static int g_game_argc;
+static char **g_game_argv;
+
+static void run_game()
+{
+    log("running the game's global constructors");
+    func_002159F0();
+    func_002155D4();
+    func_0020439C();
+    func_0017F090();
+    log("calling the game's main");
+    int r = ror_game_main(g_game_argc, g_game_argv);
+    char why[64];
+    snprintf(why, sizeof why, "the game's main returned %d", r);
+    finish(EXIT_GAME_RETURNED, why);
+}
+
+// The game does signed arithmetic on addresses (`0x40 - (int)buf % 0x40`),
+// which are all below 0x80000000 on the PS2 and in a 32-bit Windows process.
+// Linux puts the stack at the top of the address space, so the game gets one
+// of its own lower down.
+static void run_game_on_low_stack()
+{
+#ifndef _WIN32
+    const size_t size = 8 << 20;
+    void *want = (void *)0x60000000;
+    void *stack = mmap(want, size, PROT_READ | PROT_WRITE,
+                       MAP_PRIVATE | MAP_ANONYMOUS | MAP_FIXED_NOREPLACE, -1, 0);
+    if (stack != want)
+        finish(EXIT_SETUP, "no memory below 0x80000000 for the game's stack");
+    static ucontext_t game;
+    getcontext(&game);
+    game.uc_stack.ss_sp = stack;
+    game.uc_stack.ss_size = size;
+    game.uc_link = nullptr;
+    makecontext(&game, run_game, 0);
+    setcontext(&game);
+#else
+    run_game();
+#endif
+}
+
 int main(int argc, char **argv)
 {
     (void)argc;
@@ -138,6 +195,10 @@ int main(int argc, char **argv)
         finish(EXIT_SETUP, g_setup_error.c_str());
     log("guest memory: 0x%08X-0x%08X reserved%s", GUEST_BASE, GUEST_END,
         g_opt.elf.empty() ? ", zero (no --elf)" : ", ELF loaded");
+    guest_vtables_install();
+    guest_member_pointers_install();
+    if (!guest_code_install())
+        finish(EXIT_SETUP, "guest code could not be made executable");
     std::string err;
     if (!vfs_init(err))
         finish(EXIT_SETUP, err.c_str());
@@ -153,9 +214,7 @@ int main(int argc, char **argv)
     for (std::string &s : g_opt.game_args)
         args.push_back(&s[0]);
     args.push_back(nullptr);
-    log("calling the game's main");
-    int r = ror_game_main((int)args.size() - 1, args.data());
-    char why[64];
-    snprintf(why, sizeof why, "the game's main returned %d", r);
-    finish(EXIT_GAME_RETURNED, why);
+    g_game_argc = (int)args.size() - 1;
+    g_game_argv = args.data();
+    run_game_on_low_stack();
 }

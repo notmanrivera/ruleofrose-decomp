@@ -708,17 +708,17 @@ void HfmMain::execState()
 {
     HfmMain *self = this;
     EmyOut *curOut;
-    EmyMemFn *vt;
+    EmyVtblEntry *vt;
 
     if (self->m_stateChanged != 0) {
         curOut = self->m_curOut;
-        vt = (EmyMemFn *)&((EmyOutVtbl *)curOut->m_vtbl)->m_exit;
+        vt = (EmyVtblEntry *)&((EmyOutVtbl *)curOut->m_vtbl)->m_exit;
         ((void (*)(void *))vt->m_pfn)((char *)curOut + vt->m_delta);
-        vt = (EmyMemFn *)&((EmyMainVtbl *)self->m_vtbl)->m_vfunc2;
+        vt = (EmyVtblEntry *)&((EmyMainVtbl *)self->m_vtbl)->m_vfunc2;
         ((void (*)(void *))vt->m_pfn)((char *)self + vt->m_delta);
     }
     curOut = self->m_curOut;
-    vt = (EmyMemFn *)&((EmyOutVtbl *)curOut->m_vtbl)->m_exec;
+    vt = (EmyVtblEntry *)&((EmyOutVtbl *)curOut->m_vtbl)->m_exec;
     self->m_nextState = ((int (*)(void *))vt->m_pfn)((char *)curOut + vt->m_delta);
 }
 
@@ -729,7 +729,7 @@ int HfmMain::enterState()
     HfmMain *self = this;
     int cur;
     EmyOut *obj;
-    EmyMemFn *vt;
+    EmyVtblEntry *vt;
     const _tagEnemyTransition *tbl;
     unsigned char count;
     register signed char *base PS2_REG("$7");
@@ -738,7 +738,7 @@ int HfmMain::enterState()
     if (HfmStateBelowLimit(cur) && (cur > 0)) {
         obj = self->m_outs[cur];
         self->m_curOut = obj;
-        vt = (EmyMemFn *)&((EmyOutVtbl *)obj->m_vtbl)->m_enter;
+        vt = (EmyVtblEntry *)&((EmyOutVtbl *)obj->m_vtbl)->m_enter;
         ((void (*)(void *))vt->m_pfn)((char *)obj + vt->m_delta);
     }
     tbl = self->m_stateTable;
@@ -2030,6 +2030,9 @@ extern "C" int func_00148450(HfmOutRide *self)
     } else {
         self->m_unk68 = 0x4B;
     }
+#ifdef AVOID_UB
+    return 0;                       // the original returns nothing here
+#endif
 }
 
 INCLUDE_RODATA("asm/nonmatchings/unk/HfmMain", D_002EF418);

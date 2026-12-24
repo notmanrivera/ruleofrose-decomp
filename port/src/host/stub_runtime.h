@@ -42,6 +42,30 @@ struct ror_guest_name {
 extern const struct ror_guest_name ror_guest_names[];
 extern const int ror_guest_name_count;
 
+// The PC function for a PS2 code address (generated): guest_code_install.
+struct ror_guest_function {
+    unsigned int addr;
+    void (*host)(void);
+};
+extern const struct ror_guest_function ror_guest_functions[];
+extern const int ror_guest_function_count;
+
+// A vtable of the ELF (GCC 2: 8-byte entries after an 8-byte head, one entry
+// for the destructor) and the table with the PC compiler's layout that
+// replaces it; and, by PS2 address, each destructor's two PC entries.
+struct ror_guest_vtable {
+    unsigned int addr;
+    const void **slots;
+};
+extern const struct ror_guest_vtable ror_guest_vtables[];
+extern const int ror_guest_vtable_count;
+struct ror_guest_destructor {
+    unsigned int addr;
+    const void *complete, *deleting;
+};
+extern const struct ror_guest_destructor ror_guest_destructors[];
+extern const int ror_guest_destructor_count;
+
 #ifdef __cplusplus
 }
 

@@ -193,11 +193,11 @@ extern "C" void func_001629C0(EmyManager *self)
                     func_00166534(e);
                 }
                 func_00165038(e);
-                EmyMemFn *e4 = (EmyMemFn *)e->m_vtbl + 4;
+                EmyVtblEntry *e4 = (EmyVtblEntry *)e->m_vtbl + 4;
                 ((void (*)(char *))e4->m_pfn)((char *)e + e4->m_delta);
-                EmyMemFn *e5 = (EmyMemFn *)e->m_vtbl + 5;
+                EmyVtblEntry *e5 = (EmyVtblEntry *)e->m_vtbl + 5;
                 ((void (*)(char *))e5->m_pfn)((char *)e + e5->m_delta);
-                EmyMemFn *e6 = (EmyMemFn *)e->m_vtbl + 6;
+                EmyVtblEntry *e6 = (EmyVtblEntry *)e->m_vtbl + 6;
                 ((void (*)(char *))e6->m_pfn)((char *)e + e6->m_delta);
             }
         }
@@ -211,14 +211,9 @@ extern "C" void func_00162AFC(EmyManager *self, int idx, int val)
 
 extern "C" int func_00162B14(EmyManager *self, int idx)
 {
-    int *p = (int *)((char *)self + 0x10);
-    int *q = (int *)((char *)self + 0x8);
-    int off = idx * 0x3C + 0x170;
-    p = (int *)((char *)p + off);
-    q = (int *)((char *)q + off);
-    int old = *p;
-    *p = old + 1;
-    (*q)--;
+    int old = self->m_groups[idx].m_unk38;
+    self->m_groups[idx].m_unk38 = old + 1;
+    self->m_groups[idx].m_unk30--;
     return old;
 }
 
@@ -558,7 +553,7 @@ extern "C" void func_001634D4(EmyManager *self, int id)
             break;
         }
     }
-    EmyMemFn *entry = (EmyMemFn *)e->m_vtbl + 1;
+    EmyVtblEntry *entry = (EmyVtblEntry *)e->m_vtbl + 1;
     ((void (*)(char *, int))entry->m_pfn)((char *)e + entry->m_delta, 3);
     self->m_emy[i] = 0;
     self->m_slotVal[i] = 0;
@@ -569,7 +564,7 @@ extern "C" void func_00163570(EmyManager *self)
     for (int i = 0; i < 0x40; i++) {
         EmyMain *e = self->m_emy[i];
         if (e != 0) {
-            EmyMemFn *entry = (EmyMemFn *)e->m_vtbl + 1;
+            EmyVtblEntry *entry = (EmyVtblEntry *)e->m_vtbl + 1;
             ((void (*)(char *, int))entry->m_pfn)((char *)e + entry->m_delta, 3);
         }
     }
@@ -684,7 +679,7 @@ extern "C" int func_001637CC(EmyManager *self, int arg1)
     for (int i = 0; i < 0x40; i++) {
         EmyMain *p = self->m_emy[i];
         if (p != 0) {
-            EmyMemFn *entry = (EmyMemFn *)p->m_vtbl + 3;
+            EmyVtblEntry *entry = (EmyVtblEntry *)p->m_vtbl + 3;
             int r = ((int (*)(char *))entry->m_pfn)((char *)p + entry->m_delta);
             switch (r) {
             case 0:
@@ -746,7 +741,7 @@ extern "C" float func_001638FC(EmyManager *self, int id)
         goto fail;
     }
     {
-        EmyMemFn *entry = (EmyMemFn *)p->m_vtbl + 3;
+        EmyVtblEntry *entry = (EmyVtblEntry *)p->m_vtbl + 3;
         float *tbl = D_002F1360;
         int r = ((int (*)(char *))entry->m_pfn)((char *)p + entry->m_delta);
         return tbl[r];
@@ -764,7 +759,7 @@ extern "C" float func_00163958(EmyManager *self, int id)
         goto fail;
     }
     {
-        EmyMemFn *entry = (EmyMemFn *)p->m_vtbl + 3;
+        EmyVtblEntry *entry = (EmyVtblEntry *)p->m_vtbl + 3;
         float *tbl = D_002F1390;
         int r = ((int (*)(char *))entry->m_pfn)((char *)p + entry->m_delta);
         return tbl[r];
@@ -782,7 +777,7 @@ extern "C" float func_001639B4(EmyManager *self, int id)
         goto fail;
     }
     {
-        EmyMemFn *entry = (EmyMemFn *)p->m_vtbl + 3;
+        EmyVtblEntry *entry = (EmyVtblEntry *)p->m_vtbl + 3;
         float *tbl = D_002F13C0;
         int r = ((int (*)(char *))entry->m_pfn)((char *)p + entry->m_delta);
         return tbl[r];
@@ -864,7 +859,7 @@ extern "C" int func_00163B48(EmyManager *self, int id, int val)
     (void)id;
     EmyMain *p = func_001636A4(self, id);
     if (p != 0) {
-        *(int *)((char *)p + 0x238) = val;
+        ((HfmMain *)p)->m_unk238 = val;
         return 1;
     }
     return 0;
@@ -893,7 +888,7 @@ extern "C" int func_00163BE4(EmyManager *self, unsigned int id)
     if (p == 0) {
         return 0;
     }
-    EmyMemFn *entry = (EmyMemFn *)p->m_vtbl + 3;
+    EmyVtblEntry *entry = (EmyVtblEntry *)p->m_vtbl + 3;
     return ((int (*)(char *))entry->m_pfn)((char *)p + entry->m_delta);
 }
 
@@ -919,7 +914,7 @@ extern "C" int func_00163C74(EmyManager *self, int id, unsigned int arg2)
     if (p == 0) {
         return 0;
     }
-    EmyMemFn *entry = (EmyMemFn *)p->m_vtbl + 3;
+    EmyVtblEntry *entry = (EmyVtblEntry *)p->m_vtbl + 3;
     unsigned int r = ((unsigned int (*)(char *))entry->m_pfn)((char *)p + entry->m_delta);
     if (r >= 4) {
         return 0;
@@ -964,7 +959,7 @@ extern "C" int func_00163DB8(EmyManager *self, int id)
         return 0;
     }
     int *tbl = D_002F1470;
-    EmyMemFn *entry = (EmyMemFn *)p->m_vtbl + 3;
+    EmyVtblEntry *entry = (EmyVtblEntry *)p->m_vtbl + 3;
     int r = ((int (*)(char *))entry->m_pfn)((char *)p + entry->m_delta);
     return tbl[r];
 }
@@ -1018,7 +1013,7 @@ extern "C" int func_00163F1C(EmyManager *self, int id)
 {
     EmyMain *p = func_001636A4(self, id);
     if (p != 0) {
-        return *(int *)((char *)p + 0x238);
+        return ((HfmMain *)p)->m_unk238;
     }
     return 0;
 }
@@ -1029,7 +1024,7 @@ extern "C" int func_00163F44(EmyManager *self, int id)
     if (p == 0) {
         return 0;
     }
-    EmyMemFn *entry = (EmyMemFn *)p->m_vtbl + 3;
+    EmyVtblEntry *entry = (EmyVtblEntry *)p->m_vtbl + 3;
     int r = ((int (*)(char *))entry->m_pfn)((char *)p + entry->m_delta);
     if (r != 0xA) {
         return 0;
@@ -1043,7 +1038,7 @@ extern "C" int func_00163F9C(EmyManager *self, int id)
     if (p == 0) {
         return 0;
     }
-    EmyMemFn *entry = (EmyMemFn *)p->m_vtbl + 3;
+    EmyVtblEntry *entry = (EmyVtblEntry *)p->m_vtbl + 3;
     int r = ((int (*)(char *))entry->m_pfn)((char *)p + entry->m_delta);
     if (r != 6) {
         return 0;
@@ -1057,7 +1052,7 @@ extern "C" int func_00163FF4(EmyManager *self, int id)
     if (p == 0) {
         return 0;
     }
-    EmyMemFn *entry = (EmyMemFn *)p->m_vtbl + 3;
+    EmyVtblEntry *entry = (EmyVtblEntry *)p->m_vtbl + 3;
     int r = ((int (*)(char *))entry->m_pfn)((char *)p + entry->m_delta);
     if (r != 8) {
         return 0;
@@ -1160,7 +1155,7 @@ EmyMain::~EmyMain()
     for (int i = 0; i < 0x28; i++) {
         EmyOut *out = m_outs[i];
         if (out != 0) {
-            EmyMemFn *entry = (EmyMemFn *)out->m_vtbl + 1;
+            EmyVtblEntry *entry = (EmyVtblEntry *)out->m_vtbl + 1;
             ((void (*)(char *, int))entry->m_pfn)((char *)out + entry->m_delta, 3);
         }
     }

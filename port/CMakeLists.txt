@@ -84,6 +84,11 @@ endif()
 # NON_MATCHING, AVOID_UB), compiled for real. -ffunction-sections lets
 # gen_link.py see which function calls which (boot_path.md).
 file(GLOB_RECURSE ROR_GAME_SOURCES CONFIGURE_DEPENDS ${ROR_ROOT}/src/*.cpp)
+# src/sdk (Sony's libraries, newlib among them) is PS2 only: the host's C
+# library and port/src/sdk stand in for it. host_check.py skips it too.
+list(FILTER ROR_GAME_SOURCES EXCLUDE REGEX "/src/sdk/")
+# What the PS2 compiler generated and src/ leaves to the ELF.
+list(APPEND ROR_GAME_SOURCES ${CMAKE_CURRENT_SOURCE_DIR}/src/game/linkonce.cpp)
 list(LENGTH ROR_GAME_SOURCES ROR_GAME_COUNT)
 add_library(ror_game OBJECT ${ROR_GAME_SOURCES})
 target_include_directories(ror_game PRIVATE ${ROR_ROOT}/src ${ROR_ROOT}/include)
@@ -113,9 +118,12 @@ add_library(ror_runtime OBJECT
     src/sdk/libgraph.cpp
     src/sdk/libpad.cpp
     src/sdk/misc.cpp
+    src/sdk/rxfile.cpp
     src/sdk/sif.cpp)
 target_compile_features(ror_runtime PRIVATE cxx_std_17)
 target_compile_options(ror_runtime PRIVATE -Wall -Wextra -Wno-unused-parameter ${ROR_NO_PIE})
+# The disc image is over 2 GB; a 32-bit off_t cannot reach its end.
+target_compile_definitions(ror_runtime PRIVATE _FILE_OFFSET_BITS=64)
 target_link_libraries(ror_runtime PRIVATE ${ROR_SDL3_TARGET})
 if(WIN32)
     # C99 printf (%zu, %lld) instead of msvcrt's.

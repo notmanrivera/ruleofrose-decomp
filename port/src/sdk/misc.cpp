@@ -54,15 +54,43 @@ void ror_assert(const char *file, int line, const char *expr)
         finish(EXIT_ASSERT, "--assert-abort");
 }
 
-// GCC 2's operator new and delete, called by name from some files.
+// malloc and free as the game's code sees them. It only takes one block, for
+// its own heap (heapInit, src/unk/001056E8.cpp), which has to be in the PS2's
+// RAM: scripts are MIPS code that the game loads into it and interprets
+// (func_00214C24), and their jumps reach only the low 256 MB.
+static uint32_t g_guest_heap_top = 0x00828EA0;      // after the ELF's _end
+
+void *ror_game_malloc(size_t size)
+{
+    size = (size + 15) & ~(size_t)15;
+    if (size > GUEST_END - g_guest_heap_top)
+        return nullptr;
+    void *p = (void *)(uintptr_t)g_guest_heap_top;
+    g_guest_heap_top += size;
+    return p;
+}
+
+// Blocks are freed in the reverse order, or not at all.
+void ror_game_free(void *p)
+{
+    if (p)
+        g_guest_heap_top = (uint32_t)(uintptr_t)p;
+}
+
+// GCC 2's operator new and delete, called by name from some files: the
+// game's own (src/unk/001056E8.cpp, renamed by tools/game_symbols.syms), so
+// that what one allocates the other can free.
+void *ror_game_operator_new(size_t size);
+void ror_game_operator_delete(void *p);
+
 void *__builtin_new(unsigned int size)
 {
-    return malloc(size ? size : 1);
+    return ror_game_operator_new(size);
 }
 
 void __builtin_delete(void *p)
 {
-    free(p);
+    ror_game_operator_delete(p);
 }
 
 #ifndef _WIN32

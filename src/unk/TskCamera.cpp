@@ -55,6 +55,9 @@ extern "C" int func_001FBC0C(TskCamera *self, int mode, void *param)
         func_001FBD2C(self, param);
         break;
     }
+#ifdef AVOID_UB
+    return 0;                       // the original returns nothing here
+#endif
 }
 
 extern "C" void func_001FBC6C(TskCamera *self, void *arg1)

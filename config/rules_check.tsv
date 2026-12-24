@@ -1,12 +1,10 @@
 # file	raw offsets	bad declarations	permuter leftovers, in matched code (tools/rules_check.py --update)
 bed/bedpfh	1	0	0
-emy/emy_main	5	0	0
-game/gamman	1	1	0
+emy/emy_main	1	0	0
+game/gamman	1	0	0
 game/gamsnd	2	0	0
 game/gamtrg	0	1	0
 mag/maglife	1	0	0
-mag/magscene2	1	0	0
-mag/magscenetenkyu	1	0	0
 mag/magsystem	0	1	0
 mw/i3d	3	0	0
 unk/001056E8	1	0	0

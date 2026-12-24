@@ -95,6 +95,9 @@ struct Eff0VCall {
     int m_kind;                         // +0x18
     int m_delay;                        // +0x1C
                                         // +0x20: vptr
+#ifdef TARGET_PC
+    virtual int destroyBase();          // the PC's complete destructor
+#endif
     virtual int destroy(int theFlags);  // +0x08: the destructor
     virtual int init(Eff0Arg *theArg);  // +0x10
     virtual void term();                // +0x18

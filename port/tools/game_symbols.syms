@@ -7,6 +7,10 @@ _Znwj ror_game_operator_new
 _Znaj ror_game_operator_new_array
 _ZdlPv ror_game_operator_delete
 _ZdaPv ror_game_operator_delete_array
+# The C heap of the PS2, where the game puts its own one: at the addresses it
+# has there (port/src/sdk/misc.cpp says why).
+malloc ror_game_malloc
+free ror_game_free
 # Symbols the host's linker defines too: the game's own refer to the PS2
 # executable (gen_link.py looks them up without the ror_ps2_ prefix).
 _end ror_ps2__end

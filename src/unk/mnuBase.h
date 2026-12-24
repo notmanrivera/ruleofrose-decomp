@@ -133,10 +133,13 @@ struct MnuBase {
     float m_projW;                      // +0x100
     float m_projH;                      // +0x104
     float m_savedFov;                   // +0x108
+#ifdef TARGET_PC
+    virtual void vfunc00();             // the PC's complete destructor
+#endif
     virtual void vfunc01();             // +0x10C vtable (slot 1: dtor)
     virtual void init(DogTexInfo *theTexInfo); // slot 2
     virtual void vfunc03();             // slot 3
-    virtual void vfunc04();             // slot 4 (isInit)
+    virtual int vfunc04();              // slot 4 (isInit)
     virtual void exec();                // slot 5
     virtual void draw();                // slot 6
     virtual void vfunc07(int);          // slot 7 (setupTex)

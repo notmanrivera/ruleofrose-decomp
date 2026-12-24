@@ -254,17 +254,17 @@ void BdsMain::execState()
 {
     BdsMain *self = this;
     EmyOut *curOut;
-    EmyMemFn *vt;
+    EmyVtblEntry *vt;
 
     if (self->m_stateChanged != 0) {
         curOut = self->m_curOut;
-        vt = (EmyMemFn *)&((EmyOutVtbl *)curOut->m_vtbl)->m_exit;
+        vt = (EmyVtblEntry *)&((EmyOutVtbl *)curOut->m_vtbl)->m_exit;
         ((void (*)(void *))vt->m_pfn)((char *)curOut + vt->m_delta);
-        vt = (EmyMemFn *)&((EmyMainVtbl *)self->m_vtbl)->m_vfunc2;
+        vt = (EmyVtblEntry *)&((EmyMainVtbl *)self->m_vtbl)->m_vfunc2;
         ((void (*)(void *))vt->m_pfn)((char *)self + vt->m_delta);
     }
     curOut = self->m_curOut;
-    vt = (EmyMemFn *)&((EmyOutVtbl *)curOut->m_vtbl)->m_exec;
+    vt = (EmyVtblEntry *)&((EmyOutVtbl *)curOut->m_vtbl)->m_exec;
     self->m_nextState = ((int (*)(void *))vt->m_pfn)((char *)curOut + vt->m_delta);
 }
 
@@ -275,7 +275,7 @@ int BdsMain::enterState()
     BdsMain *self = this;
     int cur;
     EmyOut *obj;
-    EmyMemFn *vt;
+    EmyVtblEntry *vt;
     const _tagEnemyTransition *tbl;
     unsigned char count;
     register signed char *base PS2_REG("$7");
@@ -284,7 +284,7 @@ int BdsMain::enterState()
     if (BdsStateBelowLimit(cur) && (cur > 0)) {
         obj = self->m_outs[cur];
         self->m_curOut = obj;
-        vt = (EmyMemFn *)&((EmyOutVtbl *)obj->m_vtbl)->m_enter;
+        vt = (EmyVtblEntry *)&((EmyOutVtbl *)obj->m_vtbl)->m_enter;
         ((void (*)(void *))vt->m_pfn)((char *)obj + vt->m_delta);
     }
     tbl = self->m_stateTable;
@@ -486,10 +486,10 @@ extern "C" void func_0014A814(BdsOutWalk *self, int state)
 void BdsOutStared::enter()
 {
     BdsOutStared *self = this;
-    EmyMemFn *vt;
+    EmyVtblEntry *vt;
 
     self->m_step = 0;
-    vt = (EmyMemFn *)&((EmyOutVtbl *)self->m_vtbl)->m_exec;
+    vt = (EmyVtblEntry *)&((EmyOutVtbl *)self->m_vtbl)->m_exec;
     ((int (*)(void *))vt->m_pfn)((char *)self + vt->m_delta);
 }
 

@@ -484,6 +484,10 @@ extern "C" int func_0016640C(EmyMain *self)
 
 extern "C" void func_00166434(EmyMain *self)
 {
+#ifdef TARGET_PC
+    // The PC compiler's pointer to member function (guest_member_pointers_install).
+    (self->**(void (EmyMain::**)())&self->m_callback)();
+#else
     short idx = self->m_callback.m_index;
     long ent;
     int fp;
@@ -498,6 +502,7 @@ extern "C" void func_00166434(EmyMain *self)
     short base = self->m_callback.m_delta;
     int off = (idx >= 0) ? (short)ent + base : base;
     ((void (*)(char *))fp)((char *)self + off);
+#endif
 }
 
 void EmyMain::setThinkEnable(int theOn)
@@ -726,6 +731,9 @@ extern "C" int __6EmyOutiPvP7EmyMain(EmyOut *self, int theId, void *theObjStat, 
     self->m_unk1C = 0;
     self->m_unk20 = 0;
     self->m_voiceWait = func_0010423C(8, 0x18);
+#ifdef AVOID_UB
+    return (int)self;               // as every g++ 2.96 constructor
+#endif
 }
 
 EmyOut::~EmyOut()

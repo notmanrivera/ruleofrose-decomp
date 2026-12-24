@@ -119,7 +119,7 @@ extern "C" void func_00150B24(NorMain *self, const NorInitParam *arg1)
     self->m_unk238 = 0;
     self->m_unk23C = 0;
     func_001CB460(&D_007812C0, 0x1C, &self->m_unk234);
-    self->m_unk1E8 = 0;
+    self->m_funcCount = 0;
     self->m_callback = D_002EFA00;
     self->m_unk236 = p->m_unk14;
     self->m_unk254 = c9;
@@ -273,7 +273,7 @@ extern "C" int func_0015122C(NorMain *self)
     }
     register int max PS2_REG("$2") = self->m_unk234;
     int half = max >> 1;
-    if ((int)sp0 < half || self->m_unk1E8 >= 0xE11 || self->m_unk23C >= 4) {
+    if ((int)sp0 < half || self->m_funcCount >= 0xE11 || self->m_unk23C >= 4) {
         ((ACHRstat *)self->m_objStat)->m_flg |= 0x400;
         self->m_flag400Timer = 6;
         self->m_unk230 = 1;
@@ -322,7 +322,7 @@ extern "C" int func_00151328(NorMain *self)
 
 extern "C" int func_001513EC(NorMain *self)
 {
-    int t = self->m_unk1E8 - 1000;
+    int t = self->m_funcCount - 1000;
     if (t < 0) {
         return 0;
     }
@@ -363,7 +363,7 @@ extern "C" int NorMain__vfunc_07(NorMain *self)
     {
         flag = true;
     }
-    if (self->m_unk1E8 >= 0xE11) {
+    if (self->m_funcCount >= 0xE11) {
         flag = 1;
     }
     func_001DA228((ACHRstat *)self->m_objStat, 0x1B, &sp0);

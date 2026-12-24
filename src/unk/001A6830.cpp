@@ -5094,6 +5094,9 @@ extern "C" int func_001B1BA0(MnuItem *arg0, const BedPad *arg1)
         }
         break;
     }
+#ifdef AVOID_UB
+    return 0;                       // the original returns nothing here
+#endif
 }
 
 extern "C" int func_001B1CD4(MnuItem *arg0, const BedPad *arg1)

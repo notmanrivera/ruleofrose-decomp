@@ -1,6 +1,6 @@
-// Crash and hang reports. Most faults of milestone 1 are the game calling
-// into PS2 code: a vtable or a function pointer read from the ELF's data
-// holds a MIPS address, and guest memory is not executable. The report says
+// Crash and hang reports. A vtable or a function pointer read from the ELF's
+// data holds a PS2 address: guest_code_install puts a jump to our function
+// there, or a breakpoint when we have none, which ends here. The report says
 // which PS2 function that was, the last stubs called and a host backtrace.
 #ifndef _GNU_SOURCE
 #define _GNU_SOURCE
@@ -95,6 +95,8 @@ static void on_signal(int sig, siginfo_t *si, void *ctx)
     ucontext_t *uc = (ucontext_t *)ctx;
     uint32_t pc = (uint32_t)uc->uc_mcontext.gregs[REG_EIP];
     uint32_t sp = (uint32_t)uc->uc_mcontext.gregs[REG_ESP];
+    if (sig == SIGTRAP && pc > GUEST_BASE && pc < GUEST_END)
+        pc--;               // past the breakpoint
     if (sig == SIGUSR1) {
         describe(pc, 0, 0, "the game thread is");
     } else {
@@ -123,7 +125,7 @@ void crash_install()
     sa.sa_sigaction = on_signal;
     sa.sa_flags = SA_SIGINFO | SA_ONSTACK;
     sigemptyset(&sa.sa_mask);
-    for (int s : {SIGSEGV, SIGBUS, SIGILL, SIGFPE, SIGUSR1})
+    for (int s : {SIGSEGV, SIGBUS, SIGILL, SIGFPE, SIGTRAP, SIGUSR1})
         sigaction(s, &sa, nullptr);
 }
 
