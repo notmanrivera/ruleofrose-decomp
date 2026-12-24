@@ -1707,8 +1707,9 @@ void gs_write(int reg, uint64_t v)
     }
 }
 
-void gs_picture(uint64_t dispfb, uint64_t display, uint64_t smode2, GsPicture &out)
+void gs_picture(GsPicture &out)
 {
+    const uint64_t dispfb = out.dispfb, display = out.display, smode2 = out.smode2;
     sync();
     const uint32_t bp = field(dispfb, 0, 9) * 32, bw = field(dispfb, 9, 6), dbx = field(dispfb, 32, 11), dby = field(dispfb, 43, 11);
     const int psm = field(dispfb, 15, 5);

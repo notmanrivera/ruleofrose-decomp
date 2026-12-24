@@ -16,7 +16,8 @@ volatile long g_vsyncs;
 static SDL_Window *g_window;
 static SDL_Renderer *g_renderer;
 static SDL_Texture *g_texture;
-static GsPicture g_picture;
+static GsPicture g_pictures[2];          // the one to show and the one being drawn
+static int g_showing;
 static Uint64 g_next_frame_ns;
 
 bool video_init(std::string &err)
@@ -106,24 +107,25 @@ static uint8_t axis(SDL_GamepadAxis a)
     return (uint8_t)((SDL_GetGamepadAxis(g_pad, a) + 32768) >> 8);
 }
 
-// The picture now, from the GS's privileged registers (sceGsPutDispEnv).
-static void take_picture()
+// What the screen shows now: the GS's privileged registers (sceGsPutDispEnv).
+// False when no circuit is on.
+static bool shown(GsPicture &p)
 {
     auto reg = [](uint32_t offset) { return *(const volatile uint64_t *)(uintptr_t)(0x12000000 + offset); };
     const uint64_t pmode = reg(0x00);
-    if (pmode & 2)
-        gs_picture(reg(0x90), reg(0xA0), reg(0x20), g_picture);
-    else if (pmode & 1)
-        gs_picture(reg(0x70), reg(0x80), reg(0x20), g_picture);
-    else
-        g_picture.width = g_picture.height = 0;
+    p.dispfb = reg(pmode & 2 ? 0x90 : 0x70);
+    p.display = reg(pmode & 2 ? 0xA0 : 0x80);
+    p.smode2 = reg(0x20);
+    p.width = p.height = 0;
+    p.ready = true;
+    return pmode & 3;
 }
 
-static void present()
+static void present(const GsPicture &p)
 {
     if (!g_renderer)
         return;
-    const int w = g_picture.width, h = g_picture.height;
+    const int w = p.width, h = p.height;
     SDL_SetRenderDrawColor(g_renderer, 0, 0, 0, 255);
     SDL_RenderClear(g_renderer);
     if (w > 0 && h > 0) {
@@ -135,7 +137,7 @@ static void present()
                 SDL_SetTextureBlendMode(g_texture, SDL_BLENDMODE_NONE);
         }
         if (g_texture) {
-            SDL_UpdateTexture(g_texture, nullptr, g_picture.pixels.data(), w * 4);
+            SDL_UpdateTexture(g_texture, nullptr, p.pixels.data(), w * 4);
             int ow = 0, oh = 0;
             SDL_GetCurrentRenderOutputSize(g_renderer, &ow, &oh);
             const float s = SDL_min((float)ow / 4.0f, (float)oh / 3.0f);    // a 4:3 television
@@ -147,9 +149,9 @@ static void present()
 }
 
 // A PNG without compression (stored blocks): no library needed.
-static void screenshot()
+static void screenshot(const GsPicture &p)
 {
-    const int w = g_picture.width, h = g_picture.height;
+    const int w = p.width, h = p.height;
     if (w <= 0 || h <= 0)
         return;
     std::string raw;
@@ -157,7 +159,7 @@ static void screenshot()
     for (int y = 0; y < h; y++) {
         raw += '\0';
         for (int x = 0; x < w; x++) {
-            const uint32_t c = g_picture.pixels[(size_t)y * w + x];
+            const uint32_t c = p.pixels[(size_t)y * w + x];
             raw += (char)c;
             raw += (char)(c >> 8);
             raw += (char)(c >> 16);
@@ -254,11 +256,22 @@ void video_frame(const char *who)
         g_sticks[3] = axis(SDL_GAMEPAD_AXIS_LEFTY);
     }
     const bool shot = !g_opt.shots.empty() && g_vsyncs % g_opt.shot_every == 0;
-    if (g_renderer || shot)
-        take_picture();
-    if (shot)
-        screenshot();
-    present();
+    if (shot) {
+        GsPicture now;
+        if (shown(now))
+            gfx_picture(now);
+        screenshot(now);
+    }
+    if (g_renderer) {
+        // The picture of the vsync before: the threads draw this one while
+        // the game goes on, never more than one vsync late.
+        GsPicture &last = g_pictures[g_showing], &next = g_pictures[g_showing ^ 1];
+        gfx_picture_wait(last);
+        present(last);
+        if (shown(next))
+            gfx_picture_later(next);
+        g_showing ^= 1;
+    }
     // NTSC: 59.94 vsyncs a second.
     const Uint64 frame_ns = 16683350;
     g_next_frame_ns += frame_ns;

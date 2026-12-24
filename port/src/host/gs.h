@@ -20,10 +20,12 @@ float gs_q();
 void gs_read_image(void *out, uint32_t size);
 // What a display buffer (the privileged registers) shows, as RGBX rows.
 struct GsPicture {
-    int width, height;
+    uint64_t dispfb = 0, display = 0, smode2 = 0;   // in: the privileged registers
+    bool ready = true;                              // gfx_picture_later's
+    int width = 0, height = 0;
     std::vector<uint32_t> pixels;
 };
-void gs_picture(uint64_t dispfb, uint64_t display, uint64_t smode2, GsPicture &out);
+void gs_picture(GsPicture &p);
 uint64_t gs_pixels_drawn();
 // Lists every primitive and transfer in `out`, one per line, while it is set.
 void gs_trace(FILE *out);

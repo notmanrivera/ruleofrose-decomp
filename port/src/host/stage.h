@@ -1,0 +1,55 @@
+// A thread that does jobs in the order they are posted. The way from the game
+// to the screen is a chain of two: VIF1 with VU1, then the GIF with the GS
+// (gif.cpp).
+#ifndef ROR_STAGE_H
+#define ROR_STAGE_H
+
+#include <stdint.h>
+
+#include <atomic>
+#include <condition_variable>
+#include <deque>
+#include <mutex>
+#include <vector>
+
+namespace ror {
+
+struct Packet {             // GIF data inside a job's
+    int path;
+    uint32_t at, qwords;
+};
+struct Job {
+    void (*run)(Job &) = nullptr;
+    std::vector<uint32_t> data;
+    std::vector<Packet> packets;
+    void *arg = nullptr;
+};
+
+class Stage {
+public:
+    // An empty job, with the memory of one already done.
+    Job take();
+    // Waits while more than kLimit bytes wait in the queue. Without threads
+    // (inline_jobs), does the job at once.
+    void post(Job &&job);
+    // Until everything posted is done.
+    void wait();
+    bool idle() const { return !m_pending; }
+    static bool inline_jobs;
+
+private:
+    static const size_t kLimit = 4 << 20;
+    void loop();
+    void done(Job &&job);
+    std::mutex m_lock;
+    std::condition_variable m_work, m_done;
+    std::deque<Job> m_queue;
+    std::vector<Job> m_free;
+    size_t m_bytes = 0;
+    std::atomic<int> m_pending{0};
+    bool m_started = false, m_sleeps = false;
+};
+
+}  // namespace ror
+
+#endif

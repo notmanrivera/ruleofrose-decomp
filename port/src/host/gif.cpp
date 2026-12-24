@@ -1,14 +1,19 @@
 // The way to the GS: a DMA chain feeds VIF1, which unpacks data to VU1's
 // memory and runs its programs; the GIF reads the packets they build (path
 // 1), those inside the VIF stream (path 2) and those sent directly (path 3).
-// Everything happens at once, inside the call that starts the transfer.
+// The call that starts a transfer copies its data; VIF1 and VU1 then work in
+// a thread, and the GIF and the GS in another, each in the order of the calls.
+// The game sees every transfer as finished.
 #include "gs.h"
 #include "runtime.h"
+#include "stage.h"
 #include "vu.h"
 
 #include <string.h>
 
 #include <algorithm>
+#include <chrono>
+#include <thread>
 #include <vector>
 
 namespace ror {
@@ -64,14 +69,12 @@ static void packed(int reg, uint64_t lo, uint64_t hi)
     }
 }
 
-// Takes `qwords` quadwords at `p` (wrapping inside `wrap` bytes when it is
-// not 0). With `one`, stops at the end of the packet. Returns the number read.
-static uint32_t gif(int path, const uint8_t *base, uint32_t at, uint32_t qwords, uint32_t wrap, bool one)
+static void gif(int path, const uint8_t *base, uint32_t qwords)
 {
     GifPath &g = g_path[path];
     uint32_t n = 0;
     while (n < qwords) {
-        const uint8_t *p = base + (wrap ? (at + 16 * n) % wrap : at + 16 * n);
+        const uint8_t *p = base + 16 * n;
         const uint64_t lo = word(p), hi = word(p + 8);
         if (!g.left) {
             n++;
@@ -107,22 +110,104 @@ static uint32_t gif(int path, const uint8_t *base, uint32_t at, uint32_t qwords,
             }
             n++;
         } else {
-            uint32_t run = std::min(g.left, qwords - n);
-            if (wrap)
-                run = std::min(run, (wrap - (at + 16 * n) % wrap) / 16);
+            const uint32_t run = std::min(g.left, qwords - n);
             gs_image((const uint64_t *)p, run * 2);
             n += run;
             g.left -= run;
         }
-        if (one && !g.left && g.eop)
-            break;
     }
-    return n;
+}
+
+static Stage g_vif_stage, g_gs_stage;
+static Job g_batch;                 // packets for the GS stage, of the VIF stage
+
+static void run_packets(Job &job)
+{
+    for (const Packet &p : job.packets) {
+        if (p.path == 1)
+            g_path[1].left = 0;     // XGKICK starts a packet
+        gif(p.path, (const uint8_t *)(job.data.data() + p.at), p.qwords);
+    }
+}
+static void send_batch()
+{
+    if (g_batch.packets.empty())
+        return;
+    g_batch.run = run_packets;
+    g_gs_stage.post(std::move(g_batch));
+    g_batch = g_gs_stage.take();
+}
+// A place in the batch for a packet.
+static uint32_t *packet(int path, uint32_t qwords)
+{
+    if (g_batch.data.size() > 0x10000 || (Stage::inline_jobs && !g_batch.packets.empty()))
+        send_batch();
+    const uint32_t at = (uint32_t)g_batch.data.size();
+    g_batch.packets.push_back(Packet{path, at, qwords});
+    g_batch.data.resize(at + 4 * qwords);
+    return g_batch.data.data() + at;
+}
+
+// Until the GS has drawn all that the game sent.
+static void wait_all()
+{
+    g_vif_stage.wait();
+    g_gs_stage.wait();
 }
 
 void gif_send(const void *data, uint32_t qwords)
 {
-    gif(3, (const uint8_t *)data, 0, qwords, 0, false);
+    Job job = g_vif_stage.take();
+    job.data.assign((const uint32_t *)data, (const uint32_t *)data + 4 * qwords);
+    job.run = [](Job &j) {
+        const uint32_t n = (uint32_t)(j.data.size() / 4);
+        memcpy(packet(3, n), j.data.data(), 16 * n);
+        send_batch();
+    };
+    g_vif_stage.post(std::move(job));
+}
+
+void gfx_read_image(void *out, uint32_t size)
+{
+    wait_all();
+    gs_read_image(out, size);
+}
+
+void gfx_picture(GsPicture &out)
+{
+    wait_all();
+    gs_picture(out);
+}
+
+static std::mutex g_picture_lock;
+static std::condition_variable g_picture_done;
+
+void gfx_picture_later(GsPicture &out)
+{
+    out.ready = false;
+    Job job = g_vif_stage.take();
+    job.arg = &out;
+    job.run = [](Job &j) {
+        Job then = g_gs_stage.take();
+        then.arg = j.arg;
+        then.run = [](Job &k) {
+            GsPicture &p = *(GsPicture *)k.arg;
+            gs_picture(p);
+            {
+                std::lock_guard<std::mutex> hold(g_picture_lock);
+                p.ready = true;
+            }
+            g_picture_done.notify_all();
+        };
+        g_gs_stage.post(std::move(then));
+    };
+    g_vif_stage.post(std::move(job));
+}
+
+void gfx_picture_wait(GsPicture &p)
+{
+    std::unique_lock<std::mutex> hold(g_picture_lock);
+    g_picture_done.wait(hold, [&] { return p.ready; });
 }
 
 // ------------------------------------------------------------ VIF1 and VU1
@@ -139,11 +224,24 @@ static struct {
 static uint64_t g_programs, g_kicks;
 static bool g_vu1_stopped;
 
+// The packet at a quadword of VU1's memory, up to its last tag's data.
 static void kick(Vu &, uint32_t quadword)
 {
+    const uint32_t all = kVuMem / 16;
     g_kicks++;
-    g_path[1].left = 0;
-    gif(1, g_vu1_mem, quadword * 16, kVuMem / 16, kVuMem, true);
+    uint32_t n = 0;
+    for (bool last = false; n < all && !last;) {
+        const uint8_t *p = g_vu1_mem + (quadword + n) % all * 16;
+        const uint64_t lo = word(p);
+        const uint32_t loops = lo & 0x7FFF, regs = lo >> 60 ? (uint32_t)(lo >> 60) : 16, flg = lo >> 58 & 3;
+        n += 1 + (flg == 0 ? loops * regs : flg == 1 ? (loops * regs + 1) / 2 : loops);
+        last = lo >> 15 & 1;
+    }
+    n = std::min(n, all);
+    const uint32_t from = quadword % all, part = std::min(n, all - from);
+    uint32_t *to = packet(1, n);
+    memcpy(to, g_vu1_mem + 16 * from, 16 * part);
+    memcpy(to + 4 * part, g_vu1_mem, 16 * (n - part));
 }
 
 static void run_vu1(uint32_t pc)
@@ -247,10 +345,12 @@ static void vif1(const std::vector<uint32_t> &data)
     while (w < end) {
         const uint32_t code = *w++, op = code >> 24 & 0x7F, imm = code & 0xFFFF, num = code >> 16 & 0xFF;
         const uint32_t left = (uint32_t)(end - w);
-        if (g_trace && op)
+        if (g_trace && op) {
+            send_batch();
             fprintf(g_trace, "vif %02X num %02X imm %04X  cl%u wl%u mode%u mask%X tops %X  next %08X %08X %08X %08X\n", op, num, imm,
                     g_vif.cl, g_vif.wl, g_vif.mode, g_vif.mask, g_vif.tops, left > 0 ? w[0] : 0, left > 1 ? w[1] : 0,
                     left > 2 ? w[2] : 0, left > 3 ? w[3] : 0);
+        }
         if ((op & 0x60) == 0x60) {
             const uint32_t size = unpack_words(code >> 26 & 3, code >> 24 & 3, num ? num : 256);
             unpack(code, (const uint8_t *)w, (const uint8_t *)end);
@@ -291,7 +391,7 @@ static void vif1(const std::vector<uint32_t> &data)
         }
         case 0x50: case 0x51: {
             const uint32_t n = std::min(4 * (imm ? imm : 65536), left);
-            gif(2, (const uint8_t *)w, 0, n / 4, 0, false);
+            memcpy(packet(2, n / 4), w, n / 4 * 16);
             w += n;
             break;
         }
@@ -323,7 +423,8 @@ static const uint32_t *guest(uint32_t addr)
 // A source chain on VIF1's channel (1) or the GIF's (2), from its first tag.
 void dma_chain(int channel, uint32_t tag, bool tte)
 {
-    std::vector<uint32_t> data;
+    Job job = g_vif_stage.take();
+    std::vector<uint32_t> &data = job.data;
     uint32_t stack[2];
     int depth = 0;
     for (int n = 0; n < 1000000; n++) {
@@ -367,14 +468,22 @@ void dma_chain(int channel, uint32_t tag, bool tte)
             break;
         tag = next;
     }
-    if (channel == 1)
-        vif1(data);
-    else
+    if (channel == 1) {
+        job.run = [](Job &j) {
+            vif1(j.data);
+            send_batch();
+        };
+        g_vif_stage.post(std::move(job));
+    } else {
         gif_send(data.data(), (uint32_t)(data.size() / 4));
+    }
 }
 
 void gfx_reset()
 {
+    // The trace has the lines of the two in order.
+    Stage::inline_jobs = !g_opt.gs_trace.empty();
+    wait_all();
     gs_reset();
     memset(g_path, 0, sizeof g_path);
     memset(&g_vif, 0, sizeof g_vif);
@@ -389,9 +498,14 @@ void gfx_reset()
 
 void gfx_report()
 {
-    log("GS: %llu pixels; VU1: %llu programs, %llu packets; GIF tags by path: %llu %llu %llu",
-        (unsigned long long)gs_pixels_drawn(), (unsigned long long)g_programs, (unsigned long long)g_kicks,
-        (unsigned long long)g_gif_tags[1], (unsigned long long)g_gif_tags[2], (unsigned long long)g_gif_tags[3]);
+    // After a crash or in a stage's own thread, they may never end.
+    for (int k = 0; k < 1000 && !(g_vif_stage.idle() && g_gs_stage.idle()); k++)
+        std::this_thread::sleep_for(std::chrono::milliseconds(5));
+    const bool idle = g_vif_stage.idle() && g_gs_stage.idle();
+    log("GS: %llu pixels; VU1: %llu programs, %llu packets; GIF tags by path: %llu %llu %llu%s",
+        idle ? (unsigned long long)gs_pixels_drawn() : 0ull, (unsigned long long)g_programs, (unsigned long long)g_kicks,
+        (unsigned long long)g_gif_tags[1], (unsigned long long)g_gif_tags[2], (unsigned long long)g_gif_tags[3],
+        idle ? "" : " (still at work)");
 }
 
 }  // namespace ror

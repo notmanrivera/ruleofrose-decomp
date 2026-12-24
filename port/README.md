@@ -5,7 +5,8 @@ A CMake project that compiles the game's C/C++ (`src/` without `src/sdk`, the fi
 everything that is still assembly, and runs the game's `main` in a SDL3
 window. The pictures come from a software version of the PS2's graphics chip.
 Today it plays from the title to the first scenes, with music and sound effects
-(see "Where it is today"), on Linux and on Windows, not yet at full speed.
+(see "Where it is today"), on Linux and on Windows. The first outdoor scene runs
+at about full speed on a 16-thread PC, with little to spare.
 
 Nothing from the game is in this directory or in the build: the ELF and the
 disc are read at run time from the user's own copies, given on the command
@@ -138,10 +139,14 @@ same memory. Calls go both ways, so each function can move to C by itself.
 
 ### Pictures and movies
 
-`sceDmaSend` (`src/sdk/libdma.cpp`) walks the DMA chain and draws it before it
-returns: VIF1 and its unpacking, the VU1 programs of the ELF (`vu.cpp`), the
-GIF (`gif.cpp`) and the GS with its 4 MB of memory, swizzling included
-(`gs.cpp`). At each vsync `video.cpp` shows the buffer that the game chose.
+`sceDmaSend` (`src/sdk/libdma.cpp`) walks the DMA chain, copies its data and
+returns; the game sees the transfer as finished. The rest is a chain of threads
+(`stage.cpp`), each doing its jobs in order: one for VIF1, its unpacking and the
+VU1 programs of the ELF (`vu.cpp`), one for the GIF (`gif.cpp`) and the GS with
+its 4 MB of memory, swizzling included (`gs.cpp`), and up to eight that draw
+pixels. At each vsync `video.cpp` asks for the buffer that the game chose and
+shows the one of the vsync before; `--screenshots` waits for the picture of its
+own vsync. With `--gs-trace` all but the pixels happens in the game's thread.
 
 Movies: `src/sdk/libmpeg.cpp` hands the packets to the game's callbacks as
 Sony's library did, and `src/host/mpeg2.cpp`, our own decoder, turns them into

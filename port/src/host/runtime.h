@@ -99,6 +99,12 @@ void gfx_reset();
 void gfx_report();
 void dma_chain(int channel, uint32_t tag, bool tte);    // 1 VIF1, 2 GIF
 void gif_send(const void *data, uint32_t qwords);       // straight to the GIF (path 3)
+struct GsPicture;
+// These see all that was sent before them.
+void gfx_read_image(void *out, uint32_t size);          // gs_read_image
+void gfx_picture(GsPicture &p);                         // gs_picture
+void gfx_picture_later(GsPicture &p);                   // the same, without waiting for it
+void gfx_picture_wait(GsPicture &p);
 
 void ee_report();                              // where the bridge was, for crash reports
 void crash_install();

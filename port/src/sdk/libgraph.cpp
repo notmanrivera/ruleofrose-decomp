@@ -231,7 +231,7 @@ int sceGsExecStoreImage(sceGsStoreImage *sp, void *data)
     const unsigned int w = at[6] & 0xFFF, h = at[6] >> 32 & 0xFFF, psm = at[2] >> 24 & 63;
     const unsigned int bytes = (psm & 15) == 0 ? 4 : (psm & 15) == 1 ? 3 : 2;
     gif_send(sp, 6);
-    gs_read_image(data, w * h * bytes);
+    gfx_read_image(data, w * h * bytes);
     return 0;
 }
 
