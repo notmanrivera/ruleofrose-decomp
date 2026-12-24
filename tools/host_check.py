@@ -37,8 +37,10 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 BASELINE = ROOT / "config/host_check.tsv"
 IMAGE = "ror-host"
-COMMON = "-m32 -std=gnu++98 -fsyntax-only -w -fno-exceptions -DTARGET_PC -DNON_MATCHING -DAVOID_UB -I. -I../include"
-COMPILERS = {"gcc": "g++", "clang": "clang++ -Wno-everything"}
+COMMON = "-m32 -std=gnu++98 -fsyntax-only -fno-exceptions -DTARGET_PC -DNON_MATCHING -DAVOID_UB -I. -I../include"
+# clang also refuses a shift by the whole type: `(long)x >> 32` is right on the
+# EE and wrong on a 32-bit PC (long64, target.h).
+COMPILERS = {"gcc": "g++ -w", "clang": "clang++ -Wno-everything -Werror=shift-count-overflow"}
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import match  # noqa: E402  (docker's path)
 

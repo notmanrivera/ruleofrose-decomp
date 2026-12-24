@@ -273,6 +273,16 @@ def host_check_fatal_is_never_better():
 
 
 @case
+def host_check_refuses_a_shift_by_the_whole_type():
+    # 2026-12-24: `(long)seed * n >> 32` made every random number of the PC
+    # port wrong. clang sees it, and only without -w, which wins over -Werror=.
+    import host_check as hc
+    clang = f"{hc.COMPILERS['clang']} {hc.COMMON}".split()
+    assert "-Werror=shift-count-overflow" in clang and "-w" not in clang, clang
+    assert "-w" in hc.COMPILERS["gcc"].split()
+
+
+@case
 def host_check_compiles_a_copy_of_the_sources():
     # 2026-12-21: clang mapped a stale magscene.h from Docker's bind mount and
     # reported a member that had just been added as missing
