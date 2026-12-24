@@ -748,6 +748,10 @@ found keeps both apart. `tools/la_force.py` shows it is not a refused address.
   `tools/flag_sweep.py`: `-fno-rerun-cse-after-loop` alone matched it. Read
   such a lead as "this pass did nothing here" and look for the source reason;
   it is not a flag to adopt.
+- **`slt; daddu d,a; movn d,b` against ours `slt; daddu d,b; movz d,a`** (which
+  operand of a minimum is copied): regmove copies an operand that outlives the
+  move. An inline min that ends `a = r; return a;` after an `if`/`else`, not a
+  ternary, gives the game's form (func_0013DFE0, 2 edits to 0).
 - **sched1 breaks ties by register weight, then by order.** An insn that
   kills a register goes before one that does not; two swapped insns often
   mean that the operand is still needed later in the original.

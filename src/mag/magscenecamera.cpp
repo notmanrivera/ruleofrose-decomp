@@ -545,12 +545,18 @@ extern "C" float func_0013D8F8(MagScene *self, MagCamPathData *thePath, const Do
     return score;
 }
 
-// NON_MATCHING: 2 edits: which operand of the minimum is copied (game: 0 first, then movn)
-#ifdef NON_MATCHING
-// std::min by value
+// The smaller of the two. Writing the result back to a is what makes the
+// compiler start from a and overwrite it (daddu, movn).
 static inline int minI(int a, int b)
 {
-    return b < a ? b : a;
+    int r;
+    if (a <= b) {
+        r = a;
+    } else {
+        r = b;
+    }
+    a = r;
+    return a;
 }
 static inline void subV(DogVector *a, const DogVector *b)
 {
@@ -590,9 +596,6 @@ extern "C" int func_0013DFE0(MagScene *arg0, MagCamPathData *arg1, const DogVect
     }
     return best;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/mag/magscenecamera", func_0013DFE0);
-#endif
 
 extern "C" void func_0013E190(MagScene *self, const DogVector *thePos, int theI, float theF, int theMax)
 {
