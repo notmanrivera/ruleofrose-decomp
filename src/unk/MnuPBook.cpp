@@ -75,19 +75,6 @@ struct PBookElem20 {
 };
 extern "C" void func_001959EC(MnuMap *, float *);
 extern "C" void func_00193FEC(MnuBase *, int, int);
-struct m2c_v10C_50_i {
-    char pad[268];
-    virtual void v1();
-    virtual void v2();
-    virtual void v3();
-    virtual void v4();
-    virtual void v5();
-    virtual void v6();
-    virtual void v7();
-    virtual void v8();
-    virtual void v9();
-    virtual void v10();
-};
 extern "C" void func_001949BC(MnuMap *);
 struct MnuTexCtx {
     int m_unk00;

@@ -5,36 +5,41 @@
 #include "target.h"
 #include "game/gamtrg.h"
 #include "game/gamman.h"
+#include "emy/emy.h"
 
 struct EmyMainView {
-    int m_id;                           // +0x000
-    unsigned short m_unk04;             // +0x004
-    unsigned char m_unk06;              // +0x006
-    unsigned char m_unk07;              // +0x007
-    int m_unk08;                        // +0x008
-    int m_unk0C;                        // +0x00C
-    int m_unk10;                        // +0x010
-    int m_pad14[5];                     // +0x014..+0x027
-    int m_unk28;                        // +0x028
-    int m_unk2C;                        // +0x02C
-    unsigned char m_pad30[0xBC];        // +0x030..+0x0EB
-    int m_mot[15];                      // +0x0EC..+0x127
-    unsigned char m_pad128[0x9C];       // +0x128..+0x1C3
-    float m_motSpeed;                   // +0x1C4
-    int m_unk1C8;                       // +0x1C8
-    int m_unk1CC;                       // +0x1CC
-    int m_unk1D0;                       // +0x1D0
-    int m_unk1D4;                       // +0x1D4
-    int m_pad1D8[6];                    // +0x1D8..+0x1EF
-    void *m_unk1F0;                     // +0x1F0
-    int m_unk1F4;                       // +0x1F4
-    int *m_unk1F8;                      // +0x1F8
-    int m_unk1FC;                       // +0x1FC
+#ifndef TARGET_PS2
+    void *m_vtbl;                       // where a PC compiler reads it
+#endif
+    int m_id;                           // PS2: +0x000
+    unsigned short m_unk04;             // PS2: +0x004
+    unsigned char m_unk06;              // PS2: +0x006
+    unsigned char m_unk07;              // PS2: +0x007
+    int m_unk08;                        // PS2: +0x008
+    int m_unk0C;                        // PS2: +0x00C
+    int m_unk10;                        // PS2: +0x010
+    int m_pad14[5];                     // PS2: +0x014..+0x027
+    int m_unk28;                        // PS2: +0x028
+    int m_unk2C;                        // PS2: +0x02C
+    unsigned char m_pad30[0xBC];        // PS2: +0x030..+0x0EB
+    int m_mot[15];                      // PS2: +0x0EC..+0x127
+    unsigned char m_pad128[0x9C];       // PS2: +0x128..+0x1C3
+    float m_motSpeed;                   // PS2: +0x1C4
+    int m_unk1C8;                       // PS2: +0x1C8
+    int m_unk1CC;                       // PS2: +0x1CC
+    int m_unk1D0;                       // PS2: +0x1D0
+    int m_unk1D4;                       // PS2: +0x1D4
+    int m_pad1D8[6];                    // PS2: +0x1D8..+0x1EF
+    void *m_unk1F0;                     // PS2: +0x1F0
+    int m_unk1F4;                       // PS2: +0x1F4
+    int *m_unk1F8;                      // PS2: +0x1F8
+    int m_unk1FC;                       // PS2: +0x1FC
 
-    virtual void v1();
-    virtual void v2();
-    virtual int getType();              // vtable at +0x200, slot 3 (+0x18)
-
+#ifdef TARGET_PS2
+    void *m_vtbl;                       // +0x200
+#endif
+    // Through emy.h's view, which has the slot a PC's vtable adds.
+    inline int getType() { return ((EmyMainVCall *)this)->getType(); }
     inline int &flags3EC(ACHRstat *a) { return *(int *)a->m_damageFlg; }
 }; // size 0x204
 

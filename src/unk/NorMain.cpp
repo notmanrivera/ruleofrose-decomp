@@ -10,14 +10,6 @@ extern "C" int func_0015122C(NorMain *);
 extern "C" int func_0015130C(NorMain *);
 extern "C" int func_00151314(NorMain *);
 extern "C" int func_00151328(NorMain *);
-struct NorActorVtbl17 {
-    unsigned char m_pad[0x94];
-    virtual void v1(); virtual void v2(); virtual void v3(); virtual void v4();
-    virtual void v5(); virtual void v6(); virtual void v7(); virtual void v8();
-    virtual void v9(); virtual void v10(); virtual void v11(); virtual void v12();
-    virtual void v13(); virtual void v14(); virtual void v15(); virtual void v16();
-    virtual int getNodePos(void *, int);
-};
 
 extern int _vt$7NorMain;
 extern int _vt$12NorOutAttack;
@@ -381,13 +373,13 @@ extern "C" int NorMain__vfunc_07(NorMain *self)
 
 extern "C" void func_00151508(NorMain *self)
 {
-    struct { char pad0[64]; } stack;
+    float mat[4][4];
     int actorId = ((ACHRstat *)self->m_objStat)->m_chrID;
     if (actorId >= 0) {
         DogActor *actor = &D_006FE6A0[actorId];
         int idx = actor->getNodeIndexByName("p_hit");
         if (idx >= 0) {
-            ((NorActorVtbl17 *)actor)->getNodePos(&stack, idx);
+            actor->vfunc17(mat, idx);
         }
     }
 }
