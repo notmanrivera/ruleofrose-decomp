@@ -891,7 +891,11 @@ statements does not help (913 orders of func_001670DC, none closer).
   pseudo dies there. If the game has the other order, that pseudo was used
   later in the source, even when no later use is visible: a store of the
   value already in memory lives through sched1 and is deleted by reload
-  (func_001377F0, where the original statement is still unknown).
+  (func_001377F0, where the original statement is unknown and a marked filler stands in).
+- **Assert texts with no assert in the code** name an inline method: "c" and
+  "r" next to "dog/dogmodel.h" in .rodata were `ASSERT(c); ASSERT(r);` on
+  addresses of locals, folded away, so the caller used
+  `DogModel::copyClipSphere`. Read the strings around a function first.
 - **Effect arguments take 0x80 bytes of stack** whatever the effect's own
   fields need (EffBreath1Param, EffMuzzleFlash1Param): a frame 0x60 too
   small before a func_00176CC8 call is this.

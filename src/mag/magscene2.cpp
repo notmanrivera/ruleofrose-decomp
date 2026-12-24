@@ -297,25 +297,10 @@ INCLUDE_RODATA("asm/nonmatchings/mag/magscene2", D_002EDD38);
 
 INCLUDE_RODATA("asm/nonmatchings/mag/magscene2", D_002EDD50);
 
-INCLUDE_RODATA("asm/nonmatchings/mag/magscene2", D_002EDD68);
-
-INCLUDE_RODATA("asm/nonmatchings/mag/magscene2", D_002EDD78);
-
-INCLUDE_RODATA("asm/nonmatchings/mag/magscene2", D_002EDD80);
-
 // Loads a map's pack into a free entry of the map array: models, collision,
 // camera paths ("_c.bin"), "mapparam.bbb" (view distance, fog, sounds),
 // lights ("_l.bin") and "sector.sec". theCopy: keep a copy of theData.
-// NON_MATCHING: 2/733 differ: the last func_0021A828 call sets $a2 before
-// $a1, because &radius dies there. It matches byte for byte when a statement
-// after that block reads the radius through a pointer and stores it back
-// unchanged (`*r = radius;` before the return): the address stays live
-// through sched1 and the reload pass then deletes the store. So the original
-// had a late use of &radius that left no code; we do not know which, and a
-// statement without effect is not a decompilation of it. Tried without
-// success: uses that flow or combine remove, inline helpers, destructors
-// (their store stays), do-while barriers, throw() on callees, PS2_REG pins.
-#ifdef NON_MATCHING
+#include "mag/magmapparam.h"
 #include "mag/magscenecamera.h"
 extern "C" void func_00215BB4(float *);
 extern "C" void func_00131618(MagScene *, float);
@@ -365,7 +350,7 @@ extern "C" int func_001377F0__8MagSceneP7I3dDrawiii(MagScene *self, I3dDraw *the
     {
         float center[4];
         float radius;
-        func_0021A828(map->m_model0.getI3rRootPtr(), center, &radius);
+        map->m_model0.copyClipSphere(center, &radius);
         func_00215BB4(center);
     }
     if (models.getNumFile() >= 3) {
@@ -381,7 +366,7 @@ extern "C" int func_001377F0__8MagSceneP7I3dDrawiii(MagScene *self, I3dDraw *the
     {
         float center[4];
         float radius;
-        func_0021A828(map->m_model1.getI3rRootPtr(), center, &radius);
+        map->m_model1.copyClipSphere(center, &radius);
         func_00215BB4(center);
     }
     self->m_map[no].m_unk4F0 = theNo;
@@ -410,25 +395,25 @@ extern "C" int func_001377F0__8MagSceneP7I3dDrawiii(MagScene *self, I3dDraw *the
     self->m_unk2A9CC = 1.0f;
     i = pfh.getIndex("mapparam.bbb");
     if (i >= 0) {
-        int *param = (int *)pfh.getFileTop(i);
-        if (param[0] > 0 && param[0] <= 0xFFFF) {
-            func_00131618(self, (float)param[0]);
-            self->m_fogBlock.m_base.m_color[0] = (float)param[1] / 255.0f;
-            self->m_fogBlock.m_base.m_color[1] = (float)param[2] / 255.0f;
-            self->m_fogBlock.m_base.m_color[2] = (float)param[3] / 255.0f;
+        MagMapParam *param = (MagMapParam *)pfh.getFileTop(i);
+        if (param->m_viewDist > 0 && param->m_viewDist <= 0xFFFF) {
+            func_00131618(self, (float)param->m_viewDist);
+            self->m_fogBlock.m_base.m_color[0] = (float)param->m_fogColor[0] / 255.0f;
+            self->m_fogBlock.m_base.m_color[1] = (float)param->m_fogColor[1] / 255.0f;
+            self->m_fogBlock.m_base.m_color[2] = (float)param->m_fogColor[2] / 255.0f;
             self->m_fogBlock.m_base.m_color[3] = 0.0f;
-            self->m_fogBlock.m_base.m_near = (float)param[4];
-            self->m_fogBlock.m_base.m_min = (float)param[5] / 100.0f;
-            self->m_fogBlock.m_base.m_far = (float)param[6];
-            self->m_fogBlock.m_base.m_max = (float)param[7] / 100.0f;
+            self->m_fogBlock.m_base.m_near = (float)param->m_fogNear;
+            self->m_fogBlock.m_base.m_min = (float)param->m_fogMin / 100.0f;
+            self->m_fogBlock.m_base.m_far = (float)param->m_fogFar;
+            self->m_fogBlock.m_base.m_max = (float)param->m_fogMax / 100.0f;
             func_00143D7C(self, &self->m_fogBlock.m_base, 0);
             self->m_unk2AA84 = 1;
             if (pfh.getFileSize(i) > 0x20) {
-                self->m_defaultSndId = param[8];
-                self->m_unk85494 = param[9];
-                self->m_unk85498 = ((float *)param)[10];
+                self->m_defaultSndId = param->m_defaultSndId;
+                self->m_unk85494 = param->m_unk24;
+                self->m_unk85498 = param->m_unk28;
             }
-            self->m_unk2A9CC = (float)param[11] / 100.0f;
+            self->m_unk2A9CC = (float)param->m_unk2C / 100.0f;
             if (self->m_unk2A9CC == 0.0f) {
                 self->m_unk2A9CC = 1.0f;
             } else if (self->m_unk2A9CC < 0.0f) {
@@ -468,43 +453,25 @@ extern "C" int func_001377F0__8MagSceneP7I3dDrawiii(MagScene *self, I3dDraw *the
 #line 651
         ASSERT(i != 0);
     }
-    {
-        float center[4];
-        float radius;
-        func_0021A828(map->m_model2.getI3rRootPtr(), center, &radius);
-        func_00215BB4(center);
-    }
+    float center[4];
+    float radius;
+    float *r = &radius;
+    map->m_model2.copyClipSphere(center, r);
+    func_00215BB4(center);
     map->m_data = theCopy ? p : 0;
     if (map->m_lights) {
         self->func_0013F658(map->m_lights);
     }
     self->func_0013F8E4();
     func_00135FA4(self);
+    // FILLER, ours, not the game's: it has no effect. The order of the last
+    // func_0021A828 call's arguments shows that the original used &radius
+    // again after it, in something that left no code; this stands in for that
+    // unknown statement so that the bytes match (accepted by the project's
+    // owner, 2026-12-24). Replace it if the real one is ever found.
+    *r = radius;
     return no;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/mag/magscene2", func_001377F0__8MagSceneP7I3dDrawiii);
-#endif
-
-INCLUDE_RODATA("asm/nonmatchings/mag/magscene2", D_002EDDA8);
-
-INCLUDE_RODATA("asm/nonmatchings/mag/magscene2", D_002EDDB0);
-
-INCLUDE_RODATA("asm/nonmatchings/mag/magscene2", D_002EDDD0);
-
-INCLUDE_RODATA("asm/nonmatchings/mag/magscene2", D_002EDDE0);
-
-INCLUDE_RODATA("asm/nonmatchings/mag/magscene2", D_002EDDF0);
-
-INCLUDE_RODATA("asm/nonmatchings/mag/magscene2", D_002EDDF8);
-
-INCLUDE_RODATA("asm/nonmatchings/mag/magscene2", D_002EDE08);
-
-INCLUDE_RODATA("asm/nonmatchings/mag/magscene2", D_002EDE18);
-
-INCLUDE_RODATA("asm/nonmatchings/mag/magscene2", D_002EDE20);
-
-INCLUDE_RODATA("asm/nonmatchings/mag/magscene2", D_002EDE30);
 
 extern "C" int func_0013836C(MagScene *self, I3dDraw *theDraw, int theNo)
 {

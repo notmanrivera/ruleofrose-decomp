@@ -98,7 +98,7 @@ Option letters (each read only if it is a letter):
 
 ### `mapparam.bbb`
 
-0x30 bytes, 12 × s32 (index 10 is an f32). The loader reads indices 8-10
+0x30 bytes, 12 × s32 (index 10 is an f32). `MagMapParam` in `src/mag/magmapparam.h`. The loader reads indices 8-10
 only when the file is longer than 0x20 bytes (all of them are).
 
 | Index | Meaning |
