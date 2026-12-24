@@ -156,7 +156,6 @@ extern "C" int func_0014FEBC(ClrOutAtk *, int);
 extern "C" void func_00150290(ClrOutAtk *);
 extern "C" int func_00150804(ClrOutAtk *, unsigned int);
 extern "C" int func_00150A1C(ClrOutAtk *, int);
-extern "C" int func_00166F50(EmyOut *, int, float);
 extern "C" void func_001D8A8C(ObjStat *, float *);   // game/gamtrg.cpp
 extern "C" float atan2f(float, float);
 

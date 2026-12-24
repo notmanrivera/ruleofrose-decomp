@@ -126,7 +126,6 @@ extern const int D_002F1020[];
 extern const float D_002F1030[];
 extern const int D_002F1040[];
 
-extern "C" int func_00166F50(EmyOut *, int, float);
 extern "C" float func_001D7DE4(GamMan *, float *);
 extern "C" void func_001DA740(ACHRstat *, int, void *);
 extern "C" void func_001DB520(FCHRstat *, int, void *);

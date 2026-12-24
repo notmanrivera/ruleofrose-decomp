@@ -55,7 +55,6 @@ extern "C" int func_0014B910(BdlMain *);
 extern "C" void func_0014BE48(BdlOutWalk *, int);
 extern "C" void func_0014BED0(BdlOutWalk *, int);
 extern "C" int func_0014C0A4(BdlOutStared *, float *, float);
-extern "C" int func_00166F50(EmyOut *, int, float);
 extern "C" void *func_001F603C(int, int, int, int, float, float, int);   // unk/DisplayMessage.cpp
 extern "C" float atan2f(float, float);
 

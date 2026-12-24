@@ -102,7 +102,6 @@ extern "C" SctCell *func_001D7F48(GamMan *, float *, int);
 extern "C" int func_00154408(GrgMain *);
 extern "C" int func_00154E20(GrgOutDisappear *);
 extern "C" short func_0015558C(GrgOutWalk *);
-extern "C" int func_00166F50(EmyOut *, int, float);
 extern "C" void func_001DA740(ACHRstat *, int, void *);
 extern "C" float atan2f(float, float);
 

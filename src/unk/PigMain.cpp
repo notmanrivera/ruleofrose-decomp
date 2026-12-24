@@ -37,7 +37,6 @@ struct PigOutTest : EmyOut {
 extern int _vt$7PigMain;
 
 
-extern "C" int func_00166F50(EmyOut *, int, float);
 extern "C" int func_0015ACA0(PigMain *);
 extern "C" int func_0015AD18(PigMain *);
 extern "C" int func_0015AE78(PigMain *);

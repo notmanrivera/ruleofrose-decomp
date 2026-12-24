@@ -96,7 +96,6 @@ extern "C" void func_0014A700(BdsOutWalk *, int);
 extern "C" void func_0014A78C(BdsOutWalk *, int);
 extern "C" void func_0014A814(BdsOutWalk *, int);
 extern "C" int func_0014A9E8(BdsOutStared *, float *, float);
-extern "C" int func_00166F50(EmyOut *, int, float);
 extern "C" void *func_001F603C(int, int, int, int, float, float, int);   // unk/DisplayMessage.cpp
 extern "C" float atan2f(float, float);
 

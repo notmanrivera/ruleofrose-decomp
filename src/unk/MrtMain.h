@@ -31,7 +31,7 @@ STATIC_ASSERT(sizeof(MrtOutYyy) == 0x38, MrtOutYyy_size);
 struct MrtOutSerch : public EmyOut {
     int m_unk38;                        // +0x38
 
-    int enter();
+    void enter();
     int exec();
     void exit();
 };
@@ -83,7 +83,6 @@ int func_0014D384(MrtMain *);
 int func_0014D51C(EmyOut *);
 int func_0014D598(EmyOut *);
 
-int func_00166F50(EmyOut *, int, float);
 
 
 void func_001F0434(void *, unsigned int, int, int, float, float, float, int, int);

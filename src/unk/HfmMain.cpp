@@ -202,7 +202,6 @@ extern "C" void func_00148A00(HfmOutRide *);
 extern "C" void func_00148AF0(HfmOutRide *);
 extern "C" void func_00148BD0(HfmOutRide *);
 extern "C" void func_00148CB4(HfmOutRide *);
-extern "C" int func_00166F50(EmyOut *, int, float);
 extern "C" float func_00167E38(EmyOut *);
 // (func_001682B0 comes from unk/00166AD0.h.)
 extern "C" void func_001CC250(GamMan *, int, int, int, int, int);

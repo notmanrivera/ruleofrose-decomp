@@ -371,7 +371,6 @@ extern "C" void func_00161E74(EmyOut *self, float *pos, float f1, float f2)
 }
 
 extern int D_002F11B8[];
-extern "C" int func_00166F50(EmyOut *, int, float);
 extern "C" int func_0010423C(int, int);
 static inline int DwfPlayerOid(GamMan *gm)
 {

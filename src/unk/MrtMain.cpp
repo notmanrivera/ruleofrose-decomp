@@ -268,16 +268,18 @@ void MrtOutYyy::exit()
     func_00166AD0(self);
 }
 
-int MrtOutSerch::enter()
+void MrtOutSerch::enter()
 {
     EmyOut *self = this;
     switch (self->m_owner->m_curState) {
     case 2:
         func_00166DA4(self, 0);
-        return func_00166F50(self, self->m_targetOid, 10.0f);
+        func_00166F50(self, self->m_targetOid, 10.0f);
+        break;
     case 3:
         func_00166DA4(self, 0x64);
-        return func_00166F50(self, self->m_targetOid, 10.0f);
+        func_00166F50(self, self->m_targetOid, 10.0f);
+        break;
     }
 }
 

@@ -248,6 +248,7 @@ extern "C" void func_00166B74(EmyOut *theOut, float *);
 extern "C" void func_00166C8C(EmyOut *theOut, float *);
 extern "C" void func_00166DA4(EmyOut *theOut, int);
 extern "C" void func_00166EB4(EmyOut *theOut, int);
+extern "C" void func_00166F50(EmyOut *theOut, int theTarget, float);
 extern "C" void func_001670DC(EmyOut *theOut, float *, float);
 extern "C" void func_00167230(EmyOut *theOut, int, float);
 extern "C" int func_001672E8(EmyOut *theOut, float, unsigned int);
