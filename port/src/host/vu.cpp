@@ -6,8 +6,8 @@
 #include "runtime.h"
 
 #include <math.h>
-#include <stdlib.h>
 #include <string.h>
+#include <algorithm>
 #include <smmintrin.h>
 
 namespace ror {
@@ -65,6 +65,7 @@ void Vu::reset()
     m_vi_old_reg = -1;
     m_out.reg = -1;
     m_micro = false;
+    m_new_code = true;
 }
 
 void Vu::result(int reg, uint32_t mask, const VuReg &v)
@@ -605,17 +606,16 @@ bool Vu::run_plain(uint32_t pc)
 // A program's instructions are decoded the first time they run, and work on
 // the four elements at once. Only what a program can see is timed: the flags,
 // Q and P are brought up to date when an instruction reads them.
-struct alignas(16) Vu::Op {
-    __m128 mask, low_mask;          // the elements that change
-    uint64_t raw;
+struct Vu::Op {
     __m128 (*up)(Vu &, const Op &);
     bool (*low)(Vu &, const Op &);
+    uint32_t code;                  // the lower instruction, or I's new value
     int16_t imm;
     uint16_t pc;
     uint8_t fs, ft, bc, dest;       // the upper instruction's
     uint8_t out;                    // the register it writes, 0: none
     uint8_t wait[4];                // registers either instruction waits for
-    uint8_t lfs, lft, lfd;          // the lower instruction's
+    uint8_t lfs, lft, lfd, ldest;   // the lower instruction's
     bool end;
     bool decoded;
 };
@@ -629,12 +629,19 @@ struct VuFast {
         return _mm_castsi128_ps(_mm_or_si128(_mm_andnot_si128(magnitude, x),
                                              _mm_min_epi32(_mm_and_si128(x, magnitude), _mm_set1_epi32(0x7F7FFFFF))));
     }
-    static __m128 mix(__m128 old, __m128 v, __m128 mask) { return _mm_blendv_ps(old, v, mask); }
     static __m128 load(const VuReg &r) { return _mm_loadu_ps(r.f); }
-    static void store(VuReg &r, __m128 v, __m128 mask) { _mm_storeu_ps(r.f, mix(load(r), v, mask)); }
+    static void store(VuReg &r, __m128 v, uint32_t dest)    // the elements of `dest`
+    {
+        alignas(16) static const int32_t masks[16][4] = {
+            {0, 0, 0, 0}, {0, 0, 0, -1}, {0, 0, -1, 0}, {0, 0, -1, -1}, {0, -1, 0, 0}, {0, -1, 0, -1}, {0, -1, -1, 0}, {0, -1, -1, -1},
+            {-1, 0, 0, 0}, {-1, 0, 0, -1}, {-1, 0, -1, 0}, {-1, 0, -1, -1}, {-1, -1, 0, 0}, {-1, -1, 0, -1}, {-1, -1, -1, 0}, {-1, -1, -1, -1}};
+        _mm_storeu_ps(r.f, _mm_blendv_ps(load(r), v, _mm_load_ps((const float *)masks[dest])));
+    }
 
     static void flags(Vu &v, uint32_t mask, __m128 o)
     {
+        if (!v.m_reads_flags)
+            return;
         static const uint8_t swap[16] = {0, 8, 4, 12, 2, 10, 6, 14, 1, 9, 5, 13, 3, 11, 7, 15};
         const __m128i magnitude = _mm_and_si128(_mm_castps_si128(o), _mm_set1_epi32(0x7FFFFFFF));
         const uint32_t sign = swap[_mm_movemask_ps(o)] & mask;
@@ -684,7 +691,7 @@ struct VuFast {
         if (KIND != MAX && KIND != MINI)
             flags(v, o.dest, r);
         if (ACC)
-            store(v.acc, r, o.mask);
+            store(v.acc, r, o.dest);
         return r;
     }
     template <bool ACC> static __m128 outer(Vu &v, const Op &o)     // OPMULA, OPMSUB
@@ -695,7 +702,7 @@ struct VuFast {
             r = clamp(_mm_sub_ps(clamp(load(v.acc)), r));
         flags(v, 0xE, r);
         if (ACC)
-            store(v.acc, r, o.mask);
+            store(v.acc, r, o.dest);
         return r;
     }
     static __m128 nop(Vu &, const Op &) { return _mm_setzero_ps(); }
@@ -755,7 +762,6 @@ struct VuFast {
         o.bc = op & 3;
         o.dest = (uint8_t)dest(c);
         o.out = acc ? 0 : (uint8_t)fd(c);
-        o.mask = element_mask(o.dest);
         if (acc && (op == 0x2F || op == 0x30)) {
             o.up = nop;
         } else if (acc && op >= 0x10 && op <= 0x1D && !(op >= 0x18 && op < 0x1C) && op != 0x1C) {
@@ -767,7 +773,7 @@ struct VuFast {
             return false;
         } else if (op == 0x2E) {
             o.up = acc ? outer<true> : outer<false>;
-            o.mask = element_mask(0xE);
+            o.dest = 0xE;
         } else if (op < 0x1C) {
             static const uint8_t kinds[7] = {ADD, SUB, MADD, MSUB, MAX, MINI, MUL};
             pick<ELEMENT>(o, kinds[op >> 2], acc);
@@ -784,10 +790,6 @@ struct VuFast {
         }
         return true;
     }
-    static __m128 element_mask(uint32_t dest)
-    {
-        return _mm_castsi128_ps(_mm_set_epi32(-(int)(dest & 1), -(int)(dest >> 1 & 1), -(int)(dest >> 2 & 1), -(int)(dest >> 3 & 1)));
-    }
 
     // ---- lower instructions: the frequent ones; lower() does the others
 
@@ -795,23 +797,23 @@ struct VuFast {
     static void write(Vu &v, const Op &o, __m128 x)
     {
         if (o.lft) {
-            store(v.vf[o.lft], x, o.low_mask);
+            store(v.vf[o.lft], x, o.ldest);
             v.m_vf_ready[o.lft] = v.m_cycle + 4;
         }
     }
     static bool none(Vu &, const Op &) { return true; }
     static bool set_i(Vu &v, const Op &o)
     {
-        v.i.u[0] = (uint32_t)o.raw;
+        v.i.u[0] = o.code;
         return true;
     }
     static bool other(Vu &v, const Op &o)
     {
         v.tick();
-        return v.lower((uint32_t)o.raw, o.pc, v.m_branch);
+        return v.lower(o.code, o.pc, v.m_branch);
     }
     static bool lq(Vu &v, const Op &o) { write(v, o, load(memory(v, v.vi[o.lfs & 15] + o.imm))); return true; }
-    static bool sq(Vu &v, const Op &o) { store(memory(v, v.vi[o.lft & 15] + o.imm), load(v.vf[o.lfs]), o.low_mask); return true; }
+    static bool sq(Vu &v, const Op &o) { store(memory(v, v.vi[o.lft & 15] + o.imm), load(v.vf[o.lfs]), o.ldest); return true; }
     static bool lqi(Vu &v, const Op &o)
     {
         const int is = o.lfs & 15;
@@ -822,7 +824,7 @@ struct VuFast {
     static bool sqi(Vu &v, const Op &o)
     {
         const int it = o.lft & 15;
-        store(memory(v, v.vi[it]), load(v.vf[o.lfs]), o.low_mask);
+        store(memory(v, v.vi[it]), load(v.vf[o.lfs]), o.ldest);
         v.set_vi(it, v.vi[it] + 1, true);
         return true;
     }
@@ -857,7 +859,7 @@ struct VuFast {
         o.lft = (uint8_t)ft(c);
         o.lfd = (uint8_t)fd(c);
         o.imm = (int16_t)imm11;
-        o.low_mask = element_mask(dest(c));
+        o.ldest = (uint8_t)dest(c);
         o.low = c == 0x8000033C ? none : other;
         switch (c >> 25) {
         case 0x00: o.low = lq; break;
@@ -914,12 +916,11 @@ struct VuFast {
         }
     }
 
-    static bool decode(const Vu &v, Op &o, uint64_t raw, uint32_t pc)
+    static bool decode(const Vu &v, Op &o, uint32_t pc)
     {
-        const uint32_t low = (uint32_t)raw, up = (uint32_t)(raw >> 32);
+        const uint32_t *w = (const uint32_t *)(v.micro + 8 * pc), low = w[0], up = w[1];
         const bool imm = up >> 31;
-        o.decoded = false;
-        o.raw = raw;
+        o.code = low;
         o.pc = (uint16_t)pc;
         if (!decode_upper(o, up))
             return false;
@@ -934,26 +935,30 @@ struct VuFast {
 
     static bool run(Vu &v, uint32_t pc)
     {
-        if (!v.m_ops) {
-            // As long-lived as the unit; MinGW's aligned new is not aligned.
-            const uintptr_t at = (uintptr_t)malloc(sizeof(Op) * (v.micro_mask + 1) + 15);
-            v.m_ops = (Op *)((at + 15) & ~(uintptr_t)15);
-            for (uint32_t k = 0; k <= v.micro_mask; k++)
+        if (v.m_new_code) {
+            v.m_new_code = false;
+            if (!v.m_ops)
+                v.m_ops = new Op[v.micro_mask + 1];     // as long-lived as the unit
+            // The multiplier's flags are worked out only for code that reads
+            // them (FS.., FM..): VU1's never does. VU0's can go to the EE.
+            v.m_reads_flags = v.micro_mask < 0x7FF;
+            for (uint32_t k = 0; k <= v.micro_mask; k++) {
+                const uint32_t *w = (const uint32_t *)(v.micro + 8 * k);
+                v.m_reads_flags |= !(w[1] >> 31) && w[0] >> 25 >= 0x14 && w[0] >> 25 <= 0x1B;
                 v.m_ops[k].decoded = false;
+            }
         }
         int32_t next = -1;                  // where the branch before this instruction goes
         int left = -1;                      // instructions left once E is seen
         for (uint64_t n = 0; n < 4000000 && left != 0; n++) {
-            uint64_t raw;
-            memcpy(&raw, v.micro + 8 * pc, 8);
             Op &o = v.m_ops[pc];
-            if ((o.raw != raw || !o.decoded) && !decode(v, o, raw, pc)) {
+            if (!o.decoded && !decode(v, o, pc)) {
                 v.bad_pc = pc;
                 return false;
             }
-            for (int k = 0; k < 4; k++)
-                if (v.m_vf_ready[o.wait[k]] > v.m_cycle)
-                    v.m_cycle = v.m_vf_ready[o.wait[k]];
+            const uint32_t *ready = v.m_vf_ready;
+            const uint32_t w0 = std::max(ready[o.wait[0]], ready[o.wait[1]]), w1 = std::max(ready[o.wait[2]], ready[o.wait[3]]);
+            v.m_cycle = std::max(v.m_cycle, std::max(w0, w1));
             v.m_branch = -1;
             const __m128 result = o.up(v, o);
             if (!o.low(v, o)) {
@@ -961,7 +966,7 @@ struct VuFast {
                 return false;
             }
             if (o.out) {
-                store(v.vf[o.out], result, o.mask);
+                store(v.vf[o.out], result, o.dest);
                 v.m_vf_ready[o.out] = v.m_cycle + 4;
             }
             if (left > 0)
@@ -985,9 +990,7 @@ bool Vu::run(uint32_t pc)
 #ifdef ROR_VU_CHECK
     static Vu other;
     static uint8_t other_mem[0x4000];
-    Op *ops = other.m_ops;
     other = *this;
-    other.m_ops = ops;
     other.xgkick = nullptr;
     other.mem = other_mem;
     memcpy(other_mem, mem, 16 * (mem_mask + 1));
@@ -999,8 +1002,8 @@ bool Vu::run(uint32_t pc)
 #ifdef ROR_VU_CHECK
     static int told;
     const bool same = !memcmp(other.vf, vf, sizeof vf) && !memcmp(other.vi, vi, sizeof vi) && !memcmp(&other.acc, &acc, sizeof acc) &&
-        other.q.u[0] == q.u[0] && other.p.u[0] == p.u[0] && other.i.u[0] == i.u[0] && other.r == r && other.mac == mac &&
-        other.status == status && other.clip == clip && other.next_pc == next_pc && !memcmp(other_mem, mem, 16 * (mem_mask + 1));
+        other.q.u[0] == q.u[0] && other.p.u[0] == p.u[0] && other.i.u[0] == i.u[0] && other.r == r &&
+        (!m_reads_flags || (other.mac == mac && other.status == status)) && other.clip == clip && other.next_pc == next_pc && !memcmp(other_mem, mem, 16 * (mem_mask + 1));
     if (!same && told++ < 20)
         log("VU check: program %03X (of %u instructions) differs", pc, micro_mask + 1);
 #endif

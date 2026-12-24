@@ -285,6 +285,7 @@ static void vif1(const std::vector<uint32_t> &data)
             const uint32_t n = std::min(2 * (num ? num : 256), left);
             for (uint32_t k = 0; k < n; k++)
                 memcpy(g_vu1_micro + ((imm & 0x7FF) * 8 + 4 * k) % kVuMem, w + k, 4);
+            g_vu1.new_code();
             w += n;
             break;
         }

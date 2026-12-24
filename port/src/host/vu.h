@@ -29,6 +29,7 @@ struct Vu {
     void (*xgkick)(Vu &, uint32_t quadword);
 
     void reset();
+    void new_code() { m_new_code = true; }  // the micro memory was written
     // One macro mode instruction (COP2 with the CO bit), without CALLMS.
     // False if it does not exist.
     bool macro(uint32_t code);
@@ -47,7 +48,8 @@ struct Vu {
 private:
     friend struct VuFast;   // run()'s decoded instructions
     struct Op;
-    Op *m_ops;              // by address; each one checks that the instruction is still the same
+    Op *m_ops;              // by address, decoded since new_code()
+    bool m_new_code, m_reads_flags;
     struct Write {          // the upper instruction's result, committed last
         int reg;            // -1: none
         uint32_t mask;
