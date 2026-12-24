@@ -125,23 +125,23 @@ static inline uint32_t at4(uint32_t bp, uint32_t bw, uint32_t x, uint32_t y)
 }
 
 // A pixel as stored: 32, 24, 16, 8 or 4 bits.
-static uint32_t peek(int psm, uint32_t bp, uint32_t bw, uint32_t x, uint32_t y)
+static uint32_t peek(int psm, uint32_t bp, uint32_t bw, uint32_t x, uint32_t y, const uint32_t *mem = g_mem)
 {
-    const uint16_t *half = (const uint16_t *)g_mem;
-    const uint8_t *byte = (const uint8_t *)g_mem;
+    const uint16_t *half = (const uint16_t *)mem;
+    const uint8_t *byte = (const uint8_t *)mem;
     uint32_t a;
     switch (psm) {
-    case PSMCT32: return g_mem[at32(bp, bw, x, y)];
-    case PSMCT24: return g_mem[at32(bp, bw, x, y)] & 0xFFFFFF;
+    case PSMCT32: return mem[at32(bp, bw, x, y)];
+    case PSMCT24: return mem[at32(bp, bw, x, y)] & 0xFFFFFF;
     case PSMCT16: return half[at16(g_block16, bp, bw, x, y)];
     case PSMCT16S: return half[at16(g_block16s, bp, bw, x, y)];
     case PSMT8: return byte[at8(bp, bw, x, y)];
     case PSMT4: a = at4(bp, bw, x, y); return byte[a >> 1] >> (a & 1) * 4 & 15;
-    case PSMT8H: return g_mem[at32(bp, bw, x, y)] >> 24;
-    case PSMT4HL: return g_mem[at32(bp, bw, x, y)] >> 24 & 15;
-    case PSMT4HH: return g_mem[at32(bp, bw, x, y)] >> 28;
-    case PSMZ32: return g_mem[at32(bp, bw, x, y, 24)];
-    case PSMZ24: return g_mem[at32(bp, bw, x, y, 24)] & 0xFFFFFF;
+    case PSMT8H: return mem[at32(bp, bw, x, y)] >> 24;
+    case PSMT4HL: return mem[at32(bp, bw, x, y)] >> 24 & 15;
+    case PSMT4HH: return mem[at32(bp, bw, x, y)] >> 28;
+    case PSMZ32: return mem[at32(bp, bw, x, y, 24)];
+    case PSMZ24: return mem[at32(bp, bw, x, y, 24)] & 0xFFFFFF;
     case PSMZ16: return half[at16(g_block16, bp, bw, x, y, 24)];
     case PSMZ16S: return half[at16(g_block16s, bp, bw, x, y, 24)];
     }
@@ -242,10 +242,17 @@ static Range picture_range(int psm, uint32_t bp, uint32_t bw, uint32_t h);
 static void sync();                 // draws all that waits
 static void sync_for_read(Range r);
 static void sync_for_write(Range r);
+// The palette load that waits (load_clut).
+static struct {
+    bool waits;
+    uint64_t tex0, texclut;
+    Range from;
+} g_clut_load;
 
 void gs_reset()
 {
     sync();
+    g_clut_load.waits = false;
     build_tables();
     memset(&g, 0, sizeof g);
     g.prmodecont = 1;
@@ -275,6 +282,14 @@ static Range picture_range(int psm, uint32_t bp, uint32_t bw, uint32_t h)
     return range(bp, ((h + 31) / 32) * std::max(1u, bw) * 32);
 }
 
+static void flush_clut();
+// Before a write to `r`.
+static void flush_clut(Range r)
+{
+    if (g_clut_load.waits && overlap(g_clut_load.from, r))
+        flush_clut();
+}
+
 static void load_clut(uint64_t tex0)
 {
     const int psm = field(tex0, 20, 6);
@@ -289,14 +304,29 @@ static void load_clut(uint64_t tex0)
     case 5: if (g.cbp1 == cbp) return; g.cbp1 = cbp; break;
     default: return;
     }
-    const int cpsm = field(tex0, 51, 4), n = bits_of(psm) == 8 ? 256 : 16;
+    // Every TEX0 loads a palette, drawn with or not: wait until a draw needs
+    // it, or until what it reads or its place is about to change.
+    const uint64_t where = 0x1F78000000000000ull;           // CPSM and CSA
+    if (g_clut_load.waits && ((tex0 ^ g_clut_load.tex0) & where || bits_of(psm) != bits_of(field(g_clut_load.tex0, 20, 6))))
+        flush_clut();
+    g_clut_load = {true, tex0, g.texclut, field(tex0, 55, 1) ? Range{0, 16384} : range(cbp, 32)};
+}
+
+static void flush_clut()
+{
+    if (!g_clut_load.waits)
+        return;
+    g_clut_load.waits = false;
+    const uint64_t tex0 = g_clut_load.tex0, texclut = g_clut_load.texclut;
+    const uint32_t cbp = field(tex0, 37, 14);
+    const int cpsm = field(tex0, 51, 4), n = bits_of(field(tex0, 20, 6)) == 8 ? 256 : 16;
     const uint32_t csa = field(tex0, 56, 5) * 16;
-    sync_for_read(field(tex0, 55, 1) ? Range{0, 16384} : range(cbp, 32));
+    sync_for_read(g_clut_load.from);
     g_clut_changed = true;
     for (int i = 0; i < n; i++) {
         uint32_t c;
         if (field(tex0, 55, 1)) {           // CSM2: a row anywhere
-            c = peek(PSMCT16, cbp, field(g.texclut, 0, 6), field(g.texclut, 6, 6) * 16 + i, field(g.texclut, 12, 10));
+            c = peek(PSMCT16, cbp, field(texclut, 0, 6), field(texclut, 6, 6) * 16 + i, field(texclut, 12, 10));
         } else {
             uint32_t x = (i & 7) | (i >> 1 & 8), y = n == 256 ? (i >> 3 & 1) | (i >> 4 & 14) : i >> 3;
             if (n == 16)
@@ -325,6 +355,7 @@ struct Texture {
     uint32_t ta0, ta1;
     bool aem;
     const uint32_t *palette;    // 256 colours, ready to use
+    const uint32_t *mem;        // the GS memory, or a copy of it
 };
 
 static uint32_t expand16(const Texture &t, uint32_t c)
@@ -337,7 +368,7 @@ static uint32_t expand24(const Texture &t, uint32_t c) { return c | (t.aem && !c
 
 static uint32_t texel(const Texture &t, int level, int u, int v)
 {
-    uint32_t c = peek(t.psm, t.bp[level], t.bw[level], (uint32_t)u, (uint32_t)v);
+    uint32_t c = peek(t.psm, t.bp[level], t.bw[level], (uint32_t)u, (uint32_t)v, t.mem);
     switch (t.psm) {
     case PSMCT32: case PSMZ32: return c;
     case PSMCT24: case PSMZ24: return expand24(t, c);
@@ -474,6 +505,7 @@ static void setup(Draw &d)
     if (!d.tme)
         return;
     Texture &t = d.tex;
+    t.mem = g_mem;
     d.tcc = field(c.tex0, 34, 1);
     d.tfx = field(c.tex0, 35, 2);
     t.psm = field(c.tex0, 20, 6);
@@ -652,14 +684,14 @@ template <int KIND> static inline uint32_t fetch(const Texture &t, int level, ui
 {
     const uint32_t bp = t.bp[level], bw = t.bw[level];
     if (KIND == kTex8)
-        return t.palette[((const uint8_t *)g_mem)[(bp * 256 + ((v >> 6) * (bw >> 1) + (u >> 7)) * 8192 +
+        return t.palette[((const uint8_t *)t.mem)[(bp * 256 + ((v >> 6) * (bw >> 1) + (u >> 7)) * 8192 +
                                                    g_page8[v & 63][u & 127]) & (4 * kWords - 1)]];
     if (KIND == kTex4) {
         const uint32_t a = (bp * 512 + ((v >> 7) * (bw >> 1) + (u >> 7)) * 16384 + g_page4[v & 127][u & 127]) & (8 * kWords - 1);
-        return t.palette[((const uint8_t *)g_mem)[a >> 1] >> (a & 1) * 4 & 15];
+        return t.palette[((const uint8_t *)t.mem)[a >> 1] >> (a & 1) * 4 & 15];
     }
     if (KIND == kTex32)
-        return g_mem[(bp * 64 + ((v >> 5) * bw + (u >> 6)) * 2048 + g_page32[v & 31][u & 63]) & (kWords - 1)];
+        return t.mem[(bp * 64 + ((v >> 5) * bw + (u >> 6)) * 2048 + g_page32[v & 31][u & 63]) & (kWords - 1)];
     return texel(t, level, (int)u, (int)v);
 }
 
@@ -1306,6 +1338,9 @@ static bool clashes(const std::vector<Target> &v, const Target &t)
 static void enqueue(int type, const Vertex *v, int n)
 {
     static bool alone;                      // the draw reads what it writes
+    static bool mixed;                      // its colours and its depths share memory
+    static Target targets[2];
+    static Range source;                    // its texture, when it is one picture
     if (g_state_changed || g_queue[g_filling].draws.empty()) {
         Draw d = {};
         setup(d);
@@ -1324,11 +1359,19 @@ static void enqueue(int type, const Vertex *v, int n)
                 h = std::min(h, (uint32_t)(t.maxv >> k) + 1);
             texture[k].r = picture_range(t.psm, t.bp[k], t.bw[k], h);
         }
+        flush_clut(frame.r);
+        if (d.zwrite)
+            flush_clut(depth.r);
+        if (d.tme && (d.tex.psm & 7) >= 3)
+            flush_clut();
         const Queue &q = g_queue[g_filling];
         bool clash = clashes(q.written, frame) || touches(q.read, frame.r);
         if (uses_z)
             clash |= clashes(q.written, depth) || touches(q.read, depth.r);
-        alone = uses_z && overlap(frame.r, depth.r);
+        alone = mixed = uses_z && overlap(frame.r, depth.r);
+        targets[0] = frame;
+        targets[1] = uses_z ? depth : frame;
+        source = texture[0].r;
         for (int k = 0; k < levels; k++) {
             clash |= touches(q.written, texture[k].r);
             alone |= overlap(texture[k].r, frame.r) || (d.zwrite && overlap(texture[k].r, depth.r));
@@ -1400,6 +1443,31 @@ static void enqueue(int type, const Vertex *v, int n)
     const int left = std::max(d.x0, (int)x0 - 1), right = std::min(d.x1, (int)x1 + 1);
     if (p.top > p.bottom || left > right)
         return;
+    const double area = (double)(p.bottom - p.top + 1) * (right - left + 1);
+    if (alone && !mixed && !d.tex.levels && area >= kSmallQueue) {
+        // The whole screen drawn on itself: all the threads, reading a copy.
+        alignas(16) static uint32_t copy[kWords];
+        Draw self = d;
+        self.tex.mem = copy;
+        const bool indexed = q.palettes.back() != kNoPalette;
+        Palette palette = {};
+        if (indexed)
+            palette = q.palette[q.palettes.back()];
+        sync();
+        memcpy(copy + source.lo * 64, g_mem + source.lo * 64, (source.hi - source.lo) * 256);
+        Queue &own = g_queue[g_filling];
+        own.clear();
+        own.draws.push_back(self);
+        own.palettes.push_back(indexed ? 0 : kNoPalette);
+        if (indexed)
+            own.palette.push_back(palette);
+        own.written.assign(targets, targets + 2);
+        p.draw = 0;
+        own.prims.push_back(p);
+        own.area = area;
+        submit();
+        return;
+    }
     if (alone) {
         // In order, as if there were one thread.
         static Queue one;
@@ -1416,7 +1484,7 @@ static void enqueue(int type, const Vertex *v, int n)
         g_drawn += draw_rows(one, Rows{0, 1});
         return;
     }
-    q.area += (double)(p.bottom - p.top + 1) * (right - left + 1);
+    q.area += area;
     q.prims.push_back(p);
     if (q.prims.size() >= 8192 || q.draws.size() >= 2048)
         submit();
@@ -1510,9 +1578,12 @@ void gs_image(const uint64_t *data, uint32_t count)
 {
     if (!g.transfer)
         return;
-    if (!g.tx && !g.ty && !g.pending_bits)
-        sync_for_write(picture_range(field(g.bitbltbuf, 56, 6), field(g.bitbltbuf, 32, 14), field(g.bitbltbuf, 48, 6),
-                                     std::min(2048u, field(g.trxpos, 48, 11) + field(g.trxreg, 32, 12))));
+    if (!g.tx && !g.ty && !g.pending_bits) {
+        const Range to = picture_range(field(g.bitbltbuf, 56, 6), field(g.bitbltbuf, 32, 14), field(g.bitbltbuf, 48, 6),
+                                       std::min(2048u, field(g.trxpos, 48, 11) + field(g.trxreg, 32, 12)));
+        flush_clut(to);
+        sync_for_write(to);
+    }
     const int bits = bits_of(field(g.bitbltbuf, 56, 6));
     if (bits == 24) {       // the only one that crosses words
         for (uint32_t i = 0; i < count; i++) {
@@ -1541,6 +1612,7 @@ void gs_image(const uint64_t *data, uint32_t count)
 
 static void local_copy()
 {
+    flush_clut();
     sync();
     const uint32_t w = field(g.trxreg, 0, 12), h = field(g.trxreg, 32, 12), dir = field(g.trxpos, 59, 2);
     const int from = field(g.bitbltbuf, 24, 6), to = field(g.bitbltbuf, 56, 6);
