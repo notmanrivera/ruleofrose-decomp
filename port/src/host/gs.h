@@ -4,6 +4,7 @@
 #ifndef ROR_GS_H
 #define ROR_GS_H
 
+#include <atomic>
 #include <stdint.h>
 #include <stdio.h>
 
@@ -27,6 +28,8 @@ struct GsPicture {
 };
 void gs_picture(GsPicture &p);
 uint64_t gs_pixels_drawn();
+// No primitives and no VU1 programs while set; transfers go on (--draw-last).
+extern std::atomic<bool> g_skip_drawing;
 // Lists every primitive and transfer in `out`, one per line, while it is set.
 void gs_trace(FILE *out);
 extern FILE *g_trace;                    // it (gif.cpp adds the VIF1 codes)

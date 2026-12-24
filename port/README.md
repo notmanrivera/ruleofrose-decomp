@@ -73,6 +73,7 @@ build/port/rorpc --headless --frames 120 --timeout 5   # no data: how far init g
 | `--card DIR` | the memory card in slot 1, a directory (default `./ror-card`); formatting it never erases files |
 | `--screenshots DIR`, `--every N` | write the picture as `DIR/<vsync>.png` every N vsyncs (default 60), also with `--headless`. Game pictures: do not commit or publish them |
 | `--wav FILE` | write the sound as a WAV file, also with `--headless` |
+| `--draw-last N` | draw only the N vsyncs before each screenshot; the game goes on without pictures in between. For long `--press` lists on a slow machine; 60 gives the same pictures |
 | `--press N:BUTTON,...` | press buttons by themselves, each at vsync N, for tests (`--press 2600:start`); `N-M:up` holds one, `N-M/60:cross` repeats it, `@FILE` reads the list from a file, and at `N:more` the game writes a screenshot and stops until that file has more items: a way to play step by step |
 | `--fast` | do not hold the game to 60 vsyncs a second |
 | `--stop-at-first-stub` | exit 5 at the first call of a function without a body |

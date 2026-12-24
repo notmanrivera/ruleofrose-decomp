@@ -250,6 +250,8 @@ static void run_vu1(uint32_t pc)
     g_vu1.itop = (uint16_t)g_vif.itops;
     g_vif.tops = g_vif.dbf ? g_vif.base : (g_vif.base + g_vif.offset) & 0x3FF;
     g_vif.dbf = !g_vif.dbf;
+    if (g_skip_drawing)
+        return;
     g_programs++;
     bool ok;
     {

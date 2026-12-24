@@ -27,6 +27,7 @@ struct Options {
     std::string wav;            // --wav: file for the sound
     std::string gs_trace;       // --gs-trace VSYNC:FILE
     long shot_every = 60;       // --every: vsyncs between two of them
+    long draw_last = 0;         // --draw-last: draw only so many vsyncs before each picture (0: draw all)
     bool fast = false;          // --fast: do not wait for the 60 Hz vsync
     struct Press {              // --press: a button down at vsyncs [from, to),
         long from, to, every;   // for 6 out of `every`, or all the time (0)

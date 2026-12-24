@@ -55,6 +55,8 @@ static const char kUsage[] =
     "  --no-gl             a window that does not use the graphics card\n"
     "  --screenshots DIR   write the picture as DIR/<vsync>.png, also with --headless\n"
     "  --every N           one screenshot every N vsyncs (default 60)\n"
+    "  --draw-last N       draw only the N vsyncs before each screenshot, to play a long\n"
+    "                      list of --press faster; an N:more already answered takes none\n"
     "  --gs-trace N:FILE   list what the GS draws in the frame that ends at vsync N\n"
     "  --wav FILE          write the sound as a WAV file, also with --headless\n"
     "  --fast              do not hold the game to 60 vsyncs a second\n"
@@ -165,6 +167,8 @@ static void parse_args(int argc, char **argv)
             g_opt.shots = value("--screenshots");
         } else if (a == "--every") {
             g_opt.shot_every = std::max(1L, atol(value("--every")));
+        } else if (a == "--draw-last") {
+            g_opt.draw_last = std::max(0L, atol(value("--draw-last")));
         } else if (a == "--gs-trace") {
             g_opt.gs_trace = value("--gs-trace");
         } else if (a == "--wav") {

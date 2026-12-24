@@ -1335,8 +1335,12 @@ static bool clashes(const std::vector<Target> &v, const Target &t)
     return false;
 }
 
+std::atomic<bool> g_skip_drawing{false};
+
 static void enqueue(int type, const Vertex *v, int n)
 {
+    if (g_skip_drawing)
+        return;
     static bool alone;                      // the draw reads what it writes
     static bool mixed;                      // its colours and its depths share memory
     static Target targets[2];

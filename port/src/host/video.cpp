@@ -209,6 +209,29 @@ static void screenshot(const GsPicture &p)
 
 volatile bool g_paused;
 
+// Whether vsync n ends with a screenshot. With --draw-last, an N:more that
+// already has an answer does not.
+static bool shot_at(long n)
+{
+    if (g_opt.shots.empty())
+        return false;
+    if (n % g_opt.shot_every == 0)
+        return true;
+    for (const auto &p : g_opt.presses)
+        if (p.bit == PRESS_MORE && p.from == n)
+            return !g_opt.draw_last || &p == &g_opt.presses.back();
+    return false;
+}
+
+// --draw-last: whether a screenshot is near enough to draw for it.
+static bool draws_now()
+{
+    for (long n = g_vsyncs + 1; n <= g_vsyncs + g_opt.draw_last; n++)
+        if (shot_at(n))
+            return true;
+    return false;
+}
+
 // At an N:more of the --press file: someone looks at the picture and writes
 // what to press next.
 static void wait_for_more()
@@ -272,10 +295,7 @@ void video_frame(const char *who)
         g_sticks[2] = axis(SDL_GAMEPAD_AXIS_LEFTX);
         g_sticks[3] = axis(SDL_GAMEPAD_AXIS_LEFTY);
     }
-    bool shot = !g_opt.shots.empty() && g_vsyncs % g_opt.shot_every == 0;
-    for (const auto &p : g_opt.presses)
-        shot |= p.bit == PRESS_MORE && p.from == g_vsyncs && !g_opt.shots.empty();
-    if (shot) {
+    if (shot_at(g_vsyncs)) {
         GsPicture now;
         if (shown(now))
             gfx_picture(now);
@@ -304,6 +324,8 @@ void video_frame(const char *who)
     if (g_opt.frames >= 0 && g_vsyncs >= g_opt.frames)
         finish(EXIT_FRAMES, "--frames reached");
     wait_for_more();
+    if (g_opt.draw_last)
+        g_skip_drawing = !draws_now();
 }
 
 uint16_t pad_buttons()
