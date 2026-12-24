@@ -2621,5 +2621,19 @@ def sdk_usage_tracks_direct_sdk_only_and_nobody():
         assert "| liba | `sdk_a_direct` | 2 | game/foo, mw/i3d |" in md and "| **total** | **10** |" in md
 
 
+@case
+def configure_toolchain_picks_small_sdk_libs():
+    import configure
+    for name in ("sdk/libvib", "sdk/libscf/libscf", "sdk/libpad2", "sdk/libdma/libdma",
+                 "sdk/libgraph/graph001", "sdk/libgraph/unk_00259DF8"):
+        comp, flags = configure.toolchain(name)
+        assert comp == "ee-gcc2.9-991111-01-dtls13010", (name, comp)
+        assert "-O2" in flags and "-G0" in flags and "-x c" in flags and "-g" not in flags, (name, flags)
+        cmd = configure.compile_cmd(name, f"{name}.cpp", f"../build/{name}.o")
+        assert "-DINCLUDE_ASM_WORDS" in cmd, (name, cmd)
+    assert configure.toolchain("sdk/libc/exit") == (configure.COMPILER, configure.NEWLIB_FLAGS)
+    assert configure.toolchain("game/main")[0] == configure.COMPILER
+
+
 if __name__ == "__main__":
     sys.exit(1 if FAILS else 0)

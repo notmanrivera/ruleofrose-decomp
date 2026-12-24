@@ -71,10 +71,20 @@ NEWLIB_FLAGS = ("-O2 -g -G0 -fno-builtin -D_FLT_LARGEST_EXPONENT_IS_NORMAL -D_FL
                 f"-I{NEWLIB}/gcc -I{NEWLIB}/libc/include -I{NEWLIB}/libm/common -Wa,-I..")
 
 
+# Sony EE SDK libraries (libvib, libscf, libpad2, libdma, libgraph):
+# C, -O2 -G0, ee-gcc 2.9-991111-01-dtls13010 (16-byte stack saves, short-loop
+# nops, no -g; checked 2026-12-23 on functions across all five libraries).
+SCE_SDK_COMPILER = "ee-gcc2.9-991111-01-dtls13010"
+SCE_SDK_DIRS = ("sdk/libvib", "sdk/libscf/", "sdk/libpad2", "sdk/libdma/", "sdk/libgraph/")
+SCE_SDK_FLAGS = "-O2 -G0 -x c -I. -I../include -Wa,-I.."
+
+
 def toolchain(name):
     """(compiler id, flags) for a file as in config/splits.tsv."""
     if name.startswith(NEWLIB_DIRS):
         return COMPILER, NEWLIB_FLAGS
+    if name.startswith(SCE_SDK_DIRS):
+        return SCE_SDK_COMPILER, SCE_SDK_FLAGS
     return FILE_TOOLCHAIN.get(name, (COMPILER, CFLAGS))
 
 
@@ -100,10 +110,17 @@ def compile_cmd(name, src, out, extra="", compiler=None):
 
 
 def write_asm_words():
-    """The .words.s of every FILE_TOOLCHAIN file's asm pieces (asm_words.py)."""
+    """The .words.s of every non-default-toolchain file's asm pieces (asm_words.py)."""
     import asm_words
-    for name in FILE_TOOLCHAIN:
-        if (ROOT / "asm/nonmatchings" / name).is_dir():
+    nm = ROOT / "asm/nonmatchings"
+    if not nm.is_dir():
+        return
+    for s in sorted(nm.glob("**/")):
+        if s == nm:
+            continue
+        name = s.relative_to(nm).as_posix()
+        if toolchain(name)[0] != COMPILER and any(
+                p.suffix == ".s" and not p.name.endswith(".words.s") for p in s.iterdir()):
             asm_words.convert(name)
 
 
