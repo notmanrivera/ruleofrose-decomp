@@ -1,4 +1,5 @@
 #include "ror.h"
+#include "mag/maglifehead.h"
 #include "include_asm.h"
 #include "bed/bedpad.h"
 #include "unk/MnuDiary.h"
@@ -22,19 +23,7 @@ struct MagLifeMenuBoard3D;
 extern "C" int func_0012CF3C(MagLifeMenuBoard3D *) ASM_NOTHROW;
 extern "C" int func_00138ED0__8MagSceneP7I3dDrawiPCc(void *, void *, int, const char *);
 extern "C" void func_0013C930(MagScene *);
-struct MagLifeMenuBoard3D {
-    int m_mode;                         // +0x00
-    int m_unk04;                        // +0x04
-    int m_unk08;                        // +0x08
-    int m_unk0C;                        // +0x0C
-    int m_unk10;                        // +0x10
-    void *m_vtable;                     // +0x14
-    int m_unk18;                        // +0x18
-    int m_unk1C;                        // +0x1C
-    void *m_scene20;                    // +0x20
-    int m_hide;                         // +0x24
-    int m_unk28;                        // +0x28
-    int m_unk2C;                        // +0x2C
+struct MagLifeMenuBoard3D : public MagLifeHead {
     void *m_unk30;                      // +0x30
     int m_type;                         // +0x34 (an assert names it)
     int m_unk38;                        // +0x38

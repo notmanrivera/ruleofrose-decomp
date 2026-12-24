@@ -3908,7 +3908,117 @@ I3dRenderNode *func_002234A8(I3dRenderStage *theStage, const I3rItem *theItem,
     return func_00223558(theStage, &params);
 }
 
+// NON_MATCHING: 2/132 differ, 2 edits: the last two stores (the stage's tail,
+// the command's key) are in the other order
+#ifdef NON_MATCHING
+static __inline__ int sameKeys(const I3dRenderNode *theNode, const float *theDepth,
+                                const unsigned int *theKeys, unsigned int theCount,
+                                unsigned int theArg0C, unsigned int theArg10, unsigned int theArg14)
+{
+    const unsigned int *keys;
+    unsigned int i;
+
+    if (theNode->m_unk20 != *theDepth || theNode->m_unk28 != theCount || theNode->m_unk2C != theArg0C
+        || theNode->m_unk30 != theArg10 || theNode->m_unk34 != theArg14) {
+        return 0;
+    }
+    keys = theNode->m_unk24;
+    for (i = 0; i < theCount; i++) {
+        if (keys[i] != theKeys[i]) {
+            return 0;
+        }
+    }
+    return 1;
+}
+
+// Finds the stage's node for theParams (a hash table, most recent first) or
+// makes one, and queues it with its depth as the sort key.
+I3dRenderNode *func_00223558(I3dRenderStage *theStage, const I3dRenderNodeParams *theParams)
+{
+    unsigned int count = theParams->m_unk08;
+    unsigned int depth = *(const unsigned int *)&theParams->m_unk00;
+    unsigned int arg10 = theParams->m_unk10;
+    unsigned int arg0C = theParams->m_unk0C;
+    unsigned int arg14 = theParams->m_unk14;
+    const unsigned int *keys = theParams->m_unk04;
+    unsigned int hash = depth + arg0C + (arg10 + count) + arg14;
+    unsigned int index;
+    unsigned int i;
+    I3dRenderNode *first;
+    I3dRenderNode *node;
+    I3dRenderNode *result;
+    I3dPacketCommand *command;
+    int key;
+
+    for (i = 0; i < count; i++) {
+        hash += keys[i];
+    }
+    hash += hash >> 16;
+    hash += hash >> 8;
+    index = hash & 0xFF;
+    first = theStage->m_nodes[index];
+    if (first) {
+        node = first;
+        do {
+            if (hash == node->m_unk0
+                && (unsigned char)sameKeys(node, &theParams->m_unk00, keys, count, arg0C, arg10, arg14)) {
+                if (node != first) {
+                    func_0021B238(node, first);
+                    theStage->m_nodes[index] = node;
+                }
+                result = node;
+                return result;
+            }
+            node = node->m_next;
+        } while (node != first);
+    }
+
+    node = (I3dRenderNode *)func_0021F280(theStage->m_draw, 4);
+    func_0021B320(node, theStage, theParams, hash);
+    if (first) {
+        func_0021B220(node, first);
+    }
+    theStage->m_nodes[index] = node;
+
+    command = (I3dPacketCommand *)func_0021F280(theStage->m_draw, 1);
+    result = node;
+    key = *(const int *)&theParams->m_unk00;
+    command->m_unk08 = (unsigned int)(__SIZE_TYPE__)node;
+    theStage->m_tail->m_next = command;
+    theStage->m_tail = command;
+    command->m_sortKey = key ^ ((key >> 31) | 0x80000000);
+    theStage->m_unk10++;
+    return result;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/mw/i3d", func_00223558);
+#endif
+
+// A new stage inside theStage, drawn at theDepth.
+I3dRenderStage *func_00223768(I3dRenderStage *theStage, float theDepth)
+{
+    union {
+        float f;
+        int i;
+    } key;
+    I3dRenderStage *stage;
+    register int bits PS2_REG("$18");
+    register unsigned int signBit PS2_REG("$15");
+    unsigned int mask;
+
+    key.f = theDepth;
+    if (theStage->m_unk820 == 0) {
+        theStage->m_unk820 = func_0021F850(theStage->m_draw, 1, 1, 0);
+        func_00224878(theStage->m_unk81C, 3, theStage->m_unk820);
+    }
+    stage = (I3dRenderStage *)func_0021F280(theStage->m_draw, 0xE6);
+    func_00223878(stage, theStage->m_draw);
+    bits = key.i;
+    signBit = 0x80000000U;
+    mask = (bits >> 31) | signBit;
+    func_00224878(theStage->m_unk820, bits ^ mask, stage->m_unk81C);
+    return stage;
+}
 
 // NON_MATCHING: 13/28 differ, 12 edits
 #ifdef NON_MATCHING
@@ -3958,7 +4068,7 @@ int func_00223878(I3dRenderStage *theStage, I3dDraw *theDraw)
     func_002239B8((I3dPacketState *)theStage);
     theStage->m_unk10 = 0;
     for (index = 0; index < 256; ++index) {
-        theStage->m_unk14[index] = 0;
+        theStage->m_nodes[index] = 0;
     }
     for (index = 0; index < 256; ++index) {
         theStage->m_unk414[index] = 0;

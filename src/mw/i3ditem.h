@@ -519,7 +519,7 @@ typedef struct tag_I3dRenderStage_s {
     unsigned char m_pad00[0xC];
     I3dPacketCommand *m_tail;
     unsigned int m_unk10;
-    unsigned int m_unk14[256];
+    struct I3dRenderNode *m_nodes[256]; /* Hash table, by the parameters' hash (func_00223558). */
     unsigned int m_unk414[256];
     I3dDraw *m_draw;
     I3dPacketState *m_unk818;

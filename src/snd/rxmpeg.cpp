@@ -961,7 +961,12 @@ extern "C" int func_00181F5C()
     MsgQueue *q = D_00298F2C;
     func_001832B8(q, D_00298F28);
     size = func_001831A8(q) / 0x800 << 11;
+#ifdef TARGET_PC
+    // The port's decoder keeps what it is given: one sector at a time.
+    size = size > 0x800 ? 0x800 : size;
+#else
     size = size > 0x80000 ? 0x80000 : size;
+#endif
     if (size > 0) {
         FlushCache(0);
         *(volatile int *)0x1000B420 = size >> 4;

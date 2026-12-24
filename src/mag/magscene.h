@@ -145,6 +145,7 @@ public:
     virtual void term();
     virtual int isInit();
     virtual int processPad(const BedPad &);
+    virtual void render(tag_I3dRenderStage_s *);
 };
 
 class MagLifeMenuMap : public MagLifeMenuBase {
@@ -157,6 +158,7 @@ public:
     virtual void term();
     virtual int isInit();
     virtual int processPad(const BedPad &);
+    virtual void render(tag_I3dRenderStage_s *);
 };
 
 class MagLifeMenuStock : public MagLifeMenuBase {
@@ -169,6 +171,7 @@ public:
     virtual void term();
     virtual int isInit();
     virtual int processPad(const BedPad &);
+    virtual void render(tag_I3dRenderStage_s *);
 };
 
 class MagLifeMenuSave : public MagLifeMenuBase {
@@ -181,6 +184,7 @@ public:
     virtual void term();
     virtual int isInit();
     virtual int processPad(const BedPad &);
+    virtual void render(tag_I3dRenderStage_s *);
 };
 
 class MagLifeMenuLoad : public MagLifeMenuBase {
@@ -193,6 +197,7 @@ public:
     virtual void term();
     virtual int isInit();
     virtual int processPad(const BedPad &);
+    virtual void render(tag_I3dRenderStage_s *);
 };
 
 class MagLifeMenuTitle : public MagLifeMenuBase {
@@ -205,6 +210,7 @@ public:
     virtual void term();
     virtual int isInit();
     virtual int processPad(const BedPad &);
+    virtual void render(tag_I3dRenderStage_s *);
 };
 
 class MagLifeMenuOpt : public MagLifeMenuBase {
@@ -217,6 +223,7 @@ public:
     virtual void term();
     virtual int isInit();
     virtual int processPad(const BedPad &);
+    virtual void render(tag_I3dRenderStage_s *);
 };
 
 class MagLifeMenuMovie : public MagLifeMenuBase {
@@ -229,6 +236,7 @@ public:
     virtual void term();
     virtual int isInit();
     virtual int processPad(const BedPad &);
+    virtual void render(tag_I3dRenderStage_s *);
 };
 
 class MagLifeMenuMcd : public MagLifeMenuBase {
@@ -241,6 +249,7 @@ public:
     virtual void term();
     virtual int isInit();
     virtual int processPad(const BedPad &);
+    virtual void render(tag_I3dRenderStage_s *);
 };
 
 class MagLifeMenuNow : public MagLifeMenuBase {
@@ -253,6 +262,7 @@ public:
     virtual void term();
     virtual int isInit();
     virtual int processPad(const BedPad &);
+    virtual void render(tag_I3dRenderStage_s *);
 };
 
 // Every method of this one is inline (mag/magscene.cpp has the bodies).
@@ -280,6 +290,7 @@ public:
     virtual void term();
     virtual int isInit();
     virtual int processPad(const BedPad &);
+    virtual void render(tag_I3dRenderStage_s *);
 };
 
 struct MagScenePBookStorage {

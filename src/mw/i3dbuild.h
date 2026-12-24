@@ -17,27 +17,33 @@ struct I3dViewState;
 typedef float I3dMatrix[4][4];
 typedef float I3dVector[4];
 
+// An argument that mw/i3d.cpp takes as unsigned long long and the game's
+// callers load as an int (li, not dli). On the PS2 both are one register; on
+// a 32-bit PC they are not the same size, so there the callers must agree
+// with the definition (port/tools/call_check.py).
+#ifdef TARGET_PS2
+typedef int I3dArg64;
+#else
+typedef unsigned long long I3dArg64;
+#endif
+
 extern "C" {
 unsigned long long *func_0021B260(I3dRenderNode *theNode, unsigned int theIndex);
 // A DMA tag for theCount quadwords with tag theTag, then the VIF codes that
-// pass them on to the GIF. theCount is unsigned long long in mw/i3d.cpp; the
-// game's callers load it with li, as an int.
-unsigned long long *func_0021B4D0(unsigned long long *thePacket, int theCount, unsigned int theTag,
+// pass them on to the GIF.
+unsigned long long *func_0021B4D0(unsigned long long *thePacket, I3dArg64 theCount, unsigned int theTag,
                                   const unsigned long long *theNextPacket);
 // A DMA tag (theCount quadwords, tag theTag, address theAddress) and two VIF
-// codes. mw/i3d.cpp takes theCount and theVif1 as unsigned long long; the
-// game's callers load them with li, as ints.
-unsigned long long *func_0021B490(unsigned long long *thePacket, int theCount, unsigned int theTag,
-                                  unsigned int theAddress, unsigned int theVif0, int theVif1);
+// codes.
+unsigned long long *func_0021B490(unsigned long long *thePacket, I3dArg64 theCount, unsigned int theTag,
+                                  unsigned int theAddress, unsigned int theVif0, I3dArg64 theVif1);
 unsigned long long *func_0021B4F8(unsigned long long *thePacket, const unsigned long long *theNextPacket);
-// theRegister is a GS register number. mw/i3d.cpp defines it unsigned long
-// long, but the game's callers load it with li, not dli: their declaration
-// had it as an int.
-unsigned long long *func_0021B550(unsigned long long *thePacket, int theRegister, unsigned long long theValue);
+// theRegister is a GS register number.
+unsigned long long *func_0021B550(unsigned long long *thePacket, I3dArg64 theRegister, unsigned long long theValue);
 // The same function, as some effect files (EffWater1, EffFire1) call it: their
 // matched code loads the value with li, as a 32-bit int, where the rest load it
 // as 64 bits.
-unsigned long long *func_0021B550_i32(unsigned long long *thePacket, int theRegister, int theValue)
+unsigned long long *func_0021B550_i32(unsigned long long *thePacket, I3dArg64 theRegister, I3dArg64 theValue)
     asm("func_0021B550");
 unsigned long long *func_0021B5A0(unsigned long long *thePacket, const I3dRenderStage *theStage);
 unsigned long long *func_0021B5D0(unsigned long long *thePacket, const I3dRenderStage *theStage);
@@ -53,10 +59,9 @@ unsigned long long *func_0021C1A0(unsigned long long *thePacket, unsigned long l
                                   unsigned long long theUv1, unsigned long long theColor);
 unsigned long long func_0021C8C8(int theRed, int theGreen, int theBlue, int theAlpha, float theQ);
 // GS register values: low | high << 16 (UV), low | middle << 16 | high << 32
-// (XYZ). mw/i3d.cpp takes low and high as unsigned long long; the game's
-// callers load them with li, as ints.
-unsigned long long func_0021C928(int low, int high);
-unsigned long long func_0021C940(int low, int middle, int high);
+// (XYZ).
+unsigned long long func_0021C928(I3dArg64 low, int high);
+unsigned long long func_0021C940(I3dArg64 low, int middle, I3dArg64 high);
 void *func_0021DB40(void *thePacket, const I3dMatrix *theMatrix, int theCount,
                     const I3dVector *theTexCoords, const I3dVector *theColor,
                     const I3dVector *thePositions, const unsigned char *theFlags);

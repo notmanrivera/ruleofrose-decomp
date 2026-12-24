@@ -2112,3 +2112,9 @@ __mprec_tens = 0x00307E50;
 __mprec_bigtens = 0x00307F18;
 __mprec_tinytens = 0x00307F40;
 __infinity = 0x00307F68;
+// mw/i3d: a second function in what splat took for func_00223558 (after its
+// jr $ra; nothing calls it).
+func_00223558 = 0x00223558; // type:func size:0x210
+func_00223768 = 0x00223768; // type:func size:0xA0
+// mag/maglifefadekey: MagLifeFader's live() (vtable slot 1, as MagLife declares it).
+live__12MagLifeFader = 0x0012F094; // type:func

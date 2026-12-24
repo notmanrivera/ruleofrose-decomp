@@ -16,6 +16,8 @@ public:
     int m_unk3C;                    // +0x3C
 
     MagLifeFader();
+    virtual void live();
+    virtual void render(tag_I3dRenderStage_s *theStage);
 };
 STATIC_ASSERT(sizeof(MagLifeFader) == 0x40, MagLifeFader_size);
 

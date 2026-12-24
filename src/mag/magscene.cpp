@@ -1,4 +1,5 @@
 #include "ror.h"
+#include "mag/maglifehead.h"
 // Before the MagLife classes: the RTTI names at the end of .rodata follow the
 // order of the class definitions.
 #include "dog/dogcamera.h"
@@ -44,12 +45,8 @@ extern "C" void func_00138804(MagScene *);
 void pbookHeapDestroy();                 // unk/MnuPBook.cpp
 class MagScene;
 extern "C" void func_001311F4(MagScene *, int *);
-struct MagLifeBase {
-    unsigned char m_unk00[0x14];
-    void *m_vtbl;
-    unsigned char m_unk18[0x68];
-};
-struct MagLifeTest : public MagLifeBase {
+struct MagLifeTest : public MagLifeHead {
+    unsigned char m_unk30[0x50];
     int m_unk80;
     int m_unk84;
     MagLifeTest();
@@ -88,7 +85,7 @@ extern "C" void func_0013F07C(MagScene *self);
 MagLifeTest::MagLifeTest()
 {
     __19MagLifeControlChara(this);
-    m_vtbl = _vt$11MagLifeTest;
+    m_vtable = _vt$11MagLifeTest;
     m_unk80 = 0;
     m_unk84 = 0;
 }

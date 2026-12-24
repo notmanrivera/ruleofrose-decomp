@@ -710,7 +710,6 @@ extern "C" void func_00199B3C(MnuDiary *self, int paper, int forward)
     diaryLoadPaper(self, next, next * 2);
 }
 
-extern "C" unsigned long long *func_0021B550(unsigned long long *, int, unsigned long long);
 extern "C" void func_00237340(float (*)[4]);
 extern "C" void func_002378B0(float (*)[4], float (*)[4], const float *);
 extern "C" void func_00192F68(MnuBase *, I3dRenderStage *);

@@ -1,4 +1,5 @@
 #include "ror.h"
+#include "mag/maglifehead.h"
 #include "include_asm.h"
 extern const char D_002ED258[];
 extern const char D_002ED268[];
@@ -18,19 +19,7 @@ extern const char D_002ED200[];
 extern void *_vt$18MagLifeFadeKeyHole[];
 extern void *_vt$12MagLifeFader[];
 extern BedMemory D_006E9800;
-struct MagFader {
-    int m_mode;                     // +0x00
-    int m_unk04;                    // +0x04
-    int m_unk08;                    // +0x08
-    int m_unk0C;                    // +0x0C
-    int m_unk10;                    // +0x10
-    void *m_vtable;                 // +0x14
-    int m_unk18;                    // +0x18
-    int m_unk1C;                    // +0x1C
-    void *m_scene;                  // +0x20
-    int m_hide;                     // +0x24
-    int m_unk28;                    // +0x28
-    int m_unk2C;                    // +0x2C
+struct MagFader : public MagLifeHead {
     int m_time;                     // +0x30
     int m_count;                    // +0x34
     int m_unk38;                    // +0x38
@@ -56,7 +45,7 @@ extern "C" void __12MagLifeFader(MagFader *self)
     self->m_unk10 = 1;
     self->m_mode = 0;
     self->m_hide = 0;
-    self->m_scene = 0;
+    self->m_scene20 = 0;
     self->m_time = 0;
     self->m_count = 0;
     self->m_unk38 = 0;
@@ -89,7 +78,7 @@ extern "C" void func_0012F080(MagFader *self)
 }
 
 
-extern "C" void MagLifeFader__vfunc_02(MagFader *self)
+extern "C" void live__12MagLifeFader(MagFader *self)
 {
     int done = 0;
     int mode = self->m_mode;
@@ -179,7 +168,7 @@ extern "C" void __18MagLifeFadeKeyHole(MagFadeKeyHole *self)
     self->m_unk04 = -1;
     self->m_mode = 0;
     self->m_hide = 0;
-    self->m_scene = 0;
+    self->m_scene20 = 0;
     self->m_vtable = _vt$18MagLifeFadeKeyHole;
     self->m_time = 0;
     self->m_count = 0;

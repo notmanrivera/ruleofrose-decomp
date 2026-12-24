@@ -1,4 +1,5 @@
 #include "ror.h"
+#include "mag/maglifehead.h"
 #include "include_asm.h"
 #include "bed/bedpad.h"
 #include "dog/dogactor.h"
@@ -38,19 +39,7 @@ extern const Tbl5_v09 D_002ED090;
 extern "C" int func_00138ED0__8MagSceneP7I3dDrawiPCc(void *, void *, int, const char *);
 extern "C" int func_0010423C(int, int);
 extern "C" void func_0013C930(MagScene *);   // mag/magscenecamera.h
-struct MagMenuSp2 {
-    int m_mode;                     // +0x00
-    int m_unk04;                    // +0x04
-    int m_unk08;                    // +0x08
-    int m_unk0C;                    // +0x0C
-    int m_unk10;                    // +0x10
-    void *m_vtable;                 // +0x14
-    int m_unk18;                    // +0x18
-    int m_unk1C;                    // +0x1C
-    void *m_scene20;                // +0x20
-    int m_hide;                     // +0x24
-    int m_unk28;                    // +0x28
-    int m_unk2C;                    // +0x2C
+struct MagMenuSp2 : public MagLifeHead {
     void *m_scene;                  // +0x30
     int m_unk34;                    // +0x34
     int m_unk38;                    // +0x38
@@ -64,19 +53,7 @@ struct MagMenuSp2 {
     void setMode(int mode) { m_unk04 = -1; m_mode = mode; }
 };
 extern void *_vt$19MagLifeMenuSpecial2[];
-struct ALIGNED(8) MagMenuSp1 {
-    int m_mode;                     // +0x00
-    int m_unk04;                    // +0x04
-    int m_unk08;                    // +0x08
-    int m_unk0C;                    // +0x0C
-    int m_unk10;                    // +0x10
-    void *m_vtable;                 // +0x14
-    int m_unk18;                    // +0x18
-    int m_unk1C;                    // +0x1C
-    void *m_scene20;                // +0x20
-    int m_hide;                     // +0x24
-    int m_unk28;                    // +0x28
-    int m_unk2C;                    // +0x2C
+struct MagMenuSp1 : public MagLifeHead {
     void *m_scene;                  // +0x30
     int m_unk34;                    // +0x34
     int m_unk38;                    // +0x38
@@ -88,7 +65,7 @@ struct ALIGNED(8) MagMenuSp1 {
     int m_unk70;                    // +0x70
 
     void setMode(int mode) { m_unk04 = -1; m_mode = mode; }
-};
+} ALIGNED(8);
 extern void *_vt$18MagLifeMenuSpecial[];
 #undef ASSERT_FILE
 #define ASSERT_FILE D_002ED070
