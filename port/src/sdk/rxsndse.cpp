@@ -44,7 +44,7 @@ struct Bank {
         const uint8_t *p = at<uint8_t>(offset, 4);
         return p ? p[0] | p[1] << 8 | p[2] << 16 | (uint32_t)p[3] << 24 : 0;
     }
-    uint32_t body() const { return word(8); }
+    uint32_t body() const { return (word(8) + 15) & ~15u; }     // the samples start
     // HEAD's data starts at 0x14: TGIF's offset is at +8 of it, SEIF's at +0xC.
     const uint8_t *request(int group, int index) const;
     const Tone *tone(int group, int key) const;
@@ -101,6 +101,7 @@ const Sample &Bank::sample(uint32_t offset)
 struct Voice {
     const Sample *sample;
     int note;                       // the event's number for it, which stops it
+    int adsr2;                      // its release rate
     double at, step;                // step: at the effect's pitch 1
     float volume[2];
     float level, fall;              // the release: fall is taken from level at each sample
@@ -133,9 +134,10 @@ uint32_t number(const uint8_t *&p)      // 7 bits a byte, the high bit for more
     return v;
 }
 
-void release(Voice &v, int adsr2)
+// The SPU2's linear release; the banks have no other.
+void release(Voice &v)
 {
-    const int shift = adsr2 & 31;
+    const int shift = v.adsr2 & 31;
     v.fall = shift <= 11 ? (8 << (11 - shift)) / 32767.0f : 8 / 32767.0f / (float)(1u << (shift - 11));
 }
 
@@ -147,7 +149,8 @@ void start(Effect &e, int note, int group, int key, int velocity)
     Voice v = Voice();
     v.sample = &e.bank->sample(t->sample);
     v.note = note;
-    const double keys = key - t->root_key - t->root_fine / 128.0;
+    v.adsr2 = t->adsr2;
+    const double keys = key - t->root_key + t->root_fine / 128.0;     // as sceSdNote2Pitch
     v.step = t->pitch / 4096.0 * pow(2.0, keys / 12);
     // SPU volumes are out of 0x4000; the disc's velocity curve is the identity.
     v.volume[0] = t->left * velocity / 16384.0f;
@@ -170,7 +173,7 @@ void stop_note(Effect &from, bool all, int note, bool slowly)
                 continue;
             }
             if (e.voices[i].note == note)
-                release(e.voices[i], 0);
+                release(e.voices[i]);
             i++;
         }
     }
@@ -268,7 +271,7 @@ int rxSndXVabOpen(int theHandle, const void *theData, int, int)
     for (int h = theHandle < 0 ? 0 : theHandle; h < 64; h++) {
         if (!g_banks[h]) {
             g_banks[h] = std::make_shared<Bank>();
-            g_banks[h]->data.assign(p, p + header + body);
+            g_banks[h]->data.assign(p, p + ((header + 15) & ~15u) + body);
             return h;
         }
         if (theHandle >= 0)

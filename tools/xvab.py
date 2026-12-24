@@ -44,8 +44,8 @@ class Bank:
         assert self.head[4] == self.chunks["VELT"][0]
         assert self.head[5] == self.chunks["PANT"][0]
         assert self.head[6] == self.chunks["LFOT"][0]
-        self.body = data[self.header_size:]
-        assert self.head[1] <= len(self.body) < self.head[1] + 0x800, "body size"
+        self.body = data[(self.header_size + 15) & ~15:]
+        assert self.head[1] == len(self.body), "body size"
         self._tones()
         self._effects()
 
@@ -67,7 +67,7 @@ class Bank:
             tones = []
             for i in range(count):
                 r = self.d[first + 36 * i:first + 36 * i + 36]
-                t = dict(lo=r[4], hi=r[5], root=r[6], fine=r[7], vol=r[10], pan=r[11],
+                t = dict(lo=r[4], hi=r[5], root=r[6], fine=r[7], left=r[10], right=r[11],
                          pitch=struct.unpack_from("<H", r, 12)[0], adsr1=struct.unpack_from("<H", r, 16)[0],
                          adsr2=struct.unpack_from("<H", r, 18)[0], sample=struct.unpack_from("<I", r, 20)[0],
                          raw=r.hex())
@@ -80,7 +80,7 @@ class Bank:
 
     def _effects(self):
         """SEIF -> SEGP (one table of request offsets per effect group) ->
-        SERQ (8 bytes: u8 volume, u8 pan, u16 0, u32 sequence offset) ->
+        SERQ (8 bytes: u8 left, u8 right volume, u16 0, u32 sequence offset) ->
         SESQ (events: an opcode and its arguments, 0x00 at the end)."""
         sesq, sesq_size = self.chunks["SESQ"]
         self.effects = []
@@ -89,7 +89,7 @@ class Bank:
             reqs = struct.unpack_from(f"<{count}I", self.d, segp + 4)
             effs = []
             for r in reqs:
-                vol, pan, zero, seq = struct.unpack_from("<BBHI", self.d, r)
+                left, right, zero, seq = struct.unpack_from("<BBHI", self.d, r)
                 assert sesq <= seq < sesq + sesq_size, "sequence offset"
                 events = []
                 o = seq
@@ -101,7 +101,7 @@ class Bank:
                     events.append(self.d[o:o + EVENT_LEN[op]].hex())
                     o += EVENT_LEN[op]
                     assert o < sesq + sesq_size, "sequence runs off SESQ"
-                effs.append(dict(vol=vol, pan=pan, seq=seq, events=events))
+                effs.append(dict(left=left, right=right, seq=seq, events=events))
             self.effects.append(effs)
 
     def sample_end(self, start):
@@ -152,12 +152,12 @@ def main():
         if a.dump:
             for i, g in enumerate(b.groups):
                 for t in g["tones"]:
-                    print(f"  group {i} keys {t['lo']}-{t['hi']} root {t['root']} vol {t['vol']} pan {t['pan']} "
+                    print(f"  group {i} keys {t['lo']}-{t['hi']} root {t['root']} left {t['left']} right {t['right']} "
                           f"pitch {t['pitch']:#x} ({SPU_RATE * t['pitch'] // 4096} Hz) adsr {t['adsr1']:#06x}/{t['adsr2']:#06x} "
                           f"sample {t['sample']:#x}")
             for i, e in enumerate(b.effects):
                 for j, x in enumerate(e):
-                    print(f"  effect {i}.{j} vol {x['vol']} pan {x['pan']} events {' | '.join(x['events'])}")
+                    print(f"  effect {i}.{j} left {x['left']} right {x['right']} events {' | '.join(x['events'])}")
         if a.wav:
             os.makedirs(a.wav, exist_ok=True)
             seen = set()

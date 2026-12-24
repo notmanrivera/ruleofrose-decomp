@@ -6,6 +6,9 @@ its sound pack). The client is the RX library's `rxSndXVabOpen`
 (`rx/sndformat`, still asm). No public reader existed before this note:
 vgmstream lists XVAB as unsupported.
 
+What the volumes, the tuning and the events mean was read from the disc's
+sound module (`RXSNDDRV.IRX`), which plays them.
+
 Everything below holds on all 36 banks of the US disc (SLUS-21448), checked by
 `tools/xvab.py` (each statement is an assertion there). Field names in
 *italics* are ours, inferred from the values; the rest is structure.
@@ -24,9 +27,9 @@ Little-endian. All offsets are absolute (from the start of the file).
 | 0x00 | 4 | magic `XVAB` |
 | 0x04 | u16 | version, 0x0101 on every bank |
 | 0x06 | u16 | 0 |
-| 0x08 | u32 | header size: the chunks end here and the sample body starts |
+| 0x08 | u32 | header size: the chunks end here |
 | 0x0C | ... | 11 chunks, always in this order, each `tag[4]`, `u32 size`, `size` bytes |
-| header size | ... | the sample body: SPU2-ADPCM, to the end of the file |
+| header size, rounded up to 16 | ... | the sample body: SPU2-ADPCM, to the end of the file |
 
 Chunk order: `HEAD TGIF TGPG TGSP SEIF SEGP SERQ SESQ VELT PANT LFOT`.
 The `TG*` chunks are the instrument side (tones and their samples), the
@@ -38,7 +41,7 @@ end the shared curves.
 | Offset | Field |
 |---|---|
 | +0x00 | *unknown*: 0x100 on every bank |
-| +0x04 | body size (the bytes after the header, rounded down; the file may carry up to 0x7FF more) |
+| +0x04 | body size: exactly the bytes from the rounded-up header to the end of the file |
 | +0x08 | offset of `TGIF`'s data |
 | +0x0C | offset of `SEIF`'s data |
 | +0x10 | offset of `VELT`'s data |
@@ -61,10 +64,10 @@ A tone (36 bytes):
 | +0x04 | u8 | *lowest key* |
 | +0x05 | u8 | *highest key* (≥ the lowest) |
 | +0x06 | u8 | *root key* |
-| +0x07 | u8 | *fine tune* |
+| +0x07 | u8 | *fine tune*, in 1/128 of a semitone, added to the note |
 | +0x08 | u16 | 0 |
-| +0x0A | u8 | *volume* (0x64 typical) |
-| +0x0B | u8 | *pan* (0x64 typical) |
+| +0x0A | s8 | *left volume* (0x64 typical) |
+| +0x0B | s8 | *right volume* (0x64 typical) |
 | +0x0C | u16 | SPU pitch at the root key: 0x1000 = 48,000 Hz; 0x0EB3 = 44,100 Hz on bank 0000 |
 | +0x0E | u16 | 0 |
 | +0x10 | u16, u16 | SPU2 ADSR1 / ADSR2 (e.g. 0x80FF / 0x5FC0) |
@@ -83,17 +86,25 @@ decodes them).
   effects: bank `64xx` has 65 groups, the 65th (index 64) holds its effects,
   so an effect is addressed by (bank number / 100, index).
 - `SEGP`, per group: `u32 count`, then `count` offsets of requests (in `SERQ`).
-- `SERQ`, 8 bytes per effect: `u8` *volume*, `u8` *pan* (0x80 = centre),
-  `u16 0`, `u32` offset of its sequence (in `SESQ`).
+- `SERQ`, 8 bytes per effect: `u8` *left volume*, `u8` *right volume*
+  (0x80 = full), `u16` *flags* (0 on the disc; the low 10 bits are the tempo in
+  ticks per second, 0 meaning 60; 0x1000 / 0x2000 negate the left / right
+  side), `u32` offset of its sequence (in `SESQ`).
 - `SESQ`: the sequences, back to back. A sequence is a list of events, each
-  an opcode and its arguments, ended by a `0x00` byte. Three opcodes occur
-  on the disc, and every sequence parses with these lengths:
+  an opcode, its arguments and a *delta time* (the ticks to wait before the
+  next event), ended by a `0x00` byte. Note ids, tracks and delta times are
+  variable-length numbers (one byte below 0x80). The low 6 bits of the opcode
+  say what to do; bit 0x40 makes it act on every playing effect, not only on
+  its own. The module knows 0 (end), 1 / 2 (loop start / end), 4, 5 and 6;
+  three opcodes occur on the disc:
 
-| Opcode | Length | Arguments (as seen) |
+| Opcode | Length | Arguments |
 |---|---|---|
-| 0x04 | 7 | *lowest key*, *highest key*, *tone group*, *key*, *velocity*, 0: play the tone whose key range holds the key |
-| 0x44 | 7 | as 0x04; follows a 0x04 in the same sequence: *a second layer* |
-| 0x45 | 3 | *key*, 0 |
+| 0x04 | 7 | note on: *note id*, *track*, *tone group*, *key*, *velocity*, *delta time* |
+| 0x44 | 7 | the same, with bit 0x40 |
+| 0x45 | 3 | note off (release) in every effect: *note id*, *delta time* |
+
+(0x06 would be the note off that cuts the sound at once.)
 
 Example (bank 1100, effect 11.0): `04 2F 2F 00 2F 65 00 | 44 2D 2D 00 2D 65 00 | 00`
 plays tone 0x2F and tone 0x2D together.
@@ -111,6 +122,4 @@ plays tone 0x2F and tone 0x2D together.
 - The 12 *unknown* bytes at the end of a tone, `HEAD`'s first word and
   `TGPG`'s two constant bytes: they will read off once `rx/sndformat`
   (`rxSndXVabOpen`) and the voice code that uses the tones are decompiled.
-- What 0x44 and 0x45 do exactly (a layer, a key-off?) needs the sequencer
-  code; the lengths are certain, the meanings are not.
 - `G000_TBL.BIN` (next to the banks) is not covered here.
