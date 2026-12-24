@@ -50,14 +50,6 @@ extern "C" void func_0014827C(HfmOutRide *self);
 extern "C" void func_00148304(HfmOutRide *self);
 extern "C" void func_0014837C(HfmOutRide *self);
 
-struct HfmCmdArg {
-    int m_unk00;
-    int m_arg1;
-    int m_arg2;
-    int m_arg3;
-    int m_arg4;
-};
-
 struct HfmOutWalk : EmyOut {
     int m_stepTimer;                    // +0x38: frames in the current step, cleared by setStep
 
@@ -375,17 +367,12 @@ extern "C" int func_00144AA8(void)
     return 0;
 }
 
-// NON_MATCHING: 6 edits: cse follows its path of 10 jumps as far as case 0x676D6E72 and reuses scene; one more jump before the switch gives the game's code
-// behind ten jumps: the compiler followed one jump more before the switch, now gone (an "if" there gives it).
-#ifdef NON_MATCHING
-struct HfmCmdArg;
 extern "C" short func_001034E4(int);
 #include "mag/maglifebwn.h"  // func_0012A758, func_0012A808, func_0012A89C
 extern "C" void func_0012AA70(MagLifeBwnCtrl *, const float *);
 extern "C" void func_0012AAC0(MagLifeBwnCtrl *, float);
 extern "C" void func_0012AAE8(MagLifeBwnCtrl *, float);
 extern "C" int func_0012AB10(MagLifeBwnCtrl *);
-extern "C" int func_00144820(HfmCmdArg *);
 extern "C" void func_00215BB4(float *);
 static inline int menuRet(MagScene *s) { return s->m_menu_ret; }
 extern "C" int func_00144AE0(HfmCmdArg *arg0)
@@ -393,7 +380,7 @@ extern "C" int func_00144AE0(HfmCmdArg *arg0)
     MagScene *scene = &D_006FBD80;
     MagLifeBwnCtrl *ctrl = scene->getBwnCtrl();
 
-    switch ((unsigned int)arg0->m_unk00) {
+    switch ((unsigned int)arg0->m_cmd) {
     case 0:
     case 1:
     case 2:
@@ -496,10 +483,16 @@ extern "C" int func_00144AE0(HfmCmdArg *arg0)
         return func_00144820(arg0);
     case 0x696C7473:
         return func_0014499C(arg0);
+    // The one-pass loops (a macro, probably) matter: see the loop notes in
+    // docs/EE_GCC_TECHNIQUES.md.
     case 0x77687469:
-        return func_00144924(arg0);
+        do {
+            return func_00144924(arg0);
+        } while (0);
     case 0x7768746F:
-        return func_00144960(arg0);
+        do {
+            return func_00144960(arg0);
+        } while (0);
     case 0x676D6E72:
         return menuRet(&D_006FBD80);
     case 0x61646C74:
@@ -519,9 +512,6 @@ extern "C" int func_00144AE0(HfmCmdArg *arg0)
     }
     return 0;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/unk/HfmMain", func_00144AE0);
-#endif
 
 extern "C" void func_00145020(HfmMain *self) {
     register int c7 PS2_REG("$3") = 7;

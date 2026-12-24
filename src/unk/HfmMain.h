@@ -31,4 +31,18 @@ struct HfmMain : EmyMain {
 };
 STATIC_ASSERT(sizeof(HfmMain) == 0x240, HfmMain_size);
 
+// A script command that sysnowloading does not know: its number (small, or
+// four characters such as 'gmnr') and arguments.
+// Size: 0x18 bytes
+struct HfmCmdArg {
+    int m_cmd;                          // +0x00
+    int m_arg1;                         // +0x04
+    int m_arg2;                         // +0x08
+    int m_arg3;                         // +0x0C
+    int m_arg4;                         // +0x10
+    int m_arg5;                         // +0x14
+};
+
+extern "C" int func_00144AE0(HfmCmdArg *theCmd);
+
 #endif

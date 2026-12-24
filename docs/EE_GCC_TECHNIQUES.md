@@ -731,6 +731,14 @@ found keeps both apart. `tools/la_force.py` shows it is not a refused address.
 - **Two registers swapped between two variables**: allocation order follows
   the number of uses. Assign in every arm instead of once after them.
 
+- **One `case` recomputes what cse knows in its siblings** (a copy of an
+  argument still in `$a0`, a global's address already in a saved register):
+  cse follows a jump only to a label right after a barrier. A loop note in
+  between stops it, so the *previous* case ends in a loop: `do { return
+  f(x); } while (0);`, a macro (func_00144AE0, both cases at once).
+- **A long run of constant stores**: which constants sit in the saved
+  registers gives the order of the source's blocks (func_00187788).
+
 Sweeps: when the statement order is already the structure's order, moving
 statements does not help (913 orders of func_001670DC, none closer).
 

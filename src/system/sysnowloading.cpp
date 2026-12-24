@@ -1,4 +1,5 @@
 #include "sysnowloading.h"
+#include "unk/HfmMain.h"
 #include "sdk/vu0copy.h"
 #include "include_asm.h"
 #include "bed/bedmemory.h"
@@ -37,7 +38,6 @@ struct SnVec3 {
 extern "C" int func_00131608(MagScene *);
 extern "C" void func_001333C0(MagScene *, int, float);
 extern "C" void func_0013D240(MagScene *, float);
-extern "C" int func_00144AE0(int *);
 extern "C" void func_00162AFC(EmyManager *, int, int);
 extern "C" int func_00163B20(EmyManager *, int);
 extern "C" int func_00163B80(EmyManager *, int);
@@ -2161,14 +2161,14 @@ extern "C" int func_00209270(int arg0, int arg1, int arg2, int arg3, int arg4, i
     case 101:
         return D_007A3294;
     default: {
-        int args[6];
-        args[0] = arg0;
-        args[1] = arg1;
-        args[2] = arg2;
-        args[3] = arg3;
-        args[4] = arg4;
-        args[5] = arg5;
-        return func_00144AE0(args);
+        HfmCmdArg cmd;
+        cmd.m_cmd = arg0;
+        cmd.m_arg1 = arg1;
+        cmd.m_arg2 = arg2;
+        cmd.m_arg3 = arg3;
+        cmd.m_arg4 = arg4;
+        cmd.m_arg5 = arg5;
+        return func_00144AE0(&cmd);
     }
     }
 }
