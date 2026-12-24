@@ -3007,8 +3007,6 @@ extern "C" int func_00209D44()
 }
 
 
-// NON_MATCHING: 10/391 differ, 10 edits (only $f8/$f9 of the box's centre swapped)
-#ifdef NON_MATCHING
 struct GamColliQuad;
 extern "C" int func_001D1D5C(GamMan *, unsigned int, int, void *);
 extern "C" void func_001D1E88(GamMan *, unsigned int, float);
@@ -3159,28 +3157,18 @@ extern "C" int func_00209D4C(unsigned int theCmd, int theArg, int theArg2, int t
         col->m_count = 4;
         col->m_size = (box.m_width + box.m_height + box.m_depth) / 3.0f;
         func_001D1D5C(&D_007812C0, theOid, 0x18, col);
-        float half = 0.5f;
         float c = cosf(box.m_angle);
-        float w = box.m_width;
+        float w = box.m_width / 2;
         float s = sinf(box.m_angle);
-        w *= half;
-        float d = box.m_depth * half;
-        float cnw = c * -w;
-        float cw = c * w;
-        float cd = c * d;
-        float sd = s * d;
-        float snd = s * -d;
-        float nsw = -s * w;
-        float cnd = c * -d;
-        float sw = s * w;
-        pts[0][0] = cnw + snd + box.m_x;
-        pts[0][1] = sw + cnd + box.m_z;
-        pts[1][0] = cw + snd + box.m_x;
-        pts[1][1] = nsw + cnd + box.m_z;
-        pts[3][0] = cnw + sd + box.m_x;
-        pts[3][1] = sw + cd + box.m_z;
-        pts[2][0] = cw + sd + box.m_x;
-        pts[2][1] = nsw + cd + box.m_z;
+        float d = box.m_depth / 2;
+        pts[0][0] = c * -w + s * -d + box.m_x;
+        pts[0][1] = -s * -w + c * -d + box.m_z;
+        pts[1][0] = c * w + s * -d + box.m_x;
+        pts[1][1] = -s * w + c * -d + box.m_z;
+        pts[3][0] = c * -w + s * d + box.m_x;
+        pts[3][1] = -s * -w + c * d + box.m_z;
+        pts[2][0] = c * w + s * d + box.m_x;
+        pts[2][1] = -s * w + c * d + box.m_z;
         func_001D1D5C(&D_007812C0, theOid, 0x1003, pts);
         func_001CFBE4(&D_007812C0, theOid, &box.m_x);
         func_001D5BC8(&D_007812C0, 0, theOid);
@@ -3201,9 +3189,6 @@ extern "C" int func_00209D4C(unsigned int theCmd, int theArg, int theArg2, int t
     }
     return 0;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/system/sysnowloading", func_00209D4C);
-#endif
 
 extern "C" void func_001D1A5C(GamMan *, unsigned int, unsigned int, const char *);
 extern "C" int func_001D217C(GamMan *, unsigned int, int);

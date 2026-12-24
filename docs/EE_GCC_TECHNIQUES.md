@@ -819,6 +819,11 @@ statements does not help (913 orders of func_001670DC, none closer).
   copies of the tail are cross-jumped afterwards, so the final code hides
   which arm owned the return. Try moving the shared `case N: return 1;` to
   the other arms, one at a time.
+- **A box turned round its centre** (`func_00209D4C`): two swapped registers
+  went away by writing each corner in one statement
+  (`pts[1][0] = c * w + s * -d + x`) instead of naming every product, with
+  `/ 2` for the halves and the corners in the order 0, 1, 3, 2. Names given
+  to subexpressions are the draft's, not the source's: remove them first.
 - **Registers rotated inside one block** (`func_001D091C`, still open):
   local-alloc's priority is floor(log2(refs)) * refs / length. The `.lreg`
   dump gives refs and length per register, so the lengths the game needs can
