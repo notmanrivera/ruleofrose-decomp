@@ -239,13 +239,18 @@ void guest_vtables_install()
 // getters, a task's states). GCC 2's are {short delta, short index, function},
 // with index -1 for a function that is not virtual; the PC compiler's, also 8
 // bytes, are {function, delta}. All the ELF has are of that kind, with delta 0.
+// Only the address of a function counts: the motion tables (D_002961E0) have
+// shorts that read as 0xFFFF0000 0x00210000, "no motion" and "next state 33",
+// and with those moved Jennifer never got up from a fall.
 void guest_member_pointers_install()
 {
     const uint32_t data = 0x00295F00, end = 0x00307FFC;     // the second segment's bytes
     int n = 0;
     for (uint32_t at = data; at + 8 <= end; at += 4) {
         uint32_t *p = (uint32_t *)(uintptr_t)at;
-        if (p[0] == 0xFFFF0000 && p[1] >= GUEST_BASE && p[1] < kGuestCodeEnd && p[1] % 4 == 0) {
+        uint32_t into = 0;
+        if (p[0] == 0xFFFF0000 && p[1] >= GUEST_BASE && p[1] < kGuestCodeEnd && p[1] % 4 == 0 &&
+            guest_symbol(p[1], &into) && into == 0) {
             p[0] = p[1];
             p[1] = 0;
             n++;
