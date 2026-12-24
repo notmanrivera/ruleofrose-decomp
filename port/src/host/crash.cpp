@@ -171,7 +171,7 @@ void watchdog_start()
             std::this_thread::sleep_for(std::chrono::milliseconds(100));
             long v = g_vsyncs;
             auto now = std::chrono::steady_clock::now();
-            if (v != last) {
+            if (v != last || g_paused) {
                 last = v;
                 since = now;
                 continue;

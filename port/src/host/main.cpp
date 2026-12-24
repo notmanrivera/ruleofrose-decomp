@@ -62,7 +62,8 @@ static const char kUsage[] =
     "                      up down left right start select cross circle square\n"
     "                      triangle l1 l2 r1 r2 (for tests). N-M:BUTTON holds it from N\n"
     "                      to M; N-M/P:BUTTON presses it every P vsyncs. @FILE reads\n"
-    "                      the list from a file, separated by commas or lines\n"
+    "                      the list from a file, separated by commas or lines; at N:more\n"
+    "                      the game stops until the file has more items\n"
     "  --stop-at-first-stub  exit at the first call of a function without a body\n"
     "  --quiet-stubs       no line per first call (the summary at exit stays)\n"
     "  --assert-abort      exit at the first failed ASSERT (default: log and go on)\n"
@@ -73,7 +74,9 @@ static const char kUsage[] =
 // "900:start,1000-1200:up": see --press.
 static void parse_presses(std::string list)
 {
+    g_opt.presses.clear();
     if (list[0] == '@') {
+        g_opt.press_file = list;
         FILE *f = fopen(list.c_str() + 1, "r");
         if (!f) {
             g_arg_error = "--press: cannot read " + list.substr(1);
@@ -88,7 +91,7 @@ static void parse_presses(std::string list)
         {"select", 0x0001}, {"start", 0x0008}, {"up", 0x0010}, {"right", 0x0020},
         {"down", 0x0040}, {"left", 0x0080}, {"l2", 0x0100}, {"r2", 0x0200},
         {"l1", 0x0400}, {"r1", 0x0800}, {"triangle", 0x1000}, {"circle", 0x2000},
-        {"cross", 0x4000}, {"square", 0x8000},
+        {"cross", 0x4000}, {"square", 0x8000}, {"more", PRESS_MORE},
     };
     for (size_t at = 0; at < list.size();) {
         size_t end = std::min(list.find(',', at), list.size());
@@ -115,6 +118,15 @@ static void parse_presses(std::string list)
             g_arg_error = "--press: bad item " + item;
         g_opt.presses.push_back(p);
     }
+}
+
+bool read_press_file()
+{
+    if (g_opt.press_file.empty())
+        return false;
+    const size_t had = g_opt.presses.size();
+    parse_presses(std::string(g_opt.press_file));
+    return g_opt.presses.size() > had;
 }
 
 static void parse_args(int argc, char **argv)

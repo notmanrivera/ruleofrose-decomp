@@ -11,6 +11,8 @@
 
 namespace ror {
 
+const unsigned PRESS_MORE = 0x10000;    // --press N:more
+
 struct Options {
     std::string elf;            // --elf: the game's SLUS_214.48
     std::string iso;            // --iso: the disc image
@@ -31,6 +33,7 @@ struct Options {
         unsigned bit;
     };
     std::vector<Press> presses;
+    std::string press_file;     // its @FILE
     bool stop_at_stub = false;  // --stop-at-first-stub
     bool quiet_stubs = false;   // --quiet-stubs: no line per first call
     bool assert_abort = false;  // --assert-abort: stop at the first failed ASSERT
@@ -88,6 +91,8 @@ int vfs_close(int fd);
 // Video and input (SDL3).
 bool video_init(std::string &err);
 void video_frame(const char *who);   // a vsync: pump events, present, pace 60 Hz
+bool read_press_file();             // again; false if it has nothing new
+extern volatile bool g_paused;       // at --press N:more
 uint16_t pad_buttons();              // PS2 order, 1 = pressed
 void sound_init();                  // sound (sdk/rxsnd.cpp): opens the sound card and --wav
 void sound_work();                   // mixes one vsync

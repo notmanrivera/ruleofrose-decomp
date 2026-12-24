@@ -207,6 +207,24 @@ static void screenshot(const GsPicture &p)
     }
 }
 
+volatile bool g_paused;
+
+// At an N:more of the --press file: someone looks at the picture and writes
+// what to press next.
+static void wait_for_more()
+{
+    for (const auto &p : g_opt.presses)
+        if (p.from == g_vsyncs && p.bit == PRESS_MORE) {
+            g_paused = true;
+            break;
+        }
+    while (g_paused) {
+        SDL_Delay(100);
+        if (read_press_file())
+            g_paused = false;
+    }
+}
+
 void video_frame(const char *who)
 {
     g_vsyncs = g_vsyncs + 1;
@@ -255,7 +273,9 @@ void video_frame(const char *who)
         g_sticks[2] = axis(SDL_GAMEPAD_AXIS_LEFTX);
         g_sticks[3] = axis(SDL_GAMEPAD_AXIS_LEFTY);
     }
-    const bool shot = !g_opt.shots.empty() && g_vsyncs % g_opt.shot_every == 0;
+    bool shot = !g_opt.shots.empty() && g_vsyncs % g_opt.shot_every == 0;
+    for (const auto &p : g_opt.presses)
+        shot |= p.bit == PRESS_MORE && p.from == g_vsyncs && !g_opt.shots.empty();
     if (shot) {
         GsPicture now;
         if (shown(now))
@@ -284,6 +304,7 @@ void video_frame(const char *who)
         g_next_frame_ns = now;   // far behind (a breakpoint, a slow stub): do not run fast
     if (g_opt.frames >= 0 && g_vsyncs >= g_opt.frames)
         finish(EXIT_FRAMES, "--frames reached");
+    wait_for_more();
 }
 
 uint16_t pad_buttons()
@@ -291,7 +312,7 @@ uint16_t pad_buttons()
     uint16_t bits = g_buttons | gamepad_bits();
     for (const auto &p : g_opt.presses)
         if (g_vsyncs >= p.from && g_vsyncs < p.to && (!p.every || (g_vsyncs - p.from) % p.every < 6))
-            bits |= p.bit;
+            bits |= (uint16_t)p.bit;
     return bits;
 }
 
