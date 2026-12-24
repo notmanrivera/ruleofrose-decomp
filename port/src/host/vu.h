@@ -55,15 +55,15 @@ private:
     } m_out;
     // Results that become visible some cycles later.
     struct Flags {
-        uint64_t at;
+        uint32_t at;
         uint32_t mac, status, clip;
     } m_flags[8];
-    unsigned m_flag_pos;
-    uint64_t m_cycle, m_vf_ready[32], m_q_ready, m_p_ready;
+    unsigned m_flag_pos, m_flag_seen;   // the next to fill, the next to become visible
+    uint32_t m_cycle, m_vf_ready[32], m_q_ready, m_p_ready;
     VuReg m_q_next, m_p_next;
     int m_vi_old_reg;       // integer register the last instruction wrote...
     uint16_t m_vi_old;      // ...and its value before
-    uint64_t m_vi_old_at;
+    uint32_t m_vi_old_at;
     bool m_micro;
     int32_t m_branch;       // where the instruction run() is at goes, -1: nowhere
 
@@ -80,6 +80,13 @@ private:
     void set_q(float v, int cycles);
     void set_p(float v, int cycles);
     void tick();
+    void tick_q()
+    {
+        if (m_q_ready && m_q_ready <= m_cycle) {
+            q = m_q_next;
+            m_q_ready = 0;
+        }
+    }
     void start_run();
 };
 

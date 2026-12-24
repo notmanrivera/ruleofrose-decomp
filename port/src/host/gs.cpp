@@ -1476,6 +1476,36 @@ static void put_pixel(uint32_t v)
     }
 }
 
+// The formats most textures come in, a row at a time.
+template <int PSM> static void put_rows(const uint8_t *data, uint32_t n)    // n pixels
+{
+    const uint32_t bp = field(g.bitbltbuf, 32, 14), bw = field(g.bitbltbuf, 48, 6);
+    const uint32_t x0 = field(g.trxpos, 32, 11), y0 = field(g.trxpos, 48, 11);
+    const uint32_t w = field(g.trxreg, 0, 12), h = field(g.trxreg, 32, 12);
+    const int across = PSM == PSMCT32 ? 6 : 7, down = PSM == PSMCT32 ? 5 : PSM == PSMT8 ? 6 : 7;   // a page
+    uint8_t *byte = (uint8_t *)g_mem;
+    for (uint32_t i = 0; i < n && g.ty < h;) {
+        const uint32_t y = (y0 + g.ty) & 2047, end = i + std::min(n - i, std::max(w, g.tx + 1) - g.tx);
+        const uint32_t row = bp + (y >> down) * (PSM == PSMCT32 ? bw : bw >> 1) * 32;
+        const uint16_t *at = PSM == PSMCT32 ? g_page32[y & 31] : PSM == PSMT8 ? g_page8[y & 63] : g_page4[y & 127];
+        for (uint32_t x = x0 + g.tx; i < end; i++, x++, g.tx++) {
+            const uint32_t page = row + ((x & 2047) >> across) * 32, k = at[x & ((1u << across) - 1)];
+            if (PSM == PSMCT32) {
+                memcpy(&g_mem[(page * 64 + k) & (kWords - 1)], data + 4 * i, 4);
+            } else if (PSM == PSMT8) {
+                byte[(page * 256 + k) & (4 * kWords - 1)] = data[i];
+            } else {
+                const uint32_t a = (page * 512 + k) & (8 * kWords - 1), v = data[i >> 1] >> 4 * (i & 1) & 15;
+                byte[a >> 1] = (uint8_t)(a & 1 ? (byte[a >> 1] & 0x0F) | v << 4 : (byte[a >> 1] & 0xF0) | v);
+            }
+        }
+        if (g.tx >= w) {
+            g.tx = 0;
+            g.ty++;
+        }
+    }
+}
+
 void gs_image(const uint64_t *data, uint32_t count)
 {
     if (!g.transfer)
@@ -1497,6 +1527,11 @@ void gs_image(const uint64_t *data, uint32_t count)
             }
         }
         return;
+    }
+    switch (field(g.bitbltbuf, 56, 6)) {
+    case PSMCT32: put_rows<PSMCT32>((const uint8_t *)data, count * 2); return;
+    case PSMT8: put_rows<PSMT8>((const uint8_t *)data, count * 8); return;
+    case PSMT4: put_rows<PSMT4>((const uint8_t *)data, count * 16); return;
     }
     const uint64_t mask = (1ull << bits) - 1;
     for (uint32_t i = 0; i < count; i++)

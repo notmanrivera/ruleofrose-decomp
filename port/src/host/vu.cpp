@@ -59,7 +59,7 @@ void Vu::reset()
     m_cycle = 16;
     memset(m_vf_ready, 0, sizeof m_vf_ready);
     memset(m_flags, 0, sizeof m_flags);
-    m_flag_pos = 0;
+    m_flag_pos = m_flag_seen = 0;
     m_q_ready = m_p_ready = 0;
     m_vi_old_reg = -1;
     m_out.reg = -1;
@@ -133,18 +133,15 @@ uint16_t Vu::branch_vi(int reg) const
 // Moves the pipelines to the current cycle.
 void Vu::tick()
 {
-    for (unsigned k = m_flag_pos > 8 ? m_flag_pos - 8 : 0; k < m_flag_pos; k++) {
-        const Flags &f = m_flags[k % 8];
-        if (f.at && f.at <= m_cycle) {
-            mac = f.mac;
-            status = f.status;
-            clip = f.clip;
-        }
+    if (m_flag_pos - m_flag_seen > 8)
+        m_flag_seen = m_flag_pos - 8;
+    for (; m_flag_seen != m_flag_pos && m_flags[m_flag_seen % 8].at <= m_cycle; m_flag_seen++) {
+        const Flags &f = m_flags[m_flag_seen % 8];
+        mac = f.mac;
+        status = f.status;
+        clip = f.clip;
     }
-    if (m_q_ready && m_q_ready <= m_cycle) {
-        q = m_q_next;
-        m_q_ready = 0;
-    }
+    tick_q();
     if (m_p_ready && m_p_ready <= m_cycle) {
         p = m_p_next;
         m_p_ready = 0;
@@ -185,7 +182,7 @@ void Vu::set_p(float v, int cycles)
 // Q and P, which the programs read with waits of their own.
 void Vu::wait_vf(uint32_t up, uint32_t low, bool has_low)
 {
-    uint64_t at = m_cycle;
+    uint32_t at = m_cycle;
     int f = up & 0x3F;
     bool nop = f >= 0x3C && (special2(up) == 0x2F || special2(up) == 0x30);
     if (!nop) {
@@ -553,7 +550,7 @@ void Vu::start_run()
     m_vi_old_reg = -1;
     for (Flags &f : m_flags)
         f = {0, mac, status, clip};
-    m_flag_pos = 8;
+    m_flag_pos = m_flag_seen = 8;
 }
 
 #ifdef ROR_VU_CHECK
@@ -666,7 +663,7 @@ struct VuFast {
         const __m128 a = load(v.vf[o.fs]);
         __m128 b, r;
         if (SOURCE == Q)
-            v.tick();
+            v.tick_q();
         switch (SOURCE) {
         case ELEMENT: b = _mm_set1_ps(v.vf[o.ft].f[o.bc]); break;
         case Q: b = _mm_set1_ps(v.q.f[0]); break;
