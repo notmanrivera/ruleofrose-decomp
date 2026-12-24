@@ -22,7 +22,7 @@ options:
   find_file_boundaries: False
   generate_asm_macros_files: False  # include/ is ours (tools/configure.py)
   make_full_disasm_for_code: True  # asm/<file>.s of decompiled files too, for split_files.py
-  create_c_files: True  # only for --new files
+  create_c_files: False  # only for --new files
   generated_c_preamble: "#include \"ror.h\"\n#include \"include_asm.h\""
   o_as_suffix: True
   symbol_addrs_path:
@@ -2492,7 +2492,7 @@ segments:
       - { type: bss, vram: 0x00308580, name: mag/magsystem } # .bss
       - { type: bss, vram: 0x0030FFF0, name: mag/maglifepcmove } # .bss
       - { type: bss, vram: 0x006646F0, name: mag/magscenerender } # .bss
-      - { type: bss, vram: 0x00668980, name: snd/sndman } # .bss
+      - { type: .bss, vram: 0x00668980, name: snd/sndman } # .bss
       - { type: bss, vram: 0x006E9180, name: snd/rxmpeg } # .bss
       - { type: bss, vram: 0x006E92D0, name: msg/msgman } # .bss
       - { type: bss, vram: 0x006E93D4, name: unk/0018BD94 } # .bss
