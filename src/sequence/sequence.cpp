@@ -763,7 +763,7 @@ extern "C" void func_0020E664(ScrMan *arg0)
 #include "sdk/string.h"
 extern char *D_007B4910;
 extern char *D_007B4914;
-extern ScrBlock80 D_007B4920[];
+extern ScrVmRegs D_007B4920[];
 extern int D_007B4D20;
 extern int D_007B4D30;
 extern ScrBlock780 *D_002D9E08[];

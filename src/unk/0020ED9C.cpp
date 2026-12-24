@@ -8,7 +8,7 @@
 extern const char D_00301710[];
 extern ScrBlock80 D_002D9C08[];
 extern ScrSlotTable D_007B4850[];
-extern ScrBlock80 D_007B4920[];
+extern ScrVmRegs D_007B4920[];
 extern int (*D_002D90F8[])(int, int, int, int, int, int);
 extern int D_002D9950;
 extern int (*D_002D9958[64])(unsigned, unsigned, unsigned, unsigned);
@@ -2004,33 +2004,23 @@ extern "C" int func_00214AC4(void)
 {
     int i;
     for (i = 0; i < 8; i++) {
-        if (*(unsigned int *)D_007B4920[i].b == 0xCCCCCCCCU) {
+        if (D_007B4920[i].m_r[0] == 0xCCCCCCCC) {
             break;
         }
     }
-    D_007B4920[i] = *(ScrBlock80 *)&D_007B4700;
+    *(ScrBlock80 *)&D_007B4920[i] = *(ScrBlock80 *)&D_007B4700;
     return i;
 }
 
-// NON_MATCHING: 18/18 differ, 2 relocs differ (size 0x48, game 0x58), 20 edits
-#ifdef NON_MATCHING
+// Restores $4..$7 from the slot's saved $6..$9 and frees the slot.
 extern "C" void func_00214BCC(int arg0)
 {
-    register ScrVmRegs *p0 PS2_REG("$3") = reinterpret_cast<ScrVmRegs *>(
-        arg0 * sizeof(ScrVmRegs) + reinterpret_cast<unsigned int>(D_007B4920));
-    register ScrVmRegs *p1 PS2_REG("$6") = p0;
-    register ScrVmRegs *p2 PS2_REG("$7") = p1;
-    register ScrVmRegs *p3 PS2_REG("$8") = p2;
-    register ScrVmRegs *p4 PS2_REG("$4") = p3;
-    D_007B4700.m_r[4] = p0->m_r[6];
-    D_007B4700.m_r[5] = p1->m_r[7];
-    D_007B4700.m_r[6] = p2->m_r[8];
-    D_007B4700.m_r[7] = p3->m_r[9];
-    p4->m_r[0] = 0xCCCCCCCC;
+    D_007B4700.m_r[4] = D_007B4920[arg0].m_r[6];
+    D_007B4700.m_r[5] = D_007B4920[arg0].m_r[7];
+    D_007B4700.m_r[6] = D_007B4920[arg0].m_r[8];
+    D_007B4700.m_r[7] = D_007B4920[arg0].m_r[9];
+    D_007B4920[arg0].m_r[0] = 0xCCCCCCCC;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/unk/0020ED9C", func_00214BCC);
-#endif
 
 extern "C" int func_00214C24(int pcInt)
 {

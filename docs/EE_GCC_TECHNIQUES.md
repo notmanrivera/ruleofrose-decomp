@@ -764,6 +764,13 @@ found keeps both apart. `tools/la_force.py` shows it is not a refused address.
   func_0017FAC4 (all orders of its declarations x an empty run-once statement
   at each place x the `if` test in a variable) took 100 s and 165 matched.
   The game's: the test in a `bool` before the barrier, the low mask after it.
+- **A pointer copied in a chain, each access through the previous copy**
+  (`daddu $6,$3; lw 0x18($3); daddu $7,$6; lw 0x1C($6); ...`, func_00214BCC):
+  no pointer in the source. The index is written in full at every access,
+  `table[i].m_r[6]`, `table[i].m_r[7]`, on a table declared with its real element
+  type. A cast of the table (`((T *)table)[i]`) folds the field's offset into the
+  base instead (`table+0x18`). Find the idiom's other uses by scanning the
+  binary for it: three solved functions had it and showed the source form.
 - **sched1 breaks ties by register weight, then by order.** An insn that
   kills a register goes before one that does not; two swapped insns often
   mean that the operand is still needed later in the original.
