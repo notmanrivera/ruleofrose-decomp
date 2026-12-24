@@ -93,7 +93,10 @@ list(LENGTH ROR_GAME_SOURCES ROR_GAME_COUNT)
 add_library(ror_game OBJECT ${ROR_GAME_SOURCES})
 target_include_directories(ror_game PRIVATE ${ROR_ROOT}/src ${ROR_ROOT}/include)
 target_compile_definitions(ror_game PRIVATE TARGET_PC NON_MATCHING AVOID_UB)
+# Aligned functions: a pointer to member with bit 0 set is a virtual one on x86,
+# and the game takes such pointers to functions its sources define as extern "C".
 target_compile_options(ror_game PRIVATE
+    -falign-functions=16
     $<$<COMPILE_LANGUAGE:CXX>:-std=gnu++98>
     -fno-exceptions -fno-strict-aliasing -fno-stack-protector ${ROR_NO_PIE}
     -ffunction-sections -fdata-sections -w
