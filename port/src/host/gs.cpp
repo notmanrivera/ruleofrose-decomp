@@ -1,11 +1,17 @@
 // The Graphics Synthesizer (see gs.h). Written from the GS's documented
 // registers and memory layout; it favours being right over being fast.
+// Primitives are queued and drawn by several threads, each with its own rows
+// (see "the queue"); the order in which a pixel is drawn never changes.
 #include "gs.h"
 
 #include <math.h>
+#include <smmintrin.h>
 #include <string.h>
 
 #include <algorithm>
+#include <condition_variable>
+#include <mutex>
+#include <thread>
 
 namespace ror {
 
@@ -24,6 +30,11 @@ alignas(16) static uint32_t g_mem[kWords];
 static uint8_t g_block32[4][8], g_block16[8][4], g_block16s[8][4];
 static uint8_t g_col32[8][8], g_col16[8][16], g_col8[16][16];
 static uint16_t g_col4[16][32];
+// The two together, for the drawing loops: a pixel's place in its page.
+// A row of a page is `tab[x & 63]` (127 for 8 and 4 bits).
+static uint16_t g_page32[32][64], g_pagez32[32][64];
+static uint16_t g_page16[64][64], g_page16s[64][64], g_pagez16[64][64], g_pagez16s[64][64];
+static uint16_t g_page8[64][128], g_page4[128][128];
 
 static uint32_t spread(uint32_t v, const int *bits, int n)
 {
@@ -70,6 +81,24 @@ static void build_tables()
             uint32_t v = (row & 1) << 4 | (row >> 1);
             v |= (xx & 1) << 3 | (xx >> 1 & 1) << 5 | (xx >> 2 & 1) << 6 | (xx >> 3 & 1) << 1 | (xx >> 4 & 1) << 2;
             g_col4[y][x] = (uint16_t)(v | (y >> 2) << 7);
+        }
+    for (uint32_t y = 0; y < 128; y++)
+        for (uint32_t x = 0; x < 128; x++) {
+            g_page4[y][x] = (uint16_t)(g_block16[y >> 4][x >> 5] * 512 + g_col4[y & 15][x & 31]);
+            if (y < 64)
+                g_page8[y][x] = (uint16_t)(g_block32[y >> 4][x >> 4] * 256 + g_col8[y & 15][x & 15]);
+            if (y < 64 && x < 64) {
+                const int col = g_col16[y & 7][x & 15], b = g_block16[y >> 3][x >> 4], bs = g_block16s[y >> 3][x >> 4];
+                g_page16[y][x] = (uint16_t)(b * 128 + col);
+                g_page16s[y][x] = (uint16_t)(bs * 128 + col);
+                g_pagez16[y][x] = (uint16_t)((b ^ 24) * 128 + col);
+                g_pagez16s[y][x] = (uint16_t)((bs ^ 24) * 128 + col);
+            }
+            if (y < 32 && x < 64) {
+                const int col = g_col32[y & 7][x & 7], b = g_block32[y >> 3][x >> 3];
+                g_page32[y][x] = (uint16_t)(b * 64 + col);
+                g_pagez32[y][x] = (uint16_t)((b ^ 24) * 64 + col);
+            }
         }
 }
 
@@ -194,21 +223,55 @@ static struct {
     bool transfer;
 } g;
 static uint16_t g_clut[512];
+static bool g_clut_changed = true, g_state_changed = true;
 static uint64_t g_drawn;
+
+// Memory in 256-byte blocks, [lo, hi). A range past the end wraps around: it
+// then counts as all of memory.
+struct Range {
+    uint32_t lo, hi;
+};
+static Range range(uint32_t lo, uint32_t size)
+{
+    return lo + size > 16384 ? Range{0, 16384} : Range{lo, lo + size};
+}
+static bool overlap(Range a, Range b) { return a.lo < b.hi && b.lo < a.hi; }
+// A picture of `h` rows at bp (whole pages: what a row touches in them).
+static Range picture_range(int psm, uint32_t bp, uint32_t bw, uint32_t h);
+static void sync();                 // draws all that waits
+static void sync_for_read(Range r);
+static void sync_for_write(Range r);
 
 void gs_reset()
 {
+    sync();
     build_tables();
     memset(&g, 0, sizeof g);
     g.prmodecont = 1;
     g.q = 1.0f;
 }
 
-uint64_t gs_pixels_drawn() { return g_drawn; }
+uint64_t gs_pixels_drawn()
+{
+    sync();
+    return g_drawn;
+}
 void gs_set_q(float q) { g.q = q; }
 float gs_q() { return g.q; }
 
 // ------------------------------------------------------------ palettes
+
+static Range picture_range(int psm, uint32_t bp, uint32_t bw, uint32_t h)
+{
+    const int bits = bits_of(psm);
+    if (bits == 4 && psm == PSMT4)
+        return range(bp, ((h + 127) / 128) * std::max(1u, bw >> 1) * 32);
+    if (psm == PSMT8)
+        return range(bp, ((h + 63) / 64) * std::max(1u, bw >> 1) * 32);
+    if (bits == 16)
+        return range(bp, ((h + 63) / 64) * std::max(1u, bw) * 32);
+    return range(bp, ((h + 31) / 32) * std::max(1u, bw) * 32);
+}
 
 static void load_clut(uint64_t tex0)
 {
@@ -226,6 +289,8 @@ static void load_clut(uint64_t tex0)
     }
     const int cpsm = field(tex0, 51, 4), n = bits_of(psm) == 8 ? 256 : 16;
     const uint32_t csa = field(tex0, 56, 5) * 16;
+    sync_for_read(field(tex0, 55, 1) ? Range{0, 16384} : range(cbp, 32));
+    g_clut_changed = true;
     for (int i = 0; i < n; i++) {
         uint32_t c;
         if (field(tex0, 55, 1)) {           // CSM2: a row anywhere
@@ -257,6 +322,7 @@ struct Texture {
     float k;
     uint32_t ta0, ta1;
     bool aem;
+    const uint32_t *palette;    // 256 colours, ready to use
 };
 
 static uint32_t expand16(const Texture &t, uint32_t c)
@@ -274,14 +340,23 @@ static uint32_t texel(const Texture &t, int level, int u, int v)
     case PSMCT32: case PSMZ32: return c;
     case PSMCT24: case PSMZ24: return expand24(t, c);
     case PSMT8: case PSMT8H: case PSMT4: case PSMT4HL: case PSMT4HH:
-        if (t.cpsm < 2) {
-            uint32_t i = (t.csa + c) & 255;
-            uint32_t p = g_clut[i] | (uint32_t)g_clut[256 + i] << 16;
-            return t.cpsm ? expand24(t, p & 0xFFFFFF) : p;
-        }
-        return expand16(t, g_clut[(t.csa + c) & 511]);
+        return t.palette[c];
     }
     return expand16(t, c);
+}
+
+// The palette `t` uses, from the palette memory as it is now.
+static void expand_palette(const Texture &t, uint32_t *out)
+{
+    for (uint32_t c = 0; c < 256; c++) {
+        if (t.cpsm < 2) {
+            const uint32_t i = (t.csa + c) & 255;
+            const uint32_t p = g_clut[i] | (uint32_t)g_clut[256 + i] << 16;
+            out[c] = t.cpsm ? expand24(t, p & 0xFFFFFF) : p;
+        } else {
+            out[c] = expand16(t, g_clut[(t.csa + c) & 511]);
+        }
+    }
 }
 
 static inline int wrap(int v, int mode, int size, int lo, int hi)
@@ -352,7 +427,10 @@ struct Draw {               // what one primitive needs, decoded once
     uint32_t fogcol;
     int x0, y0, x1, y1;     // scissor
     Texture tex;
+    // Four pixels at a time, or null when only pixel() can do it.
+    uint32_t (*fast)(const Draw &d, const struct Span &p, int y, int x0, int x1);
 };
+static void choose_fast(Draw &d);
 
 static void setup(Draw &d)
 {
@@ -429,18 +507,19 @@ static void setup(Draw &d)
 
 static inline int clamp255(int v) { return v < 0 ? 0 : v > 255 ? 255 : v; }
 
-static void pixel(const Draw &d, int x, int y, double zf, float s, float t, float q, const float *col, float fog)
+// Whether it was drawn (whatever part of it).
+static bool pixel(const Draw &d, int x, int y, double zf, float s, float t, float q, const float *col, float fog)
 {
     // Depth first when nothing depends on the colour.
     const bool z16 = is16(d.zpsm);
     const double zmax = d.zpsm == PSMZ32 ? 4294967295.0 : z16 ? 65535.0 : 16777215.0;
     uint32_t z = zf <= 0 ? 0 : zf >= zmax ? (uint32_t)zmax : (uint32_t)zf;
     if (d.ztst == 0)
-        return;
+        return false;
     if (d.ztst >= 2) {
         uint32_t old = peek(d.zpsm, d.zbp, d.fbw, x, y);
         if (d.ztst == 2 ? z < old : z <= old)
-            return;
+            return false;
     }
 
     int c[4] = {clamp255((int)col[0]), clamp255((int)col[1]), clamp255((int)col[2]), clamp255((int)col[3])};
@@ -496,14 +575,13 @@ static void pixel(const Draw &d, int x, int y, double zf, float s, float t, floa
         }
         if (!pass) {
             switch (d.afail) {
-            case 0: return;
+            case 0: return false;
             case 1: write_z = false; break;
             case 2: write_rgb = write_a = false; break;
             case 3: write_a = write_z = false; break;
             }
         }
     }
-    g_drawn++;
     const bool f16 = is16(d.fpsm);
     uint32_t old = 0;
     const bool blend = d.abe && !(d.pabe && !(c[3] & 0x80));
@@ -515,11 +593,11 @@ static void pixel(const Draw &d, int x, int y, double zf, float s, float t, floa
             old |= 0x80000000;
     }
     if (d.date && write_rgb && (d.fpsm & 0xF) != 1 && (old >> 31) != (uint32_t)d.datm)
-        return;
+        return true;
     if (write_z)
         poke(d.zpsm, d.zbp, d.fbw, x, y, z);
     if (!write_rgb)
-        return;
+        return true;
     if (blend) {
         const int cd[3] = {(int)(old & 255), (int)(old >> 8 & 255), (int)(old >> 16 & 255)};
         const int f = d.c == 0 ? c[3] : d.c == 1 ? (int)(old >> 24) : (int)d.fix;
@@ -539,22 +617,400 @@ static void pixel(const Draw &d, int x, int y, double zf, float s, float t, floa
         mask = to16(mask);
     }
     poke(d.fpsm, d.fbp, d.fbw, x, y, out, mask);
+    return true;
+}
+
+// ------------------------------------------------------------ spans
+// The same steps as pixel(), for four neighbours at once.
+
+enum { kS, kT, kQ, kR, kG, kB, kA, kFog, kAttributes };
+struct Span {               // values at the first pixel and per pixel
+    float at[kAttributes], step[kAttributes];
+    double z, dz;
+};
+
+// A row of a 32 or 16-bit buffer: where its pixel x is, in pixels.
+struct Row {
+    const uint16_t *tab;
+    uint32_t base, page, mask;
+    uint32_t at(int x) const { return (base + (uint32_t)(x >> 6) * page + tab[x & 63]) & mask; }
+};
+static Row row_of(int psm, uint32_t bp, uint32_t bw, int y)
+{
+    if (is16(psm)) {
+        const auto &tab = psm == PSMCT16 ? g_page16 : psm == PSMCT16S ? g_page16s : psm == PSMZ16 ? g_pagez16 : g_pagez16s;
+        return {tab[y & 63], bp * 128 + (uint32_t)(y >> 6) * bw * 4096, 4096, 2 * kWords - 1};
+    }
+    return {(psm & 0x30) == 0x30 ? g_pagez32[y & 31] : g_page32[y & 31], bp * 64 + (uint32_t)(y >> 5) * bw * 2048, 2048,
+            kWords - 1};
+}
+
+enum { kTex8, kTex4, kTex32, kTexOther, kNoTexture };
+template <int KIND> static inline uint32_t fetch(const Texture &t, int level, uint32_t u, uint32_t v)
+{
+    const uint32_t bp = t.bp[level], bw = t.bw[level];
+    if (KIND == kTex8)
+        return t.palette[((const uint8_t *)g_mem)[(bp * 256 + ((v >> 6) * (bw >> 1) + (u >> 7)) * 8192 +
+                                                   g_page8[v & 63][u & 127]) & (4 * kWords - 1)]];
+    if (KIND == kTex4) {
+        const uint32_t a = (bp * 512 + ((v >> 7) * (bw >> 1) + (u >> 7)) * 16384 + g_page4[v & 127][u & 127]) & (8 * kWords - 1);
+        return t.palette[((const uint8_t *)g_mem)[a >> 1] >> (a & 1) * 4 & 15];
+    }
+    if (KIND == kTex32)
+        return g_mem[(bp * 64 + ((v >> 5) * bw + (u >> 6)) * 2048 + g_page32[v & 31][u & 63]) & (kWords - 1)];
+    return texel(t, level, (int)u, (int)v);
+}
+
+static inline __m128i wrap4(__m128i v, int mode, int size, int lo, int hi)
+{
+    switch (mode) {
+    case 0: return _mm_and_si128(v, _mm_set1_epi32(size - 1));
+    case 1: return _mm_min_epi32(_mm_max_epi32(v, _mm_setzero_si128()), _mm_set1_epi32(size - 1));
+    case 2: return _mm_min_epi32(_mm_max_epi32(v, _mm_set1_epi32(lo)), _mm_set1_epi32(hi));
+    }
+    return _mm_or_si128(_mm_and_si128(v, _mm_set1_epi32(lo)), _mm_set1_epi32(hi));
+}
+
+// Four texels, filtered. u, v in texels of the largest level.
+template <int KIND> static __m128i sample4(const Texture &t, __m128 u, __m128 v, __m128 q, int want)
+{
+    int level = 0;
+    bool linear = t.mag_linear;
+    if (t.levels || t.mag_linear != t.min_linear) {
+        // The level of each; when they differ, one by one.
+        alignas(16) float fq[4], fu[4], fv[4];
+        _mm_store_ps(fq, q);
+        int levels[4], linears[4], first = -1;
+        bool same = true;
+        for (int i = 0; i < 4; i++) {
+            if (!(want >> i & 1))
+                continue;
+            float lod = t.k;
+            if (!t.lcm)
+                lod += log2f(1.0f / std::max(fabsf(fq[i]), 1e-20f)) * (float)(1 << t.l);
+            levels[i] = lod > 0.0f ? std::min((int)(lod + 0.5f), t.levels) : 0;
+            linears[i] = lod > 0.0f ? t.min_linear : t.mag_linear;
+            if (first < 0)
+                first = i;
+            same &= levels[i] == levels[first] && linears[i] == linears[first];
+        }
+        if (!same) {
+            alignas(16) uint32_t out[4] = {0, 0, 0, 0};
+            _mm_store_ps(fu, u);
+            _mm_store_ps(fv, v);
+            for (int i = 0; i < 4; i++)
+                if (want >> i & 1)
+                    out[i] = sample(t, fu[i], fv[i], fq[i]);
+            return _mm_load_si128((const __m128i *)out);
+        }
+        level = levels[first];
+        linear = linears[first];
+    }
+    const int w = std::max(1, (1 << t.tw) >> level), h = std::max(1, (1 << t.th) >> level);
+    const int minu = t.wms == 2 ? t.minu >> level : t.minu, maxu = t.wms == 2 ? t.maxu >> level : t.maxu;
+    const int minv = t.wmt == 2 ? t.minv >> level : t.minv, maxv = t.wmt == 2 ? t.maxv >> level : t.maxv;
+    const __m128 scale = _mm_set1_ps(1.0f / (float)(1 << level));
+    const __m128 lo = _mm_set1_ps(-65536.0f), hi = _mm_set1_ps(65536.0f);
+    u = _mm_min_ps(_mm_max_ps(_mm_mul_ps(u, scale), lo), hi);
+    v = _mm_min_ps(_mm_max_ps(_mm_mul_ps(v, scale), lo), hi);
+    alignas(16) uint32_t ua[4], va[4], ub[4], vb[4], c[4][4];
+    if (!linear) {
+        _mm_store_si128((__m128i *)ua, wrap4(_mm_cvttps_epi32(_mm_floor_ps(u)), t.wms, w, minu, maxu));
+        _mm_store_si128((__m128i *)va, wrap4(_mm_cvttps_epi32(_mm_floor_ps(v)), t.wmt, h, minv, maxv));
+        for (int i = 0; i < 4; i++)
+            c[0][i] = want >> i & 1 ? fetch<KIND>(t, level, ua[i], va[i]) : 0;
+        return _mm_load_si128((const __m128i *)c[0]);
+    }
+    const __m128 half = _mm_set1_ps(0.5f), sixteen = _mm_set1_ps(16.0f);
+    u = _mm_sub_ps(u, half);
+    v = _mm_sub_ps(v, half);
+    const __m128 u0 = _mm_floor_ps(u), v0 = _mm_floor_ps(v);
+    const __m128i iu = _mm_cvttps_epi32(u0), iv = _mm_cvttps_epi32(v0), one = _mm_set1_epi32(1);
+    const __m128i fu = _mm_cvttps_epi32(_mm_mul_ps(_mm_sub_ps(u, u0), sixteen));
+    const __m128i fv = _mm_cvttps_epi32(_mm_mul_ps(_mm_sub_ps(v, v0), sixteen));
+    _mm_store_si128((__m128i *)ua, wrap4(iu, t.wms, w, minu, maxu));
+    _mm_store_si128((__m128i *)ub, wrap4(_mm_add_epi32(iu, one), t.wms, w, minu, maxu));
+    _mm_store_si128((__m128i *)va, wrap4(iv, t.wmt, h, minv, maxv));
+    _mm_store_si128((__m128i *)vb, wrap4(_mm_add_epi32(iv, one), t.wmt, h, minv, maxv));
+    for (int i = 0; i < 4; i++) {
+        if (!(want >> i & 1)) {
+            c[0][i] = c[1][i] = c[2][i] = c[3][i] = 0;
+            continue;
+        }
+        c[0][i] = fetch<KIND>(t, level, ua[i], va[i]);
+        c[1][i] = fetch<KIND>(t, level, ub[i], va[i]);
+        c[2][i] = fetch<KIND>(t, level, ua[i], vb[i]);
+        c[3][i] = fetch<KIND>(t, level, ub[i], vb[i]);
+    }
+    // 16 bits per channel, two pixels to a register.
+    const __m128i zero = _mm_setzero_si128(), all = _mm_set1_epi16(16);
+    const __m128i fu16 = _mm_or_si128(fu, _mm_slli_epi32(fu, 16)), fv16 = _mm_or_si128(fv, _mm_slli_epi32(fv, 16));
+    __m128i out[2];
+    for (int k = 0; k < 2; k++) {
+        const __m128i x1 = k ? _mm_unpackhi_epi32(fu16, fu16) : _mm_unpacklo_epi32(fu16, fu16);
+        const __m128i y1 = k ? _mm_unpackhi_epi32(fv16, fv16) : _mm_unpacklo_epi32(fv16, fv16);
+        const __m128i x0 = _mm_sub_epi16(all, x1), y0 = _mm_sub_epi16(all, y1);
+        __m128i p[4];
+        for (int j = 0; j < 4; j++) {
+            const __m128i four = _mm_load_si128((const __m128i *)c[j]);
+            p[j] = k ? _mm_unpackhi_epi8(four, zero) : _mm_unpacklo_epi8(four, zero);
+        }
+        const __m128i top = _mm_add_epi16(_mm_mullo_epi16(p[0], x0), _mm_mullo_epi16(p[1], x1));
+        const __m128i low = _mm_add_epi16(_mm_mullo_epi16(p[2], x0), _mm_mullo_epi16(p[3], x1));
+        out[k] = _mm_srli_epi16(_mm_add_epi16(_mm_mullo_epi16(top, y0), _mm_mullo_epi16(low, y1)), 8);
+    }
+    return _mm_packus_epi16(out[0], out[1]);
+}
+
+static inline __m128i select(__m128i mask, __m128i yes, __m128i no) { return _mm_blendv_epi8(no, yes, mask); }
+
+template <int KIND> static uint32_t span(const Draw &d, const Span &p, int y, int x0, int x1)
+{
+    uint32_t drawn = 0;
+    const bool f16 = is16(d.fpsm), z16 = is16(d.zpsm), f24 = (d.fpsm & 0xF) == 1;
+    const uint32_t zbits = d.zpsm == PSMZ32 ? ~0u : z16 ? 0xFFFF : 0xFFFFFF;
+    const Row frame = row_of(d.fpsm, d.fbp, d.fbw, y), depth = row_of(d.zpsm, d.zbp, d.fbw, y);
+    uint16_t *half = (uint16_t *)g_mem;
+    const __m128i zero = _mm_setzero_si128(), sign = _mm_set1_epi32((int)0x80000000), ones = _mm_set1_epi32(-1);
+    const __m128i max = _mm_set1_epi16(255), alpha16 = _mm_set1_epi64x((long long)0xFFFF000000000000ull);
+    const __m128d zmax = _mm_set1_pd((double)zbits), two31 = _mm_set1_pd(2147483648.0);
+    const uint32_t fbmask = ~d.fbmsk & (f24 ? 0xFFFFFFu : ~0u);
+    const bool need_old = d.abe || d.date || fbmask != ~0u || (d.ate && d.atst != 1 && d.afail == 3) || f16;
+    __m128 at[kAttributes], step[kAttributes];
+    const __m128 index = _mm_setr_ps(0, 1, 2, 3);
+    for (int k = 0; k < kAttributes; k++) {
+        at[k] = _mm_add_ps(_mm_set1_ps(p.at[k]), _mm_mul_ps(index, _mm_set1_ps(p.step[k])));
+        step[k] = _mm_set1_ps(p.step[k] * 4.0f);
+    }
+    const __m128 su = _mm_set1_ps((float)(1 << d.tex.tw)), sv = _mm_set1_ps((float)(1 << d.tex.th));
+    const __m128i fog0 = _mm_unpacklo_epi8(_mm_set1_epi32((int)d.fogcol), zero);
+    int n = 0;
+    for (int x = x0; x <= x1; x += 4, n += 4) {
+        const int count = std::min(4, x1 - x + 1);
+        __m128i live = _mm_cmpgt_epi32(_mm_set1_epi32(count), _mm_setr_epi32(0, 1, 2, 3));
+        __m128 now[kAttributes];
+        for (int k = 0; k < kAttributes; k++) {
+            now[k] = at[k];
+            at[k] = _mm_add_ps(at[k], step[k]);
+        }
+        // Depth.
+        const __m128d zbase = _mm_set1_pd(p.z + p.dz * n), zstep = _mm_set1_pd(p.dz);
+        __m128i z4[2];
+        for (int k = 0; k < 2; k++) {
+            __m128d z = _mm_add_pd(zbase, _mm_mul_pd(zstep, k ? _mm_setr_pd(2, 3) : _mm_setr_pd(0, 1)));
+            z = _mm_floor_pd(_mm_min_pd(_mm_max_pd(z, _mm_setzero_pd()), zmax));
+            z4[k] = _mm_cvttpd_epi32(_mm_sub_pd(z, two31));
+        }
+        const __m128i zsigned = _mm_unpacklo_epi64(z4[0], z4[1]);       // less 2^31
+        uint32_t za[4], fa[4];
+        if (d.ztst >= 2 || d.zwrite)
+            for (int i = 0; i < count; i++)
+                za[i] = depth.at(x + i);
+        if (d.ztst >= 2) {
+            alignas(16) uint32_t old[4] = {0, 0, 0, 0};
+            for (int i = 0; i < count; i++)
+                old[i] = z16 ? half[za[i]] : g_mem[za[i]] & zbits;
+            const __m128i o = _mm_xor_si128(_mm_load_si128((const __m128i *)old), sign);
+            live = d.ztst == 2 ? _mm_andnot_si128(_mm_cmpgt_epi32(o, zsigned), live)
+                               : _mm_and_si128(_mm_cmpgt_epi32(zsigned, o), live);
+        }
+        int bits = _mm_movemask_ps(_mm_castsi128_ps(live));
+        if (!bits)
+            continue;
+        // Colour: 16 bits per channel, two pixels to a register.
+        __m128i c[2];
+        {
+            __m128i rgba[4];
+            for (int k = 0; k < 4; k++)
+                rgba[k] = _mm_min_epi32(_mm_max_epi32(_mm_cvttps_epi32(now[kR + k]), zero), _mm_set1_epi32(255));
+            const __m128i rg = _mm_or_si128(rgba[0], _mm_slli_epi32(rgba[1], 16));
+            const __m128i ba = _mm_or_si128(rgba[2], _mm_slli_epi32(rgba[3], 16));
+            c[0] = _mm_unpacklo_epi32(rg, ba);
+            c[1] = _mm_unpackhi_epi32(rg, ba);
+        }
+        if (KIND != kNoTexture) {
+            __m128 u = now[kS], v = now[kT];
+            if (!d.fst) {
+                const __m128 q = now[kQ], some = _mm_cmpneq_ps(q, _mm_setzero_ps());
+                const __m128 inverse = _mm_and_ps(some, _mm_div_ps(_mm_set1_ps(1.0f), q));
+                u = _mm_mul_ps(_mm_mul_ps(u, inverse), su);
+                v = _mm_mul_ps(_mm_mul_ps(v, inverse), sv);
+            }
+            const __m128i s = sample4<KIND == kNoTexture ? kTex32 : KIND>(d.tex, u, v, d.fst ? _mm_set1_ps(1.0f) : now[kQ], bits);
+            for (int k = 0; k < 2; k++) {
+                const __m128i ct = k ? _mm_unpackhi_epi8(s, zero) : _mm_unpacklo_epi8(s, zero);
+                const __m128i product = _mm_min_epu16(_mm_srli_epi16(_mm_mullo_epi16(ct, c[k]), 7), max);
+                const __m128i af = _mm_shufflehi_epi16(_mm_shufflelo_epi16(c[k], 0xFF), 0xFF);
+                __m128i out;
+                switch (d.tfx) {
+                case 0: out = product; break;
+                case 1: out = ct; break;
+                default:
+                    out = _mm_min_epu16(_mm_add_epi16(_mm_srli_epi16(_mm_mullo_epi16(ct, c[k]), 7), af), max);
+                    out = select(alpha16, d.tfx == 2 ? _mm_min_epu16(_mm_add_epi16(ct, af), max) : ct, out);
+                }
+                c[k] = d.tcc ? out : select(alpha16, c[k], out);
+            }
+        }
+        if (d.fge) {
+            __m128i f = _mm_min_epi32(_mm_max_epi32(_mm_cvttps_epi32(now[kFog]), zero), _mm_set1_epi32(255));
+            f = _mm_or_si128(f, _mm_slli_epi32(f, 16));
+            for (int k = 0; k < 2; k++) {
+                const __m128i f2 = k ? _mm_unpackhi_epi32(f, f) : _mm_unpacklo_epi32(f, f);
+                const __m128i mixed = _mm_srli_epi16(
+                    _mm_add_epi16(_mm_mullo_epi16(f2, c[k]), _mm_mullo_epi16(_mm_sub_epi16(max, f2), fog0)), 8);
+                c[k] = select(alpha16, c[k], mixed);
+            }
+        }
+        // The alpha test.
+        __m128i write_z = live, write_rgb = live, write_a = live;
+        if (d.ate && d.atst != 1) {
+            const __m128i a = _mm_castps_si128(_mm_shuffle_ps(_mm_castsi128_ps(_mm_srli_epi64(c[0], 48)),
+                                                              _mm_castsi128_ps(_mm_srli_epi64(c[1], 48)), 0x88));
+            const __m128i ref = _mm_set1_epi32((int)d.aref);
+            __m128i pass = zero;
+            switch (d.atst) {
+            case 2: pass = _mm_cmpgt_epi32(ref, a); break;
+            case 3: pass = _mm_xor_si128(_mm_cmpgt_epi32(a, ref), ones); break;
+            case 4: pass = _mm_cmpeq_epi32(a, ref); break;
+            case 5: pass = _mm_xor_si128(_mm_cmpgt_epi32(ref, a), ones); break;
+            case 6: pass = _mm_cmpgt_epi32(a, ref); break;
+            case 7: pass = _mm_xor_si128(_mm_cmpeq_epi32(a, ref), ones); break;
+            }
+            switch (d.afail) {
+            case 0: live = write_z = write_rgb = write_a = _mm_and_si128(live, pass); break;
+            case 1: write_z = _mm_and_si128(live, pass); break;
+            case 2: write_rgb = write_a = _mm_and_si128(live, pass); break;
+            case 3: write_a = write_z = _mm_and_si128(live, pass); break;
+            }
+            bits = _mm_movemask_ps(_mm_castsi128_ps(live));
+            if (!bits)
+                continue;
+        }
+        drawn += (uint32_t)__builtin_popcount((unsigned)bits);
+        const int rgb = _mm_movemask_ps(_mm_castsi128_ps(write_rgb));
+        for (int i = 0; i < count; i++)
+            fa[i] = frame.at(x + i);
+        alignas(16) uint32_t old[4] = {0, 0, 0, 0};
+        if (need_old && rgb) {
+            for (int i = 0; i < count; i++)
+                old[i] = f16 ? from16(half[fa[i]]) : f24 ? g_mem[fa[i]] | 0x80000000 : g_mem[fa[i]];
+            if (d.date && !f24) {
+                const __m128i top = _mm_srai_epi32(_mm_load_si128((const __m128i *)old), 31);
+                const __m128i pass = d.datm ? top : _mm_xor_si128(top, ones);
+                // A pixel whose colour is not written keeps its depth write.
+                const __m128i drop = _mm_andnot_si128(pass, write_rgb);
+                write_z = _mm_andnot_si128(drop, write_z);
+                write_rgb = _mm_andnot_si128(drop, write_rgb);
+                write_a = _mm_andnot_si128(drop, write_a);
+            }
+        }
+        if (d.zwrite) {
+            alignas(16) uint32_t z[4];
+            _mm_store_si128((__m128i *)z, _mm_xor_si128(zsigned, sign));
+            const int w = _mm_movemask_ps(_mm_castsi128_ps(write_z));
+            for (int i = 0; i < count; i++) {
+                if (!(w >> i & 1))
+                    continue;
+                if (z16)
+                    half[za[i]] = (uint16_t)z[i];
+                else
+                    g_mem[za[i]] = (g_mem[za[i]] & ~zbits) | z[i];
+            }
+        }
+        if (!rgb)
+            continue;
+        const __m128i before = _mm_load_si128((const __m128i *)old);
+        if (d.abe) {
+            for (int k = 0; k < 2; k++) {
+                const __m128i cd = k ? _mm_unpackhi_epi8(before, zero) : _mm_unpacklo_epi8(before, zero);
+                const __m128i pick[4] = {c[k], cd, zero, zero};
+                const __m128i f = d.c >= 2 ? _mm_set1_epi16((short)d.fix)
+                                           : _mm_shufflehi_epi16(_mm_shufflelo_epi16(d.c ? cd : c[k], 0xFF), 0xFF);
+                // (A - B) * F >> 7, by the high half of (A - B << 5) * (F << 4)
+                const __m128i m = _mm_mulhi_epi16(_mm_slli_epi16(_mm_sub_epi16(pick[d.a], pick[d.b]), 5), _mm_slli_epi16(f, 4));
+                const __m128i sum = _mm_min_epi16(_mm_max_epi16(_mm_add_epi16(m, pick[d.d]), zero), max);
+                c[k] = select(alpha16, c[k], sum);
+            }
+        }
+        __m128i out = _mm_packus_epi16(c[0], c[1]);
+        if (d.fba)
+            out = _mm_or_si128(out, sign);
+        if (need_old) {
+            const __m128i top = _mm_set1_epi32((int)0xFF000000);
+            __m128i mask = _mm_or_si128(_mm_andnot_si128(top, write_rgb), _mm_and_si128(top, write_a));
+            mask = _mm_and_si128(mask, _mm_set1_epi32((int)fbmask));
+            if (f16) {
+                alignas(16) uint32_t o[4], m[4];
+                _mm_store_si128((__m128i *)o, out);
+                _mm_store_si128((__m128i *)m, mask);
+                for (int i = 0; i < count; i++) {
+                    const uint32_t m16 = to16(m[i]);
+                    if (m16)
+                        half[fa[i]] = (uint16_t)((half[fa[i]] & ~m16) | (to16(o[i]) & m16));
+                }
+                continue;
+            }
+            if (f24)        // `old` has the format's alpha, not memory's
+                for (int i = 0; i < count; i++)
+                    old[i] = g_mem[fa[i]];
+            out = select(mask, zero, _mm_load_si128((const __m128i *)old));
+            out = _mm_or_si128(out, _mm_and_si128(mask, _mm_packus_epi16(c[0], c[1])));
+            if (d.fba)
+                out = _mm_or_si128(out, _mm_and_si128(mask, sign));
+        }
+        alignas(16) uint32_t o[4];
+        _mm_store_si128((__m128i *)o, out);
+        const int w = _mm_movemask_ps(_mm_castsi128_ps(write_rgb));
+        for (int i = 0; i < count; i++)
+            if (w >> i & 1)
+                g_mem[fa[i]] = o[i];
+    }
+    return drawn;
+}
+
+static void choose_fast(Draw &d)
+{
+    d.fast = nullptr;
+    const bool frame = d.fpsm == PSMCT32 || d.fpsm == PSMCT24 || d.fpsm == PSMCT16 || d.fpsm == PSMCT16S;
+    if (!frame || d.pabe || !d.clamp || d.ztst == 0)
+        return;
+    if (!d.tme)
+        d.fast = span<kNoTexture>;
+    else if (d.tex.psm == PSMT8)
+        d.fast = span<kTex8>;
+    else if (d.tex.psm == PSMT4)
+        d.fast = span<kTex4>;
+    else if (d.tex.psm == PSMCT32)
+        d.fast = span<kTex32>;
+    else
+        d.fast = span<kTexOther>;
 }
 
 // ------------------------------------------------------------ primitives
 // A pixel is drawn where its whole coordinate falls inside, top and left
-// edges included.
+// edges included. Each function draws the rows of one thread and says how
+// many pixels it drew.
 
-static void triangle(const Draw &d, const Vertex &a, const Vertex &b, const Vertex &c)
+static const int kBandShift = 3;    // a thread's rows come in bands of 8
+struct Rows {
+    int index, count;
+    bool mine(int y) const { return (y >> kBandShift) % count == index; }
+};
+
+static uint32_t triangle(const Draw &d, Rows rows, const Vertex &a, const Vertex &b, const Vertex &c)
 {
     const double area = ((double)b.x - a.x) * ((double)c.y - a.y) - ((double)c.x - a.x) * ((double)b.y - a.y);
+    uint32_t drawn = 0;
     if (area == 0)
-        return;
+        return 0;
     const double inv = 1.0 / area;
     const Vertex *v[3] = {&a, &b, &c};
     std::sort(v, v + 3, [](const Vertex *p, const Vertex *q) { return p->y < q->y; });
     const int top = std::max(d.y0, (int)ceilf(v[0]->y)), bottom = std::min(d.y1, (int)ceilf(v[2]->y) - 1);
     for (int y = top; y <= bottom; y++) {
+        if (!rows.mine(y))
+            continue;
         const bool low = (float)y >= v[1]->y;
         const Vertex *p = low ? v[1] : v[0], *q = low ? v[2] : v[1];
         if (p->y == q->y)
@@ -571,48 +1027,373 @@ static void triangle(const Draw &d, const Vertex &a, const Vertex &b, const Vert
         double wb = (px * ((double)c.y - a.y) - ((double)c.x - a.x) * py) * inv;
         double wc = (((double)b.x - a.x) * py - px * ((double)b.y - a.y)) * inv;
         const double db = ((double)c.y - a.y) * inv, dc = -((double)b.y - a.y) * inv;
+        if (d.fast) {
+            const float fb = (float)wb, fc = (float)wc, fa = 1.0f - fb - fc;
+            const float sb = (float)db, sc = (float)dc, sa = -sb - sc;
+            Span p;
+            for (int k = 0; k < 4; k++) {
+                p.at[kR + k] = d.iip ? a.c[k] * fa + b.c[k] * fb + c.c[k] * fc + 0.01f : c.c[k];
+                p.step[kR + k] = d.iip ? a.c[k] * sa + b.c[k] * sb + c.c[k] * sc : 0.0f;
+            }
+            p.at[kS] = a.s * fa + b.s * fb + c.s * fc;
+            p.at[kT] = a.t * fa + b.t * fb + c.t * fc;
+            p.at[kQ] = a.q * fa + b.q * fb + c.q * fc;
+            p.at[kFog] = a.fog * fa + b.fog * fb + c.fog * fc;
+            p.step[kS] = a.s * sa + b.s * sb + c.s * sc;
+            p.step[kT] = a.t * sa + b.t * sb + c.t * sc;
+            p.step[kQ] = a.q * sa + b.q * sb + c.q * sc;
+            p.step[kFog] = a.fog * sa + b.fog * sb + c.fog * sc;
+            p.z = a.z + (b.z - a.z) * wb + (c.z - a.z) * wc;
+            p.dz = (b.z - a.z) * db + (c.z - a.z) * dc;
+            drawn += d.fast(d, p, y, left, right);
+            continue;
+        }
         for (int x = left; x <= right; x++, wb += db, wc += dc) {
             const float fb = (float)wb, fc = (float)wc, fa = 1.0f - fb - fc;
             float col[4];
             for (int k = 0; k < 4; k++)
                 col[k] = d.iip ? a.c[k] * fa + b.c[k] * fb + c.c[k] * fc + 0.01f : c.c[k];
-            pixel(d, x, y, a.z + (b.z - a.z) * wb + (c.z - a.z) * wc, a.s * fa + b.s * fb + c.s * fc,
+            drawn += pixel(d, x, y, a.z + (b.z - a.z) * wb + (c.z - a.z) * wc, a.s * fa + b.s * fb + c.s * fc,
                   a.t * fa + b.t * fb + c.t * fc, a.q * fa + b.q * fb + c.q * fc, col,
                   a.fog * fa + b.fog * fb + c.fog * fc);
         }
     }
+    return drawn;
 }
 
-static void sprite(const Draw &d, const Vertex &a, const Vertex &b)
+static uint32_t sprite(const Draw &d, Rows rows, const Vertex &a, const Vertex &b)
 {
     const Vertex &l = a.x <= b.x ? a : b, &r = a.x <= b.x ? b : a;
     const Vertex &t = a.y <= b.y ? a : b, &m = a.y <= b.y ? b : a;
     if (l.x == r.x || t.y == m.y)
-        return;
+        return 0;
+    uint32_t drawn = 0;
     const float q = d.fst ? 1.0f : b.q;
     const float ds = (r.s - l.s) / (r.x - l.x), dt = (m.t - t.t) / (m.y - t.y);
     const int x0 = std::max(d.x0, (int)ceilf(l.x)), x1 = std::min(d.x1, (int)ceilf(r.x) - 1);
     const int y0 = std::max(d.y0, (int)ceilf(t.y)), y1 = std::min(d.y1, (int)ceilf(m.y) - 1);
+    if (d.fast && x0 <= x1) {
+        Span p = {};
+        for (int k = 0; k < 4; k++)
+            p.at[kR + k] = b.c[k];
+        p.at[kS] = l.s + ds * ((float)x0 - l.x);
+        p.step[kS] = ds;
+        p.at[kQ] = q;
+        p.at[kFog] = b.fog;
+        p.z = b.z;
+        for (int y = y0; y <= y1; y++) {
+            if (!rows.mine(y))
+                continue;
+            p.at[kT] = t.t + dt * ((float)y - t.y);
+            drawn += d.fast(d, p, y, x0, x1);
+        }
+        return drawn;
+    }
     for (int y = y0; y <= y1; y++)
-        for (int x = x0; x <= x1; x++)
-            pixel(d, x, y, b.z, l.s + ds * ((float)x - l.x), t.t + dt * ((float)y - t.y), q, b.c, b.fog);
+        for (int x = x0; x <= x1 && rows.mine(y); x++)
+            drawn += pixel(d, x, y, b.z, l.s + ds * ((float)x - l.x), t.t + dt * ((float)y - t.y), q, b.c, b.fog);
+    return drawn;
 }
 
-static void line(const Draw &d, const Vertex &a, const Vertex &b)
+static uint32_t line(const Draw &d, Rows rows, const Vertex &a, const Vertex &b)
 {
+    uint32_t drawn = 0;
     const float dx = b.x - a.x, dy = b.y - a.y;
     const int n = std::min(4096, (int)ceilf(std::max(fabsf(dx), fabsf(dy))));
     for (int i = 0; i < std::max(1, n); i++) {
         const float f = n ? (float)i / (float)n : 0.0f;
         const int x = (int)floorf(a.x + dx * f + 0.5f), y = (int)floorf(a.y + dy * f + 0.5f);
-        if (x < d.x0 || x > d.x1 || y < d.y0 || y > d.y1)
+        if (x < d.x0 || x > d.x1 || y < d.y0 || y > d.y1 || !rows.mine(y))
             continue;
         float col[4];
         for (int k = 0; k < 4; k++)
             col[k] = d.iip ? a.c[k] + (b.c[k] - a.c[k]) * f : b.c[k];
-        pixel(d, x, y, a.z + (b.z - a.z) * f, a.s + (b.s - a.s) * f, a.t + (b.t - a.t) * f, a.q + (b.q - a.q) * f, col,
+        drawn += pixel(d, x, y, a.z + (b.z - a.z) * f, a.s + (b.s - a.s) * f, a.t + (b.t - a.t) * f, a.q + (b.q - a.q) * f, col,
               a.fog + (b.fog - a.fog) * f);
     }
+    return drawn;
+}
+
+// ------------------------------------------------------------ the queue
+// The registers are read at once; the drawing waits in a queue. Two queues
+// take turns: one fills while the threads draw the other. Whoever reads or
+// writes GS memory otherwise (a transfer, a palette, the picture on screen,
+// a texture that was a target) first waits for the drawing it depends on.
+// Every thread goes through the whole queue in order and draws its own rows
+// of it, so a pixel always gets its writes in the game's order.
+
+struct Primitive {
+    uint32_t draw;          // index in Queue::draws
+    int type;
+    int top, bottom;        // the rows it can touch
+    Vertex v[3];
+};
+struct Target {             // a frame or depth buffer in use, or a texture
+    Range r;
+    int psm;
+    uint32_t bp, bw;
+};
+struct Palette {
+    uint32_t c[256];
+    uint32_t csa, ta0, ta1;                 // what it was made from
+    int cpsm;
+    bool aem;
+};
+struct Queue {
+    std::vector<Draw> draws;
+    std::vector<uint32_t> palettes;         // each draw's, in `palette` (or none)
+    std::vector<Palette> palette;
+    std::vector<Primitive> prims;
+    std::vector<Target> written, read;
+    double area;                            // pixels to draw, about
+    void clear()
+    {
+        draws.clear(); palettes.clear(); palette.clear(); prims.clear(); written.clear(); read.clear();
+        area = 0;
+    }
+};
+static Queue g_queue[2];
+static int g_filling;                       // the queue that fills
+static const uint32_t kNoPalette = ~0u;
+
+struct Workers {
+    std::mutex lock;
+    std::condition_variable start, done;
+    std::vector<std::thread> threads;
+    Queue *work = nullptr;
+    unsigned round = 0;
+    int running = 0;
+};
+static Workers &workers()
+{
+    static Workers *w = new Workers;        // never destroyed: the threads run until the process ends
+    return *w;
+}
+
+static uint64_t draw_rows(const Queue &q, Rows rows)
+{
+    uint64_t drawn = 0;
+    for (const Primitive &p : q.prims) {
+        const int first = p.top >> kBandShift, last = p.bottom >> kBandShift;
+        if (last - first + 1 < rows.count) {
+            // The first band at or after `first` that is ours.
+            int next = first + ((rows.index - first) % rows.count + rows.count) % rows.count;
+            if (next > last)
+                continue;
+        }
+        const Draw &d = q.draws[p.draw];
+        switch (p.type) {
+        case 0: case 1: case 2: drawn += line(d, rows, p.v[0], p.v[1]); break;
+        case 6: drawn += sprite(d, rows, p.v[0], p.v[1]); break;
+        default: drawn += triangle(d, rows, p.v[0], p.v[1], p.v[2]);
+        }
+    }
+    return drawn;
+}
+
+static void worker(int index, int count)
+{
+    Workers &w = workers();
+    unsigned seen = 0;
+    std::unique_lock<std::mutex> hold(w.lock);
+    for (;;) {
+        w.start.wait(hold, [&] { return w.round != seen; });
+        seen = w.round;
+        const Queue &q = *w.work;
+        hold.unlock();
+        const uint64_t drawn = draw_rows(q, Rows{index, count});
+        hold.lock();
+        g_drawn += drawn;
+        if (--w.running == 0)
+            w.done.notify_all();
+    }
+}
+
+static void wait_workers()
+{
+    Workers &w = workers();
+    std::unique_lock<std::mutex> hold(w.lock);
+    w.done.wait(hold, [&] { return w.running == 0; });
+    if (w.work) {
+        w.work->clear();
+        w.work = nullptr;
+    }
+}
+
+static const double kSmallQueue = 4000;     // pixels not worth waking threads for
+
+static void submit()
+{
+    Queue &q = g_queue[g_filling];
+    if (q.prims.empty())
+        return;
+    wait_workers();
+    for (size_t i = 0; i < q.draws.size(); i++)
+        q.draws[i].tex.palette = q.palettes[i] == kNoPalette ? nullptr : q.palette[q.palettes[i]].c;
+    Workers &w = workers();
+    if (w.threads.empty()) {
+        const int n = std::min(8, std::max(1, (int)std::thread::hardware_concurrency() - 2));
+        for (int i = 0; i < n; i++) {
+            w.threads.emplace_back(worker, i, n);
+            w.threads.back().detach();
+        }
+    }
+    if (q.area < kSmallQueue) {
+        const uint64_t drawn = draw_rows(q, Rows{0, 1});
+        g_drawn += drawn;
+        q.clear();
+    } else {
+        {
+            std::lock_guard<std::mutex> hold(w.lock);
+            w.work = &q;
+            w.running = (int)w.threads.size();
+            w.round++;
+        }
+        w.start.notify_all();
+        g_filling ^= 1;
+    }
+    g_state_changed = true;                 // the next draw goes in a new queue
+}
+
+static void sync()
+{
+    submit();
+    wait_workers();
+}
+
+static bool touches(const std::vector<Target> &v, Range r)
+{
+    for (const Target &t : v)
+        if (overlap(t.r, r))
+            return true;
+    return false;
+}
+static void sync_for_read(Range r)
+{
+    if (touches(g_queue[g_filling].written, r))
+        sync();
+    else if (touches(g_queue[g_filling ^ 1].written, r))
+        wait_workers();
+}
+static void sync_for_write(Range r)
+{
+    const Queue &now = g_queue[g_filling], &before = g_queue[g_filling ^ 1];
+    if (touches(now.written, r) || touches(now.read, r))
+        sync();
+    else if (touches(before.written, r) || touches(before.read, r))
+        wait_workers();
+}
+
+static void add_target(std::vector<Target> &v, const Target &t)
+{
+    for (const Target &o : v)
+        if (o.r.lo == t.r.lo && o.r.hi == t.r.hi && o.psm == t.psm && o.bp == t.bp && o.bw == t.bw)
+            return;
+    v.push_back(t);
+}
+// Is part of `t` in use as something else? Then the rows of the two do not
+// belong to the same threads.
+static bool clashes(const std::vector<Target> &v, const Target &t)
+{
+    for (const Target &o : v)
+        if (overlap(o.r, t.r) && !(o.psm == t.psm && o.bp == t.bp && o.bw == t.bw))
+            return true;
+    return false;
+}
+
+static void enqueue(int type, const Vertex *v, int n)
+{
+    static bool alone;                      // the draw reads what it writes
+    if (g_state_changed || g_queue[g_filling].draws.empty()) {
+        Draw d = {};
+        setup(d);
+        choose_fast(d);
+        Target frame = {{0, 0}, d.fpsm, d.fbp, d.fbw}, depth = {{0, 0}, d.zpsm, d.zbp, d.fbw};
+        const bool uses_z = d.zwrite || d.ztst >= 2;
+        frame.r = picture_range(d.fpsm, d.fbp, d.fbw, d.y1 + 1);
+        depth.r = picture_range(d.zpsm, d.zbp, d.fbw, d.y1 + 1);
+        Target texture[7];
+        const int levels = d.tme ? d.tex.levels + 1 : 0;
+        for (int k = 0; k < levels; k++) {
+            const Texture &t = d.tex;
+            texture[k] = Target{{0, 0}, t.psm, t.bp[k], t.bw[k]};
+            uint32_t h = std::max(1, (1 << t.th) >> k);
+            if (t.wmt == 2)
+                h = std::min(h, (uint32_t)(t.maxv >> k) + 1);
+            texture[k].r = picture_range(t.psm, t.bp[k], t.bw[k], h);
+        }
+        const Queue &q = g_queue[g_filling];
+        bool clash = clashes(q.written, frame) || touches(q.read, frame.r);
+        if (uses_z)
+            clash |= clashes(q.written, depth) || touches(q.read, depth.r);
+        alone = uses_z && overlap(frame.r, depth.r);
+        for (int k = 0; k < levels; k++) {
+            clash |= touches(q.written, texture[k].r);
+            alone |= overlap(texture[k].r, frame.r) || (d.zwrite && overlap(texture[k].r, depth.r));
+        }
+        if (clash)
+            submit();
+        Queue &to = g_queue[g_filling];
+        const bool indexed = d.tme && (d.tex.psm & 7) >= 3;
+        if (indexed) {
+            const Texture &t = d.tex;
+            const Palette *p = to.palette.empty() || g_clut_changed ? nullptr : &to.palette.back();
+            if (!p || p->csa != t.csa || p->ta0 != t.ta0 || p->ta1 != t.ta1 || p->cpsm != t.cpsm || p->aem != t.aem) {
+                to.palette.push_back(Palette{{}, t.csa, t.ta0, t.ta1, t.cpsm, t.aem});
+                expand_palette(t, to.palette.back().c);
+            }
+            g_clut_changed = false;
+        }
+        to.draws.push_back(d);
+        to.palettes.push_back(indexed ? (uint32_t)to.palette.size() - 1 : kNoPalette);
+        add_target(to.written, frame);
+        if (uses_z)
+            add_target(to.written, depth);
+        for (int k = 0; k < levels; k++)
+            add_target(to.read, texture[k]);
+        g_state_changed = false;
+    }
+    Queue &q = g_queue[g_filling];
+    const Draw &d = q.draws.back();
+    if (!d.fbw)
+        return;
+    Primitive p;
+    p.type = type;
+    p.draw = (uint32_t)q.draws.size() - 1;
+    float x0 = v[0].x, x1 = x0, y0 = v[0].y, y1 = y0;
+    for (int k = 0; k < 3; k++) {
+        p.v[k] = v[std::min(k, n - 1)];
+        x0 = std::min(x0, p.v[k].x);
+        x1 = std::max(x1, p.v[k].x);
+        y0 = std::min(y0, p.v[k].y);
+        y1 = std::max(y1, p.v[k].y);
+    }
+    // One row and column more than it can touch, for the lines' rounding.
+    p.top = std::max(d.y0, (int)y0 - 1);
+    p.bottom = std::min(d.y1, (int)y1 + 1);
+    const int left = std::max(d.x0, (int)x0 - 1), right = std::min(d.x1, (int)x1 + 1);
+    if (p.top > p.bottom || left > right)
+        return;
+    if (alone) {
+        // In order, as if there were one thread.
+        static Queue one;
+        static Palette palette;
+        one.clear();
+        one.draws.push_back(d);
+        one.prims.push_back(p);
+        one.prims[0].draw = 0;
+        if (q.palettes.back() != kNoPalette) {
+            palette = q.palette[q.palettes.back()];
+            one.draws[0].tex.palette = palette.c;
+        }
+        sync();
+        g_drawn += draw_rows(one, Rows{0, 1});
+        return;
+    }
+    q.area += (double)(p.bottom - p.top + 1) * (right - left + 1);
+    q.prims.push_back(p);
+    if (q.prims.size() >= 8192 || q.draws.size() >= 2048)
+        submit();
 }
 
 static void vertex(uint32_t xy, uint32_t z, uint32_t fog, bool kick)
@@ -644,18 +1425,8 @@ static void vertex(uint32_t xy, uint32_t z, uint32_t fog, bool kick)
             g.count = 0;
         return;
     }
-    if (kick) {
-        Draw d = {};
-        setup(d);
-        if (d.fbw) {
-            switch (type) {
-            case 0: line(d, g.v[0], g.v[0]); break;
-            case 1: case 2: line(d, g.v[0], g.v[1]); break;
-            case 3: case 4: case 5: triangle(d, g.v[0], g.v[1], g.v[2]); break;
-            case 6: sprite(d, g.v[0], g.v[1]); break;
-            }
-        }
-    }
+    if (kick)
+        enqueue(type, g.v, need[type]);
     switch (type) {
     case 2: g.v[0] = g.v[1]; g.count = 1; break;
     case 4: g.v[0] = g.v[1]; g.v[1] = g.v[2]; g.count = 2; break;
@@ -683,6 +1454,9 @@ void gs_image(const uint64_t *data, uint32_t count)
 {
     if (!g.transfer)
         return;
+    if (!g.tx && !g.ty && !g.pending_bits)
+        sync_for_write(picture_range(field(g.bitbltbuf, 56, 6), field(g.bitbltbuf, 32, 14), field(g.bitbltbuf, 48, 6),
+                                     std::min(2048u, field(g.trxpos, 48, 11) + field(g.trxreg, 32, 12))));
     const int bits = bits_of(field(g.bitbltbuf, 56, 6));
     if (bits == 24) {       // the only one that crosses words
         for (uint32_t i = 0; i < count; i++) {
@@ -706,6 +1480,7 @@ void gs_image(const uint64_t *data, uint32_t count)
 
 static void local_copy()
 {
+    sync();
     const uint32_t w = field(g.trxreg, 0, 12), h = field(g.trxreg, 32, 12), dir = field(g.trxpos, 59, 2);
     const int from = field(g.bitbltbuf, 24, 6), to = field(g.bitbltbuf, 56, 6);
     for (uint32_t j = 0; j < h; j++) {
@@ -722,6 +1497,7 @@ static void local_copy()
 
 void gs_read_image(void *out, uint32_t size)
 {
+    sync();
     const uint32_t w = field(g.trxreg, 0, 12), h = field(g.trxreg, 32, 12);
     const int psm = field(g.bitbltbuf, 24, 6), bytes = bits_of(psm) / 8;
     uint8_t *p = (uint8_t *)out, *end = p + size;
@@ -736,8 +1512,14 @@ void gs_read_image(void *out, uint32_t size)
 void gs_write(int reg, uint64_t v)
 {
     Context *c = g.ctx;
+    if (reg > 0x05 && reg != 0x0A && reg != 0x0C && reg != 0x0D && reg < 0x50)
+        g_state_changed = true;
     switch (reg) {
-    case 0x00: g.prim = v & 0x7FF; g.count = 0; break;
+    case 0x00:
+        g_state_changed |= g.prim != (v & 0x7FF);
+        g.prim = v & 0x7FF;
+        g.count = 0;
+        break;
     case 0x01: g.rgbaq = v; break;
     case 0x02: g.st = v; break;
     case 0x03: g.uv = v; break;
@@ -790,6 +1572,7 @@ void gs_write(int reg, uint64_t v)
 
 void gs_picture(uint64_t dispfb, uint64_t display, uint64_t smode2, GsPicture &out)
 {
+    sync();
     const uint32_t bp = field(dispfb, 0, 9) * 32, bw = field(dispfb, 9, 6), dbx = field(dispfb, 32, 11), dby = field(dispfb, 43, 11);
     const int psm = field(dispfb, 15, 5);
     out.width = (int)((field(display, 32, 12) + 1) / (field(display, 23, 4) + 1));

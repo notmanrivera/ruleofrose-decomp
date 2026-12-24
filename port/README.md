@@ -173,7 +173,7 @@ placed in the PS2 range before the reservation.
 With the game's ELF and disc: the game loads its packs, runs the first script,
 checks the memory card, shows the publisher's screens, plays the logo and
 opening movies and reaches the title menu, which answers to the pad. New Game
-loads the first scene and crashes there, in the effects (`func_00176CC8`). To see
+plays the opening, the first storybook page and starts the first scene. To see
 it without a window:
 
 ```sh
