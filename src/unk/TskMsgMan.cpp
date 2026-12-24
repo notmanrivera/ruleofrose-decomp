@@ -1961,7 +1961,8 @@ done:
     return arg0->m_time++ > arg0->m_timeLimit;
 }
 
-// NON_MATCHING: 13 edits: the game reuses only %hi(D_007812C0) at the second call, as if a label stood between the two calls until cse2 (a middle part returning 0/1 gives it, but its test stays)
+// NON_MATCHING: 4 edits: only the store of m_moveCnt is scheduled too early.
+// The loop runs once; without it the address of D_007812C0 is shared.
 #ifdef NON_MATCHING
 extern "C" int func_001EF888(TskAvoidMove *arg0)
 {
@@ -1974,8 +1975,10 @@ extern "C" int func_001EF888(TskAvoidMove *arg0)
         vu0CopyVector(node.f, arg0->m_pos.f);
     }
     sceVu0AddVector(pos.f, node.f, arg0->m_vel.f);
-    if (func_001D5A0C(&D_007812C0, pos.f, arg0->m_oid, 0, 0, &info) == 0) {
-        return 1;
+    for (int i = 0; i < 1; i++) {
+        if (func_001D5A0C(&D_007812C0, pos.f, arg0->m_oid, 0, 0, &info) == 0) {
+            return 1;
+        }
     }
     sceVu0AddVector(pos.f, arg0->m_pos.f, arg0->m_vel.f);
     func_001D89C4(arg0->m_obj, pos.f);

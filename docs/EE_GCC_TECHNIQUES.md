@@ -739,6 +739,13 @@ found keeps both apart. `tools/la_force.py` shows it is not a refused address.
 - **A long run of constant stores**: which constants sit in the saved
   registers gives the order of the source's blocks (func_00187788).
 
+- **Loops that run once are real in this code**, `for (i = 0; i < 1; i++)`
+  or `do {} while (0)`, and leave no branch. Signs: a global reloaded or
+  only its %hi shared across a call, a constant 1 set in a saved register
+  before a call and stored after it. Try the loop around every statement
+  run: it gave func_00144AE0 and func_00182C08, and took func_001EF888
+  from 13 edits to 4.
+
 Sweeps: when the statement order is already the structure's order, moving
 statements does not help (913 orders of func_001670DC, none closer).
 
