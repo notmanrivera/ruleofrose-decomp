@@ -771,6 +771,11 @@ found keeps both apart. `tools/la_force.py` shows it is not a refused address.
   type. A cast of the table (`((T *)table)[i]`) folds the field's offset into the
   base instead (`table+0x18`). Find the idiom's other uses by scanning the
   binary for it: three solved functions had it and showed the source form.
+- **A load that has to stay after a struct copy's stores, before a call**
+  (func_00172934, `f(getScene(), (float *)&copy, n)`): put the address argument
+  in a variable first (`float *color = (float *)&copy;`). 18 edits to 0; found by
+  random composition of small edits (argument in a temporary, statement orders,
+  empty run-once statements) in 25 s, about 450 variants.
 - **sched1 breaks ties by register weight, then by order.** An insn that
   kills a register goes before one that does not; two swapped insns often
   mean that the operand is still needed later in the original.

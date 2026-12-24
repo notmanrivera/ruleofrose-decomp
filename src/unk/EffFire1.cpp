@@ -842,8 +842,6 @@ extern "C" int func_001727EC()
     return 1;
 }
 
-// NON_MATCHING: only the load of D_00298E18 is scheduled before the copy's stores
-#ifdef NON_MATCHING
 extern MagScene D_006FBD80;
 static inline const MagFogParam &fogBase(MagScene *s) { return s->m_fogBlock.m_base; }
 
@@ -880,11 +878,9 @@ extern "C" void func_00172934(int arg0, int arg1)
         dst.m_color[2] = src.m_color[2] - dst.m_color[2];
         dst.m_color[3] = src.m_color[3] - dst.m_color[3];
     }
-    func_00143EEC(D_006E9840.getScene(), (float *)&dst, arg1);
+    float *color = (float *)&dst;
+    func_00143EEC(D_006E9840.getScene(), color, arg1);
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/unk/EffFire1", func_00172934);
-#endif
 
 EffFog3::~EffFog3()
 {
