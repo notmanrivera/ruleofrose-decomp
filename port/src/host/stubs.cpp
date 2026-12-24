@@ -185,6 +185,8 @@ extern "C" void ror_missing_virtual(const char *cls, int slot)
     if (!g_opt.quiet_stubs)
         log("first call #%zu: virtual slot %d of %s (its vtable is still asm)", g_first.size(),
             slot, cls);
+    log("virtual slot %d of %s:", slot, cls);
+    log_backtrace();
     if (g_opt.stop_at_stub)
         finish(EXIT_STUB, "--stop-at-first-stub");
 }

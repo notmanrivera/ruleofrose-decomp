@@ -23,6 +23,7 @@ struct Options {
     std::string card;           // --card: the memory card's directory
     std::string shots;          // --screenshots: directory for PNG files
     std::string wav;            // --wav: file for the sound
+    std::string gs_trace;       // --gs-trace VSYNC:FILE
     long shot_every = 60;       // --every: vsyncs between two of them
     bool fast = false;          // --fast: do not wait for the 60 Hz vsync
     // --press: the vsync at which each scripted button goes down, and its bit.
@@ -57,6 +58,7 @@ enum ExitCode {
     EXIT_ASSERT = 8,        // --assert-abort
 };
 [[noreturn]] void finish(int code, const char *why);
+void log_backtrace();       // where the game is, now (Linux)
 void print_summary();       // first calls of every stub, in order
 void last_stubs(char *out, size_t size);  // the last few stubs hit, for crash reports
 

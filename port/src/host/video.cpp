@@ -6,6 +6,7 @@
 #include <SDL3/SDL.h>
 
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 
 namespace ror {
@@ -207,6 +208,18 @@ static void screenshot()
 void video_frame(const char *who)
 {
     g_vsyncs = g_vsyncs + 1;
+    static FILE *trace;
+    if (trace) {
+        gs_trace(nullptr);
+        fclose(trace);
+        trace = nullptr;
+    }
+    const size_t colon = g_opt.gs_trace.find(':');
+    if (colon != std::string::npos && g_vsyncs + 2 == atol(g_opt.gs_trace.c_str())) {
+        // Two vsyncs: the game draws a picture in that time.
+        trace = fopen(g_opt.gs_trace.c_str() + colon + 1, "w");
+        gs_trace(trace);
+    }
     if (g_vsyncs == 1)
         log("first vsync (from %s)", who);
     SDL_Event e;

@@ -8,6 +8,7 @@
 #include "runtime.h"
 
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 
 #include <atomic>
@@ -86,7 +87,20 @@ static void report_main_thread()
         describe((uint32_t)c.Eip, 0, 0, "the game thread is");
 }
 
+void log_backtrace() {}
+
 #else
+
+void log_backtrace()
+{
+    void *frames[32];
+    const int n = backtrace(frames, 32);
+    char **names = backtrace_symbols(frames, n);
+    log("  host backtrace:");
+    for (int i = 0; i < n; i++)
+        log("    %s", names ? names[i] : "?");
+    free(names);
+}
 
 static uint8_t g_altstack[65536];
 static pthread_t g_main_thread;
@@ -107,6 +121,8 @@ static void on_signal(int sig, siginfo_t *si, void *ctx)
             log("source line of the fault: addr2line -f -C -e <rorpc> %08X", pc);
         describe(pc, (uint32_t)(uintptr_t)si->si_addr, sp, what);
     }
+    // Not log_backtrace(): backtrace_symbols allocates, and the heap may be
+    // what is broken.
     void *frames[32];
     int n = backtrace(frames, 32);
     log("  host backtrace:");

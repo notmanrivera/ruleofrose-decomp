@@ -5,6 +5,7 @@
 #define ROR_GS_H
 
 #include <stdint.h>
+#include <stdio.h>
 
 #include <vector>
 
@@ -24,6 +25,9 @@ struct GsPicture {
 };
 void gs_picture(uint64_t dispfb, uint64_t display, uint64_t smode2, GsPicture &out);
 uint64_t gs_pixels_drawn();
+// Lists every primitive and transfer in `out`, one per line, while it is set.
+void gs_trace(FILE *out);
+extern FILE *g_trace;                    // it (gif.cpp adds the VIF1 codes)
 
 }  // namespace ror
 

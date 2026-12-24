@@ -225,6 +225,7 @@ static struct {
 static uint16_t g_clut[512];
 static bool g_clut_changed = true, g_state_changed = true;
 static uint64_t g_drawn;
+FILE *g_trace;
 
 // Memory in 256-byte blocks, [lo, hi). A range past the end wraps around: it
 // then counts as all of memory.
@@ -256,6 +257,7 @@ uint64_t gs_pixels_drawn()
     sync();
     return g_drawn;
 }
+void gs_trace(FILE *out) { g_trace = out; }
 void gs_set_q(float q) { g.q = q; }
 float gs_q() { return g.q; }
 
@@ -1355,6 +1357,30 @@ static void enqueue(int type, const Vertex *v, int n)
     }
     Queue &q = g_queue[g_filling];
     const Draw &d = q.draws.back();
+    if (g_trace) {
+        static uint32_t last = ~0u;
+        static const Queue *in;
+        if (last != q.draws.size() || in != &q) {
+            last = (uint32_t)q.draws.size();
+            in = &q;
+            fprintf(g_trace, "frame %X w%u psm%X mask%X  z %X psm%X w%d test%d  scissor %d %d %d %d  %s%s%s", d.fbp, d.fbw,
+                    d.fpsm, d.fbmsk, d.zbp, d.zpsm, d.zwrite, d.ztst, d.x0, d.y0, d.x1, d.y1, d.iip ? "gouraud " : "",
+                    d.fge ? "fog " : "", d.fst ? "uv " : "");
+            if (d.tme)
+                fprintf(g_trace, " tex %X w%u psm%X %dx%d fn%d tcc%d wrap%d%d mips%d", d.tex.bp[0], d.tex.bw[0], d.tex.psm,
+                        1 << d.tex.tw, 1 << d.tex.th, d.tfx, d.tcc, d.tex.wms, d.tex.wmt, d.tex.levels);
+            if (d.abe)
+                fprintf(g_trace, " blend%d%d%d%d fix%X", d.a, d.b, d.c, d.d, d.fix);
+            if (d.ate)
+                fprintf(g_trace, " atest%d ref%X fail%d", d.atst, d.aref, d.afail);
+            fputc('\n', g_trace);
+        }
+        fprintf(g_trace, " %d:", type);
+        for (int k = 0; k < n; k++)
+            fprintf(g_trace, "  %.1f %.1f %.0f st %.4g %.4g q %.4g c %.0f %.0f %.0f %.0f", v[k].x, v[k].y, v[k].z, v[k].s,
+                    v[k].t, v[k].q, v[k].c[0], v[k].c[1], v[k].c[2], v[k].c[3]);
+        fputc('\n', g_trace);
+    }
     if (!d.fbw)
         return;
     Primitive p;
@@ -1562,6 +1588,10 @@ void gs_write(int reg, uint64_t v)
         g.pending = 0;
         g.pending_bits = 0;
         g.transfer = g.trxdir == 0;
+        if (g_trace)
+            fprintf(g_trace, "transfer %d: %X w%u psm%X -> %X w%u psm%X  %ux%u\n", (int)g.trxdir, field(g.bitbltbuf, 0, 14),
+                    field(g.bitbltbuf, 16, 6), field(g.bitbltbuf, 24, 6), field(g.bitbltbuf, 32, 14),
+                    field(g.bitbltbuf, 48, 6), field(g.bitbltbuf, 56, 6), field(g.trxreg, 0, 12), field(g.trxreg, 32, 12));
         if (g.trxdir == 2)
             local_copy();
         break;

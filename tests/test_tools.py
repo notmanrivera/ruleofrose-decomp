@@ -6,6 +6,7 @@ Each case pins a behaviour that broke, or was new, on 2026-12-01. Prints a
 FAIL line per broken case; exit status 1 on any.
 """
 import sys
+import tempfile
 import traceback
 from pathlib import Path
 
@@ -2684,6 +2685,18 @@ def vtable_check_names():
     assert vtable_check.gcc2_method("render__7MagLifeP3Foo") == ("MagLife", "render")
     assert vtable_check.gcc2_method("renderMain__Q24Eff06EffBg1v") == ("Eff0", "renderMain")
     assert vtable_check.gcc2_method("func_00123456") is None
+
+
+@case
+def virtual_check_views():
+    # the views' slots and argument kinds come from the `virtual` lines of src/
+    _gen_link()
+    import virtual_check
+    with tempfile.TemporaryDirectory() as d:
+        with open(d + "/a.cpp", "w") as f:
+            f.write("struct MnuBase {\n    virtual int load();\n    virtual void step(float theT, const float *theP, int);\n};\n"
+                    "struct Other {\n    virtual void x();\n};\n")
+        assert virtual_check.source_views(d) == {"MnuBase": {0: ("load", ""), 1: ("step", "fii")}}
 
 if __name__ == "__main__":
     sys.exit(1 if FAILS else 0)

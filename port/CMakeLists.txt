@@ -99,6 +99,11 @@ target_compile_options(ror_game PRIVATE
     -ffunction-sections -fdata-sections -w
     # Paths in __FILE__ and the debug info relative to src/, as on the PS2.
     -ffile-prefix-map=${ROR_ROOT}/src/=)
+# To tell whether a fault comes from a draft of i3d that does not match yet.
+option(ROR_I3D_FROM_ELF "Run i3d functions without matching C from the ELF, not from their drafts" OFF)
+if(ROR_I3D_FROM_ELF)
+    set_source_files_properties(${ROR_ROOT}/src/mw/i3d.cpp PROPERTIES COMPILE_OPTIONS -UNON_MATCHING)
+endif()
 # The game's main, renamed: the port's main (port/src/host/main.cpp) calls it.
 set_source_files_properties(${ROR_ROOT}/src/unk/002043DC.cpp PROPERTIES
     COMPILE_DEFINITIONS main=ror_game_main)

@@ -247,6 +247,10 @@ static void vif1(const std::vector<uint32_t> &data)
     while (w < end) {
         const uint32_t code = *w++, op = code >> 24 & 0x7F, imm = code & 0xFFFF, num = code >> 16 & 0xFF;
         const uint32_t left = (uint32_t)(end - w);
+        if (g_trace && op)
+            fprintf(g_trace, "vif %02X num %02X imm %04X  cl%u wl%u mode%u mask%X tops %X  next %08X %08X %08X %08X\n", op, num, imm,
+                    g_vif.cl, g_vif.wl, g_vif.mode, g_vif.mask, g_vif.tops, left > 0 ? w[0] : 0, left > 1 ? w[1] : 0,
+                    left > 2 ? w[2] : 0, left > 3 ? w[3] : 0);
         if ((op & 0x60) == 0x60) {
             const uint32_t size = unpack_words(code >> 26 & 3, code >> 24 & 3, num ? num : 256);
             unpack(code, (const uint8_t *)w, (const uint8_t *)end);

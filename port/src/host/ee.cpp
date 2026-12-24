@@ -224,6 +224,28 @@ template <class T> static inline T load(uint32_t a)
 }
 template <class T> static inline void store(uint32_t a, T v) { memcpy(mem(a), &v, sizeof v); }
 
+// The skinning functions move vertices in and out of the scratchpad with
+// these two channels: 0x1000D000 from it, 0x1000D400 to it. Writing the
+// channel's control register starts one; here it also ends it.
+static void scratchpad_dma(uint32_t channel)
+{
+    volatile uint32_t *reg = (volatile uint32_t *)(uintptr_t)channel;
+    if (!(reg[0] & 0x100))
+        return;
+    uint32_t to = reg[4], n = reg[8] & 0xFFFF, spr = reg[32];
+    for (; n; n--, to += 16, spr += 16) {
+        void *pad = (void *)(uintptr_t)(0x70000000 | (spr & 0x3FF0));
+        if (channel == 0x1000D000)
+            memcpy(mem(to), pad, 16);
+        else
+            memcpy(pad, mem(to), 16);
+    }
+    reg[0] = reg[0] & ~0x100u;
+    reg[4] = to;
+    reg[8] = 0;
+    reg[32] = spr & 0x3FF0;
+}
+
 static bool mmi(Cpu &c, uint32_t code)
 {
     const int rs = code >> 21 & 31, rt = code >> 16 & 31, rd = code >> 11 & 31, sa = code >> 6 & 31;
@@ -509,7 +531,11 @@ static bool step(Cpu &c, uint32_t code)
     case 0x27: t.d[0] = load<uint32_t>(at); return true;
     case 0x28: store(at, t.b[0]); return true;
     case 0x29: store(at, t.h[0]); return true;
-    case 0x2B: store(at, t.w[0]); return true;
+    case 0x2B:
+        store(at, t.w[0]);
+        if (at == 0x1000D000 || at == 0x1000D400)
+            scratchpad_dma(at);
+        return true;
     case 0x1A: um = load<uint64_t>(at & ~7u);           // ldl
         {
             int k = 8 * (7 - (at & 7));

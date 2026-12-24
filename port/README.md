@@ -173,8 +173,8 @@ placed in the PS2 range before the reservation.
 With the game's ELF and disc: the game loads its packs, runs the first script,
 checks the memory card, shows the publisher's screens, plays the logo and
 opening movies and reaches the title menu, which answers to the pad. New Game
-plays the opening, the first storybook page and starts the first scene. To see
-it without a window:
+plays the opening, starts the first scene and opens the storybook "The Little
+Princess", whose pages turn with left and right. To see it without a window:
 
 ```sh
 build/port/rorpc --headless --fast --frames 3000 --press 2600:start \
@@ -192,7 +192,7 @@ not seen there.
 ## Known limits
 
 - No sound effects or voices yet (only music and movies), and no reverb.
-- Drawing is done by the processor, one pixel at a time: slow in full scenes.
+- Drawing is done by the processor (several threads, four pixels at a time).
 - On Windows, methods called through the ELF's vtables or tables of member
   pointers get `this` on the stack, not in `ecx` (thiscall): those calls do
   not work there yet. On Linux they do.
@@ -222,3 +222,9 @@ usual reasons:
   the arguments after it on a PC).
 - `tools/vtable_check.py rorpc SLUS_214.48`: classes that lack one of their
   virtual functions, so that the PC's vtable calls the base class.
+- `tools/virtual_check.py OBJDUMP game.o SLUS_214.48`: virtual functions
+  declared without an argument that the function they reach reads. On the PS2
+  the register still holds the caller's value; here it is garbage.
+
+For a wrong picture, `--gs-trace N:FILE` lists what the GS and VIF1 received
+in the two vsyncs before vsync N.
