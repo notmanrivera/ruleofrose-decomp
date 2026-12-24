@@ -23,13 +23,6 @@ struct MagSceneFocusGif {
     unsigned long long m_v3;
 };
 
-struct MagSceneFocusAnimInfo {
-    tag_I3rRoot_s *m_root;          // +0x00
-    float (*m_mat)[4][4];           // +0x04
-    float *m_speed;                 // +0x08
-    int m_num;                      // +0x0C
-};
-
 // Starts the focus script theScript of theSize bytes (mag/magscenefocus.cpp).
 extern "C" void func_001417E4(MagScene *self, void *theScript, int theSize);
 

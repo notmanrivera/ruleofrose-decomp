@@ -34,7 +34,7 @@ extern "C" int atoi(const char *);
 extern "C" double atof(const char *);
 // Translated mechanically from m2c drafts: only what matches byte for byte.
 
-extern "C" void func_00140390(MagScene *arg0, MagSceneFocusAnimInfo *arg1, void *arg2)
+extern "C" void func_00140390(MagScene *arg0, MagTenkyu *arg1, void *arg2)
 {
     int size = arg1->m_num * sizeof(tag_I3mPosture_s) + arg1->m_num * sizeof(float[4][4]) * 2 + (arg1->m_num + 1) * sizeof(short);
     void *buf = D_006E9800.alloc(size, -1);
@@ -83,8 +83,8 @@ extern "C" void func_0014062C(MagScene *arg0)
 {
     MagSceneMapModels *obj = arg0->m_map;
     for (int i = 0; i < 4; i++, obj++) {
-        for (int j = 0; j < obj->m_unk510; j++) {
-            func_00237830(obj->m_unk508[j], obj->m_unk508[j], obj->m_unk50C[j]);
+        for (int j = 0; j < obj->m_tenkyu.m_num; j++) {
+            func_00237830(obj->m_tenkyu.m_mat[j], obj->m_tenkyu.m_mat[j], obj->m_tenkyu.m_speed[j]);
         }
     }
 }
@@ -94,7 +94,7 @@ extern "C" void func_001406B8(MagScene *arg0, I3dDraw *arg1)
     MagSceneMapModels *obj = arg0->m_map;
     int i;
     for (i = 0; i < 4; i++, obj++) {
-        if (obj->m_unk504 != 0) {
+        if (obj->m_tenkyu.m_root != 0) {
             break;
         }
     }
@@ -136,8 +136,8 @@ extern "C" void func_001406B8(MagScene *arg0, I3dDraw *arg1)
     mat[3][1] = 0.0f;
 
     for (i = 0; i < 4; i++, obj++) {
-        if (obj->m_unk504 != 0) {
-            i3dCallLocked((void *)stage, obj->m_unk504, obj->m_unk508, mat, 0);
+        if (obj->m_tenkyu.m_root != 0) {
+            i3dCallLocked((void *)stage, obj->m_tenkyu.m_root, obj->m_tenkyu.m_mat, mat, 0);
         }
     }
 }

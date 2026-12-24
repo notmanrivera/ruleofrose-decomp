@@ -50,7 +50,7 @@ extern "C" void func_001CBB80(GamMan *, int);
 extern "C" void func_001C4FA4(GamMan *);
 extern "C" int func_001CBAFC(GamMan *, int);
 extern "C" void func_001CB24C(GamMan *, int);
-extern "C" int func_001CB384(GamMan *, int);
+extern "C" void func_001CB384(GamMan *, int);
 extern "C" void func_001D8A8C(ObjStat *, float *);
 extern "C" void func_001DB898(ObjStat *, float *);
 extern "C" void func_001D95C4(ObjStat *, int);
@@ -677,7 +677,6 @@ INCLUDE_RODATA("asm/nonmatchings/game/gamman", D_002FB418);
 
 INCLUDE_RODATA("asm/nonmatchings/game/gamman", D_002FB438);
 
-extern "C" int snprintf(char *, unsigned int, const char *, ...);
 extern "C" int func_0017E5C0(WrdSrv *, int);
 extern "C" int func_001D96EC(ObjStat *, ObjStatSave *);
 extern "C" void func_0020EDA4(ScrMan *, ScrBlock18000 *);
@@ -3942,16 +3941,14 @@ extern "C" void func_001CB24C(GamMan *arg0, int arg1)
     }
 }
 
-// func_00144334 returns nothing, but func_001CB384 ends in a jump to it, as a
-// return of its value; the alias keeps that tail call.
-extern "C" int func_00144334_tail(int theOn) asm("func_00144334");
-extern "C" int func_001CB384(GamMan *arg0, int arg1)
+extern "C" void func_001CB384(GamMan *arg0, int arg1)
 {
     int temp_a1;
     int temp_v0;
 
     if (arg1 == -1) {
-        return func_00144334_tail(0);
+        func_00144334(0);
+        return;
     }
     arg0->m_dogOid = arg1;
     temp_v0 = reinterpret_cast<int>(arg0->getACHRstat((unsigned int) arg1));

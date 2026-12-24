@@ -66,7 +66,7 @@ public:
     int m_mtn;                          // +0x70: the walk motion (ACHRstat property 0x1100; func_001F6308)
     float m_mtnSpeed;                   // +0x74: its frame step (property 0x1103 times 1/60)
     float m_rotSpeed;                   // +0x78: turn rate (property 0x1104; func_001F0F9C)
-    void (TskMoveTypeGen::*m_func)();   // +0x7C
+    int (TskMoveTypeGen::*m_func)();    // +0x7C
     int m_unk84;                        // +0x84
     unsigned char m_pad88[0x8];
     TskVec4 m_lastPos;                  // +0x90: the last position that passed the hit test (func_001EAB54)

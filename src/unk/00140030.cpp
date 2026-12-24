@@ -9,7 +9,7 @@
 
 extern "C" int strncasecmp(const char *, const char *, unsigned int);
 extern BedMemory D_006E9800;        // the global heap
-extern "C" void func_00140390(MagScene *arg0, MagSceneFocusAnimInfo *arg1, void *arg2);
+extern "C" void func_00140390(MagScene *arg0, MagTenkyu *arg1, void *arg2);
 
 // Loads "tenkyu.rpk" of thePack into map slot theNo: its model and, when the
 // pack starts with a motion, the node animation.
@@ -20,7 +20,7 @@ extern "C" void func_00140030(MagScene *self, int theNo, BedPfh *thePack, I3dDra
         return;
     }
     BedPfh pfh(thePack->getFileTop(i));
-    MagSceneFocusAnimInfo *info = (MagSceneFocusAnimInfo *)&self->m_map[theNo].m_unk504;
+    MagTenkyu *info = &self->m_map[theNo].m_tenkyu;
     i = 0;
     void *anim = 0;
     if (strncasecmp((const char *)pfh.getFileTop(0), "I3D_I3M", 7) == 0) {

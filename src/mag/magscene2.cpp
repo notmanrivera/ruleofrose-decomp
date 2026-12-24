@@ -521,7 +521,7 @@ extern "C" int func_00138610(MagScene *self, I3dDraw *theDraw, const char *theNa
 #line 768
     ASSERT_S(p, D_002EDD80);
     int no = self->func_001377F0(theDraw, 9999, (int)p, 0);
-    *(void **)((char *)self + no * 0x520 + 0x29540) = p;
+    self->m_map[no].m_data = p;
     return no;
 }
 

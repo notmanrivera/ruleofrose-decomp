@@ -498,7 +498,7 @@ int TskMoveTypeGen::exec(int, int, void *)
 {
     TskMoveTypeGen *arg0 = this;
     if (arg0->m_cnt > 0) {
-        (arg0->*(arg0->m_func))();
+        return (arg0->*(arg0->m_func))();
     } else {
         return func_001EAF00((TskMoveTypeGen *)arg0);
     }

@@ -80,6 +80,16 @@ struct MagPrivateColli {
     DogVector m_p2;
 };
 
+// A map's "tenkyu" (sky dome) model: drawn by mag/magscenefocus.cpp, freed by
+// mag/magscenetenkyu.cpp. Member names are ours.
+struct MagTenkyu {
+    tag_I3rRoot_s *m_root;          // +0x00: the model, in the global heap
+    float (*m_mat)[4][4];           // +0x04: node matrices,
+    float *m_speed;                 // +0x08: their turn per frame
+    int m_num;                      // +0x0C: and their number
+};
+STATIC_ASSERT(sizeof(MagTenkyu) == 0x10, MagTenkyu_size);
+
 // One of the maps loaded in the scene (m_map).
 struct MagCamPathData;
 struct MagSceneMapModels {
@@ -93,10 +103,7 @@ struct MagSceneMapModels {
     int m_path_num;                 // +0x4F8
     MagCamPathData **m_path;        // +0x4FC
     int *m_lights;                  // +0x500: the pack's "_l.bin" (func_0013F658 reads it)
-    tag_I3rRoot_s *m_unk504;        // +0x504: a model drawn by mag/magscenefocus.cpp, its
-    float (*m_unk508)[4][4];        // +0x508: node matrices,
-    float *m_unk50C;                // +0x50C: their turn per frame
-    int m_unk510;                   // +0x510: and their number
+    MagTenkyu m_tenkyu;             // +0x504
     unsigned char m_unk514[0xC];
 };
 STATIC_ASSERT(sizeof(MagSceneMapModels) == 0x520, MagSceneMapModels_size);

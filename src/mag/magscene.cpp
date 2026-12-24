@@ -2181,7 +2181,7 @@ MagScene::MagScene()
         m_map[i].m_path_num = 0;
         m_map[i].m_path = 0;
         m_map[i].m_lights = 0;
-        memset(&m_map[i].m_unk504, 0, 0x10);
+        memset(&m_map[i].m_tenkyu, 0, sizeof(MagTenkyu));
     }
     func_00140A84(this);
     m_defaultSndId = 0;
