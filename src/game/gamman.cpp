@@ -5729,8 +5729,6 @@ extern "C" void func_001D080C(GamMan *arg0, unsigned int arg1, int arg2)
     }
 }
 
-// NON_MATCHING: 15 edits: only $f8/$f9/$f10 (box[1] chain, box[0], box[2]) take each other's place
-#ifdef NON_MATCHING
 extern "C" void func_001D091C(GamMan *self, unsigned int oid, float *box)
 {
     ObjStat *object = 0;
@@ -5757,23 +5755,26 @@ extern "C" void func_001D091C(GamMan *self, unsigned int oid, float *box)
         col.m_size = (box[3] - box[4] + box[5]) / 3.0f;
 
         float c = cosf(box[6]);
-        float w = box[3] * 0.5f;
+        float w = box[3] / 2;
         float s = sinf(box[6]);
-        float d = box[5] * 0.5f;
-        corners[0][0] = c * -w + s * -d + box[0];
-        corners[0][1] = -s * -w + c * -d + box[2];
-        corners[1][0] = c * w + s * -d + box[0];
-        corners[3][1] = -s * -w + c * d + box[2];
-        corners[3][0] = c * -w + s * d + box[0];
-        corners[1][1] = -s * w + c * -d + box[2];
-        corners[2][0] = c * w + s * d + box[0];
-        corners[2][1] = -s * w + c * d + box[2];
-
+        float d = box[5] / 2;
+        float x = box[0];
+        register float y PS2_REG("$f8") = box[1];
+        float z = box[2];
+        corners[0][0] = c * -w + s * -d + x;
+        corners[0][1] = -s * -w + c * -d + z;
+        corners[1][0] = c * w + s * -d + x;
+        corners[1][1] = -s * w + c * -d + z;
+        corners[3][0] = c * -w + s * d + x;
+        corners[2][0] = c * w + s * d + x;
+        corners[3][1] = -s * -w + c * d + z;
+        corners[2][1] = -s * w + c * d + z;
+        float bottom = y - box[4];
         p1[0] = corners[0][0];
-        p1[1] = box[1];
-        p2[0] = corners[1][0];
-        p2[1] = box[1] - box[4] - 1.0f;
+        p1[1] = y;
         p1[2] = corners[0][1];
+        p2[0] = corners[1][0];
+        p2[1] = bottom - 1.0f;
         p2[2] = corners[1][1];
         col.m_edge[0] = func_00135E20(colli, p1, p2);
 
@@ -5807,9 +5808,6 @@ extern "C" void func_001D091C(GamMan *self, unsigned int oid, float *box)
         func_001D5BC8(self, 0, oid);
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/gamman", func_001D091C);
-#endif
 
 extern "C" void func_001D0C64(GamMan *arg0, unsigned int arg1, GamColliQuad *arg2)
 {
