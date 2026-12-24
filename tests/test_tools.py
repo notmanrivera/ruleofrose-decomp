@@ -2650,7 +2650,7 @@ def gen_link_structor_wrappers():
     assert g.structor_kind("_ZN6EmyOutC2Ev") == "C"
     assert g.structor_kind("_$_6EmyOut") == ""
     for kind, flags in (("D0", "3"), ("D1", "2"), ("D2", "0")):
-        c = "\n".join(g.wrapper_c(0, f"_ZN6EmyOut{kind}Ev", "_$_6EmyOut", None, False, False))
+        c = "\n".join(g.wrapper_c(0, f"_ZN6EmyOut{kind}Ev", "_$_6EmyOut", None))
         assert f"ror_target_0(self, {flags})" in c, c
 
 
@@ -2659,7 +2659,7 @@ def gen_link_vtables():
     # a missing destructor logs; one from C code gets a complete and a deleting entry
     g = _gen_link()
     table = {"_$_1A": (0x200000, "func"), "_$_1B": (0x200010, "func")}
-    c = "\n".join(g.vtables_c({0x2E0000: 0}, {}, {0x200000: "_$_1A"}, table, lambda s: f'"{s}"', False))
+    c = "\n".join(g.vtables_c({0x2E0000: 0}, {}, {0x200000: "_$_1A"}, table, lambda s: f'"{s}"'))
     assert "{0x002E0000u, ror_ps2_vtable_0 + 2}" in c
     assert "ror_dtor_00200000_1(void *self) { ror_dtor_00200000(self, 2); }" in c
     assert "ror_dtor_00200000_0(void *self) { ror_dtor_00200000(self, 3); }" in c
@@ -2672,10 +2672,10 @@ def gen_link_bridge():
     g = _gen_link()
     decl = dict(kind="func", ret=("float", 4, "float"), params=[4, 8, 4], kinds="ilf", member=False, varargs=False)
     stub = dict(file="mw/i3d", decl=decl, addr=0x218D40, raw="f")
-    c = "\n".join(g.bridge_c(7, stub, ""))
+    c = "\n".join(g.bridge_c(7, stub))
     assert 'ror_ee_call(7, 0x00218D40u, "filf", w)' in c and "__builtin_memcpy(w + 3, &a2, 4);" in c, c
-    assert g.bridge_c(7, dict(stub, file="game/main"), "") is None
-    assert g.bridge_c(7, dict(stub, decl=dict(decl, varargs=True)), "") is None
+    assert g.bridge_c(7, dict(stub, file="game/main")) is None
+    assert g.bridge_c(7, dict(stub, decl=dict(decl, varargs=True))) is None
 
 
 @case
