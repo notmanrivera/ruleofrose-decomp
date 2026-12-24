@@ -2,10 +2,10 @@
 // hands over the SPU's ADPCM; each vsync mixes the samples that belong to it
 // and queues them for SDL (and for the --wav file). So a stream lasts the same
 // number of vsyncs with or without a sound card. PCM streams (no movie of the
-// disc has one) only spend their data. The sound effects (rxSndSe...) are
-// still stubs.
+// disc has one) only spend their data. The sound effects are in rxsndse.cpp.
 #include "../host/runtime.h"
 #include "../host/stub_runtime.h"
+#include "rxsnd.h"
 
 #include <SDL3/SDL.h>
 #include <math.h>
@@ -15,7 +15,7 @@ using namespace ror;
 
 namespace {
 
-const int kRate = 48000, kStreams = 48;
+const int kRate = kSoundRate, kStreams = 48;
 const double kPerVsync = kRate / 59.94;
 
 struct Stream {
@@ -69,21 +69,11 @@ int close_stream(Stream *list, int h)
     return s ? 0 : -1;
 }
 
-// One 16-byte block: 28 samples.
 void decode(Stream &s, int channel, const uint8_t *block)
 {
-    static const int kFilter[5][2] = {{0, 0}, {60, 0}, {115, -52}, {98, -55}, {122, -60}};
-    const int shift = block[0] & 15, *f = kFilter[(block[0] >> 4) % 5];
-    int *old = s.history[channel];
-    for (int i = 0; i < 28; i++) {
-        const int nibble = block[2 + i / 2] >> (i & 1 ? 4 : 0) & 15;
-        int v = (int16_t)(nibble << 12) >> (shift > 12 ? 9 : shift);
-        v += (old[0] * f[0] + old[1] * f[1] + 32) >> 6;
-        v = v < -32768 ? -32768 : v > 32767 ? 32767 : v;
-        old[1] = old[0];
-        old[0] = v;
-        s.pcm[channel].push_back((int16_t)v);
-    }
+    int16_t out[28];
+    adpcm_block(block, s.history[channel], out);
+    s.pcm[channel].insert(s.pcm[channel].end(), out, out + 28);
 }
 
 void mix_stream(Stream &s, float *out, int n)
@@ -91,7 +81,8 @@ void mix_stream(Stream &s, float *out, int n)
     if (!s.open || s.paused)
         return;
     const double step = s.step * s.pitch;
-    const float volume[2] = {s.left_volume * g_master[0] / 16384.0f, s.right_volume * g_master[1] / 16384.0f};
+    const float volume[2] = {s.left_volume * g_master[0] * g_system_volume[0] / 2097152.0f,
+                             s.right_volume * g_master[1] * g_system_volume[1] / 2097152.0f};
     const int count = (int)s.pcm[0].size();
     for (int i = 0; i < n && s.at < count; i++, s.at += step) {
         const int k = (int)s.at;
@@ -125,6 +116,23 @@ void wav_header()
 
 }  // namespace
 
+int ror::g_system_volume[2] = {0x80, 0x80};
+
+void ror::adpcm_block(const uint8_t *block, int old[2], int16_t out[28])
+{
+    static const int kFilter[5][2] = {{0, 0}, {60, 0}, {115, -52}, {98, -55}, {122, -60}};
+    const int shift = block[0] & 15, *f = kFilter[(block[0] >> 4) % 5];
+    for (int i = 0; i < 28; i++) {
+        const int nibble = block[2 + i / 2] >> (i & 1 ? 4 : 0) & 15;
+        int v = (int16_t)(nibble << 12) >> (shift > 12 ? 9 : shift);
+        v += (old[0] * f[0] + old[1] * f[1] + 32) >> 6;
+        v = v < -32768 ? -32768 : v > 32767 ? 32767 : v;
+        old[1] = old[0];
+        old[0] = v;
+        out[i] = (int16_t)v;
+    }
+}
+
 void ror::sound_init()
 {
     if (!g_opt.wav.empty() && !(g_wav = fopen(g_opt.wav.c_str(), "wb")))
@@ -152,6 +160,7 @@ void ror::sound_work()
     memset(mix, 0, sizeof(mix));
     for (Stream &s : g_adpcm)
         mix_stream(s, mix, n);
+    effects_mix(mix, n);
     for (int i = 0; i < n * 2; i++)
         out[i] = (int16_t)(mix[i] < -32768 ? -32768 : mix[i] > 32767 ? 32767 : mix[i]);
     // A game that ran ahead of the sound card drops samples, not latency.

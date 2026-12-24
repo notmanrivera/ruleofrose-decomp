@@ -254,6 +254,14 @@ static void vif1(const std::vector<uint32_t> &data)
         if ((op & 0x60) == 0x60) {
             const uint32_t size = unpack_words(code >> 26 & 3, code >> 24 & 3, num ? num : 256);
             unpack(code, (const uint8_t *)w, (const uint8_t *)end);
+            if (g_trace)                            // what it wrote, as floats and words
+                for (uint32_t i = 0, to = (imm & 0x3FF) + (imm >> 15 ? g_vif.tops : 0); i < std::min(num, 20u); i++, to++) {
+                    uint32_t q[4];
+                    float v[4];
+                    memcpy(q, g_vu1_mem + (to & 0x3FF) * 16, 16);
+                    memcpy(v, q, 16);
+                    fprintf(g_trace, "  vu %03X  %08X %08X %08X %08X  %g %g %g %g\n", to & 0x3FF, q[0], q[1], q[2], q[3], v[0], v[1], v[2], v[3]);
+                }
             w += std::min(size, left);
             continue;
         }

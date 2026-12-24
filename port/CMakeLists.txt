@@ -127,6 +127,7 @@ add_library(ror_runtime OBJECT
     src/sdk/libdma.cpp
     src/sdk/libmpeg.cpp
     src/sdk/rxsnd.cpp
+    src/sdk/rxsndse.cpp
     src/sdk/rxsys.cpp
     src/sdk/libgraph.cpp
     src/sdk/libmc.cpp

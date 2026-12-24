@@ -191,7 +191,8 @@ not seen there.
 
 ## Known limits
 
-- No sound effects or voices yet (only music and movies), and no reverb.
+- No reverb, and the sound effects are new: volumes were not compared with
+  the console yet.
 - Drawing is done by the processor (several threads, four pixels at a time).
 - On Windows, methods called through the ELF's vtables or tables of member
   pointers get `this` on the stack, not in `ecx` (thiscall): those calls do
