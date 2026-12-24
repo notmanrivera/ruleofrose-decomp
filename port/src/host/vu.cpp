@@ -25,6 +25,15 @@ static inline int ft(uint32_t c) { return c >> 16 & 31; }
 static inline int fs(uint32_t c) { return c >> 11 & 31; }
 static inline int fd(uint32_t c) { return c >> 6 & 31; }
 static inline int special2(uint32_t c) { return (int)((c & 3) | (c >> 4 & 0x7C)); }
+
+// DIV, SQRT, RSQRT and WAITQ wait for the division before them, and the upper
+// instruction of the pair with them: it reads the new Q. The clipping
+// programs rely on it (WAITQ with ADDq).
+static bool waits_q(uint32_t low)
+{
+    return low >> 25 == 0x40 && (low & 0x3F) >= 0x3C && special2(low) >= 0x38 && special2(low) <= 0x3B;
+}
+
 static inline float in(float v) { return ps2_float(v); }
 
 static int32_t to_int(float v, float scale)
@@ -569,6 +578,8 @@ bool Vu::run_plain(uint32_t pc)
         const bool imm = up >> 31;
         bad_pc = pc;
         wait_vf(up, low, !imm);
+        if (!imm && waits_q(low))
+            wait_q();
         tick();
         branch = -1;
         m_out.reg = -1;
@@ -616,6 +627,7 @@ struct Vu::Op {
     uint8_t out;                    // the register it writes, 0: none
     uint8_t wait[4];                // registers either instruction waits for
     uint8_t lfs, lft, lfd, ldest;   // the lower instruction's
+    bool wait_q;                    // for the divider: both instructions wait
     bool end;
     bool decoded;
 };
@@ -929,6 +941,7 @@ struct VuFast {
         else
             decode_lower(v, o, low);
         decode_waits(o, up, low, !imm);
+        o.wait_q = !imm && waits_q(low);
         o.end = up >> 30 & 1;
         return o.decoded = true;
     }
@@ -959,6 +972,8 @@ struct VuFast {
             const uint32_t *ready = v.m_vf_ready;
             const uint32_t w0 = std::max(ready[o.wait[0]], ready[o.wait[1]]), w1 = std::max(ready[o.wait[2]], ready[o.wait[3]]);
             v.m_cycle = std::max(v.m_cycle, std::max(w0, w1));
+            if (o.wait_q)
+                v.wait_q();
             v.m_branch = -1;
             const __m128 result = o.up(v, o);
             if (!o.low(v, o)) {
@@ -988,8 +1003,8 @@ bool Vu::run(uint32_t pc)
 {
     pc &= micro_mask;
 #ifdef ROR_VU_CHECK
-    static Vu other;
-    static uint8_t other_mem[0x4000];
+    static thread_local Vu other;           // VU0 and VU1 run in different threads
+    alignas(16) static thread_local uint8_t other_mem[0x4000];
     other = *this;
     other.xgkick = nullptr;
     other.mem = other_mem;
