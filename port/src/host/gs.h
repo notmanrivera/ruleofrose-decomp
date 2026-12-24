@@ -1,0 +1,30 @@
+// The PS2's Graphics Synthesizer in software: 4 MB of memory with the GS's
+// own pixel arrangement, its registers, and a rasterizer. It takes the GIF
+// packets the game and the VU1 programs build (gif.cpp feeds it).
+#ifndef ROR_GS_H
+#define ROR_GS_H
+
+#include <stdint.h>
+
+#include <vector>
+
+namespace ror {
+
+void gs_reset();
+void gs_write(int reg, uint64_t value);                 // a register, as A+D
+void gs_image(const uint64_t *data, uint32_t count);    // HWREG, count 64-bit words
+void gs_set_q(float q);                                 // Q for the next packed RGBAQ
+float gs_q();
+// Local to host transfer: what the registers describe, tightly packed.
+void gs_read_image(void *out, uint32_t size);
+// What a display buffer (the privileged registers) shows, as RGBX rows.
+struct GsPicture {
+    int width, height;
+    std::vector<uint32_t> pixels;
+};
+void gs_picture(uint64_t dispfb, uint64_t display, uint64_t smode2, GsPicture &out);
+uint64_t gs_pixels_drawn();
+
+}  // namespace ror
+
+#endif

@@ -49,6 +49,7 @@ static void describe(uint32_t pc, uint32_t fault, uint32_t sp, const char *what)
     char stubs[512];
     last_stubs(stubs, sizeof stubs);
     log("  last stubs called (newest first is last): %s", stubs[0] ? stubs : "(none)");
+    ee_report();
 }
 
 #ifdef _WIN32

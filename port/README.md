@@ -1,11 +1,11 @@
-# port/: the PC build (milestone 1, skeleton)
+# port/: the PC build
 
 A CMake project that compiles the game's C/C++ (`src/` without `src/sdk`, the files that
 `tools/host_check.py` checks) for **32-bit x86**, links it with stubs for
 everything that is still assembly, and runs the game's `main` in a SDL3
-window. It does not render: each PS2 vsync clears the window and swaps.
-The goal of this milestone is a binary that starts, so the work can see
-where init stops and why.
+window. The pictures come from a software version of the PS2's graphics chip.
+Today it plays the opening logos and movie and reaches the title menu (see
+"Where it is today"), with their music.
 
 Nothing from the game is in this directory or in the build: the ELF and the
 disc are read at run time from the user's own copies, given on the command
@@ -67,8 +67,13 @@ build/port/rorpc --headless --frames 120 --timeout 5   # no data: how far init g
 | `--iso PATH` / `--disc DIR` | the disc, served as `cdrom0:` (ISO 9660, names matched without case and without `;1`) |
 | `--frames N` | exit 0 after N vsyncs |
 | `--timeout S` | exit 4 if no vsync comes for S seconds, with where the game thread is |
-| `--headless` | SDL's dummy video driver and no OpenGL (for CI) |
-| `--no-gl` | a window without a GL context |
+| `--headless` | no window (for CI) |
+| `--no-gl` | a window that does not use the graphics card |
+| `--card DIR` | the memory card in slot 1, a directory (default `./ror-card`); formatting it never erases files |
+| `--screenshots DIR`, `--every N` | write the picture as `DIR/<vsync>.png` every N vsyncs (default 60), also with `--headless`. Game pictures: do not commit or publish them |
+| `--wav FILE` | write the sound as a WAV file, also with `--headless` |
+| `--press N:BUTTON,...` | press buttons by themselves, each at vsync N, for tests (`--press 2600:start`) |
+| `--fast` | do not hold the game to 60 vsyncs a second |
 | `--stop-at-first-stub` | exit 5 at the first call of a function without a body |
 | `--quiet-stubs` | no log line per first stub call |
 | `--assert-abort` | exit 8 at the first failed `ASSERT` (default: log it and go on) |
@@ -124,13 +129,33 @@ Q/W L1/R1, 1/2 L2/R2; or any SDL gamepad.
    replacements for the parts of the SDK the start-up needs (libgraph,
    libdma, libpad, the IOP file calls of sif, libcdvd, kernel calls).
 
+### The parts still in assembly: the bridge
+
+The renderer library `mw/i3d` is not all C yet. A function of it whose
+signature is known does not get an empty stub: `src/host/ee.cpp` runs its
+MIPS code from the user's ELF in an interpreter (with VU0, `vu.cpp`), on the
+same memory. Calls go both ways, so each function can move to C by itself.
+
+### Pictures and movies
+
+`sceDmaSend` (`src/sdk/libdma.cpp`) walks the DMA chain and draws it before it
+returns: VIF1 and its unpacking, the VU1 programs of the ELF (`vu.cpp`), the
+GIF (`gif.cpp`) and the GS with its 4 MB of memory, swizzling included
+(`gs.cpp`). At each vsync `video.cpp` shows the buffer that the game chose.
+
+Movies: `src/sdk/libmpeg.cpp` hands the packets to the game's callbacks as
+Sony's library did, and `src/host/mpeg2.cpp`, our own decoder, turns them into
+pictures (what the disc has: progressive MPEG-2). Music and movie sound go through
+`src/sdk/rxsnd.cpp`, which decodes the SPU's ADPCM and mixes one vsync at a time.
+
 ### Guest memory
 
 The game's code uses PS2 addresses as plain pointers (data symbols,
 `0x70000000` scratchpad, hardware registers), so the port reserves them at
 the same addresses in a 32-bit process: RAM `0x00100000-0x02000000`, the EE
 registers `0x10000000` (64 KiB), VU memory `0x11000000` (64 KiB), the GS
-registers `0x12000000` (8 KiB) and the scratchpad `0x70000000` (16 KiB).
+registers `0x12000000` (8 KiB) and the scratchpad `0x70000000` (16 KiB). RAM is
+also visible at its uncached addresses, `+0x20000000` and `+0x30000000`.
 The MIPS code in it is useless here: `guest_code_install` fills it with
 breakpoints and, at the address of every function the port has (ours or a
 stub), writes a jump to it. So a callback read from the ELF's data works, and
@@ -143,16 +168,18 @@ stack below `0x80000000`, because it does signed arithmetic on addresses. On Win
 without ASLR, with a 256 KiB main stack, so that nothing of the process is
 placed in the PS2 range before the reservation.
 
-## Where init stops today (2026-12-24)
+## Where it is today (2026-12-24)
 
-With the game's ELF and disc (`--headless`, Linux): the global constructors
-run, the i3d version check passes, the game loads `LOADING.BIN`,
-`PREMIERE.RPK`, `mapunit.bin`, `CHARA.RPK`, the menu and effect packs and the
-first script (`data/SEQ/W099/W000.WRD`), and its interpreter
-(`func_00214C24`: scripts are MIPS code) runs it far enough to create the
-player. After 94 vsyncs the first scene is drawn and it crashes in
-`func_00223878` (`src/mw/i3d.cpp`), on a null pointer that i3d stubs left.
-Next step: i3d's render stages and packets.
+With the game's ELF and disc: the game loads its packs, runs the first script,
+checks the memory card, shows the publisher's screens, plays the logo and
+opening movies and reaches the title menu, which answers to the pad. New Game
+loads the first scene and crashes there, in the effects (`func_00176CC8`). To see
+it without a window:
+
+```sh
+build/port/rorpc --headless --fast --frames 3000 --press 2600:start \
+    --elf SLUS_214.48 --iso RuleOfRose.iso --screenshots shots --every 100
+```
 
 Without the ELF the game waits forever in the i3d version check
 (`MagSystem::init` compares 36 structure sizes with a table of the ELF), so
@@ -164,16 +191,14 @@ not seen there.
 
 ## Known limits
 
-- No rendering, no sound, no VU/DMA: the GS and DMA calls are logged and
-  return success.
+- No sound effects or voices yet (only music and movies), and no reverb.
+- Drawing is done by the processor, one pixel at a time: slow in full scenes.
 - On Windows, methods called through the ELF's vtables or tables of member
   pointers get `this` on the stack, not in `ecx` (thiscall): those calls do
   not work there yet. On Linux they do.
-- `rxfile` reads finish at once; its streaming calls (movies, music) are
-  still stubs.
+- `rxfile` reads finish at once.
 - Without `--elf` all game data is zero.
 - `T0_COUNT` and the other timers do not count.
-- The uncached mirrors `0x20000000`/`0x30000000` are not mapped.
 - Some structures do not have the PS2 layout yet (`long` is 64-bit on the
   EE and 32-bit here, so the GS register structures such as `tGS_PMODE`,
   built from `unsigned long` bit-fields, are 12 bytes here and 8 there), so data read
@@ -185,4 +210,15 @@ not seen there.
   ones follow the SDK.
 - `DogActor::getNodeIndexByName` is declared without a body in
   `unk/EffFire1.cpp` and defined nowhere; it is a stub with no PS2 address.
-- Windows was only cross-built; it was not run (see the task report).
+- Windows was only cross-built; it was not run.
+
+## Checks for PC-only faults
+
+Code that matches on the PS2 can still be wrong here. Two tools list the
+usual reasons:
+
+- `tools/call_check.py OBJDUMP game.o`: functions declared in one file with
+  other argument types than their definition (an `int` for a `long long` moves
+  the arguments after it on a PC).
+- `tools/vtable_check.py rorpc SLUS_214.48`: classes that lack one of their
+  virtual functions, so that the PC's vtable calls the base class.

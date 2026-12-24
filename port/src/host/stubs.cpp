@@ -131,6 +131,7 @@ void last_stubs(char *out, size_t size)
 {
     log("exit %d: %s", code, why);
     print_summary();
+    gfx_report();
     fflush(stdout);
     _Exit(code);
 }

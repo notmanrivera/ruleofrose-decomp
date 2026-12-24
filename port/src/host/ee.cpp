@@ -1,0 +1,680 @@
+// The bridge for functions that are not in C++ yet: an interpreter of the
+// EE's instructions that runs them from the user's own ELF. gen_link.py's
+// stubs for mw/i3d call ror_ee_call; pointers are the same on both sides
+// (guest_memory.cpp maps the PS2's addresses), so only the arguments move
+// from the PC's stack to registers. Calls that leave the library go to the
+// PC's functions. As functions get their C++, their stubs disappear and this
+// runs less; it also gives the original's answer to compare ours with.
+#include "runtime.h"
+#include "stub_runtime.h"
+#include "vu.h"
+
+#include <math.h>
+#include <stdio.h>
+#include <string.h>
+
+#include <vector>
+
+extern "C" {
+void *sceDmaGetChan(int);
+void sceDmaSend(void *, void *);
+int sceDmaSync(void *, int, int);
+int sceGsSyncPath(int, unsigned short);
+}
+
+namespace ror {
+
+// mw/i3d: what runs here instead of in its C++ once the bridge is entered.
+static const uint32_t kStart = 0x00218D40, kEnd = 0x00237D00;
+// VU0's micro programs, as VIF packets inside .vutext.
+static const uint32_t kVu0Code = 0x002949F0, kVu0CodeEnd = 0x002953B0;
+static const uint32_t kReturn = 0xFFFFFFF0;     // $ra of the outermost function
+
+static std::vector<uint32_t> g_code;            // the MIPS code, before guest_code_install
+static bool g_ready;
+static Vu g_vu0;
+
+union Reg {
+    uint64_t d[2];
+    int64_t sd[2];
+    uint32_t w[4];
+    int32_t sw[4];
+    uint16_t h[8];
+    uint8_t b[16];
+};
+
+struct Cpu {
+    Reg r[32];
+    Reg hi, lo;
+    union { float f[32]; uint32_t fw[32]; };
+    float acc;
+    bool cond;
+    uint32_t pc;
+};
+
+static thread_local const Cpu *g_cpu;           // the innermost call's registers
+static thread_local uint32_t g_sp;              // of the innermost call, 0 outside
+alignas(16) static uint8_t g_stack[256 * 1024];
+
+void ee_init()
+{
+    const uint32_t *text = (const uint32_t *)(uintptr_t)kStart;
+    g_code.assign(text, text + (kEnd - kStart) / 4);
+    g_ready = false;
+    for (uint32_t w : g_code)
+        g_ready |= w != 0;
+    if (!g_ready)
+        return;
+    g_vu0.micro = (uint8_t *)(uintptr_t)0x11000000;
+    g_vu0.mem = (uint8_t *)(uintptr_t)0x11004000;
+    g_vu0.micro_mask = 511;
+    g_vu0.mem_mask = 255;
+    g_vu0.reset();
+    int programs = 0;
+    for (uint32_t at = kVu0Code; at + 4 <= kVu0CodeEnd;) {
+        uint32_t code = *(const uint32_t *)(uintptr_t)at;
+        at += 4;
+        if (code >> 24 != 0x4A)     // MPG
+            continue;
+        uint32_t n = code >> 16 & 0xFF ? code >> 16 & 0xFF : 256, to = code & 511;
+        if (at + 8 * n > kVu0CodeEnd || to + n > 512)
+            break;
+        memcpy(g_vu0.micro + 8 * to, (const void *)(uintptr_t)at, 8 * n);
+        at += 8 * n;
+        programs++;
+    }
+    log("bridge: runs mw/i3d's missing functions from the ELF (%d VU0 programs)", programs);
+}
+
+// For crash reports: where the bridge was, if it was running.
+void ee_report()
+{
+    if (!g_cpu)
+        return;
+    const Cpu &c = *g_cpu;
+    uint32_t off = 0, from = 0;
+    const char *name = guest_symbol(c.pc, &off), *caller = guest_symbol(c.r[31].w[0], &from);
+    log("  in the bridge at %08X (%s+0x%X), $ra %08X (%s+0x%X)", c.pc, name ? name : "?", off, c.r[31].w[0],
+        caller ? caller : "?", from);
+    for (int k = 0; k < 32; k += 8)
+        log("  $%-2d %08X %08X %08X %08X %08X %08X %08X %08X", k, c.r[k].w[0], c.r[k + 1].w[0], c.r[k + 2].w[0],
+            c.r[k + 3].w[0], c.r[k + 4].w[0], c.r[k + 5].w[0], c.r[k + 6].w[0], c.r[k + 7].w[0]);
+}
+
+[[noreturn]] static void unknown(uint32_t pc, uint32_t code)
+{
+    log("bridge: instruction %08X at %08X is not supported", code, pc);
+    finish(EXIT_CRASH, "the bridge met an unknown instruction");
+}
+
+// ------------------------------------------------------------ calls to the PC
+
+static float arg_f(const Cpu &c, int i) { return c.f[12 + i]; }
+template <class T> static T arg_p(const Cpu &c, int i) { return (T)(uintptr_t)c.r[4 + i].w[0]; }
+static void ret_i(Cpu &c, int32_t v) { c.r[2].sd[0] = v; }
+
+// printf's arguments are 64-bit registers here and 4 or 8 bytes on the PC.
+static void format(const Cpu &c, int first, const char *fmt, char *out, size_t size)
+{
+    size_t n = 0;
+    int next = first;
+    while (*fmt && n + 1 < size) {
+        if (*fmt != '%') {
+            out[n++] = *fmt++;
+            continue;
+        }
+        char spec[32];
+        size_t s = 0;
+        spec[s++] = *fmt++;
+        while (*fmt && s < sizeof spec - 1) {
+            spec[s++] = *fmt;
+            if (strchr("diouxXcsfeEgGp%", *fmt++))
+                break;
+        }
+        spec[s] = 0;
+        char kind = spec[s - 1];
+        int w;
+        if (kind == '%') {
+            w = snprintf(out + n, size - n, "%%");
+        } else if (strchr("feEgG", kind)) {
+            double d;
+            memcpy(&d, &c.r[4 + next++], 8);
+            w = snprintf(out + n, size - n, spec, d);
+        } else if (strstr(spec, "ll")) {
+            w = snprintf(out + n, size - n, spec, (long long)c.r[4 + next++].d[0]);
+        } else {
+            w = snprintf(out + n, size - n, spec, c.r[4 + next++].w[0]);
+        }
+        if (w > 0)
+            n += (size_t)w < size - n ? (size_t)w : size - n - 1;
+    }
+    out[n] = 0;
+}
+
+static bool call_library(Cpu &c, uint32_t target)
+{
+    char text[1024];
+    switch (target) {
+    case 0x0026C970: c.f[0] = sinf(arg_f(c, 0)); return true;
+    case 0x0026C7E0: c.f[0] = cosf(arg_f(c, 0)); return true;
+    case 0x0026CAD0: c.f[0] = acosf(arg_f(c, 0)); return true;
+    case 0x002792C8: ret_i(c, memcmp(arg_p<void *>(c, 0), arg_p<void *>(c, 1), c.r[6].w[0])); return true;
+    case 0x0027935C: memcpy(arg_p<void *>(c, 0), arg_p<void *>(c, 1), c.r[6].w[0]); c.r[2] = c.r[4]; return true;
+    case 0x00279510: memset(arg_p<void *>(c, 0), c.r[5].sw[0], c.r[6].w[0]); c.r[2] = c.r[4]; return true;
+    case 0x0027A100: ret_i(c, strcmp(arg_p<char *>(c, 0), arg_p<char *>(c, 1))); return true;
+    case 0x0027A244: strcpy(arg_p<char *>(c, 0), arg_p<char *>(c, 1)); c.r[2] = c.r[4]; return true;
+    case 0x0027A358: ret_i(c, (int32_t)strlen(arg_p<char *>(c, 0))); return true;
+    case 0x00278458:                                    // fflush
+    case 0x0025DB60: ret_i(c, 0); return true;          // FlushCache
+    case 0x0025AF68: ret_i(c, (int32_t)(uintptr_t)sceDmaGetChan(c.r[4].sw[0])); return true;
+    case 0x0025B298: sceDmaSend(arg_p<void *>(c, 0), arg_p<void *>(c, 1)); return true;
+    case 0x0025B538: ret_i(c, sceDmaSync(arg_p<void *>(c, 0), c.r[5].sw[0], c.r[6].sw[0])); return true;
+    case 0x00259AE0: ret_i(c, sceGsSyncPath(c.r[4].sw[0], c.r[5].h[0])); return true;
+    case 0x00241F58:                                    // printf
+        format(c, 1, arg_p<const char *>(c, 0), text, sizeof text);
+        log("i3d: %s", text);
+        ret_i(c, (int32_t)strlen(text));
+        return true;
+    }
+    return false;
+}
+
+// A function of the PC: ours for a PS2 address, or a pointer the game's C++
+// stored. Its arguments are taken to be integers, as every callback of the
+// library's are.
+static void call_host(Cpu &c, uint32_t target, uint32_t from)
+{
+    if (call_library(c, target))
+        return;
+    void *fn = nullptr;
+    if (target < GUEST_BASE || target >= GUEST_END) {
+        fn = (void *)(uintptr_t)target;
+    } else {
+        for (int i = 0; i < ror_guest_function_count && !fn; i++)
+            if (ror_guest_functions[i].addr == target)
+                fn = (void *)ror_guest_functions[i].host;
+    }
+    if (!fn) {
+        uint32_t off = 0;
+        const char *name = guest_symbol(target, &off);
+        log("bridge: %08X calls %08X (%s+0x%X), which the PC does not have", from, target, name ? name : "?", off);
+        finish(EXIT_CRASH, "the bridge called a function that is missing");
+    }
+    typedef int (*Fn)(uint32_t, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t);
+    const uint32_t mode = 0x1F80;
+    uint32_t old;
+    __asm__ __volatile__("stmxcsr %0" : "=m"(old));
+    __asm__ __volatile__("ldmxcsr %0" : : "m"(mode));
+    const uint32_t sp = g_sp;
+    g_sp = c.r[29].w[0];
+    ret_i(c, ((Fn)fn)(c.r[4].w[0], c.r[5].w[0], c.r[6].w[0], c.r[7].w[0], c.r[8].w[0], c.r[9].w[0],
+                      c.r[10].w[0], c.r[11].w[0]));
+    g_sp = sp;
+    __asm__ __volatile__("ldmxcsr %0" : : "m"(old));
+}
+
+// ------------------------------------------------------------ the processor
+
+static inline uint8_t *mem(uint32_t a) { return (uint8_t *)(uintptr_t)a; }
+template <class T> static inline T load(uint32_t a)
+{
+    T v;
+    memcpy(&v, mem(a), sizeof v);
+    return v;
+}
+template <class T> static inline void store(uint32_t a, T v) { memcpy(mem(a), &v, sizeof v); }
+
+static bool mmi(Cpu &c, uint32_t code)
+{
+    const int rs = code >> 21 & 31, rt = code >> 16 & 31, rd = code >> 11 & 31, sa = code >> 6 & 31;
+    const Reg s = c.r[rs], t = c.r[rt];
+    Reg o = {};
+    int64_t m;
+    uint64_t um;
+    switch (code & 0x3F) {
+    case 0x04:                                          // plzcw
+        for (int k = 0; k < 2; k++) {
+            uint32_t v = s.sw[k] < 0 ? ~s.w[k] : s.w[k];
+            o.w[k] = (v ? __builtin_clz(v) : 32) - 1;
+        }
+        c.r[rd].d[0] = o.d[0];
+        return true;
+    case 0x10: c.r[rd].d[0] = c.hi.d[1]; return true;
+    case 0x11: c.hi.d[1] = s.d[0]; return true;
+    case 0x12: c.r[rd].d[0] = c.lo.d[1]; return true;
+    case 0x13: c.lo.d[1] = s.d[0]; return true;
+    case 0x18:                                          // mult1
+        m = (int64_t)s.sw[0] * t.sw[0];
+        c.lo.sd[1] = (int32_t)m;
+        c.hi.sd[1] = (int32_t)(m >> 32);
+        c.r[rd].d[0] = c.lo.d[1];
+        return true;
+    case 0x19:                                          // multu1
+        um = (uint64_t)s.w[0] * t.w[0];
+        c.lo.sd[1] = (int32_t)um;
+        c.hi.sd[1] = (int32_t)(um >> 32);
+        c.r[rd].d[0] = c.lo.d[1];
+        return true;
+    case 0x1A:                                          // div1
+        c.lo.sd[1] = t.sw[0] ? (int32_t)((int64_t)s.sw[0] / t.sw[0]) : -1;
+        c.hi.sd[1] = t.sw[0] ? (int32_t)((int64_t)s.sw[0] % t.sw[0]) : s.sw[0];
+        return true;
+    case 0x1B:                                          // divu1
+        c.lo.sd[1] = t.w[0] ? (int32_t)(s.w[0] / t.w[0]) : -1;
+        c.hi.sd[1] = t.w[0] ? (int32_t)(s.w[0] % t.w[0]) : s.sw[0];
+        return true;
+    case 0x34: for (int k = 0; k < 8; k++) o.h[k] = (uint16_t)(t.h[k] << (sa & 15)); break;
+    case 0x36: for (int k = 0; k < 8; k++) o.h[k] = (uint16_t)(t.h[k] >> (sa & 15)); break;
+    case 0x37: for (int k = 0; k < 8; k++) o.h[k] = (uint16_t)((int16_t)t.h[k] >> (sa & 15)); break;
+    case 0x3C: for (int k = 0; k < 4; k++) o.w[k] = t.w[k] << sa; break;
+    case 0x3E: for (int k = 0; k < 4; k++) o.w[k] = t.w[k] >> sa; break;
+    case 0x3F: for (int k = 0; k < 4; k++) o.sw[k] = t.sw[k] >> sa; break;
+    case 0x08:                                          // MMI0
+        switch (sa) {
+        case 0x00: for (int k = 0; k < 4; k++) o.w[k] = s.w[k] + t.w[k]; break;
+        case 0x01: for (int k = 0; k < 4; k++) o.w[k] = s.w[k] - t.w[k]; break;
+        case 0x04: for (int k = 0; k < 8; k++) o.h[k] = (uint16_t)(s.h[k] + t.h[k]); break;
+        case 0x05: for (int k = 0; k < 8; k++) o.h[k] = (uint16_t)(s.h[k] - t.h[k]); break;
+        case 0x12: for (int k = 0; k < 2; k++) { o.w[2 * k] = t.w[k]; o.w[2 * k + 1] = s.w[k]; } break;
+        case 0x13: for (int k = 0; k < 2; k++) { o.w[k] = t.w[2 * k]; o.w[2 + k] = s.w[2 * k]; } break;
+        case 0x16: for (int k = 0; k < 4; k++) { o.h[2 * k] = t.h[k]; o.h[2 * k + 1] = s.h[k]; } break;
+        case 0x17: for (int k = 0; k < 4; k++) { o.h[k] = t.h[2 * k]; o.h[4 + k] = s.h[2 * k]; } break;
+        case 0x1A: for (int k = 0; k < 8; k++) { o.b[2 * k] = t.b[k]; o.b[2 * k + 1] = s.b[k]; } break;
+        case 0x1B: for (int k = 0; k < 8; k++) { o.b[k] = t.b[2 * k]; o.b[8 + k] = s.b[2 * k]; } break;
+        default: return false;
+        }
+        break;
+    case 0x28:                                          // MMI1
+        switch (sa) {
+        case 0x12: for (int k = 0; k < 2; k++) { o.w[2 * k] = t.w[2 + k]; o.w[2 * k + 1] = s.w[2 + k]; } break;
+        case 0x16: for (int k = 0; k < 4; k++) { o.h[2 * k] = t.h[4 + k]; o.h[2 * k + 1] = s.h[4 + k]; } break;
+        case 0x1A: for (int k = 0; k < 8; k++) { o.b[2 * k] = t.b[8 + k]; o.b[2 * k + 1] = s.b[8 + k]; } break;
+        default: return false;
+        }
+        break;
+    case 0x09:                                          // MMI2
+        switch (sa) {
+        case 0x0E: o.d[0] = t.d[0]; o.d[1] = s.d[0]; break;
+        case 0x12: o.d[0] = s.d[0] & t.d[0]; o.d[1] = s.d[1] & t.d[1]; break;
+        case 0x13: o.d[0] = s.d[0] ^ t.d[0]; o.d[1] = s.d[1] ^ t.d[1]; break;
+        default: return false;
+        }
+        break;
+    case 0x29:                                          // MMI3
+        switch (sa) {
+        case 0x0E: o.d[0] = s.d[1]; o.d[1] = t.d[1]; break;
+        case 0x12: o.d[0] = s.d[0] | t.d[0]; o.d[1] = s.d[1] | t.d[1]; break;
+        case 0x13: o.d[0] = ~(s.d[0] | t.d[0]); o.d[1] = ~(s.d[1] | t.d[1]); break;
+        default: return false;
+        }
+        break;
+    default:
+        return false;
+    }
+    c.r[rd] = o;
+    return true;
+}
+
+static int32_t round_to_zero(float v)
+{
+    if (v >= 2147483648.0f)
+        return 0x7FFFFFFF;
+    if (v <= -2147483648.0f)
+        return (int32_t)0x80000000;
+    return (int32_t)v;
+}
+
+static bool fpu(Cpu &c, uint32_t code)
+{
+    const int t = code >> 16 & 31, s = code >> 11 & 31, d = code >> 6 & 31;
+    if ((code >> 21 & 31) == 0x14) {                    // W
+        if ((code & 0x3F) != 0x20)
+            return false;
+        c.f[d] = (float)(int32_t)c.fw[s];
+        return true;
+    }
+    const float a = ps2_float(c.f[s]), b = ps2_float(c.f[t]);
+    switch (code & 0x3F) {
+    case 0x00: c.f[d] = ps2_float(a + b); return true;
+    case 0x01: c.f[d] = ps2_float(a - b); return true;
+    case 0x02: c.f[d] = ps2_float(a * b); return true;
+    case 0x03:
+        if (b == 0.0f)
+            c.fw[d] = ((c.fw[s] ^ c.fw[t]) & 0x80000000) | 0x7F7FFFFF;
+        else
+            c.f[d] = ps2_float(a / b);
+        return true;
+    case 0x04: c.f[d] = sqrtf(fabsf(b)); return true;
+    case 0x05: c.fw[d] = c.fw[s] & 0x7FFFFFFF; return true;
+    case 0x06: c.fw[d] = c.fw[s]; return true;
+    case 0x07: c.fw[d] = c.fw[s] ^ 0x80000000; return true;
+    case 0x16: c.f[d] = b == 0.0f ? ps2_float(INFINITY) : ps2_float(a / sqrtf(fabsf(b))); return true;
+    case 0x18: c.acc = ps2_float(a + b); return true;
+    case 0x19: c.acc = ps2_float(a - b); return true;
+    case 0x1A: c.acc = ps2_float(a * b); return true;
+    case 0x1C: c.f[d] = ps2_float(c.acc + ps2_float(a * b)); return true;
+    case 0x1D: c.f[d] = ps2_float(c.acc - ps2_float(a * b)); return true;
+    case 0x1E: c.acc = ps2_float(c.acc + ps2_float(a * b)); return true;
+    case 0x1F: c.acc = ps2_float(c.acc - ps2_float(a * b)); return true;
+    case 0x24: c.fw[d] = (uint32_t)round_to_zero(a); return true;
+    case 0x28: c.f[d] = a > b ? a : b; return true;
+    case 0x29: c.f[d] = a < b ? a : b; return true;
+    case 0x30: c.cond = false; return true;
+    case 0x32: c.cond = a == b; return true;
+    case 0x34: c.cond = a < b; return true;
+    case 0x36: c.cond = a <= b; return true;
+    }
+    return false;
+}
+
+static bool cop2(Cpu &c, uint32_t code)
+{
+    const int rt = code >> 16 & 31, rd = code >> 11 & 31;
+    if (code >> 25 & 1) {
+        const int f = code & 0x3F;
+        if (f == 0x38 || f == 0x39) {                   // CALLMS, CALLMSR
+            uint32_t pc = f == 0x38 ? code >> 6 & 0x7FFF : g_vu0.vi[15];
+            if (!g_vu0.run(pc)) {
+                log("bridge: VU0 program %03X stopped at %03X", pc, g_vu0.bad_pc);
+                return false;
+            }
+            return true;
+        }
+        return g_vu0.macro(code);
+    }
+    switch (code >> 21 & 31) {
+    case 1: memcpy(&c.r[rt], &g_vu0.vf[rd], 16); return true;               // QMFC2
+    case 5: if (rd) memcpy(&g_vu0.vf[rd], &c.r[rt], 16); return true;       // QMTC2
+    case 2:                                                                 // CFC2
+        switch (rd) {
+        case 16: c.r[rt].sd[0] = (int32_t)g_vu0.status; break;
+        case 17: c.r[rt].sd[0] = (int32_t)g_vu0.mac; break;
+        case 18: c.r[rt].sd[0] = (int32_t)g_vu0.clip; break;
+        case 20: c.r[rt].sd[0] = (int32_t)(g_vu0.r & 0x7FFFFF); break;
+        case 21: c.r[rt].sd[0] = (int32_t)g_vu0.i.u[0]; break;
+        case 22: c.r[rt].sd[0] = (int32_t)g_vu0.q.u[0]; break;
+        default: c.r[rt].sd[0] = rd < 16 ? g_vu0.vi[rd] : 0; break;
+        }
+        return true;
+    case 6:                                                                 // CTC2
+        if (rd == 18)
+            g_vu0.clip = c.r[rt].w[0] & 0xFFFFFF;
+        else if (rd == 20)
+            g_vu0.r = 0x3F800000 | (c.r[rt].w[0] & 0x7FFFFF);
+        else if (rd == 21)
+            g_vu0.i.u[0] = c.r[rt].w[0];
+        else if (rd == 22)
+            g_vu0.q.u[0] = c.r[rt].w[0];
+        else if (rd && rd < 16)
+            g_vu0.vi[rd] = c.r[rt].h[0];
+        return true;
+    }
+    return false;
+}
+
+// Everything but branches and jumps.
+static bool step(Cpu &c, uint32_t code)
+{
+    const int rs = code >> 21 & 31, rt = code >> 16 & 31, rd = code >> 11 & 31, sa = code >> 6 & 31;
+    const int32_t imm = (int16_t)code;
+    const uint32_t at = c.r[rs].w[0] + imm;
+    Reg &s = c.r[rs], &t = c.r[rt], &d = c.r[rd];
+    int64_t m;
+    uint64_t um;
+    switch (code >> 26) {
+    case 0x00:
+        switch (code & 0x3F) {
+        case 0x00: d.sd[0] = (int32_t)(t.w[0] << sa); return true;
+        case 0x02: d.sd[0] = (int32_t)(t.w[0] >> sa); return true;
+        case 0x03: d.sd[0] = t.sw[0] >> sa; return true;
+        case 0x04: d.sd[0] = (int32_t)(t.w[0] << (s.w[0] & 31)); return true;
+        case 0x06: d.sd[0] = (int32_t)(t.w[0] >> (s.w[0] & 31)); return true;
+        case 0x07: d.sd[0] = t.sw[0] >> (s.w[0] & 31); return true;
+        case 0x0A: if (!t.d[0]) d.d[0] = s.d[0]; return true;
+        case 0x0B: if (t.d[0]) d.d[0] = s.d[0]; return true;
+        case 0x0F: return true;                         // sync
+        case 0x10: d.d[0] = c.hi.d[0]; return true;
+        case 0x11: c.hi.d[0] = s.d[0]; return true;
+        case 0x12: d.d[0] = c.lo.d[0]; return true;
+        case 0x13: c.lo.d[0] = s.d[0]; return true;
+        case 0x14: d.d[0] = t.d[0] << (s.w[0] & 63); return true;
+        case 0x16: d.d[0] = t.d[0] >> (s.w[0] & 63); return true;
+        case 0x17: d.sd[0] = t.sd[0] >> (s.w[0] & 63); return true;
+        case 0x18:
+            m = (int64_t)s.sw[0] * t.sw[0];
+            c.lo.sd[0] = (int32_t)m;
+            c.hi.sd[0] = (int32_t)(m >> 32);
+            d.d[0] = c.lo.d[0];
+            return true;
+        case 0x19:
+            um = (uint64_t)s.w[0] * t.w[0];
+            c.lo.sd[0] = (int32_t)um;
+            c.hi.sd[0] = (int32_t)(um >> 32);
+            d.d[0] = c.lo.d[0];
+            return true;
+        case 0x1A:
+            m = t.sw[0] ? (int64_t)s.sw[0] % t.sw[0] : s.sw[0];
+            c.lo.sd[0] = t.sw[0] ? (int32_t)((int64_t)s.sw[0] / t.sw[0]) : s.sw[0] < 0 ? 1 : -1;
+            c.hi.sd[0] = m;
+            return true;
+        case 0x1B:
+            um = t.w[0] ? s.w[0] % t.w[0] : s.w[0];
+            c.lo.sd[0] = t.w[0] ? (int32_t)(s.w[0] / t.w[0]) : -1;
+            c.hi.sd[0] = (int32_t)um;
+            return true;
+        case 0x20: case 0x21: d.sd[0] = (int32_t)(s.w[0] + t.w[0]); return true;
+        case 0x22: case 0x23: d.sd[0] = (int32_t)(s.w[0] - t.w[0]); return true;
+        case 0x24: d.d[0] = s.d[0] & t.d[0]; return true;
+        case 0x25: d.d[0] = s.d[0] | t.d[0]; return true;
+        case 0x26: d.d[0] = s.d[0] ^ t.d[0]; return true;
+        case 0x27: d.d[0] = ~(s.d[0] | t.d[0]); return true;
+        case 0x2A: d.d[0] = s.sd[0] < t.sd[0]; return true;
+        case 0x2B: d.d[0] = s.d[0] < t.d[0]; return true;
+        case 0x2C: case 0x2D: d.d[0] = s.d[0] + t.d[0]; return true;
+        case 0x2E: case 0x2F: d.d[0] = s.d[0] - t.d[0]; return true;
+        case 0x38: d.d[0] = t.d[0] << sa; return true;
+        case 0x3A: d.d[0] = t.d[0] >> sa; return true;
+        case 0x3B: d.sd[0] = t.sd[0] >> sa; return true;
+        case 0x3C: d.d[0] = t.d[0] << (sa + 32); return true;
+        case 0x3E: d.d[0] = t.d[0] >> (sa + 32); return true;
+        case 0x3F: d.sd[0] = t.sd[0] >> (sa + 32); return true;
+        }
+        return false;
+    case 0x08: case 0x09: t.sd[0] = (int32_t)at; return true;
+    case 0x0A: t.d[0] = s.sd[0] < imm; return true;
+    case 0x0B: t.d[0] = s.d[0] < (uint64_t)(int64_t)imm; return true;
+    case 0x0C: t.d[0] = s.d[0] & (uint16_t)code; return true;
+    case 0x0D: t.d[0] = s.d[0] | (uint16_t)code; return true;
+    case 0x0E: t.d[0] = s.d[0] ^ (uint16_t)code; return true;
+    case 0x0F: t.sd[0] = (int32_t)(code << 16); return true;
+    case 0x10: return true;                             // COP0: ei, di, sync of the DMA
+    case 0x11:
+        switch (rs) {
+        case 0: t.sd[0] = (int32_t)c.fw[rd]; return true;
+        case 2: t.sd[0] = rd == 31 ? (int32_t)(c.cond ? 0x01800001 : 0x01000001) : 0x2E30; return true;
+        case 4: c.fw[rd] = t.w[0]; return true;
+        case 6: return true;
+        }
+        return fpu(c, code);
+    case 0x12: return cop2(c, code);
+    case 0x18: case 0x19: t.sd[0] = s.sd[0] + imm; return true;
+    case 0x1C: return mmi(c, code);
+    case 0x1E: t = load<Reg>(at); return true;
+    case 0x1F: store(at, t); return true;
+    case 0x20: t.sd[0] = load<int8_t>(at); return true;
+    case 0x21: t.sd[0] = load<int16_t>(at); return true;
+    case 0x23: t.sd[0] = load<int32_t>(at); return true;
+    case 0x24: t.d[0] = load<uint8_t>(at); return true;
+    case 0x25: t.d[0] = load<uint16_t>(at); return true;
+    case 0x27: t.d[0] = load<uint32_t>(at); return true;
+    case 0x28: store(at, t.b[0]); return true;
+    case 0x29: store(at, t.h[0]); return true;
+    case 0x2B: store(at, t.w[0]); return true;
+    case 0x1A: um = load<uint64_t>(at & ~7u);           // ldl
+        {
+            int k = 8 * (7 - (at & 7));
+            t.d[0] = k ? (um << k) | (t.d[0] & ((1ull << k) - 1)) : um;
+        }
+        return true;
+    case 0x1B: um = load<uint64_t>(at & ~7u);           // ldr
+        {
+            int k = 8 * (at & 7);
+            t.d[0] = k ? (um >> k) | (t.d[0] & ~(~0ull >> k)) : um;
+        }
+        return true;
+    case 0x2C:                                          // sdl
+        {
+            uint32_t n = (at & 7) + 1;
+            for (uint32_t k = 0; k < n; k++)
+                store(at - k, t.b[7 - k]);
+        }
+        return true;
+    case 0x2D:                                          // sdr
+        for (uint32_t k = 0; k < 8 - (at & 7); k++)
+            store(at + k, t.b[k]);
+        return true;
+    case 0x2F: case 0x33: return true;                  // cache, pref
+    case 0x31: c.fw[rt] = load<uint32_t>(at); return true;
+    case 0x39: store(at, c.fw[rt]); return true;
+    case 0x36: if (rt) g_vu0.vf[rt] = load<VuReg>(at); return true;
+    case 0x3E: store(at, g_vu0.vf[rt]); return true;
+    case 0x37: t.d[0] = load<uint64_t>(at); return true;
+    case 0x3F: store(at, t.d[0]); return true;
+    }
+    return false;
+}
+
+static inline uint32_t fetch(uint32_t pc) { return g_code[(pc - kStart) / 4]; }
+
+static void run(Cpu &c)
+{
+    while (c.pc != kReturn) {
+        const uint32_t pc = c.pc;
+        if (pc < kStart || pc >= kEnd || pc % 4) {
+            // A call or a tail call out of the library.
+            call_host(c, pc, c.r[31].w[0]);
+            c.pc = c.r[31].w[0];
+            continue;
+        }
+        const uint32_t code = fetch(pc);
+        const int rs = code >> 21 & 31, rt = code >> 16 & 31;
+        const int64_t s = c.r[rs].sd[0], t = c.r[rt].sd[0];
+        uint32_t target = pc + 4 + ((int32_t)(int16_t)code << 2);
+        bool jump = false, branch = true, likely = false;
+        switch (code >> 26) {
+        case 0x00:
+            if ((code & 0x3F) == 0x08) {                // jr
+                target = (uint32_t)s;
+                jump = true;
+            } else if ((code & 0x3F) == 0x09) {         // jalr
+                target = (uint32_t)s;
+                c.r[code >> 11 & 31].d[0] = pc + 8;
+                jump = true;
+            } else if ((code & 0x3F) == 0x0D) {
+                log("bridge: break at %08X (a division by zero)", pc);
+                finish(EXIT_CRASH, "the bridge met a break");
+            } else {
+                branch = false;
+            }
+            break;
+        case 0x01:
+            likely = rt & 2;
+            jump = rt & 1 ? s >= 0 : s < 0;
+            if (rt & 16)
+                c.r[31].d[0] = pc + 8;
+            break;
+        case 0x03:
+            c.r[31].d[0] = pc + 8;
+            // fallthrough
+        case 0x02:
+            target = (pc & 0xF0000000) | (code & 0x3FFFFFF) << 2;
+            jump = true;
+            break;
+        case 0x04: jump = s == t; break;
+        case 0x05: jump = s != t; break;
+        case 0x06: jump = s <= 0; break;
+        case 0x07: jump = s > 0; break;
+        case 0x14: jump = s == t; likely = true; break;
+        case 0x15: jump = s != t; likely = true; break;
+        case 0x16: jump = s <= 0; likely = true; break;
+        case 0x17: jump = s > 0; likely = true; break;
+        case 0x10:
+            branch = rs == 8;                           // bc0f, bc0t: the DMA is always done
+            jump = rt & 1;
+            likely = rt & 2;
+            break;
+        case 0x11:
+            branch = rs == 8;
+            jump = c.cond == (rt & 1);
+            likely = rt & 2;
+            break;
+        default:
+            branch = false;
+        }
+        if (!branch) {
+            if (!step(c, code))
+                unknown(pc, code);
+            c.r[0].d[0] = c.r[0].d[1] = 0;
+            c.pc = pc + 4;
+            continue;
+        }
+        if (jump || !likely) {
+            const uint32_t slot = fetch(pc + 4);
+            if (!step(c, slot))
+                unknown(pc + 4, slot);
+            c.r[0].d[0] = c.r[0].d[1] = 0;
+        }
+        c.pc = jump ? target : pc + 8;
+    }
+}
+
+}  // namespace ror
+
+using namespace ror;
+
+// `sig` is one letter per argument, first the result's: v void, i int, l long
+// long, f float, q a quadword by value; `args` has them as the PC passes them.
+extern "C" unsigned long long ror_ee_call(int stub, unsigned int addr, const char *sig, const unsigned int *args)
+{
+    ror_stub_calls[stub]++;
+    if (!g_ready || addr < kStart || addr >= kEnd)
+        return 0;
+    static thread_local Cpu proto;      // registers a function may leave undefined
+    Cpu c = proto;
+    int gpr = 4, fpr = 12;
+    uint32_t sp = g_sp ? g_sp : (uint32_t)(uintptr_t)(g_stack + sizeof g_stack);
+    for (const char *k = sig + 1; *k; k++) {
+        if (*k == 'f') {
+            memcpy(&c.fw[fpr++], args++, 4);
+        } else if (*k == 'l') {
+            memcpy(&c.r[gpr++].d[0], args, 8);
+            args += 2;
+        } else if (*k == 'q') {
+            memcpy(&c.r[gpr++], args, 16);
+            args += 4;
+        } else {
+            c.r[gpr++].sd[0] = (int32_t)*args++;
+        }
+        if (gpr > 12 || fpr > 20) {
+            log("bridge: %08X takes arguments on the stack", addr);
+            finish(EXIT_CRASH, "the bridge cannot pass these arguments");
+        }
+    }
+    const uint32_t old = g_sp;
+    g_sp = (sp - 64) & ~15u;
+    c.r[29].d[0] = g_sp;
+    c.r[31].d[0] = kReturn;
+    c.r[0].d[0] = c.r[0].d[1] = 0;
+    c.pc = addr;
+    const Cpu *outer = g_cpu;
+    g_cpu = &c;
+    {
+        FloatMode mode;
+        run(c);
+    }
+    g_cpu = outer;
+    g_sp = old;
+    if (sig[0] == 'f')
+        return c.fw[0];
+    return c.r[2].d[0];
+}

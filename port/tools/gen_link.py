@@ -269,7 +269,7 @@ def declarations(objdump, objs, wanted_linkage):
                 out[name] = dict(kind="data", size=types.resolve(attr_ref(at.get("DW_AT_type", "")))[1])
                 continue
             ret = types.resolve(attr_ref(at.get("DW_AT_type", ""))) if "DW_AT_type" in at else ("void", 0, "void")
-            params, member, varargs = [], False, False
+            params, kinds, member, varargs = [], "", False, False
             for c in d["children"]:
                 cd = dies[c]
                 if cd["tag"] == "DW_TAG_formal_parameter":
@@ -277,9 +277,10 @@ def declarations(objdump, objs, wanted_linkage):
                     if "DW_AT_artificial" in cd["attrs"] and not params:
                         member = True
                     params.append(max(4, (t[1] + 3) & ~3))
+                    kinds += {"float": "f", "int64": "l"}.get(t[0], "q" if params[-1] == 16 else "i")
                 elif cd["tag"] == "DW_TAG_unspecified_parameters":
                     varargs = True
-            out[name] = dict(kind="func", ret=ret, params=params, member=member, varargs=varargs)
+            out[name] = dict(kind="func", ret=ret, params=params, kinds=kinds, member=member, varargs=varargs)
     return out
 
 
@@ -538,6 +539,33 @@ def stub_prototype(decl, leading):
     return rt, zero, args, attrs
 
 
+def bridge_c(i, s, attrs):
+    """The stub of a function that port/src/host/ee.cpp runs from the ELF, or
+    None if its signature is not known or not simple enough."""
+    d = s["decl"]
+    if s["file"] != "mw/i3d" or not d or d["varargs"] or attrs:
+        return None
+    kind = d["ret"][0]
+    rt, code = {"void": ("void", "v"), "float": ("float", "f"), "int64": ("long long", "l"),
+                "int": ("int", "i")}.get(kind, (None, None))
+    if rt is None or any(n != {"q": 16, "l": 8}.get(k, 4) for n, k in zip(d["params"], d["kinds"])):
+        return None
+    args = ", ".join(f"struct ror_arg{n} a{j}" for j, n in enumerate(d["params"])) or "void"
+    body, at = [f"unsigned int w[{max(1, sum(d['params']) // 4)}];"], 0
+    for j, n in enumerate(d["params"]):
+        body.append(f"__builtin_memcpy(w + {at}, &a{j}, {n});")
+        at += n // 4
+    call = f'ror_ee_call({i}, 0x{s["addr"]:08X}u, "{code}{d["kinds"]}", w)'
+    if kind == "void":
+        body.append(call + ";")
+    elif kind == "float":
+        body.append("union { unsigned int u; float f; } r; r.u = (unsigned int)" + call + "; return r.f;")
+    else:
+        body.append(f"return ({rt}){call};")
+    fn = c_ident(i)
+    return [f"{rt} {fn}({args}) __asm__(\"{s['raw']}\");", f"{rt} {fn}({args}) {{ {' '.join(body)} }}"]
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--nm", required=True)
@@ -755,7 +783,10 @@ def main():
     for raw, tgt in sorted(aliases.items()):
         if raw in host:
             ld.append(f"EXTERN({tgt})")    # pull it from the C library's archive
-        ld.append(f"{raw} = {tgt};")
+        # A vtable's GCC2 name is what constructors written as C store: in the
+        # PC compiler's table the slots start 8 bytes in.
+        slots = "_vt$" in raw and tgt.lstrip("_").startswith("ZTV")
+        ld.append(f"{raw} = {tgt}{' + 8' if slots else ''};")
     vt_index = {addr: i for i, addr in enumerate(sorted({v[0] for v in ps2_vtables.values()}))}
     for raw, (addr, off) in sorted(ps2_vtables.items()):
         ld.append(f"{raw} = ror_ps2_vtable_{vt_index[addr]} + {off};")
@@ -786,6 +817,10 @@ def main():
     c.append("")
     for i, s in enumerate(stubs):
         rt, zero, args, attrs = stub_prototype(s["decl"], lead)
+        bridge = bridge_c(i, s, attrs)
+        if bridge:
+            c += bridge
+            continue
         fn = c_ident(i)
         c.append(f"{attrs}{rt} {fn}({args}) __asm__({cstr(s['raw'])});")
         body = f"ror_stub_hit({i});"

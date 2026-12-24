@@ -60,19 +60,22 @@ int SignalSema(int id)
     return iSignalSema(id);
 }
 
-// One thread: a wait that would block forever is logged and returns, so
-// the run goes on and the log shows who waited.
+// One thread: only the vsync handler can signal a semaphore somebody waits
+// for, so waiting is letting vsyncs pass. After two seconds without a signal
+// the wait is logged and returns, so the run goes on and the log shows it.
 int WaitSema(int id)
 {
     ROR_SDK("kernel");
     if (id <= 0 || id >= 256 || !g_semas[id].used)
         return -1;
+    for (int n = 0; g_semas[id].count == 0 && n < 120; n++)
+        vsync("WaitSema");
     if (g_semas[id].count > 0) {
         g_semas[id].count--;
     } else {
         static int warned;
         if (warned++ < 8)
-            log("WaitSema(%d) would block: nothing signals it with one thread", id);
+            log("WaitSema(%d): nothing signalled it in 120 vsyncs", id);
     }
     return id;
 }

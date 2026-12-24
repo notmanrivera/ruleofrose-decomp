@@ -106,22 +106,37 @@ set_source_files_properties(${ROR_ROOT}/src/unk/002043DC.cpp PROPERTIES
 # ---------------------------------------------------------------- the runtime
 add_library(ror_runtime OBJECT
     src/host/crash.cpp
+    src/host/ee.cpp
+    src/host/gif.cpp
+    src/host/gs.cpp
     src/host/guest_memory.cpp
     src/host/main.cpp
     src/host/sha1.cpp
     src/host/stubs.cpp
     src/host/vfs.cpp
     src/host/video.cpp
+    src/host/vu.cpp
+    src/host/mpeg2.cpp
     src/sdk/kernel.cpp
     src/sdk/libcdvd.cpp
     src/sdk/libdma.cpp
+    src/sdk/libmpeg.cpp
+    src/sdk/rxsnd.cpp
+    src/sdk/rxsys.cpp
     src/sdk/libgraph.cpp
+    src/sdk/libmc.cpp
     src/sdk/libpad.cpp
     src/sdk/misc.cpp
     src/sdk/rxfile.cpp
     src/sdk/sif.cpp)
 target_compile_features(ror_runtime PRIVATE cxx_std_17)
+target_include_directories(ror_runtime PRIVATE ${ROR_ROOT}/include)
+target_compile_definitions(ror_runtime PRIVATE TARGET_PC)
 target_compile_options(ror_runtime PRIVATE -Wall -Wextra -Wno-unused-parameter ${ROR_NO_PIE})
+# The PS2's float arithmetic needs SSE (its rounding mode, no x87 precision).
+set_source_files_properties(src/host/ee.cpp src/host/gif.cpp src/host/gs.cpp src/host/mpeg2.cpp
+    src/host/vu.cpp PROPERTIES
+    COMPILE_OPTIONS "-msse4.1;-mfpmath=sse;-O2;-fno-math-errno;-fno-trapping-math")
 # The disc image is over 2 GB; a 32-bit off_t cannot reach its end.
 target_compile_definitions(ror_runtime PRIVATE _FILE_OFFSET_BITS=64)
 target_link_libraries(ror_runtime PRIVATE ${ROR_SDL3_TARGET})

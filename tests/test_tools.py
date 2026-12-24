@@ -2665,5 +2665,25 @@ def gen_link_vtables():
     assert 'ror_missing_virtual("_$_1B", 0)' in c
 
 
+@case
+def gen_link_bridge():
+    # i3d's assembly runs in the port's interpreter when its signature is known
+    g = _gen_link()
+    decl = dict(kind="func", ret=("float", 4, "float"), params=[4, 8, 4], kinds="ilf", member=False, varargs=False)
+    stub = dict(file="mw/i3d", decl=decl, addr=0x218D40, raw="f")
+    c = "\n".join(g.bridge_c(7, stub, ""))
+    assert 'ror_ee_call(7, 0x00218D40u, "filf", w)' in c and "__builtin_memcpy(w + 3, &a2, 4);" in c, c
+    assert g.bridge_c(7, dict(stub, file="game/main"), "") is None
+    assert g.bridge_c(7, dict(stub, decl=dict(decl, varargs=True)), "") is None
+
+
+@case
+def vtable_check_names():
+    _gen_link()
+    import vtable_check
+    assert vtable_check.gcc2_method("render__7MagLifeP3Foo") == ("MagLife", "render")
+    assert vtable_check.gcc2_method("renderMain__Q24Eff06EffBg1v") == ("Eff0", "renderMain")
+    assert vtable_check.gcc2_method("func_00123456") is None
+
 if __name__ == "__main__":
     sys.exit(1 if FAILS else 0)

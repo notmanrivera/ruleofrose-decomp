@@ -8,6 +8,7 @@
 #include "game/gamtrg.h"
 #include "mag/maglifemenupbook.h"
 #include "mag/maglifewindow.h"
+#include "mag/magscene.h"
 #include "unk/Eff0.h"
 #include "unk/mnuBase.h"
 #include "unk/WrdSrv.h"
@@ -361,6 +362,26 @@ extern "C" void get_o_node_name__8ACHRstatPv(ACHRstat *self, void *out)
 
 EMPTY(default_func__7EmyMain)
 extern "C" void func_count__7EmyMain(EmyMain *self) { self->m_funcCount++; }
+
+// The menus' life objects hand term() and isInit() to the menu they hold.
+#define MENU(life, menu, termFunc, isInitFunc) \
+    extern "C" void termFunc(menu *theMenu); \
+    extern "C" int isInitFunc(menu *theMenu); \
+    void life::term() { termFunc(getMenu()); } \
+    int life::isInit() { return isInitFunc(getMenu()); }
+MENU(MagLifeMenuMcd, MnuMcd, func_001A13F0, func_001A140C)
+MENU(MagLifeMenuNow, MnuNow, func_001AE574, func_001AE5B4)
+MENU(MagLifeMenuOpt, MnuOpt, func_001AB5E4, func_001AB65C)
+MENU(MagLifeMenuItem, MnuItem, func_001AEBC8, func_001AEC48)
+MENU(MagLifeMenuLoad, MnuSvld, func_001A5BF4, func_001A5C78)
+MENU(MagLifeMenuSave, MnuSvld, func_001A5BF4, func_001A5C78)
+MENU(MagLifeMenuMovie, MnuMovie, func_001ADFE4, func_001AE01C)
+MENU(MagLifeMenuStock, MnuStock, func_0019A6B8, func_0019A730)
+MENU(MagLifeMenuTitle, MnuTitle, func_001A9258, func_001A9298)
+MENU(MagLifeMenuSelLang, MnuSelectLanguage, func_001BDC54, func_001BDC94)
+extern "C" int func_00194960(MnuMap *theMenu);
+void MagLifeMenuMap::term() { func_00194960(getMenu()); }
+int MagLifeMenuMap::isInit() { return getMenu()->m_flags & 1; }
 
 extern "C" void __cxa_pure_virtual();
 extern "C" void __pure_virtual() { __cxa_pure_virtual(); }

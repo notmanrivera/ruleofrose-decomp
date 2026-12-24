@@ -24,6 +24,7 @@
 #else
 #include <errno.h>
 #include <sys/mman.h>
+#include <unistd.h>
 #endif
 
 namespace ror {
@@ -36,7 +37,6 @@ struct Region {
     const char *what;
 };
 static const Region kRegions[] = {
-    {GUEST_BASE, GUEST_END - GUEST_BASE, "EE RAM (the ELF's segments, heap and stack)"},
     {0x10000000, 0x10000, "EE registers (timers, DMA, IPU, GIF/VIF)"},
     {0x11000000, 0x10000, "VU0/VU1 memories"},
     {0x12000000, 0x2000, "GS privileged registers"},
@@ -79,10 +79,61 @@ static bool map_fixed(uint32_t addr, uint32_t size, std::string &err)
     return true;
 }
 
+// EE RAM, visible three times: cached, and at 0x20000000 and 0x30000000 the
+// uncached views the library builds its DMA packets through.
+static bool map_ram(std::string &err)
+{
+    static const uint32_t views[] = {0, 0x20000000, 0x30000000};
+    const uint32_t size = GUEST_END - GUEST_BASE;
+    char buf[160];
+#ifdef _WIN32
+    HANDLE ram = CreateFileMappingA(INVALID_HANDLE_VALUE, nullptr, PAGE_EXECUTE_READWRITE, 0, size, nullptr);
+    if (!ram) {
+        err = "CreateFileMapping failed";
+        return false;
+    }
+    for (uint32_t v : views) {
+        void *want = (void *)(uintptr_t)(GUEST_BASE + v);
+        if (MapViewOfFileEx(ram, FILE_MAP_ALL_ACCESS | FILE_MAP_EXECUTE, 0, 0, size, want) != want) {
+            snprintf(buf, sizeof buf, "MapViewOfFileEx(0x%08X, 0x%X) failed (error %lu): something of the "
+                     "process is already there (see port/README.md)", GUEST_BASE + v, size, GetLastError());
+            err = buf;
+            return false;
+        }
+    }
+#else
+    int ram = memfd_create("ee-ram", 0);
+    if (ram < 0 || ftruncate(ram, size) != 0) {
+        err = std::string("memfd_create: ") + strerror(errno);
+        return false;
+    }
+    int flags = MAP_SHARED;
+#ifdef MAP_FIXED_NOREPLACE
+    flags |= MAP_FIXED_NOREPLACE;
+#endif
+    for (uint32_t v : views) {
+        void *want = (void *)(uintptr_t)(GUEST_BASE + v);
+        void *p = mmap(want, size, PROT_READ | PROT_WRITE, flags, ram, 0);
+        if (p != want) {
+            snprintf(buf, sizeof buf, "mmap(0x%08X, 0x%X) failed: %s", GUEST_BASE + v, size,
+                     p == MAP_FAILED ? strerror(errno) : "the kernel placed it elsewhere");
+            err = buf;
+            return false;
+        }
+    }
+    close(ram);
+#endif
+    return true;
+}
+
 bool guest_reserve(std::string &err)
 {
     if (g_reserved)
         return true;
+    if (!map_ram(err)) {
+        err = "EE RAM: " + err;
+        return false;
+    }
     for (const Region &r : kRegions) {
         if (!map_fixed(r.start, r.size, err)) {
             err = std::string(r.what) + ": " + err;

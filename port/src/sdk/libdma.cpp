@@ -1,5 +1,5 @@
-// libdma: the game sends GIF/VIF packets by DMA. Milestone 1 drops them;
-// sceDmaGetChan returns the channel's registers in the mapped register page,
+// libdma: the game sends GIF/VIF packets by DMA. gif.cpp takes a whole
+// transfer at once, inside sceDmaSend. sceDmaGetChan returns the channel's registers in the mapped register page,
 // so code that reads or writes them directly keeps working.
 #include "../host/runtime.h"
 #include "../host/stub_runtime.h"
@@ -26,9 +26,13 @@ int sceDmaReset(int)
     return 0;
 }
 
-void sceDmaSend(void *, void *)
+void sceDmaSend(void *channel, void *tag)
 {
     ROR_SDK("libdma");
+    const unsigned int regs = (unsigned int)(uintptr_t)channel;
+    const bool tte = *(const volatile unsigned int *)channel >> 6 & 1;
+    if (regs == 0x10009000 || regs == 0x1000A000)
+        dma_chain(regs == 0x10009000 ? 1 : 2, (unsigned int)(uintptr_t)tag, tte);
 }
 
 // Every transfer finished at once: 0 is "done".

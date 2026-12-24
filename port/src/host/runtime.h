@@ -6,6 +6,7 @@
 #include <stddef.h>
 #include <stdint.h>
 #include <string>
+#include <utility>
 #include <vector>
 
 namespace ror {
@@ -18,7 +19,14 @@ struct Options {
     long frames = -1;           // --frames: exit after this many vsyncs
     double timeout = 0;         // --timeout: exit after this many seconds without a vsync
     bool headless = false;      // --headless: SDL's dummy video driver, no GL
-    bool no_gl = false;         // --no-gl: a window without a GL context
+    bool no_gl = false;         // --no-gl: draw the window without the graphics card
+    std::string card;           // --card: the memory card's directory
+    std::string shots;          // --screenshots: directory for PNG files
+    std::string wav;            // --wav: file for the sound
+    long shot_every = 60;       // --every: vsyncs between two of them
+    bool fast = false;          // --fast: do not wait for the 60 Hz vsync
+    // --press: the vsync at which each scripted button goes down, and its bit.
+    std::vector<std::pair<long, unsigned>> presses;
     bool stop_at_stub = false;  // --stop-at-first-stub
     bool quiet_stubs = false;   // --quiet-stubs: no line per first call
     bool assert_abort = false;  // --assert-abort: stop at the first failed ASSERT
@@ -61,6 +69,7 @@ bool guest_is_reserved();
 void guest_vtables_install();                 // the ELF's vtables in the PC compiler's layout (before guest_code_install)
 void guest_member_pointers_install();         // the ELF's pointers to member functions, likewise
 bool guest_code_install();                    // jumps from PS2 code addresses to the PC functions
+void ee_init();                               // the bridge for i3d functions still in asm (ee.cpp), before guest_code_install
 const char *guest_symbol(uint32_t addr, uint32_t *offset);  // function containing addr
 
 // Files: cdrom0:\X;1 and host0: paths, served from --iso or --disc.
@@ -75,10 +84,21 @@ int vfs_close(int fd);
 bool video_init(std::string &err);
 void video_frame(const char *who);   // a vsync: pump events, present, pace 60 Hz
 uint16_t pad_buttons();              // PS2 order, 1 = pressed
+void sound_init();                  // sound (sdk/rxsnd.cpp): opens the sound card and --wav
+void sound_work();                   // mixes one vsync
+void background_work();              // the game's background functions, once per vsync (libmpeg.cpp)
+void vsync(const char *who);         // video_frame and the game's vsync handler (libgraph.cpp)
 void pad_sticks(uint8_t out[4]);     // right x, right y, left x, left y
 void video_shutdown();
 extern volatile long g_vsyncs;       // vsyncs so far
 
+// Drawing (gif.cpp, gs.cpp): everything is drawn inside these calls.
+void gfx_reset();
+void gfx_report();
+void dma_chain(int channel, uint32_t tag, bool tte);    // 1 VIF1, 2 GIF
+void gif_send(const void *data, uint32_t qwords);       // straight to the GIF (path 3)
+
+void ee_report();                              // where the bridge was, for crash reports
 void crash_install();
 void watchdog_start();
 

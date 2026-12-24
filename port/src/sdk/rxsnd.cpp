@@ -1,0 +1,317 @@
+// rx/sndadpcm and rx/sndpcm: the streams of music and movie sound. The game
+// hands over the SPU's ADPCM; each vsync mixes the samples that belong to it
+// and queues them for SDL (and for the --wav file). So a stream lasts the same
+// number of vsyncs with or without a sound card. PCM streams (no movie of the
+// disc has one) only spend their data. The sound effects (rxSndSe...) are
+// still stubs.
+#include "../host/runtime.h"
+#include "../host/stub_runtime.h"
+
+#include <SDL3/SDL.h>
+#include <math.h>
+#include <string.h>
+
+using namespace ror;
+
+namespace {
+
+const int kRate = 48000, kStreams = 48;
+const double kPerVsync = kRate / 59.94;
+
+struct Stream {
+    bool open, paused, ending;
+    int mode;               // 0 mono, 1 stereo in two buffers, 2 stereo in turns of 16 bytes
+    int size;               // of the console's buffer, bytes
+    double step;            // samples played per sample mixed, before the pitch
+    float pitch;
+    int left_volume, right_volume;  // 0x80: full
+    double at;              // the next sample to play, in pcm
+    int history[2][2];      // of the ADPCM filter
+    std::vector<int16_t> pcm[2];
+
+    int channels() const { return mode ? 2 : 1; }
+    double samples_left() const { return pcm[0].size() - at; }
+};
+Stream g_adpcm[kStreams], g_pcm[kStreams];
+int g_master[2] = {0x80, 0x80};
+double g_owed;              // samples to mix, the fraction kept between vsyncs
+SDL_AudioStream *g_out;
+FILE *g_wav;
+uint32_t g_wav_bytes;
+
+Stream *get(Stream *list, int h)
+{
+    return h >= 0 && h < kStreams && list[h].open ? &list[h] : nullptr;
+}
+
+int open_stream(Stream *list, int mode, int size, int rate)
+{
+    for (int h = 0; h < kStreams; h++)
+        if (!list[h].open) {
+            Stream &s = list[h];
+            s = Stream();
+            s.open = true;
+            s.mode = mode;
+            s.size = size;
+            s.step = (double)rate / kRate;
+            s.pitch = 1;
+            s.left_volume = s.right_volume = 0x80;
+            return h;
+        }
+    return -1;
+}
+
+int close_stream(Stream *list, int h)
+{
+    Stream *s = get(list, h);
+    if (s)
+        *s = Stream();
+    return s ? 0 : -1;
+}
+
+// One 16-byte block: 28 samples.
+void decode(Stream &s, int channel, const uint8_t *block)
+{
+    static const int kFilter[5][2] = {{0, 0}, {60, 0}, {115, -52}, {98, -55}, {122, -60}};
+    const int shift = block[0] & 15, *f = kFilter[(block[0] >> 4) % 5];
+    int *old = s.history[channel];
+    for (int i = 0; i < 28; i++) {
+        const int nibble = block[2 + i / 2] >> (i & 1 ? 4 : 0) & 15;
+        int v = (int16_t)(nibble << 12) >> (shift > 12 ? 9 : shift);
+        v += (old[0] * f[0] + old[1] * f[1] + 32) >> 6;
+        v = v < -32768 ? -32768 : v > 32767 ? 32767 : v;
+        old[1] = old[0];
+        old[0] = v;
+        s.pcm[channel].push_back((int16_t)v);
+    }
+}
+
+void mix_stream(Stream &s, float *out, int n)
+{
+    if (!s.open || s.paused)
+        return;
+    const double step = s.step * s.pitch;
+    const float volume[2] = {s.left_volume * g_master[0] / 16384.0f, s.right_volume * g_master[1] / 16384.0f};
+    const int count = (int)s.pcm[0].size();
+    for (int i = 0; i < n && s.at < count; i++, s.at += step) {
+        const int k = (int)s.at;
+        const float part = (float)(s.at - k);
+        for (int c = 0; c < 2; c++) {
+            const std::vector<int16_t> &pcm = s.pcm[s.mode ? c : 0];
+            const float a = pcm[k], b = k + 1 < count ? pcm[k + 1] : a;
+            out[i * 2 + c] += (a + (b - a) * part) * volume[c];
+        }
+    }
+    const int done = s.at < count ? (int)s.at : count;
+    if (done > 4096 || done == count) {
+        for (std::vector<int16_t> &pcm : s.pcm)
+            if (!pcm.empty())
+                pcm.erase(pcm.begin(), pcm.begin() + done);
+        s.at -= done;
+    }
+}
+
+void wav_header()
+{
+    struct {
+        char riff[4]; uint32_t size; char wave[8]; uint32_t fmt_size; uint16_t format, channels;
+        uint32_t rate, bytes; uint16_t align, bits; char data[4]; uint32_t data_size;
+    } h = {{'R', 'I', 'F', 'F'}, 36 + g_wav_bytes, {'W', 'A', 'V', 'E', 'f', 'm', 't', ' '}, 16, 1, 2,
+           kRate, kRate * 4, 4, 16, {'d', 'a', 't', 'a'}, g_wav_bytes};
+    fseek(g_wav, 0, SEEK_SET);
+    fwrite(&h, 1, sizeof(h), g_wav);
+    fseek(g_wav, 0, SEEK_END);
+}
+
+}  // namespace
+
+void ror::sound_init()
+{
+    if (!g_opt.wav.empty() && !(g_wav = fopen(g_opt.wav.c_str(), "wb")))
+        log("--wav: cannot write %s", g_opt.wav.c_str());
+    if (g_wav)
+        wav_header();
+    if (g_opt.headless || g_opt.fast)
+        return;
+    const SDL_AudioSpec spec = {SDL_AUDIO_S16, 2, kRate};
+    if (SDL_InitSubSystem(SDL_INIT_AUDIO))
+        g_out = SDL_OpenAudioDeviceStream(SDL_AUDIO_DEVICE_DEFAULT_PLAYBACK, &spec, nullptr, nullptr);
+    if (g_out)
+        SDL_ResumeAudioStreamDevice(g_out);
+    else
+        log("no sound: %s", SDL_GetError());
+}
+
+void ror::sound_work()
+{
+    static float mix[2 * 1024];
+    static int16_t out[2 * 1024];
+    g_owed += kPerVsync;
+    const int n = (int)g_owed;
+    g_owed -= n;
+    memset(mix, 0, sizeof(mix));
+    for (Stream &s : g_adpcm)
+        mix_stream(s, mix, n);
+    for (int i = 0; i < n * 2; i++)
+        out[i] = (int16_t)(mix[i] < -32768 ? -32768 : mix[i] > 32767 ? 32767 : mix[i]);
+    // A game that ran ahead of the sound card drops samples, not latency.
+    if (g_out && SDL_GetAudioStreamQueued(g_out) < kRate * 4 / 8)
+        SDL_PutAudioStreamData(g_out, out, n * 4);
+    if (g_wav) {
+        fwrite(out, 4, n, g_wav);
+        g_wav_bytes += n * 4;
+        if (g_vsyncs % 60 == 0)
+            wav_header();
+    }
+    for (Stream &s : g_pcm)
+        if (s.open && !s.paused)
+            s.at = fmin(s.at + n * s.step, (double)s.pcm[0].size());
+}
+
+extern "C" {
+
+// The buffer sizes are in KB per channel.
+int rxSndAdpcmOpen(int theMode, int theRate, int, int theKb, int, int)
+{
+    ROR_SDK("rx");
+    if (theMode < 0 || theMode > 2)
+        return -1;
+    return open_stream(g_adpcm, theMode, theKb * 1024 * (theMode ? 2 : 1), theRate);
+}
+
+int rxSndAdpcmClose(int h)
+{
+    ROR_SDK("rx");
+    return close_stream(g_adpcm, h);
+}
+
+void rxSndAdpcmPause(int h, int on)
+{
+    ROR_SDK("rx");
+    if (Stream *s = get(g_adpcm, h))
+        s->paused = on != 0;
+}
+
+void rxSndAdpcmSetVolume(int h, int theLeft, int theRight)
+{
+    ROR_SDK("rx");
+    if (Stream *s = get(g_adpcm, h)) {
+        s->left_volume = theLeft < -0x80 ? -0x80 : theLeft > 0x80 ? 0x80 : theLeft;
+        s->right_volume = theRight < -0x80 ? -0x80 : theRight > 0x80 ? 0x80 : theRight;
+    }
+}
+
+void rxSndAdpcmSetMasterVolume(int theLeft, int theRight)
+{
+    ROR_SDK("rx");
+    g_master[0] = theLeft;
+    g_master[1] = theRight;
+}
+
+void rxSndAdpcmSetReverb(int, int)
+{
+    ROR_SDK("rx");
+}
+
+void rxSndAdpcmSetPitch(int h, float thePitch)
+{
+    ROR_SDK("rx");
+    if (Stream *s = get(g_adpcm, h))
+        s->pitch = thePitch;
+}
+
+void rxSndAdpcmWriteTerm(int h)
+{
+    ROR_SDK("rx");
+    if (Stream *s = get(g_adpcm, h))
+        s->ending = true;
+}
+
+// 0x0023E158, the state: 4 it played everything, 8 it is paused.
+int func_0023E158(int h)
+{
+    ROR_SDK("rx");
+    Stream *s = get(g_adpcm, h);
+    return !s ? 0 : (s->ending && s->samples_left() <= 0 ? 4 : 0) | (s->paused ? 8 : 0);
+}
+
+// 0x0023E240: the room left, in bytes for all channels.
+int func_0023E240(int h)
+{
+    ROR_SDK("rx");
+    Stream *s = get(g_adpcm, h);
+    if (!s)
+        return 0;
+    const int room = s->size - (int)ceil(s->samples_left() / 28) * 16 * s->channels();
+    return room > 0 ? room & ~0x7FF : 0;        // whole disc sectors
+}
+
+// 0x0023EB10: writes theSize bytes, half of them per channel in stereo.
+void func_0023EB10(int h, const uint8_t *theLeft, const uint8_t *theRight, int theSize)
+{
+    ROR_SDK("rx");
+    Stream *s = get(g_adpcm, h);
+    if (!s || !theLeft)
+        return;
+    switch (s->mode) {
+    case 0:
+        for (int i = 0; i + 16 <= theSize; i += 16)
+            decode(*s, 0, theLeft + i);
+        break;
+    case 1:
+        for (int i = 0; theRight && i + 16 <= theSize / 2; i += 16) {
+            decode(*s, 0, theLeft + i);
+            decode(*s, 1, theRight + i);
+        }
+        break;
+    case 2:
+        for (int i = 0; i + 32 <= theSize; i += 32) {
+            decode(*s, 0, theLeft + i);
+            decode(*s, 1, theLeft + i + 16);
+        }
+        break;
+    }
+}
+
+int rxSndPcmOpen(int, void *, int)
+{
+    ROR_SDK("rx");
+    return open_stream(g_pcm, 2, 0x8000, kRate);
+}
+
+int rxSndPcmClose(int h)
+{
+    ROR_SDK("rx");
+    return close_stream(g_pcm, h);
+}
+
+void rxSndPcmPause(int h, int on)
+{
+    ROR_SDK("rx");
+    if (Stream *s = get(g_pcm, h))
+        s->paused = on != 0;
+}
+
+void rxSndPcmSetVolume(int, int, int)
+{
+    ROR_SDK("rx");
+}
+
+int rxSndPcmGetFreeSize(int h)
+{
+    ROR_SDK("rx");
+    Stream *s = get(g_pcm, h);
+    return s ? (s->size - (int)s->samples_left() * 4) & ~0x7FF : 0;
+}
+
+void rxSndPcmWrite(int h, void *, int, int theSize)
+{
+    ROR_SDK("rx");
+    if (Stream *s = get(g_pcm, h)) {
+        s->pcm[0].erase(s->pcm[0].begin(), s->pcm[0].begin() + (int)s->at);
+        s->at -= (int)s->at;
+        s->pcm[0].resize(s->pcm[0].size() + theSize / 4);
+    }
+}
+
+}  // extern "C"

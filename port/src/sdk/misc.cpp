@@ -18,14 +18,14 @@ extern "C" {
 int rxGsVSync(int)
 {
     ROR_SDK("rx");
-    video_frame("rxGsVSync");
+    vsync("rxGsVSync");
     return (int)(g_vsyncs & 1);
 }
 
 void rxThVSync(int)
 {
     ROR_SDK("rx");
-    video_frame("rxThVSync");
+    vsync("rxThVSync");
 }
 
 int scePrintf(const char *fmt, ...)

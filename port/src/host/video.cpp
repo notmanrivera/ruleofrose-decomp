@@ -1,10 +1,11 @@
-// The window and the pad, with SDL3. Milestone 1 only opens the window and
-// an OpenGL context and clears it each vsync: the game's drawing goes to
-// the GS through DMA, which the stubs drop (docs: port/README.md).
+// The window, the pad and the screenshots, with SDL3. Each vsync shows what
+// the PS2's display circuit would read from the GS's memory (gs.cpp).
+#include "gs.h"
 #include "runtime.h"
 
 #include <SDL3/SDL.h>
 
+#include <stdio.h>
 #include <string.h>
 
 namespace ror {
@@ -12,12 +13,10 @@ namespace ror {
 volatile long g_vsyncs;
 
 static SDL_Window *g_window;
-static SDL_GLContext g_gl;
+static SDL_Renderer *g_renderer;
+static SDL_Texture *g_texture;
+static GsPicture g_picture;
 static Uint64 g_next_frame_ns;
-typedef void (*GlClearColor)(float, float, float, float);
-typedef void (*GlClear)(unsigned int);
-static GlClearColor p_glClearColor;
-static GlClear p_glClear;
 
 bool video_init(std::string &err)
 {
@@ -29,43 +28,23 @@ bool video_init(std::string &err)
     }
     log("SDL %d.%d.%d, video driver %s", SDL_MAJOR_VERSION, SDL_MINOR_VERSION, SDL_MICRO_VERSION,
         SDL_GetCurrentVideoDriver());
-    bool want_gl = !g_opt.no_gl && !g_opt.headless;
-    // 640x448: the game's display (640x224 fields, interlaced).
-    g_window = SDL_CreateWindow("Rule of Rose (decomp PC port, milestone 1)", 640, 448,
-                                want_gl ? SDL_WINDOW_OPENGL : 0);
-    if (!g_window && want_gl) {
-        log("window with OpenGL failed (%s): trying without", SDL_GetError());
-        want_gl = false;
-        g_window = SDL_CreateWindow("Rule of Rose (decomp PC port, milestone 1)", 640, 448, 0);
-    }
+    g_window = SDL_CreateWindow("Rule of Rose (decomp PC port)", 640, 480, SDL_WINDOW_RESIZABLE);
     if (!g_window) {
         err = std::string("SDL_CreateWindow: ") + SDL_GetError();
         return false;
     }
-    if (want_gl) {
-        SDL_GL_SetAttribute(SDL_GL_CONTEXT_MAJOR_VERSION, 3);
-        SDL_GL_SetAttribute(SDL_GL_CONTEXT_MINOR_VERSION, 3);
-        SDL_GL_SetAttribute(SDL_GL_CONTEXT_PROFILE_MASK, SDL_GL_CONTEXT_PROFILE_CORE);
-        g_gl = SDL_GL_CreateContext(g_window);
-        if (!g_gl) {
-            log("OpenGL 3.3 core context failed (%s): trying the default", SDL_GetError());
-            SDL_GL_ResetAttributes();
-            g_gl = SDL_GL_CreateContext(g_window);
-        }
-        if (g_gl) {
-            typedef const unsigned char *(*GlGetString)(unsigned int);
-            GlGetString getString = (GlGetString)SDL_GL_GetProcAddress("glGetString");
-            p_glClearColor = (GlClearColor)SDL_GL_GetProcAddress("glClearColor");
-            p_glClear = (GlClear)SDL_GL_GetProcAddress("glClear");
-            const char *ver = getString ? (const char *)getString(0x1F02) : "?";  // GL_VERSION
-            const char *ren = getString ? (const char *)getString(0x1F01) : "?";  // GL_RENDERER
-            log("OpenGL context: %s (%s)", ver ? ver : "?", ren ? ren : "?");
-            SDL_GL_SetSwapInterval(0);  // paced below, at the PS2's 60 Hz
-        } else {
-            log("no OpenGL context (%s): the window stays as it is", SDL_GetError());
-        }
-    } else {
-        log("no OpenGL context (%s)", g_opt.headless ? "--headless" : "--no-gl");
+    if (!g_opt.headless) {
+        g_renderer = SDL_CreateRenderer(g_window, g_opt.no_gl ? "software" : nullptr);
+        if (!g_renderer)
+            g_renderer = SDL_CreateRenderer(g_window, "software");
+        if (g_renderer)
+            log("window drawn by SDL's %s renderer", SDL_GetRendererName(g_renderer));
+        else
+            log("no renderer (%s): the window stays black", SDL_GetError());
+    }
+    if (!g_opt.shots.empty() && !SDL_CreateDirectory(g_opt.shots.c_str())) {
+        err = "--screenshots " + g_opt.shots + ": " + SDL_GetError();
+        return false;
     }
     SDL_ShowWindow(g_window);
     g_next_frame_ns = SDL_GetTicksNS();
@@ -126,6 +105,105 @@ static uint8_t axis(SDL_GamepadAxis a)
     return (uint8_t)((SDL_GetGamepadAxis(g_pad, a) + 32768) >> 8);
 }
 
+// The picture now, from the GS's privileged registers (sceGsPutDispEnv).
+static void take_picture()
+{
+    auto reg = [](uint32_t offset) { return *(const volatile uint64_t *)(uintptr_t)(0x12000000 + offset); };
+    const uint64_t pmode = reg(0x00);
+    if (pmode & 2)
+        gs_picture(reg(0x90), reg(0xA0), reg(0x20), g_picture);
+    else if (pmode & 1)
+        gs_picture(reg(0x70), reg(0x80), reg(0x20), g_picture);
+    else
+        g_picture.width = g_picture.height = 0;
+}
+
+static void present()
+{
+    if (!g_renderer)
+        return;
+    const int w = g_picture.width, h = g_picture.height;
+    SDL_SetRenderDrawColor(g_renderer, 0, 0, 0, 255);
+    SDL_RenderClear(g_renderer);
+    if (w > 0 && h > 0) {
+        if (!g_texture || g_texture->w != w || g_texture->h != h) {
+            if (g_texture)
+                SDL_DestroyTexture(g_texture);
+            g_texture = SDL_CreateTexture(g_renderer, SDL_PIXELFORMAT_ABGR8888, SDL_TEXTUREACCESS_STREAMING, w, h);
+            if (g_texture)
+                SDL_SetTextureBlendMode(g_texture, SDL_BLENDMODE_NONE);
+        }
+        if (g_texture) {
+            SDL_UpdateTexture(g_texture, nullptr, g_picture.pixels.data(), w * 4);
+            int ow = 0, oh = 0;
+            SDL_GetCurrentRenderOutputSize(g_renderer, &ow, &oh);
+            const float s = SDL_min((float)ow / 4.0f, (float)oh / 3.0f);    // a 4:3 television
+            const SDL_FRect r = {((float)ow - 4.0f * s) / 2.0f, ((float)oh - 3.0f * s) / 2.0f, 4.0f * s, 3.0f * s};
+            SDL_RenderTexture(g_renderer, g_texture, nullptr, &r);
+        }
+    }
+    SDL_RenderPresent(g_renderer);
+}
+
+// A PNG without compression (stored blocks): no library needed.
+static void screenshot()
+{
+    const int w = g_picture.width, h = g_picture.height;
+    if (w <= 0 || h <= 0)
+        return;
+    std::string raw;
+    raw.reserve((size_t)h * (1 + 3 * w));
+    for (int y = 0; y < h; y++) {
+        raw += '\0';
+        for (int x = 0; x < w; x++) {
+            const uint32_t c = g_picture.pixels[(size_t)y * w + x];
+            raw += (char)c;
+            raw += (char)(c >> 8);
+            raw += (char)(c >> 16);
+        }
+    }
+    auto be = [](std::string &s, uint32_t v) {
+        for (int k = 24; k >= 0; k -= 8)
+            s += (char)(v >> k);
+    };
+    std::string z = "\x78\x01";
+    uint32_t a = 1, b = 0;
+    for (unsigned char c : raw) {
+        a = (a + c) % 65521;
+        b = (b + a) % 65521;
+    }
+    for (size_t at = 0; at < raw.size(); at += 65535) {
+        const size_t n = SDL_min(raw.size() - at, (size_t)65535);
+        z += (char)(at + n == raw.size());
+        z += (char)n;
+        z += (char)(n >> 8);
+        z += (char)~n;
+        z += (char)(~n >> 8);
+        z.append(raw, at, n);
+    }
+    be(z, b << 16 | a);
+    std::string head;
+    be(head, (uint32_t)w);
+    be(head, (uint32_t)h);
+    head.append("\x08\x02\0\0\0", 5);
+    std::string out("\x89PNG\r\n\x1a\n", 8);
+    auto chunk = [&](const char *name, const std::string &data) {
+        be(out, (uint32_t)data.size());
+        const std::string body = name + data;
+        out += body;
+        be(out, SDL_crc32(0, body.data(), body.size()));
+    };
+    chunk("IHDR", head);
+    chunk("IDAT", z);
+    chunk("IEND", "");
+    char path[32];
+    snprintf(path, sizeof path, "/%06ld.png", (long)g_vsyncs);
+    if (FILE *f = fopen((g_opt.shots + path).c_str(), "wb")) {
+        fwrite(out.data(), 1, out.size(), f);
+        fclose(f);
+    }
+}
+
 void video_frame(const char *who)
 {
     g_vsyncs = g_vsyncs + 1;
@@ -162,17 +240,19 @@ void video_frame(const char *who)
         g_sticks[2] = axis(SDL_GAMEPAD_AXIS_LEFTX);
         g_sticks[3] = axis(SDL_GAMEPAD_AXIS_LEFTY);
     }
-    if (g_gl && p_glClear) {
-        // Dark rose, so a working window is told from a black one.
-        p_glClearColor(0.20f, 0.05f, 0.08f, 1.0f);
-        p_glClear(0x4000);  // GL_COLOR_BUFFER_BIT
-        SDL_GL_SwapWindow(g_window);
-    }
+    const bool shot = !g_opt.shots.empty() && g_vsyncs % g_opt.shot_every == 0;
+    if (g_renderer || shot)
+        take_picture();
+    if (shot)
+        screenshot();
+    present();
     // NTSC: 59.94 vsyncs a second.
     const Uint64 frame_ns = 16683350;
     g_next_frame_ns += frame_ns;
     Uint64 now = SDL_GetTicksNS();
-    if (g_next_frame_ns > now)
+    if (g_opt.fast)
+        g_next_frame_ns = now;
+    else if (g_next_frame_ns > now)
         SDL_DelayNS(g_next_frame_ns - now);
     else if (now - g_next_frame_ns > 4 * frame_ns)
         g_next_frame_ns = now;   // far behind (a breakpoint, a slow stub): do not run fast
@@ -180,14 +260,23 @@ void video_frame(const char *who)
         finish(EXIT_FRAMES, "--frames reached");
 }
 
-uint16_t pad_buttons() { return g_buttons | gamepad_bits(); }
+uint16_t pad_buttons()
+{
+    uint16_t bits = g_buttons | gamepad_bits();
+    for (const auto &p : g_opt.presses)
+        if (g_vsyncs >= p.first && g_vsyncs < p.first + 6)
+            bits |= p.second;
+    return bits;
+}
 
 void pad_sticks(uint8_t out[4]) { memcpy(out, g_sticks, 4); }
 
 void video_shutdown()
 {
-    if (g_gl)
-        SDL_GL_DestroyContext(g_gl);
+    if (g_texture)
+        SDL_DestroyTexture(g_texture);
+    if (g_renderer)
+        SDL_DestroyRenderer(g_renderer);
     if (g_window)
         SDL_DestroyWindow(g_window);
     SDL_Quit();

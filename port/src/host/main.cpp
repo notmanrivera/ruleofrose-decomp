@@ -19,6 +19,8 @@
 #include <stdlib.h>
 #include <string.h>
 
+#include <algorithm>
+
 // The game's main (src/unk/002043DC.cpp, compiled with -Dmain=ror_game_main).
 int ror_game_main(int argc, char **argv);
 
@@ -45,16 +47,49 @@ static const char kUsage[] =
     "                      copied to the PS2 addresses the game uses\n"
     "  --iso PATH          your disc image (ISO 9660), served as cdrom0:\n"
     "  --disc DIR          or a directory with the disc's files\n"
+    "  --card DIR          the memory card in slot 1 (default: ./ror-card)\n"
     "  --frames N          exit after N vsyncs\n"
     "  --timeout SECONDS   exit if no vsync comes for this long, saying where the game is\n"
     "  --headless          SDL's dummy video driver, no OpenGL (CI)\n"
-    "  --no-gl             a window without an OpenGL context\n"
+    "  --no-gl             a window that does not use the graphics card\n"
+    "  --screenshots DIR   write the picture as DIR/<vsync>.png, also with --headless\n"
+    "  --every N           one screenshot every N vsyncs (default 60)\n"
+    "  --wav FILE          write the sound as a WAV file, also with --headless\n"
+    "  --fast              do not hold the game to 60 vsyncs a second\n"
+    "  --press N:BUTTON,.. press buttons by themselves, each at vsync N for 6 vsyncs:\n"
+    "                      up down left right start select cross circle square\n"
+    "                      triangle l1 l2 r1 r2 (for tests)\n"
     "  --stop-at-first-stub  exit at the first call of a function without a body\n"
     "  --quiet-stubs       no line per first call (the summary at exit stays)\n"
     "  --assert-abort      exit at the first failed ASSERT (default: log and go on)\n"
     "  --allow-unknown-elf load an ELF whose SHA-1 is not SLUS_214.48's\n"
     "  --log PATH          also write the log to PATH\n"
     "Without --elf the game's data is zero: the run shows how far init gets.\n";
+
+// "900:start,1000:cross": see --press.
+static void parse_presses(const std::string &list)
+{
+    static const struct { const char *name; unsigned bit; } buttons[] = {
+        {"select", 0x0001}, {"start", 0x0008}, {"up", 0x0010}, {"right", 0x0020},
+        {"down", 0x0040}, {"left", 0x0080}, {"l2", 0x0100}, {"r2", 0x0200},
+        {"l1", 0x0400}, {"r1", 0x0800}, {"triangle", 0x1000}, {"circle", 0x2000},
+        {"cross", 0x4000}, {"square", 0x8000},
+    };
+    for (size_t at = 0; at < list.size();) {
+        size_t end = std::min(list.find(',', at), list.size());
+        std::string item = list.substr(at, end - at);
+        size_t colon = item.find(':');
+        unsigned bit = 0;
+        if (colon != std::string::npos)
+            for (const auto &b : buttons)
+                if (item.substr(colon + 1) == b.name)
+                    bit = b.bit;
+        if (!bit)
+            g_arg_error = "--press: bad item " + item;
+        g_opt.presses.push_back({atol(item.c_str()), bit});
+        at = end + 1;
+    }
+}
 
 static void parse_args(int argc, char **argv)
 {
@@ -86,6 +121,18 @@ static void parse_args(int argc, char **argv)
             g_opt.headless = true;
         } else if (a == "--no-gl") {
             g_opt.no_gl = true;
+        } else if (a == "--card") {
+            g_opt.card = value("--card");
+        } else if (a == "--screenshots") {
+            g_opt.shots = value("--screenshots");
+        } else if (a == "--every") {
+            g_opt.shot_every = std::max(1L, atol(value("--every")));
+        } else if (a == "--wav") {
+            g_opt.wav = value("--wav");
+        } else if (a == "--fast") {
+            g_opt.fast = true;
+        } else if (a == "--press") {
+            parse_presses(value("--press"));
         } else if (a == "--stop-at-first-stub") {
             g_opt.stop_at_stub = true;
         } else if (a == "--quiet-stubs") {
@@ -195,6 +242,8 @@ int main(int argc, char **argv)
         finish(EXIT_SETUP, g_setup_error.c_str());
     log("guest memory: 0x%08X-0x%08X reserved%s", GUEST_BASE, GUEST_END,
         g_opt.elf.empty() ? ", zero (no --elf)" : ", ELF loaded");
+    gfx_reset();
+    ee_init();                    // reads the MIPS code guest_code_install overwrites
     guest_vtables_install();
     guest_member_pointers_install();
     if (!guest_code_install())
@@ -205,6 +254,7 @@ int main(int argc, char **argv)
     SDL_SetMainReady();
     if (!video_init(err))
         finish(EXIT_SETUP, err.c_str());
+    sound_init();
     watchdog_start();
 
     // The PS2 starts the game with the executable's path on the disc.
