@@ -64,7 +64,7 @@ __cxa_pure_virtual __cxa_atexit __dso_handle __gxx_personality_v0 _GLOBAL_OFFSET
 """.split())
 
 HOST_PREFIXES = ("_Znw", "_Zna", "_Zdl", "_Zda", "_ZSt", "_ZNSt", "_ZTVN10__cxxabiv1", "_ZTIN10__cxxabiv1",
-                 "__cxa_", "__gxx_", "_Unwind_", "__chkstk", "___chkstk", "__alloca", "_alloca", "__mingw",
+                 "__cxa_", "__gxx_", "_Unwind_", "__chkstk", "___chkstk", "__alloca", "_alloca", "__mingw", "__ms_",
                  "__imp_", "__stack_chk", "__register_frame", "__deregister_frame", "__pei386_")
 
 
@@ -252,7 +252,7 @@ class TypeInfo:
 def declarations(objdump, objs, wanted_linkage):
     """{linkage name: decl} for every DWARF declaration whose linkage (or
     plain) name is in wanted_linkage. decl = dict(kind='func'|'data', ret,
-    params (sizes), thiscall_ok (non-static member), varargs, size)."""
+    params (sizes), member (non-static), varargs, size)."""
     out = {}
     for o in objs:
         dies = dwarf_dies(objdump, o)
@@ -431,17 +431,14 @@ def structor_kind(raw):
     return "" if not m else "C" if m.group(1) == "C" else "D" + m.group(2)
 
 
-def wrapper_c(i, raw, target, decl, target_member, leading):
+def wrapper_c(i, raw, target, decl):
     """C for a function called `raw` that hands its call to `target`, the
     same game function under the other compiler's name and rules. GCC 2: a
     constructor returns `this`; a destructor takes a second int (bit 0:
     delete the object, bit 1: destroy its virtual bases) and there is one of
     it. Itanium: neither, and D0/D1/D2 are separate."""
-    rt, zero, _, _ = stub_prototype(decl, leading)
+    rt, zero = stub_prototype(decl)
     params = (decl or {}).get("params", [4])[1:]
-    this = "__attribute__((thiscall)) "
-    caller = this if leading and (decl or {}).get("member") else ""
-    callee = this if leading and target_member else ""
     sig = ", ".join(["void *self"] + [f"struct ror_arg{n} a{k}" for k, n in enumerate(params)])
     args = ["self"] + [f"a{k}" for k in range(len(params))]
     from_it, to_it = structor_kind(raw), structor_kind(target)
@@ -466,12 +463,12 @@ def wrapper_c(i, raw, target, decl, target_member, leading):
     else:
         rt_target = rt
     return decls + [
-        f"{callee}{rt_target} ror_target_{i}({csig}) __asm__(\"{target}\");",
-        f"{caller}{rt} ror_wrap_{i}({sig}) __asm__(\"{raw}\");",
-        f"{caller}{rt} ror_wrap_{i}({sig}) {{ {ret}ror_target_{i}({', '.join(args)});{after} }}"]
+        f"{rt_target} ror_target_{i}({csig}) __asm__(\"{target}\");",
+        f"{rt} ror_wrap_{i}({sig}) __asm__(\"{raw}\");",
+        f"{rt} ror_wrap_{i}({sig}) {{ {ret}ror_target_{i}({', '.join(args)});{after} }}"]
 
 
-def vtables_c(vt_index, defined, defined_at, table, cstr, leading):
+def vtables_c(vt_index, defined, defined_at, table, cstr):
     """C for the vtables that the game's constructors set by their GCC2 name:
     empty tables in the Itanium layout (offset to top, typeinfo, slots), which
     the runtime fills from the ELF's (guest_vtables_install), and, for the
@@ -482,7 +479,6 @@ def vtables_c(vt_index, defined, defined_at, table, cstr, leading):
     g.append("const struct ror_guest_vtable ror_guest_vtables[] = {")
     g += [f"    {{0x{addr:08X}u, ror_ps2_vtable_{i} + 2}}," for addr, i in sorted(vt_index.items())]
     g += ["    {0xFFFFFFFFu, 0}", "};", f"const int ror_guest_vtable_count = {len(vt_index)};"]
-    this = "__attribute__((thiscall)) " if leading else ""
     dtors = sorted({(addr, name) for name, (addr, kind) in table.items() if name.startswith("_$_")})
     g.append("void ror_game_operator_delete(void *);")
     rows, seen = [], set()
@@ -493,28 +489,28 @@ def vtables_c(vt_index, defined, defined_at, table, cstr, leading):
         n, raw = f"ror_dtor_{addr:08X}", defined_at.get(addr)
         if not raw:
             for d in "10":
-                g.append(f"static {this}void {n}_{d}(void *self) "
+                g.append(f"static void {n}_{d}(void *self) "
                          f"{{ (void)self; ror_missing_virtual({cstr(name)}, 0); }}")
         elif structor_kind(raw):
             deleting = re.sub(r"D[12]E", "D0E", raw, count=1)
-            g.append(f"extern {this}void {n}_1(void *) __asm__({cstr(raw)});")
+            g.append(f"extern void {n}_1(void *) __asm__({cstr(raw)});")
             if deleting in defined:
-                g.append(f"extern {this}void {n}_0(void *) __asm__({cstr(deleting)});")
+                g.append(f"extern void {n}_0(void *) __asm__({cstr(deleting)});")
             else:
-                g.append(f"static {this}void {n}_0(void *self) {{ {n}_1(self); ror_game_operator_delete(self); }}")
+                g.append(f"static void {n}_0(void *self) {{ {n}_1(self); ror_game_operator_delete(self); }}")
         else:
             g.append(f"extern void {n}(void *, int) __asm__({cstr(raw)});")
             for d, flags in (("1", 2), ("0", 3)):
-                g.append(f"static {this}void {n}_{d}(void *self) {{ {n}(self, {flags}); }}")
+                g.append(f"static void {n}_{d}(void *self) {{ {n}(self, {flags}); }}")
         rows.append(f"    {{0x{addr:08X}u, (const void *){n}_1, (const void *){n}_0}},")
     return g + ["const struct ror_guest_destructor ror_guest_destructors[] = {"] + rows + [
         "    {0xFFFFFFFFu, 0, 0}", "};", f"const int ror_guest_destructor_count = {len(rows)};"]
 
 
-def stub_prototype(decl, leading):
-    """(return C type, zero expression, parameter list, attributes)."""
+def stub_prototype(decl):
+    """(return C type, zero expression)."""
     if decl is None:
-        return "int", "0", "void", ""
+        return "int", "0"
     kind, size, _ = decl["ret"]
     if kind == "void":
         rt, zero = "void", None
@@ -528,22 +524,14 @@ def stub_prototype(decl, leading):
         rt, zero = f"struct ror_ret{size}", f"(struct ror_ret{size}){{{{0}}}}"
     else:
         rt, zero = "int", "0"
-    attrs = ""
-    args = "void"
-    if leading and decl["member"] and not decl["varargs"]:
-        # MinGW's i386 C++ ABI: non-static members are __thiscall (this in
-        # ecx, the callee pops the rest), so the stub must pop the same bytes.
-        rest = decl["params"][1:]
-        attrs = "__attribute__((thiscall)) "
-        args = ", ".join(["void *self"] + [f"struct ror_arg{n} a{i}" for i, n in enumerate(rest)])
-    return rt, zero, args, attrs
+    return rt, zero
 
 
-def bridge_c(i, s, attrs):
+def bridge_c(i, s):
     """The stub of a function that port/src/host/ee.cpp runs from the ELF, or
     None if its signature is not known or not simple enough."""
     d = s["decl"]
-    if s["file"] != "mw/i3d" or not d or d["varargs"] or attrs:
+    if s["file"] != "mw/i3d" or not d or d["varargs"]:
         return None
     kind = d["ret"][0]
     rt, code = {"void": ("void", "v"), "float": ("float", "f"), "int64": ("long long", "l"),
@@ -670,12 +658,6 @@ def main():
             addr = addr if kind == "func" else None
         if addr is not None:
             defined_at.setdefault(addr, raw)
-    target_decls = declarations(a.objdump, game_objs, {dwarf_key(r, logical(r)) for r in defined_at.values()}) \
-        if lead else {}
-
-    def is_member(raw):
-        d = target_decls.get(dwarf_key(raw, logical(raw)))
-        return bool(structor_kind(raw)) or bool(d and d.get("member"))
 
     for raw in missing:
         name = logical(raw)
@@ -762,8 +744,7 @@ def main():
             continue
         target = defined_at.get(addr) if addr is not None else None
         if target:
-            if (structor_kind(raw) or structor_kind(target)
-                    or (lead and decl and decl["member"] != is_member(target))):
+            if (structor_kind(raw) or structor_kind(target)):
                 wrappers[raw] = (target, decl)
                 rows.append((raw, "wrapper", target, f"{addr:08X}", "same function, the other compiler's call"))
             else:
@@ -816,20 +797,20 @@ def main():
     c.append(f"unsigned int ror_stub_calls[{max(1, len(stubs))}];")
     c.append("")
     for i, s in enumerate(stubs):
-        rt, zero, args, attrs = stub_prototype(s["decl"], lead)
-        bridge = bridge_c(i, s, attrs)
+        rt, zero = stub_prototype(s["decl"])
+        bridge = bridge_c(i, s)
         if bridge:
             c += bridge
             continue
         fn = c_ident(i)
-        c.append(f"{attrs}{rt} {fn}({args}) __asm__({cstr(s['raw'])});")
+        c.append(f"{rt} {fn}(void) __asm__({cstr(s['raw'])});")
         body = f"ror_stub_hit({i});"
         if zero is None:
-            c.append(f"{attrs}{rt} {fn}({args}) {{ {body} }}")
+            c.append(f"{rt} {fn}(void) {{ {body} }}")
         else:
-            c.append(f"{attrs}{rt} {fn}({args}) {{ {body} return {zero}; }}")
+            c.append(f"{rt} {fn}(void) {{ {body} return {zero}; }}")
     for i, (raw, (target, decl)) in enumerate(sorted(wrappers.items())):
-        c += wrapper_c(i, raw, target, decl, is_member(target), lead)
+        c += wrapper_c(i, raw, target, decl)
     c.append("")
     # Itanium vtables: offset-to-top, typeinfo, then slots that log.
     c.append("#define ROR_VT_SLOTS 64")
@@ -852,20 +833,20 @@ def main():
     g += ["    {0xFFFFFFFFu, 0}", "};", f"const int ror_guest_name_count = {len(funcs)};"]
     # What to run when the game follows a pointer to PS2 code found in its own
     # data (a callback, a GCC2 vtable): our function, or its stub, by address.
-    # Left out: structors (the two compilers call them differently) and, on
-    # Windows, methods (thiscall), which those tables call as plain functions.
+    # Left out: structors (the two compilers call them differently). Methods
+    # take `this` on the stack on Windows too (-mabi=sysv).
     code = {addr: raw for addr, raw in defined_at.items()
-            if not structor_kind(raw) and not (lead and is_member(raw))}
+            if not structor_kind(raw)}
     for s in stubs:
         d = s["decl"]
-        if s["addr"] and not structor_kind(s["raw"]) and not (lead and d and d["member"]):
+        if s["addr"] and not structor_kind(s["raw"]):
             code.setdefault(s["addr"], s["raw"])
     code = sorted((a_, r_) for a_, r_ in code.items() if GUEST_TEXT[0] <= a_ < GUEST_TEXT[1])
     g += [f"extern void ror_code_{i}(void) __asm__({cstr(raw)});" for i, (_, raw) in enumerate(code)]
     g += ["const struct ror_guest_function ror_guest_functions[] = {"]
     g += [f"    {{0x{addr:08X}u, ror_code_{i}}}," for i, (addr, _) in enumerate(code)]
     g += ["    {0xFFFFFFFFu, 0}", "};", f"const int ror_guest_function_count = {len(code)};"]
-    g += vtables_c(vt_index, defined, defined_at, table, cstr, lead)
+    g += vtables_c(vt_index, defined, defined_at, table, cstr)
     (out / "ror_guest_names.c").write_text("\n".join(g) + "\n")
 
     with open(out / "missing.tsv", "w") as f:

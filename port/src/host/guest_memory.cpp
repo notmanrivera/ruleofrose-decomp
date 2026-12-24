@@ -79,52 +79,43 @@ static bool map_fixed(uint32_t addr, uint32_t size, std::string &err)
     return true;
 }
 
-// EE RAM, visible three times: cached, and at 0x20000000 and 0x30000000 the
-// uncached views the library builds its DMA packets through.
+// The views of the RAM that are not cached on the PS2. Our code and ee.cpp use
+// only the first one; nothing may be placed at these, so that a use shows.
+static void close_views()
+{
+    for (uint32_t v : {0x20000000u, 0x30000000u}) {
+        void *at = (void *)(uintptr_t)(GUEST_BASE + v);
+#ifdef _WIN32
+        VirtualAlloc(at, GUEST_END - GUEST_BASE, MEM_RESERVE, PAGE_NOACCESS);
+#else
+        void *p = mmap(at, GUEST_END - GUEST_BASE, PROT_NONE, MAP_PRIVATE | MAP_ANONYMOUS | MAP_NORESERVE, -1, 0);
+        if (p != at && p != MAP_FAILED)
+            munmap(p, GUEST_END - GUEST_BASE);
+#endif
+    }
+}
+
+#ifdef _WIN32
+// The RAM is the program's own first section (tools/pe_script.py), after the
+// page with its headers, which has to stay as it is: the PS2 has only code there.
+static const uint32_t kHeaders = 0x1000;
+__asm__(".section .guest,\"bw\"\n"
+        ".globl _ror_guest_ram\n"
+        "_ror_guest_ram: .space 0x1EFF000\n"
+        ".text\n");
+extern "C" uint8_t ror_guest_ram[];
+
 static bool map_ram(std::string &err)
 {
-    static const uint32_t views[] = {0, 0x20000000, 0x30000000};
-    const uint32_t size = GUEST_END - GUEST_BASE;
-    char buf[160];
-#ifdef _WIN32
-    HANDLE ram = CreateFileMappingA(INVALID_HANDLE_VALUE, nullptr, PAGE_EXECUTE_READWRITE, 0, size, nullptr);
-    if (!ram) {
-        err = "CreateFileMapping failed";
-        return false;
-    }
-    for (uint32_t v : views) {
-        void *want = (void *)(uintptr_t)(GUEST_BASE + v);
-        if (MapViewOfFileEx(ram, FILE_MAP_ALL_ACCESS | FILE_MAP_EXECUTE, 0, 0, size, want) != want) {
-            snprintf(buf, sizeof buf, "MapViewOfFileEx(0x%08X, 0x%X) failed (error %lu): something of the "
-                     "process is already there (see port/README.md)", GUEST_BASE + v, size, GetLastError());
-            err = buf;
-            return false;
-        }
-    }
-#else
-    int ram = memfd_create("ee-ram", 0);
-    if (ram < 0 || ftruncate(ram, size) != 0) {
-        err = std::string("memfd_create: ") + strerror(errno);
-        return false;
-    }
-    int flags = MAP_SHARED;
-#ifdef MAP_FIXED_NOREPLACE
-    flags |= MAP_FIXED_NOREPLACE;
-#endif
-    for (uint32_t v : views) {
-        void *want = (void *)(uintptr_t)(GUEST_BASE + v);
-        void *p = mmap(want, size, PROT_READ | PROT_WRITE, flags, ram, 0);
-        if (p != want) {
-            snprintf(buf, sizeof buf, "mmap(0x%08X, 0x%X) failed: %s", GUEST_BASE + v, size,
-                     p == MAP_FAILED ? strerror(errno) : "the kernel placed it elsewhere");
-            err = buf;
-            return false;
-        }
-    }
-    close(ram);
-#endif
-    return true;
+    if ((uint32_t)(uintptr_t)ror_guest_ram == GUEST_BASE + kHeaders)
+        return true;
+    err = "the program is not at its address (see tools/pe_script.py)";
+    return false;
 }
+#else
+static const uint32_t kHeaders = 0;
+static bool map_ram(std::string &err) { return map_fixed(GUEST_BASE, GUEST_END - GUEST_BASE, err); }
+#endif
 
 bool guest_reserve(std::string &err)
 {
@@ -134,6 +125,7 @@ bool guest_reserve(std::string &err)
         err = "EE RAM: " + err;
         return false;
     }
+    close_views();
     for (const Region &r : kRegions) {
         if (!map_fixed(r.start, r.size, err)) {
             err = std::string(r.what) + ": " + err;
@@ -193,7 +185,9 @@ bool guest_load_elf(const std::string &path, std::string &err)
             err = b;
             return false;
         }
-        memcpy((void *)(uintptr_t)vaddr, &elf[off], filesz);
+        const uint32_t skip = vaddr < GUEST_BASE + kHeaders ? GUEST_BASE + kHeaders - vaddr : 0;
+        if (filesz > skip)
+            memcpy((void *)(uintptr_t)(vaddr + skip), &elf[off + skip], filesz - skip);
         memset((void *)(uintptr_t)(vaddr + filesz), 0, memsz - filesz);
         log("ELF segment %d: 0x%08X-0x%08X (0x%X bytes from the file)", i, vaddr, vaddr + memsz, filesz);
         loaded++;
@@ -267,7 +261,7 @@ void guest_member_pointers_install()
 // microcode that follows (.vutext) is data for the game and stays.
 bool guest_code_install()
 {
-    const uint32_t start = GUEST_BASE, end = kGuestCodeEnd;
+    const uint32_t start = GUEST_BASE + kHeaders, end = kGuestCodeEnd;
     memset((void *)(uintptr_t)start, 0xCC, end - start);
     for (int i = 0; i < ror_guest_function_count; i++) {
         uint32_t at = ror_guest_functions[i].addr;

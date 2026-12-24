@@ -6,6 +6,7 @@
 #include "runtime.h"
 
 #include <math.h>
+#include <stdlib.h>
 #include <string.h>
 #include <smmintrin.h>
 
@@ -934,7 +935,9 @@ struct VuFast {
     static bool run(Vu &v, uint32_t pc)
     {
         if (!v.m_ops) {
-            v.m_ops = new Op[v.micro_mask + 1];     // as long-lived as the unit
+            // As long-lived as the unit; MinGW's aligned new is not aligned.
+            const uintptr_t at = (uintptr_t)malloc(sizeof(Op) * (v.micro_mask + 1) + 15);
+            v.m_ops = (Op *)((at + 15) & ~(uintptr_t)15);
             for (uint32_t k = 0; k <= v.micro_mask; k++)
                 v.m_ops[k].decoded = false;
         }

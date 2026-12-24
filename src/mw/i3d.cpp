@@ -6,6 +6,12 @@
 #include "utl/utltm2.h"
 #include "sdk/stdio.h"
 #include "sdk/libdma.h"
+/* The view of the RAM that does not go through the cache; a PC has one view. */
+#ifdef TARGET_PC
+#define I3D_UNCACHED 0U
+#else
+#define I3D_UNCACHED 0x30000000U
+#endif
 extern int func_00228650(I3dTextureCache *, I3dTextureResource **, unsigned int);
 extern int func_0022ABC8(I3rItem *);
 extern I3rItemData *func_0022ABC0(I3rItem *);
@@ -3247,7 +3253,7 @@ int func_0021F2F0(I3dDraw *theDraw, unsigned int theAddress)
 {
     unsigned int aligned = (theAddress + 0x7FU) & ~0x7FU;
 
-    return func_0021F328(theDraw, ((aligned << 4) >> 4) | 0x30000000U);
+    return func_0021F328(theDraw, ((aligned << 4) >> 4) | I3D_UNCACHED);
 }
 
 unsigned int func_0021F320(I3dDraw *theDraw)
@@ -3296,7 +3302,7 @@ int func_0021F6A0(I3dDraw *theDraw)
     theDraw->m_unkF8 = buffer + nextProduct / count;
     theDraw->m_unkE8 = nextIndex;
     aligned &= ~0x7FU;
-    theDraw->m_unkF4 = ((aligned << 4) >> 4) | 0x30000000U;
+    theDraw->m_unkF4 = ((aligned << 4) >> 4) | I3D_UNCACHED;
     if (!hasNext) {
         theDraw->m_unkE8 = 0;
     }
@@ -4152,7 +4158,7 @@ int func_00223A20(I3dPacketState *theState, unsigned char *thePacketEnd)
     I3dPacketEntry *entry = theState->m_unk20;
     unsigned int end = (unsigned int)(__SIZE_TYPE__)thePacketEnd;
     unsigned int aligned = (end + 0x8F) & ~0x7Fu;
-    register unsigned int segment PS2_REG("$14") = 0x30000000u;
+    register unsigned int segment PS2_REG("$14") = I3D_UNCACHED;
     unsigned int address = ((aligned << 4) >> 4) | segment;
     register I3dDraw *buffer PS2_REG("$14");
 
@@ -4267,7 +4273,7 @@ int func_00223B40(I3dPacketState *theState, unsigned char *thePacketEnd)
     I3dPacketExtendedEntry *entry = (I3dPacketExtendedEntry *)theState->m_unk20;
     unsigned int end = (unsigned int)(__SIZE_TYPE__)thePacketEnd;
     unsigned int aligned = (end + 0x8F) & ~0x7Fu;
-    register unsigned int segment PS2_REG("$14") = 0x30000000u;
+    register unsigned int segment PS2_REG("$14") = I3D_UNCACHED;
     unsigned int address = ((aligned << 4) >> 4) | segment;
     register I3dDraw *buffer PS2_REG("$14");
 
@@ -4406,7 +4412,7 @@ int func_00223C78(I3dPacketState *theState, void *thePacketEnd)
     aligned &= mask;
     start = (unsigned int)(__SIZE_TYPE__)entry->m_unk14;
     draw = theState->m_unk10;
-    segment = 0x30000000U;
+    segment = I3D_UNCACHED;
     used = theState->m_unk28;
     used += end - start;
     theState->m_unk28 = used;

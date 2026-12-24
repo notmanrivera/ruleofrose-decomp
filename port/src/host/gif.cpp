@@ -306,7 +306,7 @@ static void vif1(const std::vector<uint32_t> &data)
 
 // ------------------------------------------------------------ DMA
 
-// The scratchpad (bit 31, or 0x7000xxxx), the RAM at any of its three views,
+// The scratchpad (bit 31, or 0x7000xxxx), the RAM at any of its views,
 // or a PC address: packets can also be on the game's stack.
 static const uint32_t *guest(uint32_t addr)
 {

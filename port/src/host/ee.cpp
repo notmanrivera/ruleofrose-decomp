@@ -215,7 +215,13 @@ static void call_host(Cpu &c, uint32_t target, uint32_t from)
 
 // ------------------------------------------------------------ the processor
 
-static inline uint8_t *mem(uint32_t a) { return (uint8_t *)(uintptr_t)a; }
+// Also through the PS2's uncached views of the RAM, 0x2010.... and 0x3010....
+static inline bool uncached(uint32_t a)
+{
+    const uint32_t ram = a & 0x0FFFFFFF;
+    return (a >> 28 == 2 || a >> 28 == 3) && ram >= GUEST_BASE && ram < GUEST_END;
+}
+static inline uint8_t *mem(uint32_t a) { return (uint8_t *)(uintptr_t)(uncached(a) ? a & 0x0FFFFFFF : a); }
 template <class T> static inline T load(uint32_t a)
 {
     T v;
@@ -487,7 +493,13 @@ static bool step(Cpu &c, uint32_t code)
         case 0x20: case 0x21: d.sd[0] = (int32_t)(s.w[0] + t.w[0]); return true;
         case 0x22: case 0x23: d.sd[0] = (int32_t)(s.w[0] - t.w[0]); return true;
         case 0x24: d.d[0] = s.d[0] & t.d[0]; return true;
-        case 0x25: d.d[0] = s.d[0] | t.d[0]; return true;
+        case 0x25:
+            d.d[0] = s.d[0] | t.d[0];
+            // How the packet builders make uncached pointers, which our code
+            // takes: they become plain ones (a DMA tag has no such address).
+            if (uncached(d.w[0]) && d.d[0] >> 32 == 0)
+                d.w[0] &= 0x0FFFFFFF;
+            return true;
         case 0x26: d.d[0] = s.d[0] ^ t.d[0]; return true;
         case 0x27: d.d[0] = ~(s.d[0] | t.d[0]); return true;
         case 0x2A: d.d[0] = s.sd[0] < t.sd[0]; return true;

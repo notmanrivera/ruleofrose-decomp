@@ -4,8 +4,8 @@ A CMake project that compiles the game's C/C++ (`src/` without `src/sdk`, the fi
 `tools/host_check.py` checks) for **32-bit x86**, links it with stubs for
 everything that is still assembly, and runs the game's `main` in a SDL3
 window. The pictures come from a software version of the PS2's graphics chip.
-Today it plays the opening logos and movie and reaches the title menu (see
-"Where it is today"), with their music.
+Today it plays from the title to the first scenes, with music and sound effects
+(see "Where it is today"), on Linux and on Windows, not yet at full speed.
 
 Nothing from the game is in this directory or in the build: the ELF and the
 disc are read at run time from the user's own copies, given on the command
@@ -154,8 +154,9 @@ The game's code uses PS2 addresses as plain pointers (data symbols,
 `0x70000000` scratchpad, hardware registers), so the port reserves them at
 the same addresses in a 32-bit process: RAM `0x00100000-0x02000000`, the EE
 registers `0x10000000` (64 KiB), VU memory `0x11000000` (64 KiB), the GS
-registers `0x12000000` (8 KiB) and the scratchpad `0x70000000` (16 KiB). RAM is
-also visible at its uncached addresses, `+0x20000000` and `+0x30000000`.
+registers `0x12000000` (8 KiB) and the scratchpad `0x70000000` (16 KiB). The
+uncached views of the RAM (`+0x20000000`, `+0x30000000`) are not there: our code
+does not use them, and the bridge maps them to the RAM.
 The MIPS code in it is useless here: `guest_code_install` fills it with
 breakpoints and, at the address of every function the port has (ours or a
 stub), writes a jump to it. So a callback read from the ELF's data works, and
@@ -164,9 +165,12 @@ things in that data have GCC 2's layout and are converted at start: the
 vtables that constructors written as C point to (`_vt$...`; a table of ours
 takes the name) and the pointers to member functions. The game's own heap is
 at its PS2 address, because the jumps in scripts only reach the low 256 MB. The game runs on a
-stack below `0x80000000`, because it does signed arithmetic on addresses. On Windows the executable is linked at `0x40000000`,
-without ASLR, with a 256 KiB main stack, so that nothing of the process is
-placed in the PS2 range before the reservation.
+stack below `0x80000000`, because it does signed arithmetic on addresses.
+Windows places blocks of its own at `0x00200000` in every process, so there the
+RAM is the program's own first section (`tools/pe_script.py`): it is linked at
+`0x00100000`, without ASLR, and its code starts at `0x02000000`. The game and the
+generated code are compiled with `-mabi=sysv`, so methods get `this` on the
+stack, as on Linux and as the functions written in C expect it.
 
 ## Where it is today (2026-12-24)
 
@@ -174,7 +178,10 @@ With the game's ELF and disc: the game loads its packs, runs the first script,
 checks the memory card, shows the publisher's screens, plays the logo and
 opening movies and reaches the title menu, which answers to the pad. New Game
 plays the opening, starts the first scene and opens the storybook "The Little
-Princess", whose pages turn with left and right. To see it without a window:
+Princess", whose pages turn with left and right (circle closes it). Then Jennifer
+walks with the pad, the pause menu opens, and the path by the fence leads to
+the next area. The road goes around on itself, as in the game. A frame outdoors takes
+about two times what it should. To see it without a window:
 
 ```sh
 build/port/rorpc --headless --fast --frames 3000 --press 2600:start \
@@ -194,9 +201,6 @@ not seen there.
 - No reverb, and the sound effects are new: volumes were not compared with
   the console yet.
 - Drawing is done by the processor (several threads, four pixels at a time).
-- On Windows, methods called through the ELF's vtables or tables of member
-  pointers get `this` on the stack, not in `ecx` (thiscall): those calls do
-  not work there yet. On Linux they do.
 - `rxfile` reads finish at once.
 - Without `--elf` all game data is zero.
 - `T0_COUNT` and the other timers do not count.

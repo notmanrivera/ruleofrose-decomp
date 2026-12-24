@@ -97,6 +97,9 @@ target_compile_definitions(ror_game PRIVATE TARGET_PC NON_MATCHING AVOID_UB)
 # and the game takes such pointers to functions its sources define as extern "C".
 target_compile_options(ror_game PRIVATE
     -falign-functions=16
+    # Methods take `this` on the stack, as the extern "C" functions that
+    # stand for some of them do.
+    $<$<BOOL:${WIN32}>:-mabi=sysv>
     $<$<COMPILE_LANGUAGE:CXX>:-std=gnu++98>
     -fno-exceptions -fno-strict-aliasing -fno-stack-protector ${ROR_NO_PIE}
     -ffunction-sections -fdata-sections -w
@@ -142,6 +145,10 @@ target_compile_features(ror_runtime PRIVATE cxx_std_17)
 target_include_directories(ror_runtime PRIVATE ${ROR_ROOT}/include)
 target_compile_definitions(ror_runtime PRIVATE TARGET_PC)
 target_compile_options(ror_runtime PRIVATE -Wall -Wextra -Wno-unused-parameter ${ROR_NO_PIE})
+if(WIN32)
+    # Windows only promises stacks aligned to 4 bytes; SSE needs 16.
+    target_compile_options(ror_runtime PRIVATE -mstackrealign)
+endif()
 # The PS2's float arithmetic needs SSE (its rounding mode, no x87 precision).
 set_source_files_properties(src/host/ee.cpp src/host/gif.cpp src/host/gs.cpp src/host/mpeg2.cpp
     src/host/vu.cpp PROPERTIES
@@ -218,7 +225,7 @@ add_executable(rorpc
     ${ROR_GEN}/game.o $<TARGET_OBJECTS:ror_runtime>
     ${ROR_GEN}/ror_stubs.c ${ROR_GEN}/ror_guest_names.c)
 set_source_files_properties(${ROR_GEN}/ror_stubs.c ${ROR_GEN}/ror_guest_names.c
-    PROPERTIES COMPILE_OPTIONS "-w;-fno-stack-protector")
+    PROPERTIES COMPILE_OPTIONS "-w;-fno-stack-protector;$<$<BOOL:${WIN32}>:-mabi=sysv>")
 target_include_directories(rorpc PRIVATE src/host)
 target_compile_options(rorpc PRIVATE ${ROR_NO_PIE})
 target_link_libraries(rorpc PRIVATE ${ROR_SDL3_TARGET})
@@ -226,10 +233,17 @@ target_link_libraries(rorpc PRIVATE ${ROR_SDL3_TARGET})
 target_link_options(rorpc PRIVATE ${ROR_GEN}/ror_guest.ld)
 set_property(TARGET rorpc APPEND PROPERTY LINK_DEPENDS ${ROR_GEN}/ror_guest.ld)
 if(WIN32)
-    # Out of the PS2's range (the default 0x00400000 is inside it), not
-    # relocated, and a small main-thread stack so it stays below 0x00100000.
-    target_link_options(rorpc PRIVATE -Wl,--image-base=0x40000000 -Wl,--disable-dynamicbase
-        -Wl,--stack,0x40000 -static -static-libgcc -static-libstdc++)
+    # The program itself takes the PS2's addresses, not relocated (pe_script.py).
+    execute_process(COMMAND ${CMAKE_CXX_COMPILER} -print-prog-name=ld OUTPUT_VARIABLE ROR_LD
+        OUTPUT_STRIP_TRAILING_WHITESPACE)
+    execute_process(COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/tools/pe_script.py
+        ${ROR_LD} ${CMAKE_CURRENT_BINARY_DIR}/pe.ld RESULT_VARIABLE ROR_PE_SCRIPT)
+    if(ROR_PE_SCRIPT)
+        message(FATAL_ERROR "pe_script.py failed")
+    endif()
+    target_link_options(rorpc PRIVATE -Wl,--image-base=0x00100000 -Wl,--disable-dynamicbase
+        -Wl,-T,${CMAKE_CURRENT_BINARY_DIR}/pe.ld
+        -Wl,--stack,0x800000 -static -static-libgcc -static-libstdc++)
 else()
     # -rdynamic: names in the crash report's backtrace.
     target_link_options(rorpc PRIVATE -no-pie -rdynamic)
