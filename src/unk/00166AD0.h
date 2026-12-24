@@ -39,20 +39,25 @@ struct EmyMainView {
 }; // size 0x204
 
 struct EmyOutView {
-    unsigned int m_oid;                 // +0x00
-    int m_unk04;                        // +0x04
-    ACHRstat *m_achr;                   // +0x08
-    EmyMainView *m_owner;               // +0x0C
-    int m_targetKind;                   // +0x10
-    unsigned int m_targetOid;           // +0x14
-    int m_unk18;                        // +0x18
-    int m_unk1C;                        // +0x1C
-    int m_unk20;                        // +0x20
-    int m_unk24;                        // +0x24
-    int m_unk28;                        // +0x28
-    int m_sndHandle;                    // +0x2C
-    int m_unk30;                        // +0x30
+#ifndef TARGET_PS2
+    void *m_vtbl;                       // where a PC compiler reads it
+#endif
+    unsigned int m_oid;                 // PS2: +0x00
+    int m_unk04;                        // PS2: +0x04
+    ACHRstat *m_achr;                   // PS2: +0x08
+    EmyMainView *m_owner;               // PS2: +0x0C
+    int m_targetKind;                   // PS2: +0x10
+    unsigned int m_targetOid;           // PS2: +0x14
+    int m_unk18;                        // PS2: +0x18
+    int m_unk1C;                        // PS2: +0x1C
+    int m_unk20;                        // PS2: +0x20
+    int m_unk24;                        // PS2: +0x24
+    int m_unk28;                        // PS2: +0x28
+    int m_sndHandle;                    // PS2: +0x2C
+    int m_unk30;                        // PS2: +0x30
+#ifdef TARGET_PS2
     void *m_vtbl;                       // +0x34
+#endif
 
     inline int achrFlags3EC() const { return *(int *)m_achr->m_damageFlg; }
 }; // size 0x38

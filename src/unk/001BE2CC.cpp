@@ -15,6 +15,7 @@
 #include "utl/filereader.h"
 #include "unk/WrdSrv.h"
 #include "snd/sndman.h"
+#include "vtable.h"
 class EffMan;
 class GamUnq200;
 class GamUnqMan;
@@ -1313,7 +1314,7 @@ extern "C" void dtor_6GamMan(GamMan *self, int arg1)
 {
     char *arg0 = (char *)self;
     GamItemHave *vec = &self->m_itemHave;
-    *(void **)(arg0 + 0x22AB4) = (void *)&_vt$6GamMan;
+    SET_VTABLE(self, 0x22AB4, &_vt$6GamMan);
     GamItem *finish = vec->m_end;
     GamItem *start = vec->m_begin;
     if (start != finish) {

@@ -3,6 +3,7 @@
 #include "mag/magsystem.h"
 #include "mag/maglifebwn.h"
 #include "unk/MagLifeWindowDebug.h"
+#include "vtable.h"
 extern "C" int __13MagLifeWindow(int);
 extern int _vt$18MagLifeWindowDebug;
 #define M2C_FIELD(expr, type, offset) (*(type)((char *)(expr) + (offset)))
@@ -91,7 +92,7 @@ extern "C" void func_00143FD0(MagScene *arg0)
 extern "C" void __18MagLifeWindowDebug(int arg0)
 {
     __13MagLifeWindow(arg0);
-    M2C_FIELD(arg0, int *, 0x14) = (int)&_vt$18MagLifeWindowDebug;
+    SET_VTABLE(arg0, 0x14, &_vt$18MagLifeWindowDebug);
 }
 
 extern "C" int func_00144244()

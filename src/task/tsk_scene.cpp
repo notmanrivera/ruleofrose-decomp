@@ -34,6 +34,7 @@ extern const char D_002FE858[];
 extern "C" int snprintf(char *, size_t, const char *, ...);
 extern "C" int func_001BE768(const char *);
 #include "mag/magscenefocus.h"
+#include "vtable.h"
 extern MagScene D_006FBD80;
 void printFreeMem();                    // unk/TskCamera.cpp
 extern "C" void func_00139010(MagScene *, int);
@@ -95,7 +96,7 @@ extern "C" void func_001F7644(VoiceManager *self) {
 
 extern "C" void func_001F764C(ScenePlaySingle *self, int arg1, ScenePlayCmd *arg2)
 {
-    *(void **)&self->m_pad1C[0x80] = (void *)&_vt$15ScenePlaySingle;
+    SET_VTABLE(self, 0x9C, &_vt$15ScenePlaySingle);
     self->m_unk04 = 1;
     self->m_unk00 = arg2;
     self->m_unk08 = arg1;
@@ -106,7 +107,7 @@ extern "C" void func_001F764C(ScenePlaySingle *self, int arg1, ScenePlayCmd *arg
 
 extern "C" void ScenePlaySingle__vfunc_01(ScenePlaySingle *arg0, int arg1)
 {
-    *(void **)&arg0->m_pad1C[0x80] = (void *)&_vt$15ScenePlaySingle;
+    SET_VTABLE(arg0, 0x9C, &_vt$15ScenePlaySingle);
     if (arg1 & 1) {
         return __builtin_delete(arg0);
     }

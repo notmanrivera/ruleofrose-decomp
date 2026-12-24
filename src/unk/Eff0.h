@@ -66,16 +66,21 @@ struct Eff0Arg {
 };
 
 struct Eff0 {
-    unsigned short m_flags;             // +0x00
-    unsigned short m_pad02;             // +0x02
-    int m_timer;                        // +0x04
-    int m_unk08;                        // +0x08
-    int m_unk0C;                        // +0x0C
-    float m_zDepth;                     // +0x10
-    void *m_parent;                     // +0x14
-    int m_kind;                         // +0x18
-    int m_delay;                        // +0x1C
+#ifndef TARGET_PS2
+    void *m_vtbl;                       // where a PC compiler reads it
+#endif
+    unsigned short m_flags;             // PS2: +0x00
+    unsigned short m_pad02;             // PS2: +0x02
+    int m_timer;                        // PS2: +0x04
+    int m_unk08;                        // PS2: +0x08
+    int m_unk0C;                        // PS2: +0x0C
+    float m_zDepth;                     // PS2: +0x10
+    void *m_parent;                     // PS2: +0x14
+    int m_kind;                         // PS2: +0x18
+    int m_delay;                        // PS2: +0x1C
+#ifdef TARGET_PS2
     void *m_vtbl;                       // +0x20
+#endif
     ~Eff0();                            // _$_4Eff0 (unk/Eff0.cpp)
 }; // size 0x24
 

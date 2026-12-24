@@ -18,6 +18,7 @@
 #include "unk/WrdSrv.h"
 #include "mw/i3d.h"
 #include "mw/i3dbuild.h"
+#include "vtable.h"
 inline void *operator new(size_t, void *p) { return p; }
 
 void vecRotateZ(UtlVector *theOut, const UtlVector *theIn, float theAngle);
@@ -38,7 +39,7 @@ extern "C" void func_001946E4();
 
 extern "C" void func_00192AC0(MnuBase *arg0)
 {
-    *(void **)((char *)arg0 + 0x10C) = _vt$7mnuBase;
+    SET_VTABLE(arg0, 0x10C, _vt$7mnuBase);
     new (&arg0->m_fileReader) FileReader;
     arg0->m_type = 0;
     arg0->m_state = -1;
@@ -61,7 +62,7 @@ extern "C" void func_00192AC0(MnuBase *arg0)
 
 extern "C" void dtor_7mnuBase(MnuBase *arg0, int arg1)
 {
-    *(void **)((char *)arg0 + 0x10C) = _vt$7mnuBase;
+    SET_VTABLE(arg0, 0x10C, _vt$7mnuBase);
     term__7mnuBase(arg0);
     arg0->m_fileReader.~FileReader();
     if (arg1 & 1) {

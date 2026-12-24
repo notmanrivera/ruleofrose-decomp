@@ -98,56 +98,61 @@ struct EmyGroupMember {
 // Base enemy controller (size 0x204, vtable at +0x200).
 // Derived *Main classes place their own fields starting at +0x204.
 struct EmyMain {
-    int m_id;                           // +0x00: enemy id (matched by EmyManager)
-    unsigned short m_unk04;             // +0x04
-    unsigned char m_variant;            // +0x06
-    unsigned char m_unk07;              // +0x07
-    int m_active;                        // +0x08
-    int m_unk0C;                        // +0x0C
-    int m_unk10;                        // +0x10
-    int m_unk14;                        // +0x14
-    int m_unk18;                        // +0x18
-    EmyBrain *m_brain;                  // +0x1C
-    void *m_objStat;                    // +0x20: the enemy's ACHRstat
-    int m_nextState;                    // +0x24 (-1 = none)
-    int m_thinkEnable;                  // +0x28
-    int m_actionDone;                        // +0x2C
-    int m_flags30;                      // +0x30
-    int m_stareDelay;                        // +0x34
-    int m_stareCooldown;                        // +0x38
-    int m_curState;                     // +0x3C
-    int m_stateChanged;                 // +0x40
-    EmyOut *m_curOut;                   // +0x44
-    EmyOut *m_outs[0x28];               // +0x48..+0xE7
-    const _tagEnemyTransition *m_stateTable; // +0xE8: the constructor's transition table
+#ifndef TARGET_PS2
+    void *m_vtbl;                       // where a PC compiler reads it
+#endif
+    int m_id;                           // PS2: +0x00: enemy id (matched by EmyManager)
+    unsigned short m_unk04;             // PS2: +0x04
+    unsigned char m_variant;            // PS2: +0x06
+    unsigned char m_unk07;              // PS2: +0x07
+    int m_active;                        // PS2: +0x08
+    int m_unk0C;                        // PS2: +0x0C
+    int m_unk10;                        // PS2: +0x10
+    int m_unk14;                        // PS2: +0x14
+    int m_unk18;                        // PS2: +0x18
+    EmyBrain *m_brain;                  // PS2: +0x1C
+    void *m_objStat;                    // PS2: +0x20: the enemy's ACHRstat
+    int m_nextState;                    // PS2: +0x24 (-1 = none)
+    int m_thinkEnable;                  // PS2: +0x28
+    int m_actionDone;                        // PS2: +0x2C
+    int m_flags30;                      // PS2: +0x30
+    int m_stareDelay;                        // PS2: +0x34
+    int m_stareCooldown;                        // PS2: +0x38
+    int m_curState;                     // PS2: +0x3C
+    int m_stateChanged;                 // PS2: +0x40
+    EmyOut *m_curOut;                   // PS2: +0x44
+    EmyOut *m_outs[0x28];               // PS2: +0x48..+0xE7
+    const _tagEnemyTransition *m_stateTable; // PS2: +0xE8: the constructor's transition table
     union {
-        int m_stateModes[15];           // +0xEC..+0x127
+        int m_stateModes[15];           // PS2: +0xEC..+0x127
         unsigned char m_padEC[0x3C];
     };
-    unsigned char m_stateFlags[0x28];   // +0x128..+0x14F
-    int m_unk150;                       // +0x150
-    EmySndSlot m_sndSlots[4];           // +0x154..+0x1C3 (zeroed in ctor)
-    float m_motSpeed;                     // +0x1C4
+    unsigned char m_stateFlags[0x28];   // PS2: +0x128..+0x14F
+    int m_unk150;                       // PS2: +0x150
+    EmySndSlot m_sndSlots[4];           // PS2: +0x154..+0x1C3 (zeroed in ctor)
+    float m_motSpeed;                     // PS2: +0x1C4
     union {
-        EmyGroupMember m_groupMember;   // +0x1C8
+        EmyGroupMember m_groupMember;   // PS2: +0x1C8
         struct {
-            int m_groupNo;              // +0x1C8
-            int m_unk1CC;               // +0x1CC
-            unsigned short m_unk1D0;    // +0x1D0
-            unsigned short m_unk1D2;    // +0x1D2
-            int m_unk1D4;               // +0x1D4
+            int m_groupNo;              // PS2: +0x1C8
+            int m_unk1CC;               // PS2: +0x1CC
+            unsigned short m_unk1D0;    // PS2: +0x1D0
+            unsigned short m_unk1D2;    // PS2: +0x1D2
+            int m_unk1D4;               // PS2: +0x1D4
         };
     };
-    int m_maxHp;                        // +0x1D8 (low ushort = max HP)
-    EmyMemFn m_callback;                // +0x1DC..+0x1E3
-    int m_flag400Timer;                       // +0x1E4
-    int m_funcCount;                    // +0x1E8: func_count adds 1
-    int m_unk1EC;                       // +0x1EC
-    TskEnemyMove *m_moveTask;           // +0x1F0
-    int m_unk1F4;                       // +0x1F4
-    TskEnemyTurn *m_turnTask;           // +0x1F8
-    int m_unk1FC;                       // +0x1FC
+    int m_maxHp;                        // PS2: +0x1D8 (low ushort = max HP)
+    EmyMemFn m_callback;                // PS2: +0x1DC..+0x1E3
+    int m_flag400Timer;                       // PS2: +0x1E4
+    int m_funcCount;                    // PS2: +0x1E8: func_count adds 1
+    int m_unk1EC;                       // PS2: +0x1EC
+    TskEnemyMove *m_moveTask;           // PS2: +0x1F0
+    int m_unk1F4;                       // PS2: +0x1F4
+    TskEnemyTurn *m_turnTask;           // PS2: +0x1F8
+    int m_unk1FC;                       // PS2: +0x1FC
+#ifdef TARGET_PS2
     void *m_vtbl;                       // +0x200 (_vt$7EmyMain / derived)
+#endif
 
     // Names: Duet 2026-12 (unk/EmyOut.cpp).
     int isPlayerOrDogNear();
@@ -212,20 +217,25 @@ struct EmyMainVtbl {
 
 // Base enemy state/output handler (size 0x38, vtable at +0x34).
 struct EmyOut {
-    int m_id;                           // +0x00
-    int m_step;                         // +0x04
-    int m_objStat;                      // +0x08
-    EmyMain *m_owner;                   // +0x0C
-    int m_targetKind;                        // +0x10
-    int m_targetOid;                        // +0x14
-    int m_unk18;                        // +0x18
-    int m_unk1C;                        // +0x1C
-    int m_unk20;                        // +0x20
-    int m_moveResult;                        // +0x24
-    int m_unk28;                        // +0x28
-    int m_voiceHandle;                  // +0x2C
-    int m_voiceWait;                    // +0x30
+#ifndef TARGET_PS2
+    void *m_vtbl;                       // where a PC compiler reads it
+#endif
+    int m_id;                           // PS2: +0x00
+    int m_step;                         // PS2: +0x04
+    int m_objStat;                      // PS2: +0x08
+    EmyMain *m_owner;                   // PS2: +0x0C
+    int m_targetKind;                        // PS2: +0x10
+    int m_targetOid;                        // PS2: +0x14
+    int m_unk18;                        // PS2: +0x18
+    int m_unk1C;                        // PS2: +0x1C
+    int m_unk20;                        // PS2: +0x20
+    int m_moveResult;                        // PS2: +0x24
+    int m_unk28;                        // PS2: +0x28
+    int m_voiceHandle;                  // PS2: +0x2C
+    int m_voiceWait;                    // PS2: +0x30
+#ifdef TARGET_PS2
     void *m_vtbl;                       // +0x34 (_vt$6EmyOut / derived)
+#endif
 
     void stopVoice();
     void setVoiceWait(int theWait);

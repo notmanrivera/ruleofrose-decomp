@@ -68,6 +68,7 @@ struct UnkItem_9AB4 {
     int unk1C;
 };
 #include "mw/i3dbuild.h"
+#include "vtable.h"
 struct Msg_9A598 {
     unsigned char m_unk[0x3BC];
     ~Msg_9A598() asm("func_00183B24");
@@ -228,7 +229,7 @@ MnuDiary::MnuDiary()
 extern "C" void dtor_8MnuDiary(MnuDiary *arg0, int arg1)
 {
     MnuMsgWin *start = (MnuMsgWin *)arg0->m_msgs;
-    *(void **)((char *)arg0 + 0x10C) = MnuDiaryAbi::_vt$8MnuDiary;
+    SET_VTABLE(arg0, 0x10C, MnuDiaryAbi::_vt$8MnuDiary);
     arg0->term();
     if (start != 0) {
         MnuMsgWin *p = start + 2;

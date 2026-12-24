@@ -5,6 +5,7 @@
 #include "sdk/string.h"
 #include "unk/WrdSrv.h"
 #include "utl/utlgame.h"
+#include "vtable.h"
 
 #undef ASSERT_FILE
 #define ASSERT_FILE D_002E9598
@@ -13,7 +14,6 @@ extern const char D_002E9598[];     // "mag/maglife.cpp"
 extern const char D_002E95E8[];     // "m_actor"
 extern const char D_002E95F0[];     // "theState >= 0"
 
-// (func_0017DD5C comes from unk/WrdSrv.h; this line keeps the __LINE__s.)
 extern "C" float func_00133454(MagScene *, DogModelHit *, DogVector *,
                                DogVector *, int);
 void vecDirToRot(float *, float *);
@@ -637,7 +637,7 @@ void MagLifeControlChara::construct()
 #else
     m_no = m_frame = m_data = m_unk0C = 0;
 #endif
-    *(void **)((char *)this + 0x14) = (void *)&_vt$19MagLifeControlChara;
+    SET_VTABLE(this, 0x14, &_vt$19MagLifeControlChara);
 #ifdef TARGET_PS2
     *(u_long128 *)&m_last0 = 0;
 #else

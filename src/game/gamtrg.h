@@ -182,10 +182,6 @@ public:
 
     // Vtable pointer at +0x258: GamMan's func_001CC7C8 deletes one through
     // it (slot 1, the destructor at 0x001D88C8). Two slots. Tail-padded to 0x280.
-    // The vtable pointer as g++ 2.96 lays it out, after the last member
-    // (+0x258). Only for the constructor and destructor that game/gamtrg.cpp
-    // writes as functions (PS2 layout; on a PC the vptr is at +0x00).
-    void setPS2Vtbl(void *theVtbl) { *(void **)(&m_attachID + 1) = theVtbl; }
     ObjStat() {}
     ObjStat(int theStat, int theOID, int theChrID, unsigned short theUID, int thePoolMax) asm("func_001D87F4");
     virtual ~ObjStat();

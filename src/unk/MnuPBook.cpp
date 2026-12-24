@@ -1,4 +1,5 @@
 #include "include_asm.h"
+#include "vtable.h"
 #include "snd/sndman.h"
 #include "unk/mnuBase.h"
 #include "bed/bedpfh.h"
@@ -106,7 +107,7 @@ extern "C" void __6MnuMap(MnuMap *arg0)
     register char *p PS2_REG("$17") = (char *)self->m_msgWin;
     int i = 1;
     func_00192AC0(self);
-    *(int **)((char *)self + 0x10C) = (int *)&_vt$6MnuMap;
+    SET_VTABLE(self, 0x10C, &_vt$6MnuMap);
     do {
         func_0018330C((MnuMsgWin *)p);
         p += 0x3BC;
@@ -127,7 +128,7 @@ extern "C" void term__6MnuMap(MnuMap *);
 extern "C" void dtor_6MnuMap(char *arg0, int arg1)
 {
     char *start = arg0 + 0x150;
-    *(void **)(arg0 + 0x10C) = (void *)&_vt$6MnuMap;
+    SET_VTABLE(arg0, 0x10C, &_vt$6MnuMap);
     term__6MnuMap((MnuMap *)arg0);
     if (start != 0) {
         char *p = arg0 + 0x8C8;
@@ -1016,7 +1017,7 @@ extern "C" void dtor_8MnuPBook(char *arg0, int arg1) asm("_$_8MnuPBook");
 extern "C" void dtor_8MnuPBook(char *arg0, int arg1)
 {
     char *start = arg0 + 0x140;
-    *(void **)(arg0 + 0x10C) = (void *)&_vt$8MnuPBook;
+    SET_VTABLE(arg0, 0x10C, &_vt$8MnuPBook);
     term__8MnuPBook((MnuPBook *)arg0);
     if (start != 0) {
         char *p = arg0 + 0x8B8;

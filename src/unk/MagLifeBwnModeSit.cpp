@@ -1,6 +1,7 @@
 #include "include_asm.h"
 #include "target.h"
 #include "mag/maglifebwn.h"
+#include "vtable.h"
 
 #ifdef TARGET_PC
 extern int _vt$10MagLifeBwn;
@@ -44,7 +45,7 @@ extern "C" void func_00125A90(MagLifeBwn *arg0)
 extern "C" void __10MagLifeBwn(MagLifeBwn *arg0)
 {
     arg0->construct();
-    *(void **)((char *)arg0 + 0x14) = (void *)&_vt$10MagLifeBwn;
+    SET_VTABLE(arg0, 0x14, &_vt$10MagLifeBwn);
 #ifdef TARGET_PS2
     *(u_long128 *)&arg0->m_nextMode[0] = 0;
 #else
