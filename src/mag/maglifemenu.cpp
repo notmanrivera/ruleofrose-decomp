@@ -83,9 +83,6 @@ extern "C" int func_001B099C(MnuItem *, BedPad *);
 
 INCLUDE_RODATA("asm/nonmatchings/mag/maglifemenu", D_002ECE90);
 
-// NON_MATCHING: 3 edits, same size: the game keeps the copy `daddu $7,$2`
-// of the table's %hi that cse2 merges here.
-#ifdef NON_MATCHING
 struct MagMenuNameEntry {
     int m_type;
     int m_id;
@@ -98,15 +95,14 @@ extern "C" int func_0012CF3C(MagLifeMenuBoard3D *self) ASM_NOTHROW
         if (self->m_type == D_00298318[i].m_type) {
             return D_00298318[i].m_id;
         }
+        do {
+        } while (0);
     }
     if (self->m_type == 0) {
         ror_assert(D_002ECE90, 0x149, "m_type");
     }
     return *(&D_00298318[0].m_id + i * 2);
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/mag/maglifemenu", func_0012CF3C);
-#endif
 
 extern "C" void init__18MagLifeMenuSelLangP10DogTexInfo(MagLifeMenuSelLang *self, DogTexInfo *theTexInfo)
 {

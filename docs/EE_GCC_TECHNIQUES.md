@@ -742,6 +742,12 @@ found keeps both apart. `tools/la_force.py` shows it is not a refused address.
   expression to gcse, which moves it above the branch.
 - **A table's last access with its own `lui $at`** (no shared %hi) indexes
   from the field: `*(&tab[0].m_id + i * 2)` (func_0012CF3C, 29 edits to 3).
+- **A table's %hi copied to another register before a loop** (`lui $2; move $7,$2`)
+  is a copy cse2 did not merge: an empty `do { } while (0);` after the `if`
+  inside the loop stops it (func_0012CF3C, 3 edits to 0). The hint came from
+  `tools/flag_sweep.py`: `-fno-rerun-cse-after-loop` alone matched it. Read
+  such a lead as "this pass did nothing here" and look for the source reason;
+  it is not a flag to adopt.
 - **sched1 breaks ties by register weight, then by order.** An insn that
   kills a register goes before one that does not; two swapped insns often
   mean that the operand is still needed later in the original.
