@@ -644,9 +644,7 @@ extern "C" int func_001BEF24(FntCanvas *arg0, int arg1, int arg2, int arg3, int 
 }
 
 // One glyph pixel over the canvas byte dst[ofs]; v 0 leaves the byte as it
-// is. On an 8-bit canvas func_001BF024 writes "dst[ofs] = mixPixel(dst, ofs++,
-// ...)": this compiler takes the address of dst[ofs] first (the old ofs), but
-// C++17 orders it after the call, so a port has to split that statement.
+// is.
 static inline int mixPixel(unsigned char *dst, int ofs, int v, int theColor, int theShift)
 {
     int d = dst[ofs];
@@ -658,6 +656,20 @@ static inline int mixPixel(unsigned char *dst, int ofs, int v, int theColor, int
     }
     return c;
 }
+
+// The pixel at ofs, and on to the next one. The original does it in one
+// statement: its compiler takes the address of dst[ofs] first, with the old
+// ofs, but C++ leaves the order open, and a PC compiler puts the pixel one
+// place too far.
+#ifdef AVOID_UB
+#define MIX_PIXEL_NEXT(dst, ofs, v, color, shift)              \
+    do {                                                       \
+        dst[ofs] = mixPixel(dst, ofs, v, color, shift);        \
+        ofs++;                                                 \
+    } while (0)
+#else
+#define MIX_PIXEL_NEXT(dst, ofs, v, color, shift) dst[ofs] = mixPixel(dst, ofs++, v, color, shift)
+#endif
 
 // The same for 1-bit fonts on a 4-bit canvas, whose color already has the
 // low bits set.
@@ -798,16 +810,16 @@ extern "C" void func_001BF024(FntCanvas *self, int theX, int theY, int theCode)
                     bits = *(src + srcOfs + x);
                     dst[ofs] = mixPixel(dst, ofs, (bits >> 7) & 1, color, 0);
                     ofs += step;
-                    dst[ofs] = mixPixel(dst, ofs++, (bits >> 6) & 1, color, shift);
+                    MIX_PIXEL_NEXT(dst, ofs, (bits >> 6) & 1, color, shift);
                     dst[ofs] = mixPixel(dst, ofs, (bits >> 5) & 1, color, 0);
                     ofs += step;
-                    dst[ofs] = mixPixel(dst, ofs++, (bits >> 4) & 1, color, shift);
+                    MIX_PIXEL_NEXT(dst, ofs, (bits >> 4) & 1, color, shift);
                     dst[ofs] = mixPixel(dst, ofs, (bits >> 3) & 1, color, 0);
                     ofs += step;
-                    dst[ofs] = mixPixel(dst, ofs++, (bits >> 2) & 1, color, shift);
+                    MIX_PIXEL_NEXT(dst, ofs, (bits >> 2) & 1, color, shift);
                     dst[ofs] = mixPixel(dst, ofs, (bits >> 1) & 1, color, 0);
                     ofs += step;
-                    dst[ofs] = mixPixel(dst, ofs++, bits & 1, color, shift);
+                    MIX_PIXEL_NEXT(dst, ofs, bits & 1, color, shift);
                 }
             }
         } else if (fntBpp == 2) {
@@ -818,10 +830,10 @@ extern "C" void func_001BF024(FntCanvas *self, int theX, int theY, int theCode)
                     bits = *(src + srcOfs + x);
                     dst[ofs] = mixPixel(dst, ofs, (bits >> 6) & 3, color, 0);
                     ofs += step;
-                    dst[ofs] = mixPixel(dst, ofs++, (bits >> 4) & 3, color, shift);
+                    MIX_PIXEL_NEXT(dst, ofs, (bits >> 4) & 3, color, shift);
                     dst[ofs] = mixPixel(dst, ofs, (bits >> 2) & 3, color, 0);
                     ofs += step;
-                    dst[ofs] = mixPixel(dst, ofs++, bits & 3, color, shift);
+                    MIX_PIXEL_NEXT(dst, ofs, bits & 3, color, shift);
                 }
             }
         }
@@ -889,13 +901,13 @@ extern "C" void func_001BF8C4(FntCanvas *self, int theX, int theY, int theCode)
                 for (x = 0; x < self->m_rowBytes; x++) {
                     bits = *(src + srcOfs + x);
                     dst[ofs] = ink((bits >> 7) & 1, color);
-                    dst[ofs] = mixPixel(dst, ofs++, (bits >> 6) & 1, color, shift);
+                    MIX_PIXEL_NEXT(dst, ofs, (bits >> 6) & 1, color, shift);
                     dst[ofs] = ink((bits >> 5) & 1, color);
-                    dst[ofs] = mixPixel(dst, ofs++, (bits >> 4) & 1, color, shift);
+                    MIX_PIXEL_NEXT(dst, ofs, (bits >> 4) & 1, color, shift);
                     dst[ofs] = ink((bits >> 3) & 1, color);
-                    dst[ofs] = mixPixel(dst, ofs++, (bits >> 2) & 1, color, shift);
+                    MIX_PIXEL_NEXT(dst, ofs, (bits >> 2) & 1, color, shift);
                     dst[ofs] = ink((bits >> 1) & 1, color);
-                    dst[ofs] = mixPixel(dst, ofs++, bits & 1, color, shift);
+                    MIX_PIXEL_NEXT(dst, ofs, bits & 1, color, shift);
                 }
             }
         } else if (fntBpp == 2) {
@@ -905,9 +917,9 @@ extern "C" void func_001BF8C4(FntCanvas *self, int theX, int theY, int theCode)
                 for (x = 0; x < self->m_rowBytes; x++) {
                     bits = *(src + srcOfs + x);
                     dst[ofs] = ink((bits >> 6) & 3, color);
-                    dst[ofs] = mixPixel(dst, ofs++, (bits >> 4) & 3, color, shift);
+                    MIX_PIXEL_NEXT(dst, ofs, (bits >> 4) & 3, color, shift);
                     dst[ofs] = ink((bits >> 2) & 3, color);
-                    dst[ofs] = mixPixel(dst, ofs++, bits & 3, color, shift);
+                    MIX_PIXEL_NEXT(dst, ofs, bits & 3, color, shift);
                 }
             }
         }
