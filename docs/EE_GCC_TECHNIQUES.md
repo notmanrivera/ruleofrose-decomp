@@ -781,6 +781,12 @@ found keeps both apart. `tools/la_force.py` shows it is not a refused address.
   unchanging for the scheduler, so it no longer ties with the other loads. It
   gave func_00166F50 and func_001670DC at once, after about 15,000 statement
   orders had given nothing. Check every `extern` table by its address first.
+- **`memset` of only the first member, then the other fields, then a struct
+  copy**: a brace initialiser, `T user = { { 0 }, { x, y, z, w }, 1.0f, 1, 1 };`
+  (renderPreMain of EffWater1). GCC clears the zeroed array with `memset` and
+  builds the object in a temporary. A draft that spells the memset, the fields
+  and the copy keeps a register tie wrong that no reordering fixes. All members
+  need an initialiser, so padding must come from the alignment, not a `pad` field.
 - **sched1 breaks ties by register weight, then by order.** An insn that
   kills a register goes before one that does not; two swapped insns often
   mean that the operand is still needed later in the original.

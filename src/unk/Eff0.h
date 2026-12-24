@@ -33,6 +33,13 @@ struct EffVec4 {
     float x, y, z, w;
 };
 
+struct EffGenericI3rRoot {
+    char m_idString[8];                 // +0x00
+    unsigned int m_version;             // +0x08
+    int m_unk0C;                        // +0x0C
+    unsigned char m_itemData[1];        // +0x10
+};
+
 struct EffVec4A8 {
     float x, y, z, w;
 } __attribute__((aligned(8)));

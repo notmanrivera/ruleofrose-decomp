@@ -997,7 +997,7 @@ extern "C" int liveExec__9EffWater1(EffWater1 *arg0)
     EffTexWrap **p;
     float f;
 
-    s4 = (char *)arg0->m_modelBuf + 0x10;
+    s4 = ((EffGenericI3rRoot *)arg0->m_modelBuf)->m_itemData;
     n = func_0022AEC0(s4);
     float d = arg0->m_scrollU / 30.0f;
     f = arg0->m_uvU + d;
@@ -1045,53 +1045,32 @@ extern "C" void liveActivateExec__9EffWater1(EffWater1 *arg0)
     }
 }
 
-// NON_MATCHING: 4/117 differ, 4 edits: the color's x and y loads take
-// $f4/$f3 in the game and $f3/$f4 here (register allocation only).
-#ifdef NON_MATCHING
-struct WaterNodeParam {
-    char unk00[0x10];
-    float unk10;
-    float unk14;
-    float unk18;
-    float unk1C;
-    float unk20;
-    char unk24;
-    char unk25;
-    char pad26[0xA];
-} __attribute__((aligned(8)));
+// The material's user data for this effect, like EffGenericMatUser.
+struct WaterMatUser {
+    int m_unk00[4];                     // +0x00
+    float m_color[4];                   // +0x10
+    float m_unk20;                      // +0x20
+    char m_unk24;                       // +0x24
+    char m_unk25;                       // +0x25
+} __attribute__((aligned(16)));
 
 struct WaterMat4 {
     EffVec4A8 row[4];
 };
 
-extern "C" void *X_AE04_memset(void *, int, int) asm("memset");
-
 extern "C" void renderPreMain__9EffWater1PQ24Eff011RENDERPARAM(EffWater1 *arg0, EffRenderParam *arg1)
 {
     if ((arg0->m_flags & 0xC) != 4) {
-        WaterNodeParam dst;
-        int i = 0;
-        {
-            WaterNodeParam tmp;
-            X_AE04_memset(&tmp, 0, 0x10);
-            float c0 = arg0->m_color.x;
-            float c1 = arg0->m_color.y;
-            float c2 = arg0->m_color.z;
-            float c3 = arg0->m_color.w;
-            tmp.unk10 = c0;
-            tmp.unk14 = c1;
-            tmp.unk18 = c2;
-            tmp.unk1C = c3;
-            tmp.unk20 = 1.0f;
-            tmp.unk24 = 1;
-            tmp.unk25 = 1;
-            dst = tmp;
-        }
+        WaterMatUser user = {
+            { 0 },
+            { arg0->m_color.x, arg0->m_color.y, arg0->m_color.z, arg0->m_color.w },
+            1.0f, 1, 1
+        };
 
-        void *model = (char *)arg0->m_modelBuf + 0x10;
+        void *model = ((EffGenericI3rRoot *)arg0->m_modelBuf)->m_itemData;
         int n = func_0022B0D0(model);
-        for (; i < n; i++) {
-            *func_0022AC08(func_0022B0E8(model, i)) = (int)&dst;
+        for (int i = 0; i < n; i++) {
+            *func_0022AC08(func_0022B0E8(model, i)) = (int)&user;
         }
 
         EffVec4A8 scale;
@@ -1112,9 +1091,6 @@ extern "C" void renderPreMain__9EffWater1PQ24Eff011RENDERPARAM(EffWater1 *arg0, 
         i3dCallLocked((void *)arg1->m_unk08, (void *)arg0->m_modelBuf, 0, &mat, 0);
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/unk/EffWater1", renderPreMain__9EffWater1PQ24Eff011RENDERPARAM);
-#endif
 
 extern "C" void __9EffWater3(EffWater3 *);
 struct EffWater3Ctor_17AFD8 : EffWater3 {

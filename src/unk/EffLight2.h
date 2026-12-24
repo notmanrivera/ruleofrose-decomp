@@ -160,13 +160,6 @@ struct EffGeneric1Arg : public Eff0Arg {
     EffVec4 m_color;                    // +0x40..+0x4F
 };
 
-struct EffGenericI3rRoot {
-    char m_idString[8];                 // +0x00
-    unsigned int m_version;             // +0x08
-    int m_unk0C;                        // +0x0C
-    unsigned char m_itemData[1];        // +0x10
-};
-
 struct EffGenericMatUser {
     unsigned char m_pad00[0x10];        // +0x00
     float m_color[4];                   // +0x10
