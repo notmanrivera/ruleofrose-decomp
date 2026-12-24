@@ -371,7 +371,7 @@ extern "C" void __18MagLifeMenuSpecial(MagMenuSp1 *self)
     self->m_mode = 0;
 }
 
-extern "C" void MagLifeMenuSpecial__vfunc_01(MagMenuSp1 *self, int arg1)
+extern "C" void dtor_18MagLifeMenuSpecial(MagMenuSp1 *self, int arg1)
 {
     self->m_vtable = _vt$18MagLifeMenuSpecial;
     term__18MagLifeMenuSpecial((MagMenuSp *)self);
@@ -713,7 +713,7 @@ extern "C" void __19MagLifeMenuSpecial2(MagMenuSp2 *self)
     self->m_mode = 0;
 }
 
-extern "C" void MagLifeMenuSpecial2__vfunc_01(MagMenuSp2 *self, int arg1)
+extern "C" void dtor_19MagLifeMenuSpecial2(MagMenuSp2 *self, int arg1)
 {
     self->m_vtable = _vt$19MagLifeMenuSpecial2;
     term__19MagLifeMenuSpecial2((MagMenuSp *)self);

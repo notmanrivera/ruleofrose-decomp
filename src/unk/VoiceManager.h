@@ -22,7 +22,7 @@ STATIC_ASSERT(sizeof(VoiceManager) == 0x10, VoiceManager_size);
 
 extern "C" {
 void __12VoiceManager(VoiceManager *self);                      // constructor
-void VoiceManager__vfunc_01(VoiceManager *self, int theFlags);  // destructor
+void dtor_12VoiceManager(VoiceManager *self, int theFlags) asm("_$_12VoiceManager");
 void func_001F6F4C(SeManager *self, int theId, int theActor, int theTimer);
 void func_001F70C8(SeManager *self, int theId, int theVol, int thePan, int theTimer);
 void func_001F7444(VoiceManager *self, int theId, int theActor, int theTimer);

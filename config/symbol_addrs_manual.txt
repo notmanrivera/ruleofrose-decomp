@@ -2118,3 +2118,12 @@ func_00223558 = 0x00223558; // type:func size:0x210
 func_00223768 = 0x00223768; // type:func size:0xA0
 // mag/maglifefadekey: MagLifeFader's live() (vtable slot 1, as MagLife declares it).
 live__12MagLifeFader = 0x0012F094; // type:func
+// Destructors: vtable slots whose function deletes the object when bit 0 of
+// its second argument is set.
+_$_18MagLifeMenuBoard3D = 0x0012D5E0; // type:func
+_$_18MagLifeMenuSpecial = 0x0012E2E4; // type:func
+_$_19MagLifeMenuSpecial2 = 0x0012EFA0; // type:func
+_$_8SctLayer = 0x0017C5B0; // type:func
+_$_12VoiceManager = 0x001F73E8; // type:func
+_$_15ScenePlaySingle = 0x001F767C; // type:func
+_$_10EmyManager = 0x00162700; // type:func

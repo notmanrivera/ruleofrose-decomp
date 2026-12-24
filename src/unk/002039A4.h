@@ -44,7 +44,7 @@ void func_001810F4(void *);
 void __6GamMan(GamMan *);
 void func_001E7094(GamTaskMan *);
 void func_0020E454(void *);
-void EmyManager__vfunc_06(EmyManager *, int);
+void dtor_10EmyManager(EmyManager *, int) asm("_$_10EmyManager");
 void _$_6GamMan(GamMan *, int);
 void func_0017F13C(SndMan *, int);
 void func_00181128(void *, int);

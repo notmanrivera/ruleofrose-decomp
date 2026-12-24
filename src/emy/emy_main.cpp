@@ -73,7 +73,7 @@ extern "C" void func_00162698(EmyManager *self)
 }
 
 
-extern "C" void EmyManager__vfunc_06(EmyManager *self, int flags)
+extern "C" void dtor_10EmyManager(EmyManager *self, int flags)
 {
     self->m_vtbl = &_vt$10EmyManager;
     func_00163570(self);

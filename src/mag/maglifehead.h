@@ -25,4 +25,14 @@ struct MagLifeHead {
     int m_unk2C;                    // +0x2C
 };
 
+// Destructors // written as a function: g++ 2.96 sets the vtable, then deletes with bit 0.
+struct MagLifeMenuBoard3D;
+struct MagMenuSp1;
+struct MagMenuSp2;
+extern "C" {
+void dtor_18MagLifeMenuBoard3D(MagLifeMenuBoard3D *self, int theFlags) asm("_$_18MagLifeMenuBoard3D");
+void dtor_18MagLifeMenuSpecial(MagMenuSp1 *self, int theFlags) asm("_$_18MagLifeMenuSpecial");
+void dtor_19MagLifeMenuSpecial2(MagMenuSp2 *self, int theFlags) asm("_$_19MagLifeMenuSpecial2");
+}
+
 #endif

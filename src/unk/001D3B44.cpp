@@ -420,7 +420,7 @@ extern "C" void func_001D480C(GamMan *arg0, unsigned int arg1)
     func_001D1D5C(&D_007812C0, arg1, 0x18, &stack);
 }
 
-extern "C" void func_001D49D0(int arg0, unsigned int arg1, float fparg0)
+extern "C" void func_001D49D0(GamMan *arg0, int arg1, float fparg0)
 {
     struct {
         int f0;

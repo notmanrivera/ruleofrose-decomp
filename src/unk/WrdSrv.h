@@ -195,4 +195,7 @@ extern "C" WrdRoom *func_0017EA44(WrdSrv *self, int id);
 extern "C" void func_0017EB3C(WrdSrv *self, float *theOut, int theRoomId, const float *theIn);
 extern "C" void func_0017EBAC(WrdSrv *self, float *theOut, const float *theIn, int theRoomId);
 
+// SctLayer's destructor, // written as a function: g++ 2.96 sets the vtable, then deletes with bit 0.
+extern "C" void dtor_8SctLayer(SctLayer *self, int theFlags) asm("_$_8SctLayer");
+
 #endif

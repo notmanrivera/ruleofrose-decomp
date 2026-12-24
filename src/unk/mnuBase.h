@@ -140,8 +140,8 @@ struct MnuBase {
     virtual void init(DogTexInfo *theTexInfo); // slot 2
     virtual void vfunc03();             // slot 3
     virtual int vfunc04();              // slot 4 (isInit)
-    virtual void exec();                // slot 5
-    virtual void draw();                // slot 6
+    virtual void exec(const BedPad &thePad); // slot 5
+    virtual void draw(I3dRenderStage *theStage); // slot 6
     virtual void vfunc07(int);          // slot 7 (setupTex)
     virtual void vfunc08();             // slot 8 (getType)
     virtual void vfunc09();             // slot 9 (getFlags)

@@ -331,7 +331,7 @@ extern "C" void __8SctLayer(SctLayer *self)
 }
 
 
-extern "C" void SctLayer__vfunc_01(SctLayer *self, int flags)
+extern "C" void dtor_8SctLayer(SctLayer *self, int flags)
 {
     self->m_vtbl = &_vt$8SctLayer;
     func_0017C754(self);

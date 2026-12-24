@@ -77,7 +77,7 @@ extern "C" void transform__11DogEntityEx(void *theCamera);
 extern const char D_002ED570[];
 extern const char D_002ED580[];
 extern "C" void func_001331F4(MagScene *self, int theNo, int theID, int theA, int theB, int theC, float theD);
-extern "C" void func_0013F07C(MagScene *self);
+extern "C" void func_0013F07C(MagScene *self, int theA);
 // func_00219A98 (mw/i3d.h) takes just the picture; the alias updatePicture
 // that stood here was this file's own name for it.
 
@@ -1654,7 +1654,7 @@ extern "C" void func_001357B0(MagScene *self, int theA, int theB)
     self->m_menu_param = theB;
     self->m_sub_mode.m_unk08 = theA;
     self->m_sub_mode.m_unk0C = *(unsigned short *)&self->m_pc_actor_no | (*(unsigned short *)&self->m_pc_type << 16);
-    func_0013F07C(self);
+    func_0013F07C(self, theA);
 }
 
 
@@ -1885,7 +1885,6 @@ void func_00136098(void) {
 // bytes (it does not include the menus' headers) build their objects here.
 class MagLifeMenuBoard3D;
 extern "C" int func_0012CF3C(MagLifeMenuBoard3D *);
-extern "C" void MagLifeMenuBoard3D__vfunc_01(MagLifeMenuBoard3D *, int);
 struct MnuDiary;
 struct MnuPBook;
 extern "C" void _$_8MnuDiary(MnuDiary *, int);
@@ -1976,7 +1975,7 @@ inline MagSceneBwnCtrlStorage::~MagSceneBwnCtrlStorage()
 
 inline MagSceneBoard3DStorage::~MagSceneBoard3DStorage()
 {
-    MagLifeMenuBoard3D__vfunc_01((MagLifeMenuBoard3D *)m_data, 2);
+    dtor_18MagLifeMenuBoard3D((MagLifeMenuBoard3D *)m_data, 2);
 }
 
 inline MagScenePBookStorage::~MagScenePBookStorage()

@@ -23,7 +23,14 @@ extern const char D_002E75F8[];     // "utl/utlbtl.cpp"
 // Still in other (asm) files.
 extern "C" {
 int func_00163B20(EmyManager *obj, int a);
+// The game's callers leave out the last argument, a float: on the PS2 it is
+// what $f12 holds, their own float argument.
+#ifdef TARGET_PS2
 void func_001D49D0(GamMan *g, int oid);
+#define func_001D49D0(theMan, theOID, theValue) func_001D49D0(theMan, theOID)
+#else
+void func_001D49D0(GamMan *g, int oid, float theValue);
+#endif
 int func_001D5A0C(GamMan *, const u_long128 *, unsigned int, unsigned int, int, GamStatOut *);
 float func_001D4A3C(GamMan *g, unsigned int oid, int *a);   // unk/001D3B44.cpp
 int func_001D1C80(GamMan *g, unsigned int oid, int kind, void *value);   // unk/001D1BEC.cpp
@@ -104,7 +111,7 @@ extern "C" int func_00104004(DogVector *thePos, unsigned int *theOut, float theA
     GamStatOut out;
     DogVector vec = *thePos;
     int oid = utlPlayerOID(&D_007812C0);
-    func_001D49D0(&D_007812C0, oid);
+    func_001D49D0(&D_007812C0, oid, theA);
     int ret = func_001D5A0C(&D_007812C0, (const u_long128 *)&vec, oid, 0, 1, &out);
     if (theOut) *theOut = out.m_oid;
     return ret;
@@ -118,9 +125,9 @@ extern "C" float func_001040A0()
 }
 
 // 0x001040DC
-extern "C" void func_001040DC()
+extern "C" void func_001040DC(float theValue)
 {
-    func_001D49D0(&D_007812C0, utlPlayerOID(&D_007812C0));
+    func_001D49D0(&D_007812C0, utlPlayerOID(&D_007812C0), theValue);
 }
 
 // 0x0010411C

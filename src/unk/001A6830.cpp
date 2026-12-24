@@ -127,7 +127,7 @@ extern "C" void func_001AE7F8(MnuNow *);
 extern "C" int func_001AE848(MnuNow *, int);
 extern "C" int func_001AE868(MnuNow *, const BedPad *);
 #include "mw/i3dbuild.h"
-extern "C" void func_001812A8(RxMpegPlayer *);
+extern "C" void func_001812A8(RxMpegPlayer *, I3dRenderStage *);
 extern "C" void func_00181150(RxMpegPlayer *);
 extern "C" int func_001816B0(RxMpegPlayer *);
 extern "C" int func_0018173C(RxMpegPlayer *);
@@ -3284,7 +3284,7 @@ extern "C" void func_001AE040(MnuMovie *arg0, int arg1)
     if (arg1 != 0) {
         RxMpegPlayer *p = &D_007B40C0;
         if (p->m_unk04 == 1) {
-            func_001812A8(p);
+            func_001812A8(p, (I3dRenderStage *)arg1);
         }
         t0 = func_0021B550(func_002233E8((I3dRenderStage *)arg1), 0x42, 0x44);
         t1 = func_0021C940(0x7000, 0x7200, 0x80000);

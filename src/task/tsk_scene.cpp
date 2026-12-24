@@ -105,7 +105,7 @@ extern "C" void func_001F764C(ScenePlaySingle *self, int arg1, ScenePlayCmd *arg
     self->m_oid = -1;
 }
 
-extern "C" void ScenePlaySingle__vfunc_01(ScenePlaySingle *arg0, int arg1)
+extern "C" void dtor_15ScenePlaySingle(ScenePlaySingle *arg0, int arg1)
 {
     SET_VTABLE(arg0, 0x9C, &_vt$15ScenePlaySingle);
     if (arg1 & 1) {
@@ -278,7 +278,7 @@ ScenePlay::~ScenePlay()
     ScenePlay *self = this;
     self->m_vtable = _vt$9ScenePlay;
     self->term();
-    VoiceManager__vfunc_01(&self->m_voiceManager, 2);
+    dtor_12VoiceManager(&self->m_voiceManager, 2);
 }
 
 void ScenePlay::init()

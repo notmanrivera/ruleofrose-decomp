@@ -39,14 +39,10 @@ extern "C" void func_00104150(int);
 extern "C" void func_0012A394(MagLifeBwnCtrl *);
 extern "C" void func_00125980(MagLifeBwn *);
 extern "C" void func_001258A4(MagLifeBwn *);
-struct MagLifeBwnCtrlModeV2 {
-    virtual void init(MagLifeBwnCtrl *);
-    virtual void live(MagLifeBwnCtrl *);
-};
 extern "C" int func_001267F4(int, MagLifeBwnCtrl *, float);
 struct MagLifeBwnCtrlModeV {
-    virtual void init();
-    virtual void live();
+    virtual void init(MagLifeBwnCtrl *);
+    virtual void live(MagLifeBwnCtrl *);
 };
 
 extern "C" void ror_assert(const char *, int, const char *);
@@ -152,7 +148,7 @@ extern "C" void func_00126928(MagLifeBwnCtrlMode *arg0, MagLifeBwnCtrl *arg1)
 extern "C" void init__22MagLifeBwnCtrlModeNullR14MagLifeBwnCtrl(MagLifeBwnCtrlMode *arg0, MagLifeBwnCtrl *arg1)
 {
     if (arg1->m_bwn != 0) {
-        ((MagLifeBwnCtrlModeV *)arg0)->live();
+        ((MagLifeBwnCtrlModeV *)arg0)->live(arg1);
     }
 }
 
@@ -1690,7 +1686,7 @@ extern "C" void func_0012A394(MagLifeBwnCtrl *arg0)
         } else {
             arg0->m_bwn->setSitMode(0);
         }
-        ((MagLifeBwnCtrlModeV2 *)arg0->m_unk88)->init(arg0);
+        ((MagLifeBwnCtrlModeV *)arg0->m_unk88)->init(arg0);
     }
 }
 
@@ -1718,7 +1714,7 @@ extern "C" void live__14MagLifeBwnCtrl(MagLifeBwnCtrl *arg0)
             }
         }
         arg0->m_unk84++;
-        ((MagLifeBwnCtrlModeV2 *)arg0->m_unk88)->live(arg0);
+        ((MagLifeBwnCtrlModeV *)arg0->m_unk88)->live(arg0);
     }
 }
 

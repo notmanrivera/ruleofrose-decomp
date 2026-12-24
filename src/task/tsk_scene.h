@@ -86,4 +86,7 @@ struct ScenePlay {
     int exec(int, int, void *);
 };
 
+// ScenePlaySingle's destructor, // written as a function: g++ 2.96 sets the vtable, then deletes with bit 0.
+extern "C" void dtor_15ScenePlaySingle(ScenePlaySingle *self, int theFlags) asm("_$_15ScenePlaySingle");
+
 #endif

@@ -108,7 +108,7 @@ extern "C" void __12VoiceManager(VoiceManager *self)
     self->m_vtable = &_vt$12VoiceManager;
 }
 
-extern "C" void VoiceManager__vfunc_01(VoiceManager *self, int theFlags)
+extern "C" void dtor_12VoiceManager(VoiceManager *self, int theFlags)
 {
     self->m_vtable = &_vt$12VoiceManager;
     func_001F7644(self);
