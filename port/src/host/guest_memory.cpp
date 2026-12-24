@@ -235,6 +235,15 @@ void guest_vtables_install()
     }
 }
 
+// Whether guest_code_install puts a jump at this address (the table is sorted).
+static bool is_function(uint32_t addr)
+{
+    const ror_guest_function *begin = ror_guest_functions, *end = begin + ror_guest_function_count;
+    const ror_guest_function *f = std::lower_bound(
+        begin, end, addr, [](const ror_guest_function &a, uint32_t b) { return a.addr < b; });
+    return f != end && f->addr == addr;
+}
+
 // Tables of pointers to member functions in the ELF's data (a character's
 // getters, a task's states). GCC 2's are {short delta, short index, function},
 // with index -1 for a function that is not virtual; the PC compiler's, also 8
@@ -248,9 +257,7 @@ void guest_member_pointers_install()
     int n = 0;
     for (uint32_t at = data; at + 8 <= end; at += 4) {
         uint32_t *p = (uint32_t *)(uintptr_t)at;
-        uint32_t into = 0;
-        if (p[0] == 0xFFFF0000 && p[1] >= GUEST_BASE && p[1] < kGuestCodeEnd && p[1] % 4 == 0 &&
-            guest_symbol(p[1], &into) && into == 0) {
+        if (p[0] == 0xFFFF0000 && is_function(p[1])) {
             p[0] = p[1];
             p[1] = 0;
             n++;
