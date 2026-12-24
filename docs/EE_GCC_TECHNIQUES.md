@@ -819,6 +819,17 @@ statements does not help (913 orders of func_001670DC, none closer).
   copies of the tail are cross-jumped afterwards, so the final code hides
   which arm owned the return. Try moving the shared `case N: return 1;` to
   the other arms, one at a time.
+- **A constant kept apart from the `addu` that uses it** (`func_001ADCD8`,
+  `li v1,4; addu; lw 0(v0)`): combine folds this inside one basic block,
+  whatever the pins. It cannot across blocks, so set the constant in every
+  `case` that reaches the shared code and use it after the `switch`; gcse
+  leaves a pinned register alone, and jump2 merges the equal tails back
+  into one copy. The tails must be equal insn by insn: a barrier (below)
+  keeps the rest of each case out of them.
+- **Delay slot filled from the wrong side of a branch**: `REG_BR_PROB` is
+  set from the comparison before combine simplifies it. `if (on != 1)`,
+  `on` being `bit != 0` in its own statement, gives the same `bnez` as
+  `if (!on)` with the opposite prediction.
 - **`do { ... } while (0)` is a scheduling barrier** (`func_001EF888`,
   `func_001F0434`): its loop notes stop sched1 from moving anything across
   either end, and it emits no code. When a call's argument set-ups or two

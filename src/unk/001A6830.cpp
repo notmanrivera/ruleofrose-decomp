@@ -3129,12 +3129,12 @@ extern "C" int func_001ADC6C(MnuBoard *arg0, const BedPad *)
     return 0;
 }
 
-// NON_MATCHING: 10 edits. The flag read is `&m_words[1]` in a register (a
-// volatile read gives it), and the last branch's delay slot.
-#ifdef NON_MATCHING
 extern "C" int func_001ADCD8(MnuBoard *arg0, const BedPad *)
 {
     int ret = 0;
+    const char *words;
+    MagGameFlags **flags;
+    register int offset PS2_REG("$3");
     switch (arg0->m_subStep) {
     case 0:
         arg0->m_subStep = 1;
@@ -3142,6 +3142,11 @@ extern "C" int func_001ADCD8(MnuBoard *arg0, const BedPad *)
         // fall through
     case 1:
         arg0->m_subStep = 3;
+        do {
+            flags = &D_007B2060;
+        } while (0);
+        offset = 4;
+        words = (const char *)(*flags)->m_words;
         break;
     case 4: {
         if (arg0->m_unk1098) {
@@ -3160,18 +3165,24 @@ extern "C" int func_001ADCD8(MnuBoard *arg0, const BedPad *)
         return ret;
     }
     case 3:
+    default:
+        do {
+            flags = &D_007B2060;
+        } while (0);
+        offset = 4;
+        words = (const char *)(*flags)->m_words;
         break;
     }
-    if (!gameFlagOn(39)) {
+    int word = *(const int *)(words + offset);
+    int bit = word & 0x80;
+    int on = bit != 0;
+    if (on != 1) {
         arg0->m_unk1098 = 1;
-        arg0->m_subStep = 4;
+        arg0->m_subStep = offset;
         func_0017F8FC(&D_007B2580, 4);
     }
     return 0;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/unk/001A6830", func_001ADCD8);
-#endif
 
 extern "C" int func_001ADDD0(MnuBoard *arg0, const BedPad *arg1)
 {
