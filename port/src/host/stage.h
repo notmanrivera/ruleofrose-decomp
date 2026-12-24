@@ -37,7 +37,13 @@ public:
     void wait();
     bool idle() const { return !m_pending; }
     // In the copy after a fork, where its thread is gone (idle before it).
-    void restart() { new (this) Stage; }
+    // The spare jobs stay: dropping them lost some 38 MB at every keep.
+    void restart()
+    {
+        std::vector<Job> spare = std::move(m_free);
+        new (this) Stage;
+        m_free = std::move(spare);
+    }
     static bool inline_jobs;
 
 private:
