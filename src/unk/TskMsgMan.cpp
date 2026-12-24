@@ -3269,8 +3269,6 @@ extern "C" int func_001F3D90()
 }
 
 
-// NON_MATCHING: 2/188 differ, 2 edits (lhu a1 / lui a0 order in case 150)
-#ifdef NON_MATCHING
 extern "C" void func_001357B0(MagScene *, int, int);
 extern "C" int func_00190E98(S2dCineSco *, int);
 extern "C" int func_001F3D98(TskFrameFunc *arg0)
@@ -3291,7 +3289,6 @@ extern "C" int func_001F3D98(TskFrameFunc *arg0)
         }
     case 150:
         func_001C7E40(&D_007812C0, arg0->m_param.us[0], 0);
-    case 300:
         return 1;
     case 200:
         memset(data, 0, sizeof(data));
@@ -3316,18 +3313,16 @@ extern "C" int func_001F3D98(TskFrameFunc *arg0)
         arg0->m_step = 203;
         break;
     case 203:
-        if (D_007812C0.func_001D1A48() == 0) {
-            D_007A4440.m_flags &= ~1;
-            func_001C7E40(&D_007812C0, arg0->m_param.us[0], 0);
-            return 1;
+        if (D_007812C0.func_001D1A48() != 0) {
+            break;
         }
-        break;
+        D_007A4440.m_flags &= ~1;
+        func_001C7E40(&D_007812C0, arg0->m_param.us[0], 0);
+    case 300:
+        return 1;
     }
     return 0;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/unk/TskMsgMan", func_001F3D98);
-#endif
 
 TskGenFrameFunc::TskGenFrameFunc(int theMode, void *theParam, int theUnused)
 {

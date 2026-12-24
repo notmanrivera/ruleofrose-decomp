@@ -811,6 +811,19 @@ found keeps both apart. `tools/la_force.py` shows it is not a refused address.
 Sweeps: when the statement order is already the structure's order, moving
 statements does not help (913 orders of func_001670DC, none closer).
 
+- **Two adjacent insns swapped at the start of a block: look at how the block
+  ends** (`func_001F3D98`). sched2 breaks ties by the number of dependents,
+  and a jump followed by a barrier depends on every insn of its block. A
+  `case` with its own `return 1;` (load first) therefore orders differently
+  from one that falls into the shared `return 1;` (`lui` first). The two
+  copies of the tail are cross-jumped afterwards, so the final code hides
+  which arm owned the return. Try moving the shared `case N: return 1;` to
+  the other arms, one at a time.
+- **Registers rotated inside one block** (`func_001D091C`, still open):
+  local-alloc's priority is floor(log2(refs)) * refs / length. The `.lreg`
+  dump gives refs and length per register, so the lengths the game needs can
+  be worked out before searching statement orders.
+
 ## What closed each blocker kind (commit log, 2026-11-24 to 12-13)
 
 Compiled by a read-only Sonnet pass over the `Technique:` (889) and
