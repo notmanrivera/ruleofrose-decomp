@@ -1887,7 +1887,7 @@ segments:
       - [0x198E14, data, unk/EffFire1] # .data (likely)
       - [0x198E1C, data, unk/EffWater1] # .data (likely)
       - [0x198E20, data, unk/WrdSrv] # .data (family)
-      - [0x198EE0, data, snd/rxmpeg] # .data (likely)
+      - [0x198F00, .data, snd/rxmpeg] # .data (likely)
       - [0x198FE8, data, msg/msgman] # .data (likely)
       - [0x1998C0, data, mcd/mcdman] # .data (likely)
       - [0x199950, .data, spr/sprtexture] # .data (likely)
@@ -2493,7 +2493,7 @@ segments:
       - { type: bss, vram: 0x0030FFF0, name: mag/maglifepcmove } # .bss
       - { type: bss, vram: 0x006646F0, name: mag/magscenerender } # .bss
       - { type: .bss, vram: 0x00668980, name: snd/sndman } # .bss
-      - { type: bss, vram: 0x006E9180, name: snd/rxmpeg } # .bss
+      - { type: .bss, vram: 0x006E9180, name: snd/rxmpeg } # .bss
       - { type: bss, vram: 0x006E92D0, name: msg/msgman } # .bss
       - { type: bss, vram: 0x006E93D4, name: unk/0018BD94 } # .bss
       - { type: bss, vram: 0x006E9408, name: unk/MnuDiary } # .bss
