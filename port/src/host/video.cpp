@@ -213,11 +213,10 @@ volatile bool g_paused;
 // what to press next.
 static void wait_for_more()
 {
+    // Not at one already answered, in a list played again.
     for (const auto &p : g_opt.presses)
-        if (p.from == g_vsyncs && p.bit == PRESS_MORE) {
-            g_paused = true;
-            break;
-        }
+        if (p.bit == PRESS_MORE && p.from >= g_vsyncs)
+            g_paused = p.from == g_vsyncs;
     while (g_paused) {
         SDL_Delay(100);
         if (read_press_file())
