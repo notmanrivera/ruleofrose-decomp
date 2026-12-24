@@ -1343,8 +1343,14 @@ extern "C" int func_00182BFC()
 }
 
 
-// NON_MATCHING: 97/184 differ, 18 relocs differ (size 0x2E0, game 0x2EC), 39 edits
-#ifdef NON_MATCHING
+// The next of the two picture buffers.
+static inline int nextBuffer(int theNo)
+{
+    return (theNo + 3) % 2;
+}
+
+// Per frame: feeds the demuxer from the stream and, once two pictures are
+// decoded, shows them in turn. The loops run once: there is one movie.
 extern "C" void func_00182C08()
 {
     int count;
@@ -1376,34 +1382,34 @@ loop:
             }
         }
         if (D_00298F48 == 0 && D_006E9280 < 2) {
-            func_00181920(0);
+            for (count = 0; count < 1; count++) {
+                func_00181920(count);
+            }
             D_00298F48 = 1;
         }
         if (D_00298F38 == 1 && D_00298F48 != 0) {
-            volatile int *remain = &D_00298F08;
-            if (*remain < 0x2800) {
+            if (D_00298F08 < 0x2800) {
                 D_00298F54 = D_00298F38;
             }
             if (D_006E926C == 0 && D_00298F14 == 0) {
                 D_00298F1C += 1;
                 if (D_006E9280 < 2) {
                     D_006E9280 += 1;
-                    D_006E927C = (D_006E927C + 3) % 2;
-                    D_006E9274 = D_00298F38;
+                    D_006E927C = nextBuffer(D_006E927C);
                     D_006E9270 = 0;
+                    D_006E9274 = D_00298F38;
                 } else {
-                    D_00298F18 |= *remain < 5;
+                    D_00298F18 |= D_00298F08 < 5;
                 }
             }
             D_006E926C ^= 1;
             D_006E9270 ^= 1;
-            func_00181AB4(0);
+            for (count = 0; count < 1; count++) {
+                func_00181AB4(count);
+            }
         }
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/snd/rxmpeg", func_00182C08);
-#endif
 
 extern "C" int func_00182EF4()
 {
