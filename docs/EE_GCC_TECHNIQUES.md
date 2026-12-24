@@ -699,6 +699,41 @@ the game keeps only the `%hi` of an address in a saved register and rebuilds
 the `%lo`. cse1 can be blocked, cse2 then merges it again; no source form
 found keeps both apart. `tools/la_force.py` shows it is not a refused address.
 
+### Fifteenth round (2026-12-23, coordinator): merged arms, preferences and spills
+
+- **A load nobody uses, right before a call** is a condition with two equal
+  arms. They are merged after reload, so the compare goes and its load
+  stays (usually in the call's delay slot). Write both arms out. With a
+  condition already in a register nothing at all is left (func_001ADCD8).
+- **A delay slot filled from the fall-through where ours takes the branch
+  target** (or `beql` for `beq`): reorg treats every register as live at a
+  label it cannot place in a basic block, i.e. one made after reload. Look
+  for merged code, or for a register assignment that keeps `$2` live there.
+- **`move` from an equal register where the game recomputes**
+  (`sll $2,$4,2`): post-reload cse forgets values at a label. Empty extra
+  `case`s leave such a label in a switch's test tree (func_002107AC).
+- **A value in `$5` instead of `$3`**: global-alloc's first pass avoids the
+  registers that a conflicting pseudo still to be allocated prefers. Read
+  `N conflicts` and `N preferences` in the greg dump, find who prefers the
+  missing register, and change that variable's life. Here one pointer
+  declared before the switch and shared by three cases (func_0013CAF0).
+- **"Frame struct" members in a draft are spilled locals.** When $16-$23
+  and $30 are all used, a variable stored once and reloaded from the stack
+  is a plain local. Rewriting it so removed ten pins (func_001FAE14).
+- **A flag test repeated in both arms and not hoisted** goes through an
+  inline bool, `(flg & bits) != 0`: a plain `flg & 0x400` in each arm is one
+  expression to gcse, which moves it above the branch.
+- **A table's last access with its own `lui $at`** (no shared %hi) indexes
+  from the field: `*(&tab[0].m_id + i * 2)` (func_0012CF3C, 29 edits to 3).
+- **sched1 breaks ties by register weight, then by order.** An insn that
+  kills a register goes before one that does not; two swapped insns often
+  mean that the operand is still needed later in the original.
+- **Two registers swapped between two variables**: allocation order follows
+  the number of uses. Assign in every arm instead of once after them.
+
+Sweeps: when the statement order is already the structure's order, moving
+statements does not help (913 orders of func_001670DC, none closer).
+
 ## What closed each blocker kind (commit log, 2026-11-24 to 12-13)
 
 Compiled by a read-only Sonnet pass over the `Technique:` (889) and
