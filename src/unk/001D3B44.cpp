@@ -321,6 +321,13 @@ extern "C" void func_001D4540(GamMan *arg0)
         ObjStat *obj = func_001D2D00(arg0, oid);
         if (obj != 0) {
             func_001DB31C(obj, 0x40, &tmp);
+#ifdef AVOID_UB
+            // Some items have -1, no flag: the original then writes the word
+            // before the flags, through the PS2's uncached view of the RAM.
+            if (tmp == (unsigned int)-1) {
+                tmp = 0;
+            }
+#endif
             if (tmp != 0) {
                 ((unsigned int *)D_007A4440.m_varBufB)[tmp >> 5] |= 1u << (tmp & 0x1F);
             }
