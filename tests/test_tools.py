@@ -2310,9 +2310,14 @@ def permuter_launcher_starts_once_and_stops_managed_processes():
         triborg = main.parent / "ror-wt-triborg"
         triborg.mkdir()
         state = main / "build/workers"
-        with patch.object(p, "processes", return_value={}), patch.object(p, "launch") as launch:
+        with patch.object(p, "processes", return_value={}), patch.object(p, "launch") as launch, patch.object(p, "refresh", return_value=True) as fresh:
             p.control(main, "start")
-            assert [c.args[2:] for c in launch.call_args_list] == [("triborg-queue", triborg, ["--merge"]), ("cpp-perm", main, [])]
+            fresh.assert_called_once_with(main, triborg)
+            assert [c.args[2:] for c in launch.call_args_list] == [("triborg-queue", triborg, p.TRIBORG_ARGS), ("cpp-perm", main, [])]
+        # A worktree that cannot be updated is not searched: it would repeat finished functions.
+        with patch.object(p, "processes", return_value={}), patch.object(p, "launch") as launch, patch.object(p, "refresh", return_value=False):
+            p.control(main, "start")
+            assert [c.args[2] for c in launch.call_args_list] == ["cpp-perm"]
         with patch.object(p, "processes", return_value={1: ("python shape_perm_queue.py", "a"), 2: ("python cpp_perm_queue.py", "b")}), patch.object(p, "launch") as launch:
             p.control(main, "start")
             assert not launch.called
