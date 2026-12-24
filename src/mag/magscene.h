@@ -604,7 +604,7 @@ public:
     void func_0013C29C();
     void func_0013C2EC(const DogVector &thePos, const DogVector &theDir);
     void func_0013C328(char *theText) asm("func_0013C328");
-    void func_0013CAF0(int theA, int theB);
+    void func_0013CAF0(int theA, int theB, int *theOpt);
     void func_0013D5AC(int *theOut);
     void func_0013F07C(int theA = 0) asm("func_0013F07C");
     void func_0013F09C() asm("func_0013F09C");

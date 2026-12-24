@@ -1219,9 +1219,9 @@ void MagSystem::sendPacket()
 }
 
 // 0x00118880
-void MagSystem::func_00118880(int theA, int theB)
+void MagSystem::func_00118880(int theA, int theB, int *theOpt)
 {
-    m_scene.func_0013CAF0(theA, theB);
+    m_scene.func_0013CAF0(theA, theB, theOpt);
 }
 
 // 0x001188A8

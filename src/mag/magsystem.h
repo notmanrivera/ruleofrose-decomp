@@ -98,7 +98,7 @@ public:
     void setPmodeEn2(int theOn);
     void waitVSync();
     void sendPacket();
-    void func_00118880(int theA, int theB);
+    void func_00118880(int theA, int theB, int *theOpt);
     void func_001188A8(int theType, int theNo, int theMode, float r, float g, float b, float a);
     void func_001188E4(int theType, int theNo, int theMode, float *r, float *g, float *b, float *a);
     void func_00118960(int *theOut);

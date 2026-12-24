@@ -103,8 +103,13 @@ target_compile_options(ror_game PRIVATE
     $<$<COMPILE_LANGUAGE:CXX>:-std=gnu++98>
     -fno-exceptions -fno-strict-aliasing -fno-stack-protector ${ROR_NO_PIE}
     -ffunction-sections -fdata-sections -w
+    # Ubuntu's gcc turns snprintf into __snprintf_chk when it optimises, which
+    # is not among the game's functions.
+    -U_FORTIFY_SOURCE
     # Paths in __FILE__ and the debug info relative to src/, as on the PS2.
     -ffile-prefix-map=${ROR_ROOT}/src/=)
+set(ROR_GAME_OPT "" CACHE STRING "Flags after the others for the game's own code, such as -O1;-msse2;-mfpmath=sse")
+target_compile_options(ror_game PRIVATE ${ROR_GAME_OPT})
 # To tell whether a fault comes from a draft of i3d that does not match yet.
 option(ROR_I3D_FROM_ELF "Run i3d functions without matching C from the ELF, not from their drafts" OFF)
 if(ROR_I3D_FROM_ELF)

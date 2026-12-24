@@ -47,7 +47,7 @@ void func_0013C664(MagScene *, MagCamWork &, MagCamPathData *);
 void func_0013C928(MagScene *);   // does nothing
 void func_0013C930(MagScene *);
 void func_0013CA10(MagScene *);
-void func_0013CAF0__8MagSceneii(MagScene *, int, int, int *);
+void func_0013CAF0__8MagSceneiiPi(MagScene *, int, int, int *);
 void func_0013D240(MagScene *, float);
 float func_0013D4D0(MagScene *);
 void func_0013D52C(MagScene *, float);

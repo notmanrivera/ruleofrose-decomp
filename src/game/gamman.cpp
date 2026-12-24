@@ -256,7 +256,7 @@ extern "C" int func_001D2B10(GamMan *, int);
 extern "C" void func_001D9F10(ACHRstat *, int);
 extern "C" void func_001634D4(EmyManager *, int);
 extern "C" int func_001C7494(GamMan *);
-extern "C" void func_00118880__9MagSystemii(void *, int, int, int *);
+extern "C" void func_00118880__9MagSystemiiPi(void *, int, int, int *);
 extern "C" void func_0013D52C(MagScene *, float);
 extern "C" void func_001DB7CC(ObjStat *, float *);
 extern "C" void func_001331F4(MagScene *, int, int, int, int, int, float);
@@ -1799,17 +1799,17 @@ extern "C" void func_001C621C(GamMan *self)
         args[0] = -1;
         args[1] = -1;
         args[2] = self->m_unk22470[self->m_unk22530].m_unk04;
-        func_00118880__9MagSystemii(&D_006E9840, self->m_unk22470[self->m_unk22530].m_unk00, self->m_unk22470[self->m_unk22530].m_unk08, args);
+        func_00118880__9MagSystemiiPi(&D_006E9840, self->m_unk22470[self->m_unk22530].m_unk00, self->m_unk22470[self->m_unk22530].m_unk08, args);
         func_0013D52C(D_006E9840.getScene(), self->m_unk22470[self->m_unk22530].m_unk28);
         break;
     }
     case 0:
     case 1:
     case 2:
-        func_00118880__9MagSystemii(&D_006E9840, kind, self->m_unk22470[self->m_unk22530].m_unk04, 0);
+        func_00118880__9MagSystemiiPi(&D_006E9840, kind, self->m_unk22470[self->m_unk22530].m_unk04, 0);
         break;
     default:
-        func_00118880__9MagSystemii(&D_006E9840, 1, 0, 0);
+        func_00118880__9MagSystemiiPi(&D_006E9840, 1, 0, 0);
         break;
     }
 
@@ -2216,19 +2216,19 @@ extern "C" void func_001C7210(GamMan *arg0, unsigned int arg1, unsigned short ar
     case 0:
         break;
     case 1:
-        func_00118880__9MagSystemii(&D_006E9840, 0, 0, 0);
+        func_00118880__9MagSystemiiPi(&D_006E9840, 0, 0, 0);
         break;
     case 2:
         if (arg0->m_pcChrNo == -1) {
-            func_00118880__9MagSystemii(&D_006E9840, 2, 0, 0);
+            func_00118880__9MagSystemiiPi(&D_006E9840, 2, 0, 0);
         } else {
-            func_00118880__9MagSystemii(&D_006E9840, 2, arg0->m_cameraTarget, 0);
+            func_00118880__9MagSystemiiPi(&D_006E9840, 2, arg0->m_cameraTarget, 0);
         }
         arg0->m_camPathSet = -1;
         arg0->m_sysFlg &= ~0x20000;
         break;
     case 3:
-        func_00118880__9MagSystemii(&D_006E9840, 3, 0, 0);
+        func_00118880__9MagSystemiiPi(&D_006E9840, 3, 0, 0);
         break;
     case 4:
         if (arg2 >= func_001C7494((GamMan *)&D_007812C0)) {
@@ -2242,7 +2242,7 @@ extern "C" void func_001C7210(GamMan *arg0, unsigned int arg1, unsigned short ar
             sp[1] = -1;
             sp[2] = arg0->m_cameraTarget;
             if (arg0->m_camPathSet != val) {
-                func_00118880__9MagSystemii(&D_006E9840, 4, val, sp);
+                func_00118880__9MagSystemiiPi(&D_006E9840, 4, val, sp);
                 arg0->m_camPathSet = arg0->m_camPath;
                 arg0->m_sysFlg &= ~0x20000;
             } else {
@@ -2261,7 +2261,7 @@ extern "C" void func_001C7210(GamMan *arg0, unsigned int arg1, unsigned short ar
             sp[2] = arg0->m_cameraTarget;
             sp[0] = -1;
             sp[1] = -1;
-            func_00118880__9MagSystemii(&D_006E9840, 5, val, sp);
+            func_00118880__9MagSystemiiPi(&D_006E9840, 5, val, sp);
             arg0->m_camPathSet = -1;
             arg0->m_sysFlg &= ~0x20000;
         }

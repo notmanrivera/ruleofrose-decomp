@@ -146,7 +146,7 @@ static inline void setCameraFallback(MagScene *self, int *theOpt)
     cam->setRot(-0.16999999f, 0.0f, 0.0f);
 }
 
-extern "C" void func_0013CAF0__8MagSceneii(MagScene *self, int theMode, int theParam, int *theOpt)
+extern "C" void func_0013CAF0__8MagSceneiiPi(MagScene *self, int theMode, int theParam, int *theOpt)
 {
     MagCamPathData *ppath;
     self->m_cam_mode = theMode;
