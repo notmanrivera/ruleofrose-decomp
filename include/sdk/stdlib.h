@@ -4,11 +4,15 @@
 
 typedef unsigned int size_t;
 
+#ifdef __cplusplus
 extern "C" {
+#endif
 
 void *malloc(size_t size);
 void free(void *ptr);
 
+#ifdef __cplusplus
 }
+#endif
 
 #endif

@@ -22,7 +22,7 @@ options:
   find_file_boundaries: False
   generate_asm_macros_files: False  # include/ is ours (tools/configure.py)
   make_full_disasm_for_code: True  # asm/<file>.s of decompiled files too, for split_files.py
-  create_c_files: False  # only for --new files
+  create_c_files: True  # only for --new files
   generated_c_preamble: "#include \"ror.h\"\n#include \"include_asm.h\""
   o_as_suffix: True
   symbol_addrs_path:
@@ -290,7 +290,7 @@ segments:
       - [0x169CD8, asm, sdk/libipu/ipuinit] # .text (manual)
       - [0x169F88, asm, sdk/libdbc] # .text (signature)
       - [0x16B1D8, asm, sdk/libpad2] # .text (signature)
-      - [0x16BA90, asm, sdk/libvib] # .text (signature)
+      - [0x16BA90, cpp, sdk/libvib] # .text (signature)
       - [0x16BC00, asm, sdk/libscf/libscf] # .text (manual)
       - [0x16C2F0, cpp, sdk/libm/s_cos] # .text (manual)
       - [0x16C418, cpp, sdk/libm/s_sin] # .text (manual)
