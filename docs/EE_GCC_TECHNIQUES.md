@@ -701,6 +701,17 @@ found keeps both apart. `tools/la_force.py` shows it is not a refused address.
 
 ### Fifteenth round (2026-12-23, coordinator): merged arms, preferences and spills
 
+- **An `if` choosing between two constants that is still a branch** (ours
+  becomes `movn`/`movz`), followed by one `movn x, zero, flag` in the next
+  call's delay slot: both arms end with the same second choice, each its own
+  ternary: `base = flag ? 0 : 0xE00;` / `base = flag ? 0 : 0x12C0;`. The two
+  `movn` are merged after reload, too late to convert the branch. Nothing
+  after the `if` is duplicated, even when values of the code below it (`w +
+  15`, `h < 0`) are computed above the branch: the scheduler moves them up
+  from the block that always follows (func_001812A8).
+- **Which copy of the code the allocator saw** can be read from the saved
+  registers: priority is floor_log2(refs) * refs / length. Work out what each
+  hypothesis (one copy or two) gives before writing variants.
 - **A load nobody uses, right before a call** is a condition with two equal
   arms. They are merged after reload, so the compare goes and its load
   stays (usually in the call's delay slot). Write both arms out. With a

@@ -535,7 +535,6 @@ extern "C" void func_0018120C(RxMpegPlayer *arg0)
 }
 
 
-#ifdef NON_MATCHING
 extern "C" void func_001812A8(RxMpegPlayer *self, I3dRenderStage *theStage)
 {
     int w = self->m_width;
@@ -546,64 +545,33 @@ extern "C" void func_001812A8(RxMpegPlayer *self, I3dRenderStage *theStage)
     int y = (h < 0x1C0) << 9;
     int base;
     if (w < 0x201) {
-        base = 0xE00;
-        if (self->m_unk3C != 0) {
-            base = 0;
-        }
-        int image = func_00182F64();
-        func_0018173C(self);
-        self->m_unk40 = image;
-        int rows = h / 16;
-        int qwc = rows << 6;
-        unsigned long long *pkt = func_00223378(theStage);
-        int n = w / 16;
-        pkt = func_0021B550(pkt, 0x50, ((long64)(base + y) << 32) | ((long64)(w / 64) << 48));
-        pkt = func_0021B550(pkt, 0x52, ((long64)h << 32) | 0x10);
-        for (int i = 0; i < n; i++) {
-            pkt = func_0021B4D0(pkt, 4, 0x10, 0);
-            pkt[0] = 0x1000000000008002ULL;
-            pkt[1] = 0xE;
-            pkt[2] = (long64)(i * 16) << 32;
-            pkt[3] = 0x51;
-            pkt[4] = 0;
-            pkt[5] = 0x53;
-            pkt[6] = (qwc | 0x8000) | 0x0800000000000000ULL;
-            pkt = func_0021B490(pkt + 8, qwc & 0xFFFF, 0x30, image, 0, qwc | 0x50000000);
-            image += rows << 10;
-        }
-        func_00223398(theStage, pkt);
+        base = self->m_unk3C ? 0 : 0xE00;
     } else {
-        base = 0x12C0;
-        if (self->m_unk3C != 0) {
-            base = 0;
-        }
-        int image = func_00182F64();
-        func_0018173C(self);
-        self->m_unk40 = image;
-        int rows = h / 16;
-        int qwc = rows << 6;
-        unsigned long long *pkt = func_00223378(theStage);
-        int n = w / 16;
-        pkt = func_0021B550(pkt, 0x50, ((long64)(base + y) << 32) | ((long64)(w / 64) << 48));
-        pkt = func_0021B550(pkt, 0x52, ((long64)h << 32) | 0x10);
-        for (int i = 0; i < n; i++) {
-            pkt = func_0021B4D0(pkt, 4, 0x10, 0);
-            pkt[0] = 0x1000000000008002ULL;
-            pkt[1] = 0xE;
-            pkt[2] = (long64)(i * 16) << 32;
-            pkt[3] = 0x51;
-            pkt[4] = 0;
-            pkt[5] = 0x53;
-            pkt[6] = (qwc | 0x8000) | 0x0800000000000000ULL;
-            pkt = func_0021B490(pkt + 8, qwc & 0xFFFF, 0x30, image, 0, qwc | 0x50000000);
-            image += rows << 10;
-        }
-        func_00223398(theStage, pkt);
+        base = self->m_unk3C ? 0 : 0x12C0;
     }
+    int image = func_00182F64();
+    func_0018173C(self);
+    self->m_unk40 = image;
+    unsigned long long *pkt = func_00223378(theStage);
+    int n = w / 16;
+    int rows = h / 16;
+    int qwc = rows << 6;
+    pkt = func_0021B550(pkt, 0x50, ((long64)(base + y) << 32) | ((long64)(w / 64) << 48));
+    pkt = func_0021B550(pkt, 0x52, ((long64)h << 32) | 0x10);
+    for (int i = 0; i < n; i++) {
+        pkt = func_0021B4D0(pkt, 4, 0x10, 0);
+        pkt[0] = 0x1000000000008002ULL;
+        pkt[1] = 0xE;
+        pkt[2] = (long64)(i * 16) << 32;
+        pkt[3] = 0x51;
+        pkt[4] = 0;
+        pkt[5] = 0x53;
+        pkt[6] = (qwc | 0x8000) | 0x0800000000000000ULL;
+        pkt = func_0021B490(pkt + 8, qwc & 0xFFFF, 0x30, image, 0, qwc | 0x50000000);
+        image += rows << 10;
+    }
+    func_00223398(theStage, pkt);
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/snd/rxmpeg", func_001812A8);
-#endif
 
 extern "C" void func_00181494(RxMpegPlayer *self) {
 }
