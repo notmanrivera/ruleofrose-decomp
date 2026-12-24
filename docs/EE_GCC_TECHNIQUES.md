@@ -776,6 +776,11 @@ found keeps both apart. `tools/la_force.py` shows it is not a refused address.
   in a variable first (`float *color = (float *)&copy;`). 18 edits to 0; found by
   random composition of small edits (argument in a temporary, statement orders,
   empty run-once statements) in 25 s, about 450 variants.
+- **Only the order of loads and stores differs, and the function reads a table
+  in `.rodata`: declare the table `const`.** A read of a `const` object is
+  unchanging for the scheduler, so it no longer ties with the other loads. It
+  gave func_00166F50 and func_001670DC at once, after about 15,000 statement
+  orders had given nothing. Check every `extern` table by its address first.
 - **sched1 breaks ties by register weight, then by order.** An insn that
   kills a register goes before one that does not; two swapped insns often
   mean that the operand is still needed later in the original.

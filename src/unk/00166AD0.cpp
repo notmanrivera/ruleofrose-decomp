@@ -158,12 +158,10 @@ extern "C" void func_00166EB4(EmyOut *theOut, int arg1)
 struct MvSpeed { float m_walk; float m_unk4; float m_stop; int m_unkC; };
 struct MvUnk { float m_unk0; float m_unk4; };
 struct MvSnd { int m_a[4]; float m_f; };
-extern int D_002F1D50[];
-extern MvSpeed D_002F1C90[];
-extern float D_002F1D80[][2];
+extern const int D_002F1D50[];
+extern const MvSpeed D_002F1C90[];
+extern const float D_002F1D80[][2];
 
-// NON_MATCHING: 6-8 edits, only the order of the float loads and stores
-#ifdef NON_MATCHING
 extern "C" void func_00166F50(EmyOut *theOut, int theTarget, float theMargin)
 {
     unsigned int item;
@@ -198,12 +196,7 @@ extern "C" void func_00166F50(EmyOut *theOut, int theTarget, float theMargin)
     func_001DA07C((ACHRstat *)theOut->m_objStat);
     func_00200700(theOut->m_owner->m_moveTask, &param);
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/unk/00166AD0", func_00166F50);
-#endif
 
-// NON_MATCHING: 6-8 edits, only the order of the float loads and stores
-#ifdef NON_MATCHING
 extern "C" void func_001670DC(EmyOut *theOut, float *thePos, float theMargin)
 {
     TskEnemyMoveParam param;
@@ -234,9 +227,6 @@ extern "C" void func_001670DC(EmyOut *theOut, float *thePos, float theMargin)
     func_001DA07C((ACHRstat *)theOut->m_objStat);
     func_00200700(theOut->m_owner->m_moveTask, &param);
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/unk/00166AD0", func_001670DC);
-#endif
 
 
 // Turns the enemy to the player (theTarget 0) or the dog.
