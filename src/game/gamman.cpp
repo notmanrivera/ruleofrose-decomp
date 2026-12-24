@@ -3256,7 +3256,7 @@ extern "C" void func_001C9784(GamMan *self, unsigned short theA)
 
 extern "C" int func_001C97C8(GamMan *arg0)
 {
-    return ((*(long *)&arg0->m_sysFlg) & (((long) 0x800 << 0x20) | 4)) == 4;
+    return ((*(long64 *)&arg0->m_sysFlg) & (((long64) 0x800 << 0x20) | 4)) == 4;
 }
 
 extern "C" int func_001C97F0(GamMan *arg0)

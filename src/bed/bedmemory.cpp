@@ -114,8 +114,8 @@ void BedMemory::init(void *theBuffer, int theSize, int theAttr)
 
 
     ASSERT((((int)ptr) & (15) ) == 0);
-    unsigned long *p = (unsigned long *)ptr;
-    int n = size / sizeof(unsigned long);
+    u_long64 *p = (u_long64 *)ptr;
+    int n = size / sizeof(u_long64);
     for (int i = 0; i < n; i++) {
         *p++ = 0x454D49544E555224UL;
     }

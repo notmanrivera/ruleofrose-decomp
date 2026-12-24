@@ -158,7 +158,7 @@ extern "C" void func_001041C4()
 extern "C" int func_001041E4(int n)
 {
     func_001041C4();
-    return (int)(((long)sSeed * n) >> 32);
+    return (int)(((long64)sSeed * n) >> 32);
 }
 
 // 0x0010421C

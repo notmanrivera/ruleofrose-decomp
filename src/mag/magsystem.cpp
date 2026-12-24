@@ -239,8 +239,8 @@ void MagSystem::init()
     sceGsResetPath();
     sceGsResetGraph(0, SCE_GS_INTERLACE, SCE_GS_NTSC, SCE_GS_FIELD);
     sceGsSetDefDBuff(&m_db, SCE_GS_PSMCT32, 512, 448, SCE_GS_ZGEQUAL, SCE_GS_PSMZ16S, 1);
-    *(unsigned long *)&m_db.clear1.rgbaq = 0;
-    *(unsigned long *)&m_db.clear0.rgbaq = 0;
+    *(u_long64 *)&m_db.clear1.rgbaq = 0;
+    *(u_long64 *)&m_db.clear0.rgbaq = 0;
     m_db.disp[1].dispfb.FBP = 0x70;
     m_db.disp[0].dispfb.FBP = 0;
     m_db.draw0.frame1.FBP = 0x70;
@@ -288,8 +288,8 @@ void MagSystem::init()
 void MagSystem::setDisplay448()
 {
     sceGsSetDefDBuff(&m_db, SCE_GS_PSMCT32, 512, 448, SCE_GS_ZGEQUAL, SCE_GS_PSMZ16S, 1);
-    *(unsigned long *)&m_db.clear1.rgbaq = 0;
-    *(unsigned long *)&m_db.clear0.rgbaq = 0;
+    *(u_long64 *)&m_db.clear1.rgbaq = 0;
+    *(u_long64 *)&m_db.clear0.rgbaq = 0;
     m_db.disp[1].dispfb.FBP = 0x70;
     m_db.disp[0].dispfb.FBP = 0;
     m_db.draw0.frame1.FBP = 0x70;
@@ -1183,7 +1183,7 @@ void MagSystem::setPmodeEn2(int theOn)
 {
     m_db.disp[0].pmode.EN2 = theOn != 0;
     m_db.disp[1].pmode.EN2 = theOn != 0;
-    *GS_PMODE = *(unsigned long *)&m_db.disp[0].pmode;
+    *GS_PMODE = *(u_long64 *)&m_db.disp[0].pmode;
 }
 
 // 0x00118754: waits for the vsync and the DMA, then swaps the buffers.

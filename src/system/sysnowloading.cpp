@@ -194,17 +194,17 @@ static inline void setDmaTag(void *p, unsigned int tag)
     *(unsigned int *)p = tag;
 }
 
-static inline void setGifAD(void *p, unsigned long addr, unsigned long val)
+static inline void setGifAD(void *p, u_long64 addr, u_long64 val)
 {
-    unsigned long *q = (unsigned long *)p;
+    u_long64 *q = (u_long64 *)p;
     q[1] = addr;
     q[0] = val;
 }
 
 // The same quadword written low half first: GIF tags and plain registers.
-static inline void setGifTag(void *p, unsigned long val, unsigned long addr)
+static inline void setGifTag(void *p, u_long64 val, u_long64 addr)
 {
-    unsigned long *q = (unsigned long *)p;
+    u_long64 *q = (u_long64 *)p;
     q[0] = val;
     q[1] = addr;
 }
@@ -309,8 +309,8 @@ extern "C" void func_002052AC(SysNowLoading *self)
     self->m_dmaBuf = D_006E9800.alloc(0x4000, D_002FF8D0, 0x131, 0, 2);
     self->m_dmaChan = sceDmaGetChan(2);
     sceGsSetDefDBuff(&self->m_dbuff, 0, 0x200, 0x1C0, 2, 0x3A, 1);
-    *(unsigned long *)&self->m_dbuff.clear0.rgbaq = 0x3F80000000000000ULL;
-    *(unsigned long *)&self->m_dbuff.clear1.rgbaq = 0x3F80000000000000ULL;
+    *(u_long64 *)&self->m_dbuff.clear0.rgbaq = 0x3F80000000000000ULL;
+    *(u_long64 *)&self->m_dbuff.clear1.rgbaq = 0x3F80000000000000ULL;
     func_00204E98(self, 0);
     func_002050E8(self);
     func_00204D38(self);
