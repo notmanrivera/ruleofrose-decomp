@@ -547,8 +547,6 @@ extern "C" void init__22MagLifePCModeAttackingR9MagLifePC(MagLifePCModeAttacking
     arg0->m_unk0C = func_0012C31C(arg1, 0);
 }
 
-// NON_MATCHING: 4/204 differ, 6 edits
-#ifdef NON_MATCHING
 #include "utl/utlenemy.h"
 extern "C" void func_0012C014(MagLifePC *, float *, float *);
 extern "C" float func_0012BC98(MagLifePC *, DogVector *, int, unsigned int);
@@ -563,7 +561,9 @@ extern "C" void live__22MagLifePCModeAttackingR9MagLifePC(MagLifePCModeAttacking
         if (arg0->m_next != 0) {
             arg0->m_next = 0;
             if (arg0->m_unk04 < 2) {
-                arg0->m_unk04++;
+                do {
+                    arg0->m_unk04++;
+                } while (0);
                 arg0->m_unk0C = func_0012C31C(arg1, arg0->m_unk04);
                 if ((arg0->m_unk0C & 0xFFFF) == 4) {
                     arg0->m_next = 0;
@@ -576,6 +576,8 @@ extern "C" void live__22MagLifePCModeAttackingR9MagLifePC(MagLifePCModeAttacking
         }
         register MagLifePC *pc PS2_REG("$4") = arg1;
         arg0->m_unk04 = 0;
+        do {
+        } while (0);
         func_0011C1E8(pc, 5, 2, 0);
         return;
     }
@@ -623,9 +625,6 @@ extern "C" void live__22MagLifePCModeAttackingR9MagLifePC(MagLifePCModeAttacking
         }
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/mag/maglifepcmode", live__22MagLifePCModeAttackingR9MagLifePC);
-#endif
 
 static inline int attackingCross_121C64(unsigned int buttons)
 {
