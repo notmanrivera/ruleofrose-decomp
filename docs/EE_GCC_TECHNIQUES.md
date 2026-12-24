@@ -866,6 +866,22 @@ statements does not help (913 orders of func_001670DC, none closer).
   local-alloc's priority is floor(log2(refs)) * refs / length. The `.lreg`
   dump gives refs and length per register, so the lengths the game needs can
   be worked out before searching statement orders.
+- **A null test the game makes twice.** `T *p = (T *)alloc(n); if (p) {..}`
+  followed by an assert on `p` is threaded into one branch. When the game
+  tests twice, the first test is on another variable: the allocator's own
+  return value (`int mem = alloc(n); T *p = (T *)mem; if (mem) {..}`)
+  (snd/unitque func_001830FC).
+- **`&global` and a large member offset kept apart** (`lui/addiu` of the
+  global, then `lui $at/ori/addu`): the global's address came from an inline
+  accessor or a local pointer. `global.m_member.f()` folds both into one
+  relocation (unk/00216690).
+- **An array index the loop walks as a byte offset** (`addiu $t1,$zero,0x1C;
+  addu; addiu 4`), while a constant start value leaves `sll` in the loop:
+  the start value was an expression (`10 - keep`) that only folds later
+  (debug/mimu_debug func_00215E1C).
+- **Effect arguments take 0x80 bytes of stack** whatever the effect's own
+  fields need (EffBreath1Param, EffMuzzleFlash1Param): a frame 0x60 too
+  small before a func_00176CC8 call is this.
 
 ## What closed each blocker kind (commit log, 2026-11-24 to 12-13)
 

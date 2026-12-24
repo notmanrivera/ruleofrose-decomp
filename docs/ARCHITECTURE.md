@@ -166,10 +166,9 @@ the addresses; the `unk/` file names are ours.
 
 Two things to know about this table. The order is the link order, which
 follows the original makefile, so neighbours are usually related **[I]**.
-And `config/splits.tsv` has 341 files but `src/` has 129 `.cpp` files: the
-rest (all of `rx/` and `sdk/`, and game files such as `mag/maglifepcmsg`,
-`snd/unitque`, `debug/mimu_debug` or `unk/00215A30`) are built from
-assembly only. `notes/source_files.txt` lists the 72 original paths known
+Every game file of `config/splits.tsv` has its `.cpp` in `src/`; only
+files of `rx/`, `sdk/` and `mw/` are still built from assembly alone.
+`notes/source_files.txt` lists the 72 original paths known
 from strings. **[M]**
 
 ## 3. Boot and the main loop
