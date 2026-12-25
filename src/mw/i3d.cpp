@@ -4830,7 +4830,75 @@ void func_00223DE0(I3dPacketBucket *theBuckets, I3dPacketCommand *theCommand, un
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/mw/i3d", func_00223E20);
+I3dPacketList *func_00223E20(I3dPacketList *theList, int theMode)
+{
+    int i;
+    I3dPacketCommand *head = 0;
+    I3dPacketCommand *tail;
+    I3dPacketBucket *dst;
+    I3dPacketBucket *end;
+    I3dPacketBucket *b;
+
+    for (i = 0; i < 4; i++) {
+        I3dPacketBucket *src;
+        I3dPacketBucket *p;
+
+        dst = (I3dPacketBucket *)(0x70000000 + ((i & 1) << 13));
+        end = dst + 256;
+        src = (I3dPacketBucket *)(0x70000000 + ((~i & 1) << 13));
+        for (p = dst; p < end; p++) {
+            p->m_head = 0;
+            p->m_tail = (I3dPacketCommand *)p;
+        }
+        switch (theMode) {
+        case 1:
+            if (i == 0) {
+                func_00223DA0(dst, (I3dPacketCommand *)theList, 0);
+            } else {
+                I3dPacketBucket *s;
+
+                for (s = src; s < src + 256; s++) {
+                    if (s->m_head != 0) {
+                        s->m_tail->m_next = 0;
+                        func_00223DA0(dst, s->m_head, i * 8);
+                    }
+                }
+            }
+            break;
+        case 2:
+            if (i == 0) {
+                func_00223DE0(dst, (I3dPacketCommand *)theList, 0);
+            } else {
+                I3dPacketBucket *s;
+
+                for (s = src; s < src + 256; s++) {
+                    if (s->m_head != 0) {
+                        s->m_tail->m_next = 0;
+                        func_00223DE0(dst, s->m_head, i * 8);
+                    }
+                }
+            }
+            break;
+        }
+    }
+
+    tail = 0;
+    for (b = dst; b < dst + 256; b++) {
+        if (b->m_head != 0) {
+            tail = b->m_tail;
+            head = b->m_head;
+            break;
+        }
+    }
+    for (; b < end; b++) {
+        if (b->m_head != 0) {
+            tail->m_next = b->m_head;
+            tail = b->m_tail;
+        }
+    }
+    tail->m_next = 0;
+    return (I3dPacketList *)head;
+}
 
 INCLUDE_ASM("asm/nonmatchings/mw/i3d", func_00224050);
 
