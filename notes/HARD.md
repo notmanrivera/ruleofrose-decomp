@@ -6,7 +6,7 @@ as NON_MATCHING with a `Blocker:` line; still not matched. Closest first: the
 top rows are for a stronger model, a second model family or the permuters.
 VU0/COP0 functions are in `notes/IMPOSSIBLE.md` instead.
 
-99 functions.
+101 functions.
 
 | edits | file | function | blocker | why here |
 |---:|---|---|---|---|
@@ -98,6 +98,7 @@ VU0/COP0 functions are in `notes/IMPOSSIBLE.md` instead.
 | 33 | `mw/i3d` | func_002244F0 | sched: address conversion and DMA tag stores are scheduled differently around the packet c | attempt.py: 8 tries |
 | 33 | `mw/i3d` | func_002283E8 | sched: cache traversal folds a branch in the backward scan and schedules accumulator updat | attempt.py: 4 tries without gain |
 | 35 | `mw/i3d` | func_00222AA0 | regs: callee-saved register assignment and delay-slot scheduling (54/144 differ, 35 edits) | attempt.py: 4 tries without gain |
+| 37 | `mw/i3d` | func_00224050 | other: splat includes unsplit stub at 0x002242DC..0x002242E4 plus copy/relink/loop-header  | Blocker commit |
 | 38 | `mw/i3d` | func_002261B8 | sched: reference and unpack paths use different branch layouts and tag assembly schedules | attempt.py: 4 tries without gain |
 | 40 | `mw/i3d` | func_00225498 | sched: output pointer setup moves into the prologue, and the branch and store schedules st | attempt.py: 8 tries |
 | 44 | `mw/i3d` | func_00224B28 | sched: m_unk14 load hoisting above thePacket stores and csa shift conversion (60/150 diffe | attempt.py: 4 tries without gain |
@@ -109,3 +110,4 @@ VU0/COP0 functions are in `notes/IMPOSSIBLE.md` instead.
 | 70 | `mw/i3d` | func_002291C8 | other: compiler does not emit pcpyld for 64-bit pair quadwords, emitting two sd stores ins | Blocker commit |
 | 83 | `mw/i3d` | func_0021A270 | size: GCC folds the incremental packet cursor updates into base-relative stores and schedu | attempt.py: 4 tries without gain |
 | 87 | `mw/i3d` | func_00221F50 | regs: theBounds takes fp while thePacket spills to 0x50(sp), plus prologue/loop scheduling | attempt.py: 4 tries without gain |
+| 133 | `mw/i3d` | func_0021ED90 | size: GCC folds the incremental packet cursor updates into base-relative stores and omits  | attempt.py: 4 tries without gain |

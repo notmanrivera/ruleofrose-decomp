@@ -5964,7 +5964,131 @@ I3dPacketList *func_00223E20(I3dPacketList *theList, int theMode)
     return (I3dPacketList *)head;
 }
 
+// NON_MATCHING: 152/159 differ, 37 edits
+#ifdef NON_MATCHING
+I3dPacketList *func_00224050(I3dPacketList *theList, int theMode)
+{
+    typedef struct I3dPacketSortEntry {
+        unsigned int m_sortKey;
+        I3dPacketCommand *m_command;
+    } I3dPacketSortEntry;
+
+    I3dPacketCommand *cmd;
+    I3dPacketSortEntry *entries;
+    I3dPacketSortEntry *low;
+    I3dPacketSortEntry *high;
+    I3dPacketSortEntry *p;
+    I3dPacketSortEntry *prev;
+    I3dPacketSortEntry *lastSwap;
+    I3dPacketSortEntry tmp;
+    I3dPacketList *result;
+    int count;
+    int i;
+
+    cmd = (I3dPacketCommand *)theList;
+    if (cmd->m_next == 0) {
+        return theList;
+    }
+
+    entries = (I3dPacketSortEntry *)0x70000000;
+    count = 0;
+    while (cmd != 0) {
+        entries[count].m_sortKey = cmd->m_sortKey;
+        entries[count].m_command = cmd;
+        count++;
+        cmd = cmd->m_next;
+    }
+
+    low = entries;
+    high = &entries[count - 1];
+
+    switch (theMode) {
+        case 1:
+            do {
+                p = low;
+                lastSwap = 0;
+                if (low < high) {
+                    do {
+                        if (p[0].m_sortKey > p[1].m_sortKey) {
+                            tmp = p[0];
+                            p[0] = p[1];
+                            p[1] = tmp;
+                            lastSwap = p;
+                        }
+                        p++;
+                    } while (p < high);
+                }
+                high = lastSwap;
+                if (high == 0) {
+                    break;
+                }
+                p = high;
+                lastSwap = 0;
+                if (low < high) {
+                    do {
+                        prev = p - 1;
+                        if (p[0].m_sortKey < p[-1].m_sortKey) {
+                            tmp = *p;
+                            *p = *prev;
+                            *prev = tmp;
+                            lastSwap = p;
+                        }
+                        p = prev;
+                    } while (low < p);
+                }
+                low = lastSwap;
+            } while (low != 0);
+            break;
+
+        case 2:
+            do {
+                p = low;
+                lastSwap = 0;
+                if (low < high) {
+                    do {
+                        if (p[0].m_sortKey < p[1].m_sortKey) {
+                            tmp = p[0];
+                            p[0] = p[1];
+                            p[1] = tmp;
+                            lastSwap = p;
+                        }
+                        p++;
+                    } while (p < high);
+                }
+                high = lastSwap;
+                if (high == 0) {
+                    break;
+                }
+                p = high;
+                lastSwap = 0;
+                if (low < high) {
+                    do {
+                        prev = p - 1;
+                        if (p[0].m_sortKey > p[-1].m_sortKey) {
+                            tmp = *p;
+                            *p = *prev;
+                            *prev = tmp;
+                            lastSwap = p;
+                        }
+                        p = prev;
+                    } while (low < p);
+                }
+                low = lastSwap;
+            } while (low != 0);
+            break;
+    }
+
+    result = (I3dPacketList *)entries[0].m_command;
+    for (i = 0; i <= count - 2; i++) {
+        entries[i].m_command->m_next = entries[i + 1].m_command;
+    }
+    entries[count - 1].m_command->m_next = 0;
+
+    return result;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/mw/i3d", func_00224050);
+#endif
 
 I3dPacketList *func_002242E8(I3dPacketList *theList, int theMode, int theUnk, unsigned int theCount)
 {
