@@ -44,10 +44,6 @@ static inline int PBookMapObject(int game)
 extern "C" void func_00197E68(MnuPBook *, int, int, int);
 extern "C" int func_001943D8(MnuBase *, int);
 extern "C" void func_00193868(MnuBase *);
-struct __attribute__((aligned(4))) PBookMnuMapName {
-    char m_pad[0x24];
-    char m_name[0x17];
-};
 extern "C" void func_00192AC0(MnuBase *);
 extern "C" void func_0018330C(MnuMsgWin *);
 #ifdef TARGET_PC
@@ -101,7 +97,7 @@ extern "C" void __6MnuMap(MnuMap *arg0)
         i -= 1;
     } while (i != -1);
     self->m_type = 4;
-    __builtin_memcpy(((PBookMnuMapName *)self)->m_name, "data/mnurpk/mnumap.rpk", 0x17);
+    __builtin_memcpy(self->m_rpkPath, "data/mnurpk/mnumap.rpk", 0x17);
     asm volatile("" ::: "memory");
     self->m_unk144 = i;
     self->m_unk148 = i;
@@ -114,11 +110,11 @@ extern "C" void term__6MnuMap(MnuMap *);
 
 extern "C" void dtor_6MnuMap(char *arg0, int arg1)
 {
-    char *start = arg0 + 0x150;
+    char *start = (char *)((MnuMap *)arg0)->m_msgWin;
     SET_VTABLE(arg0, 0x10C, &_vt$6MnuMap);
     term__6MnuMap((MnuMap *)arg0);
     if (start != 0) {
-        char *p = arg0 + 0x8C8;
+        char *p = (char *)((MnuMap *)arg0)->m_msgWin + sizeof(((MnuMap *)arg0)->m_msgWin);
         if (start != p) {
             do {
                 p -= 0x3BC;
@@ -1003,11 +999,11 @@ extern "C" void term__8MnuPBook(MnuPBook *);
 extern "C" void dtor_8MnuPBook(char *arg0, int arg1) asm("_$_8MnuPBook");
 extern "C" void dtor_8MnuPBook(char *arg0, int arg1)
 {
-    char *start = arg0 + 0x140;
+    char *start = (char *)((MnuPBook *)arg0)->m_msgWin;
     SET_VTABLE(arg0, 0x10C, &_vt$8MnuPBook);
     term__8MnuPBook((MnuPBook *)arg0);
     if (start != 0) {
-        char *p = arg0 + 0x8B8;
+        char *p = (char *)((MnuPBook *)arg0)->m_msgWin + sizeof(((MnuPBook *)arg0)->m_msgWin);
         if (start != p) {
             do {
                 p -= 0x3BC;
