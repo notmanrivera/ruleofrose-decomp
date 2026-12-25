@@ -2,6 +2,7 @@
 // the PS2's display circuit would read from the GS's memory (gs.cpp).
 #include "gs.h"
 #include "enhance.h"
+#include "gsgl.h"
 #include "runtime.h"
 
 #include <SDL3/SDL.h>
@@ -17,27 +18,35 @@ volatile long g_vsyncs;
 static SDL_Window *g_window;
 static SDL_Renderer *g_renderer;
 static SDL_Texture *g_texture;
-static GsPicture g_pictures[2];          // the one to show and the one being drawn
-static int g_showing;
+enum { kPictures = 4 };
+static GsPicture g_pictures[kPictures];  // a ring: the one on the screen, then those being drawn
+static int g_showing, g_waiting;
 static Uint64 g_next_frame_ns;
 
 bool video_init(std::string &err)
 {
     if (g_opt.headless)
-        SDL_SetHint(SDL_HINT_VIDEO_DRIVER, "dummy");
+#ifdef _WIN32
+        if (g_enhance.resolution == 1)          // else the real one, all hidden: it has OpenGL
+#endif
+            SDL_SetHint(SDL_HINT_VIDEO_DRIVER, g_enhance.resolution > 1 ? "offscreen" : "dummy");
     if (!SDL_Init(SDL_INIT_VIDEO | SDL_INIT_GAMEPAD | SDL_INIT_EVENTS)) {
         err = std::string("SDL_Init: ") + SDL_GetError();
         return false;
     }
     log("SDL %d.%d.%d, video driver %s", SDL_MAJOR_VERSION, SDL_MINOR_VERSION, SDL_MICRO_VERSION,
         SDL_GetCurrentVideoDriver());
-    g_window = SDL_CreateWindow("Rule of Rose (decomp PC port)", 640, 480, SDL_WINDOW_RESIZABLE);
+    g_window = SDL_CreateWindow("Rule of Rose (decomp PC port)", 640, 480,
+                                SDL_WINDOW_RESIZABLE | (g_opt.headless ? SDL_WINDOW_HIDDEN : 0));
     if (!g_window) {
         err = std::string("SDL_CreateWindow: ") + SDL_GetError();
         return false;
     }
-    if (!g_opt.headless) {
-        g_renderer = SDL_CreateRenderer(g_window, g_opt.no_gl ? "software" : nullptr);
+    if (!g_opt.headless || getenv("ROR_GS_PICTURES")) {        // the variable: tests, all hidden
+        // OpenGL first: it can show what gsgl.cpp draws without a copy.
+        g_renderer = SDL_CreateRenderer(g_window, g_opt.no_gl ? "software" : "opengl");
+        if (!g_renderer && !g_opt.no_gl)
+            g_renderer = SDL_CreateRenderer(g_window, nullptr);
         if (!g_renderer)
             g_renderer = SDL_CreateRenderer(g_window, "software");
         if (g_renderer)
@@ -49,7 +58,8 @@ bool video_init(std::string &err)
         err = "--screenshots " + g_opt.shots + ": " + SDL_GetError();
         return false;
     }
-    SDL_ShowWindow(g_window);
+    if (!g_opt.headless)
+        SDL_ShowWindow(g_window);
     g_next_frame_ns = SDL_GetTicksNS();
     return true;
 }
@@ -131,6 +141,31 @@ static bool shown(GsPicture &p)
     return pmode & 3;
 }
 
+// The renderer's name for an image of gsgl.cpp's.
+static SDL_Texture *card_texture(const GsPicture &p)
+{
+    static struct { unsigned card; SDL_Texture *texture; } made[kPictures];
+    auto &m = made[p.slot];
+    if (m.card != p.card || !m.texture || m.texture->w != p.width || m.texture->h != p.height) {
+        if (m.texture)
+            SDL_DestroyTexture(m.texture);
+        const SDL_PropertiesID props = SDL_CreateProperties();
+        SDL_SetNumberProperty(props, SDL_PROP_TEXTURE_CREATE_FORMAT_NUMBER, SDL_PIXELFORMAT_ABGR8888);
+        SDL_SetNumberProperty(props, SDL_PROP_TEXTURE_CREATE_ACCESS_NUMBER, SDL_TEXTUREACCESS_STATIC);
+        SDL_SetNumberProperty(props, SDL_PROP_TEXTURE_CREATE_WIDTH_NUMBER, p.width);
+        SDL_SetNumberProperty(props, SDL_PROP_TEXTURE_CREATE_HEIGHT_NUMBER, p.height);
+        SDL_SetNumberProperty(props, SDL_PROP_TEXTURE_CREATE_OPENGL_TEXTURE_NUMBER, p.card);
+        m.texture = SDL_CreateTextureWithProperties(g_renderer, props);
+        SDL_DestroyProperties(props);
+        m.card = p.card;
+        if (m.texture)
+            SDL_SetTextureBlendMode(m.texture, SDL_BLENDMODE_NONE);
+        else
+            log("the window cannot use the card's picture: %s", SDL_GetError());
+    }
+    return m.texture;
+}
+
 static void present(const GsPicture &p, bool options = false)
 {
     if (!g_renderer)
@@ -139,20 +174,24 @@ static void present(const GsPicture &p, bool options = false)
     SDL_SetRenderDrawColor(g_renderer, 0, 0, 0, 255);
     SDL_RenderClear(g_renderer);
     if (w > 0 && h > 0) {
-        if (!g_texture || g_texture->w != w || g_texture->h != h) {
+        SDL_Texture *texture = p.card ? card_texture(p) : nullptr;
+        if (!p.card && (!g_texture || g_texture->w != w || g_texture->h != h)) {
             if (g_texture)
                 SDL_DestroyTexture(g_texture);
             g_texture = SDL_CreateTexture(g_renderer, SDL_PIXELFORMAT_ABGR8888, SDL_TEXTUREACCESS_STREAMING, w, h);
             if (g_texture)
                 SDL_SetTextureBlendMode(g_texture, SDL_BLENDMODE_NONE);
         }
-        if (g_texture) {
+        if (!p.card && g_texture) {
             SDL_UpdateTexture(g_texture, nullptr, brightened(p.pixels), w * 4);
+            texture = g_texture;
+        }
+        if (texture) {
             int ow = 0, oh = 0;
             SDL_GetCurrentRenderOutputSize(g_renderer, &ow, &oh);
             const float s = SDL_min((float)ow / 4.0f, (float)oh / 3.0f);    // a 4:3 television
             const SDL_FRect r = {((float)ow - 4.0f * s) / 2.0f, ((float)oh - 3.0f * s) / 2.0f, 4.0f * s, 3.0f * s};
-            SDL_RenderTexture(g_renderer, g_texture, nullptr, &r);
+            SDL_RenderTexture(g_renderer, texture, nullptr, &r);
         }
     }
     if (options) {
@@ -167,6 +206,13 @@ static void present(const GsPicture &p, bool options = false)
         sign_draw(g_renderer, ow, oh, input_sign());
         notice_draw(g_renderer, ow, oh);
     }
+    // For tests: VSYNC:FILE.bmp, the window with all that is drawn over it.
+    static const char *const keep = getenv("ROR_WINDOW_PICTURE");
+    if (keep && g_vsyncs == atol(keep) && strchr(keep, ':'))
+        if (SDL_Surface *s = SDL_RenderReadPixels(g_renderer, nullptr)) {
+            SDL_SaveBMP(s, strchr(keep, ':') + 1);
+            SDL_DestroySurface(s);
+        }
     SDL_RenderPresent(g_renderer);
 }
 
@@ -328,7 +374,7 @@ static void run_options()
     input_event(e);
     options_show();
     g_paused = true;
-    const GsPicture &p = g_pictures[g_showing ^ 1];     // the one on the screen
+    const GsPicture &p = g_pictures[g_showing];
     while (options_open()) {
         while (options_open() && SDL_PollEvent(&e)) {
             if (e.type == SDL_EVENT_QUIT)
@@ -396,6 +442,8 @@ void video_frame(const char *who)
         for (int i = 0; i < 4; i++)
             if (p.bit & PRESS_LOOK << i && g_vsyncs >= p.from && g_vsyncs < p.to)
                 g_sticks[i / 2] = i & 1 ? 0xFF : 0;
+    if (g_enhance.resolution > 1 || getenv("ROR_GS_CARD"))
+        gl_prepare();
     if (g_window) {     // the mouse belongs to the camera while she can be moved
         const bool mine = g_enhance.camera != 0.0f && input_playing();
         if (mine != SDL_GetWindowRelativeMouseMode(g_window))
@@ -410,14 +458,23 @@ void video_frame(const char *who)
     }
     g_hurry = input_hurry(pad_buttons());
     if (g_renderer && (!g_hurry || g_vsyncs % HURRY_SHOWS == 0)) {
-        // The picture of the vsync before: the threads draw this one while
-        // the game goes on, never more than one vsync late.
-        GsPicture &last = g_pictures[g_showing], &next = g_pictures[g_showing ^ 1];
-        gfx_picture_wait(last);
-        present(last);
-        if (shown(next))
-            gfx_picture_later(next);
-        g_showing ^= 1;
+        // The threads draw while the game goes on. The window shows the last
+        // picture that is ready: usually the vsync before's. The game waits
+        // only when kPictures - 1 are on their way.
+        while (g_waiting) {
+            const int oldest = (g_showing + 1) % kPictures;
+            if (g_waiting < kPictures - 1 && !gfx_picture_ready(g_pictures[oldest]))
+                break;
+            gfx_picture_wait(g_pictures[oldest]);
+            g_showing = oldest;
+            g_waiting--;
+        }
+        present(g_pictures[g_showing]);
+        const int next = (g_showing + 1 + g_waiting) % kPictures;
+        g_pictures[next].slot = next;
+        if (shown(g_pictures[next]))
+            gfx_picture_later(g_pictures[next]);
+        g_waiting++;
     }
     // NTSC: 59.94 vsyncs a second.
     const Uint64 frame_ns = 16683350;

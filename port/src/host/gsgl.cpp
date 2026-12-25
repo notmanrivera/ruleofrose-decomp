@@ -1,0 +1,584 @@
+// See gsgl.h. The fragment shader takes the steps of gs.cpp's pixel() with
+// the same whole numbers, so that at the original size the two agree.
+#include "gsgl.h"
+#include "enhance.h"
+#include "runtime.h"
+
+#include <SDL3/SDL.h>
+#include <SDL3/SDL_opengl.h>
+#include <SDL3/SDL_opengl_glext.h>
+
+#include <atomic>
+#include <string>
+
+namespace ror {
+
+namespace {
+
+#define GL_OLD(X) \
+    X(GetError) X(GetString) X(Enable) X(Disable) X(Viewport) X(Scissor) X(ColorMask) X(DepthMask) X(DepthFunc) \
+    X(GenTextures) X(DeleteTextures) X(BindTexture) X(TexImage2D) X(TexSubImage2D) X(TexParameteri) X(ReadPixels) \
+    X(DrawArrays) X(PixelStorei) X(DrawBuffer) X(ReadBuffer) X(Clear) X(ClearColor) X(CopyTexSubImage2D) X(Finish)
+#define GL_NEW(X) \
+    X(CREATESHADER, CreateShader) X(SHADERSOURCE, ShaderSource) X(COMPILESHADER, CompileShader) \
+    X(GETSHADERIV, GetShaderiv) X(GETSHADERINFOLOG, GetShaderInfoLog) X(CREATEPROGRAM, CreateProgram) \
+    X(ATTACHSHADER, AttachShader) X(LINKPROGRAM, LinkProgram) X(GETPROGRAMIV, GetProgramiv) \
+    X(GETPROGRAMINFOLOG, GetProgramInfoLog) X(USEPROGRAM, UseProgram) X(GETUNIFORMLOCATION, GetUniformLocation) \
+    X(UNIFORM1I, Uniform1i) X(UNIFORM1F, Uniform1f) X(UNIFORM2F, Uniform2f) X(UNIFORM4I, Uniform4i) \
+    X(ACTIVETEXTURE, ActiveTexture) X(GENBUFFERS, GenBuffers) X(BINDBUFFER, BindBuffer) X(BUFFERDATA, BufferData) \
+    X(GENVERTEXARRAYS, GenVertexArrays) X(BINDVERTEXARRAY, BindVertexArray) \
+    X(ENABLEVERTEXATTRIBARRAY, EnableVertexAttribArray) X(VERTEXATTRIBPOINTER, VertexAttribPointer) \
+    X(BINDATTRIBLOCATION, BindAttribLocation) X(BINDFRAGDATALOCATIONINDEXED, BindFragDataLocationIndexed) \
+    X(GENFRAMEBUFFERS, GenFramebuffers) X(DELETEFRAMEBUFFERS, DeleteFramebuffers) X(BINDFRAMEBUFFER, BindFramebuffer) \
+    X(FRAMEBUFFERTEXTURE2D, FramebufferTexture2D) X(BLITFRAMEBUFFER, BlitFramebuffer) \
+    X(BLENDFUNCSEPARATE, BlendFuncSeparate) X(BLENDEQUATIONSEPARATE, BlendEquationSeparate)
+
+struct {
+#define X(name) decltype(&::gl##name) name;
+    GL_OLD(X)
+#undef X
+#define X(upper, name) PFNGL##upper##PROC name;
+    GL_NEW(X)
+#undef X
+} gl;
+
+SDL_Window *g_window;
+SDL_GLContext g_context;
+std::atomic<bool> g_prepared{false};
+
+struct Image {
+    GLuint texture = 0, frame = 0;      // frame: a target's own framebuffer
+    int w = 0, h = 0;                   // in GS pixels for a target
+    bool depth = false, target = false;
+};
+std::vector<Image> g_images;
+int g_scale = 1;
+GLuint g_program, g_array, g_buffer, g_pass;    // g_pass: a colour and a depth together
+GLuint g_copy;                                  // of the target, for what reads it
+int g_copy_w, g_copy_h;
+
+const char kVertex[] = R"(#version 330 core
+in vec3 position; in vec3 stq; in vec4 color; in float fog;
+uniform vec4 uView;             // target size in GS pixels, scale
+out vec3 vStq; noperspective out vec4 vColor; noperspective out float vFog, vZ;
+void main()
+{
+    // GS pixel x covers the point x itself: N pixels from there on.
+    vec2 at = (position.xy * uView.z + 0.47) / (uView.xy * uView.z);
+    gl_Position = vec4(at * 2.0 - 1.0, 0.0, 1.0);
+    vStq = stq; vColor = color; vFog = fog; vZ = position.z;
+}
+)";
+
+const char kFragment[] = R"(#version 330 core
+in vec3 vStq; noperspective in vec4 vColor; noperspective in float vFog, vZ;
+out vec4 oColor;
+out vec4 oFactor;
+uniform sampler2D uTexture, uPicture;
+uniform ivec4 uTex;             // on, function, uses its alpha, st are texels
+uniform ivec4 uSize;            // size, wrap modes
+uniform ivec4 uRegion;
+uniform ivec4 uFilter;          // mag, min, lod fixed, scale of the texture
+uniform vec2 uLod;
+uniform ivec4 uAlpha;           // alpha of a texture with none (-1: has it), aem, FBA, picture has no alpha
+uniform ivec4 uFog;             // colour, on
+uniform ivec4 uTest;            // test, reference, the other pass
+uniform ivec4 uBlend;           // a b c d
+uniform ivec4 uMode;            // 0 none 1 the card's 2 read; fix; pabe; date (-1: off)
+uniform float uZMax;
+
+int wrap(int v, int mode, int size, int lo, int hi, int n)
+{
+    if (mode == 1) return clamp(v, 0, size * n - 1);
+    if (mode == 2) return clamp(v, lo * n, hi * n + n - 1);
+    int texel = v >= 0 ? v / n : -((n - 1 - v) / n), part = v - texel * n;
+    texel = mode == 0 ? texel & (size - 1) : (texel & lo) | hi;
+    return texel * n + part;
+}
+ivec4 fetch(int u, int v)
+{
+    int n = uFilter.w;
+    ivec2 at = ivec2(wrap(u, uSize.z, uSize.x, uRegion.x, uRegion.y, n), wrap(v, uSize.w, uSize.y, uRegion.z, uRegion.w, n));
+    ivec4 c = ivec4(texelFetch(uTexture, at, 0) * 255.0 + 0.5);
+    if (uAlpha.x >= 0)
+        c.a = uAlpha.y != 0 && c.rgb == ivec3(0) ? 0 : uAlpha.x;
+    return c;
+}
+ivec4 texel(vec2 uv, float q)
+{
+    bool linear = uFilter.x != 0;
+    if (uFilter.x != uFilter.y) {
+        float lod = uLod.x + (uFilter.z != 0 ? 0.0 : log2(1.0 / max(abs(q), 1e-20)) * uLod.y);
+        if (lod > 0.0) linear = uFilter.y != 0;
+    }
+    uv = clamp(uv, -65536.0, 65536.0);
+    float n = float(uFilter.w);
+    if (!linear) {
+        ivec2 at = ivec2(floor(n == 1.0 ? uv : (uv - 0.5) * n + 0.5));
+        return fetch(at.x, at.y);
+    }
+    uv = (uv - 0.5) * n;
+    ivec2 at = ivec2(floor(uv)), f = ivec2((uv - floor(uv)) * 16.0);
+    ivec4 top = fetch(at.x, at.y) * (16 - f.x) + fetch(at.x + 1, at.y) * f.x;
+    ivec4 low = fetch(at.x, at.y + 1) * (16 - f.x) + fetch(at.x + 1, at.y + 1) * f.x;
+    return (top * (16 - f.y) + low * f.y) >> 8;
+}
+ivec3 pick(int which, ivec3 s, ivec3 d) { return which == 0 ? s : which == 1 ? d : ivec3(0); }
+
+void main()
+{
+    ivec4 c = clamp(ivec4(vColor + 0.01), 0, 255);
+    if (uTex.x != 0) {
+        vec2 uv = vStq.xy;
+        if (uTex.w == 0)
+            uv = vStq.z != 0.0 ? uv / vStq.z * vec2(uSize.xy) : vec2(0.0);
+        ivec4 t = texel(uv, uTex.w != 0 ? 1.0 : vStq.z);
+        int a = c.a;
+        if (uTex.y == 0) { c.rgb = min(ivec3(255), (t.rgb * c.rgb) >> 7); if (uTex.z != 0) c.a = min(255, (t.a * a) >> 7); }
+        else if (uTex.y == 1) { c.rgb = t.rgb; if (uTex.z != 0) c.a = t.a; }
+        else {
+            c.rgb = min(ivec3(255), ((t.rgb * c.rgb) >> 7) + a);
+            if (uTex.z != 0) c.a = uTex.y == 2 ? min(255, t.a + a) : t.a;
+        }
+    }
+    if (uFog.w != 0) {
+        int f = clamp(int(vFog + 0.01), 0, 255);
+        c.rgb = (f * c.rgb + (255 - f) * uFog.rgb) >> 8;
+    }
+    bool pass = uTest.x == 0 ? false : uTest.x == 1 ? true : uTest.x == 2 ? c.a < uTest.y : uTest.x == 3 ? c.a <= uTest.y
+        : uTest.x == 4 ? c.a == uTest.y : uTest.x == 5 ? c.a >= uTest.y : uTest.x == 6 ? c.a > uTest.y : c.a != uTest.y;
+    if (pass == (uTest.z != 0)) discard;
+    gl_FragDepth = clamp(floor(vZ + 0.01), 0.0, uZMax) / (uZMax + 1.0);
+    oFactor = vec4(0.0);
+    vec3 rgb = vec3(c.rgb);
+    if (uMode.x == 1) {         // out = colour * own + picture * oFactor
+        float f = float(uBlend.z == 0 ? c.a : uMode.y) / 128.0;
+        float own = (uBlend.x == 0 ? f : 0.0) - (uBlend.y == 0 ? f : 0.0) + (uBlend.w == 0 ? 1.0 : 0.0);
+        float old = (uBlend.x == 1 ? f : 0.0) - (uBlend.y == 1 ? f : 0.0) + (uBlend.w == 1 ? 1.0 : 0.0);
+        rgb = rgb * own;
+        oFactor = vec4(clamp(old, 0.0, 1.0));
+    } else if (uMode.x == 2) {
+        ivec4 d = ivec4(texelFetch(uPicture, ivec2(gl_FragCoord.xy), 0) * 255.0 + 0.5);
+        if (uAlpha.w != 0) d.a = 128;
+        else if (uMode.w >= 0 && (d.a >> 7) != uMode.w) discard;
+        if (uBlend.x >= 0 && !(uMode.z != 0 && c.a < 128)) {
+            int f = uBlend.z == 0 ? c.a : uBlend.z == 1 ? d.a : uMode.y;
+            c.rgb = (((pick(uBlend.x, c.rgb, d.rgb) - pick(uBlend.y, c.rgb, d.rgb)) * f) >> 7) + pick(uBlend.w, c.rgb, d.rgb);
+        }
+        rgb = vec3(clamp(c.rgb, 0, 255));
+    }
+    if (uAlpha.z != 0) c.a |= 128;
+    oColor = vec4(rgb, float(c.a)) / 255.0;
+}
+)";
+
+// The picture for the window: a triangle over all of it.
+const char kShowVertex[] = R"(#version 330 core
+void main() { gl_Position = vec4(gl_VertexID == 1 ? 3.0 : -1.0, gl_VertexID == 2 ? 3.0 : -1.0, 0.0, 1.0); }
+)";
+const char kShowFragment[] = R"(#version 330 core
+uniform sampler2D uPicture;
+uniform ivec4 uFrom;
+uniform float uBright;
+out vec4 oColor;
+void main() { oColor = vec4(pow(texelFetch(uPicture, ivec2(gl_FragCoord.xy) + uFrom.xy, 0).rgb, vec3(1.0 / uBright)), 1.0); }
+)";
+GLuint g_show, g_empty;
+GLint g_from, g_bright;
+bool g_shared;
+Image g_shown[4];
+
+GLint g_view, g_tex, g_size, g_region, g_filter, g_lod, g_alpha, g_fog, g_test, g_blend, g_mode, g_zmax;
+
+GLuint shader(GLenum type, const char *text)
+{
+    const GLuint s = gl.CreateShader(type);
+    gl.ShaderSource(s, 1, &text, nullptr);
+    gl.CompileShader(s);
+    GLint ok = 0;
+    gl.GetShaderiv(s, GL_COMPILE_STATUS, &ok);
+    if (!ok) {
+        char why[1024] = "";
+        gl.GetShaderInfoLog(s, sizeof why, nullptr, why);
+        log("OpenGL: a shader does not compile: %s", why);
+        return 0;
+    }
+    return s;
+}
+
+GLuint link(GLuint program)
+{
+    gl.LinkProgram(program);
+    GLint ok = 0;
+    gl.GetProgramiv(program, GL_LINK_STATUS, &ok);
+    if (ok)
+        return program;
+    char why[1024] = "";
+    gl.GetProgramInfoLog(program, sizeof why, nullptr, why);
+    log("OpenGL: the shaders do not link: %s", why);
+    return 0;
+}
+
+bool make_program()
+{
+    const GLuint v = shader(GL_VERTEX_SHADER, kVertex), f = shader(GL_FRAGMENT_SHADER, kFragment);
+    if (!v || !f)
+        return false;
+    g_program = gl.CreateProgram();
+    gl.AttachShader(g_program, v);
+    gl.AttachShader(g_program, f);
+    const char *const inputs[] = {"position", "stq", "color", "fog"};
+    for (int k = 0; k < 4; k++)
+        gl.BindAttribLocation(g_program, (GLuint)k, inputs[k]);
+    gl.BindFragDataLocationIndexed(g_program, 0, 0, "oColor");
+    gl.BindFragDataLocationIndexed(g_program, 0, 1, "oFactor");
+    const GLuint sv = shader(GL_VERTEX_SHADER, kShowVertex), sf = shader(GL_FRAGMENT_SHADER, kShowFragment);
+    g_show = gl.CreateProgram();
+    gl.AttachShader(g_show, sv);
+    gl.AttachShader(g_show, sf);
+    if (!sv || !sf || !link(g_program) || !link(g_show))
+        return false;
+    gl.GenVertexArrays(1, &g_empty);
+    gl.UseProgram(g_show);
+    gl.Uniform1i(gl.GetUniformLocation(g_show, "uPicture"), 0);
+    g_from = gl.GetUniformLocation(g_show, "uFrom");
+    g_bright = gl.GetUniformLocation(g_show, "uBright");
+    gl.UseProgram(g_program);
+    const struct { GLint *at; const char *name; } uniforms[] = {
+        {&g_view, "uView"}, {&g_tex, "uTex"}, {&g_size, "uSize"}, {&g_region, "uRegion"}, {&g_filter, "uFilter"},
+        {&g_lod, "uLod"}, {&g_alpha, "uAlpha"}, {&g_fog, "uFog"}, {&g_test, "uTest"}, {&g_blend, "uBlend"},
+        {&g_mode, "uMode"}, {&g_zmax, "uZMax"}};
+    for (const auto &u : uniforms)
+        *u.at = gl.GetUniformLocation(g_program, u.name);
+    gl.Uniform1i(gl.GetUniformLocation(g_program, "uTexture"), 0);
+    gl.Uniform1i(gl.GetUniformLocation(g_program, "uPicture"), 1);
+    gl.GenVertexArrays(1, &g_array);
+    gl.BindVertexArray(g_array);
+    gl.GenBuffers(1, &g_buffer);
+    gl.BindBuffer(GL_ARRAY_BUFFER, g_buffer);
+    const int counts[] = {3, 3, 4, 1};
+    size_t at = 0;
+    for (int k = 0; k < 4; k++) {
+        gl.EnableVertexAttribArray((GLuint)k);
+        gl.VertexAttribPointer((GLuint)k, counts[k], GL_FLOAT, GL_FALSE, sizeof(GlVertex), (const void *)at);
+        at += (size_t)counts[k] * sizeof(float);
+    }
+    return true;
+}
+
+GLuint new_texture(int w, int h, bool depth, const void *pixels)
+{
+    GLuint t = 0;
+    gl.GenTextures(1, &t);
+    gl.ActiveTexture(GL_TEXTURE0);
+    gl.BindTexture(GL_TEXTURE_2D, t);
+    gl.TexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
+    gl.TexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
+    gl.TexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAX_LEVEL, 0);
+    gl.TexImage2D(GL_TEXTURE_2D, 0, depth ? GL_DEPTH_COMPONENT32F : GL_RGBA8, w, h, 0,
+                  depth ? GL_DEPTH_COMPONENT : GL_RGBA, depth ? GL_FLOAT : GL_UNSIGNED_BYTE, pixels);
+    return t;
+}
+GLuint new_frame(GLuint texture, bool depth)
+{
+    GLuint f = 0;
+    gl.GenFramebuffers(1, &f);
+    gl.BindFramebuffer(GL_FRAMEBUFFER, f);
+    gl.FramebufferTexture2D(GL_FRAMEBUFFER, depth ? GL_DEPTH_ATTACHMENT : GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, texture, 0);
+    gl.DrawBuffer(depth ? GL_NONE : GL_COLOR_ATTACHMENT0);
+    gl.ReadBuffer(depth ? GL_NONE : GL_COLOR_ATTACHMENT0);
+    return f;
+}
+int keep(const Image &i)
+{
+    for (size_t k = 0; k < g_images.size(); k++)
+        if (!g_images[k].texture) {
+            g_images[k] = i;
+            return (int)k;
+        }
+    g_images.push_back(i);
+    return (int)g_images.size() - 1;
+}
+void drop(Image &i)
+{
+    if (i.texture)
+        gl.DeleteTextures(1, &i.texture);
+    if (i.frame)
+        gl.DeleteFramebuffers(1, &i.frame);
+    i = Image();
+}
+
+}  // namespace
+
+bool GlState::reads_picture() const
+{
+    if (date)
+        return true;
+    if (!abe)
+        return false;
+    if (pabe || c == 1)
+        return true;
+    // The card adds two products; neither factor may leave 0 to 1.
+    const int own = (a == 0) - (b == 0), old = (a == 1) - (b == 1);
+    return (own < 0) || (old > 0 && d == 1) || (old < 0 && d != 1) || (old < 0 && c == 2 && fix > 128)
+        || (old > 0 && c == 2 && fix > 128);
+}
+
+void gl_prepare()
+{
+    static bool tried;
+    if (tried)
+        return;
+    tried = true;
+    SDL_GL_SetAttribute(SDL_GL_CONTEXT_MAJOR_VERSION, 3);
+    SDL_GL_SetAttribute(SDL_GL_CONTEXT_MINOR_VERSION, 3);
+    SDL_GL_SetAttribute(SDL_GL_CONTEXT_PROFILE_MASK, SDL_GL_CONTEXT_PROFILE_CORE);
+    // The window's renderer, when it is an OpenGL one: this thread's now.
+    SDL_Window *const window = SDL_GL_GetCurrentWindow();
+    const SDL_GLContext before = SDL_GL_GetCurrentContext();
+    SDL_GL_SetAttribute(SDL_GL_SHARE_WITH_CURRENT_CONTEXT, before != nullptr);
+    g_window = SDL_CreateWindow("Rule of Rose: drawing", 16, 16, SDL_WINDOW_OPENGL | SDL_WINDOW_HIDDEN);
+    if (g_window)
+        g_context = SDL_GL_CreateContext(g_window);
+    g_shared = g_context && before;
+    if (g_window && !g_context && before) {
+        SDL_GL_MakeCurrent(window, before);
+        SDL_GL_SetAttribute(SDL_GL_SHARE_WITH_CURRENT_CONTEXT, 0);
+        g_context = SDL_GL_CreateContext(g_window);
+    }
+    if (!g_context)
+        log("no OpenGL 3.3 (%s): the original resolution stays", SDL_GetError());
+    else
+        SDL_GL_MakeCurrent(g_window, nullptr);
+    if (before)
+        SDL_GL_MakeCurrent(window, before);
+    SDL_GL_ResetAttributes();
+    g_prepared = true;
+}
+
+static bool g_started, g_works;
+void gl_lost()
+{
+    g_started = true;
+    g_works = false;
+}
+
+bool gl_start()
+{
+    if (g_started)
+        return g_works;
+    if (!g_prepared)
+        return false;
+    g_started = true;
+    if (!g_context || !SDL_GL_MakeCurrent(g_window, g_context))
+        return false;
+    bool all = true;
+#define X(name) all &= (gl.name = (decltype(gl.name))SDL_GL_GetProcAddress("gl" #name)) != nullptr;
+    GL_OLD(X)
+#undef X
+#define X(upper, name) all &= (gl.name = (decltype(gl.name))SDL_GL_GetProcAddress("gl" #name)) != nullptr;
+    GL_NEW(X)
+#undef X
+    if (!all || !make_program()) {
+        log("OpenGL lacks something: the original resolution stays");
+        return false;
+    }
+    gl.GenFramebuffers(1, &g_pass);
+    gl.PixelStorei(GL_PACK_ALIGNMENT, 1);
+    gl.PixelStorei(GL_UNPACK_ALIGNMENT, 1);
+    log("drawing with OpenGL: %s%s", (const char *)gl.GetString(GL_RENDERER), g_shared ? ", shared with the window" : "");
+    return g_works = true;
+}
+
+void gl_scale(int n)
+{
+    for (Image &i : g_images)
+        drop(i);
+    g_images.clear();
+    if (g_copy)
+        gl.DeleteTextures(1, &g_copy);
+    g_copy = 0;
+    g_copy_w = g_copy_h = 0;
+    g_scale = n;
+}
+
+int gl_target(int w, int h, bool depth)
+{
+    Image i;
+    i.w = w;
+    i.h = h;
+    i.depth = depth;
+    i.target = true;
+    i.texture = new_texture(w * g_scale, h * g_scale, depth, nullptr);
+    i.frame = new_frame(i.texture, depth);
+    // Rows the game never draws are read by its last pass (row -1 is 511).
+    gl.Disable(GL_SCISSOR_TEST);
+    gl.ColorMask(1, 1, 1, 1);
+    gl.DepthMask(1);
+    gl.ClearColor(0, 0, 0, 0);
+    gl.Clear(depth ? GL_DEPTH_BUFFER_BIT : GL_COLOR_BUFFER_BIT);
+    return keep(i);
+}
+
+int gl_texture(int w, int h, const uint32_t *pixels)
+{
+    Image i;
+    i.w = w;
+    i.h = h;
+    i.texture = new_texture(w, h, false, pixels);
+    return keep(i);
+}
+
+void gl_free(int image) { drop(g_images[(size_t)image]); }
+
+void gl_load(int target, int w, int h, const void *pixels)
+{
+    const Image &t = g_images[(size_t)target];
+    Image small;
+    small.texture = new_texture(w, h, t.depth, pixels);
+    small.frame = new_frame(small.texture, t.depth);
+    gl.Disable(GL_SCISSOR_TEST);
+    gl.ColorMask(1, 1, 1, 1);
+    gl.DepthMask(1);
+    gl.BindFramebuffer(GL_READ_FRAMEBUFFER, small.frame);
+    gl.BindFramebuffer(GL_DRAW_FRAMEBUFFER, t.frame);
+    gl.BlitFramebuffer(0, 0, w, h, 0, 0, w * g_scale, h * g_scale, t.depth ? GL_DEPTH_BUFFER_BIT : GL_COLOR_BUFFER_BIT,
+                       t.depth || g_scale == 1 ? GL_NEAREST : GL_LINEAR);
+    drop(small);
+}
+
+void gl_store(int target, int w, int h, void *pixels)
+{
+    const Image &t = g_images[(size_t)target];
+    Image small;
+    small.texture = new_texture(w, h, t.depth, nullptr);
+    small.frame = new_frame(small.texture, t.depth);
+    gl.Disable(GL_SCISSOR_TEST);
+    gl.ColorMask(1, 1, 1, 1);
+    gl.DepthMask(1);
+    gl.BindFramebuffer(GL_READ_FRAMEBUFFER, t.frame);
+    gl.BindFramebuffer(GL_DRAW_FRAMEBUFFER, small.frame);
+    gl.BlitFramebuffer(0, 0, w * g_scale, h * g_scale, 0, 0, w, h, t.depth ? GL_DEPTH_BUFFER_BIT : GL_COLOR_BUFFER_BIT,
+                       t.depth || g_scale == 1 ? GL_NEAREST : GL_LINEAR);
+    gl.BindFramebuffer(GL_FRAMEBUFFER, small.frame);
+    gl.ReadPixels(0, 0, w, h, t.depth ? GL_DEPTH_COMPONENT : GL_RGBA, t.depth ? GL_FLOAT : GL_UNSIGNED_BYTE, pixels);
+    drop(small);
+}
+
+void gl_read(int target, int x, int y, int w, int h, uint32_t *pixels)
+{
+    gl.BindFramebuffer(GL_FRAMEBUFFER, g_images[(size_t)target].frame);
+    gl.ReadPixels(x, y, w, h, GL_RGBA, GL_UNSIGNED_BYTE, pixels);
+}
+
+unsigned gl_show(int target, int x, int y, int w, int h, int slot)
+{
+    if (!g_shared)
+        return 0;
+    Image &to = g_shown[slot];
+    if (to.w != w || to.h != h) {
+        drop(to);
+        to.w = w;
+        to.h = h;
+        to.texture = new_texture(w, h, false, nullptr);
+        to.frame = new_frame(to.texture, false);
+    }
+    gl.BindFramebuffer(GL_FRAMEBUFFER, to.frame);
+    gl.Disable(GL_SCISSOR_TEST);
+    gl.Disable(GL_BLEND);
+    gl.Disable(GL_DEPTH_TEST);
+    gl.ColorMask(1, 1, 1, 1);
+    gl.Viewport(0, 0, w, h);
+    gl.ActiveTexture(GL_TEXTURE0);
+    gl.BindTexture(GL_TEXTURE_2D, g_images[(size_t)target].texture);
+    gl.UseProgram(g_show);
+    gl.Uniform4i(g_from, x, y, 0, 0);
+    gl.Uniform1f(g_bright, g_enhance.bright);
+    gl.BindVertexArray(g_empty);
+    gl.DrawArrays(GL_TRIANGLES, 0, 3);
+    gl.Finish();                // the other context uses it as soon as this returns
+    return to.texture;
+}
+
+void gl_draw(const GlState &s, const std::vector<GlVertex> &v)
+{
+    if (v.empty() || !s.ztst || s.x0 > s.x1 || s.y0 > s.y1)
+        return;
+    const Image &target = g_images[(size_t)s.target];
+    const bool read = s.reads_picture(), own = s.texture == s.target;
+    if (read || own) {
+        const int w = target.w * g_scale, h = target.h * g_scale;
+        if (w > g_copy_w || h > g_copy_h) {
+            if (g_copy)
+                gl.DeleteTextures(1, &g_copy);
+            g_copy_w = SDL_max(w, g_copy_w);
+            g_copy_h = SDL_max(h, g_copy_h);
+            g_copy = new_texture(g_copy_w, g_copy_h, false, nullptr);
+        }
+        gl.BindFramebuffer(GL_FRAMEBUFFER, target.frame);
+        gl.ActiveTexture(GL_TEXTURE1);
+        gl.BindTexture(GL_TEXTURE_2D, g_copy);
+        gl.CopyTexSubImage2D(GL_TEXTURE_2D, 0, 0, 0, 0, 0, w, h);
+    }
+    gl.BindFramebuffer(GL_FRAMEBUFFER, g_pass);
+    gl.FramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, target.texture, 0);
+    gl.FramebufferTexture2D(GL_FRAMEBUFFER, GL_DEPTH_ATTACHMENT, GL_TEXTURE_2D,
+                            s.depth < 0 ? 0 : g_images[(size_t)s.depth].texture, 0);
+    if (s.texture >= 0) {
+        gl.ActiveTexture(GL_TEXTURE0);
+        gl.BindTexture(GL_TEXTURE_2D, own ? g_copy : g_images[(size_t)s.texture].texture);
+    }
+    gl.Viewport(0, 0, target.w * g_scale, target.h * g_scale);
+    gl.Enable(GL_SCISSOR_TEST);
+    gl.Scissor(s.x0 * g_scale, s.y0 * g_scale, (s.x1 - s.x0 + 1) * g_scale, (s.y1 - s.y0 + 1) * g_scale);
+    if (s.depth >= 0) {
+        gl.Enable(GL_DEPTH_TEST);
+        gl.DepthFunc(s.ztst == 1 ? GL_ALWAYS : s.ztst == 2 ? GL_GEQUAL : GL_GREATER);
+    } else {
+        gl.Disable(GL_DEPTH_TEST);
+    }
+    const int mode = read ? 2 : s.abe ? 1 : 0;
+    if (mode == 1) {
+        gl.Enable(GL_BLEND);
+        gl.BlendEquationSeparate(GL_FUNC_ADD, GL_FUNC_ADD);
+        gl.BlendFuncSeparate(GL_ONE, GL_SRC1_COLOR, GL_ONE, GL_ZERO);
+    } else {
+        gl.Disable(GL_BLEND);
+    }
+    const auto c8 = [&](int at) { return (GLint)(s.fogcol >> at & 255); };
+    gl.UseProgram(g_program);
+    gl.Uniform4i(g_tex, s.texture >= 0, s.tfx, s.tcc, s.fst);
+    gl.Uniform4i(g_size, 1 << s.tw, 1 << s.th, s.wms, s.wmt);
+    gl.Uniform4i(g_region, s.minu, s.maxu, s.minv, s.maxv);
+    gl.Uniform4i(g_filter, s.mag_linear, s.min_linear, s.lcm, s.texture_scaled ? g_scale : 1);
+    gl.Uniform2f(g_lod, s.k, s.l);
+    gl.Uniform4i(g_alpha, s.alpha24, s.aem, s.fba, s.dest24);
+    gl.Uniform4i(g_fog, c8(0), c8(8), c8(16), s.fge);
+    gl.Uniform4i(g_blend, s.abe ? s.a : -1, s.b, s.c, s.d);
+    gl.Uniform4i(g_mode, mode, s.fix, s.pabe, s.date ? s.datm : -1);
+    gl.Uniform1f(g_zmax, s.zmax);
+    static const PFNGLUNIFORM4FPROC view = (PFNGLUNIFORM4FPROC)SDL_GL_GetProcAddress("glUniform4f");
+    view(g_view, (float)target.w, (float)target.h, (float)g_scale, 0);
+    gl.BindVertexArray(g_array);
+    gl.BindBuffer(GL_ARRAY_BUFFER, g_buffer);
+    gl.BufferData(GL_ARRAY_BUFFER, (GLsizeiptr)(v.size() * sizeof(GlVertex)), v.data(), GL_STREAM_DRAW);
+    // What passes the alpha test; then what fails it, with less to write.
+    for (int other = 0; other < 2; other++) {
+        bool rgb = true, a = s.write_a, z = s.zwrite;
+        if (other) {
+            if (s.atst == 1 || s.afail == 0)
+                break;
+            if (s.afail == 1) z = false;
+            if (s.afail == 2) rgb = a = false;
+            if (s.afail == 3) a = z = false;
+        } else if (s.atst == 0) {
+            continue;
+        }
+        gl.Uniform4i(g_test, s.atst, s.aref, other, 0);
+        gl.ColorMask(rgb && s.write_rgb[0], rgb && s.write_rgb[1], rgb && s.write_rgb[2], a);
+        gl.DepthMask(z);
+        gl.DrawArrays(GL_TRIANGLES, 0, (GLsizei)v.size());
+    }
+}
+
+}  // namespace ror

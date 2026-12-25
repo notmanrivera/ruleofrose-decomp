@@ -191,6 +191,7 @@ folder, which the game reads by itself (not with `--headless`).
 | `camera` | 1 | 0 | the right stick or the mouse takes the camera and turns it around her; L2, R2 or C gives it back to the game |
 | `music`, `voices`, `effects` | 1 | 1 | loudness of each, 0 to 2 (films keep theirs) |
 | `grain` | 1 | 1 | the film grain over the picture, 0 to 1 |
+| `resolution` | 2 | 1 | the picture drawn by the graphics card (OpenGL 3.3) so many times larger each way, 2 to 4; 1 is the original, drawn by the processor |
 | `bright` | 1 | 1 | the picture brighter, up to 2, the dark parts most |
 | `find` | 1 | 0 | Brown leaves prints while he searches; a line says which room the trail goes on to, or why he gives up; he tries again when he is only stuck, and always comes when called |
 | `marks` | 1 | 0 | the map marks the doors she knows of: open, locked, with their key in her hands, not tried in this chapter; the one nearest the middle says it in words |
@@ -251,7 +252,7 @@ returns; the game sees the transfer as finished. The rest is a chain of threads
 VU1 programs of the ELF (`vu.cpp`), one for the GIF (`gif.cpp`) and the GS with
 its 4 MB of memory, swizzling included (`gs.cpp`), and up to eight that draw
 pixels. At each vsync `video.cpp` asks for the buffer that the game chose and
-shows the one of the vsync before; `--screenshots` waits for the picture of its
+shows the last one that is ready, usually of the vsync before; `--screenshots` waits for the picture of its
 own vsync. With `--gs-trace` all but the pixels happens in the game's thread.
 
 Movies: `src/sdk/libmpeg.cpp` hands the packets to the game's callbacks as
@@ -311,7 +312,8 @@ not seen there.
 
 - No reverb, and the sound effects are new: volumes were not compared with
   the console yet.
-- Drawing is done by the processor (several threads, four pixels at a time).
+- Drawing is done by the processor (several threads, four pixels at a time),
+  or with `--improve resolution=2` by the graphics card (`gsgl.cpp`).
 - `rxfile` reads finish at once.
 - Without `--elf` all game data is zero.
 - `T0_COUNT` and the other timers do not count.

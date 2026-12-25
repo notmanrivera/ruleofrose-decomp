@@ -3,9 +3,13 @@
 // Primitives are queued and drawn by several threads, each with its own rows
 // (see "the queue"); the order in which a pixel is drawn never changes.
 #include "gs.h"
+#include "enhance.h"
+#include "gsgl.h"
+#include "runtime.h"
 
 #include <math.h>
 #include <smmintrin.h>
+#include <stdlib.h>
 #include <string.h>
 
 #include <algorithm>
@@ -241,6 +245,9 @@ static bool overlap(Range a, Range b) { return a.lo < b.hi && b.lo < a.hi; }
 static Range picture_range(int psm, uint32_t bp, uint32_t bw, uint32_t h);
 static void sync();                 // draws all that waits
 static void sync_for_read(Range r);
+static void hw_read(Range r);       // see "the graphics card"
+static void hw_write(Range r);
+static bool g_hw_reset;             // gs_reset asks for it
 static void sync_for_write(Range r);
 // The palette load that waits (load_clut).
 static struct {
@@ -252,6 +259,7 @@ static struct {
 void gs_reset()
 {
     sync();
+    g_hw_reset = true;
     g_clut_load.waits = false;
     build_tables();
     memset(&g, 0, sizeof g);
@@ -322,6 +330,7 @@ static void flush_clut()
     const int cpsm = field(tex0, 51, 4), n = bits_of(field(tex0, 20, 6)) == 8 ? 256 : 16;
     const uint32_t csa = field(tex0, 56, 5) * 16;
     sync_for_read(g_clut_load.from);
+    hw_read(g_clut_load.from);
     g_clut_changed = true;
     for (int i = 0; i < n; i++) {
         uint32_t c;
@@ -1298,7 +1307,12 @@ static void sync()
 }
 
 void gs_settle() { sync(); }
-void gs_restart_threads() { g_workers = nullptr; }
+static void hw_lost();
+void gs_restart_threads()
+{
+    g_workers = nullptr;
+    hw_lost();
+}
 
 static bool touches(const std::vector<Target> &v, Range r)
 {
@@ -1342,10 +1356,475 @@ static bool clashes(const std::vector<Target> &v, const Target &t)
 
 std::atomic<bool> g_skip_drawing{false};
 
+// ------------------------------------------------------------ the graphics card
+// With `--improve resolution=N` the primitives go to gsgl.cpp instead of the
+// queue. A frame or depth buffer is then an image of the card, N times as
+// large; GS memory still holds everything else. Each target knows which of
+// the two is newer: what reads its place in memory first brings it back, and
+// what writes there makes the next draw take it from memory again.
+
+struct Hw {
+    bool depth;
+    int psm;
+    uint32_t bp, bw;
+    int rows;               // in use, from the top
+    Range r;                // of those rows
+    int image, height;
+    bool dirty, stale;      // newer than memory; older than it
+};
+struct HwTexture {
+    uint64_t key;
+    int image;
+    unsigned used;
+};
+static int g_hw_scale;                      // 0: the processor draws
+static std::vector<Hw> g_hw;
+static std::vector<HwTexture> g_hw_textures;
+static std::vector<GlVertex> g_hw_batch;
+static GlState g_hw_state;
+static Draw g_hw_draw;
+static bool g_hw_soft;                      // this one the processor draws
+static Hw *g_hw_frame, *g_hw_depth;
+static uint32_t g_hw_palette[256];
+static unsigned g_hw_pictures;
+static uint32_t g_hw_stamp[16384], g_hw_time;       // when each block of memory last changed
+
+static float hw_zmax(int psm) { return is16(psm) ? 65535.0f : psm == PSMZ32 ? 4294967040.0f : 16777215.0f; }
+
+static void hw_flush()
+{
+    if (g_hw_batch.empty())
+        return;
+    gl_draw(g_hw_state, g_hw_batch);
+    g_hw_batch.clear();
+}
+static void hw_changed(Range r)
+{
+    g_hw_time++;
+    for (uint32_t b = r.lo; b < r.hi && b < 16384; b++)
+        g_hw_stamp[b] = g_hw_time;
+}
+// A target's picture back in GS memory.
+static void hw_store(Hw &t)
+{
+    hw_flush();
+    t.dirty = false;
+    static std::vector<uint32_t> pixels;
+    const int w = (int)t.bw * 64;
+    pixels.resize((size_t)w * t.rows);
+    gl_store(t.image, w, t.rows, pixels.data());
+    const float zmax = hw_zmax(t.psm);
+    for (int y = 0; y < t.rows; y++)
+        for (int x = 0; x < w; x++) {
+            uint32_t v = pixels[(size_t)y * w + x];
+            if (t.depth) {
+                float z;
+                memcpy(&z, &v, 4);
+                v = (uint32_t)std::min((double)z * ((double)zmax + 1), (double)zmax);
+            }
+            poke(t.psm, t.bp, t.bw, (uint32_t)x, (uint32_t)y, v);
+        }
+    hw_changed(t.r);
+}
+static void hw_load(Hw &t)
+{
+    hw_flush();
+    t.stale = false;
+    static std::vector<uint32_t> pixels;
+    const int w = (int)t.bw * 64;
+    pixels.resize((size_t)w * t.rows);
+    const float zmax = hw_zmax(t.psm);
+    for (int y = 0; y < t.rows; y++)
+        for (int x = 0; x < w; x++) {
+            uint32_t v = peek(t.psm, t.bp, t.bw, (uint32_t)x, (uint32_t)y);
+            if (t.depth) {
+                const float z = (float)v / (zmax + 1);
+                memcpy(&v, &z, 4);
+            }
+            pixels[(size_t)y * w + x] = v;
+        }
+    gl_load(t.image, w, t.rows, pixels.data());
+}
+// Before anything else reads, or writes, `r` in memory.
+static void hw_read(Range r)
+{
+    for (Hw &t : g_hw)
+        if (t.dirty && overlap(t.r, r)) {
+            hw_store(t);
+            g_state_changed = true;
+        }
+}
+static void hw_write(Range r)
+{
+    hw_read(r);
+    for (Hw &t : g_hw)
+        if (overlap(t.r, r)) {
+            hw_flush();
+            t.stale = true;
+            g_state_changed = true;
+        }
+    hw_changed(r);
+}
+
+// The target a draw writes, with its first `rows` rows up to date.
+static Hw *hw_target(bool depth, int psm, uint32_t bp, uint32_t bw, int rows)
+{
+    if (!depth)
+        psm = PSMCT32;
+    Hw *t = nullptr;
+    for (Hw &o : g_hw)
+        if (o.depth == depth && o.psm == psm && o.bp == bp && o.bw == bw)
+            t = &o;
+    if (!t) {
+        g_hw.reserve(64);               // the pointers to them stay
+        if (g_hw.size() == 64)
+            return nullptr;
+        g_hw.push_back(Hw{depth, psm, bp, bw, 0, {0, 0}, -1, 0, false, true});
+        t = &g_hw.back();
+    }
+    if (rows > t->rows) {
+        if (t->dirty)
+            hw_store(*t);
+        hw_flush();
+        if (rows > t->height) {
+            if (t->image >= 0)
+                gl_free(t->image);
+            t->height = std::max(rows, 512);
+            t->image = gl_target((int)bw * 64, t->height, depth);
+        }
+        t->rows = rows;
+        t->r = picture_range(psm, bp, bw, (uint32_t)rows);
+        t->stale = true;
+    }
+    for (Hw &o : g_hw) {
+        // Two depth buffers in one place (the shadows' and the picture's) are
+        // kept apart: the game clears each before it uses it.
+        if (&o == t || (o.depth && depth) || !overlap(o.r, t->r))
+            continue;
+        if (o.dirty) {
+            hw_store(o);
+            t->stale = true;
+        }
+        o.stale = true;
+    }
+    if (t->stale)
+        hw_load(*t);
+    return t;
+}
+
+static uint64_t hash(uint64_t h, const void *data, size_t bytes)
+{
+    const uint32_t *p = (const uint32_t *)data;
+    uint32_t a = (uint32_t)h, b = (uint32_t)(h >> 32);
+    for (size_t k = 0; k + 8 <= bytes; k += 8, p += 2) {
+        a = (a ^ p[0]) * 0x9E3779B1u;
+        a ^= a >> 15;
+        b = (b ^ p[1]) * 0x85EBCA77u + a;
+        b ^= b >> 13;
+    }
+    return (uint64_t)b << 32 | a;
+}
+// What memory holds in `r`, as a number. Kept until some of it changes.
+static uint64_t hw_content(Range r)
+{
+    struct Seen { Range r; uint32_t stamp; uint64_t h; };
+    static std::vector<Seen> seen(1024);
+    uint32_t stamp = 0;
+    for (uint32_t b = r.lo; b < r.hi; b++)
+        stamp = std::max(stamp, g_hw_stamp[b]);
+    Seen &s = seen[(r.lo * 7 + r.hi) & 1023];
+    if (s.r.lo != r.lo || s.r.hi != r.hi || s.stamp != stamp || !s.h)
+        s = Seen{r, stamp, hash(0x5162534435463748ull, g_mem + r.lo * 64, (r.hi - r.lo) * 256) | 1};
+    return s.h;
+}
+
+// The card's copy of a texture in memory.
+static int hw_texture(Texture &t)
+{
+    const int w = 1 << t.tw, h = 1 << t.th;
+    const bool indexed = (t.psm & 7) >= 3;
+    const Range r = picture_range(t.psm, t.bp[0], t.bw[0], (uint32_t)h);
+    hw_read(r);
+    uint64_t key = hw_content(r);
+    const uint32_t what[] = {(uint32_t)t.psm | (uint32_t)t.tw << 8 | (uint32_t)t.th << 16, t.bw[0], t.ta0 | t.ta1 << 8 | (uint32_t)t.aem << 16, t.bp[0]};
+    key = hash(key, what, sizeof what);
+    if (indexed) {
+        expand_palette(t, g_hw_palette);
+        t.palette = g_hw_palette;
+        key = hash(key, g_hw_palette, bits_of(t.psm) == 4 ? 64 : 1024);
+    }
+    for (HwTexture &x : g_hw_textures)
+        if (x.key == key) {
+            x.used = g_hw_pictures;
+            return x.image;
+        }
+    static std::vector<uint32_t> pixels;
+    pixels.resize((size_t)w * h);
+    for (int y = 0; y < h; y++)
+        for (int x = 0; x < w; x++)
+            pixels[(size_t)y * w + x] = texel(t, 0, x, y);
+    g_hw_textures.push_back(HwTexture{key, gl_texture(w, h, pixels.data()), g_hw_pictures});
+    return g_hw_textures.back().image;
+}
+
+static void hw_forget()
+{
+    g_hw.clear();
+    g_hw_textures.clear();
+    g_hw_batch.clear();
+    g_hw_frame = g_hw_depth = nullptr;
+    g_state_changed = true;
+}
+
+static uint64_t draw_rows(const Queue &q, Rows rows);
+
+static void hw_begin()
+{
+    hw_flush();
+    g_state_changed = false;
+    Draw &d = g_hw_draw;
+    d = Draw{};
+    setup(d);
+    choose_fast(d);
+    const int rows = d.y1 + 1;
+    const bool uses_z = d.zwrite || d.ztst >= 2, indexed = d.tme && (d.tex.psm & 7) >= 3;
+    if (!d.fbw)
+        return;
+    if (indexed)
+        flush_clut();
+    // 16-bit pictures, masks of parts of a colour and wrapping colours: rare.
+    bool parts = false;
+    for (int k = 0; k < 32; k += 8) {
+        const uint32_t m = d.fbmsk >> k & 255;
+        parts |= m != 0 && m != 255;
+    }
+    g_hw_soft = is16(d.fpsm) || parts || (d.abe && !d.clamp) || (d.tme && d.tex.levels)
+        || (uses_z && overlap(picture_range(d.fpsm, d.fbp, d.fbw, (uint32_t)rows), picture_range(d.zpsm, d.zbp, d.fbw, (uint32_t)rows)));
+    if (!g_hw_soft) {
+        g_hw_frame = hw_target(false, d.fpsm, d.fbp, d.fbw, rows);
+        g_hw_depth = uses_z ? hw_target(true, d.zpsm, d.zbp, d.fbw, rows) : nullptr;
+        g_hw_soft = !g_hw_frame || (uses_z && !g_hw_depth);
+    }
+    if (g_hw_soft) {
+        static bool told;
+        if (!told)
+            log("drawing: some of the picture is left to the processor (psm %X mask %X mips %d)", d.fpsm, d.fbmsk, d.tme ? d.tex.levels : 0);
+        told = true;
+        if (indexed) {
+            expand_palette(d.tex, g_hw_palette);
+            d.tex.palette = g_hw_palette;
+        }
+        return;
+    }
+    GlState s;
+    s.target = g_hw_frame->image;
+    s.depth = g_hw_depth ? g_hw_depth->image : -1;
+    s.x0 = d.x0; s.y0 = d.y0; s.x1 = d.x1; s.y1 = d.y1;
+    s.ztst = d.ztst;
+    s.zwrite = d.zwrite;
+    s.zmax = hw_zmax(d.zpsm);
+    for (int k = 0; k < 3; k++)
+        s.write_rgb[k] = !(d.fbmsk >> 8 * k & 255);
+    s.write_a = !(d.fbmsk >> 24) && (d.fpsm & 0xF) != 1;
+    s.dest24 = (d.fpsm & 0xF) == 1;
+    s.fge = d.fge;
+    s.fogcol = d.fogcol;
+    s.atst = d.ate ? d.atst : 1;
+    s.aref = (int)d.aref;
+    s.afail = d.afail;
+    s.abe = d.abe;
+    s.a = d.a; s.b = d.b; s.c = d.c; s.d = d.d; s.fix = (int)d.fix;
+    s.pabe = d.pabe;
+    s.fba = d.fba;
+    s.date = d.date && (d.fpsm & 0xF) != 1;
+    s.datm = d.datm;
+    if (d.tme) {
+        Texture &t = d.tex;
+        s.tfx = d.tfx;
+        s.tcc = d.tcc;
+        s.fst = d.fst;
+        s.tw = t.tw; s.th = t.th; s.wms = t.wms; s.wmt = t.wmt;
+        s.minu = t.minu; s.maxu = t.maxu; s.minv = t.minv; s.maxv = t.maxv;
+        s.mag_linear = t.mag_linear; s.min_linear = t.min_linear; s.lcm = t.lcm;
+        s.k = t.k;
+        s.l = (float)(1 << t.l);
+        for (const Hw &o : g_hw)
+            if (!o.depth && !o.stale && o.bp == t.bp[0] && o.bw == t.bw[0] && (t.psm == PSMCT32 || t.psm == PSMCT24)) {
+                s.texture = o.image;
+                s.texture_scaled = true;
+                if (t.psm == PSMCT24) {
+                    s.alpha24 = (int)t.ta0;
+                    s.aem = t.aem;
+                }
+            }
+        if (s.texture < 0)
+            s.texture = hw_texture(t);
+        g_state_changed = false;        // hw_texture may bring a target back
+    }
+    g_hw_state = s;
+}
+
+static void hw_enqueue(int type, const Vertex *v, int n)
+{
+    if (g_state_changed)
+        hw_begin();
+    const Draw &d = g_hw_draw;
+    if (!d.fbw)
+        return;
+    if (g_hw_soft) {
+        static Queue one;
+        one.clear();
+        one.draws.push_back(d);
+        Primitive p;
+        p.draw = 0;
+        p.type = type;
+        p.top = d.y0;
+        p.bottom = d.y1;
+        for (int k = 0; k < 3; k++)
+            p.v[k] = v[std::min(k, n - 1)];
+        one.prims.push_back(p);
+        const Range frame = picture_range(d.fpsm, d.fbp, d.fbw, (uint32_t)d.y1 + 1), depth = picture_range(d.zpsm, d.zbp, d.fbw, (uint32_t)d.y1 + 1);
+        if (d.tme)
+            for (int k = 0; k <= d.tex.levels; k++)
+                hw_read(picture_range(d.tex.psm, d.tex.bp[k], d.tex.bw[k], (uint32_t)std::max(1, (1 << d.tex.th) >> k)));
+        hw_write(frame);
+        if (d.zwrite || d.ztst >= 2)
+            hw_write(depth);
+        g_state_changed = false;
+        draw_rows(one, Rows{0, 1});
+        return;
+    }
+    g_hw_frame->dirty = true;
+    if (g_hw_depth && d.zwrite)
+        g_hw_depth->dirty = true;
+    const auto add = [&](float x, float y, float z, float s, float t, float q, const Vertex &c) {
+        g_hw_batch.push_back(GlVertex{x, y, z, s, t, q, {c.c[0], c.c[1], c.c[2], c.c[3]}, c.fog});
+    };
+    const auto corner = [&](const Vertex &p, const Vertex &c) {
+        g_hw_batch.push_back(GlVertex{p.x, p.y, (float)p.z, p.s, p.t, p.q, {c.c[0], c.c[1], c.c[2], c.c[3]}, p.fog});
+    };
+    switch (type) {
+    case 0: case 1: case 2: {
+        // As the processor does them: a run of pixels.
+        const float dx = n > 1 ? v[1].x - v[0].x : 0, dy = n > 1 ? v[1].y - v[0].y : 0;
+        const int steps = n > 1 ? std::max(1, std::min(4096, (int)ceilf(std::max(fabsf(dx), fabsf(dy))))) : 1;
+        const Vertex &a = v[0], &b = v[n > 1 ? 1 : 0];
+        for (int i = 0; i < steps; i++) {
+            const float f = (float)i / (float)steps;
+            Vertex p = b;
+            p.x = floorf(a.x + dx * f + 0.5f);
+            p.y = floorf(a.y + dy * f + 0.5f);
+            if (p.x < d.x0 || p.x > d.x1 || p.y < d.y0 || p.y > d.y1)
+                continue;
+            for (int k = 0; k < 4 && d.iip; k++)
+                p.c[k] = a.c[k] + (b.c[k] - a.c[k]) * f;
+            const float z = (float)(a.z + (b.z - a.z) * f), s = a.s + (b.s - a.s) * f, t = a.t + (b.t - a.t) * f, q = a.q + (b.q - a.q) * f;
+            p.fog = a.fog + (b.fog - a.fog) * f;
+            static const float at[6][2] = {{0, 0}, {1, 0}, {0, 1}, {1, 0}, {1, 1}, {0, 1}};
+            for (const float *k : at)
+                add(p.x + k[0], p.y + k[1], z, s, t, q, p);
+        }
+        break;
+    }
+    case 6: {
+        const Vertex &a = v[0], &b = v[1];
+        const float q = d.fst ? 1.0f : b.q, z = (float)b.z;
+        if (a.x == b.x || a.y == b.y)
+            break;
+        add(a.x, a.y, z, a.s, a.t, q, b);
+        add(b.x, a.y, z, b.s, a.t, q, b);
+        add(a.x, b.y, z, a.s, b.t, q, b);
+        add(b.x, a.y, z, b.s, a.t, q, b);
+        add(b.x, b.y, z, b.s, b.t, q, b);
+        add(a.x, b.y, z, a.s, b.t, q, b);
+        break;
+    }
+    default:
+        for (int k = 0; k < 3; k++)
+            corner(v[k], d.iip ? v[k] : v[2]);
+    }
+    if (g_hw_state.texture == g_hw_state.target || g_hw_state.reads_picture() || g_hw_batch.size() > 60000)
+        hw_flush();
+}
+
+// The picture on the screen, `out.width` by `out.height` of it.
+static bool hw_picture(GsPicture &out, int psm, uint32_t bp, uint32_t bw, uint32_t x, uint32_t y)
+{
+    for (Hw &t : g_hw) {
+        if (t.depth || t.bp != bp || t.bw != bw || is16(psm) || x + out.width > t.bw * 64 || y + out.height > (uint32_t)t.height)
+            continue;
+        if (t.stale || (int)y + out.height > t.rows)
+            return false;               // a film: memory has it
+        hw_flush();
+        const int n = g_hw_scale;
+        out.width *= n;
+        out.height *= n;
+        if (out.slot >= 0 && (out.card = gl_show(t.image, (int)x * n, (int)y * n, out.width, out.height, out.slot)) != 0)
+            return true;
+        out.pixels.resize((size_t)out.width * out.height);
+        gl_read(t.image, (int)x * n, (int)y * n, out.width, out.height, out.pixels.data());
+        for (uint32_t &p : out.pixels)
+            p |= 0xFF000000;
+        return true;
+    }
+    return false;
+}
+
+// In the copy after a fork the card is out of reach: the processor goes on.
+static void hw_lost()
+{
+    gl_lost();
+    if (g_hw_scale)
+        hw_forget();
+    g_hw_scale = 0;
+}
+
+// Between two pictures: the option may have changed, unused textures go.
+static void hw_turn()
+{
+    static const bool test = getenv("ROR_GS_CARD") != nullptr;      // at the original size too
+    int want = std::max(1, std::min(8, (int)g_enhance.resolution));
+    if (want == 1 && !test)
+        want = 0;
+    if (g_hw_reset) {
+        g_hw_reset = false;
+        if (g_hw_scale) {
+            hw_forget();
+            gl_scale(g_hw_scale);
+        }
+    }
+    if (want != g_hw_scale && (!want || gl_start())) {
+        sync();
+        hw_read(Range{0, 16384});
+        hw_forget();
+        if (want || g_hw_scale)
+            gl_scale(want ? want : 1);
+        g_hw_scale = want;
+        g_clut_changed = true;
+        log("drawing %d times the original resolution", want ? want : 1);
+    }
+    if (++g_hw_pictures % 64 == 0) {
+        hw_flush();
+        for (size_t k = 0; k < g_hw_textures.size();)
+            if (g_hw_pictures - g_hw_textures[k].used > 300) {
+                gl_free(g_hw_textures[k].image);
+                g_hw_textures[k] = g_hw_textures.back();
+                g_hw_textures.pop_back();
+                g_state_changed = true;
+            } else {
+                k++;
+            }
+    }
+}
+
 static void enqueue(int type, const Vertex *v, int n)
 {
     if (g_skip_drawing)
         return;
+    if (g_hw_scale) {
+        hw_enqueue(type, v, n);
+        return;
+    }
     static bool alone;                      // the draw reads what it writes
     static bool mixed;                      // its colours and its depths share memory
     static Target targets[2];
@@ -1592,6 +2071,7 @@ void gs_image(const uint64_t *data, uint32_t count)
                                        std::min(2048u, field(g.trxpos, 48, 11) + field(g.trxreg, 32, 12)));
         flush_clut(to);
         sync_for_write(to);
+        hw_write(to);
     }
     const int bits = bits_of(field(g.bitbltbuf, 56, 6));
     if (bits == 24) {       // the only one that crosses words
@@ -1625,6 +2105,8 @@ static void local_copy()
     sync();
     const uint32_t w = field(g.trxreg, 0, 12), h = field(g.trxreg, 32, 12), dir = field(g.trxpos, 59, 2);
     const int from = field(g.bitbltbuf, 24, 6), to = field(g.bitbltbuf, 56, 6);
+    hw_read(picture_range(from, field(g.bitbltbuf, 0, 14), field(g.bitbltbuf, 16, 6), std::min(2048u, field(g.trxpos, 16, 11) + h)));
+    hw_write(picture_range(to, field(g.bitbltbuf, 32, 14), field(g.bitbltbuf, 48, 6), std::min(2048u, field(g.trxpos, 48, 11) + h)));
     for (uint32_t j = 0; j < h; j++) {
         const uint32_t y = dir & 1 ? h - 1 - j : j;
         for (uint32_t i = 0; i < w; i++) {
@@ -1642,6 +2124,7 @@ void gs_read_image(void *out, uint32_t size)
     sync();
     const uint32_t w = field(g.trxreg, 0, 12), h = field(g.trxreg, 32, 12);
     const int psm = field(g.bitbltbuf, 24, 6), bytes = bits_of(psm) / 8;
+    hw_read(picture_range(psm, field(g.bitbltbuf, 0, 14), field(g.bitbltbuf, 16, 6), std::min(2048u, field(g.trxpos, 16, 11) + h)));
     uint8_t *p = (uint8_t *)out, *end = p + size;
     for (uint32_t y = 0; y < h; y++)
         for (uint32_t x = 0; x < w && bytes && p + bytes <= end; x++, p += bytes) {
@@ -1719,6 +2202,7 @@ void gs_write(int reg, uint64_t v)
 void gs_picture(GsPicture &out)
 {
     const uint64_t dispfb = out.dispfb, display = out.display, smode2 = out.smode2;
+    out.card = 0;
     sync();
     const uint32_t bp = field(dispfb, 0, 9) * 32, bw = field(dispfb, 9, 6), dbx = field(dispfb, 32, 11), dby = field(dispfb, 43, 11);
     const int psm = field(dispfb, 15, 5);
@@ -1728,12 +2212,18 @@ void gs_picture(GsPicture &out)
         out.height /= 2;
     out.width = std::min(out.width, 1024);
     out.height = std::min(out.height, 1024);
+    if (g_hw_scale && hw_picture(out, psm, bp, bw, dbx, dby)) {
+        hw_turn();
+        return;
+    }
+    hw_read(picture_range(psm, bp, bw, std::min(2048u, dby + (uint32_t)out.height)));
     out.pixels.resize((size_t)out.width * out.height);
     for (int y = 0; y < out.height; y++)
         for (int x = 0; x < out.width; x++) {
             uint32_t v = peek(psm, bp, bw, (dbx + x) & 2047, (dby + y) & 2047);
             out.pixels[(size_t)y * out.width + x] = (is16(psm) ? from16(v) : v) | 0xFF000000;
         }
+    hw_turn();
 }
 
 }  // namespace ror

@@ -8,6 +8,7 @@
 struct RorEnhance {
     float music, voices, effects;   // loudness of each, 1 = the game's
     float grain;        // of the film grain over the picture, 1 = the game's
+    float resolution;   // times the original picture each way, 1 = the game's
     float bright;       // of the picture, 1 = the game's
     float getup;        // speed of the rest of a fall, 1 = the game's
     float mercy;        // frames (30 a second) without damage once she is up again

@@ -132,6 +132,7 @@ add_library(ror_runtime OBJECT
     src/host/input.cpp
     src/host/gif.cpp
     src/host/gs.cpp
+    src/host/gsgl.cpp
     src/host/stage.cpp
     src/host/guest_memory.cpp
     src/host/keep.cpp

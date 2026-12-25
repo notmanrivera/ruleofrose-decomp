@@ -182,14 +182,20 @@ void gif_send(const void *data, uint32_t qwords)
 
 void gfx_read_image(void *out, uint32_t size)
 {
+    // On the GS's thread, whose the graphics card is.
     wait_all();
-    gs_read_image(out, size);
+    Job job = g_gs_stage.take();
+    void *what[] = {out, &size};
+    job.arg = what;
+    job.run = [](Job &j) { gs_read_image(((void **)j.arg)[0], *(uint32_t *)((void **)j.arg)[1]); };
+    g_gs_stage.post(std::move(job));
+    g_gs_stage.wait();
 }
 
 void gfx_picture(GsPicture &out)
 {
-    wait_all();
-    gs_picture(out);
+    gfx_picture_later(out);
+    gfx_picture_wait(out);
 }
 
 static std::mutex g_picture_lock;
@@ -215,6 +221,12 @@ void gfx_picture_later(GsPicture &out)
         g_gs_stage.post(std::move(then));
     };
     g_vif_stage.post(std::move(job));
+}
+
+bool gfx_picture_ready(GsPicture &p)
+{
+    std::lock_guard<std::mutex> hold(g_picture_lock);
+    return p.ready;
 }
 
 void gfx_picture_wait(GsPicture &p)

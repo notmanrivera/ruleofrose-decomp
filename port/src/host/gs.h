@@ -25,6 +25,10 @@ struct GsPicture {
     bool ready = true;                              // gfx_picture_later's
     int width = 0, height = 0;
     std::vector<uint32_t> pixels;
+    // With the graphics card drawing: which of the four images shared with the
+    // window to use (-1: `pixels` in any case), and the one used (0: none).
+    int slot = -1;
+    unsigned card = 0;
 };
 void gs_picture(GsPicture &p);
 void gs_settle();                                       // draws all that waits

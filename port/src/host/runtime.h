@@ -170,6 +170,7 @@ void gfx_read_image(void *out, uint32_t size);          // gs_read_image
 void gfx_picture(GsPicture &p);                         // gs_picture
 void gfx_picture_later(GsPicture &p);                   // the same, without waiting for it
 void gfx_picture_wait(GsPicture &p);
+bool gfx_picture_ready(GsPicture &p);
 // Around a fork (keep.cpp): all is drawn before it, and the copy starts the
 // threads it needs again.
 void gfx_settle();
