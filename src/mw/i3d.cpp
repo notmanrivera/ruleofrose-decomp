@@ -2972,7 +2972,109 @@ void func_0021CFB0(unsigned long long thePacket[2], unsigned char theMode)
 INCLUDE_ASM("asm/nonmatchings/mw/i3d", func_0021CFB0);
 #endif
 
+// NON_MATCHING: 157/194 differ, 5 relocs differ, 135 edits
+#ifdef NON_MATCHING
+extern void func_0021CFB0(unsigned long long *, unsigned char);
+extern void func_002372F0(I3dMatrix, const I3dMatrix);
+extern void func_0021D310(unsigned int [][4], const unsigned char *, unsigned int);
+extern const unsigned short D_003026D0[];
+extern const u_long128 D_00302970[2][4];
+void *func_0021CFE8(void *thePacket, const I3dMatrix *theMatrix, int theCount,
+                    unsigned char theMode, const u_long128 *theColors,
+                    const u_long128 *theNormals, const u_long128 *thePositions,
+                    const unsigned char *theFlags)
+{
+    unsigned long long *q = (unsigned long long *)thePacket;
+    u_long128 *qw = (u_long128 *)thePacket;
+    unsigned long long count64;
+    int vifCount;
+    unsigned long long *ptr1B0;
+    unsigned long long *ptr300;
+    unsigned long long *ptr450;
+    unsigned long long *ptr4B0;
+
+    func_0021CFB0(q, theMode);
+    count64 = (unsigned int)theCount;
+    q[2] = 0x10000004ULL;
+    q[3] = ((unsigned long long)0x36024003 << 33) | count64;
+    if (theMatrix != 0) {
+        func_002372F0((I3dVector *)(qw + 2), *theMatrix);
+    }
+
+    ptr1B0 = (unsigned long long *)(qw + 0x1B);
+    vifCount = theCount << 16;
+    q[0x0C] = ((unsigned long long)(__PTRDIFF_TYPE__)ptr1B0 << 32) | 0x20000000ULL |
+              ((unsigned long long)(theCount + 1) & 0xFFFF);
+    q[0x0D] = (unsigned long long)(vifCount | 0x6C0001DC) << 32;
+    if (thePositions != 0) {
+        int i = theCount - 1;
+
+        do {
+            qw[7 + i] = thePositions[i];
+            --i;
+        } while (i >= 0);
+    }
+
+    ptr300 = (unsigned long long *)(qw + 0x30);
+    if (theMode != 0) {
+        q[0x36] = ((unsigned long long)(__PTRDIFF_TYPE__)ptr300 << 32) | 0x20000000ULL |
+                  (count64 & 0xFFFF);
+        ptr1B0[1] = ((unsigned long long)(vifCount | 0x6C008028) << 32) | 0x14000001ULL;
+        if (theColors != 0) {
+            int i = theCount - 1;
+
+            do {
+                qw[0x1C + i] = theColors[i];
+                --i;
+            } while (i >= 0);
+        }
+    } else {
+        q[0x36] = ((unsigned long long)(__PTRDIFF_TYPE__)ptr300 << 32) | 0x20000000ULL;
+        ptr1B0[1] = 0x14000001ULL;
+    }
+
+    ptr450 = (unsigned long long *)(qw + 0x45);
+    q[0x60] = ((unsigned long long)(__PTRDIFF_TYPE__)ptr450 << 32) | 0x20000000ULL |
+              (count64 & 0xFFFF);
+    ptr300[1] = (unsigned long long)(vifCount | 0x6C00803C) << 32;
+    if (theNormals != 0) {
+        int i = theCount - 1;
+
+        do {
+            qw[0x31 + i] = theNormals[i];
+            --i;
+        } while (i >= 0);
+    }
+
+    if (theFlags == 0) {
+        unsigned int n = ((unsigned int)theCount + 7) >> 3;
+
+        q[0x8A] = ((unsigned long long)(__PTRDIFF_TYPE__)D_003026D0 << 32) | 0x30000000ULL |
+                  ((unsigned long long)n & 0xFFFF);
+        ptr4B0 = (unsigned long long *)(qw + 0x4B);
+        ptr450[1] = (unsigned long long)(((int)n << 19) | 0x66008050) << 32;
+        q[0x8D] = 0;
+        q[0x8C] = ((unsigned long long)(__PTRDIFF_TYPE__)ptr4B0 << 32) | 0x20000000ULL;
+    } else {
+        unsigned int n = ((unsigned int)theCount + 3) >> 2;
+
+        ptr4B0 = (unsigned long long *)(qw + 0x4B);
+        q[0x8A] = ((unsigned long long)(__PTRDIFF_TYPE__)ptr4B0 << 32) | 0x20000000ULL |
+                  ((unsigned long long)n & 0xFFFF);
+        ptr450[1] = (unsigned long long)(((int)n << 18) | 0x65008050) << 32;
+        func_0021D310((unsigned int (*)[4])(qw + 0x46), theFlags, theCount);
+    }
+
+    q[0x96] = ((unsigned long long)(__PTRDIFF_TYPE__)(theMode != 0 ? D_00302970[1] : D_00302970[0]) << 32) |
+              0x30000004ULL;
+    ptr4B0[1] = (unsigned long long)0x0320D009 << 15;
+    q[0x98] = 0x60000000ULL;
+    q[0x99] = (0x14000001ULL << 32) | count64;
+    return thePacket;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/mw/i3d", func_0021CFE8);
+#endif
 
 void func_0021D310(unsigned int theOut[][4], const unsigned char *theFlags, unsigned int theCount)
 {
