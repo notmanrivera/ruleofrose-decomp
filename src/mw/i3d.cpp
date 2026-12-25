@@ -4816,7 +4816,123 @@ INCLUDE_ASM("asm/nonmatchings/mw/i3d", func_00221F50);
 
 INCLUDE_ASM("asm/nonmatchings/mw/i3d", func_002221E8);
 
+// NON_MATCHING: 134/187 differ, 9 relocs differ, 73 edits
+#ifdef NON_MATCHING
+extern void func_00225460(I3dDmaBuffer *theBuffer, const I3dDmaBufferRef *theRef);
+extern unsigned int func_00225670(I3dDmaBuffer *, I3dDmaBuffer *, unsigned long long *, const I3rItemEntry *, const I3rItemEntry *, I3dMatrix *, unsigned int, unsigned int);
+extern void func_00225FD8(I3dDmaBuffer *, I3dVector);
+extern float func_00226C18(const I3dViewState *theViewState, const I3dVector thePos);
+extern unsigned long long *func_002261B8(const I3dDmaBuffer *theBuffer, unsigned long long *thePacket, unsigned int theDestination, unsigned char theFlag);
+void func_00222560(const I3rItemEntry *theItem, I3dPacketState *thePacket,
+                   const I3rItemEntry *theEnd, unsigned int theAddress,
+                   unsigned int *theIndices, unsigned int theLinkValue,
+                   unsigned int theCount, unsigned char theFlag,
+                   I3dRenderStage *theStage, I3dRenderItemContext *theContext)
+{
+    struct {
+        unsigned int m_unk00;
+        unsigned int m_unk04;
+        unsigned int m_unk08;
+        union {
+            float value;
+            int bits;
+        } m_unk0C;
+        int m_unk10;
+    } entries[16];
+    I3dDmaBuffer buf1;
+    I3dDmaBuffer buf2;
+    I3dVector localVec;
+    I3rItemEntry *entry;
+    I3rItemEntry *end;
+    I3dMatrix *ctxMat;
+    unsigned int valA4;
+    unsigned int valA0;
+    I3dDraw *draw;
+    I3dViewState *view;
+    unsigned long long addressTag;
+    const I3dVector *ctxVec;
+    const unsigned long long zero = 0;
+
+    addressTag = (unsigned long long)(int)theAddress << 32;
+    entry = func_0022A7D0((I3rItem *)theItem);
+    end = func_0022A7E0((I3rItem *)theItem);
+    ctxVec = (const I3dVector *)&theContext->m_unk80;
+    valA4 = *(const unsigned int *)(__SIZE_TYPE__)theContext->m_unkA4;
+    valA0 = *(const unsigned int *)(__SIZE_TYPE__)theContext->m_unkA0;
+    view = theStage->m_unk834;
+    ctxMat = theContext->m_unk98;
+    draw = theStage->m_draw;
+
+    do {
+        typeof(entries[0]) *q = entries;
+        unsigned long long *out = (unsigned long long *)(__SIZE_TYPE__)func_0021F320(draw);
+        int remaining = end - entry;
+        I3rItemEntry *batchEnd = entry + ((unsigned int)remaining < 17U ? remaining : 16);
+
+        do {
+            I3rItemData *data;
+            const I3rItemEntry *start;
+            unsigned int next;
+            unsigned int aligned;
+            const I3rRenderItemLink *link;
+
+            func_00225460(&buf1, (const I3dDmaBufferRef *)entry->m_itemData[4].m_entries);
+            func_00225460(&buf2, (const I3dDmaBufferRef *)entry->m_itemData[2].m_entries);
+            data = &entry->m_itemData[5];
+            start = data->m_entries;
+            next = func_00225670(&buf1, &buf2, out, start,
+                                 start + I3D_U24(data->m_unk4), ctxMat, valA4, valA0);
+            func_00225FD8(&buf1, localVec);
+            func_00236A08(localVec, (const float (*)[4])theContext->m_unk94, localVec);
+            q->m_unk0C.value = func_00226C18(view, localVec);
+            aligned = (next + 0xFU) & ~0xFU;
+            q->m_unk00 = (aligned << 4) >> 4;
+            out = func_002261B8(&buf2,
+                                func_002261B8(&buf1, (unsigned long long *)(__SIZE_TYPE__)aligned, 0x1DC, 0),
+                                0x22C, 0);
+            out[1] = zero;
+            out[0] = 0x60000000ULL;
+            out += 2;
+            link = entry->m_renderLink;
+            ++entry;
+            q->m_unk08 = link->m_unk09;
+            q->m_unk04 = link->m_unk00;
+            q->m_unk10 = theFlag;
+            ++q;
+        } while (entry != batchEnd);
+
+        func_0021F328(draw, (unsigned int)(__SIZE_TYPE__)out);
+        if (entries != q) {
+            typeof(entries[0]) *iter = entries;
+            unsigned long long contextTag = addressTag | 0x50000000ULL;
+
+            do {
+                int bits = iter->m_unk0C.bits;
+                unsigned int mask = (bits >> 31) | 0x80000000U;
+                unsigned long long *packet = func_00223B88(thePacket, bits ^ mask, 0,
+                                                           (unsigned int)(__SIZE_TYPE__)theEnd);
+                unsigned long long linkTag;
+
+                packet[0] = contextTag;
+                packet[1] = zero;
+                packet += 2;
+                linkTag = ((unsigned long long)iter->m_unk00 << 32) | 0x50000000ULL;
+                packet[1] = zero;
+                packet[0] = linkTag;
+                packet += 2;
+                packet = func_00220FB0(packet, *ctxVec, iter->m_unk10 != 0, iter->m_unk08);
+                packet = func_00221080(packet, (const signed char *)(__SIZE_TYPE__)theLinkValue,
+                                       theIndices, (const unsigned int *)(__SIZE_TYPE__)iter->m_unk04,
+                                       theCount);
+                func_00223BE0(thePacket, packet);
+                ++iter;
+            } while (iter != q);
+        }
+    } while (entry != end);
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/mw/i3d", func_00222560);
+#endif
 
 // NON_MATCHING: 7/147 differ, 9 edits
 #ifdef NON_MATCHING
