@@ -292,7 +292,8 @@ typedef struct I3cRoot {
 
 typedef struct I3cTreeNode {
     unsigned short m_countAndFlags;
-    unsigned char m_pad02[6];
+    signed char m_center[3];
+    unsigned char m_extent[3];
     unsigned int m_dataOffset;
 } I3cTreeNode;
 
@@ -309,7 +310,8 @@ struct I3cQuery {
     int m_group;
     int (*m_func)(struct I3cQuery *theQuery, void *, unsigned short *theTri, float (*theVert)[4],
                   float *theNormal, float *theHit);
-    int m_unk14;
+    int (*m_nodeFunc)(struct I3cQuery *theQuery, I3cTreeNode *theNode,
+                      float *theCenter, float *theExtent, int theGroup);
     void *m_user;
     int m_unk1C;
     int m_unk20;
@@ -317,6 +319,15 @@ struct I3cQuery {
     int m_unk28;
     int m_unk2C;
 };
+
+typedef struct I3cTraverseContext {
+    I3dMatrix *m_mat;
+    const float *m_shape;
+    struct I3cQuery *m_query;
+    int m_group;
+    int (*m_boundsTest)(const float *, const float *, const float *);
+    int (*m_triTest)(const float *, unsigned short *, I3dVector *, struct I3cQuery *, int, unsigned char, I3dMatrix *);
+} I3cTraverseContext;
 
 typedef struct I3dClut {
     I3dTextureResource m_resource;

@@ -14338,7 +14338,85 @@ int func_00231EB0(const float *theShape, unsigned short *theTriangle, I3dVector 
     return func_00231948(theShape, theTriangle, theVertices, theQuery, theNode, theTwoSided, theMat, 2);
 }
 
+// NON_MATCHING: 31/147 differ, 1 reloc differs, 7 edits
+#ifdef NON_MATCHING
+int func_00231ED0(const I3cTraverseContext *theContext, I3cTreeNode *theNode,
+                  I3dVector *theVertices, const I3dVector theParentCenter,
+                  const I3dVector theParentExtent, unsigned char theTwoSided);
+int func_00231ED0(const I3cTraverseContext *theContext, I3cTreeNode *theNode,
+                  I3dVector *theVertices, const I3dVector theParentCenter,
+                  const I3dVector theParentExtent, unsigned char theTwoSided)
+{
+    I3dVector center;
+    I3dVector halfSize;
+    I3dVector delta;
+    register int hits PS2_REG("$19");
+
+    center[0] = theParentCenter[0] + (theParentExtent[0] * (1.0f / 127.0f)) * (float)theNode->m_center[0];
+    center[1] = theParentCenter[1] + (theParentExtent[1] * (1.0f / 127.0f)) * (float)theNode->m_center[1];
+    center[2] = theParentCenter[2] + (theParentExtent[2] * (1.0f / 127.0f)) * (float)theNode->m_center[2];
+    center[3] = 0.0f;
+    halfSize[0] = (theParentExtent[0] * (1.0f / 127.0f)) * (float)theNode->m_extent[0];
+    halfSize[1] = (theParentExtent[1] * (1.0f / 127.0f)) * (float)theNode->m_extent[1];
+    halfSize[2] = (theParentExtent[2] * (1.0f / 127.0f)) * (float)theNode->m_extent[2];
+    halfSize[3] = 0.0f;
+
+    func_00236A50(delta, theContext->m_shape, center);
+    hits = theContext->m_boundsTest(delta, theContext->m_shape + 4, halfSize) != 0;
+    if (hits != 0) {
+        I3cQuery *query = theContext->m_query;
+        unsigned short countAndFlags = theNode->m_countAndFlags;
+        unsigned int dataOffset;
+
+        if (query->m_nodeFunc != 0 && !query->m_nodeFunc(query, theNode, center, halfSize, theContext->m_group)) {
+            return -1;
+        }
+
+        dataOffset = theNode->m_dataOffset;
+        if (countAndFlags & 0x8000) {
+            int count = countAndFlags & 0x7FFF;
+            int i = 0;
+
+            if (count != 0) {
+                unsigned short *tri = (unsigned short *)(__SIZE_TYPE__)dataOffset;
+
+                do {
+                    int res = theContext->m_triTest(theContext->m_shape, tri, theVertices, query,
+                                                     theContext->m_group, theTwoSided, theContext->m_mat);
+                    hits += res;
+                    if (res < 0) {
+                        hits = -1;
+                        break;
+                    }
+                    i++;
+                    tri += 4;
+                } while (i < count);
+            }
+        } else {
+            int i = 0;
+
+            if (countAndFlags != 0) {
+                I3cTreeNode *child = (I3cTreeNode *)(__SIZE_TYPE__)dataOffset;
+
+                do {
+                    int res = func_00231ED0(theContext, child, theVertices, center, halfSize, theTwoSided);
+                    hits += res;
+                    if (res < 0) {
+                        hits = -1;
+                        break;
+                    }
+                    i++;
+                    child++;
+                } while (i < countAndFlags);
+            }
+        }
+    }
+
+    return hits;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/mw/i3d", func_00231ED0);
+#endif
 
 int func_002324B8(I3cQuery *theQuery, float *theSphere, I3dMatrix *theMat)
 {
