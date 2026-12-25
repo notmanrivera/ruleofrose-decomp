@@ -360,7 +360,205 @@ void func_00218638(const unsigned char *theSource, unsigned int *theDestination)
 INCLUDE_ASM("asm/nonmatchings/mw/i3d", func_00218638);
 #endif
 
+// NON_MATCHING: 352/368 differ, 2 relocs differ, 142 edits
+#ifdef NON_MATCHING
+extern void func_00218638(const unsigned char *theSource, unsigned int *theDestination);
+extern void func_00219FB8(const unsigned char *theSource, unsigned int *theDestination);
+int func_00218778(struct I3dPicture *thePicture)
+{
+    union {
+        struct {
+            unsigned int rowSrc[512];
+            unsigned int rowDst[512];
+            unsigned int tileSrc[2048];
+            unsigned int tileDst[2048];
+        } psmt4;
+        struct {
+            unsigned int rowSrc[1024];
+            unsigned int rowDst[1024];
+        } psmt8Row;
+        struct {
+            unsigned int tileSrc[2048];
+            unsigned int tileDst[2048];
+        } psmt8Tile;
+    } scratch;
+    unsigned int levelCount;
+    unsigned int level;
+
+    level = 0;
+    levelCount = thePicture->m_unk120;
+    if (levelCount != 0) {
+        do {
+            unsigned long long trxreg = thePicture->m_levels[level].m_trxreg;
+        unsigned int newW = 0;
+        int swizzled = 0;
+        unsigned int rows = 0;
+        unsigned int *pixels = (unsigned int *)thePicture->m_levels[level].m_pixels;
+        int dpsm = (int)((thePicture->m_levels[level].m_bitbltbuf >> 24) & 0x3F);
+        int rrw = (int)(trxreg & 0xFFF);
+        int rrh = (int)((trxreg >> 32) & 0xFFF);
+
+        switch (dpsm) {
+        case 0x14:
+            if ((rrw & 0x7F) == 0 && (rrh & 0x7F) == 0) {
+                unsigned int blocksX = (unsigned int)rrw >> 7;
+                unsigned int blocksY;
+                unsigned int row;
+                unsigned int by;
+
+                rows = (unsigned int)rrh >> 2;
+                blocksY = (unsigned int)rrh >> 7;
+                newW = (unsigned int)rrw >> 1;
+
+                row = 0;
+                if (rows != 0) {
+                    unsigned int offset = 0;
+                    do {
+                        {
+                            unsigned int i;
+                            for (i = 0; i < newW; i++) {
+                                scratch.psmt4.rowSrc[i] = pixels[offset + i];
+                            }
+                        }
+                        {
+                            unsigned int i;
+                            for (i = 0; i < newW; i++) {
+                                unsigned int idx = (i & 0xF) + ((i >> 4) << 6);
+                                scratch.psmt4.rowDst[(idx % newW) | ((i / (newW >> 2)) * 16)] = scratch.psmt4.rowSrc[i];
+                            }
+                        }
+                        {
+                            unsigned int i;
+                            for (i = 0; i < newW; i++) {
+                                pixels[offset + i] = scratch.psmt4.rowDst[i];
+                            }
+                        }
+                        row++;
+                        offset += newW;
+                    } while (row < rows);
+                }
+
+                by = 0;
+                if (blocksY != 0) {
+                    do {
+                        unsigned int bx;
+                        for (bx = 0; bx < blocksX; bx++) {
+                            unsigned int tileIdx = 0;
+                            unsigned int y;
+                            for (y = by << 5; y < (by << 5) + 32; y++) {
+                                unsigned int x;
+                                unsigned int xStart = bx << 6;
+                                for (x = xStart; x < xStart + 64; x++) {
+                                    scratch.psmt4.tileSrc[tileIdx++] = pixels[y * newW + x];
+                                }
+                            }
+                            func_00219FB8((const unsigned char *)scratch.psmt4.tileSrc, scratch.psmt4.tileDst);
+                            tileIdx = 0;
+                            for (y = by << 5; y < (by << 5) + 32; y++) {
+                                unsigned int x;
+                                unsigned int xStart = bx << 6;
+                                for (x = xStart; x < xStart + 64; x++) {
+                                    pixels[y * newW + x] = scratch.psmt4.tileDst[tileIdx++];
+                                }
+                            }
+                        }
+                        by++;
+                    } while (by < blocksY);
+                }
+                swizzled = 1;
+            }
+            break;
+
+        case 0x13:
+            if ((rrw & 0x7F) == 0 && (rrh & 0x3F) == 0) {
+                unsigned int blocksX = (unsigned int)rrw >> 7;
+                unsigned int blocksY;
+                unsigned int row;
+                unsigned int by;
+
+                blocksY = (unsigned int)rrh >> 6;
+                rows = (unsigned int)rrh >> 1;
+                newW = (unsigned int)rrw >> 1;
+
+                row = 0;
+                if (rows != 0) {
+                    unsigned int offset = 0;
+                    do {
+                        {
+                            unsigned int i;
+                            for (i = 0; i < newW; i++) {
+                                scratch.psmt8Row.rowSrc[i] = pixels[offset + i];
+                            }
+                        }
+                        {
+                            unsigned int i;
+                            for (i = 0; i < newW; i++) {
+                                unsigned int idx = (i & 0x1F) + ((i >> 5) << 6);
+                                scratch.psmt8Row.rowDst[(idx % newW) | ((i / (newW >> 1)) << 5)] = scratch.psmt8Row.rowSrc[i];
+                            }
+                        }
+                        {
+                            unsigned int i;
+                            for (i = 0; i < newW; i++) {
+                                pixels[offset + i] = scratch.psmt8Row.rowDst[i];
+                            }
+                        }
+                        row++;
+                        offset += newW;
+                    } while (row < rows);
+                }
+
+                by = 0;
+                if (blocksY != 0) {
+                    do {
+                        unsigned int bx;
+                        for (bx = 0; bx < blocksX; bx++) {
+                            unsigned int tileIdx = 0;
+                            unsigned int y;
+                            for (y = by << 5; y < (by << 5) + 32; y++) {
+                                unsigned int x;
+                                unsigned int xStart = bx << 6;
+                                for (x = xStart; x < xStart + 64; x++) {
+                                    scratch.psmt8Tile.tileSrc[tileIdx++] = pixels[y * newW + x];
+                                }
+                            }
+                            func_00218638((const unsigned char *)scratch.psmt8Tile.tileSrc, scratch.psmt8Tile.tileDst);
+                            tileIdx = 0;
+                            for (y = by << 5; y < (by << 5) + 32; y++) {
+                                unsigned int x;
+                                unsigned int xStart = bx << 6;
+                                for (x = xStart; x < xStart + 64; x++) {
+                                    pixels[y * newW + x] = scratch.psmt8Tile.tileDst[tileIdx++];
+                                }
+                            }
+                        }
+                        by++;
+                    } while (by < blocksY);
+                }
+                swizzled = 1;
+            }
+            break;
+        }
+
+        if (swizzled != 0) {
+            unsigned long long bitbltbuf = thePicture->m_levels[level].m_bitbltbuf;
+            unsigned long long dbw = (unsigned int)(newW + 0x3F) >> 6;
+            unsigned long long hi = (bitbltbuf & ((unsigned long long)0x3FFF << 32)) | (dbw << 16);
+            unsigned long long lo = (bitbltbuf & 0x3FFFULL) | (dbw << 48);
+            thePicture->m_levels[level].m_bitbltbuf = lo | hi;
+            thePicture->m_levels[level].m_trxreg =
+                ((long long)newW & 0x7FF) | ((long long)(int)rows << 32);
+        }
+
+        level++;
+        } while (level < levelCount);
+    }
+
+    return 0;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/mw/i3d", func_00218778);
+#endif
 
 // NON_MATCHING: 14/15 differ, 22 edits
 #ifdef NON_MATCHING
