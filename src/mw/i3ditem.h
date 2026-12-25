@@ -565,7 +565,7 @@ typedef struct I3dViewBounds {
 
 typedef struct I3dRenderItemContext {
     I3dMatrix m_unk00;
-    unsigned char m_pad40[0x40];
+    I3dMatrix m_unk40;
     u_long128 m_unk80;
     unsigned int m_unk90;
     I3dVector *m_unk94;
