@@ -9856,7 +9856,168 @@ INCLUDE_RODATA("asm/nonmatchings/mw/i3d", D_00303800);
 
 INCLUDE_RODATA("asm/nonmatchings/mw/i3d", D_003038D0);
 
+// NON_MATCHING: 105/255 differ, 6 relocs differ, 74 edits
+#ifdef NON_MATCHING
+extern void func_00236A80(I3dVector, const I3dVector, const I3dVector);
+unsigned long long *func_0022A050(unsigned long long *thePacket, const I3rItemEntry *theEntry,
+                                  const I3dFogState *theFog,
+                                  const I3rRenderItemAdjustment *theAdjustment,
+                                  int theHasTexture, unsigned char theFlag, float theTime)
+{
+    const I3rRenderItemInfo *info = (const I3rRenderItemInfo *)theEntry->m_renderData;
+    unsigned int mode = info->m_unk30;
+    unsigned long long *cursor = thePacket + 2;
+    I3rItemData *itemData;
+    I3rItemData *secondData;
+    I3dVector vec0;
+    I3dVector vec1;
+    int qwc;
+    int count;
+    long long vif1;
+    unsigned int tagFlags;
+
+    switch (mode) {
+    case 0:
+        break;
+    case 1:
+        cursor[0] = 0xBF80000000000168ULL;
+        goto advance;
+    case 2:
+        cursor[0] = 0x3F80000000000168ULL;
+        goto advance;
+    case 3:
+        ((unsigned int *)cursor)[0] = 0x690;
+    advance:
+        cursor += 2;
+        break;
+    }
+
+    itemData = theEntry->m_itemData;
+    if (itemData[0].m_unk0 != 0) {
+        func_002251F0((const I3dAnimatedValue *)itemData[0].m_entries + 1, vec0, theTime);
+        func_002251F0((const I3dAnimatedValue *)itemData[0].m_entries, vec1, theTime);
+        if (theAdjustment != 0 && theAdjustment->m_unk24 != 0) {
+            func_00236A80(vec0, vec0, theAdjustment->m_unk10);
+            func_00236A80(vec1, vec1, theAdjustment->m_unk10);
+            func_00236A38(vec1, vec1, theAdjustment->m_unk00);
+        }
+        ((unsigned int *)cursor)[0] = 0xB6;
+        *(u_long128 *)(cursor + 2) = *(u_long128 *)vec0;
+        *(u_long128 *)(cursor + 4) = *(u_long128 *)vec1;
+        cursor += 6;
+    } else if (theAdjustment != 0 && theAdjustment->m_unk24 != 0) {
+        ((unsigned int *)cursor)[0] = 0xB6;
+        *(u_long128 *)(cursor + 2) = *(const u_long128 *)theAdjustment->m_unk10;
+        *(u_long128 *)(cursor + 4) = *(const u_long128 *)theAdjustment->m_unk00;
+        cursor += 6;
+    }
+
+    secondData = &theEntry->m_itemData[1];
+    if (secondData->m_unk0 != 0) {
+        I3dVector vec2;
+        I3dMatrix rot;
+        I3dMatrix scale;
+        I3dMatrix trans;
+        I3dMatrix outMat;
+        float angle;
+        float s;
+        float c;
+        float ty;
+        float tx;
+
+        func_002251F0((const I3dAnimatedValue *)secondData->m_entries + 2, vec0, theTime);
+        func_002251F0((const I3dAnimatedValue *)secondData->m_entries + 1, vec1, theTime);
+        func_002251F0((const I3dAnimatedValue *)secondData->m_entries, vec2, theTime);
+
+        angle = vec0[2];
+        s = __builtin_sinf(angle);
+        c = __builtin_cosf(angle);
+
+        rot[0][0] = c;
+        rot[0][1] = s;
+        rot[0][2] = 0.0f;
+        rot[0][3] = 0.0f;
+        rot[1][0] = -s;
+        rot[1][1] = c;
+        rot[1][2] = 0.0f;
+        rot[1][3] = 0.0f;
+#ifdef TARGET_PS2
+        *(u_long128 *)rot[2] = 0;
+#else
+        __builtin_memset(rot[2], 0, sizeof(I3dVector));
+#endif
+        rot[2][2] = 1.0f;
+        rot[3][1] = 0.5f;
+        rot[3][0] = 0.5f;
+        rot[3][2] = 0.0f;
+        rot[3][3] = 1.0f;
+
+        tx = (vec2[0] - 0.5f) / vec1[0];
+        ty = (vec2[1] - 0.5f) / vec1[1];
+
+        __builtin_memset(scale, 0, sizeof(scale));
+        scale[0][0] = vec1[0];
+        scale[1][1] = vec1[1];
+        scale[2][2] = vec1[2];
+        scale[3][3] = 1.0f;
+
+        __builtin_memset(trans, 0, sizeof(trans));
+        trans[3][0] = tx;
+        trans[3][1] = ty;
+        trans[0][0] = 1.0f;
+        trans[1][1] = 1.0f;
+        trans[2][2] = 1.0f;
+        trans[3][3] = 1.0f;
+
+        func_00236D30(outMat, rot, scale);
+        func_00236D30(outMat, outMat, trans);
+
+        {
+            u_long128 row0 = *(u_long128 *)outMat[0];
+            u_long128 *dst = (u_long128 *)(cursor + 2);
+            u_long128 row2;
+            u_long128 row3;
+            u_long128 row1;
+
+            ((unsigned int *)cursor)[0] = 0x389;
+            *(u_long128 *)(cursor + 2) = row0;
+            row2 = *(u_long128 *)outMat[2];
+            cursor += 10;
+            row3 = *(u_long128 *)outMat[3];
+            row1 = *(u_long128 *)outMat[1];
+            dst[3] = row3;
+            dst[1] = row1;
+            dst[2] = row2;
+        }
+    }
+
+    qwc = (int)((const unsigned char *)cursor - (const unsigned char *)thePacket) >> 4;
+    count = qwc - 1;
+    if (count != 0) {
+        vif1 = (count << 16) | 0x6C0001CA;
+    } else {
+        vif1 = 0;
+    }
+    func_0021B490(thePacket, qwc & 0xFFFFULL, 0x60, 0, 0x01000101, vif1);
+
+    tagFlags = (mode == 3) ? 0x40224000 : 0x40264000;
+    if (theHasTexture != 0) {
+        tagFlags |= 0x80000;
+    }
+    if (theFog != 0) {
+        tagFlags |= 0x100000;
+    }
+
+    ((unsigned int *)cursor)[0] = (count + 0x1CA) | 0x60030000;
+    ((unsigned int *)cursor)[1] = (theFlag != 0) ? 0x3DE : 0x3DC;
+    ((unsigned int *)cursor)[2] = tagFlags;
+    ((unsigned int *)cursor)[3] = 0;
+    cursor += 2;
+    return cursor;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/mw/i3d", func_0022A050);
+#endif
 
 // NON_MATCHING: 73/122 differ, 3 relocs differ, 23 edits
 #ifdef NON_MATCHING

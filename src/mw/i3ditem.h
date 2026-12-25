@@ -127,7 +127,8 @@ typedef struct I3rRenderItemInfo {
     unsigned char m_unk2D;
     unsigned char m_pad2E;
     unsigned char m_unk2F;
-    unsigned char m_pad30[3];
+    unsigned char m_unk30;
+    unsigned char m_pad31[2];
     unsigned char m_unk33;
     unsigned char m_pad34;
     unsigned char m_unk35;
@@ -140,7 +141,8 @@ typedef struct I3rRenderItemEntryData {
 } I3rRenderItemEntryData;
 
 typedef struct I3rRenderItemAdjustment {
-    unsigned char m_pad00[0x20];
+    float m_unk00[4];
+    float m_unk10[4];
     float m_unk20;
     unsigned char m_unk24;
     unsigned char m_unk25;
