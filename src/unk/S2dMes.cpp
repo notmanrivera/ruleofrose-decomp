@@ -19,6 +19,9 @@
 #include "unk/WrdSrv.h"
 #include "mw/i3d.h"
 #include "mw/i3dbuild.h"
+#ifdef ROR_ENHANCE
+#include "enhance.h"
+#endif
 extern "C" {
 int func_0018BCC0(MnuRpk *, int);
 int func_0018BD94(MnuRpk *);
@@ -477,6 +480,9 @@ extern "C" void func_00191640(S2dMes *arg0)
 void S2dMes::live()
 {
     func_00191718(this);
+#ifdef ROR_ENHANCE
+    ror_enhance_buttons(this);
+#endif
 }
 
 void S2dMes::render(tag_I3dRenderStage_s *arg1)

@@ -52,6 +52,7 @@ static const char kUsage[] =
     "  --improve LIST      optional changes, off by default: all, or name[=value],...\n"
     "  --settings FILE     the same from a file, one name=value a line\n"
     "  --keys NAME         the keys: modern (the default) or classic\n"
+    "  --prompts NAME      the menus' button pictures: auto (what was used last), keys or pad\n"
     "  --frames N          exit after N vsyncs\n"
     "  --timeout SECONDS   exit if no vsync comes for this long, saying where the game is\n"
     "  --headless          SDL's dummy video driver, no OpenGL (CI)\n"
@@ -184,6 +185,8 @@ static void parse_args(int argc, char **argv)
             enhance_file(value("--settings"), g_arg_error);
         } else if (a == "--keys") {
             keys_profile(value("--keys"), g_arg_error);
+        } else if (a == "--prompts") {
+            prompts_set(value("--prompts"), g_arg_error);
         } else if (a == "--fast") {
             g_opt.fast = true;
         } else if (a == "--press") {

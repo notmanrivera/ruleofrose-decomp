@@ -27,6 +27,14 @@ class MagLifePC;
 void ror_enhance_pc_live(MagLifePC *pc);        // once per frame, after her mode ran
 int ror_enhance_mercy();                        // true: she cannot be hurt now
 int ror_enhance_damage(int target, int damage); // what she deals to `target`
+
+// port/src/game/keycaps.cpp
+struct S2dMes;
+void ror_enhance_buttons(S2dMes *self);         // the menus' button pictures, as keys
+
+// port/src/host/input.cpp
+int ror_prompt_keys();                          // 1: show keys, 0: show the pad's buttons
+const char *ror_key_label(unsigned int button); // of a pad button; "@R": the mouse's right button
 #ifdef __cplusplus
 }
 #endif

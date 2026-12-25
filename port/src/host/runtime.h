@@ -94,6 +94,7 @@ void enhance_report();
 bool keys_profile(const std::string &name, std::string &err);   // --keys, keys=NAME
 bool keys_set(const std::string &action, const std::string &keys, std::string &err);    // key.ACTION=KEY,KEY
 void keys_help(FILE *f);
+bool prompts_set(const std::string &name, std::string &err);    // --prompts, prompts=NAME
 void input_event(const SDL_Event &e);
 uint16_t input_read(uint8_t sticks[4]);
 void enhance_help(FILE *f);

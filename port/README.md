@@ -77,6 +77,7 @@ build/port/rorpc --headless --frames 120 --timeout 5   # no data: how far init g
 | `--press N:BUTTON,...` | press buttons by themselves, each at vsync N, for tests (`--press 2600:start`); `N-M:up` holds one, `N-M/60:cross` repeats it, `@FILE` reads the list from a file, and at `N:more` the game writes a screenshot and stops until that file has more items: a way to play step by step (see below for `keep` and `back`) |
 | `--improve LIST`, `--settings FILE` | optional changes to how the game plays, all off by default (see "Improvements") |
 | `--keys NAME` | the keys, `modern` or `classic` (see the controls below) |
+| `--prompts NAME` | the button pictures of the menus: `auto` (what was used last, the default), `keys` or `pad` |
 | `--fast` | do not hold the game to 60 vsyncs a second |
 | `--stop-at-first-stub` | exit 5 at the first call of a function without a body |
 | `--quiet-stubs` | no log line per first stub call |
@@ -136,6 +137,11 @@ with two sets of keys, `--keys modern` (the default) and `--keys classic`:
 `key.ACTION=KEY,KEY` in the `--settings` file changes an action's keys (SDL's
 names of them, `MouseLeft`, `WheelUp`...); a key taken from another action is
 logged. `keys=classic` there picks the set and goes before those lines.
+
+The menus show the key of each button while the keyboard or the mouse was used
+last, and the pad's own buttons once the gamepad is touched
+(`src/game/keycaps.cpp`; `--prompts` or `prompts=` keeps one of them). The keys
+are drawn from the ones in use. The game's documents still name the buttons.
 
 ## Improvements
 

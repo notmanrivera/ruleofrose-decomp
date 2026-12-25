@@ -2,6 +2,7 @@
 // (the left hand on WASD) and `classic` (an emulator's usual ones), and
 // key.ACTION=KEY,KEY lines in the --settings file. The gamepad is in
 // video.cpp.
+#include "enhance.h"
 #include "runtime.h"
 
 #include <SDL3/SDL.h>
@@ -45,6 +46,9 @@ uint8_t g_bind[KEY_COUNT];      // 0, or the action's index + 1
 bool g_down[KEY_COUNT];
 uint32_t g_tapped;              // pressed since the last read, even if let go
 bool g_bound;
+enum { AUTO, KEYS, PAD } g_prompts;
+enum { NOTHING, KEYBOARD, GAMEPAD } g_last;     // what was used last
+char g_label[16][8];
 
 std::string plain(const std::string &s)
 {
@@ -94,8 +98,34 @@ bool bind(int action, const std::string &keys, std::string &err)
     return true;
 }
 
+// A key's name on its cap: a few capitals, an arrow (^ v < >), ~ for Enter or
+// @ and a letter for the mouse. Empty when it has none.
+std::string cap(int k)
+{
+    static const struct { int key; const char *text; } known[] = {
+        {SDL_SCANCODE_UP, "^"}, {SDL_SCANCODE_DOWN, "v"}, {SDL_SCANCODE_LEFT, "<"}, {SDL_SCANCODE_RIGHT, ">"},
+        {SDL_SCANCODE_RETURN, "~"}, {SDL_SCANCODE_KP_ENTER, "~"}, {SDL_SCANCODE_ESCAPE, "ESC"},
+        {SDL_SCANCODE_BACKSPACE, "BKSP"}, {SDL_SCANCODE_CAPSLOCK, "CAPS"}, {SDL_SCANCODE_DELETE, "DEL"},
+        {SDL_SCANCODE_LSHIFT, "SHIFT"}, {SDL_SCANCODE_RSHIFT, "SHIFT"}, {SDL_SCANCODE_LCTRL, "CTRL"},
+        {SDL_SCANCODE_RCTRL, "CTRL"}, {SDL_SCANCODE_LALT, "ALT"}, {SDL_SCANCODE_RALT, "ALT"},
+        {MOUSE_LEFT, "@L"}, {MOUSE_MIDDLE, "@M"}, {MOUSE_RIGHT, "@R"}, {WHEEL_UP, "@W"}, {WHEEL_DOWN, "@W"},
+    };
+    for (const auto &n : known)
+        if (n.key == k)
+            return n.text;
+    std::string out;
+    for (const char *p = SDL_GetScancodeName((SDL_Scancode)k); *p; p++) {
+        if (!isalnum((unsigned char)*p))
+            return "";
+        out += (char)toupper((unsigned char)*p);
+    }
+    return out.size() > 5 ? "" : out;
+}
+
 void press(int key, bool down)
 {
+    if (down)
+        g_last = KEYBOARD;
     if (key <= 0 || key >= KEY_COUNT)
         return;
     g_down[key] = down;
@@ -136,6 +166,18 @@ bool keys_set(const std::string &action, const std::string &keys, std::string &e
     return false;
 }
 
+bool prompts_set(const std::string &name, std::string &err)
+{
+    if (name == "auto") g_prompts = AUTO;
+    else if (name == "keys") g_prompts = KEYS;
+    else if (name == "pad") g_prompts = PAD;
+    else {
+        err = "no prompts called " + name + " (auto, keys, pad)";
+        return false;
+    }
+    return true;
+}
+
 void keys_help(FILE *f)
 {
     for (const Action &a : kActions)
@@ -160,6 +202,13 @@ void input_event(const SDL_Event &e)
             press(k, true);
             press(k, false);
         }
+        break;
+    case SDL_EVENT_GAMEPAD_BUTTON_DOWN:
+        g_last = GAMEPAD;
+        break;
+    case SDL_EVENT_GAMEPAD_AXIS_MOTION:     // a push, not a stick at rest
+        if (e.gaxis.value > 16000 || e.gaxis.value < -16000)
+            g_last = GAMEPAD;
         break;
     case SDL_EVENT_WINDOW_FOCUS_LOST:       // no key stays down behind another window
         memset(g_down, 0, sizeof g_down);
@@ -194,3 +243,39 @@ uint16_t input_read(uint8_t sticks[4])
 }
 
 }  // namespace ror
+
+// Before anything was pressed: the pad's buttons if there is one.
+extern "C" int ror_prompt_keys()
+{
+    using namespace ror;
+    if (g_prompts != AUTO)
+        return g_prompts == KEYS;
+    return !SDL_HasGamepad() || g_last == KEYBOARD;
+}
+
+// The shortest cap of the keys bound to a button; the first in the table of
+// keys when two are as short, the keyboard before the mouse.
+extern "C" const char *ror_key_label(unsigned int button)
+{
+    using namespace ror;
+    int slot = 0;
+    while (slot < 15 && !(button >> slot & 1))
+        slot++;
+    std::string best;
+    size_t least = 100;
+    for (int k = 1; k < KEY_COUNT; k++) {
+        if (!g_bind[k])
+            continue;
+        uint32_t bit = kActions[g_bind[k] - 1].bit;
+        if (bit != button && !(button == 0x0100 && bit == 0x0200))      // L2 does what R2 does
+            continue;
+        const std::string text = cap(k);
+        const size_t cost = text[0] == '@' ? 4 : text.size();
+        if (!text.empty() && cost < least) {
+            least = cost;
+            best = text;
+        }
+    }
+    snprintf(g_label[slot], sizeof g_label[slot], "%s", best.c_str());
+    return g_label[slot];
+}

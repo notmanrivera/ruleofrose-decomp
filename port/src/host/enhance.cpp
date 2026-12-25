@@ -101,6 +101,8 @@ bool enhance_file(const std::string &path, std::string &err)
         const std::string to = eq == std::string::npos ? "" : item.substr(eq + 1);
         if (item.compare(0, 5, "keys=") == 0)
             ok = keys_profile(to, err);
+        else if (item.compare(0, 8, "prompts=") == 0)
+            ok = prompts_set(to, err);
         else if (item.compare(0, 4, "key.") == 0 && eq != std::string::npos)
             ok = keys_set(item.substr(4, eq - 4), to, err);
         else if (!item.empty())
