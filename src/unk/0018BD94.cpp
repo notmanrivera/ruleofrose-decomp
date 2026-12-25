@@ -814,6 +814,12 @@ extern "C" void func_0018D7EC(MnuRpk *arg0, int arg1, int arg2, int arg3, int *a
     p->m_colorFrom = *(MnuColor *)arg4;
     p->m_colorTo = *(MnuColor *)arg5;
     if ((p->m_type & 0xFF00) == 0x100) p->m_type = 0x101;
+#ifdef AVOID_UB
+    // No frames: a PS2 division by zero gives the largest float, times 0 later
+    // it is 0 and the last colour shows. A PC's gives infinity, then NaN: the
+    // sprite stayed invisible (the buttons under the map).
+    if (arg3 == 0) return;
+#endif
     unsigned char mode = (unsigned char)p->m_type;
     if ((unsigned int)(mode - 1) < 5) {
         float frames = (float)arg3;
