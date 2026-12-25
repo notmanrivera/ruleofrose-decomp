@@ -569,13 +569,18 @@ typedef struct I3dViewState {
     I3dMatrix m_unk40;
     I3dVector m_unk80;
     I3dVector m_unk90;
-    unsigned char m_padA0[0x40];
+    I3dMatrix m_unkA0;
     I3dMatrix m_unkE0;
-    unsigned char m_pad120[0x100];
+    I3dMatrix m_unk120;
+    I3dMatrix m_unk160;
+    I3dMatrix m_unk1A0;
+    I3dMatrix m_unk1E0;
     I3dMatrix m_unk220;
-    unsigned char m_pad260[0x40];
+    I3dMatrix m_unk260;
     I3dMatrix m_unk2A0;
-    unsigned char m_pad2E0[0xC0];
+    I3dMatrix m_unk2E0;
+    I3dMatrix m_unk320;
+    I3dMatrix m_unk360;
     I3dMatrix m_unk3A0;
     u_long128 m_unk3E0;
     unsigned long long m_unk3F0;
@@ -599,6 +604,16 @@ typedef struct I3dViewBounds {
     float m_unk18;
     float m_unk1C;
 } I3dViewBounds;
+
+typedef struct I3dViewParams {
+    float m_unk00;
+    float m_unk04;
+    float m_minX;
+    float m_maxX;
+    float m_minY;
+    float m_maxY;
+    I3dViewBounds m_screen;
+} I3dViewParams;
 
 typedef struct I3dRenderItemContext {
     I3dMatrix m_unk00;

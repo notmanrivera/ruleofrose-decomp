@@ -8986,7 +8986,8 @@ void func_00226498(I3dViewBounds *theBounds)
     }
 }
 
-void func_00226530(void) {
+void func_00226530(I3dViewBounds *theBounds) {
+    (void)theBounds;
 }
 
 void func_00226538(const I3dVector theSourceMax, const I3dVector theSourceMin,
@@ -9149,7 +9150,203 @@ INCLUDE_ASM("asm/nonmatchings/mw/i3d", func_00226C18);
 
 INCLUDE_ASM("asm/nonmatchings/mw/i3d", func_00226C58);
 
+// NON_MATCHING: 63/431 differ, 64 edits
+#ifdef NON_MATCHING
+extern void func_00228C38(I3dVector [2], const I3dMatrix);
+extern void func_00236A68(I3dVector, const I3dVector);
+I3dViewState *func_002273D8(I3dDraw *theDraw, const I3dViewParams *theParams, const I3dMatrix *theMatrix)
+{
+    I3dViewState *view = (I3dViewState *)func_0021F280(theDraw, 0x40);
+    I3dViewBounds origScreen;
+    I3dViewBounds screenBounds;
+    I3dViewBounds viewBounds;
+    union {
+        I3dMatrix m;
+        struct {
+            I3dVector srcMax;
+            I3dVector srcMin;
+            I3dVector clipMax;
+            I3dVector clipMin;
+        } v;
+    } work ALIGNED(16);
+    I3dVector dstMax ALIGNED(16);
+    I3dVector dstMin ALIGNED(16);
+    float left;
+    float right;
+    float top;
+    float bottom;
+
+    func_00236990(view->m_unkE0, *theMatrix);
+    screenBounds = theParams->m_screen;
+    screenBounds.m_unk00 *= 0.0625f;
+    screenBounds.m_unk04 *= 0.0625f;
+
+    __builtin_memcpy(&viewBounds, theParams, 0x18);
+
+    origScreen = screenBounds;
+    func_00226410(&screenBounds);
+    func_00226530(&viewBounds);
+
+    func_002263C0(&left, &right, 64.0f,
+                  screenBounds.m_minX + screenBounds.m_unk18,
+                  screenBounds.m_maxX + screenBounds.m_unk18,
+                  4031.9375f, viewBounds.m_minX, viewBounds.m_maxX);
+    func_002263C0(&top, &bottom, 64.0f,
+                  screenBounds.m_minY + screenBounds.m_unk1C,
+                  screenBounds.m_maxY + screenBounds.m_unk1C,
+                  4031.9375f, viewBounds.m_minY, viewBounds.m_maxY);
+
+    {
+        float spanX = screenBounds.m_maxX - screenBounds.m_minX;
+        float spanY = screenBounds.m_maxY - screenBounds.m_minY;
+        float clipX = spanX / (spanX + 2.0f);
+        float clipY = spanY / (spanY + 2.0f);
+
+        work.v.clipMax[2] = -1.0f;
+        work.v.clipMin[2] = 1.0f;
+        work.v.srcMax[0] = left;
+        work.v.srcMax[1] = top;
+        work.v.srcMax[2] = viewBounds.m_unk00;
+        work.v.srcMin[0] = right;
+        work.v.srcMin[1] = bottom;
+        work.v.srcMin[2] = viewBounds.m_unk04;
+        dstMax[0] = 64.0f;
+        dstMin[0] = 4031.9375f;
+        dstMax[1] = 64.0f;
+        dstMin[1] = 4031.9375f;
+        dstMax[2] = screenBounds.m_unk00;
+        dstMin[2] = screenBounds.m_unk04;
+        work.v.clipMin[0] = clipX;
+        work.v.clipMin[1] = clipY;
+        work.v.clipMax[0] = -clipX;
+        work.v.clipMax[1] = -clipY;
+        func_002267E8(work.v.srcMax, work.v.srcMin, work.v.clipMax, work.v.clipMin,
+                      dstMax, dstMin, view->m_unk160, view->m_unk1E0);
+        func_00236D30(view->m_unk1A0, view->m_unk160, (I3dVector *)*theMatrix);
+
+        {
+            float offX = screenBounds.m_unk18;
+            float offY = screenBounds.m_unk1C;
+            float dst0x = screenBounds.m_minX + offX;
+            float dst1x = screenBounds.m_maxX + offX;
+            float dst0y = screenBounds.m_minY + offY;
+            float dst1y = screenBounds.m_maxY + offY;
+
+            dstMax[0] = dst0x;
+            dstMin[0] = dst1x;
+            work.v.srcMax[0] = viewBounds.m_minX;
+            work.v.srcMin[0] = viewBounds.m_maxX;
+            work.v.srcMax[1] = viewBounds.m_minY;
+            work.v.srcMin[1] = viewBounds.m_maxY;
+            work.v.srcMax[2] = viewBounds.m_unk00;
+            work.v.srcMin[2] = viewBounds.m_unk04;
+            dstMax[1] = dst0y;
+            dstMin[1] = dst1y;
+            dstMin[2] = screenBounds.m_unk04;
+            dstMax[2] = screenBounds.m_unk00;
+            func_002267E8(work.v.srcMax, work.v.srcMin, work.v.clipMax, work.v.clipMin,
+                          dstMax, dstMin, view->m_unk220, view->m_unk2A0);
+            func_00236D30(view->m_unk260, view->m_unk220, (I3dVector *)*theMatrix);
+        }
+
+        {
+            float weight = theDraw->m_unk12128;
+            float offX;
+            float offY;
+
+            work.v.srcMax[0] = func_002263B0(viewBounds.m_minX, left, weight);
+            work.v.srcMin[0] = func_002263B0(viewBounds.m_maxX, right, weight);
+            work.v.srcMax[1] = func_002263B0(viewBounds.m_minY, top, weight);
+            work.v.srcMin[1] = func_002263B0(viewBounds.m_maxY, bottom, weight);
+            offX = screenBounds.m_unk18;
+            work.v.srcMax[2] = viewBounds.m_unk00;
+            work.v.srcMin[2] = viewBounds.m_unk04;
+            dstMax[0] = func_002263B0(screenBounds.m_minX + offX, 64.0f, weight);
+            dstMin[0] = func_002263B0(screenBounds.m_maxX + offX, 4031.9375f, weight);
+            offY = screenBounds.m_unk1C;
+            dstMax[1] = func_002263B0(screenBounds.m_minY + offY, 64.0f, weight);
+            dstMin[1] = func_002263B0(screenBounds.m_maxY + offY, 4031.9375f, weight);
+            dstMax[2] = screenBounds.m_unk00;
+            dstMin[2] = screenBounds.m_unk04;
+            func_002267E8(work.v.srcMax, work.v.srcMin, work.v.clipMax, work.v.clipMin,
+                          dstMax, dstMin, view->m_unk120, view->m_unkA0);
+            func_00228C38((I3dVector *)view->m_unk80, view->m_unkA0);
+            func_00236D30(view->m_unk40, view->m_unk120, (I3dVector *)*theMatrix);
+            func_00236D30(view->m_unk00, view->m_unkA0, view->m_unk40);
+        }
+    }
+
+    {
+        float zFar = viewBounds.m_unk04;
+        float zNear = viewBounds.m_unk00;
+        float zSpan;
+
+        func_00236960(work.m[0]);
+        func_00236960(work.m[1]);
+        zSpan = zFar - zNear;
+        work.m[3][3] = 1.0f;
+        work.m[2][0] = 1.0f;
+        work.m[2][1] = -1.0f;
+        work.m[2][2] = 1.0f / zSpan;
+        work.m[3][1] = zFar;
+        work.m[2][3] = 0.0f;
+        zNear = -zNear;
+        work.m[3][0] = zNear;
+        work.m[3][2] = zNear / zSpan;
+        func_00236D30(view->m_unk360, work.m, (I3dVector *)*theMatrix);
+    }
+
+    {
+        register long long x1 PS2_REG("$13") = (int)origScreen.m_maxX;
+        unsigned long long y1 = (unsigned long long)(int)origScreen.m_maxY << 48;
+        unsigned long long y0 = (unsigned long long)(int)origScreen.m_minY << 32;
+        unsigned long long x0 = (int)origScreen.m_minX;
+        unsigned long long y0x1;
+
+        x1 <<= 16;
+        y0x1 = y0 | (unsigned long long)x1;
+        view->m_unk3F0 = (x0 | y1) | y0x1;
+    }
+
+    func_00236BD8(view->m_unk3A0, *theMatrix);
+    func_00236B38((float *)&view->m_unk3E0, view->m_unk3A0[2]);
+    func_00236A68((float *)&view->m_unk3E0, (const float *)&view->m_unk3E0);
+
+    {
+        unsigned int addr = func_0021F320(theDraw);
+        I3dVifQuadword *qw;
+
+        view->m_unk3F8 = (addr << 4) >> 4;
+        qw = (I3dVifQuadword *)func_0021B490(
+            func_0021B490((unsigned long long *)(__SIZE_TYPE__)addr, 0xA, 0x30,
+                          (unsigned int)(__SIZE_TYPE__)view, 0x01000101, 0x6C0A8006),
+            7, 0x60, 0, 0, 0x6C068000);
+        qw[0].m_words[0] = 0x11;
+        qw[0].m_words[1] = 2;
+        qw[1].m_dwords[0] = 0x1000000000008001ULL;
+        qw[1].m_dwords[1] = 0xE;
+        qw[2].m_dwords[0] = view->m_unk3F0;
+        qw[2].m_dwords[1] = 0x40;
+        qw[3].m_words[1] = 0x3FA;
+        qw[3].m_words[2] = 0x3F9;
+        qw[3].m_words[0] = 0x190;
+        func_00236980((float *)&qw[4], (const float *)&view->m_unk3E0);
+        qw[5].m_words[0] = 0x190;
+        qw[5].m_words[1] = 0x3EC;
+        qw[5].m_words[2] = 0x3E2;
+        qw[6].m_words[0] = 0x60028010;
+        qw[6].m_words[1] = 0xA;
+        qw[6].m_words[2] = 0;
+        qw[6].m_words[3] = 0x14000001;
+        qw += 7;
+        func_0021F328(theDraw, (unsigned int)(__SIZE_TYPE__)qw);
+    }
+
+    return view;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/mw/i3d", func_002273D8);
+#endif
 
 void func_00227A98(I3dTextureCacheNode *theNode, int theList)
 {

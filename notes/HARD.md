@@ -6,7 +6,7 @@ as NON_MATCHING with a `Blocker:` line; still not matched. Closest first: the
 top rows are for a stronger model, a second model family or the permuters.
 VU0/COP0 functions are in `notes/IMPOSSIBLE.md` instead.
 
-119 functions.
+120 functions.
 
 | edits | file | function | blocker | why here |
 |---:|---|---|---|---|
@@ -115,6 +115,7 @@ VU0/COP0 functions are in `notes/IMPOSSIBLE.md` instead.
 | 59 | `mw/i3d` | func_00221AB0 | sched: mid-loop epilogue block placement and view/end spill order (117/149 differ, 8 reloc | attempt.py: 4 tries without gain |
 | 60 | `mw/i3d` | func_0021FE68 | size: stack frame is -0x300 instead of -0x350 (0x50 bytes between matrix at 0x260 and spil | Blocker commit |
 | 62 | `mw/i3d` | func_00222CE0 | regs: end takes fp while thePacket spills to 0x40(sp) instead of fp/0x48(sp) plus prologue | Blocker commit |
+| 64 | `mw/i3d` | func_002273D8 | sched: 63/431 insns / 64 edits remain in theParams prologue scheduling, clip/viewport floa | Blocker commit |
 | 70 | `mw/i3d` | func_002291C8 | other: compiler does not emit pcpyld for 64-bit pair quadwords, emitting two sd stores ins | Blocker commit |
 | 73 | `mw/i3d` | func_00222560 | regs: $s5/$s6 swap (batchEnd/contextTag vs &buf2), extra lui 0x5000, and scheduling (134/1 | attempt.py: 4 tries without gain |
 | 74 | `mw/i3d` | func_0022A050 | sched: cursor folded to thePacket+0x10 in mode switch ($s5/$s6 swap), two daddu extensions | Blocker commit |
