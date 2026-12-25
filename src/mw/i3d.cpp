@@ -3264,7 +3264,238 @@ INCLUDE_RODATA("asm/nonmatchings/mw/i3d", D_003029F0);
 
 INCLUDE_RODATA("asm/nonmatchings/mw/i3d", D_003029F8);
 
+// NON_MATCHING: 328/391 differ, 7 relocs differ, 267 edits
+#ifdef NON_MATCHING
+extern void func_002372E0(I3dVector theOut, const I3dVector theIn);
+extern void func_00236990(I3dMatrix theOut, const I3dMatrix theIn);
+extern const unsigned long long D_003029F0;
+extern const unsigned long long D_003029F8;
+extern const unsigned short D_003026D0[120];
+extern const u_long128 D_00302970[][4];
+void *func_0021C960(void *thePacket, const I3dMatrix *theMatrix, int theCount,
+                    const I3dVector *theTexCoords, const I3dVector *theColor,
+                    const I3dVector *theNormals, const I3dVector *thePositions,
+                    const unsigned char *theFlags)
+{
+    unsigned int *w;
+    unsigned long long *q = (unsigned long long *)thePacket;
+    u_long128 *cursor;
+    unsigned int normalAddr = 0;
+
+    {
+        register unsigned long long tag PS2_REG("$15") = 1;
+        tag <<= 60;
+        tag |= 0x01000101;
+        q[1] = tag;
+    }
+    q[0] = 0x1000000BULL;
+    cursor = (u_long128 *)thePacket + 1;
+    w = (unsigned int *)cursor;
+    w[0] = 0;
+    w[3] = 0x6C098000;
+    w[4] = 0x190;
+    w[1] = 0;
+    w[5] = 0x3F7;
+    w[2] = 0;
+    w[6] = 0x3F4;
+
+    ((unsigned long long *)cursor)[4] = (theTexCoords != 0) ? D_003029F0 : D_003029F8;
+    ((unsigned long long *)cursor)[5] = 0x512A;
+    func_002372E0((float *)(cursor + 3), (theTexCoords != 0) ? D_003026B0 : D_003026C0);
+
+    w[0x5C / 4] = 0;
+    w[0x50 / 4] = 0x190;
+    w[0x54 / 4] = 0x3D6;
+    w[0x58 / 4] = 0x3D2;
+    ((float *)cursor)[0x4C / 4] = 1.0f;
+    ((float *)cursor)[0x48 / 4] = 1.0f;
+    ((float *)cursor)[0x44 / 4] = 1.0f;
+    ((float *)cursor)[0x40 / 4] = 1.0f;
+    func_00236990((I3dVector *)(cursor + 6), *theMatrix);
+
+    w[0xA4 / 4] = 0;
+    w[0xAC / 4] = 0;
+    w[0xA0 / 4] = 0x60018009;
+    w[0xA8 / 4] = 0x14000001;
+    cursor += 0xB;
+
+    if (theNormals == 0) {
+#ifdef TARGET_PS2
+        u_long128 zero = 0;
+#else
+        u_long128 zero = {{0, 0, 0, 0}};
+#endif
+        ((unsigned long long *)cursor)[0] = 0x10000004ULL;
+        {
+            register unsigned long long tag PS2_REG("$14") = 3;
+            tag <<= 60;
+            tag |= 0x01005000;
+            ((unsigned long long *)cursor)[1] = tag;
+        }
+        cursor += 1;
+        if (theColor == 0) {
+            ((float *)cursor)[3] = 1.0f;
+            ((float *)cursor)[2] = 1.0f;
+            ((float *)cursor)[1] = 1.0f;
+            ((float *)cursor)[0] = 1.0f;
+        } else {
+            *cursor = *(const u_long128 *)theColor;
+        }
+        w = (unsigned int *)cursor;
+        w[0x24 / 4] = 0;
+        w[0x10 / 4] = 0x20000000;
+        w[0x28 / 4] = 0;
+        cursor[3] = zero;
+        w[0x14 / 4] = 0x55555555;
+        w[0x18 / 4] = 0x7C50003C;
+        w[0x1C / 4] = 0x7C500121;
+        w[0x20 / 4] = 0x01000101;
+        w[0x2C / 4] = 0x30000000;
+        cursor += 4;
+    }
+
+    do {
+        int batchCount = ((unsigned int)theCount >= 0x51U) ? 0x50 : theCount;
+        int i;
+        u_long128 *dmaTagPtr;
+        unsigned int texAddr;
+        int offset;
+
+        ((unsigned long long *)cursor)[0] = (int)(0x10000000 | ((batchCount + 4) & 0xFFFF));
+        ((unsigned long long *)cursor)[1] = ((unsigned long long)((batchCount << 16) | 0x6C0001DC) << 32) | 0x10000000;
+        cursor += 1;
+        for (i = 0; i < batchCount; i++) {
+            cursor[i] = *(const u_long128 *)&thePositions[i];
+        }
+        cursor += batchCount;
+
+        w = (unsigned int *)cursor;
+        w[0xC / 4] = 0x6C028000;
+        w[0x10 / 4] = 0x190;
+        w[0] = 0;
+        w[0x14 / 4] = 0x3F4;
+        w[0x18 / 4] = 0x3F3;
+        w[0x30 / 4] = 0x60028002;
+        w[0x3C / 4] = 0x14000001;
+        w[0x24 / 4] = 0x8000;
+        w[0x34 / 4] = 0x15;
+        w[1] = 0;
+        w[2] = 0;
+        w[0x20 / 4] = 0;
+        w[0x28 / 4] = 0;
+        w[0x2C / 4] = batchCount;
+        w[0x38 / 4] = 0;
+        cursor += 4;
+
+        dmaTagPtr = cursor;
+        cursor += 1;
+
+        if (theTexCoords != 0) {
+            i = batchCount - 1;
+            do {
+                cursor[i] = *(const u_long128 *)&theTexCoords[i];
+                i--;
+            } while (i >= 0);
+            texAddr = ((unsigned int)(__SIZE_TYPE__)cursor << 4) >> 4;
+            cursor += batchCount;
+        } else {
+            texAddr = 0;
+        }
+
+        if (theNormals != 0) {
+            i = batchCount - 1;
+            do {
+                cursor[i] = *(const u_long128 *)&theNormals[i];
+                i--;
+            } while (i >= 0);
+            normalAddr = ((unsigned int)(__SIZE_TYPE__)cursor << 4) >> 4;
+            cursor += batchCount;
+        }
+
+        ((unsigned long long *)dmaTagPtr)[1] = 0;
+        ((unsigned long long *)dmaTagPtr)[0] = ((unsigned long long)(int)(((unsigned int)(__SIZE_TYPE__)cursor << 4) >> 4) << 32) | 0x20000000;
+
+        offset = 0;
+        do {
+            int slice = batchCount - offset;
+            int step = 0;
+
+            if (slice >= 0x15) {
+                slice = 0x14;
+                step = 2;
+            }
+            if (theTexCoords != 0) {
+                ((unsigned long long *)cursor)[0] = ((unsigned long long)(int)(texAddr + offset * 16) << 32) | (int)(0x30000000 | (slice & 0xFFFF));
+                ((unsigned long long *)cursor)[1] = (unsigned long long)((slice << 16) | 0x6C008028) << 32;
+                cursor += 1;
+            }
+            if (theNormals != 0) {
+                ((unsigned long long *)cursor)[1] = (unsigned long long)((slice << 16) | 0x6C00803C) << 32;
+                ((unsigned long long *)cursor)[0] = ((unsigned long long)(int)(normalAddr + offset * 16) << 32) | (int)(0x30000000 | (slice & 0xFFFF));
+                cursor += 1;
+            }
+            if (theFlags == 0) {
+                int n = (slice + 7) / 8;
+                ((unsigned long long *)cursor)[1] = (unsigned long long)((n << 19) | 0x66008050) << 32;
+                ((unsigned long long *)cursor)[0] = ((unsigned long long)(int)((const u_long128 (*)[3])D_003026D0)[offset / 18] << 32) | (int)(0x30000000 | (n & 0xFFFF));
+                cursor += 1;
+            } else {
+                int groups = (slice + 3) / 4;
+                int vertex = offset;
+                int group = 0;
+
+                ((unsigned long long *)cursor)[0] = (int)(0x10000000 | (groups & 0xFFFF));
+                ((unsigned long long *)cursor)[1] = (unsigned long long)((groups << 18) | 0x65008050) << 32;
+                cursor += 1;
+                if (groups > 0) {
+                    do {
+                        unsigned int *out = (unsigned int *)(group * 16 + (__SIZE_TYPE__)cursor);
+                        int remaining = 3;
+
+                        do {
+                            unsigned int index = vertex + 0x8000U;
+
+                            --remaining;
+                            if (theFlags[vertex] == 0) {
+                                index = vertex;
+                            }
+                            *out++ = index;
+                            ++vertex;
+                        } while (remaining >= 0);
+                        ++group;
+                    } while (group < groups);
+                }
+                cursor += groups;
+            }
+            ((unsigned long long *)cursor)[1] = (unsigned long long)0x0320D009 << 15;
+            ((unsigned long long *)cursor)[0] = ((unsigned long long)(int)(theTexCoords != 0 ? D_00302970[1] : D_00302970[0]) << 32) | 0x30000004;
+            offset += slice - step;
+            ((unsigned long long *)cursor)[2] = 0x10000000ULL;
+            ((unsigned long long *)cursor)[3] = ((unsigned long long)0x14000001ULL << 32) | (unsigned int)slice;
+            cursor += 2;
+        } while (offset != batchCount);
+
+        batchCount -= 2;
+        theCount -= batchCount;
+        if ((unsigned int)theCount >= 3U) {
+            if (theTexCoords != 0) {
+                theTexCoords += batchCount;
+            }
+            if (theNormals != 0) {
+                theNormals += batchCount;
+            }
+            if (theFlags != 0) {
+                theFlags += batchCount;
+            }
+            thePositions += batchCount;
+        }
+    } while ((unsigned int)theCount >= 3U);
+
+    return cursor;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/mw/i3d", func_0021C960);
+#endif
 
 // NON_MATCHING: 5/14 differ, 5 edits
 #ifdef NON_MATCHING
