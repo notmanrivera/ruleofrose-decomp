@@ -1170,6 +1170,9 @@ static inline float clampRot(float r)
     if (r > DOG_PI / 180.0f) r = DOG_PI / 180.0f;
     return r;
 }
+#ifdef ROR_ENHANCE
+#include "enhance.h"
+#endif
 extern "C" void live__22MagLifeBwnCtrlModeBarkR14MagLifeBwnCtrl(MagLifeBwnCtrlModeBark *arg0, MagLifeBwnCtrl *arg1)
 {
     int &work = arg1->m_data;
@@ -1234,6 +1237,11 @@ extern "C" void live__22MagLifeBwnCtrlModeBarkR14MagLifeBwnCtrl(MagLifeBwnCtrlMo
             } else {
                 work = MODE_MOVE;
             }
+#ifdef ROR_ENHANCE
+        } else if (ror_enhance_brown_bites()) {
+            arg0->m_unk20 = 110.0f;
+            work = list.m_info[no].m_dist < 115.0f ? MODE_ROTATE2 : MODE_MOVE;
+#endif
         } else if (vecDistYaw(&pos.m_x, &yaw, &arg1->m_targetPos.x) < 200.0f) {
             arg1->m_bwn->message(8, *(int *)&yaw, 0);        // message 8 takes the angle as its bits
             work = MODE_ROTATING;
@@ -1269,6 +1277,11 @@ extern "C" void live__22MagLifeBwnCtrlModeBarkR14MagLifeBwnCtrl(MagLifeBwnCtrlMo
             } else {
                 work = MODE_MOVE;
             }
+#ifdef ROR_ENHANCE
+        } else if (ror_enhance_brown_bites()) {
+            arg0->m_unk20 = 110.0f;
+            work = dist < 115.0f ? MODE_ROTATE2 : MODE_MOVE;
+#endif
         } else if (dist < 200.0f) {
             arg1->m_bwn->message(8, *(int *)&yaw, 0);
             work = MODE_ROTATING;
@@ -1316,6 +1329,10 @@ extern "C" void live__22MagLifeBwnCtrlModeBarkR14MagLifeBwnCtrl(MagLifeBwnCtrlMo
                 int uid = func_0010411C(arg0->m_unk24);
                 if (uid == 0x401 || uid == 0x421) {
                     work = MODE_START;
+#ifdef ROR_ENHANCE
+                } else if (ror_enhance_brown_bites()) {
+                    work = MODE_START;
+#endif
                 } else if (func_0010423C(0, 10) == 0) {
                     work = MODE_WAIT;
                 } else if (func_0010423C(0, 10) == 0) {
@@ -1454,6 +1471,12 @@ extern "C" void live__22MagLifeBwnCtrlModeBarkR14MagLifeBwnCtrl(MagLifeBwnCtrlMo
             addVec(actor->m_pos, step);
             actor->m_dirty = 1;
         }
+#ifdef ROR_ENHANCE
+        if (arg0->m_unk28 != 0x401 && arg0->m_unk28 != 0x421 && ror_enhance_brown_biting(arg0->m_unk24)) {
+            arg1->m_unk0C = 0;
+            work = MODE_UNBITE;
+        }
+#endif
         break;
     }
     case MODE_UNBITE: {

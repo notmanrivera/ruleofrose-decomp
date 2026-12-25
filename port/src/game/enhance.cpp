@@ -309,6 +309,32 @@ void ror_enhance_touch_again(GamTrgMan *self, float *pos, float *rot)
     s_again = false;
 }
 
+// In the game he bites two kinds of foes, and only barks at the rest. The
+// clock is the game's frames.
+enum { BITE_HURTS = 10, BITE_ENDS = 22, BITE_REST = 45 };
+static int s_bite;
+static unsigned int s_biteNext;
+
+int ror_enhance_brown_bites()
+{
+    unsigned int now = D_007812C0.m_vcount;
+    if (s_biteNext > now + BITE_REST)       // a game loaded: its clock is another
+        s_biteNext = 0;
+    s_bite = 0;
+    return g_enhance.brown != 0.0f && now >= s_biteNext;
+}
+
+int ror_enhance_brown_biting(int foe)
+{
+    enum { ATTACK = 0xB, LIGHT = 1 };
+    if (++s_bite == BITE_HURTS)
+        func_001FAC60(ATTACK, D_007812C0.m_dog->getOID(), (int)g_enhance.brown, 0, 0, foe, LIGHT);
+    if (s_bite < BITE_ENDS)
+        return 0;
+    s_biteNext = D_007812C0.m_vcount + BITE_REST;
+    return 1;
+}
+
 int ror_enhance_looking()
 {
     return s_looking;

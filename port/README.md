@@ -175,6 +175,7 @@ folder, which the game reads by itself (not with `--headless`).
 | `cancel` | 1 | 0 | letting go of R1 before a blow lands stops it |
 | `aim` | 1 | 0 | the revolver shoots where she aims, not up to 10 degrees to either side |
 | `boss` | 2 | 1 | damage to bosses |
+| `brown` | 100 | 0 | Brown bites every foe, not only two kinds of them: what a bite takes (a blow of hers takes some 330); it stops what the foe was doing |
 | `menu` | 1 | 0 | the item menu starts on an action that can be used, and wraps around (one press up from the top is Drop) |
 | `map` | 1 | 0 | Select opens the map even when its item is not carried |
 | `touch` | 35 | 0 | when the cross button finds nothing, doors, people and things this much farther answer too |

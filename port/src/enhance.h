@@ -22,6 +22,7 @@ struct RorEnhance {
     float doors;        // 1: the way from one room to the next runs fast
     float sign;         // 1: a sign shows when something would answer the button
     float camera;       // 1: the right stick or the mouse turns the camera around her
+    float brown;        // what a bite of Brown's takes, 0 = he only barks at most foes, as in the game
     float dodge;        // 1: a quick step no blow or grab reaches
 };
 
@@ -49,6 +50,8 @@ void ror_enhance_answers();                     // ... and a trigger says yes
 void ror_enhance_look(GamTrgMan *self, float *pos, float *rot);     // its end: asks
 void ror_enhance_camera(MagScene *scene);       // once per frame at play, after the game placed it
 int ror_enhance_camera_back();                  // L2 or R2: true: it was hers, and is the game's again
+int ror_enhance_brown_bites();                  // true: he goes for this foe, not only barks
+int ror_enhance_brown_biting(int foe);          // each frame of a bite; true: he lets go
 int ror_enhance_mercy();                        // true: she cannot be hurt now
 int ror_enhance_damage(int target, int damage); // what she deals to `target`
 
