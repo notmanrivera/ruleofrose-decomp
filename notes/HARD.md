@@ -6,7 +6,7 @@ as NON_MATCHING with a `Blocker:` line; still not matched. Closest first: the
 top rows are for a stronger model, a second model family or the permuters.
 VU0/COP0 functions are in `notes/IMPOSSIBLE.md` instead.
 
-111 functions.
+112 functions.
 
 | edits | file | function | blocker | why here |
 |---:|---|---|---|---|
@@ -53,6 +53,7 @@ VU0/COP0 functions are in `notes/IMPOSSIBLE.md` instead.
 | 6 | `mw/i3d` | func_00220FB0 | sched: the return pointer is advanced directly in the return register and the epilogue is  | attempt.py: 4 tries without gain |
 | 6 | `mw/i3d` | func_00225378 | bnel: loop repeats with a store in the branch delay slot | Blocker commit |
 | 6 | `mw/i3d` | func_00228C38 | sched: frame setup and tail-call loads are reordered | Blocker commit |
+| 6 | `mw/i3d` | func_002337E0 | other: func_002337E0 itself (0x002337E0..0x002338C8, 0xe8 bytes) matches, but splat includ | Blocker commit |
 | 6 | `mw/i3d` | func_00236968 | regs: quadword zero uses a temporary | Blocker commit |
 | 7 | `mw/i3d` | func_00218FA8 | sched: seven instructions differ in transfer-tag register allocation and loop scheduling | attempt.py: 8 tries |
 | 7 | `mw/i3d` | func_0021A888 | bnel: loop branch and item pointer setup differ | Blocker commit |
