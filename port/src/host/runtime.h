@@ -124,7 +124,7 @@ bool input_playing();            // she can be moved
 bool prompts_set(const std::string &name, std::string &err);    // --prompts, prompts=NAME
 void input_event(const SDL_Event &e);
 uint16_t input_read(uint8_t sticks[4]);
-bool input_hurry(uint16_t pad);  // the scenes are to run fast now (--improve skip)
+bool input_hurry(uint16_t pad);  // the scenes are to run fast now (--improve skip, doors)
 extern bool g_hurry;
 void enhance_help(FILE *f);
 

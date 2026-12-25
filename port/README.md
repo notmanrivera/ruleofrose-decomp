@@ -182,6 +182,7 @@ folder, which the game reads by itself (not with `--headless`).
 | `strike` | 1 | 1 | damage she deals, times this |
 | `difficulty=story` | | `original` | sets the last two and `boss`: `story`, `original` or `nightmare` |
 | `skip` | 1 | 0 | R3 or V, held, runs scenes, films and waits as fast as the PC can, silent; it stops by itself once she can be moved |
+| `doors` | 1 | 0 | going from one room to the next (a walk, a fade and the loading, some 3 seconds) runs as fast as the PC can: only the loading the first time through a door, all of it from then on; messages and scenes there do not |
 | `dodge` | 1 | 0 | ○ with the weapon ready, or the dodge key, is a quick step the way the stick points (back, if it is let go) that no blow or grab reaches; it costs a little stamina |
 
 ## How it links

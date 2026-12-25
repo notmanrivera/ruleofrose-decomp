@@ -16,6 +16,7 @@ extern "C" void func_0011EE00(MagLifePC *self, DogVector *move, float rot, float
 extern "C" void func_0011F884(MagLifePC *self, const char *theMotion, float theRotY, float theDt);
 extern const char *D_002973B0[8];       // the steps with a weapon ready, by direction
 extern const float D_002EACC0[8];       // and the way each one goes
+extern "C" int func_001CF9D4(GamMan *self);
 extern "C" EmyMain *func_001636A4(EmyManager *self, int id);
 
 enum { MODE_WAIT = 1, MODE_READY = 5, MODE_READY_MOVE = 6, MODE_ATTACKING = 10, MODE_DAMAGE = 14 };     // MagLifePC::m_no
@@ -34,6 +35,58 @@ static bool isFall(const MagLifePC *pc)
 {
     return pc->m_no == MODE_DAMAGE
         && (pc->m_mode_damage.m_type == DAMAGE_FALL_BACK || pc->m_mode_damage.m_type == DAMAGE_FALL_FRONT);
+}
+
+// The way out is a walk, a fade and the loading, some 3 seconds. Which
+// trigger is one shows only when its script changes the room, so the first
+// time through just the loading runs fast, and all of it from then on.
+struct Door { int chapter, map, id, script; };
+static Door s_doors[256];
+static int s_doorNum;
+static Door s_leaving;
+static bool s_jumped;
+
+static int knownDoor()
+{
+    for (int i = 0; i < s_doorNum && i < 256; i++) {
+        const Door &d = s_doors[i];
+        if (d.chapter == s_leaving.chapter && d.map == s_leaving.map && d.id == s_leaving.id && d.script == s_leaving.script)
+            return i;
+    }
+    return -1;
+}
+
+void ror_enhance_leave(int id, int script)
+{
+    s_leaving.chapter = D_007812C0.m_chapter;
+    s_leaving.map = D_007812C0.m_mapNo;
+    s_leaving.id = id;
+    s_leaving.script = script;
+    s_jumped = false;
+    if (g_enhance.doors != 0.0f && knownDoor() >= 0)
+        ror_hurry_door(360);
+}
+
+void ror_enhance_jump()
+{
+    if (s_leaving.id != 0 && knownDoor() < 0)
+        s_doors[s_doorNum++ % 256] = s_leaving;
+    s_leaving.id = 0;
+    s_jumped = true;
+    if (g_enhance.doors != 0.0f)
+        ror_hurry_door(360);
+}
+
+// A scene may follow, which is not to run fast.
+void ror_enhance_arrive()
+{
+    ror_hurry_door(g_enhance.doors != 0.0f ? 30 : 0);
+}
+
+// A message, or a scene (they put sysFlg 0x100 out before any room changes).
+int ror_enhance_stay()
+{
+    return func_001CF9D4(&D_007812C0) || (!s_jumped && !D_007812C0.chkSysFlg(0x100));
 }
 
 void ror_enhance_pc_live(MagLifePC *pc)

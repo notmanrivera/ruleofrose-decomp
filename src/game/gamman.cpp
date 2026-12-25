@@ -4613,6 +4613,9 @@ extern "C" void func_001CD044(GamMan *arg0, int arg1, int arg2, int arg3, int ar
                 break;
             }
             func_001E7544(&D_007A3D80, 1);
+#ifdef ROR_ENHANCE
+            ror_enhance_jump();
+#endif
         }
     }
 }
@@ -4756,6 +4759,9 @@ extern "C" void func_001CD7C8(GamMan *self)
     }
     func_001C65E8(self, 2);
     func_001E7544(&D_007A3D80, 0);
+#ifdef ROR_ENHANCE
+    ror_enhance_arrive();
+#endif
 }
 
 

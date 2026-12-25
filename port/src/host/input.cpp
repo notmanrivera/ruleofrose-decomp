@@ -61,6 +61,7 @@ bool g_tapped[KEY_COUNT];       // pressed since the last read, even if let go
 int g_screen, g_zoomed;         // the last ror_keys_screen
 long g_screen_end;
 bool g_hurrying;                // its key is down
+long g_door_end;                // a way out runs fast until then
 bool g_dodging;                 // its key is down
 long g_dodge_end;
 bool g_bound, g_classic;
@@ -295,7 +296,14 @@ uint16_t input_read(uint8_t sticks[4])
 // Never while she can be moved: it ends by itself when the scene does.
 bool input_hurry(uint16_t pad)
 {
-    return g_enhance.skip != 0.0f && screen() == ROR_SCREEN_MENU && (g_hurrying || (pad & 0x0004));
+    if (screen() != ROR_SCREEN_MENU)
+        return false;
+    if (g_vsyncs < g_door_end) {
+        if (!ror_enhance_stay())
+            return true;
+        g_door_end = 0;         // a message or a scene: not to run fast
+    }
+    return g_enhance.skip != 0.0f && (g_hurrying || (pad & 0x0004));
 }
 
 }  // namespace ror
@@ -307,6 +315,11 @@ extern "C" int ror_prompt_keys()
     if (g_prompts != AUTO)
         return g_prompts == KEYS ? 1 + screen() : 0;
     return !SDL_HasGamepad() || g_last == KEYBOARD ? 1 + screen() : 0;
+}
+
+extern "C" void ror_hurry_door(int vsyncs)
+{
+    ror::g_door_end = ror::g_vsyncs + vsyncs;
 }
 
 extern "C" int ror_dodge_key()

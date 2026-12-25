@@ -19,6 +19,7 @@ struct RorEnhance {
     float hurt;         // damage she takes, 1 = the game's
     float strike;       // damage she deals, 1 = the game's
     float skip;         // 1: a button held runs the scenes fast
+    float doors;        // 1: the way from one room to the next runs fast
     float dodge;        // 1: a quick step no blow or grab reaches
 };
 
@@ -36,6 +37,10 @@ int ror_enhance_dodge(MagLifePC *pc, BedPad *pad);      // true: she is dodging,
 int ror_enhance_hurt(int damage);
 int ror_enhance_touch(unsigned int flg);        // trigger loop: true: leave this one out of the second look
 void ror_enhance_touch_again(GamTrgMan *self, float *pos, float *rot);  // ... and its end
+void ror_enhance_leave(int id, int script);     // a trigger's script begins: a way out, perhaps
+void ror_enhance_jump();                        // ... it is: the next room will load
+void ror_enhance_arrive();                      // ... and it is ready
+int ror_enhance_stay();                         // true: it was not a way out, this time
 int ror_enhance_mercy();                        // true: she cannot be hurt now
 int ror_enhance_damage(int target, int damage); // what she deals to `target`
 
@@ -47,6 +52,7 @@ void ror_enhance_buttons(S2dMes *self);         // the menus' button pictures, a
 enum { ROR_SCREEN_MENU, ROR_SCREEN_MAP, ROR_SCREEN_LIST, ROR_SCREEN_PLAY, ROR_SCREENS };
 void ror_keys_screen(int screen, int zoomed);   // each frame, by a screen with keys of its own
 int ror_dodge_key();                            // true once for each press of the dodge key
+void ror_hurry_door(int vsyncs);                // run fast for so long, at most
 int ror_prompt_keys();                          // 1 + the screen: show its keys, 0: the pad's buttons
 const char *ror_key_label(unsigned int button); // of a pad button; "@R": the mouse's right button
 #ifdef __cplusplus

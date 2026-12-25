@@ -4022,6 +4022,9 @@ extern "C" void func_001DEE78(GamTrgMan *arg0, float *arg1, float *arg2)
                 func_001E0C2C(arg0, 2, (*act).m_id, 0x20000000);
                 func_001C65E8(&D_007812C0, 0x8000);
                 done = 1;
+#ifdef ROR_ENHANCE
+                ror_enhance_leave((*act).m_id, (*act).m_unk34);
+#endif
             }
             if ((*act).m_flg & 0x40) {
                 D_007812C0.unsetSysFlg2(0x80000);
