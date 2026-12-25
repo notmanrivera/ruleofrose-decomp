@@ -6,7 +6,7 @@ as NON_MATCHING with a `Blocker:` line; still not matched. Closest first: the
 top rows are for a stronger model, a second model family or the permuters.
 VU0/COP0 functions are in `notes/IMPOSSIBLE.md` instead.
 
-122 functions.
+123 functions.
 
 | edits | file | function | blocker | why here |
 |---:|---|---|---|---|
@@ -132,3 +132,4 @@ VU0/COP0 functions are in `notes/IMPOSSIBLE.md` instead.
 | 166 | `mw/i3d` | func_002197C8 | regs: ee-gcc 3.2 emits lwu instead of lw on m_levels bitpacking, hoists m_height/m_width l | attempt.py: 4 tries without gain |
 | 223 | `mw/i3d` | func_002193F0 | regs: ee-gcc 3.2 emits lwu instead of lw on m_levels/trxreg bitpacking, daddu after andi o | Blocker commit |
 | 267 | `mw/i3d` | func_0021C960 | other: ee-gcc 3.2 ignores __builtin_prefetch so the two backward copy loops lack pref 0x00 | Blocker commit |
+| 413 | `mw/i3d` | func_002210F0 | sched: stack frame is -0xF00 instead of -0xF10 (shifting spill offsets), switch(flagMask)  | attempt.py: 4 tries without gain |
