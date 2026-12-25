@@ -6,7 +6,7 @@ as NON_MATCHING with a `Blocker:` line; still not matched. Closest first: the
 top rows are for a stronger model, a second model family or the permuters.
 VU0/COP0 functions are in `notes/IMPOSSIBLE.md` instead.
 
-93 functions.
+95 functions.
 
 | edits | file | function | blocker | why here |
 |---:|---|---|---|---|
@@ -99,7 +99,9 @@ VU0/COP0 functions are in `notes/IMPOSSIBLE.md` instead.
 | 35 | `mw/i3d` | func_00222AA0 | regs: callee-saved register assignment and delay-slot scheduling (54/144 differ, 35 edits) | attempt.py: 4 tries without gain |
 | 38 | `mw/i3d` | func_002261B8 | sched: reference and unpack paths use different branch layouts and tag assembly schedules | attempt.py: 4 tries without gain |
 | 40 | `mw/i3d` | func_00225498 | sched: output pointer setup moves into the prologue, and the branch and store schedules st | attempt.py: 8 tries |
+| 44 | `mw/i3d` | func_00224B28 | sched: m_unk14 load hoisting above thePacket stores and csa shift conversion (60/150 diffe | attempt.py: 4 tries without gain |
 | 44 | `mw/i3d` | func_00226628 | sched: float register allocation and mula/div scheduling differ in theFull branch | attempt.py: 4 tries without gain |
+| 59 | `mw/i3d` | func_00221AB0 | sched: mid-loop epilogue block placement and view/end spill order (117/149 differ, 8 reloc | attempt.py: 4 tries without gain |
 | 60 | `mw/i3d` | func_0021FE68 | size: stack frame is -0x300 instead of -0x350 (0x50 bytes between matrix at 0x260 and spil | Blocker commit |
 | 70 | `mw/i3d` | func_002291C8 | other: compiler does not emit pcpyld for 64-bit pair quadwords, emitting two sd stores ins | Blocker commit |
 | 83 | `mw/i3d` | func_0021A270 | size: GCC folds the incremental packet cursor updates into base-relative stores and schedu | attempt.py: 4 tries without gain |
