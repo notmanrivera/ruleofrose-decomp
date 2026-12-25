@@ -142,7 +142,7 @@ typedef struct I3rRenderItemEntryData {
 typedef struct I3rRenderItemAdjustment {
     unsigned char m_pad00[0x20];
     float m_unk20;
-    unsigned char m_pad24;
+    unsigned char m_unk24;
     unsigned char m_unk25;
 } I3rRenderItemAdjustment;
 

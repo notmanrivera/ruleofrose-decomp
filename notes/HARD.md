@@ -6,7 +6,7 @@ as NON_MATCHING with a `Blocker:` line; still not matched. Closest first: the
 top rows are for a stronger model, a second model family or the permuters.
 VU0/COP0 functions are in `notes/IMPOSSIBLE.md` instead.
 
-95 functions.
+97 functions.
 
 | edits | file | function | blocker | why here |
 |---:|---|---|---|---|
@@ -85,6 +85,7 @@ VU0/COP0 functions are in `notes/IMPOSSIBLE.md` instead.
 | 19 | `mw/i3d` | func_0021F0D8 | sched: packet cursor increments and 128-bit stores are ordered differently, and the stack  | attempt.py: 8 tries |
 | 19 | `mw/i3d` | func_00224A30 | sched: packet allocation, callback setup, and register restores are scheduled differently; | attempt.py: 8 tries |
 | 19 | `mw/i3d` | func_00230160 | sched: the unit constant loads and channel-mask update differ in placement and register us | attempt.py: 8 tries |
+| 21 | `mw/i3d` | func_00228F50 | sched: minor hash sum, beqz delay-slot, node/offsets store, and func_00228CE8 arg/m_unk34  | Blocker commit |
 | 22 | `mw/i3d` | func_00218D40 | other: compiler does not emit plzcw | Blocker commit |
 | 22 | `mw/i3d` | func_0022C328 | sched: GCC reorders the header loads and offset stores and reuses two stack loads from the | attempt.py: 8 tries |
 | 23 | `mw/i3d` | func_0022A448 | sched: missing two daddu pre-shift moves and daddu/dsll order in thePacket[0] (26 edits) | attempt.py: 4 tries without gain |
@@ -103,5 +104,6 @@ VU0/COP0 functions are in `notes/IMPOSSIBLE.md` instead.
 | 44 | `mw/i3d` | func_00226628 | sched: float register allocation and mula/div scheduling differ in theFull branch | attempt.py: 4 tries without gain |
 | 59 | `mw/i3d` | func_00221AB0 | sched: mid-loop epilogue block placement and view/end spill order (117/149 differ, 8 reloc | attempt.py: 4 tries without gain |
 | 60 | `mw/i3d` | func_0021FE68 | size: stack frame is -0x300 instead of -0x350 (0x50 bytes between matrix at 0x260 and spil | Blocker commit |
+| 62 | `mw/i3d` | func_00222CE0 | regs: end takes fp while thePacket spills to 0x40(sp) instead of fp/0x48(sp) plus prologue | Blocker commit |
 | 70 | `mw/i3d` | func_002291C8 | other: compiler does not emit pcpyld for 64-bit pair quadwords, emitting two sd stores ins | Blocker commit |
 | 83 | `mw/i3d` | func_0021A270 | size: GCC folds the incremental packet cursor updates into base-relative stores and schedu | attempt.py: 4 tries without gain |
