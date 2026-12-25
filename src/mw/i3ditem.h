@@ -277,7 +277,7 @@ typedef struct I3cNode {
 typedef struct I3cRoot {
     unsigned char m_pad00[0x10];
     unsigned char m_unk10;
-    unsigned char m_pad11;
+    unsigned char m_unk11;
     unsigned char m_unk12;
     unsigned char m_pad13;
     unsigned short m_nodeCount;
@@ -291,6 +291,28 @@ typedef struct I3cTreeNode {
     unsigned char m_pad02[6];
     unsigned int m_dataOffset;
 } I3cTreeNode;
+
+typedef struct I3cTriangleAttr {
+    unsigned short m_unk00[3];
+    unsigned char m_unk06;
+    unsigned char m_pad07;
+} I3cTriangleAttr;
+
+struct I3cQuery {
+    void *m_root;
+    float (*m_mat)[4][4];
+    short *m_colli_tbl;
+    int m_group;
+    int (*m_func)(struct I3cQuery *theQuery, void *, unsigned short *theTri, float (*theVert)[4],
+                  float *theNormal, float *theHit);
+    int m_unk14;
+    void *m_user;
+    int m_unk1C;
+    int m_unk20;
+    int m_unk24;
+    int m_unk28;
+    int m_unk2C;
+};
 
 typedef struct I3dClut {
     I3dTextureResource m_resource;

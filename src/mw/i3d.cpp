@@ -12391,7 +12391,83 @@ void func_00233258(I3dVector theWeights, const I3dVector *theVertices,
     func_00237360(theWeights, areas, 1.0f / (areas[0] + areas[1] + areaC));
 }
 
+// NON_MATCHING: 52/157 differ, 55 edits
+#ifdef NON_MATCHING
+typedef struct I3cAttrPtrs {
+    const float *p[3];
+} I3cAttrPtrs;
+
+int func_002333B0(float *theOut, const I3cQuery *theQuery, const unsigned short *theTriangle,
+                  const I3dVector *theVertices, const float *theDefault, const I3dVector thePoint)
+{
+    int ret = 0;
+    const I3cNodeEntry *entry = (const I3cNodeEntry *)theQuery->m_unk1C;
+    const I3cTriangleAttr *table = (const I3cTriangleAttr *)entry->m_unk24;
+    register const float *def PS2_REG("$17") = theDefault;
+
+    if (table != 0) {
+        const I3cRoot *root = (const I3cRoot *)theQuery->m_root;
+        const I3cTriangleAttr *attr = &table[theTriangle[3]];
+        unsigned int stride = root->m_unk11;
+        const unsigned char *base = (const unsigned char *)(root + 1);
+        I3cAttrPtrs verts;
+        {
+            I3cAttrPtrs tmp;
+            tmp.p[0] = (const float *)(base + attr->m_unk00[0] * stride);
+            tmp.p[1] = (const float *)(base + attr->m_unk00[1] * stride);
+            tmp.p[2] = (const float *)(base + attr->m_unk00[2] * stride);
+            verts = tmp;
+        }
+        {
+            I3dVector weights ALIGNED(16);
+
+            func_00233258(weights, theVertices, theTriangle, thePoint);
+
+            switch (attr->m_unk06 >> 4) {
+            default:
+                __builtin_memset(theOut, 0, 20);
+                break;
+            case 1:
+                theOut[0] = verts.p[0][0] * weights[0] + verts.p[1][0] * weights[1] + verts.p[2][0] * weights[2];
+                theOut[1] = verts.p[0][1] * weights[0] + verts.p[1][1] * weights[1] + verts.p[2][1] * weights[2];
+                theOut[2] = def[0];
+                theOut[3] = def[1];
+                theOut[4] = def[2];
+                break;
+            case 3:
+                {
+                    register float w0 PS2_REG("$f7") = weights[0];
+                    register float w1 PS2_REG("$f6") = weights[1];
+                    register float w2 PS2_REG("$f5") = weights[2];
+                    float v0 = verts.p[0][0] * w0 + verts.p[1][0] * w1 + verts.p[2][0] * w2;
+                    float v1 = verts.p[0][1] * w0 + verts.p[1][1] * w1 + verts.p[2][1] * w2;
+                    float v2 = verts.p[0][2] * w0 + verts.p[1][2] * w1 + verts.p[2][2] * w2;
+                    float v3 = verts.p[0][3] * w0 + verts.p[1][3] * w1 + verts.p[2][3] * w2;
+                    float v4 = verts.p[0][4] * w0 + verts.p[1][4] * w1 + verts.p[2][4] * w2;
+
+                    theOut[0] = v0;
+                    theOut[1] = v1;
+                    theOut[2] = v2;
+                    theOut[3] = v3;
+                    theOut[4] = v4;
+                }
+                break;
+            case 2:
+                theOut[0] = 0.0f;
+                theOut[1] = 0.0f;
+                theOut[2] = verts.p[0][0] * weights[0] + verts.p[1][0] * weights[1] + verts.p[2][0] * weights[2];
+                theOut[3] = verts.p[0][1] * weights[0] + verts.p[1][1] * weights[1] + verts.p[2][1] * weights[2];
+                theOut[4] = verts.p[0][2] * weights[0] + verts.p[1][2] * weights[1] + verts.p[2][2] * weights[2];
+                break;
+            }
+            ret = attr->m_unk06 >> 4;
+        }
+    }
+    return ret;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/mw/i3d", func_002333B0);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/mw/i3d", func_00233628);
 
