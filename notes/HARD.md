@@ -6,7 +6,7 @@ as NON_MATCHING with a `Blocker:` line; still not matched. Closest first: the
 top rows are for a stronger model, a second model family or the permuters.
 VU0/COP0 functions are in `notes/IMPOSSIBLE.md` instead.
 
-90 functions.
+93 functions.
 
 | edits | file | function | blocker | why here |
 |---:|---|---|---|---|
@@ -65,10 +65,12 @@ VU0/COP0 functions are in `notes/IMPOSSIBLE.md` instead.
 | 8 | `mw/i3d` | func_00223AD8 | sched: callback and DMA address stores are reordered | Blocker commit |
 | 8 | `mw/i3d` | func_002364F0 | sched: the upper-bound constant load and final range checks use different delay slots | attempt.py: 8 tries |
 | 8 | `mw/i3d` | func_00237240 | size: memcmp call replaces the inline pcpyud comparison | attempt.py: 8 tries |
+| 9 | `mw/i3d` | func_00222850 | sched: addiu/sd order before func_0021B490 and lw delay slot on func_00236980 (7/147 diffe | attempt.py: 4 tries without gain |
 | 9 | `mw/i3d` | func_00228650 | regs: / swapped in loops 2 and 3 (9 edits) | attempt.py: 4 tries without gain |
 | 10 | `mw/i3d` | func_00220098 | sched: 3 jal argument-setup pairs swapped around delay slots (10 edits) | attempt.py: 4 tries without gain |
 | 10 | `mw/i3d` | func_00224440 | sched: DMA tag and cursor writes use a different instruction schedule | attempt.py: 4 tries without gain |
 | 10 | `mw/i3d` | func_00236FD0 | sched: The projected X store, Z multiply, and depth conversions still differ by 10 edits.  | attempt.py: 7 tries |
+| 11 | `mw/i3d` | func_0021E1D8 | sched: ++i scheduling around beqz and lw / order in func_0021C940 calls (9/147 differ, 11  | attempt.py: 4 tries without gain |
 | 12 | `mw/i3d` | func_00223808 | sched: packet link stores, sort key, and register restores interleave differently | attempt.py: 8 tries |
 | 12 | `mw/i3d` | func_0022F070 | regs: the times base spills while the rates base remains in fp, shifting the loop schedule | attempt.py: 8 tries |
 | 13 | `mw/i3d` | func_0021E5A0 | sched: the optional fog call arguments and the GIF tag shift and store sequence differ | attempt.py: 8 tries |
@@ -94,6 +96,7 @@ VU0/COP0 functions are in `notes/IMPOSSIBLE.md` instead.
 | 32 | `mw/i3d` | func_00237788 | other: GCC emits scalar word copies and a stack temporary instead of the pextlw, pextuw, p | attempt.py: 8 tries |
 | 33 | `mw/i3d` | func_002244F0 | sched: address conversion and DMA tag stores are scheduled differently around the packet c | attempt.py: 8 tries |
 | 33 | `mw/i3d` | func_002283E8 | sched: cache traversal folds a branch in the backward scan and schedules accumulator updat | attempt.py: 4 tries without gain |
+| 35 | `mw/i3d` | func_00222AA0 | regs: callee-saved register assignment and delay-slot scheduling (54/144 differ, 35 edits) | attempt.py: 4 tries without gain |
 | 38 | `mw/i3d` | func_002261B8 | sched: reference and unpack paths use different branch layouts and tag assembly schedules | attempt.py: 4 tries without gain |
 | 40 | `mw/i3d` | func_00225498 | sched: output pointer setup moves into the prologue, and the branch and store schedules st | attempt.py: 8 tries |
 | 44 | `mw/i3d` | func_00226628 | sched: float register allocation and mula/div scheduling differ in theFull branch | attempt.py: 4 tries without gain |

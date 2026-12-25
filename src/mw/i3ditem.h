@@ -91,7 +91,7 @@ typedef struct I3dAnimatedValue {
 } I3dAnimatedValue;
 
 typedef struct I3rRenderItemBounds {
-    unsigned char m_pad00[0x30];
+    float m_unk00[3][4];
     float m_unk30[4];
 } I3rRenderItemBounds;
 
