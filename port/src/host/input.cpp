@@ -17,12 +17,13 @@ namespace {
 enum { MOUSE_LEFT = SDL_SCANCODE_COUNT, MOUSE_MIDDLE, MOUSE_RIGHT, WHEEL_UP, WHEEL_DOWN, KEY_COUNT };
 const char *const kMouse[] = {"MouseLeft", "MouseMiddle", "MouseRight", "WheelUp", "WheelDown"};
 
+enum { EVERYWHERE, PAGES, PLAY, PLACES };
 struct Action {
     const char *name;
     uint32_t bit;           // the pad's button, or WALK
     const char *modern, *classic;
     const char *text;
-    bool screen;            // only on the screens that call ror_keys_screen
+    int where;              // EVERYWHERE, or before those: on PAGES (the map, the storage) or at PLAY
 };
 const uint32_t WALK = 1u << 16;
 const uint32_t UP = 0x10, RIGHT = 0x20, DOWN = 0x40, LEFT = 0x80;
@@ -32,8 +33,8 @@ const Action kActions[] = {
     {"left", LEFT, "A,Left", "Left", ""},
     {"right", RIGHT, "D,Right", "Right", ""},
     {"walk", WALK, "LeftCtrl", "", "held: walk, not run"},
-    {"confirm", 0x4000, "F,Return,MouseLeft", "Z", "cross: confirm, examine, strike"},
-    {"cancel", 0x2000, "Space,Backspace,Escape", "X", "circle: cancel, call Brown"},
+    {"confirm", 0x4000, "E,F,Return,MouseLeft", "Z", "cross: confirm, examine, strike"},
+    {"cancel", 0x2000, "Escape,Backspace", "X", "circle: cancel (and call Brown)"},
     {"find", 0x1000, "Q", "S", "triangle: Brown, find"},
     {"stay", 0x8000, "G", "A", "square: Brown, stay"},
     {"ready", 0x0800, "MouseRight,LeftShift", "W", "R1, held: ready the weapon"},
@@ -41,15 +42,18 @@ const Action kActions[] = {
     {"camera", 0x0200, "C,WheelDown,WheelUp", "2,1", "R2: the other camera"},
     {"inventory", 0x0008, "Tab", "Return", "start: the items"},
     {"map", 0x0001, "M", "Backspace", "select: the map"},
-    // On the map and the storage these come before the ones above; the wheel
-    // zooms or goes up and down the list.
-    {"zoom", 0x8000, "Z", "", "square, on the map: zoom", true},
-    {"reset", 0x1000, "R", "", "triangle, on the map: back to Jennifer", true},
-    {"previous", 0x0400, "Q", "", "L1, there: the floor or the page before", true},
-    {"next", 0x0800, "E", "", "R1, there: the next floor or page", true},
+    // While she can be moved these come before the ones above.
+    {"call", 0x2000, "F,Space", "", "circle, at play: call Brown", PLAY},
+    {"nothing", 0, "Escape,Backspace", "", "at play", PLAY},
+    // And these on the map and in the storage; the wheel zooms or goes up and
+    // down the list there.
+    {"zoom", 0x8000, "Z", "", "square, on the map: zoom", PAGES},
+    {"reset", 0x1000, "R", "", "triangle, on the map: back to Jennifer", PAGES},
+    {"previous", 0x0400, "Q", "", "L1, there: the floor or the page before", PAGES},
+    {"next", 0x0800, "E", "", "R1, there: the next floor or page", PAGES},
 };
 
-uint8_t g_bind[2][KEY_COUNT];   // 0, or the action's index + 1; [1]: on those screens
+uint8_t g_bind[PLACES][KEY_COUNT];      // 0, or the action's index + 1
 bool g_down[KEY_COUNT];
 bool g_tapped[KEY_COUNT];       // pressed since the last read, even if let go
 int g_screen, g_zoomed;         // the last ror_keys_screen
@@ -84,7 +88,7 @@ int find_key(const std::string &name)
 
 bool bind(int action, const std::string &keys, std::string &err)
 {
-    uint8_t *binds = g_bind[kActions[action].screen];
+    uint8_t *binds = g_bind[kActions[action].where];
     for (int k = 0; k < KEY_COUNT; k++)
         if (binds[k] == action + 1)
             binds[k] = 0;
@@ -108,22 +112,24 @@ bool bind(int action, const std::string &keys, std::string &err)
     return true;
 }
 
-int screen() { return g_vsyncs < g_screen_end ? g_screen : ROR_SCREEN_GAME; }
+int screen() { return g_vsyncs < g_screen_end ? g_screen : ROR_SCREEN_MENU; }
 
 // The button of a key now, 0 when it has none.
 uint32_t button(int k)
 {
     const int on = screen();
-    if (on != ROR_SCREEN_GAME) {
+    if (on == ROR_SCREEN_PLAY && g_bind[PLAY][k])
+        return kActions[g_bind[PLAY][k] - 1].bit;
+    if (on == ROR_SCREEN_MAP || on == ROR_SCREEN_LIST) {
         if (k == WHEEL_UP || k == WHEEL_DOWN) {
             if (on == ROR_SCREEN_LIST)
                 return k == WHEEL_UP ? UP : DOWN;
             return (k == WHEEL_UP) != (g_zoomed != 0) ? 0x8000 : 0;     // one of two sizes
         }
-        if (g_bind[1][k])
-            return kActions[g_bind[1][k] - 1].bit;
+        if (g_bind[PAGES][k])
+            return kActions[g_bind[PAGES][k] - 1].bit;
     }
-    return g_bind[0][k] ? kActions[g_bind[0][k] - 1].bit : 0;
+    return g_bind[EVERYWHERE][k] ? kActions[g_bind[EVERYWHERE][k] - 1].bit : 0;
 }
 
 // A key's name on its cap: a few capitals, an arrow (^ v < >), ~ for Enter or

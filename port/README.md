@@ -124,8 +124,9 @@ with two sets of keys, `--keys modern` (the default) and `--keys classic`:
 |---|---|---|
 | `up` `left` `down` `right` | W A S D, arrows | arrows |
 | `walk` (held; she runs otherwise) | Left Ctrl | |
-| `confirm` (✕) | F, Enter, left button | Z |
-| `cancel` (○, calls Brown) | Space, Backspace, Esc | X |
+| `confirm` (✕) | E, Enter, left button; F in the menus | Z |
+| `cancel` (○) in the menus | Esc, Backspace | X |
+| `call` (○) at play: Brown, come | F, Space | as ○ |
 | `find` (△) | Q | S |
 | `stay` (□) | G | A |
 | `ready` (R1, held) | right button, Left Shift | W |

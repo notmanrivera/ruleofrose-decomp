@@ -642,6 +642,9 @@ extern "C" void MagLifePC__vfunc_16(MagLifePC *self, BedPad *thePad)
     if (mode < 1 || mode > 0xB) {
         return;
     }
+#ifdef ROR_ENHANCE
+    ror_keys_screen(ROR_SCREEN_PLAY, 0);
+#endif
     self->m_weapon = func_0011CB70(self, func_0011C520(self));
     func_0011AD6C(self, thePad);
     if (self->m_prev_aim_input != self->m_attack_stat) {
