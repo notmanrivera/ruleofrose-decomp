@@ -120,7 +120,7 @@ typedef struct I3rRenderItemInfo {
 typedef struct I3rRenderItemEntryData {
     unsigned char m_pad00[0x18];
     const char *m_textureName;
-    unsigned int m_unk1C;
+    int m_unk1C;
 } I3rRenderItemEntryData;
 
 typedef struct I3rRenderItemAdjustment {
@@ -477,6 +477,23 @@ typedef struct I3dRenderNode {
     unsigned int m_unk30;
     unsigned int m_unk34;
 } I3dRenderNode;
+
+typedef struct I3dRenderBatch {
+    unsigned int m_hash;
+    struct I3dRenderBatch *m_next;
+    struct I3dRenderBatch *m_prev;
+    I3dRenderNode *m_node;
+    I3dPacketState *m_packetState;
+    unsigned int m_unk14;
+    unsigned int m_count;
+    unsigned int *m_packetOffsets;
+    unsigned int m_startOffset;
+    struct I3dLightState *m_light;
+    struct I3dViewState *m_view;
+    struct I3dFogState *m_fog;
+    I3rItem *m_item;
+    unsigned int m_unk34;
+} I3dRenderBatch;
 
 typedef struct I3dRenderNodeParams {
     float m_unk00;

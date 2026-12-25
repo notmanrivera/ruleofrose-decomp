@@ -7171,7 +7171,70 @@ INCLUDE_RODATA("asm/nonmatchings/mw/i3d", D_00303600);
 
 INCLUDE_RODATA("asm/nonmatchings/mw/i3d", D_0030366C);
 
+// NON_MATCHING: 25/137 differ, 18 edits
+#ifdef NON_MATCHING
+extern unsigned long long *func_002291C8(unsigned long long *, const I3dViewState *,
+                                         const I3dFogState *);
+extern unsigned long long *func_00229380(unsigned long long *, I3dRenderStage *, const I3rItemEntry *,
+                                         const I3dFogState *, const I3dLightState *, int, int);
+extern unsigned long long *func_00229678(unsigned long long *, const I3rRenderItemEntryData *,
+                                         const I3dViewState *, const I3dLightState *);
+extern unsigned long long *func_00229B70(unsigned long long *, const I3rItemEntry *,
+                                         const I3dViewState *, unsigned char *);
+extern unsigned long long *func_0022A050(unsigned long long *, const I3rItemEntry *, const I3dFogState *,
+                                         const I3rRenderItemAdjustment *, int, unsigned char, float);
+extern const unsigned long long D_003037C0[2];
+void func_00228CE8(I3dRenderBatch *theBatch, I3dRenderStage *theStage,
+                   const I3rRenderItemAdjustment *theAdjustment)
+{
+    unsigned char flag;
+    unsigned int i = 0;
+    I3dDraw *draw = theStage->m_draw;
+    const I3dViewState *view = theBatch->m_view;
+    const I3dFogState *fog = theBatch->m_fog;
+    I3rItem *item = theBatch->m_item;
+    unsigned int texIndex = 0;
+    const I3dLightState *light = theBatch->m_light;
+    unsigned int startAddr = func_0021F320(draw);
+    unsigned long long *packet;
+    unsigned int count;
+
+    theBatch->m_startOffset = (startAddr << 4) >> 4;
+    packet = func_002291C8((unsigned long long *)(__SIZE_TYPE__)startAddr, view, fog);
+    count = I3D_U24(item->m_data->m_unk4);
+    if (count != 0) {
+        do {
+            const I3rItemEntry *entry = &item->m_data->m_entries[i];
+            const I3rRenderItemEntryData *renderData = entry->m_renderData;
+            int hasTexture = 0;
+            int isNotFirst;
+
+            flag = 0;
+            theBatch->m_packetOffsets[i] = ((unsigned int)(__SIZE_TYPE__)packet << 4) >> 4;
+            if (renderData->m_unk1C >= 0) {
+                unsigned long long *texTag;
+
+                hasTexture = 1;
+                texTag = func_0021B260(theBatch->m_node, texIndex++);
+                packet = func_0021B490(packet, 6, 0x30, (unsigned int)(__SIZE_TYPE__)texTag,
+                                       0x01000101, 0x6C068001);
+                packet = func_0021B490(packet, 0, 0x10, 0, 0x64018000, 0x11);
+                packet = func_0021B490(packet, 1, 0x30, (unsigned int)(__SIZE_TYPE__)D_003037C0,
+                                       6, 0x60028007);
+            }
+            isNotFirst = i != 0;
+            ++i;
+            packet = func_00229380(packet, theStage, entry, fog, light, hasTexture, isNotFirst);
+            packet = func_00229678(packet, renderData, view, light);
+            packet = func_00229B70(packet, entry, view, &flag);
+            packet = func_0022A050(packet, entry, fog, theAdjustment, hasTexture, flag, 0.0f);
+        } while (i < count);
+    }
+    func_0021F328(draw, (unsigned int)(__SIZE_TYPE__)packet);
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/mw/i3d", func_00228CE8);
+#endif
 
 void func_00228F10(I3dRenderNode *theNode, I3dRenderNode *theAnchor)
 {
