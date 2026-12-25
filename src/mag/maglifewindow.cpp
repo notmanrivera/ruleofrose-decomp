@@ -4,6 +4,12 @@
 #include "mw/i3dpacket.h"
 #include "unk/001BE2CC.h"
 #include "mw/i3dbuild.h"
+#ifdef ROR_ENHANCE
+#include "enhance.h"
+#define ROR_TALL tall
+#else
+#define ROR_TALL half
+#endif
 
 #undef ASSERT_FILE
 #define ASSERT_FILE D_002ED328
@@ -144,14 +150,18 @@ extern "C" void render__18MagLifeFadeKeyHoleP20tag_I3dRenderStage_s(MagLifeFadeK
     unsigned long long *pkt = func_00223298(theStage, 0.0f);
     pkt = func_0021B4F8(pkt, func_0021B260(tex, 0));
     int half = (int)(256.0f / self->m_ratio0);
+#ifdef ROR_ENHANCE
+    const int tall = half;
+    half = ror_wide() ? half * 4 / 3 : half;        // the hole stays round
+#endif
     int offX = (int)((float)(256 - half) * self->m_unk50);
     pkt = func_0021B550(pkt, 0x47, 0x51003ULL);
     pkt = func_0021B550(pkt, 0x3B, (unsigned long long)alpha | ((unsigned long long)0x8000 << 24));
     pkt = func_0021B550(pkt, 0x42, 0x44ULL);
     unsigned long long v0 = func_0021C940(0x7000, 0x7200, 0x7FFF0);
     unsigned long long v1 = func_0021C940(0x9000, 0x8E00, 0x7FFF0);
-    unsigned long long uv0 = func_0021C928((offX - half + 0x100) << 4, (0x120 - half) << 4);
-    unsigned long long uv1 = func_0021C928((half + offX + 0x100) << 4, (half + 0xE0) << 4);
+    unsigned long long uv0 = func_0021C928((offX - half + 0x100) << 4, (0x120 - ROR_TALL) << 4);
+    unsigned long long uv1 = func_0021C928((half + offX + 0x100) << 4, (ROR_TALL + 0xE0) << 4);
     unsigned long long rgba = func_0021C8C8(r, g, b, 0x80, 1.0f);
     func_002232F0(theStage, func_0021C1A0(pkt, v0, v1, uv0, uv1, rgba));
 }
@@ -342,6 +352,10 @@ extern "C" void render__13MagLifeWindowP20tag_I3dRenderStage_s(MagLifeWindow *se
     int iz = z << 4;
     unsigned long long v0 = func_0021C940((x + 0x700) << 4, (y + 0x720) << 4, iz);
     unsigned long long v1 = func_0021C940((x + self->m_w + 0x700) << 4, (y + self->m_h + 0x720) << 4, iz);
+#ifdef ROR_ENHANCE
+    v0 = func_0021C940(ror_wide_x((x + 0x700) << 4), (y + 0x720) << 4, iz);
+    v1 = func_0021C940(ror_wide_x((x + self->m_w + 0x700) << 4), (y + self->m_h + 0x720) << 4, iz);
+#endif
     unsigned long long uv0 = func_0021C928(self->m_tex_u0 << 4, self->m_tex_v0 << 4);
     unsigned long long uv1 = func_0021C928(self->m_tex_u1 << 4, self->m_tex_v1 << 4);
     unsigned long long rgba = func_0021C8C8(self->m_red, self->m_green, self->m_blue, self->m_alpha, 1.0f);

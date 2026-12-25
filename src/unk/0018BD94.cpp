@@ -10,6 +10,9 @@
 #include "sdk/stddef.h"
 #include "unk/001BE2CC.h"
 #include "mw/i3dbuild.h"
+#ifdef ROR_ENHANCE
+#include "enhance.h"
+#endif
 
 
 // asm .data/.bss: no code refers to the 0x30 bytes of .bss after D_006E93D4, so nothing says which file owns them.
@@ -1121,6 +1124,13 @@ extern "C" void func_0018E05C(MnuRpk *arg0, MnuSprElem *arg1, int arg2)
                                                     arg1->m_offsetPos[2]);
             unsigned long long xyz1 = func_0021C940(arg1->m_offsetPos[0] + arg1->m_unkC8 + 0x7000,
                                                     arg1->m_offsetPos[1] + arg1->m_unkCC + 0x7200, arg1->m_offsetPos[2]);
+#ifdef ROR_ENHANCE
+            {
+                const int left = arg1->m_offsetPos[0] + 0x7000, right = left + arg1->m_unkC8;
+                xyz0 = func_0021C940(ror_wide_box(left, left, right), arg1->m_offsetPos[1] + 0x7200, arg1->m_offsetPos[2]);
+                xyz1 = func_0021C940(ror_wide_box(right, left, right), arg1->m_offsetPos[1] + arg1->m_unkCC + 0x7200, arg1->m_offsetPos[2]);
+            }
+#endif
             unsigned long long color = func_0021C8C8(arg1->m_rgba[0], arg1->m_rgba[1], arg1->m_rgba[2], arg1->m_rgba[3], 1.0f);
             arg0->m_packet = func_0021C140(arg0->m_packet, xyz0, xyz1, color);
             return;
@@ -1140,6 +1150,13 @@ extern "C" void func_0018E05C(MnuRpk *arg0, MnuSprElem *arg1, int arg2)
                                                     arg1->m_offsetPos[2]);
             unsigned long long xyz1 = func_0021C940(arg1->m_offsetPos[0] + arg1->m_unkC8 + 0x7000,
                                                     arg1->m_offsetPos[1] + arg1->m_unkCC + 0x7200, arg1->m_offsetPos[2]);
+#ifdef ROR_ENHANCE
+            {
+                const int left = arg1->m_offsetPos[0] + 0x7000, right = left + arg1->m_unkC8;
+                xyz0 = func_0021C940(ror_wide_box(left, left, right), arg1->m_offsetPos[1] + 0x7200, arg1->m_offsetPos[2]);
+                xyz1 = func_0021C940(ror_wide_box(right, left, right), arg1->m_offsetPos[1] + arg1->m_unkCC + 0x7200, arg1->m_offsetPos[2]);
+            }
+#endif
             unsigned long long uv0 = func_0021C928(0, 0);
             unsigned long long uv1 = func_0021C928(arg1->m_unkC0, arg1->m_unkC4);
             unsigned long long color = func_0021C8C8(arg1->m_rgba[0], arg1->m_rgba[1], arg1->m_rgba[2], arg1->m_rgba[3], 1.0f);
@@ -1202,6 +1219,13 @@ extern "C" void func_0018E05C(MnuRpk *arg0, MnuSprElem *arg1, int arg2)
                                                     arg1->m_offsetPos[2]);
             unsigned long long xyz1 = func_0021C940(arg1->m_offsetPos[0] + arg1->m_unkC8 + 0x7000,
                                                     arg1->m_offsetPos[1] + arg1->m_unkCC + 0x7200, arg1->m_offsetPos[2]);
+#ifdef ROR_ENHANCE
+            {
+                const int left = arg1->m_offsetPos[0] + 0x7000, right = left + arg1->m_unkC8;
+                xyz0 = func_0021C940(ror_wide_x(left), arg1->m_offsetPos[1] + 0x7200, arg1->m_offsetPos[2]);
+                xyz1 = func_0021C940(ror_wide_x(right), arg1->m_offsetPos[1] + arg1->m_unkCC + 0x7200, arg1->m_offsetPos[2]);
+            }
+#endif
             unsigned long long uv0 = func_0021C928(u0, v0);
             unsigned long long uv1 = func_0021C928(u1, v1);
             unsigned long long color = func_0021C8C8(arg1->m_rgba[0], arg1->m_rgba[1], arg1->m_rgba[2], arg1->m_rgba[3], 1.0f);

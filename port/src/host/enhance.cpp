@@ -10,7 +10,7 @@
 
 // Constant data: the options are read before the other constructors run.
 extern "C" {
-RorEnhance g_enhance = {1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 0.0f, 1.0f, 1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 1.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f};
+RorEnhance g_enhance = {1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 0.0f, 1.0f, 1.0f, 0.0f, 1.0f, 1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 1.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f};
 }
 
 namespace ror {
@@ -46,6 +46,7 @@ const EnhanceEntry kEnhance[] = {
     {"effects", &RorEnhance::effects, 1, 1, 0, 2, 0.25f, "Sounds", "loudness of steps, doors, blows and the rest"},
     {"grain", &RorEnhance::grain, 1, 1, 0, 1, 0.25f, "Film grain", "the noise over the picture; 0 takes it away"},
     {"resolution", &RorEnhance::resolution, 1, 2, 1, 4, 1, "Sharper picture", "drawn by the graphics card, so many times the original size"},
+    {"wide", &RorEnhance::wide, 0, 1, 0, 1, 1, "Wide screen", "sees more to the sides, for a 16:9 screen; films stay as they are"},
     {"bright", &RorEnhance::bright, 1, 1, 1, 2, 0.25f, "Brighter picture", "lifts the dark parts of the picture"},
     {"hurt", &RorEnhance::hurt, 1, 1, 0, 4, 0.25f, nullptr, "damage she takes"},
     {"strike", &RorEnhance::strike, 1, 1, 0.1f, 10, 0.25f, nullptr, "damage she deals"},

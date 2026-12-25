@@ -233,6 +233,7 @@ bool prompts_set(const std::string &name, std::string &err)
 const char *keys_now() { return g_classic ? "classic" : "modern"; }
 const char *prompts_now() { return g_prompts == AUTO ? "auto" : g_prompts == KEYS ? "keys" : "pad"; }
 bool input_playing() { return screen() == ROR_SCREEN_PLAY; }
+bool input_on_map() { return screen() == ROR_SCREEN_MAP; }
 
 void keys_help(FILE *f)
 {

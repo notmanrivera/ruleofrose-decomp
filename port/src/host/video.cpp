@@ -36,7 +36,7 @@ bool video_init(std::string &err)
     }
     log("SDL %d.%d.%d, video driver %s", SDL_MAJOR_VERSION, SDL_MINOR_VERSION, SDL_MICRO_VERSION,
         SDL_GetCurrentVideoDriver());
-    g_window = SDL_CreateWindow("Rule of Rose (decomp PC port)", 640, 480,
+    g_window = SDL_CreateWindow("Rule of Rose (decomp PC port)", g_enhance.wide != 0.0f ? 854 : 640, 480,
                                 SDL_WINDOW_RESIZABLE | (g_opt.headless ? SDL_WINDOW_HIDDEN : 0));
     if (!g_window) {
         err = std::string("SDL_CreateWindow: ") + SDL_GetError();
@@ -138,6 +138,8 @@ static bool shown(GsPicture &p)
     p.smode2 = reg(0x20);
     p.width = p.height = 0;
     p.ready = true;
+    p.wide = ror_wide() != 0;
+    p.sheet = p.wide && input_on_map();
     return pmode & 3;
 }
 
@@ -189,9 +191,13 @@ static void present(const GsPicture &p, bool options = false)
         if (texture) {
             int ow = 0, oh = 0;
             SDL_GetCurrentRenderOutputSize(g_renderer, &ow, &oh);
-            const float s = SDL_min((float)ow / 4.0f, (float)oh / 3.0f);    // a 4:3 television
-            const SDL_FRect r = {((float)ow - 4.0f * s) / 2.0f, ((float)oh - 3.0f * s) / 2.0f, 4.0f * s, 3.0f * s};
+            const float across = p.wide ? 16.0f / 3.0f : 4.0f;              // else a 4:3 television
+            const float s = SDL_min((float)ow / across, (float)oh / 3.0f);
+            const SDL_FRect r = {((float)ow - across * s) / 2.0f, ((float)oh - 3.0f * s) / 2.0f, across * s, 3.0f * s};
             SDL_RenderTexture(g_renderer, texture, nullptr, &r);
+            const SDL_FRect sides[2] = {{r.x, r.y, (r.w - 4.0f * s) / 2, r.h}, {r.x + (r.w + 4.0f * s) / 2, r.y, (r.w - 4.0f * s) / 2, r.h}};
+            if (p.sheet)
+                SDL_RenderFillRects(g_renderer, sides, 2);
         }
     }
     if (options) {

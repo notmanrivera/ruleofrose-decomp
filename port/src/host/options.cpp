@@ -269,6 +269,10 @@ SDL_Texture *texture(SDL_Renderer *r, const std::vector<uint32_t> &pixels, int w
     return t;
 }
 
+// A quarter of the width of the 4:3 part of the picture, which is as high as
+// all of it.
+float unit(int w, int h) { return SDL_min((float)w / (g_enhance.wide != 0.0f ? 16.0f / 3.0f : 4.0f), (float)h / 3.0f); }
+
 // The game's 512 x 448 on the 4:3 picture.
 struct Chalk {
     SDL_Renderer *r;
@@ -324,7 +328,7 @@ void look_textures(SDL_Renderer *r)
 void draw_chalk(SDL_Renderer *r, int w, int h)
 {
     look_textures(r);
-    const float s = SDL_min(w / 4.0f, h / 3.0f);
+    const float s = unit(w, h);
     const Chalk c = {r, (w - 4 * s) / 2, (h - 3 * s) / 2, 4 * s / 512, 3 * s / 448};
     SDL_SetRenderDrawColor(r, 0, 0, 0, 255);
     SDL_RenderClear(r);
@@ -516,7 +520,7 @@ void notice_draw(SDL_Renderer *r, int w, int h)
 {
     if (g_vsyncs >= g_notice_end || g_notice.empty())
         return;
-    const float s = SDL_min(w / 4.0f, h / 3.0f);
+    const float s = unit(w, h);
     const char *text = g_notice.c_str();
     load_look();
     if (!g_look) {
@@ -577,7 +581,7 @@ void marks_draw(SDL_Renderer *r, int w, int h)
     if (!g_look)
         return;
     look_textures(r);
-    const float s = SDL_min(w / 4.0f, h / 3.0f);
+    const float s = unit(w, h);
     const Chalk c = {r, (w - 4 * s) / 2, (h - 3 * s) / 2, 4 * s / 512, 3 * s / 448};
     for (size_t i = 0; i < g_marks.size(); i++)
         mark_draw(c, g_marks[i].x, g_marks[i].y, g_marks[i].kind);
@@ -623,7 +627,7 @@ void prints_draw(SDL_Renderer *r, int w, int h)
         t = texture(r, pixels, SIDE, SIDE);
         made_for = r;
     }
-    const float s = SDL_min(w / 4.0f, h / 3.0f), sx = 4 * s / 512, sy = 3 * s / 448;
+    const float s = unit(w, h), sx = 4 * s / 512, sy = 3 * s / 448;
     SDL_SetTextureColorMod(t, 236, 206, 142);
     for (size_t i = 0; i < g_prints.size(); i++) {
         const RorDot &d = g_prints[i];
@@ -666,7 +670,7 @@ void sign_draw(SDL_Renderer *r, int w, int h, const char *label)
     }
     if (!t || light == 0.0f)
         return;
-    const float s = SDL_min(w / 4.0f, h / 3.0f), side = 0.2f * s;
+    const float s = unit(w, h), side = 0.2f * s;
     const SDL_FRect to = {w / 2.0f - side / 2, h / 2.0f + 1.12f * s, side, side};
     SDL_SetTextureAlphaMod(t, (uint8_t)(light * 225));
     SDL_RenderTexture(r, t, nullptr, &to);

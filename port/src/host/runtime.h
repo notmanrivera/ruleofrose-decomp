@@ -121,6 +121,7 @@ bool keys_set(const std::string &action, const std::string &keys, std::string &e
 void keys_help(FILE *f);
 const char *keys_now();
 const char *prompts_now();
+bool input_on_map();
 bool input_playing();            // she can be moved
 bool prompts_set(const std::string &name, std::string &err);    // --prompts, prompts=NAME
 void input_event(const SDL_Event &e);

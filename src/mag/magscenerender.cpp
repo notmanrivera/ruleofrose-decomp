@@ -6,6 +6,9 @@
 #include "dog/dogcamera.h"
 #include "mw/i3dbuild.h"
 #include "unk/Eff0.h"
+#ifdef ROR_ENHANCE
+#include "enhance.h"
+#endif
 extern "C" void func_00139664(MagScene *, I3dDraw *, DogActor *, DogEntity *);
 extern "C" void func_00139B4C(MagScene *, int, I3dDraw *, DogActor *, float (*)[4]);
 extern "C" int func_0021A8E0(tag_I3rRoot_s *);
@@ -812,6 +815,10 @@ void MagScene::func_0013BCC0(I3dDraw *theDraw, sceGsDBuff *theDb, int theFrame)
         m_shadow_view.m_maxY = -w;
         m_view.m_maxY = -w;
     }
+#ifdef ROR_ENHANCE
+    ror_enhance_view(&m_view.m_minX, &m_view.m_maxX, m_view.m_minY, m_view.m_maxY);
+    ror_enhance_view(&m_shadow_view.m_minX, &m_shadow_view.m_maxX, m_shadow_view.m_minY, m_shadow_view.m_maxY);
+#endif
 
     void *pParam = &m_view;
     I3dViewState *pViewStatus = func_00226C58(theDraw, pParam, cam->getViewMatrix());

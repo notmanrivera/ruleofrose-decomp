@@ -192,6 +192,7 @@ folder, which the game reads by itself (not with `--headless`).
 | `music`, `voices`, `effects` | 1 | 1 | loudness of each, 0 to 2 (films keep theirs) |
 | `grain` | 1 | 1 | the film grain over the picture, 0 to 1 |
 | `resolution` | 2 | 1 | the picture drawn by the graphics card (OpenGL 3.3) so many times larger each way, 2 to 4; 1 is the original, drawn by the processor |
+| `wide` | 1 | 0 | the scene seen 4/3 as wide, for a 16:9 screen; menus and texts keep their shape, films stay at 4:3 |
 | `bright` | 1 | 1 | the picture brighter, up to 2, the dark parts most |
 | `find` | 1 | 0 | Brown leaves prints while he searches; a line says which room the trail goes on to, or why he gives up; he tries again when he is only stuck, and always comes when called |
 | `marks` | 1 | 0 | the map marks the doors she knows of: open, locked, with their key in her hands, not tried in this chapter; the one nearest the middle says it in words |

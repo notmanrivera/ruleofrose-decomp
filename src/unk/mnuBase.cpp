@@ -19,6 +19,9 @@
 #include "mw/i3d.h"
 #include "mw/i3dbuild.h"
 #include "vtable.h"
+#ifdef ROR_ENHANCE
+#include "enhance.h"
+#endif
 inline void *operator new(size_t, void *p) { return p; }
 
 void vecRotateZ(UtlVector *theOut, const UtlVector *theIn, float theAngle);
@@ -231,6 +234,11 @@ extern "C" void func_00192F68(MnuBase *arg0, I3dRenderStage *arg1)
     temp_f2 = projection->m_unk04 / projection->m_dist;
     arg0->m_projW = (projection->m_maxX - projection->m_minX) * temp_f2;
     arg0->m_projH = (projection->m_maxY - projection->m_minY) * temp_f2;
+#ifdef ROR_ENHANCE
+    if (ror_wide()) {
+        arg0->m_projW = arg0->m_projW * 0.75f;
+    }
+#endif
     func_00237340(mat.m);
     long long a = reinterpret_cast<const Mat64 *>(arg0->m_camMat)->q[6];
     long long b = reinterpret_cast<const Mat64 *>(arg0->m_camMat)->q[7];

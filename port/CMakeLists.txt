@@ -91,6 +91,7 @@ list(FILTER ROR_GAME_SOURCES EXCLUDE REGEX "/src/sdk/")
 list(APPEND ROR_GAME_SOURCES ${CMAKE_CURRENT_SOURCE_DIR}/src/game/linkonce.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/src/game/enhance.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/src/game/map.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/game/wide.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/src/game/find.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/src/game/saves.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/src/game/keycaps.cpp)

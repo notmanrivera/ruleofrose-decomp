@@ -27,6 +27,8 @@ struct GsPicture {
     std::vector<uint32_t> pixels;
     // With the graphics card drawing: which of the four images shared with the
     // window to use (-1: `pixels` in any case), and the one used (0: none).
+    bool wide = false;                              // made for a 16:9 screen (ror_wide)
+    bool sheet = false;                             // the map: its sheet is wider than the menu
     int slot = -1;
     unsigned card = 0;
 };

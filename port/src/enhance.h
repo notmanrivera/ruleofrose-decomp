@@ -9,6 +9,7 @@ struct RorEnhance {
     float music, voices, effects;   // loudness of each, 1 = the game's
     float grain;        // of the film grain over the picture, 1 = the game's
     float resolution;   // times the original picture each way, 1 = the game's
+    float wide;         // the scene for a 16:9 screen
     float bright;       // of the picture, 1 = the game's
     float getup;        // speed of the rest of a fall, 1 = the game's
     float mercy;        // frames (30 a second) without damage once she is up again
@@ -92,6 +93,12 @@ void ror_enhance_map(const struct MnuMapEntry *page, const float *view, float sc
 
 // port/src/host/video.cpp
 void ror_rumble(int small, int big);            // the pad's motors: on or off, 0-255; below 0: as it was
+
+// port/src/game/wide.cpp
+int ror_wide(void);                             // the picture made now is a 16:9 one
+void ror_enhance_view(float *minX, float *maxX, float minY, float maxY);
+int ror_wide_x(int x);                          // of the screen, in GS units: flat things keep their shape
+int ror_wide_box(int x, int left, int right);   // the same for a box, unless it covers the screen
 
 // port/src/game/find.cpp
 void ror_enhance_find(MagScene *scene);         // once per frame at play, after the camera
