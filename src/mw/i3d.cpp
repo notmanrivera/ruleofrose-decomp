@@ -11396,7 +11396,62 @@ int func_00236718(const I3dVector theLinePoint, const I3dVector theLineDir,
     return func_00235BE8(theLinePoint, theLineDir, capsule, theAxis, theNear, theFar);
 }
 
-INCLUDE_ASM("asm/nonmatchings/mw/i3d", func_002367A0);
+int func_002367A0(const I3dVector theLinePoint, const I3dVector theLineDir,
+                  const I3dVector theCapsule, const I3dVector theAxis,
+                  float *theNear, float *theFar)
+{
+    I3dVector capsule;
+    float near;
+    float far;
+    int hit;
+
+    func_00236980(capsule, theCapsule);
+    capsule[3] += theLinePoint[3];
+    hit = func_00235BE8(theLinePoint, theLineDir, capsule, theAxis, &near, &far);
+    if (!hit || far < 0.0f) {
+        return 0;
+    }
+    if (near < 0.0f) {
+        hit ^= 1;
+    }
+    if (theNear) {
+        *theNear = near;
+    }
+    if (theFar) {
+        *theFar = far;
+    }
+    return hit;
+}
+
+int func_00236870(const I3dVector theLinePoint, const I3dVector theLineDir,
+                  const I3dVector theCapsule, const I3dVector theAxis,
+                  float *theNear, float *theFar)
+{
+    I3dVector capsule;
+    float near;
+    float far;
+    int hit;
+
+    func_00236980(capsule, theCapsule);
+    capsule[3] += theLinePoint[3];
+    hit = func_00235BE8(theLinePoint, theLineDir, capsule, theAxis, &near, &far);
+    if (!hit || near > 1.0f || far < 0.0f) {
+        return 0;
+    }
+    if (near < 0.0f) {
+        hit ^= 1;
+    }
+    if (far > 1.0f) {
+        hit ^= 0x10;
+    }
+    if (theNear) {
+        *theNear = near;
+    }
+    if (theFar) {
+        *theFar = far;
+    }
+    return hit;
+}
 
 // NON_MATCHING: 3/3 differ, 3 edits
 #ifdef NON_MATCHING
