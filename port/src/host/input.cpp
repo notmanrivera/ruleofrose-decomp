@@ -26,7 +26,7 @@ struct Action {
     const char *text;
     int where;              // EVERYWHERE, or before those: on PAGES (the map, the storage) or at PLAY
 };
-const uint32_t WALK = 1u << 16, DODGE = 1u << 17, HURRY = 1u << 18;
+const uint32_t WALK = 1u << 16, DODGE = 1u << 17, HURRY = 1u << 18, WEAPON = 1u << 19;
 const uint32_t UP = 0x10, RIGHT = 0x20, DOWN = 0x40, LEFT = 0x80;
 const Action kActions[] = {
     {"up", UP, "W,Up", "Up", "move"},
@@ -47,6 +47,7 @@ const Action kActions[] = {
     // While she can be moved these come before the ones above.
     {"call", 0x2000, "F", "", "circle, at play: call Brown", PLAY},
     {"dodge", DODGE, "Space", "C", "a quick step (--improve dodge), or as call", PLAY},
+    {"weapon", WEAPON, "X", "E", "L3: the next weapon (--improve weapons)", PLAY},
     {"nothing", 0, "Escape,Backspace", "", "at play", PLAY},
     // And these on the map and in the storage; the wheel zooms or goes up and
     // down the list there.
@@ -67,6 +68,8 @@ float g_mouse_x, g_mouse_y;      // moved since the camera asked
 long g_door_end;                // a way out runs fast until then
 bool g_dodging;                 // its key is down
 long g_dodge_end;
+bool g_weapon;                  // its key is down
+long g_weapon_end;
 bool g_bound, g_classic;
 enum { AUTO, KEYS, PAD } g_prompts;
 enum { NOTHING, KEYBOARD, GAMEPAD } g_last;     // what was used last
@@ -297,6 +300,9 @@ uint16_t input_read(uint8_t sticks[4])
     if (bits & DODGE && !g_dodging)
         g_dodge_end = g_vsyncs + 8;     // so long it may wait for a blow to end
     g_dodging = (bits & DODGE) != 0;
+    if (bits & WEAPON && !g_weapon)
+        g_weapon_end = g_vsyncs + 8;
+    g_weapon = (bits & WEAPON) != 0;
     return (uint16_t)bits;
 }
 
@@ -356,6 +362,14 @@ const char *ror::input_sign()
 extern "C" void ror_hurry_door(int vsyncs)
 {
     ror::g_door_end = ror::g_vsyncs + vsyncs;
+}
+
+extern "C" int ror_weapon_key()
+{
+    using namespace ror;
+    const bool pressed = g_vsyncs < g_weapon_end;
+    g_weapon_end = 0;
+    return pressed;
 }
 
 extern "C" int ror_dodge_key()

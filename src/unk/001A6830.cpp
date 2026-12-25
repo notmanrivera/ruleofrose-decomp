@@ -4059,6 +4059,9 @@ extern "C" int func_001AF3F0(MnuItem *arg0, int arg1)
 extern "C" void func_001AF44C(MnuItem *arg0, int arg1)
 {
     if (arg1 == 0) {
+#ifdef ROR_ENHANCE
+        ror_enhance_sort();
+#endif
         func_001AF024(arg0);
         func_001AF21C((MnuItem *)arg0, -1);
         GamMan *base = &D_007812C0;

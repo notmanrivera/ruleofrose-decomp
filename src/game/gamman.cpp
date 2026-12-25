@@ -2559,6 +2559,9 @@ extern "C" int func_001C7E28(int arg0, int arg1)
     return (int)&D_002B8F50 + ((arg1 & 0xFFFF) << 9);
 }
 
+#ifdef ROR_ENHANCE
+#include "enhance.h"
+#endif
 extern "C" int func_001C7E40(register GamMan *self, int uid, int quantity)
 {
     unsigned short itemId = uid;
@@ -2593,6 +2596,10 @@ extern "C" int func_001C7E40(register GamMan *self, int uid, int quantity)
     }
     if (slot == 12) {
         if (!func_001C8C50(self)) {
+#ifdef ROR_ENHANCE
+            slot = ror_enhance_room(itemId, quantity);
+            if (slot < 0)
+#endif
             return 1;
         }
     }
@@ -3047,6 +3054,9 @@ extern "C" int func_001C8CA4(GamMan *self, unsigned int theOID, unsigned short t
             }
         }
     }
+#ifdef ROR_ENHANCE
+    if (g_enhance.space != 0.0f) return 1;
+#endif
     return i < 12;
 }
 

@@ -3,6 +3,7 @@
 #include "emy/emy.h"
 #include "game/gamman.h"
 #include "game/gamflags.h"
+#include "snd/sndman.h"
 #include "unk/001D1BEC.h"
 #include "unk/0020ED9C.h"
 #include "game/gamtrg.h"
@@ -27,6 +28,11 @@ extern "C" EmyMain *func_001636A4(EmyManager *self, int id);
 
 extern "C" void func_001DA228(ACHRstat *self, int kind, void *out);
 extern "C" void func_001DA740(ACHRstat *self, int kind, void *value);
+
+extern "C" void func_001C7A4C(GamMan *self, unsigned short uid);
+extern "C" int func_001C7E40(GamMan *self, int uid, int num);
+extern "C" int func_001C8F7C(GamMan *self, unsigned short uid, int num);
+extern "C" GamUnq200 *func_001DBFA0(GamUnqMan *self, unsigned short uid);
 
 enum { MODE_WAIT = 1, MODE_READY = 5, MODE_READY_MOVE = 6, MODE_ATTACKING = 10, MODE_DAMAGE = 14 };     // MagLifePC::m_no
 enum { DAMAGE_FALL_BACK = 4, DAMAGE_FALL_FRONT = 5 };   // MagLifePCModeDamage::m_type
@@ -156,6 +162,7 @@ void ror_enhance_foe(EmyMain *foe)
 // from her of so much for every foe here.
 int g_dev_room = -1;
 int g_dev_blow;
+int g_dev_give;             // the uid of a thing to find
 
 static void devTools(EmyManager *self)
 {
@@ -166,6 +173,10 @@ static void devTools(EmyManager *self)
                 func_001FAC60(ATTACK, D_007812C0.m_pc->getOID(), g_dev_blow, 0, 0, self->m_emy[i]->m_id, LIGHT);
         }
         g_dev_blow = 0;
+    }
+    if (g_dev_give != 0) {
+        func_001C7E40(&D_007812C0, g_dev_give, 0);
+        g_dev_give = 0;
     }
     if (g_dev_room >= 0) {
         func_001CD044(&D_007812C0, 2, g_dev_room, 0, -1, SAME_PLACE);
@@ -335,8 +346,117 @@ static float turnOf(float angle)
 
 // The steps she takes with a weapon ready, played fast; the game's own
 // movement keeps her out of the walls.
+// The records say what a thing is: food and drink have 0x400000, weapons
+// 0x10000, what the story needs 0x80000, and the rest (coins, films, records,
+// things to trade) none of the three.
+enum { ITEM_NONE = 0xA00, ITEM_STACKS = 0x20000, ITEM_WEAPON = 0x10000, ITEM_STORY = 0x80000, ITEM_FOOD = 0x400000 };
+enum { SLOTS = 12 };
+
+static unsigned int itemFlags(unsigned short uid)
+{
+    return ((const GamUnq200 *)func_001DBFA0(D_007812C0.getUnqMan(), uid))->m_flg;
+}
+
+static bool inUse(unsigned short uid)
+{
+    return uid == D_007812C0.getPcEquipItem() || uid == D_007812C0.getFindTargetItem();
+}
+
+static bool isBullet(unsigned short uid)
+{
+    return uid == 0xA3F || uid == 0xA42;
+}
+
+int ror_enhance_room(unsigned short uid, int num)
+{
+    if (g_enhance.space == 0.0f)
+        return -1;
+    GamItem *have = D_007812C0.getItemHavePtr()->m_begin;
+    if (itemFlags(uid) & ITEM_STORY) {
+        for (int i = SLOTS - 1; i >= 0; i--) {
+            if (itemFlags(have[i].m_uid) & (ITEM_STORY | ITEM_WEAPON | ITEM_FOOD) || isBullet(have[i].m_uid) || inUse(have[i].m_uid))
+                continue;
+            if (func_001C8F7C(&D_007812C0, have[i].m_uid, have[i].m_num) != 0)
+                break;
+            have[i].m_uid = ITEM_NONE;
+            return i;
+        }
+    }
+    func_001C8F7C(&D_007812C0, uid, num);
+    return -1;
+}
+
+static int itemOrder(unsigned short uid)
+{
+    if (uid == ITEM_NONE)
+        return 9;
+    const unsigned int flags = itemFlags(uid);
+    if (flags & ITEM_WEAPON)
+        return 0;
+    if (flags & ITEM_FOOD)
+        return uid <= 0xA4F ? 2 : 3;        // hers, the dog's
+    if (flags & ITEM_STORY)
+        return 4;
+    return isBullet(uid) ? 1 : 5;
+}
+
+void ror_enhance_sort()
+{
+    if (g_enhance.sort == 0.0f)
+        return;
+    GamMan *game = &D_007812C0;
+    GamItem *have = game->getItemHavePtr()->m_begin;
+    const int gun = game->m_equipItemP != 0 ? game->m_equipItemP - have : -1;
+    int at = gun;
+    for (int i = 1; i < SLOTS; i++) {
+        for (int k = i; k > 0; k--) {
+            const int order = itemOrder(have[k].m_uid), before = itemOrder(have[k - 1].m_uid);
+            if (order > before || (order == before && have[k].m_uid >= have[k - 1].m_uid))
+                break;
+            const GamItem item = have[k];
+            have[k] = have[k - 1];
+            have[k - 1] = item;
+            at = at == k ? k - 1 : at == k - 1 ? k : at;
+        }
+    }
+    if (gun >= 0)
+        game->m_equipItemP = &have[at];
+}
+
+static void nextWeapon(MagLifePC *pc, BedPad *pad)
+{
+    enum { L3 = 2, R3 = 4, RAG_PRINCESS = 7 };      // the last: a chapter without weapons
+    static bool s_down, s_both;
+    const unsigned int now = pad->m_press;
+    bool asked = false;
+    if (now & L3)
+        s_both = s_down ? s_both || (now & R3) : (now & R3) != 0;    // the two together open the options
+    else
+        asked = s_down && !s_both;
+    s_down = (now & L3) != 0;
+    asked = ror_weapon_key() || asked;
+    if (!asked || g_enhance.weapons == 0.0f || pc->m_attack_stat != 0 || pc->m_no < MODE_WAIT || pc->m_no >= MODE_READY
+        || D_007812C0.m_chapter == RAG_PRINCESS)
+        return;
+    GamItem *have = D_007812C0.getItemHavePtr()->m_begin;
+    int from = -1;
+    for (int i = 0; i < SLOTS; i++) {
+        if (have[i].m_uid == D_007812C0.getPcEquipItem() && have[i].m_uid != ITEM_NONE)
+            from = i;
+    }
+    for (int i = 1; i <= SLOTS; i++) {
+        const unsigned short uid = have[(from + i) % SLOTS].m_uid;
+        if (uid == ITEM_NONE || !(itemFlags(uid) & ITEM_WEAPON) || uid == D_007812C0.getPcEquipItem())
+            continue;
+        func_001C7A4C(&D_007812C0, uid);
+        func_0017F8FC(&D_007B2580, 4);      // the item menu's sound for it
+        return;
+    }
+}
+
 int ror_enhance_dodge(MagLifePC *pc, BedPad *pad)
 {
+    nextWeapon(pc, pad);
     if (g_enhance.dodge == 0.0f)
         return 0;
     if (pc->m_no < MODE_WAIT || pc->m_no > MODE_READY_MOVE || pc->m_health_stat >= 3 || pc->m_unk54 == 1) {

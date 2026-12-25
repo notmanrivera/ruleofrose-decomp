@@ -10,7 +10,7 @@
 
 // Constant data: the options are read before the other constructors run.
 extern "C" {
-RorEnhance g_enhance = {1.0f, 0.0f, 1.0f, 1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 1.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f};
+RorEnhance g_enhance = {1.0f, 0.0f, 1.0f, 1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 1.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f};
 }
 
 namespace ror {
@@ -27,6 +27,9 @@ const EnhanceEntry kEnhance[] = {
     {"brown", &RorEnhance::brown, 0, 100, 0, 1000, 50, "Brown fights", "what a bite of Brown takes; it also stops the foe"},
     {"stay", &RorEnhance::stay, 0, 1, 0, 1, 1, "Foes stay down", "the ones you beat do not come back until the story moves on"},
     {"menu", &RorEnhance::menu, 0, 1, 0, 1, 0, "Quicker item menu", "item menu: starts on a usable action, wraps"},
+    {"space", &RorEnhance::space, 0, 1, 0, 1, 1, "Never too full", "what does not fit goes to the storage by itself"},
+    {"sort", &RorEnhance::sort, 0, 1, 0, 1, 1, "Tidy items", "the item menu keeps weapons, food and keys together"},
+    {"weapons", &RorEnhance::weapons, 0, 1, 0, 1, 0, "Quick weapons", "L3, or its key, takes the next weapon"},
     {"map", &RorEnhance::map, 0, 1, 0, 1, 0, "Map always at hand", "Select opens the map without carrying it"},
     {"touch", &RorEnhance::touch, 0, 35, 0, 100, 5, "Doors from farther", "farther reach for doors and things"},
     {"camera", &RorEnhance::camera, 0, 1, 0, 1, 0, "Camera of your own", "right stick or mouse: turn the camera; L2, R2 or C gives it back"},

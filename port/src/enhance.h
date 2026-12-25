@@ -24,6 +24,9 @@ struct RorEnhance {
     float camera;       // 1: the right stick or the mouse turns the camera around her
     float brown;        // what a bite of Brown's takes, 0 = he only barks at most foes, as in the game
     float stay;         // 1: the foes she beat do not come back while the story stands still
+    float space;        // 1: what does not fit in her hands goes to the storage
+    float sort;         // 1: the item menu opens with the things in order
+    float weapons;      // 1: a button takes the next weapon
     float dodge;        // 1: a quick step no blow or grab reaches
 };
 
@@ -60,6 +63,8 @@ void ror_enhance_fell(EmyMain *foe);            // one is dead
 void ror_enhance_foe(EmyMain *foe);             // a room makes one
 void ror_enhance_fallen(EmyManager *self);      // each frame, before the foes think
 void ror_enhance_forget();                      // a chapter or a saved game begins
+int ror_enhance_room(unsigned short uid, int num);       // her hands are full: the slot now free, below 0: `uid` went to the storage
+void ror_enhance_sort();                        // the item menu opens
 int ror_enhance_mercy();                        // true: she cannot be hurt now
 int ror_enhance_damage(int target, int damage); // what she deals to `target`
 
@@ -71,6 +76,7 @@ void ror_enhance_buttons(S2dMes *self);         // the menus' button pictures, a
 // port/src/host/input.cpp
 enum { ROR_SCREEN_MENU, ROR_SCREEN_MAP, ROR_SCREEN_LIST, ROR_SCREEN_PLAY, ROR_SCREENS };
 void ror_keys_screen(int screen, int zoomed);   // each frame, by a screen with keys of its own
+int ror_weapon_key();                           // the same, of the key that changes weapons
 int ror_dodge_key();                            // true once for each press of the dodge key
 void ror_hurry_door(int vsyncs);                // run fast for so long, at most
 void ror_show_sign();                           // something would answer the button

@@ -129,6 +129,7 @@ with two sets of keys, `--keys modern` (the default) and `--keys classic`:
 | `call` (○) at play: Brown, come | F | as ○ |
 | `skip`, held in a scene (`--improve skip`) | V | V |
 | `dodge` at play (`--improve dodge`; without it, as `call`) | Space | C |
+| `weapon` at play (`--improve weapons`; L3) | X | E |
 | `find` (△) | Q | S |
 | `stay` (□) | G | A |
 | `ready` (R1, held) | right button, Left Shift | W |
@@ -177,6 +178,9 @@ folder, which the game reads by itself (not with `--headless`).
 | `boss` | 2 | 1 | damage to bosses |
 | `brown` | 100 | 0 | Brown bites every foe, not only two kinds of them: what a bite takes (a blow of hers takes some 330); it stops what the foe was doing |
 | `stay` | 1 | 0 | The common foes she beat neither get up again, nor are replaced, nor are there when she comes back, until the story moves on (or a game is loaded); the waves some fights are made of still come |
+| `space` | 1 | 0 | Things found with all 12 places taken go to the storage; for one the story needs, a coin, film, record or the like makes room instead |
+| `sort` | 1 | 0 | The item menu opens with the things in order: weapons, food, the dog's, the story's, the rest |
+| `weapons` | 1 | 0 | L3, or the `weapon` key, takes the next weapon she carries |
 | `menu` | 1 | 0 | the item menu starts on an action that can be used, and wraps around (one press up from the top is Drop) |
 | `map` | 1 | 0 | Select opens the map even when its item is not carried |
 | `touch` | 35 | 0 | when the cross button finds nothing, doors, people and things this much farther answer too |
