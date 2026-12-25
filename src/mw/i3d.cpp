@@ -9148,7 +9148,226 @@ INCLUDE_ASM("asm/nonmatchings/mw/i3d", func_00226AD8);
 
 INCLUDE_ASM("asm/nonmatchings/mw/i3d", func_00226C18);
 
+// NON_MATCHING: 25/479 differ, 23 edits
+#ifdef NON_MATCHING
+extern void func_00226628(const I3dVector, const I3dVector, const I3dVector,
+                          const I3dVector, const I3dVector, const I3dVector,
+                          I3dMatrix, I3dMatrix);
+extern void func_00226278(I3dMatrix, I3dMatrix, const I3dVector,
+                          const I3dVector, const I3dVector, const I3dVector);
+extern void func_00228C38(I3dVector [2], const I3dMatrix);
+extern void func_00236A68(I3dVector, const I3dVector);
+I3dViewState *func_00226C58(I3dDraw *theDraw, const I3dViewParams *theParams, const I3dMatrix *theMatrix)
+{
+    I3dViewState *view = (I3dViewState *)func_0021F280(theDraw, 0x40);
+    I3dViewBounds origScreen;
+    I3dViewBounds screenBounds;
+    I3dViewBounds viewBounds;
+    I3dMatrix work1 ALIGNED(16);
+    I3dMatrix work2 ALIGNED(16);
+    I3dMatrix zMat ALIGNED(16);
+    float left;
+    float right;
+    float top;
+    float bottom;
+
+    func_00236990(view->m_unkE0, *theMatrix);
+    screenBounds = theParams->m_screen;
+    screenBounds.m_unk00 *= 0.0625f;
+    screenBounds.m_unk04 *= 0.0625f;
+
+    __builtin_memcpy(&viewBounds, theParams, 0x18);
+
+    origScreen = screenBounds;
+    func_00226410(&screenBounds);
+    func_00226498(&viewBounds);
+
+    func_002263C0(&left, &right, 64.0f,
+                  screenBounds.m_minX + screenBounds.m_unk18,
+                  screenBounds.m_maxX + screenBounds.m_unk18,
+                  4031.9375f, viewBounds.m_minX, viewBounds.m_maxX);
+    func_002263C0(&top, &bottom, 64.0f,
+                  screenBounds.m_minY + screenBounds.m_unk1C,
+                  screenBounds.m_maxY + screenBounds.m_unk1C,
+                  4031.9375f, viewBounds.m_minY, viewBounds.m_maxY);
+
+    {
+        float spanX = screenBounds.m_maxX - screenBounds.m_minX;
+        float spanY = screenBounds.m_maxY - screenBounds.m_minY;
+
+        work1[2][2] = -1.0f;
+        work1[3][2] = 1.0f;
+        work1[0][0] = left;
+        work1[1][0] = right;
+        work1[0][1] = top;
+        work1[1][1] = bottom;
+        work1[0][2] = viewBounds.m_unk00;
+        work1[1][2] = viewBounds.m_unk04;
+        work2[0][0] = 64.0f;
+        work2[1][0] = 4031.9375f;
+        work2[0][1] = 64.0f;
+        work2[1][1] = 4031.9375f;
+        work2[0][2] = screenBounds.m_unk00;
+        work2[1][2] = screenBounds.m_unk04;
+        work1[3][0] = spanX / (spanX + 2.0f);
+        work1[3][1] = spanY / (spanY + 2.0f);
+        work1[2][0] = -work1[3][0];
+        work1[2][1] = -work1[3][1];
+        func_00226628(work1[0], work1[1], work1[2], work1[3],
+                      work2[0], work2[1], view->m_unk160, view->m_unk1E0);
+        func_00236D30(view->m_unk1A0, view->m_unk160, (I3dVector *)*theMatrix);
+
+        {
+            float offX = screenBounds.m_unk18;
+            float offY = screenBounds.m_unk1C;
+
+            work1[0][0] = viewBounds.m_minX;
+            work1[1][0] = viewBounds.m_maxX;
+            work1[0][1] = viewBounds.m_minY;
+            work1[1][1] = viewBounds.m_maxY;
+            work1[0][2] = viewBounds.m_unk00;
+            work1[1][2] = viewBounds.m_unk04;
+            work2[0][0] = screenBounds.m_minX + offX;
+            work2[1][0] = screenBounds.m_maxX + offX;
+            work2[0][1] = screenBounds.m_minY + offY;
+            work2[1][1] = screenBounds.m_maxY + offY;
+            work2[0][2] = screenBounds.m_unk00;
+            work2[1][2] = screenBounds.m_unk04;
+            func_00226628(work1[0], work1[1], work1[2], work1[3],
+                          work2[0], work2[1], view->m_unk220, view->m_unk2A0);
+            func_00236D30(view->m_unk260, view->m_unk220, (I3dVector *)*theMatrix);
+        }
+
+        {
+            float weight = theDraw->m_unk12128;
+            float offX;
+            float offY;
+
+            work1[0][0] = func_002263B0(viewBounds.m_minX, left, weight);
+            work1[1][0] = func_002263B0(viewBounds.m_maxX, right, weight);
+            work1[0][1] = func_002263B0(viewBounds.m_minY, top, weight);
+            work1[1][1] = func_002263B0(viewBounds.m_maxY, bottom, weight);
+            offX = screenBounds.m_unk18;
+            work1[0][2] = viewBounds.m_unk00;
+            work1[1][2] = viewBounds.m_unk04;
+            work2[0][0] = func_002263B0(screenBounds.m_minX + offX, 64.0f, weight);
+            work2[1][0] = func_002263B0(screenBounds.m_maxX + offX, 4031.9375f, weight);
+            offY = screenBounds.m_unk1C;
+            work2[0][1] = func_002263B0(screenBounds.m_minY + offY, 64.0f, weight);
+            work2[1][1] = func_002263B0(screenBounds.m_maxY + offY, 4031.9375f, weight);
+            work2[0][2] = screenBounds.m_unk00;
+            work2[1][2] = screenBounds.m_unk04;
+            func_00226628(work1[0], work1[1], work1[2], work1[3],
+                          work2[0], work2[1], view->m_unk120, view->m_unkA0);
+            func_00228C38((I3dVector *)view->m_unk80, view->m_unkA0);
+            func_00236D30(view->m_unk40, view->m_unk120, (I3dVector *)*theMatrix);
+            func_00236D30(view->m_unk00, view->m_unkA0, view->m_unk40);
+        }
+    }
+
+    work1[0][0] = viewBounds.m_minX;
+    work1[0][1] = viewBounds.m_minY;
+    work1[0][2] = viewBounds.m_unk00;
+    work1[1][0] = viewBounds.m_minX;
+    work1[1][1] = viewBounds.m_maxY;
+    work1[1][2] = viewBounds.m_unk00;
+    work1[2][0] = viewBounds.m_maxX;
+    work1[2][1] = viewBounds.m_minY;
+    work1[2][2] = viewBounds.m_unk00;
+    work1[3][0] = viewBounds.m_maxX;
+    work1[3][1] = viewBounds.m_maxY;
+    work1[3][2] = viewBounds.m_unk00;
+    func_00226278(view->m_unk2E0, (I3dVector *)*theMatrix,
+                  work1[0], work1[1], work1[2], work1[3]);
+
+    work2[0][0] = left;
+    work2[0][1] = top;
+    work2[0][2] = viewBounds.m_unk00;
+    work2[1][0] = left;
+    work2[1][1] = bottom;
+    work2[1][2] = viewBounds.m_unk00;
+    work2[2][0] = right;
+    work2[2][1] = top;
+    work2[2][2] = viewBounds.m_unk00;
+    work2[3][0] = right;
+    work2[3][1] = bottom;
+    work2[3][2] = viewBounds.m_unk00;
+    func_00226278(view->m_unk320, (I3dVector *)*theMatrix,
+                  work2[0], work2[1], work2[2], work2[3]);
+
+    {
+        float zFar = viewBounds.m_unk04;
+        float zNear = viewBounds.m_unk00;
+        float zSpan;
+
+        func_00236960(zMat[0]);
+        func_00236960(zMat[1]);
+        zSpan = zFar - zNear;
+        zMat[3][3] = 1.0f;
+        zMat[2][0] = 1.0f;
+        zMat[2][1] = -1.0f;
+        zMat[2][2] = 1.0f / zSpan;
+        zMat[3][1] = zFar;
+        zMat[2][3] = 0.0f;
+        zNear = -zNear;
+        zMat[3][0] = zNear;
+        zMat[3][2] = zNear / zSpan;
+        func_00236D30(view->m_unk360, zMat, (I3dVector *)*theMatrix);
+    }
+
+    {
+        register long long x1 PS2_REG("$13") = (int)origScreen.m_maxX;
+        unsigned long long y1 = (unsigned long long)(int)origScreen.m_maxY << 48;
+        unsigned long long x0 = (int)origScreen.m_minX;
+        unsigned long long y0 = (unsigned long long)(int)origScreen.m_minY << 32;
+        unsigned long long x0y1;
+        unsigned long long y0x1;
+
+        x1 <<= 16;
+        x0y1 = x0 | y1;
+        y0x1 = y0 | (unsigned long long)x1;
+        view->m_unk3F0 = x0y1 | y0x1;
+    }
+
+    func_00236BD8(view->m_unk3A0, *theMatrix);
+    func_00236B38((float *)&view->m_unk3E0, view->m_unk3A0[2]);
+    func_00236A68((float *)&view->m_unk3E0, (const float *)&view->m_unk3E0);
+
+    {
+        unsigned int addr = func_0021F320(theDraw);
+        I3dVifQuadword *qw;
+
+        view->m_unk3F8 = (addr << 4) >> 4;
+        qw = (I3dVifQuadword *)func_0021B490(
+            func_0021B490((unsigned long long *)(__SIZE_TYPE__)addr, 0xA, 0x30,
+                          (unsigned int)(__SIZE_TYPE__)view, 0x01000101, 0x6C0A8006),
+            7, 0x60, 0, 0, 0x6C068000);
+        qw[0].m_words[0] = 0x11;
+        qw[0].m_words[1] = 2;
+        qw[1].m_dwords[0] = 0x1000000000008001ULL;
+        qw[1].m_dwords[1] = 0xE;
+        qw[2].m_dwords[0] = view->m_unk3F0;
+        qw[2].m_dwords[1] = 0x40;
+        qw[3].m_words[1] = 0x3FA;
+        qw[3].m_words[2] = 0x3F9;
+        qw[3].m_words[0] = 0x190;
+        func_00236980((float *)&qw[4], (const float *)&view->m_unk3E0);
+        qw[5].m_words[0] = 0x190;
+        qw[5].m_words[1] = 0x3EC;
+        qw[5].m_words[2] = 0x3E2;
+        qw[6].m_words[0] = 0x60028010;
+        qw[6].m_words[1] = 0xA;
+        qw[6].m_words[2] = 0;
+        qw[6].m_words[3] = 0x14000001;
+        qw += 7;
+        func_0021F328(theDraw, (unsigned int)(__SIZE_TYPE__)qw);
+    }
+
+    return view;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/mw/i3d", func_00226C58);
+#endif
 
 // NON_MATCHING: 63/431 differ, 64 edits
 #ifdef NON_MATCHING
