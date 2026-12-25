@@ -733,7 +733,128 @@ unsigned long long *func_002190C8(unsigned long long *thePacket, int theDest,
 INCLUDE_ASM("asm/nonmatchings/mw/i3d", func_002190C8);
 #endif
 
+// NON_MATCHING: 174/246 differ, 4 relocs differ, 223 edits
+#ifdef NON_MATCHING
+extern struct Tm2Picture *func_00224E70(struct Tm2Header *, unsigned int);
+extern int func_00224ED0(const struct Tm2Picture *, unsigned int, int *, int *);
+extern unsigned char *func_00224F58(struct Tm2Picture *, int);
+int func_002193F0(struct I3dPicture *thePicture, struct Tm2Header *theFile,
+                  unsigned int theIndex, unsigned char theFlag)
+{
+    register int vramBase PS2_REG("$23") = 0;
+    register struct I3dPicture *pic PS2_REG("$19") = thePicture;
+    int width;
+    int height;
+    register struct Tm2Picture *tm2 PS2_REG("$21");
+    register int format PS2_REG("$22");
+    register unsigned int i PS2_REG("$20");
+    long64 tex0;
+    int th;
+    int tw;
+
+    func_00219A98(pic);
+    width = 0;
+    height = 0;
+    tm2 = func_00224E70(theFile, theIndex);
+    func_00224ED0(tm2, 0, &width, &height);
+    pic->m_height = height;
+    pic->m_width = width;
+    pic->m_unk120 = tm2->MipMapTextures;
+
+    if (tm2->ImageType == 1) {
+        format = (theFlag != 0) ? 0xA : 2;
+    } else if (tm2->ImageType == 2) {
+        format = 1;
+    } else if (tm2->ImageType == 3) {
+        format = 0;
+    } else if (tm2->ImageType == 4) {
+        format = 0x14;
+    } else if (tm2->ImageType == 5) {
+        format = 0x13;
+    } else {
+        format = 0;
+    }
+
+    i = 0;
+    if (pic->m_unk120 != 0) {
+        register I3dPictureLevel *lvl PS2_REG("$17") = pic->m_levels;
+        int fmtBits = format & 0x3F;
+        long64 fmtShift = (long64)fmtBits << 24;
+
+        do {
+            int mipWidth = 0;
+            int mipHeight = 0;
+
+            func_00224ED0(tm2, i, &mipWidth, &mipHeight);
+            lvl->m_pixels = func_00224F58(tm2, i);
+            lvl->m_unk18 = vramBase;
+            lvl->m_qwordCount = ((unsigned int)((mipWidth * mipHeight) * func_00218D58(format)) + 0x7F) >> 7;
+            vramBase = func_00218E10(vramBase, mipWidth, mipHeight, format);
+            if (format == 0x13 || format == 0x14) {
+                lvl->m_unk1C = ((mipWidth + 0x7F) >> 7) * 2;
+            } else {
+                lvl->m_unk1C = (mipWidth + 0x3F) >> 6;
+            }
+            i++;
+            lvl->m_bitbltbuf =
+                ((long64)(lvl->m_unk18 & 0x3FFF) | ((long64)fmtBits << 56)) |
+                (((long64)(lvl->m_unk18 & 0x3FFF) << 32) | fmtShift) |
+                (((long64)(lvl->m_unk1C & 0x3F) << 16) | ((long64)(lvl->m_unk1C & 0x3F) << 48));
+            lvl->m_trxreg =
+                (long64)(mipWidth & 0xFFF) |
+                ((long64)(mipHeight & 0xFFF) << 32);
+            lvl++;
+        } while (i < pic->m_unk120);
+    }
+
+    {
+        unsigned int level;
+
+        for (level = pic->m_unk120; level < 7; level++) {
+            I3dPictureLevel *lvl = &pic->m_levels[level];
+
+            lvl->m_pixels = 0;
+            lvl->m_qwordCount = 0;
+            lvl->m_unk18 = 0;
+            lvl->m_unk1C = 0;
+            lvl->m_bitbltbuf = 0;
+            lvl->m_trxreg = 0;
+        }
+    }
+
+    pic->m_resource.m_unk00 = &pic->m_resource;
+    pic->m_resource.m_unk04 = (vramBase + 0x1F) >> 5;
+    tex0 = (long64)(pic->m_levels[0].m_unk18 & 0x3FFF) |
+           (tm2->GsTex0 & (3ULL << 35));
+    th = func_00218D40(height);
+    tw = func_00218D40(width);
+    tex0 |= ((long64)(th & 0xF) << 30) | ((long64)(tw & 0xF) << 26);
+    tex0 |= ((long64)(pic->m_levels[0].m_unk1C & 0x3F) << 14) |
+            (tm2->GsTex0 & (1ULL << 34));
+    pic->m_tex0 = tex0;
+    pic->m_unk28 = (long64)(format & 0x3F) << 20;
+    pic->m_tex1 = tm2->GsTex1;
+    pic->m_unk14 = 0;
+    pic->m_unk30 =
+        (long64)(pic->m_levels[1].m_unk18 & 0x3FFF) |
+        ((long64)(pic->m_levels[1].m_unk1C & 0x3F) << 14) |
+        ((long64)(pic->m_levels[2].m_unk18 & 0x3FFF) << 20) |
+        ((long64)(pic->m_levels[2].m_unk1C & 0x3F) << 34) |
+        ((long64)(pic->m_levels[3].m_unk18 & 0x3FFF) << 40) |
+        ((long64)(pic->m_levels[3].m_unk1C & 0x3F) << 54);
+    pic->m_unk38 =
+        (long64)(pic->m_levels[4].m_unk18 & 0x3FFF) |
+        ((long64)(pic->m_levels[4].m_unk1C & 0x3F) << 14) |
+        ((long64)(pic->m_levels[5].m_unk18 & 0x3FFF) << 20) |
+        ((long64)(pic->m_levels[5].m_unk1C & 0x3F) << 34) |
+        ((long64)(pic->m_levels[6].m_unk18 & 0x3FFF) << 40) |
+        ((long64)(pic->m_levels[6].m_unk1C & 0x3F) << 54);
+    pic->m_unk10 = 1;
+    return 0;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/mw/i3d", func_002193F0);
+#endif
 
 // NON_MATCHING: 142/181 differ, 1 reloc differs, 166 edits
 #ifdef NON_MATCHING
@@ -841,7 +962,6 @@ int func_00219A98(struct I3dPicture *thePicture)
 
 // NON_MATCHING: 61/78 differ, 2 relocs differ, 25 edits
 #ifdef NON_MATCHING
-extern struct Tm2Picture *func_00224E70(struct Tm2Header *, unsigned int);
 extern unsigned char *func_00224FF0(struct Tm2Picture *);
 extern const unsigned long long D_00302378;
 extern const unsigned long long D_00302380;

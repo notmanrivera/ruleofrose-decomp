@@ -6,7 +6,7 @@ as NON_MATCHING with a `Blocker:` line; still not matched. Closest first: the
 top rows are for a stronger model, a second model family or the permuters.
 VU0/COP0 functions are in `notes/IMPOSSIBLE.md` instead.
 
-109 functions.
+110 functions.
 
 | edits | file | function | blocker | why here |
 |---:|---|---|---|---|
@@ -119,3 +119,4 @@ VU0/COP0 functions are in `notes/IMPOSSIBLE.md` instead.
 | 133 | `mw/i3d` | func_0021ED90 | size: GCC folds the incremental packet cursor updates into base-relative stores and omits  | attempt.py: 4 tries without gain |
 | 135 | `mw/i3d` | func_0021CFE8 | other: splat includes unsplit function at 0x0021D2E0..0x0021D310 (135 edits) | Blocker commit |
 | 166 | `mw/i3d` | func_002197C8 | regs: ee-gcc 3.2 emits lwu instead of lw on m_levels bitpacking, hoists m_height/m_width l | attempt.py: 4 tries without gain |
+| 223 | `mw/i3d` | func_002193F0 | regs: ee-gcc 3.2 emits lwu instead of lw on m_levels/trxreg bitpacking, daddu after andi o | Blocker commit |

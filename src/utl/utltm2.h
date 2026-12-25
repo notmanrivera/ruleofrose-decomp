@@ -26,7 +26,10 @@ struct Tm2Picture {
     unsigned char ImageType;        // +0x13: 1 = 16 bit, 2 = 24, 3 = 32, 4 = 4 bit, 5 = 8 bit
     unsigned short ImageWidth;      // +0x14
     unsigned short ImageHeight;     // +0x16
-    unsigned char m_pad18[0x18];     // +0x18: remainder of the fixed picture header
+    unsigned long long GsTex0;      // +0x18
+    unsigned long long GsTex1;      // +0x20
+    unsigned int GsRegs;            // +0x28
+    unsigned int GsTexClut;         // +0x2C
 };
 
 // Optional header following the fixed picture header when there are mipmaps.
