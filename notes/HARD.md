@@ -6,7 +6,7 @@ as NON_MATCHING with a `Blocker:` line; still not matched. Closest first: the
 top rows are for a stronger model, a second model family or the permuters.
 VU0/COP0 functions are in `notes/IMPOSSIBLE.md` instead.
 
-121 functions.
+122 functions.
 
 | edits | file | function | blocker | why here |
 |---:|---|---|---|---|
@@ -121,6 +121,7 @@ VU0/COP0 functions are in `notes/IMPOSSIBLE.md` instead.
 | 73 | `mw/i3d` | func_00222560 | regs: $s5/$s6 swap (batchEnd/contextTag vs &buf2), extra lui 0x5000, and scheduling (134/1 | attempt.py: 4 tries without gain |
 | 74 | `mw/i3d` | func_0022A050 | sched: cursor folded to thePacket+0x10 in mode switch ($s5/$s6 swap), two daddu extensions | Blocker commit |
 | 83 | `mw/i3d` | func_0021A270 | size: GCC folds the incremental packet cursor updates into base-relative stores and schedu | attempt.py: 4 tries without gain |
+| 84 | `mw/i3d` | func_0021D378 | sched: 75/137 insns (84 edits) differ in register assignment and scheduling across packet  | attempt.py: 4 tries without gain |
 | 87 | `mw/i3d` | func_00221F50 | regs: theBounds takes fp while thePacket spills to 0x50(sp), plus prologue/loop scheduling | attempt.py: 4 tries without gain |
 | 97 | `mw/i3d` | func_002190C8 | regs: ee-gcc 3.2 does not spill 0x50000000 to hi1 (mthi1/mfhi1) and schedules loop constan | attempt.py: 4 tries without gain |
 | 104 | `mw/i3d` | func_00235BE8 | regs: float register allocation in the cylinder and end-cap discriminant branches (invA in | attempt.py: 4 tries without gain |

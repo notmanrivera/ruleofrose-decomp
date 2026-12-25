@@ -3652,7 +3652,89 @@ void func_0021D310(unsigned int theOut[][4], const unsigned char *theFlags, unsi
     }
 }
 
+// NON_MATCHING: 75/137 differ, 84 edits
+#ifdef NON_MATCHING
+void *func_0021D378(void *thePacket, const I3dMatrix *theMatrix, int theCount,
+                    const u_long128 *theColors, const u_long128 *theNormals,
+                    const u_long128 *thePositions, const unsigned char *theFlags)
+{
+    extern const unsigned short D_003026D0[];
+    extern const u_long128 D_00302970[2][4];
+    register const I3dMatrix *mat PS2_REG("$16") = theMatrix;
+    register const u_long128 *pos PS2_REG("$17") = thePositions;
+    unsigned long long *q = (unsigned long long *)thePacket;
+    u_long128 *qw = (u_long128 *)thePacket;
+    register unsigned long long count64 PS2_REG("$9");
+    register int vifCount PS2_REG("$12");
+    unsigned long long *ptr30;
+    unsigned long long *ptr40;
+    unsigned long long *ptr50;
+    unsigned short count16;
+    register unsigned int refTag PS2_REG("$11");
+    register unsigned long long matTag PS2_REG("$16");
+    register unsigned long long posTag PS2_REG("$17");
+
+    func_0021CFB0(q, theColors != 0);
+    count64 = (unsigned int)theCount;
+    count16 = theCount;
+    vifCount = theCount << 16;
+    refTag = 0x30000000;
+    matTag = ((unsigned long long)(__PTRDIFF_TYPE__)mat << 32) | refTag;
+    matTag |= 4;
+    q[2] = matTag;
+    q[3] = ((unsigned long long)0x36024003 << 33) | count64;
+    posTag = ((unsigned long long)(__PTRDIFF_TYPE__)pos << 32) | refTag;
+    posTag |= (unsigned long long)count16;
+    q[4] = posTag;
+    q[5] = (unsigned long long)(vifCount | 0x6C0001DC) << 32;
+
+    ptr30 = (unsigned long long *)(qw + 3);
+    if (theColors != 0) {
+        q[6] = ((unsigned long long)(__PTRDIFF_TYPE__)theColors << 32) | refTag |
+               (unsigned long long)count16;
+        ptr40 = (unsigned long long *)(qw + 4);
+        ptr30[1] = ((unsigned long long)(vifCount | 0x6C008028) << 32) | 0x14000001ULL;
+    } else {
+        ptr40 = (unsigned long long *)(qw + 4);
+        q[6] = ((unsigned long long)(__PTRDIFF_TYPE__)ptr40 << 32) | 0x20000000ULL;
+        ptr30[1] = 0x14000001ULL;
+    }
+
+    q[8] = ((unsigned long long)(__PTRDIFF_TYPE__)theNormals << 32) | 0x30000000ULL |
+           count16;
+    ptr50 = (unsigned long long *)(qw + 5);
+    ptr40[1] = (unsigned long long)(vifCount | 0x6C00803C) << 32;
+
+    if (theFlags == 0) {
+        int n = ((unsigned int)theCount + 7) >> 3;
+
+        q[0x0A] = ((unsigned long long)(__PTRDIFF_TYPE__)D_003026D0 << 32) | 0x30000000ULL |
+                  (unsigned short)n;
+        ptr50[1] = (unsigned long long)((n << 19) | 0x66008050) << 32;
+    } else {
+        int n = ((unsigned int)theCount + 3) >> 2;
+
+        q[0x0A] = ((unsigned long long)(__PTRDIFF_TYPE__)theFlags << 32) | 0x30000000ULL |
+                  (unsigned short)n;
+        ptr50[1] = (unsigned long long)((n << 18) | 0x65008050) << 32;
+    }
+
+    {
+        register unsigned long long tag60 PS2_REG("$15") =
+            ((unsigned long long)(__PTRDIFF_TYPE__)(theColors != 0 ? D_00302970[1] : D_00302970[0]) << 32) |
+            0x30000004ULL;
+        register unsigned long long tag68 PS2_REG("$13");
+        q[0x0C] = tag60;
+        tag68 = (unsigned long long)0x0320D009 << 15;
+        q[0x0D] = tag68;
+        q[0x0E] = 0x60000000ULL;
+        q[0x0F] = (0x14000001ULL << 32) | count64;
+    }
+    return thePacket;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/mw/i3d", func_0021D378);
+#endif
 
 void *func_0021DB18(void *thePacket, const I3dMatrix *theMatrix, int theCount,
                    const I3dVector *theTexCoords, const I3dVector *theNormals,
