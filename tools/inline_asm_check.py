@@ -71,9 +71,12 @@ def count(names, pre=None):
         script.append(f"echo '@@@ {n}'; {cmd.replace(' -c ', ' -S ')} 2>/dev/null || echo '@@@FAIL {n}'")
         if pre is not None:
             script.append(f"echo '@@@E {n}'; {cmd.replace(' -c ', ' -E ')} 2>/dev/null; echo '@@@/E'")
-    r = subprocess.run([match.docker(), "run", "--rm", *match.image_args(), "sh", "-c", "\n".join(script)],
-                       capture_output=True, text=True, errors="replace")
-    text = r.stdout
+    # by stdin: a header that many files include makes a script longer than a
+    # Windows command line may be; as bytes, so that no \\r gets in
+    r = subprocess.run([match.docker(), "run", "--rm", "-i", *match.image_args(),
+                        "sh", "-c", "cat >/tmp/count.sh && sh /tmp/count.sh"],
+                       input="\n".join(script).encode(), capture_output=True)
+    text = r.stdout.decode(errors="replace").replace("\r\n", "\n")
     if pre is not None:
         pat = re.compile(r"^@@@E (\S+)\n(.*?)^@@@/E\n?", re.S | re.M)
         pre.update((m.group(1), m.group(2)) for m in pat.finditer(text))

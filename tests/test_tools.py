@@ -352,6 +352,27 @@ def inline_asm_counts_statements_not_include_asm():
 
 
 @case
+def inline_asm_script_does_not_go_on_the_command_line():
+    # 2026-12-24: a class header with 90 includers made a `sh -c` script over
+    # Windows' 32 KB limit (WinError 206) and stopped the merge
+    from types import SimpleNamespace
+    import inline_asm_check as ia
+    names, seen = [f"a/f{i}" for i in range(200)], {}
+
+    def run(cmd, **kw):
+        seen.update(kw, cmd=cmd)
+        return SimpleNamespace(stdout="".join(f"@@@ {n}\n@@@E {n}\nint x;\n@@@/E\n" for n in names).encode())
+    real, docker, args = ia.subprocess, ia.match.docker, ia.match.image_args
+    ia.subprocess, ia.match.docker, ia.match.image_args = SimpleNamespace(run=run), lambda: "docker", lambda: ["img"]
+    try:
+        pre = {}
+        assert ia.count(names, pre) == {n: 0 for n in names} and len(pre) == 200
+    finally:
+        ia.subprocess, ia.match.docker, ia.match.image_args = real, docker, args
+    assert sum(map(len, seen["cmd"])) < 1000 and b"\r" not in seen["input"] and b"@@@ a/f199" in seen["input"]
+
+
+@case
 def inline_asm_lets_only_the_sdk_copy_through():
     # Owner's exception of 2026-12-22: exactly `lq $6` + `sq $6` as
     # include/sdk/vu0copy.h writes it; anything more or other still counts.
