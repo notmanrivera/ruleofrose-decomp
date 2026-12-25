@@ -6730,7 +6730,76 @@ int func_00228618(I3dTextureCache *theCache)
     return 0;
 }
 
+// NON_MATCHING: 9/115 differ, 9 edits
+#ifdef NON_MATCHING
+extern void func_00227AF0(I3dTextureCacheNode *, int, I3dTextureCacheNode *);
+extern void func_00227DE8(I3dTextureCache *, I3dTextureCacheNode *);
+extern int func_00227E40(I3dTextureCache *);
+extern I3dTextureCacheNode *func_00228528(I3dTextureCache *, I3dTextureResource *);
+int func_00228650(I3dTextureCache *theCache, I3dTextureResource **theResources, unsigned int theCount)
+{
+    unsigned int size = theCache->m_unk08;
+    unsigned int stamp = theCache->m_unk0C;
+    unsigned int i = 0;
+    unsigned int j;
+    unsigned int k;
+
+    ++stamp;
+    theCache->m_unk0C = stamp;
+
+    for (; i < theCount; ++i) {
+        I3dTextureResource *res = theResources[i];
+        I3dTextureCacheNode *node = res->m_cacheNode;
+        unsigned char occupied = 0;
+
+        if (node != 0) {
+            occupied = ((int)node->m_unk30 >> 8) & 1;
+        }
+        if (!occupied && res->m_unk0C != stamp) {
+            res->m_unk0C = stamp;
+            size += res->m_unk04;
+        }
+    }
+
+    if ((unsigned int)theCache->m_unk04 < size) {
+        return 0xF;
+    }
+
+    func_00227E40(theCache);
+
+    for (j = 0; j < theCount; ++j) {
+        I3dTextureResource *res = theResources[j];
+        I3dTextureCacheNode *node = res->m_cacheNode;
+
+        theCache->m_unk64 += res->m_unk04;
+        if (node != 0) {
+            unsigned char occupied = ((int)node->m_unk30 >> 8) & 1;
+
+            if (!occupied) {
+                func_00227DE8(theCache, node);
+                func_00227AF0(node, 1, &theCache->m_sentinel);
+            }
+        }
+    }
+
+    for (k = 0; k < theCount; ++k) {
+        I3dTextureResource *res = theResources[k];
+        I3dTextureCacheNode *node = res->m_cacheNode;
+
+        if (node == 0) {
+            node = func_00228528(theCache, res);
+
+            func_00227C58(res, node);
+            func_00227DE8(theCache, node);
+            func_00227AF0(node, 1, &theCache->m_sentinel);
+        }
+    }
+
+    return 0;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/mw/i3d", func_00228650);
+#endif
 
 int func_00228820(I3dTextureCache *theCache)
 {
@@ -6824,7 +6893,7 @@ int func_002289F8(I3dTextureCache *theCache, I3dTextureCacheNode *theNodes,
     sentinel = &theCache->m_sentinel;
     theCache->m_unk04 = 0;
     theCache->m_unk08 = 0;
-    __builtin_memset(theCache->m_pad0C, 0, sizeof(theCache->m_pad0C));
+    __builtin_memset(&theCache->m_unk0C, 0, sizeof(theCache->m_unk0C));
     index = 0;
     theCache->m_unk10 = theNodes;
     theCache->m_unk14 = theCount;

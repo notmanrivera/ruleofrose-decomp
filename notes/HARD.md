@@ -6,7 +6,7 @@ as NON_MATCHING with a `Blocker:` line; still not matched. Closest first: the
 top rows are for a stronger model, a second model family or the permuters.
 VU0/COP0 functions are in `notes/IMPOSSIBLE.md` instead.
 
-83 functions.
+85 functions.
 
 | edits | file | function | blocker | why here |
 |---:|---|---|---|---|
@@ -65,6 +65,7 @@ VU0/COP0 functions are in `notes/IMPOSSIBLE.md` instead.
 | 8 | `mw/i3d` | func_00223AD8 | sched: callback and DMA address stores are reordered | Blocker commit |
 | 8 | `mw/i3d` | func_002364F0 | sched: the upper-bound constant load and final range checks use different delay slots | attempt.py: 8 tries |
 | 8 | `mw/i3d` | func_00237240 | size: memcmp call replaces the inline pcpyud comparison | attempt.py: 8 tries |
+| 9 | `mw/i3d` | func_00228650 | regs: / swapped in loops 2 and 3 (9 edits) | attempt.py: 4 tries without gain |
 | 10 | `mw/i3d` | func_00224440 | sched: DMA tag and cursor writes use a different instruction schedule | attempt.py: 4 tries without gain |
 | 10 | `mw/i3d` | func_00236FD0 | sched: The projected X store, Z multiply, and depth conversions still differ by 10 edits.  | attempt.py: 7 tries |
 | 12 | `mw/i3d` | func_00223808 | sched: packet link stores, sort key, and register restores interleave differently | attempt.py: 8 tries |
@@ -73,6 +74,7 @@ VU0/COP0 functions are in `notes/IMPOSSIBLE.md` instead.
 | 13 | `mw/i3d` | func_00224620 | sched: DMA tag construction and register order differ | attempt.py: 4 tries without gain |
 | 13 | `mw/i3d` | func_0022C1F8 | regs: search bounds and address calculation use different registers | attempt.py: 8 tries |
 | 14 | `mw/i3d` | func_0021C428 | sched: GIF layout load and packet stores are reordered | Blocker commit |
+| 14 | `mw/i3d` | func_00220670 | sched: lw mask/time schedule before swc1/sw stores (14 edits) | Blocker commit |
 | 14 | `mw/i3d` | func_00224798 | sched: packet cursor update folds the argument move and the final DMA link stores are reor | attempt.py: 4 tries without gain |
 | 15 | `mw/i3d` | func_0021C4B0 | sched: GCC reorders the stack prologue, GIF layout load, and packet stores and allocates d | attempt.py: 8 tries |
 | 17 | `mw/i3d` | func_0021DB90 | sched: The clip-test call, axis calculation, and coordinate loads are scheduled differentl | attempt.py: 7 tries |
