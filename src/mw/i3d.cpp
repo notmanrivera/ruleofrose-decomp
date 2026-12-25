@@ -3292,7 +3292,153 @@ int func_0021ED10(I3dDraw *theDraw, int theX, unsigned int theY)
     return 0;
 }
 
+// NON_MATCHING: 150/158 differ, 4 relocs differ, 133 edits
+#ifdef NON_MATCHING
+extern const unsigned long long D_00302B70;
+typedef struct I3dPacketCursor16 {
+    void *p;
+    int m_pad[3];
+} I3dPacketCursor16;
+
+static __inline__ unsigned long long *beginDmaCnt(I3dPacketCursor16 *c)
+{
+    unsigned long long *dma = (unsigned long long *)c->p;
+    c->p = (unsigned char *)c->p + 8;
+    return dma;
+}
+
+static __inline__ void emitVifWord(I3dPacketCursor16 *c, unsigned int theWord)
+{
+    *(unsigned int *)c->p = theWord;
+    c->p = (unsigned char *)c->p + 4;
+}
+
+static __inline__ void endDmaCnt(unsigned long long *theDma, I3dPacketCursor16 *c)
+{
+    unsigned int count = (unsigned int)((unsigned char *)c->p - (unsigned char *)theDma - 16) >> 4;
+    *theDma = (unsigned long long)count | 0x10000000ULL;
+}
+
+static __inline__ unsigned int *beginVifDirect(I3dPacketCursor16 *c)
+{
+    unsigned int *direct = (unsigned int *)c->p;
+    c->p = (unsigned char *)c->p + 4;
+    return direct;
+}
+
+static __inline__ void endVifDirect(unsigned int *theDirect, I3dPacketCursor16 *c)
+{
+    int count = (int)((unsigned char *)c->p - (unsigned char *)theDirect - 4) >> 4;
+    *theDirect = count | 0x50000000;
+}
+
+static __inline__ unsigned long long *beginGifTag(I3dPacketCursor16 *c)
+{
+    unsigned long long *gif = (unsigned long long *)c->p;
+    c->p = (unsigned char *)c->p + 16;
+    return gif;
+}
+
+static __inline__ void emitGifData(I3dPacketCursor16 *c, unsigned long long theData, unsigned long long theReg)
+{
+    unsigned long long *q = (unsigned long long *)c->p;
+    q[1] = theReg;
+    q[0] = theData;
+    c->p = (unsigned char *)c->p + 16;
+}
+
+static __inline__ void endGifTag(unsigned long long *theGif, I3dPacketCursor16 *c, unsigned int theRegs)
+{
+    unsigned int loops = (unsigned int)((unsigned char *)c->p - (unsigned char *)theGif - 16) >> 4;
+    theGif[1] = 0xE;
+    theGif[0] = ((long long)(int)(loops / theRegs) | (1ULL << 60)) | 0x8000;
+}
+
+unsigned long long *func_0021ED90(I3dDraw *theDraw, unsigned long long *thePacket)
+{
+    I3dPacketCursor16 packet;
+    unsigned long long *dma;
+    I3dTextureCacheNode *sentinel0 = &theDraw->m_unk00.m_sentinel;
+    I3dTextureCacheNode *node;
+    I3dTextureCache *cache1;
+    I3dTextureCacheNode *sentinel1;
+    unsigned int *direct;
+    unsigned long long *gif;
+
+    packet.p = thePacket;
+    dma = beginDmaCnt(&packet);
+    emitVifWord(&packet, 0x11000000);
+    emitVifWord(&packet, 0);
+    endDmaCnt(dma, &packet);
+
+    node = theDraw->m_unk00.m_sentinel.m_links[5].m_next;
+    if (node != sentinel0) {
+        do {
+            packet.p = func_00219D40(node->m_unk40->m_unk00,
+                                     (unsigned long long *)packet.p,
+                                     node->m_unk3C << 5, node->m_unk34 << 5);
+            node = node->m_links[5].m_next;
+        } while (node != sentinel0);
+    }
+
+    node = theDraw->m_unk00.m_sentinel.m_links[4].m_next;
+    if (node != sentinel0) {
+        do {
+            packet.p = func_00219C88((const struct I3dPicture *)node->m_unk40->m_unk00,
+                                     (unsigned long long *)packet.p,
+                                     (int)(node->m_unk34 << 5));
+            node = node->m_links[4].m_next;
+        } while (node != sentinel0);
+    }
+
+    cache1 = &theDraw->m_unk70;
+    sentinel1 = &cache1->m_sentinel;
+
+    node = cache1->m_sentinel.m_links[5].m_next;
+    if (node != sentinel1) {
+        do {
+            packet.p = func_00219D68((I3dClut *)node->m_unk40->m_unk00, packet.p,
+                                     node->m_unk3C * 4, node->m_unk34 * 4);
+            node = node->m_links[5].m_next;
+        } while (node != sentinel1);
+    }
+
+    node = cache1->m_sentinel.m_links[4].m_next;
+    if (node != sentinel1) {
+        do {
+            packet.p = func_00219D10((I3dClut *)node->m_unk40->m_unk00, packet.p,
+                                     node->m_unk34 * 4);
+            node = node->m_links[4].m_next;
+        } while (node != sentinel1);
+    }
+
+    {
+        unsigned int regs = 1;
+
+        dma = beginDmaCnt(&packet);
+        emitVifWord(&packet, 0);
+        direct = beginVifDirect(&packet);
+        gif = beginGifTag(&packet);
+        emitGifData(&packet, 0, 0x3F);
+        endGifTag(gif, &packet, regs);
+        endVifDirect(direct, &packet);
+        endDmaCnt(dma, &packet);
+
+        dma = beginDmaCnt(&packet);
+        emitVifWord(&packet, 0);
+        direct = beginVifDirect(&packet);
+        gif = beginGifTag(&packet);
+        emitGifData(&packet, D_00302B70, 6);
+        endGifTag(gif, &packet, regs);
+        endVifDirect(direct, &packet);
+        endDmaCnt(dma, &packet);
+    }
+
+    return (unsigned long long *)packet.p;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/mw/i3d", func_0021ED90);
+#endif
 
 int func_0021F028(I3dDraw *theDraw)
 {
