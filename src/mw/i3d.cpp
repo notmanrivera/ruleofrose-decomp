@@ -3644,7 +3644,104 @@ void func_0021FB30(I3dRenderNodeParams *theParams)
 
 INCLUDE_ASM("asm/nonmatchings/mw/i3d", func_0021FB50);
 
+// NON_MATCHING: 60/140 differ, 60 edits
+#ifdef NON_MATCHING
+extern int func_002268B0(I3dViewState *, I3dMatrix);
+extern int func_00220098(I3dRenderStage *, const I3rItem *, int, I3dRenderItemContext *);
+extern int func_00220290(I3dRenderStage *, const I3rItem *, int, I3dRenderItemContext *);
+extern void func_00220670(I3rItem *, const I3rBlendControl *, I3dRenderItemContext *);
+int func_0021FE68(I3dRenderStage *theStage, I3rRoot *theRoot, const I3dMatrix *theMatrices,
+                  I3dMatrix theWorldMatrix, const I3rBlendControl *theBlendControl)
+{
+    I3dRenderItemContext context;
+    I3rItem *item = (I3rItem *)&theRoot->m_unk10;
+    const I3rRootInfo *info = theRoot->m_unk10;
+    I3dViewState *view = theStage->m_unk834;
+    int mode = 2;
+    int rendered;
+    const I3rItemData *list;
+    unsigned int count;
+
+    if (theMatrices == 0) {
+        I3dMatrix matrix;
+
+        func_00236D30(matrix, theWorldMatrix, (I3dVector *)(__SIZE_TYPE__)item->m_data[4].m_unk0);
+        mode = func_002268B0(view, matrix);
+        if (mode == 0) {
+            return 0xD;
+        }
+    }
+
+    rendered = 0;
+    if (theMatrices == 0) {
+        theMatrices = info->m_unk14;
+    }
+    context.m_unk98 = (I3dMatrix *)theMatrices;
+    context.m_unk94 = theWorldMatrix;
+    context.m_unk9C = item;
+    list = &item->m_data[3];
+    context.m_unkAC = theBlendControl;
+
+    count = I3D_U24(list->m_unk4);
+    if (count != 0) {
+        const I3rItemEntry *entry = list->m_entries;
+        const I3rItemEntry *end = entry + count;
+        register int index PS2_REG("$20") = 0;
+
+        do {
+            const I3rRenderItemAdjustment *adj =
+                (const I3rRenderItemAdjustment *)entry->m_itemData->m_unk0;
+
+            if (adj == 0 || adj->m_unk25 != 0) {
+                const I3rItemData *subList;
+                unsigned int subCount;
+
+                context.m_unkA8 = adj;
+                subList = entry->m_itemData + 1;
+                subCount = I3D_U24(subList->m_unk4);
+                if (subCount != 0) {
+                    const I3rDmaBufferItem *subEntry = (const I3rDmaBufferItem *)subList->m_entries;
+                    const I3rDmaBufferItem *subEnd = subEntry + subCount;
+
+                    func_00236D30(context.m_unk00, theWorldMatrix, (I3dVector *)theMatrices[index]);
+                    do {
+                        const I3dDmaBufferDesc *desc = subEntry->m_item.m_dmaBuffer;
+
+                        if (desc->m_unk08 != 0) {
+                            const I3rItemEntry *entry2 =
+                                &item->m_data[2].m_entries[(short)desc->m_unk04];
+
+                            context.m_unkA0 = (unsigned int)(__SIZE_TYPE__)desc;
+                            func_00220670((I3rItem *)subEntry, theBlendControl, &context);
+                            if (entry2->m_itemData[1].m_unk0 != 0) {
+                                if (func_00220098(theStage, (const I3rItem *)&entry2->m_itemData[1],
+                                                  mode, &context) != 0) {
+                                    rendered = 1;
+                                }
+                            }
+                            if (entry2->m_itemData[0].m_unk0 != 0) {
+                                if (func_00220290(theStage, (const I3rItem *)&entry2->m_itemData[0],
+                                                  mode, &context) != 0) {
+                                    rendered = 1;
+                                }
+                            }
+                        }
+                    } while (++subEntry != subEnd);
+                }
+            }
+            ++index;
+        } while (++entry != end);
+    }
+
+    sceDmaSync((sceDmaChan *)0x1000D000, 0, 0);
+    if (rendered != 0) {
+        return 0;
+    }
+    return 0xD;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/mw/i3d", func_0021FE68);
+#endif
 
 // NON_MATCHING: 7/125 differ, 10 edits
 #ifdef NON_MATCHING
