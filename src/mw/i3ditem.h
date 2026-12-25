@@ -138,6 +138,8 @@ typedef struct I3rRenderItemEntryData {
     unsigned char m_pad00[0x18];
     const char *m_textureName;
     int m_unk1C;
+    unsigned char m_pad20[0x12];
+    unsigned char m_unk32;
 } I3rRenderItemEntryData;
 
 typedef struct I3rRenderItemAdjustment {
@@ -616,6 +618,20 @@ typedef struct I3dRenderCacheEntry {
 } I3dRenderCacheEntry;
 
 typedef struct I3dLightState I3dLightState;
+struct I3dLightState {
+    u_long128 m_unk00;
+    unsigned int m_unk10;
+    I3rClipSphere (*m_unk14)[2];
+    unsigned int m_unk18;
+    u_long128 (*m_unk1C)[2];
+    unsigned int m_unk20;
+    I3dSpotLight *m_unk24;
+    unsigned int m_unk28;
+    u_long128 (*m_unk2C)[3];
+    unsigned int m_unk30;
+    u_long128 (*m_unk34)[3];
+    I3dDraw *m_unk38;
+};
 typedef struct I3dFogState {
     I3dVector m_unk00 ALIGNED(16);
     float m_unk10;

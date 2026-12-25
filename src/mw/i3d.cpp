@@ -9842,7 +9842,244 @@ INCLUDE_ASM("asm/nonmatchings/mw/i3d", func_002291C8);
 
 INCLUDE_ASM("asm/nonmatchings/mw/i3d", func_00229380);
 
+// NON_MATCHING: 307/318 differ, 3 relocs differ, 52 edits
+#ifdef NON_MATCHING
+unsigned long long *func_00229678(unsigned long long *thePacket,
+                                  const I3rRenderItemEntryData *theRenderData,
+                                  const I3dViewState *theView,
+                                  const I3dLightState *theLight)
+{
+    unsigned int mode = theRenderData->m_unk32;
+    u_long128 *cursor = (u_long128 *)thePacket;
+
+    if (mode != 0) {
+        unsigned int count = theLight->m_unk10;
+        if (count != 0) {
+            unsigned int i = 0;
+
+            do {
+                unsigned int rem = count - i;
+                float (*dirs)[4] = (float (*)[4])(cursor + 2);
+                u_long128 *cols;
+
+                ((unsigned int *)cursor)[3] = 0x6C088000;
+                cols = cursor + 5;
+                if (rem >= 5) {
+                    rem = 4;
+                } else {
+#ifdef TARGET_PS2
+                    ((u_long128 *)dirs)[0] = i3dZeroQuadword;
+                    ((u_long128 *)dirs)[1] = i3dZeroQuadword;
+                    ((u_long128 *)dirs)[2] = i3dZeroQuadword;
+                    cols[0] = i3dZeroQuadword;
+                    cols[1] = i3dZeroQuadword;
+                    cols[2] = i3dZeroQuadword;
+                    cols[3] = i3dZeroQuadword;
+#else
+                    __builtin_memset(dirs, 0, sizeof(I3dVector) * 3);
+                    __builtin_memset(cols, 0, sizeof(u_long128) * 4);
+#endif
+                }
+
+                switch (mode) {
+                case 1: {
+                    u_long128 *colDst = cols;
+                    float *dirDst = &dirs[0][0];
+                    unsigned int j = 0;
+
+                    ((unsigned int *)cursor)[4] = 0x39;
+                    do {
+                        const I3rClipSphere *src = theLight->m_unk14[i];
+                        ++j;
+                        ++i;
+                        dirDst[0] = src[0].m_vector[0];
+                        dirDst[4] = src[0].m_vector[1];
+                        dirDst[8] = src[0].m_vector[2];
+                        dirDst += 1;
+                        __builtin_memcpy(colDst++, &src[1].m_quadword, sizeof(u_long128));
+                    } while (j < rem);
+                    break;
+                }
+                case 2: {
+                    u_long128 *colDst = cols;
+                    float *dirDst = &dirs[0][0];
+                    unsigned int j = 0;
+                    const float *viewVec = (const float *)&theView->m_unk3E0;
+
+                    ((unsigned int *)cursor)[4] = 0x66;
+                    do {
+                        I3dVector tmp;
+                        const I3rClipSphere *src = theLight->m_unk14[i];
+
+                        ++j;
+                        func_00236A38(tmp, src[0].m_vector, viewVec);
+                        ++i;
+                        func_00236B38(tmp, tmp);
+                        dirDst[0] = tmp[0];
+                        dirDst[4] = tmp[1];
+                        dirDst[8] = tmp[2];
+                        dirDst += 1;
+                        __builtin_memcpy(colDst++, &src[1].m_quadword, sizeof(u_long128));
+                    } while (j < rem);
+                    break;
+                }
+                }
+
+                {
+                    u_long128 *next = cursor + 9;
+                    ((unsigned int *)next)[0] = 0x14000008;
+                    ((unsigned int *)next)[1] = 0;
+                    ((unsigned int *)next)[2] = 0;
+                    cursor = next;
+                }
+            } while (i < count);
+        }
+
+        count = theLight->m_unk18;
+        if (count != 0) {
+            unsigned int i = 0;
+
+            do {
+                unsigned int end = i + 4;
+                unsigned int qwc;
+
+                if (count < end) {
+                    end = count;
+                }
+                qwc = (end - i) * 3;
+                ((unsigned int *)cursor)[3] = (qwc << 16) | 0x6C008000;
+                cursor += 1;
+                do {
+                    const u_long128 *src = theLight->m_unk1C[i];
+                    switch (mode) {
+                    case 1:
+                        ((unsigned int *)cursor)[0] = 0xC8;
+                        __builtin_memcpy(cursor + 1, src, 2 * sizeof(u_long128));
+                        break;
+                    case 2:
+                        ((unsigned int *)cursor)[0] = 0x108;
+                        __builtin_memcpy(cursor + 1, src, 2 * sizeof(u_long128));
+                        break;
+                    }
+                    ++i;
+                    cursor += 3;
+                } while (i < end);
+                ((unsigned int *)cursor)[1] = 0;
+                ((unsigned int *)cursor)[0] = qwc | 0x60018000;
+                ((unsigned int *)cursor)[2] = 0x14000001;
+            } while (i < count);
+        }
+
+        count = theLight->m_unk20;
+        if (count != 0) {
+            unsigned int i = 0;
+
+            do {
+                unsigned int end = i + 4;
+                unsigned int qwc;
+
+                if (count < end) {
+                    end = count;
+                }
+                qwc = (end - i) * 5;
+                ((unsigned int *)cursor)[3] = (qwc << 16) | 0x6C008000;
+                cursor += 1;
+                do {
+                    const I3dSpotLight *src = &theLight->m_unk24[i];
+                    switch (mode) {
+                    case 1:
+                        ((unsigned int *)cursor)[0] = 0x19A;
+                        __builtin_memcpy(cursor + 1, &src->m_unk00, sizeof(u_long128));
+                        __builtin_memcpy(cursor + 2, &src->m_unk20, sizeof(u_long128));
+                        __builtin_memcpy(cursor + 3, src->m_direction, sizeof(u_long128));
+                        __builtin_memcpy(cursor + 4, &src->m_unk30, sizeof(u_long128));
+                        break;
+                    case 2:
+                        ((unsigned int *)cursor)[0] = 0x212;
+                        __builtin_memcpy(cursor + 1, &src->m_unk00, sizeof(u_long128));
+                        __builtin_memcpy(cursor + 2, &src->m_unk20, sizeof(u_long128));
+                        __builtin_memcpy(cursor + 3, src->m_direction, sizeof(u_long128));
+                        __builtin_memcpy(cursor + 4, &src->m_unk30, sizeof(u_long128));
+                        break;
+                    }
+                    ++i;
+                    cursor += 5;
+                } while (i < end);
+                ((unsigned int *)cursor)[1] = 0;
+                ((unsigned int *)cursor)[0] = qwc | 0x60018000;
+                ((unsigned int *)cursor)[2] = 0x14000001;
+            } while (i < count);
+        }
+
+        count = theLight->m_unk28;
+        if (count != 0) {
+            unsigned int i = 0;
+
+            do {
+                unsigned int end = i + 4;
+                unsigned int qwc;
+
+                if (count < end) {
+                    end = count;
+                }
+                qwc = (end - i) * 4;
+                ((unsigned int *)cursor)[3] = (qwc << 16) | 0x6C008000;
+                cursor += 1;
+                do {
+                    const u_long128 *src = theLight->m_unk2C[i];
+                    ++i;
+                    ((unsigned int *)cursor)[0] = 0x2BC;
+                    __builtin_memcpy(cursor + 1, &src[0], sizeof(u_long128));
+                    __builtin_memcpy(cursor + 2, &src[1], sizeof(u_long128));
+                    __builtin_memcpy(cursor + 3, &src[2], sizeof(u_long128));
+                    cursor += 4;
+                } while (i < end);
+                ((unsigned int *)cursor)[1] = 0;
+                ((unsigned int *)cursor)[0] = qwc | 0x60018000;
+                ((unsigned int *)cursor)[2] = 0x14000001;
+            } while (i < count);
+        }
+
+        count = theLight->m_unk30;
+        if (count != 0) {
+            unsigned int i = 0;
+
+            do {
+                unsigned int end = i + 4;
+                unsigned int qwc;
+
+                if (count < end) {
+                    end = count;
+                }
+                qwc = (end - i) * 4;
+                ((unsigned int *)cursor)[3] = (qwc << 16) | 0x6C008000;
+                cursor += 1;
+                do {
+                    const u_long128 *src = theLight->m_unk34[i];
+                    ++i;
+                    ((unsigned int *)cursor)[0] = 0x2E4;
+                    __builtin_memcpy(cursor + 1, &src[0], sizeof(u_long128));
+                    __builtin_memcpy(cursor + 2, &src[1], sizeof(u_long128));
+                    __builtin_memcpy(cursor + 3, &src[2], sizeof(u_long128));
+                    cursor += 4;
+                } while (i < end);
+                ((unsigned int *)cursor)[1] = 0;
+                ((unsigned int *)cursor)[0] = qwc | 0x60018000;
+                ((unsigned int *)cursor)[2] = 0x14000001;
+            } while (i < count);
+        }
+
+        ((unsigned int *)cursor)[3] = 0;
+        func_0021B490(thePacket, (unsigned short)(cursor - (u_long128 *)thePacket), 0x10, 0, 0x01000101,
+                      ((const int *)thePacket)[3]);
+        cursor += 1;
+    }
+
+    return (unsigned long long *)cursor;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/mw/i3d", func_00229678);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/mw/i3d", func_00229B70);
 

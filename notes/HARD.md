@@ -6,7 +6,7 @@ as NON_MATCHING with a `Blocker:` line; still not matched. Closest first: the
 top rows are for a stronger model, a second model family or the permuters.
 VU0/COP0 functions are in `notes/IMPOSSIBLE.md` instead.
 
-114 functions.
+115 functions.
 
 | edits | file | function | blocker | why here |
 |---:|---|---|---|---|
@@ -107,6 +107,7 @@ VU0/COP0 functions are in `notes/IMPOSSIBLE.md` instead.
 | 40 | `mw/i3d` | func_00225498 | sched: output pointer setup moves into the prologue, and the branch and store schedules st | attempt.py: 8 tries |
 | 44 | `mw/i3d` | func_00224B28 | sched: m_unk14 load hoisting above thePacket stores and csa shift conversion (60/150 diffe | attempt.py: 4 tries without gain |
 | 44 | `mw/i3d` | func_00226628 | sched: float register allocation and mula/div scheduling differ in theFull branch | attempt.py: 4 tries without gain |
+| 52 | `mw/i3d` | func_00229678 | sched: thePacket spills to 0x10() at entry instead of 0x14() in the beqz delay slot, swapp | Blocker commit |
 | 53 | `mw/i3d` | func_00235768 | regs: $f20/$f21 (theRadius/theLength) swapped, $f5/$f6/$f8/$f3 float reg allocation and t[ | attempt.py: 4 tries without gain |
 | 55 | `mw/i3d` | func_002333B0 | sched: lbu>>4 emits srl instead of dsrl, prologue lhu/mult order and case 1/2/3 load/regis | Blocker commit |
 | 56 | `mw/i3d` | func_0021FB50 | sched: ee-gcc 3.2 emits andi 0xFF and daddu on m_unk04/UNPACK 64-bit pack, folds %lo(D_003 | attempt.py: 4 tries without gain |
