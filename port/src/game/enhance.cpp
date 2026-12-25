@@ -2,6 +2,9 @@
 #include "enhance.h"
 #include "emy/emy.h"
 #include "game/gamman.h"
+#include "game/gamflags.h"
+#include "unk/001D1BEC.h"
+#include "unk/0020ED9C.h"
 #include "game/gamtrg.h"
 #include "mag/magscene.h"
 #include "mag/magsystem.h"
@@ -19,7 +22,11 @@ extern "C" void func_0011F884(MagLifePC *self, const char *theMotion, float theR
 extern const char *D_002973B0[8];       // the steps with a weapon ready, by direction
 extern const float D_002EACC0[8];       // and the way each one goes
 extern "C" int func_001CF9D4(GamMan *self);
+extern "C" void func_001CD044(GamMan *self, int stat, int map, int theC, int chapter, int placement);
 extern "C" EmyMain *func_001636A4(EmyManager *self, int id);
+
+extern "C" void func_001DA228(ACHRstat *self, int kind, void *out);
+extern "C" void func_001DA740(ACHRstat *self, int kind, void *value);
 
 enum { MODE_WAIT = 1, MODE_READY = 5, MODE_READY_MOVE = 6, MODE_ATTACKING = 10, MODE_DAMAGE = 14 };     // MagLifePC::m_no
 enum { DAMAGE_FALL_BACK = 4, DAMAGE_FALL_FRONT = 5 };   // MagLifePCModeDamage::m_type
@@ -58,6 +65,129 @@ static int knownDoor()
     return -1;
 }
 
+// The foes she beat. A room makes its foes anew each time she comes in, by
+// the step of the story, with the same ids at another step for another fight:
+// so the step counts too. Within one visit a script may make one again on
+// purpose (the waves of a fight), so only an earlier visit counts, once.
+// The dead of an earlier visit wait as a group's spare members do in the
+// game: out of sight, no target, and dead for the script that asks.
+struct Fallen {
+    int step, map, id, chr;
+    int visit;          // when it fell, or was last left out
+    float pos[4];
+};
+static Fallen s_fallen[512];
+static int s_fallenNum;
+static int s_visit;
+static int s_gone[64];      // the ids left out of this room
+static int s_goneNum;
+
+static int storyStep()
+{
+    return ((GamSysWork *)D_007A4440.m_varBufA)->m_unk9C;
+}
+
+int ror_enhance_stay_down()
+{
+    return g_enhance.stay != 0.0f;
+}
+
+static Fallen *findFallen(const EmyMain *foe)
+{
+    for (int i = 0; i < s_fallenNum && i < 512; i++) {
+        Fallen &f = s_fallen[i];
+        if (f.step == storyStep() && f.map == D_007812C0.m_mapNo && f.id == foe->m_id && f.chr == foe->m_unk04)
+            return &f;
+    }
+    return 0;
+}
+
+void ror_enhance_fell(EmyMain *foe)
+{
+    for (int i = 0; i < s_goneNum; i++) {
+        if (s_gone[i] == foe->m_id) {      // the game counts it next, a second time
+            D_007B205C->m_var[GAMVAR_KILLCOUNT + foe->m_unk04]--;
+            return;
+        }
+    }
+    Fallen *f = findFallen(foe);
+    if (f == 0)
+        f = &s_fallen[s_fallenNum++ % 512];
+    f->step = storyStep();
+    f->map = D_007812C0.m_mapNo;
+    f->id = foe->m_id;
+    f->chr = foe->m_unk04;
+    f->visit = s_visit;
+    func_001D890C((ObjStat *)foe->m_objStat, f->pos);
+}
+
+static void hideFoe(EmyMain *foe)
+{
+    int weapon = 0, life = 0;
+    func_001D23F8(&D_007812C0, foe->m_id, 1);
+    func_001DA228((ACHRstat *)foe->m_objStat, 0x67, &weapon);
+    if (weapon != 0)
+        func_001D23F8(&D_007812C0, weapon, 1);
+    func_001DA740((ACHRstat *)foe->m_objStat, 0x1B, &life);
+    ((ACHRstat *)foe->m_objStat)->m_flg |= 0x2400;
+}
+
+void ror_enhance_foe(EmyMain *foe)
+{
+    enum { DEAD = 5 };          // of a group's member
+    for (int i = 0; i < s_goneNum; i++) {
+        if (s_gone[i] == foe->m_id)
+            s_gone[i--] = s_gone[--s_goneNum];
+    }
+    Fallen *f = ror_enhance_stay_down() ? findFallen(foe) : 0;
+    if (f == 0 || f->visit == s_visit || s_goneNum == 64)
+        return;
+    f->visit = s_visit;
+    s_gone[s_goneNum++] = foe->m_id;
+    if (foe->m_groupNo != 0)
+        foe->m_unk1CC = DEAD;
+    else
+        func_001661DC(foe, 2);  // dead, from its next frame on
+    func_001D89C4((ObjStat *)foe->m_objStat, f->pos);
+    hideFoe(foe);
+}
+
+// For the tests, which set them from outside: a room to go to, and a blow
+// from her of so much for every foe here.
+int g_dev_room = -1;
+int g_dev_blow;
+
+static void devTools(EmyManager *self)
+{
+    enum { ATTACK = 0xB, LIGHT = 1, SAME_PLACE = (int)0xCCCCCCCD };
+    if (g_dev_blow != 0) {
+        for (int i = 0; i < 0x40; i++) {
+            if (self->m_emy[i] != 0 && self->m_emy[i]->m_active != 0)
+                func_001FAC60(ATTACK, D_007812C0.m_pc->getOID(), g_dev_blow, 0, 0, self->m_emy[i]->m_id, LIGHT);
+        }
+        g_dev_blow = 0;
+    }
+    if (g_dev_room >= 0) {
+        func_001CD044(&D_007812C0, 2, g_dev_room, 0, -1, SAME_PLACE);
+        g_dev_room = -1;
+    }
+}
+
+void ror_enhance_fallen(EmyManager *self)
+{
+    devTools(self);
+    for (int i = 0; i < s_goneNum; i++) {
+        EmyMain *foe = func_001636A4(self, s_gone[i]);
+        if (foe != 0)
+            hideFoe(foe);
+    }
+}
+
+void ror_enhance_forget()
+{
+    s_fallenNum = s_goneNum = 0;
+}
+
 void ror_enhance_leave(int id, int script)
 {
     s_leaving.chapter = D_007812C0.m_chapter;
@@ -71,6 +201,8 @@ void ror_enhance_leave(int id, int script)
 
 void ror_enhance_jump()
 {
+    s_visit++;
+    s_goneNum = 0;
     if (s_leaving.id != 0 && knownDoor() < 0)
         s_doors[s_doorNum++ % 256] = s_leaving;
     s_leaving.id = 0;

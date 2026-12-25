@@ -23,6 +23,7 @@ struct RorEnhance {
     float sign;         // 1: a sign shows when something would answer the button
     float camera;       // 1: the right stick or the mouse turns the camera around her
     float brown;        // what a bite of Brown's takes, 0 = he only barks at most foes, as in the game
+    float stay;         // 1: the foes she beat do not come back while the story stands still
     float dodge;        // 1: a quick step no blow or grab reaches
 };
 
@@ -36,6 +37,8 @@ class MagLifePC;
 struct BedPad;
 class GamTrgMan;
 class MagScene;
+struct EmyMain;
+struct EmyManager;
 void ror_enhance_pc_live(MagLifePC *pc);        // once per frame, after her mode ran
 int ror_enhance_dodge(MagLifePC *pc, BedPad *pad);      // true: she is dodging, no other input counts
 int ror_enhance_hurt(int damage);
@@ -52,6 +55,11 @@ void ror_enhance_camera(MagScene *scene);       // once per frame at play, after
 int ror_enhance_camera_back();                  // L2 or R2: true: it was hers, and is the game's again
 int ror_enhance_brown_bites();                  // true: he goes for this foe, not only barks
 int ror_enhance_brown_biting(int foe);          // each frame of a bite; true: he lets go
+int ror_enhance_stay_down();                    // true: a fallen foe does not get up, nor is replaced
+void ror_enhance_fell(EmyMain *foe);            // one is dead
+void ror_enhance_foe(EmyMain *foe);             // a room makes one
+void ror_enhance_fallen(EmyManager *self);      // each frame, before the foes think
+void ror_enhance_forget();                      // a chapter or a saved game begins
 int ror_enhance_mercy();                        // true: she cannot be hurt now
 int ror_enhance_damage(int target, int damage); // what she deals to `target`
 

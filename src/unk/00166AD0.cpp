@@ -763,6 +763,9 @@ extern "C" int func_001689A8(EmyOut *theOut)
     return r;
 }
 
+#ifdef ROR_ENHANCE
+#include "enhance.h"
+#endif
 extern "C" void func_001689E8(EmyOut *theOut)
 {
     EmyOutView *arg0 = (EmyOutView *)theOut;
@@ -770,6 +773,9 @@ extern "C" void func_001689E8(EmyOut *theOut)
     int *temp_s0;
     EmyMainView *temp_v0;
 
+#ifdef ROR_ENHANCE
+    ror_enhance_fell(theOut->m_owner);
+#endif
     temp_v0 = arg0->m_owner;
     temp_s0 = &temp_v0->m_unk1C8;
     temp_v0_2 = temp_v0->m_unk1C8;

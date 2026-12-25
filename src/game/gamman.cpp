@@ -4742,6 +4742,9 @@ extern "C" void func_001CD7C8(GamMan *self)
     } else if (self->m_curStat == 3) {
         func_001C4F30();
     } else if (self->m_curStat == 1) {
+#ifdef ROR_ENHANCE
+        ror_enhance_forget();
+#endif
         self->m_sysFlg &= ~0x20;
         sysWork()->m_mapX = 0;
         sysWork()->m_mapZ = 0;

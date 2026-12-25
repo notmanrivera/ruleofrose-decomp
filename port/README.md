@@ -176,6 +176,7 @@ folder, which the game reads by itself (not with `--headless`).
 | `aim` | 1 | 0 | the revolver shoots where she aims, not up to 10 degrees to either side |
 | `boss` | 2 | 1 | damage to bosses |
 | `brown` | 100 | 0 | Brown bites every foe, not only two kinds of them: what a bite takes (a blow of hers takes some 330); it stops what the foe was doing |
+| `stay` | 1 | 0 | The common foes she beat neither get up again, nor are replaced, nor are there when she comes back, until the story moves on (or a game is loaded); the waves some fights are made of still come |
 | `menu` | 1 | 0 | the item menu starts on an action that can be used, and wraps around (one press up from the top is Drop) |
 | `map` | 1 | 0 | Select opens the map even when its item is not carried |
 | `touch` | 35 | 0 | when the cross button finds nothing, doors, people and things this much farther answer too |

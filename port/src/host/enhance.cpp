@@ -10,7 +10,7 @@
 
 // Constant data: the options are read before the other constructors run.
 extern "C" {
-RorEnhance g_enhance = {1.0f, 0.0f, 1.0f, 1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 1.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f};
+RorEnhance g_enhance = {1.0f, 0.0f, 1.0f, 1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 1.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f};
 }
 
 namespace ror {
@@ -25,6 +25,7 @@ const EnhanceEntry kEnhance[] = {
     {"dodge", &RorEnhance::dodge, 0, 1, 0, 1, 0, "Dodge", "a quick step: circle with R1 held, or its key"},
     {"boss", &RorEnhance::boss, 1, 2, 1, 10, 0.5f, "Shorter boss fights", "damage to bosses"},
     {"brown", &RorEnhance::brown, 0, 100, 0, 1000, 50, "Brown fights", "what a bite of Brown takes; it also stops the foe"},
+    {"stay", &RorEnhance::stay, 0, 1, 0, 1, 1, "Foes stay down", "the ones you beat do not come back until the story moves on"},
     {"menu", &RorEnhance::menu, 0, 1, 0, 1, 0, "Quicker item menu", "item menu: starts on a usable action, wraps"},
     {"map", &RorEnhance::map, 0, 1, 0, 1, 0, "Map always at hand", "Select opens the map without carrying it"},
     {"touch", &RorEnhance::touch, 0, 35, 0, 100, 5, "Doors from farther", "farther reach for doors and things"},

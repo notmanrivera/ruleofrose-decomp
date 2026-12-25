@@ -59,6 +59,9 @@ extern "C" void __10EmyManager(EmyManager *self)
     return (void)memset(self->m_unk104, 0x64, sizeof(self->m_unk104));
 }
 
+#ifdef ROR_ENHANCE
+#include "enhance.h"
+#endif
 extern "C" void func_00162698(EmyManager *self)
 {
     memset(self->m_emy, 0, sizeof(self->m_emy));
@@ -86,6 +89,9 @@ extern "C" void dtor_10EmyManager(EmyManager *self, int flags)
 // mangled name so emy.h, which many files include, stays as it is
 extern "C" int exec__10EmyManageriiPv(EmyManager *self, int, int, void *)
 {
+#ifdef ROR_ENHANCE
+    ror_enhance_fallen(self);
+#endif
     func_0016278C(self);
     func_001629C0(self);
     return 0;
@@ -125,6 +131,9 @@ extern "C" void func_0016278C(EmyManager *self)
                     break;
                 }
             }
+#ifdef ROR_ENHANCE
+            if (ror_enhance_stay_down()) continue;
+#endif
             if (i == 0x40) {
                 register EmyMain **scan PS2_REG("$5") = slots;
                 for (i = 0; i < 0x40; i++) {
@@ -537,6 +546,9 @@ extern "C" unsigned int func_00162C88(EmyManager *self, int kind, unsigned short
         self->m_groups[0].m_unk0C = 0x1E;
     }
     func_001D2428(&D_007812C0, oid, 1);
+#ifdef ROR_ENHANCE
+    ror_enhance_foe(self->m_emy[no]);
+#endif
     return oid;
 }
 

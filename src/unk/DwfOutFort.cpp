@@ -445,6 +445,9 @@ extern "C" float func_001D7DE4(GamMan *, float *);
 extern "C" void func_0016913C(EmyOut *);
 extern "C" int func_001042EC(int, int, int);
 extern "C" void func_001DA740(ACHRstat *, int, void *);
+#ifdef ROR_ENHANCE
+#include "enhance.h"
+#endif
 extern "C" void DwfOutDead__vfunc_02(DwfOutDead *self)
 {
     unsigned short sp0;
@@ -486,6 +489,9 @@ extern "C" void DwfOutDead__vfunc_02(DwfOutDead *self)
     ((ACHRstat *)self->m_objStat)->m_flg |= 0x2000;
     func_001687BC(self, (self->m_owner->m_unk18 != 0) ? 0x12 : 0x13, 0x100);
     func_001DA228((ACHRstat *)self->m_objStat, 0x5E, &sp0);
+#ifdef ROR_ENHANCE
+    if (ror_enhance_stay_down()) sp0 = 0;
+#endif
     if (sp0 != 0 && self->m_owner->m_groupNo == 0) {
         if (((ACHRstat *)self->m_objStat)->hasDamageFlag(2) && ((ACHRstat *)self->m_objStat)->hasDamageFlag(4)) {
             if (((ACHRstat *)self->m_objStat)->hasDamageFlag(1)) {
