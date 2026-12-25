@@ -126,7 +126,8 @@ with two sets of keys, `--keys modern` (the default) and `--keys classic`:
 | `walk` (held; she runs otherwise) | Left Ctrl | |
 | `confirm` (✕) | E, Enter, left button; F in the menus | Z |
 | `cancel` (○) in the menus | Esc, Backspace | X |
-| `call` (○) at play: Brown, come | F, Space | as ○ |
+| `call` (○) at play: Brown, come | F | as ○ |
+| `dodge` at play (`--improve dodge`; without it, as `call`) | Space | C |
 | `find` (△) | Q | S |
 | `stay` (□) | G | A |
 | `ready` (R1, held) | right button, Left Shift | W |
@@ -162,7 +163,7 @@ rorpc ... --settings ror.txt            # the same, one name=value a line, # for
 | Name | on | off | |
 |---|---|---|---|
 | `getup` | 2.5 | 1 | speed of lying there and getting up after a fall (a fall takes 340 vsyncs in the original, 188 with it) |
-| `mercy` | 60 | 0 | vsyncs without damage or being taken hold of once she is up again |
+| `mercy` | 60 | 0 | frames (30 a second) without damage or being taken hold of once she is up again |
 | `swing` | 1.5 | 1 | speed of a blow |
 | `reach` | 1.5 | 1 | size of the spheres a blow hits with |
 | `cancel` | 1 | 0 | letting go of R1 before a blow lands stops it |
@@ -170,6 +171,7 @@ rorpc ... --settings ror.txt            # the same, one name=value a line, # for
 | `boss` | 2 | 1 | damage to bosses |
 | `menu` | 1 | 0 | the item menu starts on an action that can be used, and wraps around (one press up from the top is Drop) |
 | `map` | 1 | 0 | Select opens the map even when its item is not carried |
+| `dodge` | 1 | 0 | ○ with the weapon ready, or the dodge key, is a quick step the way the stick points (back, if it is let go) that no blow or grab reaches; it costs a little stamina |
 
 ## How it links
 

@@ -25,7 +25,7 @@ struct Action {
     const char *text;
     int where;              // EVERYWHERE, or before those: on PAGES (the map, the storage) or at PLAY
 };
-const uint32_t WALK = 1u << 16;
+const uint32_t WALK = 1u << 16, DODGE = 1u << 17;
 const uint32_t UP = 0x10, RIGHT = 0x20, DOWN = 0x40, LEFT = 0x80;
 const Action kActions[] = {
     {"up", UP, "W,Up", "Up", "move"},
@@ -43,7 +43,8 @@ const Action kActions[] = {
     {"inventory", 0x0008, "Tab", "Return", "start: the items"},
     {"map", 0x0001, "M", "Backspace", "select: the map"},
     // While she can be moved these come before the ones above.
-    {"call", 0x2000, "F,Space", "", "circle, at play: call Brown", PLAY},
+    {"call", 0x2000, "F", "", "circle, at play: call Brown", PLAY},
+    {"dodge", DODGE, "Space", "C", "a quick step (--improve dodge), or as call", PLAY},
     {"nothing", 0, "Escape,Backspace", "", "at play", PLAY},
     // And these on the map and in the storage; the wheel zooms or goes up and
     // down the list there.
@@ -58,6 +59,8 @@ bool g_down[KEY_COUNT];
 bool g_tapped[KEY_COUNT];       // pressed since the last read, even if let go
 int g_screen, g_zoomed;         // the last ror_keys_screen
 long g_screen_end;
+bool g_dodging;                 // its key is down
+long g_dodge_end;
 bool g_bound;
 enum { AUTO, KEYS, PAD } g_prompts;
 enum { NOTHING, KEYBOARD, GAMEPAD } g_last;     // what was used last
@@ -118,8 +121,10 @@ int screen() { return g_vsyncs < g_screen_end ? g_screen : ROR_SCREEN_MENU; }
 uint32_t button(int k)
 {
     const int on = screen();
-    if (on == ROR_SCREEN_PLAY && g_bind[PLAY][k])
-        return kActions[g_bind[PLAY][k] - 1].bit;
+    if (on == ROR_SCREEN_PLAY && g_bind[PLAY][k]) {
+        const uint32_t bit = kActions[g_bind[PLAY][k] - 1].bit;
+        return bit == DODGE && g_enhance.dodge == 0.0f ? 0x2000 : bit;
+    }
     if (on == ROR_SCREEN_MAP || on == ROR_SCREEN_LIST) {
         if (k == WHEEL_UP || k == WHEEL_DOWN) {
             if (on == ROR_SCREEN_LIST)
@@ -273,6 +278,9 @@ uint16_t input_read(uint8_t sticks[4])
         }
         bits &= ~(UP | DOWN | LEFT | RIGHT);
     }
+    if (bits & DODGE && !g_dodging)
+        g_dodge_end = g_vsyncs + 8;     // so long it may wait for a blow to end
+    g_dodging = (bits & DODGE) != 0;
     return (uint16_t)bits;
 }
 
@@ -285,6 +293,14 @@ extern "C" int ror_prompt_keys()
     if (g_prompts != AUTO)
         return g_prompts == KEYS ? 1 + screen() : 0;
     return !SDL_HasGamepad() || g_last == KEYBOARD ? 1 + screen() : 0;
+}
+
+extern "C" int ror_dodge_key()
+{
+    using namespace ror;
+    const bool pressed = g_vsyncs < g_dodge_end;
+    g_dodge_end = 0;
+    return pressed;
 }
 
 extern "C" void ror_keys_screen(int screen, int zoomed)

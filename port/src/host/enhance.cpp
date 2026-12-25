@@ -9,7 +9,7 @@
 
 // Constant data: the options are read before the other constructors run.
 extern "C" {
-RorEnhance g_enhance = {1.0f, 0.0f, 1.0f, 1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f};
+RorEnhance g_enhance = {1.0f, 0.0f, 1.0f, 1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f};
 }
 
 namespace ror {
@@ -23,7 +23,7 @@ struct Entry {
 };
 const Entry kEntries[] = {
     {"getup", &RorEnhance::getup, 1, 2.5f, 1, 4, "speed of getting up after a fall"},
-    {"mercy", &RorEnhance::mercy, 0, 60, 0, 600, "vsyncs without damage after getting up"},
+    {"mercy", &RorEnhance::mercy, 0, 60, 0, 600, "frames (30 a second) without damage after getting up"},
     {"swing", &RorEnhance::swing, 1, 1.5f, 1, 3, "speed of a blow"},
     {"reach", &RorEnhance::reach, 1, 1.5f, 1, 4, "size of what a blow hits"},
     {"cancel", &RorEnhance::cancel, 0, 1, 0, 1, "let go of R1 early to stop a blow"},
@@ -31,6 +31,7 @@ const Entry kEntries[] = {
     {"boss", &RorEnhance::boss, 1, 2, 1, 10, "damage to bosses"},
     {"menu", &RorEnhance::menu, 0, 1, 0, 1, "item menu: starts on a usable action, wraps"},
     {"map", &RorEnhance::map, 0, 1, 0, 1, "Select opens the map without carrying it"},
+    {"dodge", &RorEnhance::dodge, 0, 1, 0, 1, "a quick step: circle with R1 held, or its key"},
 };
 }
 

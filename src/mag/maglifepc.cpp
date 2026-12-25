@@ -660,6 +660,9 @@ extern "C" void MagLifePC__vfunc_16(MagLifePC *self, BedPad *thePad)
             return;
         }
     }
+#ifdef ROR_ENHANCE
+    if (ror_enhance_dodge(self, thePad)) return;
+#endif
     if (mode < 0xB) {
         if (self->m_unk54 != 1 && self->m_unk54 != 3 && ((padTriggerU(thePad) >> BEDPAD_BIT_CROSS) & 1) && (mode == 5 || mode == 6)) {
             func_0011C1E8(self, 0xA, 0, 0);

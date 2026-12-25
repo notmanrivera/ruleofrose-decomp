@@ -7,7 +7,7 @@
 
 struct RorEnhance {
     float getup;        // speed of the rest of a fall, 1 = the game's
-    float mercy;        // vsyncs without damage once she is up again
+    float mercy;        // frames (30 a second) without damage once she is up again
     float swing;        // speed of a blow, 1 = the game's
     float reach;        // size of the weapon's hit spheres, 1 = the game's
     float cancel;       // 1: letting go of R1 before the blow lands stops it
@@ -15,6 +15,7 @@ struct RorEnhance {
     float boss;         // damage to bosses, 1 = the game's
     float menu;         // 1: the item menu starts on a usable action and wraps
     float map;          // 1: Select opens the map without carrying it
+    float dodge;        // 1: a quick step no blow or grab reaches
 };
 
 #ifdef __cplusplus
@@ -24,7 +25,9 @@ extern RorEnhance g_enhance;
 
 // port/src/game/enhance.cpp
 class MagLifePC;
+struct BedPad;
 void ror_enhance_pc_live(MagLifePC *pc);        // once per frame, after her mode ran
+int ror_enhance_dodge(MagLifePC *pc, BedPad *pad);      // true: she is dodging, no other input counts
 int ror_enhance_mercy();                        // true: she cannot be hurt now
 int ror_enhance_damage(int target, int damage); // what she deals to `target`
 
@@ -35,6 +38,7 @@ void ror_enhance_buttons(S2dMes *self);         // the menus' button pictures, a
 // port/src/host/input.cpp
 enum { ROR_SCREEN_MENU, ROR_SCREEN_MAP, ROR_SCREEN_LIST, ROR_SCREEN_PLAY, ROR_SCREENS };
 void ror_keys_screen(int screen, int zoomed);   // each frame, by a screen with keys of its own
+int ror_dodge_key();                            // true once for each press of the dodge key
 int ror_prompt_keys();                          // 1 + the screen: show its keys, 0: the pad's buttons
 const char *ror_key_label(unsigned int button); // of a pad button; "@R": the mouse's right button
 #ifdef __cplusplus
