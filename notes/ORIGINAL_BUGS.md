@@ -32,6 +32,10 @@ improvements; each would be an option that can be switched off.
 | Rooms | Going out and in again puts every foe back, the dead ones too, at full life and at their first places. |
 | Sector 12 and Passenger Hallway 2 (blackout) | Three pigs of 1800 life in corridors 110-135 units wide; there is no room to pass, and nothing tells which doors are locked from the other side. |
 | Central Stairways (three fights) | The way out is fenced off with 3, 4 and 5 foes inside; one hugs her legs while the others strike (up to 290 a blow), and the fight starts with her already held. |
+| Boys' dormitory of the Funeral chapter | Eight rabbits and a rat at once, though only the rat has to be beaten; nothing in the game says so. |
+| Things the story hands over | Gregory's Gun, the October Ticket and even the Four-Leaf Key after the credits stop at "inventory is full" and ask to drop something. |
+| "Drop" | Four presses down to reach it, and then its question starts on "No". |
+| The path outside the gate (last chapter) | The way to the shed starts behind a fence that hides the gap; it is easy to run past it to the end of the road. |
 
 - **The revolver looks random.** Read from `maglifepcbtl.cpp` and
   `TskDamage.cpp`: each shot turns up to 10 degrees to either side at
