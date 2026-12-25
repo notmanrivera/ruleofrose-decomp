@@ -6,7 +6,7 @@ as NON_MATCHING with a `Blocker:` line; still not matched. Closest first: the
 top rows are for a stronger model, a second model family or the permuters.
 VU0/COP0 functions are in `notes/IMPOSSIBLE.md` instead.
 
-80 functions.
+83 functions.
 
 | edits | file | function | blocker | why here |
 |---:|---|---|---|---|
@@ -81,6 +81,7 @@ VU0/COP0 functions are in `notes/IMPOSSIBLE.md` instead.
 | 19 | `mw/i3d` | func_00230160 | sched: the unit constant loads and channel-mask update differ in placement and register us | attempt.py: 8 tries |
 | 22 | `mw/i3d` | func_00218D40 | other: compiler does not emit plzcw | Blocker commit |
 | 22 | `mw/i3d` | func_0022C328 | sched: GCC reorders the header loads and offset stores and reuses two stack loads from the | attempt.py: 8 tries |
+| 25 | `mw/i3d` | func_00219AB0 | bnel: compiler hoists ClutColors load across imageType checks instead of emitting bnel | attempt.py: 4 tries without gain |
 | 25 | `mw/i3d` | func_0021A938 | sched: nested entity traversal has different register allocation and loop scheduling | attempt.py: 8 tries |
 | 29 | `mw/i3d` | func_00226060 | sched: GCC forwards the patched VIF word instead of reloading it and schedules the payload | attempt.py: 4 tries without gain |
 | 32 | `mw/i3d` | func_00236CE8 | size: scalar transpose lacks the MMI shuffle sequence | Blocker commit |
@@ -89,4 +90,6 @@ VU0/COP0 functions are in `notes/IMPOSSIBLE.md` instead.
 | 33 | `mw/i3d` | func_002283E8 | sched: cache traversal folds a branch in the backward scan and schedules accumulator updat | attempt.py: 4 tries without gain |
 | 38 | `mw/i3d` | func_002261B8 | sched: reference and unpack paths use different branch layouts and tag assembly schedules | attempt.py: 4 tries without gain |
 | 40 | `mw/i3d` | func_00225498 | sched: output pointer setup moves into the prologue, and the branch and store schedules st | attempt.py: 8 tries |
+| 44 | `mw/i3d` | func_00226628 | sched: float register allocation and mula/div scheduling differ in theFull branch | attempt.py: 4 tries without gain |
+| 70 | `mw/i3d` | func_002291C8 | other: compiler does not emit pcpyld for 64-bit pair quadwords, emitting two sd stores ins | Blocker commit |
 | 83 | `mw/i3d` | func_0021A270 | size: GCC folds the incremental packet cursor updates into base-relative stores and schedu | attempt.py: 4 tries without gain |

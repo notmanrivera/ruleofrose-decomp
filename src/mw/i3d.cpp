@@ -6004,7 +6004,80 @@ void func_00226538(const I3dVector theSourceMax, const I3dVector theSourceMin,
     theMatrix[2][2] = scaleZ;
 }
 
+// NON_MATCHING: 46/111 differ, 1 reloc differs, 44 edits
+#ifdef NON_MATCHING
+void func_00226628(const I3dVector theSourceMax, const I3dVector theSourceMin,
+                   const I3dVector theClippedMax, const I3dVector theClippedMin,
+                   const I3dVector theTargetMax, const I3dVector theTargetMin,
+                   I3dMatrix theFull, I3dMatrix theClipped)
+{
+    if (theFull != 0) {
+        float targetMinX = theClippedMin[0];
+        float sourceMaxX = theSourceMax[0];
+        float sourceMinX = theSourceMin[0];
+        float targetMaxX = theClippedMax[0];
+        float offsetX = sourceMaxX * targetMinX - sourceMinX * targetMaxX;
+        float spanX = sourceMaxX - sourceMinX;
+        float sourceMinY = theSourceMin[1];
+        float sourceMaxZ = theSourceMax[2];
+        float targetMinY = theClippedMin[1];
+        float sourceMaxY = theSourceMax[1];
+        float targetSpanX = targetMaxX - targetMinX;
+        float spanY = sourceMaxY - sourceMinY;
+        float one = 1.0f;
+        float sourceMinZ = theSourceMin[2];
+        float targetMaxY = theClippedMax[1];
+        float targetMaxZ = theClippedMax[2];
+        float invX = one / spanX;
+        float targetMinZ = theClippedMin[2];
+        float offsetY = sourceMaxY * targetMinY - sourceMinY * targetMaxY;
+        float spanZ = sourceMaxZ - sourceMinZ;
+        float invY = one / spanY;
+        float scaleX = sourceMaxZ * targetSpanX * invX;
+        float targetSpanY = targetMaxY - targetMinY;
+        float depthSpan = targetMinZ - targetMaxZ;
+        float offsetZ = targetMaxZ * sourceMaxZ - targetMinZ * sourceMinZ;
+        float scaleY = sourceMaxZ * targetSpanY * invY;
+        float translateZ = sourceMaxZ * sourceMinZ * depthSpan;
+        float invZ = one / spanZ;
+        float translateX = offsetX * invX;
+        float scaleZ = offsetZ * invZ;
+        float translateY = offsetY * invY;
+        float finalTranslateZ = translateZ * invZ;
+
+        theFull[2][3] = one;
+        theFull[0][1] = 0.0f;
+        theFull[0][2] = 0.0f;
+        theFull[0][3] = 0.0f;
+        theFull[1][0] = 0.0f;
+        theFull[1][2] = 0.0f;
+        theFull[1][3] = 0.0f;
+        theFull[3][0] = 0.0f;
+        theFull[3][1] = 0.0f;
+        theFull[3][3] = 0.0f;
+        theFull[2][0] = translateX;
+        theFull[0][0] = scaleX;
+        theFull[2][1] = translateY;
+        theFull[1][1] = scaleY;
+        theFull[2][2] = scaleZ;
+        theFull[3][2] = finalTranslateZ;
+    }
+    if (theClipped != 0) {
+        I3dVector max ALIGNED(16);
+        I3dVector min ALIGNED(16);
+        float inset;
+
+        func_00236980(max, theTargetMax);
+        func_00236980(min, theTargetMin);
+        inset = (max[2] - min[2]) * (1.0f / 4096.0f);
+        max[2] -= inset;
+        min[2] += inset;
+        func_00226538(theClippedMax, theClippedMin, max, min, theClipped);
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/mw/i3d", func_00226628);
+#endif
 
 void func_002267E8(const I3dVector theSourceMax, const I3dVector theSourceMin,
                    const I3dVector theClippedMax, const I3dVector theClippedMin,
