@@ -1,5 +1,6 @@
 // libpad2 and libvib: one pad on port 0, from the keyboard or an SDL gamepad
 // (port/src/host/video.cpp has the mapping).
+#include "../enhance.h"
 #include "../host/runtime.h"
 #include "../host/stub_runtime.h"
 
@@ -56,9 +57,14 @@ int scePad2Read(int socket, void *data)
     return 6;
 }
 
-int sceVibSetActParam(int, int, unsigned char *, int, unsigned char *)
+// As BedPad::vibrate packs it: the profile says which motors, the data has
+// the small one in bit 0 and the big one's force next to it.
+int sceVibSetActParam(int, int, unsigned char *profile, int, unsigned char *data)
 {
     ROR_SDK("libvib");
+    const int small = *profile & 1 ? *data & 1 : -1;
+    const int big = *profile == 3 ? (data[0] >> 1 | data[1] << 7) & 0xFF : *profile == 2 ? *data : -1;
+    ror_rumble(small, big);
     return 1;
 }
 

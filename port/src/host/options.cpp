@@ -28,7 +28,7 @@ enum { VISIBLE = 14, CHALK_VISIBLE = 11 };
 
 bool g_open, g_changed;
 int g_row, g_top;
-int g_items[32], g_count;       // the improvements with a row of their own
+int g_items[64], g_count;       // the improvements with a row of their own
 
 int rows() { return FIRST_ENTRY + g_count + LAST_ROWS; }
 

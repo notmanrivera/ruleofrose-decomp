@@ -3,6 +3,7 @@
 // and queues them for SDL (and for the --wav file). So a stream lasts the same
 // number of vsyncs with or without a sound card. PCM streams (no movie of the
 // disc has one) only spend their data. The sound effects are in rxsndse.cpp.
+#include "../enhance.h"
 #include "../host/runtime.h"
 #include "../host/stub_runtime.h"
 #include "rxsnd.h"
@@ -20,6 +21,7 @@ const double kPerVsync = kRate / 59.94;
 
 struct Stream {
     bool open, paused, ending;
+    float *loud;            // which of the options applies, if any
     int mode;               // 0 mono, 1 stereo in two buffers, 2 stereo in turns of 16 bytes
     int size;               // of the console's buffer, bytes
     double step;            // samples played per sample mixed, before the pitch
@@ -81,8 +83,9 @@ void mix_stream(Stream &s, float *out, int n)
     if (!s.open || s.paused)
         return;
     const double step = s.step * s.pitch;
-    const float volume[2] = {s.left_volume * g_master[0] * g_system_volume[0] / 2097152.0f,
-                             s.right_volume * g_master[1] * g_system_volume[1] / 2097152.0f};
+    const float loud = s.loud ? *s.loud : 1.0f;
+    const float volume[2] = {s.left_volume * g_master[0] * g_system_volume[0] / 2097152.0f * loud,
+                             s.right_volume * g_master[1] * g_system_volume[1] / 2097152.0f * loud};
     const int count = (int)s.pcm[0].size();
     for (int i = 0; i < n && s.at < count; i++, s.at += step) {
         const int k = (int)s.at;
@@ -185,7 +188,12 @@ int rxSndAdpcmOpen(int theMode, int theRate, int, int theKb, int, int)
     ROR_SDK("rx");
     if (theMode < 0 || theMode > 2)
         return -1;
-    return open_stream(g_adpcm, theMode, theKb * 1024 * (theMode ? 2 : 1), theRate);
+    const int h = open_stream(g_adpcm, theMode, theKb * 1024 * (theMode ? 2 : 1), theRate);
+    // the game's streams have 4 KB: music in stereo, voices in mono; the films' have more
+    if (h >= 0 && theKb == 4)
+        g_adpcm[h].loud = theMode ? &g_enhance.music : &g_enhance.voices;
+    log("stream %d: mode %d, %d Hz, %d KB", h, theMode, theRate, theKb);
+    return h;
 }
 
 int rxSndAdpcmClose(int h)

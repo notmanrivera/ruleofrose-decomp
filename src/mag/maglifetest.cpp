@@ -3,6 +3,9 @@
 #include "mag/maglife.h"
 #include "mag/maglifewindow.h"
 #include "mag/maglifenoise.h"
+#ifdef ROR_ENHANCE
+#include "enhance.h"
+#endif
 #include "bed/bedpad.h"
 #include "mw/i3dpacket.h"
 #include "mag/magscenefocus.h"
@@ -127,6 +130,10 @@ extern "C" void MagLifeNoise__vfunc_06(MagLifeNoise *self, I3dRenderStage *theSt
         param.unk10 = 0x200;
         param.unk14 = 0x1C0;
         param.unk18 = self->m_level;
+#ifdef ROR_ENHANCE
+        param.unk18 = (int)(self->m_level * g_enhance.grain);
+        if (param.unk18 == 0) return;
+#endif
         param.unk08 = 0;
         param.unk0C = 0;
         Arg223558 q = { 1.0f, &self->m_tex, 1, 0, 0, 0 };

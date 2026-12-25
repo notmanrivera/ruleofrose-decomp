@@ -80,6 +80,38 @@ static uint16_t gamepad_bits()
     return bits;
 }
 
+}
+extern "C" void ror_rumble(int small, int big)
+{
+    static Uint16 motor[2];     // SDL's: the big one, then the small
+    if (big >= 0)
+        motor[0] = (Uint16)(big * 0x101);
+    if (small >= 0)
+        motor[1] = small ? 0xFFFF : 0;
+    if (ror::g_pad)
+        SDL_RumbleGamepad(ror::g_pad, motor[0], motor[1], 2000);     // the game stops it long before
+}
+namespace ror {
+
+// The picture brighter: the dark parts most, white stays white.
+static const uint32_t *brightened(const std::vector<uint32_t> &from)
+{
+    static std::vector<uint32_t> pixels;
+    static uint8_t curve[256];
+    static float made;
+    if (g_enhance.bright == 1.0f)
+        return from.data();
+    pixels = from;
+    if (made != g_enhance.bright) {
+        made = g_enhance.bright;
+        for (int i = 0; i < 256; i++)
+            curve[i] = (uint8_t)(255 * SDL_powf(i / 255.0f, 1 / made) + 0.5f);
+    }
+    for (uint32_t &p : pixels)
+        p = (p & 0xFF000000u) | (uint32_t)curve[p >> 16 & 255] << 16 | (uint32_t)curve[p >> 8 & 255] << 8 | curve[p & 255];
+    return pixels.data();
+}
+
 static uint8_t axis(SDL_GamepadAxis a)
 {
     return (uint8_t)((SDL_GetGamepadAxis(g_pad, a) + 32768) >> 8);
@@ -115,7 +147,7 @@ static void present(const GsPicture &p, bool options = false)
                 SDL_SetTextureBlendMode(g_texture, SDL_BLENDMODE_NONE);
         }
         if (g_texture) {
-            SDL_UpdateTexture(g_texture, nullptr, p.pixels.data(), w * 4);
+            SDL_UpdateTexture(g_texture, nullptr, brightened(p.pixels), w * 4);
             int ow = 0, oh = 0;
             SDL_GetCurrentRenderOutputSize(g_renderer, &ow, &oh);
             const float s = SDL_min((float)ow / 4.0f, (float)oh / 3.0f);    // a 4:3 television

@@ -6,6 +6,9 @@
 #define ROR_ENHANCE_H
 
 struct RorEnhance {
+    float music, voices, effects;   // loudness of each, 1 = the game's
+    float grain;        // of the film grain over the picture, 1 = the game's
+    float bright;       // of the picture, 1 = the game's
     float getup;        // speed of the rest of a fall, 1 = the game's
     float mercy;        // frames (30 a second) without damage once she is up again
     float swing;        // speed of a blow, 1 = the game's
@@ -85,6 +88,9 @@ void ror_enhance_buttons(S2dMes *self);         // the menus' button pictures, a
 
 // port/src/game/map.cpp
 void ror_enhance_map(const struct MnuMapEntry *page, const float *view, float scale);    // each frame the map is drawn and at rest
+
+// port/src/host/video.cpp
+void ror_rumble(int small, int big);            // the pad's motors: on or off, 0-255; below 0: as it was
 
 // port/src/game/find.cpp
 void ror_enhance_find(MagScene *scene);         // once per frame at play, after the camera

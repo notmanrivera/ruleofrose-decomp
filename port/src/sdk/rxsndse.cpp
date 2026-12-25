@@ -2,6 +2,7 @@
 // and the effects themselves. What an effect's events do, and how the volumes
 // and the pitch are worked out, was read from the disc's sound module; the
 // curves and instrument effects no bank of the disc uses are not here.
+#include "../enhance.h"
 #include "../host/runtime.h"
 #include "../host/stub_runtime.h"
 #include "rxsnd.h"
@@ -245,7 +246,7 @@ void ror::effects_mix(float *out, int n)
             continue;
         float volume[2];
         for (int c = 0; c < 2; c++)
-            volume[c] = (float)e.own[c] * e.volume[c] * g_se_master[c] * g_system_volume[c] / 268435456.0f;
+            volume[c] = (float)e.own[c] * e.volume[c] * g_se_master[c] * g_system_volume[c] / 268435456.0f * g_enhance.effects;
         for (size_t i = 0; i < e.voices.size();)
             if (mix_voice(e.voices[i], e, volume, out, n))
                 i++;

@@ -10,7 +10,7 @@
 
 // Constant data: the options are read before the other constructors run.
 extern "C" {
-RorEnhance g_enhance = {1.0f, 0.0f, 1.0f, 1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 1.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f};
+RorEnhance g_enhance = {1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 0.0f, 1.0f, 1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 1.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f};
 }
 
 namespace ror {
@@ -41,6 +41,11 @@ const EnhanceEntry kEnhance[] = {
     {"sign", &RorEnhance::sign, 0, 1, 0, 1, 0, "Sign for doors and things", "a key shows when something would answer it"},
     {"skip", &RorEnhance::skip, 0, 1, 0, 1, 0, "Fast scenes", "hold R3, or its key, to run scenes and films fast"},
     {"doors", &RorEnhance::doors, 0, 1, 0, 1, 0, "Quicker doors", "going from room to room takes a moment"},
+    {"music", &RorEnhance::music, 1, 1, 0, 2, 0.25f, "Music", "loudness of the music"},
+    {"voices", &RorEnhance::voices, 1, 1, 0, 2, 0.25f, "Voices", "loudness of the voices, not in films"},
+    {"effects", &RorEnhance::effects, 1, 1, 0, 2, 0.25f, "Sounds", "loudness of steps, doors, blows and the rest"},
+    {"grain", &RorEnhance::grain, 1, 1, 0, 1, 0.25f, "Film grain", "the noise over the picture; 0 takes it away"},
+    {"bright", &RorEnhance::bright, 1, 1, 1, 2, 0.25f, "Brighter picture", "lifts the dark parts of the picture"},
     {"hurt", &RorEnhance::hurt, 1, 1, 0, 4, 0.25f, nullptr, "damage she takes"},
     {"strike", &RorEnhance::strike, 1, 1, 0.1f, 10, 0.25f, nullptr, "damage she deals"},
 };
