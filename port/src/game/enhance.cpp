@@ -194,16 +194,21 @@ int ror_enhance_hurt(int damage)
 // Doors and the like are triggers with the cross button (0x10) among their
 // conditions. When she presses it and none answers, the game looks again as
 // if she stood a little to each side, at those triggers only.
-enum { TRG_BUTTON = 0x10 };
+enum { TRG_TIMED = 4, TRG_BUTTON = 0x10 };
 static bool s_again;
+static bool s_looking;     // only asking whether one would answer
+static bool s_answers;
+extern "C" float D_002D8F64;
 
 int ror_enhance_touch(unsigned int flg)
 {
-    return s_again && !(flg & TRG_BUTTON);
+    return (s_again || s_looking) && (!(flg & TRG_BUTTON) || (s_looking && flg & TRG_TIMED));
 }
 
 static bool answered(GamTrgMan *self)
 {
+    if (s_looking)
+        return s_answers;
     GamList<GamTrgElem>::iterator it = self->m_list2.begin(), last = self->m_list2.end();
     for (; it != last; ++it)
         if ((*it).m_flg & TRG_BUTTON)
@@ -213,8 +218,8 @@ static bool answered(GamTrgMan *self)
 
 void ror_enhance_touch_again(GamTrgMan *self, float *pos, float *rot)
 {
-    if (s_again || g_enhance.touch == 0.0f || D_006E9840.m_pad_ref[0].m_pad->m_trigger != 1 << BEDPAD_BIT_CROSS
-        || (self->m_list2.size() != 0 && answered(self)))
+    if (s_again || g_enhance.touch == 0.0f || (!s_looking && D_006E9840.m_pad_ref[0].m_pad->m_trigger != 1 << BEDPAD_BIT_CROSS)
+        || answered(self))
         return;
     // in front of her first, then around; straight ahead first, then turned
     static const float kWay[] = {0.0f, 0.25f, -0.25f, 0.5f, -0.5f, 1.0f}, kTurn[] = {0.0f, 0.4f, -0.4f};
@@ -225,13 +230,41 @@ void ror_enhance_touch_again(GamTrgMan *self, float *pos, float *rot)
             float at[4] = {pos[0] + sinf(way) * g_enhance.touch, pos[1], pos[2] + cosf(way) * g_enhance.touch, pos[3]};
             float turned[4] = {rot[0], turnOf(rot[1] + kTurn[t]), rot[2], rot[3]};
             func_001DEE78(self, at, turned);
-            if (self->m_list2.size() != 0) {
+            if (answered(self)) {
                 s_again = false;
                 return;
             }
         }
     }
     s_again = false;
+}
+
+int ror_enhance_looking()
+{
+    return s_looking;
+}
+
+void ror_enhance_answers()
+{
+    s_answers = true;
+}
+
+// Whether something would answer the button here, for the sign that says so:
+// the loop itself is asked, and what it leaves behind is put back.
+void ror_enhance_look(GamTrgMan *self, float *pos, float *rot)
+{
+    static int frame;
+    if (s_looking || s_again || g_enhance.sign == 0.0f || ++frame % 4 != 0)
+        return;
+    const float turn = D_002D8F64;
+    s_looking = true;
+    s_answers = false;
+    func_001DEE78(self, pos, rot);
+    ror_enhance_touch_again(self, pos, rot);
+    s_looking = false;
+    D_002D8F64 = turn;
+    if (s_answers)
+        ror_show_sign();
 }
 
 int ror_enhance_damage(int target, int damage)

@@ -3451,6 +3451,9 @@ extern "C" void func_001DEC14(GamTrgMan *arg0)
     }
 }
 
+#ifdef ROR_ENHANCE
+#include "enhance.h"
+#endif
 extern "C" int func_001DED70(GamTrgMan *arg0, GamList<GamTrgElem>::iterator arg1, unsigned int *arg2)
 {
     if (!D_007812C0.chkSysFlg(4)) {
@@ -3466,6 +3469,9 @@ extern "C" int func_001DED70(GamTrgMan *arg0, GamList<GamTrgElem>::iterator arg1
     }
     BedPad *pad = ms->m_pad_ref[0].m_pad;
     bool only = pad->m_trigger == 1 << BEDPAD_BIT_CROSS;
+#ifdef ROR_ENHANCE
+    if (ror_enhance_looking()) only = true;
+#endif
     if (!only) {
         return 0;
     }
@@ -3483,9 +3489,6 @@ INCLUDE_RODATA("asm/nonmatchings/game/gamtrg", D_002FD640);
 
 #include "ror.h"
 #include "sdk/math.h"
-#ifdef ROR_ENHANCE
-#include "enhance.h"
-#endif
 extern "C" float func_00217F10(float, float);
 struct HfmCmdArg;
 extern "C" int func_00144A40(HfmCmdArg *);
@@ -3906,6 +3909,9 @@ extern "C" void func_001DEE78(GamTrgMan *arg0, float *arg1, float *arg2)
                 if (oid == 0) {
                     continue;
                 }
+#ifdef ROR_ENHANCE
+                if (!ror_enhance_looking())
+#endif
                 func_001CCC30(&D_007812C0, oid);
                 result |= 0x200;
             }
@@ -3977,6 +3983,14 @@ extern "C" void func_001DEE78(GamTrgMan *arg0, float *arg1, float *arg2)
             if ((flg & 0x400000) && (flg70 & ~2) != got) {
                 continue;
             }
+#ifdef ROR_ENHANCE
+            if (ror_enhance_looking()) {
+                if (!((flg & 0x4000000) && D_007812C0.chkSysFlg(0x10000))) {
+                    ror_enhance_answers();
+                }
+                continue;
+            }
+#endif
             if (flg & 0x40000000) {
                 arg0->m_list1.erase(it);
                 (*it).m_flg &= ~0x1000000;
@@ -3993,6 +4007,9 @@ extern "C" void func_001DEE78(GamTrgMan *arg0, float *arg1, float *arg2)
         }
     }
 
+#ifdef ROR_ENHANCE
+    if (ror_enhance_looking()) return;
+#endif
     if (arg0->m_list2.size() != 0) {
         act = arg0->m_list2.begin();
         actLast = arg0->m_list2.end();
@@ -4045,5 +4062,6 @@ extern "C" void func_001DEE78(GamTrgMan *arg0, float *arg1, float *arg2)
     }
 #ifdef ROR_ENHANCE
     ror_enhance_touch_again(arg0, arg1, arg2);
+    ror_enhance_look(arg0, arg1, arg2);
 #endif
 }

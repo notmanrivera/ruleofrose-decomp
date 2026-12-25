@@ -115,6 +115,12 @@ static const unsigned char kInk[KINDS][3] = {{0, 0, 0}, {14, 17, 20}, {38, 44, 4
 static int keyAt(const char *label, float px, float py, float w, float h)
 {
     int n = strlen(label);
+    if (label[0] == '@' && label[1] == 'X') {
+        float dx = px - w / 2, dy = py - h / 2, r = sqrtf(dx * dx + dy * dy);
+        if (r > 10.5f) return NONE;
+        if (r > 9.3f) return INK;
+        return onGlyph('X', px, py, w / 2 - 4.0f, h / 2 - 4.0f, 8.0f, 8.0f, 0.9f) ? INK : FACE;
+    }
     if (label[0] == '@') {      // the mouse: @L, @M, @R a button, @W the wheel
         float mid = w / 2;
         if (!inRound(px, py, mid - 7.5f, 1.5f, mid + 7.5f, h - 1.5f, 7.0f)) return NONE;
@@ -138,6 +144,11 @@ static int keyAt(const char *label, float px, float py, float w, float h)
     for (int i = 0; i < n; i++)
         if (onGlyph(label[i], px, py, x + i * (gw + 2.2f), y, gw, gh, n == 1 ? 0.85f : 0.62f)) return INK;
     return FACE;
+}
+
+int ror_keycap(const char *label, float x, float y, float w, float h)
+{
+    return keyAt(label, x, y, w, h);
 }
 
 static const unsigned char *paletteEntry(const unsigned char *clut, int i)

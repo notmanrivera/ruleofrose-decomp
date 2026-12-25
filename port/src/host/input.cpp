@@ -61,6 +61,7 @@ bool g_tapped[KEY_COUNT];       // pressed since the last read, even if let go
 int g_screen, g_zoomed;         // the last ror_keys_screen
 long g_screen_end;
 bool g_hurrying;                // its key is down
+long g_sign_end;
 long g_door_end;                // a way out runs fast until then
 bool g_dodging;                 // its key is down
 long g_dodge_end;
@@ -315,6 +316,18 @@ extern "C" int ror_prompt_keys()
     if (g_prompts != AUTO)
         return g_prompts == KEYS ? 1 + screen() : 0;
     return !SDL_HasGamepad() || g_last == KEYBOARD ? 1 + screen() : 0;
+}
+
+extern "C" void ror_show_sign()
+{
+    ror::g_sign_end = ror::g_vsyncs + 12;       // it is asked every 8
+}
+
+const char *ror::input_sign()
+{
+    if (g_vsyncs >= g_sign_end || !input_playing())
+        return nullptr;
+    return ror_prompt_keys() ? ror_key_label(0x4000) : "@X";
 }
 
 extern "C" void ror_hurry_door(int vsyncs)

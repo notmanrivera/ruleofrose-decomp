@@ -486,4 +486,43 @@ void options_draw(SDL_Renderer *r, int w, int h)
     SDL_SetRenderScale(r, 1, 1);
 }
 
+// The key by itself, low in the middle of the 4:3 picture. It comes and goes
+// in some frames.
+void sign_draw(SDL_Renderer *r, int w, int h, const char *label)
+{
+    enum { CELL = 24, SCALE = 4, SIDE = CELL * SCALE, SAMPLES = 3 };
+    static SDL_Renderer *made_for;
+    static SDL_Texture *t;
+    static std::string made;
+    static float light;
+    light = SDL_clamp(light + (label ? 0.12f : -0.12f), 0.0f, 1.0f);
+    if (label && (made != label || made_for != r)) {
+        static const int kInk[4] = {0, 14, 38, 205};
+        std::vector<uint32_t> pixels(SIDE * SIDE);
+        for (int i = 0; i < SIDE * SIDE; i++) {
+            int n = 0, sum = 0;
+            for (int s = 0; s < SAMPLES * SAMPLES; s++) {
+                const float x = i % SIDE + (s % SAMPLES + 0.5f) / SAMPLES, y = i / SIDE + (s / SAMPLES + 0.5f) / SAMPLES;
+                if (const int kind = ror_keycap(label, x / SCALE, y / SCALE, CELL, CELL)) {
+                    n++;
+                    sum += kInk[kind];
+                }
+            }
+            if (n)
+                pixels[i] = (uint32_t)(255 * n / (SAMPLES * SAMPLES)) << 24 | (uint32_t)(sum / n) * 0x010101u;
+        }
+        if (t && made_for == r)
+            SDL_DestroyTexture(t);
+        t = texture(r, pixels, SIDE, SIDE);
+        made = label;
+        made_for = r;
+    }
+    if (!t || light == 0.0f)
+        return;
+    const float s = SDL_min(w / 4.0f, h / 3.0f), side = 0.2f * s;
+    const SDL_FRect to = {w / 2.0f - side / 2, h / 2.0f + 1.12f * s, side, side};
+    SDL_SetTextureAlphaMod(t, (uint8_t)(light * 225));
+    SDL_RenderTexture(r, t, nullptr, &to);
+}
+
 }  // namespace ror

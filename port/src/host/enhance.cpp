@@ -10,7 +10,7 @@
 
 // Constant data: the options are read before the other constructors run.
 extern "C" {
-RorEnhance g_enhance = {1.0f, 0.0f, 1.0f, 1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 1.0f, 1.0f, 0.0f, 0.0f, 0.0f};
+RorEnhance g_enhance = {1.0f, 0.0f, 1.0f, 1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 1.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f};
 }
 
 namespace ror {
@@ -27,6 +27,7 @@ const EnhanceEntry kEnhance[] = {
     {"menu", &RorEnhance::menu, 0, 1, 0, 1, 0, "Quicker item menu", "item menu: starts on a usable action, wraps"},
     {"map", &RorEnhance::map, 0, 1, 0, 1, 0, "Map always at hand", "Select opens the map without carrying it"},
     {"touch", &RorEnhance::touch, 0, 35, 0, 100, 5, "Doors from farther", "farther reach for doors and things"},
+    {"sign", &RorEnhance::sign, 0, 1, 0, 1, 0, "Sign for doors and things", "a key shows when something would answer it"},
     {"skip", &RorEnhance::skip, 0, 1, 0, 1, 0, "Fast scenes", "hold R3, or its key, to run scenes and films fast"},
     {"doors", &RorEnhance::doors, 0, 1, 0, 1, 0, "Quicker doors", "going from room to room takes a moment"},
     {"hurt", &RorEnhance::hurt, 1, 1, 0, 4, 0.25f, nullptr, "damage she takes"},

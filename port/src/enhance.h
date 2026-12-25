@@ -20,6 +20,7 @@ struct RorEnhance {
     float strike;       // damage she deals, 1 = the game's
     float skip;         // 1: a button held runs the scenes fast
     float doors;        // 1: the way from one room to the next runs fast
+    float sign;         // 1: a sign shows when something would answer the button
     float dodge;        // 1: a quick step no blow or grab reaches
 };
 
@@ -41,11 +42,15 @@ void ror_enhance_leave(int id, int script);     // a trigger's script begins: a 
 void ror_enhance_jump();                        // ... it is: the next room will load
 void ror_enhance_arrive();                      // ... and it is ready
 int ror_enhance_stay();                         // true: it was not a way out, this time
+int ror_enhance_looking();                      // true: the trigger loop is only asked, nothing may happen
+void ror_enhance_answers();                     // ... and a trigger says yes
+void ror_enhance_look(GamTrgMan *self, float *pos, float *rot);     // its end: asks
 int ror_enhance_mercy();                        // true: she cannot be hurt now
 int ror_enhance_damage(int target, int damage); // what she deals to `target`
 
 // port/src/game/keycaps.cpp
 struct S2dMes;
+int ror_keycap(const char *label, float x, float y, float w, float h);     // the picture of a key: 0 nothing, 1 edge, 2 face, 3 ink; "@X": the pad's cross
 void ror_enhance_buttons(S2dMes *self);         // the menus' button pictures, as keys
 
 // port/src/host/input.cpp
@@ -53,6 +58,7 @@ enum { ROR_SCREEN_MENU, ROR_SCREEN_MAP, ROR_SCREEN_LIST, ROR_SCREEN_PLAY, ROR_SC
 void ror_keys_screen(int screen, int zoomed);   // each frame, by a screen with keys of its own
 int ror_dodge_key();                            // true once for each press of the dodge key
 void ror_hurry_door(int vsyncs);                // run fast for so long, at most
+void ror_show_sign();                           // something would answer the button
 int ror_prompt_keys();                          // 1 + the screen: show its keys, 0: the pad's buttons
 const char *ror_key_label(unsigned int button); // of a pad button; "@R": the mouse's right button
 #ifdef __cplusplus
