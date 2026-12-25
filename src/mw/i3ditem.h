@@ -309,6 +309,21 @@ typedef struct I3dAnimationWeight {
     float m_weight;
 } I3dAnimationWeight;
 
+typedef struct I3dBlendChannel {
+    I3dAnimationWeight m_weights[8];
+    int m_count;
+} I3dBlendChannel;
+
+typedef struct I3dBlendState {
+    int m_unk00;
+    I3dBlendChannel m_channels[5];
+} I3dBlendState;
+
+typedef struct I3rBlendControl {
+    unsigned int m_mask;
+    float m_times[5];
+} I3rBlendControl;
+
 typedef struct I3dPacketCursor {
     unsigned int m_unk00;
     unsigned long long *m_unk04;
@@ -502,6 +517,8 @@ typedef struct I3dRenderItemContext {
     unsigned int m_unkA4;
     const I3rRenderItemAdjustment *m_unkA8;
     const void *m_unkAC;
+    unsigned char m_padB0[0xF0 - 0xB0];
+    I3dBlendState m_unkF0;
 } I3dRenderItemContext;
 
 typedef struct I3dRenderCacheEntry {

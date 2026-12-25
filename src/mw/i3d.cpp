@@ -3585,7 +3585,75 @@ INCLUDE_ASM("asm/nonmatchings/mw/i3d", func_00220098);
 
 INCLUDE_ASM("asm/nonmatchings/mw/i3d", func_00220290);
 
+// NON_MATCHING: 15/114 differ, 14 edits
+#ifdef NON_MATCHING
+extern float func_00225108(const I3dAnimatedValue *, float);
+extern unsigned int func_0022AA48(I3rItem *);
+extern I3rItemEntry *func_0022AA78(I3rItem *);
+extern I3rItemEntry *func_0022AA88(I3rItem *);
+void func_00220670(I3rItem *theItem, const I3rBlendControl *theControl,
+                   I3dRenderItemContext *theContext)
+{
+    float times[5];
+
+    if (func_0022AA48(theItem) != 0) {
+        const I3dAnimatedValue *begin;
+        const I3dAnimatedValue *end;
+        unsigned int mask = 0;
+        const float *time;
+        int channel;
+
+        begin = (const I3dAnimatedValue *)func_0022AA78(theItem);
+        end = (const I3dAnimatedValue *)func_0022AA88(theItem);
+        if (theControl != 0) {
+            mask = theControl->m_mask;
+            times[0] = theControl->m_times[0];
+            times[1] = theControl->m_times[1];
+            times[2] = theControl->m_times[2];
+            times[3] = theControl->m_times[3];
+            times[4] = theControl->m_times[4];
+        }
+        time = times;
+        channel = 0;
+        do {
+            int count = 0;
+            int index = 0;
+
+            if (mask & (1 << channel)) {
+                const I3dAnimatedValue *value = begin;
+                float t = *time;
+
+                do {
+                    float w = func_00225108(value++, t);
+                    if (w != 0.0f) {
+                        I3dBlendState *blend = &theContext->m_unkF0;
+                        blend->m_channels[channel].m_weights[count].m_weight = w;
+                        blend->m_channels[channel].m_weights[count++].m_index = index;
+                    }
+                    ++index;
+                } while (value != end);
+            } else {
+                const I3dAnimatedValue *value = begin;
+
+                do {
+                    float w = *(const float *)value++->m_unk00;
+                    if (w != 0.0f) {
+                        I3dBlendState *blend = &theContext->m_unkF0;
+                        blend->m_channels[channel].m_weights[count].m_weight = w;
+                        blend->m_channels[channel].m_weights[count++].m_index = index;
+                    }
+                    ++index;
+                } while (value != end);
+            }
+            theContext->m_unkF0.m_channels[channel].m_count = count;
+            ++channel;
+            ++time;
+        } while (channel < 5);
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/mw/i3d", func_00220670);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/mw/i3d", func_00220838);
 
