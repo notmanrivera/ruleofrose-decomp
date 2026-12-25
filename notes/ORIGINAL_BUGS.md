@@ -12,3 +12,20 @@ list to start from when the game fixes begin.
 | Glow of the candles and lamps | Each glow writes depth over its whole square wherever its texture's alpha is not zero after fading. A glow behind it, drawn later, is then cut along a straight line. Seen at the altar in the attic, with the camera over Jennifer. Read from the list of what the GS draws; not compared with a real PS2. | Kept |
 | Inventory, the box with the actions | The cursor starts on "Find" even when that is greyed out, and the highlight is hard to see. | Kept |
 | `src/unk/001BE2CC.cpp`, `FntCanvas::getGlyphWidth` | The offset into the width table is cut to 8 bits, so every glyph from number 128 on (all the two-byte ones) gets the width of another letter: the text after a ○ or □ of the button hints starts too close to it. | Kept |
+
+## Hard or tiresome by design
+
+Not faults: things that made playing it harder than it needs to be, noted
+while playing the port from start to end. Raw material for the talk about
+improvements; each would be an option that can be switched off.
+
+| Where | What it is like |
+|---|---|
+| Combat, all of it | A swing takes about a second and cannot be broken off; short weapons barely reach; there is no dodge, so the only defence is to walk away. |
+| Falls | Jennifer takes very long to get up and can be struck again at once, or pinned between foes and a railing. |
+| The Goat Sisters' room (two foes with long lunges) | Lunges reach farther than any weapon of the chapter; hitting one leaves her open to the other. |
+| The Mermaid Princess (`src/unk/ClrMain.cpp`) | 12000 life at about 340 a hit with the chapter's best weapon. She hangs out of reach for most of the fight, comes down on Jennifer for 345, and is open for some seconds only; about 35 hits and 20 minutes. Half of her places are drawn at random over the whole room, others behind the bed where nobody can reach her. |
+| Brown in the boss rooms | He is knocked out early and does nothing for the rest of the fight. |
+| Inventory | 12 places, and the notes of each quest take some of them for the whole chapter; "Inventory full" at a quest item forces a drop. |
+| Weapons | Put away at the start of every chapter without a word. |
+| Areas | Long walks through the same corridors, with a door's loading each time. |
