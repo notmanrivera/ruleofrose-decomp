@@ -783,6 +783,9 @@ extern "C" int message__9MagLifePCiiPv(MagLifePC *self, int theMsg, int theArg, 
         break;
     case 22:
         if (self->m_actor != 0) {
+#ifdef ROR_ENHANCE
+            if (ror_enhance_mercy()) return 1;      // busy: no foe takes hold of her
+#endif
             if (self->m_no == 9) {
                 return 1;
             }

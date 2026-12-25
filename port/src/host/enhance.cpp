@@ -97,9 +97,16 @@ bool enhance_file(const std::string &path, std::string &err)
         for (const char *p = line; *p && *p != '#'; p++)
             if (!strchr(" \t\r\n", *p))
                 item += *p;
-        if (!item.empty() && !enhance_set(item, err)) {
+        const size_t eq = item.find('=');
+        const std::string to = eq == std::string::npos ? "" : item.substr(eq + 1);
+        if (item.compare(0, 5, "keys=") == 0)
+            ok = keys_profile(to, err);
+        else if (item.compare(0, 4, "key.") == 0 && eq != std::string::npos)
+            ok = keys_set(item.substr(4, eq - 4), to, err);
+        else if (!item.empty())
+            ok = enhance_set(item, err);
+        if (!ok) {
             err = path + ":" + std::to_string(no) + ": " + err;
-            ok = false;
         }
     }
     fclose(f);

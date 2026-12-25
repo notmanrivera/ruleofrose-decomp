@@ -57,29 +57,6 @@ static uint16_t g_buttons;
 static uint8_t g_sticks[4] = {0x80, 0x80, 0x80, 0x80};
 static SDL_Gamepad *g_pad;
 
-// Keyboard: arrows, Z/X/A/S (cross, circle, square, triangle), Enter
-// (start), Backspace (select), Q/W (L1/R1), 1/2 (L2/R2).
-static uint16_t key_bit(SDL_Keycode k)
-{
-    switch (k) {
-    case SDLK_BACKSPACE: return 0x0001;  // select
-    case SDLK_RETURN: return 0x0008;     // start
-    case SDLK_UP: return 0x0010;
-    case SDLK_RIGHT: return 0x0020;
-    case SDLK_DOWN: return 0x0040;
-    case SDLK_LEFT: return 0x0080;
-    case SDLK_1: return 0x0100;          // L2
-    case SDLK_2: return 0x0200;          // R2
-    case SDLK_Q: return 0x0400;          // L1
-    case SDLK_W: return 0x0800;          // R1
-    case SDLK_S: return 0x1000;          // triangle
-    case SDLK_X: return 0x2000;          // circle
-    case SDLK_Z: return 0x4000;          // cross
-    case SDLK_A: return 0x8000;          // square
-    default: return 0;
-    }
-}
-
 static uint16_t gamepad_bits()
 {
     if (!g_pad)
@@ -281,12 +258,6 @@ void video_frame(const char *who)
         switch (e.type) {
         case SDL_EVENT_QUIT:
             finish(EXIT_FRAMES, "window closed");
-        case SDL_EVENT_KEY_DOWN:
-            g_buttons |= key_bit(e.key.key);
-            break;
-        case SDL_EVENT_KEY_UP:
-            g_buttons &= ~key_bit(e.key.key);
-            break;
         case SDL_EVENT_GAMEPAD_ADDED:
             if (!g_pad)
                 g_pad = SDL_OpenGamepad(e.gdevice.which);
@@ -298,15 +269,18 @@ void video_frame(const char *who)
             }
             break;
         default:
+            input_event(e);
             break;
         }
     }
+    memset(g_sticks, 0x80, sizeof g_sticks);
     if (g_pad) {
         g_sticks[0] = axis(SDL_GAMEPAD_AXIS_RIGHTX);
         g_sticks[1] = axis(SDL_GAMEPAD_AXIS_RIGHTY);
         g_sticks[2] = axis(SDL_GAMEPAD_AXIS_LEFTX);
         g_sticks[3] = axis(SDL_GAMEPAD_AXIS_LEFTY);
     }
+    g_buttons = input_read(g_sticks);
     if (shot_at(g_vsyncs)) {
         GsPicture now;
         if (shown(now))

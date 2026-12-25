@@ -10,6 +10,8 @@
 #include <utility>
 #include <vector>
 
+union SDL_Event;
+
 namespace ror {
 
 const unsigned PRESS_MORE = 0x10000;    // --press N:more
@@ -88,6 +90,12 @@ const char *guest_symbol(uint32_t addr, uint32_t *offset);  // function containi
 bool enhance_list(const std::string &list, std::string &err);    // --improve
 bool enhance_file(const std::string &path, std::string &err);    // --settings
 void enhance_report();
+// The keyboard and the mouse (input.cpp).
+bool keys_profile(const std::string &name, std::string &err);   // --keys, keys=NAME
+bool keys_set(const std::string &action, const std::string &keys, std::string &err);    // key.ACTION=KEY,KEY
+void keys_help(FILE *f);
+void input_event(const SDL_Event &e);
+uint16_t input_read(uint8_t sticks[4]);
 void enhance_help(FILE *f);
 
 // Files: cdrom0:\X;1 and host0: paths, served from --iso or --disc.

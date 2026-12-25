@@ -51,6 +51,7 @@ static const char kUsage[] =
     "  --card DIR          the memory card in slot 1 (default: ./ror-card)\n"
     "  --improve LIST      optional changes, off by default: all, or name[=value],...\n"
     "  --settings FILE     the same from a file, one name=value a line\n"
+    "  --keys NAME         the keys: modern (the default) or classic\n"
     "  --frames N          exit after N vsyncs\n"
     "  --timeout SECONDS   exit if no vsync comes for this long, saying where the game is\n"
     "  --headless          SDL's dummy video driver, no OpenGL (CI)\n"
@@ -181,6 +182,8 @@ static void parse_args(int argc, char **argv)
             enhance_list(value("--improve"), g_arg_error);
         } else if (a == "--settings") {
             enhance_file(value("--settings"), g_arg_error);
+        } else if (a == "--keys") {
+            keys_profile(value("--keys"), g_arg_error);
         } else if (a == "--fast") {
             g_opt.fast = true;
         } else if (a == "--press") {
@@ -284,6 +287,8 @@ int main(int argc, char **argv)
         fputs(kUsage, stdout);
         fputs("improvements:\n", stdout);
         enhance_help(stdout);
+        fputs("keys (action, modern, classic); key.ACTION=KEY,KEY in the settings file changes one:\n", stdout);
+        keys_help(stdout);
         return 0;
     }
     if (!g_arg_error.empty()) {

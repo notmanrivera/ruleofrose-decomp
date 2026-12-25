@@ -125,6 +125,7 @@ add_library(ror_runtime OBJECT
     src/host/crash.cpp
     src/host/ee.cpp
     src/host/enhance.cpp
+    src/host/input.cpp
     src/host/gif.cpp
     src/host/gs.cpp
     src/host/stage.cpp

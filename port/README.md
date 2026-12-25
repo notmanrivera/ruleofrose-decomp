@@ -76,6 +76,7 @@ build/port/rorpc --headless --frames 120 --timeout 5   # no data: how far init g
 | `--draw-last N` | draw only the N vsyncs before each screenshot; the game goes on without pictures in between. For long `--press` lists on a slow machine; 60 gives the same pictures |
 | `--press N:BUTTON,...` | press buttons by themselves, each at vsync N, for tests (`--press 2600:start`); `N-M:up` holds one, `N-M/60:cross` repeats it, `@FILE` reads the list from a file, and at `N:more` the game writes a screenshot and stops until that file has more items: a way to play step by step (see below for `keep` and `back`) |
 | `--improve LIST`, `--settings FILE` | optional changes to how the game plays, all off by default (see "Improvements") |
+| `--keys NAME` | the keys, `modern` or `classic` (see the controls below) |
 | `--fast` | do not hold the game to 60 vsyncs a second |
 | `--stop-at-first-stub` | exit 5 at the first call of a function without a body |
 | `--quiet-stubs` | no log line per first stub call |
@@ -115,8 +116,26 @@ otherwise (`addr2line -f -C -e rorpc ADDR`).
 `host0:` (logs and dumps the game writes to the development host) is the
 directory `./ror-host0/`.
 
-Controls: arrows, Enter (start), Backspace (select), Z ✕, X ○, A □, S △,
-Q/W L1/R1, 1/2 L2/R2; or any SDL gamepad.
+Controls: any SDL gamepad, or the keyboard and the mouse (`src/host/input.cpp`),
+with two sets of keys, `--keys modern` (the default) and `--keys classic`:
+
+| Action | Modern | Classic |
+|---|---|---|
+| `up` `left` `down` `right` | W A S D, arrows | arrows |
+| `walk` (held; she runs otherwise) | Left Ctrl | |
+| `confirm` (✕) | F, Enter, left button | Z |
+| `cancel` (○, calls Brown) | Space, Backspace, Esc | X |
+| `find` (△) | Q | S |
+| `stay` (□) | G | A |
+| `ready` (R1, held) | right button, Left Shift | W |
+| `reload` (L1, the revolver) | R | Q |
+| `camera` (R2; L2 does the same) | C, wheel | 1, 2 |
+| `inventory` (Start) | Tab | Enter |
+| `map` (Select) | M | Backspace |
+
+`key.ACTION=KEY,KEY` in the `--settings` file changes an action's keys (SDL's
+names of them, `MouseLeft`, `WheelUp`...); a key taken from another action is
+logged. `keys=classic` there picks the set and goes before those lines.
 
 ## Improvements
 
@@ -134,7 +153,7 @@ rorpc ... --settings ror.txt            # the same, one name=value a line, # for
 | Name | on | off | |
 |---|---|---|---|
 | `getup` | 2.5 | 1 | speed of lying there and getting up after a fall (a fall takes 340 vsyncs in the original, 188 with it) |
-| `mercy` | 60 | 0 | vsyncs without damage once she is up again; foes can still take hold of her |
+| `mercy` | 60 | 0 | vsyncs without damage or being taken hold of once she is up again |
 | `swing` | 1.5 | 1 | speed of a blow |
 | `reach` | 1.5 | 1 | size of the spheres a blow hits with |
 | `cancel` | 1 | 0 | letting go of R1 before a blow lands stops it |
