@@ -189,6 +189,7 @@ folder, which the game reads by itself (not with `--headless`).
 | `map` | 1 | 0 | Select opens the map even when its item is not carried |
 | `touch` | 35 | 0 | when the cross button finds nothing, doors, people and things this much farther answer too |
 | `camera` | 1 | 0 | the right stick or the mouse takes the camera and turns it around her; L2, R2 or C gives it back to the game |
+| `find` | 1 | 0 | Brown leaves prints while he searches; a line says which room the trail goes on to, or why he gives up; he tries again when he is only stuck, and always comes when called |
 | `marks` | 1 | 0 | the map marks the doors she knows of: open, locked, with their key in her hands, not tried in this chapter; the one nearest the middle says it in words |
 | `sign` | 1 | 0 | the key (or button) shows under the picture when a door, a person or a thing would answer it here |
 | `hurt` | 1 | 1 | damage she takes, times this (0 to 4) |

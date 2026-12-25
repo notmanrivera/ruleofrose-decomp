@@ -602,6 +602,37 @@ void marks_draw(SDL_Renderer *r, int w, int h)
         c.text(232, 60 + 17 * (float)i, g_mark_line[i].c_str(), 235, 233, 226);
 }
 
+namespace {
+std::vector<RorDot> g_prints;
+long g_prints_end;
+}
+
+void prints_draw(SDL_Renderer *r, int w, int h)
+{
+    enum { SIDE = 32 };
+    static SDL_Renderer *made_for;
+    static SDL_Texture *t;
+    if (g_vsyncs >= g_prints_end)
+        return;
+    if (made_for != r) {
+        std::vector<uint32_t> pixels(SIDE * SIDE);
+        for (int i = 0; i < SIDE * SIDE; i++) {
+            const float x = (i % SIDE + 0.5f) / (SIDE / 2) - 1, y = (i / SIDE + 0.5f) / (SIDE / 2) - 1;
+            pixels[i] = (uint32_t)(255 * SDL_clamp((1 - SDL_sqrtf(x * x + y * y)) * 3, 0.0f, 1.0f)) << 24 | 0xFFFFFFu;
+        }
+        t = texture(r, pixels, SIDE, SIDE);
+        made_for = r;
+    }
+    const float s = SDL_min(w / 4.0f, h / 3.0f), sx = 4 * s / 512, sy = 3 * s / 448;
+    SDL_SetTextureColorMod(t, 236, 206, 142);
+    for (size_t i = 0; i < g_prints.size(); i++) {
+        const RorDot &d = g_prints[i];
+        SDL_SetTextureAlphaMod(t, (uint8_t)(150 * d.light));
+        const SDL_FRect to = {(w - 4 * s) / 2 + (d.x - d.w) * sx, (h - 3 * s) / 2 + (d.y - d.h) * sy, 2 * d.w * sx, 2 * d.h * sy};
+        SDL_RenderTexture(r, t, nullptr, &to);
+    }
+}
+
 // The key by itself, low in the middle of the 4:3 picture. It comes and goes
 // in some frames.
 void sign_draw(SDL_Renderer *r, int w, int h, const char *label)
@@ -642,6 +673,12 @@ void sign_draw(SDL_Renderer *r, int w, int h, const char *label)
 }
 
 }  // namespace ror
+
+extern "C" void ror_prints(const RorDot *dots, int num)
+{
+    ror::g_prints.assign(dots, dots + num);
+    ror::g_prints_end = ror::g_vsyncs + 3;
+}
 
 extern "C" void ror_map_marks(const RorMapMark *marks, int num, int chosen, const char *line, const char *more)
 {

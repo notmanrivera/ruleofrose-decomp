@@ -10,7 +10,7 @@
 
 // Constant data: the options are read before the other constructors run.
 extern "C" {
-RorEnhance g_enhance = {1.0f, 0.0f, 1.0f, 1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 1.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f};
+RorEnhance g_enhance = {1.0f, 0.0f, 1.0f, 1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 1.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f};
 }
 
 namespace ror {
@@ -35,6 +35,7 @@ const EnhanceEntry kEnhance[] = {
     {"weapons", &RorEnhance::weapons, 0, 1, 0, 1, 0, "Quick weapons", "L3, or its key, takes the next weapon"},
     {"map", &RorEnhance::map, 0, 1, 0, 1, 0, "Map always at hand", "Select opens the map without carrying it"},
     {"marks", &RorEnhance::marks, 0, 1, 0, 1, 0, "Doors on the map", "the map marks the doors: open, locked, not tried yet"},
+    {"find", &RorEnhance::find, 0, 1, 0, 1, 0, "Clearer trail", "Brown leaves prints, does not get stuck and comes when called"},
     {"touch", &RorEnhance::touch, 0, 35, 0, 100, 5, "Doors from farther", "farther reach for doors and things"},
     {"camera", &RorEnhance::camera, 0, 1, 0, 1, 0, "Camera of your own", "right stick or mouse: turn the camera; L2, R2 or C gives it back"},
     {"sign", &RorEnhance::sign, 0, 1, 0, 1, 0, "Sign for doors and things", "a key shows when something would answer it"},

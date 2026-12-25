@@ -130,6 +130,7 @@ static void present(const GsPicture &p, bool options = false)
     } else {
         int ow = 0, oh = 0;
         SDL_GetCurrentRenderOutputSize(g_renderer, &ow, &oh);
+        prints_draw(g_renderer, ow, oh);
         marks_draw(g_renderer, ow, oh);
         sign_draw(g_renderer, ow, oh, input_sign());
         notice_draw(g_renderer, ow, oh);

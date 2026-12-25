@@ -761,6 +761,9 @@ void MagScene::func_001327DC(BedPad *thePad0, BedPad *thePad1)
         ror_enhance_camera(this);
 #endif
         transform__11DogEntityEx(&m_camera);
+#ifdef ROR_ENHANCE
+        ror_enhance_find(this);
+#endif
         func_00132048(this);
         func_0014062C(this);
         func_00140C68(this);

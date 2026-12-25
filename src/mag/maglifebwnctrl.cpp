@@ -2076,6 +2076,9 @@ extern "C" int func_0012B3D0(MagLifeBwnCtrl *arg0)
 extern "C" void func_0012B4A0(MagLifeBwnCtrl *arg0, int)
 {
     MagLifeBwn *bwn = arg0->m_bwn;
+#ifdef ROR_ENHANCE
+    ror_enhance_called();
+#endif
     if (bwn != 0 && bwn->m_unkCB8 < 4) {
         bwn->func_0011A704(0xB);
         arg0->m_mission = MISSION_NONE;
