@@ -13,7 +13,6 @@
 #include "unk/EffMan.h"
 #include "unk/00166AD0.h"
 #include "snd/rxmpeg.h"
-#include "sdk/stddef.h"
 struct EmyOutView;
 extern const int D_002EF898[];
 extern const int D_002EF8B0[];
@@ -371,7 +370,7 @@ int ClrMain::enterState()
         if (v >= 0) {
             if (v < 6) {
                 char *slot = (char *)((v * 4) + (int)self);
-                obj = *(EmyOut **)(slot + offsetof(ClrMain, m_outs));
+                obj = ((ClrMain *)slot)->m_outs[0];
                 self->m_curOut = obj;
                 vt = (EmyVtblEntry *)&((EmyOutVtbl *)obj->m_vtbl)->m_enter;
                 ((void (*)(char *))vt->m_pfn)((char *)obj + vt->m_delta);
