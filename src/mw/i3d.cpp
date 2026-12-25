@@ -15119,7 +15119,190 @@ INCLUDE_ASM("asm/nonmatchings/mw/i3d", func_00235768);
 
 INCLUDE_RODATA("asm/nonmatchings/mw/i3d", D_00303BC8);
 
+// NON_MATCHING: 136/339 differ, 12 relocs differ, 104 edits
+#ifdef NON_MATCHING
+int func_00235BE8(const I3dVector theLinePoint, const I3dVector theLineDir,
+                  const I3dVector theCapsule, const I3dVector theAxis,
+                  float *theNear, float *theFar)
+{
+    I3dVector dirLocal ALIGNED(16);
+    I3dVector originLocal ALIGNED(16);
+    float t[2];
+    I3dVector u ALIGNED(16);
+    I3dVector v ALIGNED(16);
+    I3dVector w ALIGNED(16);
+    I3dVector delta ALIGNED(16);
+    int hitCount = 0;
+    float one;
+    float dirLen;
+    float invLen;
+    float radiusSq;
+    float axisLen;
+    float dz;
+
+    func_00236B38(w, theAxis);
+    one = 1.0f;
+    func_00235688(u, v, w);
+
+    dirLocal[0] = func_00236B10(u, theLineDir);
+    dirLocal[1] = func_00236B10(v, theLineDir);
+    dirLocal[2] = func_00236B10(w, theLineDir);
+    dirLen = __builtin_sqrtf(func_00236B10(dirLocal, dirLocal));
+    invLen = one / dirLen;
+    func_002369D8(dirLocal, dirLocal, invLen);
+
+    func_00236A50(delta, theLinePoint, theCapsule);
+    originLocal[0] = func_00236B10(u, delta);
+    originLocal[1] = func_00236B10(v, delta);
+    originLocal[2] = func_00236B10(w, delta);
+    radiusSq = theCapsule[3] * theCapsule[3];
+    axisLen = __builtin_sqrtf(func_00236B10(theAxis, theAxis));
+
+    dz = dirLocal[2];
+    if (__builtin_fabsf(dz) >= 0.9999998808f || dirLen < 1e-7f) {
+        float dot = func_00236B10(theLineDir, theAxis);
+        float d = radiusSq - originLocal[0] * originLocal[0] - originLocal[1] * originLocal[1];
+
+        if (dot < 0.0f && d >= 0.0f) {
+            float root = __builtin_sqrtf(d);
+
+            t[0] = (originLocal[2] + root) * invLen;
+            t[1] = ((originLocal[2] - root) - axisLen) * invLen;
+            return 0x111;
+        }
+        if (dot > 0.0f && d >= 0.0f) {
+            float root = __builtin_sqrtf(d);
+            float t1 = ((root - originLocal[2]) + axisLen) * invLen;
+            float t0 = -(root + originLocal[2]) * invLen;
+
+            t[1] = t1;
+            t[0] = t0;
+            return 0x111;
+        }
+        return 0;
+    } else {
+        float dx = dirLocal[0];
+        float dy = dirLocal[1];
+        float a = dx * dx + dy * dy;
+        float px = originLocal[0];
+        float py = originLocal[1];
+        float b = px * dx + py * dy;
+        float c = (px * px + py * py) - radiusSq;
+        float disc = b * b - a * c;
+
+        if (disc < 0.0f) {
+            return 0;
+        }
+        if (disc > 0.0f) {
+            float root = __builtin_sqrtf(disc);
+            float invA = one / a;
+            float t0 = (-b - root) * invA;
+            float z0 = originLocal[2] + t0 * dz;
+            float t1;
+            float z1;
+
+            if (z0 >= 0.0f && z0 <= axisLen) {
+                t[hitCount++] = t0 * invLen;
+            }
+            t1 = (root - b) * invA;
+            z1 = originLocal[2] + t1 * dz;
+            if (z1 >= 0.0f && z1 <= axisLen) {
+                t[hitCount++] = t1 * invLen;
+            }
+        } else {
+            float t0 = -b / a;
+            float z0 = originLocal[2] + t0 * dz;
+
+            if (z0 >= 0.0f && z0 <= axisLen) {
+                float hit = t0 * invLen;
+
+                if (theNear != 0) {
+                    *theNear = hit;
+                }
+                if (theFar != 0) {
+                    *theFar = hit;
+                }
+                return 0x111;
+            }
+        }
+
+        if (hitCount != 2) {
+            b = b + originLocal[2] * dz;
+            c = c + originLocal[2] * originLocal[2];
+            disc = b * b - c;
+
+            if (disc > 0.0f) {
+                float root = __builtin_sqrtf(disc);
+                float t0 = -b - root;
+
+                if (originLocal[2] + t0 * dz <= 0.0f) {
+                    t[hitCount++] = t0 * invLen;
+                }
+                if (hitCount < 2) {
+                    float t1 = root - b;
+
+                    if (originLocal[2] + t1 * dz <= 0.0f) {
+                        t[hitCount++] = t1 * invLen;
+                    }
+                }
+            } else if (disc == 0.0f) {
+                float t0 = -b;
+
+                if (originLocal[2] + t0 * dz <= 0.0f) {
+                    t[hitCount++] = t0 * invLen;
+                }
+            }
+
+            if (hitCount != 2) {
+                b = b - dz * axisLen;
+                c = c + axisLen * (axisLen - 2.0f * originLocal[2]);
+                disc = b * b - c;
+
+                if (disc > 0.0f) {
+                    float root = __builtin_sqrtf(disc);
+                    float t0 = -b - root;
+
+                    if (originLocal[2] + t0 * dz >= axisLen) {
+                        t[hitCount++] = t0 * invLen;
+                    }
+                    if (hitCount < 2) {
+                        float t1 = root - b;
+
+                        if (originLocal[2] + t1 * dz >= axisLen) {
+                            t[hitCount++] = t1 * invLen;
+                        }
+                    }
+                } else if (disc == 0.0f) {
+                    float t0 = -b;
+
+                    if (originLocal[2] + t0 * dz >= axisLen) {
+                        t[hitCount++] = t0 * invLen;
+                    }
+                }
+            }
+        }
+    }
+
+    if (t[0] < t[1]) {
+        if (theNear != 0) {
+            *theNear = t[0];
+        }
+        if (theFar != 0) {
+            *theFar = t[1];
+        }
+    } else {
+        if (theNear != 0) {
+            *theNear = t[1];
+        }
+        if (theFar != 0) {
+            *theFar = t[0];
+        }
+    }
+    return 0x111;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/mw/i3d", func_00235BE8);
+#endif
 
 int func_00236168(const I3dVector theLinePoint, const I3dVector theLineDir,
                   const I3dVector theCapsule, const I3dVector theAxis,
