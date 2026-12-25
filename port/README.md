@@ -75,6 +75,7 @@ build/port/rorpc --headless --frames 120 --timeout 5   # no data: how far init g
 | `--wav FILE` | write the sound as a WAV file, also with `--headless` |
 | `--draw-last N` | draw only the N vsyncs before each screenshot; the game goes on without pictures in between. For long `--press` lists on a slow machine; 60 gives the same pictures |
 | `--press N:BUTTON,...` | press buttons by themselves, each at vsync N, for tests (`--press 2600:start`); `N-M:up` holds one, `N-M/60:cross` repeats it, `@FILE` reads the list from a file, and at `N:more` the game writes a screenshot and stops until that file has more items: a way to play step by step (see below for `keep` and `back`) |
+| `--improve LIST`, `--settings FILE` | optional changes to how the game plays, all off by default (see "Improvements") |
 | `--fast` | do not hold the game to 60 vsyncs a second |
 | `--stop-at-first-stub` | exit 5 at the first call of a function without a body |
 | `--quiet-stubs` | no log line per first stub call |
@@ -116,6 +117,31 @@ directory `./ror-host0/`.
 
 Controls: arrows, Enter (start), Backspace (select), Z ✕, X ○, A □, S △,
 Q/W L1/R1, 1/2 L2/R2; or any SDL gamepad.
+
+## Improvements
+
+The port plays as the original does. These changes are optional; each has its
+own switch, and the matching PS2 build never contains them (their hooks in
+`src/` are under `#ifdef ROR_ENHANCE`, their code in `src/game/enhance.cpp`,
+their values in `src/host/enhance.cpp`).
+
+```sh
+rorpc ... --improve all                 # every one, at its "on" value
+rorpc ... --improve getup,boss=3,map    # some of them
+rorpc ... --settings ror.txt            # the same, one name=value a line, # for comments
+```
+
+| Name | on | off | |
+|---|---|---|---|
+| `getup` | 2.5 | 1 | speed of lying there and getting up after a fall (a fall takes 340 vsyncs in the original, 188 with it) |
+| `mercy` | 60 | 0 | vsyncs without damage once she is up again; foes can still take hold of her |
+| `swing` | 1.5 | 1 | speed of a blow |
+| `reach` | 1.5 | 1 | size of the spheres a blow hits with |
+| `cancel` | 1 | 0 | letting go of R1 before a blow lands stops it |
+| `aim` | 1 | 0 | the revolver shoots where she aims, not up to 10 degrees to either side |
+| `boss` | 2 | 1 | damage to bosses |
+| `menu` | 1 | 0 | the item menu starts on an action that can be used, and wraps around (one press up from the top is Drop) |
+| `map` | 1 | 0 | Select opens the map even when its item is not carried |
 
 ## How it links
 

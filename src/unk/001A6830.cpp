@@ -14,6 +14,9 @@
 #include "unk/S2dMan.h"
 #include "snd/sndman.h"
 #include "msg/msgman.h"
+#ifdef ROR_ENHANCE
+#include "enhance.h"
+#endif
 
 extern "C" const char *func_001832E8(unsigned int);
 extern "C" void func_001ABA98(MnuOpt *);
@@ -6018,11 +6021,44 @@ extern "C" int func_001B4488(MnuItem *arg0, const BedPad *arg1)
                     func_0018F1F4(&arg0->m_rpk[0], 0x20, 1, 0xA, 0, -1, D_002999B0, D_002999C0);
                 }
                 func_0018F1F4(&arg0->m_rpk[0], 0x1F, 1, 0xA, 0, -1, D_002999B0, D_00299990);
+#ifdef ROR_ENHANCE
+                if (g_enhance.menu != 0.0f) {
+                    // the first action that can be chosen, by the tests above
+                    int slot = arg0->m_cursor[item];
+                    int idle = arg0->m_unk2470 == 0;
+                    if (idle && arg0->m_canDog == 1 && D_007A3210 != 7 && arg0->m_equipIdx != slot
+                        && func_001B070C((MnuItemView *)arg0, slot, 0x10000) == 1) {
+                        arg0->m_cursor[menu] = 2;
+                    } else if (idle && arg0->m_equipIdx != slot && func_001B070C((MnuItemView *)arg0, slot, 0x4000) == 1
+                               && itemDogReady(arg0, slot) == 1) {
+                        arg0->m_cursor[menu] = 1;
+                    } else if (idle && arg0->m_canOpt2 == 1 && func_001B070C((MnuItemView *)arg0, slot, 8) == 1) {
+                        arg0->m_cursor[menu] = 0;
+                    } else {
+                        arg0->m_cursor[menu] = 3;
+                    }
+                }
+#endif
             }
             dirty |= 1;
         }
         break;
     case 6:
+#ifdef ROR_ENHANCE
+        if (g_enhance.menu != 0.0f) {
+            // up from the first goes to the last, down from the last to the first
+            int to = -1;
+            if ((arg1->m_dpadRepeat & 0x10) && arg0->m_cursor[menu] == 0) to = 4;
+            if ((arg1->m_dpadRepeat & 0x40) && arg0->m_cursor[menu] == 4) to = 0;
+            if (to >= 0) {
+                func_0018C4D8(&arg0->m_rpk[0], arg0->m_optSpr[arg0->m_cursor[menu]], 0);
+                arg0->m_cursor[menu] = to;
+                dirty |= 1;
+                func_0017F8FC(&D_007B2580, 1);
+                break;
+            }
+        }
+#endif
         if (arg1->m_dpadRepeat & 0x10) {
             if (arg0->m_cursor[menu] > 0) {
                 func_0018C4D8(&arg0->m_rpk[0], arg0->m_optSpr[arg0->m_cursor[menu]], 0);

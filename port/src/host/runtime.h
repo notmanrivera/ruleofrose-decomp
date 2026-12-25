@@ -5,6 +5,7 @@
 #include <stdarg.h>
 #include <stddef.h>
 #include <stdint.h>
+#include <stdio.h>
 #include <string>
 #include <utility>
 #include <vector>
@@ -82,6 +83,12 @@ void guest_member_pointers_install();         // the ELF's pointers to member fu
 bool guest_code_install();                    // jumps from PS2 code addresses to the PC functions
 void ee_init();                               // the bridge for i3d functions still in asm (ee.cpp), before guest_code_install
 const char *guest_symbol(uint32_t addr, uint32_t *offset);  // function containing addr
+
+// The optional changes to the game (enhance.h, enhance.cpp).
+bool enhance_list(const std::string &list, std::string &err);    // --improve
+bool enhance_file(const std::string &path, std::string &err);    // --settings
+void enhance_report();
+void enhance_help(FILE *f);
 
 // Files: cdrom0:\X;1 and host0: paths, served from --iso or --disc.
 bool vfs_init(std::string &err);

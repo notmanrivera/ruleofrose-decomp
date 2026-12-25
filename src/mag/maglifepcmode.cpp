@@ -4,6 +4,9 @@
 #include "mag/magsystem.h"
 #include "dog/dogactor.h"
 #include "utl/utlgame.h"
+#ifdef ROR_ENHANCE
+#include "enhance.h"
+#endif
 float vecYaw(const float *);
 float vecDistYaw(const float *, float *, const float *);
 static inline void normAngle(float *a)
@@ -597,6 +600,9 @@ extern "C" void live__22MagLifePCModeAttackingR9MagLifePC(MagLifePCModeAttacking
     float rad[8];
     for (int i = 0; i < 8; i++) {
         rad[i] = func_0012BC98(arg1, &pos[i], arg0->m_unk0C, i);
+#ifdef ROR_ENHANCE
+        rad[i] *= g_enhance.reach;
+#endif
     }
     UtlEnemyList eib;
     int num = func_00103A90(&eib, 0);
@@ -639,6 +645,18 @@ extern "C" int pad__22MagLifePCModeAttackingR9MagLifePCRC6BedPad(MagLifePCModeAt
             }
         }
     }
+#ifdef ROR_ENHANCE
+    if (g_enhance.cancel != 0.0f && !((arg2->m_press >> BEDPAD_BIT_R1) & 1) && (short)(arg0->m_unk0C >> 16) != 1) {
+        float minT;
+        float maxT;
+        func_0012C014(arg1, &minT, &maxT);
+        if (arg1->m_actor->func_0010DA4C() < minT) {
+            arg0->m_next = 0;
+            arg0->m_unk04 = 0;
+            func_0011C1E8(arg1, 5, 2, 0);
+        }
+    }
+#endif
     return 1;
 }
 

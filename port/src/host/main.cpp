@@ -49,6 +49,8 @@ static const char kUsage[] =
     "  --iso PATH          your disc image (ISO 9660), served as cdrom0:\n"
     "  --disc DIR          or a directory with the disc's files\n"
     "  --card DIR          the memory card in slot 1 (default: ./ror-card)\n"
+    "  --improve LIST      optional changes, off by default: all, or name[=value],...\n"
+    "  --settings FILE     the same from a file, one name=value a line\n"
     "  --frames N          exit after N vsyncs\n"
     "  --timeout SECONDS   exit if no vsync comes for this long, saying where the game is\n"
     "  --headless          SDL's dummy video driver, no OpenGL (CI)\n"
@@ -175,6 +177,10 @@ static void parse_args(int argc, char **argv)
             g_opt.gs_trace = value("--gs-trace");
         } else if (a == "--wav") {
             g_opt.wav = value("--wav");
+        } else if (a == "--improve") {
+            enhance_list(value("--improve"), g_arg_error);
+        } else if (a == "--settings") {
+            enhance_file(value("--settings"), g_arg_error);
         } else if (a == "--fast") {
             g_opt.fast = true;
         } else if (a == "--press") {
@@ -232,6 +238,7 @@ static char **g_game_argv;
 
 static void run_game()
 {
+    enhance_report();
     log("running the game's global constructors");
     func_002159F0();
     func_002155D4();
@@ -275,6 +282,8 @@ int main(int argc, char **argv)
     (void)argv;
     if (g_help) {
         fputs(kUsage, stdout);
+        fputs("improvements:\n", stdout);
+        enhance_help(stdout);
         return 0;
     }
     if (!g_arg_error.empty()) {

@@ -88,11 +88,12 @@ file(GLOB_RECURSE ROR_GAME_SOURCES CONFIGURE_DEPENDS ${ROR_ROOT}/src/*.cpp)
 # library and port/src/sdk stand in for it. host_check.py skips it too.
 list(FILTER ROR_GAME_SOURCES EXCLUDE REGEX "/src/sdk/")
 # What the PS2 compiler generated and src/ leaves to the ELF.
-list(APPEND ROR_GAME_SOURCES ${CMAKE_CURRENT_SOURCE_DIR}/src/game/linkonce.cpp)
+list(APPEND ROR_GAME_SOURCES ${CMAKE_CURRENT_SOURCE_DIR}/src/game/linkonce.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/game/enhance.cpp)
 list(LENGTH ROR_GAME_SOURCES ROR_GAME_COUNT)
 add_library(ror_game OBJECT ${ROR_GAME_SOURCES})
-target_include_directories(ror_game PRIVATE ${ROR_ROOT}/src ${ROR_ROOT}/include)
-target_compile_definitions(ror_game PRIVATE TARGET_PC NON_MATCHING AVOID_UB)
+target_include_directories(ror_game PRIVATE ${ROR_ROOT}/src ${ROR_ROOT}/include ${CMAKE_CURRENT_SOURCE_DIR}/src)
+target_compile_definitions(ror_game PRIVATE TARGET_PC NON_MATCHING AVOID_UB ROR_ENHANCE)
 # Aligned functions: a pointer to member with bit 0 set is a virtual one on x86,
 # and the game takes such pointers to functions its sources define as extern "C".
 target_compile_options(ror_game PRIVATE
@@ -123,6 +124,7 @@ set_source_files_properties(${ROR_ROOT}/src/unk/002043DC.cpp PROPERTIES
 add_library(ror_runtime OBJECT
     src/host/crash.cpp
     src/host/ee.cpp
+    src/host/enhance.cpp
     src/host/gif.cpp
     src/host/gs.cpp
     src/host/stage.cpp
@@ -149,7 +151,7 @@ add_library(ror_runtime OBJECT
     src/sdk/rxfile.cpp
     src/sdk/sif.cpp)
 target_compile_features(ror_runtime PRIVATE cxx_std_17)
-target_include_directories(ror_runtime PRIVATE ${ROR_ROOT}/include)
+target_include_directories(ror_runtime PRIVATE ${ROR_ROOT}/include ${CMAKE_CURRENT_SOURCE_DIR}/src)
 target_compile_definitions(ror_runtime PRIVATE TARGET_PC)
 target_compile_options(ror_runtime PRIVATE -Wall -Wextra -Wno-unused-parameter ${ROR_NO_PIE})
 if(WIN32)

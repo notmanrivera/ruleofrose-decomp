@@ -37,6 +37,9 @@
 #include "unk/001D3B44.h"
 #include "unk/DisplayMessage.h"
 #include "unk/EventTestTask.h"
+#ifdef ROR_ENHANCE
+#include "enhance.h"
+#endif
 struct SndMan;
 extern "C" void func_00135B78(MagScene *);
 extern "C" void func_001E1FA4(GamSndMan *);
@@ -3268,6 +3271,11 @@ extern "C" int func_001C97F0(GamMan *arg0)
             return 1;
         }
     }
+#ifdef ROR_ENHANCE
+    if (g_enhance.map != 0.0f) {
+        return (*reinterpret_cast<unsigned long long *>(&arg0->m_sysFlg) & 0x80000000004ULL) == 4;
+    }
+#endif
     return 0;
 }
 

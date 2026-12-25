@@ -6,6 +6,9 @@
 
 #include "utl/utlenemy.h"
 #include "utl/utlbtl.h"
+#ifdef ROR_ENHANCE
+#include "enhance.h"
+#endif
 
 struct PairF {
     float a;
@@ -510,6 +513,9 @@ extern "C" int func_0012C31C(MagLifePC *arg0, unsigned int theCombo)
             hit.m_origin_pos = &pos.m_x;
             DogVector dir = arg0->m_target_position;
             subVec(dir, pos);
+#ifdef ROR_ENHANCE
+            if (g_enhance.aim == 0.0f)
+#endif
             vecTurnY(&dir.m_x, (float)func_0010426C(-100000, 100000, 4) * DOG_PI / 180.0f / 10000.0f);
             hit.m_dir = &dir.m_x;
             hit.m_angle = 800.0f;

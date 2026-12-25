@@ -1,0 +1,34 @@
+// The port's optional changes to how the game plays. All are off (the game as
+// it was) unless asked for with --improve or --settings; port/README.md lists
+// them. The hooks in src/ are under `#ifdef ROR_ENHANCE`, which only the port
+// defines, so the matching build never sees them.
+#ifndef ROR_ENHANCE_H
+#define ROR_ENHANCE_H
+
+struct RorEnhance {
+    float getup;        // speed of the rest of a fall, 1 = the game's
+    float mercy;        // vsyncs without damage once she is up again
+    float swing;        // speed of a blow, 1 = the game's
+    float reach;        // size of the weapon's hit spheres, 1 = the game's
+    float cancel;       // 1: letting go of R1 before the blow lands stops it
+    float aim;          // 1: the revolver shoots where she aims
+    float boss;         // damage to bosses, 1 = the game's
+    float menu;         // 1: the item menu starts on a usable action and wraps
+    float map;          // 1: Select opens the map without carrying it
+};
+
+#ifdef __cplusplus
+extern "C" {
+#endif
+extern RorEnhance g_enhance;
+
+// port/src/game/enhance.cpp
+class MagLifePC;
+void ror_enhance_pc_live(MagLifePC *pc);        // once per frame, after her mode ran
+int ror_enhance_mercy();                        // true: she cannot be hurt now
+int ror_enhance_damage(int target, int damage); // what she deals to `target`
+#ifdef __cplusplus
+}
+#endif
+
+#endif

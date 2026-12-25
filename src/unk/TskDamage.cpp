@@ -14,6 +14,9 @@
 #include "unk/0020ED9C.h"
 #include "unk/EffMan.h"
 #include "mag/magscenewin.h"
+#ifdef ROR_ENHANCE
+#include "enhance.h"
+#endif
 extern "C" void func_001FAE14(unsigned int, int);
 extern "C" void func_001FB084(unsigned int, int);
 
@@ -622,6 +625,9 @@ extern "C" void func_001FB084(unsigned int theAttacker, int theHit)
     TskVec4 to;
     ACHRstat *pc = D_007812C0.getPCPtr();
     if (D_006E9840.func_00118FEC() == 9) return;
+#ifdef ROR_ENHANCE
+    if (ror_enhance_mercy()) return;
+#endif
     int damage = func_001FB624(theAttacker, pc->getOID(), theHit);
     func_001CB460(&D_007812C0, 0x1B, &hp);
     DogActor *actor = &D_006E9840.getScene()->m_actor[func_001CBE38(&D_007812C0, theAttacker)];
@@ -875,6 +881,9 @@ calculate:
     int damage = static_cast<int>(values.power * factor / 100.0f * values.multiplier);
     damage += values.bonus;
     damage -= static_cast<int>(defense);
+#ifdef ROR_ENHANCE
+    if (kind == 0) damage = ror_enhance_damage(target, damage);
+#endif
     return damage < 0 ? 0 : damage;
 }
 

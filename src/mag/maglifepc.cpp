@@ -4,6 +4,9 @@
 #include "mag/maglifepc.h"
 #include "mag/magsystem.h"
 #include "dog/dogcamera.h"
+#ifdef ROR_ENHANCE
+#include "enhance.h"
+#endif
 
 static inline void incHold(MagLifePCModeHold *m)
 {
@@ -222,6 +225,9 @@ extern "C" void live__9MagLifePC(MagLifePC *self)
                 func_0011C1E8(self, self->m_no, 0, 0);
             }
         }
+#ifdef ROR_ENHANCE
+        ror_enhance_pc_live(self);
+#endif
         self->m_frames++;
         if (func_0011E0AC(self) == 0) {
             func_00120668(self);
