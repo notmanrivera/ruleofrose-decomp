@@ -13722,7 +13722,149 @@ INCLUDE_ASM("asm/nonmatchings/mw/i3d", func_002337E0);
 
 INCLUDE_ASM("asm/nonmatchings/mw/i3d", func_00233C10);
 
-INCLUDE_ASM("asm/nonmatchings/mw/i3d", func_00234050);
+float func_00234050(const I3dVector theOrigin0, const I3dVector theDir0,
+                    const I3dVector theOrigin1, const I3dVector theDir1,
+                    float *theParam0, float *theParam1)
+{
+    I3dVector r ALIGNED(16);
+    float a;
+    float b;
+    float e;
+    float c;
+    float f;
+    float det;
+    float s;
+    float t;
+    float distSq;
+    float tmp;
+
+    func_00236A50(r, theOrigin1, theOrigin0);
+    a = func_00236B10(theDir0, theDir0);
+    b = func_00236B10(theDir0, theDir1);
+    e = func_00236B10(theDir1, theDir1);
+    c = func_00236B10(r, theDir0);
+    f = func_00236B10(r, r);
+    det = __builtin_fabsf(a * e - b * b);
+
+    if (det >= 0.0001f) {
+        float d = -func_00236B10(r, theDir1);
+
+        s = e * c + b * d;
+        t = b * c + a * d;
+
+        if (s >= 0.0f) {
+            if (t >= 0.0f) {
+                if (t <= det) {
+                    float invDet = 1.0f / det;
+
+                    s *= invDet;
+                    t *= invDet;
+                    distSq = s * (a * s - b * t - 2.0f * c) +
+                             t * (e * t - b * s - 2.0f * d) + f;
+                } else {
+                    t = 1.0f;
+                    if (b <= -c) {
+                        s = 0.0f;
+                        distSq = (e - 2.0f * d) + f;
+                    } else {
+                        tmp = c + b;
+                        s = tmp / a;
+                        distSq = ((e - tmp * s) - 2.0f * d) + f;
+                    }
+                }
+            } else {
+                t = 0.0f;
+                if (c <= 0.0f) {
+                    s = 0.0f;
+                    distSq = f;
+                } else {
+                    s = c / a;
+                    distSq = f - c * s;
+                }
+            }
+        } else {
+            if (t <= 0.0f) {
+                if (c >= 0.0f) {
+                    t = 0.0f;
+                    s = c / a;
+                    distSq = f - c * s;
+                } else {
+                    s = 0.0f;
+                    if (d <= 0.0f) {
+                        t = 0.0f;
+                        distSq = f;
+                    } else if (e <= d) {
+                        t = 1.0f;
+                        distSq = (e - 2.0f * d) + f;
+                    } else {
+                        t = d / e;
+                        distSq = f - d * t;
+                    }
+                }
+            } else if (t <= det) {
+                s = 0.0f;
+                if (d <= 0.0f) {
+                    t = 0.0f;
+                    distSq = f;
+                } else if (e <= d) {
+                    t = 1.0f;
+                    distSq = (e - 2.0f * d) + f;
+                } else {
+                    t = d / e;
+                    distSq = f - d * t;
+                }
+            } else {
+                tmp = b + c;
+                if (tmp > 0.0f) {
+                    s = tmp / a;
+                    t = 1.0f;
+                    distSq = ((e - tmp * s) - 2.0f * d) + f;
+                } else {
+                    s = 0.0f;
+                    if (d <= 0.0f) {
+                        t = 0.0f;
+                        distSq = f;
+                    } else if (e <= d) {
+                        t = 1.0f;
+                        distSq = (e - 2.0f * d) + f;
+                    } else {
+                        t = d / e;
+                        distSq = f - d * t;
+                    }
+                }
+            }
+        }
+    } else if (b < 0.0f) {
+        t = 0.0f;
+        if (c <= 0.0f) {
+            s = 0.0f;
+            distSq = f;
+        } else {
+            s = c / a;
+            distSq = f - c * s;
+        }
+    } else {
+        float d = -func_00236B10(r, theDir1);
+
+        tmp = b + c;
+        t = 1.0f;
+        if (tmp <= 0.0f) {
+            s = 0.0f;
+            distSq = (e - 2.0f * d) + f;
+        } else {
+            s = tmp / a;
+            distSq = ((e - tmp * s) - 2.0f * d) + f;
+        }
+    }
+
+    if (theParam0 != 0) {
+        *theParam0 = s;
+    }
+    if (theParam1 != 0) {
+        *theParam1 = t;
+    }
+    return __builtin_fabsf(distSq);
+}
 
 INCLUDE_ASM("asm/nonmatchings/mw/i3d", func_00234390);
 
