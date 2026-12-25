@@ -29,3 +29,12 @@ improvements; each would be an option that can be switched off.
 | Inventory | 12 places, and the notes of each quest take some of them for the whole chapter; "Inventory full" at a quest item forces a drop. |
 | Weapons | Put away at the start of every chapter without a word. |
 | Areas | Long walks through the same corridors, with a door's loading each time. |
+- **The revolver looks random.** Read from `maglifepcbtl.cpp` and
+  `TskDamage.cpp`: each shot turns up to 10 degrees to either side at
+  random, whatever the aim. Everyone on the line within 800 units is
+  taken nearest first; the first is always hit, and
+  `multiplier[enemy class] * (800 - distance) / 800` is the chance that
+  the bullet goes on to the next one (it is not a chance to hit).
+  Multipliers, classes 0-11: 0.3 0.7 0.5 0.2 0.5 0.7 1 1 1 1 1 0.5.
+  Damage: power * factor[attack] / 100 * weapon multiplier + weapon
+  bonus - defence, the defence taken at 90-110 % at random.
