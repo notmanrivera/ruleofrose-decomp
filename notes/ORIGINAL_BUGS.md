@@ -29,6 +29,10 @@ improvements; each would be an option that can be switched off.
 | Inventory | 12 places, and the notes of each quest take some of them for the whole chapter; "Inventory full" at a quest item forces a drop. |
 | Weapons | Put away at the start of every chapter without a word. |
 | Areas | Long walks through the same corridors, with a door's loading each time. |
+| Rooms | Going out and in again puts every foe back, the dead ones too, at full life and at their first places. |
+| Sector 12 and Passenger Hallway 2 (blackout) | Three pigs of 1800 life in corridors 110-135 units wide; there is no room to pass, and nothing tells which doors are locked from the other side. |
+| Central Stairways (three fights) | The way out is fenced off with 3, 4 and 5 foes inside; one hugs her legs while the others strike (up to 290 a blow), and the fight starts with her already held. |
+
 - **The revolver looks random.** Read from `maglifepcbtl.cpp` and
   `TskDamage.cpp`: each shot turns up to 10 degrees to either side at
   random, whatever the aim. Everyone on the line within 800 units is
@@ -37,4 +41,5 @@ improvements; each would be an option that can be switched off.
   the bullet goes on to the next one (it is not a chance to hit).
   Multipliers, classes 0-11: 0.3 0.7 0.5 0.2 0.5 0.7 1 1 1 1 1 0.5.
   Damage: power * factor[attack] / 100 * weapon multiplier + weapon
-  bonus - defence, the defence taken at 90-110 % at random.
+  bonus - defence, the defence taken at 90-110 % at random. Measured on a
+  pig: 412 from 430 units, 416 from 220, so distance does not change it.
