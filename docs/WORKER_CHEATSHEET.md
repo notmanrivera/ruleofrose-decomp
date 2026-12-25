@@ -105,12 +105,12 @@ not), `align` (the function matches, only the `.rodata` alignment differs),
 Never push. Never commit `asm/`, `build/`, `disc/` or `.s` files.
 
 <!-- techniques:begin (tools/techniques.py --refresh-docs) -->
-### Last 14 days, all files (215 matches; regenerated nightly):
-- inline helper (50): e.g. "the closing setText call written in both arms (cross-jump merges it); indices passed to inlines"
-- loop shape (38): e.g. "a plain for loop with break after the store; return there loses the rotated first load."
+### Last 14 days, all files (222 matches; regenerated nightly):
+- inline helper (51): e.g. "the closing setText call written in both arms (cross-jump merges it); indices passed to inlines"
+- loop shape (40): e.g. "a plain for loop with break after the store; return there loses the rotated first load."
 - statement order (24): e.g. "statement-order hill climbing (build/try/climb.py) on an order-only draft"
-- switch shape (20): e.g. "the two-slope case adds in two steps (y = ...; y += ...;)."
+- switch shape (22): e.g. "use switch(theMode) and separate loop pointer locals so end stays in s0 and the final scan pointer uses a0"
 - register hint (17): e.g. "without its two PS2_REG pins the draft matches as it was."
 - locals / temps (16): e.g. "two separate hasDamageFlag() calls joined by && and ||, not flag copies in locals."
-Still blocking: sched 93, regs 47, size 25, bnel 18.
+Still blocking: sched 109, regs 57, size 27, bnel 19.
 <!-- techniques:end -->
