@@ -4592,7 +4592,137 @@ void func_00222AA0(I3rItem *theItem, I3dPacketState *thePacket, unsigned int the
 INCLUDE_ASM("asm/nonmatchings/mw/i3d", func_00222AA0);
 #endif
 
+// NON_MATCHING: 139/154 differ, 9 relocs differ, 62 edits
+#ifdef NON_MATCHING
+extern float func_00226C18(const I3dViewState *theViewState, const I3dVector thePosition);
+void func_00222CE0(I3rItem *theItem, I3dPacketState *thePacket, unsigned int theSize,
+                   int theAddress, const unsigned int *theAddresses,
+                   const signed char *theIndices, unsigned int theCount,
+                   I3dRenderStage *theStage, I3dRenderItemContext *theContext)
+{
+    I3dMatrix localMatrix ALIGNED(16);
+    I3rItemEntry *entry;
+    const I3rItemEntry *end;
+    const I3dVector *ctxVec;
+    const I3dVector *ctxMat;
+    unsigned long long contextTag;
+    register unsigned long long addressTag PS2_REG("$17");
+    register I3dViewState *view PS2_REG("$23");
+    const unsigned long long zero = 0;
+    int vis;
+
+    addressTag = (unsigned long long)theAddress << 32;
+    entry = func_0022A7D0(theItem);
+    ctxMat = (const I3dVector *)&theContext->m_unk40;
+    end = func_0022A7E0(theItem);
+    ctxVec = (const I3dVector *)&theContext->m_unk80;
+    contextTag = addressTag | 0x50000000ULL;
+    view = theStage->m_unk834;
+
+    do {
+        func_00236D30(localMatrix, (I3dVector *)ctxMat, (I3dVector *)entry->m_itemData[3].m_bounds->m_unk00);
+        vis = func_002268B0(view, localMatrix);
+        if (vis != 0) {
+            goto emit;
+        }
+    next:
+        ;
+    } while (++entry != end);
+    return;
+
+emit:
+    {
+        union {
+            float value;
+            int bits;
+        } key;
+        register int bits PS2_REG("$15");
+        register unsigned int sortKey PS2_REG("$5");
+        register unsigned int mask PS2_REG("$14");
+        unsigned int visFlag;
+        unsigned long long *packet;
+        const I3rRenderItemLink *link;
+        unsigned long long linkTag;
+        unsigned char mode;
+        unsigned int *words;
+        const unsigned int *indexedAddresses;
+        unsigned int i;
+
+        key.value = func_00226C18(view, localMatrix[3]);
+        bits = key.bits;
+        sortKey = bits;
+        mask = (bits >> 31) | 0x80000000U;
+        visFlag = (vis == 2);
+        visFlag <<= 15;
+        packet = func_00223B88(thePacket, sortKey ^ mask, 0, theSize);
+        packet[0] = contextTag;
+        packet[1] = zero;
+        packet += 2;
+        link = entry->m_renderLink;
+        linkTag = ((unsigned long long)link->m_unk04 << 32) | 0x50000000ULL;
+        packet[1] = zero;
+        packet[0] = linkTag;
+        mode = link->m_unk09;
+        packet += 2;
+        words = (unsigned int *)func_0021B490(packet, 4, 0x10, 0, 0x01000101, 0x6C038000);
+        words[0] = 0x190;
+        words[1] = 0x3F4;
+        words[2] = 0x3F2;
+        func_00236980((float *)&words[4], *ctxVec);
+        {
+            register unsigned int gifTag PS2_REG("$14") = 0x60028003;
+            register unsigned int mscCall PS2_REG("$13") = 0x14000001;
+
+            words[9] = visFlag;
+            words[11] = mode;
+            words[8] = 0;
+            words[12] = gifTag;
+            words[15] = mscCall;
+            words[13] = 0x15;
+        }
+        words[10] = 0;
+        words[14] = 0;
+        packet = (unsigned long long *)(words + 16);
+        i = 0;
+        indexedAddresses = (const unsigned int *)(__SIZE_TYPE__)link->m_unk00;
+        if (theCount != 0) {
+            const unsigned int *addr = theAddresses;
+
+            do {
+                int index = theIndices[i];
+
+                ++i;
+                if (index != -1) {
+                    register unsigned long long tag PS2_REG("$15") = *addr;
+                    register const unsigned int *indexedAddress PS2_REG("$14") =
+                        (const unsigned int *)((__SIZE_TYPE__)index * sizeof(*indexedAddresses) +
+                                              (__SIZE_TYPE__)indexedAddresses);
+                    unsigned long long dmaTag;
+
+                    tag <<= 32;
+                    __builtin_memcpy(&packet[1], &zero, sizeof(zero));
+                    tag |= 0x50000000ULL;
+                    dmaTag = tag;
+                    __builtin_memcpy(&packet[0], &dmaTag, sizeof(dmaTag));
+                    packet += 2;
+                    tag = *indexedAddress;
+                    tag <<= 32;
+                    __builtin_memcpy(&packet[1], &zero, sizeof(zero));
+                    tag |= 0x50000000ULL;
+                    dmaTag = tag;
+                    __builtin_memcpy(&packet[0], &dmaTag, sizeof(dmaTag));
+                    packet += 2;
+                }
+                ++addr;
+            } while (i < theCount);
+        }
+        func_00223BE0(thePacket, packet);
+        goto next;
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/mw/i3d", func_00222CE0);
+#endif
 
 unsigned long long *func_00222F50(unsigned long long *thePacket, const I3dRenderStage *theStage)
 {
