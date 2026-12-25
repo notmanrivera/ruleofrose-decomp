@@ -205,6 +205,8 @@ static void parse_args(int argc, char **argv)
             g_arg_error = "unknown option " + a;
         }
     }
+    if (!g_opt.headless)
+        settings_default(g_arg_error);
     if (!g_opt.iso.empty() && !g_opt.disc.empty())
         g_arg_error = "--iso and --disc are exclusive";
 }

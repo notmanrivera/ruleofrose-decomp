@@ -11,6 +11,8 @@
 #include <vector>
 
 union SDL_Event;
+struct SDL_Renderer;
+struct RorEnhance;
 
 namespace ror {
 
@@ -88,12 +90,37 @@ const char *guest_symbol(uint32_t addr, uint32_t *offset);  // function containi
 
 // The optional changes to the game (enhance.h, enhance.cpp).
 bool enhance_list(const std::string &list, std::string &err);    // --improve
-bool enhance_file(const std::string &path, std::string &err);    // --settings
+bool enhance_file(const std::string &path, std::string &err);    // --settings, and where settings_save writes
+bool enhance_set(const std::string &item, std::string &err);     // NAME[=VALUE], all, none, difficulty=LEVEL
+bool enhance_is_level(const char *name);
+void settings_default(std::string &err);     // ./ror-settings.txt if there is one and no --settings
+void settings_keys();                        // the key.ACTION lines of the file again
+void settings_save();
+struct EnhanceEntry {
+    const char *name;
+    float RorEnhance::*value;
+    float off, on, min, max;    // on: what the bare name and "all" set
+    float step;                 // of the options screen; 0: on or off
+    const char *label;          // there; null: no row
+    const char *text;
+};
+extern const EnhanceEntry kEnhance[];
+extern const int kEnhanceCount;
+// The options screen (options.cpp).
+enum { OPT_NONE, OPT_UP, OPT_DOWN, OPT_LEFT, OPT_RIGHT, OPT_CONFIRM, OPT_CANCEL };
+bool options_open();
+void options_show();
+void options_close();
+void options_press(int key);
+void options_draw(SDL_Renderer *r, int w, int h);
 void enhance_report();
 // The keyboard and the mouse (input.cpp).
 bool keys_profile(const std::string &name, std::string &err);   // --keys, keys=NAME
 bool keys_set(const std::string &action, const std::string &keys, std::string &err);    // key.ACTION=KEY,KEY
 void keys_help(FILE *f);
+const char *keys_now();
+const char *prompts_now();
+bool input_playing();            // she can be moved
 bool prompts_set(const std::string &name, std::string &err);    // --prompts, prompts=NAME
 void input_event(const SDL_Event &e);
 uint16_t input_read(uint8_t sticks[4]);

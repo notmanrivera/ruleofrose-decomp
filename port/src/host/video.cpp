@@ -98,7 +98,7 @@ static bool shown(GsPicture &p)
     return pmode & 3;
 }
 
-static void present(const GsPicture &p)
+static void present(const GsPicture &p, bool options = false)
 {
     if (!g_renderer)
         return;
@@ -121,6 +121,11 @@ static void present(const GsPicture &p)
             const SDL_FRect r = {((float)ow - 4.0f * s) / 2.0f, ((float)oh - 3.0f * s) / 2.0f, 4.0f * s, 3.0f * s};
             SDL_RenderTexture(g_renderer, g_texture, nullptr, &r);
         }
+    }
+    if (options) {
+        int ow = 0, oh = 0;
+        SDL_GetCurrentRenderOutputSize(g_renderer, &ow, &oh);
+        options_draw(g_renderer, ow, oh);
     }
     SDL_RenderPresent(g_renderer);
 }
@@ -236,6 +241,67 @@ static void wait_for_more()
         keep_back();
 }
 
+// The options screen's keys, whatever the game's are.
+static int options_key(const SDL_Event &e)
+{
+    if (e.type == SDL_EVENT_KEY_DOWN) {
+        switch (e.key.scancode) {
+        case SDL_SCANCODE_UP: case SDL_SCANCODE_W: return OPT_UP;
+        case SDL_SCANCODE_DOWN: case SDL_SCANCODE_S: return OPT_DOWN;
+        case SDL_SCANCODE_LEFT: case SDL_SCANCODE_A: return OPT_LEFT;
+        case SDL_SCANCODE_RIGHT: case SDL_SCANCODE_D: return OPT_RIGHT;
+        case SDL_SCANCODE_RETURN: case SDL_SCANCODE_E: case SDL_SCANCODE_SPACE: return e.key.repeat ? OPT_NONE : OPT_CONFIRM;
+        case SDL_SCANCODE_ESCAPE: case SDL_SCANCODE_F1: return e.key.repeat ? OPT_NONE : OPT_CANCEL;
+        default: return OPT_NONE;
+        }
+    }
+    if (e.type == SDL_EVENT_GAMEPAD_BUTTON_DOWN) {
+        switch (e.gbutton.button) {
+        case SDL_GAMEPAD_BUTTON_DPAD_UP: return OPT_UP;
+        case SDL_GAMEPAD_BUTTON_DPAD_DOWN: return OPT_DOWN;
+        case SDL_GAMEPAD_BUTTON_DPAD_LEFT: return OPT_LEFT;
+        case SDL_GAMEPAD_BUTTON_DPAD_RIGHT: return OPT_RIGHT;
+        case SDL_GAMEPAD_BUTTON_SOUTH: return OPT_CONFIRM;
+        case SDL_GAMEPAD_BUTTON_EAST: case SDL_GAMEPAD_BUTTON_START: return OPT_CANCEL;
+        default: return OPT_NONE;
+        }
+    }
+    return OPT_NONE;
+}
+
+static bool opens_options(const SDL_Event &e)
+{
+    if (e.type == SDL_EVENT_KEY_DOWN && !e.key.repeat)
+        return e.key.scancode == SDL_SCANCODE_F1 || (e.key.scancode == SDL_SCANCODE_ESCAPE && input_playing());
+    if (e.type != SDL_EVENT_GAMEPAD_BUTTON_DOWN || !g_pad)
+        return false;
+    return (e.gbutton.button == SDL_GAMEPAD_BUTTON_LEFT_STICK || e.gbutton.button == SDL_GAMEPAD_BUTTON_RIGHT_STICK)
+        && SDL_GetGamepadButton(g_pad, SDL_GAMEPAD_BUTTON_LEFT_STICK)
+        && SDL_GetGamepadButton(g_pad, SDL_GAMEPAD_BUTTON_RIGHT_STICK);
+}
+
+// The game stands still meanwhile, inside this vsync.
+static void run_options()
+{
+    SDL_Event e;
+    e.type = SDL_EVENT_WINDOW_FOCUS_LOST;       // lets go of every key: the game will not see it happen
+    input_event(e);
+    options_show();
+    g_paused = true;
+    const GsPicture &p = g_pictures[g_showing ^ 1];     // the one on the screen
+    while (options_open()) {
+        while (options_open() && SDL_PollEvent(&e)) {
+            if (e.type == SDL_EVENT_QUIT)
+                finish(EXIT_FRAMES, "window closed");
+            if (const int key = options_key(e))
+                options_press(key);
+        }
+        present(p, true);
+        SDL_Delay(16);
+    }
+    g_paused = false;
+}
+
 bool g_hurry;
 enum { HURRY_SHOWS = 24 };      // of so many vsyncs one is shown
 
@@ -272,7 +338,10 @@ void video_frame(const char *who)
             }
             break;
         default:
-            input_event(e);
+            if (g_renderer && opens_options(e))
+                run_options();
+            else
+                input_event(e);
             break;
         }
     }

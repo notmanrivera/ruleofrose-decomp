@@ -63,7 +63,7 @@ long g_screen_end;
 bool g_hurrying;                // its key is down
 bool g_dodging;                 // its key is down
 long g_dodge_end;
-bool g_bound;
+bool g_bound, g_classic;
 enum { AUTO, KEYS, PAD } g_prompts;
 enum { NOTHING, KEYBOARD, GAMEPAD } g_last;     // what was used last
 char g_label[16][8];
@@ -190,6 +190,7 @@ bool keys_profile(const std::string &name, std::string &err)
     }
     memset(g_bind, 0, sizeof g_bind);
     g_bound = true;
+    g_classic = name == "classic";
     for (size_t i = 0; i < SDL_arraysize(kActions); i++)
         if (!bind((int)i, name == "modern" ? kActions[i].modern : kActions[i].classic, err))
             return false;
@@ -218,6 +219,10 @@ bool prompts_set(const std::string &name, std::string &err)
     }
     return true;
 }
+
+const char *keys_now() { return g_classic ? "classic" : "modern"; }
+const char *prompts_now() { return g_prompts == AUTO ? "auto" : g_prompts == KEYS ? "keys" : "pad"; }
+bool input_playing() { return screen() == ROR_SCREEN_PLAY; }
 
 void keys_help(FILE *f)
 {

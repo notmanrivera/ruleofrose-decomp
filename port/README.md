@@ -161,6 +161,11 @@ rorpc ... --improve getup,boss=3,map    # some of them
 rorpc ... --settings ror.txt            # the same, one name=value a line, # for comments
 ```
 
+They can also be changed in the game: Esc while Jennifer can be moved, F1 at any
+time, or both sticks pressed in, opens a screen over the stopped game. It writes
+what it changes to the `--settings` file, or to `ror-settings.txt` in the current
+folder, which the game reads by itself (not with `--headless`).
+
 | Name | on | off | |
 |---|---|---|---|
 | `getup` | 2.5 | 1 | speed of lying there and getting up after a fall (a fall takes 340 vsyncs in the original, 188 with it) |

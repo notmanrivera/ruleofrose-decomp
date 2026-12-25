@@ -6,6 +6,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <vector>
 
 // Constant data: the options are read before the other constructors run.
 extern "C" {
@@ -14,44 +15,50 @@ RorEnhance g_enhance = {1.0f, 0.0f, 1.0f, 1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.
 
 namespace ror {
 
+const EnhanceEntry kEnhance[] = {
+    {"getup", &RorEnhance::getup, 1, 2.5f, 1, 4, 0.5f, "Quick getting up", "speed of getting up after a fall"},
+    {"mercy", &RorEnhance::mercy, 0, 60, 0, 600, 15, "Safe after a fall", "frames (30 a second) without damage after getting up"},
+    {"swing", &RorEnhance::swing, 1, 1.5f, 1, 3, 0.25f, "Faster blows", "speed of a blow"},
+    {"reach", &RorEnhance::reach, 1, 1.5f, 1, 4, 0.25f, "Longer blows", "size of what a blow hits"},
+    {"cancel", &RorEnhance::cancel, 0, 1, 0, 1, 0, "Blows can be stopped", "let go of R1 early to stop a blow"},
+    {"aim", &RorEnhance::aim, 0, 1, 0, 1, 0, "Straight revolver", "the revolver shoots straight"},
+    {"dodge", &RorEnhance::dodge, 0, 1, 0, 1, 0, "Dodge", "a quick step: circle with R1 held, or its key"},
+    {"boss", &RorEnhance::boss, 1, 2, 1, 10, 0.5f, "Shorter boss fights", "damage to bosses"},
+    {"menu", &RorEnhance::menu, 0, 1, 0, 1, 0, "Quicker item menu", "item menu: starts on a usable action, wraps"},
+    {"map", &RorEnhance::map, 0, 1, 0, 1, 0, "Map always at hand", "Select opens the map without carrying it"},
+    {"touch", &RorEnhance::touch, 0, 35, 0, 100, 5, "Doors from farther", "farther reach for doors and things"},
+    {"skip", &RorEnhance::skip, 0, 1, 0, 1, 0, "Fast scenes", "hold R3, or its key, to run scenes and films fast"},
+    {"hurt", &RorEnhance::hurt, 1, 1, 0, 4, 0.25f, nullptr, "damage she takes"},
+    {"strike", &RorEnhance::strike, 1, 1, 0.1f, 10, 0.25f, nullptr, "damage she deals"},
+};
+const int kEnhanceCount = sizeof kEnhance / sizeof *kEnhance;
+
 namespace {
-struct Entry {
-    const char *name;
-    float RorEnhance::*value;
-    float off, on, min, max;        // on: what the bare name and "all" set
-    const char *text;
-};
-const Entry kEntries[] = {
-    {"getup", &RorEnhance::getup, 1, 2.5f, 1, 4, "speed of getting up after a fall"},
-    {"mercy", &RorEnhance::mercy, 0, 60, 0, 600, "frames (30 a second) without damage after getting up"},
-    {"swing", &RorEnhance::swing, 1, 1.5f, 1, 3, "speed of a blow"},
-    {"reach", &RorEnhance::reach, 1, 1.5f, 1, 4, "size of what a blow hits"},
-    {"cancel", &RorEnhance::cancel, 0, 1, 0, 1, "let go of R1 early to stop a blow"},
-    {"aim", &RorEnhance::aim, 0, 1, 0, 1, "the revolver shoots straight"},
-    {"boss", &RorEnhance::boss, 1, 2, 1, 10, "damage to bosses"},
-    {"menu", &RorEnhance::menu, 0, 1, 0, 1, "item menu: starts on a usable action, wraps"},
-    {"map", &RorEnhance::map, 0, 1, 0, 1, "Select opens the map without carrying it"},
-    {"touch", &RorEnhance::touch, 0, 35, 0, 100, "farther reach for doors and things"},
-    {"hurt", &RorEnhance::hurt, 1, 1, 0, 4, "damage she takes"},
-    {"strike", &RorEnhance::strike, 1, 1, 0.1f, 10, "damage she deals"},
-    {"skip", &RorEnhance::skip, 0, 1, 0, 1, "hold R3, or its key, to run scenes and films fast"},
-    {"dodge", &RorEnhance::dodge, 0, 1, 0, 1, "a quick step: circle with R1 held, or its key"},
-};
+const struct Level { const char *name; float hurt, strike, boss; } kLevels[] = {
+    {"story", 0.5f, 1.5f, 2}, {"original", 1, 1, 1}, {"nightmare", 1.75f, 0.75f, 1}};
+char g_settings[512] = "ror-settings.txt";     // no std::string: read before the constructors
+bool g_settings_given;
+}
+
+bool enhance_is_level(const char *name)
+{
+    for (const Level &l : kLevels)
+        if (!strcmp(l.name, name))
+            return g_enhance.hurt == l.hurt && g_enhance.strike == l.strike;
+    return false;
 }
 
 bool enhance_set(const std::string &item, std::string &err)
 {
     const size_t eq = item.find('=');
     const std::string name = item.substr(0, eq);
-    if (name == "all" && eq == std::string::npos) {
-        for (const Entry &e : kEntries)
-            g_enhance.*e.value = e.on;
+    if ((name == "all" || name == "none") && eq == std::string::npos) {
+        for (const EnhanceEntry &e : kEnhance)
+            g_enhance.*e.value = name == "all" ? e.on : e.off;
         return true;
     }
     if (name == "difficulty") {
-        static const struct { const char *name; float hurt, strike, boss; } kLevels[] = {
-            {"story", 0.5f, 1.5f, 2}, {"original", 1, 1, 1}, {"nightmare", 1.75f, 0.75f, 1}};
-        for (const auto &l : kLevels)
+        for (const Level &l : kLevels)
             if (eq != std::string::npos && item.compare(eq + 1, std::string::npos, l.name) == 0) {
                 g_enhance.hurt = l.hurt;
                 g_enhance.strike = l.strike;
@@ -61,7 +68,7 @@ bool enhance_set(const std::string &item, std::string &err)
         err = "difficulty is story, original or nightmare";
         return false;
     }
-    for (const Entry &e : kEntries) {
+    for (const EnhanceEntry &e : kEnhance) {
         if (name != e.name)
             continue;
         float v = e.on;
@@ -108,6 +115,8 @@ bool enhance_file(const std::string &path, std::string &err)
         err = path + ": cannot be read";
         return false;
     }
+    snprintf(g_settings, sizeof g_settings, "%s", path.c_str());
+    g_settings_given = true;
     char line[256];
     bool ok = true;
     for (int no = 1; ok && fgets(line, sizeof line, f); no++) {
@@ -133,10 +142,88 @@ bool enhance_file(const std::string &path, std::string &err)
     return ok;
 }
 
+void settings_default(std::string &err)
+{
+    FILE *f = g_settings_given ? nullptr : fopen(g_settings, "r");
+    if (!f)
+        return;
+    fclose(f);
+    enhance_file(std::string(g_settings), err);
+}
+
+static std::vector<std::string> settings_lines()
+{
+    std::vector<std::string> lines;
+    if (FILE *f = fopen(g_settings, "r")) {
+        char line[256];
+        while (fgets(line, sizeof line, f)) {
+            lines.push_back(line);
+            while (!lines.back().empty() && strchr("\r\n", lines.back().back()))
+                lines.back().pop_back();
+        }
+        fclose(f);
+    }
+    return lines;
+}
+
+static std::string settings_name(const std::string &line)
+{
+    std::string name;
+    for (char c : line) {
+        if (c == '=' || c == '#')
+            break;
+        if (c != ' ' && c != '\t')
+            name += c;
+    }
+    return name;
+}
+
+void settings_keys()
+{
+    std::string err;
+    for (const std::string &line : settings_lines()) {
+        const std::string name = settings_name(line);
+        const size_t eq = line.find('=');
+        if (name.compare(0, 4, "key.") || eq == std::string::npos)
+            continue;
+        std::string to = line.substr(eq + 1, line.find('#', eq) - eq - 1);
+        while (!to.empty() && to.back() == ' ')
+            to.pop_back();
+        keys_set(name.substr(4), to, err);
+    }
+}
+
+// The other lines (comments, keys) stay as they are, after the new ones.
+void settings_save()
+{
+    std::string out;
+    char line[96];
+    for (const EnhanceEntry &e : kEnhance) {
+        snprintf(line, sizeof line, "%s=%g\n", e.name, g_enhance.*e.value);
+        out += line;
+    }
+    out += std::string("keys=") + keys_now() + "\nprompts=" + prompts_now() + "\n";
+    for (const std::string &old : settings_lines()) {
+        const std::string name = settings_name(old);
+        bool ours = name == "keys" || name == "prompts" || name == "all" || name == "none" || name == "difficulty";
+        for (const EnhanceEntry &e : kEnhance)
+            ours |= name == e.name;
+        if (!ours)
+            out += old + "\n";
+    }
+    FILE *f = fopen(g_settings, "w");
+    if (!f || fwrite(out.data(), 1, out.size(), f) != out.size())
+        log("settings: %s cannot be written", g_settings);
+    else
+        log("settings: written to %s", g_settings);
+    if (f)
+        fclose(f);
+}
+
 void enhance_report()
 {
     std::string on;
-    for (const Entry &e : kEntries) {
+    for (const EnhanceEntry &e : kEnhance) {
         if (g_enhance.*e.value == e.off)
             continue;
         char buf[64];
@@ -150,7 +237,7 @@ void enhance_report()
 void enhance_help(FILE *f)
 {
     fprintf(f, "    %-10s story, original or nightmare: sets hurt, strike and boss\n", "difficulty");
-    for (const Entry &e : kEntries)
+    for (const EnhanceEntry &e : kEnhance)
         fprintf(f, "    %-10s %s (on = %g, off = %g)\n", e.name, e.text, e.on, e.off);
 }
 
