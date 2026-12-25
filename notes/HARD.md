@@ -6,7 +6,7 @@ as NON_MATCHING with a `Blocker:` line; still not matched. Closest first: the
 top rows are for a stronger model, a second model family or the permuters.
 VU0/COP0 functions are in `notes/IMPOSSIBLE.md` instead.
 
-85 functions.
+87 functions.
 
 | edits | file | function | blocker | why here |
 |---:|---|---|---|---|
@@ -66,6 +66,7 @@ VU0/COP0 functions are in `notes/IMPOSSIBLE.md` instead.
 | 8 | `mw/i3d` | func_002364F0 | sched: the upper-bound constant load and final range checks use different delay slots | attempt.py: 8 tries |
 | 8 | `mw/i3d` | func_00237240 | size: memcmp call replaces the inline pcpyud comparison | attempt.py: 8 tries |
 | 9 | `mw/i3d` | func_00228650 | regs: / swapped in loops 2 and 3 (9 edits) | attempt.py: 4 tries without gain |
+| 10 | `mw/i3d` | func_00220098 | sched: 3 jal argument-setup pairs swapped around delay slots (10 edits) | attempt.py: 4 tries without gain |
 | 10 | `mw/i3d` | func_00224440 | sched: DMA tag and cursor writes use a different instruction schedule | attempt.py: 4 tries without gain |
 | 10 | `mw/i3d` | func_00236FD0 | sched: The projected X store, Z multiply, and depth conversions still differ by 10 edits.  | attempt.py: 7 tries |
 | 12 | `mw/i3d` | func_00223808 | sched: packet link stores, sort key, and register restores interleave differently | attempt.py: 8 tries |
@@ -83,6 +84,7 @@ VU0/COP0 functions are in `notes/IMPOSSIBLE.md` instead.
 | 19 | `mw/i3d` | func_00230160 | sched: the unit constant loads and channel-mask update differ in placement and register us | attempt.py: 8 tries |
 | 22 | `mw/i3d` | func_00218D40 | other: compiler does not emit plzcw | Blocker commit |
 | 22 | `mw/i3d` | func_0022C328 | sched: GCC reorders the header loads and offset stores and reuses two stack loads from the | attempt.py: 8 tries |
+| 23 | `mw/i3d` | func_0022A448 | sched: missing two daddu pre-shift moves and daddu/dsll order in thePacket[0] (26 edits) | attempt.py: 4 tries without gain |
 | 25 | `mw/i3d` | func_00219AB0 | bnel: compiler hoists ClutColors load across imageType checks instead of emitting bnel | attempt.py: 4 tries without gain |
 | 25 | `mw/i3d` | func_0021A938 | sched: nested entity traversal has different register allocation and loop scheduling | attempt.py: 8 tries |
 | 29 | `mw/i3d` | func_00226060 | sched: GCC forwards the patched VIF word instead of reloading it and schedules the payload | attempt.py: 4 tries without gain |

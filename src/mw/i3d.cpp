@@ -6,6 +6,7 @@
 #include "utl/utltm2.h"
 #include "sdk/stdio.h"
 #include "sdk/libdma.h"
+extern const I3dVector D_00302A30[3];
 /* The view of the RAM that does not go through the cache; a PC has one view. */
 #ifdef TARGET_PC
 #define I3D_UNCACHED 0U
@@ -3018,7 +3019,53 @@ INCLUDE_RODATA("asm/nonmatchings/mw/i3d", D_00302A20);
 
 INCLUDE_RODATA("asm/nonmatchings/mw/i3d", D_00302A30);
 
-INCLUDE_ASM("asm/nonmatchings/mw/i3d", func_0021E6F8);
+unsigned long long *func_0021E6F8(unsigned long long *thePacket, I3dRenderStage *theStage,
+                                  const I3dMatrix theMatrix, const I3dVector theCenter, float theRadius)
+{
+    I3dVector points[10] ALIGNED(16);
+    int axis;
+    const I3dVector *color;
+
+    func_00236980(points[0], theCenter);
+    axis = 0;
+    color = D_00302A30;
+    points[0][3] = 1.0f;
+
+    do {
+        int i = 1;
+
+        do {
+            float angle = (float)(i - 1) * 0.7853982f;
+
+            switch (axis) {
+            case 0:
+                points[i][0] = theCenter[0] + __builtin_cosf(angle) * theRadius;
+                points[i][1] = theCenter[1];
+                points[i][2] = theCenter[2] + __builtin_sinf(angle) * theRadius;
+                break;
+            case 1:
+                points[i][0] = theCenter[0] + __builtin_sinf(angle) * theRadius;
+                points[i][1] = theCenter[1] + __builtin_cosf(angle) * theRadius;
+                points[i][2] = theCenter[2];
+                break;
+            case 2:
+                points[i][0] = theCenter[0];
+                points[i][1] = theCenter[1] + __builtin_sinf(angle) * theRadius;
+                points[i][2] = theCenter[2] + __builtin_cosf(angle) * theRadius;
+                break;
+            }
+            points[i][3] = 1.0f;
+            ++i;
+        } while (i < 10);
+
+        thePacket = func_0021E1D8(thePacket, theStage, (const I3dMatrix *)theMatrix, 10, *color,
+                                  (const I3dVector *)points, 0);
+        ++color;
+        ++axis;
+    } while (axis < 3);
+
+    return thePacket;
+}
 
 INCLUDE_RODATA("asm/nonmatchings/mw/i3d", D_00302A68);
 
