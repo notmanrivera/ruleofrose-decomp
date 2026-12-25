@@ -9,7 +9,7 @@
 
 // Constant data: the options are read before the other constructors run.
 extern "C" {
-RorEnhance g_enhance = {1.0f, 0.0f, 1.0f, 1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 1.0f, 1.0f, 0.0f};
+RorEnhance g_enhance = {1.0f, 0.0f, 1.0f, 1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 1.0f, 1.0f, 0.0f, 0.0f};
 }
 
 namespace ror {
@@ -34,6 +34,7 @@ const Entry kEntries[] = {
     {"touch", &RorEnhance::touch, 0, 35, 0, 100, "farther reach for doors and things"},
     {"hurt", &RorEnhance::hurt, 1, 1, 0, 4, "damage she takes"},
     {"strike", &RorEnhance::strike, 1, 1, 0.1f, 10, "damage she deals"},
+    {"skip", &RorEnhance::skip, 0, 1, 0, 1, "hold R3, or its key, to run scenes and films fast"},
     {"dodge", &RorEnhance::dodge, 0, 1, 0, 1, "a quick step: circle with R1 held, or its key"},
 };
 }

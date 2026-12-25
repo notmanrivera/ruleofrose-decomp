@@ -18,6 +18,7 @@ struct RorEnhance {
     float touch;        // how much farther she reaches for doors and things, 0 = the game's
     float hurt;         // damage she takes, 1 = the game's
     float strike;       // damage she deals, 1 = the game's
+    float skip;         // 1: a button held runs the scenes fast
     float dodge;        // 1: a quick step no blow or grab reaches
 };
 

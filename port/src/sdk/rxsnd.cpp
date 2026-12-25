@@ -164,7 +164,7 @@ void ror::sound_work()
     for (int i = 0; i < n * 2; i++)
         out[i] = (int16_t)(mix[i] < -32768 ? -32768 : mix[i] > 32767 ? 32767 : mix[i]);
     // A game that ran ahead of the sound card drops samples, not latency.
-    if (g_out && SDL_GetAudioStreamQueued(g_out) < kRate * 4 / 8)
+    if (g_out && !g_hurry && SDL_GetAudioStreamQueued(g_out) < kRate * 4 / 8)
         SDL_PutAudioStreamData(g_out, out, n * 4);
     if (g_wav) {
         fwrite(out, 4, n, g_wav);

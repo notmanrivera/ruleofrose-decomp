@@ -236,6 +236,9 @@ static void wait_for_more()
         keep_back();
 }
 
+bool g_hurry;
+enum { HURRY_SHOWS = 24 };      // of so many vsyncs one is shown
+
 void video_frame(const char *who)
 {
     g_vsyncs = g_vsyncs + 1;
@@ -287,7 +290,8 @@ void video_frame(const char *who)
             gfx_picture(now);
         screenshot(now);
     }
-    if (g_renderer) {
+    g_hurry = input_hurry(pad_buttons());
+    if (g_renderer && (!g_hurry || g_vsyncs % HURRY_SHOWS == 0)) {
         // The picture of the vsync before: the threads draw this one while
         // the game goes on, never more than one vsync late.
         GsPicture &last = g_pictures[g_showing], &next = g_pictures[g_showing ^ 1];
@@ -301,7 +305,7 @@ void video_frame(const char *who)
     const Uint64 frame_ns = 16683350;
     g_next_frame_ns += frame_ns;
     Uint64 now = SDL_GetTicksNS();
-    if (g_opt.fast)
+    if (g_opt.fast || g_hurry)
         g_next_frame_ns = now;
     else if (g_next_frame_ns > now)
         SDL_DelayNS(g_next_frame_ns - now);
@@ -312,6 +316,8 @@ void video_frame(const char *who)
     wait_for_more();
     if (g_opt.draw_last)
         g_skip_drawing = !draws_now();
+    else    // a picture takes the game some vsyncs, and uses the one before
+        g_skip_drawing = g_hurry && (g_vsyncs + 5) % HURRY_SHOWS >= 5;
 }
 
 uint16_t pad_buttons()

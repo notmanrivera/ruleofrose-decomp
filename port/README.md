@@ -127,6 +127,7 @@ with two sets of keys, `--keys modern` (the default) and `--keys classic`:
 | `confirm` (✕) | E, Enter, left button; F in the menus | Z |
 | `cancel` (○) in the menus | Esc, Backspace | X |
 | `call` (○) at play: Brown, come | F | as ○ |
+| `skip`, held in a scene (`--improve skip`) | V | V |
 | `dodge` at play (`--improve dodge`; without it, as `call`) | Space | C |
 | `find` (△) | Q | S |
 | `stay` (□) | G | A |
@@ -175,6 +176,7 @@ rorpc ... --settings ror.txt            # the same, one name=value a line, # for
 | `hurt` | 1 | 1 | damage she takes, times this (0 to 4) |
 | `strike` | 1 | 1 | damage she deals, times this |
 | `difficulty=story` | | `original` | sets the last two and `boss`: `story`, `original` or `nightmare` |
+| `skip` | 1 | 0 | R3 or V, held, runs scenes, films and waits as fast as the PC can, silent; it stops by itself once she can be moved |
 | `dodge` | 1 | 0 | ○ with the weapon ready, or the dodge key, is a quick step the way the stick points (back, if it is let go) that no blow or grab reaches; it costs a little stamina |
 
 ## How it links

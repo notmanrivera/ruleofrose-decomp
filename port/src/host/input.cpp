@@ -25,7 +25,7 @@ struct Action {
     const char *text;
     int where;              // EVERYWHERE, or before those: on PAGES (the map, the storage) or at PLAY
 };
-const uint32_t WALK = 1u << 16, DODGE = 1u << 17;
+const uint32_t WALK = 1u << 16, DODGE = 1u << 17, HURRY = 1u << 18;
 const uint32_t UP = 0x10, RIGHT = 0x20, DOWN = 0x40, LEFT = 0x80;
 const Action kActions[] = {
     {"up", UP, "W,Up", "Up", "move"},
@@ -42,6 +42,7 @@ const Action kActions[] = {
     {"camera", 0x0200, "C,WheelDown,WheelUp", "2,1", "R2: the other camera"},
     {"inventory", 0x0008, "Tab", "Return", "start: the items"},
     {"map", 0x0001, "M", "Backspace", "select: the map"},
+    {"skip", HURRY, "V", "V", "R3, held: run a scene fast (--improve skip)"},
     // While she can be moved these come before the ones above.
     {"call", 0x2000, "F", "", "circle, at play: call Brown", PLAY},
     {"dodge", DODGE, "Space", "C", "a quick step (--improve dodge), or as call", PLAY},
@@ -59,6 +60,7 @@ bool g_down[KEY_COUNT];
 bool g_tapped[KEY_COUNT];       // pressed since the last read, even if let go
 int g_screen, g_zoomed;         // the last ror_keys_screen
 long g_screen_end;
+bool g_hurrying;                // its key is down
 bool g_dodging;                 // its key is down
 long g_dodge_end;
 bool g_bound;
@@ -278,10 +280,17 @@ uint16_t input_read(uint8_t sticks[4])
         }
         bits &= ~(UP | DOWN | LEFT | RIGHT);
     }
+    g_hurrying = (bits & HURRY) != 0;
     if (bits & DODGE && !g_dodging)
         g_dodge_end = g_vsyncs + 8;     // so long it may wait for a blow to end
     g_dodging = (bits & DODGE) != 0;
     return (uint16_t)bits;
+}
+
+// Never while she can be moved: it ends by itself when the scene does.
+bool input_hurry(uint16_t pad)
+{
+    return g_enhance.skip != 0.0f && screen() == ROR_SCREEN_MENU && (g_hurrying || (pad & 0x0004));
 }
 
 }  // namespace ror
