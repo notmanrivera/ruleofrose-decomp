@@ -16,7 +16,15 @@ struct I3rItemData;
 typedef struct I3rRenderItemLink {
     unsigned int m_unk00;
     unsigned int m_unk04;
-    unsigned int m_unk08;
+    union {
+        unsigned int m_unk08;
+        struct {
+            unsigned char m_unk08Byte;
+            unsigned char m_unk09;
+            unsigned char m_unk0A;
+            unsigned char m_unk0B;
+        };
+    };
     short m_unk0C;
     unsigned short m_unk0E;
 } I3rRenderItemLink;
@@ -82,10 +90,18 @@ typedef struct I3dAnimatedValue {
     unsigned int m_unk0C;
 } I3dAnimatedValue;
 
+typedef struct I3rRenderItemBounds {
+    unsigned char m_pad00[0x30];
+    float m_unk30[4];
+} I3rRenderItemBounds;
+
 /* One list of an item's data: an item's m_data is an array of them
    (accessors read list i at 0x10 * i). */
 typedef struct I3rItemData {             /* 0x10 */
-    int m_unk0;                     /* +0x00 */
+    union {
+        int m_unk0;                     /* +0x00 */
+        const I3rRenderItemBounds *m_bounds;
+    };
     unsigned int m_unk4;            /* +0x04: low 24 bits: entries */
     I3rItemEntry *m_entries;        /* +0x08 */
     int m_unkC;                     /* +0x0C */
@@ -126,6 +142,8 @@ typedef struct I3rRenderItemEntryData {
 typedef struct I3rRenderItemAdjustment {
     unsigned char m_pad00[0x20];
     float m_unk20;
+    unsigned char m_pad24;
+    unsigned char m_unk25;
 } I3rRenderItemAdjustment;
 
 struct I3dDmaBufferDesc;
@@ -550,7 +568,8 @@ typedef struct I3dRenderItemContext {
     unsigned char m_pad40[0x40];
     u_long128 m_unk80;
     unsigned int m_unk90;
-    unsigned char m_pad94[8];
+    I3dVector *m_unk94;
+    I3dMatrix *m_unk98;
     const I3rItem *m_unk9C;
     unsigned int m_unkA0;
     unsigned int m_unkA4;
@@ -558,6 +577,9 @@ typedef struct I3dRenderItemContext {
     const void *m_unkAC;
     unsigned char m_padB0[0xF0 - 0xB0];
     I3dBlendState m_unkF0;
+    void *m_unk248;
+    void *m_unk24C;
+    unsigned int m_unk250;
 } I3dRenderItemContext;
 
 typedef struct I3dRenderCacheEntry {
