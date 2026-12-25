@@ -6,6 +6,12 @@
 #include "utl/utltm2.h"
 #include "sdk/stdio.h"
 #include "sdk/libdma.h"
+static __inline__ void fixupNonNullU32(unsigned int *thePtr, unsigned int theBase)
+{
+    if (*thePtr != 0) {
+        *thePtr += theBase;
+    }
+}
 static __inline__ void fixupU32(unsigned int *thePtr, unsigned int theBase)
 {
     unsigned int offset = *thePtr;
@@ -8506,7 +8512,65 @@ int func_0022BBA0(I3cRoot *theRoot)
     return 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/mw/i3d", func_0022BDB0);
+int func_0022BDB0(I3cRoot *theRoot)
+{
+    if (theRoot->m_unk10 != 1) {
+        unsigned short groupCount = theRoot->m_unk16;
+        unsigned short nodeCount;
+        int i;
+
+        for (i = 0; i < (int)groupCount; ++i) {
+            fixupU32(&((unsigned int *)(*(unsigned int *)&theRoot->m_groupNames))[i],
+                     -(unsigned int)(__SIZE_TYPE__)theRoot);
+        }
+
+        fixupU32((unsigned int *)&theRoot->m_groupNames, -(unsigned int)(__SIZE_TYPE__)theRoot);
+
+        nodeCount = theRoot->m_nodeCount;
+        if (nodeCount != 0) {
+            __SIZE_TYPE__ nodeOffset = 0;
+
+            i = nodeCount;
+            do {
+                I3cNode *node = (I3cNode *)(nodeOffset + (__SIZE_TYPE__)theRoot->m_nodes);
+                unsigned short entryCount = node->m_unk04;
+
+                if (entryCount != 0) {
+                    int entryRem = entryCount;
+                    unsigned int entryIndex = 0;
+
+                    do {
+                        func_0022BAE8(((I3cNodeEntry *)(*(unsigned int *)&node->m_unk08))[entryIndex].m_unk28,
+                                      (unsigned int)(__SIZE_TYPE__)theRoot);
+                        fixupU32((unsigned int *)&((I3cNodeEntry *)(*(unsigned int *)&node->m_unk08))[entryIndex].m_unk2C,
+                                 -(unsigned int)(__SIZE_TYPE__)theRoot);
+                        fixupU32((unsigned int *)&((I3cNodeEntry *)(*(unsigned int *)&node->m_unk08))[entryIndex].m_unk24,
+                                 -(unsigned int)(__SIZE_TYPE__)theRoot);
+                        fixupU32((unsigned int *)&((I3cNodeEntry *)(*(unsigned int *)&node->m_unk08))[entryIndex].m_unk28,
+                                 -(unsigned int)(__SIZE_TYPE__)theRoot);
+
+                        --entryRem;
+                        ++entryIndex;
+                    } while (entryRem != 0);
+                }
+
+                fixupU32((unsigned int *)&node->m_unk08, -(unsigned int)(__SIZE_TYPE__)theRoot);
+                if (node->m_name == (const char *)-1) {
+                    node->m_name = 0;
+                }
+                fixupNonNullU32((unsigned int *)&node->m_name, -(unsigned int)(__SIZE_TYPE__)theRoot);
+
+                --i;
+                nodeOffset += sizeof(I3cNode);
+            } while (i != 0);
+        }
+
+        fixupU32((unsigned int *)&theRoot->m_nodes, -(unsigned int)(__SIZE_TYPE__)theRoot);
+        theRoot->m_unk10 = 1;
+    }
+
+    return 0;
+}
 
 int func_0022BFD8(void *theColli)
 {
