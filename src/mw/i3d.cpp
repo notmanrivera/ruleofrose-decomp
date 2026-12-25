@@ -4218,7 +4218,7 @@ INCLUDE_ASM("asm/nonmatchings/mw/i3d", func_0021FE68);
 extern int func_002268B0(I3dViewState *, I3dMatrix);
 extern void func_00236CE8(I3dMatrix, const I3dMatrix);
 extern void func_00220838(I3dRenderStage *, const I3rItemEntry *, const I3rItemEntry *,
-                          I3dMatrix, int, unsigned char, I3dRenderItemContext *);
+                          I3dMatrix, int, int, I3dRenderItemContext *);
 int func_00220098(I3dRenderStage *theStage, const I3rItem *theItem, int theMode,
                   I3dRenderItemContext *theContext)
 {
@@ -4360,12 +4360,143 @@ void func_00220670(I3rItem *theItem, const I3rBlendControl *theControl,
 INCLUDE_ASM("asm/nonmatchings/mw/i3d", func_00220670);
 #endif
 
-INCLUDE_ASM("asm/nonmatchings/mw/i3d", func_00220838);
-
 extern I3dRenderCacheEntry *func_00228F50(I3dRenderStage *, const I3rItemEntry *, const I3rRenderItemAdjustment *);
+extern void func_002210F0(const I3rItemEntry *, I3dPacketState *, const I3rItemEntry *, unsigned int, unsigned int *, unsigned int, unsigned int, unsigned int, int, int, unsigned char, I3dRenderStage *, I3dRenderItemContext *);
+
+// NON_MATCHING: 23/200 differ, 22 edits
+#ifdef NON_MATCHING
+extern I3rItemData *func_0022A860(I3rItem *);
+extern void func_00221AB0(I3rItem *, I3dPacketState *, unsigned int, int, const unsigned int *, const signed char *, unsigned int, const I3rRenderItemBounds *, I3dRenderStage *, I3dRenderItemContext *);
+extern void func_00221D18(I3rItem *, I3dPacketState *, unsigned int, int, const unsigned int *, const signed char *, unsigned int, I3dRenderStage *, I3dRenderItemContext *);
+extern void func_00221F50(I3rItem *, I3dPacketState *, unsigned int, int, const unsigned int *, const signed char *, unsigned int, const I3rRenderItemBounds *, I3dRenderStage *, I3dRenderItemContext *);
+void func_00220838(I3dRenderStage *theStage, const I3rItemEntry *theItem,
+                   const I3rItemEntry *theEnd, I3dMatrix theMatrix,
+                   int theMode, int theFlags,
+                   I3dRenderItemContext *theContext)
+{
+    I3dMatrix localMatrix ALIGNED(16);
+    register unsigned char useContext PS2_REG("$14") = 0;
+    unsigned char contextEnabled;
+    I3dRenderStage *stage = theStage;
+    register const I3rItemEntry *first PS2_REG("$4") = theItem;
+    register I3dRenderItemContext *context PS2_REG("$21") = theContext;
+    register const I3rItemEntry *item PS2_REG("$20");
+    register int mode PS2_REG("$18");
+
+    if (theFlags & 3) {
+        if (context->m_unkAC != 0) {
+            useContext = 1;
+        }
+    }
+
+    item = first;
+    contextEnabled = useContext;
+    mode = theMode;
+    for (;;) {
+        register const I3rRenderItemBounds *bounds PS2_REG("$19") = (const I3rRenderItemBounds *)theMatrix;
+        const I3rRenderItemLink *link;
+        const I3rItemEntry *entry;
+        I3dRenderCacheEntry *cached;
+        I3dPacketState *packetState;
+        unsigned int linkValue;
+        unsigned int listCount;
+        unsigned int size;
+        unsigned int count;
+        int address;
+        unsigned int *indices;
+
+        if (mode == 2) {
+            const I3rRenderItemBounds *itemBounds = func_0022A860((I3rItem *)item)->m_bounds;
+            if (bounds != itemBounds) {
+                bounds = itemBounds;
+                func_00236D30(localMatrix, context->m_unk00, (I3dVector *)bounds);
+                mode = func_002268B0(stage->m_unk834, localMatrix);
+                if (mode == 0) {
+                    ++item;
+                    if (item == theEnd) {
+                        return;
+                    }
+                    mode = theMode;
+                    continue;
+                }
+            }
+        }
+
+        link = item->m_renderLink;
+        entry = &context->m_unk9C->m_data->m_entries[link->m_unk0C];
+        cached = func_00228F50(stage, entry, context->m_unkA8);
+        packetState = cached->m_unk10;
+        listCount = entry->m_itemData->m_unk4;
+        linkValue = link->m_unk08;
+        count = I3D_U24(listCount);
+        address = context->m_unk90;
+        size = (unsigned int)cached->m_unk20;
+        indices = cached->m_unk1C;
+
+        if (!contextEnabled) {
+            if (cached->m_unk14 == 0) {
+                if (mode == 1) {
+                    const unsigned long long zero = 0;
+                    const I3rItemEntry *subEnd;
+                    const I3dVector *ctxVec = (const I3dVector *)&context->m_unk80;
+                    I3rItemEntry *subEntry = func_0022A7D0((I3rItem *)item);
+                    unsigned long long *packet;
+
+                    subEnd = func_0022A7E0((I3rItem *)item);
+                    packet = func_00223B88(packetState, 0, 0, size);
+                    {
+                        register unsigned long long addressTag PS2_REG("$15") = (unsigned long long)address << 32;
+
+                        packet[1] = zero;
+                        addressTag |= 0x50000000ULL;
+                        packet[0] = addressTag;
+                        packet += 2;
+                    }
+                    do {
+                        const I3rRenderItemLink *subLink = subEntry->m_renderLink;
+                        unsigned long long linkTag = (unsigned long long)subLink->m_unk04 << 32;
+
+                        subEntry++;
+                        __builtin_memcpy(&packet[1], &zero, sizeof(zero));
+                        linkTag |= 0x50000000ULL;
+                        packet[0] = linkTag;
+                        packet += 2;
+                        packet = func_00220FB0(packet, *ctxVec, 0, subLink->m_unk09);
+                        packet = func_00221080(packet, (const signed char *)(__SIZE_TYPE__)linkValue,
+                                               indices, (const unsigned int *)(__SIZE_TYPE__)subLink->m_unk00,
+                                               count);
+                    } while (subEntry != subEnd);
+                    func_00223BE0(packetState, packet);
+                } else {
+                    func_00221AB0((I3rItem *)item, packetState, size, address, indices,
+                                  (const signed char *)(__SIZE_TYPE__)linkValue, count, bounds, stage, context);
+                }
+            } else if (mode == 1) {
+                func_00221D18((I3rItem *)item, packetState, size, address, indices,
+                              (const signed char *)(__SIZE_TYPE__)linkValue, count, stage, context);
+            } else {
+                func_00221F50((I3rItem *)item, packetState, size, address, indices,
+                              (const signed char *)(__SIZE_TYPE__)linkValue, count, bounds, stage, context);
+            }
+        } else {
+            func_002210F0(item, packetState, (const I3rItemEntry *)(__SIZE_TYPE__)size, address,
+                          indices, linkValue, count, (unsigned int)(__SIZE_TYPE__)bounds, mode,
+                          theFlags, cached->m_unk14 != 0, stage, context);
+        }
+
+        ++item;
+        if (item == theEnd) {
+            break;
+        }
+        mode = theMode;
+    }
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/mw/i3d", func_00220838);
+#endif
+
 extern void func_002221E8(const I3rItemEntry *, I3dPacketState *, const I3rItemEntry *, unsigned int, unsigned int *, unsigned int, unsigned int, unsigned char, I3dDraw *, I3dRenderItemContext *);
 extern void func_00222560(const I3rItemEntry *, I3dPacketState *, const I3rItemEntry *, unsigned int, unsigned int *, unsigned int, unsigned int, unsigned char, I3dRenderStage *, I3dRenderItemContext *);
-extern void func_002210F0(const I3rItemEntry *, I3dPacketState *, const I3rItemEntry *, unsigned int, unsigned int *, unsigned int, unsigned int, unsigned int, int, int, unsigned char, I3dRenderStage *, I3dRenderItemContext *);
 void func_00220B58(I3dRenderStage *theStage, const I3rItemEntry *theItem,
                    const I3rItemEntry *theEnd, int theMode, int theFlags,
                    I3dRenderItemContext *theContext)
