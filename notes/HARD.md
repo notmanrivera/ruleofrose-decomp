@@ -6,7 +6,7 @@ as NON_MATCHING with a `Blocker:` line; still not matched. Closest first: the
 top rows are for a stronger model, a second model family or the permuters.
 VU0/COP0 functions are in `notes/IMPOSSIBLE.md` instead.
 
-112 functions.
+113 functions.
 
 | edits | file | function | blocker | why here |
 |---:|---|---|---|---|
@@ -60,6 +60,7 @@ VU0/COP0 functions are in `notes/IMPOSSIBLE.md` instead.
 | 7 | `mw/i3d` | func_0021BEF8 | sched: the first texture payload address is scheduled before the color scale address and t | attempt.py: 4 tries without gain |
 | 7 | `mw/i3d` | func_00225018 | bnel: the floating-point search exit uses a plain branch and the scalar evaluator block or | attempt.py: 4 tries without gain |
 | 7 | `mw/i3d` | func_002289F8 | regs: the entry array and loop bound use s4 and s5 in the opposite allocation | attempt.py: 4 tries without gain |
+| 7 | `mw/i3d` | func_00233C10 | other: func_00233C10 itself (0x00233C10..0x00233DE8, 0x1d4 bytes) matches, but splat inclu | Blocker commit |
 | 8 | `mw/i3d` | func_0021A5B0 | sched: the outer group-loop reload is placed before the epilogue and the root pointer spil | attempt.py: 8 tries |
 | 8 | `mw/i3d` | func_0021AF50 | sched: the second quadword copy moves across the first angle comparison, and the minimum-a | attempt.py: 8 tries |
 | 8 | `mw/i3d` | func_0021B550 | sched: GIF stores and call setup are reordered | Blocker commit |

@@ -14175,7 +14175,72 @@ float func_002337E0(const I3dVector thePoint, const I3dVector theOrigin,
 INCLUDE_ASM("asm/nonmatchings/mw/i3d", func_002337E0);
 #endif
 
+// NON_MATCHING: 7 relocs differ, 7 edits
+#ifdef NON_MATCHING
+float func_00233C10(const I3dVector theOrigin0, const I3dVector theDir0,
+                    const I3dVector theOrigin1, const I3dVector theDir1,
+                    float *theParam0, float *theParam1)
+{
+    I3dVector r ALIGNED(16);
+    float a;
+    float b;
+    float e;
+    float c;
+    float f;
+    float det;
+    float d;
+    float s;
+    float t;
+    float distSq;
+
+    func_00236A50(r, theOrigin1, theOrigin0);
+    a = func_00236B10(theDir0, theDir0);
+    b = func_00236B10(theDir0, theDir1);
+    e = func_00236B10(theDir1, theDir1);
+    c = func_00236B10(r, theDir0);
+    f = func_00236B10(r, r);
+    det = __builtin_fabsf(a * e - b * b);
+
+    if (det >= 0.0001f) {
+        d = func_00236B10(r, theDir1);
+        t = b * c - a * d;
+        if (t >= 0.0f) {
+            if (t <= det) {
+                float invDet = 1.0f / det;
+
+                s = (e * c - b * d) * invDet;
+                t *= invDet;
+                distSq = s * (a * s - b * t - 2.0f * c) +
+                         t * (e * t - b * s + 2.0f * d) + f;
+            } else {
+                float tmp = b + c;
+
+                t = 1.0f;
+                s = tmp / a;
+                distSq = ((e - tmp * s) + 2.0f * d) + f;
+            }
+        } else {
+            s = c / a;
+            t = 0.0f;
+            distSq = f - c * s;
+        }
+    } else {
+        s = c / a;
+        t = 0.0f;
+        distSq = f - c * s;
+    }
+
+    if (theParam0 != 0) {
+        *theParam0 = s;
+    }
+    if (theParam1 != 0) {
+        *theParam1 = t;
+    }
+    return __builtin_fabsf(distSq);
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/mw/i3d", func_00233C10);
+#endif
 
 float func_00234050(const I3dVector theOrigin0, const I3dVector theDir0,
                     const I3dVector theOrigin1, const I3dVector theDir1,
