@@ -261,8 +261,14 @@ extern "C" void init__16MagLifeMenuTitleP10DogTexInfo(MagLifeMenuTitle *self, in
 }
 
 
+#ifdef ROR_ENHANCE
+#include "enhance.h"
+#endif
 extern "C" int processPad__16MagLifeMenuTitleRC6BedPad(MagLifeMenuTitle *self, BedPad *pad)
 {
+#ifdef ROR_ENHANCE
+    if (ror_enhance_title()) return 0;
+#endif
     return func_001A92A0(self->getMenu(), pad);
 }
 

@@ -90,6 +90,7 @@ list(FILTER ROR_GAME_SOURCES EXCLUDE REGEX "/src/sdk/")
 # What the PS2 compiler generated and src/ leaves to the ELF.
 list(APPEND ROR_GAME_SOURCES ${CMAKE_CURRENT_SOURCE_DIR}/src/game/linkonce.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/src/game/enhance.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/game/saves.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/src/game/keycaps.cpp)
 list(LENGTH ROR_GAME_SOURCES ROR_GAME_COUNT)
 add_library(ror_game OBJECT ${ROR_GAME_SOURCES})

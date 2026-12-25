@@ -26,7 +26,7 @@ struct Action {
     const char *text;
     int where;              // EVERYWHERE, or before those: on PAGES (the map, the storage) or at PLAY
 };
-const uint32_t WALK = 1u << 16, DODGE = 1u << 17, HURRY = 1u << 18, WEAPON = 1u << 19;
+const uint32_t WALK = 1u << 16, DODGE = 1u << 17, HURRY = 1u << 18, WEAPON = 1u << 19, SAVE = 1u << 20, LOAD = 1u << 21;
 const uint32_t UP = 0x10, RIGHT = 0x20, DOWN = 0x40, LEFT = 0x80;
 const Action kActions[] = {
     {"up", UP, "W,Up", "Up", "move"},
@@ -48,6 +48,8 @@ const Action kActions[] = {
     {"call", 0x2000, "F", "", "circle, at play: call Brown", PLAY},
     {"dodge", DODGE, "Space", "C", "a quick step (--improve dodge), or as call", PLAY},
     {"weapon", WEAPON, "X", "E", "L3: the next weapon (--improve weapons)", PLAY},
+    {"save", SAVE, "F5", "F5", "a quick save (--improve quicksave)", PLAY},
+    {"load", LOAD, "F9", "F9", "back to it", PLAY},
     {"nothing", 0, "Escape,Backspace", "", "at play", PLAY},
     // And these on the map and in the storage; the wheel zooms or goes up and
     // down the list there.
@@ -68,6 +70,7 @@ float g_mouse_x, g_mouse_y;      // moved since the camera asked
 long g_door_end;                // a way out runs fast until then
 bool g_dodging;                 // its key is down
 long g_dodge_end;
+int g_save_asked;
 bool g_weapon;                  // its key is down
 long g_weapon_end;
 bool g_bound, g_classic;
@@ -300,6 +303,8 @@ uint16_t input_read(uint8_t sticks[4])
     if (bits & DODGE && !g_dodging)
         g_dodge_end = g_vsyncs + 8;     // so long it may wait for a blow to end
     g_dodging = (bits & DODGE) != 0;
+    if (bits & (SAVE | LOAD))
+        g_save_asked = bits & SAVE ? ROR_ASK_SAVE : ROR_ASK_LOAD;
     if (bits & WEAPON && !g_weapon)
         g_weapon_end = g_vsyncs + 8;
     g_weapon = (bits & WEAPON) != 0;
@@ -362,6 +367,15 @@ const char *ror::input_sign()
 extern "C" void ror_hurry_door(int vsyncs)
 {
     ror::g_door_end = ror::g_vsyncs + vsyncs;
+}
+
+void ror::input_save(int ask) { g_save_asked = ask; }
+
+extern "C" int ror_save_key()
+{
+    const int asked = ror::g_save_asked;
+    ror::g_save_asked = ROR_ASK_NONE;
+    return asked;
 }
 
 extern "C" int ror_weapon_key()

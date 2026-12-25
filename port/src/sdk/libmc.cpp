@@ -3,6 +3,7 @@
 // at the first save); slot 2 is empty. Every request is done at once and
 // sceMcSync gives its result.
 #include "../host/runtime.h"
+#include "enhance.h"
 #include "../host/stub_runtime.h"
 #include "sdk/libmc.h"
 
@@ -70,6 +71,37 @@ static bool matches(const char *pattern, const char *name)
 }
 
 static FILE *file(int fd) { return fd >= 0 && fd < 8 ? g_files[fd] : nullptr; }
+
+// The port's own saves lie beside the game's directory on the card. A new one
+// replaces the old only when it is whole.
+static fs::path own_save(int which) { return root() / (which == ROR_SAVE_QUICK ? "ror-quick.sav" : "ror-auto.sav"); }
+
+extern "C" int ror_save_file(int which, void *buf, int size, int write)
+{
+    std::error_code ec;
+    const fs::path p = own_save(which);
+    fs::path part = p;
+    part += ".new";
+    if (write)
+        fs::create_directories(root(), ec);
+    FILE *f = fopen((write ? part : p).string().c_str(), write ? "wb" : "rb");
+    if (!f)
+        return 0;
+    bool all = (write ? fwrite(buf, 1, size, f) : fread(buf, 1, size, f)) == (size_t)size;
+    all = fclose(f) == 0 && all;
+    if (write && all) {
+        fs::rename(part, p, ec);
+        all = !ec;
+    }
+    return all;
+}
+
+extern "C" int ror_save_newest()
+{
+    std::error_code none, no_quick;
+    const auto quick = fs::last_write_time(own_save(ROR_SAVE_QUICK), no_quick), own = fs::last_write_time(own_save(ROR_SAVE_AUTO), none);
+    return none || (!no_quick && quick > own) ? ROR_SAVE_QUICK : ROR_SAVE_AUTO;
+}
 
 extern "C" {
 

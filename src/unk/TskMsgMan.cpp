@@ -607,6 +607,9 @@ extern "C" void func_0017762C(EffMan *);
 extern "C" void func_001CB638(GamMan *);
 extern "C" void func_00140B20(MagScene *, int);
 extern "C" void func_001F438C(TskMovie *, const char *);
+#ifdef ROR_ENHANCE
+#include "enhance.h"
+#endif
 extern "C" int func_001F2F0C(TskFrameFunc *arg0)
 {
     TskVec4 pos;
@@ -683,6 +686,9 @@ extern "C" int func_001F2F0C(TskFrameFunc *arg0)
         break;
     case 105:
         if (arg0->m_cnt-- <= 0) return 0;
+#ifdef ROR_ENHANCE
+        ror_enhance_retry();
+#endif
         func_001CD044(&D_007812C0, 1, -1, -1, 0x63, 0xCCCCCCCC);
         arg0->m_step = 999;
         break;

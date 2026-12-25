@@ -37,6 +37,12 @@ improvements; each would be an option that can be switched off.
 | "Drop" | Four presses down to reach it, and then its question starts on "No". |
 | The path outside the gate (last chapter) | The way to the shed starts behind a fence that hides the gap; it is easy to run past it to the end of the road. |
 
+- **A chapter that ends while armed foes live.** `~EmyMain`
+  (`src/emy/emy_main.cpp`) takes the foe's weapon off by its number, but the
+  weapon may have been deleted just before it; the number is then -1, its
+  ASSERT fails and `attachActor` writes to the actor before the first. It
+  can happen when she dies in a fight. The port leaves the call out
+  (`AVOID_UB`).
 - **The revolver looks random.** Read from `maglifepcbtl.cpp` and
   `TskDamage.cpp`: each shot turns up to 10 degrees to either side at
   random, whatever the aim. Everyone on the line within 800 units is

@@ -1155,6 +1155,10 @@ EmyMain::~EmyMain()
     m_vtbl = &_vt$7EmyMain;
     func_001DA228((ACHRstat *)m_objStat, 0x67, &sp0);
     if (sp0 != 0) {
+#ifdef AVOID_UB
+        // When a chapter ends, what she held may be gone first: -1 then
+        if (func_001CBE38(&D_007812C0, sp0) >= 0)
+#endif
         attachActor__9MagSystemiii(&D_006E9840, func_001CBE38(&D_007812C0, sp0), -1, 0);
         func_001CCC30(&D_007812C0, sp0);
         sp0 = 0;

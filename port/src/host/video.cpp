@@ -131,6 +131,7 @@ static void present(const GsPicture &p, bool options = false)
         int ow = 0, oh = 0;
         SDL_GetCurrentRenderOutputSize(g_renderer, &ow, &oh);
         sign_draw(g_renderer, ow, oh, input_sign());
+        notice_draw(g_renderer, ow, oh);
     }
     SDL_RenderPresent(g_renderer);
 }

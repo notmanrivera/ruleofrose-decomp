@@ -27,6 +27,9 @@ struct RorEnhance {
     float space;        // 1: what does not fit in her hands goes to the storage
     float sort;         // 1: the item menu opens with the things in order
     float weapons;      // 1: a button takes the next weapon
+    float quicksave;    // 1: a key saves anywhere, another goes back there
+    float autosave;     // 1: each room and each step of the story is saved
+    float retry;        // 1: after her death she goes on from the newest of those
     float dodge;        // 1: a quick step no blow or grab reaches
 };
 
@@ -65,6 +68,10 @@ void ror_enhance_fallen(EmyManager *self);      // each frame, before the foes t
 void ror_enhance_forget();                      // a chapter or a saved game begins
 int ror_enhance_room(unsigned short uid, int num);       // her hands are full: the slot now free, below 0: `uid` went to the storage
 void ror_enhance_sort();                        // the item menu opens
+void ror_enhance_saves();                       // each frame: the quick save and the saves by itself (saves.cpp)
+void ror_enhance_saves_free(MagLifePC *pc);     // before those: she can be moved
+int ror_enhance_title();                        // the title's menu, each frame: true: a save is loading
+void ror_enhance_retry();                       // she died, and the title is next
 int ror_enhance_mercy();                        // true: she cannot be hurt now
 int ror_enhance_damage(int target, int damage); // what she deals to `target`
 
@@ -76,6 +83,12 @@ void ror_enhance_buttons(S2dMes *self);         // the menus' button pictures, a
 // port/src/host/input.cpp
 enum { ROR_SCREEN_MENU, ROR_SCREEN_MAP, ROR_SCREEN_LIST, ROR_SCREEN_PLAY, ROR_SCREENS };
 void ror_keys_screen(int screen, int zoomed);   // each frame, by a screen with keys of its own
+enum { ROR_ASK_NONE, ROR_ASK_SAVE, ROR_ASK_LOAD };
+int ror_save_key();                             // which was asked for since the last call
+enum { ROR_SAVE_QUICK, ROR_SAVE_AUTO };
+int ror_save_file(int which, void *buf, int size, int write);   // beside the memory card's files; false: it did not work
+int ror_save_newest();
+void ror_notice(const char *text);              // a line of text on the picture, for a moment
 int ror_weapon_key();                           // the same, of the key that changes weapons
 int ror_dodge_key();                            // true once for each press of the dodge key
 void ror_hurry_door(int vsyncs);                // run fast for so long, at most

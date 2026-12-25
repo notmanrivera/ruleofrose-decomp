@@ -10,7 +10,7 @@
 
 // Constant data: the options are read before the other constructors run.
 extern "C" {
-RorEnhance g_enhance = {1.0f, 0.0f, 1.0f, 1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 1.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f};
+RorEnhance g_enhance = {1.0f, 0.0f, 1.0f, 1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 1.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f};
 }
 
 namespace ror {
@@ -27,6 +27,9 @@ const EnhanceEntry kEnhance[] = {
     {"brown", &RorEnhance::brown, 0, 100, 0, 1000, 50, "Brown fights", "what a bite of Brown takes; it also stops the foe"},
     {"stay", &RorEnhance::stay, 0, 1, 0, 1, 1, "Foes stay down", "the ones you beat do not come back until the story moves on"},
     {"menu", &RorEnhance::menu, 0, 1, 0, 1, 0, "Quicker item menu", "item menu: starts on a usable action, wraps"},
+    {"quicksave", &RorEnhance::quicksave, 0, 1, 0, 1, 0, "Quick save", "F5 saves anywhere, F9 goes back there"},
+    {"autosave", &RorEnhance::autosave, 0, 1, 0, 1, 0, "Saves by itself", "in each room, and when the story moves on"},
+    {"retry", &RorEnhance::retry, 0, 1, 0, 1, 0, "Try again", "after her death, back to the last quick or own save"},
     {"space", &RorEnhance::space, 0, 1, 0, 1, 1, "Never too full", "what does not fit goes to the storage by itself"},
     {"sort", &RorEnhance::sort, 0, 1, 0, 1, 1, "Tidy items", "the item menu keeps weapons, food and keys together"},
     {"weapons", &RorEnhance::weapons, 0, 1, 0, 1, 0, "Quick weapons", "L3, or its key, takes the next weapon"},

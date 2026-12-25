@@ -130,6 +130,7 @@ with two sets of keys, `--keys modern` (the default) and `--keys classic`:
 | `skip`, held in a scene (`--improve skip`) | V | V |
 | `dodge` at play (`--improve dodge`; without it, as `call`) | Space | C |
 | `weapon` at play (`--improve weapons`; L3) | X | E |
+| `save`, `load` at play (`--improve quicksave`) | F5, F9 | F5, F9 |
 | `find` (△) | Q | S |
 | `stay` (□) | G | A |
 | `ready` (R1, held) | right button, Left Shift | W |
@@ -178,6 +179,9 @@ folder, which the game reads by itself (not with `--headless`).
 | `boss` | 2 | 1 | damage to bosses |
 | `brown` | 100 | 0 | Brown bites every foe, not only two kinds of them: what a bite takes (a blow of hers takes some 330); it stops what the foe was doing |
 | `stay` | 1 | 0 | The common foes she beat neither get up again, nor are replaced, nor are there when she comes back, until the story moves on (or a game is loaded); the waves some fights are made of still come |
+| `quicksave` | 1 | 0 | F5 (`save`) saves wherever she can be moved, F9 (`load`) goes back there; the options screen has both too |
+| `autosave` | 1 | 0 | Each room and each step of the story is saved by itself, apart from the quick save |
+| `retry` | 1 | 0 | After her death she goes on from the newest of those two, not from the title; from one of the second kind with half her health at least |
 | `space` | 1 | 0 | Things found with all 12 places taken go to the storage; for one the story needs, a coin, film, record or the like makes room instead |
 | `sort` | 1 | 0 | The item menu opens with the things in order: weapons, food, the dog's, the story's, the rest |
 | `weapons` | 1 | 0 | L3, or the `weapon` key, takes the next weapon she carries |

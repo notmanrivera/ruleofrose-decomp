@@ -20,7 +20,7 @@ namespace ror {
 
 namespace {
 enum { DIFFICULTY, FIRST_ENTRY };       // rows: that one, the improvements, then these
-enum { ROW_KEYS, ROW_PROMPTS, ROW_ALL, ROW_CLOSE, LAST_ROWS };
+enum { ROW_SAVE, ROW_LOAD, ROW_KEYS, ROW_PROMPTS, ROW_ALL, ROW_CLOSE, LAST_ROWS };
 const char *const kLevels[] = {"story", "original", "nightmare"};
 const char *const kKeys[] = {"modern", "classic"};
 const char *const kPrompts[] = {"auto", "keys", "pad"};
@@ -74,6 +74,14 @@ Row describe(int row)
             snprintf(r.value, sizeof r.value, e.off == 1 ? "x%g" : "%g", v);
     } else {
         switch (row - FIRST_ENTRY - g_count) {
+        case ROW_SAVE:
+        case ROW_LOAD: {
+            const bool to_save = row - FIRST_ENTRY - g_count == ROW_SAVE;
+            r.label = to_save ? "Save here" : "Back to the quick save";
+            r.text = g_enhance.quicksave == 0 ? "Turn Quick save on first."
+                : to_save ? "Saves where she stands." : "What came after it is lost.";
+            break;
+        }
         case ROW_KEYS:
             r.label = "Keyboard";
             value = keys_now();
@@ -119,6 +127,13 @@ void change(int row, int by, bool confirm)
             v = SDL_clamp(roundf((v + by * e.step) * 100) / 100, e.min, e.max);
     } else {
         switch (row - FIRST_ENTRY - g_count) {
+        case ROW_SAVE:
+        case ROW_LOAD:
+            if (confirm && g_enhance.quicksave != 0) {
+                input_save(row - FIRST_ENTRY - g_count == ROW_SAVE ? ROR_ASK_SAVE : ROR_ASK_LOAD);
+                options_close();
+            }
+            return;
         case ROW_KEYS:
             keys_profile(turn(kKeys, 2, keys_now(), by), err);
             settings_keys();
@@ -296,7 +311,7 @@ const SDL_FRect kLines[] = {{2, 134, 236, 14}, {2, 154, 236, 10}};
 const SDL_FRect kDots[] = {{4, 170, 212, 8}, {4, 188, 212, 8}, {4, 203, 212, 7}, {4, 220, 212, 8}};
 const SDL_FRect kMark = {96, 254, 48, 20}, kOn = {386, 36, 23, 20}, kOff = {412, 36, 32, 20};
 
-void draw_chalk(SDL_Renderer *r, int w, int h)
+void look_textures(SDL_Renderer *r)
 {
     if (g_for != r) {
         g_for = r;
@@ -304,6 +319,11 @@ void draw_chalk(SDL_Renderer *r, int w, int h)
         g_chalk_tex = texture(r, g_chalk.pixels, g_chalk.w, g_chalk.h);
         g_font_tex = texture(r, g_font.pixels, 96 * FONT_CELL, FONT_CELL);
     }
+}
+
+void draw_chalk(SDL_Renderer *r, int w, int h)
+{
+    look_textures(r);
     const float s = SDL_min(w / 4.0f, h / 3.0f);
     const Chalk c = {r, (w - 4 * s) / 2, (h - 3 * s) / 2, 4 * s / 512, 3 * s / 448};
     SDL_SetRenderDrawColor(r, 0, 0, 0, 255);
@@ -486,6 +506,32 @@ void options_draw(SDL_Renderer *r, int w, int h)
     SDL_SetRenderScale(r, 1, 1);
 }
 
+namespace {
+std::string g_notice;
+long g_notice_end;
+}
+
+// One line, high in the picture, for some two seconds.
+void notice_draw(SDL_Renderer *r, int w, int h)
+{
+    if (g_vsyncs >= g_notice_end || g_notice.empty())
+        return;
+    const float s = SDL_min(w / 4.0f, h / 3.0f);
+    const char *text = g_notice.c_str();
+    load_look();
+    if (!g_look) {
+        const float k = SDL_max(1.0f, SDL_floorf(s / 100));
+        SDL_SetRenderScale(r, k, k);
+        SDL_SetRenderDrawColor(r, 226, 214, 200, 255);
+        SDL_RenderDebugText(r, (w / k - 8 * (float)g_notice.size()) / 2, (h / 2.0f - 1.3f * s) / k, text);
+        SDL_SetRenderScale(r, 1, 1);
+        return;
+    }
+    look_textures(r);
+    const Chalk c = {r, (w - 4 * s) / 2, (h - 3 * s) / 2, 4 * s / 512, 3 * s / 448};
+    c.text((512 - Chalk::width(text)) / 2, 30, text, 235, 233, 226);
+}
+
 // The key by itself, low in the middle of the 4:3 picture. It comes and goes
 // in some frames.
 void sign_draw(SDL_Renderer *r, int w, int h, const char *label)
@@ -526,3 +572,10 @@ void sign_draw(SDL_Renderer *r, int w, int h, const char *label)
 }
 
 }  // namespace ror
+
+extern "C" void ror_notice(const char *text)
+{
+    ror::g_notice = text;
+    ror::g_notice_end = ror::g_vsyncs + 130;
+    ror::log("notice: %s", text);
+}

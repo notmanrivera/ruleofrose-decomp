@@ -162,11 +162,17 @@ void ror_enhance_foe(EmyMain *foe)
 // from her of so much for every foe here.
 int g_dev_room = -1;
 int g_dev_blow;
+int g_dev_entry;            // below 0: the room's entry of that number, not where she stood
 int g_dev_give;             // the uid of a thing to find
 
 static void devTools(EmyManager *self)
 {
     enum { ATTACK = 0xB, LIGHT = 1, SAME_PLACE = (int)0xCCCCCCCD };
+    if (g_dev_blow < 0) {       // one for her
+        const int her = D_007812C0.m_pc->getOID();
+        func_001FAC60(ATTACK, her, -g_dev_blow, 0, 0, her, LIGHT);
+        g_dev_blow = 0;
+    }
     if (g_dev_blow != 0) {
         for (int i = 0; i < 0x40; i++) {
             if (self->m_emy[i] != 0 && self->m_emy[i]->m_active != 0)
@@ -179,7 +185,7 @@ static void devTools(EmyManager *self)
         g_dev_give = 0;
     }
     if (g_dev_room >= 0) {
-        func_001CD044(&D_007812C0, 2, g_dev_room, 0, -1, SAME_PLACE);
+        func_001CD044(&D_007812C0, 2, g_dev_room, 0, -1, g_dev_entry < 0 ? g_dev_entry : SAME_PLACE);
         g_dev_room = -1;
     }
 }
@@ -187,6 +193,7 @@ static void devTools(EmyManager *self)
 void ror_enhance_fallen(EmyManager *self)
 {
     devTools(self);
+    ror_enhance_saves();
     for (int i = 0; i < s_goneNum; i++) {
         EmyMain *foe = func_001636A4(self, s_gone[i]);
         if (foe != 0)
@@ -379,10 +386,12 @@ int ror_enhance_room(unsigned short uid, int num)
             if (func_001C8F7C(&D_007812C0, have[i].m_uid, have[i].m_num) != 0)
                 break;
             have[i].m_uid = ITEM_NONE;
+            ror_notice("Another thing went to the storage to make room");
             return i;
         }
     }
     func_001C8F7C(&D_007812C0, uid, num);
+    ror_notice("It went to the storage");
     return -1;
 }
 
@@ -457,6 +466,7 @@ static void nextWeapon(MagLifePC *pc, BedPad *pad)
 int ror_enhance_dodge(MagLifePC *pc, BedPad *pad)
 {
     nextWeapon(pc, pad);
+    ror_enhance_saves_free(pc);
     if (g_enhance.dodge == 0.0f)
         return 0;
     if (pc->m_no < MODE_WAIT || pc->m_no > MODE_READY_MOVE || pc->m_health_stat >= 3 || pc->m_unk54 == 1) {
