@@ -629,6 +629,9 @@ extern "C" void func_001FB084(unsigned int theAttacker, int theHit)
     if (ror_enhance_mercy()) return;
 #endif
     int damage = func_001FB624(theAttacker, pc->getOID(), theHit);
+#ifdef ROR_ENHANCE
+    damage = ror_enhance_hurt(damage);
+#endif
     func_001CB460(&D_007812C0, 0x1B, &hp);
     DogActor *actor = &D_006E9840.getScene()->m_actor[func_001CBE38(&D_007812C0, theAttacker)];
     from.f[0] = actor->m_pos.m_x;

@@ -9,7 +9,7 @@
 
 // Constant data: the options are read before the other constructors run.
 extern "C" {
-RorEnhance g_enhance = {1.0f, 0.0f, 1.0f, 1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f};
+RorEnhance g_enhance = {1.0f, 0.0f, 1.0f, 1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 1.0f, 1.0f, 0.0f};
 }
 
 namespace ror {
@@ -31,6 +31,9 @@ const Entry kEntries[] = {
     {"boss", &RorEnhance::boss, 1, 2, 1, 10, "damage to bosses"},
     {"menu", &RorEnhance::menu, 0, 1, 0, 1, "item menu: starts on a usable action, wraps"},
     {"map", &RorEnhance::map, 0, 1, 0, 1, "Select opens the map without carrying it"},
+    {"touch", &RorEnhance::touch, 0, 35, 0, 100, "farther reach for doors and things"},
+    {"hurt", &RorEnhance::hurt, 1, 1, 0, 4, "damage she takes"},
+    {"strike", &RorEnhance::strike, 1, 1, 0.1f, 10, "damage she deals"},
     {"dodge", &RorEnhance::dodge, 0, 1, 0, 1, "a quick step: circle with R1 held, or its key"},
 };
 }
@@ -43,6 +46,19 @@ bool enhance_set(const std::string &item, std::string &err)
         for (const Entry &e : kEntries)
             g_enhance.*e.value = e.on;
         return true;
+    }
+    if (name == "difficulty") {
+        static const struct { const char *name; float hurt, strike, boss; } kLevels[] = {
+            {"story", 0.5f, 1.5f, 2}, {"original", 1, 1, 1}, {"nightmare", 1.75f, 0.75f, 1}};
+        for (const auto &l : kLevels)
+            if (eq != std::string::npos && item.compare(eq + 1, std::string::npos, l.name) == 0) {
+                g_enhance.hurt = l.hurt;
+                g_enhance.strike = l.strike;
+                g_enhance.boss = l.boss;
+                return true;
+            }
+        err = "difficulty is story, original or nightmare";
+        return false;
     }
     for (const Entry &e : kEntries) {
         if (name != e.name)
@@ -132,6 +148,7 @@ void enhance_report()
 
 void enhance_help(FILE *f)
 {
+    fprintf(f, "    %-10s story, original or nightmare: sets hurt, strike and boss\n", "difficulty");
     for (const Entry &e : kEntries)
         fprintf(f, "    %-10s %s (on = %g, off = %g)\n", e.name, e.text, e.on, e.off);
 }

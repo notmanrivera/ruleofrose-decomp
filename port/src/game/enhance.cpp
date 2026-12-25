@@ -2,7 +2,9 @@
 #include "enhance.h"
 #include "emy/emy.h"
 #include "game/gamman.h"
+#include "game/gamtrg.h"
 #include "mag/magscene.h"
+#include "mag/magsystem.h"
 #include "bed/bedpad.h"
 #include "sdk/math.h"
 
@@ -122,8 +124,66 @@ int ror_enhance_mercy()
     return g_enhance.mercy > 0.0f && (s_fell || s_mercy > 0);
 }
 
+// A blow that did something still does.
+static int scaled(int damage, float by)
+{
+    if (by == 1.0f || damage <= 0)
+        return damage;
+    const int now = (int)(damage * by);
+    return now > 0 || by == 0.0f ? now : 1;
+}
+
+int ror_enhance_hurt(int damage)
+{
+    return scaled(damage, g_enhance.hurt);
+}
+
+// Doors and the like are triggers with the cross button (0x10) among their
+// conditions. When she presses it and none answers, the game looks again as
+// if she stood a little to each side, at those triggers only.
+enum { TRG_BUTTON = 0x10 };
+static bool s_again;
+
+int ror_enhance_touch(unsigned int flg)
+{
+    return s_again && !(flg & TRG_BUTTON);
+}
+
+static bool answered(GamTrgMan *self)
+{
+    GamList<GamTrgElem>::iterator it = self->m_list2.begin(), last = self->m_list2.end();
+    for (; it != last; ++it)
+        if ((*it).m_flg & TRG_BUTTON)
+            return true;
+    return false;
+}
+
+void ror_enhance_touch_again(GamTrgMan *self, float *pos, float *rot)
+{
+    if (s_again || g_enhance.touch == 0.0f || D_006E9840.m_pad_ref[0].m_pad->m_trigger != 1 << BEDPAD_BIT_CROSS
+        || (self->m_list2.size() != 0 && answered(self)))
+        return;
+    // in front of her first, then around; straight ahead first, then turned
+    static const float kWay[] = {0.0f, 0.25f, -0.25f, 0.5f, -0.5f, 1.0f}, kTurn[] = {0.0f, 0.4f, -0.4f};
+    s_again = true;
+    for (int t = 0; t < 3; t++) {
+        for (int w = 0; w < 6; w++) {
+            const float way = rot[1] + kWay[w] * DOG_PI;
+            float at[4] = {pos[0] + sinf(way) * g_enhance.touch, pos[1], pos[2] + cosf(way) * g_enhance.touch, pos[3]};
+            float turned[4] = {rot[0], turnOf(rot[1] + kTurn[t]), rot[2], rot[3]};
+            func_001DEE78(self, at, turned);
+            if (self->m_list2.size() != 0) {
+                s_again = false;
+                return;
+            }
+        }
+    }
+    s_again = false;
+}
+
 int ror_enhance_damage(int target, int damage)
 {
+    damage = scaled(damage, g_enhance.strike);
     if (g_enhance.boss == 1.0f)
         return damage;
     EmyMain *p = func_001636A4(&D_007B2140, target);
@@ -137,7 +197,7 @@ int ror_enhance_damage(int target, int damage)
     case 7:     // Martha
     case 8:     // the Mermaid Princess
     case 9:     // the Stray Dog
-        return (int)(damage * g_enhance.boss);
+        return scaled(damage, g_enhance.boss);
     }
     return damage;
 }

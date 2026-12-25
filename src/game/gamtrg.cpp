@@ -3483,6 +3483,9 @@ INCLUDE_RODATA("asm/nonmatchings/game/gamtrg", D_002FD640);
 
 #include "ror.h"
 #include "sdk/math.h"
+#ifdef ROR_ENHANCE
+#include "enhance.h"
+#endif
 extern "C" float func_00217F10(float, float);
 struct HfmCmdArg;
 extern "C" int func_00144A40(HfmCmdArg *);
@@ -3549,6 +3552,9 @@ extern "C" void func_001DEE78(GamTrgMan *arg0, float *arg1, float *arg2)
         for (; it != last; ++it) {
             result = 0x3000000;
             unsigned int flg = (*it).m_flg;
+#ifdef ROR_ENHANCE
+            if (ror_enhance_touch(flg)) continue;
+#endif
             float dx, dy, dz;
             if (flg & 3) {
                 if (D_007812C0.chkSysFlg2(0x8000000)) {
@@ -4034,4 +4040,7 @@ extern "C" void func_001DEE78(GamTrgMan *arg0, float *arg1, float *arg2)
             arg0->m_unk18B5C = count;
         }
     }
+#ifdef ROR_ENHANCE
+    ror_enhance_touch_again(arg0, arg1, arg2);
+#endif
 }

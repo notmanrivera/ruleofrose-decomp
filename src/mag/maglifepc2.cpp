@@ -10,6 +10,9 @@
 #include "emy/emy.h"
 #include "utl/utlgame.h"
 #include "unk/001D1BEC.h"
+#ifdef ROR_ENHANCE
+#include "enhance.h"
+#endif
 extern const unsigned short D_002EA340[][4];
 extern const int D_002EA378[][2];
 #include "unk/TskEnemyMove.h"
@@ -215,6 +218,9 @@ extern "C" int func_0011C64C(MagLifePC *self, MagPCItemData *theData, int theMax
     vecTurnY(&op->m_x, rot);
     addVec(&pos, op);
 
+#ifdef ROR_ENHANCE
+    theRange += g_enhance.touch;
+#endif
     func_001D35AC(&D_007812C0, (GamVec3 *)&pos, (GamList<ObjStat *> *)&list, 5, 0x100000, 0x04008001, theRange);
 
     GamPoolList<ObjStat *>::iterator last = list.end();
@@ -238,6 +244,18 @@ extern "C" int func_0011C64C(MagLifePC *self, MagPCItemData *theData, int theMax
             break;
         }
     }
+#ifdef ROR_ENHANCE
+    // with more in reach, the nearest comes first
+    for (int i = 1; g_enhance.touch != 0.0f && i < count; i++) {
+        const float dx0 = theData[0].m_pos.m_x - pos.m_x, dz0 = theData[0].m_pos.m_z - pos.m_z;
+        const float dx = theData[i].m_pos.m_x - pos.m_x, dz = theData[i].m_pos.m_z - pos.m_z;
+        if (dx * dx + dz * dz < dx0 * dx0 + dz0 * dz0) {
+            const MagPCItemData first = theData[0];
+            theData[0] = theData[i];
+            theData[i] = first;
+        }
+    }
+#endif
     return count;
 }
 

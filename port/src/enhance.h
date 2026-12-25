@@ -15,6 +15,9 @@ struct RorEnhance {
     float boss;         // damage to bosses, 1 = the game's
     float menu;         // 1: the item menu starts on a usable action and wraps
     float map;          // 1: Select opens the map without carrying it
+    float touch;        // how much farther she reaches for doors and things, 0 = the game's
+    float hurt;         // damage she takes, 1 = the game's
+    float strike;       // damage she deals, 1 = the game's
     float dodge;        // 1: a quick step no blow or grab reaches
 };
 
@@ -26,8 +29,12 @@ extern RorEnhance g_enhance;
 // port/src/game/enhance.cpp
 class MagLifePC;
 struct BedPad;
+class GamTrgMan;
 void ror_enhance_pc_live(MagLifePC *pc);        // once per frame, after her mode ran
 int ror_enhance_dodge(MagLifePC *pc, BedPad *pad);      // true: she is dodging, no other input counts
+int ror_enhance_hurt(int damage);
+int ror_enhance_touch(unsigned int flg);        // trigger loop: true: leave this one out of the second look
+void ror_enhance_touch_again(GamTrgMan *self, float *pos, float *rot);  // ... and its end
 int ror_enhance_mercy();                        // true: she cannot be hurt now
 int ror_enhance_damage(int target, int damage); // what she deals to `target`
 

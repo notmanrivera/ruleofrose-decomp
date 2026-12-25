@@ -171,6 +171,10 @@ rorpc ... --settings ror.txt            # the same, one name=value a line, # for
 | `boss` | 2 | 1 | damage to bosses |
 | `menu` | 1 | 0 | the item menu starts on an action that can be used, and wraps around (one press up from the top is Drop) |
 | `map` | 1 | 0 | Select opens the map even when its item is not carried |
+| `touch` | 35 | 0 | when the cross button finds nothing, doors, people and things this much farther answer too |
+| `hurt` | 1 | 1 | damage she takes, times this (0 to 4) |
+| `strike` | 1 | 1 | damage she deals, times this |
+| `difficulty=story` | | `original` | sets the last two and `boss`: `story`, `original` or `nightmare` |
 | `dodge` | 1 | 0 | ○ with the weapon ready, or the dodge key, is a quick step the way the stick points (back, if it is let go) that no blow or grab reaches; it costs a little stamina |
 
 ## How it links
