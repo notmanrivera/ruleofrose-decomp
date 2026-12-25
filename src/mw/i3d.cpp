@@ -3976,7 +3976,143 @@ void func_0021FB30(I3dRenderNodeParams *theParams)
     theParams->m_unk14 = 0;
 }
 
+// NON_MATCHING: 50/198 differ, 3 relocs differ, 56 edits
+#ifdef NON_MATCHING
+extern void func_00225460(I3dDmaBuffer *theBuffer, const I3dDmaBufferRef *theRef);
+extern int func_00226060(const I3dDmaBuffer *theBuffer, unsigned int theDestination, unsigned char theFlag);
+extern unsigned long long *func_002261B8(const I3dDmaBuffer *theBuffer, unsigned long long *thePacket, unsigned int theDestination, unsigned char theFlag);
+extern const unsigned int D_00302C40[][12];
+extern I3dVifQuadword D_00303030;
+typedef struct I3rDmaSubEntryInfo {
+    unsigned int m_unk00;
+    unsigned char m_unk04;
+    unsigned char m_unk05;
+} I3rDmaSubEntryInfo;
+typedef struct I3rDmaGroupHeader {
+    unsigned int *m_unk00;
+    unsigned int m_unk04;
+} I3rDmaGroupHeader;
+u_long128 *func_0021FB50(const I3rItemEntry *theItem, u_long128 *thePacket)
+{
+    I3dDmaBuffer buf0;
+    I3dDmaBuffer buf1;
+    I3dDmaBuffer buf2;
+    register I3dDmaBuffer *buf2Ptr PS2_REG("$21") = &buf2;
+    register unsigned long long *packet PS2_REG("$18") = (unsigned long long *)thePacket;
+    I3rItemData *outerList = theItem->m_itemData;
+    I3rItemEntry *outerEntry = outerList->m_entries;
+    I3rItemEntry *outerEnd = outerEntry + I3D_U24(outerList->m_unk4);
+
+    do {
+        register I3rDmaGroupHeader *header PS2_REG("$17") = (I3rDmaGroupHeader *)outerEntry->m_unk0;
+        register const I3dDmaBufferRef *ref0 PS2_REG("$16") = (const I3dDmaBufferRef *)outerEntry->m_itemData[4].m_entries;
+        I3rItemData *data2;
+        unsigned int aligned;
+        register unsigned long long vifDirect PS2_REG("$22");
+        register unsigned int *midOffsets PS2_REG("$23");
+        I3rItemData *midData;
+        register I3rItemEntry *midEntry PS2_REG("$20");
+        I3rItemEntry *midEnd;
+
+        func_00225460(&buf0, ref0);
+        if (ref0->m_unk04 >= 0) {
+            func_00226060(&buf0, 0x1DC, 0);
+        }
+
+        data2 = &outerEntry->m_itemData[2];
+        if (I3D_U24(data2->m_unk4) != 0) {
+            register const I3dDmaBufferRef *ref1 PS2_REG("$16") = (const I3dDmaBufferRef *)data2->m_entries;
+            func_00225460(&buf1, ref1);
+            if (ref1->m_unk04 >= 0) {
+                func_00226060(&buf1, 0x22C, 0);
+            }
+        } else {
+            buf1.m_unk00 = 0;
+        }
+
+        aligned = ((unsigned int)(__SIZE_TYPE__)packet + 0xFU) & ~0xFU;
+        header->m_unk04 = (aligned << 4) >> 4;
+        vifDirect = 0x30000000ULL;
+        packet = func_002261B8(&buf1,
+                               func_002261B8(&buf0, (unsigned long long *)(__SIZE_TYPE__)aligned, 0x1DC, 0),
+                               0x22C, 0);
+        packet[1] = 0;
+        packet[0] = 0x60000000ULL;
+        packet += 2;
+
+        midOffsets = header->m_unk00;
+        midData = outerEntry->m_itemData;
+        midEntry = midData->m_entries;
+        midEnd = midEntry + I3D_U24(midData->m_unk4);
+
+        do {
+            unsigned int aligned2 = ((unsigned int)(__SIZE_TYPE__)packet + 0xFU) & ~0xFU;
+            unsigned long long *out = (unsigned long long *)(__SIZE_TYPE__)aligned2;
+            I3rItemData *subData;
+            register I3rItemEntry *subEntry PS2_REG("$18");
+            register I3rItemEntry *subEnd PS2_REG("$19");
+
+            *midOffsets = (aligned2 << 4) >> 4;
+            subData = midEntry->m_itemData;
+            subEntry = subData->m_entries;
+            subEnd = subEntry + I3D_U24(subData->m_unk4);
+
+            do {
+                I3rItemData *subList0 = &subEntry->m_itemData[0];
+                I3rItemData *subList1;
+                register const I3rDmaSubEntryInfo *info PS2_REG("$16");
+                u_long64 q0;
+                u_long64 q1;
+
+                if (I3D_U24(subList0->m_unk4) != 0) {
+                    register const I3dDmaBufferRef *subRef0 PS2_REG("$16") = (const I3dDmaBufferRef *)subList0->m_entries;
+                    func_00225460(&buf0, subRef0);
+                    if (subRef0->m_unk04 >= 0) {
+                        func_00226060(&buf0, 0x17, 1);
+                    }
+                } else {
+                    buf0.m_unk00 = 0;
+                }
+
+                subList1 = &subEntry->m_itemData[1];
+                if (I3D_U24(subList1->m_unk4) != 0) {
+                    register const I3dDmaBufferRef *subRef1 PS2_REG("$16") = (const I3dDmaBufferRef *)subList1->m_entries;
+                    func_00225460(buf2Ptr, subRef1);
+                    if (subRef1->m_unk04 >= 0) {
+                        func_00226060(buf2Ptr, 0x2B, 1);
+                    }
+                } else {
+                    buf2.m_unk00 = 0;
+                }
+
+                info = (const I3rDmaSubEntryInfo *)subEntry->m_unk0;
+                q1 = ((u_long64)((info->m_unk04 << 18) | 0x65008003) << 32) | 0x01000101;
+                q0 = ((u_long64)info->m_unk00 << 32) | vifDirect | info->m_unk04;
+                ++subEntry;
+                out[0] = q0;
+                out[1] = q1;
+                out = func_002261B8(buf2Ptr, func_002261B8(&buf0, out + 2, 0x17, 1), 0x2B, 1);
+                out[1] = D_00303030.m_dwords[0];
+                out[0] = ((unsigned long long)(unsigned int)(__SIZE_TYPE__)&D_00302C40[info->m_unk05] << 32) |
+                         vifDirect | 3;
+                out += 2;
+            } while (subEntry != subEnd);
+
+            out[1] = 0;
+            out[0] = 0x60000000ULL;
+            packet = out + 2;
+            ++midEntry;
+            ++midOffsets;
+        } while (midEntry != midEnd);
+
+        ++outerEntry;
+    } while (outerEntry != outerEnd);
+
+    return (u_long128 *)packet;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/mw/i3d", func_0021FB50);
+#endif
 
 // NON_MATCHING: 60/140 differ, 60 edits
 #ifdef NON_MATCHING
