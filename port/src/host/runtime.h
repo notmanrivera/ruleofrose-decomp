@@ -19,6 +19,7 @@ namespace ror {
 const unsigned PRESS_MORE = 0x10000;    // --press N:more
 const unsigned PRESS_KEEP = 0x20000;    // --press N:keep
 const unsigned PRESS_BACK = 0x40000;    // --press N:back
+const unsigned PRESS_LOOK = 0x100000;   // the right stick: this left, then right, up, down
 
 struct Options {
     std::string elf;            // --elf: the game's SLUS_214.48

@@ -8,6 +8,8 @@
 #include "bed/bedpad.h"
 #include "sdk/math.h"
 
+extern "C" float atan2f(float, float);
+extern "C" float func_00133454(MagScene *, DogModelHit *, DogVector *, DogVector *, int);
 extern "C" float func_0011B128(MagLifePC *self);
 extern "C" void func_0011BDC0(MagLifePC *self);
 extern "C" void func_0011C1E8(MagLifePC *self, int theMode, int theA, int theForce);
@@ -87,6 +89,74 @@ void ror_enhance_arrive()
 int ror_enhance_stay()
 {
     return func_001CF9D4(&D_007812C0) || (!s_jumped && !D_007812C0.chkSysFlg(0x100));
+}
+
+// The game's camera runs on rails and looks at her. The first push of the
+// right stick takes it from where it is; from then on it goes around her, as
+// far away as it was within reason, and never behind a wall.
+static float turnOf(float angle);
+static bool s_free;
+static float s_yaw, s_pitch, s_far, s_near;
+static float s_fov;         // the rail's
+static const float CAMERA_NEAR = 300.0f, CAMERA_FAR = 420.0f, CAMERA_LEAST = 90.0f, CAMERA_FOV = 1.05f;
+
+static float limited(float value, float low, float high)
+{
+    return value < low ? low : value > high ? high : value;
+}
+
+void ror_enhance_camera(MagScene *scene)
+{
+    float yaw = 0.0f, pitch = 0.0f;
+    MagLifePC *pc = &scene->m_pc;
+    int mode = scene->m_cam_mode & 0xF;
+    if (!ror_look(&yaw, &pitch) || g_enhance.camera == 0.0f || pc->m_actor == 0 || (mode != 3 && mode != 4)) {
+        ror_enhance_camera_back();
+        return;
+    }
+    DogCamera *camera = scene->getCamera();
+    DogVector head = pc->m_actor->m_pos;
+    head.m_y -= 120.0f;
+    if (!s_free) {
+        if (yaw == 0.0f && pitch == 0.0f)
+            return;
+        float x = camera->m_pos.m_x - head.m_x, y = camera->m_pos.m_y - head.m_y, z = camera->m_pos.m_z - head.m_z;
+        float flat = sqrtf(x * x + z * z);
+        s_yaw = atan2f(x, z);
+        s_pitch = atan2f(-y, flat);
+        s_near = s_far = sqrtf(flat * flat + y * y);
+        s_free = true;
+        s_fov = camera->m_fov;
+    }
+    if (camera->m_fov != CAMERA_FOV) {      // another rail has set its own
+        s_fov = camera->m_fov;
+        camera->m_fov = CAMERA_FOV;
+    }
+    s_yaw = turnOf(s_yaw + yaw);
+    s_pitch = limited(s_pitch + pitch, -0.35f, 1.2f);
+    s_far += (limited(s_far, CAMERA_NEAR, CAMERA_FAR) - s_far) * 0.15f;
+    DogVector way(sinf(s_yaw) * cosf(s_pitch) * s_far, -sinf(s_pitch) * s_far, cosf(s_yaw) * cosf(s_pitch) * s_far, 1.0f);
+    DogModelHit hit;
+    hit.m_node = -1;
+    float wall = func_00133454(scene, &hit, &head, &way, -1);
+    float distance = wall >= 0.0f && wall <= 1.0f ? limited(wall * s_far - 25.0f, CAMERA_LEAST, s_far) : s_far;
+    s_near = distance < s_near ? distance : s_near + (distance - s_near) * 0.15f;     // in at once, out gently
+    float part = s_near / s_far;
+    camera->m_pos.m_x = head.m_x + way.m_x * part;
+    camera->m_pos.m_y = head.m_y + way.m_y * part;
+    camera->m_pos.m_z = head.m_z + way.m_z * part;
+    camera->m_dirty = 1;
+    camera->lookAt(head, 0);
+    pc->m_unk114 = 9999.0f;     // the stick is read again as the camera turns
+}
+
+int ror_enhance_camera_back()
+{
+    bool was = s_free;
+    if (was && D_006E9840.getScene()->getCamera()->m_fov == CAMERA_FOV)
+        D_006E9840.getScene()->getCamera()->m_fov = s_fov;
+    s_free = false;
+    return was;
 }
 
 void ror_enhance_pc_live(MagLifePC *pc)

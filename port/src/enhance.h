@@ -21,6 +21,7 @@ struct RorEnhance {
     float skip;         // 1: a button held runs the scenes fast
     float doors;        // 1: the way from one room to the next runs fast
     float sign;         // 1: a sign shows when something would answer the button
+    float camera;       // 1: the right stick or the mouse turns the camera around her
     float dodge;        // 1: a quick step no blow or grab reaches
 };
 
@@ -33,6 +34,7 @@ extern RorEnhance g_enhance;
 class MagLifePC;
 struct BedPad;
 class GamTrgMan;
+class MagScene;
 void ror_enhance_pc_live(MagLifePC *pc);        // once per frame, after her mode ran
 int ror_enhance_dodge(MagLifePC *pc, BedPad *pad);      // true: she is dodging, no other input counts
 int ror_enhance_hurt(int damage);
@@ -45,6 +47,8 @@ int ror_enhance_stay();                         // true: it was not a way out, t
 int ror_enhance_looking();                      // true: the trigger loop is only asked, nothing may happen
 void ror_enhance_answers();                     // ... and a trigger says yes
 void ror_enhance_look(GamTrgMan *self, float *pos, float *rot);     // its end: asks
+void ror_enhance_camera(MagScene *scene);       // once per frame at play, after the game placed it
+int ror_enhance_camera_back();                  // L2 or R2: true: it was hers, and is the game's again
 int ror_enhance_mercy();                        // true: she cannot be hurt now
 int ror_enhance_damage(int target, int damage); // what she deals to `target`
 
@@ -59,6 +63,7 @@ void ror_keys_screen(int screen, int zoomed);   // each frame, by a screen with 
 int ror_dodge_key();                            // true once for each press of the dodge key
 void ror_hurry_door(int vsyncs);                // run fast for so long, at most
 void ror_show_sign();                           // something would answer the button
+int ror_look(float *yaw, float *pitch);         // how far to turn the camera since the last call, radians; false: she is not at play
 int ror_prompt_keys();                          // 1 + the screen: show its keys, 0: the pad's buttons
 const char *ror_key_label(unsigned int button); // of a pad button; "@R": the mouse's right button
 #ifdef __cplusplus

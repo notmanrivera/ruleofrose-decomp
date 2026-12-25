@@ -7,6 +7,7 @@
 
 #include <SDL3/SDL.h>
 #include <ctype.h>
+#include <math.h>
 #include <string.h>
 
 namespace ror {
@@ -62,6 +63,7 @@ int g_screen, g_zoomed;         // the last ror_keys_screen
 long g_screen_end;
 bool g_hurrying;                // its key is down
 long g_sign_end;
+float g_mouse_x, g_mouse_y;      // moved since the camera asked
 long g_door_end;                // a way out runs fast until then
 bool g_dodging;                 // its key is down
 long g_dodge_end;
@@ -258,6 +260,10 @@ void input_event(const SDL_Event &e)
         if (e.gaxis.value > 16000 || e.gaxis.value < -16000)
             g_last = GAMEPAD;
         break;
+    case SDL_EVENT_MOUSE_MOTION:
+        g_mouse_x += e.motion.xrel;
+        g_mouse_y += e.motion.yrel;
+        break;
     case SDL_EVENT_WINDOW_FOCUS_LOST:       // no key stays down behind another window
         memset(g_down, 0, sizeof g_down);
         break;
@@ -316,6 +322,23 @@ extern "C" int ror_prompt_keys()
     if (g_prompts != AUTO)
         return g_prompts == KEYS ? 1 + screen() : 0;
     return !SDL_HasGamepad() || g_last == KEYBOARD ? 1 + screen() : 0;
+}
+
+extern "C" int ror_look(float *yaw, float *pitch)
+{
+    using namespace ror;
+    const float kMouse = 0.0025f, kStick = 0.085f;      // radians a dot, and a game frame
+    uint8_t sticks[4];
+    pad_sticks(sticks);
+    float turn[2] = {g_mouse_x * kMouse, g_mouse_y * kMouse};
+    g_mouse_x = g_mouse_y = 0;
+    for (int i = 0; i < 2; i++) {
+        const float at = (sticks[i] - 128) / 127.0f, push = SDL_max(fabsf(at) - 0.25f, 0.0f) / 0.75f;
+        turn[i] += (at < 0 ? -push : push) * push * kStick;
+    }
+    *yaw = -turn[0];
+    *pitch = turn[1] * 0.7f;
+    return input_playing();
 }
 
 extern "C" void ror_show_sign()

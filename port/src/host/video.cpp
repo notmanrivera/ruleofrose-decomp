@@ -1,6 +1,7 @@
 // The window, the pad and the screenshots, with SDL3. Each vsync shows what
 // the PS2's display circuit would read from the GS's memory (gs.cpp).
 #include "gs.h"
+#include "enhance.h"
 #include "runtime.h"
 
 #include <SDL3/SDL.h>
@@ -355,6 +356,15 @@ void video_frame(const char *who)
         g_sticks[1] = axis(SDL_GAMEPAD_AXIS_RIGHTY);
         g_sticks[2] = axis(SDL_GAMEPAD_AXIS_LEFTX);
         g_sticks[3] = axis(SDL_GAMEPAD_AXIS_LEFTY);
+    }
+    for (const auto &p : g_opt.presses)
+        for (int i = 0; i < 4; i++)
+            if (p.bit & PRESS_LOOK << i && g_vsyncs >= p.from && g_vsyncs < p.to)
+                g_sticks[i / 2] = i & 1 ? 0xFF : 0;
+    if (g_window) {     // the mouse belongs to the camera while she can be moved
+        const bool mine = g_enhance.camera != 0.0f && input_playing();
+        if (mine != SDL_GetWindowRelativeMouseMode(g_window))
+            SDL_SetWindowRelativeMouseMode(g_window, mine);
     }
     g_buttons = input_read(g_sticks);
     if (shot_at(g_vsyncs)) {

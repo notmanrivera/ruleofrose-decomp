@@ -99,7 +99,8 @@ static void parse_presses(std::string list)
         {"down", 0x0040}, {"left", 0x0080}, {"l2", 0x0100}, {"r2", 0x0200},
         {"l1", 0x0400}, {"r1", 0x0800}, {"triangle", 0x1000}, {"circle", 0x2000},
         {"cross", 0x4000}, {"square", 0x8000}, {"more", PRESS_MORE},
-        {"keep", PRESS_KEEP}, {"back", PRESS_BACK},
+        {"keep", PRESS_KEEP}, {"back", PRESS_BACK}, {"lookleft", PRESS_LOOK},
+        {"lookright", PRESS_LOOK << 1}, {"lookup", PRESS_LOOK << 2}, {"lookdown", PRESS_LOOK << 3},
     };
     for (size_t at = 0; at < list.size();) {
         size_t end = std::min(list.find(',', at), list.size());

@@ -33,6 +33,9 @@ void utlFindClear(UtlFind *theFind);
 extern "C" void termWorld__9MagLifePC(MagLifePC *self);
 extern "C" void reset4MapJump__10MagLifeBwn(MagLifeBwn *theBwn);
 struct MagLifePC;
+#ifdef ROR_ENHANCE
+#include "enhance.h"
+#endif
 extern "C" float func_002337E0(const float *, const float *, const float *, float *);
 void vecNormalize(float *v);
 extern "C" void func_00130258(MagLifeWindow *w, int a, int b, const char *str, int d);
@@ -736,6 +739,9 @@ void MagScene::func_001327DC(BedPad *thePad0, BedPad *thePad1)
         }
         unsigned int trigger = thePad0->m_trigger;
         if (((trigger >> BEDPAD_BIT_L2) & 1) || ((trigger >> BEDPAD_BIT_R2) & 1)) {
+#ifdef ROR_ENHANCE
+            if (!ror_enhance_camera_back())
+#endif
             func_0013D5E4(this);
         }
         if (m_pc.getActor()) {
@@ -751,6 +757,9 @@ void MagScene::func_001327DC(BedPad *thePad0, BedPad *thePad1)
         func_0013233C(this);
         func_0013262C(this, 0);
         func_0013E548(this);
+#ifdef ROR_ENHANCE
+        ror_enhance_camera(this);
+#endif
         transform__11DogEntityEx(&m_camera);
         func_00132048(this);
         func_0014062C(this);
