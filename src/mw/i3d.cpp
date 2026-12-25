@@ -5307,12 +5307,152 @@ void func_00221F50(I3rItem *theItem, I3dPacketState *thePacket, unsigned int the
 INCLUDE_ASM("asm/nonmatchings/mw/i3d", func_00221F50);
 #endif
 
+// NON_MATCHING: 208/220 differ, 17 relocs differ, 106 edits
+#ifdef NON_MATCHING
+extern void func_00225460(I3dDmaBuffer *, const I3dDmaBufferRef *);
+extern unsigned int func_00225670(I3dDmaBuffer *, I3dDmaBuffer *, unsigned long long *, const I3rItemEntry *, const I3rItemEntry *, I3dMatrix *, unsigned int, unsigned int);
+extern unsigned int func_00225AF0(I3dDmaBuffer *, I3dDmaBuffer *, unsigned long long *, const I3rItemEntry *, const I3rItemEntry *, void *, void *, unsigned int);
+extern unsigned long long *func_002261B8(const I3dDmaBuffer *, unsigned long long *, unsigned int, unsigned char);
+extern unsigned long long *func_00223A68(I3dPacketState *, unsigned int);
+extern int func_00223AA8(I3dPacketState *, unsigned char *);
+void func_002221E8(const I3rItemEntry *theItem, I3dPacketState *thePacket,
+                   const I3rItemEntry *theEnd, unsigned int theAddress,
+                   unsigned int *theIndices, unsigned int theLinkValue,
+                   unsigned int theCount, unsigned char theFlag,
+                   I3dDraw *theDraw, I3dRenderItemContext *theContext)
+{
+    struct {
+        unsigned int m_unk00;
+        unsigned int m_unk04;
+        unsigned int m_unk08;
+        int m_unk0C;
+        int m_unk10;
+    } entries[16];
+    I3dDmaBuffer buf1;
+    I3dDmaBuffer buf2;
+    register unsigned long long addressTag PS2_REG("$16") = (unsigned long long)(int)theAddress << 32;
+    register I3rItemEntry *entry PS2_REG("$21");
+    I3rItemEntry *end;
+    I3dMatrix *ctxMat;
+    unsigned int valA4;
+    unsigned int valA0;
+    int hasBlend;
+    const I3dVector *ctxVec;
+
+    entry = func_0022A7D0((I3rItem *)theItem);
+    end = func_0022A7E0((I3rItem *)theItem);
+    ctxVec = (const I3dVector *)&theContext->m_unk80;
+    {
+        unsigned long long *packet = func_00223B88(thePacket, 0, 0, (unsigned int)(__SIZE_TYPE__)theEnd);
+
+        packet[1] = 0;
+        packet[0] = addressTag | 0x50000000ULL;
+        func_00223BE0(thePacket, packet + 2);
+    }
+    valA4 = *(const unsigned int *)(__SIZE_TYPE__)theContext->m_unkA4;
+    valA0 = *(const unsigned int *)(__SIZE_TYPE__)theContext->m_unkA0;
+    hasBlend = theContext->m_unk250 != 0;
+    ctxMat = theContext->m_unk98;
+
+    do {
+        register typeof(entries[0]) *q PS2_REG("$20") = entries;
+        unsigned long long *out = (unsigned long long *)(__SIZE_TYPE__)func_0021F320(theDraw);
+        int remaining = end - entry;
+        I3rItemEntry *batchEnd = entry + ((unsigned int)remaining < 17U ? remaining : 16);
+
+        do {
+            I3rItemData *data;
+            const I3rItemEntry *start;
+            unsigned int next;
+            unsigned long long *nextOut;
+            const I3rRenderItemLink *link;
+
+            func_00225460(&buf1, (const I3dDmaBufferRef *)entry->m_itemData[4].m_entries);
+            func_00225460(&buf2, (const I3dDmaBufferRef *)entry->m_itemData[2].m_entries);
+            if (hasBlend != 0) {
+                data = &entry->m_itemData[5];
+                start = data->m_entries;
+                next = func_00225AF0(&buf1, &buf2, out, start,
+                                     start + I3D_U24(data->m_unk4),
+                                     theContext->m_unk248, theContext->m_unk24C, valA0);
+            } else {
+                data = &entry->m_itemData[5];
+                start = data->m_entries;
+                next = func_00225670(&buf1, &buf2, out, start,
+                                     start + I3D_U24(data->m_unk4),
+                                     ctxMat, valA4, valA0);
+            }
+            out = (unsigned long long *)(__SIZE_TYPE__)((next + 0xFU) & ~0xFU);
+            q->m_unk00 = ((unsigned int)(__SIZE_TYPE__)out << 4) >> 4;
+            nextOut = func_002261B8(&buf2,
+                                    func_002261B8(&buf1, out, 0x1DC, 0),
+                                    0x22C, 0);
+            nextOut[1] = 0;
+            nextOut[0] = 0x60000000ULL;
+            link = entry->m_renderLink;
+            nextOut += 2;
+            out = nextOut;
+            q->m_unk08 = link->m_unk09;
+            ++entry;
+            q->m_unk04 = link->m_unk00;
+            q->m_unk10 = theFlag;
+            ++q;
+        } while (entry != batchEnd);
+
+        func_0021F328(theDraw, (unsigned int)(__SIZE_TYPE__)out);
+        {
+            typeof(entries[0]) *iter = entries;
+            unsigned long long *packet = func_00223A68(thePacket, 0);
+
+            if (iter != q) {
+                register unsigned int tag12 PS2_REG("$23") = 0x60028003;
+                register unsigned int tag15 PS2_REG("$22") = 0x14000001;
+
+                do {
+                    unsigned long long linkTag = ((unsigned long long)iter->m_unk00 << 32) | 0x50000000ULL;
+                    unsigned int flag;
+                    unsigned int mode;
+                    unsigned int *words;
+
+                    packet[1] = 0;
+                    packet[0] = linkTag;
+                    flag = iter->m_unk10 != 0;
+                    packet += 2;
+                    mode = iter->m_unk08;
+                    words = (unsigned int *)func_0021B490(packet, 4, 0x10, 0,
+                                                        0x01000101, 0x6C038000);
+                    words[0] = 0x190;
+                    words[1] = 0x3F4;
+                    words[2] = 0x3F2;
+                    func_00236980((float *)&words[4], *ctxVec);
+                    words[11] = mode;
+                    words[8] = 0;
+                    words[9] = flag ? 0x8000 : 0;
+                    words[10] = 0;
+                    packet = (unsigned long long *)(words + 16);
+                    words[12] = tag12;
+                    words[13] = 0x15;
+                    words[14] = 0;
+                    words[15] = tag15;
+                    packet = func_00221080(packet,
+                                           (const signed char *)(__SIZE_TYPE__)theLinkValue,
+                                           theIndices,
+                                           (const unsigned int *)(__SIZE_TYPE__)iter->m_unk04,
+                                           theCount);
+                    ++iter;
+                } while (iter != q);
+            }
+            func_00223AA8(thePacket, (unsigned char *)packet);
+        }
+    } while (entry != end);
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/mw/i3d", func_002221E8);
+#endif
 
 // NON_MATCHING: 134/187 differ, 9 relocs differ, 73 edits
 #ifdef NON_MATCHING
 extern void func_00225460(I3dDmaBuffer *theBuffer, const I3dDmaBufferRef *theRef);
-extern unsigned int func_00225670(I3dDmaBuffer *, I3dDmaBuffer *, unsigned long long *, const I3rItemEntry *, const I3rItemEntry *, I3dMatrix *, unsigned int, unsigned int);
 extern void func_00225FD8(I3dDmaBuffer *, I3dVector);
 extern float func_00226C18(const I3dViewState *theViewState, const I3dVector thePos);
 extern unsigned long long *func_002261B8(const I3dDmaBuffer *theBuffer, unsigned long long *thePacket, unsigned int theDestination, unsigned char theFlag);

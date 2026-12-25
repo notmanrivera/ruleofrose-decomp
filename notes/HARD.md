@@ -6,7 +6,7 @@ as NON_MATCHING with a `Blocker:` line; still not matched. Closest first: the
 top rows are for a stronger model, a second model family or the permuters.
 VU0/COP0 functions are in `notes/IMPOSSIBLE.md` instead.
 
-108 functions.
+109 functions.
 
 | edits | file | function | blocker | why here |
 |---:|---|---|---|---|
@@ -115,6 +115,7 @@ VU0/COP0 functions are in `notes/IMPOSSIBLE.md` instead.
 | 83 | `mw/i3d` | func_0021A270 | size: GCC folds the incremental packet cursor updates into base-relative stores and schedu | attempt.py: 4 tries without gain |
 | 87 | `mw/i3d` | func_00221F50 | regs: theBounds takes fp while thePacket spills to 0x50(sp), plus prologue/loop scheduling | attempt.py: 4 tries without gain |
 | 97 | `mw/i3d` | func_002190C8 | regs: ee-gcc 3.2 does not spill 0x50000000 to hi1 (mthi1/mfhi1) and schedules loop constan | attempt.py: 4 tries without gain |
+| 106 | `mw/i3d` | func_002221E8 | sched: ctxVec hoisted before func_0022A7D0 in prologue, nextOut += 2 folded into addiu $s0 | Blocker commit |
 | 133 | `mw/i3d` | func_0021ED90 | size: GCC folds the incremental packet cursor updates into base-relative stores and omits  | attempt.py: 4 tries without gain |
 | 135 | `mw/i3d` | func_0021CFE8 | other: splat includes unsplit function at 0x0021D2E0..0x0021D310 (135 edits) | Blocker commit |
 | 166 | `mw/i3d` | func_002197C8 | regs: ee-gcc 3.2 emits lwu instead of lw on m_levels bitpacking, hoists m_height/m_width l | attempt.py: 4 tries without gain |
