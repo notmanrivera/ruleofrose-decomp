@@ -6,6 +6,17 @@
 #include "utl/utltm2.h"
 #include "sdk/stdio.h"
 #include "sdk/libdma.h"
+static __inline__ void fixupU32(unsigned int *thePtr, unsigned int theBase)
+{
+    unsigned int offset = *thePtr;
+    if (offset == (unsigned int)-1) {
+        *thePtr = 0;
+        offset = 0;
+    }
+    if (offset != 0) {
+        *thePtr = offset + theBase;
+    }
+}
 extern const I3dVector D_00302A30[3];
 /* The view of the RAM that does not go through the cache; a PC has one view. */
 #ifdef TARGET_PC
@@ -8376,7 +8387,61 @@ void func_0022BAE8(I3cTreeNode *theNode, unsigned int theBase)
 INCLUDE_ASM("asm/nonmatchings/mw/i3d", func_0022BAE8);
 #endif
 
-INCLUDE_ASM("asm/nonmatchings/mw/i3d", func_0022BBA0);
+int func_0022BBA0(I3cRoot *theRoot)
+{
+    if (theRoot->m_unk10 != 0) {
+        unsigned int base = (unsigned int)(__SIZE_TYPE__)theRoot;
+        unsigned short nodeCount;
+        unsigned short groupCount;
+        int i;
+
+        nodeCount = theRoot->m_nodeCount;
+        fixupU32((unsigned int *)&theRoot->m_nodes, base);
+
+        if (nodeCount != 0) {
+            unsigned int nodeIndex = 0;
+
+            i = nodeCount;
+            do {
+                I3cNode *node = &theRoot->m_nodes[nodeIndex];
+                unsigned short entryCount;
+
+                entryCount = node->m_unk04;
+                fixupU32((unsigned int *)&node->m_name, base);
+                fixupU32((unsigned int *)&node->m_unk08, base);
+
+                if (entryCount != 0) {
+                    int entryRem = entryCount;
+                    unsigned int entryIndex = 0;
+
+                    do {
+                        fixupU32((unsigned int *)&((I3cNodeEntry *)(*(unsigned int *)&node->m_unk08))[entryIndex].m_unk28, base);
+                        fixupU32((unsigned int *)&((I3cNodeEntry *)(*(unsigned int *)&node->m_unk08))[entryIndex].m_unk24, base);
+                        fixupU32((unsigned int *)&((I3cNodeEntry *)(*(unsigned int *)&node->m_unk08))[entryIndex].m_unk2C, base);
+
+                        --entryRem;
+                        func_0022BA50(((I3cNodeEntry *)(*(unsigned int *)&node->m_unk08))[entryIndex].m_unk28, base);
+                        ++entryIndex;
+                    } while (entryRem != 0);
+                }
+
+                --i;
+                ++nodeIndex;
+            } while (i != 0);
+        }
+
+        groupCount = theRoot->m_unk16;
+        fixupU32((unsigned int *)&theRoot->m_groupNames, base);
+
+        for (i = 0; i < (int)groupCount; ++i) {
+            fixupU32(&((unsigned int *)(*(unsigned int *)&theRoot->m_groupNames))[i], base);
+        }
+
+        theRoot->m_unk10 = 0;
+    }
+
+    return 0;
+}
 
 INCLUDE_ASM("asm/nonmatchings/mw/i3d", func_0022BDB0);
 

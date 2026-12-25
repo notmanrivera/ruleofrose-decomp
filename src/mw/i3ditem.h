@@ -242,15 +242,24 @@ typedef struct I3mTrack {
     unsigned short m_unk06; /* Keyframe count. */
 } I3mTrack;
 
+typedef struct I3cNodeEntry {
+    unsigned char m_pad00[0x24];
+    void *m_unk24;
+    struct I3cTreeNode *m_unk28;
+    void *m_unk2C;
+} I3cNodeEntry;
+
 typedef struct I3cNode {
     const char *m_name;
-    unsigned char m_pad04[2];
+    unsigned short m_unk04;
     unsigned short m_unk06;
-    unsigned char m_pad08[4];
+    I3cNodeEntry *m_unk08;
 } I3cNode;
 
 typedef struct I3cRoot {
-    unsigned char m_pad00[0x12];
+    unsigned char m_pad00[0x10];
+    unsigned char m_unk10;
+    unsigned char m_pad11;
     unsigned char m_unk12;
     unsigned char m_pad13;
     unsigned short m_nodeCount;
