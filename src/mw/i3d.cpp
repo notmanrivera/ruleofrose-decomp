@@ -7148,7 +7148,111 @@ INCLUDE_RODATA("asm/nonmatchings/mw/i3d", D_003038D0);
 
 INCLUDE_ASM("asm/nonmatchings/mw/i3d", func_0022A050);
 
+// NON_MATCHING: 73/122 differ, 3 relocs differ, 23 edits
+#ifdef NON_MATCHING
+extern int func_00228C78(unsigned int);
+extern unsigned char D_002DB350[];
+unsigned long long *func_0022A448(unsigned long long *thePacket, const I3rRenderItemInfo *theInfo)
+{
+    int afail = 0;
+    int dirty = 0;
+    int aref = 0;
+    int atst = 1;
+    int ate = 0;
+    int ztst = 2;
+    int datm = 0;
+    int date = 0;
+
+    if (theInfo->m_unk33 != 0) {
+        ate = 1;
+        afail = func_00228C78(theInfo->m_unk33);
+        atst = 0;
+        dirty = 1;
+    } else if (theInfo->m_unk2D != 0) {
+        ate = 1;
+        atst = D_002DB350[theInfo->m_unk2D];
+        aref = (int)(theInfo->m_unk10 * 128.0f);
+        if (aref < 0) {
+            aref = 0;
+        }
+        if (aref >= 0x100) {
+            aref = 0xFF;
+        }
+        afail = func_00228C78(theInfo->m_unk2C);
+        dirty = 1;
+    }
+
+    switch (theInfo->m_unk35) {
+    case 0:
+        break;
+    case 2:
+        date = 0;
+        dirty = 1;
+        break;
+    case 9:
+        date = 1;
+        datm = 1;
+        dirty = 1;
+        break;
+    case 10:
+        date = 1;
+        datm = 0;
+        dirty = 1;
+        break;
+    }
+
+    switch (theInfo->m_unk2F) {
+    case 0:
+    case 3:
+    case 4:
+    case 5:
+    case 6:
+    case 7:
+    case 8:
+    case 9:
+    case 10:
+    case 11:
+    case 12:
+    case 13:
+    case 14:
+    case 15:
+    case 16:
+    case 17:
+    case 18:
+        break;
+    case 1:
+        ztst = 0;
+        dirty = 1;
+        break;
+    case 2:
+        ztst = 1;
+        dirty = 1;
+        break;
+    case 19:
+        ztst = 3;
+        dirty = 1;
+        break;
+    case 20:
+        ztst = 2;
+        dirty = 1;
+        break;
+    }
+
+    if (dirty != 0) {
+        long long t0 = ((long long)afail << 12) | ((long long)datm << 15);
+        long long t1 = ((long long)ate | ((long long)ztst << 17)) | t0;
+        long long t2 = ((long long)atst << 1) | ((long long)aref << 4);
+        long long t3 = ((long long)date << 14) | 0x10000LL;
+
+        thePacket[0] = t1 | (t2 | t3);
+        thePacket[1] = 0x47;
+        thePacket += 2;
+    }
+    return thePacket;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/mw/i3d", func_0022A448);
+#endif
 
 unsigned long long *func_0022A638(unsigned long long *thePacket, const I3rRenderItemInfo *theInfo)
 {

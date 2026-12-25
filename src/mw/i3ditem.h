@@ -102,8 +102,19 @@ typedef struct I3rRenderItemInfo {
     unsigned short m_unk08;
     unsigned char m_unk0A;
     unsigned char m_unk0B;
-    unsigned char m_pad0C[0x18];
+    unsigned char m_pad0C[4];
+    float m_unk10;
+    unsigned char m_pad14[0x10];
     unsigned int m_unk24;
+    unsigned char m_pad28[4];
+    unsigned char m_unk2C;
+    unsigned char m_unk2D;
+    unsigned char m_pad2E;
+    unsigned char m_unk2F;
+    unsigned char m_pad30[3];
+    unsigned char m_unk33;
+    unsigned char m_pad34;
+    unsigned char m_unk35;
 } I3rRenderItemInfo;
 
 typedef struct I3rRenderItemEntryData {
