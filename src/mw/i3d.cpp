@@ -6779,7 +6779,66 @@ void func_00228F28(I3dRenderNode *theNode, I3dRenderNode *theAnchor)
 
 INCLUDE_ASM("asm/nonmatchings/mw/i3d", func_00228F50);
 
+// NON_MATCHING: 104/109 differ, 5 relocs differ, 70 edits
+#ifdef NON_MATCHING
+unsigned long long *func_002291C8(unsigned long long *thePacket, const I3dViewState *theView,
+                                  const I3dFogState *theFog)
+{
+    unsigned long long *cursor = thePacket;
+    int qwc;
+
+    thePacket[2] = 0x0000000200000011ULL;
+    thePacket[4] = 0x1000000000008001ULL;
+    thePacket[5] = 0xE;
+    thePacket[6] = theView->m_unk3F0;
+    thePacket[7] = 0x40;
+    if (theFog != 0) {
+        thePacket[8] = *(const unsigned long long *)&theFog->m_unk10;
+        thePacket[9] = 0x3D;
+        *(unsigned short *)(thePacket + 4) = 0x8002;
+        cursor = thePacket + 2;
+        ((unsigned int *)thePacket)[5] += 1;
+    }
+    cursor += 8;
+    if (theFog != 0) {
+        ((unsigned int *)cursor)[0] = 0x190;
+        ((unsigned int *)cursor)[1] = 0x3FA;
+        ((unsigned int *)cursor)[2] = 0x3F8;
+        *(u_long128 *)(cursor + 2) = *(const u_long128 *)theFog->m_unk00;
+        cursor += 4;
+    } else {
+        ((unsigned int *)cursor)[0] = 0x190;
+        ((unsigned int *)cursor)[1] = 0x3FA;
+        ((unsigned int *)cursor)[2] = 0x3F9;
+        cursor += 2;
+    }
+    *(u_long128 *)cursor = theView->m_unk3E0;
+    {
+        unsigned int *words = (unsigned int *)(cursor + 2);
+        ((unsigned int *)cursor)[4] = 0x190;
+        words[1] = 0x3EC;
+        words[2] = 0x3E2;
+    }
+    func_00236990((I3dVector *)(cursor + 4), theView->m_unk00);
+    func_00236990((I3dVector *)(cursor + 12), theView->m_unk40);
+    func_002372D0((float *)(cursor + 20), theView->m_unk80);
+    func_002372D0((float *)(cursor + 22), theView->m_unk90);
+    cursor += 24;
+    qwc = (int)(cursor - thePacket) >> 1;
+    ((unsigned int *)cursor)[2] = 0;
+    ((unsigned int *)cursor)[0] = (qwc - 1) | 0x60028000;
+    ((unsigned int *)cursor)[3] = 0x14000001;
+    ((unsigned int *)cursor)[1] = 0xA;
+    {
+        unsigned int vif1 = ((qwc - 1) << 16) | 0x6C008000;
+        func_0021B490(thePacket, qwc & 0xFFFF, 0x60, 0, 0x01000101, vif1);
+    }
+    cursor += 2;
+    return cursor;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/mw/i3d", func_002291C8);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/mw/i3d", func_00229380);
 
