@@ -35,6 +35,7 @@ extern const unsigned char D_00302AA8[16];
 extern const float D_00302AB8[5];
 extern void func_00236AF0(I3dVector, const I3dVector, const I3dVector);
 extern void func_00236B38(I3dVector, const I3dVector);
+extern void func_00236BD8(I3dMatrix, const I3dMatrix);
 extern const unsigned long long D_00302860;
 extern I3dTextureCacheNode *func_002281C0(I3dTextureCache *, unsigned int, I3dTextureCacheNode *);
 extern int func_00228B50(I3dTextureCache *, I3dTextureCacheNode *);
@@ -3581,7 +3582,80 @@ INCLUDE_ASM("asm/nonmatchings/mw/i3d", func_0021FB50);
 
 INCLUDE_ASM("asm/nonmatchings/mw/i3d", func_0021FE68);
 
+// NON_MATCHING: 7/125 differ, 10 edits
+#ifdef NON_MATCHING
+extern int func_002268B0(I3dViewState *, I3dMatrix);
+extern void func_00236CE8(I3dMatrix, const I3dMatrix);
+extern void func_00220838(I3dRenderStage *, const I3rItemEntry *, const I3rItemEntry *,
+                          I3dMatrix, int, unsigned char, I3dRenderItemContext *);
+int func_00220098(I3dRenderStage *theStage, const I3rItem *theItem, int theMode,
+                  I3dRenderItemContext *theContext)
+{
+    I3dMatrix localMatrix;
+    I3dMatrix normalMatrix;
+    int mode = theMode;
+    I3dVector *unkMatrix = 0;
+    unsigned int aligned;
+    unsigned int *words;
+    const I3rItemData *list;
+    const I3rItemEntry *entry;
+    const I3rItemEntry *end;
+
+    if (mode == 2) {
+        unkMatrix = (I3dVector *)(__SIZE_TYPE__)theItem->m_data->m_unk0;
+        func_00236D30(localMatrix, theContext->m_unk00, unkMatrix);
+        mode = func_002268B0(theStage->m_unk834, localMatrix);
+        if (mode == 0) {
+            return 0;
+        }
+    }
+
+    theContext->m_unk80 = *(const u_long128 *)theItem->m_info;
+    aligned = (func_0021F320(theStage->m_draw) + 0xFU) & ~0xFU;
+    theContext->m_unk90 = (aligned << 4) >> 4;
+    words = (unsigned int *)func_0021B490((unsigned long long *)(__SIZE_TYPE__)aligned, 0x11, 0x60, 0,
+                                          0x01000101, 0x6C108000);
+    words[0] = 0x190;
+    words[1] = 0x3E1;
+    words[2] = 0x3D2;
+    func_00236B38(normalMatrix[0], theContext->m_unk00[0]);
+    func_00236B38(normalMatrix[1], theContext->m_unk00[1]);
+    func_00236B38(normalMatrix[2], theContext->m_unk00[2]);
+    func_00236990((I3dVector *)(words + 4), (const I3dVector *)theContext->m_unk00);
+    func_00236BD8((I3dVector *)(words + 20), (const I3dVector *)theContext->m_unk00);
+    {
+        u_long128 *dst = (u_long128 *)(words + 36);
+        u_long128 row0 = *(u_long128 *)normalMatrix[0];
+        u_long128 row1 = *(u_long128 *)normalMatrix[1];
+        u_long128 row2 = *(u_long128 *)normalMatrix[2];
+
+        dst[0] = row0;
+        dst[1] = row1;
+        dst[2] = row2;
+    }
+    func_00236CE8((I3dVector *)(words + 48), (const I3dVector *)normalMatrix);
+    words[64] = 0x14000008;
+    words[65] = 0;
+    words[66] = 0;
+    words[67] = 0;
+    func_0021F328(theStage->m_draw, (unsigned int)(__SIZE_TYPE__)(words += 68));
+
+    list = theItem->m_data + 1;
+    entry = list->m_entries;
+    end = entry + I3D_U24(list->m_unk4);
+    do {
+        const I3rItemData *sub = entry->m_itemData;
+        const I3rItemEntry *subBegin = sub->m_entries;
+
+        func_00220838(theStage, subBegin, subBegin + I3D_U24(sub->m_unk4),
+                      unkMatrix, mode, *(const unsigned char *)entry++->m_renderData, theContext);
+    } while (entry != end);
+
+    return mode;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/mw/i3d", func_00220098);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/mw/i3d", func_00220290);
 
@@ -12086,7 +12160,6 @@ INCLUDE_ASM("asm/nonmatchings/mw/i3d", func_00236F98);
 #ifdef NON_MATCHING
 extern void func_00236A08(I3dVector, const I3dMatrix, const I3dVector);
 extern void func_00236BA0(I3dMatrix, const I3dMatrix, const I3dVector);
-extern void func_00236BD8(I3dMatrix, const I3dMatrix);
 void func_00236FD0(int theOut[4], const I3dMatrix theMatrix, const I3dVector theVertex, int theMode)
 {
     I3dVector projected ALIGNED(16);

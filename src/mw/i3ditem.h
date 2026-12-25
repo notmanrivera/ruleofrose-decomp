@@ -520,7 +520,9 @@ typedef struct I3dViewBounds {
 } I3dViewBounds;
 
 typedef struct I3dRenderItemContext {
-    unsigned char m_pad00[0x90];
+    I3dMatrix m_unk00;
+    unsigned char m_pad40[0x40];
+    u_long128 m_unk80;
     unsigned int m_unk90;
     unsigned char m_pad94[8];
     const I3rItem *m_unk9C;
