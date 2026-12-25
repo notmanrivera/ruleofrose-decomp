@@ -17,9 +17,25 @@ typedef struct I3dPictureLevel {
     unsigned long long m_trxreg;
     void *m_pixels;
     int m_qwordCount;
-    unsigned int m_unk18;
-    unsigned int m_unk1C;
+    int m_unk18;
+    int m_unk1C;
 } I3dPictureLevel;
+
+typedef struct I3dPictureDesc {
+    unsigned short m_width;
+    unsigned short m_height;
+    unsigned short m_levelCount;
+    unsigned short m_unk06[7];
+    unsigned char m_format;
+    unsigned char m_unk15;
+    unsigned char m_unk16;
+    unsigned char m_unk17;
+    unsigned char m_unk18;
+    unsigned char m_unk19;
+    unsigned char m_unk1A;
+    unsigned char m_unk1B;
+    unsigned short m_unk1C;
+} I3dPictureDesc;
 #endif
 
 struct I3dPicture {
