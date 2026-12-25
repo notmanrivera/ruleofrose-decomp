@@ -6,6 +6,15 @@
 #include "utl/utltm2.h"
 #include "sdk/stdio.h"
 #include "sdk/libdma.h"
+extern void func_00222850(I3rItem *, I3dPacketState *, unsigned int, int, const unsigned int *, const signed char *, unsigned int, I3dRenderStage *, I3dRenderItemContext *);
+extern void func_00222AA0(I3rItem *, I3dPacketState *, unsigned int, int, const unsigned int *, const signed char *, unsigned int, I3dRenderStage *, I3dRenderItemContext *);
+extern void func_00222CE0(I3rItem *, I3dPacketState *, unsigned int, int, const unsigned int *, const signed char *, unsigned int, I3dRenderStage *, I3dRenderItemContext *);
+extern unsigned long long *func_00220FB0(unsigned long long *, const I3dVector, unsigned char, unsigned int);
+extern unsigned long long *func_00221080(unsigned long long *, const signed char *, const unsigned int *, const unsigned int *, unsigned int);
+extern I3rItemEntry *func_0022A7D0(I3rItem *);
+extern I3rItemEntry *func_0022A7E0(I3rItem *);
+extern unsigned long long *func_00223B88(I3dPacketState *, unsigned int, unsigned int, unsigned int);
+extern int func_00223BE0(I3dPacketState *, unsigned long long *);
 static __inline__ void fixupNonNullU32(unsigned int *thePtr, unsigned int theBase)
 {
     if (*thePtr != 0) {
@@ -4173,7 +4182,91 @@ void func_00220B58(I3dRenderStage *theStage, const I3rItemEntry *theItem,
     } while (item != limit);
 }
 
-INCLUDE_ASM("asm/nonmatchings/mw/i3d", func_00220CF8);
+void func_00220CF8(I3dRenderStage *theStage, const I3rItemEntry *theItem,
+                   const I3rItemEntry *theEnd, int theMode, int theFlags,
+                   I3dRenderItemContext *theContext)
+{
+    register unsigned char useContext PS2_REG("$14") = 0;
+    unsigned char contextEnabled;
+    I3dRenderStage *stage = theStage;
+    register const I3rItemEntry *first PS2_REG("$4") = theItem;
+    const I3rItemEntry *limit = theEnd;
+    register I3dRenderItemContext *context PS2_REG("$20") = theContext;
+    register const I3rItemEntry *item PS2_REG("$18");
+
+    if (theFlags & 3) {
+        if (context->m_unkAC != 0) {
+            useContext = 1;
+        }
+    }
+
+    contextEnabled = useContext;
+    item = first;
+    do {
+        register const I3rRenderItemLink *link PS2_REG("$17") = item->m_renderLink;
+        register const I3rItemEntry *entry PS2_REG("$16") = &context->m_unk9C->m_data->m_entries[link->m_unk0C];
+        I3dRenderCacheEntry *cached = func_00228F50(stage, entry, context->m_unkA8);
+        register unsigned int linkValue PS2_REG("$23") = link->m_unk08;
+        I3dPacketState *packetState = cached->m_unk10;
+        register unsigned int address PS2_REG("$19") = context->m_unk90;
+        register unsigned int listCount PS2_REG("$15") = entry->m_itemData->m_unk4;
+        register unsigned int size PS2_REG("$16") = (unsigned int)cached->m_unk20;
+        unsigned int count = I3D_U24(listCount);
+        register unsigned int *indices PS2_REG("$21") = cached->m_unk1C;
+
+        if (!contextEnabled) {
+            if (cached->m_unk14 == 0) {
+                if (theMode == 1) {
+                    const unsigned long long zero = 0;
+                    const I3rItemEntry *subEnd;
+                    const I3dVector *ctxVec = (const I3dVector *)&context->m_unk80;
+                    I3rItemEntry *subEntry = func_0022A7D0((I3rItem *)item);
+                    unsigned long long *packet;
+
+                    subEnd = func_0022A7E0((I3rItem *)item);
+                    packet = func_00223B88(packetState, 0, 0, size);
+                    {
+                        register unsigned long long addressTag PS2_REG("$15") = (unsigned long long)address << 32;
+
+                        packet[1] = zero;
+                        addressTag |= 0x50000000ULL;
+                        packet[0] = addressTag;
+                        packet += 2;
+                    }
+                    do {
+                        const I3rRenderItemLink *subLink = subEntry->m_renderLink;
+                        unsigned long long linkTag = (unsigned long long)subLink->m_unk04 << 32;
+
+                        subEntry++;
+                        __builtin_memcpy(&packet[1], &zero, sizeof(zero));
+                        linkTag |= 0x50000000ULL;
+                        packet[0] = linkTag;
+                        packet += 2;
+                        packet = func_00220FB0(packet, *ctxVec, 0, subLink->m_unk09);
+                        packet = func_00221080(packet, (const signed char *)(__SIZE_TYPE__)linkValue,
+                                               indices, (const unsigned int *)(__SIZE_TYPE__)subLink->m_unk00,
+                                               count);
+                    } while (subEntry != subEnd);
+                    func_00223BE0(packetState, packet);
+                } else {
+                    func_00222850((I3rItem *)item, packetState, size, address, indices,
+                                  (const signed char *)(__SIZE_TYPE__)linkValue, count, stage, context);
+                }
+            } else if (theMode == 1) {
+                func_00222AA0((I3rItem *)item, packetState, size, address, indices,
+                              (const signed char *)(__SIZE_TYPE__)linkValue, count, stage, context);
+            } else {
+                func_00222CE0((I3rItem *)item, packetState, size, address, indices,
+                              (const signed char *)(__SIZE_TYPE__)linkValue, count, stage, context);
+            }
+        } else {
+            func_002210F0(item, packetState, (const I3rItemEntry *)(__SIZE_TYPE__)size, address,
+                          indices, linkValue, count, 0, theMode, theFlags,
+                          cached->m_unk14 != 0, stage, context);
+        }
+        ++item;
+    } while (item != limit);
+}
 
 // NON_MATCHING: 7/50 differ, 1 reloc differs, 6 edits
 #ifdef NON_MATCHING
