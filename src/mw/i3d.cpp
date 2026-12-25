@@ -660,7 +660,78 @@ unsigned long long *func_00218FA8(unsigned long long *thePacket, unsigned long l
 INCLUDE_ASM("asm/nonmatchings/mw/i3d", func_00218FA8);
 #endif
 
+// NON_MATCHING: 104/126 differ, 97 edits
+#ifdef NON_MATCHING
+unsigned long long *func_002190C8(unsigned long long *thePacket, int theDest,
+                                  int theCount, int theFormat, int thePixels)
+{
+    struct {
+        void *p;
+        int m_pad[3];
+    } cur;
+    int bpp;
+    int destStep;
+    int qwc;
+
+    cur.p = thePacket;
+    bpp = func_00218D58(theFormat);
+    destStep = ((func_00218DB8(theFormat) << 8) + 0x7FF) >> 11;
+    qwc = (theCount * bpp + 0x7F) >> 7;
+
+    if (qwc > 0) {
+        int maxQwc = (bpp << 8) >> 7;
+        unsigned long long *packet = (unsigned long long *)cur.p;
+
+        do {
+            int count = qwc;
+            int height = 16;
+
+            if (qwc >= maxQwc) {
+                count = maxQwc;
+            } else {
+                height = (qwc << 7) / (bpp * 16);
+            }
+
+            packet[0] = 0x10000005ULL;
+            packet[1] = 0x5000000500000000ULL;
+            packet += 2;
+            packet[0] = (1ULL << 60) | 0x8004;
+            packet[1] = 0xE;
+            packet += 2;
+            packet[0] = ((unsigned long long)theDest << 32) | ((unsigned long long)theFormat << 56) | (1ULL << 48);
+            packet[1] = 0x50;
+            packet += 2;
+            packet[0] = 0;
+            packet[1] = 0x51;
+            packet += 2;
+            packet[0] = ((unsigned long long)height << 32) | 16;
+            packet[1] = 0x52;
+            packet += 2;
+            packet[0] = 0;
+            packet[1] = 0x53;
+            packet += 2;
+            packet[0] = 0x10000001ULL;
+            packet[1] = 0x5000000100000000ULL;
+            packet += 2;
+            packet[0] = (unsigned long long)count | 0x8000 | (1ULL << 59);
+            packet[1] = 0;
+            packet += 2;
+            packet[0] = (unsigned long long)count | ((unsigned long long)thePixels << 32) | 0x30000000ULL;
+            packet[1] = (unsigned long long)(count | 0x50000000) << 32;
+            packet += 2;
+
+            theDest += destStep;
+            thePixels += count * 16;
+            qwc -= count;
+        } while (qwc > 0);
+        cur.p = packet;
+    }
+
+    return (unsigned long long *)cur.p;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/mw/i3d", func_002190C8);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/mw/i3d", func_002193F0);
 

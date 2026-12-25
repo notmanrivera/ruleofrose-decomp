@@ -6,7 +6,7 @@ as NON_MATCHING with a `Blocker:` line; still not matched. Closest first: the
 top rows are for a stronger model, a second model family or the permuters.
 VU0/COP0 functions are in `notes/IMPOSSIBLE.md` instead.
 
-104 functions.
+106 functions.
 
 | edits | file | function | blocker | why here |
 |---:|---|---|---|---|
@@ -87,6 +87,7 @@ VU0/COP0 functions are in `notes/IMPOSSIBLE.md` instead.
 | 19 | `mw/i3d` | func_00230160 | sched: the unit constant loads and channel-mask update differ in placement and register us | attempt.py: 8 tries |
 | 21 | `mw/i3d` | func_00228F50 | sched: minor hash sum, beqz delay-slot, node/offsets store, and func_00228CE8 arg/m_unk34  | Blocker commit |
 | 22 | `mw/i3d` | func_00218D40 | other: compiler does not emit plzcw | Blocker commit |
+| 22 | `mw/i3d` | func_00220838 | sched: loop exit limit load vs ++item, 0x84/0x88/0x8C scheduling, and bnel at 0x00220A9C ( | attempt.py: 4 tries without gain |
 | 22 | `mw/i3d` | func_0022C328 | sched: GCC reorders the header loads and offset stores and reuses two stack loads from the | attempt.py: 8 tries |
 | 23 | `mw/i3d` | func_0022A448 | sched: missing two daddu pre-shift moves and daddu/dsll order in thePacket[0] (26 edits) | attempt.py: 4 tries without gain |
 | 25 | `mw/i3d` | func_00219AB0 | bnel: compiler hoists ClutColors load across imageType checks instead of emitting bnel | attempt.py: 4 tries without gain |
@@ -112,5 +113,6 @@ VU0/COP0 functions are in `notes/IMPOSSIBLE.md` instead.
 | 73 | `mw/i3d` | func_00222560 | regs: $s5/$s6 swap (batchEnd/contextTag vs &buf2), extra lui 0x5000, and scheduling (134/1 | attempt.py: 4 tries without gain |
 | 83 | `mw/i3d` | func_0021A270 | size: GCC folds the incremental packet cursor updates into base-relative stores and schedu | attempt.py: 4 tries without gain |
 | 87 | `mw/i3d` | func_00221F50 | regs: theBounds takes fp while thePacket spills to 0x50(sp), plus prologue/loop scheduling | attempt.py: 4 tries without gain |
+| 97 | `mw/i3d` | func_002190C8 | regs: ee-gcc 3.2 does not spill 0x50000000 to hi1 (mthi1/mfhi1) and schedules loop constan | attempt.py: 4 tries without gain |
 | 133 | `mw/i3d` | func_0021ED90 | size: GCC folds the incremental packet cursor updates into base-relative stores and omits  | attempt.py: 4 tries without gain |
 | 166 | `mw/i3d` | func_002197C8 | regs: ee-gcc 3.2 emits lwu instead of lw on m_levels bitpacking, hoists m_height/m_width l | attempt.py: 4 tries without gain |
