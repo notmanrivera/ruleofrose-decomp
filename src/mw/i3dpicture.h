@@ -42,7 +42,9 @@ struct I3dPicture {
     int m_height;                   // +0x128
     unsigned char m_pad12C[4];
 #else
-    unsigned char m_pad28[0x28 - sizeof(I3dTextureResource)];
+    unsigned long long m_unk28;
+    unsigned long long m_unk30;
+    unsigned long long m_unk38;
     union {
         I3dPictureLevel m_levels[7];
         struct {

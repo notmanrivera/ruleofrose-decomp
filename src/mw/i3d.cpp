@@ -5974,7 +5974,95 @@ void func_00224AD8(I3dPacketState *theState, unsigned int theSortKey,
 INCLUDE_ASM("asm/nonmatchings/mw/i3d", func_00224AD8);
 #endif
 
+// NON_MATCHING: 60/150 differ, 44 edits
+#ifdef NON_MATCHING
+void func_00224B28(unsigned long long thePacket[12], struct I3dPicture *thePicture,
+                   I3dClut *theClut, unsigned int theIndex)
+{
+    int cbp = 0;
+    int csa = 0;
+    int tbp = 0;
+    unsigned long long tbpBits;
+    unsigned long long miptbp;
+
+    thePacket[0] = 0x1000000000008005ULL;
+    thePacket[1] = 0xE;
+    thePacket[3] = 6;
+    thePacket[5] = 0x14;
+    thePacket[7] = 0x16;
+    thePacket[9] = 0x34;
+    thePacket[11] = 0x36;
+
+    if (thePicture == 0) {
+        thePacket[2] = 0;
+        thePacket[4] = 0;
+        thePacket[6] = 0;
+        thePacket[8] = 0;
+        thePacket[10] = 0;
+    } else {
+        thePacket[2] = thePicture->m_tex0;
+        thePacket[4] = thePicture->m_tex1;
+        thePacket[6] = thePicture->m_unk28;
+        thePacket[8] = thePicture->m_unk30;
+        thePacket[10] = thePicture->m_unk38;
+        if (thePicture->m_unk14 == 0) {
+            I3dTextureCacheNode *node = thePicture->m_resource.m_cacheNode;
+
+            if (node != 0) {
+                tbp = node->m_unk34 << 5;
+            }
+        }
+    }
+
+    if (theClut != 0) {
+        unsigned long long tex2;
+        int psm;
+        int cpsm;
+        int psmBpp;
+        int cpsmBpp;
+
+        thePacket[2] |= theClut->m_unk18;
+        thePacket[6] |= theClut->m_unk20;
+        if (theClut->m_unk14 == 0) {
+            I3dTextureCacheNode *node = theClut->m_resource.m_cacheNode;
+
+            if (node != 0) {
+                cbp = node->m_unk34 * 4;
+            }
+        }
+        tex2 = thePacket[6];
+        psm = (int)((tex2 >> 20) & 0x3F);
+        cpsm = (int)((tex2 >> 51) & 0xF);
+        psmBpp = func_00218DB8(psm);
+        cpsmBpp = func_00218DB8(cpsm);
+        if (cpsmBpp == 32 && psmBpp == 8) {
+            cbp += theIndex * 4;
+        } else if (cpsmBpp == 32 && psmBpp == 4) {
+            csa = theIndex & 0xF;
+            cbp += (theIndex >> 4) * 4;
+        } else if (cpsmBpp == 16 && psmBpp == 8) {
+            cbp += theIndex * 2;
+        } else if (cpsmBpp == 16 && psmBpp == 4) {
+            csa = theIndex & 0xF;
+            cbp += (theIndex >> 4) * 2;
+        }
+    }
+
+    {
+        register unsigned long long csaBits PS2_REG("$12");
+
+        tbpBits = tbp;
+        miptbp = tbpBits | (tbpBits << 20) | (tbpBits << 40);
+        thePacket[2] += tbpBits | ((unsigned long long)cbp << 37);
+        csaBits = (unsigned long long)csa << 56;
+        thePacket[6] += csaBits;
+        thePacket[8] += miptbp;
+        thePacket[10] += miptbp;
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/mw/i3d", func_00224B28);
+#endif
 
 void func_00224D88(unsigned long long thePacket[12])
 {
