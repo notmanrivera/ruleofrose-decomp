@@ -6,7 +6,7 @@ as NON_MATCHING with a `Blocker:` line; still not matched. Closest first: the
 top rows are for a stronger model, a second model family or the permuters.
 VU0/COP0 functions are in `notes/IMPOSSIBLE.md` instead.
 
-106 functions.
+108 functions.
 
 | edits | file | function | blocker | why here |
 |---:|---|---|---|---|
@@ -67,6 +67,7 @@ VU0/COP0 functions are in `notes/IMPOSSIBLE.md` instead.
 | 8 | `mw/i3d` | func_00237240 | size: memcmp call replaces the inline pcpyud comparison | attempt.py: 8 tries |
 | 9 | `mw/i3d` | func_00222850 | sched: addiu/sd order before func_0021B490 and lw delay slot on func_00236980 (7/147 diffe | attempt.py: 4 tries without gain |
 | 9 | `mw/i3d` | func_00228650 | regs: / swapped in loops 2 and 3 (9 edits) | attempt.py: 4 tries without gain |
+| 10 | `mw/i3d` | func_0021F370 | sched: next+2 folded into a1 instead of addiu v0+daddu a1, and m_unk1211C=0 vs theNode->m_ | attempt.py: 4 tries without gain |
 | 10 | `mw/i3d` | func_00220098 | sched: 3 jal argument-setup pairs swapped around delay slots (10 edits) | attempt.py: 4 tries without gain |
 | 10 | `mw/i3d` | func_00224440 | sched: DMA tag and cursor writes use a different instruction schedule | attempt.py: 4 tries without gain |
 | 10 | `mw/i3d` | func_00236FD0 | sched: The projected X store, Z multiply, and depth conversions still differ by 10 edits.  | attempt.py: 7 tries |
@@ -115,4 +116,5 @@ VU0/COP0 functions are in `notes/IMPOSSIBLE.md` instead.
 | 87 | `mw/i3d` | func_00221F50 | regs: theBounds takes fp while thePacket spills to 0x50(sp), plus prologue/loop scheduling | attempt.py: 4 tries without gain |
 | 97 | `mw/i3d` | func_002190C8 | regs: ee-gcc 3.2 does not spill 0x50000000 to hi1 (mthi1/mfhi1) and schedules loop constan | attempt.py: 4 tries without gain |
 | 133 | `mw/i3d` | func_0021ED90 | size: GCC folds the incremental packet cursor updates into base-relative stores and omits  | attempt.py: 4 tries without gain |
+| 135 | `mw/i3d` | func_0021CFE8 | other: splat includes unsplit function at 0x0021D2E0..0x0021D310 (135 edits) | Blocker commit |
 | 166 | `mw/i3d` | func_002197C8 | regs: ee-gcc 3.2 emits lwu instead of lw on m_levels bitpacking, hoists m_height/m_width l | attempt.py: 4 tries without gain |

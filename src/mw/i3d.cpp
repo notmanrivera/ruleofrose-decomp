@@ -3927,7 +3927,60 @@ int func_0021F338(I3dTextureCache *theCaches)
     return 0;
 }
 
+// NON_MATCHING: 61/88 differ, 4 relocs differ, 10 edits
+#ifdef NON_MATCHING
+extern unsigned long long *func_0021ED90(I3dDraw *, unsigned long long *);
+extern void func_00224B28(unsigned long long [12], struct I3dPicture *, I3dClut *, unsigned int);
+int func_0021F370(I3dDraw *theDraw, const I3dRenderNode *theNode)
+{
+    I3dPacketCursor *cursor = &((I3dPacketContext *)theDraw)->m_unk12150;
+    unsigned int addr = func_0021F320(theDraw);
+    unsigned long long *packet = cursor->m_unk04;
+    register int physical PS2_REG("$15") = (addr << 4) >> 4;
+    unsigned long long *next;
+    I3dRenderNode *node;
+
+    packet[1] = 0;
+    packet[0] = ((unsigned long long)physical << 32) | 0x20000000;
+    next = func_0021ED90(theDraw, (unsigned long long *)(__SIZE_TYPE__)addr);
+    cursor->m_unk04 = next;
+    next += 2;
+    func_0021F328(theDraw, (unsigned int)(__SIZE_TYPE__)next);
+
+    node = theDraw->m_unk1211C;
+    while (node != 0) {
+        unsigned int *indices = node->m_unk24;
+        unsigned int count = node->m_unk28;
+        unsigned int i = 0;
+
+        if (count != 0) {
+            do {
+                if (node->m_unk14[i] != 0) {
+                    unsigned int index = indices[i];
+                    unsigned long long *pkt = node->m_unk10[i];
+
+                    if (index < theDraw->m_unk100) {
+                        struct tag_I3dTexInfo_s *info = &theDraw->m_unkFC[index];
+
+                        func_00224B28(pkt, (struct I3dPicture *)info->pPicture,
+                                      (I3dClut *)info->pUnk08, info->nUnk0C);
+                    } else {
+                        func_00224D88(pkt);
+                    }
+                }
+                ++i;
+            } while (i < count);
+        }
+        node = node->m_unk1C;
+    }
+
+    theDraw->m_unk1211C = 0;
+    func_002246C8((I3dPacketContext *)theDraw, theNode->m_unk0C);
+    return 0;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/mw/i3d", func_0021F370);
+#endif
 
 int func_0021F6A0(I3dDraw *theDraw)
 {
