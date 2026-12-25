@@ -33,7 +33,9 @@ struct S2dMes;
 void ror_enhance_buttons(S2dMes *self);         // the menus' button pictures, as keys
 
 // port/src/host/input.cpp
-int ror_prompt_keys();                          // 1: show keys, 0: show the pad's buttons
+enum { ROR_SCREEN_GAME, ROR_SCREEN_MAP, ROR_SCREEN_LIST, ROR_SCREENS };
+void ror_keys_screen(int screen, int zoomed);   // each frame, by a screen with keys of its own
+int ror_prompt_keys();                          // 1 + the screen: show its keys, 0: the pad's buttons
 const char *ror_key_label(unsigned int button); // of a pad button; "@R": the mouse's right button
 #ifdef __cplusplus
 }

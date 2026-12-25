@@ -18,6 +18,9 @@
 #include "unk/WrdSrv.h"
 #include "msg/msgman.h"
 #include "utl/filereader.h"
+#ifdef ROR_ENHANCE
+#include "enhance.h"
+#endif
 extern "C" void func_00192E94(MnuBase *, float, float);
 extern "C" void func_0019381C(MnuBase *);
 extern "C" void func_00192BA4(MnuBase *, int, int, int, int, int);
@@ -473,6 +476,9 @@ extern "C" int func_00195430(MnuMap *arg0, BedPad *arg1)
     int var_s2;
     unsigned int trig;
 
+#ifdef ROR_ENHANCE
+    ror_keys_screen(ROR_SCREEN_MAP, arg0->m_flags & 0x10000);
+#endif
     func_001874AC((MsgWin *)arg0->m_msgWin);
     flags = arg0->m_flags;
     if (!(flags & 2)) {

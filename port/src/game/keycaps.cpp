@@ -20,6 +20,8 @@ static I3dPicture *s_picture;
 static unsigned char s_game[SIDE * SIDE];       // the texture as loaded
 static unsigned char s_shown[SIDE * SIDE];      // as we left it
 static int s_keys;
+static unsigned char s_sheet[ROR_SCREENS][SIDE * SIDE];     // with each screen's keys
+static bool s_made[ROR_SCREENS];
 
 struct Cell { short x, y, w, h; unsigned short button; };
 static const Cell kCells[] = {      // D_0029A388[69..78], unk/S2dMes.cpp
@@ -193,16 +195,20 @@ void ror_enhance_buttons(S2dMes *self)
         s_picture = picture;
         memcpy(s_game, pixels, sizeof s_game);
         s_keys = 0;
+        memset(s_made, 0, sizeof s_made);
     }
     int keys = ror_prompt_keys();
     if (!loaded && keys == s_keys) return;
-    memcpy(pixels, s_game, sizeof s_game);
-    if (keys != 0) {
+    if (keys != 0 && !s_made[keys - 1]) {
+        unsigned char *sheet = s_sheet[keys - 1];
+        memcpy(sheet, s_game, sizeof s_game);
         for (unsigned int i = 0; i < sizeof kCells / sizeof kCells[0]; i++) {
             const char *label = ror_key_label(kCells[i].button);
-            if (label[0] != 0) drawCell(pixels, clut, kCells[i], label);
+            if (label[0] != 0) drawCell(sheet, clut, kCells[i], label);
         }
+        s_made[keys - 1] = true;
     }
+    memcpy(pixels, keys != 0 ? s_sheet[keys - 1] : s_game, sizeof s_game);
     s_keys = keys;
     memcpy(s_shown, pixels, sizeof s_shown);
     func_00219A98(picture);

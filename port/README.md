@@ -133,6 +133,8 @@ with two sets of keys, `--keys modern` (the default) and `--keys classic`:
 | `camera` (R2; L2 does the same) | C, wheel | 1, 2 |
 | `inventory` (Start) | Tab | Enter |
 | `map` (Select) | M | Backspace |
+| `zoom`, `reset` on the map (□, △) | wheel or Z, R | as □, △ |
+| `previous`, `next` (L1, R1) on the map and in the storage | Q, E | as L1, R1 |
 
 `key.ACTION=KEY,KEY` in the `--settings` file changes an action's keys (SDL's
 names of them, `MouseLeft`, `WheelUp`...); a key taken from another action is

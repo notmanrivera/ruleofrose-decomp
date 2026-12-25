@@ -12,6 +12,9 @@
 #include "sdk/stdio.h"
 #include "sdk/stddef.h"
 #include "msg/msgman.h"
+#ifdef ROR_ENHANCE
+#include "enhance.h"
+#endif
 
 struct DiaryRGB { signed char r,g,b; };
 
@@ -2109,6 +2112,9 @@ extern "C" int func_0019CF48(MnuStock *self, BedPad *pad)
 {
     int result = 0;
     int changed = 0;
+#ifdef ROR_ENHANCE
+    ror_keys_screen(ROR_SCREEN_LIST, 0);
+#endif
     switch (self->m_unk44) {
     case 3:
         break;

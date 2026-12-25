@@ -22,6 +22,7 @@ struct Action {
     uint32_t bit;           // the pad's button, or WALK
     const char *modern, *classic;
     const char *text;
+    bool screen;            // only on the screens that call ror_keys_screen
 };
 const uint32_t WALK = 1u << 16;
 const uint32_t UP = 0x10, RIGHT = 0x20, DOWN = 0x40, LEFT = 0x80;
@@ -40,11 +41,19 @@ const Action kActions[] = {
     {"camera", 0x0200, "C,WheelDown,WheelUp", "2,1", "R2: the other camera"},
     {"inventory", 0x0008, "Tab", "Return", "start: the items"},
     {"map", 0x0001, "M", "Backspace", "select: the map"},
+    // On the map and the storage these come before the ones above; the wheel
+    // zooms or goes up and down the list.
+    {"zoom", 0x8000, "Z", "", "square, on the map: zoom", true},
+    {"reset", 0x1000, "R", "", "triangle, on the map: back to Jennifer", true},
+    {"previous", 0x0400, "Q", "", "L1, there: the floor or the page before", true},
+    {"next", 0x0800, "E", "", "R1, there: the next floor or page", true},
 };
 
-uint8_t g_bind[KEY_COUNT];      // 0, or the action's index + 1
+uint8_t g_bind[2][KEY_COUNT];   // 0, or the action's index + 1; [1]: on those screens
 bool g_down[KEY_COUNT];
-uint32_t g_tapped;              // pressed since the last read, even if let go
+bool g_tapped[KEY_COUNT];       // pressed since the last read, even if let go
+int g_screen, g_zoomed;         // the last ror_keys_screen
+long g_screen_end;
 bool g_bound;
 enum { AUTO, KEYS, PAD } g_prompts;
 enum { NOTHING, KEYBOARD, GAMEPAD } g_last;     // what was used last
@@ -75,9 +84,10 @@ int find_key(const std::string &name)
 
 bool bind(int action, const std::string &keys, std::string &err)
 {
-    for (uint8_t &b : g_bind)
-        if (b == action + 1)
-            b = 0;
+    uint8_t *binds = g_bind[kActions[action].screen];
+    for (int k = 0; k < KEY_COUNT; k++)
+        if (binds[k] == action + 1)
+            binds[k] = 0;
     for (size_t at = 0; at <= keys.size();) {
         size_t comma = keys.find(',', at);
         if (comma == std::string::npos)
@@ -91,11 +101,29 @@ bool bind(int action, const std::string &keys, std::string &err)
             err = "no key called " + name;
             return false;
         }
-        if (g_bind[k])
-            log("keys: %s is now %s, not %s", name.c_str(), kActions[action].name, kActions[g_bind[k] - 1].name);
-        g_bind[k] = (uint8_t)(action + 1);
+        if (binds[k])
+            log("keys: %s is now %s, not %s", name.c_str(), kActions[action].name, kActions[binds[k] - 1].name);
+        binds[k] = (uint8_t)(action + 1);
     }
     return true;
+}
+
+int screen() { return g_vsyncs < g_screen_end ? g_screen : ROR_SCREEN_GAME; }
+
+// The button of a key now, 0 when it has none.
+uint32_t button(int k)
+{
+    const int on = screen();
+    if (on != ROR_SCREEN_GAME) {
+        if (k == WHEEL_UP || k == WHEEL_DOWN) {
+            if (on == ROR_SCREEN_LIST)
+                return k == WHEEL_UP ? UP : DOWN;
+            return (k == WHEEL_UP) != (g_zoomed != 0) ? 0x8000 : 0;     // one of two sizes
+        }
+        if (g_bind[1][k])
+            return kActions[g_bind[1][k] - 1].bit;
+    }
+    return g_bind[0][k] ? kActions[g_bind[0][k] - 1].bit : 0;
 }
 
 // A key's name on its cap: a few capitals, an arrow (^ v < >), ~ for Enter or
@@ -129,8 +157,8 @@ void press(int key, bool down)
     if (key <= 0 || key >= KEY_COUNT)
         return;
     g_down[key] = down;
-    if (down && g_bind[key])
-        g_tapped |= kActions[g_bind[key] - 1].bit;
+    if (down)
+        g_tapped[key] = true;
 }
 
 int mouse_key(int button)
@@ -225,11 +253,11 @@ uint16_t input_read(uint8_t sticks[4])
     std::string err;
     if (!g_bound)
         keys_profile("modern", err);
-    uint32_t bits = g_tapped;
-    g_tapped = 0;
+    uint32_t bits = 0;
     for (int k = 1; k < KEY_COUNT; k++)
-        if (g_down[k] && g_bind[k])
-            bits |= kActions[g_bind[k] - 1].bit;
+        if (g_down[k] || g_tapped[k])
+            bits |= button(k);
+    memset(g_tapped, 0, sizeof g_tapped);
     if (bits & WALK) {
         const int x = !!(bits & RIGHT) - !!(bits & LEFT), y = !!(bits & DOWN) - !!(bits & UP);
         const int push = x && y ? 57 : 80;
@@ -249,8 +277,16 @@ extern "C" int ror_prompt_keys()
 {
     using namespace ror;
     if (g_prompts != AUTO)
-        return g_prompts == KEYS;
-    return !SDL_HasGamepad() || g_last == KEYBOARD;
+        return g_prompts == KEYS ? 1 + screen() : 0;
+    return !SDL_HasGamepad() || g_last == KEYBOARD ? 1 + screen() : 0;
+}
+
+extern "C" void ror_keys_screen(int screen, int zoomed)
+{
+    using namespace ror;
+    g_screen = screen;
+    g_zoomed = zoomed;
+    g_screen_end = g_vsyncs + 6;
 }
 
 // The shortest cap of the keys bound to a button; the first in the table of
@@ -263,10 +299,10 @@ extern "C" const char *ror_key_label(unsigned int button)
         slot++;
     std::string best;
     size_t least = 100;
+    if (screen() == ROR_SCREEN_MAP && button == 0x8000)
+        return "@W";
     for (int k = 1; k < KEY_COUNT; k++) {
-        if (!g_bind[k])
-            continue;
-        uint32_t bit = kActions[g_bind[k] - 1].bit;
+        const uint32_t bit = ror::button(k);
         if (bit != button && !(button == 0x0100 && bit == 0x0200))      // L2 does what R2 does
             continue;
         const std::string text = cap(k);
