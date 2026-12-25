@@ -532,6 +532,76 @@ void notice_draw(SDL_Renderer *r, int w, int h)
     c.text((512 - Chalk::width(text)) / 2, 30, text, 235, 233, 226);
 }
 
+namespace {
+std::vector<RorMapMark> g_marks;
+int g_mark_chosen;
+std::string g_mark_line[2];
+long g_marks_end;
+
+struct MarkLook { uint8_t red, green, blue; const char *name; };
+const MarkLook kMarkLook[] = {{150, 196, 150, "Open"}, {222, 92, 76, "Locked"}, {236, 200, 92, "Key in hand"}, {235, 233, 226, "Not tried"}};
+
+// The picture of one mark, 8 of the game's pixels wide: a dot, a cross, a
+// filled square and a ring, so that the colour is not all there is.
+void mark_draw(const Chalk &c, float x, float y, int kind)
+{
+    const int n = SDL_clamp((int)(8 * c.sy), 8, 48);
+    const float side = 8.0f / n;
+    for (int pass = 0; pass < 2; pass++) {
+        if (pass)
+            SDL_SetRenderDrawColor(c.r, kMarkLook[kind].red, kMarkLook[kind].green, kMarkLook[kind].blue, 255);
+        else
+            SDL_SetRenderDrawColor(c.r, 0, 0, 0, 255);
+        const float grow = pass ? 0 : 0.9f;
+        for (int i = -n / 4; i < n + n / 4; i++) {
+            for (int k = -n / 4; k < n + n / 4; k++) {
+                const float u = (k + 0.5f) * side - 4, v = (i + 0.5f) * side - 4, far = SDL_sqrtf(u * u + v * v);
+                const float au = SDL_fabsf(u), av = SDL_fabsf(v);
+                const bool in = kind == ROR_MARK_OPEN ? far < 2.4f + grow : kind == ROR_MARK_LOCKED ? SDL_fabsf(au - av) < 1.3f + grow && SDL_max(au, av) < 3.4f + grow
+                    : kind == ROR_MARK_KEY ? SDL_max(au, av) < 3.0f + grow : SDL_fabsf(far - 2.9f) < 0.8f + grow;
+                if (in) {
+                    const SDL_FRect dot = {c.x0 + (x + u - side / 2) * c.sx, c.y0 + (y + v - side / 2) * c.sy, side * c.sx + 0.5f, side * c.sy + 0.5f};
+                    SDL_RenderFillRect(c.r, &dot);
+                }
+            }
+        }
+    }
+}
+}
+
+void marks_draw(SDL_Renderer *r, int w, int h)
+{
+    if (g_vsyncs >= g_marks_end)
+        return;
+    load_look();
+    if (!g_look)
+        return;
+    look_textures(r);
+    const float s = SDL_min(w / 4.0f, h / 3.0f);
+    const Chalk c = {r, (w - 4 * s) / 2, (h - 3 * s) / 2, 4 * s / 512, 3 * s / 448};
+    for (size_t i = 0; i < g_marks.size(); i++)
+        mark_draw(c, g_marks[i].x, g_marks[i].y, g_marks[i].kind);
+    if (g_mark_chosen >= 0) {       // four corners around it
+        const RorMapMark &m = g_marks[g_mark_chosen];
+        SDL_SetRenderDrawColor(r, 235, 233, 226, 255);
+        for (int i = 0; i < 4; i++) {
+            const float dx = i & 1 ? 1 : -1, dy = i & 2 ? 1 : -1, x = m.x + 8 * dx, y = m.y + 8 * dy;
+            const SDL_FRect a = {c.x0 + (dx > 0 ? x - 4 : x) * c.sx, c.y0 + y * c.sy, 4 * c.sx, SDL_max(1.0f, c.sy)};
+            const SDL_FRect b = {c.x0 + x * c.sx, c.y0 + (dy > 0 ? y - 4 : y) * c.sy, SDL_max(1.0f, c.sx), 4 * c.sy};
+            SDL_RenderFillRect(r, &a);
+            SDL_RenderFillRect(r, &b);
+        }
+    }
+    // the words, right of the title
+    for (int i = 0; i < 4; i++) {
+        const float x = i & 1 ? 350 : 232, y = 20 + 17 * (float)(i / 2);
+        mark_draw(c, x, y + 8, i);
+        c.text(x + 9, y, kMarkLook[i].name, 176, 176, 168);
+    }
+    for (int i = 0; i < 2; i++)
+        c.text(232, 60 + 17 * (float)i, g_mark_line[i].c_str(), 235, 233, 226);
+}
+
 // The key by itself, low in the middle of the 4:3 picture. It comes and goes
 // in some frames.
 void sign_draw(SDL_Renderer *r, int w, int h, const char *label)
@@ -572,6 +642,15 @@ void sign_draw(SDL_Renderer *r, int w, int h, const char *label)
 }
 
 }  // namespace ror
+
+extern "C" void ror_map_marks(const RorMapMark *marks, int num, int chosen, const char *line, const char *more)
+{
+    ror::g_marks.assign(marks, marks + num);
+    ror::g_mark_chosen = chosen;
+    ror::g_mark_line[0] = line;
+    ror::g_mark_line[1] = more;
+    ror::g_marks_end = ror::g_vsyncs + 3;
+}
 
 extern "C" void ror_notice(const char *text)
 {

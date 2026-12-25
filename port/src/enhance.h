@@ -15,6 +15,7 @@ struct RorEnhance {
     float boss;         // damage to bosses, 1 = the game's
     float menu;         // 1: the item menu starts on a usable action and wraps
     float map;          // 1: Select opens the map without carrying it
+    float marks;        // 1: the map tells which doors are open, locked and not tried
     float touch;        // how much farther she reaches for doors and things, 0 = the game's
     float hurt;         // damage she takes, 1 = the game's
     float strike;       // damage she deals, 1 = the game's
@@ -40,6 +41,7 @@ extern RorEnhance g_enhance;
 
 // port/src/game/enhance.cpp
 class MagLifePC;
+struct MnuMapEntry;
 struct BedPad;
 class GamTrgMan;
 class MagScene;
@@ -79,6 +81,14 @@ int ror_enhance_damage(int target, int damage); // what she deals to `target`
 struct S2dMes;
 int ror_keycap(const char *label, float x, float y, float w, float h);     // the picture of a key: 0 nothing, 1 edge, 2 face, 3 ink; "@X": the pad's cross
 void ror_enhance_buttons(S2dMes *self);         // the menus' button pictures, as keys
+
+// port/src/game/map.cpp
+void ror_enhance_map(const struct MnuMapEntry *page, const float *view, float scale);    // each frame the map is drawn and at rest
+
+// port/src/host/options.cpp
+enum { ROR_MARK_OPEN, ROR_MARK_LOCKED, ROR_MARK_KEY, ROR_MARK_NEW };
+struct RorMapMark { float x, y; int kind; };    // in the game's 512x448 picture
+void ror_map_marks(const struct RorMapMark *marks, int num, int chosen, const char *line, const char *more);   // for this frame; `chosen`, or -1: the one the two lines are about
 
 // port/src/host/input.cpp
 enum { ROR_SCREEN_MENU, ROR_SCREEN_MAP, ROR_SCREEN_LIST, ROR_SCREEN_PLAY, ROR_SCREENS };

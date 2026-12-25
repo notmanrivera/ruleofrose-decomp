@@ -1,0 +1,117 @@
+// What the map says about the doors, with --improve marks (enhance.h). The
+// game keeps all of it, in the saved games too: the lock of each door, the
+// thing that opens it, and whether she went to it in this chapter.
+#include "enhance.h"
+#include "game/gamman.h"
+#include "game/gamdoor.h"
+#include "game/gamflags.h"
+#include "unk/WrdSrv.h"
+#include "unk/mnuBase.h"
+#include "sdk/string.h"
+
+// DOOR_OBJ::m_unk04. Bits 0-2 are FLG_DO_LOCK, one for the camera and
+// FLG_DO_IGNORE in the scripts' own messages; 0x40 and 0x80 are the two kinds
+// with a leaf that opens (the rest are lifts, stairs and the ends of a map).
+enum { DOOR_LOCK = 1, DOOR_LEAF = 0x40 | 0x80, DOOR_USED = 0x8000 };
+enum { NO_THING = 0xFFFF, NO_ROOM = -1 };
+
+struct MapPlace { float v[8]; };
+struct MapPlaces { MapPlace row[13]; };
+extern MapPlaces D_002F7DC0;        // where each area's picture lies on the world, as in func_00196878
+
+// The upper deck has a picture for each room.
+static int placeOf(const WrdRoom *room)
+{
+    if (room->m_unk18[1] != 0 || room->m_unk18[0] != 3)
+        return room->m_unk18[1];
+    if (room->m_id >= 0x63 && room->m_id <= 0x6A)
+        return room->m_id - 0x63 + 3;
+    return room->m_id == 0x33 ? 11 : room->m_id == 0x32 ? 12 : 0;
+}
+
+static bool usedDoorOf(int room)
+{
+    const DOOR_OBJ *door = D_007812C0.m_doorObj;
+    for (int i = 0; i < D_007812C0.m_doorObjHead->m_unk08; i++, door++)
+        if (door->m_unk04 & DOOR_USED && !(door->m_unk04 & DOOR_LOCK) && (door->m_unk28 == room || door->m_unk2C == room))
+            return true;
+    return room == D_007812C0.m_mapNo;
+}
+
+static bool carries(int uid)
+{
+    const GamItem *have = D_007812C0.getItemHavePtr()->m_begin;
+    for (int i = 0; i < 12; i++)
+        if (have[i].m_uid == uid)
+            return true;
+    return false;
+}
+
+// The room behind it: the one of the two she is not in.
+static void leadsTo(const DOOR_OBJ *door, char *out)
+{
+    const int id = door->m_unk2C == D_007812C0.m_mapNo || door->m_unk2C == NO_ROOM ? door->m_unk28 : door->m_unk2C;
+    const WrdRoom *room = func_0017EA44(&D_00298EE0, id);
+    int n = 0;
+    if (room != 0 && room->m_strings[2] != 0)
+        for (const char *c = room->m_strings[2]; *c >= ' ' && *c != '@' && *c != '`' && n < 40; c++)
+            out[n++] = *c;
+    out[n] = 0;
+}
+
+void ror_enhance_map(const MnuMapEntry *page, const float *view, float scale)
+{
+    static const float kLeft = 68, kTop = 116, kRight = 442, kBottom = 362, kNear = 40;
+    enum { MARKS = 64 };
+    static RorMapMark marks[MARKS];
+    static char line[2][64];
+    int num = 0, chosen = -1;
+    float best = kNear * kNear;
+    const DOOR_OBJ *door = D_007812C0.m_doorObj;
+
+    if (g_enhance.marks == 0.0f)
+        return;
+    line[0][0] = line[1][0] = 0;
+    for (int i = 0; i < D_007812C0.m_doorObjHead->m_unk08 && num < MARKS; i++, door++) {
+        if (!(door->m_unk04 & DOOR_LEAF) || (door->m_unk28 == NO_ROOM && door->m_unk2C == NO_ROOM))
+            continue;
+        const WrdRoom *room = func_0017EA44(&D_00298EE0, door->m_unk28 != NO_ROOM ? door->m_unk28 : door->m_unk2C);
+        if (room == 0 || room->m_unk18[1] != page->m_room || room->m_unk18[0] != page->m_floor)
+            continue;
+        const bool used = door->m_unk04 & DOOR_USED, locked = door->m_unk04 & DOOR_LOCK;
+        // what she has not seen is not told
+        if (!used && ((!usedDoorOf(door->m_unk28) && !usedDoorOf(door->m_unk2C)) || door->m_unk28 == NO_ROOM || door->m_unk2C == NO_ROOM))
+            continue;
+        const float *v = D_002F7DC0.row[placeOf(room)].v;
+        RorMapMark *mark = &marks[num];
+        // its x is kept the other way round, from the middle of its first room
+        const float x = 2.0f * room->m_origin[0] - door->m_unk10.x;
+        mark->x = (v[2] * -x / v[0] + v[4] - view[0]) * scale + 64.0f;
+        mark->y = (v[3] * door->m_unk10.z / v[1] + v[5] - view[1]) * scale + 112.0f;
+        if (mark->x < kLeft || mark->x > kRight || mark->y < kTop || mark->y > kBottom)
+            continue;
+        const int key = door->m_unk0C & 0xFFFF;
+        mark->kind = !used ? ROR_MARK_NEW : !locked ? ROR_MARK_OPEN : key != NO_THING && carries(key) ? ROR_MARK_KEY : ROR_MARK_LOCKED;
+        const float dx = mark->x - (kLeft + kRight) / 2, dy = mark->y - (kTop + kBottom) / 2;
+        if (dx * dx + dy * dy < best) {
+            best = dx * dx + dy * dy;
+            chosen = num;
+            leadsTo(door, line[1]);
+            switch (mark->kind) {
+            case ROR_MARK_NEW:
+                strcpy(line[0], "Not tried in this chapter, to");
+                break;
+            case ROR_MARK_OPEN:
+                strcpy(line[0], "Open, to");
+                break;
+            case ROR_MARK_KEY:
+                strcpy(line[0], "She carries its key. To");
+                break;
+            default:
+                strcpy(line[0], key != NO_THING ? "Locked: it takes a key. To" : "Locked, to");
+            }
+        }
+        num++;
+    }
+    ror_map_marks(marks, num, chosen, line[0], line[1]);
+}

@@ -838,6 +838,10 @@ extern "C" void MnuMap__vfunc_06(MnuMap *self, I3dRenderStage *stage)
                 func_00193258(self, (self->m_unk8D8 - view[0]) * scale + 64.0f, (self->m_unk8DC - view[1]) * scale + 112.0f, &q);
             }
         }
+#ifdef ROR_ENHANCE
+        if (self->m_unk138 == 15 && !(self->m_flags & 0x01060000))
+            ror_enhance_map(self->m_unk110, view, scale);
+#endif
         func_00193210(self, 1);
         q.m_w = 513.0f;
         q.m_h = 449.0f;
