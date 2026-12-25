@@ -258,11 +258,19 @@ typedef struct I3dClut {
     I3dTextureResource m_resource;
     unsigned int m_unk10;
     unsigned int m_unk14;
-    unsigned char m_pad18[0x2C - sizeof(I3dTextureResource) - 2 * sizeof(unsigned int)];
+    unsigned long long m_unk18;
+    unsigned long long m_unk20;
+    int m_unk28;
     int m_unk2C;
     int m_unk30;
     int m_unk34;
 } I3dClut;
+
+typedef struct I3dClutDesc {
+    unsigned short m_unk00;
+    unsigned char m_pad02[2];
+    unsigned char m_unk04;
+} I3dClutDesc;
 
 typedef struct I3dPacketEntry {
     unsigned int m_sortKey;

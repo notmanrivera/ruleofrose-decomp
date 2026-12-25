@@ -643,7 +643,87 @@ int func_00219A98(struct I3dPicture *thePicture)
     return func_00227C60(&thePicture->m_resource);
 }
 
+// NON_MATCHING: 61/78 differ, 2 relocs differ, 25 edits
+#ifdef NON_MATCHING
+extern struct Tm2Picture *func_00224E70(struct Tm2Header *, unsigned int);
+extern unsigned char *func_00224FF0(struct Tm2Picture *);
+extern const unsigned long long D_00302378;
+extern const unsigned long long D_00302380;
+int func_00219AB0(I3dClut *theClut, struct Tm2Header *theFile, unsigned int theIndex,
+                  unsigned char theFlag)
+{
+    struct Tm2Picture *picture;
+    int result;
+    int clutType;
+    unsigned char imageType;
+
+    func_00219C70(theClut);
+    picture = func_00224E70(theFile, theIndex);
+    result = 0xB;
+    clutType = (int)picture->ClutType & 0x1F;
+    imageType = picture->ImageType;
+    if (clutType != 0) {
+        int format;
+        int savedFormat;
+        int psm;
+        int colors;
+        int bpp;
+        unsigned int size;
+        long long formatBits;
+
+        if (clutType == 1) {
+            format = (theFlag != 0) ? 0xA : 2;
+        } else {
+            format = (clutType == 2);
+        }
+        if (format == 1) {
+            psm = 0;
+            savedFormat = 1;
+        } else {
+            psm = format;
+            savedFormat = format;
+        }
+        theClut->m_unk30 = savedFormat;
+        if (imageType == 4) {
+            theClut->m_unk28 = (picture->ClutColors + 15) >> 4;
+        } else if (imageType == 5) {
+            theClut->m_unk28 = (picture->ClutColors + 255) >> 8;
+        }
+        colors = picture->ClutColors;
+        theClut->m_unk2C = colors;
+        theClut->m_unk34 = (int)(__SIZE_TYPE__)func_00224FF0(picture);
+        bpp = func_00218DB8(psm);
+        size = colors * bpp;
+        theClut->m_unk14 = 0;
+        formatBits = (long long)psm << 51;
+        theClut->m_resource.m_unk00 = &theClut->m_resource;
+        theClut->m_unk20 = formatBits;
+        theClut->m_unk18 = formatBits | D_00302378;
+        theClut->m_unk10 = 2;
+        theClut->m_resource.m_unk04 = (size + 0x1FFF) >> 13;
+        result = 0;
+    }
+    return result;
+}
+
+int func_00219BE8(I3dClut *theClut, const I3dClutDesc *theDesc)
+{
+    func_00219C70(theClut);
+    theClut->m_unk28 = theDesc->m_unk00;
+    theClut->m_resource.m_unk04 = 0;
+    theClut->m_resource.m_unk00 = &theClut->m_resource;
+    theClut->m_unk2C = 0;
+    theClut->m_unk34 = 0;
+    theClut->m_unk30 = 0;
+    theClut->m_unk18 = ((unsigned long long)theDesc->m_unk04 << 51) | D_00302380;
+    theClut->m_unk14 = 1;
+    theClut->m_unk20 = (unsigned long long)theDesc->m_unk04 << 51;
+    theClut->m_unk10 = 2;
+    return 0;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/mw/i3d", func_00219AB0);
+#endif
 
 int func_00219C70(I3dClut *theClut)
 {
