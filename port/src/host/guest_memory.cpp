@@ -101,7 +101,7 @@ static void close_views()
 static const uint32_t kHeaders = 0x1000;
 __asm__(".section .guest,\"bw\"\n"
         ".globl _ror_guest_ram\n"
-        "_ror_guest_ram: .space 0x1EFF000\n"
+        "_ror_guest_ram: .space 0x5EFF000\n"
         ".text\n");
 extern "C" uint8_t ror_guest_ram[];
 

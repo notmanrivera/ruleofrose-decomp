@@ -13,13 +13,15 @@ pixels is not held: there the original has the dots of its few colours (16 or
 where neighbours differ by little; cloth and carpet
 get a fine grain as strong as what was lost there. Small letters, which the
 enlarger draws wrong, stay nearer the plain enlargement. The mean difference in colours that is left
-(of 255) is printed for each. The results are the game's too: do not commit or publish them.
+(of 255) is printed for each. --more goes on with what is left of a long list. The results are the game's too: do not commit or publish them.
 """
 import argparse
 import glob
 import os
+import shutil
 import subprocess
 import tempfile
+from concurrent.futures import ProcessPoolExecutor
 
 import numpy as np
 from PIL import Image
@@ -79,6 +81,51 @@ def padded(a, across, down):
     return np.pad(a, ((PAD, PAD), (0, 0), (0, 0)), "wrap" if down else "edge")
 
 
+def ready(f, small, dots):
+    """The picture with a border, and in `small` the one to enlarge."""
+    p = np.array(Image.open(f).convert("RGBA"))
+    q = padded(p, *tiles(p))
+    Image.fromarray((undotted(q, dots) + 0.5).astype(np.uint8)).save(os.path.join(small, os.path.basename(f)))
+    return q
+
+
+def finish(f, pad, large, a):
+    """Holds the enlarged picture to the original, and writes it."""
+    q = pad.astype(np.float32)
+    h, w = q.shape[:2]
+    new = np.array(Image.open(os.path.join(large, os.path.basename(f))).convert("RGB")).astype(np.float32)
+    assert new.shape[:2] == (h * N, w * N), f
+    plain = resize(q, w * N, h * N, Image.BICUBIC)
+    grey, clean = q[..., :3].mean(2), undotted(q, a.dots)
+    # Strokes a pixel or two wide, many together: small letters.
+    thin = near(np.abs(grey - near(grey, 5)), 7)
+    keep = np.clip((thin - 12) / 14, 0, 0.85)
+    keep = resize(np.maximum(keep, a.keep)[..., None], w * N, h * N, Image.BICUBIC)
+    rgb = new * (1 - keep) + plain[..., :3] * keep
+    lost = near(np.abs(grey - clean.mean(2)), 5) * a.grain
+    seed = np.random.default_rng(int(os.path.basename(f)[:8], 16))
+    noise = seed.normal(size=(h * N, w * N)).astype(np.float32)
+    noise = near(noise, 3) * 2.2
+    rgb = rgb + noise[..., None] * resize(lost[..., None], w * N, h * N, Image.BICUBIC)
+    for _ in range(3):
+        rgb = np.clip(rgb + resize(soft(q[..., :3] - resize(rgb, w, h, Image.BOX), 3), w * N, h * N, Image.BICUBIC), 0, 255)
+    left = np.abs(soft(resize(rgb, w, h, Image.BOX) - q[..., :3], 3)).mean()
+    top = float(q[..., 3].max())
+    alpha = plain[..., 3:]
+    if top - q[..., 3].min() > 8:                   # a cut-out: its edge as sharp as the picture
+        alpha = np.clip((alpha - top / 2) * 1.6 + top / 2, 0, top) if ((q[..., 3] < 8) | (q[..., 3] > top - 8)).mean() > 0.85 else alpha
+    out = np.concatenate([rgb, np.clip(alpha, 0, top)], 2)
+    out = out[PAD * N:-PAD * N, PAD * N:-PAD * N]
+    part = os.path.join(a.out, os.path.basename(f)) + ".part"
+    Image.fromarray((out + 0.5).astype(np.uint8), "RGBA").save(part, "PNG")
+    os.replace(part, part[:-5])
+    return f"{os.path.basename(f)} {w - 2 * PAD}x{h - 2 * PAD} -> {out.shape[1]}x{out.shape[0]}  differs {left:.2f}"
+
+
+def flat(f):
+    return max(high - low for low, high in Image.open(f).convert("RGB").getextrema()) < 4
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--esrgan", required=True)
@@ -87,48 +134,36 @@ def main():
     ap.add_argument("--keep", type=float, default=0.1, help="how much of the plain enlargement stays, 0 to 1")
     ap.add_argument("--dots", type=float, default=10, help="differences between neighbours up to about this are dots")
     ap.add_argument("--grain", type=float, default=1.0, help="how much of the lost grain comes back")
+    ap.add_argument("--more", action="store_true", help="only what is not in --out yet, and nothing of one colour")
+    ap.add_argument("--jobs", type=int, default=6)
     a = ap.parse_args()
     os.makedirs(a.out, exist_ok=True)
     files = sorted(glob.glob(os.path.join(a.src, "*.png")))
-    with tempfile.TemporaryDirectory() as t:
-        small, large = os.path.join(t, "s"), os.path.join(t, "l")
-        os.mkdir(small)
-        os.mkdir(large)
-        pads = {}
-        for f in files:
-            p = np.array(Image.open(f).convert("RGBA"))
-            pads[f] = q = padded(p, *tiles(p))
-            Image.fromarray((undotted(q, a.dots) + 0.5).astype(np.uint8)).save(os.path.join(small, os.path.basename(f)))
-        subprocess.run([a.esrgan, "-i", small, "-o", large, "-n", "realesrgan-x4plus", "-s", "4"], check=True,
-                       stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-        for f in files:
-            q = pads[f].astype(np.float32)
-            h, w = q.shape[:2]
-            new = np.array(Image.open(os.path.join(large, os.path.basename(f))).convert("RGB")).astype(np.float32)
-            assert new.shape[:2] == (h * N, w * N), f
-            plain = resize(q, w * N, h * N, Image.BICUBIC)
-            grey, clean = q[..., :3].mean(2), undotted(q, a.dots)
-            # Strokes a pixel or two wide, many together: small letters.
-            thin = near(np.abs(grey - near(grey, 5)), 7)
-            keep = np.clip((thin - 12) / 14, 0, 0.85)
-            keep = resize(np.maximum(keep, a.keep)[..., None], w * N, h * N, Image.BICUBIC)
-            rgb = new * (1 - keep) + plain[..., :3] * keep
-            lost = near(np.abs(grey - clean.mean(2)), 5) * a.grain
-            seed = np.random.default_rng(int(os.path.basename(f)[:8], 16))
-            noise = seed.normal(size=(h * N, w * N)).astype(np.float32)
-            noise = near(noise, 3) * 2.2
-            rgb = rgb + noise[..., None] * resize(lost[..., None], w * N, h * N, Image.BICUBIC)
-            for _ in range(3):
-                rgb = np.clip(rgb + resize(soft(q[..., :3] - resize(rgb, w, h, Image.BOX), 3), w * N, h * N, Image.BICUBIC), 0, 255)
-            left = np.abs(soft(resize(rgb, w, h, Image.BOX) - q[..., :3], 3)).mean()
-            top = float(q[..., 3].max())
-            alpha = plain[..., 3:]
-            if top - q[..., 3].min() > 8:                   # a cut-out: its edge as sharp as the picture
-                alpha = np.clip((alpha - top / 2) * 1.6 + top / 2, 0, top) if ((q[..., 3] < 8) | (q[..., 3] > top - 8)).mean() > 0.85 else alpha
-            out = np.concatenate([rgb, np.clip(alpha, 0, top)], 2)
-            out = out[PAD * N:-PAD * N, PAD * N:-PAD * N]
-            Image.fromarray((out + 0.5).astype(np.uint8), "RGBA").save(os.path.join(a.out, os.path.basename(f)))
-            print(f"{os.path.basename(f)} {w - 2 * PAD}x{h - 2 * PAD} -> {out.shape[1]}x{out.shape[0]}  differs {left:.2f}", flush=True)
+    if a.more:
+        files = [f for f in files if not os.path.exists(os.path.join(a.out, os.path.basename(f))) and not flat(f)]
+    done = 0
+    # The card enlarges some while the processor finishes the ones before.
+    with tempfile.TemporaryDirectory() as t, ProcessPoolExecutor(a.jobs) as pool:
+        def report(waiting):
+            nonlocal done
+            for x in waiting:
+                done += 1
+                print(f"{done}/{len(files)} {x.result()}", flush=True)
+        waiting = []
+        for i in range(0, len(files), 48):
+            some = files[i:i + 48]
+            small, large = os.path.join(t, f"s{i}"), os.path.join(t, f"l{i}")
+            os.mkdir(small)
+            os.mkdir(large)
+            pads = list(pool.map(ready, some, [small] * len(some), [a.dots] * len(some)))
+            subprocess.run([a.esrgan, "-i", small, "-o", large, "-n", "realesrgan-x4plus", "-s", "4"], check=True,
+                           stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+            shutil.rmtree(small)
+            report(waiting)
+            waiting = [pool.submit(finish, f, p, large, a) for f, p in zip(some, pads)]
+            if i >= 48:
+                shutil.rmtree(os.path.join(t, f"l{i - 48}"))
+        report(waiting)
 
 
 if __name__ == "__main__":

@@ -8,11 +8,12 @@ plays (`mdpc`). Both are the disc's, on the same skeleton at rest. This puts the
 second mesh and its textures on the first's skeleton, so that its animations, the
 skirt, the weapons and the shadow stay as they are. The bones that only the scenes
 have (fingers, lids, lips) follow the closest one that both have.
-Writes OUT/chara_PC_pc.rpk. With --brown it rounds the dog instead, as his normals
-draw him, and writes OUT/chara_BWN_bwn.rpk. They are the game's: do not commit or
+Writes OUT/chara_PC_pc.rpk. With --round it rounds others instead (BWN/bwn is the
+dog), as their normals draw them, and writes OUT/chara_GROUP_NAME.rpk. They are the game's: do not commit or
 publish them.
 """
 import argparse
+import multiprocessing
 import os
 import re
 import struct
@@ -63,7 +64,9 @@ class Character(Model):
                     continue
                 turn = rest[0] @ way[bones[0]]
                 self.rests[i] = np.array([turn @ np.linalg.inv(w) for w in way])
-                assert np.abs(self.rests[i][bones] - rest).max() < 0.1, "the palette is of another skeleton"
+                self.posed = np.abs(self.rests[i][bones] - rest).max() < 0.1
+                if not self.posed:              # some are not at rest in their file: the palette says
+                    self.rests[i][bones] = rest
         self.rest = next(iter(self.rests.values()))
 
     def palette(self, mesh):
@@ -400,10 +403,43 @@ def together(parts, where):
         first += 3 * len(x)
 
 
+def pierced(t, at, out):
+    """Which triangles would come through another surface (no corner in common) that
+    lies close, over or under them, when their sides go out by `out` (n x 3 x 3)."""
+    normal = np.cross(t[:, 1, :3] - t[:, 0, :3], t[:, 2, :3] - t[:, 0, :3])
+    normal /= np.maximum(np.linalg.norm(normal, axis=1, keepdims=True), 1e-9)
+    goes = np.einsum("nkc,nc->nk", out, normal)
+    top, bottom = goes.max(1), goes.min(1)
+    share = np.array([(a, b, 6 - a - b) for a in range(7) for b in range(7 - a)]) / 6
+    points = np.einsum("kc,ncf->nkf", share, t[..., :3])
+    owner, points = np.repeat(np.arange(len(t)), len(share)), points.reshape(-1, 3)
+    order = np.argsort(points[:, 2])
+    owner, points = owner[order], points[order]
+    bad = np.zeros(len(t), bool)
+    for i in np.flatnonzero((top > 0.01) | (bottom < -0.01)):
+        room = max(top[i], -bottom[i]) * 1.3 + 0.15
+        low, high = t[i, :, :3].min(0) - room, t[i, :, :3].max(0) + room
+        a, b = np.searchsorted(points[:, 2], (low[2], high[2]))
+        p = points[a:b]
+        k = np.flatnonzero((p[:, 0] > low[0]) & (p[:, 0] < high[0]) & (p[:, 1] > low[1]) & (p[:, 1] < high[1]))
+        p, k = p[k] - t[i, 0, :3], owner[a:b][k]
+        high = p @ normal[i]
+        near = ((high > 1e-3) & (high < top[i] * 1.3 + 0.15) & (top[i] > 0.01)) | \
+            ((high < -1e-3) & (high > bottom[i] * 1.3 - 0.15) & (bottom[i] < -0.01))
+        if not near.any():
+            continue
+        p, k = p[near], k[near]
+        u, v = t[i, 1, :3] - t[i, 0, :3], t[i, 2, :3] - t[i, 0, :3]
+        (x, y), *_ = np.linalg.lstsq(np.stack([u, v], 1), p.T, rcond=None)
+        inside = (x > -0.05) & (y > -0.05) & (x + y < 1.05)
+        bad[i] = (inside & ~np.isin(at[k], at[i]).any(1)).any()
+    return bad
+
+
 def curved(t):
     """Four triangles for each, on the curve that the normals already draw: every point
     stays, and the middle of a side goes out as an arc between its two ends would. A
-    side that is open or drawn sharp stays straight. Nothing else is touched, so
+    side that is open or drawn sharp, or next to other clothes, stays straight. Nothing else is touched, so
     no bump can appear that the light did not show."""
     flat = t.reshape(-1, t.shape[2])
     _, at = np.unique((flat[:, :3] / 0.02).round(), axis=0, return_inverse=True)
@@ -416,6 +452,7 @@ def curved(t):
         for a in range(3):
             sides.setdefault(tuple(sorted((f[a], f[(a + 1) % 3]))), []).append((i, a))
     middle = (t + np.roll(t, -1, 1)) / 2                        # of the sides 01, 12, 20
+    bulge = np.zeros(middle.shape[:2] + (3,))
     for (u, v), two in sides.items():
         n = np.array([t[i, k, 3:6] for i, a in two for k in ((a, (a + 1) % 3) if at[i, a] == u else ((a + 1) % 3, a))])
         if len(two) < 2 or u == v or (np.einsum("ij,ij->i", n, normal[[u, v] * len(two)]) < 0.9).any():
@@ -427,7 +464,13 @@ def curved(t):
         half = (q - p) / 2
         out = -((half @ normal[u]) * normal[u] - (half @ normal[v]) * normal[v]) / 4
         for i, a in two:
-            middle[i, a, :3] += out
+            bulge[i, a] = out
+    # One that would come through is flat, and so are its neighbours at its sides.
+    flat_sides = {tuple(sorted((at[i, a], at[i, (a + 1) % 3]))) for i in np.flatnonzero(pierced(t, at, bulge)) for a in range(3)}
+    for side in flat_sides:
+        for i, a in sides[side]:
+            bulge[i, a] = 0
+    middle[..., :3] += bulge
     long = np.linalg.norm(middle[..., 3:6], axis=2, keepdims=True)
     middle[..., 3:6] /= np.maximum(long, 1e-9)
     a, b, c = t[:, 0], t[:, 1], t[:, 2]
@@ -436,10 +479,17 @@ def curved(t):
 
 
 def round_off(c, times):
-    """The model with its largest soft mesh rounded: no other shape, picture or bones."""
+    """The model with its soft meshes rounded, but the very small: no other shape,
+    picture or bones. How many triangles, before and after."""
     soups = {i: c.soup(len(c.rest), i) for i in c.rests}
-    mesh = max(soups, key=lambda i: sum(map(len, soups[i].values())))
-    soup, (palette, _) = soups[mesh], c.palette(mesh)
+    soups = {i: x for i, x in soups.items() if sum(map(len, x.values())) > 100}
+    return np.sum([round_mesh(c, i, x, times) for i, x in soups.items()], 0) if soups else (0, 0)
+
+
+def round_mesh(c, mesh, soup, times):
+    palette, _ = c.palette(mesh)
+    for x in soup.values():
+        unmark(x)
     # All at once, so that no seam opens between the materials.
     t = np.concatenate([np.concatenate([x[..., :11], np.full((len(x), 3, 1), m), x[..., [11 + i for i in palette]]], 2)
                         for m, x in soup.items()])
@@ -450,8 +500,8 @@ def round_off(c, times):
     together(parts, np.concatenate([x[..., :3].reshape(-1, 3) for x in parts.values()]))
     for m, x in parts.items():
         x[..., 11:] /= x[..., 11:].sum(2, keepdims=True)
-        print(f"{c.texture_of(m)[1]}: {len(soup[m])} -> {len(x)} triangles")
     c.wear(mesh, parts, False)
+    return sum(map(len, soup.values())), sum(map(len, parts.values()))
 
 
 def character(f, base, kind, who):
@@ -461,6 +511,33 @@ def character(f, base, kind, who):
     _, at, size = next(m for m in members(f.read(0x2000)) if m[0] == who)
     f.seek(base + o + at)
     return f.read(size)
+
+
+def rounded(job):
+    """Writes a character of the pack, rounded; what to tell."""
+    iso, at, size, group, who, out, times = job
+    with open(iso, "rb") as f:
+        f.seek(at)
+        pack = f.read(size)
+    try:
+        _, o, s = members(pack)[0]
+        mdl = pack[o:o + s]
+        _, o, s = members(mdl)[1]
+        assert mdl[o:o + 7] == b"I3D_BIN"
+        model = Character(mdl[o:o + s])
+    except (AssertionError, IndexError, StopIteration, struct.error):
+        return f"{group}/{who}: not a character"
+    try:
+        before, after = round_off(model, times)
+    except (AssertionError, IndexError, ValueError) as e:
+        return f"{group}/{who}: left as it is ({type(e).__name__}: {e})"
+    if not after:
+        return f"{group}/{who}: nothing soft"
+    new = replace_member(pack, 0, replace_member(mdl, 1, model.done()))
+    os.makedirs(out, exist_ok=True)
+    with open(os.path.join(out, f"chara_{group}_{who}.rpk"), "wb") as f:
+        f.write(new)
+    return f"{group}/{who}: {before} -> {after} triangles, {len(pack)} -> {len(new)} bytes"
 
 
 def save(where, name, old, new):
@@ -474,18 +551,22 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--iso", required=True)
     ap.add_argument("--out", default="models")
-    ap.add_argument("--brown", action="store_true", help="the dog, rounded, and not Jennifer")
-    ap.add_argument("--times", type=int, default=1, help="--brown: four times the triangles, each")
+    ap.add_argument("--round", action="append", default=[], metavar="GROUP[/NAME]",
+                    help="these rounded, and not Jennifer: BWN/bwn, ENEMY...")
+    ap.add_argument("--times", type=int, default=1, help="--round: four times the triangles, each")
     a = ap.parse_args()
-    if a.brown:
+    if a.round:
+        jobs = []
         with open(a.iso, "rb") as f:
-            dog = character(f, find_file(f, "DATA/CH/CHARA.RPK")[0], "BWN", "bwn")
-        _, o, s = members(dog)[0]
-        mdl = dog[o:o + s]
-        _, o, s = members(mdl)[1]
-        model = Character(mdl[o:o + s])
-        round_off(model, a.times)
-        save(a.out, "chara_BWN_bwn.rpk", dog, replace_member(dog, 0, replace_member(mdl, 1, model.done())))
+            base, _ = find_file(f, "DATA/CH/CHARA.RPK")
+            f.seek(base)
+            for group, o, _ in members(f.read(0x800)):
+                f.seek(base + o)
+                jobs += [(a.iso, base + o + at, size, group, who, a.out, a.times) for who, at, size in members(f.read(0x4000))
+                         if group in a.round or f"{group}/{who}" in a.round]
+        with multiprocessing.Pool(max(1, os.cpu_count() // 3)) as pool:
+            for i, told in enumerate(pool.imap(rounded, jobs), 1):
+                print(f"{i}/{len(jobs)} {told}", flush=True)
         return
     with open(a.iso, "rb") as f:
         base, _ = find_file(f, "DATA/CH/CHARA.RPK")

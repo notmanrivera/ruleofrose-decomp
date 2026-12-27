@@ -221,6 +221,9 @@ void operator delete[](void *p)
 void heapInit()
 {
     int max = 0x1FFEFF0 - ((int)_end + ((int)_stack_size + 0x1000));
+#ifndef TARGET_PS2
+    max += ror_memory_more();
+#endif
     max = (max >> 8) << 8;
     int size;
     void *p;

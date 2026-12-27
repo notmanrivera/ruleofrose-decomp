@@ -89,7 +89,7 @@ void last_stubs(char *out, size_t size);  // the last few stubs hit, for crash r
 
 // Guest memory: the PS2's main RAM at the addresses the game uses.
 constexpr uint32_t GUEST_BASE = 0x00100000;   // the ELF's first segment (crt0)
-constexpr uint32_t GUEST_END = 0x02000000;    // 32 MB of EE RAM
+constexpr uint32_t GUEST_END = 0x06000000;    // 32 MB of EE RAM, and 64 more for --improve models (ror_memory_more)
 bool guest_reserve(std::string &err);         // before anything touches guest data
 bool guest_load_elf(const std::string &path, std::string &err);
 bool guest_load_disc(std::string &err);       // the same, from --iso or --disc

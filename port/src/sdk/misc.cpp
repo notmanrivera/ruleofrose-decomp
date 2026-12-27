@@ -1,6 +1,7 @@
 // The rest of what the port provides by hand: the engine's vsync calls
 // (frame boundaries), the debug console, ASSERT, GCC 2's operator new and
 // what the PS2's newlib has and a PC's libc may not.
+#include "../enhance.h"
 #include "../host/runtime.h"
 #include "../host/stub_runtime.h"
 
@@ -52,6 +53,13 @@ void ror_assert(const char *file, int line, const char *expr)
         log("ASSERT failed: %s:%d: %s", file ? file : "?", line, expr ? expr : "?");
     if (g_opt.assert_abort)
         finish(EXIT_ASSERT, "--assert-abort");
+}
+
+// Larger models need more memory than the PS2 has. Without them the heap is as
+// large as there, so that what fits and what does not stays the same.
+int ror_memory_more(void)
+{
+    return g_enhance.models != 0.0f ? 0x4000000 : 0;
 }
 
 // malloc and free as the game's code sees them. It only takes one block, for

@@ -10,6 +10,7 @@
 // The game's assert handler at 0x00215A30 prints
 // "Assertion Failed: %s(%d)   %s\n" and spins. Its real name is unknown.
 extern "C" void ror_assert(const char *file, int line, const char *expr);
+extern "C" int ror_memory_more(void);          // for heapInit (port/src/sdk/misc.cpp)
 
 // Original assert strings are "<file>(<line>) <expression>", so the macro
 // passes __FILE__ and __LINE__; sources compile from src/ so __FILE__ is

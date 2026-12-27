@@ -3,13 +3,16 @@
 
     python port/tools/textures.py --iso RuleOfRose.iso --list
     python port/tools/textures.py --iso RuleOfRose.iso --room au_vipwa --out DIR
+    python port/tools/textures.py --iso RuleOfRose.iso --all-rooms --group FIX --group DOOR --out DIR
 
 A room is a map unit of DATA/BG/MAPUNIT.BIN (docs/formats/mapunit.md). Writes
 DIR/NAME.png as --dump-textures does (alpha: 128 is solid) and DIR/names.tsv
-with what the disc calls each. They are the game's: do not commit or publish them.
+with what the disc calls each. --group takes one of DATA/CH/CHARA.RPK's: FIX, DOOR
+and ITEM are furniture, doors and things; the rest, people and animals. They are the game's: do not commit or publish them.
 Needs numpy and Pillow.
 """
 import argparse
+import multiprocessing
 import os
 import struct
 import sys
@@ -88,35 +91,65 @@ def name_of(rgba):
     return "%016x" % v
 
 
+def pictures(d, where):
+    """(where, name, file) of every TIM2 in a pack, and in the packs inside it."""
+    for n, o, s in members(d):
+        x = d[o:o + s]
+        if x[:4] == b"TIM2":
+            yield where, n, x
+        elif x[:4] == d[:4]:
+            yield from pictures(x, where + "/" + n.split(".")[0])
+
+
+def write(job):
+    """Writes the pictures of a pack; the lines of names.tsv."""
+    iso, at, size, where, out = job
+    with open(iso, "rb") as f:
+        f.seek(at)
+        d = f.read(size)
+    lines = []
+    for where, n, x in pictures(d, where):
+        rgba = tim2(x)
+        name = name_of(rgba)
+        path = os.path.join(out, name + ".png")
+        if not os.path.exists(path):
+            part = f"{path}.{os.getpid()}"
+            Image.fromarray(rgba, "RGBA").save(part, "PNG")
+            try:
+                os.replace(part, path)
+            except PermissionError:             # another process is writing the same one
+                os.remove(part)
+        lines.append(f"{name}\t{where}\t{n}\t{rgba.shape[1]}x{rgba.shape[0]}\n")
+    return lines
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--iso", required=True)
     ap.add_argument("--list", action="store_true", help="the rooms' names")
     ap.add_argument("--room", action="append", default=[])
+    ap.add_argument("--all-rooms", action="store_true")
+    ap.add_argument("--group", action="append", default=[])
     ap.add_argument("--out")
     a = ap.parse_args()
     with open(a.iso, "rb") as f:
         base, _ = find_file(f, "DATA/BG/MAPUNIT.BIN")
         f.seek(base)
         units = {n.split(".")[0]: (o, s) for n, o, s in members(f.read(0x1800))}
-        if a.list or not a.room:
+        if a.list or not (a.room or a.all_rooms or a.group):
             print("\n".join(units))
             return
-        os.makedirs(a.out, exist_ok=True)
-        with open(os.path.join(a.out, "names.tsv"), "w", encoding="utf-8") as t:
-            for room in a.room:
-                o, s = units[room]
+        jobs = [(a.iso, base + units[r][0], units[r][1], r, a.out) for r in (units if a.all_rooms else a.room)]
+        base, _ = find_file(f, "DATA/CH/CHARA.RPK")
+        f.seek(base)
+        for group, o, _ in members(f.read(0x800)):
+            if group in a.group:
                 f.seek(base + o)
-                unit = f.read(s)
-                _, o, s = members(unit)[0]                  # NAME.mdl
-                model = unit[o:o + s]
-                _, o, s = members(model)[0]                 # its textures
-                pack = model[o:o + s]
-                for n, o, s in members(pack):
-                    rgba = tim2(pack[o:o + s])
-                    name = name_of(rgba)
-                    Image.fromarray(rgba, "RGBA").save(os.path.join(a.out, name + ".png"))
-                    t.write(f"{name}\t{room}\t{n}\t{rgba.shape[1]}x{rgba.shape[0]}\n")
+                jobs += [(a.iso, base + o + at, size, f"{group}/{n}", a.out) for n, at, size in members(f.read(0x4000))]
+    os.makedirs(a.out, exist_ok=True)
+    with open(os.path.join(a.out, "names.tsv"), "w", encoding="utf-8") as t, multiprocessing.Pool(max(1, os.cpu_count() // 2)) as pool:
+        for lines in pool.imap(write, jobs):
+            t.writelines(lines)
 
 
 if __name__ == "__main__":

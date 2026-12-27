@@ -2,6 +2,7 @@
 // chooses, and the next frame at play does it. --do asks for the same things
 // at a given moment, for the tests.
 #include "enhance.h"
+#include "bed/bedmemory.h"
 #include "emy/emy.h"
 #include "unk/001D1BEC.h"
 #include "game/gamdoor.h"
@@ -95,6 +96,9 @@ const char *ror_dev_name(int kind, int which)
     return room == 0 ? 0 : room->m_strings[2] != 0 ? room->m_strings[2] : room->m_name;
 }
 
+extern BedMemory D_006E9800;     // the global heap
+extern "C" int scePrintf(const char *format, ...);
+
 int ror_dev_step()
 {
     return D_007B205C->m_unk9C;
@@ -104,6 +108,15 @@ void ror_enhance_dev(EmyManager *foes)
 {
     enum { ATTACK = 0xB, LIGHT = 1, HARD = 9999, KNOCK = 0x1F };
     int kind, value;
+    static int s_least = 0x7FFFFFFF, s_told, s_when;
+    if (++s_when % 30 == 0) {                   // what is left of the game's memory
+        BedMemoryInfo info;
+        D_006E9800.getInfo(&info, 0);
+        s_least = info.m_maxFree < s_least ? info.m_maxFree : s_least;
+        if (s_told != info.m_maxFree / 0x100000)
+            scePrintf("memory: %d KB free in one piece of %d, the least %d", info.m_maxFree / 1024, info.m_size / 1024, s_least / 1024);
+        s_told = info.m_maxFree / 0x100000;
+    }
     arrive();
     while (ror_dev_asked(&kind, &value)) {
         const int her = D_007812C0.m_pc->getOID();
