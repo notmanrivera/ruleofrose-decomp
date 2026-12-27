@@ -631,7 +631,7 @@ int ror_enhance_damage(int target, int damage)
     case 6:     // Hoffman
     case 7:     // Martha
     case 8:     // the Mermaid Princess
-    case 9:     // the Stray Dog
+    case 10:    // the Stray Dog. Not Gregory, 9: the good ending needs him alive
         return scaled(damage, g_enhance.boss);
     }
     return damage;

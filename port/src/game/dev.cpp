@@ -4,6 +4,7 @@
 #include "enhance.h"
 #include "emy/emy.h"
 #include "unk/001D1BEC.h"
+#include "game/gamdoor.h"
 #include "game/gamflags.h"
 #include "game/gamman.h"
 #include "game/gamtrg.h"
@@ -13,11 +14,13 @@
 
 extern "C" void func_001CD044(GamMan *self, int stat, int map, int theC, int chapter, int placement);
 extern "C" int func_001C7E40(GamMan *self, int uid, int num);
+extern "C" void func_001C3D38(GamMan *self);
+extern "C" int func_001C9920(GamMan *self, int id, int what, void *a, void *b);
 extern "C" GamUnq200 *func_001DBFA0(GamUnqMan *self, unsigned short uid);
 extern "C" WrdRoom *func_0017EA44(WrdSrv *, int);
 extern "C" const char *func_0020E400();
 
-enum { THINGS = 0xA00, SAME_PLACE = (int)0xCCCCCCCD, SEARCH = 512 };
+enum { THINGS = 0xA00, CHANGING = 2, SAME_PLACE = (int)0xCCCCCCCD, SEARCH = 512 };
 
 static bool hasRoom(int id)
 {
@@ -27,6 +30,33 @@ static bool hasRoom(int id)
         return false;
     sprintf(path, "data/%s/W%03d/A%03d/A%03d.ARA", func_0020E400(), w, id, id);
     return ror_file_exists(path) != 0;
+}
+
+static int s_arriving, s_tries;      // the room she was sent to (0: none), and frames left to find a door
+
+// Once there, she is put at one of its doors: the game does it for the door
+// she came by, and there was none. A door of the list may not be in the room.
+static void arrive()
+{
+    GamMan *man = &D_007812C0;
+    const DOOR_OBJ *door = man->m_doorObj;
+    if (s_arriving == 0 || s_arriving != man->m_mapNo || (man->m_sysFlg2 & CHANGING))
+        return;
+    if (--s_tries == 0)
+        s_arriving = 0;
+    for (int i = 0; i < man->m_doorObjHead->m_unk08; i++, door++) {
+        int sides[2];
+        func_001C9920(man, door->m_unk00, 0xC, sides, 0);
+        if ((sides[0] == man->m_mapNo || sides[1] == man->m_mapNo) && func_001D2C0C(man, door->m_unk00) != 0) {
+            const int flags = man->m_sysFlg, flags2 = man->m_sysFlg2;
+            s_arriving = 0;
+            man->m_placement = door->m_unk00;
+            func_001C3D38(man);
+            man->m_sysFlg = flags;
+            man->m_sysFlg2 = flags2;
+            return;
+        }
+    }
 }
 
 static const char *thingName(int uid)
@@ -74,13 +104,16 @@ void ror_enhance_dev(EmyManager *foes)
 {
     enum { ATTACK = 0xB, LIGHT = 1, HARD = 9999, KNOCK = 0x1F };
     int kind, value;
+    arrive();
     while (ror_dev_asked(&kind, &value)) {
         const int her = D_007812C0.m_pc->getOID();
         switch (kind) {
         case ROR_DEV_ROOM:
-            if (hasRoom(value))
+            if (hasRoom(value)) {
                 func_001CD044(&D_007812C0, 2, value, 0, -1, SAME_PLACE);
-            else
+                s_arriving = value;
+                s_tries = 60;
+            } else
                 ror_notice("There is no such room in this chapter");
             break;
         case ROR_DEV_THING:
