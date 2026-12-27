@@ -57,7 +57,7 @@ def draw(a, piece, text, seed):
         "control_strength": a.hold}
     job = call(a.server + "/sdcpp/v1/img_gen", {
         "prompt": text + ", seamless material texture, flat even light, sharp fine detail, photograph",
-        "negative_prompt": "text, letters, people, face, objects, shiny, plastic, blurry, cartoon, painting, bright spots",
+        "negative_prompt": a.never,
         "width": TILE, "height": TILE, "seed": seed, **given,
         "sample_params": {"sample_steps": a.steps, "sample_method": "euler_a", "guidance": {"txt_cfg": a.guide}}})
     while job["status"] in ("queued", "generating"):
@@ -129,6 +129,7 @@ def main():
     ap.add_argument("--server", default="http://127.0.0.1:8368")
     ap.add_argument("--strength", type=float, default=0.5, help="how much is drawn anew, 0 to 1")
     ap.add_argument("--hold", type=float, default=0.8, help="how firmly the shapes are kept")
+    ap.add_argument("--never", default="text, letters, people, face, objects, shiny, plastic, blurry, cartoon, painting, bright spots", help="what must not be drawn")
     ap.add_argument("--guide", type=float, default=6)
     ap.add_argument("--steps", type=int, default=24)
     ap.add_argument("--first", type=int, default=0, help="only this many pieces, a quick look")
