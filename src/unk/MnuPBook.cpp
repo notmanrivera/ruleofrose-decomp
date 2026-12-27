@@ -844,6 +844,7 @@ extern "C" void MnuMap__vfunc_06(MnuMap *self, I3dRenderStage *stage)
 #ifdef ROR_ENHANCE
         if (self->m_unk138 == 15 && !(self->m_flags & 0x01060000))
             ror_enhance_map(self->m_unk110, view, scale);
+        if (self->m_unk138 == 15) ror_enhance_goal();
 #endif
         func_00193210(self, 1);
         q.m_w = 513.0f;
