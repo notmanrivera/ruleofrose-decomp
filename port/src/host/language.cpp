@@ -14,6 +14,7 @@
 
 #include <algorithm>
 #include <map>
+#include <set>
 #include <unordered_map>
 
 namespace ror {
@@ -47,6 +48,8 @@ std::unordered_map<std::string, std::string> g_pairs;       // the bytes in the 
 std::unordered_map<std::string, std::string> g_loose;       // the same without spaces, signs and line ends
 std::unordered_map<std::string, std::string> g_missed;      // asked for and not found
 bool g_on;
+std::string g_language = "en";
+std::set<std::string> g_keyed;      // the texts with keys in them; the callers hold on to them
 
 uint32_t word(const Bytes &d, size_t at)
 {
@@ -103,6 +106,7 @@ std::string to_game(const std::string &s)
                 letters[kLetters[k]] = (char)(0xA0 + k);
         letters["’"] = letters["‘"] = '\'';
         letters["“"] = letters["”"] = letters["„"] = '"';
+        letters["＊"] = '*';
         letters["–"] = letters["—"] = '-';
         letters["\xC2\xA0"] = ' ';
     }
@@ -112,7 +116,15 @@ std::string to_game(const std::string &s)
         const size_t n = c < 0x80 ? 1 : c < 0xE0 ? 2 : c < 0xF0 ? 3 : 4;
         const std::string one = s.substr(k, n);
         k += n;
-        if (n == 1)
+        if (one == "×" || one == "÷")               // the pad's buttons; the second is the European font's
+            out += "\x81~";
+        else if (one == "○" || one == "@")
+            out += "\x81\x9B";
+        else if (one == "△" || one == "¶")
+            out += "\x81\xA2";
+        else if (one == "□" || one == "¬")
+            out += "\x81\xA0";
+        else if (n == 1)
             out += one;
         else if (one == "…")
             out += "...";
@@ -386,9 +398,13 @@ std::string unquoted(const std::string &s)
 std::string shown(const std::string &s)                    // of the game's bytes, UTF-8
 {
     std::string out;
-    for (char c : s) {
+    for (size_t k = 0; k < s.size(); k++) {
+        const char c = s[k];
         const uint8_t b = (uint8_t)c;
-        if (b >= 0xA0 && b < 0xE0)
+        if (b == 0x81 && k + 1 < s.size()) {
+            const uint8_t next = (uint8_t)s[++k];
+            out += next == 0x9B ? "○" : next == 0xA2 ? "△" : next == 0xA0 ? "□" : "×";
+        } else if (b >= 0xA0 && b < 0xE0)
             out += kLetters[b - 0xA0];
         else
             out += c;
@@ -692,6 +708,7 @@ bool language_init(std::string &err)
         }
     }
     g_on = !g_pairs.empty();
+    g_language = to ? to->code : "en";
     log("text: %s, %d pairs", what.c_str(), (int)g_pairs.size());
     return true;
 }
@@ -708,7 +725,7 @@ extern "C" int ror_letters(int slot, const char **letter)
     return 1;
 }
 
-extern "C" const char *ror_text(const char *s)
+static const char *in_language(const char *s)
 {
     if (!g_on || !s || !*s)
         return s;
@@ -732,4 +749,16 @@ extern "C" const char *ror_text(const char *s)
     if (tell && all.size() > 3 && g_missed.insert({s, ""}).second)
         log("text: no pair for \"%s\"", s);
     return s;
+}
+
+extern "C" const char *ror_text(const char *s)
+{
+    s = in_language(s);
+    if (!s || !*s || !ror_prompt_keys())
+        return s;
+    static std::unordered_map<std::string, bool> names;
+    const auto known = names.find(s);
+    if (!(known != names.end() ? known->second : names[s] = text_has_button(s)))
+        return s;
+    return g_keyed.insert(text_keys(s, g_language.c_str())).first->c_str();
 }

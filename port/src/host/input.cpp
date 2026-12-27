@@ -130,9 +130,8 @@ bool bind(int action, const std::string &keys, std::string &err)
 int screen() { return g_vsyncs < g_screen_end ? g_screen : ROR_SCREEN_MENU; }
 
 // The button of a key now, 0 when it has none.
-uint32_t button(int k)
+uint32_t button(int k, int on = screen())
 {
-    const int on = screen();
     if (on == ROR_SCREEN_PLAY && g_bind[PLAY][k]) {
         const uint32_t bit = kActions[g_bind[PLAY][k] - 1].bit;
         return bit == DODGE && g_enhance.dodge == 0.0f ? 0x2000 : bit;
@@ -405,18 +404,14 @@ extern "C" void ror_keys_screen(int screen, int zoomed)
 
 // The shortest cap of the keys bound to a button; the first in the table of
 // keys when two are as short, the keyboard before the mouse.
-extern "C" const char *ror_key_label(unsigned int button)
+std::string ror::key_word(uint32_t button, int on)
 {
-    using namespace ror;
-    int slot = 0;
-    while (slot < 15 && !(button >> slot & 1))
-        slot++;
     std::string best;
     size_t least = 100;
-    if (screen() == ROR_SCREEN_MAP && button == 0x8000)
+    if (on == ROR_SCREEN_MAP && button == 0x8000)
         return "@W";
     for (int k = 1; k < KEY_COUNT; k++) {
-        const uint32_t bit = ror::button(k);
+        const uint32_t bit = ror::button(k, on);
         if (bit != button && !(button == 0x0100 && bit == 0x0200))      // L2 does what R2 does
             continue;
         const std::string text = cap(k);
@@ -426,6 +421,14 @@ extern "C" const char *ror_key_label(unsigned int button)
             best = text;
         }
     }
-    snprintf(g_label[slot], sizeof g_label[slot], "%s", best.c_str());
+    return best;
+}
+extern "C" const char *ror_key_label(unsigned int button)
+{
+    using namespace ror;
+    int slot = 0;
+    while (slot < 15 && !(button >> slot & 1))
+        slot++;
+    snprintf(g_label[slot], sizeof g_label[slot], "%s", key_word(button, screen()).c_str());
     return g_label[slot];
 }
