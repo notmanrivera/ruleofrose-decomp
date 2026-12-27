@@ -187,7 +187,7 @@ folder, which the game reads by itself (not with `--headless`).
 | `space` | 1 | 0 | Things found with all 12 places taken go to the storage; for one the story needs, a coin, film, record or the like makes room instead |
 | `sort` | 1 | 0 | The item menu opens with the things in order: weapons, food, the dog's, the story's, the rest |
 | `weapons` | 1 | 0 | L3, or the `weapon` key, takes the next weapon she carries |
-| `menu` | 1 | 0 | the item menu starts on an action that can be used, and wraps around (one press up from the top is Drop) |
+| `menu` | 1 | 0 | the item menu starts on an action that can be used, wraps around (one press up from the top is Drop) and shows the chosen one in yellow |
 | `map` | 1 | 0 | Select opens the map even when its item is not carried |
 | `touch` | 35 | 0 | when the cross button finds nothing, doors, people and things this much farther answer too |
 | `camera` | 1 | 0 | the right stick or the mouse takes the camera and turns it around her; L2, R2 or C gives it back to the game |

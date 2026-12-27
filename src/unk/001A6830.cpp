@@ -6293,6 +6293,9 @@ extern "C" int func_001B4488(MnuItem *arg0, const BedPad *arg1)
         if (dirty & 1) {
             func_0018C4D8(&arg0->m_rpk[0], arg0->m_optSpr[arg0->m_cursor[menu]], 3);
             arg0->m_rpk[0].setSprVis0C(arg0->m_optSpr[arg0->m_cursor[menu]], 1);
+#ifdef ROR_ENHANCE
+            ror_enhance_choose(&arg0->m_rpk[0].m_sprTbl[arg0->m_optSpr[arg0->m_cursor[menu]]]);
+#endif
         }
         if (dirty & 0x10) {
             MnuRpk *rpk = &arg0->m_rpk[0];
