@@ -545,6 +545,8 @@ void notice_draw(SDL_Renderer *r, int w, int h)
 namespace {
 std::vector<RorMapMark> g_marks;
 int g_mark_chosen;
+std::string g_goal;
+long g_goal_end;
 std::string g_mark_line[2];
 long g_marks_end;
 
@@ -581,6 +583,15 @@ void mark_draw(const Chalk &c, float x, float y, int kind)
 
 void marks_draw(SDL_Renderer *r, int w, int h)
 {
+    if (g_vsyncs < g_goal_end) {
+        load_look();
+        if (g_look) {
+            look_textures(r);
+            const float s = unit(w, h);
+            const Chalk c = {r, (w - 4 * s) / 2, (h - 3 * s) / 2, 4 * s / 512, 3 * s / 448};
+            c.text((512 - Chalk::width(g_goal.c_str())) / 2, 3, g_goal.c_str(), 240, 214, 120);
+        }
+    }
     if (g_vsyncs >= g_marks_end)
         return;
     load_look();
@@ -722,6 +733,12 @@ extern "C" void ror_prints(const RorDot *dots, int num)
 {
     ror::g_prints.assign(dots, dots + num);
     ror::g_prints_end = ror::g_vsyncs + 3;
+}
+
+extern "C" void ror_map_goal(const char *line)
+{
+    ror::g_goal = ror_text(line);
+    ror::g_goal_end = ror::g_vsyncs + 3;
 }
 
 extern "C" void ror_map_marks(const RorMapMark *marks, int num, int chosen, const char *line, const char *more)

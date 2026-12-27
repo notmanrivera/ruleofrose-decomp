@@ -30,6 +30,7 @@ constexpr EnhanceEntry kEnhance[] = {
     {"weapons", &RorEnhance::weapons, 0, 1, 0, 1, 0, "Quick weapons", "L3, or its key, takes the next weapon"},
     {"map", &RorEnhance::map, 0, 1, 0, 1, 0, "Map always at hand", "Select opens the map without carrying it"},
     {"marks", &RorEnhance::marks, 0, 1, 0, 1, 0, "Doors on the map", "the map marks the doors: open, locked, not tried yet"},
+    {"goal", &RorEnhance::goal, 0, 1, 0, 1, 0, "What to do now", "a line on the map says what the story waits for"},
     {"find", &RorEnhance::find, 0, 1, 0, 1, 0, "Clearer trail", "Brown leaves prints, does not get stuck and comes when called"},
     {"touch", &RorEnhance::touch, 0, 35, 0, 100, 5, "Doors from farther", "farther reach for doors and things"},
     {"camera", &RorEnhance::camera, 0, 1, 0, 1, 0, "Camera of your own", "right stick or mouse: turn the camera; L2, R2 or C gives it back"},

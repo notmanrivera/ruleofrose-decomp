@@ -22,6 +22,7 @@ struct RorEnhance {
     float menu;         // 1: the item menu starts on a usable action and wraps
     float map;          // 1: Select opens the map without carrying it
     float marks;        // 1: the map tells which doors are open, locked and not tried
+    float goal;         // 1: and what to do now
     float find;         // 1: Brown's search leaves prints, says where it goes, and he comes when called
     float touch;        // how much farther she reaches for doors and things, 0 = the game's
     float hurt;         // damage she takes, 1 = the game's
@@ -94,6 +95,7 @@ void ror_enhance_buttons(S2dMes *self);         // the menus' button pictures, a
 
 // port/src/game/map.cpp
 void ror_enhance_map(const struct MnuMapEntry *page, const float *view, float scale);    // each frame the map is drawn and at rest
+void ror_enhance_goal();                        // the map, each frame
 
 // port/src/host/language.cpp
 const char *ror_text(const char *text);         // what to show instead; the same, without --text
@@ -122,6 +124,7 @@ struct RorDot { float x, y, w, h, light; };     // middle, half sizes, 0-1: in t
 void ror_prints(const struct RorDot *dots, int num);     // for this frame
 enum { ROR_MARK_OPEN, ROR_MARK_LOCKED, ROR_MARK_KEY, ROR_MARK_NEW };
 struct RorMapMark { float x, y; int kind; };    // in the game's 512x448 picture
+void ror_map_goal(const char *line);             // for this frame: high on the map
 void ror_map_marks(const struct RorMapMark *marks, int num, int chosen, const char *line, const char *more);   // for this frame; `chosen`, or -1: the one the two lines are about
 
 // port/src/host/input.cpp

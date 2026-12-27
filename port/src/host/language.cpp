@@ -589,14 +589,16 @@ bool load_pictures(const std::string &path)
         return false;
     char line[256], name[128];
     unsigned at, size;
+    bool any = false;
     while (fgets(line, sizeof line, f) && sscanf(line, "%127s %u %u", name, &at, &size) == 3 && size < 0x1000000) {
         Bytes d(size);
         if (fread(d.data(), 1, size, f) != size)
             break;
         vfs_patch(name, at, d);
+        any = true;
     }
     fclose(f);
-    return true;
+    return any;
 }
 
 // What is said in a scene: in its part called MESSAGE, a list like the scene's
@@ -687,7 +689,9 @@ bool language_init(std::string &err)
         if ((!have || !have_drawn) && !g_opt.euro_iso.empty() && !euro.open(g_opt.euro_iso, err))
             return false;
         if (!have_drawn && !g_opt.euro_iso.empty()) {
-            save_pictures(drawn, pair_pictures(euro, *to));
+            const std::vector<Drawn> all = pair_pictures(euro, *to);
+            if (!all.empty())
+                save_pictures(drawn, all);
             load_pictures(drawn);
         }
         auto own = [&] {
