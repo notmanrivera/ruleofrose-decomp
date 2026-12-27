@@ -159,6 +159,10 @@ private:
 
 // language.cpp
 bool language_init(std::string &err);
+// keywords.cpp
+bool text_has_button(const std::string &text);
+std::string text_keys(const std::string &text, const char *language);   // with the keys' names for the buttons'
+std::string key_word(uint32_t button, int screen);                      // input.cpp: the shortest name of its keys there; "@R", "@L", "@M", "@W": the mouse's
 
 // Video and input (SDL3).
 bool video_init(std::string &err);

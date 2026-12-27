@@ -141,7 +141,7 @@ add_library(ror_runtime OBJECT
     src/host/keep.cpp
     src/host/main.cpp
     src/host/options.cpp
-    src/host/language.cpp
+    src/host/language.cpp src/host/keywords.cpp
     src/host/sha1.cpp
     src/host/stubs.cpp
     src/host/vfs.cpp
