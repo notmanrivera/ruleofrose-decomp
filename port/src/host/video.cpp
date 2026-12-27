@@ -27,9 +27,9 @@ bool video_init(std::string &err)
 {
     if (g_opt.headless)
 #ifdef _WIN32
-        if (g_enhance.resolution == 1)          // else the real one, all hidden: it has OpenGL
+        if (!gs_wants_card())          // else the real one, all hidden: it has OpenGL
 #endif
-            SDL_SetHint(SDL_HINT_VIDEO_DRIVER, g_enhance.resolution > 1 ? "offscreen" : "dummy");
+            SDL_SetHint(SDL_HINT_VIDEO_DRIVER, gs_wants_card() ? "offscreen" : "dummy");
     if (!SDL_Init(SDL_INIT_VIDEO | SDL_INIT_GAMEPAD | SDL_INIT_EVENTS)) {
         err = std::string("SDL_Init: ") + SDL_GetError();
         return false;
@@ -146,7 +146,7 @@ static bool shown(GsPicture &p)
 // The renderer's name for an image of gsgl.cpp's.
 static SDL_Texture *card_texture(const GsPicture &p)
 {
-    static struct { unsigned card; SDL_Texture *texture; } made[kPictures];
+    static struct { unsigned card; SDL_Texture *texture; } made[kPictures + 2];
     auto &m = made[p.slot];
     if (m.card != p.card || !m.texture || m.texture->w != p.width || m.texture->h != p.height) {
         if (m.texture)
@@ -177,6 +177,10 @@ static void present(const GsPicture &p, bool options = false)
     SDL_RenderClear(g_renderer);
     if (w > 0 && h > 0) {
         SDL_Texture *texture = p.card ? card_texture(p) : nullptr;
+        if (texture) {
+            SDL_FlushRenderer(g_renderer);          // makes its context the current one
+            gl_wait_shown(p.slot);
+        }
         if (!p.card && (!g_texture || g_texture->w != w || g_texture->h != h)) {
             if (g_texture)
                 SDL_DestroyTexture(g_texture);
@@ -296,6 +300,9 @@ static bool item_now(unsigned bit)
 static bool shot_at(long n)
 {
     if (g_opt.shots.empty())
+        return false;
+    static const char *const from = getenv("ROR_SHOTS_FROM");   // for tests, with --every 1
+    if (from && n < atol(from))
         return false;
     if (n % g_opt.shot_every == 0)
         return true;
@@ -448,7 +455,7 @@ void video_frame(const char *who)
         for (int i = 0; i < 4; i++)
             if (p.bit & PRESS_LOOK << i && g_vsyncs >= p.from && g_vsyncs < p.to)
                 g_sticks[i / 2] = i & 1 ? 0xFF : 0;
-    if (g_enhance.resolution > 1 || getenv("ROR_GS_CARD"))
+    if (gs_wants_card())
         gl_prepare();
     if (g_window) {     // the mouse belongs to the camera while she can be moved
         const bool mine = g_enhance.camera != 0.0f && input_playing();
@@ -456,10 +463,17 @@ void video_frame(const char *who)
             SDL_SetWindowRelativeMouseMode(g_window, mine);
     }
     g_buttons = input_read(g_sticks);
+    // The game swaps its buffers every other vsync: the second has the
+    // picture between this one and the next.
+    static unsigned swaps;
+    const bool between = g_enhance.smooth != 0.0f && swaps == gfx_swaps();
+    swaps = gfx_swaps();
     if (shot_at(g_vsyncs)) {
         GsPicture now;
-        if (shown(now))
-            gfx_picture(now);
+        if (shown(now)) {
+            gfx_picture_later(now, between);
+            gfx_picture_wait(now);
+        }
         screenshot(now);
     }
     g_hurry = input_hurry(pad_buttons());
@@ -479,7 +493,7 @@ void video_frame(const char *who)
         const int next = (g_showing + 1 + g_waiting) % kPictures;
         g_pictures[next].slot = next;
         if (shown(g_pictures[next]))
-            gfx_picture_later(g_pictures[next]);
+            gfx_picture_later(g_pictures[next], between);
         g_waiting++;
     }
     // NTSC: 59.94 vsyncs a second.

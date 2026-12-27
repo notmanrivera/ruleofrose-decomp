@@ -192,6 +192,7 @@ folder, which the game reads by itself (not with `--headless`).
 | `music`, `voices`, `effects` | 1 | 1 | loudness of each, 0 to 2 (films keep theirs) |
 | `grain` | 1 | 1 | the film grain over the picture, 0 to 1 |
 | `resolution` | 2 | 1 | the picture drawn by the graphics card (OpenGL 3.3) so many times larger each way, 2 to 4; 1 is the original, drawn by the processor |
+| `smooth` | 1 | 0 | 60 pictures a second instead of 30: between two pictures of the game, one with everything half way. The game itself goes as always. Drawn by the graphics card (OpenGL 3.3); without it, 30 |
 | `wide` | 1 | 0 | the scene seen 4/3 as wide, for a 16:9 screen; menus and texts keep their shape, films stay at 4:3 |
 | `bright` | 1 | 1 | the picture brighter, up to 2, the dark parts most |
 | `find` | 1 | 0 | Brown leaves prints while he searches; a line says which room the trail goes on to, or why he gives up; he tries again when he is only stuck, and always comes when called |

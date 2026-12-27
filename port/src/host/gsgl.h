@@ -56,8 +56,10 @@ void gl_draw(const GlState &s, const std::vector<GlVertex> &triangles);
 void gl_read(int target, int x, int y, int w, int h, uint32_t *pixels);    // in its own pixels
 
 // A part of a target in a texture the window's renderer can use (`slot` 0 to
-// 3), made brighter as the option says. 0: they share nothing.
+// 5), made brighter as the option says. 0: they share nothing.
 unsigned gl_show(int target, int x, int y, int w, int h, int slot);
+// In the window's own context: what it draws next waits until that is drawn.
+void gl_wait_shown(int slot);
 
 }  // namespace ror
 

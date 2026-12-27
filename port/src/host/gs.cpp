@@ -290,6 +290,28 @@ static Range picture_range(int psm, uint32_t bp, uint32_t bw, uint32_t h)
     return range(bp, ((h + 31) / 32) * std::max(1u, bw) * 32);
 }
 
+// The blocks of a part of a picture. picture_range counts whole pages, which
+// is enough but near the end of memory, where the game keeps its palettes and
+// small textures: there they would wrap around, as if all memory were meant.
+static Range block_range(int psm, uint32_t bp, uint32_t bw, uint32_t x0, uint32_t y0, uint32_t w, uint32_t h)
+{
+    const Range pages = picture_range(psm, bp, bw, std::min(2048u, y0 + h));
+    const int bits = bits_of(psm);
+    if (pages.lo != 0 || pages.hi != 16384 || (psm != PSMCT32 && psm != PSMT8 && psm != PSMT4) || x0 + w > 2048 || y0 + h > 2048)
+        return pages;
+    const uint32_t bx = bits == 32 ? 8 : bits == 8 ? 16 : 32, by = bits == 32 ? 8 : 16;
+    uint32_t lo = ~0u, hi = 0;
+    for (uint32_t y = y0 & ~(by - 1); y < y0 + h; y += by)
+        for (uint32_t x = x0 & ~(bx - 1); x < x0 + w; x += bx) {
+            const uint32_t block = bits == 32  ? ((y >> 5) * bw + (x >> 6)) * 32 + g_block32[y >> 3 & 3][x >> 3 & 7]
+                                   : bits == 8 ? ((y >> 6) * (bw >> 1) + (x >> 7)) * 32 + g_block32[y >> 4 & 3][x >> 4 & 7]
+                                               : ((y >> 7) * (bw >> 1) + (x >> 7)) * 32 + g_block16[y >> 4 & 7][x >> 5 & 3];
+            lo = std::min(lo, bp + block);
+            hi = std::max(hi, bp + block + 1);
+        }
+    return lo < hi && hi <= 16384 ? Range{lo, hi} : pages;
+}
+
 static void flush_clut();
 // Before a write to `r`.
 static void flush_clut(Range r)
@@ -317,7 +339,7 @@ static void load_clut(uint64_t tex0)
     const uint64_t where = 0x1F78000000000000ull;           // CPSM and CSA
     if (g_clut_load.waits && ((tex0 ^ g_clut_load.tex0) & where || bits_of(psm) != bits_of(field(g_clut_load.tex0, 20, 6))))
         flush_clut();
-    g_clut_load = {true, tex0, g.texclut, field(tex0, 55, 1) ? Range{0, 16384} : range(cbp, 32)};
+    g_clut_load = {true, tex0, g.texclut, field(tex0, 55, 1) ? Range{0, 16384} : range(cbp, bits_of(psm) == 8 ? 4 : 1)};
 }
 
 static void flush_clut()
@@ -1454,9 +1476,25 @@ static void hw_read(Range r)
             g_state_changed = true;
         }
 }
+static struct {
+    struct Old { Range r; std::vector<uint32_t> words; };
+    bool on = false;
+    std::vector<Old> old;
+    decltype(g) registers;
+    uint16_t clut[512];
+    decltype(g_clut_load) load;
+} g_try;
+
 static void hw_write(Range r)
 {
     hw_read(r);
+    if (g_try.on) {
+        bool known = false;
+        for (const auto &o : g_try.old)
+            known |= o.r.lo <= r.lo && o.r.hi >= r.hi;
+        if (!known)
+            g_try.old.push_back({r, std::vector<uint32_t>(g_mem + r.lo * 64, g_mem + std::min(r.hi, 16384u) * 64)});
+    }
     for (Hw &t : g_hw)
         if (overlap(t.r, r)) {
             hw_flush();
@@ -1464,6 +1502,35 @@ static void hw_write(Range r)
             g_state_changed = true;
         }
     hw_changed(r);
+}
+
+void gs_try(bool on)
+{
+    g_try.on = on;
+    g_try.old.clear();
+    if (!on)
+        return;
+    sync();
+    g_try.registers = g;
+    memcpy(g_try.clut, g_clut, sizeof g_clut);
+    g_try.load = g_clut_load;
+}
+void gs_untry()
+{
+    if (!g_try.on)
+        return;
+    sync();
+    g_try.on = false;
+    for (size_t k = g_try.old.size(); k-- > 0;) {
+        const auto &o = g_try.old[k];
+        hw_write(o.r);
+        memcpy(g_mem + o.r.lo * 64, o.words.data(), o.words.size() * 4);
+    }
+    g_try.old.clear();
+    g = g_try.registers;
+    memcpy(g_clut, g_try.clut, sizeof g_clut);
+    g_clut_load = g_try.load;
+    g_clut_changed = g_state_changed = true;
 }
 
 // The target a draw writes, with its first `rows` rows up to date.
@@ -1543,7 +1610,7 @@ static int hw_texture(Texture &t)
 {
     const int w = 1 << t.tw, h = 1 << t.th;
     const bool indexed = (t.psm & 7) >= 3;
-    const Range r = picture_range(t.psm, t.bp[0], t.bw[0], (uint32_t)h);
+    const Range r = block_range(t.psm, t.bp[0], t.bw[0], 0, 0, (uint32_t)w, (uint32_t)h);
     hw_read(r);
     uint64_t key = hw_content(r);
     const uint32_t what[] = {(uint32_t)t.psm | (uint32_t)t.tw << 8 | (uint32_t)t.th << 16, t.bw[0], t.ta0 | t.ta1 << 8 | (uint32_t)t.aem << 16, t.bp[0]};
@@ -1777,14 +1844,21 @@ static void hw_lost()
     if (g_hw_scale)
         hw_forget();
     g_hw_scale = 0;
+    g_card_draws = false;
 }
+
+bool gs_wants_card()
+{
+    static const bool test = getenv("ROR_GS_CARD") != nullptr;      // at the original size too
+    return g_enhance.resolution > 1 || g_enhance.smooth != 0.0f || test;
+}
+std::atomic<bool> g_card_draws{false};
 
 // Between two pictures: the option may have changed, unused textures go.
 static void hw_turn()
 {
-    static const bool test = getenv("ROR_GS_CARD") != nullptr;      // at the original size too
     int want = std::max(1, std::min(8, (int)g_enhance.resolution));
-    if (want == 1 && !test)
+    if (!gs_wants_card())
         want = 0;
     if (g_hw_reset) {
         g_hw_reset = false;
@@ -1800,6 +1874,7 @@ static void hw_turn()
         if (want || g_hw_scale)
             gl_scale(want ? want : 1);
         g_hw_scale = want;
+        g_card_draws = want != 0;
         g_clut_changed = true;
         log("drawing %d times the original resolution", want ? want : 1);
     }
@@ -2067,8 +2142,8 @@ void gs_image(const uint64_t *data, uint32_t count)
     if (!g.transfer)
         return;
     if (!g.tx && !g.ty && !g.pending_bits) {
-        const Range to = picture_range(field(g.bitbltbuf, 56, 6), field(g.bitbltbuf, 32, 14), field(g.bitbltbuf, 48, 6),
-                                       std::min(2048u, field(g.trxpos, 48, 11) + field(g.trxreg, 32, 12)));
+        const Range to = block_range(field(g.bitbltbuf, 56, 6), field(g.bitbltbuf, 32, 14), field(g.bitbltbuf, 48, 6),
+                                     field(g.trxpos, 32, 11), field(g.trxpos, 48, 11), field(g.trxreg, 0, 12), field(g.trxreg, 32, 12));
         flush_clut(to);
         sync_for_write(to);
         hw_write(to);

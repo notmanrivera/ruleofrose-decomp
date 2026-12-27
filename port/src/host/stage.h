@@ -18,6 +18,7 @@ namespace ror {
 struct Packet {             // GIF data inside a job's
     int path;
     uint32_t at, qwords;
+    uint32_t from = 0;      // the model data it comes from (smooth.cpp)
 };
 struct Job {
     void (*run)(Job &) = nullptr;
@@ -47,7 +48,7 @@ public:
     static bool inline_jobs;
 
 private:
-    static const size_t kLimit = 4 << 20;
+    static const size_t kLimit = 16 << 20;     // a frame twice (smooth.cpp) is some 7 MB
     void loop();
     void done(Job &&job);
     std::mutex m_lock;

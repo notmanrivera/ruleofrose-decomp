@@ -5,7 +5,9 @@
 // a thread, and the GIF and the GS in another, each in the order of the calls.
 // The game sees every transfer as finished.
 #include "gs.h"
+#include "enhance.h"
 #include "runtime.h"
+#include "smooth.h"
 #include "stage.h"
 #include "vu.h"
 
@@ -121,25 +123,128 @@ static void gif(int path, const uint8_t *base, uint32_t qwords)
 static Stage g_vif_stage, g_gs_stage;
 static Job g_batch;                 // packets for the GS stage, of the VIF stage
 
-static void run_packets(Job &job)
+static void run_packets(const std::vector<Packet> &packets, const std::vector<uint32_t> &data)
 {
-    for (const Packet &p : job.packets) {
+    for (const Packet &p : packets) {
         if (p.path == 1)
             g_path[1].left = 0;     // XGKICK starts a packet
-        gif(p.path, (const uint8_t *)(job.data.data() + p.at), p.qwords);
+        gif(p.path, (const uint8_t *)(data.data() + p.at), p.qwords);
     }
 }
 static void send_batch()
 {
     if (g_batch.packets.empty())
         return;
-    g_batch.run = run_packets;
+    g_batch.run = [](Job &j) { run_packets(j.packets, j.data); };
     g_gs_stage.post(std::move(g_batch));
     g_batch = g_gs_stage.take();
 }
+
+// With `--improve smooth` a frame is kept until it is all there, then drawn
+// twice in the same place: half way (its picture goes to g_between), and as
+// it is. The game shows it only at the next swap, and the vsync before that
+// can show the first.
+static struct {                 // the VIF stage's
+    bool on, whole;             // since the last swap; the packets go to `now` alone
+    uint64_t shown[3];          // where: DISPFB, DISPLAY, SMODE2
+    Frame now;
+    uint32_t from;
+} g_smooth;
+static struct {                 // the GS stage's
+    Frame was;
+    std::vector<uint32_t> mid;
+    bool drawn, valid;          // since the last swap: a frame, and one half way
+    int last;
+    GsPicture picture[2];       // the window may still show the other
+} g_between;
+static std::atomic<unsigned> g_swaps;
+
+static void run_frame(Job &j)
+{
+    auto &b = g_between;
+    uint64_t shown[3];
+    memcpy(shown, &j.data[j.data.size() - 6], sizeof shown);
+    j.data.resize(j.data.size() - 6);
+    Frame now;
+    now.data.swap(j.data);
+    now.packets.swap(j.packets);
+    gs_untry();                         // what came before the chain runs again with it
+    if (!b.was.packets.empty() && smooth_between(b.was, now, b.mid)) {
+        gs_try();
+        run_packets(now.packets, b.mid);
+        GsPicture &p = b.picture[b.last ^= 1];
+        p.slot = 4 + b.last;
+        p.dispfb = shown[0];
+        p.display = shown[1];
+        p.smode2 = shown[2];
+        gs_picture(p);
+        b.valid = true;
+        gs_untry();
+    }
+    run_packets(now.packets, now.data);
+    b.drawn = true;
+    std::swap(b.was, now);
+    j.data.swap(now.data);              // its memory serves again
+    j.packets.swap(now.packets);
+}
+
+static void send_frame()
+{
+    g_smooth.whole = false;
+    Frame &now = g_smooth.now;
+    if (now.packets.empty())
+        return;
+    const uint32_t *shown = (const uint32_t *)g_smooth.shown;
+    now.data.insert(now.data.end(), shown, shown + 6);
+    Job job = g_gs_stage.take();
+    job.data.swap(now.data);
+    job.packets.swap(now.packets);
+    job.run = run_frame;
+    g_gs_stage.post(std::move(job));
+}
+
+void gfx_swap(uint64_t dispfb, uint64_t display)
+{
+    g_swaps++;
+    // Not where the game draws for every vsync by itself, as the title does.
+    static long last;
+    static bool twice;
+    twice = g_vsyncs - last >= 2;
+    last = g_vsyncs;
+    Job job = g_vif_stage.take();
+    job.arg = twice ? &twice : nullptr;
+    const uint64_t shown[3] = {dispfb, display, *(const volatile uint64_t *)(uintptr_t)0x12000020};
+    job.data.assign((const uint32_t *)shown, (const uint32_t *)shown + 6);
+    job.run = [](Job &j) {
+        g_smooth.on = j.arg && g_enhance.smooth != 0.0f && g_card_draws && !g_skip_drawing && !Stage::inline_jobs;
+        memcpy(g_smooth.shown, j.data.data(), sizeof g_smooth.shown);
+        g_smooth.now.data.clear();
+        g_smooth.now.packets.clear();
+        Job then = g_gs_stage.take();
+        then.arg = g_smooth.on ? &g_smooth : nullptr;
+        then.run = [](Job &j) {
+            if (!g_between.drawn)
+                g_between.was = Frame();
+            g_between.drawn = g_between.valid = false;
+            gs_try(j.arg != nullptr);
+        };
+        g_gs_stage.post(std::move(then));
+    };
+    g_vif_stage.post(std::move(job));
+}
+
+unsigned gfx_swaps() { return g_swaps; }
+
 // A place in the batch for a packet.
 static uint32_t *packet(int path, uint32_t qwords)
 {
+    if (g_smooth.whole) {
+        std::vector<uint32_t> &data = g_smooth.now.data;
+        const uint32_t at = (uint32_t)data.size();
+        g_smooth.now.packets.push_back(Packet{path, at, qwords, g_smooth.from});
+        data.resize(at + 4 * qwords);
+        return data.data() + at;
+    }
     if (g_batch.data.size() > 0x10000 || (Stage::inline_jobs && !g_batch.packets.empty()))
         send_batch();
     const uint32_t at = (uint32_t)g_batch.data.size();
@@ -175,6 +280,11 @@ void gif_send(const void *data, uint32_t qwords)
     job.run = [](Job &j) {
         const uint32_t n = (uint32_t)(j.data.size() / 4);
         memcpy(packet(3, n), j.data.data(), 16 * n);
+        if (g_smooth.on) {          // the frame's too: the clearing of its buffer
+            Frame &f = g_smooth.now;
+            f.packets.push_back(Packet{3, (uint32_t)f.data.size(), n});
+            f.data.insert(f.data.end(), j.data.begin(), j.data.end());
+        }
         send_batch();
     };
     g_vif_stage.post(std::move(job));
@@ -201,9 +311,10 @@ void gfx_picture(GsPicture &out)
 static std::mutex g_picture_lock;
 static std::condition_variable g_picture_done;
 
-void gfx_picture_later(GsPicture &out)
+void gfx_picture_later(GsPicture &out, bool between)
 {
     out.ready = false;
+    out.between = between;
     Job job = g_vif_stage.take();
     job.arg = &out;
     job.run = [](Job &j) {
@@ -211,7 +322,18 @@ void gfx_picture_later(GsPicture &out)
         then.arg = j.arg;
         then.run = [](Job &k) {
             GsPicture &p = *(GsPicture *)k.arg;
-            gs_picture(p);
+            const GsPicture &half = g_between.picture[g_between.last];
+            if (p.between && g_between.valid && (p.slot >= 0 || !half.card)) {
+                if (p.slot >= 0)
+                    p.slot = half.slot;
+                p.card = half.card;
+                p.width = half.width;
+                p.height = half.height;
+                if (!p.card)
+                    p.pixels = half.pixels;
+            } else {
+                gs_picture(p);
+            }
             {
                 std::lock_guard<std::mutex> hold(g_picture_lock);
                 p.ready = true;
@@ -365,11 +487,14 @@ static void unpack(uint32_t code, const uint8_t *p, const uint8_t *end)
     }
 }
 
-static void vif1(const std::vector<uint32_t> &data)
+static void vif1(const std::vector<uint32_t> &data, const std::vector<Packet> &refs)
 {
+    size_t ref = 0;
     const uint32_t *w = data.data(), *end = w + data.size();
     static bool reported;
     while (w < end) {
+        while (ref < refs.size() && refs[ref].at <= (uint32_t)(w - data.data()))
+            g_smooth.from = refs[ref++].from;
         const uint32_t code = *w++, op = code >> 24 & 0x7F, imm = code & 0xFFFF, num = code >> 16 & 0xFF;
         const uint32_t left = (uint32_t)(end - w);
         if (g_trace && op) {
@@ -489,6 +614,8 @@ void dma_chain(int channel, uint32_t tag, bool tte)
                 log("DMA %d: %u quadwords at %08X are not in memory (tag %u at %08X)", channel, qwc, from, n, tag);
                 break;
             }
+            if (id == 3 || id == 4)
+                job.packets.push_back(Packet{0, (uint32_t)data.size(), qwc, from});
             data.insert(data.end(), p, p + 4 * qwc);
         }
         if (last)
@@ -497,8 +624,12 @@ void dma_chain(int channel, uint32_t tag, bool tte)
     }
     if (channel == 1) {
         job.run = [](Job &j) {
-            vif1(j.data);
-            send_batch();
+            g_smooth.whole = g_smooth.on;
+            vif1(j.data, j.packets);
+            if (g_smooth.whole)
+                send_frame();
+            else
+                send_batch();
         };
         g_vif_stage.post(std::move(job));
     } else {

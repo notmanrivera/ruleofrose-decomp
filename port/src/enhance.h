@@ -9,6 +9,7 @@ struct RorEnhance {
     float music, voices, effects;   // loudness of each, 1 = the game's
     float grain;        // of the film grain over the picture, 1 = the game's
     float resolution;   // times the original picture each way, 1 = the game's
+    float smooth;       // a picture between every two
     float wide;         // the scene for a 16:9 screen
     float bright;       // of the picture, 1 = the game's
     float getup;        // speed of the rest of a fall, 1 = the game's

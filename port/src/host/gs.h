@@ -29,10 +29,19 @@ struct GsPicture {
     // window to use (-1: `pixels` in any case), and the one used (0: none).
     bool wide = false;                              // made for a 16:9 screen (ror_wide)
     bool sheet = false;                             // the map: its sheet is wider than the menu
+    bool between = false;                           // gfx_picture_later's: the one half way, if any
     int slot = -1;
     unsigned card = 0;
 };
 void gs_picture(GsPicture &p);
+bool gs_wants_card();                                   // an option needs the graphics card
+extern std::atomic<bool> g_card_draws;                  // and it has it
+// Between the two, what is drawn is drawn, but memory and registers go back
+// to what they were: the game puts new textures over old ones in the middle
+// of a frame, and a frame drawn twice needs the old ones again. gs_try twice
+// starts anew, keeping the changes; gs_try(false) only keeps them.
+void gs_try(bool on = true);
+void gs_untry();
 void gs_settle();                                       // draws all that waits
 void gs_restart_threads();                              // see gfx_restart_threads
 uint64_t gs_pixels_drawn();
