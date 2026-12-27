@@ -212,11 +212,17 @@ def colours(c, pictures):
     return [np.concatenate(x) for x in (points, looks, areas, of)]
 
 
+# The white shirt shows only at the neck and wrists, where the closest of the other
+# mesh may be the grey coat, the lining or a corner without light: what is compared
+# is how light the white cloth of each gets.
+WHITE = {"mdpc8": ("pc6", 90)}          # the other's, from this height up (below, the boots)
+
+
 def tones(play, film):
     """{material of film: how much lighter play is there}. The two sets of textures
     are not equally light, and the rooms' light is made for the first."""
-    at, look, area, _ = colours(*play)
-    at, look = at[area > 0].astype(np.float32), look[area > 0]
+    at, look, area, kind = colours(*play)
+    at, look, kind = at[area > 0].astype(np.float32), look[area > 0], kind[area > 0]
     p, mine, area, of = colours(*film)
     near, far = np.zeros(len(p), int), np.zeros(len(p))
     for i in range(0, len(p), 500):
@@ -225,6 +231,12 @@ def tones(play, film):
     area = area * (far < 9)
     out = {}
     for m in np.unique(of):
+        if film[0].texture_of(m)[1] in WHITE:
+            name, height = WHITE[film[0].texture_of(m)[1]]
+            other = next(k for k in np.unique(kind) if play[0].texture_of(k)[1] == name)
+            cloth = look[(kind == other) & (at[:, 2] > height)]
+            out[m] = float(np.percentile(cloth, 80) / np.percentile(mine[of == m], 80))
+            continue
         w = area * (of == m)
         out[m] = float(np.clip((look[near] * w).sum() / max((mine * w).sum(), 1e-9), 0.6, 1.4)) if w.any() else 1.0
     return out
