@@ -1394,6 +1394,7 @@ struct Hw {
     Range r;                // of those rows
     int image, height;
     bool dirty, stale;      // newer than memory; older than it
+    unsigned scene = 0;     // the picture that last had a scene in it, 0: none
 };
 struct HwTexture {
     uint64_t key;
@@ -1409,6 +1410,13 @@ static GlState g_hw_state;
 static Draw g_hw_draw;
 static bool g_hw_soft;                      // this one the processor draws
 static Hw *g_hw_frame, *g_hw_depth;
+// The scene being drawn: its solid triangles, and two of their corners, the
+// farthest and the nearest, which say how depth goes with distance.
+static struct {
+    Hw *frame = nullptr, *depth = nullptr;
+    int triangles = 0, rows = 0;
+    float q0, z0, q1, z1;
+} g_hw_scene;
 static uint32_t g_hw_palette[256];
 static unsigned g_hw_pictures;
 static uint32_t g_hw_stamp[16384], g_hw_time;       // when each block of memory last changed
@@ -1648,10 +1656,29 @@ static void hw_forget()
     g_hw_textures.clear();
     g_hw_batch.clear();
     g_hw_frame = g_hw_depth = nullptr;
+    g_hw_scene.frame = nullptr;
+    g_hw_scene.triangles = 0;
     g_state_changed = true;
 }
 
+// All of the scene is drawn, and nothing flat (grain, texts) over it yet.
+static void hw_scene_done()
+{
+    auto &s = g_hw_scene;
+    if (s.frame && s.triangles > 300) {
+        hw_flush();
+        s.frame->scene = g_hw_pictures + 1;
+        const float slope = s.q1 > s.q0 * 1.5f ? (s.z1 - s.z0) / (s.q1 - s.q0) : 0;
+        if (g_enhance.corners != 0.0f && slope > 0 && s.depth->image >= 0 && s.frame->image >= 0)
+            gl_corners(s.frame->image, s.depth->image, s.rows, s.z0 - slope * s.q0, slope, ror_wide() ? 14.0f / 9 : 7.0f / 6, g_enhance.corners);
+    }
+    s.frame = nullptr;
+    s.triangles = 0;
+}
+
 static uint64_t draw_rows(const Queue &q, Rows rows);
+
+static bool g_hw_solid;                     // the draw is part of the scene
 
 static void hw_begin()
 {
@@ -1690,6 +1717,21 @@ static void hw_begin()
             d.tex.palette = g_hw_palette;
         }
         return;
+    }
+    if (g_hw_scene.frame && d.ztst < 2 && ((g_hw_frame == g_hw_scene.frame && d.tme && d.fst) || (g_hw_depth == g_hw_scene.depth && d.zwrite)))
+        hw_scene_done();
+    if (d.fge && d.zwrite && d.ztst >= 2 && d.zpsm == PSMZ16S && !d.fst && d.fbw == 8) {
+        if (g_hw_scene.frame != g_hw_frame) {
+            hw_scene_done();
+            g_hw_scene.q0 = 1e30f;
+            g_hw_scene.q1 = 0;
+        }
+        g_hw_scene.frame = g_hw_frame;
+        g_hw_scene.depth = g_hw_depth;
+        g_hw_scene.rows = rows;
+        g_hw_solid = true;
+    } else {
+        g_hw_solid = false;
     }
     GlState s;
     s.target = g_hw_frame->image;
@@ -1818,6 +1860,13 @@ static void hw_enqueue(int type, const Vertex *v, int n)
         break;
     }
     default:
+        if (g_hw_solid && d.tme) {
+            g_hw_scene.triangles++;
+            for (int k = 0; k < 3; k++) {
+                if (v[k].q > g_hw_scene.q1) { g_hw_scene.q1 = v[k].q; g_hw_scene.z1 = (float)v[k].z; }
+                if (v[k].q > 0 && v[k].q < g_hw_scene.q0) { g_hw_scene.q0 = v[k].q; g_hw_scene.z0 = (float)v[k].z; }
+            }
+        }
         for (int k = 0; k < 3; k++)
             corner(v[k], d.iip ? v[k] : v[2]);
     }
@@ -1834,13 +1883,17 @@ static bool hw_picture(GsPicture &out, int psm, uint32_t bp, uint32_t bw, uint32
         if (t.stale || (int)y + out.height > t.rows)
             return false;               // a film: memory has it
         hw_flush();
+        if (g_hw_scene.frame == &t)
+            hw_scene_done();
+        // Each picture of the game's is shown twice at least.
+        const bool scene = t.scene && g_hw_pictures + 1 - t.scene < 8 && (g_enhance.vignette != 0.0f || g_enhance.colour != 0.0f);
         const int n = g_hw_scale;
         out.width *= n;
         out.height *= n;
-        if (out.slot >= 0 && (out.card = gl_show(t.image, (int)x * n, (int)y * n, out.width, out.height, out.slot)) != 0)
+        if (out.slot >= 0 && (out.card = gl_show(t.image, (int)x * n, (int)y * n, out.width, out.height, out.slot, scene)) != 0)
             return true;
         out.pixels.resize((size_t)out.width * out.height);
-        gl_read(t.image, (int)x * n, (int)y * n, out.width, out.height, out.pixels.data());
+        gl_read(t.image, (int)x * n, (int)y * n, out.width, out.height, out.pixels.data(), scene);
         for (uint32_t &p : out.pixels)
             p |= 0xFF000000;
         return true;
@@ -1861,7 +1914,8 @@ static void hw_lost()
 bool gs_wants_card()
 {
     static const bool test = getenv("ROR_GS_CARD") != nullptr;      // at the original size too
-    return g_enhance.resolution > 1 || g_enhance.smooth != 0.0f || test;
+    return g_enhance.resolution > 1 || g_enhance.smooth != 0.0f
+        || g_enhance.corners != 0.0f || g_enhance.vignette != 0.0f || g_enhance.colour != 0.0f || test;
 }
 std::atomic<bool> g_card_draws{false};
 

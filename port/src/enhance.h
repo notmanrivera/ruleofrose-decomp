@@ -15,6 +15,9 @@ struct RorEnhance {
     float smooth;       // a picture between every two
     float wide;         // the scene for a 16:9 screen
     float bright;       // of the picture, 1 = the game's
+    float corners;      // the remaster's look: shade where things meet, 0-1
+    float vignette;     // ... towards the edges of the picture, 0-1
+    float colour;       // ... cool shadows, warm lights, 0-1
     float getup;        // speed of the rest of a fall, 1 = the game's
     float mercy;        // frames (30 a second) without damage once she is up again
     float swing;        // speed of a blow, 1 = the game's

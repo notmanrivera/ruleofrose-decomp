@@ -181,11 +181,81 @@ const char kShowFragment[] = R"(#version 330 core
 uniform sampler2D uPicture;
 uniform ivec4 uFrom;
 uniform float uBright;
+uniform vec2 uLook;             // dark edges, colours
 out vec4 oColor;
-void main() { oColor = vec4(pow(texelFetch(uPicture, ivec2(gl_FragCoord.xy) + uFrom.xy, 0).rgb, vec3(1.0 / uBright)), 1.0); }
+void main()
+{
+    vec3 c = texelFetch(uPicture, ivec2(gl_FragCoord.xy) + uFrom.xy, 0).rgb;
+    if (uLook.y > 0.0) {
+        // Each step leaves black black and white white.
+        float light = dot(c, vec3(0.299, 0.587, 0.114));
+        vec3 film = mix(vec3(light), c, 0.88);
+        film += 1.3 * film * (1.0 - film) * (film - 0.05);      // the game is dark: the lights go up, not the shadows down
+        film *= mix(vec3(0.90, 1.01, 1.08), vec3(1.07, 1.01, 0.90), smoothstep(0.05, 0.55, light));
+        c = mix(c, clamp(film, 0.0, 1.0), uLook.y);
+    }
+    if (uLook.x > 0.0) {
+        vec2 at = gl_FragCoord.xy / vec2(uFrom.zw) * 2.0 - 1.0;
+        c *= 1.0 - uLook.x * smoothstep(0.35, 1.9, dot(at, at));
+    }
+    oColor = vec4(pow(c, vec3(1.0 / uBright)), 1.0);
+}
+)";
+
+// Shade where things meet. A flat face is a straight line in 1 / distance
+// across the picture, so the mean of two opposite points minus the one between
+// them is 0 on it and above 0 in a corner: no normals needed.
+const char kCorners[] = R"(#version 330 core
+uniform sampler2D uDepth;
+uniform vec4 uLine;             // zero, slope, a pixel's width by its height, scale
+uniform vec4 uArea;             // width, height, radius (the game's units), its pixels at distance 1
+out vec4 oColor;
+float nearness(vec2 at) { return (texelFetch(uDepth, ivec2(at), 0).r * 65536.0 - uLine.x) / uLine.y; }
+void main()
+{
+    oColor = vec4(1.0);
+    float mine = nearness(gl_FragCoord.xy);
+    if (texelFetch(uDepth, ivec2(gl_FragCoord.xy), 0).r <= 0.0 || mine <= 0.0)
+        return;
+    float away = 1.0 / mine, radius = clamp(uArea.z * uArea.w * mine, 2.0, 48.0) * uLine.w;
+    float unit = radius / (uLine.w * uArea.w * mine);       // the radius used, in the game's units
+    float step16 = 2.0 * away * away / uLine.y;             // the depths are whole numbers
+    ivec2 cell = ivec2(gl_FragCoord.xy) & 3;
+    float turn = float((cell.x * 5 + cell.y * 7 + cell.x * cell.y * 3) & 15) / 16.0, sum = 0.0;
+    for (int k = 0; k < 8; k++) {
+        float angle = (float(k) + turn) * 0.39269908, far = (float(k & 3) + 0.5 + 0.5 * turn) / 4.0;
+        vec2 by = vec2(cos(angle) / uLine.z, sin(angle)) * radius * far;
+        vec2 a = gl_FragCoord.xy + by, b = gl_FragCoord.xy - by;
+        if (min(a, b) != max(min(a, b), vec2(0.0)) || max(a, b).x >= uArea.x || max(a, b).y >= uArea.y)
+            continue;
+        float hollow = (0.5 * (nearness(a) + nearness(b)) - mine) * away * away;
+        sum += clamp((hollow - step16) / (unit * far) * 1.6 - 0.12, 0.0, 1.0) * (1.0 - smoothstep(0.8, 1.8, hollow / unit));
+    }
+    oColor = vec4(vec3(1.0 - sum / 8.0), 1.0);
+}
+)";
+const char kCornersBlur[] = R"(#version 330 core
+uniform sampler2D uDepth, uShade;
+uniform vec4 uLine;
+uniform float uStrength;
+out vec4 oColor;
+void main()
+{
+    ivec2 at = ivec2(gl_FragCoord.xy), end = textureSize(uShade, 0) - 1;
+    float mine = texelFetch(uDepth, at, 0).r * 65536.0 - uLine.x, sum = 0.0, all = 0.0;
+    for (int y = -2; y < 2; y++)
+        for (int x = -2; x < 2; x++) {
+            ivec2 p = clamp(at + ivec2(x, y), ivec2(0), end);
+            float near = abs(texelFetch(uDepth, p, 0).r * 65536.0 - uLine.x - mine) < 0.06 * mine + 2.0 ? 1.0 : 0.001;
+            sum += near * texelFetch(uShade, p, 0).r;
+            all += near;
+        }
+    oColor = vec4(vec3(1.0 - min(1.0, (1.0 - sum / all) * 1.8) * uStrength), 1.0);
+}
 )";
 GLuint g_show, g_empty;
-GLint g_from, g_bright;
+GLint g_from, g_bright, g_look;
+GLuint g_corners, g_corners_blur;
 bool g_shared;
 Image g_shown[6];
 GLsync g_drawn_there[6];                         // the card has finished it
@@ -238,13 +308,26 @@ bool make_program()
     g_show = gl.CreateProgram();
     gl.AttachShader(g_show, sv);
     gl.AttachShader(g_show, sf);
-    if (!sv || !sf || !link(g_program) || !link(g_show))
+    const GLuint sc = shader(GL_FRAGMENT_SHADER, kCorners), sb = shader(GL_FRAGMENT_SHADER, kCornersBlur);
+    g_corners = gl.CreateProgram();
+    gl.AttachShader(g_corners, sv);
+    gl.AttachShader(g_corners, sc);
+    g_corners_blur = gl.CreateProgram();
+    gl.AttachShader(g_corners_blur, sv);
+    gl.AttachShader(g_corners_blur, sb);
+    if (!sv || !sf || !sc || !sb || !link(g_program) || !link(g_show) || !link(g_corners) || !link(g_corners_blur))
         return false;
+    for (const GLuint p : {g_corners, g_corners_blur}) {
+        gl.UseProgram(p);
+        gl.Uniform1i(gl.GetUniformLocation(p, "uDepth"), 0);
+        gl.Uniform1i(gl.GetUniformLocation(p, "uShade"), 1);
+    }
     gl.GenVertexArrays(1, &g_empty);
     gl.UseProgram(g_show);
     gl.Uniform1i(gl.GetUniformLocation(g_show, "uPicture"), 0);
     g_from = gl.GetUniformLocation(g_show, "uFrom");
     g_bright = gl.GetUniformLocation(g_show, "uBright");
+    g_look = gl.GetUniformLocation(g_show, "uLook");
     gl.UseProgram(g_program);
     const struct { GLint *at; const char *name; } uniforms[] = {
         {&g_view, "uView"}, {&g_tex, "uTex"}, {&g_size, "uSize"}, {&g_region, "uRegion"}, {&g_filter, "uFilter"},
@@ -467,17 +550,15 @@ void gl_store(int target, int w, int h, void *pixels)
     drop(small);
 }
 
-void gl_read(int target, int x, int y, int w, int h, uint32_t *pixels)
+static PFNGLUNIFORM4FPROC uniform4f()
 {
-    gl.BindFramebuffer(GL_FRAMEBUFFER, g_images[(size_t)target].frame);
-    gl.ReadPixels(x, y, w, h, GL_RGBA, GL_UNSIGNED_BYTE, pixels);
+    static const PFNGLUNIFORM4FPROC f = (PFNGLUNIFORM4FPROC)SDL_GL_GetProcAddress("glUniform4f");
+    return f;
 }
 
-unsigned gl_show(int target, int x, int y, int w, int h, int slot)
+// `to` made `w` by `h`, and ready to be drawn all over.
+static void whole_image(Image &to, int w, int h)
 {
-    if (!g_shared)
-        return 0;
-    Image &to = g_shown[slot];
     if (to.w != w || to.h != h) {
         drop(to);
         to.w = w;
@@ -491,13 +572,64 @@ unsigned gl_show(int target, int x, int y, int w, int h, int slot)
     gl.Disable(GL_DEPTH_TEST);
     gl.ColorMask(1, 1, 1, 1);
     gl.Viewport(0, 0, w, h);
+    gl.BindVertexArray(g_empty);
+}
+
+static void show(int target, int x, int y, int w, int h, Image &to, float bright, bool scene)
+{
+    whole_image(to, w, h);
     gl.ActiveTexture(GL_TEXTURE0);
     gl.BindTexture(GL_TEXTURE_2D, g_images[(size_t)target].texture);
     gl.UseProgram(g_show);
-    gl.Uniform4i(g_from, x, y, 0, 0);
-    gl.Uniform1f(g_bright, g_enhance.bright);
-    gl.BindVertexArray(g_empty);
+    gl.Uniform4i(g_from, x, y, w, h);
+    gl.Uniform1f(g_bright, bright);
+    gl.Uniform2f(g_look, scene ? g_enhance.vignette : 0, scene ? g_enhance.colour : 0);
     gl.DrawArrays(GL_TRIANGLES, 0, 3);
+}
+
+void gl_read(int target, int x, int y, int w, int h, uint32_t *pixels, bool scene)
+{
+    static Image seen;
+    if (scene)
+        show(target, x, y, w, h, seen, 1, true);
+    gl.BindFramebuffer(GL_FRAMEBUFFER, scene ? seen.frame : g_images[(size_t)target].frame);
+    gl.ReadPixels(scene ? 0 : x, scene ? 0 : y, w, h, GL_RGBA, GL_UNSIGNED_BYTE, pixels);
+}
+
+void gl_corners(int target, int depth, int rows, float zero, float slope, float across, float strength)
+{
+    static Image shade;
+    const Image &t = g_images[(size_t)target], &z = g_images[(size_t)depth];
+    const int w = SDL_min(t.w, z.w) * g_scale, h = SDL_min(rows, SDL_min(t.h, z.h)) * g_scale;
+    whole_image(shade, w, h);
+    gl.ActiveTexture(GL_TEXTURE0);
+    gl.BindTexture(GL_TEXTURE_2D, z.texture);
+    for (const GLuint p : {g_corners, g_corners_blur}) {
+        gl.UseProgram(p);
+        uniform4f()(gl.GetUniformLocation(p, "uLine"), zero, slope, across, (float)g_scale);
+    }
+    gl.UseProgram(g_corners);
+    // 40 of the game's units (a person is some 160); 500 lines at distance 1: the camera's usual angle.
+    uniform4f()(gl.GetUniformLocation(g_corners, "uArea"), (float)w, (float)h, 40, 500);
+    gl.DrawArrays(GL_TRIANGLES, 0, 3);
+    gl.BindFramebuffer(GL_FRAMEBUFFER, t.frame);
+    gl.ActiveTexture(GL_TEXTURE1);
+    gl.BindTexture(GL_TEXTURE_2D, shade.texture);
+    gl.UseProgram(g_corners_blur);
+    gl.Uniform1f(gl.GetUniformLocation(g_corners_blur, "uStrength"), strength);
+    gl.ColorMask(1, 1, 1, 0);
+    gl.Enable(GL_BLEND);
+    gl.BlendEquationSeparate(GL_FUNC_ADD, GL_FUNC_ADD);
+    gl.BlendFuncSeparate(GL_ZERO, GL_SRC_COLOR, GL_ZERO, GL_ONE);
+    gl.DrawArrays(GL_TRIANGLES, 0, 3);
+}
+
+unsigned gl_show(int target, int x, int y, int w, int h, int slot, bool scene)
+{
+    if (!g_shared)
+        return 0;
+    Image &to = g_shown[slot];
+    show(target, x, y, w, h, to, g_enhance.bright, scene);
     if (g_drawn_there[slot])
         gl.DeleteSync(g_drawn_there[slot]);
     g_drawn_there[slot] = gl.FenceSync(GL_SYNC_GPU_COMMANDS_COMPLETE, 0);
@@ -568,8 +700,7 @@ void gl_draw(const GlState &s, const std::vector<GlVertex> &v)
     gl.Uniform4i(g_blend, s.abe ? s.a : -1, s.b, s.c, s.d);
     gl.Uniform4i(g_mode, mode, s.fix, s.pabe, s.date ? s.datm : -1);
     gl.Uniform1f(g_zmax, s.zmax);
-    static const PFNGLUNIFORM4FPROC view = (PFNGLUNIFORM4FPROC)SDL_GL_GetProcAddress("glUniform4f");
-    view(g_view, (float)target.w, (float)target.h, (float)g_scale, 0);
+    uniform4f()(g_view, (float)target.w, (float)target.h, (float)g_scale, 0);
     gl.BindVertexArray(g_array);
     gl.BindBuffer(GL_ARRAY_BUFFER, g_buffer);
     gl.BufferData(GL_ARRAY_BUFFER, (GLsizeiptr)(v.size() * sizeof(GlVertex)), v.data(), GL_STREAM_DRAW);

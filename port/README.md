@@ -223,6 +223,10 @@ folder, which the game reads by itself (not with `--headless`).
 | `smooth` | 1 | 0 | 60 pictures a second instead of 30: between two pictures of the game, one with everything half way. The game itself goes as always. Drawn by the graphics card (OpenGL 3.3); without it, 30 |
 | `wide` | 1 | 0 | the scene seen 4/3 as wide, for a 16:9 screen; menus and texts keep their shape, films stay at 4:3 |
 | `bright` | 1 | 1 | the picture brighter, up to 2, the dark parts most |
+| `corners` | 0.5 | 0 | the remaster's look: soft shade where things meet, 0 to 1. Drawn by the graphics card, like the next two; menus, texts and films stay as they are, and `all` leaves the three alone |
+| `vignette` | 0.25 | 0 | ... the scene darker towards the edges of the picture, 0 to 1 |
+| `colour` | 0.5 | 0 | ... cool shadows, warm lights and more contrast, 0 to 1 |
+| `look=remaster` | | `original` | sets those three |
 | `find` | 1 | 0 | Brown leaves prints while he searches; a line says which room the trail goes on to, or why he gives up; he tries again when he is only stuck, and always comes when called |
 | `marks` | 1 | 0 | the map marks the doors she knows of: open, locked, with their key in her hands, not tried in this chapter; the one nearest the middle says it in words |
 | `letters` | 1 | 0 | the texts drawn at the size of the picture, with smooth edges; it needs `resolution` 2 or more |

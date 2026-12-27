@@ -56,6 +56,9 @@ constexpr EnhanceEntry kEnhance[] = {
     {"smooth", &RorEnhance::smooth, 0, 1, 0, 1, 1, "60 pictures", "twice as many pictures a second; the game itself goes as always"},
     {"wide", &RorEnhance::wide, 0, 1, 0, 1, 1, "Wide screen", "sees more to the sides, for a 16:9 screen; films stay as they are"},
     {"bright", &RorEnhance::bright, 1, 1, 1, 2, 0.25f, "Brighter picture", "lifts the dark parts of the picture"},
+    {"corners", &RorEnhance::corners, 0, 0.5f, 0, 1, 0.25f, "Shade in corners", "remaster: soft shade where things meet; the graphics card draws it"},
+    {"vignette", &RorEnhance::vignette, 0, 0.25f, 0, 1, 0.25f, "Dark edges", "remaster: the scene darker towards the edges of the picture"},
+    {"colour", &RorEnhance::colour, 0, 0.5f, 0, 1, 0.25f, "Film colours", "remaster: cool shadows, warm lights, more contrast"},
     {"hurt", &RorEnhance::hurt, 1, 1, 0, 4, 0.25f, nullptr, "damage she takes"},
     {"strike", &RorEnhance::strike, 1, 1, 0.1f, 10, 0.25f, nullptr, "damage she deals"},
 };
@@ -97,8 +100,20 @@ bool enhance_set(const std::string &item, std::string &err)
     const std::string name = item.substr(0, eq);
     if ((name == "all" || name == "none") && eq == std::string::npos) {
         for (const EnhanceEntry &e : kEnhance)
-            if (name == "none" || (e.value != &RorEnhance::dress && e.value != &RorEnhance::coat && e.value != &RorEnhance::hide && e.value != &RorEnhance::dev))    // those are for who asks for them
+            if (name == "none" || (e.value != &RorEnhance::dress && e.value != &RorEnhance::coat && e.value != &RorEnhance::hide && e.value != &RorEnhance::dev
+                && e.value != &RorEnhance::corners && e.value != &RorEnhance::vignette && e.value != &RorEnhance::colour))    // those are for who asks for them
                 g_enhance.*e.value = name == "all" ? e.on : e.off;
+        return true;
+    }
+    if (name == "look") {           // the remaster's three at once
+        const bool on = item == "look=remaster";
+        if (!on && item != "look=original") {
+            err = "look is original or remaster";
+            return false;
+        }
+        for (const EnhanceEntry &e : kEnhance)
+            if (e.value == &RorEnhance::corners || e.value == &RorEnhance::vignette || e.value == &RorEnhance::colour)
+                g_enhance.*e.value = on ? e.on : e.off;
         return true;
     }
     if (name == "difficulty") {
@@ -249,7 +264,7 @@ void settings_save()
     out += std::string("keys=") + keys_now() + "\nprompts=" + prompts_now() + "\n";
     for (const std::string &old : settings_lines()) {
         const std::string name = settings_name(old);
-        bool ours = name == "keys" || name == "prompts" || name == "all" || name == "none" || name == "difficulty";
+        bool ours = name == "keys" || name == "prompts" || name == "all" || name == "none" || name == "difficulty" || name == "look";
         for (const EnhanceEntry &e : kEnhance)
             ours |= name == e.name;
         if (!ours)
@@ -281,6 +296,7 @@ void enhance_report()
 void enhance_help(FILE *f)
 {
     fprintf(f, "    %-10s story, original or nightmare: sets hurt, strike and boss\n", "difficulty");
+    fprintf(f, "    %-10s original or remaster: sets corners, vignette and colour\n", "look");
     for (const EnhanceEntry &e : kEnhance)
         fprintf(f, "    %-10s %s (on = %g, off = %g)\n", e.name, e.text, e.on, e.off);
 }

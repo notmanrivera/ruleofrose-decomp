@@ -53,11 +53,15 @@ void gl_free(int image);
 void gl_load(int target, int w, int h, const void *pixels);
 void gl_store(int target, int w, int h, void *pixels);
 void gl_draw(const GlState &s, const std::vector<GlVertex> &triangles);
-void gl_read(int target, int x, int y, int w, int h, uint32_t *pixels);    // in its own pixels
+// Shade where things meet, over what `target` has now. A depth of `depth`
+// (0 to 65535) is zero + slope / distance; `across`: a pixel's width by its height.
+void gl_corners(int target, int depth, int rows, float zero, float slope, float across, float strength);
+// In its own pixels; `scene`: with the remaster's colours and dark edges.
+void gl_read(int target, int x, int y, int w, int h, uint32_t *pixels, bool scene);
 
 // A part of a target in a texture the window's renderer can use (`slot` 0 to
 // 5), made brighter as the option says. 0: they share nothing.
-unsigned gl_show(int target, int x, int y, int w, int h, int slot);
+unsigned gl_show(int target, int x, int y, int w, int h, int slot, bool scene);
 // In the window's own context: what it draws next waits until that is drawn.
 void gl_wait_shown(int slot);
 
