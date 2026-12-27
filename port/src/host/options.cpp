@@ -543,6 +543,32 @@ void notice_draw(SDL_Renderer *r, int w, int h)
 }
 
 namespace {
+struct Heard { std::string text; int side; long end; };
+std::vector<Heard> g_heard;
+}
+
+// One line for each sound, the newest lowest, over where the subtitles go.
+void captions_draw(SDL_Renderer *r, int w, int h)
+{
+    while (!g_heard.empty() && g_vsyncs >= g_heard.front().end)
+        g_heard.erase(g_heard.begin());
+    if (g_heard.empty())
+        return;
+    load_look();
+    if (!g_look)
+        return;
+    look_textures(r);
+    const float s = unit(w, h);
+    const Chalk c = {r, (w - 4 * s) / 2, (h - 3 * s) / 2, 4 * s / 512, 3 * s / 448};
+    float y = 330;
+    for (size_t i = g_heard.size(); i-- > 0; y -= 20) {
+        const std::string line = "(" + g_heard[i].text + ")";
+        const float free = 512 - Chalk::width(line.c_str());
+        c.text(g_heard[i].side < 0 ? 20 : g_heard[i].side > 0 ? free - 20 : free / 2, y, line.c_str(), 188, 202, 206);
+    }
+}
+
+namespace {
 std::vector<RorMapMark> g_marks;
 int g_mark_chosen;
 std::string g_goal;
@@ -748,6 +774,16 @@ extern "C" void ror_map_marks(const RorMapMark *marks, int num, int chosen, cons
     ror::g_mark_line[0] = ror_text(line);
     ror::g_mark_line[1] = more;
     ror::g_marks_end = ror::g_vsyncs + 3;
+}
+
+extern "C" int ror_ticks(void) { return (int)(ror::g_vsyncs / 2); }
+
+extern "C" void ror_caption(const char *text, int side)
+{
+    if (ror::g_heard.size() == 3)
+        ror::g_heard.erase(ror::g_heard.begin());
+    ror::g_heard.push_back({ror_text(text), side, ror::g_vsyncs + 150});
+    ror::log("heard at %ld: %s (%d)", ror::g_vsyncs, text, side);
 }
 
 extern "C" void ror_notice(const char *text)

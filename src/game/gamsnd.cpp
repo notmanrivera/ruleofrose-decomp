@@ -13,6 +13,9 @@
 #include "task/cmnitask.h"
 #include "utl/filereader.h"
 #include "unk/WrdSrv.h"
+#ifdef ROR_ENHANCE
+#include "enhance.h"
+#endif
 
 
 void *operator new(unsigned int);
@@ -825,6 +828,9 @@ extern "C" void func_001E386C(GamSndMan *self, GamSnd3D *item)
             }
         }
         func_001E63C0(self, item->id, item->handle, left, right);
+#ifdef ROR_ENHANCE
+        ror_enhance_sound(self, item->id, left, right);
+#endif
 }
 
 extern "C" void func_001E3C24(GamSndMan *self, EffVec3 *position)
@@ -1264,6 +1270,9 @@ extern "C" int func_001E4EBC(GamSndMan *self, unsigned int id, int pan, EffVec4 
     channelAt(channels, offset)->m_hnd = handle;
     channelAt(channels, offset)->m_left = stack.left;
     channelAt(channels, offset)->m_right = stack.right;
+#ifdef ROR_ENHANCE
+    ror_enhance_sound(self, id, stack.left, stack.right);
+#endif
     return handle;
 }
 
@@ -1293,6 +1302,9 @@ extern "C" int func_001E50C8(GamSndMan *arg0, int arg1, int arg2, int arg3, floa
     ((GamSndChannel *)((char *)r->m_begin + off))->m_hnd = idx;
     ((GamSndChannel *)((char *)r->m_begin + off))->m_left = arg2;
     ((GamSndChannel *)((char *)r->m_begin + off))->m_right = arg3;
+#ifdef ROR_ENHANCE
+    ror_enhance_sound(arg0, arg1, arg2, arg3);
+#endif
     return idx;
 }
 

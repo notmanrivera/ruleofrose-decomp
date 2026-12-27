@@ -201,6 +201,7 @@ folder, which the game reads by itself (not with `--headless`).
 | `marks` | 1 | 0 | the map marks the doors she knows of: open, locked, with their key in her hands, not tried in this chapter; the one nearest the middle says it in words |
 | `letters` | 1 | 0 | the texts drawn at the size of the picture, with smooth edges; it needs `resolution` 2 or more |
 | `shade` | 0.5 | 0 | with `letters`: darkens the picture behind the words, 0 to 1 |
+| `captions` | 1 | 0 | the sounds that tell something (steps, voices, knocks, Brown) in words, at the side they come from |
 | `goal` | 1 | 0 | a line high on the map says what to do now, by the step the story is at |
 | `sign` | 1 | 0 | the key (or button) shows under the picture when a door, a person or a thing would answer it here |
 | `hurt` | 1 | 1 | damage she takes, times this (0 to 4) |

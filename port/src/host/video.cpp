@@ -215,6 +215,7 @@ static void present(const GsPicture &p, bool options = false)
         marks_draw(g_renderer, ow, oh);
         sign_draw(g_renderer, ow, oh, input_sign());
         hurry_draw(g_renderer, ow, oh, input_hurry_sign());
+        captions_draw(g_renderer, ow, oh);
         notice_draw(g_renderer, ow, oh);
     }
     // For tests: VSYNC:FILE.bmp, the window with all that is drawn over it.
