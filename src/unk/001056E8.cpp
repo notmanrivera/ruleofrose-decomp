@@ -8,6 +8,7 @@
 #include "bed/bedmemory.h"
 #include "sdk/ctype.h"
 #include "sdk/stdlib.h"
+#include "sdk/string.h"
 #include "mag/magscene.h"
 
 // Linker script symbols (crt0 passes them to SetupHeap and SetupThread).
@@ -39,16 +40,25 @@ void *heapAlloc(int size, const char *file, int line, int id);
 INCLUDE_ASM("asm/nonmatchings/unk/001056E8", vu0FTOI15Vector__FPiPCf);
 INCLUDE_ASM("asm/nonmatchings/unk/001056E8", vu0FTOI15__Ff);
 #else
-void vu0FTOI15Vector(int *theOut, const float *theIn)
-{
-    for (int i = 0; i < 4; i++) {
-        theOut[i] = (int)(theIn[i] * 32768.0f);
-    }
-}
-
+// VU0 saturates on overflow. Exponent 255 also represents a large magnitude
+// on the EE. Check its sign and range before any host floating-point operation.
 int vu0FTOI15(float theValue)
 {
+    unsigned int bits;
+    memcpy(&bits, &theValue, sizeof bits);
+    if ((bits & 0x7fffffffu) >= 0x47800000u) { // |x| >= 65536
+        return (bits >> 31) ? (-2147483647 - 1) : 2147483647;
+    }
     return (int)(theValue * 32768.0f);
+}
+
+void vu0FTOI15Vector(int *theOut, const float *theIn)
+{
+    int result[4];
+    for (int i = 0; i < 4; i++) {
+        result[i] = vu0FTOI15(theIn[i]);
+    }
+    memcpy(theOut, result, sizeof result);
 }
 #endif
 
