@@ -164,12 +164,14 @@ extern volatile long g_vsyncs;       // vsyncs so far
 void gfx_reset();
 void gfx_report();
 void dma_chain(int channel, uint32_t tag, bool tte);    // 1 VIF1, 2 GIF
+unsigned gfx_swaps();                                   // how many
+void gfx_swap(uint64_t dispfb, uint64_t display);       // a new frame, to be shown there
 void gif_send(const void *data, uint32_t qwords);       // straight to the GIF (path 3)
 struct GsPicture;
 // These see all that was sent before them.
 void gfx_read_image(void *out, uint32_t size);          // gs_read_image
 void gfx_picture(GsPicture &p);                         // gs_picture
-void gfx_picture_later(GsPicture &p);                   // the same, without waiting for it
+void gfx_picture_later(GsPicture &p, bool between = false);     // the same, without waiting for it
 void gfx_picture_wait(GsPicture &p);
 bool gfx_picture_ready(GsPicture &p);
 // Around a fork (keep.cpp): all is drawn before it, and the copy starts the

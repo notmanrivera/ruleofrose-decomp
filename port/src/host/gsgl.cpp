@@ -18,7 +18,7 @@ namespace {
 #define GL_OLD(X) \
     X(GetError) X(GetString) X(Enable) X(Disable) X(Viewport) X(Scissor) X(ColorMask) X(DepthMask) X(DepthFunc) \
     X(GenTextures) X(DeleteTextures) X(BindTexture) X(TexImage2D) X(TexSubImage2D) X(TexParameteri) X(ReadPixels) \
-    X(DrawArrays) X(PixelStorei) X(DrawBuffer) X(ReadBuffer) X(Clear) X(ClearColor) X(CopyTexSubImage2D) X(Finish)
+    X(DrawArrays) X(PixelStorei) X(DrawBuffer) X(ReadBuffer) X(Clear) X(ClearColor) X(CopyTexSubImage2D) X(Flush)
 #define GL_NEW(X) \
     X(CREATESHADER, CreateShader) X(SHADERSOURCE, ShaderSource) X(COMPILESHADER, CompileShader) \
     X(GETSHADERIV, GetShaderiv) X(GETSHADERINFOLOG, GetShaderInfoLog) X(CREATEPROGRAM, CreateProgram) \
@@ -31,6 +31,7 @@ namespace {
     X(BINDATTRIBLOCATION, BindAttribLocation) X(BINDFRAGDATALOCATIONINDEXED, BindFragDataLocationIndexed) \
     X(GENFRAMEBUFFERS, GenFramebuffers) X(DELETEFRAMEBUFFERS, DeleteFramebuffers) X(BINDFRAMEBUFFER, BindFramebuffer) \
     X(FRAMEBUFFERTEXTURE2D, FramebufferTexture2D) X(BLITFRAMEBUFFER, BlitFramebuffer) \
+    X(FENCESYNC, FenceSync) X(WAITSYNC, WaitSync) X(DELETESYNC, DeleteSync) \
     X(BLENDFUNCSEPARATE, BlendFuncSeparate) X(BLENDEQUATIONSEPARATE, BlendEquationSeparate)
 
 struct {
@@ -186,7 +187,8 @@ void main() { oColor = vec4(pow(texelFetch(uPicture, ivec2(gl_FragCoord.xy) + uF
 GLuint g_show, g_empty;
 GLint g_from, g_bright;
 bool g_shared;
-Image g_shown[4];
+Image g_shown[6];
+GLsync g_drawn_there[6];                         // the card has finished it
 
 GLint g_view, g_tex, g_size, g_region, g_filter, g_lod, g_alpha, g_fog, g_test, g_blend, g_mode, g_zmax;
 
@@ -496,8 +498,17 @@ unsigned gl_show(int target, int x, int y, int w, int h, int slot)
     gl.Uniform1f(g_bright, g_enhance.bright);
     gl.BindVertexArray(g_empty);
     gl.DrawArrays(GL_TRIANGLES, 0, 3);
-    gl.Finish();                // the other context uses it as soon as this returns
+    if (g_drawn_there[slot])
+        gl.DeleteSync(g_drawn_there[slot]);
+    g_drawn_there[slot] = gl.FenceSync(GL_SYNC_GPU_COMMANDS_COMPLETE, 0);
+    gl.Flush();
     return to.texture;
+}
+
+void gl_wait_shown(int slot)
+{
+    if (g_drawn_there[slot])
+        gl.WaitSync(g_drawn_there[slot], 0, GL_TIMEOUT_IGNORED);
 }
 
 void gl_draw(const GlState &s, const std::vector<GlVertex> &v)

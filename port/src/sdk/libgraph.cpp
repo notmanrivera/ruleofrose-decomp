@@ -137,6 +137,8 @@ int sceGsSwapDBuff(sceGsDBuff *db, int id)
 {
     ROR_SDK("libgraph");
     put_disp(&db->disp[id & 1]);
+    const sceGsDispEnv &next = db->disp[~id & 1];
+    gfx_swap(*(const uint64_t *)&next.dispfb, *(const uint64_t *)&next.display);
     return sceGsPutDrawEnv(id & 1 ? &db->giftag1 : &db->giftag0);
 }
 
