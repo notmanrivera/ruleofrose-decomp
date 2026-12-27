@@ -8,7 +8,9 @@ plays (`mdpc`). Both are the disc's, on the same skeleton at rest. This puts the
 second mesh and its textures on the first's skeleton, so that its animations, the
 skirt, the weapons and the shadow stay as they are. The bones that only the scenes
 have (fingers, lids, lips) follow the closest one that both have.
-Writes OUT/chara_PC_pc.rpk: it is the game's, do not commit or publish it.
+Writes OUT/chara_PC_pc.rpk. With --brown it rounds the dog instead, as his normals
+draw him, and writes OUT/chara_BWN_bwn.rpk. They are the game's: do not commit or
+publish them.
 """
 import argparse
 import os
@@ -50,13 +52,19 @@ class Character(Model):
         way = []
         for i in range(n):
             way.append(local[i] @ way[self.parent[i]] if self.parent[i] >= 0 else local[i])
-        turn = next(rest[0] @ way[bones[0]] for i, m in enumerate(self.meshes) if self.kids(self.kids(m)[0])
-                    for bones, rest in [self.palette(i)])
-        self.rest = np.array([turn @ np.linalg.inv(w) for w in way])
+        # Jennifer's soft meshes have all the same axes; Brown's, each its own.
+        self.rests = {}
         for i, m in enumerate(self.meshes):
             if self.kids(self.kids(m)[0]):
                 bones, rest = self.palette(i)
-                assert np.abs(self.rest[bones] - rest).max() < 0.1, "the palette is of another skeleton"
+                first = next(iter(self.rests.values()), None)
+                if first is not None and np.abs(first[bones] - rest).max() < 0.1:
+                    self.rests[i] = first
+                    continue
+                turn = rest[0] @ way[bones[0]]
+                self.rests[i] = np.array([turn @ np.linalg.inv(w) for w in way])
+                assert np.abs(self.rests[i][bones] - rest).max() < 0.1, "the palette is of another skeleton"
+        self.rest = next(iter(self.rests.values()))
 
     def palette(self, mesh):
         """The bones of a soft mesh, and the matrix from the mesh to each at rest."""
@@ -85,11 +93,14 @@ class Character(Model):
     def material(self, sub):
         return self.d[self.node(sub)[0] + 12]
 
-    def soup(self, number):
+    def soup(self, number, only=None):
         """{material: n x 3 x (11 + number)}: every triangle in the mesh's space at
-        rest, with a weight for each of the skeleton's bones."""
+        rest, with a weight for each of the skeleton's bones. only: of one mesh."""
         out = {}
         for mesh, bones, sub in self.parts():
+            if only not in (None, mesh):
+                continue
+            rest = self.rests.get(mesh, self.rest)
             for b in self.kids(self.kids(sub)[0]):
                 k = self.kids(b)
                 pos, nrm = self.array(self.kids(k[4])[0]), self.array(self.kids(k[2])[0])
@@ -104,7 +115,7 @@ class Character(Model):
                 else:
                     one = bones[0] if bones else self.holder[mesh]
                     w[:, one] = 1
-                    to = np.linalg.inv(self.rest[one])
+                    to = np.linalg.inv(rest[one])
                     pos = np.concatenate([pos[:, :3] @ to[:3, :3] + to[3, :3], pos[:, 3:]], 1)
                     nrm = np.concatenate([nrm[:, :3] @ to[:3, :3], nrm[:, 3:]], 1)
                 full = np.concatenate([pos[:, :3], nrm[:, :3], w], 1)
@@ -140,8 +151,8 @@ class Character(Model):
         for i, n in enumerate(order):
             struct.pack_into("<I", self.d, self.texture_names + 4 * i, where[n] - self.info)
 
-    def wear(self, mesh, parts):
-        """Draws a soft mesh with these triangles only; the other meshes, with nothing."""
+    def wear(self, mesh, parts, alone=True):
+        """Draws a soft mesh with these triangles only; alone: the other meshes, with nothing."""
         soft = self.kids(self.meshes[mesh])[0]
         group = self.kids(soft)[0]
         whole = max(self.kids(group), key=lambda o: self.d[self.node(o)[0] + 4])
@@ -173,7 +184,7 @@ class Character(Model):
                 kept.add(data)
         # The other meshes keep one triangle without area.
         for i, _, sub in list(self.parts()):
-            if i != mesh:
+            if alone and i != mesh:
                 t = np.zeros((1, 3, 11))
                 t[:, :, 5] = 1
                 t[0, :, 9] = 0, 1, 2
@@ -357,8 +368,13 @@ def transplant(play, film, tone):
         out[:, 3:6] /= np.maximum(np.linalg.norm(out[:, 3:6], axis=1, keepdims=True), 1e-9)
         out[:, 11:] /= out[:, 11:].sum(1, keepdims=True)
         parts[m] = out.reshape(len(t), 3, -1)
-    # What touches at rest stays together: the same point and weights on both sides.
-    where = np.concatenate([soup[m][..., :3].reshape(-1, 3) for m in parts])
+    together(parts, np.concatenate([soup[m][..., :3].reshape(-1, 3) for m in parts]))
+    play.wear(soft, parts)
+    play.name_textures({m: film.texture_of(m)[1] for m in range(len(film.materials()))})
+
+
+def together(parts, where):
+    """What touches at rest (where) stays together: the same point and weights on both sides."""
     _, group = np.unique((where / 0.02).round(), axis=0, return_inverse=True)
     group = group.reshape(-1)
     every = np.concatenate([x.reshape(-1, x.shape[2]) for x in parts.values()])
@@ -370,8 +386,60 @@ def transplant(play, film, tone):
     for m, x in parts.items():
         parts[m] = every[first:first + 3 * len(x)].reshape(x.shape)
         first += 3 * len(x)
-    play.wear(soft, parts)
-    play.name_textures({m: film.texture_of(m)[1] for m in range(len(film.materials()))})
+
+
+def curved(t):
+    """Four triangles for each, on the curve that the normals already draw: every point
+    stays, and the middle of a side goes out as an arc between its two ends would. A
+    side that is open or drawn sharp stays straight. Nothing else is touched, so
+    no bump can appear that the light did not show."""
+    flat = t.reshape(-1, t.shape[2])
+    _, at = np.unique((flat[:, :3] / 0.02).round(), axis=0, return_inverse=True)
+    at = at.reshape(-1, 3)
+    normal = np.zeros((at.max() + 1, 3))
+    np.add.at(normal, at.reshape(-1), flat[:, 3:6])
+    normal /= np.maximum(np.linalg.norm(normal, axis=1, keepdims=True), 1e-9)
+    sides = {}
+    for i, f in enumerate(at.tolist()):
+        for a in range(3):
+            sides.setdefault(tuple(sorted((f[a], f[(a + 1) % 3]))), []).append((i, a))
+    middle = (t + np.roll(t, -1, 1)) / 2                        # of the sides 01, 12, 20
+    for (u, v), two in sides.items():
+        n = np.array([t[i, k, 3:6] for i, a in two for k in ((a, (a + 1) % 3) if at[i, a] == u else ((a + 1) % 3, a))])
+        if len(two) < 2 or u == v or (np.einsum("ij,ij->i", n, normal[[u, v] * len(two)]) < 0.9).any():
+            continue
+        i, a = two[0]
+        p, q = t[i, a, :3], t[i, (a + 1) % 3, :3]
+        if at[i, a] != u:
+            p, q = q, p
+        half = (q - p) / 2
+        out = -((half @ normal[u]) * normal[u] - (half @ normal[v]) * normal[v]) / 4
+        for i, a in two:
+            middle[i, a, :3] += out
+    long = np.linalg.norm(middle[..., 3:6], axis=2, keepdims=True)
+    middle[..., 3:6] /= np.maximum(long, 1e-9)
+    a, b, c = t[:, 0], t[:, 1], t[:, 2]
+    x, y, z = middle[:, 0], middle[:, 1], middle[:, 2]
+    return np.concatenate([np.stack(k, 1) for k in ((a, x, z), (x, b, y), (z, y, c), (x, y, z))])
+
+
+def round_off(c, times):
+    """The model with its largest soft mesh rounded: no other shape, picture or bones."""
+    soups = {i: c.soup(len(c.rest), i) for i in c.rests}
+    mesh = max(soups, key=lambda i: sum(map(len, soups[i].values())))
+    soup, (palette, _) = soups[mesh], c.palette(mesh)
+    # All at once, so that no seam opens between the materials.
+    t = np.concatenate([np.concatenate([x[..., :11], np.full((len(x), 3, 1), m), x[..., [11 + i for i in palette]]], 2)
+                        for m, x in soup.items()])
+    for _ in range(times):
+        t = curved(t)
+    of = t[:, 0, 11].round().astype(int)
+    parts = {m: np.delete(t[of == m], 11, 2) for m in soup}
+    together(parts, np.concatenate([x[..., :3].reshape(-1, 3) for x in parts.values()]))
+    for m, x in parts.items():
+        x[..., 11:] /= x[..., 11:].sum(2, keepdims=True)
+        print(f"{c.texture_of(m)[1]}: {len(soup[m])} -> {len(x)} triangles")
+    c.wear(mesh, parts, False)
 
 
 def character(f, base, kind, who):
@@ -383,11 +451,30 @@ def character(f, base, kind, who):
     return f.read(size)
 
 
+def save(where, name, old, new):
+    os.makedirs(where, exist_ok=True)
+    with open(os.path.join(where, name), "wb") as f:
+        f.write(new)
+    print(f"{name}: {len(old)} -> {len(new)} bytes")
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--iso", required=True)
     ap.add_argument("--out", default="models")
+    ap.add_argument("--brown", action="store_true", help="the dog, rounded, and not Jennifer")
+    ap.add_argument("--times", type=int, default=1, help="--brown: four times the triangles, each")
     a = ap.parse_args()
+    if a.brown:
+        with open(a.iso, "rb") as f:
+            dog = character(f, find_file(f, "DATA/CH/CHARA.RPK")[0], "BWN", "bwn")
+        _, o, s = members(dog)[0]
+        mdl = dog[o:o + s]
+        _, o, s = members(mdl)[1]
+        model = Character(mdl[o:o + s])
+        round_off(model, a.times)
+        save(a.out, "chara_BWN_bwn.rpk", dog, replace_member(dog, 0, replace_member(mdl, 1, model.done())))
+        return
     with open(a.iso, "rb") as f:
         base, _ = find_file(f, "DATA/CH/CHARA.RPK")
         pc, md = character(f, base, "PC", "pc"), character(f, base, "ACTION", "mdpc")
@@ -404,10 +491,7 @@ def main():
     transplant(play, other, tone)
     mdl = replace_member(replace_member(mdl, 1, play.done()), 0, film[0])
     out = replace_member(pc, 0, mdl)
-    os.makedirs(a.out, exist_ok=True)
-    with open(os.path.join(a.out, "chara_PC_pc.rpk"), "wb") as f:
-        f.write(out)
-    print(f"chara_PC_pc.rpk: {len(pc)} -> {len(out)} bytes")
+    save(a.out, "chara_PC_pc.rpk", pc, out)
 
 
 if __name__ == "__main__":
