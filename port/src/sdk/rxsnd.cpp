@@ -161,9 +161,12 @@ void ror::sound_work()
     const int n = (int)g_owed;
     g_owed -= n;
     memset(mix, 0, sizeof(mix));
-    for (Stream &s : g_adpcm)
-        mix_stream(s, mix, n);
-    effects_mix(mix, n);
+    const bool still = input_photo();       // every sound waits where it is
+    if (!still) {
+        for (Stream &s : g_adpcm)
+            mix_stream(s, mix, n);
+        effects_mix(mix, n);
+    }
     for (int i = 0; i < n * 2; i++)
         out[i] = (int16_t)(mix[i] < -32768 ? -32768 : mix[i] > 32767 ? 32767 : mix[i]);
     // A game that ran ahead of the sound card drops samples, not latency.
@@ -176,7 +179,7 @@ void ror::sound_work()
             wav_header();
     }
     for (Stream &s : g_pcm)
-        if (s.open && !s.paused)
+        if (s.open && !s.paused && !still)
             s.at = fmin(s.at + n * s.step, (double)s.pcm[0].size());
 }
 

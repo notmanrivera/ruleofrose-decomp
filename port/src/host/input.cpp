@@ -18,15 +18,15 @@ namespace {
 enum { MOUSE_LEFT = SDL_SCANCODE_COUNT, MOUSE_MIDDLE, MOUSE_RIGHT, WHEEL_UP, WHEEL_DOWN, KEY_COUNT };
 const char *const kMouse[] = {"MouseLeft", "MouseMiddle", "MouseRight", "WheelUp", "WheelDown"};
 
-enum { EVERYWHERE, PAGES, PLAY, PLACES };
+enum { EVERYWHERE, PAGES, PLAY, PHOTO, PLACES };
 struct Action {
     const char *name;
     uint32_t bit;           // the pad's button, or WALK
     const char *modern, *classic;
     const char *text;
-    int where;              // EVERYWHERE, or before those: on PAGES (the map, the storage) or at PLAY
+    int where;              // EVERYWHERE, or before those: on PAGES (the map, the storage), at PLAY or in the PHOTO mode
 };
-const uint32_t WALK = 1u << 16, DODGE = 1u << 17, HURRY = 1u << 18, WEAPON = 1u << 19, SAVE = 1u << 20, LOAD = 1u << 21;
+const uint32_t WALK = 1u << 16, DODGE = 1u << 17, HURRY = 1u << 18, WEAPON = 1u << 19, SAVE = 1u << 20, LOAD = 1u << 21, STILL = 1u << 22;
 const uint32_t UP = 0x10, RIGHT = 0x20, DOWN = 0x40, LEFT = 0x80;
 const Action kActions[] = {
     {"up", UP, "W,Up", "Up", "move"},
@@ -44,6 +44,7 @@ const Action kActions[] = {
     {"inventory", 0x0008, "Tab", "Return", "start: the items"},
     {"map", 0x0001, "M", "Backspace", "select: the map"},
     {"skip", HURRY, "V", "V", "R3, held: run a scene fast (--improve skip)"},
+    {"photo", STILL, "P", "P", "the photo mode (--improve photo)"},
     // While she can be moved these come before the ones above.
     {"call", 0x2000, "F", "", "circle, at play: call Brown", PLAY},
     {"dodge", DODGE, "Space", "C", "a quick step (--improve dodge), or as call", PLAY},
@@ -57,6 +58,13 @@ const Action kActions[] = {
     {"reset", 0x1000, "R", "", "triangle, on the map: back to Jennifer", PAGES},
     {"previous", 0x0400, "Q", "", "L1, there: the floor or the page before", PAGES},
     {"next", 0x0800, "E", "", "R1, there: the next floor or page", PAGES},
+    // And these in the photo mode.
+    {"shoot", 0x4000, "E,Return,MouseLeft", "Z", "cross: keep the picture", PHOTO},
+    {"leave", 0x2000, "P,Escape,Backspace", "P,X", "circle: back to the game", PHOTO},
+    {"rise", 0x0800, "Space", "W", "R1: up", PHOTO},
+    {"sink", 0x0400, "LeftCtrl,C", "Q", "L1: down", PHOTO},
+    {"closer", 0x0200, "WheelUp,X", "2", "R2: closer", PHOTO},
+    {"farther", 0x0100, "WheelDown,Z", "1", "L2: farther", PHOTO},
 };
 
 uint8_t g_bind[PLACES][KEY_COUNT];      // 0, or the action's index + 1
@@ -72,6 +80,11 @@ long g_door_end;                // a way out runs fast until then
 bool g_dodging;                 // its key is down
 long g_dodge_end;
 int g_save_asked;
+bool g_still;                   // the photo key is down
+long g_still_end;
+uint32_t g_photo_bits;          // pressed since the photo mode asked
+uint32_t g_photo_was = ~0u;
+long g_photo_said;
 bool g_weapon;                  // its key is down
 long g_weapon_end;
 bool g_bound, g_classic;
@@ -136,6 +149,10 @@ uint32_t button(int k, int on = screen())
     if (on == ROR_SCREEN_PLAY && g_bind[PLAY][k]) {
         const uint32_t bit = kActions[g_bind[PLAY][k] - 1].bit;
         return bit == DODGE && g_enhance.dodge == 0.0f ? 0x2000 : bit;
+    }
+    if (on == ROR_SCREEN_PHOTO) {
+        const uint32_t moves = g_bind[EVERYWHERE][k] ? kActions[g_bind[EVERYWHERE][k] - 1].bit & (UP | DOWN | LEFT | RIGHT) : 0;
+        return g_bind[PHOTO][k] ? kActions[g_bind[PHOTO][k] - 1].bit : moves;
     }
     if (on == ROR_SCREEN_MAP || on == ROR_SCREEN_LIST) {
         if (k == WHEEL_UP || k == WHEEL_DOWN) {
@@ -233,6 +250,7 @@ bool prompts_set(const std::string &name, std::string &err)
 const char *keys_now() { return g_classic ? "classic" : "modern"; }
 const char *prompts_now() { return g_prompts == AUTO ? "auto" : g_prompts == KEYS ? "keys" : "pad"; }
 bool input_playing() { return screen() == ROR_SCREEN_PLAY; }
+bool input_photo() { return screen() == ROR_SCREEN_PHOTO; }
 bool input_on_map() { return screen() == ROR_SCREEN_MAP; }
 
 void keys_help(FILE *f)
@@ -309,6 +327,10 @@ uint16_t input_read(uint8_t sticks[4])
     if (bits & WEAPON && !g_weapon)
         g_weapon_end = g_vsyncs + 8;
     g_weapon = (bits & WEAPON) != 0;
+    if (bits & STILL && !g_still)
+        g_still_end = g_vsyncs + 8;
+    g_still = (bits & STILL) != 0;
+    g_photo_bits |= bits;
     return (uint16_t)bits;
 }
 
@@ -399,6 +421,67 @@ extern "C" void ror_hurry_door(int vsyncs)
 }
 
 void ror::input_save(int ask) { g_save_asked = ask; }
+void ror::input_still() { g_still_end = g_vsyncs + 8; }
+
+extern "C" int ror_photo_key()
+{
+    using namespace ror;
+    const bool pressed = g_vsyncs < g_still_end && screen() != ROR_SCREEN_MAP && screen() != ROR_SCREEN_LIST;
+    g_still_end = 0;
+    if (pressed) {
+        g_photo_was = ~0u;          // what is down now is not pressed anew
+        g_photo_said = g_vsyncs;
+    }
+    return pressed;
+}
+
+extern "C" void ror_photo_controls(RorPhoto *out)
+{
+    using namespace ror;
+    const uint32_t bits = g_photo_bits | pad_buttons(), pressed = bits & ~g_photo_was;
+    g_photo_was = bits;
+    g_photo_bits = 0;
+    ror_look(&out->yaw, &out->pitch);
+    out->pitch = -out->pitch;
+    uint8_t sticks[4];
+    pad_sticks(sticks);
+    out->side = (float)(!!(bits & RIGHT) - !!(bits & LEFT));
+    out->ahead = (float)(!!(bits & UP) - !!(bits & DOWN));
+    for (int i = 0; i < 2; i++) {
+        const float at = (sticks[2 + i] - 128) / 127.0f;
+        if (fabsf(at) > 0.25f)
+            (i ? out->ahead : out->side) = i ? -at : at;
+    }
+    out->up = (float)(!!(bits & 0x0800) - !!(bits & 0x0400));
+    out->zoom = (float)(!!(bits & 0x0200) - !!(bits & 0x0100));
+    out->leave = (pressed & 0x2000) != 0;
+    if (pressed & 0x4000)
+        video_photo();
+    if (!out->leave)
+        ror_keys_screen(ROR_SCREEN_PHOTO, 0);
+    else
+        g_screen_end = 0;
+}
+
+// How the photo mode's keys go, for its first seconds.
+std::string ror::input_photo_help()
+{
+    if (!input_photo() || g_vsyncs > g_photo_said + 480)
+        return std::string();
+    const bool keys = ror_prompt_keys() != 0;
+    const struct { uint32_t bit, other; const char *text, *pad; } parts[] = {
+        {0x4000, 0, "photo", "@X"}, {0x0800, 0x0400, "up, down", "R1 L1"}, {0x0200, 0x0100, "closer, farther", "R2 L2"}, {0x2000, 0, "back", "O"}};
+    std::string line;
+    for (const auto &p : parts) {
+        std::string word = keys ? key_word(p.bit, ROR_SCREEN_PHOTO) : p.pad;
+        if (keys && p.other)
+            word += " " + key_word(p.other, ROR_SCREEN_PHOTO);
+        if (word[0] == '@')
+            word = keys ? ror_text("mouse") : "X";
+        line += (line.empty() ? "" : p.pad[1] == '2' ? "\n" : "   ") + word + ": " + ror_text(p.text);
+    }
+    return line;
+}
 
 extern "C" int ror_save_key()
 {
@@ -441,7 +524,7 @@ std::string ror::key_word(uint32_t button, int on)
         return "@W";
     for (int k = 1; k < KEY_COUNT; k++) {
         const uint32_t bit = ror::button(k, on);
-        if (bit != button && !(button == 0x0100 && bit == 0x0200))      // L2 does what R2 does
+        if (bit != button && !(button == 0x0100 && bit == 0x0200 && on != ROR_SCREEN_PHOTO))      // L2 does what R2 does
             continue;
         const std::string text = cap(k);
         const size_t cost = text[0] == '@' ? 4 : text.size();

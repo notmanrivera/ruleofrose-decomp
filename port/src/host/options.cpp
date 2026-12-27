@@ -20,7 +20,7 @@ namespace ror {
 
 namespace {
 enum { DIFFICULTY, FIRST_ENTRY };       // rows: that one, the improvements, then these
-enum { ROW_SAVE, ROW_LOAD, ROW_KEYS, ROW_PROMPTS, ROW_ALL, ROW_CLOSE, LAST_ROWS };
+enum { ROW_PHOTO, ROW_SAVE, ROW_LOAD, ROW_KEYS, ROW_PROMPTS, ROW_ALL, ROW_CLOSE, LAST_ROWS };
 const char *const kLevels[] = {"story", "original", "nightmare"};
 const char *const kKeys[] = {"modern", "classic"};
 const char *const kPrompts[] = {"auto", "keys", "pad"};
@@ -82,6 +82,10 @@ Row describe(int row)
                 : to_save ? "Saves where she stands." : "What came after it is lost.";
             break;
         }
+        case ROW_PHOTO:
+            r.label = "Take a photo";
+            r.text = g_enhance.photo == 0 ? "Turn Photo mode on first." : "The game stands still and the camera is free.";
+            break;
         case ROW_KEYS:
             r.label = "Keyboard";
             value = keys_now();
@@ -129,6 +133,12 @@ void change(int row, int by, bool confirm)
             v = SDL_clamp(roundf((v + by * e.step) * 100) / 100, e.min, e.max);
     } else {
         switch (row - FIRST_ENTRY - g_count) {
+        case ROW_PHOTO:
+            if (confirm && g_enhance.photo != 0) {
+                input_still();
+                options_close();
+            }
+            return;
         case ROW_SAVE:
         case ROW_LOAD:
             if (confirm && g_enhance.quicksave != 0) {
@@ -540,6 +550,25 @@ void notice_draw(SDL_Renderer *r, int w, int h)
     look_textures(r);
     const Chalk c = {r, (w - 4 * s) / 2, (h - 3 * s) / 2, 4 * s / 512, 3 * s / 448};
     c.text((512 - Chalk::width(text)) / 2, 30, text, 235, 233, 226);
+}
+
+// The photo mode's keys, low in the picture.
+void photo_draw(SDL_Renderer *r, int w, int h)
+{
+    const std::string line = input_photo_help();
+    load_look();
+    if (line.empty() || !g_look)
+        return;
+    look_textures(r);
+    const float s = unit(w, h);
+    const Chalk c = {r, (w - 4 * s) / 2, (h - 3 * s) / 2, 4 * s / 512, 3 * s / 448};
+    float y = 406;
+    for (size_t at = 0; at < line.size(); y += 19) {
+        const size_t end = SDL_min(line.find('\n', at), line.size());
+        const std::string part = line.substr(at, end - at);
+        c.text((512 - Chalk::width(part.c_str())) / 2, y, part.c_str(), 235, 233, 226);
+        at = end + 1;
+    }
 }
 
 namespace {

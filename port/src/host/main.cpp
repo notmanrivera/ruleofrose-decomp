@@ -57,6 +57,8 @@ static const char kUsage[] =
     "  --timeout SECONDS   exit if no vsync comes for this long, saying where the game is\n"
     "  --headless          SDL's dummy video driver, no OpenGL (CI)\n"
     "  --no-gl             a window that does not use the graphics card\n"
+    "  --photos DIR        where the photo mode's pictures go (default: the folder\n"
+    "                      Rule of Rose in your pictures)\n"
     "  --screenshots DIR   write the picture as DIR/<vsync>.png, also with --headless\n"
     "  --every N           one screenshot every N vsyncs (default 60)\n"
     "  --draw-last N       draw only the N vsyncs before each screenshot, to play a long\n"
@@ -100,7 +102,7 @@ static void parse_presses(std::string list)
         {"l1", 0x0400}, {"r1", 0x0800}, {"triangle", 0x1000}, {"circle", 0x2000},
         {"cross", 0x4000}, {"square", 0x8000}, {"more", PRESS_MORE},
         {"keep", PRESS_KEEP}, {"back", PRESS_BACK}, {"lookleft", PRESS_LOOK},
-        {"lookright", PRESS_LOOK << 1}, {"lookup", PRESS_LOOK << 2}, {"lookdown", PRESS_LOOK << 3},
+        {"lookright", PRESS_LOOK << 1}, {"lookup", PRESS_LOOK << 2}, {"lookdown", PRESS_LOOK << 3}, {"photo", PRESS_PHOTO},
     };
     for (size_t at = 0; at < list.size();) {
         size_t end = std::min(list.find(',', at), list.size());
@@ -174,6 +176,8 @@ static void parse_args(int argc, char **argv)
             g_opt.no_gl = true;
         } else if (a == "--card") {
             g_opt.card = value("--card");
+        } else if (a == "--photos") {
+            g_opt.photos = value("--photos");
         } else if (a == "--screenshots") {
             g_opt.shots = value("--screenshots");
         } else if (a == "--every") {
