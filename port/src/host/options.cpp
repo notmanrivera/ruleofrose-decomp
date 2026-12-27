@@ -104,6 +104,8 @@ Row describe(int row)
     }
     if (*value)
         snprintf(r.value, sizeof r.value, "%s", value);
+    r.label = ror_text(r.label);
+    r.text = ror_text(r.text);
     return r;
 }
 
@@ -157,8 +159,10 @@ void change(int row, int by, bool confirm)
 
 // ---- the game's look
 struct Picture { int w = 0, h = 0; std::vector<uint32_t> pixels; };
-struct Font { std::vector<uint32_t> pixels; uint8_t left[96], width[96]; };
+enum { GLYPHS = 160 };              // ASCII, then the letters of --text (letters.cpp)
+struct Font { std::vector<uint32_t> pixels; uint8_t left[GLYPHS], width[GLYPHS]; };
 enum { FONT_CELL = 16, FONT_FIRST = 0x20 };
+int glyph(char c) { return (uint8_t)c >= 0xA0 ? ((uint8_t)c - 0x40) % GLYPHS : (uint8_t)(c - FONT_FIRST) % 96; }
 Picture g_board, g_chalk;           // option_yogore.tm2, option.tm2
 Font g_font;                        // fnt16US.bin's ASCII, side by side
 bool g_look;
@@ -220,21 +224,22 @@ bool tim2(const Bytes &b, Picture &p)
     return true;
 }
 
-bool rtft(const Bytes &b, Font &f)
+bool rtft(Bytes b, Font &f)
 {
     if (b.size() < 0x24 || memcmp(b.data(), "RTFT", 4) || b[0x0E] != FONT_CELL || b[0x0F] != FONT_CELL || b[0x10] != 1)
         return false;
     const size_t metrics = 4 + get<uint32_t>(b, 0x1C), bits = 4 + get<uint32_t>(b, 0x20);
-    if (metrics + 2 * 96 > b.size() || bits + 32 * 96 > b.size())
+    if (metrics + 2 * GLYPHS > b.size() || bits + 32 * GLYPHS > b.size())
         return false;
-    f.pixels.assign(96 * FONT_CELL * FONT_CELL, 0);
-    for (int g = 0; g < 96; g++) {
+    ror_enhance_font((FntDataHdr *)b.data());
+    f.pixels.assign(GLYPHS * FONT_CELL * FONT_CELL, 0);
+    for (int g = 0; g < GLYPHS; g++) {
         f.left[g] = b[metrics + 2 * g];
         f.width[g] = b[metrics + 2 * g + 1];
         for (int y = 0; y < FONT_CELL; y++)
             for (int x = 0; x < FONT_CELL; x++)
                 if (b[bits + 32 * g + 2 * y + x / 8] >> (7 - x % 8) & 1)
-                    f.pixels[(size_t)y * 96 * FONT_CELL + g * FONT_CELL + x] = 0xFFFFFFFF;
+                    f.pixels[(size_t)y * GLYPHS * FONT_CELL + g * FONT_CELL + x] = 0xFFFFFFFF;
     }
     return true;
 }
@@ -292,7 +297,7 @@ struct Chalk {
     {
         float w = 0;
         for (; *text; text++)
-            w += g_font.width[(uint8_t)(*text - FONT_FIRST) % 96] + 1;
+            w += g_font.width[glyph(*text)] + 1;
         return w;
     }
     void text(float x, float y, const char *text, int red, int green, int blue) const
@@ -301,7 +306,7 @@ struct Chalk {
             SDL_SetTextureColorMod(g_font_tex, pass ? red : 0, pass ? green : 0, pass ? blue : 0);
             float at = x + (pass ? 0 : 1);
             for (const char *c = text; *c; c++) {
-                const int g = (uint8_t)(*c - FONT_FIRST) % 96;
+                const int g = glyph(*c);
                 copy(g_font_tex, {(float)g * FONT_CELL, 0, FONT_CELL, FONT_CELL}, at - g_font.left[g], y + (pass ? 0 : 1), FONT_CELL, FONT_CELL);
                 at += g_font.width[g] + 1;
             }
@@ -321,7 +326,7 @@ void look_textures(SDL_Renderer *r)
         g_for = r;
         g_board_tex = texture(r, g_board.pixels, g_board.w, g_board.h);
         g_chalk_tex = texture(r, g_chalk.pixels, g_chalk.w, g_chalk.h);
-        g_font_tex = texture(r, g_font.pixels, 96 * FONT_CELL, FONT_CELL);
+        g_font_tex = texture(r, g_font.pixels, GLYPHS * FONT_CELL, FONT_CELL);
     }
 }
 
@@ -353,9 +358,9 @@ void draw_chalk(SDL_Renderer *r, int w, int h)
         if (on || off)
             c.piece(on ? kOn : kOff, right - (on ? kOn : kOff).w, y, here ? 255 : on ? 230 : 110);
         else if (row.on)
-            c.text(right - Chalk::width(row.value), y + 2, row.value, light, light * 5 / 6, light * 3 / 5);
+            c.text(right - Chalk::width(ror_text(row.value)), y + 2, ror_text(row.value), light, light * 5 / 6, light * 3 / 5);
         else
-            c.text(right - Chalk::width(row.value), y + 2, row.value, light, light, light - 8);
+            c.text(right - Chalk::width(ror_text(row.value)), y + 2, ror_text(row.value), light, light, light - 8);
         if (i + 1 < CHALK_VISIBLE && n + 1 < rows()) {
             c.piece(kDots[n % 4], left, y + 17, 130);
             c.piece(kDots[(n + 1) % 4], left + 186, y + 17, 130);
@@ -365,6 +370,7 @@ void draw_chalk(SDL_Renderer *r, int w, int h)
     c.piece(kLines[1], left - 14, under - 2);
     c.piece(kLines[0], left + 172, under - 5);
     const char *more = g_top > 0 ? g_top + CHALK_VISIBLE < rows() ? "more above and below" : "more above" : "more below";
+    more = ror_text(more);
     c.text(right - Chalk::width(more), under + 74, more, 110, 108, 102);
     // the description, broken at spaces
     const char *text = describe(g_row).text;
@@ -600,7 +606,7 @@ void marks_draw(SDL_Renderer *r, int w, int h)
     for (int i = 0; i < 4; i++) {
         const float x = i & 1 ? 350 : 232, y = 20 + 17 * (float)(i / 2);
         mark_draw(c, x, y + 8, i);
-        c.text(x + 9, y, kMarkLook[i].name, 176, 176, 168);
+        c.text(x + 9, y, ror_text(kMarkLook[i].name), 176, 176, 168);
     }
     for (int i = 0; i < 2; i++)
         c.text(232, 60 + 17 * (float)i, g_mark_line[i].c_str(), 235, 233, 226);
@@ -688,14 +694,14 @@ extern "C" void ror_map_marks(const RorMapMark *marks, int num, int chosen, cons
 {
     ror::g_marks.assign(marks, marks + num);
     ror::g_mark_chosen = chosen;
-    ror::g_mark_line[0] = line;
+    ror::g_mark_line[0] = ror_text(line);
     ror::g_mark_line[1] = more;
     ror::g_marks_end = ror::g_vsyncs + 3;
 }
 
 extern "C" void ror_notice(const char *text)
 {
-    ror::g_notice = text;
+    ror::g_notice = ror_text(text);
     ror::g_notice_end = ror::g_vsyncs + 130;
     ror::log("notice: %s", text);
 }

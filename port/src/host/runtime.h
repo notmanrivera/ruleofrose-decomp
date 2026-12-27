@@ -24,6 +24,8 @@ const unsigned PRESS_LOOK = 0x100000;   // the right stick: this left, then righ
 struct Options {
     std::string elf;            // --elf: the game's SLUS_214.48
     std::string iso;            // --iso: the disc image
+    std::string text;           // --text: the texts' language, or a file with them
+    std::string euro_iso;       // --euro-iso: the European disc, for them
     std::string disc;           // --disc: an extracted copy of the disc
     std::string log_path;       // --log: also write the log here
     long frames = -1;           // --frames: exit after this many vsyncs
@@ -143,6 +145,20 @@ int vfs_read(int fd, void *buf, int size);
 int vfs_write(int fd, const void *buf, int size);
 int vfs_seek(int fd, int offset, int whence);
 int vfs_close(int fd);
+bool vfs_whole(const std::string &ps2_path, std::vector<uint8_t> &out);     // a file of the disc
+void vfs_patch(const std::string &ps2_path, uint32_t at, const std::vector<uint8_t> &bytes);     // what the game reads there
+class VfsDisc {                     // another disc image
+public:
+    VfsDisc();
+    ~VfsDisc();
+    bool open(const std::string &path, std::string &err);
+    bool whole(const std::string &path, std::vector<uint8_t> &out);
+private:
+    void *m_iso;
+};
+
+// language.cpp
+bool language_init(std::string &err);
 
 // Video and input (SDL3).
 bool video_init(std::string &err);

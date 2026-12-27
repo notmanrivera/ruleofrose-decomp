@@ -21,6 +21,9 @@
 #include "mw/i3dbuild.h"
 #ifdef ROR_ENHANCE
 #include "enhance.h"
+#define SHOWN(text) ror_text(text)
+#else
+#define SHOWN(text) text
 #endif
 extern "C" {
 int func_0018BCC0(MnuRpk *, int);
@@ -638,7 +641,7 @@ extern "C" int func_00191938(S2dMes *arg0)
             name = info->m_strings[2];
         }
         if (name != 0) {
-            strcpy(mes->m_text, name);
+            strcpy(mes->m_text, SHOWN(name));
         }
         int win = func_00134730(&mes->m_system->m_scene, 0x200, 0x100, 0, -1);
         mes->m_unk948 = win;

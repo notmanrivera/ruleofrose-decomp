@@ -1287,6 +1287,9 @@ extern "C" int func_0018EB30(MnuRpk *arg0, unsigned char *arg1)
     unsigned int off;
     int var_a3 = 0;
 
+#ifdef ROR_ENHANCE
+    arg1 = (unsigned char *)ror_text((const char *)arg1);
+#endif
     if (*arg1 != 0) {
         do {
             c = *arg1++;
@@ -1313,6 +1316,9 @@ extern "C" void func_0018EBA4(MnuRpk *arg0, unsigned char *arg1, unsigned char *
     int line = 0;
     int len = 0;
 
+#ifdef ROR_ENHANCE
+    arg1 = (unsigned char *)ror_text((const char *)arg1);
+#endif
     if (*arg1 != 0) {
         do {
             c = *arg1;
@@ -1356,6 +1362,9 @@ extern "C" int func_0018EC58(MnuRpk *arg0, const char *theText)
     const unsigned char *arg1 = (const unsigned char *)theText;
     int width = 0;
 
+#ifdef ROR_ENHANCE
+    arg1 = (const unsigned char *)ror_text(theText);
+#endif
     while (*arg1 != 0) {
         unsigned int c = *arg1++;
         c &= 0xFF;
@@ -1386,6 +1395,9 @@ extern "C" void func_0018ED44(MnuRpk *arg0, MnuSprElem *arg1, unsigned char *arg
     int y = (arg1->m_unkBC >> 4) + arg1->m_unk148;
     int x;
     int font = 0;
+#ifdef ROR_ENHANCE
+    text = (char *)ror_text(text);
+#endif
     func_001BEDC0(&arg0->m_canvas[font], arg2, arg3, arg4, 4);
     func_001BFF64(&arg0->m_canvas[font], 0xF);
     x = left;

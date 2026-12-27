@@ -7,6 +7,9 @@
 #include "msg/msgman.h"
 #include "mnu/mnusvld.h"
 #include "bed/bedmemory.h"
+#ifdef ROR_ENHANCE
+#include "enhance.h"
+#endif
 
 extern "C" int func_001A17FC(MnuMcd *, BedPad *);
 extern "C" int func_001A1B54(MnuMcd *, BedPad *);
@@ -88,6 +91,9 @@ extern "C" void func_001A09B8(MnuSub104 *self, const char *text, int flags)
             self->m_cursor[0] = (char)no - '0';
         }
     }
+#ifdef ROR_ENHANCE
+    text = ror_text(text);
+#endif
     for (;;) {
         MnuSub104Menu &menu = *self;
         if (*text == 0) {

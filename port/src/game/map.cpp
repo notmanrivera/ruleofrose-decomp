@@ -54,7 +54,7 @@ static void leadsTo(const DOOR_OBJ *door, char *out)
     const WrdRoom *room = func_0017EA44(&D_00298EE0, id);
     int n = 0;
     if (room != 0 && room->m_strings[2] != 0)
-        for (const char *c = room->m_strings[2]; *c >= ' ' && *c != '@' && *c != '`' && n < 40; c++)
+        for (const char *c = ror_text(room->m_strings[2]); ror_plain(*c) && n < 40; c++)
             out[n++] = *c;
     out[n] = 0;
 }

@@ -20,6 +20,9 @@
 #include "utl/filereader.h"
 #ifdef ROR_ENHANCE
 #include "enhance.h"
+#define SHOWN(text) ror_text(text)
+#else
+#define SHOWN(text) text
 #endif
 extern "C" void func_00192E94(MnuBase *, float, float);
 extern "C" void func_0019381C(MnuBase *);
@@ -244,7 +247,7 @@ extern "C" void func_001949BC(MnuMap *self)
         func_00135418((MagScene *)self->m_scene, self->m_unk144, 0);
         func_00135594((MagScene *)self->m_scene, self->m_unk144);
         func_001351B0((MagScene *)self->m_scene, self->m_unk144, 1);
-        ((MagScene *)self->m_scene)->func_00135234(self->m_unk144, 0, 0, (int)room->m_strings[2], 0);
+        ((MagScene *)self->m_scene)->func_00135234(self->m_unk144, 0, 0, (int)SHOWN(room->m_strings[2]), 0);
     }
     if (self->m_flags & 0x01000000) {
         char *text = (char *)markers;

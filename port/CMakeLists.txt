@@ -94,7 +94,8 @@ list(APPEND ROR_GAME_SOURCES ${CMAKE_CURRENT_SOURCE_DIR}/src/game/linkonce.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/src/game/wide.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/src/game/find.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/src/game/saves.cpp
-    ${CMAKE_CURRENT_SOURCE_DIR}/src/game/keycaps.cpp)
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/game/keycaps.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/game/letters.cpp)
 list(LENGTH ROR_GAME_SOURCES ROR_GAME_COUNT)
 add_library(ror_game OBJECT ${ROR_GAME_SOURCES})
 target_include_directories(ror_game PRIVATE ${ROR_ROOT}/src ${ROR_ROOT}/include ${CMAKE_CURRENT_SOURCE_DIR}/src)
@@ -140,6 +141,7 @@ add_library(ror_runtime OBJECT
     src/host/keep.cpp
     src/host/main.cpp
     src/host/options.cpp
+    src/host/language.cpp
     src/host/sha1.cpp
     src/host/stubs.cpp
     src/host/vfs.cpp

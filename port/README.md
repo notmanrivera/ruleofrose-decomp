@@ -66,6 +66,8 @@ build/port/rorpc --headless --frames 120 --timeout 5   # no data: how far init g
 |---|---|
 | `--elf PATH` | the game's executable (SLUS_214.48, USA). Its sections are copied to the PS2 addresses (the SHA-1 is checked; `--allow-unknown-elf` skips that) |
 | `--iso PATH` / `--disc DIR` | the disc, served as `cdrom0:` (ISO 9660, names matched without case and without `;1`) |
+| `--text LANG` | the texts and the menus' drawn words in `es`, `fr`, `de` or `it`, taken from the European disc (see below), or `--text FILE`: a translation made by hand |
+| `--euro-iso PATH` | the European disc (SLES-54218), needed the first time a language is used |
 | `--frames N` | exit 0 after N vsyncs |
 | `--timeout S` | exit 4 if no vsync comes for S seconds, with where the game thread is |
 | `--headless` | no window (for CI) |
@@ -204,6 +206,24 @@ folder, which the game reads by itself (not with `--headless`).
 | `skip` | 1 | 0 | R3 or V, held, runs scenes, films and waits as fast as the PC can, silent; it stops by itself once she can be moved |
 | `doors` | 1 | 0 | going from one room to the next (a walk, a fade and the loading, some 3 seconds) runs as fast as the PC can: only the loading the first time through a door, all of it from then on; messages and scenes there do not |
 | `dodge` | 1 | 0 | ○ with the weapon ready, or the dodge key, is a quick step the way the stick points (back, if it is let go) that no blow or grab reaches; it costs a little stamina |
+
+## Other languages
+
+The US disc has only English. The European one (SLES-54218) has the same texts
+in five languages, so `--text es --euro-iso RuleOfRoseEU.iso` pairs both discs'
+texts, once, and writes the pairs beside the memory card: `text-es.tsv` (the
+texts) and `text-es.pic` (the menus' pictures with words). After that
+`--text es` is enough. Those files are the game's: do not commit or publish
+them. The voices, the films and the names drawn on the maps stay in English, and so does what
+the European disc has in English too (the months, some letters).
+
+`text-es.tsv` is plain UTF-8: the US text, a tab, what to show instead. For a
+language no disc has, copy it, change the second column and give it with `--text
+FILE`; lines left out stay in English. The codes that begin with `#` (`#n` a
+new line, `#K003` wait for a button) stay where they are. Besides ASCII there
+are: `áéíóúüñ¿¡çãõâêôàèìòùäößîïûëœªº«»`, their capitals and `°`. The port's own words
+(its options, its notices) can be translated in the same file; its Spanish is
+in `src/host/words_es.h`.
 
 ## How it links
 
