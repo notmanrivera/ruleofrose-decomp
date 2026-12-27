@@ -245,11 +245,15 @@ def tones(play, film):
     return out
 
 
+def red(t):
+    return (t[..., 6] > 0.99) & (t[..., 7:9].max(-1) < 0.01)
+
+
 def unmark(t):
     """Pure red is how the artists' program marked the corners whose light it could not
     work out, and some were left in: they take the closest good corner's."""
     flat = t.reshape(-1, t.shape[2])
-    bad = (flat[:, 6] > 0.99) & (flat[:, 7:9].max(1) < 0.01)
+    bad = red(flat)
     good = flat[~bad]
     for i in np.flatnonzero(bad) if len(good) else []:
         near = ((good[:, :3] - flat[i, :3]) ** 2).sum(1) + ((good[:, 3:6] - flat[i, 3:6]) ** 2).sum(1)
@@ -490,11 +494,18 @@ def curved(t, least):
     return np.concatenate(new)
 
 
+FINE = 7500             # a model with more triangles, as most made for the scenes, is not given any
+
+
 def round_off(c, times, least):
     """The model with its soft meshes rounded, but the very small: no other shape,
     picture or bones. How many triangles, before and after."""
     soups = {i: c.soup(len(c.rest), i) for i in c.rests}
     soups = {i: x for i, x in soups.items() if sum(map(len, x.values())) > 100}
+    if sum(len(x) for soup in soups.values() for x in soup.values()) > FINE:
+        times = 0
+        if not any(red(x).any() for soup in soups.values() for x in soup.values()):
+            return 0, 0
     return np.sum([round_mesh(c, i, x, times, least) for i, x in soups.items()], 0) if soups else (0, 0)
 
 
@@ -544,7 +555,7 @@ def rounded(job):
     except (AssertionError, IndexError, ValueError) as e:
         return f"{group}/{who}: left as it is ({type(e).__name__}: {e})"
     if not after:
-        return f"{group}/{who}: nothing soft"
+        return f"{group}/{who}: nothing to do"
     new = replace_member(pack, 0, replace_member(mdl, 1, model.done()))
     os.makedirs(out, exist_ok=True)
     with open(os.path.join(out, f"chara_{group}_{who}.rpk"), "wb") as f:

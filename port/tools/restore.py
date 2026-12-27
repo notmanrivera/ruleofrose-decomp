@@ -13,7 +13,8 @@ pixels is not held: there the original has the dots of its few colours (16 or
 where neighbours differ by little; cloth and carpet
 get a fine grain as strong as what was lost there. Small letters, which the
 enlarger draws wrong, stay nearer the plain enlargement. The mean difference in colours that is left
-(of 255) is printed for each. --more goes on with what is left of a long list. The results are the game's too: do not commit or publish them.
+(of 255) is printed for each, and how far its shapes are from the original's; too far,
+and the plain enlargement is what is written. --more goes on with what is left of a long list. The results are the game's too: do not commit or publish them.
 """
 import argparse
 import glob
@@ -67,6 +68,27 @@ def near(a, n):
     return np.apply_along_axis(np.convolve, 1, p, k, "valid").astype(np.float32)
 
 
+def cut_out(alpha):
+    """Whether what is clear ends at an edge, as a leaf's does, and not little by little,
+    as a shadow or a ray of light."""
+    top = float(alpha.max())
+    p = np.pad(alpha, 1, "edge")
+    step = np.max([np.abs(p[1 + y:p.shape[0] - 1 + y, 1 + x:p.shape[1] - 1 + x] - alpha)
+                   for y, x in ((0, 1), (1, 0), (0, -1), (-1, 0))], 0)
+    between = (alpha > top * 0.1) & (alpha < top * 0.9)
+    return top - alpha.min() > 8 and ((alpha < 8) | (alpha > top - 8)).mean() > 0.85 and \
+        (not between.any() or step[between].mean() > top * 0.33)
+
+
+def moved(old, new, alpha):
+    """How far the shapes are from the original's where they are most (of 255): both
+    are blurred, so that grain does not count, nor does what is clear."""
+    n = max(3, round(min(old.shape[:2]) / 25)) | 1
+    d = (new - old) * (alpha / max(1.0, float(alpha.max())))[..., None]
+    d = np.abs(np.stack([near(near(d[..., k], n), n) for k in range(3)], 2)).mean(2)
+    return float(np.percentile(d, 99.5))
+
+
 def tiles(a):
     """Whether the picture goes on at its other side, across and down."""
     a = a[..., :3].astype(float)
@@ -109,17 +131,21 @@ def finish(f, pad, large, a):
     rgb = rgb + noise[..., None] * resize(lost[..., None], w * N, h * N, Image.BICUBIC)
     for _ in range(3):
         rgb = np.clip(rgb + resize(soft(q[..., :3] - resize(rgb, w, h, Image.BOX), 3), w * N, h * N, Image.BICUBIC), 0, 255)
+    # Out of brushed metal or a blur the enlarger can make things that are not there.
+    far = moved(q[..., :3], resize(rgb, w, h, Image.BOX), q[..., 3])
+    if far > a.moved:
+        rgb = np.clip(plain[..., :3], 0, 255)
     left = np.abs(soft(resize(rgb, w, h, Image.BOX) - q[..., :3], 3)).mean()
     top = float(q[..., 3].max())
     alpha = plain[..., 3:]
-    if top - q[..., 3].min() > 8:                   # a cut-out: its edge as sharp as the picture
-        alpha = np.clip((alpha - top / 2) * 1.6 + top / 2, 0, top) if ((q[..., 3] < 8) | (q[..., 3] > top - 8)).mean() > 0.85 else alpha
+    if cut_out(q[..., 3]):                          # its edge as sharp as the picture
+        alpha = np.clip((alpha - top / 2) * 1.6 + top / 2, 0, top)
     out = np.concatenate([rgb, np.clip(alpha, 0, top)], 2)
     out = out[PAD * N:-PAD * N, PAD * N:-PAD * N]
     part = os.path.join(a.out, os.path.basename(f)) + ".part"
     Image.fromarray((out + 0.5).astype(np.uint8), "RGBA").save(part, "PNG")
     os.replace(part, part[:-5])
-    return f"{os.path.basename(f)} {w - 2 * PAD}x{h - 2 * PAD} -> {out.shape[1]}x{out.shape[0]}  differs {left:.2f}"
+    return f"{os.path.basename(f)} {w - 2 * PAD}x{h - 2 * PAD} -> {out.shape[1]}x{out.shape[0]}  differs {left:.2f}  moved {far:.1f}{' (plain)' * (far > a.moved)}"
 
 
 def flat(f):
@@ -134,6 +160,7 @@ def main():
     ap.add_argument("--keep", type=float, default=0.1, help="how much of the plain enlargement stays, 0 to 1")
     ap.add_argument("--dots", type=float, default=10, help="differences between neighbours up to about this are dots")
     ap.add_argument("--grain", type=float, default=1.0, help="how much of the lost grain comes back")
+    ap.add_argument("--moved", type=float, default=4, help="shapes that change by more than this: the plain enlargement")
     ap.add_argument("--more", action="store_true", help="only what is not in --out yet, and nothing of one colour")
     ap.add_argument("--jobs", type=int, default=6)
     a = ap.parse_args()
