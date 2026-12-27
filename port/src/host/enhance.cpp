@@ -57,7 +57,7 @@ constexpr EnhanceEntry kEnhance[] = {
     {"wide", &RorEnhance::wide, 0, 1, 0, 1, 1, "Wide screen", "sees more to the sides, for a 16:9 screen; films stay as they are"},
     {"bright", &RorEnhance::bright, 1, 1, 1, 2, 0.25f, "Brighter picture", "lifts the dark parts of the picture"},
     {"textures", &RorEnhance::textures, 0, 1, 0, 1, 1, "Restored textures", "remaster: larger ones, from the textures folder"},
-    {"models", &RorEnhance::models, 0, 1, 0, 1, 1, "Rounder furniture", "remaster: from the models folder, at the next room"},
+    {"models", &RorEnhance::models, 0, 1, 0, 1, 1, "Better models", "remaster: furniture at the next room, Jennifer at the next start"},
     {"corners", &RorEnhance::corners, 0, 0.5f, 0, 1, 0.25f, "Shade in corners", "remaster: soft shade where things meet; the graphics card draws it"},
     {"vignette", &RorEnhance::vignette, 0, 0.25f, 0, 1, 0.25f, "Dark edges", "remaster: the scene darker towards the edges of the picture"},
     {"colour", &RorEnhance::colour, 0, 0.5f, 0, 1, 0.25f, "Film colours", "remaster: cool shadows, warm lights, more contrast"},

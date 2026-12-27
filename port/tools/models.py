@@ -27,11 +27,12 @@ from textures import find_file, members
 
 def replace_member(d, index, data):
     """The RTPK pack with other data for a file. The next ones move by multiples of 64."""
-    flags, _, n = struct.unpack_from("<3h", d, 0xA)
-    assert flags & 3 == 3, "a pack without sizes and offsets"
-    sizes = list(struct.unpack_from(f"<{n}i", d, 0x20))
-    offsets = list(struct.unpack_from(f"<{n}i", d, 0x20 + 4 * n))
-    at, end = offsets[index], offsets[index] + sizes[index]
+    flags, head, n = struct.unpack_from("<3h", d, 0xA)
+    assert flags & 2, "a pack without offsets"
+    where = head + (4 * n if flags & 1 else 0)      # the offsets go after the sizes, if any
+    offsets = list(struct.unpack_from(f"<{n}i", d, where))
+    at = offsets[index]
+    end = at + members(d)[index][2]
     after = min([o for o in offsets if o > at], default=None)
     grown = 0
     if after is not None:
@@ -42,11 +43,11 @@ def replace_member(d, index, data):
     else:
         out = d[:at] + data + bytes(-(at + len(data)) % 64)
     out = bytearray(out)
-    sizes[index] = len(data)
     offsets = [o + grown if o > at else o for o in offsets]
     struct.pack_into("<i", out, 4, len(out))
-    struct.pack_into(f"<{n}i", out, 0x20, *sizes)
-    struct.pack_into(f"<{n}i", out, 0x20 + 4 * n, *offsets)
+    if flags & 1:
+        struct.pack_into("<i", out, head + 4 * index, len(data))
+    struct.pack_into(f"<{n}i", out, where, *offsets)
     return bytes(out)
 
 

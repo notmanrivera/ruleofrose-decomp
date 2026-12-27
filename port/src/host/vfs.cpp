@@ -157,24 +157,29 @@ private:
 typedef std::map<uint32_t, std::vector<uint8_t>> Patches;       // by offset
 std::map<std::string, Patches> g_patches;
 
-// Rooms with other models (--improve models): files of the user's that stand
-// after the end of MAPUNIT.BIN, and a header that says so.
+// Rooms and characters with other models (--improve models): files of the user's
+// that stand after the end of the game's, and headers that say so.
 struct Added {
     uint32_t at, size;
     std::string path;
 };
-const char kUnits[] = "DATA/BG/MAPUNIT.BIN";
-std::vector<Added> g_added;
-Patches g_units;                // the header
+struct Extended {
+    bool looked = false;
+    std::vector<Added> files;
+    Patches headers;
+    int64_t end() const { return (int64_t)files.back().at + files.back().size; }
+};
+const char kUnits[] = "DATA/BG/MAPUNIT.BIN", kCharacters[] = "DATA/CH/CHARA.RPK";
+Extended g_units, g_characters;
 
 struct Handle {
-    bool added = false;         // g_added goes on where the file ends
+    const Extended *added = nullptr;    // goes on where the file ends
     const Patches *patches = nullptr;
     FILE *host = nullptr;   // --disc or host0:
     IsoEntry iso{};
     bool is_iso = false;
     int64_t pos = 0;
-    int64_t size() const { return added && !g_added.empty() ? (int64_t)g_added.back().at + g_added.back().size : (int64_t)iso.size; }
+    int64_t size() const { return added ? added->end() : (int64_t)iso.size; }
 };
 
 Iso g_iso;
@@ -281,46 +286,72 @@ static void patch(const Patches &patches, int64_t pos, uint8_t *buf, int64_t n)
     }
 }
 
-// Looks once in g_opt.models for NAME.rpk, NAME being a unit's. The header is an
-// RTPK's with sizes, offsets and names (docs/formats/mapunit.md).
-static void find_units(Handle &h)
+// Looks in g_opt.models for PREFIX + NAME + ".rpk", NAME being a file's of the pack
+// whose header is at `at`: an RTPK's with sizes, offsets and names
+// (docs/formats/mapunit.md). `bytes`: what the game reads of that header.
+static void find_added(const Handle &h, Extended &x, uint32_t at, size_t bytes, const std::string &prefix)
 {
-    static bool looked;
-    if (g_enhance.models != 0.0f && !looked) {
-        looked = true;
-        std::vector<uint8_t> d(0x1800);
-        if (!g_iso.read(h.iso.lba, 0, d.data(), (uint32_t)d.size()) || memcmp(d.data(), "RTPK", 4) != 0)
-            return;
-        const auto u32 = [&](size_t o) -> uint32_t & { return *(uint32_t *)&d[o]; };
-        const size_t n = d[14] | d[15] << 8;
-        size_t name = 0x20 + 8 * n;
-        uint32_t end = (h.iso.size + 0x7FF) / 0x800 * 0x800;
-        for (size_t k = 0; k < n && name < d.size(); k++) {
-            const std::string unit((const char *)&d[name], strnlen((const char *)&d[name], d.size() - name));
-            name += unit.size() + 1;
-            const std::string path = g_opt.models + "/" + unit.substr(0, unit.find('.')) + ".rpk";
-            std::error_code ec;
-            const auto size = fs::file_size(path, ec);
-            if (ec || size < 0x20 || size > 0x1000000)
-                continue;
-            u32(0x20 + 4 * k) = (uint32_t)size;
-            u32(0x20 + 4 * (n + k)) = end;
-            g_added.push_back(Added{end, ((uint32_t)size + 0x7FF) / 0x800 * 0x800, path});
-            end += g_added.back().size;
-        }
-        if (!g_added.empty())
-            g_units[0] = d;
-        log("models: %d rooms in %s", (int)g_added.size(), g_opt.models.c_str());
+    std::vector<uint8_t> d(bytes);
+    if (!g_iso.read(h.iso.lba, at, d.data(), (uint32_t)d.size()) || memcmp(d.data(), "RTPK", 4) != 0)
+        return;
+    const auto u32 = [&](size_t o) -> uint32_t & { return *(uint32_t *)&d[o]; };
+    const size_t n = d[14] | d[15] << 8, before = x.files.size();
+    size_t name = 0x20 + 8 * n;
+    uint32_t end = x.files.empty() ? (h.iso.size + 0x7FF) / 0x800 * 0x800 : (uint32_t)x.end();
+    for (size_t k = 0; k < n && name < d.size(); k++) {
+        const std::string unit((const char *)&d[name], strnlen((const char *)&d[name], d.size() - name));
+        name += unit.size() + 1;
+        const std::string path = g_opt.models + "/" + prefix + unit.substr(0, unit.find('.')) + ".rpk";
+        std::error_code ec;
+        const auto size = fs::file_size(path, ec);
+        if (ec || size < 0x20 || size > 0x1000000)
+            continue;
+        u32(0x20 + 4 * k) = (uint32_t)size;
+        u32(0x20 + 4 * (n + k)) = end - at;
+        x.files.push_back(Added{end, ((uint32_t)size + 0x7FF) / 0x800 * 0x800, path});
+        end += x.files.back().size;
     }
-    // The game keeps the header it read: what it points to stays there.
-    h.added = !g_added.empty();
-    if (h.added && g_enhance.models != 0.0f)
-        h.patches = &g_units;
+    if (x.files.size() != before)
+        x.headers[at] = d;
 }
 
-static bool read_added(int64_t pos, uint8_t *buf, int64_t n)
+// The characters' pack is one of packs: PC, BWN, ACTION...
+static void find_characters(const Handle &h, Extended &x)
 {
-    for (const Added &a : g_added) {
+    std::vector<uint8_t> d(0x800);
+    if (!g_iso.read(h.iso.lba, 0, d.data(), (uint32_t)d.size()) || memcmp(d.data(), "RTPK", 4) != 0)
+        return;
+    const size_t n = d[14] | d[15] << 8;
+    size_t name = 0x20 + 8 * n;
+    for (size_t k = 0; k < n && name < d.size(); k++) {
+        const std::string group((const char *)&d[name], strnlen((const char *)&d[name], d.size() - name));
+        name += group.size() + 1;
+        find_added(h, x, *(uint32_t *)&d[0x20 + 4 * (n + k)], 0x2000, "chara_" + group + "_");
+    }
+}
+
+static void extend(Handle &h, bool rooms)
+{
+    Extended &x = rooms ? g_units : g_characters;
+    if (g_enhance.models != 0.0f && !x.looked) {
+        x.looked = true;
+        if (rooms)
+            find_added(h, x, 0, 0x1800, "");
+        else
+            find_characters(h, x);
+        log("models: %d %s in %s", (int)x.files.size(), rooms ? "rooms" : "characters", g_opt.models.c_str());
+    }
+    // The game keeps the header it read: what it points to stays there.
+    if (x.files.empty())
+        return;
+    h.added = &x;
+    if (g_enhance.models != 0.0f)
+        h.patches = &x.headers;
+}
+
+static bool read_added(const Extended &x, int64_t pos, uint8_t *buf, int64_t n)
+{
+    for (const Added &a : x.files) {
         const int64_t from = std::max<int64_t>(pos, a.at), to = std::min<int64_t>(pos + n, (int64_t)a.at + a.size);
         if (from >= to)
             continue;
@@ -369,8 +400,8 @@ int vfs_open(const char *ps2_path, int flags)
     const auto patches = g_patches.find(rel);
     if (patches != g_patches.end() && device.rfind("HOST", 0) != 0)
         h->patches = &patches->second;
-    if (h->is_iso && rel == kUnits)
-        find_units(*h);
+    if (h->is_iso && (rel == kUnits || rel == kCharacters))
+        extend(*h, rel == kUnits);
     int fd = g_next_fd++;
     g_handles[fd] = std::move(h);
     return fd;
@@ -387,7 +418,7 @@ int vfs_read(int fd, void *buf, int size)
         const int disc = (int)std::min<int64_t>(n, std::max<int64_t>((int64_t)h.iso.size - h.pos, 0));
         if (disc && !(file_seek(g_iso.f, (int64_t)h.iso.lba * 2048 + h.pos) && fread(buf, 1, disc, g_iso.f) == (size_t)disc))
             return -1;
-        if (n > disc && !read_added(h.pos, (uint8_t *)buf, n))
+        if (n > disc && h.added && !read_added(*h.added, h.pos, (uint8_t *)buf, n))
             return -1;
         if (h.patches)
             patch(*h.patches, h.pos, (uint8_t *)buf, n);

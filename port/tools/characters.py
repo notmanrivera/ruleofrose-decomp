@@ -1,0 +1,405 @@
+#!/usr/bin/env python3
+"""A character of the game with its own mesh of the films, for --improve models.
+
+    python port/tools/characters.py --iso RuleOfRose.iso --out models
+
+Jennifer has 3000 triangles while you play and 10000 in the scenes the engine
+plays (`mdpc`). Both are the disc's, on the same skeleton at rest. This puts the
+second mesh and its textures on the first's skeleton, so that its animations, the
+skirt, the weapons and the shadow stay as they are. The bones that only the scenes
+have (fingers, lids, lips) follow the closest one that both have.
+Writes OUT/chara_PC_pc.rpk: it is the game's, do not commit or publish it.
+"""
+import argparse
+import os
+import re
+import struct
+
+import numpy as np
+
+from models import replace_member
+from roommodel import B, Model
+from textures import find_file, members, tim2
+
+# Fingers: the scenes' have three bones each (b_fg_l11...: 0 is the thumb, 2 is two
+# fingers), the game's one for the four, b_fg_l. Its thumb goes with the hand.
+FINGER = re.compile("(b_fg_([lr]))([123])([123])")
+
+
+class Character(Model):
+    def __init__(self, data):
+        super().__init__(data)
+        d, r = self.d, self.node(B)[0]
+        self.info = r
+        at = struct.unpack_from("<5I", d, r + 16)
+        self.textures, n = struct.unpack_from("<2H", d, r + 0x2C)
+        self.texture_names = r + at[2]
+        ids = struct.unpack_from(f"<{n}H", d, r + at[3])
+        names = struct.unpack_from(f"<{n}I", d, r + at[4])
+        self.bones = {i: self.text(r + o) for i, o in zip(ids, names)}
+        local = np.frombuffer(d, "<f4", 16 * n, r + at[0]).reshape(n, 4, 4).astype(np.float64)
+        self.meshes = self.kids(self.kids(B)[2])
+        self.parent, self.holder = {}, {}       # of each bone; mesh number: the bone that carries it
+        for i, o in enumerate(self.kids(self.kids(B)[3])):
+            self.parent[i], = struct.unpack_from("<h", d, self.node(o)[0])
+            for x in self.kids(self.kids(o)[1]):
+                self.holder[struct.unpack_from("<H", d, self.node(x)[0] + 4)[0]] = i
+
+        # From the mesh to each bone at rest. The meshes' axes are not the root's: the
+        # palettes, which have the same matrices, tell the turn.
+        way = []
+        for i in range(n):
+            way.append(local[i] @ way[self.parent[i]] if self.parent[i] >= 0 else local[i])
+        turn = next(rest[0] @ way[bones[0]] for i, m in enumerate(self.meshes) if self.kids(self.kids(m)[0])
+                    for bones, rest in [self.palette(i)])
+        self.rest = np.array([turn @ np.linalg.inv(w) for w in way])
+        for i, m in enumerate(self.meshes):
+            if self.kids(self.kids(m)[0]):
+                bones, rest = self.palette(i)
+                assert np.abs(self.rest[bones] - rest).max() < 0.1, "the palette is of another skeleton"
+
+    def palette(self, mesh):
+        """The bones of a soft mesh, and the matrix from the mesh to each at rest."""
+        soft = self.kids(self.meshes[mesh])[0]
+        p = self.node(soft)[0]
+        rest, _, at, n = struct.unpack_from("<3IH", self.d, p)
+        number = {name: i for i, name in self.bones.items()}
+        bones = [number[self.text(p + o).removeprefix("nodel_")] for o in struct.unpack_from(f"<{n}I", self.d, p + at)]
+        return bones, np.frombuffer(self.d, "<f4", 16 * n, p + rest).reshape(n, 4, 4).astype(np.float64)
+
+    def parts(self):
+        """(mesh, palette or None, the 0x4D node) of all."""
+        for i, mesh in enumerate(self.meshes):
+            soft, hard = self.kids(mesh)
+            for lod in [x for k in self.kids(hard)[1:] for x in self.kids(k)]:
+                for sub in self.kids(self.kids(lod)[0]):
+                    yield i, None, sub
+            if self.kids(soft):
+                bones = self.palette(i)[0]
+                for part in self.kids(self.kids(soft)[0]):
+                    p = self.node(part)[0]
+                    at, n = struct.unpack_from("<IB", self.d, p)
+                    for sub in self.kids(self.kids(part)[0]):
+                        yield i, [bones[k] for k in struct.unpack_from(f"<{n}H", self.d, p + at)], sub
+
+    def material(self, sub):
+        return self.d[self.node(sub)[0] + 12]
+
+    def soup(self, number):
+        """{material: n x 3 x (11 + number)}: every triangle in the mesh's space at
+        rest, with a weight for each of the skeleton's bones."""
+        out = {}
+        for mesh, bones, sub in self.parts():
+            for b in self.kids(self.kids(sub)[0]):
+                k = self.kids(b)
+                pos, nrm = self.array(self.kids(k[4])[0]), self.array(self.kids(k[2])[0])
+                w = np.zeros((len(pos), number))
+                pulls = self.kids(k[5])
+                if pulls:
+                    for x in pulls:
+                        p = self.node(x)[0]
+                        at, bone, n = struct.unpack_from("<IHH", self.d, p)
+                        v = np.frombuffer(self.d, "<u4", 2 * n, p + at).reshape(n, 2)[:-2]
+                        w[v[:, 0] // 16, bones[bone]] += v[:, 1].copy().view("<f4")
+                else:
+                    one = bones[0] if bones else self.holder[mesh]
+                    w[:, one] = 1
+                    to = np.linalg.inv(self.rest[one])
+                    pos = np.concatenate([pos[:, :3] @ to[:3, :3] + to[3, :3], pos[:, 3:]], 1)
+                    nrm = np.concatenate([nrm[:, :3] @ to[:3, :3], nrm[:, 3:]], 1)
+                full = np.concatenate([pos[:, :3], nrm[:, :3], w], 1)
+                for s in self.kids(self.kids(self.kids(k[0])[0])[0]):
+                    p = self.node(s)[0]
+                    at, _, n = struct.unpack_from("<IBB", self.d, p)
+                    v = np.frombuffer(self.d, np.uint8, n * 4, p + at).reshape(n, 4)
+                    c, t = (self.array(self.kids(x)[0]) for x in self.kids(s))
+                    row = np.concatenate([full[v[:, 0], :6], c[:, :3], t[:, :2], full[v[:, 0], 6:]], 1)
+                    for i in range(2, n):
+                        if not v[i, 1]:
+                            out.setdefault(self.material(sub), []).append(
+                                row[[i - 2, i - 1, i] if v[i, 3] else [i - 1, i - 2, i]])
+        return {m: np.array(t) for m, t in out.items()}
+
+    def texture_of(self, material):
+        """Where the material says its texture's name, and the name."""
+        for o in self._walk(self.kids(self.kids(B)[0])[material]):
+            if self.node(o)[1] & 0x7F == 0x26:
+                p = self.node(o)[0]
+                at, = struct.unpack_from("<I", self.d, p + 0x18)
+                return p, self.text(p + at) if at else ""
+
+    def name_textures(self, names):
+        """The model's textures, by material, and its list of them (sorted)."""
+        where = {n: self._add(n.encode() + b"\0", 4) for n in set(names.values())}
+        for m, n in names.items():
+            p, _ = self.texture_of(m)
+            struct.pack_into("<I", self.d, p + 0x18, where[n] - p)
+        order = sorted(where)
+        assert len(order) <= self.textures
+        order += [order[-1]] * (self.textures - len(order))
+        for i, n in enumerate(order):
+            struct.pack_into("<I", self.d, self.texture_names + 4 * i, where[n] - self.info)
+
+    def wear(self, mesh, parts):
+        """Draws a soft mesh with these triangles only; the other meshes, with nothing."""
+        soft = self.kids(self.meshes[mesh])[0]
+        group = self.kids(soft)[0]
+        whole = max(self.kids(group), key=lambda o: self.d[self.node(o)[0] + 4])
+        subs = self.kids(self.kids(whole)[0])
+        self.unnamed = struct.unpack_from("<I", self.d, group + 12)[0]
+        lost = {struct.unpack_from("<I", self.d, o)[0] for o in self._walk(group) if not self.d[o + 7] & 0x80}
+        old = bytes(self.d[subs[0]:subs[0] + 16])
+        data = self.node(subs[0])[0]
+        new = []
+        for m in sorted(parts):
+            raw = bytearray(self.d[data:data + 0x28])
+            raw[12] = m
+            at = self._add(bytes(raw))
+            kids = b"".join(bytes(self.d[k:k + 16]) for k in self.kids(subs[0]))
+            new.append(struct.pack("<4I", at - B, 0x4D << 24 | 3, self._add(kids) - B, struct.unpack("<4I", old)[3]))
+        first = self._add(b"".join(new))
+        for i, m in enumerate(sorted(parts)):
+            self.fill(first + 16 * i, parts[m])
+        inner = self._node(2, 0, [bytes(self.d[first + 16 * i:first + 16 * i + 16]) for i in range(len(new))])
+        part = bytearray(self.d[whole:whole + 16])
+        struct.pack_into("<I", part, 8, self._add(inner) - B)
+        self.d[group:group + 16] = self._node(2, 0, [bytes(part)])
+        # What the parts that are gone owned.
+        kept = {struct.unpack_from("<I", self.d, o)[0] for o in self._walk(B) if not self.d[o + 7] & 0x80}
+        for o in self._walk(B):
+            data, = struct.unpack_from("<I", self.d, o)
+            if data and data in lost - kept and self.d[o + 7] & 0x80:
+                self.d[o + 7] &= 0x7F
+                kept.add(data)
+        # The other meshes keep one triangle without area.
+        for i, _, sub in list(self.parts()):
+            if i != mesh:
+                t = np.zeros((1, 3, 11))
+                t[:, :, 5] = 1
+                t[0, :, 9] = 0, 1, 2
+                t[0, :, 0] = 0, 0.001, 0.002
+                self.fill(sub, t)
+        self._room_for_packets()
+
+
+def colours(c, pictures):
+    """Points all over the model (6 on each triangle), their colour with the light
+    baked in, the area each stands for, and their material."""
+    draw = {n.split(".")[0]: tim2(pictures[o:o + s]).astype(np.float64) for n, o, s in members(pictures)}
+    points, looks, areas, of = [], [], [], []
+    for m, t in c.soup(len(c.rest)).items():
+        x = draw[c.texture_of(m)[1]]
+        share = np.random.default_rng(1).dirichlet([1, 1, 1], (len(t), 6))
+        p = np.einsum("nkc,ncf->nkf", share, t[..., :11]).reshape(-1, 11)
+        h, w = x.shape[:2]
+        q = x[(p[:, 10] % 1 * h).astype(int) % h, (p[:, 9] % 1 * w).astype(int) % w]
+        area = np.linalg.norm(np.cross(t[:, 1, :3] - t[:, 0, :3], t[:, 2, :3] - t[:, 0, :3]), axis=1)
+        points.append(p[:, :3])
+        looks.append((q[:, :3] * p[:, 6:9]).mean(1))
+        areas.append(np.repeat(area, 6) * (q[:, 3] > 64))       # not what is cut out
+        of.append(np.full(len(p), m))
+    return [np.concatenate(x) for x in (points, looks, areas, of)]
+
+
+def tones(play, film):
+    """{material of film: how much lighter play is there}. The two sets of textures
+    are not equally light, and the rooms' light is made for the first."""
+    at, look, area, _ = colours(*play)
+    at, look = at[area > 0].astype(np.float32), look[area > 0]
+    p, mine, area, of = colours(*film)
+    near, far = np.zeros(len(p), int), np.zeros(len(p))
+    for i in range(0, len(p), 500):
+        d = ((p[i:i + 500, None].astype(np.float32) - at) ** 2).sum(2)
+        near[i:i + 500], far[i:i + 500] = d.argmin(1), d.min(1)
+    area = area * (far < 9)
+    out = {}
+    for m in np.unique(of):
+        w = area * (of == m)
+        out[m] = float(np.clip((look[near] * w).sum() / max((mine * w).sum(), 1e-9), 0.6, 1.4)) if w.any() else 1.0
+    return out
+
+
+def unmark(t):
+    """Pure red is how the artists' program marked the corners whose light it could not
+    work out, and some were left in: they take the closest good corner's."""
+    flat = t.reshape(-1, t.shape[2])
+    bad = (flat[:, 6] > 0.99) & (flat[:, 7:9].max(1) < 0.01)
+    good = flat[~bad]
+    for i in np.flatnonzero(bad) if len(good) else []:
+        near = ((good[:, :3] - flat[i, :3]) ** 2).sum(1) + ((good[:, 3:6] - flat[i, 3:6]) ** 2).sum(1)
+        flat[i, 6:9] = good[near.argmin(), 6:9]
+
+
+def turn_at(point, axis, angle):
+    """Turns row vectors around an axis through a point."""
+    x, y, z = axis
+    k = np.array([[0, z, -y], [-z, 0, x], [y, -x, 0]])
+    m = np.eye(4)
+    m[:3, :3] += np.sin(angle) * k + (1 - np.cos(angle)) * k @ k
+    m[3, :3] = point - point @ m[:3, :3]
+    return m
+
+
+def curl(play, film, side, soup, base):
+    """{bone of film's hand: how it moves} to close it as the game's, which is half
+    closed at rest: how the hand turns (a little) and the three joints of each finger
+    that leave the two closest. base: how the forearm's end moves."""
+    mine, other = ({n: i for i, n in c.bones.items()} for c in (play, film))
+    fingers = {(int(n[-2]), int(n[-1])): i for n, i in other.items() if n.startswith("b_fg_" + side)}
+    hand = other[f"Bip01 {side.upper()} Hand"]
+    point = {k: np.linalg.inv(film.rest[i])[3, :3] for k, i in fingers.items()}
+    wrist = np.linalg.inv(film.rest[hand])[3, :3]
+    axis = point[3, 1] - point[1, 1]
+    axis /= np.linalg.norm(axis)
+    thumb = np.cross(point[0, 3] - point[0, 1], axis)
+    thumb /= np.linalg.norm(thumb)
+
+    def pose(x):
+        """x: the hand's three turns, two for the thumb, three for each finger."""
+        whole = np.eye(4)
+        for a, u in zip(x, np.eye(3)):
+            whole = whole @ turn_at(wrist, u, a)
+        out = {hand: whole}
+        m = turn_at(point[0, 1], axis, x[3]) @ turn_at(point[0, 1], thumb, x[4]) @ whole
+        for j in (1, 2, 3):
+            out[fingers[0, j]] = m
+        for f in (1, 2, 3):
+            m = whole
+            for j in (1, 2, 3):
+                m = turn_at(point[f, j], axis, x[2 + 3 * f + j - 1]) @ m
+                out[fingers[f, j]] = m
+        return out
+    all_of = np.array([hand, *fingers.values()])
+    t = np.concatenate([x.reshape(-1, x.shape[2]) for x in soup.values()])
+    t = np.unique(t[(t[:, 11 + all_of].sum(1) > 0.99)][:, [0, 1, 2, *(11 + all_of)]].round(4), axis=0)
+    game = 11 + np.array([mine["b_fg_" + side], mine[f"Bip01 {side.upper()} Hand"]])
+    want = np.concatenate([x[(x[:, :, game].sum(2) > 0.99).all(1)] for x in play.soup(len(play.rest)).values()])
+    share = np.random.default_rng(1).dirichlet([1, 1, 1], (len(want), 5))
+    want = np.einsum("nkc,ncf->nkf", share, want[..., :3]).reshape(-1, 3)
+    back = np.linalg.inv(base)
+    want = want @ back[:3, :3] + back[3, :3]
+    rest = np.concatenate([t[:, :3], np.ones((len(t), 1))], 1)
+
+    def put(x):
+        moved = pose(x)
+        return np.einsum("nb,nc,bcd->nd", t[:, 3:], rest, np.array([moved[i] for i in all_of]))[:, :3]
+
+    def pairs(p):
+        d = (p ** 2).sum(1)[:, None] + (want ** 2).sum(1) - 2 * p @ want.T
+        return d.argmin(1), d.argmin(0), np.sqrt(np.maximum(d.min(1), 0)).mean() + np.sqrt(np.maximum(d.min(0), 0)).mean()
+    start = pairs(put(np.zeros(14)))[2]
+    # Closest points and least squares, from several degrees of closed.
+    stiff = np.sqrt(len(t)) * np.array([2] * 3 + [1.5] * 2 + [0.5] * 9)
+    best = None
+    for closed in np.radians((-60, -40, -20, 20, 40, 60)):
+        x = np.array([0] * 5 + [closed] * 9, float)
+        for _ in range(25):
+            p = put(x)
+            i, j, _ = pairs(p)
+            miss = np.concatenate([(want[i] - p).ravel(), (want - p[j]).ravel()])
+            slope = np.array([(put(x + 1e-4 * u) - p) / 1e-4 for u in np.eye(14)])
+            slope = np.concatenate([slope.reshape(14, -1), slope[:, j].reshape(14, -1)], 1)
+            pull = np.array([0] * 5 + [x[5:].mean()] * 9) - x
+            step = np.linalg.solve(slope @ slope.T + np.diag(stiff ** 2), slope @ miss + stiff ** 2 * pull)
+            x = x + np.clip(step, -0.3, 0.3)
+        far = pairs(put(x))[2]
+        if best is None or far < best[0]:
+            best = far, x
+    print(f"hand {side}: {start:.2f} -> {best[0]:.2f} away; turns", np.degrees(best[1]).round().astype(int).tolist())
+    return {i: m @ base for i, m in pose(best[1]).items()}
+
+
+def transplant(play, film, tone):
+    """The model `play` with the mesh of `film`."""
+    mine = {n: i for i, n in play.bones.items()}
+    soft = next(i for i, m in enumerate(play.meshes) if play.kids(play.kids(m)[0]))
+    palette, _ = play.palette(soft)
+    follows, moves = {}, {}
+    for i, n in film.bones.items():
+        a = i
+        while a >= 0 and mine.get(film.bones[a]) not in palette:
+            a = film.parent[a]
+        if a < 0:
+            continue                    # the root's: no mesh follows them
+        finger = FINGER.fullmatch(n)
+        follows[i] = palette.index(mine[finger[1] if finger else film.bones[a]])
+        # A bone whose axes are others in the two (the chin's) moves with the one above.
+        while True:
+            moves[i] = film.rest[a] @ np.linalg.inv(play.rest[mine[film.bones[a]]])
+            if np.trace(moves[i][:3, :3]) > 2:
+                break
+            a = film.parent[a]
+    soup = film.soup(len(film.rest))
+    for side in "lr":
+        hand = next(i for i, n in film.bones.items() if n == f"Bip01 {side.upper()} Hand")
+        moves.update(curl(play, film, side, soup, moves[hand]))
+    parts = {}
+    for m, t in soup.items():
+        unmark(t)
+        flat = t.reshape(-1, t.shape[2])
+        out = np.zeros((len(flat), 11 + len(palette)))
+        out[:, 6:11] = flat[:, 6:11]
+        out[:, 6:9] = np.minimum(out[:, 6:9] * tone[m], 1)
+        for i in np.flatnonzero(flat[:, 11:].any(0)):
+            w = flat[:, 11 + i, None]
+            out[:, :3] += w * (flat[:, :3] @ moves[i][:3, :3] + moves[i][3, :3])
+            out[:, 3:6] += w * (flat[:, 3:6] @ moves[i][:3, :3])
+            out[:, 11 + follows[i]] += w[:, 0]
+        out[:, 3:6] /= np.maximum(np.linalg.norm(out[:, 3:6], axis=1, keepdims=True), 1e-9)
+        out[:, 11:] /= out[:, 11:].sum(1, keepdims=True)
+        parts[m] = out.reshape(len(t), 3, -1)
+    # What touches at rest stays together: the same point and weights on both sides.
+    where = np.concatenate([soup[m][..., :3].reshape(-1, 3) for m in parts])
+    _, group = np.unique((where / 0.02).round(), axis=0, return_inverse=True)
+    group = group.reshape(-1)
+    every = np.concatenate([x.reshape(-1, x.shape[2]) for x in parts.values()])
+    keep = [0, 1, 2, *range(11, every.shape[1])]
+    mean = np.zeros((group.max() + 1, len(keep)))
+    np.add.at(mean, group, every[:, keep])
+    every[:, keep] = (mean / np.bincount(group)[:, None])[group]
+    first = 0
+    for m, x in parts.items():
+        parts[m] = every[first:first + 3 * len(x)].reshape(x.shape)
+        first += 3 * len(x)
+    play.wear(soft, parts)
+    play.name_textures({m: film.texture_of(m)[1] for m in range(len(film.materials()))})
+
+
+def character(f, base, kind, who):
+    f.seek(base)
+    _, o, _ = next(m for m in members(f.read(0x800)) if m[0] == kind)
+    f.seek(base + o)
+    _, at, size = next(m for m in members(f.read(0x2000)) if m[0] == who)
+    f.seek(base + o + at)
+    return f.read(size)
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--iso", required=True)
+    ap.add_argument("--out", default="models")
+    a = ap.parse_args()
+    with open(a.iso, "rb") as f:
+        base, _ = find_file(f, "DATA/CH/CHARA.RPK")
+        pc, md = character(f, base, "PC", "pc"), character(f, base, "ACTION", "mdpc")
+
+    def model(pack):
+        _, o, s = members(pack)[0]
+        mdl = pack[o:o + s]
+        return mdl, [mdl[o:o + s] for _, o, s in members(mdl)]
+    mdl, files = model(pc)
+    _, film = model(md)
+    play, other = Character(files[1]), Character(film[1])
+    tone = tones((play, files[0]), (other, film[0]))
+    print("tone:", ", ".join(f"{other.texture_of(m)[1]} {x:.2f}" for m, x in sorted(tone.items())))
+    transplant(play, other, tone)
+    mdl = replace_member(replace_member(mdl, 1, play.done()), 0, film[0])
+    out = replace_member(pc, 0, mdl)
+    os.makedirs(a.out, exist_ok=True)
+    with open(os.path.join(a.out, "chara_PC_pc.rpk"), "wb") as f:
+        f.write(out)
+    print(f"chara_PC_pc.rpk: {len(pc)} -> {len(out)} bytes")
+
+
+if __name__ == "__main__":
+    main()

@@ -6,6 +6,11 @@ A tree of 16-byte nodes: data, type << 24 | count, children, name; offsets from
 batches (0x56) that fit in VU1: up to 80 positions and normals, and strips (0x47)
 of up to 20 corners. A corner is a vertex number, two flags (0x80: draws no
 triangle; 0x80: turns the other way), a colour (the room's baked light) and u, v.
+
+A character's meshes can be soft (0x46): each part (0x4C) has a palette of the
+mesh's bones, and each batch, for every bone, a list (0x31) of vertices (their
+number x 16) and weights that ends with two empty entries. The points are in the
+mesh's space at rest; in a part with one bone, in that bone's.
 """
 import struct
 
@@ -125,6 +130,11 @@ class Model:
         at = self._add(struct.pack("<IHHI", 16, len(body) // 16, n, 1) + bytes(4) + body)
         return self._node(0x33, at, [self._node(2)])
 
+    def _plain(self, v, w):
+        """The same without VIF codes, x y z w: the game itself moves the points of a soft mesh."""
+        body = np.concatenate([v, np.full((len(v), 1), w)], 1).astype("<f4").tobytes()
+        return self._node(0x33, self._add(struct.pack("<IHHI", 16, len(v), len(v), 0) + bytes(4) + body), [self._node(2)])
+
     def _box(self, p):
         """The 0x37 node's box around the points: three half sides and the middle."""
         lo, hi = p.min(0), p.max(0)
@@ -135,7 +145,10 @@ class Model:
 
     def replace(self, material, t):
         """Draws the triangles t (see triangles()) with a material, in place of its own."""
-        sub = self.submesh(material)
+        self.fill(self.submesh(material), t)
+
+    def fill(self, sub, t):
+        """The same for any 0x4D node. Columns 11... of t: the weight of each bone."""
         group, _, box = self.kids(sub)
         old = self.kids(self.kids(group)[0])[0]
         self.unnamed = struct.unpack_from("<I", self.d, group + 12)[0]
@@ -150,12 +163,20 @@ class Model:
                 at = self._add(struct.pack("<IBB", 16, (n + 3) // 4, n) + bytes(10) + raw.tobytes() + bytes(-4 * n % 16))
                 strips.append(self._node(0x47, at, [self._node(3, 0, [self._vectors(c[:, :3], 0x80808080)]),
                                                     self._node(3, 0, [self._vectors(c[:, 3:5], 0x60606060)])]))
+            pulls = []
+            for bone in np.flatnonzero((vertices[:, 6:] > 0).any(0)):
+                v = np.flatnonzero(vertices[:, 6 + bone] > 0)
+                raw = np.zeros((len(v) + 2, 2), "<u4")
+                raw[:-2, 0], raw[:-2, 1] = v * 16, vertices[v, 6 + bone].astype("<f4").view("<u4")
+                pulls.append(self._node(0x31, self._add(struct.pack("<IHH", 8, bone, len(raw)) + raw.tobytes())))
+            arrays = [self._plain(vertices[:, 3:6], 0), self._plain(vertices[:, :3], 1)] if pulls else \
+                [self._vectors(vertices[:, 3:6], 0x40404040), self._vectors(vertices[:, :3], 0x80808080)]
             head = self._add(struct.pack("<IIBB", 12, 0, 1, len(vertices)) + bytes(6))
             kind = struct.pack("<4I", share, 0xB0 << 24 | 1, self._add(self._node(2, 0, strips)) - B, self.unnamed)
             nodes.append(self._node(0x56, head, [
                 self._node(2, 0, [kind]), self._node(3),
-                self._node(3, 0, [self._vectors(vertices[:, 3:6], 0x40404040)]), self._box(vertices[:, :3]),
-                self._node(3, 0, [self._vectors(vertices[:, :3], 0x80808080)]), self._node(2)]))
+                self._node(3, 0, [arrays[0]]), self._box(vertices[:, :3]),
+                self._node(3, 0, [arrays[1]]), self._node(2, 0, pulls)]))
         lost = {struct.unpack_from("<I", self.d, o)[0] for o in [*self._walk(group), box] if not self.d[o + 7] & 0x80}
         new = self._node(2, 0, nodes), self._box(t[..., :3].reshape(-1, 3))
         self.d[group:group + 16], self.d[box:box + 16] = new
@@ -175,11 +196,8 @@ class Model:
 
     def _room_for_packets(self):
         """The space where the game writes the DMA packet that draws it all."""
-        batches = strips = 0
-        for i in range(len(self.materials())):
-            for b in self.kids(self.kids(self.submesh(i))[0]):
-                batches += 1
-                strips += len(self.kids(self.kids(self.kids(self.kids(b)[0])[0])[0]))
+        kinds = [self.node(o)[1] & 0x7F for o in self._walk(self.kids(B)[2])]
+        batches, strips = kinds.count(0x56), kinds.count(0x47)
         need = 4 * batches + 8 * strips
         p = self.node(self.kids(B)[6])[0]
         _, have = struct.unpack_from("<2I", self.d, p)
@@ -191,15 +209,17 @@ class Model:
         return bytes(self.d) + bytes(-len(self.d) % 16)
 
 
-def pack(t, most=80, longest=20):
-    """Batches and strips for n x 3 x 11 triangles: (vertex numbers of each strip,
-    (draws, turns), vertices, corners' colour and uv)."""
-    flat = np.round(t.reshape(-1, 11).astype(np.float64), 5)
+def pack(t, most=80, longest=20, bones=16):
+    """Batches and strips for n x 3 x (11 + bones) triangles: (vertex numbers of each
+    strip, (draws, turns), vertices and their weights, corners' colour and uv)."""
+    flat = np.round(t.reshape(-1, t.shape[2]).astype(np.float64), 5)
     _, first, corner = np.unique(flat, axis=0, return_index=True, return_inverse=True)
     corner = corner.reshape(-1, 3)
-    full = t.reshape(-1, 11)[first]
-    _, vfirst, vertex = np.unique(np.round(full[:, :6].astype(np.float64), 4), axis=0, return_index=True, return_inverse=True)
+    full = t.reshape(-1, t.shape[2])[first]
+    points = np.concatenate([full[:, :6], full[:, 11:]], 1)
+    _, vfirst, vertex = np.unique(np.round(points.astype(np.float64), 4), axis=0, return_index=True, return_inverse=True)
     vertex = vertex.reshape(-1)
+    pulled = [frozenset(np.flatnonzero(x > 0).tolist()) for x in full[:, 11:]]
     corner = corner[[len(set(c)) == 3 for c in corner.tolist()]].tolist()
     edges = {}
     for i, c in enumerate(corner):
@@ -243,7 +263,7 @@ def pack(t, most=80, longest=20):
     while left:
         while order[start] not in left:
             start += 1
-        have, pool, border = set(), set(), [order[start]]
+        have, pool, border, held = set(), set(), [order[start]], frozenset()
         while True:                                         # grows a patch of up to `most` vertices
             pick, cost = None, 4
             for i in dict.fromkeys(border):
@@ -258,8 +278,10 @@ def pack(t, most=80, longest=20):
                 if pick is None:
                     break
                 cost = len({int(vertex[v]) for v in corner[pick]} - have)
-            if len(have) + cost > most:
+            more = held.union(*(pulled[v] for v in corner[pick]))
+            if len(have) + cost > most or len(more) > bones:
                 break
+            held = more
             pool.add(pick)
             have |= {int(vertex[v]) for v in corner[pick]}
             border = [i for i in border if i in left and i not in pool]
@@ -282,5 +304,5 @@ def pack(t, most=80, longest=20):
                 home.append((v, k >= 2, turns if k % 2 == 0 else not turns))
         yield ([[numbers[int(vertex[v])] for v, _, _ in s] for s in strips],
                ([[d for _, d, _ in s] for s in strips], [[w for _, _, w in s] for s in strips]),
-               full[vfirst[sorted(have)]][:, :6],
-               [full[[v for v, _, _ in s]][:, 6:] for s in strips])
+               points[vfirst[sorted(have)]],
+               [full[[v for v, _, _ in s]][:, 6:11] for s in strips])

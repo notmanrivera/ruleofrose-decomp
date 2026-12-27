@@ -224,6 +224,7 @@ folder, which the game reads by itself (not with `--headless`).
 | `wide` | 1 | 0 | the scene seen 4/3 as wide, for a 16:9 screen; menus and texts keep their shape, films stay at 4:3 |
 | `bright` | 1 | 1 | the picture brighter, up to 2, the dark parts most |
 | `textures` | 1 | 0 | larger textures in place of the game's, from the folder `textures` beside the saves, or `--textures DIR` (see "Restored textures") |
+| `models` | 1 | 0 | better models in place of the game's, from the folder `models` beside the saves, or `--models DIR` (see "Better models") |
 | `corners` | 0.5 | 0 | the remaster's look: soft shade where things meet, 0 to 1. Drawn by the graphics card, like the next two; menus, texts and films stay as they are, and `all` leaves the three alone |
 | `vignette` | 0.25 | 0 | ... the scene darker towards the edges of the picture, 0 to 1 |
 | `colour` | 0.5 | 0 | ... cool shadows, warm lights and more contrast, 0 to 1 |
@@ -272,6 +273,25 @@ where NAME is a number made from the original's pixels: `--dump-textures DIR`
 writes what the game draws with those names, so one painted by hand works too.
 Alpha is the PS2's (128 is solid). They are read in the background; until then
 the original shows. They come from the game: do not commit or publish them.
+
+## Better models
+
+`--improve models` reads whole rooms and characters that you make from your own
+disc (Python 3 with numpy and Pillow; [Blender](https://www.blender.org) 4.0 for
+the rooms):
+
+```sh
+python port/tools/characters.py --iso RuleOfRose.iso --out models
+python port/tools/models.py --iso RuleOfRose.iso --room au_vipwa --list
+python port/tools/models.py --iso RuleOfRose.iso --room au_vipwa --out models \
+    --blender blender --round au_vipwa_isu
+```
+
+The first gives Jennifer, while you play, the mesh the disc has for the scenes
+(10000 triangles, not 3000), on her own skeleton, so she moves as before; its hands are
+closed as hers and its colours brought to hers. Only her everyday clothes; it
+holds from the next start on. The other two list a room's meshes and round the
+ones named. The files are the game's: do not commit or publish them.
 
 ## Other languages
 
