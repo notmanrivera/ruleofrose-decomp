@@ -20,10 +20,11 @@ namespace ror {
 
 namespace {
 enum { DIFFICULTY, FIRST_ENTRY };       // rows: that one, the improvements, then these
-enum { ROW_PHOTO, ROW_SAVE, ROW_LOAD, ROW_KEYS, ROW_PROMPTS, ROW_ALL, ROW_CLOSE, LAST_ROWS };
+enum { ROW_FILM, ROW_RECORD, ROW_PHOTO, ROW_SAVE, ROW_LOAD, ROW_KEYS, ROW_PROMPTS, ROW_ALL, ROW_CLOSE, LAST_ROWS };
 const char *const kLevels[] = {"story", "original", "nightmare"};
 const char *const kKeys[] = {"modern", "classic"};
 const char *const kPrompts[] = {"auto", "keys", "pad"};
+const char *const kDresses[] = {"doll", "gothic", "tennis", "nurse", "octopus"}, *const kCoats[] = {"crab", "stuffed", "chair", "gothic"};
 enum { VISIBLE = 14, CHALK_VISIBLE = 11 };
 
 bool g_open, g_changed;
@@ -48,7 +49,7 @@ int level()
     return -1;
 }
 
-struct Row { const char *label; char value[24]; const char *text; bool on; };
+struct Row { const char *label; char value[40]; const char *text; bool on; };
 
 Row describe(int row)
 {
@@ -66,10 +67,14 @@ Row describe(int row)
         r.label = e.label;
         r.text = e.text;
         r.on = v != e.off;
-        if (!r.on)
+        if (!r.on && e.off != 1)
             value = "off";
         else if (e.step == 0)
             value = "on";
+        else if (e.value == &RorEnhance::dress)
+            value = kDresses[SDL_clamp((int)v, 1, 5) - 1];
+        else if (e.value == &RorEnhance::coat)
+            value = kCoats[SDL_clamp((int)v, 1, 4) - 1];
         else
             snprintf(r.value, sizeof r.value, e.off == 1 ? "x%g" : "%g", v);
     } else {
@@ -82,6 +87,21 @@ Row describe(int row)
                 : to_save ? "Saves where she stands." : "What came after it is lost.";
             break;
         }
+        case ROW_FILM: {
+            const char *film = film_choose(0);
+            r.label = "Films";
+            value = film ? film : "none yet";
+            r.text = "Those seen so far. Confirm shows it again; the inventory's button ends it.";
+            break;
+        }
+        case ROW_RECORD:
+            r.label = "Record";
+            if (g_record < 0)
+                value = record_next(-1, 1) < 0 ? "none yet" : "off";
+            else
+                snprintf(r.value, sizeof r.value, "%d", g_record + 1);
+            r.text = "The music heard so far, in place of the room's.";
+            break;
         case ROW_PHOTO:
             r.label = "Take a photo";
             r.text = g_enhance.photo == 0 ? "Turn Photo mode on first." : "The game stands still and the camera is free.";
@@ -133,6 +153,15 @@ void change(int row, int by, bool confirm)
             v = SDL_clamp(roundf((v + by * e.step) * 100) / 100, e.min, e.max);
     } else {
         switch (row - FIRST_ENTRY - g_count) {
+        case ROW_FILM:
+            if (!confirm)
+                film_choose(by);
+            else if (film_ask())
+                options_close();
+            return;
+        case ROW_RECORD:
+            g_record = record_next(g_record, by < 0 ? -1 : 1);
+            return;
         case ROW_PHOTO:
             if (confirm && g_enhance.photo != 0) {
                 input_still();

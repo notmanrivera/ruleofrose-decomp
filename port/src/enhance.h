@@ -42,6 +42,7 @@ struct RorEnhance {
     float quicksave;    // 1: a key saves anywhere, another goes back there
     float autosave;     // 1: each room and each step of the story is saved
     float retry;        // 1: after her death she goes on from the newest of those
+    float dress, coat;  // hers and Brown's, 0 = the story's
     float photo;        // 1: a key stops the game and frees the camera
     float dodge;        // 1: a quick step no blow or grab reaches
 };
@@ -119,6 +120,14 @@ void ror_enhance_view(float *minX, float *maxX, float minY, float maxY);
 int ror_wide_x(int x);                          // of the screen, in GS units: flat things keep their shape
 int ror_wide_box(int x, int left, int right);   // the same for a box, unless it covers the screen
 
+// port/src/game/film.cpp
+int ror_enhance_film();                         // the main loop: true: a film is shown again, nothing else goes on
+int ror_enhance_film_frame(MagScene *scene);    // true: this frame of the scene is its
+
+// port/src/game/dress.cpp
+class GamMan;
+void ror_enhance_dress(GamMan *self);           // a room is about to be built
+
 // port/src/game/photo.cpp
 int ror_enhance_photo();                        // the main loop: true: the game stands still, only pictures are made
 int ror_enhance_photo_frame(MagScene *scene);   // true: this frame of the scene is its
@@ -140,6 +149,10 @@ int ror_ticks(void);                            // the game's frames so far, 30 
 void ror_caption(const char *text, int side);   // for a moment; -1: at the left, 0: in the middle, 1: at the right
 void ror_map_goal(const char *line);             // for this frame: high on the map
 void ror_map_marks(const struct RorMapMark *marks, int num, int chosen, const char *line, const char *more);   // for this frame; `chosen`, or -1: the one the two lines are about
+
+// port/src/host/gallery.cpp
+const char *ror_film_asked();                   // a file of movie/, once, or 0
+void ror_film_running(int on);                  // each frame of it: only its sound is heard
 
 // port/src/host/input.cpp
 enum { ROR_SCREEN_MENU, ROR_SCREEN_MAP, ROR_SCREEN_LIST, ROR_SCREEN_PLAY, ROR_SCREEN_PHOTO, ROR_SCREENS };

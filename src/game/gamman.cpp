@@ -1303,6 +1303,9 @@ extern "C" void func_001C47C4(GamMan *self)
     self->m_dogPos[1] = -100000.0f;
     self->m_dogPos[2] = -100000.0f;
     self->m_dogPos[3] = 0.0f;
+#ifdef ROR_ENHANCE
+    ror_enhance_dress(self);
+#endif
     if (self->chkSysFlg2(0x10000000)) {
         func_001CD954(self);
     }

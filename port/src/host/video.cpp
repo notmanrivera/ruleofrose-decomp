@@ -500,6 +500,12 @@ void video_frame(const char *who)
     g_buttons = input_read(g_sticks);
     if (item_now(PRESS_PHOTO))
         input_still();
+    if (item_now(PRESS_FILM))
+        film_ask();
+    if (item_now(PRESS_RECORD))
+        g_record = record_next(g_record, 1);
+    if (item_now(PRESS_SAVE) || item_now(PRESS_LOAD))
+        input_save(item_now(PRESS_SAVE) ? ROR_ASK_SAVE : ROR_ASK_LOAD);
     // The game swaps its buffers every other vsync: the second has the
     // picture between this one and the next.
     static unsigned swaps;

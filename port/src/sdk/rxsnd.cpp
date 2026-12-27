@@ -78,12 +78,12 @@ void decode(Stream &s, int channel, const uint8_t *block)
     s.pcm[channel].insert(s.pcm[channel].end(), out, out + 28);
 }
 
-void mix_stream(Stream &s, float *out, int n)
+void mix_stream(Stream &s, float *out, int n, bool heard = true)
 {
     if (!s.open || s.paused)
         return;
     const double step = s.step * s.pitch;
-    const float loud = s.loud ? *s.loud : 1.0f;
+    const float loud = !heard ? 0.0f : s.loud ? *s.loud : 1.0f;
     const float volume[2] = {s.left_volume * g_master[0] * g_system_volume[0] / 2097152.0f * loud,
                              s.right_volume * g_master[1] * g_system_volume[1] / 2097152.0f * loud};
     const int count = (int)s.pcm[0].size();
@@ -105,6 +105,45 @@ void mix_stream(Stream &s, float *out, int n)
     }
 }
 
+// The record chosen in the options screen, read from the disc as it is played
+// and from the start again at its end: 48 kHz, blocks for left and right.
+void record_work(float *mix, int n)
+{
+    static Stream s;
+    static int fd = -1, playing = -1;
+    if (g_record != playing) {
+        if (fd >= 0)
+            vfs_close(fd);
+        s = Stream();
+        fd = -1;
+        playing = g_record;
+        if (playing >= 0) {
+            char path[40];
+            snprintf(path, sizeof path, "data/snd/xws/s%06d.str", 100000 + playing);
+            fd = vfs_open(path, 1);
+        }
+        s.open = fd >= 0;
+        s.mode = 2;
+        s.step = 48000.0 / kRate;
+        s.pitch = 1;
+        s.left_volume = s.right_volume = 0x60;
+        s.loud = &g_enhance.music;
+    }
+    if (!s.open)
+        return;
+    if (s.samples_left() < 4096) {
+        uint8_t block[0x2000];
+        const int got = vfs_read(fd, block, sizeof block);
+        for (int i = 0; i + 32 <= got; i += 32) {
+            decode(s, 0, block + i);
+            decode(s, 1, block + i + 16);
+        }
+        if (got < (int)sizeof block)
+            vfs_seek(fd, 0, 0);
+    }
+    mix_stream(s, mix, n);
+}
+
 void wav_header()
 {
     struct {
@@ -120,6 +159,7 @@ void wav_header()
 }  // namespace
 
 int ror::g_system_volume[2] = {0x80, 0x80};
+int ror::g_record = -1;
 
 void ror::adpcm_block(const uint8_t *block, int old[2], int16_t out[28])
 {
@@ -161,12 +201,14 @@ void ror::sound_work()
     const int n = (int)g_owed;
     g_owed -= n;
     memset(mix, 0, sizeof(mix));
-    const bool still = input_photo();       // every sound waits where it is
-    if (!still) {
-        for (Stream &s : g_adpcm)
-            mix_stream(s, mix, n);
+    const bool film = film_running(), still = film || input_photo();       // the game's sounds wait where they are
+    for (Stream &s : g_adpcm)
+        if (!still || (film && !s.loud))
+            mix_stream(s, mix, n, g_record < 0 || s.loud != &g_enhance.music);
+    if (!film)
+        record_work(mix, n);
+    if (!still)
         effects_mix(mix, n);
-    }
     for (int i = 0; i < n * 2; i++)
         out[i] = (int16_t)(mix[i] < -32768 ? -32768 : mix[i] > 32767 ? 32767 : mix[i]);
     // A game that ran ahead of the sound card drops samples, not latency.
