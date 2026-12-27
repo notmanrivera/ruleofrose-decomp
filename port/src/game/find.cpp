@@ -43,13 +43,13 @@ static float flat(const DogVector &a, const DogVector &b)
 
 static void say(const char *what, const WrdRoom *room)
 {
-    char line[80], name[40];
+    char line[120], name[40];
     int n = 0;
     if (room != 0 && room->m_strings[2] != 0)
-        for (const char *c = room->m_strings[2]; *c >= ' ' && *c != '@' && *c != '`' && n < 39; c++)
+        for (const char *c = ror_text(room->m_strings[2]); ror_plain(*c) && n < 39; c++)
             name[n++] = *c;
     name[n] = 0;
-    sprintf(line, what, name);
+    sprintf(line, ror_text(what), name);
     ror_notice(line);
 }
 

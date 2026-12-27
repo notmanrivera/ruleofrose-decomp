@@ -151,7 +151,11 @@ private:
     }
 };
 
+typedef std::map<uint32_t, std::vector<uint8_t>> Patches;       // by offset
+std::map<std::string, Patches> g_patches;
+
 struct Handle {
+    const Patches *patches = nullptr;
     FILE *host = nullptr;   // --disc or host0:
     IsoEntry iso{};
     bool is_iso = false;
@@ -211,6 +215,56 @@ bool vfs_init(std::string &err)
     return true;
 }
 
+static bool whole(Iso &iso, const std::string &path, std::vector<uint8_t> &out)
+{
+    IsoEntry e;
+    if (!iso.find(upper(path), e) || e.dir)
+        return false;
+    out.resize(e.size);
+    return iso.read(e.lba, 0, out.data(), e.size);
+}
+VfsDisc::VfsDisc() : m_iso(new Iso) {}
+VfsDisc::~VfsDisc()
+{
+    if (((Iso *)m_iso)->f)
+        fclose(((Iso *)m_iso)->f);
+    delete (Iso *)m_iso;
+}
+bool VfsDisc::open(const std::string &path, std::string &err) { return ((Iso *)m_iso)->open(path, err); }
+bool VfsDisc::whole(const std::string &path, std::vector<uint8_t> &out) { return ror::whole(*(Iso *)m_iso, path, out); }
+
+bool vfs_whole(const std::string &ps2_path, std::vector<uint8_t> &out)
+{
+    std::string device;
+    const std::string rel = normalize(ps2_path.c_str(), &device);
+    if (g_have_iso)
+        return whole(g_iso, rel, out);
+    fs::path p;
+    if (g_opt.disc.empty() || !find_ci(g_opt.disc, rel, p))
+        return false;
+    FILE *f = fopen(p.string().c_str(), "rb");
+    if (!f)
+        return false;
+    out.resize((size_t)fs::file_size(p));
+    const bool ok = fread(out.data(), 1, out.size(), f) == out.size();
+    fclose(f);
+    return ok;
+}
+
+void vfs_patch(const std::string &ps2_path, uint32_t at, const std::vector<uint8_t> &bytes)
+{
+    g_patches[normalize(ps2_path.c_str(), nullptr)][at] = bytes;
+}
+
+static void patch(const Patches &patches, int64_t pos, uint8_t *buf, int64_t n)
+{
+    for (const auto &p : patches) {
+        const int64_t from = std::max<int64_t>(pos, p.first), to = std::min<int64_t>(pos + n, p.first + (int64_t)p.second.size());
+        if (from < to)
+            memcpy(buf + (from - pos), &p.second[(size_t)(from - p.first)], (size_t)(to - from));
+    }
+}
+
 int vfs_open(const char *ps2_path, int flags)
 {
     std::string device;
@@ -239,6 +293,9 @@ int vfs_open(const char *ps2_path, int flags)
         log("open %s: not found", ps2_path);
         return -1;
     }
+    const auto patches = g_patches.find(rel);
+    if (patches != g_patches.end() && device.rfind("HOST", 0) != 0)
+        h->patches = &patches->second;
     int fd = g_next_fd++;
     g_handles[fd] = std::move(h);
     return fd;
@@ -255,10 +312,15 @@ int vfs_read(int fd, void *buf, int size)
         int n = (int)std::min<int64_t>(size, std::max<int64_t>(left, 0));
         if (n && !(file_seek(g_iso.f, (int64_t)h.iso.lba * 2048 + h.pos) && fread(buf, 1, n, g_iso.f) == (size_t)n))
             return -1;
+        if (h.patches)
+            patch(*h.patches, h.pos, (uint8_t *)buf, n);
         h.pos += n;
         return n;
     }
+    const int64_t pos = h.patches ? file_tell(h.host) : 0;
     size_t n = fread(buf, 1, size, h.host);
+    if (h.patches)
+        patch(*h.patches, pos, (uint8_t *)buf, (int64_t)n);
     return (int)n;
 }
 

@@ -92,6 +92,15 @@ void ror_enhance_buttons(S2dMes *self);         // the menus' button pictures, a
 // port/src/game/map.cpp
 void ror_enhance_map(const struct MnuMapEntry *page, const float *view, float scale);    // each frame the map is drawn and at rest
 
+// port/src/host/language.cpp
+const char *ror_text(const char *text);         // what to show instead; the same, without --text
+#define ror_plain(c) (((c) >= ' ' && (c) != '@' && (c) != '`') || (unsigned char)(c) >= 0xA0)      // not one of the wide letters
+int ror_letters(int slot, const char **letter); // the letter (UTF-8) to draw at 0xA0 + slot of the font; false: none
+
+// port/src/game/letters.cpp
+struct FntDataHdr;
+void ror_enhance_font(FntDataHdr *font);        // one is loaded
+
 // port/src/host/video.cpp
 void ror_rumble(int small, int big);            // the pad's motors: on or off, 0-255; below 0: as it was
 

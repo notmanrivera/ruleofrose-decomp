@@ -7,6 +7,9 @@
 #include "include_asm.h"
 #include "game/gamsnd.h"
 #include "snd/sndman.h"
+#ifdef ROR_ENHANCE
+#include "enhance.h"
+#endif
 extern "C" void func_00134FA0(MagScene *, int, int);
 extern "C" void func_00135014(MagScene *, int, int);
 extern "C" void func_00134F2C(MagScene *, int, int);
@@ -304,6 +307,9 @@ extern "C" const char *func_001832E8(unsigned int theN)
     if (theN < 468) {
         p = D_00298FE8[theN];
     }
+#ifdef ROR_ENHANCE
+    p = ror_text(p);
+#endif
     return p;
 }
 
@@ -514,6 +520,9 @@ extern const char D_002F71C0[];
 extern const char D_002F71D0[];
 extern "C" void func_00183DB0(MsgWin *arg0, int arg1, char *arg2, int arg3)
 {
+#ifdef ROR_ENHANCE
+    arg2 = (char *)ror_text(arg2);
+#endif
     arg0->m_no = arg1;
     if ((D_002F73E4 ^ 3) != 0) {
         arg0->m_str = arg2;
@@ -1305,6 +1314,9 @@ extern "C" int func_00184128(MsgWin *arg0, MagMsgReq *arg1)
                 }
                 i += n;
                 s = func_00184048(arg0, arg1->m_param[v]);
+#ifdef ROR_ENHANCE
+                s = (char *)ror_text(s);
+#endif
                 sl = strlen(s) + 1;
                 if (o + sl < arg1->m_size) {
                     strcpy(arg1->m_buf + o, s);

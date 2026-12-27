@@ -156,6 +156,10 @@ static void parse_args(int argc, char **argv)
             g_opt.elf = value("--elf");
         } else if (a == "--iso") {
             g_opt.iso = value("--iso");
+        } else if (a == "--text") {
+            g_opt.text = value("--text");
+        } else if (a == "--euro-iso") {
+            g_opt.euro_iso = value("--euro-iso");
         } else if (a == "--disc") {
             g_opt.disc = value("--disc");
         } else if (a == "--log") {
@@ -316,6 +320,8 @@ int main(int argc, char **argv)
         finish(EXIT_SETUP, "guest code could not be made executable");
     std::string err;
     if (!vfs_init(err))
+        finish(EXIT_SETUP, err.c_str());
+    if (!language_init(err))
         finish(EXIT_SETUP, err.c_str());
     SDL_SetMainReady();
     if (!video_init(err))

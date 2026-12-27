@@ -16,6 +16,9 @@
 #include "unk/WrdSrv.h"
 #include "snd/sndman.h"
 #include "vtable.h"
+#ifdef ROR_ENHANCE
+#include "enhance.h"
+#endif
 class EffMan;
 class GamUnq200;
 class GamUnqMan;
@@ -453,6 +456,9 @@ extern "C" void func_001BEBEC(FntCanvas *arg0, FntDataHdr *arg1)
         return;
     }
 
+#ifdef ROR_ENHANCE
+    ror_enhance_font(arg1);
+#endif
     arg0->m_fnt = arg1;
     arg0->m_cellW = arg1->m_cellW;
     arg0->m_cellH = arg1->m_cellH;
@@ -1136,6 +1142,11 @@ int FntCanvas::getGlyphWidth(int theA)
 
     if (m_hasMetrics != 0 && m_useProp != 0 && theA >= 0) {
         r = *(unsigned char *)(m_metricTbl + ((theA << 1) + 1 & 0xFF));
+#ifdef ROR_ENHANCE
+        const char *letter;
+        if (theA < 160 && ror_letters(0, &letter))      // the game wraps past its 128th letter
+            r = *(unsigned char *)(m_metricTbl + theA * 2 + 1);
+#endif
     }
     return r;
 }
@@ -1236,6 +1247,9 @@ extern "C" int func_001C03D0(FntCanvas *arg0, const unsigned char *arg1)
 
 extern "C" int func_001C047C(FntCanvas *arg0, const unsigned char *arg1)
 {
+#ifdef ROR_ENHANCE
+    arg1 = (const unsigned char *)ror_text((const char *)arg1);
+#endif
     return func_001C02F8(arg0, arg1);
 }
 
