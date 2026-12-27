@@ -160,6 +160,7 @@ void wav_header()
 
 int ror::g_system_volume[2] = {0x80, 0x80};
 int ror::g_record = -1;
+static int g_gaps;          // times the sound card had nothing to play
 
 void ror::adpcm_block(const uint8_t *block, int old[2], int16_t out[28])
 {
@@ -193,6 +194,12 @@ void ror::sound_init()
         log("no sound: %s", SDL_GetError());
 }
 
+void ror::sound_report()
+{
+    if (g_out)
+        log("sound: the card waited for the game %d times", g_gaps);
+}
+
 void ror::sound_work()
 {
     static float mix[2 * 1024];
@@ -211,9 +218,19 @@ void ror::sound_work()
         effects_mix(mix, n);
     for (int i = 0; i < n * 2; i++)
         out[i] = (int16_t)(mix[i] < -32768 ? -32768 : mix[i] > 32767 ? 32767 : mix[i]);
-    // A game that ran ahead of the sound card drops samples, not latency.
-    if (g_out && !g_hurry && SDL_GetAudioStreamQueued(g_out) < kRate * 4 / 8)
-        SDL_PutAudioStreamData(g_out, out, n * 4);
+    // A game that ran ahead of the sound card drops samples, not latency. One
+    // that fell behind gets 50 ms of silence first: without them every late
+    // picture is heard as a click.
+    if (g_out && !g_hurry) {
+        const int queued = SDL_GetAudioStreamQueued(g_out);
+        if (queued == 0) {
+            static const int16_t silence[2 * kRate / 20] = {};
+            SDL_PutAudioStreamData(g_out, silence, sizeof silence);
+            g_gaps++;
+        }
+        if (queued < kRate * 4 / 8)
+            SDL_PutAudioStreamData(g_out, out, n * 4);
+    }
     if (g_wav) {
         fwrite(out, 4, n, g_wav);
         g_wav_bytes += n * 4;

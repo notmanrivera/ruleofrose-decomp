@@ -9,8 +9,8 @@ Today it plays the first chapter and part of the second, with music and sound ef
 at about full speed on a 16-thread PC, with little to spare.
 
 Nothing from the game is in this directory or in the build: the ELF and the
-disc are read at run time from the user's own copies, given on the command
-line. The PS2 build (`tools/configure.py`, `ninja`) does not read `port/`.
+disc are read at run time from the user's own copy, chosen in the first
+screen or given on the command line. The PS2 build (`tools/configure.py`, `ninja`) does not read `port/`.
 
 ## Build
 
@@ -55,16 +55,41 @@ MSVC is not supported: the game's sources name the functions still in
 assembly with GCC's `__asm__("label")`, which MSVC does not have. clang
 (`-target i686-pc-windows-gnu`) should work like MinGW but was not tried.
 
-## Run
+## Play
+
+Open the program with a double click. The first time it asks for your own disc,
+the American one (SLUS-21448), as an `.iso` file: choose it, or drop it on the
+window. It checks it (another edition, a changed, compressed or cut file is
+refused, and it says why), remembers where it is and starts the game. The same
+screen has the improvements, the language (the others need the European disc
+too), full screen and the folder of the saved games. The arrows and Enter, the
+mouse or a pad work. For a disc in the drive choose its `SYSTEM.CNF`.
+
+What it keeps (`launcher.txt`, the settings, the memory card, the log
+`ror-log.txt`) is in one folder of the user: `%APPDATA%\ruleofrose-decomp` on
+Windows, `~/.local/share/ruleofrose-decomp` on Linux. With an empty
+`launcher.txt` beside the program, everything is kept beside it.
+
+The screen, its letters, its rose and the program's icon are drawn by our own
+code (`src/host/chalk.cpp`); once there is a disc, the blackboard behind them is
+read from it. The code is `src/host/launcher.cpp`. For tests, `ROR_HOME` is the
+folder to use, and `ROR_LAUNCHER_TEST` a list of `FRAME:up`, `down`, `left`,
+`right`, `confirm`, `cancel`, `drop=FILE`, `shot=FILE.bmp` and `quit`,
+separated by `;`.
+
+## Run with options
 
 ```sh
-build/port/rorpc --elf SLUS_214.48 --iso RuleOfRose.iso
+build/port/rorpc --play                                 # with what was chosen in the first screen
+build/port/rorpc --iso RuleOfRose.iso
 build/port/rorpc --headless --frames 120 --timeout 5   # no data: how far init gets
 ```
 
 | Option | |
 |---|---|
-| `--elf PATH` | the game's executable (SLUS_214.48, USA). Its sections are copied to the PS2 addresses (the SHA-1 is checked; `--allow-unknown-elf` skips that) |
+| `--play` | start with the disc, the language and the folder of the first screen |
+| `--fullscreen` | all the screen; F11 or Alt+Enter change it at any time |
+| `--elf PATH` | the game's executable (SLUS_214.48, USA), by default the one in the disc. Its sections are copied to the PS2 addresses (the SHA-1 is checked; `--allow-unknown-elf` skips that) |
 | `--iso PATH` / `--disc DIR` | the disc, served as `cdrom0:` (ISO 9660, names matched without case and without `;1`) |
 | `--text LANG` | the texts and the menus' drawn words in `es`, `fr`, `de` or `it`, taken from the European disc (see below), or `--text FILE`: a translation made by hand |
 | `--euro-iso PATH` | the European disc (SLES-54218), needed the first time a language is used |

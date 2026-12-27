@@ -53,6 +53,8 @@ struct Options {
     bool quiet_stubs = false;   // --quiet-stubs: no line per first call
     bool assert_abort = false;  // --assert-abort: stop at the first failed ASSERT
     bool allow_bad_elf = false; // --allow-unknown-elf: load an ELF whose SHA-1 differs
+    bool fullscreen = false;    // --fullscreen, or F11
+    bool from_launcher = false; // --play: what goes wrong is told in a window
     std::vector<std::string> game_args;  // after `--`: the game's argv[1...]
 };
 extern Options g_opt;
@@ -88,6 +90,8 @@ constexpr uint32_t GUEST_BASE = 0x00100000;   // the ELF's first segment (crt0)
 constexpr uint32_t GUEST_END = 0x02000000;    // 32 MB of EE RAM
 bool guest_reserve(std::string &err);         // before anything touches guest data
 bool guest_load_elf(const std::string &path, std::string &err);
+bool guest_load_disc(std::string &err);       // the same, from --iso or --disc
+const char *game_sha1();                      // of the executable it takes
 bool guest_is_reserved();
 void guest_vtables_install();                 // the ELF's vtables in the PC compiler's layout (before guest_code_install)
 void guest_member_pointers_install();         // the ELF's pointers to member functions, likewise
@@ -120,6 +124,7 @@ void options_show();
 void options_close();
 void options_press(int key);
 void options_draw(SDL_Renderer *r, int w, int h);
+bool board_draw(SDL_Renderer *r, int w, int h);     // the game's blackboard over all of it, if there is a disc
 void enhance_report();
 // The keyboard and the mouse (input.cpp).
 bool keys_profile(const std::string &name, std::string &err);   // --keys, keys=NAME
@@ -178,12 +183,18 @@ public:
     ~VfsDisc();
     bool open(const std::string &path, std::string &err);
     bool whole(const std::string &path, std::vector<uint8_t> &out);
+    uint64_t size();            // what the disc says it takes
 private:
     void *m_iso;
 };
 
+// launcher.cpp
+int launcher_run(const std::string &disc);     // the first screen; `disc`: a file dropped on the program, or empty
+bool launcher_play(std::string &err);          // --play: what was chosen there
+
 // language.cpp
 bool language_init(std::string &err);
+void language_words(const std::string &code);  // only the port's own words, for the launcher
 // keywords.cpp
 bool text_has_button(const std::string &text);
 std::string text_keys(const std::string &text, const char *language);   // with the keys' names for the buttons'
@@ -198,6 +209,7 @@ void keep_here();                    // keep.cpp: the game as it is now...
 bool keep_back();                    // ...and back to it; false if nothing is kept
 uint16_t pad_buttons();              // PS2 order, 1 = pressed
 void sound_init();                  // sound (sdk/rxsnd.cpp): opens the sound card and --wav
+void sound_report();
 void sound_work();                   // mixes one vsync
 void background_work();              // the game's background functions, once per vsync (libmpeg.cpp)
 void vsync(const char *who);         // video_frame and the game's vsync handler (libgraph.cpp)

@@ -36,7 +36,7 @@ bool video_init(std::string &err)
     }
     log("SDL %d.%d.%d, video driver %s", SDL_MAJOR_VERSION, SDL_MINOR_VERSION, SDL_MICRO_VERSION,
         SDL_GetCurrentVideoDriver());
-    g_window = SDL_CreateWindow("Rule of Rose (decomp PC port)", g_enhance.wide != 0.0f ? 854 : 640, 480,
+    g_window = SDL_CreateWindow("Rule of Rose", g_enhance.wide != 0.0f ? 854 : 640, 480,
                                 SDL_WINDOW_RESIZABLE | (g_opt.headless ? SDL_WINDOW_HIDDEN : 0));
     if (!g_window) {
         err = std::string("SDL_CreateWindow: ") + SDL_GetError();
@@ -58,8 +58,10 @@ bool video_init(std::string &err)
         err = "--screenshots " + g_opt.shots + ": " + SDL_GetError();
         return false;
     }
-    if (!g_opt.headless)
+    if (!g_opt.headless) {
+        SDL_SetWindowFullscreen(g_window, g_opt.fullscreen);
         SDL_ShowWindow(g_window);
+    }
     g_next_frame_ns = SDL_GetTicksNS();
     return true;
 }
@@ -413,6 +415,17 @@ static int options_key(const SDL_Event &e)
     return OPT_NONE;
 }
 
+// F11, or Alt and Enter.
+static bool turns_full(const SDL_Event &e)
+{
+    if (e.type != SDL_EVENT_KEY_DOWN || e.key.repeat
+        || (e.key.scancode != SDL_SCANCODE_F11 && !(e.key.scancode == SDL_SCANCODE_RETURN && e.key.mod & SDL_KMOD_ALT)))
+        return false;
+    g_opt.fullscreen = !g_opt.fullscreen;
+    SDL_SetWindowFullscreen(g_window, g_opt.fullscreen);
+    return true;
+}
+
 static bool opens_options(const SDL_Event &e)
 {
     if (e.type == SDL_EVENT_KEY_DOWN && !e.key.repeat)
@@ -437,6 +450,8 @@ static void run_options()
         while (options_open() && SDL_PollEvent(&e)) {
             if (e.type == SDL_EVENT_QUIT)
                 finish(EXIT_FRAMES, "window closed");
+            if (turns_full(e))
+                continue;
             if (const int key = options_key(e))
                 options_press(key);
         }
@@ -514,6 +529,8 @@ void video_frame(const char *who)
             }
             break;
         default:
+            if (turns_full(e))
+                break;
             if (g_renderer && opens_options(e))
                 run_options();
             else

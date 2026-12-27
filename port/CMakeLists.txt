@@ -5,7 +5,7 @@
 #
 #   cmake -S port -B build/port -G Ninja -DCMAKE_TOOLCHAIN_FILE=$PWD/port/cmake/linux-i686.cmake
 #   cmake --build build/port
-#   build/port/rorpc --elf <your SLUS_214.48> --iso <your disc image>
+#   build/port/rorpc --iso <your disc image>
 #
 # See port/README.md.
 cmake_minimum_required(VERSION 3.20)
@@ -46,10 +46,10 @@ if(NOT SDL3_FOUND)
     set(SDL_TESTS OFF CACHE BOOL "" FORCE)
     set(SDL_EXAMPLES OFF CACHE BOOL "" FORCE)
     set(SDL_INSTALL OFF CACHE BOOL "" FORCE)
-    set(SDL_AUDIO OFF CACHE BOOL "" FORCE)
+    set(SDL_AUDIO ON CACHE BOOL "" FORCE)
     set(SDL_CAMERA OFF CACHE BOOL "" FORCE)
     set(SDL_GPU OFF CACHE BOOL "" FORCE)
-    set(SDL_DIALOG OFF CACHE BOOL "" FORCE)
+    set(SDL_DIALOG ON CACHE BOOL "" FORCE)
     FetchContent_Declare(SDL3
         URL https://github.com/libsdl-org/SDL/releases/download/release-3.4.22/SDL3-3.4.22.tar.gz
         URL_HASH SHA256=60311d7eb782ba4db8dcf29c01c25e04071973a464a31dd96016dcdbe3ec9427
@@ -147,6 +147,7 @@ add_library(ror_runtime OBJECT
     src/host/main.cpp
     src/host/options.cpp
     src/host/language.cpp src/host/keywords.cpp src/host/sharptext.cpp src/host/gallery.cpp src/host/feats.cpp
+    src/host/launcher.cpp src/host/chalk.cpp
     src/host/sha1.cpp
     src/host/stubs.cpp
     src/host/vfs.cpp
@@ -176,7 +177,7 @@ if(WIN32)
 endif()
 # The PS2's float arithmetic needs SSE (its rounding mode, no x87 precision).
 set_source_files_properties(src/host/ee.cpp src/host/gif.cpp src/host/gs.cpp src/host/mpeg2.cpp
-    src/host/vu.cpp PROPERTIES
+    src/host/vu.cpp src/host/chalk.cpp PROPERTIES
     COMPILE_OPTIONS "-msse4.1;-mfpmath=sse;-O2;-fno-math-errno;-fno-trapping-math")
 option(ROR_VU_CHECK "Compare every vector unit program with the plain interpreter (slow)" OFF)
 if(ROR_VU_CHECK)
@@ -266,6 +267,12 @@ if(WIN32)
     if(ROR_PE_SCRIPT)
         message(FATAL_ERROR "pe_script.py failed")
     endif()
+    # The icon and the manifest; no console window when it is double-clicked.
+    enable_language(RC)
+    target_sources(rorpc PRIVATE res/rorpc.rc)
+    set_property(SOURCE res/rorpc.rc APPEND PROPERTY OBJECT_DEPENDS
+        "${CMAKE_CURRENT_SOURCE_DIR}/res/rorpc.ico;${CMAKE_CURRENT_SOURCE_DIR}/res/rorpc.manifest")
+    set_target_properties(rorpc PROPERTIES WIN32_EXECUTABLE TRUE)
     target_link_options(rorpc PRIVATE -Wl,--image-base=0x00100000 -Wl,--disable-dynamicbase
         -Wl,-T,${CMAKE_CURRENT_BINARY_DIR}/pe.ld
         -Wl,--stack,0x800000 -static -static-libgcc -static-libstdc++)

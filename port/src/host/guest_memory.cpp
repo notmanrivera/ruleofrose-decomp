@@ -141,6 +141,25 @@ bool guest_is_reserved() { return g_reserved; }
 static uint32_t rd32(const uint8_t *p) { return p[0] | p[1] << 8 | p[2] << 16 | (uint32_t)p[3] << 24; }
 static uint16_t rd16(const uint8_t *p) { return (uint16_t)(p[0] | p[1] << 8); }
 
+const char *game_sha1() { return kElfSha1; }
+
+static bool load_elf(const std::vector<uint8_t> &elf, const std::string &path, std::string &err);
+
+bool guest_load_disc(std::string &err)
+{
+    std::vector<uint8_t> elf;
+    if (g_opt.iso.empty())
+        return guest_load_elf(g_opt.disc + "/SLUS_214.48", err);
+    VfsDisc disc;               // the runtime's own is not constructed yet
+    if (!disc.open(g_opt.iso, err))
+        return false;
+    if (!disc.whole("SLUS_214.48", elf)) {
+        err = "it has no SLUS_214.48: not the American disc of Rule of Rose";
+        return false;
+    }
+    return load_elf(elf, g_opt.iso, err);
+}
+
 bool guest_load_elf(const std::string &path, std::string &err)
 {
     FILE *f = fopen(path.c_str(), "rb");
@@ -154,6 +173,11 @@ bool guest_load_elf(const std::string &path, std::string &err)
     while ((n = fread(buf, 1, sizeof buf, f)) > 0)
         elf.insert(elf.end(), buf, buf + n);
     fclose(f);
+    return load_elf(elf, path, err);
+}
+
+static bool load_elf(const std::vector<uint8_t> &elf, const std::string &path, std::string &err)
+{
     std::string sum = sha1_hex(elf.data(), elf.size());
     if (sum != kElfSha1) {
         log("%s: SHA-1 %s, expected %s (SLUS_214.48)", path.c_str(), sum.c_str(), kElfSha1);

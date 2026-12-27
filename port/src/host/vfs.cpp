@@ -74,6 +74,7 @@ class Iso {
 public:
     FILE *f = nullptr;
     IsoEntry root{};
+    uint64_t size = 0;
 
     bool open(const std::string &path, std::string &err)
     {
@@ -88,6 +89,7 @@ public:
             return false;
         }
         root = record(pvd + 156);
+        size = 2048ull * (pvd[80] | pvd[81] << 8 | pvd[82] << 16 | (uint32_t)pvd[83] << 24);
         return true;
     }
 
@@ -231,6 +233,7 @@ VfsDisc::~VfsDisc()
     delete (Iso *)m_iso;
 }
 bool VfsDisc::open(const std::string &path, std::string &err) { return ((Iso *)m_iso)->open(path, err); }
+uint64_t VfsDisc::size() { return ((Iso *)m_iso)->size; }
 bool VfsDisc::whole(const std::string &path, std::vector<uint8_t> &out) { return ror::whole(*(Iso *)m_iso, path, out); }
 
 bool vfs_whole(const std::string &ps2_path, std::vector<uint8_t> &out)

@@ -4,6 +4,8 @@
 #include "runtime.h"
 #include "stub_runtime.h"
 
+#include <SDL3/SDL.h>
+
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -132,7 +134,12 @@ void last_stubs(char *out, size_t size)
     log("exit %d: %s", code, why);
     print_summary();
     gfx_report();
+    sound_report();
     fflush(stdout);
+    if (g_opt.from_launcher && code != EXIT_FRAMES) {
+        const std::string all = std::string(why) + "\n\nror-log.txt, in the folder of the saved games, says more.";
+        SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_ERROR, "Rule of Rose", all.c_str(), nullptr);
+    }
     _Exit(code);
 }
 

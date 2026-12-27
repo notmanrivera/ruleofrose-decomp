@@ -346,10 +346,14 @@ bool rtft(Bytes b, Font &f)
 
 void load_look()
 {
-    static bool tried;
-    if (tried)
+    static bool tried, letters;
+    const char *some;
+    const bool now = ror_letters(0, &some) != 0;     // the font is drawn with a language's own
+    if (tried && now == letters)
         return;
     tried = true;
+    letters = now;
+    g_for = nullptr;
     const int fd = vfs_open("cdrom0:\\DATA\\MNURPK\\MNUOPT.RPK;1", 1);
     if (fd < 0)
         return;
@@ -429,6 +433,21 @@ void look_textures(SDL_Renderer *r)
         g_font_tex = texture(r, g_font.pixels, GLYPHS * FONT_CELL, FONT_CELL);
     }
 }
+
+}
+
+bool board_draw(SDL_Renderer *r, int w, int h)
+{
+    load_look();
+    if (!g_look)
+        return false;
+    look_textures(r);
+    const SDL_FRect from = {0, 0, 512, 448}, to = {0, 0, (float)w, (float)h};
+    SDL_RenderTexture(r, g_board_tex, &from, &to);
+    return true;
+}
+
+namespace {
 
 void draw_chalk(SDL_Renderer *r, int w, int h)
 {

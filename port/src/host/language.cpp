@@ -667,6 +667,16 @@ bool pair_discs(VfsDisc &euro, const Language &to, std::string &err)
 
 }  // namespace
 
+void language_words(const std::string &code)
+{
+    g_pairs.clear();
+    for (const auto &w : kWordsEs)
+        if (code == "es")
+            g_pairs[w[0]] = to_game(w[1]);
+    g_on = !g_pairs.empty();
+    g_language = code;
+}
+
 // --text LANGUAGE or FILE.
 bool language_init(std::string &err)
 {

@@ -6,7 +6,11 @@
 #include "enhance.h"
 #include "runtime.h"
 
-#ifndef _WIN32
+#ifdef _WIN32
+#define WIN32_LEAN_AND_MEAN
+#define NOMINMAX
+#include <windows.h>
+#else
 #include <sys/mman.h>
 #include <ucontext.h>
 #endif
@@ -42,11 +46,17 @@ namespace ror {
 static std::string g_arg_error __attribute__((init_priority(101)));
 static std::string g_setup_error __attribute__((init_priority(101)));
 static bool g_help;
+static bool g_launcher;             // opened with no options: the first screen
+static std::string g_dropped __attribute__((init_priority(101)));      // the file dropped on the program
 
 static const char kUsage[] =
     "usage: rorpc [options] [-- game arguments]\n"
+    "Without options, or with a disc image alone: the first screen, which asks for the\n"
+    "disc, keeps where it is and starts the game.\n"
+    "  --play              start the game with what was chosen there\n"
     "  --elf PATH          your copy of SLUS_214.48 (Rule of Rose, USA): its data is\n"
-    "                      copied to the PS2 addresses the game uses\n"
+    "                      copied to the PS2 addresses the game uses (default: the\n"
+    "                      one in the disc)\n"
     "  --iso PATH          your disc image (ISO 9660), served as cdrom0:\n"
     "  --disc DIR          or a directory with the disc's files\n"
     "  --card DIR          the memory card in slot 1 (default: ./ror-card)\n"
@@ -57,6 +67,7 @@ static const char kUsage[] =
     "  --frames N          exit after N vsyncs\n"
     "  --timeout SECONDS   exit if no vsync comes for this long, saying where the game is\n"
     "  --headless          SDL's dummy video driver, no OpenGL (CI)\n"
+    "  --fullscreen        all the screen; F11 or Alt+Enter change it\n"
     "  --no-gl             a window that does not use the graphics card\n"
     "  --photos DIR        where the photo mode's pictures go (default: the folder\n"
     "                      Rule of Rose in your pictures)\n"
@@ -80,7 +91,7 @@ static const char kUsage[] =
     "  --assert-abort      exit at the first failed ASSERT (default: log and go on)\n"
     "  --allow-unknown-elf load an ELF whose SHA-1 is not SLUS_214.48's\n"
     "  --log PATH          also write the log to PATH\n"
-    "Without --elf the game's data is zero: the run shows how far init gets.\n";
+    "Without --elf and a disc the game's data is zero: the run shows how far init gets.\n";
 
 // "900:start,1000-1200:up": see --press.
 static void parse_presses(std::string list)
@@ -145,6 +156,11 @@ bool read_press_file()
 
 static void parse_args(int argc, char **argv)
 {
+    if (argc < 2 || (argc == 2 && argv[1][0] != '-')) {
+        g_launcher = true;
+        g_dropped = argc < 2 ? "" : argv[1];
+        return;
+    }
     for (int i = 1; i < argc; i++) {
         std::string a = argv[i];
         auto value = [&](const char *name) -> const char * {
@@ -157,6 +173,10 @@ static void parse_args(int argc, char **argv)
         if (a == "--") {
             for (i++; i < argc; i++)
                 g_opt.game_args.push_back(argv[i]);
+        } else if (a == "--play") {
+            launcher_play(g_arg_error);
+        } else if (a == "--fullscreen") {
+            g_opt.fullscreen = true;
         } else if (a == "--elf") {
             g_opt.elf = value("--elf");
         } else if (a == "--iso") {
@@ -254,6 +274,12 @@ extern "C" int __argc;
 extern "C" char **__argv;
 __attribute__((constructor(102))) static void ror_early_init()
 {
+    // A windowed program: its messages go to the console it was started from.
+    const HANDLE told = GetStdHandle(STD_ERROR_HANDLE);
+    if ((!told || told == INVALID_HANDLE_VALUE) && AttachConsole(ATTACH_PARENT_PROCESS)) {
+        freopen("CONOUT$", "w", stdout);
+        freopen("CONOUT$", "w", stderr);
+    }
     int argc = __argc;
     char **argv = __argv;
 #else
@@ -270,6 +296,8 @@ __attribute__((constructor(102))) static void ror_early_init(int argc, char **ar
     }
     if (!g_opt.elf.empty() && !guest_load_elf(g_opt.elf, err))
         g_setup_error = g_opt.elf + ": " + err;
+    if (g_opt.elf.empty() && (!g_opt.iso.empty() || !g_opt.disc.empty()) && !guest_load_disc(err))
+        g_setup_error = g_opt.iso + g_opt.disc + ": " + err;
 }
 
 static int g_game_argc;
@@ -331,13 +359,15 @@ int main(int argc, char **argv)
         fprintf(stderr, "rorpc: %s\n%s", g_arg_error.c_str(), kUsage);
         return EXIT_USAGE;
     }
+    if (g_launcher)
+        return launcher_run(g_dropped);
     crash_install();
     if (!guest_is_reserved() && g_setup_error.empty())
         g_setup_error = "guest memory was not reserved (the early constructor did not run)";
     if (!g_setup_error.empty())
         finish(EXIT_SETUP, g_setup_error.c_str());
     log("guest memory: 0x%08X-0x%08X reserved%s", GUEST_BASE, GUEST_END,
-        g_opt.elf.empty() ? ", zero (no --elf)" : ", ELF loaded");
+        g_opt.elf.empty() && g_opt.iso.empty() && g_opt.disc.empty() ? ", zero (no --elf)" : ", ELF loaded");
     gfx_reset();
     ee_init();                    // reads the MIPS code guest_code_install overwrites
     guest_vtables_install();

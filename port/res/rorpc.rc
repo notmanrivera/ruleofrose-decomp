@@ -1,0 +1,3 @@
+// The icon is drawn by port/src/host/chalk.cpp (port/tools/icon.cpp).
+1 ICON "rorpc.ico"
+1 24 "rorpc.manifest"
