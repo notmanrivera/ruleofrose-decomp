@@ -131,6 +131,12 @@ extern "C" SctCell *func_0017C8B8(SctLayer *self, const float *pos, SctCell *hin
     if (self->m_layer == 0) {
         return 0;
     }
+#ifdef AVOID_UB
+    // After a saved game is read an object may still point at a cell of the room before.
+    if (hint < self->m_cells || hint >= self->m_cells + self->m_layer->m_cellNum) {
+        hint = 0;
+    }
+#endif
     if (hint != 0) {
         if (func_0017CC68(self, hint, pos, tolY, 0.0f) != 0) {
             return hint;

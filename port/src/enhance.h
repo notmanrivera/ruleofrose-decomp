@@ -42,6 +42,7 @@ struct RorEnhance {
     float quicksave;    // 1: a key saves anywhere, another goes back there
     float autosave;     // 1: each room and each step of the story is saved
     float retry;        // 1: after her death she goes on from the newest of those
+    float hide;         // things to find lie in each other's places, another way with each number
     float dress, coat;  // hers and Brown's, 0 = the story's
     float dev;          // 1: the menu has tools to try the game
     float feats;        // 1: achievements are kept
@@ -126,6 +127,11 @@ int ror_wide_box(int x, int left, int right);   // the same for a box, unless it
 int ror_enhance_film();                         // the main loop: true: a film is shown again, nothing else goes on
 int ror_enhance_film_frame(MagScene *scene);    // true: this frame of the scene is its
 
+// port/src/game/hide.cpp
+void ror_enhance_begin_hide();                  // a chapter or a saved game begins
+void ror_enhance_placed(unsigned int oid, unsigned short uid, int area, const float *pos);      // a thing to find lies there
+void ror_enhance_hide();                        // a room is about to be built
+
 // port/src/game/dress.cpp
 class GamMan;
 void ror_enhance_dress(GamMan *self);           // a room is about to be built
@@ -153,7 +159,7 @@ void ror_map_goal(const char *line);             // for this frame: high on the 
 void ror_map_marks(const struct RorMapMark *marks, int num, int chosen, const char *line, const char *more);   // for this frame; `chosen`, or -1: the one the two lines are about
 
 // port/src/game/dev.cpp
-enum { ROR_DEV_ROOM, ROR_DEV_THING, ROR_DEV_FOES, ROR_DEV_HURT, ROR_DEV_HEALTH, ROR_DEV_STEP, ROR_DEV_KINDS };
+enum { ROR_DEV_ROOM, ROR_DEV_THING, ROR_DEV_FOES, ROR_DEV_HURT, ROR_DEV_HEALTH, ROR_DEV_STEP, ROR_DEV_CHAPTER, ROR_DEV_KINDS };
 void ror_enhance_dev(EmyManager *foes);         // each frame at play
 int ror_dev_next(int kind, int now, int by);    // below 0: none
 const char *ror_dev_name(int kind, int which);

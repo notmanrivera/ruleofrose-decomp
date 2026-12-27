@@ -93,6 +93,7 @@ static const char *const kWordsEs[][2] = {
     {"Test: full health", "Prueba: salud completa"},
     {"Left and right choose, confirm does it.", "Izquierda y derecha eligen; confirmar lo hace."},
     {"There is no such room in this chapter", "Ese cuarto no existe en este capítulo"},
+    {"Hidden things move", "Objetos en otro sitio"}, {"food, coins, films and the like trade places: each number, another way", "comida, monedas, películas y demás cambian de sitio: cada número, de otra forma"},
     {"Films", "Películas"}, {"Record", "Disco"}, {"The music heard so far, in place of the room's.", "La música que ya oíste, en lugar de la de la sala."}, {"none yet", "ninguna aún"}, {"Those seen so far. Confirm shows it again; the inventory's button ends it.", "Las que ya viste. Confirmar la muestra otra vez; el botón del inventario la termina."},
     {"The roses", "Las rosas"},
     {"On the bus", "En el autobús"},

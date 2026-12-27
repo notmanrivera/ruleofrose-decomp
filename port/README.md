@@ -77,7 +77,7 @@ build/port/rorpc --headless --frames 120 --timeout 5   # no data: how far init g
 | `--wav FILE` | write the sound as a WAV file, also with `--headless` |
 | `--draw-last N` | draw only the N vsyncs before each screenshot; the game goes on without pictures in between. For long `--press` lists on a slow machine; 60 gives the same pictures |
 | `--press N:BUTTON,...` | press buttons by themselves, each at vsync N, for tests (`--press 2600:start`); `N-M:up` holds one, `N-M/60:cross` repeats it, `@FILE` reads the list from a file, and at `N:more` the game writes a screenshot and stops until that file has more items: a way to play step by step (see below for `keep` and `back`) |
-| `--do N:WHAT=V,...` | for tests: at vsync N go to a `room`, get a `thing` (its uid), give the `foes` here or her (`hurt`) a blow of V, full `health`, or set the story's `step` |
+| `--do N:WHAT=V,...` | for tests: at vsync N go to a `room`, get a `thing` (its uid), give the `foes` here or her (`hurt`) a blow of V, full `health`, set the story's `step`, or begin a `chapter` |
 | `--improve LIST`, `--settings FILE` | optional changes to how the game plays, all off by default (see "Improvements") |
 | `--keys NAME` | the keys, `modern` or `classic` (see the controls below) |
 | `--prompts NAME` | the button pictures of the menus: `auto` (what was used last, the default), `keys` or `pad` |
@@ -202,6 +202,7 @@ folder, which the game reads by itself (not with `--headless`).
 | `marks` | 1 | 0 | the map marks the doors she knows of: open, locked, with their key in her hands, not tried in this chapter; the one nearest the middle says it in words |
 | `letters` | 1 | 0 | the texts drawn at the size of the picture, with smooth edges; it needs `resolution` 2 or more |
 | `shade` | 0.5 | 0 | with `letters`: darkens the picture behind the words, 0 to 1 |
+| `hide` | 1 | 0 | the things to find that the story does not need (food, coins, films, records, things to trade) lie in each other's places, another way with each number up to 99. It holds from the next chapter or loaded game on; `all` leaves it alone |
 | `dress` | 1 | 0 | the clothes a finished game gives Jennifer: 1 doll, 2 gothic, 3 tennis, 4 nurse, 5 octopus; not in the chapters where the story has its own |
 | `coat` | 1 | 0 | Brown's: 1 crab, 2 stuffed toy, 3 chair, 4 gothic |
 | `feats` | 1 | 0 | 23 achievements, kept in `feats.txt` beside the memory card's files; the menu goes through them |

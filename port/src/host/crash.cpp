@@ -28,7 +28,24 @@
 
 namespace ror {
 
-static void describe(uint32_t pc, uint32_t fault, uint32_t sp, const char *what)
+// The functions that were running, by the frame pointers of the game's code.
+static void callers(uint32_t sp, uint32_t frame)
+{
+    char list[16 * 9 + 1] = "";          // no heap: it may be what is broken
+    int n = 0;
+    const uint32_t end = sp + 0x100000;
+    for (int i = 0; i < 16 && frame >= sp && frame < end && !(frame & 3); i++) {
+        const uint32_t *f = (const uint32_t *)(uintptr_t)frame;
+        n += snprintf(list + n, sizeof list - n, " %08X", f[1]);
+        if (f[0] <= frame)
+            break;
+        frame = f[0];
+    }
+    if (n)
+        log("  called from%s (addr2line -f -C -e <rorpc>)", list);
+}
+
+static void describe(uint32_t pc, uint32_t fault, uint32_t sp, uint32_t frame, const char *what)
 {
     char where[160] = "";
     uint32_t off;
@@ -47,6 +64,8 @@ static void describe(uint32_t pc, uint32_t fault, uint32_t sp, const char *what)
         uint32_t ret = *(volatile uint32_t *)(uintptr_t)sp;
         log("  called from host code at %08X (addr2line -f -C -e <rorpc> %08X)", ret, ret);
     }
+    if (sp && frame)
+        callers(sp, frame);
     char stubs[512];
     last_stubs(stubs, sizeof stubs);
     log("  last stubs called (newest first is last): %s", stubs[0] ? stubs : "(none)");
@@ -66,7 +85,7 @@ static LONG WINAPI on_exception(EXCEPTION_POINTERS *ep)
         fault = (uint32_t)ep->ExceptionRecord->ExceptionInformation[1];
     char what[64];
     snprintf(what, sizeof what, "exception 0x%08lX", (unsigned long)code);
-    describe((uint32_t)ep->ContextRecord->Eip, fault, (uint32_t)ep->ContextRecord->Esp, what);
+    describe((uint32_t)ep->ContextRecord->Eip, fault, (uint32_t)ep->ContextRecord->Esp, (uint32_t)ep->ContextRecord->Ebp, what);
     finish(EXIT_CRASH, "crash");
 }
 
@@ -82,9 +101,9 @@ static void report_main_thread()
     if (SuspendThread(g_main_thread) == (DWORD)-1)
         return;
     CONTEXT c;
-    c.ContextFlags = CONTEXT_CONTROL;
+    c.ContextFlags = CONTEXT_CONTROL | CONTEXT_INTEGER;
     if (GetThreadContext(g_main_thread, &c))
-        describe((uint32_t)c.Eip, 0, 0, "the game thread is");
+        describe((uint32_t)c.Eip, 0, (uint32_t)c.Esp, (uint32_t)c.Ebp, "the game thread is");
 }
 
 void log_backtrace() {}
@@ -113,13 +132,13 @@ static void on_signal(int sig, siginfo_t *si, void *ctx)
     if (sig == SIGTRAP && pc > GUEST_BASE && pc < GUEST_END)
         pc--;               // past the breakpoint
     if (sig == SIGUSR1) {
-        describe(pc, 0, 0, "the game thread is");
+        describe(pc, 0, 0, 0, "the game thread is");
     } else {
         char what[64];
         snprintf(what, sizeof what, "signal %d (%s)", sig, strsignal(sig));
         if (!(pc >= GUEST_BASE && pc < GUEST_END))
             log("source line of the fault: addr2line -f -C -e <rorpc> %08X", pc);
-        describe(pc, (uint32_t)(uintptr_t)si->si_addr, sp, what);
+        describe(pc, (uint32_t)(uintptr_t)si->si_addr, sp, 0, what);
     }
     // Not log_backtrace(): backtrace_symbols allocates, and the heap may be
     // what is broken.

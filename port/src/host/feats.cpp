@@ -46,7 +46,7 @@ enum { FEATS = sizeof kFeats / sizeof kFeats[0] };
 
 bool g_read;
 int g_count[COUNTERS];
-bool g_alive;                   // since the chapter began
+int g_alive;                    // the chapter she began (from 1) and has not died in; 0: none
 std::set<int> g_things;
 int g_shown;
 
@@ -70,8 +70,8 @@ void read_file()
             g_count[a] = b;
         else if (!strcmp(word, "thing") && fscanf(f, "%d", &a) == 1)
             g_things.insert(a);
-        else if (!strcmp(word, "alive"))
-            g_alive = true;
+        else if (!strcmp(word, "alive") && fscanf(f, "%d", &a) == 1)
+            g_alive = a;
     }
     fclose(f);
 }
@@ -90,7 +90,7 @@ void write_file()
     for (const int thing : g_things)
         fprintf(f, "thing %d\n", thing);
     if (g_alive)
-        fputs("alive\n", f);
+        fprintf(f, "alive %d\n", g_alive);
     const bool whole = !ferror(f);
     if (fclose(f) == 0 && whole)
         std::filesystem::rename(part, name, ec);
@@ -133,10 +133,10 @@ void feat_seen(const char *film, int films)
             continue;
         if (i > 0) {
             set(CHAPTER + i - 1, 1);
-            if (g_alive)
+            if (g_alive == i)
                 set(UNHURT, 1);
         }
-        g_alive = true;
+        g_alive = i + 1;
         write_file();
     }
     if (!strcmp(film, "MV07_KOI"))
@@ -197,7 +197,7 @@ extern "C" void ror_feat(int kind, int value)
         break;
     case ROR_FEAT_DIED:
         if (g_alive) {
-            g_alive = false;
+            g_alive = 0;
             write_file();
         }
         break;

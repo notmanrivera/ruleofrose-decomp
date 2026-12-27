@@ -1304,6 +1304,7 @@ extern "C" void func_001C47C4(GamMan *self)
     self->m_dogPos[2] = -100000.0f;
     self->m_dogPos[3] = 0.0f;
 #ifdef ROR_ENHANCE
+    ror_enhance_hide();
     ror_enhance_dress(self);
 #endif
     if (self->chkSysFlg2(0x10000000)) {
@@ -4383,6 +4384,9 @@ extern "C" void func_001CC044(GamMan *arg0, int arg1, unsigned int arg2, int arg
     func_001DB520((FCHRstat *)obj, 8, (void *)&arg3);
     func_001DB520((FCHRstat *)obj, 0x43, (void *)arg5);
     obj->set_flg_v(1);
+#ifdef ROR_ENHANCE
+    ror_enhance_placed(arg2, arg4, arg3, (const float *)arg5);
+#endif
     arg0->m_vfchrList.push_back(obj);
     if (arg0->m_mapNo == arg3) {
         arg0->m_avfchrList.push_back(obj);

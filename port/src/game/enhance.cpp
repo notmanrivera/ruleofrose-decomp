@@ -175,6 +175,7 @@ void ror_enhance_fallen(EmyManager *self)
 void ror_enhance_forget()
 {
     s_fallenNum = s_goneNum = 0;
+    ror_enhance_begin_hide();
 }
 
 void ror_enhance_leave(int id, int script)
