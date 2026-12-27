@@ -88,6 +88,7 @@ uniform ivec4 uBlend;           // a b c d
 uniform ivec4 uMode;            // 0 none 1 the card's 2 read; fix; pabe; date (-1: off)
 uniform float uZMax;
 uniform int uTimes;             // not 0: a restored texture, so many times larger
+uniform int uMark;              // write the depth as the colour
 
 int wrap(int v, int mode, int size, int lo, int hi, int n)
 {
@@ -182,7 +183,7 @@ void main()
         rgb = vec3(clamp(c.rgb, 0, 255));
     }
     if (uAlpha.z != 0) c.a |= 128;
-    oColor = vec4(rgb, float(c.a)) / 255.0;
+    oColor = uMark != 0 ? vec4(gl_FragDepth) : vec4(rgb, float(c.a)) / 255.0;
 }
 )";
 
@@ -218,17 +219,22 @@ void main()
 // Shade where things meet. A flat face is a straight line in 1 / distance
 // across the picture, so the mean of two opposite points minus the one between
 // them is 0 on it and above 0 in a corner: no normals needed.
+// Cut-out things are left out: around each blade of grass the game writes the
+// depth of pixels nobody sees, and the shade behind drew that as an outline.
 const char kCorners[] = R"(#version 330 core
-uniform sampler2D uDepth;
+uniform sampler2D uDepth, uCut;  // uCut: the depth of the last cut-out thing there
 uniform vec4 uLine;             // zero, slope, a pixel's width by its height, scale
 uniform vec4 uArea;             // width, height, radius (the game's units), its pixels at distance 1
 out vec4 oColor;
 float nearness(vec2 at) { return (texelFetch(uDepth, ivec2(at), 0).r * 65536.0 - uLine.x) / uLine.y; }
+bool cut(vec2 at) { return texelFetch(uCut, ivec2(at), 0).r == texelFetch(uDepth, ivec2(at), 0).r; }
 void main()
 {
     oColor = vec4(1.0);
     float mine = nearness(gl_FragCoord.xy);
     if (texelFetch(uDepth, ivec2(gl_FragCoord.xy), 0).r <= 0.0 || mine <= 0.0)
+        return;
+    if (cut(gl_FragCoord.xy))
         return;
     float away = 1.0 / mine, radius = clamp(uArea.z * uArea.w * mine, 2.0, 48.0) * uLine.w;
     float unit = radius / (uLine.w * uArea.w * mine);       // the radius used, in the game's units
@@ -240,6 +246,8 @@ void main()
         vec2 by = vec2(cos(angle) / uLine.z, sin(angle)) * radius * far;
         vec2 a = gl_FragCoord.xy + by, b = gl_FragCoord.xy - by;
         if (min(a, b) != max(min(a, b), vec2(0.0)) || max(a, b).x >= uArea.x || max(a, b).y >= uArea.y)
+            continue;
+        if (cut(a) || cut(b))
             continue;
         float hollow = (0.5 * (nearness(a) + nearness(b)) - mine) * away * away;
         sum += clamp((hollow - step16) / (unit * far) * 1.6 - 0.12, 0.0, 1.0) * (1.0 - smoothstep(0.8, 1.8, hollow / unit));
@@ -269,6 +277,8 @@ void main()
 GLuint g_show, g_empty;
 GLint g_from, g_bright, g_look;
 GLuint g_corners, g_corners_blur;
+Image g_cut;                    // see uCut
+GLint g_mark;
 bool g_shared;
 Image g_shown[6];
 GLsync g_drawn_there[6];                         // the card has finished it
@@ -334,6 +344,7 @@ bool make_program()
         gl.UseProgram(p);
         gl.Uniform1i(gl.GetUniformLocation(p, "uDepth"), 0);
         gl.Uniform1i(gl.GetUniformLocation(p, "uShade"), 1);
+        gl.Uniform1i(gl.GetUniformLocation(p, "uCut"), 2);
     }
     gl.GenVertexArrays(1, &g_empty);
     gl.UseProgram(g_show);
@@ -343,7 +354,7 @@ bool make_program()
     g_look = gl.GetUniformLocation(g_show, "uLook");
     gl.UseProgram(g_program);
     const struct { GLint *at; const char *name; } uniforms[] = {
-        {&g_times, "uTimes"}, {&g_view, "uView"}, {&g_tex, "uTex"}, {&g_size, "uSize"}, {&g_region, "uRegion"}, {&g_filter, "uFilter"},
+        {&g_times, "uTimes"}, {&g_mark, "uMark"}, {&g_view, "uView"}, {&g_tex, "uTex"}, {&g_size, "uSize"}, {&g_region, "uRegion"}, {&g_filter, "uFilter"},
         {&g_lod, "uLod"}, {&g_alpha, "uAlpha"}, {&g_fog, "uFog"}, {&g_test, "uTest"}, {&g_blend, "uBlend"},
         {&g_mode, "uMode"}, {&g_zmax, "uZMax"}};
     for (const auto &u : uniforms)
@@ -404,6 +415,28 @@ void drop(Image &i)
     if (i.frame)
         gl.DeleteFramebuffers(1, &i.frame);
     i = Image();
+}
+void clear_cut()
+{
+    gl.BindFramebuffer(GL_FRAMEBUFFER, g_cut.frame);
+    gl.Disable(GL_SCISSOR_TEST);
+    gl.ColorMask(1, 1, 1, 1);
+    gl.ClearColor(0, 0, 0, 0);
+    gl.Clear(GL_COLOR_BUFFER_BIT);
+}
+void cut_image(int w, int h)
+{
+    if (g_cut.w >= w && g_cut.h >= h)
+        return;
+    w = SDL_max(w, g_cut.w);
+    h = SDL_max(h, g_cut.h);
+    drop(g_cut);
+    g_cut.w = w;
+    g_cut.h = h;
+    g_cut.texture = new_texture(w, h, false, nullptr);
+    gl.TexImage2D(GL_TEXTURE_2D, 0, GL_R32F, w, h, 0, GL_RED, GL_FLOAT, nullptr);
+    g_cut.frame = new_frame(g_cut.texture, false);
+    clear_cut();
 }
 
 }  // namespace
@@ -623,7 +656,10 @@ void gl_corners(int target, int depth, int rows, float zero, float slope, float 
     static Image shade;
     const Image &t = g_images[(size_t)target], &z = g_images[(size_t)depth];
     const int w = SDL_min(t.w, z.w) * g_scale, h = SDL_min(rows, SDL_min(t.h, z.h)) * g_scale;
+    cut_image(w, h);
     whole_image(shade, w, h);
+    gl.ActiveTexture(GL_TEXTURE2);
+    gl.BindTexture(GL_TEXTURE_2D, g_cut.texture);
     gl.ActiveTexture(GL_TEXTURE0);
     gl.BindTexture(GL_TEXTURE_2D, z.texture);
     for (const GLuint p : {g_corners, g_corners_blur}) {
@@ -644,6 +680,7 @@ void gl_corners(int target, int depth, int rows, float zero, float slope, float 
     gl.BlendEquationSeparate(GL_FUNC_ADD, GL_FUNC_ADD);
     gl.BlendFuncSeparate(GL_ZERO, GL_SRC_COLOR, GL_ZERO, GL_ONE);
     gl.DrawArrays(GL_TRIANGLES, 0, 3);
+    clear_cut();
 }
 
 unsigned gl_show(int target, int x, int y, int w, int h, int slot, bool scene)
@@ -669,6 +706,9 @@ void gl_draw(const GlState &s, const std::vector<GlVertex> &v)
 {
     if (v.empty() || !s.ztst || s.x0 > s.x1 || s.y0 > s.y1)
         return;
+    const bool mark = s.cut_out && s.zwrite && s.depth >= 0 && s.atst > 1;
+    if (mark)
+        cut_image(g_images[(size_t)s.target].w * g_scale, g_images[(size_t)s.target].h * g_scale);
     const Image &target = g_images[(size_t)s.target];
     const bool read = s.reads_picture(), own = s.texture == s.target;
     if (read || own) {
@@ -747,6 +787,17 @@ void gl_draw(const GlState &s, const std::vector<GlVertex> &v)
         gl.ColorMask(rgb && s.write_rgb[0], rgb && s.write_rgb[1], rgb && s.write_rgb[2], a);
         gl.DepthMask(z);
         gl.DrawArrays(GL_TRIANGLES, 0, (GLsizei)v.size());
+    }
+    if (mark) {
+        gl.FramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, g_cut.texture, 0);
+        gl.Disable(GL_BLEND);
+        gl.DepthFunc(GL_EQUAL);
+        gl.DepthMask(0);
+        gl.ColorMask(1, 1, 1, 1);
+        gl.Uniform4i(g_test, s.atst, s.aref, 0, 0);
+        gl.Uniform1i(g_mark, 1);
+        gl.DrawArrays(GL_TRIANGLES, 0, (GLsizei)v.size());
+        gl.Uniform1i(g_mark, 0);
     }
 }
 

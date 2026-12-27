@@ -25,6 +25,7 @@ struct GlState {
     int x0, y0, x1, y1;                         // scissor, inclusive
     int ztst = 1;
     bool zwrite = false;
+    bool cut_out = false;                       // grass, leaves, bars: no shade in corners from them
     float zmax = 65535;
     bool write_rgb[3] = {true, true, true}, write_a = true;
     int tfx = 0, wms = 0, wmt = 0, minu = 0, maxu = 0, minv = 0, maxv = 0, tw = 0, th = 0;

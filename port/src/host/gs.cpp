@@ -1405,6 +1405,7 @@ struct HwTexture {
     int times = 0;                  // of a restored one: how much larger
     int alpha = -1;                 // its alpha, when it is the same all over
     uint64_t coming = 0;            // its name, while another thread reads it
+    bool cut_out = false;           // a good part of it is clear
 };
 // Restored textures by name: the game puts the same one in many places.
 struct HwNew { uint64_t name; int image, times; unsigned used; };
@@ -1692,6 +1693,10 @@ static const HwTexture &hw_texture(Texture &t)
     const bool scaled = letters[0] != 0.0f && g_hw_scale > 1 && indexed && sharp_text(pixels, w, h, g_hw_scale, letters[1], larger);
     const int image = scaled ? gl_texture(w * g_hw_scale, h * g_hw_scale, larger.data()) : gl_texture(w, h, pixels.data());
     g_hw_textures.push_back(HwTexture{key, image, g_hw_pictures, scaled});
+    size_t clear = 0;
+    for (const uint32_t p : pixels)
+        clear += p >> 24 < 32;
+    g_hw_textures.back().cut_out = clear * 100 > pixels.size() * 15;
     if (new_wanted() && w * h >= 256) {
         const uint64_t name = new_name(pixels, w, h, g_hw_textures.back().alpha);
         new_dump(name, pixels, w, h);
@@ -1833,6 +1838,7 @@ static void hw_begin()
             s.texture = x.image;
             s.texture_scaled = x.scaled;
             s.times = x.times;
+            s.cut_out = x.cut_out && g_hw_solid && g_enhance.corners != 0.0f;
         }
         g_state_changed = false;        // hw_texture may bring a target back
     }
