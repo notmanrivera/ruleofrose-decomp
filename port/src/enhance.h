@@ -11,6 +11,7 @@ struct RorEnhance {
     float resolution;   // times the original picture each way, 1 = the game's
     float letters;      // 1: the texts at the size of the picture, not as squares
     float shade;        // behind the texts, 0-1
+    float captions;     // 1: sounds that tell something, in words
     float smooth;       // a picture between every two
     float wide;         // the scene for a 16:9 screen
     float bright;       // of the picture, 1 = the game's
@@ -117,6 +118,10 @@ void ror_enhance_view(float *minX, float *maxX, float minY, float maxY);
 int ror_wide_x(int x);                          // of the screen, in GS units: flat things keep their shape
 int ror_wide_box(int x, int left, int right);   // the same for a box, unless it covers the screen
 
+// port/src/game/captions.cpp
+struct GamSndMan;
+void ror_enhance_sound(GamSndMan *self, int id, int left, int right);   // one starts, or goes on; how loud, 0-128
+
 // port/src/game/find.cpp
 void ror_enhance_find(MagScene *scene);         // once per frame at play, after the camera
 void ror_enhance_called();                      // she calls him
@@ -126,6 +131,8 @@ struct RorDot { float x, y, w, h, light; };     // middle, half sizes, 0-1: in t
 void ror_prints(const struct RorDot *dots, int num);     // for this frame
 enum { ROR_MARK_OPEN, ROR_MARK_LOCKED, ROR_MARK_KEY, ROR_MARK_NEW };
 struct RorMapMark { float x, y; int kind; };    // in the game's 512x448 picture
+int ror_ticks(void);                            // the game's frames so far, 30 a second
+void ror_caption(const char *text, int side);   // for a moment; -1: at the left, 0: in the middle, 1: at the right
 void ror_map_goal(const char *line);             // for this frame: high on the map
 void ror_map_marks(const struct RorMapMark *marks, int num, int chosen, const char *line, const char *more);   // for this frame; `chosen`, or -1: the one the two lines are about
 

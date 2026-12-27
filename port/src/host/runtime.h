@@ -135,6 +135,7 @@ const char *input_hurry_sign();  // --improve skip: the key that would run this 
 const char *input_sign();        // --improve sign: the key something would answer now, or null
 void sign_draw(SDL_Renderer *r, int w, int h, const char *label);       // (options.cpp)
 void hurry_draw(SDL_Renderer *r, int w, int h, const char *label);
+void captions_draw(SDL_Renderer *r, int w, int h);
 void notice_draw(SDL_Renderer *r, int w, int h);
 void prints_draw(SDL_Renderer *r, int w, int h);
 void marks_draw(SDL_Renderer *r, int w, int h);
