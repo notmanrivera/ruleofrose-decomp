@@ -230,6 +230,11 @@ def unmark(t):
         flat[i, 6:9] = good[near.argmin(), 6:9]
 
 
+# The scenes' face is neutral at rest; the one she plays with is worried: the inner
+# ends of the brows up, the outer ones down. Degrees for the bones that move them.
+WORRY = {"b_bl_l1": 4.5, "b_bl_r1": 4.5, "b_bl_l2": -10, "b_bl_l03": -10}
+
+
 def turn_at(point, axis, angle):
     """Turns row vectors around an axis through a point."""
     x, y, z = axis
@@ -333,6 +338,10 @@ def transplant(play, film, tone):
     for side in "lr":
         hand = next(i for i, n in film.bones.items() if n == f"Bip01 {side.upper()} Hand")
         moves.update(curl(play, film, side, soup, moves[hand]))
+    for i, n in film.bones.items():
+        if n in WORRY:
+            at = np.linalg.inv(film.rest[i])[3, :3]
+            moves[i] = turn_at(at, (1, 0, 0), -np.radians(WORRY[n])) @ moves[i]
     parts = {}
     for m, t in soup.items():
         unmark(t)

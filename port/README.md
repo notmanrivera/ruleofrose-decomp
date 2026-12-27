@@ -289,7 +289,7 @@ python port/tools/models.py --iso RuleOfRose.iso --room au_vipwa --out models \
 
 The first gives Jennifer, while you play, the mesh the disc has for the scenes
 (10000 triangles, not 3000), on her own skeleton, so she moves as before; its hands are
-closed as hers and its colours brought to hers. Only her everyday clothes; it
+closed as hers, its brows as worried as hers and its colours brought to hers. Only her everyday clothes; it
 holds from the next start on. The other two list a room's meshes and round the
 ones named. The files are the game's: do not commit or publish them.
 
