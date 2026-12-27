@@ -16720,7 +16720,63 @@ void func_00236BA0(I3dMatrix theOut, const I3dMatrix theIn, const I3dVector theT
 INCLUDE_ASM("asm/nonmatchings/mw/i3d", func_00236BA0);
 #endif
 
+#ifdef TARGET_PS2
 INCLUDE_ASM("asm/nonmatchings/mw/i3d", func_00236BD8);
+#else
+static float vuReciprocal(float value)
+{
+    I3dFloat x;
+    x.value = vuInput(value);
+    if (x.value == 0.0f) {
+        x.bits |= 0x7F7FFFFFu;
+        return x.value;
+    }
+    return vuRound(1.0 / x.value);
+}
+
+static void vuCross(I3dVector out, const I3dVector a, const I3dVector b)
+{
+    for (int lane = 0; lane < 3; ++lane) {
+        int y = (lane + 1) % 3;
+        int z = (lane + 2) % 3;
+        out[lane] = vuAdd(vuMul(a[y], b[z]), -vuMul(b[y], a[z]));
+    }
+}
+
+static unsigned int inverseAffine(void *out, const void *first, const void *)
+{
+    const I3dMatrix &in = *(const I3dMatrix *)first;
+    I3dMatrix cofactors, result;
+    vuCross(cofactors[2], in[0], in[1]);
+    vuCross(cofactors[0], in[1], in[2]);
+    vuCross(cofactors[1], in[2], in[0]);
+    float determinant = vuAdd(vuMul(cofactors[2][0], in[2][0]), vuMul(cofactors[2][1], in[2][1]));
+    determinant = vuAdd(determinant, vuMul(cofactors[2][2], in[2][2]));
+    float scale = vuAdd(0.0f, vuReciprocal(determinant));
+    for (int row = 0; row < 3; ++row) {
+        for (int lane = 0; lane < 3; ++lane)
+            result[row][lane] = vuMul(scale, cofactors[lane][row]);
+        result[row][3] = 0.0f;
+    }
+    for (int lane = 0; lane < 3; ++lane) {
+        float sum = vuMul(result[0][lane], vuAdd(0.0f, -in[3][0]));
+        for (int row = 1; row < 3; ++row)
+            sum = vuAdd(sum, vuMul(result[row][lane], vuAdd(0.0f, -in[3][row])));
+        result[3][lane] = sum;
+    }
+    result[3][3] = 1.0f;
+    memcpy(out, result, sizeof result);
+    return 0;
+}
+
+static const I3dKernel inverse36BD8(0x00236BD8, I3dKernel::Memory, sizeof(I3dMatrix),
+                                    sizeof(I3dMatrix), 0, inverseAffine);
+
+void func_00236BD8(I3dMatrix theOut, const I3dMatrix theIn)
+{
+    inverse36BD8.run(theOut, theIn, 0);
+}
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/mw/i3d", func_00236C78);
 
