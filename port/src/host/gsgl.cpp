@@ -87,6 +87,7 @@ uniform ivec4 uTest;            // test, reference, the other pass
 uniform ivec4 uBlend;           // a b c d
 uniform ivec4 uMode;            // 0 none 1 the card's 2 read; fix; pabe; date (-1: off)
 uniform float uZMax;
+uniform int uTimes;             // not 0: a restored texture, so many times larger
 
 int wrap(int v, int mode, int size, int lo, int hi, int n)
 {
@@ -105,8 +106,20 @@ ivec4 fetch(int u, int v)
         c.a = uAlpha.y != 0 && c.rgb == ivec3(0) ? 0 : uAlpha.x;
     return c;
 }
+ivec4 restored(vec2 uv)
+{
+    vec2 size = vec2(uSize.xy), dx = dFdx(uv / size), dy = dFdy(uv / size);
+    if (uSize.z > 1) uv.x = uSize.z == 2 ? clamp(uv.x, float(uRegion.x) + 0.5, float(uRegion.y) + 0.5)
+        : float((int(floor(uv.x)) & uRegion.x) | uRegion.y) + fract(uv.x);
+    if (uSize.w > 1) uv.y = uSize.w == 2 ? clamp(uv.y, float(uRegion.z) + 0.5, float(uRegion.w) + 0.5)
+        : float((int(floor(uv.y)) & uRegion.z) | uRegion.w) + fract(uv.y);
+    if (uSize.z == 1) uv.x = clamp(uv.x, 0.5 / float(uTimes), size.x - 0.5 / float(uTimes));
+    if (uSize.w == 1) uv.y = clamp(uv.y, 0.5 / float(uTimes), size.y - 0.5 / float(uTimes));
+    return ivec4(textureGrad(uTexture, uv / size, dx, dy) * 255.0 + 0.5);
+}
 ivec4 texel(vec2 uv, float q)
 {
+    if (uTimes != 0) return restored(uv);
     bool linear = uFilter.x != 0;
     if (uFilter.x != uFilter.y) {
         float lod = uLod.x + (uFilter.z != 0 ? 0.0 : log2(1.0 / max(abs(q), 1e-20)) * uLod.y);
@@ -260,7 +273,7 @@ bool g_shared;
 Image g_shown[6];
 GLsync g_drawn_there[6];                         // the card has finished it
 
-GLint g_view, g_tex, g_size, g_region, g_filter, g_lod, g_alpha, g_fog, g_test, g_blend, g_mode, g_zmax;
+GLint g_times, g_view, g_tex, g_size, g_region, g_filter, g_lod, g_alpha, g_fog, g_test, g_blend, g_mode, g_zmax;
 
 GLuint shader(GLenum type, const char *text)
 {
@@ -330,7 +343,7 @@ bool make_program()
     g_look = gl.GetUniformLocation(g_show, "uLook");
     gl.UseProgram(g_program);
     const struct { GLint *at; const char *name; } uniforms[] = {
-        {&g_view, "uView"}, {&g_tex, "uTex"}, {&g_size, "uSize"}, {&g_region, "uRegion"}, {&g_filter, "uFilter"},
+        {&g_times, "uTimes"}, {&g_view, "uView"}, {&g_tex, "uTex"}, {&g_size, "uSize"}, {&g_region, "uRegion"}, {&g_filter, "uFilter"},
         {&g_lod, "uLod"}, {&g_alpha, "uAlpha"}, {&g_fog, "uFog"}, {&g_test, "uTest"}, {&g_blend, "uBlend"},
         {&g_mode, "uMode"}, {&g_zmax, "uZMax"}};
     for (const auto &u : uniforms)
@@ -505,12 +518,21 @@ int gl_target(int w, int h, bool depth)
     return keep(i);
 }
 
-int gl_texture(int w, int h, const uint32_t *pixels)
+int gl_texture(int w, int h, const uint32_t *pixels, bool restored)
 {
     Image i;
     i.w = w;
     i.h = h;
     i.texture = new_texture(w, h, false, pixels);
+    if (restored) {
+        static const PFNGLGENERATEMIPMAPPROC smaller = (PFNGLGENERATEMIPMAPPROC)SDL_GL_GetProcAddress("glGenerateMipmap");
+        gl.TexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAX_LEVEL, 1000);
+        gl.TexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR_MIPMAP_LINEAR);
+        gl.TexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
+        gl.TexParameteri(GL_TEXTURE_2D, 0x84FE /* the most anisotropy */, 8);
+        gl.GetError();                              // a card without it
+        smaller(GL_TEXTURE_2D);
+    }
     return keep(i);
 }
 
@@ -670,6 +692,10 @@ void gl_draw(const GlState &s, const std::vector<GlVertex> &v)
     if (s.texture >= 0) {
         gl.ActiveTexture(GL_TEXTURE0);
         gl.BindTexture(GL_TEXTURE_2D, own ? g_copy : g_images[(size_t)s.texture].texture);
+        if (s.times) {
+            gl.TexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, s.wms == 0 ? GL_REPEAT : GL_CLAMP_TO_EDGE);
+            gl.TexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, s.wmt == 0 ? GL_REPEAT : GL_CLAMP_TO_EDGE);
+        }
     }
     gl.Viewport(0, 0, target.w * g_scale, target.h * g_scale);
     gl.Enable(GL_SCISSOR_TEST);
@@ -700,6 +726,7 @@ void gl_draw(const GlState &s, const std::vector<GlVertex> &v)
     gl.Uniform4i(g_blend, s.abe ? s.a : -1, s.b, s.c, s.d);
     gl.Uniform4i(g_mode, mode, s.fix, s.pabe, s.date ? s.datm : -1);
     gl.Uniform1f(g_zmax, s.zmax);
+    gl.Uniform1i(g_times, s.times);
     uniform4f()(g_view, (float)target.w, (float)target.h, (float)g_scale, 0);
     gl.BindVertexArray(g_array);
     gl.BindBuffer(GL_ARRAY_BUFFER, g_buffer);

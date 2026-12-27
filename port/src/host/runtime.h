@@ -36,6 +36,7 @@ struct Options {
     bool headless = false;      // --headless: SDL's dummy video driver, no GL
     bool no_gl = false;         // --no-gl: draw the window without the graphics card
     std::string card;           // --card: the memory card's directory
+    std::string textures = "textures", dump_textures;    // --textures, --dump-textures (newtex.h)
     std::string photos;         // --photos: where the photo mode's go; empty: the user's pictures
     std::string shots;          // --screenshots: directory for PNG files
     std::string wav;            // --wav: file for the sound

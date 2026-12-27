@@ -56,6 +56,7 @@ constexpr EnhanceEntry kEnhance[] = {
     {"smooth", &RorEnhance::smooth, 0, 1, 0, 1, 1, "60 pictures", "twice as many pictures a second; the game itself goes as always"},
     {"wide", &RorEnhance::wide, 0, 1, 0, 1, 1, "Wide screen", "sees more to the sides, for a 16:9 screen; films stay as they are"},
     {"bright", &RorEnhance::bright, 1, 1, 1, 2, 0.25f, "Brighter picture", "lifts the dark parts of the picture"},
+    {"textures", &RorEnhance::textures, 0, 1, 0, 1, 1, "Restored textures", "remaster: larger ones, from the textures folder"},
     {"corners", &RorEnhance::corners, 0, 0.5f, 0, 1, 0.25f, "Shade in corners", "remaster: soft shade where things meet; the graphics card draws it"},
     {"vignette", &RorEnhance::vignette, 0, 0.25f, 0, 1, 0.25f, "Dark edges", "remaster: the scene darker towards the edges of the picture"},
     {"colour", &RorEnhance::colour, 0, 0.5f, 0, 1, 0.25f, "Film colours", "remaster: cool shadows, warm lights, more contrast"},
@@ -101,7 +102,7 @@ bool enhance_set(const std::string &item, std::string &err)
     if ((name == "all" || name == "none") && eq == std::string::npos) {
         for (const EnhanceEntry &e : kEnhance)
             if (name == "none" || (e.value != &RorEnhance::dress && e.value != &RorEnhance::coat && e.value != &RorEnhance::hide && e.value != &RorEnhance::dev
-                && e.value != &RorEnhance::corners && e.value != &RorEnhance::vignette && e.value != &RorEnhance::colour))    // those are for who asks for them
+                && e.value != &RorEnhance::textures && e.value != &RorEnhance::corners && e.value != &RorEnhance::vignette && e.value != &RorEnhance::colour))    // those are for who asks for them
                 g_enhance.*e.value = name == "all" ? e.on : e.off;
         return true;
     }

@@ -146,7 +146,7 @@ add_library(ror_runtime OBJECT
     src/host/keep.cpp
     src/host/main.cpp
     src/host/options.cpp
-    src/host/language.cpp src/host/keywords.cpp src/host/sharptext.cpp src/host/gallery.cpp src/host/feats.cpp
+    src/host/language.cpp src/host/keywords.cpp src/host/sharptext.cpp src/host/newtex.cpp src/host/gallery.cpp src/host/feats.cpp
     src/host/launcher.cpp src/host/chalk.cpp
     src/host/sha1.cpp
     src/host/stubs.cpp

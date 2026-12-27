@@ -18,6 +18,7 @@ struct GlVertex {
     float fog;
 };
 struct GlState {
+    int times = 0;                              // not 0: a restored texture, so many times larger
     int target = -1, depth = -1;                // images; depth may be none
     int texture = -1;                           // an image, or none
     bool texture_scaled = false;                // it is a target or a page of text, N times larger
@@ -47,7 +48,7 @@ bool gl_start();                // on the thread that draws; false: no OpenGL 3.
 void gl_lost();                 // gl_start fails from now on
 void gl_scale(int n);           // forgets every image
 int gl_target(int w, int h, bool depth);
-int gl_texture(int w, int h, const uint32_t *pixels);
+int gl_texture(int w, int h, const uint32_t *pixels, bool restored = false);     // restored: with smaller copies, for far away
 void gl_free(int image);
 // A target from and to the original's size. Depths are floats, z / zmax + 1.
 void gl_load(int target, int w, int h, const void *pixels);

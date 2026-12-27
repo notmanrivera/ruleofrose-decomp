@@ -5,6 +5,7 @@
 #include "gs.h"
 #include "enhance.h"
 #include "gsgl.h"
+#include "newtex.h"
 #include "sharptext.h"
 #include "runtime.h"
 
@@ -1401,7 +1402,13 @@ struct HwTexture {
     int image;
     unsigned used;
     bool scaled;
+    int times = 0;                  // of a restored one: how much larger
+    int alpha = -1;                 // its alpha, when it is the same all over
+    uint64_t coming = 0;            // its name, while another thread reads it
 };
+// Restored textures by name: the game puts the same one in many places.
+struct HwNew { uint64_t name; int image, times; unsigned used; };
+static std::vector<HwNew> g_hw_new;
 static int g_hw_scale;                      // 0: the processor draws
 static std::vector<Hw> g_hw;
 static std::vector<HwTexture> g_hw_textures;
@@ -1616,6 +1623,40 @@ static uint64_t hw_content(Range r)
 }
 
 // The card's copy of a texture in memory.
+static bool hw_known(HwTexture &x)
+{
+    for (HwNew &n : g_hw_new)
+        if (n.name == x.coming && n.image >= 0) {
+            if (!x.times)
+                gl_free(x.image);
+            x.image = n.image;
+            x.times = n.times;
+            x.scaled = false;
+            n.used = g_hw_pictures;
+            return true;
+        }
+    return false;
+}
+static void hw_restored(HwTexture &x, int w, int h)
+{
+    if (x.times || hw_known(x)) {
+        for (HwNew &n : g_hw_new)
+            if (n.image == x.image)
+                n.used = g_hw_pictures;
+        return;
+    }
+    static std::vector<uint32_t> pixels;
+    int times = 0;
+    const NewState now = new_take(x.coming, w, h, x.alpha, pixels, times);
+    if (now == NEW_WAIT)
+        return;
+    if (now == NEW_READY) {
+        g_hw_new.push_back(HwNew{x.coming, gl_texture(w * times, h * times, pixels.data(), true), times, g_hw_pictures});
+        hw_known(x);
+        return;
+    }
+    x.coming = 0;
+}
 static const HwTexture &hw_texture(Texture &t)
 {
     const int w = 1 << t.tw, h = 1 << t.th;
@@ -1633,9 +1674,13 @@ static const HwTexture &hw_texture(Texture &t)
     const float letters[2] = {g_enhance.letters, g_enhance.shade};
     if (letters[0] != 0.0f && g_hw_scale > 1)
         key = hash(key, letters, sizeof letters);
+    if (g_enhance.textures != 0.0f)
+        key ^= 0x9E3779B97F4A7C15ull;
     for (HwTexture &x : g_hw_textures)
         if (x.key == key) {
             x.used = g_hw_pictures;
+            if (x.coming)
+                hw_restored(x, w, h);
             return x;
         }
     static std::vector<uint32_t> pixels;
@@ -1647,6 +1692,14 @@ static const HwTexture &hw_texture(Texture &t)
     const bool scaled = letters[0] != 0.0f && g_hw_scale > 1 && indexed && sharp_text(pixels, w, h, g_hw_scale, letters[1], larger);
     const int image = scaled ? gl_texture(w * g_hw_scale, h * g_hw_scale, larger.data()) : gl_texture(w, h, pixels.data());
     g_hw_textures.push_back(HwTexture{key, image, g_hw_pictures, scaled});
+    if (new_wanted() && w * h >= 256) {
+        const uint64_t name = new_name(pixels, w, h, g_hw_textures.back().alpha);
+        new_dump(name, pixels, w, h);
+        HwTexture &x = g_hw_textures.back();
+        x.coming = name;
+        if (g_enhance.textures == 0.0f || (!hw_known(x) && !new_exists(name)))
+            x.coming = 0;
+    }
     return g_hw_textures.back();
 }
 
@@ -1654,6 +1707,7 @@ static void hw_forget()
 {
     g_hw.clear();
     g_hw_textures.clear();
+    g_hw_new.clear();
     g_hw_batch.clear();
     g_hw_frame = g_hw_depth = nullptr;
     g_hw_scene.frame = nullptr;
@@ -1778,6 +1832,7 @@ static void hw_begin()
             const HwTexture &x = hw_texture(t);
             s.texture = x.image;
             s.texture_scaled = x.scaled;
+            s.times = x.times;
         }
         g_state_changed = false;        // hw_texture may bring a target back
     }
@@ -1915,7 +1970,7 @@ bool gs_wants_card()
 {
     static const bool test = getenv("ROR_GS_CARD") != nullptr;      // at the original size too
     return g_enhance.resolution > 1 || g_enhance.smooth != 0.0f
-        || g_enhance.corners != 0.0f || g_enhance.vignette != 0.0f || g_enhance.colour != 0.0f || test;
+        || g_enhance.textures != 0.0f || !g_opt.dump_textures.empty() || g_enhance.corners != 0.0f || g_enhance.vignette != 0.0f || g_enhance.colour != 0.0f || test;
 }
 std::atomic<bool> g_card_draws{false};
 
@@ -1947,10 +2002,20 @@ static void hw_turn()
         hw_flush();
         for (size_t k = 0; k < g_hw_textures.size();)
             if (g_hw_pictures - g_hw_textures[k].used > 300) {
-                gl_free(g_hw_textures[k].image);
+                if (!g_hw_textures[k].times)
+                    gl_free(g_hw_textures[k].image);
                 g_hw_textures[k] = g_hw_textures.back();
                 g_hw_textures.pop_back();
                 g_state_changed = true;
+            } else {
+                k++;
+            }
+        // Those a texture still in use shows were used no longer ago than it.
+        for (size_t k = 0; k < g_hw_new.size();)
+            if (g_hw_pictures - g_hw_new[k].used > 600) {
+                gl_free(g_hw_new[k].image);
+                g_hw_new[k] = g_hw_new.back();
+                g_hw_new.pop_back();
             } else {
                 k++;
             }
