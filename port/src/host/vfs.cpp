@@ -4,6 +4,7 @@
 // matching names without case and without the ";1" version. host0: (the
 // development host, for logs and dumps) is ./ror-host0/. Nothing is read
 // from the repository.
+#include "enhance.h"
 #include "runtime.h"
 
 #include <stdio.h>
@@ -156,12 +157,24 @@ private:
 typedef std::map<uint32_t, std::vector<uint8_t>> Patches;       // by offset
 std::map<std::string, Patches> g_patches;
 
+// Rooms with other models (--improve models): files of the user's that stand
+// after the end of MAPUNIT.BIN, and a header that says so.
+struct Added {
+    uint32_t at, size;
+    std::string path;
+};
+const char kUnits[] = "DATA/BG/MAPUNIT.BIN";
+std::vector<Added> g_added;
+Patches g_units;                // the header
+
 struct Handle {
+    bool added = false;         // g_added goes on where the file ends
     const Patches *patches = nullptr;
     FILE *host = nullptr;   // --disc or host0:
     IsoEntry iso{};
     bool is_iso = false;
     int64_t pos = 0;
+    int64_t size() const { return added && !g_added.empty() ? (int64_t)g_added.back().at + g_added.back().size : (int64_t)iso.size; }
 };
 
 Iso g_iso;
@@ -268,6 +281,63 @@ static void patch(const Patches &patches, int64_t pos, uint8_t *buf, int64_t n)
     }
 }
 
+// Looks once in g_opt.models for NAME.rpk, NAME being a unit's. The header is an
+// RTPK's with sizes, offsets and names (docs/formats/mapunit.md).
+static void find_units(Handle &h)
+{
+    static bool looked;
+    if (g_enhance.models != 0.0f && !looked) {
+        looked = true;
+        std::vector<uint8_t> d(0x1800);
+        if (!g_iso.read(h.iso.lba, 0, d.data(), (uint32_t)d.size()) || memcmp(d.data(), "RTPK", 4) != 0)
+            return;
+        const auto u32 = [&](size_t o) -> uint32_t & { return *(uint32_t *)&d[o]; };
+        const size_t n = d[14] | d[15] << 8;
+        size_t name = 0x20 + 8 * n;
+        uint32_t end = (h.iso.size + 0x7FF) / 0x800 * 0x800;
+        for (size_t k = 0; k < n && name < d.size(); k++) {
+            const std::string unit((const char *)&d[name], strnlen((const char *)&d[name], d.size() - name));
+            name += unit.size() + 1;
+            const std::string path = g_opt.models + "/" + unit.substr(0, unit.find('.')) + ".rpk";
+            std::error_code ec;
+            const auto size = fs::file_size(path, ec);
+            if (ec || size < 0x20 || size > 0x1000000)
+                continue;
+            u32(0x20 + 4 * k) = (uint32_t)size;
+            u32(0x20 + 4 * (n + k)) = end;
+            g_added.push_back(Added{end, ((uint32_t)size + 0x7FF) / 0x800 * 0x800, path});
+            end += g_added.back().size;
+        }
+        if (!g_added.empty())
+            g_units[0] = d;
+        log("models: %d rooms in %s", (int)g_added.size(), g_opt.models.c_str());
+    }
+    // The game keeps the header it read: what it points to stays there.
+    h.added = !g_added.empty();
+    if (h.added && g_enhance.models != 0.0f)
+        h.patches = &g_units;
+}
+
+static bool read_added(int64_t pos, uint8_t *buf, int64_t n)
+{
+    for (const Added &a : g_added) {
+        const int64_t from = std::max<int64_t>(pos, a.at), to = std::min<int64_t>(pos + n, (int64_t)a.at + a.size);
+        if (from >= to)
+            continue;
+        FILE *f = fopen(a.path.c_str(), "rb");
+        if (!f || !file_seek(f, from - a.at)) {
+            log("models: cannot read %s", a.path.c_str());
+            if (f)
+                fclose(f);
+            return false;
+        }
+        const size_t got = fread(buf + (from - pos), 1, (size_t)(to - from), f);
+        memset(buf + (from - pos) + got, 0, (size_t)(to - from) - got);
+        fclose(f);
+    }
+    return true;
+}
+
 int vfs_open(const char *ps2_path, int flags)
 {
     std::string device;
@@ -299,6 +369,8 @@ int vfs_open(const char *ps2_path, int flags)
     const auto patches = g_patches.find(rel);
     if (patches != g_patches.end() && device.rfind("HOST", 0) != 0)
         h->patches = &patches->second;
+    if (h->is_iso && rel == kUnits)
+        find_units(*h);
     int fd = g_next_fd++;
     g_handles[fd] = std::move(h);
     return fd;
@@ -311,9 +383,11 @@ int vfs_read(int fd, void *buf, int size)
         return -1;
     Handle &h = *it->second;
     if (h.is_iso) {
-        int64_t left = (int64_t)h.iso.size - h.pos;
-        int n = (int)std::min<int64_t>(size, std::max<int64_t>(left, 0));
-        if (n && !(file_seek(g_iso.f, (int64_t)h.iso.lba * 2048 + h.pos) && fread(buf, 1, n, g_iso.f) == (size_t)n))
+        const int n = (int)std::min<int64_t>(size, std::max<int64_t>(h.size() - h.pos, 0));
+        const int disc = (int)std::min<int64_t>(n, std::max<int64_t>((int64_t)h.iso.size - h.pos, 0));
+        if (disc && !(file_seek(g_iso.f, (int64_t)h.iso.lba * 2048 + h.pos) && fread(buf, 1, disc, g_iso.f) == (size_t)disc))
+            return -1;
+        if (n > disc && !read_added(h.pos, (uint8_t *)buf, n))
             return -1;
         if (h.patches)
             patch(*h.patches, h.pos, (uint8_t *)buf, n);
@@ -342,7 +416,7 @@ int vfs_seek(int fd, int offset, int whence)
         return -1;
     Handle &h = *it->second;
     if (h.is_iso) {
-        int64_t base = whence == 0 ? 0 : whence == 1 ? h.pos : (int64_t)h.iso.size;
+        int64_t base = whence == 0 ? 0 : whence == 1 ? h.pos : h.size();
         int64_t p = base + offset;
         if (p < 0)
             return -1;

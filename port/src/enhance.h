@@ -16,6 +16,7 @@ struct RorEnhance {
     float wide;         // the scene for a 16:9 screen
     float bright;       // of the picture, 1 = the game's
     float textures;     // 1: larger ones from the user's folder in place of the game's
+    float models;       // 1: rooms with rounder things, from the user's folder
     float corners;      // the remaster's look: shade where things meet, 0-1
     float vignette;     // ... towards the edges of the picture, 0-1
     float colour;       // ... cool shadows, warm lights, 0-1

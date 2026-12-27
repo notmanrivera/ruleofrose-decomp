@@ -303,6 +303,7 @@ static const char *const kWordsEs[][2] = {
     {"Sharper picture", "Imagen más nítida"}, {"drawn by the graphics card, so many times the original size", "la dibuja la tarjeta de video, a tantas veces el tamaño original"},
     {"60 pictures", "60 imágenes"}, {"twice as many pictures a second; the game itself goes as always", "el doble de imágenes por segundo; el juego va igual que siempre"},
     {"Wide screen", "Pantalla ancha"}, {"sees more to the sides, for a 16:9 screen; films stay as they are", "se ve más a los lados, para pantallas 16:9; los videos no cambian"},
+    {"Rounder furniture", "Muebles más redondeados"}, {"remaster: from the models folder, at the next room", "remasterización: de la carpeta models, desde la próxima sala"},
     {"Restored textures", "Texturas restauradas"}, {"remaster: larger ones, from the textures folder", "remasterización: más grandes, de la carpeta textures"},
     {"Shade in corners", "Sombra en rincones"}, {"remaster: soft shade where things meet; the graphics card draws it", "remasterización: sombra suave donde las cosas se tocan"},
     {"Dark edges", "Bordes oscuros"}, {"remaster: the scene darker towards the edges of the picture", "remasterización: la escena, más oscura hacia los bordes"},

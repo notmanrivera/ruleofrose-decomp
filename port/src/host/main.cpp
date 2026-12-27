@@ -69,6 +69,7 @@ static const char kUsage[] =
     "  --headless          SDL's dummy video driver, no OpenGL (CI)\n"
     "  --fullscreen        all the screen; F11 or Alt+Enter change it\n"
     "  --no-gl             a window that does not use the graphics card\n"
+    "  --models DIR        rooms for --improve models (default: models)\n"
     "  --textures DIR      larger textures for --improve textures (default: textures)\n"
     "  --dump-textures DIR write the game's textures there, by the names those need\n"
     "  --photos DIR        where the photo mode's pictures go (default: the folder\n"
@@ -201,6 +202,8 @@ static void parse_args(int argc, char **argv)
             g_opt.no_gl = true;
         } else if (a == "--card") {
             g_opt.card = value("--card");
+        } else if (a == "--models") {
+            g_opt.models = value("--models");
         } else if (a == "--textures") {
             g_opt.textures = value("--textures");
         } else if (a == "--dump-textures") {
