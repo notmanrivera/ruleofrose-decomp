@@ -20,7 +20,7 @@ struct GlVertex {
 struct GlState {
     int target = -1, depth = -1;                // images; depth may be none
     int texture = -1;                           // an image, or none
-    bool texture_scaled = false;                // it is a target, N times larger
+    bool texture_scaled = false;                // it is a target or a page of text, N times larger
     int x0, y0, x1, y1;                         // scissor, inclusive
     int ztst = 1;
     bool zwrite = false;

@@ -39,6 +39,8 @@ static const char *const kWordsEs[][2] = {
     {"Tidy items", "Objetos en orden"}, {"the item menu keeps weapons, food and keys together", "el menú junta las armas, la comida y las llaves"},
     {"Quick weapons", "Armas rápidas"}, {"L3, or its key, takes the next weapon", "L3, o su tecla, saca la siguiente arma"},
     {"Map always at hand", "Mapa siempre a mano"}, {"Select opens the map without carrying it", "Select abre el mapa sin llevarlo encima"},
+    {"Smooth letters", "Letra suave"}, {"texts without squares; needs the sharper picture", "textos sin cuadritos; pide la imagen más nítida"},
+    {"Shade behind texts", "Sombra en los textos"}, {"darkens behind the words; needs the smooth letters", "oscurece detrás de las palabras; pide la letra suave"},
     {"What to do now", "Qué hay que hacer"}, {"a line on the map says what the story waits for", "una línea en el mapa dice qué espera la historia"},
     {"Follow the road, and the boy", "Sigue el camino, y al niño"},
     {"Look inside the shed to the east", "Mira en el cobertizo del este"},
