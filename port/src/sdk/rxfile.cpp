@@ -57,6 +57,8 @@ int func_00243788(const char *theName, int theFlags)
 {
     ROR_SDK("rx");
     int fd = vfs_open(theName ? theName : "", theFlags & 0x7FFF);
+    if (theName && fd >= 0)
+        gallery_opened(theName);
     log("rxFileOpen(%s) = %d", theName ? theName : "(null)", fd);
     return fd;
 }
@@ -103,6 +105,8 @@ int rxFileOpenStr(const char *theName, void *theBuf, int theSize, int)
 {
     ROR_SDK("rx");
     int fd = vfs_open(theName ? theName : "", 1);
+    if (theName && fd >= 0)
+        gallery_opened(theName);
     log("rxFileOpenStr(%s) = %d", theName ? theName : "(null)", fd);
     if (fd >= 0 && theBuf && theSize > 0) {
         Stream s = {static_cast<unsigned char *>(theBuf), theSize, 0, 0, true, false};

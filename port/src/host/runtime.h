@@ -20,7 +20,7 @@ const unsigned PRESS_MORE = 0x10000;    // --press N:more
 const unsigned PRESS_KEEP = 0x20000;    // --press N:keep
 const unsigned PRESS_BACK = 0x40000;    // --press N:back
 const unsigned PRESS_LOOK = 0x100000;   // the right stick: this left, then right, up, down
-const unsigned PRESS_PHOTO = 0x1000000; // the photo mode's key
+const unsigned PRESS_PHOTO = 0x1000000, PRESS_SAVE = 0x2000000, PRESS_LOAD = 0x4000000, PRESS_FILM = 0x8000000, PRESS_RECORD = 0x10000000;    // the photo mode's key, the quick save's, the first film seen, the next record heard
 
 struct Options {
     std::string elf;            // --elf: the game's SLUS_214.48
@@ -132,6 +132,12 @@ void input_event(const SDL_Event &e);
 uint16_t input_read(uint8_t sticks[4]);
 bool input_hurry(uint16_t pad);  // the scenes are to run fast now (--improve skip, doors)
 extern bool g_hurry;
+void gallery_opened(const char *path);      // gallery.cpp: any file of the disc
+int record_next(int now, int by);
+extern int g_record;                        // rxsnd.cpp: the music played in place of the room's, -1: none
+const char *film_choose(int by);
+bool film_ask();
+bool film_running();
 bool input_photo();              // the photo mode is on
 std::string input_photo_help();  // its keys, or empty
 void input_still();              // the photo mode, from the options screen

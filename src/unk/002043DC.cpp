@@ -217,7 +217,7 @@ extern "C" void func_00204864()
     for (;;) {
         *T0_COUNT = 0;
 #ifdef ROR_ENHANCE
-        if (ror_enhance_photo()) {
+        if (ror_enhance_photo() || ror_enhance_film()) {
             update__9MagSystem(&D_006E9840);
             continue;
         }

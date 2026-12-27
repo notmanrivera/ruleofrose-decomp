@@ -103,6 +103,7 @@ static void parse_presses(std::string list)
         {"cross", 0x4000}, {"square", 0x8000}, {"more", PRESS_MORE},
         {"keep", PRESS_KEEP}, {"back", PRESS_BACK}, {"lookleft", PRESS_LOOK},
         {"lookright", PRESS_LOOK << 1}, {"lookup", PRESS_LOOK << 2}, {"lookdown", PRESS_LOOK << 3}, {"photo", PRESS_PHOTO},
+        {"save", PRESS_SAVE}, {"load", PRESS_LOAD}, {"film", PRESS_FILM}, {"record", PRESS_RECORD},
     };
     for (size_t at = 0; at < list.size();) {
         size_t end = std::min(list.find(',', at), list.size());

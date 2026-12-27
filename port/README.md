@@ -201,6 +201,8 @@ folder, which the game reads by itself (not with `--headless`).
 | `marks` | 1 | 0 | the map marks the doors she knows of: open, locked, with their key in her hands, not tried in this chapter; the one nearest the middle says it in words |
 | `letters` | 1 | 0 | the texts drawn at the size of the picture, with smooth edges; it needs `resolution` 2 or more |
 | `shade` | 0.5 | 0 | with `letters`: darkens the picture behind the words, 0 to 1 |
+| `dress` | 1 | 0 | the clothes a finished game gives Jennifer: 1 doll, 2 gothic, 3 tennis, 4 nurse, 5 octopus; not in the chapters where the story has its own |
+| `coat` | 1 | 0 | Brown's: 1 crab, 2 stuffed toy, 3 chair, 4 gothic |
 | `photo` | 1 | 0 | P (or its line in the menu) stops the game and frees the camera; the pictures go to the `Rule of Rose` folder of your pictures, or `--photos DIR` |
 | `captions` | 1 | 0 | the sounds that tell something (steps, voices, knocks, Brown) in words, at the side they come from |
 | `goal` | 1 | 0 | a line high on the map says what to do now, by the step the story is at |
@@ -211,6 +213,10 @@ folder, which the game reads by itself (not with `--headless`).
 | `skip` | 1 | 0 | R3 or V, held, runs scenes, films and waits as fast as the PC can, silent; it stops by itself once she can be moved. The key shows low at the right as a scene begins, and when another is pressed |
 | `doors` | 1 | 0 | going from one room to the next (a walk, a fade and the loading, some 3 seconds) runs as fast as the PC can: only the loading the first time through a door, all of it from then on; messages and scenes there do not |
 | `dodge` | 1 | 0 | ○ with the weapon ready, or the dodge key, is a quick step the way the stick points (back, if it is let go) that no blow or grab reaches; it costs a little stamina |
+
+The same menu has two lines that need no option: *Films* shows again a film
+seen so far, and *Record* plays a piece of music heard so far in place of the
+room's. `gallery.txt`, beside the memory card's files, keeps which.
 
 ## Other languages
 

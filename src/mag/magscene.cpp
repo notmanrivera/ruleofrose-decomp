@@ -675,7 +675,7 @@ static inline void setEntityPos(DogEntity *e, float x, float y, float z)
 void MagScene::func_001327DC(BedPad *thePad0, BedPad *thePad1)
 {
 #ifdef ROR_ENHANCE
-    if (ror_enhance_photo_frame(this)) return;
+    if (ror_enhance_photo_frame(this) || ror_enhance_film_frame(this)) return;
 #endif
     func_00192408((S2dMan *)m_s2d_man);
     BedSubMode *sub = &m_sub_mode;
