@@ -100,8 +100,9 @@ def fine(a):
 def redrawn(a, rgb, goes_on, text):
     """The whole picture drawn anew, piece by piece."""
     across, down = goes_on
-    p = np.pad(rgb, ((0, 0), (PAD, PAD), (0, 0)), "wrap" if across else "reflect")
-    p = np.pad(p, ((PAD, PAD), (0, 0), (0, 0)), "wrap" if down else "reflect")
+    v, u = (max(PAD, (TILE - n + 1) // 2) for n in rgb.shape[:2])          # never less than a piece
+    p = np.pad(rgb, ((0, 0), (u, u), (0, 0)), "wrap" if across else "reflect")
+    p = np.pad(p, ((v, v), (0, 0), (0, 0)), "wrap" if down else "reflect")
     gain = float(np.clip(225 / np.percentile(p, 99), 1, 4))
     h, w = p.shape[:2]
     ramp = np.minimum(np.arange(TILE) + 1, TILE - np.arange(TILE)).clip(max=TILE - STEP) / (TILE - STEP)
@@ -109,10 +110,10 @@ def redrawn(a, rgb, goes_on, text):
     total, sums = np.zeros_like(p), np.zeros((h, w, 1), np.float32) + 1e-6
     places = [(y, x) for y in starts(h) for x in starts(w)]
     for i, (y, x) in enumerate(places[:a.first or None]):
-        new = draw(a, np.clip(p[y:y + TILE, x:x + TILE] * gain, 0, 255), text, 1000 + i) / gain
+        new = draw(a, np.clip(p[y:y + TILE, x:x + TILE] * gain, 0, 255), text, 1000 * (a.seed - 6) + i) / gain
         total[y:y + TILE, x:x + TILE] += new * weight
         sums[y:y + TILE, x:x + TILE] += weight
-    return places, np.where(sums > 1e-3, total / sums, p)[PAD:-PAD, PAD:-PAD]
+    return places, np.where(sums > 1e-3, total / sums, p)[v:-v, u:-u]
 
 
 def main():
@@ -124,7 +125,7 @@ def main():
     ap.add_argument("--weave", action="append", default=[], metavar="NAME:CM=WORDS")
     ap.add_argument("--sample", type=float, default=25, help="--weave: how many cm the drawn sample stands for")
     ap.add_argument("--threads", type=float, default=0.08, help="--weave: how strong, of the light there")
-    ap.add_argument("--seed", type=int, default=7, help="--weave: another sample with each")
+    ap.add_argument("--seed", type=int, default=7, help="another drawing with each")
     ap.add_argument("--server", default="http://127.0.0.1:8368")
     ap.add_argument("--strength", type=float, default=0.5, help="how much is drawn anew, 0 to 1")
     ap.add_argument("--hold", type=float, default=0.8, help="how firmly the shapes are kept")
