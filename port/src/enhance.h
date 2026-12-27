@@ -44,6 +44,8 @@ struct RorEnhance {
     float retry;        // 1: after her death she goes on from the newest of those
     float hide;         // things to find lie in each other's places, another way with each number
     float dress, coat;  // hers and Brown's, 0 = the story's
+    float fingers;      // 1: a touch screen works the menus and the map
+    float rest;         // 1: the game waits while its window is minimised
     float dev;          // 1: the menu has tools to try the game
     float feats;        // 1: achievements are kept
     float photo;        // 1: a key stops the game and frees the camera
@@ -180,6 +182,7 @@ void ror_film_running(int on);                  // each frame of it: only its so
 enum { ROR_SCREEN_MENU, ROR_SCREEN_MAP, ROR_SCREEN_LIST, ROR_SCREEN_PLAY, ROR_SCREEN_PHOTO, ROR_SCREENS };
 void ror_keys_screen(int screen, int zoomed);   // each frame, by a screen with keys of its own
 enum { ROR_ASK_NONE, ROR_ASK_SAVE, ROR_ASK_LOAD };
+void ror_map_drag(float *x, float *y, float w, float h);       // adds how far the map was dragged, of a view of that size
 int ror_save_key();                             // which was asked for since the last call
 enum { ROR_SAVE_QUICK, ROR_SAVE_AUTO };
 int ror_save_file(int which, void *buf, int size, int write);   // beside the memory card's files; false: it did not work

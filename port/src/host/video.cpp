@@ -380,6 +380,14 @@ static void wait_for_more()
 // The options screen's keys, whatever the game's are.
 static int options_key(const SDL_Event &e)
 {
+    switch (input_finger(e)) {
+    case 0x0010: return OPT_UP;
+    case 0x0040: return OPT_DOWN;
+    case 0x0080: return OPT_LEFT;
+    case 0x0020: return OPT_RIGHT;
+    case 0x4000: return OPT_CONFIRM;
+    case 0x2000: case FINGER_MENU: return OPT_CANCEL;
+    }
     if (e.type == SDL_EVENT_KEY_DOWN) {
         switch (e.key.scancode) {
         case SDL_SCANCODE_UP: case SDL_SCANCODE_W: return OPT_UP;
@@ -438,6 +446,22 @@ static void run_options()
     g_paused = false;
 }
 
+// Nothing runs, is drawn or heard until the window is back.
+static void rest()
+{
+    SDL_Event e;
+    e.type = SDL_EVENT_WINDOW_FOCUS_LOST;
+    input_event(e);
+    g_paused = true;
+    while (SDL_WaitEvent(&e)) {
+        if (e.type == SDL_EVENT_QUIT)
+            finish(EXIT_FRAMES, "window closed");
+        if (e.type == SDL_EVENT_WINDOW_RESTORED || e.type == SDL_EVENT_WINDOW_MAXIMIZED || e.type == SDL_EVENT_DID_ENTER_FOREGROUND)
+            break;
+    }
+    g_paused = false;
+}
+
 bool g_hurry;
 enum { HURRY_SHOWS = 24 };      // of so many vsyncs one is shown
 
@@ -471,6 +495,22 @@ void video_frame(const char *who)
             if (g_pad && SDL_GetGamepadID(g_pad) == e.gdevice.which) {
                 SDL_CloseGamepad(g_pad);
                 g_pad = nullptr;
+            }
+            break;
+        case SDL_EVENT_WINDOW_MINIMIZED:
+        case SDL_EVENT_DID_ENTER_BACKGROUND:
+            if (g_enhance.rest != 0.0f)
+                rest();
+            break;
+        case SDL_EVENT_FINGER_DOWN:
+        case SDL_EVENT_FINGER_MOTION:
+        case SDL_EVENT_FINGER_UP:
+        case SDL_EVENT_FINGER_CANCELED:
+            if (const uint32_t bits = input_finger(e)) {
+                if (bits != FINGER_MENU)
+                    input_tap(bits);
+                else if (g_renderer)
+                    run_options();
             }
             break;
         default:

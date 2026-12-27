@@ -48,6 +48,8 @@ constexpr EnhanceEntry kEnhance[] = {
     {"dress", &RorEnhance::dress, 0, 1, 0, 5, 1, "Jennifer's dress", "changes at the next door, where the story allows it"},
     {"coat", &RorEnhance::coat, 0, 1, 0, 4, 1, "Brown's costume", "changes at the next door, where the story allows it"},
     {"feats", &RorEnhance::feats, 0, 1, 0, 1, 0, "Achievements", "kept on this machine; the menu lists them"},
+    {"fingers", &RorEnhance::fingers, 0, 1, 0, 1, 0, "Touch screen", "slide to choose, tap to confirm, two fingers cancel, three open this menu"},
+    {"rest", &RorEnhance::rest, 0, 1, 0, 1, 0, "Wait when hidden", "the game stands still while its window is minimised"},
     {"dev", &RorEnhance::dev, 0, 1, 0, 1, 0, "Test tools", "rooms, things and the story's step at will: they can break a game"},
     {"photo", &RorEnhance::photo, 0, 1, 0, 1, 0, "Photo mode", "P stops the game and frees the camera; also below"},
     {"captions", &RorEnhance::captions, 0, 1, 0, 1, 0, "Sounds in words", "what is heard and from which side"},
