@@ -131,8 +131,10 @@ uint16_t input_read(uint8_t sticks[4]);
 bool input_hurry(uint16_t pad);  // the scenes are to run fast now (--improve skip, doors)
 extern bool g_hurry;
 void input_save(int ask);        // ROR_ASK_...: from the options screen
+const char *input_hurry_sign();  // --improve skip: the key that would run this scene fast, for some seconds, or null
 const char *input_sign();        // --improve sign: the key something would answer now, or null
 void sign_draw(SDL_Renderer *r, int w, int h, const char *label);       // (options.cpp)
+void hurry_draw(SDL_Renderer *r, int w, int h, const char *label);
 void notice_draw(SDL_Renderer *r, int w, int h);
 void prints_draw(SDL_Renderer *r, int w, int h);
 void marks_draw(SDL_Renderer *r, int w, int h);

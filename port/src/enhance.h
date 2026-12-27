@@ -136,6 +136,7 @@ void ror_notice(const char *text);              // a line of text on the picture
 int ror_weapon_key();                           // the same, of the key that changes weapons
 int ror_dodge_key();                            // true once for each press of the dodge key
 void ror_hurry_door(int vsyncs);                // run fast for so long, at most
+void ror_scene_running();                       // each frame of a scene or a film
 void ror_show_sign();                           // something would answer the button
 int ror_look(float *yaw, float *pitch);         // how far to turn the camera since the last call, radians; false: she is not at play
 int ror_prompt_keys();                          // 1 + the screen: show its keys, 0: the pad's buttons

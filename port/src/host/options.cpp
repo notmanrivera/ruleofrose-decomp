@@ -645,13 +645,19 @@ void prints_draw(SDL_Renderer *r, int w, int h)
 
 // The key by itself, low in the middle of the 4:3 picture. It comes and goes
 // in some frames.
-void sign_draw(SDL_Renderer *r, int w, int h, const char *label)
+namespace {
+struct Cap {        // a key's picture, kept while its name is the same
+    SDL_Renderer *made_for;
+    SDL_Texture *t;
+    std::string made;
+    float light;
+    bool make(SDL_Renderer *r, const char *label);
+};
+Cap g_sign_cap, g_hurry_cap;
+
+bool Cap::make(SDL_Renderer *r, const char *label)     // true: something to draw
 {
     enum { CELL = 24, SCALE = 4, SIDE = CELL * SCALE, SAMPLES = 3 };
-    static SDL_Renderer *made_for;
-    static SDL_Texture *t;
-    static std::string made;
-    static float light;
     light = SDL_clamp(light + (label ? 0.12f : -0.12f), 0.0f, 1.0f);
     if (label && (made != label || made_for != r)) {
         static const int kInk[4] = {0, 14, 38, 205};
@@ -674,12 +680,40 @@ void sign_draw(SDL_Renderer *r, int w, int h, const char *label)
         made = label;
         made_for = r;
     }
-    if (!t || light == 0.0f)
+    return t && light > 0.0f;
+}
+}
+
+void sign_draw(SDL_Renderer *r, int w, int h, const char *label)
+{
+    if (!g_sign_cap.make(r, label))
         return;
     const float s = unit(w, h), side = 0.2f * s;
     const SDL_FRect to = {w / 2.0f - side / 2, h / 2.0f + 1.12f * s, side, side};
-    SDL_SetTextureAlphaMod(t, (uint8_t)(light * 225));
-    SDL_RenderTexture(r, t, nullptr, &to);
+    SDL_SetTextureAlphaMod(g_sign_cap.t, (uint8_t)(g_sign_cap.light * 225));
+    SDL_RenderTexture(r, g_sign_cap.t, nullptr, &to);
+}
+
+// A scene's: the key that runs it fast, low at the right.
+void hurry_draw(SDL_Renderer *r, int w, int h, const char *label)
+{
+    if (!g_hurry_cap.make(r, label))
+        return;
+    const float s = unit(w, h), side = 0.17f * s, light = g_hurry_cap.light * 0.8f;
+    const char *text = ror_text("Hold: fast");
+    load_look();
+    float across = 0.0f;
+    if (g_look) {
+        look_textures(r);
+        const Chalk c = {r, (w - 4 * s) / 2, (h - 3 * s) / 2, 4 * s / 512, 3 * s / 448};
+        across = Chalk::width(text) * c.sx;
+        SDL_SetTextureAlphaMod(g_font_tex, (uint8_t)(light * 255));
+        c.text(488 - Chalk::width(text), 407, text, 235, 233, 226);
+        SDL_SetTextureAlphaMod(g_font_tex, 255);
+    }
+    const SDL_FRect to = {w / 2.0f + 2 * s * 0.905f - across - side * 1.05f, h / 2.0f + 1.21f * s, side, side};
+    SDL_SetTextureAlphaMod(g_hurry_cap.t, (uint8_t)(light * 225));
+    SDL_RenderTexture(r, g_hurry_cap.t, nullptr, &to);
 }
 
 }  // namespace ror

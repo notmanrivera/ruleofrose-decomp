@@ -6,6 +6,7 @@
 // On the PS2 the pictures are decoded by a background thread, func_00182154.
 // Here background_work() runs its body, func_001822C4, once per vsync.
 #include "../host/mpeg2.h"
+#include "../enhance.h"
 #include "../host/runtime.h"
 #include "../host/stub_runtime.h"
 
@@ -190,6 +191,7 @@ int sceMpegGetPicture(SceMpeg *mp, void *theOut, int theMaxBlocks)
             mp->width = g_decoder.width();
             mp->height = g_decoder.height();
             mp->frame_count++;
+            ror_scene_running();
             return 0;
         }
         if (g_decoder.error()) {
