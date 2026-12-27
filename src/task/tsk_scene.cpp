@@ -35,6 +35,9 @@ extern "C" int snprintf(char *, size_t, const char *, ...);
 extern "C" int func_001BE768(const char *);
 #include "mag/magscenefocus.h"
 #include "vtable.h"
+#ifdef ROR_ENHANCE
+#include "enhance.h"
+#endif
 extern MagScene D_006FBD80;
 void printFreeMem();                    // unk/TskCamera.cpp
 extern "C" void func_00139010(MagScene *, int);
@@ -392,6 +395,9 @@ extern "C" void func_001F81A8(ScenePlay *self, const char *arg1)
 
 int ScenePlay::exec(int, int, void *)
 {
+#ifdef ROR_ENHANCE
+    ror_scene_running();
+#endif
     ScenePlay *self = this;
     for (int i = 0; i < self->m_unk30; i++) {
         func_001F76B0(self->m_unk04[i]);

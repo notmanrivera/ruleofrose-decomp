@@ -66,6 +66,7 @@ int g_screen, g_zoomed;         // the last ror_keys_screen
 long g_screen_end;
 bool g_hurrying;                // its key is down
 long g_sign_end;
+long g_scene_end = -1000, g_scene_sign_end;       // a scene is running; its key is shown
 float g_mouse_x, g_mouse_y;      // moved since the camera asked
 long g_door_end;                // a way out runs fast until then
 bool g_dodging;                 // its key is down
@@ -362,6 +363,34 @@ const char *ror::input_sign()
     if (g_vsyncs >= g_sign_end || !input_playing())
         return nullptr;
     return ror_prompt_keys() ? ror_key_label(0x4000) : "@X";
+}
+
+// A scene or a film is running: its key is shown as it begins, and again when
+// any other is pressed.
+extern "C" void ror_scene_running()
+{
+    using namespace ror;
+    if (g_vsyncs > g_scene_end + 60)
+        g_scene_sign_end = g_vsyncs + 240;
+    g_scene_end = g_vsyncs + 12;
+}
+
+const char *ror::input_hurry_sign()
+{
+    if (g_vsyncs >= g_scene_end || g_enhance.skip == 0.0f)
+        return nullptr;
+    const uint32_t pressed = pad_buttons();
+    if (g_hurrying || (pressed & 0x0004))
+        g_scene_sign_end = 0;
+    else if (pressed)
+        g_scene_sign_end = g_vsyncs + 240;
+    if (g_vsyncs >= g_scene_sign_end)
+        return nullptr;
+    if (!ror_prompt_keys())
+        return "R3";
+    static std::string label;
+    label = key_word(HURRY, ROR_SCREEN_MENU);
+    return label.empty() ? nullptr : label.c_str();
 }
 
 extern "C" void ror_hurry_door(int vsyncs)
