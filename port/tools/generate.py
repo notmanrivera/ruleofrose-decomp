@@ -10,7 +10,8 @@ An experiment, apart from restore.py: what it adds is invented, so only for plai
 matter (wood, wool, cloth, walls), never for letters, drawings or faces; only the
 pictures named are made. It needs sd-server of stable-diffusion.cpp
 (github.com/leejet/stable-diffusion.cpp) running here with a Stable Diffusion 1.5
-model and its ControlNet "tile", which keeps the shapes; nothing leaves the
+model and its ControlNet "tile", which keeps the shapes, or SDXL and its ControlNet
+"union promax" (--piece 1024); nothing leaves the
 computer, and a server elsewhere is refused. The restored picture goes in pieces that
 overlap, lit up if it is dark; the result is held to the original's colours and shapes as
 restore.py does. Prints how far it is from the original made small (of 255) and
@@ -34,7 +35,7 @@ from PIL import Image
 
 from restore import resize, soft, tiles
 
-TILE, STEP, PAD = 512, 384, 64
+TILE, STEP, PAD = 512, 384, 64      # --piece changes the first two
 
 
 def call(url, body=None):
@@ -52,7 +53,8 @@ def png(a):
 
 def draw(a, piece, text, seed):
     given = {} if piece is None else {
-        "strength": a.strength, "init_image": png(piece), "control_image": png(piece), "control_strength": a.hold}
+        "strength": a.strength, "init_image": png(piece), "control_image": png(piece), "control_type": "tile",
+        "control_strength": a.hold}
     job = call(a.server + "/sdcpp/v1/img_gen", {
         "prompt": text + ", seamless material texture, flat even light, sharp fine detail, photograph",
         "negative_prompt": "text, letters, people, face, objects, shiny, plastic, blurry, cartoon, painting, bright spots",
@@ -129,7 +131,10 @@ def main():
     ap.add_argument("--guide", type=float, default=6)
     ap.add_argument("--steps", type=int, default=24)
     ap.add_argument("--first", type=int, default=0, help="only this many pieces, a quick look")
+    ap.add_argument("--piece", type=int, default=512, help="what the model draws at once: 512, or 1024 for SDXL")
     a = ap.parse_args()
+    global TILE, STEP
+    TILE, STEP = a.piece, a.piece * 3 // 4
     if urllib.parse.urlparse(a.server).hostname not in ("127.0.0.1", "localhost"):
         raise SystemExit("--server: only one on this computer; the textures are the game's")
     os.makedirs(a.out, exist_ok=True)
