@@ -43,6 +43,8 @@ struct RorEnhance {
     float autosave;     // 1: each room and each step of the story is saved
     float retry;        // 1: after her death she goes on from the newest of those
     float dress, coat;  // hers and Brown's, 0 = the story's
+    float dev;          // 1: the menu has tools to try the game
+    float feats;        // 1: achievements are kept
     float photo;        // 1: a key stops the game and frees the camera
     float dodge;        // 1: a quick step no blow or grab reaches
 };
@@ -149,6 +151,20 @@ int ror_ticks(void);                            // the game's frames so far, 30 
 void ror_caption(const char *text, int side);   // for a moment; -1: at the left, 0: in the middle, 1: at the right
 void ror_map_goal(const char *line);             // for this frame: high on the map
 void ror_map_marks(const struct RorMapMark *marks, int num, int chosen, const char *line, const char *more);   // for this frame; `chosen`, or -1: the one the two lines are about
+
+// port/src/game/dev.cpp
+enum { ROR_DEV_ROOM, ROR_DEV_THING, ROR_DEV_FOES, ROR_DEV_HURT, ROR_DEV_HEALTH, ROR_DEV_STEP, ROR_DEV_KINDS };
+void ror_enhance_dev(EmyManager *foes);         // each frame at play
+int ror_dev_next(int kind, int now, int by);    // below 0: none
+const char *ror_dev_name(int kind, int which);
+int ror_dev_step();
+// port/src/host/options.cpp
+int ror_dev_asked(int *kind, int *value);       // one thing to do, once
+int ror_file_exists(const char *path);          // on the disc
+
+// port/src/host/feats.cpp
+enum { ROR_FEAT_FELL, ROR_FEAT_TRAIL, ROR_FEAT_THING, ROR_FEAT_DIED };
+void ror_feat(int kind, int value);             // ... happened (THING: its uid)
 
 // port/src/host/gallery.cpp
 const char *ror_film_asked();                   // a file of movie/, once, or 0

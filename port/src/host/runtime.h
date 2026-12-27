@@ -22,7 +22,9 @@ const unsigned PRESS_BACK = 0x40000;    // --press N:back
 const unsigned PRESS_LOOK = 0x100000;   // the right stick: this left, then right, up, down
 const unsigned PRESS_PHOTO = 0x1000000, PRESS_SAVE = 0x2000000, PRESS_LOAD = 0x4000000, PRESS_FILM = 0x8000000, PRESS_RECORD = 0x10000000;    // the photo mode's key, the quick save's, the first film seen, the next record heard
 
+struct DevAsk { long at; int kind, value; };
 struct Options {
+    std::vector<DevAsk> asks;           // --do
     std::string elf;            // --elf: the game's SLUS_214.48
     std::string iso;            // --iso: the disc image
     std::string text;           // --text: the texts' language, or a file with them
@@ -134,6 +136,10 @@ bool input_hurry(uint16_t pad);  // the scenes are to run fast now (--improve sk
 extern bool g_hurry;
 void gallery_opened(const char *path);      // gallery.cpp: any file of the disc
 int record_next(int now, int by);
+void feat_seen(const char *film, int films);   // feats.cpp
+void feat_heard(int records);
+void feat_photo();
+bool feat_choose(int by, const char *&name, const char *&text);
 extern int g_record;                        // rxsnd.cpp: the music played in place of the room's, -1: none
 const char *film_choose(int by);
 bool film_ask();

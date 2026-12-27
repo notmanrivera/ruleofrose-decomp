@@ -113,5 +113,6 @@ int ror_enhance_title()
 
 void ror_enhance_retry()
 {
+    ror_feat(ROR_FEAT_DIED, 0);
     s_retry = g_enhance.retry != 0.0f && s_ours;
 }

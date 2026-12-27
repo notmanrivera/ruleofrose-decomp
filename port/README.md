@@ -77,6 +77,7 @@ build/port/rorpc --headless --frames 120 --timeout 5   # no data: how far init g
 | `--wav FILE` | write the sound as a WAV file, also with `--headless` |
 | `--draw-last N` | draw only the N vsyncs before each screenshot; the game goes on without pictures in between. For long `--press` lists on a slow machine; 60 gives the same pictures |
 | `--press N:BUTTON,...` | press buttons by themselves, each at vsync N, for tests (`--press 2600:start`); `N-M:up` holds one, `N-M/60:cross` repeats it, `@FILE` reads the list from a file, and at `N:more` the game writes a screenshot and stops until that file has more items: a way to play step by step (see below for `keep` and `back`) |
+| `--do N:WHAT=V,...` | for tests: at vsync N go to a `room`, get a `thing` (its uid), give the `foes` here or her (`hurt`) a blow of V, full `health`, or set the story's `step` |
 | `--improve LIST`, `--settings FILE` | optional changes to how the game plays, all off by default (see "Improvements") |
 | `--keys NAME` | the keys, `modern` or `classic` (see the controls below) |
 | `--prompts NAME` | the button pictures of the menus: `auto` (what was used last, the default), `keys` or `pad` |
@@ -203,6 +204,8 @@ folder, which the game reads by itself (not with `--headless`).
 | `shade` | 0.5 | 0 | with `letters`: darkens the picture behind the words, 0 to 1 |
 | `dress` | 1 | 0 | the clothes a finished game gives Jennifer: 1 doll, 2 gothic, 3 tennis, 4 nurse, 5 octopus; not in the chapters where the story has its own |
 | `coat` | 1 | 0 | Brown's: 1 crab, 2 stuffed toy, 3 chair, 4 gothic |
+| `feats` | 1 | 0 | 23 achievements, kept in `feats.txt` beside the memory card's files; the menu goes through them |
+| `dev` | 1 | 0 | tools to try the game, at the end of the menu: go to a room, get a thing, set the story's step, bring down the foes here, full health; they can break a game, and `all` leaves them off |
 | `photo` | 1 | 0 | P (or its line in the menu) stops the game and frees the camera; the pictures go to the `Rule of Rose` folder of your pictures, or `--photos DIR` |
 | `captions` | 1 | 0 | the sounds that tell something (steps, voices, knocks, Brown) in words, at the side they come from |
 | `goal` | 1 | 0 | a line high on the map says what to do now, by the step the story is at |

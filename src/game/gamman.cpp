@@ -2568,6 +2568,9 @@ extern "C" int func_001C7E28(int arg0, int arg1)
 extern "C" int func_001C7E40(register GamMan *self, int uid, int quantity)
 {
     unsigned short itemId = uid;
+#ifdef ROR_ENHANCE
+    ror_feat(ROR_FEAT_THING, itemId);
+#endif
     register int present = -1;
     register int flag PS2_REG("$3") = func_001D83D0(self, 2, itemId, 3);
     if (flag != present) {

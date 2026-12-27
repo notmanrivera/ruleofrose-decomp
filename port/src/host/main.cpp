@@ -3,6 +3,7 @@
 // copies the user's ELF there, opens a window with SDL3 and calls the
 // game's main, which runs as far as the C code goes; every function still
 // in assembly is a stub that logs its first call.
+#include "enhance.h"
 #include "runtime.h"
 
 #ifndef _WIN32
@@ -66,6 +67,7 @@ static const char kUsage[] =
     "  --gs-trace N:FILE   list what the GS draws in the frame that ends at vsync N\n"
     "  --wav FILE          write the sound as a WAV file, also with --headless\n"
     "  --fast              do not hold the game to 60 vsyncs a second\n"
+    "  --do N:WHAT[=V],..  for tests, at vsync N: room, thing, foes, hurt, health or step\n"
     "  --press N:BUTTON,.. press buttons by themselves, each at vsync N for 6 vsyncs:\n"
     "                      up down left right start select cross circle square\n"
     "                      triangle l1 l2 r1 r2 (for tests). N-M:BUTTON holds it from N\n"
@@ -199,6 +201,25 @@ static void parse_args(int argc, char **argv)
             prompts_set(value("--prompts"), g_arg_error);
         } else if (a == "--fast") {
             g_opt.fast = true;
+        } else if (a == "--do") {
+            static const char *const kinds[ROR_DEV_KINDS] = {"room", "thing", "foes", "hurt", "health", "step"};
+            for (const char *s = value("--do"); *s;) {
+                char what[12] = "";
+                long at;
+                int v = 0, used = 0, kind = 0;
+                if (sscanf(s, "%ld:%11[a-z]%n", &at, what, &used) == 2)
+                    while (kind < ROR_DEV_KINDS && strcmp(what, kinds[kind]) != 0)
+                        kind++;
+                if (!used || kind == ROR_DEV_KINDS) {
+                    g_arg_error = std::string("--do: bad item ") + s;
+                    break;
+                }
+                s += used;
+                if (*s == '=')
+                    v = (int)strtol(s + 1, const_cast<char **>(&s), 0);
+                g_opt.asks.push_back({at, kind, v});
+                s += *s == ',';
+            }
         } else if (a == "--press") {
             parse_presses(value("--press"));
         } else if (a == "--stop-at-first-stub") {

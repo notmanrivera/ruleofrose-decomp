@@ -46,6 +46,8 @@ constexpr EnhanceEntry kEnhance[] = {
     {"shade", &RorEnhance::shade, 0, 0.5f, 0, 1, 0.25f, "Shade behind texts", "darkens behind the words; needs the smooth letters"},
     {"dress", &RorEnhance::dress, 0, 1, 0, 5, 1, "Jennifer's dress", "changes at the next door, where the story allows it"},
     {"coat", &RorEnhance::coat, 0, 1, 0, 4, 1, "Brown's costume", "changes at the next door, where the story allows it"},
+    {"feats", &RorEnhance::feats, 0, 1, 0, 1, 0, "Achievements", "kept on this machine; the menu lists them"},
+    {"dev", &RorEnhance::dev, 0, 1, 0, 1, 0, "Test tools", "rooms, things and the story's step at will: they can break a game"},
     {"photo", &RorEnhance::photo, 0, 1, 0, 1, 0, "Photo mode", "P stops the game and frees the camera; also below"},
     {"captions", &RorEnhance::captions, 0, 1, 0, 1, 0, "Sounds in words", "what is heard and from which side"},
     {"smooth", &RorEnhance::smooth, 0, 1, 0, 1, 1, "60 pictures", "twice as many pictures a second; the game itself goes as always"},
@@ -92,7 +94,7 @@ bool enhance_set(const std::string &item, std::string &err)
     const std::string name = item.substr(0, eq);
     if ((name == "all" || name == "none") && eq == std::string::npos) {
         for (const EnhanceEntry &e : kEnhance)
-            if (name == "none" || (e.value != &RorEnhance::dress && e.value != &RorEnhance::coat))    // those are a matter of taste
+            if (name == "none" || (e.value != &RorEnhance::dress && e.value != &RorEnhance::coat && e.value != &RorEnhance::dev))    // those are for who asks for them
                 g_enhance.*e.value = name == "all" ? e.on : e.off;
         return true;
     }

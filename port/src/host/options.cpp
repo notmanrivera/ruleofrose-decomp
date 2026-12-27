@@ -20,7 +20,7 @@ namespace ror {
 
 namespace {
 enum { DIFFICULTY, FIRST_ENTRY };       // rows: that one, the improvements, then these
-enum { ROW_FILM, ROW_RECORD, ROW_PHOTO, ROW_SAVE, ROW_LOAD, ROW_KEYS, ROW_PROMPTS, ROW_ALL, ROW_CLOSE, LAST_ROWS };
+enum { ROW_FEATS, ROW_FILM, ROW_RECORD, ROW_PHOTO, ROW_SAVE, ROW_LOAD, ROW_KEYS, ROW_PROMPTS, ROW_ALL, ROW_CLOSE, ROW_ROOM, ROW_THING, ROW_STEP, ROW_FOES, ROW_HEALTH, LAST_ROWS };     // from ROW_ROOM on with `dev`
 const char *const kLevels[] = {"story", "original", "nightmare"};
 const char *const kKeys[] = {"modern", "classic"};
 const char *const kPrompts[] = {"auto", "keys", "pad"};
@@ -28,10 +28,11 @@ const char *const kDresses[] = {"doll", "gothic", "tennis", "nurse", "octopus"},
 enum { VISIBLE = 14, CHALK_VISIBLE = 11 };
 
 bool g_open, g_changed;
+int g_dev[ROR_DEV_KINDS] = {-1, -1, 0, 0, 0, -1};       // what each test tool is at
 int g_row, g_top;
 int g_items[64], g_count;       // the improvements with a row of their own
 
-int rows() { return FIRST_ENTRY + g_count + LAST_ROWS; }
+int rows() { return FIRST_ENTRY + g_count + (g_enhance.dev != 0 ? LAST_ROWS : ROW_ROOM); }
 
 int find(const char *const *list, int n, const char *what)
 {
@@ -50,6 +51,8 @@ int level()
 }
 
 struct Row { const char *label; char value[40]; const char *text; bool on; };
+
+const char *const kDevText = "Left and right choose, confirm does it.";
 
 Row describe(int row)
 {
@@ -94,6 +97,41 @@ Row describe(int row)
             r.text = "Those seen so far. Confirm shows it again; the inventory's button ends it.";
             break;
         }
+        case ROW_ROOM:
+        case ROW_THING: {
+            const bool room = row - FIRST_ENTRY - g_count == ROW_ROOM;
+            const int kind = room ? ROR_DEV_ROOM : ROR_DEV_THING;
+            int &now = g_dev[kind];
+            if (now < 0)
+                now = ror_dev_next(kind, now, 0);
+            const char *name = now < 0 ? nullptr : ror_dev_name(kind, now);
+            r.label = room ? "Test: go to a room" : "Test: get a thing";
+            if (name)
+                snprintf(r.value, sizeof r.value, "%s", ror_text(name));
+            r.text = kDevText;
+            break;
+        }
+        case ROW_STEP:
+            r.label = "Test: the story's step";
+            if (g_dev[ROR_DEV_STEP] < 0)
+                g_dev[ROR_DEV_STEP] = ror_dev_step();
+            snprintf(r.value, sizeof r.value, "%d", g_dev[ROR_DEV_STEP]);
+            r.text = "The room must be entered again for it to count.";
+            break;
+        case ROW_FOES:
+            r.label = "Test: the foes here fall";
+            r.text = kDevText;
+            break;
+        case ROW_HEALTH:
+            r.label = "Test: full health";
+            r.text = kDevText;
+            break;
+        case ROW_FEATS:
+            r.label = "Achievement";
+            r.on = feat_choose(0, value, r.text);
+            if (g_enhance.feats == 0)
+                r.text = "Turn Achievements on first.";
+            break;
         case ROW_RECORD:
             r.label = "Record";
             if (g_record < 0)
@@ -159,6 +197,29 @@ void change(int row, int by, bool confirm)
             else if (film_ask())
                 options_close();
             return;
+        case ROW_ROOM:
+        case ROW_THING:
+        case ROW_STEP:
+        case ROW_FOES:
+        case ROW_HEALTH: {
+            static const int kinds[] = {ROR_DEV_ROOM, ROR_DEV_THING, ROR_DEV_STEP, ROR_DEV_FOES, ROR_DEV_HEALTH};
+            const int kind = kinds[row - FIRST_ENTRY - g_count - ROW_ROOM];
+            int &now = g_dev[kind];
+            if (confirm) {
+                g_opt.asks.push_back({0, kind, now});
+                options_close();
+            } else if (kind == ROR_DEV_STEP) {
+                now += by;
+            } else if (kind == ROR_DEV_ROOM || kind == ROR_DEV_THING) {
+                now = ror_dev_next(kind, now, by);
+            }
+            return;
+        }
+        case ROW_FEATS: {
+            const char *name, *text;
+            feat_choose(by < 0 ? -1 : 1, name, text);
+            return;
+        }
         case ROW_RECORD:
             g_record = record_next(g_record, by < 0 ? -1 : 1);
             return;
@@ -842,6 +903,27 @@ extern "C" void ror_caption(const char *text, int side)
         ror::g_heard.erase(ror::g_heard.begin());
     ror::g_heard.push_back({ror_text(text), side, ror::g_vsyncs + 150});
     ror::log("heard at %ld: %s (%d)", ror::g_vsyncs, text, side);
+}
+
+extern "C" int ror_dev_asked(int *kind, int *value)
+{
+    std::vector<ror::DevAsk> &asks = ror::g_opt.asks;
+    for (size_t i = 0; i < asks.size(); i++)
+        if (asks[i].at <= ror::g_vsyncs) {
+            *kind = asks[i].kind;
+            *value = asks[i].value;
+            asks.erase(asks.begin() + i);
+            return 1;
+        }
+    return 0;
+}
+
+extern "C" int ror_file_exists(const char *path)
+{
+    const int fd = ror::vfs_open(path, 1);
+    if (fd >= 0)
+        ror::vfs_close(fd);
+    return fd >= 0;
 }
 
 extern "C" void ror_notice(const char *text)
