@@ -99,6 +99,12 @@ void gallery_opened(const char *path)
             g_films[i].seen = true;
             keep(g_films[i].file);
         }
+        if (i >= 0 && !film_running()) {
+            int seen = 0;
+            for (const Film &film : g_films)
+                seen += film.seen;
+            feat_seen(g_films[i].file, seen);
+        }
     } else if (strncmp(path, "data/snd/xws/", 13) == 0) {
         const int m = find_music(name);
         if (m < 0)
@@ -108,6 +114,10 @@ void gallery_opened(const char *path)
             g_heard[m] = true;
             keep(name);
         }
+        int heard = 0;
+        for (const bool h : g_heard)
+            heard += h;
+        feat_heard(heard);
     }
 }
 

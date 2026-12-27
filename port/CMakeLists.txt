@@ -92,7 +92,7 @@ list(APPEND ROR_GAME_SOURCES ${CMAKE_CURRENT_SOURCE_DIR}/src/game/linkonce.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/src/game/enhance.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/src/game/map.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/src/game/goal.cpp
-    ${CMAKE_CURRENT_SOURCE_DIR}/src/game/film.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/game/film.cpp ${CMAKE_CURRENT_SOURCE_DIR}/src/game/dev.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/src/game/dress.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/src/game/photo.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/src/game/captions.cpp
@@ -146,7 +146,7 @@ add_library(ror_runtime OBJECT
     src/host/keep.cpp
     src/host/main.cpp
     src/host/options.cpp
-    src/host/language.cpp src/host/keywords.cpp src/host/sharptext.cpp src/host/gallery.cpp
+    src/host/language.cpp src/host/keywords.cpp src/host/sharptext.cpp src/host/gallery.cpp src/host/feats.cpp
     src/host/sha1.cpp
     src/host/stubs.cpp
     src/host/vfs.cpp

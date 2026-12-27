@@ -117,6 +117,7 @@ void ror_enhance_fell(EmyMain *foe)
             return;
         }
     }
+    ror_feat(ROR_FEAT_FELL, 0);
     Fallen *f = findFallen(foe);
     if (f == 0)
         f = &s_fallen[s_fallenNum++ % 512];
@@ -159,41 +160,10 @@ void ror_enhance_foe(EmyMain *foe)
     hideFoe(foe);
 }
 
-// For the tests, which set them from outside: a room to go to, and a blow
-// from her of so much for every foe here.
-int g_dev_room = -1;
-int g_dev_blow;
-int g_dev_entry;            // below 0: the room's entry of that number, not where she stood
-int g_dev_give;             // the uid of a thing to find
-
-static void devTools(EmyManager *self)
-{
-    enum { ATTACK = 0xB, LIGHT = 1, SAME_PLACE = (int)0xCCCCCCCD };
-    if (g_dev_blow < 0) {       // one for her
-        const int her = D_007812C0.m_pc->getOID();
-        func_001FAC60(ATTACK, her, -g_dev_blow, 0, 0, her, LIGHT);
-        g_dev_blow = 0;
-    }
-    if (g_dev_blow != 0) {
-        for (int i = 0; i < 0x40; i++) {
-            if (self->m_emy[i] != 0 && self->m_emy[i]->m_active != 0)
-                func_001FAC60(ATTACK, D_007812C0.m_pc->getOID(), g_dev_blow, 0, 0, self->m_emy[i]->m_id, LIGHT);
-        }
-        g_dev_blow = 0;
-    }
-    if (g_dev_give != 0) {
-        func_001C7E40(&D_007812C0, g_dev_give, 0);
-        g_dev_give = 0;
-    }
-    if (g_dev_room >= 0) {
-        func_001CD044(&D_007812C0, 2, g_dev_room, 0, -1, g_dev_entry < 0 ? g_dev_entry : SAME_PLACE);
-        g_dev_room = -1;
-    }
-}
-
 void ror_enhance_fallen(EmyManager *self)
 {
-    devTools(self);
+    if (D_007812C0.m_pc != 0)
+        ror_enhance_dev(self);
     ror_enhance_saves();
     for (int i = 0; i < s_goneNum; i++) {
         EmyMain *foe = func_001636A4(self, s_gone[i]);

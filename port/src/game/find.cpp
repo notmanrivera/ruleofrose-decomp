@@ -213,7 +213,11 @@ static int project(MagScene *scene, RorDot *out, int room)
 void ror_enhance_find(MagScene *scene)
 {
     static RorDot dots[PRINTS * 4];
+    static int was;
     MagLifeBwnCtrl *brown = (MagLifeBwnCtrl *)&scene->m_bwn_ctrl;
+    if (brown->m_no == BROWN_FIND_END && was == BROWN_FIND)
+        ror_feat(ROR_FEAT_TRAIL, 0);
+    was = brown->m_no;
     if (g_enhance.find == 0.0f || brown->m_bwn == 0 || brown->m_bwn->getActor() == 0 || scene->m_pc.m_actor == 0) {
         s_finding = false;
         s_call = s_prints = s_steps = 0;

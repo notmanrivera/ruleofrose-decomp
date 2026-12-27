@@ -317,6 +317,8 @@ static void photo(const GsPicture &p)
     snprintf(name, sizeof name, "/%04d-%02d-%02d %02d.%02d.%02d.%02d.png", t.year, t.month, t.day, t.hour, t.minute, t.second, t.nanosecond / 10000000);
     const bool kept = write_png(p, dir + name);
     ror_notice(kept ? "Photo kept" : "The photo could not be kept");
+    if (kept)
+        feat_photo();
     log("photo: %s%s%s", dir.c_str(), name, kept ? "" : ": not written");
 }
 
