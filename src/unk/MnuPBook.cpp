@@ -560,6 +560,13 @@ extern "C" int func_00195430(MnuMap *arg0, BedPad *arg1)
                 }
                 sp[1] = vy;
             }
+#ifdef ROR_ENHANCE
+            {
+                float view[2];
+                func_001959EC(arg0, view);
+                ror_map_drag(&sp[0], &sp[1], view[0], view[1]);
+            }
+#endif
             sp[0] += arg0->m_unk11C;
             sp[1] += arg0->m_unk120;
             func_0019586C(arg0, sp);

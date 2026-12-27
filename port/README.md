@@ -206,6 +206,8 @@ folder, which the game reads by itself (not with `--headless`).
 | `dress` | 1 | 0 | the clothes a finished game gives Jennifer: 1 doll, 2 gothic, 3 tennis, 4 nurse, 5 octopus; not in the chapters where the story has its own |
 | `coat` | 1 | 0 | Brown's: 1 crab, 2 stuffed toy, 3 chair, 4 gothic |
 | `feats` | 1 | 0 | 23 achievements, kept in `feats.txt` beside the memory card's files; the menu goes through them |
+| `fingers` | 1 | 0 | a touch screen: sliding chooses, a tap confirms (zooms the map), two fingers cancel, three open the options; the map and the free camera are dragged. The mouse drags the map without it |
+| `rest` | 1 | 0 | the game stands still, and silent, while its window is minimised or the system puts it in the background |
 | `dev` | 1 | 0 | tools to try the game, at the end of the menu: go to a room, get a thing, set the story's step, bring down the foes here, full health; they can break a game, and `all` leaves them off |
 | `photo` | 1 | 0 | P (or its line in the menu) stops the game and frees the camera; the pictures go to the `Rule of Rose` folder of your pictures, or `--photos DIR` |
 | `captions` | 1 | 0 | the sounds that tell something (steps, voices, knocks, Brown) in words, at the side they come from |

@@ -144,6 +144,9 @@ extern int g_record;                        // rxsnd.cpp: the music played in pl
 const char *film_choose(int by);
 bool film_ask();
 bool film_running();
+uint32_t input_finger(const SDL_Event &e);   // of a touch screen: the buttons its slide or tap stands for; FINGER_MENU
+const uint32_t FINGER_MENU = 1u << 31;
+void input_tap(uint32_t bits);   // presses them for a moment, after those before
 bool input_photo();              // the photo mode is on
 std::string input_photo_help();  // its keys, or empty
 void input_still();              // the photo mode, from the options screen

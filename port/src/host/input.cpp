@@ -76,6 +76,11 @@ bool g_hurrying;                // its key is down
 long g_sign_end;
 long g_scene_end = -1000, g_scene_sign_end;       // a scene is running; its key is shown
 float g_mouse_x, g_mouse_y;      // moved since the camera asked
+float g_drag_x, g_drag_y;        // of the map, in parts of the picture
+uint32_t g_taps[8];              // of a touch screen, the oldest first; each lasts TAP vsyncs of 2 * TAP
+int g_tap_count;
+long g_tap_from;
+enum { TAP = 3 };
 long g_door_end;                // a way out runs fast until then
 bool g_dodging;                 // its key is down
 long g_dodge_end;
@@ -259,8 +264,84 @@ void keys_help(FILE *f)
         fprintf(f, "    %-10s %-24s %-10s %s\n", a.name, a.modern, a.classic, a.text);
 }
 
+// Slides go step by step, as the pad's directions do; taps confirm (on the
+// map they zoom), two fingers cancel and three open the options. On the map a
+// slide drags it, and where the camera is free it turns it.
+uint32_t input_finger(const SDL_Event &e)
+{
+    static int down, most;
+    static bool moved;
+    static float x, y;
+    static Uint64 since;
+    const float kStep = 0.08f, kStill = 0.02f;
+    if (g_enhance.fingers == 0.0f)
+        return 0;
+    switch (e.type) {
+    case SDL_EVENT_FINGER_DOWN:
+        if (down++ == 0) {
+            most = 0;
+            moved = false;
+            x = e.tfinger.x;
+            y = e.tfinger.y;
+            since = e.tfinger.timestamp;
+        }
+        most = SDL_max(most, down);
+        return 0;
+    case SDL_EVENT_FINGER_MOTION: {
+        const float dx = e.tfinger.x - x, dy = e.tfinger.y - y;
+        if (down != 1 || (!moved && fabsf(dx) < kStill && fabsf(dy) < kStill))
+            return 0;
+        moved = true;
+        const bool free = !options_open() && (input_photo() || (input_playing() && g_enhance.camera != 0.0f));
+        if (free || (!options_open() && input_on_map())) {
+            if (free) {
+                g_mouse_x += dx * 900;
+                g_mouse_y += dy * 600;
+            } else {
+                g_drag_x += dx;
+                g_drag_y += dy;
+            }
+            x = e.tfinger.x;
+            y = e.tfinger.y;
+            return 0;
+        }
+        if (!options_open() && input_playing())
+            return 0;
+        if (fabsf(dx) > fabsf(dy) ? fabsf(dx) < kStep : fabsf(dy) < kStep)
+            return 0;
+        x = e.tfinger.x;
+        y = e.tfinger.y;
+        return fabsf(dx) > fabsf(dy) ? (dx < 0 ? LEFT : RIGHT) : dy < 0 ? UP : DOWN;
+    }
+    case SDL_EVENT_FINGER_UP:
+    case SDL_EVENT_FINGER_CANCELED:
+        down = SDL_max(down - 1, 0);
+        if (down || moved || e.type != SDL_EVENT_FINGER_UP || e.tfinger.timestamp - since > SDL_MS_TO_NS(600))
+            return 0;
+        if (most >= 3)
+            return FINGER_MENU;
+        if (!options_open() && input_playing())
+            return 0;
+        return most == 2 ? 0x2000 : !options_open() && input_on_map() ? 0x8000 : 0x4000;
+    default:
+        return 0;
+    }
+}
+
+void input_tap(uint32_t bits)
+{
+    if (g_tap_count == 0)
+        g_tap_from = g_vsyncs;
+    if (g_tap_count < (int)SDL_arraysize(g_taps))
+        g_taps[g_tap_count++] = bits;
+}
+
 void input_event(const SDL_Event &e)
 {
+    if (g_enhance.fingers != 0.0f       // SDL makes them of the first finger too
+        && (((e.type == SDL_EVENT_MOUSE_BUTTON_DOWN || e.type == SDL_EVENT_MOUSE_BUTTON_UP) && e.button.which == SDL_TOUCH_MOUSEID)
+            || (e.type == SDL_EVENT_MOUSE_MOTION && e.motion.which == SDL_TOUCH_MOUSEID)))
+        return;
     switch (e.type) {
     case SDL_EVENT_KEY_DOWN:
     case SDL_EVENT_KEY_UP:
@@ -288,6 +369,14 @@ void input_event(const SDL_Event &e)
     case SDL_EVENT_MOUSE_MOTION:
         g_mouse_x += e.motion.xrel;
         g_mouse_y += e.motion.yrel;
+        if (e.motion.state & SDL_BUTTON_LMASK && input_on_map()) {
+            int w = 640, h = 480;
+            if (SDL_Window *window = SDL_GetWindowFromID(e.motion.windowID))
+                SDL_GetWindowSize(window, &w, &h);
+            const float wide = SDL_min((float)w, h * 4 / 3.0f);
+            g_drag_x += e.motion.xrel / wide;
+            g_drag_y += e.motion.yrel / (wide * 0.75f);
+        }
         break;
     case SDL_EVENT_WINDOW_FOCUS_LOST:       // no key stays down behind another window
         memset(g_down, 0, sizeof g_down);
@@ -309,6 +398,12 @@ uint16_t input_read(uint8_t sticks[4])
         if (g_down[k] || g_tapped[k])
             bits |= button(k);
     memset(g_tapped, 0, sizeof g_tapped);
+    if (g_tap_count && g_vsyncs - g_tap_from >= 2 * TAP) {
+        memmove(g_taps, g_taps + 1, --g_tap_count * sizeof g_taps[0]);
+        g_tap_from = g_vsyncs;
+    }
+    if (g_tap_count && g_vsyncs - g_tap_from < TAP)
+        bits |= g_taps[0];
     if (bits & WALK) {
         const int x = !!(bits & RIGHT) - !!(bits & LEFT), y = !!(bits & DOWN) - !!(bits & UP);
         const int push = x && y ? 57 : 80;
@@ -496,6 +591,13 @@ extern "C" int ror_weapon_key()
     const bool pressed = g_vsyncs < g_weapon_end;
     g_weapon_end = 0;
     return pressed;
+}
+
+extern "C" void ror_map_drag(float *x, float *y, float w, float h)
+{
+    *x -= ror::g_drag_x * w;
+    *y -= ror::g_drag_y * h;
+    ror::g_drag_x = ror::g_drag_y = 0;
 }
 
 extern "C" int ror_dodge_key()
