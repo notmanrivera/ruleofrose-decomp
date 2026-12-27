@@ -436,11 +436,12 @@ def pierced(t, at, out):
     return bad
 
 
-def curved(t):
-    """Four triangles for each, on the curve that the normals already draw: every point
-    stays, and the middle of a side goes out as an arc between its two ends would. A
-    side that is open or drawn sharp, or next to other clothes, stays straight. Nothing else is touched, so
-    no bump can appear that the light did not show."""
+def curved(t, least):
+    """Up to four triangles for each, on the curve that the normals already draw: every
+    point stays, and the middle of a side goes out as an arc between its two ends would.
+    A side that is open or drawn sharp, next to other clothes or whose middle would go
+    out less than `least` stays whole: its triangles are few where no one would see more. Nothing else is
+    touched, so no bump can appear that the light did not show."""
     flat = t.reshape(-1, t.shape[2])
     _, at = np.unique((flat[:, :3] / 0.02).round(), axis=0, return_inverse=True)
     at = at.reshape(-1, 3)
@@ -473,20 +474,31 @@ def curved(t):
     middle[..., :3] += bulge
     long = np.linalg.norm(middle[..., 3:6], axis=2, keepdims=True)
     middle[..., 3:6] /= np.maximum(long, 1e-9)
-    a, b, c = t[:, 0], t[:, 1], t[:, 2]
-    x, y, z = middle[:, 0], middle[:, 1], middle[:, 2]
-    return np.concatenate([np.stack(k, 1) for k in ((a, x, z), (x, b, y), (z, y, c), (x, y, z))])
+    # Both triangles at a side have the same bulge there, so both split it or neither.
+    split = np.linalg.norm(bulge, axis=2) > least
+    new = []
+    for i in range(3):                                          # each with the corner i first
+        a, b, c = t[:, i], t[:, (i + 1) % 3], t[:, (i + 2) % 3]
+        x, y, z = middle[:, i], middle[:, (i + 1) % 3], middle[:, (i + 2) % 3]
+        sx, sy, sz = split[:, i], split[:, (i + 1) % 3], split[:, (i + 2) % 3]
+        one, two = sx & ~sy & ~sz, sx & ~sy & sz
+        new += [np.stack(k, 1)[one] for k in ((a, x, c), (x, b, c))]
+        new += [np.stack(k, 1)[two] for k in ((a, x, z), (x, b, c), (x, c, z))]
+        if i == 0:
+            new += [np.stack(k, 1)[split.all(1)] for k in ((a, x, z), (x, b, y), (z, y, c), (x, y, z))]
+            new.append(t[~split.any(1)])
+    return np.concatenate(new)
 
 
-def round_off(c, times):
+def round_off(c, times, least):
     """The model with its soft meshes rounded, but the very small: no other shape,
     picture or bones. How many triangles, before and after."""
     soups = {i: c.soup(len(c.rest), i) for i in c.rests}
     soups = {i: x for i, x in soups.items() if sum(map(len, x.values())) > 100}
-    return np.sum([round_mesh(c, i, x, times) for i, x in soups.items()], 0) if soups else (0, 0)
+    return np.sum([round_mesh(c, i, x, times, least) for i, x in soups.items()], 0) if soups else (0, 0)
 
 
-def round_mesh(c, mesh, soup, times):
+def round_mesh(c, mesh, soup, times, least):
     palette, _ = c.palette(mesh)
     for x in soup.values():
         unmark(x)
@@ -494,7 +506,7 @@ def round_mesh(c, mesh, soup, times):
     t = np.concatenate([np.concatenate([x[..., :11], np.full((len(x), 3, 1), m), x[..., [11 + i for i in palette]]], 2)
                         for m, x in soup.items()])
     for _ in range(times):
-        t = curved(t)
+        t = curved(t, least)
     of = t[:, 0, 11].round().astype(int)
     parts = {m: np.delete(t[of == m], 11, 2) for m in soup}
     together(parts, np.concatenate([x[..., :3].reshape(-1, 3) for x in parts.values()]))
@@ -515,7 +527,7 @@ def character(f, base, kind, who):
 
 def rounded(job):
     """Writes a character of the pack, rounded; what to tell."""
-    iso, at, size, group, who, out, times = job
+    iso, at, size, group, who, out, times, least = job
     with open(iso, "rb") as f:
         f.seek(at)
         pack = f.read(size)
@@ -528,7 +540,7 @@ def rounded(job):
     except (AssertionError, IndexError, StopIteration, struct.error):
         return f"{group}/{who}: not a character"
     try:
-        before, after = round_off(model, times)
+        before, after = round_off(model, times, least)
     except (AssertionError, IndexError, ValueError) as e:
         return f"{group}/{who}: left as it is ({type(e).__name__}: {e})"
     if not after:
@@ -553,7 +565,9 @@ def main():
     ap.add_argument("--out", default="models")
     ap.add_argument("--round", action="append", default=[], metavar="GROUP[/NAME]",
                     help="these rounded, and not Jennifer: BWN/bwn, ENEMY...")
-    ap.add_argument("--times", type=int, default=1, help="--round: four times the triangles, each")
+    ap.add_argument("--times", type=int, default=1, help="--round: up to four times the triangles, each")
+    ap.add_argument("--least", type=float, default=0.1,
+                    help="--round: sides that would move less than this (centimetres) stay as they are")
     a = ap.parse_args()
     if a.round:
         jobs = []
@@ -562,7 +576,7 @@ def main():
             f.seek(base)
             for group, o, _ in members(f.read(0x800)):
                 f.seek(base + o)
-                jobs += [(a.iso, base + o + at, size, group, who, a.out, a.times) for who, at, size in members(f.read(0x4000))
+                jobs += [(a.iso, base + o + at, size, group, who, a.out, a.times, a.least) for who, at, size in members(f.read(0x4000))
                          if group in a.round or f"{group}/{who}" in a.round]
         with multiprocessing.Pool(max(1, os.cpu_count() // 3)) as pool:
             for i, told in enumerate(pool.imap(rounded, jobs), 1):

@@ -296,7 +296,8 @@ The first gives Jennifer, while you play, the mesh the disc has for the scenes
 (10000 triangles, not 3000), on her own skeleton, so she moves as before; its hands are
 closed as hers, its brows as worried as hers and its colours brought to hers. Only her everyday clothes; it
 holds from the next start on. `--round` rounds others (the dog is `BWN/bwn`; a
-group alone, `ENEMY`, is all of it): four times the triangles, on the curve their own
+group alone, `ENEMY`, is all of it): up to four times the triangles,
+where it shows, on the curve their own
 shading already draws, with the same points, pictures and bones. The
 other two list a room's meshes and round the
 ones named. The files are the game's: do not commit or publish them.
