@@ -277,9 +277,17 @@ void MagSystem::init()
         }
     }
     if (!func_0021EB28()) {
+#ifdef TARGET_PS2
         m_packet = D_00308580;
         func_0021F900(&m_draw, D_00308580, 0x35C000, 2);
         m_info.m_packet_size = 0x1AE000;
+#else
+        int packets = 0x35C000;
+        m_packet = ror_packets(D_00308580, &packets);
+        func_0021F900(&m_draw, m_packet, packets, 2);
+        m_info.m_packet_size = packets / 2;
+#endif
+#line 283
         func_0021ED10(&m_draw, 0x158, 0xA8);
     }
 }

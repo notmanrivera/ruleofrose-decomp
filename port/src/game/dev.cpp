@@ -4,6 +4,7 @@
 #include "enhance.h"
 #include "bed/bedmemory.h"
 #include "emy/emy.h"
+#include "mag/magsystem.h"
 #include "unk/001D1BEC.h"
 #include "game/gamdoor.h"
 #include "game/gamflags.h"
@@ -108,7 +109,11 @@ void ror_enhance_dev(EmyManager *foes)
 {
     enum { ATTACK = 0xB, LIGHT = 1, HARD = 9999, KNOCK = 0x1F };
     int kind, value;
-    static int s_least = 0x7FFFFFFF, s_told, s_when;
+    static int s_least = 0x7FFFFFFF, s_told, s_when, s_packets = 0x7FFFFFFF;
+    if (D_006E9840.m_info.m_packet_used < s_packets - 0x8000) {     // it holds what was left, not what was used
+        s_packets = D_006E9840.m_info.m_packet_used;
+        scePrintf("packets: %d KB free of %d", s_packets / 1024, D_006E9840.m_info.m_packet_size / 1024);
+    }
     if (++s_when % 30 == 0) {                   // what is left of the game's memory
         BedMemoryInfo info;
         D_006E9800.getInfo(&info, 0);

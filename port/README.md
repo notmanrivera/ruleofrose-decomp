@@ -267,6 +267,10 @@ python port/tools/textures.py --iso RuleOfRose.iso --room au_vipwa --out room
 python port/tools/restore.py --esrgan realesrgan-ncnn-vulkan --in room --out textures
 ```
 
+For the whole game: `--all-rooms` and `--group ITEM` (or `FIX`, `DOOR`...; repeat
+it) in place of `--room`, then `restore.py --more`, which goes on from where it
+was stopped; it takes hours and some 10 GB.
+
 `restore.py` holds each one to the original's colours and shapes and prints how
 far it is from them. A file is `NAME.png`, 1 to 8 times the original's size,
 where NAME is a number made from the original's pixels: `--dump-textures DIR`
@@ -296,6 +300,9 @@ group alone, `ENEMY`, is all of it): four times the triangles, on the curve thei
 shading already draws, with the same points, pictures and bones. The
 other two list a room's meshes and round the
 ones named. The files are the game's: do not commit or publish them.
+With `models` on, the game has 64 MB more memory than on the PS2: 16 for each
+picture's drawing orders, which many round characters at once overflow, and the
+rest for the models themselves.
 
 ## Other languages
 

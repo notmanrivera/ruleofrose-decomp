@@ -57,9 +57,22 @@ void ror_assert(const char *file, int line, const char *expr)
 
 // Larger models need more memory than the PS2 has. Without them the heap is as
 // large as there, so that what fits and what does not stays the same.
+const uint32_t MORE_PACKETS = 0x1000000;
+
 int ror_memory_more(void)
 {
-    return g_enhance.models != 0.0f ? 0x4000000 : 0;
+    return g_enhance.models != 0.0f ? 0x4000000 - MORE_PACKETS : 0;
+}
+
+// The buffer for the drawing packets, in two halves, one a frame. The library
+// fills each from both ends and never looks whether they meet: larger models
+// need a larger one, which is the end of the memory they get.
+unsigned char *ror_packets(unsigned char *own, int *size)
+{
+    if (g_enhance.models == 0.0f)
+        return own;
+    *size = MORE_PACKETS;
+    return (unsigned char *)(uintptr_t)(GUEST_END - MORE_PACKETS);
 }
 
 // malloc and free as the game's code sees them. It only takes one block, for

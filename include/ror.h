@@ -11,6 +11,7 @@
 // "Assertion Failed: %s(%d)   %s\n" and spins. Its real name is unknown.
 extern "C" void ror_assert(const char *file, int line, const char *expr);
 extern "C" int ror_memory_more(void);          // for heapInit (port/src/sdk/misc.cpp)
+extern "C" unsigned char *ror_packets(unsigned char *own, int *size);  // for MagSystem (the same)
 
 // Original assert strings are "<file>(<line>) <expression>", so the macro
 // passes __FILE__ and __LINE__; sources compile from src/ so __FILE__ is
