@@ -21,7 +21,7 @@ constexpr EnhanceEntry kEnhance[] = {
     {"boss", &RorEnhance::boss, 1, 2, 1, 10, 0.5f, "Shorter boss fights", "damage to bosses"},
     {"brown", &RorEnhance::brown, 0, 100, 0, 1000, 50, "Brown fights", "what a bite of Brown takes; it also stops the foe"},
     {"stay", &RorEnhance::stay, 0, 1, 0, 1, 1, "Foes stay down", "the ones you beat do not come back until the story moves on"},
-    {"menu", &RorEnhance::menu, 0, 1, 0, 1, 0, "Quicker item menu", "item menu: starts on a usable action, wraps"},
+    {"menu", &RorEnhance::menu, 0, 1, 0, 1, 0, "Quicker item menu", "item menu: a usable action first, wraps, shows it in yellow"},
     {"quicksave", &RorEnhance::quicksave, 0, 1, 0, 1, 0, "Quick save", "F5 saves anywhere, F9 goes back there"},
     {"autosave", &RorEnhance::autosave, 0, 1, 0, 1, 0, "Saves by itself", "in each room, and when the story moves on"},
     {"retry", &RorEnhance::retry, 0, 1, 0, 1, 0, "Try again", "after her death, back to the last quick or own save"},

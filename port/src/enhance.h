@@ -47,6 +47,7 @@ extern "C" {
 extern RorEnhance g_enhance;
 
 // port/src/game/enhance.cpp
+struct MnuSprElem;
 class MagLifePC;
 struct MnuMapEntry;
 struct BedPad;
@@ -77,6 +78,8 @@ void ror_enhance_fallen(EmyManager *self);      // each frame, before the foes t
 void ror_enhance_forget();                      // a chapter or a saved game begins
 int ror_enhance_room(unsigned short uid, int num);       // her hands are full: the slot now free, below 0: `uid` went to the storage
 void ror_enhance_sort();                        // the item menu opens
+void ror_enhance_choose(MnuSprElem *sprite);     // the action under the item menu's cursor changed
+void ror_enhance_chosen(MnuSprElem *sprite, bool drawing);      // around the drawing of each menu sprite: that one goes in yellow chalk
 void ror_enhance_saves();                       // each frame: the quick save and the saves by itself (saves.cpp)
 void ror_enhance_saves_free(MagLifePC *pc);     // before those: she can be moved
 int ror_enhance_title();                        // the title's menu, each frame: true: a save is loading

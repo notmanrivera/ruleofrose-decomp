@@ -11,6 +11,7 @@
 #include "mag/magsystem.h"
 #include "bed/bedpad.h"
 #include "sdk/math.h"
+#include <string.h>
 
 extern "C" float atan2f(float, float);
 extern "C" float func_00133454(MagScene *, DogModelHit *, DogVector *, DogVector *, int);
@@ -407,6 +408,25 @@ static int itemOrder(unsigned short uid)
     if (flags & ITEM_STORY)
         return 4;
     return isBullet(uid) ? 1 : 5;
+}
+
+static MnuSprElem *s_action;       // under the item menu's cursor
+
+void ror_enhance_choose(MnuSprElem *sprite) { s_action = sprite; }
+
+void ror_enhance_chosen(MnuSprElem *sprite, bool drawing)
+{
+    static int s_kept[4];
+    if (sprite != s_action || g_enhance.menu == 0.0f) return;
+    if (!drawing) {
+        memcpy(sprite->m_rgba, s_kept, sizeof s_kept);
+        return;
+    }
+    memcpy(s_kept, sprite->m_rgba, sizeof s_kept);
+    if (sprite->m_no != 3) return;      // the game's own mark of it: no longer chosen
+    sprite->m_rgba[0] = s_kept[0] < 0x80 ? s_kept[0] * 2 : 0xFF;
+    sprite->m_rgba[1] = s_kept[1] * 3 / 2;
+    sprite->m_rgba[2] = s_kept[2] * 2 / 3;
 }
 
 void ror_enhance_sort()

@@ -30,7 +30,7 @@ static const char *const kWordsEs[][2] = {
     {"Shorter boss fights", "Jefes más cortos"}, {"damage to bosses", "daño a los jefes"},
     {"Brown fights", "Brown pelea"}, {"what a bite of Brown takes; it also stops the foe", "lo que quita un mordisco de Brown; además detiene al enemigo"},
     {"Foes stay down", "Enemigos vencidos"}, {"the ones you beat do not come back until the story moves on", "los que vences no vuelven hasta que avanza la historia"},
-    {"Quicker item menu", "Menú de objetos ágil"}, {"item menu: starts on a usable action, wraps", "empieza en una acción que se pueda usar y da la vuelta"},
+    {"Quicker item menu", "Menú de objetos ágil"}, {"item menu: a usable action first, wraps, shows it in yellow", "empieza en una que se pueda usar, da la vuelta y la marca en amarillo"},
     {"Quick save", "Guardado rápido"}, {"F5 saves anywhere, F9 goes back there", "F5 guarda donde sea, F9 vuelve ahí"},
     {"Saves by itself", "Guarda solo"}, {"in each room, and when the story moves on", "en cada sala y cuando avanza la historia"},
     {"Try again", "Reintentar"}, {"after her death, back to the last quick or own save", "al morir, vuelve al último guardado rápido o automático"},

@@ -8,6 +8,9 @@
 #include "snd/sndman.h"
 #include "game/gamflags.h"
 #include "game/gamstat.h"
+#ifdef ROR_ENHANCE
+#include "enhance.h"
+#endif
 int cmpU16(unsigned short *, unsigned short *);   // unk/001BE2CC.cpp
 extern int D_002B8870;
 // Translated mechanically from m2c drafts: only what matches byte for byte.
@@ -1279,6 +1282,9 @@ extern "C" int func_001BBCFC(MnuItemView *self, const BedPad *pad)
             const MnuItemViewBase2 &view = *self;
             func_0018C4D8(rpk, view.m_optSpr[*cur], 3);
             rpk->setSprVis0C(view.m_optSpr[*cur], 1);
+#ifdef ROR_ENHANCE
+            ror_enhance_choose(&rpk->m_sprTbl[view.m_optSpr[*cur]]);
+#endif
         }
     }
     return 0;

@@ -40,7 +40,13 @@ extern "C" int func_0018BD94(MnuRpk *arg0)
             func_0018D1E8(arg0, p);
             func_0018D640(arg0, p);
             func_0018DAFC(arg0, p);
+#ifdef ROR_ENHANCE
+            ror_enhance_chosen(p, true);
+#endif
             func_0018E05C(arg0, p, 0);
+#ifdef ROR_ENHANCE
+            ror_enhance_chosen(p, false);
+#endif
         }
     }
     for (i = 0; i < arg0->m_sprCount; i++) {
@@ -49,7 +55,13 @@ extern "C" int func_0018BD94(MnuRpk *arg0)
             func_0018D1E8(arg0, p);
             func_0018D640(arg0, p);
             func_0018DAFC(arg0, p);
+#ifdef ROR_ENHANCE
+            ror_enhance_chosen(p, true);
+#endif
             func_0018E05C(arg0, p, 0);
+#ifdef ROR_ENHANCE
+            ror_enhance_chosen(p, false);
+#endif
         }
     }
     func_0018EFF0(arg0, 0);
