@@ -9072,13 +9072,86 @@ void func_002267E8(const I3dVector theSourceMax, const I3dVector theSourceMin,
     }
 }
 
+#ifdef TARGET_PS2
 INCLUDE_ASM("asm/nonmatchings/mw/i3d", func_002268B0);
+#else
+// The two VU programs transform the box, then test opposite corners
+// against the six homogeneous clip planes. Keep their FMAC order.
+static unsigned int clipBox(const I3dMatrix projection, const I3dMatrix box, bool all)
+{
+    I3dMatrix transformed;
+    vuProduct(transformed, projection, box);
+    unsigned int planes = all ? 0x3F : 0;
+    for (int corner = 0; corner < 8; ++corner) {
+        I3dVector point;
+        for (int lane = 0; lane < 4; ++lane) {
+            float value = transformed[3][lane];
+            for (int axis = 2; axis >= 0; --axis) {
+                float offset = transformed[axis][lane];
+                value = vuAdd(value, corner & (1 << axis) ? offset : -offset);
+            }
+            point[lane] = value;
+        }
+        unsigned int flags = 0;
+        float limit = fabsf(point[3]);
+        for (int axis = 0; axis < 3; ++axis) {
+            if (point[axis] > limit)
+                flags |= 1u << (axis * 2);
+            if (point[axis] < -limit)
+                flags |= 2u << (axis * 2);
+        }
+        if (all)
+            planes &= flags;
+        else
+            planes |= flags;
+    }
+    return planes;
+}
+
+static unsigned int classifyBox(void *, const void *first, const void *second)
+{
+    const I3dViewState &view = *(const I3dViewState *)first;
+    const I3dMatrix &box = *(const I3dMatrix *)second;
+    if (clipBox(view.m_unk260, box, true))
+        return 0;
+    return clipBox(view.m_unk1A0, box, false) ? 2 : 1;
+}
+
+static const I3dKernel classify268B0(0x002268B0, I3dKernel::Integer, 0,
+                                     sizeof(I3dViewState), sizeof(I3dMatrix), classifyBox);
+
+int func_002268B0(I3dViewState *theView, I3dMatrix theMatrix)
+{
+    return classify268B0.run(0, theView, theMatrix);
+}
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/mw/i3d", func_00226920);
 
 INCLUDE_ASM("asm/nonmatchings/mw/i3d", func_00226AD8);
 
+#ifdef TARGET_PS2
 INCLUDE_ASM("asm/nonmatchings/mw/i3d", func_00226C18);
+#else
+static unsigned int viewDepth(void *, const void *first, const void *second)
+{
+    const I3dViewState &view = *(const I3dViewState *)first;
+    const I3dVector &position = *(const I3dVector *)second;
+    I3dFloat result;
+    result.value = vuAdd(0.0f, vuDot(view.m_unk360, position, 2));
+    return result.bits;
+}
+
+static const I3dKernel depth26C18(0x00226C18, I3dKernel::Float, 0,
+                                  sizeof(I3dViewState), sizeof(I3dVector), viewDepth);
+
+float func_00226C18(const I3dViewState *theView, const I3dVector thePosition)
+{
+    I3dFloat result;
+    result.bits = depth26C18.run(0, theView, thePosition);
+    return result.value;
+}
+#endif
 
 // NON_MATCHING: 25/479 differ, 23 edits
 #ifdef NON_MATCHING
