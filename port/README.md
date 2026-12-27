@@ -179,7 +179,7 @@ folder, which the game reads by itself (not with `--headless`).
 | `reach` | 1.5 | 1 | size of the spheres a blow hits with |
 | `cancel` | 1 | 0 | letting go of R1 before a blow lands stops it |
 | `aim` | 1 | 0 | the revolver shoots where she aims, not up to 10 degrees to either side |
-| `boss` | 2 | 1 | damage to bosses |
+| `boss` | 2 | 1 | damage to bosses; not to Gregory, who has to be left alive for the good ending |
 | `brown` | 100 | 0 | Brown bites every foe, not only two kinds of them: what a bite takes (a blow of hers takes some 330); it stops what the foe was doing |
 | `stay` | 1 | 0 | The common foes she beat neither get up again, nor are replaced, nor are there when she comes back, until the story moves on (or a game is loaded); the waves some fights are made of still come |
 | `quicksave` | 1 | 0 | F5 (`save`) saves wherever she can be moved, F9 (`load`) goes back there; the options screen has both too |
