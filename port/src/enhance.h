@@ -42,6 +42,7 @@ struct RorEnhance {
     float quicksave;    // 1: a key saves anywhere, another goes back there
     float autosave;     // 1: each room and each step of the story is saved
     float retry;        // 1: after her death she goes on from the newest of those
+    float photo;        // 1: a key stops the game and frees the camera
     float dodge;        // 1: a quick step no blow or grab reaches
 };
 
@@ -118,6 +119,10 @@ void ror_enhance_view(float *minX, float *maxX, float minY, float maxY);
 int ror_wide_x(int x);                          // of the screen, in GS units: flat things keep their shape
 int ror_wide_box(int x, int left, int right);   // the same for a box, unless it covers the screen
 
+// port/src/game/photo.cpp
+int ror_enhance_photo();                        // the main loop: true: the game stands still, only pictures are made
+int ror_enhance_photo_frame(MagScene *scene);   // true: this frame of the scene is its
+
 // port/src/game/captions.cpp
 struct GamSndMan;
 void ror_enhance_sound(GamSndMan *self, int id, int left, int right);   // one starts, or goes on; how loud, 0-128
@@ -137,7 +142,7 @@ void ror_map_goal(const char *line);             // for this frame: high on the 
 void ror_map_marks(const struct RorMapMark *marks, int num, int chosen, const char *line, const char *more);   // for this frame; `chosen`, or -1: the one the two lines are about
 
 // port/src/host/input.cpp
-enum { ROR_SCREEN_MENU, ROR_SCREEN_MAP, ROR_SCREEN_LIST, ROR_SCREEN_PLAY, ROR_SCREENS };
+enum { ROR_SCREEN_MENU, ROR_SCREEN_MAP, ROR_SCREEN_LIST, ROR_SCREEN_PLAY, ROR_SCREEN_PHOTO, ROR_SCREENS };
 void ror_keys_screen(int screen, int zoomed);   // each frame, by a screen with keys of its own
 enum { ROR_ASK_NONE, ROR_ASK_SAVE, ROR_ASK_LOAD };
 int ror_save_key();                             // which was asked for since the last call
@@ -145,6 +150,9 @@ enum { ROR_SAVE_QUICK, ROR_SAVE_AUTO };
 int ror_save_file(int which, void *buf, int size, int write);   // beside the memory card's files; false: it did not work
 int ror_save_newest();
 void ror_notice(const char *text);              // a line of text on the picture, for a moment
+int ror_photo_key();                            // true once for each press of the photo key
+struct RorPhoto { float yaw, pitch, ahead, side, up, zoom; int leave; };        // radians, then -1 to 1
+void ror_photo_controls(struct RorPhoto *out);  // each frame of the photo mode; keeps the picture when asked for
 int ror_weapon_key();                           // the same, of the key that changes weapons
 int ror_dodge_key();                            // true once for each press of the dodge key
 void ror_hurry_door(int vsyncs);                // run fast for so long, at most

@@ -12,6 +12,9 @@
 #include "system/sysnowloading.h"
 #include "unk/0020ED9C.h"
 #include "bed/bedmemory.h"
+#ifdef ROR_ENHANCE
+#include "enhance.h"
+#endif
 struct RegDumpEntry {
     const char *name;   // +0x00
     int base;           // +0x04
@@ -213,6 +216,12 @@ extern "C" void func_00204864()
     *T0_MODE = 0x83;
     for (;;) {
         *T0_COUNT = 0;
+#ifdef ROR_ENHANCE
+        if (ror_enhance_photo()) {
+            update__9MagSystem(&D_006E9840);
+            continue;
+        }
+#endif
         func_00204014(getTaskBase(&D_007A3D80));
         func_0020F98C(&D_007A4440);
         func_001C526C(&D_007812C0);

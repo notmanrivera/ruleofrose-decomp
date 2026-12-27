@@ -20,6 +20,7 @@ const unsigned PRESS_MORE = 0x10000;    // --press N:more
 const unsigned PRESS_KEEP = 0x20000;    // --press N:keep
 const unsigned PRESS_BACK = 0x40000;    // --press N:back
 const unsigned PRESS_LOOK = 0x100000;   // the right stick: this left, then right, up, down
+const unsigned PRESS_PHOTO = 0x1000000; // the photo mode's key
 
 struct Options {
     std::string elf;            // --elf: the game's SLUS_214.48
@@ -33,6 +34,7 @@ struct Options {
     bool headless = false;      // --headless: SDL's dummy video driver, no GL
     bool no_gl = false;         // --no-gl: draw the window without the graphics card
     std::string card;           // --card: the memory card's directory
+    std::string photos;         // --photos: where the photo mode's go; empty: the user's pictures
     std::string shots;          // --screenshots: directory for PNG files
     std::string wav;            // --wav: file for the sound
     std::string gs_trace;       // --gs-trace VSYNC:FILE
@@ -130,11 +132,16 @@ void input_event(const SDL_Event &e);
 uint16_t input_read(uint8_t sticks[4]);
 bool input_hurry(uint16_t pad);  // the scenes are to run fast now (--improve skip, doors)
 extern bool g_hurry;
+bool input_photo();              // the photo mode is on
+std::string input_photo_help();  // its keys, or empty
+void input_still();              // the photo mode, from the options screen
+void video_photo();              // keeps the next picture
 void input_save(int ask);        // ROR_ASK_...: from the options screen
 const char *input_hurry_sign();  // --improve skip: the key that would run this scene fast, for some seconds, or null
 const char *input_sign();        // --improve sign: the key something would answer now, or null
 void sign_draw(SDL_Renderer *r, int w, int h, const char *label);       // (options.cpp)
 void hurry_draw(SDL_Renderer *r, int w, int h, const char *label);
+void photo_draw(SDL_Renderer *r, int w, int h);
 void captions_draw(SDL_Renderer *r, int w, int h);
 void notice_draw(SDL_Renderer *r, int w, int h);
 void prints_draw(SDL_Renderer *r, int w, int h);

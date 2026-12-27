@@ -674,6 +674,9 @@ static inline void setEntityPos(DogEntity *e, float x, float y, float z)
 // the camera above the player, 9 is magscenedebug's mode.
 void MagScene::func_001327DC(BedPad *thePad0, BedPad *thePad1)
 {
+#ifdef ROR_ENHANCE
+    if (ror_enhance_photo_frame(this)) return;
+#endif
     func_00192408((S2dMan *)m_s2d_man);
     BedSubMode *sub = &m_sub_mode;
     int mode = sub->m_mode;

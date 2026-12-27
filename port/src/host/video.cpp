@@ -211,11 +211,15 @@ static void present(const GsPicture &p, bool options = false)
     } else {
         int ow = 0, oh = 0;
         SDL_GetCurrentRenderOutputSize(g_renderer, &ow, &oh);
-        prints_draw(g_renderer, ow, oh);
-        marks_draw(g_renderer, ow, oh);
-        sign_draw(g_renderer, ow, oh, input_sign());
-        hurry_draw(g_renderer, ow, oh, input_hurry_sign());
-        captions_draw(g_renderer, ow, oh);
+        if (input_photo())
+            photo_draw(g_renderer, ow, oh);
+        else {
+            prints_draw(g_renderer, ow, oh);
+            marks_draw(g_renderer, ow, oh);
+            sign_draw(g_renderer, ow, oh, input_sign());
+            hurry_draw(g_renderer, ow, oh, input_hurry_sign());
+            captions_draw(g_renderer, ow, oh);
+        }
         notice_draw(g_renderer, ow, oh);
     }
     // For tests: VSYNC:FILE.bmp, the window with all that is drawn over it.
@@ -229,11 +233,11 @@ static void present(const GsPicture &p, bool options = false)
 }
 
 // A PNG without compression (stored blocks): no library needed.
-static void screenshot(const GsPicture &p)
+static bool write_png(const GsPicture &p, const std::string &path)
 {
     const int w = p.width, h = p.height;
     if (w <= 0 || h <= 0)
-        return;
+        return false;
     std::string raw;
     raw.reserve((size_t)h * (1 + 3 * w));
     for (int y = 0; y < h; y++) {
@@ -279,12 +283,41 @@ static void screenshot(const GsPicture &p)
     chunk("IHDR", head);
     chunk("IDAT", z);
     chunk("IEND", "");
+    SDL_IOStream *f = SDL_IOFromFile(path.c_str(), "wb");
+    if (!f)
+        return false;
+    const bool whole = SDL_WriteIO(f, out.data(), out.size()) == out.size();
+    return SDL_CloseIO(f) && whole;
+}
+
+static void screenshot(const GsPicture &p)
+{
     char path[32];
     snprintf(path, sizeof path, "/%06ld.png", (long)g_vsyncs);
-    if (FILE *f = fopen((g_opt.shots + path).c_str(), "wb")) {
-        fwrite(out.data(), 1, out.size(), f);
-        fclose(f);
+    write_png(p, g_opt.shots + path);
+}
+
+// The photo mode's: the picture as the game draws it, nothing over it.
+static bool g_photo;
+void video_photo() { g_photo = true; }
+
+static void photo(const GsPicture &p)
+{
+    std::string dir = g_opt.photos;
+    if (dir.empty()) {
+        const char *pictures = SDL_GetUserFolder(SDL_FOLDER_PICTURES);
+        dir = pictures ? std::string(pictures) + "Rule of Rose" : "photos";
     }
+    SDL_CreateDirectory(dir.c_str());
+    SDL_Time now = 0;
+    SDL_DateTime t = {};
+    SDL_GetCurrentTime(&now);
+    SDL_TimeToDateTime(now, &t, true);
+    char name[64];
+    snprintf(name, sizeof name, "/%04d-%02d-%02d %02d.%02d.%02d.%02d.png", t.year, t.month, t.day, t.hour, t.minute, t.second, t.nanosecond / 10000000);
+    const bool kept = write_png(p, dir + name);
+    ror_notice(kept ? "Photo kept" : "The photo could not be kept");
+    log("photo: %s%s%s", dir.c_str(), name, kept ? "" : ": not written");
 }
 
 volatile bool g_paused;
@@ -460,11 +493,13 @@ void video_frame(const char *who)
     if (gs_wants_card())
         gl_prepare();
     if (g_window) {     // the mouse belongs to the camera while she can be moved
-        const bool mine = g_enhance.camera != 0.0f && input_playing();
+        const bool mine = (g_enhance.camera != 0.0f && input_playing()) || input_photo();
         if (mine != SDL_GetWindowRelativeMouseMode(g_window))
             SDL_SetWindowRelativeMouseMode(g_window, mine);
     }
     g_buttons = input_read(g_sticks);
+    if (item_now(PRESS_PHOTO))
+        input_still();
     // The game swaps its buffers every other vsync: the second has the
     // picture between this one and the next.
     static unsigned swaps;
@@ -477,6 +512,15 @@ void video_frame(const char *who)
             gfx_picture_wait(now);
         }
         screenshot(now);
+    }
+    if (g_photo) {
+        g_photo = false;
+        GsPicture now;
+        if (shown(now)) {
+            gfx_picture_later(now, false);
+            gfx_picture_wait(now);
+        }
+        photo(now);
     }
     g_hurry = input_hurry(pad_buttons());
     if (g_renderer && (!g_hurry || g_vsyncs % HURRY_SHOWS == 0)) {
