@@ -496,6 +496,8 @@ def wrapper_c(i, raw, target, decl):
         csig = "void *self, int flags"
         args = ["self", {"D0": "3", "D1": "2", "D2": "0"}[from_it]]
         rt_target = "void"
+        after = " return 0;" if ret else ""
+        ret = ""
     elif to_it.startswith("D") and not from_it:
         csig, args, rt_target = "void *self", ["self"], "void"
         if params:
