@@ -7,6 +7,83 @@
 #include "sdk/stdio.h"
 #include "sdk/string.h"
 #include "sdk/libdma.h"
+#ifndef TARGET_PS2
+#include "mw/i3dvu.h"
+#include <math.h>
+#include <string.h>
+
+// Match the bridge's VU registers. Each FMAC product and sum is truncated
+// separately. A double holds a full product without depending on the host's
+// rounding mode or on whether it supports fused multiply-add.
+union I3dFloat {
+    float value;
+    unsigned int bits;
+};
+
+static float vuInput(float value)
+{
+    I3dFloat x;
+    x.value = value;
+    unsigned int exponent = x.bits & 0x7F800000u;
+    if (!exponent)
+        x.bits &= 0x80000000u;
+    if (exponent == 0x7F800000u)
+        x.bits = (x.bits & 0x80000000u) | 0x7F7FFFFFu;
+    return x.value;
+}
+
+static float vuRound(double value)
+{
+    I3dFloat x;
+    x.value = (float)value;
+    if (fabs((double)x.value) > fabs(value))
+        --x.bits;
+    if ((x.bits & 0x7F800000u) == 0)
+        x.bits &= 0x80000000u;
+    return x.value;
+}
+
+static float vuMul(float a, float b)
+{
+    return vuRound((double)vuInput(a) * vuInput(b));
+}
+
+static float vuAdd(float a, float b)
+{
+    a = vuInput(a);
+    b = vuInput(b);
+    double sum = (double)a + b;
+    // A tiny opposite-sign operand can disappear even in double precision.
+    if ((sum == a && b != 0 && (a < 0) != (b < 0)) ||
+        (sum == b && a != 0 && (a < 0) != (b < 0))) {
+        I3dFloat x;
+        x.value = (float)sum;
+        --x.bits;
+        return vuInput(x.value);
+    }
+    return vuRound(sum);
+}
+
+static float vuDot(const I3dMatrix matrix, const I3dVector vector, int lane)
+{
+    float sum = vuMul(matrix[0][lane], vector[0]);
+    for (int row = 1; row < 4; ++row)
+        sum = vuAdd(sum, vuMul(matrix[row][lane], vector[row]));
+    return sum;
+}
+
+static unsigned int vuProduct(void *out, const void *first, const void *second)
+{
+    const I3dMatrix &a = *(const I3dMatrix *)first;
+    const I3dMatrix &b = *(const I3dMatrix *)second;
+    I3dMatrix result;
+    for (int row = 0; row < 4; ++row)
+        for (int lane = 0; lane < 4; ++lane)
+            result[row][lane] = vuDot(a, b[row], lane);
+    memcpy(out, result, sizeof result);
+    return 0;
+}
+#endif
 extern void func_00222850(I3rItem *, I3dPacketState *, unsigned int, int, const unsigned int *, const signed char *, unsigned int, I3dRenderStage *, I3dRenderItemContext *);
 extern void func_00222AA0(I3rItem *, I3dPacketState *, unsigned int, int, const unsigned int *, const signed char *, unsigned int, I3dRenderStage *, I3dRenderItemContext *);
 extern void func_00222CE0(I3rItem *, I3dPacketState *, unsigned int, int, const unsigned int *, const signed char *, unsigned int, I3dRenderStage *, I3dRenderItemContext *);
@@ -16600,7 +16677,17 @@ void func_00236CE8(I3dMatrix theOut, const I3dMatrix theIn)
 INCLUDE_ASM("asm/nonmatchings/mw/i3d", func_00236CE8);
 #endif
 
+#ifdef TARGET_PS2
 INCLUDE_ASM("asm/nonmatchings/mw/i3d", func_00236D30);
+#else
+static const I3dKernel product36D30(0x00236D30, I3dKernel::Memory, sizeof(I3dMatrix),
+                                    sizeof(I3dMatrix), sizeof(I3dMatrix), vuProduct);
+
+int func_00236D30(I3dMatrix theOut, I3dMatrix theLeft, I3dMatrix theRight)
+{
+    return product36D30.run(theOut, theLeft, theRight);
+}
+#endif
 
 void func_00236D78(I3dMatrix theOut, I3dMatrix theIn, float theAngle)
 {
