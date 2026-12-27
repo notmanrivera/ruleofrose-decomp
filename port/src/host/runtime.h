@@ -378,6 +378,7 @@ void room_report();
 int drawing_threads();
 
 void ee_report();                              // where the bridge was, for crash reports
+void ee_profile_report();
 void crash_install();
 void watchdog_start();
 

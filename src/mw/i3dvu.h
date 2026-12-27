@@ -1,0 +1,38 @@
+#ifndef MW_I3DVU_H
+#define MW_I3DVU_H
+
+// The bridge can call a portable routine from interpreted code as well as
+// from the game's C++. Sizes describe the live inputs for differential tests.
+struct I3dKernel {
+    enum Result { Memory, Integer, Float };
+    typedef unsigned int (*Compute)(void *, const void *, const void *);
+    unsigned int address;
+    Result result;
+    unsigned int outputSize, firstSize, secondSize;
+    Compute compute;
+
+    I3dKernel(unsigned int address, Result result, unsigned int outputSize,
+              unsigned int firstSize, unsigned int secondSize, Compute compute);
+    unsigned int run(void *out, const void *first, const void *second) const;
+};
+
+extern bool i3dChecking;
+unsigned int i3dVerify(const I3dKernel &, void *, const void *, const void *);
+void i3dRegister(const I3dKernel &);
+
+inline I3dKernel::I3dKernel(unsigned int address, Result result, unsigned int outputSize,
+                            unsigned int firstSize, unsigned int secondSize, Compute compute)
+    : address(address), result(result), outputSize(outputSize), firstSize(firstSize),
+      secondSize(secondSize), compute(compute)
+{
+    i3dRegister(*this);
+}
+
+inline unsigned int I3dKernel::run(void *out, const void *first, const void *second) const
+{
+    if (i3dChecking)
+        return i3dVerify(*this, out, first, second);
+    return compute(out, first, second);
+}
+
+#endif

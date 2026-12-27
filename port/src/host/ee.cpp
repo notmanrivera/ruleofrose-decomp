@@ -22,12 +22,15 @@
 #include "runtime.h"
 #include "stub_runtime.h"
 #include "vu.h"
+#include "../../../src/mw/i3dvu.h"
 
 #include <math.h>
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 
 #include <algorithm>
+#include <map>
 #include <utility>
 #include <vector>
 
@@ -37,6 +40,8 @@ void sceDmaSend(void *, void *);
 int sceDmaSync(void *, int, int);
 int sceGsSyncPath(int, unsigned short);
 }
+
+bool i3dChecking;
 
 namespace ror {
 
@@ -51,6 +56,55 @@ static std::vector<std::pair<uint32_t, uint32_t>> g_ours;   // GUEST_MOVED: our 
 static std::vector<uint32_t> g_code;            // the MIPS code, before guest_code_install
 static bool g_ready;
 static Vu g_vu0;
+static const I3dKernel *native[(kEnd - kStart) / 4];
+static bool useNative;
+static uint64_t checked[(kEnd - kStart) / 4];
+static void checkRandomInputs();
+
+struct Counts {
+    uint64_t calls, instructions;
+};
+static Counts *profile;
+
+void ee_profile_report()
+{
+    if (i3dChecking)
+        for (const I3dKernel *kernel : native)
+            if (kernel)
+                log("EE verified %08X: %llu game calls exact", kernel->address,
+                    (unsigned long long)checked[(kernel->address - kStart) / 4]);
+    if (!profile)
+        return;
+    std::map<uint32_t, Counts> totals;
+    uint64_t all = 0;
+    uint32_t start = kStart;
+    for (uint32_t pc = kStart; pc < kEnd; pc += 4) {
+        const Counts &at = profile[(pc - kStart) / 4];
+        if (!at.instructions)
+            continue;
+        // Some unnamed functions only have an address in the bridge.
+        if (at.calls)
+            start = pc;
+        Counts &function = totals[start];
+        function.calls += at.calls;
+        function.instructions += at.instructions;
+        all += at.instructions;
+    }
+    std::vector<uint32_t> order;
+    for (const auto &entry : totals)
+        order.push_back(entry.first);
+    std::sort(order.begin(), order.end(), [&](uint32_t a, uint32_t b) {
+        return totals.at(a).instructions > totals.at(b).instructions;
+    });
+    log("EE profile: %llu instructions", (unsigned long long)all);
+    for (uint32_t addr : order) {
+        uint32_t offset = 0;
+        const char *name = guest_symbol(addr, &offset);
+        const Counts &n = totals.at(addr);
+        log("EE %08X %s %llu calls %llu instructions %.3f%%", addr, name && !offset ? name : "?",
+            (unsigned long long)n.calls, (unsigned long long)n.instructions, 100.0 * n.instructions / all);
+    }
+}
 
 union Reg {
     uint64_t d[2];
@@ -77,6 +131,8 @@ alignas(16) static uint8_t g_stack[256 * 1024];
 
 void ee_init()
 {
+    if (getenv("ROR_EE_PROFILE"))
+        profile = new Counts[(kEnd - kStart) / 4]();
     const uint32_t *text = (const uint32_t *)guest_at(kStart);
     g_code.assign(text, text + (kEnd - kStart) / 4);
     g_ready = false;
@@ -96,6 +152,8 @@ void ee_init()
     g_vu0.micro_mask = 511;
     g_vu0.mem_mask = 255;
     g_vu0.reset();
+    useNative = !getenv("ROR_EE_INTERPRET");
+    i3dChecking = getenv("ROR_EE_CHECK") != nullptr;
     int programs = 0;
     for (uint32_t at = kVu0Code; at + 4 <= kVu0CodeEnd;) {
         uint32_t code = *(const uint32_t *)guest_at(at);
@@ -110,6 +168,8 @@ void ee_init()
         programs++;
     }
     log("bridge: runs mw/i3d's missing functions from the ELF (%d VU0 programs)", programs);
+    if (i3dChecking)
+        checkRandomInputs();
 }
 
 // For crash reports: where the bridge was, if it was running.
@@ -689,8 +749,9 @@ static bool step(Cpu &c, uint32_t code)
 
 static inline uint32_t fetch(uint32_t pc) { return g_code[(pc - kStart) / 4]; }
 
-static void run(Cpu &c)
+static void run(Cpu &c, bool original = false)
 {
+    bool entry = true;
     while (c.pc != kReturn) {
         const uint32_t pc = c.pc;
         if (pc < kStart || pc >= kEnd || pc % 4) {
@@ -703,10 +764,32 @@ static void run(Cpu &c)
             }
             // A call or a tail call out of the library.
             call_host(c, pc, c.r[31].w[0]);
+            entry = false;
             c.pc = c.r[31].w[0];
             continue;
         }
+        const I3dKernel *kernel = native[(pc - kStart) / 4];
+        if (kernel && useNative && !original) {
+            int arg = 0;
+            void *out = kernel->outputSize ? mem(c.r[4 + arg++].w[0]) : nullptr;
+            const void *first = kernel->firstSize ? mem(c.r[4 + arg++].w[0]) : nullptr;
+            const void *second = kernel->secondSize ? mem(c.r[4 + arg].w[0]) : nullptr;
+            uint32_t result = kernel->run(out, first, second);
+            if (kernel->result == I3dKernel::Float)
+                c.fw[0] = result;
+            if (kernel->result == I3dKernel::Integer)
+                ret_i(c, result);
+            c.pc = c.r[31].w[0];
+            entry = false;
+            continue;
+        }
         const uint32_t code = fetch(pc);
+        if (profile && !original) {
+            Counts &at = profile[(pc - kStart) / 4];
+            at.instructions++;
+            at.calls += entry;
+            entry = false;
+        }
         const int rs = code >> 21 & 31, rt = code >> 16 & 31;
         const int64_t s = c.r[rs].sd[0], t = c.r[rt].sd[0];
         uint32_t target = pc + 4 + ((int32_t)(int16_t)code << 2);
@@ -717,6 +800,7 @@ static void run(Cpu &c)
                 target = (uint32_t)s;
                 jump = true;
             } else if ((code & 0x3F) == 0x09) {         // jalr
+                entry = true;
                 target = (uint32_t)s;
                 c.r[code >> 11 & 31].d[0] = pc + 8;
                 jump = true;
@@ -734,6 +818,7 @@ static void run(Cpu &c)
                 c.r[31].d[0] = pc + 8;
             break;
         case 0x03:
+            entry = true;
             c.r[31].d[0] = pc + 8;
             // fallthrough
         case 0x02:
@@ -769,6 +854,8 @@ static void run(Cpu &c)
             continue;
         }
         if (jump || !likely) {
+            if (profile && !original)
+                profile[(pc + 4 - kStart) / 4].instructions++;
             const uint32_t slot = fetch(pc + 4);
             if (!step(c, slot))
                 unknown(pc + 4, slot);
@@ -778,9 +865,102 @@ static void run(Cpu &c)
     }
 }
 
+static bool randomCheck;
+
+static void dumpWords(const char *name, const void *data, unsigned size)
+{
+    const uint32_t *words = static_cast<const uint32_t *>(data);
+    for (unsigned i = 0; i < size / 4; i += 4)
+        log("  %s[%u] %08X %08X %08X %08X", name, i, words[i], words[i+1], words[i+2], words[i+3]);
+}
+
+static void checkRandomInputs()
+{
+    uint32_t seed = 0x12345678;
+    for (const I3dKernel *kernel : native) {
+        if (!kernel)
+            continue;
+        randomCheck = true;
+        for (unsigned test = 0; test < 1024; test++) {
+            alignas(16) uint32_t first[256], second[256], output[16];
+            for (auto words : {first, second}) {
+                for (int i = 0; i < 256; i++) {
+                    seed = seed * 1664525u + 1013904223u;
+                    uint32_t bits = seed;
+                    if (test < 8)
+                        bits = test & 1 ? 0x80000000u : 0;
+                    else if (test < 512)
+                        bits = (bits & 0x807FFFFF) | ((122 + (bits >> 24) % 11) << 23);
+                    if ((bits & 0x7F800000) == 0x7F800000)
+                        bits ^= 0x00800000;
+                    words[i] = bits;
+                }
+            }
+            void *out = test % 3 == 1 && kernel->firstSize ? first :
+                        test % 3 == 2 && kernel->secondSize ? second : output;
+            kernel->run(out, first, second);
+        }
+        randomCheck = false;
+        log("EE %08X: 1024 random cases exact", kernel->address);
+    }
+}
+
 }  // namespace ror
 
 using namespace ror;
+
+void i3dRegister(const I3dKernel &kernel)
+{
+    native[(kernel.address - kStart) / 4] = &kernel;
+}
+
+unsigned int i3dVerify(const I3dKernel &kernel, void *out, const void *first, const void *second)
+{
+    // These leaf routines only write their vector or matrix result. Keep the
+    // real inputs intact until both executions have finished, even in-place.
+    alignas(16) uint32_t expected[16] = {}, actual[16] = {};
+    Cpu c = {};
+    c.pc = kernel.address;
+    c.r[31].w[0] = kReturn;
+    int arg = 4;
+    if (kernel.outputSize)
+        c.r[arg++].w[0] = (uintptr_t)expected;
+    if (kernel.firstSize)
+        c.r[arg++].w[0] = (uintptr_t)first;
+    if (kernel.secondSize)
+        c.r[arg].w[0] = (uintptr_t)second;
+    Vu saved = g_vu0;
+    {
+        FloatMode mode;
+        run(c, true);
+    }
+    g_vu0 = saved;
+    unsigned result = kernel.compute(actual, first, second);
+    unsigned reference = kernel.result == I3dKernel::Float ? c.fw[0] : c.r[2].w[0];
+    if (kernel.result != I3dKernel::Memory) {
+        expected[0] = reference;
+        actual[0] = result;
+    }
+    unsigned size = kernel.outputSize ? kernel.outputSize : sizeof result;
+    uint64_t &count = checked[(kernel.address - kStart) / 4];
+    if (memcmp(expected, actual, size)) {
+        log("EE %08X mismatch on %s case %llu", kernel.address, randomCheck ? "random" : "game",
+            (unsigned long long)count);
+        dumpWords("first", first, kernel.firstSize);
+        dumpWords("second", second, kernel.secondSize);
+        for (unsigned i = 0; i < size / 4; i++)
+            if (actual[i] != expected[i]) {
+                log("  lane %u: EE %08X, C++ %08X", i, expected[i], actual[i]);
+                break;
+            }
+        finish(EXIT_CRASH, "portable i3d mismatch");
+    }
+    if (!randomCheck)
+        count++;
+    if (kernel.outputSize)
+        memcpy(out, actual, kernel.outputSize);
+    return result;
+}
 
 // `sig` is one letter per argument, first the result's: v void, i int, l long
 // long, f float, q a quadword by value; `args` has them as the PC passes them.

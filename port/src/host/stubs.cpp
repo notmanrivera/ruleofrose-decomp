@@ -142,6 +142,7 @@ void last_stubs(char *out, size_t size)
 {
     log("exit %d: %s", code, why);
     print_summary();
+    ee_profile_report();
     gfx_report();
     sound_report();
     room_report();
