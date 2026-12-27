@@ -10,6 +10,21 @@
 #include <algorithm>
 #include <smmintrin.h>
 
+// Rows of calls made as the programs run (VuCalls). Elsewhere, and where the
+// system gives no memory for them, VuFast::run goes on by itself.
+#ifdef __i386__
+#define VU_CALLS
+#ifdef _WIN32
+#define WIN32_LEAN_AND_MEAN
+#ifndef NOMINMAX
+#define NOMINMAX
+#endif
+#include <windows.h>
+#else
+#include <sys/mman.h>
+#endif
+#endif
+
 namespace ror {
 
 FloatMode::FloatMode() : m_old(_mm_getcsr())
@@ -69,6 +84,7 @@ void Vu::reset()
     m_cycle = 16;
     memset(m_vf_ready, 0, sizeof m_vf_ready);
     memset(m_flags, 0, sizeof m_flags);
+    m_late = 0;
     m_flag_pos = m_flag_seen = 0;
     m_q_ready = m_p_ready = 0;
     m_vi_old_reg = -1;
@@ -111,7 +127,7 @@ void Vu::set_flags(uint32_t mask, const VuReg &v)
         }
     }
     Flags &f = m_flags[(m_flag_pos - 1) % 8];
-    Flags next = {m_cycle + 4, m, (f.status & 0xFF0) | s | s << 6, f.clip};
+    Flags next = {m_cycle + 4, m, (f.status & 0xFF0) | s | s << 6, f.clip, 0, {}};
     if (!m_micro) {
         mac = m;
         status = (status & 0xFF0) | s | s << 6;
@@ -141,16 +157,36 @@ uint16_t Vu::branch_vi(int reg) const
     return m_vi_old_reg == reg && m_vi_old_at + 1 == m_cycle ? m_vi_old : vi[reg];
 }
 
+// The flags of a result kept for when something reads them.
+void Vu::read_mac()
+{
+    if (!m_late)
+        return;
+    mac = 0;
+    for (int k = 0; k < 4; k++) {
+        const uint32_t v = m_late_of.u[k], magnitude = v & 0x7FFFFFFF;
+        if (has(m_late, k))
+            mac |= ((magnitude == 0 ? 0x0008 : 0) | (v >> 31 ? 0x0080 : 0) | (magnitude == 0x7F7FFFFF ? 0x8000 : 0)) >> k;
+    }
+    m_late = 0;
+}
+
 // Moves the pipelines to the current cycle.
 void Vu::tick()
 {
     if (m_flag_pos - m_flag_seen > 8)
         m_flag_seen = m_flag_pos - 8;
-    for (; m_flag_seen != m_flag_pos && m_flags[m_flag_seen % 8].at <= m_cycle; m_flag_seen++) {
-        const Flags &f = m_flags[m_flag_seen % 8];
+    const unsigned before = m_flag_seen;
+    while (m_flag_seen != m_flag_pos && m_flags[m_flag_seen % 8].at <= m_cycle)
+        m_flag_seen++;
+    if (m_flag_seen != before) {
+        const Flags &f = m_flags[(m_flag_seen - 1) % 8];
         mac = f.mac;
         status = f.status;
         clip = f.clip;
+        m_late = f.late;
+        if (m_late)
+            m_late_of = f.of;
     }
     tick_q();
     if (m_p_ready && m_p_ready <= m_cycle) {
@@ -269,7 +305,7 @@ bool Vu::upper(uint32_t c)
                 return true;
             }
             Flags &f = m_flags[(m_flag_pos - 1) % 8];
-            Flags next = {m_cycle + 4, f.mac, f.status, (f.clip << 6 | bits) & 0xFFFFFF};
+            Flags next = {m_cycle + 4, f.mac, f.status, (f.clip << 6 | bits) & 0xFFFFFF, f.late, f.of};
             if (m_flag_pos && f.at == next.at)
                 f = next;
             else
@@ -520,9 +556,9 @@ bool Vu::lower(uint32_t c, uint32_t pc, int32_t &branch)
         return true;
     case 0x16: set_vi(it, status & imm12, false); return true;  // FSAND
     case 0x17: set_vi(it, (status & 0xFFF) | imm12, false); return true;        // FSOR
-    case 0x18: set_vi(it, mac == vi[is], false); return true;   // FMEQ
-    case 0x1A: set_vi(it, mac & vi[is], false); return true;    // FMAND
-    case 0x1B: set_vi(it, mac | vi[is], false); return true;    // FMOR
+    case 0x18: read_mac(); set_vi(it, mac == vi[is], false); return true;   // FMEQ
+    case 0x1A: read_mac(); set_vi(it, mac & vi[is], false); return true;    // FMAND
+    case 0x1B: read_mac(); set_vi(it, mac | vi[is], false); return true;    // FMOR
     case 0x1C: set_vi(it, clip & 0xFFF, false); return true;    // FCGET
     case 0x20: branch = target; return true;                    // B
     case 0x21: set_vi(it, pc + 2, false); branch = target; return true;         // BAL
@@ -560,7 +596,7 @@ void Vu::start_run()
     m_q_ready = m_p_ready = 0;
     m_vi_old_reg = -1;
     for (Flags &f : m_flags)
-        f = {0, mac, status, clip};
+        f = {0, mac, status, clip, 0, {}};
     m_flag_pos = m_flag_seen = 8;
 }
 
@@ -617,9 +653,15 @@ bool Vu::run_plain(uint32_t pc)
 // A program's instructions are decoded the first time they run, and work on
 // the four elements at once. Only what a program can see is timed: the flags,
 // Q and P are brought up to date when an instruction reads them.
+#ifdef __i386__
+#define VU_OP __attribute__((regparm(2)))       // not through the stack
+#else
+#define VU_OP
+#endif
 struct Vu::Op {
-    __m128 (*up)(Vu &, const Op &);
-    bool (*low)(Vu &, const Op &);
+    VU_OP __m128 (*up)(Vu &, const Op &);       // null: nothing to do
+    VU_OP bool (*low)(Vu &, const Op &);        // the same
+    VU_OP __m128 (*quiet)(Vu &, const Op &);    // `up` without its flags, null: it sets none
     uint32_t code;                  // the lower instruction, or I's new value
     int16_t imm;
     uint16_t pc;
@@ -627,9 +669,13 @@ struct Vu::Op {
     uint8_t out;                    // the register it writes, 0: none
     uint8_t wait[4];                // registers either instruction waits for
     uint8_t lfs, lft, lfd, ldest;   // the lower instruction's
+    bool waits;                     // any but register 0
     bool wait_q;                    // for the divider: both instructions wait
+    bool moves;                     // it can move the cycle
     bool end;
+    bool alone;                     // it branches or ends
     bool decoded;
+    uint16_t row;                   // instructions from here on that do not
 };
 
 struct VuFast {
@@ -647,6 +693,10 @@ struct VuFast {
         alignas(16) static const int32_t masks[16][4] = {
             {0, 0, 0, 0}, {0, 0, 0, -1}, {0, 0, -1, 0}, {0, 0, -1, -1}, {0, -1, 0, 0}, {0, -1, 0, -1}, {0, -1, -1, 0}, {0, -1, -1, -1},
             {-1, 0, 0, 0}, {-1, 0, 0, -1}, {-1, 0, -1, 0}, {-1, 0, -1, -1}, {-1, -1, 0, 0}, {-1, -1, 0, -1}, {-1, -1, -1, 0}, {-1, -1, -1, -1}};
+        if (dest == 15) {
+            _mm_storeu_ps(r.f, v);
+            return;
+        }
         _mm_storeu_ps(r.f, _mm_blendv_ps(load(r), v, _mm_load_ps((const float *)masks[dest])));
     }
 
@@ -654,6 +704,17 @@ struct VuFast {
     {
         if (!v.m_reads_flags)
             return;
+        if (!v.m_reads_status) {        // VU1's: read once in some forty
+            Vu::Flags &f = v.m_flags[(v.m_flag_pos - 1) % 8];
+            const uint32_t at = v.m_cycle + 4;
+            Vu::Flags &to = f.at == at ? f : v.m_flags[v.m_flag_pos++ % 8];
+            to.clip = f.clip;
+            to.status = f.status;
+            to.at = at;
+            to.late = 16 | mask;
+            _mm_storeu_ps(to.of.f, o);
+            return;
+        }
         static const uint8_t swap[16] = {0, 8, 4, 12, 2, 10, 6, 14, 1, 9, 5, 13, 3, 11, 7, 15};
         const __m128i magnitude = _mm_and_si128(_mm_castps_si128(o), _mm_set1_epi32(0x7FFFFFFF));
         const uint32_t sign = swap[_mm_movemask_ps(o)] & mask;
@@ -666,7 +727,7 @@ struct VuFast {
     {
         Vu::Flags &f = v.m_flags[(v.m_flag_pos - 1) % 8];
         const uint32_t status = fmac ? (f.status & 0xFF0) | bits | bits << 6 : f.status;
-        const Vu::Flags next = {v.m_cycle + 4, fmac ? mac : f.mac, status, fmac ? f.clip : (f.clip << 6 | bits) & 0xFFFFFF};
+        const Vu::Flags next = {v.m_cycle + 4, fmac ? mac : f.mac, status, fmac ? f.clip : (f.clip << 6 | bits) & 0xFFFFFF, fmac ? 0 : f.late, f.of};
         if (f.at == next.at)
             f = next;
         else
@@ -678,7 +739,7 @@ struct VuFast {
     enum Kind { ADD, SUB, MADD, MSUB, MAX, MINI, MUL };
     enum Source { ELEMENT, Q, I, WHOLE };
 
-    template <int KIND, int SOURCE, bool ACC> static __m128 fmac(Vu &v, const Op &o)
+    template <int KIND, int SOURCE, bool ACC, bool FLAGS> VU_OP static __m128 fmac(Vu &v, const Op &o)
     {
         const __m128 a = load(v.vf[o.fs]);
         __m128 b, r;
@@ -694,47 +755,52 @@ struct VuFast {
         case ADD: r = _mm_add_ps(clamp(a), clamp(b)); break;
         case SUB: r = _mm_sub_ps(clamp(a), clamp(b)); break;
         case MUL: r = _mm_mul_ps(clamp(a), clamp(b)); break;
-        case MADD: r = _mm_add_ps(clamp(load(v.acc)), clamp(_mm_mul_ps(clamp(a), clamp(b)))); break;
-        case MSUB: r = _mm_sub_ps(clamp(load(v.acc)), clamp(_mm_mul_ps(clamp(a), clamp(b)))); break;
-        case MAX: r = _mm_max_ps(a, b); break;
-        default: r = _mm_min_ps(a, b); break;
+        case MADD: r = _mm_add_ps(load(v.acc), _mm_mul_ps(clamp(a), clamp(b))); break;
+        case MSUB: r = _mm_sub_ps(load(v.acc), _mm_mul_ps(clamp(a), clamp(b))); break;
+        // Not _mm_max_ps: it would give 0 for a denormal, and small whole
+        // numbers go through here.
+        case MAX: r = _mm_blendv_ps(b, a, _mm_cmpgt_ps(a, b)); break;
+        default: r = _mm_blendv_ps(b, a, _mm_cmplt_ps(a, b)); break;
         }
-        r = clamp(r);
-        if (KIND != MAX && KIND != MINI)
+        // Finite numbers give finite ones: results are truncated (FloatMode),
+        // so too large a one is the largest there is. And ACC only has results.
+        if (KIND == MAX || KIND == MINI)
+            r = clamp(r);
+        else if (FLAGS)
             flags(v, o.dest, r);
         if (ACC)
             store(v.acc, r, o.dest);
         return r;
     }
-    template <bool ACC> static __m128 outer(Vu &v, const Op &o)     // OPMULA, OPMSUB
+    template <bool ACC, bool FLAGS> VU_OP static __m128 outer(Vu &v, const Op &o)     // OPMULA, OPMSUB
     {
         const __m128 a = clamp(load(v.vf[o.fs])), b = clamp(load(v.vf[o.ft]));
-        __m128 r = clamp(_mm_mul_ps(_mm_shuffle_ps(a, a, _MM_SHUFFLE(3, 0, 2, 1)), _mm_shuffle_ps(b, b, _MM_SHUFFLE(3, 1, 0, 2))));
+        __m128 r = _mm_mul_ps(_mm_shuffle_ps(a, a, _MM_SHUFFLE(3, 0, 2, 1)), _mm_shuffle_ps(b, b, _MM_SHUFFLE(3, 1, 0, 2)));
         if (!ACC)
-            r = clamp(_mm_sub_ps(clamp(load(v.acc)), r));
-        flags(v, 0xE, r);
+            r = _mm_sub_ps(load(v.acc), r);
+        if (FLAGS)
+            flags(v, 0xE, r);
         if (ACC)
             store(v.acc, r, o.dest);
         return r;
     }
-    static __m128 nop(Vu &, const Op &) { return _mm_setzero_ps(); }
-    static __m128 itof(Vu &v, const Op &o)
+    VU_OP static __m128 itof(Vu &v, const Op &o)
     {
         static const float s[4] = {1.0f, 1 / 16.0f, 1 / 4096.0f, 1 / 32768.0f};
         return _mm_mul_ps(_mm_cvtepi32_ps(_mm_castps_si128(load(v.vf[o.fs]))), _mm_set1_ps(s[o.bc]));
     }
-    static __m128 ftoi(Vu &v, const Op &o)
+    VU_OP static __m128 ftoi(Vu &v, const Op &o)
     {
         static const float s[4] = {1.0f, 16.0f, 4096.0f, 32768.0f};
         const __m128 x = _mm_mul_ps(clamp(load(v.vf[o.fs])), _mm_set1_ps(s[o.bc]));
         // Too large gives 0x80000000, which the xor turns into 0x7FFFFFFF.
         return _mm_xor_ps(_mm_castsi128_ps(_mm_cvttps_epi32(x)), _mm_cmpge_ps(x, _mm_set1_ps(2147483648.0f)));
     }
-    static __m128 absolute(Vu &v, const Op &o)
+    VU_OP static __m128 absolute(Vu &v, const Op &o)
     {
         return _mm_and_ps(load(v.vf[o.fs]), _mm_castsi128_ps(_mm_set1_epi32(0x7FFFFFFF)));
     }
-    static __m128 clip(Vu &v, const Op &o)
+    VU_OP static __m128 clip(Vu &v, const Op &o)
     {
         static const uint8_t spread[8] = {0x00, 0x01, 0x04, 0x05, 0x10, 0x11, 0x14, 0x15};
         const __m128 a = clamp(load(v.vf[o.fs]));
@@ -747,7 +813,9 @@ struct VuFast {
 
     template <int KIND, int SOURCE> static void pick(Op &o, bool acc)
     {
-        o.up = acc ? fmac<KIND, SOURCE, true> : fmac<KIND, SOURCE, false>;
+        o.up = acc ? fmac<KIND, SOURCE, true, true> : fmac<KIND, SOURCE, false, true>;
+        if (KIND != MAX && KIND != MINI)
+            o.quiet = acc ? fmac<KIND, SOURCE, true, false> : fmac<KIND, SOURCE, false, false>;
     }
     template <int SOURCE> static void pick(Op &o, int kind, bool acc)
     {
@@ -765,6 +833,7 @@ struct VuFast {
     {
         int op = c & 0x3F;
         const bool acc = op >= 0x3C;
+        o.quiet = nullptr;
         if (acc)
             op = special2(c);
         if (op > 0x30 || (op == 0x30 && !acc))
@@ -775,7 +844,8 @@ struct VuFast {
         o.dest = (uint8_t)dest(c);
         o.out = acc ? 0 : (uint8_t)fd(c);
         if (acc && (op == 0x2F || op == 0x30)) {
-            o.up = nop;
+            o.up = nullptr;
+            o.out = 0;
         } else if (acc && op >= 0x10 && op <= 0x1D && !(op >= 0x18 && op < 0x1C) && op != 0x1C) {
             o.up = op < 0x14 ? itof : op < 0x18 ? ftoi : absolute;
             o.out = o.ft;
@@ -784,7 +854,8 @@ struct VuFast {
         } else if (acc && op == 0x2B) {
             return false;
         } else if (op == 0x2E) {
-            o.up = acc ? outer<true> : outer<false>;
+            o.up = acc ? outer<true, true> : outer<false, true>;
+            o.quiet = acc ? outer<true, false> : outer<false, false>;
             o.dest = 0xE;
         } else if (op < 0x1C) {
             static const uint8_t kinds[7] = {ADD, SUB, MADD, MSUB, MAX, MINI, MUL};
@@ -813,50 +884,81 @@ struct VuFast {
             v.m_vf_ready[o.lft] = v.m_cycle + 4;
         }
     }
-    static bool none(Vu &, const Op &) { return true; }
-    static bool set_i(Vu &v, const Op &o)
+    VU_OP static bool set_i(Vu &v, const Op &o)
     {
         v.i.u[0] = o.code;
         return true;
     }
-    static bool other(Vu &v, const Op &o)
+    VU_OP static bool other(Vu &v, const Op &o)
     {
         v.tick();
         return v.lower(o.code, o.pc, v.m_branch);
     }
-    static bool lq(Vu &v, const Op &o) { write(v, o, load(memory(v, v.vi[o.lfs & 15] + o.imm))); return true; }
-    static bool sq(Vu &v, const Op &o) { store(memory(v, v.vi[o.lft & 15] + o.imm), load(v.vf[o.lfs]), o.ldest); return true; }
-    static bool lqi(Vu &v, const Op &o)
+    VU_OP static bool lq(Vu &v, const Op &o) { write(v, o, load(memory(v, v.vi[o.lfs & 15] + o.imm))); return true; }
+    VU_OP static bool sq(Vu &v, const Op &o) { store(memory(v, v.vi[o.lft & 15] + o.imm), load(v.vf[o.lfs]), o.ldest); return true; }
+    VU_OP static bool lqi(Vu &v, const Op &o)
     {
         const int is = o.lfs & 15;
         write(v, o, load(memory(v, v.vi[is])));
         v.set_vi(is, v.vi[is] + 1, true);
         return true;
     }
-    static bool sqi(Vu &v, const Op &o)
+    VU_OP static bool sqi(Vu &v, const Op &o)
     {
         const int it = o.lft & 15;
         store(memory(v, v.vi[it]), load(v.vf[o.lfs]), o.ldest);
         v.set_vi(it, v.vi[it] + 1, true);
         return true;
     }
-    static bool move(Vu &v, const Op &o) { write(v, o, load(v.vf[o.lfs])); return true; }
-    static bool mr32(Vu &v, const Op &o)
+    VU_OP static bool move(Vu &v, const Op &o) { write(v, o, load(v.vf[o.lfs])); return true; }
+    VU_OP static bool mr32(Vu &v, const Op &o)
     {
         const __m128 a = load(v.vf[o.lfs]);
         write(v, o, _mm_shuffle_ps(a, a, _MM_SHUFFLE(0, 3, 2, 1)));
         return true;
     }
-    static bool iadd(Vu &v, const Op &o) { v.set_vi(o.lfd & 15, v.vi[o.lfs & 15] + v.vi[o.lft & 15], true); return true; }
-    static bool iaddi(Vu &v, const Op &o) { v.set_vi(o.lft & 15, v.vi[o.lfs & 15] + o.imm, true); return true; }
-    static bool b(Vu &v, const Op &o) { v.m_branch = o.imm; return true; }
-    static bool ibeq(Vu &v, const Op &o)
+    VU_OP static bool iadd(Vu &v, const Op &o) { v.set_vi(o.lfd & 15, v.vi[o.lfs & 15] + v.vi[o.lft & 15], true); return true; }
+    VU_OP static bool iaddi(Vu &v, const Op &o) { v.set_vi(o.lft & 15, v.vi[o.lfs & 15] + o.imm, true); return true; }
+    VU_OP static bool b(Vu &v, const Op &o) { v.m_branch = o.imm; return true; }
+    VU_OP static bool ibeq(Vu &v, const Op &o)
     {
         if (v.branch_vi(o.lft & 15) == v.branch_vi(o.lfs & 15))
             v.m_branch = o.imm;
         return true;
     }
-    static bool ibne(Vu &v, const Op &o)
+    VU_OP static bool ilw(Vu &v, const Op &o) { v.set_vi(o.lft & 15, memory(v, v.vi[o.lfs & 15] + o.imm).u[o.lfd], false); return true; }
+    VU_OP static bool isw(Vu &v, const Op &o) { memory(v, v.vi[o.lfs & 15] + o.imm).u[o.lfd] = v.vi[o.lft & 15]; return true; }
+    VU_OP static bool isub(Vu &v, const Op &o) { v.set_vi(o.lfd & 15, v.vi[o.lfs & 15] - v.vi[o.lft & 15], true); return true; }
+    VU_OP static bool iand(Vu &v, const Op &o) { v.set_vi(o.lfd & 15, v.vi[o.lfs & 15] & v.vi[o.lft & 15], true); return true; }
+    VU_OP static bool ior(Vu &v, const Op &o) { v.set_vi(o.lfd & 15, v.vi[o.lfs & 15] | v.vi[o.lft & 15], true); return true; }
+    VU_OP static bool bal(Vu &v, const Op &o) { v.set_vi(o.lft & 15, o.pc + 2, false); v.m_branch = o.imm; return true; }
+    VU_OP static bool jr(Vu &v, const Op &o) { v.m_branch = v.vi[o.lfs & 15] & v.micro_mask; return true; }
+    template <int KIND> VU_OP static bool ibz(Vu &v, const Op &o)     // IBLTZ, IBGTZ, IBLEZ, IBGEZ
+    {
+        const int16_t i = (int16_t)v.branch_vi(o.lfs & 15);
+        if (KIND == 0 ? i < 0 : KIND == 1 ? i > 0 : KIND == 2 ? i <= 0 : i >= 0)
+            v.m_branch = o.imm;
+        return true;
+    }
+    VU_OP static bool fmand(Vu &v, const Op &o)
+    {
+        v.tick();
+        v.read_mac();
+        v.set_vi(o.lft & 15, v.mac & v.vi[o.lfs & 15], false);
+        return true;
+    }
+    VU_OP static bool fcand(Vu &v, const Op &o)
+    {
+        v.tick();
+        v.set_vi(1, (v.clip & o.code & 0xFFFFFF) != 0, false);
+        return true;
+    }
+    VU_OP static bool div(Vu &v, const Op &o)
+    {
+        v.set_q(divide(v.vf[o.lfs].f[o.code >> 21 & 3], v.vf[o.lft].f[o.code >> 23 & 3]), 7);
+        return true;
+    }
+    VU_OP static bool ibne(Vu &v, const Op &o)
     {
         if (v.branch_vi(o.lft & 15) != v.branch_vi(o.lfs & 15))
             v.m_branch = o.imm;
@@ -872,19 +974,45 @@ struct VuFast {
         o.lfd = (uint8_t)fd(c);
         o.imm = (int16_t)imm11;
         o.ldest = (uint8_t)dest(c);
-        o.low = c == 0x8000033C ? none : other;
+        o.low = c == 0x8000033C ? nullptr : other;
         switch (c >> 25) {
         case 0x00: o.low = lq; break;
         case 0x01: o.low = sq; break;
+        case 0x04: case 0x05: {     // of one element; ILW of more is the last one's
+            const int one = o.ldest == 8 ? 0 : o.ldest == 4 ? 1 : o.ldest == 2 ? 2 : o.ldest == 1 ? 3 : -1;
+            if (one < 0)
+                break;
+            o.low = c >> 25 == 0x04 ? ilw : isw;
+            o.lfd = (uint8_t)one;
+            break;
+        }
+        case 0x12: o.low = fcand; break;
+        case 0x1A: o.low = fmand; break;
+        case 0x24: o.low = jr; break;
         case 0x08: o.low = iaddi; o.imm = (int16_t)imm15; break;
         case 0x09: o.low = iaddi; o.imm = (int16_t)-(int32_t)imm15; break;
-        case 0x20: case 0x28: case 0x29:
-            o.low = c >> 25 == 0x20 ? b : c >> 25 == 0x28 ? ibeq : ibne;
+        case 0x20: case 0x21: case 0x28: case 0x29: case 0x2C: case 0x2D: case 0x2E: case 0x2F:
+            switch (c >> 25) {
+            case 0x20: o.low = b; break;
+            case 0x21: o.low = bal; break;
+            case 0x28: o.low = ibeq; break;
+            case 0x29: o.low = ibne; break;
+            case 0x2C: o.low = ibz<0>; break;
+            case 0x2D: o.low = ibz<1>; break;
+            case 0x2E: o.low = ibz<2>; break;
+            default: o.low = ibz<3>; break;
+            }
             o.imm = (int16_t)((o.pc + 1 + imm11) & v.micro_mask);
             break;
         case 0x40:
             if ((c & 0x3F) == 0x30) {
                 o.low = iadd;
+            } else if ((c & 0x3F) == 0x31) {
+                o.low = isub;
+            } else if ((c & 0x3F) == 0x34) {
+                o.low = iand;
+            } else if ((c & 0x3F) == 0x35) {
+                o.low = ior;
             } else if ((c & 0x3F) == 0x32) {
                 o.low = iaddi;
                 o.imm = (int16_t)((int32_t)(c << 21) >> 27);
@@ -894,6 +1022,7 @@ struct VuFast {
                 case 0x31: o.low = mr32; break;
                 case 0x34: o.low = lqi; break;
                 case 0x35: o.low = sqi; break;
+                case 0x38: o.low = div; break;
                 }
             }
             break;
@@ -941,9 +1070,224 @@ struct VuFast {
         else
             decode_lower(v, o, low);
         decode_waits(o, up, low, !imm);
+        o.waits = o.wait[0] | o.wait[1] | o.wait[2] | o.wait[3];
         o.wait_q = !imm && waits_q(low);
         o.end = up >> 30 & 1;
+        o.alone = o.end || (!imm && low >> 25 >= 0x20 && low >> 25 <= 0x2F);
+        o.moves = o.wait_q || o.low == other;
+        o.row = 0;
         return o.decoded = true;
+    }
+
+    // One instruction. `cycle` is v.m_cycle, which the divider moves too.
+    static inline __attribute__((always_inline)) bool step(Vu &v, const Op &o, uint32_t &cycle)
+    {
+        if (o.waits) {
+            const uint32_t *ready = v.m_vf_ready;
+            const uint32_t w0 = std::max(ready[o.wait[0]], ready[o.wait[1]]), w1 = std::max(ready[o.wait[2]], ready[o.wait[3]]);
+            cycle = std::max(cycle, std::max(w0, w1));
+        }
+        v.m_cycle = cycle;
+        if (o.wait_q)
+            v.wait_q();
+        const __m128 result = o.up ? o.up(v, o) : _mm_setzero_ps();
+        if (o.low && !o.low(v, o))
+            return false;
+        if (o.moves)
+            cycle = v.m_cycle;
+        if (o.out) {
+            store(v.vf[o.out], result, o.dest);
+            v.m_vf_ready[o.out] = cycle + 4;
+        }
+        cycle++;
+        return true;
+    }
+
+#ifdef VU_CALLS
+    // A call to a function read from a table costs some 20 cycles whenever it
+    // is not the last one's (measured on a Ryzen under Windows), more than
+    // most instructions here; step() makes two. So each row becomes
+    // code that only calls: known functions, one after the other. A row goes
+    // on to the first branch and the instruction after it.
+    struct Calls {
+        typedef VU_OP bool (*Row)(Vu &);
+        enum { SIZE = 1 << 20, LONGEST = 64 };      // instructions of a row
+        uint8_t *code, *at;
+        struct { Row row; uint32_t many; } rows[2048];
+
+        static bool allow(uint8_t *p, bool run)     // to write, or to run
+        {
+#ifdef _WIN32
+            DWORD old;
+            return VirtualProtect(p, SIZE, run ? PAGE_EXECUTE_READ : PAGE_READWRITE, &old);
+#else
+            return !mprotect(p, SIZE, run ? PROT_READ | PROT_EXEC : PROT_READ | PROT_WRITE);
+#endif
+        }
+        static Calls *make()
+        {
+#ifdef _WIN32
+            uint8_t *const p = (uint8_t *)VirtualAlloc(nullptr, SIZE, MEM_COMMIT | MEM_RESERVE, PAGE_READWRITE);
+#else
+            uint8_t *p = (uint8_t *)mmap(nullptr, SIZE, PROT_READ | PROT_WRITE, MAP_PRIVATE | MAP_ANONYMOUS, -1, 0);
+            if (p == MAP_FAILED)
+                p = nullptr;
+#endif
+            if (!p || !allow(p, true)) {
+                log("VU1: no memory for code; slower");
+                return nullptr;
+            }
+            Calls *const c = new Calls;             // as long-lived as the unit
+            c->code = p;
+            c->forget();
+            return c;
+        }
+        void forget()
+        {
+            at = code;
+            memset(rows, 0, sizeof rows);
+        }
+
+        void byte(int b) { *at++ = (uint8_t)b; }
+        void word(uint32_t w) { memcpy(at, &w, 4); at += 4; }
+        void call(const void *f, const Op &o)
+        {
+            byte(0x89); byte(0xD8);                 // mov eax, ebx
+            byte(0xBA); word((uint32_t)(uintptr_t)&o);      // mov edx, o
+            byte(0xE8); word((uint32_t)((uintptr_t)f - (uintptr_t)at - 4));  // call f
+        }
+        // An instruction with one of the unit's members: [ebx + its place].
+        void with(Vu &v, int reg, const void *member)
+        {
+            byte(0x83 | reg << 3);
+            word((uint32_t)((const uint8_t *)member - (const uint8_t *)&v));
+        }
+        enum { EAX = 0, ESI = 6 };                  // and xmm0, xmm1
+
+        // The k-th of a row of n. ESI has the cycle, and v.m_cycle too while a
+        // function runs.
+        void one(Vu &v, const Op *row, uint32_t k, uint32_t n)
+        {
+            const Op &o = row[k];
+            // An instruction takes a cycle at least, and a result four: only
+            // the last three and those before the row can be waited for.
+            for (int w = 0; w < 4; w++) {
+                bool late = o.wait[w] != 0 && k < 4;
+                for (uint32_t b = k > 3 ? k - 3 : 0; b < k && o.wait[w]; b++)
+                    late |= row[b].out == o.wait[w] || row[b].low;
+                for (int d = 0; d < w; d++)
+                    late &= o.wait[d] != o.wait[w];
+                if (!late)
+                    continue;
+                byte(0x8B); with(v, EAX, &v.m_vf_ready[o.wait[w]]);     // mov eax, [ready]
+                byte(0x39); byte(0xF0);             // cmp eax, esi
+                byte(0x0F); byte(0x47); byte(0xF0); // cmova esi, eax
+            }
+            byte(0x89); with(v, ESI, &v.m_cycle);   // mov [m_cycle], esi
+            if (o.wait_q)
+                call((const void *)wait_q, o);
+            if (o.up)
+                call(o.quiet && unseen(v, row, k, n) ? (const void *)o.quiet : (const void *)o.up, o);
+            if (o.low) {
+                if (o.out) {
+                    byte(0x0F); byte(0x11); with(v, 0, &v.m_result);    // movups [m_result], xmm0
+                }
+                call((const void *)o.low, o);
+                if (o.low == other) {               // it may not exist
+                    byte(0x84); byte(0xC0);         // test al, al
+                    byte(0x75); byte(LEAVE);        // jne over leave()
+                    leave(v);
+                }
+                if (o.out) {
+                    byte(0x0F); byte(0x10); with(v, 0, &v.m_result);    // movups xmm0, [m_result]
+                }
+            }
+            if (o.moves) {
+                byte(0x8B); with(v, ESI, &v.m_cycle);   // mov esi, [m_cycle]
+            }
+            if (o.out) {
+                if (o.dest != 15) {                 // blendps's mask has x in bit 0: the elements that stay
+                    const int keep = ~(o.dest >> 3 | (o.dest >> 1 & 2) | (o.dest << 1 & 4) | o.dest << 3) & 15;
+                    byte(0x0F); byte(0x10); with(v, 1, &v.vf[o.out]);   // movups xmm1, [vf]
+                    byte(0x66); byte(0x0F); byte(0x3A); byte(0x0C); byte(0xC1); byte(keep);     // blendps xmm0, xmm1, keep
+                }
+                byte(0x0F); byte(0x11); with(v, 0, &v.vf[o.out]);       // movups [vf], xmm0
+                byte(0x8D); byte(0x46); byte(4);    // lea eax, [esi + 4]
+                byte(0x89); with(v, EAX, &v.m_vf_ready[o.out]);         // mov [ready], eax
+            }
+            byte(0x83); byte(0xC6); byte(1);        // add esi, 1
+        }
+        VU_OP static void wait_q(Vu &v, const Op &) { v.wait_q(); }
+
+        // Does no one see the flags of the k-th? The next ones take their
+        // place four cycles after the instruction that sets them.
+        static bool unseen(const Vu &v, const Op *row, uint32_t k, uint32_t n)
+        {
+            if (v.m_reads_status)
+                return false;
+            uint32_t until = 0;                     // where the next flags are seen, 0: none yet
+            for (uint32_t i = k; !until || i < until; i++) {
+                if (i >= n || row[i].low == other || row[i].low == fmand)
+                    return false;
+                if (i == k || until)
+                    continue;
+                if (row[i].up == clip)
+                    return false;                   // it takes these along
+                if (row[i].quiet)
+                    until = i + 5;
+            }
+            return true;
+        }
+        enum { LEAVE = 12 };                        // its bytes
+        void leave(Vu &v)
+        {
+            byte(0x89); with(v, ESI, &v.m_cycle);   // mov [m_cycle], esi
+            byte(0x83); byte(0xC4); byte(4);        // add esp, 4
+            byte(0x5E);                             // pop esi
+            byte(0x5B);                             // pop ebx
+            byte(0xC3);                             // ret; al says if all went well
+        }
+        // The row at `pc`; `many` stays 0 if it has to go step by step.
+        void add(Vu &v, uint32_t pc)
+        {
+            Op *const o = v.m_ops + pc;
+            const uint32_t last = v.micro_mask;
+            uint32_t n = std::min((uint32_t)o->row, (uint32_t)LONGEST);
+            if (n == o->row && pc + n + 1 <= last && !o[n].end && o[n].decoded && o[n].alone) {
+                if (!o[n + 1].decoded)
+                    decode_row(v, pc + n + 1);
+                if (o[n + 1].decoded && !o[n + 1].alone)
+                    n += 2;                         // the branch, and what runs before it goes
+            }
+            if (!n || at + 192 * n + 64 > code + SIZE || !allow(code, false))
+                return;
+            uint8_t *const start = at;
+            byte(0x53);                             // push ebx
+            byte(0x56);                             // push esi
+            byte(0x83); byte(0xEC); byte(4);        // sub esp, 4
+            byte(0x89); byte(0xC3);                 // mov ebx, eax
+            byte(0x8B); with(v, ESI, &v.m_cycle);   // mov esi, [m_cycle]
+            for (uint32_t k = 0; k < n; k++)
+                one(v, o, k, n);
+            byte(0xB0); byte(1);                    // mov al, 1
+            leave(v);
+            allow(code, true);
+            rows[pc].row = (Row)(void *)start;
+            rows[pc].many = n;
+        }
+    };
+#endif
+
+    // Decodes from `pc` up to the first instruction that branches or ends.
+    static bool decode_row(Vu &v, uint32_t pc)
+    {
+        uint32_t end = pc;
+        while (end <= v.micro_mask && !v.m_ops[end].decoded && decode(v, v.m_ops[end], end) && !v.m_ops[end].alone)
+            end++;
+        uint32_t row = end <= v.micro_mask && v.m_ops[end].decoded ? v.m_ops[end].row : 0;
+        while (end-- > pc)
+            v.m_ops[end].row = (uint16_t)++row;
+        return v.m_ops[pc].decoded;
     }
 
     static bool run(Vu &v, uint32_t pc)
@@ -952,49 +1296,86 @@ struct VuFast {
             v.m_new_code = false;
             if (!v.m_ops)
                 v.m_ops = new Op[v.micro_mask + 1];     // as long-lived as the unit
+#ifdef VU_CALLS
+            static Calls *calls;            // VU1's; VU0's programs are few and short
+            if (v.micro_mask == 0x7FF) {
+                if (!calls)
+                    calls = Calls::make();
+                else
+                    calls->forget();
+                v.m_calls = calls;
+            }
+#endif
             // The multiplier's flags are worked out only for code that reads
-            // them (FS.., FM..): VU1's never does. VU0's can go to the EE.
-            v.m_reads_flags = v.micro_mask < 0x7FF;
+            // them (FS.., FM..): VU1's reads only some of FM... VU0's can go
+            // to the EE.
+            v.m_reads_flags = v.m_reads_status = v.micro_mask < 0x7FF;
             for (uint32_t k = 0; k <= v.micro_mask; k++) {
                 const uint32_t *w = (const uint32_t *)(v.micro + 8 * k);
                 v.m_reads_flags |= !(w[1] >> 31) && w[0] >> 25 >= 0x14 && w[0] >> 25 <= 0x1B;
+                v.m_reads_status |= !(w[1] >> 31) && w[0] >> 25 >= 0x14 && w[0] >> 25 <= 0x17;
                 v.m_ops[k].decoded = false;
             }
         }
         int32_t next = -1;                  // where the branch before this instruction goes
         int left = -1;                      // instructions left once E is seen
-        for (uint64_t n = 0; n < 4000000 && left != 0; n++) {
-            Op &o = v.m_ops[pc];
-            if (!o.decoded && !decode(v, o, pc)) {
+        uint32_t cycle = v.m_cycle;
+        for (uint32_t n = 0; n < 4000000 && left != 0;) {
+            Op *o = &v.m_ops[pc];
+            if (!o->decoded && !decode_row(v, pc)) {
                 v.bad_pc = pc;
                 return false;
             }
-            const uint32_t *ready = v.m_vf_ready;
-            const uint32_t w0 = std::max(ready[o.wait[0]], ready[o.wait[1]]), w1 = std::max(ready[o.wait[2]], ready[o.wait[3]]);
-            v.m_cycle = std::max(v.m_cycle, std::max(w0, w1));
-            if (o.wait_q)
-                v.wait_q();
+#ifdef VU_CALLS
+            if (next < 0 && left < 0 && v.m_calls) {
+                auto &row = ((Calls *)v.m_calls)->rows[pc];
+                if (!row.row && !row.many) {
+                    ((Calls *)v.m_calls)->add(v, pc);
+                    row.many = std::max(row.many, 1u);      // tried
+                }
+                if (row.row) {
+                    v.m_branch = -1;
+                    v.m_cycle = cycle;
+                    if (!row.row(v)) {
+                        v.bad_pc = pc;
+                        return false;
+                    }
+                    cycle = v.m_cycle;
+                    n += row.many;
+                    pc = v.m_branch >= 0 ? (uint32_t)v.m_branch : (pc + row.many) & v.micro_mask;
+                    continue;
+                }
+            }
+#endif
+            if (o->row && next < 0 && left < 0) {   // one after the other: nothing else to look at
+                const uint32_t many = o->row;
+                for (const Op *const end = o + many; o != end; o++)
+                    if (!step(v, *o, cycle)) {
+                        v.bad_pc = o->pc;
+                        return false;
+                    }
+                n += many;
+                pc = (pc + many) & v.micro_mask;
+                continue;
+            }
+            n++;
             v.m_branch = -1;
-            const __m128 result = o.up(v, o);
-            if (!o.low(v, o)) {
+            if (!step(v, *o, cycle)) {
                 v.bad_pc = pc;
                 return false;
-            }
-            if (o.out) {
-                store(v.vf[o.out], result, o.dest);
-                v.m_vf_ready[o.out] = v.m_cycle + 4;
             }
             if (left > 0)
                 left--;
-            if (o.end)
+            if (o->end)
                 left = 1;
             pc = next >= 0 ? (uint32_t)next : (pc + 1) & v.micro_mask;
             next = v.m_branch;
-            v.m_cycle++;
         }
+        v.m_cycle = cycle;
         v.bad_pc = v.next_pc = pc;
         v.m_cycle += 64;                    // what is still in the pipelines comes out
         v.tick();
+        v.read_mac();
         return left == 0;
     }
 };
@@ -1018,7 +1399,7 @@ bool Vu::run(uint32_t pc)
     static int told;
     const bool same = !memcmp(other.vf, vf, sizeof vf) && !memcmp(other.vi, vi, sizeof vi) && !memcmp(&other.acc, &acc, sizeof acc) &&
         other.q.u[0] == q.u[0] && other.p.u[0] == p.u[0] && other.i.u[0] == i.u[0] && other.r == r &&
-        (!m_reads_flags || (other.mac == mac && other.status == status)) && other.clip == clip && other.next_pc == next_pc && !memcmp(other_mem, mem, 16 * (mem_mask + 1));
+        (!m_reads_flags || (other.mac == mac && (!m_reads_status || other.status == status))) && other.clip == clip && other.next_pc == next_pc && !memcmp(other_mem, mem, 16 * (mem_mask + 1));
     if (!same && told++ < 20)
         log("VU check: program %03X (of %u instructions) differs", pc, micro_mask + 1);
 #endif

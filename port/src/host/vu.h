@@ -49,7 +49,9 @@ private:
     friend struct VuFast;   // run()'s decoded instructions
     struct Op;
     Op *m_ops;              // by address, decoded since new_code()
-    bool m_new_code, m_reads_flags;
+    void *m_calls;          // VuFast::Calls, null: none
+    VuReg m_result;         // the upper instruction's, while the lower one runs
+    bool m_new_code, m_reads_flags, m_reads_status;
     struct Write {          // the upper instruction's result, committed last
         int reg;            // -1: none
         uint32_t mask;
@@ -59,7 +61,12 @@ private:
     struct Flags {
         uint32_t at;
         uint32_t mac, status, clip;
+        uint32_t late;      // not 0: `mac` is not worked out, but of these elements (and 16) of `of`
+        VuReg of;
     } m_flags[8];
+    uint32_t m_late;        // the same, for the visible `mac`
+    VuReg m_late_of;
+    void read_mac();
     unsigned m_flag_pos, m_flag_seen;   // the next to fill, the next to become visible
     uint32_t m_cycle, m_vf_ready[32], m_q_ready, m_p_ready;
     VuReg m_q_next, m_p_next;
