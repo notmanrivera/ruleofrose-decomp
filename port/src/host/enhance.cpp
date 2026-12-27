@@ -8,14 +8,9 @@
 #include <string.h>
 #include <vector>
 
-// Constant data: the options are read before the other constructors run.
-extern "C" {
-RorEnhance g_enhance = {1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 0.0f, 0.0f, 1.0f, 1.0f, 0.0f, 1.0f, 1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 1.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f};
-}
-
 namespace ror {
 
-const EnhanceEntry kEnhance[] = {
+constexpr EnhanceEntry kEnhance[] = {
     {"getup", &RorEnhance::getup, 1, 2.5f, 1, 4, 0.5f, "Quick getting up", "speed of getting up after a fall"},
     {"mercy", &RorEnhance::mercy, 0, 60, 0, 600, 15, "Safe after a fall", "frames (30 a second) without damage after getting up"},
     {"swing", &RorEnhance::swing, 1, 1.5f, 1, 3, 0.25f, "Faster blows", "speed of a blow"},
@@ -52,8 +47,23 @@ const EnhanceEntry kEnhance[] = {
     {"hurt", &RorEnhance::hurt, 1, 1, 0, 4, 0.25f, nullptr, "damage she takes"},
     {"strike", &RorEnhance::strike, 1, 1, 0.1f, 10, 0.25f, nullptr, "damage she deals"},
 };
+
+static constexpr RorEnhance original()
+{
+    RorEnhance all{};
+    for (const EnhanceEntry &e : kEnhance)
+        all.*e.value = e.off;
+    return all;
+}
+static constexpr RorEnhance kOriginal = original();
 const int kEnhanceCount = sizeof kEnhance / sizeof *kEnhance;
 
+}
+// Constant data: the options are read before the constructors run.
+extern "C" {
+RorEnhance g_enhance = ror::kOriginal;
+}
+namespace ror {
 namespace {
 const struct Level { const char *name; float hurt, strike, boss; } kLevels[] = {
     {"story", 0.5f, 1.5f, 2}, {"original", 1, 1, 1}, {"nightmare", 1.75f, 0.75f, 1}};
