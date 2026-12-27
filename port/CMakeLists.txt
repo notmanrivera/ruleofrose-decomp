@@ -92,7 +92,7 @@ list(APPEND ROR_GAME_SOURCES ${CMAKE_CURRENT_SOURCE_DIR}/src/game/linkonce.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/src/game/enhance.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/src/game/map.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/src/game/goal.cpp
-    ${CMAKE_CURRENT_SOURCE_DIR}/src/game/film.cpp ${CMAKE_CURRENT_SOURCE_DIR}/src/game/dev.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/game/film.cpp ${CMAKE_CURRENT_SOURCE_DIR}/src/game/dev.cpp ${CMAKE_CURRENT_SOURCE_DIR}/src/game/hide.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/src/game/dress.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/src/game/photo.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/src/game/captions.cpp

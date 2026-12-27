@@ -98,6 +98,9 @@ void ror_enhance_dev(EmyManager *foes)
         case ROR_DEV_HEALTH:
             D_007812C0.m_pc->m_lp = ((GamUnqA0 *)D_007812C0.m_pc->m_unk424)->m_stat.m_maxLp;
             break;
+        case ROR_DEV_CHAPTER:
+            func_001CD044(&D_007812C0, 1, -1, -1, value, SAME_PLACE);
+            break;
         case ROR_DEV_STEP:
             D_007B205C->m_unk9C = value;
             break;
