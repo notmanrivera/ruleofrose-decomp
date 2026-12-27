@@ -5,6 +5,7 @@
 #include "gs.h"
 #include "enhance.h"
 #include "gsgl.h"
+#include "sharptext.h"
 #include "runtime.h"
 
 #include <math.h>
@@ -1398,6 +1399,7 @@ struct HwTexture {
     uint64_t key;
     int image;
     unsigned used;
+    bool scaled;
 };
 static int g_hw_scale;                      // 0: the processor draws
 static std::vector<Hw> g_hw;
@@ -1606,7 +1608,7 @@ static uint64_t hw_content(Range r)
 }
 
 // The card's copy of a texture in memory.
-static int hw_texture(Texture &t)
+static const HwTexture &hw_texture(Texture &t)
 {
     const int w = 1 << t.tw, h = 1 << t.th;
     const bool indexed = (t.psm & 7) >= 3;
@@ -1620,18 +1622,24 @@ static int hw_texture(Texture &t)
         t.palette = g_hw_palette;
         key = hash(key, g_hw_palette, bits_of(t.psm) == 4 ? 64 : 1024);
     }
+    const float letters[2] = {g_enhance.letters, g_enhance.shade};
+    if (letters[0] != 0.0f && g_hw_scale > 1)
+        key = hash(key, letters, sizeof letters);
     for (HwTexture &x : g_hw_textures)
         if (x.key == key) {
             x.used = g_hw_pictures;
-            return x.image;
+            return x;
         }
     static std::vector<uint32_t> pixels;
     pixels.resize((size_t)w * h);
     for (int y = 0; y < h; y++)
         for (int x = 0; x < w; x++)
             pixels[(size_t)y * w + x] = texel(t, 0, x, y);
-    g_hw_textures.push_back(HwTexture{key, gl_texture(w, h, pixels.data()), g_hw_pictures});
-    return g_hw_textures.back().image;
+    static std::vector<uint32_t> larger;
+    const bool scaled = letters[0] != 0.0f && g_hw_scale > 1 && indexed && sharp_text(pixels, w, h, g_hw_scale, letters[1], larger);
+    const int image = scaled ? gl_texture(w * g_hw_scale, h * g_hw_scale, larger.data()) : gl_texture(w, h, pixels.data());
+    g_hw_textures.push_back(HwTexture{key, image, g_hw_pictures, scaled});
+    return g_hw_textures.back();
 }
 
 static void hw_forget()
@@ -1724,8 +1732,11 @@ static void hw_begin()
                     s.aem = t.aem;
                 }
             }
-        if (s.texture < 0)
-            s.texture = hw_texture(t);
+        if (s.texture < 0) {
+            const HwTexture &x = hw_texture(t);
+            s.texture = x.image;
+            s.texture_scaled = x.scaled;
+        }
         g_state_changed = false;        // hw_texture may bring a target back
     }
     g_hw_state = s;

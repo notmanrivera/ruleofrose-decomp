@@ -42,6 +42,8 @@ constexpr EnhanceEntry kEnhance[] = {
     {"effects", &RorEnhance::effects, 1, 1, 0, 2, 0.25f, "Sounds", "loudness of steps, doors, blows and the rest"},
     {"grain", &RorEnhance::grain, 1, 1, 0, 1, 0.25f, "Film grain", "the noise over the picture; 0 takes it away"},
     {"resolution", &RorEnhance::resolution, 1, 2, 1, 4, 1, "Sharper picture", "drawn by the graphics card, so many times the original size"},
+    {"letters", &RorEnhance::letters, 0, 1, 0, 1, 1, "Smooth letters", "texts without squares; needs the sharper picture"},
+    {"shade", &RorEnhance::shade, 0, 0.5f, 0, 1, 0.25f, "Shade behind texts", "darkens behind the words; needs the smooth letters"},
     {"smooth", &RorEnhance::smooth, 0, 1, 0, 1, 1, "60 pictures", "twice as many pictures a second; the game itself goes as always"},
     {"wide", &RorEnhance::wide, 0, 1, 0, 1, 1, "Wide screen", "sees more to the sides, for a 16:9 screen; films stay as they are"},
     {"bright", &RorEnhance::bright, 1, 1, 1, 2, 0.25f, "Brighter picture", "lifts the dark parts of the picture"},
