@@ -19,6 +19,7 @@
 #include "bed/bedmemory.h"
 #include "bed/bedpfh.h"
 #include "utl/filereader.h"
+#include "sdk/libvu0.h"
 #include "sdk/string.h"
 #include "sdk/math.h"
 #include "sdk/stddef.h"
@@ -57,7 +58,6 @@ extern "C" void func_001CB384(GamMan *, int);
 extern "C" void func_001D8A8C(ObjStat *, float *);
 extern "C" void func_001DB898(ObjStat *, float *);
 extern "C" void func_001D95C4(ObjStat *, int);
-extern "C" void sceVu0AddVector(float *, float *, const float *);
 extern "C" int func_001D9F84(ACHRstat *);
 extern "C" int func_001DA05C(ACHRstat *);
 extern "C" void func_001D8FEC(ObjStat *, int);
@@ -5473,7 +5473,33 @@ extern "C" int func_001CFBE4(GamMan *arg0, unsigned int arg1, float *arg2)
     return 1;
 }
 
+#ifdef TARGET_PS2
 INCLUDE_ASM("asm/nonmatchings/game/gamman", func_001CFCA8);
+#else
+// Convert the position to room coordinates before applying the optional delta.
+// The original updates all four lanes even if the ID has no setter.
+extern "C" void func_001CFCA8(GamMan *self, unsigned int id, float *pos, float *delta)
+{
+    GamMapObj *map = static_cast<GamMapObj *>(self->getMapObjPtr());
+    float origin[4] __attribute__((aligned(16)));
+    origin[0] = func_001DB9C4(map);
+    origin[1] = 0.0f;
+    origin[2] = func_001DBA00(map);
+    origin[3] = 0.0f;
+    sceVu0SubVector(pos, pos, origin);
+    if (delta) {
+        sceVu0AddVector(pos, pos, delta);
+    }
+    switch ((id >> 28) & 3) {
+    case 1:
+        func_001D89C4(self->getACHRstat(id), pos);
+        break;
+    case 2:
+        func_001DB7CC(self->getObjStat(id), pos);
+        break;
+    }
+}
+#endif
 
 extern "C" void func_001CFDA4(GamMan *arg0, unsigned int arg1, int arg2)
 {
