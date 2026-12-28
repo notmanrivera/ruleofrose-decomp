@@ -1,4 +1,5 @@
-// VU1's own light routines, run on made-up vertices, against notes/VU1.md's
+// VU1's own routines (lights, positions, texture places, the strip for the GS), run
+// on made-up vertices, against notes/VU1.md's
 // formulas: they check the notes, and the timing of host/vu.cpp (the spot light
 // reads Q in the last cycle before the next one comes). The program is read
 // from your own ELF, so GitHub cannot run it. In the root of the repository:
@@ -50,6 +51,68 @@ template<class Fn> static void compare(const char *name, Fn f, int base=716, int
     const bool same=ok&&most>0&&worst<=most*2e-5+1e-6; g_bad+=!same;
     printf("%-22s %s  largest value %8.4f  largest error %.6f  %s\n",name,ok?"ran":"STOPPED",most,worst, same?"EQUAL":"DIFFERENT");
 }
+// Positions, texture places, and the strip as it goes to the GS.
+typedef double M4[4][4];                // columns
+static void put(int q, const M4 m) { for (int c=0;c<4;c++) set(q+c,m[c][0],m[c][1],m[c][2],m[c][3]); }
+static void by(const M4 m, const double *a, double *o) { double r[4]; for(int k=0;k<4;k++) r[k]=m[0][k]*a[0]+m[1][k]*a[1]+m[2][k]*a[2]+m[3][k]*a[3]; memcpy(o,r,sizeof r); }
+static uint32_t g_kick;
+static void kicked(Vu &, uint32_t q) { g_kick=q&1023; }
+static int rest(const double *A, const double *B) {
+    M4 world={{.8,.1,-.2,0},{-.1,.9,.3,0},{.25,-.3,.85,0},{4,-3,7,1}};
+    M4 screen={{300,20,900,.1},{-10,-280,700,.2},{2048,2048,-9000,1},{81920,81920,400000,40}};
+    M4 clip={{1.2,.1,.05,.1},{-.1,1.4,.02,.2},{0,0,1.1,1},{0,0,-3,40}};
+    M4 tex={{.5,.1,.02,0},{-.2,.6,.03,0},{.1,.3,.04,0},{.4,.7,1.5,0}};
+    M4 turn={{.8,.1,-.2,0},{-.1,.9,.3,0},{.25,-.3,.85,0},{0,0,0,0}};
+    const double scale[4]={320,-224,-8000,0}, offset[4]={2048,2048,8000,1};
+    double tp[N][3], vc[N][4], light[N][4];
+    for (int i=0;i<N;i++) { for(int k=0;k<3;k++) tp[i][k]=k==2?1:rnd(0,1); for(int k=0;k<4;k++){ vc[i][k]=rnd(20,255); light[i][k]=k==3?0:rnd(-.3,1.6);} }
+    const int T0=300, C0=T0+N, I0=C0+N, KICK=500;       // the strip's three lists, and the packet
+    auto all=[&]{ start(); vu.xgkick=kicked; put(978,world); put(994,screen); put(998,clip); put(986,turn);
+        set(1002,scale[0],scale[1],scale[2],scale[3]); set(1003,offset[0],offset[1],offset[2],offset[3]);
+        I(1018)[0]=T0-P; I(1018)[1]=C0-P; I(1018)[2]=I0-P; I(1018)[3]=N;
+        for (int i=0;i<N;i++) { set(T0+i,tp[i][0],tp[i][1],tp[i][2],0); set(C0+i,vc[i][0],vc[i][1],vc[i][2],vc[i][3]); I(I0+i)[0]=(i*5%N)|(i<2||i==7?0x8000:0);
+            set(716+i,light[i][0],light[i][1],light[i][2],0); set(796+i,tp[i][0],tp[i][1],tp[i][2],0); }
+        at=P; };
+    auto point=[&](int i,double*o){ double a[4]={p[i][0],p[i][1],p[i][2],1}; by(world,a,o); };
+    auto normal=[&](int i,double*o){ double a[4]={n[i][0],n[i][1],n[i][2],0}; by(turn,a,o); };
+    all(); entry(0x015);
+    compare("015 positions, screen",[&](int i,double*e){ point(i,e); by(screen,e,e); },636,4);
+    all(); I(1011)[1]=-1; entry(0x015);
+    compare("015 positions, clip",[&](int i,double*e){ point(i,e); by(clip,e,e); },636,4);
+    for (int r : {0x320,0x321}) { all(); put(900,tex); entry(r); I(P)[1]=900;
+        compare(r==0x320?"320 texture, normal":"321 texture, position",[&](int i,double*e){ if(r==0x320)normal(i,e); else point(i,e); e[3]=1; by(tex,e,e); },796); }
+    for (int r : {0x398,0x39B}) { all(); put(900,tex); entry(r); I(P)[1]=900;
+        compare(r==0x398?"398 added, normal":"39B added, position",[&](int i,double*e){ if(r==0x398)normal(i,e); else point(i,e); e[3]=1; by(tex,e,e);
+            double z=e[2]; e[0]=e[0]*tp[i][2]+tp[i][0]*z; e[1]=e[1]*tp[i][2]+tp[i][1]*z; e[2]=z*tp[i][2]; },796); }
+    all(); entry(0x389); for(int c=0;c<4;c++) quad(tex[c][0],tex[c][1],tex[c][2],tex[c][3]);
+    compare("389 texture by matrix",[&](int i,double*e){ double a[4]={tp[i][0],tp[i][1],tp[i][2],1}; by(tex,a,e); },T0);
+    all(); entry(0x0B6); quad(.5,.6,.7,.8); quad(10,20,30,40);
+    compare("0B6 colours",[&](int i,double*e){ for(int k=0;k<4;k++) e[k]=vc[i][k]*(.5+.1*k)+10*(k+1); },C0,4);
+    // The strip: FOG, ST, RGBAQ, XYZ2 for each vertex, after a tag.
+    const double mul[4]={.9,1.1,.8,.5}, add[4]={.2,.1,.3,1}, fz=-40, fw=6000;
+    for (int r=0;r<3;r++) {
+        const bool cut=r==2;
+        all(); set(1013,mul[0],mul[1],mul[2],mul[3]); set(1014,add[0],add[1],add[2],add[3]); set(1016,0,0,fz,fw);
+        I(1012)[2]=0x41; I(1012)[3]=0; I(1023)[2]=KICK; I(1023)[3]=KICK+100; if(cut) I(1011)[1]=-1;
+        for (int i=0;i<N;i++) { double e[4]; point(i,e); by(cut?clip:screen,e,e); set(636+i,e[0],e[1],e[2],e[3]); if(r==1) set(796+i,tp[i][1],tp[i][0],1,0); }
+        entry(r==1?0x3DE:0x3DC); I(at)[1]=0x1234; at++;
+        g_kick=0; const bool ok=go(); double worst[4]={0,0,0,0}; int flags=0, fogs=0, whites=0;
+        for (int j=0;j<N;j++) { const int i=j*5%N, q=KICK+1+4*j; double e[4]; point(i,e); by(cut?clip:screen,e,e);
+            const double w=e[3]; double x[3]; for(int k=0;k<3;k++) x[k]=(cut?scale[k]*e[k]+offset[k]*w:e[k])/w*16;
+            const double fog=std::min(255.0,std::max(0.0,fz+fw/w)); fogs+=fog>0&&fog<255;
+            worst[0]=std::max(worst[0],fabs((I(q)[3]&0x7FFF)-fog*16));
+            const double t[3]={r==1?tp[i][1]:tp[j][0],r==1?tp[i][0]:tp[j][1],1};
+            for(int k=0;k<3;k++) worst[1]=std::max(worst[1],fabs(F(q+1)[k]*w-t[k]));
+            for(int k=0;k<4;k++){ double col=vc[j][k]*mul[k]*(light[i][k]+add[k]); whites+=col>255; worst[2]=std::max(worst[2],fabs(I(q+2)[k]-std::min(255.0,std::max(0.0,col)))); }
+            for(int k=0;k<3;k++) worst[3]=std::max(worst[3],fabs(I(q+3)[k]-x[k]));
+            flags+=((I(q+3)[3]>>15)&1)==(j<2||j==7); }
+        const bool same=ok&&g_kick==(uint32_t)KICK&&worst[0]<=1.01&&worst[1]<1e-5&&worst[2]<=1.01&&worst[3]<=(cut?1.1:2)&&flags==N&&fogs>2&&whites>2&&(I(KICK)[0]&0xFFFF)==(0x8000|N)&&I(KICK)[1]==0x1234;
+        g_bad+=!same;
+        printf("%-22s %s  errors: fog %.2f, texture %.6f, colour %.2f, place %.2f (whole numbers); %d of %d marks, kick %d, tag %08X %08X, %d fogs, %d whites  %s\n",cut?"3DC strip, clipping":r?"3DE strip, 796":"3DC strip",ok?"ran":"STOPPED",worst[0],worst[1],worst[2],worst[3],flags,N,g_kick,I(KICK)[0],I(KICK)[1],fogs,whites,same?"EQUAL":"DIFFERENT");
+        if(getenv("ALL")) for(int j=0;j<4;j++) for(int k=0;k<4;k++) printf("  %d.%d  %08X %08X %08X %08X  %g %g %g\n",j,k,I(KICK+1+4*j+k)[0],I(KICK+1+4*j+k)[1],I(KICK+1+4*j+k)[2],I(KICK+1+4*j+k)[3],F(KICK+1+4*j+k)[0],F(KICK+1+4*j+k)[1],F(KICK+1+4*j+k)[2]);
+    }
+    return g_bad!=0;
+}
 int main(int c, char **v) {
     FILE *f=c>1?fopen(v[1],"rb"):nullptr;
     if(!f){ fprintf(stderr,"usage: vu1_lights ELF\n"); return 2; }
@@ -87,5 +150,5 @@ int main(int c, char **v) {
     compare("3CA along the normal",[&](int i,double*e){ const double m[3]={.1,.2,.3}; for(int k=0;k<3;k++)e[k]=p[i][k]+n[i][k]*m[k]; },476);
     start(); at=P; entry(0x34D); quad(pos[0],pos[1],pos[2],1); quad(L[0][0],L[0][1],L[0][2],0);
     compare("34D texture places",[&](int i,double*e){ V l; to(i,l); e[0]=.5+.5*dot(n[i],L[0]); e[1]=.5+.5*dot(n[i],l); },796,2);
-    return g_bad!=0;
+    return rest(L[0], L[1]);
 }

@@ -2,7 +2,7 @@
 
 i3d has one VU1 program (1,729 pairs), and it does the transformation, the lights
 and the fog of every model. Read from its listing, which `port/tools/vu_dis.py`
-makes from your own ELF (never commit the listing). **The lights are checked by numbers (below); the rest is read, not yet checked.**; "?" marks what is a guess. For a renderer of our own (VITA.md, step 6).
+makes from your own ELF (never commit the listing). **The lights, the positions, the texture places, the colour, the fog and the strip are checked by numbers (`port/tests/vu1_lights.cpp`); cutting, shadow volumes and quads are read only.** "?" marks what is a guess. For a renderer of our own (VITA.md, step 6).
 
 It is a list of small routines. Each packet in VU1's memory starts with the
 address of a routine, its arguments follow, and the routine jumps to the next.
@@ -52,7 +52,6 @@ distance, `V` 1017, `H = normalize(L + V)`, `C` the light's colour. All sum into
 | 2BC | hemisphere: two colours and a direction | `C1 t + C2 (1 - t)`, `t = 0.5 + 0.5 N.D` |
 | 2E4 | by distance only | `C clamp(x d^2 + y d + z, 0, w)` |
 
-These, 2BC to 3CA and the first texture places (34D) are checked by numbers:
 `port/tests/vu1_lights.cpp` runs the program itself on made-up vertices, and the
 largest difference is in the seventh digit. The spot light (19A) reads Q twelve
 cycles after its RSQRT, one before the new one comes: it wants the vertex
@@ -64,13 +63,27 @@ in the program: the CPU decides which lights a model gets.
 
 ## The colour and the fog
 
-    colour = clamp(vertexColour * 1013 * (light + 1014), 0, 255)
-    fog    = clamp(1016.z + 1016.w / w, 0, 255)       w: the clipping space's
+    colour = clamp(vertexColour * 1013 * (light + 1014), 0, 255)       all four; light.w is 0
+    fog    = clamp(1016.z + 1016.w / w, 0, 255)       w: of the position in 636
+    place  = position.xyz / w
+    texture = (s, t, q) / w       q: the third number of the texture place, 1 as a rule
 
 `vertexColour` is the strip's, first changed by 0B6 (`colour * A + B`) when the
-material asks. The fog goes in XYZF, and the GS mixes with its fog colour. The
+material asks. The GS mixes the fog with its fog colour. The
 light is by vertex, and the GS interpolates the colour after the clamp: a shader
 that does the same by vertex gives the same picture, one by pixel does not.
+
+## The strip that goes to the GS (3DC, 3DE)
+
+A tag, then four quadwords for each vertex: FOG, ST (with Q), RGBAQ, XYZ2. Place and fog
+have four bits of fraction, the colour none; all are cut, not rounded. The tag is the
+number of vertices and EOP, the word of the entry's argument (y), and 1012.zw. For
+vertex `j` of the strip the texture place and the colour are the `j`th; the position,
+the light and 796's texture place are those of the index `j`. Bit 15 of the index is
+the GS's "do not draw", and goes with it. 1023.z and .w are the two packets, in turns.
+
+With 1011.y below zero 636 holds the clipping space's position, and the place is
+`(1002 * position + 1003 * w) / w`: the same when nothing is cut.
 
 ## The rest
 
@@ -78,9 +91,10 @@ that does the same by vertex gives the same picture, one by pixel does not.
 |---|---|
 | 015 | positions: 476 to 636 through the model's and the view's matrices; also sets the light to zero |
 | 3DC, 3DE | draws a strip, with the strip's texture places or with those at 796. With clipping: 488 and 4CE, and 514 cuts a triangle by the six planes into a fan |
-| 389 | texture places times a matrix |
-| 320, 322 | texture places from the normal (320) or the position (322) through a matrix |
-| 398, 39B | the same, divided by the third coordinate |
+| 389 | the strip's texture places times a matrix, in their place |
+| 0B6 | the strip's colours, `colour * A + B`, in their place |
+| 320, 321 | texture places `M a` from the normal (320) or the position (321), both in the world; `M` lies at the entry's second number |
+| 398, 39B | the same **added** to 796's, both with their divisor: `(a.x t.z + t.x a.z, a.y t.z + t.y a.z, a.z t.z)`, `a` the new one, `t` 796's |
 | 34D | texture places `(0.5 + 0.5 N.D, 0.5 + 0.5 N.L)`, `L` to a point |
 | 3CA | moves positions along the normal, scaled per axis |
 | 62C, 654 | shadow volumes: pushes the vertices that face away from a direction (62C) or a point (654) |
