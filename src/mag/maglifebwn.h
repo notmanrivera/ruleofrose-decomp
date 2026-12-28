@@ -218,22 +218,22 @@ extern "C" void func_00124D7C(MagLifeBwn *self);
 extern "C" void func_00124E18(MagLifeBwn *self);
 extern "C" int func_00125104(MagLifeBwn *self);
 // MagLifeBwnCtrl's helpers in mag/maglifebwnctrl.cpp that the PC's modes use.
-extern "C" void func_0012B788(MagLifeBwnCtrl *self, int theStep);
-extern "C" int func_0012B870(MagLifeBwnCtrl *self, int theStep);
-extern "C" void func_0012BA2C(MagLifeBwnCtrl *self, DogVector *theOut);
+extern "C" void bwnCtrlHug(MagLifeBwnCtrl *self, int theStep);
+extern "C" int bwnCtrlCanHug(MagLifeBwnCtrl *self, int theStep);
+extern "C" void bwnCtrlGetBwnPos(MagLifeBwnCtrl *self, DogVector *theOut);
 
 // MagLifeBwnCtrl's calls (mag/maglifebwnctrl.cpp) that MagLifeWindowDebug and
 // HfmMain forward to.
-extern "C" void func_0012A6A8(MagLifeBwnCtrl *self, int theArg);
-extern "C" int func_0012A6CC(MagLifeBwnCtrl *self);
-extern "C" int func_0012A6DC(MagLifeBwnCtrl *self, int theArg);
-extern "C" void func_0012A71C(MagLifeBwnCtrl *self, int theArg);
-extern "C" void func_0012A758(MagLifeBwnCtrl *self, int theA, int theB, int theC);
-extern "C" void func_0012A808(MagLifeBwnCtrl *self, MagBwnVec4 *theVec);
-extern "C" void func_0012A89C(MagLifeBwnCtrl *self, MagBwnVec4 *theVec);
-extern "C" void func_0012A974(MagLifeBwnCtrl *self, MagBwnVec4 *theOut);
-extern "C" void func_0012A9EC(MagLifeBwnCtrl *self, MagBwnVec4 *theOut);
-extern "C" void func_0012B7CC(MagLifeBwnCtrl *self, int theLevel);
+extern "C" void bwnCtrlDamage(MagLifeBwnCtrl *self, int theArg);
+extern "C" int bwnCtrlIsInDamage(MagLifeBwnCtrl *self);
+extern "C" int bwnCtrlIsBiting(MagLifeBwnCtrl *self, int theArg);
+extern "C" void bwnCtrlUnbite(MagLifeBwnCtrl *self, int theArg);
+extern "C" void bwnCtrlSetFind(MagLifeBwnCtrl *self, int theA, int theB, int theC);
+extern "C" void bwnCtrlSetPos(MagLifeBwnCtrl *self, MagBwnVec4 *theVec);
+extern "C" void bwnCtrlSetRot(MagLifeBwnCtrl *self, MagBwnVec4 *theVec);
+extern "C" void bwnCtrlGetPos(MagLifeBwnCtrl *self, MagBwnVec4 *theOut);
+extern "C" void bwnCtrlGetRot(MagLifeBwnCtrl *self, MagBwnVec4 *theOut);
+extern "C" void bwnCtrlSetLevel(MagLifeBwnCtrl *self, int theLevel);
 // Does nothing; the scene (mag/magscene2.cpp) and the debug window call it.
 extern "C" void func_0012AB18(MagLifeBwnCtrl *self);
 

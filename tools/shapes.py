@@ -2,7 +2,7 @@
 """Name the likely "shapes" behind a near miss: ours against the game's asm.
 
     tools/.venv/bin/python tools/match.py unk/Eff0 --diff | tools/.venv/bin/python tools/shapes.py -
-    tools/.venv/bin/python tools/shapes.py diff.txt --func func_0012B870
+    tools/.venv/bin/python tools/shapes.py diff.txt --func bwnCtrlCanHug
     tools/.venv/bin/python tools/shapes.py --game game.s --ours ours.s
     tools/.venv/bin/python tools/shapes.py --pair pair.json          # {"before": [...], "after": [...]}
 

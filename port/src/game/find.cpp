@@ -13,7 +13,7 @@
 #include "sdk/stdio.h"
 
 extern "C" int func_001034B8();             // the room they are in
-extern "C" void func_0012A56C(MagLifeBwnCtrl *self, int theMode, int theData, int theForce);
+extern "C" void bwnCtrlSetMode(MagLifeBwnCtrl *self, int theMode, int theData, int theForce);
 extern "C" int wrdFindRoomPath(WrdSrv *self, int theStart, int theEnd, WrdRoomPath *theOut);
 extern "C" int scePrintf(const char *format, ...);
 extern "C" float tanf(float);
@@ -160,7 +160,7 @@ static void search(MagScene *scene, MagLifeBwnCtrl *brown, const DogVector &pos)
                     near = &s_step[i];
             put(brown->m_bwn, near->pos);
         }
-        func_0012A56C(brown, BROWN_FIND, 0, 1);
+        bwnCtrlSetMode(brown, BROWN_FIND, 0, 1);
         s_since = 0;
         return;
     }
@@ -189,11 +189,11 @@ static void come(MagScene *scene, MagLifeBwnCtrl *brown, const DogVector &pos, c
     was = pos;
     s_call++;
     if (brown->m_no == BROWN_WAIT && s_call % 15 == 0)
-        func_0012A56C(brown, BROWN_FOLLOW, 0, 1);
+        bwnCtrlSetMode(brown, BROWN_FOLLOW, 0, 1);
     if (still > 45 || s_call > 240) {       // 1.5 seconds without a step, or 8 on his way
         s_call = 0;
         put(brown->m_bwn, beside(scene, her, scene->m_pc.m_actor->m_rot.m_y));
-        func_0012A56C(brown, BROWN_FOLLOW, 0, 1);
+        bwnCtrlSetMode(brown, BROWN_FOLLOW, 0, 1);
     }
 }
 

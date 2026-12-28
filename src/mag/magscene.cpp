@@ -2022,7 +2022,7 @@ extern "C" int mnuBoardStep(MnuBoard *, const BedPad *);
 extern "C" void mnuBoardDraw(MnuBoard *, int);
 extern "C" void selectLanguageCtor(MnuSelectLanguage *);
 extern "C" void fntCanvasInit(FntCanvas *);
-extern "C" void func_0012BA80(MagLifeBwnCtrl *);
+extern "C" void bwnCtrlCtor(MagLifeBwnCtrl *);
 
 inline MagLifeMenuItem::MagLifeMenuItem()
 {
@@ -2135,7 +2135,7 @@ inline MagSceneLightPoolStorage::MagSceneLightPoolStorage()
 
 inline MagSceneBwnCtrlStorage::MagSceneBwnCtrlStorage()
 {
-    func_0012BA80((MagLifeBwnCtrl *)this);
+    bwnCtrlCtor((MagLifeBwnCtrl *)this);
 }
 
 inline MagWindowPage::MagWindowPage()

@@ -177,7 +177,7 @@ extern "C" int utlRandRange(int, int);
 extern "C" int utlRandHigh(int, int, int);
 extern "C" float utlRandFloat(float, float);
 extern "C" int addLight__9MagSystemUiiPfT3(void *, unsigned int, int, int, int);
-extern "C" void func_0012A7CC(MagLifeBwnCtrl *);
+extern "C" void bwnCtrlStopFind(MagLifeBwnCtrl *);
 extern "C" void sceneRequestMenu(MagScene *, int, int);
 extern "C" int setLightSet__8MagScenePii(void *, int *, int);
 extern "C" int func_001442DC(int);
@@ -355,7 +355,7 @@ extern "C" int func_00144A6C(void)
 
 extern "C" int cmdStopBwnFind(void)
 {
-    func_0012A7CC(D_006FBD80.getBwnCtrl());
+    bwnCtrlStopFind(D_006FBD80.getBwnCtrl());
     return 0;
 }
 
@@ -367,10 +367,10 @@ extern "C" int cmdPcMessage14(void)
 }
 
 extern "C" short utlGetChrID(int);
-#include "mag/maglifebwn.h"  // func_0012A758, func_0012A808, func_0012A89C
-extern "C" void func_0012AA70(MagLifeBwnCtrl *, const float *);
-extern "C" void func_0012AAC0(MagLifeBwnCtrl *, float);
-extern "C" void func_0012AAE8(MagLifeBwnCtrl *, float);
+#include "mag/maglifebwn.h"  // bwnCtrlSetFind, bwnCtrlSetPos, bwnCtrlSetRot
+extern "C" void bwnCtrlMoveTo(MagLifeBwnCtrl *, const float *);
+extern "C" void bwnCtrlStopAtRot(MagLifeBwnCtrl *, float);
+extern "C" void bwnCtrlTurnTo(MagLifeBwnCtrl *, float);
 extern "C" int func_0012AB10(MagLifeBwnCtrl *);
 extern "C" void func_00215BB4(float *);
 static inline int menuRet(MagScene *s) { return s->m_menu_ret; }
@@ -400,7 +400,7 @@ extern "C" int cmdExec(HfmCmdArg *arg0)
         v.y = p[1];
         v.z = p[2];
         v.w = p[3];
-        func_0012A89C(ctrl, &v);
+        bwnCtrlSetRot(ctrl, &v);
         break;
     }
     case 0x15: {
@@ -412,7 +412,7 @@ extern "C" int cmdExec(HfmCmdArg *arg0)
         v.y = p[1];
         v.z = p[2];
         v.w = p[3];
-        func_0012A808(ctrl, &v);
+        bwnCtrlSetPos(ctrl, &v);
         break;
     }
     case 22:
@@ -421,13 +421,13 @@ extern "C" int cmdExec(HfmCmdArg *arg0)
         break;
     case 0x1F:
         func_00215BB4((float *)arg0->m_arg1);
-        func_0012AA70(ctrl, (const float *)arg0->m_arg1);
+        bwnCtrlMoveTo(ctrl, (const float *)arg0->m_arg1);
         break;
     case 0x21:
-        func_0012AAC0(ctrl, *(float *)arg0->m_arg1);
+        bwnCtrlStopAtRot(ctrl, *(float *)arg0->m_arg1);
         break;
     case 0x22:
-        func_0012AAE8(ctrl, *(float *)arg0->m_arg1);
+        bwnCtrlTurnTo(ctrl, *(float *)arg0->m_arg1);
         break;
     case 0x20:
     case 0x23:
@@ -441,7 +441,7 @@ extern "C" int cmdExec(HfmCmdArg *arg0)
         } else if (arg0->m_arg2 == 'OTHR' || arg0->m_arg2 == 'othr' || arg0->m_arg2 == 0) {
             mode = 0;
         }
-        func_0012A758(D_006FBD80.getBwnCtrl(), arg0->m_arg1, 1, mode);
+        bwnCtrlSetFind(D_006FBD80.getBwnCtrl(), arg0->m_arg1, 1, mode);
         break;
     }
     case 0x7365706F: {

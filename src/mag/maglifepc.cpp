@@ -103,9 +103,9 @@ int func_0011E0AC(MagLifePC *self);
 float func_0011EA04(MagLifePC *self, DogVector *thePos, DogVector *theDelta, DogVector *theOut, float theA, float theB);
 void pcMoveByMotion(MagLifePC *self);
 void func_00122C9C(MagLifePCModeRide *theMode, MagLifePC *thePC, int theMsg);
-void func_0012B4A0(MagLifeBwnCtrl *theCtrl, int theA);
-void func_0012B5F8(MagLifeBwnCtrl *theCtrl, int theA);
-int func_0012B65C(MagLifeBwnCtrl *theCtrl, int theA);
+void bwnCtrlCall(MagLifeBwnCtrl *theCtrl, int theA);
+void bwnCtrlStay(MagLifeBwnCtrl *theCtrl, int theA);
+int bwnCtrlGo(MagLifeBwnCtrl *theCtrl, int theA);
 void func_0012CB50(MagLifePC *self);
 void func_0012CE34(MagLifePC *self);
 void func_00215BB4(float *theVec);
@@ -257,7 +257,7 @@ extern "C" void func_0011AF30(MagLifePC *self, int theType, int theFlag)
             utlPlaySound3(0x26, 0x27, 0x28);
         }
         if (theFlag & 2) {
-            func_0012B65C((MagLifeBwnCtrl *)&self->m_scene->m_bwn_ctrl, 0);
+            bwnCtrlGo((MagLifeBwnCtrl *)&self->m_scene->m_bwn_ctrl, 0);
         }
         break;
     case 16:
@@ -265,7 +265,7 @@ extern "C" void func_0011AF30(MagLifePC *self, int theType, int theFlag)
             utlPlaySound4(0x25, 0x38, 0x23, 0x24);
         }
         if (theFlag & 2) {
-            func_0012B4A0((MagLifeBwnCtrl *)&self->m_scene->m_bwn_ctrl, 0);
+            bwnCtrlCall((MagLifeBwnCtrl *)&self->m_scene->m_bwn_ctrl, 0);
         }
         break;
     case 17:
@@ -273,7 +273,7 @@ extern "C" void func_0011AF30(MagLifePC *self, int theType, int theFlag)
             utlPlaySound3(0x29, 0x2A, 0x37);
         }
         if (theFlag & 2) {
-            func_0012B5F8((MagLifeBwnCtrl *)&self->m_scene->m_bwn_ctrl, 0);
+            bwnCtrlStay((MagLifeBwnCtrl *)&self->m_scene->m_bwn_ctrl, 0);
         }
         break;
     default:

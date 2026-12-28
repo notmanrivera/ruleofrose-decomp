@@ -885,7 +885,7 @@ extern "C" void init__20MagLifePCModeDogComeR9MagLifePC(MagLifePCModeDogCome *ar
     if (arg1->m_weapon != 3) {
         MagLifeBwnCtrl *ctrl = (MagLifeBwnCtrl *)&arg1->m_scene->m_bwn_ctrl;
         DogVector bwnPos;
-        func_0012BA2C(ctrl, &bwnPos);
+        bwnCtrlGetBwnPos(ctrl, &bwnPos);
         DogVector pcPos;
         arg1->getPosOfActor(&pcPos);
         float yaw;
@@ -896,7 +896,7 @@ extern "C" void init__20MagLifePCModeDogComeR9MagLifePC(MagLifePCModeDogCome *ar
         } else if (diff >= DOG_PI) {
             diff -= DOG_PI2;
         }
-        if (diff >= -DOG_PI * 0.25f && diff < DOG_PI * 0.25f && dist >= 100.0f && dist < 130.0f && func_0012B870(ctrl, 0) > 0) {
+        if (diff >= -DOG_PI * 0.25f && diff < DOG_PI * 0.25f && dist >= 100.0f && dist < 130.0f && bwnCtrlCanHug(ctrl, 0) > 0) {
             func_0011C1E8(arg1, 0x12, 0U, 0);
             return;
         }
@@ -1228,7 +1228,7 @@ extern "C" void init__16MagLifePCModeHugR9MagLifePC(MagLifePCModeHug *arg0, MagL
     changeMotionState(arg1, 5, -1);
     arg1->m_prev_move_input = 0;
     arg1->m_unkE0 = 0;
-    func_0012B788((MagLifeBwnCtrl *)&arg1->m_scene->m_bwn_ctrl, 0);
+    bwnCtrlHug((MagLifeBwnCtrl *)&arg1->m_scene->m_bwn_ctrl, 0);
 }
 
 extern "C" void live__16MagLifePCModeHugR9MagLifePC(MagLifePCModeHug *arg0, MagLifePC *arg1)
@@ -1237,7 +1237,7 @@ extern "C" void live__16MagLifePCModeHugR9MagLifePC(MagLifePCModeHug *arg0, MagL
     MagLifeBwnCtrl *ctrl = (MagLifeBwnCtrl *)&arg1->m_scene->m_bwn_ctrl;
     if (step == 0) {
         DogVector bwnPos;
-        func_0012BA2C(ctrl, &bwnPos);
+        bwnCtrlGetBwnPos(ctrl, &bwnPos);
         DogVector pcPos;
         DogVector *ppc = &pcPos;
         arg1->getPosOfActor(ppc);
@@ -1270,9 +1270,9 @@ extern "C" void live__16MagLifePCModeHugR9MagLifePC(MagLifePCModeHug *arg0, MagL
         arg1->getActor()->addRotY(diff);
         arg1->getActor()->addBaseRotY(diff);
     } else if (step == 1 || step == 2) {
-        if (func_0012B870(ctrl, step) > 0) {
+        if (bwnCtrlCanHug(ctrl, step) > 0) {
             changeMotionState(arg1, step + 0x18, -1);
-            func_0012B788(ctrl, step);
+            bwnCtrlHug(ctrl, step);
             step = 3;
         }
     } else if (arg1->isMotionEnded() != 0) {

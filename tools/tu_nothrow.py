@@ -12,7 +12,7 @@ callee declared throw() and for one DEFINED EARLIER IN THE SAME TRANSLATION
 UNIT, whatever its body (checked 2026-12-15: a callee whose body calls an
 unknown function still counts as nothrow; only the definition's position
 matters). That is why some matched code needs a throw() on a callee from
-another file (ASM_NOTHROW, maglifepcbtl's func_0012B19C before task 23).
+another file (ASM_NOTHROW, maglifepcbtl's bwnCtrlNeedsTurn before task 23).
 
 The test: for each top-level function body F of a file, a copy of the file is
 compiled with F's definition moved to the end (a prototype stays in its
