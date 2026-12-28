@@ -3339,120 +3339,95 @@ void func_0021D310(unsigned int theOut[][4], const unsigned char *theFlags, unsi
     }
 }
 
-// NON_MATCHING: 14/138 differ, 14 edits
-#ifdef NON_MATCHING
+extern const unsigned short D_003026D0[];
+extern const u_long128 D_00302970[2][4];
+
+// A DMA tag that sends theCount quadwords of theAddress and goes on.
+static inline unsigned long long refTag(const void *theAddress, unsigned short theCount)
+{
+    unsigned long long tag = ((unsigned long long)(int)(__SIZE_TYPE__)theAddress << 32) | 0x30000000ULL;
+
+    return tag | theCount;
+}
+
+// The two VIF codes after a tag: theFirst, and an unpack of theCount elements.
+static inline unsigned long long unpackCodes(unsigned int theFirst, unsigned int theCount, unsigned int theCode)
+{
+    return ((unsigned long long)((theCount << 16) | theCode) << 32) | theFirst;
+}
+
 // The packet that draws a group of vertices left where they are: DMA tags to
 // the matrix, the positions, the colors, the normals and the strip flags, then
 // the setup with or without colors and the tag that starts the VU1 program.
-extern const unsigned short D_003026D0[];
-extern const u_long128 D_00302970[2][4];
 void *func_0021D378(void *thePacket, const I3dMatrix *theMatrix, int theCount,
                     const u_long128 *theColors, const u_long128 *theNormals,
                     const u_long128 *thePositions, const unsigned char *theFlags)
 {
-#define DMA_REF(theAddress) \
-    (((unsigned long long)(int)(__SIZE_TYPE__)(theAddress) << 32) | 0x30000000ULL)
-    register const I3dMatrix *matrix PS2_REG("$16") = theMatrix;
-    register const u_long128 *positions PS2_REG("$17") = thePositions;
-    register unsigned long long matrixTag PS2_REG("$16");
-    register unsigned long long positionTag PS2_REG("$17");
-    register unsigned long long a PS2_REG("$14");
-    register unsigned long long b PS2_REG("$15");
-    register int vifA PS2_REG("$14");
-    register int vifB PS2_REG("$15");
-    register const u_long128 *setup PS2_REG("$15");
-    register unsigned long long masked PS2_REG("$13");
     unsigned long long *packet = (unsigned long long *)thePacket;
+    unsigned int positionCode;
+    unsigned short positionCount;
     unsigned long long *colorTag;
     unsigned long long *normalTag;
     unsigned long long *flagTag;
-    unsigned long long count;
-    unsigned long long qwc;
-    int shifted;
 
     func_0021CFB0(packet, theColors != 0);
-
-    count = (unsigned int)theCount;
-    qwc = (unsigned short)theCount;
-    shifted = theCount << 16;
-
-    matrixTag = DMA_REF(matrix);
-    vifA = 0x6C0001DC;
-    vifA = shifted | vifA;
-    positionTag = DMA_REF(positions);
-    packet[3] = (0x6C048006ULL << 32) | count;
-    masked = qwc & 0xFFFF;
-    matrixTag |= 4;
-    packet[2] = matrixTag;
-    positionTag |= masked;
-    packet[4] = positionTag;
-    a = (unsigned long long)vifA << 32;
-    packet[5] = a;
+    packet[2] = refTag(theMatrix, 4);
+    packet[3] = (0x6C048006ULL << 32) | (unsigned int)theCount;
+    positionCount = theCount;
+    positionCode = ((unsigned int)theCount << 16) | 0x6C0001DC;
+    packet[4] = refTag(thePositions, positionCount);
+    packet[5] = (unsigned long long)positionCode << 32;
 
     colorTag = packet + 6;
     if (theColors != 0) {
         normalTag = packet + 8;
-        vifB = 0x6C008028;
-        vifB = shifted | vifB;
-        a = DMA_REF(theColors);
-        a |= masked;
-        packet[6] = a;
-        b = (unsigned long long)vifB << 32;
-        b |= 0x14000001ULL;
-        colorTag[1] = b;
+        {
+            unsigned long long codes = unpackCodes(0x14000001, theCount, 0x6C008028);
+
+            packet[6] = refTag(theColors, theCount);
+            colorTag[1] = codes;
+        }
     } else {
+        // No colors: a tag that only jumps to the next one.
         normalTag = packet + 8;
         packet[6] = ((unsigned long long)(int)(__SIZE_TYPE__)normalTag << 32) | 0x20000000ULL;
         colorTag[1] = 0x14000001ULL;
     }
 
-    a = DMA_REF(theNormals);
-    a |= qwc;
-    vifB = 0x6C00803C;
-    packet[8] = a;
-    vifB = shifted | vifB;
-    b = (unsigned long long)vifB << 32;
-    normalTag[1] = b;
-
     flagTag = packet + 10;
+    {
+        unsigned long long codes = unpackCodes(0, theCount, 0x6C00803C);
+
+        packet[8] = refTag(theNormals, theCount);
+        normalTag[1] = codes;
+    }
+
+    // The flags: 16 bits for 8 vertices by default, or theFlags, a byte each.
     if (theFlags == 0) {
         unsigned int groups = (unsigned int)(theCount + 7) >> 3;
-        unsigned long long size = (unsigned short)groups;
 
-        b = DMA_REF(D_003026D0);
-        b |= size;
-        packet[10] = b;
-        groups <<= 19;
-        groups |= 0x66008050;
-        a = (unsigned long long)(int)groups << 32;
-        flagTag[1] = a;
+        packet[10] = refTag(D_003026D0, groups);
+        flagTag[1] = unpackCodes(0, groups << 3, 0x66008050);
     } else {
         unsigned int groups = (unsigned int)(theCount + 3) >> 2;
-        unsigned long long size = (unsigned short)groups;
 
-        a = DMA_REF(theFlags);
-        a |= size;
-        packet[10] = a;
-        groups <<= 18;
-        groups |= 0x65008050;
-        b = (unsigned long long)(int)groups << 32;
-        flagTag[1] = b;
+        packet[10] = refTag(theFlags, groups);
+        flagTag[1] = unpackCodes(0, groups << 2, 0x65008050);
     }
 
-    setup = D_00302970[0];
-    if (theColors != 0) {
-        setup = D_00302970[1];
+    {
+        const u_long128 *setup = D_00302970[0];
+
+        if (theColors != 0) {
+            setup = D_00302970[1];
+        }
+        packet[12] = refTag(setup, 4);
     }
-    packet[12] = DMA_REF(setup) | 4;
     packet[13] = 0x19068048000ULL;
     packet[14] = 0x60000000ULL;
-    packet[15] = (0x14000001ULL << 32) | count;
+    packet[15] = (0x14000001ULL << 32) | (unsigned int)theCount;
     return packet;
-#undef DMA_REF
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/mw/i3d", func_0021D378);
-#endif
 
 INCLUDE_ASM("asm/nonmatchings/mw/i3d", func_0021D5A0);
 
@@ -5960,7 +5935,7 @@ void func_002221E8(const I3rItemEntry *theItem, I3dPacketState *thePacket,
     } while (entry != end);
 }
 
-// NON_MATCHING: 6 edits: the load of theContext and the shift of theAddress come before the saved registers, not after
+// NON_MATCHING: 6 edits: the loads of theStage and theContext and the shift of theAddress come before the saved registers, not after (in the game the load of theStage weighs one cycle more)
 #ifdef NON_MATCHING
 void func_00222560(const I3rItemEntry *theItem, I3dPacketState *thePacket,
                    const I3rItemEntry *theEnd, unsigned int theAddress,
@@ -5968,90 +5943,87 @@ void func_00222560(const I3rItemEntry *theItem, I3dPacketState *thePacket,
                    unsigned int theCount, unsigned char theFlag,
                    I3dRenderStage *theStage, I3dRenderItemContext *theContext)
 {
-    struct { unsigned int m_unk00; unsigned int m_unk04; unsigned int m_unk08; float m_unk0C; int m_unk10; } entries[16];
-    I3dDmaBuffer buf1;
-    I3dDmaBuffer buf2;
-    I3dVector localVec;
+    I3dBatchPart parts[16];
+    I3dDmaBuffer positions;
+    I3dDmaBuffer normals;
+    I3dVector position ALIGNED(16);
     I3rItemEntry *entry;
     I3rItemEntry *end;
-    I3dMatrix *ctxMat;
-    unsigned int valA4;
-    unsigned int valA0;
+    I3dMatrix *matrices;
+    unsigned int normalMode;
+    unsigned int positionMode;
     I3dDraw *draw;
     I3dViewState *view;
-    unsigned long long address;
-    const I3dVector *ctxVec;
-    const unsigned long long zero = 0;
+    const I3dVector *color;
 
-    
-    address = (unsigned long long)(int)theAddress << 32;
     entry = func_0022A7D0((I3rItem *)theItem);
     end = func_0022A7E0((I3rItem *)theItem);
-    valA4 = ((I3dGsWord *)(__SIZE_TYPE__)((I3dGsWord *)&theContext->m_unkA4)->m_word[0])->m_word[0]; valA0 = ((I3dGsWord *)(__SIZE_TYPE__)((I3dGsWord *)&theContext->m_unkA0)->m_word[0])->m_word[0]; ctxMat = (I3dMatrix *)((I3dPointerWord *)&theContext->m_unk98)->m_pointer; draw = (I3dDraw *)((I3dPointerWord *)&theStage->m_draw)->m_pointer; view = (I3dViewState *)((I3dPointerWord *)&theStage->m_unk834)->m_pointer;
+    normalMode = theContext->m_unkA4Words->m_word[0];
+    positionMode = theContext->m_unkA0Words->m_word[0];
+    matrices = theContext->m_partMatrices;
+    draw = theStage->m_draw;
+    view = (I3dViewState *)((const I3dPointerWord *)&theStage->m_unk834)->m_pointer;
+
     do {
-        typeof(entries[0]) *q = entries;
-        unsigned int out = (unsigned int)func_0021F320(draw);
+        I3dBatchPart *part = parts;
+        unsigned long long *next;
+        unsigned int out = func_0021F320(draw);
         int remaining = end - entry;
         I3rItemEntry *batchEnd = entry + ((unsigned int)remaining < 17U ? remaining : 16);
-        unsigned long long *ret;
-        
 
         do {
-            I3rItemData *data;
-            const I3rItemEntry *start;
-            const I3rRenderItemLink *link;
-            
+            func_00225460(&positions, (const I3dDmaBufferRef *)entry->m_itemData[4].m_entries);
+            func_00225460(&normals, (const I3dDmaBufferRef *)entry->m_itemData[2].m_entries);
+            {
+                const I3rItemData *data = &entry->m_itemData[5];
 
-            func_00225460(&buf1, (const I3dDmaBufferRef *)entry->m_itemData[4].m_entries);
-            func_00225460(&buf2, (const I3dDmaBufferRef *)entry->m_itemData[2].m_entries);
-            data = &entry->m_itemData[5];
-            start = data->m_entries;
-            out = (unsigned int)func_00225670(&buf1, &buf2, (unsigned long long *)out, start,
-                                 start + I3D_U24(data->m_unk4), ctxMat, valA4, valA0);
-            func_00225FD8(&buf1, localVec);
-            func_00236A08(localVec, (const float (*)[4])theContext->m_unk94, localVec);
-            q->m_unk0C = func_00226C18(view, localVec);
-            out = (unsigned int)(((unsigned int)out + 0xF) & ~0xF);
-            q->m_unk00 = ((unsigned int)out << 4) >> 4;
-            ret = func_002261B8(&buf2, func_002261B8(&buf1, (unsigned long long *)out, 0x1DC, 0), 0x22C, 0);
-            __builtin_memcpy(&ret[1], &zero, sizeof(zero));
-            { unsigned long long tag = 0x60000000ULL; __builtin_memcpy(&ret[0], &tag, 8); }
-            ret += 2; out = (__typeof__(out))ret;
-            link = entry->m_renderLink;
+                out = func_00225670(&positions, &normals, (unsigned long long *)(__SIZE_TYPE__)out,
+                                    data->m_entries, data->m_entries + I3D_U24(data->m_unk4),
+                                    matrices, normalMode, positionMode);
+            }
+            func_00225FD8(&positions, position);
+            func_00236A08(position, (const float (*)[4])theContext->m_unk94, position);
+            part->m_depth = func_00226C18(view, position);
+            out = (out + 0xF) & ~0xF;
+            part->m_vertexPacket = (out << 4) >> 4;
+            next = func_002261B8(&normals, func_002261B8(&positions, (unsigned long long *)(__SIZE_TYPE__)out, 0x1DC, 0), 0x22C, 0);
+            next[1] = 0;
+            next[0] = 0x60000000ULL;
+            next += 2;
+            out = (unsigned int)(__SIZE_TYPE__)next;
+            {
+                const I3rRenderItemLink *link = entry->m_renderLink;
+
+                part->m_mode = link->m_unk09;
+                part->m_addresses = link->m_unk00;
+            }
+            part->m_flag = theFlag;
             ++entry;
-            q->m_unk08 = link->m_unk09;
-            q->m_unk04 = link->m_unk00;
-            q->m_unk10 = theFlag;
-            ++q;
+            ++part;
         } while (entry != batchEnd);
-ctxVec = (const I3dVector *)&theContext->m_unk80;
-
-        func_0021F328(draw, (unsigned int)ret);
+        color = (const I3dVector *)&theContext->m_unk80;
+        func_0021F328(draw, (unsigned int)(__SIZE_TYPE__)next);
         {
-            typeof(entries[0]) *iter;
+            const I3dBatchPart *current;
 
-            for (iter = entries; iter != q; ++iter) {
-                 
-                unsigned long long *packet;
-                unsigned long long *cur;
-                unsigned long long linkTag;
-                unsigned long long addressTag;
+            for (current = parts; current != part; ++current) {
+                unsigned long long *packet = func_00223B88(thePacket, depthKey(current->m_depth), 0,
+                                                           (unsigned int)(__SIZE_TYPE__)theEnd);
+                {
+                    I3dGsWord *words = (I3dGsWord *)packet;
 
-                addressTag = (address | 0x50000000ULL);
-                packet = func_00223B88(thePacket, depthKey(iter->m_unk0C), 0, (unsigned int)theEnd);
-                __builtin_memcpy(&packet[0], &addressTag, 8);
-                __builtin_memcpy(&packet[1], &zero, 8);
-                cur = packet + 2; packet = cur;
-                linkTag = ((unsigned long long)iter->m_unk00 << 32) | 0x50000000ULL;
-                __builtin_memcpy(&packet[1], &zero, 8);
-                __builtin_memcpy(&packet[0], &linkTag, 8);
-                packet = func_00220FB0(packet + 2, *ctxVec, iter->m_unk10 != 0, iter->m_unk08);
-                packet = func_00221080(packet, (const signed char *)theLinkValue,
-                                       theIndices, (const unsigned int *)iter->m_unk04,
-                                       theCount);
+                    words[0].m_value = ((unsigned long long)theAddress << 32) | 0x50000000ULL;
+                    words[1].m_value = 0;
+                    words += 2;
+                    packet = (unsigned long long *)words;
+                }
+
+                packet = addCallTag(packet, current->m_vertexPacket, 0x50000000ULL);
+                packet = func_00220FB0(packet, *color, current->m_flag != 0, current->m_mode);
+                packet = func_00221080(packet, (const signed char *)(__SIZE_TYPE__)theLinkValue, theIndices,
+                                       (const unsigned int *)(__SIZE_TYPE__)current->m_addresses, theCount);
                 func_00223BE0(thePacket, packet);
-                
-            } 
+            }
         }
     } while (entry != end);
 }
