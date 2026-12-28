@@ -304,6 +304,9 @@ bool launcher_play(std::string &err);          // --play: what was chosen there
 std::string disc_complaint(const std::string &disc, bool spanish);     // why the game cannot use it, or nothing
 
 // start.cpp: --folder, a start with no command line and no window (a PS Vita)
+#ifdef __vita__
+bool screen_show(const void *pixels);          // 960 x 544, straight into the display's memory
+#endif
 bool start_folder(const std::string &dir, std::string &err);    // makes it the current one
 bool start_disc(std::string &err);             // the image that lies there
 void start_failed(const char *why);            // says it on the screen and waits for a button

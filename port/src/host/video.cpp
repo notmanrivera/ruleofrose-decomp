@@ -23,6 +23,20 @@ static GsPicture g_pictures[kPictures];  // a ring: the one on the screen, then 
 static int g_showing, g_waiting;
 static Uint64 g_next_frame_ns;
 
+#ifdef __vita__
+// SDL's window is always the whole screen there, but says it is as large as asked for.
+enum { WINDOW_W = 960, WINDOW_H = 544 };
+// By the system's graphics library, with SDL's own shaders; else (--no-gl too) SDL's software
+// renderer draws here, for SDL has no window of its own for it on a Vita, and
+// start.cpp shows it. SDL's OpenGL for a Vita is not built in.
+static const char kFirstRenderer[] = "VITA gxm";
+static SDL_Surface *g_plain;
+#else
+enum { WINDOW_W = 640, WINDOW_H = 480 };
+// OpenGL first: it can show what gsgl.cpp draws without a copy.
+static const char kFirstRenderer[] = "opengl";
+#endif
+
 bool video_init(std::string &err)
 {
     if (g_opt.headless)
@@ -36,19 +50,29 @@ bool video_init(std::string &err)
     }
     log("SDL %d.%d.%d, video driver %s", SDL_MAJOR_VERSION, SDL_MINOR_VERSION, SDL_MICRO_VERSION,
         SDL_GetCurrentVideoDriver());
-    g_window = SDL_CreateWindow("Rule of Rose", g_enhance.wide != 0.0f ? 854 : 640, 480,
+    g_window = SDL_CreateWindow("Rule of Rose", g_enhance.wide != 0.0f && WINDOW_W == 640 ? 854 : WINDOW_W, WINDOW_H,
                                 SDL_WINDOW_RESIZABLE | (g_opt.headless ? SDL_WINDOW_HIDDEN : 0));
     if (!g_window) {
         err = std::string("SDL_CreateWindow: ") + SDL_GetError();
         return false;
     }
     if (!g_opt.headless || getenv("ROR_GS_PICTURES")) {        // the variable: tests, all hidden
-        // OpenGL first: it can show what gsgl.cpp draws without a copy.
-        g_renderer = SDL_CreateRenderer(g_window, g_opt.no_gl ? "software" : "opengl");
+#ifdef __vita__
+        g_renderer = g_opt.no_gl ? nullptr : SDL_CreateRenderer(g_window, kFirstRenderer);
+#else
+        g_renderer = SDL_CreateRenderer(g_window, g_opt.no_gl ? "software" : kFirstRenderer);
+#endif
+        if (!g_renderer && !g_opt.no_gl)
+            log("no %s renderer: %s", kFirstRenderer, SDL_GetError());
+#ifdef __vita__
+        if (!g_renderer && (g_plain = SDL_CreateSurface(WINDOW_W, WINDOW_H, SDL_PIXELFORMAT_ABGR8888)))
+            g_renderer = SDL_CreateSoftwareRenderer(g_plain);
+#else
         if (!g_renderer && !g_opt.no_gl)
             g_renderer = SDL_CreateRenderer(g_window, nullptr);
         if (!g_renderer)
             g_renderer = SDL_CreateRenderer(g_window, "software");
+#endif
         if (g_renderer)
             log("window drawn by SDL's %s renderer", SDL_GetRendererName(g_renderer));
         else
@@ -232,6 +256,10 @@ static void present(const GsPicture &p, bool options = false)
             SDL_DestroySurface(s);
         }
     SDL_RenderPresent(g_renderer);
+#ifdef __vita__
+    if (g_plain)
+        screen_show(g_plain->pixels);
+#endif
 }
 
 // A PNG without compression (stored blocks): no library needed.

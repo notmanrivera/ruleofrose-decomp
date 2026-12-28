@@ -37,9 +37,7 @@ enum { COLUMNS = (WIDTH - 2 * MARGIN) / LETTER };
 
 SDL_Surface *g_board;
 SDL_Renderer *g_pen;
-#ifdef __vita__
-void *g_shown;                  // the display's memory
-#else
+#ifndef __vita__
 SDL_Window *g_board_window;
 #endif
 
@@ -95,15 +93,6 @@ bool make_board()
         fprintf(stderr, "rorpc: no plain screen: %s\n", SDL_GetError());
         return false;
     }
-#ifdef __vita__
-    // 256 KB is what this kind of memory comes in.
-    const SceSize size = (4 * WIDTH * HEIGHT + 0x3FFFF) & ~0x3FFFFu;
-    const SceUID block = sceKernelAllocMemBlock("plain screen", SCE_KERNEL_MEMBLOCK_TYPE_USER_CDRAM_RW, size, nullptr);
-    if (block < 0 || sceKernelGetMemBlockBase(block, &g_shown) < 0) {
-        fprintf(stderr, "rorpc: no memory for the plain screen: %08X\n", (unsigned)block);
-        g_shown = nullptr;
-    }
-#endif
     return true;
 }
 
@@ -112,17 +101,7 @@ bool make_board()
 void show_board()
 {
 #ifdef __vita__
-    if (!g_shown)
-        return;
-    memcpy(g_shown, g_board->pixels, 4 * WIDTH * HEIGHT);
-    SceDisplayFrameBuf frame = {};
-    frame.size = sizeof frame;
-    frame.base = g_shown;
-    frame.pitch = WIDTH;
-    frame.pixelformat = SCE_DISPLAY_PIXELFORMAT_A8B8G8R8;
-    frame.width = WIDTH;
-    frame.height = HEIGHT;
-    sceDisplaySetFrameBuf(&frame, SCE_DISPLAY_SETBUF_NEXTFRAME);
+    screen_show(g_board->pixels);
 #else
     if (g_opt.headless)
         return;
@@ -324,6 +303,36 @@ std::vector<std::string> images()
 }
 
 }  // namespace
+
+#ifdef __vita__
+// The display's memory is asked for once, before SDL's renderer takes what there is.
+bool screen_show(const void *pixels)
+{
+    static void *shown;
+    static bool asked;
+    if (!asked) {
+        asked = true;
+        // 256 KB is what this kind of memory comes in.
+        const SceSize size = (4 * WIDTH * HEIGHT + 0x3FFFF) & ~0x3FFFFu;
+        const SceUID block = sceKernelAllocMemBlock("plain screen", SCE_KERNEL_MEMBLOCK_TYPE_USER_CDRAM_RW, size, nullptr);
+        if (block < 0 || sceKernelGetMemBlockBase(block, &shown) < 0) {
+            fprintf(stderr, "rorpc: no memory for the plain screen: %08X\n", (unsigned)block);
+            shown = nullptr;
+        }
+    }
+    if (!shown)
+        return false;
+    memcpy(shown, pixels, 4 * WIDTH * HEIGHT);
+    SceDisplayFrameBuf frame = {};
+    frame.size = sizeof frame;
+    frame.base = shown;
+    frame.pitch = WIDTH;
+    frame.pixelformat = SCE_DISPLAY_PIXELFORMAT_A8B8G8R8;
+    frame.width = WIDTH;
+    frame.height = HEIGHT;
+    return sceDisplaySetFrameBuf(&frame, SCE_DISPLAY_SETBUF_NEXTFRAME) >= 0;
+}
+#endif
 
 bool start_folder(const std::string &dir, std::string &err)
 {
