@@ -173,7 +173,5 @@ jobs:
         run: cmake -S port -B build/port-vita -G Ninja -DCMAKE_TOOLCHAIN_FILE=$PWD/port/cmake/vita.cmake
       - name: Build rorpc.vpk
         run: cmake --build build/port-vita
-      - uses: actions/upload-artifact@v4
-        with:
-          name: port-vita
-          path: build/port-vita/rorpc.vpk
+      - name: The package's size (it is not published)
+        run: ls -l build/port-vita/rorpc.vpk
