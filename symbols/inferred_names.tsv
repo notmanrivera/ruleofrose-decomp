@@ -263,6 +263,14 @@ address	name	confidence	their_description
 0x0011d178	pcUseBullet	high	Takes one off [task 37]
 0x0011d1cc	pcGetAttackSound	high	Sound of a blow by weapon, height and combo, when it hits or not [task 37]
 0x0011d3d0	pcPickAttackHeight	high	Height of the attack by the kind of enemy and the distance; -1 when out of reach [task 37]
+0x0011d720	pcGetMotionSpeed	high	Speed by the state of its health [task 37]
+0x0011d7c0	pcPlayMotion	high	Motion by name, that of the other clothes first (jnfc) [task 37]
+0x0011d990	pcLoadMotionFile	high	Motions of a file in a pack to a place of the actor [task 37]
+0x0011dc64	pcLoadWeaponMotions	high	Motions of the weapon from pc/MOTIONPK.RPK [task 37]
+0x0011dd40	pcUpdateWeapon	high	Kind of weapon in the hand, and its motions when they are not there [task 37]
+0x0011ddf4	pcForceMotionNo	medium	Motion by number that goes over the others until it ends [task 37]
+0x0011de78	pcForceMotion	high	The same by name [task 37]
+0x0011df14	pcIsForcedMotionOver	high	Has that motion ended [task 37]
 0x0011ea04	probeForwardCylinder	medium	Prepare forward-position vertical cylinder (radius 25, Y-95)
 0x0011ee00	resolveMotionMove	medium	Resolve clip-derived motion against world queries (+0x210=45, +0x214=20)
 0x0011f9f8	pcQuickTurn	medium	A flick of the stick (change above a limit) starts a turn toward it, seen from the camera [task 34]

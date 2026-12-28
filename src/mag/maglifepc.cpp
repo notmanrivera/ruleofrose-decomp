@@ -98,7 +98,7 @@ int pcListItemsAhead(MagLifePC *self, MagPCItemData *theData, int theNum, float 
 int pcGetWeaponKind(MagLifePC *self, int theA);
 int pcGetWeaponChrNo(MagLifePC *self);
 int pcHasBullets(MagLifePC *self);
-void func_0011DD40(MagLifePC *self);
+void pcUpdateWeapon(MagLifePC *self);
 int func_0011E0AC(MagLifePC *self);
 float func_0011EA04(MagLifePC *self, DogVector *thePos, DogVector *theDelta, DogVector *theOut, float theA, float theB);
 void pcMoveByMotion(MagLifePC *self);
@@ -649,7 +649,7 @@ extern "C" void MagLifePC__vfunc_16(MagLifePC *self, BedPad *thePad)
     pcUpdateInput(self, thePad);
     if (self->m_prev_aim_input != self->m_attack_stat) {
         self->m_unkF4 = -1;
-        func_0011DD40(self);
+        pcUpdateWeapon(self);
         if (self->m_prev_aim_input == 0) {
             pcSetMode(self, 0xB, 0, 0);
             self->m_data = 0;
@@ -805,7 +805,7 @@ extern "C" int message__9MagLifePCiiPv(MagLifePC *self, int theMsg, int theArg, 
     case 23:
         self->m_forced_weapon = theArg >> 16;
         self->m_unk1B0 = (short)theArg;
-        func_0011DD40(self);
+        pcUpdateWeapon(self);
         break;
     case 24:
         self->m_forced_health_stat = theArg;

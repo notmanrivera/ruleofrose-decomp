@@ -22,7 +22,7 @@ extern "C" int pcGetBullets(MagLifePC *);
 extern "C" int func_0011D1B0(MagLifePC *, int);
 extern "C" int pcGetAttackSound(MagLifePC *, int, int, int);   // mag/maglifepc2.cpp
 extern "C" int pcPickAttackHeight(MagLifePC *, int, float);
-extern "C" int func_0011D7C0(MagLifePC *, const char *, int, const char *, int, float);
+extern "C" int pcPlayMotion(MagLifePC *, const char *, int, const char *, int, float);
 extern "C" void func_0011DFD0(MagLifePC *);   // mag/maglifepcmove.cpp
 extern "C" float pcGetEyePos(MagLifePC *arg0, DogVector *arg1);
 extern "C" const char *pcGetAttackMotion(MagLifePC *arg0, unsigned int theWeapon, unsigned int theHeight, unsigned int theCombo);
@@ -415,7 +415,7 @@ extern "C" void pcPlayAttack(MagLifePC *arg0, unsigned int arg1, unsigned int ar
     arg0->m_atk_weapon = arg1;
     arg0->m_atk_height = arg2;
     arg0->m_atk_combo = theCombo;
-    func_0011D7C0(arg0, pcGetAttackMotion(arg0, arg1, arg2, theCombo), 0, 0, -1, 0.01666669361293316f);
+    pcPlayMotion(arg0, pcGetAttackMotion(arg0, arg1, arg2, theCombo), 0, 0, -1, 0.01666669361293316f);
     func_0011DFD0(arg0);
     utlPlaySound(pcGetAttackSound(arg0, arg2, theCombo, 0), 0, 0);
 }

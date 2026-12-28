@@ -34,7 +34,7 @@ extern "C" int pcTakeItem(MagLifePC *, int);
 extern "C" int func_0013F210(MagScene *, int, const int *, int);
 extern "C" int utlRandRange(int theMin, int theMax);
 extern "C" int func_001034B8();
-extern "C" float func_0011D720(MagLifePC *);
+extern "C" float pcGetMotionSpeed(MagLifePC *);
 void vecTurnY(float *, float);
 extern "C" int pcIsBlending(MagLifePC *);
 extern const int D_002EAD68[];
@@ -72,7 +72,7 @@ extern "C" void pcModeMoveByMotion(MagLifePCMode *arg0, MagLifePC *arg1)
         float t = actor->getMotionFrame();
         if (t >= 0.0f) {
             DogVector abs;
-            float dt = func_0011D720(arg1);
+            float dt = pcGetMotionSpeed(arg1);
             actor->getAuxMove(t * 2.0f, (t + dt) * 2.0f, move, &turn, &abs);
             rot = abs.m_y;
         }

@@ -74,7 +74,7 @@ extern "C" void windowFadeIn(MagLifeWindow *w, int a, int b, int c);
 extern "C" void windowFadeOut(MagLifeWindow *w, int a, int b, int c);
 extern "C" void setActor__9MagLifePCP8DogActorii(MagLifePC *, DogActor *, int, int);
 extern "C" void setActor__10MagLifeBwnP8DogActorii(MagLifeBwn *theBwn, DogActor *theActor, int theNo, int theType);
-extern "C" void func_0011DD40(MagLifePC *);
+extern "C" void pcUpdateWeapon(MagLifePC *);
 extern "C" void scenePlayFootstep(MagScene *self, int theNo);
 extern "C" void transform__11DogEntityEx(void *theCamera);
 extern const char D_002ED570[];
@@ -306,7 +306,7 @@ void MagScene::setPcActor(int theNo, int theType)
     if (theNo >= 0) {
         setActor__9MagLifePCP8DogActorii(&m_pc, &m_actor[theNo], theNo, theType);
         m_unk29120[theNo] |= 0x60;
-        func_0011DD40(&m_pc);
+        pcUpdateWeapon(&m_pc);
         sub->m_mode = 1;
         sub->m_step = -1;
     } else {
@@ -847,7 +847,7 @@ void MagScene::update(BedPad *thePad0, BedPad *thePad1)
                 done = 1;
             }
             if (m_pc_actor_no >= 0) {
-                func_0011DD40(&m_pc);
+                pcUpdateWeapon(&m_pc);
             }
         }
         if (!done) {

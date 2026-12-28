@@ -18,8 +18,8 @@ extern "C" int pcGetWeaponKind(MagLifePC *, int);
 extern "C" void func_0011DF7C(MagLifePC *);
 extern "C" void ror_assert(const char *, int, const char *);
 extern "C" int func_0011D790(MagLifePC *, int, int, int, int, float);
-extern "C" int func_0011D7C0(MagLifePC *, const char *, int, const char *, int, float);
-extern "C" void func_0011DC64(MagLifePC *, int, int);
+extern "C" int pcPlayMotion(MagLifePC *, const char *, int, const char *, int, float);
+extern "C" void pcLoadWeaponMotions(MagLifePC *, int, int);
 
 extern PcWeaponInfo D_00298178[];
 
@@ -75,7 +75,7 @@ static int s_weaponPack[4] = { 0, 3, 2, 1 };
 extern const float g_healthSpeed[5];
 const float g_healthSpeed[5] = { 1.0f, 1.0f, 1.0f, 0.0f, 0.0f };
 
-extern "C" float func_0011D720(MagLifePC *arg0)
+extern "C" float pcGetMotionSpeed(MagLifePC *arg0)
 {
     float temp_f20;
 
@@ -92,7 +92,7 @@ extern "C" int func_0011D790(MagLifePC *arg0, int arg1, int arg2, int arg3, int 
     return -1;
 }
 
-extern "C" int func_0011D7C0(MagLifePC *arg0, const char *theMotion, int arg2, const char *arg3, int arg4, float fparg0)
+extern "C" int pcPlayMotion(MagLifePC *arg0, const char *theMotion, int arg2, const char *arg3, int arg4, float fparg0)
 {
     if (theMotion == 0) {
         ror_assert(__FILE__, 0xC5, "theMotion");
@@ -139,7 +139,7 @@ end:
     return var_v0;
 }
 
-extern "C" int func_0011D990(MagLifePC *arg0, int arg1, const char *theFileName, int theIndex)
+extern "C" int pcLoadMotionFile(MagLifePC *arg0, int arg1, const char *theFileName, int theIndex)
 {
     char work[0x800 + 0x40];
     if (!theFileName) {
@@ -188,7 +188,7 @@ extern "C" int func_0011D990(MagLifePC *arg0, int arg1, const char *theFileName,
     return 1;
 }
 
-extern "C" void func_0011DC64(MagLifePC *arg0, int arg1, int arg2)
+extern "C" void pcLoadWeaponMotions(MagLifePC *arg0, int arg1, int arg2)
 {
     int temp_s3 = 3;
     if (arg2 >= 0) {
@@ -222,13 +222,13 @@ extern "C" void func_0011DC64(MagLifePC *arg0, int arg1, int arg2)
     arg0->m_actor->loadMotionPack("data/ch/pc/pc/MOTIONPK.RPK", var_s2, temp_s3);
 }
 
-extern "C" void func_0011DD40(MagLifePC *arg0)
+extern "C" void pcUpdateWeapon(MagLifePC *arg0)
 {
     if (arg0->m_actor != 0) {
         int wep = pcGetWeaponKind(arg0, pcGetWeaponUid(arg0));
         arg0->m_weapon = wep;
         if (arg0->m_actor->getMotionNoByName(D_00298178[wep].m_motion) < 0) {
-            func_0011DC64(arg0, s_weaponPack[arg0->m_weapon], -1);
+            pcLoadWeaponMotions(arg0, s_weaponPack[arg0->m_weapon], -1);
             func_0011DF7C(arg0);
             if (arg0->m_actor->m_motion_now.getMainMotionNo() <= 0) {
                 pcInitMode(arg0, 1);
@@ -237,7 +237,7 @@ extern "C" void func_0011DD40(MagLifePC *arg0)
     }
 }
 
-extern "C" int func_0011DDF4(MagLifePC *arg0, int theNo, float fparg0)
+extern "C" int pcForceMotionNo(MagLifePC *arg0, int theNo, float fparg0)
 {
     if (theNo < 0) {
         ror_assert(__FILE__, 0x1E3, "theNo >= 0");
@@ -249,7 +249,7 @@ extern "C" int func_0011DDF4(MagLifePC *arg0, int theNo, float fparg0)
     return -1;
 }
 
-extern "C" int func_0011DE78(MagLifePC *arg0, const char *theMotion, float fparg0)
+extern "C" int pcForceMotion(MagLifePC *arg0, const char *theMotion, float fparg0)
 {
     int temp_s2;
 
@@ -258,13 +258,13 @@ extern "C" int func_0011DE78(MagLifePC *arg0, const char *theMotion, float fparg
     }
     temp_s2 = arg0->m_actor->getMotionNoByFullName(theMotion);
     if (arg0->m_unkF4 < 0) {
-        func_0011D7C0(arg0, theMotion, 0, 0, -1, fparg0);
+        pcPlayMotion(arg0, theMotion, 0, 0, -1, fparg0);
         arg0->m_unkF4 = temp_s2;
     }
     return -1;
 }
 
-extern "C" int func_0011DF14(MagLifePC *arg0)
+extern "C" int pcIsForcedMotionOver(MagLifePC *arg0)
 {
     if (arg0->m_unkF4 < 0) {
         return 1;

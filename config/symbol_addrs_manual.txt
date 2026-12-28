@@ -4749,3 +4749,12 @@ pcTickStamina = 0x0011BDC0; // type:func
 pcIsBlending = 0x0011BE30; // type:func
 pcSetMode = 0x0011C1E8; // type:func
 pcInitMode = 0x0011C2AC; // type:func
+// Names of ours, task 37 (evidence: symbols/inferred_names.tsv): MagLifePC: motions.
+pcGetMotionSpeed = 0x0011D720; // type:func
+pcPlayMotion = 0x0011D7C0; // type:func
+pcLoadMotionFile = 0x0011D990; // type:func
+pcLoadWeaponMotions = 0x0011DC64; // type:func
+pcUpdateWeapon = 0x0011DD40; // type:func
+pcForceMotionNo = 0x0011DDF4; // type:func
+pcForceMotion = 0x0011DE78; // type:func
+pcIsForcedMotionOver = 0x0011DF14; // type:func

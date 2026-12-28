@@ -21,7 +21,7 @@ extern int D_00297340;
 extern int D_00297344;
 extern DogVector D_00297350[3];
 extern const char D_002EA9E8[];
-extern "C" float func_0011D720(MagLifePC *);
+extern "C" float pcGetMotionSpeed(MagLifePC *);
 extern const char D_002EA9F8[];
 extern const char D_002EAA18[];
 extern const char D_002EAA38[];
@@ -57,7 +57,7 @@ extern const char D_002EAB88[];
 extern const char D_002EABC0[];
 extern const char *D_002973D0[];
 void vecTurnY(float *, float);
-extern "C" int func_0011D7C0(MagLifePC *, const char *, int, const char *, int, float);
+extern "C" int pcPlayMotion(MagLifePC *, const char *, int, const char *, int, float);
 extern "C" void func_0011EE00(MagLifePC *, DogVector *, float, float);
 void vecTurnY(float *, float);
 extern const char D_002EA9C0[];
@@ -510,7 +510,7 @@ extern "C" int func_0011F0B4(MagLifePC *self, BedPad *pad)
     }
 
     float turnStick = 0.0f;
-    float dt = func_0011D720(self) * magnitude;
+    float dt = pcGetMotionSpeed(self) * magnitude;
     float x = stickX;
     float absX = x;
     if (absX < 0.0f) {
@@ -562,9 +562,9 @@ extern "C" int func_0011F0B4(MagLifePC *self, BedPad *pad)
     }
 
     if (startMotion != 0) {
-        func_0011D7C0(self, startMotion, 6, motion, -1, dt * 0.01666669361293316f);
+        pcPlayMotion(self, startMotion, 6, motion, -1, dt * 0.01666669361293316f);
     } else {
-        func_0011D7C0(self, motion, 5, 0, -1, dt * 0.01666669361293316f);
+        pcPlayMotion(self, motion, 5, 0, -1, dt * 0.01666669361293316f);
     }
 
     DogActor *actor = self->m_actor;
@@ -660,12 +660,12 @@ extern "C" void func_0011F4A8(MagLifePC *pc, const char *theTurnMotion, const ch
         int result;
         if (motion != 0) {
             if (usePlyY) {
-                result = func_0011D7C0(self, motion, 2, theMotion, -1, theDt * 0.01666669361293316f);
+                result = pcPlayMotion(self, motion, 2, theMotion, -1, theDt * 0.01666669361293316f);
             } else {
-                result = func_0011D7C0(self, motion, 6, theMotion, -1, theDt * 0.01666669361293316f);
+                result = pcPlayMotion(self, motion, 6, theMotion, -1, theDt * 0.01666669361293316f);
             }
         } else {
-            result = func_0011D7C0(self, theMotion, 5, 0, -1, theDt * 0.01666669361293316f);
+            result = pcPlayMotion(self, theMotion, 5, 0, -1, theDt * 0.01666669361293316f);
         }
         if (result >= 0) {
             func_0011DF7C(self);
@@ -699,7 +699,7 @@ extern "C" void func_0011F884(MagLifePC *arg0, const char *theMotion, float theR
     if (!((theRotY >= -DOG_PI) && (theRotY < DOG_PI))) {
         ror_assert(D_002EA9C0, 0x48C, "(theRotY >= -DOG_PI) && (theRotY < DOG_PI)");
     }
-    if (func_0011D7C0(arg0, theMotion, 0x45, 0, 5, theDt * 0.01666669361293316f) >= 0) {
+    if (pcPlayMotion(arg0, theMotion, 0x45, 0, 5, theDt * 0.01666669361293316f) >= 0) {
         func_0011DF7C(arg0);
     }
     DogVector move;
@@ -753,7 +753,7 @@ extern "C" int pcQuickTurn(MagLifePC *self, BedPad *pad)
         }
     }
 
-    float dt = func_0011D720(self);
+    float dt = pcGetMotionSpeed(self);
     if (self->m_unkE0 == 0) {
         ror_assert(D_002EA9C0, 0x525, D_002EA9F8);
     }
@@ -887,7 +887,7 @@ extern "C" int func_0011FF10(MagLifePC *self, const BedPad *pad)
         }
     }
 
-    float dt = func_0011D720(self);
+    float dt = pcGetMotionSpeed(self);
     int moveState = self->m_unkE0;
     register int result PS2_REG("$2") = 0;
     if (moveState != 0) {
@@ -964,7 +964,7 @@ extern "C" int func_001203A0(MagLifePC *self, BedPad *pad)
     if (!(ay >= 0 && ay < 8 * 2)) {
         ror_assert(D_002EA9C0, 0x761, D_002EABC0);
     }
-    func_0011D7C0(self, D_002973D0[(py - (ay + 1) / 2) & 3], 5, 0, -1, 0.01666669361293316f);
+    pcPlayMotion(self, D_002973D0[(py - (ay + 1) / 2) & 3], 5, 0, -1, 0.01666669361293316f);
     return 1;
 }
 
