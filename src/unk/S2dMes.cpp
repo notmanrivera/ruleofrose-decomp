@@ -26,12 +26,12 @@
 #define SHOWN(text) text
 #endif
 extern "C" {
-int func_0018BCC0(MnuRpk *, int);
+int mnuRpkInit(MnuRpk *, int);
 int mnuRpkDraw(MnuRpk *);
-int func_0018C068(MnuRpk *);
-int func_0018C130(MnuRpk *);
-void func_0018C190(MnuRpk *, MnuRpkInitEnt *);
-void func_0018D7EC(MnuRpk *, int, int, int, int *, int *);
+int mnuRpkStep(MnuRpk *);
+int mnuRpkTerm(MnuRpk *);
+void mnuRpkInitSprites(MnuRpk *, MnuRpkInitEnt *);
+void sprSetColorFade(MnuRpk *, int, int, int, int *, int *);
 int func_001916C4(S2dMes *);
 int func_001916F8(S2dMes *);
 int func_00191718(S2dMes *);
@@ -446,7 +446,7 @@ S2dMes::~S2dMes()
 
 extern "C" int func_00191588(S2dMes *arg0, DogTexInfo *arg1)
 {
-    func_0018BCC0(&arg0->m_rpk, 0x10);
+    mnuRpkInit(&arg0->m_rpk, 0x10);
     ((SprTexture *)&arg0->m_rpk.m_loader)->m_texInfo = arg1;
     arg0->m_rpk.m_unk00 = 1;
     func_001916C4(arg0);
@@ -458,7 +458,7 @@ extern "C" int func_00191588(S2dMes *arg0, DogTexInfo *arg1)
 extern "C" void func_001915F8(S2dMes *arg0)
 {
     if (arg0->m_open != 0) {
-        func_0018C130(&arg0->m_rpk);
+        mnuRpkTerm(&arg0->m_rpk);
         func_001916F8(arg0);
         arg0->m_open = 0;
     }
@@ -591,14 +591,14 @@ extern "C" void func_00191844(S2dMes *arg0)
     rpk = &arg0->m_rpk;
     arg0->m_system = MagSystem::m_current_system;
     rpk->m_tbl = D_0029A388;
-    func_0018C190(rpk, D_0029B7F8);
+    mnuRpkInitSprites(rpk, D_0029B7F8);
     rpk->m_active = 1;
     arg0->m_unk94C = 0x1E;
 }
 
 extern "C" int func_001918A8(S2dMes *arg0)
 {
-    func_0018C068(&arg0->m_rpk);
+    mnuRpkStep(&arg0->m_rpk);
     return 0;
 }
 
@@ -655,7 +655,7 @@ extern "C" int func_00191938(S2dMes *arg0)
         MnuRpk *rpk = &mes->m_rpk;
         rpk->m_sprTbl[2].m_basePos[0] = 0x9C0;
         rpk->m_sprTbl[2].m_basePos[1] = 0x17C0;
-        func_0018F338(rpk, 2, mes->m_unk94C, D_002999B0, D_00299990);
+        sprFadeInIfHidden(rpk, 2, mes->m_unk94C, D_002999B0, D_00299990);
         break;
     }
     case 6:
@@ -665,7 +665,7 @@ extern "C" int func_00191938(S2dMes *arg0)
         break;
     case 15:
         mes->m_unk940 = 0;
-        func_0018F520(&mes->m_rpk, 2, mes->m_unk94C, D_002999B0, D_00299990);
+        sprFadeOutIfShown(&mes->m_rpk, 2, mes->m_unk94C, D_002999B0, D_00299990);
         sceneFadeOutWindow(&mes->m_system->m_scene, mes->m_unk948, mes->m_unk94C, 0, 0x80);
         mes->m_unk40 = 0xE;
         break;
@@ -773,7 +773,7 @@ extern "C" int func_00191DC8(S2dMes *arg0, int arg1, int arg2)
         return 0;
     }
     int id = D_0029BB70[arg1];
-    func_0018C4D8(&arg0->m_rpk, id, arg2);
+    sprSetTrackNo(&arg0->m_rpk, id, arg2);
     return 1;
 }
 
@@ -783,7 +783,7 @@ extern "C" int func_00191E04(S2dMes *arg0, int arg1, int arg2)
 
     var_v0 = 0;
     if (arg1 < 0xE) {
-        func_0018D7EC(&arg0->m_rpk, D_0029BB70[arg1], 1, arg2, D_002999B0, D_00299990);
+        sprSetColorFade(&arg0->m_rpk, D_0029BB70[arg1], 1, arg2, D_002999B0, D_00299990);
         var_v0 = 1;
     }
     return var_v0;
@@ -802,7 +802,7 @@ extern "C" int func_00191E58(S2dMes *arg0, int arg1, int arg2)
     entry = D_0029BB70[arg1];
     idx = entry;
     if (sub->m_sprTbl[idx].m_vis10 != 0) {
-        func_0018F520(sub, entry, arg2, D_002999B0, D_00299990);
+        sprFadeOutIfShown(sub, entry, arg2, D_002999B0, D_00299990);
     }
     return 1;
 }

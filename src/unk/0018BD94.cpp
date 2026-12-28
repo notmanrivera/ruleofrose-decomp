@@ -65,11 +65,11 @@ extern "C" int mnuRpkDraw(MnuRpk *arg0)
         }
     }
     func_0018EFF0(arg0, 0);
-    func_0018BEF8(arg0);
+    mnuRpkDrawLastPicture(arg0);
     return 0;
 }
 
-extern "C" void func_0018BEF8(MnuRpk *arg0)
+extern "C" void mnuRpkDrawLastPicture(MnuRpk *arg0)
 {
     int temp_s0;
     unsigned long long temp_s3;
@@ -95,7 +95,7 @@ extern "C" void func_0018BEF8(MnuRpk *arg0)
     }
 }
 
-extern "C" int func_0018C068(MnuRpk *arg0)
+extern "C" int mnuRpkStep(MnuRpk *arg0)
 {
     int i;
 
@@ -105,19 +105,19 @@ extern "C" int func_0018C068(MnuRpk *arg0)
     for (i = 0; i < arg0->m_sprCount; i++) {
         MnuSprElem *p = arg0->m_sprTbl + i;
         if (p->m_layer == 0) {
-            func_0018DF20(arg0, p);
+            sprStepTexFrame(arg0, p);
         }
     }
     for (i = 0; i < arg0->m_sprCount; i++) {
         MnuSprElem *p = arg0->m_sprTbl + i;
         if (p->m_layer > 0) {
-            func_0018DF20(arg0, p);
+            sprStepTexFrame(arg0, p);
         }
     }
     return 0;
 }
 
-extern "C" int func_0018C130(MnuRpk *arg0)
+extern "C" int mnuRpkTerm(MnuRpk *arg0)
 {
     if (arg0->m_sprTbl == 0) return -1;
     func_0018F824(&arg0->m_loader);
@@ -130,7 +130,7 @@ extern "C" int func_0018C130(MnuRpk *arg0)
     return 0;
 }
 
-extern "C" void func_0018C190(MnuRpk *arg0, MnuRpkInitEnt *arg1)
+extern "C" void mnuRpkInitSprites(MnuRpk *arg0, MnuRpkInitEnt *arg1)
 {
     MnuRpkInitEnt *var_s0;
     int temp_a1;
@@ -140,7 +140,7 @@ extern "C" void func_0018C190(MnuRpk *arg0, MnuRpkInitEnt *arg1)
     if (arg1->m_id != -1) {
         var_s0 = arg1;
         do {
-            func_0018C448(arg0, var_s0->m_id, var_s0->m_tracks);
+            sprSetTracks(arg0, var_s0->m_id, var_s0->m_tracks);
             arg0->m_sprTbl[var_s0->m_id].m_vis0C = var_s0->m_vis0C;
             arg0->m_sprTbl[var_s0->m_id].m_vis10 = var_s0->m_vis10;
             arg0->m_sprTbl[var_s0->m_id].m_iconId = var_s0->m_iconId;
@@ -155,12 +155,12 @@ extern "C" void func_0018C190(MnuRpk *arg0, MnuRpkInitEnt *arg1)
             temp_a1 = var_s0->m_id;
             temp_a2 = var_s0->m_frame;
             var_s0++;
-            func_0018C4D8(arg0, temp_a1, temp_a2);
+            sprSetTrackNo(arg0, temp_a1, temp_a2);
         } while (var_s0->m_id != -1);
     }
 }
 
-extern "C" int func_0018C2E4(MnuRpk *arg0, const char *arg1, int arg2)
+extern "C" int mnuRpkOpenFont(MnuRpk *arg0, const char *arg1, int arg2)
 {
     int font = arg2;
     FntDataHdr **p;
@@ -186,7 +186,7 @@ extern "C" int func_0018C2E4(MnuRpk *arg0, const char *arg1, int arg2)
     return 0;
 }
 
-extern "C" int func_0018C448(MnuRpk *arg0, int arg1, MnuSpriteTrack *arg2)
+extern "C" int sprSetTracks(MnuRpk *arg0, int arg1, MnuSpriteTrack *arg2)
 {
     MnuSprElem *p;
 
@@ -202,11 +202,11 @@ extern "C" int func_0018C448(MnuRpk *arg0, int arg1, MnuSpriteTrack *arg2)
     p->m_key = 0;
     p->m_frame = arg2->m_keys->m_id;
     p->m_attr = arg2->m_keys->m_flags & 0xFF0000;
-    p->m_num = func_0018C910(arg0, arg2);
+    p->m_num = sprCountTracks(arg0, arg2);
     return 0;
 }
 
-extern "C" int func_0018C4D8(MnuRpk *arg0, int arg1, int arg2)
+extern "C" int sprSetTrackNo(MnuRpk *arg0, int arg1, int arg2)
 {
     MnuSprElem *p = arg0->m_sprTbl;
     MnuSpriteTrack *temp_a0;
@@ -223,7 +223,7 @@ extern "C" int func_0018C4D8(MnuRpk *arg0, int arg1, int arg2)
     return 0;
 }
 
-extern "C" int func_0018C54C(MnuRpk *arg0, MnuSprElem *arg1, int arg2)
+extern "C" int sprSetTrackNoOf(MnuRpk *arg0, MnuSprElem *arg1, int arg2)
 {
     MnuSpriteTrack *temp_a0;
 
@@ -238,7 +238,7 @@ extern "C" int func_0018C54C(MnuRpk *arg0, MnuSprElem *arg1, int arg2)
     return 0;
 }
 
-extern "C" int func_0018C5A8(MnuRpk *arg0, int arg1, int arg2)
+extern "C" int sprSetKey(MnuRpk *arg0, int arg1, int arg2)
 {
     MnuSprElem *p = &arg0->m_sprTbl[arg1];
     MnuSpriteTrack *q = &p->m_sprites[p->m_no];
@@ -257,7 +257,7 @@ extern "C" int func_0018C5A8(MnuRpk *arg0, int arg1, int arg2)
     return 0;
 }
 
-extern "C" int func_0018C630(MnuRpk *arg0, int arg1, MnuMotionTrack *arg2)
+extern "C" int sprSetMotionTracks(MnuRpk *arg0, int arg1, MnuMotionTrack *arg2)
 {
     MnuSprElem *p;
 
@@ -272,12 +272,12 @@ extern "C" int func_0018C630(MnuRpk *arg0, int arg1, MnuMotionTrack *arg2)
     p->m_motion = 0;
     p->m_step = 0;
     p->m_frames = arg2->m_keys->m_frames;
-    p->m_max_motion = func_0018C9D8(arg0, arg2);
-    func_0018D08C(arg0, p);
+    p->m_max_motion = sprCountMotionTracks(arg0, arg2);
+    sprStartMotionKey(arg0, p);
     return 0;
 }
 
-extern "C" int func_0018C6C4(MnuRpk *arg0, int arg1, int arg2)
+extern "C" int sprSetMotionNo(MnuRpk *arg0, int arg1, int arg2)
 {
     MnuSprElem *p = arg0->m_sprTbl;
     MnuMotionTrack *q;
@@ -291,11 +291,11 @@ extern "C" int func_0018C6C4(MnuRpk *arg0, int arg1, int arg2)
     q = p->m_motionTracks;
     q += arg2;
     p->m_frames = q->m_keys->m_frames;
-    func_0018D08C(arg0, p);
+    sprStartMotionKey(arg0, p);
     return 0;
 }
 
-extern "C" int func_0018C738(MnuRpk *arg0, MnuSprElem *arg1, int arg2)
+extern "C" int sprSetMotionNoOf(MnuRpk *arg0, MnuSprElem *arg1, int arg2)
 {
     MnuMotionTrack *p;
 
@@ -307,11 +307,11 @@ extern "C" int func_0018C738(MnuRpk *arg0, MnuSprElem *arg1, int arg2)
     p = arg1->m_motionTracks;
     p += arg2;
     arg1->m_frames = p->m_keys->m_frames;
-    func_0018D08C(arg0, arg1);
+    sprStartMotionKey(arg0, arg1);
     return 0;
 }
 
-extern "C" int func_0018C794(MnuRpk *arg0, int arg1, int arg2)
+extern "C" int sprSetMotionKey(MnuRpk *arg0, int arg1, int arg2)
 {
     MnuSprElem *p = &arg0->m_sprTbl[arg1];
     MnuMotionTrack *q = &p->m_motionTracks[p->m_motion];
@@ -322,11 +322,11 @@ extern "C" int func_0018C794(MnuRpk *arg0, int arg1, int arg2)
     MnuMotionKey *frame = q->m_keys;
     frame += step;
     p->m_frames = frame->m_frames;
-    func_0018D08C(arg0, p);
+    sprStartMotionKey(arg0, p);
     return 0;
 }
 
-extern "C" void func_0018C814(MnuRpk *arg0, MnuSprElem *arg1)
+extern "C" void sprClear(MnuRpk *arg0, MnuSprElem *arg1)
 {
     arg1->m_layer = -1;
     arg1->m_flags = 1;
@@ -388,7 +388,7 @@ extern "C" void func_0018C814(MnuRpk *arg0, MnuSprElem *arg1)
     arg1->m_color = 0;
 }
 
-extern "C" int func_0018C910(MnuRpk *arg0, MnuSpriteTrack *arg1)
+extern "C" int sprCountTracks(MnuRpk *arg0, MnuSpriteTrack *arg1)
 {
     int n = 0;
 
@@ -399,7 +399,7 @@ extern "C" int func_0018C910(MnuRpk *arg0, MnuSpriteTrack *arg1)
         MnuSpriteTrack *p = arg1;
         do {
             if (p->m_count < 0) {
-                p->m_count = func_0018C990(arg0, p->m_keys);
+                p->m_count = sprCountKeys(arg0, p->m_keys);
             }
             p++;
             n += 1;
@@ -408,7 +408,7 @@ extern "C" int func_0018C910(MnuRpk *arg0, MnuSpriteTrack *arg1)
     return n;
 }
 
-extern "C" int func_0018C990(MnuRpk *arg0, MnuSpriteKey *arg1)
+extern "C" int sprCountKeys(MnuRpk *arg0, MnuSpriteKey *arg1)
 {
     int n = 0;
 
@@ -424,7 +424,7 @@ extern "C" int func_0018C990(MnuRpk *arg0, MnuSpriteKey *arg1)
     return n;
 }
 
-extern "C" int func_0018C9D8(MnuRpk *arg0, MnuMotionTrack *arg1)
+extern "C" int sprCountMotionTracks(MnuRpk *arg0, MnuMotionTrack *arg1)
 {
     int n = 0;
 
@@ -435,7 +435,7 @@ extern "C" int func_0018C9D8(MnuRpk *arg0, MnuMotionTrack *arg1)
         MnuMotionTrack *p = arg1;
         do {
             if (p->m_count < 0) {
-                p->m_count = func_0018CA58(arg0, p->m_keys);
+                p->m_count = sprCountMotionKeys(arg0, p->m_keys);
             }
             p++;
             n += 1;
@@ -444,7 +444,7 @@ extern "C" int func_0018C9D8(MnuRpk *arg0, MnuMotionTrack *arg1)
     return n;
 }
 
-extern "C" int func_0018CA58(MnuRpk *arg0, MnuMotionKey *arg1)
+extern "C" int sprCountMotionKeys(MnuRpk *arg0, MnuMotionKey *arg1)
 {
     int n = 0;
 
@@ -468,7 +468,7 @@ extern "C" float sprAccelForWay(MnuRpk *arg0, int arg1, float arg2)
     return arg2 / t;
 }
 
-extern "C" void func_0018CAC8(MnuRpk *arg0, int arg1, int arg2, MnuFixedVec3 *arg3, MnuFixedVec3 *arg4)
+extern "C" void sprSetEase(MnuRpk *arg0, int arg1, int arg2, MnuFixedVec3 *arg3, MnuFixedVec3 *arg4)
 {
     float temp_f0;
     int temp_s2;
@@ -516,7 +516,7 @@ extern "C" void sprSetSlide(MnuRpk *arg0, int arg1, int arg2, MnuFixedVec3 *arg3
     temp_a0->m_to = *arg4;
 }
 
-extern "C" void func_0018CD88(MnuRpk *arg0, MnuSprElem *arg1, int arg2, float *arg3, float *arg4)
+extern "C" void sprSetEaseF(MnuRpk *arg0, MnuSprElem *arg1, int arg2, float *arg3, float *arg4)
 {
     int half;
 
@@ -561,7 +561,7 @@ extern "C" void sprSetSlideF(MnuRpk *arg0, MnuSprElem *arg1, int arg2, float *ar
     arg1->m_to.z = (int)arg4[2] * 16;
 }
 
-extern "C" void func_0018CFF0(MnuRpk *arg0, int arg1, int arg2, float *arg3, float *arg4)
+extern "C" void sprSetAccelMove(MnuRpk *arg0, int arg1, int arg2, float *arg3, float *arg4)
 {
     MnuSprElem *temp_v1;
 
@@ -580,7 +580,7 @@ extern "C" void func_0018CFF0(MnuRpk *arg0, int arg1, int arg2, float *arg3, flo
     temp_v1->m_velocity[2] = arg3[2];
 }
 
-extern "C" void func_0018D08C(MnuRpk *arg0, MnuSprElem *arg1)
+extern "C" void sprStartMotionKey(MnuRpk *arg0, MnuSprElem *arg1)
 {
     float vec[3];
     int temp_a7 = arg1->m_step;
@@ -588,7 +588,7 @@ extern "C" void func_0018D08C(MnuRpk *arg0, MnuSprElem *arg1)
     MnuMotionKey *temp_a3 = (MnuMotionKey *)(temp_a7 * sizeof(MnuMotionKey) + (unsigned int)temp_a6->m_keys);
     switch (temp_a3->m_kind) {
     case 0:
-        func_0018CD88(arg0, arg1, temp_a3->m_frames, temp_a3->m_from, temp_a3->m_to);
+        sprSetEaseF(arg0, arg1, temp_a3->m_frames, temp_a3->m_from, temp_a3->m_to);
         break;
     case 1:
         {
@@ -597,7 +597,7 @@ extern "C" void func_0018D08C(MnuRpk *arg0, MnuSprElem *arg1)
             float z = (float)(arg1->m_basePos[2] >> 4);
             vec[0] = x; vec[1] = y; vec[2] = z;
             MnuMotionKey *e = &temp_a6->m_keys[temp_a7];
-            func_0018CD88(arg0, arg1, e->m_frames, vec, e->m_to);
+            sprSetEaseF(arg0, arg1, e->m_frames, vec, e->m_to);
         }
         break;
     case 2:
@@ -698,7 +698,7 @@ extern "C" void sprStepMove(MnuRpk *arg0, MnuSprElem *arg1)
                         break;
                     case -2: {
                         int n = arg1->m_key + 1;
-                        func_0018C738(arg0, arg1, keys[n].m_frames);
+                        sprSetMotionNoOf(arg0, arg1, keys[n].m_frames);
                         arg1->m_step = 0;
                         MnuMotionTrack *first = &arg1->m_motionTracks[arg1->m_motion];
                         arg1->m_frames = first->m_keys[0].m_frames;
@@ -711,7 +711,7 @@ extern "C" void sprStepMove(MnuRpk *arg0, MnuSprElem *arg1)
             if (arg1->m_mode == 0) {
                 return;
             }
-            func_0018D08C(arg0, arg1);
+            sprStartMotionKey(arg0, arg1);
         }
         MnuMotionTrack *track = &arg1->m_motionTracks[arg1->m_motion];
         int kind = track->m_keys[arg1->m_step].m_kind;
@@ -796,7 +796,7 @@ extern "C" void sprStepAnim(MnuRpk *arg0, MnuSprElem *arg1)
             arg1->m_attr = track->m_keys[0].m_flags & 0xFF0000;
             break;
         case 0x04000000:
-            func_0018C54C(arg0, arg1, (&track->m_keys[next])->m_values[1]);
+            sprSetTrackNoOf(arg0, arg1, (&track->m_keys[next])->m_values[1]);
             arg1->m_key = 0;
             {
             MnuSpriteTrack *first = &arg1->m_sprites[arg1->m_no];
@@ -808,7 +808,7 @@ extern "C" void sprStepAnim(MnuRpk *arg0, MnuSprElem *arg1)
     }
 }
 
-extern "C" int func_0018D7C8(MnuRpk *arg0, int arg1)
+extern "C" int sprGetColorMode(MnuRpk *arg0, int arg1)
 {
     MnuSprElem *p = arg0->m_sprTbl;
 
@@ -816,7 +816,7 @@ extern "C" int func_0018D7C8(MnuRpk *arg0, int arg1)
     return p->m_type;
 }
 
-extern "C" void func_0018D7EC(MnuRpk *arg0, int arg1, int arg2, int arg3, int *arg4, int *arg5)
+extern "C" void sprSetColorFade(MnuRpk *arg0, int arg1, int arg2, int arg3, int *arg4, int *arg5)
 {
     MnuSprElem *p = &arg0->m_sprTbl[arg1];
     p->m_type = arg2;
@@ -957,7 +957,7 @@ extern "C" void sprStepColor(MnuRpk *arg0, MnuSprElem *arg1)
     if (arg1->m_rgba[3] >= 0x100) arg1->m_rgba[3] = 255;
 }
 
-extern "C" void func_0018DF20(MnuRpk *arg0, MnuSprElem *arg1)
+extern "C" void sprStepTexFrame(MnuRpk *arg0, MnuSprElem *arg1)
 {
     int temp_a1;
     int temp_v0;
@@ -990,7 +990,7 @@ extern "C" void func_0018DF20(MnuRpk *arg0, MnuSprElem *arg1)
     }
 }
 
-extern "C" int func_0018DFDC(MnuRpk *arg0, int arg1)
+extern "C" int sprGetPixels(MnuRpk *arg0, int arg1)
 {
     MnuSprElem *p = arg0->m_sprTbl;
     tag_I3dTexInfo_s *r;
@@ -1000,7 +1000,7 @@ extern "C" int func_0018DFDC(MnuRpk *arg0, int arg1)
     return (int)((I3dPicture *)r->pPicture)->m_pixels;
 }
 
-extern "C" int func_0018E028(MnuRpk *arg0, int arg1, int arg2, int arg3, int arg4)
+extern "C" int sprIsOnScreen(MnuRpk *arg0, int arg1, int arg2, int arg3, int arg4)
 {
     int var_v0;
 
@@ -1125,7 +1125,7 @@ extern "C" void sprDraw(MnuRpk *arg0, MnuSprElem *arg1, int arg2)
         case -1:
             return;
         case -98: {
-            if (func_0018E028(arg0, arg1->m_offsetPos[0], arg1->m_offsetPos[1], arg1->m_offsetPos[0] + arg1->m_unkC8,
+            if (sprIsOnScreen(arg0, arg1->m_offsetPos[0], arg1->m_offsetPos[1], arg1->m_offsetPos[0] + arg1->m_unkC8,
                               arg1->m_offsetPos[1] + arg1->m_unkCC) != 1) {
                 return;
             }
@@ -1148,7 +1148,7 @@ extern "C" void sprDraw(MnuRpk *arg0, MnuSprElem *arg1, int arg2)
             return;
         }
         case -99: {
-            if (func_0018E028(arg0, arg1->m_offsetPos[0], arg1->m_offsetPos[1], arg1->m_offsetPos[0] + arg1->m_unkC8,
+            if (sprIsOnScreen(arg0, arg1->m_offsetPos[0], arg1->m_offsetPos[1], arg1->m_offsetPos[0] + arg1->m_unkC8,
                               arg1->m_offsetPos[1] + arg1->m_unkCC) != 1) {
                 return;
             }
@@ -1176,7 +1176,7 @@ extern "C" void sprDraw(MnuRpk *arg0, MnuSprElem *arg1, int arg2)
             return;
         }
         default: {
-            if (func_0018E028(arg0, arg1->m_offsetPos[0], arg1->m_offsetPos[1], arg1->m_offsetPos[0] + arg1->m_unkC8,
+            if (sprIsOnScreen(arg0, arg1->m_offsetPos[0], arg1->m_offsetPos[1], arg1->m_offsetPos[0] + arg1->m_unkC8,
                               arg1->m_offsetPos[1] + arg1->m_unkCC) != 1) {
                 return;
             }
@@ -1511,17 +1511,17 @@ extern "C" void func_0018F0B4(MnuRpk *arg0)
 }
 
 
-extern "C" void func_0018F0EC(MnuRpk *arg0, int arg1, int arg2, int arg3)
+extern "C" void sprSetTrackAndMotion(MnuRpk *arg0, int arg1, int arg2, int arg3)
 {
     applyAnimationIds(arg0, arg1, arg2, arg3);
 }
 
-extern "C" void func_0018F1F4(MnuRpk *arg0, int arg1, int arg2, int arg3, int arg4, int arg5, int *arg6, int *arg7)
+extern "C" void sprFadeInWithTrack(MnuRpk *arg0, int arg1, int arg2, int arg3, int arg4, int arg5, int *arg6, int *arg7)
 {
     int temp_v1;
     int r, g, b, a;
 
-    func_0018F0EC(arg0, arg1, arg4, arg5);
+    sprSetTrackAndMotion(arg0, arg1, arg4, arg5);
     r = arg6[0];
     g = arg6[1];
     b = arg6[2];
@@ -1533,17 +1533,17 @@ extern "C" void func_0018F1F4(MnuRpk *arg0, int arg1, int arg2, int arg3, int ar
     arg0->m_sprTbl[temp_v1].m_rgba[3] = a;
     arg0->m_sprTbl[temp_v1].m_vis10 = 2;
     arg0->m_sprTbl[temp_v1].m_time = arg2;
-    func_0018D7EC(arg0, arg1, 4, arg3, arg6, arg7);
+    sprSetColorFade(arg0, arg1, 4, arg3, arg6, arg7);
 }
 
-extern "C" void func_0018F2E8(MnuRpk *arg0, int arg1, int arg2, int arg3, int *arg4, int *arg5)
+extern "C" void sprFadeIn(MnuRpk *arg0, int arg1, int arg2, int arg3, int *arg4, int *arg5)
 {
     arg0->m_sprTbl[arg1].m_vis10 = 3;
     arg0->m_sprTbl[arg1].m_time = arg2;
-    func_0018D7EC(arg0, arg1, 4, arg3, arg4, arg5);
+    sprSetColorFade(arg0, arg1, 4, arg3, arg4, arg5);
 }
 
-extern "C" void func_0018F338(MnuRpk *arg0, int arg1, int arg2, int *arg3, int *arg4)
+extern "C" void sprFadeInIfHidden(MnuRpk *arg0, int arg1, int arg2, int *arg3, int *arg4)
 {
     int temp_a7;
     MnuSprElem *temp_t1;
@@ -1557,11 +1557,11 @@ extern "C" void func_0018F338(MnuRpk *arg0, int arg1, int arg2, int *arg3, int *
         arg0->m_sprTbl[temp_a7].m_rgba[1] = 0x80;
         arg0->m_sprTbl[temp_a7].m_rgba[2] = 0x80;
         arg0->m_sprTbl[temp_a7].m_rgba[3] = 0;
-        return func_0018D7EC(arg0, arg1, 4, arg2, arg3, arg4);
+        return sprSetColorFade(arg0, arg1, 4, arg2, arg3, arg4);
     }
 }
 
-extern "C" void func_0018F3E0(MnuRpk *arg0, int arg1)
+extern "C" void sprHide(MnuRpk *arg0, int arg1)
 {
     int temp_v1 = arg1;
     arg0->m_sprTbl[temp_v1].m_vis0C = 0;
@@ -1570,33 +1570,33 @@ extern "C" void func_0018F3E0(MnuRpk *arg0, int arg1)
 }
 
 
-extern "C" void func_0018F41C(MnuRpk *arg0, int arg1, int arg2)
+extern "C" void sprFadeOut(MnuRpk *arg0, int arg1, int arg2)
 {
     int temp_v0;
 
-    func_0018D7EC(arg0, arg1, 3, arg2, D_002999B0, D_00299990);
+    sprSetColorFade(arg0, arg1, 3, arg2, D_002999B0, D_00299990);
     temp_v0 = arg1;
     arg0->m_sprTbl[temp_v0].m_vis10 = 4;
     arg0->m_sprTbl[temp_v0].m_time = arg2;
 }
 
-extern "C" void func_0018F4A0(MnuRpk *arg0, int arg1, int arg2, int *arg3, int *arg4)
+extern "C" void sprFadeOutColors(MnuRpk *arg0, int arg1, int arg2, int *arg3, int *arg4)
 {
     int temp_v0;
 
-    func_0018D7EC(arg0, arg1, 3, arg2, arg3, arg4);
+    sprSetColorFade(arg0, arg1, 3, arg2, arg3, arg4);
     temp_v0 = arg1;
     arg0->m_sprTbl[temp_v0].m_vis10 = 4;
     arg0->m_sprTbl[temp_v0].m_time = arg2;
 }
 
-extern "C" void func_0018F520(MnuRpk *arg0, int arg1, int arg2, int *arg3, int *arg4)
+extern "C" void sprFadeOutIfShown(MnuRpk *arg0, int arg1, int arg2, int *arg3, int *arg4)
 {
     int temp_s0;
 
     temp_s0 = arg1;
     if (arg0->m_sprTbl[temp_s0].m_vis10 != 0) {
-        func_0018D7EC(arg0, arg1, 3, arg2, arg3, arg4);
+        sprSetColorFade(arg0, arg1, 3, arg2, arg3, arg4);
         arg0->m_sprTbl[temp_s0].m_vis10 = 4;
         arg0->m_sprTbl[temp_s0].m_time = arg2;
     }

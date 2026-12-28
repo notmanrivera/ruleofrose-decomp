@@ -6,13 +6,13 @@
 #include "dog/dogtexinfo.h"
 #include "sdk/string.h"
 extern "C" {
-int func_0018BCC0(MnuRpk *, int);
+int mnuRpkInit(MnuRpk *, int);
 int mnuRpkDraw(MnuRpk *);
-int func_0018C068(MnuRpk *);
-int func_0018C130(MnuRpk *);
-void func_0018C190(MnuRpk *, MnuRpkInitEnt *);
-void func_0018F1F4(MnuRpk *, int, int, int, int, int, int *, int *);
-void func_0018F41C(MnuRpk *, int, int);
+int mnuRpkStep(MnuRpk *);
+int mnuRpkTerm(MnuRpk *);
+void mnuRpkInitSprites(MnuRpk *, MnuRpkInitEnt *);
+void sprFadeInWithTrack(MnuRpk *, int, int, int, int, int, int *, int *);
+void sprFadeOut(MnuRpk *, int, int);
 }
 extern "C" {
 int func_00191054(S2dBg *arg0);
@@ -303,7 +303,7 @@ extern "C" int func_001912A0(S2dBg *arg0)
         break;
     case 3:
     {
-        func_0018BCC0(&arg0->m_rpk, 7);
+        mnuRpkInit(&arg0->m_rpk, 7);
         DogTexInfo *val = arg0->m_texInfo;
         SprTexture *sub = (SprTexture *)&arg0->m_rpk.m_loader;
         sub->m_texInfo = val;
@@ -315,7 +315,7 @@ extern "C" int func_001912A0(S2dBg *arg0)
         temp_s1 = &arg0->m_rpk;
         if (func_0018FEBC((SprTexture *)&arg0->m_rpk.m_loader) != 0) {
             temp_s1->m_tbl = D_00299D20;
-            func_0018C190(temp_s1, D_00299FE0);
+            mnuRpkInitSprites(temp_s1, D_00299FE0);
             temp_s1->m_active = 1;
             arg0->m_loadState = 5U;
         }
@@ -326,13 +326,13 @@ extern "C" int func_001912A0(S2dBg *arg0)
     case 7:
         arg0->m_loadState = 8U;
     case 8:
-        func_0018C130(&arg0->m_rpk);
+        mnuRpkTerm(&arg0->m_rpk);
         arg0->m_loadState = 0U;
         break;
     default:
         break;
     }
-    func_0018C068(&arg0->m_rpk);
+    mnuRpkStep(&arg0->m_rpk);
     return 0;
 }
 
@@ -351,11 +351,11 @@ extern "C" int func_001913C4(S2dBg *arg0, int arg1, const char *arg2)
 
 extern "C" void func_0019143C(S2dBg *arg0, int arg1, int arg2)
 {
-    func_0018F1F4(&arg0->m_rpk, arg1, 1, arg2, 0, -1, D_002999B0, D_00299990);
+    sprFadeInWithTrack(&arg0->m_rpk, arg1, 1, arg2, 0, -1, D_002999B0, D_00299990);
 }
 
 extern "C" void func_00191478(S2dBg *arg0, int arg1, int arg2)
 {
-    func_0018F41C(&arg0->m_rpk, arg1, arg2);
+    sprFadeOut(&arg0->m_rpk, arg1, arg2);
 }
 

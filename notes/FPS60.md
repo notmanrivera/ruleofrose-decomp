@@ -65,7 +65,7 @@ Found by following names; calls through vtables may hide more. Test 1 finds them
 
 **The loop (about 5 places):** draw, wait and send twice in `update`, with a
 rate of 1 for each picture; and the readers of the low bit of `m_frame`, which
-picks a buffer (`func_00181204`, `sceGsSwapDBuff`, `func_0018BEF8`, `theFrame`
+picks a buffer (`func_00181204`, `sceGsSwapDBuff`, `mnuRpkDrawLastPicture`, `theFrame`
 of `render`), need the picture's number. `m_frame` still counts steps.
 i3d needs one more packet buffer.
 

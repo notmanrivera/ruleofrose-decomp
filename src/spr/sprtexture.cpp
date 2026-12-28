@@ -5,12 +5,12 @@
 #include "dog/dogtexinfo.h"
 #include "sdk/string.h"
 extern "C" {
-int func_0018BCC0(MnuRpk *, int);
+int mnuRpkInit(MnuRpk *, int);
 int mnuRpkDraw(MnuRpk *);
-int func_0018C068(MnuRpk *);
-int func_0018C130(MnuRpk *);
-void func_0018C190(MnuRpk *, MnuRpkInitEnt *);
-void func_0018D7EC(MnuRpk *, int, int, int, int *, int *);
+int mnuRpkStep(MnuRpk *);
+int mnuRpkTerm(MnuRpk *);
+void mnuRpkInitSprites(MnuRpk *, MnuRpkInitEnt *);
+void sprSetColorFade(MnuRpk *, int, int, int, int *, int *);
 }
 extern "C" {
 int func_00190B60(S2dCineSco *arg0);
@@ -583,7 +583,7 @@ extern "C" int func_00190B60(S2dCineSco *arg0)
 
 extern "C" int func_00190B70(S2dCineSco *arg0, DogTexInfo *arg1)
 {
-    func_0018BCC0(&arg0->m_rpk, 3);
+    mnuRpkInit(&arg0->m_rpk, 3);
     ((SprTexture *)&arg0->m_rpk.m_loader)->m_texInfo = arg1;
     func_00190C44(arg0);
     arg0->m_open = 1;
@@ -593,7 +593,7 @@ extern "C" int func_00190B70(S2dCineSco *arg0, DogTexInfo *arg1)
 extern "C" void func_00190BBC(S2dCineSco *arg0)
 {
     if (arg0->m_open != 0) {
-        func_0018C130(&arg0->m_rpk);
+        mnuRpkTerm(&arg0->m_rpk);
         func_00190C68(arg0);
         arg0->m_open = 0;
     }
@@ -677,13 +677,13 @@ extern "C" void func_00190D20(S2dCineSco *arg0)
     temp_s0 = &arg0->m_rpk;
     arg0->m_system = MagSystem::m_current_system;
     temp_s0->m_tbl = D_002999D8;
-    func_0018C190(temp_s0, D_00299B90);
+    mnuRpkInitSprites(temp_s0, D_00299B90);
     temp_s0->m_active = 1;
 }
 
 extern "C" int func_00190D70(S2dCineSco *arg0)
 {
-    func_0018C068(&arg0->m_rpk);
+    mnuRpkStep(&arg0->m_rpk);
     return 0;
 }
 
@@ -701,8 +701,8 @@ extern "C" int func_00190D90(S2dCineSco *arg0, int arg1)
         sub->m_sprTbl[2].m_rgba[3] = 0x80;
     } else {
         MnuRpk *sub = &arg0->m_rpk;
-        func_0018D7EC(sub, 1, 1, arg1, D_00299B70, D_00299B80);
-        func_0018D7EC(sub, 2, 1, arg1, D_00299B70, D_00299B80);
+        sprSetColorFade(sub, 1, 1, arg1, D_00299B70, D_00299B80);
+        sprSetColorFade(sub, 2, 1, arg1, D_00299B70, D_00299B80);
     }
     MnuRpk *sub2 = &arg0->m_rpk;
     sub2->m_sprTbl[1].m_vis0C = 1;
@@ -723,8 +723,8 @@ extern "C" int func_00190E98(S2dCineSco *arg0, int arg1)
         temp_s2->m_sprTbl[1].m_vis10 = 0;
         temp_s2->m_sprTbl[2].m_vis10 = 0;
     } else {
-        func_0018D7EC(temp_s2, 1, 2, arg1, D_00299B70, D_00299B80);
-        func_0018D7EC(temp_s2, 2, 2, arg1, D_00299B70, D_00299B80);
+        sprSetColorFade(temp_s2, 1, 2, arg1, D_00299B70, D_00299B80);
+        sprSetColorFade(temp_s2, 2, 2, arg1, D_00299B70, D_00299B80);
         int v = 4;
         temp_s2->m_sprTbl[1].m_vis10 = v;
         temp_s2->m_sprTbl[1].m_time = arg1;

@@ -11,12 +11,12 @@ struct SndMan;
 class GamSndMan;
 
 extern "C" {
-int func_0018BCC0(MnuRpk *theRpk, int theN);
+int mnuRpkInit(MnuRpk *theRpk, int theN);
 void func_0018BC18(MnuRpk *theRpk, int theFlags);
 int mnuRpkDraw(MnuRpk *theRpk);
-int func_0018C068(MnuRpk *theRpk);
-int func_0018C130(MnuRpk *theRpk);
-void func_0018C190(MnuRpk *theRpk, MnuRpkInitEnt *theInit);
+int mnuRpkStep(MnuRpk *theRpk);
+int mnuRpkTerm(MnuRpk *theRpk);
+void mnuRpkInitSprites(MnuRpk *theRpk, MnuRpkInitEnt *theInit);
 void func_0018F060(MnuRpk *theRpk);
 void func_0018F09C(MnuRpk *theRpk);
 void func_0018F0B4(MnuRpk *theRpk);
@@ -75,7 +75,7 @@ extern "C" void func_001BDB4C(MnuSelectLanguage *self, int flags)
 extern "C" void func_001BDC00(MnuSelectLanguage *self, DogTexInfo *theTexInfo)
 {
     D_006FE04C = 0;
-    func_0018BCC0(&self->m_rpk, 2);
+    mnuRpkInit(&self->m_rpk, 2);
     self->m_rpk.m_loader.m_texInfo = theTexInfo;
     func_001BE048(self);
     self->m_unk1080 = 1;
@@ -84,7 +84,7 @@ extern "C" void func_001BDC00(MnuSelectLanguage *self, DogTexInfo *theTexInfo)
 extern "C" void func_001BDC54(MnuSelectLanguage *self)
 {
     if (self->m_unk1080 != 0) {
-        func_0018C130(&self->m_rpk);
+        mnuRpkTerm(&self->m_rpk);
         func_001BE084(self);
         self->m_unk1080 = 0;
     }
@@ -192,7 +192,7 @@ extern "C" int func_001BDE58(MnuSelectLanguage *self, BedPad *thePad)
         if (selectLanguageRun(self, thePad) == 1) {
             self->m_step = 5;
         }
-        func_0018C068(&self->m_rpk);
+        mnuRpkStep(&self->m_rpk);
         break;
     case 5:
         self->m_step = 6;
@@ -261,7 +261,7 @@ extern "C" void func_001BE0CC(MnuSelectLanguage *self)
 {
     MnuRpk *rpk = &self->m_rpk;
     rpk->setTbl(D_002B8A10);
-    func_0018C190(rpk, D_002B8BF0);
+    mnuRpkInitSprites(rpk, D_002B8BF0);
     rpk->setUnk04(1);
 }
 

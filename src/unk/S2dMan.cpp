@@ -23,7 +23,7 @@ inline void *operator new(size_t, void *p) { return p; }
 extern "C" void scenePopMode(MagScene *);
 extern "C" void scenePushMode8(MagScene *);
 extern "C" int func_00192794(S2dMan *);
-extern "C" int func_0018BCC0(MnuRpk *, int);
+extern "C" int mnuRpkInit(MnuRpk *, int);
 extern "C" int func_0019280C(S2dMan *);
 extern "C" int func_001927EC(S2dMan *);
 extern "C" void func_0019279C(S2dMan *);
@@ -106,7 +106,7 @@ S2dMan::~S2dMan()
 void S2dMan::open(I3dDraw *theDraw, MagScene *theScene)
 {
     m_scene = theScene;
-    func_0018BCC0(&m_rpk, 2);
+    mnuRpkInit(&m_rpk, 2);
     m_rpk.m_loader.m_texInfo = &theScene->m_tex_info;
     func_00192670(this);
     loadRpk();
@@ -116,7 +116,7 @@ void S2dMan::open(I3dDraw *theDraw, MagScene *theScene)
 void S2dMan::close()
 {
     if (m_open != 0) {
-        func_0018C130(&m_rpk);
+        mnuRpkTerm(&m_rpk);
         func_001926A4(this);
         m_open = 0;
     }
@@ -271,13 +271,13 @@ extern "C" void func_0019279C(S2dMan *arg0)
     MnuRpk *rpk = &arg0->m_rpk;
     arg0->m_system = MagSystem::m_current_system;
     rpk->m_tbl = D_0029BD28;
-    func_0018C190(rpk, D_0029BF10);
+    mnuRpkInitSprites(rpk, D_0029BF10);
     rpk->m_active = 1;
 }
 
 extern "C" int func_001927EC(S2dMan *arg0)
 {
-    func_0018C068(&arg0->m_rpk);
+    mnuRpkStep(&arg0->m_rpk);
     return 0;
 }
 

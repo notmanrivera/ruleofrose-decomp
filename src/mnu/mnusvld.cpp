@@ -16,13 +16,13 @@ extern char D_006E9520[0x80] __attribute__((aligned(8)));
 extern char D_006E95A0[0xA0] __attribute__((aligned(8)));
 struct SndMan;
 struct MnuDlgObj;
-extern "C" int func_0018C4D8(MnuRpk *, int, int);
+extern "C" int sprSetTrackNo(MnuRpk *, int, int);
 extern "C" void func_001A1C08(MnuMcd *, const char *, int, void *, int, void *);
 extern "C" void func_001A7498(MnuSvld *, int, unsigned int) ASM_NOTHROW;
 extern "C" void func_001A6968(MnuSvld *, int, char *);
 extern "C" void func_001A6AB8(MnuSvld *, int, char *);
 extern "C" int func_001A1658(MnuMcd *, int);
-extern "C" int func_0018C6C4(MnuRpk *, int, int);
+extern "C" int sprSetMotionNo(MnuRpk *, int, int);
 extern "C" void func_001A5BF4(MnuSvld *);
 extern "C" void func_001A5C80(MnuSvld *);
 extern "C" int func_001A5D04(MnuSvld *);
@@ -32,16 +32,16 @@ extern "C" void func_001A6BF8(MnuSvld *);
 extern "C" void func_001A6C90(MnuSvld *, int, int);
 extern "C" void func_001A6FE8(MnuSvld *);
 extern "C" void func_001A7088(MnuSvld *) ASM_NOTHROW;
-extern "C" void func_0018C190(MnuRpk *, MnuRpkInitEnt *);
+extern "C" void mnuRpkInitSprites(MnuRpk *, MnuRpkInitEnt *);
 extern "C" void func_001A4E34(MnuDlgObj *, char **, int);
 extern "C" void func_001A4DB8(MnuDlgObj *, char **, int, int);
 extern "C" int func_001A5584(void *, int);
 extern "C" int func_001A557C(void *, int);
-extern "C" int func_0018BCC0(MnuRpk *, int);
+extern "C" int mnuRpkInit(MnuRpk *, int);
 extern "C" int mnuRpkDraw(MnuRpk *);
-extern "C" int func_0018C068(MnuRpk *);
-extern "C" int func_0018C130(MnuRpk *);
-extern "C" int func_0018C2E4(MnuRpk *, const char *, int);
+extern "C" int mnuRpkStep(MnuRpk *);
+extern "C" int mnuRpkTerm(MnuRpk *);
+extern "C" int mnuRpkOpenFont(MnuRpk *, const char *, int);
 extern "C" void func_001A1514(MnuMcd *, unsigned char *);
 extern "C" int func_001A5ED0(MnuSvld *self, const BedPad *pad);
 extern "C" void func_001C5240(GamMan *, int, int);
@@ -380,14 +380,14 @@ INCLUDE_RODATA("asm/nonmatchings/mnu/mnusvld", D_002F91D0);
 extern "C" void func_001A5AF4(MnuSvld *arg0, int arg1)
 {
     MnuRpk *rpk = &arg0->m_rpk;
-    func_0018BCC0(rpk, 0x49);
+    mnuRpkInit(rpk, 0x49);
     rpk->setUnk8E8(1);
     arg0->m_rpk.m_loader.m_texInfo = (DogTexInfo *)arg1;
     func_001A5D04(arg0);
     func_001A5C80(arg0);
     rpk->setUnk8E8(1);
-    func_0018C2E4(rpk, "fnt16US.bin", 0);
-    func_0018C2E4(rpk, "fnt16US.bin", 1);
+    mnuRpkOpenFont(rpk, "fnt16US.bin", 0);
+    mnuRpkOpenFont(rpk, "fnt16US.bin", 1);
     arg0->m_active = 1;
     arg0->m_result = 0;
     if (arg0->m_saveBuf == 0) {
@@ -402,7 +402,7 @@ extern "C" void func_001A5AF4(MnuSvld *arg0, int arg1)
 extern "C" void func_001A5BF4(MnuSvld *arg0)
 {
     if (arg0->m_active != 0) {
-        func_0018C130(&arg0->m_rpk);
+        mnuRpkTerm(&arg0->m_rpk);
         register MagSystem *sys PS2_REG("$16") = &D_006E9840;
         func_001A5D74(arg0);
         MagScene *sc = sys->getScene();
@@ -763,14 +763,14 @@ extern "C" void func_001A665C(MnuSvld *arg0)
     MnuRpk *rpk = &arg0->m_rpk;
     arg0->m_sys = _9MagSystem$m_current_system;
     rpk->setTbl(&D_002A45C0);
-    func_0018C190(rpk, D_002A64E0);
+    mnuRpkInitSprites(rpk, D_002A64E0);
     int v = arg0->m_isLoad;
     if (v != 0) {
         if (v == 1) {
-            func_0018C4D8(rpk, 0x3E, 1);
+            sprSetTrackNo(rpk, 0x3E, 1);
         }
     } else {
-        func_0018C4D8(rpk, 0x3E, 3);
+        sprSetTrackNo(rpk, 0x3E, 3);
     }
     rpk->setUnk04(1);
 }
@@ -778,7 +778,7 @@ extern "C" void func_001A665C(MnuSvld *arg0)
 extern "C" int func_001A66F0(MnuSvld *arg0, const BedPad *)
 {
     func_001874AC(arg0->m_msgWin);
-    func_0018C068(&arg0->m_rpk);
+    mnuRpkStep(&arg0->m_rpk);
     bool ok = getFadeState(((MagSystem *)arg0->m_sys)->getScene()) >= 5;
     if (ok == 1) {
         int *p = &D_007B2060->m_flags;
@@ -998,7 +998,7 @@ extern "C" void func_001A6C90(MnuSvld *self, int row, int slot)
         unsigned int chapter = self->m_slots[slot].m_chapter;
         if (chapter >= 0xD) {
             svldSprIcon(rpk, row + 0x1D, 0xA);
-            func_0018C4D8(rpk, row + 0x1D, 0);
+            sprSetTrackNo(rpk, row + 0x1D, 0);
             rpk->setSprVis0C(row + 0x1D, 0);
             rpk->setSprVis10(row + 0x1D, 0);
             rpk->setSprVis10(0x42, 0);
@@ -1008,7 +1008,7 @@ extern "C" void func_001A6C90(MnuSvld *self, int row, int slot)
         } else {
             svldSprIcon(rpk, row + 0x1D, chapter + 0xA);
             rpk->setSprVis10(row + 0x1D, 1);
-            func_0018C4D8(rpk, row + 0x1D, 0);
+            sprSetTrackNo(rpk, row + 0x1D, 0);
             rpk->setSprVis0C(row + 0x1D, 1);
         }
         if (self->m_slots[slot].m_hours < 0) {
@@ -1141,7 +1141,7 @@ extern "C" void func_001A7418(MnuSvld *arg0, int type)
     case 0:
     {
       MnuRpk *rpk = &arg0->m_rpk;
-      func_0018C6C4(rpk, one, row);
+      sprSetMotionNo(rpk, one, row);
       rpk0 = rpk;
       rpk0->setSpr08(1, 5);
       break;
@@ -1150,7 +1150,7 @@ extern "C" void func_001A7418(MnuSvld *arg0, int type)
     case 1:
     {
       MnuRpk *rpk = &arg0->m_rpk;
-      func_0018C6C4(rpk, type, row);
+      sprSetMotionNo(rpk, type, row);
       rpk->setSpr08(one, 5);
       break;
     }
@@ -1159,7 +1159,7 @@ extern "C" void func_001A7418(MnuSvld *arg0, int type)
 
 }
 
-extern "C" void func_0018D7EC(MnuRpk *, int, int, int, int *, int *);
+extern "C" void sprSetColorFade(MnuRpk *, int, int, int, int *, int *);
 extern int D_002A60E8[];
 extern int D_002A60D8[];
 // Colours of one sprite.
@@ -1199,18 +1199,18 @@ extern "C" void func_001A7498(MnuSvld *self, int slot, unsigned int mode)
             svldSprType(rpk, i + 0x29, 0);
             svldSprColor(rpk, i + 5, 0x80, 0x80, 0x80, 0x28);
             svldSprType(rpk, i + 5, 0);
-            func_0018C4D8(rpk, i + 0x11, 0);
+            sprSetTrackNo(rpk, i + 0x11, 0);
             rpk->setSprVis0C(i + 0x11, 1);
         }
         break;
     case 1:
         for (; i < end; i++) {
             MnuRpk *rpk = &self->m_rpk;
-            func_0018D7EC(rpk, i + 0x11, 0x100, 0x1E, D_002A60E8, D_002A60D8);
-            func_0018D7EC(rpk, i + 0x1D, 0x100, 0x1E, D_002A60E8, D_002A60D8);
-            func_0018D7EC(rpk, i + 0x29, 0x100, 0x1E, D_002A60E8, D_002A60D8);
-            func_0018D7EC(rpk, i + 5, 0x100, 0x1E, D_002A60E8, D_002A60D8);
-            func_0018C4D8(rpk, i + 0x11, 1);
+            sprSetColorFade(rpk, i + 0x11, 0x100, 0x1E, D_002A60E8, D_002A60D8);
+            sprSetColorFade(rpk, i + 0x1D, 0x100, 0x1E, D_002A60E8, D_002A60D8);
+            sprSetColorFade(rpk, i + 0x29, 0x100, 0x1E, D_002A60E8, D_002A60D8);
+            sprSetColorFade(rpk, i + 5, 0x100, 0x1E, D_002A60E8, D_002A60D8);
+            sprSetTrackNo(rpk, i + 0x11, 1);
             rpk->setSprVis0C(i + 0x11, 1);
         }
         break;
@@ -1225,7 +1225,7 @@ extern "C" void func_001A7498(MnuSvld *self, int slot, unsigned int mode)
             svldSprType(rpk, i + 0x29, 0);
             svldSprColor(rpk, i + 5, 0x80, 0x80, 0x80, 0);
             svldSprType(rpk, i + 5, 0);
-            func_0018C4D8(rpk, i + 0x11, 0);
+            sprSetTrackNo(rpk, i + 0x11, 0);
             rpk->setSprVis0C(i + 0x11, 1);
         }
         break;
@@ -1374,7 +1374,7 @@ extern "C" int func_001A7F40(MnuSvld *arg0, int arg1)
 }
 
 extern "C" int func_001A1684(MnuMcd *, int);
-extern "C" int func_0018C630(MnuRpk *, int, MnuMotionTrack *);
+extern "C" int sprSetMotionTracks(MnuRpk *, int, MnuMotionTrack *);
 extern "C" void func_001A7C54(MnuSvld *, int);
 extern MnuMotionTrack D_002A6438[];
 extern "C" int func_001A8000(MnuSvld *self, const BedPad *pad)
@@ -1388,18 +1388,18 @@ extern "C" int func_001A8000(MnuSvld *self, const BedPad *pad)
         self->m_unk2738 = 0;
         self->m_unk273C = 0;
         MnuRpk *rpk = &self->m_rpk;
-        func_0018C630(rpk, 1, D_002A6438);
-        func_0018C630(rpk, 2, D_002A6438);
-        func_0018C630(rpk, 3, D_002A6438);
-        func_0018C630(rpk, 4, D_002A6438);
-        func_0018C630(rpk, 5, D_002A6438);
-        func_0018C630(rpk, 6, D_002A6438);
-        func_0018C630(rpk, 7, D_002A6438);
-        func_0018C630(rpk, 8, D_002A6438);
-        func_0018C630(rpk, 9, D_002A6438);
-        func_0018C630(rpk, 10, D_002A6438);
-        func_0018C630(rpk, 11, D_002A6438);
-        func_0018C630(rpk, 12, D_002A6438);
+        sprSetMotionTracks(rpk, 1, D_002A6438);
+        sprSetMotionTracks(rpk, 2, D_002A6438);
+        sprSetMotionTracks(rpk, 3, D_002A6438);
+        sprSetMotionTracks(rpk, 4, D_002A6438);
+        sprSetMotionTracks(rpk, 5, D_002A6438);
+        sprSetMotionTracks(rpk, 6, D_002A6438);
+        sprSetMotionTracks(rpk, 7, D_002A6438);
+        sprSetMotionTracks(rpk, 8, D_002A6438);
+        sprSetMotionTracks(rpk, 9, D_002A6438);
+        sprSetMotionTracks(rpk, 10, D_002A6438);
+        sprSetMotionTracks(rpk, 11, D_002A6438);
+        sprSetMotionTracks(rpk, 12, D_002A6438);
         func_001A7498(self, 0xC, 0U);
         dirty = 1;
         func_001A7498(self, self->m_cursor[menu], 1U);
@@ -1559,13 +1559,13 @@ extern "C" int func_001A8000(MnuSvld *self, const BedPad *pad)
                     dirty |= 1;
                     func_0017F8FC(&D_007B2580, 1);
                     self->m_cursor[menu]--;
-                    func_0018C4D8(rpk, 0x3C, 1);
+                    sprSetTrackNo(rpk, 0x3C, 1);
                     rpk->setSprVis0C(0x3C, one);
                     if (*row > 0) {
                         func_001A7498(self, cursor, 0U);
                         (*row)--;
                         func_001A7498(self, self->m_cursor[menu], 1U);
-                        func_0018C4D8(rpk, 0x35, 1);
+                        sprSetTrackNo(rpk, 0x35, 1);
                         rpk->setSprVis0C(0x35, one);
                         MnuSprElem *spr = &rpk->m_sprTbl[0x35];
                         spr->m_basePos[1] -= 0x180;
@@ -1573,7 +1573,7 @@ extern "C" int func_001A8000(MnuSvld *self, const BedPad *pad)
                         func_001A7498(self, cursor, 0U);
                         func_001A7418(self, 1);
                         func_001A7498(self, self->m_cursor[menu], 1U);
-                        func_0018C4D8(rpk, 0x35, 1);
+                        sprSetTrackNo(rpk, 0x35, 1);
                         rpk->setSprVis0C(0x35, one);
                     }
                 }
@@ -1582,13 +1582,13 @@ extern "C" int func_001A8000(MnuSvld *self, const BedPad *pad)
                     self->m_cursor[menu]++;
                     int row2 = menu + 1;
                     dirty |= 1;
-                    func_0018C4D8(rpk, 0x3D, 1);
+                    sprSetTrackNo(rpk, 0x3D, 1);
                     rpk->setSprVis0C(0x3D, 1);
                     if (self->m_cursor[row2] < self->m_max[2] - 1) {
                         func_001A7498(self, cursor, 0U);
                         self->m_cursor[row2]++;
                         func_001A7498(self, self->m_cursor[menu], 1U);
-                        func_0018C4D8(rpk, 0x35, 1);
+                        sprSetTrackNo(rpk, 0x35, 1);
                         rpk->setSprVis0C(0x35, 1);
                         MnuSprElem *spr = &rpk->m_sprTbl[0x35];
                         spr->m_basePos[1] += 0x180;
@@ -1596,7 +1596,7 @@ extern "C" int func_001A8000(MnuSvld *self, const BedPad *pad)
                         func_001A7498(self, cursor, 0U);
                         func_001A7418(self, 0);
                         func_001A7498(self, self->m_cursor[menu], 1U);
-                        func_0018C4D8(rpk, 0x35, 1);
+                        sprSetTrackNo(rpk, 0x35, 1);
                         rpk->setSprVis0C(0x35, 1);
                     }
                 }
@@ -1689,7 +1689,7 @@ extern "C" int func_001A8730(MnuSvld *arg0, const BedPad *)
         break;
     }
     if (arg0->m_mcd.m_busy == 1) {
-        func_0018C4D8(&arg0->m_rpk, 0x45, 0);
+        sprSetTrackNo(&arg0->m_rpk, 0x45, 0);
         arg0->m_rpk.setSprVis0C(0x45, 1);
         arg0->m_rpk.setSprVis10(0x45, 1);
     } else {
@@ -1718,7 +1718,7 @@ extern "C" int func_001A891C(MnuSvld *arg0, const BedPad *)
     case 1:
         {
             MnuRpk *rpk = &arg0->m_rpk;
-            func_0018C4D8(rpk, 0x45, 0);
+            sprSetTrackNo(rpk, 0x45, 0);
             rpk->setSprVis0C(0x45, 1);
             rpk->setSprVis10(0x45, 1);
             int *index = &arg0->m_cursor[1];
@@ -1787,7 +1787,7 @@ extern "C" int func_001A891C(MnuSvld *arg0, const BedPad *)
     case 17:
         {
             MnuRpk *rpk = &arg0->m_rpk;
-            func_0018C4D8(rpk, 0x45, 0);
+            sprSetTrackNo(rpk, 0x45, 0);
             ret = 1;
             rpk->setSprVis0C(0x45, 0);
             rpk->setSprVis10(0x45, 0);
@@ -1805,7 +1805,7 @@ extern "C" int func_001A8B7C(MnuSvld *arg0, const BedPad *)
     switch (arg0->m_subStep) {
     case 0: {
         char buf[64];
-        func_0018C4D8(&arg0->m_rpk, 0x45, 0);
+        sprSetTrackNo(&arg0->m_rpk, 0x45, 0);
         arg0->m_rpk.setSprVis0C(0x45, 1);
         arg0->m_rpk.setSprVis10(0x45, 1);
         arg0->m_subStep = 1;
@@ -1850,7 +1850,7 @@ extern "C" int func_001A8B7C(MnuSvld *arg0, const BedPad *)
         if (arg0->m_result != 1) {
             func_001A5DA0(arg0, 1);
         }
-        func_0018C4D8(&arg0->m_rpk, 0x45, 0);
+        sprSetTrackNo(&arg0->m_rpk, 0x45, 0);
         ret = 0x3E7;
         arg0->m_rpk.setSprVis0C(0x45, 0);
         arg0->m_rpk.setSprVis10(0x45, 0);
@@ -1873,7 +1873,7 @@ extern "C" int func_001A8D44(MnuSvld *self, BedPad *pad)
         self->m_subStep = 0xD;
         dirty = 1;
         MnuRpk *rpk = &self->m_rpk;
-        func_0018C4D8(rpk, 0x45, 0);
+        sprSetTrackNo(rpk, 0x45, 0);
         rpk->setSprVis0C(0x45, 1);
         rpk->setSprVis10(0x45, 1);
         break;

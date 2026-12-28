@@ -3,7 +3,7 @@
 //
 // Evidence:
 // - MnuSvld embeds MnuMcd (+0x0000, ctor func_001A1244, dtor func_001A12A8,
-//   size 0x1400), MnuRpk (+0x1474, ctor func_0018BB8C, dtor func_0018BC18,
+//   size 0x1400), MnuRpk (+0x1474, ctor mnuRpkClear, dtor func_0018BC18,
 //   size 0x8EC), and MnuMsgWin[2] (+0x1D68, ctor func_0018330C, dtor func_00183B24).
 // - 12 save slot metadata entries of stride 0x2C at +0x2508..+0x2717.
 // - Source filename string D_002F91E8 ("mnu/mnusvld.cpp") used in BedMemory::alloc

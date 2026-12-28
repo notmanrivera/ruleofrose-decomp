@@ -347,7 +347,7 @@ def term_swaps(lines):
     """In any sum (or product) whose operators bind tightest at its top
     level, two neighbouring '+' (or '*') terms in the other order:
     'A + B + 4' -> 'B + A + 4'. Inside casts, calls and dereferences too
-    (func_0018C794: one addu's operand order)."""
+    (sprSetMotionKey: one addu's operand order)."""
     out = []
     for i in body(lines):
         line = lines[i]

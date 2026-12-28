@@ -2,7 +2,7 @@
 """Explain a call's argument setup order in ee-gcc 2.96 scheduler dumps.
 
     tools/.venv/Scripts/python.exe tools/sched_why.py unk/001A6830 func_001AF21C
-    tools/.venv/Scripts/python.exe tools/sched_why.py unk/001A6830 func_001AF21C --call func_0018C448:2
+    tools/.venv/Scripts/python.exe tools/sched_why.py unk/001A6830 func_001AF21C --call sprSetTracks:2
     tools/.venv/Scripts/python.exe tools/sched_why.py unk/SctLayer func_0017BA54 --nm --src build/try.cpp
 
 The compiler's -fsched-verbose=5 table gives priorities and forward

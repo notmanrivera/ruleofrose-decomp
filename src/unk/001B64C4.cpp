@@ -15,12 +15,12 @@ int cmpU16(unsigned short *, unsigned short *);   // unk/001BE2CC.cpp
 extern int D_002B8870;
 // Translated mechanically from m2c drafts: only what matches byte for byte.
 
-extern "C" void func_0018F0EC(MnuRpk *, int, int, int);
+extern "C" void sprSetTrackAndMotion(MnuRpk *, int, int, int);
 extern "C" int func_001B070C(MnuItemView *, int, int);
 struct MnuItem;
 extern "C" void func_001AF5E0(MnuItem *) ASM_NOTHROW;
-extern "C" void func_0018F41C(MnuRpk *, int, int);
-extern "C" int func_0018C4D8(MnuRpk *, int, int);
+extern "C" void sprFadeOut(MnuRpk *, int, int);
+extern "C" int sprSetTrackNo(MnuRpk *, int, int);
 extern "C" int func_001B64C4(MnuItemView *arg0, const BedPad *arg1) {
     int *choice;
     int temp_a1_2;
@@ -46,10 +46,10 @@ extern "C" int func_001B64C4(MnuItemView *arg0, const BedPad *arg1) {
         temp_s0 = &arg0->m_rpk0;
         arg0->m_subState = 6U;
         var_s3 = 2;
-        func_0018F0EC(temp_s0, 0x26, 1, -1);
-        func_0018F0EC(temp_s0, 0x27, 1, -1);
-        func_0018F0EC(temp_s0, 0x28, 1, -1);
-        func_0018F0EC(temp_s0, 0x29, 1, -1);
+        sprSetTrackAndMotion(temp_s0, 0x26, 1, -1);
+        sprSetTrackAndMotion(temp_s0, 0x27, 1, -1);
+        sprSetTrackAndMotion(temp_s0, 0x28, 1, -1);
+        sprSetTrackAndMotion(temp_s0, 0x29, 1, -1);
         arg0->m_choice0 = 1;
         break;
     case 6:
@@ -125,12 +125,12 @@ block_35:
         break;
     case 12:
         temp_s0_3 = &arg0->m_rpk0;
-        func_0018F41C(temp_s0_3, 0x26, 6);
-        func_0018F41C(temp_s0_3, 0x27, 6);
-        func_0018F41C(temp_s0_3, 0x28, 6);
-        func_0018F41C(temp_s0_3, 0x29, 6);
-        func_0018F41C(temp_s0_3, 0x2A, 6);
-        func_0018F41C(temp_s0_3, 0x2B, 6);
+        sprFadeOut(temp_s0_3, 0x26, 6);
+        sprFadeOut(temp_s0_3, 0x27, 6);
+        sprFadeOut(temp_s0_3, 0x28, 6);
+        sprFadeOut(temp_s0_3, 0x29, 6);
+        sprFadeOut(temp_s0_3, 0x2A, 6);
+        sprFadeOut(temp_s0_3, 0x2B, 6);
         {
             int st = arg0->m_state;
             temp_s2_3 = arg0->m_choice0;
@@ -138,7 +138,7 @@ block_35:
         }
         if (temp_s2_3 == 1) {
             arg0->m_subState = 6U;
-            func_0018C4D8(temp_s0_3, 0x20, 3);
+            sprSetTrackNo(temp_s0_3, 0x20, 3);
             temp_s0_3->m_sprTbl[0x20].m_vis0C = temp_s2_3;
         }
         break;
@@ -146,8 +146,8 @@ block_35:
     if (var_s3 != 0) {
         if (var_s3 & 1) {
             rpk = &arg0->m_rpk0;
-            func_0018F0EC(rpk, 0x2A, 1, -1);
-            func_0018F0EC(rpk, 0x2B, 0, -1);
+            sprSetTrackAndMotion(rpk, 0x2A, 1, -1);
+            sprSetTrackAndMotion(rpk, 0x2B, 0, -1);
             rpk->m_sprTbl[0x2A].m_rgba[0] = 0x80;
             rpk->m_sprTbl[0x2A].m_rgba[1] = 0x80;
             rpk->m_sprTbl[0x2A].m_rgba[2] = 0x80;
@@ -159,8 +159,8 @@ block_35:
         }
         if (var_s3 & 2) {
             rpk = &arg0->m_rpk0;
-            func_0018F0EC(rpk, 0x2A, 0, -1);
-            func_0018F0EC(rpk, 0x2B, 1, -1);
+            sprSetTrackAndMotion(rpk, 0x2A, 0, -1);
+            sprSetTrackAndMotion(rpk, 0x2B, 1, -1);
             rpk->m_sprTbl[0x2A].m_rgba[0] = 0x80;
             rpk->m_sprTbl[0x2A].m_rgba[1] = 0x80;
             rpk->m_sprTbl[0x2A].m_rgba[2] = 0x80;
@@ -175,14 +175,14 @@ block_35:
 }
 
 extern "C" void func_001BD028(MnuItemView *, int);
-extern "C" void func_0018D7EC(MnuRpk *, int, int, int, int *, int *);
-extern "C" void func_0018F1F4(MnuRpk *, int, int, int, int, int, int *, int *);
+extern "C" void sprSetColorFade(MnuRpk *, int, int, int, int *, int *);
+extern "C" void sprFadeInWithTrack(MnuRpk *, int, int, int, int, int, int *, int *);
 extern int D_002B6D60[];
 extern int D_002B6D70[];
 extern int D_002B6D90[];
 static inline void sprShow(MnuRpk *rpk, int no, int frame)
 {
-    func_0018C4D8(rpk, no, frame);
+    sprSetTrackNo(rpk, no, frame);
     rpk->setSprVis0C(no, 1);
 }
 static inline void sprSaveColor(MnuRpk *rpk, int no)
@@ -219,101 +219,101 @@ extern "C" int func_001B69D0(MnuItemView *self, int mode)
     switch (mode) {
     case 0: {
         MnuRpk *rpk = &self->m_rpk0;
-        func_0018D7EC(rpk, 0xA, 2, 0xA, D_002B6D70, sprKeepColor(rpk, 0xA));
-        func_0018D7EC(rpk, 0xB, 2, 0xA, D_002B6D70, sprKeepColor(rpk, 0xB));
-        func_0018D7EC(rpk, 0xC, 2, 0xA, D_002B6D70, sprKeepColor(rpk, 0xC));
-        func_0018D7EC(rpk, 0xF, 2, 0xA, D_002B6D70, sprKeepColor(rpk, 0xF));
-        func_0018D7EC(rpk, 0x10, 2, 0xA, D_002B6D70, sprKeepColor(rpk, 0x10));
-        func_0018D7EC(rpk, 0x49, 2, 0xA, D_002B6D70, sprKeepColor(rpk, 0x49));
-        func_0018D7EC(rpk, 0x4A, 2, 0xA, D_002B6D70, sprKeepColor(rpk, 0x4A));
-        func_0018D7EC(rpk, 0x4B, 2, 0xA, D_002B6D70, sprKeepColor(rpk, 0x4B));
-        func_0018D7EC(rpk, 0x4C, 2, 0xA, D_002B6D70, sprKeepColor(rpk, 0x4C));
-        func_0018D7EC(rpk, 0x52, 2, 0xA, D_002B6D70, sprKeepColor(rpk, 0x52));
-        func_0018D7EC(rpk, 0x53, 2, 0xA, D_002B6D70, sprKeepColor(rpk, 0x53));
-        func_0018D7EC(rpk, 0x54, 2, 0xA, D_002B6D70, sprKeepColor(rpk, 0x54));
-        func_0018D7EC(rpk, 0x56, 2, 0xA, D_002B6D70, sprKeepColor(rpk, 0x56));
-        func_0018D7EC(rpk, 0x11, 2, 0xA, D_002B6D70, sprKeepColor(rpk, 0x11));
-        func_0018D7EC(rpk, 0x12, 2, 0xA, D_002B6D70, sprKeepColor(rpk, 0x12));
-        func_0018D7EC(rpk, 0x30, 2, 0xA, D_002B6D70, sprKeepColor(rpk, 0x30));
-        func_0018D7EC(rpk, 0x31, 2, 0xA, D_002B6D70, sprKeepColor(rpk, 0x31));
-        func_0018D7EC(rpk, 0x32, 2, 0xA, D_002B6D70, sprKeepColor(rpk, 0x32));
-        func_0018D7EC(rpk, 0x33, 2, 0xA, D_002B6D70, sprKeepColor(rpk, 0x33));
-        func_0018D7EC(rpk, 0x34, 2, 0xA, D_002B6D70, sprKeepColor(rpk, 0x34));
-        func_0018D7EC(rpk, 0x35, 2, 0xA, D_002B6D70, sprKeepColor(rpk, 0x35));
-        func_0018D7EC(rpk, 0x36, 2, 0xA, D_002B6D70, sprKeepColor(rpk, 0x36));
-        func_0018D7EC(rpk, 0x37, 2, 0xA, D_002B6D70, sprKeepColor(rpk, 0x37));
-        func_0018D7EC(rpk, 0x38, 2, 0xA, D_002B6D70, sprKeepColor(rpk, 0x38));
-        func_0018D7EC(rpk, 0x39, 2, 0xA, D_002B6D70, sprKeepColor(rpk, 0x39));
-        func_0018D7EC(rpk, 0x3A, 2, 0xA, D_002B6D70, sprKeepColor(rpk, 0x3A));
-        func_0018D7EC(rpk, 0x3B, 2, 0xA, D_002B6D70, sprKeepColor(rpk, 0x3B));
-        func_0018D7EC(rpk, 0x3D, 2, 0xA, D_002B6D70, sprKeepColor(rpk, 0x3D));
-        func_0018D7EC(rpk, 0x3E, 2, 0xA, D_002B6D70, sprKeepColor(rpk, 0x3E));
-        func_0018D7EC(rpk, 0x3F, 2, 0xA, D_002B6D70, sprKeepColor(rpk, 0x3F));
-        func_0018D7EC(rpk, 0x40, 2, 0xA, D_002B6D70, sprKeepColor(rpk, 0x40));
-        func_0018D7EC(rpk, 0x41, 2, 0xA, D_002B6D70, sprKeepColor(rpk, 0x41));
-        func_0018D7EC(rpk, 0x42, 2, 0xA, D_002B6D70, sprKeepColor(rpk, 0x42));
-        func_0018D7EC(rpk, 0x43, 2, 0xA, D_002B6D70, sprKeepColor(rpk, 0x43));
-        func_0018D7EC(rpk, 0x44, 2, 0xA, D_002B6D70, sprKeepColor(rpk, 0x44));
-        func_0018D7EC(rpk, 0x45, 2, 0xA, D_002B6D70, sprKeepColor(rpk, 0x45));
-        func_0018D7EC(rpk, 0x46, 2, 0xA, D_002B6D70, sprKeepColor(rpk, 0x46));
-        func_0018D7EC(rpk, 0x47, 2, 0xA, D_002B6D70, sprKeepColor(rpk, 0x47));
-        func_0018D7EC(rpk, 0x48, 2, 0xA, D_002B6D70, sprKeepColor(rpk, 0x48));
-        func_0018D7EC(rpk, 0x3, 2, 0xA, D_002B6D70, sprKeepColor(rpk, 0x3));
-        func_0018D7EC(rpk, 0x4, 2, 0xA, D_002B6D70, sprKeepColor(rpk, 0x4));
-        func_0018D7EC(rpk, 0x5, 2, 0xA, D_002B6D70, sprKeepColor(rpk, 0x5));
-        func_0018D7EC(rpk, 0x6, 2, 0xA, D_002B6D70, sprKeepColor(rpk, 0x6));
-        func_0018D7EC(rpk, 0x7, 2, 0xA, D_002B6D70, sprKeepColor(rpk, 0x7));
-        func_0018D7EC(rpk, 0x8, 2, 0xA, D_002B6D70, sprKeepColor(rpk, 0x8));
-        func_0018D7EC(rpk, 0x9, 2, 0xA, D_002B6D70, sprKeepColor(rpk, 0x9));
-        func_0018D7EC(rpk, 0x63, 2, 0xA, D_002B6D70, sprKeepColor(rpk, 0x63));
-        func_0018D7EC(rpk, 0x64, 2, 0xA, D_002B6D70, sprKeepColor(rpk, 0x64));
-        func_0018D7EC(rpk, 0x65, 2, 0xA, D_002B6D70, sprKeepColor(rpk, 0x65));
-        func_0018D7EC(rpk, 0x3C, 2, 0xA, D_002B6D70, sprKeepColor(rpk, 0x3C));
-        func_0018D7EC(rpk, 0x4F, 2, 0xA, D_002B6D70, sprKeepColor(rpk, 0x4F));
-        func_0018D7EC(rpk, 0x50, 2, 0xA, D_002B6D70, sprKeepColor(rpk, 0x50));
-        func_0018D7EC(rpk, 0x51, 2, 0xA, D_002B6D70, sprKeepColor(rpk, 0x51));
-        func_0018D7EC(rpk, 0x13, 2, 0xA, D_002B6D70, sprKeepColor(rpk, 0x13));
-        func_0018D7EC(rpk, 0x14, 2, 0xA, D_002B6D70, sprKeepColor(rpk, 0x14));
-        func_0018D7EC(rpk, 0x15, 2, 0xA, D_002B6D70, sprKeepColor(rpk, 0x15));
-        func_0018D7EC(rpk, 0x16, 2, 0xA, D_002B6D70, sprKeepColor(rpk, 0x16));
-        func_0018D7EC(rpk, 0x17, 2, 0xA, D_002B6D70, sprKeepColor(rpk, 0x17));
-        func_0018D7EC(rpk, 0x18, 2, 0xA, D_002B6D70, sprKeepColor(rpk, 0x18));
-        func_0018D7EC(rpk, 0x19, 2, 0xA, D_002B6D70, sprKeepColor(rpk, 0x19));
-        func_0018D7EC(rpk, 0x1A, 2, 0xA, D_002B6D70, sprKeepColor(rpk, 0x1A));
-        func_0018D7EC(rpk, 0x1B, 2, 0xA, D_002B6D70, sprKeepColor(rpk, 0x1B));
-        func_0018D7EC(rpk, 0x1C, 2, 0xA, D_002B6D70, sprKeepColor(rpk, 0x1C));
-        func_0018D7EC(rpk, 0x1D, 2, 0xA, D_002B6D70, sprKeepColor(rpk, 0x1D));
+        sprSetColorFade(rpk, 0xA, 2, 0xA, D_002B6D70, sprKeepColor(rpk, 0xA));
+        sprSetColorFade(rpk, 0xB, 2, 0xA, D_002B6D70, sprKeepColor(rpk, 0xB));
+        sprSetColorFade(rpk, 0xC, 2, 0xA, D_002B6D70, sprKeepColor(rpk, 0xC));
+        sprSetColorFade(rpk, 0xF, 2, 0xA, D_002B6D70, sprKeepColor(rpk, 0xF));
+        sprSetColorFade(rpk, 0x10, 2, 0xA, D_002B6D70, sprKeepColor(rpk, 0x10));
+        sprSetColorFade(rpk, 0x49, 2, 0xA, D_002B6D70, sprKeepColor(rpk, 0x49));
+        sprSetColorFade(rpk, 0x4A, 2, 0xA, D_002B6D70, sprKeepColor(rpk, 0x4A));
+        sprSetColorFade(rpk, 0x4B, 2, 0xA, D_002B6D70, sprKeepColor(rpk, 0x4B));
+        sprSetColorFade(rpk, 0x4C, 2, 0xA, D_002B6D70, sprKeepColor(rpk, 0x4C));
+        sprSetColorFade(rpk, 0x52, 2, 0xA, D_002B6D70, sprKeepColor(rpk, 0x52));
+        sprSetColorFade(rpk, 0x53, 2, 0xA, D_002B6D70, sprKeepColor(rpk, 0x53));
+        sprSetColorFade(rpk, 0x54, 2, 0xA, D_002B6D70, sprKeepColor(rpk, 0x54));
+        sprSetColorFade(rpk, 0x56, 2, 0xA, D_002B6D70, sprKeepColor(rpk, 0x56));
+        sprSetColorFade(rpk, 0x11, 2, 0xA, D_002B6D70, sprKeepColor(rpk, 0x11));
+        sprSetColorFade(rpk, 0x12, 2, 0xA, D_002B6D70, sprKeepColor(rpk, 0x12));
+        sprSetColorFade(rpk, 0x30, 2, 0xA, D_002B6D70, sprKeepColor(rpk, 0x30));
+        sprSetColorFade(rpk, 0x31, 2, 0xA, D_002B6D70, sprKeepColor(rpk, 0x31));
+        sprSetColorFade(rpk, 0x32, 2, 0xA, D_002B6D70, sprKeepColor(rpk, 0x32));
+        sprSetColorFade(rpk, 0x33, 2, 0xA, D_002B6D70, sprKeepColor(rpk, 0x33));
+        sprSetColorFade(rpk, 0x34, 2, 0xA, D_002B6D70, sprKeepColor(rpk, 0x34));
+        sprSetColorFade(rpk, 0x35, 2, 0xA, D_002B6D70, sprKeepColor(rpk, 0x35));
+        sprSetColorFade(rpk, 0x36, 2, 0xA, D_002B6D70, sprKeepColor(rpk, 0x36));
+        sprSetColorFade(rpk, 0x37, 2, 0xA, D_002B6D70, sprKeepColor(rpk, 0x37));
+        sprSetColorFade(rpk, 0x38, 2, 0xA, D_002B6D70, sprKeepColor(rpk, 0x38));
+        sprSetColorFade(rpk, 0x39, 2, 0xA, D_002B6D70, sprKeepColor(rpk, 0x39));
+        sprSetColorFade(rpk, 0x3A, 2, 0xA, D_002B6D70, sprKeepColor(rpk, 0x3A));
+        sprSetColorFade(rpk, 0x3B, 2, 0xA, D_002B6D70, sprKeepColor(rpk, 0x3B));
+        sprSetColorFade(rpk, 0x3D, 2, 0xA, D_002B6D70, sprKeepColor(rpk, 0x3D));
+        sprSetColorFade(rpk, 0x3E, 2, 0xA, D_002B6D70, sprKeepColor(rpk, 0x3E));
+        sprSetColorFade(rpk, 0x3F, 2, 0xA, D_002B6D70, sprKeepColor(rpk, 0x3F));
+        sprSetColorFade(rpk, 0x40, 2, 0xA, D_002B6D70, sprKeepColor(rpk, 0x40));
+        sprSetColorFade(rpk, 0x41, 2, 0xA, D_002B6D70, sprKeepColor(rpk, 0x41));
+        sprSetColorFade(rpk, 0x42, 2, 0xA, D_002B6D70, sprKeepColor(rpk, 0x42));
+        sprSetColorFade(rpk, 0x43, 2, 0xA, D_002B6D70, sprKeepColor(rpk, 0x43));
+        sprSetColorFade(rpk, 0x44, 2, 0xA, D_002B6D70, sprKeepColor(rpk, 0x44));
+        sprSetColorFade(rpk, 0x45, 2, 0xA, D_002B6D70, sprKeepColor(rpk, 0x45));
+        sprSetColorFade(rpk, 0x46, 2, 0xA, D_002B6D70, sprKeepColor(rpk, 0x46));
+        sprSetColorFade(rpk, 0x47, 2, 0xA, D_002B6D70, sprKeepColor(rpk, 0x47));
+        sprSetColorFade(rpk, 0x48, 2, 0xA, D_002B6D70, sprKeepColor(rpk, 0x48));
+        sprSetColorFade(rpk, 0x3, 2, 0xA, D_002B6D70, sprKeepColor(rpk, 0x3));
+        sprSetColorFade(rpk, 0x4, 2, 0xA, D_002B6D70, sprKeepColor(rpk, 0x4));
+        sprSetColorFade(rpk, 0x5, 2, 0xA, D_002B6D70, sprKeepColor(rpk, 0x5));
+        sprSetColorFade(rpk, 0x6, 2, 0xA, D_002B6D70, sprKeepColor(rpk, 0x6));
+        sprSetColorFade(rpk, 0x7, 2, 0xA, D_002B6D70, sprKeepColor(rpk, 0x7));
+        sprSetColorFade(rpk, 0x8, 2, 0xA, D_002B6D70, sprKeepColor(rpk, 0x8));
+        sprSetColorFade(rpk, 0x9, 2, 0xA, D_002B6D70, sprKeepColor(rpk, 0x9));
+        sprSetColorFade(rpk, 0x63, 2, 0xA, D_002B6D70, sprKeepColor(rpk, 0x63));
+        sprSetColorFade(rpk, 0x64, 2, 0xA, D_002B6D70, sprKeepColor(rpk, 0x64));
+        sprSetColorFade(rpk, 0x65, 2, 0xA, D_002B6D70, sprKeepColor(rpk, 0x65));
+        sprSetColorFade(rpk, 0x3C, 2, 0xA, D_002B6D70, sprKeepColor(rpk, 0x3C));
+        sprSetColorFade(rpk, 0x4F, 2, 0xA, D_002B6D70, sprKeepColor(rpk, 0x4F));
+        sprSetColorFade(rpk, 0x50, 2, 0xA, D_002B6D70, sprKeepColor(rpk, 0x50));
+        sprSetColorFade(rpk, 0x51, 2, 0xA, D_002B6D70, sprKeepColor(rpk, 0x51));
+        sprSetColorFade(rpk, 0x13, 2, 0xA, D_002B6D70, sprKeepColor(rpk, 0x13));
+        sprSetColorFade(rpk, 0x14, 2, 0xA, D_002B6D70, sprKeepColor(rpk, 0x14));
+        sprSetColorFade(rpk, 0x15, 2, 0xA, D_002B6D70, sprKeepColor(rpk, 0x15));
+        sprSetColorFade(rpk, 0x16, 2, 0xA, D_002B6D70, sprKeepColor(rpk, 0x16));
+        sprSetColorFade(rpk, 0x17, 2, 0xA, D_002B6D70, sprKeepColor(rpk, 0x17));
+        sprSetColorFade(rpk, 0x18, 2, 0xA, D_002B6D70, sprKeepColor(rpk, 0x18));
+        sprSetColorFade(rpk, 0x19, 2, 0xA, D_002B6D70, sprKeepColor(rpk, 0x19));
+        sprSetColorFade(rpk, 0x1A, 2, 0xA, D_002B6D70, sprKeepColor(rpk, 0x1A));
+        sprSetColorFade(rpk, 0x1B, 2, 0xA, D_002B6D70, sprKeepColor(rpk, 0x1B));
+        sprSetColorFade(rpk, 0x1C, 2, 0xA, D_002B6D70, sprKeepColor(rpk, 0x1C));
+        sprSetColorFade(rpk, 0x1D, 2, 0xA, D_002B6D70, sprKeepColor(rpk, 0x1D));
         {
             int *kept = sprKeepColor(rpk, self->m_optSpr[0]);
-            func_0018D7EC(rpk, self->m_optSpr[0], 2, 0xA, D_002B6D70, kept);
+            sprSetColorFade(rpk, self->m_optSpr[0], 2, 0xA, D_002B6D70, kept);
         }
         {
             int *kept = sprKeepColor(rpk, self->m_optSpr[1]);
-            func_0018D7EC(rpk, self->m_optSpr[1], 2, 0xA, D_002B6D70, kept);
+            sprSetColorFade(rpk, self->m_optSpr[1], 2, 0xA, D_002B6D70, kept);
         }
         {
             int *kept = sprKeepColor(rpk, self->m_optSpr[2]);
-            func_0018D7EC(rpk, self->m_optSpr[2], 2, 0xA, D_002B6D70, kept);
+            sprSetColorFade(rpk, self->m_optSpr[2], 2, 0xA, D_002B6D70, kept);
         }
         {
             int *kept = sprKeepColor(rpk, self->m_optSpr[3]);
-            func_0018D7EC(rpk, self->m_optSpr[3], 2, 0xA, D_002B6D70, kept);
+            sprSetColorFade(rpk, self->m_optSpr[3], 2, 0xA, D_002B6D70, kept);
         }
         {
             int *kept = sprKeepColor(rpk, self->m_optSpr[4]);
-            func_0018D7EC(rpk, self->m_optSpr[4], 2, 0xA, D_002B6D70, kept);
+            sprSetColorFade(rpk, self->m_optSpr[4], 2, 0xA, D_002B6D70, kept);
         }
         if (sprIsOn(rpk, 0x6A)) {
-            func_0018D7EC(rpk, 0x6A, 2, 0xA, D_002B6D70, sprKeepColor(rpk, 0x6A));
+            sprSetColorFade(rpk, 0x6A, 2, 0xA, D_002B6D70, sprKeepColor(rpk, 0x6A));
             int *kept = sprKeepColor(rpk, 0x6B);
             MnuRpk *view = &self->m_rpk0;
-            func_0018D7EC(view, 0x6B, 2, 0xA, D_002B6D70, kept);
-            func_0018D7EC(view, 0x6C, 2, 0xA, D_002B6D70, sprKeepColor(view, 0x6C));
-            func_0018D7EC(view, 0x6D, 2, 0xA, D_002B6D70, sprKeepColor(view, 0x6D));
-            func_0018D7EC(view, 0x6E, 2, 0xA, D_002B6D70, sprKeepColor(view, 0x6E));
-            func_0018D7EC(view, 0x6F, 2, 0xA, D_002B6D70, sprKeepColor(view, 0x6F));
-            func_0018D7EC(view, 0x70, 2, 0xA, D_002B6D70, sprKeepColor(view, 0x70));
-            func_0018D7EC(view, 0x71, 2, 0xA, D_002B6D70, sprKeepColor(view, 0x71));
+            sprSetColorFade(view, 0x6B, 2, 0xA, D_002B6D70, kept);
+            sprSetColorFade(view, 0x6C, 2, 0xA, D_002B6D70, sprKeepColor(view, 0x6C));
+            sprSetColorFade(view, 0x6D, 2, 0xA, D_002B6D70, sprKeepColor(view, 0x6D));
+            sprSetColorFade(view, 0x6E, 2, 0xA, D_002B6D70, sprKeepColor(view, 0x6E));
+            sprSetColorFade(view, 0x6F, 2, 0xA, D_002B6D70, sprKeepColor(view, 0x6F));
+            sprSetColorFade(view, 0x70, 2, 0xA, D_002B6D70, sprKeepColor(view, 0x70));
+            sprSetColorFade(view, 0x71, 2, 0xA, D_002B6D70, sprKeepColor(view, 0x71));
         }
         self->m_unk2420 = 0;
         break;
@@ -333,19 +333,19 @@ extern "C" int func_001B69D0(MnuItemView *self, int mode)
         rpk->setSprVis10(0x5B, 1);
         sprShow(rpk, 0x5B, 1);
         sprSetColor(rpk, 0x5B, 0x80, 0x80, 0x80, 0x80);
-        func_0018F0EC(rpk, 0x6A, 3, -1);
-        func_0018F0EC(rpk, 0x6C, 1, -1);
-        func_0018F0EC(rpk, 0x6D, 1, -1);
-        func_0018F0EC(rpk, 0x6E, 1, -1);
+        sprSetTrackAndMotion(rpk, 0x6A, 3, -1);
+        sprSetTrackAndMotion(rpk, 0x6C, 1, -1);
+        sprSetTrackAndMotion(rpk, 0x6D, 1, -1);
+        sprSetTrackAndMotion(rpk, 0x6E, 1, -1);
         rpk->setSprVis10(0x6F, 1);
         rpk->setSprVis10(0x70, 1);
         rpk->setSprVis10(0x71, 1);
-        func_0018D7EC(rpk, 0x6F, 1, 0xA, D_002B6D70, D_002B6D60);
-        func_0018D7EC(rpk, 0x70, 1, 0xA, D_002B6D70, D_002B6D60);
-        func_0018D7EC(rpk, 0x71, 1, 0xA, D_002B6D70, D_002B6D60);
-        func_0018C4D8(rpk, 0x6F, 1);
-        func_0018C4D8(rpk, 0x70, 1);
-        func_0018C4D8(rpk, 0x71, 1);
+        sprSetColorFade(rpk, 0x6F, 1, 0xA, D_002B6D70, D_002B6D60);
+        sprSetColorFade(rpk, 0x70, 1, 0xA, D_002B6D70, D_002B6D60);
+        sprSetColorFade(rpk, 0x71, 1, 0xA, D_002B6D70, D_002B6D60);
+        sprSetTrackNo(rpk, 0x6F, 1);
+        sprSetTrackNo(rpk, 0x70, 1);
+        sprSetTrackNo(rpk, 0x71, 1);
         rpk->setSprVis0C(0x6F, 1);
         rpk->setSprVis0C(0x70, 1);
         rpk->setSprVis0C(0x71, 1);
@@ -356,25 +356,25 @@ extern "C" int func_001B69D0(MnuItemView *self, int mode)
         rpk->setSprVis10(0x5D, 1);
         rpk->setSprVis10(0x5E, 1);
         rpk->setSprVis10(0x5F, 1);
-        func_0018D7EC(rpk, 0x5C, 1, 0xA, D_002B6D70, D_002B6D60);
-        func_0018D7EC(rpk, 0x5D, 1, 0xA, D_002B6D70, D_002B6D60);
-        func_0018D7EC(rpk, 0x5E, 1, 0xA, D_002B6D70, D_002B6D60);
-        func_0018D7EC(rpk, 0x5F, 1, 0xA, D_002B6D70, D_002B6D60);
+        sprSetColorFade(rpk, 0x5C, 1, 0xA, D_002B6D70, D_002B6D60);
+        sprSetColorFade(rpk, 0x5D, 1, 0xA, D_002B6D70, D_002B6D60);
+        sprSetColorFade(rpk, 0x5E, 1, 0xA, D_002B6D70, D_002B6D60);
+        sprSetColorFade(rpk, 0x5F, 1, 0xA, D_002B6D70, D_002B6D60);
         for (int i = 0; i < 12; i++) {
             if (self->m_slotPtrs[i]->m_item.m_uid != 0xA00) {
-                func_0018F1F4(&self->m_rpk0, i + 0x30, 0xA, 0x1E, 0, -1, D_002B6D70, D_002B6D90);
-                func_0018F1F4(&self->m_rpk0, i + 0x3D, 0xA, 0x1E, 0, -1, D_002B6D70, D_002B6D90);
+                sprFadeInWithTrack(&self->m_rpk0, i + 0x30, 0xA, 0x1E, 0, -1, D_002B6D70, D_002B6D90);
+                sprFadeInWithTrack(&self->m_rpk0, i + 0x3D, 0xA, 0x1E, 0, -1, D_002B6D70, D_002B6D90);
             }
         }
         {
             MnuRpk *rpk = &self->m_rpk0;
             if (sprIsOn(rpk, 0x4F)) {
-                func_0018F1F4(rpk, 0x4F, 0xA, 0x1E, 0, -1, D_002B6D70, D_002B6D90);
+                sprFadeInWithTrack(rpk, 0x4F, 0xA, 0x1E, 0, -1, D_002B6D70, D_002B6D90);
             }
             if (sprIsOn(rpk, 0x50)) {
-                func_0018F1F4(rpk, 0x50, 0xA, 0x1E, 0, -1, D_002B6D70, D_002B6D90);
+                sprFadeInWithTrack(rpk, 0x50, 0xA, 0x1E, 0, -1, D_002B6D70, D_002B6D90);
             }
-            func_0018F1F4(rpk, 0x51, 0xA, 0x1E, 0, -1, D_002B6D70, D_002B6D90);
+            sprFadeInWithTrack(rpk, 0x51, 0xA, 0x1E, 0, -1, D_002B6D70, D_002B6D90);
             sprLoadColor(rpk, 3);
             sprLoadColor(rpk, 4);
             sprLoadColor(rpk, 5);
@@ -382,28 +382,28 @@ extern "C" int func_001B69D0(MnuItemView *self, int mode)
             sprLoadColor(rpk, 7);
             sprLoadColor(rpk, 8);
             sprLoadColor(rpk, 9);
-            func_0018C4D8(rpk, 3, 2);
-            func_0018C4D8(rpk, 4, 2);
-            func_0018C4D8(rpk, 5, 2);
-            func_0018C4D8(rpk, 6, 2);
-            func_0018C4D8(rpk, 7, 2);
-            func_0018C4D8(rpk, 8, 2);
-            func_0018C4D8(rpk, 9, 2);
+            sprSetTrackNo(rpk, 3, 2);
+            sprSetTrackNo(rpk, 4, 2);
+            sprSetTrackNo(rpk, 5, 2);
+            sprSetTrackNo(rpk, 6, 2);
+            sprSetTrackNo(rpk, 7, 2);
+            sprSetTrackNo(rpk, 8, 2);
+            sprSetTrackNo(rpk, 9, 2);
             sprLoadColor(rpk, 0x63);
-            func_0018C4D8(rpk, 0x63, 2);
+            sprSetTrackNo(rpk, 0x63, 2);
             sprLoadColor(rpk, 0x64);
-            func_0018C4D8(rpk, 0x64, 2);
+            sprSetTrackNo(rpk, 0x64, 2);
             sprLoadColor(rpk, 0x65);
-            func_0018C4D8(rpk, 0x65, 2);
-            func_0018F1F4(rpk, 0x3C, 0xA, 0x1E, 0, -1, D_002B6D70, D_002B6D90);
-            func_0018F0EC(rpk, 0x13, 2, -1);
-            func_0018F0EC(rpk, 0x14, 2, -1);
-            func_0018F0EC(rpk, 0x15, 2, -1);
-            func_0018F0EC(rpk, 0x16, 2, -1);
-            func_0018F0EC(rpk, 0x17, 2, -1);
+            sprSetTrackNo(rpk, 0x65, 2);
+            sprFadeInWithTrack(rpk, 0x3C, 0xA, 0x1E, 0, -1, D_002B6D70, D_002B6D90);
+            sprSetTrackAndMotion(rpk, 0x13, 2, -1);
+            sprSetTrackAndMotion(rpk, 0x14, 2, -1);
+            sprSetTrackAndMotion(rpk, 0x15, 2, -1);
+            sprSetTrackAndMotion(rpk, 0x16, 2, -1);
+            sprSetTrackAndMotion(rpk, 0x17, 2, -1);
             rpk->setSprVis10(0x1F, 2);
             rpk->m_sprTbl[0x1F].m_time = 0x1E;
-            func_0018D7EC(rpk, 0x1F, 1, 0xA, sprKeepColor(rpk, 0x1F), D_002B6D90);
+            sprSetColorFade(rpk, 0x1F, 1, 0xA, sprKeepColor(rpk, 0x1F), D_002B6D90);
             sprSetY(rpk, 0x1F, 0xF30);
             sprSetY(rpk, 0x13, 0xD40);
             sprSetY(rpk, 0x14, 0xDE0);
@@ -415,114 +415,114 @@ extern "C" int func_001B69D0(MnuItemView *self, int mode)
     }
     case 2: {
         MnuRpk *rpk = &self->m_rpk0;
-        func_0018D7EC(rpk, 0x58, 2, 0xA, D_002B6D70, D_002B6D60);
+        sprSetColorFade(rpk, 0x58, 2, 0xA, D_002B6D70, D_002B6D60);
         sprFade(rpk, 0x58, 4, 0xA);
-        func_0018D7EC(rpk, 0x59, 2, 0xA, D_002B6D70, D_002B6D60);
+        sprSetColorFade(rpk, 0x59, 2, 0xA, D_002B6D70, D_002B6D60);
         sprFade(rpk, 0x59, 4, 0xA);
-        func_0018D7EC(rpk, 0x60, 2, 0xA, D_002B6D70, D_002B6D60);
+        sprSetColorFade(rpk, 0x60, 2, 0xA, D_002B6D70, D_002B6D60);
         sprFade(rpk, 0x60, 4, 0xA);
-        func_0018D7EC(rpk, 0x5A, 2, 0xA, D_002B6D70, D_002B6D60);
+        sprSetColorFade(rpk, 0x5A, 2, 0xA, D_002B6D70, D_002B6D60);
         sprFade(rpk, 0x5A, 4, 0xA);
-        func_0018D7EC(rpk, 0x5B, 2, 0xA, D_002B6D70, D_002B6D60);
+        sprSetColorFade(rpk, 0x5B, 2, 0xA, D_002B6D70, D_002B6D60);
         sprFade(rpk, 0x5B, 4, 0xA);
-        func_0018D7EC(rpk, 0x6A, 2, 0xA, D_002B6D70, D_002B6D60);
-        func_0018D7EC(rpk, 0x6C, 2, 0xA, D_002B6D70, sprKeepColor(rpk, 0x6C));
-        func_0018D7EC(rpk, 0x6D, 2, 0xA, D_002B6D70, sprKeepColor(rpk, 0x6D));
-        func_0018D7EC(rpk, 0x6E, 2, 0xA, D_002B6D70, sprKeepColor(rpk, 0x6E));
-        func_0018D7EC(rpk, 0x6F, 2, 0xA, D_002B6D70, D_002B6D60);
-        func_0018D7EC(rpk, 0x70, 2, 0xA, D_002B6D70, D_002B6D60);
-        func_0018D7EC(rpk, 0x71, 2, 0xA, D_002B6D70, D_002B6D60);
+        sprSetColorFade(rpk, 0x6A, 2, 0xA, D_002B6D70, D_002B6D60);
+        sprSetColorFade(rpk, 0x6C, 2, 0xA, D_002B6D70, sprKeepColor(rpk, 0x6C));
+        sprSetColorFade(rpk, 0x6D, 2, 0xA, D_002B6D70, sprKeepColor(rpk, 0x6D));
+        sprSetColorFade(rpk, 0x6E, 2, 0xA, D_002B6D70, sprKeepColor(rpk, 0x6E));
+        sprSetColorFade(rpk, 0x6F, 2, 0xA, D_002B6D70, D_002B6D60);
+        sprSetColorFade(rpk, 0x70, 2, 0xA, D_002B6D70, D_002B6D60);
+        sprSetColorFade(rpk, 0x71, 2, 0xA, D_002B6D70, D_002B6D60);
         sprFade(rpk, 0x5C, 4, 0xA);
         sprFade(rpk, 0x5D, 4, 0xA);
         sprFade(rpk, 0x5E, 4, 0xA);
         sprFade(rpk, 0x5F, 4, 0xA);
-        func_0018D7EC(rpk, 0x5C, 2, 0xA, D_002B6D70, D_002B6D60);
-        func_0018D7EC(rpk, 0x5D, 2, 0xA, D_002B6D70, D_002B6D60);
-        func_0018D7EC(rpk, 0x5E, 2, 0xA, D_002B6D70, D_002B6D60);
-        func_0018D7EC(rpk, 0x5F, 2, 0xA, D_002B6D70, D_002B6D60);
-        func_0018D7EC(rpk, 0x30, 2, 0xA, D_002B6D70, sprKeepColor(rpk, 0x30));
-        func_0018D7EC(rpk, 0x31, 2, 0xA, D_002B6D70, sprKeepColor(rpk, 0x31));
-        func_0018D7EC(rpk, 0x32, 2, 0xA, D_002B6D70, sprKeepColor(rpk, 0x32));
-        func_0018D7EC(rpk, 0x33, 2, 0xA, D_002B6D70, sprKeepColor(rpk, 0x33));
-        func_0018D7EC(rpk, 0x34, 2, 0xA, D_002B6D70, sprKeepColor(rpk, 0x34));
-        func_0018D7EC(rpk, 0x35, 2, 0xA, D_002B6D70, sprKeepColor(rpk, 0x35));
-        func_0018D7EC(rpk, 0x36, 2, 0xA, D_002B6D70, sprKeepColor(rpk, 0x36));
-        func_0018D7EC(rpk, 0x37, 2, 0xA, D_002B6D70, sprKeepColor(rpk, 0x37));
-        func_0018D7EC(rpk, 0x38, 2, 0xA, D_002B6D70, sprKeepColor(rpk, 0x38));
-        func_0018D7EC(rpk, 0x39, 2, 0xA, D_002B6D70, sprKeepColor(rpk, 0x39));
-        func_0018D7EC(rpk, 0x3A, 2, 0xA, D_002B6D70, sprKeepColor(rpk, 0x3A));
-        func_0018D7EC(rpk, 0x3B, 2, 0xA, D_002B6D70, sprKeepColor(rpk, 0x3B));
-        func_0018D7EC(rpk, 0x3D, 2, 0xA, D_002B6D70, sprKeepColor(rpk, 0x3D));
-        func_0018D7EC(rpk, 0x3E, 2, 0xA, D_002B6D70, sprKeepColor(rpk, 0x3E));
-        func_0018D7EC(rpk, 0x3F, 2, 0xA, D_002B6D70, sprKeepColor(rpk, 0x3F));
-        func_0018D7EC(rpk, 0x40, 2, 0xA, D_002B6D70, sprKeepColor(rpk, 0x40));
-        func_0018D7EC(rpk, 0x41, 2, 0xA, D_002B6D70, sprKeepColor(rpk, 0x41));
-        func_0018D7EC(rpk, 0x42, 2, 0xA, D_002B6D70, sprKeepColor(rpk, 0x42));
-        func_0018D7EC(rpk, 0x43, 2, 0xA, D_002B6D70, sprKeepColor(rpk, 0x43));
-        func_0018D7EC(rpk, 0x44, 2, 0xA, D_002B6D70, sprKeepColor(rpk, 0x44));
-        func_0018D7EC(rpk, 0x45, 2, 0xA, D_002B6D70, sprKeepColor(rpk, 0x45));
-        func_0018D7EC(rpk, 0x46, 2, 0xA, D_002B6D70, sprKeepColor(rpk, 0x46));
-        func_0018D7EC(rpk, 0x47, 2, 0xA, D_002B6D70, sprKeepColor(rpk, 0x47));
-        func_0018D7EC(rpk, 0x48, 2, 0xA, D_002B6D70, sprKeepColor(rpk, 0x48));
-        func_0018D7EC(rpk, 0x3, 2, 0xA, D_002B6D70, sprKeepColor(rpk, 0x3));
-        func_0018D7EC(rpk, 0x4, 2, 0xA, D_002B6D70, sprKeepColor(rpk, 0x4));
-        func_0018D7EC(rpk, 0x5, 2, 0xA, D_002B6D70, sprKeepColor(rpk, 0x5));
-        func_0018D7EC(rpk, 0x6, 2, 0xA, D_002B6D70, sprKeepColor(rpk, 0x6));
-        func_0018D7EC(rpk, 0x7, 2, 0xA, D_002B6D70, sprKeepColor(rpk, 0x7));
-        func_0018D7EC(rpk, 0x8, 2, 0xA, D_002B6D70, sprKeepColor(rpk, 0x8));
-        func_0018D7EC(rpk, 0x9, 2, 0xA, D_002B6D70, sprKeepColor(rpk, 0x9));
-        func_0018D7EC(rpk, 0x63, 2, 0xA, D_002B6D70, sprKeepColor(rpk, 0x63));
-        func_0018D7EC(rpk, 0x64, 2, 0xA, D_002B6D70, sprKeepColor(rpk, 0x64));
-        func_0018D7EC(rpk, 0x65, 2, 0xA, D_002B6D70, sprKeepColor(rpk, 0x65));
-        func_0018D7EC(rpk, 0x3C, 2, 0xA, D_002B6D70, sprKeepColor(rpk, 0x3C));
-        func_0018D7EC(rpk, 0x4F, 2, 0xA, D_002B6D70, sprKeepColor(rpk, 0x4F));
-        func_0018D7EC(rpk, 0x50, 2, 0xA, D_002B6D70, sprKeepColor(rpk, 0x50));
-        func_0018D7EC(rpk, 0x51, 2, 0xA, D_002B6D70, sprKeepColor(rpk, 0x51));
-        func_0018D7EC(rpk, 0x13, 2, 0xA, D_002B6D70, sprKeepColor(rpk, 0x13));
-        func_0018D7EC(rpk, 0x14, 2, 0xA, D_002B6D70, sprKeepColor(rpk, 0x14));
-        func_0018D7EC(rpk, 0x15, 2, 0xA, D_002B6D70, sprKeepColor(rpk, 0x15));
-        func_0018D7EC(rpk, 0x16, 2, 0xA, D_002B6D70, sprKeepColor(rpk, 0x16));
-        func_0018D7EC(rpk, 0x17, 2, 0xA, D_002B6D70, sprKeepColor(rpk, 0x17));
-        func_0018D7EC(rpk, 0x1F, 2, 0xA, D_002B6D70, sprKeepColor(rpk, 0x1F));
+        sprSetColorFade(rpk, 0x5C, 2, 0xA, D_002B6D70, D_002B6D60);
+        sprSetColorFade(rpk, 0x5D, 2, 0xA, D_002B6D70, D_002B6D60);
+        sprSetColorFade(rpk, 0x5E, 2, 0xA, D_002B6D70, D_002B6D60);
+        sprSetColorFade(rpk, 0x5F, 2, 0xA, D_002B6D70, D_002B6D60);
+        sprSetColorFade(rpk, 0x30, 2, 0xA, D_002B6D70, sprKeepColor(rpk, 0x30));
+        sprSetColorFade(rpk, 0x31, 2, 0xA, D_002B6D70, sprKeepColor(rpk, 0x31));
+        sprSetColorFade(rpk, 0x32, 2, 0xA, D_002B6D70, sprKeepColor(rpk, 0x32));
+        sprSetColorFade(rpk, 0x33, 2, 0xA, D_002B6D70, sprKeepColor(rpk, 0x33));
+        sprSetColorFade(rpk, 0x34, 2, 0xA, D_002B6D70, sprKeepColor(rpk, 0x34));
+        sprSetColorFade(rpk, 0x35, 2, 0xA, D_002B6D70, sprKeepColor(rpk, 0x35));
+        sprSetColorFade(rpk, 0x36, 2, 0xA, D_002B6D70, sprKeepColor(rpk, 0x36));
+        sprSetColorFade(rpk, 0x37, 2, 0xA, D_002B6D70, sprKeepColor(rpk, 0x37));
+        sprSetColorFade(rpk, 0x38, 2, 0xA, D_002B6D70, sprKeepColor(rpk, 0x38));
+        sprSetColorFade(rpk, 0x39, 2, 0xA, D_002B6D70, sprKeepColor(rpk, 0x39));
+        sprSetColorFade(rpk, 0x3A, 2, 0xA, D_002B6D70, sprKeepColor(rpk, 0x3A));
+        sprSetColorFade(rpk, 0x3B, 2, 0xA, D_002B6D70, sprKeepColor(rpk, 0x3B));
+        sprSetColorFade(rpk, 0x3D, 2, 0xA, D_002B6D70, sprKeepColor(rpk, 0x3D));
+        sprSetColorFade(rpk, 0x3E, 2, 0xA, D_002B6D70, sprKeepColor(rpk, 0x3E));
+        sprSetColorFade(rpk, 0x3F, 2, 0xA, D_002B6D70, sprKeepColor(rpk, 0x3F));
+        sprSetColorFade(rpk, 0x40, 2, 0xA, D_002B6D70, sprKeepColor(rpk, 0x40));
+        sprSetColorFade(rpk, 0x41, 2, 0xA, D_002B6D70, sprKeepColor(rpk, 0x41));
+        sprSetColorFade(rpk, 0x42, 2, 0xA, D_002B6D70, sprKeepColor(rpk, 0x42));
+        sprSetColorFade(rpk, 0x43, 2, 0xA, D_002B6D70, sprKeepColor(rpk, 0x43));
+        sprSetColorFade(rpk, 0x44, 2, 0xA, D_002B6D70, sprKeepColor(rpk, 0x44));
+        sprSetColorFade(rpk, 0x45, 2, 0xA, D_002B6D70, sprKeepColor(rpk, 0x45));
+        sprSetColorFade(rpk, 0x46, 2, 0xA, D_002B6D70, sprKeepColor(rpk, 0x46));
+        sprSetColorFade(rpk, 0x47, 2, 0xA, D_002B6D70, sprKeepColor(rpk, 0x47));
+        sprSetColorFade(rpk, 0x48, 2, 0xA, D_002B6D70, sprKeepColor(rpk, 0x48));
+        sprSetColorFade(rpk, 0x3, 2, 0xA, D_002B6D70, sprKeepColor(rpk, 0x3));
+        sprSetColorFade(rpk, 0x4, 2, 0xA, D_002B6D70, sprKeepColor(rpk, 0x4));
+        sprSetColorFade(rpk, 0x5, 2, 0xA, D_002B6D70, sprKeepColor(rpk, 0x5));
+        sprSetColorFade(rpk, 0x6, 2, 0xA, D_002B6D70, sprKeepColor(rpk, 0x6));
+        sprSetColorFade(rpk, 0x7, 2, 0xA, D_002B6D70, sprKeepColor(rpk, 0x7));
+        sprSetColorFade(rpk, 0x8, 2, 0xA, D_002B6D70, sprKeepColor(rpk, 0x8));
+        sprSetColorFade(rpk, 0x9, 2, 0xA, D_002B6D70, sprKeepColor(rpk, 0x9));
+        sprSetColorFade(rpk, 0x63, 2, 0xA, D_002B6D70, sprKeepColor(rpk, 0x63));
+        sprSetColorFade(rpk, 0x64, 2, 0xA, D_002B6D70, sprKeepColor(rpk, 0x64));
+        sprSetColorFade(rpk, 0x65, 2, 0xA, D_002B6D70, sprKeepColor(rpk, 0x65));
+        sprSetColorFade(rpk, 0x3C, 2, 0xA, D_002B6D70, sprKeepColor(rpk, 0x3C));
+        sprSetColorFade(rpk, 0x4F, 2, 0xA, D_002B6D70, sprKeepColor(rpk, 0x4F));
+        sprSetColorFade(rpk, 0x50, 2, 0xA, D_002B6D70, sprKeepColor(rpk, 0x50));
+        sprSetColorFade(rpk, 0x51, 2, 0xA, D_002B6D70, sprKeepColor(rpk, 0x51));
+        sprSetColorFade(rpk, 0x13, 2, 0xA, D_002B6D70, sprKeepColor(rpk, 0x13));
+        sprSetColorFade(rpk, 0x14, 2, 0xA, D_002B6D70, sprKeepColor(rpk, 0x14));
+        sprSetColorFade(rpk, 0x15, 2, 0xA, D_002B6D70, sprKeepColor(rpk, 0x15));
+        sprSetColorFade(rpk, 0x16, 2, 0xA, D_002B6D70, sprKeepColor(rpk, 0x16));
+        sprSetColorFade(rpk, 0x17, 2, 0xA, D_002B6D70, sprKeepColor(rpk, 0x17));
+        sprSetColorFade(rpk, 0x1F, 2, 0xA, D_002B6D70, sprKeepColor(rpk, 0x1F));
         break;
     }
     case 3: {
         MnuRpk *rpk = &self->m_rpk0;
         rpk->m_sprTbl[2].m_basePos[1] = 0;
-        func_0018D7EC(rpk, 0xA, 1, 0xA, sprKeepColor(rpk, 0xA), D_002B6D90);
-        func_0018D7EC(rpk, 0xB, 1, 0xA, sprKeepColor(rpk, 0xB), D_002B6D90);
-        func_0018D7EC(rpk, 0xC, 1, 0xA, sprKeepColor(rpk, 0xC), D_002B6D90);
-        func_0018D7EC(rpk, 0xF, 1, 0xA, sprKeepColor(rpk, 0xF), D_002B6D90);
-        func_0018D7EC(rpk, 0x10, 1, 0xA, sprKeepColor(rpk, 0x10), D_002B6D90);
-        func_0018D7EC(rpk, 0x49, 1, 0xA, sprKeepColor(rpk, 0x49), D_002B6D90);
-        func_0018D7EC(rpk, 0x4A, 1, 0xA, sprKeepColor(rpk, 0x4A), D_002B6D90);
-        func_0018D7EC(rpk, 0x4B, 1, 0xA, sprKeepColor(rpk, 0x4B), D_002B6D90);
-        func_0018D7EC(rpk, 0x4C, 1, 0xA, sprKeepColor(rpk, 0x4C), D_002B6D90);
-        func_0018D7EC(rpk, 0x52, 1, 0xA, sprKeepColor(rpk, 0x52), D_002B6D90);
-        func_0018D7EC(rpk, 0x53, 1, 0xA, sprKeepColor(rpk, 0x53), D_002B6D90);
-        func_0018D7EC(rpk, 0x54, 1, 0xA, sprKeepColor(rpk, 0x54), D_002B6D90);
-        func_0018D7EC(rpk, 0x56, 1, 0xA, sprKeepColor(rpk, 0x56), D_002B6D90);
-        func_0018D7EC(rpk, 0x12, 1, 0xA, sprKeepColor(rpk, 0x12), D_002B6D60);
-        func_0018C4D8(rpk, 0x11, 1);
+        sprSetColorFade(rpk, 0xA, 1, 0xA, sprKeepColor(rpk, 0xA), D_002B6D90);
+        sprSetColorFade(rpk, 0xB, 1, 0xA, sprKeepColor(rpk, 0xB), D_002B6D90);
+        sprSetColorFade(rpk, 0xC, 1, 0xA, sprKeepColor(rpk, 0xC), D_002B6D90);
+        sprSetColorFade(rpk, 0xF, 1, 0xA, sprKeepColor(rpk, 0xF), D_002B6D90);
+        sprSetColorFade(rpk, 0x10, 1, 0xA, sprKeepColor(rpk, 0x10), D_002B6D90);
+        sprSetColorFade(rpk, 0x49, 1, 0xA, sprKeepColor(rpk, 0x49), D_002B6D90);
+        sprSetColorFade(rpk, 0x4A, 1, 0xA, sprKeepColor(rpk, 0x4A), D_002B6D90);
+        sprSetColorFade(rpk, 0x4B, 1, 0xA, sprKeepColor(rpk, 0x4B), D_002B6D90);
+        sprSetColorFade(rpk, 0x4C, 1, 0xA, sprKeepColor(rpk, 0x4C), D_002B6D90);
+        sprSetColorFade(rpk, 0x52, 1, 0xA, sprKeepColor(rpk, 0x52), D_002B6D90);
+        sprSetColorFade(rpk, 0x53, 1, 0xA, sprKeepColor(rpk, 0x53), D_002B6D90);
+        sprSetColorFade(rpk, 0x54, 1, 0xA, sprKeepColor(rpk, 0x54), D_002B6D90);
+        sprSetColorFade(rpk, 0x56, 1, 0xA, sprKeepColor(rpk, 0x56), D_002B6D90);
+        sprSetColorFade(rpk, 0x12, 1, 0xA, sprKeepColor(rpk, 0x12), D_002B6D60);
+        sprSetTrackNo(rpk, 0x11, 1);
         rpk->m_sprTbl[0x11].m_rgba[0] = 0x80;
         rpk->m_sprTbl[0x11].m_rgba[1] = 0x80;
         rpk->m_sprTbl[0x11].m_rgba[2] = 0x80;
         rpk->m_sprTbl[0x11].m_rgba[3] = 0x80;
         for (int i = 0; i < 12; i++) {
             if (self->m_slotPtrs[i]->m_item.m_uid != 0xA00) {
-                func_0018F1F4(&self->m_rpk0, i + 0x30, 0xA, 0x1E, 0, -1, D_002B6D70, D_002B6D90);
-                func_0018F1F4(&self->m_rpk0, i + 0x3D, 0xA, 0x1E, 0, -1, D_002B6D70, D_002B6D90);
+                sprFadeInWithTrack(&self->m_rpk0, i + 0x30, 0xA, 0x1E, 0, -1, D_002B6D70, D_002B6D90);
+                sprFadeInWithTrack(&self->m_rpk0, i + 0x3D, 0xA, 0x1E, 0, -1, D_002B6D70, D_002B6D90);
             }
         }
         {
             MnuRpk *rpk = &self->m_rpk0;
             if (sprIsOn(rpk, 0x4F)) {
-                func_0018F1F4(rpk, 0x4F, 0xA, 0x1E, 0, -1, D_002B6D70, D_002B6D90);
+                sprFadeInWithTrack(rpk, 0x4F, 0xA, 0x1E, 0, -1, D_002B6D70, D_002B6D90);
             }
             if (sprIsOn(rpk, 0x50)) {
-                func_0018F1F4(rpk, 0x50, 0xA, 0x1E, 0, -1, D_002B6D70, D_002B6D90);
+                sprFadeInWithTrack(rpk, 0x50, 0xA, 0x1E, 0, -1, D_002B6D70, D_002B6D90);
             }
-            func_0018F1F4(rpk, 0x51, 0xA, 0x1E, 0, -1, D_002B6D70, D_002B6D90);
+            sprFadeInWithTrack(rpk, 0x51, 0xA, 0x1E, 0, -1, D_002B6D70, D_002B6D90);
             sprLoadColor(rpk, 3);
             sprLoadColor(rpk, 4);
             sprLoadColor(rpk, 5);
@@ -530,21 +530,21 @@ extern "C" int func_001B69D0(MnuItemView *self, int mode)
             sprLoadColor(rpk, 7);
             sprLoadColor(rpk, 8);
             sprLoadColor(rpk, 9);
-            func_0018C4D8(rpk, 3, 1);
-            func_0018C4D8(rpk, 4, 1);
-            func_0018C4D8(rpk, 5, 1);
-            func_0018C4D8(rpk, 6, 1);
-            func_0018C4D8(rpk, 7, 1);
-            func_0018C4D8(rpk, 8, 1);
-            func_0018C4D8(rpk, 9, 1);
+            sprSetTrackNo(rpk, 3, 1);
+            sprSetTrackNo(rpk, 4, 1);
+            sprSetTrackNo(rpk, 5, 1);
+            sprSetTrackNo(rpk, 6, 1);
+            sprSetTrackNo(rpk, 7, 1);
+            sprSetTrackNo(rpk, 8, 1);
+            sprSetTrackNo(rpk, 9, 1);
             func_001BD028(self, self->m_curSlot);
             sprLoadColor(rpk, 0x63);
-            func_0018C4D8(rpk, 0x63, 1);
+            sprSetTrackNo(rpk, 0x63, 1);
             sprLoadColor(rpk, 0x64);
-            func_0018C4D8(rpk, 0x64, 1);
+            sprSetTrackNo(rpk, 0x64, 1);
             sprLoadColor(rpk, 0x65);
-            func_0018C4D8(rpk, 0x65, 1);
-            func_0018F1F4(rpk, 0x3C, 0xA, 0x1E, 0, -1, D_002B6D70, D_002B6D90);
+            sprSetTrackNo(rpk, 0x65, 1);
+            sprFadeInWithTrack(rpk, 0x3C, 0xA, 0x1E, 0, -1, D_002B6D70, D_002B6D90);
             sprSetY(rpk, 0x1F, 0x1060);
             sprSetY(rpk, 0x13, 0xA00);
             sprSetY(rpk, 0x14, 0xAA0);
@@ -563,10 +563,10 @@ extern "C" int func_001B69D0(MnuItemView *self, int mode)
 extern "C" void func_001AEE8C(MnuItem *);
 extern "C" const char *func_001AD7D4(int);
 extern "C" int func_001B1B34(MnuItemView *, int) ASM_NOTHROW;
-extern "C" int func_0018BCC0(MnuRpk *, int);
-extern "C" int func_0018C068(MnuRpk *);
-extern "C" int func_0018C130(MnuRpk *);
-extern "C" void func_0018C190(MnuRpk *, MnuRpkInitEnt *);
+extern "C" int mnuRpkInit(MnuRpk *, int);
+extern "C" int mnuRpkStep(MnuRpk *);
+extern "C" int mnuRpkTerm(MnuRpk *);
+extern "C" void mnuRpkInitSprites(MnuRpk *, MnuRpkInitEnt *);
 extern "C" void func_001C5240(GamMan *, int, int);
 extern "C" void func_001CF7D0(GamMan *, const GamMsgRect *);
 extern "C" void func_001CF854(GamMan *, const char *, int, int);
@@ -599,7 +599,7 @@ extern "C" int func_001BA3A0(MnuItemView *self, const BedPad *pad)
     case 0: {
         SprTexture *loader = &self->m_rpk2.m_loader;
         func_001AEE8C((MnuItem *)self);
-        func_0018BCC0(&self->m_rpk2, 3);
+        mnuRpkInit(&self->m_rpk2, 3);
         loader->m_texInfo = (DogTexInfo *)self->m_unk23E0;
         MnuRpk *rpk = &self->m_rpk0;
         rpk->m_sprTbl[0x6F].m_vis10 = 4;
@@ -631,7 +631,7 @@ extern "C" int func_001BA3A0(MnuItemView *self, const BedPad *pad)
             func_001C51E0(&D_007812C0, 2, 0xA);
             self->m_subState = 2;
             rpk->m_tbl = D_002B8810;
-            func_0018C190(rpk, D_002B8740);
+            mnuRpkInitSprites(rpk, D_002B8740);
             rpk->m_active = 1;
             rpk->m_sprTbl[0].m_vis10 = 2;
         }
@@ -657,7 +657,7 @@ extern "C" int func_001BA3A0(MnuItemView *self, const BedPad *pad)
             func_001CF95C(&D_007812C0);
             self->m_fadeTimer = time;
         }
-        func_0018C068(&self->m_rpk2);
+        mnuRpkStep(&self->m_rpk2);
         break;
     case 12: {
         MnuRpk *rpk = &self->m_rpk2;
@@ -671,7 +671,7 @@ extern "C" int func_001BA3A0(MnuItemView *self, const BedPad *pad)
             }
             func_001C51E0(&D_007812C0, 8, 0xA);
             func_001C51E0(&D_007812C0, 4, 0xA);
-            func_0018C130(rpk);
+            mnuRpkTerm(rpk);
             MnuRpk *list = &self->m_rpk0;
             list->m_sprTbl[0x6F].m_vis10 = 1;
             list->m_sprTbl[0x70].m_vis10 = 1;
@@ -679,7 +679,7 @@ extern "C" int func_001BA3A0(MnuItemView *self, const BedPad *pad)
             self->m_state = self->m_prevState[self->m_state];
             self->m_subState = 1;
         } else {
-            func_0018C068(rpk);
+            mnuRpkStep(rpk);
         }
         break;
     }
@@ -729,13 +729,13 @@ extern "C" int func_001BA8E4(MnuItemView *self, const BedPad *pad)
         MnuRpk *rpk = &self->m_rpk0;
         self->m_cursor[list] = 2;
         sprSetLayer(rpk, 3, 2);
-            func_0018C4D8(rpk, 0x3, 1);
-            func_0018C4D8(rpk, 0x4, 1);
-            func_0018C4D8(rpk, 0x5, 1);
-            func_0018C4D8(rpk, 0x6, 1);
-            func_0018C4D8(rpk, 0x7, 1);
-            func_0018C4D8(rpk, 0x8, 1);
-            func_0018C4D8(rpk, 0x9, 1);
+            sprSetTrackNo(rpk, 0x3, 1);
+            sprSetTrackNo(rpk, 0x4, 1);
+            sprSetTrackNo(rpk, 0x5, 1);
+            sprSetTrackNo(rpk, 0x6, 1);
+            sprSetTrackNo(rpk, 0x7, 1);
+            sprSetTrackNo(rpk, 0x8, 1);
+            sprSetTrackNo(rpk, 0x9, 1);
         self->m_subState = 1;
     }
         /* fallthrough */
@@ -752,7 +752,7 @@ extern "C" int func_001BA8E4(MnuItemView *self, const BedPad *pad)
         }
             sprShow(rpk, 0x51, 0);
             sprSetPos(rpk, 0x51, D_002B6EA0[self->m_cursor[menu]]);
-            func_0018D7EC(rpk, 0x51, 0x100, 0xA, D_002999C0, D_00299990);
+            sprSetColorFade(rpk, 0x51, 0x100, 0xA, D_002999C0, D_00299990);
             changed |= 1;
         self->m_subState = 6;
         break;
@@ -765,7 +765,7 @@ extern "C" int func_001BA8E4(MnuItemView *self, const BedPad *pad)
         func_0017F8FC(&D_007B2580, 1);
         if (self->m_cursor[list] == 2) {
             MnuRpk *rpk = &self->m_rpk0;
-            func_0018C4D8(rpk, self->m_cursor[menu] + 0x30, 0);
+            sprSetTrackNo(rpk, self->m_cursor[menu] + 0x30, 0);
             rpk->setSprVis0C(self->m_cursor[menu] + 0x30, 1);
         }
     }
@@ -778,7 +778,7 @@ extern "C" int func_001BA8E4(MnuItemView *self, const BedPad *pad)
             }
             MnuRpk *rpk = &self->m_rpk0;
             sprShow(rpk, 0xA, 0);
-            func_0018F41C(rpk, 0x49, 6);
+            sprFadeOut(rpk, 0x49, 6);
             sprSetLayer(rpk, 0x4F, 2);
             rpk->setSprVis10(0x4F, 0);
             sprShow(rpk, 0x4F, 1);
@@ -823,13 +823,13 @@ extern "C" int func_001BA8E4(MnuItemView *self, const BedPad *pad)
     if ((unsigned short)((pad->m_trigger >> 14) & 1)) {
         if (func_001B1B34(self, self->m_cursor[menu]) != 0xA00) {
             MnuRpk *rpk = &self->m_rpk0;
-            func_0018C4D8(rpk, self->m_cursor[menu] + 0x30, 0);
+            sprSetTrackNo(rpk, self->m_cursor[menu] + 0x30, 0);
             rpk->setSprVis0C(self->m_cursor[menu] + 0x30, 1);
             self->m_state = 4;
             self->m_prevState[4] = 9;
             self->m_subState = 0;
             func_0017F8FC(&D_007B2580, 4);
-            func_0018D7EC(rpk, 0x51, 3, 0xA, D_002999C0, D_00299990);
+            sprSetColorFade(rpk, 0x51, 3, 0xA, D_002999C0, D_00299990);
         }
     }
     if (((padTriggerU(pad) >> 13) & 1) || ((padTriggerU(pad) >> 3) & 1)) {
@@ -850,13 +850,13 @@ extern "C" int func_001BA8E4(MnuItemView *self, const BedPad *pad)
             func_001BC790(self, self->m_cursor[menu]);
             sprShow(rpk, 0x49, 0);
             sprShow(rpk, 0x4B, 0);
-            func_0018C4D8(rpk, self->m_cursor[menu] + 0x30, 1);
+            sprSetTrackNo(rpk, self->m_cursor[menu] + 0x30, 1);
             rpk->setSprVis0C(self->m_cursor[menu] + 0x30, 1);
         }
         if (changed & 2) {
             MnuRpk *rpk = &self->m_rpk0;
             sprSetLayer(rpk, 0x51, 2);
-            func_0018C4D8(rpk, 0x51, 1);
+            sprSetTrackNo(rpk, 0x51, 1);
             rpk->setSprVis0C(0x51, 1);
             const MnuFixedVec3 &pos = D_002B6E88[self->m_cursor[list] + self->m_cursor[menu]];
             sprSetPos(rpk, 0x51, pos);
@@ -896,7 +896,7 @@ extern "C" void func_001BAFF4(MnuItemView *self)
 }
 #line 427
 
-extern "C" void func_0018F4A0(MnuRpk *, int, int, int *, int *);
+extern "C" void sprFadeOutColors(MnuRpk *, int, int, int *, int *);
 extern "C" int func_001A06D4(MnuSub104 *, int);
 extern "C" int func_001A06E8(MnuSub104 *);
 extern "C" int func_001A074C(MnuSub104 *);
@@ -934,11 +934,11 @@ extern "C" int func_001BB12C(MnuItemView *self, int pad)
         rpk->m_sprTbl[0x73].m_rgba[1] = 0;
         rpk->m_sprTbl[0x73].m_rgba[2] = 0;
         rpk->m_sprTbl[0x73].m_rgba[3] = 0;
-        func_0018F1F4(rpk, 0x73, 1, 0xA, 0, -1, D_00299950, D_00299970);
-        func_0018F1F4(rpk, 0x74, 1, 0xA, 0, -1, D_002B6D70, D_002B6D90);
-        func_0018F1F4(rpk, 0x75, 1, 0xA, 1, -1, D_002B6D70, D_002B6D90);
-        func_0018F1F4(rpk, 0x76, 1, 0xA, 2, -1, D_002B6D70, D_002B6D90);
-        func_0018F1F4(rpk, 0x77, 1, 0xA, 3, -1, D_002B6D70, D_002B6D90);
+        sprFadeInWithTrack(rpk, 0x73, 1, 0xA, 0, -1, D_00299950, D_00299970);
+        sprFadeInWithTrack(rpk, 0x74, 1, 0xA, 0, -1, D_002B6D70, D_002B6D90);
+        sprFadeInWithTrack(rpk, 0x75, 1, 0xA, 1, -1, D_002B6D70, D_002B6D90);
+        sprFadeInWithTrack(rpk, 0x76, 1, 0xA, 2, -1, D_002B6D70, D_002B6D90);
+        sprFadeInWithTrack(rpk, 0x77, 1, 0xA, 3, -1, D_002B6D70, D_002B6D90);
         rpk->setSprVis0C(0x10, 2);
         rpk->setSprVis0C(0x0F, 2);
         rpk->setSprVis0C(0x52, 2);
@@ -979,11 +979,11 @@ extern "C" int func_001BB12C(MnuItemView *self, int pad)
         func_001A0BB8(sel);
         func_001A06D4(sel, pad);
         func_001A074C(sel);
-        func_0018F4A0(rpk, 0x73, 6, D_00299950, D_00299970);
-        func_0018F41C(rpk, 0x74, 6);
-        func_0018F41C(rpk, 0x75, 6);
-        func_0018F41C(rpk, 0x76, 6);
-        func_0018F41C(rpk, 0x77, 6);
+        sprFadeOutColors(rpk, 0x73, 6, D_00299950, D_00299970);
+        sprFadeOut(rpk, 0x74, 6);
+        sprFadeOut(rpk, 0x75, 6);
+        sprFadeOut(rpk, 0x76, 6);
+        sprFadeOut(rpk, 0x77, 6);
         rpk->setSprVis0C(0x10, 1);
         rpk->setSprVis0C(0x0F, 1);
         rpk->setSprVis0C(0x52, 1);
@@ -1012,17 +1012,17 @@ extern "C" int func_001BB4F0(MnuItemView *self, const BedPad *pad)
         self->m_cursor[list] = 2;
         self->m_cursor[menu] = 0;
         sprSetLayer(rpk, 3, 2);
-            func_0018C4D8(rpk, 0x3, 1);
-            func_0018C4D8(rpk, 0x4, 1);
-            func_0018C4D8(rpk, 0x5, 1);
-            func_0018C4D8(rpk, 0x6, 1);
-            func_0018C4D8(rpk, 0x7, 1);
-            func_0018C4D8(rpk, 0x8, 1);
-            func_0018C4D8(rpk, 0x9, 1);
+            sprSetTrackNo(rpk, 0x3, 1);
+            sprSetTrackNo(rpk, 0x4, 1);
+            sprSetTrackNo(rpk, 0x5, 1);
+            sprSetTrackNo(rpk, 0x6, 1);
+            sprSetTrackNo(rpk, 0x7, 1);
+            sprSetTrackNo(rpk, 0x8, 1);
+            sprSetTrackNo(rpk, 0x9, 1);
         self->m_subState = 1;
         rpk->m_sprTbl[0x4D].m_iconId = 0x5C;
-        func_0018F1F4(rpk, 0x74, 1, 0xA, 0, -1, D_002B6D70, D_002B6D90);
-        func_0018F1F4(rpk, 0x77, 1, 0xA, 3, -1, D_002B6D70, D_002B6D90);
+        sprFadeInWithTrack(rpk, 0x74, 1, 0xA, 0, -1, D_002B6D70, D_002B6D90);
+        sprFadeInWithTrack(rpk, 0x77, 1, 0xA, 3, -1, D_002B6D70, D_002B6D90);
         sprSetXy(rpk, 0x74, 0x870, 0x640);
         sprSetXy(rpk, 0x77, 0x1690, 0xA40);
     }
@@ -1040,7 +1040,7 @@ extern "C" int func_001BB4F0(MnuItemView *self, const BedPad *pad)
         }
             sprShow(rpk, 0x51, 0);
             sprSetPos(rpk, 0x51, D_002B6EA0[self->m_cursor[menu]]);
-            func_0018D7EC(rpk, 0x51, 0x100, 0xA, D_002999C0, D_00299990);
+            sprSetColorFade(rpk, 0x51, 0x100, 0xA, D_002999C0, D_00299990);
             changed |= 1;
         self->m_subState = 6;
         rpk->setSprVis10(0xA, 0);
@@ -1074,7 +1074,7 @@ extern "C" int func_001BB4F0(MnuItemView *self, const BedPad *pad)
         func_0017F8FC(&D_007B2580, 1);
         if (self->m_cursor[list] == 2) {
             MnuRpk *rpk = &self->m_rpk0;
-            func_0018C4D8(rpk, self->m_cursor[menu] + 0x30, 0);
+            sprSetTrackNo(rpk, self->m_cursor[menu] + 0x30, 0);
             rpk->setSprVis0C(self->m_cursor[menu] + 0x30, 1);
         }
     }
@@ -1113,13 +1113,13 @@ extern "C" int func_001BB4F0(MnuItemView *self, const BedPad *pad)
     if ((unsigned short)((pad->m_trigger >> 14) & 1)) {
         if (func_001B1B34(self, self->m_cursor[menu]) != 0xA00) {
             MnuRpk *rpk = &self->m_rpk0;
-            func_0018C4D8(rpk, self->m_cursor[menu] + 0x30, 0);
+            sprSetTrackNo(rpk, self->m_cursor[menu] + 0x30, 0);
             rpk->setSprVis0C(self->m_cursor[menu] + 0x30, 1);
             self->m_state = 0xD;
             self->m_prevState[0xD] = 0xB;
             self->m_subState = 0;
             func_0017F8FC(&D_007B2580, 4);
-            func_0018D7EC(rpk, 0x51, 4, 0xA, D_002999C0, D_00299990);
+            sprSetColorFade(rpk, 0x51, 4, 0xA, D_002999C0, D_00299990);
         }
     }
     if (((padTriggerU(pad) >> 13) & 1) || ((padTriggerU(pad) >> 3) & 1)) {
@@ -1139,13 +1139,13 @@ extern "C" int func_001BB4F0(MnuItemView *self, const BedPad *pad)
             func_001BC790(self, self->m_cursor[menu]);
             sprShow(rpk, 0x49, 0);
             sprShow(rpk, 0x4B, 0);
-            func_0018C4D8(rpk, self->m_cursor[menu] + 0x30, 1);
+            sprSetTrackNo(rpk, self->m_cursor[menu] + 0x30, 1);
             rpk->setSprVis0C(self->m_cursor[menu] + 0x30, 1);
         }
         if (changed & 2) {
             MnuRpk *rpk = &self->m_rpk0;
             sprSetLayer(rpk, 0x51, 2);
-            func_0018C4D8(rpk, 0x51, 1);
+            sprSetTrackNo(rpk, 0x51, 1);
             rpk->setSprVis0C(0x51, 1);
             const MnuFixedVec3 &pos = D_002B6E88[self->m_cursor[list] + self->m_cursor[menu]];
             sprSetPos(rpk, 0x51, pos);
@@ -1174,43 +1174,43 @@ extern "C" int func_001BBCFC(MnuItemView *self, const BedPad *pad)
         self->m_optSpr[4] = 0x25;
         self->m_optSpr[5] = -1;
         MnuRpk *rpk = &self->m_rpk0;
-        func_0018F0EC(rpk, 0x13, 1, -1);
-        func_0018F0EC(rpk, 0x14, 1, -1);
-        func_0018F0EC(rpk, 0x15, 1, -1);
-        func_0018F0EC(rpk, 0x16, 1, -1);
-        func_0018F0EC(rpk, 0x17, 1, -1);
-        func_0018F0EC(rpk, 0x18, 1, -1);
-        func_0018F0EC(rpk, 0x19, 1, -1);
-        func_0018F0EC(rpk, 0x1A, 1, -1);
-        func_0018F0EC(rpk, 0x1B, 1, -1);
-        func_0018F0EC(rpk, 0x1C, 1, -1);
-        func_0018F0EC(rpk, 0x1D, 1, -1);
-        func_0018F1F4(rpk, 0x1E, 1, 0xA, 0, -1, D_002999B0, D_002999C0);
-        func_0018F1F4(rpk, 0x22, 1, 0xA, 0, -1, D_002999B0, D_002999C0);
-        func_0018F1F4(rpk, 0x21, 1, 0xA, 0, -1, D_002999B0, D_002999C0);
-        func_0018F1F4(rpk, 0x1F, 1, 0xA, 0, -1, D_002999B0, D_002999C0);
-        func_0018F1F4(rpk, 0x25, 1, 0xA, 0, -1, D_002999B0, D_00299990);
+        sprSetTrackAndMotion(rpk, 0x13, 1, -1);
+        sprSetTrackAndMotion(rpk, 0x14, 1, -1);
+        sprSetTrackAndMotion(rpk, 0x15, 1, -1);
+        sprSetTrackAndMotion(rpk, 0x16, 1, -1);
+        sprSetTrackAndMotion(rpk, 0x17, 1, -1);
+        sprSetTrackAndMotion(rpk, 0x18, 1, -1);
+        sprSetTrackAndMotion(rpk, 0x19, 1, -1);
+        sprSetTrackAndMotion(rpk, 0x1A, 1, -1);
+        sprSetTrackAndMotion(rpk, 0x1B, 1, -1);
+        sprSetTrackAndMotion(rpk, 0x1C, 1, -1);
+        sprSetTrackAndMotion(rpk, 0x1D, 1, -1);
+        sprFadeInWithTrack(rpk, 0x1E, 1, 0xA, 0, -1, D_002999B0, D_002999C0);
+        sprFadeInWithTrack(rpk, 0x22, 1, 0xA, 0, -1, D_002999B0, D_002999C0);
+        sprFadeInWithTrack(rpk, 0x21, 1, 0xA, 0, -1, D_002999B0, D_002999C0);
+        sprFadeInWithTrack(rpk, 0x1F, 1, 0xA, 0, -1, D_002999B0, D_002999C0);
+        sprFadeInWithTrack(rpk, 0x25, 1, 0xA, 0, -1, D_002999B0, D_00299990);
         changed = 1;
         break;
     }
     case 12: {
         MnuRpk *rpk = &self->m_rpk0;
-        func_0018F41C(rpk, 0x13, 6);
-        func_0018F41C(rpk, 0x14, 6);
-        func_0018F41C(rpk, 0x15, 6);
-        func_0018F41C(rpk, 0x16, 6);
-        func_0018F41C(rpk, 0x17, 6);
-        func_0018F41C(rpk, 0x18, 6);
-        func_0018F41C(rpk, 0x19, 6);
-        func_0018F41C(rpk, 0x1A, 6);
-        func_0018F41C(rpk, 0x1B, 6);
-        func_0018F41C(rpk, 0x1C, 6);
-        func_0018F41C(rpk, 0x1D, 6);
-        func_0018F41C(rpk, self->m_optSpr[0], 6);
-        func_0018F41C(rpk, self->m_optSpr[1], 6);
-        func_0018F41C(rpk, self->m_optSpr[2], 6);
-        func_0018F41C(rpk, self->m_optSpr[3], 6);
-        func_0018F41C(rpk, self->m_optSpr[4], 6);
+        sprFadeOut(rpk, 0x13, 6);
+        sprFadeOut(rpk, 0x14, 6);
+        sprFadeOut(rpk, 0x15, 6);
+        sprFadeOut(rpk, 0x16, 6);
+        sprFadeOut(rpk, 0x17, 6);
+        sprFadeOut(rpk, 0x18, 6);
+        sprFadeOut(rpk, 0x19, 6);
+        sprFadeOut(rpk, 0x1A, 6);
+        sprFadeOut(rpk, 0x1B, 6);
+        sprFadeOut(rpk, 0x1C, 6);
+        sprFadeOut(rpk, 0x1D, 6);
+        sprFadeOut(rpk, self->m_optSpr[0], 6);
+        sprFadeOut(rpk, self->m_optSpr[1], 6);
+        sprFadeOut(rpk, self->m_optSpr[2], 6);
+        sprFadeOut(rpk, self->m_optSpr[3], 6);
+        sprFadeOut(rpk, self->m_optSpr[4], 6);
         int prev = self->m_prevState[self->m_state];
         self->m_subState = 1;
         self->m_state = prev;
@@ -1234,13 +1234,13 @@ extern "C" int func_001BBCFC(MnuItemView *self, const BedPad *pad)
     if (pad->m_dpadRepeat & 0x10) {
         const MnuItemViewBase2 &view = *self;
         if (self->m_unk24 > 0) {
-            func_0018C4D8(&self->m_rpk0, view.m_optSpr[self->m_unk24], 0);
+            sprSetTrackNo(&self->m_rpk0, view.m_optSpr[self->m_unk24], 0);
         }
     }
     if (pad->m_dpadRepeat & 0x40) {
         const MnuItemViewBase2 &view = *self;
         if (view.m_optSpr[self->m_unk24 + 1] != -1) {
-            func_0018C4D8(&self->m_rpk0, view.m_optSpr[self->m_unk24], 0);
+            sprSetTrackNo(&self->m_rpk0, view.m_optSpr[self->m_unk24], 0);
         }
     }
     if (pad->m_dpadRepeat & 0x10) {
@@ -1280,7 +1280,7 @@ extern "C" int func_001BBCFC(MnuItemView *self, const BedPad *pad)
             MnuRpk *rpk = &self->m_rpk0;
             const int *cur = &self->m_unk24;
             const MnuItemViewBase2 &view = *self;
-            func_0018C4D8(rpk, view.m_optSpr[*cur], 3);
+            sprSetTrackNo(rpk, view.m_optSpr[*cur], 3);
             rpk->setSprVis0C(view.m_optSpr[*cur], 1);
 #ifdef ROR_ENHANCE
             ror_enhance_choose(&rpk->m_sprTbl[view.m_optSpr[*cur]]);
@@ -1313,10 +1313,10 @@ extern "C" int func_001BC370(MnuItemView *arg0, const BedPad *arg1)
         temp_s0 = &arg0->m_rpk0;
         arg0->m_subState = 6U;
         var_s3 = 1;
-        func_0018F0EC(temp_s0, 0x26, 1, -1);
-        func_0018F0EC(temp_s0, 0x27, 1, -1);
-        func_0018F0EC(temp_s0, 0x28, 1, -1);
-        func_0018F0EC(temp_s0, 0x29, 1, -1);
+        sprSetTrackAndMotion(temp_s0, 0x26, 1, -1);
+        sprSetTrackAndMotion(temp_s0, 0x27, 1, -1);
+        sprSetTrackAndMotion(temp_s0, 0x28, 1, -1);
+        sprSetTrackAndMotion(temp_s0, 0x29, 1, -1);
         arg0->m_choice1 = 0;
         break;
     case 6:
@@ -1369,12 +1369,12 @@ block_35:
         break;
     case 12:
         temp_s0_2 = &arg0->m_rpk0;
-        func_0018F41C(temp_s0_2, 0x26, 6);
-        func_0018F41C(temp_s0_2, 0x27, 6);
-        func_0018F41C(temp_s0_2, 0x28, 6);
-        func_0018F41C(temp_s0_2, 0x29, 6);
-        func_0018F41C(temp_s0_2, 0x2A, 6);
-        func_0018F41C(temp_s0_2, 0x2B, 6);
+        sprFadeOut(temp_s0_2, 0x26, 6);
+        sprFadeOut(temp_s0_2, 0x27, 6);
+        sprFadeOut(temp_s0_2, 0x28, 6);
+        sprFadeOut(temp_s0_2, 0x29, 6);
+        sprFadeOut(temp_s0_2, 0x2A, 6);
+        sprFadeOut(temp_s0_2, 0x2B, 6);
         if (arg0->m_choice1 == 1) {
             int st = arg0->m_state;
             int prev = arg0->m_prevState[st];
@@ -1391,8 +1391,8 @@ block_35:
     if (var_s3 != 0) {
         if (var_s3 & 1) {
             temp_s0_3 = &arg0->m_rpk0;
-            func_0018F0EC(temp_s0_3, 0x2A, 1, -1);
-            func_0018F0EC(temp_s0_3, 0x2B, 0, -1);
+            sprSetTrackAndMotion(temp_s0_3, 0x2A, 1, -1);
+            sprSetTrackAndMotion(temp_s0_3, 0x2B, 0, -1);
             temp_s0_3->m_sprTbl[0x2A].m_rgba[0] = 0x80;
             temp_s0_3->m_sprTbl[0x2A].m_rgba[1] = 0x80;
             temp_s0_3->m_sprTbl[0x2A].m_rgba[2] = 0x80;
@@ -1404,8 +1404,8 @@ block_35:
         }
         if (var_s3 & 2) {
             temp_s0_4 = &arg0->m_rpk0;
-            func_0018F0EC(temp_s0_4, 0x2A, 0, -1);
-            func_0018F0EC(temp_s0_4, 0x2B, 1, -1);
+            sprSetTrackAndMotion(temp_s0_4, 0x2A, 0, -1);
+            sprSetTrackAndMotion(temp_s0_4, 0x2B, 1, -1);
             temp_s0_4->m_sprTbl[0x2A].m_rgba[0] = 0x80;
             temp_s0_4->m_sprTbl[0x2A].m_rgba[1] = 0x80;
             temp_s0_4->m_sprTbl[0x2A].m_rgba[2] = 0x80;
@@ -1432,7 +1432,7 @@ extern "C" int func_001BC760()
     return r;
 }
 
-extern "C" int func_0018C4D8(MnuRpk *, int, int);
+extern "C" int sprSetTrackNo(MnuRpk *, int, int);
 extern "C" int func_0018EC58(MnuRpk *, const char *theText);
 extern "C" void func_0018EBA4(MnuRpk *, unsigned char *, unsigned char *, int);
 extern int D_002B8848;
@@ -1470,7 +1470,7 @@ extern "C" void func_001BC790(MnuItemView *self, int arg1)
             rpk->m_sprTbl[0x12].m_unk148 = 0;
             rpk->m_sprTbl[0x12].m_text = value;
             rpk->m_sprTbl[0x12].m_basePos[0] = (0x100 - (w >> 1)) * 0x10;
-            func_0018C4D8(rpk, 0x12, 0);
+            sprSetTrackNo(rpk, 0x12, 0);
             rpk->setSprVis0C(0x12, 1);
         }
     }
@@ -1518,7 +1518,7 @@ extern "C" void func_001BC8F8(MnuItemView *arg0, int arg1, int arg2)
             temp_s4->m_sprTbl[0x5C].m_unk144 = 0;
             temp_s4->m_sprTbl[0x5C].m_unk148 = 0;
             temp_s4->m_sprTbl[0x5C].m_text = value;
-            func_0018C4D8(temp_s4, 0x5C, 0);
+            sprSetTrackNo(temp_s4, 0x5C, 0);
             temp_s4->m_sprTbl[0x5C].m_vis0C = 1;
             func_001DC48C((GamUnqMan *)temp_s1, temp_s0, 0x25, (int *)&stack);
             if (stack.sp0 == 0) {
@@ -1531,19 +1531,19 @@ extern "C" void func_001BC8F8(MnuItemView *arg0, int arg1, int arg2)
             temp_s3 = (char *)&D_002B8920 + 0x80;
             temp_s4->m_sprTbl[0x5D].m_unk148 = 0;
             temp_s4->m_sprTbl[0x5D].m_text = (char *)&D_002B8920;
-            func_0018C4D8(temp_s4, 0x5D, 0);
+            sprSetTrackNo(temp_s4, 0x5D, 0);
             temp_s4->m_sprTbl[0x5D].m_vis0C = 1;
             func_0018EBA4(temp_s4, (unsigned char *)stack.sp0, (unsigned char *)temp_s2, temp_s1_2 + 1);
             temp_s4->m_sprTbl[0x5E].m_unk144 = 0;
             temp_s4->m_sprTbl[0x5E].m_unk148 = 0;
             temp_s4->m_sprTbl[0x5E].m_text = temp_s2;
-            func_0018C4D8(temp_s4, 0x5E, 0);
+            sprSetTrackNo(temp_s4, 0x5E, 0);
             temp_s4->m_sprTbl[0x5E].m_vis0C = 1;
             func_0018EBA4(temp_s4, (unsigned char *)stack.sp0, (unsigned char *)temp_s3, temp_s1_2 + 2);
             temp_s4->m_sprTbl[0x5F].m_unk144 = 0;
             temp_s4->m_sprTbl[0x5F].m_unk148 = 0;
             temp_s4->m_sprTbl[0x5F].m_text = temp_s3;
-            func_0018C4D8(temp_s4, 0x5F, 0);
+            sprSetTrackNo(temp_s4, 0x5F, 0);
             temp_s4->m_sprTbl[0x5F].m_vis0C = 1;
         }
     }
@@ -1619,7 +1619,7 @@ extern "C" void func_001BCC08(MnuItemView *self, int slot, int mode)
                 MnuRpk *rpk = &self->m_rpk0;
                 sprSetWidth(rpk, 0x6F, func_0018EC58(rpk, text));
                 sprSetText(rpk, 0x6F, text);
-                func_0018C4D8(rpk, 0x6F, track);
+                sprSetTrackNo(rpk, 0x6F, track);
                 rpk->setSprVis0C(0x6F, 1);
             }
             func_001DC48C(D_007812C0.getUnqMan(), id, 0x11, &v);
@@ -1631,7 +1631,7 @@ extern "C" void func_001BCC08(MnuItemView *self, int slot, int mode)
                 MnuRpk *rpk = &self->m_rpk0;
                 sprSetWidth(rpk, 0x70, func_0018EC58(rpk, text));
                 sprSetText(rpk, 0x70, text);
-                func_0018C4D8(rpk, 0x70, track);
+                sprSetTrackNo(rpk, 0x70, track);
                 rpk->setSprVis0C(0x70, 1);
             }
             func_001DC48C(D_007812C0.getUnqMan(), id, 0x12, &v);
@@ -1643,7 +1643,7 @@ extern "C" void func_001BCC08(MnuItemView *self, int slot, int mode)
                 MnuRpk *rpk = &self->m_rpk0;
                 sprSetWidth(rpk, 0x71, func_0018EC58(rpk, text));
                 sprSetText(rpk, 0x71, text);
-                func_0018C4D8(rpk, 0x71, track);
+                sprSetTrackNo(rpk, 0x71, track);
                 rpk->setSprVis0C(0x71, 1);
             }
         }
@@ -1678,33 +1678,33 @@ extern "C" void func_001BD028(MnuItemView *self, int slot)
         if (found == 1) {
             if (self->m_unk2420 == 0) {
                 MnuRpk *rpk = &self->m_rpk0;
-                func_0018F0EC(rpk, 0x6A, 2, -1);
+                sprSetTrackAndMotion(rpk, 0x6A, 2, -1);
                 sprSaveColor(rpk, 0x6A);
-                func_0018D7EC(rpk, 0x6A, 1, 1, rpk->m_sprTbl[0x6A].m_unk48, D_002B6D60);
-                func_0018F0EC(rpk, 0x6B, 1, -1);
-                func_0018F0EC(rpk, 0x6C, 1, -1);
-                func_0018F0EC(rpk, 0x6D, 1, -1);
-                func_0018F0EC(rpk, 0x6E, 1, -1);
+                sprSetColorFade(rpk, 0x6A, 1, 1, rpk->m_sprTbl[0x6A].m_unk48, D_002B6D60);
+                sprSetTrackAndMotion(rpk, 0x6B, 1, -1);
+                sprSetTrackAndMotion(rpk, 0x6C, 1, -1);
+                sprSetTrackAndMotion(rpk, 0x6D, 1, -1);
+                sprSetTrackAndMotion(rpk, 0x6E, 1, -1);
                 sprSaveColor(rpk, 0x6B);
-                func_0018D7EC(rpk, 0x6B, 1, 2, rpk->m_sprTbl[0x6B].m_unk48, D_002B6D80);
+                sprSetColorFade(rpk, 0x6B, 1, 2, rpk->m_sprTbl[0x6B].m_unk48, D_002B6D80);
                 sprSaveColor(rpk, 0x6C);
-                func_0018D7EC(rpk, 0x6C, 1, 2, rpk->m_sprTbl[0x6C].m_unk48, D_002B6D80);
+                sprSetColorFade(rpk, 0x6C, 1, 2, rpk->m_sprTbl[0x6C].m_unk48, D_002B6D80);
                 sprSaveColor(rpk, 0x6D);
-                func_0018D7EC(rpk, 0x6D, 1, 2, rpk->m_sprTbl[0x6D].m_unk48, D_002B6D80);
+                sprSetColorFade(rpk, 0x6D, 1, 2, rpk->m_sprTbl[0x6D].m_unk48, D_002B6D80);
                 sprSaveColor(rpk, 0x6E);
-                func_0018D7EC(rpk, 0x6E, 1, 2, rpk->m_sprTbl[0x6E].m_unk48, D_002B6D80);
+                sprSetColorFade(rpk, 0x6E, 1, 2, rpk->m_sprTbl[0x6E].m_unk48, D_002B6D80);
                 sprSaveColor(rpk, 0x6F);
-                func_0018D7EC(rpk, 0x6F, 1, 0xA, rpk->m_sprTbl[0x6F].m_unk48, D_002B6D60);
+                sprSetColorFade(rpk, 0x6F, 1, 0xA, rpk->m_sprTbl[0x6F].m_unk48, D_002B6D60);
                 sprSaveColor(rpk, 0x70);
-                func_0018D7EC(rpk, 0x70, 1, 0xA, rpk->m_sprTbl[0x70].m_unk48, D_002B6D60);
+                sprSetColorFade(rpk, 0x70, 1, 0xA, rpk->m_sprTbl[0x70].m_unk48, D_002B6D60);
                 sprSaveColor(rpk, 0x71);
-                func_0018D7EC(rpk, 0x71, 1, 0xA, rpk->m_sprTbl[0x71].m_unk48, D_002B6D60);
-                func_0018F0EC(rpk, 0x6F, 0, -1);
-                func_0018F0EC(rpk, 0x70, 0, -1);
-                func_0018F0EC(rpk, 0x71, 0, -1);
-                func_0018C4D8(rpk, 0x6F, 0);
-                func_0018C4D8(rpk, 0x70, 0);
-                func_0018C4D8(rpk, 0x71, 0);
+                sprSetColorFade(rpk, 0x71, 1, 0xA, rpk->m_sprTbl[0x71].m_unk48, D_002B6D60);
+                sprSetTrackAndMotion(rpk, 0x6F, 0, -1);
+                sprSetTrackAndMotion(rpk, 0x70, 0, -1);
+                sprSetTrackAndMotion(rpk, 0x71, 0, -1);
+                sprSetTrackNo(rpk, 0x6F, 0);
+                sprSetTrackNo(rpk, 0x70, 0);
+                sprSetTrackNo(rpk, 0x71, 0);
                 rpk->setSprVis0C(0x6F, 1);
                 rpk->setSprVis0C(0x70, 1);
                 rpk->setSprVis0C(0x71, 1);
@@ -1713,21 +1713,21 @@ extern "C" void func_001BD028(MnuItemView *self, int slot)
         } else if (self->m_unk2420 == 1) {
             MnuRpk *rpk = &self->m_rpk0;
             sprSaveColor(rpk, 0x6A);
-            func_0018D7EC(rpk, 0x6A, 2, 0xA, D_002B6D70, rpk->m_sprTbl[0x6A].m_unk48);
+            sprSetColorFade(rpk, 0x6A, 2, 0xA, D_002B6D70, rpk->m_sprTbl[0x6A].m_unk48);
             sprSaveColor(rpk, 0x6B);
-            func_0018D7EC(rpk, 0x6B, 2, 0xA, D_002B6D70, rpk->m_sprTbl[0x6B].m_unk48);
+            sprSetColorFade(rpk, 0x6B, 2, 0xA, D_002B6D70, rpk->m_sprTbl[0x6B].m_unk48);
             sprSaveColor(rpk, 0x6C);
-            func_0018D7EC(rpk, 0x6C, 2, 0xA, D_002B6D70, rpk->m_sprTbl[0x6C].m_unk48);
+            sprSetColorFade(rpk, 0x6C, 2, 0xA, D_002B6D70, rpk->m_sprTbl[0x6C].m_unk48);
             sprSaveColor(rpk, 0x6D);
-            func_0018D7EC(rpk, 0x6D, 2, 0xA, D_002B6D70, rpk->m_sprTbl[0x6D].m_unk48);
+            sprSetColorFade(rpk, 0x6D, 2, 0xA, D_002B6D70, rpk->m_sprTbl[0x6D].m_unk48);
             sprSaveColor(rpk, 0x6E);
-            func_0018D7EC(rpk, 0x6E, 2, 0xA, D_002B6D70, rpk->m_sprTbl[0x6E].m_unk48);
+            sprSetColorFade(rpk, 0x6E, 2, 0xA, D_002B6D70, rpk->m_sprTbl[0x6E].m_unk48);
             sprSaveColor(rpk, 0x6F);
-            func_0018D7EC(rpk, 0x6F, 2, 0xA, D_002B6D70, rpk->m_sprTbl[0x6F].m_unk48);
+            sprSetColorFade(rpk, 0x6F, 2, 0xA, D_002B6D70, rpk->m_sprTbl[0x6F].m_unk48);
             sprSaveColor(rpk, 0x70);
-            func_0018D7EC(rpk, 0x70, 2, 0xA, D_002B6D70, rpk->m_sprTbl[0x70].m_unk48);
+            sprSetColorFade(rpk, 0x70, 2, 0xA, D_002B6D70, rpk->m_sprTbl[0x70].m_unk48);
             sprSaveColor(rpk, 0x71);
-            func_0018D7EC(rpk, 0x71, 2, 0xA, D_002B6D70, rpk->m_sprTbl[0x71].m_unk48);
+            sprSetColorFade(rpk, 0x71, 2, 0xA, D_002B6D70, rpk->m_sprTbl[0x71].m_unk48);
             self->m_unk2420 = 0;
         }
     }

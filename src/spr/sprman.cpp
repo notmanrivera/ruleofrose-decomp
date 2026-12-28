@@ -4,7 +4,7 @@
 #include "unk/0018BD94.h"
 #include "mcd/mcdman.h"
 extern BedMemory D_006E9800;
-extern "C" int func_0018BCC0(MnuRpk *self, int theN);
+extern "C" int mnuRpkInit(MnuRpk *self, int theN);
 
 static inline int fileSize(McdMan *self, int i)
 {
@@ -30,7 +30,7 @@ extern "C" int func_0018BB28(McdMan *self)
 
 
 extern "C" void func_001BEB70(FntCanvas *);     // FntCanvas's constructor body (unk/001BE2CC.cpp)
-extern "C" void func_0018BB8C(MnuRpk *arg0)
+extern "C" void mnuRpkClear(MnuRpk *arg0)
 {
     int var_s2;
     FntCanvas *var_a0;
@@ -69,13 +69,13 @@ MnuRpk::~MnuRpk()
     m_packetByCtx[1] = 0;
 }
 
-extern "C" int func_0018BCA8(MnuRpk *self)
+extern "C" int mnuRpkInit256(MnuRpk *self)
 {
-    return func_0018BCC0(self, 0x100);
+    return mnuRpkInit(self, 0x100);
 }
 
 
-extern "C" int func_0018BCC0(MnuRpk *self, int theN)
+extern "C" int mnuRpkInit(MnuRpk *self, int theN)
 {
     self->m_sprCount = theN;
     self->m_active = 0;
@@ -90,7 +90,7 @@ extern "C" int func_0018BCC0(MnuRpk *self, int theN)
     self->m_packetByCtx[0] = 0;
     self->m_packetByCtx[1] = 0;
     for (int i = 0; i < self->m_sprCount; i++) {
-        func_0018C814(self, &self->m_sprTbl[i]);
+        sprClear(self, &self->m_sprTbl[i]);
     }
     return 0;
 }
