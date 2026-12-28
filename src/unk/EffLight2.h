@@ -308,11 +308,11 @@ struct EffFindItem1 : public Eff0 {
 } __attribute__((aligned(16))); // size 0x50
 
 // EffFoot1's checks on the actor theArg->m_actor (unk/EffFire1.cpp):
-// func_001702E4 is 1 when its position is inside the box around (m_cx,
-// m_cy, m_cz) of half size (m_r1 + m_r2, m_hy, m_r1 + m_r2); func_001703C0
-// spawns a footprint (func_00170158) for each toe or finger its motion
+// effIsActorNear is 1 when its position is inside the box around (m_cx,
+// m_cy, m_cz) of half size (m_r1 + m_r2, m_hy, m_r1 + m_r2); effCheckFeet
+// spawns a footprint (effCheckFootNode) for each toe or finger its motion
 // marks this frame.
-extern "C" int func_001702E4(EffFoot1CheckArg *theArg);
-extern "C" void func_001703C0(EffFoot1CheckArg *theArg);
+extern "C" int effIsActorNear(EffFoot1CheckArg *theArg);
+extern "C" void effCheckFeet(EffFoot1CheckArg *theArg);
 
 #endif

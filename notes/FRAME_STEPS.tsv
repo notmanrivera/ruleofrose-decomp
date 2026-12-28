@@ -449,7 +449,7 @@ area	file	function	member	kind	effect	unit_now	at_60	confidence	evidence
 4	src/unk/Eff0.cpp	liveExec__14EffBloodSpray2	m_alpha m_fade m_fadeAcc	step	Same fade as above	per step	halve step: fade / 2 and its growth / 4	sure	(unsigned short)p->m_fade + p->m_fadeAcc
 4	src/unk/Eff0.cpp	liveExec__14EffBloodSpray2	m_pos m_grav m_rot	step	Drops fly, fall and turn	units per step	halve step: way, turn and m_grav / 2	sure	p->m_vel.y += p->m_grav
 4	src/unk/Eff0.cpp	liveExec__14EffBloodSpray2	m_speed	easing	Drops slow down by 0.95 per step	part per step	new factor: 0.9747	sure	p->m_speed *= 0.95f
-4	src/unk/Eff0.cpp	func_0016BEDC	speed	easing	Start speed of each new drop, 0.95 smaller by its place in the round	per drop	nothing: a loop over the place, not steps	sure	speed *= 0.95f
+4	src/unk/Eff0.cpp	bloodSpray2Emit	speed	easing	Start speed of each new drop, 0.95 smaller by its place in the round	per drop	nothing: a loop over the place, not steps	sure	speed *= 0.95f
 4	src/unk/Eff0.cpp	liveExec__13EffBloodStay1	m_age m_unkBC	timer	Blood pool: grows 121 steps, stays until m_unkBC	steps	double limit: 121 and m_unkBC, and the 120 in its draw	sure	step >= 121
 4	src/unk/Eff0.cpp	liveExec__13EffBloodStay1	m_alpha	step	Same: fades by 0.01 per step	per step	halve step: 0.005	sure	arg0->m_alpha -= 0.01f
 4	src/unk/Eff0.cpp	liveExec__13EffBloodStay2	m_4C8	step	Blood trail: a new piece by distance walked	distance	nothing: goes by distance, not by steps	sure	obj->m_4BC <= len
@@ -457,7 +457,7 @@ area	file	function	member	kind	effect	unit_now	at_60	confidence	evidence
 4	src/unk/Eff0.cpp	liveExec__10EffBreath1	m_unk70	timer	Cold breath every 70 steps	steps	double limit: 70 -> 140 and 0x37 -> 0x6E	sure	(arg0->m_unk70 + 1) % 70
 4	src/unk/Eff0.cpp	liveExec__10EffBreath1	m_unk188 m_unk184	step	Same: comes in by 0.06 and goes by 0.015 per step	per step	halve step: 0.03 and 0.0075	sure	arg0->m_unk188 = -0.015f
 4	src/unk/Eff0.cpp	liveExec__10EffBreath1	m_unk190 m_unk18C	step	Same: the cloud grows faster and faster	per step	halve step: the growth m_unk190 by 0.015 / 4 per step, or run it every second step	sure	arg0->m_unk18C += g
-4	src/unk/Eff0.cpp	func_0016E438	m_unk180	timer	Same: remembers the mouth's place of the last 8 steps to draw the cloud	steps	every second step, or the cloud is half as long	sure	(index + 1) % 8
+4	src/unk/Eff0.cpp	breath1AddPoint	m_unk180	timer	Same: remembers the mouth's place of the last 8 steps to draw the cloud	steps	every second step, or the cloud is half as long	sure	(index + 1) % 8
 4	src/unk/Eff0.cpp	liveExec__15EffBreath1Space	m_unk250	timer	Looks which actors need breath, 8 of them each step	steps	nothing: a round every 16 steps; only the start is up to a quarter second sooner	sure	++arg0->m_unk250 & 0xF
 4	src/unk/EffBreath2Prim.cpp	liveExec__10EffBreath2	m_unk48	modulo	Spit or spray: makes a puff in 5 of every 8 steps, until m_unk4C	steps	double limit: test every second step, m_unk4C x 2	sure	(0xDA >> (frame & 7)) & 1
 4	src/unk/EffBreath2Prim.cpp	EffBreath2Prim__vfunc_05	m_vel m_pos	step	A puff flies and falls	units per step	halve step: way / 2 and fall / 2	sure	arg0->m_vel.y += arg0->m_unk58 * 0.5f
@@ -477,7 +477,7 @@ area	file	function	member	kind	effect	unit_now	at_60	confidence	evidence
 4	src/unk/EffFire1.cpp	EffFog2Prim__vfunc_05	m_speed m_from	step	Same: drifts on by m_speed per step	units per step	halve step: m_speed / 2	sure	func_00237360(&d.x, &d.x, arg0->m_speed)
 4	src/unk/EffFire1.cpp	EffFog2Prim__vfunc_08	m_tick	timer	Same: turns, fades over 30 steps and flickers in parts of 20 in its draw	steps	double limit: 30, 80 and 20 x 2, and 0.0052 / 2	sure	arg0->m_tick / 30.0f
 4	src/unk/EffFire1.cpp	liveExec__7EffFog3	m_tick m_interval	timer	Tries to start a weak or strong fog every 30 or 180 steps	steps	double limit: 0x1E and 0xB4; its delay of 0x96 is covered by exec__4Eff0	sure	(temp_v0 % arg0->m_interval) == 0
-4	src/unk/EffLight2.cpp	func_00173380	m_frame	timer	Footprint of light fades over 20 steps	steps	double limit: -0.05 -> -0.025	sure	(float)frame * -0.049999997951090336f
+4	src/unk/EffLight2.cpp	foot1PrimStep	m_frame	timer	Footprint of light fades over 20 steps	steps	double limit: -0.05 -> -0.025	sure	(float)frame * -0.049999997951090336f
 4	src/unk/EffLight2.cpp	liveExec__12EffFoot2Prim	m_frame	timer	Wet or bloody footprint lasts 180 steps, fades from 165	steps	double limit: 0xB4 and 0xA5, and the fade in its draw	sure	frame < 0xB4
 4	src/unk/EffLight2.cpp	liveExec__11EffGeneric1	m_curFrame	timer	Effects made of a model and its motion (many): 60 frames per second of their file, so they play at half speed today	frames / 60, one per step	every second step: keep today's speed; the half frames can be drawn from the same motion	sure	self->m_curFrame++
 4	src/unk/EffLight2.cpp	liveExec__11EffGeneric1	m_du m_dv	step	Same: textures that slide	file value / 60 per step	halve step: / 120	sure	c->m_du / 60.0f
@@ -488,8 +488,8 @@ area	file	function	member	kind	effect	unit_now	at_60	confidence	evidence
 4	src/unk/EffLight2.cpp	EffLight3__vfunc_02	m_unk38C	timer	First lightning after up to 120 steps	steps	double limit	sure	self->m_unk388 + (effRand() * 0x78) / 255
 4	src/unk/EffLight2.cpp	liveExec__12EffFindItem1	m_phase	modulo	Glint of a thing that can be taken, a round of 45 steps	steps	double limit: 45 -> 90 (fits in its byte), and its draw	sure	(int)(self->m_phase + 1) % 45
 4	src/unk/EffWater1.cpp	liveExec__15EffMuzzleFlash1	m_smoke	step	Smoke of a shot rises 2.25 and turns 1.5 degrees per step	per step	halve step	sure	arg0->m_smoke.m_offsetY -= 2.25f
-4	src/unk/EffWater1.cpp	func_00178C54	m_alpha m_alphaVel	step	Flash and smoke fade faster and faster	per step	halve step: speed / 2 and its growth / 4	sure	(short)(arg2 + temp)
-4	src/unk/EffWater1.cpp	func_00178C54	m_size	step	Flash and smoke grow by 20 or 2.5 per step	units per step	halve step	sure	arg1->m_size + fparg0
+4	src/unk/EffWater1.cpp	muzzleStepLayer	m_alpha m_alphaVel	step	Flash and smoke fade faster and faster	per step	halve step: speed / 2 and its growth / 4	sure	(short)(arg2 + temp)
+4	src/unk/EffWater1.cpp	muzzleStepLayer	m_size	step	Flash and smoke grow by 20 or 2.5 per step	units per step	halve step	sure	arg1->m_size + fparg0
 4	src/unk/EffWater1.cpp	liveExec__10EffReload1	m_frame	timer	Loading the gun: motion of its parts at 60 frames per second of the file, half speed today	frames / 60, one per step	double limit: / 60 -> / 120, also in its draw	sure	(float)temp_v0 / 60.0f
 4	src/unk/EffWater1.cpp	EffSteam1__vfunc_05	m_timer24 m_period m_minTime	timer	Steam from a pipe: a puff every 3 steps while it blows	steps	double limit: m_period and m_minTime x 2, 3 -> 6	sure	(arg0->m_timer24 + 1) % arg0->m_period
 4	src/unk/EffWater1.cpp	liveExec__13EffSteam1Prim	m_alphaVel	step	One puff comes and goes	per step	halve step: 0.07 -> 0.035 and the start value	sure	arg0->m_fadeSpeed * -0.06999999471008778f

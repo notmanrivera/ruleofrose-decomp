@@ -14,9 +14,9 @@
 extern "C" void func_00174BB0(EffGeneric1 *, EffGenericChunk *);
 extern "C" void func_00174BD8(EffGeneric1 *, EffUvTrack *);
 struct EffBg1TexTrack;
-extern "C" void func_0016B50C(EffGeneric1 *, EffBg1TexTrack *);
+extern "C" void effGenericApplyTexTrack(EffGeneric1 *, EffBg1TexTrack *);
 extern "C" void term__4Eff0(Eff0 *);
-extern "C" void func_0016BEDC(EffBloodSpray2 *);
+extern "C" void bloodSpray2Emit(EffBloodSpray2 *);
 struct Model_DCC8 {
     unsigned char m_pad00[0x11C];       // +0x000
     void *m_i3r_root;                   // +0x11C
@@ -57,8 +57,8 @@ extern const char D_002F21C0[];
 extern const char D_002F21E0[];
 extern const char D_002F21F0[];
 struct Obj_E65C;
-extern "C" int func_0016E65C(Obj_E65C *);
-extern "C" void func_0016E438(char *);
+extern "C" int breath1IsInBox(Obj_E65C *);
+extern "C" void breath1AddPoint(char *);
 struct Param_D8E8 {
     int m_kind;
     int m_unk04;
@@ -107,7 +107,7 @@ extern I3dRenderNode *D_008282A0[];
 extern unsigned char D_00828378[256];   // effRand's shuffled byte table
 extern float D_002F1ED0;
 extern "C" int func_00163EA0(EmyManager *, int, int);
-extern "C" unsigned long long *func_0016CCB8(EffBloodStay1 *, void *);
+extern "C" unsigned long long *bloodStay1DrawSpot(EffBloodStay1 *, void *);
 
 int emyPlaySound(unsigned int arg0, int arg1)
 {
@@ -251,7 +251,7 @@ extern "C" I3dRenderNode *createPacketEntry__4Eff0P20tag_I3dRenderStage_s(Eff0 *
 }
 
 extern "C" int rand(void);
-extern "C" void func_0016AC84()
+extern "C" void effInitRandom()
 {
     unsigned char buf[256];
     unsigned char *p = &buf[255];
@@ -290,13 +290,13 @@ int effRand()
     return D_00828378[d];
 }
 
-extern "C" void func_0016ADD8()
+extern "C" void effClearRenderNodes()
 {
     memset(D_008282A0, 0, 0xD8);
 }
 
 
-extern "C" void func_0016AE00(EffVec3 *arg0, float dist)
+extern "C" void effApplyFog(EffVec3 *arg0, float dist)
 {
     MagFogParam *fog = &D_00298E08->m_fogBlock.m_cur;
     float near = fog->m_near;
@@ -467,7 +467,7 @@ extern "C" void renderPreMain__6EffBg1PQ24Eff011RENDERPARAM(EffGeneric1 *arg0, E
                 func_00174BD8(arg0, reinterpret_cast<EffUvTrack *>(chunk));
                 break;
             case 6:
-                func_0016B50C(arg0, reinterpret_cast<EffBg1TexTrack *>(chunk));
+                effGenericApplyTexTrack(arg0, reinterpret_cast<EffBg1TexTrack *>(chunk));
                 break;
             }
             var_s2 += 1;
@@ -476,9 +476,9 @@ extern "C" void renderPreMain__6EffBg1PQ24Eff011RENDERPARAM(EffGeneric1 *arg0, E
     }
 }
 
-extern "C" void func_0016B50C(EffGeneric1 *self, EffBg1TexTrack *track)
+extern "C" void effGenericApplyTexTrack(EffGeneric1 *self, EffBg1TexTrack *track)
 {
-    void *mat = func_001700B0(self->m_buf24 + 0x10, (const char *)track->m_tag, 0);
+    void *mat = effFindMaterial(self->m_buf24 + 0x10, (const char *)track->m_tag, 0);
     if (mat != 0) {
         unsigned short num = track->m_numKeys;
         int i = num - 1;
@@ -639,7 +639,7 @@ extern "C" unsigned long long *renderMain__14EffBloodSpray1PQ24Eff011RENDERPARAM
         if (part->m_alpha >= 256) {
             out->index = i;
             count++;
-            out->distance = func_0016FF18(camera, part);
+            out->distance = effGetCameraDepth(camera, part);
             out++;
         }
     }
@@ -671,13 +671,13 @@ extern "C" unsigned long long *renderMain__14EffBloodSpray1PQ24Eff011RENDERPARAM
     uv = D_002F2010;
     packet = func_0021E488(func_0021E5A0(packet, tex, 1), &uv.x);
     effApplyAmbient(&color.x);
-    func_0016AE00((EffVec3 *)&color, obj->m_zDepth);
+    effApplyFog((EffVec3 *)&color, obj->m_zDepth);
     out = entries;
     for (i = 0; i < count; i++, out++) {
         part = &obj->m_particles[out->index];
         color.w = (float)part->m_alpha / 32768.0f;
         matrix = *(EffMat4 *)camera->m_mat;
-        func_0016FF78(matrix.m[3], (const float *)part, matrix.m[3], 20.0f);
+        effMoveToward(matrix.m[3], (const float *)part, matrix.m[3], 20.0f);
         scale.x = scale.y = part->m_rot;
         func_00237A40(matrix.m, matrix.m, &scale.x);
         j = (out->index >= 5) ? 1 : 0;
@@ -692,7 +692,7 @@ extern "C" unsigned long long *renderMain__14EffBloodSpray1PQ24Eff011RENDERPARAM
 
 extern "C" void updateZDepth__14EffBloodSpray1(EffBloodSpray1 *arg0)
 {
-    arg0->m_zDepth = func_0016FF18(&D_00298E08->m_camera, &arg0->m_origin);
+    arg0->m_zDepth = effGetCameraDepth(&D_00298E08->m_camera, &arg0->m_origin);
 }
 
 extern "C" void *__14EffBloodSpray2(EffBloodSpray2 *arg0)
@@ -719,7 +719,7 @@ extern "C" int init__14EffBloodSpray2P7Eff0Arg(EffBloodSpray2 *arg0, EffBloodSpr
         arg0->m_unk38 = (float) arg1->m_unk18;
         arg0->m_unk28 = (int) arg1->m_unk1C;
         arg0->m_unk2C = effRand();
-        func_0016BEDC(arg0);
+        bloodSpray2Emit(arg0);
         var_v0 = 1;
     }
     return var_v0;
@@ -728,7 +728,7 @@ extern "C" int init__14EffBloodSpray2P7Eff0Arg(EffBloodSpray2 *arg0, EffBloodSpr
 struct Spray2Angles { float a[9][2]; };
 extern Spray2Angles D_002F2020;
 float effVecLength3(const float *);   // unk/EffBreath2Prim.cpp
-extern "C" void func_0016BEDC(EffBloodSpray2 *obj)
+extern "C" void bloodSpray2Emit(EffBloodSpray2 *obj)
 {
     int step = obj->m_unk2C % 7;
     Spray2Angles angles = D_002F2020;
@@ -812,7 +812,7 @@ extern "C" int liveExec__14EffBloodSpray2(EffBloodSpray2 *arg0)
         if (t >= arg0->m_unk28 || (arg0->m_flags & 2)) {
             arg0->m_unk0C = 10;
         } else if ((t & 1) == 0) {
-            func_0016BEDC(arg0);
+            bloodSpray2Emit(arg0);
         }
         return 1;
     }
@@ -847,7 +847,7 @@ extern "C" unsigned long long *renderMain__14EffBloodSpray2PQ24Eff011RENDERPARAM
         if (part->m_alpha >= 256) {
             out->index = i;
             count++;
-            out->distance = func_0016FF18(camera, part);
+            out->distance = effGetCameraDepth(camera, part);
             out++;
         }
     }
@@ -878,7 +878,7 @@ extern "C" unsigned long long *renderMain__14EffBloodSpray2PQ24Eff011RENDERPARAM
     uv = D_002F2010;
     packet = func_0021E488(func_0021E5A0(packet, tex, 1), &uv.x);
     effApplyAmbient(&color.x);
-    func_0016AE00((EffVec3 *)&color, obj->m_zDepth);
+    effApplyFog((EffVec3 *)&color, obj->m_zDepth);
     out = entries;
     for (i = 0; i < count; i++, out++) {
         part = &obj->m_particles[out->index];
@@ -908,7 +908,7 @@ extern "C" void updateZDepth__14EffBloodSpray2(EffBloodSpray2 *arg0)
     tmp.z = p[2];
     tmp.w = 1.0f;
     pos = tmp;
-    arg0->m_zDepth = func_0016FF18(&D_00298E08->m_camera, &pos);
+    arg0->m_zDepth = effGetCameraDepth(&D_00298E08->m_camera, &pos);
 }
 
 extern "C" int init__13EffBloodStay1P7Eff0Arg(EffBloodStay1 *arg0, EffBloodStay1Arg *arg1)
@@ -934,7 +934,7 @@ extern "C" int init__13EffBloodStay1P7Eff0Arg(EffBloodStay1 *arg0, EffBloodStay1
         long long hi=*((long long *)&stack.temp+1);
         *(long long *)&stack.copy=lo;
         *((long long *)&stack.copy+1)=hi;
-        func_0016FDA0((Mat4_fda0 *)arg0->m_matrix, (const EffVec4A8 *)&stack.copy);
+        effMatFromDir((Mat4_fda0 *)arg0->m_matrix, (const EffVec4A8 *)&stack.copy);
         temp_f5 = arg1->m_origin.x;
         arg0->m_origin.x = temp_f5;
         temp_f4 = arg1->m_origin.y;
@@ -1019,7 +1019,7 @@ extern "C" void renderMain__13EffBloodStay1PQ24Eff011RENDERPARAMPC20tag_I3dPacke
     stack.sp10 = temp_a2;
     stack.sp20 = reinterpret_cast<int>(arg1);
     stack.sp24 = temp_v0;
-    float distance = func_0016FF18(&D_00298E08->m_camera, &arg0->m_origin);
+    float distance = effGetCameraDepth(&D_00298E08->m_camera, &arg0->m_origin);
     register int count PS2_REG("$4") = arg0->m_count;
     stack.sp14 = distance;
     stack.words = *(Stay08Words *)&D_002F20B0;
@@ -1036,7 +1036,7 @@ loop_3:
         temp_v0_2 = (*(int *)(var_s0));
         var_s0 += 4;
         stack.sp1C = age - temp_v0_2;
-        temp_v0 = func_0016CCB8(arg0, &stack.sp10);
+        temp_v0 = bloodStay1DrawSpot(arg0, &stack.sp10);
         int next = stack.sp10 + 0x10;
         count = arg0->m_count;
         stack.sp24 = temp_v0;
@@ -1061,7 +1061,7 @@ struct Stay1DrawParam {
 };
 extern EffVec4A8 D_002F20D0;
 extern "C" double sin(double);
-extern "C" unsigned long long *func_0016CCB8(EffBloodStay1 *obj, void *inParam)
+extern "C" unsigned long long *bloodStay1DrawSpot(EffBloodStay1 *obj, void *inParam)
 {
     Stay1DrawParam *param = (Stay1DrawParam *)inParam;
     EffMat4 matrix;
@@ -1083,7 +1083,7 @@ extern "C" unsigned long long *func_0016CCB8(EffBloodStay1 *obj, void *inParam)
     color = temp;
     color.w = (color.w > 1.0f) ? 1.0f : color.w;
     effApplyAmbient(&color.x);
-    func_0016AE00((EffVec3 *)&color, param->m_dist);
+    effApplyFog((EffVec3 *)&color, param->m_dist);
     float *pos = param->m_pos;
     register float x PS2_REG("$f2") = matrix.m[3][0];
     register float px PS2_REG("$f0") = pos[0];
@@ -1099,7 +1099,7 @@ extern "C" unsigned long long *func_0016CCB8(EffBloodStay1 *obj, void *inParam)
     return func_0021E690(param->m_packet, (const u_long128 *)matrix.m[3], (const u_long128 *)&color);
 }
 
-extern "C" int func_0016CEBC(EffBloodStay1 *arg0, void *arg1)
+extern "C" int bloodStay1IsStepped(EffBloodStay1 *arg0, void *arg1)
 {
     EffFoot1CheckArg chk;
     EffVec4 *pt = (EffVec4 *)arg0->m_points;
@@ -1113,7 +1113,7 @@ extern "C" int func_0016CEBC(EffBloodStay1 *arg0, void *arg1)
     chk.m_r1 = r;
     chk.m_unk1C = r;
     chk.m_r2 = r;
-    if (func_001702E4(&chk)) {
+    if (effIsActorNear(&chk)) {
         Scale4_CEBC scales = D_002F20E0;
         for (int i = 0; i < arg0->m_count; i++, pt++) {
             chk.m_flags = 0;
@@ -1122,7 +1122,7 @@ extern "C" int func_0016CEBC(EffBloodStay1 *arg0, void *arg1)
             float r2 = (arg0->m_radius * 0.5f) * scales.v[i];
             chk.m_unk1C = r2;
             chk.m_r1 = r2;
-            func_001703C0(&chk);
+            effCheckFeet(&chk);
             if (chk.m_flags & 0xF) {
                 return 1;
             }
@@ -1159,7 +1159,7 @@ extern "C" int init__13EffBloodStay2P7Eff0Arg(EffBloodStay2 *arg0, EffBloodStay2
 }
 
 extern "C" double cos(double);
-extern "C" void func_0016D3E4(EffBloodStay2 *, EffVec4 *, EffVec4 *, EffVec4 *);
+extern "C" void bloodStay2AddEdge(EffBloodStay2 *, EffVec4 *, EffVec4 *, EffVec4 *);
 extern "C" int liveExec__13EffBloodStay2(EffBloodStay2 *obj)
 {
     struct { EffVec4A8 pos, vel, delta, dir; } stack;
@@ -1186,7 +1186,7 @@ extern "C" int liveExec__13EffBloodStay2(EffBloodStay2 *obj)
         switch (obj->m_unk08 = obj->m_unk0C) {
         case 0:
             if (len > 0.0f) {
-                func_0016D3E4(obj, (EffVec4 *)prev, (EffVec4 *)&stack.vel, (EffVec4 *)&stack.dir);
+                bloodStay2AddEdge(obj, (EffVec4 *)prev, (EffVec4 *)&stack.vel, (EffVec4 *)&stack.dir);
                 obj->m_430[obj->m_4C8] = 0.0f;
                 *(EffVec4A8 *)obj->m_4E0 = stack.dir;
                 obj->m_4C8++;
@@ -1195,7 +1195,7 @@ extern "C" int liveExec__13EffBloodStay2(EffBloodStay2 *obj)
             }
             break;
         case 10:
-            func_0016D3E4(obj, (EffVec4 *)&stack.pos, (EffVec4 *)&stack.vel, (EffVec4 *)&stack.dir);
+            bloodStay2AddEdge(obj, (EffVec4 *)&stack.pos, (EffVec4 *)&stack.vel, (EffVec4 *)&stack.dir);
             obj->m_430[obj->m_4C8] = obj->m_430[obj->m_4C8 - 1] + len / (obj->m_4B8 * 3.0f);
             obj->m_4C0 = obj->m_4C4 + len;
             if (obj->m_4BC <= len) {
@@ -1222,7 +1222,7 @@ extern "C" int liveExec__13EffBloodStay2(EffBloodStay2 *obj)
     return 1;
 }
 
-extern "C" void func_0016D3E4(EffBloodStay2 *arg0, EffVec4 *arg1, EffVec4 *arg2, EffVec4 *arg3)
+extern "C" void bloodStay2AddEdge(EffBloodStay2 *arg0, EffVec4 *arg1, EffVec4 *arg2, EffVec4 *arg3)
 {
     EffVec4 side;
     func_00237560((float *)&side, (const float *)arg2, (const float *)arg3);
@@ -1335,7 +1335,7 @@ extern "C" int liveExec__13EffBloodStay3(EffBloodStay3 *self)
     return 0;
 }
 
-extern "C" int func_0016D8E8(int arg0, int arg1)
+extern "C" int bloodStay3SetSpot(int arg0, int arg1)
 {
     Param_D8E8 param;
     if (D_00298E10 == -1) {
@@ -1467,7 +1467,7 @@ extern "C" void renderMain__17EffBloodStay3PrimPQ24Eff011RENDERPARAMPC20tag_I3dP
   }
   memset(&temp, 0, 16);
   temp.y = -1.0f;
-  func_0016FDA0((Mat4_fda0 *)matrix, (const EffVec4A8 *)&temp);
+  effMatFromDir((Mat4_fda0 *)matrix, (const EffVec4A8 *)&temp);
   func_00237830((float (*)[4])matrix, (float (*)[4])matrix, obj->m_unk40);
   temp.y = size;
   temp.x = size;
@@ -1551,17 +1551,17 @@ extern "C" int init__10EffBreath1P7Eff0Arg(EffBreath1 *arg0, EffBreath1Arg *arg1
     arg0->m_unk70 = 0x3E;
     arg0->m_unk188 = 0.0f;
     arg0->m_unk180 = 0;
-    func_0016E438((char *)arg0);
+    breath1AddPoint((char *)arg0);
     return 1;
 }
 
 extern "C" int liveExec__10EffBreath1(EffBreath1 *arg0)
 {
-    func_0016E438((char *)arg0);
+    breath1AddPoint((char *)arg0);
     int t = (arg0->m_unk70 + 1) % 70;
     arg0->m_unk70 = t;
     if (t == 0) {
-        if (func_0016E65C((Obj_E65C *)arg0) != 0) {
+        if (breath1IsInBox((Obj_E65C *)arg0) != 0) {
             arg0->m_unk188 = 0.06f;
             arg0->m_unk18C = 8.0f;
             arg0->m_unk184 = 0.0f;
@@ -1629,7 +1629,7 @@ extern "C" unsigned long long *EffBreath1__vfunc_08(EffBreath1 *obj, EffRenderPa
                     j++;
                 } else {
                     int prev = (idx + 7) % 8;
-                    func_0016FF78((float *)&pos[i], (const float *)&obj->m_points[prev], (const float *)&obj->m_points[idx], lens[idx] - rem);
+                    effMoveToward((float *)&pos[i], (const float *)&obj->m_points[prev], (const float *)&obj->m_points[idx], lens[idx] - rem);
                     count++;
                     int t = obj->m_unk70 + i;
                     pos[i].y += (float)((t * t + t) / 2) * -0.0035f;
@@ -1643,7 +1643,7 @@ extern "C" unsigned long long *EffBreath1__vfunc_08(EffBreath1 *obj, EffRenderPa
         }
     }
     for (i = 0; i < count; i++) {
-        dist[i] = func_0016FF18(camera, &pos[i]);
+        dist[i] = effGetCameraDepth(camera, &pos[i]);
     }
     {
         EffMat4 matrix;
@@ -1684,13 +1684,13 @@ extern "C" unsigned long long *EffBreath1__vfunc_08(EffBreath1 *obj, EffRenderPa
 
 extern "C" void updateZDepth__10EffBreath1(EffBreath1 *arg0)
 {
-    arg0->m_zDepth = func_0016FF18(&D_00298E08->m_camera, &arg0->m_points[arg0->m_unk180]);
+    arg0->m_zDepth = effGetCameraDepth(&D_00298E08->m_camera, &arg0->m_points[arg0->m_unk180]);
 }
 
 extern "C" void func_002373A8(void *, void *, void *);
 float effVecLength3(const float *);   // unk/EffBreath2Prim.cpp
 static inline double e438Abs(double x) { if (x < 0.0) x = 0.0 - x; return x; }
-extern "C" void func_0016E438(char *arg0)
+extern "C" void breath1AddPoint(char *arg0)
 {
     EffBreath1 *obj = (EffBreath1 *)arg0;
     EffVec4A8 pos;
@@ -1718,7 +1718,7 @@ extern "C" void func_0016E438(char *arg0)
     obj->m_unk180 = next;
 }
 
-extern "C" int func_0016E65C(Obj_E65C *arg0)
+extern "C" int breath1IsInBox(Obj_E65C *arg0)
 {
     float p[3];
     Sub50_E65C *sub = arg0->sub;
@@ -1766,8 +1766,8 @@ INCLUDE_RODATA("asm/nonmatchings/unk/Eff0", D_002F2230);
 
 INCLUDE_RODATA("asm/nonmatchings/unk/Eff0", D_002F2240);
 
-extern "C" int func_0016E9F4(EffBreath1Space *, DogModel *);
-extern "C" void func_0016E92C(EffBreath1Space *, int);
+extern "C" int breath1SpaceHasActor(EffBreath1Space *, DogModel *);
+extern "C" void breath1SpaceStart(EffBreath1Space *, int);
 
 extern "C" int liveExec__15EffBreath1Space(EffBreath1Space *arg0)
 {
@@ -1776,8 +1776,8 @@ extern "C" int liveExec__15EffBreath1Space(EffBreath1Space *arg0)
     do {
         DogActor *m = &D_00298E08->m_actor[idx];
         if (arg0->m_unk50[idx] == -1) {
-            if (m->isAlive() && func_0016E9F4(arg0, m)) {
-                func_0016E92C(arg0, idx);
+            if (m->isAlive() && breath1SpaceHasActor(arg0, m)) {
+                breath1SpaceStart(arg0, idx);
             }
         } else {
             if (!m->isAlive()) {
@@ -1804,7 +1804,7 @@ struct EffBreath1Param {
 };
 
 static inline int breathSpawn(MagScene *s, Eff0Arg *a) { return effSpawn(s->getEffMan(), a); }
-extern "C" void func_0016E92C(EffBreath1Space *arg0, int arg1)
+extern "C" void breath1SpaceStart(EffBreath1Space *arg0, int arg1)
 {
     EffBreath1Param param;
     MagScene *scene = D_00298E08;
@@ -1818,7 +1818,7 @@ extern "C" void func_0016E92C(EffBreath1Space *arg0, int arg1)
     arg0->m_unk50[arg1] = breathSpawn(scene, (Eff0Arg *)&param);
 }
 
-extern "C" int func_0016E9F4(EffBreath1Space *arg0, DogModel *arg1)
+extern "C" int breath1SpaceHasActor(EffBreath1Space *arg0, DogModel *arg1)
 {
     const char *pName = D_002F21C0;
     if (arg1->m_i3r_root == 0) {

@@ -33,8 +33,8 @@ extern "C" int memcmp(const void *, const void *, unsigned int);
 
 inline void *operator new(unsigned int, void *p) { return p; }   // as mag/magloader.cpp
 
-extern "C" void func_0016AC84();   // unk/Eff0.cpp
-extern "C" void func_0016ADD8();
+extern "C" void effInitRandom();   // unk/Eff0.cpp
+extern "C" void effClearRenderNodes();
 extern "C" int effManAdd(EffMan *, Eff0 *);
 extern "C" int effManFindFree(EffMan *);
 extern "C" int effManSort(EffMan *);
@@ -84,7 +84,7 @@ extern "C" int effManInit(EffMan *self, I3dDraw *theDraw, MagScene *theScene)
     self->m_queueCount = 0;
     D_00298E08 = (MagScene *)self->m_scene;
     D_00298E0C = (int)theDraw;
-    func_0016AC84();
+    effInitRandom();
     effManReadHeader(self);
     effManLoadRes(self, 1, 0, (void *)1);
     effManLoadRes(self, 2, 0, (void *)1);
@@ -467,7 +467,7 @@ extern "C" void effManRender(EffMan *self, I3dDraw *arg1)
             }
         }
         int n = effManSort(self);
-        func_0016ADD8();
+        effClearRenderNodes();
         for (i = 0; i < n; i++) {
             ((Eff0VCall *)self->m_ptrs[self->m_sortList[i]])->render(&param);
         }

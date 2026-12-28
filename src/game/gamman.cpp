@@ -1281,7 +1281,7 @@ extern "C" void func_001C46FC(GamMan *arg0)
     }
 }
 
-extern "C" void func_00172678();
+extern "C" void effStartFog3();
 extern "C" int func_0020E400();
 extern "C" int sceneBindActor(MagScene *self, I3dDraw *theDraw, int theID, void *thePtr, int theA);
 extern "C" void func_001CD954(GamMan *arg0);
@@ -1310,7 +1310,7 @@ extern "C" void func_001C47C4(GamMan *self)
     if (self->chkSysFlg2(0x10000000)) {
         func_001CD954(self);
     }
-    func_00172678();
+    effStartFog3();
     func_001C387C(self);
     if (self->m_sysFlg2 & 0x1000000) {
         func_001C766C(self);

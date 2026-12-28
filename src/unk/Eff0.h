@@ -125,12 +125,12 @@ extern "C" {
 void __4Eff0(Eff0 *self);                                // Eff0's constructor
 int init__4Eff0P7Eff0Arg(Eff0 *self, Eff0Arg *theArg);    // Eff0::init
 void render__4Eff0PQ24Eff011RENDERPARAM(Eff0 *self, EffRenderParam *theParam);   // Eff0::render
-void func_0016AE00(EffVec3 *theColor, float theDepth);      // the scene's fog applied to theColor at theDepth
-void func_0016FD4C(float (*theMat)[4], float theRot);       // theMat rotated around Z
-float func_0016FF18(DogEntityEx *theCamera, const void *thePos);   // depth of thePos along theCamera's view
-void func_0016FF78(float *theOut, const float *theFrom, const float *theTo, float theDist);  // theFrom moved theDist towards theTo
-short *func_0016FFEC(void *theRoot, void *theMotion);
-void *func_001700B0(void *theList, const char *theName, int *theIndex);  // first material whose name contains theName
+void effApplyFog(EffVec3 *theColor, float theDepth);      // the scene's fog applied to theColor at theDepth
+void effMatRotateZ(float (*theMat)[4], float theRot);       // theMat rotated around Z
+float effGetCameraDepth(DogEntityEx *theCamera, const void *thePos);   // depth of thePos along theCamera's view
+void effMoveToward(float *theOut, const float *theFrom, const float *theTo, float theDist);  // theFrom moved theDist towards theTo
+short *effMakeNodeTable(void *theRoot, void *theMotion);
+void *effFindMaterial(void *theList, const char *theName, int *theIndex);  // first material whose name contains theName
 }
 
 struct EffBloodSpray1Particle {
@@ -332,6 +332,6 @@ typedef char Eff0_size_check[sizeof(Eff0) == 0x24 ? 1 : -1];
 // A 4x4 matrix whose z row is *theDir and whose x and y rows are built
 // from it by cross products (unk/EffBreath2Prim.cpp); w is (0, 0, 0, 1).
 struct Mat4_fda0;
-extern "C" void func_0016FDA0(Mat4_fda0 *theOut, const EffVec4A8 *theDir);
+extern "C" void effMatFromDir(Mat4_fda0 *theOut, const EffVec4A8 *theDir);
 
 #endif

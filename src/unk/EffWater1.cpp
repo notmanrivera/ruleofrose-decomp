@@ -29,7 +29,7 @@ extern char D_002F2E10[];
 extern char D_002F2E28[];
 extern char D_002F2E50[];
 void ror_assert(const char *file, int line, const char *expr);
-void func_00178C54(EffMuzzleFlash1 *arg0, EffMuzzleFlashLayer *arg1, short arg2, float fparg0);
+void muzzleStepLayer(EffMuzzleFlash1 *arg0, EffMuzzleFlashLayer *arg1, short arg2, float fparg0);
 }
 
 // DogLightPool::getPoint (line 0x83 of dog/doglightpool.h), with the
@@ -62,7 +62,7 @@ struct EffTexWrap {
 typedef EffVec4A8 MfVec;
 struct SteamV4 { float x; float y; int z; int w; } __attribute__((aligned(8)));
 
-// The argument of func_00178EEC: one layer of a muzzle flash, drawn facing
+// The argument of muzzleDrawLayer: one layer of a muzzle flash, drawn facing
 // the scene camera.
 struct EffMfDrawArg {
     EffMuzzleFlashLayer *m_layer;       // +0x00
@@ -74,16 +74,16 @@ struct EffMfDrawArg {
 };
 
 extern "C" void __4Eff0(Eff0 *);      // unk/Eff0.cpp
-extern "C" void func_0017A410(EffCloud1 *);
+extern "C" void cloud1SetRandomPos(EffCloud1 *);
 struct SctCell;
 extern "C" void func_0017B7CC(const EffWater3 *, EffVec4 *, const EffWater3Entry *);   // unk/SctLayer.cpp
 extern "C" void func_0017B918(const EffWater3 *, EffVec4 *, const EffWater3Entry *);   // unk/SctLayer.cpp
 extern "C" int func_0017BA54(const SctCell *, const float *, I3dViewState *);
 extern "C" unsigned long long *func_0017BB50(EffWater3 *, unsigned long long *, EffWater3Entry *);
-extern "C" void func_00178EEC(EffMuzzleFlash1 *, EffMfDrawArg *);
+extern "C" void muzzleDrawLayer(EffMuzzleFlash1 *, EffMfDrawArg *);
 int i3dCallLocked(void *, void *, void *, void *, void *);
-extern "C" unsigned long long *func_00178DD8(EffMuzzleFlash1 *, EffRenderParam *, I3dRenderNode *, unsigned long long *);
-extern "C" unsigned long long *func_00178E68(EffMuzzleFlash1 *, EffRenderParam *, I3dRenderNode *, unsigned long long *);
+extern "C" unsigned long long *muzzleDrawSmoke(EffMuzzleFlash1 *, EffRenderParam *, I3dRenderNode *, unsigned long long *);
+extern "C" unsigned long long *muzzleDrawFlash(EffMuzzleFlash1 *, EffRenderParam *, I3dRenderNode *, unsigned long long *);
 extern MfVec D_002F2E70;
 extern float D_002F2FB0;
 extern "C" char _vt$9EffWater1[];
@@ -166,7 +166,7 @@ extern "C" int init__15EffMuzzleFlash1P7Eff0Arg(EffMuzzleFlash1 *arg0, EffMuzzle
 extern "C" int liveExec__15EffMuzzleFlash1(EffMuzzleFlash1 *arg0)
 {
     if (arg0->m_flash.m_alpha >= 0x100) {
-        func_00178C54(arg0, &arg0->m_flash, -0x180, 20.0f);
+        muzzleStepLayer(arg0, &arg0->m_flash, -0x180, 20.0f);
         DogLightPoint *pt = effGetPoint(D_00298E08->m_light_pool, arg0->m_lightId);
         float c = (float)arg0->m_flash.m_alpha * 150.0f * (1.0f / 32768.0f);
         pt->m_color[3] = 0.0f;
@@ -179,7 +179,7 @@ extern "C" int liveExec__15EffMuzzleFlash1(EffMuzzleFlash1 *arg0)
         }
     }
     if (arg0->m_smoke.m_alpha >= 0x100) {
-        func_00178C54(arg0, &arg0->m_smoke, 0x40, 2.5f);
+        muzzleStepLayer(arg0, &arg0->m_smoke, 0x40, 2.5f);
         arg0->m_smoke.m_offsetY -= 2.25f;
         arg0->m_smoke.m_angle += 0.026179936f;
     }
@@ -189,7 +189,7 @@ extern "C" int liveExec__15EffMuzzleFlash1(EffMuzzleFlash1 *arg0)
     return 0;
 }
 
-extern "C" void func_00178C54(EffMuzzleFlash1 *arg0, EffMuzzleFlashLayer *arg1, short arg2, float fparg0)
+extern "C" void muzzleStepLayer(EffMuzzleFlash1 *arg0, EffMuzzleFlashLayer *arg1, short arg2, float fparg0)
 {
     int temp = (unsigned short)arg1->m_alphaVel;
 
@@ -211,20 +211,20 @@ extern "C" void renderMain__15EffMuzzleFlash1PQ24Eff011RENDERPARAMPC20tag_I3dPac
     v = D_002F2E70;
     x = func_0021E488(func_0021E5A0(t, q, 1), (const float *)&v);
     v = arg0->m_pos;
-    f20 = func_0016FF18(&D_00298E08->m_camera, &v);
+    f20 = effGetCameraDepth(&D_00298E08->m_camera, &v);
     v.y += arg0->m_smoke.m_offsetY;
-    f0 = func_0016FF18(&D_00298E08->m_camera, &v);
+    f0 = effGetCameraDepth(&D_00298E08->m_camera, &v);
     if (f20 < f0) {
-        x = func_00178DD8(arg0, arg1, arg2, x);
-        x = func_00178E68(arg0, arg1, arg2, x);
+        x = muzzleDrawSmoke(arg0, arg1, arg2, x);
+        x = muzzleDrawFlash(arg0, arg1, arg2, x);
     } else {
-        x = func_00178E68(arg0, arg1, arg2, x);
-        x = func_00178DD8(arg0, arg1, arg2, x);
+        x = muzzleDrawFlash(arg0, arg1, arg2, x);
+        x = muzzleDrawSmoke(arg0, arg1, arg2, x);
     }
     func_0021E688(x);
 }
 
-extern "C" unsigned long long *func_00178DD8(EffMuzzleFlash1 *arg0, EffRenderParam *arg1, I3dRenderNode *arg2, unsigned long long *arg3)
+extern "C" unsigned long long *muzzleDrawSmoke(EffMuzzleFlash1 *arg0, EffRenderParam *arg1, I3dRenderNode *arg2, unsigned long long *arg3)
 {
     EffMfDrawArg stack;
 
@@ -237,11 +237,11 @@ extern "C" unsigned long long *func_00178DD8(EffMuzzleFlash1 *arg0, EffRenderPar
     stack.m_layer = &arg0->m_smoke;
     stack.m_depth = 1.0f;
     stack.m_nodeNo = 1;
-    func_00178EEC(arg0, &stack);
+    muzzleDrawLayer(arg0, &stack);
     return stack.m_pkt;
 }
 
-extern "C" unsigned long long *func_00178E68(EffMuzzleFlash1 *arg0, EffRenderParam *arg1, I3dRenderNode *arg2, unsigned long long *arg3)
+extern "C" unsigned long long *muzzleDrawFlash(EffMuzzleFlash1 *arg0, EffRenderParam *arg1, I3dRenderNode *arg2, unsigned long long *arg3)
 {
     EffMfDrawArg stack;
 
@@ -254,11 +254,11 @@ extern "C" unsigned long long *func_00178E68(EffMuzzleFlash1 *arg0, EffRenderPar
     stack.m_layer = &arg0->m_flash;
     stack.m_depth = 0.0f;
     stack.m_nodeNo = 0;
-    func_00178EEC(arg0, &stack);
+    muzzleDrawLayer(arg0, &stack);
     return stack.m_pkt;
 }
 
-extern "C" void func_00178EEC(EffMuzzleFlash1 *arg0, EffMfDrawArg *arg1)
+extern "C" void muzzleDrawLayer(EffMuzzleFlash1 *arg0, EffMfDrawArg *arg1)
 {
     EffMat4 mat;
     DogCamera *cam = arg1->m_camera;
@@ -270,7 +270,7 @@ extern "C" void func_00178EEC(EffMuzzleFlash1 *arg0, EffMfDrawArg *arg1)
     EffMuzzleFlashLayer *p0 = arg1->m_layer;
     EffVec4A8 scale = { p0->m_size, p0->m_size, 1.0f, 1.0f };
     EffVec4A8 color = { 1.0f, 1.0f, 1.0f, (float)p0->m_alpha * (1.0f / 32768.0f) };
-    func_0016FD4C(mat.m, p0->m_angle);
+    effMatRotateZ(mat.m, p0->m_angle);
     func_00237A40(mat.m, mat.m, &scale.x);
 
     *(EffVec4A8 *)mat.m[3] = arg0->m_pos;
@@ -288,7 +288,7 @@ extern "C" void func_00178EEC(EffMuzzleFlash1 *arg0, EffMfDrawArg *arg1)
 
 extern "C" void updateZDepth__15EffMuzzleFlash1(EffMuzzleFlash1 *arg0)
 {
-    arg0->m_zDepth = func_0016FF18(&D_00298E08->m_camera, &arg0->m_pos);
+    arg0->m_zDepth = effGetCameraDepth(&D_00298E08->m_camera, &arg0->m_pos);
 }
 
 extern "C" void __10EffReload1(EffReload1 *);
@@ -345,7 +345,7 @@ extern "C" int init__10EffReload1P7Eff0Arg(EffReload1 *arg0, EffReload1Arg *arg1
     res = (EffResEntry *)arg1->m_parent;
     arg0->m_motion = res->unk30[res->unk50 + n - 1];
     func_0021A5B0((tag_I3rRoot_s *)temp_a0, texInfo->m_tex_info, texInfo->m_num_tex);
-    arg0->m_nodeMap = func_0016FFEC((void *)arg0->m_model, (void *)arg0->m_motion);
+    arg0->m_nodeMap = effMakeNodeTable((void *)arg0->m_model, (void *)arg0->m_motion);
     temp_v0 = func_0022B370((tag_I3rRoot_s *)arg0->m_model);
     temp_v0_2 = (char *)D_006E9800.alloc(temp_v0 * 0xB0, -1);
     temp_s0 = (int)(temp_v0_2 + (temp_v0 * 0x30));
@@ -571,7 +571,7 @@ extern "C" void EffSteam1Prim__vfunc_08(EffSteam1Prim *arg0, EffRenderParam *arg
 
 extern "C" void updateZDepth__13EffSteam1Prim(EffSteam1Prim *arg0)
 {
-    arg0->m_zDepth = func_0016FF18(&D_00298E08->m_camera, &arg0->m_pos);
+    arg0->m_zDepth = effGetCameraDepth(&D_00298E08->m_camera, &arg0->m_pos);
 }
 
 extern "C" int init__9EffSteam2P7Eff0Arg(EffSteam2 *arg0, EffSteam2Arg *arg1)
@@ -690,12 +690,12 @@ extern "C" void renderMain__13EffSteam2PrimPQ24Eff011RENDERPARAMPC20tag_I3dPacke
     register long long scaleLow PS2_REG("$2") = *(long long *)&scale.x;
     *(long long *)&v.z = scaleHigh;
     *(long long *)&v.x = scaleLow;
-    func_0016FD4C(mat.m, ((float)arg0->m_age + arg0->m_alpha * 100.0f) * 0.005235987f);
+    effMatRotateZ(mat.m, ((float)arg0->m_age + arg0->m_alpha * 100.0f) * 0.005235987f);
     func_00237A40(mat.m, mat.m, &v.x);
 
     *(EffVec4A8 *)mat.m[3] = *(EffVec4A8 *)&arg0->m_pos;
     colors = D_002F2ED0;
-    func_0016AE00((EffVec3 *)&colors.m_vertices[0], arg0->m_zDepth);
+    effApplyFog((EffVec3 *)&colors.m_vertices[0], arg0->m_zDepth);
     effApplyAmbient(&colors.m_vertices[0].x);
     register long long colorLow PS2_REG("$2") = *(long long *)&colors.m_vertices[0].x;
     register long long colorHigh PS2_REG("$3") = *(long long *)&colors.m_vertices[0].z;
@@ -733,7 +733,7 @@ extern "C" void renderMain__13EffSteam2PrimPQ24Eff011RENDERPARAMPC20tag_I3dPacke
 
 extern "C" void updateZDepth__13EffSteam2Prim(EffSteam2Prim *arg0)
 {
-    arg0->m_zDepth = func_0016FF18(&D_00298E08->m_camera, &arg0->m_pos);
+    arg0->m_zDepth = effGetCameraDepth(&D_00298E08->m_camera, &arg0->m_pos);
 }
 
 extern "C" int init__9EffCloud1P7Eff0Arg(EffCloud1 *arg0, EffCloud1Arg *arg1)
@@ -751,7 +751,7 @@ extern "C" int init__9EffCloud1P7Eff0Arg(EffCloud1 *arg0, EffCloud1Arg *arg1)
         mat[10] = sc;
         func_00237830((float (*)[4])mat, (float (*)[4])mat, rot);
         *(m2c_block12 *)&arg0->m_vel = *(m2c_block12 *)(mat + 8);
-        func_0017A410(arg0);
+        cloud1SetRandomPos(arg0);
         arg0->m_posW = 1.0f;
         t = (int)(arg1->m_dist / arg1->m_speed) + 1;
         arg0->m_moveDur = t;
@@ -764,7 +764,7 @@ extern "C" int init__9EffCloud1P7Eff0Arg(EffCloud1 *arg0, EffCloud1Arg *arg1)
     return 0;
 }
 
-extern "C" void func_0017A410(EffCloud1 *arg0)
+extern "C" void cloud1SetRandomPos(EffCloud1 *arg0)
 {
     float mat[16];
 
@@ -808,7 +808,7 @@ extern "C" int liveExec__9EffCloud1(EffCloud1 *arg0)
         break;
     case 10:
         if (temp_a1 >= arg0->m_totalDur) {
-            func_0017A410(arg0);
+            cloud1SetRandomPos(arg0);
             arg0->m_tick = 0;
             arg0->m_unk0C = 0;
         }
@@ -827,7 +827,7 @@ extern "C" unsigned long long *EffCloud1__vfunc_08(EffCloud1 *arg0, EffRenderPar
         return arg3;
     }
     EffVec4A8 color = *(EffVec4A8 *)&arg0->m_color;
-    float dist = func_0016FF18(&D_00298E08->m_camera, &arg0->m_pos);
+    float dist = effGetCameraDepth(&D_00298E08->m_camera, &arg0->m_pos);
     MagFogParam *fog = &D_00298E08->m_fogBlock.m_cur;
     if (fog->m_far <= dist) {
         color.w = 0.0f;
@@ -851,7 +851,7 @@ extern "C" unsigned long long *EffCloud1__vfunc_08(EffCloud1 *arg0, EffRenderPar
     float r = arg0->m_radius;
     EffVec4A8 scale = { r, r, 1.0f, 1.0f };
     v = scale;
-    func_0016FD4C(mat.m, effWrapAngle((float)(arg0->m_tick + arg0->m_seed) * 0.0034906578f));
+    effMatRotateZ(mat.m, effWrapAngle((float)(arg0->m_tick + arg0->m_seed) * 0.0034906578f));
     func_00237A40(mat.m, mat.m, &v.x);
     float alpha = color.w;
     if (arg0->m_moveDur - 60 < arg0->m_tick) {
@@ -865,7 +865,7 @@ extern "C" unsigned long long *EffCloud1__vfunc_08(EffCloud1 *arg0, EffRenderPar
 
 extern "C" void updateZDepth__9EffCloud1(EffCloud1 *arg0)
 {
-    arg0->m_zDepth = func_0016FF18(&D_00298E08->m_camera, &arg0->m_pos);
+    arg0->m_zDepth = effGetCameraDepth(&D_00298E08->m_camera, &arg0->m_pos);
 }
 
 EffWater1::EffWater1()

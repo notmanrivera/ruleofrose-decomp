@@ -104,7 +104,7 @@ extern "C" int func_0017BA54(const SctCell *arg0, const float *arg1, I3dViewStat
 extern "C" const EffVec4A8 D_002F3070;
 
 void effApplyAmbient(float *);        // unk/Eff0.cpp
-extern "C" void func_0016FC74(float *);
+extern "C" void effMakeUpright(float *);
 extern "C" void func_00237818(float (*)[4], float (*)[4], float);
 
 extern "C" unsigned long long *func_0017BB50(EffWater3 *arg0, unsigned long long *arg1, EffWater3Entry *arg2)
@@ -116,7 +116,7 @@ extern "C" unsigned long long *func_0017BB50(EffWater3 *arg0, unsigned long long
     cam->transform();
 
     EffMat4 mat = *(EffMat4 *)cam->m_mat;
-    func_0016FC74((float *)&mat);
+    effMakeUpright((float *)&mat);
 
     EffVec4A8 scale = { arg0->m_unk3C, arg0->m_unk40, 1.0f, 1.0f };
     func_00237A40(mat.m, mat.m, &scale.x);
