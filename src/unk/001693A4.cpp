@@ -74,7 +74,7 @@ extern "C" int emyTickVoice(EmyOut *arg0, int arg1, int arg2, int arg3)
         arg0->m_voiceWait = wait;
         if (wait < 0) {
             arg0->m_voiceWait = func_0010423C(arg1, arg2);
-            arg0->m_voiceHandle = func_001694CC(arg0, arg3);
+            arg0->m_voiceHandle = emyOutPlaySound(arg0, arg3);
             return 1;
         }
         goto done;
@@ -102,10 +102,10 @@ void EmyOut::setVoiceWait(int theWait)
 }
 
 
-extern "C" int func_001694CC(EmyOut *arg0, int arg1)
+extern "C" int emyOutPlaySound(EmyOut *arg0, int arg1)
 {
     EffVec4 pos;
-    func_00166B74((EmyOut *)((EmyOutView *)arg0), &pos.x);
+    emyOutGetPos((EmyOut *)((EmyOutView *)arg0), &pos.x);
     EmyMain *owner = arg0->m_owner;
     pos.w = 0.0f;
     int oid = emyGetSoundNo(owner, arg1);
@@ -151,7 +151,7 @@ void EmyBrain::removeNode(int theRow)
     m_count -= 1;
 }
 
-extern "C" int func_0016968C(EmyBrain *arg0, int arg1)
+extern "C" int brainTake(EmyBrain *arg0, int arg1)
 {
     int r = 0;
     int n = arg0->m_state;
@@ -169,7 +169,7 @@ extern "C" int func_0016968C(EmyBrain *arg0, int arg1)
     return v;
 }
 
-extern "C" int func_001696FC(EmyBrain *arg0, int arg1)
+extern "C" int brainPeek(EmyBrain *arg0, int arg1)
 {
     int n = arg0->m_state;
     if (n == 0)

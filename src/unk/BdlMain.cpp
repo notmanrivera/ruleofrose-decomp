@@ -177,7 +177,7 @@ void BdlMain::updateState()
         brain->m_state = next;
         self->m_stateChanged = 1;
     } else if (self->m_nextState != -1) {
-        int next = func_0016968C(self->m_brain, self->m_nextState);
+        int next = brainTake(self->m_brain, self->m_nextState);
         self->m_unk205 = 0;
         self->m_unk204 = 0;
         if (next != 0) {
@@ -298,7 +298,7 @@ int BdlOutWalk::exec()
         if (r < 0x51) {
             func_0014BAF8(self, vec);
             if (emyVecLength3(vec) >= 100.0f) {
-                func_001670DC(self, vec, 0.0f);
+                emyOutMoveToPos(self, vec, 0.0f);
                 func_0014BED0(self, 1);
                 break;
             }
@@ -343,7 +343,7 @@ extern "C" void func_0014BAF8(BdlOutWalk *self, float *out)
     register float minR PS2_REG("$f20");
     register float maxR PS2_REG("$f21");
 
-    func_00166B74(self, pSelfPos);
+    emyOutGetPos(self, pSelfPos);
     minR = -500.0f;
     maxR = 500.0f;
     achrGetValue((ACHRstat *)self->m_objStat, 0x59, pos);
@@ -420,7 +420,7 @@ extern "C" void func_0014BE48(BdlOutWalk *self, int anim)
 
 void BdlOutWalk::exit()
 {
-    func_00166AD0(this);
+    emyOutReset(this);
 }
 
 extern "C" void func_0014BED0(BdlOutWalk *self, int state)
@@ -489,7 +489,7 @@ int BdlOutStared::exec()
 
 void BdlOutStared::exit()
 {
-    func_00166AD0(this);
+    emyOutReset(this);
 }
 
 extern "C" int func_0014C0A4(BdlOutStared *self, float *outAngle, float limit)
@@ -500,7 +500,7 @@ extern "C" int func_0014C0A4(BdlOutStared *self, float *outAngle, float limit)
     float ang;
     float half;
 
-    func_00166B74(self, posA);
+    emyOutGetPos(self, posA);
     func_0016A7AC(posB);
     yaw = getCurRotY__8DogActor(&MagSystem::m_current_system->m_scene.m_actor[((ACHRstat *)self->m_objStat)->m_chrID]);
     ang = atan2f(posB[0] - posA[0], posB[2] - posA[2]) - yaw;
@@ -527,14 +527,14 @@ void BdlOutSearch::enter()
 {
     BdlOutSearch *self = this;
     emyPickTarget(self, 0x64);
-    func_00166F50(self, self->m_targetOid, 10.0f);
+    emyOutMoveTo(self, self->m_targetOid, 10.0f);
 }
 
 int BdlOutSearch::exec()
 {
     BdlOutSearch *self = this;
     int next;
-    int result = func_001679B4(self, self->m_targetOid, 0, 300.0f, 3.141592562198639f);
+    int result = emyOutCheckReach(self, self->m_targetOid, 0, 300.0f, 3.141592562198639f);
     switch (result) {
         case 0:
             next = -1;
@@ -557,7 +557,7 @@ int BdlOutSearch::exec()
 
 void BdlOutSearch::exit()
 {
-    func_00166AD0(this);
+    emyOutReset(this);
 }
 
 INCLUDE_RODATA("asm/nonmatchings/unk/BdlMain", D_002EF670);

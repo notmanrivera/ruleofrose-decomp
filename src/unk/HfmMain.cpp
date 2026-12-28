@@ -202,7 +202,7 @@ extern "C" void func_00148A00(HfmOutRide *);
 extern "C" void func_00148AF0(HfmOutRide *);
 extern "C" void func_00148BD0(HfmOutRide *);
 extern "C" void func_00148CB4(HfmOutRide *);
-extern "C" float func_00167E38(EmyOut *);
+extern "C" float emyOutGetTargetAngle(EmyOut *);
 // (emyPlayStandMotion comes from unk/00166AD0.h.)
 extern "C" void gamMakeObject(GamMan *, int, int, int, int, int);
 extern "C" void *func_001F603C(int, int, int, int, float, float, int);   // unk/DisplayMessage.cpp
@@ -688,7 +688,7 @@ void HfmMain::updateState()
     } else {
         next = self->m_nextState;
         if (next != -1) {
-            res = func_0016968C(self->m_brain, next);
+            res = brainTake(self->m_brain, next);
             self->m_unk228 = 0;
             if (res != 0) {
                 self->m_curState = res;
@@ -846,7 +846,7 @@ int HfmOutWalk::exec()
                     v = D_007A3350->m_oid;
                 }
                 if (func_00169BAC(114.9999924f, 6.283185124397278f, 0, v, (ACHRstat *)self->m_objStat) == 0) {
-                    func_001670DC(self, sp, 0.0f);
+                    emyOutMoveToPos(self, sp, 0.0f);
                     self->setStep(1);
                     break;
                 }
@@ -891,7 +891,7 @@ extern "C" void func_00145A10(HfmOutWalk *self, float *out)
     float minR;
     float maxR;
 
-    func_00166B74(self, pSelfPos);
+    emyOutGetPos(self, pSelfPos);
     minR = -574.99994f;
     maxR = 574.99994f;
     achrGetValue((ACHRstat *)self->m_objStat, 0x59, pos);
@@ -945,7 +945,7 @@ extern "C" void func_00145CC8(HfmOutWalk *self, int arg1)
 
 void HfmOutWalk::exit()
 {
-    func_00166AD0(this);
+    emyOutReset(this);
 }
 
 void HfmOutWalk::setStep(int theStep)
@@ -965,7 +965,7 @@ void HfmOutSlap::enter()
     self->m_unk40 = 0;
     self->m_unk48 = 0;
     emyPickTarget(self, 0x64);
-    func_00166F50(self, self->m_targetOid, 10.0f);
+    emyOutMoveTo(self, self->m_targetOid, 10.0f);
     self->m_owner->m_unk150 = 0;
     self->m_step = 0;
 }
@@ -1009,7 +1009,7 @@ int HfmOutSlap::exec()
                     self->m_unk54 = 0x46;
                     self->m_unk58 = 105.0f;
                 }
-                func_001694CC(self, 0x13);
+                emyOutPlaySound(self, 0x13);
                 func_001680A0_v0(self, self->m_unk40, 0);
                 self->m_unk44 = 0;
                 self->m_unk5C = 0;
@@ -1039,7 +1039,7 @@ int HfmOutSlap::exec()
             gamSetObjFlag(&D_007812C0, (unsigned int)self->m_id, 0x400);
         }
         if (self->m_unk48 > self->m_unk54 && self->m_unk64 == 0) {
-            func_001694CC(self, 0x38);
+            emyOutPlaySound(self, 0x38);
             self->m_unk64 = 1;
         }
         if ((float)HfmInRange(self->m_unk48, self->m_unk4C, self->m_unk50) != 0.0f) {
@@ -1048,7 +1048,7 @@ int HfmOutSlap::exec()
                 unsigned int pcOid = (D_007A3350 != 0) ? D_007A3350->m_oid : 0;
                 if (func_00169F94((unsigned int)self->m_id, 1, pcOid, self->m_unk58) != 0) {
                     int dmg = (self->m_unk3C == 0) ? ((self->m_unk38 == 0) ? 0x26 : 0x27) : 0x28;
-                    func_001694CC(self, 0x10);
+                    emyOutPlaySound(self, 0x10);
                     damageHit(0xBU, self->m_id, 0, 0, dmg, pcOid, 0);
                 }
             }
@@ -1057,7 +1057,7 @@ int HfmOutSlap::exec()
                 unsigned int dogOid = (D_007A3354 != 0) ? D_007A3354->m_oid : 0;
                 if (func_00169F94((unsigned int)self->m_id, 1, dogOid, self->m_unk58) != 0) {
                     int dmg = (self->m_unk3C == 0) ? ((self->m_unk38 == 0) ? 0x26 : 0x27) : 0x28;
-                    func_001694CC(self, 0x10);
+                    emyOutPlaySound(self, 0x10);
                     damageHit(0xBU, self->m_id, 0, 0, dmg, dogOid, 0);
                 }
             }
@@ -1086,8 +1086,8 @@ int HfmOutSlap::exec()
                     self->m_unk50 = 0xB;
                     self->m_unk58 = 85.0f;
                 }
-                func_001694CC(self, 0x13);
-                func_001694CC(self, 0x38);
+                emyOutPlaySound(self, 0x13);
+                emyOutPlaySound(self, 0x38);
                 func_001680A0_v0(self, self->m_unk40, 0);
                 self->m_unk44 = 0;
                 self->m_step = 1;
@@ -1103,7 +1103,7 @@ int HfmOutSlap::exec()
             if (func_0010423C(0, 0x63) < 0x32) {
                 ret = 7;
             } else {
-                func_00166F50(self, self->m_targetOid, 10.0f);
+                emyOutMoveTo(self, self->m_targetOid, 10.0f);
                 self->m_step = 0;
             }
         }
@@ -1114,7 +1114,7 @@ int HfmOutSlap::exec()
 
 void HfmOutSlap::exit()
 {
-    func_00166AD0(this);
+    emyOutReset(this);
 }
 
 void HfmOutBreak::enter()
@@ -1134,7 +1134,7 @@ int HfmOutBreak::exec()
     switch (state) {
         case 0:
             func_001680A0_v0(self, 0x30, 0);
-            func_001694CC(self, 0x2A);
+            emyOutPlaySound(self, 0x2A);
             self->m_step = 1;
             break;
         case 1:
@@ -1149,7 +1149,7 @@ int HfmOutBreak::exec()
 
 void HfmOutBreak::exit()
 {
-    func_00166AD0(this);
+    emyOutReset(this);
 }
 
 void HfmOutWalk2::enter()
@@ -1179,7 +1179,7 @@ int HfmOutWalk2::exec()
             if (r < 0x51) {
                 func_00146628(self, sp);
                 if (emyVecLength3(sp) >= 114.9999924f) {
-                    func_001670DC(self, sp, 0.0f);
+                    emyOutMoveToPos(self, sp, 0.0f);
                     self->setStep(1);
                     break;
                 }
@@ -1236,7 +1236,7 @@ extern "C" void func_00146628(HfmOutWalk2 *self, float *out)
     register float minR PS2_REG("$f20");
     register float maxR PS2_REG("$f21");
 
-    func_00166B74(self, pSelfPos);
+    emyOutGetPos(self, pSelfPos);
     minR = -574.99994f;
     maxR = 574.99994f;
     achrGetValue((ACHRstat *)self->m_objStat, 0x59, pos);
@@ -1303,7 +1303,7 @@ extern "C" void hfmWalkPlayMotion(HfmOutWalk2 *self, int anim)
 
 void HfmOutWalk2::exit()
 {
-    func_00166AD0(this);
+    emyOutReset(this);
 }
 
 void HfmOutWalk2::setStep(int theStep)
@@ -1353,7 +1353,7 @@ block_11:
 void HfmOutRide::exit()
 {
     HfmOutRide *self = this;
-    func_00166AD0(this);
+    emyOutReset(this);
     ((HfmMain *)self->m_owner)->m_unk238 = 0;
 }
 
@@ -1394,7 +1394,7 @@ extern "C" void func_00146AE4(HfmOutRide *self)
         self->m_unk40 = 3;
     }
     func_0010423C(0, 0x63);
-    func_00166F50(self, self->m_targetOid, 114.9999924f);
+    emyOutMoveTo(self, self->m_targetOid, 114.9999924f);
 }
 
 extern "C" void func_00146BF0(HfmOutRide *self)
@@ -1416,7 +1416,7 @@ extern "C" void func_00146BF0(HfmOutRide *self)
         self->m_step = 0;
         self->m_unk38 = timer;
     }
-    func_00166F50(self, self->m_targetOid, 114.9999924f);
+    emyOutMoveTo(self, self->m_targetOid, 114.9999924f);
 }
 
 extern "C" void func_00146C8C(HfmOutRide *self, float dist)
@@ -1429,15 +1429,15 @@ extern "C" void func_00146C8C(HfmOutRide *self, float dist)
     MagSystem *sys;
     MagScene *scene;
 
-    func_00166B74(self, stack.vec);
+    emyOutGetPos(self, stack.vec);
     stack.vec[3] = self->m_unk94;
-    func_00167D88(self, stack.vec, dist);
+    emyOutGetPosAhead(self, stack.vec, dist);
     sys = &D_006E9840;
     scene = sys->getScene();
     if (scenePcMessage(scene, 0x15, (int)stack.vec) == 0) {
-        func_00167D88(self, stack.vec, 30.0f);
+        emyOutGetPosAhead(self, stack.vec, 30.0f);
         if (scenePcMessage(scene, 0x15, (int)stack.vec) == 0) {
-            func_00166C8C(self, stack.vec);
+            emyOutGetTargetPos(self, stack.vec);
             sctMapFindCells(&sys->getScene()->m_sctMap, stack.vec, (SctCell **)&stack.sp10, 0, 40.0f, 0.0f);
             if (stack.sp14 != 0) {
                 objSetPos((ObjStat *)self->m_objStat, stack.vec);
@@ -1466,8 +1466,8 @@ extern "C" int func_00146D88(HfmOutRide *self)
             self->m_step = 1;
             self->m_unk80 = 0;
             self->m_unk7C = 0;
-            func_001694CC(self, 0x13);
-            func_001694CC(self, 0x38);
+            emyOutPlaySound(self, 0x13);
+            emyOutPlaySound(self, 0x38);
             self->m_unk78 = 1;
         } else if ((unsigned int)self->m_unk3C >= (unsigned int)self->m_unk38) {
             self->m_owner->m_moveTask->stop();
@@ -1476,8 +1476,8 @@ extern "C" int func_00146D88(HfmOutRide *self)
             self->m_step = 1;
             self->m_unk80 = 0;
             self->m_unk7C = 0;
-            func_001694CC(self, 0x13);
-            func_001694CC(self, 0x38);
+            emyOutPlaySound(self, 0x13);
+            emyOutPlaySound(self, 0x38);
             self->m_unk78 = 0;
         }
         break;
@@ -1505,7 +1505,7 @@ extern "C" int func_00146D88(HfmOutRide *self)
                 register unsigned int pcOid PS2_REG("$6") = (D_007A3350 != 0) ? D_007A3350->m_oid : 0;
                 unsigned int targetPc = pcOid;
                 if (func_00169F94((unsigned int)self->m_id, 1, pcOid, 90.0f) != 0) {
-                    func_001694CC(self, 0x10);
+                    emyOutPlaySound(self, 0x10);
                     damageHit(0xBU, self->m_id, 0, 0, 0x26, targetPc, 0);
                 }
             }
@@ -1514,7 +1514,7 @@ extern "C" int func_00146D88(HfmOutRide *self)
                 register unsigned int dogOid PS2_REG("$6") = (D_007A3354 != 0) ? D_007A3354->m_oid : 0;
                 unsigned int targetDog = dogOid;
                 if (func_00169F94((unsigned int)self->m_id, 1, dogOid, 90.0f) != 0) {
-                    func_001694CC(self, 0x10);
+                    emyOutPlaySound(self, 0x10);
                     damageHit(0xBU, self->m_id, 0, 0, 0x26, targetDog, 0);
                 }
             }
@@ -1530,8 +1530,8 @@ extern "C" int func_00146D88(HfmOutRide *self)
     case 2:
         if (HfmAnimDone(self, &D_007812C0) != 0) {
             func_001680A0_v0(self, 0x15, 0);
-            func_001694CC(self, 0x13);
-            func_001694CC(self, 0x38);
+            emyOutPlaySound(self, 0x13);
+            emyOutPlaySound(self, 0x38);
             self->m_unk48 = 0;
             self->m_step = 3;
             self->m_unk80 = 0;
@@ -1562,7 +1562,7 @@ extern "C" int func_00146D88(HfmOutRide *self)
                 register unsigned int pcOid PS2_REG("$6") = (D_007A3350 != 0) ? D_007A3350->m_oid : 0;
                 unsigned int targetPc = pcOid;
                 if (func_00169F94((unsigned int)self->m_id, 1, pcOid, 85.0f) != 0) {
-                    func_001694CC(self, 0x10);
+                    emyOutPlaySound(self, 0x10);
                     damageHit(0xBU, self->m_id, 0, 0, 0x27, targetPc, 0);
                 }
             }
@@ -1570,7 +1570,7 @@ extern "C" int func_00146D88(HfmOutRide *self)
                 self->m_unk80 = 1;
                 unsigned int targetDog = (D_007A3354 != 0) ? D_007A3354->m_oid : 0;
                 if (func_00169F94((unsigned int)self->m_id, 1, targetDog, 85.0f) != 0) {
-                    func_001694CC(self, 0x10);
+                    emyOutPlaySound(self, 0x10);
                     damageHit(0xBU, self->m_id, 0, 0, 0x27, targetDog, 0);
                 }
             }
@@ -1610,7 +1610,7 @@ extern "C" int hfmRideJump(HfmOutRide *self)
             func_001680A0_v0(self, 0x16, 0);
             self->m_unk84 = 0;
             self->m_unk54 = 0x46;
-            func_001694CC(self, 0x13);
+            emyOutPlaySound(self, 0x13);
             self->m_unk48 = 0;
             self->m_step = 1;
             self->m_unk80 = 0;
@@ -1620,7 +1620,7 @@ extern "C" int hfmRideJump(HfmOutRide *self)
     case 1:
         self->m_unk48++;
         if (self->m_unk48 > self->m_unk54 && self->m_unk84 == 0) {
-            func_001694CC(self, 0x38);
+            emyOutPlaySound(self, 0x38);
             self->m_unk84 = 1;
         }
         if (self->m_unk48 >= 0x42) {
@@ -1636,7 +1636,7 @@ extern "C" int hfmRideJump(HfmOutRide *self)
                 register unsigned int pcOid PS2_REG("$6") = (D_007A3350 != 0) ? D_007A3350->m_oid : 0;
                 unsigned int targetPc = pcOid;
                 if (func_00169F94((unsigned int)self->m_id, 1, pcOid, 105.0f) != 0) {
-                    func_001694CC(self, 0x10);
+                    emyOutPlaySound(self, 0x10);
                     damageHit(0xBU, self->m_id, 0, 0, 0x28, targetPc, 0);
                 }
             }
@@ -1644,7 +1644,7 @@ extern "C" int hfmRideJump(HfmOutRide *self)
                 self->m_unk80 = 1;
                 unsigned int targetDog = (D_007A3354 != 0) ? D_007A3354->m_oid : 0;
                 if (func_00169F94((unsigned int)self->m_id, 1, targetDog, 105.0f) != 0) {
-                    func_001694CC(self, 0x10);
+                    emyOutPlaySound(self, 0x10);
                     damageHit(0xBU, self->m_id, 0, 0, 0x28, targetDog, 0);
                 }
             }
@@ -1685,7 +1685,7 @@ extern "C" void func_00147760(HfmOutRide *self)
     }
     func_001680A0_v0(self, 0x2F, 0);
     ((HfmMain *)self->m_owner)->m_unk238 = 1;
-    func_001694CC(self, 0x39);
+    emyOutPlaySound(self, 0x39);
     self->m_owner->setThinkEnable(1);
     gamClearObjFlag(&D_007812C0, (unsigned int)self->m_id, 0x400);
     self->m_unk48 = 0;
@@ -1717,13 +1717,13 @@ extern "C" int func_00147840(HfmOutRide *self)
             if (self->m_moveResult == 2) {
                 return 8;
             }
-            func_00167D88(self, vec, 150.0f);
+            emyOutGetPosAhead(self, vec, 150.0f);
             sctMapFindCells(D_006FBD80.getSctMap(), vec, (SctCell **)cells, 0, 40.0f, 0.0f);
             if (cells[1] == 0) {
                 func_00146BF0(self);
             } else {
-                func_001694CC(self, 0x13);
-                func_001694CC(self, 0x38);
+                emyOutPlaySound(self, 0x13);
+                emyOutPlaySound(self, 0x38);
                 func_001680A0_v0(self, 0x1C, 0);
                 self->m_unk48 = 0;
                 self->m_step = 1;
@@ -1803,14 +1803,14 @@ extern "C" void hfmRideGrab(HfmOutRide *self)
                 gamSetObjFlag(&D_007812C0, (unsigned int)self->m_id, 0x04000000);
                 self->m_unk94 = scene->m_actor[gamGetChrID(&D_007812C0, (unsigned int)self->m_id)].getCurRotY();
                 gamGetChrID(&D_007812C0, (unsigned int)self->m_targetOid);
-                int side = ((double)func_00167E38(self) < 1.57079632679489661923) ^ 1;
+                int side = ((double)emyOutGetTargetAngle(self) < 1.57079632679489661923) ^ 1;
                 self->m_unk60 = side;
                 ((HfmMain *)self->m_owner)->m_unk23C = side;
                 if (self->m_unk60 == 0) {
                     self->m_owner->m_unk150 = 3;
                     scenePcMessage(scene, 2, 0);
                     anim = 0x1D;
-                    func_00167D88(self, self->m_unk88, 45.0f);
+                    emyOutGetPosAhead(self, self->m_unk88, 45.0f);
                     float yaw = (float)((double)self->m_unk94 - 3.14159265358979323846);
                     if ((double)yaw < -3.14159265358979323846) {
                         yaw = (float)((double)yaw + 6.28318530717958647692);
@@ -1823,7 +1823,7 @@ extern "C" void hfmRideGrab(HfmOutRide *self)
                     self->m_owner->m_unk150 = 4;
                     scenePcMessage(scene, 7, 0);
                     anim = 0x1E;
-                    func_00167D88(self, self->m_unk88, 60.0f);
+                    emyOutGetPosAhead(self, self->m_unk88, 60.0f);
                 }
                 func_00146C8C(self, -3.0f);
                 func_001680A0_v0(self, anim, 0);
@@ -1837,7 +1837,7 @@ extern "C" void hfmRideGrab(HfmOutRide *self)
         self->m_unk48 = 0;
         self->m_unk84 = 0;
         func_00146AE4(self);
-        func_001694CC(self, 0x39);
+        emyOutPlaySound(self, 0x39);
     }
 }
 
@@ -1886,8 +1886,8 @@ extern "C" void hfmRideHoldWait(HfmOutRide *self)
             }
             func_001680A0_v0(self, anim, 0);
             self->stopVoice();
-            func_001694CC(self, D_002EF418[func_0010423C(0, 4)]);
-            func_001694CC(self, 0x38);
+            emyOutPlaySound(self, D_002EF418[func_0010423C(0, 4)]);
+            emyOutPlaySound(self, 0x38);
             self->m_step = 5;
             return;
         }
@@ -1907,7 +1907,7 @@ extern "C" void hfmRideHoldHit(HfmOutRide *self)
     frame = self->m_unk48 + 1;
     self->m_unk48 = frame;
     if (frame == self->m_unk4C) {
-        func_001694CC(self, 0x10);
+        emyOutPlaySound(self, 0x10);
         damageHit(0xB, self->m_id, 0, 0, 0x2B, (unsigned int)self->m_targetOid, 0);
         self->m_unk48 = 0;
         left = self->m_unk70 - 1;
@@ -1941,7 +1941,7 @@ extern "C" void func_001480E0(HfmOutRide *self)
             }
             func_001680A0_v0(self, anim, 0);
             self->stopVoice();
-            func_001694CC(self, 0x38);
+            emyOutPlaySound(self, 0x38);
             nextState = 5;
         }
         self->m_step = nextState;
@@ -1955,7 +1955,7 @@ extern "C" void func_001481B8(HfmOutRide *self)
     frame = self->m_unk48 + 1;
     self->m_unk48 = frame;
     if ((frame >= 0x29) && (self->m_unk84 == 0)) {
-        func_001694CC(self, 0x37);
+        emyOutPlaySound(self, 0x37);
         self->m_unk84 = 1;
     }
     if (HfmAnimDone(self, &D_007812C0) != 0) {
@@ -1974,7 +1974,7 @@ extern "C" void func_0014827C(HfmOutRide *self)
     frame = self->m_unk48 + 1;
     self->m_unk48 = frame;
     if ((frame >= 0x29) && (self->m_unk84 == 0)) {
-        func_001694CC(self, 0x37);
+        emyOutPlaySound(self, 0x37);
         self->m_unk84 = 1;
     }
     if (HfmAnimDone(self, &D_007812C0) != 0) {
@@ -2052,14 +2052,14 @@ extern "C" int func_001484EC(HfmOutRide *self)
                 if (self->m_moveResult == 2) {
                     return 8;
                 }
-                func_00167D88(self, stack.vec, 98.0f);
+                emyOutGetPosAhead(self, stack.vec, 98.0f);
                 sctMapFindCells(D_006FBD80.getSctMap(), stack.vec, (SctCell **)&stack.sp10, 0, 40.0f, 0.0f);
                 if (stack.sp14 == 0) {
                     func_00146BF0(self);
                 } else {
                     self->m_unk48 = 0;
                     func_001680A0_v0(self, 0x18, 0);
-                    func_001694CC(self, 0x13);
+                    emyOutPlaySound(self, 0x13);
                     self->m_step = 1;
                 }
             }
@@ -2107,13 +2107,13 @@ extern "C" void func_00148620(HfmOutRide *self)
                     self->m_unk68 = func_0010423C(0x14, 0x28);
                     self->m_owner->m_unk150 = 2;
                     DogActor *actor = &scene->m_actor[gamGetChrID(&D_007812C0, (unsigned int)self->m_targetOid)];
-                    func_00167D88(self, vec, 26.5f);
+                    emyOutGetPosAhead(self, vec, 26.5f);
                     actor->m_pos.m_x = vec[0];
                     actor->m_pos.m_y = vec[1];
                     actor->m_pos.m_z = vec[2];
                     actor->m_dirty = 1;
                     self->m_unk94 = scene->m_actor[gamGetChrID(&D_007812C0, (unsigned int)self->m_id)].getCurRotY();
-                    self->m_unk60 = ((double)func_00167E38(self) < 1.57079632679489661923) ^ 1;
+                    self->m_unk60 = ((double)emyOutGetTargetAngle(self) < 1.57079632679489661923) ^ 1;
                     ((HfmMain *)self->m_owner)->m_unk23C = self->m_unk60;
                     if (self->m_unk60 == 0) {
                         float yaw = (float)((double)self->m_unk94 - 3.14159265358979323846);
@@ -2131,7 +2131,7 @@ extern "C" void func_00148620(HfmOutRide *self)
                     func_00146C8C(self, 15.0f);
                     func_001680A0_v0(self, 0x1A, 0x100);
                     self->m_unk48 = 0;
-                    int voice = func_001694CC(self, 0x2A);
+                    int voice = emyOutPlaySound(self, 0x2A);
                     self->m_voiceHandle = voice;
                     self->m_step = 2;
                 }
@@ -2156,7 +2156,7 @@ extern "C" void func_00148A00(HfmOutRide *self)
         scenePcMessage(D_006E9840.getScene(), 0xD, 0);
     }
     func_001680A0_v0(self, 0x19, 0);
-    func_001694CC(self, 0x37);
+    emyOutPlaySound(self, 0x37);
     gamSetObjFlag(&D_007812C0, (unsigned int)self->m_id, 0x40);
     gamClearObjFlag(&D_007812C0, (unsigned int)self->m_id, 0x10000000);
     gamClearObjFlag(&D_007812C0, (unsigned int)self->m_id, 0x04000000);
@@ -2183,7 +2183,7 @@ extern "C" void func_00148AF0(HfmOutRide *self)
         if (timer <= 0) {
             self->m_unk48 = 0;
             func_001680A0_v0(self, 0x35, 0);
-            func_001694CC(self, 0x13);
+            emyOutPlaySound(self, 0x13);
             self->m_step = 3;
             return;
         }
@@ -2204,7 +2204,7 @@ extern "C" void func_00148BD0(HfmOutRide *self)
     self->m_unk48 = frame;
     if (frame == 0x12) {
         func_00180EA8(&D_007B2580, self->m_voiceHandle);
-        func_001694CC(self, 0x10);
+        emyOutPlaySound(self, 0x10);
         if (self->m_unk60 == 0) {
             damageHit(0xBU, self->m_id, 0, 0, 0x29, (unsigned int)self->m_targetOid, 0);
         } else {
@@ -2224,7 +2224,7 @@ extern "C" void func_00148CB4(HfmOutRide *self)
     int frame = self->m_unk48 + 1;
     self->m_unk48 = frame;
     if ((frame > 0) && (self->m_unk84 == 0)) {
-        func_001694CC(self, 0x37);
+        emyOutPlaySound(self, 0x37);
         self->m_unk84 = 1;
     }
     if (HfmAnimDone(self, &D_007812C0) != 0) {
@@ -2291,7 +2291,7 @@ int HfmOutDead::exec()
 
 void HfmOutDead::exit()
 {
-    func_00166AD0(this);
+    emyOutReset(this);
 }
 
 void HfmOutWin::enter()
@@ -2299,7 +2299,7 @@ void HfmOutWin::enter()
     HfmOutWin *self = this;
     self->m_unk38 = func_001044B8(114.99999237060547f, 172.49998474121094f);
     emyPickTarget(self, 0x64);
-    func_00166F50(self, self->m_targetOid, self->m_unk38);
+    emyOutMoveTo(self, self->m_targetOid, self->m_unk38);
     self->m_step = 0;
     self->m_owner->m_unk150 = 0;
 }
@@ -2317,7 +2317,7 @@ int HfmOutWin::exec()
 
 void HfmOutWin::exit()
 {
-    func_00166AD0(this);
+    emyOutReset(this);
 }
 
 void HfmOutBitten::enter()
@@ -2344,7 +2344,7 @@ int HfmOutBitten::exec()
             gamSetObjFlag(&D_007812C0, (unsigned int)self->m_id, 0x400);
             func_001680A0_v0(self, 0xE, 0);
             self->m_unk38 = 0x19;
-            func_001694CC(self, 0x12);
+            emyOutPlaySound(self, 0x12);
             self->m_step = 1;
         }
         break;
@@ -2372,7 +2372,7 @@ int HfmOutBitten::exec()
 
 void HfmOutBitten::exit()
 {
-    func_00166AD0(this);
+    emyOutReset(this);
 }
 
 void HfmOutCounter::enter()
@@ -2380,7 +2380,7 @@ void HfmOutCounter::enter()
     HfmOutCounter *self = this;
     self->m_owner->m_unk150 = 0;
     func_001680A0_v0(self, 0x34, 0);
-    func_001694CC(self, 0x13);
+    emyOutPlaySound(self, 0x13);
     self->m_unk38 = 0;
     self->m_step = 0;
     self->m_owner->setThinkEnable(0);
@@ -2405,7 +2405,7 @@ int HfmOutCounter::exec()
                 register unsigned int pcOid PS2_REG("$6") = (D_007812C0.m_pc != 0) ? D_007812C0.m_pc->m_oid : 0;
                 unsigned int targetPc = pcOid;
                 if (func_00169F94((unsigned int)self->m_id, 1, pcOid, 126.4999924f) != 0) {
-                    func_001694CC(self, 0x10);
+                    emyOutPlaySound(self, 0x10);
                     damageHit(0xBU, self->m_id, 0, 0, 0x2C, targetPc, 0);
                 }
             }
@@ -2413,7 +2413,7 @@ int HfmOutCounter::exec()
                 self->m_unk40 = 1;
                 unsigned int targetDog = (D_007A3354 != 0) ? D_007A3354->m_oid : 0;
                 if (func_00169F94((unsigned int)self->m_id, 1, targetDog, 126.4999924f) != 0) {
-                    func_001694CC(self, 0x10);
+                    emyOutPlaySound(self, 0x10);
                     damageHit(0xBU, self->m_id, 0, 0, 0x2C, targetDog, 0);
                 }
             }
@@ -2444,7 +2444,7 @@ int HfmOutCounter::exec()
 
 void HfmOutCounter::exit()
 {
-    func_00166AD0(this);
+    emyOutReset(this);
 }
 
 void HfmOutTest::enter()

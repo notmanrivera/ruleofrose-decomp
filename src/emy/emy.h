@@ -256,9 +256,9 @@ float emyVecLength3(float *theVec);
 struct ACHRstat;
 extern "C" int func_001693A4(EmyOut *theOut);
 extern "C" int emyTickVoice(EmyOut *theOut, int theWaitMin, int theWaitMax, int theVoice);
-extern "C" int func_001694CC(EmyOut *theOut, int theVoice);
-extern "C" int func_0016968C(EmyBrain *theBrain, int theInput);
-extern "C" int func_001696FC(EmyBrain *theBrain, int theInput);
+extern "C" int emyOutPlaySound(EmyOut *theOut, int theVoice);
+extern "C" int brainTake(EmyBrain *theBrain, int theInput);
+extern "C" int brainPeek(EmyBrain *theBrain, int theInput);
 extern "C" int func_0016976C(const float *thePos1, const float *thePos2);
 extern "C" int emyHoldItem(unsigned int theOid, unsigned int theObjOid);
 extern "C" void func_00169A68(float *theA, float *theB);
@@ -274,32 +274,32 @@ extern "C" void func_0016A7AC(float *theOut);
 
 // EmyOut helpers defined in unk/00166AD0.cpp (which reads the object
 // through its own EmyOutView).
-extern "C" void func_00166B74(EmyOut *theOut, float *);
-extern "C" void func_00166C8C(EmyOut *theOut, float *);
+extern "C" void emyOutGetPos(EmyOut *theOut, float *);
+extern "C" void emyOutGetTargetPos(EmyOut *theOut, float *);
 extern "C" void emyPickTarget(EmyOut *theOut, int);
-extern "C" void func_00166EB4(EmyOut *theOut, int);
-extern "C" void func_00166F50(EmyOut *theOut, int theTarget, float);
-extern "C" void func_001670DC(EmyOut *theOut, float *, float);
-extern "C" void func_00167230(EmyOut *theOut, int, float);
-extern "C" int func_001672E8(EmyOut *theOut, float, unsigned int);
+extern "C" void emyOutPickNearer(EmyOut *theOut, int);
+extern "C" void emyOutMoveTo(EmyOut *theOut, int theTarget, float);
+extern "C" void emyOutMoveToPos(EmyOut *theOut, float *, float);
+extern "C" void emyOutTurnTo(EmyOut *theOut, int, float);
+extern "C" int emyOutIsFacing(EmyOut *theOut, float, unsigned int);
 extern "C" int func_0016768C(EmyOut *theOut, unsigned int);
-extern "C" int func_001677D0(EmyOut *theOut, int *, int *);
-extern "C" int func_001679B4(EmyOut *theOut, unsigned int, int, float, float);
-extern "C" int func_00167A64(EmyOut *theOut, float *, float *);
-extern "C" int func_00167CA0(EmyOut *theOut, float *, int, float, float, float);
-extern "C" void func_00167D88(EmyOut *theOut, float *, float);
-extern "C" void func_001681C8(EmyOut *theOut, int, int, float);
-extern "C" void func_0016834C(EmyOut *theOut);
-extern "C" void func_001683E8(EmyOut *theOut);
-extern "C" void func_00168478(EmyOut *theOut);
-extern "C" void func_00168520(EmyOut *theOut);
+extern "C" int emyOutPickWalk(EmyOut *theOut, int *, int *);
+extern "C" int emyOutCheckReach(EmyOut *theOut, unsigned int, int, float, float);
+extern "C" int emyOutGetWay(EmyOut *theOut, float *, float *);
+extern "C" int emyOutIsInReach(EmyOut *theOut, float *, int, float, float, float);
+extern "C" void emyOutGetPosAhead(EmyOut *theOut, float *, float);
+extern "C" void emyOutPlayMotionRate(EmyOut *theOut, int, int, float);
+extern "C" void emyOutStandByLegs(EmyOut *theOut);
+extern "C" void emyOutWalkByLegs(EmyOut *theOut);
+extern "C" void emyOutHoldPose(EmyOut *theOut);
+extern "C" void emyOutLeavePose(EmyOut *theOut);
 extern "C" void emyPlayMotionWithItem(EmyOut *theOut, int, int);
-extern "C" void func_001687BC(EmyOut *theOut, int, int);
+extern "C" void emyOutPlayByKind(EmyOut *theOut, int, int);
 extern "C" void emyPlayStandWithItem(EmyOut *theOut);
-extern "C" int func_001689A8(EmyOut *theOut);
-extern "C" void func_001689E8(EmyOut *theOut);
-extern "C" int func_00168A30(EmyOut *theOut, int *, int *, int *, int);
-extern "C" void func_00168EA0(EmyOut *theOut, int *, int *);
+extern "C" int emyOutIsMotionDone(EmyOut *theOut);
+extern "C" void emyOutNoteFall(EmyOut *theOut);
+extern "C" int emyOutSlideToTarget(EmyOut *theOut, int *, int *, int *, int);
+extern "C" void emyOutPutAtTarget(EmyOut *theOut, int *, int *);
 
 // unk/TskMoveTypeGen.cpp: replaces the actor theOid's rotation task with a new one
 // (theAngle; nothing when 0). The enemies pass a fourth int it does not read.

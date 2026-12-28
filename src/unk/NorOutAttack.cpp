@@ -29,7 +29,7 @@ extern "C" int func_001442DC(int);
 extern "C" void func_001517E0(NorOutAttack *);
 extern "C" void func_0015195C(NorOutAttack *);
 extern "C" int norSlashStep(NorOutAttack *);
-// norThrownOff compiles as in the game only with func_00166B74 declared
+// norThrownOff compiles as in the game only with emyOutGetPos declared
 // to return int (one load-delay nop more); emy/emy.h has it as defined, void.
 
 extern "C" int norThrownOff(NorOutAttack *);
@@ -45,7 +45,7 @@ extern "C" void func_00152E40(NorOutAttack *);
 extern "C" void norStruggle(NorOutAttack *);
 extern "C" void func_00152F3C(NorOutAttack *);
 extern "C" int func_001536CC(void);
-extern "C" float func_00167E38(EmyOut *);
+extern "C" float emyOutGetTargetAngle(EmyOut *);
 extern "C" float gamGetGroundYAt(GamMan *, float *);
 
 static inline void NorInc(int *p) { (*p)++; }
@@ -70,7 +70,7 @@ static inline void NorHitSlash(NorOutAttack *self, unsigned int target)
 {
     if (func_0016A1DC((unsigned int)self->m_id, 4, target, 55.0f) != 0) {
         self->m_unk60 = 1;
-        func_001694CC(self, 0x51);
+        emyOutPlaySound(self, 0x51);
         damageHit(0xBU, self->m_id, 0, 0, 0x23, target, 0);
     }
 }
@@ -80,7 +80,7 @@ static inline void NorHitBite(NorOutAttack *self, unsigned int target)
     if (func_0016A1DC((unsigned int)self->m_id, 2, target, 20.0f) != 0) {
         NorMain *owner = (NorMain *)self->m_owner;
         NorInc(&owner->m_unk23C);
-        func_001694CC(self, 0x50);
+        emyOutPlaySound(self, 0x50);
         self->m_unk60 = 1;
         damageHit(0xBU, self->m_id, 0, 0, 0x21, target, 0);
     }
@@ -143,7 +143,7 @@ block_11:
 void NorOutAttack::exit()
 {
     NorOutAttack *self = this;
-    func_00166AD0(this);
+    emyOutReset(this);
     D_007B205C->m_unk650 = 0;
     gamClearObjFlag(&D_007812C0, (unsigned int)self->m_id, 0x04000000);
     gamSetObjFlag(&D_007812C0, (unsigned int)self->m_id, 0x40);
@@ -183,7 +183,7 @@ extern "C" void func_001517E0(NorOutAttack *self)
             break;
         case 3:
             self->m_unk78 = 0;
-            func_00167230(self, 0, 0.39269906282424927f);
+            emyOutTurnTo(self, 0, 0.39269906282424927f);
             self->m_step = 0;
             return self->m_owner->setThinkEnable(0);
         }
@@ -204,7 +204,7 @@ extern "C" void func_001517E0(NorOutAttack *self)
             dist = 155.999985f;
         }
     }
-    func_00166F50(self, self->m_targetOid, dist);
+    emyOutMoveTo(self, self->m_targetOid, dist);
 }
 
 extern "C" void func_0015195C(NorOutAttack *self)
@@ -218,7 +218,7 @@ extern "C" void func_0015195C(NorOutAttack *self)
     rnd = func_00104394(0xA, 0x96, 3);
     self->m_step = 0;
     self->m_unk38 = rnd;
-    func_00166F50(self, self->m_targetOid, 88.5f);
+    emyOutMoveTo(self, self->m_targetOid, 88.5f);
 }
 
 extern "C" int norSlashStep(NorOutAttack *self)
@@ -245,8 +245,8 @@ extern "C" int norSlashStep(NorOutAttack *self)
                     gamSetObjFlag(&D_007812C0, (unsigned int)self->m_id, 0x10000000);
                     gamSetObjFlag(&D_007812C0, (unsigned int)self->m_id, 0x400);
                     gamSetObjFlag(&D_007812C0, (unsigned int)self->m_id, 0x04000000);
-                    func_001694CC(self, 0x54);
-                    func_001694CC(self, 0x62);
+                    emyOutPlaySound(self, 0x54);
+                    emyOutPlaySound(self, 0x62);
                     emyPlayMotion(self, 0x2B, 0);
                     self->m_step = arrived;
                 } else {
@@ -282,7 +282,7 @@ extern "C" int norSlashStep(NorOutAttack *self)
                         }
                         if (func_0016A1DC((unsigned int)self->m_id, 4, targetDog, 55.0f) != 0) {
                             self->m_unk64 = 1;
-                            func_001694CC(self, 0x51);
+                            emyOutPlaySound(self, 0x51);
                             damageHit(0xBU, self->m_id, 0, 0, 0x23, targetDog, 0);
                         }
                     }
@@ -353,7 +353,7 @@ extern "C" int norThrownOff(NorOutAttack *self)
         if (self->m_unk28 != 0) {
             int off = 0x18E00;
             self->m_owner->m_turnTask->m_active = 0;
-            func_00166B74(self, pos);
+            emyOutGetPos(self, pos);
             gamSndPlayStreamAt((GamSndMan *)((int)&D_007812C0 + off), 0x3B8, 1, (EffVec4 *)pos, 0, 0);
             emyPlayMotion(self, 0x12, 0);
             D_007B205C->m_unk650 = 1;
@@ -403,8 +403,8 @@ extern "C" int norWalkToBite(NorOutAttack *self)
             }
             if ((arrived == 1) || ((unsigned int)self->m_unk3C >= (unsigned int)self->m_unk38)) {
                 self->m_owner->m_moveTask->stop();
-                func_001694CC(self, 0x53);
-                func_001694CC(self, 0x63);
+                emyOutPlaySound(self, 0x53);
+                emyOutPlaySound(self, 0x63);
                 self->m_unk64 = 0;
                 self->m_unk60 = 0;
                 emyPlayMotion(self, 0x1C, 0);
@@ -439,7 +439,7 @@ extern "C" int norWalkToBite(NorOutAttack *self)
                         targetDog = D_007A3354->m_oid;
                     }
                     if (func_0016A1DC((unsigned int)self->m_id, 2, targetDog, 20.0f) != 0) {
-                        func_001694CC(self, 0x50);
+                        emyOutPlaySound(self, 0x50);
                         self->m_unk64 = 1;
                         damageHit(0xBU, self->m_id, 0, 0, 0x21, targetDog, 0);
                     }
@@ -481,11 +481,11 @@ extern "C" void func_0015246C(NorOutAttack *self)
     } else {
         scenePcMessage((MagScene *)((int)&D_006E9840 + off), 9, 0);
     }
-    func_001694CC(self, 0x5B);
+    emyOutPlaySound(self, 0x5B);
     if (((NorMain *)self->m_owner)->m_unk218 == 0) {
-        func_001694CC(self, 0x65);
+        emyOutPlaySound(self, 0x65);
     } else {
-        func_001694CC(self, 0x64);
+        emyOutPlaySound(self, 0x64);
     }
     emyPlayMotion(self, 0x23, 0);
     self->m_step = 6;
@@ -521,14 +521,14 @@ extern "C" int func_00152544(NorOutAttack *self)
                 self->m_owner->m_moveTask->stop();
                 unsigned int arrived_2 = (unsigned int)self->m_moveResult;
                 if (arrived_2 == 1) {
-                    func_00167D88(self, (float *)&stack, 63.0f);
+                    emyOutGetPosAhead(self, (float *)&stack, 63.0f);
                     char * tmp = (char *)&D_006FBD80;
                     sctMapFindCells((SctMap *)(tmp + 0x8542C), (float *)&stack, (SctCell **)&stack.sp10, 0, 40.0f, 0.0f);
                     if (!stack.sp14) {
                         func_0015195C(self);
                     } else {
-                        func_001694CC(self, 0x54);
-                        func_001694CC(self, 0x61);
+                        emyOutPlaySound(self, 0x54);
+                        emyOutPlaySound(self, 0x61);
                         gamClearObjFlag(&D_007812C0, (unsigned int)self->m_id, 0x40);
                         gamSetObjFlag(&D_007812C0, (unsigned int)self->m_id, 0x10000000);
                         gamSetObjFlag(&D_007812C0, (unsigned int)self->m_id, 0x04000000);
@@ -607,14 +607,14 @@ extern "C" void norGrab(NorOutAttack *self)
             gamSetObjFlag(&D_007812C0, (unsigned int)self->m_id, 0x04000000);
             self->m_unk74 = scene->m_actor[gamGetChrID(&D_007812C0, (unsigned int)self->m_id)].getCurRotY();
             gamGetChrID(&D_007812C0, (unsigned int)self->m_targetOid);
-            int side = ((double)func_00167E38(self) < 1.57079632679489661923) ^ 1;
+            int side = ((double)emyOutGetTargetAngle(self) < 1.57079632679489661923) ^ 1;
             self->m_unk50 = side;
             ((NorMain *)self->m_owner)->m_unk24C = side;
             if (self->m_unk50 == 0) {
                 self->m_owner->m_unk150 = 3;
                 scenePcMessage(scene, 2, 0);
                 anim = 0x28;
-                func_00167D88(self, self->m_unk68, 60.0f);
+                emyOutGetPosAhead(self, self->m_unk68, 60.0f);
                 float yaw = (float)((double)self->m_unk74 - 3.14159265358979323846);
                 if ((double)yaw < -3.14159265358979323846) yaw = (float)((double)yaw + 6.28318530717958647692);
                 if ((double)yaw > 3.14159265358979323846) yaw = (float)((double)yaw - 6.28318530717958647692);
@@ -623,7 +623,7 @@ extern "C" void norGrab(NorOutAttack *self)
                 self->m_owner->m_unk150 = 4;
                 scenePcMessage(scene, 7, 0);
                 anim = 0x29;
-                func_00167D88(self, self->m_unk68, 60.0f);
+                emyOutGetPosAhead(self, self->m_unk68, 60.0f);
             }
             emyPlayMotion(self, anim, 0);
             self->m_unk54 = 0;
@@ -740,14 +740,14 @@ extern "C" void func_00152F3C(NorOutAttack *self)
     int base;
     int s1;
 
-    func_00166B74(self, stack.vec);
+    emyOutGetPos(self, stack.vec);
     stack.vec[3] = self->m_unk74;
     base = (int)&D_006E9840;
     s1 = (int)&((MagSystem *)base)->m_scene;
     if (scenePcMessage((MagScene *)s1, 0x15, (int)stack.vec) == 0) {
-        func_00167D88(self, stack.vec, -30.0f);
+        emyOutGetPosAhead(self, stack.vec, -30.0f);
         if (scenePcMessage((MagScene *)s1, 0x15, (int)stack.vec) == 0) {
-            func_00166C8C(self, stack.vec);
+            emyOutGetTargetPos(self, stack.vec);
             sctMapFindCells((SctMap *)(base + 0x9796C), stack.vec, (SctCell **)&stack.sp10, 0, 40.0f, 0.0f);
             if (stack.sp14 != 0) {
                 objSetPos((ObjStat *)self->m_objStat, stack.vec);
@@ -789,8 +789,8 @@ int NorOutBitten::exec()
                 emyPlayMotion(self, 0x18, 0);
                 self->m_unk3C = 0;
                 self->m_unk38 = 0;
-                func_001694CC(self, 0x56);
-                func_001694CC(self, 0x63);
+                emyOutPlaySound(self, 0x56);
+                emyOutPlaySound(self, 0x63);
                 self->m_owner->setThinkEnable(0);
                 gamSetObjFlag(&D_007812C0, (unsigned int)self->m_id, 0x400);
                 self->m_step = 1;
@@ -811,7 +811,7 @@ int NorOutBitten::exec()
                 targetPc = (D_007A3350 != 0) ? D_007A3350->m_oid : 0;
                 if (func_00169F94((unsigned int)self->m_id, 3, targetPc, 40.0f) != 0) {
                     self->m_unk40 = 1;
-                    func_001694CC(self, 0x51);
+                    emyOutPlaySound(self, 0x51);
                     damageHit(0xBU, self->m_id, 0, 0, 0x24, targetPc, 0);
                 }
             }
@@ -833,7 +833,7 @@ done:
 
 void NorOutBitten::exit()
 {
-    func_00166AD0(this);
+    emyOutReset(this);
 }
 
 void NorOutWalk::enter()
@@ -880,7 +880,7 @@ int NorOutWalk::exec()
         case 8:
             break;
 walk_success:
-            func_001670DC(self, &stack.target[0], 0.0f);
+            emyOutMoveToPos(self, &stack.target[0], 0.0f);
             self->m_step = 1;
             goto walk_after;
 
@@ -889,7 +889,7 @@ walk_success:
             tries = 0;
             stack.flags[1] = 0;
             stack.flags[0] = 0;
-            func_00166B74(self, &stack.origin[0]);
+            emyOutGetPos(self, &stack.origin[0]);
             rnd = func_0010423C(0, 0x59);
             do {
                 dst = &stack.target[0];
@@ -991,7 +991,7 @@ extern "C" int func_001536D4(void)
 
 void NorOutWalk::exit()
 {
-    func_00166AD0(this);
+    emyOutReset(this);
 }
 
 void NorOutDead::enter()
@@ -1014,7 +1014,7 @@ int NorOutDead::exec()
 
 void NorOutDead::exit()
 {
-    func_00166AD0(this);
+    emyOutReset(this);
 }
 
 void NorOutBrownEv::enter()
@@ -1039,8 +1039,8 @@ void NorOutCounter::enter()
 {
     NorOutCounter *self = this;
     self->m_owner->m_unk150 = 0;
-    func_001694CC(self, 0x56);
-    func_001694CC(self, 0x63);
+    emyOutPlaySound(self, 0x56);
+    emyOutPlaySound(self, 0x63);
     emyPlayMotion(self, 0x2A, 0);
     self->m_unk38 = 0;
     self->m_unk40 = 0;
@@ -1066,7 +1066,7 @@ extern "C" int NorOutCounter__vfunc_03(NorOutCounter *self)
                     targetPc = pcOid;
                     if (func_00169F94((unsigned int)self->m_id, 4, pcOid, 65.0f) != 0) {
                         NorInc(&((NorMain *)self->m_owner)->m_unk23C);
-                        func_001694CC(self, 0x50);
+                        emyOutPlaySound(self, 0x50);
                         self->m_unk3C = 1;
                         damageHit(0xBU, self->m_id, 0, 0, 0x24, targetPc, 0);
                     }
@@ -1075,7 +1075,7 @@ extern "C" int NorOutCounter__vfunc_03(NorOutCounter *self)
                 if (((norOwner->m_unk218 == 0) || (norOwner->m_isAngry != 0)) && (self->m_unk40 == 0) && (getBwnState__9MagSystem(&D_006E9840) != 0xA) && (getBwnState__9MagSystem(&D_006E9840) != 0xD)) {
                     targetDog = (D_007A3354 != 0) ? D_007A3354->m_oid : 0;
                     if (func_00169F94((unsigned int)self->m_id, 4, targetDog, 65.0f) != 0) {
-                        func_001694CC(self, 0x50);
+                        emyOutPlaySound(self, 0x50);
                         self->m_unk40 = 1;
                         damageHit(0xBU, self->m_id, 0, 0, 0x24, targetDog, 0);
                     }
@@ -1101,13 +1101,13 @@ extern "C" int NorOutCounter__vfunc_03(NorOutCounter *self)
 
 void NorOutCounter::exit()
 {
-    func_00166AD0(this);
+    emyOutReset(this);
 }
 
 void NorOutCoax::enter()
 {
     NorOutCoax *self = this;
-    func_00167230(self, 0, 0.39269906282424927f);
+    emyOutTurnTo(self, 0, 0.39269906282424927f);
     self->m_step = 0;
     self->m_owner->setThinkEnable(0);
 }
@@ -1125,7 +1125,7 @@ int NorOutCoax::exec()
     case 0:
         if (self->m_unk28 != 0) {
             self->m_owner->m_turnTask->m_active = 0;
-            func_001694CC(self, 0x59);
+            emyOutPlaySound(self, 0x59);
             emyPlayMotion(self, 0x12, 0);
             self->m_step = 1;
         }

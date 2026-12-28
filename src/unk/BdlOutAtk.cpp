@@ -48,7 +48,7 @@ void BdlOutAtk::enter()
     if (v == 1) {
         self->m_step = 1;
     } else {
-        func_00167230(self, 0, 0.7853981405496597f);
+        emyOutTurnTo(self, 0, 0.7853981405496597f);
         self->m_step = 0;
     }
 }
@@ -91,14 +91,14 @@ int BdlOutAtk::exec()
             }
             emyPlayMotion(self, anim, 0);
             self->m_owner->setThinkEnable(0);
-            func_001694CC(self, 0xB);
+            emyOutPlaySound(self, 0xB);
         }
         break;
     case 0: {
         float pos[4];
         float target[4];
-        func_00166B74(self, pos);
-        func_00166C8C(self, target);
+        emyOutGetPos(self, pos);
+        emyOutGetTargetPos(self, target);
         int hit = 0;
         float ang = atan2f(target[0] - pos[0], target[2] - pos[2]);
         switch (self->m_unk3C) {
@@ -145,7 +145,7 @@ int BdlOutAtk::exec()
                 }
                 emyPlayMotion(self, anim, 0);
                 self->m_owner->setThinkEnable(0);
-                func_001694CC(self, 0xB);
+                emyOutPlaySound(self, 0xB);
             } else {
                 ret = 7;
             }
@@ -155,8 +155,8 @@ int BdlOutAtk::exec()
     case 2: {
         float pos[4];
         float target[4];
-        func_00166B74(self, pos);
-        func_00166C8C(self, target);
+        emyOutGetPos(self, pos);
+        emyOutGetTargetPos(self, target);
         int hit = 0;
         float ang = atan2f(target[0] - pos[0], target[2] - pos[2]);
         switch (self->m_unk3C) {
@@ -182,7 +182,7 @@ int BdlOutAtk::exec()
             break;
         }
         if (hit != 0) {
-            func_00167230(self, 0, 0.7853981405496597f);
+            emyOutTurnTo(self, 0, 0.7853981405496597f);
             self->m_step = 0;
         }
         break;
@@ -196,7 +196,7 @@ int BdlOutAtk::exec()
                 if (func_00169F94((unsigned int)self->m_id, 4, pcOid, 40.0f) != 0) {
                     self->m_unk48 = 1;
                     damageHit(0xBU, self->m_id, 0, 0, 0x1F, target, 0);
-                    func_001694CC(self, 1);
+                    emyOutPlaySound(self, 1);
                 }
             }
             if (self->m_unk4C == 0 && D_006E9840.getBwnState() != 0xA && D_006E9840.getBwnState() != 0xD) {
@@ -205,7 +205,7 @@ int BdlOutAtk::exec()
                 if (func_00169F94((unsigned int)self->m_id, 4, dogOid, 40.0f) != 0) {
                     self->m_unk4C = 1;
                     damageHit(0xBU, self->m_id, 0, 0, 0x1F, target, 0);
-                    func_001694CC(self, 1);
+                    emyOutPlaySound(self, 1);
                 }
             }
         }
@@ -224,7 +224,7 @@ int BdlOutAtk::exec()
                 if (func_00169F94((unsigned int)self->m_id, 4, pcOid, 40.0f) != 0) {
                     self->m_unk48 = 1;
                     damageHit(0xBU, self->m_id, 0, 0, 0x20, target, 0);
-                    func_001694CC(self, 1);
+                    emyOutPlaySound(self, 1);
                 }
             }
             if (self->m_unk4C == 0 && D_006E9840.getBwnState() != 0xA && D_006E9840.getBwnState() != 0xD) {
@@ -232,7 +232,7 @@ int BdlOutAtk::exec()
                 if (func_00169F94((unsigned int)self->m_id, 4, target, 40.0f) != 0) {
                     self->m_unk4C = 1;
                     damageHit(0xBU, self->m_id, 0, 0, 0x20, target, 0);
-                    func_001694CC(self, 1);
+                    emyOutPlaySound(self, 1);
                 }
             }
         }
@@ -248,7 +248,7 @@ int BdlOutAtk::exec()
             if (self->m_unk3C == 1) {
                 self->m_step = 1;
             } else {
-                func_00167230(self, 0, 0.7853981405496597f);
+                emyOutTurnTo(self, 0, 0.7853981405496597f);
                 self->m_step = 0;
             }
             self->m_unk38 = 0;
@@ -260,14 +260,14 @@ int BdlOutAtk::exec()
 
 void BdlOutAtk::exit()
 {
-    func_00166AD0(this);
+    emyOutReset(this);
 }
 
 void BdlOutWin::enter()
 {
     BdlOutWin *self = this;
     emyPlayMotion(self, 0x15, 0x100);
-    int snd = func_001694CC(self, 0xD);
+    int snd = emyOutPlaySound(self, 0xD);
     self->m_voiceHandle = snd;
     func_00180EEC(&D_007B2580, snd, 1);
     self->m_step = 1;
@@ -276,7 +276,7 @@ void BdlOutWin::enter()
 int BdlOutWin::exec()
 {
     BdlOutWin *self = this;
-    if ((self->m_step == 0) && (func_001679B4(self, self->m_targetOid, 1, self->m_unk38, 0.7853981405496597f) != 0)) {
+    if ((self->m_step == 0) && (emyOutCheckReach(self, self->m_targetOid, 1, self->m_unk38, 0.7853981405496597f) != 0)) {
         self->m_owner->m_moveTask->stop();
         self->m_step = 1;
     }
@@ -285,7 +285,7 @@ int BdlOutWin::exec()
 
 void BdlOutWin::exit()
 {
-    func_00166AD0(this);
+    emyOutReset(this);
 }
 
 extern "C" void BdlOutDead__vfunc_02(EmyOut *self)
@@ -318,7 +318,7 @@ extern "C" void BdlOutDead__vfunc_02(EmyOut *self)
     emyStopSounds(self->m_owner);
     ((ACHRstat *)self->m_objStat)->m_flg |= 0x400;
     ((ACHRstat *)self->m_objStat)->m_flg |= 0x2000;
-    func_001687BC(self, 0x24, 0x100);
+    emyOutPlayByKind(self, 0x24, 0x100);
 }
 
 int BdlOutDead::exec()
@@ -328,7 +328,7 @@ int BdlOutDead::exec()
 
 void BdlOutDead::exit()
 {
-    func_00166AD0(this);
+    emyOutReset(this);
 }
 
 INCLUDE_RODATA("asm/nonmatchings/unk/BdlOutAtk", D_002EF720);

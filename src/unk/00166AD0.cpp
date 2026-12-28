@@ -64,7 +64,7 @@ static inline float wrap_angle(float a)
 extern "C" int func_001442DC(int);
 // Translated mechanically from m2c drafts: only what matches byte for byte.
 
-extern "C" void func_00166AD0(EmyOut *theOut)
+extern "C" void emyOutReset(EmyOut *theOut)
 {
     EmyOutView *arg0 = (EmyOutView *)theOut;
     int temp_v0;
@@ -85,7 +85,7 @@ extern "C" void func_00166AD0(EmyOut *theOut)
 }
 
 
-extern "C" void func_00166B74(EmyOut *theOut, float *arg1)
+extern "C" void emyOutGetPos(EmyOut *theOut, float *arg1)
 {
     EmyOutView *arg0 = (EmyOutView *)theOut;
     float sp[4];
@@ -96,7 +96,7 @@ extern "C" void func_00166B74(EmyOut *theOut, float *arg1)
     arg1[1] = sp[1];
 }
 
-extern "C" void func_00166C8C(EmyOut *theOut, float *arg1)
+extern "C" void emyOutGetTargetPos(EmyOut *theOut, float *arg1)
 {
     EmyOutView *arg0 = (EmyOutView *)theOut;
     float sp[4];
@@ -134,7 +134,7 @@ extern "C" void emyPickTarget(EmyOut *theOut, int arg1)
     self->m_targetKind = 0;
 }
 
-extern "C" void func_00166EB4(EmyOut *theOut, int arg1)
+extern "C" void emyOutPickNearer(EmyOut *theOut, int arg1)
 {
     EmyOutView *arg0 = (EmyOutView *)theOut;
     float a[4];
@@ -142,7 +142,7 @@ extern "C" void func_00166EB4(EmyOut *theOut, int arg1)
     float c[4];
     float dx1, dz1, dx2, dz2;
 
-    func_00166B74(theOut, c);
+    emyOutGetPos(theOut, c);
     func_0016A6B4(a);
     func_0016A7AC(b);
     dx1 = a[0] - c[0];
@@ -162,7 +162,7 @@ extern const int D_002F1D50[];
 extern const MvSpeed D_002F1C90[];
 extern const float D_002F1D80[][2];
 
-extern "C" void func_00166F50(EmyOut *theOut, int theTarget, float theMargin)
+extern "C" void emyOutMoveTo(EmyOut *theOut, int theTarget, float theMargin)
 {
     unsigned int item;
     TskEnemyMoveParam param;
@@ -197,7 +197,7 @@ extern "C" void func_00166F50(EmyOut *theOut, int theTarget, float theMargin)
     enemyMoveInit(theOut->m_owner->m_moveTask, &param);
 }
 
-extern "C" void func_001670DC(EmyOut *theOut, float *thePos, float theMargin)
+extern "C" void emyOutMoveToPos(EmyOut *theOut, float *thePos, float theMargin)
 {
     TskEnemyMoveParam param;
     int kind = ((EmyMainVCall *)theOut->m_owner)->getType();
@@ -230,7 +230,7 @@ extern "C" void func_001670DC(EmyOut *theOut, float *thePos, float theMargin)
 
 
 // Turns the enemy to the player (theTarget 0) or the dog.
-extern "C" void func_00167230(EmyOut *theOut, int theTarget, float theStopAngle)
+extern "C" void emyOutTurnTo(EmyOut *theOut, int theTarget, float theStopAngle)
 {
     TskEnemyTurnParam param;
     param.m_donePtr = &theOut->m_unk28;
@@ -249,7 +249,7 @@ INCLUDE_RODATA("asm/nonmatchings/unk/00166AD0", D_002F19F0);
 INCLUDE_RODATA("asm/nonmatchings/unk/00166AD0", D_002F1A00);
 INCLUDE_RODATA("asm/nonmatchings/unk/00166AD0", D_002F1A10);
 
-extern "C" int func_001672E8(EmyOut *theOut, float fparg0, unsigned int arg1)
+extern "C" int emyOutIsFacing(EmyOut *theOut, float fparg0, unsigned int arg1)
 {
     EmyOutView *arg0 = (EmyOutView *)theOut;
     const char *bone = D_002F19E0;
@@ -292,7 +292,7 @@ extern "C" int func_0016768C(EmyOut *theOut, unsigned int arg1)
     float pos2[4];
     float mat[16];
 
-    func_00166B74(theOut, pos1);
+    emyOutGetPos(theOut, pos1);
     cCopy(pos2, cGetBone(D_002F19E0, mat, &D_006FE6A0[gamGetChrID(&D_007812C0, arg1)]));
     SctCell *a = gamFindSectorAt(&D_007812C0, pos1, 0);
     SctCell *b = gamFindSectorAt(&D_007812C0, pos2, 0);
@@ -311,7 +311,7 @@ inline int flag16(ACHRstat *p) { return (*(int *)p->m_damageFlg) & 16; }
 inline int oneFlag(EmyOutView *a) { return a->m_owner->m_mot[5]; }
 inline EmyMainView *objGet(EmyOutView *p) { return p->m_owner; }
 extern int D_002F1DE0[];
-extern "C" int func_001677D0(EmyOut *theOut, int *arg1, int *arg2)
+extern "C" int emyOutPickWalk(EmyOut *theOut, int *arg1, int *arg2)
 {
     EmyOutView *arg0 = (EmyOutView *)theOut;
     unsigned int sp0, sp4;
@@ -348,7 +348,7 @@ extern "C" int func_001677D0(EmyOut *theOut, int *arg1, int *arg2)
     return result;
 }
 
-extern "C" int func_001679B4(EmyOut *theOut, unsigned int arg1, int arg2, float fparg0, float fparg1)
+extern "C" int emyOutCheckReach(EmyOut *theOut, unsigned int arg1, int arg2, float fparg0, float fparg1)
 {
     EmyOutView *arg0 = (EmyOutView *)theOut;
     if (!gamExists(&D_007812C0, arg1) || arg0->m_unk24 == 2) {
@@ -363,7 +363,7 @@ extern "C" int func_001679B4(EmyOut *theOut, unsigned int arg1, int arg2, float 
 }
 
 
-extern "C" int func_00167A64(EmyOut *theOut, float *arg1, float *arg2)
+extern "C" int emyOutGetWay(EmyOut *theOut, float *arg1, float *arg2)
 {
     EmyOutView *arg0 = (EmyOutView *)theOut;
     float origin[4], pos[4], mat[16];
@@ -373,7 +373,7 @@ extern "C" int func_00167A64(EmyOut *theOut, float *arg1, float *arg2)
         return 2;
     }
     cCopy(pos,cGetBone(D_002F19E0,mat,cActor(gamGetChrID(&D_007812C0,arg0->m_targetOid))));
-    func_00166B74(theOut,origin);
+    emyOutGetPos(theOut,origin);
     sceVu0SubVector(arg1,pos,origin);
     float angle=atan2f(arg1[0],arg1[2]);
     float yaw=getCurRotY__8DogActor(cActor(gamGetChrID(&D_007812C0,arg0->m_oid)));
@@ -389,7 +389,7 @@ static inline bool flag1_7CA0(EmyOutView *p) {
     unsigned int flag = (*(unsigned int *)p->m_achr->m_damageFlg) & 1;
     return (unsigned long long)flag != 0;
 }
-extern "C" int func_00167CA0(EmyOut *theOut, float *arg1, int arg2, float fparg0, float fparg1, float fparg2)
+extern "C" int emyOutIsInReach(EmyOut *theOut, float *arg1, int arg2, float fparg0, float fparg1, float fparg2)
 {
     EmyOutView *arg0 = (EmyOutView *)theOut;
     float x = arg1[0];
@@ -423,12 +423,12 @@ extern "C" int func_00167CA0(EmyOut *theOut, float *arg1, int arg2, float fparg0
     return 0;
 }
 
-extern "C" void func_00167D88(EmyOut *theOut, float *arg1, float fparg0)
+extern "C" void emyOutGetPosAhead(EmyOut *theOut, float *arg1, float fparg0)
 {
     EmyOutView *arg0 = (EmyOutView *)theOut;
     float rot[4];
     rot[1] = getCurRotY__8DogActor(&D_006FE6A0[gamGetChrID(&D_007812C0, arg0->m_oid)]);
-    func_00166B74(theOut, arg1);
+    emyOutGetPos(theOut, arg1);
     float x = arg1[0] + sinf(rot[1]) * fparg0;
     arg1[1] += 0.0f;
     arg1[0] = x;
@@ -436,7 +436,7 @@ extern "C" void func_00167D88(EmyOut *theOut, float *arg1, float fparg0)
 }
 
 struct EmyOut;
-extern "C" float func_00167E38(EmyOut *rawArg0)
+extern "C" float emyOutGetTargetAngle(EmyOut *rawArg0)
 {
     EmyOutView *arg0 = (EmyOutView *)rawArg0;
     float selfPos[4];
@@ -451,7 +451,7 @@ extern "C" float func_00167E38(EmyOut *rawArg0)
         func_0016A7AC(targetPos);
         break;
     }
-    func_00166B74(rawArg0, selfPos);
+    emyOutGetPos(rawArg0, selfPos);
     float yaw = atan2f(selfPos[0] - targetPos[0], selfPos[2] - targetPos[2]);
     rot[1] = getCurRotY__8DogActor(&D_006FE6A0[gamGetChrID(&D_007812C0, arg0->m_targetOid) & 0xFFFF]);
     return ABS_F(wrap_angle(yaw - rot[1]));
@@ -478,7 +478,7 @@ extern "C" void emyPlayMotion(EmyOut *theOut, int arg1, int arg2)
     func_001F603C(arg0->m_oid, arg1, -1, arg2, rate, 32769.0f, 1);
 }
 
-extern "C" void func_001681C8(EmyOut *theOut, int arg1, int arg2, float fparg0)
+extern "C" void emyOutPlayMotionRate(EmyOut *theOut, int arg1, int arg2, float fparg0)
 {
     EmyOutView *arg0 = (EmyOutView *)theOut;
     float yaw[4];
@@ -519,7 +519,7 @@ extern "C" void emyPlayStandMotion(EmyOut *theOut)
     func_001F603C(arg0->m_oid, var_a1, -1, 0x100, var_f12, 32769.0f, 1);
 }
 
-extern "C" void func_0016834C(EmyOut *theOut)
+extern "C" void emyOutStandByLegs(EmyOut *theOut)
 {
     EmyOutView *arg0 = (EmyOutView *)theOut;
     int temp_v0 = arg0->achrFlags3EC();
@@ -543,7 +543,7 @@ extern "C" void func_0016834C(EmyOut *theOut)
     func_001F603C(arg0->m_oid, var_a1, -1, 0x100, var_f12, 32769.0f, 1);
 }
 
-extern "C" void func_001683E8(EmyOut *theOut)
+extern "C" void emyOutWalkByLegs(EmyOut *theOut)
 {
     EmyOutView *arg0 = (EmyOutView *)theOut;
     int temp_v0 = arg0->achrFlags3EC();
@@ -566,7 +566,7 @@ call:
     func_001F603C(arg0->m_oid, var_a1, -1, 0, var_f12, 32769.0f, 1);
 }
 
-extern "C" void func_00168478(EmyOut *theOut)
+extern "C" void emyOutHoldPose(EmyOut *theOut)
 {
     EmyOutView *arg0 = (EmyOutView *)theOut;
     int temp_v0;
@@ -622,7 +622,7 @@ extern "C" void func_00168478(EmyOut *theOut)
 
 
 
-extern "C" void func_00168520(EmyOut *theOut)
+extern "C" void emyOutLeavePose(EmyOut *theOut)
 {
     EmyOutView *arg0 = (EmyOutView *)theOut;
     unsigned int temp_v0_2;
@@ -636,7 +636,7 @@ extern "C" void func_00168520(EmyOut *theOut)
         case 0:
         case 1:
         case 3:
-            func_0016834C(theOut);
+            emyOutStandByLegs(theOut);
             break;
         case 2:
             emyPlayStandWithItem(theOut);
@@ -703,7 +703,7 @@ extern "C" void emyPlayMotionWithItem(EmyOut *theOut, int arg1, int arg2)
     }
 }
 
-extern "C" void func_001687BC(EmyOut *theOut, int arg1, int arg2)
+extern "C" void emyOutPlayByKind(EmyOut *theOut, int arg1, int arg2)
 {
     EmyOutView *arg0 = (EmyOutView *)theOut;
     EmyMainView *temp_v1 = arg0->m_owner;
@@ -747,13 +747,13 @@ play:
     func_001F603C(arg0->m_oid, var_s1, -1, 0x100, var_f12, 32769.0f, 1);
 }
 
-extern "C" void func_0016898C(EmyOut *theOut, int theMotion, int theFlag)
+extern "C" void emyOutPlay(EmyOut *theOut, int theMotion, int theFlag)
 {
     emyPlayMotion(theOut, theMotion, theFlag);
 }
 
 
-extern "C" int func_001689A8(EmyOut *theOut)
+extern "C" int emyOutIsMotionDone(EmyOut *theOut)
 {
     EmyOutView *arg0 = (EmyOutView *)theOut;
     int r = gamIsMotionDone(&D_007812C0, arg0->m_oid);
@@ -766,7 +766,7 @@ extern "C" int func_001689A8(EmyOut *theOut)
 #ifdef ROR_ENHANCE
 #include "enhance.h"
 #endif
-extern "C" void func_001689E8(EmyOut *theOut)
+extern "C" void emyOutNoteFall(EmyOut *theOut)
 {
     EmyOutView *arg0 = (EmyOutView *)theOut;
     int temp_v0_2;
@@ -790,7 +790,7 @@ INCLUDE_RODATA("asm/nonmatchings/unk/00166AD0", D_002F1C10);
 
 INCLUDE_RODATA("asm/nonmatchings/unk/00166AD0", D_002F1C18);
 
-extern "C" int func_00168A30(EmyOut *theOut, int *arg1, int *arg2, int *arg3, int arg4)
+extern "C" int emyOutSlideToTarget(EmyOut *theOut, int *arg1, int *arg2, int *arg3, int arg4)
 {
     EmyOutView *arg0 = (EmyOutView *)theOut;
     float mat[4][4];
@@ -819,7 +819,7 @@ extern "C" int func_00168A30(EmyOut *theOut, int *arg1, int *arg2, int *arg3, in
     } else {
         float t = 1.0f / (float)(arg4 - *arg3);
         ret = 0;
-        func_00166B74(theOut, pos);
+        emyOutGetPos(theOut, pos);
         delta[0] = mat[3][0] - pos[0];
         delta[1] = mat[3][1] - pos[1];
         delta[2] = mat[3][2] - pos[2];
@@ -841,7 +841,7 @@ extern "C" int func_00168A30(EmyOut *theOut, int *arg1, int *arg2, int *arg3, in
     return ret;
 }
 
-extern "C" void func_00168EA0(EmyOut *theOut, int *arg1, int *arg2)
+extern "C" void emyOutPutAtTarget(EmyOut *theOut, int *arg1, int *arg2)
 {
     EmyOutView *arg0 = (EmyOutView *)theOut;
     float mat[16];
@@ -891,7 +891,7 @@ extern "C" void func_00168EA0(EmyOut *theOut, int *arg1, int *arg2)
 }
 
 struct EmyOut;
-extern "C" void func_0016913C(EmyOut *rawArg0)
+extern "C" void emyOutDropWeapon(EmyOut *rawArg0)
 {
     EmyOutView *arg0 = (EmyOutView *)rawArg0;
     unsigned short sp0;

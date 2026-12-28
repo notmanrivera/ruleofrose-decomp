@@ -234,7 +234,7 @@ void BdsMain::updateState()
         brain->m_state = next;
         self->m_stateChanged = 1;
     } else if (self->m_nextState != -1) {
-        int next = func_0016968C(self->m_brain, self->m_nextState);
+        int next = brainTake(self->m_brain, self->m_nextState);
         self->m_unk205 = 0;
         self->m_unk204 = 0;
         if (next != 0) {
@@ -357,7 +357,7 @@ int BdsOutWalk::exec()
         if (r < 0x51) {
             func_0014A450(self, vec);
             if (emyVecLength3(vec) >= 100.0f) {
-                func_001670DC(self, vec, 0.0f);
+                emyOutMoveToPos(self, vec, 0.0f);
                 func_0014A814(self, 1);
                 break;
             }
@@ -404,7 +404,7 @@ extern "C" void func_0014A450(BdsOutWalk *self, float *out)
     register float minR PS2_REG("$f20");
     register float maxR PS2_REG("$f21");
 
-    func_00166B74(self, pSelfPos);
+    emyOutGetPos(self, pSelfPos);
     minR = -500.0f;
     maxR = 500.0f;
     achrGetValue((ACHRstat *)self->m_objStat, 0x59, pos);
@@ -472,7 +472,7 @@ extern "C" void bdsWalkPlayMotion(BdsOutWalk *self, int anim)
 
 void BdsOutWalk::exit()
 {
-    func_00166AD0(this);
+    emyOutReset(this);
 }
 
 extern "C" void func_0014A814(BdsOutWalk *self, int state)
@@ -541,7 +541,7 @@ int BdsOutStared::exec()
 
 void BdsOutStared::exit()
 {
-    func_00166AD0(this);
+    emyOutReset(this);
 }
 
 extern "C" int func_0014A9E8(BdsOutStared *self, float *outAngle, float limit)
@@ -552,7 +552,7 @@ extern "C" int func_0014A9E8(BdsOutStared *self, float *outAngle, float limit)
     float ang;
     float half;
 
-    func_00166B74(self, posA);
+    emyOutGetPos(self, posA);
     func_0016A7AC(posB);
     yaw = getCurRotY__8DogActor(&MagSystem::m_current_system->m_scene.m_actor[((ACHRstat *)self->m_objStat)->m_chrID]);
     ang = atan2f(posB[0] - posA[0], posB[2] - posA[2]) - yaw;
@@ -579,14 +579,14 @@ void BdsOutSearch::enter()
 {
     BdsOutSearch *self = this;
     emyPickTarget(self, 0x64);
-    func_00166F50(self, self->m_targetOid, 10.0f);
+    emyOutMoveTo(self, self->m_targetOid, 10.0f);
 }
 
 int BdsOutSearch::exec()
 {
     BdsOutSearch *self = this;
     int next;
-    int result = func_001679B4(self, self->m_targetOid, 0, 200.0f, 3.1415926218032837f);
+    int result = emyOutCheckReach(self, self->m_targetOid, 0, 200.0f, 3.1415926218032837f);
     switch (result) {
         case 0:
             next = -1;
@@ -609,7 +609,7 @@ int BdsOutSearch::exec()
 
 void BdsOutSearch::exit()
 {
-    func_00166AD0(this);
+    emyOutReset(this);
 }
 
 void BdsOutAtk::enter()
@@ -619,9 +619,9 @@ void BdsOutAtk::enter()
     self->m_unk3C = 0;
     emyPickTarget(self, 0x64);
     self->m_step = 0;
-    func_00166F50(self, self->m_targetOid, 75.0f);
+    emyOutMoveTo(self, self->m_targetOid, 75.0f);
     self->m_unk38 = 0;
-    func_001694CC(self, 0xB);
+    emyOutPlaySound(self, 0xB);
 }
 
 int BdsOutAtk::exec()
@@ -652,7 +652,7 @@ int BdsOutAtk::exec()
                 if (func_00169F94((unsigned int)self->m_id, 3, pcOid, 20.0f) != 0) {
                     self->m_unk3C = 1;
                     damageHit(0xBU, self->m_id, 0, 0, 0x1D, target, 0);
-                    func_001694CC(self, 1);
+                    emyOutPlaySound(self, 1);
                 }
             }
             if (self->m_unk40 == 0 && D_006E9840.getBwnState() != 0xA && D_006E9840.getBwnState() != 0xD) {
@@ -661,7 +661,7 @@ int BdsOutAtk::exec()
                 if (func_00169F94((unsigned int)self->m_id, 3, dogOid, 20.0f) != 0) {
                     self->m_unk40 = 1;
                     damageHit(0xBU, self->m_id, 0, 0, 0x1D, target, 0);
-                    func_001694CC(self, 1);
+                    emyOutPlaySound(self, 1);
                 }
             }
         }
@@ -680,7 +680,7 @@ int BdsOutAtk::exec()
                 if (func_00169F94((unsigned int)self->m_id, 3, pcOid, 20.0f) != 0) {
                     self->m_unk3C = 1;
                     damageHit(0xBU, self->m_id, 0, 0, 0x1E, target, 0);
-                    func_001694CC(self, 1);
+                    emyOutPlaySound(self, 1);
                 }
             }
             if (self->m_unk40 == 0 && D_006E9840.getBwnState() != 0xA && D_006E9840.getBwnState() != 0xD) {
@@ -688,7 +688,7 @@ int BdsOutAtk::exec()
                 if (func_00169F94((unsigned int)self->m_id, 3, target, 20.0f) != 0) {
                     self->m_unk40 = 1;
                     damageHit(0xBU, self->m_id, 0, 0, 0x1E, target, 0);
-                    func_001694CC(self, 1);
+                    emyOutPlaySound(self, 1);
                 }
             }
         }
@@ -702,7 +702,7 @@ int BdsOutAtk::exec()
             self->m_unk3C = 0;
             self->m_owner->setThinkEnable(1);
             self->m_step = 0;
-            func_00166F50(self, self->m_targetOid, 75.0f);
+            emyOutMoveTo(self, self->m_targetOid, 75.0f);
             self->m_unk38 = 0;
         }
         break;
@@ -712,7 +712,7 @@ int BdsOutAtk::exec()
 
 void BdsOutAtk::exit()
 {
-    func_00166AD0(this);
+    emyOutReset(this);
 }
 
 void BdsOutWin::enter()
@@ -721,7 +721,7 @@ void BdsOutWin::enter()
     int id;
 
     emyPlayMotion(self, 0x15, 0x100);
-    id = func_001694CC(self, 0xD);
+    id = emyOutPlaySound(self, 0xD);
     self->m_voiceHandle = id;
     func_00180EEC(&D_007B2580, id, 1);
     self->m_step = 1;
@@ -730,7 +730,7 @@ void BdsOutWin::enter()
 int BdsOutWin::exec()
 {
     BdsOutWin *self = this;
-    if ((self->m_step == 0) && (func_001679B4(self, self->m_targetOid, 1, self->m_unk38, 0.7853981405496597f) != 0)) {
+    if ((self->m_step == 0) && (emyOutCheckReach(self, self->m_targetOid, 1, self->m_unk38, 0.7853981405496597f) != 0)) {
         self->m_owner->m_moveTask->stop();
         self->m_step = 1;
     }
@@ -739,7 +739,7 @@ int BdsOutWin::exec()
 
 void BdsOutWin::exit()
 {
-    func_00166AD0(this);
+    emyOutReset(this);
 }
 
 void BdsOutDead::enter()
@@ -775,7 +775,7 @@ void BdsOutDead::enter()
     emyStopSounds(self->m_owner);
     ((ACHRstat *)self->m_objStat)->m_flg |= 0x400;
     ((ACHRstat *)self->m_objStat)->m_flg |= 0x2000;
-    func_001687BC(self, (self->m_owner->m_unk18 != 0) ? 0xA : 0xB, 0x100);
+    emyOutPlayByKind(self, (self->m_owner->m_unk18 != 0) ? 0xA : 0xB, 0x100);
 }
 
 int BdsOutDead::exec()
@@ -785,7 +785,7 @@ int BdsOutDead::exec()
 
 void BdsOutDead::exit()
 {
-    func_00166AD0(this);
+    emyOutReset(this);
 }
 
 INCLUDE_RODATA("asm/nonmatchings/unk/BdsMain", D_002EF5C8);

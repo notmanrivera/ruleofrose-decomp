@@ -73,7 +73,7 @@ STATIC_ASSERT(sizeof(EmyOutView) == 0x38, EmyOutView_size);
 struct EmyOut;
 // The shared tail of the enemy out-states' exit(): each of them calls it on
 // itself.
-extern "C" void func_00166AD0(EmyOut *theOut);
+extern "C" void emyOutReset(EmyOut *theOut);
 
 // EmyOut's motion change, and its reset.
 extern "C" void emyPlayMotion(EmyOut *theOut, int theMotion, int theFlag);

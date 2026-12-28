@@ -59,7 +59,7 @@ extern "C" int func_0015B8B8(ACHRstat *);
 
 static inline int PigCheckBlocked(PigMain *self, int idx)
 {
-    int next = func_001696FC(self->m_brain, idx);
+    int next = brainPeek(self->m_brain, idx);
     if (next == 0xB && self->m_unk268 == 0) {
         return 1;
     }
@@ -267,7 +267,7 @@ extern "C" void think__7PigMain(PigMain *self)
             self->m_unk266 = next;
             if ((result & 0xFF) == 0) {
                 if (self->m_condFlags[6] != 0) {
-                    int next = func_001696FC(self->m_brain, 6);
+                    int next = brainPeek(self->m_brain, 6);
                     int blocked;
                     if (next == 0xB && self->m_unk268 == 0) {
                         blocked = 1;
@@ -305,7 +305,7 @@ extern "C" void think__7PigMain(PigMain *self)
         } else {
             self->m_unk266 = result;
             if ((result & 0xFF) != 0 && self->m_condFlags[5] != 0) {
-                next = func_001696FC(self->m_brain, 5);
+                next = brainPeek(self->m_brain, 5);
                 int blocked;
                 if (next == 0xB && self->m_unk268 == 0) {
                     blocked = 1;
@@ -320,7 +320,7 @@ extern "C" void think__7PigMain(PigMain *self)
             }
         }
         if ((self->m_condFlags[4] != 0) && (self->m_flags30 & 1)) {
-            int targetState = func_001696FC(self->m_brain, 4);
+            int targetState = brainPeek(self->m_brain, 4);
             int blocked;
             if ((targetState == 0xB) && (self->m_unk268 == 0)) {
                 blocked = 1;
@@ -334,7 +334,7 @@ extern "C" void think__7PigMain(PigMain *self)
             }
         }
         if ((self->m_condFlags[3] != 0) && (self->m_flags30 & 8)) {
-            int targetState = func_001696FC(self->m_brain, 3);
+            int targetState = brainPeek(self->m_brain, 3);
             int blocked;
             if ((targetState == 0xB) && (self->m_unk268 == 0)) {
                 blocked = 1;
@@ -350,7 +350,7 @@ extern "C" void think__7PigMain(PigMain *self)
             }
         }
         if ((self->m_condFlags[2] != 0) && (self->m_flags30 & 4)) {
-            int targetState = func_001696FC(self->m_brain, 2);
+            int targetState = brainPeek(self->m_brain, 2);
             int blocked;
             if ((targetState == 0xB) && (self->m_unk268 == 0)) {
                 blocked = 1;
@@ -387,7 +387,7 @@ void PigMain::updateState()
         next = self->m_nextState;
         if (next != -1) {
             self->m_flags30 = 0;
-            res = func_0016968C(self->m_brain, next);
+            res = brainTake(self->m_brain, next);
             self->m_unk265 = 0;
             self->m_unk264 = 0;
             self->m_unk266 = 0;
@@ -825,16 +825,16 @@ int PigOutParts::exec()
 
 void PigOutParts::exit()
 {
-    func_00166AD0(this);
+    emyOutReset(this);
 }
 
 void PigOutTackle::enter()
 {
     PigOutTackle *self = this;
-    func_00166EB4(self, 0x64);
+    emyOutPickNearer(self, 0x64);
     self->m_unk38 = 0;
     self->m_unk3C = 0;
-    func_00166F50(self, self->m_targetOid, 300.0f);
+    emyOutMoveTo(self, self->m_targetOid, 300.0f);
     self->m_step = 0;
 }
 
@@ -855,7 +855,7 @@ static inline void pigHit(PigOutTackle *self, unsigned int target, int *flag)
 {
     if (func_00169F94(self->m_id, 1, target, 50.0f)) {
         *flag = 1;
-        func_001694CC(self, 0);
+        emyOutPlaySound(self, 0);
         damageHit(0xB, self->m_id, 0, 0, 0x18, target, 0);
     }
 }
@@ -872,7 +872,7 @@ extern "C" int PigOutTackle__vfunc_03(PigOutTackle *self)
             int arrived = self->m_moveResult;
             if (arrived == 1) {
                 emyPlayMotion(self, 0x4D, 0);
-                int sound = func_001694CC(self, 0xB);
+                int sound = emyOutPlaySound(self, 0xB);
                 self->m_step = arrived;
                 self->m_voiceHandle = sound;
             } else {
@@ -914,7 +914,7 @@ extern "C" int PigOutTackle__vfunc_03(PigOutTackle *self)
                     target = pc;
                     if (func_00169F94(self->m_id, 1, target, 50.0f)) {
                         self->m_unk38 = 1;
-                        func_001694CC(self, 0);
+                        emyOutPlaySound(self, 0);
                         damageHit(0xB, self->m_id, 0, 0, 0x18, target, 0);
                     }
                 }
@@ -927,7 +927,7 @@ extern "C" int PigOutTackle__vfunc_03(PigOutTackle *self)
                     }
                     if (func_00169F94(self->m_id, 1, target, 50.0f)) {
                         self->m_unk3C = 1;
-                        func_001694CC(self, 0);
+                        emyOutPlaySound(self, 0);
                         damageHit(0xB, self->m_id, 0, 0, 0x18, target, 0);
                     }
                 }
@@ -948,7 +948,7 @@ extern "C" int PigOutTackle__vfunc_03(PigOutTackle *self)
 
 void PigOutTackle::exit()
 {
-    func_00166AD0(this);
+    emyOutReset(this);
 }
 
 void PigOutTest::enter()

@@ -44,13 +44,13 @@ extern "C" void DwfOutAtkFar__vfunc_02(DwfOutAtkFar *self)
 {
     int val;
     self->m_unk38 = func_0010423C(0x5A, 0x96);
-    func_00166EB4(self, 0x64);
+    emyOutPickNearer(self, 0x64);
     achrGetValue((ACHRstat *)self->m_objStat, 0x67, &val);
     if ((((ACHRstat *)self->m_objStat)->hasDamageFlag(8) && ((ACHRstat *)self->m_objStat)->hasDamageFlag(0x10)) || val == 0) {
         self->m_step = 3;
     } else {
         self->m_step = 0;
-        func_00166F50(self, self->m_targetOid, 150.0f);
+        emyOutMoveTo(self, self->m_targetOid, 150.0f);
     }
 }
 
@@ -94,11 +94,11 @@ int DwfOutAtkFar::exec()
             } else if (DwfAnimDone(&D_007812C0, self)) {
                 if (self->m_unk3C >= 3 || func_0010423C(0, 0x63) >= 0x28) {
                     self->m_step = 0;
-                    func_00166EB4(self, 0x64);
-                    func_00166F50(self, self->m_targetOid, 150.0f);
+                    emyOutPickNearer(self, 0x64);
+                    emyOutMoveTo(self, self->m_targetOid, 150.0f);
                     self->m_unk3C = 0;
                 } else {
-                    func_001683E8((EmyOut *)((EmyOutView *)self));
+                    emyOutWalkByLegs((EmyOut *)((EmyOutView *)self));
                     self->m_unk3C++;
                 }
             }
@@ -114,7 +114,7 @@ int DwfOutAtkFar::exec()
 
 void DwfOutAtkFar::exit()
 {
-    func_00166AD0(this);
+    emyOutReset(this);
 }
 
 extern "C" void func_00160998(DwfOutAtkFar *self, int *outState)
@@ -130,7 +130,7 @@ extern "C" void func_00160998(DwfOutAtkFar *self, int *outState)
         arg.m_target = self->m_targetOid;
         self->m_owner->setThinkEnable(0);
         TskAttack::create(self->m_id, &arg);
-        func_001694CC(self, 0xB);
+        emyOutPlaySound(self, 0xB);
     } else {
         *outState = 0x16;
     }
@@ -153,7 +153,7 @@ void DwfOutStared::enter()
         self->m_unk40 = 0x53;
         break;
     }
-    func_00167230(self, 1, 0.39269907027482986f);
+    emyOutTurnTo(self, 1, 0.39269907027482986f);
     self->m_step = 0;
     self->m_unk38 = 0;
     self->m_unk44 = 0;
@@ -193,7 +193,7 @@ extern "C" int DwfOutStared__vfunc_03(DwfOutStared *self)
                 motion = self->m_unk40;
             }
         play:
-            func_001687BC(self, motion, 0x100);
+            emyOutPlayByKind(self, motion, 0x100);
             self->m_step = 1;
         }
         break;
@@ -224,15 +224,15 @@ extern "C" int DwfOutStared__vfunc_03(DwfOutStared *self)
 
 void DwfOutStared::exit()
 {
-    func_00166AD0(this);
+    emyOutReset(this);
 }
 
 void DwfOutWin::enter()
 {
     DwfOutWin *self = this;
     if (D_007B205C->m_unk5CC != 0) {
-        func_001687BC(self, 0x44, 0);
-        func_00166EB4(self, 0x64);
+        emyOutPlayByKind(self, 0x44, 0);
+        emyOutPickNearer(self, 0x64);
         self->m_unk38 = 0;
         return;
     }
@@ -241,7 +241,7 @@ void DwfOutWin::enter()
     }
     float dist = func_001044B8(100.0f, 200.0f);
     self->m_unk3C = dist;
-    func_00166F50(self, self->m_targetOid, dist);
+    emyOutMoveTo(self, self->m_targetOid, dist);
     self->m_step = 0;
 }
 
@@ -271,10 +271,10 @@ extern "C" void func_00160D94(DwfOutWin *self)
         } while (0);
         int b0 = f & 8;
         if (b0 && b1) {
-            func_001687BC(receiver, 0xA, animFlags);
+            emyOutPlayByKind(receiver, 0xA, animFlags);
         } else {
-            func_001687BC(receiver, 0x15, animFlags);
-            int snd = func_001694CC(self, 0xD);
+            emyOutPlayByKind(receiver, 0x15, animFlags);
+            int snd = emyOutPlaySound(self, 0xD);
             self->m_voiceHandle = snd;
             func_00180EEC(&D_007B2580, snd, 1);
         }
@@ -298,15 +298,15 @@ extern "C" void func_00160E44(DwfOutWin *self)
     switch (self->m_step) {
     case 0:
         if (D_007B205C->m_unk5D0 != 0 || self->m_owner->m_unk14 != 0) {
-            func_001687BC(self, 8, 0);
+            emyOutPlayByKind(self, 8, 0);
             self->m_step = 1;
         } else if (!DwfAnimDone(&D_007812C0, self)) {
             if (++self->m_unk38 == 0x11) {
-                func_001694CC(self, 2);
+                emyOutPlaySound(self, 2);
             }
         } else {
             self->m_unk38 = 0;
-            func_001687BC(self, 0x44, 0);
+            emyOutPlayByKind(self, 0x44, 0);
             objSetPos((ObjStat *)self->m_objStat, D_002F1090);
         }
         break;
@@ -320,7 +320,7 @@ extern "C" void func_00160E44(DwfOutWin *self)
             arg.m_angle = 1.5707963109016418f;
             arg.m_dist = 20.0f;
             TskAttack::create(self->m_id, &arg);
-            func_001694CC(self, 0xB);
+            emyOutPlaySound(self, 0xB);
             self->m_step = 2;
         }
         break;
@@ -336,7 +336,7 @@ extern "C" void func_00160E44(DwfOutWin *self)
             val = 0;
             achrSetValue((ACHRstat *)self->m_objStat, 0x67, &val);
             self->m_step = 4;
-            func_001687BC(self, 0xD, 0);
+            emyOutPlayByKind(self, 0xD, 0);
             }
         }
         break;
@@ -348,7 +348,7 @@ extern "C" void func_00160E44(DwfOutWin *self)
 
 void DwfOutWin::exit()
 {
-    func_00166AD0(this);
+    emyOutReset(this);
 }
 
 extern "C" void DwfOutParts__vfunc_02(EmyOut *self)
@@ -362,7 +362,7 @@ extern "C" void DwfOutParts__vfunc_02(EmyOut *self)
         motion = 0x14;
     }
     self->m_step = 0;
-    func_001687BC(self, motion, 0);
+    emyOutPlayByKind(self, motion, 0);
 }
 
 int DwfOutParts::exec()
@@ -372,7 +372,7 @@ int DwfOutParts::exec()
 
 void DwfOutParts::exit()
 {
-    func_00166AD0(this);
+    emyOutReset(this);
 }
 
 void DwfOutTest::enter()

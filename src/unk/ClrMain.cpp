@@ -317,7 +317,7 @@ extern "C" void ClrMain__vfunc_05(ClrMain *self)
     } else {
         int nextState = self->m_nextState;
         if (nextState != -1) {
-            int next = func_0016968C(self->m_brain, nextState);
+            int next = brainTake(self->m_brain, nextState);
             if (next >= 6) {
                 goto zero;
             }
@@ -583,7 +583,7 @@ int ClrOutUp::exec()
 
 void ClrOutUp::exit()
 {
-    func_00166AD0(this);
+    emyOutReset(this);
 }
 
 static inline int ClrAnimDone(GamMan *world, EmyOut *obj)
@@ -720,7 +720,7 @@ int ClrOutDeathUp::exec()
 
 void ClrOutDeathUp::exit()
 {
-    func_00166AD0(this);
+    emyOutReset(this);
 }
 
 extern "C" int clrDeathUpStep(ClrOutDeathUp *self, int reset)
@@ -788,7 +788,7 @@ int ClrOutMove::exec()
             self->m_pos[0] = func_001044B8(-340.0f, 340.0f);
             self->m_pos[2] = func_001044B8(-340.0f, 340.0f);
         } else {
-            func_00166C8C((EmyOut *)((EmyOutView *)self), pcPos);
+            emyOutGetTargetPos((EmyOut *)((EmyOutView *)self), pcPos);
             objGetPos((ObjStat *)D_007812C0.getPCPtr(), pcPos);
             objGetPos((ObjStat *)self->m_objStat, self->m_pos);
             self->m_pos[0] = pcPos[0] + func_001044B8(-60.0f, 60.0f);
@@ -816,7 +816,7 @@ int ClrOutMove::exec()
         self->m_waitTimer--;
         if (self->m_waitTimer == 10) {
             self->stopVoice();
-            self->m_seHandle = func_001694CC(self, D_002EF8B0[func_0010423C(0, 3)]);
+            self->m_seHandle = emyOutPlaySound(self, D_002EF8B0[func_0010423C(0, 3)]);
         } else if (self->m_waitTimer > 10) {
             emyTickVoice(self, 4, 20, D_002EF898[func_0010423C(0, 5)]);
         }
@@ -862,7 +862,7 @@ int ClrOutMove::exec()
 
 void ClrOutMove::exit()
 {
-    func_00166AD0(this);
+    emyOutReset(this);
 }
 
 extern "C" int func_0014F23C(ClrOutMove *self, int)
@@ -1125,14 +1125,14 @@ int ClrOutAtk::exec()
             if (self->m_unk190 == 0) {
                 if (func_00150804(self, D_007812C0.getPCPtr() ? D_007812C0.getPCPtr()->getOID() : 0) != 0) {
                     self->m_unk190 = 1;
-                    func_001694CC(self, 7);
+                    emyOutPlaySound(self, 7);
                     damageHit(0xB, self->m_id, 0, 0, 0x33, D_007812C0.getPCPtr() ? D_007812C0.getPCPtr()->getOID() : 0, 0);
                 }
             }
             if (self->m_unk194 == 0) {
                 if (func_00150804(self, D_007812C0.getDogPtr() ? D_007812C0.getDogPtr()->getOID() : 0) != 0) {
                     self->m_unk190 = 1;
-                    func_001694CC(self, 7);
+                    emyOutPlaySound(self, 7);
                     damageHit(0xB, self->m_id, 0, 0, 0x33, D_007812C0.getDogPtr() ? D_007812C0.getDogPtr()->getOID() : 0, 0);
                 }
             }
@@ -1367,7 +1367,7 @@ extern "C" int func_001506A0(ClrOutAtk *self)
     register int ret PS2_REG("$2");
 
     actor = (char *)&D_006FE6A0[gamGetChrID(&D_007812C0, self->m_id)];
-    func_00166B74(self, selfPos);
+    emyOutGetPos(self, selfPos);
     func_0016A6B4(targetPos);
     yaw = atan2f(targetPos[0] - selfPos[0], targetPos[2] - selfPos[2]);
     yaw -= getCurRotY__8DogActor(actor);
@@ -1423,21 +1423,21 @@ extern "C" int func_00150A1C(ClrOutAtk *self, int)
 
 void ClrOutAtk::exit()
 {
-    func_00166AD0(this);
+    emyOutReset(this);
 }
 
 void ClrOutWin::enter()
 {
     ClrOutWin *self = this;
     self->m_dist = func_001044B8(100.0f, 200.0f);
-    func_00166F50(self, self->m_targetOid, 10.0f);
+    emyOutMoveTo(self, self->m_targetOid, 10.0f);
     self->m_step = 0;
 }
 
 int ClrOutWin::exec()
 {
     ClrOutWin *self = this;
-    if ((self->m_step == 0) && (func_001679B4(self, self->m_targetOid, 1, self->m_dist, 0.7853981405496597f) != 0)) {
+    if ((self->m_step == 0) && (emyOutCheckReach(self, self->m_targetOid, 1, self->m_dist, 0.7853981405496597f) != 0)) {
         self->m_owner->m_moveTask->stop();
         emyPlayMotion(self, 0x15, 0x100);
         self->m_step = 1;
@@ -1447,5 +1447,5 @@ int ClrOutWin::exec()
 
 void ClrOutWin::exit()
 {
-    func_00166AD0(this);
+    emyOutReset(this);
 }

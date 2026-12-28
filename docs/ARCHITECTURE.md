@@ -584,7 +584,7 @@ enemy is active, slots 4, 5 and 6 of its `EmyMain` vtable, in that order.
 | 2 | enter the current state: `m_curOut = outs[m_curState]`, out slot 2 | `NorMain__vfunc_02` (`src/unk/NorMain.cpp:162`), `PigMain__vfunc_02` (`src/unk/PigMain.cpp:481`) | [M] |
 | 3 | not established | | |
 | 4 | think: look at the senses and choose `m_nextState` | `NorMain__vfunc_04` (`NorMain.cpp:81`) | [M] |
-| 5 | commit: ask the brain to change state (`func_0016968C`), set `m_stateChanged` | `EmyMain__vfunc_05` (`emy_main.cpp:896`), `NorMain.cpp:125` | [M] |
+| 5 | commit: ask the brain to change state (`brainTake`), set `m_stateChanged` | `EmyMain__vfunc_05` (`emy_main.cpp:896`), `NorMain.cpp:125` | [M] |
 | 6 | act: if the state changed, exit the old out (out slot 4) and enter the new one (slot 2); then run the current out (out slot 3), whose return value is the next state | `NorMain.cpp:153`, `PigMain.cpp:464` | [M] |
 | 7 | only in some kinds (`NorMain` has 8 slots); not established | `NorMain__vfunc_07` (draft) | [D] |
 

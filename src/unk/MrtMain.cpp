@@ -135,7 +135,7 @@ extern "C" void MrtMain__vfunc_05(MrtMain *self)
         int next = self->m_nextState;
         if (next != -1) {
             self->m_flags30 = 0;
-            int st = func_0016968C(self->m_brain, next);
+            int st = brainTake(self->m_brain, next);
             if (st >= 6) {
                 goto zero;
             }
@@ -265,7 +265,7 @@ int MrtOutYyy::exec()
 void MrtOutYyy::exit()
 {
     EmyOut *self = this;
-    func_00166AD0(self);
+    emyOutReset(self);
 }
 
 void MrtOutSerch::enter()
@@ -274,11 +274,11 @@ void MrtOutSerch::enter()
     switch (self->m_owner->m_curState) {
     case 2:
         emyPickTarget(self, 0);
-        func_00166F50(self, self->m_targetOid, 10.0f);
+        emyOutMoveTo(self, self->m_targetOid, 10.0f);
         break;
     case 3:
         emyPickTarget(self, 0x64);
-        func_00166F50(self, self->m_targetOid, 10.0f);
+        emyOutMoveTo(self, self->m_targetOid, 10.0f);
         break;
     }
 }
@@ -301,13 +301,13 @@ int MrtOutSerch::exec()
 void MrtOutSerch::exit()
 {
     EmyOut *self = this;
-    func_00166AD0(self);
+    emyOutReset(self);
 }
 
 extern "C" int func_0014D51C(EmyOut *self)
 {
     int ret = -1;
-    switch (func_001679B4(self, self->m_targetOid, 0, 100.0f, 3.1415926218032837f)) {
+    switch (emyOutCheckReach(self, self->m_targetOid, 0, 100.0f, 3.1415926218032837f)) {
     case 0:
         break;
     case 1:
@@ -323,7 +323,7 @@ extern "C" int func_0014D51C(EmyOut *self)
 extern "C" int func_0014D598(EmyOut *self)
 {
     int ret = -1;
-    switch (func_001679B4(self, self->m_targetOid, 0, 100.0f, 3.1415926218032837f)) {
+    switch (emyOutCheckReach(self, self->m_targetOid, 0, 100.0f, 3.1415926218032837f)) {
     case 0:
         break;
     case 1:
@@ -342,7 +342,7 @@ void MrtOutAtk::enter()
     emyPickTarget(self, 0x64);
     self->m_unk38 = 0;
     self->m_unk3C = 0;
-    func_00166F50(self, self->m_targetOid, 10.0f);
+    emyOutMoveTo(self, self->m_targetOid, 10.0f);
     self->m_step = 0;
 }
 
@@ -381,7 +381,7 @@ int MrtOutAtk::exec()
 
     switch (self->m_step) {
     case 0: {
-        int r = func_001679B4(self, self->m_targetOid, 1, 200.0f, 0.39269906282424927f);
+        int r = emyOutCheckReach(self, self->m_targetOid, 1, 200.0f, 0.39269906282424927f);
         if (r != 0) {
             if (r == 1) {
                 if (self->m_targetKind == 0) {
@@ -480,21 +480,21 @@ int MrtOutAtk::exec()
 void MrtOutAtk::exit()
 {
     EmyOut *self = this;
-    func_00166AD0(self);
+    emyOutReset(self);
 }
 
 void MrtOutWin::enter()
 {
     MrtOutWin *self = this;
     self->m_unk38 = func_001044B8(100.0f, 200.0f);
-    func_00166F50(self, self->m_targetOid, 10.0f);
+    emyOutMoveTo(self, self->m_targetOid, 10.0f);
     self->m_step = 0;
 }
 
 int MrtOutWin::exec()
 {
     MrtOutWin *self = this;
-    if ((self->m_step == 0) && (func_001679B4(self, self->m_targetOid, 1, self->m_unk38, 0.7853981405496597f) != 0)) {
+    if ((self->m_step == 0) && (emyOutCheckReach(self, self->m_targetOid, 1, self->m_unk38, 0.7853981405496597f) != 0)) {
         emyPlayMotion(self, 0x15, 0x100);
         self->m_step = 1;
     }
@@ -504,7 +504,7 @@ int MrtOutWin::exec()
 void MrtOutWin::exit()
 {
     EmyOut *self = this;
-    func_00166AD0(self);
+    emyOutReset(self);
 }
 
 INCLUDE_RODATA("asm/nonmatchings/unk/MrtMain", D_002EF7B8);

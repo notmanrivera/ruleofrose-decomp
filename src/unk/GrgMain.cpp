@@ -268,7 +268,7 @@ void GrgMain::updateState()
     next = self->m_nextState;
     if (next != -1) {
         self->m_flags30 = 0;
-        res = func_0016968C(self->m_brain, next);
+        res = brainTake(self->m_brain, next);
         self->m_unk236 = 0;
         if (res != 0) {
             self->m_curState = res;
@@ -470,7 +470,7 @@ void GrgOutCatch::enter()
     D_007B205C->m_unk14C = 1;
     func_001D23F8(&D_007812C0, self->m_id, 0);
     emyPickTarget(self, 0x64);
-    func_00166F50(self, self->m_targetOid, 10.0f);
+    emyOutMoveTo(self, self->m_targetOid, 10.0f);
     self->m_step = 0;
 }
 
@@ -481,7 +481,7 @@ int GrgOutCatch::exec()
     int ret = -1;
     switch (self->m_step) {
     case 0:
-        switch (func_001679B4(self, self->m_targetOid, 0, 80.0f, 3.1415926218032837f)) {
+        switch (emyOutCheckReach(self, self->m_targetOid, 0, 80.0f, 3.1415926218032837f)) {
         case 0:
             break;
         case 1: {
@@ -524,7 +524,7 @@ int GrgOutCatch::exec()
         break;
     case 3:
         if (GrgAnimDone(&D_007812C0, self)) {
-            func_00166F50(self, self->m_targetOid, 10.0f);
+            emyOutMoveTo(self, self->m_targetOid, 10.0f);
             self->m_step = 0;
         }
         break;
@@ -534,7 +534,7 @@ int GrgOutCatch::exec()
 
 void GrgOutCatch::exit()
 {
-    func_00166AD0(this);
+    emyOutReset(this);
 }
 
 void GrgOutBitten::enter()
@@ -579,7 +579,7 @@ int GrgOutBitten::exec()
 
 void GrgOutBitten::exit()
 {
-    func_00166AD0(this);
+    emyOutReset(this);
 }
 
 void GrgOutDisappear::enter()
@@ -691,7 +691,7 @@ extern "C" int func_00154E20(GrgOutDisappear *self)
 void GrgOutDisappear::exit()
 {
     GrgOutDisappear *self = this;
-    func_00166AD0(this);
+    emyOutReset(this);
     func_001D23F8(&D_007812C0, self->m_id, 0);
 }
 
@@ -953,7 +953,7 @@ extern "C" int func_00155BB4(GrgOutWalk *self)
 
 void GrgOutWalk::exit()
 {
-    func_00166AD0(this);
+    emyOutReset(this);
 }
 
 void GrgOutTest::enter()

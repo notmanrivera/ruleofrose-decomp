@@ -26,8 +26,8 @@ extern const int D_002F1170[];
 extern const int D_002F1180[];
 extern int D_007A34CC;
 
-extern "C" float func_00167E38(EmyOut *);
-extern "C" void func_0016913C(EmyOut *);
+extern "C" float emyOutGetTargetAngle(EmyOut *);
+extern "C" void emyOutDropWeapon(EmyOut *);
 
 extern "C" void DwfOutFort__vfunc_02(DwfOutFort *self)
 {
@@ -45,8 +45,8 @@ extern "C" void DwfOutFort__vfunc_02(DwfOutFort *self)
     self->m_unk48 = 0;
     self->m_targetKind = 0;
     self->m_targetOid = D_007A3350 ? D_007A3350->m_oid : 0;
-    self->m_unk40 = ((double)func_00167E38(self) < 1.5707963267948966) ? 0 : 1;
-    func_00167230(self, 0, 0.39269906282424927f);
+    self->m_unk40 = ((double)emyOutGetTargetAngle(self) < 1.5707963267948966) ? 0 : 1;
+    emyOutTurnTo(self, 0, 0.39269906282424927f);
     self->m_step = 0;
 }
 
@@ -90,7 +90,7 @@ int DwfOutFort::exec()
             self->m_step = 1;
         } else if (self->m_unk28 != 0) {
             self->m_owner->m_turnTask->m_active = 0;
-            func_0016834C(self);
+            emyOutStandByLegs(self);
             self->m_step = 0xB;
         }
         break;
@@ -108,7 +108,7 @@ int DwfOutFort::exec()
                     break;
                 }
                 int target = gamGetChrID(&D_007812C0, self->m_targetOid);
-                if ((double)func_00167E38(self) < 1.5707963267948966) {
+                if ((double)emyOutGetTargetAngle(self) < 1.5707963267948966) {
                     self->m_unk40 = 0;
                     self->m_unk44 = D_006E9840.getScene()->m_actor[target].getNodeIndexByName("p_sp_f");
                 } else {
@@ -132,7 +132,7 @@ int DwfOutFort::exec()
                 objSetRot((ObjStat *)self->m_objStat, rot);
                 D_006E9840.attachActor(actor, target, self->m_unk44);
                 scenePcMessage(D_006E9840.getScene(), 0, 0);
-                func_001687BC(self, D_002F1158[self->m_unk40], 0x100);
+                emyOutPlayByKind(self, D_002F1158[self->m_unk40], 0x100);
                 self->m_step = 3;
             }
         } else {
@@ -140,13 +140,13 @@ int DwfOutFort::exec()
             gamClearObjFlag(&D_007812C0, self->m_id, 0x10000000);
             gamClearObjFlag(&D_007812C0, self->m_id, 0x400);
             gamClearObjFlag(&D_007812C0, self->m_id, 0x4000000);
-            func_001687BC(self, 0x30, 0);
+            emyOutPlayByKind(self, 0x30, 0);
             self->m_step = 0xA;
         }
         break;
     case 3:
         if (func_0010423C(0, 0x63) < 4) {
-            func_001694CC(self, 5);
+            emyOutPlaySound(self, 5);
             damageHit(0xBU, self->m_id, 0, 0, 0xF, self->m_targetOid, 0);
             self->m_step = 4;
         }
@@ -156,15 +156,15 @@ int DwfOutFort::exec()
             D_006E9840.attachActor(actor, -1, 0);
             emyManClearChosen(&D_007B2140, self->m_unk40);
             self->m_owner->m_unk150 = 0;
-            func_00168EA0(self, &self->m_unk44, &self->m_unk40);
+            emyOutPutAtTarget(self, &self->m_unk44, &self->m_unk40);
             gamSetObjFlag(&D_007812C0, self->m_id, 0x4000000);
-            func_001687BC(self, self->m_unk40 == 0 ? 0x3B : 0x3A, 0);
+            emyOutPlayByKind(self, self->m_unk40 == 0 ? 0x3B : 0x3A, 0);
             self->m_step = 5;
         }
         break;
     case 4:
         if (taskIsAlive(&D_007A3D80, stat->m_actionTaskID) == 0) {
-            func_001687BC(self, D_002F1158[self->m_unk40], 0x100);
+            emyOutPlayByKind(self, D_002F1158[self->m_unk40], 0x100);
             self->m_step = 3;
         }
         break;
@@ -174,14 +174,14 @@ int DwfOutFort::exec()
             gamClearObjFlag(&D_007812C0, self->m_id, 0x10000000);
             gamClearObjFlag(&D_007812C0, self->m_id, 0x400);
             gamClearObjFlag(&D_007812C0, self->m_id, 0x4000000);
-            func_001687BC(self, func_0010423C(0, 2) + 0x2B, 0);
+            emyOutPlayByKind(self, func_0010423C(0, 2) + 0x2B, 0);
             self->m_owner->m_unk10 = 1;
             self->m_step = 6;
         }
         break;
     case 6:
         if (DwfFortAnimDone(&D_007812C0, self) != 0) {
-            func_001687BC(self, 0x34, 0);
+            emyOutPlayByKind(self, 0x34, 0);
             self->m_step = 7;
         }
         break;
@@ -189,7 +189,7 @@ int DwfOutFort::exec()
         self->m_owner->setThinkEnable(0);
         gamSetObjFlag(&D_007812C0, self->m_id, 0x400);
         if (DwfFortAnimDone(&D_007812C0, self) != 0) {
-            func_001687BC(self, 0x30, 0);
+            emyOutPlayByKind(self, 0x30, 0);
             self->m_owner->m_unk10 = 0;
             self->m_step = 0xA;
         }
@@ -207,8 +207,8 @@ int DwfOutFort::exec()
     case 0xB:
         if (func_00161AAC(self) != 0) {
             self->m_step = 1;
-        } else if (func_001672E8(self, 0.5235987901687622f, self->m_targetOid) == 0) {
-            func_00167230(self, 0, 0.39269906282424927f);
+        } else if (emyOutIsFacing(self, 0.5235987901687622f, self->m_targetOid) == 0) {
+            emyOutTurnTo(self, 0, 0.39269906282424927f);
             self->m_step = 0;
         }
         break;
@@ -219,16 +219,16 @@ int DwfOutFort::exec()
 void DwfOutFort::exit()
 {
     DwfOutFort *self = this;
-    func_00166AD0(self);
+    emyOutReset(self);
 }
 
 extern "C" int func_00161AAC(DwfOutFort *self)
 {
     if (func_00169BAC(D_002F1148[self->m_unk38] + 20.0f, 0.39269906282424927f, 1, self->m_targetOid, (ACHRstat *)self->m_objStat) != 0) {
-        func_001694CC(self, 0xB);
-        func_001687BC(self, 0x48, 0);
+        emyOutPlaySound(self, 0xB);
+        emyOutPlayByKind(self, 0x48, 0);
         self->m_unk3C = 0;
-        func_0016913C(self);
+        emyOutDropWeapon(self);
         self->m_owner->m_turnTask->m_active = 0;
         return 1;
     }
@@ -249,13 +249,13 @@ void DwfOutIrritate::enter()
         } else {
             self->m_unk38 = 0;
         }
-        func_00167230(self, 0, 0.3141592741012573f);
+        emyOutTurnTo(self, 0, 0.3141592741012573f);
         self->m_step = 0;
     }
     else
     {
         self->m_unk38 = 1;
-        func_00167230(self, 0, 0.3141592741012573f);
+        emyOutTurnTo(self, 0, 0.3141592741012573f);
         self->m_step = 0;
     }
     self->m_unk3C = 0;
@@ -291,7 +291,7 @@ int DwfOutIrritate::exec()
         break;
     case 1:
         {
-            int hit = func_001679B4(self, self->m_targetOid, 1, func_00161DA8(self) + 50.0f, 0.7853981405496597f);
+            int hit = emyOutCheckReach(self, self->m_targetOid, 1, func_00161DA8(self) + 50.0f, 0.7853981405496597f);
             if (hit != 0) {
                 self->m_owner->m_turnTask->m_active = 0;
                 if (hit != 1 || func_00161F28(self) == 0) {
@@ -303,16 +303,16 @@ int DwfOutIrritate::exec()
     case 2:
         if (DwfAnimDone(&D_007812C0, self)) {
             if (--self->m_unk40 != 0) {
-                func_001687BC(self, self->m_unk3C, 0);
+                emyOutPlayByKind(self, self->m_unk3C, 0);
             } else {
-                func_00167230(self, 0, 0.31415925174951553f);
+                emyOutTurnTo(self, 0, 0.31415925174951553f);
                 self->m_step = 0;
             }
         }
         break;
     case 3:
         if (DwfAnimDone(&D_007812C0, self)) {
-            func_00167230(self, 0, 0.31415925174951553f);
+            emyOutTurnTo(self, 0, 0.31415925174951553f);
             self->m_step = 0;
         }
         break;
@@ -323,7 +323,7 @@ int DwfOutIrritate::exec()
 void DwfOutIrritate::exit()
 {
     DwfOutIrritate *self = this;
-    func_00166AD0(self);
+    emyOutReset(self);
 }
 
 extern "C" float func_00161DA8(DwfOutIrritate *self)
@@ -381,7 +381,7 @@ extern "C" int func_00161F28(DwfOutIrritate *self)
     float pos[4];
     float tgt[4];
     float unused[4];            // the frame has room for one more vector
-    func_00166B74(self, pos);
+    emyOutGetPos(self, pos);
     func_0016A6B4(tgt);
     float range = func_00161DA8(self);
     if (func_00169BAC(range, 3.1415926f, 0, DwfPlayerOid(&D_007812C0), (ACHRstat *)self->m_objStat) != 0) {
@@ -396,10 +396,10 @@ extern "C" int func_00161F28(DwfOutIrritate *self)
             goto loop;
         }
         self->m_unk3C = D_002F11B8[i];
-        func_001687BC(self, self->m_unk3C, 0);
+        emyOutPlayByKind(self, self->m_unk3C, 0);
         self->m_step = 2;
     } else if (func_00169A98(pos, tgt, range + 200.0f) == 0) {
-        func_00166F50(self, DwfPlayerOid(&D_007812C0), 10.0f);
+        emyOutMoveTo(self, DwfPlayerOid(&D_007812C0), 10.0f);
         self->m_step = 1;
     } else {
         int r = func_0010423C(0, 99);
@@ -421,9 +421,9 @@ extern "C" int func_00161F28(DwfOutIrritate *self)
             motion = self->m_unk3C == 0 ? 2 : 6;
         }
         self->m_unk3C = motion;
-        func_001687BC(self, motion, 0);
+        emyOutPlayByKind(self, motion, 0);
         if (motion != 2) {
-            func_001694CC(self, 0xD);
+            emyOutPlaySound(self, 0xD);
         }
         self->m_step = 3;
     }
@@ -442,7 +442,7 @@ struct DwfDeadEffParam {
     int m_pad[20];
 };
 extern "C" float gamGetGroundYAt(GamMan *, float *);
-extern "C" void func_0016913C(EmyOut *);
+extern "C" void emyOutDropWeapon(EmyOut *);
 extern "C" int func_001042EC(int, int, int);
 extern "C" void achrSetValue(ACHRstat *, int, void *);
 #ifdef ROR_ENHANCE
@@ -478,7 +478,7 @@ extern "C" void DwfOutDead__vfunc_02(DwfOutDead *self)
     param.m_kind = 3;
     param.m_unk08 = 0;
     effSpawn(D_006FBD80.getEffMan(), (Eff0Arg *)&param);
-    func_0016913C(self);
+    emyOutDropWeapon(self);
     self->m_owner->m_unk0C = 0;
     gamClearObjFlag(&D_007812C0, self->m_id, 0x40);
     gamSetObjFlag(&D_007812C0, self->m_id, 0x10000000);
@@ -487,7 +487,7 @@ extern "C" void DwfOutDead__vfunc_02(DwfOutDead *self)
     emyStopSounds(self->m_owner);
     ((ACHRstat *)self->m_objStat)->m_flg |= 0x400;
     ((ACHRstat *)self->m_objStat)->m_flg |= 0x2000;
-    func_001687BC(self, (self->m_owner->m_unk18 != 0) ? 0x12 : 0x13, 0x100);
+    emyOutPlayByKind(self, (self->m_owner->m_unk18 != 0) ? 0x12 : 0x13, 0x100);
     achrGetValue((ACHRstat *)self->m_objStat, 0x5E, &sp0);
 #ifdef ROR_ENHANCE
     if (ror_enhance_stay_down()) sp0 = 0;
@@ -562,7 +562,7 @@ extern "C" int DwfOutDead__vfunc_03(DwfOutDead *self)
                 self->m_step = 2;
                 motion = 0x30;
             }
-            func_001687BC(self, motion, 0);
+            emyOutPlayByKind(self, motion, 0);
         }
         break;
     case 1:
@@ -579,7 +579,7 @@ extern "C" int DwfOutDead__vfunc_03(DwfOutDead *self)
                 self->m_step = 2;
                 motion = 0x30;
             }
-            func_001687BC(self, motion, 0);
+            emyOutPlayByKind(self, motion, 0);
         }
         break;
     case 2:
@@ -593,7 +593,7 @@ extern "C" int DwfOutDead__vfunc_03(DwfOutDead *self)
         }
         break;
     case 3: {
-        func_001689E8(self);
+        emyOutNoteFall(self);
         // m_killCounts[m_unk04], counted the way the game indexes it.
         unsigned int idx = self->m_owner->m_unk04 + GAMVAR_KILLCOUNT;
         motion = *(D_007B205C->m_var + idx);
@@ -612,7 +612,7 @@ void DwfOutDead::exit()
 {
     DwfOutDead *self = this;
     ((ACHRstat *)self->m_objStat)->m_flg &= ~0x400;
-    func_00166AD0(self);
+    emyOutReset(self);
 }
 
 INCLUDE_RODATA("asm/nonmatchings/unk/DwfOutFort", D_002F11E8);

@@ -189,7 +189,7 @@ void NorMain::updateState()
     } else {
         int next = self->m_nextState;
         if (next != -1) {
-            int st = func_0016968C(self->m_brain, next);
+            int st = brainTake(self->m_brain, next);
             self->m_unk22C = 0;
             if (st != 0) {
                 self->m_curState = st;

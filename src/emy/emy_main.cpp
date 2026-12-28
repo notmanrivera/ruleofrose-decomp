@@ -1470,7 +1470,7 @@ extern "C" void updateState__7EmyMain(EmyMain *self)
     self->m_stateChanged = 0;
     int next = self->m_nextState;
     if (next != -1) {
-        int st = func_0016968C(self->m_brain, next);
+        int st = brainTake(self->m_brain, next);
         if (st != 0) {
             self->m_curState = st;
             self->m_stateChanged = 1;

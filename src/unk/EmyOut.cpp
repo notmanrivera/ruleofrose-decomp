@@ -65,14 +65,14 @@ extern "C" int func_0010423C(int, int);
 extern "C" int func_00104394(int, int, int);
 extern "C" int getPcState__9MagSystem(void *sys);
 extern "C" int func_001442D4();
-extern "C" void func_0016913C(EmyOut *);
+extern "C" void emyOutDropWeapon(EmyOut *);
 extern "C" float atan2f(float, float);
 
 extern "C" void emyHoldPose(EmyMain *self)
 {
     EmyOut *out = self->m_curOut;
     if (out != 0) {
-        func_00168478(out);
+        emyOutHoldPose(out);
     }
 }
 
@@ -80,7 +80,7 @@ extern "C" void emyLeavePose(EmyMain *self)
 {
     EmyOut *out = self->m_curOut;
     if (out != 0) {
-        func_00168520(out);
+        emyOutLeavePose(out);
     }
 }
 
@@ -523,7 +523,7 @@ void EmyMain::pause(int theOn)
 
 extern "C" void emyDropWeapon(EmyMain *self)
 {
-    func_0016913C(self->m_curOut);
+    emyOutDropWeapon(self->m_curOut);
 }
 
 extern "C" void emyTickFlag400(EmyMain *self)
@@ -739,7 +739,7 @@ extern "C" int __6EmyOutiPvP7EmyMain(EmyOut *self, int theId, void *theObjStat, 
 EmyOut::~EmyOut()
 {
     m_vtbl = &_vt$6EmyOut;
-    func_00166AD0(this);
+    emyOutReset(this);
 }
 
 INCLUDE_RODATA("asm/nonmatchings/unk/EmyOut", D_002F16A8);

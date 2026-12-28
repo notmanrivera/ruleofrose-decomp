@@ -59,7 +59,7 @@ inline GotOutTest::GotOutTest(GotMain *owner)
 
 static inline int GotCheckBlocked(GotMain *self, int idx)
 {
-    int next = func_001696FC(self->m_brain, idx);
+    int next = brainPeek(self->m_brain, idx);
     if (next == 0xB && self->m_unk268 == 0) {
         return 1;
     }
@@ -238,7 +238,7 @@ extern "C" void think__7GotMain(GotMain *self)
             self->m_unk265 = next;
             if ((result & 0xFF) == 0) {
                 if (self->m_condFlags[6] != 0) {
-                    int next = func_001696FC(self->m_brain, 6);
+                    int next = brainPeek(self->m_brain, 6);
                     int blocked;
                     if (next == 0xB && self->m_unk268 == 0) {
                         blocked = 1;
@@ -276,7 +276,7 @@ extern "C" void think__7GotMain(GotMain *self)
         } else {
             self->m_unk265 = result;
             if ((result & 0xFF) != 0 && self->m_condFlags[5] != 0) {
-                next = func_001696FC(self->m_brain, 5);
+                next = brainPeek(self->m_brain, 5);
                 int blocked;
                 if (next == 0xB && self->m_unk268 == 0) {
                     blocked = 1;
@@ -291,7 +291,7 @@ extern "C" void think__7GotMain(GotMain *self)
             }
         }
         if (self->m_condFlags[4] != 0 && (self->m_flags30 & 1)) {
-            int next = func_001696FC(self->m_brain, 4);
+            int next = brainPeek(self->m_brain, 4);
             int blocked;
             if (next == 0xB && self->m_unk268 == 0) {
                 blocked = 1;
@@ -305,7 +305,7 @@ extern "C" void think__7GotMain(GotMain *self)
             }
         }
         if (self->m_condFlags[3] != 0 && (self->m_flags30 & 8)) {
-            int next = func_001696FC(self->m_brain, 3);
+            int next = brainPeek(self->m_brain, 3);
             int blocked;
             if (next == 0xB && self->m_unk268 == 0) {
                 blocked = 1;
@@ -319,7 +319,7 @@ extern "C" void think__7GotMain(GotMain *self)
             }
         }
         if (self->m_condFlags[2] != 0 && (self->m_flags30 & 4)) {
-            int next = func_001696FC(self->m_brain, 2);
+            int next = brainPeek(self->m_brain, 2);
             int blocked;
             if (next == 0xB && self->m_unk268 == 0) {
                 blocked = 1;
@@ -356,7 +356,7 @@ void GotMain::updateState()
         next = self->m_nextState;
         if (next != -1) {
             self->m_flags30 = 0;
-            res = func_0016968C(self->m_brain, next);
+            res = brainTake(self->m_brain, next);
             self->m_unk264 = 0;
             self->m_unk265 = 0;
             if (res != 0) {
@@ -804,7 +804,7 @@ int GotOutParts::exec()
 
 void GotOutParts::exit()
 {
-    func_00166AD0(this);
+    emyOutReset(this);
 }
 
 void GotOutTest::enter()
