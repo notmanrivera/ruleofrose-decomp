@@ -150,11 +150,11 @@ extern "C" int dwfCheckPcState4(DwfMain *self);
 
 static inline int DwfAnimDone(GamMan *world, EmyOut *obj)
 {
-    int r = gamIsMotionDone(world, obj->m_id);
-    if (r) {
+    int done = gamIsMotionDone(world, obj->m_id);
+    if (done) {
         obj->m_owner->m_actionDone = 1;
     }
-    return r;
+    return done;
 }
 
 DwfMain::~DwfMain()
@@ -306,22 +306,22 @@ extern "C" void dwfMainInit(DwfMain *self)
 
 extern "C" void think__7DwfMain(DwfMain *self)
 {
-    int temp_v0_2;
-    int temp_v0_3;
-    int temp_v0_4;
-    int temp_v0_5;
-    int temp_v0_6;
-    int temp_v1_2;
-    int temp_v1_3;
-    int temp_v1_4;
-    int temp_v1_5;
-    int temp_v1_6;
-    int var_a0;
-    int var_a0_2;
-    int var_a0_3;
-    int var_a0_4;
-    int var_a0_5;
-    int temp_v1;
+    int brainState6;
+    int brainState5;
+    int brainState4;
+    int brainState3;
+    int brainState2;
+    int dmgFlags6;
+    int dmgFlags5;
+    int dmgFlags4;
+    int dmgFlags3;
+    int dmgFlags2;
+    int blocked6;
+    int blocked5;
+    int blocked4;
+    int blocked3;
+    int blocked2;
+    int nearMask;
 
     if (D_007A3208 & 0x40000) {
         self->m_hasWeapon = dwfFindWeapon((ObjStat *)self->m_objStat);
@@ -355,30 +355,30 @@ extern "C" void think__7DwfMain(DwfMain *self)
         if ((self->m_condFlags[13] != 0) && (dwfCheckPcHeld(self) != 0)) {
             self->m_nextState = 0xD;
         }
-        temp_v1 = dwfCheckNear(self);
+        nearMask = dwfCheckNear(self);
         if (self->m_isNear != 0) {
-            temp_v0_3 = temp_v1;
-            self->m_isNear = temp_v0_3;
-            if ((temp_v1 & 0xFF) == 0) {
+            brainState5 = nearMask;
+            self->m_isNear = brainState5;
+            if ((nearMask & 0xFF) == 0) {
                 if (self->m_condFlags[6] != 0) {
-                    temp_v0_2 = brainPeek(self->m_brain, 6);
-                    if ((temp_v0_2 == 0xB) && (self->m_hasWeapon == 0)) {
-                        var_a0 = 1;
-                    } else if ((temp_v0_2 == 0xC) && (self->m_hasLimb == 0)) {
-                        var_a0 = 1;
-                    } else if (temp_v0_2 == 0xE) {
-                        var_a0 = 0;
-                        temp_v1_2 = ((ACHRstat *)self->m_objStat)->m_damageFlg[0];
-                        if (temp_v1_2 & 8) {
-                            var_a0 = 1;
-                            if (!(temp_v1_2 & 0x10)) {
-                                var_a0 = 0;
+                    brainState6 = brainPeek(self->m_brain, 6);
+                    if ((brainState6 == 0xB) && (self->m_hasWeapon == 0)) {
+                        blocked6 = 1;
+                    } else if ((brainState6 == 0xC) && (self->m_hasLimb == 0)) {
+                        blocked6 = 1;
+                    } else if (brainState6 == 0xE) {
+                        blocked6 = 0;
+                        dmgFlags6 = ((ACHRstat *)self->m_objStat)->m_damageFlg[0];
+                        if (dmgFlags6 & 8) {
+                            blocked6 = 1;
+                            if (!(dmgFlags6 & 0x10)) {
+                                blocked6 = 0;
                             }
                         }
                     } else {
-                        var_a0 = 0;
+                        blocked6 = 0;
                     }
-                    if (var_a0 == 0) {
+                    if (blocked6 == 0) {
                         self->m_nextState = 6;
                     }
                 }
@@ -405,96 +405,96 @@ extern "C" void think__7DwfMain(DwfMain *self)
                 }
             }
         } else {
-            self->m_isNear = temp_v1;
-            if (((temp_v1 & 0xFF) != 0) && (self->m_condFlags[5] != 0)) {
-                temp_v0_3 = brainPeek(self->m_brain, 5);
-                if ((temp_v0_3 == 0xB) && (self->m_hasWeapon == 0)) {
-                    var_a0_2 = 1;
-                } else if ((temp_v0_3 == 0xC) && (self->m_hasLimb == 0)) {
-                    var_a0_2 = 1;
-                } else if (temp_v0_3 == 0xE) {
-                    var_a0_2 = 0;
-                    temp_v1_3 = ((ACHRstat *)self->m_objStat)->m_damageFlg[0];
-                    if (temp_v1_3 & 8) {
-                        var_a0_2 = 1;
-                        if (!(temp_v1_3 & 0x10)) {
-                            var_a0_2 = 0;
+            self->m_isNear = nearMask;
+            if (((nearMask & 0xFF) != 0) && (self->m_condFlags[5] != 0)) {
+                brainState5 = brainPeek(self->m_brain, 5);
+                if ((brainState5 == 0xB) && (self->m_hasWeapon == 0)) {
+                    blocked5 = 1;
+                } else if ((brainState5 == 0xC) && (self->m_hasLimb == 0)) {
+                    blocked5 = 1;
+                } else if (brainState5 == 0xE) {
+                    blocked5 = 0;
+                    dmgFlags5 = ((ACHRstat *)self->m_objStat)->m_damageFlg[0];
+                    if (dmgFlags5 & 8) {
+                        blocked5 = 1;
+                        if (!(dmgFlags5 & 0x10)) {
+                            blocked5 = 0;
                         }
                     }
                 } else {
-                    var_a0_2 = 0;
+                    blocked5 = 0;
                 }
-                if (var_a0_2 == 0) {
+                if (blocked5 == 0) {
                     self->m_nextState = 5;
                 }
             }
         }
         if ((self->m_condFlags[4] != 0) && (self->m_flags30 & 1)) {
-            temp_v0_4 = brainPeek(self->m_brain, 4);
-            if ((temp_v0_4 == 0xB) && (self->m_hasWeapon == 0)) {
-                var_a0_3 = 1;
-            } else if ((temp_v0_4 == 0xC) && (self->m_hasLimb == 0)) {
-                var_a0_3 = 1;
-            } else if (temp_v0_4 == 0xE) {
-                var_a0_3 = 0;
-                temp_v1_4 = ((ACHRstat *)self->m_objStat)->m_damageFlg[0];
-                if (temp_v1_4 & 8) {
-                    var_a0_3 = 1;
-                    if (!(temp_v1_4 & 0x10)) {
-                        var_a0_3 = 0;
+            brainState4 = brainPeek(self->m_brain, 4);
+            if ((brainState4 == 0xB) && (self->m_hasWeapon == 0)) {
+                blocked4 = 1;
+            } else if ((brainState4 == 0xC) && (self->m_hasLimb == 0)) {
+                blocked4 = 1;
+            } else if (brainState4 == 0xE) {
+                blocked4 = 0;
+                dmgFlags4 = ((ACHRstat *)self->m_objStat)->m_damageFlg[0];
+                if (dmgFlags4 & 8) {
+                    blocked4 = 1;
+                    if (!(dmgFlags4 & 0x10)) {
+                        blocked4 = 0;
                     }
                 }
             } else {
-                var_a0_3 = 0;
+                blocked4 = 0;
             }
-            if (var_a0_3 == 0) {
+            if (blocked4 == 0) {
                 self->m_nextState = 4;
             }
         }
         if ((self->m_condFlags[3] != 0) && (self->m_flags30 & 8)) {
-            temp_v0_5 = brainPeek(self->m_brain, 3);
-            if ((temp_v0_5 == 0xB) && (self->m_hasWeapon == 0)) {
-                var_a0_4 = 1;
+            brainState3 = brainPeek(self->m_brain, 3);
+            if ((brainState3 == 0xB) && (self->m_hasWeapon == 0)) {
+                blocked3 = 1;
             } else {
-                temp_v1_3 = temp_v0_5;
-                if ((temp_v1_3 == 0xC) && (self->m_hasLimb == 0)) {
-                    var_a0_4 = 1;
-                } else if (temp_v1_3 == 0xE) {
-                    var_a0_4 = 0;
-                    temp_v1_5 = ((ACHRstat *)self->m_objStat)->m_damageFlg[0];
-                    if (temp_v1_5 & 8) {
-                        var_a0_4 = 1;
-                        if (!(temp_v1_5 & 0x10)) {
-                            var_a0_4 = 0;
+                dmgFlags5 = brainState3;
+                if ((dmgFlags5 == 0xC) && (self->m_hasLimb == 0)) {
+                    blocked3 = 1;
+                } else if (dmgFlags5 == 0xE) {
+                    blocked3 = 0;
+                    dmgFlags3 = ((ACHRstat *)self->m_objStat)->m_damageFlg[0];
+                    if (dmgFlags3 & 8) {
+                        blocked3 = 1;
+                        if (!(dmgFlags3 & 0x10)) {
+                            blocked3 = 0;
                         }
                     }
                 } else {
-                    var_a0_4 = 0;
+                    blocked3 = 0;
                 }
             }
-            if (var_a0_4 == 0) {
+            if (blocked3 == 0) {
                 self->m_nextState = 3;
             }
         }
         if ((self->m_condFlags[2] != 0) && (self->m_flags30 & 4)) {
-            temp_v0_6 = brainPeek(self->m_brain, 2);
-            if ((temp_v0_6 == 0xB) && (self->m_hasWeapon == 0)) {
-                var_a0_5 = 1;
-            } else if ((temp_v0_6 == 0xC) && (self->m_hasLimb == 0)) {
-                var_a0_5 = 1;
-            } else if (temp_v0_6 == 0xE) {
-                var_a0_5 = 0;
-                temp_v1_6 = ((ACHRstat *)self->m_objStat)->m_damageFlg[0];
-                if (temp_v1_6 & 8) {
-                    var_a0_5 = 1;
-                    if (!(temp_v1_6 & 0x10)) {
-                        var_a0_5 = 0;
+            brainState2 = brainPeek(self->m_brain, 2);
+            if ((brainState2 == 0xB) && (self->m_hasWeapon == 0)) {
+                blocked2 = 1;
+            } else if ((brainState2 == 0xC) && (self->m_hasLimb == 0)) {
+                blocked2 = 1;
+            } else if (brainState2 == 0xE) {
+                blocked2 = 0;
+                dmgFlags2 = ((ACHRstat *)self->m_objStat)->m_damageFlg[0];
+                if (dmgFlags2 & 8) {
+                    blocked2 = 1;
+                    if (!(dmgFlags2 & 0x10)) {
+                        blocked2 = 0;
                     }
                 }
             } else {
-                var_a0_5 = 0;
+                blocked2 = 0;
             }
-            if (var_a0_5 == 0) {
+            if (blocked2 == 0) {
                 self->m_nextState = 2;
             }
         }
@@ -507,30 +507,30 @@ extern "C" void think__7DwfMain(DwfMain *self)
 void DwfMain::updateState()
 {
     DwfMain *self = this;
-    int temp_a0;
-    int temp_v0;
-    int temp_v0_2;
+    int flags30;
+    int nextState;
+    int takenState;
 
     self->m_stateChanged = 0;
-    temp_a0 = self->m_flags30;
-    if (temp_a0 & 2) {
+    flags30 = self->m_flags30;
+    if (flags30 & 2) {
         self->m_curState = 4;
         self->m_brain->m_state = 4;
         self->m_stateChanged = 1;
     } else {
-        temp_v0 = self->m_nextState;
-        if (temp_v0 != -1) {
-            temp_v0_2 = brainTake(self->m_brain, temp_v0);
+        nextState = self->m_nextState;
+        if (nextState != -1) {
+            takenState = brainTake(self->m_brain, nextState);
             self->m_unk265 = 0;
             self->m_unk264 = 0;
             self->m_isNear = 0;
-            if (temp_v0_2 != 0) {
-                self->m_curState = temp_v0_2;
+            if (takenState != 0) {
+                self->m_curState = takenState;
                 self->m_stateChanged = 1;
             } else {
                 self->m_brain->m_state = self->m_curState;
             }
-        } else if (temp_a0 & 1) {
+        } else if (flags30 & 1) {
             self->m_brain->m_state = self->m_curState;
             self->m_stateChanged = 1;
         }
@@ -551,31 +551,31 @@ void DwfMain::execState()
 int DwfMain::enterState()
 {
     DwfMain *self = this;
-    int v;
+    int curState;
     EmyOut *obj;
-    EmyVtblEntry *vt;
-    register const _tagEnemyTransition *e8 PS2_REG("$3");
+    EmyVtblEntry *enterVtbl;
+    register const _tagEnemyTransition *transTable PS2_REG("$3");
     int count;
     register signed char *base PS2_REG("$7");
-    register int v2 PS2_REG("$2");
+    register int stateRowIdx PS2_REG("$2");
     int i;
 
-    v = self->m_curState;
-    if (v != 0) {
-        if (v >= 0) {
-            if (v < 0x10) {
-                obj = self->m_outs[v];
+    curState = self->m_curState;
+    if (curState != 0) {
+        if (curState >= 0) {
+            if (curState < 0x10) {
+                obj = self->m_outs[curState];
                 self->m_curOut = obj;
-                vt = (EmyVtblEntry *)&((EmyOutVtbl *)obj->m_vtbl)->m_enter;
-                ((void (*)(char *))vt->m_pfn)((char *)obj + vt->m_delta);
+                enterVtbl = (EmyVtblEntry *)&((EmyOutVtbl *)obj->m_vtbl)->m_enter;
+                ((void (*)(char *))enterVtbl->m_pfn)((char *)obj + enterVtbl->m_delta);
             }
         }
     }
     i = 0;
-    e8 = self->m_stateTable;
-    count = e8->m_count;
-    v2 = self->m_curState;
-    base = e8->m_table + (v2 * count);
+    transTable = self->m_stateTable;
+    count = transTable->m_count;
+    stateRowIdx = self->m_curState;
+    base = transTable->m_table + (stateRowIdx * count);
     for (; i < count; i++) {
         if (base[i] != 0) {
             self->m_condFlags[i] = 1;
@@ -593,28 +593,28 @@ extern "C" int dwfIsInPcArea(DwfMain *self)
 
 extern "C" int dwfCheckStare(DwfMain *self)
 {
-    int temp_v0;
-    int temp_v1;
-    int var_a0;
+    int brainState;
+    int dmgFlags;
+    int blocked;
 
-    temp_v0 = brainPeek(self->m_brain, 1);
-    if (temp_v0 == 0xB && self->m_hasWeapon == 0) {
-        var_a0 = 1;
-    } else if (temp_v0 == 0xC && self->m_hasLimb == 0) {
-        var_a0 = 1;
-    } else if (temp_v0 == 0xE) {
-        var_a0 = 0;
-        temp_v1 = ((ACHRstat *)self->m_objStat)->m_damageFlg[0];
-        if (temp_v1 & 8) {
-            var_a0 = 1;
-            if (!(temp_v1 & 0x10)) {
-                var_a0 = 0;
+    brainState = brainPeek(self->m_brain, 1);
+    if (brainState == 0xB && self->m_hasWeapon == 0) {
+        blocked = 1;
+    } else if (brainState == 0xC && self->m_hasLimb == 0) {
+        blocked = 1;
+    } else if (brainState == 0xE) {
+        blocked = 0;
+        dmgFlags = ((ACHRstat *)self->m_objStat)->m_damageFlg[0];
+        if (dmgFlags & 8) {
+            blocked = 1;
+            if (!(dmgFlags & 0x10)) {
+                blocked = 0;
             }
         }
     } else {
-        var_a0 = 0;
+        blocked = 0;
     }
-    if (var_a0) {
+    if (blocked) {
         return 0;
     }
     return emyCheckStare(self);
@@ -625,15 +625,15 @@ extern "C" int dwfCheckStare(DwfMain *self)
 // D_002F0DF8: the end of unk/PigMain's .rodata now (config/splits_manual.tsv)
 // D_002F0E08: the end of unk/PigMain's .rodata now (config/splits_manual.tsv)
 
-static inline int DwfHasBit0(ACHRstat *s)
+static inline int DwfHasBit0(ACHRstat *stat)
 {
-    int v = s->m_damageFlg[0] & 1;
-    return v != 0;
+    int flagBit = stat->m_damageFlg[0] & 1;
+    return flagBit != 0;
 }
 
-static inline int DwfHasPartObj(const ACHRstat *s, int mask)
+static inline int DwfHasPartObj(const ACHRstat *stat, int mask)
 {
-    return (s->m_damageFlg[0] & mask) != 0;
+    return (stat->m_damageFlg[0] & mask) != 0;
 }
 
 static inline int DwfHasItemA2E(int oid)
@@ -643,12 +643,12 @@ static inline int DwfHasItemA2E(int oid)
 
 extern "C" int dwfCheckNear(DwfMain *self)
 {
-    float sp0;
+    float sightDist;
     float maxDist;
     int mode;
     int targetId;
 
-    achrGetValue((ACHRstat *)self->m_objStat, 0x5F, &sp0);
+    achrGetValue((ACHRstat *)self->m_objStat, 0x5F, &sightDist);
     if (((ACHRstat *)self->m_objStat)->hasDamageFlag(1) || self->m_curState == 1) {
         switch (g_magSystem.getPcState()) {
         case 2:
@@ -666,8 +666,8 @@ extern "C" int dwfCheckNear(DwfMain *self)
             break;
         }
         mode = 0;
-        if (maxDist < sp0) {
-            sp0 = maxDist;
+        if (maxDist < sightDist) {
+            sightDist = maxDist;
         }
     } else {
         mode = 1;
@@ -677,40 +677,40 @@ extern "C" int dwfCheckNear(DwfMain *self)
     } else {
         targetId = 0;
     }
-    int r1 = emyIsNearAhead(sp0, 3.1415926218032837f, mode, targetId, (ACHRstat *)self->m_objStat);
+    int pcNear = emyIsNearAhead(sightDist, 3.1415926218032837f, mode, targetId, (ACHRstat *)self->m_objStat);
     if (g_gamMan.m_dog != 0) {
         targetId = g_gamMan.m_dog->m_oid;
     } else {
         targetId = 0;
     }
-    int r2 = emyIsNearAhead(sp0, 3.1415926218032837f, mode, targetId, (ACHRstat *)self->m_objStat);
-    return (r1 != 0) | (r2 != 0);
+    int dogNear = emyIsNearAhead(sightDist, 3.1415926218032837f, mode, targetId, (ACHRstat *)self->m_objStat);
+    return (pcNear != 0) | (dogNear != 0);
 }
 
 extern "C" int dwfCheckPcState1(DwfMain *self)
 {
-    int temp_v0;
-    int temp_v1;
-    int var_a0;
+    int brainState;
+    int dmgFlags;
+    int blocked;
 
-    temp_v0 = brainPeek(self->m_brain, 7);
-    if (temp_v0 == 0xB && self->m_hasWeapon == 0) {
-        var_a0 = 1;
-    } else if (temp_v0 == 0xC && self->m_hasLimb == 0) {
-        var_a0 = 1;
-    } else if (temp_v0 == 0xE) {
-        var_a0 = 0;
-        temp_v1 = ((ACHRstat *)self->m_objStat)->m_damageFlg[0];
-        if (temp_v1 & 8) {
-            var_a0 = 1;
-            if (!(temp_v1 & 0x10)) {
-                var_a0 = 0;
+    brainState = brainPeek(self->m_brain, 7);
+    if (brainState == 0xB && self->m_hasWeapon == 0) {
+        blocked = 1;
+    } else if (brainState == 0xC && self->m_hasLimb == 0) {
+        blocked = 1;
+    } else if (brainState == 0xE) {
+        blocked = 0;
+        dmgFlags = ((ACHRstat *)self->m_objStat)->m_damageFlg[0];
+        if (dmgFlags & 8) {
+            blocked = 1;
+            if (!(dmgFlags & 0x10)) {
+                blocked = 0;
             }
         }
     } else {
-        var_a0 = 0;
+        blocked = 0;
     }
-    if (var_a0) {
+    if (blocked) {
         return 0;
     }
     return emyIsPcState1(self);
@@ -718,28 +718,28 @@ extern "C" int dwfCheckPcState1(DwfMain *self)
 
 extern "C" int dwfCheckPcAiming(DwfMain *self)
 {
-    int temp_v0;
-    int temp_v1;
-    int var_a0;
+    int brainState;
+    int dmgFlags;
+    int blocked;
 
-    temp_v0 = brainPeek(self->m_brain, 8);
-    if (temp_v0 == 0xB && self->m_hasWeapon == 0) {
-        var_a0 = 1;
-    } else if (temp_v0 == 0xC && self->m_hasLimb == 0) {
-        var_a0 = 1;
-    } else if (temp_v0 == 0xE) {
-        var_a0 = 0;
-        temp_v1 = ((ACHRstat *)self->m_objStat)->m_damageFlg[0];
-        if (temp_v1 & 8) {
-            var_a0 = 1;
-            if (!(temp_v1 & 0x10)) {
-                var_a0 = 0;
+    brainState = brainPeek(self->m_brain, 8);
+    if (brainState == 0xB && self->m_hasWeapon == 0) {
+        blocked = 1;
+    } else if (brainState == 0xC && self->m_hasLimb == 0) {
+        blocked = 1;
+    } else if (brainState == 0xE) {
+        blocked = 0;
+        dmgFlags = ((ACHRstat *)self->m_objStat)->m_damageFlg[0];
+        if (dmgFlags & 8) {
+            blocked = 1;
+            if (!(dmgFlags & 0x10)) {
+                blocked = 0;
             }
         }
     } else {
-        var_a0 = 0;
+        blocked = 0;
     }
-    if (var_a0) {
+    if (blocked) {
         return 0;
     }
     return emyIsPcAimingAhead(self);
@@ -747,28 +747,28 @@ extern "C" int dwfCheckPcAiming(DwfMain *self)
 
 extern "C" int dwfCheckPcState2(DwfMain *self)
 {
-    int temp_v0;
-    int temp_v1;
-    int var_a0;
+    int brainState;
+    int dmgFlags;
+    int blocked;
 
-    temp_v0 = brainPeek(self->m_brain, 9);
-    if (temp_v0 == 0xB && self->m_hasWeapon == 0) {
-        var_a0 = 1;
-    } else if (temp_v0 == 0xC && self->m_hasLimb == 0) {
-        var_a0 = 1;
-    } else if (temp_v0 == 0xE) {
-        var_a0 = 0;
-        temp_v1 = ((ACHRstat *)self->m_objStat)->m_damageFlg[0];
-        if (temp_v1 & 8) {
-            var_a0 = 1;
-            if (!(temp_v1 & 0x10)) {
-                var_a0 = 0;
+    brainState = brainPeek(self->m_brain, 9);
+    if (brainState == 0xB && self->m_hasWeapon == 0) {
+        blocked = 1;
+    } else if (brainState == 0xC && self->m_hasLimb == 0) {
+        blocked = 1;
+    } else if (brainState == 0xE) {
+        blocked = 0;
+        dmgFlags = ((ACHRstat *)self->m_objStat)->m_damageFlg[0];
+        if (dmgFlags & 8) {
+            blocked = 1;
+            if (!(dmgFlags & 0x10)) {
+                blocked = 0;
             }
         }
     } else {
-        var_a0 = 0;
+        blocked = 0;
     }
-    if (var_a0) {
+    if (blocked) {
         return 0;
     }
     return emyIsPcState2(self);
@@ -776,28 +776,28 @@ extern "C" int dwfCheckPcState2(DwfMain *self)
 
 extern "C" int dwfCheckPcState7(DwfMain *self)
 {
-    int temp_v0;
-    int temp_v1;
-    int var_a0;
+    int brainState;
+    int dmgFlags;
+    int blocked;
 
-    temp_v0 = brainPeek(self->m_brain, 0xA);
-    if (temp_v0 == 0xB && self->m_hasWeapon == 0) {
-        var_a0 = 1;
-    } else if (temp_v0 == 0xC && self->m_hasLimb == 0) {
-        var_a0 = 1;
-    } else if (temp_v0 == 0xE) {
-        var_a0 = 0;
-        temp_v1 = ((ACHRstat *)self->m_objStat)->m_damageFlg[0];
-        if (temp_v1 & 8) {
-            var_a0 = 1;
-            if (!(temp_v1 & 0x10)) {
-                var_a0 = 0;
+    brainState = brainPeek(self->m_brain, 0xA);
+    if (brainState == 0xB && self->m_hasWeapon == 0) {
+        blocked = 1;
+    } else if (brainState == 0xC && self->m_hasLimb == 0) {
+        blocked = 1;
+    } else if (brainState == 0xE) {
+        blocked = 0;
+        dmgFlags = ((ACHRstat *)self->m_objStat)->m_damageFlg[0];
+        if (dmgFlags & 8) {
+            blocked = 1;
+            if (!(dmgFlags & 0x10)) {
+                blocked = 0;
             }
         }
     } else {
-        var_a0 = 0;
+        blocked = 0;
     }
-    if (var_a0) {
+    if (blocked) {
         return 0;
     }
     return emyIsPcState7(self);
@@ -805,29 +805,29 @@ extern "C" int dwfCheckPcState7(DwfMain *self)
 
 extern "C" int dwfCheckNearPc(DwfMain *self)
 {
-    int temp_v0;
-    int temp_v1;
-    int var_a0;
-    int k = 0xB;
+    int brainState;
+    int dmgFlags;
+    int blocked;
+    int actionKey = 0xB;
 
-    temp_v0 = brainPeek(self->m_brain, k);
-    if (temp_v0 == k && self->m_hasWeapon == 0) {
-        var_a0 = 1;
-    } else if (temp_v0 == 0xC && self->m_hasLimb == 0) {
-        var_a0 = 1;
-    } else if (temp_v0 == 0xE) {
-        var_a0 = 0;
-        temp_v1 = ((ACHRstat *)self->m_objStat)->m_damageFlg[0];
-        if (temp_v1 & 8) {
-            var_a0 = 1;
-            if (!(temp_v1 & 0x10)) {
-                var_a0 = 0;
+    brainState = brainPeek(self->m_brain, actionKey);
+    if (brainState == actionKey && self->m_hasWeapon == 0) {
+        blocked = 1;
+    } else if (brainState == 0xC && self->m_hasLimb == 0) {
+        blocked = 1;
+    } else if (brainState == 0xE) {
+        blocked = 0;
+        dmgFlags = ((ACHRstat *)self->m_objStat)->m_damageFlg[0];
+        if (dmgFlags & 8) {
+            blocked = 1;
+            if (!(dmgFlags & 0x10)) {
+                blocked = 0;
             }
         }
     } else {
-        var_a0 = 0;
+        blocked = 0;
     }
-    if (var_a0) {
+    if (blocked) {
         return 0;
     }
     return emyIsNearPc(self);
@@ -835,28 +835,28 @@ extern "C" int dwfCheckNearPc(DwfMain *self)
 
 extern "C" int dwfCheckPcOrDogNear(DwfMain *self)
 {
-    int temp_v0;
-    int temp_v1;
-    int var_a0;
+    int brainState;
+    int dmgFlags;
+    int blocked;
 
-    temp_v0 = brainPeek(self->m_brain, 0xC);
-    if (temp_v0 == 0xB && self->m_hasWeapon == 0) {
-        var_a0 = 1;
-    } else if (temp_v0 == 0xC && self->m_hasLimb == 0) {
-        var_a0 = 1;
-    } else if (temp_v0 == 0xE) {
-        var_a0 = 0;
-        temp_v1 = ((ACHRstat *)self->m_objStat)->m_damageFlg[0];
-        if (temp_v1 & 8) {
-            var_a0 = 1;
-            if (!(temp_v1 & 0x10)) {
-                var_a0 = 0;
+    brainState = brainPeek(self->m_brain, 0xC);
+    if (brainState == 0xB && self->m_hasWeapon == 0) {
+        blocked = 1;
+    } else if (brainState == 0xC && self->m_hasLimb == 0) {
+        blocked = 1;
+    } else if (brainState == 0xE) {
+        blocked = 0;
+        dmgFlags = ((ACHRstat *)self->m_objStat)->m_damageFlg[0];
+        if (dmgFlags & 8) {
+            blocked = 1;
+            if (!(dmgFlags & 0x10)) {
+                blocked = 0;
             }
         }
     } else {
-        var_a0 = 0;
+        blocked = 0;
     }
-    if (var_a0) {
+    if (blocked) {
         return 0;
     }
     return self->isPlayerOrDogNear();
@@ -864,28 +864,28 @@ extern "C" int dwfCheckPcOrDogNear(DwfMain *self)
 
 extern "C" int dwfCheckPcHeld(DwfMain *self)
 {
-    int temp_v0;
-    int temp_v1;
-    int var_a0;
+    int brainState;
+    int dmgFlags;
+    int blocked;
 
-    temp_v0 = brainPeek(self->m_brain, 13);
-    if (temp_v0 == 0xB && self->m_hasWeapon == 0) {
-        var_a0 = 1;
-    } else if (temp_v0 == 0xC && self->m_hasLimb == 0) {
-        var_a0 = 1;
-    } else if (temp_v0 == 0xE) {
-        var_a0 = 0;
-        temp_v1 = ((ACHRstat *)self->m_objStat)->m_damageFlg[0];
-        if (temp_v1 & 8) {
-            var_a0 = 1;
-            if (!(temp_v1 & 0x10)) {
-                var_a0 = 0;
+    brainState = brainPeek(self->m_brain, 13);
+    if (brainState == 0xB && self->m_hasWeapon == 0) {
+        blocked = 1;
+    } else if (brainState == 0xC && self->m_hasLimb == 0) {
+        blocked = 1;
+    } else if (brainState == 0xE) {
+        blocked = 0;
+        dmgFlags = ((ACHRstat *)self->m_objStat)->m_damageFlg[0];
+        if (dmgFlags & 8) {
+            blocked = 1;
+            if (!(dmgFlags & 0x10)) {
+                blocked = 0;
             }
         }
     } else {
-        var_a0 = 0;
+        blocked = 0;
     }
-    if (var_a0) {
+    if (blocked) {
         return 0;
     }
     return emyIsPcHeld(self);
@@ -893,28 +893,28 @@ extern "C" int dwfCheckPcHeld(DwfMain *self)
 
 extern "C" int dwfCheckHpQuarter(DwfMain *self)
 {
-    int temp_v0;
-    int temp_v1;
-    int var_a0;
+    int brainState;
+    int dmgFlags;
+    int blocked;
 
-    temp_v0 = brainPeek(self->m_brain, 0xE);
-    if (temp_v0 == 0xB && self->m_hasWeapon == 0) {
-        var_a0 = 1;
-    } else if (temp_v0 == 0xC && self->m_hasLimb == 0) {
-        var_a0 = 1;
-    } else if (temp_v0 == 0xE) {
-        var_a0 = 0;
-        temp_v1 = ((ACHRstat *)self->m_objStat)->m_damageFlg[0];
-        if (temp_v1 & 8) {
-            var_a0 = 1;
-            if (!(temp_v1 & 0x10)) {
-                var_a0 = 0;
+    brainState = brainPeek(self->m_brain, 0xE);
+    if (brainState == 0xB && self->m_hasWeapon == 0) {
+        blocked = 1;
+    } else if (brainState == 0xC && self->m_hasLimb == 0) {
+        blocked = 1;
+    } else if (brainState == 0xE) {
+        blocked = 0;
+        dmgFlags = ((ACHRstat *)self->m_objStat)->m_damageFlg[0];
+        if (dmgFlags & 8) {
+            blocked = 1;
+            if (!(dmgFlags & 0x10)) {
+                blocked = 0;
             }
         }
     } else {
-        var_a0 = 0;
+        blocked = 0;
     }
-    if (var_a0) {
+    if (blocked) {
         return 0;
     }
     return self->isHpBelowQuarter();
@@ -922,28 +922,28 @@ extern "C" int dwfCheckHpQuarter(DwfMain *self)
 
 extern "C" int dwfCheckHpHalf(DwfMain *self)
 {
-    int temp_v0;
-    int temp_v1;
-    int var_a0;
+    int brainState;
+    int dmgFlags;
+    int blocked;
 
-    temp_v0 = brainPeek(self->m_brain, 0xF);
-    if (temp_v0 == 0xB && self->m_hasWeapon == 0) {
-        var_a0 = 1;
-    } else if (temp_v0 == 0xC && self->m_hasLimb == 0) {
-        var_a0 = 1;
-    } else if (temp_v0 == 0xE) {
-        var_a0 = 0;
-        temp_v1 = ((ACHRstat *)self->m_objStat)->m_damageFlg[0];
-        if (temp_v1 & 8) {
-            var_a0 = 1;
-            if (!(temp_v1 & 0x10)) {
-                var_a0 = 0;
+    brainState = brainPeek(self->m_brain, 0xF);
+    if (brainState == 0xB && self->m_hasWeapon == 0) {
+        blocked = 1;
+    } else if (brainState == 0xC && self->m_hasLimb == 0) {
+        blocked = 1;
+    } else if (brainState == 0xE) {
+        blocked = 0;
+        dmgFlags = ((ACHRstat *)self->m_objStat)->m_damageFlg[0];
+        if (dmgFlags & 8) {
+            blocked = 1;
+            if (!(dmgFlags & 0x10)) {
+                blocked = 0;
             }
         }
     } else {
-        var_a0 = 0;
+        blocked = 0;
     }
-    if (var_a0) {
+    if (blocked) {
         return 0;
     }
     return self->isHpBelowHalf();
@@ -951,28 +951,28 @@ extern "C" int dwfCheckHpHalf(DwfMain *self)
 
 extern "C" int dwfCheckNoLegs(DwfMain *self)
 {
-    int temp_v0;
-    int temp_v1;
-    int var_a0;
+    int brainState;
+    int dmgFlags;
+    int blocked;
 
-    temp_v0 = brainPeek(self->m_brain, 0x10);
-    if (temp_v0 == 0xB && self->m_hasWeapon == 0) {
-        var_a0 = 1;
-    } else if (temp_v0 == 0xC && self->m_hasLimb == 0) {
-        var_a0 = 1;
-    } else if (temp_v0 == 0xE) {
-        var_a0 = 0;
-        temp_v1 = ((ACHRstat *)self->m_objStat)->m_damageFlg[0];
-        if (temp_v1 & 8) {
-            var_a0 = 1;
-            if (!(temp_v1 & 0x10)) {
-                var_a0 = 0;
+    brainState = brainPeek(self->m_brain, 0x10);
+    if (brainState == 0xB && self->m_hasWeapon == 0) {
+        blocked = 1;
+    } else if (brainState == 0xC && self->m_hasLimb == 0) {
+        blocked = 1;
+    } else if (brainState == 0xE) {
+        blocked = 0;
+        dmgFlags = ((ACHRstat *)self->m_objStat)->m_damageFlg[0];
+        if (dmgFlags & 8) {
+            blocked = 1;
+            if (!(dmgFlags & 0x10)) {
+                blocked = 0;
             }
         }
     } else {
-        var_a0 = 0;
+        blocked = 0;
     }
-    if (var_a0 == 0) {
+    if (blocked == 0) {
         ACHRstat *stat = (ACHRstat *)self->m_objStat;
         if (stat->hasDamageFlag(8) && stat->hasDamageFlag(0x10)) {
             return 1;
@@ -983,28 +983,28 @@ extern "C" int dwfCheckNoLegs(DwfMain *self)
 
 extern "C" int dwfCheckNoArms(DwfMain *self)
 {
-    int temp_v0;
-    int temp_v1;
-    int var_a0;
+    int brainState;
+    int dmgFlags;
+    int blocked;
 
-    temp_v0 = brainPeek(self->m_brain, 0x11);
-    if (temp_v0 == 0xB && self->m_hasWeapon == 0) {
-        var_a0 = 1;
-    } else if (temp_v0 == 0xC && self->m_hasLimb == 0) {
-        var_a0 = 1;
-    } else if (temp_v0 == 0xE) {
-        var_a0 = 0;
-        temp_v1 = ((ACHRstat *)self->m_objStat)->m_damageFlg[0];
-        if (temp_v1 & 8) {
-            var_a0 = 1;
-            if (!(temp_v1 & 0x10)) {
-                var_a0 = 0;
+    brainState = brainPeek(self->m_brain, 0x11);
+    if (brainState == 0xB && self->m_hasWeapon == 0) {
+        blocked = 1;
+    } else if (brainState == 0xC && self->m_hasLimb == 0) {
+        blocked = 1;
+    } else if (brainState == 0xE) {
+        blocked = 0;
+        dmgFlags = ((ACHRstat *)self->m_objStat)->m_damageFlg[0];
+        if (dmgFlags & 8) {
+            blocked = 1;
+            if (!(dmgFlags & 0x10)) {
+                blocked = 0;
             }
         }
     } else {
-        var_a0 = 0;
+        blocked = 0;
     }
-    if (var_a0 == 0) {
+    if (blocked == 0) {
         ACHRstat *stat = (ACHRstat *)self->m_objStat;
         if (stat->hasDamageFlag(2) && stat->hasDamageFlag(4)) {
             return 1;
@@ -1015,63 +1015,63 @@ extern "C" int dwfCheckNoArms(DwfMain *self)
 
 extern "C" int dwfCheckNoHead(DwfMain *self)
 {
-    int temp_v0;
-    int temp_v1;
-    int var_a0;
-    int var_v0;
+    int brainState;
+    int dmgFlags;
+    int blocked;
+    int hasHeadFlag;
 
-    temp_v0 = brainPeek(self->m_brain, 0x12);
-    if (temp_v0 == 0xB && self->m_hasWeapon == 0) {
-        var_a0 = 1;
-    } else if (temp_v0 == 0xC && self->m_hasLimb == 0) {
-        var_a0 = 1;
-    } else if (temp_v0 == 0xE) {
-        var_a0 = 0;
-        temp_v1 = ((ACHRstat *)self->m_objStat)->m_damageFlg[0];
-        if (temp_v1 & 8) {
-            var_a0 = 1;
-            if (!(temp_v1 & 0x10)) {
-                var_a0 = 0;
+    brainState = brainPeek(self->m_brain, 0x12);
+    if (brainState == 0xB && self->m_hasWeapon == 0) {
+        blocked = 1;
+    } else if (brainState == 0xC && self->m_hasLimb == 0) {
+        blocked = 1;
+    } else if (brainState == 0xE) {
+        blocked = 0;
+        dmgFlags = ((ACHRstat *)self->m_objStat)->m_damageFlg[0];
+        if (dmgFlags & 8) {
+            blocked = 1;
+            if (!(dmgFlags & 0x10)) {
+                blocked = 0;
             }
         }
     } else {
-        var_a0 = 0;
+        blocked = 0;
     }
-    var_v0 = 0;
-    if (var_a0 == 0) {
-        var_v0 = ((ACHRstat *)self->m_objStat)->m_damageFlg[0] & 1;
+    hasHeadFlag = 0;
+    if (blocked == 0) {
+        hasHeadFlag = ((ACHRstat *)self->m_objStat)->m_damageFlg[0] & 1;
     }
-    return var_v0;
+    return hasHeadFlag;
 }
 
 extern "C" int dwfCheckArmLost(DwfMain *self)
 {
-    int temp_v0;
-    int temp_v1;
-    int var_a0;
+    int brainState;
+    int dmgFlags;
+    int blocked;
 
-    temp_v0 = brainPeek(self->m_brain, 0x13);
-    if (temp_v0 == 0xB && self->m_hasWeapon == 0) {
-        var_a0 = 1;
-    } else if (temp_v0 == 0xC && self->m_hasLimb == 0) {
-        var_a0 = 1;
-    } else if (temp_v0 == 0xE) {
-        var_a0 = 0;
-        temp_v1 = ((ACHRstat *)self->m_objStat)->m_damageFlg[0];
-        if (temp_v1 & 8) {
-            var_a0 = 1;
-            if (!(temp_v1 & 0x10)) {
-                var_a0 = 0;
+    brainState = brainPeek(self->m_brain, 0x13);
+    if (brainState == 0xB && self->m_hasWeapon == 0) {
+        blocked = 1;
+    } else if (brainState == 0xC && self->m_hasLimb == 0) {
+        blocked = 1;
+    } else if (brainState == 0xE) {
+        blocked = 0;
+        dmgFlags = ((ACHRstat *)self->m_objStat)->m_damageFlg[0];
+        if (dmgFlags & 8) {
+            blocked = 1;
+            if (!(dmgFlags & 0x10)) {
+                blocked = 0;
             }
         }
     } else {
-        var_a0 = 0;
+        blocked = 0;
     }
-    if (var_a0 == 0) {
+    if (blocked == 0) {
         register ACHRstat *obj20 PS2_REG("$2") = (ACHRstat *)self->m_objStat;
-        register int temp_v1_2 PS2_REG("$3") = obj20->m_damageFlg[0];
-        if (!(temp_v1_2 & 2)) {
-            if (!(temp_v1_2 & 4)) {
+        register int limbFlags PS2_REG("$3") = obj20->m_damageFlg[0];
+        if (!(limbFlags & 2)) {
+            if (!(limbFlags & 4)) {
                 return 0;
             }
         }
@@ -1082,32 +1082,32 @@ extern "C" int dwfCheckArmLost(DwfMain *self)
 
 extern "C" int dwfCheckLegLost(DwfMain *self)
 {
-    int temp_v0;
-    int temp_v1;
-    int var_a0;
+    int brainState;
+    int dmgFlags;
+    int blocked;
 
-    temp_v0 = brainPeek(self->m_brain, 0x14);
-    if (temp_v0 == 0xB && self->m_hasWeapon == 0) {
-        var_a0 = 1;
-    } else if (temp_v0 == 0xC && self->m_hasLimb == 0) {
-        var_a0 = 1;
-    } else if (temp_v0 == 0xE) {
-        var_a0 = 0;
-        temp_v1 = ((ACHRstat *)self->m_objStat)->m_damageFlg[0];
-        if (temp_v1 & 8) {
-            var_a0 = 1;
-            if (!(temp_v1 & 0x10)) {
-                var_a0 = 0;
+    brainState = brainPeek(self->m_brain, 0x14);
+    if (brainState == 0xB && self->m_hasWeapon == 0) {
+        blocked = 1;
+    } else if (brainState == 0xC && self->m_hasLimb == 0) {
+        blocked = 1;
+    } else if (brainState == 0xE) {
+        blocked = 0;
+        dmgFlags = ((ACHRstat *)self->m_objStat)->m_damageFlg[0];
+        if (dmgFlags & 8) {
+            blocked = 1;
+            if (!(dmgFlags & 0x10)) {
+                blocked = 0;
             }
         }
     } else {
-        var_a0 = 0;
+        blocked = 0;
     }
-    if (var_a0 == 0) {
+    if (blocked == 0) {
         register ACHRstat *obj20 PS2_REG("$2") = (ACHRstat *)self->m_objStat;
-        register int temp_v1_2 PS2_REG("$3") = obj20->m_damageFlg[0];
-        if (!(temp_v1_2 & 8)) {
-            if (!(temp_v1_2 & 0x10)) {
+        register int limbFlags PS2_REG("$3") = obj20->m_damageFlg[0];
+        if (!(limbFlags & 8)) {
+            if (!(limbFlags & 0x10)) {
                 return 0;
             }
         }
@@ -1118,28 +1118,28 @@ extern "C" int dwfCheckLegLost(DwfMain *self)
 
 extern "C" int dwfCheckPcState4(DwfMain *self)
 {
-    int temp_v0;
-    int temp_v1;
-    int var_a0;
+    int brainState;
+    int dmgFlags;
+    int blocked;
 
-    temp_v0 = brainPeek(self->m_brain, 21);
-    if (temp_v0 == 0xB && self->m_hasWeapon == 0) {
-        var_a0 = 1;
-    } else if (temp_v0 == 0xC && self->m_hasLimb == 0) {
-        var_a0 = 1;
-    } else if (temp_v0 == 0xE) {
-        var_a0 = 0;
-        temp_v1 = ((ACHRstat *)self->m_objStat)->m_damageFlg[0];
-        if (temp_v1 & 8) {
-            var_a0 = 1;
-            if (!(temp_v1 & 0x10)) {
-                var_a0 = 0;
+    brainState = brainPeek(self->m_brain, 21);
+    if (brainState == 0xB && self->m_hasWeapon == 0) {
+        blocked = 1;
+    } else if (brainState == 0xC && self->m_hasLimb == 0) {
+        blocked = 1;
+    } else if (brainState == 0xE) {
+        blocked = 0;
+        dmgFlags = ((ACHRstat *)self->m_objStat)->m_damageFlg[0];
+        if (dmgFlags & 8) {
+            blocked = 1;
+            if (!(dmgFlags & 0x10)) {
+                blocked = 0;
             }
         }
     } else {
-        var_a0 = 0;
+        blocked = 0;
     }
-    if (var_a0) {
+    if (blocked) {
         return 0;
     }
     return emyIsPcState4(self);
@@ -1151,7 +1151,7 @@ extern "C" int dwfFindWeapon(ObjStat *obj)
     GamVec3 bestDelta __attribute__((aligned(16)));
     GamVec3 delta __attribute__((aligned(16)));
     GamDynPool<ObjStat *> list(0x40);
-    int result = 0;
+    int bestOid = 0;
     GamDynPool<ObjStat *>::iterator it;
     GamDynPool<ObjStat *>::iterator end;
 
@@ -1179,20 +1179,20 @@ extern "C" int dwfFindWeapon(ObjStat *obj)
         fchrGetPos(*it, &delta.x);
         delta.x -= origin.x;
         delta.z -= origin.z;
-        float bx = bestDelta.x < 0.0f ? -bestDelta.x : bestDelta.x;
-        float dx = delta.x < 0.0f ? -delta.x : delta.x;
-        float dz = delta.z;
-        float distance = dz < 0.0f ? dx - dz : dx + dz;
-        float bz = bestDelta.z;
-        if (distance < (bz < 0.0f ? bx - bz : bx + bz)) {
+        float absBestX = bestDelta.x < 0.0f ? -bestDelta.x : bestDelta.x;
+        float absCurX = delta.x < 0.0f ? -delta.x : delta.x;
+        float curZ = delta.z;
+        float distance = curZ < 0.0f ? absCurX - curZ : absCurX + curZ;
+        float bestZ = bestDelta.z;
+        if (distance < (bestZ < 0.0f ? absBestX - bestZ : absBestX + bestZ)) {
             if (emyHasPath(&origin.x, &delta.x) != 0) {
-                result = oid;
+                bestOid = oid;
                 bestDelta.x = delta.x;
                 bestDelta.z = delta.z;
             }
         }
     }
-    return result;
+    return bestOid;
 }
 
 extern "C" int dwfFindLimb(ACHRstat *stat)
@@ -1220,7 +1220,7 @@ extern "C" int dwfFindLimb(ACHRstat *stat)
     }
     float bestZ = 490000.0f;
     objGetPos(stat, &origin.x);
-    int result = 0;
+    int bestOid = 0;
     gamListFchrNear(&g_gamMan, &origin, &list, 5, 0, 0, 700.0f);
     float bestX = bestZ;
 
@@ -1258,19 +1258,19 @@ extern "C" int dwfFindLimb(ACHRstat *stat)
         if (lookup.firstUid == uid || lookup.secondUid == uid) {
             fchrGetPos(*it, &position.x);
             if (emyHasPath(&origin.x, &position.x) != 0) {
-                float dx = position.x - origin.x;
-                float dz = position.z - origin.z;
-                dx *= dx;
-                dz *= dz;
-                if (dx + dz < bestX + bestZ) {
-                    result = lookup.oid;
-                    bestX = dx;
-                    bestZ = dz;
+                float deltaX = position.x - origin.x;
+                float deltaZ = position.z - origin.z;
+                deltaX *= deltaX;
+                deltaZ *= deltaZ;
+                if (deltaX + deltaZ < bestX + bestZ) {
+                    bestOid = lookup.oid;
+                    bestX = deltaX;
+                    bestZ = deltaZ;
                 }
             }
         }
     }
-    return result;
+    return bestOid;
 }
 
 void DwfOutDisappear::enter()
@@ -1310,7 +1310,7 @@ void DwfOutAppear::enter()
 int DwfOutAppear::exec()
 {
     EmyOut *self = this;
-    int ret = -1;
+    int nextState = -1;
 
     switch (self->m_step) {
     case 0:
@@ -1323,7 +1323,7 @@ int DwfOutAppear::exec()
         break;
     case 1:
         if (DwfAnimDone(&g_gamMan, self) != 0) {
-            ret = 0x16;
+            nextState = 0x16;
             gamSetObjFlag(&g_gamMan, self->m_id, 0x40);
             gamClearObjFlag(&g_gamMan, self->m_id, 0x10000000);
             gamClearObjFlag(&g_gamMan, self->m_id, 0x400);
@@ -1333,7 +1333,7 @@ int DwfOutAppear::exec()
         }
         break;
     }
-    return ret;
+    return nextState;
 }
 
 void DwfOutWait::enter()
@@ -1400,29 +1400,29 @@ int DwfOutWalk::exec()
         achrGetValue((ACHRstat *)self->m_objStat, 0x59, basePos);
         targetPos[0] = basePos[0] + (float)utlRandRange(-500, 500);
         {
-            int rz = utlRandRange(-500, 500);
+            int randZ = utlRandRange(-500, 500);
             targetPos[1] = basePos[1];
-            targetPos[2] = basePos[2] + (float)rz;
+            targetPos[2] = basePos[2] + (float)randZ;
         }
         targetPos[1] = gamGetGroundYAt(&g_gamMan, basePos);
-        int ok;
+        int hasPath;
         if (emyHasPath(basePos, targetPos) != 0) {
             emyOutGetPos(self, curPos);
-            float dx = curPos[0] - targetPos[0];
-            if ((dx < 0.0f ? -dx : dx) > 100.0f) {
-                float dz = curPos[2] - targetPos[2];
-                if ((dz < 0.0f ? -dz : dz) > 100.0f) {
-                    ok = 1;
+            float deltaX = curPos[0] - targetPos[0];
+            if ((deltaX < 0.0f ? -deltaX : deltaX) > 100.0f) {
+                float deltaZ = curPos[2] - targetPos[2];
+                if ((deltaZ < 0.0f ? -deltaZ : deltaZ) > 100.0f) {
+                    hasPath = 1;
                 } else {
-                    ok = 0;
+                    hasPath = 0;
                 }
             } else {
-                ok = 0;
+                hasPath = 0;
             }
         } else {
-            ok = 0;
+            hasPath = 0;
         }
-        if (ok) {
+        if (hasPath) {
             emyOutMoveToPos(self, targetPos, 0.0f);
             dwfWalkSetStep(self, 1);
         } else {
@@ -1448,10 +1448,10 @@ int DwfOutWalk::exec()
         break;
     case 2:
         if (self->m_timer >= 20) {
-            int r = utlRandRange(0, 99);
-            if (r < 50) {
+            int roll = utlRandRange(0, 99);
+            if (roll < 50) {
                 dwfWalkSetStep(self, 0);
-            } else if (r < 60) {
+            } else if (roll < 60) {
                 int mot;
                 if (DwfHasPartObj((ACHRstat *)self->m_objStat, 8) &&
                     DwfHasPartObj((ACHRstat *)self->m_objStat, 0x10)) {
@@ -1563,27 +1563,27 @@ void DwfOutSerch::enter()
 int DwfOutSerch::exec()
 {
     EmyOut *self = this;
-    int var_s1;
+    int nextState;
     int type;
 
     if (emyOutCheckReach(self, self->m_targetOid, 0, 200.0f, 3.141592562198639f) == 0) {
-        var_s1 = -1;
+        nextState = -1;
     } else {
         type = ((EmyMainVCall *)self->m_owner)->getType();
         switch ((unsigned int)type) {
         case 1:
-            var_s1 = 0x16;
+            nextState = 0x16;
             break;
         case 0:
-            var_s1 = 0x16;
+            nextState = 0x16;
             break;
         case 2:
-            var_s1 = 0x16;
+            nextState = 0x16;
             break;
         }
         self->m_owner->m_moveTask->stop();
     }
-    return var_s1;
+    return nextState;
 }
 
 void DwfOutSerch::exit()
@@ -1623,7 +1623,7 @@ int DwfOutPickup::exec()
     int held;
     float zero[4];
     int held2;
-    int ret = -1;
+    int nextState = -1;
 
     switch (self->m_step) {
     case 0:
@@ -1673,7 +1673,7 @@ int DwfOutPickup::exec()
                 emyOutPlayByKind(self, 0x19, 0);
                 self->m_step = 3;
             } else {
-                ret = s_dwfPickupNextState[self->m_type];
+                nextState = s_dwfPickupNextState[self->m_type];
             }
         }
         break;
@@ -1700,18 +1700,18 @@ int DwfOutPickup::exec()
     }
     case 5:
         if (DwfAnimDone(&g_gamMan, self)) {
-            ret = s_dwfAtkEscapeNextStates[self->m_type];
+            nextState = s_dwfAtkEscapeNextStates[self->m_type];
         }
         break;
     case 6:
         if (DwfAnimDone(&g_gamMan, self)) {
-            ret = s_dwfPickupNextState[self->m_type];
+            nextState = s_dwfPickupNextState[self->m_type];
         }
         break;
     default:
         break;
     }
-    return ret;
+    return nextState;
 }
 
 void DwfOutPickup::exit()
@@ -1726,10 +1726,10 @@ void DwfOutAtkNear::exit()
     emyOutReset(self);
 }
 
-static inline int DwfHasFlags2Bit0(ACHRstat *s)
+static inline int DwfHasFlags2Bit0(ACHRstat *stat)
 {
-    int v = s->m_damageFlg[1] & 1;
-    return v != 0;
+    int flagBit = stat->m_damageFlg[1] & 1;
+    return flagBit != 0;
 }
 
 static inline void DwfMoveRandRange(EmyOut *self, int target, float range)
@@ -1834,20 +1834,20 @@ void DwfOutAtkNear::enter()
 int DwfOutAtkNear::exec()
 {
     DwfOutAtkNear *self = this;
-    int var_a2 = -1;
+    int nextState = -1;
 
     switch (self->m_subMode) {
     case 0:
-        var_a2 = dwfAtkWithWeapon(self);
+        nextState = dwfAtkWithWeapon(self);
         break;
     case 1:
-        var_a2 = dwfAtkWithBody(self);
+        nextState = dwfAtkWithBody(self);
         break;
     case 2:
-        var_a2 = dwfAtkGrab(self);
+        nextState = dwfAtkGrab(self);
         break;
     }
-    return var_a2;
+    return nextState;
 }
 
 static inline int DwfGetMot6(DwfOutAtkNear *self)
@@ -1882,8 +1882,8 @@ extern "C" int dwfAtkWithWeapon(DwfOutAtkNear *self)
     case 1:
         if (taskIsAlive(&g_gamTaskMan, ((ACHRstat *)self->m_objStat)->m_actionTaskID) == 0) {
             self->m_owner->setThinkEnable(1);
-            int r = utlRandRange(0, 99);
-            if (self->m_hitCount <= 0 && r < 60) {
+            int roll = utlRandRange(0, 99);
+            if (self->m_hitCount <= 0 && roll < 60) {
                 if (dwfAtkSwing(self) != 0) {
                     self->m_step = 1;
                 } else {
@@ -1891,7 +1891,7 @@ extern "C" int dwfAtkWithWeapon(DwfOutAtkNear *self)
                 }
             } else {
                 self->m_hitCount = 0;
-                if (r <= 100) {
+                if (roll <= 100) {
                     if (utlRandRange(0, 99) < 20) {
                         if (self->m_type == 2) {
                             emyPlayStandWithItem(self);
@@ -1939,8 +1939,8 @@ extern "C" int dwfAtkWithWeapon(DwfOutAtkNear *self)
     }
     case 3:
         if (DwfAnimDone(&g_gamMan, self)) {
-            int r = utlRandRange(0, 99);
-            if (self->m_tauntCount == 0 && r < 20) {
+            int roll = utlRandRange(0, 99);
+            if (self->m_tauntCount == 0 && roll < 20) {
                 emyOutPlayByKind(self, 6, 0);
                 self->m_step = 3;
                 self->m_tauntCount++;
@@ -2011,16 +2011,16 @@ INCLUDE_RODATA("asm/nonmatchings/unk/DwfMain", s_dwfPickupNextState);
 
 INCLUDE_RODATA("asm/nonmatchings/unk/DwfMain", s_dwfAtkEscapeNextStates);
 
-static inline unsigned int DwfInRange(int n, int lo, int hi)
+static inline unsigned int DwfInRange(int frame, int minFrame, int maxFrame)
 {
-    if (n < lo) return 0;
-    if (n > hi) return 0;
+    if (frame < minFrame) return 0;
+    if (frame > maxFrame) return 0;
     return 1;
 }
 
-static inline int DwfPartMot(ACHRstat *s, int bothMot, int otherMot)
+static inline int DwfPartMot(ACHRstat *stat, int bothMot, int otherMot)
 {
-    if (DwfHasPartObj(s, 8) && DwfHasPartObj(s, 0x10)) {
+    if (DwfHasPartObj(stat, 8) && DwfHasPartObj(stat, 0x10)) {
         return bothMot;
     }
     return otherMot;
@@ -2107,10 +2107,10 @@ extern "C" int dwfAtkWithBody(DwfOutAtkNear *self)
     case 3:
         if (DwfAnimDone(&g_gamMan, self)) {
             self->m_hitCount = 0;
-            int r = utlRandRange(0, 99);
-            if (r < 50) {
+            int roll = utlRandRange(0, 99);
+            if (roll < 50) {
                 return s_dwfIdleNextState[self->m_type];
-            } else if (r < 70 &&
+            } else if (roll < 70 &&
                        !DwfHasPartObj((ACHRstat *)self->m_objStat, 8) &&
                        DwfHasPartObj((ACHRstat *)self->m_objStat, 0x10)) {
                 emyOutPlayByKind(self, 6, 0);
@@ -2155,8 +2155,8 @@ extern "C" int dwfAtkWithBody(DwfOutAtkNear *self)
                     return s_dwfAtkNextState[self->m_type];
                 }
             } else {
-                int r = utlRandRange(0, 99);
-                if (self->m_tauntCount == 0 && r < 20) {
+                int roll = utlRandRange(0, 99);
+                if (self->m_tauntCount == 0 && roll < 20) {
                     emyOutPlayByKind(self, 6, 0);
                     self->m_step = 5;
                     self->m_tauntCount++;
@@ -2195,7 +2195,7 @@ extern "C" int dwfAtkBodyStart(DwfOutAtkNear *self)
 extern "C" int dwfAtkGrab(DwfOutAtkNear *self)
 {
     int next = -1;
-    int no = gamGetChrID(&g_gamMan, self->m_id);
+    int chrId = gamGetChrID(&g_gamMan, self->m_id);
     switch (self->m_step) {
     case 0:
         if (self->m_moveResult == 0) break;
@@ -2246,7 +2246,7 @@ extern "C" int dwfAtkGrab(DwfOutAtkNear *self)
                     rot[0] = rot[1] = rot[2] = rot[3] = 0.0f;
                     objSetPos((ObjStat *)self->m_objStat, pos);
                     objSetRot((ObjStat *)self->m_objStat, rot);
-                    g_magSystem.attachActor(no, target, self->m_grabNode);
+                    g_magSystem.attachActor(chrId, target, self->m_grabNode);
                     scenePcMessage(g_magSystem.getScene(), 0, 0);
                     emyOutPlayByKind(self, s_dwfMainGrabMotions[self->m_grabSide], 0x100);
                     self->m_step = 2;
@@ -2274,7 +2274,7 @@ extern "C" int dwfAtkGrab(DwfOutAtkNear *self)
             if (self->m_shakeTimer > s_dwfNearShakeLimits[self->m_type]) {
                 self->m_shakeTimer = 0;
                 scenePcMessage(g_magSystem.getScene(), 1, 0);
-                g_magSystem.attachActor(no, -1, 0);
+                g_magSystem.attachActor(chrId, -1, 0);
                 emyManClearGrabber(&g_emyManager, self->m_grabSide);
                 self->m_owner->m_hitPose = 0;
                 emyOutPutAtTarget(self, &self->m_grabNode, &self->m_grabSide);
