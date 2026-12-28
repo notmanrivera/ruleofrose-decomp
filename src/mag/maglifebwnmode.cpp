@@ -1,8 +1,8 @@
 #include "include_asm.h"
 #include "mag/maglifebwn.h"
 
-extern "C" void func_00124150(MagLifeBwn *);
-extern "C" void func_00125014(MagLifeBwn *);
+extern "C" void bwnFollowPath(MagLifeBwn *);
+extern "C" void bwnAimAtPath(MagLifeBwn *);
 extern "C" int live__14MagLifeBwnModeR10MagLifeBwn(MagLifeBwnMode *, MagLifeBwn *);   // unk/MagLifeBwnModeSit.cpp
 extern "C" void ror_assert(const char *, int, const char *);
 extern const char D_002EBC70[];
@@ -12,8 +12,8 @@ extern "C" void init__18MagLifeBwnModePathR10MagLifeBwn(MagLifeBwnModePath *arg0
 {
     arg0->m_unk0C = 0;
     arg1->setMotionEnded();
-    func_00125014(arg1);
-    func_00124D7C(arg1);
+    bwnAimAtPath(arg1);
+    bwnUpdateLimp(arg1);
 }
 
 INCLUDE_RODATA("asm/nonmatchings/mag/maglifebwnmode", D_002EBC70);
@@ -22,7 +22,7 @@ extern "C" int live__18MagLifeBwnModePathR10MagLifeBwn(MagLifeBwnModePath *arg0,
 {
     int mode = arg0->m_unk0C;
     if (mode == 0) {
-        int res = func_00125104(arg1);
+        int res = bwnTurnToAim(arg1);
         if (res > 0) {
             int type = arg1->m_data;
             int unk0C = arg1->m_unk0C;
@@ -42,7 +42,7 @@ extern "C" int live__18MagLifeBwnModePathR10MagLifeBwn(MagLifeBwnModePath *arg0,
             int mot = table[type] + unk0C;
             arg0->m_unk04 = mot;
             arg1->changeMotionState(mot, -1);
-            func_00124D7C(arg1);
+            bwnUpdateLimp(arg1);
             arg0->m_unk08 = 0;
             arg0->m_unk0C = 2;
         } else if (res < 0) {
@@ -50,13 +50,13 @@ extern "C" int live__18MagLifeBwnModePathR10MagLifeBwn(MagLifeBwnModePath *arg0,
             arg0->m_unk0C = 1;
         }
     } else if (mode == 1) {
-        int st = func_00123BB8(arg1);
+        int st = bwnMoveByMotion(arg1);
         if (arg1->isMotionEnded() != 0 || st <= 0) {
-            func_00125014(arg1);
+            bwnAimAtPath(arg1);
             arg0->m_unk0C = 0;
         }
     } else if (mode == 2) {
-        func_00124150(arg1);
+        bwnFollowPath(arg1);
         int sct75 = arg1->checkStepAhead(0, 75.0f);
         arg1->m_sctFlag = sct75;
         int sct37 = arg1->checkStepAhead(0, 37.5f);
@@ -96,7 +96,7 @@ extern "C" int term__18MagLifeBwnModePathR10MagLifeBwni(MagLifeBwnModePath *arg0
         return 1;
     }
     if (arg0->m_unk08 == 0x1000) {
-        func_00124150(arg1);
+        bwnFollowPath(arg1);
         int sct = arg1->checkStepAhead(0, 75.0f);
         arg1->m_sctFlag = sct;
         if (sct == 0) {
@@ -104,14 +104,14 @@ extern "C" int term__18MagLifeBwnModePathR10MagLifeBwni(MagLifeBwnModePath *arg0
         }
         return 1;
     }
-    func_00123BB8(arg1);
+    bwnMoveByMotion(arg1);
     return arg1->isMotionEnded() != 0;
 }
 
 extern "C" void init__18MagLifeBwnModeTurnR10MagLifeBwn(MagLifeBwnModeTurn *arg0, MagLifeBwn *arg1)
 {
     arg1->changeMotionState(arg1->m_unk0C + 0x2B, -1);
-    func_00124D7C(arg1);
+    bwnUpdateLimp(arg1);
 }
 
 extern "C" void init__17MagLifeBwnModeOneR10MagLifeBwn(MagLifeBwnModeOne *arg0, MagLifeBwn *arg1)
@@ -119,7 +119,7 @@ extern "C" void init__17MagLifeBwnModeOneR10MagLifeBwn(MagLifeBwnModeOne *arg0, 
     arg1->m_unkCC0 = 0;
     arg1->changeMotionState(0, -1);
     arg1->changeMotionState(arg1->m_data, -1);
-    func_00124E18(arg1);
+    bwnStopLimp(arg1);
 }
 
 extern "C" int live__17MagLifeBwnModeOneR10MagLifeBwn(MagLifeBwnModeOne *arg0, MagLifeBwn *arg1)
@@ -128,7 +128,7 @@ extern "C" int live__17MagLifeBwnModeOneR10MagLifeBwn(MagLifeBwnModeOne *arg0, M
         return live__14MagLifeBwnModeR10MagLifeBwn(arg0, arg1);
     }
     if (arg1->m_unkCC0 == 0) {
-        func_00123BB8(arg1);
+        bwnMoveByMotion(arg1);
         if (arg1->isMotionEnded() != 0) {
             arg1->m_unkCC0 = 1;
         }
@@ -140,7 +140,7 @@ extern "C" void init__18MagLifeBwnModeWallR10MagLifeBwn(MagLifeBwnModeWall *arg0
 {
     int table[4] = { 0x1D, 0x1F, 0x21, 0x23 };
     arg1->changeMotionState(table[arg1->m_data % 4], -1);
-    func_00124E18(arg1);
+    bwnStopLimp(arg1);
 }
 
 extern "C" void init__20MagLifeBwnModeRotateR10MagLifeBwn(MagLifeBwnModeRotate *arg0, MagLifeBwn *arg1)
@@ -191,7 +191,7 @@ extern "C" void func_001264F8(MagLifeBwnModeRotate *arg0, MagLifeBwn *arg1)
     }
 block_16:
     arg1->changeMotionState(var_a1, -1);
-    func_00124D7C(arg1);
+    bwnUpdateLimp(arg1);
 }
 
 extern "C" int live__20MagLifeBwnModeRotateR10MagLifeBwn(MagLifeBwnModeRotate *arg0, MagLifeBwn *arg1)
@@ -199,7 +199,7 @@ extern "C" int live__20MagLifeBwnModeRotateR10MagLifeBwn(MagLifeBwnModeRotate *a
     if (arg1->m_unkCC0 != 0) {
         return 0;
     }
-    if (func_00123BB8(arg1) == -1) {
+    if (bwnMoveByMotion(arg1) == -1) {
         arg1->changeMotionState(2, -1);
         return 0;
     }

@@ -34,11 +34,11 @@ float vecDist(const float *, const float *);
 float vecDistYaw(const float *, float *, const float *);
 #include "utl/utlenemy.h"
 void vecTurnY(float *, float);
-extern "C" int func_0012349C(MagLifeBwn *, MagBwnVec4 *);
+extern "C" int bwnMakePath(MagLifeBwn *, MagBwnVec4 *);
 extern "C" void func_00104150(int);
 extern "C" void bwnCtrlInitMode(MagLifeBwnCtrl *);
-extern "C" void func_00125980(MagLifeBwn *);
-extern "C" void func_001258A4(MagLifeBwn *);
+extern "C" void bwnRelease(MagLifeBwn *);
+extern "C" void bwnHold(MagLifeBwn *);
 extern "C" int bwnCtrlCountEnemies(int, MagLifeBwnCtrl *, float);
 struct MagLifeBwnCtrlModeV {
     virtual void init(MagLifeBwnCtrl *);
@@ -317,7 +317,7 @@ extern "C" void live__24MagLifeBwnCtrlModeFollowR14MagLifeBwnCtrl(MagLifeBwnCtrl
                             arg1->m_pc->getPosOfActor(&pos2);
                         }
                         *(DogVector *)&arg1->m_targetPos = pos2;
-                        if (func_0012349C(arg1->m_bwn, (MagBwnVec4 *)&pos2) >= 0) {
+                        if (bwnMakePath(arg1->m_bwn, (MagBwnVec4 *)&pos2) >= 0) {
                             arg1->m_bwn->message(6, 0, 0);
                             arg0->m_unk04 = 5;
                             break;
@@ -369,7 +369,7 @@ extern "C" void live__24MagLifeBwnCtrlModeFollowR14MagLifeBwnCtrl(MagLifeBwnCtrl
         case 4:
             if (sub == 0) {
                 *(DogVector *)&arg1->m_targetPos = pos2;
-                if (func_0012349C(arg1->m_bwn, (MagBwnVec4 *)&pos2) >= 0) {
+                if (bwnMakePath(arg1->m_bwn, (MagBwnVec4 *)&pos2) >= 0) {
                     MagLifeBwn *bwn = arg1->m_bwn;
                     bwn->m_frame = -1;
                     bwn->m_no = -1;
@@ -591,7 +591,7 @@ extern "C" void init__22MagLifeBwnCtrlModeFindR14MagLifeBwnCtrl(MagLifeBwnCtrlMo
             arg1->m_unk64 = utlFindGetOID(obj);
             arg1->m_unk68 = utlFindGetUID(obj);
             utlFindGetPos(obj, &arg1->m_targetPos.x);
-            int res = func_0012349C(arg1->m_bwn, &arg1->m_targetPos);
+            int res = bwnMakePath(arg1->m_bwn, &arg1->m_targetPos);
             if (res >= 0) {
                 arg1->m_bwn->playSoundAtActor(0xB);
                 arg1->m_bwn->message(6, 3, 0);
@@ -640,7 +640,7 @@ extern "C" void init__22MagLifeBwnCtrlModeFindR14MagLifeBwnCtrl(MagLifeBwnCtrlMo
     } else {
         int &work2 = arg1->m_unk0C;
         int &work = arg1->m_data;
-        int res = func_0012349C(arg1->m_bwn, &arg1->m_targetPos);
+        int res = bwnMakePath(arg1->m_bwn, &arg1->m_targetPos);
         if (res >= 0) {
             arg1->m_bwn->playSoundAtActor(0xB);
             arg1->m_bwn->message(6, 3, 0);
@@ -680,7 +680,7 @@ INCLUDE_RODATA("asm/nonmatchings/mag/maglifebwnctrl", D_002EC028);
 extern const int D_002EC028[];
 extern "C" int bwnFindIsAtDoor(MagLifeBwnCtrlModeFind *, DogVector *);
 extern "C" int bwnFindGoToDoor(MagLifeBwnCtrlModeFind *, MagLifeBwnCtrl *, MagBwnVec4 *, int);
-extern "C" void func_0012498C(MagLifeBwn *);
+extern "C" void bwnStopNeckMotion(MagLifeBwn *);
 
 // err (m_unk0C): what went wrong, and the motion D_002EC028 has for it.
 enum {
@@ -801,7 +801,7 @@ extern "C" void live__22MagLifeBwnCtrlModeFindR14MagLifeBwnCtrl(MagLifeBwnCtrlMo
         bwn->m_no = -1;
         if (arg1->m_unk0C == 0) {
             arg1->m_bwn->setSitMode(0);
-            func_0012498C(arg1->m_bwn);
+            bwnStopNeckMotion(arg1->m_bwn);
             arg1->m_bwn->message(1, 0x1F, 0);
             work = 0xE;
         } else if (arg1->m_unk0C < 0) {
@@ -923,7 +923,7 @@ extern "C" int bwnFindGoToDoor(MagLifeBwnCtrlModeFind *arg0, MagLifeBwnCtrl *arg
     arg2->y += pos->y;
     arg2->z += pos->z;
     arg2->w = 1.0f;
-    return func_0012349C(arg1->m_bwn, arg2);
+    return bwnMakePath(arg1->m_bwn, arg2);
 }
 
 extern "C" void init__25MagLifeBwnCtrlModeFindEndR14MagLifeBwnCtrl(MagLifeBwnCtrlMode *arg0, MagLifeBwnCtrl *arg1)
@@ -985,7 +985,7 @@ extern "C" void live__25MagLifeBwnCtrlModeFindEndR14MagLifeBwnCtrl(MagLifeBwnCtr
 extern "C" void init__22MagLifeBwnCtrlModeMoveR14MagLifeBwnCtrl(MagLifeBwnCtrlMode *arg0, MagLifeBwnCtrl *arg1)
 {
     arg1->m_unk80 = 0;
-    if (func_0012349C(arg1->m_bwn, &arg1->m_targetPos) >= 0) {
+    if (bwnMakePath(arg1->m_bwn, &arg1->m_targetPos) >= 0) {
         arg1->m_bwn->message(6, 0, 0);
         arg1->m_data = 0;
         arg1->m_unk0C = 0;
@@ -1350,7 +1350,7 @@ extern "C" void live__22MagLifeBwnCtrlModeBarkR14MagLifeBwnCtrl(MagLifeBwnCtrlMo
         mulVec(pos, arg0->m_unk20);
         addVec(pos, target);
         *(u_long128 *)&arg0->m_movePos = *(u_long128 *)&pos;
-        if (func_0012349C(arg1->m_bwn, (MagBwnVec4 *)&pos) < 0) {
+        if (bwnMakePath(arg1->m_bwn, (MagBwnVec4 *)&pos) < 0) {
             work = MODE_START;
         } else {
             arg1->m_bwn->message(6, 4, 0);
@@ -1360,7 +1360,7 @@ extern "C" void live__22MagLifeBwnCtrlModeBarkR14MagLifeBwnCtrl(MagLifeBwnCtrlMo
     }
     case MODE_MOVE4ENEMY:
         arg1->m_targetPos.y = pos.m_y;
-        if (func_0012349C(arg1->m_bwn, &arg1->m_targetPos) < 0) {
+        if (bwnMakePath(arg1->m_bwn, &arg1->m_targetPos) < 0) {
             work = MODE_START;
         } else {
             arg1->m_bwn->message(6, 4, 0);
@@ -2159,11 +2159,11 @@ extern "C" void bwnCtrlSetLevel(MagLifeBwnCtrl *arg0, int theLevel)
     }
     arg0->m_unk6C = theLevel;
     if (theLevel == 0) {
-        func_00125980(arg0->m_bwn);
+        bwnRelease(arg0->m_bwn);
         bwnCtrlSetMode(arg0, 0, 0, 1);
     } else if (theLevel == 2) {
         if (arg0->m_bwn != 0) {
-            func_001258A4(arg0->m_bwn);
+            bwnHold(arg0->m_bwn);
         }
     }
 }

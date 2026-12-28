@@ -86,9 +86,9 @@ extern "C" void __10MagLifeBwn(MagLifeBwn *arg0)
 
 extern "C" int live__14MagLifeBwnModeR10MagLifeBwn(MagLifeBwnMode *arg0, MagLifeBwn *arg1)
 {
-    func_00123BB8(arg1);
+    bwnMoveByMotion(arg1);
     if (arg1->isMotionEnded() != 0) {
-        func_001233F4(arg1, 0, 0, 0);
+        bwnSetMode(arg1, 0, 0, 0);
     }
     return 0;
 }
@@ -113,17 +113,17 @@ extern "C" void init__18MagLifeBwnModeWaitR10MagLifeBwn(MagLifeBwnModeWait *arg0
     arg1->changeMotionState(var_a1, -1);
     arg0->m_unk04 = 0;
     arg0->m_unk08 = 0;
-    func_00124D7C(arg1);
+    bwnUpdateLimp(arg1);
 }
 
 extern "C" void init__17MagLifeBwnModeSitR10MagLifeBwn(MagLifeBwnModeSit *arg0, MagLifeBwn *arg1)
 {
     if ((unsigned int) (arg1->m_sctFlag - 2) < 2U) {
-        func_001233F4(arg1, 2, 0, 0);
+        bwnSetMode(arg1, 2, 0, 0);
         return;
     }
     arg1->setSitMode(0);
-    func_00124E18(arg1);
+    bwnStopLimp(arg1);
     arg1->changeMotionState((arg1->m_last0 == 4) ? 0xF : 7, -1);
 }
 
@@ -141,7 +141,7 @@ extern "C" int term__17MagLifeBwnModeSitR10MagLifeBwni(MagLifeBwnModeSit *arg0, 
         }
         return 1;
     }
-    func_00123BB8(arg1);
+    bwnMoveByMotion(arg1);
     var_v0 = arg1->isMotionEnded() != 0;
     return var_v0;
 }
@@ -149,11 +149,11 @@ extern "C" int term__17MagLifeBwnModeSitR10MagLifeBwni(MagLifeBwnModeSit *arg0, 
 extern "C" void init__18MagLifeBwnModeFuseR10MagLifeBwn(MagLifeBwnModeFuse *arg0, MagLifeBwn *arg1)
 {
     if ((unsigned int) (arg1->m_sctFlag - 2) < 2U) {
-        func_001233F4(arg1, 2, 0, 0);
+        bwnSetMode(arg1, 2, 0, 0);
         return;
     }
     arg1->setSitMode(0);
-    func_00124E18(arg1);
+    bwnStopLimp(arg1);
     arg1->changeMotionState((arg1->m_last0 == 3) ? 0x10 : 0xC, -1);
 }
 
@@ -171,7 +171,7 @@ extern "C" int term__18MagLifeBwnModeFuseR10MagLifeBwni(MagLifeBwnModeFuse *arg0
         }
         return 1;
     }
-    func_00123BB8(arg1);
+    bwnMoveByMotion(arg1);
     var_v0 = arg1->isMotionEnded() != 0;
     return var_v0;
 }
@@ -186,7 +186,7 @@ extern "C" void init__18MagLifeBwnModeMoveR10MagLifeBwn(MagLifeBwnModeMove *arg0
     int motion = table[idx] + arg1->m_unk0C;
     arg0->m_motion = motion;
     arg1->changeMotionState(motion, -1);
-    func_00124D7C(arg1);
+    bwnUpdateLimp(arg1);
     arg0->m_state = 0;
 }
 
@@ -214,6 +214,6 @@ extern "C" int live__18MagLifeBwnModeMoveR10MagLifeBwn(MagLifeBwnModeMove *arg0,
             }
         }
     }
-    func_00123BB8(arg1);
+    bwnMoveByMotion(arg1);
     return 1;
 }

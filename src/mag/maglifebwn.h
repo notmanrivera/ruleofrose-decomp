@@ -212,11 +212,11 @@ typedef char MagLifeBwn_size_check[sizeof(MagLifeBwn) == 0xD3C ? 1 : -1];
 typedef char MagLifeBwnCtrl_size_check[sizeof(MagLifeBwnCtrl) == 0x12C ? 1 : -1];
 
 // MagLifeBwn's helpers in mag/maglifebwn.cpp, used by its modes.
-extern "C" int func_001233F4(MagLifeBwn *self, int theMode, int theA, int theB);
-extern "C" int func_00123BB8(MagLifeBwn *self);
-extern "C" void func_00124D7C(MagLifeBwn *self);
-extern "C" void func_00124E18(MagLifeBwn *self);
-extern "C" int func_00125104(MagLifeBwn *self);
+extern "C" int bwnSetMode(MagLifeBwn *self, int theMode, int theA, int theB);
+extern "C" int bwnMoveByMotion(MagLifeBwn *self);
+extern "C" void bwnUpdateLimp(MagLifeBwn *self);
+extern "C" void bwnStopLimp(MagLifeBwn *self);
+extern "C" int bwnTurnToAim(MagLifeBwn *self);
 // MagLifeBwnCtrl's helpers in mag/maglifebwnctrl.cpp that the PC's modes use.
 extern "C" void bwnCtrlHug(MagLifeBwnCtrl *self, int theStep);
 extern "C" int bwnCtrlCanHug(MagLifeBwnCtrl *self, int theStep);

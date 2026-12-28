@@ -12,7 +12,7 @@ struct SctCell;
 void vecTurnY(float *theVec, float theAngle);
 extern "C" float sceneCollideSphere(MagScene *, DogModelHit *, const float *, float);
 extern const char D_002EBB70[];
-extern "C" void func_001249B4(MagLifeBwn *);
+extern "C" void bwnUpdateNeck(MagLifeBwn *);
 extern "C" void bwnReturnToFloor(MagLifeBwn *);
 extern int D_002EBB40[];
 struct MagLifeBwnModeV {
@@ -25,19 +25,19 @@ extern "C" void bwnBlendSubMotion(MagLifeBwn *, int, float);
 extern "C" int utlGetDogMaxHp();
 extern "C" int utlGetDogHp();
 extern "C" void utlSetDogHp(int);
-extern "C" int func_001252C4(MagLifeBwn *);
+extern "C" int bwnGetHurtLevel(MagLifeBwn *);
 extern const char D_002EB208[];
 extern "C" float utlGetPlayerRadius();
 extern "C" int utlFindHitAt(DogVector *thePos, unsigned int *theOut, float theA);
 extern const char D_002EB870[];
 extern "C" int utlGetDogHp();
 extern "C" int utlGetDogMaxHp();
-extern "C" int func_00125704(MagLifeBwn *self, int theA);
+extern "C" int bwnGoNextMode(MagLifeBwn *self, int theA);
 extern "C" void func_00125A90(MagLifeBwn *self);
 extern "C" void stepMotionState(MagLifeBwn *self);
-extern "C" void func_0012498C(MagLifeBwn *self);
+extern "C" void bwnStopNeckMotion(MagLifeBwn *self);
 extern "C" void func_00215BB4(float *);
-extern "C" int func_00124008(MagLifeBwn *, int, float);
+extern "C" int bwnPathAdvance(MagLifeBwn *, int, float);
 struct MagBwnMotions { const char *m[9]; };
 extern const MagBwnMotions D_002EBA18;
 extern const char *D_00297408[];
@@ -341,7 +341,7 @@ INCLUDE_RODATA("asm/nonmatchings/mag/maglifebwn", D_002EB860);
 
 INCLUDE_RODATA("asm/nonmatchings/mag/maglifebwn", D_002EB870);
 
-extern "C" int func_001233F4(MagLifeBwn *arg0, int theMode, int arg2, int arg3)
+extern "C" int bwnSetMode(MagLifeBwn *arg0, int theMode, int arg2, int arg3)
 {
     int var_v0;
 
@@ -350,7 +350,7 @@ extern "C" int func_001233F4(MagLifeBwn *arg0, int theMode, int arg2, int arg3)
     }
     if ((arg0->m_no != theMode) || (var_v0 = 0, (theMode == 0))) {
         arg0->vfunc16(theMode, arg2, arg3);
-        func_00125704(arg0, 0);
+        bwnGoNextMode(arg0, 0);
         var_v0 = 1;
     }
     return var_v0;
@@ -370,7 +370,7 @@ static inline int sctSearchPath(SctMap *map, SctPathReq *req)
 {
     return sctLayerSearchPath(&map->m_layers[req->m_index], req);
 }
-extern "C" int func_0012349C(MagLifeBwn *self, MagBwnVec4 *arg1)
+extern "C" int bwnMakePath(MagLifeBwn *self, MagBwnVec4 *arg1)
 {
     func_00215BB4(&arg1->x);
     if (self->m_no == 6) {
@@ -459,11 +459,11 @@ extern "C" int func_0012349C(MagLifeBwn *self, MagBwnVec4 *arg1)
 
     self->m_unkCC0 = 0;
     self->m_num_search_line = self->m_search_path.m_num;
-    self->m_unkCA8 = func_00124008(self, 0, 150.0f);
+    self->m_unkCA8 = bwnPathAdvance(self, 0, 150.0f);
     return self->m_unkCA4 == 0;
 }
 
-extern "C" int func_0012391C(MagLifeBwn *arg0, DogVector *arg1, const DogVector *arg2, float theSize)
+extern "C" int bwnCheckWall(MagLifeBwn *arg0, DogVector *arg1, const DogVector *arg2, float theSize)
 {
     ((arg0->m_actor) ? (void)0 : ror_assert(D_002EB870, 0x1F6, "m_actor"));
     int node = arg0->m_actor->getNodeIndexByName("b_ch1");
@@ -493,13 +493,13 @@ extern "C" int func_0012391C(MagLifeBwn *arg0, DogVector *arg1, const DogVector 
     return 0;
 }
 
-extern "C" unsigned int func_00123F78(MagLifeBwn *, const DogVector *);
-extern "C" int func_00123BB8(MagLifeBwn *arg0)
+extern "C" unsigned int bwnFindHitAt(MagLifeBwn *, const DogVector *);
+extern "C" int bwnMoveByMotion(MagLifeBwn *arg0)
 {
     int st = arg0->getMotionState();
     if (st != 0x43 && st != 0x69 && st != 0x6B) {
         DogVector dir;
-        if (func_0012391C(arg0, &dir, 0, 10.0f) == 0) {
+        if (bwnCheckWall(arg0, &dir, 0, 10.0f) == 0) {
             DogVector pos;
             DogVector *pPos = &pos;
             SctCell *cells[4];
@@ -515,7 +515,7 @@ extern "C" int func_00123BB8(MagLifeBwn *arg0)
                 n--;
             } while (n != -1);
             sctMapFindCells(arg0->m_scene->getSctMap(), (float *)pPos, cells, arg0->m_sctPos[0] != 0, 100.0f, 0.0f);
-            if (cells[0] != 0 && func_00123F78(arg0, &dir) == 0) {
+            if (cells[0] != 0 && bwnFindHitAt(arg0, &dir) == 0) {
                 DogActor *actor2 = arg0->m_actor;
                 DogVector *actorPos = &actor2->m_pos;
                 actorPos->m_x += dir.m_x;
@@ -562,7 +562,7 @@ extern "C" int func_00123BB8(MagLifeBwn *arg0)
     sctMapFindCells(arg0->m_scene->getSctMap(), (float *)pPos, cells, arg0->m_sctPos[0] != 0, 100.0f, 0.0f);
 
     if (cells[0] != 0) {
-        if (func_00123F78(arg0, &dir) != 0) {
+        if (bwnFindHitAt(arg0, &dir) != 0) {
             arg0->m_unkCC4 = -2;
             return -2;
         }
@@ -585,7 +585,7 @@ extern "C" int func_00123BB8(MagLifeBwn *arg0)
     return arg0->m_unkCC4;
 }
 
-extern "C" unsigned int func_00123F78(MagLifeBwn *arg0, const DogVector *arg1)
+extern "C" unsigned int bwnFindHitAt(MagLifeBwn *arg0, const DogVector *arg1)
 {
     DogVector pos;
     unsigned int oid;
@@ -600,7 +600,7 @@ extern "C" unsigned int func_00123F78(MagLifeBwn *arg0, const DogVector *arg1)
     return ret;
 }
 
-extern "C" int func_00124008(MagLifeBwn *arg0, int thePosIndex, float theDist)
+extern "C" int bwnPathAdvance(MagLifeBwn *arg0, int thePosIndex, float theDist)
 {
     int posidx = thePosIndex;
     float dist = theDist;
@@ -658,7 +658,7 @@ float vecLength(float *v);
 float vecDot(float *a, float *b);
 void vecNormalize(float *v);
 void vecCross(float *theOut, float *a, float *b);
-extern "C" void func_00124150(MagLifeBwn *arg0)
+extern "C" void bwnFollowPath(MagLifeBwn *arg0)
 {
     if (arg0->m_unkCC0 != 0) {
         return;
@@ -677,7 +677,7 @@ extern "C" void func_00124150(MagLifeBwn *arg0)
     }
     move.m_w = 1.0f;
     float dist = vecLength(&move.m_x);
-    unsigned int next = func_00124008(arg0, arg0->m_unkCA8, dist);
+    unsigned int next = bwnPathAdvance(arg0, arg0->m_unkCA8, dist);
 
     int dirIdx = (next >> 16) & 0xFFFF;
     register int dirFrac PS2_REG("$5") = next & 0xFFFF;
@@ -699,14 +699,14 @@ extern "C" void func_00124150(MagLifeBwn *arg0)
         arg0->m_unkCC0 = 1;
     }
     float yaw = vecYaw(&dir.m_x);
-    if (func_00123F78(arg0, &dir) != 0) {
+    if (bwnFindHitAt(arg0, &dir) != 0) {
         arg0->m_unkCC4 = 0;
         return;
     }
     int st = arg0->getMotionState();
     if (st != 0x43 && st != 0x69 && st != 0x6B) {
         DogVector hit;
-        if (func_0012391C(arg0, &hit, &dir, 10.0f) == 0) {
+        if (bwnCheckWall(arg0, &hit, &dir, 10.0f) == 0) {
             arg0->m_unkCC4 = 0;
             return;
         }
@@ -719,9 +719,9 @@ extern "C" void func_00124150(MagLifeBwn *arg0)
     int cur = arg0->m_unkCA8;
     float width = arg0->m_unk890[cur >> 16];
     if (len > width * 1.5f) {
-        arg0->m_unkCA8 = func_00124008(arg0, cur, dist * 0.5f);
+        arg0->m_unkCA8 = bwnPathAdvance(arg0, cur, dist * 0.5f);
     } else if (len < width) {
-        arg0->m_unkCA8 = func_00124008(arg0, cur, dist * 2.0f);
+        arg0->m_unkCA8 = bwnPathAdvance(arg0, cur, dist * 2.0f);
     } else {
         arg0->m_unkCA8 = next;
     }
@@ -797,7 +797,7 @@ extern "C" int message__10MagLifeBwniiPv(MagLifeBwn *arg0, int arg1, int arg2, v
                     return -2;
                 }
             }
-            if (func_001233F4(arg0, arg1, arg2, (int)arg3) == 0) {
+            if (bwnSetMode(arg0, arg1, arg2, (int)arg3) == 0) {
                 return -1;
             }
         }
@@ -867,13 +867,13 @@ extern "C" void bwnBlendSubMotion(MagLifeBwn *arg0, int theMotion, float theRati
     }
 }
 
-extern "C" void func_0012498C(MagLifeBwn *self)
+extern "C" void bwnStopNeckMotion(MagLifeBwn *self)
 {
     self->m_actor->playSubMotionByID(0, -1, 0);
 }
 
 
-extern "C" void func_001249B4(MagLifeBwn *arg0)
+extern "C" void bwnUpdateNeck(MagLifeBwn *arg0)
 {
     float weight = 0.0f;
     int sitMode = arg0->m_sitMode;
@@ -944,7 +944,7 @@ extern "C" void func_001249B4(MagLifeBwn *arg0)
         } else {
             float r = arg0->m_actor->getSubMotionRatio(0);
             if (r == 0.0f) {
-                func_0012498C(arg0);
+                bwnStopNeckMotion(arg0);
             } else {
                 r -= 0.1f;
                 if (r < 0.0f) {
@@ -961,7 +961,7 @@ extern "C" void func_001249B4(MagLifeBwn *arg0)
     }
 }
 
-extern "C" void func_00124D7C(MagLifeBwn *arg0)
+extern "C" void bwnUpdateLimp(MagLifeBwn *arg0)
 {
     int mode = arg0->m_unkCB8;
     const char *nodes[] = {
@@ -981,7 +981,7 @@ extern "C" void func_00124D7C(MagLifeBwn *arg0)
     }
 }
 
-extern "C" void func_00124E18(MagLifeBwn *self)
+extern "C" void bwnStopLimp(MagLifeBwn *self)
 {
     self->m_actor->playSubMotionByID(1, -1, 0);
 }
@@ -993,18 +993,18 @@ extern "C" void live__10MagLifeBwn(MagLifeBwn *arg0)
         return;
     }
     if (arg0->m_unkCE4 != 0) {
-        func_001249B4(arg0);
+        bwnUpdateNeck(arg0);
         return;
     }
     arg0->m_unkCBC = arg0->m_unkCB8;
     arg0->m_frame++;
-    arg0->m_unkCB8 = func_001252C4(arg0);
+    arg0->m_unkCB8 = bwnGetHurtLevel(arg0);
     arg0->playFootstep(D_002EBB40);
-    func_001249B4(arg0);
+    bwnUpdateNeck(arg0);
     if (arg0->m_unkCEC == 0) {
-        func_001233F4(arg0, 2, 0, 0);
+        bwnSetMode(arg0, 2, 0, 0);
     }
-    if (func_00125704(arg0, 1) == 0) {
+    if (bwnGoNextMode(arg0, 1) == 0) {
         if (arg0->m_unkCEC != 0) {
             ((MagLifeBwnModeV *)arg0->m_unkCEC)->vfunc02(arg0);
         }
@@ -1035,10 +1035,10 @@ extern "C" void reset4MapJump__10MagLifeBwn(MagLifeBwn *arg0)
         }
         utlSetDogHp(hp + 1);
     }
-    arg0->m_unkCB8 = func_001252C4(arg0);
+    arg0->m_unkCB8 = bwnGetHurtLevel(arg0);
 }
 
-extern "C" void func_00125014(MagLifeBwn *arg0)
+extern "C" void bwnAimAtPath(MagLifeBwn *arg0)
 {
     DogVector pos;
     unsigned int val = arg0->m_unkCA8;
@@ -1057,9 +1057,9 @@ extern "C" void func_00125014(MagLifeBwn *arg0)
     arg0->m_unkCB0 = 0;
 }
 
-extern "C" int func_00125104(MagLifeBwn *arg0)
+extern "C" int bwnTurnToAim(MagLifeBwn *arg0)
 {
-    if (func_00123BB8(arg0) == -1) {
+    if (bwnMoveByMotion(arg0) == -1) {
         arg0->changeMotionState(2, -1);
         return -1;
     }
@@ -1099,7 +1099,7 @@ extern "C" int func_00125104(MagLifeBwn *arg0)
     return 0;
 }
 
-extern "C" int func_001252C4(MagLifeBwn *)
+extern "C" int bwnGetHurtLevel(MagLifeBwn *)
 {
     float temp_f1;
     int temp_s0;
@@ -1219,7 +1219,7 @@ extern "C" void setActor__10MagLifeBwnP8DogActorii(MagLifeBwn *self, DogActor *t
     self->m_unk50 = theA;
     self->m_actor = theActor;
     if (!theActor) {
-        func_0012498C(self);
+        bwnStopNeckMotion(self);
     }
 }
 
@@ -1248,7 +1248,7 @@ INCLUDE_RODATA("asm/nonmatchings/mag/maglifebwn", D_002EBBB8);
 
 INCLUDE_RODATA("asm/nonmatchings/mag/maglifebwn", D_002EBBC0);
 
-extern "C" int func_00125704(MagLifeBwn *self, int theA)
+extern "C" int bwnGoNextMode(MagLifeBwn *self, int theA)
 {
     int *next = self->m_nextMode;
     int mode = next[0];
@@ -1318,7 +1318,7 @@ extern "C" int func_00125704(MagLifeBwn *self, int theA)
     return 1;
 }
 
-extern "C" void func_001258A4(MagLifeBwn *arg0)
+extern "C" void bwnHold(MagLifeBwn *arg0)
 {
     arg0->m_unkCE4 = 1;
     if (arg0->m_actor != 0) {
@@ -1336,7 +1336,7 @@ extern "C" void func_001258A4(MagLifeBwn *arg0)
     arg0->setSitMode(0);
 }
 
-extern "C" void func_00125980(MagLifeBwn *self)
+extern "C" void bwnRelease(MagLifeBwn *self)
 {
     self->m_unkCE4 = 0;
     DogActor *actor = self->m_actor;
