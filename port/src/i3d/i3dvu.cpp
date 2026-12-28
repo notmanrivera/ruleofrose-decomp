@@ -1395,3 +1395,121 @@ unsigned long long *func_00229B70(unsigned long long *thePacket, const I3rItemEn
                             (unsigned int)theUsed, 0, 0, 0, 0};
     return (unsigned long long *)maps29B70.run(args);
 }
+
+extern unsigned long long *func_0022A448(unsigned long long *thePacket, const I3rRenderItemInfo *theInfo);
+extern unsigned long long *func_0022A638(unsigned long long *thePacket, const I3rRenderItemInfo *theInfo);
+extern unsigned long long *func_0021B490(unsigned long long *thePacket, unsigned short theCount, unsigned int theTag,
+                                         unsigned int theAddress, unsigned int theVif0, unsigned int theVif1);
+
+// What an entry sets of the material: its description as this function reads it.
+struct MaterialInfo {
+    I3dVector ambient;
+    unsigned char pad10[0x20];
+    unsigned char shading;
+    unsigned char pad31;
+    unsigned char lighting;     // 0: none, 2: with a light of its own
+    unsigned char pad33[3];
+    unsigned char ambientLight;
+};
+
+// A GS register of the entry's own: the bits of the mask come from the stage.
+struct RegisterSetting {
+    unsigned int index, pad04;
+    unsigned int value[2];
+    unsigned int mask[2];
+};
+
+struct RegisterList {
+    const RegisterSetting *settings;
+    unsigned char count;
+};
+
+static unsigned long long twoWords(const unsigned int words[2])
+{
+    return words[0] | (unsigned long long)words[1] << 32;
+}
+
+static unsigned int materialPacket(const unsigned int *args)
+{
+    unsigned long long *start = (unsigned long long *)args[0];
+    const I3dRenderStage &stage = *(const I3dRenderStage *)args[1];
+    const I3rItemEntry &entry = *(const I3rItemEntry *)args[2];
+    bool fog = args[3] != 0, textured = args[5] != 0, again = (args[6] & 0xFF) != 0;
+    const I3dLightState *light = (const I3dLightState *)args[4];
+    const I3rRenderItemInfo *info = (const I3rRenderItemInfo *)entry.m_unk0;
+    const MaterialInfo &material = *(const MaterialInfo *)info;
+    static const I3dVector half = {128.0f, 128.0f, 128.0f, 128.0f}, full = {255.0f, 255.0f, 255.0f, 128.0f};
+    static const I3dVector white = {1.0f, 1.0f, 1.0f, 1.0f}, black = {0.0f, 0.0f, 0.0f, 1.0f};
+    unsigned long long *registers = start + 6;
+    unsigned long long *packet;
+
+    ((unsigned int *)start)[4] = 0x11;
+    packet = func_0022A638(func_0022A448(registers, info), info);
+
+    const I3rItemData &extra = entry.m_itemData[2];
+    if (extra.m_unk0 != 0) {
+        const I3rItemData *lists = ((const I3rItem *)&extra)->m_data;
+        if (lists->m_unk0 != 0) {
+            const RegisterList &list = *(const RegisterList *)lists->m_unk0;
+            for (unsigned int i = 0; i < list.count; ++i) {
+                const RegisterSetting &setting = list.settings[i];
+                const I3dRenderStageEntry &fixed = stage.m_unk838[setting.index];
+                unsigned long long mask = twoWords(setting.mask) | fixed.m_unk8;
+                packet[0] = (fixed.m_unk0 & mask) | (twoWords(setting.value) & ~mask);
+                packet[1] = setting.index;
+                packet += 2;
+            }
+        }
+    }
+
+    int count = (packet - registers) / 2;
+    ((unsigned int *)start)[5] = count + 1;
+    start[4] = (long long)(count | 0x8000) | 1ull << 60;
+    start[5] = 0xE;
+
+    unsigned int *words = (unsigned int *)packet;
+    words[0] = 0x190;
+    words[1] = material.lighting != 2 ? 0x3F7 : 0x3F8;
+    words[2] = 0x3F4;
+    unsigned long long primitive = (unsigned long long)args[5] << 4 | (material.shading == 3 ? 5 : 0xD) |
+                                   (fog ? 0x60 : 0x40);
+    packet[2] = primitive << 47 | 0x4000400000008000ull;
+    packet[3] = 0x512A;
+    memcpy(packet + 4, textured ? half : full, sizeof(I3dVector));
+    if (material.lighting == 0)
+        memcpy(packet + 6, white, sizeof(I3dVector));
+    else if (material.ambientLight != 0)
+        memcpy(packet + 6, &light->m_unk00, sizeof(I3dVector));
+    else
+        memcpy(packet + 6, black, sizeof(I3dVector));
+    packet += 8;
+    if (material.lighting == 2) {
+        memcpy(packet, material.ambient, sizeof(I3dVector));
+        packet += 2;
+    }
+    if (again) {
+        *(unsigned int *)packet = 0x15E;
+        packet += 2;
+    }
+
+    int size = (packet - start) / 2;
+    words = (unsigned int *)packet;
+    words[0] = (size - 1) | 0x60028000;
+    words[1] = 0xA;
+    words[2] = 0;
+    words[3] = 0x14000001;
+    func_0021B490(start, size, 0x10, 0, 0x01000101, (size - 1) << 16 | 0x6C008000);
+    return (unsigned int)(packet + 2);
+}
+
+static const I3dWideKernel material29380(0x00229380, materialPacket, 0, 0, -1, I3dWideKernel::AnyMemory);
+
+unsigned long long *func_00229380(unsigned long long *thePacket, I3dRenderStage *theStage,
+                                  const I3rItemEntry *theEntry, const I3dFogState *theFog,
+                                  const I3dLightState *theLight, int theTexture, int theSecond)
+{
+    unsigned int args[8] = {(unsigned int)thePacket, (unsigned int)theStage, (unsigned int)theEntry,
+                            (unsigned int)theFog, (unsigned int)theLight, (unsigned int)theTexture,
+                            (unsigned int)theSecond, 0};
+    return (unsigned long long *)material29380.run(args);
+}
