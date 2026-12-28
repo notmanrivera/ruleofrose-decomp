@@ -7538,11 +7538,6 @@ I3dPacketList *func_00224050(I3dPacketList *theList, int theMode)
     return (I3dPacketList *)first;
 }
 
-I3dPacketList *func_002242E0(I3dPacketList *theList)
-{
-    return theList;
-}
-
 // The first entry of D_003031F0: the packets stay in the order they came in.
 I3dPacketList *func_002242E0(I3dPacketList *theList, int theMode, int theUnk, unsigned int theCount)
 {
