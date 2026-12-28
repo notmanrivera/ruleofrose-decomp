@@ -7211,9 +7211,6 @@ I3dRenderNode *func_002234A8(I3dRenderStage *theStage, const I3rItem *theItem,
     return func_00223558(theStage, &params);
 }
 
-// NON_MATCHING: 2/132 differ, 2 edits: the last two stores (the stage's tail,
-// the command's key) are in the other order
-#ifdef NON_MATCHING
 static __inline__ int sameKeys(const I3dRenderNode *theNode, const float *theDepth,
                                 const unsigned int *theKeys, unsigned int theCount,
                                 unsigned int theArg0C, unsigned int theArg10, unsigned int theArg14)
@@ -7250,7 +7247,8 @@ I3dRenderNode *func_00223558(I3dRenderStage *theStage, const I3dRenderNodeParams
     I3dRenderNode *first;
     I3dRenderNode *node;
     I3dRenderNode *result;
-    I3dPacketCommand *command;
+    volatile I3dRenderStage *stage = theStage;
+    volatile I3dPacketCommand *command;
     int key;
 
     for (i = 0; i < count; i++) {
@@ -7286,16 +7284,14 @@ I3dRenderNode *func_00223558(I3dRenderStage *theStage, const I3dRenderNodeParams
     command = (I3dPacketCommand *)func_0021F280(theStage->m_draw, 1);
     result = node;
     key = *(const int *)&theParams->m_unk00;
+    /* the list is volatile, as in appendCommand() */
+    stage->m_tail->m_next = (I3dPacketCommand *)command;
     command->m_unk08 = (unsigned int)(__SIZE_TYPE__)node;
-    theStage->m_tail->m_next = command;
-    theStage->m_tail = command;
+    stage->m_tail = (I3dPacketCommand *)command;
     command->m_sortKey = key ^ ((key >> 31) | 0x80000000);
     theStage->m_unk10++;
     return result;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/mw/i3d", func_00223558);
-#endif
 
 // A new stage inside theStage, drawn at theDepth.
 I3dRenderStage *func_00223768(I3dRenderStage *theStage, float theDepth)
@@ -7500,23 +7496,21 @@ unsigned long long *func_00223A68(I3dPacketState *theState, unsigned int theSort
     return (unsigned long long *)(__SIZE_TYPE__)start;
 }
 
-// NON_MATCHING: 6/12 differ, 5 edits
-#ifdef NON_MATCHING
 int func_00223AA8(I3dPacketState *theState, unsigned char *thePacketEnd)
 {
-    I3dPacketEntry *entry = theState->m_unk20;
+    volatile I3dPacketState *state = theState;
+    volatile I3dPacketEntry *entry = state->m_unk20;
+    I3dDraw *draw;
+    unsigned int used = state->m_unk28;
 
-    unsigned int length = (unsigned int)(__SIZE_TYPE__)thePacketEnd - entry->m_unk08;
-
+    used += (unsigned int)(__SIZE_TYPE__)thePacketEnd - entry->m_unk08;
+    state->m_unk28 = used;
     entry->m_unk0C = (unsigned int)(__SIZE_TYPE__)thePacketEnd;
-    theState->m_unk28 += length;
+    draw = state->m_unk10;
     thePacketEnd += 0x10;
-    theState->m_unk10->m_unkF4 = (__SIZE_TYPE__)thePacketEnd;
+    draw->m_unkF4 = (unsigned int)(__SIZE_TYPE__)thePacketEnd;
     return 0;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/mw/i3d", func_00223AA8);
-#endif
 
 unsigned int func_00223AD8(I3dPacketState *theState, unsigned int theSortKey,
                                   unsigned int theSlot, unsigned int theTag)
@@ -7614,27 +7608,21 @@ unsigned long long *func_00223B88(I3dPacketState *theState, unsigned int theSort
     return start;
 }
 
-// NON_MATCHING: 9/12 differ, 5 edits
-#ifdef NON_MATCHING
 int func_00223BE0(I3dPacketState *theState, unsigned long long *thePacketEnd)
 {
-    register I3dPacketDmaPair *entry PS2_REG("$13") = (I3dPacketDmaPair *)theState->m_unk20;
-    register int result PS2_REG("$2") = 0;
-    register unsigned int used PS2_REG("$14") = theState->m_unk28;
-    register unsigned int start PS2_REG("$15") = (unsigned int)(__SIZE_TYPE__)entry->m_unk18;
-    register I3dDraw *draw PS2_REG("$15");
+    volatile I3dPacketState *state = theState;
+    volatile I3dPacketDmaPair *entry = (I3dPacketDmaPair *)state->m_unk20;
+    I3dDraw *draw;
+    unsigned int used = state->m_unk28;
 
-    used += (unsigned int)(__SIZE_TYPE__)thePacketEnd - start;
-    theState->m_unk28 = used;
-    __builtin_memcpy(&entry->m_unk1C, &thePacketEnd, sizeof(thePacketEnd));
-    draw = theState->m_unk10;
-    __builtin_memcpy(&thePacketEnd, &entry->m_unk1C, sizeof(thePacketEnd));
-    draw->m_unkF4 = (unsigned int)(__SIZE_TYPE__)(thePacketEnd + 2);
-    return result;
+    used += (unsigned int)(__SIZE_TYPE__)thePacketEnd - (unsigned int)(__SIZE_TYPE__)entry->m_unk18;
+    state->m_unk28 = used;
+    entry->m_unk1C = thePacketEnd;
+    draw = state->m_unk10;
+    thePacketEnd += 2;
+    draw->m_unkF4 = (unsigned int)(__SIZE_TYPE__)thePacketEnd;
+    return 0;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/mw/i3d", func_00223BE0);
-#endif
 
 unsigned int func_00223C10(I3dPacketState *theState, unsigned int theSortKey, unsigned int theSlot)
 {
@@ -8072,79 +8060,86 @@ int func_00224438(I3dPacketContext *theContext, I3dPacketCommand *theCommand)
     return 1;
 }
 
-// NON_MATCHING: 12/43 differ, 10 edits
-#ifdef NON_MATCHING
 int func_00224440(I3dPacketContext *theContext, I3dPacketCommand *theCommand)
 {
     I3dPacketCursor *cursor = &theContext->m_unk12150;
     I3dPacketDmaPair *call = (I3dPacketDmaPair *)theCommand;
     unsigned int slot = call->m_unk10;
     unsigned int tag = call->m_unk14;
-    unsigned int *slotEntry = &cursor->m_unk08[slot];
 
-    if (tag != *slotEntry) {
-        int address;
+    if (tag != cursor->m_unk08[slot]) {
+        /* one variable for the free space, before and after the tag */
         unsigned long long *packet;
+        unsigned long long *next;
         unsigned long long *previous;
-        unsigned long long link;
-        unsigned long long transfer;
-        unsigned int end;
+        register int physical PS2_REG("$15");
+        register unsigned long long flag PS2_REG("$14");
 
-        *slotEntry = tag;
-        address = func_0021F320((I3dDraw *)theContext);
+        cursor->m_unk08[slot] = tag;
+        packet = (unsigned long long *)(__SIZE_TYPE__)func_0021F320((I3dDraw *)theContext);
+        physical = (int)((unsigned int)(__SIZE_TYPE__)packet << 4);
         previous = cursor->m_unk04;
-        packet = (unsigned long long *)(__SIZE_TYPE__)address;
-        link = ((unsigned long long)(int)(((unsigned int)address << 4) >> 4) << 32) | 0x20000000;
+        physical = (int)((unsigned int)physical >> 4);
         previous[1] = 0;
-        previous[0] = link;
-        transfer = ((unsigned long long)(int)tag << 32) | 0x50000000;
-        tag = address + 0x10;
-        packet[0] = transfer;
+        flag = 0x20000000;
+        previous[0] = ((unsigned long long)physical << 32) | flag;
+        packet[0] = ((unsigned long long)(int)tag << 32) | 0x50000000;
         packet[1] = 0;
-        end = tag + 0x10;
-        func_0021F328((I3dDraw *)theContext, end);
-        cursor->m_unk04 = (unsigned long long *)(__SIZE_TYPE__)tag;
+        next = packet + 2;
+        packet = next;
+        packet += 2;
+        func_0021F328((I3dDraw *)theContext, (unsigned int)(__SIZE_TYPE__)packet);
+        cursor->m_unk04 = next;
     }
     return 0;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/mw/i3d", func_00224440);
-#endif
 
-// NON_MATCHING: 48/68 differ, 1 reloc differs, 33 edits
+// NON_MATCHING: 10/65 differ, 3 edits (the address conversion of the else branch)
 #ifdef NON_MATCHING
 int func_002244F0(I3dPacketContext *theContext, I3dPacketCommand *theCommand)
 {
     I3dPacketCursor *cursor = &theContext->m_unk12150;
-    register I3dPacketDmaPair *call PS2_REG("$18") = (I3dPacketDmaPair *)theCommand;
+    I3dPacketDmaPair *call = (I3dPacketDmaPair *)theCommand;
     unsigned int slot = call->m_unk10;
-    register unsigned int tag PS2_REG("$17") = call->m_unk14;
-    register unsigned long long *previous PS2_REG("$16") = cursor->m_unk04;
+    unsigned int tag = call->m_unk14;
+    unsigned long long *previous = cursor->m_unk04;
+    unsigned int address;
 
     if (tag != cursor->m_unk08[slot]) {
-        unsigned int address;
         unsigned long long *packet;
-        unsigned long long *link;
+        register unsigned long long *next PS2_REG("$12");
+        register int physical PS2_REG("$15");
+        register int target PS2_REG("$14");
+        register unsigned long long flag PS2_REG("$11");
+        register unsigned long long link PS2_REG("$15");
 
         cursor->m_unk08[slot] = tag;
-        address = func_0021F320((I3dDraw *)theContext);
+        packet = (unsigned long long *)(__SIZE_TYPE__)func_0021F320((I3dDraw *)theContext);
+        physical = ((unsigned int)(__SIZE_TYPE__)packet << 4) >> 4;
         previous[1] = 0;
-        previous[0] = ((unsigned long long)(int)((address << 4) >> 4) << 32) | 0x20000000;
-        packet = (unsigned long long *)(__SIZE_TYPE__)address;
+        flag = 0x20000000;
+        previous[0] = ((unsigned long long)physical << 32) | flag;
         packet[0] = ((unsigned long long)(int)tag << 32) | 0x50000000;
-        link = packet + 2;
         packet[1] = 0;
-
-        address = (unsigned int)(__SIZE_TYPE__)call->m_unk18;
-        link[1] = 0;
-        link[0] = ((unsigned long long)(int)((address << 4) >> 4) << 32) | 0x20000000;
-        previous = call->m_unk1C;
-        func_0021F328((I3dDraw *)theContext, (unsigned int)(__SIZE_TYPE__)(link + 2));
+        next = packet;
+        next += 2;
+        __builtin_memcpy(&address, &call->m_unk18, sizeof(address));
+        target = (address << 4) >> 4;
+        next[1] = 0;
+        link = (unsigned long long)target << 32;
+        link |= flag;
+        next[0] = link;
+        __builtin_memcpy(&previous, &call->m_unk1C, sizeof(previous));
+        func_0021F328((I3dDraw *)theContext, (unsigned int)(__SIZE_TYPE__)(next + 2));
     } else {
-        unsigned int address = (unsigned int)(__SIZE_TYPE__)call->m_unk18;
+        register int target PS2_REG("$14") = (int)(__SIZE_TYPE__)call->m_unk18;
+        register int shifted PS2_REG("$15");
+        register int physical PS2_REG("$14");
 
         previous[1] = 0;
-        previous[0] = ((unsigned long long)(int)((address << 4) >> 4) << 32) | 0x20000000;
+        shifted = (int)((unsigned int)target << 4);
+        physical = (int)((unsigned int)shifted >> 4);
+        previous[0] = ((unsigned long long)physical << 32) | 0x20000000;
         previous = call->m_unk1C;
     }
     cursor->m_unk04 = previous;
@@ -8161,36 +8156,28 @@ int D_002245F8(I3dPacketContext *theContext, I3dPacketCommand *theCommand)
 INCLUDE_ASM("asm/nonmatchings/mw/i3d", func_002244F0);
 #endif
 
-// NON_MATCHING: 16/21 differ, 13 edits
-#ifdef NON_MATCHING
 int func_00224620(I3dPacketContext *theContext, I3dPacketCommand *theCommand)
 {
-    I3dPacketDmaCall *call = (I3dPacketDmaCall *)theCommand;
-    unsigned int slot = call->m_unk10;
     I3dPacketCursor *cursor = &theContext->m_unk12150;
-    unsigned int *slotEntry = &cursor->m_unk08[slot];
-    unsigned long long *tag;
-    const void *dmaAddress;
-    unsigned int address;
-    unsigned long long tagValue;
-    const unsigned int zero = 0;
-    const unsigned long long zeroTag = 0;
-    unsigned long long *end;
+    volatile I3dPacketDmaCall *call = (I3dPacketDmaCall *)theCommand;
+    volatile unsigned long long *tag;
+    register int physical PS2_REG("$14");
+    register unsigned long long value PS2_REG("$15");
+    register unsigned long long *end PS2_REG("$13");
+    /* the cursor moved by the slot's words: its first slot is the call's */
+    I3dPacketCursor *slot = (I3dPacketCursor *)(call->m_unk10 * sizeof(cursor->m_unk08[0]) + (__SIZE_TYPE__)cursor);
 
-    __builtin_memcpy(&tag, &cursor->m_unk04, sizeof(tag));
-    __builtin_memcpy(slotEntry, &zero, sizeof(zero));
-    __builtin_memcpy(&dmaAddress, &call->m_unk14, sizeof(dmaAddress));
-    address = (unsigned int)(__SIZE_TYPE__)dmaAddress << 4;
-    __builtin_memcpy(&tag[1], &zeroTag, sizeof(zeroTag));
-    tagValue = ((unsigned long long)(int)(address >> 4) << 32) | 0x20000000;
-    __builtin_memcpy(&tag[0], &tagValue, sizeof(tagValue));
-    __builtin_memcpy(&end, &call->m_unk18, sizeof(end));
-    __builtin_memcpy(&cursor->m_unk04, &end, sizeof(end));
+    tag = cursor->m_unk04;
+    *(volatile unsigned int *)slot->m_unk08 = 0;
+    physical = ((unsigned int)(__SIZE_TYPE__)call->m_unk14 << 4) >> 4;
+    tag[1] = 0;
+    value = (unsigned long long)physical << 32;
+    value |= 0x20000000;
+    tag[0] = value;
+    end = call->m_unk18;
+    cursor->m_unk04 = end;
     return 0;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/mw/i3d", func_00224620);
-#endif
 
 int func_00224670(I3dPacketContext *theContext, I3dPacketCommand *theCommand)
 {
@@ -8683,14 +8670,14 @@ INCLUDE_RODATA("asm/nonmatchings/mw/i3d", D_003031F0);
 
 INCLUDE_RODATA("asm/nonmatchings/mw/i3d", D_0030336C);
 
-// NON_MATCHING: 3/33 differ, 3 edits
-#ifdef NON_MATCHING
 int func_00224ED0(const struct Tm2Picture *thePicture, unsigned int theLevel,
                   int *theWidth, int *theHeight)
 {
     int width = (int)thePicture->ImageWidth >> theLevel;
     int height = (int)thePicture->ImageHeight >> theLevel;
     unsigned int bytes;
+    int padded;
+    int mask;
 
     if (theWidth) {
         *theWidth = width;
@@ -8719,11 +8706,12 @@ int func_00224ED0(const struct Tm2Picture *thePicture, unsigned int theLevel,
     default:
         break;
     }
-    return ((bytes + 0xF) >> 4) << 4;
+    /* a level takes whole quadwords */
+    padded = bytes + 0xF;
+    mask = -0x10;
+    bytes = padded & mask;
+    return bytes;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/mw/i3d", func_00224ED0);
-#endif
 
 unsigned char *func_00224F58(struct Tm2Picture *thePicture, int theLevel)
 {
@@ -8893,7 +8881,7 @@ void func_002252A8(const I3rItem *theItem, I3dVector *theOut, float theTime, flo
     } while (entry != end);
 }
 
-// NON_MATCHING: 10/25 differ, 6 edits
+// NON_MATCHING: 1/25 differ, 1 edits (the loop goes back to its first test)
 #ifdef NON_MATCHING
 void func_00225378(u_long128 *theOut, unsigned int theCount)
 {
@@ -8903,13 +8891,22 @@ void func_00225378(u_long128 *theOut, unsigned int theCount)
     const u_long128 i3dZeroQuadword = {{0, 0, 0, 0}};
 #endif
 
-    while (theOut != groupsEnd) {
-        theOut[0] = i3dZeroQuadword;
-        theOut[1] = i3dZeroQuadword;
-        theOut[2] = i3dZeroQuadword;
-        theOut[3] = i3dZeroQuadword;
+    do {
+#ifdef TARGET_PS2
+        volatile u_long128 *group = theOut;
+#else
+        u_long128 *group = theOut;
+#endif
+
+        if (theOut == groupsEnd) {
+            break;
+        }
+        group[0] = i3dZeroQuadword;
+        group[1] = i3dZeroQuadword;
+        group[2] = i3dZeroQuadword;
+        group[3] = i3dZeroQuadword;
         theOut += 4;
-    }
+    } while (theOut != groupsEnd);
 
     if (theOut == end) {
         return;
