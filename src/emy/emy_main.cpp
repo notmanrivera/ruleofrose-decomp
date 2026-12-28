@@ -283,7 +283,7 @@ extern int D_002F1330[];
 extern int _vt$7DwfMain;
 extern "C" void dwfMainInit(DwfMain *self);
 extern int _vt$7PigMain;
-extern "C" void func_0015A17C(PigMain *self);
+extern "C" void pigMainInit(PigMain *self);
 extern int _vt$7GotMain;
 extern "C" void func_001583D4(GotMain *self);
 extern int _vt$7FshMain;
@@ -317,7 +317,7 @@ static inline PigMain *newPigMain(int id, int chrNo, ACHRstat *stat, const NorIn
     PigMain *self = (PigMain *)::operator new(sizeof(PigMain));
     emyMainCtor(self, id, chrNo, stat, (int)param, table, pos);
     self->m_vtbl = &_vt$7PigMain;
-    func_0015A17C(self);
+    pigMainInit(self);
     return self;
 }
 

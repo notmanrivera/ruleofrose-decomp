@@ -37,25 +37,25 @@ struct PigOutTest : EmyOut {
 extern int _vt$7PigMain;
 
 
-extern "C" int func_0015ACA0(PigMain *);
-extern "C" int func_0015AD18(PigMain *);
-extern "C" int func_0015AE78(PigMain *);
-extern "C" int func_0015AEF0(PigMain *);
-extern "C" int func_0015AF68(PigMain *);
-extern "C" int func_0015AFE0(PigMain *);
-extern "C" int func_0015B058(PigMain *);
-extern "C" int func_0015B0DC(PigMain *);
-extern "C" int func_0015B154(PigMain *);
-extern "C" int func_0015B1CC(PigMain *);
-extern "C" int func_0015B244(PigMain *);
-extern "C" int func_0015B2BC(PigMain *);
-extern "C" int func_0015B34C(PigMain *);
-extern "C" int func_0015B3DC(PigMain *);
-extern "C" int func_0015B454(PigMain *);
-extern "C" int func_0015B4E4(PigMain *);
-extern "C" int func_0015B574(PigMain *);
-extern "C" int func_0015B5EC(ObjStat *);
-extern "C" int func_0015B8B8(ACHRstat *);
+extern "C" int pigCheckStare(PigMain *);
+extern "C" int pigCheckNear(PigMain *);
+extern "C" int pigCheckPcState1(PigMain *);
+extern "C" int pigCheckPcAiming(PigMain *);
+extern "C" int pigCheckPcState2(PigMain *);
+extern "C" int pigCheckPcState7(PigMain *);
+extern "C" int pigCheckNearPc(PigMain *);
+extern "C" int pigCheckPcOrDogNear(PigMain *);
+extern "C" int pigCheckPcHeld(PigMain *);
+extern "C" int pigCheckHpQuarter(PigMain *);
+extern "C" int pigCheckHpHalf(PigMain *);
+extern "C" int pigCheckNoLegs(PigMain *);
+extern "C" int pigCheckNoArms(PigMain *);
+extern "C" int pigCheckNoHead(PigMain *);
+extern "C" int pigCheckArmLost(PigMain *);
+extern "C" int pigCheckLegLost(PigMain *);
+extern "C" int pigCheckPcState4(PigMain *);
+extern "C" int pigFindWeapon(ObjStat *);
+extern "C" int pigFindLimb(ACHRstat *);
 
 static inline int PigCheckBlocked(PigMain *self, int idx)
 {
@@ -86,7 +86,7 @@ extern int _vt$10DwfOutFort;
 extern int _vt$14DwfOutIrritate;
 extern int _vt$10PigOutTest;
 
-extern "C" void func_0015A17C(PigMain *self)
+extern "C" void pigMainInit(PigMain *self)
 {
     register int ten PS2_REG("$3") = 10;
     register int two PS2_REG("$8") = 2;
@@ -216,8 +216,8 @@ extern "C" void func_0015A17C(PigMain *self)
     out->m_vtbl = &_vt$10PigOutTest;
     self->m_outs[16] = out;
 
-    self->m_unk268 = func_0015B5EC((ObjStat *)self->m_objStat);
-    self->m_unk26C = func_0015B8B8((ACHRstat *)self->m_objStat);
+    self->m_unk268 = pigFindWeapon((ObjStat *)self->m_objStat);
+    self->m_unk26C = pigFindLimb((ACHRstat *)self->m_objStat);
     self->m_variant = utlRandRange(0, 2);
 }
 
@@ -229,38 +229,38 @@ PigMain::~PigMain()
 extern "C" void think__7PigMain(PigMain *self)
 {
     if (D_007A3208 & 0x40000) {
-        self->m_unk268 = func_0015B5EC(static_cast<ObjStat *>(self->m_objStat));
-        self->m_unk26C = func_0015B8B8((ACHRstat *)self->m_objStat);
+        self->m_unk268 = pigFindWeapon(static_cast<ObjStat *>(self->m_objStat));
+        self->m_unk26C = pigFindLimb((ACHRstat *)self->m_objStat);
     }
     if ((self->m_thinkEnable != 0) && (self->m_actionDone != 0) && (self->m_nextState == -1)) {
-        if ((self->m_condFlags[21] != 0) && (func_0015B574(self) != 0)) {
+        if ((self->m_condFlags[21] != 0) && (pigCheckPcState4(self) != 0)) {
             self->m_nextState = 0x15;
         }
-        if ((self->m_condFlags[20] != 0) && (func_0015B4E4(self) != 0)) {
+        if ((self->m_condFlags[20] != 0) && (pigCheckLegLost(self) != 0)) {
             self->m_nextState = 0x14;
         }
-        if ((self->m_condFlags[19] != 0) && (func_0015B454(self) != 0)) {
+        if ((self->m_condFlags[19] != 0) && (pigCheckArmLost(self) != 0)) {
             self->m_nextState = 0x13;
         }
-        if ((self->m_condFlags[18] != 0) && (func_0015B3DC(self) != 0)) {
+        if ((self->m_condFlags[18] != 0) && (pigCheckNoHead(self) != 0)) {
             self->m_nextState = 0x12;
         }
-        if ((self->m_condFlags[17] != 0) && (func_0015B34C(self) != 0)) {
+        if ((self->m_condFlags[17] != 0) && (pigCheckNoArms(self) != 0)) {
             self->m_nextState = 0x11;
         }
-        if ((self->m_condFlags[16] != 0) && (func_0015B2BC(self) != 0)) {
+        if ((self->m_condFlags[16] != 0) && (pigCheckNoLegs(self) != 0)) {
             self->m_nextState = 0x10;
         }
-        if ((self->m_condFlags[15] != 0) && (func_0015B244(self) != 0)) {
+        if ((self->m_condFlags[15] != 0) && (pigCheckHpHalf(self) != 0)) {
             self->m_nextState = 0xF;
         }
-        if ((self->m_condFlags[14] != 0) && (func_0015B1CC(self) != 0)) {
+        if ((self->m_condFlags[14] != 0) && (pigCheckHpQuarter(self) != 0)) {
             self->m_nextState = 0xE;
         }
-        if ((self->m_condFlags[13] != 0) && (func_0015B154(self) != 0)) {
+        if ((self->m_condFlags[13] != 0) && (pigCheckPcHeld(self) != 0)) {
             self->m_nextState = 0xD;
         }
-        int result = func_0015AD18(self);
+        int result = pigCheckNear(self);
         int next;
         if (self->m_unk266 != 0) {
             next = result;
@@ -281,23 +281,23 @@ extern "C" void think__7PigMain(PigMain *self)
                     }
                 }
             } else {
-                if ((self->m_condFlags[12] != 0) && (func_0015B0DC(self) != 0)) {
+                if ((self->m_condFlags[12] != 0) && (pigCheckPcOrDogNear(self) != 0)) {
                     self->m_nextState = 0xC;
                 }
-                if ((self->m_condFlags[11] != 0) && (func_0015B058(self) != 0)) {
+                if ((self->m_condFlags[11] != 0) && (pigCheckNearPc(self) != 0)) {
                     self->m_nextState = 0xB;
                 }
-                if ((self->m_condFlags[10] != 0) && (func_0015AFE0(self) != 0)) {
+                if ((self->m_condFlags[10] != 0) && (pigCheckPcState7(self) != 0)) {
                     self->m_nextState = 0xA;
                 }
-                if ((self->m_condFlags[9] != 0) && (func_0015AF68(self) != 0)) {
+                if ((self->m_condFlags[9] != 0) && (pigCheckPcState2(self) != 0)) {
                     self->m_nextState = 9;
                 }
-                if ((self->m_condFlags[8] != 0) && (func_0015AEF0(self) != 0)) {
+                if ((self->m_condFlags[8] != 0) && (pigCheckPcAiming(self) != 0)) {
                     self->m_nextState = 8;
                 }
                 if (self->m_condFlags[7] != 0) {
-                    if (func_0015AE78(self) != 0) {
+                    if (pigCheckPcState1(self) != 0) {
                         self->m_nextState = 7;
                     }
                 }
@@ -363,7 +363,7 @@ extern "C" void think__7PigMain(PigMain *self)
                 self->m_nextState = 2;
             }
         }
-        if ((self->m_condFlags[1] != 0) && (func_0015ACA0(self) != 0)) {
+        if ((self->m_condFlags[1] != 0) && (pigCheckStare(self) != 0)) {
             self->m_nextState = 1;
         }
     }
@@ -461,12 +461,12 @@ int PigMain::enterState()
     return 0;
 }
 
-extern "C" int func_0015AC8C(PigMain *self)
+extern "C" int pigIsInPcArea(PigMain *self)
 {
     return emyIsInPcArea(self);
 }
 
-extern "C" int func_0015ACA0(PigMain *self)
+extern "C" int pigCheckStare(PigMain *self)
 {
     if (PigCheckBlocked(self, 1) == 0) {
         return emyCheckStare(self);
@@ -482,9 +482,9 @@ static inline int PigHasBit0(ACHRstat *s)
     return v != 0;
 }
 
-extern "C" int func_0015AD18(PigMain *self)
+extern "C" int pigCheckNear(PigMain *self)
 {
-    if (func_0015AC8C(self) == 0) {
+    if (pigIsInPcArea(self) == 0) {
         return 0;
     }
     float dist;
@@ -518,7 +518,7 @@ extern "C" int func_0015AD18(PigMain *self)
     return (r1 != 0) | (r2 != 0);
 }
 
-extern "C" int func_0015AE78(PigMain *self)
+extern "C" int pigCheckPcState1(PigMain *self)
 {
     if (PigCheckBlocked(self, 7) == 0) {
         return emyIsPcState1(self);
@@ -526,7 +526,7 @@ extern "C" int func_0015AE78(PigMain *self)
     return 0;
 }
 
-extern "C" int func_0015AEF0(PigMain *self)
+extern "C" int pigCheckPcAiming(PigMain *self)
 {
     if (PigCheckBlocked(self, 8) == 0) {
         return emyIsPcAimingAhead(self);
@@ -534,7 +534,7 @@ extern "C" int func_0015AEF0(PigMain *self)
     return 0;
 }
 
-extern "C" int func_0015AF68(PigMain *self)
+extern "C" int pigCheckPcState2(PigMain *self)
 {
     if (PigCheckBlocked(self, 9) == 0) {
         return emyIsPcState2(self);
@@ -542,7 +542,7 @@ extern "C" int func_0015AF68(PigMain *self)
     return 0;
 }
 
-extern "C" int func_0015AFE0(PigMain *self)
+extern "C" int pigCheckPcState7(PigMain *self)
 {
     if (PigCheckBlocked(self, 0xA) == 0) {
         return emyIsPcState7(self);
@@ -550,7 +550,7 @@ extern "C" int func_0015AFE0(PigMain *self)
     return 0;
 }
 
-extern "C" int func_0015B058(PigMain *self)
+extern "C" int pigCheckNearPc(PigMain *self)
 {
     if (PigCheckBlocked(self, 0xB) == 0) {
         return emyIsNearPc(self);
@@ -558,7 +558,7 @@ extern "C" int func_0015B058(PigMain *self)
     return 0;
 }
 
-extern "C" int func_0015B0DC(PigMain *self)
+extern "C" int pigCheckPcOrDogNear(PigMain *self)
 {
     if (PigCheckBlocked(self, 0xC) == 0) {
         return self->isPlayerOrDogNear();
@@ -566,7 +566,7 @@ extern "C" int func_0015B0DC(PigMain *self)
     return 0;
 }
 
-extern "C" int func_0015B154(PigMain *self)
+extern "C" int pigCheckPcHeld(PigMain *self)
 {
     if (PigCheckBlocked(self, 0xD) == 0) {
         return emyIsPcHeld(self);
@@ -574,7 +574,7 @@ extern "C" int func_0015B154(PigMain *self)
     return 0;
 }
 
-extern "C" int func_0015B1CC(PigMain *self)
+extern "C" int pigCheckHpQuarter(PigMain *self)
 {
     if (PigCheckBlocked(self, 0xE) == 0) {
         return self->isHpBelowQuarter();
@@ -582,7 +582,7 @@ extern "C" int func_0015B1CC(PigMain *self)
     return 0;
 }
 
-extern "C" int func_0015B244(PigMain *self)
+extern "C" int pigCheckHpHalf(PigMain *self)
 {
     if (PigCheckBlocked(self, 0xF) == 0) {
         return self->isHpBelowHalf();
@@ -590,7 +590,7 @@ extern "C" int func_0015B244(PigMain *self)
     return 0;
 }
 
-extern "C" int func_0015B2BC(PigMain *self)
+extern "C" int pigCheckNoLegs(PigMain *self)
 {
     if (PigCheckBlocked(self, 0x10) != 0) {
         return 0;
@@ -604,7 +604,7 @@ extern "C" int func_0015B2BC(PigMain *self)
     return 0;
 }
 
-extern "C" int func_0015B34C(PigMain *self)
+extern "C" int pigCheckNoArms(PigMain *self)
 {
     if (PigCheckBlocked(self, 0x11) != 0) {
         return 0;
@@ -618,7 +618,7 @@ extern "C" int func_0015B34C(PigMain *self)
     return 0;
 }
 
-extern "C" int func_0015B3DC(PigMain *self)
+extern "C" int pigCheckNoHead(PigMain *self)
 {
     if (PigCheckBlocked(self, 0x12) != 0) {
         return 0;
@@ -626,7 +626,7 @@ extern "C" int func_0015B3DC(PigMain *self)
     return ((ACHRstat *)self->m_objStat)->m_damageFlg[0] & 1;
 }
 
-extern "C" int func_0015B454(PigMain *self)
+extern "C" int pigCheckArmLost(PigMain *self)
 {
     if (PigCheckBlocked(self, 0x13) != 0) {
         return 0;
@@ -640,7 +640,7 @@ extern "C" int func_0015B454(PigMain *self)
     return 1;
 }
 
-extern "C" int func_0015B4E4(PigMain *self)
+extern "C" int pigCheckLegLost(PigMain *self)
 {
     if (PigCheckBlocked(self, 0x14) != 0) {
         return 0;
@@ -654,7 +654,7 @@ extern "C" int func_0015B4E4(PigMain *self)
     return 1;
 }
 
-extern "C" int func_0015B574(PigMain *self)
+extern "C" int pigCheckPcState4(PigMain *self)
 {
     if (PigCheckBlocked(self, 0x15) == 0) {
         return emyIsPcState4(self);
@@ -662,7 +662,7 @@ extern "C" int func_0015B574(PigMain *self)
     return 0;
 }
 
-extern "C" int func_0015B5EC(ObjStat *obj)
+extern "C" int pigFindWeapon(ObjStat *obj)
 {
     GamVec3 origin __attribute__((aligned(16)));
     GamVec3 bestDelta __attribute__((aligned(16)));
@@ -712,7 +712,7 @@ extern "C" int func_0015B5EC(ObjStat *obj)
     return result;
 }
 
-extern "C" int func_0015B8B8(ACHRstat *stat)
+extern "C" int pigFindLimb(ACHRstat *stat)
 {
     struct {
         int oid;
