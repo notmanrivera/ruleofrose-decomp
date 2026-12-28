@@ -3496,7 +3496,7 @@ extern "C" int func_001445C8();
 extern "C" int func_001445D0();
 extern "C" void func_001F184C(TskFrameFunc *, int, void *, int);
 extern "C" void gamHoldPcMotion(GamMan *);
-extern "C" void func_001C65E8(GamMan *, int);
+extern "C" void gamControlOn(GamMan *, int);
 extern float D_002D8F64;
 
 // theAngle brought into -pi..pi.
@@ -4037,7 +4037,7 @@ extern "C" void func_001DEE78(GamTrgMan *arg0, float *arg1, float *arg2)
             }
             if (!((*act).m_flg & bit27)) {
                 func_001E0C2C(arg0, 2, (*act).m_id, 0x20000000);
-                func_001C65E8(&D_007812C0, 0x8000);
+                gamControlOn(&D_007812C0, 0x8000);
                 done = 1;
 #ifdef ROR_ENHANCE
                 ror_enhance_leave((*act).m_id, (*act).m_unk34);

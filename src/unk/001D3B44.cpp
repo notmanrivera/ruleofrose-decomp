@@ -15,9 +15,9 @@
 extern "C" ObjStat *func_001D2D00(GamMan *, unsigned int) ASM_NOTHROW;
 extern "C" int sceneGetMotionNo(MagScene *, int) ASM_NOTHROW;
 extern "C" void func_001C7D04(GamMan *, int) ASM_NOTHROW;
-extern "C" void func_001C65E8(GamMan *, int);
+extern "C" void gamControlOn(GamMan *, int);
 extern "C" void sceneRequestMenu(MagScene *, int, int);
-extern "C" void func_001C5D08(GamMan *, int);
+extern "C" void gamEndItemUse(GamMan *, int);
 extern "C" void func_001D4370(GamMan *, int);
 extern "C" int func_001D83D0(GamMan *, int, int, int);
 extern "C" void func_00211BE4(ScrMan *, unsigned int, int, int, int);
@@ -173,7 +173,7 @@ extern "C" void func_001D3B44(GamMan *self)
                 if (func_001C97F0(self)) {
                     D_007812C0.m_sysFlg |= 0x400;
                     sceneRequestMenu(D_006E9840.getScene(), 0x10001, 0);
-                    func_001C5D08(self, 0);
+                    gamEndItemUse(self, 0);
                     unsigned int flg = self->m_sysFlg2;
                     self->m_unk22A84 = 1;
                     self->m_sysFlg2 = flg & ~0x80000;
@@ -201,7 +201,7 @@ extern "C" void func_001D3B44(GamMan *self)
                 D_007812C0.m_sysFlg |= 0x400;
                 int msg = func_001D83D0(self, 2, uid, 0);
                 sceneRequestMenu(D_006E9840.getScene(), msg, 0);
-                func_001C5D08(self, 0);
+                gamEndItemUse(self, 0);
                 unsigned int flg = self->m_sysFlg2;
                 self->m_unk22A84 = 2;
                 self->m_sysFlg2 = flg & ~0x80000;
@@ -246,13 +246,13 @@ extern "C" void func_001D3B44(GamMan *self)
     if (b != 0 && a != 0 && varWork(D_007A4440)->m_unk190 == varWork(D_007A4440)->m_unk194 &&
         !self->chkSysFlg(0x8000)) {
         func_00211BE4(&D_007A4440, b, a, 0, 0x40);
-        func_001C65E8(&D_007812C0, 0x8000);
+        gamControlOn(&D_007812C0, 0x8000);
     } else {
         b = self->m_callBackMenu[0];
         a = self->m_callBackMenu[1];
         if (b != 0 && a != 0 && !self->chkSysFlg(0x8000)) {
             func_00211BE4(&D_007A4440, b, a, 0, 0x40);
-            func_001C65E8(&D_007812C0, 0x8000);
+            gamControlOn(&D_007812C0, 0x8000);
         }
     }
 
@@ -270,7 +270,7 @@ extern "C" void func_001D3B44(GamMan *self)
     func_001E71FC(&D_007A3D80, 1, prio, 1, 0, task, 0, 0, 1);
     func_001D4370(self, noFlag && !self->chkSysFlg2(0x80000));
     if (self->m_sysFlg & 4) {
-        func_001C65E8(self, 0x100);
+        gamControlOn(self, 0x100);
     }
     self->m_unk22A84 = -1;
 }
@@ -347,7 +347,7 @@ extern "C" void func_001D4540(GamMan *arg0)
 
     if (a != 0 && b != 0 && (arg0->m_sysFlg & 0x8000) == 0) {
         func_00211BE4(&D_007A4440, a, b, 0, 0x40);
-        func_001C65E8(&D_007812C0, 0x8000);
+        gamControlOn(&D_007812C0, 0x8000);
     }
 }
 

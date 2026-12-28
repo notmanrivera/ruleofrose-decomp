@@ -433,9 +433,9 @@ extern "C" void func_00198EB4(MnuDiary *arg0)
     sceneHideWindow((MagScene *)arg0->m_scene, (unsigned int) arg0->m_msgId, 0);
     sceneClearPage((MagScene *)arg0->m_scene, (unsigned int) arg0->m_msgId);
     func_0019A3C0(arg0, arg0->m_curPage);
-    func_001C5168(&D_007812C0, (int) 4, 0xDC, 0x198);
-    func_001C51E0(&D_007812C0, (int) 4, 0);
-    func_001C5094(&D_007812C0, (int) 4, 0, 0);
+    gamSetIconPos(&D_007812C0, (int) 4, 0xDC, 0x198);
+    gamFadeInIcon(&D_007812C0, (int) 4, 0);
+    gamShowIcon(&D_007812C0, (int) 4, 0, 0);
     func_0018741C((MsgWin *)temp_s2);
     temp_v0_3 = sceneOpenWindow((MagScene *)arg0->m_scene, 0x40, 0x20, 0, -1);
     arg0->m_unk130 = temp_v0_3;
@@ -507,7 +507,7 @@ extern "C" int MnuDiary__vfunc_05(MnuDiary *self, BedPad *pad)
         if (diaryRun(self, pad) == 0) {
             requestFadeOut(diaryScene(self), 0xF, 7, 0);
             func_0017F8FC(&D_007B2580, 2);
-            func_001C5094(&D_007812C0, 4, 0, 0);
+            gamShowIcon(&D_007812C0, 4, 0, 0);
             sceneHideWindow(diaryScene(self), self->m_unk130, 1);
             self->m_state = 4;
         }
@@ -546,7 +546,7 @@ extern "C" int diaryRun(MnuDiary *arg0, BedPad *arg1)
     unsigned int temp_a1;
 
     if (arg0->m_flags & 0x40000) {
-        func_001C5094(&D_007812C0, (int) 4, 1, 0);
+        gamShowIcon(&D_007812C0, (int) 4, 1, 0);
         sceneHideWindow((MagScene *)arg0->m_scene, (unsigned int)arg0->m_unk130, 0);
     }
     temp_v0 = arg0->m_unk120;
@@ -1147,7 +1147,7 @@ extern "C" void func_0019C16C(MnuStock *);
 extern "C" void func_0019AE78(MnuStock *);
 extern "C" void func_0019DCBC(MnuStock *self, int spr, int buf, int idx);
 extern "C" int func_0019AFB0(MnuStock *, int);
-extern "C" void func_001C5240(GamMan *, int, int);
+extern "C" void gamFadeOutIcon(GamMan *, int, int);
 extern "C" int func_0019CF48(MnuStock *, BedPad *);
 extern "C" int func_0019E474(MnuStock *, BedPad *);
 extern "C" int func_0019FBC8(MnuStock *, BedPad *);
@@ -1223,12 +1223,12 @@ extern "C" int func_0019A824(MnuStock *self, BedPad *pad)
         self->m_magSys = MagSystem::m_current_system;
         requestFadeIn(stockScene(self->m_magSys), 0xF, 7, 0);
         sceneFadeInWindow(stockScene(&D_006E9840), self->m_unk1580, 0xF, 0, 0x80);
-        func_001C5094(&D_007812C0, 5, 1, 0);
-        func_001C5094(&D_007812C0, 4, 1, 0);
-        func_001C5168(&D_007812C0, 5, 0x11C, 0x19A);
-        func_001C5168(&D_007812C0, 4, 0x194, 0x19A);
-        func_001C51E0(&D_007812C0, 5, 0xF);
-        func_001C51E0(&D_007812C0, 4, 0xF);
+        gamShowIcon(&D_007812C0, 5, 1, 0);
+        gamShowIcon(&D_007812C0, 4, 1, 0);
+        gamSetIconPos(&D_007812C0, 5, 0x11C, 0x19A);
+        gamSetIconPos(&D_007812C0, 4, 0x194, 0x19A);
+        gamFadeInIcon(&D_007812C0, 5, 0xF);
+        gamFadeInIcon(&D_007812C0, 4, 0xF);
         mnuKeepNoiseState(&self->m_rpk);
         mnuSaveNoise(&self->m_rpk);
         func_0017F8FC(&D_007B2580, 5);
@@ -1271,8 +1271,8 @@ extern "C" int func_0019A824(MnuStock *self, BedPad *pad)
         int next = 7;
         requestFadeOut(stockScene(self->m_magSys), 0xF, 7, 0);
         sceneFadeOutWindow(stockScene(&D_006E9840), self->m_unk1580, 0xF, 0, 0x80);
-        func_001C5240(&D_007812C0, 5, 0xF);
-        func_001C5240(&D_007812C0, 4, 0xF);
+        gamFadeOutIcon(&D_007812C0, 5, 0xF);
+        gamFadeOutIcon(&D_007812C0, 4, 0xF);
         self->m_unk3C = next;
         break;
     }
@@ -1285,8 +1285,8 @@ extern "C" int func_0019A824(MnuStock *self, BedPad *pad)
             self->m_rpk.m_active = 0;
             sceneClearPage(scene, self->m_unk1580);
             sceneCloseWindow(scene, self->m_unk1580);
-            func_001C5094(&D_007812C0, 5, 0, 0);
-            func_001C5094(&D_007812C0, 4, 0, 0);
+            gamShowIcon(&D_007812C0, 5, 0, 0);
+            gamShowIcon(&D_007812C0, 4, 0, 0);
             self->m_unk3C = 8;
             break;
         }

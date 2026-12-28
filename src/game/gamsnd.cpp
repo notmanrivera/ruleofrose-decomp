@@ -92,7 +92,7 @@ extern "C" int func_001E0C2C(GamTrgMan *arg0, int arg1, int arg2, unsigned int a
                 return ((*it).m_flg & arg3) != 0;
             case 5:
                 if ((*it).m_flg & 0x20000000) {
-                    func_001C6A40(&D_007812C0, 0x8000);
+                    gamControlOff(&D_007812C0, 0x8000);
                     (*it).m_flg &= ~0x20000000;
                     return 1;
                 }
@@ -2309,7 +2309,7 @@ extern "C" CmnITask *func_001E79C0(GamTaskMan *arg0, int arg1)
 }
 
 extern "C" void func_00204090(GamTaskBase *);
-extern "C" void func_001C57A0(GamMan *);
+extern "C" void gamStepPause(GamMan *);
 extern "C" int func_001E7A20(GamTaskMan *self)
 {
     GamTaskBase *base = &self->m_base;
@@ -2372,7 +2372,7 @@ extern "C" int func_001E7A20(GamTaskMan *self)
         }
     }
     self->m_history[count] = -1;
-    func_001C57A0(&D_007812C0);
+    gamStepPause(&D_007812C0);
     return 0;
 }
 

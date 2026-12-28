@@ -44,7 +44,7 @@ extern "C" int mnuRpkTerm(MnuRpk *);
 extern "C" int mnuRpkOpenFont(MnuRpk *, const char *, int);
 extern "C" void func_001A1514(MnuMcd *, unsigned char *);
 extern "C" int func_001A5ED0(MnuSvld *self, const BedPad *pad);
-extern "C" void func_001C5240(GamMan *, int, int);
+extern "C" void gamFadeOutIcon(GamMan *, int, int);
 extern "C" int func_001D6078(GamMan *, void *);
 extern "C" int func_001D68A0(GamMan *, void *);
 extern "C" void func_002155F4(const char *, int, const char *);
@@ -495,11 +495,11 @@ extern "C" void func_001A5DA0(MnuSvld *arg0, int show)
             register MagSystem *sys PS2_REG("$16") = &D_006E9840;
             MagScene *sc = sys->getScene();
             sceneHideWindow(sc, arg0->m_winId, 0);
-            func_001C5094(&D_007812C0, 5, 1, 0);
-            func_001C5094(&D_007812C0, 4, 1, 0);
+            gamShowIcon(&D_007812C0, 5, 1, 0);
+            gamShowIcon(&D_007812C0, 4, 1, 0);
             sceneFadeInWindow(sc, arg0->m_winId, 0xF, 0, 0x80);
-            func_001C51E0(&D_007812C0, 5, 0xF);
-            func_001C51E0(&D_007812C0, 4, 0xF);
+            gamFadeInIcon(&D_007812C0, 5, 0xF);
+            gamFadeInIcon(&D_007812C0, 4, 0xF);
             arg0->m_winShown = 1;
         }
     } else {
@@ -507,8 +507,8 @@ extern "C" void func_001A5DA0(MnuSvld *arg0, int show)
             register MagSystem *sys PS2_REG("$4") = &D_006E9840;
             MagScene *sc = sys->getScene();
             sceneFadeOutWindow(sc, arg0->m_winId, 0xF, 0, 0x80);
-            func_001C5240(&D_007812C0, 5, 0xF);
-            func_001C5240(&D_007812C0, 4, 0xF);
+            gamFadeOutIcon(&D_007812C0, 5, 0xF);
+            gamFadeOutIcon(&D_007812C0, 4, 0xF);
             arg0->m_winShown = 0;
         }
     }
@@ -597,10 +597,10 @@ extern "C" int func_001A5ED0(MnuSvld *self, const BedPad *pad)
     case 2:
         self->m_step = 3;
         func_001A665C(self);
-        func_001C5094(&D_007812C0, 5, 0, 0);
-        func_001C5094(&D_007812C0, 4, 0, 0);
-        func_001C5168(&D_007812C0, 5, 0x11C, 0x19A);
-        func_001C5168(&D_007812C0, 4, 0x194, 0x19A);
+        gamShowIcon(&D_007812C0, 5, 0, 0);
+        gamShowIcon(&D_007812C0, 4, 0, 0);
+        gamSetIconPos(&D_007812C0, 5, 0x11C, 0x19A);
+        gamSetIconPos(&D_007812C0, 4, 0x194, 0x19A);
         /* fallthrough */
     case 3: {
         func_001A6FE8(self);
@@ -687,8 +687,8 @@ extern "C" int func_001A5ED0(MnuSvld *self, const BedPad *pad)
         requestFadeOut(((MagSystem *)self->m_sys)->getScene(), 0xF, 7, 0);
         if (self->m_winShown != 0) {
             sceneFadeOutWindow(D_006E9840.getScene(), self->m_winId, 0xF, 0, 0x80);
-            func_001C5240(&D_007812C0, 5, 0xF);
-            func_001C5240(&D_007812C0, 4, 0xF);
+            gamFadeOutIcon(&D_007812C0, 5, 0xF);
+            gamFadeOutIcon(&D_007812C0, 4, 0xF);
         }
         self->m_step = 7;
         break;
@@ -720,8 +720,8 @@ extern "C" int func_001A5ED0(MnuSvld *self, const BedPad *pad)
         self->m_subStep = 0;
         sceneClearPage(scene, self->m_winId);
         sceneCloseWindow(scene, self->m_winId);
-        func_001C5094(&D_007812C0, 5, 0, 0);
-        func_001C5094(&D_007812C0, 4, 0, 0);
+        gamShowIcon(&D_007812C0, 5, 0, 0);
+        gamShowIcon(&D_007812C0, 4, 0, 0);
         S2dMes *mes = scene->getS2dMes();
         s2dMesRestoreIcon(mes, 0);
         s2dMesRestoreIcon(mes, 2);

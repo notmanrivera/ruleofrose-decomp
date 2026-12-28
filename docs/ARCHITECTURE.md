@@ -217,7 +217,7 @@ sequenceDiagram
     Main->>VM: func_0020F98C, run global, world and area threads
     Main->>Gam: gamManUpdate, positions, listener, triggers
     Main->>Tasks: func_001E7A20, exec every due task
-    Tasks->>Gam: func_001C57A0, pause and resume handling
+    Tasks->>Gam: gamStepPause, pause and resume handling
     Main->>Sys: MagSystem::update
     Sys->>Sys: pads, scene update, sound, draw, vsync, send packet
     Main->>Gam: func_001C53D8, empty
@@ -277,7 +277,7 @@ placeholder `Foo__vfunc_04` on any task class is that class's `exec`.
   re-inserted; a paused node (state 1) is only moved on; a node marked for
   removal (state 2) is retired. Afterwards it removes every state-2 node
   left in the list, records the ids of the live tasks in `m_history`, and
-  runs `GamMan`'s pause handler (`func_001C57A0`). **[D]** (line 2467:
+  runs `GamMan`'s pause handler (`gamStepPause`). **[D]** (line 2467:
   "139/140 differ", 96 edits from matching)
 - **Other operations** **[M]**: remove (`func_001E7C7C`, line 2519: `term()`,
   then delete if flag bit 0), find by id (`func_001E79C0`, line 2447), is
@@ -288,7 +288,7 @@ placeholder `Foo__vfunc_04` on any task class is that class's `exec`.
   node state is 0 running, 1 paused, 2 to be removed; only tasks of type
   0x10, 5, 0x13 and 0x14 are told through `pause()` (`func_001E7340`,
   line 2292).
-- **Pausing the game.** `func_001C57A0` (`src/game/gamman.cpp:1355`)
+- **Pausing the game.** `gamStepPause` (`src/game/gamman.cpp:1355`)
   pauses or resumes all tasks (`func_001E7544`) when `GamMan`'s system
   flags ask for it. **[M]**
 
@@ -327,7 +327,7 @@ flowchart TD
     Again --> Ready
     Exec -->|"returns nonzero, or lifetime over"| Remove["func_001E7C7C<br/>term(), delete if flag bit 0"]
     Kill["kill by id or type<br/>func_001E76B8, func_001E77B4"] -->|"state 2"| Remove
-    Run --> Pause["GamMan func_001C57A0<br/>pause or resume all tasks"]
+    Run --> Pause["GamMan gamStepPause<br/>pause or resume all tasks"]
 ```
 
 ## 5. The frame: MagSystem and MagScene

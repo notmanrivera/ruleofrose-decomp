@@ -718,24 +718,24 @@ extern "C" void func_00195B78(MnuMap *arg0, int arg1)
     int temp_s0;
 
     if (arg1 != 0) {
-        func_001C5168(&D_007812C0, 7, 0x10, 0x198);
-        func_001C51E0(&D_007812C0, 7, 0);
-        func_001C5094(&D_007812C0, 7, 1, 0);
-        func_001C5168(&D_007812C0, 6, 0x88, 0x198);
-        func_001C51E0(&D_007812C0, 6, 0);
-        func_001C5094(&D_007812C0, 6, 1, 0);
-        func_001C5168(&D_007812C0, 0xC, 0xFC, 0x198);
-        func_001C51E0(&D_007812C0, 0xC, 0);
-        func_001C5094(&D_007812C0, 0xC, 1, 0);
-        func_001C5168(&D_007812C0, 0xA, 0x118, 0x198);
-        func_001C51E0(&D_007812C0, 0xA, 0);
-        func_001C5094(&D_007812C0, 0xA, 1, 0);
-        func_001C5168(&D_007812C0, 9, 0x184, 0x198);
-        func_001C51E0(&D_007812C0, 9, 0);
-        func_001C5094(&D_007812C0, 9, 1, 0);
-        func_001C5168(&D_007812C0, 4, 0x1A8, 0x198);
-        func_001C51E0(&D_007812C0, 4, 0);
-        func_001C5094(&D_007812C0, 4, 1, 0);
+        gamSetIconPos(&D_007812C0, 7, 0x10, 0x198);
+        gamFadeInIcon(&D_007812C0, 7, 0);
+        gamShowIcon(&D_007812C0, 7, 1, 0);
+        gamSetIconPos(&D_007812C0, 6, 0x88, 0x198);
+        gamFadeInIcon(&D_007812C0, 6, 0);
+        gamShowIcon(&D_007812C0, 6, 1, 0);
+        gamSetIconPos(&D_007812C0, 0xC, 0xFC, 0x198);
+        gamFadeInIcon(&D_007812C0, 0xC, 0);
+        gamShowIcon(&D_007812C0, 0xC, 1, 0);
+        gamSetIconPos(&D_007812C0, 0xA, 0x118, 0x198);
+        gamFadeInIcon(&D_007812C0, 0xA, 0);
+        gamShowIcon(&D_007812C0, 0xA, 1, 0);
+        gamSetIconPos(&D_007812C0, 9, 0x184, 0x198);
+        gamFadeInIcon(&D_007812C0, 9, 0);
+        gamShowIcon(&D_007812C0, 9, 1, 0);
+        gamSetIconPos(&D_007812C0, 4, 0x1A8, 0x198);
+        gamFadeInIcon(&D_007812C0, 4, 0);
+        gamShowIcon(&D_007812C0, 4, 1, 0);
         if (arg0->m_unk148 == -1) {
             arg0->m_unk148 = sceneOpenWindow((MagScene *)arg0->m_scene, 0x200, 0x20, 0, -1);
         }
@@ -752,12 +752,12 @@ extern "C" void func_00195B78(MnuMap *arg0, int arg1)
         func_001874F4((MsgWin *)ctrl, temp_s0, (const char *)texture, 0);
         return;
     }
-    func_001C5094(&D_007812C0, 7, 0, 0);
-    func_001C5094(&D_007812C0, 6, 0, 0);
-    func_001C5094(&D_007812C0, 0xC, 0, 0);
-    func_001C5094(&D_007812C0, 0xA, 0, 0);
-    func_001C5094(&D_007812C0, 9, 0, 0);
-    func_001C5094(&D_007812C0, 4, 0, 0);
+    gamShowIcon(&D_007812C0, 7, 0, 0);
+    gamShowIcon(&D_007812C0, 6, 0, 0);
+    gamShowIcon(&D_007812C0, 0xC, 0, 0);
+    gamShowIcon(&D_007812C0, 0xA, 0, 0);
+    gamShowIcon(&D_007812C0, 9, 0, 0);
+    gamShowIcon(&D_007812C0, 4, 0, 0);
     sceneHideWindow((MagScene *)arg0->m_scene, (unsigned int)arg0->m_unk148, 1);
     temp_a1 = arg0->m_unk148;
     if (temp_a1 != -1) {
@@ -1270,9 +1270,9 @@ extern "C" void func_001973FC(MnuPBook *arg0)
     sceneHideWindow((MagScene *)arg0->m_scene, (unsigned int)arg0->m_msgId, 0);
     sceneClearPage((MagScene *)arg0->m_scene, (unsigned int)arg0->m_msgId);
     func_001985B0(arg0, (unsigned int)arg0->m_curPage);
-    func_001C5168(&D_007812C0, 4, 0xDC, 0x198);
-    func_001C51E0(&D_007812C0, 4, 0);
-    func_001C5094(&D_007812C0, 4, 0, 0);
+    gamSetIconPos(&D_007812C0, 4, 0xDC, 0x198);
+    gamFadeInIcon(&D_007812C0, 4, 0);
+    gamShowIcon(&D_007812C0, 4, 0, 0);
     func_0018741C((MsgWin *)temp_s1);
     temp_v0_2 = sceneOpenWindow((MagScene *)arg0->m_scene, 0x40, 0x20, 0, -1);
     arg0->m_unk134 = temp_v0_2;
@@ -1360,7 +1360,7 @@ extern "C" int exec__8MnuPBookP6BedPad(MnuPBook *arg0, BedPad *arg1)
         if (pbookRun(arg0, arg1) == 0) {
             requestFadeOut((MagScene *)arg0->m_scene, 0xF, 7, 0);
             func_0017F8FC(&D_007B2580, 2);
-            func_001C5094(&D_007812C0, 4, 0, 0);
+            gamShowIcon(&D_007812C0, 4, 0, 0);
             sceneHideWindow((MagScene *)arg0->m_scene, (unsigned int)arg0->m_unk134, 1);
             arg0->m_state = 4;
         }
@@ -1399,7 +1399,7 @@ extern "C" int pbookRun(MnuPBook *arg0, BedPad *arg1)
     unsigned int temp_v1_2;
 
     if (arg0->m_flags & 0x40000) {
-        func_001C5094(&D_007812C0, 4, 1, 0);
+        gamShowIcon(&D_007812C0, 4, 1, 0);
         sceneHideWindow((MagScene *)arg0->m_scene, (unsigned int)arg0->m_unk134, 0);
     }
     temp_v0 = arg0->m_unk124;

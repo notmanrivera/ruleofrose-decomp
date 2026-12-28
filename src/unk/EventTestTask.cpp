@@ -551,7 +551,7 @@ extern "C" void func_00217260(EventTestTask *self)
         if ((padRepeatU(pad1) >> BEDPAD_BIT_CROSS) & 1) {
             float pos[4] __attribute__((aligned(16)));
             memset(pos, 0, sizeof(pos));
-            func_001C6A40(&D_007812C0, 0x20);
+            gamControlOff(&D_007812C0, 0x20);
             setPcPosAMJ(&D_007812C0, pos);
             gamRequestJump(&D_007812C0, 2, self->m_unk0C[self->m_unk14].m_id, 0, -1, (int)0xCCCCCCCD);
             D_002DB2A4 = 0;

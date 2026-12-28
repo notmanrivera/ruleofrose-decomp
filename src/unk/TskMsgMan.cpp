@@ -79,16 +79,16 @@ static inline void s2dBgFinishWait(S2dBg *p)
 extern "C" int func_0010456C(UtlHitLine *);
 extern "C" void processFadeRequest(MagScene *, int *);
 extern "C" void func_001CB57C(GamMan *, float *);
-extern "C" void func_001C65E8(GamMan *, int);
+extern "C" void gamControlOn(GamMan *, int);
 extern "C" int func_001A074C(MnuSub104 *);
 extern "C" void func_001A0684(MnuSub104 *, int);
 extern "C" void func_00211BE4(ScrMan *, unsigned int, int, int, int);
 extern "C" int func_00213D00(ScrMan *, unsigned int, int);
 extern "C" void gamRequestJump(GamMan *, int, int, int, int, int);
-extern "C" void func_001C5D08(GamMan *, int);
+extern "C" void gamEndItemUse(GamMan *, int);
 extern "C" int func_001A0BA0(MnuSub104 *);
 extern "C" int func_001A06D4(MnuSub104 *, int);
-extern "C" void func_001CF95C(GamMan *);
+extern "C" void gamCloseMessage(GamMan *);
 extern "C" void func_001F0F9C(unsigned int, float, float);
 extern "C" int s2dMesClearFlag2(S2dMes *, int);
 extern "C" int s2dMesSetFlag2(S2dMes *, int);
@@ -205,7 +205,7 @@ extern "C" void func_001F184C(TskFrameFunc *arg0, int theType, void *theParam, i
         break;
     case 6:
         arg0->m_func = &TskFrameFunc::execType6;
-        func_001C6A40(&D_007812C0, 0x100000);
+        gamControlOff(&D_007812C0, 0x100000);
         setStep(arg0, theParam != 0);
         D_007B205C->m_unk54 = 0;
         break;
@@ -558,36 +558,36 @@ extern "C" int func_001F2BCC(TskFrameFunc *arg0)
     return 0;
 }
 
-extern "C" int func_001CF9D4(GamMan *);
+extern "C" int gamIsMessageOpen(GamMan *);
 extern "C" int func_001F2D38(TskFrameFunc *arg0)
 {
     switch (arg0->m_step) {
     case 100:
         requestFadeIn(D_006E9840.getScene(), 0xA, 7, 0);
-        func_001CFA5C(&D_007812C0, 0xD, -1, -1, -1, -1);
-        if (func_001CF9D4(&D_007812C0) == 0) return 0;
+        gamOpenSystemMessage(&D_007812C0, 0xD, -1, -1, -1, -1);
+        if (gamIsMessageOpen(&D_007812C0) == 0) return 0;
         ++arg0->m_step;
         break;
     case 101:
-        if (func_001CF9D4(&D_007812C0)) return 0;
+        if (gamIsMessageOpen(&D_007812C0)) return 0;
         ++arg0->m_step;
         break;
     case 102:
-        func_001C65E8(&D_007812C0, 0x100000);
-        func_001C6A40(&D_007812C0, 0x8000);
+        gamControlOn(&D_007812C0, 0x100000);
+        gamControlOff(&D_007812C0, 0x8000);
         return 1;
     case 200:
         requestFadeIn(D_006E9840.getScene(), 0xA, 7, 0);
-        func_001CFA5C(&D_007812C0, 0xE, -1, -1, -1, -1);
-        if (func_001CF9D4(&D_007812C0) == 0) return 0;
+        gamOpenSystemMessage(&D_007812C0, 0xE, -1, -1, -1, -1);
+        if (gamIsMessageOpen(&D_007812C0) == 0) return 0;
         ++arg0->m_step;
         break;
     case 201:
-        if (func_001CF9D4(&D_007812C0)) return 0;
+        if (gamIsMessageOpen(&D_007812C0)) return 0;
         ++arg0->m_step;
         break;
     case 202:
-        func_001C65E8(&D_007812C0, 0x100000);
+        gamControlOn(&D_007812C0, 0x100000);
         return 1;
     }
     return 0;
@@ -620,7 +620,7 @@ extern "C" int func_001F2F0C(TskFrameFunc *arg0)
 
     switch (arg0->m_step) {
     case 100:
-        func_001C6A40(&D_007812C0, 0x100000);
+        gamControlOff(&D_007812C0, 0x100000);
         arg0->m_cnt = 1;
         requestFadeOut(D_006E9840.getScene(), 0x78, 7, 0);
         arg0->m_step = 101;
@@ -757,7 +757,7 @@ extern "C" int func_001F370C(TskFrameFunc *arg0)
 
 extern "C" int func_001F3760()
 {
-    func_001C5D08(&D_007812C0, 1);
+    gamEndItemUse(&D_007812C0, 1);
     return 1;
 }
 
@@ -776,7 +776,7 @@ extern "C" int func_001F37B8()
     return 1;
 }
 
-extern "C" int func_001C574C(GamMan *);
+extern "C" int gamIsFading(GamMan *);
 extern "C" int s2dMesSetShown(S2dMes *, int, int);
 extern "C" int s2dMesSetAnimated(S2dMes *, int, int);
 extern "C" int s2dMesSetTrackNo(S2dMes *, int, int);
@@ -797,13 +797,13 @@ extern "C" int func_001F3824(TskFrameFunc *arg0)
         }
         return 1;
     case 1:
-        if (!func_001C574C(&D_007812C0)) {
+        if (!gamIsFading(&D_007812C0)) {
         if ((unsigned int)(D_006E9840.getPcState() - 5) >= 3) {
             D_007812C0.unsetSysFlg2(0x80000);
             D_007812C0.unsetSysFlg2(0x40000);
             return 1;
         }
-            func_001C6A40(&D_007812C0, 0x100000);
+            gamControlOff(&D_007812C0, 0x100000);
             func_001F5BDC(getPCOid(&D_007812C0), 1, 0x1E, 0, 0, 1.0f / 60.0f, 32769.0f);
             int prm[16];
             memset(prm, 0, sizeof(prm));
@@ -831,8 +831,8 @@ extern "C" int func_001F3824(TskFrameFunc *arg0)
         break;
     case 4:
         if (!D_007812C0.chkSysFlg2(8)) {
-            func_001CF95C(&D_007812C0);
-            func_001C65E8(&D_007812C0, 0x100000);
+            gamCloseMessage(&D_007812C0);
+            gamControlOn(&D_007812C0, 0x100000);
             return 1;
         }
         break;
@@ -1100,7 +1100,7 @@ void TskMovie::term()
     int *p = &D_007B2060->m_flags;
 
     *p &= 0xF7FFFFFF;
-    func_001CF95C(&D_007812C0);
+    gamCloseMessage(&D_007812C0);
     D_006FBD80.getS2dMan()->closeMovie();
     int v = 2;
     MagSystem::m_v_rate = v;

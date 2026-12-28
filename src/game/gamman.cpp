@@ -46,8 +46,8 @@ extern "C" void sceneCloseMenu(MagScene *);
 extern "C" void func_001E1FA4(GamSndMan *);
 extern "C" void func_001DDC80(GamTrgMan *);
 extern "C" void func_001DDAA8(GamTrgMan *);
-extern "C" void func_001CF6BC(GamMan *, int, int *);
-extern "C" void func_001C65E8(GamMan *, int) ASM_NOTHROW;
+extern "C" void gamShowMessageBack(GamMan *, int, int *);
+extern "C" void gamControlOn(GamMan *, int) ASM_NOTHROW;
 extern "C" int func_001C58B8(GamMan *, int);
 extern "C" void gamPlaceDogByPc(GamMan *);
 extern "C" void func_001CBB80(GamMan *, int);
@@ -61,7 +61,7 @@ extern "C" void func_001D95C4(ObjStat *, int);
 extern "C" int func_001D9F84(ACHRstat *);
 extern "C" int func_001DA05C(ACHRstat *);
 extern "C" void func_001D8FEC(ObjStat *, int);
-extern "C" void func_001C541C(GamMan *, int);
+extern "C" void gamSetDogMode(GamMan *, int);
 extern "C" int func_001D9830(ObjStat *, const ObjStatSave *);
 extern "C" int func_001C9920(GamMan *, int, int, void *, void *);
 extern "C" int func_001C9C1C(GamMan *, unsigned int, int);
@@ -168,7 +168,7 @@ static inline GamItem *itemAt_8AE8(GamItem *base, int off)
 {
     return (GamItem *)((char *)base + off);
 }
-extern "C" void func_001C5BF4(GamMan *, int) throw();
+extern "C" void gamPauseTasks(GamMan *, int) throw();
 extern "C" void func_001C7210(GamMan *, unsigned int, unsigned short, int);
 extern "C" int func_001D1C80(GamMan *, unsigned int, int, void *);
 extern "C" void func_001D88FC(ObjStat *);
@@ -177,13 +177,13 @@ extern "C" void func_001E7618(GamTaskMan *);
 extern "C" void func_001635E0(EmyManager *);
 extern "C" void func_001E2178(GamSndMan *);
 extern "C" void gamForgetSectors(GamMan *);
-extern "C" int func_001C574C(GamMan *self) throw();
-extern "C" int func_001C58C0(GamMan *, int);
+extern "C" int gamIsFading(GamMan *self) throw();
+extern "C" int gamFreezeEnemies(GamMan *, int);
 extern "C" void func_001D3B44(GamMan *);
 extern "C" int s2dMesFadeIn(S2dMes *, int, int);
 extern "C" int s2dMesFadeOut(S2dMes *, int, int);
 extern "C" int s2dMesSetOffset3(S2dMes *, int, int, int, int);
-extern "C" void func_001CF95C(GamMan *);
+extern "C" void gamCloseMessage(GamMan *);
 extern "C" void gamDropWorld(GamMan *);
 extern "C" void gamResetWorld(GamMan *);
 extern "C" void func_001DD414(GamTrgMan *);
@@ -246,7 +246,7 @@ extern "C" int s2dMesResetColor(S2dMes *, int);
 extern "C" int s2dMesClearFlag2(S2dMes *, int);
 extern "C" void func_001CC250(GamMan *, int, int, int, int, int);
 extern "C" int func_001DB8E8(GamMapObj *, unsigned int, int);
-extern "C" void func_001CF7D0(GamMan *, const GamMsgRect *);
+extern "C" void gamSetMessageRect(GamMan *, const GamMsgRect *);
 extern char D_006E9640[];   // a text buffer: sprintf writes it
 struct Entry1F84 {
     int data[12];
@@ -1149,7 +1149,7 @@ placed:
 extern "C" void gamRestoreChars(GamMan *arg0)
 {
     if (arg0->chkSysFlg2(0x40)) {
-        func_001C541C(arg0, arg0->m_inuMode);
+        gamSetDogMode(arg0, arg0->m_inuMode);
         func_001D9830(arg0->m_pc, (const ObjStatSave *)arg0->m_pcSave);
         if (arg0->m_dog != 0) {
             func_001D9830(arg0->m_dog, (const ObjStatSave *)arg0->m_dogSave);
@@ -1276,8 +1276,8 @@ extern "C" void gamShowMapName(GamMan *arg0)
         param.m_unk10 = 0x20;
         param.m_unk14 = 0;
         param.m_unk18 = 0;
-        func_001CF7D0(arg0, &param);
-        func_001CF854(arg0, D_006E9640, 0, 0xB4);
+        gamSetMessageRect(arg0, &param);
+        gamShowMessage(arg0, D_006E9640, 0, 0xB4);
     }
 }
 
@@ -1426,7 +1426,7 @@ extern "C" void func_001C4FC0()
     }
 }
 
-extern "C" void func_001C5094(GamMan *arg0, int arg1, int arg2, int arg3)
+extern "C" void gamShowIcon(GamMan *arg0, int arg1, int arg2, int arg3)
 {
     if (arg2 != 0) {
         S2dMes *p = D_006FBD80.getS2dMes();
@@ -1443,14 +1443,14 @@ extern "C" void func_001C5094(GamMan *arg0, int arg1, int arg2, int arg3)
     s2dMesSetAnimated(p, arg1, 0);
 }
 
-extern "C" void func_001C5168(GamMan *unused, int arg1, int arg2, int arg3)
+extern "C" void gamSetIconPos(GamMan *unused, int arg1, int arg2, int arg3)
 {
     S2dMes *p = D_006FBD80.getS2dMes();
     s2dMesSetOffset(p, arg1, 0, 0);
     s2dMesSetPos(p, arg1, arg2 << 4, arg3 << 4);
 }
 
-extern "C" void func_001C51E0(GamMan *arg0, int arg1, int arg2)
+extern "C" void gamFadeInIcon(GamMan *arg0, int arg1, int arg2)
 {
     S2dMes *p = D_006FBD80.getS2dMes();
 
@@ -1458,7 +1458,7 @@ extern "C" void func_001C51E0(GamMan *arg0, int arg1, int arg2)
     s2dMesFadeIn(p, arg1, arg2);
 }
 
-extern "C" void func_001C5240(GamMan *, int theFirst, int theSecond)
+extern "C" void gamFadeOutIcon(GamMan *, int theFirst, int theSecond)
 {
     MagScene *scene = &D_006FBD80;
     s2dMesFadeOut(&scene->m_s2dMes, theFirst, theSecond);
@@ -1490,18 +1490,18 @@ extern "C" void gamManUpdate(GamMan *arg0)
 extern "C" void func_001C53D8(GamMan *) {
 }
 
-extern "C" void func_001C53E0(GamMan *arg0, int arg1)
+extern "C" void gamSetPcType(GamMan *arg0, int arg1)
 {
     arg0->m_pcType = arg1;
     setPlayer__9MagSystemii(&D_006E9840, arg0->m_pcChrNo, arg1);
 }
 
-extern "C" void func_001C541C(GamMan *self, int mode)
+extern "C" void gamSetDogMode(GamMan *self, int mode)
 {
     self->m_inuMode = mode;
     switch (mode) {
     case 1: {
-        func_001C6A40(self, 0x200000);
+        gamControlOff(self, 0x200000);
         if (self->m_dog != 0) {
             func_001D95C4(self->m_dog, 0);
             self->m_dog->unsetFlg(0x10000000);
@@ -1514,13 +1514,13 @@ extern "C" void func_001C541C(GamMan *self, int mode)
         *word |= 2;
         word = reinterpret_cast<unsigned int *>(script->m_varBufB + wordOffset);
         *word |= secondFlag;
-        func_001C65E8(self, 0x100);
+        gamControlOn(self, 0x100);
         func_00144334(1);
         return;
     }
     case 2: {
-        func_001C65E8(self, 0x200000);
-        func_001C6A40(self, 0x100);
+        gamControlOn(self, 0x200000);
+        gamControlOff(self, 0x100);
         if (self->m_dog != 0) {
             func_001D95C4(self->m_dog, 1);
             self->m_dog->setFlg(0x10000000);
@@ -1537,8 +1537,8 @@ extern "C" void func_001C541C(GamMan *self, int mode)
         return;
     }
     case 3: {
-        func_001C6A40(self, 0x200000);
-        func_001C6A40(self, 0x100);
+        gamControlOff(self, 0x200000);
+        gamControlOff(self, 0x100);
         if (self->m_dog != 0) {
             func_001D95C4(self->m_dog, 1);
             self->m_dog->setFlg(0x10000000);
@@ -1555,8 +1555,8 @@ extern "C" void func_001C541C(GamMan *self, int mode)
         return;
     }
     case 4: {
-        func_001C6A40(self, 0x200000);
-        func_001C6A40(self, 0x100);
+        gamControlOff(self, 0x200000);
+        gamControlOff(self, 0x100);
         if (self->m_dog != 0) {
             func_001D95C4(self->m_dog, 0);
             self->m_dog->unsetFlg(0x10000000);
@@ -1575,7 +1575,7 @@ extern "C" void func_001C541C(GamMan *self, int mode)
     }
 }
 
-extern "C" int func_001C574C(GamMan *self) throw()
+extern "C" int gamIsFading(GamMan *self) throw()
 {
     MagSystem *system = reinterpret_cast<MagSystem *>(&D_006E9840);
     int mode = getFadeState(&system->m_scene);
@@ -1587,20 +1587,20 @@ extern "C" int func_001C574C(GamMan *self) throw()
     return 0;
 }
 
-extern "C" void func_001C57A0(GamMan *arg0)
+extern "C" void gamStepPause(GamMan *arg0)
 {
     if (arg0->chkSysFlg2(0xC)) {
         if (arg0->chkSysFlg2(4)) {
             func_001E7544(&D_007A3D80, 1);
             func_001C58B8((GamMan *)arg0, 1);
-            func_001C58C0(arg0, 1);
+            gamFreezeEnemies(arg0, 1);
             func_00144334(0);
             arg0->m_sysFlg2 &= ~4;
         } else {
-            if (func_001C574C(arg0) == 0 || arg0->chkSysFlg2(0x10)) {
+            if (gamIsFading(arg0) == 0 || arg0->chkSysFlg2(0x10)) {
                 arg0->m_sysFlg2 &= ~0x10;
                 func_001E7544(&D_007A3D80, 0);
-                func_001C58C0(arg0, 0);
+                gamFreezeEnemies(arg0, 0);
                 func_001C58B8((GamMan *)arg0, 0);
                 func_001D3B44(arg0);
                 arg0->m_sysFlg2 &= ~8;
@@ -1614,7 +1614,7 @@ extern "C" int func_001C58B8(GamMan *, int)
     return 0;
 }
 
-extern "C" int func_001C58C0(GamMan *self, int arg1)
+extern "C" int gamFreezeEnemies(GamMan *self, int arg1)
 {
     GamList<ACHRstat *>::iterator it;
     GamList<ACHRstat *>::iterator last;
@@ -1644,7 +1644,7 @@ extern "C" int func_001C58C0(GamMan *self, int arg1)
     return 1;
 }
 
-extern "C" void func_001C5A5C(GamMan *self, int arg1)
+extern "C" void gamHideEnemies(GamMan *self, int arg1)
 {
     GamList<ACHRstat *>::iterator it;
     GamList<ACHRstat *>::iterator last;
@@ -1679,7 +1679,7 @@ struct GamPausedTaskTypes {
 };
 extern const GamPausedTaskTypes D_002FB930;
 
-extern "C" void func_001C5BF4(GamMan *self, int mode) throw()
+extern "C" void gamPauseTasks(GamMan *self, int mode) throw()
 {
     func_001E17B4(self->getGamSnd(), 0);
     self->m_sysFlg2 &= ~(8);
@@ -1696,13 +1696,13 @@ extern "C" void func_001C5BF4(GamMan *self, int mode) throw()
     }
 }
 
-extern "C" void func_001C5D08(GamMan *arg0, int arg1)
+extern "C" void gamEndItemUse(GamMan *arg0, int arg1)
 {
     if (arg1 != 0) {
         D_007B205C->m_unk54 = 0;
     }
     D_007B205C->m_evtKind = -1;
-    func_001C6A40((GamMan *)&D_007812C0, 0x2000);
+    gamControlOff((GamMan *)&D_007812C0, 0x2000);
     D_007812C0.unsetSysFlg2(0x80);
     if ((arg0->chkSysFlg2(0x80000)) && (func_001E7D7C((GamTaskMan *)&D_007A3D80, arg0->m_itemUseTaskID) == 0)) {
         int temp_v0 = (int)__builtin_new(0x80);
@@ -1711,10 +1711,10 @@ extern "C" void func_001C5D08(GamMan *arg0, int arg1)
     }
 }
 
-extern "C" void func_001C5E1C(GamMan *arg0, int arg1)
+extern "C" void gamPause(GamMan *arg0, int arg1)
 {
     arg0->setSysFlg2(4);
-    func_001C6A40((GamMan *)arg0, 2);
+    gamControlOff((GamMan *)arg0, 2);
     do {
         switch (arg1) {
         case -2:
@@ -1728,27 +1728,27 @@ extern "C" void func_001C5E1C(GamMan *arg0, int arg1)
         case 0x10002:
         case 0x10003:
         case 0x10004:
-            func_001C5BF4(arg0, 1);
+            gamPauseTasks(arg0, 1);
             break;
         case 0x10001:
-            func_001C5BF4(arg0, 2);
+            gamPauseTasks(arg0, 2);
             break;
         case 0x1000A:
             arg0->setSysFlg2(0x20);
-            func_001C5BF4(arg0, 1);
+            gamPauseTasks(arg0, 1);
             break;
         case 0x10008:
         case 0x10009:
         default:
             if (arg1 < 0x20000 || arg1 >= 0x400000) {
-                func_001C5BF4(arg0, 1);
+                gamPauseTasks(arg0, 1);
             }
             break;
         }
     } while (0);
 }
 
-extern "C" void func_001C5F70(GamMan *arg0, int)
+extern "C" void gamResume(GamMan *arg0, int)
 {
     if ((int)arg0->m_sysFlg2 & 0x20) {
         S2dMes *p = D_006FBD80.getS2dMes();
@@ -1892,13 +1892,13 @@ extern "C" void func_001C651C(GamMan *arg0)
     }
 }
 
-extern "C" void func_001C65E8(GamMan *arg0, int arg1)
+extern "C" void gamControlOn(GamMan *arg0, int arg1)
 {
     if (arg1 & 0x100000) {
-        func_001C5F70(arg0, 0);
+        gamResume(arg0, 0);
     }
     if (arg1 & 0x100004) {
-        func_001C58C0(arg0, 0);
+        gamFreezeEnemies(arg0, 0);
         func_001C58B8((GamMan *)arg0, 0);
         arg0->m_sysFlg &= ~0x10000;
         arg0->m_sysFlg2 &= ~0x08000000;
@@ -1916,8 +1916,8 @@ extern "C" void func_001C65E8(GamMan *arg0, int arg1)
         if (arg0->m_pcEquipItemChrID != -1) {
             setMagSceneActorHide(D_006FBD80, arg0->m_pcEquipItemChrID, false);
         }
-        func_001C6A04(arg0);
-        func_001C687C(arg0, arg0->m_pcOid);
+        gamFindGrabbers(arg0);
+        gamShowHeld(arg0, arg0->m_pcOid);
         func_001E1920(arg0->getGamSnd(), 0, 0, 1);
     }
     if (arg1 & 0x100104) {
@@ -1937,7 +1937,7 @@ extern "C" void func_001C65E8(GamMan *arg0, int arg1)
     arg0->m_sysFlg |= arg1;
 }
 
-extern "C" void func_001C687C(GamMan *self, unsigned int theOID)
+extern "C" void gamShowHeld(GamMan *self, unsigned int theOID)
 {
     if (func_001D046C(self, theOID) != 0 && ((theOID >> 28) & 3) == 1) {
         int attach = ((ObjStat *)self->getACHRstat(theOID))->get_attach_id();
@@ -1955,20 +1955,20 @@ extern "C" void func_001C687C(GamMan *self, unsigned int theOID)
     }
 }
 
-extern "C" void func_001C6A04(GamMan *arg0)
+extern "C" void gamFindGrabbers(GamMan *arg0)
 {
     func_00163AB8(&D_007B2140, &arg0->m_emyOid1, &arg0->m_emyOid2);
 }
 
-extern "C" void func_001C6A40(GamMan *self, unsigned int flags)
+extern "C" void gamControlOff(GamMan *self, unsigned int flags)
 {
     if (flags & 0x100000) {
-        func_001C5E1C(self, -1);
+        gamPause(self, -1);
     }
     if (flags & 0x100004) {
         self->m_sysFlg |= 0x10000;
         self->m_sysFlg2 = (self->m_sysFlg2 | 0x800) & 0xFFF7FFFF;
-        func_001C58C0(self, 1);
+        gamFreezeEnemies(self, 1);
         func_001C58B8((GamMan *)self, 1);
         if (self->m_pc != 0) {
             func_001CB24C((GamMan *)self, -1);
@@ -4080,8 +4080,8 @@ extern "C" void func_001CB608(GamMan *arg0, int kind, void *data)
 
 extern "C" void gamEndWorld(GamMan *arg0)
 {
-    func_001C6A40((GamMan *)arg0, 0x100000);
-    func_001CF95C(arg0);
+    gamControlOff((GamMan *)arg0, 0x100000);
+    gamCloseMessage(arg0);
     func_001CB01C(arg0, 2);
     gamDropWorld(arg0);
     gamResetWorld(arg0);
@@ -4611,7 +4611,7 @@ extern "C" void gamRequestJump(GamMan *arg0, int arg1, int arg2, int arg3, int a
         }
     } else {
         if (arg1 == arg0->m_curStat && arg1 == 2 && arg0->m_mapNo == arg2) {
-            func_001C65E8(arg0, 0x100000);
+            gamControlOn(arg0, 0x100000);
         } else {
             arg0->m_unk2221C = 3;
         block_9:
@@ -4662,7 +4662,7 @@ extern "C" void gamStepJump(GamMan *self)
             }
             self->m_camPathSet = -1;
             func_001C7210(self, 1, 0, 0);
-            func_001C6A40((GamMan *)self, 0x100000);
+            gamControlOff((GamMan *)self, 0x100000);
             if (self->m_unk2221C != 3) {
                 if (self->m_unk2221C == 5) {
                     gamDropWorld(self);
@@ -4780,7 +4780,7 @@ extern "C" void gamDoJump(GamMan *self)
     } else {
         sysWork()->m_unk08 = self->m_unk21F80;
     }
-    func_001C65E8(self, 2);
+    gamControlOn(self, 2);
     func_001E7544(&D_007A3D80, 0);
 #ifdef ROR_ENHANCE
     ror_enhance_arrive();
@@ -4915,8 +4915,8 @@ extern "C" void gamDropWorld(GamMan *self)
     self->m_callBackSeqEvt[1] = 0;
     int fade[7];
     fade[4] = 0;
-    func_001CF95C(self);
-    func_001CF6BC(self, 0, fade);
+    gamCloseMessage(self);
+    gamShowMessageBack(self, 0, fade);
     func_001CBD0C(self, 0);
     func_0020F0C8(&D_007A4440, 1);
     gamDropObjects(self);
@@ -5357,7 +5357,7 @@ static inline S2dMes *getS2dMes()
     return D_006FBD80.getS2dMes();
 }
 
-extern "C" void func_001CF6BC(GamMan *arg0, int arg1, int *arg2)
+extern "C" void gamShowMessageBack(GamMan *arg0, int arg1, int *arg2)
 {
     if (arg1 != 0) {
         getS2dMes()->setMessageSpriteDispOn_(3, arg2[0], true);
@@ -5369,12 +5369,12 @@ extern "C" void func_001CF6BC(GamMan *arg0, int arg1, int *arg2)
     }
 }
 
-extern "C" void func_001CF7D0(GamMan *arg0, const GamMsgRect *arg1)
+extern "C" void gamSetMessageRect(GamMan *arg0, const GamMsgRect *arg1)
 {
     arg0->m_msgRect = *arg1;
 }
 
-extern "C" void func_001CF854(GamMan *arg0, const char *arg1, int arg2, int arg3)
+extern "C" void gamShowMessage(GamMan *arg0, const char *arg1, int arg2, int arg3)
 {
     TskMsgMan *temp_v0;
 
@@ -5387,7 +5387,7 @@ extern "C" void func_001CF854(GamMan *arg0, const char *arg1, int arg2, int arg3
     func_001E71FC((GamTaskMan *)&D_007A3D80, 1, -1, 1, 0, temp_v0, 0, (int *)&arg0->m_msgTaskID, 0x11);
 }
 
-extern "C" void func_001CF95C(GamMan *arg0)
+extern "C" void gamCloseMessage(GamMan *arg0)
 {
     if (func_001E7D7C((GamTaskMan *)&D_007A3D80, arg0->m_msgTaskID) != 0) {
         func_001E7724((GamTaskMan *)&D_007A3D80, arg0->m_msgTaskID);
@@ -5396,7 +5396,7 @@ extern "C" void func_001CF95C(GamMan *arg0)
     arg0->m_msgMode = 0;
 }
 
-extern "C" int func_001CF9D4(GamMan *self)
+extern "C" int gamIsMessageOpen(GamMan *self)
 {
     register GamMan *self_reg PS2_REG("$16") = self;
     register int var_s1 PS2_REG("$17") = 0;
@@ -5416,13 +5416,13 @@ block_3:
     return var_s1;
 }
 
-extern "C" void func_001CFA5C(GamMan *self, int theA, int theB, int theC, int theD, int theE)
+extern "C" void gamOpenSystemMessage(GamMan *self, int theA, int theB, int theC, int theD, int theE)
 {
     MagSystem *system = reinterpret_cast<MagSystem *>(&D_006E9840);
     self->m_sysMsgHND = system->m_scene.openSystemMessage(theA, 0, 0);
 }
 
-extern "C" void func_001CFAA8(GamMan *arg0)
+extern "C" void gamCloseSystemMessage(GamMan *arg0)
 {
     int temp_v0 = arg0->m_sysMsgHND;
     if (temp_v0 != -1) {
@@ -5434,7 +5434,7 @@ extern "C" void func_001CFAA8(GamMan *arg0)
     arg0->m_msgMode = 0;
 }
 
-extern "C" void func_001CFB38(GamMan *arg0, int arg1)
+extern "C" void gamSetSystemMessage(GamMan *arg0, int arg1)
 {
     arg0->m_sysMsgHND = arg1;
 }

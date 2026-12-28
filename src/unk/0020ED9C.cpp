@@ -202,7 +202,7 @@ extern "C" void func_0020F428(ScrMan *arg0, ScrCtx *arg1)
         func_001E0C2C(trg, 5, arg1->m_trgId, 0);
     }
     if (arg1->m_flags & 0x40) {
-        func_001C6A40(&D_007812C0, 0x8000);
+        gamControlOff(&D_007812C0, 0x8000);
     }
     ScrBlock780 *temp_a0 = arg1->m_savedStack;
     if (temp_a0 != 0) {

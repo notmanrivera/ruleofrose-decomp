@@ -48,12 +48,12 @@ extern "C" int cineScoShow(S2dCineSco *, int);
 extern "C" int cineScoHide(S2dCineSco *, int);
 extern "C" void gamResetWorld(GamMan *);
 extern "C" void gamUnloadPcMotion(GamMan *, int);
-extern "C" void func_001C53E0(GamMan *, int);
-extern "C" void func_001C541C(GamMan *, int);
-extern "C" void func_001C5A5C(GamMan *, int);
+extern "C" void gamSetPcType(GamMan *, int);
+extern "C" void gamSetDogMode(GamMan *, int);
+extern "C" void gamHideEnemies(GamMan *, int);
 extern "C" void func_001C5FFC(GamMan *);
 extern "C" void func_001C621C(GamMan *);
-extern "C" void func_001C65E8(GamMan *, int);
+extern "C" void gamControlOn(GamMan *, int);
 extern "C" void func_001C6F08(GamMan *, int, void *);
 extern "C" void func_001C7210(GamMan *, unsigned int, unsigned short, int);
 extern "C" int func_001C7DA8(GamMan *, int);
@@ -69,9 +69,9 @@ extern "C" void func_001CC044(GamMan *, int, unsigned int, int, unsigned short, 
 extern "C" void func_001CC250(GamMan *, int, int, int, int, int);
 extern "C" void func_001CC970(GamMan *, int);
 extern "C" void gamDropPlacedObjects(GamMan *, int);
-extern "C" void func_001CF6BC(GamMan *, int, int *);
-extern "C" void func_001CF7D0(GamMan *, const GamMsgRect *);
-extern "C" void func_001CF95C(GamMan *);
+extern "C" void gamShowMessageBack(GamMan *, int, int *);
+extern "C" void gamSetMessageRect(GamMan *, const GamMsgRect *);
+extern "C" void gamCloseMessage(GamMan *);
 extern "C" int func_001D1C80(GamMan *, unsigned int, int, void *);
 extern "C" void func_001D2724(GamMan *, unsigned int, int);
 extern "C" ObjStat *func_001D2D00(GamMan *, unsigned int);
@@ -388,7 +388,7 @@ INCLUDE_RODATA("asm/nonmatchings/system/sysnowloading", D_002FF900);
 
 extern "C" int sceneGetMotionNo(MagScene *, int);
 extern "C" int func_001CB1C0(GamMan *);
-extern "C" int func_001CF9D4(GamMan *);
+extern "C" int gamIsMessageOpen(GamMan *);
 extern "C" int func_00213D00(ScrMan *, unsigned int, int);
 extern "C" int func_00213E78(ScrMan *, const char *);
 extern DogActor D_006FE6A0[];
@@ -435,7 +435,7 @@ extern "C" int vmWait(unsigned int arg0, unsigned int arg1, int arg2)
         }
         return (D_007812C0.func_001D1A48() == 0) ? 0 : 0xCCCCCCCC;
     case 7:
-        return (func_001CF9D4(&D_007812C0) == 0) ? 0 : 0xCCCCCCCC;
+        return (gamIsMessageOpen(&D_007812C0) == 0) ? 0 : 0xCCCCCCCC;
     case 8:
         return (func_001E7D7C(&D_007A3D80, D_007A356C) == 0) ? 0 : 0xCCCCCCCC;
     case 9: {
@@ -502,25 +502,25 @@ extern "C" int func_00205928(int arg0, int arg1, int arg2)
             var_v1[0] = 0;
             var_v1[1] = 0;
         }
-        func_001CF854(&D_007812C0, (const char *)arg1, 0, 0xB4);
+        gamShowMessage(&D_007812C0, (const char *)arg1, 0, 0xB4);
         break;
     case 2:
-        func_001CF854(&D_007812C0, (const char *)arg1, arg2, 0xB4);
+        gamShowMessage(&D_007812C0, (const char *)arg1, arg2, 0xB4);
         break;
     case 3:
-        func_001CFA5C(&D_007812C0, arg1, -1, -1, -1, -1);
+        gamOpenSystemMessage(&D_007812C0, arg1, -1, -1, -1, -1);
         break;
     case 4:
         (*(int *)&D_007A3898) = arg1;
         break;
     case 5:
-        func_001CF854(&D_007812C0, (const char *)arg1, 0, arg2);
+        gamShowMessage(&D_007812C0, (const char *)arg1, 0, arg2);
         break;
     case 10:
-        func_001CF6BC(&D_007812C0, 1, (int *)arg1);
+        gamShowMessageBack(&D_007812C0, 1, (int *)arg1);
         break;
     case 11:
-        func_001CF6BC(&D_007812C0, 0, (int *)arg1);
+        gamShowMessageBack(&D_007812C0, 0, (int *)arg1);
         break;
     case 20:
         base = &D_007812C0;
@@ -538,7 +538,7 @@ extern "C" int func_00205928(int arg0, int arg1, int arg2)
 extern "C" int func_00205B18(int arg0, const GamMsgRect *arg1)
 {
     if (arg0 == 1) {
-        func_001CF7D0(&D_007812C0, arg1);
+        gamSetMessageRect(&D_007812C0, arg1);
     }
     return 0;
 }
@@ -547,7 +547,7 @@ extern "C" int func_00205B18(int arg0, const GamMsgRect *arg1)
 extern "C" int func_00205B44(int arg0)
 {
     if (arg0 == 1) {
-        func_001CF95C(&D_007812C0);
+        gamCloseMessage(&D_007812C0);
     }
     return 0;
 }
@@ -960,12 +960,12 @@ extern "C" int func_00206944()
 
 
 struct GamScriptBlock;
-extern "C" void func_001C5BF4(GamMan *, int);
+extern "C" void gamPauseTasks(GamMan *, int);
 extern "C" void func_001C98B8(GamMan *);
 extern "C" void sceneRequestMenu(MagScene *, int, int);
 extern "C" void func_001E17B4(GamSndMan *, int);
 extern "C" void func_001C82F8(GamMan *, unsigned short, int);
-extern "C" void func_001CFB38(GamMan *, int);
+extern "C" void gamSetSystemMessage(GamMan *, int);
 extern "C" void func_001CBDFC(GamMan *, int, GamScriptBlock *);
 extern "C" void requestFadeIn(MagScene *, int, int, int);
 extern "C" void gamPlacePlayer(GamMan *);
@@ -1004,56 +1004,56 @@ extern "C" int vmSystem(unsigned int theCmd, int theArg1, int theArg2, int theAr
         break;
     case 1:
         if (D_007812C0.func_001D1A48()) return 0;
-        func_001C6A40(&D_007812C0, 0x100000);
+        gamControlOff(&D_007812C0, 0x100000);
         D_007812C0.m_sysFlg |= 0x400;
-        func_001C5BF4(&D_007812C0, 1);
+        gamPauseTasks(&D_007812C0, 1);
         sceneRequestMenu(D_006E9840.getScene(), 0x10000, 0);
         break;
     case 2:
         if (D_007812C0.func_001D1A48()) return 0;
-        func_001C6A40(&D_007812C0, 0x100000);
+        gamControlOff(&D_007812C0, 0x100000);
         D_007812C0.m_sysFlg |= 0x400;
         func_001C98B8(&D_007812C0);
-        func_001C5BF4(&D_007812C0, 2);
+        gamPauseTasks(&D_007812C0, 2);
         sceneRequestMenu(D_006E9840.getScene(), 0x10001, 0);
         break;
     case 3:
         if (D_007812C0.func_001D1A48()) return 0;
-        func_001C6A40(&D_007812C0, 0x100000);
+        gamControlOff(&D_007812C0, 0x100000);
         D_007812C0.m_sysFlg |= 0x400;
-        func_001C5BF4(&D_007812C0, 1);
+        gamPauseTasks(&D_007812C0, 1);
         sceneRequestMenu(D_006E9840.getScene(), 0x10003, 0);
         break;
     case 4:
         if (D_007812C0.func_001D1A48()) return 0;
-        func_001C6A40(&D_007812C0, 0x100000);
+        gamControlOff(&D_007812C0, 0x100000);
         D_007812C0.m_sysFlg |= 0x400;
         sceneRequestMenu(D_006E9840.getScene(), 0x10004, 0);
         break;
     case 5:
         if (D_007812C0.func_001D1A48()) return 0;
-        func_001C6A40(&D_007812C0, 0x100000);
+        gamControlOff(&D_007812C0, 0x100000);
         D_007812C0.m_sysFlg |= 0x400;
-        func_001C5BF4(&D_007812C0, 1);
+        gamPauseTasks(&D_007812C0, 1);
         sceneRequestMenu(D_006E9840.getScene(), 0x10002, 0);
         break;
     case 6:
         if (D_007812C0.func_001D1A48()) return 0;
-        func_001C6A40(&D_007812C0, 0x100000);
+        gamControlOff(&D_007812C0, 0x100000);
         D_007812C0.m_sysFlg |= 0x400;
         sceneRequestMenu(D_006E9840.getScene(), 0x10006, 0);
         break;
     case 7:
         if (!(theArg1 > 0x20000 && theArg1 < 0x800000)) return 0;
         if (D_007812C0.func_001D1A48()) return 0;
-        func_001C6A40(&D_007812C0, 0x100000);
+        gamControlOff(&D_007812C0, 0x100000);
         D_007812C0.m_sysFlg |= 0x400;
         func_001E17B4(D_007812C0.getGamSnd(), 0);
         sceneRequestMenu(D_006E9840.getScene(), theArg1, 0);
         break;
     case 9:
         if (D_007812C0.func_001D1A48()) return 0;
-        func_001C6A40(&D_007812C0, 0x100000);
+        gamControlOff(&D_007812C0, 0x100000);
         D_007812C0.m_sysFlg |= 0x400;
         sceneRequestMenu(D_006E9840.getScene(), theArg1, 0);
         break;
@@ -1077,7 +1077,7 @@ extern "C" int vmSystem(unsigned int theCmd, int theArg1, int theArg2, int theAr
         unsigned short uid = theArg1;
         func_001C7E40(&D_007812C0, uid, 0);
         param[0] = uid;
-        func_001CFB38(&D_007812C0, D_006E9840.getScene()->openSystemMessage(0x11, param, 1));
+        gamSetSystemMessage(&D_007812C0, D_006E9840.getScene()->openSystemMessage(0x11, param, 1));
         break;
     }
     case 17:
@@ -1142,7 +1142,7 @@ extern "C" int vmSystem(unsigned int theCmd, int theArg1, int theArg2, int theAr
     case 42: {
         int mot = D_007812C0.m_pcLastMot;
         if (mot == sceneGetMotionNo(D_006E9840.getScene(), D_007812C0.getPcChrNo())) return 0xCCCCCCCC;
-        func_001C65E8(&D_007812C0, 4);
+        gamControlOn(&D_007812C0, 4);
         break;
     }
     case 50:
@@ -1535,10 +1535,10 @@ extern "C" int func_0020810C(unsigned int arg0, unsigned int arg1, int arg2)
     stack.sp0 = arg1;
     switch (arg0) {
     case 1:
-        func_001C65E8(&D_007812C0, stack.sp0);
+        gamControlOn(&D_007812C0, stack.sp0);
         break;
     case 2:
-        func_001C6A40(&D_007812C0, stack.sp0);
+        gamControlOff(&D_007812C0, stack.sp0);
         if (stack.sp0 == 0x100000) {
             return 0xCCCCCCCD;
         }
@@ -1583,7 +1583,7 @@ extern "C" int func_0020810C(unsigned int arg0, unsigned int arg1, int arg2)
         var_v0 = (int)D_007A320C;
         return (var_v0 & stack.sp0) != 0;
     case 20:
-        func_001C53E0(&D_007812C0, stack.sp0);
+        gamSetPcType(&D_007812C0, stack.sp0);
         break;
     case 21:
         base3 = &D_007812C0;
@@ -2156,7 +2156,7 @@ extern "C" int func_00209270(int arg0, int arg1, int arg2, int arg3, int arg4, i
     }
     switch (arg0) {
     case 100:
-        func_001C541C(&D_007812C0, arg1);
+        gamSetDogMode(&D_007812C0, arg1);
         return 0;
     case 101:
         return D_007A3294;
@@ -4118,7 +4118,7 @@ extern "C" int func_0020C4C8(unsigned int arg0, int arg1, int arg2)
     case 40:
         return func_00164078(&D_007B2140, arg1) != 0;
     case 50:
-        func_001C5A5C(&D_007812C0, arg1 != 0);
+        gamHideEnemies(&D_007812C0, arg1 != 0);
         break;
     case 0:
     default:

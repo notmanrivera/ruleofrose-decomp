@@ -717,7 +717,7 @@ extern "C" int func_00103DE4()
     if (g->func_001D1A48()) {
         return 0;
     }
-    func_001C6A40(g, 0x100000);
+    gamControlOff(g, 0x100000);
     g->m_sysFlg |= 0x400;
     return 1;
 }

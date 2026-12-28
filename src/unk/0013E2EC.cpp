@@ -270,11 +270,11 @@ extern "C" void sceneUpdateCamera(MagScene *self)
 
 void MagScene::pauseGame(int theA)
 {
-    func_001C5E1C(&D_007812C0, theA);
+    gamPause(&D_007812C0, theA);
 }
 void MagScene::resumeGame()
 {
-    func_001C5F70(&D_007812C0, 0);
+    gamResume(&D_007812C0, 0);
 }
 int MagScene::canOpenStartMenu()
 {

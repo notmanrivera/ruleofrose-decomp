@@ -23,7 +23,7 @@ extern "C" void func_001ABA98(MnuOpt *);
 extern "C" int func_001ABB24(MnuOpt *, const BedPad *);
 extern "C" void func_001ABB58(MnuOpt *);
 extern "C" int func_001AC5B0(MnuOpt *, const BedPad *);
-extern "C" void func_001C5240(GamMan *, int, int);
+extern "C" void gamFadeOutIcon(GamMan *, int, int);
 extern "C" void func_001A134C(MnuMcd *, int);
 extern "C" void func_001A13F0(MnuMcd *);
 extern "C" int func_001A1658(MnuMcd *, int);
@@ -148,7 +148,7 @@ extern "C" int func_001B113C(MnuItem *, const BedPad *);
 extern "C" int func_001B1BA0(MnuItem *, const BedPad *);
 extern "C" int scePrintf(const char *, ...);
 extern "C" int func_001C898C(GamMan *);
-extern "C" void func_001CFAA8(GamMan *);
+extern "C" void gamCloseSystemMessage(GamMan *);
 extern "C" int func_001C854C(GamMan *, unsigned short);
 extern "C" int func_001C870C(GamMan *, int);
 struct MnuItemView;   // unk/001B64C4.h: the same menu, as the item view sees it
@@ -1803,9 +1803,9 @@ extern "C" int func_001AB720(MnuOpt *self, const BedPad *pad)
         register MagSystem *system PS2_REG("$4") = &D_006E9840;
         register MagScene *scene PS2_REG("$4") = &system->m_scene;
         sceneFadeInWindow(scene, self->m_winId, 0xF, 0, 0x80);
-        func_001C5094(&D_007812C0, 4, 1, 0);
-        func_001C5168(&D_007812C0, 4, 0x1A8, 0x19A);
-        func_001C51E0(&D_007812C0, 4, 0xF);
+        gamShowIcon(&D_007812C0, 4, 1, 0);
+        gamSetIconPos(&D_007812C0, 4, 0x1A8, 0x19A);
+        gamFadeInIcon(&D_007812C0, 4, 0xF);
         mnuKeepNoiseState(rpk);
         mnuSaveNoise(rpk);
         // fall through
@@ -1821,7 +1821,7 @@ extern "C" int func_001AB720(MnuOpt *self, const BedPad *pad)
         requestFadeOut(&((MagSystem *)self->m_sys)->m_scene, 0xF, 7, 0);
         register MagSystem *system PS2_REG("$4") = &D_006E9840;
         sceneFadeOutWindow(&system->m_scene, self->m_winId, 0xF, 0, 0x80);
-        func_001C5240(&D_007812C0, 4, 0xF);
+        gamFadeOutIcon(&D_007812C0, 4, 0xF);
         self->m_step0 = next;
         // fall through
     }
@@ -1833,7 +1833,7 @@ extern "C" int func_001AB720(MnuOpt *self, const BedPad *pad)
             self->m_rpk.m_active = 0;
             sceneClearPage(scene, self->m_winId);
             sceneCloseWindow(scene, self->m_winId);
-            func_001C5094(&D_007812C0, 4, 0, 0);
+            gamShowIcon(&D_007812C0, 4, 0, 0);
             self->m_step0 = 8;
         }
         break;
@@ -4686,11 +4686,11 @@ extern "C" int func_001B099C(MnuItem *arg0, BedPad *arg1)
             func_001AF130(arg0);
             func_001B0784(arg0);
             if (itemFlagOn(60) == 0) {
-                func_001C5094(&D_007812C0, 8, 1, 0);
-                func_001C5094(&D_007812C0, 4, 1, 0);
+                gamShowIcon(&D_007812C0, 8, 1, 0);
+                gamShowIcon(&D_007812C0, 4, 1, 0);
             }
-            func_001C5168(&D_007812C0, 8, 0x16A, 0x19A);
-            func_001C5168(&D_007812C0, 4, 0x18E, 0x19A);
+            gamSetIconPos(&D_007812C0, 8, 0x16A, 0x19A);
+            gamSetIconPos(&D_007812C0, 4, 0x18E, 0x19A);
             if (itemFlagOn(40)) {
                 arg0->m_rpk[0].setSprVis10(1, 0);
                 arg0->m_rpk[1].setSprVis10(0, 1);
@@ -4720,8 +4720,8 @@ extern "C" int func_001B099C(MnuItem *arg0, BedPad *arg1)
             }
             requestFadeIn(&((MagSystem *)arg0->m_unk1B5C)->m_scene, 0xF, 7, 0);
             sceneFadeInWindow(D_006E9840.getScene(), arg0->m_winId, 0xF, 0, 0x80);
-            func_001C51E0(&D_007812C0, 8, 0xF);
-            func_001C51E0(&D_007812C0, 4, 0xF);
+            gamFadeInIcon(&D_007812C0, 8, 0xF);
+            gamFadeInIcon(&D_007812C0, 4, 0xF);
             arg0->m_unk2470 = itemFlagOn(60);
             arg0->m_unk2474 = itemFlagOn(61);
             if (arg0->m_unk2470 == 0) {
@@ -4758,8 +4758,8 @@ extern "C" int func_001B099C(MnuItem *arg0, BedPad *arg1)
         sceneFadeOutWindow(D_006E9840.getScene(), arg0->m_winId, 0xF, 0, 0x80);
         {
         int next = 7;
-        func_001C5240(&D_007812C0, 8, 0xF);
-        func_001C5240(&D_007812C0, 4, 0xF);
+        gamFadeOutIcon(&D_007812C0, 8, 0xF);
+        gamFadeOutIcon(&D_007812C0, 4, 0xF);
         arg0->m_unk54 = next;
         }
         break;
@@ -4771,8 +4771,8 @@ extern "C" int func_001B099C(MnuItem *arg0, BedPad *arg1)
             if (ready == 1) {
                 sceneClearPage(D_006E9840.getScene(), arg0->m_winId);
                 sceneCloseWindow(D_006E9840.getScene(), arg0->m_winId);
-                func_001C5094(&D_007812C0, 8, 0, 0);
-                func_001C5094(&D_007812C0, 4, 0, 0);
+                gamShowIcon(&D_007812C0, 8, 0, 0);
+                gamShowIcon(&D_007812C0, 4, 0, 0);
                 ((MagSystem *)arg0->m_unk1B5C)->m_scene.m_unk2AA84 = ready;
                 if (arg0->m_unk26FC >= 0) {
                     sceneCloseWindow(&((MagSystem *)arg0->m_unk1B5C)->m_scene, arg0->m_unk26FC);
@@ -4870,7 +4870,7 @@ extern "C" int func_001B113C(MnuItem *arg0, const BedPad *arg1)
     case 1:
         if (arg0->m_unk2464 == 0x96 && arg0->m_unk2494 == 0) {
             arg0->m_unk2494 = 1;
-            func_001CFA5C(&D_007812C0, 6, -1, -1, -1, -1);
+            gamOpenSystemMessage(&D_007812C0, 6, -1, -1, -1, -1);
         }
         if (arg0->m_unk2494 == 1) {
             if (ITEM_PAD_HIT(arg1, 14)) {
@@ -4881,14 +4881,14 @@ extern "C" int func_001B113C(MnuItem *arg0, const BedPad *arg1)
             }
             if (arg0->m_unk2494 == 0) {
                 arg0->m_unk2498 = 1;
-                func_001CFAA8(&D_007812C0);
+                gamCloseSystemMessage(&D_007812C0);
             }
         }
         break;
     case 2:
         if (arg0->m_unk2464 == 0x96 && arg0->m_unk2494 == 0) {
             arg0->m_unk2494 = 1;
-            func_001CFA5C(&D_007812C0, 7, -1, -1, -1, -1);
+            gamOpenSystemMessage(&D_007812C0, 7, -1, -1, -1, -1);
         }
         if (arg0->m_unk2494 == 1) {
             if (ITEM_PAD_HIT(arg1, 14)) {
@@ -4899,7 +4899,7 @@ extern "C" int func_001B113C(MnuItem *arg0, const BedPad *arg1)
             }
             if (arg0->m_unk2494 == 0) {
                 arg0->m_unk2498 = 1;
-                func_001CFAA8(&D_007812C0);
+                gamCloseSystemMessage(&D_007812C0);
             }
         }
         break;

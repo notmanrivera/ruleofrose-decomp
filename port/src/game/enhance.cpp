@@ -23,7 +23,7 @@ extern "C" void func_0011EE00(MagLifePC *self, DogVector *move, float rot, float
 extern "C" void func_0011F884(MagLifePC *self, const char *theMotion, float theRotY, float theDt);
 extern const char *D_002973B0[8];       // the steps with a weapon ready, by direction
 extern const float D_002EACC0[8];       // and the way each one goes
-extern "C" int func_001CF9D4(GamMan *self);
+extern "C" int gamIsMessageOpen(GamMan *self);
 extern "C" void gamRequestJump(GamMan *self, int stat, int map, int theC, int chapter, int placement);
 extern "C" EmyMain *func_001636A4(EmyManager *self, int id);
 
@@ -210,7 +210,7 @@ void ror_enhance_arrive()
 // A message, or a scene (they put sysFlg 0x100 out before any room changes).
 int ror_enhance_stay()
 {
-    return func_001CF9D4(&D_007812C0) || (!s_jumped && !D_007812C0.chkSysFlg(0x100));
+    return gamIsMessageOpen(&D_007812C0) || (!s_jumped && !D_007812C0.chkSysFlg(0x100));
 }
 
 // The game's camera runs on rails and looks at her. The first push of the

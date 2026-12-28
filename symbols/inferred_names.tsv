@@ -766,11 +766,27 @@ address	name	confidence	their_description
 0x001c4f38	gamLoadPcMotion	high	Loads a set of Jennifer's motions [task 37]
 0x001c4f70	gamUnloadPcMotion	high	Frees a set of Jennifer's motions [task 37]
 0x001c4fa4	gamDropAllObjects	high	Only calls gamDropObjects [task 37]
+0x001c5094	gamShowIcon	high	Shows an icon with a picture track, or hides it [task 37]
+0x001c5168	gamSetIconPos	high	Puts an icon at a place of the screen, in pixels [task 37]
+0x001c51e0	gamFadeInIcon	high	Fades an icon in [task 37]
+0x001c5240	gamFadeOutIcon	high	Fades an icon out [task 37]
 0x001c526c	gamManUpdate	high	GamMan before the tasks: m_vcount + 1, places of Jennifer and Brown, listener, triggers (R33: GamMan::updateWorld) [task 34]
-0x001c574c	isFadeBusy	medium	Predicate over fade state via 131550
-0x001c57a0	GamMan::onExitNotify	medium	Exit-notification handler called by task scheduler
+0x001c53e0	gamSetPcType	high	Sets m_pcType and hands Jennifer to the scene with it [task 37]
+0x001c541c	gamSetDogMode	high	Sets m_inuMode: 1 Brown shown and led, 2 hidden and off, 3 hidden, 4 shown but not led [task 37]
+0x001c574c	gamIsFading	high	Whether the scene's fade runs (R33: isFadeBusy) [task 37]
+0x001c57a0	gamStepPause	high	Carries out a pause (flag 4: everything stops) or its end (flag 8, once the fade is over) (R33: GamMan::onExitNotify) [task 37]
+0x001c58c0	gamFreezeEnemies	high	Stops or lets go on every enemy and four kinds of tasks; flag 0x10000 notes it [task 37]
+0x001c5a5c	gamHideEnemies	high	Hides every enemy, or shows them again with the object each one holds [task 37]
+0x001c5bf4	gamPauseTasks	high	Stops the sound and the tasks a pause stops, and marks the script machine to wait [task 37]
+0x001c5d08	gamEndItemUse	medium	Ends the use of an item: clears the request, takes the control off and starts frame task 0x15 when the use failed [task 37]
+0x001c5e1c	gamPause	high	Starts a pause: control off and, by the kind of menu, gamPauseTasks [task 37]
+0x001c5f70	gamResume	high	Asks for the end of the pause (flag 8) and hides icon 2 [task 37]
 0x001c5ffc	GamMan::pushCameraSnapshot	medium	Inspection camera stack push (+0x22530 depth, 0x30-byte entries, cap 3)
 0x001c621c	GamMan::popCameraSnapshot	medium	Inspection camera stack pop/restore
+0x001c65e8	gamControlOn	high	Gives back by bits the control of the player, Brown and the menus, and sets those bits in m_sysFlg [task 37]
+0x001c687c	gamShowHeld	high	Shows again what a character holds and, for Jennifer, the enemies that hold them [task 37]
+0x001c6a04	gamFindGrabbers	medium	Asks EmyManager for the two enemies that hold Jennifer (m_emyOid1, m_emyOid2) [task 37]
+0x001c6a40	gamControlOff	high	Takes away by bits the control of the player, Brown and the menus, and clears those bits in m_sysFlg [task 37]
 0x001c6c28	GamMan::getMapId	high	Read selected map ID (+0x21F7C)
 0x001c6c98	gamGetPlayTime	high	m_playTime + m_vcount / 1800: minutes [task 34]
 0x001c6ccc	gamQuery	high	One of GamMan's values by number (flags, clock, play time, chapter, map...) (R33: GamMan::getSetting) [task 34]
@@ -797,8 +813,14 @@ address	name	confidence	their_description
 0x001ced18	gamDropObjects	high	Deletes every character and object; keeps Jennifer and Brown while the script flag 0x8000 says so [task 37]
 0x001cf2e8	gamDropEnemies	high	Stops the enemies' tasks and deletes every enemy [task 37]
 0x001cf518	gamHideAll	high	Hides or shows every character and object [task 37]
-0x001cf854	GamMan::createMsgTask	medium	Allocate message owner (0x9C0 bytes), register handle (+0x222A0)
-0x001cf9d4	GamMan::isMsgTaskDone	medium	Message wait completion: stored handle (+0x222A0), modal handle +0x2227C
+0x001cf6bc	gamShowMessageBack	medium	Fades icon 3 in at a place, or out [task 37]
+0x001cf7d0	gamSetMessageRect	high	Sets the box of the next messages [task 37]
+0x001cf854	gamShowMessage	high	Starts the task that shows a message text, ending the one before (R33: GamMan::createMsgTask) [task 37]
+0x001cf95c	gamCloseMessage	high	Ends the message task [task 37]
+0x001cf9d4	gamIsMessageOpen	high	Whether a message task or a system message window is open (R33: GamMan::isMsgTaskDone) [task 37]
+0x001cfa5c	gamOpenSystemMessage	high	Opens a system message and keeps its window [task 37]
+0x001cfaa8	gamCloseSystemMessage	high	Closes that window [task 37]
+0x001cfb38	gamSetSystemMessage	high	Notes the window of a system message another opened [task 37]
 0x001cfbe4	GamMan::setActorPos	medium	Resolve actor ID, invoke position setter 1D89C4
 0x001d1a48	GamMan::hasActiveMode	high	Test stored active-mode value (0x727BD0) against -1
 0x001d2ff0	GamMan::findActorsInRange	medium	Filter category/flags then strict X/Z radius (+0x1D350 list)

@@ -217,13 +217,13 @@ extern "C" int sceneSingleRunCmd(ScenePlaySingle *self, int theSkip)
     }
     case 8:
         if (self->m_oid != -1) {
-            func_001C687C(&D_007812C0, self->m_oid);
+            gamShowHeld(&D_007812C0, self->m_oid);
         }
         setMagSceneActorHide(D_006FBD80, self->m_unk08, false);
         break;
     case 9:
         if (self->m_oid != -1 && ((self->m_oid >> 23) & 0x1F) == 0) {
-            func_001C6A04(&D_007812C0);
+            gamFindGrabbers(&D_007812C0);
         }
         setMagSceneActorHide(D_006FBD80, self->m_unk08, true);
         break;
@@ -426,7 +426,7 @@ extern "C" char *func_001F839C(char *dst, const char *src)
     return dst;
 }
 
-extern "C" void func_001C65E8(GamMan *, int);
+extern "C" void gamControlOn(GamMan *, int);
 extern "C" int func_001FCDD4(BgIter *);
 extern "C" int func_001FCC20(BgIter *);
 extern "C" char *func_001FCDA4(BgIter *);
@@ -449,7 +449,7 @@ extern "C" int func_001F83F4(const char *theName, int *theOids, int theCamera)
     GamMan *gman = &D_007812C0;
     int frames = 0;
     int isNew = 0;
-    func_001C65E8(gman, 0x10000);
+    gamControlOn(gman, 0x10000);
     gman->unsetSysFlg2(0x80000000);
     scr->m_flags |= 0x400;
     int kinds[2] = { 5, -1 };

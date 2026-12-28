@@ -26,9 +26,9 @@ extern int _vt$9SeManager;
 
 extern "C" {
 
-void func_001CF7D0(GamMan *, const GamMsgRect *);
-void func_001CF854(GamMan *, const char *, int, int);
-void func_001CF95C(GamMan *);
+void gamSetMessageRect(GamMan *, const GamMsgRect *);
+void gamShowMessage(GamMan *, const char *, int, int);
+void gamCloseMessage(GamMan *);
 
 int func_001FCCF4(BgIter *, const char *);
 char *func_001FCDB8(BgIter *);

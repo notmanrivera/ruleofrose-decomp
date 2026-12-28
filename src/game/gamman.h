@@ -95,7 +95,7 @@ struct GamPair {
     int m_val;
 };
 
-// 0x20 bytes copied whole into GamMan by func_001CF7D0; gamShowMapName fills
+// 0x20 bytes copied whole into GamMan by gamSetMessageRect; gamShowMapName fills
 // the first 0x1C on its stack. Field names are guesses.
 struct GamMsgRect {
     int m_x;
@@ -245,8 +245,8 @@ public:
     int m_pcCostume2;                               // +0x21FF8: setPcCostume, second argument
     float m_pcMotionSpeed;                          // +0x21FFC: put back as the PC's main motion speed by func_001D4370 (m_sysFlg2 0x40000000)
     float m_dogMotionSpeed;                         // +0x22000: the same for the dog (m_dogChrNo)
-    int m_emyOid1;                                  // +0x22004: two object ids func_001C6A04 copies from the enemy manager
-    int m_emyOid2;                                  // +0x22008: (EmyManager +0x138/+0x13C); func_001C687C shows their actors
+    int m_emyOid1;                                  // +0x22004: two object ids gamFindGrabbers copies from the enemy manager
+    int m_emyOid2;                                  // +0x22008: (EmyManager +0x138/+0x13C); gamShowHeld shows their actors
     int m_pcEquipItemChrID;                         // +0x2200C: getPcEquipItemChrID
     int m_inuTask;                                  // +0x22010: get_inu_task, set_inu_task
     unsigned char m_pad22014[0xC];
@@ -275,7 +275,7 @@ public:
     int m_unk2221C;                                 // +0x2221C
     unsigned char m_unq[0x5C];                      // +0x22220: unique-object table (game/gamtrg.cpp: getUnqParam, getUnqPtr, setUnqFlg... pass this+0x22220); real size unknown
     int m_sysMsgHND;                                // +0x2227C: getSysMsgHND
-    GamMsgRect m_msgRect;                           // +0x22280: the message window (func_001CF854); copied whole by func_001CF7D0 (ldl/ldr: aligned to 4)
+    GamMsgRect m_msgRect;                           // +0x22280: the message window (gamShowMessage); copied whole by gamSetMessageRect (ldl/ldr: aligned to 4)
     int m_msgTaskID;                                // +0x222A0: getMsgTaskID
     int m_selectTaskID;                             // +0x222A4: getSelectTaskID
     int m_unk222A8;                                 // +0x222A8
@@ -410,17 +410,17 @@ extern "C" int func_001C6C38(GamMan *theGamMan);    // 0-2 or -1: which sound-id
 extern "C" int func_001D10D0(GamMan *self, unsigned int oid, int flags);
 extern "C" int func_001D1410(GamMan *self, unsigned int oid, int flags);
 extern "C" int func_001D1720(GamMan *self, unsigned int oid, int flags);
-extern "C" void func_001C687C(GamMan *self, unsigned int theOID);  // shows an object's actors
-extern "C" void func_001C6A04(GamMan *self);
+extern "C" void gamShowHeld(GamMan *self, unsigned int theOID);  // shows an object's actors
+extern "C" void gamFindGrabbers(GamMan *self);
 extern "C" void gamDropArea(GamMan *self, int, int);
 extern "C" void func_001CCC30(GamMan *self, int oid);
 
 // gamman.cpp functions that take the GamMan as their first argument. Many of
 // them were written with an int for it; callers outside gamman.cpp use these
 // declarations instead of their own.
-extern "C" void func_001C5094(GamMan *self, int, int, int);
-extern "C" void func_001C5168(GamMan *self, int, int, int);
-extern "C" void func_001C51E0(GamMan *self, int, int);
+extern "C" void gamShowIcon(GamMan *self, int, int, int);
+extern "C" void gamSetIconPos(GamMan *self, int, int, int);
+extern "C" void gamFadeInIcon(GamMan *self, int, int);
 extern "C" void func_001C8414(GamMan *self, int);
 extern "C" int func_001C8A28(GamMan *self, int, int);
 extern "C" void func_001C8E1C(GamMan *self, int);
@@ -468,18 +468,18 @@ extern "C" void func_001CB460(GamMan *self, int kind, void *data);
 extern "C" int func_001C89E4(GamMan *self);
 extern "C" int func_001C8CA4(GamMan *self, unsigned int theOID, unsigned short theUID);
 extern "C" void gamQuery(GamMan *self, int, void *);
-extern "C" void func_001C5F70(GamMan *self, int);
+extern "C" void gamResume(GamMan *self, int);
 extern "C" int func_001C97C8(GamMan *self);
 extern "C" int func_001C97F0(GamMan *self);
 extern "C" unsigned short func_001CBEDC(GamMan *self, unsigned int oid);
 extern "C" void gamManUpdate(GamMan *self);
-extern "C" void func_001C6A40(GamMan *self, unsigned int flags);
-// Sets m_sysFlg2 bit 4, calls func_001C6A40(2), then by theEvent calls
-// func_001C5BF4 with 1 or 2 (nothing for -2..0 and 0x10005..0x10007).
-extern "C" void func_001C5E1C(GamMan *self, int theEvent);
+extern "C" void gamControlOff(GamMan *self, unsigned int flags);
+// Sets m_sysFlg2 bit 4, calls gamControlOff(2), then by theEvent calls
+// gamPauseTasks with 1 or 2 (nothing for -2..0 and 0x10005..0x10007).
+extern "C" void gamPause(GamMan *self, int theEvent);
 // Opens system message theA (m_sysMsgHND); every caller also passes four
 // -1s, which it does not read.
-extern "C" void func_001CFA5C(GamMan *self, int theA, int theB, int theC, int theD, int theE);
+extern "C" void gamOpenSystemMessage(GamMan *self, int theA, int theB, int theC, int theD, int theE);
 extern "C" void func_001CB490(GamMan *self, int kind, void *data);
 // Puts *item in slot index of the items in hand.
 extern "C" void func_001C812C(GamMan *self, int index, GamItemStock item);
@@ -521,7 +521,7 @@ extern MapModelHide D_00725410[];
 
 // Shows theText in a TskMsgMan task (replacing the one in m_msgTaskID) in
 // the window m_msgRect for theTime frames (most callers pass 0xB4).
-extern "C" void func_001CF854(GamMan *self, const char *theText, int theArg, int theTime);
+extern "C" void gamShowMessage(GamMan *self, const char *theText, int theArg, int theTime);
 
 // EmyManager's calls that GamMan makes (emy/emy_main.cpp): spawn an enemy
 // (func_00162C2C returns its object id), set up spawn group theIdx, and read

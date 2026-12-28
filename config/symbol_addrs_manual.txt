@@ -1705,7 +1705,7 @@ printFreeMem__Fv = 0x001FBBD0; // type:func
 // unk/DisplayMessage.cpp, unk/SeManager.cpp, DisplayMessage (up to 0x20 lines, vtable at +0x8C).
 // __14DisplayMessage: stores _vt$14DisplayMessage, current line -1, line count 0, timer 0
 __14DisplayMessage = 0x001F6C64; // type:func
-// reset__14DisplayMessage: the ctor's three fields again, then closes the message (GamMan func_001CF95C)
+// reset__14DisplayMessage: the ctor's three fields again, then closes the message (GamMan gamCloseMessage)
 reset__14DisplayMessage = 0x001F6CEC; // type:func
 // addLine__14DisplayMessagePc: m_unk00[m_unk80++] = str; func_001F6D8C adds each "strings" chunk
 addLine__14DisplayMessagePc = 0x001F6D20; // type:func
@@ -2842,3 +2842,30 @@ gamForgetSectors = 0x001CEBF8; // type:func
 gamDropObjects = 0x001CED18; // type:func
 gamDropEnemies = 0x001CF2E8; // type:func
 gamHideAll = 0x001CF518; // type:func
+// Names of ours, task 37 (evidence: symbols/inferred_names.tsv): GamMan: control, pause, dog mode, icons and messages.
+gamShowIcon = 0x001C5094; // type:func
+gamSetIconPos = 0x001C5168; // type:func
+gamFadeInIcon = 0x001C51E0; // type:func
+gamFadeOutIcon = 0x001C5240; // type:func
+gamSetPcType = 0x001C53E0; // type:func
+gamSetDogMode = 0x001C541C; // type:func
+gamIsFading = 0x001C574C; // type:func
+gamStepPause = 0x001C57A0; // type:func
+gamFreezeEnemies = 0x001C58C0; // type:func
+gamHideEnemies = 0x001C5A5C; // type:func
+gamPauseTasks = 0x001C5BF4; // type:func
+gamEndItemUse = 0x001C5D08; // type:func
+gamPause = 0x001C5E1C; // type:func
+gamResume = 0x001C5F70; // type:func
+gamControlOn = 0x001C65E8; // type:func
+gamShowHeld = 0x001C687C; // type:func
+gamFindGrabbers = 0x001C6A04; // type:func
+gamControlOff = 0x001C6A40; // type:func
+gamShowMessageBack = 0x001CF6BC; // type:func
+gamSetMessageRect = 0x001CF7D0; // type:func
+gamShowMessage = 0x001CF854; // type:func
+gamCloseMessage = 0x001CF95C; // type:func
+gamIsMessageOpen = 0x001CF9D4; // type:func
+gamOpenSystemMessage = 0x001CFA5C; // type:func
+gamCloseSystemMessage = 0x001CFAA8; // type:func
+gamSetSystemMessage = 0x001CFB38; // type:func

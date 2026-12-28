@@ -84,10 +84,10 @@ extern "C" int func_001B64C4(MnuItemView *arg0, const BedPad *arg1) {
                     sceneFadeOutWindow(scene, arg0->m_texHandle, 0, 0, 0x80);
                     sceneHideWindow(scene, arg0->m_texHandle, 0);
                     sceneFadeInWindow(scene, arg0->m_texHandle, 0xF, 0, 0x80);
-                    func_001C5094(&D_007812C0, 8, 1, 0);
-                    func_001C5094(&D_007812C0, 4, 1, 0);
-                    func_001C51E0(&D_007812C0, 8, 0xF);
-                    func_001C51E0(&D_007812C0, 4, 0xF);
+                    gamShowIcon(&D_007812C0, 8, 1, 0);
+                    gamShowIcon(&D_007812C0, 4, 1, 0);
+                    gamFadeInIcon(&D_007812C0, 8, 0xF);
+                    gamFadeInIcon(&D_007812C0, 4, 0xF);
                     arg0->m_unk246C = temp_s2;
                 }
             }
@@ -567,10 +567,10 @@ extern "C" int mnuRpkInit(MnuRpk *, int);
 extern "C" int mnuRpkStep(MnuRpk *);
 extern "C" int mnuRpkTerm(MnuRpk *);
 extern "C" void mnuRpkInitSprites(MnuRpk *, MnuRpkInitEnt *);
-extern "C" void func_001C5240(GamMan *, int, int);
-extern "C" void func_001CF7D0(GamMan *, const GamMsgRect *);
-extern "C" void func_001CF854(GamMan *, const char *, int, int);
-extern "C" void func_001CF95C(GamMan *);
+extern "C" void gamFadeOutIcon(GamMan *, int, int);
+extern "C" void gamSetMessageRect(GamMan *, const GamMsgRect *);
+extern "C" void gamShowMessage(GamMan *, const char *, int, int);
+extern "C" void gamCloseMessage(GamMan *);
 extern MnuRpkEntry D_002B8598[];
 extern MnuRpkInitEnt D_002B8740[];
 extern int D_002B8810[];
@@ -593,7 +593,7 @@ extern "C" int func_001BA3A0(MnuItemView *self, const BedPad *pad)
     rect.m_unk14 = 0;
     rect.m_unk18 = 0;
     rect.m_unk1C = 0;
-    func_001CF7D0(&D_007812C0, &rect);
+    gamSetMessageRect(&D_007812C0, &rect);
 
     switch (self->m_subState) {
     case 0: {
@@ -615,20 +615,20 @@ extern "C" int func_001BA3A0(MnuItemView *self, const BedPad *pad)
         int next = 1;
         sprTexStartLoadMode(loader, D_002B8598, "data/mnurpk/mnuboard.rpk", next);
         self->m_subState = next;
-        func_001CF95C(&D_007812C0);
+        gamCloseMessage(&D_007812C0);
         requestFadeOut(sysScene(&D_006E9840), 0xA, 7, 0);
         sceneFadeOutWindow(sysScene(&D_006E9840), self->m_texHandle, 0xA, 0, 0x80);
-        func_001C5240(&D_007812C0, 8, 0xA);
-        func_001C5240(&D_007812C0, 4, 0xA);
+        gamFadeOutIcon(&D_007812C0, 8, 0xA);
+        gamFadeOutIcon(&D_007812C0, 4, 0xA);
         break;
     }
     case 1: {
         MnuRpk *rpk = &self->m_rpk2;
         if (sprTexStep(&self->m_rpk2.m_loader)) {
             requestFadeIn(sysScene(&D_006E9840), 0xA, 7, 0);
-            func_001C5094(&D_007812C0, 2, 1, 3);
-            func_001C5168(&D_007812C0, 2, 0x100, 0x180);
-            func_001C51E0(&D_007812C0, 2, 0xA);
+            gamShowIcon(&D_007812C0, 2, 1, 3);
+            gamSetIconPos(&D_007812C0, 2, 0x100, 0x180);
+            gamFadeInIcon(&D_007812C0, 2, 0xA);
             self->m_subState = 2;
             rpk->m_tbl = D_002B8810;
             mnuRpkInitSprites(rpk, D_002B8740);
@@ -644,7 +644,7 @@ extern "C" int func_001BA3A0(MnuItemView *self, const BedPad *pad)
         int item = (unsigned short)func_001B1B34(self, self->m_curSlot);
         func_001DC48C(unq, item, 0x42, &picture);
         func_001DC48C(unq, item, 0x25, &text);
-        func_001CF854(&D_007812C0, text, 0, 0xB4);
+        gamShowMessage(&D_007812C0, text, 0, 0xB4);
         break;
     }
     case 3:
@@ -653,8 +653,8 @@ extern "C" int func_001BA3A0(MnuItemView *self, const BedPad *pad)
             self->m_rpk2.m_sprTbl[0].m_vis10 = 4;
             requestFadeOut(sysScene(&D_006E9840), 0xA, 7, 0);
             int time = 0xA;
-            func_001C5240(&D_007812C0, 2, time);
-            func_001CF95C(&D_007812C0);
+            gamFadeOutIcon(&D_007812C0, 2, time);
+            gamCloseMessage(&D_007812C0);
             self->m_fadeTimer = time;
         }
         mnuRpkStep(&self->m_rpk2);
@@ -662,15 +662,15 @@ extern "C" int func_001BA3A0(MnuItemView *self, const BedPad *pad)
     case 12: {
         MnuRpk *rpk = &self->m_rpk2;
         if (self->m_fadeTimer-- <= 0) {
-                func_001C5094(&D_007812C0, 2, 0, 0);
+                gamShowIcon(&D_007812C0, 2, 0, 0);
             requestFadeIn(sysScene(&D_006E9840), 0xA, 7, 0);
             sceneFadeInWindow(sysScene(&D_006E9840), self->m_texHandle, 0xA, 0, 0x80);
             if (!D_007B2060->chkFlag(60) || self->m_unk246C == 1) {
-                func_001C5094(&D_007812C0, 8, 1, 0);
-                func_001C5094(&D_007812C0, 4, 1, 0);
+                gamShowIcon(&D_007812C0, 8, 1, 0);
+                gamShowIcon(&D_007812C0, 4, 1, 0);
             }
-            func_001C51E0(&D_007812C0, 8, 0xA);
-            func_001C51E0(&D_007812C0, 4, 0xA);
+            gamFadeInIcon(&D_007812C0, 8, 0xA);
+            gamFadeInIcon(&D_007812C0, 4, 0xA);
             mnuRpkTerm(rpk);
             MnuRpk *list = &self->m_rpk0;
             list->m_sprTbl[0x6F].m_vis10 = 1;

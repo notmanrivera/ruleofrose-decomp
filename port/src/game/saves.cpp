@@ -12,7 +12,7 @@
 #include "sdk/string.h"
 
 extern "C" int memcmp(const void *, const void *, __SIZE_TYPE__);
-extern "C" int func_001CF9D4(GamMan *self);
+extern "C" int gamIsMessageOpen(GamMan *self);
 extern "C" void gamRequestJump(GamMan *self, int stat, int map, int theC, int chapter, int placement);
 extern "C" void func_001C7A4C(GamMan *self, unsigned short uid);
 extern "C" int func_001D6078(GamMan *self, void *buf);
@@ -82,8 +82,8 @@ void ror_enhance_saves_free(MagLifePC *pc)
 
 void ror_enhance_saves()
 {
-    const bool calm = s_moved && !func_001CF9D4(&D_007812C0);
-    const bool plays = s_plays && D_007812C0.m_pc != 0 && D_007812C0.m_pc->m_lp > 0 && !func_001CF9D4(&D_007812C0);
+    const bool calm = s_moved && !gamIsMessageOpen(&D_007812C0);
+    const bool plays = s_plays && D_007812C0.m_pc != 0 && D_007812C0.m_pc->m_lp > 0 && !gamIsMessageOpen(&D_007812C0);
     s_moved = s_plays = false;
     s_calm = calm ? s_calm + 1 : 0;
     const int asked = ror_save_key();
