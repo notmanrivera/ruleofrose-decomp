@@ -15,6 +15,26 @@ extern I3rItemEntry *func_0022A7D0(I3rItem *);
 extern I3rItemEntry *func_0022A7E0(I3rItem *);
 extern unsigned long long *func_00223B88(I3dPacketState *, unsigned int, unsigned int, unsigned int);
 extern int func_00223BE0(I3dPacketState *, unsigned long long *);
+typedef struct I3dPacketCursor16 {
+    void *p;
+    int m_pad[3];
+} I3dPacketCursor16;
+
+// Packet memory is written in program order, so it is volatile for the game's
+// compiler (a volatile quadword does not compile as C++ on a PC, nor is it needed).
+#ifdef TARGET_PS2
+#define PACKET_ORDER volatile
+#else
+#define PACKET_ORDER
+#endif
+
+// Stores a value of the given type where the packet's pointer is, and moves the pointer past it.
+#define PUT_PACKET(TYPE, thePointer, theValue) \
+    do { \
+        *(PACKET_ORDER TYPE *)(thePointer) = (theValue); \
+        (thePointer) = (unsigned long long *)((TYPE *)(thePointer) + 1); \
+    } while (0)
+
 static __inline__ void fixupNonNullU32(unsigned int *thePtr, unsigned int theBase)
 {
     if (*thePtr != 0) {
@@ -858,78 +878,141 @@ unsigned long long *func_00218FA8(unsigned long long *thePacket, unsigned long l
 INCLUDE_ASM("asm/nonmatchings/mw/i3d", func_00218FA8);
 #endif
 
-// NON_MATCHING: 104/126 differ, 97 edits
-#ifdef NON_MATCHING
-unsigned long long *func_002190C8(unsigned long long *thePacket, int theDest,
-                                  int theCount, int theFormat, int thePixels)
+// Adds the packets that send an image of thePixels to video memory, at most
+// 256 blocks per packet: BITBLTBUF, TRXPOS, TRXREG, TRXDIR, then the pixels.
+unsigned long long *func_002190C8(unsigned long long *thePacket, int theDest, int theCount,
+                                  int theFormat, int thePixels)
 {
-    struct {
-        void *p;
-        int m_pad[3];
-    } cur;
+    I3dPacketCursor16 packet;
+    int pixels;
+    int dest;
     int bpp;
     int destStep;
     int qwc;
+    int maxQwc;
+    unsigned long long *p;
 
-    cur.p = thePacket;
+    pixels = thePixels;
+    dest = theDest;
+    packet.p = thePacket;
     bpp = func_00218D58(theFormat);
     destStep = ((func_00218DB8(theFormat) << 8) + 0x7FF) >> 11;
     qwc = (theCount * bpp + 0x7F) >> 7;
+    maxQwc = (bpp << 8) >> 7;
+    p = (unsigned long long *)packet.p;
+    while (qwc > 0) {
+        register int count PS2_REG("$8") = qwc;
+        register int height PS2_REG("$13") = 16;
+        register int direct PS2_REG("$11");
+        int bytes;
 
-    if (qwc > 0) {
-        int maxQwc = (bpp << 8) >> 7;
-        unsigned long long *packet = (unsigned long long *)cur.p;
+        if (qwc >= maxQwc) {
+            count = maxQwc;
+        } else {
+            register int bits PS2_REG("$15") = qwc << 7;
 
-        do {
-            int count = qwc;
-            int height = 16;
-
-            if (qwc >= maxQwc) {
-                count = maxQwc;
-            } else {
-                height = (qwc << 7) / (bpp * 16);
-            }
-
-            packet[0] = 0x10000005ULL;
-            packet[1] = 0x5000000500000000ULL;
-            packet += 2;
-            packet[0] = (1ULL << 60) | 0x8004;
-            packet[1] = 0xE;
-            packet += 2;
-            packet[0] = ((unsigned long long)theDest << 32) | ((unsigned long long)theFormat << 56) | (1ULL << 48);
-            packet[1] = 0x50;
-            packet += 2;
-            packet[0] = 0;
-            packet[1] = 0x51;
-            packet += 2;
-            packet[0] = ((unsigned long long)height << 32) | 16;
-            packet[1] = 0x52;
-            packet += 2;
-            packet[0] = 0;
-            packet[1] = 0x53;
-            packet += 2;
-            packet[0] = 0x10000001ULL;
-            packet[1] = 0x5000000100000000ULL;
-            packet += 2;
-            packet[0] = (unsigned long long)count | 0x8000 | (1ULL << 59);
-            packet[1] = 0;
-            packet += 2;
-            packet[0] = (unsigned long long)count | ((unsigned long long)thePixels << 32) | 0x30000000ULL;
-            packet[1] = (unsigned long long)(count | 0x50000000) << 32;
-            packet += 2;
-
-            theDest += destStep;
-            thePixels += count * 16;
-            qwc -= count;
-        } while (qwc > 0);
-        cur.p = packet;
+            height = bits / (bpp * 16);
+        }
+        p[0] = 0x10000005ULL;
+        p[1] = 0x5000000500000000ULL;
+        p += 2;
+        p[0] = (1ULL << 60) | 0x8004;
+        p[1] = 0xE;
+        p += 2;
+        p[0] = ((unsigned long long)dest << 32) | ((unsigned long long)theFormat << 56) | (1ULL << 48);
+        p[1] = 0x50;
+        p += 2;
+        p[0] = 0;
+        p[1] = 0x51;
+        p += 2;
+        p[0] = 16 | ((unsigned long long)height << 32);
+        p[1] = 0x52;
+        p += 2;
+        p[0] = 0;
+        p[1] = 0x53;
+        p += 2;
+        p[0] = 0x10000001ULL;
+        p[1] = 0x5000000100000000ULL;
+        p += 2;
+        p[0] = (unsigned long long)count | 0x8000 | (1ULL << 59);
+        p[1] = 0;
+        p += 2;
+        p[0] = (unsigned long long)count | ((unsigned long long)pixels << 32) | 0x30000000ULL;
+        direct = count | 0x50000000;
+        p[1] = (unsigned long long)direct << 32;
+        p += 2;
+        bytes = count << 4;
+        pixels += bytes;
+        qwc -= count;
+        dest += destStep;
     }
-
-    return (unsigned long long *)cur.p;
+    *(void *volatile *)&packet.p = p;
+    return *(unsigned long long *volatile *)&packet.p;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/mw/i3d", func_002190C8);
-#endif
+
+// Adds the packet that moves theCount blocks of 0x20 inside video memory (GS
+// BITBLTBUF, TRXPOS, TRXREG and TRXDIR per block), last block first when the
+// destination is after the source.
+unsigned long long *func_002192C8(unsigned long long *thePacket, unsigned int theSource,
+                                  unsigned int theDestination, unsigned int theCount)
+{
+    I3dPacketCursor16 packet;
+    unsigned long long *start;
+
+    packet.p = thePacket;
+    start = thePacket;
+    if (theCount == 0) {
+        return start;
+    }
+    if (theSource == theDestination) {
+        return start;
+    }
+    {
+        register unsigned int tag PS2_REG("$14") = 0x10000000;
+        int quads = theCount * 4 + 1;
+        register int direct PS2_REG("$15") = 0x50000000;
+        register int code PS2_REG("$13");
+        int step;
+        unsigned int offset;
+
+        tag |= quads;
+        thePacket[0] = tag;
+        code = quads | direct;
+        thePacket[1] = (unsigned long long)code << 32;
+        thePacket += 2;
+        thePacket[0] = (unsigned long long)(theCount | 0x8000) | (1ULL << 62);
+        thePacket[1] = 0xEEEE;
+        for (;;) {
+            thePacket += 2;
+            break;
+        }
+        if (theDestination < theSource) {
+            offset = 0;
+            step = 0x20;
+        } else {
+            step = -0x20;
+            offset = theCount * 0x20 - 0x20;
+        }
+        do {
+            thePacket[0] = (unsigned long long)((theSource + offset) | 0x10000) |
+                           ((unsigned long long)(theDestination + offset) << 32) | (1ULL << 48);
+            thePacket[1] = 0x50;
+            thePacket += 2;
+            thePacket[0] = 0;
+            thePacket[1] = 0x51;
+            thePacket += 2;
+            thePacket[0] = (1ULL << 37) | 0x40;
+            thePacket[1] = 0x52;
+            thePacket += 2;
+            thePacket[0] = 2;
+            thePacket[1] = 0x53;
+            thePacket += 2;
+            offset += step;
+        } while (--theCount != 0);
+        packet.p = thePacket;
+        return *(unsigned long long *volatile *)&packet.p;
+    }
+}
 
 // NON_MATCHING: 174/246 differ, 4 relocs differ, 223 edits
 #ifdef NON_MATCHING
@@ -1438,65 +1521,63 @@ INCLUDE_RODATA("asm/nonmatchings/mw/i3d", D_00302380);
 
 INCLUDE_ASM("asm/nonmatchings/mw/i3d", func_0021A158);
 
-// NON_MATCHING: 83/85 differ, 83 edits
+// NON_MATCHING: 32/94 differ, 16 edits: the game keeps the last VIF words (three zeros, 0x60000000 and 0x0C008000) in registers, ours are folded into the stores.
 #ifdef NON_MATCHING
-unsigned int *func_0021A270(unsigned int *thePacket, const u_long128 *theFog)
+unsigned int *func_0021A270(unsigned int *p, const u_long128 *theFog)
 {
-    register unsigned int *cursor PS2_REG("$2") = thePacket + 2;
-    register unsigned int *base PS2_REG("$7") = thePacket;
-    register unsigned int *direct PS2_REG("$8");
-    register unsigned long long *dma PS2_REG("$10");
-    register unsigned long long *gif PS2_REG("$11");
-    unsigned long long color;
-    register unsigned int registers PS2_REG("$12") = 1;
-    unsigned long long count;
-    unsigned int loops;
-
-    *cursor = 0x01000101;
-    ++cursor;
-    direct = cursor;
-    ++cursor;
-    dma = (unsigned long long *)cursor;
-    cursor += 4;
-    gif = (unsigned long long *)cursor;
-    cursor += 4;
-    __builtin_memcpy(&color, theFog + 1, sizeof(color));
-    ((unsigned long long *)cursor)[0] = color;
-    ((unsigned long long *)cursor)[1] = 0x3D;
-    cursor += 4;
-
-    loops = ((unsigned int)((unsigned char *)cursor - (unsigned char *)gif) - 16) >> 4;
-    count = (unsigned int)((unsigned char *)cursor - (unsigned char *)dma) >> 4;
-    gif[1] = 0xE;
-    gif[0] = (long long)(int)(loops / registers) | (1ULL << 60) | 0x8000;
-    dma[0] = ((count - 1) << 32) | 0x11;
-    dma[1] = 0;
-
-    if (theFog != 0) {
-        register unsigned long long *unpack PS2_REG("$9") = (unsigned long long *)cursor;
-
-        cursor += 4;
-        *(u_long128 *)cursor = theFog[0];
-        cursor += 4;
-        unpack[1] = 0x3F8;
-        count = (unsigned int)((unsigned char *)cursor - (unsigned char *)unpack) >> 4;
-        unpack[0] = ((count + 0x3F7) << 32) | 0x190;
+    I3dPacketCursor16 packet;
+    unsigned int y; unsigned int z; unsigned int w;
+    unsigned int *base;
+    unsigned int regs = 1;
+    packet.p = p; base = p;
+    p += 2;
+    {
+        PACKET_ORDER unsigned int *direct;
+        unsigned long long *dma;
+        unsigned long long *gif;
+        register unsigned int count PS2_REG("$13"); unsigned int less; unsigned int loops;
+        unsigned long long size;
+        unsigned long long word;
+        *(PACKET_ORDER unsigned int *)p = 0x01000101; p += 1;
+        direct = p;
+        p += 1;
+        dma = (unsigned long long *)p;
+        p += 4;
+        gif = (unsigned long long *)p;
+        p += 4;
+        { unsigned long long color; __builtin_memcpy(&color, theFog + 1, 8); ((PACKET_ORDER unsigned long long *)p)[0] = color; } 
+        ((PACKET_ORDER unsigned long long *)p)[1] = 0x3D;
+        p += 4;
+        count = (unsigned int)p - (unsigned int)gif; less = count - 16; count = less >> 4; loops = count / regs; size = ((unsigned int)p - (unsigned int)dma) >> 4;
+        gif[1] = 0xE;
+        word = (long long)(int)loops; word |= 1ULL << 60; word |= 0x8000; *(PACKET_ORDER unsigned long long *)gif = word;
+        
+        dma[0] = ((size - 1) << 32) | 0x11;
+        dma[1] = 0;
+        if (theFog != 0) {
+            PACKET_ORDER unsigned long long *unpack = (unsigned long long *)p;
+            p += 4;
+            *(u_long128 *)p = theFog[0];
+            p += 4;
+            unpack[1] = 0x3F8;
+            { unsigned long long n = ((unsigned int)p - (unsigned int)unpack) >> 4; unpack[0] = ((n - 1 + 0x3F8) << 32) | 0x190; } 
+        }
+        *(PACKET_ORDER unsigned int *)p = 0xA; p += 4;
+        *(PACKET_ORDER unsigned int *)p = 0;  p += 4;
+        { int a = (unsigned int)p - (unsigned int)direct; int b = a - 4; int c = (unsigned int)b >> 4; c <<= 16; c |= 0x60000000; c |= 0x0C008000; *direct = c; }
+        y = 0; z = 0; w = 0;
+        ((PACKET_ORDER unsigned int *)p)[0] = 0x14000001;
+        ((PACKET_ORDER unsigned int *)p)[1] = y;
+        ((PACKET_ORDER unsigned int *)p)[2] = z;
+        ((PACKET_ORDER unsigned int *)p)[3] = w;
+        p += 4;
     }
-
-    *cursor = 0xA;
-    cursor += 4;
-    *cursor = 0;
-    cursor += 4;
-    *direct = (((unsigned int)((unsigned char *)cursor - (unsigned char *)direct) - 4) >> 4 << 16) |
-              0x60000000 | 0x0C008000;
-    cursor[0] = 0x14000001;
-    cursor[1] = 0;
-    cursor[2] = 0;
-    cursor[3] = 0;
-    cursor += 4;
-    count = ((unsigned int)((unsigned char *)cursor - (unsigned char *)base) - 16) >> 4;
-    *(unsigned long long *)base = count | 0x60000000;
-    return cursor;
+    {
+        unsigned long long tag = ((unsigned int)p - (unsigned int)base - 16) >> 4;
+        tag |= 0x60000000;
+        *(unsigned long long *)base = tag;
+    }
+    return p;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/mw/i3d", func_0021A270);
@@ -4071,26 +4152,6 @@ int func_0021ED10(I3dDraw *theDraw, int theX, unsigned int theY)
     func_00228958(&theDraw->m_unk70, theDraw->m_unk110);
     return 0;
 }
-
-typedef struct I3dPacketCursor16 {
-    void *p;
-    int m_pad[3];
-} I3dPacketCursor16;
-
-// Packet memory is written in program order, so it is volatile for the game's
-// compiler (a volatile quadword does not compile as C++ on a PC, nor is it needed).
-#ifdef TARGET_PS2
-#define PACKET_ORDER volatile
-#else
-#define PACKET_ORDER
-#endif
-
-// Stores a value of the given type where the packet's pointer is, and moves the pointer past it.
-#define PUT_PACKET(TYPE, thePointer, theValue) \
-    do { \
-        *(PACKET_ORDER TYPE *)(thePointer) = (theValue); \
-        (thePointer) = (unsigned long long *)((TYPE *)(thePointer) + 1); \
-    } while (0)
 
 // NON_MATCHING: 2/166 differ: the frame's 'addiu sp' and 'sw' go one place before 'lui 0x1000'; the first packet's end needs a scheduling barrier (the one-pass loop) that raises them.
 #ifdef NON_MATCHING

@@ -2282,3 +2282,7 @@ sceneSingleStep = 0x001F76E0; // type:func
 enemyMovePickEvent = 0x00200BC4; // type:func
 vmWalkObj = 0x0020BD08; // type:func
 scrWaitSteps = 0x00211318; // type:func
+// mw/i3d: moves blocks of a texture inside video memory; func_00219D40 calls it
+// directly and nothing falls into it from func_002190C8.
+func_002190C8 = 0x002190C8; // type:func size:0x200
+func_002192C8 = 0x002192C8; // type:func size:0x124
