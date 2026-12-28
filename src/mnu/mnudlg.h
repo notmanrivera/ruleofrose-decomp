@@ -71,14 +71,14 @@ struct MnuMcd : public MnuMcdBase1, public MnuMcdBase2 {
     int m_decided;                      // +0x13C0: the button was pressed; wait for the card check to end
     unsigned char m_pad13C4[0x3C];      // +0x13C4..0x13FF
 
-    MnuMcd() asm("func_001A1244");
-    ~MnuMcd() asm("func_001A12A8");
+    MnuMcd() asm("mnuMcdCtor");
+    ~MnuMcd() asm("mnuMcdDtor");
 }; // size 0x1400
 
 // The same constructor and destructor called as plain functions, by code that
 // builds or tears down an MnuMcd by hand (theFlags: gcc 2.96's delete flags).
-extern "C" void func_001A1244(MnuMcd *self);
-extern "C" void func_001A12A8(MnuMcd *self, int theFlags);
+extern "C" void mnuMcdCtor(MnuMcd *self);
+extern "C" void mnuMcdDtor(MnuMcd *self, int theFlags);
 
 struct MnuDlgObjBase1 {
     int m_open;                         // +0x000
@@ -115,8 +115,8 @@ struct MnuDlgObj : public MnuDlgObjBase1, public MnuDlgObjBase2 {
 typedef char MnuMcd_size_check[sizeof(MnuMcd) == 0x1400 ? 1 : -1];
 typedef char MnuDlgObj_size_check[sizeof(MnuDlgObj) == 0x874 ? 1 : -1];
 
-extern "C" void func_001A1B8C(MnuMcd *arg0, const char *dir, const char *file, int size, void *buf, int, void *);
-// The memory-card dialog's per-frame input (func_001A17FC on a non-const pad).
-extern "C" int func_001A1414(MnuMcd *self, const BedPad *thePad);
+extern "C" void mnuMcdSetSaveArgs(MnuMcd *arg0, const char *dir, const char *file, int size, void *buf, int, void *);
+// The memory-card dialog's per-frame input (mnuMcdRun on a non-const pad).
+extern "C" int mnuMcdStep(MnuMcd *self, const BedPad *thePad);
 
 #endif

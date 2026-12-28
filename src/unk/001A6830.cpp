@@ -24,9 +24,9 @@ extern "C" int mnuOptStepSprites(MnuOpt *, const BedPad *);
 extern "C" void mnuOptShow(MnuOpt *);
 extern "C" int mnuOptRunMain(MnuOpt *, const BedPad *);
 extern "C" void gamFadeOutIcon(GamMan *, int, int);
-extern "C" void func_001A134C(MnuMcd *, int);
-extern "C" void func_001A13F0(MnuMcd *);
-extern "C" int func_001A1658(MnuMcd *, int);
+extern "C" void mnuMcdInit(MnuMcd *, int);
+extern "C" void mnuMcdTerm(MnuMcd *);
+extern "C" int mnuMcdRequestCommand(MnuMcd *, int);
 
 struct SndMan;
 extern int D_00299990[];
@@ -241,7 +241,7 @@ extern "C" void mnuTitleClear(MnuTitle *arg0)
 {
     MnuSvld *svld = &arg0->m_svld;
 
-    func_001A1244(&arg0->m_mcd);
+    mnuMcdCtor(&arg0->m_mcd);
     func_001A59B8((MnuSvld *)svld);
     svld->m_isLoad = 0;
     mnuOptClear((MnuOpt *)&arg0->m_opt);
@@ -263,7 +263,7 @@ extern "C" void mnuTitleDtor(MnuTitle *arg0, int arg1)
     mnuSelectDtor((MnuSub104 *)&arg0->m_sub4C68, 2);
     func_001AB4E0((MnuOpt *)&arg0->m_opt, 2);
     func_001A5A34((MnuSvld *)&arg0->m_svld, 2);
-    func_001A12A8(&arg0->m_mcd, 2);
+    mnuMcdDtor(&arg0->m_mcd, 2);
     if (arg1 & 1) {
         return operator delete(arg0);
     }
@@ -750,23 +750,23 @@ extern "C" int titleRunLogos(MnuTitle *self, const BedPad *pad)
             sprSetColorFade(rpk, 8, 5, 10, D_002999C0, D_00299990);
             break;
         }
-        func_001A134C(&self->m_mcd, 0);
+        mnuMcdInit(&self->m_mcd, 0);
     }
         // fall through
     case 1:
         D_002A8400 = 1;
-        func_001A1414(&self->m_mcd, pad);
-        if (func_001A1658(&self->m_mcd, 0) == 1) {
+        mnuMcdStep(&self->m_mcd, pad);
+        if (mnuMcdRequestCommand(&self->m_mcd, 0) == 1) {
             self->m_subStep = 2;
         }
         break;
     case 2:
-        if (func_001A1414(&self->m_mcd, pad) == 1) {
+        if (mnuMcdStep(&self->m_mcd, pad) == 1) {
             self->m_subStep = 3;
         }
         break;
     case 3:
-        func_001A13F0(&self->m_mcd);
+        mnuMcdTerm(&self->m_mcd);
         self->m_unk4DBC = 0;
         self->m_unk4DB8 = 0;
         self->m_subStep = 4;
@@ -1278,26 +1278,26 @@ extern "C" int mnuTitleRunCard(MnuTitle *self, const BedPad *pad)
         rpk->m_sprTbl[6].m_vis10 = 0;
         rpk->m_sprTbl[8].m_vis10 = 0;
         requestFadeIn(&((MagSystem *)self->m_sys)->m_scene, 7, 7, 0);
-        func_001A134C(&self->m_mcd, 0);
+        mnuMcdInit(&self->m_mcd, 0);
         self->m_unk4DB8 = 0;
         self->m_subStep = 1;
         // fall through
     }
     case 1:
-        func_001A1414(&self->m_mcd, pad);
-        if (func_001A1658(&self->m_mcd, 0) != 1) {
+        mnuMcdStep(&self->m_mcd, pad);
+        if (mnuMcdRequestCommand(&self->m_mcd, 0) != 1) {
             return 0;
         }
         self->m_subStep = 2;
         break;
     case 2:
-        if (func_001A1414(&self->m_mcd, pad) != 1) {
+        if (mnuMcdStep(&self->m_mcd, pad) != 1) {
             return 0;
         }
         self->m_subStep = 3;
         break;
     case 3:
-        func_001A13F0(&self->m_mcd);
+        mnuMcdTerm(&self->m_mcd);
         self->m_subStep = 4;
         self->m_unk4DBC = 0;
         requestFadeOut(&((MagSystem *)self->m_sys)->m_scene, 7, 7, 0);

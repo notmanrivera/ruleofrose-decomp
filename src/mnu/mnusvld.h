@@ -2,7 +2,7 @@
 // and MnuSvld (0x1A59B8..0x1A90EC, memory-card save/load menu, sizeof 0x2780).
 //
 // Evidence:
-// - MnuSvld embeds MnuMcd (+0x0000, ctor func_001A1244, dtor func_001A12A8,
+// - MnuSvld embeds MnuMcd (+0x0000, ctor mnuMcdCtor, dtor mnuMcdDtor,
 //   size 0x1400), MnuRpk (+0x1474, ctor mnuRpkClear, dtor func_0018BC18,
 //   size 0x8EC), and MnuMsgWin[2] (+0x1D68, ctor func_0018330C, dtor func_00183B24).
 // - 12 save slot metadata entries of stride 0x2C at +0x2508..+0x2717.

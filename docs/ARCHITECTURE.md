@@ -959,7 +959,7 @@ flowchart TD
   `ERR_NoErr` to `ERR_ChangedCard` (lines 208-228).
 - **`MnuMcd`** (`src/mnu/mnudlg.h`, `src/mnu/mnudlg.cpp`) embeds `McdMan` at
   +0xC0 and drives the checks with dialog boxes; `MagLifeMenuMcd`
-  forwards to it (`func_001A134C`, `mnudlg.cpp:202`).
+  forwards to it (`mnuMcdInit`, `mnudlg.cpp:202`).
 - **`MnuSvld`** (`src/mnu/mnusvld.h`, `src/mnu/mnusvld.cpp`, 0x2780 bytes)
   is the save and load screen: it embeds an `MnuMcd`, a texture pack and
   two message windows, and keeps 12 save slots. `MagLifeMenuSave` and

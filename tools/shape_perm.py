@@ -1538,7 +1538,7 @@ DECL_KEY = re.compile(r"^\s*(?:(?:const|unsigned|signed|register|volatile|static
 
 def permute_stores3(lines):
     """All permutations of a run of 3-4 independent plain assignments in
-    the same block (the 3-store cycle that closed func_001A17FC by hand)."""
+    the same block (the 3-store cycle that closed mnuMcdRun by hand)."""
     out = []
     idx = list(cyrax.body(lines))
     runs, cur = [], []

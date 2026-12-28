@@ -17,11 +17,11 @@ extern char D_006E95A0[0xA0] __attribute__((aligned(8)));
 struct SndMan;
 struct MnuDlgObj;
 extern "C" int sprSetTrackNo(MnuRpk *, int, int);
-extern "C" void func_001A1C08(MnuMcd *, const char *, int, void *, int, void *);
+extern "C" void mnuMcdSetLoadArgs(MnuMcd *, const char *, int, void *, int, void *);
 extern "C" void func_001A7498(MnuSvld *, int, unsigned int) ASM_NOTHROW;
 extern "C" void func_001A6968(MnuSvld *, int, char *);
 extern "C" void func_001A6AB8(MnuSvld *, int, char *);
-extern "C" int func_001A1658(MnuMcd *, int);
+extern "C" int mnuMcdRequestCommand(MnuMcd *, int);
 extern "C" int sprSetMotionNo(MnuRpk *, int, int);
 extern "C" void func_001A5BF4(MnuSvld *);
 extern "C" void func_001A5C80(MnuSvld *);
@@ -42,13 +42,13 @@ extern "C" int mnuRpkDraw(MnuRpk *);
 extern "C" int mnuRpkStep(MnuRpk *);
 extern "C" int mnuRpkTerm(MnuRpk *);
 extern "C" int mnuRpkOpenFont(MnuRpk *, const char *, int);
-extern "C" void func_001A1514(MnuMcd *, unsigned char *);
+extern "C" void mnuMcdMakeSums(MnuMcd *, unsigned char *);
 extern "C" int func_001A5ED0(MnuSvld *self, const BedPad *pad);
 extern "C" void gamFadeOutIcon(GamMan *, int, int);
 extern "C" int func_001D6078(GamMan *, void *);
 extern "C" int func_001D68A0(GamMan *, void *);
 extern "C" void func_002155F4(const char *, int, const char *);
-extern "C" int func_001A1C8C(MnuMcd *);
+extern "C" int mnuMcdGetFileNum(MnuMcd *);
 extern int D_002A4530;
 extern int D_002A45C0;
 extern MnuRpkInitEnt D_002A64E0[];
@@ -521,9 +521,9 @@ extern "C" int s2dMesRestoreIcon(S2dMes *, int);
 extern "C" void mnuSaveNoise(MnuRpk *);
 extern "C" void mnuKeepNoiseState(MnuRpk *);
 extern "C" void mnuPutNoiseStateBack(MnuRpk *);
-extern "C" void func_001A134C(MnuMcd *, int);
-extern "C" void func_001A13F0(MnuMcd *);
-extern "C" void func_001A1650(MnuMcd *, int);
+extern "C" void mnuMcdInit(MnuMcd *, int);
+extern "C" void mnuMcdTerm(MnuMcd *);
+extern "C" void mnuMcdSetTextKind(MnuMcd *, int);
 extern "C" void func_001A665C(MnuSvld *);
 extern "C" int func_001A66F0(MnuSvld *, const BedPad *);
 extern "C" int func_001A8000(MnuSvld *, const BedPad *);
@@ -584,13 +584,13 @@ extern "C" int func_001A5ED0(MnuSvld *self, const BedPad *pad)
     }
     case 1:
         self->m_step = 2;
-        func_001A134C(&self->m_mcd, 0);
+        mnuMcdInit(&self->m_mcd, 0);
         switch (self->m_isLoad) {
         case 1:
-            func_001A1650(&self->m_mcd, 1);
+            mnuMcdSetTextKind(&self->m_mcd, 1);
             break;
         case 0:
-            func_001A1650(&self->m_mcd, 2);
+            mnuMcdSetTextKind(&self->m_mcd, 2);
             break;
         }
         /* fallthrough */
@@ -680,7 +680,7 @@ extern "C" int func_001A5ED0(MnuSvld *self, const BedPad *pad)
             self->m_step = 6;
             break;
         }
-        func_001A1414(&self->m_mcd, pad);
+        mnuMcdStep(&self->m_mcd, pad);
         func_001A66F0(self, pad);
         break;
     case 6:
@@ -696,7 +696,7 @@ extern "C" int func_001A5ED0(MnuSvld *self, const BedPad *pad)
         bool ok = getFadeState(((MagSystem *)self->m_sys)->getScene()) >= 5;
         if (ok == 1) {
             self->m_rpk.setUnk04(0);
-            func_001A13F0(&self->m_mcd);
+            mnuMcdTerm(&self->m_mcd);
             self->m_step = 8;
         }
         break;
@@ -794,7 +794,7 @@ extern "C" void *func_001A6764(MnuSvld *arg0)
     }
     memset(arg0->m_saveBuf, 0, 0x3000);
     func_001D6078(&D_007812C0, arg0->m_saveBuf);
-    func_001A1514(&arg0->m_mcd, (unsigned char *)arg0->m_saveBuf);
+    mnuMcdMakeSums(&arg0->m_mcd, (unsigned char *)arg0->m_saveBuf);
     return arg0->m_saveBuf;
 }
 
@@ -892,8 +892,8 @@ extern "C" void func_001A6AB8(MnuSvld *arg0, int arg1, char *arg2)
     c0 += d0;
     *arg2 = 0;
     sprintf(arg2, "%s/%s%d%d________", D_002F9268, D_002F9278, d1, d0);
-    if (func_001A1C8C(&arg0->m_mcd) > 0) {
-        for (int i = 0; i < func_001A1C8C(&arg0->m_mcd); i++) {
+    if (mnuMcdGetFileNum(&arg0->m_mcd) > 0) {
+        for (int i = 0; i < mnuMcdGetFileNum(&arg0->m_mcd); i++) {
             char *name = arg0->m_mcd.m_card.getName(i);
             if (name[0] == 'd' && name[1] == 't' && name[2] == c1 && name[3] == c0) {
                 *arg2 = 0;
@@ -1075,8 +1075,8 @@ extern "C" void func_001A7088(MnuSvld *arg0)
     char digits[3];
     SvldClock rtc;
     func_001A6BF8(arg0);
-    if (func_001A1C8C(&arg0->m_mcd) > 0) {
-        for (int i = 0; i < func_001A1C8C(&arg0->m_mcd); i++) {
+    if (mnuMcdGetFileNum(&arg0->m_mcd) > 0) {
+        for (int i = 0; i < mnuMcdGetFileNum(&arg0->m_mcd); i++) {
             const char *name = ((const MnuMcd &)arg0->m_mcd).m_card.getName(i);
             if (name[0] == 'd' && name[1] == 't') {
                 int error = 0;
@@ -1373,7 +1373,7 @@ extern "C" int func_001A7F40(MnuSvld *arg0, int arg1)
     return var_s2;
 }
 
-extern "C" int func_001A1684(MnuMcd *, int);
+extern "C" int mnuMcdGetPortState(MnuMcd *, int);
 extern "C" int sprSetMotionTracks(MnuRpk *, int, MnuMotionTrack *);
 extern "C" void func_001A7C54(MnuSvld *, int);
 extern MnuMotionTrack D_002A6438[];
@@ -1416,7 +1416,7 @@ extern "C" int func_001A8000(MnuSvld *self, const BedPad *pad)
     case 13:
         switch (self->m_unk273C) {
         case 0:
-            if (func_001A1658(&self->m_mcd, 4) == 1) {
+            if (mnuMcdRequestCommand(&self->m_mcd, 4) == 1) {
                 func_001A7498(self, 0xC, 4U);
                 self->m_unk2738 = 0;
                 self->m_subStep = 0xE;
@@ -1440,7 +1440,7 @@ extern "C" int func_001A8000(MnuSvld *self, const BedPad *pad)
         case 1:
             switch (self->m_isLoad) {
             case 1:
-                switch (func_001A1684(&self->m_mcd, 0)) {
+                switch (mnuMcdGetPortState(&self->m_mcd, 0)) {
                 case 5:
                 case 6:
                 case 7:
@@ -1471,7 +1471,7 @@ extern "C" int func_001A8000(MnuSvld *self, const BedPad *pad)
                 }
                 break;
             case 0:
-                switch (func_001A1684(&self->m_mcd, 0)) {
+                switch (mnuMcdGetPortState(&self->m_mcd, 0)) {
                 case 0:
                     self->m_unk2738 = 0;
                     break;
@@ -1640,12 +1640,12 @@ extern "C" int func_001A8730(MnuSvld *arg0, const BedPad *)
     case 1:
         switch (arg0->m_isLoad) {
         case 1:
-            if (func_001A1658(&arg0->m_mcd, 2) == 1) {
+            if (mnuMcdRequestCommand(&arg0->m_mcd, 2) == 1) {
                 arg0->m_subStep = 2;
             }
             break;
         case 0:
-            if (func_001A1658(&arg0->m_mcd, 3) == 1) {
+            if (mnuMcdRequestCommand(&arg0->m_mcd, 3) == 1) {
                 arg0->m_subStep = 2;
             }
             break;
@@ -1725,13 +1725,13 @@ extern "C" int func_001A891C(MnuSvld *arg0, const BedPad *)
             func_001A6AB8(arg0, *index, buf1);
             func_001A6968(arg0, *index, buf2);
             func_001A6764(arg0);
-            func_001A1B8C(&arg0->m_mcd, buf2, buf1, 0x3000, arg0->m_saveBuf, 0x3000, arg0->m_saveBuf);
+            mnuMcdSetSaveArgs(&arg0->m_mcd, buf2, buf1, 0x3000, arg0->m_saveBuf, 0x3000, arg0->m_saveBuf);
             func_001A7498(arg0, 0xC, 3U);
             arg0->m_subStep = 0xD;
         }
         break;
     case 2:
-        if (func_001A1658(&arg0->m_mcd, 4) == 1) {
+        if (mnuMcdRequestCommand(&arg0->m_mcd, 4) == 1) {
             func_001A7498(arg0, 0xC, 4U);
             arg0->m_subStep = 3;
         }
@@ -1757,7 +1757,7 @@ extern "C" int func_001A891C(MnuSvld *arg0, const BedPad *)
         }
         break;
     case 13:
-        if (func_001A1658(&arg0->m_mcd, 5) == 1) {
+        if (mnuMcdRequestCommand(&arg0->m_mcd, 5) == 1) {
             arg0->m_subStep = 0xE;
         }
         break;
@@ -1811,13 +1811,13 @@ extern "C" int func_001A8B7C(MnuSvld *arg0, const BedPad *)
         arg0->m_subStep = 1;
         func_001A68E0(arg0, arg0->m_cursor[1], buf);
         memset(arg0->m_saveBuf, 0, 0x3000);
-        func_001A1C08(&arg0->m_mcd, buf, 0x3000, arg0->m_saveBuf, 0x3000, arg0->m_saveBuf);
+        mnuMcdSetLoadArgs(&arg0->m_mcd, buf, 0x3000, arg0->m_saveBuf, 0x3000, arg0->m_saveBuf);
         func_001A7498(arg0, 0xC, 3U);
         func_001A5DA0(arg0, 0);
         /* fallthrough */
     }
     case 1:
-        if (func_001A1658(&arg0->m_mcd, 6) == 1) {
+        if (mnuMcdRequestCommand(&arg0->m_mcd, 6) == 1) {
             arg0->m_subStep = 2;
         }
         break;

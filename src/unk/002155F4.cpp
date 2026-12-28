@@ -2,7 +2,7 @@
 #include "mnu/mnudlg.h"
 #include "mag/magsystem.h"
 extern "C" int scePrintf(const char *, ...);
-extern "C" void func_001A13F0(MnuMcd *);
+extern "C" void mnuMcdTerm(MnuMcd *);
 extern int D_002DB280;
 extern int D_002DB284;
 extern int D_002DB288;
@@ -85,13 +85,13 @@ extern "C" void func_00215634()
         }
         break;
     case 3:
-        func_001A1414(&D_002D9E80, pad);
+        mnuMcdStep(&D_002D9E80, pad);
         if ((pad->m_repeat >> BEDPAD_BIT_SQUARE) & 1) {
             D_002DB298 = 4;
         }
         break;
     case 4:
-        func_001A13F0(&D_002D9E80);
+        mnuMcdTerm(&D_002D9E80);
         D_002DB298 = 1;
         break;
     case 2:
@@ -183,10 +183,10 @@ extern "C" void func_00215998(int arg0, int arg1)
 {
     if (arg1 == 0xFFFF) {
         if (arg0 == 1) {
-            func_001A1244(&D_002D9E80);
+            mnuMcdCtor(&D_002D9E80);
         }
         if (arg0 == 0) {
-            func_001A12A8(&D_002D9E80, 2);
+            mnuMcdDtor(&D_002D9E80, 2);
         }
     }
 }

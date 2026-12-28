@@ -11,19 +11,19 @@
 #include "enhance.h"
 #endif
 
-extern "C" int func_001A17FC(MnuMcd *, BedPad *);
-extern "C" int func_001A1B54(MnuMcd *, BedPad *);
-extern "C" int func_001A239C(MnuMcd *, BedPad *);
-extern "C" int func_001A2B14(MnuMcd *, BedPad *);
-extern "C" int func_001A30CC(MnuMcd *, BedPad *);
-extern "C" int func_001A3568(MnuMcd *);
-extern "C" int func_001A36C4(MnuMcd *, BedPad *);
-extern "C" int func_001A3B80(MnuMcd *, BedPad *);
-extern "C" int func_001A3C4C(MnuMcd *, BedPad *);
-extern "C" int func_001A44FC(MnuMcd *, BedPad *);
-extern "C" int func_001A1CE4(MnuMcd *self);
+extern "C" int mnuMcdRun(MnuMcd *, BedPad *);
+extern "C" int mnuMcdStepParts(MnuMcd *, BedPad *);
+extern "C" int mnuMcdRunBoot(MnuMcd *, BedPad *);
+extern "C" int mnuMcdRunChoosePort(MnuMcd *, BedPad *);
+extern "C" int mnuMcdRunCheckSave(MnuMcd *, BedPad *);
+extern "C" int mnuMcdHasSaveData(MnuMcd *);
+extern "C" int mnuMcdRunCheckLoad(MnuMcd *, BedPad *);
+extern "C" int mnuMcdRunCheckOnce(MnuMcd *, BedPad *);
+extern "C" int mnuMcdRunSave(MnuMcd *, BedPad *);
+extern "C" int mnuMcdRunLoad(MnuMcd *, BedPad *);
+extern "C" int mnuMcdStepOp(MnuMcd *self);
 extern "C" int mcdHasRoomForSave(McdMan *);
-extern "C" void func_001A47F0(MnuMcd *);
+extern "C" void mnuMcdStepTexts(MnuMcd *);
 extern BedMemory D_006E9800;
 extern const char D_002F88E0[];
 extern const char D_002F8910[];
@@ -38,15 +38,15 @@ extern const char D_002F8A90[];
 extern const char D_002F8AB8[];
 extern const char D_002F8AE8[];
 
-extern "C" int func_001A1430(MnuMcd *);
-extern "C" int func_001A1468(MnuMcd *);
-extern "C" int func_001A1574(MnuMcd *, unsigned char *) ASM_NOTHROW;
-extern "C" int func_001A1684(MnuMcd *, int);
-extern "C" int func_001A16B4(MnuMcd *, int, int);
-extern "C" void func_001A1714(MnuMcd *, int);
-extern "C" int func_001A171C(MnuMcd *, int, int);
-extern "C" int func_001A17DC(MnuMcd *);
-extern "C" int func_001A1B2C(MnuMcd *);
+extern "C" int mnuMcdOpen(MnuMcd *);
+extern "C" int mnuMcdClose(MnuMcd *);
+extern "C" int mnuMcdCheckSums(MnuMcd *, unsigned char *) ASM_NOTHROW;
+extern "C" int mnuMcdGetPortState(MnuMcd *, int);
+extern "C" int mnuMcdSetPortState(MnuMcd *, int, int);
+extern "C" void mnuMcdSetPort(MnuMcd *, int);
+extern "C" int mnuMcdRequestOp(MnuMcd *, int, int);
+extern "C" int mnuMcdIsOpDone(MnuMcd *);
+extern "C" int mnuMcdResetCursors(MnuMcd *);
 extern "C" int func_001A4D38(MnuDlgObj *);
 
 static inline bool checkPortValid(const int &port)
@@ -344,20 +344,20 @@ extern "C" int mnuSelectRunChoice(MnuSub104 *arg0, const BedPad *thePad)
 MnuMcd::MnuMcd()
 {
     m_open = 0;
-    func_001A1B2C(this);
+    mnuMcdResetCursors(this);
 }
 
 MnuMcd::~MnuMcd()
 {
-    func_001A1468(this);
+    mnuMcdClose(this);
 }
 
-extern "C" void func_001A134C(MnuMcd *arg0, int)
+extern "C" void mnuMcdInit(MnuMcd *arg0, int)
 {
     arg0->m_winId0 = -1;
     arg0->m_winId1 = -1;
     arg0->m_unk88 = 0;
-    func_001A1430(arg0);
+    mnuMcdOpen(arg0);
     arg0->m_active = 1;
     arg0->m_unk70 = 0;
     arg0->m_unk6C = 0;
@@ -367,7 +367,7 @@ extern "C" void func_001A134C(MnuMcd *arg0, int)
     arg0->m_unk8C = 0;
     arg0->m_reqOp = 0;
     arg0->m_sys = (int)MagSystem::m_current_system;
-    func_001A1714(arg0, 0);
+    mnuMcdSetPort(arg0, 0);
     arg0->m_statusFlags = 2;
     arg0->m_subState = 10;
     arg0->m_slotState = 0;
@@ -375,26 +375,26 @@ extern "C" void func_001A134C(MnuMcd *arg0, int)
     arg0->m_busy = 0;
 }
 
-extern "C" void func_001A13F0(MnuMcd *arg0)
+extern "C" void mnuMcdTerm(MnuMcd *arg0)
 {
-    func_001A1468(arg0);
+    mnuMcdClose(arg0);
 }
 
-extern "C" int func_001A140C(MnuMcd *arg0)
+extern "C" int mnuMcdIsActive(MnuMcd *arg0)
 {
     return arg0->m_active;
 }
 
-extern "C" int func_001A1414(MnuMcd *arg0, const BedPad *arg1)
+extern "C" int mnuMcdStep(MnuMcd *arg0, const BedPad *arg1)
 {
-    return func_001A17FC(arg0, (BedPad *)arg1);
+    return mnuMcdRun(arg0, (BedPad *)arg1);
 }
 
 extern "C" void func_001A1428(MnuMcd *self)
 {
 }
 
-extern "C" int func_001A1430(MnuMcd *arg0)
+extern "C" int mnuMcdOpen(MnuMcd *arg0)
 {
     if (arg0->m_open == 1) {
         return -1;
@@ -408,7 +408,7 @@ extern "C" int func_001A1430(MnuMcd *arg0)
     return 0;
 }
 
-extern "C" int func_001A1468(MnuMcd *arg0)
+extern "C" int mnuMcdClose(MnuMcd *arg0)
 {
     if (arg0->m_open == 0) {
         return -1;
@@ -429,7 +429,7 @@ extern "C" int func_001A1468(MnuMcd *arg0)
     return 0;
 }
 
-extern "C" void func_001A1514(MnuMcd *arg0, unsigned char *buf)
+extern "C" void mnuMcdMakeSums(MnuMcd *arg0, unsigned char *buf)
 {
     (void)arg0;
     unsigned char *colSum = buf + 0x2D10;
@@ -444,7 +444,7 @@ extern "C" void func_001A1514(MnuMcd *arg0, unsigned char *buf)
     }
 }
 
-extern "C" int func_001A1574(MnuMcd *, unsigned char *buf)
+extern "C" int mnuMcdCheckSums(MnuMcd *, unsigned char *buf)
 {
     int nonZero = 0;
     unsigned char *colSum = buf + 0x2D10;
@@ -483,12 +483,12 @@ extern "C" int func_001A1574(MnuMcd *, unsigned char *buf)
     return 1;
 }
 
-extern "C" void func_001A1650(MnuMcd *arg0, int arg1)
+extern "C" void mnuMcdSetTextKind(MnuMcd *arg0, int arg1)
 {
     arg0->m_unk13B8 = arg1;
 }
 
-extern "C" int func_001A1658(MnuMcd *arg0, int arg1)
+extern "C" int mnuMcdRequestCommand(MnuMcd *arg0, int arg1)
 {
     if ((arg0->m_step ^ 4) != 0) {
         return 0;
@@ -499,7 +499,7 @@ extern "C" int func_001A1658(MnuMcd *arg0, int arg1)
     return 1;
 }
 
-extern "C" int func_001A1684(MnuMcd *arg0, int port)
+extern "C" int mnuMcdGetPortState(MnuMcd *arg0, int port)
 {
     if ((checkPortValid(port) ^ 1) & 1) {
         return 8;
@@ -507,7 +507,7 @@ extern "C" int func_001A1684(MnuMcd *arg0, int port)
     return arg0->m_portState[port];
 }
 
-extern "C" int func_001A16B4(MnuMcd *arg0, int port, int val)
+extern "C" int mnuMcdSetPortState(MnuMcd *arg0, int port, int val)
 {
     if ((checkPortValid(port) ^ 1) & 1) {
         return 0;
@@ -516,31 +516,31 @@ extern "C" int func_001A16B4(MnuMcd *arg0, int port, int val)
     return 1;
 }
 
-extern "C" void func_001A16E8(MnuMcd *arg0, int val)
+extern "C" void mnuMcdSetAllPortStates(MnuMcd *arg0, int val)
 {
     for (int i = 0; i < 2; i++) {
         arg0->m_portState[i] = val;
     }
 }
 
-extern "C" void func_001A1714(MnuMcd *arg0, int arg1)
+extern "C" void mnuMcdSetPort(MnuMcd *arg0, int arg1)
 {
     arg0->m_port = arg1;
 }
 
-extern "C" int func_001A171C(MnuMcd *arg0, int port, int op)
+extern "C" int mnuMcdRequestOp(MnuMcd *arg0, int port, int op)
 {
     arg0->m_unk70 = 0;
     if (arg0->m_reqOp == 0) {
-        func_001A1714(arg0, port);
-        func_001A16B4(arg0, arg0->m_port, 0);
+        mnuMcdSetPort(arg0, port);
+        mnuMcdSetPortState(arg0, arg0->m_port, 0);
         arg0->m_reqOp = op;
         return 1;
     }
     return 0;
 }
 
-extern "C" void func_001A177C(MnuMcd *arg0, int arg1)
+extern "C" void mnuMcdSetMessage(MnuMcd *arg0, int arg1)
 {
     int flags = arg0->m_statusFlags;
     if (arg1 == arg0->m_slotState) {
@@ -552,7 +552,7 @@ extern "C" void func_001A177C(MnuMcd *arg0, int arg1)
     arg0->m_statusFlags = flags | 0x14;
 }
 
-extern "C" void func_001A17B0(MnuMcd *arg0, int arg1)
+extern "C" void mnuMcdSetChoiceText(MnuMcd *arg0, int arg1)
 {
     int flags = arg0->m_statusFlags;
     if (arg1 == arg0->m_subState) {
@@ -563,12 +563,12 @@ extern "C" void func_001A17B0(MnuMcd *arg0, int arg1)
     arg0->m_statusFlags = flags | 0x20;
 }
 
-extern "C" int func_001A17DC(MnuMcd *arg0)
+extern "C" int mnuMcdIsOpDone(MnuMcd *arg0)
 {
-    return func_001A1684(arg0, arg0->m_port) != 0;
+    return mnuMcdGetPortState(arg0, arg0->m_port) != 0;
 }
 
-extern "C" int func_001A17FC(MnuMcd *arg0, BedPad *arg1)
+extern "C" int mnuMcdRun(MnuMcd *arg0, BedPad *arg1)
 {
     int ok = 0;
 
@@ -605,7 +605,7 @@ extern "C" int func_001A17FC(MnuMcd *arg0, BedPad *arg1)
     case 2:
         switch (arg0->m_unk2C) {
         case 0:
-            switch (func_001A239C(arg0, arg1)) {
+            switch (mnuMcdRunBoot(arg0, arg1)) {
             case 0:
                 break;
             case 1:
@@ -614,7 +614,7 @@ extern "C" int func_001A17FC(MnuMcd *arg0, BedPad *arg1)
             }
             break;
         case 1:
-            switch (func_001A2B14(arg0, arg1)) {
+            switch (mnuMcdRunChoosePort(arg0, arg1)) {
             case 0:
                 break;
             case 1:
@@ -623,7 +623,7 @@ extern "C" int func_001A17FC(MnuMcd *arg0, BedPad *arg1)
             }
             break;
         case 2:
-            switch (func_001A30CC(arg0, arg1)) {
+            switch (mnuMcdRunCheckSave(arg0, arg1)) {
             case 0:
                 break;
             case 1:
@@ -632,7 +632,7 @@ extern "C" int func_001A17FC(MnuMcd *arg0, BedPad *arg1)
             }
             break;
         case 3:
-            switch (func_001A36C4(arg0, arg1)) {
+            switch (mnuMcdRunCheckLoad(arg0, arg1)) {
             case 0:
                 break;
             case 1:
@@ -641,7 +641,7 @@ extern "C" int func_001A17FC(MnuMcd *arg0, BedPad *arg1)
             }
             break;
         case 4:
-            switch (func_001A3B80(arg0, arg1)) {
+            switch (mnuMcdRunCheckOnce(arg0, arg1)) {
             case 0:
                 break;
             case 1:
@@ -650,7 +650,7 @@ extern "C" int func_001A17FC(MnuMcd *arg0, BedPad *arg1)
             }
             break;
         case 5:
-            switch (func_001A3C4C(arg0, arg1)) {
+            switch (mnuMcdRunSave(arg0, arg1)) {
             case 0:
                 break;
             case 1:
@@ -659,7 +659,7 @@ extern "C" int func_001A17FC(MnuMcd *arg0, BedPad *arg1)
             }
             break;
         case 6:
-            switch (func_001A44FC(arg0, arg1)) {
+            switch (mnuMcdRunLoad(arg0, arg1)) {
             case 0:
                 break;
             case 1:
@@ -668,15 +668,15 @@ extern "C" int func_001A17FC(MnuMcd *arg0, BedPad *arg1)
             }
             break;
         }
-        func_001A1B54(arg0, arg1);
+        mnuMcdStepParts(arg0, arg1);
         break;
     case 5:
         arg0->m_step = 6;
         arg0->m_unk70 = 0;
-        func_001A1B54(arg0, arg1);
+        mnuMcdStepParts(arg0, arg1);
         break;
     case 6:
-        func_001A1B54(arg0, arg1);
+        mnuMcdStepParts(arg0, arg1);
         if (arg0->m_unk8C == 0) {
             sceneCloseWindow(&((MagSystem *)arg0->m_sys)->m_scene, arg0->m_winId0);
             arg0->m_winId0 = -1;
@@ -701,7 +701,7 @@ extern "C" int func_001A17FC(MnuMcd *arg0, BedPad *arg1)
     return ok;
 }
 
-extern "C" int func_001A1B2C(MnuMcd *arg0)
+extern "C" int mnuMcdResetCursors(MnuMcd *arg0)
 {
     for (int i = 0; i < 7; i++) {
         arg0->m_cursor[i] = 0;
@@ -709,16 +709,16 @@ extern "C" int func_001A1B2C(MnuMcd *arg0)
     return 0;
 }
 
-extern "C" int func_001A1B54(MnuMcd *arg0, BedPad *arg1)
+extern "C" int mnuMcdStepParts(MnuMcd *arg0, BedPad *arg1)
 {
     (void)arg1;
-    func_001A1CE4(arg0);
+    mnuMcdStepOp(arg0);
     func_00187C4C(&arg0->m_card);
-    func_001A47F0(arg0);
+    mnuMcdStepTexts(arg0);
     return 0;
 }
 
-extern "C" void func_001A1B8C(MnuMcd *arg0, const char *dir, const char *file, int size, void *buf, int, void *)
+extern "C" void mnuMcdSetSaveArgs(MnuMcd *arg0, const char *dir, const char *file, int size, void *buf, int, void *)
 {
     if (dir == 0) {
         arg0->m_dirName[0] = 0;
@@ -734,7 +734,7 @@ extern "C" void func_001A1B8C(MnuMcd *arg0, const char *dir, const char *file, i
     arg0->m_saveBuf = (int)buf;
 }
 
-extern "C" void func_001A1C08(MnuMcd *arg0, const char *dir, int size, void *buf, int, void *)
+extern "C" void mnuMcdSetLoadArgs(MnuMcd *arg0, const char *dir, int size, void *buf, int, void *)
 {
     if (dir == 0) {
         arg0->m_dirName[0] = 0;
@@ -746,7 +746,7 @@ extern "C" void func_001A1C08(MnuMcd *arg0, const char *dir, int size, void *buf
     arg0->m_fileName[0] = 0;
 }
 
-extern "C" void func_001A1C64(MnuMcd *arg0, const char *file)
+extern "C" void mnuMcdSetFileName(MnuMcd *arg0, const char *file)
 {
     if (file == 0) {
         arg0->m_fileName[0] = 0;
@@ -755,22 +755,22 @@ extern "C" void func_001A1C64(MnuMcd *arg0, const char *file)
     strcpy(arg0->m_fileName, file);
 }
 
-extern "C" int func_001A1C8C(MnuMcd *arg0)
+extern "C" int mnuMcdGetFileNum(MnuMcd *arg0)
 {
     return arg0->m_card.m_dirCount;
 }
 
-extern "C" char *func_001A1C94(MnuMcd *arg0, int idx)
+extern "C" char *mnuMcdGetFileName(MnuMcd *arg0, int idx)
 {
     return arg0->m_card.getName(idx);
 }
 
-extern "C" int func_001A1CBC(MnuMcd *arg0, int idx)
+extern "C" int mnuMcdGetFileSize(MnuMcd *arg0, int idx)
 {
     return arg0->m_card.getSize(idx);
 }
 
-extern "C" int func_001A1CE4(MnuMcd *arg0)
+extern "C" int mnuMcdStepOp(MnuMcd *arg0)
 {
     switch (arg0->m_unk8C) {
     case 0:
@@ -778,13 +778,13 @@ extern "C" int func_001A1CE4(MnuMcd *arg0)
             if (arg0->m_reqOp == 0) {
                 if ((arg0->m_unk6C & 7) == 4) {
                     arg0->m_unk8C = 1;
-                    func_001A16B4(arg0, arg0->m_port, 0);
+                    mnuMcdSetPortState(arg0, arg0->m_port, 0);
                 }
                 arg0->m_unk6C++;
             } else {
                 arg0->m_unk8C = arg0->m_reqOp;
                 arg0->m_reqOp = 0;
-                func_001A16B4(arg0, arg0->m_port, 0);
+                mnuMcdSetPortState(arg0, arg0->m_port, 0);
             }
         } else {
             int *req = &arg0->m_reqOp;
@@ -792,14 +792,14 @@ extern "C" int func_001A1CE4(MnuMcd *arg0)
             if (has) {
                 arg0->m_unk8C = *req;
                 *req = 0;
-                func_001A16B4(arg0, arg0->m_port, 0);
+                mnuMcdSetPortState(arg0, arg0->m_port, 0);
             }
         }
         break;
     case 1: {
         McdMan *card = &arg0->m_card;
         card->m_port = arg0->m_port;
-        func_001A16B4(arg0, arg0->m_port, 0);
+        mnuMcdSetPortState(arg0, arg0->m_port, 0);
         if ((arg0->m_cardStart = func_00187E08(card, 0)) != 1) {
             break;
         }
@@ -816,31 +816,31 @@ extern "C" int func_001A1CE4(MnuMcd *arg0)
             switch (card->m_err) {
             case 1:
             case 21:
-                func_001A16B4(arg0, arg0->m_port, 1);
+                mnuMcdSetPortState(arg0, arg0->m_port, 1);
                 if (card->m_free == 0) {
-                    func_001A16B4(arg0, arg0->m_port, 3);
+                    mnuMcdSetPortState(arg0, arg0->m_port, 3);
                 }
                 break;
             case 8:
             case 14:
-                func_001A16B4(arg0, arg0->m_port, 2);
+                mnuMcdSetPortState(arg0, arg0->m_port, 2);
                 break;
             case 7:
-                func_001A16B4(arg0, arg0->m_port, 4);
+                mnuMcdSetPortState(arg0, arg0->m_port, 4);
                 break;
             default:
-                func_001A16B4(arg0, arg0->m_port, 8);
+                mnuMcdSetPortState(arg0, arg0->m_port, 8);
                 break;
             }
         } else {
-            func_001A16B4(arg0, arg0->m_port, 8);
+            mnuMcdSetPortState(arg0, arg0->m_port, 8);
         }
         break;
     }
     case 4: {
         McdMan *card = &arg0->m_card;
         card->m_port = arg0->m_port;
-        func_001A16B4(arg0, arg0->m_port, 0);
+        mnuMcdSetPortState(arg0, arg0->m_port, 0);
         card->setPath("/BASLUS-21448/*");
         if ((arg0->m_cardStart = func_00187E08(card, 0x12)) != 1) {
             break;
@@ -857,45 +857,45 @@ extern "C" int func_001A1CE4(MnuMcd *arg0)
             switch (card->m_err) {
             case 1:
                 if (func_0018B874(card) != 0) {
-                    func_001A16B4(arg0, arg0->m_port, 5);
+                    mnuMcdSetPortState(arg0, arg0->m_port, 5);
                 } else {
-                    func_001A16B4(arg0, arg0->m_port, 7);
+                    mnuMcdSetPortState(arg0, arg0->m_port, 7);
                 }
                 break;
             case 5:
-                func_001A16B4(arg0, arg0->m_port, 6);
+                mnuMcdSetPortState(arg0, arg0->m_port, 6);
                 break;
             case 15:
-                func_001A16B4(arg0, arg0->m_port, 7);
+                mnuMcdSetPortState(arg0, arg0->m_port, 7);
                 break;
             case 7:
-                func_001A16B4(arg0, arg0->m_port, 4);
+                mnuMcdSetPortState(arg0, arg0->m_port, 4);
                 break;
             case 8:
             case 14:
             default:
-                func_001A16B4(arg0, arg0->m_port, 8);
+                mnuMcdSetPortState(arg0, arg0->m_port, 8);
                 break;
             }
             break;
         case 3:
         default:
-            func_001A16B4(arg0, arg0->m_port, 8);
+            mnuMcdSetPortState(arg0, arg0->m_port, 8);
             arg0->m_unk8C = 0;
             switch (card->m_err) {
             case 5:
-                func_001A16B4(arg0, arg0->m_port, 6);
+                mnuMcdSetPortState(arg0, arg0->m_port, 6);
                 break;
             case 15:
-                func_001A16B4(arg0, arg0->m_port, 7);
+                mnuMcdSetPortState(arg0, arg0->m_port, 7);
                 break;
             case 7:
-                func_001A16B4(arg0, arg0->m_port, 4);
+                mnuMcdSetPortState(arg0, arg0->m_port, 4);
                 break;
             case 8:
             case 14:
             default:
-                func_001A16B4(arg0, arg0->m_port, 8);
+                mnuMcdSetPortState(arg0, arg0->m_port, 8);
                 break;
             }
             break;
@@ -905,7 +905,7 @@ extern "C" int func_001A1CE4(MnuMcd *arg0)
     case 6: {
         McdMan *card = &arg0->m_card;
         card->m_port = arg0->m_port;
-        func_001A16B4(arg0, arg0->m_port, 0);
+        mnuMcdSetPortState(arg0, arg0->m_port, 0);
         if ((arg0->m_cardStart = func_00187E08(card, 0x11)) != 1) {
             break;
         }
@@ -920,42 +920,42 @@ extern "C" int func_001A1CE4(MnuMcd *arg0)
             arg0->m_unk8C = 0;
             switch (card->m_err) {
             case 1:
-                func_001A16B4(arg0, arg0->m_port, 1);
+                mnuMcdSetPortState(arg0, arg0->m_port, 1);
                 break;
             case 5:
-                func_001A16B4(arg0, arg0->m_port, 6);
+                mnuMcdSetPortState(arg0, arg0->m_port, 6);
                 break;
             case 15:
-                func_001A16B4(arg0, arg0->m_port, 7);
+                mnuMcdSetPortState(arg0, arg0->m_port, 7);
                 break;
             case 7:
-                func_001A16B4(arg0, arg0->m_port, 4);
+                mnuMcdSetPortState(arg0, arg0->m_port, 4);
                 break;
             case 8:
             case 14:
             default:
-                func_001A16B4(arg0, arg0->m_port, 8);
+                mnuMcdSetPortState(arg0, arg0->m_port, 8);
                 break;
             }
             break;
         case 3:
         default:
-            func_001A16B4(arg0, arg0->m_port, 8);
+            mnuMcdSetPortState(arg0, arg0->m_port, 8);
             arg0->m_unk8C = 0;
             switch (card->m_err) {
             case 5:
-                func_001A16B4(arg0, arg0->m_port, 6);
+                mnuMcdSetPortState(arg0, arg0->m_port, 6);
                 break;
             case 15:
-                func_001A16B4(arg0, arg0->m_port, 7);
+                mnuMcdSetPortState(arg0, arg0->m_port, 7);
                 break;
             case 7:
-                func_001A16B4(arg0, arg0->m_port, 4);
+                mnuMcdSetPortState(arg0, arg0->m_port, 4);
                 break;
             case 8:
             case 14:
             default:
-                func_001A16B4(arg0, arg0->m_port, 8);
+                mnuMcdSetPortState(arg0, arg0->m_port, 8);
                 break;
             }
             break;
@@ -965,7 +965,7 @@ extern "C" int func_001A1CE4(MnuMcd *arg0)
     case 8: {
         McdMan *card = &arg0->m_card;
         card->m_port = arg0->m_port;
-        func_001A16B4(arg0, arg0->m_port, 0);
+        mnuMcdSetPortState(arg0, arg0->m_port, 0);
         if ((arg0->m_cardStart = func_00187E08(card, 0x13)) != 1) {
             break;
         }
@@ -980,42 +980,42 @@ extern "C" int func_001A1CE4(MnuMcd *arg0)
             arg0->m_unk8C = 0;
             switch (card->m_err) {
             case 1:
-                func_001A16B4(arg0, arg0->m_port, 1);
+                mnuMcdSetPortState(arg0, arg0->m_port, 1);
                 break;
             case 5:
-                func_001A16B4(arg0, arg0->m_port, 6);
+                mnuMcdSetPortState(arg0, arg0->m_port, 6);
                 break;
             case 15:
-                func_001A16B4(arg0, arg0->m_port, 7);
+                mnuMcdSetPortState(arg0, arg0->m_port, 7);
                 break;
             case 7:
-                func_001A16B4(arg0, arg0->m_port, 4);
+                mnuMcdSetPortState(arg0, arg0->m_port, 4);
                 break;
             case 8:
             case 14:
             default:
-                func_001A16B4(arg0, arg0->m_port, 8);
+                mnuMcdSetPortState(arg0, arg0->m_port, 8);
                 break;
             }
             break;
         case 3:
         default:
-            func_001A16B4(arg0, arg0->m_port, 8);
+            mnuMcdSetPortState(arg0, arg0->m_port, 8);
             arg0->m_unk8C = 0;
             switch (card->m_err) {
             case 5:
-                func_001A16B4(arg0, arg0->m_port, 6);
+                mnuMcdSetPortState(arg0, arg0->m_port, 6);
                 break;
             case 15:
-                func_001A16B4(arg0, arg0->m_port, 7);
+                mnuMcdSetPortState(arg0, arg0->m_port, 7);
                 break;
             case 7:
-                func_001A16B4(arg0, arg0->m_port, 4);
+                mnuMcdSetPortState(arg0, arg0->m_port, 4);
                 break;
             case 8:
             case 14:
             default:
-                func_001A16B4(arg0, arg0->m_port, 8);
+                mnuMcdSetPortState(arg0, arg0->m_port, 8);
                 break;
             }
             break;
@@ -1025,7 +1025,7 @@ extern "C" int func_001A1CE4(MnuMcd *arg0)
     case 10: {
         McdMan *card = &arg0->m_card;
         card->m_port = arg0->m_port;
-        func_001A16B4(arg0, arg0->m_port, 0);
+        mnuMcdSetPortState(arg0, arg0->m_port, 0);
         if ((arg0->m_cardStart = func_00187E08(card, 0x14)) != 1) {
             break;
         }
@@ -1040,42 +1040,42 @@ extern "C" int func_001A1CE4(MnuMcd *arg0)
             arg0->m_unk8C = 0;
             switch (card->m_err) {
             case 1:
-                func_001A16B4(arg0, arg0->m_port, 1);
+                mnuMcdSetPortState(arg0, arg0->m_port, 1);
                 break;
             case 5:
-                func_001A16B4(arg0, arg0->m_port, 6);
+                mnuMcdSetPortState(arg0, arg0->m_port, 6);
                 break;
             case 15:
-                func_001A16B4(arg0, arg0->m_port, 7);
+                mnuMcdSetPortState(arg0, arg0->m_port, 7);
                 break;
             case 7:
-                func_001A16B4(arg0, arg0->m_port, 4);
+                mnuMcdSetPortState(arg0, arg0->m_port, 4);
                 break;
             case 8:
             case 14:
             default:
-                func_001A16B4(arg0, arg0->m_port, 8);
+                mnuMcdSetPortState(arg0, arg0->m_port, 8);
                 break;
             }
             break;
         case 3:
         default:
-            func_001A16B4(arg0, arg0->m_port, 8);
+            mnuMcdSetPortState(arg0, arg0->m_port, 8);
             arg0->m_unk8C = 0;
             switch (card->m_err) {
             case 5:
-                func_001A16B4(arg0, arg0->m_port, 6);
+                mnuMcdSetPortState(arg0, arg0->m_port, 6);
                 break;
             case 15:
-                func_001A16B4(arg0, arg0->m_port, 7);
+                mnuMcdSetPortState(arg0, arg0->m_port, 7);
                 break;
             case 7:
-                func_001A16B4(arg0, arg0->m_port, 4);
+                mnuMcdSetPortState(arg0, arg0->m_port, 4);
                 break;
             case 8:
             case 14:
             default:
-                func_001A16B4(arg0, arg0->m_port, 8);
+                mnuMcdSetPortState(arg0, arg0->m_port, 8);
                 break;
             }
             break;
@@ -1085,7 +1085,7 @@ extern "C" int func_001A1CE4(MnuMcd *arg0)
     case 12: {
         McdMan *card = &arg0->m_card;
         card->m_port = arg0->m_port;
-        func_001A16B4(arg0, arg0->m_port, 0);
+        mnuMcdSetPortState(arg0, arg0->m_port, 0);
         if ((arg0->m_cardStart = func_00187E08(card, 8)) != 1) {
             break;
         }
@@ -1100,15 +1100,15 @@ extern "C" int func_001A1CE4(MnuMcd *arg0)
         case 2:
             arg0->m_unk8C = 0;
             if (card->m_err != 1) {
-                func_001A16B4(arg0, arg0->m_port, 8);
+                mnuMcdSetPortState(arg0, arg0->m_port, 8);
             } else {
-                func_001A16B4(arg0, arg0->m_port, 1);
+                mnuMcdSetPortState(arg0, arg0->m_port, 1);
             }
             break;
         case 3:
         default:
             arg0->m_unk8C = 0;
-            func_001A16B4(arg0, arg0->m_port, 8);
+            mnuMcdSetPortState(arg0, arg0->m_port, 8);
             break;
         }
         break;
@@ -1117,7 +1117,7 @@ extern "C" int func_001A1CE4(MnuMcd *arg0)
     return 0;
 }
 
-extern "C" int func_001A239C(MnuMcd *arg0, BedPad *arg1)
+extern "C" int mnuMcdRunBoot(MnuMcd *arg0, BedPad *arg1)
 {
     int ret = 0;
     int r;
@@ -1134,12 +1134,12 @@ extern "C" int func_001A239C(MnuMcd *arg0, BedPad *arg1)
         arg0->m_unk64 = 0;
         break;
     case 1:
-        if (func_001A171C(arg0, 0, 1) == 1) {
+        if (mnuMcdRequestOp(arg0, 0, 1) == 1) {
             arg0->m_subStep = 2;
         }
         break;
     case 2:
-        if (func_001A17DC(arg0) == 1) {
+        if (mnuMcdIsOpDone(arg0) == 1) {
             if (arg0->m_unk88 != 0) {
                 arg0->m_subStep = 3;
             } else {
@@ -1148,50 +1148,50 @@ extern "C" int func_001A239C(MnuMcd *arg0, BedPad *arg1)
         }
         break;
     case 3:
-        if (func_001A171C(arg0, 1, 1) == 1) {
+        if (mnuMcdRequestOp(arg0, 1, 1) == 1) {
             arg0->m_subStep = 4;
         }
         break;
     case 4:
-        if (func_001A17DC(arg0) == 1) {
+        if (mnuMcdIsOpDone(arg0) == 1) {
             arg0->m_subStep = 9;
         }
         break;
     case 9:
-        if (func_001A1684(arg0, 0) == 4) {
+        if (mnuMcdGetPortState(arg0, 0) == 4) {
             arg0->m_cursor[menu] = 1;
             arg0->m_subStep = 0x32;
-        } else if (func_001A1684(arg0, 1) == 4) {
+        } else if (mnuMcdGetPortState(arg0, 1) == 4) {
             arg0->m_cursor[menu] = 1;
             arg0->m_subStep = 0x32;
-        } else if (func_001A1684(arg0, 0) == 3 || func_001A1684(arg0, 0) == 1) {
+        } else if (mnuMcdGetPortState(arg0, 0) == 3 || mnuMcdGetPortState(arg0, 0) == 1) {
             arg0->m_subStep = 0xA;
-        } else if (func_001A1684(arg0, 1) == 3 || func_001A1684(arg0, 1) == 1) {
+        } else if (mnuMcdGetPortState(arg0, 1) == 3 || mnuMcdGetPortState(arg0, 1) == 1) {
             arg0->m_subStep = 0xF;
-        } else if (func_001A1684(arg0, 0) == 8 && func_001A1684(arg0, 1) == 8) {
+        } else if (mnuMcdGetPortState(arg0, 0) == 8 && mnuMcdGetPortState(arg0, 1) == 8) {
             arg0->m_subStep = 0x1D;
             arg0->m_statusFlags &= ~1;
             arg0->m_statusFlags &= ~2;
-        } else if (func_001A1684(arg0, 0) == 8 || func_001A1684(arg0, 1) == 8) {
+        } else if (mnuMcdGetPortState(arg0, 0) == 8 || mnuMcdGetPortState(arg0, 1) == 8) {
             arg0->m_subStep = 0x23;
             arg0->m_statusFlags &= ~1;
             arg0->m_statusFlags &= ~2;
         }
         break;
     case 0xA:
-        if (func_001A171C(arg0, 0, 4) == 1) {
+        if (mnuMcdRequestOp(arg0, 0, 4) == 1) {
             arg0->m_subStep = 0xE;
         }
         break;
     case 0xE:
-        if (func_001A17DC(arg0) == 1) {
-            switch (func_001A1684(arg0, arg0->m_port)) {
+        if (mnuMcdIsOpDone(arg0) == 1) {
+            switch (mnuMcdGetPortState(arg0, arg0->m_port)) {
             case 8:
                 if (arg0->m_unk88 == 0) {
                     arg0->m_subStep = 0x1D;
                     arg0->m_statusFlags &= ~1;
                     arg0->m_statusFlags &= ~2;
-                } else if (func_001A1684(arg0, 1) == 3 || func_001A1684(arg0, 1) == 1) {
+                } else if (mnuMcdGetPortState(arg0, 1) == 3 || mnuMcdGetPortState(arg0, 1) == 1) {
                     arg0->m_subStep = 0xF;
                 } else {
                     arg0->m_subStep = 0x1D;
@@ -1213,7 +1213,7 @@ extern "C" int func_001A239C(MnuMcd *arg0, BedPad *arg1)
                         arg0->m_subStep = 0x28;
                         arg0->m_statusFlags &= ~1;
                         arg0->m_statusFlags &= ~2;
-                    } else if (func_001A1684(arg0, 1) == 3 || func_001A1684(arg0, 1) == 1) {
+                    } else if (mnuMcdGetPortState(arg0, 1) == 3 || mnuMcdGetPortState(arg0, 1) == 1) {
                         arg0->m_subStep = 0xF;
                     } else {
                         arg0->m_subStep = 0x28;
@@ -1226,22 +1226,22 @@ extern "C" int func_001A239C(MnuMcd *arg0, BedPad *arg1)
         }
         break;
     case 0xF:
-        if (func_001A171C(arg0, 1, 4) == 1) {
+        if (mnuMcdRequestOp(arg0, 1, 4) == 1) {
             arg0->m_subStep = 0x10;
         }
         break;
     case 0x10:
-        if (func_001A17DC(arg0) == 1) {
+        if (mnuMcdIsOpDone(arg0) == 1) {
             arg0->m_subStep = 0x11;
         }
         break;
     case 0x11:
-        if (func_001A1684(arg0, 0) == 8 && func_001A1684(arg0, 1) == 8) {
+        if (mnuMcdGetPortState(arg0, 0) == 8 && mnuMcdGetPortState(arg0, 1) == 8) {
             arg0->m_subStep = 0x1D;
             arg0->m_statusFlags &= ~1;
             arg0->m_statusFlags &= ~2;
         } else {
-            switch (func_001A1684(arg0, 1)) {
+            switch (mnuMcdGetPortState(arg0, 1)) {
             case 8:
                 arg0->m_subStep = 0x28;
                 arg0->m_statusFlags &= ~1;
@@ -1258,7 +1258,7 @@ extern "C" int func_001A239C(MnuMcd *arg0, BedPad *arg1)
                     arg0->m_cursor[menu] = r;
                     arg0->m_subStep = 0x32;
                 } else {
-                    if (func_001A1684(arg0, 0) == 8) {
+                    if (mnuMcdGetPortState(arg0, 0) == 8) {
                         arg0->m_subStep = 0x2B;
                     } else {
                         arg0->m_subStep = 0x2D;
@@ -1271,7 +1271,7 @@ extern "C" int func_001A239C(MnuMcd *arg0, BedPad *arg1)
         }
         break;
     case 0x12:
-        switch (func_001A1684(arg0, 0)) {
+        switch (mnuMcdGetPortState(arg0, 0)) {
         case 4:
             arg0->m_cursor[menu] = 1;
             arg0->m_subStep = 0x32;
@@ -1294,9 +1294,9 @@ extern "C" int func_001A239C(MnuMcd *arg0, BedPad *arg1)
         break;
     case 0x1D:
         if (arg0->m_unk88 == 0) {
-            func_001A177C(arg0, 1);
+            mnuMcdSetMessage(arg0, 1);
         } else {
-            func_001A177C(arg0, 3);
+            mnuMcdSetMessage(arg0, 3);
         }
         if (arg0->m_cursor[menu] == 2) {
             arg0->m_cursor[menu] = 0;
@@ -1304,31 +1304,31 @@ extern "C" int func_001A239C(MnuMcd *arg0, BedPad *arg1)
         break;
     case 0x23:
         if (arg0->m_unk88 == 0) {
-            func_001A177C(arg0, 1);
+            mnuMcdSetMessage(arg0, 1);
         } else {
-            func_001A177C(arg0, 3);
+            mnuMcdSetMessage(arg0, 3);
         }
         if (arg0->m_cursor[menu] == 2) {
             arg0->m_cursor[menu] = 0;
         }
         break;
     case 0x28:
-        func_001A177C(arg0, 4);
+        mnuMcdSetMessage(arg0, 4);
         if (arg0->m_cursor[menu] == 2) {
             arg0->m_cursor[menu] = 0;
         }
         break;
     case 0x2B:
-        func_001A177C(arg0, 5);
+        mnuMcdSetMessage(arg0, 5);
         if (arg0->m_cursor[menu] == 2) {
             arg0->m_cursor[menu] = 0;
         }
         break;
     case 0x2D:
         if (arg0->m_unk88 == 0) {
-            func_001A177C(arg0, 4);
+            mnuMcdSetMessage(arg0, 4);
         } else {
-            func_001A177C(arg0, 6);
+            mnuMcdSetMessage(arg0, 6);
         }
         if (arg0->m_cursor[menu] == 2) {
             arg0->m_cursor[menu] = 0;
@@ -1360,9 +1360,9 @@ extern "C" int func_001A239C(MnuMcd *arg0, BedPad *arg1)
                     arg0->m_statusFlags &= ~1;
                     arg0->m_statusFlags &= ~2;
                     if (arg0->m_unk88 == 0) {
-                        func_001A177C(arg0, 8);
+                        mnuMcdSetMessage(arg0, 8);
                     } else {
-                        func_001A177C(arg0, 0xA);
+                        mnuMcdSetMessage(arg0, 0xA);
                     }
                     arg0->m_cursor[menu] = 2;
                 }
@@ -1386,13 +1386,13 @@ extern "C" int func_001A239C(MnuMcd *arg0, BedPad *arg1)
 
     switch (arg0->m_cursor[menu]) {
     case 0:
-        func_001A17B0(arg0, 0);
+        mnuMcdSetChoiceText(arg0, 0);
         break;
     case 1:
-        func_001A17B0(arg0, 1);
+        mnuMcdSetChoiceText(arg0, 1);
         break;
     case 2:
-        func_001A17B0(arg0, 0xA);
+        mnuMcdSetChoiceText(arg0, 0xA);
         break;
     }
     return ret;
@@ -1422,7 +1422,7 @@ INCLUDE_RODATA("asm/nonmatchings/mnu/mnudlg", D_002F8AB8);
 
 INCLUDE_RODATA("asm/nonmatchings/mnu/mnudlg", D_002F8AE8);
 
-extern "C" int func_001A2B14(MnuMcd *arg0, BedPad *arg1)
+extern "C" int mnuMcdRunChoosePort(MnuMcd *arg0, BedPad *arg1)
 {
     int step = 0;
     int ret = 0;
@@ -1439,42 +1439,42 @@ extern "C" int func_001A2B14(MnuMcd *arg0, BedPad *arg1)
         arg0->m_unk64 = 0;
         break;
     case 1:
-        if (func_001A171C(arg0, 0, 1) == 1) {
+        if (mnuMcdRequestOp(arg0, 0, 1) == 1) {
             arg0->m_subStep = 2;
         }
         break;
     case 2:
-        if (func_001A17DC(arg0) == 1) {
+        if (mnuMcdIsOpDone(arg0) == 1) {
             arg0->m_subStep = 3;
         }
         break;
     case 3:
-        if (func_001A171C(arg0, 1, 1) == 1) {
+        if (mnuMcdRequestOp(arg0, 1, 1) == 1) {
             arg0->m_subStep = 4;
         }
         break;
     case 4:
-        if (func_001A17DC(arg0) == 1) {
+        if (mnuMcdIsOpDone(arg0) == 1) {
             arg0->m_subStep = 9;
         }
         break;
     case 9:
         arg0->m_subStep = 0x1D;
         step = 0x11;
-        arg0->m_pad80[0] = func_001A1684(arg0, 0);
-        arg0->m_pad80[1] = func_001A1684(arg0, 1);
+        arg0->m_pad80[0] = mnuMcdGetPortState(arg0, 0);
+        arg0->m_pad80[1] = mnuMcdGetPortState(arg0, 1);
         break;
     case 0x32:
         arg0->m_subStep = 0x33;
         switch (arg0->m_cursor[menu]) {
         case 0:
-            func_001A1714(arg0, 0);
+            mnuMcdSetPort(arg0, 0);
             break;
         case 1:
-            func_001A1714(arg0, 1);
+            mnuMcdSetPort(arg0, 1);
             break;
         case 2:
-            func_001A1714(arg0, 0);
+            mnuMcdSetPort(arg0, 0);
             break;
         }
         /* fallthrough */
@@ -1552,9 +1552,9 @@ extern "C" int func_001A2B14(MnuMcd *arg0, BedPad *arg1)
             ((MagSystem *)arg0->m_sys)->drawWindowText(arg0->m_winId0, 0, 0x50, (int)D_002F8970, 0);
             break;
         case 2:
-            if (func_001A1684(arg0, 0) == 8) {
+            if (mnuMcdGetPortState(arg0, 0) == 8) {
                 ((MagSystem *)arg0->m_sys)->drawWindowText(arg0->m_winId0, 0, 0x14, (int)D_002F89A0, 0);
-            } else if (func_001A1684(arg0, 1) == 8) {
+            } else if (mnuMcdGetPortState(arg0, 1) == 8) {
                 ((MagSystem *)arg0->m_sys)->drawWindowText(arg0->m_winId0, 0, 0x14, (int)D_002F89D8, 0);
             }
             ((MagSystem *)arg0->m_sys)->drawWindowText(arg0->m_winId0, 0, 0x28, (int)D_002F8A10, 0);
@@ -1583,7 +1583,7 @@ extern "C" int func_001A2B14(MnuMcd *arg0, BedPad *arg1)
     return ret;
 }
 
-extern "C" int func_001A30CC(MnuMcd *arg0, BedPad *arg1)
+extern "C" int mnuMcdRunCheckSave(MnuMcd *arg0, BedPad *arg1)
 {
     int step = 0;
     int ret = 0;
@@ -1597,18 +1597,18 @@ extern "C" int func_001A30CC(MnuMcd *arg0, BedPad *arg1)
         arg0->m_statusFlags &= ~1;
         arg0->m_statusFlags &= ~2;
         arg0->m_subStep = 1;
-        func_001A177C(arg0, 8);
+        mnuMcdSetMessage(arg0, 8);
         arg0->m_cursor[2] = 2;
         arg0->m_unk64 = 0;
         break;
     case 1:
-        if (func_001A171C(arg0, 0, 1) == 1) {
+        if (mnuMcdRequestOp(arg0, 0, 1) == 1) {
             arg0->m_subStep = 2;
         }
         break;
     case 2:
-        if (func_001A17DC(arg0) == 1) {
-            switch (func_001A1684(arg0, arg0->m_port)) {
+        if (mnuMcdIsOpDone(arg0) == 1) {
+            switch (mnuMcdGetPortState(arg0, arg0->m_port)) {
             case 1:
             case 3:
                 arg0->m_subStep = 3;
@@ -1630,13 +1630,13 @@ extern "C" int func_001A30CC(MnuMcd *arg0, BedPad *arg1)
         }
         break;
     case 3:
-        if (func_001A171C(arg0, 0, 4) == 1) {
+        if (mnuMcdRequestOp(arg0, 0, 4) == 1) {
             arg0->m_subStep = 4;
         }
         break;
     case 4:
-        if (func_001A17DC(arg0) == 1) {
-            switch (func_001A1684(arg0, arg0->m_port)) {
+        if (mnuMcdIsOpDone(arg0) == 1) {
+            switch (mnuMcdGetPortState(arg0, arg0->m_port)) {
             case 8:
                 arg0->m_subStep = 0x1D;
                 break;
@@ -1731,13 +1731,13 @@ extern "C" int func_001A30CC(MnuMcd *arg0, BedPad *arg1)
         arg0->m_statusFlags &= ~2;
         switch (step) {
         case 1:
-            func_001A177C(arg0, 1);
+            mnuMcdSetMessage(arg0, 1);
             break;
         case 2:
-            func_001A177C(arg0, 7);
+            mnuMcdSetMessage(arg0, 7);
             break;
         case 0x63:
-            func_001A177C(arg0, 8);
+            mnuMcdSetMessage(arg0, 8);
             break;
         }
         if (step != 0x63) {
@@ -1747,20 +1747,20 @@ extern "C" int func_001A30CC(MnuMcd *arg0, BedPad *arg1)
             case 1:
                 switch (arg0->m_cursor[2]) {
                 case 0:
-                    func_001A17B0(arg0, 2);
+                    mnuMcdSetChoiceText(arg0, 2);
                     break;
                 case 1:
-                    func_001A17B0(arg0, 3);
+                    mnuMcdSetChoiceText(arg0, 3);
                     break;
                 }
                 break;
             case 2:
                 switch (arg0->m_cursor[2]) {
                 case 0:
-                    func_001A17B0(arg0, 4);
+                    mnuMcdSetChoiceText(arg0, 4);
                     break;
                 case 1:
-                    func_001A17B0(arg0, 5);
+                    mnuMcdSetChoiceText(arg0, 5);
                     break;
                 }
                 break;
@@ -1773,15 +1773,15 @@ extern "C" int func_001A30CC(MnuMcd *arg0, BedPad *arg1)
 }
 
 extern "C" int atoi(const char *);
-extern "C" int func_001A3568(MnuMcd *arg0)
+extern "C" int mnuMcdHasSaveData(MnuMcd *arg0)
 {
     int values[5];
     char digits[3];
 
-    if (func_001A1C8C(arg0) <= 0) {
+    if (mnuMcdGetFileNum(arg0) <= 0) {
         return 0;
     }
-    for (int i = 0; i < func_001A1C8C(arg0); i++) {
+    for (int i = 0; i < mnuMcdGetFileNum(arg0); i++) {
         const char *name = ((const MnuMcd *)arg0)->m_card.getName(i);
         if (name[0] == 'd' && name[1] == 't') {
             int error = 0;
@@ -1808,7 +1808,7 @@ extern "C" int func_001A3568(MnuMcd *arg0)
     return 0;
 }
 
-extern "C" int func_001A36C4(MnuMcd *arg0, BedPad *arg1)
+extern "C" int mnuMcdRunCheckLoad(MnuMcd *arg0, BedPad *arg1)
 {
     int step = 0;
     int ret = 0;
@@ -1821,18 +1821,18 @@ extern "C" int func_001A36C4(MnuMcd *arg0, BedPad *arg1)
         arg0->m_statusFlags &= ~1;
         arg0->m_statusFlags &= ~2;
         arg0->m_subStep = 1;
-        func_001A177C(arg0, 8);
+        mnuMcdSetMessage(arg0, 8);
         arg0->m_cursor[3] = 2;
         arg0->m_unk64 = 0;
         break;
     case 1:
-        if (func_001A171C(arg0, 0, 1) == 1) {
+        if (mnuMcdRequestOp(arg0, 0, 1) == 1) {
             arg0->m_subStep = 2;
         }
         break;
     case 2:
-        if (func_001A17DC(arg0) == 1) {
-            switch (func_001A1684(arg0, arg0->m_port)) {
+        if (mnuMcdIsOpDone(arg0) == 1) {
+            switch (mnuMcdGetPortState(arg0, arg0->m_port)) {
             case 1:
             case 3:
                 arg0->m_subStep = 3;
@@ -1852,13 +1852,13 @@ extern "C" int func_001A36C4(MnuMcd *arg0, BedPad *arg1)
         }
         break;
     case 3:
-        if (func_001A171C(arg0, 0, 4) == 1) {
+        if (mnuMcdRequestOp(arg0, 0, 4) == 1) {
             arg0->m_subStep = 4;
         }
         break;
     case 4:
-        if (func_001A17DC(arg0) == 1) {
-            switch (func_001A1684(arg0, arg0->m_port)) {
+        if (mnuMcdIsOpDone(arg0) == 1) {
+            switch (mnuMcdGetPortState(arg0, arg0->m_port)) {
             case 8:
                 arg0->m_subStep = 0x1D;
                 break;
@@ -1868,7 +1868,7 @@ extern "C" int func_001A36C4(MnuMcd *arg0, BedPad *arg1)
                 break;
             case 5:
             case 7:
-                if (func_001A3568(arg0) != 0) {
+                if (mnuMcdHasSaveData(arg0) != 0) {
                     arg0->m_cursor[3] = 1;
                     arg0->m_result = 1;
                     arg0->m_subStep = 0x32;
@@ -1958,16 +1958,16 @@ extern "C" int func_001A36C4(MnuMcd *arg0, BedPad *arg1)
         arg0->m_statusFlags &= ~2;
         switch (step) {
         case 1:
-            func_001A177C(arg0, 1);
+            mnuMcdSetMessage(arg0, 1);
             break;
         case 2:
-            func_001A177C(arg0, 4);
+            mnuMcdSetMessage(arg0, 4);
             break;
         case 3:
-            func_001A177C(arg0, 0x17);
+            mnuMcdSetMessage(arg0, 0x17);
             break;
         case 0x63:
-            func_001A177C(arg0, 8);
+            mnuMcdSetMessage(arg0, 8);
             break;
         }
         if (step != 0x63) {
@@ -1977,20 +1977,20 @@ extern "C" int func_001A36C4(MnuMcd *arg0, BedPad *arg1)
             case 1:
                 switch (arg0->m_cursor[3]) {
                 case 0:
-                    func_001A17B0(arg0, 2);
+                    mnuMcdSetChoiceText(arg0, 2);
                     break;
                 case 1:
-                    func_001A17B0(arg0, 3);
+                    mnuMcdSetChoiceText(arg0, 3);
                     break;
                 }
                 break;
             case 2:
                 switch (arg0->m_cursor[3]) {
                 case 0:
-                    func_001A17B0(arg0, 4);
+                    mnuMcdSetChoiceText(arg0, 4);
                     break;
                 case 1:
-                    func_001A17B0(arg0, 5);
+                    mnuMcdSetChoiceText(arg0, 5);
                     break;
                 }
                 break;
@@ -2002,21 +2002,21 @@ extern "C" int func_001A36C4(MnuMcd *arg0, BedPad *arg1)
     return ret;
 }
 
-extern "C" int func_001A3B80(MnuMcd *arg0, BedPad *arg1)
+extern "C" int mnuMcdRunCheckOnce(MnuMcd *arg0, BedPad *arg1)
 {
     (void)arg1;
     int ret = 0;
 
     switch (arg0->m_subStep) {
     case 0:
-        if (func_001A171C(arg0, 0, 1) == 1) {
+        if (mnuMcdRequestOp(arg0, 0, 1) == 1) {
             arg0->m_subStep = 1;
         }
         break;
     case 1: {
-        int r = func_001A17DC(arg0);
+        int r = mnuMcdIsOpDone(arg0);
         if (r == 1) {
-            func_001A1684(arg0, arg0->m_port);
+            mnuMcdGetPortState(arg0, arg0->m_port);
             arg0->m_result = r;
             arg0->m_subStep = 0x32;
         }
@@ -2030,7 +2030,7 @@ extern "C" int func_001A3B80(MnuMcd *arg0, BedPad *arg1)
     return ret;
 }
 
-extern "C" int func_001A3C4C(MnuMcd *arg0, BedPad *arg1)
+extern "C" int mnuMcdRunSave(MnuMcd *arg0, BedPad *arg1)
 {
     int ret = 0;
 
@@ -2039,17 +2039,17 @@ extern "C" int func_001A3C4C(MnuMcd *arg0, BedPad *arg1)
         arg0->m_statusFlags &= ~1;
         arg0->m_statusFlags &= ~2;
         arg0->m_subStep = 1;
-        func_001A177C(arg0, 8);
+        mnuMcdSetMessage(arg0, 8);
         arg0->m_cursor[5] = 2;
         /* fallthrough */
     case 1:
-        if (func_001A171C(arg0, 0, 1) == 1) {
+        if (mnuMcdRequestOp(arg0, 0, 1) == 1) {
             arg0->m_subStep = 2;
         }
         break;
     case 2:
-        if (func_001A17DC(arg0) == 1) {
-            switch (func_001A1684(arg0, arg0->m_port)) {
+        if (mnuMcdIsOpDone(arg0) == 1) {
+            switch (mnuMcdGetPortState(arg0, arg0->m_port)) {
             case 1:
                 switch (arg0->m_card.m_err) {
                 case 1:
@@ -2080,13 +2080,13 @@ extern "C" int func_001A3C4C(MnuMcd *arg0, BedPad *arg1)
         }
         break;
     case 3:
-        func_001A177C(arg0, 0xD);
+        mnuMcdSetMessage(arg0, 0xD);
         arg0->m_cursor[5] = 0;
         arg0->m_subStep = 4;
         /* fallthrough */
     case 4:
         arg0->m_decided = 0;
-        if (func_001A171C(arg0, 0, 1) != 1) {
+        if (mnuMcdRequestOp(arg0, 0, 1) != 1) {
             break;
         }
         arg0->m_subStep = 5;
@@ -2115,15 +2115,15 @@ extern "C" int func_001A3C4C(MnuMcd *arg0, BedPad *arg1)
         int *cursors = arg0->m_cursor;
         switch (arg0->m_cursor[5]) {
         case 0:
-            func_001A17B0(arg0, 6);
+            mnuMcdSetChoiceText(arg0, 6);
             break;
         case 1:
-            func_001A17B0(arg0, 7);
+            mnuMcdSetChoiceText(arg0, 7);
             break;
         }
-        int r = func_001A17DC(arg0);
+        int r = mnuMcdIsOpDone(arg0);
         if (r == 1) {
-            switch (func_001A1684(arg0, arg0->m_port)) {
+            switch (mnuMcdGetPortState(arg0, arg0->m_port)) {
             case 4:
                 if (arg0->m_decided != 0) {
                     switch (cursors[5]) {
@@ -2152,39 +2152,39 @@ extern "C" int func_001A3C4C(MnuMcd *arg0, BedPad *arg1)
         break;
     }
     case 9:
-        func_001A177C(arg0, 0xE);
-        func_001A17B0(arg0, 0xA);
-        if (func_001A171C(arg0, 0, 0xC) == 1) {
+        mnuMcdSetMessage(arg0, 0xE);
+        mnuMcdSetChoiceText(arg0, 0xA);
+        if (mnuMcdRequestOp(arg0, 0, 0xC) == 1) {
             arg0->m_subStep = 0xA;
         }
         break;
     case 0xA: {
-        int r = func_001A17DC(arg0);
+        int r = mnuMcdIsOpDone(arg0);
         if (r == 1) {
-            if (func_001A1684(arg0, arg0->m_port) != 1) {
+            if (mnuMcdGetPortState(arg0, arg0->m_port) != 1) {
                 arg0->m_subStep = 0x2F;
             } else {
                 arg0->m_subStep = 0xB;
-                func_001A177C(arg0, 0xF);
-                func_001A17B0(arg0, 0xA);
+                mnuMcdSetMessage(arg0, 0xF);
+                mnuMcdSetChoiceText(arg0, 0xA);
                 arg0->m_unk68 = 0x3C;
             }
         }
         break;
     }
     case 0xB:
-        if (func_001A171C(arg0, 0, 1) != 1) {
+        if (mnuMcdRequestOp(arg0, 0, 1) != 1) {
             break;
         }
         arg0->m_subStep = 0xC;
         /* fallthrough */
     case 0xC: {
-        int r = func_001A17DC(arg0);
+        int r = mnuMcdIsOpDone(arg0);
         if (r == 1) {
-            if (func_001A1684(arg0, arg0->m_port) == 1) {
+            if (mnuMcdGetPortState(arg0, arg0->m_port) == 1) {
                 if (arg0->m_unk68 <= 0) {
                     arg0->m_subStep = 0xE;
-                    func_001A177C(arg0, 0xB);
+                    mnuMcdSetMessage(arg0, 0xB);
                 } else {
                     arg0->m_subStep = 0xB;
                 }
@@ -2196,14 +2196,14 @@ extern "C" int func_001A3C4C(MnuMcd *arg0, BedPad *arg1)
         break;
     }
     case 0xE:
-        if (func_001A171C(arg0, 0, 6) == 1) {
+        if (mnuMcdRequestOp(arg0, 0, 6) == 1) {
             arg0->m_subStep = 0xF;
         }
         break;
     case 0xF: {
-        int r = func_001A17DC(arg0);
+        int r = mnuMcdIsOpDone(arg0);
         if (r == 1) {
-            switch (func_001A1684(arg0, arg0->m_port)) {
+            switch (mnuMcdGetPortState(arg0, arg0->m_port)) {
             case 1:
                 arg0->m_subStep = 0x10;
                 break;
@@ -2226,18 +2226,18 @@ extern "C" int func_001A3C4C(MnuMcd *arg0, BedPad *arg1)
         arg0->m_subStep = 0x1D;
         break;
     case 0x12:
-        if (func_001A171C(arg0, 0, 4) == 1) {
+        if (mnuMcdRequestOp(arg0, 0, 4) == 1) {
             arg0->m_subStep = 0x13;
         }
         break;
     case 0x13:
-        if (func_001A17DC(arg0) == 1) {
-            switch (func_001A1684(arg0, arg0->m_port)) {
+        if (mnuMcdIsOpDone(arg0) == 1) {
+            switch (mnuMcdGetPortState(arg0, arg0->m_port)) {
             case 6:
             case 7:
                 if (mcdHasRoomForSave(&arg0->m_card) == 1) {
                     arg0->m_subStep = 0xE;
-                    func_001A177C(arg0, 0xB);
+                    mnuMcdSetMessage(arg0, 0xB);
                 } else {
                     arg0->m_subStep = 0x1D;
                 }
@@ -2266,24 +2266,24 @@ extern "C" int func_001A3C4C(MnuMcd *arg0, BedPad *arg1)
         MnuMcdCard *card = &arg0->m_card;
         card->m_buf = (void *)arg0->m_saveBuf;
         card->m_bufSize = arg0->m_saveSize;
-        func_001A177C(arg0, 0xB);
-        func_001A17B0(arg0, 0xA);
+        mnuMcdSetMessage(arg0, 0xB);
+        mnuMcdSetChoiceText(arg0, 0xA);
         arg0->m_subStep = 0x1F;
     }
         /* fallthrough */
     case 0x1F:
-        if (func_001A171C(arg0, 0, 8) == 1) {
+        if (mnuMcdRequestOp(arg0, 0, 8) == 1) {
             arg0->m_subStep = 0x23;
         }
         break;
     case 0x20:
-        func_001A177C(arg0, 0x12);
+        mnuMcdSetMessage(arg0, 0x12);
         arg0->m_cursor[5] = 0;
         arg0->m_subStep = 0x21;
         /* fallthrough */
     case 0x21:
         arg0->m_decided = 0;
-        if (func_001A171C(arg0, 0, 1) != 1) {
+        if (mnuMcdRequestOp(arg0, 0, 1) != 1) {
             break;
         }
         arg0->m_subStep = 0x22;
@@ -2313,15 +2313,15 @@ extern "C" int func_001A3C4C(MnuMcd *arg0, BedPad *arg1)
         int *cursors = arg0->m_cursor;
         switch (arg0->m_cursor[5]) {
         case 0:
-            func_001A17B0(arg0, 8);
+            mnuMcdSetChoiceText(arg0, 8);
             break;
         case 1:
-            func_001A17B0(arg0, 9);
+            mnuMcdSetChoiceText(arg0, 9);
             break;
         }
-        int r = func_001A17DC(arg0);
+        int r = mnuMcdIsOpDone(arg0);
         if (r == 1) {
-            switch (func_001A1684(arg0, arg0->m_port)) {
+            switch (mnuMcdGetPortState(arg0, arg0->m_port)) {
             case 1:
             case 3:
                 if (arg0->m_decided != 0) {
@@ -2348,9 +2348,9 @@ extern "C" int func_001A3C4C(MnuMcd *arg0, BedPad *arg1)
         break;
     }
     case 0x23: {
-        int r = func_001A17DC(arg0);
+        int r = mnuMcdIsOpDone(arg0);
         if (r == 1) {
-            if (func_001A1684(arg0, arg0->m_port) != 1) {
+            if (mnuMcdGetPortState(arg0, arg0->m_port) != 1) {
                 arg0->m_subStep = 0x2D;
             } else {
                 arg0->m_subStep = 0x28;
@@ -2359,7 +2359,7 @@ extern "C" int func_001A3C4C(MnuMcd *arg0, BedPad *arg1)
         break;
     }
     case 0x28:
-        func_001A177C(arg0, 0x13);
+        mnuMcdSetMessage(arg0, 0x13);
         arg0->m_subStep = 0x29;
         arg0->m_unk68 = 0x3C;
         /* fallthrough */
@@ -2369,18 +2369,18 @@ extern "C" int func_001A3C4C(MnuMcd *arg0, BedPad *arg1)
         }
         break;
     case 0x2B:
-        func_001A177C(arg0, 0);
+        mnuMcdSetMessage(arg0, 0);
         arg0->m_result = 1;
         arg0->m_subStep = 0x32;
         break;
     case 0x2D:
-        func_001A177C(arg0, 0x15);
+        mnuMcdSetMessage(arg0, 0x15);
         arg0->m_cursor[5] = 0;
         arg0->m_decided = 0;
         arg0->m_subStep = 0x2E;
         goto wait_btn;
     case 0x2F:
-        func_001A177C(arg0, 0x16);
+        mnuMcdSetMessage(arg0, 0x16);
         arg0->m_cursor[5] = 0;
         arg0->m_decided = 0;
         arg0->m_subStep = 0x30;
@@ -2412,7 +2412,7 @@ extern "C" int func_001A3C4C(MnuMcd *arg0, BedPad *arg1)
     return ret;
 }
 
-extern "C" int func_001A44FC(MnuMcd *arg0, BedPad *arg1)
+extern "C" int mnuMcdRunLoad(MnuMcd *arg0, BedPad *arg1)
 {
     int ret = 0;
 
@@ -2421,18 +2421,18 @@ extern "C" int func_001A44FC(MnuMcd *arg0, BedPad *arg1)
         arg0->m_statusFlags &= ~1;
         arg0->m_statusFlags &= ~2;
         arg0->m_subStep = 1;
-        func_001A177C(arg0, 0xC);
+        mnuMcdSetMessage(arg0, 0xC);
         arg0->m_cursor[6] = 2;
         /* fallthrough */
     case 1:
-        if (func_001A171C(arg0, 0, 1) == 1) {
+        if (mnuMcdRequestOp(arg0, 0, 1) == 1) {
             arg0->m_subStep = 2;
         }
         break;
     case 2: {
-        int r = func_001A17DC(arg0);
+        int r = mnuMcdIsOpDone(arg0);
         if (r == 1) {
-            switch (func_001A1684(arg0, arg0->m_port)) {
+            switch (mnuMcdGetPortState(arg0, arg0->m_port)) {
             case 1:
             case 3:
                 switch (arg0->m_card.m_err) {
@@ -2462,18 +2462,18 @@ extern "C" int func_001A44FC(MnuMcd *arg0, BedPad *arg1)
         card->setPath(arg0->m_dirName);
         card->m_buf = (void *)arg0->m_saveBuf;
         card->m_bufSize = arg0->m_saveSize;
-        if (func_001A171C(arg0, 0, 0xA) == 1) {
+        if (mnuMcdRequestOp(arg0, 0, 0xA) == 1) {
             arg0->m_subStep = 0x23;
         }
         break;
     }
     case 0x23: {
-        int r = func_001A17DC(arg0);
+        int r = mnuMcdIsOpDone(arg0);
         if (r == 1) {
-            if (func_001A1684(arg0, arg0->m_port) != 1) {
+            if (mnuMcdGetPortState(arg0, arg0->m_port) != 1) {
                 arg0->m_result = 3;
                 arg0->m_subStep = 0x2D;
-            } else if (func_001A1574(arg0, (unsigned char *)arg0->m_saveBuf) == 1) {
+            } else if (mnuMcdCheckSums(arg0, (unsigned char *)arg0->m_saveBuf) == 1) {
                 arg0->m_subStep = 0x28;
             } else {
                 arg0->m_result = 4;
@@ -2483,7 +2483,7 @@ extern "C" int func_001A44FC(MnuMcd *arg0, BedPad *arg1)
         break;
     }
     case 0x28:
-        func_001A177C(arg0, 0x14);
+        mnuMcdSetMessage(arg0, 0x14);
         arg0->m_subStep = 0x29;
         arg0->m_unk68 = 0x3C;
         /* fallthrough */
@@ -2493,16 +2493,16 @@ extern "C" int func_001A44FC(MnuMcd *arg0, BedPad *arg1)
         }
         break;
     case 0x2A:
-        func_001A177C(arg0, 0);
+        mnuMcdSetMessage(arg0, 0);
         arg0->m_result = 1;
         arg0->m_subStep = 0x32;
         break;
     case 0x2B:
-        func_001A177C(arg0, 0x10);
+        mnuMcdSetMessage(arg0, 0x10);
         arg0->m_subStep = 0x2C;
         goto wait_btn;
     case 0x2D:
-        func_001A177C(arg0, 0x11);
+        mnuMcdSetMessage(arg0, 0x11);
         arg0->m_subStep = 0x2E;
     case 0x2C:
     case 0x2E:
@@ -2525,7 +2525,7 @@ extern "C" int func_001A44FC(MnuMcd *arg0, BedPad *arg1)
     return ret;
 }
 
-extern "C" void func_001A47F0(MnuMcd *arg0)
+extern "C" void mnuMcdStepTexts(MnuMcd *arg0)
 {
     if (arg0->m_winId0 < 0 || arg0->m_winId1 < 0) {
         return;
