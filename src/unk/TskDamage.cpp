@@ -390,14 +390,14 @@ done:
 }
 
 extern "C" void achrStop(ACHRstat *, int);
-extern "C" void func_00212FBC(ScrMan *, int);
+extern "C" void scrKillByArg(ScrMan *, int);
 extern "C" void func_001FA9C4(TskDamage *self)
 {
     self->m_obj->m_flg |= 0x400;
     self->m_obj->m_flg |= 0x2000;
     achrStop(self->m_obj, 0);
     achrEndTasks(self->m_obj);
-    func_00212FBC(&D_007A4440, self->m_oid);
+    scrKillByArg(&D_007A4440, self->m_oid);
     func_00163624(&D_007B2140, self->m_oid, 2);
     int d = self->m_damage;
     self->m_unk48 = 0;

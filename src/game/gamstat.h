@@ -98,11 +98,11 @@ int objLoad(ObjStat *, const ObjStatSave *);
 void fchrSetValue(FCHRstat *, int, void *);
 GamUnq200 *unqGetRecord(GamUnqMan *, unsigned short);
 int unqCheckFlag(GamUnqMan *, unsigned short, unsigned int);
-void func_0020F1A8(ScrMan *);
-int func_00214E98(ScrMan *, void *);
-int func_002150B0(ScrMan *, void *);
-int func_002152B8(ScrMan *, void *);
-int func_00215430(ScrMan *, void *);
+void scrClearVars(ScrMan *);
+int scrSaveVarsA(ScrMan *, void *);
+int scrSaveVarsB(ScrMan *, void *);
+int scrLoadVarsA(ScrMan *, void *);
+int scrLoadVarsB(ScrMan *, void *);
 void func_0021838C(char *, const char *, int);
 
 // Functions defined in game/gamstat.cpp.

@@ -263,8 +263,8 @@ extern "C" int func_001D6078(GamMan *arg0, void *theBuf)
         ((GamSysWork *)D_007A4440.m_varBufA)->m_unkC8 = v;
     }
 
-    p += func_00214E98(&D_007A4440, p);
-    p += func_002150B0(&D_007A4440, p);
+    p += scrSaveVarsA(&D_007A4440, p);
+    p += scrSaveVarsB(&D_007A4440, p);
     p += 8;
     p += objSave(arg0->m_pc, (ObjStatSave *)p);
     p += objSave(arg0->m_dog, (ObjStatSave *)p);
@@ -408,8 +408,8 @@ extern "C" int func_001D68A0(GamMan *arg0, void *arg1)
     arg0->m_sysFlg2 |= 0x200000;
     p += sizeof(GamSaveHeader);
 
-    p += func_002152B8(&D_007A4440, p);
-    p += func_00215430(&D_007A4440, p);
+    p += scrLoadVarsA(&D_007A4440, p);
+    p += scrLoadVarsB(&D_007A4440, p);
     p += 8;
 
     arg0->m_chapter = -1;
@@ -572,7 +572,7 @@ extern "C" int func_001D68A0(GamMan *arg0, void *arg1)
     p += 0x24;
 
     if (((MagGameFlags *)D_007A4440.m_varBufB)->m_words[8] & 0x1000) {
-        func_0020F1A8(&D_007A4440);
+        scrClearVars(&D_007A4440);
         gamClearItems(arg0);
         arg0->m_itemStock.clearUsed();
         ((MagGameFlags *)D_007A4440.m_varBufB)->m_words[0] |= 0x80000000;

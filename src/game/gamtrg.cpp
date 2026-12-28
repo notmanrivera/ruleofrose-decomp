@@ -57,7 +57,7 @@ extern "C" void trgActivate(GamTrgMan *, GamTrgElem);
 #include "unk/001D1BEC.h"
 extern "C" void trgClearTouched(GamTrgMan *);
 extern "C" void trgStopAll(GamTrgMan *);
-extern "C" void func_002113DC(ScrMan *, unsigned int, int, int, int, int, int, const char *);
+extern "C" void scrRunNamed(ScrMan *, unsigned int, int, int, int, int, int, const char *);
 extern "C" int objSetSector(ObjStat *, SctCell *);
 #include "game/gamstat.h"
 extern "C" int func_001F6878(unsigned int);
@@ -3420,7 +3420,7 @@ extern "C" void trgCallAtPc(GamTrgMan *arg0)
                 (*it).m_minX <= pos[0] && pos[0] <= (*it).m_maxX &&
                 (*it).m_minZ <= pos[2] && pos[2] <= (*it).m_maxZ &&
                 (*it).m_unk30 != 0 && (*it).m_unk34 != 0) {
-                func_002113DC(&D_007A4440, (*it).m_unk30, (*it).m_unk34, (*it).m_unk44, 2, 0, (*it).m_id, D_002FD640);
+                scrRunNamed(&D_007A4440, (*it).m_unk30, (*it).m_unk34, (*it).m_unk44, 2, 0, (*it).m_id, D_002FD640);
                 return;
             }
             ++it;
@@ -4056,7 +4056,7 @@ extern "C" void trgStep(GamTrgMan *arg0, float *arg1, float *arg2)
                 func_001F184C(task, 0x16, 0, 0);
                 func_001E71FC(&D_007A3D80, 1, prio, 1, 0, task, 0, 0, 1);
             }
-            func_002113DC(&D_007A4440, (*act).m_unk30, (*act).m_unk34, (*act).m_unk44, 2, 0, (*act).m_id, D_002FD640);
+            scrRunNamed(&D_007A4440, (*act).m_unk30, (*act).m_unk34, (*act).m_unk44, 2, 0, (*act).m_id, D_002FD640);
             arg0->m_unk18B5C = count;
         }
     }

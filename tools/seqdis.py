@@ -13,7 +13,7 @@ The format is in notes/research/R32-sequence-vm.md (checked against the asm
 and all 1,150 scripts). In short: scripts are MIPS code built by GCC,
 packed in RTPK files (DATA/SEQ/G000.GRB member 4, DATA/SEQ/W###/W000.WRD
 member 0, DATA/SEQ/W###/A###/A###.ARA member N+2), each an image starting
-"ELFR101". The game runs them in a small MIPS interpreter (func_00214C24).
+"ELFR101". The game runs them in a small MIPS interpreter (vmRun).
 Three address rules make them readable:
 
 - `jal`: only the low 16 bits count, T = imm16 * 4. T <= 0x815F is a call

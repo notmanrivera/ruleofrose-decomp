@@ -82,8 +82,8 @@ extern "C" void gamSetPcRot(GamMan *, float *);
 extern "C" void gamControlOn(GamMan *, int);
 extern "C" int func_001A074C(MnuSub104 *);
 extern "C" void func_001A0684(MnuSub104 *, int);
-extern "C" void func_00211BE4(ScrMan *, unsigned int, int, int, int);
-extern "C" int func_00213D00(ScrMan *, unsigned int, int);
+extern "C" void scrStartSingle(ScrMan *, unsigned int, int, int, int);
+extern "C" int scrIsRunning(ScrMan *, unsigned int, int);
 extern "C" void gamRequestJump(GamMan *, int, int, int, int, int);
 extern "C" void gamEndItemUse(GamMan *, int);
 extern "C" int func_001A0BA0(MnuSub104 *);
@@ -855,12 +855,12 @@ extern "C" int func_001F3B74(TskFrameFunc *arg0)
     temp_v1 = arg0->m_step;
     switch (temp_v1) {                              
     case 0:
-        func_00211BE4(&D_007A4440, arg0->m_param.u[0], arg0->m_param.i[1], 0, 0);
+        scrStartSingle(&D_007A4440, arg0->m_param.u[0], arg0->m_param.i[1], 0, 0);
         arg0->m_step = arg0->m_step + 1;
 block_6:
         return 0;
     case 1:
-        if (func_00213D00(&D_007A4440, arg0->m_param.u[0], 0) == 0) {
+        if (scrIsRunning(&D_007A4440, arg0->m_param.u[0], 0) == 0) {
             gamRequestJump(&D_007812C0, 2, arg0->m_param.i[2], 0, -1, arg0->m_param.i[3]);
             D_007812C0.m_jumpAreaAct[1] = 0;
             D_007812C0.m_jumpAreaAct[0] = 0;

@@ -91,7 +91,7 @@ int ror_game_rand(void)
 // malloc and free as the game's code sees them. It only takes one block, for
 // its own heap (heapInit, src/unk/001056E8.cpp), which has to be in the PS2's
 // RAM: scripts are MIPS code that the game loads into it and interprets
-// (func_00214C24), and their jumps reach only the low 256 MB.
+// (vmRun), and their jumps reach only the low 256 MB.
 static uint32_t g_guest_heap_top = 0x00828EA0;      // after the ELF's _end
 
 void *ror_game_malloc(size_t size)

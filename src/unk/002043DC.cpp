@@ -37,7 +37,7 @@ extern "C" int rxGsVSync(int);
 extern "C" int sceGsPutDrawEnv(sceGifTag *);
 extern "C" void taskClockStart(GamTaskBase *);
 extern "C" void taskClockStep(GamTaskBase *);
-extern "C" void func_0020F98C(void *);
+extern "C" void scrStep(void *);
 extern "C" int func_001E7A20(GamTaskMan *);
 extern "C" void update__9MagSystem(void *);
 static inline GamTaskBase *getTaskBase(GamTaskMan *t) { return &t->m_base; }
@@ -223,7 +223,7 @@ extern "C" void gameLoop()
         }
 #endif
         taskClockStep(getTaskBase(&D_007A3D80));
-        func_0020F98C(&D_007A4440);
+        scrStep(&D_007A4440);
         gamManUpdate(&D_007812C0);
         func_001E7A20(&D_007A3D80);
         update__9MagSystem(&D_006E9840);

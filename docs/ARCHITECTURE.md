@@ -194,7 +194,7 @@ func_001E71FC(&D_007A3D80, 1, -1, 1, 0, (CmnITask *)&D_007B2140, 0, &D_007B45C0,
 for (;;) {
     *T0_COUNT = 0;
     taskClockStep(getTaskBase(&D_007A3D80));    // task clock: one frame more
-    func_0020F98C(&D_007A4440);                 // run event-script threads
+    scrStep(&D_007A4440);                 // run event-script threads
     gamManUpdate(&D_007812C0);                 // GamMan: before the tasks
     func_001E7A20(&D_007A3D80);                 // run the tasks that are due
     update__9MagSystem(&D_006E9840);            // pads, scene, sound, draw, vsync
@@ -214,7 +214,7 @@ sequenceDiagram
     participant Tasks as GamTaskMan (game/gamsnd)
     participant Sys as MagSystem (mag/magsystem)
     Main->>Clock: taskClockStep, one frame more
-    Main->>VM: func_0020F98C, run global, world and area threads
+    Main->>VM: scrStep, run global, world and area threads
     Main->>Gam: gamManUpdate, positions, listener, triggers
     Main->>Tasks: func_001E7A20, exec every due task
     Tasks->>Gam: gamStepPause, pause and resume handling
@@ -736,15 +736,15 @@ The research calls the W### level a "world"; we use the same word.
   area (`W###/A###/A###.ARA`). Formats: `docs/formats/ara.md`,
   `docs/formats/rpk.md`.
 - **Loading**: `ScrMan` (`D_007A4440`, `src/unk/0020ED9C.h:214`) copies
-  the script into its buffer (`func_0020EEA8` global, 0x20000 bytes;
-  `func_0020EDA4` world, 0x18000; `func_0020EFAC` area, 0x30000;
+  the script into its buffer (`scrLoadGlobal` global, 0x20000 bytes;
+  `scrLoadWorld` world, 0x18000; `scrLoadArea` area, 0x30000;
   `src/unk/0020ED9C.cpp:82-101`), sets up
-  the VM state (`func_00213F48`, line 1883) and starts the master
+  the VM state (`scrInitImage`, line 1883) and starts the master
   thread.
-- **Running**: each frame `func_0020F98C` (`src/unk/0020ED9C.cpp:302`,
+- **Running**: each frame `scrStep` (`src/unk/0020ED9C.cpp:302`,
   draft, "335/361 differ") runs the threads of the global, world and area
   slots in that order. A thread is a `ScrCtx` (saved registers and
-  stack); the interpreter `func_00214C24` (line 2058, matched) runs MIPS
+  stack); the interpreter `vmRun` (line 2058, matched) runs MIPS
   instructions through two tables of handler functions until the thread
   yields; a call into the native table is at line 2081.
 - **Natives**: a `jal` to a low address calls entry n of a table of 512
@@ -761,12 +761,12 @@ The research calls the W### level a "world"; we use the same word.
 
 ```mermaid
 flowchart TD
-    Packs["RTPK packs on disc<br/>G000.GRB, W000.WRD, A###.ARA"] --> Load["ScrMan loaders<br/>func_0020EEA8, func_0020EDA4, func_0020EFAC"]
-    Load --> Img["ELFR101 image in a ScrMan buffer<br/>func_00213F48 sets gp, sp, code base"]
+    Packs["RTPK packs on disc<br/>G000.GRB, W000.WRD, A###.ARA"] --> Load["ScrMan loaders<br/>scrLoadGlobal, scrLoadWorld, scrLoadArea"]
+    Load --> Img["ELFR101 image in a ScrMan buffer<br/>scrInitImage sets gp, sp, code base"]
     Img --> Threads["threads ScrCtx<br/>global, world, area"]
-    Frame["main loop each frame"] --> Run["func_0020F98C run threads"]
+    Frame["main loop each frame"] --> Run["scrStep run threads"]
     Run --> Threads
-    Threads --> Interp["func_00214C24 MIPS interpreter<br/>MAIN and SPECIAL handler tables"]
+    Threads --> Interp["vmRun MIPS interpreter<br/>MAIN and SPECIAL handler tables"]
     Interp -->|"jal to a low address"| Natives["512 natives D_002D90F8<br/>system/sysnowloading, sequence/sequence"]
     Natives -->|"yield, wait or end"| Threads
     Natives --> Gam["GamMan, MagScene, tasks, sound, camera"]

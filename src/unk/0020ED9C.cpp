@@ -43,29 +43,29 @@ extern int D_007B4DD0;
 extern "C" void gamRestoreChars(GamMan *);
 extern "C" void gamRestoreObjects(GamMan *);
 extern "C" void gamStepJump(GamMan *);
-extern "C" void func_0020F428(ScrMan *, ScrCtx *);
-extern "C" void func_0020F4FC(ScrMan *) ASM_NOTHROW;
+extern "C" void scrEndThread(ScrMan *, ScrCtx *);
+extern "C" void scrRemoveEnded(ScrMan *) ASM_NOTHROW;
 extern "C" void func_0020FF34(int, int, int, int);
-extern "C" void func_00211830(ScrMan *, unsigned int, int, int, int, int);
-extern "C" void func_00211E84(ScrMan *, int, int);
-extern "C" void func_002120AC(ScrMan *, int, int, int, int, int, const char *);
-extern "C" void func_002127F4(ScrMan *);
-extern "C" void func_00213450(ScrMan *, int, int);
-extern "C" int func_00213B7C(ScrMan *self, const char *theName, ScrCtxList::iterator theBegin, ScrCtxList::iterator theEnd, ScrCtxNode **theOut);
-extern "C" int func_00213BFC(ScrMan *self, const char *theName, ScrCtxList::iterator theBegin, ScrCtxList::iterator theEnd);
-extern "C" int func_00213C6C(ScrMan *, unsigned int, ScrCtxNode **, int);
-extern "C" int func_00213D00(ScrMan *, unsigned int, int);
-extern "C" int func_00213D90(ScrMan *, const char *, ScrCtxNode **);
-extern "C" void func_00213F48(ScrMan *, void *, int);
-extern "C" void func_00214310(unsigned int);
+extern "C" void scrRunNow(ScrMan *, unsigned int, int, int, int, int);
+extern "C" void scrStartMaster(ScrMan *, int, int);
+extern "C" void scrStart(ScrMan *, int, int, int, int, int, const char *);
+extern "C" void scrDropWorldHooks(ScrMan *);
+extern "C" void scrUnloadImage(ScrMan *, int, int);
+extern "C" int scrFindNameInList(ScrMan *self, const char *theName, ScrCtxList::iterator theBegin, ScrCtxList::iterator theEnd, ScrCtxNode **theOut);
+extern "C" int scrIsNameInList(ScrMan *self, const char *theName, ScrCtxList::iterator theBegin, ScrCtxList::iterator theEnd);
+extern "C" int scrFind(ScrMan *, unsigned int, ScrCtxNode **, int);
+extern "C" int scrIsRunning(ScrMan *, unsigned int, int);
+extern "C" int scrFindByName(ScrMan *, const char *, ScrCtxNode **);
+extern "C" void scrInitImage(ScrMan *, void *, int);
+extern "C" void scrSelectImage(unsigned int);
 extern "C" void func_002144C4(unsigned int);
-extern "C" void func_00214664(ScrMan *);
-extern "C" int func_002149A8(void);
-extern "C" void func_00214A94(void *);
-extern "C" int func_00214AC4(void);
-extern "C" void func_00214BCC(int);
-extern "C" int func_00214C24(int);
-extern "C" void func_002147E0(ScrMan *);
+extern "C" void scrRestoreThread(ScrMan *);
+extern "C" int scrAllocStack(void);
+extern "C" void scrFreeStack(void *);
+extern "C" int scrSaveArgs(void);
+extern "C" void scrTakeArgs(int);
+extern "C" int vmRun(int);
+extern "C" void scrSaveThread(ScrMan *);
 extern "C" void func_002155A8(int, int);
 
 // gas 2.10-ee's macro expansion for `li`, `dsll $r,$r,32` and `la $r,K($r)`
@@ -77,51 +77,51 @@ extern "C" void func_002155A8(int, int);
 extern "C" void func_0020ED9C(void) {
 }
 
-extern "C" void func_0020EDA4(ScrMan *arg0, ScrBlock18000 *arg1)
+extern "C" void scrLoadWorld(ScrMan *arg0, ScrBlock18000 *arg1)
 {
     ScrBlock18000 *src = arg1;
     ScrBlock18000 *dst = (ScrBlock18000 *)arg0->m_buf1;
     *dst = *src;
-    func_00213F48(arg0, arg0->m_buf1, 1);
-    func_00211E84(arg0, 0x44000000, D_007B47D0 - 0xA4);
+    scrInitImage(arg0, arg0->m_buf1, 1);
+    scrStartMaster(arg0, 0x44000000, D_007B47D0 - 0xA4);
 }
 
-extern "C" void func_0020EEA8(ScrMan *arg0, void *arg1)
+extern "C" void scrLoadGlobal(ScrMan *arg0, void *arg1)
 {
     __builtin_memcpy(arg0->m_buf0, arg1, 0x20000);
-    func_00213F48(arg0, arg0->m_buf0, 0);
-    func_00211E84(arg0, 0x04000000, D_007B47D0 - 0xA4);
+    scrInitImage(arg0, arg0->m_buf0, 0);
+    scrStartMaster(arg0, 0x04000000, D_007B47D0 - 0xA4);
 }
 
 extern "C" void func_0020EFA4(void) {
 }
 
-extern "C" void func_0020EFAC(ScrMan *arg0, int arg1, ScrBlock30000 *arg2)
+extern "C" void scrLoadArea(ScrMan *arg0, int arg1, ScrBlock30000 *arg2)
 {
     switch (arg1) {
     case 1:
         break;
     case 2:
         *(ScrBlock30000 *)arg0->m_buf2 = *arg2;
-        func_00213F48(arg0, arg0->m_buf2, 2);
-        func_00211E84(arg0, 0x84000000, D_007B47D0 - 0xA4);
+        scrInitImage(arg0, arg0->m_buf2, 2);
+        scrStartMaster(arg0, 0x84000000, D_007B47D0 - 0xA4);
         break;
     }
 }
 
-extern "C" void func_0020F0C8(ScrMan *arg0, int arg1)
+extern "C" void scrUnload(ScrMan *arg0, int arg1)
 {
     switch (arg1) {
     case 1:
-        func_002127F4(arg0);
-        func_00213450(arg0, 1, 0);
-        return func_00213450(arg0, 2, 0);
+        scrDropWorldHooks(arg0);
+        scrUnloadImage(arg0, 1, 0);
+        return scrUnloadImage(arg0, 2, 0);
     case 2:
-        return func_00213450(arg0, arg1, 0);
+        return scrUnloadImage(arg0, arg1, 0);
     }
 }
 
-extern "C" int func_0020F140(ScrMan *arg0)
+extern "C" int scrGetArg(ScrMan *arg0)
 {
     if (arg0->m_flags & 0x100) {
         return arg0->m_immCtx.m_arg;
@@ -129,7 +129,7 @@ extern "C" int func_0020F140(ScrMan *arg0)
     return (*(ScrCtxNode **)&D_007B4640)->m_ctx.m_arg;
 }
 
-extern "C" int func_0020F174(ScrMan *arg0)
+extern "C" int scrGetId(ScrMan *arg0)
 {
     if (arg0->m_flags & 0x100) {
         return arg0->m_immCtx.m_id;
@@ -137,13 +137,13 @@ extern "C" int func_0020F174(ScrMan *arg0)
     return (*(ScrCtxNode **)&D_007B4640)->m_ctx.m_id;
 }
 
-extern "C" void func_0020F1A8(ScrMan *arg0)
+extern "C" void scrClearVars(ScrMan *arg0)
 {
     memset(arg0->m_varBufA, 0, 0x800);
     memset(arg0->m_varBufB + 4, 0, 0x7FC);
 }
 
-extern "C" void func_0020F1FC(ScrMan *arg0)
+extern "C" void scrClearWorldVars(ScrMan *arg0)
 {
     memset(arg0->m_varBufA + 0x300, 0, 0x200);
     memset(arg0->m_varBufB + 0x20, 0, 0x200);
@@ -158,7 +158,7 @@ extern "C" void func_0020F1FC(ScrMan *arg0)
     }
 }
 
-extern "C" void func_0020F37C(ScrMan *arg0)
+extern "C" void scrFreeThreads(ScrMan *arg0)
 {
     ScrCtxList *temp_s0 = arg0->m_slot0;
     if (temp_s0 != 0) {
@@ -190,7 +190,7 @@ extern "C" void func_0020F37C(ScrMan *arg0)
 }
 
 
-extern "C" void func_0020F428(ScrMan *arg0, ScrCtx *arg1)
+extern "C" void scrEndThread(ScrMan *arg0, ScrCtx *arg1)
 {
     int temp_v0 = arg1->m_trgId;
     if (temp_v0 != 0) {
@@ -206,13 +206,13 @@ extern "C" void func_0020F428(ScrMan *arg0, ScrCtx *arg1)
     }
     ScrBlock780 *temp_a0 = arg1->m_savedStack;
     if (temp_a0 != 0) {
-        func_00214A94(temp_a0);
+        scrFreeStack(temp_a0);
         arg1->m_savedStack = 0;
     }
     memset(arg1, 0, sizeof(ScrCtx));
 }
 
-extern "C" void func_0020F4FC(ScrMan *self)
+extern "C" void scrRemoveEnded(ScrMan *self)
 {
     ScrCtxList::iterator it;
     ScrCtxList::iterator end;
@@ -222,7 +222,7 @@ extern "C" void func_0020F4FC(ScrMan *self)
     for (; it != end; ++it) {
         unsigned int id = (*it).m_id;
         int kind = id >> 30;
-        if (func_00213C6C(self, id, &found.m_node, (*it).m_arg)) {
+        if (scrFind(self, id, &found.m_node, (*it).m_arg)) {
             if ((*it).m_id == 0x44000000) gamRestoreChars(&D_007812C0);
             if ((*it).m_id == 0x84000000) gamRestoreObjects(&D_007812C0);
             switch (kind) {
@@ -230,12 +230,12 @@ extern "C" void func_0020F4FC(ScrMan *self)
             case 1: self->m_slot1->erase(found); break;
             case 2: self->m_slot2->erase(found); break;
             }
-            func_0020F428(self, &*found);
+            scrEndThread(self, &*found);
         }
     }
 }
 
-extern "C" void func_0020F788(ScrMan *arg0)
+extern "C" void scrRunThreads(ScrMan *arg0)
 {
     int temp_v0_2;
     int temp_v1;
@@ -247,17 +247,17 @@ extern "C" void func_0020F788(ScrMan *arg0)
     ScrCtx *var_a0;
     ScrCtx *var_a1;
 
-    func_00214310(D_007B4DD0);
+    scrSelectImage(D_007B4DD0);
     if ((*(ScrCtxNode **)&D_007B4640) != (*(ScrCtxNode **)((int)&D_007B4650))) {
         do {
-            func_00214664(arg0);
+            scrRestoreThread(arg0);
             int *flags = &(*(ScrCtxNode **)&D_007B4640)->m_ctx.m_flags;
             temp_v1 = *flags;
             if (temp_v1 & 0x80) {
                 *flags = temp_v1 & ~0x80;
-                func_00214BCC((*(ScrCtxNode **)&D_007B4640)->m_ctx.m_regSlot);
+                scrTakeArgs((*(ScrCtxNode **)&D_007B4640)->m_ctx.m_regSlot);
             }
-            temp_v0_2 = func_00214C24((*(ScrCtxNode **)&D_007B4640)->m_ctx.m_pc);
+            temp_v0_2 = vmRun((*(ScrCtxNode **)&D_007B4640)->m_ctx.m_pc);
             if (temp_v0_2 != 0) {
                 (*(ScrCtxNode **)&D_007B4640)->m_ctx.m_pc = temp_v0_2;
             } else {
@@ -322,14 +322,14 @@ static inline void clearCtxList(ScrCtxList *list)
     }
 }
 
-extern "C" void func_0020F98C(void *rawArg)
+extern "C" void scrStep(void *rawArg)
 {
     ScrMan *arg0 = (ScrMan *)rawArg;
     if (arg0->m_flags & 1) return;
     {
         ScrCtxList *pending = &arg0->m_doneList;
         if (!isEmptyCtx(pending)) {
-            func_0020F4FC(arg0);
+            scrRemoveEnded(arg0);
             clearCtxList(pending);
         }
         ScrCtxList *active = &arg0->m_queueList;
@@ -368,21 +368,21 @@ extern "C" void func_0020F98C(void *rawArg)
             D_007B4640 = arg0->m_slot0->m_used.m_head.m_next;
             D_007B4650 = &arg0->m_slot0->m_used.m_head;
             ScrCtxList::iterator temp(D_007B4650);
-            func_0020F788(arg0);
+            scrRunThreads(arg0);
         }
         D_007B4DD0 = 1;
         if (arg0->m_slot1->m_used.m_num != 0) {
             D_007B4640 = arg0->m_slot1->m_used.m_head.m_next;
             D_007B4650 = &arg0->m_slot1->m_used.m_head;
             ScrCtxList::iterator temp(D_007B4650);
-            func_0020F788(arg0);
+            scrRunThreads(arg0);
         }
         D_007B4DD0 = 2;
         if (arg0->m_slot2->m_used.m_num != 0) {
             D_007B4640 = arg0->m_slot2->m_used.m_head.m_next;
             D_007B4650 = &arg0->m_slot2->m_used.m_head;
             ScrCtxList::iterator temp(D_007B4650);
-            func_0020F788(arg0);
+            scrRunThreads(arg0);
         }
         D_007B4DD0 = 0;
         gamStepJump(&D_007812C0);
@@ -1112,17 +1112,17 @@ extern "C" int scrWaitSteps(ScrMan *arg0, int arg1)
     }
 }
 
-extern "C" void func_002113A4(ScrMan *arg0, int arg1)
+extern "C" void scrGoto(ScrMan *arg0, int arg1)
 {
     (*(unsigned int *)&D_007B47B0) = (arg1 + (*(int *)&D_007B47D0)) - arg0->m_slotBase[*(int *)((int)&D_007B4DD0)];
 }
 
-extern "C" void func_002113DC(ScrMan *arg0, unsigned int arg1, int arg2, int arg3, int arg4, int arg5, int arg6, const char *arg7)
+extern "C" void scrRunNamed(ScrMan *arg0, unsigned int arg1, int arg2, int arg3, int arg4, int arg5, int arg6, const char *arg7)
 {
     ScrVmRegs backup;
     unsigned int index = arg1 >> 30;
     int var_a3 = arg2 + D_007B4850[index].m_unk00 - arg0->m_slotBase[index];
-    if (func_00213D00(arg0, arg1, arg3) != 0) return;
+    if (scrIsRunning(arg0, arg1, arg3) != 0) return;
     backup = D_007B4700;
     if ((*(int *)var_a3 & 0xFFFF0000) != 0x27BD0000) {
         var_a3 += 4;
@@ -1158,12 +1158,12 @@ extern "C" void func_002113DC(ScrMan *arg0, unsigned int arg1, int arg2, int arg
     arg0->m_immCtx.m_arg = arg3;
     arg0->m_immCtx.m_savedStack = 0;
     strncpy(arg0->m_immCtx.m_name, arg7, 8);
-    if (arg5) arg0->m_immCtx.m_regSlot = func_00214AC4();
-    func_00214310(index);
-    if (arg5) func_00214BCC(arg0->m_immCtx.m_regSlot);
+    if (arg5) arg0->m_immCtx.m_regSlot = scrSaveArgs();
+    scrSelectImage(index);
+    if (arg5) scrTakeArgs(arg0->m_immCtx.m_regSlot);
     arg0->m_flags |= 0x100;
     register int result PS2_REG("$4");
-    result = func_00214C24(arg0->m_immCtx.m_pc);
+    result = vmRun(arg0->m_immCtx.m_pc);
 #ifdef TARGET_PS2
     asm("" : "+r"(result) : : "$7");
 #endif
@@ -1189,18 +1189,18 @@ extern "C" void func_002113DC(ScrMan *arg0, unsigned int arg1, int arg2, int arg
         used->m_head.m_prev = node;
         ++used->m_num;
     } else {
-        func_0020F428(arg0, &arg0->m_immCtx);
+        scrEndThread(arg0, &arg0->m_immCtx);
     }
     arg0->m_flags &= ~0x100;
-    func_00214310(D_007B4DD0);
+    scrSelectImage(D_007B4DD0);
     D_007B4700 = backup;
 }
 
-extern "C" void func_00211830(ScrMan *arg0, unsigned int arg1, int arg2, int arg3, int arg4, int arg5)
+extern "C" void scrRunNow(ScrMan *arg0, unsigned int arg1, int arg2, int arg3, int arg4, int arg5)
 {
     unsigned int index = arg1 >> 30;
     int var_a3 = arg2 + D_007B4850[index].m_unk00 - arg0->m_slotBase[index];
-    if (func_00213D00(arg0, arg1, arg3) != 0) return;
+    if (scrIsRunning(arg0, arg1, arg3) != 0) return;
     if ((*(int *)var_a3 & 0xFFFF0000) != 0x27BD0000) {
         var_a3 += 4;
         if ((*(int *)var_a3 & 0xFFFF0000) != 0x27BD0000) {
@@ -1235,12 +1235,12 @@ extern "C" void func_00211830(ScrMan *arg0, unsigned int arg1, int arg2, int arg
     arg0->m_immCtx.m_trgId = 0;
     arg0->m_immCtx.m_savedStack = 0;
     strncpy(arg0->m_immCtx.m_name, "imdy", 8);
-    if (arg5) arg0->m_immCtx.m_regSlot = func_00214AC4();
-    func_00214310(index);
-    if (arg5) func_00214BCC(arg0->m_immCtx.m_regSlot);
+    if (arg5) arg0->m_immCtx.m_regSlot = scrSaveArgs();
+    scrSelectImage(index);
+    if (arg5) scrTakeArgs(arg0->m_immCtx.m_regSlot);
     arg0->m_flags |= 0x100;
     register int result PS2_REG("$4");
-    result = func_00214C24(arg0->m_immCtx.m_pc);
+    result = vmRun(arg0->m_immCtx.m_pc);
 #ifdef TARGET_PS2
     asm("" : "+r"(result) : : "$7");
 #endif
@@ -1266,13 +1266,13 @@ extern "C" void func_00211830(ScrMan *arg0, unsigned int arg1, int arg2, int arg
         used->m_head.m_prev = node;
         ++used->m_num;
     } else {
-        func_0020F428(arg0, &arg0->m_immCtx);
+        scrEndThread(arg0, &arg0->m_immCtx);
     }
     arg0->m_flags &= ~0x100;
-    func_00214310(2);
+    scrSelectImage(2);
 }
 
-extern "C" void func_00211BE4(ScrMan *arg0, unsigned int arg1, int arg2, int arg3, int arg4)
+extern "C" void scrStartSingle(ScrMan *arg0, unsigned int arg1, int arg2, int arg3, int arg4)
 {
     ScrCtx stack;
     int var_a3;
@@ -1285,7 +1285,7 @@ extern "C" void func_00211BE4(ScrMan *arg0, unsigned int arg1, int arg2, int arg
     unsigned int index = arg1 >> 30;
     register unsigned int base PS2_REG("$7") = arg0->m_slotBase[index];
     var_a3 = arg2 + D_007B4850[index].m_unk00 - base;
-    if (func_00213D00(arg0, arg1, arg3) != 0) return;
+    if (scrIsRunning(arg0, arg1, arg3) != 0) return;
     temp_s0 = &arg0->m_queueList.m_free;
     if ((*(int *)var_a3 & 0xFFFF0000) != 0x27BD0000) {
         var_a3 += 4;
@@ -1340,7 +1340,7 @@ extern "C" void func_00211BE4(ScrMan *arg0, unsigned int arg1, int arg2, int arg
     temp_v1->m_num = temp_v1->m_num + 1;
 }
 
-extern "C" void func_00211E84(ScrMan *self, int arg1, int arg2)
+extern "C" void scrStartMaster(ScrMan *self, int arg1, int arg2)
 {
     ScrEntryBlock *blk = (ScrEntryBlock *)arg2;
     ScrCtx stack;
@@ -1406,7 +1406,7 @@ extern "C" void func_00211E84(ScrMan *self, int arg1, int arg2)
     temp_v1->m_num = temp_v1->m_num + 1;
 }
 
-extern "C" void func_002120AC(ScrMan *self, int arg1, int arg2, int arg3, int arg4, int arg5, const char *arg6)
+extern "C" void scrStart(ScrMan *self, int arg1, int arg2, int arg3, int arg4, int arg5, const char *arg6)
 {
     ScrCtx stack;
     unsigned int index = (unsigned)arg1 >> 30;
@@ -1438,12 +1438,12 @@ extern "C" void func_002120AC(ScrMan *self, int arg1, int arg2, int arg3, int ar
     strncpy(stack.m_name, arg6, 8);
     if (arg5) {
         stack.m_flags |= 0x80;
-        stack.m_regSlot = func_00214AC4();
+        stack.m_regSlot = scrSaveArgs();
     }
     self->m_queueList.push_back(stack);
 }
 
-extern "C" void func_00212330(ScrMan *arg0, ScrBindRec *arg1, int arg2, int arg3)
+extern "C" void scrStartRecord(ScrMan *arg0, ScrBindRec *arg1, int arg2, int arg3)
 {
     ScrCtx stack;
     ScrCtxNode *temp_a1_2, *temp_v0;
@@ -1498,7 +1498,7 @@ extern "C" void func_00212330(ScrMan *arg0, ScrBindRec *arg1, int arg2, int arg3
     temp_v1->m_num = temp_v1->m_num + 1;
 }
 
-extern "C" void func_00212598(ScrMan *arg0, unsigned int arg1, int arg2, int arg3, int arg4, int arg5)
+extern "C" void scrStartTrigger(ScrMan *arg0, unsigned int arg1, int arg2, int arg3, int arg4, int arg5)
 {
     ScrCtx stack;
     ScrCtxNode *temp_a1_2, *temp_v0;
@@ -1552,7 +1552,7 @@ extern "C" void func_00212598(ScrMan *arg0, unsigned int arg1, int arg2, int arg
     temp_v1->m_num = temp_v1->m_num + 1;
 }
 
-extern "C" void func_002127F4(ScrMan *obj)
+extern "C" void scrDropWorldHooks(ScrMan *obj)
 {
     ScrHookList::iterator it;
     ScrHookList::iterator end;
@@ -1567,7 +1567,7 @@ extern "C" void func_002127F4(ScrMan *obj)
     }
 }
 
-extern "C" void func_00212920(ScrMan *arg0, int arg1, int arg2)
+extern "C" void scrAddHook(ScrMan *arg0, int arg1, int arg2)
 {
     ScrHookList::Chain *freeList = &arg0->m_hookList.m_free;
     ScrHookList::Chain *usedList = &arg0->m_hookList.m_used;
@@ -1597,7 +1597,7 @@ extern "C" void func_00212920(ScrMan *arg0, int arg1, int arg2)
 
 INCLUDE_RODATA("asm/nonmatchings/unk/0020ED9C", D_00301710);
 
-extern "C" void func_002129B8(ScrMan *arg0, unsigned int arg1, int arg2, int arg3)
+extern "C" void scrStartHook(ScrMan *arg0, unsigned int arg1, int arg2, int arg3)
 {
     ScrHookList::iterator it;
     ScrHookList::iterator end;
@@ -1608,14 +1608,14 @@ extern "C" void func_002129B8(ScrMan *arg0, unsigned int arg1, int arg2, int arg
         ScrHookItem *sub = &it.m_node->m_data;
         int val = sub->b;
         if (sub->a == arg1) {
-            func_002120AC(arg0, arg1, val, arg2, 2, arg3, "none");
+            scrStart(arg0, arg1, val, arg2, 2, arg3, "none");
             return;
         }
         ++it;
     }
 }
 
-extern "C" void func_00212A5C(ScrMan *self, unsigned int arg1, int arg2, int arg3)
+extern "C" void scrCallHook(ScrMan *self, unsigned int arg1, int arg2, int arg3)
 {
     ScrHookList::iterator it;
     ScrHookList::iterator end;
@@ -1632,7 +1632,7 @@ extern "C" void func_00212A5C(ScrMan *self, unsigned int arg1, int arg2, int arg
             D_007B4DC0 = 2;
             backup.state = D_007B4700;
             backup.buffer = *D_007B4700.m_stackBuf;
-            func_00211830(self, arg1, (*it).b, arg2, 2, arg3);
+            scrRunNow(self, arg1, (*it).b, arg2, 2, arg3);
             D_007B4700 = backup.state;
             *D_007B4700.m_stackBuf = backup.buffer;
             return;
@@ -1640,23 +1640,23 @@ extern "C" void func_00212A5C(ScrMan *self, unsigned int arg1, int arg2, int arg
     }
 }
 
-extern "C" void func_00212D08(ScrMan *arg0, int arg1, int arg2)
+extern "C" void scrKill(ScrMan *arg0, int arg1, int arg2)
 {
     ScrCtxNode *p = 0;
-    if (func_00213C6C(arg0, arg1, &p, arg2) != 0) {
+    if (scrFind(arg0, arg1, &p, arg2) != 0) {
         arg0->m_doneList.push_back(p->m_ctx);
     }
 }
 
-extern "C" void func_00212E64(ScrMan *arg0, const char *arg1)
+extern "C" void scrKillByName(ScrMan *arg0, const char *arg1)
 {
     ScrCtxNode *p = 0;
-    if (func_00213D90(arg0, arg1, &p) != 0) {
+    if (scrFindByName(arg0, arg1, &p) != 0) {
         arg0->m_doneList.push_back(p->m_ctx);
     }
 }
 
-extern "C" void func_00212FBC(ScrMan *self, int arg1)
+extern "C" void scrKillByArg(ScrMan *self, int arg1)
 {
     ScrCtxList::iterator it;
     ScrCtxList::iterator end;
@@ -1689,7 +1689,7 @@ extern "C" void func_00212FBC(ScrMan *self, int arg1)
 extern "C" void func_00213448(void) {
 }
 
-extern "C" void func_00213450(ScrMan *self, int arg1, int)
+extern "C" void scrUnloadImage(ScrMan *self, int arg1, int)
 {
     ScrCtxList::iterator it;
     ScrCtxList::iterator end;
@@ -1717,7 +1717,7 @@ extern "C" void func_00213450(ScrMan *self, int arg1, int)
         }
         break;
     }
-    func_0020F4FC(self);
+    scrRemoveEnded(self);
     switch (arg1) {
     case 0:
         clearCtxList(self->m_slot0);
@@ -1737,7 +1737,7 @@ extern "C" void func_00213450(ScrMan *self, int arg1, int)
     }
 }
 
-extern "C" int func_00213ADC(ScrMan *arg0, unsigned int arg1, ScrCtxList::iterator begin, ScrCtxList::iterator end, int arg4)
+extern "C" int scrIsInList(ScrMan *arg0, unsigned int arg1, ScrCtxList::iterator begin, ScrCtxList::iterator end, int arg4)
 {
     ScrCtxList::iterator it(begin);
     ScrCtxNode *last = end.m_node;
@@ -1751,7 +1751,7 @@ extern "C" int func_00213ADC(ScrMan *arg0, unsigned int arg1, ScrCtxList::iterat
     return 0;
 }
 
-extern "C" int func_00213B28(ScrMan *, unsigned int id, ScrCtxList::iterator begin,
+extern "C" int scrFindInList(ScrMan *, unsigned int id, ScrCtxList::iterator begin,
                              ScrCtxList::iterator end,
                              ScrCtxNode **found, int arg)
 {
@@ -1768,7 +1768,7 @@ extern "C" int func_00213B28(ScrMan *, unsigned int id, ScrCtxList::iterator beg
     return 0;
 }
 
-extern "C" int func_00213B7C(ScrMan *arg0, const char *arg1, ScrCtxList::iterator begin, ScrCtxList::iterator end, ScrCtxNode **arg4)
+extern "C" int scrFindNameInList(ScrMan *arg0, const char *arg1, ScrCtxList::iterator begin, ScrCtxList::iterator end, ScrCtxNode **arg4)
 {
     ScrCtxList::iterator it(begin);
     while (it.m_node != end.m_node) {
@@ -1781,7 +1781,7 @@ extern "C" int func_00213B7C(ScrMan *arg0, const char *arg1, ScrCtxList::iterato
     return 0;
 }
 
-extern "C" int func_00213BFC(ScrMan *arg0, const char *arg1, ScrCtxList::iterator begin, ScrCtxList::iterator end)
+extern "C" int scrIsNameInList(ScrMan *arg0, const char *arg1, ScrCtxList::iterator begin, ScrCtxList::iterator end)
 {
     ScrCtxList::iterator it(begin);
     while (it.m_node != end.m_node) {
@@ -1793,49 +1793,49 @@ extern "C" int func_00213BFC(ScrMan *arg0, const char *arg1, ScrCtxList::iterato
     return 0;
 }
 
-extern "C" int func_00213C6C(ScrMan *manager, unsigned int id, ScrCtxNode **found, int arg)
+extern "C" int scrFind(ScrMan *manager, unsigned int id, ScrCtxNode **found, int arg)
 {
     switch ((int)(id >> 30)) {
     case 0: {
         ScrCtxList *list = manager->m_slot0;
-        return func_00213B28(manager, id, list->begin(), list->end(), found, arg);
+        return scrFindInList(manager, id, list->begin(), list->end(), found, arg);
     }
     case 1: {
         ScrCtxList *list = manager->m_slot1;
-        return func_00213B28(manager, id, list->begin(), list->end(), found, arg);
+        return scrFindInList(manager, id, list->begin(), list->end(), found, arg);
     }
     case 2: {
         ScrCtxList *list = manager->m_slot2;
-        return func_00213B28(manager, id, list->begin(), list->end(), found, arg);
+        return scrFindInList(manager, id, list->begin(), list->end(), found, arg);
     }
     }
     return 0;
 }
 
-extern "C" int func_00213D00(ScrMan *manager, unsigned int id, int arg)
+extern "C" int scrIsRunning(ScrMan *manager, unsigned int id, int arg)
 {
     switch ((int)(id >> 30)) {
     case 0: {
         ScrCtxList *list = manager->m_slot0;
-        return func_00213ADC(manager, id, list->begin(), list->end(), arg);
+        return scrIsInList(manager, id, list->begin(), list->end(), arg);
     }
     case 1: {
         ScrCtxList *list = manager->m_slot1;
-        return func_00213ADC(manager, id, list->begin(), list->end(), arg);
+        return scrIsInList(manager, id, list->begin(), list->end(), arg);
     }
     case 2: {
         ScrCtxList *list = manager->m_slot2;
-        return func_00213ADC(manager, id, list->begin(), list->end(), arg);
+        return scrIsInList(manager, id, list->begin(), list->end(), arg);
     }
     }
     return 0;
 }
 
-extern "C" int func_00213D90(ScrMan *arg0, const char *arg1, ScrCtxNode **arg2)
+extern "C" int scrFindByName(ScrMan *arg0, const char *arg1, ScrCtxNode **arg2)
 {
-    if ((func_00213B7C(arg0, arg1, arg0->m_slot0->begin(), arg0->m_slot0->end(), arg2) ^ 1) != 0) {
-        if ((func_00213B7C(arg0, arg1, arg0->m_slot1->begin(), arg0->m_slot1->end(), arg2) ^ 1) != 0) {
-            if ((func_00213B7C(arg0, arg1, arg0->m_slot2->begin(), arg0->m_slot2->end(), arg2) ^ 1) != 0) {
+    if ((scrFindNameInList(arg0, arg1, arg0->m_slot0->begin(), arg0->m_slot0->end(), arg2) ^ 1) != 0) {
+        if ((scrFindNameInList(arg0, arg1, arg0->m_slot1->begin(), arg0->m_slot1->end(), arg2) ^ 1) != 0) {
+            if ((scrFindNameInList(arg0, arg1, arg0->m_slot2->begin(), arg0->m_slot2->end(), arg2) ^ 1) != 0) {
                 return 0;
             }
         }
@@ -1843,11 +1843,11 @@ extern "C" int func_00213D90(ScrMan *arg0, const char *arg1, ScrCtxNode **arg2)
     return 1;
 }
 
-extern "C" int func_00213E78(ScrMan *arg0, const char *arg1)
+extern "C" int scrIsNameRunning(ScrMan *arg0, const char *arg1)
 {
-    if ((func_00213BFC(arg0, arg1, arg0->m_slot0->begin(), arg0->m_slot0->end()) ^ 1) != 0) {
-        if ((func_00213BFC(arg0, arg1, arg0->m_slot1->begin(), arg0->m_slot1->end()) ^ 1) != 0) {
-            if ((func_00213BFC(arg0, arg1, arg0->m_slot2->begin(), arg0->m_slot2->end()) ^ 1) != 0) {
+    if ((scrIsNameInList(arg0, arg1, arg0->m_slot0->begin(), arg0->m_slot0->end()) ^ 1) != 0) {
+        if ((scrIsNameInList(arg0, arg1, arg0->m_slot1->begin(), arg0->m_slot1->end()) ^ 1) != 0) {
+            if ((scrIsNameInList(arg0, arg1, arg0->m_slot2->begin(), arg0->m_slot2->end()) ^ 1) != 0) {
                 return 0;
             }
         }
@@ -1855,7 +1855,7 @@ extern "C" int func_00213E78(ScrMan *arg0, const char *arg1)
     return 1;
 }
 
-extern "C" void func_00213F48(ScrMan *self, void *arg1, int arg2)
+extern "C" void scrInitImage(ScrMan *self, void *arg1, int arg2)
 {
     ScrBinHdr *hdr = (ScrBinHdr *)arg1;
     char *raw = (char *)arg1;
@@ -1908,7 +1908,7 @@ extern "C" void func_002142C0(void)
     } while (i >= 0);
 }
 
-extern "C" void func_00214310(unsigned int arg0)
+extern "C" void scrSelectImage(unsigned int arg0)
 {
     D_007B47D0 = D_007B4850[arg0].m_unk00;
     D_007B47E0 = D_007B4850[arg0].m_unk04;
@@ -1926,7 +1926,7 @@ extern "C" void func_00214310(unsigned int arg0)
 extern "C" void func_002144C4(unsigned int) {
 }
 
-extern "C" void func_002144CC(ScrMan *arg0)
+extern "C" void scrRestoreSaved(ScrMan *arg0)
 {
     ScrCtx *inner = arg0->m_savedCtx;
     if (inner != 0) {
@@ -1940,7 +1940,7 @@ extern "C" void func_002144CC(ScrMan *arg0)
     arg0->m_savedCtx = 0;
 }
 
-extern "C" void func_00214664(ScrMan *)
+extern "C" void scrRestoreThread(ScrMan *)
 {
     ScrCtxNode *obj = *(ScrCtxNode **)&D_007B4640;
     if (obj->m_ctx.m_flags & 0x200) {
@@ -1951,7 +1951,7 @@ extern "C" void func_00214664(ScrMan *)
     }
 }
 
-extern "C" void func_002147E0(ScrMan *arg0)
+extern "C" void scrSaveThread(ScrMan *arg0)
 {
     ScrCtx *inner = &(*(ScrCtxNode **)&D_007B4640)->m_ctx;
     if (arg0->m_flags & 0x100) {
@@ -1960,12 +1960,12 @@ extern "C" void func_002147E0(ScrMan *arg0)
     inner->m_savedRegs = *(ScrBlock80 *)&D_007B4700;
     inner->m_flags |= 0x200;
     if (inner->m_savedStack == 0) {
-        inner->m_savedStack = (ScrBlock780 *)func_002149A8();
+        inner->m_savedStack = (ScrBlock780 *)scrAllocStack();
     }
     *inner->m_savedStack = *D_007B4700.m_stackBuf;
 }
 
-extern "C" int func_002149A8()
+extern "C" int scrAllocStack()
 {
     int temp_v0;
     int temp_v0_2;
@@ -1991,7 +1991,7 @@ extern "C" int func_002149A8()
     return (int) temp_s1;
 }
 
-extern "C" void func_00214A94(void *arg0)
+extern "C" void scrFreeStack(void *arg0)
 {
     unsigned int temp_a0;
 
@@ -2000,7 +2000,7 @@ extern "C" void func_00214A94(void *arg0)
     ((int *)&D_007B4D30)[temp_a0] = 0;
 }
 
-extern "C" int func_00214AC4(void)
+extern "C" int scrSaveArgs(void)
 {
     int i;
     for (i = 0; i < 8; i++) {
@@ -2013,7 +2013,7 @@ extern "C" int func_00214AC4(void)
 }
 
 // Restores $4..$7 from the slot's saved $6..$9 and frees the slot.
-extern "C" void func_00214BCC(int arg0)
+extern "C" void scrTakeArgs(int arg0)
 {
     D_007B4700.m_r[4] = D_007B4920[arg0].m_r[6];
     D_007B4700.m_r[5] = D_007B4920[arg0].m_r[7];
@@ -2022,7 +2022,7 @@ extern "C" void func_00214BCC(int arg0)
     D_007B4920[arg0].m_r[0] = 0xCCCCCCCC;
 }
 
-extern "C" int func_00214C24(int pcInt)
+extern "C" int vmRun(int pcInt)
 {
     int *pc = (int *)(long)pcInt;
     D_007B47C0 = 0;
@@ -2051,14 +2051,14 @@ extern "C" int func_00214C24(int pcInt)
                 if (regs[2] != 0) {
                     if ((unsigned)regs[2] == 0xCCCCCCCC) {
                         regs[31] = 0;
-                        func_002147E0(&D_007A4440);
+                        scrSaveThread(&D_007A4440);
                         return (int)(long)(pc - 1);
                     } else if ((unsigned)regs[2] == 0xCCCCCCCD) {
                         regs[31] = 0;
-                        func_002147E0(&D_007A4440);
+                        scrSaveThread(&D_007A4440);
                         return (int)(long)pc;
                     } else if ((unsigned)regs[2] == 0xCCCCCCCE) {
-                        func_002147E0(&D_007A4440);
+                        scrSaveThread(&D_007A4440);
                         return D_007B47B0;
                     } else if ((unsigned)regs[2] == 0xCCCCCCCA) {
                         D_007B47B0 = 0;
@@ -2084,7 +2084,7 @@ extern "C" int func_00214C24(int pcInt)
     }
 }
 
-extern "C" int func_00214E98(ScrMan *arg0, ScrBlock544 *arg1)
+extern "C" int scrSaveVarsA(ScrMan *arg0, ScrBlock544 *arg1)
 {
     ScrVarBufAW *source = (ScrVarBufAW *)arg0->m_varBufA;
     int n = D_007A3210;
@@ -2095,7 +2095,7 @@ extern "C" int func_00214E98(ScrMan *arg0, ScrBlock544 *arg1)
     return 0x544;
 }
 
-extern "C" int func_002150B0(ScrMan *arg0, ScrVarSaveB *arg1)
+extern "C" int scrSaveVarsB(ScrMan *arg0, ScrVarSaveB *arg1)
 {
     ScrVarBufB *source = (ScrVarBufB *)arg0->m_varBufB;
     int n = D_007A3210;
@@ -2106,7 +2106,7 @@ extern "C" int func_002150B0(ScrMan *arg0, ScrVarSaveB *arg1)
     return 0x400;
 }
 
-extern "C" int func_002152B8(ScrMan *arg0, ScrVarSaveA *arg1)
+extern "C" int scrLoadVarsA(ScrMan *arg0, ScrVarSaveA *arg1)
 {
     int lang = D_007A3210;
     if (lang < 1 || lang > 13) {
@@ -2117,7 +2117,7 @@ extern "C" int func_002152B8(ScrMan *arg0, ScrVarSaveA *arg1)
     return 0x544;
 }
 
-extern "C" int func_00215430(ScrMan *arg0, ScrVarSaveB *arg1)
+extern "C" int scrLoadVarsB(ScrMan *arg0, ScrVarSaveB *arg1)
 {
     int lang = D_007A3210;
     if (lang < 1 || lang > 13) {

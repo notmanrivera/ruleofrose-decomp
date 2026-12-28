@@ -38,7 +38,7 @@ old ones:
 | Pointers inside the ELF's data (0x295F00 to 0x307FFC): tables, texts, vtables, callbacks | correct each once, after loading |
 | Pointers to functions there | the same, straight to our function. Then no jumps have to be written, and no memory has to be executable, which a normal Vita program does not get (G) |
 | Models, motions, collisions | nothing: they hold offsets, and i3d turns them into pointers on loading |
-| Scripts (MIPS code, `func_00214C24`) | jumps are relative to where the script lies (`D_007B47D0`). Bit 31 marks a jump taken, and `j` and `jal` keep the top bits of the place: read, it works anywhere in 0x80000000 to 0x87FFFFFF. Their data too: a `lui` of 0x41, 0x42, 0x45 or 0x46 gives the script's own place (`func_00210478`), any other stays a number |
+| Scripts (MIPS code, `vmRun`) | jumps are relative to where the script lies (`D_007B47D0`). Bit 31 marks a jump taken, and `j` and `jal` keep the top bits of the place: read, it works anywhere in 0x80000000 to 0x87FFFFFF. Their data too: a `lui` of 0x41, 0x42, 0x45 or 0x46 gives the script's own place (`func_00210478`), any other stays a number |
 | i3d's DMA tags | 36 places drop the top four bits of an address (`<< 4 >> 4`). Put them back where VIF1 follows a tag; with a native renderer they go away |
 | The bridge (`ee.cpp`), whose MIPS code holds addresses | add the distance in its `mem()`, or finish the functions first |
 | Registers and scratchpad: `T0_*`, `GS_*`, the IPU in `rxmpeg.cpp`, 0x70000000 in `i3d.cpp` | point the few macros at arrays of ours |

@@ -88,16 +88,16 @@ extern "C" void func_001F184C(TskFrameFunc *, int, void *, int);
 extern "C" void func_001F438C(TskMovie *, const char *);
 extern "C" int stepsForTurn(float, float);
 extern "C" int func_001FBC0C(TskCamera *, int, void *);
-extern "C" int func_0020F140(ScrMan *);
-extern "C" void func_0020F1A8(ScrMan *);
+extern "C" int scrGetArg(ScrMan *);
+extern "C" void scrClearVars(ScrMan *);
 extern "C" int scrWaitSteps(ScrMan *, int);
-extern "C" void func_002113A4(ScrMan *, int);
-extern "C" void func_002120AC(ScrMan *, int, int, int, int, int, const char *);
-extern "C" void func_00212920(ScrMan *, int, int);
-extern "C" void func_002129B8(ScrMan *, unsigned int, int, int);
-extern "C" void func_00212A5C(ScrMan *, unsigned int, int, int);
-extern "C" void func_00212D08(ScrMan *, int, int);
-extern "C" void func_00212E64(ScrMan *, const char *);
+extern "C" void scrGoto(ScrMan *, int);
+extern "C" void scrStart(ScrMan *, int, int, int, int, int, const char *);
+extern "C" void scrAddHook(ScrMan *, int, int);
+extern "C" void scrStartHook(ScrMan *, unsigned int, int, int);
+extern "C" void scrCallHook(ScrMan *, unsigned int, int, int);
+extern "C" void scrKill(ScrMan *, int, int);
+extern "C" void scrKillByName(ScrMan *, const char *);
 
 extern int D_007A3574;
 extern int D_007A3208;
@@ -338,14 +338,14 @@ extern "C" void func_00205394(SysNowLoading *self)
 
 extern "C" int func_002053F4(int arg0, int arg1)
 {
-    func_002113A4(&D_007A4440, arg1);
+    scrGoto(&D_007A4440, arg1);
     return 0xCCCCCCCE;
 }
 
 
 extern "C" int func_0020541C()
 {
-    func_0020F1A8(&D_007A4440);
+    scrClearVars(&D_007A4440);
     gamResetWorld(&D_007812C0);
     return 0;
 }
@@ -389,8 +389,8 @@ INCLUDE_RODATA("asm/nonmatchings/system/sysnowloading", D_002FF900);
 extern "C" int sceneGetMotionNo(MagScene *, int);
 extern "C" int gamClearMapFlags(GamMan *);
 extern "C" int gamIsMessageOpen(GamMan *);
-extern "C" int func_00213D00(ScrMan *, unsigned int, int);
-extern "C" int func_00213E78(ScrMan *, const char *);
+extern "C" int scrIsRunning(ScrMan *, unsigned int, int);
+extern "C" int scrIsNameRunning(ScrMan *, const char *);
 extern DogActor D_006FE6A0[];
 extern BedPad *D_00781280;
 extern int D_007A353C;
@@ -420,7 +420,7 @@ extern "C" int vmWait(unsigned int arg0, unsigned int arg1, int arg2)
         func_001D1C80(&D_007812C0, arg1, 0x19, &taskID);
         return (func_001E7D7C(&D_007A3D80, taskID) == 0) ? 0 : 0xCCCCCCCC;
     case 4:
-        return (func_00213D00(&D_007A4440, arg1, 0) == 0) ? 0 : 0xCCCCCCCC;
+        return (scrIsRunning(&D_007A4440, arg1, 0) == 0) ? 0 : 0xCCCCCCCC;
     case 5:
         if (gamExists(&D_007812C0, arg1) != 0) {
             if (D_007812C0.getACHRstat(arg1)->m_actionTaskID == -1) {
@@ -467,7 +467,7 @@ extern "C" int vmWait(unsigned int arg0, unsigned int arg1, int arg2)
     case 15:
         return (D_006E9840.getScene()->isWindowOpen(D_007A353C) == 0) ? 0 : 0xCCCCCCCC;
     case 16:
-        return (func_00213E78(&D_007A4440, (const char *)arg1) == 0) ? 0 : 0xCCCCCCCC;
+        return (scrIsNameRunning(&D_007A4440, (const char *)arg1) == 0) ? 0 : 0xCCCCCCCC;
     case 17:
         if (gamExists(&D_007812C0, arg1) != 0) {
             return (D_006FE6A0[gamGetChrID(&D_007812C0, arg1)].isMotionRunning() == 0) ? 0 : 0xCCCCCCCC;
@@ -2079,7 +2079,7 @@ extern "C" int func_002090A0(int arg0)
     case 0:
         break;
     case 1:
-        return func_0020F140(&D_007A4440);
+        return scrGetArg(&D_007A4440);
     }
     return 0;
 }
@@ -2703,7 +2703,7 @@ extern "C" int func_002099BC(unsigned int arg0, unsigned int arg1, unsigned int 
 
     switch (arg0) {
     case 0x1:
-        func_002120AC(&D_007A4440, (int) arg2, arg1, 0, 0, 0, "none");
+        scrStart(&D_007A4440, (int) arg2, arg1, 0, 0, 0, "none");
         break;
     case 0x2:
         var_a1 = arg1;
@@ -2727,18 +2727,18 @@ extern "C" int func_002099BC(unsigned int arg0, unsigned int arg1, unsigned int 
         gamMakePlacedObject((GamMan *)&D_007812C0, stack.sp0, (int) arg2, arg3, arg1 & 0xFFFF, 0);
         break;
     case 0xB:
-        func_00212920(&D_007A4440, (int) arg2, arg1);
+        scrAddHook(&D_007A4440, (int) arg2, arg1);
         break;
     case 0xD:
         var_a3_2 = 0;
-        func_002129B8(&D_007A4440, arg1, 0, var_a3_2);
+        scrStartHook(&D_007A4440, arg1, 0, var_a3_2);
         return 0xCCCCCCCD;
     case 0xE:
         var_a3_2 = 1;
-        func_002129B8(&D_007A4440, arg1, 0, 1);
+        scrStartHook(&D_007A4440, arg1, 0, 1);
         return 0xCCCCCCCD;
     case 0xF:
-        func_00212A5C(&D_007A4440, arg1, 0, 1);
+        scrCallHook(&D_007A4440, arg1, 0, 1);
         return 0xCCCCCCC9;
     case 0x14:
         var_a1 = arg1;
@@ -2754,13 +2754,13 @@ extern "C" int func_002099BC(unsigned int arg0, unsigned int arg1, unsigned int 
         break;
     case 0x1E:
         var_a6 = (int) arg3;
-        func_002120AC(&D_007A4440, (int)arg2, arg1, 0, 0, 0, (const char *)arg3);
+        scrStart(&D_007A4440, (int)arg2, arg1, 0, 0, 0, (const char *)arg3);
         break;
     case 0x1F:
-        func_00212E64(&D_007A4440, (const char *)arg1);
+        scrKillByName(&D_007A4440, (const char *)arg1);
         break;
     case 0x63:
-        func_00212D08(&D_007A4440, (int) arg2, 0);
+        scrKill(&D_007A4440, (int) arg2, 0);
         break;
     case 0: default: break;
     }
@@ -3326,7 +3326,7 @@ extern "C" int func_0020A368(unsigned int theCmd, int theArg, int theArg2, int t
         detachActor__6GamManUiUi(&D_007812C0, theOid, theArg);
         break;
     case 50:
-        return func_00213E78(&D_007A4440, (const char *)theArg);
+        return scrIsNameRunning(&D_007A4440, (const char *)theArg);
     }
     return 0;
 }

@@ -752,7 +752,7 @@ extern "C" void scrManDtor(ScrMan *arg0, int arg1)
 
 extern "C" void scrRestart(ScrMan *arg0)
 {
-    func_0020F37C(arg0);
+    scrFreeThreads(arg0);
     scrSetup(arg0);
 }
 
@@ -767,8 +767,8 @@ extern ScrVmRegs D_007B4920[];
 extern int D_007B4D20;
 extern int D_007B4D30;
 extern ScrBlock780 *D_002D9E08[];
-extern "C" void func_0020F1A8(ScrMan *);
-extern "C" void func_0020F37C(ScrMan *);
+extern "C" void scrClearVars(ScrMan *);
+extern "C" void scrFreeThreads(ScrMan *);
 
 #line 420 "sequence/sequence.cpp"
 static inline void ScrClearSlot(GamList<ScrCtxElem> *slot)
@@ -817,7 +817,7 @@ extern "C" void scrSetup(ScrMan *self)
     D_007B4910 = self->m_varBufA;
     D_007B4914 = (char *)((ScrStack *)D_007B4D20 + 8);
     memset(self->m_varBufB, 0, 0x800);
-    func_0020F1A8(self);
+    scrClearVars(self);
     float a = 100.0f;
     float b = 100.0f;
     float c = 1.56f;

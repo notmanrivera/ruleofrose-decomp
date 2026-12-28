@@ -133,8 +133,8 @@ static inline DogActor *getSystemActor(MagSystem *theSystem, int n)
     return &theSystem->m_scene.m_actor[n];
 }
 extern "C" int addCharaByName__8MagSceneP7I3dDrawiiPCc(void *, void *, const char *, int, const char *);
-extern "C" void func_0020F0C8(ScrMan *, int);
-extern "C" void func_0020F1FC(ScrMan *);
+extern "C" void scrUnload(ScrMan *, int);
+extern "C" void scrClearWorldVars(ScrMan *);
 extern "C" void trgDropRegistered(GamTrgMan *, int);
 extern "C" void trgDropActive(GamTrgMan *, int);
 extern "C" void gamDropEffects(GamMan *, int);
@@ -603,7 +603,7 @@ struct GamTrgUnqHeader;
 extern "C" void unqInit(GamUnqMan *, GamTrgUnqHeader *);
 extern "C" void func_001E4790(GamSndMan *, int, const GamSndSETable *);
 extern "C" void func_001E484C(GamSndMan *, int, const GamSndStreamTable *);
-extern "C" void func_0020EEA8(ScrMan *, void *);
+extern "C" void scrLoadGlobal(ScrMan *, void *);
 extern "C" void func_001F8FB8();
 extern void *heapRealloc(void *, int);
 
@@ -654,7 +654,7 @@ extern "C" void gamLoadCommon(GamMan *self)
         func_001E4790(tableSound, 0, effects);
 
         void *script = pack.getFileTop(4);
-        func_0020EEA8(&D_007A4440, script);
+        scrLoadGlobal(&D_007A4440, script);
         func_001E484C(tableSound, 0, reinterpret_cast<const GamSndStreamTable *>(pack.getFileTop(5)));
         heapRealloc(top, 0x60000);
     }
@@ -682,7 +682,7 @@ INCLUDE_RODATA("asm/nonmatchings/game/gamman", D_002FB438);
 
 extern "C" int func_0017E5C0(WrdSrv *, int);
 extern "C" int objSave(ObjStat *, ObjStatSave *);
-extern "C" void func_0020EDA4(ScrMan *, ScrBlock18000 *);
+extern "C" void scrLoadWorld(ScrMan *, ScrBlock18000 *);
 extern "C" void func_001C46F4(GamMan *, void *);
 extern "C" void gamLoadChapterAudio(GamMan *, int);
 
@@ -751,7 +751,7 @@ extern "C" void gamLoadChapter(GamMan *self, int chapter)
         reader.beginRead(&request, 0);
 
         BedPfh pfh2(request.m_buf);
-        func_0020EDA4(&D_007A4440, static_cast<ScrBlock18000 *>(pfh2.getFileTop(0)));
+        scrLoadWorld(&D_007A4440, static_cast<ScrBlock18000 *>(pfh2.getFileTop(0)));
         const DOOR_OBJ_HEAD *doors = static_cast<const DOOR_OBJ_HEAD *>(pfh2.getFileTop(1));
         int count = doors->m_unk08;
         if (doors->m_unk1C == 1) {
@@ -1011,7 +1011,7 @@ extern "C" void gamLoadAreaFromPack(GamMan *arg0, void *arg1)
     cnt = 1;
     pfh.getFileTop(cnt);
     cnt = (unsigned short)(num - idx - 6) + idx + 2;
-    func_0020EFAC(&D_007A4440, 2, (ScrBlock30000 *)(pfh.getFileTop(cnt)));
+    scrLoadArea(&D_007A4440, 2, (ScrBlock30000 *)(pfh.getFileTop(cnt)));
     pfh.getFileTop(cnt + 1);
     mapReadInfo((GamMapObj *)arg0->m_mapObj, pfh.getFileTop(cnt + 2));
 }
@@ -1369,7 +1369,7 @@ extern "C" void gamLoadArea(GamMan *self)
     cnt = 1;
     pfh.getFileTop(cnt);
     cnt = (unsigned short)(num - idx - 6) + idx + 2;
-    func_0020EFAC(&D_007A4440, 2, (ScrBlock30000 *)(pfh.getFileTop(cnt)));
+    scrLoadArea(&D_007A4440, 2, (ScrBlock30000 *)(pfh.getFileTop(cnt)));
     pfh.getFileTop(cnt + 1);
     mapReadInfo((GamMapObj *)self->m_mapObj, pfh.getFileTop(cnt + 2));
     cnt--;
@@ -4667,10 +4667,10 @@ extern "C" void gamStepJump(GamMan *self)
                 if (self->m_unk2221C == 5) {
                     gamDropWorld(self);
                     gamDropMap(self, 0);
-                    func_0020F1FC(&D_007A4440);
+                    scrClearWorldVars(&D_007A4440);
                 }
             } else {
-                func_0020F0C8(&D_007A4440, 2);
+                scrUnload(&D_007A4440, 2);
                 trgDropRegistered(self->getTrgMan(), 2);
                 trgDropActive(self->getTrgMan(), 2);
                 gamDropEffects(self, 2);
@@ -4918,7 +4918,7 @@ extern "C" void gamDropWorld(GamMan *self)
     gamCloseMessage(self);
     gamShowMessageBack(self, 0, fade);
     gamDropEffects(self, 0);
-    func_0020F0C8(&D_007A4440, 1);
+    scrUnload(&D_007A4440, 1);
     gamDropObjects(self);
     trgStopAll(triggers);
     trgDropAll(triggers);
@@ -4990,7 +4990,7 @@ extern "C" void gamDropArea(GamMan *self, int mode, int keepObjects)
     if (!self->m_statList->empty()) {
         self->m_statList->clear();
     }
-    func_0020F0C8(&D_007A4440, mode);
+    scrUnload(&D_007A4440, mode);
     GamTrgMan *triggers = self->getTrgMan();
     trgStopAll(triggers);
     trgDropAll(triggers);

@@ -20,7 +20,7 @@ extern "C" void sceneRequestMenu(MagScene *, int, int);
 extern "C" void gamEndItemUse(GamMan *, int);
 extern "C" void func_001D4370(GamMan *, int);
 extern "C" int func_001D83D0(GamMan *, int, int, int);
-extern "C" void func_00211BE4(ScrMan *, unsigned int, int, int, int);
+extern "C" void scrStartSingle(ScrMan *, unsigned int, int, int, int);
 extern "C" void func_001F184C(TskFrameFunc *, int, void *, int) ASM_NOTHROW;
 struct GamSndMan;
 struct GamTaskMan;
@@ -245,13 +245,13 @@ extern "C" void func_001D3B44(GamMan *self)
     unsigned int a = self->m_callBackEhon[1];
     if (b != 0 && a != 0 && varWork(D_007A4440)->m_unk190 == varWork(D_007A4440)->m_unk194 &&
         !self->chkSysFlg(0x8000)) {
-        func_00211BE4(&D_007A4440, b, a, 0, 0x40);
+        scrStartSingle(&D_007A4440, b, a, 0, 0x40);
         gamControlOn(&D_007812C0, 0x8000);
     } else {
         b = self->m_callBackMenu[0];
         a = self->m_callBackMenu[1];
         if (b != 0 && a != 0 && !self->chkSysFlg(0x8000)) {
-            func_00211BE4(&D_007A4440, b, a, 0, 0x40);
+            scrStartSingle(&D_007A4440, b, a, 0, 0x40);
             gamControlOn(&D_007812C0, 0x8000);
         }
     }
@@ -346,7 +346,7 @@ extern "C" void func_001D4540(GamMan *arg0)
     func_001E71FC(&D_007A3D80, 1, prio, 1, 0, task, 0, 0, 1);
 
     if (a != 0 && b != 0 && (arg0->m_sysFlg & 0x8000) == 0) {
-        func_00211BE4(&D_007A4440, a, b, 0, 0x40);
+        scrStartSingle(&D_007A4440, a, b, 0, 0x40);
         gamControlOn(&D_007812C0, 0x8000);
     }
 }
