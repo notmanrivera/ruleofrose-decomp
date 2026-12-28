@@ -67,6 +67,14 @@ more: it has not been run with the game's data nor on a real ARM machine. On
 Ubuntu `g++-arm-linux-gnueabihf` and `g++-multilib` exclude each other, so it
 needs a machine or a container of its own, not `docker/port`.
 
+`-DROR_GAME_SSE=ON` (x86, off by default) rounds the game's floats after each
+operation, as the PS2 and ARM do; the x87 that is used otherwise keeps more bits in between.
+The pictures change a little and are then ARM's. Run `port/tools/aligned_moves.py BUILD_DIR`
+after a change to the flags: the game copies 16 bytes to places that are not a multiple of
+16, which most SSE instructions refuse. It is fine at `-O0` and `-O1`; with
+`-DROR_GAME_OPT=-O2` one function keeps such a value on the stack. (Still to the nearest
+float, on every system: the PS2's own unit rounds towards zero.)
+
 MSVC is not supported: the game's sources name the functions still in
 assembly with GCC's `__asm__("label")`, which MSVC does not have. clang
 (`-target i686-pc-windows-gnu`) should work like MinGW but was not tried.

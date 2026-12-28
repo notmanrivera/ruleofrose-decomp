@@ -165,7 +165,18 @@ target_compile_options(ror_game PRIVATE
     # Paths in __FILE__ and the debug info relative to src/, as on the PS2.
     -ffile-prefix-map=${ROR_ROOT}/src/=
     ${ROR_ARM_OPTIONS})
-set(ROR_GAME_OPT "" CACHE STRING "Flags after the others for the game's own code, such as -O1;-msse2;-mfpmath=sse")
+# The PS2 rounds every result to a float. The x87 keeps 64 bits between one
+# operation and the next, so `a * b + c * d` often ends one bit away; SSE rounds
+# each time, as ARM's VFP does. -mtune is what makes it safe: for a Pentium Pro
+# GCC copies structs through the plain registers, as without SSE. For a newer
+# processor it takes 16 bytes at once, from a multiple of 16, and the game's
+# are not all at one (func_002372F0). tools/aligned_moves.py checks that there
+# are none, so any stack will do for the game's code, too.
+option(ROR_GAME_SSE "x86: the game's floats in SSE, rounded after each operation (changes the pictures a little)" OFF)
+if(ROR_GAME_SSE AND NOT ROR_ARM)
+    target_compile_options(ror_game PRIVATE -msse2 -mfpmath=sse -mtune=i686 -fno-tree-vectorize)
+endif()
+set(ROR_GAME_OPT "" CACHE STRING "Flags after the others for the game's own code, such as -O1")
 target_compile_options(ror_game PRIVATE ${ROR_GAME_OPT})
 # To tell whether a fault comes from a draft of i3d that does not match yet.
 option(ROR_I3D_FROM_ELF "Run i3d functions without matching C from the ELF, not from their drafts" OFF)
