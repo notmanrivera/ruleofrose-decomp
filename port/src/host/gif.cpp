@@ -7,6 +7,10 @@
 #include "gs.h"
 #include "enhance.h"
 #include "runtime.h"
+
+#ifdef __SSE4_1__
+#include <smmintrin.h>
+#endif
 #include "smooth.h"
 #include "stage.h"
 #include "vu.h"
@@ -421,8 +425,60 @@ static uint32_t unpack_words(uint32_t vn, uint32_t vl, uint32_t num)
     return (n * bits + 31) / 32;
 }
 
+#ifdef __SSE4_1__
+// The common ones, a vector at a time: words, or four unsigned bytes; nothing
+// added to them, none made up. False: not one of these.
+static bool unpack_fast(uint32_t code, const uint8_t *p, const uint8_t *end)
+{
+    const uint32_t vn = code >> 26 & 3, vl = code >> 24 & 3, imm = code & 0xFFFF;
+    const uint32_t num = code >> 16 & 0xFF ? code >> 16 & 0xFF : 256;
+    const uint32_t wl = g_vif.wl ? g_vif.wl : 256, cl = g_vif.cl;
+    const bool words = vl == 0, colours = vl == 2 && vn == 3 && (imm >> 14 & 1);
+    const uint32_t step = words ? 4 * (vn + 1) : 4;
+    if (g_vif.mode || cl < wl || !(words || colours) || end - p < (ptrdiff_t)(step * (num - 1) + 16))
+        return false;
+    __m128i take[4], given[4], keep[4];
+    for (uint32_t c = 0; c < 4; c++) {
+        uint32_t t[4], g[4], k[4];
+        for (uint32_t i = 0; i < 4; i++) {
+            const uint32_t m = code >> 28 & 1 ? g_vif.mask >> (8 * c + 2 * i) & 3 : 0;
+            t[i] = m == 0 ? ~0u : 0;
+            g[i] = m == 1 ? g_vif.row[i] : m == 2 ? g_vif.col[c] : 0;
+            k[i] = m == 3 ? ~0u : 0;
+        }
+        take[c] = _mm_loadu_si128((const __m128i *)t);
+        given[c] = _mm_loadu_si128((const __m128i *)g);
+        keep[c] = _mm_loadu_si128((const __m128i *)k);
+    }
+    uint32_t to = (imm & 0x3FF) + (imm >> 15 ? g_vif.tops : 0), cycle = 0;
+    for (uint32_t n = 0; n < num; n++, p += step) {
+        __m128i v = _mm_loadu_si128((const __m128i *)p);
+        if (colours)
+            v = _mm_cvtepu8_epi32(v);
+        else if (vn == 0)
+            v = _mm_shuffle_epi32(v, 0);
+        else if (vn == 1)
+            v = _mm_shuffle_epi32(v, 0x44);
+        const uint32_t c = cycle < 3 ? cycle : 3;
+        __m128i *const out = (__m128i *)(g_vu1_mem + (to & 0x3FF) * 16);
+        const __m128i old = _mm_and_si128(_mm_loadu_si128(out), keep[c]);
+        _mm_storeu_si128(out, _mm_or_si128(_mm_or_si128(_mm_and_si128(v, take[c]), given[c]), old));
+        to++;
+        if (++cycle == wl) {
+            cycle = 0;
+            to += cl - wl;
+        }
+    }
+    return true;
+}
+#endif
+
 static void unpack(uint32_t code, const uint8_t *p, const uint8_t *end)
 {
+#ifdef __SSE4_1__
+    if (unpack_fast(code, p, end))
+        return;
+#endif
     const uint32_t vn = code >> 26 & 3, vl = code >> 24 & 3, imm = code & 0xFFFF;
     const uint32_t num = code >> 16 & 0xFF ? code >> 16 & 0xFF : 256;
     const bool masked = code >> 28 & 1, usn = imm >> 14 & 1;
