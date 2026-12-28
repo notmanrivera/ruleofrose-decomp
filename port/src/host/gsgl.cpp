@@ -585,6 +585,15 @@ int gl_texture(int w, int h, const uint32_t *pixels, bool restored)
     return keep(i);
 }
 
+int gl_texture(int w, int h, const uint8_t *indices, const uint32_t *palette)
+{
+    static std::vector<uint32_t> pixels;
+    pixels.resize((size_t)w * h);
+    for (size_t k = 0; k < pixels.size(); k++)
+        pixels[k] = palette[indices[k]];
+    return gl_texture(w, h, pixels.data());
+}
+
 void gl_free(int image) { drop(g_images[(size_t)image]); }
 
 void gl_load(int target, int w, int h, const void *pixels)

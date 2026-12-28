@@ -14,6 +14,7 @@ bool gl_start() { return false; }
 void gl_lost() {}
 void gl_scale(int) {}
 int gl_target(int, int, bool) { return -1; }
+int gl_texture(int, int, const uint8_t *, const uint32_t *) { return -1; }
 int gl_texture(int, int, const uint32_t *, bool) { return -1; }
 void gl_free(int) {}
 void gl_load(int, int, int, const void *) {}

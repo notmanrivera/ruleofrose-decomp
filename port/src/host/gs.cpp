@@ -1707,6 +1707,21 @@ static const HwTexture &hw_texture(Texture &t)
             hw_restored(x, w, h);
         return x;
     }
+    if (indexed && !(letters[0] != 0.0f && g_hw_scale > 1) && !new_wanted()) {
+        // Nobody needs the colours of each texel here.
+        static std::vector<uint8_t> indices;
+        indices.resize((size_t)w * h);
+        size_t many[256] = {}, clear = 0;
+        for (int y = 0; y < h; y++)
+            for (int x = 0; x < w; x++)
+                many[indices[(size_t)y * w + x] = (uint8_t)peek(t.psm, t.bp[0], t.bw[0], (uint32_t)x, (uint32_t)y, t.mem)]++;
+        for (int c = 0; c < 256; c++)
+            clear += g_hw_palette[c] >> 24 < 32 ? many[c] : 0;
+        g_hw_where[key] = g_hw_textures.size();
+        g_hw_textures.push_back(HwTexture{key, gl_texture(w, h, indices.data(), g_hw_palette), g_hw_pictures, false});
+        g_hw_textures.back().cut_out = clear * 100 > indices.size() * 15;
+        return g_hw_textures.back();
+    }
     static std::vector<uint32_t> pixels;
     pixels.resize((size_t)w * h);
     for (int y = 0; y < h; y++)

@@ -53,6 +53,8 @@ void gl_lost();                 // gl_start fails from now on
 void gl_scale(int n);           // forgets every image
 int gl_target(int w, int h, bool depth);
 int gl_texture(int w, int h, const uint32_t *pixels, bool restored = false);     // restored: with smaller copies, for far away
+// The same from indices and their 256 colours. A PS Vita's chip keeps them so, a quarter of the room.
+int gl_texture(int w, int h, const uint8_t *indices, const uint32_t *palette);
 void gl_free(int image);
 // A target from and to the original's size. Depths are floats, z / zmax + 1.
 void gl_load(int target, int w, int h, const void *pixels);

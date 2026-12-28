@@ -103,14 +103,12 @@ screens.
 | Depth, 32-bit floats: one for each depth buffer, two or three | 3 | the chip's |
 | Copy of a target, for what reads the picture | 1 | the chip's |
 | Pictures for the screen, 960 x 544, six (`gl_show`'s slots) | 12 | the chip's |
-| Textures, 32 bits a texel. All of the GS's 4 MB as 8-bit textures is 16, as 4-bit 32; kept for 300 pictures | up to 64, then the oldest go | the chip's |
+| Textures: 8 bits a texel and a palette of 1 KB, as the GS's own have them (4-bit ones take 8 here); the few without a palette 32. Kept for 300 pictures | up to 16 (G), then the oldest go | the chip's |
 | GXM's own: parameter buffer 16, rings 2.7, a driver's block for each target (G) | 20 | main |
 | Vertices and uniforms of three pictures on their way, 48 bytes a vertex | 6 | main |
 
-So about 85 of 112 and 26 of the main memory that is left (task 38 saw 172 free in Vita3K, before the heap grows). When textures do
-not fit, they go to main memory. They could stay in 8 and 4 bits with their palette (the chip does that, and VitaGX drew them on a
-console): a quarter or an eighth of the room, and no unpacking. That needs `gl_texture` to be given the indices, a small change in `gs.cpp`: not
-asked for yet.
+So about 40 of 112 and 26 of the main memory that is left (task 38 saw 172 free in Vita3K, before the heap grows). When textures do
+not fit, they go to main memory.
 
 What the software GS keeps (8 MB) stays, for transfers go there.
 

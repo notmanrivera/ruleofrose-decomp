@@ -187,6 +187,7 @@ struct Image {
     void *data = nullptr;
     int w = 0, h = 0;                       // in the GS's pixels for a target
     int stride = 0;                         // pixels in a row of memory
+    int at = 0;                             // where the texels begin: behind the palette, if they are indices
     bool depth = false, target = false, swizzled = false;
     unsigned drawn = 0;                     // the last scene that drew in it
     int with = -1;                          // the depth last used with this colour
@@ -197,7 +198,11 @@ int g_scale = 1;
 void texture_of(const Image &i, SceGxmTexture &t, bool filter, bool repeat_u, bool repeat_v)
 {
     const int n = i.target ? g_scale : 1;
-    if (i.swizzled)
+    if (i.at) {
+        failed("a texture", (i.swizzled ? sceGxmTextureInitSwizzled : sceGxmTextureInitLinear)(&t, (char *)i.data + i.at, SCE_GXM_TEXTURE_FORMAT_P8_ABGR,
+                                                                                            (unsigned)i.w, (unsigned)i.h, 0));
+        sceGxmTextureSetPalette(&t, i.data);
+    } else if (i.swizzled)
         failed("a texture", sceGxmTextureInitSwizzled(&t, i.data, SCE_GXM_TEXTURE_FORMAT_U8U8U8U8_ABGR, (unsigned)i.w, (unsigned)i.h, 0));
     else
         failed("a texture", sceGxmTextureInitLinear(&t, i.data, SCE_GXM_TEXTURE_FORMAT_U8U8U8U8_ABGR, (unsigned)(i.w * n), (unsigned)(i.h * n), 0));
@@ -758,7 +763,7 @@ int gl_target(int w, int h, bool depth)
 
 // The order of the texels in memory in which the chip finds neighbours fastest:
 // the bits of y and x in turns, y first.
-static void swizzle(uint32_t *to, const uint32_t *from, int w, int h)
+template<class T> void swizzle(T *to, const T *from, int w, int h)
 {
     const int side = std::min(w, h);
     static uint32_t spread[1024];
@@ -766,32 +771,45 @@ static void swizzle(uint32_t *to, const uint32_t *from, int w, int h)
         for (uint32_t k = 0; k < 1024; k++)
             for (int b = 0; b < 10; b++)
                 spread[k] |= (k >> b & 1) << (2 * b);
-    static std::vector<uint32_t> squares;   // worked out here: `to` is slow memory, best written in order
+    static std::vector<T> squares;          // worked out here: `to` is slow memory, best written in order
     squares.resize((size_t)w * h);
     for (int y = 0; y < h; y++)
         for (int x = 0; x < w; x++) {
             const int square = w > h ? x / side : y / side;
             squares[(size_t)(square * side * side) + (spread[y % side] | spread[x % side] << 1)] = from[(size_t)y * w + x];
         }
-    memcpy(to, squares.data(), squares.size() * 4);
+    memcpy(to, squares.data(), squares.size() * sizeof(T));
 }
 
-static int new_texture(int w, int h, const uint32_t *pixels)
+// Of colours, or of indices with a palette.
+template<class T> int new_texture(int w, int h, const T *pixels, const uint32_t *palette = nullptr)
 {
+    enum { PALETTE = 1024 };
     Image i;
     i.w = w;
     i.h = h;
     i.swizzled = w >= 8 && h >= 8 && w <= 1024 && h <= 1024 && !(w & (w - 1)) && !(h & (h - 1));
     i.stride = i.swizzled ? w : (w + 7) & ~7;
-    i.data = take((unsigned)(i.stride * h * 4));
+    i.at = palette ? PALETTE : 0;
+    i.data = take((unsigned)(i.at + i.stride * h * (int)sizeof(T)), SCE_GXM_PALETTE_ALIGNMENT);
     if (!i.data)
         return keep(i);
+    if (palette)
+        memcpy(i.data, palette, PALETTE);
+    T *const to = (T *)(void *)((char *)i.data + i.at);
     if (i.swizzled)
-        swizzle((uint32_t *)i.data, pixels, w, h);
+        swizzle(to, pixels, w, h);
     else
         for (int y = 0; y < h; y++)
-            memcpy((uint32_t *)i.data + (size_t)y * i.stride, pixels + (size_t)y * w, (size_t)w * 4);
+            memcpy(to + (size_t)y * i.stride, pixels + (size_t)y * w, (size_t)w * sizeof(T));
     return keep(i);
+}
+int gl_texture(int w, int h, const uint8_t *indices, const uint32_t *palette)
+{
+    const Took time(g_counts.loading);
+    g_counts.textures++;
+    g_counts.texels += (unsigned)(w * h);
+    return new_texture(w, h, indices, palette);
 }
 int gl_texture(int w, int h, const uint32_t *pixels, bool)
 {
